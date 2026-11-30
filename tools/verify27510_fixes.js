@@ -87,11 +87,13 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ');
   {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const i = order.indexOf('fixes27510.js');
-    check(i > 0 && order[i - 1] === 'fixes2759.js' && order[i + 1] === 'windows273.js', 'подключение: fixes27510.js — сразу после fixes2759.js, перед windows273.js', order.slice(i - 2, i + 2));
+    /* 275.12: между fixes27510.js и windows273.js могут стоять следующие точечные сборки 275.x (fixes27512.js) */
+    check(i > 0 && order[i - 1] === 'fixes2759.js' && order.indexOf('windows273.js') > i && order.slice(i + 1, order.indexOf('windows273.js')).every(f => /^fixes275\d+\.js$/.test(f)), 'подключение: fixes27510.js — сразу после fixes2759.js, перед windows273.js (между ними — только fixes275N.js)', order.slice(i - 2, i + 3));
     check(/<script src="fixes27510\.js\?v=275\.10"/.test(html) && /<script src="expansion95\.js\?v=275\.10"/.test(html), 'подключение: ?v=275.10 у fixes27510.js и expansion95.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27510.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: fixes27510.js в offline-assets.json, список по порядку');
-    check(/'life-offline-275\.10'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш life-offline-275.10');
+    /* 275.12: кэш поднимается следующими сборками — не ниже 275.10 */
+    check(/'life-offline-275\.(1\d|[2-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш life-offline-275.10 или новее');
     const src = fs.readFileSync(path.join(ROOT, 'fixes27510.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/resolvePending\s*=|s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), 'очередь: fixes27510.js не трогает s.pending и resolvePending');
   }

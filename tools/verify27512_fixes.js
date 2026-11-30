@@ -24,6 +24,7 @@ const note = t => console.log('note ' + t);
 const UNDO = {
   'finance40.js': [
     [/\/\* 275\.12:[^*]*\*\/const baseFood=c\(\)\.cost\*\(\.18\+child\.count\*\.12\)\/12, cityFood=/, 'const baseFood=c().cost*(.18+kids*.12)/12, cityFood='],
+    [/\/\* 275\.12: платёж[^*]*\*\/typeof squeeze276==='function'&&typeof week276==='function'\?Math\.max\(\.25,1-\.75\*\(squeeze276\(week276\(\)\)\.f\.study\|\|0\)\):/, ''],
     [/ const child=childBudget150\(\);\n const baseFood=c\(\)\.cost\*\(\.18\+child\.count\*\.12\)\/12; \/\/ 275\.12:[^\n]*\n/, ' const baseFood=c().cost*(.18+kids*.12)/12;\n const child=childBudget150();\n']
   ],
   'education.js': [[/\/\* 275\.12:[^*]*\*\/typeof areaF276==='function'\?Math\.max\(\.25,1-\.75\*areaF276\('study'\)\):/, '']]
@@ -119,6 +120,26 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
     check(r.moved.bank == null || Math.abs(r.moved.bank - want) < 1, `${from}→${to}: банк видит ту же пенсию`, r.moved);
     check(Math.abs(r.yearDelta) < r.wageTo * 12 * 3, `${from}→${to}: за год на пенсии деньги меняются в пределах трёх годовых зарплат страны`, r);
     check(!errors.length, `${from}→${to}: без ошибок`, errors);
+    await ctx.close();
+  }
+  // Старое сохранение без страны пенсии: вышли на пенсию, через 5 месяцев (вам всё ещё 67) переехали.
+  for (const [from, to] of [['ru', 'nl'], ['us', 'uk']]) {
+    const { pg, ctx, errors } = await page(browser, { country: from, seed: 7 });
+    const r = await pg.evaluate(([from, to]) => {
+      s.age = 66; s.birthYear = s.year - 66; for (const p of s.people) p.age += 48;
+      s.job = { title: 'Инженер', salary: Math.round(countries[from].wage * 1.2), tenure: 30 };
+      s.birthMonth = (s.clock.month + 1) % 12;
+      __adv(7);
+      const L0 = s.flags.lastSalary, age0 = s.age;
+      const kid = person('Ребенок', 40, 'f', to); kid.role = 'Ребенок'; kid.country = to; kid.city18 = cities[to][0]; s.people.push(kid); try { enrichPerson(kid); } catch (e) {} kid.inner = kid.inner || {}; kid.inner.trust = 80;
+      s.cash = countries[s.country].cost * 3; path16().permits.push({ country: to, basis: 'Семейное разрешение', work: true, study: true, expires: null });
+      relocateWithFamily(to, kid.id, c().cost * .12); __close(); s.pending = [];
+      delete s.flags.lastSalaryCountry; s.flags.lastSalary = L0;
+      __adv(4);
+      return { age0, ageNow: s.age, country: s.country, last: s.flags.lastSalary, want: L0 * fxRate86(from, s.country) };
+    }, [from, to]);
+    check(r.age0 === 67 && r.country === to && Math.abs(r.last - r.want) < 1, `старое сохранение: пенсия из ${from}, переезд в ${to} через 5 месяцев после 67 — пересчитана из ${from}`, r);
+    check(!errors.length, `старое сохранение ${from}→${to}: без ошибок`, errors);
     await ctx.close();
   }
   // Старое сохранение: страны пенсии нет.
@@ -282,7 +303,11 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
         const t = s.studyTrack; if (!t) { out.push({ load, fail: true }); continue; }
         const L = week276(), sq = squeeze276(L);
         const p0 = t.progress, months = [];
-        for (let i = 0; i < 3; i++) { const a = s.studyTrack.progress; __adv(1); months.push({ d: +(s.studyTrack.progress - a).toFixed(3), f: +areaF276('study').toFixed(3) }); }
+        for (let i = 0; i < 3; i++) {
+          const a = s.studyTrack.progress; __adv(1);
+          const paid = (finance40().period?.rows || []).filter(r => r.kind === 'education').reduce((n, r) => n + (r.paid || 0), 0);
+          months.push({ d: +(s.studyTrack.progress - a).toFixed(3), f: +areaF276('study').toFixed(3), fee: +t.fee.toFixed(2), paid: +paid.toFixed(2) });
+        }
         out.push({ load, free: Math.round(L.free), fStudy: +(sq.f.study || 0).toFixed(2), progress3m: s.studyTrack ? +(s.studyTrack.progress - p0).toFixed(2) : 'done', months });
       }
       return out;
@@ -291,6 +316,7 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
     const [light, over] = r;
     check(light.progress3m === 3, 'старый курс без перегрузки: 3 месяца за 3 месяца', light);
     check(over.fStudy > .5 && over.months.every(m => Math.abs(m.d - Math.max(.25, 1 - .75 * m.f)) < .01) && over.progress3m < 2, 'старый курс при перегрузке: темп каждый месяц 1 − 0,75 × доля недостающих часов учёбы (как studyPace276)', over);
+    check([light, over].every(x => x.months.every(m => m.paid > 0 && Math.abs(m.paid / m.d - m.fee) <= m.fee * .02)), 'старый курс: месяц курса стоит цену месяца — и при перегрузке (платёж по тому же темпу, что ход)', r.map(x => x.months));
     check(!errors.length, 'старый курс: без ошибок', errors);
     await ctx.close();
   }
@@ -320,9 +346,66 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
     check(!!r.q && r.q.business?.length === 1 && Math.abs(r.q.business[0].amount - value) <= 1, `смерть владельца: касса ${Math.round(r.rec?.cash)} + оценка ${r.rec?.price} + своё помещение ${r.rec?.premises} — в наследство`, r.q);
     check(!!r.q && r.q.openingCash >= value - 1, 'смерть владельца: деньги за дело вошли в наследственную массу', r.q);
     check(/Своё дело «Салон» продано по оценке — .+ вошли в наследство\./.test(r.entry), 'смерть владельца: строка в записи «Имущество после утраты»', r.entry.slice(-300));
-    check(/Своё дело «Салон» продано по оценке/.test(r.ending), 'смерть владельца: строка в «Итогах» (s.ending)', r.ending.slice(-300));
+    check(/Своё дело «Салон» продано по оценке — [^.]+ вошли в наследство\. История этой жизни завершена\.$/.test(r.ending), 'смерть владельца: строка в «Итогах» (s.ending) — перед «История этой жизни завершена.»', r.ending.slice(-300));
     check(/в том числе от продажи своего дела «Салон»/.test(r.note), 'смерть владельца: наследник видит продажу дела в строке о наследстве', r.note);
     check(!errors.length, 'смерть владельца: без ошибок', errors);
+    await ctx.close();
+  }
+
+  // Смерть владельца дела с личным минусом: в наследство — только то, что осталось после долга.
+  for (const debt of ['part', 'all']) {
+    const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 11 });
+    const r = await pg.evaluate(debt => {
+      s.age = 40; s.birthYear = s.year - 40; s.cash = 5e6; s.health = 90; s.illness = null;
+      __kid(10, s.country, residenceCity());
+      startEnterprise152('services', 'Салон', 'hair'); s.pending = []; __close();
+      const b = s.enterprise152; b.cash += 30000;
+      s.birthMonth = (s.clock.month + 1) % 12;
+      const m = mortality258; mortality258 = () => true; s.cash = debt === 'part' ? -10000 : -1e6;
+      let g = 0; while (!s.dead && g++ < 14) __adv(1); mortality258 = m;
+      if (typeof continueEstate274 === 'function') continueEstate274(true);
+      const q = estates58().cases.find(q => q.person === 'player');
+      const heir = q && q.heirs.find(h => h.person !== 'player' && h.person !== 'community');
+      return { rec: b.estate27512, opening: q.openingCash, line: (s.log.find(e => e.title === 'Имущество после утраты')?.text || '').replace(/^.*Оформление займёт три месяца\. /, ''), note: heir ? inheritanceNote274(q, heir.person) : '' };
+    }, debt);
+    note(`смерть владельца с долгом (${debt}): ` + JSON.stringify(r));
+    if (debt === 'part') check(!!r.rec && r.rec.sale > r.rec.amount && r.rec.amount > 0 && Math.abs(r.opening - r.rec.amount) <= 1 && r.line.replace(/\D/g, '').includes(String(Math.round(r.rec.amount))), 'смерть владельца, личный минус: в строке — сколько на самом деле вошло в наследство', r);
+    else check(!!r.rec && r.rec.sale > 0 && r.rec.amount === 0 && /продано по оценке — деньги ушли на долги\./.test(r.line) && !/от продажи/.test(r.note), 'смерть владельца, долг больше дела: «деньги ушли на долги», у наследника без «от продажи»', r);
+    check(!errors.length, `смерть владельца с долгом (${debt}): без ошибок`, errors);
+    await ctx.close();
+  }
+
+  // ---------- 8. «Переехать сюда» в своё жильё: партнёр ----------
+  for (const kase of ['together', 'apart', 'otherCity']) {
+    const { pg, ctx, errors } = await page(browser, { country: 'ca', seed: 27512 });
+    const r = await pg.evaluate(kase => {
+      s.age = 34; s.job = s.job || generateJob(); s.creditBlockedUntil = 0; s.cash = 5e6;
+      moveHome('rent', residenceCity(), 'suburb'); s.pending = []; __close();
+      const p = person('Партнер', s.age, s.gender === 'm' ? 'f' : 'm', s.country); p.role = 'Партнер'; p.cohabit = true; p.city18 = residenceCity(); p.careerVariety = true; p.privateCash = 1e7; p.inner ??= { trust: 80, strain: 5 }; p.inner.trust = 80; s.people.push(p); family54().agreements[p.id] = householdDefault54(p); s.housing.occupant = p.id;
+      if (kase === 'apart') { p.cohabit = false; p.separateHome61 = true; s.housing.occupant = null; delete family54().agreements[p.id]; }
+      __adv(1);
+      const city = kase === 'otherCity' ? cities[s.country].find(c => c !== residenceCity()) : residenceCity();
+      const m = market41('buy', 'flat', city), q = m.listings.find(q => !housingState41().used.includes(q.id));
+      buyHouse41(q); s.pending = []; __close();
+      const prop = s.properties.at(-1);
+      propertyMenu(prop.id);
+      const text = (document.querySelector('#modal')?.textContent || '').replace(/\s+/g, ' ');
+      const btn = [...document.querySelectorAll('#modal .options button')].find(b => /^Переехать сюда/.test(b.textContent.trim()));
+      if (btn) btn.click();
+      for (let i = 0; i < 4 && $('#modal').open; i++) { const ok = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /Переехать|Подтвердить|Согласиться/.test(b.textContent)); if (!ok) break; ok.click(); }
+      __close(); s.pending = [];
+      return { name: p.name, kase, text: text.slice(-400), btn: !!btn, home: s.housing.propertyId === prop.id, mode: s.housing.mode, occupant: s.housing.occupant === p.id, cohabit: !!p.cohabit, sameCity: p.city18 === residenceCity(), deal: !!householdDeal54(), apart: s.log.some(e => e.title === 'Живёте раздельно') };
+    }, kase);
+    note('переехать сюда: ' + JSON.stringify(r));
+    if (kase === 'together') {
+      check(r.text.includes('Переезжаете вдвоём: ' + r.name + '.') && !r.text.includes('остаётся по прежнему адресу'), '«Переехать сюда» в своём городе: в окне «Переезжаете вдвоём: имя», без «остаётся»', r.text);
+      check(r.btn && r.home && r.mode === 'own' && r.occupant && r.cohabit && r.sameCity && r.deal && !r.apart, '«Переехать сюда» в своём городе: партнёр переехал с вами, живёте вместе, общие расходы остались', r);
+    } else if (kase === 'apart') {
+      check(!r.text.includes('Переезжаете вдвоём') && r.btn && r.home && !r.occupant && !r.cohabit, '«Переехать сюда», живёте порознь: переезжаете один, как раньше', r);
+    } else {
+      check(r.text.includes(r.name + ' остаётся по прежнему адресу') && r.btn && r.home && !r.occupant, '«Переехать сюда» в другом городе: партнёр остаётся, и окно так и говорит', r);
+    }
+    check(!errors.length, `«Переехать сюда» (${kase}): без ошибок`, errors);
     await ctx.close();
   }
 

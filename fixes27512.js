@@ -16,7 +16,7 @@ function pensionCountry27512(){
  const f=s.flags,cur=s.country,cands=[];
  try{
   const hist=(typeof path16==='function'?path16()?.residenceHistory:null)||[];
-  const at=s.clock?s.clock.ticks-Math.max(0,(s.age||67)-67)*12:0;
+  const at=s.clock?s.clock.ticks-Math.max(0,(s.age||67)-67)*12-((s.clock.month-(s.birthMonth??0)+12)%12):0;
   const h=hist.filter(h=>h&&countries[h.country]&&(h.from??0)<=at).at(-1)||hist.find(h=>h&&countries[h.country]);
   if(h)cands.push(h.country);
  }catch(e){}
@@ -153,21 +153,23 @@ function bzEstateSale27512(){
  const list=typeof ownedEnterprises168==='function'?ownedEnterprises168():[];
  const out=[];
  for(const b of list){
-  const v=bzEstateValue27512(b),cash0=b.cash||0;
-  let amount=0;
-  try{amount=v.total>0?distributeEnterprise158(b,v.total):0;}catch(e){amount=0;}
-  if(!Number.isFinite(amount))amount=0;
+  // В наследство входит только то, что после продажи стало сверх нуля на счёте: личный минус покрывается первым.
+  const v=bzEstateValue27512(b),cash0=b.cash||0,before=Math.max(0,s.cash||0);
+  let sale=0;
+  try{sale=v.total>0?distributeEnterprise158(b,v.total):0;}catch(e){sale=0;}
+  if(!Number.isFinite(sale))sale=0;
+  const amount=Math.max(0,Math.max(0,s.cash||0)-before);
   b.cash=0;b.status='closed';b.sold272=s.clock.ticks;
   for(const pid of b.staff155||[]){const w=living(pid);if(w)w.occupation='Сотрудник · '+b.title;}
   b.staff155=[];delete b.final272;delete b.loss272;
-  b.estate27512={tick:s.clock.ticks,cash:cash0,price:v.price,premises:v.premises,amount};
-  out.push({id:b.id,title:b.title,amount});
+  b.estate27512={tick:s.clock.ticks,cash:cash0,price:v.price,premises:v.premises,sale,amount};
+  out.push({id:b.id,title:b.title,sale,amount});
  }
  return out;
 }
 function bzEstateLine27512(list,country){
- const titles=list.map(x=>'«'+x.title+'»').join(', '),sum=list.reduce((n,x)=>n+x.amount,0);
- return (list.length>1?'Свои дела '+titles+' проданы':'Своё дело '+titles+' продано')+' по оценке'+(sum>0?' — '+money(localAmount16(sum,country))+' вошли в наследство.':', после долгов дела денег не осталось.');
+ const titles=list.map(x=>'«'+x.title+'»').join(', '),sum=list.reduce((n,x)=>n+x.amount,0),sale=list.reduce((n,x)=>n+(x.sale??x.amount),0);
+ return (list.length>1?'Свои дела '+titles+' проданы':'Своё дело '+titles+' продано')+' по оценке'+(sum>0?' — '+money(localAmount16(sum,country))+' вошли в наследство.':sale>0?' — деньги ушли на долги.':', после долгов дела денег не осталось.');
 }
 {
  const openEstateBase27512=openEstate58;
@@ -187,7 +189,10 @@ function bzEstateLine27512(list,country){
   const done=estates58().finalized;
   const out=finalizeBase27512.apply(this,args);
   const q=!done&&estates58().cases.find(q=>q.person==='player');
-  if(q?.business27512?.length)s.ending=(s.ending||'')+' '+bzEstateLine27512(q.business27512,q.country);
+  if(q?.business27512?.length){
+   const line=bzEstateLine27512(q.business27512,q.country),end=s.ending||'',tail=' История этой жизни завершена.',i=end.lastIndexOf(tail);
+   s.ending=i>=0?end.slice(0,i)+' '+line+end.slice(i):(end+' '+line).trim();
+  }
   return out;
  };
 }
@@ -197,7 +202,44 @@ if(typeof inheritanceNote274==='function'){
  inheritanceNote274=function(q,id,...args){
   const text=noteBase27512.call(this,q,id,...args);
   const list=q?.business27512;
-  if(!list?.length||!q.heirs?.some(h=>h.person===id))return text;
+  if(!list?.length||!(list.reduce((n,x)=>n+x.amount,0)>0)||!q.heirs?.some(h=>h.person===id))return text;
   return text+', в том числе от продажи '+(list.length>1?'своих дел ':'своего дела ')+list.map(x=>'«'+x.title+'»').join(', ');
+ };
+}
+
+// ---------- 275.12: «Переехать сюда» в своё жильё в своём городе — вдвоём (решение владелицы) ----------
+// Как при покупке с переездом в 275.10 (buyTogether27510 → moveTogether2759): партнёр, с которым вы живёте, переезжает
+// с вами в ваше жильё в вашем городе. Живёте порознь или жильё в другом городе — как раньше. Строка в окне — та же,
+// что произойдёт: «Переезжаете вдвоём: имя.» вместо «… остаётся по прежнему адресу».
+let moveHere27512=null;
+function moveHereMate27512(prop){
+ if(!prop||!s||s.dead||typeof partnerHere2759!=='function'||typeof moveTogether2759!=='function')return null;
+ if(prop.country!==s.country||prop.city!==residenceCity()||prop.rented||s.housing?.propertyId===prop.id)return null;
+ const p=typeof currentPartner==='function'?currentPartner():null;
+ return p?partnerHere2759(p.id)||null:null;
+}
+if(typeof familyMoveLabels270!=='undefined'&&typeof familyMoveParts270==='function'){
+ const k0=familyMoveLabels270['Переехать сюда'];
+ familyMoveLabels270['Переехать сюда']=()=>moveHere27512?moveHere27512.id:(typeof k0==='function'?k0():k0);
+ const partsBase27512=familyMoveParts270;
+ familyMoveParts270=function(kind='',...rest){
+  const parts=partsBase27512.call(this,kind,...rest);
+  if(moveHere27512&&kind===moveHere27512.id&&!parts.some(x=>/^Переезжаете вдвоём/.test(x)))parts.unshift('Переезжаете вдвоём: '+moveHere27512.name+'.');
+  return parts;
+ };
+}
+{
+ const propertyMenuBase27512=propertyMenu;
+ propertyMenu=function(id,...rest){
+  const prop=s?.properties?.find(x=>x.id===id),mate=moveHereMate27512(prop);
+  if(!mate)return propertyMenuBase27512.call(this,id,...rest);
+  const prev=moveHere27512,sh=show;
+  moveHere27512=mate;
+  show=function(title,text,opts,...r){
+   show=sh;
+   if(Array.isArray(opts))opts=opts.map(o=>o&&o.label==='Переехать сюда'&&typeof o.fn==='function'?{...o,fn:(...a)=>moveTogether2759(mate.id,()=>o.fn(...a))}:o);
+   return sh.call(this,title,text,opts,...r);
+  };
+  try{return propertyMenuBase27512.call(this,id,...rest);}finally{show=sh;moveHere27512=prev;}
  };
 }
