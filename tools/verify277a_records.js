@@ -156,9 +156,9 @@ async function helpers(pg) {
       const e = s.log.find(e => e.title === 'Итоги прожитого года');
       return { text: e?.text || '', partner: p.name };
     });
-    const nums = (sum.text.match(/\d[\d\s  ]*/g) || []).filter(x => x.trim()).length;
-    check(!/Поступления за месяцы|Обычные расходы|Разовые переводы/.test(sum.text) && nums <= 2, '«Итоги года»: не столбик сумм, число — только остаток', sum.text);
-    check(/Новая работа — Бухгалтер/.test(sum.text) && /Пончик/.test(sum.text) && sum.text.includes(sum.partner) && /к концу года/.test(sum.text), '«Итоги года»: перемены года словами — работа, питомец, партнёр, деньги', sum.text);
+    const nums = (sum.text.match(/\d[\d\s\u00a0\u202f]*/g) || []).filter(x => x.trim()).length;
+    check(!/Поступления за месяцы|Обычные расходы|Разовые переводы|Ещё из этого года|«/.test(sum.text) && nums === 0, '«Итоги года»: не столбик сумм и не цитаты заголовков, деньги словами', sum.text);
+    check(/Бухгалтер/.test(sum.text) && /Пончик/.test(sum.text) && sum.text.includes(sum.partner) && sum.text.split('. ').length <= 6, '«Итоги года»: перемены года словами — работа, питомец, партнёр; не больше 5–6 предложений', sum.text);
 
     // 6. Места, читающие s.log[0]
     const head = await pg.evaluate(() => {
@@ -247,6 +247,10 @@ async function helpers(pg) {
     check(!skOver, 'стенд: зарисовок — не больше 8 ни в одном году', R.text.split('\n')[2]);
     check(R.over6 === 0, 'стенд: ни один заголовок не чаще 6 раз за десятилетие (кроме сводок)', R.text.split('\n')[6]);
     check(!L.some(r => r.fatal || (r.errors || []).length), 'стенд: без ошибок страницы', L.flatMap(r => r.errors || []).slice(0, 3));
+    const sums = L.flatMap(r => (r.summaries || []).map((e, i, a) => ({ t: e.text, same: i > 0 && a[i - 1].text === e.text })));
+    const badSum = sums.filter(x => /Ещё из этого года|Из этого года запомнится|Поступления за месяцы|\d{2}[\s\u00a0\u202f]?\d{3}/.test(x.t));
+    check(sums.length > 100 && !badSum.length, 'стенд: «Итоги года» без цитат заголовков и сумм до рубля', badSum.slice(0, 3).map(x => x.t));
+    check(!sums.some(x => x.same), 'стенд: «Итоги года» не повторяются слово в слово два года подряд', sums.filter(x => x.same).slice(0, 3).map(x => x.t));
   }
   console.log(`\n${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
