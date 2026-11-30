@@ -208,6 +208,85 @@ async function inject(pg) {
   });
   check(k.ok && !k.mark && k.own === 0 && k.diff <= 1 && k.mother === 'Мать', 'за ребёнка умершего: мать есть — новой родни нет', JSON.stringify(k));
 
+  // 5. Вдовец в России (умершая — женщина, у мужа своя фамилия): род фамилий родителей, братьев и сестёр; культура
+  // фамилии героя — из его записи, а не от рождения-заготовки start().
+  const wd = await pg.evaluate(() => {
+    const rows = [];
+    for (let i = 0; i < 20; i++) {
+      __born('ru', '18', 'both');
+      const shift = 32; s.gender = 'f'; s.age = 50; s.year += shift; s.birthYear = s.year - 50; s.clock.ticks += shift * 12;
+      for (const p of s.people) { p.age += shift; if (p.age > 75) p.alive = false; }
+      const h = person('Партнер', 52, 'm', 'ru'); h.role = 'Партнер'; h.married = true; h.city18 = residenceCity(); h.birthYear = s.year - 52; s.people.push(h); enrichPerson(h);
+      const sc = h.surnameCulture271, st = h.nameStyle271;
+      s.dead = true; s.ending = 'Конец'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render();
+      continueAs274(h.id);
+      const kin = s.people.filter(p => p.ownKin2742 && ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p.role));
+      const bad = kin.filter(p => (p.gender === 'm' && /(ов|ев|ин)а$/.test(p.surname)) || (p.gender === 'f' && /(ов|ев|ин)$/.test(p.surname) && !p.marriageName271));
+      rows.push({ bad: bad.map(p => p.role + ' ' + p.name), sc: s.surnameCulture271, want: sc, style: s.nameStyle271, wantStyle: st });
+    }
+    return rows;
+  });
+  const wdBad = wd.filter(r => r.bad.length);
+  check(!wdBad.length, 'ru, вдовец: у родителей, братьев и сестёр фамилия своего рода', wdBad.length + ' из ' + wd.length + ' ' + JSON.stringify(wdBad.slice(0, 2)));
+  check(wd.every(r => r.sc === r.want && r.style === r.wantStyle), 'культура фамилии и стиль имени героя — из его записи, не от рождения-заготовки', JSON.stringify(wd.filter(r => r.sc !== r.want).slice(0, 3)));
+
+  // 6. Подростковая пара умершего (16 лет): в списке — «Будет жить с родителями»; после продолжения — тот же город,
+  // живёт у родителя, родители живы.
+  const teens = [];
+  for (const country of ['ru', 'de', 'fr', 'br', 'jp', 'it']) {
+    teens.push(await pg.evaluate(country => {
+      __born(country, '0', 'both');
+      const shift = 16; s.age = 16; s.year += shift; s.birthYear = s.year - 16; s.clock.ticks += shift * 12;
+      for (const p of s.people) p.age += shift;
+      const city = residenceCity();
+      const t = person('Партнер', 16, s.gender === 'f' ? 'm' : 'f', country);
+      t.role = 'Партнер'; t.city18 = city; t.teenPair54 = { started: s.clock.ticks - 6, ages: [16, 16] }; t.partnerSince = s.year;
+      t.birthYear = s.year - 16; s.people.push(t); enrichPerson(t);
+      s.dead = true; s.ending = 'Конец'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render();
+      const said = continueCandidates274().find(c => c.id === t.id)?.minor?.text || '';
+      const ok = continueAs274(t.id);
+      const occ = s.people.find(p => p.id === s.housing.occupant);
+      const par = s.people.filter(p => ['Мать', 'Отец'].includes(p.role));
+      const sibs = s.people.filter(p => p.ownKin2742 && ['Брат', 'Сестра'].includes(p.role) && p.alive && p.age < 18);
+      return { country, ok, said, before: city, after: s.housing.city, mode: s.housing.mode, occ: occ && occ.role, alive: par.filter(p => p.alive).length,
+        sibsApart: sibs.filter(p => !par.some(q => q.alive && q.city18 === p.city18)).map(p => p.city18) };
+    }, country));
+  }
+  check(teens.every(r => r.said === 'Будет жить с родителями'), 'подростковая пара: в списке продолжения — «Будет жить с родителями»', JSON.stringify(teens.map(r => r.said)));
+  check(teens.every(r => r.ok && r.after === r.before && r.mode === 'parents' && ['Мать', 'Отец'].includes(r.occ) && r.alive === 2),
+    'подросток остаётся в своём городе и живёт у родителя, оба родителя живы', JSON.stringify(teens.map(r => [r.country, r.before, r.after, r.mode, r.occ, r.alive])));
+
+  // 7. Взрослый герой 20 лет: несовершеннолетние братья и сёстры живут в городе родителя; 8. пары братьев и сестёр
+  // от 67 лет — на пенсии (пенсия в bio27), а не без работы и без пенсии.
+  const mx = await pg.evaluate(() => {
+    const out = { minors: [], partners: [] };
+    const fam = (country, age, spouseAge) => {
+      __born(country, '18', 'both');
+      const shift = age - 18; s.gender = 'm'; s.age = age; s.year += shift; s.birthYear = s.year - age; s.clock.ticks += shift * 12;
+      for (const p of s.people) { p.age += shift; if (p.age > 75) p.alive = false; }
+      const w = person('Партнер', spouseAge, 'f', country); w.role = 'Партнер'; w.married = true; w.city18 = residenceCity(); w.birthYear = s.year - spouseAge; s.people.push(w); enrichPerson(w);
+      s.dead = true; s.ending = 'Конец'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render();
+      continueAs274(w.id);
+    };
+    for (let i = 0; i < 15; i++) {
+      fam('ru', 24, 20);
+      const par = s.people.filter(p => p.ownKin2742 && ['Мать', 'Отец'].includes(p.role) && p.alive);
+      for (const p of s.people.filter(p => p.ownKin2742 && ['Брат', 'Сестра'].includes(p.role) && p.alive && p.age < 18))
+        out.minors.push({ age: p.age, city: p.city18, parents: par.map(q => q.city18), apart: !par.some(q => q.city18 === p.city18) });
+    }
+    for (let i = 0; i < 10; i++) {
+      fam('it', 80, 76);
+      for (const p of s.people.filter(p => p.ownKin2742 && p.role === 'Партнёр близкого' && p.alive && p.age >= 67))
+        out.partners.push({ age: p.age, occ: p.occupation, job: !!p.bio27?.job, pension: p.bio27?.pension ?? null });
+    }
+    return out;
+  });
+  check(mx.minors.length > 0 && mx.minors.every(m => !m.apart), 'несовершеннолетние братья и сёстры живут в городе родителя', mx.minors.length + ' ' + JSON.stringify(mx.minors.filter(m => m.apart).slice(0, 3)));
+  check(mx.partners.length > 0 && mx.partners.every(p => !p.job && p.pension > 0 && p.occ === 'Пенсия'), 'пары братьев и сестёр от 67 лет — на пенсии', mx.partners.length + ' ' + JSON.stringify(mx.partners.filter(p => !(p.pension > 0)).slice(0, 3)));
+
   // 4. Старое продолжение (сделано до 274.2): после загрузки задним числом никто не появляется.
   const old = await pg.evaluate(() => {
     const fam = __family('ru', 50, 48);

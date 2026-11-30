@@ -24,9 +24,20 @@
 // Старые продолжения (сделанные до 274.2) не меняются: родня появляется только в момент нового продолжения.
 const continueBase2742={finishTransform274};
 finishTransform274=function(F,O,R,D,rels,city,pref=null){
+ // Культура фамилии и стиль имени — только из записи человека: у рождения-заготовки start() они свои (была 'rs' у
+ // героя из России, а egChain271 мог прочитать чужую цепочку). transformLife274 переносит их, только если они есть у R.
+ for(const k of ['surnameCulture271','nameStyle271'])if(R[k]===undefined)delete F[k];
  const keep=s;s=F;
  try{ownKin2742(F,R,city);}catch(e){console.error(e);}finally{s=keep;}
  return continueBase2742.finishTransform274.apply(this,arguments);
+};
+// Список продолжения: у несовершеннолетнего без родителей в древе при продолжении появятся свои родители (живы, в его
+// городе), поэтому не «приёмная семья или детский дом», а «Будет жить с родителями».
+continueBase2742.minorHome274=minorHome274;
+minorHome274=function(st,g,p,...rest){
+ const r=continueBase2742.minorHome274.call(this,st,g,p,...rest);
+ if(r?.kind==='foster'&&p?.id!=='player'&&!g?.parents?.get(p?.id)?.size)return {id:null,kind:'own2742',text:'Будет жить с родителями'};
+ return r;
 };
 
 function kinDeathAge2742(from,to){
@@ -48,7 +59,7 @@ function heroBirthName2742(F,R){
  if(R.birthSurname256&&R.birthSurname256!==R.surname&&typeof parseParts256==='function')
   return {parts:parseParts256(R.birthSurname256,country271(R),R.gender),joiner:' ',culture:c};
  const parts=F.surnameParts256?.length?[...F.surnameParts256]:(F.surname?[F.surname]:[]);
- return {parts,joiner:F.surnameJoiner256||' ',culture:F.surnameCulture271||c};
+ return {parts,joiner:F.surnameJoiner256||' ',culture:R.surnameCulture271||c};
 }
 // Фамилия родителя по линии героя — как у бабушек и дедушек игрока (grandLine271), только «ребёнок» здесь — герой.
 function parentLine2742(par,birth,bc){
@@ -99,6 +110,9 @@ function ownKin2742(F,R,city){
  if(g0.parents.get('player')?.size)return null;
  const made=[],unions=[],ticks=F.clock.ticks;
  const bc=countries[F.birthCountry]?F.birthCountry:F.country;
+ // Несовершеннолетний живёт с родителями: их дом — в его городе и стране (иначе careAdult274 отдал бы его в приёмную
+ // семью, а переезд к ним оборвал бы школу и секции 274.1). Взрослый: родня — в стране его рождения.
+ const minor=F.age<18,live=minor?F.country:bc;
  const heroYear=Number.isFinite(F.birthYear)?F.birthYear:F.year-F.age;
  const heroCity=city||F.housing?.city||cities[F.country]?.[0];
  const origin=F.origins?.length===1?F.origins[0]:null;
@@ -122,12 +136,12 @@ function ownKin2742(F,R,city){
   // Родители.
   const mkParent=(role,gender,at)=>{
    const age=F.age+at;
-   const p=person(role,age,gender,bc);
+   const p=person(role,age,gender,live);
    p.role=role;p.birthCountry=bc;p.birthYear=F.year-age;
    if(typeof assignFamilyName166==='function')withYear271fSafe2742(p.birthYear,()=>assignFamilyName166(p,bc,origin));
-   p.origins=[...(F.origins||[])];p.citizenships=[bc];
+   p.origins=[...(F.origins||[])];p.citizenships=[...new Set([bc,live])];
    enrichPerson(p);
-   p.privateCash=countries[bc].cost*(.25+Math.random()*.75);
+   p.privateCash=countries[live].cost*(.25+Math.random()*.75);
    s.people.push(track(p));
    return p;
   };
@@ -143,17 +157,12 @@ function ownKin2742(F,R,city){
   familyState27();
   for(const p of [father,mother])p.bio27.born=ticks-p.age*12;
   // Город: вместе — один город; после развода у отца может быть свой.
-  const home=kinCity2742(bc,heroCity,.5,F.birthCity);
+  const home=minor?heroCity:kinCity2742(live,heroCity,.5,F.birthCity);
   mother.city18=father.city18=home;
-  // Братья и сёстры — от этих родителей, как брат или сестра игрока.
-  const sibs=[];
-  for(const age of [...olderAges.map(y=>F.age+y),...youngerAges]){
-   const p=track(makeSibling274([mother,father],age,pick(['f','m']),{country:bc,city:kinCity2742(bc,heroCity,.4,home)}));
-   sibs.push(p);
-  }
-  // Кто из родителей жив: риски с рождения младшего ребёнка (раньше никто не умирает).
+  // Кто из родителей жив: риски с рождения младшего ребёнка (раньше никто не умирает). У несовершеннолетнего героя
+  // родители живы: он будет жить с ними (так и сказано в списке продолжения).
   const lastChild=Math.max(0,...youngerAges.map(a=>F.age-a));
-  const mDeath=kinDeathAge2742(mAt+lastChild,mother.age),fDeath=kinDeathAge2742(fAt+Math.max(0,lastChild-1),father.age);
+  const mDeath=minor?null:kinDeathAge2742(mAt+lastChild,mother.age),fDeath=minor?null:kinDeathAge2742(fAt+Math.max(0,lastChild-1),father.age);
   // Союз родителей: развод — с той же частотой по стране, что у родителей игрока, за годы, пока росли дети.
   const rate=familyRates133?.[bc]?.separationPerThousand??12;
   const years=Math.min(25,F.age+lastChild);
@@ -162,8 +171,16 @@ function ownKin2742(F,R,city){
   const u={id:'union2742-'+father.id,a:mother.id,b:father.id,status:'together',since,legacy:true,targetChildren142:N};
   if(split){
    u.status='separated';u.changed55=ticks-Math.max(1,rnd(1,years))*12;
-   if(Math.random()<.5)father.city18=kinCity2742(bc,heroCity,.3,null);
+   if(Math.random()<.5)father.city18=kinCity2742(live,minor?null:heroCity,.3,null);
    if(mother.marriageName271&&typeof restoreName271==='function'&&Math.random()<.7)restoreName271(mother);
+  }
+  // Несовершеннолетние братья и сёстры живут с родителем: с матерью, если она жива, иначе с отцом.
+  const carerCity=(mDeath===null?mother:fDeath===null?father:null)?.city18||home;
+  // Братья и сёстры — от этих родителей, как брат или сестра игрока.
+  const sibs=[];
+  for(const age of [...olderAges.map(y=>F.age+y),...youngerAges]){
+   const p=track(makeSibling274([mother,father],age,pick(['f','m']),{country:live,city:age<18?carerCity:kinCity2742(live,heroCity,.4,home)}));
+   sibs.push(p);
   }
   if(mDeath!==null)kinDie2742(mother,mDeath,mother.age);
   if(fDeath!==null)kinDie2742(father,fDeath,father.age);
@@ -232,7 +249,6 @@ function kinCouple2742(sib,track,unions){
  partner.birthYear=s.year-partner.age;
  s.people.push(track(partner));enrichPerson(partner);
  partner.privateCash=countries[sib.country].cost*(.15+Math.random()*.5);
- kinRetire2742(partner);
  const together=Math.max(1,Math.min(age-20,rnd(1,Math.max(2,age-21))));
  const since=s.clock.ticks-together*12-rnd(0,11);
  const married=Math.random()<(age>=27?.75:.4);
@@ -242,7 +258,7 @@ function kinCouple2742(sib,track,unions){
  sib.unavailable18=partner.unavailable18=true;
  partner.bio27??={parents:[],children:[],history:[],education:[],study:null,job:b.job||null,skill:35,ambition:.5,educationWish:.3,
   childrenWish:partner.childrenWish==='no'?0:visualHash49(partner.id+':family'),last:s.clock.ticks,born:s.clock.ticks-partner.age*12,health:90};
- if(partner.age>=67)partner.bio27.job=null;
+ kinRetire2742(partner);
  const u={id:'union2742-'+sib.id,a:sib.id,b:partner.id,status:'together',since,nextChild:s.clock.ticks+12,generation58:true};
  if(married){
   u.married270=since||1;
