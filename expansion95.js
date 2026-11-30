@@ -18,3 +18,4 @@ const homeArt95 = [{"id":"house-au-01","country":"au","number":1,"kind":"house",
 function locality95(country, city) {
   return Object.values(expansion95[country]?.cities || {}).find(entry => entry.name === city);
 }
+/* 275.10: Турция и Египет. Расходы, зарплата страны, переезд и учёба (profile) были записаны по курсу 2025 года (50 ₺ и 55 E£ за евро), а зарплаты городов, аренда, цены и курс игры (economy97, fxRates86) — по курсу 2021-го (15,23 и 17,87): жизнь стоила в 3,3 раза дороже зарплат. Пересчёт profile в деньги 2021 года по курсу economy97; fx — так, чтобы расходы / fx (каталог домов house-catalog41) остались прежними. Стоит здесь, а не в fixes27510.js: tuition читают при загрузке catalog16.js и unis2791.js. */for(const [k,fx] of [['tr',15.2335],['eg',17.868]]){const e=expansion95[k],p=e.profile,cost=p.cost,r=fx/e.fx;for(const f of ['cost','wage','move','tuition'])p[f]=Math.round(p[f]*r/100)*100;e.fx=e.fx*p.cost/cost;}
