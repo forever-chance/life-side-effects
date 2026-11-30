@@ -24,6 +24,9 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const BASE = process.env.BASE === '1';
+// 275.10: fixes27510.js стоит между fixes2759.js и windows273.js; покупка с переездом в своём городе — вдвоём;
+// снятые с производства модели с пробегом — не моложе лет с конца выпуска.
+const HAS27510 = /<script src="fixes27510\.js/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
 const OWNER = process.env.OWNER_SAVE || [path.join(ROOT, '..', 'owner-save.json')].find(f => fs.existsSync(f)) || '';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
@@ -102,7 +105,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
   // ---------- 0. Подключение ----------
   {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
-    const w = order.indexOf('windows273.js');
+    const w = order.indexOf('windows273.js') - (HAS27510 && order[order.indexOf('windows273.js') - 1] === 'fixes27510.js' ? 1 : 0); // 275.10
     check(BASE || order[w - 1] === 'fixes2759.js' && order[w - 2] === 'fixes2759-data.js', 'подключение: fixes2759-data.js и fixes2759.js — сразу перед windows273.js', order.slice(w - 5, w + 1));
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('fixes2759.js') && assets.includes('fixes2759-data.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: оба файла в offline-assets.json, список по порядку');
@@ -211,7 +214,9 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
       let menu = ''; if (d) { mortgageMenu43(d.id); menu = __flat(document.getElementById('modal')?.textContent || ''); closeModal(); }
       return { soloFam: solo?.top['Семья'] || '', jointFam: joint?.top['Семья'] || '', jointStatus: joint?.status, pressed, co: d?.coBorrower2759?.name || null, name: p.name, after, month, menu: menu.match(/Созаёмщик[^.]*\.[^.]*\./)?.[0] || '', nan: __nan() };
     });
-    check(sp(r.soloFam).includes(r.name + ' остаётся по прежнему адресу'), 'ипотека с переездом, заявка на вас: в карточке «Семья» — партнёр остаётся по прежнему адресу (как при других переездах)', { fam: r.soloFam });
+    // 275.10: в своём городе партнёр, с которым живёте, переезжает с вами и при заявке только на вас.
+    if (HAS27510) check(sp(r.soloFam).startsWith('Переезжаете вдвоём: ' + r.name + '.'), 'ипотека с переездом в своём городе, заявка на вас: в карточке «Семья» — «Переезжаете вдвоём: имя» (275.10)', { fam: r.soloFam });
+    else check(sp(r.soloFam).includes(r.name + ' остаётся по прежнему адресу'), 'ипотека с переездом, заявка на вас: в карточке «Семья» — партнёр остаётся по прежнему адресу (как при других переездах)', { fam: r.soloFam });
     check(sp(r.jointFam).startsWith('Переезжаете вдвоём: ' + r.name + '.') && /вдвоём/.test(r.jointStatus || ''), 'ипотека с переездом, заявка вдвоём: в карточке «Семья» — «Переезжаете вдвоём: имя»', { fam: r.jointFam, status: r.jointStatus });
     check(r.pressed && r.co === r.name && r.after.mode === 'own' && r.after.home, 'заявка вдвоём с переездом: ипотека оформлена, созаёмщик в договоре, вы живёте в купленном', r);
     check(r.after.deal && r.after.cohabit && r.after.occupant && !r.after.apart, 'заявка вдвоём с переездом: партнёр переехал с вами — живёте вместе, общие расходы остались, без «Живёте раздельно»', r.after);
@@ -432,7 +437,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
       const m = vehicleCatalog56.find(m => m.name === name), q = vehicleOffer56(m.id, true), n = carPrice98(m, s.country, false, 100, 0);
       return { age: q.age, price: q.price, cond: q.condition, share: q.price / n, market: carPrice98(m, s.country, true, q.condition, q.age), role: m.roles[s.country] };
     }, name);
-    check(r.role === 4 && r.age === age && r.price === r.market && (age === 18 || r.share > .45 && r.share < .7), 'с пробегом, «характерная» ' + name + ': ' + age + ' лет' + (age === 7 ? ', около половины новой' : '') + ' (цена ' + r.price + ', ' + Math.round(r.share * 100) + '% новой)', r);
+    check(r.role === 4 && (r.age === age || HAS27510 && age === 18 && r.age >= 18) && r.price === r.market && (age === 18 || r.share > .45 && r.share < .7), 'с пробегом, «характерная» ' + name + ': ' + age + ' лет' + (age === 7 ? ', около половины новой' : '') + ' (цена ' + r.price + ', ' + Math.round(r.share * 100) + '% новой)', r);
     check(errors.length === 0, 'с пробегом ' + name + ': без ошибок', errors);
     await ctx.close();
   }
