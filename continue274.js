@@ -402,7 +402,7 @@ function kinRelation274(g,root,x){
   const rel=kinBlood274(g,p,x);
   if(!rel)continue;
   const P=g.people.get(p),R=g.people.get(root),f=X.gender==='f';
-  const label=rel.u===1&&rel.d===0?(R?.gender==='f'?(f?'Свекровь':'Свёкор'):(f?'Тёща':'Тесть')):
+  const label=rel.u===1&&rel.d===0?(P?.gender==='m'?(f?'Свекровь':'Свёкор'):(f?'Тёща':'Тесть'))/* 275.13: по полу супруга, а не по полу root */:
    rel.u===0&&rel.d===1?(f?'Падчерица':'Пасынок'):'Родня '+(P?.gender==='f'?'жены':'мужа');
   return {kind:'spouseKin',role:'Родственник',label,via:p};
  }

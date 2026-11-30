@@ -108,6 +108,9 @@ function deathDrags2758(trend){
   else if(Number.isFinite(s.lastIllnessTick)&&t-s.lastIllnessTick<=24)add('illness',.5);
   const fat=s.clock?.fatigue||0;
   if(fat>=80)add('overwork',1.2);else if(fat>=70)add('overwork',.6);
+  /* 275.13: с 276 перегрузку считает неделя (time276.js): счёт месяцев s.time276.strain и эпизод strainEp */
+  const strain=+s.time276?.strain||0;
+  if(strain>0)add('overwork',Math.min(1.2,.4+.08*strain));
   const food=typeof finance39==='function'?finance39()?.food:null;
   if(food&&food.strain>=3)add('food',Math.min(2,.8+.05*food.strain));
   for(const c of s.health25?.conditions||[]){
@@ -120,13 +123,13 @@ function deathDrags2758(trend){
   const seen={};
   for(const e of s.log||[]){
    if(!(e?.age>=s.age-3))continue;
-   const k=e.title==='Самочувствие мешает планам'?'illness':e.title==='Бюджета на питание не хватает'?'food':e.title==='Расписание не помещается в неделю'?'overwork':null;
+   const k=e.title==='Самочувствие мешает планам'?'illness':e.title==='Бюджета на питание не хватает'?'food':['Расписание не помещается в неделю','Неделя не помещается','Перегрузка сказывается на здоровье'].includes(e.title)?'overwork':null;/* 275.13: записи 276 */
    if(k)seen[k]=(seen[k]||0)+1;
   }
   if(seen.illness)add('illness',Math.min(.75,.25*seen.illness));
   if(seen.food)add('food',Math.min(.9,.3*seen.food));
   // Переутомление только в записях прошлых лет — уже не «сейчас»: без внезапного инфаркта (как бывший курильщик).
-  if(seen.overwork)add(fat>=70?'overwork':'overworkPast',Math.min(1,.25*seen.overwork));
+  if(seen.overwork)add(fat>=70||strain>0?'overwork':'overworkPast',Math.min(1,.25*seen.overwork));
   // Болезнь и травма длятся месяцы и отнимают несколько очков (болезнь −8 и −0,5 в месяц, травма −2…−5): больше
   // этого из многолетнего разрыва им не приписывается — остальное делят другие причины или «другое».
   const cap={illness:10,injury:6},share={},sum=Object.values(w).reduce((a,b)=>a+b,0);

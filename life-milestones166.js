@@ -14,7 +14,7 @@ function familyBirthText166(){
   .filter(([,claim])=>claim.basis==='registration').map(([id])=>countries[id].name);
  return location+'. '+home+' '+(means[s.background]||'')+
   (passports.length?' Гражданство при рождении — '+passports.join(', ')+'.':'')+
-  (registration.length?' Для получения гражданства в '+registration.join(', ')+' нужна регистрация рождения.':'');
+  (registration.length?' Для гражданства ('+registration.join(', ')+') нужна регистрация рождения.':'');
 }
 
 const ageMilestones166={

@@ -512,9 +512,9 @@ actionCatalog24=function(){
 // Хранимые id событий и выборов не меняются: правится только текст в памяти при загрузке.
 const youWords270={ты:'вы',тебя:'вас',тебе:'вам',тобой:'вами',твой:'ваш',твоя:'ваша',твоё:'ваше',твое:'ваше',твои:'ваши',
  твоего:'вашего',твоей:'вашей',твоих:'ваших',твоим:'вашим',твоими:'вашими',твою:'вашу',твоему:'вашему',твоём:'вашем'};
-const youRe270=new RegExp('(?<![А-Яа-яЁё])('+Object.keys(youWords270).join('|')+')(?![А-Яа-яЁё])','gi');
+const youRe270=new RegExp('(^|[^А-Яа-яЁё])('+Object.keys(youWords270).join('|')+')(?![А-Яа-яЁё])','gi');
 const youVerbEnd270={ешься:'етесь',ёшься:'ётесь',ишься:'итесь',ешь:'ете',ёшь:'ёте',ишь:'ите'};
-const youVerbRe270=/(?<![А-Яа-яЁё])([А-Яа-яЁё]+?)(ешься|ёшься|ишься|ешь|ёшь|ишь)(?![А-Яа-яЁё])/g;
+const youVerbRe270=/(^|[^А-Яа-яЁё])([А-Яа-яЁё]+?)(ешься|ёшься|ишься|ешь|ёшь|ишь)(?![А-Яа-яЁё])/g;
 function youText270(text){
  if(typeof text!=='string')return text;
  return text.split(/(«[^»]*»)/).map(part=>{
@@ -522,8 +522,8 @@ function youText270(text){
   youRe270.lastIndex=0;
   if(!youRe270.test(part))return part;
   youRe270.lastIndex=0;
-  return part.replace(youVerbRe270,(w,stem,end)=>['лишь','тишь','мышь','глушь','чушь'].includes(w.toLowerCase())?w:stem+youVerbEnd270[end])
-   .replace(youRe270,w=>{const v=youWords270[w.toLowerCase()];return w[0]===w[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v;});
+  return part.replace(youVerbRe270,(m,pre,stem,end)=>['лишь','тишь','мышь','глушь','чушь'].includes((stem+end).toLowerCase())?m:pre+stem+youVerbEnd270[end])
+   .replace(youRe270,(m,pre,w)=>{const v=youWords270[w.toLowerCase()];return pre+(w[0]===w[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v);});
  }).join('');
 }
 if(typeof catalog245==='object'&&catalog245?.events)for(const e of catalog245.events){

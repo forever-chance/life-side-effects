@@ -69,7 +69,7 @@ finishTask=function(t){
 function conferenceMenu197(){
  const profile=conferenceProfile197(),state=conferenceState197(),offer=state.offer;
  const available=offer?.status==='available'&&offer.ends>s.clock.ticks&&offer.country===s.country&&offer.city===residenceCity();
- const plan=invited=>{if(!planConference197(invited))toast('Проверь подготовку, расписание и бюджет.');};
+ const plan=invited=>{if(!planConference197(invited))toast('Проверьте подготовку, расписание и бюджет.');};
  show('Конференции и выступления',profile?'Подготовка доклада занимает два месяца по три часа в неделю.':
   'Для заявки нужен год опыта в профильной профессии или исследовательская подготовка.',[
   ...(available?[{label:'Принять приглашение · '+offer.title,hint:'Подготовка '+money(offer.cost)+' · гонорар '+money(permission16(s.country,'work')?offer.fee:0),fn:()=>plan(true)},

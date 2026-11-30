@@ -102,7 +102,7 @@ choose=function(i){selectingChoice=true;try{vaultBase.choose(i)}finally{selectin
 closeModal=function(){vaultBase.closeModal();if(!selectingChoice){if(s?.pending.length){s.clock.running=false;save();render()}else settleChoice()}};
 $('#modal').addEventListener('cancel',event=>{event.preventDefault();closeModal()});
 function openLives(){save();const index=vaultIndex(),lives=index.ids.map(id=>({id,life:readLife(id)})).filter(x=>x.life);show('Ваши персонажи','Каждая жизнь сохраняется отдельно после действий и игровых месяцев. При повреждении последней записи используется предыдущая копия. Сохранения находятся в этом браузере; скачанная копия позволит перенести их на другое устройство.',[
- ...lives.map(({id,life})=>({label:`${life.name} ${life.surname} · ${life.age} лет · ${countries[life.country].name}`,hint:`${life.dead?'Жизнь завершена':'Можно продолжить'} · ${life.year} год${id===s?.saveId?' · текущий персонаж':''}`,fn:()=>loadCharacter(id)})),
+ ...lives.map(({id,life})=>({label:`${life.name} ${life.surname} · ${years(life.age)} · ${countries[life.country].name}`,hint:`${life.dead?'Жизнь завершена':'Можно продолжить'} · ${life.year} год${id===s?.saveId?' · текущий персонаж':''}`,fn:()=>loadCharacter(id)})),
  {label:'Начать новую жизнь',hint:'Предыдущие персонажи останутся здесь',fn:()=>{save();s=null;intro()}},
  {label:'Скачать резервную копию всех персонажей',disabled:!lives.length,fn:()=>exportLives()},
  {label:'Восстановить из файла',fn:()=>pickSaveFile()}

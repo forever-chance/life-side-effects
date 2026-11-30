@@ -117,7 +117,7 @@ resolvePending=function(){
 
 actionCatalog24=function(){
  const list=habitBase78.actionCatalog24();
- if(s.age>=18)list.push({id:'habits78',label:'Привычки и поддержка',keywords:'курение сигареты алкоголь выпивка бросить',fn:habitsMenu78});
+ if(s.age>=18)list.push({id:'habits78',group:'Здоровье'/* 275.13: раздел был undefined */,label:'Привычки и поддержка',keywords:'курение сигареты алкоголь выпивка бросить',fn:habitsMenu78});
  return list;
 };
 

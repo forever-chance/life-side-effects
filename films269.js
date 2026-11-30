@@ -81,7 +81,7 @@ function futureFilm269(ym,k){
   const director=typeof fullName256==='function'?fullName256(given,defaultParts256(code,gender),code):given;
   const genre=filmGenreFromStory269[row[2]]||'Драма';
   return {id:'G'+ym+'-'+k,title,director,year:Math.floor(ym/12),month:ym%12+1,origin:countries[code].name,genre,story:row[0],
-   minAge:filmGenreAge269[genre]||12,country:'Любая',summary:String(row[4]).split(/(?<=\.)\s/)[0],generated:true};
+   minAge:filmGenreAge269[genre]||12,country:'Любая',summary:(s4=>s4.match(/^[\s\S]*?\.(?=\s)/)?.[0]??s4)(String(row[4])),generated:true};
  });
  futureCache269.set(key,f);
  return f;

@@ -437,8 +437,8 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       const w = r.win, labels = w.buttons.map(b => b.label);
       check(r.ret === false && w.title === 'Неделя не сходится', '5. учёба при занятой неделе — окно «Неделя не сходится»', w.title);
       check(w.text.includes('+' + r.expect.need + ' ч в неделю') && w.text.includes('Не хватит\n' + r.expect.miss + ' ч'), '5. окно: что добавляется и сколько не хватит — числа недели', { exp: r.expect, text: w.text.slice(0, 400) });
-      check(labels.includes('Работа: 30 ч/нед. (75% ставки)') && labels.includes('Работа: 20 ч/нед. (50% ставки)') && labels.includes('Попросить гибрид') && labels.at(-2) === 'Взять всё равно' && labels.at(-1) === 'Отказаться', '5. окно: ставка 75/50%, гибрид, «Взять всё равно», «Отказаться»', labels);
-      check(/доход меньше на .* в месяц/.test(w.buttons[0].hint) && /учёбу/.test(w.buttons.find(b => b.label === 'Взять всё равно').hint), '5. в подсказках — деньги в месяц и что пострадает', w.buttons.map(b => b.hint));
+      check(labels.includes('Работа: 30 ч/нед. (75% ставки)') && labels.includes('Работа: 20 ч/нед. (50% ставки)') && labels.includes('Попросить гибрид') && labels.slice(0, 2).join() === 'Взять всё равно,Отказаться', '5. окно: ставка 75/50%, гибрид, «Взять всё равно», «Отказаться» (275.13: главные кнопки сверху, способы облегчить — под ними)', labels);
+      check(/доход меньше на .* в месяц/.test(w.buttons.find(b => /^Работа: 30 ч/.test(b.label)).hint) && /учёбу/.test(w.buttons.find(b => b.label === 'Взять всё равно').hint), '5. в подсказках — деньги в месяц и что пострадает', w.buttons.map(b => b.hint));
       check(w.wide <= 390 && !w.toast, '5. окно на телефоне без горизонтальной прокрутки, без лишнего тоста', w);
       check(r.refused, '5. «Отказаться» — учёба не начата', r.refused);
       check(r.light.hours === 30 && near(r.light.salary, .75, .001) && r.light.title === 'Теперь неделя сходится' && r.light.buttons[0] === 'Взять' && r.taken, '5. «Работа: 30 ч» — окно пересчитано, «Взять» начинает учёбу', r.light);
