@@ -83,7 +83,7 @@ const FOODSHOP = /Супермаркет|Магазин|Гастроном|Ка�
     const { pg, errors, ctx } = await open(browser);
     await life(pg, { country: 'ru', gender: 'f' });
     const r = await pg.evaluate(() => {
-      const out = { cities: 0, rows: [], names: [], sizes: [] };
+      const out = { cities: 0, rows: [], names: [], sizes: [], ruRoots: orgCountry271('ru').roots.filter(r => r.typeSet && r.typeSet.has('Киностудия')).map(r => r.root) };
       for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
         out.cities++;
         const roster = orgRoster271(cc, city);
@@ -101,8 +101,8 @@ const FOODSHOP = /Супермаркет|Магазин|Гастроном|Ка�
     const show = list => list.slice(0, 3).map(x => `${x.cc}·${x.city}: ${x.name}`).join(' | ');
     check(r.cities >= 150, 'города: ' + r.cities + ' (25 стран)');
     check(!r.names.some(n => n.includes(OLD)), 'названия работодателей всех городов: нет «' + OLD + '»');
-    check(r.names.some(n => n.includes(NEW)), 'названия работодателей: «' + NEW + '» встречается', r.names.find(n => n.includes(NEW)) || '');
-    check(r.sizes.every(n => n >= 8 && n <= 15), 'работодателей на город 8–15', Math.min(...r.sizes) + '..' + Math.max(...r.sizes));
+    check(r.ruRoots.includes(NEW) && !r.ruRoots.includes(OLD), 'корни «Киностудии» в России: есть «' + NEW + '», нет «' + OLD + '»', r.ruRoots.join(', '));
+    check(r.sizes.every(n => n >= 8 && n <= 17) && Math.max(...r.sizes) === 17, 'работодателей на город 8–17 (потолок 17)', Math.min(...r.sizes) + '..' + Math.max(...r.sizes));
     for (const id of ['doctor', 'surgeon']) {
       const bad = rows(id).filter(x => /Ветеринар|Зоо|Груминг/i.test(x.type) || x.fit.includes('pets'));
       check(rows(id).length === r.cities && !bad.length, `${id}: нет ветеринарных мест (${r.cities} городов)`, show(bad));

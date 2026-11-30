@@ -162,7 +162,7 @@ function orgSubsets271(list,k){
 // воспитатель детского сада — в лицее, грумер — в супермаркете, управляющий магазином — в
 // маркетинговом агентстве (таблица — tools/verify271_employers.js, раздел 9). Потолок — одна константа:
 // не у себя при 15 — 11 % профессий, при 20 — 4 %, при 24 — меньше 1 %.
-const orgCityMax271=15,orgTolerance271=3;
+const orgCityMax271=17,orgTolerance271=3;// 271.1.1: потолок 15 → 17 (решение владелицы); тест берёт его из ORG271_CAP
 function orgRoster271(country,city){
  const key=country+'|'+city;
  if(org271.rosters.has(key))return org271.rosters.get(key);
