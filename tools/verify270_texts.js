@@ -78,7 +78,10 @@ function helpers() {
     event(id) { return catalog245.events.find(e => e.id === id); },
     // Запись журнала с этим заголовком среди последних (рутина в ленту не идёт, s.log[0] может быть чужой).
     logged(title) { return s.log.slice(0, 12).find(e => e.title === title) || null; },
-    calm() { if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; }
+    calm() { if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; },
+    // 275.11: в месяц дня рождения с открытым событием год переходит не в advanceMonth, а в pulse (s.clock.yearDue) — после
+    // ответа. Тест отвечает на события сбросом очереди, поэтому переход года делает сам, как pulse.
+    year() { T.calm(); if (s.clock.yearDue && !s.dead) { transact('year', rollYear); T.calm(); } }
   };
 }
 
@@ -181,7 +184,7 @@ print(json.dumps({'out':[m.fix_text(x)[0] for x in t],'skip':sorted(m.SKIP)},ens
 
   const browser = await chromium.launch();
   try {
-    const { pg, errors, ctx, loaded, served } = await page(browser, { startAge: '18', country: 'nl' });
+    const { pg, errors, ctx, loaded, served } = await page(browser, { startAge: '18', country: 'nl', familyOrigin17: 'local' });
     console.log('подгружено после старта: ' + (loaded.join(', ') || 'ничего'));
 
     // 3. Замены при загрузке: все 68 мест, id не меняются, данные на «вы».
@@ -287,7 +290,7 @@ print(json.dumps({'out':[m.fix_text(x)[0] for x in t],'skip':sorted(m.SKIP)},ens
     const year = await pg.evaluate(() => {
       const titles = new Set([...catalog245.events, ...businessEvents254].map(e => e.title)), age = s.age;
       catalogState245().frequency = 'frequent';
-      for (let i = 0; i < 12; i++) { T.calm(); advanceMonth(); }
+      for (let i = 0; i < 12; i++) { T.calm(); advanceMonth(); T.year(); }
       T.calm();
       const rows = s.log.filter(e => titles.has(e.title));
       return { age: [age, s.age], rows: rows.length, ty: rows.filter(e => T.ty(e.text)).map(e => e.title + ': ' + e.text) };
@@ -383,7 +386,7 @@ print(json.dumps({'out':[m.fix_text(x)[0] for x in t],'skip':sorted(m.SKIP)},ens
       T.calm();
       const f = s.people.find(p => p.id === id.friend), m = clubState19().memberships.find(m => m.id === id.club);
       out.logged = count() - before; out.bad = s.log.filter(e => /сёстр/.test(e.title + e.text)).length;
-      out.memory = f.memories.filter(x => /Премьера/.test(x)); out.next = m.theatre53.title; out.notice = life61().notices.filter(n => n.type === 'premiere86').map(n => n.title + ' | ' + (n.text || n.body || ''));
+      out.memory = f.memories.filter(x => /Премьера/.test(x)); out.next = m?.theatre53?.title; out.notice = life61().notices.filter(n => n.type === 'premiere86').map(n => n.title + ' | ' + (n.text || n.body || ''));
       return out;
     }, planted);
     check('месяц: премьера студии — «Премьера · Три сестры», подруга запомнила «Премьера Три сестры»',
