@@ -75,7 +75,7 @@ async function helpers(pg) {
 
     // 1. Выставка
     const ex = await pg.evaluate(() => {
-      const p = __mk('Друг', 70, 'f'); p.agency55 = { ...(p.agency55 || {}), interests: ['art'] };
+      const p = __mk('Друг', 70, 'f'); p.agency55 = { history: [], ...(p.agency55 || {}), interests: ['art'] };
       const win = __plan(p, 'Сходить на выставку', /^[●○]/);
       const t = s.clock.tasks.find(t => t.kind === 'meeting53' && t.person53 === p.id && t.state !== 'completed');
       const added = t ? __finish(t) : [];
@@ -218,11 +218,16 @@ async function helpers(pg) {
       out.heavy = run(() => { d.y.list.push({ t: 'Работодатель предлагает новые условия', c: 'answer', g: 'Работа', k: 0 }); d.snap.close = [mom.id]; mom.alive = false; });
       out.momName = mom.name;
       const P = __mk('Партнер', 85, 'm'); P.cohabit = true;
-      out.move = run(() => { d.snap.city = 'Где-то ещё'; d.snap.partner = { id: P.id, name: P.name, married: false }; d.snap.job = null; s.job = s.job || { title: 'Повар', employer: 'Тип «Корень»', salary: 1000 }; });
+      out.move = run(() => { d.snap.city = 'Где-то ещё'; d.snap.partner = { id: P.id, name: P.name, married: false }; d.snap.job = null; s.job = s.job || { title: 'Повар', employer: (typeof employerFor271 === 'function' ? employerFor271(s.country, residenceCity(), 'cook', 'verify277m') : '') || 'Кафе у реки', salary: 1000 }; });
+      out.employer = s.job?.employer || '';
       out.partner = P.name;
       const da = __mk('Друг', 60, 'f');
       if (typeof meet277m === 'function') meet277m().warm = [{ age: s.age, text: da.name + ' научила готовить блюдо из своей кухни — моле', who: da.id, w: 4 }];
       out.warm = run(() => { s.age++; });
+      // Род: невеста сменила фамилию после свадьбы — запись года всё равно «вышла замуж», а не «женился».
+      const br = __mk('Друг', 60, 'f'), title = 'Свадьба · ' + br.name;
+      out.bride = run(() => { const head = s.log[0]; window.__bypass277 = false; log(title, br.name + ' и кто-то поженились.', 'Жизнь близких', true); br.name = br.name.split(' ')[0] + ' Новикова'; if (s.log[0] === head) d.y.list.push({ t: title, c: 'important', g: 'Жизнь близких', k: 0 }); });
+      out.brideOld = run(() => { d.y.list.push({ t: 'Свадьба · ' + br.name.split(' ')[0] + ' Старая', c: 'important', g: 'Жизнь близких', k: 0 }); });
       return out;
     });
     const cnt = (t, n) => t.split(n).length - 1;
@@ -230,14 +235,18 @@ async function helpers(pg) {
     check(/Тяжёлый год: умерла [^.]*\./.test(ys.heavy) && !/умерла[^.]*(, а потом|— и в тот же год|, а ещё|и работодатель)/.test(ys.heavy) && /\. Работодатель предложил новые условия\./.test(ys.heavy), '7. итоги года: утрата — отдельным предложением, работа — своим', ys.heavy);
     check(/переехали в другой город — /i.test(ys.move) && ys.move.includes('вы и ' + ys.partner) && /На новом месте — /.test(ys.move), '7. итоги года: год переезда — куда, с кем, что изменилось', ys.move);
     check(/научила готовить блюдо из своей кухни — моле/.test(ys.warm), '7. итоги года: тёплая деталь встреч года', ys.warm);
+    check(/вышла замуж/.test(ys.bride) && !/женился/.test(ys.bride) && (!/Свадьба/.test(ys.brideOld) || !/женился/.test(ys.brideOld)) && /вышла замуж/.test(ys.brideOld), '7. итоги года: род по человеку (имя сменилось после свадьбы, старая запись — по личному имени)', [ys.bride, ys.brideOld]);
+    check(!!ys.employer && ys.move.includes(ys.employer) && !/Тип «|Корень»|\{|undefined/.test(ys.move), '7. итоги года: работодатель — настоящее название, не заготовка', [ys.employer, ys.move]);
 
     // 8. 24 месяца без NaN и ошибок
     const run24 = await pg.evaluate(() => {
       const bad = [];
       for (let i = 0; i < 24; i++) { __month(); for (const k of ['cash', 'health', 'mood']) if (!Number.isFinite(+s[k])) bad.push(k + '@' + i); for (const p of s.people) if (p.inner) for (const [k, v] of Object.entries(p.inner)) if (!Number.isFinite(+v)) bad.push(p.name + '.' + k); }
-      return { bad: bad.slice(0, 5), err: window.__errors277m || [] };
+      const leak = s.log.filter(e => /Тип «|Корень»|\{|\}|undefined|NaN|null/.test(String(e.title) + ' ' + String(e.text))).map(e => e.title + ' | ' + e.text).slice(0, 5);
+      return { bad: bad.slice(0, 5), err: window.__errors277m || [], leak };
     });
     check(!run24.bad.length && !run24.err.length, '8. 24 месяца без NaN и без ошибок 277m', run24);
+    check(!run24.leak.length, '8. ни в одной записи «Истории» нет «Тип «Корень»», «Корень»», «{», «undefined»', run24.leak);
     check(!errors.length, 'одна жизнь: без ошибок страницы', errors.slice(0, 5));
     await ctx.close();
   }

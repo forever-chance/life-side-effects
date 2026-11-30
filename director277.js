@@ -121,7 +121,7 @@ log=function(title,text,tag='',major=false,...rest){
   window.__key277=k; // для стенда событий
   d.last[k]=t;(d.rep[k]??=[]).push(t);if(d.rep[k].length>6)d.rep[k].splice(0,d.rep[k].length-6);
   if(cls==='sketch'){y.sk++;d.sk.push(t);if(d.sk.length>4)d.sk.splice(0,d.sk.length-4);}
-  else{y.n++;if(y.list.length<24)y.list.push({t:String(s.log[0].title),c:cls,g:String(tag??''),k:t});}
+  else{y.n++;if(y.list.length<24){const e={t:String(s.log[0].title),c:cls,g:String(tag??''),k:t};const w=titlePerson277(e.t);if(w){e.x=w.gender==='f'?'f':'m';e.w=w.id;}y.list.push(e);}} /* 277m: человек из заголовка — род и id (имя может смениться после свадьбы) */
  }
  return out;
 };
@@ -230,11 +230,24 @@ const coveredTitles277=new Set(['Переезд состоялся','Первы�
  'Другой ритм','Вы теперь встречаетесь','Семья переехала','Дома появился новый жилец']);
 function listRu277(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' и '+a.at(-1);}
 // Запись года своими словами: фрагмент без точки, со строчной буквы (кроме имени в начале); без готовой фразы — ничего.
+/* 277m: человек, названный в заголовке записи (самое длинное имя), — чтобы род не терялся, когда имя потом сменилось */
+function titlePerson277(title){
+ let best=null;
+ for(const p of s.people||[])if(p?.name&&String(title).includes(p.name)&&(!best||p.name.length>best.name.length))best=p;
+ return best;
+}
+/* 277m: род по личному имени, если человека не нашли (старая запись года без поля x): по спискам имён стран */
+function nameGender277(name){
+ const g=String(name||'').split(' ')[0];if(!g)return null;
+ for(const c of Object.values(typeof countries==='object'?countries:{})){if(c?.names?.[0]?.includes(g))return 'f';if(c?.names?.[1]?.includes(g))return 'm';}
+ return null;
+}
 function phrase277(r){
  for(const [re,f] of yearPhrases277){
   const m=re.exec(r.t);if(!m)continue;
-  const p=m[1]?s.people.find(x=>x.name===m[1]):null;
-  let t=String(f(m,(a,b)=>p?.gender==='f'?b:a)||'').replace(/\.$/,'');
+  const p=m[1]?s.people.find(x=>x.name===m[1])||(r.w?s.people.find(x=>x.id===r.w):null):null;
+  const gen=p?.gender||r.x||(m[1]?nameGender277(m[1]):null);
+  let t=String(f(m,(a,b)=>gen==='f'?b:a)||'').replace(/\.$/,'');
   if(!t)return null;
   if(!(m[1]&&t.startsWith(m[1])))t=t.charAt(0).toLowerCase()+t.slice(1);
   return {text:t,who:p?.id||null,re:String(re)};
