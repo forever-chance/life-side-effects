@@ -172,7 +172,8 @@ const HELP = `(() => {
     const inv = await pg.evaluate(() => {
       s.age = 30; s.log = [];
       const h = person('Друг', 30, 'f'); h.bond = 70; h.city18 = residenceCity(); h.country = s.country; h.alive = true; s.people.push(h); enrichPerson(h);
-      const q = offerOccasion54(h, 'birthday', false);
+      window.__bypass277 = true; // 277a: о приглашении записи нет — здесь проверяется только сам текст
+      let q; try { q = offerOccasion54(h, 'birthday', false); } finally { window.__bypass277 = false; }
       return { ok: !!q, text: s.log[0]?.text || '', city: residenceCity() };
     });
     check(inv.ok && /приглашает: /.test(inv.text) && !/приглашает [А-ЯЁ]/.test(inv.text), '3: приглашение — «приглашает: город · страна», не «приглашает Город»', inv.text);

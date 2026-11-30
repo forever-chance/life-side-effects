@@ -31,7 +31,7 @@ function narrativeMonth(){ensureStories();const n=s.stories,a=n.active;if(s.dead
  const type=['loan','circle'].find(t=>!n.completed.some(e=>e.type===t));if(!type)return;
  const friends=s.people.filter(p=>p.alive&&p.age>=18&&['Друг','Знакомство','Знакомый'].includes(p.role));const p=friends.find(p=>!n.completed.some(e=>e.id===p.id))||friends[0];if(p)startLifeStory(type,p);
 }
-autonomousMonth=function(){const head=s.log[0];narrativeBase.autonomousMonth();if(s.log[0]===head)narrativeMonth()};
+autonomousMonth=function(){const head=s.log[0],sup=typeof suppressed277==='number'?suppressed277:0;narrativeBase.autonomousMonth();if(s.log[0]===head&&(typeof suppressed277==='number'?suppressed277:0)===sup)narrativeMonth()/* 277: запись, которую режиссёр не пропустил, тоже считается: сюжеты не учащаются */};
 finishTask=function(t){narrativeBase.finishTask(t);const a=s.stories?.active;if(a&&t.id===a.id+'-help')a.helpDone=true;if(a&&t.targetId===a.personId&&['visit','talk'].includes(t.kind))a.contact=true};
 function chooseStory(route){const a=s.stories?.active,p=a&&living(a.personId);if(!a||!p)return;if(a.phase===0&&route==='lend'&&expenseAvailable231()<storyAmount(a)){toast('Сейчас этой суммы нет.');resolvePending();return}if(a.phase===0&&route==='help'&&capacity()-totalHours()<3){toast('Сначала освободите время в расписании.');resolvePending();return}
  s.pending.shift();a.route=route;a.due=s.clock.ticks+3;

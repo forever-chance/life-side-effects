@@ -121,7 +121,7 @@ function deathDrags2758(trend){
   const inj=s.incidents56?.injury;
   if(inj)add('injury',inj.kind==='bikeCrash'?.6:.3);
   const seen={};
-  for(const e of s.log||[]){
+  for(const e of [...(s.log||[]),...(s.director277?.quiet||[])]){/* 277: записи, которые режиссёр не пустил в «Историю», — тоже след */
    if(!(e?.age>=s.age-3))continue;
    const k=e.title==='Самочувствие мешает планам'?'illness':e.title==='Бюджета на питание не хватает'?'food':['Расписание не помещается в неделю','Неделя не помещается','Перегрузка сказывается на здоровье'].includes(e.title)?'overwork':null;/* 275.13: записи 276 */
    if(k)seen[k]=(seen[k]||0)+1;
@@ -147,7 +147,7 @@ function deathDrags2758(trend){
 // Болезнь в «Истории» за три года (или сейчас): её название из записи «Самочувствие мешает планам».
 function recentIllness2758(){
  if(s.illness?.name)return String(s.illness.name);
- for(const e of s.log||[])if(e?.age>=s.age-3&&e.title==='Самочувствие мешает планам')return String(e.text||'').split('.')[0];
+ for(const e of [...(s.log||[]),...(s.director277?.quiet||[])])if(e?.age>=s.age-3&&e.title==='Самочувствие мешает планам')/* 277 */return String(e.text||'').split('.')[0];
  return '';
 }
 // Набор болезней для того, что подорвало здоровье. Хроническая — по самой частой в обострениях; недавняя болезнь —
