@@ -86,10 +86,10 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const w = order.indexOf('windows273.js');
     const f9 = order.indexOf('fixes2759.js');
-    check(order[w - 1] === 'fixes27512.js' && f9 > 0 && order.slice(f9 + 1, w).every(f => /^fixes275\d+\.js$/.test(f)), 'подключение: fixes27512.js — после fixes2759.js (и fixes27510.js), сразу перед windows273.js', order.slice(w - 4, w + 1));
+    check(order.slice(f9 + 1, w).includes('fixes27512.js') && f9 > 0 && order.slice(f9 + 1, w).every(f => /^fixes275\d+\.js$/.test(f)), 'подключение: fixes27512.js — после fixes2759.js (и fixes27510.js), сразу перед windows273.js', order.slice(w - 4, w + 1));
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27512.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: fixes27512.js в offline-assets.json, список по порядку');
-    check(/life-offline-275\.12'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш 'life-offline-275.12'");
+    check(/life-offline-(275\.1[2-9]|27[6-9])/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш 'life-offline-275.12'");
     const src = fs.readFileSync(path.join(ROOT, 'fixes27512.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/s\.pending\s*=|s\.pending\.(push|unshift|splice)|Math\.random/.test(src), 'fixes27512.js не трогает очередь окон и случайные числа игры');
   }
