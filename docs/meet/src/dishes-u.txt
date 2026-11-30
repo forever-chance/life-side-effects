@@ -1,0 +1,21 @@
+# intl | Интернациональные блюда, которые готовят дома по всему миру | | 
+Паста с томатным соусом | спагетти или пенне с томатами, чесноком и базиликом | 1 | б | nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl
+Пицца | тонкое или пышное тесто с сыром и любимой начинкой | 2 | бп | nl rs ru us br jp fr es de uk ca kr mx it au tr za no in pl
+Бургеры домашние | котлета, булка, сыр и овощи — каждый собирает себе сам | 1 | б | nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id pl
+Рамён | лапша в бульоне с яйцом и овощами | 2 | б | us jp kr ru uk ca au br de fr
+Том ям | кисло-острый суп с лемонграссом и креветками | 2 | б | th us uk au de fr ru no
+Суши-роллы | рис, рыба и овощи в нори, хотя их собирают дома | 2 | п | ru us uk fr de nl no ca au br pl rs es
+Карри с курицей | курица в пряном соусе с рисом | 2 | б | in uk au za us ca nl de jp
+Тако | лепёшки с мясом, овощами и соусами на выбор | 1 | бл | mx us es br ca au uk de
+Овощной суп | суп из сезонных овощей с зеленью | 1 | б | nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl
+Курица-гриль с картошкой | запечённая курица с хрустящей картошкой | 1 | бп | nl rs ru us br fr es de uk ca it au tr za no pl
+Омлет с овощами | быстрый завтрак или ужин | 1 | б | nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl
+Салат цезарь | курица, сухарики, листья и сыр под соусом | 1 | л | us ca uk au fr de ru es it mx br
+Греческий салат | помидоры, огурцы, оливки и брынза | 1 | л | rs ru de fr es it uk au tr pl nl
+Жареный рис | рис, обжаренный с яйцом, овощами и мясом | 1 | б | cn jp kr th id us uk au nl
+Хумус с лепёшкой | паста из нута с тахини и оливковым маслом | 1 | б | tr eg ma fr de uk us ca au
+Шашлык и овощи на гриле | мясо и овощи на углях, дачный выходной | 2 | л | ru rs us br de pl tr au za ca
+Пельмени и вареники | лепка вместе — главное в блюде | 3 | бп | ru pl rs de us ca
+Блины и оладьи | сладкие или с начинкой, к чаю | 1 | бч | ru pl nl de fr us ca uk
+Запечённая рыба с лимоном | рыба с травами в духовке | 2 | бп | nl rs ru us br jp fr es de uk ca it au tr no pl
+Тирамису домашнее | кофейный десерт с маскарпоне и печеньем | 2 | п | it us uk de fr es br nl pl
