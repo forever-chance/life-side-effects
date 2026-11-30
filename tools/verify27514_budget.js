@@ -27,7 +27,20 @@ const UNDO = {
 
 async function page(browser, { country = 'us', seed = +(process.env.SEED || 27514), viewport = { width: 1280, height: 900 } } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+  await ctx.addInitScript(seed => {
+    const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    Math.random = gen(seed);
+    // Детерминизм: таймеры страницы срабатывают между evaluate в разное время. Пока работает их обработчик, случайные
+    // числа берутся из отдельного потока — основной поток (жизнь и сценарии теста) от таймеров не зависит.
+    const side = gen(seed ^ 0x5bd1e995);
+    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
+    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function') window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; }
+    // То же для обработчиков событий (загрузка картинок, анимации): addEventListener и свойства on….
+    const add = EventTarget.prototype.addEventListener, map = new WeakMap();
+    EventTarget.prototype.addEventListener = function (type, f, ...rest) { if (typeof f !== 'function') return add.call(this, type, f, ...rest); let w = map.get(f); if (!w) { w = wrap(f); map.set(f, w); } return add.call(this, type, w, ...rest); };
+    const rem = EventTarget.prototype.removeEventListener; EventTarget.prototype.removeEventListener = function (type, f, ...rest) { return rem.call(this, type, map.get(f) || f, ...rest); };
+    for (const P of [HTMLElement.prototype, Window.prototype, Document.prototype]) for (const k of ['onload', 'onerror', 'onanimationend', 'ontransitionend']) { const d = Object.getOwnPropertyDescriptor(P, k); if (d?.set) Object.defineProperty(P, k, { ...d, set(f) { d.set.call(this, wrap(f)); } }); }
+  }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -54,6 +67,9 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 2751
     window.save = function () {}; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
   });
   await pg.evaluate(helpers);
+  // Детерминизм: таймеры страницы (часы, отложенные окна) между evaluate тратили случайные числа — останавливаем их,
+  // а сценарии начинают со своего зерна (__family).
+  await pg.evaluate(seed => { for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); } window.setInterval = () => 0; window.__seed = seed; }, seed);
   return { pg, ctx, errors };
 }
 
@@ -62,6 +78,7 @@ function helpers() {
   window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
   // Семья: работа, партнёр, дети, жильё в ипотеку, кредиты, учёба, собака, машина. o — что включить.
   window.__family = (o = {}) => {
+    Math.random = seeded269(window.__seed || 27514);
     o = Object.assign({ salary: 2, nanny: 12, kid8: true, club: true, loan: true, mortgage: true, study: true, pet: true, car: true, partner: true }, o);
     const R = {}, step = (k, f) => { try { R[k] = f(); } catch (e) { R[k] = 'ERR ' + e.message; } __close(); };
     s.age = o.age || 34; s.birthYear = s.year - s.age;
@@ -123,7 +140,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
     check(has, 'fixes27514.js подключён (plan27514)');
     await pg.evaluate(() => __trace());
     const res = await pg.evaluate(() => {
-      const out = [];
+      const out = [], rand = Math.random; Math.random = __calm(rand); // без случайных событий (болезнь ребёнка и т. п.)
       for (let m = 0; m < 6; m++) {
         const P = typeof plan27514 === 'function' ? plan27514() : null, b = monthlyBudget(), cash0 = s.cash;
         __log.length = 0; __month();
@@ -134,7 +151,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
           budget: { free: b.free, income: b.income, cost: b.cost, debt: b.debt },
           P: P && { inc: P.inc, out: P.out, left: P.left, lines: Object.fromEntries([...P.L.inc, ...P.L.out].map(l => [l.id, l.v])), pay: P.pay } });
       }
-      return out;
+      Math.random = rand; return out;
     });
     let worst = { line: 0, total: 0 }; const bad = [];
     for (const r of res) {
@@ -233,6 +250,63 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
     });
     check(r.fix && near(r.free, r.delta, 2), 'monthlyBudget видит сдачу жилья, привычку и долю партнёра из зарплаты месяца: «Остаётся» = факт (' + Math.round(r.free) + ' / ' + Math.round(r.delta) + ')', r);
     if (r.fix) note('поправки monthlyBudget: ' + Object.entries(r.fix).map(([k, v]) => k + ' ' + Math.round(v)).join(', '));
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 3а. Доля партнёра: живёт вместе, по договору (вся цепочка partnerIncome54) ----------
+  const cohab = `const p = currentPartner(); p.cohabit = true; p.city18 = residenceCity(); p.country = s.country; s.housing.occupant = p.id; family54().agreements[p.id] = householdDefault54(p); delete p.bio27;`;
+  const solo = { kids: [], kid8: false, nanny: 0, club: false, car: false, loan: false, mortgage: false, study: false, pet: false };
+  const partnerCase = async (name, country, fam, prep, months = 4) => {
+    const { pg, ctx, errors } = await page(browser, { country });
+    await pg.evaluate(o => __family(o), Object.assign({}, solo, fam));
+    const info = await pg.evaluate(new Function(cohab + prep));
+    const rows = await pg.evaluate(M => {
+      if (typeof plan27514 !== 'function') return null;
+      const rand = Math.random; Math.random = __calm(rand); __trace();
+      const F = forecast27514(M), out = [];
+      try { for (let k = 0; k < M; k++) { const P = plan27514(), b = monthlyBudget(), c0 = s.cash; __log.length = 0; __month();
+        const fact = __log.filter(x => __src(x.st) === 'partner').reduce((n, x) => n + x.d, 0);
+        out.push({ k, delta: s.cash - c0, left: P.left, free: b.free, screen: P.L.inc.find(l => l.id === 'partner')?.v || 0, fact, fc: F[k].cash, cash: s.cash, salary: family54().agreements[currentPartner().id]?.partnerSalary }); } } finally { Math.random = rand; }
+      return out;
+    }, months);
+    errorsAll.push(...errors); await ctx.close();
+    if (!rows) { check(false, name + ': план есть'); return null; }
+    const bad = rows.filter(r => !near(r.screen, r.fact) || !near(r.left, r.delta) || !near(r.free, r.delta) || !near(r.fc, r.cash, 2));
+    check(info?.deal && !bad.length, `${name}: доля партнёра на экране = факт, «Остаётся» и monthlyBudget = факт, прогноз = факт (${months} мес.)`, { info, bad: bad.map(r => ({ k: r.k, screen: Math.round(r.screen), fact: Math.round(r.fact), left: Math.round(r.left), free: Math.round(r.free), delta: Math.round(r.delta), fc: Math.round(r.fc), cash: Math.round(r.cash) })) });
+    return rows;
+  };
+  await partnerCase('партнёр на пенсии (Россия)', 'ru', {}, `p.age = 70; p.occupation = 'Пенсия'; p.aging58 = Object.assign(p.aging58 || {}, { retired: true, pensionRatio: .3 }); p.privateCash = 0; return { deal: !!householdDeal54() };`);
+  await partnerCase('партнёр учится (Таиланд)', 'th', { kids: [[2, 'f']], nanny: 24 }, `p.occupation = 'Продавец'; adultState55(p); p.agency55.job = { title: 'Продавец', incomeRatio: .8, profession: null }; p.agency55.plan = { kind: 'study' }; p.privateCash = 0; return { deal: !!householdDeal54() };`, 1); // план без программы autonomy55 снимает в первый же месяц — сверяем один месяц
+  await partnerCase('партнёр без дохода с запасом (Бразилия)', 'br', {}, `p.occupation = 'В поиске работы'; delete p.agency55; p.privateCash = sharedBill54() * .5 * 2.2; return { deal: !!householdDeal54() };`, 6);
+  {
+    const t = await partnerCase('партнёр «Учитель» (США)', 'us', {}, `p.occupation = 'Учитель'; delete p.agency55; p.privateCash = 0; return { deal: !!householdDeal54() };`, 2);
+    const u = await partnerCase('партнёр «Учится в колледже» (США)', 'us', {}, `p.occupation = 'Учится в колледже'; delete p.agency55; p.privateCash = 0; return { deal: !!householdDeal54() };`, 2);
+    check(t && u && t[0].salary > 0 && u[0].salary === 0, 'партнёр «Учитель» получает зарплату, «Учится…» — нет', { teacher: t?.[0]?.salary, student: u?.[0]?.salary });
+  }
+  // Декрет на 3 месяца: monthlyBudget каждый месяц = факт, в том числе в месяц, когда декрет кончился.
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'mx' });
+    await pg.evaluate(o => __family(o), Object.assign({}, solo, { kids: [[0, 'f']], partner: true }));
+    const r = await pg.evaluate(() => {
+      const k = s.people.find(p => p.role === 'Ребенок'), ok = beginParentalLeave54(k.id, 'player', 3); __close();
+      const rand = Math.random; Math.random = __calm(rand); const out = [];
+      try { for (let i = 0; i < 5; i++) { const b = monthlyBudget(), c0 = s.cash; __month(); out.push({ i, free: Math.round(b.free), delta: Math.round(s.cash - c0) }); } } finally { Math.random = rand; }
+      return { ok, out };
+    });
+    check(r.ok && r.out.every(x => near(x.free, x.delta, 1)), 'декрет 3 месяца: monthlyBudget = факт каждый месяц, и в месяц конца декрета', r);
+    errorsAll.push(...errors); await ctx.close();
+  }
+  // Ипотека вдвоём: в расходах на жизнь — вся доля партнёра (с его зарплатой месяца), а не только старая часть.
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'ru' });
+    await pg.evaluate(o => __family(o), Object.assign({}, solo, { kids: [[2, 'f']] }));
+    const r = await pg.evaluate(new Function(cohab + `p.occupation = 'Продавец'; adultState55(p); p.agency55.job = { title: 'Продавец', incomeRatio: .5, profession: null }; p.agency55.plan = null; p.privateCash = 0; s.cash = 5e7;
+      const q = market41('buy', 'flat', residenceCity()).listings.find(q => validListing41(q, 'buy')), out = [];
+      for (let k = 0; k < 2; k++) { const b = monthlyBudget(), P = typeof plan27514 === 'function' ? plan27514() : null, joint = mortgageQuote43(q, .2, 20, true, p.id);
+        const share = P?.L.inc.find(l => l.id === 'partner')?.v || 0, fair = Math.max(0, b.cost + share - homeCost()) + q.purchase * .0004 + countries[p.country].cost * .22 / 12;
+        out.push({ k, share: Math.round(share), living: Math.round(joint.living2759), fair: Math.round(fair) }); __month(); s.cash = 5e7; }
+      return out;`));
+    check(r.every(x => near(x.living, x.fair, 1)), 'ипотека вдвоём: на жизнь — все расходы месяца с полной долей партнёра (fixes2759, living2759)', r);
     errorsAll.push(...errors); await ctx.close();
   }
 

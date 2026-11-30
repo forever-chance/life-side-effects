@@ -156,7 +156,7 @@ function partnerYear2759(p){
  if(p.aging58?.retired)return w*(p.aging58.pensionRatio??.3);
  const job=p.agency55?.job;
  if(job)return w*(job.incomeRatio||.8)*(p.agency55.plan?.kind==='study'?.5:1)*leave;
- return p.occupation&&!/поиск|не работа|учит|пенсия/i.test(p.occupation)?w*.8:0;
+ return p.occupation&&!/поиск|не работа|учится|пенсия/i.test(p.occupation)?w*.8:0; /* 275.14: «учит» ловило «Учитель» */
 }
 // Шкала — как у вашей зарплаты. Партнёру игра платит от зарплаты страны (countries[].wage), вам — от зарплат города
 // (economy97). Где зарплата страны выше городской (Турция, Египет — в разы), банк считает партнёру ту же долю, но от
@@ -227,6 +227,7 @@ mortgageQuote43=function(q,down=.2,years=20,live=true,joint){
   const a=householdDeal54(),p=inc.partner;
   const share=a?Math.min(sharedBill54()*(1-a.share),typeof parentAvailable17==='function'?parentAvailable17(p):Infinity):0;
   living+=(Number.isFinite(share)?share:0)+countries[p.country].cost*.22/12*fxRate86(p.country);
+  living+=b.fixes27514?.partner||0; /* 275.14: доля партнёра с его зарплатой месяца, которую monthlyBudget (fixes27514.js) вычел из b.cost, — назад в расходы на жизнь */
  }
  const left=income-living-otherLoans-payment,reasons=[],details=[];
  const add=(text,detail={})=>{reasons.push(text);details.push({text,...detail});};

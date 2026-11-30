@@ -63,20 +63,20 @@ function household27514(){
  const normal=Math.max(0,Math.min(other,cityFood-support)),food=normal*(finance40().strategy==='frugal'?.7:1),bills=Math.max(0,other-normal);
  return {rent:s.housing.active?homeCost():oldHousing,food,bills,support,benefit:child.benefit,child};
 }
-// Доля партнёра — как family54 settleHousehold39: сначала partnerIncome54 добавляет ему зарплату месяца.
-function partner27514(){
+// Доля партнёра — как family54 settleHousehold39: сначала вся цепочка partnerIncome54 (family54, autonomy55 — работа
+// и учёба, aging58 — пенсия) добавляет ему доход месяца, потом он платит min(доля, его деньги). Состояние партнёра
+// возвращается как было. after — его деньги после месяца (для прогноза), в его валюте.
+function partnerStep27514(){
  const a=typeof householdDeal54==='function'?householdDeal54():null,p=currentPartner();
- if(!a||!p)return 0;
- const due=sharedBill54()*(1-a.share);
- const keep=p.privateCash;
+ if(!a||!p)return null;
+ const due=sharedBill54()*(1-a.share),keep=[p.privateCash,a.lastIncome,a.partnerSalary];
  try{
-  if(a.lastIncome!==s.clock.ticks&&!p.bio27&&p.alive){
-   const salary=p.occupation&&!/поиск|не работа|учит|пенсия/i.test(p.occupation)?countries[p.country].wage*.8:0;
-   p.privateCash=Math.max(0,p.privateCash+(salary*(parentalLeave54(p.id)?.65:1)-countries[p.country].cost*.22)/12);
-  }
-  return Math.min(due,parentAvailable17(p));
- }finally{p.privateCash=keep;}
+  if(a.lastIncome!==s.clock.ticks&&typeof partnerIncome54==='function')partnerIncome54(p,a);
+  const paid=Math.min(due,parentAvailable17(p));
+  return {paid,after:Math.max(0,p.privateCash-paid/fxRate86(p.country))};
+ }finally{[p.privateCash,a.lastIncome,a.partnerSalary]=keep;}
 }
+function partner27514(){return partnerStep27514()?.paid||0;}
 function rentOut27514(){
  return (s.properties||[]).filter(p=>p.rented&&!(p.noticeUntil&&s.clock.ticks>=p.noticeUntil)).reduce((n,p)=>n+fin27514(typeof propertyRental41==='function'?propertyRental41(p):propertyValue(p)*.004),0);
 }
@@ -254,12 +254,19 @@ const sum27514=list=>list.reduce((n,l)=>n+l.v,0);
 // Полгода вперёд. Месяц k: строки на тике T+k, платежи долгов по графику, разовое — возврат залога, налог за год.
 function forecast27514(n=6){
  const T=s.clock.ticks,m0=s.clock.month,bm=s.birthMonth??0,debts=debts27514(n),out=[];
- const base=at27514(1,lines27514);
+ // Деньги партнёра переходят из месяца в месяц: без дохода он платит долю из запаса, и запас тает.
+ const pt=currentPartner();let pc=pt?.privateCash;
+ const month=k=>{
+  if(!pt)return at27514(k,lines27514);
+  const keep=pt.privateCash;pt.privateCash=pc;
+  try{return at27514(k,()=>{const L=lines27514(),st=partnerStep27514();if(st)pc=st.after;return L;});}finally{pt.privateCash=keep;}
+ };
+ const base=month(1);
  let cash=s.cash,rentTax=0;
  const kids0=s.people.filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18);
  for(let k=1;k<=n;k++){
   const tick=T+k,notes=[];
-  const L=k===1?base:at27514(k,()=>{try{return lines27514();}catch(e){console.error(e);return base;}});
+  let L=base;if(k>1)try{L=month(k);}catch(e){console.error(e);}
   const debt=debts.reduce((m,q)=>m+(q.pays[k-1]||0),0);
   let once=0;
   for(const c of (typeof finance43==='function'?finance43().deposits:[])||[]){
@@ -301,16 +308,19 @@ monthlyBudget=function(...args){
  if(!s||s.age<18||s.dead)return b;
  try{
   const kids=typeof childBudget150==='function'?childBudget150().benefit:0,budgetOwn=b.income-kids-(b.familyLiving68||0);
-  const own=own27514(),rent=rentOut27514(),stipend=stipend27514(),habits=habits27514();
+  const rent=rentOut27514(),stipend=stipend27514(),habits=habits27514();
   // Доля партнёра: monthlyBudget брал его деньги до зарплаты месяца.
   const a=typeof householdDeal54==='function'?householdDeal54():null;
-  const partner=a?partner27514()-Math.min(sharedBill54()*(1-a.share),parentAvailable17(currentPartner())):0;
+  const old=a?Math.min(sharedBill54()*(1-a.share),parentAvailable17(currentPartner())):0;
   // Дорога на работу без права работать: месяц её не берёт (trajectory16), monthlyBudget брал.
-  const road=s.job?.professionId&&!permission16(s.country,'work')?fin27514(transport16({...s.job,country:s.job.workplace.country,city:s.job.workplace.city,area:s.job.workplace.area})):0;
+  // С 275.6 дорогу без права работать убирает fixes2756.js (workRightLost2756) — второй раз не вычитаем.
+  const road=typeof workRightLost2756!=='function'&&s.job?.professionId&&!permission16(s.country,'work')?fin27514(transport16({...s.job,country:s.job.workplace.country,city:s.job.workplace.city,area:s.job.workplace.area})):0;
   // Секции детей: месяц не берёт за первый месяц, лагерь, болезнь, возраст и чужой город (childClubMonth55). Считаем
   // на тике, который спишет месяц.
-  const x=s.clock,T=x.ticks;let next;try{x.ticks=T+1;next=kidClubs27514();}finally{x.ticks=T;}
-  const clubs=next-kidClubsBudget27514();
+  // Доход героя (конец декрета, болезни ребёнка), доля партнёра и секции детей — на тике, который спишет месяц (на тике T зарплата партнёра этого месяца уже
+  // зачислена, a.lastIncome===T).
+  const x=s.clock,T=x.ticks;let next,pn=0;let own;try{x.ticks=T+1;next=kidClubs27514();pn=a?partner27514():0;own=own27514();}finally{x.ticks=T;}
+  const clubs=next-kidClubsBudget27514(),partner=a?pn-old:0;
   const di=fin27514(own-budgetOwn)+rent+stipend,dc=habits-road-fin27514(partner)+fin27514(clubs);
   b.income+=di;b.cost+=dc;b.free+=di-dc;
   b.fixes27514={own:own-budgetOwn,rent,stipend,habits,partner,road,clubs};
