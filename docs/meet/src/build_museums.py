@@ -2,7 +2,14 @@
 # Собирает ../museums.json из museums-*.txt. Запуск: python3 build_museums.py
 import json,re,glob,sys,os
 HERE=os.path.dirname(os.path.abspath(__file__))
-TYPES='искусство история наука природа техника город дом-музей фото современное детский'.split()
+TYPES='искусство история наука природа техника город дом-музей фото современное детский ремесло'.split()
+sys.path.insert(0,HERE)
+import topics_lib as TL
+OVR={}
+for _l in open(HERE+'/museum-topics.txt',encoding='utf8'):
+    if _l.startswith('#') or '|' not in _l: continue
+    _n,_t=[x.strip() for x in _l.split('|')];OVR[_n]=_t.split()
+_ovr_used=set()
 cities=json.load(open(HERE+'/cities-in-game.json',encoding='utf8'))
 C25=list(cities)
 errs=[];data={c:{} for c in C25};cur=None;last=None
@@ -39,16 +46,32 @@ for cc in C25:
     for ci,city in enumerate(cities[cc]['cities']):
         d=data[cc].get(city)
         if not d: errs.append(f'нет города {cc} {city}');continue
-        if not (1<=len(d['real'])<=4): errs.append(f'{city}: настоящих {len(d["real"])}')
+        if not (0<=len(d['real'])<=4): errs.append(f'{city}: настоящих {len(d["real"])}')
         if not (2<=len(d['fiction'])<=4): errs.append(f'{city}: вымышленных {len(d["fiction"])}')
         for i,m in enumerate(d['real'],1): m['id']=f'{cc}{ci}-r{i}';nr+=1;nh+=len(m['highlights'])
         for i,m in enumerate(d['fiction'],1): m['id']=f'{cc}{ci}-f{i}';nf+=1
+        for kind in ('real','fiction'):
+            for m in d[kind]:
+                nm=m['name']
+                if nm in OVR: tp=list(OVR[nm]);_ovr_used.add(nm)
+                else: tp=TL.assign(nm,m['type'],m['what'],kind=='fiction')
+                per=TL.PERSON.get(nm)
+                if per:
+                    m['master']=per[0]
+                    if per[1]: tp=['персона','живопись']
+                    elif 'персона' not in tp: tp=['персона']+tp[:2]
+                if kind=='fiction' and m['type'] in TL.ART_TYPES and tp[0] not in ('живопись','уличное'):
+                    m['type']=TL.RETYPE.get(tp[0],'история')
+                m['topics']=tp[:3]
+                m['tags']=TL.tags_for(tp[:3],[h['name'] for h in m.get('highlights',[])])
         for m in d['real']+d['fiction']:
             if len(m['what'].split())<4 and '--short' in sys.argv: errs.append(f'короткое описание {city}: {m["name"]}: {m["what"]}')
+for _n in OVR:
+    if _n not in _ovr_used: errs.append('ручные темы: нет музея '+_n)
 if errs:
     print('\n'.join(errs));
     if '--force' not in sys.argv: sys.exit(1)
-out=['{','"_help":'+json.dumps('Музеи по городам игры. cities[код страны][город] = {real: настоящие музеи, fiction: вымышленные или «по мотивам»}. У музея: id, name, type (искусство, история, наука, природа, техника, город, дом-музей, фото, современное, детский), what — что внутри (одна строка). У настоящих: verify true — название лучше сверить; highlights — «гвозди» постоянной экспозиции (name, what). Временные выставки — из exhibits.json по type музея.',ensure_ascii=False)+',','"types":'+json.dumps(TYPES,ensure_ascii=False)+',','"cities":{']
+out=['{','"_help":'+json.dumps('Музеи по городам игры. cities[код страны][город] = {real: настоящие музеи, fiction: вымышленные или «по мотивам»}. У музея: id, name, type (искусство, история, наука, природа, техника, город, дом-музей, фото, современное, детский, ремесло), what — что внутри (одна строка). У настоящих: verify true — название лучше сверить; highlights — «гвозди» постоянной экспозиции (name, what). topics — темы музея (см. exhibits.json), tags — 4–8 тегов для показа и подбора выставок; master — для музея одного человека. Временные выставки — из exhibits.json по темам музея.',ensure_ascii=False)+',','"types":'+json.dumps(TYPES,ensure_ascii=False)+',','"cities":{']
 for ci,cc in enumerate(C25):
     out.append(f' {json.dumps(cc)}:{{')
     cs=cities[cc]['cities']

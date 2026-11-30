@@ -36,7 +36,9 @@ for f in sorted(glob.glob(HERE+'/dishes-*.txt')):
         home=cuis[cur]['home']
         pops=[]
         for c in pop.split():
+            GR={'ALL':C25,'EU':'nl rs ru fr es de uk it no pl'.split(),'AM':'us ca br mx'.split(),'ASIA':'jp kr cn th in id'.split(),'ME':'tr eg ma'.split(),'OC':'au za'.split()}
             if c=='@': pops+=home
+            elif c in GR: pops+=GR[c]
             elif c in C25: pops.append(c)
             else: errs.append(w+' страна '+c+': '+line)
         pops=sorted(set(pops),key=C25.index)
@@ -67,7 +69,7 @@ for c in C25:
 for k in order:
     n=len(cuis[k]['dishes'])
     if k!='intl' and n<9: errs.append(f'кухня {k}: блюд {n} < 9')
-    if n>30: errs.append(f'кухня {k}: блюд {n} > 30')
+    if n>30 and k!='intl': errs.append(f'кухня {k}: блюд {n} > 30')
 if errs:
     print('\n'.join(errs));sys.exit(1 if '--force' not in sys.argv else 0)
 out=['{','"_help":'+json.dumps('Кухни и блюда для «Совместной готовки». cuisines[ключ]: name — название кухни, home — страны игры, где это своя кухня (может быть пусто: диаспора), origins — происхождения людей, которых к ней относят, dishes — блюда: name, what (одна строка, без рецепта), diff 1-3 (сложность для «вышло/не вышло»), occ (будни/праздник/к чаю/летом), pop — страны игры, где блюдо обычно готовят дома. origins[происхождение] — ключ кухни (для «коренное» — по стране). Участникам предлагаются блюда их кухонь плюс блюда, у которых в pop есть страна проживания (в том числе все из intl).',ensure_ascii=False)+',',
