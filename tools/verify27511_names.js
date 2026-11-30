@@ -4,6 +4,10 @@
 // 2) первый ребёнок пары, родившийся в новой стране, — по правилу страны;
 // 3) ребёнок игрока после переезда: фамилия старших, в окне «Имя ребёнка» первая строка — «Как у старших братьев и сестёр»;
 // 4) 200 рождений по 25 странам (родители разных стран, жена взяла фамилию мужа, переезды) — ни одного повтора
+//    из брака; «Нуньес Нуньес» в es/mx, когда у обоих родителей фамилия от рождения, остаётся;
+// 4а) рецензия 275.11: смешанная семья без переезда — младший как по правилу страны (род каждой части — по культуре
+//    её родителя: «Тревиньо Михайлов», а не «Михайлова»); окно «Имя ребёнка» у старшего — без «Как у старших» от
+//    младшего; игрок с введённой фамилией («Лусия Смит», которой нет у родителей) — не старший для братьев и сестёр;
 //    фамилии в составной («Гончарова Гончарова», «Ришар-Ришар»);
 // 5) своя родня героя при продолжении (274.2, continue2742): подросток родом из России живёт в Испании — братья и сёстры
 //    с его фамилией при рождении, без повторов;
@@ -42,11 +46,11 @@ async function page(browser) {
 async function inject(pg) {
   await pg.evaluate(() => {
     window.__calm = () => { if ($('#modal').open) closeModal(); s.pending = []; if (s.clock) s.clock.running = false; };
-    window.__born = (country, startAge = '0', gender = 'f', household = 'two') => {
+    window.__born = (country, startAge = '0', gender = 'f', household = 'two', typed = '') => {
       try { localStorage.clear(); } catch (e) {}
       s = null; intro();
       const set = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
-      set('country', country); set('startAge', startAge); set('name', ''); set('gender', gender); set('familyOrigin17', 'local'); set('familyHousehold131', household);
+      set('country', country); set('startAge', startAge); set('name', typed); set('gender', gender); set('familyOrigin17', 'local'); set('familyHousehold131', household);
       start();
       try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
       __calm(); s.orientation = 'hetero';
@@ -165,6 +169,8 @@ async function inject(pg) {
       const f = person('Знакомый', 30, 'm', home), m = person('Знакомый', 29, 'f', other);
       s.people.push(f, m); enrichPerson(f); enrichPerson(m);
       if (Math.random() < .6 && typeof takeName271 === 'function') takeName271(m, f);
+      // Повтор от рождения в es/mx («Нуньес Нуньес») — законный: только если ни у кого из родителей фамилия не от брака.
+      const married = [m, f].some(p => p.marriageName271?.prior?.surname && p.marriageName271.prior.surname !== p.surname);
       // Первый ребёнок — там, где живёт пара; второй — после переезда или там же.
       const places = [home, Math.random() < .7 ? r() : home];
       for (const [k, place] of places.entries()) {
@@ -172,15 +178,81 @@ async function inject(pg) {
         const c = person('Знакомый', 0, Math.random() < .5 ? 'f' : 'm', place); c.birthCountry = place;
         childBirthIdentity166(c, [m, f]); s.people.push(c);
         out.n++; out.countries.add(place);
-        if (__dup(c)) out.dups.push(`${place}: ${f.name} + ${m.name} → ${c.name}`);
+        if (__dup(c) && (married || !['es', 'mx'].includes(place) && !['es', 'mx'].includes(places[0]))) out.dups.push(`${place}: ${f.name} + ${m.name} → ${c.name}`);
       }
       // Варианты в окне выбора: тоже без повторов.
       const menu = childChoices256({ gender: 'f', birthCountry: places[1], country: places[1] }, [m, f]);
-      for (const o of menu) if (o.style !== 'chain' && __dup({ surnameParts256: o.parts })) out.dups.push('вариант ' + o.label + ': ' + o.parts.join(o.joiner));
+      for (const o of menu) if (o.style !== 'chain' && __dup({ surnameParts256: o.parts }) && (married || !['es', 'mx'].includes(places[1]) && !['es', 'mx'].includes(places[0]))) out.dups.push('вариант ' + o.label + ': ' + o.parts.join(o.joiner));
     }
     return { n: out.n, dups: out.dups, countries: out.countries.size };
   });
-  check(many.n === 200 && many.countries >= 20 && !many.dups.length, `200 рождений по ${many.countries} странам: ни одного повтора фамилии в составной (и в вариантах окна)`, JSON.stringify(many.dups.slice(0, 8)));
+  check(many.n === 200 && many.countries >= 20 && !many.dups.length, `200 рождений по ${many.countries} странам: ни одного повтора фамилии из брака в составной (и в вариантах окна)`, JSON.stringify(many.dups.slice(0, 8)));
+
+  // 4а. Рецензия 275.11.
+  // Смешанная семья без переезда: второй ребёнок — как по правилу страны (род частей — по культуре их родителей).
+  const mixed = await pg.evaluate(() => {
+    const res = [];
+    for (const [live, dadC, momC] of [['es', 'es', 'ru'], ['es', 'pl', 'ru'], ['mx', 'mx', 'ru'], ['br', 'br', 'ru'], ['br', 'br', 'pl'], ['ru', 'pl', 'ru'], ['ru', 'ru', 'pl'], ['pl', 'pl', 'ru']])
+      for (const order of [['f', 'm'], ['m', 'f']]) {
+        __born(live, '20', 'f');
+        const a = person('Знакомый', 30, 'm', dadC); a.country = live; a.birthCountry = dadC; s.people.push(a); enrichPerson(a);
+        const b = person('Знакомый', 29, 'f', momC); b.country = live; b.birthCountry = momC; s.people.push(b); enrichPerson(b);
+        const kids = order.map(g => { const c = person('Знакомый', 0, g, live); c.birthCountry = live; childBirthIdentity166(c, [b, a]); s.people.push(c); return c; });
+        const rule = childChoices256({ gender: kids[1].gender, birthCountry: live, country: live }, [b, a])[0];
+        res.push({ live, dadC, momC, kids: kids.map(c => c.name), got: kids[1].surname, want: rule.parts.join(rule.joiner) });
+      }
+    return res;
+  });
+  const mixedBad = mixed.filter(r => r.got !== r.want);
+  check(!mixedBad.length, `смешанная семья без переезда (${mixed.length} пар): младший — как по правилу страны, род каждой части по её родителю`,
+    JSON.stringify(mixedBad.map(r => `${r.live} (${r.dadC}+${r.momC}): ${r.kids.join(' / ')} (ждём ${r.want})`)));
+  // «Нуньес Нуньес»: у обоих родителей первая фамилия от рождения одна — у детей в es и mx повтор остаётся.
+  const nunez = await pg.evaluate(() => {
+    const res = [];
+    for (const live of ['es', 'mx']) {
+      __born(live, '20', 'f');
+      const a = person('Знакомый', 30, 'm', live), b = person('Знакомый', 29, 'f', live);
+      s.people.push(a, b); enrichPerson(a); enrichPerson(b);
+      setPersonName256(a, a.givenName166, ['Нуньес', 'Гарсия'], ' '); a.birthSurname256 = a.surname;
+      setPersonName256(b, b.givenName166, ['Нуньес', 'Лопес'], ' '); b.birthSurname256 = b.surname;
+      const kids = ['f', 'm'].map(g => { const c = person('Знакомый', 0, g, live); c.birthCountry = live; childBirthIdentity166(c, [b, a]); s.people.push(c); return c.surname; });
+      res.push({ live, kids });
+    }
+    return res;
+  });
+  check(nunez.every(r => r.kids.every(x => x === 'Нуньес Нуньес')), 'es и mx: «Нуньес Нуньес» от рождения у обоих родителей — у детей остаётся', JSON.stringify(nunez));
+  // Окно «Имя ребёнка» у старшего: без «Как у старших» от младшего, своя фамилия игрока на месте.
+  const older = await pg.evaluate(() => {
+    __born('ru', '18', 'f');
+    s.age = 28;
+    const p1 = person('Партнер', 29, 'm', s.country); s.people.push(p1); enrichPerson(p1);
+    Object.assign(p1, { bond: 90, partnerSince: s.year, childrenWish: 'yes', orientation: 'hetero' }); p1.inner.trust = 95; p1.inner.strain = 0; p1.inner.affection = 90;
+    const birth = () => { s.familyLife.birth = null; s.flags.childPending = null; startBirth(p1.id, 'birth'); s.familyLife.birth.due = s.clock.ticks; const before = new Set(s.people.map(p => p.id)); autonomousMonth(); __calm(); return s.people.find(p => !before.has(p.id) && p.role === 'Ребенок'); };
+    const c1 = birth();
+    for (let i = 0; i < 14; i++) { __calm(); advanceMonth(); }
+    __calm();
+    const c2 = birth();
+    if (!c1 || !c2) return { fail: 'нет ребёнка' };
+    const opts = id => { childNameMenu256(id); const o = [...document.querySelectorAll('#child-family256 option')].map(o => o.textContent); __calm(); return o; };
+    return { c1: c1.name, c2: c2.name, o1: opts(c1.id), o2: opts(c2.id), own: s.surname };
+  });
+  check(older.o1 && !older.o1.some(o => /^Как у старших/.test(o)) && older.o1.some(o => /^Ваша фамилия · /.test(o)) && /^Как у старших/.test(older.o2?.[1] || ''),
+    'окно «Имя ребёнка» у старшего: без «Как у старших» от младшего, «Ваша фамилия» на месте; у младшего — первая строка', JSON.stringify(older));
+  // Игрок ввёл фамилию, которой нет у родителей: брат или сестра — по правилу страны, не «Смит».
+  const typed = await pg.evaluate(() => {
+    const res = [];
+    for (const [cc, name] of [['es', 'Лусия Смит'], ['mx', 'Ана Смит'], ['br', 'Ана Смит'], ['ru', 'Анна Смит']]) {
+      __born(cc, '0', 'f', 'two', name);
+      const { mother, father } = __parents();
+      if (!mother || !father) { res.push({ cc, skip: true }); continue; }
+      s.clock.ticks += 14;
+      const kid = makeSibling274([mother, father], 0, 'm', { country: cc, city: cities[cc][0] });
+      const rule = childChoices256({ gender: 'm', birthCountry: cc, country: cc }, [mother, father])[0];
+      res.push({ cc, player: s.name + ' ' + s.surname, mother: mother.name, father: father.name, kid: kid.name, got: kid.surname, want: rule.parts.join(rule.joiner) });
+    }
+    return res;
+  });
+  check(typed.filter(r => !r.skip).length >= 3 && typed.every(r => r.skip || r.got === r.want && (r.cc === 'ru' ? r.got === 'Смит' : !/Смит/.test(r.got))), 'игрок с введённой фамилией «Смит»: в es/mx/br (у родителей её нет) брат — по правилу страны, не «Смит»; в ru фамилию получают и родители — брат «Смит»', JSON.stringify(typed));
 
   // 5. Своя родня героя (274.2): подросток родом из России живёт в Испании, продолжают за него — братья и сёстры с его
   //    фамилией при рождении (с родом), без повторов.

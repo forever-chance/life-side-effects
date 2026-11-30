@@ -26,11 +26,23 @@ function uniqueParts27511(parts){
  }
  return out;
 }
-function cleanChoices27511(list){
+// Фамилия у человека — от брака (взял фамилию супруга), а не от рождения.
+function marriedName27511(p){
+ if(!p)return false;
+ const pre=p===s?s.preMarriageSurname256:p.marriageName271?.prior;
+ return !!pre?.surname&&pre.surname!==p.surname;
+}
+// В Испании и Мексике «Нуньес Нуньес» — настоящая фамилия, если у обоих родителей она от рождения; повтор убирается,
+// только когда он пришёл из брака (жена взяла фамилию мужа). В остальных странах (и в Бразилии) — всегда.
+function keepRepeat27511(child,parents){
+ const country=child?.birthCountry||child?.country||s?.country;
+ return ['es','mx'].includes(country)&&!(parents||[]).filter(Boolean).some(marriedName27511);
+}
+function cleanChoices27511(list,keep=false){
  const out=[];
  for(const o of list||[]){
   if(!o?.parts?.length)continue;
-  const parts=o.style==='chain'?[...o.parts]:uniqueParts27511(o.parts);
+  const parts=o.style==='chain'||keep?[...o.parts]:uniqueParts27511(o.parts);
   if(!parts.length)continue;
   const key=parts.join(o.joiner||' ');
   if(out.some(q=>q.parts.join(q.joiner||' ')===key))continue;
@@ -50,7 +62,12 @@ function birthTick27511(q){
  if(Number.isFinite(q.birthYear)&&Number.isFinite(s.year))return t-(s.year-q.birthYear)*12;
  return t-(q.age||0)*12;
 }
-// Старший общий (рождённый) ребёнок пары, кроме самого ребёнка.
+// Части фамилии, которые есть у кого-то из родителей.
+function pieces27511(parts){return (parts||[]).flatMap(x=>String(x||'').split('-')).map(kinKey27511).filter(Boolean);}
+function parentPieces27511(p){let a=[];try{a=[...parentParts256(p),...parts271(p)];}catch(e){a=p?.surnameParts256||[p?.surname];}return pieces27511(a);}
+// Старший общий (рождённый) ребёнок пары, родившийся не позже этого ребёнка. Игрок — старший всегда (его фамилия
+// задана первой: старших братьев и сестёр при старте и родню героя 274.2 создают после него), но только если его
+// фамилия при рождении от этих родителей (не введённая игроком «Смит», которой у родителей нет).
 function eldestCommon27511(child,parents){
  const list=(parents||[]).filter(Boolean);
  if(list.length!==2||list[0]===list[1])return null;
@@ -59,7 +76,12 @@ function eldestCommon27511(child,parents){
   if(!q||q===child||q.adopted49||q.birth49?.method==='adoption'||list.includes(q))return false;
   if(child?.id&&q.id===child.id)return false;
   const own=parentIds27511(q);
-  return ids.every(id=>own.includes(id));
+  if(!ids.every(id=>own.includes(id)))return false;
+  if(q===s){
+   const mine=pieces27511(birthParts27511(s).parts),theirs=new Set(list.flatMap(parentPieces27511));
+   return mine.length>0&&mine.some(k=>theirs.has(k));
+  }
+  return !child||birthTick27511(q)<=birthTick27511(child);
  });
  if(!found.length)return null;
  return found.sort((a,b)=>birthTick27511(a)-birthTick27511(b))[0];
@@ -84,13 +106,18 @@ function elderChoice27511(child,parents){
  const b=birthParts27511(q);if(!b.parts?.length||b.parts.some(x=>!x))return null;
  const gender=child===s?s.gender:child.gender;
  const style=q.nameStyle271==='chain'?'chain':q.nameStyle271==='fixed'?'fixed':null;
- const parts=b.parts.map(n=>genderSurname256(n,gender,b.culture));
- return {label:'Как у старших братьев и сестёр',parts:style==='chain'?parts:uniqueParts27511(parts),joiner:b.joiner||' ',culture:b.culture||null,...(style?{style}:{}),elder27511:q===s?'player':q.id};
+ // Род каждой части — по культуре родителя, от которого она пришла («Тревиньо Михайлова» → брат «Тревиньо Михайлов»).
+ const list=(parents||[]).filter(Boolean);
+ const src=n=>{const k=pieces27511([n]);return list.find(p=>{const a=parentPieces27511(p);return k.length&&k.every(x=>a.includes(x));});};
+ const parts=b.parts.map(n=>{const p=src(n);let c=null;try{c=p?cultureOf271(p):null;}catch(e){}return genderSurname256(n,gender,c||b.culture);});
+ // Повтор у старшего: из брака родителей — убрать, от рождения в es/mx («Нуньес Нуньес») — оставить как у старшего.
+ const keep=style==='chain'||!list.some(marriedName27511)&&pieces27511(b.parts).length!==new Set(pieces27511(b.parts)).size;
+ return {label:'Как у старших братьев и сестёр',parts:keep?parts:uniqueParts27511(parts),joiner:b.joiner||' ',culture:b.culture||null,...(style?{style}:{}),elder27511:q===s?'player':q.id};
 }
 {
  const base=childChoices256;
  childChoices256=function(child,parents){
-  const out=cleanChoices27511(base.apply(this,arguments));
+  const out=cleanChoices27511(base.apply(this,arguments),keepRepeat27511(child,parents));
   if(!names27511.depth)return out;
   let elder=null;
   try{elder=elderChoice27511(child,parents);}catch(e){console.error(e);}
