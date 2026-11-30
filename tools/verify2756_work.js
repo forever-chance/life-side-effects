@@ -147,7 +147,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
         const fix = __fixes().find(f => /допуск/.test(f.text));
         out.fix = fix ? { text: fix.text, small: fix.small, button: fix.button } : null;
         if (fix && fix.button) fix.el.click();
-        out.winTitle = __title(); out.rows = __rows(); out.chance = document.querySelector('#modal .chance273 b')?.textContent || '';
+        out.winTitle = __title(); out.rows = __rows(); out.priceNote = [...document.querySelectorAll('#modal .top273 .row273')].find(r => r.querySelector('dt').textContent === 'Цена')?.querySelector('small')?.textContent || ''; out.retryAt = sinceMonth273(s.clock.ticks + 6); out.chance = document.querySelector('#modal .chance273 b')?.textContent || '';
         out.text = document.querySelector('#modal .info273 p')?.textContent || '';
         const fee = c().cost * .015; out.fee = money(fee);
         const b = __btn('Подать документы на допуск');
@@ -181,6 +181,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
         check(!!r.fix && r.fix.button && /Россия/.test(r.fix.text) && r.fix.small === 'Подать на допуск · 3 мес. · ' + r.fee, 'окно вакансии: строка про допуск называет страну диплома, кнопка «Подать на допуск · 3 мес. · цена»', r.fix);
         check(r.winTitle === 'Профессиональный допуск', 'кнопка открывает окно «Профессиональный допуск»', r.winTitle);
         check(/Россия/.test(r.rows['Ваш диплом'] || '') && r.rows['Как получить'] === 'подтвердить диплом и сдать экзамен' && r.rows['Срок'] === '3 мес. · 4 ч/нед.' && r.rows['Цена'] === r.fee + ' сразу' && r.chance === '80%', 'окно: диплом и страна, путь, срок, цена, шанс 80%', r.rows);
+        check(r.priceNote === 'не сдали — новая попытка ' + r.retryAt + ' (полгода после подачи), оформление снова', 'окно: «не сдали — новая попытка с <месяц подачи + 6>» — как retry license16', [r.priceNote, r.retryAt]);
         check(/подтверждают/.test(r.text) && /полгода/.test(r.text), 'окно объясняет, как получить допуск и что будет, если не сдали', r.text);
         check(r.btn && !r.btn.disabled && r.btn.hint === '3 мес. · ' + r.fee + ' · шанс 80%', '«Подать документы на допуск» доступна, на ней срок, цена и шанс', r.btn);
         check(Math.abs(r.spent - r.feeNum) < 0.01 && r.task && r.task.duration === 3 && r.task.hours === 4, 'списано ровно столько, сколько в окне; дело — 3 мес. по 4 ч/нед.', { spent: r.spent, fee: r.feeNum, task: r.task });
@@ -229,6 +230,13 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
         out.offerStatus = c0.offers.map(o => o.status);
         out.careerItems = decisionItems24().filter(i => i.ref.kind === 'career').length;
         out.newOffer = careerOffer18('salary');
+        // Дополнительные смены и проекты без права: не взять; начатый проект закрывается без оплаты.
+        { const cash = s.cash, msgs = [], keep = toast; toast = m => msgs.push(m); s.flags.overtimeYear = null;
+          try { overtime(); projectMenu32(); } finally { toast = keep; }
+          out.extra = { spent: s.cash - cash, toasts: msgs, modal: __title() }; __close();
+          s.clock.tasks.push({ id: 'ot-test', kind: 'overtime', label: 'Проект', duration: 1, progress: 1, hours: 0, state: 'active', rewardRatio32: .12 });
+          const t = s.clock.tasks.at(-1), c1 = s.cash; finishTask(t);
+          out.extraTask = { paid: s.cash - c1, log: s.log[0]?.title }; s.clock.tasks = s.clock.tasks.filter(q => q.id !== 'ot-test'); }
         // Окно работодателя.
         careerMenu18(); out.employerStatus = __status(); out.employerRows = __rows(); __close();
         // Продлить разрешение.
@@ -259,6 +267,8 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
         check(r.budgetIncome === 0 && r.budgetIncomeWithRight > 0, 'бюджет: без права дохода нет (с правом — есть)', [r.budgetIncome, r.budgetIncomeWithRight]);
         check(r.transport > 0 && Math.abs(r.costDiff - r.transport) < 0.01, 'бюджет: дороги на работу нет, как и в месяце (разница с правом — ровно транспорт)', { transport: r.transport, diff: r.costDiff });
         check(/зарплата приостановлена — нет права работать/.test(r.finance), '«Финансы»: «зарплата приостановлена — нет права работать»', r.finance);
+        check(r.extra.spent === 0 && r.extra.toasts.length === 2 && r.extra.toasts.every(m => /нет права работать/.test(m)) && r.extra.modal === '', 'без права: «Взять дополнительные смены» и «Дополнительный проект» — отказ с причиной, денег нет', r.extra);
+        check(Math.abs(r.extraTask.paid) < 0.01 && r.extraTask.log === 'Проект сдан без оплаты', 'начатый проект закрывается без оплаты: «Проект сдан без оплаты»', r.extraTask);
         check(r.offer && r.offerStatus.every(s => s === 'held2756') && r.careerItems === 0 && r.newOffer === undefined, 'предложение руководителя отложено (нет в «Ожидают ответа»), новых нет', { offers: r.offerStatus, items: r.careerItems, newOffer: r.newOffer });
         check(r.employerStatus === 'Зарплата приостановлена: нет права работать' && r.employerRows['Получите'] === 'не начисляется', 'окно работодателя: «Зарплата приостановлена», «Получите — не начисляется»', { status: r.employerStatus, rows: r.employerRows });
         check(Math.abs(r.renewSpent - r.fee) < 0.01, '«Продлить разрешение» списывает цену окна', { spent: r.renewSpent, fee: r.fee });
@@ -341,6 +351,43 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
         check(r.permit.some(q => q[0] === true && q[1] > 24), 'семейное разрешение с правом работать на 3 года', r.permit);
       }
       check(errors.length === 0, 'брак: ошибок на странице нет', errors);
+      await ctx.close();
+    }
+
+    // ---------- 6. Часы выше потолка статуса — не потеря права; супруг, приехавший из-за границы; отложенные предложения ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 27566 });
+      const r = await pg.evaluate(() => {
+        const out = {};
+        if (!__foreign('service', 1)) return out;
+        out.hired = true;
+        // Как у жизни verify276_time: гражданство Сербии, «Проживание с семьей» (потолок 80 ч), неделя > 80 ч.
+        s.citizenships = ['rs']; s.citizenship = 'rs';
+        path16().permits = [{ country: 'nl', basis: 'Проживание с семьей', work: true, study: true, expires: null }];
+        s.workHours = s.job.hours28 = 95;
+        out.lostNow = typeof workRightLost2756 === 'function' ? workRightLost2756() : null;
+        __month(4);
+        out.job = !!s.job; out.state = s.workRight2756?.status || null; out.item = !!__item();
+        s.workHours = s.job ? (s.job.hours28 = 40) : 40;
+        // Супруг: гражданство не записано, приехал к вам (residence61) или из другой страны (lastMove) — не гражданин.
+        const p = person('Партнер', 33, s.gender === 'f' ? 'm' : 'f', 'nl'); enrichPerson(p); p.married = true; p.inner.trust = 20; s.people.push(p);
+        out.plainLocal = permitSource16('family', p.id, 'nl');
+        p.residence61 = { country: 'nl', basis: 'Переезд к семье', since: s.clock.ticks }; out.invited = permitSource16('family', p.id, 'nl'); delete p.residence61;
+        p.lastMove = { initiator: 'invited', from: 'ru', to: 'nl', year: s.year }; out.moved = permitSource16('family', p.id, 'nl');
+        p.citizenships = ['nl']; out.recorded = permitSource16('family', p.id, 'nl');
+        // Отложенное предложение при праве работать (приостановки нет) возвращается в следующем месяце.
+        const c = company18(); if (c) { c.offers.push({ id: 'held-test', kind: 'salary', status: 'held2756', expires: s.clock.ticks + 5, salary: s.job.salary }); delete s.workRight2756; }
+        __month(1);
+        out.held = c ? c.offers.find(o => o.id === 'held-test')?.status : 'no-company';
+        return out;
+      });
+      if (!r.hired) check(false, 'иностранец нанят (сценарий 6)', r);
+      else {
+        check(r.lostNow === false && r.job && r.state === null && !r.item, 'неделя 95 ч при «Проживание с семьей» (потолок 80) — не потеря права: ни окна, ни приостановки, работа через 4 месяца на месте', r);
+        check(r.plainLocal === true && r.invited === false && r.moved === false && r.recorded === true, 'супруг: местный — основание; приехавший к вам (residence61) или из другой страны (lastMove) без записанного гражданства — нет; с гражданством страны — да', r);
+        check(r.held === 'offered', 'предложение, отложенное без действующей приостановки, возвращается при праве работать', r.held);
+      }
+      check(errors.length === 0, 'часы, супруг: ошибок на странице нет', errors);
       await ctx.close();
     }
 

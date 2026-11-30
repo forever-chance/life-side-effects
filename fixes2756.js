@@ -5,26 +5,29 @@
 //    нужной ступени по направлению, полученный в стране, сам даёт допуск в ней (homeLicenses2756: запись в
 //    path16().licenses, откуда её читают и проверка вакансии, и таблица условий readability20). Иностранный диплом
 //    подтверждают прежним путём license16 (trajectory16.js): проверка документов и экзамен на языке страны, 3 месяца,
-//    оформление — c().cost × 0,015 сразу, экзамен сдают с первого раза в 4 случаях из 5, новая попытка — через полгода.
+//    оформление — c().cost × 0,015 сразу, экзамен сдают с первого раза в 4 случаях из 5, новая попытка — через полгода после подачи (x.retry license16).
 //    Окно «Профессиональный допуск» (licenseMenu2756) называет диплом и страну, путь, срок, цену и шанс — те же числа,
 //    что потом списывает и бросает license16; кнопка «Подать на допуск» в окне вакансии открывает это окно.
 // 2. Право работать при живой работе. Раньше, когда истекало рабочее разрешение (или учебный статус переставал
-//    разрешать работу, или часы выходили за лимит статуса), зарплата молча переставала приходить, работа оставалась
+//    разрешать работу), зарплата молча переставала приходить, работа оставалась
 //    без срока, руководитель продолжал предлагать повышение, а «Принять» отвечало «Нет права на работу». Теперь:
 //    окно «Нет права работать» и пункт в «Ожидают ответа» (ключ темы — workRight2756): что случилось, «Зарплата
 //    приостановлена», место держат 3 месяца (пока документы рассматривают — до решения), что можно сделать — продлить
 //    разрешение (documents45, с подачей право возвращается сразу), подать на разрешение по этой работе или на семейное
-//    основание по браку (relocation68 applyPermit16), сократить часы до лимита статуса, уйти с работы. Предложения
-//    руководителя на это время отложены, новых нет; право вернулось — зарплата идёт, отложенные предложения
+//    основание по браку (relocation68 applyPermit16), уйти с работы. Предложения руководителя
+//    на это время отложены, новых нет, дополнительных смен и проектов тоже (начатый закрывается без оплаты); право вернулось — зарплата идёт, отложенные предложения
 //    возвращаются с тем же запасом времени. Права так и не появилось — работодатель расторгает договор.
 //    Брак с гражданином или постоянным жителем страны, где вы живёте, — основание для семейного разрешения (с правом
-//    работать) и без порога доверия (permitSource16).
+//    работать) и без порога доверия (permitSource16); приехавший к вам из другой страны гражданином не считается.
+//    Только у того, кто здесь не гражданин и у кого нет основания, разрешающего работу: часы выше потолка статуса —
+//    отдельная тема, как до 275.6.
 //    Деньги: зарплата во время приостановки — 0 и в месяце (trajectory16 monthlyFinance), и в бюджете (finance39);
 //    дорога на работу не списывается в месяце — теперь её нет и в бюджете («Финансы» = месяц).
 //    Старые сохранения: жизнь, где право уже потеряно, при первом месяце после обновления получает окно и те же
 //    3 месяца, отсчитанные от него; прежняя история не пересчитывается.
 
-const base2756={jobEligibility16,license16,permitSource16,monthlyFinance,monthlyBudget,careerOffer18,
+const base2756={jobEligibility16,license16,permitSource16,monthlyFinance,monthlyBudget,careerOffer18,overtime,finishTask,
+ projectMenu32:typeof projectMenu32==='function'?projectMenu32:null,beginProject32:typeof beginProject32==='function'?beginProject32:null,
  decisionItems24,decisionRecord24,decisionActive24,openDecision24,topic270,resolvePending,actionCatalog24,
  jobNeed273:typeof jobNeed273==='function'?jobNeed273:null,
  employerBuild2732:typeof employerBuild2732==='function'?employerBuild2732:null,
@@ -106,7 +109,7 @@ function licenseMenu2756(id,country,back=null){
   q.has?'Допуск в стране ('+where+') уже есть.':
   'Чтобы работать по профессии «'+p.title+'» в стране вакансии ('+where+'), диплом другой страны подтверждают: проверяют документы, потом экзамен — '+lower273(exam)+'. '+
   'Это займёт '+q.months+' мес. по '+q.hours+' ч в неделю, оформление — '+money(q.fee)+' сразу. С первого раза экзамен сдают примерно четверо из пяти; '+
-  'если не сдали, новая попытка — через полгода, оформление снова платное.';
+  'если не сдали, новая попытка — через полгода после подачи ('+lower273(sinceMonth273(s.clock.ticks+q.retry))+'), оформление снова платное.';
  const need=[];
  if(!q.has&&!q.live){
   if(q.noDiploma)need.push({text:'Диплом: '+levels16[p.required]+' · '+fields16[p.field].name,short:'сначала нужен диплом',
@@ -123,7 +126,7 @@ function licenseMenu2756(id,country,back=null){
   if(!q.has){
    card.rows.push({label:'Как получить',value:'подтвердить диплом и сдать экзамен',note:'экзамен — '+lower273(exam)});
    card.rows.push({label:'Срок',value:q.months+' мес. · '+q.hours+' ч/нед.'});
-   card.rows.push({label:'Цена',value:money(q.fee)+' сразу',note:'не сдали — новая попытка через полгода, оформление снова'});
+   card.rows.push({label:'Цена',value:money(q.fee)+' сразу',note:'не сдали — новая попытка '+sinceMonth273(s.clock.ticks+q.retry)+' (полгода после подачи), оформление снова'});
    card.chance={label:'Экзамен с первого раза',p:q.chance};
   }
   card.more.push({title:'Как это устроено',text});
@@ -158,9 +161,12 @@ if(base2756.jobNeed273)jobNeed273=function(w,v,p,...rest){
 // ---------- 2. Право работать при живой работе ----------
 
 // Та же проверка, по которой trajectory16 (monthlyFinance) не начисляет зарплату, — у того, кто здесь не гражданин
-// (у гражданина право есть всегда; 80 ч в неделю — потолок rights31, его превышают только проверки недели).
+// и у кого нет основания, разрешающего работу. Часы выше потолка статуса (rights31: учебный лимит, 80 ч) — не потеря
+// права, а отдельная тема: как было до 275.6.
 function workRightLost2756(){
- return !!(s&&!s.dead&&s.job&&s.clock&&!citizenRight31(s.country)&&!permission16(s.country,'work'));
+ if(!(s&&!s.dead&&s.job&&s.clock)||citizenRight31(s.country)||permission16(s.country,'work'))return false;
+ const r=rights31(s.country,{...s.job,profession:s.job.professionId});
+ return !(r.reside&&r.hours>0);
 }
 function workKey2756(){return String(s.job?.application45||s.job?.vacancyId31||s.job?.title||'job');}
 function heldOffers2756(){return (company18()?.offers||[]).filter(o=>o.status==='held2756');}
@@ -178,8 +184,7 @@ function workPending2756(){
  return path16().permitApplications.find(a=>a.country===s.country&&a.status==='submitted')||null;
 }
 function workCause2756(){
- const x=path16(),r=rights31(s.country,{...s.job,profession:s.job.professionId}),hours=s.workHours??40;
- if(r.reside&&r.hours>0&&hours>r.hours)return {text:'статус разрешает до '+Math.floor(r.hours)+' ч/нед., а у вас '+hours,hours:Math.floor(r.hours)};
+ const x=path16(),r=rights31(s.country,{...s.job,profession:s.job.professionId});
  const last=x.permits.filter(p=>p.country===s.country&&Number.isFinite(p.expires)&&p.expires<=s.clock.ticks).sort((a,b)=>b.expires-a.expires)[0];
  if(r.reside&&r.permit&&studyPermit31(r.permit))return {text:'учебный статус сейчас не даёт права работать',note:r.reason.join('; ')};
  if(last)return {text:last.basis==='work'?'закончилось рабочее разрешение':studyPermit31(last)?'закончился учебный статус':'закончилось разрешение «'+(({family:'семья'})[last.basis]||last.basis)+'»',note:'срок вышел '+inMonth273(last.expires),permit:last};
@@ -192,6 +197,8 @@ function workRightMonth2756(){
   return;
  }
  if(!workRightLost2756()){
+  // Предложения, отложенные при другой приостановке (её состояние сменилось), тоже возвращаются.
+  if(!(st0?.status==='suspended'&&st0.job===workKey2756()))for(const o of heldOffers2756())o.status=Number.isFinite(o.expires)&&o.expires>=s.clock.ticks?'offered':'expired';
   if(st0?.status==='suspended'&&st0.job===workKey2756()){
    const shift=Math.max(0,s.clock.ticks-st0.since);
    for(const o of heldOffers2756()){o.expires=(Number.isFinite(o.expires)?o.expires:s.clock.ticks)+shift;o.status=o.expires>=s.clock.ticks?'offered':'expired';}
@@ -246,12 +253,44 @@ careerOffer18=function(...args){
  return base2756.careerOffer18.apply(this,args);
 };
 
+// Дополнительные смены и проекты у работодателя — тоже работа: без права их не взять, а начатый проект закрывается
+// без оплаты (chapter.js overtime: +12% годовой сразу; content32 projectMenu32/beginProject32 → clock.js finishTask).
+const extraWhy2756='Пока нет права работать, дополнительной работы нет: зарплата приостановлена.';
+overtime=function(...args){
+ if(workRightLost2756())return toast(extraWhy2756);
+ return base2756.overtime.apply(this,args);
+};
+if(base2756.projectMenu32)projectMenu32=function(...args){
+ if(workRightLost2756())return toast(extraWhy2756);
+ return base2756.projectMenu32.apply(this,args);
+};
+if(base2756.beginProject32)beginProject32=function(...args){
+ if(workRightLost2756())return toast(extraWhy2756);
+ return base2756.beginProject32.apply(this,args);
+};
+finishTask=function(t,...args){
+ if(t?.kind!=='overtime'||!workRightLost2756())return base2756.finishTask.call(this,t,...args);
+ const ratio=t.rewardRatio32;t.rewardRatio32=0;
+ const top=s.log[0];
+ try{return base2756.finishTask.call(this,t,...args);}
+ finally{
+  if(t.state!=='completed'&&!['cancelled','paused'].includes(t.state))t.rewardRatio32=ratio;
+  const e=s.log[0];
+  if(e&&e!==top&&e.title==='Дополнительный проект закрыт'){e.title='Проект сдан без оплаты';e.text='Права работать сейчас нет, и работодатель не платит за дополнительную работу.';}
+ }
+};
+
 // Брак с гражданином или постоянным жителем страны, где вы живёте, — основание для семейного разрешения.
 function spouseAnchor2756(p,country){
  if(!p||!p.alive||p.role!=='Партнер'||!p.married||p.country!==country)return false;
- const passports=typeof passports86==='function'?passports86(p):[p.country];
  const r=p.residence17;
- return passports.includes(country)||!!p.permanentResident||!!r&&r.country===country&&(r.expires===null||r.expires>s.clock.ticks);
+ if(p.permanentResident||!!r&&r.country===country&&(r.expires===null||r.expires>s.clock.ticks))return true;
+ // Гражданство у близких обычно не записано, и passports86 берёт страну, где человек живёт. Приехавший к вам
+ // (family61: residence61) или переехавший из другой страны (lastMove.from — страна) гражданином здесь не считается.
+ const recorded=Array.isArray(p.citizenships)||!!p.citizenship||!!p.birthCountry17;
+ if(!recorded&&(p.residence61||countries[p.lastMove?.from]&&p.lastMove.from!==country))return false;
+ const passports=typeof passports86==='function'?passports86(p):[p.country];
+ return passports.includes(country);
 }
 permitSource16=function(kind,id,country,...rest){
  if(kind==='family'&&s&&country===s.country){const p=s.people.find(q=>q.id===id);if(spouseAnchor2756(p,country))return true;}
@@ -271,7 +310,7 @@ function permitWhy2756(kind,id){
  if(expenseAvailable231()<fee)return 'Не хватает '+money(fee)+' на оформление';
  return '';
 }
-// Варианты окна: продлить, подать по этой работе, по браку, сократить часы, уйти.
+// Варианты окна: продлить, подать по этой работе, по браку, уйти.
 function workRightOptions2756(again){
  const x=path16(),cause=workCause2756(),opts=[],country=s.country,fee=c().cost*.004;
  const work=x.permits.filter(p=>p.basis==='work'&&p.country===country&&Number.isFinite(p.expires)&&p.expires<=s.clock.ticks).sort((a,b)=>b.expires-a.expires)[0];
@@ -283,7 +322,7 @@ function workRightOptions2756(again){
   const soon=s.clock.ticks<=work.expires+6;
   opts.push({label:'Продлить разрешение',hint:money(fee)+' · '+(soon?'зарплата снова пойдёт со следующего месяца, решение через 3 мес.':'решение через 3 мес., до него зарплаты нет'),
    disabled:!!why,why,fn:()=>{if(!submitRenewal45(work.documentId45))toast('Условия изменились — причина в окне.');save();again();}});
- }else if(source&&!cause.hours){
+ }else if(source){
   const why=permitWhy2756('work',source.id);
   opts.push({label:'Разрешение по этой работе',hint:money(fee)+' · 3 мес.; пока рассматривают, зарплаты нет, место держат',
    disabled:!!why,why,fn:()=>{if(!applyPermit16('work',source.id,country))toast('Подать не получилось — причина в окне.');save();again();}});
@@ -294,7 +333,6 @@ function workRightOptions2756(again){
   opts.push({label:'Семейное основание · '+spouse.name,hint:'брак · '+money(fee)+' · 3 мес.; пока рассматривают, зарплаты нет, место держат',
    disabled:!!why,why,fn:()=>{if(!applyPermit16('family',spouse.id,country))toast('Подать не получилось — причина в окне.');save();again();}});
  }
- if(cause.hours)opts.push({label:'Сократить часы',hint:'статус разрешает до '+cause.hours+' ч/нед.',fn:hoursMenu});
  opts.push({label:'Документы и переезд',fn:()=>openPath16('mobility')});
  if(!rights31(country).reside&&typeof crisisMenu29==='function')opts.push({label:'Кризис и возвращение',fn:crisisMenu29});
  opts.push({label:'Уйти с работы',fn:()=>quitAsk2756(again)});
@@ -308,9 +346,9 @@ function workRightMenu2756(){
  const place=pending?'держат, пока рассматривают документы':'за вами '+untilMonth273(st.until-1);
  const text='Права работать в стране больше нет — '+cause.text+'. Зарплата не начисляется с '+month273(st.since,monthOf273)+', место '+place+
   '. Если право не вернётся, работодатель расторгнет договор. '+(held.length?'Предложение руководителя отложено, пока права нет. ':'')+
-  'Продлить разрешение, подать на другое основание или сократить часы до лимита статуса можно здесь.';
+  'Продлить разрешение или подать на другое основание можно здесь.';
  if(typeof nextCard273!=='undefined')nextCard273={kind:kind2756,area:'Работа',title:jobTitle270(j.title),h2:'sub',build:()=>{
-  const card={rows:[],need:[],more:[],main:['Продлить разрешение','Разрешение по этой работе',/^Семейное основание · /,'Сократить часы'],foot:['Уйти с работы'],text:false};
+  const card={rows:[],need:[],more:[],main:['Продлить разрешение','Разрешение по этой работе',/^Семейное основание · /],foot:['Уйти с работы'],text:false};
   card.sub=[c?.name,countries[s.country]?.name].filter(Boolean).join(' · ');
   card.status={text:pending?'Документы рассматриваются · зарплата приостановлена':'Зарплата приостановлена',tone:pending?'wait':'bad'};
   card.rows.push({label:'Что случилось',value:cause.text,note:cause.note||''});
