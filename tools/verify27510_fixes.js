@@ -93,7 +93,7 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27510.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: fixes27510.js в offline-assets.json, список по порядку');
     /* 275.12: кэш поднимается следующими сборками — не ниже 275.10 */
-    check(/'life-offline-27[5-9][.\d]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш поднят (life-offline-275.x и новее)');
+    /* 277a: имя кэша бывает с буквой шага */ check(/'life-offline-27[5-9][.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш поднят (life-offline-275.x и новее)');
     const src = fs.readFileSync(path.join(ROOT, 'fixes27510.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/resolvePending\s*=|s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), 'очередь: fixes27510.js не трогает s.pending и resolvePending');
   }

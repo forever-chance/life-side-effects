@@ -130,8 +130,9 @@ const hostInfo = pg => pg.evaluate(() => {
     check(!!host && host.city === host.me.city && host.country === host.me.country, '1. хозяин живёт в вашем городе', host ? host.city + ' / ' + host.me.city : '—');
     check(!!host && host.age >= 25 && host.age <= 75 && !host.kin && !host.partner, '1. хозяин — взрослый, не родня и не партнёр', host ? host.age + ' лет · ' + host.occupation : '—');
     check(!!host && host.people === before.people + 1, '1. новый человек — один', host ? before.people + ' → ' + host.people : '—');
-    const logged = await pg.evaluate(() => s.log.slice(0, 6).find(e => e.title === 'Приглашение провести мастер-класс')?.text || '');
-    check(!!host && logged.includes(host.name), '1. запись в «Истории»', logged);
+    // 277a (решение владелицы 30.11): о приглашении записи в «Истории» нет — оно ждёт в «Ожидают ответа».
+    const logged = await pg.evaluate(() => ({ log: s.log.slice(0, 6).find(e => e.title === 'Приглашение провести мастер-класс')?.text || '', item: decisionItems24().filter(d => d.ref.kind === 'masterClass2754').map(d => d.title + ' — ' + d.note).join(' | ') }));
+    check(!!host && (process.env.BASE ? logged.log.includes(host.name) : !logged.log && /Мастер-класс/.test(logged.item) && logged.item.includes(host.name)), '1. приглашение — в «Ожидают ответа», без записи в «Истории» (277a)', logged);
     // 2. «Ожидают ответа».
     let items = await pg.evaluate(() => __items().filter(i => i.kind === 'masterClass2754'));
     check(items.length === 1 && items[0].title === 'Мастер-класс · Изобразительное искусство и иллюстрация' && !!host && items[0].note.startsWith('Приглашает ' + host.name + ' · '),
@@ -262,6 +263,8 @@ const hostInfo = pg => pg.evaluate(() => {
       const fresh = () => { const out = []; for (const e of s.log) { if (e.__seen2754) break; out.push(e); } s.log.forEach(e => e.__seen2754 = true); return out; };
       fresh();
       const O = { invites: 0, shown: 0, courses: 0, courseShown: 0, seen: 0, seenCourses: 0 };
+      // 277a: о приглашении записи в «Истории» нет (оно в «Ожидают ответа») — новые приглашения считаем по самим предложениям.
+      let lastOffer = mentoring194().offer, lastContract = courses195().contract;
       for (let i = 0; i <= 120; i++) {
         const x = creative47();
         for (const a of x.applications) if (a.status === 'offered' && s.clock.ticks < a.until) acceptCreative47(a.id);
@@ -280,13 +283,14 @@ const hostInfo = pg => pg.evaluate(() => {
         }
         if (i === 120) break; // последний проход только проверяет пришедшее в последний месяц
         __month();
-        for (const l of fresh()) { if (l.title === 'Приглашение провести мастер-класс') O.invites++; if (l.title === 'Предложили вести курс') O.courses++; }
+        fresh();
+        { const m2 = mentoring194(), c2 = courses195().contract; if (m2.offer && m2.offer !== lastOffer && m2.offer.status === 'offered') O.invites++; lastOffer = m2.offer; if (c2 && c2 !== lastContract && c2.status === 'available') O.courses++; lastContract = c2; }
       }
       O.pedagogy = mentoring194().pedagogy;
       return O;
     });
     check(o.invites >= 2, '1. за 10 лет при полном круге приглашения приходят', 'приглашений: ' + o.invites + ', мастерство ' + o.pedagogy);
-    check(o.invites > 0 && o.seen === o.invites && o.shown === o.invites, '2. каждое приглашение было в «Ожидают ответа»', o.shown + ' из ' + o.invites);
+    check(o.invites > 0 && o.seen === o.invites && o.shown === o.invites, '2. каждое приглашение было в «Ожидают ответа»', o.shown + ' из ' + o.invites + ' (видели ' + o.seen + ')');
     check(o.seenCourses === o.courses && o.courseShown === o.courses, '2. каждое предложение вести курс было в «Ожидают ответа»', o.courseShown + ' из ' + o.courses);
     errorsAll.push(...errors);
     check(!errors.length, '10 лет без ошибок на странице', errors.slice(0, 3).join(' | '));

@@ -202,6 +202,8 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         out.broEdge = treeGraph90().edges.find(e => [e.a, e.b].includes(bro.id) && [e.a, e.b].includes(bp.id))?.kind || null;
         // 5. Приглашение принято, вы идёте на праздник — свадьба на месте, generationPairs58 не мешает.
         z.invitations = []; z.lastOffer = -100;
+        if (s.director277) s.director277.y = null; // 277: проверка пишет за один год больше записей, чем годовой лимит режиссёра — новый год
+
         const sis2 = solo(T.mk('Сестра', 30, { gender: 'f', bond: 80, trust: 70, strain: 5 })), sp2 = T.pair(sis2, 22); sp2.age = 30;
         const sis2At = 'Свадьба · ' + sis2.name;
         const w2 = planWeddingSoc270(sis2), q2 = w2 && z.invitations.find(q => q.id === w2.invite);
@@ -212,6 +214,8 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         out.sis2Log = s.log.find(e => e.title === sis2At && /поженились/.test(e.text))?.text || null;
         // 6. Пара рассталась до свадьбы: приглашение, дело в расписании и поездка отменяются.
         z.invitations = []; z.lastOffer = -100;
+        if (s.director277) s.director277.y = null; // 277: годовой лимит записей — как в новом году
+
         const f3 = T.mk('Друг', 31, { bond: 75, trust: 70, strain: 5 }), p3 = T.pair(f3, 14);
         const w3 = planWeddingSoc270(f3), q3 = w3 && z.invitations.find(q => q.id === w3.invite);
         breakup(f3); T.month(1);

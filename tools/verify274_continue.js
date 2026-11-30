@@ -310,7 +310,7 @@ function buildFamily(o = {}) {
     while (!s.dead && guard++ < 30) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); }
     const sum = s.log.findIndex(e => e.title === 'Итоги прожитого года');
     const est = s.log.findIndex(e => e.title === 'Имущество после утраты' && String(e.text).startsWith(s.name + ':'));
-    const m = sum >= 0 ? String(s.log[sum].text).match(/Остаток: ([^.]*)\./) : null;
+    const m = sum >= 0 ? String(s.log[sum].text).match(/(?:Остаток: |на счёте к концу года — )([^.]*)\./i) : null; /* 277a: итоги года — текстом, остаток — «на счёте к концу года» */
     return { dead: !!s.dead, sum, est, left: m?.[1] || null, leftNum: m ? Number(m[1].replace(/[^\d-]/g, '')) : null, finalized: !!estates58().finalized,
       button: document.body.innerHTML.includes('Продолжить за близкого') || !(typeof continueCandidates274 === 'function' && continueCandidates274().some(c => !c.disabled)) };
   });

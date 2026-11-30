@@ -100,6 +100,7 @@ window.T = {
           const e = T.entriesSince(mark).find(e => e.title === q.title);
           Object.assign(row, { title: q.title, log: e?.text || '', d: q.premiere2752 || null });
           occasionMenu54(q.id); row.menu = T.modal().text; T.close();
+          if (!row.log) row.log = row.menu; // 277: о приглашении записи в «Истории» нет — текст приглашения из его окна
           respondOccasion54(q.id, true); T.close();
           const t = s.clock.tasks.find(t => t.kind === 'occasion54' && t.occasion54 === q.id);
           if (t) { const m2 = s.log[0]; T.done(t); row.after = T.entriesSince(m2).filter(e => e.title === q.title).map(e => e.text); }
@@ -121,8 +122,8 @@ window.T = {
       if (q) {
         const inv = invite53(q.travelInvite), e = T.entriesSince(mark).find(e => e.title === q.title);
         travelInviteMenu53(q.travelInvite); const m = T.modal(); T.close();
-        Object.assign(out.trip, { title: q.title, invTitle: inv?.title, log: e?.text || '', menu: m.all, work: q.premiere2752?.title });
-        if (inv) { inv.status = 'completed'; const m2 = s.log[0]; T.month(1); out.trip.after = T.entriesSince(m2).filter(e => e.title === q.title).map(e => e.text); }
+        Object.assign(out.trip, { title: q.title, invTitle: inv?.title, log: e?.text || m.all /* 277: записи о приглашении нет — из окна */, menu: m.all, work: q.premiere2752?.title });
+        if (inv) { inv.status = 'completed'; const m2 = s.log[0]; if (s.director277) Object.assign(s.director277, { y: null, last: {}, rep: {} }); /* 277: проверка за один месяц пишет больше 12 записей и девять премьер подряд — годовой лимит и «заголовок раз в полгода» режиссёра; итог поездки считаем как в новом году */ T.month(1); out.trip.after = T.entriesSince(m2).filter(e => e.title === q.title).map(e => e.text); }
       }
       // ----- 2–3. работы игрока -----
       const mk = {};
