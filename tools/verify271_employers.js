@@ -13,7 +13,7 @@
 // names271-data.js, names271.js, org271-data.js, employers271.js.
 // ORG271_DATA=путь — взять другой org271-data.js (например, заготовку: python3 tools/org271_build.py --fixture --out=путь).
 // BASE=1 — прогон без org271-data.js и employers271.js: видно, какие проверки ловят старое поведение.
-// ORG271_CAP=n — потолок организаций на город, если ведущий поменяет orgCityMax271 (по ТЗ 15).
+// ORG271_CAP=n — потолок организаций на город, если ведущий поменяет orgCityMax271 (по ТЗ 15, с 271.1.1 — 17).
 // EMPLOYERS271=путь — взять другой employers271.js (например, прежнюю версию: видно, что ловят новые проверки).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -25,7 +25,7 @@ const DATA = process.env.ORG271_DATA ? path.resolve(process.env.ORG271_DATA) : p
 const CODE = process.env.EMPLOYERS271 ? path.resolve(process.env.EMPLOYERS271) : path.join(ROOT, 'employers271.js');
 const BEFORE = ['names271-data.js', 'names271.js'];
 const MINE = ['org271-data.js', 'employers271.js'];
-const CAP = +process.env.ORG271_CAP || 15;
+const CAP = +process.env.ORG271_CAP || 17;
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
 
@@ -174,7 +174,7 @@ async function life(pg, cfg) {
     const sizes = all ? Object.values(all).map(l => new Set(l).size) : [];
     check(!!all && Object.keys(all).length >= 150 && sizes.every(n => n >= 8 && n <= CAP), `все города 25 стран: 8–${CAP} работодателей`, all ? `${Object.keys(all).length} городов, от ${Math.min(...sizes)} до ${Math.max(...sizes)}` : 'нет функции');
     const cap = await pg.evaluate(() => typeof orgCityMax271 === 'number' ? orgCityMax271 : null);
-    check(cap === CAP, `потолок организаций на город — ${CAP}` + (CAP === 15 ? ' (ТЗ: 8–15)' : ' (ORG271_CAP)'), String(cap));
+    check(cap === CAP, `потолок организаций на город — ${CAP}` + (CAP === 17 ? ' (271.1.1: владелица подняла 15 → 17)' : ' (ORG271_CAP)'), String(cap));
     check(!!all && Object.entries(all).every(([k, l]) => l.every(n => /^[А-ЯЁ][^A-Za-z]*«[^«»A-Za-z]+( [IVX]+)?»$/.test(n) || /^[А-ЯЁ][^A-Za-z№]* № \d+$/.test(n))), 'названия работодателей — кириллица, «тип «корень»» или «тип № N»');
 
     // ---------- 2. Компания, замена вакансии, окно вакансии, сектора locality95 ----------
@@ -542,8 +542,8 @@ async function life(pg, cfg) {
     const share = r && r.rows.length ? hit / r.rows.length : 0;
     check(!!r && inconsistent.length === 0, 'профессия идёт в организацию своего вида, если та есть в городе', inconsistent.slice(0, 2).join(' | '));
     // порог — для настоящих данных и потолка 15: до исправления 0.382 (места по сферам — жадно и с допуском), сейчас 0.557
-    if (!ORG.fixture && CAP === 15) check(share >= 0.5, 'профессии, чьё название называет место, — у себя хотя бы в половине случаев', share.toFixed(3));
-    else console.log('     (у себя — ' + share.toFixed(3) + '; порог только для настоящих данных и потолка 15)');
+    if (!ORG.fixture && CAP >= 15) check(share >= 0.5, 'профессии, чьё название называет место, — у себя хотя бы в половине случаев', share.toFixed(3));
+    else console.log('     (у себя — ' + share.toFixed(3) + '; порог только для настоящих данных и потолка от 15)');
     console.log('     не у себя (профессии, чьё название называет место), городов из ' + (r ? new Set(r.rows.map(x => x.cc + x.city)).size : 0) + ':');
     for (const [k, n] of Object.entries(offTab).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log('       ' + k + ' · ' + n);
     if (r && r.code) {
