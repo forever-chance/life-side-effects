@@ -269,14 +269,39 @@ function money277(a,b,inc,sp){
  if(r<=-.5)return 'Потратили чуть больше, чем заработали.';
  return '';
 }
+/* 277m: год переезда — кто переезжал вместе (только именительный: «вы и Нина»), где теперь живёте, что ещё
+   сменилось (школа у ребёнка, работа, язык). Работа того же года уходит в эту строку (absorbJob277). */
+let absorbJob277=false;
+function lcFirst277(x){x=String(x||'');return /^[А-ЯЁ][а-яё]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;}
+function moveExtra277(a,b,kid,abroad){
+ const who=id=>s.people.find(p=>p.id===id),parts=[];
+ let city='';try{city=residenceCity();}catch(e){}
+ if(kid){
+  if(s.age>=7)parts.push(abroad&&b.country!==s.birthCountry?'Пришлось привыкать к новой школе и новому языку.':'Пришлось привыкать к новой школе.');
+  return parts.join(' ');
+ }
+ const P=b.partner&&a.partner&&a.partner.id===b.partner.id?who(b.partner.id):null;
+ const together=P&&P.alive&&(P.cohabit||P.city18===city||!P.city18);
+ const kids=b.kids.map(who).filter(p=>p&&p.alive&&p.age<18&&(!p.city18||p.city18===city));
+ if(together&&kids.length)parts.push('Переезжали всей семьёй: вы, '+P.name+' и '+(kids.length>1?'дети':kids[0].name)+'.');
+ else if(together)parts.push('Переезжали вдвоём: вы и '+P.name+'.');
+ else if(kids.length)parts.push('Переезжали вы и '+(kids.length>1?'дети':kids[0].name)+'.');
+ const tail=[];
+ const H=s.housing||{};
+ if(H.propertyId)tail.push('своё жильё');else if(H.mode==='rent')tail.push('съёмное жильё');else if(H.mode==='parents')tail.push('жизнь у родителей');
+ if(b.job&&(!a.job||a.job.t!==b.job.t||a.job.e!==b.job.e)){tail.push('новая работа — '+lcFirst277(b.job.t)+(b.job.e?', '+b.job.e:''));absorbJob277=true;}
+ if(tail.length)parts.push('На новом месте — '+tail.join(', ')+'.');
+ else if(abroad)parts.push(b.country===s.birthCountry?'Вернулись в родную страну — многое пришлось налаживать заново.':'Всё пришлось начинать заново: документы, язык, знакомые.');
+ return parts.join(' ');
+}
 function yearSummary277(oldText){
  const d=director277();year277();
  const recs=d.prev&&d.prev.age===s.age-1?d.prev.list:[];
  const a=d.snap,b=snap277(),g=(p,m,f)=>p?.gender==='f'?f:m,who=id=>s.people.find(p=>p.id===id);
  const money0=window.__money277||null;window.__money277=null;
- const F=[],add=(w,text,kind='')=>{if(text)F.push({w,text,kind});};
+ const F=[],add=(w,text,kind='',more={})=>{if(text)F.push({w,text,kind,...more});};
  const kid=s.age<18;
- let lost=[];
+ let lost=[],closer=[],far=null;
  if(a){
   // Работа, учёба, своё дело.
   const job=x=>x.t+(x.e?', '+x.e:'');
@@ -288,8 +313,9 @@ function yearSummary277(oldText){
   if(b.diplomas>a.diplomas)add(50,'получили диплом');else if(!a.study&&b.study&&s.age>=16)add(40,'начали учиться');
   if(b.biz>a.biz)add(60,'открыли своё дело');else if(b.biz<a.biz)add(60,'своё дело закрылось');
   // Дом.
-  if(a.country!==b.country)add(80,(kid?'семья переехала в другую страну — ':'переехали в другую страну — ')+(countries[b.country]?.name||b.country)+', '+b.city,'move');
-  else if(a.city&&b.city&&a.city!==b.city)add(65,(kid?'семья переехала в другой город — ':'переехали в другой город — ')+b.city,'move');
+  /* 277m: год переезда — не одна строка: куда, с кем, что изменилось (moveExtra277) */
+  if(a.country!==b.country)add(80,(kid?'семья переехала в другую страну — ':'переехали в другую страну — ')+(countries[b.country]?.name||b.country)+', '+b.city,'move',{extra:moveExtra277(a,b,kid,true)});
+  else if(a.city&&b.city&&a.city!==b.city)add(65,(kid?'семья переехала в другой город — ':'переехали в другой город — ')+b.city,'move',{extra:moveExtra277(a,b,kid,false)});
   else if(!kid&&a.home!==b.home)add(28,'сменили жильё','move');
   // Люди.
   if(!a.partner&&b.partner)add(70,'в вашей жизни '+g(who(b.partner.id),'появился ','появилась ')+b.partner.name,'love');
@@ -306,11 +332,10 @@ function yearSummary277(oldText){
   const newPets=b.pets.filter(id=>!a.pets.includes(id)).map(id=>(s.pets||[]).find(p=>p.id===id)).filter(Boolean);
   if(newPets.length)add(30,'дома '+(newPets.length>1?'появились ':newPets[0].sex38==='f'?'появилась ':'появился ')+listRu277(newPets.map(p=>p.name)));
   const partnerId=b.partner?.id;
-  const closer=Object.keys(b.bonds).filter(id=>a.bonds[id]!=null&&id!==partnerId).map(id=>({p:who(id),d:b.bonds[id]-a.bonds[id]}))
+  closer=Object.keys(b.bonds).filter(id=>a.bonds[id]!=null&&id!==partnerId).map(id=>({p:who(id),d:b.bonds[id]-a.bonds[id]}))
    .filter(x=>x.p&&x.p.alive&&x.p.age>=16&&x.d>=10).sort((x,y)=>y.d-x.d).slice(0,2).map(x=>x.p);
-  if(closer.length)add(15,(closer.length>1?'ближе стали ':g(closer[0],'ближе стал ','ближе стала '))+listRu277(closer.map(p=>p.name)));
-  const far=Object.keys(a.bonds).map(id=>({p:who(id),d:(b.bonds[id]??0)-a.bonds[id]})).filter(x=>x.p&&x.p.alive&&x.p.age>=16&&a.bonds[x.p.id]>=40&&x.d<=-12).sort((x,y)=>x.d-y.d)[0];
-  if(far)add(14,far.p.name+' '+g(far.p,'отдалился','отдалилась'));
+  far=Object.keys(a.bonds).map(id=>({p:who(id),d:(b.bonds[id]??0)-a.bonds[id]})).filter(x=>x.p&&x.p.alive&&x.p.age>=16&&a.bonds[x.p.id]>=40&&x.d<=-12).sort((x,y)=>x.d-y.d)[0];
+  /* 277m: «ближе стал» и «отдалился» — после записей года: если человек уже назван, одно упоминание */
   if(b.health-a.health<=-10)add(35,'здоровье заметно сдало');else if(b.health-a.health>=10&&a.health<80)add(18,'здоровье окрепло');
  }
  // Записи года — только те, что можно сказать своими словами; по одной фразе на шаблон и человека.
@@ -322,8 +347,21 @@ function yearSummary277(oldText){
   if(!ph||used.has(ph.re)||ph.who&&used.has(ph.who)||F.some(f=>f.text===ph.text)||ph.who&&lost.some(p=>p.id===ph.who))continue;
   used.add(ph.re);if(ph.who)used.add(ph.who);
   // Позвал погулять, новое знакомство, собеседование — фон, а не главное года.
-  add(/зовёт|Новое знакомство|собеседование/.test(ph.re)?16:rw[r.c]??20,ph.text,'rec');
+  add(/зовёт|Новое знакомство|собеседование/.test(ph.re)?16:rw[r.c]??20,ph.text,'rec',{who:ph.who});
  }
+ /* 277m: человек из записи года, который стал ближе, — одним упоминанием: «Арая звала погулять — и стала ближе». */
+ for(const p of closer.slice()){
+  const f=F.find(x=>x.who===p.id&&x.kind==='rec');
+  if(f){f.text+=' — и '+g(p,'стал','стала')+' ближе';f.w=Math.max(f.w,15);closer.splice(closer.indexOf(p),1);}
+ }
+ if(closer.length)add(15,(closer.length>1?'ближе стали ':g(closer[0],'ближе стал ','ближе стала '))+listRu277(closer.map(p=>p.name)),'',{who:closer[0].id});
+ if(far&&!F.some(x=>x.who===far.p.id))add(14,far.p.name+' '+g(far.p,'отдалился','отдалилась'),'',{who:far.p.id});
+ /* 277m: тёплая деталь встреч года (meet277.js) — одна, с человеком, которого ещё не назвали */
+ try{
+  if(typeof meetWarm277m==='function'){const ids=new Set(F.map(x=>x.who).filter(Boolean));const w=meetWarm277m(s.age-1,ids);if(w&&!lost.some(p=>p.id===w.who))add(17,w.text,'warm',{who:w.who});}
+ }catch(e){}
+ if(absorbJob277){const i=F.findIndex(f=>f.kind==='job');if(i>=0)F.splice(i,1);}
+ absorbJob277=false;
  F.sort((x,y)=>y.w-x.w);
  const out=[],h=hash277(s.name+'|'+s.age);
  const quiet=()=>{
@@ -339,15 +377,22 @@ function yearSummary277(oldText){
   out.push(cap277(listRu277(F.slice(0,2).map(f=>f.text)))+'.');
  }else if(F.length){
   const f1=F.shift();
+  /* 277m: события разного веса не через запятую — утрата отдельным предложением, обычное к ней не пристёгивается */
+  const heavy=f=>f.kind==='death'||f.kind==='loss';
   let lead=f1.kind==='death'?'Тяжёлый год: '+f1.text:cap277(f1.text);
-  if(F[0]&&F[0].w>=50){
+  if(F[0]&&F[0].w>=50&&!f1.extra&&(heavy(f1)?F[0].kind==='death':!heavy(F[0])&&!F[0].extra)){
    const f2=F.shift(),join=[', а потом ',' — и в тот же год ',', а ещё '][h%3];
    lead+=(f1.kind==='death'&&f2.kind==='death'?', а следом '+f2.text:join+f2.text);
   }
   out.push(lead+'.');
+  if(f1.extra)out.push(f1.extra);
   const mid=F.filter(f=>f.w>=25).slice(0,3);
+  for(const f of mid.filter(f=>heavy(f)||f.extra)){out.push(cap277(f.text)+'.');if(f.extra)out.push(f.extra);}
+  const rest=mid.filter(f=>!heavy(f)&&!f.extra);
   // Пункт с тире («умерла бабушка — Гульназ») в перечне через запятую читается плохо — тогда через точку с запятой.
-  if(mid.length)out.push(cap277(mid.some(f=>f.text.includes(' — '))?mid.map(f=>f.text).join('; '):listRu277(mid.map(f=>f.text)))+'.');
+  /* 277m: фраза из записи года — со своим подлежащим («Работодатель предложил…»): отдельным предложением, не через «и» */
+  if(rest.some(f=>f.kind==='rec'))for(const f of rest)out.push(cap277(f.text)+'.');
+  else if(rest.length)out.push(cap277(rest.some(f=>f.text.includes(' — '))?rest.map(f=>f.text).join('; '):listRu277(rest.map(f=>f.text)))+'.');
   const low=F.filter(f=>f.w<25).slice(0,2);
   if(low.length)out.push(cap277(low.map(f=>f.text).join('; '))+'.');
  }else out.push(quiet());

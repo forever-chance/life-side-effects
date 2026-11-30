@@ -274,7 +274,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       resolvePending(); const win = __win();
       const r0 = Math.random; Math.random = () => .999;
       const n0 = s.clock.tasks.length;
-      try { __click(/^Запланировать встречу/); } finally { Math.random = r0; }
+      try { __click(/^Запланировать встречу/); /* 277m: выставка — сначала выбор музея, как афиша у кино */ if ($('#modal').open && $('#modal h2')?.textContent === 'Свидание на выставке') __click(/^[●○]/); } finally { Math.random = r0; }
       const t = s.clock.tasks.length > n0 ? s.clock.tasks.at(-1) : null;
       return { win, task: t && t.meeting53, pending: s.pending.length, refused: s.log.slice(0, 4).some(e => e.title === 'В этот раз не получилось') };
     });

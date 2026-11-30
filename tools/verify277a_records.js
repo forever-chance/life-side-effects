@@ -82,7 +82,7 @@ async function helpers(pg) {
       socialRespond49(q.id, true);
       const t = s.clock.tasks.find(t => t.socialInvite49 === q.id);
       if (t) { t.state = 'active'; t.progress = t.duration; finishTask(t); }
-      const went = s.log.slice(0, 6).find(e => e.title === q.title && /Удалось провести время вместе/.test(e.text));
+      const went = s.log.slice(0, 6).find(e => e.title === q.title && /Удалось провести время вместе|^Вы и /.test(e.text)); /* 277m: итог прогулки — свой текст (meet277.js) */
       // отказ близкому
       s.clock.ticks += 12; x.lastOffer = -100; x.hosts = {};
       const h2 = s.log[0], q2 = socialInvite49(host), wrote2 = s.log[0] !== h2;
@@ -97,7 +97,7 @@ async function helpers(pg) {
     });
     check(!inv.wrote && !inv.wrote2, 'приглашение: записи о самом приглашении в «Истории» нет', inv);
     check(inv.panel, 'приглашение: оно ждёт в «Ожидают ответа»', inv);
-    check(!!inv.went, 'приглашение: сходили — запись об итоге («Удалось провести время вместе»)', inv);
+    check(!!inv.went, 'приглашение: сходили — запись об итоге (277m: «Вы и … гуляли…»)', inv);
     check(!!inv.declined && /отказались/.test(inv.declined), 'приглашение: отказ близкому другу — запись об итоге', inv);
     check(inv.far && inv.farWrote === false, 'приглашение: отказ дальнему знакомому — без записи', inv);
 
