@@ -425,7 +425,9 @@ function compare(name, out) {
       const was = n.main.map(m => { const p = k === 'move' ? null : b.pos[m.label]; return '«' + m.label + '» ' + (p ? p.screen + '-й экран (' + p.y + ' px)' : '—') + ' → ' + m.y + ' px'; });
       note(`${name} · ${k}: ${was.join('; ')}; окно ${k === 'move' ? '3 окна' : (Object.values(b.pos)[0]?.modalH ?? '?') + ' px'} → ${n.more?.modalH ?? '?'} px, на 1280 — ${w?.main?.[0]?.y ?? '?'} px`);
     } else {
-      check(`${name} · ${k}: без главных кнопок «Подробнее» видно без прокрутки`, n.more?.fold && (!w || w.more?.fold), { phone: n.more, wide: w?.more });
+      // 275.14: в «Финансах» под верхними строками — бюджет месяца и прогноз (fixes27514.js), «Подробнее» ниже них.
+      const budget27514 = k === 'finance' && !BASE && /fixes27514\.js/.test(INDEX);
+      check(`${name} · ${k}: без главных кнопок «Подробнее» видно без прокрутки${budget27514 ? ' (275.14: «Финансы» — после бюджета месяца, «Подробнее» есть)' : ''}`, budget27514 ? !!n.more : n.more?.fold && (!w || w.more?.fold), { phone: n.more, wide: w?.more });
       note(`${name} · ${k}: главных кнопок нет — «Подробнее» на ${n.more?.y} px; окно ${(Object.values(b.pos)[0]?.modalH ?? '?')} px → ${n.more?.modalH} px`);
     }
     check(`${name} · ${k}: каждая строка «Не хватает» — кнопка или с пояснением`, n.need.every(x => x.fix || x.small), n.need);
@@ -489,7 +491,7 @@ function compare(name, out) {
     e.month.top['Уходит'] === e.month.want.out && e.month.top['Остаётся'] === e.month.want.left && e.month.billSame && Math.abs(e.month.change - e.month.left) < 1, e.month);
   if (e.bills) {
     const b = e.bills, main = b.main.map(m => m.label);
-    check(`${name}: «Финансы», пять счетов — главных три: «Погасить…» и два самых срочных, остальные — «Ещё … в «Подробнее»», всё на первом экране`, main.length === 3 && main[0] === 'Погасить старые счета с резервом' && /^Ещё \d+ сч(ёт|ёта|етов) — в «Подробнее»\.$/.test(b.mnote) && b.main.every(m => m.fold), b);
+    check(`${name}: «Финансы», пять счетов — главных три: «Погасить…» и два самых срочных, остальные — «Ещё … в «Подробнее»», всё на первом экране`, main.length === 3 && main[0] === 'Погасить старые счета с резервом' && /^Ещё \d+ сч(ёт|ёта|етов) — (в «Подробнее»|ниже, в «Долгах и залогах»)\.$/.test(b.mnote) /* 275.14: остальные счета — в «Долгах и залогах» */ && b.main.every(m => m.fold), b);
     check(`${name}: «Финансы» — предложение кредитора вместо кнопки своего счёта, а не сверх`, main.includes(b.offer) && !main.some(l => l.startsWith(b.own)), main);
     if (['notice', 'warning'].includes(b.leaseStatus)) check(`${name}: «Финансы» — аренда с ${b.leaseStatus === 'notice' ? 'сроком' : 'предупреждением'} среди главных`, main.some(l => l.startsWith(b.creditor + ' · ')), main);
     check(`${name}: «Финансы» — на кнопках счетов нет кода страны и режима договора, чужая страна — названием`, !b.raw.length && !!b.other && b.other.shown.includes(b.otherName) && !!b.legacy && !/ · (rent|own|parents|host)( · |$)/.test(b.legacy.shown), { raw: b.raw, other: b.other, legacy: b.legacy });
