@@ -246,7 +246,7 @@ function layout273(card,ctx){
 
 // Раскладывает то, что нарисовала цепочка show() и дописал вызывающий код. Можно звать сколько угодно раз.
 function adopt273(card,ctx,d,h2){
- const mine='.title273,.sub273,.status273,.top273,.need273,.main273,.set273,.more273,.foot273,.mnote273';
+ const mine='.title273,.sub273,.status273,.top273,.need273,.main273,.set273,.more273,.foot273,.mnote273,[data-card273]'; // 275.14: свой блок окна (data-card273) остаётся на месте
  const main=d.querySelector('.main273'),setBox=d.querySelector('.setopts273'),foot=d.querySelector('.foot273'),
   others=d.querySelector('.others273'),allBody=d.querySelector('.all-body273'),chips=d.querySelector('.chips273');
  if(!main||!others||!allBody)return;
