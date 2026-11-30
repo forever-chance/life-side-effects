@@ -591,6 +591,9 @@ function compare(name, out) {
     const w273 = order.indexOf('windows273.js'), b61 = order.indexOf('bootstrap61.js');
     const after = order.slice(w273 + 1, b61);
     check('windows273.js подключён последним перед bootstrap61.js (после него — только окна шагов 273.x/275.x)', BASE || w273 >= 0 && w273 < b61 && after.every((f, i) => /^[a-z]+27[35]\d+\.js$/.test(f) || f === 'langs27913-hints.js' || f === 'time276.js' && i === after.length - 1), order.slice(w273, b61 + 1));
+    // 275.13: в подключаемых файлах нет lookbehind ((?<! и (?<=): Safari до 16.4 не разбирает такую регулярку, и файл не загружается.
+    const lb = order.filter(f => /\.js$/.test(f) && /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    check('в подключаемых файлах нет (?<! и (?<= (Safari до 16.4)', lb.length === 0, lb);
   } finally { await browser.close(); }
   console.log(`\n${pass}/${pass + fail}` + (BASE ? ' (BASE=1: без windows273.js)' : ''));
   process.exit(fail ? 1 : 0);

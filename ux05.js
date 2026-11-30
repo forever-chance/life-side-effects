@@ -13,7 +13,7 @@ function bioRows(){const parents=s.people.filter(p=>['Мать','Отец'].incl
  ['origin','Происхождение',countries[s.birthCountry]?.name||'Нет данных','Известна страна рождения. Этническое происхождение из нее не выводится.'],
  ['nationality','Национальность',s.nationality||'Не указана','Национальность и гражданство — разные сведения. В старых сохранениях национальность не записана.'],
  ['citizenship','Гражданство',Array.isArray(s.citizenships)?s.citizenships.map(x=>countries[x]?.name||x).join(', '):s.citizenship?(countries[s.citizenship]?.name||s.citizenship):'Нет данных','Гражданство не присваивается по стране рождения или переезда.'],
- ['marital','Отношения',spouse?'В браке · '+spouse.name:lateSpouse?'Вдовство':partner?'Партнер · '+partner.name:s.people.some(p=>p.divorced)?'В разводе':'Без партнера','Юридический брак, романтическая связь и совместное жилье учитываются отдельно.'],
+ ['marital','Отношения',spouse?'В браке · '+spouse.name:lateSpouse?'Вдовство':partner?'Партнер · '+partner.name:s.people.some(p=>p.divorced)?'В разводе':'Без партнёра','Юридический брак, романтическая связь и совместное жилье учитываются отдельно.'],
  ['family','Семья',`Родителей: ${parents.filter(p=>p.alive).length}`+(children.length?' · детей: '+children.length:''),
   [...parents.map(p=>p.name+(p.alive?'':' — умер'+(p.gender==='f'?'ла':''))),
    ...(children.length?['Дети: '+children.map(p=>p.name+(p.alive?'':' — умер'+(p.gender==='f'?'ла':''))).join(', ')]:[]),

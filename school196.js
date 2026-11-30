@@ -19,7 +19,7 @@ function schoolBlock196(track=null){
 function schoolOpening196(){
  const why=enterpriseBlock152()||schoolBlock196();
  if(why)return toast(why);
- show('Собственная школа','Выбери направление, по которому уже выпустил две группы.',
+ show('Собственная школа','Выберите направление, по которому вы уже выпустили две группы.',
   schoolExperience196().map(track=>({label:trackNames46[track],fn:()=>schoolName196(track)})));
 }
 
@@ -29,7 +29,7 @@ function schoolName196(track){
  show(title,'Запуск '+money(fee)+' · резерв '+money(reserve)+'. Аренда, персонал и выручка идут через бюджет предприятия.',[
   {label:'Открыть школу',disabled:s.cash<fee+reserve,fn:()=>{
    if(startEnterprise152('services',$('#schoolTitle196').value,'school196',true,track))enterpriseMenu152();
-   else toast('Проверь условия открытия, название и бюджет.');
+   else toast('Проверьте условия открытия, название и бюджет.');
   }},
   {label:'Назад',fn:schoolOpening196}
  ]);

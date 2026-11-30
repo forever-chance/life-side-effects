@@ -101,7 +101,7 @@ function enterpriseQuote152(type,specialty=null){
 }
 function enterpriseBlock152(){
  if(s.dead||s.age<18)return 'Доступно совершеннолетним.';
- if(courtCustody94())return 'Дождись окончания срока.';
+ if(courtCustody94())return 'Дождитесь окончания срока.';
  if(!permission16(s.country,'work'))return 'Нужно право на работу в стране.';
  return '';
 }
@@ -164,7 +164,7 @@ function enterprisePortfolio168(networkId){
  const businesses=ownedEnterprises168().filter(b=>!network||network.ids.includes(b.id));
  const candidates=businesses.filter(b=>b.specialty&&!enterpriseNetwork168(b));
  const eligible=candidates.filter(b=>candidates.some(other=>other!==b&&other.specialty===b.specialty&&other.type===b.type));
- show(network?.title||'Мои предприятия',network?'Выбери точку сети.':'У каждой точки свой счёт, сотрудники и история. Сеть объединяет заведения под общим названием.',[
+ show(network?.title||'Мои предприятия',network?'Выберите точку сети.':'У каждой точки свой счёт, сотрудники и история. Сеть объединяет заведения под общим названием.',[
   ...businesses.map(b=>({
    label:b.title,hint:[b.city,network?null:enterpriseNetwork168(b)?.title].filter(Boolean).join(' · '),
    fn:()=>{if(selectEnterprise168(b.id))enterpriseMenu152();}
@@ -175,16 +175,16 @@ function enterprisePortfolio168(networkId){
  ]);
 }
 function enterpriseNetworkMenu168(eligible){
- show('Создать сеть','Выбери специализацию. В сеть войдут выбранные действующие заведения.',[
+ show('Создать сеть','Выберите специализацию. В сеть войдут выбранные действующие заведения.',[
   ...eligible.filter((b,i)=>eligible.findIndex(other=>other.specialty===b.specialty)===i).map(b=>({
    label:enterpriseSpecialties153[b.type][b.specialty],
    fn:()=>{
     const group=eligible.filter(other=>other.specialty===b.specialty);
-    show('Точки сети','Выбери как минимум два заведения.',[
+    show('Точки сети','Выберите как минимум два заведения.',[
      {label:'Объединить',fn:()=>{
       const ids=group.filter((_,i)=>$('#network-point168-'+i)?.checked).map(item=>item.id);
       if(formEnterpriseNetwork168(ids,$('#network-title168')?.value))enterprisePortfolio168();
-      else {toast('Выбери две точки и введи название.');}
+      else {toast('Выберите две точки и введите название.');}
      }},
      {label:'Назад',fn:enterprisePortfolio168}
     ]);
@@ -568,7 +568,7 @@ function enterpriseNameMenu159(business){
  show('Название дела','Название будет общим для всех точек.',[
   {label:'Сохранить название',fn:()=>{
    if(renameEnterprise159(business.id,$('#enterprise-title152')?.value))enterpriseMenu152();
-   else toast('Введи новое название длиной до 60 знаков.');
+   else toast('Введите новое название длиной до 60 знаков.');
   }},{label:'Назад',fn:enterpriseMenu152}
  ]);
  petInsert38('<label class="field">Название<input id="enterprise-title152" maxlength="60" value="'+esc(business.title)+'"></label>');
@@ -592,7 +592,7 @@ function enterpriseMenu152(){
     {label:'Сменить помещение',fn:()=>enterprisePremisesMenu157(business)},
     {label:'Цены, реклама и оборудование',fn:()=>enterpriseDevelopmentMenu156(business)},
     {label:'Нанять сотрудника',hint:amount(wage)+'/мес. · 8 ч/нед.',disabled:staff.length>=3||business.cash<wage*(staff.length+1)*2,fn:()=>{
-     if(!hireEnterprise155(business.id))toast('Проверь резерв и доступность дела.');
+     if(!hireEnterprise155(business.id))toast('Проверьте резерв и доступность дела.');
     }},
     ...staff.map(worker=>({label:'Сотрудник · '+worker.name,fn:()=>show(worker.name,'Работает 8 часов в неделю.',[
      {label:'Открыть карточку',fn:()=>personDetail(worker.id)},
@@ -627,7 +627,7 @@ function enterpriseOpeningMenu168(additional){
  }));
 }
 function enterpriseSpecialtyMenu153(type,additional=false){
- show(enterpriseTypes152[type].name,'Выбери специализацию.',[
+ show(enterpriseTypes152[type].name,'Выберите специализацию.',[
   ...enterpriseEntries253(type).map(([specialty,label])=>{
    const {fee,reserve}=enterpriseQuote152(type,specialty);
    if(specialty==='school196'&&typeof schoolOpening196==='function')return {label,hint:schoolBlock196()||money(fee+reserve)+' на запуск с резервом',fn:schoolBlock196()?professionalSkills251:schoolOpening196};
@@ -635,10 +635,11 @@ function enterpriseSpecialtyMenu153(type,additional=false){
    return {label,hint:money(fee+reserve)+' на запуск с резервом',fn:()=>{
    const costs=market?'Аренда '+money(market.rent)+'/мес. · найм '+money(market.wage)+'/мес. за сотрудника · прочие расходы '+money(market.overhead)+'/мес. · себестоимость '+Math.round(market.variable*100)+'% выручки.':'';
    show(label,money(fee)+' на запуск · '+money(reserve)+' в резерв. '+costs,[{label:'Открыть',disabled:s.cash<fee+reserve,fn:()=>{
-    if(!startEnterprise152(type,$('#enterprise-title152')?.value,specialty,additional))toast('Проверь название и доступные средства.');
+    if(!startEnterprise152(type,$('#enterprise-title152')?.value,specialty,additional))toast('Проверьте название и доступные средства.');
    }},{label:'Назад',fn:()=>enterpriseSpecialtyMenu153(type,additional)}]);
    enterpriseFacadeGallery166({city:residenceCity(),country:s.country,type,specialty},['standard']);
    petInsert38('<label class="field">Название<input id="enterprise-title152" maxlength="60" value="'+esc(label)+'"></label>');
+   $('#modal .options')?.classList.add('stick27513');/* 275.13: на телефоне «Открыть» не уходит за край окна */
   }};}),{label:'Назад',fn:enterpriseMenu152}
  ]);
 }

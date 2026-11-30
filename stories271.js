@@ -23,7 +23,7 @@ const storyById271=new Map(stories271.map(x=>[x.id,x]));
 const storyGroups271=new Map();
 for(const x of stories271)if(!x.retired){const k=[x.type,x.genre,x.format].join('|');if(!storyGroups271.has(k))storyGroups271.set(k,[]);storyGroups271.get(k).push(x);}
 function storyTitleList271(x){return x?[...x.titles.serious,...x.titles.ironic,...x.titles.absurd]:[];}
-function storyFirstSentence271(text){return String(text||'').split(/(?<=[.!?…])\s+(?=[«А-ЯЁA-Z0-9—])/)[0];}
+function storyFirstSentence271(text){return String(text||'').match(/^[\s\S]*?[.!?…](?=\s+[«А-ЯЁA-Z0-9—])/)?.[0]??String(text||'');}
 let storyLegacy271=null;
 function storyLookup271(id){
  if(storyById271.has(id))return storyById271.get(id);

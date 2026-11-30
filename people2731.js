@@ -176,7 +176,7 @@ function personBuild2731(p,ctx){
   const was=rows273(raw).find(r=>r.section==='Прежняя жизнь'&&r.label==='Годы')?.value;
   const note=cleanText2731(p.deathNote||'Умерший близкий'),last=/^Последняя общая запись: (?:(\d{4}): )?([\s\S]*)$/.exec(note);
   if(last)card.rows.push({label:'Последняя запись',value:last[2].charAt(0).toUpperCase()+last[2].slice(1),note:[last[1],was].filter(Boolean).join(' · ')});
-  else card.rows.push({label:'Память',value:note,note:was||''});
+  else card.rows.push({label:'Запись',value:note,note:was||''});/* 275.13: «Память» уже над именем */
   card.pull2731=true;
   return card;
  }

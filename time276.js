@@ -21,7 +21,7 @@
 //    близкие → работа) и понемногу бьёт по конкретному: темп планов и клубов, смены владельца в своём деле (business272),
 //    темп и оценки учёбы (вместо +1/−3 за квартал), отношения дома, результаты на работе и риск сокращения. Работа
 //    больше ~45 ч в неделю (работа + своё дело) снижает отдачу. Первый месяц перегрузки — запись в «Истории» с цифрами,
-//    дальше — в «Буднях».
+//    дальше записей нет (275.5: «Будни» убраны; месяц считается молча в s.time276.strain, 275.13).
 // 4. Новое обязательство по вашему решению (работа, учёба, своё дело, режим дела, часы работы, клуб, питомец, уход
 //    за близким, курсы, наставник, творческий заказ): если неделя не сходится — окно «Неделя не сходится» с тем, что
 //    добавляется, сколько не хватает, и чем облегчить неделю; «Взять всё равно» и «Отказаться». Для автоматических путей
@@ -847,6 +847,8 @@ loadMenu29=function(){
   {label:'Чем жертвовать первым',hint:order.map(k=>time276.names[k]).join(' → '),fn:priorityMenu276},
   {label:'Запланировать отдых',hint:'2 ч/нед. · усталость −25',fn:()=>assign('rest')},
   {label:'Здоровье и помощь',fn:healthMenu}]);
+ /* 275.13: таблица недели — под кнопками, а не над ними: на телефоне 390×844 и 360×740 первая кнопка на первом экране */
+ try{const d=document.getElementById('modal'),det=d?.querySelector('.detail20'),ops=d?.querySelector('.options');if(det&&ops&&(det.compareDocumentPosition(ops)&Node.DOCUMENT_POSITION_FOLLOWING))ops.after(det);}catch(e){console.error(e);}
 };
 function priorityMenu276(){
  const order=timeOrder276();
@@ -900,6 +902,12 @@ function openGate276(item){
  nextDetail20={sections};
  const what=fits?'':sufferText276({...sq,missing:g.miss}),hurt=sq.order.filter(k=>sq.taken[k]>=.5).map(k=>time276.what[k]);
  if(sq.unabsorbed>=.5)hurt.push(time276.what.sleep);
+ /* 275.13: карточка 273 — «Взять всё равно» и «Отказаться» на первом экране 390×844 и 360×740, обязательства — в «Подробнее» */
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'gate276',area:'Неделя',
+  rows:[{label:item.label,value:'+'+g.I+' ч в неделю'},{label:'Сил на неделю',value:g.B+' ч'},{label:'Уже занято',value:g.used+' ч'},
+   fits?{label:'Свободно останется',value:g.left+' ч'}:{label:'Не хватит',value:g.miss+' ч'+restPart276(g.parts)}],
+  main:['Взять','Взять всё равно','Отказаться'],settingsTitle:'Освободить часы вместо этого',settings:[/^(Работа:|Попросить |Учёба:|Клубы:|Планы:|«.+»:)/],
+  allTitle:'Вся неделя по часам'};
  show(fits?'Теперь неделя сходится':'Неделя не сходится','',[
   ...(fits?[{label:'Взять',hint:item.label,fn:go}]:[]),
   ...(fits?[]:lightenOptions276(L,back,true,item.skip||{})),

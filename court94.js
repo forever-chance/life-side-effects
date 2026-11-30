@@ -134,7 +134,7 @@ function courtMenu94(id){
   show('Дело · '+justiceActs91[q.key].name,detail,opts);
 }
 function courtList94(){
-  show('Расследования и суд','Условная правовая модель игры. Обвинение и судебное решение хранятся отдельно.',[
+  show('Расследования и суд','Правовая сторона упрощена. Обвинение и судебное решение хранятся отдельно.',[
     ...[...courtCases94()].reverse().map(q=>({label:justiceActs91[q.key].name,
       hint:s.dead && ['review','question','charged'].includes(q.status)?'Рассмотрение прекращено':courtStatuses94[q.status],
       fn:()=>courtMenu94(q.id)}))

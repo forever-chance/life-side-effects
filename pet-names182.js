@@ -31,7 +31,7 @@ function openPetName182(pet,confirm,parent=null){
 }
 
 function giftPetName182(pet){
- const notice=notice61('petName182','Питомец в подарок','Выбери кличку для нового питомца.',{petId182:pet.id});
+ const notice=notice61('petName182','Питомец в подарок','Выберите кличку для нового питомца.',{petId182:pet.id});
  petGiftMenu182(notice);
 }
 function petGiftMenu182(notice){

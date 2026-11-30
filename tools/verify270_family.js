@@ -93,7 +93,7 @@ async function main() {
         householdMenu();
         out.menu = __modal();
         out.partnerHint = [...document.querySelectorAll('#modal .options button')].find(b => b.textContent.includes(p.name))?.textContent || '';
-        __click(p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' · Партнер');
+        __click(p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' · Партн[её]р');
         out.sub = __modal();
         __click('Пригласить переехать к себе');
         out.follow = __modal();
@@ -515,7 +515,7 @@ async function main() {
         // Через «С кем жить»: «Переехать к этому человеку» — партнёр в другом городе.
         for (const k of kids) delete k.lastMove;
         householdMenu();
-        __click(__esc(p.name) + ' · Партнер');
+        __click(__esc(p.name) + ' · Партн[её]р');
         out.sub = __modal();
         m = __mark();
         __click('^Переехать к этому человеку');
