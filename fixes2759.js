@@ -161,6 +161,8 @@ function partnerYear2759(p){
 // Шкала — как у вашей зарплаты. Партнёру игра платит от зарплаты страны (countries[].wage), вам — от зарплат города
 // (economy97). Где зарплата страны выше городской (Турция, Египет — в разы), банк считает партнёру ту же долю, но от
 // городской зарплаты; где ниже — как есть.
+/* 275.10: «в разы» было до правки profile Турции и Египта (expansion95.js): теперь зарплата страны там выше городской
+   на 10–25%, шкала остаётся страховкой. */
 function partnerScale2759(p){
  const w=countries[p.country]?.wage,city=typeof vacancyWage97==='function'?vacancyWage97(p.country,p.city18||residenceCity()):w,k=city/w;
  return Number.isFinite(k)&&k>0?Math.min(1,k):1;

@@ -302,6 +302,28 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ');
     await ctx.close();
   }
 
+  // Машина родителя (seedParentVehicle56): первая бюджетная модель страны; снятая модель — не новее конца выпуска и по
+  // цене подержанной такого возраста; нынешняя модель — как раньше (14 лет).
+  for (const [k, name, end] of [['ru', 'Lada 2107', 2012], ['pl', 'Fiat 126p (Maluch)', 2000], ['eg', 'Nasr 128', 2009], ['de', 'Volkswagen Polo', null]]) {
+    const { pg, ctx, errors } = await page(browser, { country: k });
+    const r = await ev(pg, () => {
+      const z = transportState56(), p = parents17().find(p => p.alive) || parents17()[0];
+      p.alive = true; p.age = Math.max(p.age, 45); p.country = s.country; p.privateCash = 1e12; delete p.vehicleSeeded56;
+      z.vehicles = z.vehicles.filter(v => v.owner !== p.id);
+      // Сохранённая машина родителя (до обновления) не меняется.
+      const old = { id: 'parent-car-old', model: vehicleCatalog56.find(m => m.kind === 'car' && m.roles[s.country] === 0).id, kind: 'car', owner: 'someone-else', country: s.country, city: residenceCity(), area: 'suburb', priceCountry: s.country, paidPrice: 12345, boughtCondition: 67, condition: 67, year: s.year - 14, acquired: s.clock.ticks, status: 'owned', history: [] };
+      z.vehicles.push(old); const oldJson = JSON.stringify(old);
+      const cash0 = p.privateCash; seedParentVehicle56(p);
+      const v = z.vehicles.find(v => v.owner === p.id), m = v && vehicleModel56(v.model);
+      return { model: m?.name, year: v?.year, now: s.year, paid: v?.paidPrice, spent: cash0 - p.privateCash, market: m ? carPrice98(m, s.country, true, v.condition, s.year - v.year) : null, value: v ? vehicleValue56(v) : null, oldSame: JSON.stringify(z.vehicles.find(x => x.id === 'parent-car-old')) === oldJson, nan: __nan() };
+    });
+    if (end) check(r.model === name && r.year <= end && Math.abs(r.paid - r.market) < 1 && Math.abs(r.spent - r.paid) < 1 && r.value <= r.paid, 'машина родителя, ' + k + ': ' + name + ' — не новее ' + end + ' года, цена покупки ' + r.paid + ' = рынок подержанных такого возраста', r);
+    else check(r.model === name && r.year === r.now - 14 && Math.abs(r.paid - r.market) < 1, 'машина родителя, ' + k + ': нынешняя модель — как раньше, 14 лет', r);
+    check(r.oldSame, 'машина родителя, ' + k + ': сохранённая машина не меняется', r);
+    check(!r.nan.length && errors.length === 0, 'машина родителя, ' + k + ': без NaN и ошибок', { nan: r.nan, errors });
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('\n' + pass + ' ok, ' + fail + ' FAIL');
   process.exit(fail ? 1 : 0);

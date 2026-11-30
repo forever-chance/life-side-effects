@@ -112,3 +112,20 @@ vehicleMarket56=function(kind,used=true,...rest){
  };
  try{return vehicleMarketBase27510.call(this,kind,used,...rest);}finally{show=old;}
 };
+
+// Машина родителя (vehicles56.js seedParentVehicle56) — первая бюджетная модель страны, 14 лет. Если модель снята с
+// производства, машина не новее последнего года выпуска и стоит по рынку подержанных такого возраста (разницу родитель
+// не тратит). Только новая машина родителя; сохранённые не трогаем.
+const seedParentBase27510=seedParentVehicle56;
+seedParentVehicle56=function(p,...rest){
+ const z=s?transportState56():null,before=z?new Set(z.vehicles.map(v=>v.id)):null;
+ const r=seedParentBase27510.call(this,p,...rest);
+ try{
+  const v=z&&p?z.vehicles.find(v=>!before.has(v.id)&&v.owner===p.id&&v.kind==='car'):null,m=v?vehicleModel56(v.model):null,end=carEnded27510(m);
+  if(v&&end&&v.year>end){
+   const price=carPrice98(m,v.country,true,v.condition,s.year-end);
+   if(Number.isFinite(price)&&price>0){const back=v.paidPrice-price;v.year=end;v.paidPrice=price;if(Number.isFinite(back)&&back>0)p.privateCash=(p.privateCash||0)+back;}
+  }
+ }catch(e){console.error(e);}
+ return r;
+};
