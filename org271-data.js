@@ -1221,7 +1221,7 @@ const org271Data={"fixture":false,"source":"org-roots.json","tags":["any","food"
 "local","",36,[19,20,21,25],[]],["ПрезиДент",["health-care"],
 "local","",36,[24],[]],["Будь Здрав",["health-care"],
 "local","",36,[29],[]],["Апрель",["health-care"],
-"local","",36,[29],[]],["Рифеншталь",["creative-media"],
+"local","",36,[29],[]],["Вертов",["creative-media"],
 "local","",36,[67],[]]],
 "types":{"computing":[0,1,2,3,4,5,6,7,118],
 "engineering":[8,9,107,10,11,12,13,14,119,120],
