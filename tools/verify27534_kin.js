@@ -122,10 +122,10 @@ async function setup(browser) {
     check(L.sisH.l === 'Зять' && L.sisH.w === 'Зять', 'муж сестры (в браке, родня по древу) — «Зять» (подпись дерева 274), без имени', L.sisH);
     check(L.broG.l === 'Партнёрша брата' && L.broG.w === 'Партнёрша брата', 'девушка брата (не в браке) — «Партнёрша брата»', L.broG);
     check(L.momP.l === 'Отчим' || L.momP.l === 'Партнёр мамы', 'партнёр мамы (не в браке) — родня по древу', L.momP);
-    check(L.friendH.l === 'Муж подруги' && L.friendH.w === 'Муж подруги — ' + L.names.friendF, 'муж подруги — «Муж подруги — Имя подруги» с именем', L.friendH);
-    check(L.acqW.l === 'Партнёрша знакомого' && L.acqW.w === 'Партнёрша знакомого — ' + L.names.acq, 'партнёрша знакомого — с именем', L.acqW);
+    check(L.friendH.l === 'Муж подруги' && L.friendH.w === 'Муж подруги (' + L.names.friendF + ')', 'муж подруги — «Муж подруги (Имя подруги)» с именем', L.friendH);
+    check(L.acqW.l === 'Партнёрша знакомого' && L.acqW.w === 'Партнёрша знакомого (' + L.names.acq + ')', 'партнёрша знакомого — с именем', L.acqW);
     check(L.lone.l === 'Партнёрша близкого' && L.lone.w === 'Партнёрша близкого', 'без связи — «Партнёрша близкого», без ошибки', L.lone);
-    check(L.distH.l === 'Муж родственницы' && L.distH.w === 'Муж родственницы — ' + L.names.dist, 'муж родственницы без записи в древе — с именем', L.distH);
+    check(L.distH.l === 'Муж родственницы' && L.distH.w === 'Муж родственницы (' + L.names.dist + ')', 'муж родственницы без записи в древе — с именем', L.distH);
     check(['sisH', 'broG', 'momP', 'friendH', 'acqW', 'lone', 'distH'].every(k => L[k].role === 'Партнёр близкого'), 'хранимая роль у всех — «Партнёр близкого»', Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v.role])));
     const same = await pg.evaluate(() => Object.entries(__roles0).every(([k, r]) => __p[k].role === r));
     check(same, 'p.role не меняется');
@@ -142,8 +142,8 @@ async function setup(browser) {
       o.genLone = roleGenitive268(__p.lone);
       return o;
     });
-    check(/Муж подруги — /.test(card.card), 'карточка: «Муж подруги — Имя»', card.card.slice(0, 500));
-    check(/^Муж подруги — /.test(card.list[0] || '') && /^Зять · /.test(card.list[1]) && /^Партнёрша близкого · /.test(card.list[2]), 'список «Люди»: подписи над именем', card.list);
+    check(/Муж подруги \(/.test(card.card), 'карточка: «Муж подруги (Имя)»', card.card.slice(0, 500));
+    check(/^Муж подруги \(/.test(card.list[0] || '') && /^Зять · /.test(card.list[1]) && /^Партнёрша близкого · /.test(card.list[2]), 'список «Люди»: подписи над именем', card.list);
     check(card.gen === 'мужа подруги' && card.genSis === 'зятя', 'склонение: «мужа подруги», «зятя»', [card.gen, card.genSis, card.genLone]);
 
     // Выбор гостей.
@@ -155,7 +155,7 @@ async function setup(browser) {
     const hintFor = n => { const o = g.opts.find(o => o.label === 'Пригласить · ' + n); return o && o.hint; };
     console.log('     гости:', JSON.stringify(g.opts.map(o => o.label + ' — ' + o.hint)).slice(0, 1000), g.keys);
     check(g.opts.length >= 6, 'выбор гостей собрался', g.opts.length);
-    check((hintFor(L.friendH.name) || '').startsWith('муж подруги — ' + L.names.friendF), 'гости: «муж подруги — Имя»', hintFor(L.friendH.name));
+    check((hintFor(L.friendH.name) || '').startsWith('муж подруги (' + L.names.friendF + ')'), 'гости: «муж подруги (Имя)»', hintFor(L.friendH.name));
     check((hintFor(L.sisH.name) || '').startsWith('зять'), 'гости: «зять»', hintFor(L.sisH.name));
 
     // Окно гостей на экране 390 px: подпись помещается, окно не шире экрана.
@@ -171,7 +171,7 @@ async function setup(browser) {
       const r = target?.getBoundingClientRect();
       return { found: !!target, text: target?.textContent.replace(/\s+/g, ' ').trim(), right: r && Math.round(r.right), vw: innerWidth, sw: m.scrollWidth, cw: m.clientWidth, h: r && Math.round(r.height) };
     });
-    check(ui.found && /муж подруги — /i.test(ui.text || ''), 'окно премьеры: у мужа подруги подпись «муж подруги — Имя»', ui);
+    check(ui.found && /муж подруги \(/i.test(ui.text || ''), 'окно премьеры: у мужа подруги подпись «муж подруги (Имя)»', ui);
     check(ui.found && ui.right <= ui.vw && ui.sw <= ui.cw + 1, 'на 390 px карточка гостя не шире экрана', ui);
 
     await pg.evaluate(() => { s.pending = []; if ($('#modal').open) closeModal(); __months(12); });
