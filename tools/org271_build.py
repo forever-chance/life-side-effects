@@ -109,6 +109,13 @@ def game_kinds():
     return kinds, specs
 
 
+def gloss_out(r):
+    """Пояснение корня — подсказка на кнопке названия своего дела: только у корней с вариантами дела (biz).
+    275.28: служебные пометки («вариант владелицы», «образец владелицы») игроку не показываются."""
+    g = r['gloss'] if r['biz'] else ''
+    return '' if 'владелиц' in g else g
+
+
 def fixture(d):
     """Заготовка из первого прохода: корни без тегов, типы по сферам."""
     countries, used = {}, []
@@ -262,7 +269,7 @@ def main():
             out_roots = []
             for r in roots:
                 if r['tone'] not in tones: tones.append(r['tone'])
-                row = [r['root'], r['fit'], r['kind'], r['gloss'] if r['biz'] else '', tones.index(r['tone']),
+                row = [r['root'], r['fit'], r['kind'], gloss_out(r), tones.index(r['tone']),
                        sorted(type_names.index(t) for t in set(r['types']) if t in type_names),
                        sorted(biz_ids.index(b) for b in r['biz'] if b in biz_ids)]
                 out_roots.append(row)

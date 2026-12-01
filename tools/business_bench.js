@@ -63,7 +63,9 @@ async function bench(browser, country) {
         } };
       // 272.1: окна 272 в очереди (кто будет работать, дело может закрыться, кто где работает) стенд не открывает —
       // а пока у дела есть окно в очереди, 266 не присылает своих событий. Убирать их после открытия и каждого месяца.
-      const drop272 = () => { s.pending = s.pending.filter(q => !['bzHire272', 'bzFinal272', 'bzModel272'].includes(q?.type)); };
+      // 275.28: и отчёт кинотеатра (cinemaReport269): пока он в очереди, business266 считает дело занятым, и кинотеатр
+      // в стенде не получал ни конкурента, ни продажи помещения, ни ухода сотрудника.
+      const drop272 = () => { s.pending = s.pending.filter(q => !['bzHire272', 'bzFinal272', 'bzModel272', 'cinemaReport269'].includes(q?.type)); };
       for (const [scName, [mode, staffN, extra]] of Object.entries(window.BENCH_SCENARIOS ? Object.fromEntries(Object.entries(scenarios).filter(([k]) => window.BENCH_SCENARIOS.includes(k))) : scenarios)) for (const type of types) for (let i = 0; i < N; i++) {
         const specs = specsOf(type);
         if (!specs.length) break;

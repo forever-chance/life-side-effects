@@ -7,7 +7,8 @@
 //   специализации — его кнопка; прежние BZ001…BZ148 на месте (id, страна, имя, вид — как в business-catalog253.js), новые
 //   id — с BZ149, по одному на страну, где театра не было; у Великобритании и Испании нового нет;
 // • названия: у каждого театра ≥ 3 корня варианта, все — корни, одобренные для типа работодателя «Театр» этой страны;
-// • события 254 театра (E0145, E0146) приходят и новым театрам;
+// • события 254 театра (E0145, E0146) приходят и новым театрам; E0146 у театра — про спектакли, у кинотеатра — «Показ…»;
+// • вид по имени без учёта регистра; подсказки на кнопках названия театра — только о театре, «вариант владелицы» — нигде;
 // • экономика — театральная: себестоимость около 16% (не кинопрокатные 47%), цены от индекса страны, все числа конечны;
 // • театр в 4 странах (Канада, Россия, Япония, Марокко — из поздних 11) живёт 24 полных месяца игры (advanceMonth):
 //   нет NaN в истории дела и деньгах, выручка и расходы в разумных пределах, статус bzStatus272 — из известных уровней;
@@ -96,6 +97,26 @@ async function life(pg, country, age = '18') {
       out.catalog = businessCatalog253.map(b => [b.id, b.country, b.name, b.type]);
       out.e254 = ['E0145', 'E0146'].map(id => businessIndex254[id]?.businesses || []);
       out.newIds = typeof theatres27528 !== 'undefined' ? theatres27528.map(b => b.id) : [];
+      // Тексты E0146 по виду: у театра — спектакли, у кинотеатра — показы (подмена строк профиля 272).
+      const thB = { type: 'culture253', specialty: 'BZ159' }, cinB = { type: 'culture253', specialty: 'BZ075' }, e = businessIndex254.E0146, pl = businessPlans254.attendance;
+      out.e146 = { th: [e.title, ...e.choices.map(c => c.label), pl[0][3], pl[1][3], pl[1][4]].map(x => bzText272(thB, x)),
+        uk: bzText272({ type: 'culture253', specialty: 'BZ023' }, e.title), cin: [businessIndex254.E0250.title, ...businessIndex254.E0250.choices.map(c => c.label)].map(x => bzText272(cinB, x)) };
+      // Вид по имени — без учёта регистра: «Старый кинотеатр» — кинотеатр.
+      businessById253.X27528 = { id: 'X27528', name: 'Старый кинотеатр', type: 'culture253', country: 'Канада' };
+      out.lowerCinema = bzKind272({ type: 'culture253', specialty: 'X27528' }) + ' ' + cinemaBusiness269({ type: 'culture253', specialty: 'X27528' });
+      delete businessById253.X27528;
+      // Подсказки на кнопках названия театра: только о театре; служебных «вариант владелицы» нет ни у кого.
+      out.gloss = []; out.owner = [];
+      for (const cc of ALL) {
+        const c = orgCountry271(cc);
+        for (const r of c.roots) if (/владелиц/.test(r.gloss || '')) out.owner.push(cc + ' ' + r.root);
+        s.country = cc;
+        const id = enterpriseEntries253('culture253').find(([k]) => bzKind272({ type: 'culture253', specialty: k }) === 'theatre')?.[0];
+        if (!id) continue;
+        const n = businessRoots271(cc, 'culture253', id).length;
+        for (const x of businessNames271(cc, 'culture253', id, 0, n)) if (x.gloss) out.gloss.push(cc + ' ' + x.name + ': ' + x.gloss);
+      }
+      s.country = keep;
       // Окно «Театры и культурные площадки» в Канаде: кнопка театра есть.
       s.cash = 1e9; enterpriseSpecialtyMenu153('culture253');
       out.menu = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim());
@@ -123,6 +144,12 @@ async function life(pg, country, age = '18') {
     check('события 254 театра (E0145, E0146) приходят и новым театрам', r.newIds.length === 23 && r.e254.every(list => r.newIds.every(id => list.includes(id)) && list.includes('BZ023')), r.e254);
     const badEcon = ALL.filter(cc => r.per[cc].econ && !(r.per[cc].econ.finite && r.per[cc].econ.variable < .25 && r.per[cc].econ.cinVariable === .47));
     check('экономика театра: себестоимость около 16% (каталог 253, у кинотеатра 47%), все цифры конечны', !badEcon.length, badEcon.map(cc => [cc, r.per[cc].econ]));
+    check('E0146 у театра: «Спектакль собрал меньше зрителей», кнопки «Реклама» / «Играть реже», итоги про спектакли',
+      BASE || JSON.stringify(r.e146.th) === JSON.stringify(['Спектакль собрал меньше зрителей', 'Реклама', 'Играть реже', 'Реклама вышла: спрос на следующие спектакли вырос.', 'Играете реже: следующие три месяца — меньше спектаклей.', 'Играть реже не вышло: минимум спектаклей прописан в договоре с труппой.']) && r.e146.uk === 'Спектакль собрал меньше зрителей', r.e146);
+    check('E0146 у кинотеатра: «Показ собрал меньше зрителей», кнопки прежние', BASE || JSON.stringify(r.e146.cin) === JSON.stringify(['Показ собрал меньше зрителей', 'Реклама', 'Меньше сеансов']), r.e146.cin);
+    check('кинотеатр по имени — без учёта регистра («Старый кинотеатр»)', BASE || r.lowerCinema === 'cinema true', r.lowerCinema);
+    check('подсказки названий: служебных «вариант владелицы» нет', !r.owner.length, r.owner.slice(0, 5));
+    check('подсказки на кнопках названия театра — о театре или сцене (не «больницы, школы, отели», не «кинотеатр 1920-х»)', BASE || r.gloss.every(g => !/больниц|отел|гостиниц|кинотеатр|кафе|школ|заводы/.test(g.split(': ').slice(1).join(': ')) || /(^|[^а-яё])(театр|сцен)/i.test(g.split(': ').slice(1).join(': '))) && r.gloss.length > 50, r.gloss.filter(g => /больниц|отел|кинотеатр/.test(g) && !/(^|[^а-яё])(театр|сцен)/i.test(g.split(': ').slice(1).join(': '))).slice(0, 5));
     const t = r.table;
     check('цифры театра в средних зарплатах страны одного порядка во всех странах (запуск, выработка)', t.length === 25 && t.every(x => x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12), t.filter(x => !(x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12)));
     if (process.env.TABLE) {

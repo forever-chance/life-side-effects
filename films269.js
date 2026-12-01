@@ -416,7 +416,7 @@ if(typeof loadCharacter==='function'){
  loadCharacter=function(...args){const out=loadCharacterRepair269.apply(this,args);cases254RepairAll269();return out;};
 }
 const CINEMA_SESSIONS269=42;
-function cinemaBusiness269(b){return !!b&&typeof businessName265==='function'&&/Кинотеатр/.test(businessName265(b));}
+function cinemaBusiness269(b){return !!b&&typeof businessName265==='function'&&/кинотеатр/i.test(businessName265(b));} /* 275.28: без учёта регистра */
 function cinemaState269(b){return b.cinema269??={every:3,next:s.clock.ticks+3,weights:{},period:{},months:0};}
 function cinemaRepertoire269(b){
  return poster269({country:b.country,age:18,seed:b.id}).slice(0,5).map(({f,rerun})=>{
