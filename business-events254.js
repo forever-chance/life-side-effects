@@ -224,7 +224,8 @@ function businessMonth254(){
   if(offered||!businessLocal254(b))continue;
   const candidates=businessEvents254.filter(e=>businessEligible254(b,e)),offset=tick%Math.max(1,candidates.length);
   const scale={rare:.55,normal:1,frequent:1.65}[s.catalog245?.frequency]||1;
-  for(const e of candidates.slice(offset).concat(candidates.slice(0,offset)))if(chance(e.p*scale)&&businessOffer254(b,e.id)){offered=true;break;}
+  /* 277b: частота — одна таблица режиссёра (freq277: темп, тихий год, место в бюджете; тяжёлое ×1, «пониже» ×0,6) */
+  for(const e of candidates.slice(offset).concat(candidates.slice(0,offset)))if(chance(e.p*(typeof freq277==='function'?freq277('business254',e):scale))&&businessOffer254(b,e.id)){offered=true;break;}
  }
 }
 autonomousMonth=function(){const result=businessBase254.month();businessMonth254();return result;};

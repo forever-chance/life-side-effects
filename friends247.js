@@ -68,7 +68,7 @@ catalogMonth245 = function() {
   const alreadyProcessed = state.lastMonth === s.clock.ticks;
   previous247.month();
   if (alreadyProcessed || !catalogAvailable245() || s.age < 16 || state.events.some(q => q.status === 'offered')) return;
-  const frequency = {rare: .55, normal: 1, frequent: 1.65}[state.frequency] || 1;
+  const frequency = typeof freq277 === 'function' ? freq277('friends247') : ({rare: .55, normal: 1, frequent: 1.65}[state.frequency] || 1); // 277b: одна таблица частоты
   for (let i = 0; i < friendshipEvents247.length; i++) {
     const event = friendshipEvents247[(s.clock.ticks + i) % friendshipEvents247.length];
     if (!chance(data246(event).p * frequency)) continue;

@@ -25,16 +25,16 @@ enterpriseLocationMonth168=function(b,...args){
   delete b.leaving266;
  }
  const free=!s.pending.some(q=>q.businessId===b.id);
- if(free&&age>=12&&!b.competitor266&&chance(.015)){
+ if(free&&age>=12&&!b.competitor266&&chance(.015*fate277b())){ /* 277b: «Удары судьбы · пониже» — тяжёлое ×0,6 */
   b.competitor266=tick;
   (b.cases254??={}).modifiers??=[];
   b.cases254.modifiers.push({case:'competitor266',until:tick+24,demand:.89},{case:'competitor266',until:tick+60,demand:.92});
   s.pending.push({type:'competitor266',businessId:b.id});
- }else if(free&&age>=24&&!b.ownPremises266&&!b.landlord266&&chance(.006)){
+ }else if(free&&age>=24&&!b.ownPremises266&&!b.landlord266&&chance(.006*fate277b())){
   b.landlord266=tick;
   b.rentFactor159=(b.rentFactor159??1)*1.25;
   s.pending.push({type:'landlord266',businessId:b.id});
- }else if(free&&age>=12&&staff.length&&!b.leaving266&&chance(.01*staff.length)){
+ }else if(free&&age>=12&&staff.length&&!b.leaving266&&chance(.01*staff.length*fate277b())){
   const p=pick(staff);
   b.leaving266={id:p.id,at:tick+1};
   s.pending.push({type:'staffLeave266',businessId:b.id,personId:p.id});
@@ -43,6 +43,8 @@ enterpriseLocationMonth168=function(b,...args){
 };
 
 // Своё помещение — без аренды.
+/* 277b: без режиссёра — множитель 1 */
+function fate277b(){return typeof fate277==='function'?fate277():1;}
 const enterpriseRentBase266=enterpriseRent157;
 enterpriseRent157=function(b,space=enterpriseSpace157(b),...args){
  if(b?.ownPremises266&&space===enterpriseSpace157(b))return 0;

@@ -109,7 +109,7 @@ catalogResolve245=function(q){
 finishTask=function(t){const q=s.catalog245?.events.find(q=>q.nativeTask===t.id);if(q&&q.status!=='waiting')return;if(q&&!catalogValid245(q)){catalogResolve245(q);return;}const result=base246.finish(t);if(q)catalogResolve245(q);return result;};
 catalogMonth245=function(){
  const before=catalogState245().lastMonth;base246.month();if(before===s.clock.ticks||!catalogAvailable245()||s.age<18)return;
- const scale={rare:.55,normal:1,frequent:1.65}[catalogState245().frequency]||1,offset=s.clock.ticks%eventIds246.length;
+ const scale=typeof freq277==='function'?freq277('catalog246'):({rare:.55,normal:1,frequent:1.65}[catalogState245().frequency]||1)/* 277b: одна таблица частоты */,offset=s.clock.ticks%eventIds246.length;
  for(const id of eventIds246.slice(offset).concat(eventIds246.slice(0,offset))){const b=binding246(id);if(b&&chance(data246(id).p*scale)&&catalogOffer245(id,b))break;}
 };
 decisionItems24=function(){return base246.items().map(i=>i.ref.kind==='catalog245'&&i.q.title246?{...i,title:i.q.title246}:i);};
