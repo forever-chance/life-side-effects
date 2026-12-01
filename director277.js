@@ -189,7 +189,7 @@ function declineWrap277(name,find,source){
   try{ok=base.call(this,id,accept,...rest);}finally{declining277--;}
   if(q&&ok&&status==='offered'&&q.status==='declined'){
    const p=s.people.find(x=>x.id===q.host);
-   if(close277(p)){const [text,title]=declineTexts277[source](q,p);log(title,text,'Общение');}
+   if(close277(p)){const r=declineTexts277[source](q,p);if(r)log(r[1],r[0],'Общение');} /* 275.21: null — записи не нужно (ребёнок остался дома: свой итог) */
   }
   return ok;
  };
