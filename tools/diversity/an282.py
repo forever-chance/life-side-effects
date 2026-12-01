@@ -36,3 +36,18 @@ for pol in ['career', 'creative', 'family', 'passive', 'random']:
     pf = [peakfrac(x) for x in xs]; pf = [v for v in pf if v is not None]
     print(f'  конец: nwM мед {med(e)}; доля пика к концу мед {med(pf)} [{q(pf,.25)}..{q(pf,.75)}]; умерло {sum(1 for x in xs if x["dead"])}, возраст смерти мед {med([x["dage"] for x in xs if x["dead"]])}')
     print('  по жизням:', ' '.join(f"{x['id']}:{x['cc']}:{g(x,40,'save')}/{g(x,60,'nwM')}" for x in xs))
+
+# 282 по проверке: старость — месяцы без денег на счёте и неоплаченные счета после 67.
+def old_bills(x):
+    m = x['r'].get('months') or []
+    months = [z for z in m if z[1] >= 67]
+    broke = sum(1 for z in months if z[2] <= 0)
+    bills = sum(1 for a, t, *_ in x['r'].get('logs', []) if a >= 67 and t.startswith('Часть обязательного счёта не оплачена'))
+    food = sum(1 for a, t, *_ in x['r'].get('logs', []) if a >= 67 and t.startswith('Бюджета на питание не хватает'))
+    return len(months), broke, bills, food
+print('\n== после 67: месяцев прожито / из них без денег на счёте / записей «счёт не оплачен» / «на питание не хватает»')
+for pol in ['career', 'creative', 'family', 'passive', 'random']:
+    xs = [x for x in rows if x['pol'] == pol]
+    if not xs: continue
+    t = [old_bills(x) for x in xs]
+    print(f'  {pol}: n={len(xs)} месяцев {sum(a for a,*_ in t)}, без денег {sum(b for _,b,*_ in t)}, счёт не оплачен {sum(c for *_,c,_ in t)}, питание {sum(d for *_,d in t)}; жизней со счетами после 67: {sum(1 for _,b,c,_ in t if c)}')

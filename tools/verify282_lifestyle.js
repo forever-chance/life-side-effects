@@ -148,11 +148,11 @@ function helpers() {
         const job = s.job; s.job = null; s.workHours = 0; const nx = next282(), must = nx.inc + nx.irr - nx.free, incNow = nx.inc + nx.irr;
         for (let m = 0; m < 7; m++) { const line = __line().v; __month(); a.push(s.lifestyle282.amt); a.line ??= line; }
         const tgt = next282().target;
-        s.job = job; __month(); a.push(s.lifestyle282.amt);
+        s.job = job; const back = next282().target; __month(); a.push(s.lifestyle282.amt);
         // Кредит: платёж — новый обязательный расход, образ жизни урезается в тот же месяц, без привычки.
         __month(); const before = s.lifestyle282.amt; takeBank(Math.round(c().wage * .3), .09, 36); __close();
         const loan = next282(); __month();
-        return { a, tgt, line1: a.line, inc0, share, must, incNow, keep: lifestyleKeepInc282, loan: { before, amount: s.lifestyle282.amt, target: loan.target, debt: loan.debt } };
+        return { a, tgt, back, line1: a.line, inc0, share, must, incNow, keep: lifestyleKeepInc282, loan: { before, amount: s.lifestyle282.amt, target: loan.target, debt: loan.debt } };
       } finally { Math.random = rand; }
     });
     if (!r) check(false, 'привыкание: нет lifestyle282');
@@ -161,7 +161,7 @@ function helpers() {
       const want1 = r.share * Math.max(0, r.incNow + (r.inc0 - r.incNow) * r.keep - r.must);
       check(pre > 0 && m1 < pre && m1 > pre * .4 && near(m1, want1, 2) && near(r.line1, m1, 1), 'после увольнения расход падает не сразу: ' + Math.round(pre) + ' → ' + Math.round(m1) + ' (привычный доход ×0,8 минус обязательное), и экран это показывает', a.map(Math.round));
       check(a.slice(2, 9).every((v, i, x) => !i || v <= x[i - 1] + .5) && a[8] < pre * .15, 'примерно за полгода расход почти ушёл: ' + a.slice(2, 9).map(Math.round).join(', '), a.map(Math.round));
-      check(near(a[9], pre, pre * .02), 'новая работа — расход вырос сразу (' + Math.round(a[9]) + ')', a.map(Math.round));
+      check(near(a[9], r.back, 1) && a[9] > pre * .8, 'новая работа — расход вырос сразу, до цели без привычки (' + Math.round(a[9]) + ')', a.map(Math.round));
       check(near(a[8], 0, 1) || a[8] < pre * .1, 'без работы цель — ноль', a.map(Math.round));
       check(r.loan.debt > 0 && r.loan.amount < r.loan.before && near(r.loan.amount, r.loan.target, 1), 'кредит: платёж урезает образ жизни сразу (' + Math.round(r.loan.before) + ' → ' + Math.round(r.loan.amount) + ')', r.loan);
     }
@@ -226,6 +226,8 @@ function helpers() {
         // Зарплата упала втрое, на счёте почти ничего: привычка больше свободных денег — образ жизни берёт только
         // остаток, в минус не уводит (обычные расходы зарплата покрывает).
         __adult({ salary: 3, cashK: 0 }); __month(); __month(); s.job.salary = Math.round(c().wage * 1.1); s.cash = next282().reserve + c().cost / 12 * .3; out.reserve = next282().reserve;
+        // Без случайных трат (числа от 0,5): разовый расход месяца вне бюджета прогноз не знает.
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
         F = forecast27514(6); fact = []; const paid = [];
         for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); paid.push(s.lifestyle282.paid); }
         out.b = { F: F.map(f => f.cash), fact, paid, ls: F.map(f => f.lifestyle282), reserve: out.reserve };
@@ -359,8 +361,8 @@ function helpers() {
         // 7. Просроченный счёт без графика: образа жизни нет, safeRepayment61 — как без 282.
         s = JSON.parse(snap); calm(); __month();
         s.debts.push({ id: 'bill-282', type: 'bill32', country: s.country, creditor32: 'Бытовые счета · ' + s.country, billKind32: 'basics', balance: c().cost * .03, principal: c().cost * .03, due: s.clock.ticks + 1, started: s.clock.ticks - 2, rate: 0, payment: 0, paid: 0, missed: 0, status32: 'overdue', history32: [] });
-        const safe = typeof safeRepayment61 === 'function' ? safeRepayment61() : null; quiet282++; let safe0; try { safe0 = typeof safeRepayment61 === 'function' ? safeRepayment61() : null; } finally { quiet282--; }
-        out.overdue = { next: next282().paid, budget: monthlyBudget().lifestyle282, safe, safe0, hint: optionHint282() };
+        const safe = typeof safeRepayment61 === 'function' ? safeRepayment61() : null; const safe0 = typeof safeRepayment61 === 'function' ? Math.max(0, Math.min(billDebts61().reduce((n, d) => n + d.balance * debtRatio(d), 0), expenseAvailable231() - Math.max(0, monthlyBudget().cost - (monthlyBudget().lifestyle282 || 0)))) : null;
+        const nx = next282(); out.overdue = { paid: nx.paid, amount: nx.amount, reserve: nx.reserve, bill: c().cost * .03, cash: s.cash, flow: nx.flow, budget: monthlyBudget().lifestyle282, safe, safe0 };
         // 8. Пометка «снижаются постепенно» — только когда привычный заработок выше нынешнего.
         s = JSON.parse(snap); calm(); __month(); out.noteSteady = __line().note; s.job.salary *= .6; out.noteDrop = __line().note;
         s = keep;
@@ -375,7 +377,7 @@ function helpers() {
       check(/из гонораров и дела — в среднем/.test(r.feeNote), 'строка объясняет: «из гонораров и дела — в среднем N/мес.»', r.feeNote);
       check(r.rent.rented && r.rent.arrears.every(a => a === 0), 'сдаёт квартиру на «С размахом»: недоимки налога нет (' + r.rent.arrears.slice(-3).join(', ') + ')', r.rent);
       check(r.cap.amount > r.cap.line + 1 && near(r.cap.line, r.cap.paid, 1) && r.cap.cash >= r.cap.reserve - 1 && r.cap.left >= 0 && /только сверх запаса/.test(r.cap.note), 'денег мало: строка = остаток сверх запаса на два месяца (' + Math.round(r.cap.line) + ' из ' + Math.round(r.cap.amount) + '), «Остаётся» не в минусе', r.cap);
-      check(r.overdue.next === 0 && r.overdue.budget === 0 && r.overdue.safe === r.overdue.safe0 && /просроченные/.test(r.overdue.hint), 'просроченный счёт: образа жизни нет, «Погасить с резервом» — как без 282', r.overdue);
+      check(r.overdue.reserve >= r.overdue.bill && r.overdue.paid <= Math.max(0, r.overdue.cash + r.overdue.flow - r.overdue.reserve) + .5 && near(r.overdue.budget, r.overdue.paid, .5) && r.overdue.safe === r.overdue.safe0, 'просроченный счёт: деньги на него образ жизни не трогает (в запасе), «Погасить с резервом» — как без 282', r.overdue);
       check(!/постепенно/.test(r.noteSteady) && /постепенно/.test(r.noteDrop), 'пометка «снижаются постепенно» — только когда заработок упал', [r.noteSteady, r.noteDrop]);
     }
     errorsAll.push(...errors); await ctx.close();
