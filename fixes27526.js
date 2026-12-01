@@ -9,7 +9,7 @@
 //    100/100); при перегрузке и сильной усталости оценки понемногу падают — условие «оценки не ниже …» не пустое.
 // 4) Просьбы о лагере и питомце: причины с суммами и датами; питомец, на которого у вас нет часов, — через окно
 //    «Неделя не сходится» (раньше кнопка была активной, а нажатие молча отказывало).
-const kidBase27526={childRequestMenu55,childRequestWhy55,clubWhy61,autonomousMonth,renderDetail20};
+const kidBase27526={childRequestMenu55,childRequestWhy55,clubWhy61,enrollChildClub61,autonomousMonth,renderDetail20};
 
 // ---------- даты ----------
 function monthGen27526(tick){return typeof month273==='function'?month273(tick,monthOf273):String(dateLabel86(tick)).toLowerCase();}
@@ -31,7 +31,9 @@ const week27526={
  tiredFrom:40,tiredStep:4,          // отдыха нужно больше: +1 ч за каждые 4 пункта усталости выше 40
  pull:.25,                          // усталость за месяц проходит четверть пути к уровню недели
  gradesTired:80,                    // с такой усталостью (или при перегрузке) оценки −1 в месяц
- trialMax:75,gradesGap:5,gradesFloor:40,gradesCheck:3,trialCheck:2
+ trialMax:75,gradesGap:5,gradesFloor:40,gradesCheck:3,trialCheck:2,
+ recheck:3,condYear:12,               // уговор живёт год: после первой проверки — раз в квартал
+ worn:80,wornReset:60                 // «Ребёнок вымотан» — одна запись, снова — только после отдыха ниже 60
 };
 function band27526(age){return age<6?0:age<10?1:age<14?2:3;}
 function kidClubName27526(type){return clubsCatalog19[type]?.name||'секция';}
@@ -49,7 +51,7 @@ function childWeek27526(p,opt={}){
  if(opt.add&&clubsCatalog19[opt.add])list.push({id:null,type:opt.add,name:kidClubName27526(opt.add),h:kidClubHours27526(opt.add),added:true});
  const clubs=list.reduce((n,m)=>n+m.h+W.clubRoad,0);
  const fixed=sleep+lessons+road+homework+W.life,free=W.total-fixed-clubs,restBase=W.rest[b],avail=W.total-fixed-restBase;
- const target=kidTarget27526(clubs,avail),eq=list.length?Math.min(100,target+(2*list.length-1)/W.pull):0;
+ const target=kidTarget27526(clubs,avail),eq=list.length?Math.min(100,target+(2*list.length-1)*(1-W.pull)/W.pull):0; /* порядок месяца: секции +2 каждая (childClubMonth55) → отдых −1 (childMonth55) → четверть пути к уровню недели (kidMonth27526); равновесие на конец месяца F = T + (2n − 1)·(1 − pull)/pull, у двух секций T + 9 (сразу после занятий — на 2n выше) */
  const fat=Number.isFinite(a.fatigue)?a.fatigue:30,f=opt.now?fat:Math.max(fat,eq);
  const tired=Math.max(0,Math.round((f-W.tiredFrom)/W.tiredStep)),rest=restBase+tired;
  return {age:p.age,band:b,sleep,lessons,road,homework,catchUp,life:W.life,clubs,list,free,restBase,tired,rest,
@@ -60,7 +62,7 @@ function clubFit27526(p,type,drop=null){
  const now=childWeek27526(p,{drop}),after=childWeek27526(p,{add:type,drop}),need=kidClubHours27526(type)+week27526.clubRoad;
  const room=now.free-after.rest,more=Math.max(0,after.tired-now.tired),free=Math.max(0,now.slack);
  return {fits:after.slack>=0,need,room,more,free,now,after,
-  short:'Не помещается в неделю ребёнка: нужно '+need+' ч, свободно '+free+' ч'+(more?', и от новой нагрузки отдыха понадобится ещё на '+more+' ч':'')};
+  short:'Не помещается в неделю ребёнка: нужно '+need+' ч'+(more?' и ещё '+more+' ч отдыха':'')+', свободно '+free+' ч'};
 }
 function weekLine27526(p,w){
  const parts=[];
@@ -68,7 +70,7 @@ function weekLine27526(p,w){
  parts.push('сон '+w.sleep+' ч','еда, сборы и дела дома '+w.life+' ч');
  const now=w.list.filter(m=>!m.added);
  parts.push(now.length?'секции с дорогой '+now.reduce((n,m)=>n+m.h+week27526.clubRoad,0)+' ч ('+now.map(m=>m.name+' '+m.h+' ч').join(', ')+')':'секций пока нет');
- return 'Неделя ребёнка: '+parts.join(', ')+'. На отдых, прогулки и друзей нужно не меньше '+w.rest+' ч'+(w.tired?' (усталость '+Math.round(w.fatigue)+'/100 — на '+w.tired+' ч больше обычного)':'')+'; свободно сверх этого — '+Math.max(0,w.slack)+' ч.';
+ return 'Неделя ребёнка: '+parts.join(', ')+'. На отдых, прогулки и друзей нужно не меньше '+w.rest+' ч'+(w.tired?' ('+(w.f>w.fatigue+.5?'с такой неделей усталость дойдёт до '+Math.round(w.f):'усталость '+Math.round(w.fatigue))+'/100 — на '+w.tired+' ч больше обычного)':'')+'; свободно сверх этого — '+Math.max(0,w.slack)+' ч.';
 }
 function clubCost27526(type){const fee=kidClubFee27526(type);return fee>0?money(fee)+' в месяц':'бесплатно';}
 function clubHoursText27526(type){return kidClubHours27526(type)+' ч в неделю + дорога '+week27526.clubRoad+' ч';}
@@ -130,18 +132,18 @@ function clubRequestMenu27526(q){
  }
  if(fit.fits){
   lines.push('Помещается: после новой секции свободно останется '+fit.after.slack+' ч.');
-  opts.push({label:'Разрешить и организовать',hint:clubHoursText27526(type)+' · '+clubCost27526(type)+' · свободно останется '+fit.after.slack+' ч'+parentRoad27526(p),fn:()=>respondChild55(id,'support')},
+  opts.push({label:'Разрешить и организовать',hint:clubHoursText27526(type)+' · '+clubCost27526(type)+' · свободно останется '+fit.after.slack+' ч'+parentRoad27526(p),fn:()=>kidRoadGate27526(p,()=>respondChild55(id,'support'),()=>childRequestMenu55(id))},
    discuss,{label:'Отказать',hint:'Подросток может не согласиться с запретом',fn:()=>respondChild55(id,'forbid')});
   return show(q.title,lines.join('\n'),opts);
  }
  const swaps=kidSwaps27526(p,q);
- lines.push('Не помещается: нужно '+fit.need+' ч ('+kidClubHours27526(type)+' ч занятий и дорога '+week27526.clubRoad+' ч), а свободно '+fit.free+' ч'+
-  (fit.more?'; с новой секцией ребёнок будет сильнее уставать, и отдыха понадобится ещё на '+fit.more+' ч':'')+'.'+(swaps.length?'':' Даже вместо одной из секций неделя не сойдётся.'));
+ lines.push('Не помещается: нужно '+fit.need+' ч ('+kidClubHours27526(type)+' ч занятий и дорога '+week27526.clubRoad+' ч)'+
+  (fit.more?' и ещё '+fit.more+' ч отдыха — с новой секцией ребёнок будет сильнее уставать':'')+', а свободно '+fit.free+' ч.'+(swaps.length?'':' Даже вместо одной из секций неделя не сойдётся.'));
  for(const x of swaps)opts.push({label:'Разрешить вместо «'+x.name+'»',
   hint:'освободит '+x.free+' ч ('+x.h+' ч + дорога '+week27526.clubRoad+' ч) · взнос: '+(x.fee>0?money(x.fee):'бесплатно')+' → '+clubCost27526(type)+' · ходит '+kidSince27526(x.m),
   fn:()=>replaceClub27526(id,x.m.id,false)});
  if(swaps.length)opts.push({label:'Спросить ребёнка, что бросить',hint:'Ребёнок сам выберет, от чего отказаться',fn:()=>askChild27526(id)});
- for(const c of kidConds27526(p,q))opts.push({label:c.label,hint:c.hint,fn:()=>acceptCond27526(id,c.kind)});
+ for(const c of kidConds27526(p,q))opts.push({label:c.label,hint:c.hint,fn:()=>kidRoadGate27526(p,()=>acceptCond27526(id,c.kind),()=>childRequestMenu55(id))});
  opts.push(discuss,{label:'Отказать',hint:'Объясните: неделя и так полная. Доверие немного снизится, подросток может не согласиться',fn:()=>refuseClub27526(id)});
  show(q.title,lines.join('\n'),opts);
 }
@@ -157,11 +159,10 @@ function kidConds27526(p,q){
  if(p.age>=6&&p.school&&Number.isFinite(p.school.grades)){
   const g=Math.round(p.school.grades),min=kidGradesMin27526(p);
   out.push({kind:'grades',label:'Согласиться с условием · оценки не ниже '+min,
-   hint:'Сейчас '+g+'/100. Проверка — '+monthNom27526(s.clock.ticks+W.gradesCheck)+': ниже '+min+' — секция на паузе · '+base});
+   hint:'Сейчас '+g+'/100. Проверка — '+monthNom27526(s.clock.ticks+W.gradesCheck)+', потом раз в три месяца весь год: оценки ниже '+min+' или ребёнок выматывается (усталость '+W.gradesTired+'/100 и выше) — секция на паузе · с ней усталость пойдёт к '+Math.round(after.eq)+'/100 · '+base});
  }
  out.push({kind:'trial',label:'Согласиться с условием · пробный месяц',
-  hint:'Если к проверке ('+monthNom27526(s.clock.ticks+W.trialCheck)+') усталость дойдёт до '+W.trialMax+'/100 — секция на паузе · '+base+
-   (after.slack<0?' · не хватает '+(-after.slack)+' ч: сил уйдёт больше':'')});
+  hint:'Проверка — '+monthNom27526(s.clock.ticks+W.trialCheck)+', потом раз в три месяца весь год: неделя не сходится или усталость идёт к '+W.trialMax+'/100 и выше — секция на паузе · с ней усталость пойдёт к '+Math.round(after.eq)+'/100 · '+base});
  return out;
 }
 function kidGradesMin27526(p){return Math.max(week27526.gradesFloor,Math.round(p.school.grades)-week27526.gradesGap);}
@@ -178,7 +179,7 @@ function replaceClub27526(id,clubId,byChild){
  m.status='paused';m.blocked='Вместо неё — «'+name+'»';m.replaced27526=q.id;
  const ok=respondChild55(id,'support');
  if(!ok){Object.assign(m,prev);delete m.replaced27526;return false;}
- if(byChild){rel(p,{trust:1});childNote55(p,'Сам решил оставить «'+oldName+'» ради «'+name+'».');}
+ if(byChild){rel(p,{trust:1});childNote55(p,(p.gender==='f'?'Сама решила':'Сам решил')+' бросить «'+oldName+'» ради «'+name+'».');}
  else childNote55(p,'«'+oldName+'» — на паузе: вместо неё «'+name+'».');
  save();return true;
 }
@@ -192,8 +193,9 @@ function acceptCond27526(id,kind){
  if(!ok)return false;
  const m=newClub27526(p,q.type);
  if(m){
-  m.cond27526=kind==='grades'?{kind,min,check:s.clock.ticks+W.gradesCheck,from:Math.round(p.school.grades),since:s.clock.ticks}
-   :{kind,max:W.trialMax,check:s.clock.ticks+W.trialCheck,from:Math.round(childState55(p).fatigue),since:s.clock.ticks};
+  const base={kind,since:s.clock.ticks,until:s.clock.ticks+W.condYear,passes:0};
+  m.cond27526=kind==='grades'?{...base,min,max:W.gradesTired,check:s.clock.ticks+W.gradesCheck,from:Math.round(p.school.grades)}
+   :{...base,max:W.trialMax,check:s.clock.ticks+W.trialCheck,from:Math.round(childState55(p).fatigue)};
   childNote55(p,'Договорились о «'+kidClubName27526(q.type)+'»: '+(kind==='grades'?'если оценки не опустятся ниже '+min+'.':'пробный месяц — если не вымотается.'));
  }
  save();return true;
@@ -223,8 +225,8 @@ function kidChoice27526(p,q){
 }
 function kidVoice27526(p,q,ch){
  const name=kidClubName27526(q.type);
- if(!ch.drop){const keep=ch.scored.slice(0,2).map(x=>'«'+x.name+'»').join(' и ');
-  return 'Ничего бросать не хочу: на '+keep+' мне нравится. Пусть «'+name+'» подождёт.';}
+ if(!ch.drop){const keep=ch.scored.slice(0,2).map(x=>'«'+x.name+'»');
+  return 'Ничего бросать не хочу: мне нравится ходить '+(keep.length>1?'и в '+keep[0]+', и в '+keep[1]:'в '+keep[0])+'. Пусть «'+name+'» подождёт.';}
  const d=ch.drop,old='«'+d.name+'»';
  if(d.m.parentChosen61&&d.rank>1)return 'Брошу '+old+'. Меня туда записали, а мне там скучно. А на «'+name+'» правда хочу.';
  if(d.months>=24&&d.rank>=2)return 'Брошу '+old+' — хожу уже '+years(Math.floor(d.months/12))+', надоело. А на «'+name+'» правда хочу.';
@@ -268,6 +270,18 @@ function petYes27526(id){
  return run();
 }
 
+// Секция ребёнка до 12 лет — ваш час в неделю: отвозить (childTransport55 в неделе 276). Не помещается — окно
+// «Неделя не сходится», как у питомца.
+function kidRoadGate27526(p,go,back){
+ if(p&&p.age<12&&typeof gate276==='function'&&!gate276({label:'Секция ребёнка · отвозить',hours:week27526.clubRoad,area:'family',go,back}))return false;
+ return go();
+}
+enrollChildClub61=function(id,type,...rest){
+ const p=living(id),go=()=>kidBase27526.enrollChildClub61(id,type,...rest);
+ if(p&&p.age<12&&!clubWhy61(p,type))return kidRoadGate27526(p,()=>{const ok=go();return ok;},()=>{if(typeof childOverview55==='function')childOverview55(id);});
+ return go();
+};
+
 // ---------- месяц: усталость, оценки, условия ----------
 function kidMonth27526(){
  const z=childhood55();if(z.last27526===s.clock.ticks||s.dead)return;z.last27526=s.clock.ticks;
@@ -281,26 +295,42 @@ function kidMonth27526(){
    a.fatigue=Math.max(0,Math.min(100,a.fatigue+(w.target-a.fatigue)*W.pull));
    if(p.school&&Number.isFinite(p.school.grades)&&(w.base<0||a.fatigue>=W.gradesTired))p.school.grades=clamp(p.school.grades-1);
   }
+  // «Ребёнок вымотан» — одна запись, когда усталость впервые дошла до 80; снова — только после отдыха ниже 60.
+  // Только переход через 80 за этот месяц: в старом сохранении, где усталость уже 100, в первый месяц записи нет.
+  const prevF=a.fat27526;a.fat27526=a.fatigue;
+  if(Number.isFinite(prevF)&&prevF<W.worn&&a.fatigue>=W.worn&&!a.worn27526){a.worn27526=s.clock.ticks;
+   log('Ребёнок вымотан · '+p.name,p.name+(p.gender==='f'?' вымотана':' вымотан')+': '+(p.school?'школа, уроки и секции':'занятия')+' почти не оставляют времени на отдых'+(p.school?', оценки поползли вниз':'')+'. Секцию можно поставить на паузу в занятиях ребёнка.','Дети');}
+  else if(a.worn27526&&a.fatigue<W.wornReset)a.worn27526=null;
   for(const m of a.clubs||[]){
    const k=m.cond27526;if(!k||k.done||s.clock.ticks<k.check)continue;
    if(m.status!=='active'){k.done='inactive';continue;}
-   const name=kidClubName27526(m.type);
-   if(k.kind==='grades'){
-    const g=p.school&&Number.isFinite(p.school.grades)?Math.round(p.school.grades):null,ok=g==null||g>=k.min;
-    k.done=ok?'kept':'failed';k.at=s.clock.ticks;k.value=g;
-    if(ok){rel(p,{trust:2});childNote55(p,'Уговор выполнен: оценки '+g+' — не ниже '+k.min+'. «'+name+'» остаётся.');
-     log('Уговор о секции',p.name+': оценки '+g+'/100 — не ниже '+k.min+', как договаривались. «'+name+'» остаётся.','Дети');}
-    else{m.status='paused';m.blocked='Уговор: оценки ниже '+k.min;rel(p,{strain:1});childNote55(p,'Оценки опустились до '+g+' — «'+name+'» на паузе, как договаривались.');
-     log('Секция ребёнка на паузе',p.name+': оценки '+g+'/100 — ниже '+k.min+', о которых договаривались. «'+name+'» на паузе; возобновить можно в занятиях ребёнка.','Дети');}
-   }else{
-    const f=Math.round(a.fatigue),ok=f<k.max;
-    k.done=ok?'kept':'failed';k.at=s.clock.ticks;k.value=f;
-    if(ok){rel(p,{trust:1});childNote55(p,'Пробный месяц в «'+name+'» прошёл: справляется, остаётся.');
-     log('Уговор о секции',p.name+': пробный месяц прошёл — усталость '+f+'/100. «'+name+'» остаётся.','Дети');}
-    else{m.status='paused';m.blocked='Пробный месяц: слишком тяжело';childNote55(p,'Пробный месяц в «'+name+'»: слишком устаёт, секция на паузе.');
-     log('Секция ребёнка на паузе',p.name+': после пробного месяца усталость '+f+'/100 — «'+name+'» на паузе, как договаривались.','Дети');}
-   }
+   kidCheck27526(p,a,m,k);
   }
  }
+}
+// Проверка уговора — по неделе: перегрузка (школа, уроки и секции не оставляют нормы отдыха) или усталость, к которой
+// идёт неделя, не ниже порога — уговор не выполнен; у «оценок» ещё и сами оценки. Выполнен — следующая проверка через
+// квартал, пока не пройдёт год.
+function kidCheck27526(p,a,m,k){
+ const W=week27526,w=childWeek27526(p,{now:true}),eq=Math.round(w.eq),name=kidClubName27526(m.type),over=w.base<0;
+ const g=k.kind==='grades'&&p.school&&Number.isFinite(p.school.grades)?Math.round(p.school.grades):null;
+ const lowGrades=k.kind==='grades'&&g!=null&&g<k.min,max=k.max??(k.kind==='grades'?W.gradesTired:W.trialMax),worn=over||eq>=max;
+ k.at=s.clock.ticks;k.value=k.kind==='grades'?g:eq;k.eq=eq;
+ if(lowGrades||worn){
+  k.done='failed';m.status='paused';
+  const why=lowGrades?'оценки '+g+'/100 — ниже '+k.min:over?'с ней неделя не сходится: на отдых не остаётся нормы':'с ней ребёнок выматывается — усталость идёт к '+eq+'/100';
+  m.blocked=lowGrades?'Уговор: оценки ниже '+k.min:'Уговор: слишком тяжело';
+  if(lowGrades)rel(p,{strain:1});
+  childNote55(p,'«'+name+'» на паузе, как договаривались: '+why+'.');
+  log('Секция на паузе · '+p.name,'«'+name+'» на паузе, как договаривались: '+why+'. Возобновить можно в занятиях ребёнка.','Дети');
+  return;
+ }
+ k.passes=(k.passes||0)+1;
+ const until=k.until??(k.since??s.clock.ticks)+W.condYear,next=s.clock.ticks+W.recheck;
+ const ok=(k.kind==='grades'?'оценки '+g+'/100 — не ниже '+k.min+', ':'')+'неделя сходится, усталость идёт к '+eq+'/100';
+ if(next>until){k.done='kept';rel(p,{trust:2});childNote55(p,'Уговор о «'+name+'» выдержан целый год: '+ok+'.');return;}
+ k.check=next;
+ if(k.passes===1){rel(p,{trust:1});childNote55(p,'Первая проверка уговора о «'+name+'»: '+ok+'.');
+  log('Уговор о секции · '+p.name,(k.kind==='trial'?'Пробный месяц прошёл: ':'Как договаривались: ')+ok+'. «'+name+'» остаётся; следующая проверка — '+monthNom27526(next)+'.','Дети');}
 }
 autonomousMonth=function(...args){const out=kidBase27526.autonomousMonth.apply(this,args);try{if(s&&!s.dead)kidMonth27526();}catch(e){console.error(e);}return out;};

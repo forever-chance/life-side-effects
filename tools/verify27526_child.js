@@ -195,25 +195,41 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
     console.log('     кнопки: ' + b.buttons.map(x => x.label + ' [' + x.hint + ']').join(' | '));
   }
 
-  // 3б. Условие на оценки: не выполнено — пауза; выполнено — остаётся.
-  const cond = async (grades, kind) => {
-    const x = await mk();
-    return ev(pg, async ([x, grades, kind]) => {
-      childRequestMenu55(x.q); await T.wait();
-      const re = kind === 'grades' ? /^Согласиться с условием · оценки не ниже/ : /^Согласиться с условием · пробный месяц/;
-      const ok = await T.click(re);
-      const k = living(x.kid), m = childState55(k).clubs.find(m => m.type === x.add);
-      const c0 = m && JSON.parse(JSON.stringify(m.cond27526 || null));
-      const logs0 = s.log.length;
-      for (let i = 0; i < 4; i++) { if (s.director277) s.director277.y = null; if (kind === 'grades') k.school.grades = grades; else childState55(k).fatigue = grades; T.month(1); }
-      return { ok, c0, status: m?.status, blocked: m?.blocked, cond: m?.cond27526, logs: s.log.slice(0, s.log.length - logs0 + 3).map(e => e.title + ' · ' + e.text).filter(t => /Секция ребёнка на паузе|Уговор о секции/.test(t)) };
-    }, [x, grades, kind]);
-  };
-  const g1 = await cond(10, 'grades'), g2 = await cond(95, 'grades'), t1 = await cond(95, 'trial');
-  check(g1.ok && g1.c0?.kind === 'grades' && g1.status === 'paused' && g1.logs.some(t => /^Секция ребёнка на паузе/.test(t)), '3б. оценки ниже уговора — секция на паузе, запись', g1);
-  check(g2.ok && g2.status === 'active' && g2.cond?.done === 'kept' && g2.logs.some(t => /^Уговор о секции/.test(t)), '3б. оценки не ниже — секция остаётся', g2);
-  check(t1.ok && t1.status === 'paused' && /Пробный месяц/.test(t1.blocked || ''), '3б. пробный месяц: вымотался — на паузе', t1);
-  console.log('     запись: ' + (g1.logs[0] || ''));
+  // 3б. Уговоры судятся по неделе (перегрузка или усталость, к которой идёт неделя) и живут год с проверкой раз в квартал.
+  // Перегруженный подросток (три секции по 3 ч + новая) — уговор не выполнен; уставший сейчас, но с лёгкой неделей
+  // (две секции, усталость 95 «из прошлого») — выполнен и остаётся под проверкой.
+  const mkTired = () => ev(pg, () => {
+    const k = T.kid(15, 'f', __P), three = T.kidTypes(15, 3), two = T.kidTypes(15, 2);
+    const add = two.includes('kidsArt23') ? 'kidsArt23' : two[0];
+    const st = T.clubs(k, three.filter(t => t !== add).slice(0, 2)); st.fatigue = 95; k.school.grades = 70;
+    const q = T.request(k, add); st.nextRequest = 1e9;
+    return { kid: k.id, q: q.id, add };
+  });
+  const cond = async (x, grades, kind, months = 4) => ev(pg, async ([x, grades, kind, months]) => {
+    childRequestMenu55(x.q); await T.wait();
+    const hint = T.buttons().find(b => /^Согласиться с условием/.test(b.label) && (kind === 'grades' ? /оценки/ : /пробный/).test(b.label))?.hint || '';
+    const re = kind === 'grades' ? /^Согласиться с условием · оценки не ниже/ : /^Согласиться с условием · пробный месяц/;
+    const ok = await T.click(re);
+    const k = living(x.kid), m = childState55(k).clubs.find(m => m.type === x.add);
+    const c0 = m && JSON.parse(JSON.stringify(m.cond27526 || null));
+    const logs0 = s.log.length, trace = [];
+    for (let i = 0; i < months; i++) {
+      if (s.director277) s.director277.y = null; childState55(k).nextRequest = 1e9;
+      if (kind === 'grades') k.school.grades = grades;
+      T.month(1);
+      trace.push([Math.round(childState55(k).fatigue), m.status, m.cond27526?.check, m.cond27526?.done || '']);
+    }
+    return { ok, hint, c0, status: m?.status, blocked: m?.blocked, cond: m?.cond27526, trace, name: k.name, hist: childState55(k).history.slice(-4).map(h => h.text),
+      logs: s.log.slice(0, s.log.length - logs0 + 3).map(e => e.title + ' — ' + e.text).filter(t => /^(Секция на паузе|Уговор о секции|Ребёнок вымотан) · /.test(t)) };
+  }, [x, grades, kind, months]);
+  const g1 = await cond(await mk(), 10, 'grades'), t1 = await cond(await mk(), 95, 'trial');
+  const g2 = await cond(await mkTired(), 95, 'grades', 14), t2 = await cond(await mkTired(), 95, 'trial', 5);
+  check(g1.ok && g1.c0?.kind === 'grades' && g1.status === 'paused' && g1.logs.some(t => t.startsWith('Секция на паузе · ' + g1.name)), '3б. оценки ниже уговора — секция на паузе, запись с именем ребёнка', g1);
+  check(t1.ok && t1.status === 'paused' && /слишком тяжело/.test(t1.blocked || '') && t1.cond?.eq >= 75, '3б. пробный месяц у перегруженного: неделя ведёт к усталости 75+ — на паузе (судится по неделе, а не по усталости на день проверки)', t1);
+  check(/усталость пойдёт к \d+\/100/.test(t1.hint) && /раз в три месяца весь год/.test(t1.hint), '3б. на кнопке условия — к какой усталости пойдёт неделя и что проверка весь год', t1.hint);
+  check(g2.ok && g2.status === 'active' && g2.cond?.done === 'kept' && g2.cond?.passes >= 4 && g2.logs.filter(t => t.startsWith('Уговор о секции · ')).length === 1, '3б. уставший сейчас, но неделя лёгкая: уговор держится год (проверка раз в квартал), запись одна', g2);
+  check(t2.ok && t2.status === 'active' && !t2.cond?.done && t2.cond?.passes >= 1 && t2.cond?.check > t2.c0?.check && !t2.logs.some(l => /^Ребёнок вымотан/.test(l)), '3б. пробный месяц прошёл — уговор жив, следующая проверка через квартал; уставший «из прошлого» без записи «вымотан»', t2);
+  console.log('     запись: ' + (g1.logs[0] || '') + ' / ' + (g2.logs[0] || ''));
 
   // 3в. Отказ: доверие, объяснение в истории ребёнка.
   const r0 = await mk();
@@ -226,6 +242,68 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
   }, r0);
   check(r.ok && r.choice === 'forbid' && r.trust < 0, '3в. «Отказать» — как при отказе: доверие ниже', r);
   check(BASE || /неделя и так полная/.test(r.last || ''), '3в. в истории ребёнка — почему отказали', r.last);
+
+  // 3г. Перегрузка без уговоров: одна запись «Ребёнок вымотан · Имя», когда усталость впервые дошла до 80;
+  //     равновесие недели (eq) — то, к чему приходит усталость.
+  const w3 = await ev(pg, () => {
+    const k = T.kid(16, 'm', __P), three = T.kidTypes(16, 3).concat(T.kidTypes(16, 4));
+    const st = T.clubs(k, three.slice(0, 5)); st.fatigue = 30; st.nextRequest = 1e9; k.school.grades = 80;
+    const k2 = T.kid(7, 'f', __P), st2 = T.clubs(k2, T.kidTypes(7, 2).slice(0, 2)); st2.fatigue = 90; st2.nextRequest = 1e9;
+    const n0 = s.log.length, base = childWeek27526(k, { now: true }).base;
+    const tr = [];
+    for (let i = 0; i < 24; i++) { if (s.director277) s.director277.y = null; st.nextRequest = st2.nextRequest = 1e9; T.month(1); tr.push(Math.round(st2.fatigue)); }
+    const eq2 = childWeek27526(k2, { now: true }).eq;
+    return { base, f: Math.round(st.fatigue), grades: Math.round(k.school.grades), eq2, f2: st2.fatigue, tr: tr.slice(-6), name: k.name,
+      logs: s.log.slice(0, s.log.length - n0 + 3).filter(e => /^Ребёнок вымотан · /.test(e.title)).map(e => e.title + ' — ' + e.text) };
+  });
+  if (w3.error) check(false, '3г.', w3.error);
+  else {
+    check(BASE || (w3.base < 0 && w3.logs.length === 1 && w3.logs[0].startsWith('Ребёнок вымотан · ' + w3.name) && /оценки поползли вниз/.test(w3.logs[0])), '3г. перегруженный подросток: одна запись «Ребёнок вымотан» за 24 месяца', w3);
+    check(BASE || Math.abs(w3.f2 - w3.eq2) <= 1.5, '3г. усталость приходит к равновесию недели (eq): ' + Math.round(w3.f2) + ' ≈ ' + Math.round(w3.eq2), w3);
+    console.log('     запись: ' + (w3.logs[0] || ''));
+  }
+
+  // 3д. Тексты окна: «нужно N ч и ещё K ч отдыха», «усталость дойдёт до», «Сама решила бросить».
+  const tx = await ev(pg, async () => {
+    const k = T.kid(15, 'f', __P), three = T.kidTypes(15, 3);
+    const st = T.clubs(k, three.slice(0, 3)); st.fatigue = 20; k.school.grades = 70;
+    const add = T.kidTypes(15, 2).find(t => !three.slice(0, 3).includes(t));
+    const q = T.request(k, add);
+    childRequestMenu55(q.id); await T.wait();
+    const text = T.text();
+    await T.click(/^Спросить ребёнка, что бросить$/); await T.click(/^Разрешить вместо «/);
+    return { text, hist: childState55(k).history.slice(-3).map(h => h.text), gender: k.gender };
+  });
+  check(BASE || (/нужно \d+ ч \(.+\) и ещё \d+ ч отдыха — с новой секцией ребёнок будет сильнее уставать, а свободно \d+ ч\./.test(tx.text) && /усталость дойдёт до \d+\/100/.test(tx.text)), '3д. «нужно N ч и ещё K ч отдыха…, а свободно M ч»; в неделе — усталость, к которой она придёт', tx.text);
+  check(BASE || tx.hist.some(h => /^Сама решила бросить «.+» ради «.+»\.$/.test(h)), '3д. в истории — «Сама решила бросить …»', tx.hist);
+
+  // 3е. Секция ребёнка до 12 лет — ваш час в неделю: при занятой неделе — окно «Неделя не сходится» (просьба и запись родителем).
+  const gt = await ev(pg, async () => {
+    const out = {};
+    const k = T.kid(8, 'm', __P), short = T.kidTypes(8, 2);
+    T.clubs(k, short.slice(0, 1)).fatigue = 10;
+    const add = T.kidTypes(8, 3)[0];
+    T.job(70, T.other());
+    out.free = week276().free;
+    const q = T.request(k, add);
+    childRequestMenu55(q.id); await T.wait();
+    await T.click(/^Разрешить и организовать$/); await T.wait(60);
+    out.title = T.title(); out.status = q.status;
+    out.taken = await T.click(/^Взять всё равно/); out.after = q.status;
+    out.active = childState55(k).clubs.filter(m => m.status === 'active').length;
+    T.clean();
+    const other = short.slice(1).find(t => !childState55(k).clubs.some(m => m.type === t));
+    enrollChildClub61(k.id, other); await T.wait(60);
+    out.enrollTitle = T.title(); out.enrolled = childState55(k).clubs.some(m => m.type === other && m.status === 'active');
+    T.clean(); s.job = null; s.workHours = 0;
+    return out;
+  });
+  if (gt.error) check(false, '3е.', gt.error);
+  else {
+    check(BASE || (gt.free < 1 && gt.title === 'Неделя не сходится' && gt.status === 'offered'), '3е. просьба о секции восьмилетнего при занятой неделе — «Неделя не сходится», а не молча +1 ч', gt);
+    check(BASE || (gt.taken && gt.after === 'answered' && gt.active === 2), '3е. «Взять всё равно» — секция добавлена', gt);
+    check(BASE || (gt.enrollTitle === 'Неделя не сходится' && !gt.enrolled), '3е. родитель записывает сам — тоже через «Неделя не сходится»', gt);
+  }
 
   // ---------- 4. Родитель записывает сам; лагерь, питомец ----------
   const p4 = await ev(pg, async () => {
@@ -260,7 +338,7 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
   });
   if (p4.error) check(false, '4.', p4.error);
   else {
-    check(/^Не помещается в неделю ребёнка: нужно \d+ ч, свободно \d+ ч(, и от новой нагрузки отдыха понадобится ещё на \d+ ч)?$/.test(p4.why3 || ''), '4. родитель записывает четвёртую секцию уставшему подростку — причина в часах, не «Уже две секции»', p4.why3);
+    check(/^Не помещается в неделю ребёнка: нужно \d+ ч( и ещё \d+ ч отдыха)?, свободно \d+ ч$/.test(p4.why3 || ''), '4. родитель записывает четвёртую секцию уставшему подростку — причина в часах, не «Уже две секции»', p4.why3);
     check(p4.why2 === '', '4. третья секция девятилетней с двумя короткими — можно', p4.why2);
     check((p4.camp || []).some(w => /^Следующая смена — с [а-я]+ \d{4}$/.test(w)), '4. лагерь: «Следующая смена — с <месяца> <года>»', p4.camp);
     check((p4.campMoney || []).some(w => /^Не хватает на смену и дорогу: нужно .+, свободно /.test(w)), '4. лагерь: сколько нужно и сколько есть', p4.campMoney);
