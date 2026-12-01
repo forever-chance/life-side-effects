@@ -29,8 +29,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const DATA = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') + ';this.recordClass277=recordClass277;this.titleKey277=titleKey277;this.pendingClass277=pendingClass277;', DATA);
 // 277b: остановка часов — класс по файлу, который её сделал (окна очереди считаются по q.type).
-// changes68 («Важные изменения»: переезд, новая работа или её конец, ребёнок в семье) — следствие вашего выбора или
-// состояния: ответ, не обычное (277b, решение владелицы 01.12 про обычные окна его не касается).
+// changes68 («Важные изменения»: переезд, новая работа или её конец, ребёнок в семье) до 275.32 останавливал часы —
+// ответ, не обычное. С 275.32 (fixes27532.js) время не останавливает: пункт «Ожидают ответа» или запись у часов, возврат
+// хода помечен __gateRestore277 (как у шлюза) — строка нужна только для BASE=1 и сборок до 275.32.
 const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'answer',
   names256: 'must', 'child-health55': 'must', students68: 'must', safeguards68: 'must', illness2753: 'must', journeys57: 'answer', feed2722: 'answer',
   social68: 'important', 'business-events254': 'important', incidents56: 'important', justice91: 'important', fixes27371: 'important', decisions61: 'important',

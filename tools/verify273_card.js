@@ -31,6 +31,17 @@ const note = t => console.log('     ' + t);
 
 async function page(browser, { viewport = PHONE, base = BASE, raw = null, country = 'ru', seed = 273 } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  // 275.32: в режиме base (без windows273.js) — заглушки дат 273: их с 275.26 зовут и старые окна (incidents56: «Ответить
+  // до …»), и без windows273.js месяц с происшествием падал «month273 is not defined». В игре windows273.js есть всегда.
+  if (base) await ctx.addInitScript(() => {
+    const lab = t => String(typeof dateLabel86 === 'function' ? dateLabel86(t) : t);
+    const M = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const of = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const inn = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+    window.monthOf273 = Object.fromEntries(M.map((m, i) => [m, of[i]])); window.monthIn273 = Object.fromEntries(M.map((m, i) => [m, inn[i]]));
+    window.month273 = (t, forms) => { const [m, y] = lab(t).split(' '); return ((forms || {})[m] || String(m).toLowerCase()) + (y ? ' ' + y : ''); };
+    window.inMonth273 = t => 'в ' + window.month273(t, window.monthIn273); window.sinceMonth273 = t => 'с ' + window.month273(t, window.monthOf273); window.untilMonth273 = t => 'до конца ' + window.month273(t, window.monthOf273);
+  });
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
