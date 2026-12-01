@@ -77,7 +77,8 @@ autonomousMonth=function(){
  const choices=[];
  if(tick-(habits.workPrompt??-24)>=24&&s.job&&permission16(s.country,'work')&&!s.job.suspended28)choices.push({kind:'smoke',context:'work'});
  if(withCompany)choices.push({kind:'drink',context:'social'});
- if(stressed)choices.push({kind:pick(['smoke','drink']),context:'stress'});
+ /* 277.1: «Тяжёлый месяц» — не окно, а мысль-соблазн «эх, вот бы закурить» (thoughts2771.js) */
+ if(stressed&&typeof thoughts2771!=='function')choices.push({kind:pick(['smoke','drink']),context:'stress'});
  const available=choices.filter(q=>habits[q.kind].used!==tick);
  if(!available.length||Math.random()>=.45)return;
  habits.prompt=tick;

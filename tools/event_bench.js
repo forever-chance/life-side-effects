@@ -5,7 +5,7 @@
 //   POLICY=random|full|passive (по умолчанию random; full — работа 40 ч с 18 до 65, своё дело «сам» с 30, партнёр
 //   с 27, двое детей в 30 и 33; passive — случайное действие в 5% месяцев), COUNTRIES=es,ru,br (по кругу),
 //   PAR=2 (жизней одновременно), OUT=файл.jsonl (сырые данные по жизням), REPORT=файл.jsonl[,файл2] — только отчёт.
-//   BASE=1 — без director277*.js и gate277b.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
+//   BASE=1 — без director277*.js, gate277b.js и thoughts2771*.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
 //   NOGATE=1 — без gate277b.js (как 277m: записи режиссёра есть, шлюза нет). TEMPO=rare|normal|frequent («спокойно»,
 //   «обычно», «насыщенно»; по умолчанию normal), FATE=low — «Удары судьбы · пониже».
 //
@@ -29,8 +29,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const DATA = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') + ';this.recordClass277=recordClass277;this.titleKey277=titleKey277;this.pendingClass277=pendingClass277;', DATA);
 // 277b: остановка часов — класс по файлу, который её сделал (окна очереди считаются по q.type).
-// changes68 («Важные изменения»: переезд, новая работа или её конец, ребёнок в семье) — следствие вашего выбора или
-// состояния: ответ, не обычное (277b, решение владелицы 01.12 про обычные окна его не касается).
+// changes68 («Важные изменения»: переезд, новая работа или её конец, ребёнок в семье) до 275.32 останавливал часы —
+// ответ, не обычное. С 275.32 (fixes27532.js) время не останавливает: пункт «Ожидают ответа» или запись у часов, возврат
+// хода помечен __gateRestore277 (как у шлюза) — строка нужна только для BASE=1 и сборок до 275.32.
 const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'answer',
   names256: 'must', 'child-health55': 'must', students68: 'must', safeguards68: 'must', illness2753: 'must', journeys57: 'answer', feed2722: 'answer',
   social68: 'important', 'business-events254': 'important', incidents56: 'important', justice91: 'important', fixes27371: 'important', decisions61: 'important',
@@ -118,7 +119,7 @@ function serve(ctx) {
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(file);
     if (rel === 'offline-game.js') body = Buffer.from('');
-    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b)\.js[^"]*"><\/script>/g, ''));
+    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b|thoughts2771(-data)?)\.js[^"]*"><\/script>/g, ''));
     if (rel === 'index.html' && NOGATE) body = Buffer.from(body.toString('utf8').replace(/<script src="gate277b\.js[^"]*"><\/script>/g, ''));
     route.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
   });

@@ -16,7 +16,9 @@
 // «Ожидают ответа» здесь для шлюза 277b: неизвестный вид там считается важным. Новые системы после 277 приходят
 // в шлюз со своим классом — дописывайте их сюда, а не оборачивайте log и очередь снаружи.
 
-const classRank277={summary:6,must:5,answer:4,important:3,ordinary:2,sketch:1,routine:0};
+//   thought   — мысль (277.1, thoughts2771.js): фраза героя с кнопкой в существующее окно; время не останавливает,
+//               в «Историю» не пишется (только итог того, что сделано по кнопке), свой маленький бюджет (thought277).
+const classRank277={summary:6,must:5,answer:4,important:3,ordinary:2,sketch:1,thought:1,routine:0};
 
 // ---------- Очередь окон s.pending: q.type → класс ----------
 const pendingClass277={
@@ -50,7 +52,11 @@ const noticeClass277={
  journey57:'answer',creative47:'answer',masterClass2754:'ordinary',course2754:'ordinary',
  social49:'ordinary',occasion54:'ordinary',tripInvite53:'ordinary',circle48:'ordinary',catalog245:'ordinary',
  club245:'ordinary',child55:'important',childhood67:'ordinary',community54:'ordinary',local99:'ordinary',
- underworld92:'ordinary',business254:'important',pets:'ordinary'
+ underworld92:'ordinary',business254:'important',pets:'ordinary',
+ /* 275.32: «Важные изменения» (changes68: переезд, работа, ребёнок в семье) — пункт, а не пауза (fixes27532.js): сводка
+    того, что уже случилось, без последствия по сроку; не прячется (не в hideable277) и время не останавливает */
+ changes68:'ordinary',
+ thought2771:'thought' /* 277.1: мысль героя — пункт «Ожидают ответа», время не останавливает, шлюз её не прячет */
 };
 const noticeHeavy277=new Set(['incident56','justice91','enterpriseRent239']);
 // Тяжёлые события своего дела и инициативы близких (для 277b: удар судьбы не учащается).
@@ -84,7 +90,9 @@ const freqTable277={
  business254:{tempo:true,quiet:true,room:true,heavy:e=>heavyKinds254_277.has(e?.kind)||heavyEvents277.has(e?.title)||/уходит|увольняется/.test(String(e?.title||''))},
  /* 277c: обычные события дела, которые управляющий решает сам (managerKinds277c ниже), — свой источник: темп как у
     событий дела, но без места в бюджете важных и без тихого года (время не останавливают, вам не приходят) */
- manager277c:{tempo:true}
+ manager277c:{tempo:true},
+ /* 277.1: мысли — темп множит шанс месяца (thought277.chance); соблазн в тяжёлый месяц и «это уже привычка» темп не учащает */
+ thought2771:{tempo:true,quiet:false}
 };
 // Тяжёлые события своего дела (business-events254-data.js, поле kind): проблемы, а не возможности.
 const heavyKinds254_277=new Set(['competition','damage','inspection','payment','liquidity','rent']);
@@ -111,10 +119,21 @@ const stopKinds277={initiative68:'important',business254:'important',incident56:
 // ваш ответ на него. Не откладываются, после них — затишье.
 const heavyNow277=new Set(['staffLeave266','landlord266','competitor266']);
 // Обычные окна, которые в «спокойно» и «обычно» приходят пунктом «Ожидают ответа», а не окном (решение владелицы
-// 01.12): срок ответа, мес. Не ответили — тихо истекает. «Тяжёлый месяц» (habit78) — окном, раз в полгода (до 277.1).
+// 01.12): срок ответа, мес. Не ответили — тихо истекает. «Тяжёлый месяц» с 277.1 — мысль-соблазн (thoughts2771.js), а не
+// окно; habit78 остаётся окном «Перекур с коллегами» и «Ещё по одной?».
 const parkTerm277={street79:1,petCondolence260:2};
 // Одно окно (вид q.type) — не чаще раза в полгода (обязательные и ответы — без этого правила); здесь — исключения, мес.
 const windowCooldown277={teen:0};
+// 277.1 «Мысли» (thoughts2771.js): не чаще раза в gap месяцев (по темпу), одна за раз, живёт life месяцев и тихо уходит.
+// chance — шанс месяца, когда мысль может прийти (× freq277('thought2771'), не выше cap). Соблазн в тяжёлый месяц
+// («эх, вот бы закурить») — раз в tempt месяцев и только в тяжёлые периоды, без шанса и темпа; «это уже привычка» —
+// когда место свободно. own — сколько месяцев молчит тот же источник (тот же человек, питомец), по умолчанию 12.
+// auto — привычка сама (просьба 67): шанс месяца в тяжёлый период (за каждую причину тяжести), ×had — привычка уже
+// была, ×company — рядом курят или пьют (встреча с выпивкой, коллеги), не выше cap; дальше — та же useHabit78.
+const thought277={gap:{rare:3,normal:2,frequent:2},chance:.5,cap:.9,life:[1,2],tempt:[3,4],
+ own:{tempt:0,habit:24,grandchild:8,child:6,parent:8,friend:12,anniversary:12,debt:12,firstPay:999,lonely:24,travel:12,
+  hobby:12,language:6,district:12,career:18,business:24,distance:6,pet:6},
+ auto:{base:.05,had:2.5,company:1.3,cap:.3}};
 
 // ---------- Записи «Истории» ----------
 // Правила по порядку, первое совпавшее решает. Поля условия:

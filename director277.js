@@ -383,6 +383,7 @@ function yearSummary277(oldText){
  if(absorbJob277){const i=F.findIndex(f=>f.kind==='job');if(i>=0)F.splice(i,1);}
  absorbJob277=false;
  F.sort((x,y)=>y.w-x.w);
+ const anyF=F.length>0; /* 277.1: F ниже разбирается shift() — год из одной записи («Подвернули ногу.») повторялся слово в слово */
  const out=[],h=hash277(s.name+'|'+s.age);
  const quiet=()=>{
   const kind=s.age<=3?'baby':s.age<7?'little'/* 275.30: прожитый год в 3–6 лет */:kid?'school':s.age>=65&&!s.job?'old':s.job?'work':(typeof path16==='function'&&path16()?.study)?'study':'search';
@@ -422,7 +423,7 @@ function yearSummary277(oldText){
  d.snap=b;
  let text=out.join(' ');
  // Слово в слово как в прошлом году — так не пишем: начинаем с честной строки о годе.
- if(text===d.text277&&F.length)text=quiet()+' '+text;
+ if(text===d.text277&&anyF)text=quiet()+' '+text;
  d.text277=text;
  return text;
 }
