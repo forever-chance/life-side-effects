@@ -64,7 +64,7 @@ function catalogMonth245(){
  for(const q of f.events){if(q.status==='offered'&&!catalogActive245(q))q.status='expired';catalogResolve245(q);}
  const gains=[];for(const [key,h] of Object.entries(s.hobbies||{})){const prior=f.skills[key];if(prior!==undefined&&(h.skill||0)>prior)gains.push(key);f.skills[key]=h.skill||0;}
  if(!catalogAvailable245())return;
- const scale={rare:.55,normal:1,frequent:1.65}[f.frequency]||1;
+ const scale=typeof freq277==='function'?freq277('catalog245'):({rare:.55,normal:1,frequent:1.65}[f.frequency]||1); /* 277b: одна таблица частоты */
  const friend=s.people.find(catalogFriend245);
  if(gains.length&&chance(.035*scale))catalogOffer245('E0034',{hobby:gains[0],skill:s.hobbies[gains[0]].skill,person:friend?.id});
  if(friend&&s.age>=16&&chance(.045*scale))catalogOffer245('E0091',{person:friend.id});

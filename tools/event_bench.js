@@ -5,7 +5,9 @@
 //   POLICY=random|full|passive (по умолчанию random; full — работа 40 ч с 18 до 65, своё дело «сам» с 30, партнёр
 //   с 27, двое детей в 30 и 33; passive — случайное действие в 5% месяцев), COUNTRIES=es,ru,br (по кругу),
 //   PAR=2 (жизней одновременно), OUT=файл.jsonl (сырые данные по жизням), REPORT=файл.jsonl[,файл2] — только отчёт.
-//   BASE=1 — без director277*.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
+//   BASE=1 — без director277*.js и gate277b.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
+//   NOGATE=1 — без gate277b.js (как 277m: записи режиссёра есть, шлюза нет). TEMPO=rare|normal|frequent («спокойно»,
+//   «обычно», «насыщенно»; по умолчанию normal), FATE=low — «Удары судьбы · пониже».
 //
 // Как считается (на самом внешнем слое, поверх игры):
 //   запись «Истории» — вызов log(), после которого в s.log появилась запись; класс — recordClass277 по заголовку,
@@ -19,16 +21,24 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const N = process.argv[2] || '3', MAX_AGE = process.argv[3] || process.env.AGE || '70', SEED = process.argv[4] || process.env.SEED || '7';
 const POLICY = process.env.POLICY || 'random', BASE = process.env.BASE === '1', PAR = +(process.env.PAR || 2);
+const NOGATE = BASE || process.env.NOGATE === '1', TEMPO = process.env.TEMPO || 'normal', FATE = process.env.FATE || 'normal';
 const COUNTRIES = (process.env.COUNTRIES || 'es,ru,br,tr,jp,de,no,nl,it').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
 // Классификатор — тот же файл данных, что у игры.
 const DATA = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') + ';this.recordClass277=recordClass277;this.titleKey277=titleKey277;', DATA);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') + ';this.recordClass277=recordClass277;this.titleKey277=titleKey277;this.pendingClass277=pendingClass277;', DATA);
+// 277b: остановка часов — класс по файлу, который её сделал (окна очереди считаются по q.type).
+const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'ordinary',
+  names256: 'must', 'child-health55': 'must', students68: 'must', safeguards68: 'must', illness2753: 'must', journeys57: 'answer', feed2722: 'answer',
+  social68: 'important', 'business-events254': 'important', incidents56: 'important', justice91: 'important', fixes27371: 'important', decisions61: 'important',
+  parenthood65: 'important', business266: 'important', clock: '?' };
+const pendingCls = t => DATA.pendingClass277[t] || 'important';
 
 const INSTR = () => {
   Error.stackTraceLimit = 200;
   const W = window.__EV = { tl: [], ctx: [], showDepth: 0, logDepth: 0, choose: [], cur: null, seen: new Set(), pend: null, src: {} };
+  window.__gate277 = [];
   const frames = () => {
     const out = [];
     for (const line of (new Error().stack || '').split('\n').slice(2)) {
@@ -89,7 +99,10 @@ const INSTR = () => {
     let v = c.running;
     Object.defineProperty(c, '__ev', { value: 1, enumerable: false });
     Object.defineProperty(c, 'running', { configurable: true, enumerable: true, get() { return v; }, set(n) {
-      if (v === true && n === false && !W.ctx.includes('pending')) W.tl.push([s.age, 'S', source(frames())]);
+      // S — остановка в ходе месяца или года (игра), Sp — вне хода времени (действие игрока, его окно).
+      if (v === true && n === false && !W.ctx.includes('pending')) W.tl.push([s.age, W.ctx.length ? 'S' : 'Sp', source(frames())]);
+      // 277b: шлюз вернул ход (обычное не останавливает время) — эта остановка не считается.
+      if (v === false && n === true && window.__gateRestore277) { for (let i = W.tl.length - 1; i >= 0; i--) if (W.tl[i][1] === 'S' || W.tl[i][1] === 'Sp') { W.tl[i][1] = 'Sr'; break; } }
       v = n; } });
   };
 };
@@ -103,7 +116,8 @@ function serve(ctx) {
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(file);
     if (rel === 'offline-game.js') body = Buffer.from('');
-    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="director277(-data)?\.js[^"]*"><\/script>/g, ''));
+    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b)\.js[^"]*"><\/script>/g, ''));
+    if (rel === 'index.html' && NOGATE) body = Buffer.from(body.toString('utf8').replace(/<script src="gate277b\.js[^"]*"><\/script>/g, ''));
     route.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
   });
 }
@@ -122,7 +136,7 @@ async function life(browser, idx) {
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));
-  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE };
+  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE, nogate: NOGATE, tempo: TEMPO, fate: FATE };
   try {
     await pg.goto('http://game.local/index.html', { waitUntil: 'load' });
     await pg.waitForFunction("typeof start==='function' && document.querySelector('#country')");
@@ -138,17 +152,20 @@ async function life(browser, idx) {
     await pg.evaluate(INSTR);
     if (POLICY === 'full') await pg.evaluate(() => { window.__wBiz = true; });
     while (true) {
-      const st = await pg.evaluate(([act, pol]) => {
+      const st = await pg.evaluate(([act, pol, tempo, fate]) => {
         let n = 0; const a0 = s.age;
-        while (!s.dead && s.age === a0 && n++ < 400) { if (pol) eval(pol); if (s.catalog245) s.catalog245.frequency = 'normal'; __EV.hookClock(); if (s.clock) s.clock.running = true; __H.run(1, act); __EV.scan(); }
+        while (!s.dead && s.age === a0 && n++ < 400) { if (pol) eval(pol); if (s.catalog245) s.catalog245.frequency = tempo; if (typeof gate277 === 'function') gate277().fate = fate; __EV.hookClock(); if (s.clock) s.clock.running = true; __H.run(1, act); __EV.scan(); }
         __H.texts = []; __H.actions = [];
         return { age: s.age, dead: s.dead };
-      }, [act, POLICY === 'full' ? WORKER + ';' + FAMILY : '']);
+      }, [act, POLICY === 'full' ? WORKER + ';' + FAMILY : '', TEMPO, FATE]);
+      (res.hp ??= []).push(await pg.evaluate(() => ({ a: s.age, h: Math.round(s.health), f: Math.round(s.clock?.fatigue || 0), m: Math.round(s.mood), sm: s.habits78?.smoke?.strength || 0, dr: s.habits78?.drink?.strength || 0, j: s.job ? 1 : 0, ill: s.illness ? String(s.illness.name || s.illness.id || 1).slice(0, 30) : '' })));
       if (st.dead || st.age >= +MAX_AGE) { res.end = st; break; }
       if (Date.now() - t0 > 60 * 60e3) { res.timeout = true; res.end = st; break; }
     }
     res.tl = await pg.evaluate(() => __EV.tl);
     res.summaries = await pg.evaluate(() => s.log.filter(e => e.title === 'Итоги прожитого года').slice(0, 60).map(e => ({ age: e.age, text: e.text })));
+    res.ending = await pg.evaluate(() => s.dead ? String(s.ending || '').slice(0, 400) : null);
+    res.gate = await pg.evaluate(() => { const g = s.director277?.g, t = s.clock?.ticks ?? 0; return g ? { st: g.st, tr: window.__gate277 || [], stuck: (g.held || []).filter(h => t - h.t > (h.c === 'answer' ? 2 : 3)).map(h => h.q?.type), left: (g.held || []).length } : null; });
     res.issues = await pg.evaluate(() => (__H.issues || []).filter(i => /NaN|error/i.test(i.kind)).slice(0, 10).map(i => i.kind + ': ' + String(i.detail).slice(0, 160)));
   } catch (e) { res.fatal = String(e.stack || e).slice(0, 800); }
   res.errors = errors.slice(0, 10);
@@ -175,25 +192,33 @@ function q(a) {
   return { avg: +(a.reduce((s, x) => s + x, 0) / n).toFixed(1), p10: b[Math.floor(n * .1)] ?? 0, med: b[Math.floor(n / 2)] ?? 0, p90: b[Math.floor(n * .9)] ?? 0, max: b[n - 1] ?? 0 };
 }
 function report(L) {
-  const adult = { ev: [], sk: [], sum: [], drop: [], win: [], stop: [], notice: [], over12: 0, years: 0 }, child = { ev: [], sk: [] };
+  const adult = { ev: [], sk: [], sum: [], drop: [], win: [], stop: [], notice: [], imp: [], must: [], ordw: [], ords: [], heavy: [], over12: 0, imp12: 0, years: 0 }, child = { ev: [], sk: [] };
+  const G = { held: 0, back: 0, gone: 0, lost: 0, forced: 0, drop: 0, hide: 0, heavy: 0, dup: 0, rep: 0, stuck: 0, mustHeld: 0, lives: 0 }, stopSrc = {};
   const bySrc = {}, rep = {}, repOwn = {}; let decades = 0, over6 = 0, over6own = 0;
   for (const r of L) {
     if (!r.tl || !r.end) continue;
     const Y = {};
     for (const [age, k, title, cls, src, tag] of r.tl) {
-      const y = Y[age] ??= { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0 };
+      const y = Y[age] ??= { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 };
+      if (k === 'W:pending') { const c = pendingCls(src); if (c === 'must') y.must++; else if (c === 'ordinary') y.ordw++; else y.imp++; }
+      if (k === 'S') { const file = String(title).split(':')[0], c = STOP_CLASS[file] || '?'; stopSrc[file + ' ' + c] = (stopSrc[file + ' ' + c] || 0) + 1; if (c === 'must') y.must++; else if (c === 'ordinary') y.ords++; else if (c !== '?') y.imp++; }
       if (k === 'L') { if (EVENTS.has(cls)) y.ev++; else if (cls === 'sketch') y.sk++; else if (cls === 'summary') y.sum++; else y.ev++; }
       if (k === 'l') y.drop++;
       if (k.startsWith('W:') && !/player|followup/.test(k)) y.win++;
-      if (k === 'S') y.stop++;
+      if (k === 'S' || k === 'Sp') y.stop++;
       if (k === 'D') y.notice++;
       if (k === 'L' && age >= 18) { const e = bySrc[src + ' | ' + cls] ??= { n: 0, t: {} }; e.n++; e.t[title] = (e.t[title] || 0) + 1; }
     }
+    if (r.gate) {
+      G.lives++; for (const k of ['held', 'back', 'gone', 'lost', 'forced', 'drop', 'hide', 'dup', 'rep']) G[k] += r.gate.st?.[k] || 0;
+      G.stuck += (r.gate.stuck || []).length;
+      for (const [age, , ch, key, cls, act] of r.gate.tr || []) { if (act === 'heavy') { (Y[age] ??= { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 }).heavy++; G.heavy++; } if (cls === 'must' && act === 'held') G.mustHeld++; }
+    }
     for (let a = 0; a < r.end.age; a++) {
-      const y = Y[a] || { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0 };
+      const y = Y[a] || { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 };
       if (a < 18) { child.ev.push(y.ev); child.sk.push(y.sk); continue; }
-      for (const k of ['ev', 'sk', 'sum', 'drop', 'win', 'stop', 'notice']) adult[k].push(y[k]);
-      adult.years++; if (y.ev > 12) adult.over12++;
+      for (const k of ['ev', 'sk', 'sum', 'drop', 'win', 'stop', 'notice', 'imp', 'must', 'ordw', 'ords', 'heavy']) adult[k].push(y[k] || 0);
+      adult.years++; if (y.ev > 12) adult.over12++; if ((y.imp || 0) > 12) adult.imp12++;
     }
     for (let d = 20; d + 10 <= r.end.age; d += 10) {
       decades++; const c = {}, co = {};
@@ -205,12 +230,17 @@ function report(L) {
   }
   const AY = adult.years || 1;
   const out = [];
-  out.push(`Жизней: ${L.length} (${L.map(r => r.cfg.country + ':' + (r.end?.age ?? '?') + (r.end?.dead ? '†' : '')).join(' ')}), взрослых лет: ${adult.years}${L[0]?.base ? ' · BASE (без 277)' : ''} · ${L[0]?.policy}`);
+  out.push(`Жизней: ${L.length} (${L.map(r => r.cfg.country + ':' + (r.end?.age ?? '?') + (r.end?.dead ? '†' : '')).join(' ')}), взрослых лет: ${adult.years}${L[0]?.base ? ' · BASE (без 277)' : L[0]?.nogate ? ' · без шлюза 277b' : ''} · ${L[0]?.policy} · темп ${L[0]?.tempo || 'normal'}${L[0]?.fate === 'low' ? ' · удары пониже' : ''}`);
   out.push(`Записи событий в год (взрослые): ${JSON.stringify(q(adult.ev))}; лет больше 12: ${(100 * adult.over12 / AY).toFixed(0)}%`);
   out.push(`Зарисовки в год (взрослые): ${JSON.stringify(q(adult.sk))}; детство: ${JSON.stringify(q(child.sk))}`);
   out.push(`Сводки в год: ${JSON.stringify(q(adult.sum))}; не записано (рутина, лимиты): ${JSON.stringify(q(adult.drop))}`);
   out.push(`Детство — записи событий в год: ${JSON.stringify(q(child.ev))}`);
   out.push(`Окна от игры в год: ${JSON.stringify(q(adult.win))}; остановки часов: ${JSON.stringify(q(adult.stop))}; новые пункты «Ожидают ответа»: ${JSON.stringify(q(adult.notice))}`);
+  out.push(`Важные, останавливающие время (окна очереди «ответ»/«важное» + остановки ими) в год: ${JSON.stringify(q(adult.imp))}; лет больше 12: ${adult.imp12}`);
+  out.push(`Обязательные (окна и остановки) в год: ${JSON.stringify(q(adult.must))}; обычные окна в год: ${JSON.stringify(q(adult.ordw))}; остановки обычным (каталог): ${JSON.stringify(q(adult.ords))}`);
+  out.push(`Тяжёлое в год (по шлюзу): ${G.lives ? JSON.stringify(q(adult.heavy)) + ', всего ' + G.heavy : '— (нет шлюза)'}`);
+  if (G.lives) out.push(`Шлюз (${G.lives} жизней): отложено ${G.held}, вернулось ${G.back}, ответов сверх бюджета ${G.forced}, истекло ${G.gone}, потеряло смысл ${G.lost}, повтор, пока ждёт ${G.dup}; важных повторов раньше полугода не пришло ${G.rep}; обычных окон не пришло ${G.drop}; пунктов спрятано ${G.hide}; обязательных отложено ${G.mustHeld}; застряло ${G.stuck}`);
+  out.push('Остановки часов по источникам (все годы): ' + Object.entries(stopSrc).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => k + ' ' + n).join('; '));
   out.push(`Заголовок чаще 6 раз за десятилетие (без сводок): ${over6} на ${decades} десятилетий${over6 ? ' — ' + Object.entries(rep).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([t, n]) => t + ' ' + n).join('; ') : ''}; итоги ваших действий: ${over6own}${over6own ? ' — ' + Object.entries(repOwn).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t, n]) => t + ' ' + n).join('; ') : ''}`);
   out.push('Источники записей (взрослые, в год): ');
   for (const [k, v] of Object.entries(bySrc).sort((a, b) => b[1].n - a[1].n).slice(0, +(process.env.TOP || 25)))

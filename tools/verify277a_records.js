@@ -22,7 +22,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const BASE = process.env.BASE === '1';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
-const strip277 = html => html.replace(/<script src="director277(-data)?\.js[^"]*"><\/script>/g, '');
+const strip277 = html => html.replace(/<script src="(director277(-data)?|gate277b)\.js[^"]*"><\/script>/g, ''); /* 277b: шлюз без режиссёра не работает — убирается вместе с ним */
 
 async function page(browser, { country = 'es', seed = 277, base = BASE, init = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -239,11 +239,12 @@ async function helpers(pg) {
     let hardOver = 0, skOver = 0, years = 0;
     for (const r of L) {
       const Y = {};
-      for (const [age, k, , cls] of r.tl || []) if (k === 'L' && age >= 18) { const y = Y[age] ??= { soft: 0, sk: 0 }; if (['answer', 'important', 'ordinary'].includes(cls)) y.soft++; if (cls === 'sketch') y.sk++; }
+      /* 277b: итог вашего действия (own) пишется всегда (правило 277a: сверх 12 — только обязательные и ваши итоги) — его здесь не считаем */
+      for (const [age, k, , cls, , , , own] of r.tl || []) if (k === 'L' && age >= 18) { const y = Y[age] ??= { soft: 0, sk: 0 }; if (['answer', 'important', 'ordinary'].includes(cls) && !own) y.soft++; if (cls === 'sketch') y.sk++; }
       for (const y of Object.values(Y)) { years++; if (y.soft > 12) hardOver++; if (y.sk > 8) skOver++; }
     }
     check(R.adult.ev.length && R.adult.ev.reduce((a, b) => a + b, 0) / R.adult.ev.length <= 12 && R.adult.over12 / R.adult.years <= .1, 'стенд: записей событий в среднем ≤ 12, в 90% лет ≤ 12', R.text.split('\n')[1]);
-    check(!hardOver, 'стенд: обычных, важных и ответов — не больше 12 ни в одном году', hardOver + ' из ' + years);
+    check(!hardOver, 'стенд: обычных, важных и ответов (кроме итогов ваших действий) — не больше 12 ни в одном году', hardOver + ' из ' + years);
     check(!skOver, 'стенд: зарисовок — не больше 8 ни в одном году', R.text.split('\n')[2]);
     check(R.over6 === 0, 'стенд: ни один заголовок не чаще 6 раз за десятилетие (кроме сводок)', R.text.split('\n')[6]);
     check(!L.some(r => r.fatal || (r.errors || []).length), 'стенд: без ошибок страницы', L.flatMap(r => r.errors || []).slice(0, 3));
