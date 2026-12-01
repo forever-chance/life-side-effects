@@ -262,13 +262,13 @@ print(json.dumps({'out':[m.fix_text(x)[0] for x in t],'skip':sorted(m.SKIP)},ens
       out.gender = living(friendId)?.gender;
       T.calm(); return out;
     }, show245.friendId);
-    check('показ, catalog246: E0057 — запись «Вы благодарите за сюрприз…»', shows.q1 && shows.c1 && shows.l1 === T270('E0057_C01_primary'), shows);
+    check('показ, catalog246: E0057 — запись «Вы благодарите…» (с названным сюрпризом, 275.22)', shows.q1 && shows.c1 && /Вы благодарите/.test(shows.l1 || '') && !/[{}]/.test(shows.l1 || ''), shows); // 275.22: итог называет сюрприз
     check('показ, friends247: E0098 — в окне «от вас потребуется», в журнале «Вы отказываетесь участвовать.»',
-      shows.q2 && /от вас потребуется/.test(shows.m2?.text) && !/тебя/.test(shows.m2?.text) && / · Вы отказываетесь участвовать\.$/.test(shows.l2 || ''), { m: shows.m2, l: shows.l2 });
+      shows.q2 && /от вас потребуется/.test(shows.m2?.text) && !/тебя/.test(shows.m2?.text) && / · (Проект — .+\. )?Вы отказываетесь участвовать\.$/.test(shows.l2 || ''), { m: shows.m2, l: shows.l2 });
     const he = /(^|[^А-Яа-яЁё])(Он|он|его|ему|ним)(?![А-Яа-яЁё])/;
     check('показ, friends247: подруга в E0098 и E0033 — в окне нет «он»/«его», текст без рода',
       shows.gender === 'f' && shows.q4 && !he.test(shows.m2?.text || '') && !he.test(shows.m4?.text || '') &&
-      /берётся за организацию/.test(shows.m2?.text) && /Друг хочет научиться тому, чем вы давно занимаетесь, и готов/.test(shows.m4?.text), { g: shows.gender, m2: shows.m2?.text, m4: shows.m4?.text });
+      /берётся за организацию|Организацию она берёт на себя/.test(shows.m2?.text) && /Друг хочет научиться тому, чем вы давно занимаетесь, и готов/.test(shows.m4?.text), { g: shows.gender, m2: shows.m2?.text, m4: shows.m4?.text });
     check('показ, workshops249: E0031 — в окне «по вашему хобби», в журнале «Вы пропускаете интенсив…»',
       shows.q3 && /по вашему хобби/.test(shows.m3?.text) && shows.l3 === 'Вы пропускаете интенсив и занимаетесь как обычно.', { m: shows.m3, l: shows.l3 });
 
