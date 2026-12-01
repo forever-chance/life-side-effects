@@ -190,7 +190,7 @@ function invitePlace27521(q){
 function declineTrip27521(q,p){
  if(window.__noDecline27521)return null;
  const d=q.draft||{};
- return [invitePlace27521(q)+': '+named27521(p)+' звал в поездку на '+d.days+' дн., вы отказались.','Вы отказались · '+p.name];
+ return [invitePlace27521(q)+': '+named27521(p)+(p.gender==='f'?' звала':' звал')/* 275.30: род */+' в поездку на '+d.days+' дн., вы отказались.','Вы отказались · '+p.name];
 }
 if(typeof familyTripStay270==='function'){
  const base=familyTripStay270;
@@ -212,7 +212,7 @@ if(typeof familyTravelMonth53==='function'){
     const p=living(q.host);
     if(!p||typeof close277!=='function'||!close277(p))continue;
     const d=q.draft||{};
-    log('Приглашение без ответа · '+p.name,invitePlace27521(q)+': '+named27521(p)+' звал в поездку на '+d.days+' дн., но ответа не было — срок вышел.','Отдых');
+    log('Приглашение без ответа · '+p.name,invitePlace27521(q)+': '+named27521(p)+(p.gender==='f'?' звала':' звал')/* 275.30: род */+' в поездку на '+d.days+' дн., но ответа не было — срок вышел.','Отдых');
    }
   }catch(e){console.error(e);}
   return r;

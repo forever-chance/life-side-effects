@@ -417,7 +417,7 @@ function cardRows27522(q,rows){
  if(['offered','active'].includes(q.status)){
   const g=circleGain27522(q),sg=n=>(n>0?'+':'−')+Math.abs(n),pct=Math.round((q.kind==='meeting'?1:q.success)*100);
   const j=out.findIndex(r=>r.label==='Состояние'),give=[{label:'Что даст',value:'Доверие '+sg(g.trust)+', напряжение '+sg(g.strain)+(g.extra.length?'; '+g.extra.join('; '):'')+' — если получится.'},
-   {label:'Шанс',value:q.kind==='meeting'?'Разговор состоится при любом исходе.':(pct>=75?'Высокий':pct>=60?'Хороший':'Средний')+' — около '+pct+' %.'}];
+   {label:'Шанс',value:q.kind==='meeting'?'Разговор состоится при любом исходе.':(pct>=75?'Высокий':pct>=60?'Хороший':'Средний')+' — '+pct+'%.' /* 275.30 */}];
   if(q.kind==='project'||q.kind==='mentor')give.push({label:'Если не выйдет',value:'Работу придётся дорабатывать: бонусов не будет, штрафов тоже. Время (3 месяца по 2 ч/нед.) уже потрачено.'});
   else if(q.kind==='conflict')give.push({label:'Если не выйдет',value:'Согласия может не быть; новых штрафов нет.'});
   out.splice(j>=0?j:out.length,0,...give);
