@@ -25,7 +25,7 @@ function businessName265(b){return typeof businessById253!=='undefined'?business
 const enterpriseMarketBase265=enterpriseMarket165;
 enterpriseMarket165=function(b,...args){
  const m=enterpriseMarketBase265.call(this,b,...args);
- if(m&&/Кинотеатр/.test(businessName265(b)))m.variable=.47;
+ if(m&&/кинотеатр/i.test(businessName265(b)))m.variable=.47; // 275.28: без учёта регистра
  return m;
 };
 

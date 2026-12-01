@@ -65,7 +65,7 @@ function bzKind272(b){
  if(bzSpecialties272[sp])return bzSpecialties272[sp];
  const entry=typeof businessById253!=='undefined'?businessById253[sp]:null;
  const type=entry?.type||b.type;
- if(type==='culture253')return /Кинотеатр/.test(entry?.name||'')?'cinema':'theatre';
+ if(type==='culture253')return /кинотеатр/i.test(entry?.name||'')?'cinema':'theatre'; // 275.28: без учёта регистра
  return bzTypes272[type]||'repair';
 }
 const bzProfileCache272={};
@@ -1284,7 +1284,7 @@ function bzFitTable272(){
   if(k==='school')return {type:'services',specialty:'school196',school196:{}};
   if(sp)return {type:Object.keys(enterpriseSpecialties153).find(t=>enterpriseSpecialties153[t][sp]),specialty:sp};
   const type=Object.entries(bzTypes272).find(([t,v])=>v===k&&t.endsWith('253'))?.[0]||(k==='cinema'||k==='theatre'?'culture253':'');
-  const entry=(typeof businessCatalog253!=='undefined'?businessCatalog253:[]).find(e=>e.type===type&&(k==='cinema'?/Кинотеатр/.test(e.name):k==='theatre'?!/Кинотеатр/.test(e.name):true));
+  const entry=(typeof businessCatalog253!=='undefined'?businessCatalog253:[]).find(e=>e.type===type&&(k==='cinema'?/кинотеатр/i.test(e.name):k==='theatre'?!/кинотеатр/i.test(e.name):true) /* 275.28: без учёта регистра */);
   return {type,specialty:entry?.id};};
  const B=Object.fromEntries(kinds.map(k=>[k,fake(k)]));
  const cell=(k,a,off)=>off?'off':bzText272(B[k],a)!==a?'text':'ok';
