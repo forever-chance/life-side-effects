@@ -110,12 +110,19 @@ async function born(pg, country = 'nl') {
   {
     const r = await ev(pg, () => {
       const b = T.open('trade253', 'BZ002', 'Лавка', 1, 'manager');
-      const out = { handled: [], player: [], noFree: [] };
+      const out = { handled: [], player: [], noFree: [], ord: 0, option: 0, backing: 0, skip: [], byKind: {} };
       for (const e of businessEvents254) {
         const h = managerHandles277c(b, e), ord = managerKinds277c.has(e.kind) && !freqTable277.business254.heavy(e);
         if (h && !ord) out.player.push(e.id + ' ' + e.kind);
         if (h) out.handled.push(e.kind);
+        if (ord) out.ord++;
         if (ord && !h) out.noFree.push(e.id + ' ' + e.kind + ' ' + e.choices.map(c => c.label).join('/'));
+        if (!ord) continue;
+        // По шаблону (без счёта дела): нейтральный вариант есть / только «Вернуть» (нужна оплаченная партия) / пропуск.
+        const probe = { event: e.id, unit: 1000, salesBacking: 0, costBacking: 0 }, ops = e.choices.map((c, i) => businessPlan254(b, probe, i));
+        const k = ops.some(p => managerNeutral277c(p) && p.op !== 'return') ? 'option' : ops.some(p => managerNeutral277c(p)) ? 'backing' : 'skip';
+        if (k === 'skip') out.skip.push(e.id + ' ' + e.kind); else out[k]++;
+        (out.byKind[e.kind] ??= { option: 0, backing: 0, skip: 0 })[k]++;
       }
       out.kinds = [...new Set(out.handled)].sort();
       b.mode263 = 'self'; out.self = businessEvents254.filter(e => managerHandles277c(b, e)).length;
@@ -125,8 +132,8 @@ async function born(pg, country = 'nl') {
       return out;
     });
     check(!r.error && !r.player.length, 'управляющий не берёт виды, которые ваши (заказы со счётом, сотрудники, цены, оборудование, аренда, тяжёлое, продажа)', r.player || r);
-    check(!r.error && r.handled?.length >= 180 && ['supply', 'stock', 'demand', 'attendance', 'complaint', 'class'].every(k => r.kinds.includes(k)), 'обычных событий у управляющего много (поставки, запасы, спрос, посещаемость, жалобы, группы): ' + (r.handled?.length ?? '—'), r.kinds);
-    check(!r.error && r.noFree.every(x => /Повысить цену/.test(x)), 'обычное без бесплатного варианта (кроме смены цен) — вам: ' + (r.noFree?.length ?? '—'), r.noFree);
+    check(!r.error && r.handled?.length === r.ord && r.ord >= 200 && !r.noFree.length, 'все обычные события — управляющему: ' + (r.handled?.length ?? '—') + ' (вариантом ' + r.option + ', «Вернуть» при оплаченной партии ' + r.backing + ', пропуском ' + (r.skip?.length ?? '—') + ')', r);
+    if (process.env.TABLE) console.log(JSON.stringify(r.byKind));
     check(!r.error && r.self === 0 && r.partial === 0, 'владелец «сам» и «частично» — управляющего нет, всё как было', r);
     check(!r.error && JSON.stringify(r.src) === JSON.stringify(['business254', 'manager277c', 'business254']), 'частота: обычное при управляющем — свой источник manager277c, остальное — business254', r.src);
   }
@@ -225,15 +232,15 @@ async function born(pg, country = 'nl') {
           mods: st.modifiers.map(m => [m.demand, m.price, m.overhead, m.until]), prices: bb.prices156 || 'standard', recv: st.receivables.length };
       };
       out.autoFree = flow(true, null); window.__idx277c = out.autoFree.idx; out.handFree = flow(false, null);
-      out.autoPast = flow(true, 2); window.__idx277c = out.autoPast.idx; out.handPast = flow(false, 2);
+      out.autoPast = flow(true, 0); window.__idx277c = out.autoPast.idx; out.handPast = flow(false, 0);
       s = JSON.parse(snap); T.clean();
       return out;
     });
     const same = (a, b) => a && b && JSON.stringify({ ...a, how: 0 }) === JSON.stringify({ ...b, how: 0 });
-    check(!r.error && r.autoFree?.idx === 0 && r.autoFree.how === 'free', 'запасы (E0103): по умолчанию — «Скидка», бесплатный вариант', r.autoFree);
-    check(!r.error && r.autoFree?.idx != null && r.autoFree.status === 'resolved' && r.autoFree.ledger.length && same(r.autoFree, r.handFree) && Number.isFinite(r.autoFree.cash), 'деньги за 8 месяцев: управляющий = «Скидка» вручную (счёт, история, журнал, модификаторы)', { a: r.autoFree, h: r.handFree });
-    check(!r.error && r.autoPast?.idx === 2 && r.autoPast.how === 'past', '«как вы решали раньше»: прежде вы списали партию — управляющий списывает', r.autoPast);
-    check(!r.error && r.autoPast?.idx != null && r.autoPast.status === 'resolved' && same(r.autoPast, r.handPast), 'деньги за 8 месяцев: управляющий = «Списать» вручную', { a: r.autoPast, h: r.handPast });
+    check(!r.error && [1, 2].includes(r.autoFree?.idx) && r.autoFree.how === 'free', 'запасы (E0103): по умолчанию — нейтральный вариант («Вернуть» или «Списать»), не «Скидка» (цена ×0,94)', r.autoFree);
+    check(!r.error && r.autoFree?.idx != null && r.autoFree.status === 'resolved' && r.autoFree.ledger.length && same(r.autoFree, r.handFree) && Number.isFinite(r.autoFree.cash), 'деньги за 8 месяцев: управляющий = тот же вариант вручную (счёт, история, журнал, модификаторы)', { a: r.autoFree, h: r.handFree });
+    check(!r.error && r.autoPast?.idx === 0 && r.autoPast.how === 'past', '«как вы решали раньше»: прежде вы дали скидку — управляющий даёт скидку, хоть она и не нейтральна', r.autoPast);
+    check(!r.error && r.autoPast?.idx != null && r.autoPast.status === 'resolved' && same(r.autoPast, r.handPast), 'деньги за 8 месяцев: управляющий = «Скидка» вручную', { a: r.autoPast, h: r.handPast });
   }
 
   // ---------- 6. Отчёт кинотеатра ----------
@@ -290,6 +297,140 @@ async function born(pg, country = 'nl') {
     check(!r.error && !r.errs?.length && r.decided >= 3, '12 месяцев (advanceMonth): управляющий решил ' + (r.decided ?? '—') + ' событий сам', r);
     check(!r.error && r.items === 0 && !r.logs?.length && r.stops === 0, '12 месяцев: ни пункта «Ожидают ответа», ни записи «Истории», ни окна дела от этих событий', r);
     check(!r.error && r.finite, '12 месяцев: деньги дела конечны', r);
+  }
+
+  // ---------- 9. «Как раньше» по виду: тот же номер, если действие на нём то же ----------
+  {
+    const r = await ev(pg, () => {
+      T.clean(); T.fresh();
+      for (const x of ownedEnterprises168()) if (x.status === 'active') closeEnterprise152(x.id);
+      T.clean();
+      const b = T.open('rental253', 'BZ001', 'Прокат', 1, 'manager');
+      T.hush(b); T.month([b], 3); T.fresh(); T.clean();
+      // Вы раньше выбрали «Альтернативный маршрут» (reschedule, №2) в другом событии того же вида (погода, E0112).
+      businessState254(b).cases.push({ id: b.id + '-past-w', business: b.id, event: 'E0112', tick: s.clock.ticks - 20, status: 'resolved', choiceIndex: 2, entity: { status: 'completed' } });
+      const q = businessOffer254(b, 'E0102');
+      const out = { idx: q?.manager277c?.index, how: q?.manager277c?.how, status: q?.status };
+      closeEnterprise152(b.id); T.clean();
+      return out;
+    });
+    check(!r.error && r.idx === 2 && r.how === 'past', '«как раньше» по виду: «Альтернативный маршрут» (№2), а не первый «Перенос» с тем же действием', r);
+  }
+
+  // ---------- 10. Пропуск: нейтрального нет — как истёкшее без ответа ----------
+  {
+    const r = await ev(pg, () => {
+      T.clean(); T.fresh();
+      for (const x of ownedEnterprises168()) if (x.status === 'active') closeEnterprise152(x.id);
+      T.clean();
+      const b = T.open('culture253', 'BZ007', 'Кино пропуск', 1, 'manager');
+      T.hush(b); T.month([b], 3); T.fresh(); T.clean();
+      const snap = JSON.stringify(s), id = b.id;
+      const flow = auto => {
+        s = JSON.parse(snap); T.clean();
+        const bb = ownedEnterprises168().find(x => x.id === id); selectEnterprise168(id);
+        T.seed(99);
+        s.clock.running = true;
+        const head = s.log[0], st = businessState254(bb), c0 = bb.cash, m0 = JSON.stringify(st.modifiers), l0 = st.ledger.length;
+        const q = auto ? businessOffer254(bb, 'E0114') : (typeof manager277cBase !== 'undefined' ? manager277cBase.offer : businessOffer254)(bb, 'E0114');
+        // Без ответа (до 277c): businessMonth254 по сроку ставит только статус expired — здесь сразу, чтобы месяцы шли
+        // одинаково (пока событие открыто, businessMonth254 не перебирает новые события и не тратит на них случайные числа).
+        if (!auto && q) { q.status = 'expired'; q.entity.status = 'expired'; }
+        const o = { how: q?.manager277c?.how, status: q?.status, entity: q?.entity?.status, cashSame: bb.cash === c0, modsSame: JSON.stringify(st.modifiers) === m0, ledgerSame: st.ledger.length === l0, item: T.item(q), running: s.clock.running, logged: s.log[0] !== head };
+        { // в обоих путях одинаково: карточка дела тратит случайные числа (фасад)
+          businessJournal254(id); o.journal = T.buttons().map(x => x.hint); T.clean();
+          enterpriseMenu152(); o.card = document.querySelector('#modal')?.innerText || ''; T.clean();
+        }
+        s.clock.running = false;
+        T.hush(bb); T.month([bb], 6); T.clean();
+        o.after = q?.status; o.cash = bb.cash; o.hist = bb.history.slice(-7).map(h => [h.sales, h.costs]); o.mods = JSON.stringify(st.modifiers); o.ledger = st.ledger.length;
+        return o;
+      };
+      const out = { auto: flow(true), expire: flow(false) };
+      s = JSON.parse(snap); T.clean();
+      return out;
+    });
+    const a = r.auto || {}, x = r.expire || {};
+    check(!r.error && a.how === 'skip' && a.status === 'expired' && a.entity === 'expired' && a.cashSame && a.modsSame && a.ledgerSame, 'пропуск («Меньше зрителей»: «Реклама» стоит денег, «Меньше сеансов» урезает спрос): событие закрыто, денег и модификаторов не меняет', a);
+    check(!r.error && a.status && !a.item && a.running === true && !a.logged, 'пропуск: без пункта, без записи, время идёт', a);
+    check(!r.error && (a.journal || []).includes('Управляющий не стал ничего менять') && /ничего не менял/.test(a.card || ''), 'пропуск: «Управляющий не стал ничего менять» в «Делах предприятия» и в карточке', { j: a.journal, card: (a.card || '').slice(0, 400) });
+    check(!r.error && a.status && x.after === 'expired' && a.cash === x.cash && JSON.stringify(a.hist) === JSON.stringify(x.hist) && a.mods === x.mods && a.ledger === x.ledger, 'пропуск = событие, которое истекло без ответа (до 277c): за 6 месяцев те же деньги и модификаторы', { a, x });
+  }
+
+  // ---------- 11. Сохранение посреди срока: итог ровно один раз ----------
+  {
+    const r0 = await ev(pg, () => {
+      T.clean(); T.fresh();
+      for (const x of ownedEnterprises168()) if (x.status === 'active') closeEnterprise152(x.id);
+      T.clean();
+      const b = T.open('leisure253', 'BZ004', 'Парус', 1, 'manager');
+      T.hush(b); T.month([b], 3); T.fresh(); T.clean();
+      businessState254(b).cases.push({ id: b.id + '-past-c', business: b.id, event: 'E0107', tick: s.clock.ticks - 20, status: 'resolved', choiceIndex: 0, entity: { status: 'completed' } });
+      const q = businessOffer254(b, 'E0107');
+      save(); if (typeof flushSave264 === 'function') flushSave264();
+      return { id: b.id, qid: q?.id, status: q?.status, idx: q?.manager277c?.index, due: q?.due - s.clock.ticks };
+    });
+    const step = async n => {
+      await pg.reload(); await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock"); await helpers(pg);
+      return ev(pg, ([a, n]) => {
+        const b = ownedEnterprises168().find(x => x.id === a.id), st = businessState254(b), q = st.cases.find(c => c.id === a.qid);
+        const head = s.log[0];
+        T.hush(b); T.month([b], n);
+        const o = { status: q?.status, finished: q?.finished, ledger: st.ledger.filter(x => x.case === a.qid).map(x => x.note), mods: st.modifiers.filter(m => m.case === a.qid).length, logs: s.log.slice(0, Math.max(0, s.log.indexOf(head))).filter(e => /групп|Решение по делу|мастер-класс/i.test(e.title)).length };
+        save(); if (typeof flushSave264 === 'function') flushSave264();
+        return o;
+      }, [r0, n]);
+    };
+    const r1 = await step(1), r2 = await step(2), r3 = await step(2);
+    check(!r0.error && r0.idx === 0 && r0.status === 'scheduled' && r0.due === 2, 'посреди срока: «как раньше» — «Открыть группу», итог через 2 месяца', r0);
+    check(!r1.error && r1.status === 'scheduled' && !r2.error && r2.status === 'resolved' && r3.status === 'resolved' && r3.finished === r2.finished &&
+      r3.ledger.filter(x => x === 'Оплата по делу').length <= 1 && r3.ledger.filter(x => /расходы/.test(x)).length === 1 && r3.ledger.length === r2.ledger.length && !r1.logs && !r2.logs && !r3.logs,
+      'сохранение и обновление посреди срока: итог ровно один раз, без записей «Истории»', { r1, r2, r3 });
+  }
+
+  // ---------- 12–14. Закрытие до срока, отмена, смена режима, два дела ----------
+  {
+    const r = await ev(pg, () => {
+      const out = {};
+      const reset = () => { T.clean(); T.fresh(); for (const x of ownedEnterprises168()) if (x.status === 'active') closeEnterprise152(x.id); T.clean(); };
+      const past = (b, ev, i) => businessState254(b).cases.push({ id: b.id + '-past-' + ev, business: b.id, event: ev, tick: s.clock.ticks - 20, status: 'resolved', choiceIndex: i, entity: { status: 'completed' } });
+      // Закрытие дела до срока.
+      reset();
+      let b = T.open('leisure253', 'BZ004', 'Парус закр', 1, 'manager'); T.hush(b); T.month([b], 3); T.fresh(); T.clean(); past(b, 'E0107', 0);
+      let q = businessOffer254(b, 'E0107');
+      out.close = { before: q?.status }; closeEnterprise152(b.id); T.clean();
+      out.close.after = q?.status; out.close.ok = Number.isFinite(s.cash);
+      // Отмена (клиент умер) — «Отменено» в журнале.
+      reset();
+      b = T.open('rental253', 'BZ001', 'Прокат отм', 1, 'manager'); T.hush(b); T.month([b], 3); T.fresh(); T.clean();
+      q = businessOffer254(b, 'E0102'); out.cancel = { before: q?.status, how: q?.manager277c?.how };
+      const c = q?.customer && living(q.customer); if (c) c.alive = false;
+      T.hush(b); T.month([b], 1);
+      businessJournal254(b.id); out.cancel.after = q?.status; out.cancel.hint = T.buttons()[0]?.hint; T.clean();
+      // Смена режима «управляющий → сам» до итога.
+      reset();
+      b = T.open('leisure253', 'BZ004', 'Парус режим', 1, 'manager'); T.hush(b); T.month([b], 3); T.fresh(); T.clean(); past(b, 'E0107', 0);
+      q = businessOffer254(b, 'E0107'); b.mode263 = 'self';
+      const head = s.log[0]; T.hush(b); T.month([b], 2);
+      out.mode = { status: q?.status, mgr: !!q?.manager277c, logs: s.log.slice(0, Math.max(0, s.log.indexOf(head))).filter(e => /групп|мастер-класс|Решение/i.test(e.title)).length, receipts: businessState254(b).ledger.filter(x => x.case === q?.id && x.note === 'Оплата по делу').length };
+      // Два дела: вы ответили в одном («сам»), управляющий в другом решает так же по виду; карточки — каждая о своём.
+      reset();
+      const A = T.open('trade253', 'BZ002', 'Лавка А', 1, 'manager'), B = T.open('trade253', 'BZ005', 'Пластинки Б', 1, 'self');
+      T.hush(A); T.hush(B); T.month([A, B], 3); T.fresh(); T.clean();
+      const qB = businessOffer254(B, 'E0109'); out.two = { qB: qB?.status, commitB: !!qB && businessCommit254(qB.id, 2) }; T.clean();
+      s.clock.running = true;
+      const qA = businessOffer254(A, 'E0103'); out.two.qA = { status: qA?.status, idx: qA?.manager277c?.index, how: qA?.manager277c?.how, running: s.clock.running };
+      out.two.lastA = A.manager277c?.last?.case === qA?.id; out.two.lastB = !B.manager277c;
+      selectEnterprise168(A.id); enterpriseMenu152(); out.two.cardA = /Управляющий решил/.test(document.querySelector('#modal')?.innerText || ''); T.clean();
+      selectEnterprise168(B.id); enterpriseMenu152(); out.two.cardB = /Управляющий решил/.test(document.querySelector('#modal')?.innerText || ''); T.clean();
+      s.clock.running = false;
+      reset();
+      return out;
+    });
+    check(!r.error && r.close?.before === 'scheduled' && r.close.after === 'cancelled' && r.close.ok, 'закрытие дела до срока: решение управляющего отменено, без ошибок', r.close);
+    check(!r.error && r.cancel?.before === 'scheduled' && r.cancel.after === 'cancelled' && r.cancel.hint === 'Отменено', 'отменённое решение управляющего — «Отменено» в «Делах предприятия»', r.cancel);
+    check(!r.error && r.mode?.mgr && r.mode.status === 'resolved' && !r.mode.logs && r.mode.receipts <= 1, 'смена режима «управляющий → сам» до итога: итог один раз и без записи (решение было управляющего)', r.mode);
+    check(!r.error && r.two?.commitB && r.two.qA?.idx === 2 && r.two.qA.how === 'past' && r.two.qA.running === true && r.two.lastA && r.two.lastB && r.two.cardA && !r.two.cardB, 'два дела: ваш ответ в одном («Списать») — управляющий другого решает так же; карточки — каждая о своём', r.two);
   }
 
   // ---------- 8. Сохранение с делом и управляющим: обновление страницы ----------

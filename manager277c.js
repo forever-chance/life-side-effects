@@ -11,9 +11,9 @@
 // сотрудники, конкурент, проверки и прочее тяжёлое) — по-прежнему вам, окном или пунктом.
 //
 // Правило управляющего: если вы уже отвечали на такое событие (то же событие; иначе — тот же вид и то же действие),
-// он решает так же, если это сейчас возможно. Иначе — первый по порядку вариант без расходов со счёта дела и без смены
-// цен. Нет такого — событие ваше, как без управляющего (по таблице видов такого не бывает: у обычного вида всегда есть
-// бесплатный вариант, managerHandles277c это проверяет заранее).
+// он решает так же, если это сейчас возможно (даже если тот ответ стоил денег или урезал спрос). Иначе — первый по
+// порядку нейтральный вариант: без расходов со счёта дела и без урезания спроса или цены (managerNeutral277c). Нет
+// такого — управляющий ничего не меняет: событие закрывается так же, как раньше истекало без ответа (277c.1).
 // Деньги и последствия — только через те же функции, что вызывает подтверждение в окне (businessCommit254, дальше
 // businessApply254 в срок); случайных чисел — столько же, сколько при том же выборе в окне (выбор правила их не тратит).
 // Итог — в «Делах предприятия» («Управляющий решил: …») и строкой в карточке дела, а не в «Истории».
@@ -28,13 +28,16 @@ const managerNative277c=new Set(['hire','equipment','rent','rentAccept','branch'
 function manager277c(fn,...args){return fn(...args);}
 
 function managerOn277c(b){return !!b&&b.status==='active'&&b.mode263==='manager';}
-// Бесплатный вариант по шаблону события (без счёта дела): есть ли у события что выбрать без расходов и без смены цен.
-function managerFreeOp277c(p){return !!p&&!managerNative277c.has(p.op)&&!(p.cost>0)&&!['price','refund','return'].includes(p.op);}
+// /* 277c.1 */ Нейтральный вариант — без расходов со счёта дела и без того, что businessApply254 делает со спросом и
+// ценой: «reduce» (спрос и расходы ×0,85 на 3 мес.), «loss» и «ignore» (спрос ×0,8), «recover» (при неудаче спрос ×0,9),
+// «discount» (цена ×0,94), «price» (цены дела выше навсегда), «refund» (компенсация со счёта).
+const managerCostly277c=new Set(['reduce','loss','ignore','recover','discount','price','refund']);
+function managerNeutral277c(p){return !!p&&!managerNative277c.has(p.op)&&!(p.cost>0)&&!managerCostly277c.has(p.op);}
+// Обычное событие при управляющем — всегда его: решает вариантом или пропускает (как истёкшее без ответа).
 function managerHandles277c(b,e){
  if(!managerOn277c(b)||!e||typeof managerKinds277c==='undefined'||!managerKinds277c.has(e.kind))return false;
  try{if(freqTable277.business254.heavy(e))return false;}catch(x){}
- const probe={event:e.id,unit:1000,salesBacking:0,costBacking:0};
- return e.choices.some((c,i)=>managerFreeOp277c(businessPlan254(b,probe,i)));
+ return true;
 }
 // Источник частоты для businessMonth254 (business-events254.js): обычное событие дела при управляющем — свой.
 function managerSource277c(b,e){try{return managerHandles277c(b,e)?'manager277c':'business254';}catch(x){return 'business254';}}
@@ -57,10 +60,12 @@ function managerPick277c(b,q){
  const plan=i=>{const p=businessPlan254(b,q,i);return p&&!managerNative277c.has(p.op)&&!businessWhy254(b,q,p)?p:null;};
  const past=managerPast277c(q);
  if(past){
-  const i=past.event===q.event?past.index:e.choices.findIndex((c,j)=>past.op&&businessPlan254(b,q,j)?.op===past.op);
+  /* 277c.1: по виду — сначала тот же номер, если действие на нём то же (у урожая «Защита» и «Изменить закупки» —
+     обе protect, у погоды «Перенос» и «Альтернативный маршрут» — обе reschedule) */
+  const j=past.index,i=past.event===q.event?j:past.op&&businessPlan254(b,q,j)?.op===past.op?j:e.choices.findIndex((c,k)=>past.op&&businessPlan254(b,q,k)?.op===past.op);
   if(i>=0&&plan(i))return {index:i,how:'past'};
  }
- for(let i=0;i<e.choices.length;i++){const p=plan(i);if(p&&!(p.cost>0)&&!['price','refund'].includes(p.op))return {index:i,how:'free'};}
+ for(let i=0;i<e.choices.length;i++){if(managerNeutral277c(plan(i)))return {index:i,how:'free'};}
  return null;
 }
 
@@ -73,9 +78,10 @@ businessOffer254=function(b,event,...args){
   const q=manager277cBase.offer.call(this,b,event,...args);
   if(!q)return q;
   const pick=managerPick277c(b,q);
-  if(!pick)return q; // решать вам — окно и пункт, как без управляющего
-  q.manager277c={tick:s.clock.ticks,index:pick.index,how:pick.how};
-  if(!businessCommit254(q.id,pick.index)){delete q.manager277c;return q;}
+  q.manager277c=pick?{tick:s.clock.ticks,index:pick.index,how:pick.how}:{tick:s.clock.ticks,how:'skip'};
+  /* 277c.1: нейтрального варианта нет и вы так не отвечали — управляющий ничего не меняет: событие закрывается так же,
+     как раньше истекало без ответа (businessMonth254: только статус expired, ни денег, ни модификаторов) */
+  if(!pick||!businessCommit254(q.id,pick.index)){q.manager277c={tick:s.clock.ticks,how:'skip'};q.status='expired';q.entity.status='expired';}
   (b.manager277c??={}).last={tick:s.clock.ticks,case:q.id};
   if(s.clock)s.clock.running=run; // offer останавливает время ради окна; окна нет
   return q;
@@ -101,12 +107,14 @@ enterpriseLocationMonth168=function(b,...args){
 
 // ---------- Где виден итог ----------
 function managerChoice277c(q){const e=businessIndex254[q?.event];return e?.choices[q.manager277c?.index]?.label||'';}
+// Что сделал управляющий — для журнала и карточки.
+function managerDid277c(q){return q?.manager277c?.how==='skip'?'Управляющий не стал ничего менять':'Управляющий решил: «'+managerChoice277c(q)+'»';}
 // Карточка дела: решения управляющего за последние три месяца.
 function managerLine277c(b){
  if(!managerOn277c(b)||!b.manager277c)return '';
  const t=s.clock.ticks,m=b.manager277c,parts=[];
  const q=m.last&&(b.cases254?.cases||[]).find(c=>c.id===m.last.case);
- if(q?.manager277c&&t-q.manager277c.tick<=3)parts.push(businessIndex254[q.event].title+' — «'+managerChoice277c(q)+'»');
+ if(q?.manager277c&&q.status!=='cancelled'&&t-q.manager277c.tick<=3)parts.push(q.manager277c.how==='skip'?businessIndex254[q.event].title+' — ничего не менял':businessIndex254[q.event].title+' — «'+managerChoice277c(q)+'»');
  if(m.report&&t-m.report.tick<=3)parts.push('отчёт по фильмам — сеансы как были');
  return parts.length?' Управляющий решил: '+parts.join('; ')+'.':'';
 }
@@ -128,10 +136,12 @@ businessJournal254=function(id,...args){
   show=showBase;
   const out=(opts||[]).map((o,i)=>{
    const q=list[i];if(!o||!q?.manager277c)return o;
-   const e=businessIndex254[q.event],label=managerChoice277c(q);
+   const e=businessIndex254[q.event],did=managerDid277c(q);
    const due=q.status==='scheduled'&&typeof inMonth273==='function'?'итог — '+inMonth273(q.due):'';
-   return {...o,hint:'Управляющий решил: «'+label+'»'+(due?' · '+due:''),
-    fn:()=>show(e.title,'Управляющий решил: «'+label+'».'+(q.status==='scheduled'?(due?' '+due[0].toUpperCase()+due.slice(1)+'.':''):q.result?' '+q.result:''),
+   /* 277c.1: отменённое (дело закрыто, человек ушёл) — «Отменено», как у вашего */
+   const hint=q.status==='cancelled'?'Отменено':did+(due?' · '+due:'');
+   return {...o,hint,
+    fn:()=>show(e.title,did+'.'+(q.status==='scheduled'?(due?' '+due[0].toUpperCase()+due.slice(1)+'.':''):q.result?' '+q.result:''),
      [{label:'Назад',fn:()=>businessJournal254(id)}])};
   });
   return showBase.call(this,title,text,out,...rest);
