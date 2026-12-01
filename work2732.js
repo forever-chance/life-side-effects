@@ -171,7 +171,7 @@ function patchOpt2732(o,r,back){
  if(l==='Повышение в должности'&&!o.disabled){const n=promotion178(j,c),e=careerChance18('promotion');
   return {...o,hint:(n?jobTitle270(n.title)+' · '+money(n.salary/12)+'/мес. · ':'')+'шанс '+pct273(e.probability)+' · '+raise2732.months+' мес. · '+raise2732.hours+' ч/нед.'};}
  if(l==='Обучение за счёт работодателя'&&!o.disabled)return {...o,hint:'шанс '+pct273(careerChance18('training').probability)+' · потом '+training2732.months+' мес. по '+training2732.hours+' ч/нед., платит компания'};
- if(l==='Изменить рабочие часы')return {...o,hint:'сейчас '+(s.workHours??40)+' ч/нед.'};
+ if(l==='Изменить рабочие часы')return {...o,hint:'сейчас '+jobHours27516()};
  if(l==='Внутренние вакансии и перевод')return {...o,fn:()=>withShow2732(o.fn,internalPatch2732)};
  if(l==='История изменений')return {...o,fn:()=>withShow2732(o.fn,historyPatch2732)};
  if(l==='Обсудить карьерные перспективы')return {...o,fn:()=>withShow2732(o.fn,prospectsPatch2732)};
@@ -187,7 +187,7 @@ function employerBuild2732(ctx,hubOnly){
  const j=s.job,c=company18(),r=raiseInfo2732(),offer=offers2732()[0],talk=talk2732();
  const card={rows:[],need:[],more:[],main:[],foot:[foot273]};
  let minutes=0;try{minutes=j.format==='remote'?0:Math.round(commuteMinutes()||0);}catch(e){}
- card.sub=[(s.workHours??40)+' ч/нед.',typeof jobFormatNow270==='function'?jobFormatNow270(j):'',minutes>0?minutes+' мин дороги':'',months2732(c.months)].filter(Boolean).join(' · ');
+ card.sub=[jobHours27516(),typeof jobFormatNow270==='function'?jobFormatNow270(j):'',minutes>0?minutes+' мин дороги':'',months2732(c.months)].filter(Boolean).join(' · ');
  if(offer)card.status={text:'Предложение руководителя: '+offerName2732(offer)+' · ответить '+untilMonth273(offer.expires),tone:'wait'};
  else if(talk)card.status={text:talk.text,tone:'wait'};
  // Рядом с предложением нынешняя зарплата подписана «Сейчас»: «Получите» читалось бы как то, что дадут.
@@ -380,7 +380,7 @@ function workCard2732(sec){
  html+='<div class="title2732">'+esc(jobTitle270(j.title))+'</div>';
  // Строка под названием, одна на всё: работодатель, формат, часы и дорога («20 мин дороги», как в окне работодателя),
  // чтобы главная кнопка поднялась к первому экрану телефона.
- const sub=line?line.innerHTML.replace(/^([^<]*?) · (\d+ ч\/нед\.)/,(m,a,h)=>a+' · '+esc(typeof jobFormatNow270==='function'?jobFormatNow270(j):'')+' · '+h)
+ const sub=line?line.innerHTML.replace(/^([^<]*?) · (\d+ ч\/нед\.)/,(m,a,h)=>a+' · '+esc(typeof jobFormatNow270==='function'?jobFormatNow270(j):'')+' · '+esc(jobHours27516()/* 275.16: часы и дорога недели */))
   .replace(/<br>Дорога до работы: (в среднем )?(\d+) мин\. в одну сторону/,(m,avg,n)=>' · '+(avg||'')+n+' мин дороги'):'';
  if(sub)html+='<p class="sub2732">'+sub+'</p>';
  const offerPay=offer&&offer.kind!=='conditions21'&&Number.isFinite(offer.salary);

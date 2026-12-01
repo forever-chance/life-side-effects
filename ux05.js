@@ -19,7 +19,7 @@ function bioRows(){const parents=s.people.filter(p=>['Мать','Отец'].incl
    ...(children.length?['Дети: '+children.map(p=>p.name+(p.alive?'':' — умер'+(p.gender==='f'?'ла':''))).join(', ')]:[]),
    'Умершие близкие остаются в истории отношений'].join('. ')+'.'],
  ['education','Образование',education,(s.studyTrack?'Сейчас: '+careerBy(s.studyTrack.id).title+'. ':'')+education],
- ['work','Профессия',s.job?.title||'Нет текущей работы',s.job?`${s.job.title}. ${money(s.job.salary)}/год · ${s.workHours||40} ч/нед.`:'Текущая работа в сохранении отсутствует.']];}
+ ['work','Профессия',s.job?jobTitle27516(s.job.title)+' — '+jobHours27516():'Нет текущей работы',s.job?`${jobTitle27516(s.job.title)}. ${money(s.job.salary)}/год · ${jobHours27516()}`:'Текущая работа в сохранении отсутствует.']];}
 function bioDetail(id){const row=bioRows().find(r=>r[0]===id);if(row)show(row[1],row[2]+'\n\n'+row[3],[{label:'Понятно',fn:()=>{}}])}
 function profileVitals188(){
  const income=s.dead?0:s.age>=18?monthlyBudget().income:s.job?.salary/12||0;
