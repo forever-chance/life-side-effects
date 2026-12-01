@@ -11,7 +11,7 @@
 // • экономика — театральная: себестоимость около 16% (не кинопрокатные 47%), цены от индекса страны, все числа конечны;
 // • театр в 4 странах (Канада, Россия, Япония, Марокко — из поздних 11) живёт 24 полных месяца игры (advanceMonth):
 //   нет NaN в истории дела и деньгах, выручка и расходы в разумных пределах, статус bzStatus272 — из известных уровней;
-// • ошибок на странице нет.
+// • ошибок на странице нет; файлы подключены по порядку и есть в офлайн-кэше.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -188,6 +188,15 @@ async function life(pg, country, age = '18') {
   }
 
   await browser.close();
+  // ---------- 3. Подключение и офлайн ----------
+  if (!BASE) {
+    const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
+    check('офлайн: оба файла в offline-assets.json, кэш поднят', ['business27528-data.js', 'fixes27528.js'].every(f => assets.includes(f)) && /'life-offline-27[5-9][.\da-z]*'/.test(worker.split('\n')[2] || ''));
+    const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), at = f => order.indexOf(f);
+    check('index.html: данные сразу после business-catalog253.js, fixes27528.js перед windows273.js, ?v=275.28',
+      at('business27528-data.js') === at('business-catalog253.js') + 1 && at('fixes27528.js') > 0 && at('fixes27528.js') < at('windows273.js') &&
+      /business27528-data\.js\?v=275\.28/.test(INDEX) && /fixes27528\.js\?v=275\.28/.test(INDEX) && /org271-data\.js\?v=275\.28/.test(INDEX));
+  }
   console.log(`\n${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
 })();
