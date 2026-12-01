@@ -31,16 +31,7 @@ function jobFormatNow270(j){
 }
 // Часы уже есть в строке под заголовком, в названии они лишние (и у текущей работы устаревают после смены графика).
 function jobTitle270(title){return String(title||'').replace(/\s*·\s*\d+\s*ч\/нед\.\s*$/,'');}
-/* 275.16: помощники названия должности и часов — здесь, чтобы старые экраны (ux05, dossier87, work2732 …) не зависели от fixes27516.js.
-   Хвост « · N ч/нед.» срезается только на экране, сохранённое название не меняется. Часы — те же q.work и q.road, что в строке «Работа» недели 276. */
-const TAIL27516=/\s*·\s*\d+([.,]\d+)?\s*ч\/нед\.?\s*$/;
-function jobTitle27516(t){return String(t==null?'':t).replace(TAIL27516,'');}
-function jobHours27516(){
- if(typeof s==='undefined'||!s||!s.job)return '';
- let q=null;try{q=schedule23();}catch(e){}
- const w=q&&Number.isFinite(q.work)?q.work:(s.workHours??40),r=q&&Number.isFinite(q.road)?q.road:0;
- return Math.round(w)+' ч/нед.'+(Math.round(r)>=1?' + дорога '+Math.round(r)+' ч':'');
-}
+/* 275.16.1: TAIL27516, jobTitle27516, jobHours27516 переехали в game.js — saves.js восстанавливает жизнь и рисует экран раньше этого файла. */
 function vacancyPay270(v){return localAmount16(v.salary,v.country);}
 function jobHead270(title,pay,format){return jobTitle270(title)+' · '+money(pay)+'/год · '+format;}
 function jobHeadHTML270(title,pay,format){
