@@ -130,7 +130,7 @@ const windowCooldown277={teen:0};
 const thought277={gap:{rare:3,normal:2,frequent:2},chance:.5,cap:.9,life:[1,2],tempt:[3,4],
  own:{tempt:0,habit:24,grandchild:8,child:6,parent:8,friend:12,anniversary:12,debt:12,firstPay:999,lonely:24,travel:12,
   hobby:12,language:6,district:12,career:18,business:24,distance:6,pet:6},
- auto:{base:.07,had:2.5,company:1.3,cap:.3}};
+ auto:{base:.05,had:2.5,company:1.3,cap:.3}};
 
 // ---------- Записи «Истории» ----------
 // Правила по порядку, первое совпавшее решает. Поля условия:
