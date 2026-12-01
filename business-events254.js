@@ -201,7 +201,7 @@ function businessFund254(id,amount,token){
 function businessJournal254(id){
  const b=businessFind254(id);if(!b)return;const st=businessState254(b);
  show('Дела предприятия',b.title+' · '+st.receivables.filter(r=>r.status==='overdue').length+' неоплаченных счетов',[
-  ...st.cases.slice(-20).reverse().map(q=>({label:businessIndex254[q.event].title,hint:({offered:'Нужен ответ',scheduled:'В работе до месяца '+q.due,resolved:'Решение выполнено',expired:'Срок ответа истёк',cancelled:'Отменено',saleProposal:'Предложение о покупке'})[q.status]||q.status,fn:()=>businessActive254(b,q)||q.status==='saleProposal'?businessOpen254(q.id):show(businessIndex254[q.event].title,q.result||'Дело '+q.entity.status,[{label:'Назад',fn:()=>businessJournal254(id)}])})),
+  ...st.cases.slice(-20).reverse().map(q=>({label:businessIndex254[q.event].title,hint:({offered:'Нужен ответ',scheduled:'В работе до '+month273(q.due,monthOf273)/* 275.26: дата */,resolved:'Решение выполнено',expired:'Срок ответа истёк',cancelled:'Отменено',saleProposal:'Предложение о покупке'})[q.status]||q.status,fn:()=>businessActive254(b,q)||q.status==='saleProposal'?businessOpen254(q.id):show(businessIndex254[q.event].title,q.result||'Дело '+q.entity.status,[{label:'Назад',fn:()=>businessJournal254(id)}])})),
   {label:'Пополнить счёт предприятия',fn:()=>businessFunding254(id)},
   {label:'Операции по счёту',fn:()=>show('Операции по делам',st.ledger.slice(-30).map(r=>r.note+' · '+money(r.amount*fxRate86(b.country))).join('\n')||'Пока нет операций.',[{label:'Назад',fn:()=>businessJournal254(id)}])},
   {label:'Назад',fn:enterpriseMenu152}

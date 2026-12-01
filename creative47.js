@@ -144,7 +144,7 @@ function creativeTrackMenu47(track){
  show(trackNames46[track],'Навык '+Math.round(profileScore46(track))+'/100 · закончено работ: '+p.count+' · качество лучших трёх: '+Math.round(p.quality)+'/100. Своя работа занимает 3 месяца и 4 ч/нед.; перегрузка замедляет её.',[
   {label:'Создать работу для портфолио',hidden:s.age<16,disabled:s.age<16||creativeTasks47().length>=3,fn:()=>sampleWork47(track)},
   {label:'Заказы и кастинги этого профиля',fn:()=>show('Предложения · '+trackNames46[track],'Подборка обновляется раз в три месяца. Первая ступень доступна без готового портфолио; более крупные проекты требуют законченных работ.',creativeMarket47(track).map(o=>({label:o.title+' · '+money(o.fee),hint:(o.clientId50&&s.clients50?.clients[o.clientId50]?s.clients50.clients[o.clientId50].name+' · ':'')+o.duration+' мес. · '+o.hours+' ч/нед.',fn:()=>offerMenu47(o.id)})))},
-  ...p.works.map(w=>({label:w.title+' · '+Math.round(w.quality)+'/100',hint:w.kind==='paid'?'Выполненный заказ':w.kind==='book'?'Законченная рукопись':'Самостоятельная работа',fn:()=>show(w.title,'Профиль: '+trackNames46[w.track]+'. Качество '+Math.round(w.quality)+'/100. Завершено в месяце '+w.tick+'.')})),
+  ...p.works.map(w=>({label:w.title+' · '+Math.round(w.quality)+'/100',hint:w.kind==='paid'?'Выполненный заказ':w.kind==='book'?'Законченная рукопись':'Самостоятельная работа',fn:()=>show(w.title,'Профиль: '+trackNames46[w.track]+'. Качество '+Math.round(w.quality)+'/100. Завершено: '+month273(w.tick,{})+'.'/* 275.26: дата */)})),
   {label:'Обучение и практика',fn:()=>profileEducation46(track)}
  ]);
 }
