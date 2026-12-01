@@ -228,9 +228,9 @@ function recordClass277(title,tag,major,ctx=[],ref=null){
 // источник, и её ищут по заголовку.
 const declineTexts277={
  social49:(q,p)=>[String(q.title).split(' · ')[0]+': в этот раз '+p.name+' без вас.','Вы отказались · '+p.name],
- occasion54:(q,p)=>[{funeral:'Прощание прошло без вас.',wedding:'Свадьба прошла без вас.',premiere:'Премьера прошла без вас.'}[q.kind]||
+ occasion54:(q,p)=>q.support27523?null/* 275.23: пришли поддержать по желанию — «не пришли» не пишется */:[{funeral:'Прощание прошло без вас.',wedding:'Свадьба прошла без вас.',premiere:'Премьера прошла без вас.'}[q.kind]||
   (String(q.title).split(' · ')[0]+': '+p.name+(p.gender==='f'?' отмечала':' отмечал')+' без вас.'),'Вы не пришли · '+p.name],
- travel53:(q,p)=>typeof declineTrip27521==='function'?declineTrip27521(q,p):['Вы отказались от поездки.','Поездка без вас · '+p.name] /* 275.21: место, кто звал, «вы отказались» только по вашему отказу (fixes27521.js) */
+ travel53:(q,p)=>q.funeral27523&&typeof declineFuneral27523==='function'?declineFuneral27523(q,p) /* 275.23: прощание — не «поездка» */:typeof declineTrip27521==='function'?declineTrip27521(q,p):['Вы отказались от поездки.','Поездка без вас · '+p.name] /* 275.21: место, кто звал, «вы отказались» только по вашему отказу (fixes27521.js) */
 };
 
 // ---------- Зарисовки: свежие тексты ----------
