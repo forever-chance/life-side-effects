@@ -79,12 +79,14 @@ async function helpers(pg) {
       const q0 = s.pending.length; thoughtMonth2771();
       out.cur = __T()?.cur?.src || null; out.running = s.clock.running; out.pending = s.pending.length - q0; out.modal = $('#modal').open;
       const items = decisionItems24(); out.idx = items.findIndex(i => i.ref.kind === 'thought2771'); out.n = items.length;
+      const w = typeof waitingItems270 === 'function' ? waitingItems270() : []; out.strip = w.findIndex(i => i.ref.kind === 'thought2771'); out.stripN = w.length;
       out.title = items[out.idx]?.title || ''; out.note = items[out.idx]?.note || '';
       s.clock.running = false;
       return out;
     });
     check(a.cur && a.running === true && a.pending === 0 && !a.modal, 'мысль не останавливает время и не встаёт в очередь окон', a);
-    check(a.idx >= 0 && a.idx <= 2 && /^«.+»$/.test(a.title) && a.note === 'Мысль', 'мысль — пункт «Ожидают ответа» в «ёлочках», не ниже третьей строки', a);
+    check(a.idx >= 0 && a.idx === a.n - 1 && /^«.+»$/.test(a.title) && a.note === 'Мысль', 'мысль — пункт «Ожидают ответа» в «ёлочках», после всех настоящих решений', a);
+    check(a.strip === a.stripN - 1, 'верхняя полоса: мысль — только когда больше ничего не ждёт (последней)', a);
 
     // 2. Бюджет: не чаще раза в 2 месяца («спокойно» — 3), одна за раз, живёт 1–2 месяца
     const b = await ev(pg, () => {
@@ -149,7 +151,7 @@ async function helpers(pg) {
       if (typeof openThought2771 !== 'function') return {};
       const out = {}, calls = [];
       const spy = n => { const f = window[n]; window[n] = function (...a) { calls.push(n + (typeof a[0] === 'string' ? ':' + a[0] : '')); return f.apply(this, a); }; return () => { window[n] = f; }; };
-      const undo = ['meetingsMenu53', 'personDetail', 'petDetails', 'petMenu', 'enterpriseSpecialtyMenu153', 'householdMenu54', 'housingSearch41', 'useHabit78', 'habitDetail78', 'launchAction24'].map(spy);
+      const undo = ['trainingMenu68', 'meetingsMenu53', 'personDetail', 'petDetails', 'petMenu', 'enterpriseSpecialtyMenu153', 'householdMenu54', 'housingSearch41', 'useHabit78', 'habitDetail78', 'launchAction24'].map(spy);
       const t = s.clock.ticks, st = thoughts2771();
       const friend = s.people.find(p => p.role === 'Друг' && p.alive), partner = currentPartner();
       const run = (th, pick = 0) => {
@@ -172,15 +174,16 @@ async function helpers(pg) {
       out.pet1 = run({ src: 'pet', petId: 'pet-2771' }, 1);
       out.biz = run({ src: 'business', type: 'farm253', bz: 'x' });
       const area = s.housing.area === 'center' ? 'suburb' : 'center';
-      out.dist = run({ src: 'district', op: 'rent', area }); out.view = typeof view27525 !== 'undefined' && view27525 ? view27525.area : null; out.area = area;
-      out.career = run({ src: 'career', prof: 'doctor', req: 'bachelor' });
-      out.debt = run({ src: 'debt', act: 'finance32' });
+      out.dist = run({ src: 'district', op: 'rent', area, hk: s.thoughts2771?.home?.k }); out.view = typeof view27525 !== 'undefined' && view27525 ? view27525.area : null; out.area = area;
+      out.career = run({ src: 'career', prof: 'cook16', req: 'vocational', job: s.job?.professionId });
+      out.careerTitle = out.career.after;
+      const cash = s.cash; s.cash = -100; out.debt = run({ src: 'debt', act: 'finance32' }); s.cash = cash;
       const hs = habits78(); hs.drink.strength = 4; delete hs.drink.mode;
       out.habit = run({ src: 'habit', kind: 'drink' }); out.mode = hs.drink.mode;
-      out.wave = run({ src: 'lonely' }, 1); out.waveLabel = out.wave.labels[1];
+      out.wave = run({ src: 'hobby' }, 1); out.waveLabel = out.wave.labels[1];
       // «×» в списке: мысль уходит, тема молчит 3 месяца.
-      st.n++; st.cur = { id: 'x' + st.n, t, exp: t + 2, text: 'Тест.', src: 'travel' };
-      out.x = quickDismiss59('thought2771', st.cur.id); out.xLeft = !!st.cur; out.xMute = (notices59().snoozed['thought2771:travel'] || 0) - t;
+      st.n++; st.cur = { id: 'x' + st.n, t, exp: t + 2, text: 'Тест.', src: 'pet', petId: 'pet-2771' };
+      out.x = quickDismiss59('thought2771', st.cur.id); out.xLeft = !!st.cur; out.xMute = (notices59().snoozed['thought2771:pet'] || 0) - t;
       undo.forEach(f => f());
       return out;
     });
@@ -190,11 +193,25 @@ async function helpers(pg) {
     check(d.pet0?.calls?.includes('petDetails:pet-2771') && d.pet1?.calls?.includes('petMenu') && d.pet0.labels[0] === 'Вспомнить' && d.pet1.labels[1] === 'Подумать о новом питомце', 'умерший питомец → «Вспомнить» (карточка) и «Подумать о новом питомце»', { a: d.pet0, b: d.pet1 });
     check(d.biz?.calls?.includes('enterpriseSpecialtyMenu153:farm253'), 'своё дело → «Фермы и винодельни» каталога', d.biz);
     check(d.dist?.calls?.includes('housingSearch41:rent') && d.view === d.area, '«Посмотреть жильё в других районах» → объявления с другим районом', { r: d.dist, view: d.view, area: d.area });
-    check(d.career?.calls?.includes('launchAction24:admission58') && d.career.labels.includes('Посмотреть вакансии'), '«а может, стать врачом» → поступление и вакансии', d.career);
+    check(d.career?.calls?.includes('trainingMenu68:cook16') && /Повар/.test(d.careerTitle || '') && d.career.labels.includes('Посмотреть вакансии'), '«а может, стать поваром» → «Где учиться · Повар» и вакансии', d);
     check(d.debt?.calls?.includes('launchAction24:finance32'), 'долги → «Деньги, долги и счета»', d.debt);
     check(d.habit?.labels?.[0] === 'Бросить' && d.mode === 'pause' && d.habit.calls.includes('habitDetail78:drink'), '«Мдаа…» → «Бросить»: пауза и окно привычки', { r: d.habit, mode: d.mode });
     check(d.waveLabel === 'Отмахнуться' && !d.wave?.left, '«Отмахнуться» — мысль уходит', d.wave);
     check(d.x === true && !d.xLeft && d.xMute === 3, '«×» — мысль уходит, тема молчит 3 месяца', d);
+
+    // 4б. Мысль о человеке в его карточке — не просьба
+    const ak = await ev(pg, () => {
+      if (typeof thoughts2771 !== 'function') return {};
+      const st = thoughts2771(), f = s.people.find(p => p.role === 'Друг' && p.alive), t = s.clock.ticks;
+      st.n++; st.cur = { id: 'ask' + st.n, src: 'friend', pid: f.id, t, exp: t + 2, seen: t, text: 'Тест.' };
+      const out = { inList: decisionItems24().some(i => i.ref.kind === 'thought2771'), asks: asks2731(f).length };
+      const c0 = st.cur; st.cur = null; out.asks0 = asks2731(f).length; st.cur = c0; // просьбы самого человека — как были
+      // Связались с человеком — мысль уходит сама.
+      f.contactTick05 = t + 1; s.clock.ticks++; out.gone = !current2771(); s.clock.ticks--; f.contactTick05 = t - 30;
+      st.cur = null; return out;
+    });
+    check(ak.inList && ak.asks === ak.asks0, 'мысль о человеке — не «Ждёт вашего ответа» в его карточке', ak);
+    check(ak.gone, 'условие ушло (связались с человеком) — мысль снимается', ak);
 
     // 5. Случайные числа игры не тратятся
     const r = await ev(pg, () => {
@@ -263,7 +280,7 @@ async function helpers(pg) {
       return out;
     });
     check(w.shown && w.hidden, 'карточка: «Давно хочет пожить в другой стране» при доверии от 50, ниже — нет', w);
-    check(w.changes && w.changes.length >= 1 && w.changes.length <= 8 && w.gap >= 36 && w.fresh, 'желание меняется изредка (не чаще раза в 3 года), новое — «С недавних пор»', w);
+    check(w.changes && w.changes.length === 0 && w.fresh, 'желание само не меняется (до решения владелицы), сменившееся — «с недавних пор»', w);
 
     // 3б. До 14 лет мыслей нет
     const kid = await ev(pg, () => {

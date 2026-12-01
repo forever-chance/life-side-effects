@@ -36,14 +36,18 @@ function thoughts2771(){
   // Старое сохранение: питомцы, которых уже нет, — давно (мысль о них не придёт); первая работа — только у тех,
   // у кого её ещё не было; переезд и «без пары» считаются с этого месяца.
   for(const p of s.pets||[])if(p&&!p.alive&&p.died2771==null)p.died2771=-9999;
-  s.thoughts2771={v:1,cur:null,last:-99,n:0,own:{},hard:0,tempt:-99,jobless:null,single:null,
-   arrived:{c:s.country,t},home:null,habit:{},first:(s.job||s.age>=25)?-1:null,since:t,mt:null,
+  // Дети, которые уже живут отдельно, уехали «давно»: «на новом месте» о них не скажется.
+  const away={};for(const p of s.people||[])if(p?.alive&&childRoles2771.includes(p.role)&&p.age>=17&&far2771(p))away[p.id]=-9999;
+  s.thoughts2771={v:1,cur:null,last:-99,n:0,own:{},hard:0,tempt:-99,jobless:null,single:null,tired:null,away,
+   arrived:{c:s.country,t},home:null,habit:{},first:(s.job||jobsBefore2771())?-1:null,since:t,mt:null,
    st:{shown:0,acted:0,gone:0,auto:0,waved:0}};
  }
  const st=s.thoughts2771;
  st.own??={};st.habit??={};st.st??={shown:0,acted:0,gone:0,auto:0,waved:0};
  return st;
 }
+// Работ раньше не было вовсе: ни нынешней, ни прежних (path16().experience.employment — закончившиеся места).
+function jobsBefore2771(){try{return (path16()?.experience?.employment||[]).length>0;}catch(e){return false;}}
 function tempoKey2771(){const f=s?.catalog245?.frequency;return ['rare','normal','frequent'].includes(f)?f:'normal';}
 function she2771(){return s?.gender==='f';}
 function fill2771(text,o={}){
@@ -74,21 +78,21 @@ function action2771(id){
 function why2771(id){const a=action2771(id);return !a?'Сейчас недоступно':a.reason||'';}
 function launch2771(id){if(typeof launchAction24==='function')launchAction24(id);}
 
-// Утрата близкого — семья (родители, партнёр, дети, братья и сёстры, бабушки и дедушки, супруг) или близость от 70;
-// дальняя родня из древа (двоюродные, тёти) тяжёлым периодом не считается.
-const closeRoles2771=['Мать','Отец','Партнер','Ребенок','Сын','Дочь','Брат','Сестра','Бабушка','Дедушка'];
-function close2771(p){return closeRoles2771.includes(p?.role)||!!p?.married&&p.role!=='Друг'||(p?.bond||0)>=70;}
+// Утрата близкого — семья (родители, партнёр, дети, братья и сёстры, супруг), бабушка и дедушка — при близости от 50,
+// остальные — от 70; дальняя родня из древа (двоюродные, тёти) без близости тяжёлым периодом не считается.
+const closeRoles2771=['Мать','Отец','Партнер','Ребенок','Сын','Дочь','Брат','Сестра'];
+function close2771(p){return closeRoles2771.includes(p?.role)||!!p?.married&&p.role!=='Друг'||['Бабушка','Дедушка'].includes(p?.role)&&(p.bond||0)>=50||(p?.bond||0)>=70;}
 // ---------- Тяжёлый период ----------
 // Тяжёлый период — то, что случилось, а не фон: настроение упало (за три месяца на 25 и ниже 40), утрата близкого
 // за полгода, расставание за полгода, без работы от 3 до 18 месяцев, неоплаченные счета или минус — первый год,
-// усталость от 85. Постоянно низкое настроение само по себе причиной не считается: у многих жизней оно годами у нуля,
+// усталость от 85 — первые полгода подряд (у тех, кто годами перегружен, это уже фон). Постоянно низкое настроение само по себе причиной не считается: у многих жизней оно годами у нуля,
 // и тогда тяжёлым был бы каждый месяц. Тяжёлый месяц для соблазна — две причины или одна второй месяц подряд (st.hard).
 function hard2771(){
  const st=thoughts2771(),t=tick2771(),why=[];
  if(!s||s.dead)return why;
  const moods=st.moods||[];
  if(s.mood<40&&moods.length&&Math.max(...moods)-s.mood>=25)why.push('mood');
- if((s.clock?.fatigue??0)>=85)why.push('tired');
+ if(st.tired!=null&&t-st.tired<6)why.push('tired');
  if((s.people||[]).some(p=>!p.alive&&p.died54&&t-p.died54.tick>=0&&t-p.died54.tick<6&&close2771(p)))why.push('loss');
  if(st.breakup!=null&&t-st.breakup<6)why.push('breakup');
  if(st.jobless!=null&&t-st.jobless>=3&&t-st.jobless<18)why.push('jobless');
@@ -135,34 +139,34 @@ function candidateList2771(){
   if(p.alive){
    const since=t-contact2771(p);
    if(adult&&s.age>=45&&['Внук','Внучка'].includes(p.role)&&!home2771(p)&&since>=4&&(far2771(p)||since>=12))
-    add('grandchild',p.id,1,()=>({text:text2771('grandchild',p.id+'|'+t,{p}),pid:p.id}));
+    add('grandchild',p.id,1,()=>({text:text2771(p.age<18?'grandchildYoung':'grandchild',p.id+'|'+t,{p}),pid:p.id,seen:t}));
    if(adult&&childRoles2771.includes(p.role)&&p.age>=17&&!home2771(p)&&far2771(p)&&since>=4){
-    const studying=!!p.bio27?.study;
-    add('child',p.id,1,()=>({text:text2771(studying?'childStudy':'child',p.id+'|'+t,{p}),pid:p.id}));
+    // «На новом месте» — первые два года после отъезда; учёба — пока учится.
+    const studying=!!p.bio27?.study,fresh=t-(st.away?.[p.id]??-9999)<24;
+    add('child',p.id,1,()=>({text:text2771(studying?'childStudy':fresh?'child':'childAway',p.id+'|'+t,{p}),pid:p.id,seen:t}));
    }
    if(adult&&['Мать','Отец'].includes(p.role)&&p.age>=70&&!home2771(p)&&!['parents','host'].includes(s.housing?.mode)&&since>=(far2771(p)?4:6))
-    add('parent',p.id,1,()=>({text:text2771(p.role==='Мать'?'mother':'father',p.id+'|'+t,{p,X:far2771(p)?'съездить':'зайти'}),pid:p.id}));
+    add('parent',p.id,1,()=>({text:text2771(p.role==='Мать'?'mother':'father',p.id+'|'+t,{p,X:far2771(p)?'съездить':'зайти'}),pid:p.id,seen:t}));
    if(s.age>=14&&p.role==='Друг'&&(p.bond||0)>=50&&since>=12&&!(typeof archived27527==='function'&&archived27527(p)))
-    add('friend',p.id,1,()=>({text:text2771('friend',p.id+'|'+t,{p}),pid:p.id}));
+    add('friend',p.id,1,()=>({text:text2771('friend',p.id+'|'+t,{p}),pid:p.id,seen:t}));
   }else if(s.age>=14&&p.died54&&Number.isFinite(p.died54.tick)){
    const m=t-p.died54.tick,n=m/12;
-   if(m>0&&m%12===0&&n<=30&&(relative2771(p)||(p.bond||0)>=70)){
-    let G='';try{G=typeof kinGenitive2757==='function'?kinGenitive2757(kinLabel2757(p)):'';}catch(e){G='';}
+   if(m>0&&m%12===0&&n<=30&&(close2771(p)||relative2771(p)&&(p.bond||0)>=50)){
+    const G=anniversaryWho2771(p);
     if(G)add('anniversary',p.id,4,()=>({text:text2771('anniversary',p.id+'|'+t,{p,X:yearsWord2771(n),G}),pid:p.id}));
    }
   }
  }
  if(adult){
-  // Долги: неоплаченные счета или минус.
-  let bills=false;try{bills=typeof activeDebts==='function'&&activeDebts().some(d=>d.type==='bill32');}catch(e){}
-  if((bills||s.cash<0)&&(!why2771('creditors35')||!why2771('finance32')))
+  // Долги: неоплаченные счета или минус — только первый год (дальше это уже фон, а не мысль).
+  if(st.bills!=null&&t-st.bills<12&&(!why2771('creditors35')||!why2771('finance32')))
    add('debt','',1,()=>({text:text2771('debt',t),act:!why2771('creditors35')?'creditors35':'finance32'}));
   // Первая зарплата.
-  if(st.first===null&&s.job&&(s.job.salary||0)>0&&!why2771('allocation40'))
+  if(st.first===null&&s.job&&(s.job.salary||0)>0&&t-(st.jobSeen??t)<=3&&!jobsBefore2771()&&!why2771('allocation40'))
    add('firstPay','',4,()=>({text:text2771('firstPay',t)}));
   // Давно без пары.
   if(s.age>=22&&s.age<=65&&s.orientation!=='ace'&&!currentPartner()&&s.mood<60&&st.single!=null&&t-st.single>=24&&!why2771('romance'))
-   add('lonely','',1,()=>({text:text2771('lonely',t)}));
+   add('lonely','',.5,()=>({text:text2771('lonely',t)}));
   // Давно не ездили.
   if(s.age>=20&&typeof travel52==='function'){
    const last=Math.max(travel52().lastEnd??-1,st.since??t);
@@ -175,7 +179,7 @@ function candidateList2771(){
    const kids=people.filter(p=>p.alive&&childRoles2771.includes(p.role)&&p.age<12&&home2771(p)).length;
    const stay=st.home?.t!=null?t-st.home.t:0;
    const kind=road>=55?'districtRoad':h.area==='center'&&kids?'districtKids':stay>=24&&s.mood<50?'district':null;
-   if(kind)add('district','',1,()=>({text:text2771(kind,t,{X:road>=55&&road<60?'почти час':road>=180?'три часа':road>=120?'два часа':road+' минут'}),op:h.mode==='own'?'buy':'rent',area:h.area==='center'?'suburb':'center'}));
+   if(kind)add('district','',1,()=>({hk:st.home?.k,text:text2771(kind,t,{X:road>=55&&road<60?'почти час':road>=180?'три часа':road>=120?'два часа':road+' минут'}),op:h.mode==='own'?'buy':'rent',area:h.area==='center'?'suburb':'center'}));
   }
   // Давно на одной работе и устали.
   const job=s.job;
@@ -184,7 +188,7 @@ function candidateList2771(){
    if(ids.length)add('career','',1,()=>{
     const id=pickH2771(ids,'career|'+t),prof=professions16.find(p=>p.id===id),forms=thoughtCareers2771[id].split('|');
     const X=forms.length>1&&she2771()?forms[1]:forms[0],n=Math.min(job.tenure,40);
-    return {text:text2771('career',t,{X,Y:yearsWord2771(n)}),prof:id,req:prof?.required||null};
+    return {text:text2771('career',t,{X,Y:yearsWord2771(n)}),prof:id,req:prof?.required||null,job:job.professionId};
    });
   }
   // Своё дело из каталога страны (253): мечта, если есть деньги или давно надоела работа.
@@ -196,7 +200,7 @@ function candidateList2771(){
     let q=null;try{q=enterpriseQuote152(e.type,e.id);}catch(err){q=null;}
     const tired=job&&(job.tenure||0)>=5&&(s.clock.fatigue??0)>=50;
     if(q&&(s.cash>=.3*(q.fee+q.reserve)||tired))
-     add('business',e.id,1,()=>({text:/винодельн/i.test(e.name)?text2771('wine',t):text2771('business',t,{X:e.name}),type:e.type,bz:e.id}));
+     add('business','',1,()=>({text:/винодельн/i.test(e.name)?text2771('wine',t):text2771('business',t,{X:e.name}),type:e.type,bz:e.id}));
    }
   }
   // Партнёр в другом городе или стране.
@@ -221,9 +225,19 @@ function candidateList2771(){
  for(const pet of s.pets||[]){
   if(!pet||pet.alive||!Number.isFinite(pet.died2771)||pet.died2771<0)continue;
   const m=t-pet.died2771;
-  if(m>=2&&m<=36&&thoughtTexts2771[pet.kind])add('pet',pet.id,1,()=>({text:text2771(pet.kind,pet.id+'|'+t,{pet}),petId:pet.id}));
+  const kind=pet.kind==='cat'&&pet.sex38!=='f'?'catM':pet.kind;
+  if(m>=2&&m<=36&&thoughtTexts2771[kind])add('pet',pet.id,1,()=>({text:text2771(kind,pet.id+'|'+t,{pet}),petId:pet.id}));
  }
  return out;
+}
+
+// Годовщина: кого не стало — в родительном, как пишет карточка (kinLabel2757 → kinGenitive2757); мама и папа —
+// «мамы», «папы». Общие подписи («родственника», «партнёра близкого») мысли не дают.
+function anniversaryWho2771(p){
+ if(p.role==='Мать')return 'мамы';
+ if(p.role==='Отец')return 'папы';
+ let G='';try{G=typeof kinGenitive2757==='function'?kinGenitive2757(kinLabel2757(p)):'';}catch(e){G='';}
+ return /родствен|близкого|знаком/i.test(G)?'':G;
 }
 
 // Соблазн и «это уже привычка».
@@ -245,14 +259,35 @@ function habitDue2771(){
 }
 
 // ---------- Ход месяца ----------
+// Условие мысли ещё в силе (иначе она снимается при показе и в месяце): счета оплачены, дело открыто, партнёр
+// переехал, с человеком связались — мысль уходит. Только чтение: зовут и экраны.
+function still2771(cur){
+ const p=cur.pid!=null?s.people.find(x=>x.id===cur.pid):null,t=tick2771();
+ try{
+  switch(cur.src){
+   case 'grandchild':case 'child':case 'parent':case 'friend':return !!p&&!home2771(p)&&!(contact2771(p)>(cur.seen??cur.t));
+   case 'distance':return !!p&&p.alive&&currentPartner()?.id===p.id&&!p.cohabit&&far2771(p);
+   case 'debt':{let b=s.cash<0;try{b=b||activeDebts().some(d=>d.type==='bill32');}catch(e){}return b;}
+   case 'business':return !(typeof ownedEnterprises168==='function'&&ownedEnterprises168().length);
+   case 'district':return (s.thoughts2771?.home?.k??cur.hk)===cur.hk;
+   case 'career':return !!s.job&&s.job.professionId===cur.job&&!s.job.suspended28;
+   case 'firstPay':return !!s.job;
+   case 'lonely':return !currentPartner();
+   case 'travel':return !(typeof travel52==='function'&&(travel52().lastEnd??-1)>=cur.t);
+   case 'hobby':return !(s.clubs19?.memberships||[]).some(m=>m.status==='active');
+   case 'language':{const l=country16[s.country]?.[0];return !!l&&level16(l)<3;}
+   case 'tempt':{const h=habits78()[cur.kind];return s.age>=18&&!!h&&!(h.strength>=3&&!h.mode);}
+  }
+ }catch(e){return true;}
+ return true;
+}
 function valid2771(cur){
  if(!cur||!s||s.dead)return false;
  if(tick2771()>=cur.exp)return false;
  if(cur.pid!=null){const p=s.people.find(x=>x.id===cur.pid);if(!p)return false;if(cur.src!=='anniversary'&&!p.alive)return false;}
  if(cur.petId!=null&&!(s.pets||[]).some(x=>x.id===cur.petId))return false;
  if(cur.src==='habit'){const h=habits78()[cur.kind];if(!h||h.mode||h.strength<3)return false;}
- if(cur.src==='tempt'&&s.age<18)return false;
- return true;
+ return still2771(cur);
 }
 function track2771(st,t){
  // Безработица, «без пары», переезд в другую страну, смена жилья, смерть питомца — от месяца, когда это замечено.
@@ -265,19 +300,25 @@ function track2771(st,t){
  st.pair=partner?.id||null;
  let owe=s.cash<0;try{owe=owe||typeof activeDebts==='function'&&activeDebts().some(d=>d.type==='bill32');}catch(e){}
  if(owe)st.bills??=t;else st.bills=null;
+ if((s.clock?.fatigue??0)>=85)st.tired??=t;else st.tired=null;
+ st.away??={};
+ for(const p of s.people||[])if(p?.alive&&childRoles2771.includes(p.role)&&p.age>=17){if(far2771(p))st.away[p.id]??=t;else delete st.away[p.id];}
  if(st.arrived?.c!==s.country)st.arrived={c:s.country,t};
  const h=s.housing,hk=h?[h.city,h.area,h.mode,h.propertyId||''].join('|'):'';
  if(st.home?.k!==hk)st.home={k:hk,t};
  for(const p of s.pets||[])if(p&&!p.alive&&p.died2771==null)p.died2771=t;
- if(st.first===null&&s.age>=25&&!s.job)st.first=-1;
+ // Первая зарплата — в первые три месяца первой в жизни работы; закончилась или прошло больше — уже не первая.
+ if(st.first===null){if(s.job){st.jobSeen??=t;if(t-st.jobSeen>3||jobsBefore2771())st.first=-1;}else if(jobsBefore2771())st.first=-1;}
  // 4. Желание человека изредка меняется: раз в год (в свой месяц) шанс 1/5, не раньше чем через 3 года после смены.
- if(typeof personalWants==='object'){
+ // Выключено таблицей wantChange2771 (thoughts2771-data.js) до решения владелицы: смена желания задевает, поедет ли
+ // человек с вами и напряжение партнёра (chapter.js).
+ if(wantChange2771.on&&typeof personalWants==='object'){
   const keys=Object.keys(personalWants);
   for(const p of s.people||[]){
    if(!p?.alive||p.age<18||!personalWants[p.want])continue;
    if(t%12!==Math.floor(h2771('wantm|'+p.id)*12)%12)continue;
-   if(Number.isFinite(p.wantSince2771)&&t-p.wantSince2771<36)continue;
-   if(h2771('want|'+p.id+'|'+t)>=.2)continue;
+   if(Number.isFinite(p.wantSince2771)&&t-p.wantSince2771<wantChange2771.gap)continue;
+   if(h2771('want|'+p.id+'|'+t)>=wantChange2771.chance)continue;
    const rest=keys.filter(k=>k!==p.want);
    p.want=pickH2771(rest,'wantk|'+p.id+'|'+t);p.wantSince2771=t;
   }
@@ -344,7 +385,7 @@ function acts2771(cur){
  const go=(id,label)=>{const why=why2771(id);return {label,hint:why||undefined,disabled:!!why,fn:()=>launch2771(id)};};
  switch(cur.src){
   case 'tempt':return [{label:L[cur.kind],hint:money(habitCost78(cur.kind)),fn:()=>useHabit78(cur.kind)}];
-  case 'habit':return [{label:L.quit,hint:'Пауза — первые месяцы будут тяжёлыми',fn:()=>{const h=habits78()[cur.kind];h.mode='pause';habitDetail78(cur.kind);}}];
+  case 'habit':{const h=habits78()[cur.kind];return [{label:L.quit,hint:h?.strength>=4?'Пауза — первые месяцы будут тяжёлыми':'Пауза',fn:()=>{h.mode='pause';habitDetail78(cur.kind);}}];}
   case 'grandchild':case 'child':case 'parent':case 'friend':
    return p?.alive?[{label:L.contact,hint:'Общение и встречи',fn:()=>meetingsMenu53(p.id)}]:[];
   case 'anniversary':return p?[{label:L.remember,fn:()=>personDetail(p.id)}]:[];
@@ -356,10 +397,8 @@ function acts2771(cur){
   }
   case 'business':return [{label:L.business+' · '+(enterpriseTypes152[cur.type]?.name||''),hint:why2771('enterprise152')||undefined,disabled:!!why2771('enterprise152'),fn:()=>enterpriseSpecialtyMenu153(cur.type)}];
   case 'distance':return p?.alive?[{label:L.distanceMove,fn:()=>householdMenu54()},{label:L.distanceTalk,fn:()=>meetingsMenu53(p.id)}]:[];
-  case 'career':{
-   const first=cur.req==='vocational'?go('training68',L.training):cur.req?go('admission58',L.study):go('vacancies58',L.vacancies);
-   return cur.req?[first,go('vacancies58',L.vacancies)]:[first];
-  }
+  // «Где учиться · профессия»: программы именно этой профессии (trainingMenu68 без профессии открыл бы парикмахера).
+  case 'career':return [{label:L.study,hint:why2771('training68')||undefined,disabled:!!why2771('training68'),fn:()=>trainingMenu68(cur.prof)},go('vacancies58',L.vacancies)];
   case 'district':return [{label:L.district,hint:why2771('housing')||undefined,disabled:!!why2771('housing'),fn:()=>{
    housingSearch41(cur.op);
    if(typeof housingFilter27525==='function')housingFilter27525('area',cur.area);
@@ -397,13 +436,32 @@ function item2771(){
  if(!cur)return null;
  return {ref:{kind:thoughtKind2771,id:cur.id},q:cur,title:'«'+cur.text+'»',note:'Мысль',expires:cur.exp};
 }
+let noThought2771=0; // карточка человека спрашивает «чего он ждёт» — мысли там нет
+// После всех настоящих решений: в трёх видимых местах «Ожидают ответа» мысль не стоит, пока ждут они.
 decisionItems24=function(...args){
  const list=thoughtsBase2771.decisionItems24.apply(this,args);
  if(!Array.isArray(list)||!s||s.dead)return list;
- const i=item2771();if(!i)return list;
- const out=list.slice();out.splice(Math.min(2,out.length),0,i);
- return out;
+ const i=noThought2771?null:item2771();
+ return i?[...list,i]:list;
 };
+// Верхняя полоса: мысль — только когда больше ничего не ждёт (strip270 ставит состояния здоровья в конец).
+if(typeof waitingItems270==='function'){
+ const base=waitingItems270;
+ waitingItems270=function(...a){
+  const items=base.apply(this,a);
+  if(!Array.isArray(items))return items;
+  const th=items.filter(i=>i?.ref?.kind===thoughtKind2771);
+  return th.length?[...items.filter(i=>i?.ref?.kind!==thoughtKind2771),...th]:items;
+ };
+}
+// Карточка человека: мысль о нём — не просьба («Ждёт вашего ответа»).
+if(typeof asks2731==='function'){
+ const base=asks2731;
+ asks2731=function(...a){
+  noThought2771++;
+  try{return base.apply(this,a);}finally{noThought2771--;}
+ };
+}
 decisionRecord24=function(ref,...a){return ref?.kind===thoughtKind2771?current2771(ref.id):thoughtsBase2771.decisionRecord24.call(this,ref,...a);};
 decisionActive24=function(ref,...a){return ref?.kind===thoughtKind2771?!!current2771(ref.id):thoughtsBase2771.decisionActive24.call(this,ref,...a);};
 openDecision24=function(kind,id,...a){return kind===thoughtKind2771?openThought2771(id):thoughtsBase2771.openDecision24.call(this,kind,id,...a);};
