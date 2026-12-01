@@ -115,7 +115,7 @@ async function life(browser, cfg) {
   const res = { cfg, years: [] };
   let ctx;
   try {
-    const st = await startLife(browser, cfg.root, cfg.start);
+    const st = await startLife(browser, cfg.root, cfg.start, cfg.id);
     ctx = st.ctx; const pg = st.pg; res.errors = st.errors;
     await pg.evaluate(HARNESS);
     await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });

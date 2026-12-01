@@ -129,6 +129,8 @@ const OPEN = {
 const MOVE_BASE = '()=>{const [k,id]=__v.move;const home=moveHomeList2734B(k,id)[0];return [()=>moveOptions68(k,id),()=>movePayers68(k,id,home),()=>moveConfirm68(k,id,home)];}';
 // Убранное нарочно: второй вход в «Распределение денег».
 const DROPPED = { finance: ['Приоритеты и ручное распределение денег'] };
+// 282: новые кнопки следующих сборок, которых нет в окне без money2734.js.
+const ADDED = { finance: [/^Образ жизни · /] };
 
 // Сценарии: готовят жизнь (параметры окон — в window.__v) и возвращают список окон.
 const SETUP = {
@@ -374,9 +376,9 @@ async function extraChecks(pg, name, kinds) {
     if (kinds.includes('rent')) {
       __restore(); s.cash = Math.max(s.cash, 1e9); open(OPEN.rent); await tick();
       const q = market41('rent', __v.kind, __v.city).listings[__v.rentI], note = __notes()['В месяц'] || '', mode = s.housing.mode, own = mode === 'own' && s.properties.find(p => p.id === s.housing.propertyId);
-      const maint = own && typeof propertyMaintenance41 === 'function' ? money(propertyMaintenance41(own)) + '/мес.' : null, b0 = monthlyBudget().cost;
+      const maint = own && typeof propertyMaintenance41 === 'function' ? money(propertyMaintenance41(own)) + '/мес.' : null, b0 = monthlyBudget().cost - (monthlyBudget().lifestyle282 || 0) /* 282: образ жизни подстраивается под аренду — сравниваем без него */;
       const ok = validListing41(q, 'rent') && rentHouse41(q); __close();
-      x.rentCmp = { note, mode, ok, rise: monthlyBudget().cost - b0, rent: q.rent, maint };
+      x.rentCmp = { note, mode, ok, rise: monthlyBudget().cost - (monthlyBudget().lifestyle282 || 0) - b0, rent: q.rent, maint };
     }
     // Покупка встаёт в план и проходит со следующим месяцем — как написано на кнопке.
     if (kinds.includes('buy')) {
@@ -406,7 +408,7 @@ function compare(name, out) {
     const baseLabels = k === 'move' ? [...new Set(B.steps.flatMap(s => s.labels))] : b.labels.map(l => l.label);
     const dropped = DROPPED[k] || [];
     const lost = baseLabels.filter(l => !n.labels.some(m => m.label === l) && !dropped.includes(l));
-    const extra = n.labels.map(m => m.label).filter(l => !baseLabels.includes(l));
+    const extra = n.labels.map(m => m.label).filter(l => !baseLabels.includes(l) && !(ADDED[k] || []).some(re => re.test(l)));
     check(`${name} · ${k}: ни одна кнопка не потерялась, новых нет` + (k === 'move' ? ' (три окна «было» — одно «стало»)' : '') + (dropped.length ? ` (убрано нарочно: ${dropped.join(', ')})` : ''), !lost.length && !extra.length, { lost, extra });
     if (dropped.length) check(`${name} · ${k}: убранного нет`, dropped.every(l => !n.labels.some(m => m.label === l)), dropped);
     if (k !== 'move') {

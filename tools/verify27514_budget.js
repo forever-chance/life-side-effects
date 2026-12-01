@@ -112,7 +112,7 @@ function helpers() {
   };
   // Источник движения денег → строка экрана.
   // Сначала — по первому кадру стека (зачисления месяца), потом — по любому.
-  const SRC = [[/^\s*at Object\.settleHousehold39 \[as settleLiving32\] \([^)]*family54\.js/, 'partner'], [/^\s*at Object\.settleHousehold40/, 'income'], [/childcarePay54/, 'nanny'], [/childClubMonth55/, 'kidclubs'], [/transportMonth56/, 'vehicles'], [/clubCharges19/, 'clubs'], [/schoolPayments/, 'school'],
+  const SRC = [[/charge282/, 'lifestyle'], [/^\s*at Object\.settleHousehold39 \[as settleLiving32\] \([^)]*family54\.js/, 'partner'], [/^\s*at Object\.settleHousehold40/, 'income'], [/childcarePay54/, 'nanny'], [/childClubMonth55/, 'kidclubs'], [/transportMonth56/, 'vehicles'], [/clubCharges19/, 'clubs'], [/schoolPayments/, 'school'],
     [/useHabit78/, 'habits'], [/payTransport43/, 'commute'], [/payMortgage43|payDebt|payBillPlans35/, 'debts'], [/tuitionAttempt44|payEducation40|payTuition17/, 'study'],
     [/settlePets39/, 'pets'], [/livingBill32|buyAvailable39/, 'household'], [/housing\.js/, 'housing']];
   window.__src = st => { for (const [re, id] of SRC) if (re.test(st)) return id; return 'other'; };
@@ -160,7 +160,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
       const pairs = [['rent', L.rent || 0, rent], ['food', L.food || 0, food], ['bills', L.bills || 0, bills], ['study', L.study || 0, r.rows.education?.due ?? 0],
         ['pets', L.pets || 0, r.rows.pets?.due ?? 0], ['debts', r.P.pay, r.debtRows], ['debts paid', r.P.pay, -(r.by.debts || 0)],
         ['nanny', L.nanny || 0, -(r.by.nanny || 0)], ['kidclubs', L.kidclubs || 0, -(r.by.kidclubs || 0)], ['vehicles', L.vehicles || 0, -(r.by.vehicles || 0)],
-        ['school', L.school || 0, -(r.by.school || 0)], ['household', (L.rent || 0) + (L.food || 0) + (L.bills || 0), -(r.by.household || 0)],
+        ['school', L.school || 0, -(r.by.school || 0)], ['lifestyle', L.lifestyle || 0, -(r.by.lifestyle || 0)] /* 282: образ жизни (lifestyle282.js) */, ['household', (L.rent || 0) + (L.food || 0) + (L.bills || 0), -(r.by.household || 0)],
         ['salary + benefit', (L.own || 0) + (L.benefit || 0), r.by.income || 0], ['partner', L.partner || 0, r.by.partner || 0],
         ['total', r.P.left, r.delta]];
       for (const [k, a, b] of pairs) { const d = Math.abs(a - b); if (k === 'total') worst.total = Math.max(worst.total, d); else worst.line = Math.max(worst.line, d); if (d > 1) bad.push(r.tick + ' ' + k + ': экран ' + Math.round(a) + ', месяц ' + Math.round(b)); }
@@ -303,7 +303,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
     const r = await pg.evaluate(new Function(cohab + `p.occupation = 'Продавец'; adultState55(p); p.agency55.job = { title: 'Продавец', incomeRatio: .5, profession: null }; p.agency55.plan = null; p.privateCash = 0; s.cash = 5e7;
       const q = market41('buy', 'flat', residenceCity()).listings.find(q => validListing41(q, 'buy')), out = [];
       for (let k = 0; k < 2; k++) { const b = monthlyBudget(), P = typeof plan27514 === 'function' ? plan27514() : null, joint = mortgageQuote43(q, .2, 20, true, p.id);
-        const share = P?.L.inc.find(l => l.id === 'partner')?.v || 0, fair = Math.max(0, b.cost + share - homeCost()) + q.purchase * .0004 + countries[p.country].cost * .22 / 12;
+        const share = P?.L.inc.find(l => l.id === 'partner')?.v || 0, fair = Math.max(0, b.cost - (b.lifestyle282 || 0) /* 282: банк не считает образ жизни */ + share - homeCost()) + q.purchase * .0004 + countries[p.country].cost * .22 / 12;
         out.push({ k, share: Math.round(share), living: Math.round(joint.living2759), fair: Math.round(fair) }); __month(); s.cash = 5e7; }
       return out;`));
     check(r.every(x => near(x.living, x.fair, 1)), 'ипотека вдвоём: на жизнь — все расходы месяца с полной долей партнёра (fixes2759, living2759)', r);
