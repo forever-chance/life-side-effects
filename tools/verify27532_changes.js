@@ -64,7 +64,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
   {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const me = order.indexOf('fixes27532.js'), f6 = order.indexOf('fixes2756.js'), t6 = order.indexOf('time276.js'), g = order.indexOf('gate277b.js'), f18 = order.indexOf('fixes27518.js'), c68 = order.indexOf('changes68.js');
-    check(me > 0 && me === f6 + 1 && me + 1 === t6 && me > f18 && f18 > c68 && me < g, 'подключение: fixes27532.js — после fixes2756.js, перед time276.js (после fixes27518.js, раньше шлюза gate277b.js)', { me, f6, t6, g });
+    check(me > 0 && me === f6 + 1 && me < t6 /* 275.33: между ними может стоять fixes27533.js */ && me > f18 && f18 > c68 && me < g, 'подключение: fixes27532.js — после fixes2756.js, перед time276.js (после fixes27518.js, раньше шлюза gate277b.js)', { me, f6, t6, g });
     check(/fixes27532\.js\?v=(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)"/.test(html) && /director277-data\.js\?v=(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)"/.test(html), 'index.html: fixes27532.js и director277-data.js — ?v= не старше 275.32'); /* 277.1: при слиянии версии поднимаются */
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes27532.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw.trim().replace(/"[^"]*"/g, '')), 'офлайн: fixes27532.js в offline-assets.json (одна строка, по порядку)');
