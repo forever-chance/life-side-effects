@@ -533,7 +533,7 @@ function restoreAsk275(k,unsavedAgreed=false){
  show('Восстановить предыдущую версию?',
   `${previous.name} ${previous.surname}. Сейчас в сохранении: ${current?lifeLine275(current):'запись не читается'}. Предыдущая версия: ${lifeLine275(previous)}. `+
   (current?.dead&&!previous.dead?`Сейчас жизнь завершена, а в предыдущей версии ${previous.name} ещё жив${previous.gender==='f'?'а':''}. `:'')+
-  (current?`Игра продолжится с версии за ${monthYear275(previous)}, а версия за ${monthYear275(current)} станет предыдущей: пока не сменился игровой месяц, её можно вернуть так же.`:`Игра продолжится с версии за ${monthYear275(previous)}.`),
+  (current?`Игра продолжится с версии за ${monthYear275(previous)}, а версия за ${monthYear275(current)} станет предыдущей: пока в игре не наступил следующий месяц, её можно вернуть так же.`:`Игра продолжится с версии за ${monthYear275(previous)}.`), // 275.26: без «игрового месяца»
   [{label:`Восстановить предыдущую версию (${monthYear275(previous)})`,fn:()=>restoreBackup275(id,back,main,!!current)},
    {label:'Отмена',fn:()=>openLives()}]);
 }
