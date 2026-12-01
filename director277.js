@@ -62,7 +62,7 @@ function sketchOpen277(){
 }
 // Обязательное, которое пишется всегда, даже сверх «6 раз за 10 лет»: веха notice61 (life-milestones166 сразу
 // забирает её запись), смерть, финал, имя при рождении.
-function mustFree277(title,tag){return ctx277.includes('notice61')||['Утрата','Конец'].includes(String(tag))||['Последняя запись','У этой истории появилось имя'].includes(String(title));}
+function mustFree277(title,tag){return ctx277.includes('notice61')||/* 277b: семейные события */(typeof familyMust277!=='undefined'&&familyMust277.test(String(title)))||['Утрата','Конец'].includes(String(tag))||['Последняя запись','У этой истории появилось имя'].includes(String(title));}
 function repFull277(k){const d=director277(),t=tick277();return (d.rep[k]||[]).filter(x=>t-x<120).length>=6;}
 
 // Решение по записи: пишется ли, и как считать. Прямой итог вашего действия (direct) — ответ: пишется всегда.
@@ -90,7 +90,9 @@ log=function(title,text,tag='',major=false,...rest){
  let cls=recordClass277(title,tag,major,ctx277,ref);
  let keyTitle=title,summary277=false;
  const kc=cls==='routine'&&kinChange277(String(title),String(text??''),String(tag??''));
- if(kc){cls='ordinary';keyTitle=kc+' · '+String(title).replace(/: (своя жизнь|новости)$/,'');}
+ if(kc){cls='ordinary';keyTitle=kc+' · '+String(title).replace(/: (своя жизнь|новости)$/,'');
+  /* 277b: расставание и раздельная жизнь родственника — обязательное (не режется лимитом) */
+  if(typeof kinMust277!=='undefined'&&kinMust277.has(kc)){const p=s.people.find(x=>x.alive&&x.name===String(title).replace(/: (своя жизнь|новости)$/,''));if(p&&typeof kin27==='function'&&kin27(p))cls='must';}}
  // E0034 (feed2722): заметный прирост в занятии — запись; без прироста feed2722 сам уводит её в рутину.
  if(String(title)==='Неожиданный личный прогресс'&&window.__progress2722)cls='ordinary';
  if(String(title)==='Итоги прожитого года'&&String(tag)==='Годовая сводка'){

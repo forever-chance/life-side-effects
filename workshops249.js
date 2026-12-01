@@ -68,7 +68,7 @@ catalogMonth245 = function() {
   const alreadyRan = state.lastMonth === s.clock.ticks;
   workshopBase249.month();
   if (alreadyRan || !catalogAvailable245() || s.age < 18 || state.events.some(q => q.status === 'offered')) return;
-  const scale = {rare:.55, normal:1, frequent:1.65}[state.frequency] || 1;
+  const scale = typeof freq277 === 'function' ? freq277('workshops249') : ({rare:.55, normal:1, frequent:1.65}[state.frequency] || 1); // 277b: одна таблица частоты
   for (let i=0; i<workshopEvents249.length; i++) {
     const event = workshopEvents249[(s.clock.ticks+i) % workshopEvents249.length];
     if (!chance(data246(event).p * scale)) continue;
