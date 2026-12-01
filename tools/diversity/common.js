@@ -16,8 +16,14 @@ async function serve(ctx, ROOT) {
   });
 }
 
-async function startLife(browser, ROOT, cfg) {
+// SEED=число (282): Math.random страницы — от зерна SEED и id жизни, чтобы прогоны «до» и «после» шли на одних числах
+// (пока ход жизни не разойдётся). Без SEED — как раньше.
+async function startLife(browser, ROOT, cfg, id = '') {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  if (process.env.SEED) {
+    let h = +process.env.SEED >>> 0; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0;
+    await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, h);
+  }
   await serve(ctx, ROOT);
   const pg = await ctx.newPage();
   const errors = [];
