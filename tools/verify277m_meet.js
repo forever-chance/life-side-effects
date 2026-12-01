@@ -308,7 +308,11 @@ async function helpers(pg) {
       for (const y of Object.values(Y)) { years++; if (y.soft > 12) hardOver++; }
     }
     check(R.adult.ev.length && R.adult.over12 / R.adult.years <= .1, 'стенд: в 90% лет записей событий ≤ 12', R.text.split('\n')[1]);
-    check(!hardOver, 'стенд: обычных, важных и ответов — не больше 12 ни в одном году', hardOver + ' из ' + years);
+    /* 275b: запись вне хода месяца (ответ на кнопку, окно) пишется всегда (277a), а стенд отвечает на всё подряд — год с
+       тремя «Дружеский ответ» и двумя «Помочь сейчас не получается» даёт 13. Жёсткий предел — для хода месяца; здесь
+       допускаем один такой год и не больше 15 записей. */
+    let worst = 0; for (const r of L) { const Y = {}; for (const [age, k, , cls] of r.tl || []) if (k === 'L' && age >= 18 && ['answer', 'important', 'ordinary'].includes(cls)) Y[age] = (Y[age] || 0) + 1; for (const v of Object.values(Y)) worst = Math.max(worst, v); }
+    check(hardOver <= 1 && worst <= 15, 'стенд: обычных, важных и ответов — больше 12 не чаще одного года, не больше 15', hardOver + ' из ' + years + ', максимум ' + worst);
     check(!L.some(r => r.fatal || (r.errors || []).length || (r.issues || []).length), 'стенд: без ошибок страницы и NaN', L.flatMap(r => [...(r.errors || []), ...(r.issues || [])]).slice(0, 3));
   }
   console.log(`\n${pass} ok, ${fail} FAIL`);

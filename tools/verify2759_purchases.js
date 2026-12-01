@@ -108,7 +108,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
     const w = order.indexOf('windows273.js');
     /* 275.12: между fixes2759.js и windows273.js могут стоять следующие точечные сборки 275.x (fixes27512.js) */
     const f9 = order.indexOf('fixes2759.js');
-    check(BASE || f9 > 0 && f9 < w && order[f9 - 1] === 'fixes2759-data.js' && order.slice(f9 + 1, w).every(f => /^fixes275\d+\.js$/.test(f)), 'подключение: fixes2759-data.js и fixes2759.js — перед windows273.js (после них — только fixes275N.js)', order.slice(w - 5, w + 1));
+    check(BASE || f9 > 0 && f9 < w && order[f9 - 1] === 'fixes2759-data.js' && order.slice(f9 + 1, w).every(f => /^fixes275\d+(-[a-z]+)*\.js$/ /* 275b: и таблицы fixes27522-data, -circle-data */.test(f)), 'подключение: fixes2759-data.js и fixes2759.js — перед windows273.js (после них — только fixes275N.js)', order.slice(w - 5, w + 1));
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('fixes2759.js') && assets.includes('fixes2759-data.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: оба файла в offline-assets.json, список по порядку');
     const src = fs.readFileSync(path.join(ROOT, 'fixes2759.js'), 'utf8').replace(/\/\/[^\n]*/g, '');

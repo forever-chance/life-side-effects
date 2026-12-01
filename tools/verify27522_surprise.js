@@ -430,7 +430,7 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
       res.err = window.__errors27522 || [];
       return res;
     });
-    check(r.n >= 20 && !r.nan.length, '11. 24 месяца: сюрпризы и ответы без NaN', { n: r.n, nan: r.nan });
+    check(r.n >= 12 && !r.nan.length /* 275b: со шлюзом 277b каталог пропускает не каждое предложение */, '11. 24 месяца: сюрпризы и ответы без NaN', { n: r.n, nan: r.nan });
     check(BASE ? false : new Set(r.ids).size >= 14, '11. 24 сюрприза подряд почти не повторяются (14+ разных)', r.ids);
     check(BASE ? false : r.ids.every((id, i) => !r.ids.slice(Math.max(0, i - 1), i).includes(id)), '11. один и тот же сюрприз не идёт два раза подряд', r.ids);
     check(BASE ? false : r.texts.length >= 10 && r.texts.every(t => !/[{}]|небольшой сюрприз/.test(t)), '11. записи «Истории» конкретные (записей ≥ 10; их ограничивает режиссёр 277a)', r.texts.slice(0, 3));

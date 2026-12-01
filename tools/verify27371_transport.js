@@ -113,7 +113,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     // 275.5: между fixes27371.js и windows273.js — только точечные fixesNNNN.js более поздних сборок (fixes2755.js).
     const between = order.slice(order.indexOf('fixes27371.js') + 1, order.indexOf('windows273.js'));
-    check(order.indexOf('fixes27371.js') >= 0 && order.indexOf('fixes27371.js') < order.indexOf('windows273.js') && between.every(f => /^fixes27[5-9]\d+(-data)?\.js$/.test(f)) /* 2759: и таблицы fixes2759-data.js */ && order.indexOf('fixes27371.js') > order.indexOf('fixes2758.js'), 'порядок: fixes27371.js — после fixes2758.js, перед windows273.js (между ними — только поздние fixesNNNN.js)', order.slice(-6));
+    check(order.indexOf('fixes27371.js') >= 0 && order.indexOf('fixes27371.js') < order.indexOf('windows273.js') && between.every(f => /^fixes27[5-9]\d+(-[a-z]+)*\.js$/ /* 275b: и fixes27522-circle-data */.test(f)) /* 2759: и таблицы fixes2759-data.js */ && order.indexOf('fixes27371.js') > order.indexOf('fixes2758.js'), 'порядок: fixes27371.js — после fixes2758.js, перед windows273.js (между ними — только поздние fixesNNNN.js)', order.slice(-6));
   }
 
   // ---------- 1. Сохранение владелицы ----------
