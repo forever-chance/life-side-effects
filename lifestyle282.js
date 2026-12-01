@@ -1,30 +1,28 @@
 'use strict';
 // Сборка 282 «Образ жизни» (CHANGES-282.txt). Исследование «почему жизни одинаковые» (docs/plans/diversity/report-0112.md,
 // пункт 1): расходы домохозяйства привязаны к ценам страны, а не к доходу, — карьерист к 60 копил 42 года расходов.
-// • Свободные деньги месяца — доход домохозяйства героя минус всё, что месяц спишет и так: строки «Финансов»
-//   (lines27514: жильё, еда, счета, учёба, дети, машина, дорога, питомцы, привычки…) и платежи по долгам этого месяца
-//   (график debts27514). Доход — строки «Приходит» (зарплата или пенсия или пособие, доля партнёра в общих расходах,
-//   сдача жилья, стипендия, пособие на детей) и нерегулярное: выплаты из своего дела и творческие гонорары — скользящее
-//   среднее (1/12 нового в месяц) после налога 266 (их база — tax266().business/creative). Займы, наследство, продажи сюда не входят.
-// • «Образ жизни» — доля свободных денег, которая уходит на жизнь (кафе, вещи, отдых, подарки): уровни
-//   lifestyleLevels282. Цель месяца = доля × max(0, свободные). Нет свободных денег (бедность, без работы, жизнь на
-//   деньги родителей) — расхода нет: прежний бюджет не меняется.
-// • Привыкание — к доходу и к уровню, а не к сумме: доход вырос — сразу, упал (увольнение, пенсия) — привычный доход
-//   s.lifestyle282.inc опускается за полгода (lifestyleKeepInc282 разрыва остаётся каждый месяц); уровень снизили
-//   («Скромно») — доля s.lifestyle282.share опускается так же (lifestyleKeepShare282). Обязательные расходы вычитаются
-//   сразу: новая аренда «по карману», ребёнок, ипотека урезают образ жизни в тот же месяц и не уводят бюджет в минус.
-//   Привычный доход — в валюте s.lifestyle282.country, при переезде пересчитывается по курсу (как pension27512).
-// • Списание — после всего месяца (обёртка monthlyFinance поверх всех), не больше, чем есть на счёте: в долг на образ
-//   жизни не тратят. Сумма считается до месяца, на том же тике и теми же функциями, что строка «Финансов»
-//   (at27514(1) — как plan27514), и запоминается: строка экрана = списанное. Прогноз на полгода ведёт ту же
-//   привычку месяц за месяцем (свой ход в forecast27514) и тот же предел «не больше, чем на счёте».
-// • monthlyBudget видит этот расход (поле lifestyle282). Банк (canBank, ипотека mortgageQuote43, кредит за машину
-//   purchaseWhy56) и «по карману» (rentCap27525) — без него: образ жизни подстраивается под платёж, его можно урезать.
-// • Настроение: «С размахом» — +0,25 в месяц, пока на него есть деньги; «Скромно» без штрафа; здоровье не меняется.
-// • Подростку до 18 и при жизни на деньги родителей без своего дохода доли нет. Продолжение жизни (continue274) уровень
-//   не переносит: у нового героя «Как все», привычка — с его первого месяца.
+// • Свободные деньги месяца — свой регулярный заработок (зарплата, пенсия или пособие, сдача жилья за вычетом налога
+//   266, стипендия) + нерегулярное (выплаты из своего дела и творческие гонорары — скользящее среднее, 1/12 нового в
+//   месяц, после налога 266; база — tax266().business/creative; закрытие дела не считается) − обязательное: все строки
+//   «Уходит» lines27514, платёж по долгам месяца (график debts27514) и недоимка налога 266 с пеней, разложенная до дня
+//   рождения, − доля партнёра и пособие на детей (они идут на общие расходы и детей). Займы, наследство, продажи — нет.
+// • Образ жизни = доля уровня (lifestyleLevels282) × max(0, свободные). Нет свободных денег (бедность, без работы, на
+//   деньги родителей) — ничего: прежний бюджет не меняется. Пока висят просроченные счета без графика — тоже ничего.
+// • Привыкание — к заработку и уровню, а не к сумме: заработок вырос — сразу, упал (увольнение, пенсия) — привычный
+//   s.lifestyle282.inc опускается примерно за полгода (lifestyleKeepInc282); «Скромно» выбрали — доля
+//   s.lifestyle282.share опускается месяца за два (lifestyleKeepShare282). Гонорары и дело не привыкают второй раз — они
+//   уже сглажены. Обязательные расходы вычитаются сразу: аренда «по карману», ребёнок, кредит урезают образ жизни в тот
+//   же месяц. Привычный заработок — в валюте s.lifestyle282.country, при переезде — по курсу (как pension27512).
+// • Сумма считается до месяца теми же функциями и на том же тике, что строка «Финансов» (at27514(1), как plan27514),
+//   списывается сразу после monthlyFinance — до задач месяца и налога в rollYear (charge282, обёртка monthlyFinance
+//   поверх всех): не больше, чем на счёте сверх запаса на два месяца обязательных расходов (cap282). Строка экрана,
+//   monthlyBudget и прогноз берут тот же предел; прогноз ведёт привычку месяц за месяцем.
+// • Банк (canBank, ипотека mortgageQuote43, кредит за машину purchaseWhy56) и «по карману» (rentCap27525) образ жизни
+//   не видят: он подстраивается под платёж.
+// • Настроение: «С размахом» — +0,25 в месяц, пока на него тратится заметная сумма; «Скромно» без штрафа; здоровье — нет.
+// • Подростку до 18 доли нет. Продолжение жизни (continue274) уровень не переносит: у нового героя «Как все».
 // • Старое сохранение: s.lifestyle282 создаётся при открытии со значением по умолчанию и пустой привычкой — первый
-//   месяц берёт текущую цель, без скачка и без «затухания» от нуля.
+//   месяц берёт текущую цель, без скачка.
 // Случайные числа игры здесь не тратятся.
 
 // Доли свободных денег по уровням. Подобраны прогоном tools/diversity/lives.js (CHANGES-282.txt, «Замер»): «Как все»
@@ -38,8 +36,8 @@ const lifestyleLevels282={
 const lifestyleDefault282='usual';
 // Привыкание: какая доля разрыва остаётся через месяц. Доход 0,8 — после увольнения образ жизни уходит примерно за
 // полгода: при доходе втрое выше обязательного 70% → 46% → 27% → 12% → 0, впятеро — 75% → 55% → … → 8% на шестой
-// месяц; уровень 0,7 — за полгода остаётся около 12% разрыва.
-const lifestyleKeepInc282=.8,lifestyleKeepShare282=.7;
+// месяц. Уровень 0,4 — «Скромно» выбрано осознанно, траты снижаются месяца за два (40% → 16% → 6% разрыва).
+const lifestyleKeepInc282=.8,lifestyleKeepShare282=.4;
 const lifestyleMood282={lavish:.25};
 const lifestyleOrder282=['modest','usual','lavish'];
 
@@ -67,7 +65,7 @@ function life282(){
  if(st.country!==s.country){
   // Переезд: привычка и среднее нерегулярного дохода — в валюте новой страны (как pension27512, tax266).
   const r=fin282(fxRate86(st.country,s.country))||1,k=v=>Number.isFinite(v)?v*r:v;
-  st.inc=st.inc==null?null:k(st.inc);st.amt=k(st.amt);st.paid=k(st.paid);
+  st.inc=st.inc==null?null:k(st.inc);st.amt=k(st.amt);st.paid=k(st.paid);st.target=st.target==null?st.target:k(st.target);
   st.irr.acc=k(st.irr.acc);st.irr.last=st.irr.last==null?null:k(st.irr.last);st.irr.rate=k(st.irr.rate);
   st.country=s.country;
  }
@@ -115,56 +113,90 @@ function down282(prev,now,keep,eps){
  if(prev==null||!Number.isFinite(prev)||now>=prev)return now;
  const v=now+(prev-now)*keep;return v-now<eps?now:v;
 }
-// Один шаг: привычный доход и доля, сумма месяца и цель (без привычки).
-function step282(level,prev,income,must){
- const share=lifestyleLevels282[level]?.share??lifestyleLevels282[lifestyleDefault282].share;
- const inc=down282(prev.inc,fin282(income),lifestyleKeepInc282,fin282(c().cost)/12*.005);
- const sh=down282(prev.share,share,lifestyleKeepShare282,.005);
- const amount=Math.max(0,sh*Math.max(0,inc-fin282(must)));
- return {inc,share:sh,amount,target:Math.max(0,share*Math.max(0,fin282(income)-fin282(must)))};
+const eps282=()=>fin282(c().cost)/12*.005;
+// Недоимка налога 266 (с пеней 10%) спишется в день рождения — до него раскладываем её по месяцам в обязательное.
+function arrears282(){
+ if(typeof tax266!=='function')return 0;
+ const a=fin282(tax266().arrears);if(a<=0)return 0;
+ const n=((s.birthMonth??0)-s.clock.month-1+24)%12+1;
+ return a*1.1/n;
+}
+// Просроченные счета без графика: пока они висят, на образ жизни не тратится (safeRepayment61 — как до 282).
+function overdue282(){
+ return (typeof activeDebts==='function'?activeDebts():[]).some(d=>d.type==='bill32'&&d.balance>.01&&d.repayment35?.status!=='active');
 }
 // Месяц на текущем тике (тот, который спишут): L — строки без образа жизни. Ничего не меняет.
-// from — привычка и история, от которых считать (по умолчанию — сохранённые).
+// from — привычка и среднее гонораров, от которых считать (по умолчанию — сохранённые).
+// amount — сколько уйдёт по привычке; сколько спишется на деле, решает ещё запас на счёте (cap282).
 function month282(L,level,from){
  const st=life282();if(!st)return null;
+ level=level||st.level;
  const src=from||{inc:st.inc,share:st.share,rate:st.irr.rate,pend:irrPending282(st)};
- const rate=irrRate282(src.rate,src.pend.add);
- const inc=sum282(L.inc),irr=irrNet282(rate),out=sum282(L.out),debt=debtPay282();
- // К чему привыкают — заработок героя: зарплата, пенсия или пособие, сдача жилья, стипендия, своё дело и гонорары.
- // Доля партнёра и пособие на детей идут на общие расходы и детей — они уменьшают обязательное и меняются сразу.
+ const rate=irrRate282(src.rate,src.pend.add),irr=irrNet282(rate);
+ const inc=sum282(L.inc),out=sum282(L.out),debt=debtPay282(),line=id=>sum282((L.inc||[]).filter(l=>l.id===id));
+ // Доля партнёра и пособие на детей идут на общие расходы и детей: уменьшают обязательное и меняются сразу.
  const offset=sum282((L.inc||[]).filter(l=>offsetLines282.includes(l.id)));
- const free=inc+irr-out-debt,x=step282(level||st.level,src,inc-offset+irr,out+debt-offset);
- const amount=x.amount>=.5?x.amount:0;
- return {amount,target:x.target,habitInc:x.inc,share:x.share,rate,irrNow:src.pend.now,free,inc,irr,out,debt,level:level||st.level,country:s.country};
+ // Сдача жилья — за вычетом налога 266 (его база — 92% аренды, платится в день рождения).
+ const rentTax=line('rentout')*.92*(typeof taxRate266==='function'?fin282(taxRate266()):0);
+ // К чему привыкают — свой регулярный заработок: зарплата, пенсия или пособие, сдача жилья, стипендия. Гонорары и
+ // своё дело уже сглажены скользящим средним — второй раз их не сглаживаем.
+ const reg=inc-offset-rentTax,arrears=arrears282(),must=out+debt-offset+arrears;
+ const share=lifestyleLevels282[level]?.share??lifestyleLevels282[lifestyleDefault282].share;
+ const habitInc=down282(src.inc,reg,lifestyleKeepInc282,eps282());
+ const sh=down282(src.share,share,lifestyleKeepShare282,.005);
+ const overdue=overdue282();
+ const raw=overdue?0:Math.max(0,sh*Math.max(0,habitInc+irr-must));
+ const amount=raw>=.5?raw:0;
+ return {amount,target:Math.max(0,share*Math.max(0,reg+irr-must)),habitInc,share:sh,levelShare:share,rate,irrNow:src.pend.now,
+  free:reg+irr-must,reg,inc,irr,out,debt,offset,arrears,overdue,level,country:s.country,
+  // Запас: на образ жизни не тратят, пока на счёте меньше двух месяцев своих обязательных расходов.
+  reserve:2*Math.max(0,out+debt-offset),flow:inc-out-debt};
+}
+// Сколько спишется: не больше, чем есть сверх запаса. cash — на счёте до месяца (тогда прибавляется поток месяца)
+// или после (after=true, как в charge282).
+function cap282(r,cash,after){
+ if(!r)return 0;
+ const have=fin282(cash)+(after?0:fin282(r.flow));
+ const v=Math.min(fin282(r.amount),Math.max(0,have-fin282(r.reserve)));
+ return v>=.5?v:0;
 }
 // Строки месяца без своей строки (base lines27514 — со всеми прежними обёртками, в том числе fixes27530).
 function baseLines282(){busy282++;try{return lifestyleBase282.lines27514();}finally{busy282--;}}
 function adultLines282(L){return !!(L&&!L.minor&&s&&!s.dead&&s.age>=18);}
 // Сколько уйдёт на образ жизни в месяц текущего тика (в контексте at27514 или внутри месяца).
-// Уже списанный месяц (тик совпадает) — то, что списали; прогноз — свой ход привычки.
+// Уже списанный месяц (тик совпадает) — то, что списали; прогноз — свой ход привычки (предел — в forecast27514).
 function amountAt282(L,level){
  const st=life282();if(!st||!adultLines282(L))return null;
  const t=s.clock.ticks;
- if(!level&&st.tick===t)return {amount:st.amt,target:st.target??st.amt,done:true,level:st.level};
+ if(!level&&st.tick===t)return {amount:st.amt,paid:st.paid,done:true,level:st.level,note:st.note||''};
  if(fc282&&!level){
   if(t===fc282.tick)return fc282.last;
   const r=month282(L,null,{inc:fc282.inc,share:fc282.share,rate:fc282.rate,pend:{now:fc282.now,add:fc282.add}});
-  if(r&&t===fc282.tick+1){fc282.tick=t;fc282.inc=r.habitInc;fc282.share=r.share;fc282.rate=r.rate;fc282.add=0;fc282.last=r;fc282.amts[t-fc282.T0]=r.amount;}
+  if(r&&t===fc282.tick+1){fc282.tick=t;fc282.inc=r.habitInc;fc282.share=r.share;fc282.rate=r.rate;fc282.add=0;fc282.last=r;fc282.amts[t-fc282.T0]=r;}
+  if(r)r.paid=r.amount;
   return r;
  }
- return month282(L,level);
+ const r=month282(L,level);
+ if(r)r.paid=cap282(r,s.cash,false);
+ return r;
 }
-// Ближайший месяц (как plan27514): на тике, который спишет месяц.
+// Ближайший месяц (как plan27514): на тике, который спишет месяц. paid — с запасом на счёте.
 function next282(level){
  if(!on282||!s||s.dead||s.age<18)return null;
- return at27514(1,()=>{const L=baseLines282();return adultLines282(L)?month282(L,level||null):null;});
+ const r=at27514(1,()=>{const L=baseLines282();return adultLines282(L)?month282(L,level||null):null;});
+ if(r)r.paid=cap282(r,s.cash,false);
+ return r;
 }
-// Траты выше цели — привычка ещё не ушла.
-function habit282(r){return r.amount>r.target+.5&&r.target<r.amount*.97;}
+// Привычка ещё не ушла: привычный доход выше нынешнего заработка или доля выше выбранной.
+function habit282(r){return !!r&&r.amount>=.5&&(fin282(r.habitInc)>fin282(r.reg)+eps282()||fin282(r.share)>fin282(r.levelShare)+.005);}
 function note282(r){
  const lv=lifestyleLevels282[r.level]||lifestyleLevels282[lifestyleDefault282];
- if(habit282(r))return lv.name.toLowerCase()+' · траты снижаются постепенно, за полгода';
- return lv.name.toLowerCase()+' · '+lv.note;
+ const parts=[lv.name.toLowerCase()];
+ if(habit282(r))parts.push(fin282(r.share)>fin282(r.levelShare)+.005?'траты снижаются постепенно, месяца за два':'доход упал — траты снижаются постепенно, за полгода');
+ else parts.push(lv.note);
+ if(r.irr>=.5)parts.push('из гонораров и дела — в среднем '+money(r.irr)+'/мес.');
+ if(r.paid<r.amount-.5)parts.push(r.paid>=.5?'на счёте мало — только сверх запаса на два месяца расходов':'');
+ return parts.filter(Boolean).join(' · ');
 }
 
 // ---------- строки, прогноз, monthlyBudget ----------
@@ -175,7 +207,7 @@ if(on282)lines27514=function(...args){
  try{
   busy282++;
   let r;try{r=amountAt282(L);}finally{busy282--;}
-  if(r&&r.amount>=.5)L.out.push({id:'lifestyle',label:'Образ жизни',v:r.amount,note:note282(r)});
+  if(r&&r.paid>=.5)L.out.push({id:'lifestyle',label:'Образ жизни',v:r.paid,note:r.done?r.note:note282(r)});
  }catch(e){console.error(e);}
  return L;
 };
@@ -183,18 +215,17 @@ if(on282&&lifestyleBase282.forecast27514)forecast27514=function(n=6,...rest){
  const st=s&&!s.dead&&s.age>=18?life282():null;
  if(!st||fc282)return lifestyleBase282.forecast27514.call(this,n,...rest);
  const T=s.clock.ticks,pend=irrPending282(st);
- // Привычка «на конец» тика T: если месяц T уже списан — его итог, иначе — сохранённая.
  fc282={T0:T,tick:T,inc:st.inc,share:st.share,rate:st.irr.rate,now:pend.now,add:pend.add,debts:debts27514(n),amts:{},last:null};
  const amts=fc282.amts;let out;
  try{out=lifestyleBase282.forecast27514.call(this,n,...rest);}
  finally{fc282=null;}
- // Не больше, чем есть на счёте: в месяц, где денег до образа жизни не хватает, он берёт только остаток.
+ // Как charge282: не больше, чем на счёте сверх запаса на два месяца обязательных расходов.
  try{
   let shift=0;
   for(const row of out){
-   const A=fin282(amts[row.k]);
+   const r=amts[row.k],A=fin282(r?.amount);
    if(A>0){
-    const avail=row.cash+shift+A+fin282(row.tax),paid=Math.min(A,Math.max(0,avail)),d=A-paid;
+    const avail=row.cash+shift+A+fin282(row.tax),paid=Math.min(A,Math.max(0,avail-fin282(r.reserve))),d=A-(paid>=.5?paid:0);
     if(d>0){shift+=d;row.left+=d;row.out-=d;}
    }
    row.cash+=shift;row.lifestyle282=A;
@@ -207,7 +238,7 @@ monthlyBudget=function(...args){
  if(!on282||busy282||quiet282||!s||s.dead||s.age<18||!b)return b;
  try{
   busy282++;let r;try{r=next282();}finally{busy282--;}
-  const A=fin282(r?.amount);
+  const A=fin282(r?.paid);
   if(A>=.5){b.cost+=A;b.free-=A;}
   b.lifestyle282=A;
  }catch(e){console.error(e);}
@@ -254,9 +285,15 @@ function charge282(st,r){
  // Переезд между расчётом и списанием: суммы расчёта — в валюту новой страны.
  const k=r.country&&r.country!==s.country?fin282(fxRate86(r.country,s.country))||1:1;
  st.inc=r.habitInc*k;st.share=r.share;st.target=r.target*k;st.tick=s.clock.ticks;st.irr.rate=r.rate*k;st.irr.acc=0;st.irr.last=r.irrNow*k;
- const A=fin282(r.amount)*k,paid=Math.min(A,Math.max(0,fin282(s.cash)));
+ // Сразу после месяца (monthlyFinance): не больше, чем на счёте сверх запаса на два месяца обязательных расходов.
+ const A=fin282(r.amount)*k,v=Math.min(A,Math.max(0,fin282(s.cash)-fin282(r.reserve)*k)),paid=v>=.5?v:0;
  st.amt=A;st.paid=paid;
- if(paid>0){s.cash-=paid;s.clock.spent=fin282(s.clock.spent)+paid;}
+ st.note=note282({...r,amount:A,paid,irr:r.irr*k,habitInc:r.habitInc*k,reg:r.reg*k});
+ if(paid>0){
+  s.cash-=paid;s.clock.spent=fin282(s.clock.spent)+paid;
+  // «Что произошло» (stories.js): движение денег месяца — receiptFinance, иначе образ жизни сочтётся ценой события.
+  if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=paid;
+ }
  const m=lifestyleMood282[st.level];
  if(m&&paid>=fin282(c().cost)/12*.1)s.mood=clamp(s.mood+m);
 }
@@ -296,19 +333,25 @@ function setLifestyle282(level){
 function optionLabel282(){return 'Образ жизни · '+(lifestyleLevels282[lifestyleLevel282()]?.name||'Как все');}
 function optionHint282(){
  const r=next282();
- return r?(r.amount>=.5?money(r.amount)+'/мес.':'свободных денег нет')+' · сколько свободных денег уходит на жизнь':'';
+ if(!r)return '';
+ if(r.overdue)return 'пока есть просроченные счета — ничего';
+ return (r.paid>=.5?money(r.paid)+'/мес.':'свободных денег нет')+' · сколько свободных денег уходит на жизнь';
 }
 function lifestyleMenu282(){
  const st=life282();if(!st)return;
  const cur=next282(),opts=lifestyleOrder282.map(key=>{
   const lv=lifestyleLevels282[key],r=next282(key);
-  return {label:lv.name+(st.level===key?' · выбрано':''),hint:(r&&r.amount>=.5?money(r.amount)+'/мес.':'свободных денег нет')+' · '+lv.what,
+  const later=r&&r.target>=.5?money(r.target)+'/мес.':'свободных денег нет';
+  const first=r&&Math.abs(r.amount-r.target)>=1?' · в ближайший месяц — '+money(r.amount):'';
+  return {label:lv.name+(st.level===key?' · выбрано':''),hint:(first?'со временем — '+later:later)+first+' · '+lv.what,
    fn:()=>{setLifestyle282(key);financeMenu();}};
  });
  const free=cur?Math.max(0,cur.free):0;
- const text=['Сколько из свободных денег уходит на жизнь: кафе, вещи, отдых, подарки. Свободные деньги — то, что остаётся от дохода после жилья, еды, счетов, детей, учёбы, транспорта и платежей по долгам: в ближайший месяц '+money(free)+'.',
-  cur&&habit282(cur)?'Доход упал или уровень снижен, а привычки остались: траты снижаются постепенно, примерно за полгода.':'Если доход вырастет, траты вырастут сразу; если упадёт — снизятся постепенно, примерно за полгода. Новые обязательные расходы (аренда, ребёнок, кредит) урезают их сразу.',
-  'Выберите, как жить. Действует с ближайшего месяца.'].join(' ');
+ const text=['Сколько из свободных денег уходит на жизнь: кафе, вещи, отдых, подарки. Свободные деньги — то, что остаётся от дохода после жилья, еды, счетов, детей, учёбы, транспорта, платежей по долгам и налога: в ближайший месяц '+money(free)+'.',
+  cur&&habit282(cur)?'Доход упал или уровень снижен, а привычки остались: траты снижаются постепенно.':'',
+  'Если доход вырастет, траты вырастут сразу; если упадёт — снизятся постепенно, примерно за полгода. Выбрали «Скромно» — траты снизятся месяца за два. Новые обязательные расходы (аренда, ребёнок, кредит) урезают их сразу.',
+  'На образ жизни не тратится, пока на счёте меньше двух месяцев обязательных расходов и пока есть просроченные счета.',
+  'Выберите, как жить. Действует с ближайшего месяца.'].filter(Boolean).join(' ');
  show('Образ жизни',text,[...opts,{label:'Назад к финансам',fn:financeMenu}]);
 }
 if(on282&&lifestyleBase282.financeOpts2734)financeOpts2734=function(opts,...rest){
@@ -328,7 +371,7 @@ if(on282&&lifestyleBase282.financeBuild2734)financeBuild2734=function(ctx,...res
   card.settings=[/^Образ жизни · /,...(card.settings||[])];
   card.settingsTitle='Образ жизни, платежи и залоги';
   const how=card.more?.find(m=>m.title==='Как считается месяц');
-  if(how)how.text+=' Образ жизни — доля свободных денег месяца (доход минус обязательные расходы и платежи по долгам), которая уходит на жизнь; если доход упал, траты снижаются постепенно, примерно за полгода. На образ жизни не тратится больше, чем есть на счёте.';
+  if(how)how.text+=' Образ жизни — доля свободных денег месяца (доход минус обязательные расходы, платежи по долгам и налог), которая уходит на жизнь; если доход упал, траты снижаются постепенно, примерно за полгода. На образ жизни не тратится, пока на счёте меньше двух месяцев обязательных расходов и пока есть просроченные счета.';
  }catch(e){console.error(e);}
  return card;
 };
