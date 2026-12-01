@@ -36,7 +36,9 @@ const strip = html => html.replace(/<script src="gate277b\.js[^"]*"><\/script>/g
 
 async function page(browser, { seed = 2770, ctx = null } = {}) {
   ctx ??= await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    /* 277.1: зерно жизни (visualSeed33) берётся из Date.now — без счётчика жизнь каждый прогон своя, и разделы флакали */
+    let d = 1764000000000; Date.now = () => d++; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -205,7 +207,12 @@ async function helpers(pg) {
       catalogState245().frequency = 'normal'; __room(2); __G().last = {}; __G().park = [];
       // Время идёт: окна в этот месяц нет (окна самой жизни убраны), а пункты появились.
       s.clock.running = true; s.clock.resumeAfterChoice = false;
-      const g2 = __month([() => s.pending.push({ type: 'street79', findId: 'f1', kind: 'cat', city: 'Тест', country: s.country, owner: false }, { type: 'petCondolence260', personId: p.id, petName: 'Рыжик' })], true);
+      /* 277.1: происшествие или инициатива самой жизни в этот месяц тоже останавливает время (и с другим ходом случайных
+         чисел после мыслей проверка падала) — здесь проверяются только пункты шлюза: эти источники на месяц выключены */
+      const CI = createIncident56, OI = typeof offerInitiative68 === 'function' ? offerInitiative68 : null;
+      createIncident56 = () => null; if (OI) offerInitiative68 = () => null;
+      let g2; try { g2 = __month([() => s.pending.push({ type: 'street79', findId: 'f1', kind: 'cat', city: 'Тест', country: s.country, owner: false }, { type: 'petCondolence260', personId: p.id, petName: 'Рыжик' })], true); }
+      finally { createIncident56 = CI; if (OI) offerInitiative68 = OI; }
       out.running = s.clock.running && !$('#modal').open; __still();
       out.win = g2.filter(q => ['street79', 'petCondolence260'].includes(q.type)).map(q => q.type);
       out.items = parked().map(i => i.title.split(' · ')[0] + '|' + (i.expires - s.clock.ticks));

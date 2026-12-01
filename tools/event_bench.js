@@ -5,7 +5,7 @@
 //   POLICY=random|full|passive (по умолчанию random; full — работа 40 ч с 18 до 65, своё дело «сам» с 30, партнёр
 //   с 27, двое детей в 30 и 33; passive — случайное действие в 5% месяцев), COUNTRIES=es,ru,br (по кругу),
 //   PAR=2 (жизней одновременно), OUT=файл.jsonl (сырые данные по жизням), REPORT=файл.jsonl[,файл2] — только отчёт.
-//   BASE=1 — без director277*.js и gate277b.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
+//   BASE=1 — без director277*.js, gate277b.js и thoughts2771*.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
 //   NOGATE=1 — без gate277b.js (как 277m: записи режиссёра есть, шлюза нет). TEMPO=rare|normal|frequent («спокойно»,
 //   «обычно», «насыщенно»; по умолчанию normal), FATE=low — «Удары судьбы · пониже».
 //
@@ -119,7 +119,7 @@ function serve(ctx) {
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(file);
     if (rel === 'offline-game.js') body = Buffer.from('');
-    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b)\.js[^"]*"><\/script>/g, ''));
+    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b|thoughts2771(-data)?)\.js[^"]*"><\/script>/g, ''));
     if (rel === 'index.html' && NOGATE) body = Buffer.from(body.toString('utf8').replace(/<script src="gate277b\.js[^"]*"><\/script>/g, ''));
     route.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
   });
