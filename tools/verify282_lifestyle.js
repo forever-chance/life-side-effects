@@ -222,6 +222,8 @@ function helpers() {
       const rand = Math.random; Math.random = __calm(rand); const out = {};
       try {
         __month(); __month();
+        // Без случайных трат (числа от 0,5): разовый расход месяца вне бюджета прогноз не знает.
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
         // Без работы, привычка высокая: прогноз ведёт снижение.
         s.job = null; s.workHours = 0;
         let F = forecast27514(6), fact = [];
@@ -418,6 +420,67 @@ function helpers() {
       note('у мамы (de, 0,45 зарплаты), 18 мес. работы, потом без работы: без образа жизни на счёте ' + Math.round(r.base.atLoss) + ', первый неоплаченный счёт — ' + (r.base.first < 0 ? 'нет за 18 мес.' : 'через ' + (r.base.first + 1) + ' мес.') + '; с образом жизни ' + Math.round(r.now.atLoss) + ', ' + (r.now.first < 0 ? 'нет за 18 мес.' : 'через ' + (r.now.first + 1) + ' мес.'));
       check(r.now.work.every((n, i) => n <= r.base.work[i]) && (r.now.first < 0 || r.now.first >= 2), 'у мамы: пока работает — счетов не больше, чем без образа жизни; после увольнения — не раньше чем через 2 месяца (запас)', r);
     }
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 11. По второй проверке: недоимка, первый месяц пенсии, прогноз с недоимкой, «Остаётся» с гонорарами ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de' });
+    const r = await pg.evaluate(() => {
+      if (!__has()) return null;
+      const out = {}, rand = Math.random, calm = () => { Math.random = (r0 => () => .5 + .49 * r0())(seeded269(5151)); };
+      try {
+        // 1. Недоимка сразу после дня рождения: за год откладывается ≈ 1,1·недоимки, образ жизни ровный.
+        __adult({ salary: 2.5, cashK: 20 }); calm(); __month();
+        s.birthMonth = s.clock.month; const A = c().cost * .2; tax266().arrears = A;
+        const ar = [], am = [];
+        for (let i = 0; i < 12; i++) { const n = next282(); ar.push(n.arrears); am.push(n.amount); if (i < 11) __month(); }
+        out.arrears = { A, sum: ar.reduce((a, b) => a + b, 0), min: Math.min(...am), max: Math.max(...am), ar: ar.map(Math.round) };
+        // 3. Прогноз после дня рождения в окне: недоимка оплачена — прогноз = факт.
+        __adult({ salary: 2.5, cashK: 20 }); calm(); __month();
+        s.birthMonth = (s.clock.month + 2) % 12; tax266().arrears = c().cost * .2;
+        const F = forecast27514(6), fact = []; for (let i = 0; i < 6; i++) { __month(); fact.push(s.cash); }
+        out.fc = { d: F.map((f, i) => Math.round(f.cash - fact[i])), arrearsAfter: tax266().arrears };
+        // 4. «Остаётся» с гонорарами раз в квартал.
+        __adult({ salary: 1.3, cashK: 3 }); calm();
+        const fee = c().wage / 12 * 6;
+        for (let i = 0; i < 12; i++) { if (i % 3 === 0) { s.cash += fee; tax266().creative += fee; } __month(); }
+        const P = plan27514(), n4 = next282();
+        out.left = { left: P.left, irr: n4.irr };
+        return out;
+      } finally { Math.random = rand; }
+    });
+    // 4. Окно «Финансы»: «Остаётся» с гонорарами — «≈ N/мес.», не «не хватает» при положительном потоке.
+    const w = await pg.evaluate(async () => {
+      if (!__has()) return null;
+      __close(); financeMenu(); await new Promise(r => setTimeout(r, 40));
+      const rows = Object.fromEntries([...document.querySelectorAll('#modal .top273 .row273')].map(x => [x.querySelector('dt')?.textContent, x.querySelector('dd')?.textContent || '']));
+      const P = plan27514(), n = next282(); __close();
+      return { left: rows['Остаётся'] || '', flow: P.left + n.irr, irr: n.irr, line: P.left };
+    });
+    // 2. Первый месяц пенсии (США, 3 средние зарплаты): не выше, чем в 66.
+    const p2 = await pg.evaluate(() => {
+      if (!__has()) return null;
+      const rand = Math.random; Math.random = (r0 => () => .5 + .49 * r0())(seeded269(6161));
+      try {
+        __adult({ salary: 3, cashK: 30, age: 66 }); __month(); __month();
+        s.birthMonth = (s.clock.month + 1) % 12;
+        __month(); const at66 = s.lifestyle282.amt, age66 = s.age;
+        __month(); const first = s.lifestyle282.amt, age67 = s.age, job = !!s.job;
+        __month(); const second = s.lifestyle282.amt;
+        return { at66, first, second, age66, age67, job };
+      } finally { Math.random = rand; }
+    });
+    if (!r) check(false, 'по второй проверке: нет lifestyle282');
+    else {
+      check(near(r.arrears.sum, 1.1 * r.arrears.A, 1) && r.arrears.max - r.arrears.min < r.arrears.max * .01 + 1, 'недоимка: за год откладывается 1,1 × недоимки (' + Math.round(r.arrears.sum) + ' из ' + Math.round(r.arrears.A) + '), образ жизни ровный', r.arrears);
+      check(r.fc.d.every(d => Math.abs(d) <= 2), 'прогноз с недоимкой и днём рождения в окне = факт (разница ' + r.fc.d.join(', ') + ')', r.fc);
+      // «Остаётся» на экране — отдельной проверкой ниже, по окну.
+      note('гонорары раз в квартал: месяц по строкам ' + Math.round(r.left.left) + ', в среднем с гонорарами ' + Math.round(r.left.irr));
+    }
+    if (!p2) check(false, 'первый месяц пенсии: нет lifestyle282');
+    else check(p2.age67 === 67 && !p2.job && p2.first <= p2.at66 + .5 && p2.second <= p2.first + .5, 'первый месяц пенсии: образ жизни не выше, чем в 66 (' + Math.round(p2.at66) + ' → ' + Math.round(p2.first) + ' → ' + Math.round(p2.second) + ')', p2);
+    if (w) check(w.irr >= .5 && w.flow >= 0 && /^≈ /.test(w.left) && !/не хватает/.test(w.left) && /с гонорарами и делом в среднем/.test(w.left), '«Остаётся» с гонорарами: «' + w.left.slice(0, 80) + '» (месяц по строкам ' + Math.round(w.line) + ')', w);
     errorsAll.push(...errors); await ctx.close();
   }
 

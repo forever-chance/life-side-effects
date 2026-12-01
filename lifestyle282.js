@@ -124,12 +124,14 @@ function down282(prev,now,keep,eps){
  const v=now+(prev-now)*keep;return v-now<eps?now:v;
 }
 const eps282=()=>fin282(c().cost)/12*.005;
-// Недоимка налога 266 (с пеней 10%) спишется в день рождения — до него раскладываем её по месяцам в обязательное.
+// Недоимка налога 266 (с пеней 10%) спишется в следующий день рождения — откладываем на неё ровными долями: 1/12 в
+// месяц (не «остаток до дня рождения»: недоимка до него не меняется, и деление на убывающее число месяцев вычитало
+// бы за год втрое больше и давало пилу). В прогнозе после дня рождения в окне недоимка уже оплачена — 0.
 function arrears282(){
  if(typeof tax266!=='function')return 0;
+ if(fc282&&fc282.bd!=null&&s.clock.ticks>fc282.bd)return 0;
  const a=fin282(tax266().arrears);if(a<=0)return 0;
- const n=((s.birthMonth??0)-s.clock.month-1+24)%12+1;
- return a*1.1/n;
+ return a*1.1/12;
 }
 // Просроченные счета без графика: пока они висят, деньги на них образ жизни не трогает — сумма добавляется к запасу.
 // (Обнулять образ жизни, пока висит хоть один счёт, — замер 282 по проверке: у прогонщика, который счета не гасит,
@@ -156,7 +158,10 @@ function month282(L,level,from){
  const reg=inc-offset-rentTax,arrears=arrears282(),must=out+debt-offset+arrears;
  const share=(lifestyleLevels282[level]?.share??lifestyleLevels282[lifestyleDefault282].share)*lifestyleAgeShare282(s.age);
  const habitInc=down282(src.inc,reg,lifestyleKeepInc282,eps282());
- const sh=down282(src.share,share,lifestyleKeepShare282,.005);
+ let sh=down282(src.share,share,lifestyleKeepShare282,.005);
+ // Пока привычный заработок ещё отходит от прежнего (первые месяцы пенсии, после увольнения), долю не поднимаем:
+ // иначе в 67 доля сразу ×1 (lifestyleAgeShare282) множила бы ещё зарплатную привычку — образ жизни +35%.
+ if(habitInc>reg+eps282()&&src.share!=null&&Number.isFinite(src.share))sh=Math.min(sh,src.share);
  const overdue=overdue282();
  const raw=Math.max(0,sh*Math.max(0,habitInc+irr-must));
  const amount=raw>=.5?raw:0;
@@ -230,7 +235,9 @@ if(on282&&lifestyleBase282.forecast27514)forecast27514=function(n=6,...rest){
  const st=s&&!s.dead&&s.age>=18?life282():null;
  if(!st||fc282)return lifestyleBase282.forecast27514.call(this,n,...rest);
  const T=s.clock.ticks,pend=irrPending282(st);
- fc282={T0:T,tick:T,inc:st.inc,share:st.share,rate:st.irr.rate,now:pend.now,add:pend.add,debts:debts27514(n),amts:{},last:null};
+ // bd — тик месяца, после которого день рождения (налог за год и недоимка — в rollYear), как в forecast27514.
+ let bd=null;{const m0=s.clock.month,bm=s.birthMonth??0;for(let k=1;k<=n;k++)if((m0+k)%12===bm){bd=T+k;break;}}
+ fc282={T0:T,tick:T,bd,inc:st.inc,share:st.share,rate:st.irr.rate,now:pend.now,add:pend.add,debts:debts27514(n),amts:{},last:null};
  const amts=fc282.amts;let out;
  try{out=lifestyleBase282.forecast27514.call(this,n,...rest);}
  finally{fc282=null;}
@@ -357,7 +364,7 @@ function lifestyleMenu282(){
  const cur=next282(),opts=lifestyleOrder282.map(key=>{
   const lv=lifestyleLevels282[key],r=next282(key);
   const later=r&&r.target>=.5?money(r.target)+'/мес.':'свободных денег нет';
-  const first=r&&Math.abs(r.amount-r.target)>=1?' · в ближайший месяц — '+money(r.amount):'';
+  const first=r&&Math.abs(r.paid-r.target)>=1?' · в ближайший месяц — '+(r.paid>=.5?money(r.paid):'ничего'):'';
   return {label:lv.name+(st.level===key?' · выбрано':''),hint:(first?'со временем — '+later:later)+first+' · '+lv.what,
    fn:()=>{setLifestyle282(key);financeMenu();}};
  });
@@ -385,6 +392,14 @@ if(on282&&lifestyleBase282.financeBuild2734)financeBuild2734=function(ctx,...res
  try{
   card.settings=[/^Образ жизни · /,...(card.settings||[])];
   card.settingsTitle='Образ жизни, платежи и залоги';
+  // «Остаётся»: гонорары и дело приходят не каждый месяц, а образ жизни считается и с их среднего — строка месяца
+  // без них уходила бы в «не хватает» при положительном потоке. Показываем с их средним.
+  const r=next282(),P=ctx?.plan27514,row=card.rows.find(x=>x.label==='Остаётся');
+  if(r&&P&&row&&r.irr>=.5){
+   const v=P.left+r.irr;
+   row.value=v>=0?'≈ '+money(v)+'/мес.':'не хватает '+money(-v)+'/мес.';
+   row.note=['с гонорарами и делом в среднем '+money(r.irr)+'/мес.',row.note].filter(Boolean).join(' · ');
+  }
   const how=card.more?.find(m=>m.title==='Как считается месяц');
   if(how)how.text+=' Образ жизни — доля свободных денег месяца (доход минус обязательные расходы, платежи по долгам и налог), которая уходит на жизнь; если доход упал, траты снижаются постепенно, примерно за полгода. На образ жизни не тратятся деньги, которые нужны на два месяца обязательных расходов и на просроченные счета.';
  }catch(e){console.error(e);}
