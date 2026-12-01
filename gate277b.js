@@ -10,8 +10,9 @@
 //    целиком, без изменений полей, — в отложенные s.director277.g.held (не больше 20, у каждого срок): ответ ждёт до
 //    2 месяцев и приходит сверх бюджета, важное — до 3 месяцев и тихо пропадает. Возврат — через ту же проверку,
 //    что у очереди (pendingValid05: живой q.id), питомцы и прочее — по своим полям (petId, personId, businessId).
-//    Обычное окно («Тяжёлый месяц», животное на улице, соболезнование) в «спокойно» и «обычно» — не больше одного в
-//    месяц и не в месяц важного, лишнее не приходит. Одно окно (вид) — не чаще раза в полгода. Окна, которые положил
+//    Обычное окно в «спокойно» и «обычно» время не останавливает (решение владелицы 01.12): животное на улице и
+//    соболезнование — пунктом «Ожидают ответа» со сроком (parkTerm277), «Тяжёлый месяц» — окном, не больше одного в
+//    месяц, не в месяц важного и не чаще раза в полгода (до 277.1). В «насыщенно» — окнами, как раньше. Одно окно (вид) — не чаще раза в полгода. Окна, которые положил
 //    сам игрок (действие, дело из расписания, поездка), и всё, что уже лежит в очереди старого сохранения, — как раньше.
 // 2. «Ожидают ответа». Новые приглашения (hideable277) — не больше 1/2/3 в месяц по темпу («спокойно» — только от
 //    близких), одно и то же — не чаще раза в полгода; лишнее прячется своей отметкой g.hide (не «×») и истекает само.
@@ -35,7 +36,7 @@ function gate277(){
  const d=director277();
  const g=d.g??={v:1};
  g.w??=null;g.mt??=null;g.mi??=0;g.mo??=0;g.inv??=0;g.imp??=[];g.calm??=-1;g.last??={};g.held??=[];g.seen??={};g.hide??={};
- g.st??={};for(const k of ['held','back','gone','lost','forced','drop','hide','heavy','imp','dup','rep'])g.st[k]??=0;
+ g.st??={};for(const k of ['held','back','gone','lost','forced','drop','hide','heavy','imp','dup','rep','park'])g.st[k]??=0;g.park??=[];
  g.fate??='normal';g.evt??=0;
  return g;
 }
@@ -102,7 +103,15 @@ function freq277(src,e){
 
 // ---------- Окна очереди ----------
 function qClass277(q){return pendingClass277[q?.type]||'important';}
-function same277(a,b){return a.type===b.type&&['id','personId','petId','businessId','storyId','findId','kind','node','goalId'].every(k=>a[k]===b[k]);}
+// То же событие: тот же вид, те же устойчивые id и то же содержание. У окон без устойчивого id (оффер — только job,
+// подросток — только name, переезд — страна) различает содержание: «Оффер А» и «Оффер Б» — два разных окна.
+const sameKeys277=['id','personId','petId','businessId','storyId','findId','kind','node','goalId','litterId','stage'];
+const sameBody277=['job','name','country','from','message','petName','ids'];
+function same277(a,b){
+ if(a===b)return true;
+ if(a.type!==b.type||!sameKeys277.every(k=>a[k]===b[k]))return false;
+ try{return sameBody277.every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));}catch(e){return false;}
+}
 function heldValid277(q){
  try{if(typeof pendingValid05==='function'&&!pendingValid05(q))return false;}catch(e){return false;}
  if(q.personId!=null&&!living(q.personId))return false;
@@ -167,6 +176,12 @@ function windows277(before){
   if(x.c==='answer'){if(roomAnswer277())deliver(x);else hold(x);continue;}
   if(x.c==='ordinary'){
    // Обычное не ждёт: не нашлось места — не приходит (сверх темпа, в месяц важного, тот же вид за полгода).
+   // «Спокойно» и «обычно»: животное на улице и соболезнование — пунктом «Ожидают ответа» (время не стоит).
+   if(!T.ordStops&&parkTerm277[type]){
+    if(!cooled277(x.q)){park277(x.q);g.last[wkey277(x.q)]=t;trace277('win',type,'ordinary','park');}
+    else{g.st.drop++;expire277(x.q);trace277('win',type,'ordinary','drop');}
+    changed=true;continue;
+   }
    if(!cooled277(x.q)&&(T.ordStops||g.mo<T.ordWin&&g.mi===0)){g.mo++;deliver(x,false);}
    else{g.st.drop++;expire277(x.q);trace277('win',type,'ordinary','drop');changed=true;}
    continue;
@@ -199,6 +214,18 @@ function itemHeavy277(i){
  if(k==='business254'){const e=typeof businessIndex254!=='undefined'?businessIndex254[q.event]:null;return !!(e&&freqTable277.business254.heavy(e));}
  return false;
 }
+// Прощание (у него срок — месяц) и поводы родни (свадьба брата, юбилей мамы) — не приглашение «по случаю»: не прячутся,
+// в лимит приглашений и правило «тот же заголовок раз в полгода» не идут.
+function kinPerson277(id){
+ const p=id&&id!=='player'?s.people.find(x=>x.id===id):null;
+ if(!p)return false;
+ try{return typeof relative2757==='function'?relative2757(p):typeof kin27==='function'&&kin27(p);}catch(e){return false;}
+}
+function familyItem277(i){
+ if(i?.ref?.kind!=='occasion54')return false;
+ const q=i.q||{};
+ return q.kind==='funeral'||kinPerson277(q.host)||kinPerson277(q.deceased);
+}
 let ordStop277=false; // каталог остановил идущее время в этом ходе
 function notices277(before,was){
  const g=month277(),t=tick277(),T=tempoOf277();
@@ -214,6 +241,7 @@ function notices277(before,was){
   if(stopKinds277[kind]){stopNew=true;spend277();trace277('stop',kind,stopKinds277[kind],'stop');}
   else if(classRank277[c]>=classRank277.answer){g.evt++;trace277('notice',kind,c,'show');}
   if(!hideable277.has(kind))continue;
+  if(familyItem277(i)){trace277('notice',kind,'must','show');continue;} // прощание и поводы родни не прячутся
   const q=i.q||{},who=q.person==='player'?'player':q.host||q.person||q.personId||null,p=who&&who!=='player'?living(who):null;
   const tk='n:'+kind+'|'+String(i.title||'').split(' · ')[0].slice(0,60);
   const hide=who!=='player'&&(g.inv>=T.inv||T.close&&!closeTo277(p)||g.last[tk]!=null&&t-g.last[tk]<6);
@@ -235,12 +263,12 @@ function notices277(before,was){
 // inside — шлюз встал перед resolvePending внутри хода (transact сам перерисует экран в конце).
 function step277(before,keys,was,inside=false){
  if(!s)return;
- if(s.dead){if(s.director277?.g?.held?.length){s.director277.g.held=[];save();}return;}
+ if(s.dead){const g=s.director277?.g;if(g?.held?.length||g?.park?.length){g.held=[];g.park=[];save();}return;}
  gateBusy277++;
  let changed=false,vis=false;
  try{
   const p0=s.pending.slice(),h0=gate277().st.hide;
-  changed=windows277(before)|notices277(keys,was);
+  changed=parkPrune277()|windows277(before)|notices277(keys,was);
   vis=gate277().st.hide!==h0||p0.length!==s.pending.length||p0.some((q,i)=>s.pending[i]!==q);
  }
  catch(e){window.__err277b=String(e&&e.stack||e);console.error(e);}
@@ -295,11 +323,59 @@ function ownWrap277(name){
 for(const name of ownContext277)ownWrap277(name);
 // Спрятанное шлюзом — не в списке (и не в верхней полосе).
 decisionItems24=function(...args){
- const out=gate277Base.decisionItems24.apply(this,args);
- const h=s?.director277?.g?.hide;
- if(!h||!Array.isArray(out))return out;
- return out.filter(i=>!(i?.ref&&h[i.ref.kind+':'+i.ref.id]!=null));
+ let out=gate277Base.decisionItems24.apply(this,args);
+ if(!Array.isArray(out)||!s)return out;
+ const h=s.director277?.g?.hide;
+ if(h)out=out.filter(i=>!(i?.ref&&h[i.ref.kind+':'+i.ref.id]!=null&&!familyItem277(i))); // спрятанное прощание (сохранение 277b до правки) — снова видно
+ const park=parkItems277();
+ return park.length?[...out,...park].sort((a,b)=>(a.expires??Infinity)-(b.expires??Infinity)):out;
 };
+
+// ---------- Обычные окна пунктом «Ожидают ответа» (решение владелицы 01.12) ----------
+// В «спокойно» и «обычно» животное на улице и соболезнование время не останавливают: окно целиком (те же поля)
+// ждёт в s.director277.g.park со сроком (parkTerm277: 1 и 2 мес.); пункт открывает то же окно с теми же вариантами;
+// не ответили к сроку — тихо истекает (кошка ушла, соболезнование не сказано). «Тяжёлый месяц» — окном, раз в полгода.
+function park277(q){
+ const g=gate277(),t=tick277();
+ g.park??=[];g.ser=(g.ser||0)+1;
+ g.park.push({id:'g277-'+g.ser,q,t,expires:t+(parkTerm277[q.type]||1)});
+ g.st.park=(g.st.park||0)+1;
+ while(g.park.length>10)g.park.shift();
+}
+function parkValid277(e){
+ if(!s||s.dead||!e?.q||tick277()>e.expires)return false;
+ const q=e.q;
+ if(q.personId!=null&&!living(q.personId))return false;
+ try{if(typeof pendingValid05==='function'&&!pendingValid05(q))return false;}catch(err){return false;}
+ return true;
+}
+function parkTitle277(q){
+ const p=q.personId!=null?living(q.personId):null;
+ if(q.type==='street79')return ['На улице замечено животное',q.kind==='dog'?'Во дворе собака без видимого хозяина':'Во дворе кошка без видимого хозяина'];
+ if(q.type==='petCondolence260')return ['Сообщение · '+(p?.name||''),'Умер питомец — '+q.petName];
+ return ['Событие с выбором','Открыть варианты ответа'];
+}
+function parkItems277(){
+ const list=s?.director277?.g?.park;
+ if(!list?.length)return [];
+ const z=typeof notices59==='function'?notices59().snoozed||{}:{},t=tick277();
+ return list.filter(e=>parkValid277(e)&&!((z['gate277:'+e.id]??-1)>t)).map(e=>{const [title,note]=parkTitle277(e.q);return {ref:{kind:'gate277',id:e.id},q:e,title,note,expires:e.expires};});
+}
+// Срок вышел или смысл пропал — тихо, без записи.
+function parkPrune277(){const g=s?.director277?.g;if(!g?.park?.length)return false;const n=g.park.length;g.park=g.park.filter(parkValid277);return g.park.length!==n;}
+{
+ const rec=decisionRecord24,act=decisionActive24,open=openDecision24;
+ decisionRecord24=function(ref,...a){return ref?.kind==='gate277'?(s?.director277?.g?.park||[]).find(e=>e.id===ref.id)||null:rec.call(this,ref,...a);};
+ decisionActive24=function(ref,...a){return ref?.kind==='gate277'?parkValid277(decisionRecord24(ref)):act.call(this,ref,...a);};
+ openDecision24=function(kind,id,...a){
+  if(kind!=='gate277')return open.call(this,kind,id,...a);
+  const g=gate277(),e=g.park?.find(x=>x.id===id);
+  if(!e||!parkValid277(e))return toast('Это решение уже закрыто или потеряло актуальность.');
+  g.park=g.park.filter(x=>x!==e);
+  s.pending.unshift(e.q);save();
+  return resolvePending();
+ };
+}
 // Каталог — обычное: в «спокойно» и «обычно» не останавливает идущее время.
 if(typeof catalogOffer245==='function'){
  const base=catalogOffer245;

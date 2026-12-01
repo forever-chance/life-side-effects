@@ -29,7 +29,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const DATA = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') + ';this.recordClass277=recordClass277;this.titleKey277=titleKey277;this.pendingClass277=pendingClass277;', DATA);
 // 277b: остановка часов — класс по файлу, который её сделал (окна очереди считаются по q.type).
-const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'ordinary',
+// changes68 («Важные изменения»: переезд, новая работа или её конец, ребёнок в семье) — следствие вашего выбора или
+// состояния: ответ, не обычное (277b, решение владелицы 01.12 про обычные окна его не касается).
+const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'answer',
   names256: 'must', 'child-health55': 'must', students68: 'must', safeguards68: 'must', illness2753: 'must', journeys57: 'answer', feed2722: 'answer',
   social68: 'important', 'business-events254': 'important', incidents56: 'important', justice91: 'important', fixes27371: 'important', decisions61: 'important',
   parenthood65: 'important', business266: 'important', clock: '?' };
@@ -192,7 +194,7 @@ function q(a) {
   return { avg: +(a.reduce((s, x) => s + x, 0) / n).toFixed(1), p10: b[Math.floor(n * .1)] ?? 0, med: b[Math.floor(n / 2)] ?? 0, p90: b[Math.floor(n * .9)] ?? 0, max: b[n - 1] ?? 0 };
 }
 function report(L) {
-  const adult = { ev: [], sk: [], sum: [], drop: [], win: [], stop: [], notice: [], imp: [], must: [], ordw: [], ords: [], heavy: [], over12: 0, imp12: 0, years: 0 }, child = { ev: [], sk: [] };
+  const adult = { ev: [], sk: [], sum: [], drop: [], win: [], stop: [], notice: [], imp: [], must: [], ordw: [], ords: [], heavy: [], ordx: [], over12: 0, imp12: 0, years: 0 }, child = { ev: [], sk: [] };
   const G = { held: 0, back: 0, gone: 0, lost: 0, forced: 0, drop: 0, hide: 0, heavy: 0, dup: 0, rep: 0, stuck: 0, mustHeld: 0, lives: 0 }, stopSrc = {};
   const bySrc = {}, rep = {}, repOwn = {}; let decades = 0, over6 = 0, over6own = 0;
   for (const r of L) {
@@ -200,7 +202,7 @@ function report(L) {
     const Y = {};
     for (const [age, k, title, cls, src, tag] of r.tl) {
       const y = Y[age] ??= { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 };
-      if (k === 'W:pending') { const c = pendingCls(src); if (c === 'must') y.must++; else if (c === 'ordinary') y.ordw++; else y.imp++; }
+      if (k === 'W:pending') { const c = pendingCls(src); if (c === 'must') y.must++; else if (c === 'ordinary') { y.ordw++; if (src !== 'habit78') y.ordx = (y.ordx || 0) + 1; } else y.imp++; }
       if (k === 'S') { const file = String(title).split(':')[0], c = STOP_CLASS[file] || '?'; stopSrc[file + ' ' + c] = (stopSrc[file + ' ' + c] || 0) + 1; if (c === 'must') y.must++; else if (c === 'ordinary') y.ords++; else if (c !== '?') y.imp++; }
       if (k === 'L') { if (EVENTS.has(cls)) y.ev++; else if (cls === 'sketch') y.sk++; else if (cls === 'summary') y.sum++; else y.ev++; }
       if (k === 'l') y.drop++;
@@ -210,14 +212,14 @@ function report(L) {
       if (k === 'L' && age >= 18) { const e = bySrc[src + ' | ' + cls] ??= { n: 0, t: {} }; e.n++; e.t[title] = (e.t[title] || 0) + 1; }
     }
     if (r.gate) {
-      G.lives++; for (const k of ['held', 'back', 'gone', 'lost', 'forced', 'drop', 'hide', 'dup', 'rep']) G[k] += r.gate.st?.[k] || 0;
+      G.lives++; for (const k of ['held', 'back', 'gone', 'lost', 'forced', 'drop', 'hide', 'dup', 'rep', 'park']) G[k] = (G[k] || 0) + (r.gate.st?.[k] || 0);
       G.stuck += (r.gate.stuck || []).length;
       for (const [age, , ch, key, cls, act] of r.gate.tr || []) { if (act === 'heavy') { (Y[age] ??= { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 }).heavy++; G.heavy++; } if (cls === 'must' && act === 'held') G.mustHeld++; }
     }
     for (let a = 0; a < r.end.age; a++) {
       const y = Y[a] || { ev: 0, sk: 0, sum: 0, drop: 0, win: 0, stop: 0, notice: 0, imp: 0, must: 0, ordw: 0, ords: 0, heavy: 0 };
       if (a < 18) { child.ev.push(y.ev); child.sk.push(y.sk); continue; }
-      for (const k of ['ev', 'sk', 'sum', 'drop', 'win', 'stop', 'notice', 'imp', 'must', 'ordw', 'ords', 'heavy']) adult[k].push(y[k] || 0);
+      for (const k of ['ev', 'sk', 'sum', 'drop', 'win', 'stop', 'notice', 'imp', 'must', 'ordw', 'ords', 'heavy', 'ordx']) adult[k].push(y[k] || 0);
       adult.years++; if (y.ev > 12) adult.over12++; if ((y.imp || 0) > 12) adult.imp12++;
     }
     for (let d = 20; d + 10 <= r.end.age; d += 10) {
@@ -237,7 +239,7 @@ function report(L) {
   out.push(`Детство — записи событий в год: ${JSON.stringify(q(child.ev))}`);
   out.push(`Окна от игры в год: ${JSON.stringify(q(adult.win))}; остановки часов: ${JSON.stringify(q(adult.stop))}; новые пункты «Ожидают ответа»: ${JSON.stringify(q(adult.notice))}`);
   out.push(`Важные, останавливающие время (окна очереди «ответ»/«важное» + остановки ими) в год: ${JSON.stringify(q(adult.imp))}; лет больше 12: ${adult.imp12}`);
-  out.push(`Обязательные (окна и остановки) в год: ${JSON.stringify(q(adult.must))}; обычные окна в год: ${JSON.stringify(q(adult.ordw))}; остановки обычным (каталог): ${JSON.stringify(q(adult.ords))}`);
+  out.push(`Обязательные (окна и остановки) в год: ${JSON.stringify(q(adult.must))}; обычные окна в год: ${JSON.stringify(q(adult.ordw))} (без «Тяжёлого месяца»: ${JSON.stringify(q(adult.ordx))}${G.lives ? '; пунктом «Ожидают ответа» вместо окна: ' + G.park : ''}); остановки обычным (каталог): ${JSON.stringify(q(adult.ords))}`);
   out.push(`Тяжёлое в год (по шлюзу): ${G.lives ? JSON.stringify(q(adult.heavy)) + ', всего ' + G.heavy : '— (нет шлюза)'}`);
   if (G.lives) out.push(`Шлюз (${G.lives} жизней): отложено ${G.held}, вернулось ${G.back}, ответов сверх бюджета ${G.forced}, истекло ${G.gone}, потеряло смысл ${G.lost}, повтор, пока ждёт ${G.dup}; важных повторов раньше полугода не пришло ${G.rep}; обычных окон не пришло ${G.drop}; пунктов спрятано ${G.hide}; обязательных отложено ${G.mustHeld}; застряло ${G.stuck}`);
   out.push('Остановки часов по источникам (все годы): ' + Object.entries(stopSrc).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => k + ' ' + n).join('; '));

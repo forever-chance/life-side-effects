@@ -25,8 +25,11 @@ const pendingClass277={
  offer:'answer',conflict:'answer',distance:'answer',concern261:'answer',craving261:'answer',preparedGoal:'answer',
  bzModel272:'answer',bzHire272:'answer',businessMode263:'answer',cinemaReport269:'answer',rentScene:'answer',
  clubAnswer86:'answer',intimacy:'answer',move:'answer',
- romance:'important',familyContact05:'important',teen:'important',staffLeave266:'important',landlord266:'important',
- competitor266:'important',
+ /* 277b: деньги, работа, документы, жильё, суд, наследство, здоровье ребёнка, право жить и работать — не ниже ответа:
+    «Нет права работать» (fixes2756: зарплата приостановлена, место держат 3 мес.) — обязательное; события своего дела
+    с наступившим последствием (уход сотрудника, аренда, конкурент) — ответ (шлюз их и так не откладывает) */
+ workRight2756:'must',staffLeave266:'answer',landlord266:'answer',competitor266:'answer',
+ romance:'important',familyContact05:'important',teen:'important',
  /* 277b: сюжет (lifeStory) — продолжение вашего выбора, без окна сюжет застревает: ответ; petNews260 — смерть вашего
     питомца у другого человека: обязательное */
  lifeStory:'answer',street79:'ordinary',petNews260:'must',petCondolence260:'ordinary',habit78:'ordinary',
@@ -92,6 +95,9 @@ const stopKinds277={initiative68:'important',business254:'important',incident56:
 // Окна очереди, у которых последствие уже наступило при появлении (конкурент, аренда, уход сотрудника): окно — только
 // ваш ответ на него. Не откладываются, после них — затишье.
 const heavyNow277=new Set(['staffLeave266','landlord266','competitor266']);
+// Обычные окна, которые в «спокойно» и «обычно» приходят пунктом «Ожидают ответа», а не окном (решение владелицы
+// 01.12): срок ответа, мес. Не ответили — тихо истекает. «Тяжёлый месяц» (habit78) — окном, раз в полгода (до 277.1).
+const parkTerm277={street79:1,petCondolence260:2};
 // Одно окно (вид q.type) — не чаще раза в полгода (обязательные и ответы — без этого правила); здесь — исключения, мес.
 const windowCooldown277={teen:0};
 
@@ -127,6 +133,8 @@ const recordRules277=[
     (регрессия 277a: «Свадьба · брат» в насыщенный год иногда не писалась). Свадьба друга — как была. */
  ['must',{g:'Жизнь близких',re:/^Свадьба · /,major:true}],['ordinary',{g:'Жизнь близких',re:/^Свадьба · /}],
  ['must',{t:['Брак завершен','Теперь в браке','Вы расстались','Смена опекуна','Имя ребёнка']}],
+ /* 277b: конец работы (право работать не появилось — fixes2756; увольнение) — деньги и работа: обязательное, мимо лимита */
+ ['must',{t:['Работа закончилась','Увольнение']}],
  // приглашения и предложения при получении: они в «Ожидают ответа», в «Историю» — только итог
  ['ordinary',{re:/^Получается лучше · /}],
  // студия, которую вы выбрали сами: читка, роль, премьера — итог вашего занятия (пишется всегда, см. free277)

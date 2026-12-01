@@ -7,7 +7,8 @@
 //    положенное делом из расписания, не трогается.
 // 2. Бюджет: «обычно» — не больше 10 важных за 12 месяцев и не больше 2 в месяц, «спокойно» — 6 и 1, «насыщенно» —
 //    12 и 3; после тихих месяцев — пачка.
-// 3. Обычное окно: одно в месяц, не в месяц важного (кроме «насыщенно»); «Тяжёлый месяц» — не чаще раза в полгода.
+// 3. Обычное окно: животное на улице и соболезнование в «обычно» — пунктом «Ожидают ответа» со сроком (время идёт,
+//    пункт открывает то же окно, не ответили — тихо истекает), в «насыщенно» — окном; «Тяжёлый месяц» — раз в полгода.
 // 4. «Ожидают ответа»: приглашений не больше 2 в месяц («спокойно» — 1 и только от близких), одно и то же — раз в
 //    полгода; спрятанное не видно и истекает само; пункт с последствием по сроку не прячется.
 // 5. Время: каталог в «обычно» не останавливает идущее время, в «насыщенно» — останавливает; инициатива близкого
@@ -20,6 +21,8 @@
 // 10. Режиссёр не тратит случайные числа игры.
 // 11. Обновление страницы с отложенными событиями: отложенные на месте, приходят после.
 // 12. Старое сохранение с очередью всех видов: открывается, очередь как была (шлюз её не трогает), отвечается.
+// 14. Правки по проверке: «Нет права работать» — обязательное; окна без id различаются по содержанию (оффер, подросток);
+//     прощание и поводы родни в «Ожидают ответа» не прячутся.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -192,29 +195,46 @@ async function helpers(pg) {
     // Пункт, который сам останавливает время (инициатива, происшествие), бюджет только считает — burst может быть больше.
     check((b.burstZz === 2 || b.quietSpent > 0 && b.burstZz >= 1) && b.burstZz <= 2 && b.burst >= b.burstZz, 'пачка: после тихих месяцев — два важных в одном месяце', b);
 
-    // 3. Обычное окно и «Тяжёлый месяц»
+    // 3. Обычное окно и «Тяжёлый месяц». Решение владелицы 01.12: в «обычно» и «спокойно» животное на улице и
+    // соболезнование — пунктом «Ожидают ответа» (время не останавливают), «Тяжёлый месяц» — окном раз в полгода.
     const o = await ev(pg, () => {
       const out = {}, p = __friend(60, 'Друг');
-      catalogState245().frequency = 'normal'; __room(2); __G().last = {};
-      // Своё важное или ответ самой жизни в этот месяц (не наши окна) — обычному места нет: тогда ждём 0.
-      window.__gate277 = []; const mo0 = { mo: __G().mo, mt: __G().mt, t: s.clock.ticks, mi: __G().mi };
-      const g2 = __month([() => s.pending.push({ type: 'street79', findId: 'f1', kind: 'cat' }, { type: 'petCondolence260', personId: p.id, petName: 'Рыжик' })]);
-      out.two = g2.filter(q => ['street79', 'petCondolence260'].includes(q.type)).length;
-      out.tr = window.__gate277.map(x => x.slice(1).join(' ')); out.mo0 = mo0; window.__gate277 = undefined;
-      out.ord = g2.filter(q => pendingClass277[q.type] === 'ordinary').map(q => q.type);
-      out.twoOwn = g2.filter(q => ['answer', 'important'].includes(pendingClass277[q.type] || 'important') && !['street79', 'petCondolence260'].includes(q.type)).map(q => q.type);
+      if (typeof parkTerm277 === 'undefined') return out;
+      const labels = () => [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim());
+      const parked = () => decisionItems24().filter(i => i.ref.kind === 'gate277');
+      catalogState245().frequency = 'normal'; __room(2); __G().last = {}; __G().park = [];
+      // Время идёт: окна в этот месяц нет (окна самой жизни убраны), а пункты появились.
+      s.clock.running = true; s.clock.resumeAfterChoice = false;
+      const g2 = __month([() => s.pending.push({ type: 'street79', findId: 'f1', kind: 'cat', city: 'Тест', country: s.country, owner: false }, { type: 'petCondolence260', personId: p.id, petName: 'Рыжик' })], true);
+      out.running = s.clock.running && !$('#modal').open; __still();
+      out.win = g2.filter(q => ['street79', 'petCondolence260'].includes(q.type)).map(q => q.type);
+      out.items = parked().map(i => i.title.split(' · ')[0] + '|' + (i.expires - s.clock.ticks));
+      // Пункт открывает то же окно, что пришло бы само (подписи те же).
+      const it = parked().find(i => i.q.q.type === 'street79');
+      openDecision24('gate277', it.ref.id); out.openTitle = $('#modal').open && $('#modal h2')?.textContent; out.openLabels = labels(); out.openSame = s.pending[0]?.findId === 'f1';
+      closeModal(); s.pending = [];
+      s.pending.push({ type: 'street79', findId: 'f9', kind: 'cat', city: 'Тест', country: s.country, owner: false }); resolvePending(); out.directLabels = labels(); closeModal(); s.pending = [];
+      // Не ответили — тихо истекает: животное через месяц, соболезнование через два; записи нет.
+      const L = log; let logged = 0; log = function (...r) { if (/Рыжик/.test(r.join(' ')) || ['Поиск хозяев', 'У близких'].includes(r[0])) logged++; return L.apply(this, r); };
+      __month([], true); out.after1 = parked().map(i => i.title.split(' · ')[0]);
+      __month([], true); out.after2 = parked().map(i => i.title.split(' · ')[0]);
+      __month([], true); out.after3 = parked().length; log = L; out.logged = logged; out.parkLeft = __G().park.length;
+      // В месяц важного пункт тоже появляется (окна нет), в «насыщенно» — окном, как раньше.
       __room(2); __G().last = {};
-      out.withImp = __month([() => s.pending.push({ type: 'zzImportant277', id: p.id, n: 9 }, { type: 'street79', findId: 'f2', kind: 'cat' })]).map(q => q.type);
+      out.withImp = __month([() => s.pending.push({ type: 'zzImportant277', id: p.id, n: 9 }, { type: 'street79', findId: 'f2', kind: 'cat' })], true).map(q => q.type);
+      out.withImpItem = parked().length; __G().park = [];
       catalogState245().frequency = 'frequent'; __room(2); __G().last = {};
-      out.rich = __month([() => s.pending.push({ type: 'zzImportant277', id: p.id, n: 10 }, { type: 'street79', findId: 'f3', kind: 'cat' })]).map(q => q.type);
-      catalogState245().frequency = 'normal'; __G().last = {}; __G().held = [];
+      out.rich = __month([() => s.pending.push({ type: 'zzImportant277', id: p.id, n: 10 }, { type: 'street79', findId: 'f3', kind: 'cat' })], true).map(q => q.type);
+      out.richItem = parked().length;
+      catalogState245().frequency = 'normal'; __G().last = {}; __G().held = []; __G().park = [];
       let hab = 0; for (let m = 0; m < 24; m++) { __room(2); hab += __month([() => s.pending.push({ type: 'habit78', kind: 'smoke', context: 'stress' })]).filter(q => q.type === 'habit78').length; }
       out.habit = hab;
       return out;
     });
-    // Обычное самой жизни (тот же «Тяжёлый месяц») в этот месяц занимает то же единственное место.
-    check(o.ord && o.ord.length === (o.twoOwn?.length ? 0 : 1) && o.two <= 1, 'обычное окно: одно в месяц («обычно»), и не в месяц, когда пришло важное самой жизни', o);
-    check(o.withImp.includes('zzImportant277') && !o.withImp.includes('street79') && o.rich.includes('zzImportant277') && o.rich.includes('street79'), 'обычное окно не приходит в месяц важного; в «насыщенно» — приходит', o);
+    check(o.running && o.win && o.win.length === 0 && JSON.stringify(o.items) === '["На улице замечено животное|1","Сообщение|2"]', '«обычно»: животное на улице и соболезнование — пунктом «Ожидают ответа» (1 и 2 мес.), время идёт', o);
+    check(o.openTitle === 'На улице замечено животное' && o.openSame && o.openLabels?.length && JSON.stringify(o.openLabels) === JSON.stringify(o.directLabels), 'пункт открывает то же окно с теми же вариантами', o);
+    check(JSON.stringify(o.after1) === '["Сообщение"]' && JSON.stringify(o.after2) === '["Сообщение"]' && o.after3 === 0 && o.logged === 0 && o.parkLeft === 0, 'не ответили — тихо истекает (животное — через месяц, соболезнование — через два), без записи', { after1: o.after1, after2: o.after2, after3: o.after3, logged: o.logged, parkLeft: o.parkLeft });
+    check(o.withImp?.includes('zzImportant277') && !o.withImp.includes('street79') && o.withImpItem === 1 && o.rich?.includes('zzImportant277') && o.rich.includes('street79') && o.richItem === 0, 'в месяц важного — пунктом; в «насыщенно» — окном, как раньше', o);
     check(o.habit >= 3 && o.habit <= 4, '«Тяжёлый месяц» — не чаще раза в полгода (24 месяца — не больше 4)', o);
 
     // 4. «Ожидают ответа»: приглашения
@@ -380,6 +400,8 @@ async function helpers(pg) {
       out.wedding = s.log.find(e => e.title === 'Свадьба · ' + bro.name)?.text || null;
       out.breakup = s.log.find(e => e.title === 'Расставание · ' + sis.name || e.title === sis.name + ': своя жизнь')?.text || null;
       out.divorce = !!s.log.find(e => e.title === 'Брак завершен' && /Тест/.test(e.text));
+      time277++; try { log('Работа закончилась', 'Тест 277b: право работать не появилось.', 'Работа', false); } finally { time277--; }
+      out.jobEnd = !!s.log.find(e => e.title === 'Работа закончилась' && /Тест 277b/.test(e.text));
       // Обычная запись в тот же переполненный год — по-прежнему не пишется.
       time277++; try { log('Тестовая мелочь 277b', 'Не должна попасть в год.', 'Повседневность', false); } finally { time277--; }
       out.plain = !!s.log.find(e => e.title === 'Тестовая мелочь 277b');
@@ -388,7 +410,56 @@ async function helpers(pg) {
     });
     check(fam.wedding && /поженились/.test(fam.wedding), 'семья: свадьба брата в году, где уже 13 записей, — записана', fam);
     check(!!fam.breakup && fam.divorce, 'семья: расставание сестры (и при 6 таких заголовках за 10 лет) и ваш развод — записаны', fam);
+    check(fam.jobEnd, 'работа: «Работа закончилась» в переполненный год — записана (деньги и работа — обязательное)', fam);
     check(fam.plain === false, 'семья: обычная запись в переполненный год по-прежнему не пишется', fam);
+
+    // 14. Правки по проверке 277b: «Нет права работать» — обязательное; окна без устойчивого id различаются по
+    // содержанию; прощание и поводы родни не прячутся.
+    const fx = await ev(pg, () => {
+      const out = {};
+      if (typeof pendingClass277 === 'undefined' || typeof gate277 !== 'function') return out;
+      // Таблица: деньги, работа, документы, жильё, право работать, своё дело — не ниже ответа.
+      const money = ['workRight2756', 'housingNotice42', 'bzFinal272', 'familyMove', 'child', 'offer', 'rentScene', 'preparedGoal', 'bzModel272', 'bzHire272', 'businessMode263', 'cinemaReport269', 'staffLeave266', 'landlord266', 'competitor266', 'move'];
+      out.low = money.filter(k => !['must', 'answer'].includes(pendingClass277[k]));
+      // «Нет права работать» без места и в затишье — сразу.
+      __G().held = []; __room(0); __G().calm = s.clock.ticks + 5;
+      // Окно открывает сам fixes2756 (без работы оно закрывается сразу), поэтому смотрим решение шлюза по его следу.
+      window.__gate277 = []; __month([() => s.pending.push({ type: 'workRight2756' })], true);
+      out.wr = window.__gate277.filter(x => x[3] === 'workRight2756').map(x => x[4] + ' ' + x[5]); window.__gate277 = undefined;
+      out.wrHeld = __G().held.some(h => h.q.type === 'workRight2756');
+      // Два оффера и два события подростка с разными именами: оба ждут и оба приходят.
+      __G().held = []; __room(0); __G().calm = -1;
+      __month([() => s.pending.push({ type: 'offer', job: { title: 'Оффер А', salary: 1000, tenure: 0 } })], true); __G().w = 0;
+      __month([() => s.pending.push({ type: 'offer', job: { title: 'Оффер Б', salary: 900, tenure: 0 } })], true);
+      out.offersHeld = __G().held.filter(h => h.q.type === 'offer').map(h => h.q.job.title);
+      const got = []; for (let i = 0; i < 3; i++) { __G().w = 0; got.push(...__month([], true)); }
+      out.offersBack = got.filter(q => q.type === 'offer').map(q => q.job.title).sort();
+      __G().held = []; __room(0);
+      __month([() => s.pending.push({ type: 'teen', name: 'Анна' })], true); __G().w = 0;
+      __month([() => s.pending.push({ type: 'teen', name: 'Пётр' })], true);
+      out.teen = __G().held.filter(h => h.q.type === 'teen').map(h => h.q.name).sort();
+      out.dupSame = (() => { const a = { type: 'offer', job: { title: 'X', salary: 1 } }; return same277(a, { type: 'offer', job: { title: 'X', salary: 1 } }) && !same277(a, { type: 'offer', job: { title: 'Y', salary: 1 } }); })();
+      __G().held = []; __room(2);
+      // Прощание и свадьба брата в «спокойно», сверх лимита приглашений, от дальнего знакомого и с тем же заголовком —
+      // видны; обычное приглашение от дальнего знакомого — прячется.
+      const fake = [], orig = gate277Base.decisionItems24;
+      gate277Base.decisionItems24 = function () { return fake.filter(i => i.q.expires >= s.clock.ticks); };
+      const far = __friend(10, 'Знакомый'), bro = __friend(40, 'Брат'), dead = __friend(10, 'Знакомый'); dead.alive = false;
+      const occ = (id, q, title) => ({ ref: { kind: 'occasion54', id }, q: { id, status: 'offered', expires: s.clock.ticks + 2, ...q }, title, note: '' });
+      catalogState245().frequency = 'rare'; __G().inv = 5; __G().last = { ['n:occasion54|Прощание']: s.clock.ticks, ['n:occasion54|Свадьба']: s.clock.ticks };
+      __month([() => fake.push(occ('f1', { kind: 'funeral', host: far.id, deceased: dead.id }, 'Прощание · ' + dead.name), occ('w1', { kind: 'wedding', host: bro.id }, 'Свадьба · ' + bro.name), occ('b1', { kind: 'birthday', host: far.id }, 'День рождения · ' + far.name))], true);
+      const vis = decisionItems24().map(i => i.ref.id);
+      out.occ = { funeral: vis.includes('f1'), wedding: vis.includes('w1'), plain: vis.includes('b1') };
+      // Прощание, спрятанное сборкой 277b до правки (отметка в сохранении), снова видно.
+      __G().hide['occasion54:f1'] = s.clock.ticks; out.unhide = decisionItems24().some(i => i.ref.id === 'f1');
+      gate277Base.decisionItems24 = orig; catalogState245().frequency = 'normal'; __G().last = {}; __G().inv = 0;
+      return out;
+    });
+    check(fx.low && fx.low.length === 0, 'таблица: деньги, работа, жильё, право работать, своё дело — не ниже ответа', fx.low);
+    check(JSON.stringify(fx.wr) === '["must deliver"]' && !fx.wrHeld, '«Нет права работать» — обязательное: сразу, без места и в затишье', fx);
+    check(JSON.stringify(fx.offersHeld) === '["Оффер А","Оффер Б"]' && JSON.stringify(fx.offersBack) === '["Оффер А","Оффер Б"]' && fx.dupSame, 'окна без id: два разных оффера ждут оба и приходят оба', fx);
+    check(JSON.stringify(fx.teen) === '["Анна","Пётр"]', 'окна без id: подростки Анна и Пётр — два окна, не повтор', fx);
+    check(fx.occ && fx.occ.funeral && fx.occ.wedding && !fx.occ.plain && fx.unhide, '«Ожидают ответа»: прощание и свадьба брата не прячутся (лимит, «спокойно», заголовок); обычное — прячется', fx);
 
     const err = await pg.evaluate(() => window.__err277b || null);
     check(!errors.length && !err, 'одна жизнь: ошибок страницы нет', errors.concat(err || []));
