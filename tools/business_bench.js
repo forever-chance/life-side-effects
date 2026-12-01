@@ -7,6 +7,7 @@
 // Окна 272 в очереди стенд убирает после открытия и каждого месяца (иначе они глушат события 266 этого дела).
 // 276: OVER=0.5 — владельцу каждый месяц не хватает этой доли часов дела (как при перегрузке недели, time276.js): смены
 // владельца падают, но не ниже нижней границы bizFloor276; FLOOR=0 — без границы (как до решения владелицы).
+// 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
 // Сценарий manager перегрузка не трогает: в игре дело с управляющим часов владельца не берёт (bizFloor276 = 1), а первый
 // год «сам + сотрудник» здесь — только проверка, по карману ли управляющий. С перегрузкой в этот год почти все дела
 // отсеивались бы, и в строке остались бы одни закрытые в первый год (маржа без продаж). Пропущенные дела — по сценариям.
@@ -40,6 +41,9 @@ async function bench(browser, country) {
   if (!process.env.BASE && !(await pg.evaluate(() => typeof bzKind272 !== 'undefined')) && fs.existsSync(path.join(ROOT, 'business272.js')))
     for (const f of ['business272-data.js', 'business272.js']) await pg.addScriptTag({ path: path.join(ROOT, f) });
   if (process.env.SCENARIOS) await pg.evaluate(v => { window.BENCH_SCENARIOS = v.split(','); }, process.env.SCENARIOS);
+  // 275.28: TYPES=culture253 — только эти виды; BYKIND=1 — строки по профилю 272 (театр и кинотеатр отдельно), а не по виду.
+  if (process.env.TYPES) await pg.evaluate(v => { window.BENCH_TYPES = v.split(','); }, process.env.TYPES);
+  if (process.env.BYKIND) await pg.evaluate(() => { window.BENCH_BYKIND = true; });
   if (process.env.OVER) await pg.evaluate(([v, f]) => { window.BENCH_OVER = +v; window.BENCH_FLOOR = f !== '0'; }, [process.env.OVER, process.env.FLOOR || '1']);
   const res = await pg.evaluate(N => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -110,7 +114,7 @@ async function bench(browser, country) {
         }
         const owner = (drawn + all.reduce((n, x) => n + (x.status === 'active' ? x.cash : 0), 0) - startCash) / Math.max(1, months / 12) / (W * 12);
         if (skip) { s.people = s.people.filter(p => !String(p.id).startsWith('bench-')); out.push({ scName, type, failed: true, skipped: true }); continue; }
-        out.push({ scName, type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null });
+        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null });
         s.people = s.people.filter(p => !String(p.id).startsWith('bench-'));
       }
     } finally { log = quiet; save = sv; render = rd; }

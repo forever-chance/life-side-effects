@@ -21,6 +21,11 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 const ORG = new Function(fs.readFileSync(DATA, 'utf8') + ';return org271Data;')();
 const ALL = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
 const OPTIONS = JSON.parse(fs.readFileSync(path.join(SRC, 'business-options.json'), 'utf8'));
+// 275.28: театр своего дела в 23 странах (docs/names271/theatre27528.json) — вариант после вариантов business-options.json.
+{
+  const th = path.join(ROOT, 'docs', 'names271', 'theatre27528.json');
+  if (fs.existsSync(th)) for (const [cc, v] of Object.entries(JSON.parse(fs.readFileSync(th, 'utf8')).variants)) if (OPTIONS[cc]) OPTIONS[cc].push({ id: v.id, name: v.name, kind: 'culture253' });
+}
 const approved = cc => JSON.parse(fs.readFileSync(path.join(SRC, cc + '.json'), 'utf8'));
 const rejectedPairs = cc => {
   const out = new Set();
