@@ -13,8 +13,8 @@
 //   s.lifestyle282.share опускается месяца за два (lifestyleKeepShare282). Гонорары и дело не привыкают второй раз — они
 //   уже сглажены. Обязательные расходы вычитаются сразу: аренда «по карману», ребёнок, кредит урезают образ жизни в тот
 //   же месяц. Привычный заработок — в валюте s.lifestyle282.country, при переезде — по курсу (как pension27512).
-// • Сумма считается до месяца теми же функциями и на том же тике, что строка «Финансов» (at27514(1), как plan27514),
-//   списывается сразу после monthlyFinance — до задач месяца и налога в rollYear (charge282, обёртка monthlyFinance
+// • Сумма считается в начале monthlyFinance теми же функциями и на том же тике, что строка «Финансов» (at27514(1), как
+//   plan27514), случайных чисел игры не тратит (calm282), списывается сразу после monthlyFinance — до задач месяца и налога в rollYear (charge282, обёртка monthlyFinance
 //   поверх всех): не больше, чем на счёте сверх запаса на два месяца обязательных расходов и просроченных счетов
 //   (cap282). Строка экрана,
 //   monthlyBudget и прогноз берут тот же предел; прогноз ведёт привычку месяц за месяцем.
@@ -54,14 +54,22 @@ const lifestyleOrder282=['modest','usual','lavish'];
 const lifestyleBase282={
  lines27514:typeof lines27514==='function'?lines27514:null,
  forecast27514:typeof forecast27514==='function'?forecast27514:null,
- monthlyBudget,monthlyFinance,advanceMonth,rollYear,
+ monthlyBudget,monthlyFinance,rollYear,
  financeBuild2734:typeof financeBuild2734==='function'&&typeof plan27514==='function'?financeBuild2734:null,
  financeOpts2734:typeof financeOpts2734==='function'&&typeof plan27514==='function'?financeOpts2734:null,
  loadCharacter:typeof loadCharacter==='function'?loadCharacter:null
 };
 const on282=!!(lifestyleBase282.lines27514&&typeof at27514==='function'&&typeof debts27514==='function');
 const fin282=v=>Number.isFinite(v)?v:0;
-let busy282=0,quiet282=0,fc282=null,stash282=null;
+let busy282=0,quiet282=0,fc282=null;
+// Расчёт образа жизни не тратит случайные числа игры: если по пути что-то впервые создаётся лениво (enrichLife,
+// договорённости семьи), оно берёт числа из своего генератора, а не из Math.random игры, — ход жизни тот же, что без
+// 282. Генератор — от тика, чтобы расчёт был воспроизводим.
+function calm282(fn){
+ const keep=Math.random;let a=((s?.clock?.ticks||0)*2654435761+282)>>>0;
+ Math.random=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+ try{return fn();}finally{if(Math.random!==keep)Math.random=keep;}
+}
 
 // ---------- состояние ----------
 
@@ -190,19 +198,19 @@ function amountAt282(L,level){
  if(!level&&st.tick===t)return {amount:st.amt,paid:st.paid,done:true,level:st.level,note:st.note||''};
  if(fc282&&!level){
   if(t===fc282.tick)return fc282.last;
-  const r=month282(L,null,{inc:fc282.inc,share:fc282.share,rate:fc282.rate,pend:{now:fc282.now,add:fc282.add}});
+  const r=calm282(()=>month282(L,null,{inc:fc282.inc,share:fc282.share,rate:fc282.rate,pend:{now:fc282.now,add:fc282.add}}));
   if(r&&t===fc282.tick+1){fc282.tick=t;fc282.inc=r.habitInc;fc282.share=r.share;fc282.rate=r.rate;fc282.add=0;fc282.last=r;fc282.amts[t-fc282.T0]=r;}
   if(r)r.paid=r.amount;
   return r;
  }
- const r=month282(L,level);
+ const r=calm282(()=>month282(L,level));
  if(r)r.paid=cap282(r,s.cash,false);
  return r;
 }
 // Ближайший месяц (как plan27514): на тике, который спишет месяц. paid — с запасом на счёте.
 function next282(level){
  if(!on282||!s||s.dead||s.age<18)return null;
- const r=at27514(1,()=>{const L=baseLines282();return adultLines282(L)?month282(L,level||null):null;});
+ const r=calm282(()=>at27514(1,()=>{const L=baseLines282();return adultLines282(L)?month282(L,level||null):null;}));
  if(r)r.paid=cap282(r,s.cash,false);
  return r;
 }
@@ -276,29 +284,19 @@ for(const name of ['canBank','purchaseWhy56','mortgageQuote43','rentCap27525','s
 
 // ---------- месяц: списание ----------
 
-// Сумму считаем до хода месяца — как экран (plan27514: at27514(1) до месяца), потом списываем после всего месяца.
-advanceMonth=function(...args){
- try{
-  stash282=null;
-  if(on282&&s&&!s.dead&&s.age>=18&&!s.pending?.length&&!document.getElementById('modal')?.open){
-   const st=life282();
-   if(st&&st.tick!==s.clock.ticks+1){busy282++;try{const r=next282();if(r)stash282={life:s,tick:s.clock.ticks+1,r};}finally{busy282--;}}
-  }
- }catch(e){console.error(e);stash282=null;}
- try{return lifestyleBase282.advanceMonth.apply(this,args);}finally{stash282=null;}
-};
+// Сумма месяца считается в начале monthlyFinance — после ensureClock, familyBeginMonth54 и travelBeginMonth52, на том
+// же тике и теми же функциями, что строка «Финансов» (at27514(1)), — и списывается сразу после него.
+// (До 282 по третьей проверке сумма считалась заранее в обёртке advanceMonth, до ensureClock: path16 → enrichLife там
+// впервые за месяц дописывала новых людей и тратила случайные числа раньше, чем без 282, — ход месяца расходился с
+// прежним: verify276 10в, verify2755 «новоселье» на ветке выпуска.)
 monthlyFinance=function(...args){
  let st=null,r=null;
  try{
   if(on282&&s&&!s.dead&&s.age>=18){
    st=life282();
-   if(st&&st.tick!==s.clock.ticks){
-    if(stash282&&stash282.life===s&&stash282.tick===s.clock.ticks)r=stash282.r;
-    else{busy282++;try{const L=baseLines282();r=adultLines282(L)?month282(L):null;}finally{busy282--;}}
-   }
+   if(st&&st.tick!==s.clock.ticks){busy282++;try{r=calm282(()=>{const L=baseLines282();return adultLines282(L)?month282(L):null;});}finally{busy282--;}}
   }
  }catch(e){console.error(e);r=null;}
- stash282=null;
  const out=lifestyleBase282.monthlyFinance.apply(this,args);
  if(r&&st&&s&&!s.dead&&s.lifestyle282===st)try{charge282(st,r);}catch(e){console.error(e);}
  return out;

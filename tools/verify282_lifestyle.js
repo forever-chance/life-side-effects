@@ -113,6 +113,9 @@ function helpers() {
           out.charged[k] = { line: L, paid: s.lifestyle282.paid, mood: s.mood };
         }
         s = keep;
+        // Случайные числа игры расчёт не тратит, даже когда по пути впервые дописывается новый человек (enrichLife).
+        { const p = person('Друг', 30, 'f', s.country); s.people.push(p); const orig = Math.random; let n = 0; Math.random = function () { n++; return orig(); };
+          try { next282(); monthlyBudget(); plan27514(); forecast27514(6); } finally { Math.random = orig; } out.rnd = n; }
         // Перед пенсией: с 50 лет доля плавно ниже (×0,6 к 67), с пенсии — прежняя.
         const ageKeep = s.age, ag = {}; for (const a of [40, 50, 60, 66]) { s.age = a; ag[a] = next282().target; } s.age = ageKeep;
         out.age = { ag, f60: lifestyleAgeShare282(60), f66: lifestyleAgeShare282(66), f67: lifestyleAgeShare282(67), f49: lifestyleAgeShare282(49) };
@@ -125,6 +128,7 @@ function helpers() {
     check(r.has, 'lifestyle282.js подключён (lifestyleLevels282)');
     const bad = r.months.filter(m => !(m.line > 0) || !near(m.line, m.charged) || !near(m.left, m.delta, 1.5) || !near(m.free, m.delta, 1.5));
     check(r.has && !bad.length, 'строка «Образ жизни» = списанное, «Остаётся» и monthlyBudget = факт (4 месяца)', r.months.map(m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v]))));
+    if (r.has) check(r.rnd === 0, 'расчёт образа жизни, monthlyBudget, экран и прогноз не тратят случайные числа игры (' + r.rnd + ')', r.rnd);
     if (r.age) { const g = r.age.ag; check(near(g[50], g[40], 1) && near(g[60], g[40] * r.age.f60, 2) && g[66] < g[60] && r.age.f49 === 1 && r.age.f67 === 1 && Math.abs(r.age.f66 - (1 - .4 * 16 / 17)) < 1e-9, 'перед пенсией доля ниже: 50 — как в 40, 60 — ×' + r.age.f60.toFixed(2) + ', 66 — ×' + r.age.f66.toFixed(2) + ', с 67 — прежняя', r.age); }
     if (r.ms) note('monthlyBudget: ' + r.ms.with.toFixed(2) + ' мс с образом жизни, ' + r.ms.without.toFixed(2) + ' мс без него');
     if (r.months[0]) note('США, 3 средние зарплаты: образ жизни ' + Math.round(r.months[0].line) + '/мес. (' + r.months[0].note + '), остаётся ' + Math.round(r.months[0].left));
