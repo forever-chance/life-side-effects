@@ -9,6 +9,13 @@ function jobHours27516(){
  const w=q&&Number.isFinite(q.work)?q.work:(s.workHours??40),r=q&&Number.isFinite(q.road)?q.road:0;
  return Math.round(w)+' ч/нед.'+(Math.round(r)>=1?' + дорога '+Math.round(r)+' ч':'');
 }
+/* 275.36: страна с предлогом — «во Франции» (где: where27519 из fixes27519.js) и «во Францию» (куда); здесь, в game.js,
+   потому что их зовут старые файлы (chapter.js, family61.js, migration30.js, settling51.js…), подключённые раньше. */
+const toCountry27536={nl:'в Нидерланды',rs:'в Сербию',ru:'в Россию',us:'в США',br:'в Бразилию',jp:'в Японию',fr:'во Францию',
+ es:'в Испанию',de:'в Германию',uk:'в Великобританию',ca:'в Канаду',kr:'в Южную Корею',cn:'в Китай',mx:'в Мексику',it:'в Италию',
+ au:'в Австралию',tr:'в Турцию',za:'в ЮАР',th:'в Таиланд',no:'в Норвегию',in:'в Индию',id:'в Индонезию',eg:'в Египет',ma:'в Марокко',pl:'в Польшу'};
+function inCountry27536(cc){return (typeof where27519!=='undefined'&&where27519[cc]?.[1])||'в '+(countries[cc]?.name||cc);}
+function intoCountry27536(cc){return toCountry27536[cc]||'в '+(countries[cc]?.name||cc);}
 const $=s=>document.querySelector(s), KEY='life-side-effects-v1';
 const countries={
  nl:{name:'Нидерланды',city:'Утрехт',currency:'€',cost:17000,wage:29000,move:9000,tuition:2600,openness:.95,context:'В этой игровой версии жилье дорогое, учёба сравнительно доступна, а потеря работы не сразу обрывает доход. Переезд требует накоплений и предложения о работе.',names:[['Ноор','Лотте','Санне','Фемке','Ирис'],['Даан','Йост','Сем','Брам','Лукас']],surnames:['де Врис','Баккер','Виссер']},

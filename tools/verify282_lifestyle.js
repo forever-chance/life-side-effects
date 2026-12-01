@@ -28,6 +28,9 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 282)
   await ctx.addInitScript(seed => {
     const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     Math.random = gen(seed);
+    /* 275.36: зерно жизни (visualSeed33) берётся из Date.now — без счётчика «привычка сама» 277.1 (h2752) выпадала в разных
+       месяцах, и «прогноз = факт» в разделах 4 и 11 флакал (сверка №3) */
+    let d = 1764000000000; Date.now = () => d++;
   }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -495,7 +498,7 @@ function helpers() {
       const order = ['fixes27514.js', 'fixes27525.js', 'fixes27530.js', 'lifestyle282.js', 'bootstrap61.js'].map(f => idx.indexOf('src="' + f));
       check(order.every(i => i > 0) && order.every((v, i) => !i || order[i - 1] < v), 'lifestyle282.js — после fixes27514/27525/27530, перед bootstrap61.js');
       check(/"lifestyle282\.js"/.test(assets) && !/\s/.test(assets.trim()), 'lifestyle282.js — в offline-assets.json (одна строка без пробелов)');
-      check(/life-offline-282'/.test(worker), 'кэш офлайна — life-offline-282');
+      check(/life-offline-(282|275\.3[6-9])'/.test(worker), 'кэш офлайна — life-offline-282 (с 275.36 — новее)');
       const src = fs.readFileSync(path.join(ROOT, 'lifestyle282.js'), 'utf8');
       check(!/\(\?<[!=]/.test(src), 'без lookbehind в регулярках');
     }

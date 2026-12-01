@@ -140,7 +140,7 @@ async function setup(browser, seed) {
     check(guests[0].label === 'Пригласить · ' + kin.spouseName, 'партнёр — первым', guests[0].label);
     check((hintOf(kin.spouseName) || '').startsWith(kin.spouse), 'у партнёра подпись родства «' + kin.spouse + '»', hintOf(kin.spouseName));
     check((hintOf(kin.motherName) || '').startsWith(kin.mother), 'у мамы подпись родства «' + kin.mother + '»', hintOf(kin.motherName));
-    check(kin.friendsTop.every(n => /^друг/.test(hintOf(n) || '')), 'три лучших друга — наверху, «друг · …»', JSON.stringify(kin.friendsTop.map(hintOf)));
+    check(kin.friendsTop.every(n => /^(друг|подруга)/.test(hintOf(n) || '')) /* 275.36: по полу */, 'три лучших друга — наверху, «друг · …» / «подруга · …»', JSON.stringify(kin.friendsTop.map(hintOf)));
     check(kin.friendsOut.every(n => hintOf(n) === undefined), 'остальные друзья — не в первом окне', JSON.stringify(kin.friendsOut.map(hintOf)));
     check(/по проекту «Театральная лаборатория»/.test(hintOf(kin.repName) || ''), 'заказчик этой работы — «по проекту «Театральная лаборатория»»', hintOf(kin.repName));
     const text = await pg.evaluate(() => document.querySelector('#modal .dialog-copy20')?.textContent||document.querySelector('#modal').textContent);

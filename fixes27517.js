@@ -34,14 +34,14 @@ function guestInfo27517(p,reason){
  const friend=!fam&&isFriend27517(p),close=close27517(p),project=!!reason;
  let group=fam?'family':project?'project':friend?'friend':'other',score=0,parts=[];
  if(fam){score=(famRank27517[p.role]??(p.role==='Партнёр близкого'?30:45))+(p.bond||0)/100;parts=[kin27517(p),close];}
- else if(friend){score=(p.bond||0);parts=[p.role==='Друг'?'друг':'знакомый',close||(p.role==='Друг'?'':'дружба')];}
+ else if(friend){score=(p.bond||0);parts=[/* 275.36: по полу */p.role==='Друг'?(p.gender==='f'?'подруга':'друг'):(p.gender==='f'?'знакомая':'знакомый'),close||(p.role==='Друг'?'':'дружба')];}
  else if(project)score=(p.bond||0);
  else{
   score=(p.bond||0)/2;
   const c=ctx27517(p),occ=/^(Представитель|Коллега|Опытный|Преподаватель|Учится)/.test(p.occupation||'')?lc27517(p.occupation).replace(/ · /g,': '):'';
   let stage='';try{stage=typeof socialStage17==='function'?(stageWord27517[socialStage17(p)]||''):'';}catch(e){}
   const base=['Знакомый','Знакомство'].includes(p.role)?'':kin27517(p);
-  parts=[c||occ||base||'знакомый',stage];
+  parts=[c||occ||base||(p.gender==='f'?'знакомая':'знакомый')/* 275.36 */,stage];
  }
  if(project)score+=20;
  // Части одной строки — через запятую; «по проекту …» уходит на вторую строку (подсказки с « · » читаемость 20 разбивает на строки).

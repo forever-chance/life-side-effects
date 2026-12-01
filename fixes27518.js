@@ -172,6 +172,6 @@ changesMenu68=function(){
   if(seen.has(k))continue;
   seen.add(k);list.push(q);
  }
- show('Важные изменения','Переезды, смена работы и дети остаются здесь независимо от открытой вкладки.',list.map(q=>({label:q.title,hint:q.text+' · '+changeDate27518(q),fn:()=>q.type==='home'?housingMenu():q.type==='job'?openPath16('jobs'):familyHub65()})));
+ show('Важные изменения',/* 275.36 */'Переезды, работа и перемены в семье.',list.map(q=>({label:q.title,hint:q.text+' · '+changeDate27518(q),fn:()=>q.type==='home'?housingMenu():q.type==='job'?openPath16('jobs'):familyHub65()})));
  save();render();
 };

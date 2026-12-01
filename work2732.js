@@ -380,8 +380,10 @@ function workCard2732(sec){
  html+='<div class="title2732">'+esc(jobTitle270(j.title))+'</div>';
  // Строка под названием, одна на всё: работодатель, формат, часы и дорога («20 мин дороги», как в окне работодателя),
  // чтобы главная кнопка поднялась к первому экрану телефона.
- const sub=line?line.innerHTML.replace(/^([^<]*?) · (\d+ ч\/нед\.)/,(m,a,h)=>a+' · '+esc(typeof jobFormatNow270==='function'?jobFormatNow270(j):'')+' · '+esc(jobHours27516()/* 275.16: часы и дорога недели */))
-  .replace(/<br>Дорога до работы: (в среднем )?(\d+) мин\. в одну сторону/,(m,avg,n)=>' · '+(avg||'')+n+' мин дороги'):'';
+ /* 275.36: дорога недели уже в часах («+ дорога 3 ч») — минуты одной поездки («20 мин в пути») без второго слова «дорога» */
+ const hrs=jobHours27516(),road=/\+ дорога/.test(hrs);
+ const sub=line?line.innerHTML.replace(/^([^<]*?) · (\d+ ч\/нед\.)/,(m,a,h)=>a+' · '+esc(typeof jobFormatNow270==='function'?jobFormatNow270(j):'')+' · '+esc(hrs/* 275.16: часы и дорога недели */))
+  .replace(/<br>Дорога до работы: (в среднем )?(\d+) мин\. в одну сторону/,(m,avg,n)=>' · '+(avg||'')+n+(road?' мин в пути':' мин дороги')):'';
  if(sub)html+='<p class="sub2732">'+sub+'</p>';
  const offerPay=offer&&offer.kind!=='conditions21'&&Number.isFinite(offer.salary);
  if(offer){
