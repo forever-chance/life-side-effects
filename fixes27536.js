@@ -10,7 +10,8 @@
 //     s.flags.lastSalary на время расчёта и возвращает) не зовётся — только снаружи.
 //  2. Возврат залога (settleDeposits43) в месяц, когда его спишут: строка «Образ жизни» и monthlyBudget знают о нём
 //     (r.once27536, как forecast27514), — строка равна списанному.
-//  3. «Экономить максимально» (finance40) — образ жизни не выше «Скромно», с пометкой в строке и в окне.
+//  3. «Экономить максимально» (finance40) — образ жизни не выше «Скромно», с пометкой в строке и в окне; настроения
+//     «С размахом» в такой месяц нет (charge282).
 //  4. Кэш расчёта на отрисовку не сделан: замер — next282 1–2 раза на render(), 0,06 мс (см. ниже).
 //  5. «Остаётся»: если без образа жизни месяц в плюсе, а по привычке — в минусе, пишется «−N/мес.» и «траты на жизнь
 //     снижаются постепенно», не «не хватает»; «Уходит» — «расходы и образ жизни»; под прогнозом при гонорарах и деле —
@@ -20,13 +21,15 @@
 // Мысли (277.1):
 //  7. «Первая настоящая зарплата!» — кнопка ведёт в «Образ жизни» (lifestyleMenu282).
 //  8. Сохранение до 277.1: s.thoughts2771 создаётся сразу при открытии — безработица, счета и усталость, которые уже
-//     есть, считаются давними (-9999), без свежего «тяжёлого периода» после обновления.
+//     есть, считаются давними (-9999), без свежего «тяжёлого периода» после обновления. Только если жизнь уже шла:
+//     новая жизнь и продолжение, открытые заново до первого месяца, — не старые (preThoughts27536).
 //  9. В мыслях о людях — только личное имя (givenName166 или первое слово), не «Святослав Калинин».
 // 10. Повторы: мысль того же ключа, которую пропустили (истекла, «×», «Отмахнуться»), ждёт вдвое дольше (до ×4);
-//     ответили кнопкой или повод ушёл — срок прежний. Годовщины — 1, 2, 3, 5, 10, 15, 20, 25, 30 лет. До 18 —
-//     только друг, секции, язык, питомец.
+//     ответили кнопкой, повод ушёл или с человеком связались после появления мысли — срок прежний. Годовщины —
+//     1, 2, 3, 5, 10, 15, 20, 25, 30 лет, без удвоения. До 18 — только друг, секции, язык, питомец.
 // 11. Мысли о людях и годовщины — не о партнёрах родни и близких (партнёрша дедушки, муж подруги: по древу kind
-//     'inlaw' или роль «Партнёр близкого»), кроме близости от 70.
+//     'inlaw' или роль «Партнёр близкого»), кроме близости от 70. Бывшие партнёры (все связи 'former') — как обычный
+//     человек (и для «Встреч», п. 19).
 // 12. Продолжение жизни: умершему прежнему герою — died54 (годовщина и утрата).
 // 13. «Как там N на новом месте?» — только если переехал ребёнок, а не вы.
 // Записи и шлюз:
@@ -111,6 +114,16 @@ if(fixes27536Base.cap282)cap282=function(r,cash,after,...rest){
  if(r&&!after&&r.once27536>0)return fixes27536Base.cap282.call(this,{...r,flow:fin27536(r.flow)+r.once27536},cash,after,...rest);
  return fixes27536Base.cap282.call(this,r,cash,after,...rest);
 };
+// Тратится как «Скромно» — и настроения «С размахом» нет (lifestyleMood282 — по выбранному уровню, а не по доле).
+if(typeof charge282==='function'){
+ const chargeBase27536=charge282;
+ charge282=function(st,r,...rest){
+  const m0=s?.mood;
+  const out=chargeBase27536.call(this,st,r,...rest);
+  if(r?.frugal27536&&Number.isFinite(m0)&&s)s.mood=m0;
+  return out;
+ };
+}
 if(fixes27536Base.note282)note282=function(r,...rest){
  const out=fixes27536Base.note282.call(this,r,...rest);
  if(!r?.frugal27536||typeof out!=='string')return out;
@@ -194,9 +207,21 @@ if(typeof lifestyleMenu282==='function')lifestyleMenu282=function(){
 // ---------- 7–13. Мысли ----------
 // 8. Сохранение до 277.1 (при открытии s.thoughts2771 ещё нет): поле создаётся сразу при открытии, и то, что уже
 // есть, — давнее (как away и died2771 у питомцев). Новая жизнь создаёт поле в первом месяце, как раньше.
+// Старое — только сохранение, созданное до 277.1: жизнь уже шла (тик больше тика старта жизни). Новая жизнь
+// (тик 0) и продолжение (тик продолжения — feed267.since, его ставит continueAs274), открытые заново до первого
+// месяца (перезагрузка, loadCharacter), — не старые: поле создаст первый месяц, как раньше.
 let oldLife27536=0;
+function lifeStart27536(){
+ if(s.continuedFrom274)return Number.isFinite(s.feed267?.since)?s.feed267.since:null;
+ return 0;
+}
+function preThoughts27536(){
+ const t=s.clock?.ticks??0,start=lifeStart27536();
+ return start==null||t>start;
+}
 function adoptOld27536(){
  if(typeof s==='undefined'||!s||s.dead||s.thoughts2771||!fixes27536Base.thoughts2771)return;
+ if(!preThoughts27536())return;
  oldLife27536++;try{thoughts2771();}finally{oldLife27536--;}
 }
 if(fixes27536Base.thoughts2771)thoughts2771=function(...args){
@@ -234,9 +259,32 @@ if(fixes27536Base.fill2771)fill2771=function(text,o={},...rest){
 };
 // 11. Партнёр родни или близкого (по древу — kind 'inlaw', или роль «Партнёр близкого»): мысли о нём нет, кроме
 // близости от 70.
+// Бывший партнёр родни или близкого (все связи в g.partners — 'former') — уже не «партнёр родни»: мысли и встречи
+// как у обычного человека. kin=true — только связи с кровной роднёй героя (как ищет kinRelation274), иначе — все, кроме вас.
+function formerLinks27536(p,kin){
+ try{
+  if(!p?.id||typeof kinGraph2757!=='function')return false;
+  const g=kinGraph2757(),m=g?.partners?.get(p.id);if(!m)return false;
+  let any=false;
+  for(const [y,link] of m){
+   if(y==='player')continue;
+   if(kin&&!(typeof kinBlood274==='function'&&kinBlood274(g,'player',y)))continue;
+   any=true;
+   if(link?.status!=='former')return false;
+  }
+  return any;
+ }catch(e){return false;}
+}
+const pgen27536=new Set(['Партнёр близкого','Партнер близкого']);
+function exInlaw27536(p){
+ if(!p)return false;
+ if(pgen27536.has(p.role))return formerLinks27536(p,false);
+ try{return typeof kinRelation2757==='function'&&kinRelation2757(p)?.kind==='inlaw'&&formerLinks27536(p,true);}catch(e){return false;}
+}
 function inlaw27536(p){
  if(!p||(p.bond||0)>=70)return false;
- if(['Партнёр близкого','Партнер близкого'].includes(p.role))return true;
+ if(exInlaw27536(p))return false;
+ if(pgen27536.has(p.role))return true;
  try{return typeof kinRelation2757==='function'&&kinRelation2757(p)?.kind==='inlaw';}catch(e){return false;}
 }
 const anniv27536=new Set([1,2,3,5,10,15,20,25,30]);
@@ -253,21 +301,76 @@ if(fixes27536Base.candidateList2771)candidateList2771=function(...args){
    const id=String(c.key).slice(c.src.length+1),p=s.people.find(x=>x.id===id);
    if(!p)return true;
    if(inlaw27536(p))return false;
-   if(c.src==='anniversary'){const n=Math.round((t-p.died54.tick)/12);if(!anniv27536.has(n))return false;}
+   if(c.src==='anniversary'){
+    const n=Math.round((t-p.died54.tick)/12);if(!anniv27536.has(n))return false;
+    // Бывший партнёр родни — как не родня: годовщина только о близком (close2771: близость от 70).
+    if(exInlaw27536(p)&&!(typeof close2771==='function'&&close2771(p)))return false;
+   }
   }catch(e){console.error(e);}
   return true;
  });
 };
 // 10. Пропустили — вдвое дольше (до ×4); ответили — как было.
 function ign27536(st){return st.ign27536??={};}
+// Мысли о людях, которые снимает связь с человеком (still2771: contactAfter2771).
+const contactSrc27536=new Set(['grandchild','child','parent','friend']);
+function personOf27536(key,src){const id=String(key).slice(String(src).length+1);return (s.people||[]).find(x=>x.id===id)||null;}
+// Была ли связь: точные тики (social17.last, contactTick05, personalLast27527, return27527) и год lastVisit. Не
+// contact2771: у человека, о котором есть только lastVisit (год), contactTick27527 оценивает контакт как
+// «сейчас − (год − lastVisit)·12», и эта оценка растёт на месяц каждый месяц — «связались» выходило без связи.
+function mark27536(p){
+ let t=-Infinity;for(const v of [p?.social17?.last,p?.contactTick05,p?.personalLast27527,p?.return27527])if(Number.isFinite(v))t=Math.max(t,v);
+ return {t:Number.isFinite(t)?t:null,y:Number.isFinite(p?.lastVisit)?p.lastVisit:null};
+}
+function contactSince27536(p,m){
+ const n=mark27536(p);
+ return n.t!=null&&(m?.t==null||n.t>m.t)||n.y!=null&&(m?.y==null||n.y>m.y);
+}
 function ignored27536(cur){
  const st=s?.thoughts2771;if(!st||!cur?.key||st.own?.[cur.key]==null)return;
+ // Годовщины идут по своему расписанию (1, 2, 3, 5, 10…): пропущенная годовщина не гасит следующие.
+ if(cur.src==='anniversary')return;
  const ig=ign27536(st),n=Math.min(2,(ig[cur.key]||0)+1),own=(typeof thought277!=='undefined'&&thought277.own?.[cur.src])??12;
  ig[cur.key]=n;
- // own[key] — месяц показа; следующий раз — через own·2^n.
- if(Number.isFinite(cur.t))st.own[cur.key]=cur.t+own*((1<<n)-1);
+ // Месяц показа и связь с человеком на тот момент: связались позже — срок снова обычный (contact27536).
+ if(Number.isFinite(cur.t)){
+  const at=st.ignAt27536??={},p=contactSrc27536.has(cur.src)?personOf27536(cur.key,cur.src):null;
+  at[cur.key]={t:cur.t,m:p?mark27536(p):null};
+  // own[key] — месяц показа; следующий раз — через own·2^n.
+  st.own[cur.key]=cur.t+own*((1<<n)-1);
+ }
 }
-function answered27536(cur){const st=s?.thoughts2771;if(st?.ign27536&&cur?.key)delete st.ign27536[cur.key];}
+function answered27536(cur){const st=s?.thoughts2771;if(!cur?.key)return;if(st?.ign27536)delete st.ign27536[cur.key];if(st?.ignAt27536)delete st.ignAt27536[cur.key];}
+// Пропущенная мысль о человеке, а потом с ним связались (позже последнего появления мысли): удвоение снимается,
+// следующий раз — через обычный срок от того появления.
+function contact27536(st){
+ const ig=st?.ign27536,at=st?.ignAt27536;if(!ig||!at)return;
+ for(const key of Object.keys(ig)){
+  const a=at[key],src=String(key).split(':')[0];
+  if(!a||!contactSrc27536.has(src))continue;
+  const p=personOf27536(key,src);if(!p||!a.m)continue;
+  if(contactSince27536(p,a.m)){delete ig[key];delete at[key];if(st.own)st.own[key]=a.t;}
+ }
+}
+// Мысль о человеке помнит связь на момент появления (cur.m27536): «связались после мысли» — по ней, а не по оценке
+// contact2771 (см. mark27536). У мыслей без отметки (появились до 275.36) — как было.
+if(typeof open2771==='function'){
+ const openBase27536=open2771;
+ open2771=function(st,th,...rest){
+  const cur=openBase27536.call(this,st,th,...rest);
+  try{
+   if(cur&&contactSrc27536.has(cur.src)&&cur.pid!=null){const p=(s.people||[]).find(x=>x.id===cur.pid);if(p)cur.m27536=mark27536(p);}
+  }catch(e){console.error(e);}
+  return cur;
+ };
+}
+if(typeof contactAfter2771==='function'){
+ const afterBase27536=contactAfter2771;
+ contactAfter2771=function(p,cur,...rest){
+  if(cur?.m27536)try{return contactSince27536(p,cur.m27536);}catch(e){console.error(e);}
+  return afterBase27536.call(this,p,cur,...rest);
+ };
+}
 if(fixes27536Base.thoughtMonth2771)thoughtMonth2771=function(...args){
  try{
   const st=s&&!s.dead?s.thoughts2771:null,cur=st?.cur,t=typeof tick2771==='function'?tick2771():0;
@@ -275,6 +378,7 @@ if(fixes27536Base.thoughtMonth2771)thoughtMonth2771=function(...args){
    if(t>=cur.exp){let still=true;try{still=still2771(cur);}catch(e){}if(still)ignored27536(cur);else answered27536(cur);}
    else if(!valid2771(cur))answered27536(cur);
   }
+  if(st&&st.mt!==t)contact27536(st);
  }catch(e){console.error(e);}
  return fixes27536Base.thoughtMonth2771.apply(this,args);
 };
@@ -408,8 +512,10 @@ if(fixes27536Base.initiativeMenu68)initiativeMenu68=function(id,...rest){
 function kinNoDates27536(p){
  if(!p||p.married||p.role==='Партнер')return false;
  try{if(currentPartner()?.id===p.id)return false;}catch(e){}
+ // Бывший партнёр родни (все связи с роднёй в g.partners — 'former') — как обычный человек.
+ if(exInlaw27536(p))return false;
  // «Партнёр близкого»: партнёр кровной родни по древу (муж тёти) — родня; партнёр друга или коллеги — как был.
- if(['Партнёр близкого','Партнер близкого'].includes(p.role))try{return typeof kinRelation2757==='function'&&kinRelation2757(p)?.kind==='inlaw';}catch(e){return false;}
+ if(pgen27536.has(p.role))try{return typeof kinRelation2757==='function'&&kinRelation2757(p)?.kind==='inlaw';}catch(e){return false;}
  try{return typeof relative2757==='function'&&relative2757(p);}catch(e){return false;}
 }
 const dateLabels27536=new Set(['Свидания','Близость и время пары','Свидания и симпатия']);

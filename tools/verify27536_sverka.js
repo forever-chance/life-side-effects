@@ -147,6 +147,22 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(r3 && r3.level === 'modest' && r3.frug === r3.modest && r3.frug < r3.usual, '3. «Экономить максимально»: цель образа жизни — как у «Скромно»', r3);
       check(r3 && /экономите максимально/.test(r3.note) && r3.txt, '3. пометка в строке «Образ жизни» и в окне', r3);
       check(r3 && r3.after <= r3.modestShare + .1, '3. через три месяца доля опустилась к «Скромно»', r3);
+      // 3 (по проверке). «С размахом» при «Экономить максимально» — без прибавки настроения (тратится как «Скромно»).
+      const r3m = await ev(pg, () => {
+        __adult({ age: 34, salary: 3, cashK: 200 }); __calm(); __months(2); setLifestyle282('lavish'); __months(2);
+        const st = s.lifestyle282, snap = JSON.stringify(st);
+        const run = frugal => {
+          Object.assign(st, JSON.parse(snap));
+          finance40().strategy = frugal ? 'frugal' : 'essentials';
+          const r = next282(); s.cash = c().cost * 200; s.mood = 50; st.tick = -1;
+          charge282(st, r);
+          return { mood: Math.round((s.mood - 50) * 100) / 100, paid: Math.round(st.paid), fr: !!r?.frugal27536, level: st.level };
+        };
+        const a = run(true), b = run(false);
+        finance40().strategy = 'essentials';
+        return { a, b };
+      });
+      check(r3m && r3m.a.paid > 0 && r3m.a.level === 'lavish' && r3m.a.fr && r3m.a.mood === 0 && r3m.b.mood > 0, '3. «С размахом» + «Экономить максимально»: настроения «С размахом» нет, без экономии — есть', r3m);
 
       // 5 (T6/T12). Богатый счёт, доход упал: «−N/мес. · траты на жизнь снижаются постепенно», «расходы и образ жизни».
       const r5 = await ev(pg, () => {
@@ -230,6 +246,34 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(r10 && r10.wait1 === r10.own * 2 && r10.wait2 === r10.own * 4 && r10.wait3 === r10.own * 4, '10. пропущенная мысль (истекла, «×», «Отмахнуться») — ждёт ×2, потом ×4, не больше', r10);
       check(r10 && r10.ign === 0, '10. ответили кнопкой — срок снова обычный', r10);
 
+      // 10 (по проверке). Годовщина вне удвоения; связались между появлениями — удвоение снимается; оценка контакта по
+      // году lastVisit (растёт сама каждый месяц) — не связь.
+      const r10b = await ev(pg, () => {
+        const st = thoughts2771(), t = s.clock.ticks, out = {};
+        const sis = __person('Сестра', 70, 60, 'f'); sis.alive = false; sis.died54 = { tick: t - 12, year: s.year - 1, age: 60 };
+        const ak = 'anniversary:' + sis.id;
+        st.own[ak] = t; st.cur = { src: 'anniversary', key: ak, pid: sis.id, text: 'x', id: 'thA' + t, t, exp: t + 1 }; st.mt = t;
+        wave2771(st.cur.id, false); out.annOwn = st.own[ak] - t; out.annIgn = st.ign27536?.[ak] ?? 0;
+        // год 2: годовщина снова в списке и проходит срок own
+        s.people.splice(s.people.indexOf(sis), 1);
+        const f = __person('Друг', 70, s.age, 'm'); f.lastVisit = s.year - 3;
+        for (const k of ['contactTick05', 'personalLast27527', 'return27527']) delete f[k]; if (f.social17) delete f.social17.last;
+        const fk = 'friend:' + f.id, own = thought277.own.friend;
+        st.own[fk] = t; const cur = open2771(st, { src: 'friend', key: fk, pid: f.id, text: 'x', seen: t, c0: contact2771(f) }, t); cur.exp = t + 2;
+        s.clock.ticks = t + 1; out.alive = !!current2771(cur.id); // через месяц мысль ещё на месте: связи не было
+        s.clock.ticks = t;
+        wave2771(cur.id, false); out.ign1 = st.ign27536?.[fk] ?? 0; out.wait1 = st.own[fk] + own - t;
+        s.clock.ticks = t + 1; st.mt = t; thoughtMonth2771(); out.ign2 = st.ign27536?.[fk] ?? 0;
+        f.contactTick05 = t + 2; s.clock.ticks = t + 2; thoughtMonth2771();
+        out.ign3 = st.ign27536?.[fk] ?? 0; out.own3 = st.own[fk] - t; out.own = own;
+        st.cur = null;
+        return out;
+      });
+      check(r10b && r10b.annOwn === 0 && r10b.annIgn === 0, '10. пропущенная годовщина не удваивает срок: 2-я и 5-я придут', r10b);
+      check(r10b && r10b.alive, '10. мысль о друге без связи живёт свой срок: оценка контакта по году lastVisit — не связь', r10b);
+      check(r10b && r10b.ign1 === 1 && r10b.wait1 === r10b.own * 2 && r10b.ign2 === 1, '10. пропустили — ×2, месяц без связи — по-прежнему ×2', r10b);
+      check(r10b && r10b.ign3 === 0 && r10b.own3 === 0, '10. связались после пропущенной мысли — срок снова обычный', r10b);
+
       // 10 (L2), 11 (J5). Годовщины — только 1, 2, 3, 5, 10…; партнёр близкого — только от близости 70; подросток — без годовщин.
       const r11 = await ev(pg, () => {
         const t = s.clock.ticks, dead = (role, years, bond) => { const p = __person(role, bond, 70, 'f'); p.alive = false; p.died54 = { tick: t - years * 12, year: s.year - years, age: 70 }; return p; };
@@ -248,6 +292,29 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(r11 && !r11.y4 && r11.y5, '10. годовщины — 5 лет есть, 4 года нет', r11);
       check(r11 && !r11.pg60 && !r11.inlaw && r11.inlaw75 && r11.blood, '11. годовщина о партнёре близкого / партнёрше дедушки — только от близости 70', r11);
       check(r11 && Array.isArray(r11.teen) && r11.teen.every(x => ['friend', 'hobby', 'language', 'pet'].includes(x)), '10. до 18 — только друг, секции, язык, питомец', r11?.teen);
+
+      // 11, 19 (по проверке). Бывший партнёр сестры (союз 'former' в g.partners) — не «партнёр родни»: мысли и «Встречи»
+      // как у обычного человека; нынешний — как был.
+      const r11b = await ev(pg, () => {
+        const out = {}, sis = s.people.find(p => p.alive && p.role === 'Сестра') || __person('Сестра', 60, s.age - 2, 'f');
+        s.family27 ??= { version: 1 }; s.family27.unions ??= [];
+        const mk = (status, alive = true, bond = 60) => { const p = __person('Партнёр близкого', bond, s.age, 'm'); p.alive = alive; s.family27.unions.push({ id: 'u27536-' + p.id, a: sis.id, b: p.id, status, since: s.clock.ticks - 60 }); return p; };
+        const ex = mk('separated'), cur = mk('together');
+        out.exRel = kinRelation2757(ex)?.kind; out.curRel = kinRelation2757(cur)?.kind;
+        out.exInlaw = typeof inlaw27536 === 'function' ? inlaw27536(ex) : null; out.curInlaw = typeof inlaw27536 === 'function' ? inlaw27536(cur) : null;
+        const menu = p => { meetingsMenu53(p.id); const l = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim().split('\n')[0]); __close(); return l; };
+        out.exMenu = menu(ex); out.curMenu = menu(cur);
+        // годовщина: бывший партнёр сестры с близостью 60 — как не родня (нужно 70)
+        const t = s.clock.ticks, dex = mk('separated', false, 60); dex.died54 = { tick: t - 24, year: s.year - 2, age: s.age };
+        out.exAnn = candidateList2771().some(c => c.key === 'anniversary:' + dex.id);
+        const ids = new Set([ex.id, cur.id, dex.id]);
+        s.family27.unions = s.family27.unions.filter(u => !ids.has(u.b)); s.people = s.people.filter(p => !ids.has(p.id));
+        return out;
+      });
+      check(r11b && r11b.exRel === 'inlaw' && r11b.curRel === 'inlaw', '11. древо: и бывший, и нынешний партнёр сестры — inlaw', r11b);
+      check(r11b && r11b.exInlaw === false && r11b.curInlaw === true, '11. бывший партнёр сестры — не «партнёр родни» для мыслей, нынешний — да', r11b);
+      check(r11b && r11b.exMenu.some(l => /^Свидания/.test(l)) && !r11b.curMenu.some(l => /^Свидания/.test(l)), '19. «Встречи»: с бывшим партнёром сестры «Свидания» есть, с нынешним — нет', r11b);
+      check(r11b && r11b.exAnn === false, '11. годовщина бывшего партнёра сестры при близости 60 — нет (как у не родни)', r11b);
 
       // 13 (J7). «На новом месте» — только если переехал ребёнок.
       const r13 = await ev(pg, () => {
@@ -288,6 +355,23 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 8 (по проверке). Новая жизнь, открытая заново до первого месяца, — не старое сохранение ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de' });
+      const r = await ev(pg, () => {
+        const out = { ticks: s.clock.ticks };
+        __grow(34); s.job = null; s.cash = 1e6; delete s.thoughts2771;
+        save(); flushSave264(); loadCharacter(s.saveId);
+        out.afterLoad = !!s.thoughts2771;
+        adoptOld27536(); out.afterAdopt = !!s.thoughts2771;
+        __month(); out.jobless = s.thoughts2771?.jobless;
+        return out;
+      });
+      check(r && r.ticks === 0 && !r.afterLoad && !r.afterAdopt, '8. новая жизнь до первого месяца, перезагрузка: не старое сохранение (поле не создаётся заранее)', r);
+      check(r && Number.isFinite(r.jobless) && r.jobless !== -9999, '8. новая жизнь: безработица — с первого месяца, не «давняя»', r);
+      check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
 
     // ---------- 12 (J6). Продолжение: у прежнего героя есть день смерти ----------
     {
@@ -302,6 +386,17 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
         return { ok, died54: D?.died54 || null, ticks: s.clock.ticks, role: D?.role };
       });
       check(r && r.ok && r.died54 && r.died54.tick === r.ticks, '12. продолжение: прежнему герою — died54 (годовщина о нём будет)', r);
+      // 8 (по проверке). Продолжение за безработного взрослого, перезагруженное до первого месяца, — не старое сохранение.
+      const r8 = await ev(pg, () => {
+        if (!s.continuedFrom274) return { skip: true };
+        __close(); s.job = null; s.cash = 1e6; delete s.thoughts2771;
+        const out = { ticks: s.clock.ticks, since: s.feed267?.since, age: s.age };
+        save(); flushSave264(); loadCharacter(s.saveId);
+        out.cont = !!s.continuedFrom274; out.afterLoad = !!s.thoughts2771;
+        __month(); out.jobless = s.thoughts2771?.jobless; out.t = s.clock.ticks;
+        return out;
+      });
+      check(r8 && !r8.skip && r8.cont && r8.since === r8.ticks && !r8.afterLoad && r8.jobless !== -9999 && (r8.age < 20 || r8.age >= 65 || r8.jobless === r8.t), '8. продолжение за безработного, перезагрузка до первого месяца: jobless не -9999', r8);
       check(!errors.length, '12. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
