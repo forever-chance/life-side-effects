@@ -157,6 +157,7 @@ async function helpers(pg) {
       const run = (th, pick = 0) => {
         if ($('#modal').open) closeModal(); calls.length = 0;
         st.n++; st.cur = { id: 'test' + st.n, t, exp: t + 2, text: 'Тест.', ...th };
+        if (th.pid && st.cur.c0 == null) st.cur.c0 = contact2771(s.people.find(x => x.id === th.pid)); // контакт при появлении мысли
         openThought2771(st.cur.id);
         const r = { labels: __labels(), title: $('#modal h2')?.textContent };
         [...document.querySelectorAll('#modal .options button')][pick]?.click();
@@ -203,11 +204,12 @@ async function helpers(pg) {
     const ak = await ev(pg, () => {
       if (typeof thoughts2771 !== 'function') return {};
       const st = thoughts2771(), f = s.people.find(p => p.role === 'Друг' && p.alive), t = s.clock.ticks;
-      st.n++; st.cur = { id: 'ask' + st.n, src: 'friend', pid: f.id, t, exp: t + 2, seen: t, text: 'Тест.' };
+      st.n++; st.cur = { id: 'ask' + st.n, src: 'friend', pid: f.id, t, exp: t + 2, seen: t, c0: contact2771(f), text: 'Тест.' };
       const out = { inList: decisionItems24().some(i => i.ref.kind === 'thought2771'), asks: asks2731(f).length };
       const c0 = st.cur; st.cur = null; out.asks0 = asks2731(f).length; st.cur = c0; // просьбы самого человека — как были
       // Связались с человеком — мысль уходит сама.
-      f.contactTick05 = t + 1; s.clock.ticks++; out.gone = !current2771(); s.clock.ticks--; f.contactTick05 = t - 30;
+      // Контакт в тот же месяц, после мысли: при её появлении последний контакт был раньше (c0), теперь — этот месяц.
+      st.cur.c0 = t - 1; const ct = f.contactTick05; f.contactTick05 = t; out.gone = !current2771(); f.contactTick05 = ct;
       st.cur = null; return out;
     });
     check(ak.inList && ak.asks === ak.asks0, 'мысль о человеке — не «Ждёт вашего ответа» в его карточке', ak);
@@ -279,14 +281,20 @@ async function helpers(pg) {
         // Человек в окне очереди (переезд и т. п.) — желание не меняется.
         const q2 = __person('Друг', 50); q2.want = 'roots'; delete q2.wantSince2771; delete q2.agency55; s.pending = [{ type: 'npcMove', id: q2.id }];
         out.busy = runWants(q2).length; s.pending = [];
+        // Переезд человека (npcMove), свой проект (projectDue), окно о нём в отложенных шлюза, дело «Переезд: Имя».
+        const busyCase = setup => { const x = __person('Друг', 50); x.want = 'roots'; delete x.wantSince2771; delete x.agency55; const undo = setup(x); const n = runWants(x).length; undo?.(); return n; };
+        out.busyNpcMove = busyCase(x => { x.npcMove = { country: 'fr' }; });
+        out.busyProject = busyCase(x => { x.projectDue = s.year + 40; });
+        out.busyHeld = busyCase(x => { const g = s.director277 ??= {}; g.g ??= {}; g.g.held ??= []; const h = { q: { type: 'zzMove', id: x.id }, c: 'important', t: s.clock.ticks }; g.g.held.push(h); return () => { g.g.held = g.g.held.filter(y => y !== h); }; });
+        out.busyTask = busyCase(x => { const task = { id: 'tm-' + x.id, kind: 'inviteMove', personId: x.id, state: 'running', label: 'Переезд: ' + x.name }; s.clock.tasks.push(task); return () => { s.clock.tasks = s.clock.tasks.filter(y => y !== task); }; });
         p.inner.trust = 60; p.wantSince2771 = s.clock.ticks; personDetail(p.id); out.fresh = /[Сс] недавних пор хочет/.test($('#modal').innerText); closeModal();
         // Настройка: «Помощь» → «Настройки» → «Желания людей» → «Не меняются».
         settings277(); out.setLabel = __labels().find(l => /^Желания людей/.test(l)) || null;
         [...document.querySelectorAll('#modal .options button')].find(b => /^Желания людей/.test(b.textContent))?.click();
         await new Promise(r => setTimeout(r, 30));
         out.menu = $('#modal').open && $('#modal h2')?.textContent;
-        [...document.querySelectorAll('#modal .options button')].find(b => /Не меняются/.test(b.textContent))?.click();
-        await new Promise(r => setTimeout(r, 30)); if ($('#modal').open) closeModal();
+        [...document.querySelectorAll('#modal .options button')].find(b => /Больше не меняются/.test(b.textContent))?.click();
+        await new Promise(r => setTimeout(r, 30)); out.setLabelOff = __labels().find(l => /^Желания людей/.test(l)) || null; if ($('#modal').open) closeModal();
         out.off = !wantsOn2771() && s.thoughts2771.wantsOff === true;
         const q3 = __person('Друг', 50); q3.want = 'roots'; delete q3.wantSince2771; delete q3.agency55; out.offChanges = runWants(q3).length;
         personDetail(p.id); out.freshOff = /[Сс] недавних пор хочет/.test($('#modal').innerText); closeModal();
@@ -296,8 +304,8 @@ async function helpers(pg) {
     });
     check(w.shown && w.hidden, 'карточка: «Давно хочет пожить в другой стране» при доверии от 50, ниже — нет', w);
     check(w.defaultOn && w.changes && w.changes.length >= 1 && w.changes.length <= 8 && w.gap >= 36 && w.fresh, 'желание меняется изредка (не чаще раза в 3 года), новое — «с недавних пор»', w);
-    check(w.busy === 0, 'желание не меняется, пока человек в окне переезда (очередь)', w);
-    check(/^Желания людей · меняются/.test(w.setLabel || '') && w.menu === 'Желания людей' && w.off && w.offChanges === 0 && !w.freshOff, '«Настройки» → «Желания людей» → «Не меняются»: смены нет, «с недавних пор» не пишется', w);
+    check(w.busy === 0 && w.busyNpcMove === 0 && w.busyProject === 0 && w.busyHeld === 0 && w.busyTask === 0, 'желание не меняется: окно в очереди, переезд (npcMove), свой проект, окно в отложенных шлюза, дело «Переезд: Имя»', w);
+    check(/^Желания людей · меняются/.test(w.setLabel || '') && w.menu === 'Желания людей' && w.off && w.setLabelOff === 'Желания людей · больше не меняются' && w.offChanges === 0 && !w.freshOff, '«Настройки» → «Желания людей» → «Не меняются»: смены нет, «с недавних пор» не пишется', w);
 
     // 3б. До 14 лет мыслей нет
     const kid = await ev(pg, () => {
@@ -307,6 +315,22 @@ async function helpers(pg) {
       s.clock.ticks -= 12; s.age = age; return { n };
     });
     check(kid.n === 0, 'до 14 лет мыслей нет', kid);
+
+    // 9б. Продолжение жизни за безработного брата 50 лет — «Первой зарплаты» у него нет.
+    const cont = await ev(pg, () => {
+      if (typeof continueAs274 !== 'function' || typeof thoughts2771 !== 'function') return {};
+      if ($('#modal').open) closeModal();
+      const b = __person('Брат', 70, 50); b.occupation = 'Ищет работу'; if (b.bio27) b.bio27.job = null; if (b.agency55) b.agency55.job = null;
+      s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); try { estateObserve58(); } catch (e) {} save(); if (typeof flushSave264 === 'function') flushSave264();
+      const ok = continueAs274(b.id); if ($('#modal').open) closeModal();
+      const out = { ok, from: !!s.continuedFrom274, age: s.age };
+      out.first = thoughts2771().first;
+      s.job = { title: 'Повар', employer: 'Тест', professionId: 'cook16', salary: c().wage, tenure: 0, format: 'office', workplace: { country: s.country, city: residenceCity(), area: 'center' }, hours28: 40 };
+      track2771(thoughts2771(), s.clock.ticks + 1);
+      out.cand = candidates2771().some(x => x.src === 'firstPay');
+      return out;
+    });
+    check(cont.ok && cont.from && cont.first === -1 && cont.cand === false, 'продолжение за безработного 50 лет — без «Первой зарплаты»', cont);
     check(!errors.length, 'ошибок нет', errors);
     await ctx.close();
   }

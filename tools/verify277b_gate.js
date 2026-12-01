@@ -36,7 +36,9 @@ const strip = html => html.replace(/<script src="gate277b\.js[^"]*"><\/script>/g
 
 async function page(browser, { seed = 2770, ctx = null } = {}) {
   ctx ??= await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    /* 277.1: зерно жизни (visualSeed33) берётся из Date.now — без счётчика жизнь каждый прогон своя, и разделы флакали */
+    let d = 1764000000000; Date.now = () => d++; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
