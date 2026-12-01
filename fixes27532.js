@@ -4,8 +4,12 @@
 // (observeChanges68 → s.clock.running=false) и зажигало «! N» у часов. Окна в очереди s.pending у «Важного» не было
 // никогда: окно «Важные изменения» (changesMenu68) открывалось только по кнопке у часов.
 // Теперь время не останавливается, а изменения приходят одним пунктом «Ожидают ответа»:
+//   • только перемены, случившиеся с ходом времени (месяц, год, перемотка); сделанное вами кликом (сняли квартиру,
+//     приняли оффер) — запись в окне у часов и «! N», без пункта и без паузы;
 //   • подпись — «Важные изменения · Переезд в другой город» (одно) или «Важные изменения · 2 перемены» (несколько,
-//     в подсказке — заголовки, новые первыми); новое изменение, пока пункт висит, дописывается в него же;
+//     в подсказке — заголовки через «;», новые первыми, у повторяющегося заголовка — текст записи); новое изменение,
+//     пока пункт висит, дописывается в него же;
+//   • рождение — «Имя · родилась» вместо «Имя · 0 лет»;
 //   • клик открывает то же окно changesMenu68 (все записи «Важного», как по кнопке у часов) — записи прочитаны, пункт уходит;
 //   • пункт уходит сам через 3 месяца после последнего изменения (changesTerm27532); записи остаются в окне у часов;
 //   • «×» — «Убрать из списка»: записи пункта считаются прочитанными; следующее изменение — новый пункт;
@@ -51,21 +55,54 @@ function changesAdopt27532(z){
  if(z.box27532){const ticks=z.items.filter(q=>z.box27532.ids.includes(q.id)).map(q=>q.tick);z.box27532.last=Math.max(...ticks);z.box27532.t0=Math.min(...ticks);}
 }
 
+// Время стоит только на окнах: как шлюз 277b (gate277b.js), возврат хода помечен window.__gateRestore277 — стенд
+// event_bench.js не считает такую «остановку».
+function changesRun27532(running0){
+ if(s?.clock&&s.clock.running!==running0){window.__gateRestore277=1;try{s.clock.running=running0;}finally{window.__gateRestore277=0;}}
+}
+// Ребёнок только что родился: «Имя · родилась», а не «Имя · 0 лет» (усыновлённый постарше — с возрастом, как было).
+function changesBorn27532(q,kids){
+ if(q.type!=='child')return;
+ const p=kids.find(x=>x&&String(q.text||'').startsWith(x.name+' · '));
+ if(p&&(p.age||0)<1)q.text=p.name+' · '+(p.gender==='f'?'родилась':'родился');
+}
+// Пункт — только для перемен, которые случились с ходом времени (месяц, год, перемотка): обёртки advanceMonth и rollYear
+// ниже разбирают «Важное» до хода (то, что вы сделали сами кликом, — запись у часов и «! N», без пункта) и после него
+// (внутри хода, changesTime27532>0 — пункт). Снять квартиру, принять оффер — без пункта, как и раньше.
+let changesTime27532=0;
 observeChanges68=function(...args){
  if(!s||s.dead)return changesBase27532.observeChanges68.apply(this,args);
- const z=changes68(),serial0=z.serial,running0=s.clock?.running;
+ const z=changes68(),serial0=z.serial,running0=s.clock?.running,kids0=new Set(z.baseline?.children||[]);
  changesAdopt27532(z);
  const r=changesBase27532.observeChanges68.apply(this,args);
  const fresh=z.items.filter(q=>changesSerial27532(q)>serial0);
  if(fresh.length){
-  for(const q of fresh)changesAdd27532(z,q);
-  // Время не останавливается: пункт «Ожидают ответа» вместо паузы.
-  if(s.clock)s.clock.running=running0;
+  const kids=(z.baseline?.children||[]).filter(id=>!kids0.has(id)).map(id=>living(id));
+  for(const q of fresh){
+   try{changesBorn27532(q,kids);}catch(e){console.error(e);}
+   if(changesTime27532>0)changesAdd27532(z,q);
+  }
+  // Время не останавливается: пункт «Ожидают ответа» (или запись у часов) вместо паузы.
+  changesRun27532(running0);
  }
  // Закрытый или истёкший пункт больше не держим.
  if(z.box27532&&!changesBox27532())z.box27532=null;
  return r;
 };
+function changesStep27532(base){
+ return function(...args){
+  if(!s||s.dead||changesTime27532)return base.apply(this,args);
+  try{observeChanges68();}catch(e){console.error(e);} // сделанное до хода — вашими руками
+  changesTime27532++;
+  try{return base.apply(this,args);}
+  finally{
+   try{if(s&&!s.dead)observeChanges68();}catch(e){console.error(e);}
+   finally{changesTime27532--;}
+  }
+ };
+}
+advanceMonth=changesStep27532(advanceMonth);
+rollYear=changesStep27532(rollYear);
 
 function changesWord27532(n){const a=n%10,b=n%100;return a===1&&b!==11?'перемена':a>=2&&a<=4&&(b<12||b>14)?'перемены':'перемен';}
 function changesItem27532(){
@@ -75,8 +112,9 @@ function changesItem27532(){
  const list=changesList27532(b).slice().reverse();
  const one=list.length===1?list[0]:null;
  const title='Важные изменения · '+(one?one.title:list.length+' '+changesWord27532(list.length));
- const heads=list.map(q=>q.title).filter((x,i,a)=>a.indexOf(x)===i);
- const note=one?String(one.text||''):heads.slice(0,3).join(' · ')+(heads.length>3?' · …':'');
+ // Заголовки, новые первыми; у повторяющегося заголовка («Новое место работы» дважды) — текст записи.
+ const lines=list.map(q=>list.filter(x=>x.title===q.title).length>1&&q.text?String(q.text):q.title).filter((x,i,a)=>a.indexOf(x)===i);
+ const note=one?String(one.text||''):lines.slice(0,3).join('; ')+(lines.length>3?'; …':'');
  return {ref:{kind:'changes68',id:b.id},q:b,title,note};
 }
 

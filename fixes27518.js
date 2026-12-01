@@ -156,7 +156,7 @@ observeChanges68=function(){
   }
   q.title=r.title;q.text=r.text;q.moveKind=r.key;q.month=s.clock.month;q.place=r.place;q.from=r.from;q.to=r.to;q.mate=r.mate;
  }
- if(!z.items.some(q=>+String(q.id).split('-').pop()>serial0)&&s.clock)s.clock.running=running0;
+ if(!z.items.some(q=>+String(q.id).split('-').pop()>serial0)&&s.clock&&s.clock.running!==running0){/* 275.32: возврат хода помечен, как у шлюза 277b, — стенд event_bench не считает его остановкой */window.__gateRestore277=1;try{s.clock.running=running0;}finally{window.__gateRestore277=0;}}
 };
 
 function changeDate27518(q){
