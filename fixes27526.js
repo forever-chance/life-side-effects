@@ -298,9 +298,13 @@ function kidMonth27526(){
   // «Ребёнок вымотан» — одна запись, когда усталость впервые дошла до 80; снова — только после отдыха ниже 60.
   // Только переход через 80 за этот месяц: в старом сохранении, где усталость уже 100, в первый месяц записи нет.
   const prevF=a.fat27526;a.fat27526=a.fatigue;
-  if(Number.isFinite(prevF)&&prevF<W.worn&&a.fatigue>=W.worn&&!a.worn27526){a.worn27526=s.clock.ticks;
-   log('Ребёнок вымотан · '+p.name,p.name+(p.gender==='f'?' вымотана':' вымотан')+': '+(p.school?'школа, уроки и секции':'занятия')+' почти не оставляют времени на отдых'+(p.school?', оценки поползли вниз':'')+'. Секцию можно поставить на паузу в занятиях ребёнка.','Дети');}
+  /* 275.30: метка — только если запись попала в «Историю» (режиссёр мог не пустить её в полный год); не попала —
+     a.wornMiss27530, запись пробуем в следующем месяце, пока усталость не ниже 80 */
+  if(Number.isFinite(prevF)&&(prevF<W.worn||a.wornMiss27530)&&a.fatigue>=W.worn&&!a.worn27526){const head27530=s.log[0];
+   log('Ребёнок вымотан · '+p.name,p.name+(p.gender==='f'?' вымотана':' вымотан')+': '+(p.school?'школа, уроки и секции':'занятия')+' почти не оставляют времени на отдых'+(p.school?', оценки поползли вниз':'')+'. Секцию можно поставить на паузу в занятиях ребёнка.','Дети');
+   if(s.log[0]!==head27530){a.worn27526=s.clock.ticks;delete a.wornMiss27530;}else a.wornMiss27530=true;}
   else if(a.worn27526&&a.fatigue<W.wornReset)a.worn27526=null;
+  else if(a.wornMiss27530&&a.fatigue<W.worn)delete a.wornMiss27530;
   for(const m of a.clubs||[]){
    const k=m.cond27526;if(!k||k.done||s.clock.ticks<k.check)continue;
    if(m.status!=='active'){k.done='inactive';continue;}

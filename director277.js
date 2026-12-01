@@ -172,7 +172,10 @@ if(typeof petHomeEpisodes81==='function'&&typeof petEpisode81==='function'){
   const scenes=petScenes277.filter(x=>(!x.kind||x.kind===kind)&&(!x.once||(p.months||0)<=6&&!(p.episode81?.[x.id]>=0)))
    .map(x=>[x.id,x.title,x.text(p,v)]);
   if(child&&['cat','dog'].includes(p.kind))scenes.push(['bed','Новое место для сна',p.name+' теперь засыпает на краю кровати, где спит '+child.name+'.']);
-  const choices=scenes.filter(([id])=>t-(p.episode81?.[id]??-30)>=24);
+  let choices=scenes.filter(([id])=>t-(p.episode81?.[id]??-30)>=24);
+  /* 275.30: сначала сцены, которых у этого питомца ещё не было, потом давние (4 года и больше) — не «Комок шерсти» по кругу */
+  const fresh=choices.filter(([id])=>!(p.episode81?.[id]>=0)),old=choices.filter(([id])=>t-(p.episode81?.[id]??-1000)>=48);
+  if(fresh.length)choices=fresh;else if(old.length)choices=old;
   if(choices.length)petEpisode81(p,...pick(choices));
  };
 }
@@ -261,6 +264,8 @@ function hash277(x){let h=2166136261;for(const ch of String(x)){h^=ch.charCodeAt
 // Тихий год — честная короткая строка; разные варианты по положению и не тот же, что в прошлом году.
 const quietLines277={
  baby:['Год, когда вы росли: дом и близкие рядом.','Тихий год у дома: близкие, игрушки, первые слова и шаги.'],
+ /* 275.30: 3–6 лет — уже не «первые слова и шаги» */
+ little:['Год прошёл между домом, садиком и площадкой.','Тихий год: садик, двор и первые друзья.','Год игр во дворе, сказок перед сном и новых слов.','Год, когда появились первые друзья — в садике и на площадке.'],
  school:['Школьный год без громких событий.','Год прошёл между школой, домом и друзьями.','Обычный школьный год: уроки, перемены, свои люди рядом.'],
  work:['Тихий год: работа, дом, редкие встречи.','Год прошёл ровно — без больших перемен.','Обычный год: будни, работа и свои люди рядом.'],
  search:['Год ушёл на поиски работы — пока без удачи.','Год без работы: дни уходили на поиски и мелкие дела.','Ещё один год без постоянной работы: перебивались как могли.'],
@@ -380,7 +385,7 @@ function yearSummary277(oldText){
  F.sort((x,y)=>y.w-x.w);
  const out=[],h=hash277(s.name+'|'+s.age);
  const quiet=()=>{
-  const kind=s.age<7?'baby':kid?'school':s.age>=65&&!s.job?'old':s.job?'work':(typeof path16==='function'&&path16()?.study)?'study':'search';
+  const kind=s.age<=3?'baby':s.age<7?'little'/* 275.30: прожитый год в 3–6 лет */:kid?'school':s.age>=65&&!s.job?'old':s.job?'work':(typeof path16==='function'&&path16()?.study)?'study':'search';
   const list=quietLines277[kind];let i=h%list.length;
   if(d.quiet277===kind+':'+i)i=(i+1)%list.length;
   d.quiet277=kind+':'+i;

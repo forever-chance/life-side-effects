@@ -92,7 +92,7 @@ function helpers() {
     if (o.kid8) step('kid8', () => { k8 = kid(8, 'm'); familySchoolState(); return k8.school?.type; });
     if (o.kid17) step('kid17', () => { const k = kid(17, 'f'); familySchoolState(); return k.age; });
     if (o.nanny && k2) step('nanny', () => hireNanny54(k2.id, o.nanny));
-    if (o.club && k8) step('club', () => { const t = Object.keys(clubsCatalog19).find(t => !clubWhy61(k8, t)); return t && enrollChildClub61(k8.id, t) && t; });
+    if (o.club && k8) step('club', () => { const t = Object.keys(clubsCatalog19).find(t => !clubWhy61(k8, t)); if (!t) return t; const g = typeof gate276 === 'function' ? gate276 : null; if (g) gate276 = () => true; try { return enrollChildClub61(k8.id, t) && t; } finally { if (g) gate276 = g; } }); /* 275.30: с 275.26 запись в секцию ребёнка до 12 лет идёт через окно «Неделя не сходится» (kidRoadGate27526 → gate276, forceRun276 его не пропускает): без согласия секции не было, и строка секций не проверялась */
     if (o.car) step('car', () => { const st = transportState56(); vehicleMarket56('car', true); __close(); const q = st.offers.find(q => q.kind === 'car' && !purchaseWhy56(q, true).length); return q ? buyVehicle56(q.id, true) && 'credit' : 'нет'; });
     if (o.loan) step('loan', () => { takeBank(Math.round(c().wage * .25), .09, 36); return true; });
     if (o.mortgage) step('mortgage', () => { const m = market41('buy', 'flat', residenceCity()); const q = m.listings.find(q => validListing41(q, 'buy')) || m.listings[0]; s.cash += q.purchase; return mortgageBuy43(q, .2, 20, true) && s.housing.mode; });
