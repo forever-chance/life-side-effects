@@ -11,7 +11,11 @@
 //   вариантом; «при переезде» = списание rentHouse41; цена в подписи = q.purchase / q.rent.
 // • Переезд вдвоём (275.10): ипотека с переездом в своём городе из новой выдачи — партнёр переезжает с вами.
 // • Старое сохранение: рынок на 4 объявления (без ключа 27525) не меняется, его объявление можно купить.
-// • Телефон 390×844: фильтры и первое объявление целиком на первом экране.
+// • Телефон 390×844: фильтры и первое объявление целиком на первом экране, подписи фильтров не обрезаны.
+// • После проверки: потолок аренды у живущих с родителями (и с партнёром) — месяц после переезда сходится, расчёт ничего
+//   не меняет; больше 40 рынков — запланированная покупка проходит, истёкшие убираются; «по карману» не залипает при
+//   смене города; до 18 лет — «Любая» и «с 18 лет»; пара — «в ипотеку вдвоём» = списание заявки вдвоём; браунстоун —
+//   таунхаус.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -295,6 +299,118 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     await P.ctx.close();
   }
 
+  // ---------- 8. После проверки (Опус xhigh) ----------
+  if (!BASE) {
+    // 8.1 Живёте с родителями: «по карману» в аренде — месяц после переезда сходится; расчёт не меняет сохранение.
+    const rows = [];
+    for (const country of ['fr', 'ru', 'us', 'eg', 'in', 'pl']) for (const couple of [false, true]) {
+      const { pg, ctx, errors } = await page(browser, { country, start: 26, seed: 11 });
+      const r = await ev(pg, couple => {
+        __worker(vacancyWage97(s.country, residenceCity()) * 1.1); s.cash = c().cost * 2;
+        if (couple) { __partner(); __month(1); s.cash = c().cost * 2; }
+        const out = { k: s.country, couple, mode: s.housing.mode };
+        const cx0 = context27525('rent', residenceCity()), before = JSON.stringify(s);
+        const cap = rentCap27525(); out.same = JSON.stringify(s) === before; out.cap = Math.round(cap);
+        const cx = context27525('rent', residenceCity());
+        const fits = cx.all.filter(q => fit27525(q, cx).ok).sort((a, b) => b.rent - a.rent);
+        out.nFit = fits.length; out.after = [];
+        const snap = JSON.stringify(s);
+        for (const q of fits.slice(0, 3)) { s = JSON.parse(snap); __still(); const ok = rentHouse41(__byId(q.id)); __close(); out.after.push({ rent: q.rent, ok, free: Math.round(monthlyBudget().free) }); }
+        s = JSON.parse(snap); __still();
+        out.nan = __nan(); return out;
+      }, couple);
+      r.errors = errors.length; rows.push(r);
+      await ctx.close();
+    }
+    const badCap = rows.filter(r => r.after.some(a => !a.ok || a.free < -1) || r.errors || r.nan.length);
+    check(!badCap.length, 'с родителями (fr, ru, us, eg, in, pl; один и с партнёром): самое дорогое «по карману» снимается, и месяц после переезда сходится', badCap);
+    check(rows.every(r => r.same), 'потолок аренды считается на предполагаемом жилье и ничего не меняет в сохранении', rows.filter(r => !r.same).map(r => r.k));
+    check(rows.every(r => r.mode === 'parents' && r.nFit > 0), 'с родителями: что-то по карману есть (проверка не пустая)', rows.map(r => r.k + ':' + r.mode + ':' + r.nFit));
+    note('потолок аренды: ' + rows.map(r => r.k + (r.couple ? '+п' : '') + ' ' + r.cap + ' → ' + r.after.map(a => a.free).join('/')).join(', '));
+  }
+  if (!BASE) {
+    // 8.2 Запланированная покупка не срывается, сколько бы рынков ни открыли; истёкшие рынки убираются.
+    const { pg, ctx, errors } = await page(browser, { country: 'nl', start: 30 });
+    const r = await ev(pg, () => {
+      __worker(2e5); s.cash = 5e7;
+      const q = market41('buy', 'flat', residenceCity()).listings[0];
+      const queued = queueHouseBuy41(q);
+      const f = housingState41(), keep = s.country;
+      const stale = { key: 'old|stale', country: 'nl', city: 'x', kind: 'flat', operation: 'buy', created: s.clock.ticks - 9, expires: s.clock.ticks - 1, listings: [] };
+      f.markets[stale.key] = stale;
+      for (const k of ['de', 'fr', 'uk', 'es', 'us', 'ca']) { s.country = k; for (const city of cities[k]) for (const [op, kinds] of [['rent', ['room', 'flat', 'house']], ['buy', ['flat', 'house']]]) for (const kind of kinds) market41(op, kind, city); }
+      s.country = keep;
+      const n = Object.keys(f.markets).length, staleGone = !f.markets[stale.key], valid = validListing41(q, 'buy');
+      const task = s.clock.tasks.find(t => t.kind === 'queuedAction' && t.action === 'house41');
+      const n0 = s.properties.length; if (task) { s.clock.tasks = s.clock.tasks.filter(t => t !== task); executeCommand05(task); }
+      return { queued, n, staleGone, valid, bought: s.properties.length === n0 + 1, failed: s.log.some(e => e.title === 'Покупка не состоялась') };
+    });
+    check(r.queued && r.n > 40 && r.valid && r.bought && !r.failed, 'больше 40 рынков: действующие не удаляются, запланированная покупка проходит', r);
+    check(r.staleGone, 'истёкший рынок (любой сборки) убирается', r);
+    check(!errors.length, 'рынки: без ошибок', errors);
+    await ctx.close();
+  }
+  if (!BASE) {
+    // 8.3 «По карману» не залипает при смене города; «до 0» не пишется.
+    const { pg, ctx, errors } = await page(browser, { country: 'uk', start: 30, seed: 8 });
+    const r = await ev(pg, () => {
+      __worker(30000); s.cash = 25000; const out = [];
+      purchaseMenu();
+      for (const c of cities[s.country]) { __pick('Город', c); const L = __list(); const fitOpt = L.filters['Бюджет'].options.some(o => o[0] === 'fit'); out.push({ c, view: view27525.budget, shown: L.filters['Бюджет'].value, fitOpt, line: L.text.match(/По карману[^.]*\./)?.[0] || '' }); __pick('Бюджет', fitOpt ? 'fit' : 'any'); }
+      return out;
+    });
+    check(r.every(x => x.view === x.shown && (x.fitOpt || x.shown !== 'fit')), 'смена города: «По карману» без подходящих — «Любая», выбранное совпадает с показанным', r);
+    check(r.some(x => !x.fitOpt) && !r.some(x => /до 0\D/.test(x.line)), 'смена города: есть город, где ничего не по карману, и нигде «по карману — до 0»', r);
+    check(!errors.length, 'смена города: без ошибок', errors);
+    await ctx.close();
+  }
+  if (!BASE) {
+    // 8.4 Несовершеннолетний: бюджет «Любая», «Снять или купить жильё — с 18 лет», без «хватает целиком».
+    const { pg, ctx, errors } = await page(browser, { country: 'de', start: 15 });
+    const r = await ev(pg, () => {
+      s.cash = 1e6; const out = {};
+      purchaseMenu(); out.buy = __list(); __close(); rentalMenu(); out.rent = __list(); __close();
+      return { buyBudget: out.buy.filters['Бюджет'].value, rentBudget: out.rent.filters['Бюджет'].value, buyText: out.buy.text, rentText: out.rent.text, fitOpt: out.buy.filters['Бюджет'].options.some(o => o[0] === 'fit') };
+    });
+    check(r.buyBudget === 'any' && r.rentBudget === 'any' && !r.fitOpt, 'до 18 лет: бюджет «Любая», «По карману» нет', r);
+    check(/Снять или купить жильё — с 18 лет/.test(r.buyText) && /Снять или купить жильё — с 18 лет/.test(r.rentText), 'до 18 лет: строка «Снять или купить жильё — с 18 лет»');
+    check(!/хватает целиком|в ипотеку|банк сейчас откажет|не хватает/.test(r.buyText + r.rentText), 'до 18 лет: без «хватает целиком», ипотеки и «не хватает»');
+    check(!errors.length, 'до 18 лет: без ошибок', errors);
+    await ctx.close();
+  }
+  if (!BASE) {
+    // 8.5 Пара: одному банк не одобрит, вдвоём — да: «в ипотеку вдвоём: сразу …, …/мес.» = списание заявки вдвоём.
+    const { pg, ctx, errors } = await page(browser, { country: 'ca', start: 32, seed: 5 });
+    const r = await ev(pg, () => {
+      __worker(30000); const p = __partner(); __month(1); s.cash = 120000; const out = {};
+      purchaseMenu(); __pick('Бюджет', 'fit'); __pick('Комнат', 'any'); const L = __list();
+      const o = L.offers.find(o => /в ипотеку вдвоём/.test(o.hint)); out.found = !!o; out.solo = L.offers.filter(o => /в ипотеку:/.test(o.hint)).length;
+      if (!o) return out;
+      const q = __byId(o.id), m = o.hint.match(/сразу ([\d\s  ]+)\D+([\d\s  ]+)\D*\/мес/);
+      out.soloNo = !mortgageBest2759(q, true, null);
+      // Объявление открывается с той же заявкой вдвоём.
+      [...document.querySelectorAll('#modal .options > button')].find(b => b.dataset.listing === o.id).click();
+      out.joint = mortgageJoint2759[q.id] === p.id; __close();
+      const best = mortgageBest2759(q, true, p.id), b0 = s.cash;
+      out.ok = mortgageBuy43(q, best.down, best.years, true, p.id);
+      const d = s.debts.find(d => d.mortgage43);
+      Object.assign(out, { hintUp: __num(m[1]), hintPay: __num(m[2]), spent: Math.round(b0 - s.cash), pay: d ? Math.round(d.payment * debtRatio(d)) : null, co: d?.coBorrower2759?.id === p.id });
+      out.nan = __nan(); return out;
+    });
+    check(r.found && r.soloNo, 'пара: объявление, которое проходит только вдвоём, — «в ипотеку вдвоём»', r);
+    check(r.joint, 'пара: объявление открывается с заявкой вдвоём', r);
+    check(r.ok && r.co && Math.abs(r.hintUp - r.spent) <= 1 && Math.abs(r.hintPay - r.pay) <= 1, 'пара: «сразу» и платёж «вдвоём» на карточке = списание и платёж ипотеки вдвоём', r);
+    check(!(r.nan || []).length && !errors.length, 'пара: без NaN и ошибок', { nan: r.nan, errors });
+    await ctx.close();
+  }
+  if (!BASE) {
+    // 8.6 Браунстоун — таунхаус.
+    const { pg, ctx } = await page(browser, { country: 'us' });
+    const r = await ev(pg, () => houseCatalog41.filter(r => /Браунстоун/.test(r.name)).map(r => townhouse27525(r)));
+    check(r.length && r.every(Boolean), '«Браунстоун» — таунхаус', r);
+    await ctx.close();
+  }
+
   // ---------- 7. Телефон 390×844 и широкий экран ----------
   for (const [w, h] of [[390, 844], [1280, 860]]) {
     const { pg, ctx, errors } = await page(browser, { country: 'ca', width: w, height: h });
@@ -304,12 +420,16 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       const d = $('#modal'); d.scrollTop = 0;
       const box = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) }; };
       const first = d.querySelector('.options > button.offer27525');
-      return { vh: innerHeight, vw: innerWidth, filters: box(d.querySelector('.main27525')), first: box(first), modal: box(d), scrollW: document.documentElement.scrollWidth, modalW: d.scrollWidth - d.clientWidth };
+      // Выбранное в каждом фильтре видно целиком: ширина текста + стрелка помещаются в поле.
+      const cv = document.createElement('canvas').getContext('2d');
+      const clip = [...d.querySelectorAll('.list27525 select')].map(x => { const st = getComputedStyle(x); cv.font = st.fontSize + ' ' + st.fontFamily; const w = cv.measureText(x.options[x.selectedIndex]?.text || '').width; return { name: x.getAttribute('aria-label'), text: x.options[x.selectedIndex]?.text, w: Math.round(w), box: Math.round(x.getBoundingClientRect().width) }; }).filter(x => x.box > 0 && x.w + 30 > x.box);
+      return { vh: innerHeight, vw: innerWidth, filters: box(d.querySelector('.main27525')), first: box(first), modal: box(d), scrollW: document.documentElement.scrollWidth, modalW: d.scrollWidth - d.clientWidth, clip };
     });
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await pg.screenshot({ path: path.join(SHOTS, 'buy-' + w + (BASE ? '-before' : '') + '.png') }); }
     if (BASE) { check(!!r.filters, `экран ${w}×${h}: фильтры наверху`, r); await ctx.close(); continue; }
     check(r.filters && r.first && r.filters.top >= 0 && r.first.bottom <= Math.min(r.vh, r.modal.bottom), `экран ${w}×${h}: фильтры и первое объявление целиком на первом экране`, r);
     check(r.scrollW <= r.vw && r.modalW <= 1, `экран ${w}×${h}: без горизонтальной прокрутки`, r);
+    check(!r.clip.length, `экран ${w}×${h}: подписи в фильтрах не обрезаны многоточием`, r.clip);
     check(!errors.length, `экран ${w}×${h}: без ошибок`, errors);
     await ctx.close();
   }

@@ -30,7 +30,7 @@ let view27525=null,more27525=false,keep27525=false;
 // ---------- рынок ----------
 
 // Таунхаус — дом в ряду или на две семьи (по названию типа в каталоге); в игре это по-прежнему «дом» (q.kind 'house').
-function townhouse27525(r){return !!r&&r.kind==='house'&&/таунхаус|террасный|рядовой застройке|на две семьи/i.test(r.name||'');}
+function townhouse27525(r){return !!r&&r.kind==='house'&&/таунхаус|террасный|рядовой застройке|на две семьи|браунстоун/i.test(r.name||'');}
 function type27525(q){return q.kind==='house'&&townhouse27525(houseType41(q.catalogId))?'townhouse':q.kind;}
 // Доля размера, при которой makeHouse41 даёт ровно k комнат (rooms = round(от r.rooms[0] до r.rooms[1])).
 function sizeFor27525(r,k){
@@ -74,9 +74,10 @@ market41=function(operation,kind,city=residenceCity()){
  listings.sort((a,b)=>(a.area===b.area?0:a.area==='center'?-1:1)||price(a)-price(b));
  if(f.markets[key])delete f.markets[key]; // свежий рынок — в конец списка (обрезка идёт с начала)
  m={key,country:s.country,city,kind,operation,created:s.clock.ticks,expires:s.clock.ticks+3,listings,v27525:1};f.markets[key]=m;
- // Истёкшие рынки этой сборки больше не нужны (их объявления уже не действуют); прежние — по старому правилу (40 ключей).
- for(const k of Object.keys(f.markets))if(k!==key&&f.markets[k]?.v27525&&f.markets[k].expires<=s.clock.ticks)delete f.markets[k];
- const old=Object.keys(f.markets);for(const k of old.slice(0,Math.max(0,old.length-40)))delete f.markets[k];
+ // Убираем только истёкшие рынки (любой сборки — их объявления уже не действуют). Действующие не трогаем: на их
+ // объявление может стоять запланированная покупка (validListing41 ищет объявление в рынках). Прежний потолок в 40 рынков
+ // удалял и действующие — с большими рынками 275.25 это срывало покупку («Покупка не состоялась»).
+ for(const k of Object.keys(f.markets))if(k!==key&&!(f.markets[k]?.expires>s.clock.ticks))delete f.markets[k];
  return m;
 };
 
@@ -100,10 +101,16 @@ function whoText27525(h){
 function spanText27525(sp){return sp[1]>=99?sp[0]+'+ комн.':sp[0]+'–'+sp[1]+' комн.';}
 function price27525(q){return q.operation==='buy'?q.purchase:q.rent;}
 // По карману ли объявление — те же функции, по которым потом спишут и проверит банк.
+// Одному банк не одобрит, а с партнёром, с которым ведёте общее хозяйство, — да: «в ипотеку вдвоём» с числами заявки
+// вдвоём (mortgageBuy43 с joint спишет столько же).
 function buyHow27525(q){
+ if(s.age<18)return null;
  if(s.properties.length<5&&s.cash+.001>=q.purchase*1.03)return {cash:true,total:q.purchase*1.03};
- const best=typeof mortgageBest2759==='function'?mortgageBest2759(q,true):(()=>{const x=mortgageQuote43(q);return x&&!x.reasons.length?{x}:null;})();
- return best?{mortgage:best.x}:null;
+ if(typeof mortgageBest2759!=='function'){const x=mortgageQuote43(q);return x&&!x.reasons.length?{mortgage:x}:null;}
+ const best=mortgageBest2759(q,true,null);if(best)return {mortgage:best.x,down:best.down,years:best.years};
+ const p=typeof mortgagePartner2759==='function'?mortgagePartner2759():null;
+ const two=p?mortgageBest2759(q,true,p.id):null;
+ return two?{mortgage:two.x,down:two.down,years:two.years,joint:p}:null;
 }
 // Покупка: и «хватает целиком», и «банк одобрит» с ценой только хуже (взнос, оформление, платёж растут с ценой), поэтому
 // внутри одного вида жилья ищем делением пополам самую дорогую, что проходит, — а не 21 расчёт ипотеки на объявление.
@@ -118,7 +125,8 @@ function fit27525(q,ctx){
  if(ctx.fit.has(q.id))return ctx.fit.get(q.id);
  let ok=false;
  try{
-  if(q.operation==='buy')ok=q.purchase<=buyLimit27525(q.kind,ctx);
+  if(s.age<18)ok=false; // снять или купить — с 18 лет
+  else if(q.operation==='buy')ok=q.purchase<=buyLimit27525(q.kind,ctx);
   else ok=s.cash+.001>=houseMoveQuote41(q).needed&&q.rent<=ctx.rentCap+.001;
  }catch(e){console.error(e);}
  ctx.fit.set(q.id,{ok});return {ok};
@@ -130,10 +138,31 @@ function how27525(q,ctx){
  if(!ctx.how.has(q.id))ctx.how.set(q.id,buyHow27525(q));
  return ctx.how.get(q.id);
 }
-// Сколько в месяц можно отдать за аренду, чтобы месяц сошёлся: свободные деньги месяца плюс то, что сейчас уходит на
-// жильё и уйдёт вместе с ним (своё жильё остаётся за вами — его содержание не освобождается).
+// Сколько в месяц можно отдать за аренду, чтобы месяц сошёлся. Считаем месяц на том жилье, какое будет после переезда:
+// вы снимаете сами (rentHouse41: без соседа, без родителей и близкого, своё жильё — не адрес), — свободные деньги этого
+// месяца плюс его плата за жильё. Так уходит помощь родителей, которая есть, пока живёте у них (family17), и доля
+// партнёра в общих расходах (rentHouse41 переезжает без него: householdDeal54 требует cohabit); содержание своего жилья
+// остаётся. Поля жилья, отметка партнёра и записи, которые расчёт мог тронуть, возвращаются.
+const capKeys27525=['housing','finance40','housing42','family17','family54'];
 function rentCap27525(){
- try{const b=monthlyBudget(),h=s.housing,now=h?.active&&h.mode!=='own'?homeCost():0;return Math.max(0,(Number.isFinite(b.free)?b.free:0)+(Number.isFinite(now)?now:0));}catch(e){return 0;}
+ const h=s.housing;if(!h)return 0;
+ const saved={};for(const k of capKeys27525)if(s[k]!==undefined)saved[k]=JSON.stringify(s[k]);
+ const mate=currentPartner(),had=!!mate&&Object.prototype.hasOwnProperty.call(mate,'cohabit'),was=mate?.cohabit;
+ try{
+  Object.assign(h,{mode:'rent',occupant:null,propertyId:null,room40:false,active:true});delete h.listing41;delete h.maintenance41;
+  if(mate)mate.cohabit=false;
+  const free=monthlyBudget().free,home=homeCost();
+  return Math.max(0,(Number.isFinite(free)?free:0)+(Number.isFinite(home)?home:0));
+ }catch(e){console.error(e);return 0;}
+ finally{
+  if(mate){if(had)mate.cohabit=was;else delete mate.cohabit;}
+  for(const k of capKeys27525){
+   if(!(k in saved)){if(s[k]!==undefined)delete s[k];continue;}
+   if(JSON.stringify(s[k])===saved[k])continue;
+   const back=JSON.parse(saved[k]),o=s[k];
+   if(o&&typeof o==='object'&&!Array.isArray(o)){for(const x of Object.keys(o))delete o[x];Object.assign(o,back);}else s[k]=back;
+  }
+ }
 }
 // «до 350 тыс.», «до 1,2 млн» — коротко для списка; полностью — в строке под фильтрами.
 function short27525(n){
@@ -182,7 +211,9 @@ function context27525(op,city){
  return {op,city,all,fit:new Map(),how:new Map(),limit:{},rentCap:op==='rent'?rentCap27525():0,house:household27525()};
 }
 function resolve27525(v,ctx){
- if(v.budget==='auto')v.budget=ctx.all.some(q=>fit27525(q,ctx).ok)?'fit':'any';
+ // «По карману» — только когда что-то по карману (и с 18 лет); после смены города или денег — снова «любая».
+ const anyFit=ctx.all.some(q=>fit27525(q,ctx).ok);
+ if(v.budget==='auto'||v.budget==='fit'&&!anyFit)v.budget=anyFit?'fit':'any';
  const types=new Set(ctx.all.map(type27525));if(v.type!=='any'&&!types.has(v.type))v.type='any';
  return v;
 }
@@ -203,12 +234,12 @@ function offerHint27525(q,ctx,mark){
  if(q.operation==='buy'){
   const parts=['с оформлением '+houseMoney41(q.purchase*1.03)];
   if(how?.cash)parts.push('хватает целиком');
-  else if(how?.mortgage)parts.push('в ипотеку: сразу '+houseMoney41(how.mortgage.upfront)+', '+houseMoney41(how.mortgage.payment)+'/мес.');
-  else if(!mark?.over&&s.cash+.001<q.purchase*1.03)parts.push('банк сейчас откажет');
+  else if(how?.mortgage)parts.push('в ипотеку'+(how.joint?' вдвоём':'')+': сразу '+houseMoney41(how.mortgage.upfront)+', '+houseMoney41(how.mortgage.payment)+'/мес.');
+  else if(s.age>=18&&!mark?.over&&s.cash+.001<q.purchase*1.03)parts.push('банк сейчас откажет');
   lines.push(parts.join('; '));
  }else{
   const x=how.move;
-  lines.push(['при переезде '+(x.needed>=.5?houseMoney41(x.needed):'хватит прежнего залога'),s.cash+.001<x.needed?'не хватает '+houseMoney41(x.needed-Math.max(0,s.cash)):''].filter(Boolean).join('; '));
+  lines.push(['при переезде '+(x.needed>=.5?houseMoney41(x.needed):'хватит прежнего залога'),s.age>=18&&s.cash+.001<x.needed?'не хватает '+houseMoney41(x.needed-Math.max(0,s.cash)):''].filter(Boolean).join('; '));
  }
  if(mark?.near)lines.push('не по фильтру комнат: '+roomsWord27525(q));
  if(mark?.over)lines.push(view27525?.budget==='fit'?'не по карману — ближайшее по цене':'дороже бюджета — ближайшее по цене');
@@ -233,9 +264,14 @@ function filtersHTML27525(v,ctx,res){
  const moreWords=[v.area!=='any'?districts[v.area]?.name:'',v.city!==residenceCity()?v.city:''].filter(Boolean);
  // Что значит «по карману» — числами, по которым считали.
  let budgetLine='';
- if(v.budget==='fit'){
+ if(s.age<18)budgetLine='Снять или купить жильё — с 18 лет.';
+ else if(v.budget==='fit'){
   if(ctx.op==='rent')budgetLine='По карману: месяц сходится при аренде до '+houseMoney41(ctx.rentCap)+'/мес., на переезд у вас '+houseMoney41(Math.max(0,s.cash))+'.';
-  else{const top=ctx.all.filter(q=>fit27525(q,ctx).ok).reduce((n,q)=>Math.max(n,q.purchase),0);budgetLine='По карману — до '+houseMoney41(top)+': целиком или в ипотеку, которую банк одобрит при нынешнем доходе.';}
+  else{
+   const ok=ctx.all.filter(q=>fit27525(q,ctx).ok),top=ok.reduce((n,q)=>Math.max(n,q.purchase),0);
+   const two=ok.some(q=>how27525(q,ctx)?.joint);
+   if(top>0)budgetLine='По карману — до '+houseMoney41(top)+': целиком или в ипотеку, которую банк одобрит при нынешнем доходе'+(two?' (дороже — только заявкой вдвоём)':'')+'.';
+  }
  }else if(!fitAny)budgetLine=ctx.op==='rent'?'По карману сейчас ничего: '+(ctx.rentCap<1?'месяц и без новой аренды не сходится.':'не хватает на переезд или месяц не сойдётся.'):'По карману сейчас ничего: на покупку целиком не хватает, а ипотеку банк не одобрит.';
  const n=res.exact.length+res.near.length+res.over.length;
  const extra=[res.near.length?'ещё '+res.near.length+' — на комнату больше или меньше':'',res.over.length?'ещё '+res.over.length+' — ближайшие по цене, '+(v.budget==='fit'?'не по карману':'дороже бюджета'):''].filter(Boolean);
@@ -252,7 +288,9 @@ function render27525(){
  const v=view27525;if(!v)return;
  const ctx=context27525(v.op,v.city);resolve27525(v,ctx);
  const res=select27525(v,ctx),shown=[...res.exact.map(q=>({q})),...res.near.map(q=>({q,near:true})),...res.over.map(q=>({q,over:true}))];
- const offers=shown.map(x=>({label:offerLabel27525(x.q),hint:offerHint27525(x.q,ctx,x),fn:()=>housingOfferDetails41(x.q),offer27525:x.q.id}));
+ // «В ипотеку вдвоём» на карточке — объявление открывается с той же заявкой вдвоём (mortgageJoint2759 — только на время игры).
+ const open=q=>()=>{const how=q.operation==='buy'&&ctx.how.get(q.id);if(how?.joint&&typeof mortgageJoint2759==='object'&&!Object.prototype.hasOwnProperty.call(mortgageJoint2759,q.id))mortgageJoint2759[q.id]=how.joint.id;return housingOfferDetails41(q);};
+ const offers=shown.map(x=>({label:offerLabel27525(x.q),hint:offerHint27525(x.q,ctx,x),fn:open(x.q),offer27525:x.q.id}));
  const extra=shown.length?[]:[{label:'Показать все объявления',fn:()=>{Object.assign(view27525,{type:'any',rooms:'any',budget:'any',area:'any'});reopen27525();}}];
  show((v.op==='rent'?'Аренда':'Покупка')+' · '+v.city,'',[...offers,...extra],{title:'Жильё и дорога',open:housingMenu});
  const d=$('#modal');if(!d)return;
@@ -310,14 +348,14 @@ housingOffers41=function(operation,kind,city){
   '#modal:has(.list27525){width:min(1080px,calc(100vw - 32px));max-width:1080px}',
   '#modal .list27525{margin:4px 0 8px}',
   '#modal .list27525 .fit27525{margin:0 0 8px;font-size:13.5px;color:var(--muted,#73635f)}',
-  '#modal .main27525{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:6px}',
-  '#modal .list27525 label{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;color:var(--muted,#73635f)}',
-  '#modal .list27525 select{width:100%;min-width:0;min-height:40px;font-size:14px;padding:0 4px;text-overflow:ellipsis}',
+  '#modal .main27525{display:flex;flex-wrap:wrap;gap:6px}#modal .main27525>label{flex:1 1 auto}',
+  '#modal .list27525 label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted,#73635f)}',
+  '#modal .list27525 select{width:100%;min-height:40px;font-size:14px;padding:0 4px}',
   '@media(max-width:620px){#modal .list27525 select{font-size:13px}}',
   '#modal details.more27525{margin:6px 0 0}',
   '#modal details.more27525>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500}',
   '#modal details.more27525>summary small{font-weight:400;color:var(--muted,#73635f);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
-  '#modal .body27525{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}',
+  '#modal .body27525{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}#modal .body27525>label{flex:1 1 auto;max-width:100%}#modal .body27525 select{max-width:100%}',
   '#modal .list27525 .budget27525,#modal .list27525 .count27525{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted,#73635f)}',
   '#modal:has(.list27525) .options{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}',
   '#modal:has(.list27525) .options>button.offer27525{order:1;display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:12px;align-items:start;text-align:left;white-space:normal;padding:10px 12px;min-width:0;margin:0;line-height:1.4}',
