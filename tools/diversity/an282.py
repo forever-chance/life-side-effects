@@ -51,3 +51,11 @@ for pol in ['career', 'creative', 'family', 'passive', 'random']:
     if not xs: continue
     t = [old_bills(x) for x in xs]
     print(f'  {pol}: n={len(xs)} месяцев {sum(a for a,*_ in t)}, без денег {sum(b for _,b,*_ in t)}, счёт не оплачен {sum(c for *_,c,_ in t)}, питание {sum(d for *_,d in t)}; жизней со счетами после 67: {sum(1 for _,b,c,_ in t if c)}')
+
+# 282: капитал в 67 (пенсия) по политикам.
+print('\n== nwM в 67: медиана [P25..P75]')
+for pol in ['career', 'creative', 'family']:
+    xs = [x for x in rows if x['pol'] == pol]
+    if not xs: continue
+    a = [y['nwM'] for y in (snap(x['r'], 67) for x in xs) if y]
+    print(f'  {pol}: n={len(a)} nwM67 {med(a)} [{q(a,.25)}..{q(a,.75)}], <0: {sum(v < 0 for v in a)}')
