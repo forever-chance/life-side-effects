@@ -310,12 +310,15 @@ function buildFamily(o = {}) {
     while (!s.dead && guard++ < 30) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); }
     const sum = s.log.findIndex(e => e.title === 'Итоги прожитого года');
     const est = s.log.findIndex(e => e.title === 'Имущество после утраты' && String(e.text).startsWith(s.name + ':'));
+    const last = s.log.findIndex(e => e.title === 'Последняя запись'); /* 275.30: в год смерти «Итоги прожитого года» не пишутся (сверка №2) */
     const m = sum >= 0 ? (s.log[sum].cash277 != null ? [null, String(s.log[sum].cash277)] : String(s.log[sum].text).match(/Остаток: ([^.]*)\./)) : null; /* 277a: в итогах года деньги словами, остаток — полем cash277 */
-    return { dead: !!s.dead, sum, est, left: m?.[1] || null, leftNum: m ? Number(m[1].replace(/[^\d-]/g, '')) : null, finalized: !!estates58().finalized,
+    return { dead: !!s.dead, sum, est, last, left: m?.[1] || null, leftNum: m ? Number(m[1].replace(/[^\d-]/g, '')) : null, finalized: !!estates58().finalized,
       button: document.body.innerHTML.includes('Продолжить за близкого') || !(typeof continueCandidates274 === 'function' && continueCandidates274().some(c => !c.disabled)) };
   });
-  check(normalDeath.dead && normalDeath.leftNum > 0 && normalDeath.est >= 0 && normalDeath.est < normalDeath.sum && normalDeath.finalized && normalDeath.button,
-    'обычная жизнь: при смерти «Итоги прожитого года» с настоящим остатком, наследство оформляется после них', JSON.stringify(normalDeath));
+  // 275.30 (сверка №2, решение ведущего): в год смерти «Итоги прожитого года» после «Последней записи» не пишутся —
+  // наследство оформляется после «Последней записи», итоги этого года — нет (прежние итоги — старше её).
+  check(normalDeath.dead && normalDeath.last >= 0 && normalDeath.est >= 0 && normalDeath.est < normalDeath.last && (normalDeath.sum < 0 || normalDeath.sum > normalDeath.last) && normalDeath.finalized && normalDeath.button,
+    'обычная жизнь: при смерти наследство оформляется после «Последней записи», «Итогов прожитого года» за год смерти нет', JSON.stringify(normalDeath));
 
   // ---------- 3. Продолжить за близкого: семья в трёх поколениях ----------
   try {

@@ -3,7 +3,8 @@
    python3 tools/text_audit.py            — сводка
    python3 tools/text_audit.py --examples — сводка и по 5 примеров на правило
    python3 tools/text_audit.py --wired    — замены текстов каталогов только из файлов, которые подключены в index.html
-Строки на кириллице вытаскиваются из всех .js в корне (кроме *-data.js с каталогами). Это эвристики: цифры — порядок,
+Строки на кириллице вытаскиваются из всех .js в корне (кроме *-data.js с каталогами; с 275.30 — кроме LIVE_DATA: таблицы
+с живыми текстами проверяются). Это эвристики: цифры — порядок,
 примеры — для глаз.
 270: события каталогов (catalog245-data.js, business-events254-data.js) разбираются как JSON и проверяются на «ты»
 после замен по id из texts270.js (catalogTexts270, businessTexts270) — так, как их увидит игрок. Поля "from" этих
@@ -71,6 +72,8 @@ GENDER_HINT = re.compile(r"gender|sex38|petVerb|word\(|\?\s*'а'|'а'\s*:|'ла'
 
 # 270: замены текстов каталогов по id (texts270.js) и сами события каталогов, разобранные как JSON.
 OVERLAY = re.compile(r'const (\w+Texts\d+)=(\[.*?\n\]);', re.S)
+# 275.30: таблицы с живыми текстами (записи, сюрпризы, проекты, театр) проверяются, как обычные файлы.
+LIVE_DATA = {'director277-data.js', 'fixes27522-data.js', 'fixes27522-circle-data.js', 'business27528-data.js'}
 CATALOGS = [('catalog245-data.js', 'catalog245', 'catalogTexts'), ('business-events254-data.js', 'businessEvents254', 'businessTexts')]
 def overlay_files():
     """{имя таблицы: (файл, [{"ids", "from", "to"}])} из всех .js в корне."""
@@ -111,7 +114,7 @@ def catalog_texts(over):
 
 def main():
     ex = '--examples' in sys.argv
-    files = sorted(f for f in glob.glob(os.path.join(ROOT, '*.js')) if not f.endswith('-data.js'))
+    files = sorted(f for f in glob.glob(os.path.join(ROOT, '*.js')) if not f.endswith('-data.js') or os.path.basename(f) in LIVE_DATA)
     count = collections.Counter(); per_file = collections.defaultdict(collections.Counter); samples = collections.defaultdict(list)
     yo_seen = collections.Counter(); yo_missing = collections.Counter(); total = 0; lines = 0
     files_over = overlay_files(); over = overlays()

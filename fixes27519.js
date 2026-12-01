@@ -169,7 +169,7 @@ function nameOf27519(id){return id==='player'?'вы':living(id)?.name||'';}
 // Общие причины, по которым путь сейчас недоступен (возраст, согласие, другая страна, уже ждёте ребёнка).
 function common27519(x,minAge=18){
  if(s.dead)return 'Жизнь закончилась';
- if(s.age<minAge)return 'С '+minAge+' лет';
+ if(s.age<minAge)return 'С '+minAge+(minAge%10===1&&minAge%100!==11?' года':' лет'); /* 275.30: «С 21 года» */
  if(fertilityBusy())return s.familyLife?.birth?(s.familyLife.birth.method==='adoption'?'Вы уже ждёте ребёнка из детского дома':'Вы уже ждёте ребёнка'):'Попытка уже идёт';
  if(x.p){
   if(x.p.age<18)return x.p.name+' ещё нет 18';
