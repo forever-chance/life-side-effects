@@ -35,6 +35,15 @@ const lifestyleLevels282={
  lavish:{name:'С размахом',share:.95,note:'рестораны, поездки, дорогие вещи',what:'Почти всё свободное — на удовольствия. Настроение чуть лучше.'}
 };
 const lifestyleDefault282='usual';
+// Перед пенсией откладывают больше: с from лет доля уровня плавно снижается до ×low к пенсионному возрасту героя
+// (retire — как в игре: пенсия с 67, отдельной функции возраста пенсии по странам нет); с пенсии — прежняя доля, от
+// пенсии. Одна функция для месяца, строки, прогноза и monthlyBudget (все идут через month282).
+const lifestyleAge282={from:50,low:.6,retire:67};
+function lifestyleAgeShare282(age){
+ const a=lifestyleAge282;
+ if(!Number.isFinite(age)||age<a.from||age>=a.retire)return 1;
+ return 1-(1-a.low)*(age-a.from)/(a.retire-a.from);
+}
 // Привыкание: какая доля разрыва остаётся через месяц. Доход 0,8 — после увольнения образ жизни уходит примерно за
 // полгода: при доходе втрое выше обязательного 70% → 46% → 27% → 12% → 0, впятеро — 75% → 55% → … → 8% на шестой
 // месяц. Уровень 0,4 — «Скромно» выбрано осознанно, траты снижаются месяца за два (40% → 16% → 6% разрыва).
@@ -145,7 +154,7 @@ function month282(L,level,from){
  // К чему привыкают — свой регулярный заработок: зарплата, пенсия или пособие, сдача жилья, стипендия. Гонорары и
  // своё дело уже сглажены скользящим средним — второй раз их не сглаживаем.
  const reg=inc-offset-rentTax,arrears=arrears282(),must=out+debt-offset+arrears;
- const share=lifestyleLevels282[level]?.share??lifestyleLevels282[lifestyleDefault282].share;
+ const share=(lifestyleLevels282[level]?.share??lifestyleLevels282[lifestyleDefault282].share)*lifestyleAgeShare282(s.age);
  const habitInc=down282(src.inc,reg,lifestyleKeepInc282,eps282());
  const sh=down282(src.share,share,lifestyleKeepShare282,.005);
  const overdue=overdue282();
@@ -193,11 +202,12 @@ function next282(level){
  return r;
 }
 // Привычка ещё не ушла: привычный доход выше нынешнего заработка или доля выше выбранной.
-function habit282(r){return !!r&&r.amount>=.5&&(fin282(r.habitInc)>fin282(r.reg)+eps282()||fin282(r.share)>fin282(r.levelShare)+.005);}
+// Доля выше выбранной на 0,03 и больше — смена уровня, а не годовой шаг перед пенсией (lifestyleAgeShare282).
+function habit282(r){return !!r&&r.amount>=.5&&(fin282(r.habitInc)>fin282(r.reg)+eps282()||fin282(r.share)>fin282(r.levelShare)+.03);}
 function note282(r){
  const lv=lifestyleLevels282[r.level]||lifestyleLevels282[lifestyleDefault282];
  const parts=[lv.name.toLowerCase()];
- if(habit282(r))parts.push(fin282(r.share)>fin282(r.levelShare)+.005?'траты снижаются постепенно, месяца за два':'доход упал — траты снижаются постепенно, за полгода');
+ if(habit282(r))parts.push(fin282(r.share)>fin282(r.levelShare)+.03?'траты снижаются постепенно, месяца за два':'доход упал — траты снижаются постепенно, за полгода');
  else parts.push(lv.note);
  if(r.irr>=.5)parts.push('из гонораров и дела — в среднем '+money(r.irr)+'/мес.');
  if(r.paid<r.amount-.5)parts.push(r.paid>=.5?(r.overdue>=.5?'на счёте мало — только сверх запаса на два месяца расходов и просроченных счетов':'на счёте мало — только сверх запаса на два месяца расходов'):'');
