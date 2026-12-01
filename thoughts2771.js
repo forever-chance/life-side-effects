@@ -24,7 +24,7 @@
 const thoughtsBase2771={autonomousMonth,decisionItems24,decisionRecord24,decisionActive24,openDecision24,quickDismiss59,
  dismissLabel270:typeof dismissLabel270==='function'?dismissLabel270:null,topic270:typeof topic270==='function'?topic270:null};
 const thoughtKind2771='thought2771';
-const childRoles2771=['Ребенок','Сын','Дочь']; // хранимые роли — без ё
+const childRoles2771=['Ребенок','Сын','Дочь']; // хранимые роли — без ё (ниже closeRoles2771 — тоже)
 
 function tick2771(){return s?.clock?.ticks??0;}
 function h2771(key){return typeof h2752==='function'?h2752('2771|'+key):.5;}
@@ -74,6 +74,10 @@ function action2771(id){
 function why2771(id){const a=action2771(id);return !a?'Сейчас недоступно':a.reason||'';}
 function launch2771(id){if(typeof launchAction24==='function')launchAction24(id);}
 
+// Утрата близкого — семья (родители, партнёр, дети, братья и сёстры, бабушки и дедушки, супруг) или близость от 70;
+// дальняя родня из древа (двоюродные, тёти) тяжёлым периодом не считается.
+const closeRoles2771=['Мать','Отец','Партнер','Ребенок','Сын','Дочь','Брат','Сестра','Бабушка','Дедушка'];
+function close2771(p){return closeRoles2771.includes(p?.role)||!!p?.married&&p.role!=='Друг'||(p?.bond||0)>=70;}
 // ---------- Тяжёлый период ----------
 // Тяжёлый период — то, что случилось, а не фон: настроение упало (за три месяца на 25 и ниже 40), утрата близкого
 // за полгода, расставание за полгода, без работы от 3 до 18 месяцев, неоплаченные счета или минус — первый год,
@@ -85,7 +89,7 @@ function hard2771(){
  const moods=st.moods||[];
  if(s.mood<40&&moods.length&&Math.max(...moods)-s.mood>=25)why.push('mood');
  if((s.clock?.fatigue??0)>=85)why.push('tired');
- if((s.people||[]).some(p=>!p.alive&&p.died54&&t-p.died54.tick>=0&&t-p.died54.tick<6&&(relative2771(p)||(p.bond||0)>=60)))why.push('loss');
+ if((s.people||[]).some(p=>!p.alive&&p.died54&&t-p.died54.tick>=0&&t-p.died54.tick<6&&close2771(p)))why.push('loss');
  if(st.breakup!=null&&t-st.breakup<6)why.push('breakup');
  if(st.jobless!=null&&t-st.jobless>=3&&t-st.jobless<18)why.push('jobless');
  if(st.bills!=null&&t-st.bills<12)why.push('bills');
