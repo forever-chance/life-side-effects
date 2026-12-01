@@ -804,7 +804,7 @@ function lightenOptions276(L,back,gate=false,skip={}){
   for(const mode of ['partial','manager']){
    if(time276.units[mode]>=time276.units[l.mode])continue;
    const freed=bizTotal276()-bizTotal276({id:b.id,mode}),m=business263.modes[mode];
-   out.push({label:'«'+b.title+'»: '+m.name.toLowerCase(),hint:'освободит '+hours276(freed)+(mode==='manager'?' · оклад управляющему '+money(Math.round(businessW263(b)*1.3)*fxRate86(b.country))+'/мес.':' · меньше заказов'),
+   out.push({label:'«'+b.title+'»: '+m.name.toLowerCase(),hint:'освободит '+hours276(freed)+(mode==='manager'?' · оклад управляющему '+money(Math.round(businessW263(b)*1.3)*fxRate86(b.country))+'/мес.':/* 275.36: словами вида дела (bzText272) */typeof bzText272==='function'?bzText272(b,' · меньше заказов'):' · меньше заказов'),
     fn:()=>{setBusinessMode263(b.id,mode);back();}});
   }
   if(!gate)out.push({label:'«'+b.title+'»: как вести дело',hint:business263.modes[l.mode]?.name||'',fn:()=>businessModeMenu263(b)});

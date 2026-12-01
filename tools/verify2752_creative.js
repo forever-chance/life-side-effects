@@ -243,7 +243,10 @@ window.T = {
       const keep = creative47().works.map(w => [w, w.kind, w.showcase198]); for (const w of creative47().works) if (w !== bookW) { if (w.kind === 'paid') w.kind = 'sample2752'; w.showcase198 = null; }
       s.voices2752 = { recent: [], said: {} }; z.exposure[s.country] = 45;
       const rows = [];
-      for (let i = 0; i < 26; i++) { z.lastStreet = -100; s.clock.fatigue = 0; const q = recognition61(); if (!q) { rows.push(null); s.clock.ticks++; continue; }
+      // 275.36: «Вас узнали на улице» — зарисовка режиссёра 277 (8 в год, одна в месяц, заголовок раз в полгода и 6 за 10 лет):
+      // 26 встреч подряд — перед каждой лимиты режиссёра сбрасываются, иначе запись не попадает в «Историю»
+      const free277 = () => { if (typeof director277 !== 'function') return; const d = director277(); d.sk = []; d.last = {}; d.rep = {}; const y = year277(); y.sk = 0; y.n = 0; };
+      for (let i = 0; i < 26; i++) { z.lastStreet = -100; s.clock.fatigue = 0; free277(); const q = recognition61(); if (!q) { rows.push(null); s.clock.ticks++; continue; }
         const ans = ['chat', 'wave', 'leave'][i % 3]; s.mood = 50; s.clock.fatigue = 10; const m0 = s.mood, f0 = s.clock.fatigue; respondRecognition61(q.id, ans);
         const e = s.log.find(e => e.decision24?.kind === 'life61' && e.decision24.id === q.id);
         rows.push({ note: q.note, who: q.voice2752?.who, tpl: q.voice2752?.tpl, work: q.voice2752?.work, ans, entry: e?.text, mood: s.mood - m0, fat: s.clock.fatigue - f0 }); s.clock.ticks++; }

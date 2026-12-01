@@ -59,7 +59,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const w = order.indexOf('windows273.js'), f7 = order.indexOf('fixes2757.js'), me = order.indexOf('fixes27518.js');
     check(me > f7 && f7 > 0 && me < w && order.slice(me + 1, w).every(f => /^fixes275\d+\.js$/.test(f)), 'подключение: fixes27518.js — после fixes2757.js, перед windows273.js');
-    check(/fixes27518\.js\?v=275\.(18|32)/.test(html), 'index.html: fixes27518.js?v=275.18 (с 275.32 — 275.32)');
+    check(/fixes27518\.js\?v=275\.(18|32|36)/.test(html), 'index.html: fixes27518.js?v=275.18 (с 275.32 — 275.32, с 275.36 — 275.36)');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27518.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8').trim().replace(/"[^"]*"/g, '')), 'офлайн: fixes27518.js в offline-assets.json (одна строка, по порядку)');
     check(/life-offline-(27[5-9]|2[89]\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш 'life-offline-275.18'");

@@ -306,7 +306,7 @@ rollYear=function(...args){
   if(stepCtx277&&!stepCtx277.done&&s){
    runStep277(true);
    // Всё пришедшее отложено: окна нет — время идёт, как шло до конца месяца (как после выбора, settleChoice).
-   if(!s.pending.length){if(s.clock&&!s.clock.running&&s.clock.resumeAfterChoice){s.clock.running=true;s.clock.resumeAfterChoice=false;}return;}
+   if(!s.pending.length){if(s.clock&&!s.clock.running&&s.clock.resumeAfterChoice){/* 275.36: возврат хода помечен, как в остальных местах шлюза */window.__gateRestore277=1;try{s.clock.running=true;}finally{window.__gateRestore277=0;}s.clock.resumeAfterChoice=false;}return;}
   }
   return base.apply(this,args);
  };

@@ -170,7 +170,7 @@ function personBuild2731(p,ctx){
  const card={rows:[],need:[],more:[],main:[],settings:[],settingsTitle:'Ещё',allTitle:'Вся карточка',moreHint:'',text:false};
  const raw=ctx.raw2731||ctx.detail,kinRow=rows273(raw).find(r=>r.label==='Родство'),kin=(typeof kinLabel274==='function'?kinLabel274(p):'')||kinRow?.value||roleWord2731(p);
  const died=p.died274||p.died54;
- card.sub=[kin,p.alive?years(p.age):died?'не стало в '+died.year+' году, в '+years(died.age):'',where2731(p)].filter(Boolean).join(' · ');
+ card.sub=[kin,p.alive?years(p.age):died?'не стало в '+died.year+' году, в '+years(died.age).replace(' ','\u00a0')/* 275.36: «52 года» не рвётся */:'',where2731(p)].filter(Boolean).join(' · ');
  if(!p.alive){
   card.area='Память';
   const was=rows273(raw).find(r=>r.section==='Прежняя жизнь'&&r.label==='Годы')?.value;
