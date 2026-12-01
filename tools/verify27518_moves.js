@@ -154,7 +154,9 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
   const allTitles = Object.entries(R).filter(([, v]) => v && v.title).map(([k, v]) => v.title + '|' + v.text);
   check(new Set(allTitles).size === allTitles.length, 'каждый вид переезда — своя карточка (нет двух одинаковых заголовка и текста)');
   check(Object.entries(R).filter(([, v]) => v && v.title).every(([, v]) => v.title !== 'Изменилось место жительства'), 'нет прежней подписи «Изменилось место жительства»');
-  check(Object.entries(R).filter(([, v]) => v && v.title).every(([, v]) => v.month != null && v.running === false), 'у записи есть месяц, игра на паузе', Object.entries(R).filter(([, v]) => v && v.title && !(v.month != null && v.running === false)).map(([k, v]) => k + ':' + v.month + ':' + v.running));
+  // 275.32: «Важное» больше не ставит игру на паузу — приходит пунктом «Ожидают ответа» (fixes27532.js); без него — пауза, как в 275.18.
+  const paused = !fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('fixes27532.js');
+  check(Object.entries(R).filter(([, v]) => v && v.title).every(([, v]) => v.month != null && v.running === !paused), 'у записи есть месяц, ' + (paused ? 'игра на паузе' : 'время идёт (275.32)'), Object.entries(R).filter(([, v]) => v && v.title && !(v.month != null && v.running === !paused)).map(([k, v]) => k + ':' + v.month + ':' + v.running));
   check(!/[а-яё]\s*\{|undefined|NaN|\[object/.test(JSON.stringify(R)), 'в текстах нет undefined / NaN');
   check(!errors.length, 'сценарии: без ошибок', errors);
   await ctx.close();

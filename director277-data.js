@@ -50,7 +50,10 @@ const noticeClass277={
  journey57:'answer',creative47:'answer',masterClass2754:'ordinary',course2754:'ordinary',
  social49:'ordinary',occasion54:'ordinary',tripInvite53:'ordinary',circle48:'ordinary',catalog245:'ordinary',
  club245:'ordinary',child55:'important',childhood67:'ordinary',community54:'ordinary',local99:'ordinary',
- underworld92:'ordinary',business254:'important',pets:'ordinary'
+ underworld92:'ordinary',business254:'important',pets:'ordinary',
+ /* 275.32: «Важные изменения» (changes68: переезд, работа, ребёнок в семье) — пункт, а не пауза (fixes27532.js): сводка
+    того, что уже случилось, без последствия по сроку; не прячется (не в hideable277) и время не останавливает */
+ changes68:'ordinary'
 };
 const noticeHeavy277=new Set(['incident56','justice91','enterpriseRent239']);
 // Тяжёлые события своего дела и инициативы близких (для 277b: удар судьбы не учащается).
