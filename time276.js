@@ -781,7 +781,7 @@ function lightenOptions276(L,back,gate=false,skip={}){
    const freed=freedBy276(L,()=>{const a=tempSet276(s,{workHours:h}),b=tempSet276(s.job,{hours28:h,fraction28:h/full});return ()=>{b();a();};}),lost=s.job.salary*(1-h/cur)/12;
    out.push({label:'Работа: '+h+' ч/нед. ('+Math.round(fr*100)+'% ставки)',hint:'освободит '+hours276(freed)+' · доход меньше на '+money(lost)+' в месяц',fn:()=>{setWorkHours276(h);back();}});
   }
-  if(!gate)out.push({label:'Работа: выбрать часы',hint:'сейчас '+cur+' ч/нед.'+(limit<80?' · лимит '+Math.floor(limit)+' ч':''),fn:hoursMenu});
+  if(!gate)out.push({label:'Работа: выбрать часы',hint:'сейчас '+jobHours27516()+(limit<80?' · лимит '+Math.floor(limit)+' ч':''),fn:hoursMenu});
   const asked=formatAsk276();
   for(const target of ['hybrid','remote']){
    if(!canAskFormat276(target))continue;
