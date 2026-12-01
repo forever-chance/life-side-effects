@@ -22,7 +22,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const BASE = process.env.BASE === '1';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
-const strip277 = html => html.replace(/<script src="(director277(-data)?|gate277b)\.js[^"]*"><\/script>/g, ''); /* 277b: шлюз без режиссёра не работает — убирается вместе с ним */
+const strip277 = html => html.replace(/<script src="(director277(-data)?|gate277b|thoughts2771(-data)?)\.js[^"]*"><\/script>/g, ''); /* 277b: шлюз без режиссёра не работает — убирается вместе с ним */
 
 async function page(browser, { country = 'es', seed = 277, base = BASE, init = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
