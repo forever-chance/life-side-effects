@@ -2,8 +2,8 @@
 // 275.29: семья переезжает за границу реже и не в случайную страну.
 // Было (family-school.js:autonomousFamilyMove): раз в год 6% — переезд родителей в любую из 24 стран поровну;
 // к 18 годам почти половина детей жила не в стране рождения. Стало: 0,7% в год в богатой стране … 1,6% в бедной
-// (по средней зарплате economy97 в евро), страна — по весам: родина родителя, связанные страны migrantOrigins17
-// (в обе стороны), страны богаче (тянут сильнее, чем беднее), остальные — немного. Прежние правила остались:
+// (по средней зарплате economy97 в евро), страна — по весам: родина или гражданство родителя, связанные страны
+// migrantOrigins17 (в обе стороны; беднее — слабо), страны богаче, остальные — немного (беднее — меньше). Прежние правила остались:
 // раз в год, не чаще раза в 5 лет, родитель младше 70, очередь пуста; дальше — beginFamilyMove (family17.js) как было.
 // Случайных чисел тратится столько же: бросок шанса и один выбор страны.
 
@@ -17,14 +17,15 @@ function poverty27529(cc){return Math.max(0,Math.min(1,(2000-salaryEur27529(cc))
 function familyMoveRate27529(cc){return .007+.009*poverty27529(cc);}
 function familyMoveWeights27529(from,parent){
  const links=typeof migrantOrigins17!=='undefined'?migrantOrigins17:{};
- const home=new Set(s.people.filter(p=>p.alive&&['Мать','Отец'].includes(p.role)&&p.country===from).map(p=>p.birthCountry).filter(cc=>cc&&cc!==from&&countries[cc]));
- if(parent?.birthCountry&&parent.birthCountry!==from&&countries[parent.birthCountry])home.add(parent.birthCountry);
+ const home=new Set();
+ for(const p of [parent,...s.people.filter(p=>p.alive&&['Мать','Отец'].includes(p.role)&&p.country===from)])if(p)for(const cc of [p.birthCountry,...(Array.isArray(p.citizenships)?p.citizenships:[])])if(cc&&cc!==from&&countries[cc])home.add(cc);
  const base=salaryEur27529(from);
  return Object.keys(countries).filter(cc=>cc!==from).map(cc=>{
-  let w=.25;
-  if(home.has(cc))w+=6;
-  if(links[cc]===from||links[from]===cc)w+=3;
   const r=salaryEur27529(cc)/base;
+  let w=r>=1?.25:.1;
+  if(home.has(cc))w+=6;
+  // связанная страна тянет, если она не беднее; в беднее — только чуть (своих там нет — это в home)
+  if(links[cc]===from||links[from]===cc)w+=r>=1?3:.5;
   if(r>1)w+=Math.min(3,1.5*(r-1));
   return [cc,w];
  });

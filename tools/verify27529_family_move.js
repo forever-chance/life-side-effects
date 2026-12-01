@@ -1,6 +1,6 @@
 // Проверки сборки 275.29 (fixes27529.js): семья переезжает за границу реже и не в случайную страну.
 //   node tools/verify27529_family_move.js        — без сервера, игра раздаётся с диска
-//   BASE=1 — index.html без fixes27529.js: видно, что ловят проверки (шанс 6%, страны поровну, ~59% до 18).
+//   BASE=1 — index.html без fixes27529.js: видно, что ловят проверки (шанс 6%, страны поровну, ~57% до 18).
 // Что проверяется:
 //  1. Шанс в год — 0,7…1,6% во всех 25 странах, в бедной выше, чем в богатой.
 //  2. Страна: веса конечны и положительны у всех 24 стран; родина родителя (birthCountry) — самая вероятная;
@@ -74,7 +74,7 @@ async function page(browser, seed, country, age = '0') {
       beginFamilyMove = (p, cc) => { moved = cc; };
       Math.random = seeded269(91);
       for (const cc of all) {
-        for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) { p.country = cc; p.birthCountry = cc; p.alive = true; p.age = 35; }
+        for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) { p.country = cc; p.birthCountry = cc; p.citizenships = [cc]; p.alive = true; p.age = 35; }
         // шанс: 4000 бросков в год без ограничения «раз в 5 лет»
         let hits = 0; const dest = {};
         for (let i = 0; i < 4000; i++) {
@@ -88,7 +88,7 @@ async function page(browser, seed, country, age = '0') {
         // детство 0→18: раз в год, «раз в 5 лет», одобрение 80%
         let kids = 0; const N = 600;
         for (let k = 0; k < N; k++) {
-          s.mobility.lastFamilyTick = -999; let away = false;
+          s.mobility.lastFamilyTick = 120000 + k * 300; let away = false; // как в игре: отсчёт «раз в 5 лет» — с рождения
           for (let y = 1; y <= 18; y++) {
             s.pending = []; s.clock.ticks = 120000 + k * 300 + y * 12; moved = null;
             autonomousFamilyMove();
@@ -99,7 +99,7 @@ async function page(browser, seed, country, age = '0') {
         out.share[cc] = kids / N;
       }
       // родина родителя
-      for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) { p.country = 'nl'; p.birthCountry = 'nl'; }
+      for (const p of s.people) if (['Мать', 'Отец'].includes(p.role)) { p.country = 'nl'; p.birthCountry = 'nl'; p.citizenships = ['nl']; }
       parent.birthCountry = 'ma';
       out.home = typeof familyMoveWeights27529 === 'function' ? Object.fromEntries(familyMoveWeights27529('nl', parent)) : null;
       // случайных чисел на один бросок с переездом
@@ -122,9 +122,13 @@ async function page(browser, seed, country, age = '0') {
     check((w.us || 0) > (w.rs || 0) * 2 && (w.no || 0) > (w.mx || 0) * 2, 'из Египта в богатую страну вероятнее, чем в бедную', w);
     const wr = r.dest.rs || {};
     check((wr.nl || 0) > (wr.it || 0) && (wr.de || 0) > (wr.it || 0), 'связанные страны migrantOrigins17 (Сербия → Нидерланды, Германия) вероятнее прочих равных', wr);
-    const wn = r.dest.no || {};
-    const top = Object.entries(wn).sort((a, b) => b[1] - a[1])[0];
-    check(top && top[0] === 'pl', 'из Норвегии чаще всего — в связанную Польшу', wn);
+    const sal = await pg.evaluate(() => Object.fromEntries(Object.keys(countries).map(k => [k, typeof salaryEur27529 === 'function' ? salaryEur27529(k) : economy97.countries[k].salary / economy97.countries[k].fx])));
+    const poorer = {};
+    for (const cc of ['nl', 'de', 'uk', 'jp', 'fr', 'kr']) { const d = r.dest[cc] || {}, tot = Object.values(d).reduce((a, b) => a + b, 0); poorer[cc] = tot ? Object.entries(d).filter(([k]) => sal[k] < sal[cc]).reduce((a, [, v]) => a + v, 0) / tot : 1; }
+    check(Object.values(poorer).every(v => v <= .6), 'из богатой страны (есть куда богаче) местная семья уезжает в страну беднее не в большинстве случаев (≤ 60%)', poorer);
+    const wn = r.dest.no || {}, wu = r.dest.us || {};
+    const share = (d, k) => (d[k] || 0) / Object.values(d).reduce((a, b) => a + b, 0);
+    check(share(wn, 'pl') <= .25 && share(wu, 'mx') <= .25, 'связанная страна беднее (Норвегия → Польша, США → Мексика) — не больше четверти переездов', { pl: share(wn, 'pl'), mx: share(wu, 'mx') });
     const h = r.home || {};
     const hTop = Object.entries(h).sort((a, b) => b[1] - a[1])[0];
     check(hTop && hTop[0] === 'ma', 'родина родителя (Марокко) — самая вероятная страна', h);
@@ -133,6 +137,17 @@ async function page(browser, seed, country, age = '0') {
     check(mean >= .03 && mean <= .15, 'в среднем по 25 странам 3…15% детей переезжают с семьёй до 18', mean);
     check(shares.every(v => v <= .25), 'в любой стране ≤ 25%', r.share);
     check(r.draws === 2 && r.drawsNo === 1, 'случайных чисел — как прежде: 2 при переезде, 1 без', { draws: r.draws, drawsNo: r.drawsNo, moved: r.drawMoved });
+    // ход месяца зовёт новую функцию: шанс 100% → beginFamilyMove на годовом тике
+    const viaMonth = await pg.evaluate(() => {
+      if (typeof familyMoveRate27529 !== 'function') return { skip: true };
+      const rate = familyMoveRate27529, begin = beginFamilyMove; let called = null;
+      familyMoveRate27529 = () => 1; beginFamilyMove = (p, cc) => { called = cc; };
+      s.mobility.lastFamilyTick = -999;
+      for (let i = 0; i < 12 && !called; i++) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); }
+      familyMoveRate27529 = rate; beginFamilyMove = begin;
+      return { called };
+    });
+    check(!viaMonth.skip && !!viaMonth.called, 'ход месяца (autonomousMonth) вызывает новую autonomousFamilyMove', viaMonth);
     await ctx.close();
 
     // 4. Цепочка игры: переезд семьи ребёнка 10 лет из Египта.
