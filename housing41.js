@@ -16,9 +16,9 @@ function interpolate41(range,t){return range[0]+(range[1]-range[0])*Math.max(0,M
 function roundHouse41(n,step=10){return Math.round(n/step)*step;}
 function housePool41(country,kind,area){const all=houseCatalog41.filter(r=>r.country===country&&(kind==='room'?r.rooms[1]>=3&&r.bedrooms[1]>=2:r.kind===kind));const local=all.filter(r=>r.areas.includes(area));return local.length?local:all;}
 function constructionYears41(r,year=s.year){const shift=r.years[0]>=2000&&r.years[1]===2026?Math.max(0,year-2026):0;return r.years.map(y=>y+shift);}
-function makeHouse41(r,city,area,tier,kind,operation){
+function makeHouse41(r,city,area,tier,kind,operation,opt=null){
  const quality=tier==='low'?.12+Math.random()*.20:.68+Math.random()*.22;
- const size=tier==='low'?.08+Math.random()*.32:.56+Math.random()*.38;
+ const size=opt?.size??(tier==='low'?.08+Math.random()*.32:.56+Math.random()*.38); /* 275.25: доля размера можно задать (fixes27525.js — объявления под число комнат); цена — та же формула ниже */
  const areaM2=Math.round(interpolate41(r.area,size));let rooms=Math.round(interpolate41(r.rooms,size)),bedrooms=Math.min(rooms,Math.round(interpolate41(r.bedrooms,size)));
  if(kind==='room'){rooms=Math.max(3,rooms);bedrooms=Math.max(2,bedrooms);}
  const floors=rnd(...r.floors),construction=constructionYears41(r),year=rnd(construction[0],Math.min(construction[1],s.year));
