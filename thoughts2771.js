@@ -281,6 +281,50 @@ function still2771(cur){
  }catch(e){return true;}
  return true;
 }
+// ---------- 4. Желания людей: смена и настройка ----------
+function wantsOn2771(){return !!wantChange2771.on&&!s?.thoughts2771?.wantsOff;}
+function wantBusy2771(p){
+ try{
+  if(p.agency55?.plan)return true; // свой план (переезд, учёба, проект) — желание под ним не меняется
+  if((typeof autonomy55==='function'?autonomy55().decisions||[]:[]).some(q=>q.person===p.id&&q.status==='offered'))return true;
+  if((s.pending||[]).some(q=>q&&(q.id===p.id||q.personId===p.id)))return true;
+  const trip=typeof travelActive52==='function'?travelActive52():null;
+  if(trip&&JSON.stringify(trip).includes(p.id))return true;
+  if(p.role==='Партнер'&&!p.cohabit&&far2771(p))return true;
+ }catch(e){return true;}
+ return false;
+}
+function wantsMenu2771(){
+ const on=wantsOn2771();
+ show('Желания людей','Раз в несколько лет близкие могут захотеть другого: пожить в другой стране, остаться рядом со своими, вырасти в профессии, сделать свой проект. От этого зависит, поедет ли человек с вами.',[
+  {label:(on?'✓ ':'')+'Меняются со временем',hint:'Как в жизни',fn:()=>{thoughts2771().wantsOff=false;save();setTimeout(settings277,0);}},
+  {label:(on?'':'✓ ')+'Не меняются',hint:'Каждый хочет того же, что и в начале',fn:()=>{thoughts2771().wantsOff=true;save();setTimeout(settings277,0);}}
+ ]);
+}
+if(typeof settings277==='function'){
+ const base=settings277;
+ settings277=function(...a){
+  const sh=show;
+  show=function(title,text,opts,...rest){
+   if(title==='Настройки'&&Array.isArray(opts)&&s&&wantChange2771.on){
+    const i=opts.findIndex(o=>o?.label==='Закрыть'),o={label:'Желания людей · '+(wantsOn2771()?'меняются':'не меняются'),fn:()=>setTimeout(wantsMenu2771,0)};
+    opts=i>=0?[...opts.slice(0,i),o,...opts.slice(i)]:[...opts,o];
+   }
+   return sh.call(this,title,text,opts,...rest);
+  };
+  try{return base.apply(this,a);}finally{show=sh;}
+ };
+}
+// Продолжение жизни: настройка игрока переходит в новую жизнь, как темп и «удары судьбы» (fixes27530).
+if(typeof transformLife274==='function'){
+ const base=transformLife274;
+ transformLife274=function(F,O,...rest){
+  const out=base.call(this,F,O,...rest);
+  try{if(F&&F===s&&O?.thoughts2771?.wantsOff){thoughts2771().wantsOff=true;}}catch(e){console.error(e);}
+  return out;
+ };
+}
+
 function valid2771(cur){
  if(!cur||!s||s.dead)return false;
  if(tick2771()>=cur.exp)return false;
@@ -309,16 +353,18 @@ function track2771(st,t){
  for(const p of s.pets||[])if(p&&!p.alive&&p.died2771==null)p.died2771=t;
  // Первая зарплата — в первые три месяца первой в жизни работы; закончилась или прошло больше — уже не первая.
  if(st.first===null){if(s.job){st.jobSeen??=t;if(t-st.jobSeen>3||jobsBefore2771())st.first=-1;}else if(jobsBefore2771())st.first=-1;}
- // 4. Желание человека изредка меняется: раз в год (в свой месяц) шанс 1/5, не раньше чем через 3 года после смены.
- // Выключено таблицей wantChange2771 (thoughts2771-data.js) до решения владелицы: смена желания задевает, поедет ли
- // человек с вами и напряжение партнёра (chapter.js).
- if(wantChange2771.on&&typeof personalWants==='object'){
+ // 4. Желание человека изредка меняется: раз в год (в свой месяц) шанс 1/5, не раньше чем через 3 года после смены
+ // (решение владелицы 01.12: можно, но отключаемо — «Помощь» → «Настройки» → «Желания людей»). Не меняется, пока
+ // человек в плане переезда, в решении о переезде или в поездке с вами (wantBusy2771), и у партнёра, который живёт
+ // отдельно: от p.want зависит его напряжение в разлуке (chapter.js) — разом оно прыгать не должно.
+ if(wantsOn2771()&&typeof personalWants==='object'){
   const keys=Object.keys(personalWants);
   for(const p of s.people||[]){
    if(!p?.alive||p.age<18||!personalWants[p.want])continue;
    if(t%12!==Math.floor(h2771('wantm|'+p.id)*12)%12)continue;
    if(Number.isFinite(p.wantSince2771)&&t-p.wantSince2771<wantChange2771.gap)continue;
    if(h2771('want|'+p.id+'|'+t)>=wantChange2771.chance)continue;
+   if(wantBusy2771(p))continue;
    const rest=keys.filter(k=>k!==p.want);
    p.want=pickH2771(rest,'wantk|'+p.id+'|'+t);p.wantSince2771=t;
   }
@@ -477,7 +523,7 @@ if(thoughtsBase2771.topic270)topic270=function(ref,q,...a){return ref?.kind===th
 // ---------- 4. Желание человека в карточке ----------
 function wantRow2771(p){
  if(!p?.alive||p.age<18||typeof personalWants!=='object'||!personalWants[p.want]||(p.inner?.trust??0)<50)return null;
- const fresh=Number.isFinite(p.wantSince2771)&&tick2771()-p.wantSince2771<36;
+ const fresh=wantsOn2771()&&Number.isFinite(p.wantSince2771)&&tick2771()-p.wantSince2771<wantChange2771.gap;
  return {label:'Желание',value:(fresh?'С недавних пор':'Давно')+' хочет '+personalWants[p.want]};
 }
 if(typeof personBuild2731==='function'){

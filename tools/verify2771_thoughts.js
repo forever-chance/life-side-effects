@@ -264,23 +264,40 @@ async function helpers(pg) {
     check(hb.mode === 'pause' && hb.withdrawal, '«Бросить» — пауза и ломка (habits261)', hb);
 
     // 8. Желание в карточке
-    const w = await ev(pg, () => {
+    const w = await ev(pg, async () => {
       if ($('#modal').open) closeModal();
       const p = __person('Друг', 70); p.want = 'travel'; p.inner.trust = 60; delete p.wantSince2771;
       personDetail(p.id); const t1 = $('#modal').innerText; closeModal();
       p.inner.trust = 40; personDetail(p.id); const t2 = $('#modal').innerText; closeModal();
       const out = { shown: /[Дд]авно хочет пожить в другой стране/.test(t1), hidden: !/хочет пожить в другой стране/.test(t2) };
-      // Желание меняется изредка: за 30 лет — хотя бы раз и не чаще раза в 3 года.
+      // Желание меняется изредка: за 30 лет — хотя бы раз и не чаще раза в 3 года (смена включена по умолчанию).
       if (typeof track2771 === 'function') {
-        const q = __person('Друг', 50); q.want = 'roots'; delete q.wantSince2771; const st = thoughts2771(), t0 = s.clock.ticks, ch = [];
-        let w0 = q.want; for (let k = 0; k < 360; k++) { track2771(st, t0 + k); if (q.want !== w0) { ch.push(k); w0 = q.want; } }
-        out.changes = ch; out.gap = ch.length > 1 ? Math.min(...ch.slice(1).map((x, i) => x - ch[i])) : 99;
+        const st = thoughts2771(), t0 = s.clock.ticks;
+        const runWants = q => { const ch = []; let w0 = q.want; for (let k = 0; k < 360; k++) { track2771(st, t0 + k); if (q.want !== w0) { ch.push(k); w0 = q.want; } } return ch; };
+        const q = __person('Друг', 50); q.want = 'roots'; delete q.wantSince2771; delete q.agency55;
+        out.defaultOn = wantsOn2771(); out.changes = runWants(q); out.gap = out.changes.length > 1 ? Math.min(...out.changes.slice(1).map((x, i) => x - out.changes[i])) : 99;
+        // Человек в окне очереди (переезд и т. п.) — желание не меняется.
+        const q2 = __person('Друг', 50); q2.want = 'roots'; delete q2.wantSince2771; delete q2.agency55; s.pending = [{ type: 'npcMove', id: q2.id }];
+        out.busy = runWants(q2).length; s.pending = [];
         p.inner.trust = 60; p.wantSince2771 = s.clock.ticks; personDetail(p.id); out.fresh = /[Сс] недавних пор хочет/.test($('#modal').innerText); closeModal();
+        // Настройка: «Помощь» → «Настройки» → «Желания людей» → «Не меняются».
+        settings277(); out.setLabel = __labels().find(l => /^Желания людей/.test(l)) || null;
+        [...document.querySelectorAll('#modal .options button')].find(b => /^Желания людей/.test(b.textContent))?.click();
+        await new Promise(r => setTimeout(r, 30));
+        out.menu = $('#modal').open && $('#modal h2')?.textContent;
+        [...document.querySelectorAll('#modal .options button')].find(b => /Не меняются/.test(b.textContent))?.click();
+        await new Promise(r => setTimeout(r, 30)); if ($('#modal').open) closeModal();
+        out.off = !wantsOn2771() && s.thoughts2771.wantsOff === true;
+        const q3 = __person('Друг', 50); q3.want = 'roots'; delete q3.wantSince2771; delete q3.agency55; out.offChanges = runWants(q3).length;
+        personDetail(p.id); out.freshOff = /[Сс] недавних пор хочет/.test($('#modal').innerText); closeModal();
+        thoughts2771().wantsOff = false;
       }
       return out;
     });
     check(w.shown && w.hidden, 'карточка: «Давно хочет пожить в другой стране» при доверии от 50, ниже — нет', w);
-    check(w.changes && w.changes.length === 0 && w.fresh, 'желание само не меняется (до решения владелицы), сменившееся — «с недавних пор»', w);
+    check(w.defaultOn && w.changes && w.changes.length >= 1 && w.changes.length <= 8 && w.gap >= 36 && w.fresh, 'желание меняется изредка (не чаще раза в 3 года), новое — «с недавних пор»', w);
+    check(w.busy === 0, 'желание не меняется, пока человек в окне переезда (очередь)', w);
+    check(/^Желания людей · меняются/.test(w.setLabel || '') && w.menu === 'Желания людей' && w.off && w.offChanges === 0 && !w.freshOff, '«Настройки» → «Желания людей» → «Не меняются»: смены нет, «с недавних пор» не пишется', w);
 
     // 3б. До 14 лет мыслей нет
     const kid = await ev(pg, () => {
