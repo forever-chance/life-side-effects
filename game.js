@@ -1,4 +1,14 @@
 'use strict';
+/* 275.16 (перенесено в 275.16.1 из jobs270.js: saves.js восстанавливает жизнь и рисует экран до jobs270.js): помощники названия должности и часов — здесь, чтобы старые экраны (ux05, dossier87, work2732 …) не зависели от fixes27516.js.
+   Хвост « · N ч/нед.» срезается только на экране, сохранённое название не меняется. Часы — те же q.work и q.road, что в строке «Работа» недели 276. */
+const TAIL27516=/\s*·\s*\d+([.,]\d+)?\s*ч\/нед\.?\s*$/;
+function jobTitle27516(t){return String(t==null?'':t).replace(TAIL27516,'');}
+function jobHours27516(){
+ if(typeof s==='undefined'||!s||!s.job)return '';
+ let q=null;try{q=schedule23();}catch(e){}
+ const w=q&&Number.isFinite(q.work)?q.work:(s.workHours??40),r=q&&Number.isFinite(q.road)?q.road:0;
+ return Math.round(w)+' ч/нед.'+(Math.round(r)>=1?' + дорога '+Math.round(r)+' ч':'');
+}
 const $=s=>document.querySelector(s), KEY='life-side-effects-v1';
 const countries={
  nl:{name:'Нидерланды',city:'Утрехт',currency:'€',cost:17000,wage:29000,move:9000,tuition:2600,openness:.95,context:'В этой игровой версии жилье дорогое, учёба сравнительно доступна, а потеря работы не сразу обрывает доход. Переезд требует накоплений и предложения о работе.',names:[['Ноор','Лотте','Санне','Фемке','Ирис'],['Даан','Йост','Сем','Брам','Лукас']],surnames:['де Врис','Баккер','Виссер']},
