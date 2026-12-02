@@ -74,7 +74,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27536.js');
-      check(i > order.indexOf('lifestyle282.js') && i > order.indexOf('thoughts2771.js') && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(pensions283(-data)?|traits2772(-data)?|prefs2772|fixes27539|fixes2754\d(-data)?)\.js$/.test(f)) /* 283: за ним только pensions283 */, '0. fixes27536.js — после lifestyle282.js и thoughts2771.js, перед bootstrap61.js (с 283 за ним только pensions283, с 277.2 — характер)', order.slice(i - 2, i + 2));
+      check(i > order.indexOf('lifestyle282.js') && i > order.indexOf('thoughts2771.js') && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(pensions283(-data)?|traits2772(-data)?|prefs2772|fixes27539|fixes2754\d(-data)?|[a-z]+(2[89]\d\d*|2754[5-9]\d*)(-[a-z]+)?)\.js$/ /* 289: и файлы сборок новее */.test(f)) /* 283: за ним только pensions283 */, '0. fixes27536.js — после lifestyle282.js и thoughts2771.js, перед bootstrap61.js (с 283 за ним только pensions283, с 277.2 — характер)', order.slice(i - 2, i + 2));
       check(/fixes27536\.js\?v=275\.(3[6-9]|[4-9]\d)/ /* 275.44: и новее */.test(INDEX_RAW), '0. index.html: fixes27536.js?v=275.36');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27536.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27536.js, одна строка, по алфавиту');

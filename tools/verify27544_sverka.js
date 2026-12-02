@@ -415,7 +415,7 @@ function helpers() {
     const i = order.indexOf('fixes27544.js');
     check(BASE || i > order.indexOf('prefs2772.js') && i > order.indexOf('fixes27543.js') && i > order.indexOf('fixes27541.js') && i < order.indexOf('bootstrap61.js'), 'fixes27544.js — после prefs2772.js и fixes2754x, перед bootstrap61.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check(assets.includes('fixes27544.js') && /'life-offline-275\.44'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: fixes27544.js в offline-assets.json, кэш life-offline-275.44');
+    check(assets.includes('fixes27544.js') && /'life-offline-(275\.(4[4-9]|[5-9]\d)|2[89]\d)[.\da-z]*'/ /* 289: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: fixes27544.js в offline-assets.json, кэш life-offline-275.44');
     const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
     check(/275\.44/.test(ch.slice(0, 4000)), 'CHANGES-275.txt: раздел 275.44 сверху');
   }
