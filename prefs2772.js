@@ -239,17 +239,27 @@ if(prefsBase2772.defaults27525){
  };
 }
 if(prefsBase2772.select27525){
+ // Вкус — мягкое умолчание: пока «Тип» и «Район» не трогали (v.pref2772), а по вкусу меньше восьми объявлений (275.25:
+ // выдача 8–12) — показано всё, с подсказкой. Сами выбрали тип или район — фильтр ваш (housingFilter27525 ниже).
  select27525=function(v,ctx,...rest){
   let r=prefsBase2772.select27525.call(this,v,ctx,...rest);
   try{
    const P=v?.pref2772;
-   if(P&&v.type===P.type&&v.area===P.area&&(v.type!=='any'||v.area!=='any')&&!r.exact.length){
+   if(P&&v.type===P.type&&v.area===P.area&&(v.type!=='any'||v.area!=='any')&&r.exact.length+r.near.length<8){ // сверх бюджета (over) — не «по вкусу»
+    const none=!r.exact.length;
     v.type='any';v.area='any';v.pref2772=null;
     r=prefsBase2772.select27525.call(this,v,ctx,...rest);
-    setTimeout(()=>{try{toast(traitLines2772.noTaste);}catch(e){}},0);
+    setTimeout(()=>{try{toast(none?traitLines2772.noTaste:traitLines2772.fewTaste);}catch(e){}},0);
    }
   }catch(e){}
   return r;
+ };
+}
+if(typeof housingFilter27525==='function'){
+ const base=housingFilter27525;
+ housingFilter27525=function(key,value,...rest){
+  try{if((key==='type'||key==='area')&&typeof view27525!=='undefined'&&view27525)view27525.pref2772=null;}catch(e){}
+  return base.call(this,key,value,...rest);
  };
 }
 // Партнёр со своим вкусом: на карточке объявления — «Имя хочет свой дом» (или «в центре», «в пригороде»).
