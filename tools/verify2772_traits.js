@@ -326,13 +326,13 @@ async function helpers(pg) {
       const out = {};
       s.age = 30; const x = prefs2772(s); x.pets = 'dog';
       const P = __person('Партнер', 70, 30); P.cohabit = true; prefs2772(P).pets = 'none';
-      const st0 = P.inner.strain, m0 = s.mood; out.cp = currentPartner() === P;
+      rel(P, {}); const st0 = P.inner.strain, m0 = s.mood; out.cp = currentPartner() === P;
       s.pets = s.pets || []; for (const x of s.pets) x.seen2772 = 1; s.pets.push({ id: 'pet2772', kind: 'dog', name: 'Бим', sex38: 'm', alive: true, months: 1, life: 150, notes: [], bond: 50 });
       petNew2772(); out.dm = s.mood - m0; out.ds = Math.round(P.inner.strain - st0);
       if (typeof petDeath260 === 'function') { const m1 = s.mood; try { petDeath260({ p: s.pets.at(-1), home: true, keeper: null }); } catch (e) { out.err = String(e); } out.grief = s.mood - m1; s.pending = []; }
       return out;
     });
-    check(c.dm === 2 && c.ds > 0, 'новый питомец: любимое животное — настроение +2; партнёр, который не хочет животных, — напряжение +3', c);
+    check(c.dm === 2 && c.ds >= 3, 'новый питомец: любимое животное — настроение +2; партнёр, который не хочет животных, — напряжение +3', c);
     check(c.grief === -15, 'смерть любимого животного: горе ×1,25 (−15 вместо −12)', c);
 
     // Дети: разговор о детях; партнёр может начать расставание

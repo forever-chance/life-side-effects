@@ -568,10 +568,13 @@ function sceneMonth2772(){
   const T=s.thoughts2771,cost=c().cost/12;
   const kid=people.find(p=>['Сын','Дочь','Ребенок'].includes(p.role)&&p.age===0&&!st.kinds['birth:'+p.id]);
   if(kid)st.kinds['birth:'+kid.id]=t;
-  const wed=!!(P?.married)&&st.wed!==P.id;if(P?.married)st.wed=P.id;
+  // Свадьба — только замеченная сейчас (брак, который уже был до первой загрузки, поводом не считается).
+  const wed=!!(P?.married)&&st.wed!==undefined&&st.wed!==P.id;st.wed=P?.married?P.id:null;
   const why=kid?'birth':wed?'wedding':T?.jobless!=null&&t-T.jobless<=1?'jobless':s.cash<2*cost?'cash':null;
-  if(why){
-   const givers=people.filter(p=>has2772(p,'trait-41')&&(typeof kin27==='function'&&kin27(p))&&p.age>=25&&t-(p.gift2772??-99)>=S.gift.gap);
+  if(why&&t-(st.kinds.gift??-99)>=12){ // от всей щедрой родни вместе — не чаще раза в год
+   // Безденежье бывает годами — по нему не чаще раза в 4 года; рождение, свадьба, потеря работы — раз в 2 года.
+   const gap=why==='cash'?S.gift.gapCash:S.gift.gap;
+   const givers=people.filter(p=>has2772(p,'trait-41')&&(typeof kin27==='function'&&kin27(p))&&p.age>=25&&t-(p.gift2772??-99)>=gap);
    const g=pickH2772(givers,'giftWho|'+t);
    if(g&&h2772('gift|'+t)<(why==='birth'||why==='wedding'?.5:.25)&&canScene2772('gift',g)){
     g.gift2772=t;pushScene2772('gift',g,{why,amount:Math.round(c().cost*S.gift.months/12)});return;

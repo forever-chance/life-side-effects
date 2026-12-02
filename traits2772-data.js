@@ -194,7 +194,7 @@ const traitScene2772={perYear:4,perPerson:6,soft:6,
  jealousTrip:{days:3,gap:12},
  worry:{months:3,abroad:2,again:2},
  grudge:{from:2,to:6},
- gift:{months:.5,gap:24},
+ gift:{months:.5,gap:24,gapCash:48},
  rival:{months:6,gap:12},
  workaholic:{gap:12},
  impulse:{months:.5,gap:24,calm:48},
@@ -302,8 +302,7 @@ const traitThoughtLabels2772={jealousAsk:'Спросить прямо',vacancies
 const traitThoughtOwn2772={ambition:24,cautious:12,adventure:12,impulse:12,sociable:6,jealous:4,anxious:6,grudge:24,
  sentimental:12,curious:12,workaholic:6,hedonist:12,fickle:12,kids:12,kidsRegret:120,home:24,climate:12};
 // Итоги кнопки «Спросить прямо».
-const jealousAsk2772={no:'{N} смотрит на вас долго и устало. «Серьёзно? Я был<|а> с коллегами».',
- yes:'{N} молчит слишком долго. Потом говорит: «Я хотел<|а> сказать раньше».'};
+const jealousAsk2772={no:'{N} смотрит на вас долго и устало. «Серьёзно? Я был<|а> с коллегами».'};
 
 // ---------- 5. Ценности (6.2) — без шкалы, 1–2 у каждого ----------
 // У людей первая ценность — их желание (personalWants, 277.1): не заводим второе поле. «Вера» — с 72.
@@ -326,7 +325,7 @@ const normDrift2772={'trait-09':2,'trait-30':1.5,'trait-03':1.5,'trait-37':.4,'t
 // Питомцы (решение 7): индифферентно, собачник, кошатник, любит кроликов, не хочет животных, любит всех. Доли —
 // оценка автора (опросы о собаках и кошках в Европе и США дают примерно поровну с перевесом собак); поправки страны —
 // добавка к доле, не проверены по источникам.
-const petPrefs2772={indiff:'всё равно, кто',dog:'собаки',cat:'кошки',rabbit:'кролики',none:'не хочет животных',all:'любит всех животных'};
+const petPrefs2772={indiff:'всё равно, кто',dog:'собаки',cat:'кошки',rabbit:'кролики',none:'лучше без животных',all:'все животные'};
 const petShare2772={indiff:.22,dog:.27,cat:.24,rabbit:.05,none:.11,all:.11};
 const petCountry2772={us:{dog:.06,cat:-.02},br:{dog:.06},mx:{dog:.05},ru:{cat:.06},tr:{cat:.08,dog:-.05},ma:{cat:.06,dog:-.05},
  eg:{cat:.06,dog:-.06,none:.05},jp:{cat:.04,dog:-.02},kr:{dog:.03},cn:{none:.04},in:{none:.05},id:{cat:.05,dog:-.05},
@@ -376,8 +375,7 @@ const traitLines2772={
  offCard:'на события не влияет (настройка «Только подписи»)',values:'Ценности',prefs:'Предпочтения',valuesTitle:'Ценности и предпочтения',
  noTaste:'По вашему вкусу ничего нет — показано всё',
  wantsHouse:'хочет свой дом',wantsFlat:'хочет квартиру',wantsCenter:'хочет в центр',wantsSuburb:'хочет в пригород',
- childPet:'Можно нам {X}? Даже если ребёнок обещает помогать, расходы и ежедневная ответственность остаются у взрослых.',
- thoughtGone:'Эта мысль уже прошла.'
+ childPet:'Можно нам {X}? Даже если ребёнок обещает помогать, расходы и ежедневная ответственность остаются у взрослых.'
 };
 // Подписи предпочтений в карточках (у героя — «вы», у человека — он/она).
 const prefWords2772={
