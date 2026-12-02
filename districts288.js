@@ -58,7 +58,7 @@ const placeLook288={t:{n:30,c:65,g:55,b:55,t:12,tt:55,k:20,m:25},v:{n:12,c:75,g:
 const placeJobs288={t:.35,v:.12};
 // Последствия района (одна таблица, всё умеренно).
 const areaFx288Table={
- noisy:65,quiet:25,          // шум: от 65 — усталость +1 в месяц (хуже спится; через 2 года в том же месте — через месяц), до 25 — −1
+ noisy:65,quiet:25,          // шум: от 65 — усталость +1 в месяц (хуже спится; через 2 года в том же месте — через месяц); quiet — только слово «тихо»
  nice:70,                     // красота или зелень от 70 (или зелень от 65) — настроение +1 раз в квартал
  dirty:35,                    // чистота до 35 — настроение −1 раз в квартал
  healthy:70,unhealthy:30,     // (зелень + чистота) / 2: от 70 — форма +0,4 в месяц, до 30 — здоровье −0,15 в месяц
@@ -146,7 +146,7 @@ function normalizeHome288(){
  // Своё жильё: район — у объекта.
  for(const p of s.properties||[]){
   if(!p||!p.city||areaOk288(p.area,p.city)||!districtCities288[p.city])continue;
-  const id=pickArea288(p.city,p.area==='center'?'center':'suburb','prop|'+p.id);if(!id)continue;
+  const id=pickArea288(p.city,p.area==='center'?'center':'suburb','legacy|'+seed288());if(!id)continue;
   if(p.listing41&&p.listing41.area===p.area)p.listing41.area=id;
   p.area=id;
  }
@@ -160,8 +160,9 @@ function normalizeHome288(){
  if(!id&&['parents','host'].includes(h.mode)&&h.occupant&&typeof living==='function'){try{id=npcArea288(living(h.occupant),h.city);}catch(e){id=null;}}
  if(!id){
   // Класс прежний (новая жизнь начинается с «центра», как раньше: дорога до работы та же); дом семьи — по достатку.
+  // Ключ — жизнь, а не объявление: прежний «пригород» этой жизни — всегда один и тот же район (своя квартира и аренда там же).
   const cls=legacyCls288(h.area),how=['parents','host'].includes(h.mode)||!h.active?bgHow288(cls):cls;
-  id=pickArea288(h.city,how,'home|'+seed288()+'|'+h.mode+'|'+(h.listing41?.id||h.propertyId||h.occupant||''));
+  id=pickArea288(h.city,how,'legacy|'+seed288());
  }
  if(!id)return;
  if(h.listing41&&h.listing41.area===h.area&&h.listing41.city===h.city)h.listing41.area=id;
@@ -194,7 +195,7 @@ function homeArea288(){
  const h=s?.housing;if(!h)return null;
  const city=h.city||(typeof residenceCity==='function'?residenceCity():null);
  if(areaOk288(h.area,city))return area288(h.area);
- const id=city&&pickArea288(city,h.area==='center'?'center':'suburb','home|'+seed288()+'|virtual');
+ const id=city&&pickArea288(city,h.area==='center'?'center':'suburb','legacy|'+seed288());
  return id?area288(id):null;
 }
 
@@ -292,7 +293,8 @@ function crimeMul288(crime){const [a,b,lo,hi]=areaFx288Table.crime;return Math.m
 function areaFx288(a=homeArea288(),since=0){
  const T=areaFx288Table;
  if(!a)return {area:null,sleep:0,mood:0,fit:0,health:0,theft:1};
- let sleep=a.noise>=T.noisy?1:a.noise<=T.quiet?-1:0;
+ // Тишина усталость не снимает: отдых и его граница — в неделе 276 (fatigueFloor276), район её не обходит.
+ let sleep=a.noise>=T.noisy?1:0;
  const habit=sleep>0&&since>=24; // к шуму привыкают: через два года — через месяц
  let mood=((a.beauty>=T.nice||a.green>=65)?1:0)-(a.noise>=T.noisy?1:0)-(a.clean<=T.dirty?1:0);
  mood=Math.max(-1,Math.min(1,mood));

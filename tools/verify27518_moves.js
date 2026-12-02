@@ -116,15 +116,18 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
     // другая страна: в другой стране свой город и своя страна снимка
     { __reset(); __home(flat('L1', 'suburb')); observeChanges68(); const c0 = s.country, to = c0 === 'ca' ? 'nl' : 'ca'; s.country = to; s.housing.country = to; s.housing.city = cities[to][0]; s.housing.area = 'suburb'; delete s.housing.listing41; s.clock.running = true; observeChanges68(); const q = __last(); out.abroad = { title: q?.title, text: q?.text, kind: q?.moveKind, month: q?.month, running: s.clock.running }; s.country = c0; s.housing.country = c0; s.housing.city = city; }
     out.city0 = city; out.other = other; out.names = { mama: mama.name };
+    // 288: прежние «центр» и «пригород» — районы города (один и тот же район класса на жизнь); названия — как есть.
+    const nm = cls => typeof pickArea288 === 'function' ? districts[pickArea288(city, cls, 'legacy|' + seed288())].name : cls === 'center' ? 'центр' : 'пригород';
+    out.sub = nm('suburb'); out.cen = nm('center');
     return out;
   });
   for (const [k, v] of Object.entries(R)) if (v && v.title) note(k + ': ' + v.title + ' | ' + v.text);
   const T = n => R[n]?.title, X = n => R[n]?.text || '';
   const has = (n, ...parts) => parts.every(p => X(n).includes(p));
-  check(T('rent2own') === 'Переезд в своё жильё' && has('rent2own', R.city0 + ', пригород', 'съёмная квартира → своя квартира'), 'снимали → купили: «Переезд в своё жильё · Город, пригород · съёмная квартира → своя квартира»', R.rent2own);
+  check(T('rent2own') === 'Переезд в своё жильё' && has('rent2own', R.city0 + ', ' + R.sub, 'съёмная квартира → своя квартира'), 'снимали → купили: «Переезд в своё жильё · Город, пригород · съёмная квартира → своя квартира»', R.rent2own);
   check(T('own2rent') === 'Переезд в съёмное жильё' && has('own2rent', 'своя квартира → съёмная квартира'), 'своя → съёмная', R.own2rent);
-  check(T('own2house') === 'Переезд в другое своё жильё' && has('own2house', 'своя квартира → свой дом', 'пригород → центр'), 'своя квартира → свой дом, район и вид', R.own2house);
-  check(T('rent2area') === 'Переезд в другой район' && has('rent2area', 'пригород → центр'), 'другой район: «пригород → центр»', R.rent2area);
+  check(T('own2house') === 'Переезд в другое своё жильё' && has('own2house', 'своя квартира → свой дом', R.sub + ' → ' + R.cen), 'своя квартира → свой дом, район и вид', R.own2house);
+  check(T('rent2area') === 'Переезд в другой район' && has('rent2area', R.sub + ' → ' + R.cen), 'другой район: «пригород → центр»', R.rent2area);
   check(T('rent2flat') === 'Переезд в другую квартиру' && has('rent2flat', 'съёмная квартира'), 'другая квартира в том же районе', R.rent2flat);
   check(T('rent2room') === 'Переезд в другую комнату' && has('rent2room', 'съёмная квартира → съёмная комната'), 'квартира → комната', R.rent2room);
   check(T('rent2house') === 'Переезд в другой дом' && has('rent2house', 'съёмная квартира → съёмный дом'), 'квартира → дом', R.rent2house);
@@ -133,7 +136,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
   check(T('roommate') === 'Теперь живёте вместе' && has('roommate', 'Сева Лисов'), 'сосед не партнёр: «Теперь живёте вместе»', R.roommate);
   check(T('apart') === 'Разъехались' && has('apart', 'Нина Орлова больше не живёт с вами'), 'разъехались по согласию', R.apart);
   check(T('breakup') === 'Разъехались после расставания' && has('breakup', 'после расставания'), 'разъехались после расставания', R.breakup);
-  check(T('moveTogether') === 'Переехали вместе' && has('moveTogether', 'Живёте вместе: Нина Орлова', 'пригород → центр'), 'переехали вдвоём в новое жильё', R.moveTogether);
+  check(T('moveTogether') === 'Переехали вместе' && has('moveTogether', 'Живёте вместе: Нина Орлова', R.sub + ' → ' + R.cen), 'переехали вдвоём в новое жильё', R.moveTogether);
   check(T('toMama') === 'Теперь живёте у мамы' && has('toMama', 'у мамы — Мина Павлович', 'съёмная квартира → у мамы — Мина Павлович'), 'к маме: «у мамы — Имя»', R.toMama);
   check(T('toPapa') === 'Теперь живёте у папы' && has('toPapa', 'у папы — Пётр Павлович'), 'к папе', R.toPapa);
   check(T('toBrother') === 'Теперь живёте у брата' && has('toBrother', 'у брата — Антон Павлович'), 'к брату', R.toBrother);

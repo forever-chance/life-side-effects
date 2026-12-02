@@ -512,7 +512,9 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       // Работа в своём городе и районе, неделя занята работой целиком: «Пешком» не серое — дело не в дороге (находка проверки).
       const e = await ev(pg, () => {
         const z = transportState56(); z.selected = 'public';
-        const same = residenceCity() === s.job.workplace.city && s.housing.area === s.job.workplace.area;
+        // 288: «центр» дома после переезда становится центральным районом — тот же класс, что у места работы.
+        const cls = a => typeof coarse288 === 'function' ? coarse288(a) : a;
+        const same = residenceCity() === s.job.workplace.city && cls(s.housing.area) === cls(s.job.workplace.area);
         let tb = null;
         for (let h = 40; h <= 96; h += 2) { s.workHours = h; tb = typeof table27371 === 'function' ? table27371() : null; if (!tb || tb.ref.cap <= 0) break; }
         const pub = __opt('public'), walk = __opt('walk');
