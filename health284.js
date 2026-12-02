@@ -415,7 +415,7 @@ const insCreditor284='Медстраховка · полис';
 function charge284(z){
  const st=st284();if(!st||!z)return;
  if(z.prem>0){const r=pay284(z.prem,'insurance284',insCreditor284);tally284('prem',z.prem);
-  if(r.debt&&r.debt.missed===1)log('Полис не оплачен',insLabel284(z.cov)+': на счёте не хватило '+money(r.rest)+'. Долг остаётся, страховка — нет, пока он не погашен.','Финансы',true);}
+  if(r.debt&&r.debt.missed===1)log('Полис не оплачен',insLabel284(z.cov)+': на счёте не хватило '+money(r.rest)+'. Остаток — долгом, погасить его можно в «Финансах».','Финансы',true);}
  for(const b of z.bills){
   b.paid=true;tally284('care',b.amt);
   const r=pay284(b.amt,'medical284',medCreditor284);
