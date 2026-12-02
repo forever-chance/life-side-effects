@@ -40,7 +40,7 @@ async function page(browser, { viewport, seed = 27542 }) {
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
     try { localStorage.clear(); } catch (e) { }
-    window.save = function () { }; if (typeof flushSave264 === 'function') window.flushSave264 = function () { };
+    s.age = 30; window.save = function () { }; if (typeof flushSave264 === 'function') window.flushSave264 = function () { };
     s.ui05.panel = 'left'; render();
   });
   return { pg, ctx, errors };
@@ -121,6 +121,21 @@ const shot = async (pg, tag) => {
       check(name + ': «Только подписи» — раздел есть, у каждой черты строка offCard', off.has && off.traits.length === off.n && off.traits.every(r => r[1] === off.off), off);
     }
     check(name + ': ошибок на странице нет', errors.length === 0, errors);
+    await ctx.close();
+  }
+  // Показ по возрасту героя (данные те же): до 6 лет — только черты; 6–15 — черты, «Животные», «Климат»; с 16 — всё.
+  if (!BASE) for (const [age, want] of [[0, []], [5, []], [6, ['Животные', 'Климат']], [10, ['Животные', 'Климат']], [15, ['Животные', 'Климат']], [16, ['Ценности', 'Животные', 'Хочется', 'Дети', 'Климат']]]) {
+    const { pg, ctx, errors } = await page(browser, { viewport: { width: 360, height: 740 } });
+    const r = await pg.evaluate(age => {
+      s.age = age; render();
+      const box = document.querySelector('details.traits27542-box');
+      const rows = box ? [...box.querySelectorAll('dl.biography > div > dt')].map(e => e.textContent) : [];
+      return { rows, n: s.character43.ids.length, labels: characterLabels43(s), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+    }, age);
+    const exp = [...r.labels, ...want];
+    check('возраст ' + age + ': черты + ' + (want.join(', ') || 'ничего больше'), JSON.stringify(r.rows) === JSON.stringify(exp), r.rows);
+    check('возраст ' + age + ': нет горизонтальной прокрутки, ошибок нет', r.sw <= r.cw && errors.length === 0, [r.sw, r.cw, errors]);
+    if (age === 10 && SHOTS) { await pg.evaluate(() => { document.querySelector('details.traits27542-box').open = true; }); await shot(pg, 'phone360-age10-open'); }
     await ctx.close();
   }
   // Нет ни черт, ни предпочтений (ребёнок, прежние сохранения): раздела нет и ошибок нет.

@@ -7,7 +7,7 @@
    предпочтения. Тексты не менялись: черта — traitCard2772 (в режиме «Только подписи» — offCard), ценности —
    valuesText2772, предпочтения — строки prefsHTML2772 (prefs2772.js), разбираются из его же вывода. Чипы и цитата
    выше не тронуты: раздел стоит под ними, перед «Отношения». Раскрыт ли раздел — помнит браузер (localStorage,
-   как «Подробнее» в окнах), в сохранение не пишется. */
+   как «Подробнее» в окнах), в сохранение не пишется. Показ по возрасту героя: до 6 лет — только черты, 6–15 — черты, «Животные», «Климат», с 16 — всё. */
 const heroOpenKey27542 = 'life27542-open';
 
 function heroOpen27542() { try { return localStorage.getItem(heroOpenKey27542) === '1'; } catch (e) { return false; } }
@@ -23,13 +23,16 @@ function heroRows27542() {
     const text = on ? (traitCard2772[id] || '') : traitLines2772.offCard;
     rows.push([esc(labels[i] || name), esc(text)]);
   });
-  const vals = typeof valuesText2772 === 'function' ? valuesText2772(s) : '';
+  // Только показ, данные не трогаем: до 6 лет — одни черты; 6–15 — ещё «Животные» и «Климат»; с 16 — всё.
+  const age = +s.age || 0;
+  const vals = age >= 16 && typeof valuesText2772 === 'function' ? valuesText2772(s) : '';
   if (vals) rows.push([esc(traitLines2772.values), esc(cap27542(vals))]);
   // Предпочтения — те же строки, что отдаёт prefsHTML2772 («<p><b>Животные</b>: …</p>», текст уже экранирован).
-  const prefs = typeof prefsHTML2772 === 'function' ? prefsHTML2772(s) : '';
+  const prefs = age >= 6 && typeof prefsHTML2772 === 'function' ? prefsHTML2772(s) : '';
+  const kidOk = [prefLine2772.pets, prefLine2772.climate];
   const re = /<p><b>([\s\S]*?)<\/b>: ([\s\S]*?)<\/p>/g;
   let m;
-  while ((m = re.exec(prefs))) rows.push([m[1], cap27542(m[2])]);
+  while ((m = re.exec(prefs))) if (age >= 16 || kidOk.includes(m[1])) rows.push([m[1], cap27542(m[2])]);
   return rows;
 }
 
