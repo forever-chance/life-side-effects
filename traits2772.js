@@ -17,7 +17,7 @@
 //    при продолжении жизни). При старте новой жизни — необязательный выбор черт героя.
 // Случайные числа игры модуль не тратит: шансы и выбор — h2752 (зерно жизни + вид + месяц + id).
 
-const traitsBase2772={start,intro,finishTask,nextYear,autonomousMonth,travelEndMonth52,localChoice99,openDecision24,
+const traitsBase2772={start,intro,finishTask,nextYear,rollYear,autonomousMonth,travelEndMonth52,localChoice99,openDecision24,
  careerChance18,monthWeek276,taskPace276,compatibleTraits43,
  autoHabit2771:typeof autoHabit2771==='function'?autoHabit2771:null,hard2771:typeof hard2771==='function'?hard2771:null,
  candidateList2771:typeof candidateList2771==='function'?candidateList2771:null,acts2771:typeof acts2771==='function'?acts2771:null,
@@ -64,7 +64,8 @@ function traits2772(){
  st.scenes??=[];st.last??={};st.kinds??={};st.jealous??=[];st.refused??={};st.loans??=[];st.bg??={};st.st??={scenes:0,thoughts:0};
  return st;
 }
-function traitsOn2772(){return !!s&&!s.dead&&traits2772().on!==false;}
+// Только чтение (его зовут и экраны): состояние не заводит — до первой загрузки сборки характер «влияет».
+function traitsOn2772(){return !!s&&!s.dead&&s.traits2772?.on!==false;}
 function traitIds2772(p){
  if(!p||!s||!traitsOn2772())return [];
  if(!p.character43&&typeof characterData43==='function')characterData43(p);
@@ -104,17 +105,23 @@ function compatibleAll2772(ids,id){return compatibleTraits43(ids,id);}
 // ---------- Открытие черт со временем (как вкусы 275.22) ----------
 // Родня и партнёр — сразу; новый знакомый — одна черта, остальные с близостью 40 или после трёх встреч. В старых
 // сохранениях все уже показанные черты открыты (traits2772 ставит traitsOpen2772 при первой загрузке).
+// Только чтение: отметку «открыто навсегда» ставит месяц (openMonth2772), отрисовка сохранение не меняет. Пока
+// сборка не загружалась (s.traits2772 нет) — всё открыто, как было.
+function traitsOpenNow2772(p){
+ const kin=typeof kin27==='function'&&kin27(p);
+ return !!(kin||['Партнер','Бывший партнер'].includes(p.role)||p.married||(p.bond||0)>=40||(p.meet2772||0)>=3);
+}
 function traitsOpen2772(p){
  const ids=p?.character43?.ids||[];
- if(!p||p===s||p.id==='player'||p.traitsOpen2772===1)return ids;
- const kin=typeof kin27==='function'&&kin27(p);
- if(kin||['Партнер','Бывший партнер'].includes(p.role)||p.married||(p.bond||0)>=40||(p.meet2772||0)>=3){p.traitsOpen2772=1;return ids;}
+ if(!p||p===s||p.id==='player'||p.traitsOpen2772===1||!s?.traits2772||traitsOpenNow2772(p))return ids;
  return ids.slice(0,1);
 }
+function openMonth2772(){for(const p of s.people||[])if(p&&p.traitsOpen2772!==1&&traitsOpenNow2772(p))p.traitsOpen2772=1;}
 characterLabels43=function(p,...a){
  const all=traitsBase2772.characterLabels43(p,...a);
  if(!s||!p||p===s||p.traitsOpen2772===1)return all;
  const ids=p.character43?.ids||[],open=new Set(traitsOpen2772(p));
+ if(open.size>=ids.length)return all;
  return all.filter((_,i)=>open.has(ids[i]));
 };
 characterHTML43=function(p,...a){
@@ -130,22 +137,19 @@ characterHTML43=function(p,...a){
 function values2772(p){
  if(!p||!s)return [];
  if(p===s){
-  if(!Array.isArray(s.values2772)){
-   const seed=s.visualSeed33||'x',keys=Object.keys(valueNames2772),w={};
-   for(const k of keys)w[k]=1;
-   for(const id of s.character43?.ids||[])if(traitValue2772[id])w[traitValue2772[id]]+=1;
-   const first=wpick2772(keys.map(k=>[k,w[k]]),'val1|'+seed),rest=keys.filter(k=>k!==first);
-   s.values2772=h2772('val2n|'+seed)<.55?[first,wpick2772(rest.map(k=>[k,w[k]]),'val2|'+seed)]:[first];
-  }
-  return s.values2772;
+  if(Array.isArray(s.values2772))return s.values2772;
+  const seed=s.visualSeed33||'x',keys=Object.keys(valueNames2772),w={};
+  for(const k of keys)w[k]=1;
+  for(const id of s.character43?.ids||[])if(traitValue2772[id])w[traitValue2772[id]]+=1;
+  const first=wpick2772(keys.map(k=>[k,w[k]]),'val1|'+seed),rest=keys.filter(k=>k!==first);
+  return h2772('val2n|'+seed)<.55?[first,wpick2772(rest.map(k=>[k,w[k]]),'val2|'+seed)]:[first];
  }
  const out=[];
  if(wantValue2772[p.want])out.push(wantValue2772[p.want]);
- if(!Array.isArray(p.values2772)){
-  const keys=Object.keys(valueNames2772).filter(k=>!out.includes(k));
-  p.values2772=h2772('pval|'+p.id)<.5?[pickH2772(keys,'pv|'+p.id)]:[];
- }
- for(const v of p.values2772)if(!out.includes(v)&&valueNames2772[v])out.push(v);
+ // Вторая ценность — по зерну (чтение, без записи); хранится, только если её задали (p.values2772).
+ let more=p.values2772;
+ if(!Array.isArray(more)){const keys=Object.keys(valueNames2772).filter(k=>!out.includes(k));more=h2772('pval|'+p.id)<.5?[pickH2772(keys,'pv|'+p.id)]:[];}
+ for(const v of more)if(!out.includes(v)&&valueNames2772[v])out.push(v);
  return out.slice(0,2);
 }
 function wpick2772(list,key){let sum=0;for(const x of list)sum+=x[1];let r=h2772(key)*sum;for(const x of list){r-=x[1];if(r<0)return x[0];}return list.at(-1)?.[0];}
@@ -325,15 +329,26 @@ function taskTraits2772(t,st0,m0,f0){
 function kinOrPartner2772(p){return (typeof kin27==='function'&&kin27(p))||['Партнер','Бывший партнер'].includes(p?.role);}
 
 // ---------- Настроение «тянется к 60» (раз в год, game.js nextYear) ----------
+// Ход времени зовёт прежний nextYear из clock.js напрямую (timeBase.nextYear) — поправка в обёртке rollYear; кнопка
+// «Следующий год →» старого экрана зовёт nextYear — там та же поправка (не дважды).
+let year2772=0;
+function moodTarget2772(age0,m0){
+ if(!s||s.dead||s.age===age0||!traitsOn2772())return;
+ const T=60+trait2772(s,'mood.target');
+ if(T!==60){const b=m0>60?-2:1,w=m0>T?-2:1;if(w!==b)addMood2772(w-b);}
+}
 nextYear=function(...args){
  const age0=s?.age,m0=s?.mood;
  const out=traitsBase2772.nextYear.apply(this,args);
- try{
-  if(s&&!s.dead&&s.age!==age0&&traitsOn2772()){
-   const T=60+trait2772(s,'mood.target');
-   if(T!==60){const b=m0>60?-2:1,w=m0>T?-2:1;if(w!==b)addMood2772(w-b);}
-  }
- }catch(e){console.error(e);}
+ try{if(!year2772)moodTarget2772(age0,m0);}catch(e){console.error(e);}
+ return out;
+};
+rollYear=function(...args){
+ const age0=s?.age,m0=s?.mood;
+ year2772++;
+ let out;
+ try{out=traitsBase2772.rollYear.apply(this,args);}finally{year2772--;}
+ try{moodTarget2772(age0,m0);}catch(e){console.error(e);}
  return out;
 };
 
@@ -438,6 +453,8 @@ if(traitsBase2772.createIncident56){
 function bgMonth2772(){
  const st=traits2772(),t=tick2772(),B=traitBg2772,bg=st.bg;
  if(bg.t===t)return;bg.t=t;
+ if(!Array.isArray(s.values2772))s.values2772=values2772(s);
+ openMonth2772();
  // Переезд в другой город — сентиментальному −2 разом (событие, не фон).
  const city=(typeof residenceCity==='function'?residenceCity():'')+'|'+s.country;
  const moved=st.city!=null&&st.city!==city;st.city=city;
@@ -1070,17 +1087,21 @@ function heroTraitsHTML2772(){
  const prefs=typeof prefsHTML2772==='function'?prefsHTML2772(s):'';
  return '<div class="traits2772"><ul>'+rows+'</ul>'+(vals?'<p><b>'+esc(traitLines2772.values)+'</b>: '+esc(vals)+'</p>':'')+prefs+'</div>';
 }
-// Человек: ценности (при доверии от 50) — строкой карточки 273.1.
-if(traitsBase2772.personBuild2731){
- personBuild2731=function(p,ctx,...a){
-  const card=traitsBase2772.personBuild2731.call(this,p,ctx,...a);
+// Человек: ценности и предпочтения (при доверии от 50) — в полной карточке («Вся карточка»), не наверху: верх
+// карточки 273.1 на маленьком телефоне не растёт.
+if(typeof personSections42==='function'){
+ const base=personSections42;
+ personSections42=function(p,...a){
+  const sections=base.call(this,p,...a);
   try{
-   if(card&&Array.isArray(card.rows)&&p?.alive&&p.age>=16&&(p.inner?.trust??0)>=50){
-    const v=valuesText2772(p);if(v)card.rows.push({label:traitLines2772.values,value:v.charAt(0).toUpperCase()+v.slice(1)});
-    if(typeof prefsRows2772==='function')card.rows.push(...prefsRows2772(p));
+   if(Array.isArray(sections)&&p&&p!==s&&p.alive&&p.age>=16&&(p.inner?.trust??0)>=50&&typeof section20==='function'){
+    const rows=[],v=valuesText2772(p);
+    if(v)rows.push(fact20(traitLines2772.values,v.charAt(0).toUpperCase()+v.slice(1)));
+    if(typeof prefsRows2772==='function')for(const r of prefsRows2772(p))rows.push(fact20(r.label,r.value));
+    if(rows.length)sections.push(section20(traitLines2772.valuesTitle,rows));
    }
   }catch(e){console.error(e);}
-  return card;
+  return sections;
  };
 }
 
@@ -1098,7 +1119,7 @@ if(traitsBase2772.settings277){
   show=function(title,text,opts,...rest){
    if(title==='Настройки'&&Array.isArray(opts)&&s){
     const i=opts.findIndex(o=>o?.label==='Закрыть'),S=traitSettings2772;
-    const o={label:S.label+' · '+(traits2772().on!==false?S.on:S.off),fn:()=>setTimeout(traitsMenu2772,0)};
+    const o={label:S.label+' · '+(s.traits2772?.on!==false?S.on:S.off),fn:()=>setTimeout(traitsMenu2772,0)};
     opts=i>=0?[...opts.slice(0,i),o,...opts.slice(i)]:[...opts,o];
    }
    return sh.call(this,title,text,opts,...rest);
@@ -1146,6 +1167,7 @@ start=function(...args){
    if(Array.isArray(force)&&force.length)picks=force;else if(typeof force==='string'&&force&&force!=='off')picks=force.split(',');
    const ids=[];for(const id of picks)if(characterCatalog43.some(r=>r.id===id)&&ids.length<3&&compatibleAll2772(ids,id))ids.push(id);
    if(ids.length){if(typeof characterData43==='function')characterData43(s);s.character43.ids=ids;s.character43.quote=null;s.character43.picked2772=true;if(typeof rotateCharacterQuote43==='function')rotateCharacterQuote43(s);delete s.values2772;}
+   if(typeof prefsOwn2772==='function'){delete s.prefs2772;delete s.habitBent2772;prefsOwn2772(s);bentOwn2772(s);}
    if(has2772(s,'trait-40')&&typeof life282==='function'){const L=life282();if(L&&L.level==='usual')L.level='modest';}
    save();
   }

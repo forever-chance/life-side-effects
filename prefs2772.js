@@ -43,6 +43,13 @@ function kidsFromWish2772(p){
  if(p.childrenWish==='yes')return kidsNumber2772(M,seedOf2772(p));
  return kidsDraw2772(p,cc,p.age);
 }
+// Чтение (зовут и экраны) — без записи: предпочтение выдаётся по зерну, хранится, когда его меняет игра (prefsOwn2772:
+// месяц, дрейф, новый человек, разговор о детях).
+function prefsOwn2772(p){
+ if(!p||!s)return null;
+ if(p.prefs2772&&typeof p.prefs2772==='object')return p.prefs2772;
+ return p.prefs2772=prefs2772(p);
+}
 function prefs2772(p){
  if(!p||!s)return null;
  if(p.prefs2772&&typeof p.prefs2772==='object')return p.prefs2772;
@@ -61,12 +68,13 @@ function prefs2772(p){
  }else kids=kidsFromWish2772(p);
  const cl=climateCountry2772[cc],adj=cl==='hot'?{hot:.1}:cl==='cold'?{cold:.08}:{};
  const climate=wpick2772(share2772(climateShare2772,adj),'pref|clim|'+seed);
- return p.prefs2772={pets,home,kids,climate};
+ return {pets,home,kids,climate};
 }
 // Склонность и устойчивость к зависимостям (решение 8): общая (к обеим) или отдельная. Скрыто, без эффекта до 281.
+function bentOwn2772(p){if(!p||!s)return null;return p.habitBent2772&&typeof p.habitBent2772==='object'?p.habitBent2772:(p.habitBent2772=habitBent2772(p));}
 function habitBent2772(p){
  if(!p||!s)return null;
- const key=p===s?'habitBent2772':'habitBent2772';
+ const key='habitBent2772';
  if(p[key]&&typeof p[key]==='object')return p[key];
  const seed=seedOf2772(p),r=hp2772('bent|'+seed),B=bentShare2772,out={smoke:null,drink:null};
  const kind=r<B.prone?'prone':r<B.prone+B.resist?'resist':null;
@@ -76,7 +84,7 @@ function habitBent2772(p){
  }
  // Не вопреки уже случившемуся: у кого привычка уже сильная, «не моё» к ней не выпадает.
  if(p===s&&typeof habits78==='function'){const hs=habits78();for(const k of ['smoke','drink'])if(out[k]==='resist'&&(hs[k]?.strength||0)>=3)out[k]=null;}
- return p[key]=out;
+ return out;
 }
 // Новые люди: сколько детей — усреднённо по стране, childrenWish — из этого числа (прежний pick уже потрачен базой).
 enrichPerson=function(p,...args){
@@ -87,7 +95,7 @@ enrichPerson=function(p,...args){
    const k=kidsDraw2772(p,ccOf2772(p),p.age);
    p.childrenWish=k===0?'no':k==null?'later':'yes';
    p.kidsNew2772=1;
-   prefs2772(p).kids=k;
+   prefsOwn2772(p).kids=k;
   }
  }catch(e){console.error(e);}
  return out;
@@ -306,6 +314,7 @@ function ownKids2772(){return (s.people||[]).filter(p=>['Сын','Дочь','Р�
 function kidsDrift2772(p,t){
  if(typeof wantsOn2771!=='function'||!wantsOn2771())return;
  const x=prefs2772(p),age=p===s?s.age:p.age,id=p===s?'hero':p.id;
+ if(!p.prefs2772&&p!==s)return; // дрейф — у тех, чьё предпочтение уже хранится (новые люди, партнёр)
  if(age<18||age>55)return;
  if(t%12!==Math.floor(hp2772('kidsm|'+id)*12)%12)return;
  if(Number.isFinite(x.kidsSince)&&t-x.kidsSince<wantChange2771.gap)return;
@@ -325,11 +334,12 @@ function kidsDrift2772(p,t){
 }
 function prefsMonth2772(){
  const t=tick2772(),st=prefsState2772();
+ prefsOwn2772(s);bentOwn2772(s);
  petNew2772();
  kidsDrift2772(s,t);
  for(const p of s.people||[])if(p?.alive&&p.age>=18&&p.prefs2772)kidsDrift2772(p,t);
  const P=currentPartner();
- if(P&&P.alive&&!s.dead)kidsDrift2772(P,t);
+ if(P&&P.alive&&!s.dead)prefsOwn2772(P); // партнёр: предпочтение хранится — дальше меняется вместе с жизнью
  if(!traitsOn2772()||s.dead)return;
  const x=prefs2772(s);
  // Родилось столько, сколько хотелось, — настроение +3 один раз.
@@ -383,7 +393,7 @@ scenes2772.kidsTalk=function(q,p,T){
  const stub=has2772(s,'trait-04'),flex=has2772(s,'trait-09');
  const opts=[
   {label:fill2772(T.opts[0],Ya),hint:'Ваше желание меняется · напряжение −'+(flex?6:4)+(stub?' · настроение −2':''),fn:()=>{
-   prefs2772(s).kids=b;prefs2772(s).kidsSince=tick2772();rel(p,{strain:flex?-6:-4});if(stub)addMood2772(-2);ask.n=0;
+   prefsOwn2772(s).kids=b;prefsOwn2772(s).kidsSince=tick2772();rel(p,{strain:flex?-6:-4});if(stub)addMood2772(-2);ask.n=0;
    if(b===0&&s.threads)s.threads.playerChildren='no';
    setTimeout(()=>toast(fill2772(T.done,{p})),0);
   }},

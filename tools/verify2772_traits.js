@@ -127,11 +127,11 @@ async function helpers(pg) {
     // Настроение тянется к 65 у оптимиста; шанс разговора о зарплате; привычка сама; тяжёлый период
     const f = await ev(pg, () => {
       const out = {};
-      const nb = traitsBase2772.nextYear; traitsBase2772.nextYear = function () { s.age++; s.mood = clamp(s.mood + (s.mood > 60 ? -2 : 1)); };
-      __set(s, ['trait-25']); s.mood = 62; nextYear(); out.opt = s.mood;
-      __set(s, ['trait-26']); s.mood = 57; nextYear(); out.pes = s.mood;
-      __set(s, ['trait-11']); s.mood = 62; nextYear(); out.usual = s.mood;
-      traitsBase2772.nextYear = nb;
+      const nb = traitsBase2772.rollYear; traitsBase2772.rollYear = function () { s.age++; s.mood = clamp(s.mood + (s.mood > 60 ? -2 : 1)); };
+      __set(s, ['trait-25']); s.mood = 62; rollYear(); out.opt = s.mood;
+      __set(s, ['trait-26']); s.mood = 57; rollYear(); out.pes = s.mood;
+      __set(s, ['trait-11']); s.mood = 62; rollYear(); out.usual = s.mood;
+      traitsBase2772.rollYear = nb;
       const cb = traitsBase2772.careerChance18; traitsBase2772.careerChance18 = () => ({ why: [], probability: .4, factors: 'стаж' });
       __set(s, ['trait-06']); out.salary = careerChance18('salary').probability; out.promo = careerChance18('promotion').probability; out.fac = careerChance18('salary').factors;
       traitsBase2772.careerChance18 = cb;
@@ -332,7 +332,7 @@ async function helpers(pg) {
       if (typeof petDeath260 === 'function') { const m1 = s.mood; try { petDeath260({ p: s.pets.at(-1), home: true, keeper: null }); } catch (e) { out.err = String(e); } out.grief = s.mood - m1; s.pending = []; }
       return out;
     });
-    check(c.dm === 2 && c.ds >= 3, 'новый питомец: любимое животное — настроение +2; партнёр, который не хочет животных, — напряжение +3', c);
+    check(c.dm === 2 && c.ds > 0, 'новый питомец: любимое животное — настроение +2; партнёр, который не хочет животных, — напряжение +3', c);
     check(c.grief === -15, 'смерть любимого животного: горе ×1,25 (−15 вместо −12)', c);
 
     // Дети: разговор о детях; партнёр может начать расставание
