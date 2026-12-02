@@ -8,6 +8,7 @@
 // 276: OVER=0.5 — владельцу каждый месяц не хватает этой доли часов дела (как при перегрузке недели, time276.js): смены
 // владельца падают, но не ниже нижней границы bizFloor276; FLOOR=0 — без границы (как до решения владелицы).
 // 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
+// 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
 // Сценарий manager перегрузка не трогает: в игре дело с управляющим часов владельца не берёт (bizFloor276 = 1), а первый
 // год «сам + сотрудник» здесь — только проверка, по карману ли управляющий. С перегрузкой в этот год почти все дела
 // отсеивались бы, и в строке остались бы одни закрытые в первый год (маржа без продаж). Пропущенные дела — по сценариям.
@@ -44,6 +45,9 @@ async function bench(browser, country) {
   // 275.28: TYPES=culture253 — только эти виды; BYKIND=1 — строки по профилю 272 (театр и кинотеатр отдельно), а не по виду.
   if (process.env.TYPES) await pg.evaluate(v => { window.BENCH_TYPES = v.split(','); }, process.env.TYPES);
   if (process.env.BYKIND) await pg.evaluate(() => { window.BENCH_BYKIND = true; });
+  // 286: театр — REP286=auto: репертуар меняется сам, как у управляющего (выдохшийся спектакль — на замену, если на счёте
+  // хватает); без него владелец «сам» репертуар не трогает (спектакли стареют). Кинотеатр и другие виды это не меняет.
+  if (process.env.REP286) await pg.evaluate(v => { window.BENCH_REP286 = v; }, process.env.REP286);
   if (process.env.OVER) await pg.evaluate(([v, f]) => { window.BENCH_OVER = +v; window.BENCH_FLOOR = f !== '0'; }, [process.env.OVER, process.env.FLOOR || '1']);
   const res = await pg.evaluate(N => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -134,7 +138,7 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
   const all = [];
   for (const c of COUNTRIES) { const r = await bench(browser, c); if (r.errors.length) console.log(c, 'ошибки страницы:', r.errors.slice(0, 3)); all.push(...r.res.map(x => ({ ...x, country: c }))); }
   await browser.close();
-  console.log(process.env.BASE ? 'Модель 263–266 (без 272)' : 'Модель 272', '·', COUNTRIES.join(' '), '·', N, 'дел на сценарий, тип и страну' + (process.env.OVER ? ' · перегрузка: владельцу не хватает ' + Math.round(100 * process.env.OVER) + '% часов дела' + (process.env.FLOOR === '0' ? ', без нижней границы' : ', с нижней границей') : ''));
+  console.log(process.env.BASE ? 'Модель 263–266 (без 272)' : 'Модель 272', '·', COUNTRIES.join(' '), '·', N, 'дел на сценарий, тип и страну' + (process.env.REP286 ? ' · репертуар театра: ' + process.env.REP286 : '') + (process.env.OVER ? ' · перегрузка: владельцу не хватает ' + Math.round(100 * process.env.OVER) + '% часов дела' + (process.env.FLOOR === '0' ? ', без нижней границы' : ', с нижней границей') : ''));
   console.log('сценарий   тип       убыток 1-й год  закрыто за 5 лет  маржа медиана (25–75%)   владелец, средних зарплат в год: медиана (25–75%)');
   for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) for (const type of [...new Set(all.map(x => x.type))].concat('all')) {
     const g = all.filter(x => x.scName === sc && (type === 'all' || x.type === type) && !x.failed);
