@@ -40,10 +40,10 @@ const distanceText27543={
  callBusy:'Разговор уже в расписании',
  callHint:'Разговоры в ближайшие {M} мес. · {H} ч/нед.',
  replies:[
-  '{N}: вы написали. Ответ пришёл в тот же вечер.',
-  '{N}: вы написали. В ответ — длинное голосовое и фотография из окна.',
-  '{N}: вы написали. Переписка затянулась до ночи.',
-  '{N}: вы написали. Ответ короткий, но с тремя восклицательными знаками.'
+  '{N} <ответил|ответила> в тот же вечер.',
+  '{N} <прислал|прислала> длинное голосовое и фотографию из окна.',
+  'Вы переписывались до ночи.',
+  '{N} <ответил|ответила> коротко, но с тремя восклицательными знаками.'
  ],
  gone:'Человека больше нет',
  otherCity:'{N} живёт в другом городе',
@@ -92,7 +92,8 @@ function write27543(id){
  p.write27543=t;
  if(t-before>=3)p.bond=clamp((p.bond||0)+1);
  const list=distanceText27543.replies,k=typeof h2752==='function'?h2752('27543|write|'+p.id+'|'+t):0;
- toast(list[Math.floor(k*list.length)%list.length].replace('{N}',p.name));
+ // Имя — подлежащее в именительном (имена не склоняются), глагол — по полу человека.
+ toast(list[Math.floor(k*list.length)%list.length].replace('{N}',p.name).replace(/<([^|>]*)\|([^>]*)>/g,(_,m,f)=>p.gender==='f'?f:m));
  if(typeof closeModal==='function'&&$('#modal')?.open)closeModal();
  save();try{render();}catch(e){}
  return true;
