@@ -12,6 +12,15 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 
 async function page(browser) {
   const ctx = await browser.newContext();
+  // 275.44: зерно — размер семьи (familySizeRoll274) случаен: «у большинства есть братья или сёстры» без зерна иногда
+  // выходило 4 из 8. Таймеры берут случайные числа из своего потока (как verify27514), чтобы зерно не сбивалось.
+  await ctx.addInitScript(seed => {
+    const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    Math.random = gen(seed);
+    const side = gen(seed ^ 0x5bd1e995);
+    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
+    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function') window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; }
+  }, +(process.env.SEED || 2742));
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

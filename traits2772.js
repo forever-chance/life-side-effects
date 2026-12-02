@@ -42,7 +42,7 @@ function fill2772(text,o={}){
  return String(text)
   .replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>she2772()?f:m)
   .replace(/<([^|>]*)\|([^>]*)>/g,(_,m,f)=>fem?f:m)
-  .replace(/\{N\}/g,p?.name||'').replace(/\{R2\}/g,lc2772(o.R)).replace(/\{R\}/g,o.R??'')
+  .replace(/\{N\}/g,p?(typeof given27536==='function'?given27536(p):p.name)||p.name||'':'') /* 275.44: личное имя, как в мыслях 275.36 («Никита ждёт на кухне») */.replace(/\{R2\}/g,lc2772(o.R)).replace(/\{R\}/g,o.R??'')
   .replace(/\{X\}/g,o.X??'').replace(/\{Y\}/g,o.Y??'');
 }
 function txt2772(kind,field,o){return fill2772(sceneText2772[kind]?.[field]??'',o);}
@@ -445,17 +445,28 @@ if(traitsBase2772.incidentMonth56){
    const m=traitsOn2772()?trait2772(s,'incident'):1;
    if(z&&m>1&&last0!==tick2772()&&z.lastMonth===tick2772()&&(z.events?.length??0)===n0&&tick2772()-z.lastEvent>=6&&!z.events.some(q=>q.status==='offered')
     &&h2772('inc+|'+tick2772())<.015*(m-1)){
-    const q=traitsBase2772.createIncident56();
+    /* 275.44: лишнее происшествие — на своём генераторе (calm282): случайные числа игры не тратятся */
+    const q=typeof calm282==='function'?calm282(()=>traitsBase2772.createIncident56()):traitsBase2772.createIncident56();
     if(q&&!$('#modal').open&&!s.pending.length)incidentMenu56(q.id);
    }
   }catch(e){console.error(e);}
   return out;
  };
 }
+/* 275.44: происшествие, которого у осторожного не случилось, тратит те же случайные числа, что и случившееся (pick вида
+   и 18 бросков q.rolls, если до них дошло бы — те же проверки, что в начале createIncident56): поток игры как без черты. */
+function skipDraws2772(args){
+ try{
+  const z=incidents56(),pool=incidentPool56();let kind=args?.[0]??null;
+  if(kind==null)kind=pick(pool);
+  if(!pool.includes(kind)||z.events.some(q=>q.status==='offered')||kind==='petEscape'&&z.missing.some(m=>['searching','found'].includes(m.status))||s.clock.ticks-z.lastEvent<6)return;
+  for(let i=0;i<18;i++)Math.random();
+ }catch(e){}
+}
 if(traitsBase2772.createIncident56){
  createIncident56=function(...args){
   // Осторожный ×0,7, подозрительный ×0,6: часть происшествий месяца не случается.
-  if(inIncident2772&&traitsOn2772()){const m=trait2772(s,'incident');if(m<1&&h2772('inc-|'+tick2772())>=m)return null;}
+  if(inIncident2772&&traitsOn2772()){const m=trait2772(s,'incident');if(m<1&&h2772('inc-|'+tick2772())>=m){skipDraws2772(args);return null;}}
   return traitsBase2772.createIncident56.apply(this,args);
  };
 }
@@ -747,7 +758,8 @@ function sceneOpt2772(q,label,hint,fn,extra={}){
 function money2772(n){return typeof money==='function'?money(n):String(Math.round(n));}
 function openScene2772(q){
  const kind=String(q.type).replace(/2772$/,''),p=q.personId!=null?living(q.personId):null;
- const skip=()=>{s.pending.shift();save();if(s.pending.length)return resolvePending();render();};
+ /* 275.44: сцена устарела, а очередь пуста — время идёт, как после выбора (settleChoice), а не стоит без окна */
+ const skip=()=>{s.pending.shift();save();if(s.pending.length)return resolvePending();if(!$('#modal').open&&typeof settleChoice==='function'){window.__gateRestore277=1;try{settleChoice();}finally{window.__gateRestore277=0;}return;}render();};
  if(!s||!p||s.dead)return skip();
  const T=sceneText2772[kind];
  const build=scenes2772[kind];
@@ -925,6 +937,12 @@ function loans2772(){
  return st.loans.filter(l=>l.status==='open'&&tick2772()>=l.due&&living(l.pid));
 }
 function loanAmount2772(l){return typeof localAmount16==='function'&&l.cc&&l.cc!==s.country?localAmount16(l.amount,l.cc):l.amount;}
+function loanAgo2772(l){
+ const m=Math.max(0,tick2772()-(Number.isFinite(l.t)?l.t:tick2772()-12)),y=Math.floor(m/12);
+ if(m<12)return 'Недавно';
+ if(y===1)return m>=18?'Полтора года назад':'Год назад';
+ return (typeof yearsWord2771==='function'?yearsWord2771(y):years(y))+' назад';
+}
 function loanItem2772(l){
  const p=living(l.pid);if(!p)return null;
  return {ref:{kind:'loan2772',id:l.id},q:l,title:fill2772(sceneText2772.gift.loanTitle,{p}),note:sceneText2772.gift.loanNote,expires:Infinity};
@@ -932,14 +950,14 @@ function loanItem2772(l){
 function loanMenu2772(id){
  const l=(s.traits2772?.loans||[]).find(x=>x.id===id&&x.status==='open'),p=l&&living(l.pid);
  if(!l||!p)return toast(traitLines2772.loanClosed);
- const T=sceneText2772.gift,a=loanAmount2772(l),X=money2772(a),o={p,X};
+ const T=sceneText2772.gift,a=loanAmount2772(l),X=money2772(a),o={p,X,Y:loanAgo2772(l)}; /* 275.44: «Год назад» — по месяцу займа */
  const can=typeof expenseAvailable231==='function'?expenseAvailable231()>=a:s.cash>=a;
  show(fill2772(T.loanTitle,o),fill2772(T.loanText,o),[
   {label:T.loanOpts[0]+' · '+X,disabled:!can,hint:can?'':traitLines2772.loanShort,fn:()=>{
    if(l.status!=='open'||!spend231(a,'Долг · '+p.name,'loan2772:'+l.id))return;
    l.status='paid';rel(p,{trust:2});log(fill2772(T.loanRecord,o),fill2772(T.loanRecordText,o),'Семья');save();render();
   }},
-  {label:T.loanOpts[1],hint:traitLines2772.loanWait,fn:()=>{if(l.status!=='open')return;l.due=tick2772()+6;rel(p,{strain:2});save();render();}}
+  {label:T.loanOpts[1],hint:traitLines2772.loanWait,fn:()=>{if(l.status!=='open')return;l.due=Math.max(l.due,tick2772())+6/* 275.44: до срока — срок не раньше прежнего */;rel(p,{strain:2});save();render();}}
  ]);
 }
 decisionItems24=function(...args){
