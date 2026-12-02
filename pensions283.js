@@ -69,12 +69,12 @@ function st283(){
  if(typeof s==='undefined'||!s||!s.clock||!s.country)return null;
  let st=s.pension283;
  if(!st||st.v!==1)st=s.pension283=init283();
- st.rec??={};st.res??={};st.wt??=[];st.care??={};
+ st.rec??={};st.res??={};st.wt??=[];st.care??={};st.irr??={last:null,acc:0,rate:0};if(!Number.isFinite(st.idle))st.idle=0;
  return st;
 }
 // Старое сохранение, продолжение жизни: стаж и средняя — оценка, годы жизни в стране — по истории проживания.
 function init283(){
- const now=s.clock.ticks,ageM=heroAgeM283(),adultM=Math.max(0,ageM-216),st={v:1,rec:{},res:{},wt:[],care:{},job:null,claim:null,ret:null,widow:null,pt:null,est:false,estY:null,since:now,tick:null};
+ const now=s.clock.ticks,ageM=heroAgeM283(),adultM=Math.max(0,ageM-216),st={v:1,rec:{},res:{},wt:[],care:{},job:null,claim:null,ret:null,widow:null,pt:null,est:false,estY:null,since:now,tick:null,am:null,idle:s.job?0:3,irr:{last:null,acc:0,rate:0}};
  // Годы жизни в стране с 18 лет: по истории проживания (path16().residenceHistory), иначе — нынешняя страна.
  const from18=now-adultM,share={};
  try{
@@ -170,14 +170,19 @@ function pensionCalc283(o={}){
 // ---------- кто работает, учится, нуждается ----------
 
 // Работа есть (в том числе без права работать — trajectory16 убирает её на время расчёта месяца).
-function jobHeld283(){return !!s.job||(typeof financeWorkRestricted16!=='undefined'&&!!financeWorkRestricted16);}
-function paidJob283(){return !!s.job&&typeof permission16==='function'&&permission16(s.country,'work');}
+// Срочный договор кончился: в месяц конца fixes27530 уже не считает зарплату (строки, прогноз), contractEnd45 снимает
+// работу в начале месяца — для пенсий и пособий работы в этот месяц нет.
+function contractOver283(){try{return !!s.job&&typeof contractEnds27530==='function'&&!!contractEnds27530();}catch(e){return false;}}
+function jobHeld283(){return (!!s.job&&!contractOver283())||(typeof financeWorkRestricted16!=='undefined'&&!!financeWorkRestricted16);}
+function paidJob283(){return !!s.job&&!contractOver283()&&typeof permission16==='function'&&permission16(s.country,'work');}
+// Владелец действующего своего дела: месяцы — стаж, пособия по безработице нет (самозанятые не застрахованы — упрощение).
+function owner283(){try{return typeof ownedEnterprises168==='function'&&ownedEnterprises168().some(b=>b&&b.status==='active');}catch(e){return false;}}
 function studying283(){
  try{const t=path16()?.study;if(t&&t.status!=='paused')return true;}catch(e){}
  return !!(s.studyTrack&&!s.studyTrack.paused)||!!s.study;
 }
 // Нуждаемость: на счёте меньше полугода расходов страны.
-function needy283(){return fin283(s.cash)<cost283(s.country)/2;}
+function needy283(){const v=typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:s.cash;return fin283(v)<cost283(s.country)/2;}
 function partnerEarns283(){
  const p=typeof currentPartner==='function'?currentPartner():null;
  if(!p||!p.cohabit||p.country!==s.country)return false;
@@ -187,7 +192,25 @@ function partnerEarns283(){
 function retired283(){
  if(!s||s.dead||s.age<18)return false;
  const st=st283();if(!st)return false;
- return !!st.ret||(!jobHeld283()&&ageReached283());
+ return !!st.ret||retireDue283(st);
+}
+// Пенсия назначается сама (begin283): без работы, в пенсионный возраст страны — сразу, если возраст конца работы
+// (67 или позже) уже наступил, иначе после 3 месяцев подряд без работы и без пособия: месяц между работами в 55 лет в
+// Таиланде — не выход на пенсию. Раньше — кнопкой в «Пенсии и пособиях».
+function retireDue283(st){
+ if(st.ret||jobHeld283()||!ageReached283())return false;
+ if(heroAgeM283()>=workEndM283())return true;
+ return idleAt283(st)>=3;
+}
+// Месяцев подряд без работы и без пособия к началу нынешнего тика (st.idle — на конец месяца st.tick; между ними, в
+// прогнозе, — месяцы вне срока пособия).
+function idleAt283(st){
+ const t=s.clock.ticks,from=Number.isFinite(st.tick)?st.tick:t-1;let n=fin283(st.idle);
+ if(t-from>1){
+  const c=st.claim&&!st.claim.closed?st.claim:st.job&&!jobHeld283()?makeClaim283(st):null;
+  for(let u=from+1;u<t;u++)if(!(c&&!c.no&&u<=claimEnd283(c)))n++;
+ }
+ return n;
 }
 
 // ---------- пособие по безработице ----------
@@ -195,8 +218,10 @@ function retired283(){
 // Почему кончилась работа: по истории работ (path16().experience.employment) после последнего месяца с работой.
 function lossReason283(since){
  const e=employment283().filter(e=>e&&Number.isFinite(e.end)&&e.end>=since).at(-1);
- if(!e)return 'fired';
+ if(!e)return 'quit'; // 283 по проверке: без записи — ушли сами («Уволиться без нового места» записывает quit; переезды отсекает страна)
  if(e.type==='redundancy'||e.reason==='employment-ended')return 'fired';
+ // Ушли сами из-за того, что права работать нет (endJob2756('quit')) — как без права работать.
+ if(e.reason==='quit'&&s.workRight2756?.status==='ended'&&s.workRight2756.ended===e.end)return 'right';
  if(e.reason==='fixed-contract-ended')return 'contract';
  if(e.reason==='no-work-right2756')return 'right';
  if(e.reason==='retired283')return 'retired';
@@ -213,12 +238,13 @@ function worked283(st,from,to){return st.wt.filter(t=>t>=from&&t<to).length;}
 // Пособие по потерянной работе st.job (последний месяц с ней — st.job.tick): с месяца после него.
 function makeClaim283(st){
  const j=st.job,cc=j.cc,t=table283(cc),u=t?.ub,start=j.tick+1;
- const c={start,cc,sal:fin283(j.sal),title:j.title||'',reason:lossReason283(j.tick),months:0,wait:0,no:null};
+ const c={start,cc,sal:fin283(j.sal),title:j.title||'',reason:j.until!=null&&start>=j.until?'contract':lossReason283(j.tick),months:0,wait:0,pause:0,no:null};
  if(!u){c.no='none';return c;}
  const need=u.need||[0,12],win=worked283(st,start-need[1],start);
  if(c.reason==='right'){c.no='right';return c;}
  // Уехали в другую страну: пособие той страны там не платят (ubPay283), записи о нём не нужно.
  if(c.reason==='moved'||cc!==s.country){c.no='moved';return c;}
+ if(owner283()){c.no='business';return c;}
  if(win<need[0]){c.no='stazh';c.need=need;c.win=win;return c;}
  const winD=typeof u.dur==='object'&&u.dur.win?worked283(st,start-u.dur.win,start):win;
  const years=(eu283(cc)?euMonths283(st):fin283(st.rec[cc]?.p))/12;
@@ -237,19 +263,24 @@ function makeClaim283(st){
 // Пособие действует (сохранённое или по работе, потерянной с прошлого месяца).
 function claim283(){
  const st=st283();if(!st)return null;
- if(st.job&&!jobHeld283()&&!st.ret&&!ageReached283())return makeClaim283(st);
+ if(st.job&&!jobHeld283()&&!st.ret&&heroAgeM283()<workEndM283())return makeClaim283(st);
  return st.claim&&!st.claim.closed?st.claim:null;
 }
+// Номер месяца пособия на тике t: месяцы учёбы (c.pause) срок не тратят.
+function ubIndex283(c,t){return t-c.start-c.wait-fin283(c.pause);}
 function ubPay283(c,t){
  if(!c||c.no||c.cc!==s.country)return 0;
- const i=t-c.start-c.wait;if(i<0||i>=c.months)return 0;
+ return ubAmt283(c,ubIndex283(c,t));
+}
+function ubAmt283(c,i){
+ if(!c||c.no||i<0||i>=c.months)return 0;
  const W=wage283(c.cc)/12;let v;
  const pick=a=>Array.isArray(a)?(i<a[2]?a[0]:a[1]):a;
  if(c.flat!=null)v=pick(c.flat)*W;
  else{v=pick(c.rate)*c.sal/12;if(c.cap!=null)v=Math.min(v,c.cap*W);}
  return fin283(v);
 }
-function claimEnd283(c){return c.start+c.wait+c.months-1;} // последний месяц с пособием
+function claimEnd283(c){return c.start+c.wait+fin283(c.pause)+c.months-1;} // последний месяц с пособием
 
 // ---------- вдовья пенсия ----------
 
@@ -276,7 +307,7 @@ function widow283(){
  if(!s||s.dead||s.age<18)return 0;
  const st=st283(),w=st?widowInfo283(st):null;if(!w||!(w.amt>0))return 0;
  if(w.until!=null&&s.clock.ticks>w.until)return 0;
- if(currentPartner()?.married)return 0;
+ if(w.stop!=null||currentPartner()?.married)return 0; // новый брак: и после развода не возобновляется
  return fin283(w.amt*fx283(w.cc,s.country));
 }
 
@@ -293,11 +324,11 @@ function ben283(){
  if(retired283()){z.calc=pensionCalc283();z.pension=z.calc.amount;}
  else if(!jobHeld283()){
   const c=claim283();
-  if(c&&!studying283()){z.ub=ubPay283(c,t);if(z.ub>0)z.claim=c;}
+  if(c&&!studying283()&&!owner283()){z.ub=ubPay283(c,t);if(z.ub>0)z.claim=c;}
  }
  // Социальная помощь доплачивает до своего уровня: без работы, не на учёбе, нуждаемость, нет партнёра с доходом.
  const tb=table283(s.country);
- if(tb&&tb.assist>0&&!jobHeld283()&&s.age>=(tb.aMin||18)&&!studying283()&&needy283()&&!partnerEarns283()){
+ if(tb&&tb.assist>0&&!jobHeld283()&&!owner283()&&s.age>=(tb.aMin||18)&&!studying283()&&needy283()&&!partnerEarns283()){
   const A=tb.assist*cost283(s.country)/12;
   const rent=typeof rentOut27514==='function'?fin283(rentOut27514()):0;
   z.assist=Math.max(0,A-z.pension-z.ub-z.widow-rent);
@@ -323,7 +354,7 @@ function bankPension283(){
 function yearsWord283(m){const y=Math.floor(m/12+1e-9);return y>0?years(y):'меньше года';}
 function xWord283(x){return (Math.round(x*10)/10).toLocaleString('ru-RU')+' средней зарплаты страны';}
 function claimText283(c){
- const W=wage283(c.cc)/12,first=ubPay283(c,c.start+c.wait);
+ const W=wage283(c.cc)/12,first=ubAmt283(c,0);
  const parts=[money(first)+' в месяц '+untilMonth273(claimEnd283(c))];
  if(c.flat==null){
   const r=Array.isArray(c.rate)?c.rate[0]:c.rate,capped=c.cap!=null&&r*c.sal/12>c.cap*W+.5;
@@ -354,12 +385,23 @@ function pensionText283(c){
  if(st?.est)parts.push(estText283(st));
  return parts.join(' ');
 }
+// Пособие по работе, которой с прошлого месяца нет (st.job): назначить и записать — с первого месяца пособия.
+function startClaim283(st){
+ const c=makeClaim283(st);st.claim=c;st.job=null;
+ const W=c.cc;
+ if(!c.no&&studying283())log('Без пособия по безработице','Пока учитесь, пособия по безработице нет. Когда учёба закончится или встанет на паузу — '+money(ubAmt283(c,0))+' в месяц, '+c.months+' мес.','Работа',true);
+ else if(!c.no)log('Пособие по безработице',claimText283(c),'Работа',true);
+ else if(c.no==='quit')log('Без пособия по безработице',inCountry27536(W).replace(/^./,ch=>ch.toUpperCase())+' тому, кто ушёл с работы сам, пособие не платят. '+assistLine283('Остаётся'),'Работа',true);
+ else if(c.no==='stazh')log('Без пособия по безработице','Для пособия нужно '+c.need[0]+' мес. работы за последние '+c.need[1]+', у вас '+c.win+'. '+assistLine283('Остаётся'),'Работа',true);
+ return c;
+}
 // В начале месяца — до расчёта: назначить пенсию, пособие и вдовью пенсию, которые уже действуют (их суммы считают
 // те же функции, что строки «Финансов» и прогноз), и записать об этом.
 function begin283(st){
- const t=s.clock.ticks;
- // Работа кончается сама, если пенсионный возраст страны не целый (67 лет и 3 мес.): в день рождения game.js её не снял.
- if(s.job&&workEndReached283()){
+ const t=s.clock.ticks,am=heroAgeM283(),endM=workEndM283(),prev=Number.isFinite(st.am)?st.am:am-1;
+ // Работа кончается сама в месяц, когда возраст конца работы перейдён (67 лет и 3 мес. — в день рождения game.js её не
+ // снял). Кто работает и после — новая работа в 70 лет, работа из старого сохранения в 68, — её не теряет.
+ if(s.job&&prev<endM&&am>=endM){
   const j=s.job;
   try{path16().experience.employment.push({title:j.title,profession:j.professionId||null,end:t,reason:'retired283'});}catch(e){}
   s.flags.lastSalary=j.salary;s.flags.lastSalaryCountry=s.country;s.job=null;s.workHours=null;
@@ -370,18 +412,14 @@ function begin283(st){
   const p=s.people.find(q=>q.id===st.pt.id);
   if(p&&!p.alive&&!(st.widow&&st.widow.id===p.id))widowStart283(st,p);
  }
- if(!jobHeld283()&&!st.ret&&ageReached283()){
-  st.ret={tick:t,cut:0,ageM:heroAgeM283()};
+ // Работа кончилась до возраста конца работы — пособие, если положено (и в пенсионный возраст страны, если он раньше).
+ if(st.job&&!jobHeld283()&&!st.ret&&am<endM)startClaim283(st);
+ if(retireDue283(st)){
+  st.ret={tick:t,cut:0,ageM:am};
   st.job=null;if(st.claim)st.claim.closed=t;
   const c=pensionCalc283();
   if(c.amount>=.5)log('Пенсия назначена',pensionText283(c),'Пенсия',true);
   else log('Пенсии нет','Стажа '+inCountry27536(s.country)+' не хватает на пенсию'+(table283(s.country)?.need?': нужно '+years(Math.ceil(bySex283(table283(s.country).need)))+', у вас '+yearsWord283(c.months):'')+'. '+assistLine283('Остаётся'),'Пенсия',true);
- }
- if(st.job&&!jobHeld283()&&!st.ret){
-  const c=makeClaim283(st);st.claim=c;st.job=null;
-  if(!c.no)log('Пособие по безработице',claimText283(c),'Работа',true);
-  else if(c.no==='quit')log('Без пособия по безработице',inCountry27536(c.cc).replace(/^./,ch=>ch.toUpperCase())+' тому, кто ушёл с работы сам, пособие не платят. '+assistLine283('Остаётся'),'Работа',true);
-  else if(c.no==='stazh')log('Без пособия по безработице','Для пособия нужно '+c.need[0]+' мес. работы за последние '+c.need[1]+', у вас '+c.win+'. '+assistLine283('Остаётся'),'Работа',true);
  }
  const c=st.claim;
  if(c&&!c.no&&!c.closed&&!c.ended&&c.months>0&&t>claimEnd283(c)){
@@ -389,19 +427,37 @@ function begin283(st){
   if(c.cc===s.country)log('Пособие закончилось','Пособие по безработице больше не платят. '+assistLine283(),'Работа',true);
  }
 }
+// Своё дело и гонорары за месяц: выплаты владельцу и гонорары из базы налога 266 (taxes266) — скользящее среднее, как
+// у образа жизни 282 (каждый месяц 1/12 нового); итоги года обнуляют базу — до обнуления в накопленное (rollYear ниже),
+// закрытие дела — разовое, в среднее не идёт.
+function irrNow283(){try{if(typeof tax266!=='function')return 0;const x=tax266();return fin283(x.business)+fin283(x.creative);}catch(e){return 0;}}
+function irrPending283(st){const now=irrNow283(),I=st.irr;return {now,add:fin283(I.acc)+(I.last==null?0:Math.max(0,now-I.last))};}
 // После расчёта месяца: стаж, годы в стране, последняя работа, супруг.
 function end283(st){
- const t=s.clock.ticks,cc=s.country;
+ const t=s.clock.ticks,cc=s.country,r=()=>st.rec[cc]??={m:0,p:0,x:0};
+ // Работа кончилась внутри месяца (после begin283): пособие — с этого месяца, запись — в этот же месяц.
+ if(st.job&&!jobHeld283()&&!st.ret&&st.job.tick<t&&heroAgeM283()<workEndM283())startClaim283(st);
+ const pend=irrPending283(st),I=st.irr;
+ I.rate=fin283(I.rate)*11/12+pend.add/12;I.acc=0;I.last=pend.now;
+ const own=owner283(),irrOn=own||pend.add>0;
  if(paidJob283()){
-  const r=st.rec[cc]??={m:0,p:0,x:0};
-  r.m++;r.p++;r.x+=fin283(s.job.salary)/Math.max(1,wage283(cc));
+  const R=r();R.m++;R.p++;R.x+=fin283(s.job.salary)/Math.max(1,wage283(cc));
   st.wt.push(t);
-  st.job={sal:fin283(s.job.salary),cc,tick:t,title:s.job.title||''};
+  const q=s.job.contract45;
+  st.job={sal:fin283(s.job.salary),cc,tick:t,title:s.job.title||'',until:q?.type==='fixed'&&Number.isFinite(q.until)?q.until:null};
   if(st.claim&&!st.claim.closed)st.claim.closed=t;
+  st.idle=0;
+ }else if(irrOn&&!jobHeld283()){
+  // Своё дело (действующее) или гонорар в этом месяце — месяц стажа; заработок — среднее выплат и гонораров.
+  const R=r();R.m++;R.p++;R.x+=fin283(I.rate)*12/Math.max(1,wage283(cc));
+  st.idle=0;
  }else if(!jobHeld283()&&!st.ret){
-  // Месяц с пособием — стаж (без заработка). Месяц без работы с маленьким ребёнком — там, где страна засчитывает.
-  const c=st.claim,r=()=>st.rec[cc]??={m:0,p:0,x:0};
-  if(c&&!c.no&&!c.closed&&ubPay283(c,t)>0&&!studying283())r().m++;
+  // Месяц с пособием — стаж (без заработка); месяц учёбы срок пособия не тратит. Месяц без работы с маленьким
+  // ребёнком — стаж там, где страна засчитывает.
+  const c=st.claim,on=!!(c&&!c.no&&!c.closed&&c.cc===cc&&t<=claimEnd283(c));
+  const i=on?ubIndex283(c,t):-1;
+  if(on&&studying283()&&i>=0&&i<c.months)c.pause=fin283(c.pause)+1;
+  else if(on&&ubAmt283(c,i)>0)r().m++;
   else{
    const tb=table283(cc),limit=fin283(tb?.care);
    if(limit>0&&typeof ownChild53==='function'){
@@ -409,12 +465,34 @@ function end283(st){
     if(kid){st.care[kid.id]=fin283(st.care[kid.id])+1;r().m++;}
    }
   }
+  st.idle=on?0:fin283(st.idle)+1;
  }
  st.res[cc]=fin283(st.res[cc])+1;
  st.wt=st.wt.filter(x=>x>t-72);
  const p=currentPartner();
  st.pt=p?{id:p.id,married:!!p.married}:null;
+ // Новый брак прекращает вдовью пенсию навсегда.
+ if(st.widow&&st.widow.stop==null&&p?.married&&p.id!==st.widow.id)st.widow.stop=t;
+ st.am=heroAgeM283();
  st.tick=t;
+}
+// Итоги года обнуляют базу налога: что пришло до обнуления — в накопленное за месяц. Закрытие дела — не заработок.
+if(typeof rollYear==='function'){
+ const rollBase283=rollYear;
+ rollYear=function(...args){
+  let st=null;try{st=s&&!s.dead&&s.pension283?.v===1?s.pension283:null;if(st){st.irr??={last:null,acc:0,rate:0};const p=irrPending283(st);st.irr.acc=p.add;st.irr.last=p.now;}}catch(e){console.error(e);}
+  const out=rollBase283.apply(this,args);
+  try{if(st&&s?.pension283===st)st.irr.last=irrNow283();}catch(e){console.error(e);}
+  return out;
+ };
+}
+if(typeof closeEnterprise152==='function'){
+ const closeBase283=closeEnterprise152;
+ closeEnterprise152=function(...args){
+  let st=null,p=null;try{st=s&&!s.dead&&s.pension283?.v===1?s.pension283:null;if(st){st.irr??={last:null,acc:0,rate:0};p=irrPending283(st);}}catch(e){console.error(e);}
+  try{return closeBase283.apply(this,args);}
+  finally{try{if(st&&p&&s?.pension283===st){st.irr.acc=p.add;st.irr.last=irrNow283();}}catch(e){console.error(e);}}
+ };
 }
 // Вдовья пенсия по умершему супругу p, без записи; null — не положена.
 function widowCalc283(p){
@@ -484,23 +562,34 @@ if(pensions283Base.at27514)at27514=function(k,fn,...rest){
  const base=pensions283Base.at27514;
  let st=null;
  try{if(s&&!s.dead){st=st283();}}catch(e){console.error(e);}
- if(!st||aug283||!(k>1)||s.age<18)return base.call(this,k,typeof fn==='function'?function(){if(s.job&&s.age>=18&&workEndReached283())s.job=null;return fn.apply(this,arguments);}:fn,...rest);
- const cc=s.country,sal=paidJob283()?fin283(s.job.salary):0;let w=0;
- // Работа кончается в начале месяца, в котором исполнился возраст конца работы (begin283); база снимает её только в
- // день рождения — снимаем здесь (база вернёт s.job после расчёта).
- const end=f=>function(){if(s.job&&workEndReached283())s.job=null;return f.apply(this,arguments);};
+ // Работа кончается в месяц, когда возраст конца работы перейдён внутри прогноза (begin283); база снимает её только в
+ // день рождения. Перейдён раньше (работает в 70 лет) — работа остаётся.
+ const am0=st&&s.age>=18?heroAgeM283():Infinity;
+ const end=f=>typeof f!=='function'?f:function(){if(s.job&&am0<workEndM283()&&heroAgeM283()>=workEndM283())s.job=null;return f.apply(this,arguments);};
+ if(!st||aug283||!(k>1)||s.age<18)return base.call(this,k,end(fn),...rest);
+ const cc=s.country,T=s.clock.ticks,sal=paidJob283()?fin283(s.job.salary):0,ws=[];
+ // Месяцы работы до месяца k (срочный договор и конец работы по возрасту — внутри прогноза).
  aug283++;
- try{if(sal>0)for(let j=1;j<k;j++)if(base.call(this,j,end(()=>paidJob283())))w++;}finally{aug283--;}
- const had=Object.prototype.hasOwnProperty.call(st.rec,cc),keep=had?{...st.rec[cc]}:null,hadRes=Object.prototype.hasOwnProperty.call(st.res,cc),res0=st.res[cc];
+ try{if(sal>0)for(let j=1;j<k;j++)if(base.call(this,j,end(()=>paidJob283())))ws.push(T+j);}finally{aug283--;}
+ const w=ws.length,had=Object.prototype.hasOwnProperty.call(st.rec,cc),keep=had?{...st.rec[cc]}:null,hadRes=Object.prototype.hasOwnProperty.call(st.res,cc),res0=st.res[cc];
+ const keepSt={wt:st.wt,job:st.job,idle:st.idle,tick:st.tick};
  aug283++;
  try{
-  if(w>0){const R=st.rec[cc]??={m:0,p:0,x:0};R.m+=w;R.p+=w;R.x+=w*sal/Math.max(1,wage283(cc));}
+  if(w>0){
+   // То, что накопит end283 до месяца k: стаж, окно работы для пособия, последняя работа (с неё — пособие после конца
+   // срочного договора), месяцы без работы — с последнего рабочего.
+   const R=st.rec[cc]??={m:0,p:0,x:0};R.m+=w;R.p+=w;R.x+=w*sal/Math.max(1,wage283(cc));
+   const q=s.job.contract45;
+   st.wt=[...st.wt,...ws];st.job={sal,cc,tick:ws[w-1],title:s.job.title||'',until:q?.type==='fixed'&&Number.isFinite(q.until)?q.until:null};
+   st.idle=0;st.tick=ws[w-1];
+  }
   st.res[cc]=fin283(res0)+(k-1);
   return base.call(this,k,end(fn),...rest);
  }finally{
   aug283--;
   if(had)st.rec[cc]=keep;else delete st.rec[cc];
   if(hadRes)st.res[cc]=res0;else delete st.res[cc];
+  st.wt=keepSt.wt;st.job=keepSt.job;st.idle=keepSt.idle;st.tick=keepSt.tick;
  }
 };
 // monthlyBudget: вдовья пенсия (доход героя — own27514 в fixes27514). На тике, который спишет месяц.
@@ -524,7 +613,7 @@ if(pensions283Base.forecast27514)forecast27514=function(n=6,...rest){
   const kind=()=>{const b=ben283();return {p:b.pension>=.5,u:b.ub>=.5,a:b.assist>=.5};};
   let prev=kind(),said=out.some(r=>r.notes?.includes('пенсия'));
   for(const row of out){
-   const k=at27514(row.k,kind);
+   const k=at27514(row.k,kind,row.k>1?out[row.k-2].cash:s.cash);
    if(k.p&&!prev.p&&!said){row.notes.push('пенсия');said=true;}
    if(prev.u&&!k.u)row.notes.push('пособие закончится');
    if(k.a&&!prev.a)row.notes.push('социальная помощь');
@@ -559,7 +648,7 @@ if(pensions283Base.month282)month282=function(L,level,from,...rest){
 // работает, или пенсионный возраст страны; на пенсии — прежняя доля.
 if(typeof lifestyleAge282==='object')try{
  Object.defineProperty(lifestyleAge282,'retire',{configurable:true,enumerable:true,get(){
-  try{if(!s||!s.clock)return 67;if(retired283())return 0;return s.job?workEndAge283():heroRetire283();}catch(e){return 67;}
+  try{if(!s||!s.clock)return 67;if(retired283())return 0;return s.job||ageReached283()?workEndAge283():heroRetire283();}catch(e){return 67;}
  }});
 }catch(e){console.error(e);}
 
@@ -672,9 +761,9 @@ if(pensions283Base.financeBuild2734)financeBuild2734=function(ctx,...rest){
   const b=ben283(),row=card.rows?.find(x=>x.label==='Приходит');
   if(row&&!paidJob283()&&typeof row.note==='string'){
    const what=[b.pension>=.5?'пенсия':'',b.ub>=.5?'пособие по безработице':'',b.assist>=.5?'социальная помощь':'',b.widow>=.5?'вдовья пенсия':''].filter(Boolean);
-   const rest=row.note.split(' · ').filter(x=>x&&x!=='пенсия'&&x!=='пособие');
+   const rest=row.note.split(' · ').filter(x=>x&&x!=='пенсия'&&x!=='пособие'&&!what.includes(x));
    row.note=[...what,...rest].join(' · ');
-  }else if(row&&b.widow>=.5&&typeof row.note==='string')row.note=[row.note,'вдовья пенсия'].filter(Boolean).join(' · ');
+  }
   card.more=card.more||[];
   card.more.push({title:'Пенсия',text:retired283()?(b.pension>=.5?'Пенсия — '+money(b.pension)+' в месяц.':'Пенсии нет: стажа не хватило.')+' Подробнее — «Пенсия и пособия».':
    'Пенсия '+inCountry27536(s.country)+' — '+ageText283(heroRetire283())+'. По нынешнему стажу — около '+money(pensionCalc283({early:false}).amount)+' в месяц (стаж '+yearsWord283(pensionCalc283({early:false}).months)+' из '+Math.round(table283(s.country)?.full||40)+'). Подробнее и досрочный выход — «Пенсия и пособия».'});
@@ -696,11 +785,12 @@ function npcCareer283(st,R){
   const x=Math.max(.3,Math.min(4,x0>0?x0:pr/.38));
   if(m>0){st.rec[s.country]={m,p:m,x:m*x};st.est=true;st.estY=s.year;}
  }
- if(pr>0&&!s.job&&!st.ret&&ageReached283())st.ret={tick:s.clock.ticks,cut:0,old:true,legacy:{amt:wage283(s.country)*pr/12,cc:s.country}};
 }
 if(pensions283Base.transformLife274)transformLife274=function(F,O,R,...rest){
  const out=pensions283Base.transformLife274.call(this,F,O,R,...rest);
- try{if(s){s.pension283=null;const st=st283();if(st)npcCareer283(st,R);}}catch(e){console.error(e);}
+ // Прежняя пенсия «0,38» (ret.legacy) — только у старого сохранения: новый герой получает пенсию по правилам 283 со стажем
+ // из своей прежней жизни (npcCareer283); назначит её begin283 со своей записью.
+ try{if(s){s.pension283=null;const st=st283();if(st){st.ret=null;npcCareer283(st,R);}}}catch(e){console.error(e);}
  return out;
 };
 if(pensions283Base.loadCharacter)loadCharacter=function(...args){

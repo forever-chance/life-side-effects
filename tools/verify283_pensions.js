@@ -207,11 +207,12 @@ function helpers() {
       try {
         // Работает в 66, день рождения через 2 месяца: работа кончается в 67, со следующего месяца — пенсия.
         __adult({ salary: 1.5, age: 66, cashK: 6, rec: { de: { m: 480, p: 480, x: 720 } } }); s.birthMonth = (s.clock.month + 2) % 12;
-        Math.random = (r0 => () => .5 + .49 * r0())(rand);
+        Math.random = () => .9999; // случайные события (просьбы о деньгах, подарки) прогноз не видит
         const F = forecast27514(6), fact = [], inc = [];
         for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); inc.push(Math.round(ben283().pension)); }
         out.retire = { F: F.map(f => f.cash), fact, notes: F.map(f => f.notes.join(',')), inc, job: !!s.job, ret: s.pension283.ret, want: pensionCalc283().amount, log: __logs(20).find(x => /^Пенсия назначена/.test(x)) || '', age: s.age };
         out.retire.line = __plan().inc.own;
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
         // Банк: пенсия — да, пособие — нет.
         out.bank = { pension: mortgageIncome2759().parts.find(p => p.key === 'pension')?.amount || 0 };
         __adult({ salary: 1.2, age: 40 }); __month(); __fire(); __month(); out.bank.ub = ben283().ub; out.bank.parts = mortgageIncome2759().parts.map(p => p.key);
@@ -356,6 +357,153 @@ function helpers() {
       check(r.found && /пенсия с 67 лет/.test(r.hint), '«Финансы»: кнопка «Пенсия и пособия» с возрастом и суммой', r);
       check(r.title === 'Пенсия и пособия' && /Пенсия в Германии — с 67 лет\./.test(r.text) && /стаж 30 лет из 45/.test(r.text) && /Досрочно — с 63 лет/.test(r.text) && r.opts.some(([l, d]) => /^Выйти на пенсию/.test(l) && d), 'окно: возраст, примерная сумма, стаж N из M, досрочный выход (кнопка серая — рано)', r);
       check(!r.hscroll, 'телефон: без горизонтальной прокрутки');
+    }
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 8. По проверке: конец работы по возрасту, «Уволиться без нового места», «Приходит», учёба, прогноз ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de' });
+    const r = await pg.evaluate(() => {
+      if (!__has()) return null;
+      const rand = Math.random, out = {};
+      try {
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
+        // Работа в 70 лет (новая) и в 68 (старое сохранение) — не снимается ни месяцем, ни прогнозом.
+        __adult({ age: 70, salary: 1 }); const F70 = forecast27514(6).map(f => f.inc); for (let k = 0; k < 3; k++) __month();
+        out.w70 = { job: !!s.job, label: __plan().labels[0], F: F70, ret: s.pension283.ret };
+        __adult({ age: 68, salary: 1 }); delete s.pension283; st283(); for (let k = 0; k < 2; k++) __month(); out.w68 = { job: !!s.job, ret: s.pension283.ret };
+        // Нидерланды 2030: конец работы в 67 лет и 3 мес. — в тот месяц, когда он перейдён.
+        s.country = 'nl'; activateHome(); moveHome('rent', residenceCity(), 'center'); __close();
+        __adult({ age: 67, salary: 1, cashK: 6, rec: { nl: { m: 480, p: 480, x: 480 } } }); s.year = 2030; s.birthMonth = (s.clock.month + 12 - 1) % 12;
+        const am = []; for (let k = 0; k < 4; k++) { const a0 = heroAgeM283(); __month(); am.push([a0, !!s.job]); } /* возраст на расчёте месяца */ out.nl = { am, end: workEndM283(), ret: !!s.pension283.ret };
+        s.country = 'de'; activateHome(); moveHome('rent', residenceCity(), 'center'); __close();
+        // Учёба: пока учитесь — пособия нет, срок не тратится; запись «Пока учитесь…».
+        __adult({ salary: 1.2 }); __month(); __fire(); s.study = { left: 2, fee: 0 }; __month(); __month(); __month();
+        const cl = s.pension283.claim; out.study = { pause: cl.pause, months: cl.months, ub: ben283().ub, logs: __logs(12).filter(x => /пособи/i.test(x)) };
+        s.study = null; __month(); out.study.after = { ub: ben283().ub, i: ubIndex283(cl, s.clock.ticks) };
+        // Прогноз = факт: случайные события (подарки, наследство) прогноз не видит — на время двух проверок их нет.
+        const rnd0 = Math.random; Math.random = () => .9999;
+        // Прогноз = факт: нуждаемость по будущему остатку (без работы, деньги кончаются — социальная помощь).
+        __adult({ age: 40, job: false, cashK: 3 }); __month(); const P = __plan(), out0 = -P.left;
+        s.cash = c().cost / 2 + out0 * 1.5; const F1 = forecast27514(6), f1 = [], a1 = [];
+        for (let k = 0; k < 6; k++) { __month(); f1.push(s.cash); a1.push(Math.round(ben283().assist)); }
+        out.needy = { F: F1.map(f => f.cash), fact: f1, assist: a1, notes: F1.map(f => f.notes.join(',')) };
+        // Прогноз = факт: срочный договор кончается внутри прогноза — пособие с месяца конца, запись в тот же месяц, месяц — стаж.
+        __adult({ age: 40, salary: 1.2, cashK: 3 }); __month(); const T = s.clock.ticks;
+        s.job.contract45 = { type: 'fixed', until: T + 3, started: T - 30 };
+        const F2 = forecast27514(6), f2 = [], u2 = [], m2 = [];
+        let logTick = null; for (let k = 0; k < 6; k++) { __month(); f2.push(s.cash); u2.push([s.clock.ticks, Math.round(ben283().ub), !!s.job]); m2.push(s.pension283.rec.de?.m); if (logTick == null && s.log.some(x => x.title === 'Пособие по безработице')) logTick = s.clock.ticks; }
+        const e = s.log.find(x => x.title === 'Пособие по безработице');
+        out.contract = { F: F2.map(f => f.cash), fact: f2, ub: u2, m: m2, until: T + 3, logTick, log: e ? e.text : '', claim: s.pension283.claim, notes: F2.map(f => f.notes.join(',')) };
+        Math.random = rnd0;
+        // «Приходит»: виды дохода не повторяются (пенсия и вдовья).
+        __adult({ age: 70, job: false, cashK: .2, rec: { de: { m: 300, p: 300, x: 240 } } });
+        const w = person('Партнер', 72, 'f', s.country); s.people.push(w); enrichPerson(w); s.people.pop(); w.role = 'Партнер'; w.cohabit = true; w.married = true; w.city18 = residenceCity(); w.aging58 = { retired: true, pensionRatio: .4 }; w.privateCash = 0; s.people.push(w);
+        family54().agreements[w.id] = householdDefault54(w); __month(); w.alive = false; w.died54 = s.clock.ticks; __month();
+        out.inc = financeBuild2734({}).rows.find(x => x.label === 'Приходит')?.note || '';
+        // Вдовья: новый брак — перестают; развод во втором браке — не возобновляется.
+        const q = person('Партнер', 70, 'm', s.country); q.role = 'Партнер'; q.married = true; q.cohabit = false; s.people.push(q); __month();
+        q.role = 'Бывший партнер'; q.married = false; out.widowAfter = { stop: s.pension283.widow?.stop, v: widow283() };
+        // Ушёл, потому что права работать нет (endJob2756('quit')) — пособия нет.
+        if (typeof endJob2756 === 'function') { __adult({ salary: 1.2 }); __month(); s.workRight2756 = { status: 'held', since: s.clock.ticks }; endJob2756('quit'); __month(); out.right = { no: s.pension283.claim?.no, ub: ben283().ub }; }
+      } finally { Math.random = rand; }
+      return out;
+    });
+    if (!r) check(false, 'по проверке: нет pensions283.js');
+    else {
+      check(r.w70.job && r.w70.label === 'Зарплата' && !r.w70.ret && r.w70.F.every(v => v > 0) && r.w68.job && !r.w68.ret, 'работа в 70 лет и в 68 (старое сохранение) не снимается ни месяцем, ни прогнозом', { w70: r.w70, w68: r.w68 });
+      const off = r.nl.am.find(x => !x[1]);
+      check(off && off[0] === r.nl.end && r.nl.am.filter(x => x[0] < r.nl.end).every(x => x[1]) && r.nl.ret, 'Нидерланды 2030: работа кончается в 67 лет и 3 мес. — в месяц, когда порог перейдён', r.nl);
+      check(r.study.pause === 3 && r.study.ub === 0 && r.study.logs.some(x => /^Без пособия по безработице \| Пока учитесь, пособия по безработице нет/.test(x)) && !r.study.logs.some(x => /^Пособие по безработице \|/.test(x)) && r.study.after.ub > 0 && r.study.after.i === 0,
+        'учёба: пособия нет, срок не тратится (пауза 3 мес.), запись «Пока учитесь…»; после учёбы — первый месяц пособия', r.study);
+      const d1 = r.needy.F.map((v, i) => Math.round(v - r.needy.fact[i]));
+      check(d1.every(x => Math.abs(x) <= 2) && r.needy.assist.some(a => a > 0) && r.needy.assist[0] === 0, 'прогноз = факт: социальная помощь по будущему остатку (разница ' + d1.join(', ') + ')', r.needy);
+      const d2 = r.contract.F.map((v, i) => Math.round(v - r.contract.fact[i])), C = r.contract, first = C.ub.find(x => x[1] > 0);
+      check(d2.every(x => Math.abs(x) <= 2) && first && first[0] === C.until && C.logTick === C.until && C.claim && C.claim.start === C.until && /в месяц до конца/.test(C.log), 'прогноз = факт через конец срочного договора; пособие с месяца конца (разница ' + d2.join(', ') + ')', C);
+      const mi = C.ub.findIndex(x => x[0] === C.until);
+      check(mi > 0 && C.m[mi] === C.m[mi - 1] + 1, 'месяц конца срочного договора с пособием — стаж', C.m);
+      const parts = r.inc.split(' · ');
+      check(parts.length === new Set(parts).size && parts.includes('пенсия') && parts.includes('вдовья пенсия'), '«Приходит»: виды дохода не повторяются (' + r.inc + ')', r.inc);
+      check(r.widowAfter.stop != null && r.widowAfter.v === 0, 'вдовья: после нового брака и развода не возобновляется', r.widowAfter);
+      if (r.right) check(r.right.no === 'right' && r.right.ub === 0, 'ушёл без права работать (endJob2756) — пособия нет', r.right);
+    }
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 9. По проверке: Испания — «Уволиться без нового места», своё дело, продолжение за пожилую ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'es' });
+    const r = await pg.evaluate(async () => {
+      if (!__has()) return null;
+      const rand = Math.random, out = {}, wait = () => new Promise(r => setTimeout(r, 30));
+      try {
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
+        // «Уволиться без нового места» (game.js work()): пособия нет.
+        __adult({ salary: 1.2 }); __month(); __close(); s.flags.actions = 99; work(); await wait();
+        const b0 = [...$('#modal').querySelectorAll('.options button, button')].find(x => /Вакансии, повышение или увольнение/.test(x.textContent)); if (b0) { b0.click(); await wait(); }
+        const b = [...$('#modal').querySelectorAll('.options button, button')].find(x => /Уволиться без нового места/.test(x.textContent));
+        out.quit = { found: !!b }; if (b) { b.click(); await wait(); }
+        __close(); __month(); out.quit = { ...out.quit, job: !!s.job, reason: path16().experience.employment.at(-1)?.reason, no: s.pension283.claim?.no, ub: ben283().ub };
+        // Своё дело: месяцы — стаж, пособия владельцу нет; 30 лет стажа — пенсия по стажу.
+        __adult({ age: 45, salary: 1, cashK: 50 }); __month(); __fire();
+        const ok = startEnterprise152('services', 'Салон', 'hair'); s.pending = []; __close();
+        const m0 = s.pension283.rec.es?.m || 0; for (let k = 0; k < 4; k++) { __month(); s.pending = []; }
+        out.biz = { ok, owner: owner283(), m: (s.pension283.rec.es?.m || 0) - m0, no: s.pension283.claim?.no, ub: ben283().ub };
+        __adult({ age: 66, job: false, cashK: 50, rec: { es: { m: 360, p: 360, x: 360 * .9 } } }); s.birthMonth = (s.clock.month + 2) % 12;
+        startEnterprise152('services', 'Салон', 'hair'); s.pending = []; __close();
+        for (let k = 0; k < 4; k++) { __month(); s.pending = []; }
+        out.bizOld = { ret: !!s.pension283.ret, pension: ben283().pension, log: __logs(20).find(x => /^Пенсия назначена/.test(x)) || '' };
+      } finally { Math.random = rand; }
+      // Продолжение жизни за жену 70 лет без стажа: по правилам 283 (не прежние 0,38).
+      window.save = __save0; if (__flush0) window.flushSave264 = __flush0;
+      const age = 72, shift = age - s.age;
+      s.gender = 'm'; s.age = age; s.year += shift; s.birthYear = s.year - age; s.clock.ticks += shift * 12; s.job = null;
+      for (const p of s.people) { p.age += shift; if (['Мать', 'Отец', 'Бабушка', 'Дедушка'].includes(p.role) && p.age > 75) p.alive = false; }
+      const sp = person('Партнер', 70, 'f', s.country); sp.city18 = residenceCity(); sp.married = true; sp.role = 'Партнер'; sp.cohabit = true; sp.birthYear = s.year - 70; s.people.push(sp); enrichPerson(sp); familyState27();
+      if (sp.agency55) { sp.agency55.job = null; sp.agency55.pension = 0; } if (sp.finance17) sp.finance17.incomeRatio = 0; delete sp.aging58; if (sp.bio27) { sp.bio27.job = null; sp.bio27.pension = 0; } sp.occupation = 'Пенсия';
+      s.cash = 0; s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); render();
+      const ok = continueAs274(sp.id);
+      window.save = function () {}; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+      const st = s.pension283;
+      out.cont = { ok, age: s.age, legacy: !!st?.ret?.legacy, rec: st?.rec };
+      __close(); __month();
+      out.cont.after = { ret: !!s.pension283.ret, legacy: !!s.pension283.ret?.legacy, pension: ben283().pension, want: pensionCalc283().contrib, log: __logs(20).find(x => /^Пенси/.test(x)) || '' };
+      return out;
+    });
+    if (!r) check(false, 'Испания по проверке: нет pensions283.js');
+    else {
+      check(r.quit.found && !r.quit.job && r.quit.reason === 'quit' && r.quit.no === 'quit' && r.quit.ub === 0, '«Уволиться без нового места» в Испании: запись quit, пособия нет', r.quit);
+      check(r.biz.ok && r.biz.owner && r.biz.m === 4 && r.biz.no === 'business' && r.biz.ub === 0, 'своё дело: 4 месяца владельцем — 4 месяца стажа, пособия владельцу нет', r.biz);
+      check(r.bizOld.ret && r.bizOld.pension > 0 && /Стаж в Испании — 30 лет/.test(r.bizOld.log), 'владелец дела с 30 годами стажа в Испании получает пенсию по стажу', r.bizOld);
+      check(r.cont.ok && !r.cont.legacy && !r.cont.after.legacy && r.cont.after.ret && Math.abs(r.cont.after.pension - Math.max(0, r.cont.after.want)) <= 1, 'продолжение за жену 70 лет: пенсия по правилам 283, не прежние 0,38 (' + Math.round(r.cont.after.pension) + ')', r.cont);
+    }
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 10. По проверке: Таиланд, 56 лет — сокращение → пособие, пенсия — после 3 месяцев без работы ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'th' });
+    const r = await pg.evaluate(() => {
+      if (!__has()) return null;
+      const rand = Math.random, out = {};
+      try {
+        Math.random = (r0 => () => .5 + .49 * r0())(rand);
+        __adult({ age: 56, salary: 1, cashK: 3, rec: { th: { m: 400, p: 400, x: 400 } } });
+        __month(); __fire(); const seq = [];
+        for (let k = 0; k < 11; k++) { __month(); const b = ben283(); seq.push([Math.round(b.ub), Math.round(b.pension), !!s.pension283.ret]); }
+        out.th = { seq, logs: __logs(30).filter(x => /^(Пособие|Пенсия назначена|Пособие закончилось)/.test(x)).map(x => x.split(' | ')[0]), retire: lifestyleAge282 ? null : null };
+        __adult({ age: 56, salary: 1, cashK: 3 }); __month(); out.th.lsWork = lifestyleAge282?.retire; __fire(); __month(); out.th.lsUb = lifestyleAge282?.retire;
+      } finally { Math.random = rand; }
+      return out;
+    });
+    if (!r) check(false, 'Таиланд по проверке: нет pensions283.js');
+    else {
+      const T = r.th, firstRet = T.seq.findIndex(x => x[2]), ubN = T.seq.filter(x => x[0] > 0).length;
+      check(T.seq[0][0] > 0 && !T.seq[0][2] && ubN === 6 && firstRet === 9 && T.seq[firstRet][1] > 0 && T.logs.includes('Пособие по безработице') && T.logs.includes('Пенсия назначена'),
+        'Таиланд 56 лет: сокращение — пособие 6 мес., пенсия — после 3 месяцев без работы и пособия', T);
+      check(T.lsWork === 67 && T.lsUb === 67, 'образ жизни: до пенсии (не назначена) — возраст конца работы', T);
     }
     errorsAll.push(...errors); await ctx.close();
   }
