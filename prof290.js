@@ -24,7 +24,8 @@
 // • Допуск у профессий без обязательного диплома: hasDiploma16 без ступени — «диплом не нужен» (license16 не отказывал
 //   бы такси, риелтору, охраннику), диплом не даёт такой допуск сам (licenseDiplomas2756), окно допуска без строки
 //   «Ваш диплом». Сейчас таких профессий в игре нет — правка на будущее (шаг 2).
-// • «Ремёсла и производство» — с ё (название направления в коде; хранимое без ё показывает display269.js).
+// • «Ремёсла и производство» на экране — с ё (display269.js, yoDisplay269; название направления в коде не меняется:
+//   по нему сверяются названия программ и дипломов).
 // В сохранение ничего не пишется.
 
 const prof290On=typeof prof290Data!=='undefined'&&typeof programs16!=='undefined'&&typeof professions16!=='undefined'&&typeof unis2791!=='undefined';
@@ -114,11 +115,14 @@ const programs290=[];
 // ---------- показ ----------
 
 if(prof290On){
- if(typeof fields16!=='undefined'&&fields16.trade)fields16.trade.name='Ремёсла и производство';
-
+ // Название новой программы — специальность вместо названия направления; хвост («· на английском») — как у остальных.
  if(prof290Base.programName26)programName26=function(p,...rest){
-  if(p&&p.spec290&&!p.subjectLabel68&&!p.subjectLabel45&&!p.subjectLabel26){const s=spec290(p.spec290);if(s)return s.n;}
-  return prof290Base.programName26.call(this,p,...rest);
+  const name=prof290Base.programName26.call(this,p,...rest);
+  if(p&&p.spec290&&!p.subjectLabel68&&!p.subjectLabel45&&!p.subjectLabel26){
+   const s=spec290(p.spec290),field=fields16[p.field]?.name;
+   if(s&&field&&typeof name==='string'&&name.startsWith(field))return s.n+name.slice(field.length);
+  }
+  return name;
  };
  // «Подробнее»: раздел «Специальность» после «Программа».
  if(prof290Base.programDetailData20)programDetailData20=function(p,...rest){

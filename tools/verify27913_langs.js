@@ -96,7 +96,7 @@ async function helpers(pg) {
     window.__nan = () => { const bad = []; const walk = (o, p, d) => { if (d > 7 || !o || typeof o !== 'object') return; for (const [k, v] of Object.entries(o)) { if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad.slice(0, 5); };
     window.__live = city => { s.housing.city = city; if (s.housing.home) s.housing.home.city = city; s.housing.mode = 'rent'; s.housing.active = true; };
     window.__speaker = (langs, native) => { const x = path16(); x.languages = { ...langs }; x.native = [].concat(native); s.age = Math.max(18, s.age); s.school = s.school || {}; s.school.grades = 75; x.diplomas = []; x.applications = []; x.jobApplications = []; x.retry = {}; s.skill = 40; x.experience.skills = {}; x.experience.fields = {}; x.experience.projects = []; s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'pathLanguage'); };
-    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68;
+    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68 && !p.spec290; /* 290: и не программа специальности (prof290.js) */
     window.__ok = p => { const r = admission16(p); return !r.why.length && r.probability > 0; };
     window.__tab = () => { __close(); s.ui05.panel = 'center'; openPath16('languages'); return document.querySelector('[data-panel="center"] .trajectory') || document.querySelector('.trajectory'); };
     // Вакансии «рядом с домом» по всем направлениям: id, должность, город, язык и причины (одинаковый Math.random).
@@ -231,7 +231,7 @@ const MAKE_SAVE = status => {
         if (JSON.stringify(now) !== JSON.stringify(r)) out.changed.push(r[0]);
       }
       const cast = universities16.find(u => u.name === CASTELLANA);
-      for (const p of programs16) if (!known.has(p.id)) {
+      for (const p of programs16) if (!known.has(p.id) && !p.spec290 /* 290: специальности — verify290_prof.js */) {
         out.added++;
         const m = /^(.*)-(cat|glg|eus|en)$/.exec(p.id), base = m && known.get(m[1]);
         out.per[m ? m[2] : '?'] = (out.per[m ? m[2] : '?'] || 0) + 1;
@@ -250,7 +250,7 @@ const MAKE_SAVE = status => {
       }
       out.pairs = pairs; out.unis = universities16.filter(u => u.country === 'es' && u.langs27912).map(u => u.city + ' ' + u.langs27912.join('+'));
       // Кастельяна: каждая программа ступеней с копиями — и на английском, и на испанском.
-      const cps = (by.get(cast.id) || []).filter(p => ['bachelor', 'master'].includes(p.level));
+      const cps = (by.get(cast.id) || []).filter(p => ['bachelor', 'master'].includes(p.level) && !p.spec290 /* 290 */);
       const key = p => p.id.replace(/-en$/, '');
       const langsOf = new Map(); for (const p of cps) { const k = key(p); langsOf.set(k, (langsOf.get(k) || '') + p.language); }
       out.cast = [...langsOf].filter(([, l]) => ![...l.matchAll(/en|es/g)].map(m => m[0]).sort().join() === 'en,es').map(([k, l]) => k + ':' + l);
@@ -303,7 +303,7 @@ const MAKE_SAVE = status => {
     check('карточка в Бильбао: «Нервион» — «Инженерия» и «Инженерия · на баскском»', nv && nv.chips.includes('Инженерия') && nv.chips.includes('Инженерия · на баскском'), nv || bio);
     const chips = await pg.evaluate(old => {
       const out = { same: 0, bad: [], fresh: 0 };
-      for (const p of programs16) { const was = old[p.id], now = chipLabel2791(p); if (was === undefined) { out.fresh++; if (!/ · на (каталанском|галисийском|баскском|английском)$/.test(now)) out.bad.push([p.id, now]); continue; } if (was === now) out.same++; else out.bad.push([p.id, was, now]); }
+      for (const p of programs16) { if (p.spec290) continue; /* 290: программы специальностей — verify290_prof.js */ const was = old[p.id], now = chipLabel2791(p); if (was === undefined) { out.fresh++; if (!/ · на (каталанском|галисийском|баскском|английском)$/.test(now)) out.bad.push([p.id, now]); continue; } if (was === now) out.same++; else out.bad.push([p.id, was, now]); }
       return { ...out, bad: out.bad.slice(0, 5) };
     }, ref.chips);
     check('подписи кнопок: прежние (' + chips.same + ') — как в 279.1.2, новые (' + chips.fresh + ') — с языком', chips.bad.length === 0 && chips.fresh > 0, chips.bad);
@@ -512,9 +512,11 @@ const MAKE_SAVE = status => {
     const need = await pg.evaluate(M => { __live(M); __speaker({ es: 6 }, 'es'); const r = langNeed273('cat', 4, () => {}); return { text: r.text, when: r.when || '', fix: !!r.fix }; }, MAD);
     check('окно программы на каталанском из Мадрида: «Каталанский B2 — у вас A0», вместо курса — «курсы — только в городах Барселона и Валенсия»', need.text === 'Каталанский B2 — у вас A0' && !need.fix && need.when === 'курсы — только в городах Барселона и Валенсия', need);
     // Работа в Барселоне.
-    const jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
+    /* 290: мягче ворота (prof290.js, softGates290) — причина называет новое требование; сверяем с 279.1.2 по прежнему тексту */
+    const was290 = rows => JSON.parse(JSON.stringify(rows).replace(/Обязателен диплом: Магистратура · любое направление/g, 'Обязателен диплом: Магистратура · Педагогика').replace(/Обязателен диплом: Бакалавриат · педагогика, история или история искусств/g, 'Обязателен диплом: Бакалавриат · Педагогика').replace(/Обязателен диплом: (Бакалавриат|PhD) · естественные науки, информатика, инженерия или медицина/g, 'Обязателен диплом: $1 · Естественные науки'));
+    const jobsEs = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN));
     check('работа в Барселоне, испаноязычная: те же вакансии, язык и причины, что в 279.1.2 (' + jobsEs.length + ')', jobsEs.length > 0 && JSON.stringify(jobsEs) === JSON.stringify(ref.jobsEs), jobsEs.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.jobsEs[i])).slice(0, 3));
-    const jobsCat = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN);
+    const jobsCat = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN));
     check('работа в Барселоне: каталанский не нужен ни в одной вакансии (знаете ли вы его или нет — те же причины)', jobsCat.a.every(r => !['cat', 'glg', 'eus'].includes(r[3]) && !/Каталанский|Галисийский|Баскский/.test(r[4])) && JSON.stringify(jobsCat.a.map(r => r[4])) === JSON.stringify(jobsCat.b.map(r => r[4])) && JSON.stringify(jobsCat.a.map(r => r[4])) === JSON.stringify(ref.jobsEs.map(r => r[4])), [jobsCat.a.filter(r => /Каталанский/.test(r[4]) || ['cat', 'glg', 'eus'].includes(r[3])).slice(0, 3), jobsCat.a.filter((r, i) => r[4] !== jobsCat.b[i]?.[4]).slice(0, 2)]);
     const dossier = await pg.evaluate(() => [dossierPlace87('es', 'Барселона'), dossierPlace87('es', 'Валенсия'), dossierPlace87('es', 'Мадрид')].map(h => (/Основная языковая среда: [^<]*/.exec(h) || [''])[0]));
     check('досье места: Барселона — «местный язык — каталанский», Валенсия — «(здесь его называют валенсийским)», Мадрид — как раньше', /Испанский; местный язык — каталанский\.$/.test(dossier[0]) && /местный язык — каталанский \(здесь его называют валенсийским\)\.$/.test(dossier[1]) && dossier[2] === 'Основная языковая среда: Испанский.', dossier);

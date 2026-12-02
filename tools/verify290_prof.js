@@ -209,7 +209,7 @@ function helpers() {
         const r = jobEligibility16(__vac('cameraoperator')); out.aliasJob = Array.isArray(r.why);
         out.minSkill = ['gameqa', 'camera'].map(id => profession16(id).minSkill);
         out.yo = [yoText269('Ремесла и производство'), yoText269('Монтажер, Звукорежиссер'), yoText269('мастер своего ремесла')];
-        out.field = fields16.trade.name;
+        out.field = yoText269(fields16.trade.name);
         // мягче ворота: тексты причин и строка окна вакансии
         x.diplomas = [__dip('arts', 'bachelor')]; s.country = s.country;
         out.lecturerWhy = jobEligibility16(__vac('lecturer')).why.filter(w => /диплом/.test(w));

@@ -88,7 +88,7 @@ const NUMBERS = () => {
 // программы на английском (бакалавриат или магистратура).
 const LANG_ACCESS = () => {
   const x = path16(), keep = { languages: x.languages, permits: x.permits, diplomas: x.diplomas, grades: s.school?.grades, age: s.age };
-  const plain = p => !p.track45 && !p.subject26 && !p.occupation68;
+  const plain = p => !p.track45 && !p.subject26 && !p.occupation68 && !p.spec290; /* 290 */
   const out = { closed: [], allEnglish: [], foreignNone: [], share: {} };
   s.school = s.school || {}; s.school.grades = 75; s.age = 18; x.diplomas = [];
   try {
@@ -199,7 +199,7 @@ const LANG_ACCESS = () => {
         nyLaw: progs(ny, p => p.field === 'law' && p.level === 'master').map(p => uni16(p).name),
         nyTrade: progs(ny, p => p.field === 'trade' && p.level === 'vocational').map(p => uni16(p).name),
         // 279.1.1: копии на втором языке (английском или французском) — те же программы с языком в названии
-        names: [...new Set(programs16.filter(p => !p.english2791 && !p.copy27911).map(p => programName26(p)))].sort(),
+        names: [...new Set(programs16.filter(p => !p.english2791 && !p.copy27911 && !p.spec290 /* 290: специальности — verify290_prof.js */).map(p => programName26(p)))].sort(),
         enBad: programs16.filter(p => p.english2791).filter(p => { const b = prog16(p.id.replace(/-en$/, '')); return !b || b.language === 'en' || p.language !== 'en' || p.field === 'law' && !p.copy27911 || programName26(p) !== programName26(b) + ' · на английском'; }).map(p => p.id).slice(0, 5),
         enCount: programs16.filter(p => p.english2791).length,
         stale: programs16.filter(p => uni16(p)?.retired2791).length, inChoice: programs16.filter(p => /^[a-z]{2}-u\d+-/.test(p.id) || /^profession68-[a-z]{2}-[a-z0-9]+$/.test(p.id)).length };

@@ -97,7 +97,7 @@ async function helpers(pg) {
     window.__nan = () => { const bad = []; const walk = (o, p, d) => { if (d > 7 || !o || typeof o !== 'object') return; for (const [k, v] of Object.entries(o)) { if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad.slice(0, 5); };
     window.__live = city => { s.housing.city = city; if (s.housing.home) s.housing.home.city = city; s.housing.mode = 'rent'; s.housing.active = true; };
     window.__speaker = (langs, native) => { const x = path16(); x.languages = { ...langs }; x.native = [native]; s.age = 18; s.school = s.school || {}; s.school.grades = 75; x.diplomas = []; x.applications = []; x.jobApplications = []; x.retry = {}; s.skill = 40; x.experience.skills = {}; x.experience.fields = {}; x.experience.projects = []; };
-    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68;
+    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68 && !p.spec290; /* 290: и не программа специальности (prof290.js) */
     window.__ok = p => { const r = admission16(p); return !r.why.length && r.probability > 0; };
     // Вакансии «рядом с домом» по всем направлениям: id, должность, город, язык и причины (одинаковый Math.random).
     window.__jobs = () => {
@@ -249,7 +249,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
         const now = [p.id, p.university, p.field, p.level, p.fee, p.selectivity, p.months, p.minLanguage, programName26(p), p.language, p.country];
         if (JSON.stringify(now) !== JSON.stringify(r)) out.changed.push(r[0]);
       }
-      for (const p of programs16) if (!known.has(p.id)) {
+      for (const p of programs16) if (!known.has(p.id) && !p.spec290 /* 290: специальности — verify290_prof.js */) {
         if (p.country === 'es' && p.copy27912) continue;   // 279.1.3: копии Испании — verify27913_langs.js
         out.added++;
         const m = /^(.*)-([a-z]{2})$/.exec(p.id), base = m && known.get(m[1]);
