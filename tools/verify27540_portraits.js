@@ -50,7 +50,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
   if (!BASE) {
     const t = await pg.evaluate(() => {
       const rnd = Math.random; Math.random = () => { throw new Error('random'); };
-      const out = { variety: 0, pool: 0, stable: false, sameKid: false, skipIn: [], ids: Object.keys(portraitTeens27540), badId: [], badMode: [], filip: null, other: [], below10: [], above15: [], adultFile: [], unstable: [], total: portraitCatalog33.length, teenSame: 0 };
+      const out = { donorBad: [], oCount: 0, empty: [], egDonors: [], variety: 0, pool: 0, stable: false, sameKid: false, skipIn: [], ids: Object.keys(portraitTeens27540), badId: [], badMode: [], filip: null, other: [], below10: [], above15: [], adultFile: [], unstable: [], total: portraitCatalog33.length, teenSame: 0 };
       try {
         const byId = Object.fromEntries(portraitCatalog33.map(a => [a.id, a]));
         const adultFiles = new Set(); for (const a of portraitCatalog33) for (const st of ['adult', 'mature', 'senior']) adultFiles.add(a.ages[st]);
@@ -63,7 +63,25 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
         out.filip = [12, 10, 15].map(age => { const file = portraitImage34({ id: 'f', age }, f), d = fileOf[file]; return !!d && d.id !== f.id && d.presentation === f.presentation && !/-16[234]-/.test(d.id) && !d.imageVersion && !skip.includes(d.id) && file !== f.ages.teen && file !== f.ages.toddler && file !== f.ages.child; });
         const seen = new Set(); for (let i = 0; i < 40; i++) seen.add(portraitImage34({ id: 'p' + i, age: 12 }, f)); out.variety = seen.size; out.pool = portraitTeenDonors27540(f).length; out.stable = [1, 2, 3, 4].every(() => portraitImage34({ id: 'f', age: 12 }, f) === portraitImage34({ id: 'f', age: 12 }, f));
         out.sameKid = portraitImage34({ id: 'f', age: 10 }, f) === portraitImage34({ id: 'f', age: 15 }, f);
-        out.skipIn = skip.filter(id => !byId[id]);
+        out.skipIn = skip.concat(portraitDonorSkip27540).filter(id => !byId[id]);
+        // Все подмены 'o' (275.38 на 3–9 лет и 275.40 на 10–15): донор того же пола, тона и цвета волос (тёмные/каштановые, светлые, рыжие), не из пропусков.
+        const kidFile = {}, teenFile = {}, childFile = {}; for (const d of portraitCatalog33) { kidFile[d.ages.toddler] = d; childFile[d.ages.child] = d; teenFile[d.ages.teen] = d; }
+        out.donorBad = []; out.oCount = 0; out.empty = [];
+        const oAssets = []; for (const [id, r] of Object.entries(portraitKids27538)) if (r.includes('o')) oAssets.push([id, r[0] === 'o' ? 'toddler' : null, r[1] === 'o' ? 'child' : null]);
+        for (const [id, m] of Object.entries(portraitTeens27540)) if (m === 'o') oAssets.push([id, 'teen', null]);
+        for (const [id, s1, s2] of oAssets) {
+          const a = byId[id];
+          for (const st of [s1, s2]) if (st) {
+            const pool = st === 'teen' ? portraitTeenDonors27540(a) : portraitDonors27538(a); if (!pool.length) out.empty.push([id, st]);
+            for (let i = 0; i < 25; i++) {
+              const age = st === 'teen' ? 12 : st === 'toddler' ? 4 : 8, file = portraitImage34({ id: 'q' + i, age }, a), d = (st === 'teen' ? teenFile : st === 'toddler' ? kidFile : childFile)[file];
+              out.oCount++;
+              if (!d || d.id === id || d.presentation !== a.presentation || d.tone !== a.tone || portraitHair27540(d) !== portraitHair27540(a) || /-16[234]-/.test(d.id) || d.imageVersion || portraitDonorSkip27538.includes(d.id) || portraitDonorSkip27540.includes(d.id) || (st === 'teen' && portraitTeenSkip27540.includes(d.id))) out.donorBad.push([id, st, file]);
+            }
+          }
+        }
+        const eg = byId['portrait-eg-164-08'];
+        out.egDonors = [portraitTeenDonors27540(eg), portraitDonors27538(eg)].map(l => l.map(d => d.id).sort().join(','));
         for (const a of portraitCatalog33) {
           for (let age = 0; age <= 100; age++) {
             const e = { id: 'x' + (age % 4), age, portrait33: { id: a.id } }, file = portraitImage34(e, a), base = portraitImageBase27540(e, a), st = portraitStage34(age).id;
@@ -82,7 +100,9 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length === 4 && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
     check('в таблице «o» или baby / toddler / child, картинка этой стадии есть', !t.badMode.length, t.badMode);
     check('Филип (no-164-10): 10, 12 и 15 лет — «10–15» донора (мужской, не 162–164, без imageVersion, не из списков пропуска), не своя стадия', t.filip && t.filip.every(Boolean), t.filip);
-    check('Филип: на всю жизнь один донор, у разных людей с этим портретом доноры разные (40 людей → ' + t.variety + ', в пуле ' + t.pool + ')', t.stable && t.sameKid && t.variety >= 2 && t.pool >= 3, [t.stable, t.sameKid, t.variety, t.pool]);
+    check('Филип: на всю жизнь один донор, у разных людей с этим портретом доноры разные (40 людей → ' + t.variety + ', в пуле ' + t.pool + ')', t.stable && t.sameKid && t.variety >= 2 && t.pool >= 2, [t.stable, t.sameKid, t.variety, t.pool]);
+    check('все подмены «o» 275.38 и 275.40 (' + t.oCount + ' случаев): тот же пол, тон кожи и группа цвета волос, не из пропусков; пул не пуст', !t.donorBad.length && !t.empty.length && t.oCount > 0, [t.donorBad.slice(0, 3), t.empty]);
+    check('eg-164-08 (тёмная короткая стрижка, Египет): доноры только ближневосточные тёмные — ma-103-01 и tr-131-01 (и на 10–15, и на 3–9 лет)', t.egDonors.every(x => x === 'portrait-ma-103-01,portrait-tr-131-01'), t.egDonors);
     check('списки пропуска доноров: все id есть в каталоге', !t.skipIn.length, t.skipIn);
     check('10–15 лет: картинка = строка таблицы, у остальных — «10–15» (у 162–164 без строки тоже)', !t.other.length, t.other.slice(0, 4));
     check('подростку 10–15 лет никогда не отдаётся картинка стадии «16–39» и старше (ни у одного из ' + t.total + ' портретов)', !t.adultFile.length, t.adultFile.slice(0, 4));
