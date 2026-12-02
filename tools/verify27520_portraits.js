@@ -28,7 +28,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="fixes27520\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
+    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' ? INDEX.replace(BASE ? /<script src="fixes27520\.js[^"]*"><\/script>|<script src="fixes27538\.js[^"]*"><\/script>/g : /<script src="fixes27538\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f); // 275.38: fixes27538.js (правило по id вместо «0–2» на 3–9) здесь не грузится — это проверка правила 275.20; для 275.38 — verify27538_portraits.js
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
