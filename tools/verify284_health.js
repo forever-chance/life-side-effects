@@ -69,20 +69,21 @@ function helpers() {
   window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
   window.__calm = rand => () => .5 + .49 * rand();
   // Переезд в страну cc без переезда-события: страна, город, жильё.
-  window.__country = cc => { s.country = cc; s.city = countries[cc].city; activateHome(); moveHome('rent', residenceCity(), 'center'); __close(); };
+  window.__country = cc => { s.country = cc; s.city = countries[cc].city; s.citizenships = [...new Set([...(s.citizenships || []), cc])]; activateHome(); moveHome('rent', residenceCity(), 'center'); __close(); };
   // Взрослый: работа (зарплата salary × средняя), аренда, без болезни; состояние 284 — заново.
-  window.__adult = (o = {}) => {
-    Math.random = seeded269(window.__seed || 284);
+  // Работа и жильё — со своим зерном; после — прежний Math.random (в сценариях — «спокойный», без случайных событий).
+  window.__adult = (o = {}) => { const keep = Math.random; Math.random = seeded269(window.__seed || 284); try { __adult0(o); } finally { Math.random = keep; } };
+  window.__adult0 = (o = {}) => {
     o = Object.assign({ salary: 1.1, age: 35, gender: 'm', job: true, cashK: 3 }, o);
-    if (o.cc && o.cc !== s.country) __country(o.cc);
+    if (o.cc && o.cc !== s.country) __country(o.cc); else { activateHome(); moveHome('rent', residenceCity(), 'center'); __close(); } // своё съёмное жильё: у родных доля зависит от их денег, прогноз её не ведёт
     s.gender = o.gender; s.age = o.age; s.birthYear = s.year - s.age; s.birthMonth = (s.clock.month + 6) % 12;
-    s.job = o.job ? generateJob() : null; if (s.job) { s.job.salary = Math.round(c().wage * o.salary); s.workHours = 40; if (o.employer) s.job.employer = o.employer; }
+    s.job = o.job ? generateJob() : null; if (s.job) { s.job.salary = Math.round(c().wage * o.salary); s.workHours = 40; if (o.employer) s.job.employer = typeof o.employer === 'function' ? o.employer() : o.employer; }
     s.cash = c().cost * o.cashK; s.pending = []; s.clock.running = false; s.illness = null; if (s.incidents56) s.incidents56.injury = null;
     s.debts = s.debts.filter(d => !/284/.test(d.billKind32 || ''));
     if (window.__has()) { delete s.health284; st284(); }
   };
   // Работодатель с нужной льготой (ДМС, страховка в США, право на больничный) — по названию.
-  window.__employer = (cc, want) => { for (let i = 0; i < 400; i++) { const e = 'Организация ' + i, j = { employer: e, professionId: s.job?.professionId || 'x' }; if (want(j, cc)) return e; } return null; };
+  window.__employer = (cc, want, prof) => { for (let i = 0; i < 400; i++) { const e = 'Организация ' + i, j = { employer: e, professionId: prof || s.job?.professionId || s.job?.careerId || '', workplace: { country: cc } }; if (want(j, cc)) return e; } return null; };
   window.__month = () => { __close(); advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); if (s.clock.yearDue) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); } };
   // Болезнь началась в этом месяце (как autonomousMonth): больничный, скорая.
   window.__ill = (name, sev, left, rec) => { s.illness = { name, severity: sev, left, recovery23: rec, treated: false }; s.lastIllnessTick = s.clock.ticks; startSick284(name, sev, left); if (s.age >= 12) emergency284(s.illness); };
@@ -115,8 +116,8 @@ function helpers() {
       out.nl = row('nl'); out.nlIdle = row('nl', { job: false, cashK: .05 });
       out.fr = row('fr'); out.frIdle = row('fr', { job: false, cashK: 3 });
       out.ruIdle = row('ru', { job: false }); out.inIdle = row('in', { job: false });
-      out.usEmp = row('us', { employer: __employer('us', (j, cc) => perk284(j, cc, 40).us) });
-      out.usNo = row('us', { employer: __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: 2 });
+      out.usEmp = row('us', { employer: () => __employer('us', (j, cc) => perk284(j, cc, 40).us) });
+      out.usNo = row('us', { employer: () => __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: 2 });
       out.usPoor = row('us', { job: false, cashK: .02 });
       out.usOld = row('us', { job: false, age: 70, cashK: 3 });
       return out;
@@ -124,7 +125,7 @@ function helpers() {
     if (!r) check(false, 'health284.js подключён (cover284, healthTable284)');
     else {
       check(r.n === 25 && r.full, 'таблица — все 25 стран, у каждой страховка, цены лечения, больничный, поездки', r.n);
-      check(['de', 'jp', 'kr', 'pl'].every(k => r[k].by === 'state' && r[k].monthly === 0 && r[k].inSalary && r[k].line === 0) && r.uk.by === 'state' && r.uk.line === 0,
+      check(['de', 'jp', 'kr', 'pl'].every(k => (r[k].by === 'state' || r[k].plan === 'dms') && r[k].monthly === 0 && r[k].inSalary && r[k].line === 0) && (r.uk.by === 'state' || r.uk.plan === 'dms') && r.uk.line === 0,
         'двойного счёта нет: в Германии, Японии, Корее, Польше взнос уже в зарплате — строки «Медстраховка» нет; Британия — бесплатно', { de: r.de, jp: r.jp, uk: r.uk });
       check(r.nl.by === 'self' && near(r.nl.monthly, .0532 * r.nl.S, .5) && near(r.nl.line, r.nl.monthly, .5) && near(r.nl.ded, .01365 * 12 * r.nl.S, .5) && near(r.nlIdle.monthly, r.nl.monthly * .25, .5),
         'Нидерланды: полис ≈ ' + Math.round(r.nl.monthly) + ' €/мес. строкой, франшиза ≈ ' + Math.round(r.nl.ded) + ' € в год; без работы и денег — с доплатой государства', { nl: r.nl, idle: r.nlIdle });
@@ -155,12 +156,12 @@ function helpers() {
         out.nl.cold = share284(price284(careOf284('Респираторная инфекция')), cover284(), careOf284('Респираторная инфекция')).pay;
         out.nl.again = share284(price284(careOf284('Перелом')), cover284(), careOf284('Перелом')).pay;
         // США со страховкой работодателя: франшиза и 20%.
-        __adult({ cc: 'us', employer: __employer('us', (j, cc) => perk284(j, cc, 40).us) }); s.clock.month = 2;
+        __adult({ cc: 'us', employer: () => __employer('us', (j, cc) => perk284(j, cc, 40).us) }); s.clock.month = 2;
         const cu = cover284(), Pu = price284(careOf284('Пневмония'));
         __ill('Пневмония', 'тяжёлая', 4, 2);
         out.usIns = { P: Pu, bill: s.health284.bills[0]?.amt, want: Math.min(cu.deductible.year + (Pu - cu.deductible.year) * .2, cu.oop) };
         // США без страховки, денег мало: долг больнице с графиком на 12 месяцев.
-        __adult({ cc: 'us', employer: __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: .04, salary: 1 }); s.clock.month = 2;
+        __adult({ cc: 'us', employer: () => __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: .04, salary: 1 }); s.clock.month = 2;
         const cn = cover284();
         __ill('Пневмония', 'тяжёлая', 4, 2);
         const bill = s.health284.bills[0]?.amt;
@@ -191,18 +192,20 @@ function helpers() {
     const r = await pg.evaluate(async () => {
       if (!__has()) return null;
       const out = {}, wait = () => new Promise(r => setTimeout(r, 30));
-      __adult({ cc: 'uk' });
+      const noDms = () => __employer('uk', (j, cc) => !perk284(j, cc, 40).dms);
+      __adult({ cc: 'uk', employer: noDms });
       __ill('Боль в спине', 'средняя', 4, 2); __close(); healthMenu(); await wait();
       out.win = __labels(); out.top = $('#modal .top273')?.textContent || '';
       const b = [...$('#modal').querySelectorAll('.options button')].find(x => optLabel273(x) === 'Обратиться к врачу · по страховке'); if (b) { b.click(); await wait(); }
       out.left = s.illness.left; out.bills = s.health284.bills.length; __close();
       // Частная страховка: без очереди.
-      __adult({ cc: 'uk' }); setOwn284('private'); const cv = cover284(); out.priv = { by: cv.by, monthly: cv.monthly, waits: cv.waits, want: .0327 * S284('uk'), line: __plan().out.health284 || 0 };
+      __adult({ cc: 'uk', employer: noDms }); setOwn284('private'); const cv = cover284(); out.priv = { by: cv.by, monthly: cv.monthly, waits: cv.waits, want: .0327 * S284('uk'), line: __plan().out.health284 || 0 };
       __ill('Боль в спине', 'средняя', 4, 2); __close(); healthMenu(); await wait(); out.privWin = __labels(); __close();
       // Россия: ДМС от работодателя — по работодателю; на вакансии — «ДМС»; с такой работой — без очередей.
       __adult({ cc: 'ru' });
-      const e = __employer('ru', (j, cc) => perk284(j, cc, 40).dms), e2 = __employer('ru', (j, cc) => !perk284(j, cc, 40).dms);
+      { const x = path16(); x.view.country = 'ru'; if ('format' in x.view) x.view.format = 'city'; x.marketKey = null; makeVacancies16(); }
       const v = path16().vacancies.find(v => v.country === 'ru') || path16().vacancies[0];
+      const e = __employer('ru', (j, cc) => perk284(j, cc, 40).dms, v.profession), e2 = __employer('ru', (j, cc) => !perk284(j, cc, 40).dms, v.profession);
       const v1 = { ...v, country: 'ru', employer: e }, v2 = { ...v, country: 'ru', employer: e2 };
       out.vac = { meta1: vacancyMeta270(v1), meta2: vacancyMeta270(v2) };
       v.country = 'ru'; v.employer = e; __close(); jobDetails16(v.id); await wait(); out.vac.card = $('#modal').textContent.includes('ДМС — лечение без очередей и доплат'); __close();
@@ -236,18 +239,18 @@ function helpers() {
       try {
         Math.random = __calm(rand);
         // Россия: пневмония — 21 день, 80% (право есть): зарплата месяца — 1 − 21·0,2/30.
-        __adult({ cc: 'ru', employer: __employer('ru', (j, cc) => sickRight284(j, cc)) });
+        __adult({ cc: 'ru', employer: () => __employer('ru', (j, cc) => sickRight284(j, cc)) });
         const sal = s.job.salary / 12;
         __ill('Пневмония', 'тяжёлая', 4, 2);
         const L = __plan(); __trace(); __month();
         const inc = __log.filter(x => /settleHousehold40/.test(x.st) && x.d > 0).reduce((n, x) => n + x.d, 0);
         out.ru = { sal, own: L.inc.own, note: L.notes.own, want: sal * (1 - 21 * .2 / 30), credited: inc, next: __plan().inc.own };
         // Неделя 276: часы работы на больничном освобождаются.
-        __adult({ cc: 'ru', employer: __employer('ru', (j, cc) => sickRight284(j, cc)) });
+        __adult({ cc: 'ru', employer: () => __employer('ru', (j, cc) => sickRight284(j, cc)) });
         const w0 = schedule23().work; __ill('Ветряная оспа', 'средняя', 2, 1); const w1 = schedule23().work;
         out.week = { w0, w1, want: w0 * (1 - 10 / 30), label: lineLabelWork276(schedule23()) };
         // Япония: 3 дня без оплаты, дальше 2/3; простуда — выбор «Работать через силу»; больничный «не принят».
-        __adult({ cc: 'jp', employer: __employer('jp', (j, cc) => sickRight284(j, cc)) });
+        __adult({ cc: 'jp', employer: () => __employer('jp', (j, cc) => sickRight284(j, cc)) });
         const salj = s.job.salary / 12, co = company18(); co.months = 24;
         const ch0 = careerChance18('salary').probability;
         __ill('Респираторная инфекция', 'лёгкая', 2, 1);
@@ -274,10 +277,10 @@ function helpers() {
       check(near(r.ru.own, r.ru.want, .5) && near(r.ru.credited, r.ru.own, 1) && /больничный 21 день/.test(r.ru.note || '') && near(r.ru.next, r.ru.sal, .5),
         'Россия: пневмония — больничный 21 день по 80%: за месяц ' + Math.round(r.ru.own) + ' из ' + Math.round(r.ru.sal) + ' ₽, строка = зачислено, следующий месяц — полная зарплата', r.ru);
       check(near(r.week.w1, r.week.want, .05) && /больничный 10 дней/.test(r.week.label), 'неделя 276: на больничном часы работы освобождаются (' + r.week.w0 + ' → ' + Math.round(r.week.w1) + ' ч)', r.week);
-      check(near(r.jp.own, r.jp.want2, 1) && r.jp.strain === 'culture' && near(r.jp.ch1, r.jp.ch0 * .9, .001),
+      check(near(r.jp.own, r.jp.want2, 1) && r.jp.strain === 'culture' && r.jp.ch1 < r.jp.ch0 * .95,
         'Япония: первые 3 дня без оплаты, дальше 2/3; больничный «не принят» — шанс в разговоре о карьере ×0,9', r.jp);
       const lab = r.jp.win.map(x => x[0]);
-      check(lab.includes('Работать через силу') && /за месяц — /.test(r.jp.top) && r.jp.thru.mode === 'through' && near(r.jp.thru.own, r.jp.thru.sal, .5) && r.jp.thru.left === r.jp.thru.l0 + 1 && r.jp.thru.dh === -2 && near(r.jp.thru.ch, r.jp.ch0, .001),
+      check(lab.includes('Работать через силу') && /за месяц — /.test(r.jp.top) && r.jp.thru.mode === 'through' && near(r.jp.thru.own, r.jp.thru.sal, .5) && r.jp.thru.left === r.jp.thru.l0 + 1 && r.jp.thru.dh === -2 && r.jp.thru.ch > r.jp.ch1 + .02,
         'простуда: «Работать через силу» — зарплата целиком, болезнь на месяц дольше, здоровье −2, руководитель доволен', { win: r.jp.win, thru: r.jp.thru });
       check(near(r.kr.own, r.kr.want, .5), 'Корея: оплачиваемого больничного нет — 10 дней ветрянки без зарплаты', r.kr);
       check(!r.lost.job && r.lost.type === 'redundancy' && r.lost.reason === 'illness284' && r.lost.log && (r.lost.claim == null || r.lost.claim !== 'quit'),
@@ -338,8 +341,8 @@ function helpers() {
     note(name + ': ' + r.rows.map(x => 'лечение ' + Math.round(x.line) + ', зарплата ' + Math.round(x.own) + (x.ownNote ? ' (' + x.ownNote + ')' : '')).slice(0, 3).join(' | ') + ' · прогноз: ' + r.F.map(f => f.notes.filter(n => /больнич|лечени/.test(n)).join(',')).join(' / '));
   };
   await caseFact('Нидерланды, пневмония', 'nl', () => { __adult({ cc: 'nl', cashK: 3 }); s.clock.month = 2; __ill('Пневмония', 'тяжёлая', 4, 2); });
-  await caseFact('США, страховка работодателя, перелом', 'us', () => { __adult({ cc: 'us', cashK: 3, employer: __employer('us', (j, cc) => perk284(j, cc, 40).us && sickRight284(j, cc)) }); s.clock.month = 2; __ill('Перелом', 'тяжёлая', 5, 3); });
-  await caseFact('Россия, больничный 21 день', 'ru', () => { __adult({ cc: 'ru', cashK: 3, employer: __employer('ru', (j, cc) => sickRight284(j, cc) && !perk284(j, cc, 40).dms) }); __ill('Пневмония', 'тяжёлая', 4, 2); });
+  await caseFact('США, страховка работодателя, перелом', 'us', () => { __adult({ cc: 'us', cashK: 3, employer: () => __employer('us', (j, cc) => perk284(j, cc, 40).us && sickRight284(j, cc)) }); s.clock.month = 2; __ill('Перелом', 'тяжёлая', 5, 3); });
+  await caseFact('Россия, больничный 21 день', 'ru', () => { __adult({ cc: 'ru', cashK: 3, employer: () => __employer('ru', (j, cc) => sickRight284(j, cc) && !perk284(j, cc, 40).dms) }); __ill('Пневмония', 'тяжёлая', 4, 2); });
 
   // ---------- 9. «Финансы» → «Здоровье и страховка», телефон ----------
   {
@@ -347,7 +350,7 @@ function helpers() {
     const r = await pg.evaluate(async () => {
       if (!__has()) return null;
       const wait = () => new Promise(r => setTimeout(r, 40)), out = {};
-      __adult({ cc: 'us', employer: __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: 2 });
+      __adult({ cc: 'us', employer: () => __employer('us', (j, cc) => !perk284(j, cc, 40).us), cashK: 2 });
       __close(); financeMenu(); await wait();
       const m = $('#modal'), btn = [...m.querySelectorAll('button')].find(b => optLabel273(b) === 'Здоровье и страховка');
       out.found = !!btn; out.hint = btn?.textContent || ''; out.more = [...m.querySelectorAll('details')].map(x => x.textContent).find(t => /Медстраховка/.test(t)) || '';

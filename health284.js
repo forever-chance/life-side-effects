@@ -108,7 +108,7 @@ function status284(){
 }
 function needy284(){return typeof needy283==='function'?needy283():fin284(s.cash)<fin284(c().cost)/2;}
 // Работодатель: страна, название, профессия — так одна и та же вакансия и работа дают одно и то же.
-function jobKey284(j,cc){return [cc,j.employer||'',j.professionId||j.profession||''].join('|');}
+function jobKey284(j,cc){return [cc,j.employer||'',j.professionId||j.profession||j.careerId||''].join('|');}
 // Что даёт работодатель: в США — страховку (полная ставка — чаще), в странах с ДМС — ДМС (крупная организация — чаще).
 function perk284(j,cc,hours){
  const t=tab284(cc),z={us:false,dms:false};
@@ -312,6 +312,15 @@ function sickRule284(cc=s.country){
  parts.push(max>=1?'всего до '+Math.round(max)+' мес.':'всего до '+days284(max*30));
  const text=dot284('Больничный: '+parts.join(', ')+'.');
  return k.coverage<.7?text+' Право есть не у всех работников.':text;
+}
+// Коротко для строки карточки: «80% зарплаты, до 15 мес.», «3 дня без оплаты, дальше 67%».
+function sickShort284(cc=s.country){
+ const t=tab284(cc);if(!t)return '';
+ const k=t.sick,st=k.stages||[];
+ if(!st.length||!(k.rate>0))return 'не оплачивается';
+ if(cc==='us')return 'около недели в год — если даёт работодатель';
+ const max=st.reduce((n,g)=>n+fin284(g.months),0);
+ return (k.waitDays>0?days284(k.waitDays)+' без оплаты, дальше ':'')+pct284(st[0].rate)+' зарплаты, до '+(max>=1?Math.round(max)+' мес.':days284(max*30));
 }
 // Начать больничный по болезни или травме (в месяц, когда она началась). Своё дело — только где самозанятым положено.
 function startSick284(name,severity,left){
@@ -874,16 +883,17 @@ function healthCoverMenu284(){
  const only=opts.length===1; // купить и отменить нечего — главная кнопка «Назад к финансам»
  const card=typeof nextCard273!=='undefined';
  const C={kind:'health284',area:'Деньги',title:'Здоровье и страховка',h2:'hide',build:()=>{
-  const c={rows:[],need:[],more:[],main:only?[/^Назад к финансам$/]:[/^Купить /,/^Продлить /,/^Дополнительная страховка · /,/^Отказаться от /],foot:only?[]:[/^Назад к финансам$/],text:false,mainSecondary:true};
+  const c={rows:[],need:[],more:[],main:only?[/^Назад к финансам$/]:[/^Купить /,/^Продлить /,/^Дополнительная страховка · /,/^Отказаться от /],foot:only?[]:[/^Назад к финансам$/],text:false,mainSecondary:only};
   c.sub=coverShort284(cov).replace(/^./,ch=>ch.toUpperCase())+' · '+(countries[cc]?.name||'');
-  c.rows.push({label:'Страховка',value:coverShort284(cov),note:dot284(coverText284(cov)).replace(/\.$/,'')});
+  c.rows.push({label:'Страховка',value:coverShort284(cov),note:cov.waits>0&&!cov.private?'плановая помощь — очередь около '+Math.round(cov.waits)+' нед.':''});
   c.rows.push({label:'Стоит',value:cov.monthly>=.5?money(cov.monthly)+'/мес.':cov.inSalary?'из взносов с зарплаты':'бесплатно',note:cov.subsidy?'с доплатой от государства':cov.by==='employer'&&cov.monthly>=.5?'ваша часть, остальное платит работодатель':''});
   if(cov.deductible.year>0)c.rows.push({label:'Франшиза',value:'осталось '+money(cov.deductible.left)+' из '+money(cov.deductible.year),note:'в этом году'});
-  if(sickNow)c.rows.push({label:'Больничный',value:dot284(sickNow.replace(/^Больничный: /,''))});
+  if(sickNow)c.rows.push({label:'Больничный',value:sickShort284(cc),note:s.job&&!sickRight284(s.job,s.job.workplace?.country||cc)&&t.sick.rate>0?'у вашей работы права на оплачиваемый нет':''});
+  c.more.push({title:'Как устроено',text:dot284(coverText284(cov)+(sickNow?' '+sickNow:''))});
   const loss=lossText284(cov);if(loss)c.more.push({title:'Если потеряете работу',text:loss});
   c.more.push({title:'В этом году',text:spent>=.5||y.sick>=.5?'На здоровье ушло '+money(spent)+(y.prem>=.5?': страховка — '+money(y.prem):'')+(y.care>=.5?(y.prem>=.5?', лечение — ':': лечение — ')+money(y.care):'')+'.'+(y.sick>=.5?' На больничном недополучили '+money(y.sick)+'.':''):'Денег на здоровье в этом году не уходило.'});
   c.more.push({title:'Поездки за границу',text:'Медстраховка в поездку — около '+money(fin284(t.travel.perDay)*S)+' в день на человека, уже в цене поездки.'+(t.travel.schengen?' Для шенгенской визы она обязательна.':'')});
-  c.moreHint='без работы, за год, поездки';
+  c.moreHint='как устроено, без работы, за год';
   return c;
  }};
  if(card)nextCard273=C;
