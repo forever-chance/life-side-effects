@@ -7,9 +7,10 @@
    Сохранение без поля (собрано до 275.37) получает его при чтении: действующие заявки и учёба на программах, где срок сменился.
    Новая жизнь — пустой список. Заявка или учёба закончилась — прежний срок больше не действует, новая заявка — по новой таблице
    (apply16 снимает привязку). Файл — сразу после unis2791.js: prog16 оборачивается поверх его замены. */
-const oldMonths27537={vocational:24,certificate:9,master:24,phd:36};
+/* Сертификаты не в счёт: их срок не из country16 (учительские квалификации — 12 мес. по предмету, прочие — 9), он не менялся. */
+const oldMonths27537={vocational:24,master:24,phd:36};
 function oldMonthsOf27537(p){
- if(!p||!late27537[p.country])return null;
+ if(!p||!late27537[p.country]||p.level==='certificate')return null;
  if(p.level==='bachelor')return p.field==='medicine'?72:p.country==='au'?36:48;
  return oldMonths27537[p.level]??null;
 }
@@ -19,6 +20,18 @@ function pinMonthsOf27537(life,p){
 }
 function activeIds27537(life){return typeof activePrograms27911==='function'?activePrograms27911(life):[];}
 function pins27537Of(life){return life&&life.pins27537&&typeof life.pins27537==='object'?life.pins27537:null;}
+/* Близкие, которые учатся (bio27.study — family27.js, agency55.plan — autonomy55.js): прежний срок записывается в сам план или учёбу
+   (months27537) — их месяц читает его вместо срока программы. Только при чтении сохранения без поля; начатое позже — по новой таблице. */
+function pinPeople27537(life){
+ for(const p of (Array.isArray(life.people)?life.people:[])){
+  const st=p&&p.bio27&&p.bio27.study,plan=p&&p.agency55&&p.agency55.plan&&p.agency55.plan.kind==='study'?p.agency55.plan:null;
+  for(const o of [st,plan]){
+   if(!o||!o.program||o.months27537>0)continue;
+   const pr=progBase27537(o.program),m=pr?pinMonthsOf27537(life,pr):null;
+   if(m!==null)o.months27537=m;
+  }
+ }
+}
 /* Сохранение без поля: пин на каждую действующую заявку и учёбу, где срок сменился. Есть поле — только убрать закончившиеся. */
 function fillPins27537(life){
  if(!life||typeof life!=='object')return;
@@ -29,9 +42,11 @@ function fillPins27537(life){
   const m=pinMonthsOf27537(life,p);if(m!==null)pins[id]=m;
  }
  life.pins27537=pins;
+ if(!had)pinPeople27537(life);
 }
 const progBase27537=prog16;
 const pinned27537=new Map();
+const force27537=new Set(); /* на время startContinueStudy274 пин действует до того, как появится заявка */
 function pinnedProgramme27537(p,months){
  const key=p.id+'|'+months;let q=pinned27537.get(key);
  if(!q||q.source27537!==p){q={...p,months};Object.defineProperty(q,'source27537',{value:p});pinned27537.set(key,q);}
@@ -42,7 +57,7 @@ prog16=function(id){
  try{
   const pins=typeof s!=='undefined'&&s&&pins27537Of(s);
   const m=p&&pins&&pins[p.id];
-  if(m>0&&m!==p.months&&activeIds27537(s).includes(p.id))return pinnedProgramme27537(p,m);
+  if(m>0&&m!==p.months&&(force27537.has(p.id)||activeIds27537(s).includes(p.id)))return pinnedProgramme27537(p,m);
  }catch(e){console.error(e);}
  return p;
 };
@@ -57,6 +72,16 @@ if(typeof start==='function'){
 if(typeof resume==='function'){
  const resumeBase27537=resume;
  resume=function(...args){const out=resumeBase27537.apply(this,args);try{if(typeof s!=='undefined'&&s&&typeof s==='object'&&!pins27537Of(s))fillPins27537(s);}catch(e){console.error(e);}return out;};
+}
+/* Продолжение за близкого, который учился (continue274.js): прежний срок идёт с ним — в новой жизни учёба засчитывается по нему. */
+if(typeof startContinueStudy274==='function'){
+ const continueBase27537=startContinueStudy274;
+ startContinueStudy274=function(tr,...rest){
+  const id=tr&&tr.program,m=tr&&tr.months27537;let forced=false;
+  try{if(id&&m>0&&typeof s!=='undefined'&&s&&typeof s==='object'){(s.pins27537??={})[id]=m;force27537.add(id);forced=true;}}catch(e){console.error(e);}
+  try{return continueBase27537.call(this,tr,...rest);}
+  finally{if(forced)force27537.delete(id);try{if(pins27537Of(s))fillPins27537(s);}catch(e){console.error(e);}}
+ };
 }
 /* Новая заявка на ту же программу — уже по новому сроку: привязка снимается до подачи, если прежняя учёба или заявка закончилась. */
 if(typeof apply16==='function'){

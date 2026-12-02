@@ -99,7 +99,7 @@ const ACRONYMS = /\b(ITS|TAFE|TVET|MYO|ITI|D3|OFPPT)\b/g;
   check(CC.every(c => D.seasons[c] && Object.keys(D.seasons[c]).length >= 1), 'citySeasons105: все 25 стран', CC.filter(c => !D.seasons[c]));
   check(CC.every(c => Object.values(D.seasons[c] || {}).every(k => D.seasonKinds.includes(k))), 'citySeasons105: виды сезонов существуют');
   check(CC.every(c => Object.keys(D.seasons[c] || {}).every(k => D.cities[c].includes(k) || D.tour[c].includes(k))), 'citySeasons105: места существуют у страны', CC.flatMap(c => Object.keys(D.seasons[c] || {}).filter(k => !D.cities[c].includes(k) && !D.tour[c].includes(k)).map(k => c + ':' + k)));
-  check(['au', 'za', 'br'].every(c => Object.values(D.seasons[c]).filter(k => k === 'southern').length >= 2), 'citySeasons105: у южного полушария (au za br) — сезоны «southern»');
+  check(['au', 'za', 'br'].every(c => Object.values(D.seasons[c] || {}).filter(k => k === 'southern').length >= 2), 'citySeasons105: у южного полушария (au za br) — сезоны «southern»');
 
   // streetAnimals79
   check(CC.every(c => Number.isFinite(D.stray[c]) && D.stray[c] > 0 && D.stray[c] <= .15), 'streetAnimals79: все 25 стран, 0 < шанс ≤ 0,15', CC.filter(c => !(D.stray[c] > 0)));

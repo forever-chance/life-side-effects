@@ -785,8 +785,8 @@ function transformLife274(F,O,R,deceasedId,pref=null){
   x.diplomas=edu.filter(d=>d?.field&&d?.level).map((d,i)=>{const pr=typeof prog16==='function'?prog16(d.program):null;const u=pr&&typeof uni16==='function'?uni16(pr):null;
    return {id:'diploma274-'+i,field:d.field,level:d.level,subject26:null,track45:null,program46:d.program||null,
     title:(levels16?.[d.level]||d.level)+' · '+(fields16?.[d.field]?.name||d.field),university:u?.name||'',country:pr?.country||F.country,year:d.year||O.year,grade:75,quality:60,employment:55};});
-  const st=R.bio27?.study||(R.agency55?.plan?.kind==='study'&&R.agency55.plan.program?{program:R.agency55.plan.program,progress:Math.round(R.agency55.plan.progress||0)}:null);
-  if(st?.program)x.transfer={program:st.program,progress:Math.round(st.progress||0)};
+  const st=R.bio27?.study||(R.agency55?.plan?.kind==='study'&&R.agency55.plan.program?{program:R.agency55.plan.program,progress:Math.round(R.agency55.plan.progress||0),months27537:R.agency55.plan.months27537}:null);
+  if(st?.program)x.transfer={program:st.program,progress:Math.round(st.progress||0),months27537:st.months27537||undefined}; /* 275.37: прежний срок учёбы близкого */
   x.jobApplications=[];x.applications=[];x.study=null;
  }
  F.study=null;F.job=null;F.qualifications=[];
