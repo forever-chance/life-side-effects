@@ -178,7 +178,7 @@ async function helpers(pg) {
 
     const j = await ev(pg, () => {
       const out = {};
-      s.age = 30; s.orientation = 'hetero';
+      s.age = 30; s.gender = 'f'; s.orientation = 'hetero';
       const P = __person('Партнер', 70, 30, 'm'); P.cohabit = true; P.partnerSince = s.year - 3; __set(P, ['trait-15']);
       const fr = __person('Друг', 60, 30, 'm');
       const st = traits2772();
