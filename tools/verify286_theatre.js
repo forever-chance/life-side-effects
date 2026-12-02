@@ -173,7 +173,7 @@ async function helpers(pg) {
       out.hist = { stage: h1.stage286, cost, inCosts: h1.costs >= cost, paid: h1.paid >= cost };
       // Прогноз 272 постановку как ежемесячный расход не крутит: статус — как у той же истории без постановки.
       const plain = b.history.map(h => ({ ...h, costs: h.costs - (h.stage286 || 0), stage286: 0 }));
-      out.health = { real: bzH272(b).level, plain: bzHealth272(plain, b.cash, 24).level, same: JSON.stringify(bzHealth272(b.history, b.cash, 24)) === JSON.stringify(bzHealth272(plain, b.cash, 24)) };
+      out.health = { real: bzH272(b).level, plain: bzHealth272(plain, b.cash, bzH272(b).age).level, same: JSON.stringify(bzHealth272(b.history, b.cash, 24)) === JSON.stringify(bzHealth272(plain, b.cash, 24)) };
       // Прибыльный театр (+800 в месяц), постановка 2210 съела почти весь счёт: не «может закрыться» и не «в минусе».
       const keepH = b.history, keepC = b.cash;
       b.history = Array.from({ length: 12 }, (_, k) => ({ tick: s.clock.ticks - 11 + k, sales: 3000, costs: 2200, paid: 2200, cash: 5000 }));
@@ -282,10 +282,11 @@ async function helpers(pg) {
         // «×» — тема театра: другой выдохшийся спектакль того же театра тоже молчит.
         const y = b.rep286.shows.find(z => z !== x);
         const mp2 = plays286().find(q => q.era === 'm' && !q.kids && offered286(b, q) && !b.rep286.shows.some(z => z.id === q.id));
-        const keepY = { ...y };
+        const keepY = { ...y }, keepX = x.prem;
         Object.assign(y, { id: mp2.id, title: mp2.title, prem: s.clock.ticks - 50 });
+        x.prem = s.clock.ticks - 3; // прежний выдохшийся «заменили»: выдохся другой
         out.topic = tiredShow286(b)?.id === mp2.id && !decisionItems24().some(i => i.ref?.kind === 'rep286');
-        Object.assign(y, keepY);
+        Object.assign(y, keepY); x.prem = keepX;
       }
       // Управляющий: заменяет сам, без окна, пункта и записи (афиша полная: выдохшийся — на замену).
       b.mode263 = 'manager'; b.cash = 1e6;
@@ -341,6 +342,8 @@ async function helpers(pg) {
       const t = s.clock.ticks, cl = plays286().find(p => p.era === 'c' && !p.kids), kid = plays286().find(p => p.kids), md = plays286().find(p => p.era === 'm');
       const at = (p, a) => tired286(b, { id: p.id, title: p.title, prem: t - a }, t);
       out.tired = { classic: [12, 60, 240].map(a => at(cl, a)), kids: [12, 60, 240].map(a => at(kid, a)), modern: [3, 24, 60].map(a => at(md, a)) };
+      // Стартовая афиша — без премьерного всплеска, своя постановка — с ним.
+      out.startFresh = [fresh286(b, { id: md.id, prem: t, by: 'start' }, t), fresh286(b, { id: md.id, prem: t - 1, by: 'start' }, t), fresh286(b, { id: md.id, prem: t, by: 'owner' }, t)];
       // Разнообразие — по числу мест: 4 идущих спектакля на сцене в 2 места считаются как 2.
       const bb = { id: 'v286-small', country: b.country, space157: 'compact', status: 'active', type: b.type, specialty: b.specialty, rep286: { shows: [], past: [], due: 0 } };
       for (const p of pickList286(bb, bb.rep286, { genre: 'all', aud: 'adult' }).slice(0, 4)) bb.rep286.shows.push({ id: p.id, title: p.title, start: t - 5, prem: t - 3, cost: 0, by: 'owner', told: true });
@@ -362,6 +365,7 @@ async function helpers(pg) {
     const c = r.mgr?.counts || [];
     check('управляющий: без трёх месяцев истории не ставит; с историей — ставит на свободное место', !r.error && c.length === 4 && c.slice(0, 3).every(x => x[2] === 0 && x[1] === r.mgr.n0) && c[3][2] === 1, r.error || r.mgr);
     check('классика и сказки не выдыхаются (12, 60, 240 мес.), новая пьеса — выдыхается', r.tired && r.tired.classic.every(x => !x) && r.tired.kids.every(x => !x) && !r.tired.modern[0] && r.tired.modern[1] && r.tired.modern[2], r.tired);
+    check('стартовая афиша — без премьерного всплеска (свежесть top), своя постановка — премьерный месяц', r.startFresh && r.startFresh[0] === 1.05 && r.startFresh[1] === 1.05 && r.startFresh[2] === 1.25, r.startFresh);
     check('разнообразие афиши — по числу мест сцены, не по числу идущих', r.variety && r.variety.slots === 2 && Math.abs(r.variety.R - r.variety.want) < .002, r.variety);
     check('запись о премьере пьесы с интересом 0,93 — строка «ok»', r.okPool === true, r.okPool);
     check('«Все 5 мест», «Все 3 места», «Все 2 места»', r.full && /^Все 5 мест в /.test(r.full[0]) && /^Все 3 места в /.test(r.full[1]) && /^Все 2 места в /.test(r.full[2]), r.full);

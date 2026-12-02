@@ -89,6 +89,7 @@ async function bench(browser, country) {
           const b2 = s.enterprise152; b2.mode263 = mode; b2.staff155 = []; addStaff(b2, staffN, i + 'b'); startCash += b2.cash; all.push(b2);
           drop272();
         }
+        const reps = []; // 286: [месяц, h.rep286] первого дела — история дела хранит только 36 месяцев
         let drawn = 0, months = 0, firstYear = 0, closedAt = null, sales = 0, profit = 0, skip = false;
         for (let m = 0; m < 60; m++) {
           s.clock.ticks++; s.clock.month = (s.clock.month + 1) % 12;
@@ -111,6 +112,7 @@ async function bench(browser, country) {
             }
             enterpriseLocationMonth168(x);
             const h = x.history.at(-1);
+            if (x === b && h && h.tick === s.clock.ticks && Number.isFinite(h.rep286)) reps.push([m, h.rep286]);
             if (h && h.tick === s.clock.ticks) { any = true; const p = h.sales - h.costs; if (m < 12) firstYear += p; if (m >= 12) { sales += h.sales; profit += p; } }
           }
           drop272();
@@ -121,8 +123,8 @@ async function bench(browser, country) {
         const owner = (drawn + all.reduce((n, x) => n + (x.status === 'active' ? x.cash : 0), 0) - startCash) / Math.max(1, months / 12) / (W * 12);
         if (skip) { s.people = s.people.filter(p => !String(p.id).startsWith('bench-')); out.push({ scName, type, failed: true, skipped: true }); continue; }
         // 286: средний множитель репертуара театра за месяцы, которые дело проработало (h.rep286).
-        const reps = b.history.map(h => h.rep286).filter(Number.isFinite);
-        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null, rep: reps.length ? reps.reduce((n, x) => n + x, 0) / reps.length : null });
+        const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
+        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null, rep: avg(reps.map(r => r[1])), rep1: avg(reps.filter(r => r[0] < 12).map(r => r[1])), rep2: avg(reps.filter(r => r[0] >= 12).map(r => r[1])) });
         s.people = s.people.filter(p => !String(p.id).startsWith('bench-'));
       }
     } finally { log = quiet; save = sv; render = rd; }
@@ -150,9 +152,10 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
     console.log(`${sc.padEnd(10)} ${type.padEnd(9)} ${pct(x => x.firstYearLoss).padStart(14)} ${pct(x => x.closedAt != null).padStart(17)}   ${pctQ(m)}`.padEnd(70) + `${q(o, .5).toFixed(2)} (${q(o, .25).toFixed(2)}…${q(o, .75).toFixed(2)})`);
   }
   // 286: средний множитель репертуара театра (R) и среднее владельца — для калибровки rep286.K.
+  const mean = a => { a = a.filter(x => x != null); return a.length ? (a.reduce((n, x) => n + x, 0) / a.length).toFixed(3) : '—'; };
   for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) {
     const g = all.filter(x => x.scName === sc && !x.failed && x.rep != null), o = all.filter(x => x.scName === sc && !x.failed && x.type === 'theatre').map(x => x.owner);
-    if (o.length) console.log(`театр ${sc.padEnd(10)} владелец, среднее ${(o.reduce((n, x) => n + x, 0) / o.length).toFixed(2)}` + (g.length ? ` · множитель репертуара R, среднее ${(g.reduce((n, x) => n + x.rep, 0) / g.length).toFixed(3)}` : ''));
+    if (o.length) console.log(`театр ${sc.padEnd(10)} владелец, среднее ${(o.reduce((n, x) => n + x, 0) / o.length).toFixed(2)}` + (g.length ? ` · множитель репертуара R, среднее ${(g.reduce((n, x) => n + x.rep, 0) / g.length).toFixed(3)} (1-й год ${mean(g.map(x => x.rep1))}, дальше ${mean(g.map(x => x.rep2))})` : ''));
   }
   const failed = all.filter(x => x.failed && !x.skipped).length;
   // 276: пропущенные — по каждому сценарию (сейчас пропускает только manager: управляющий не по карману после первого года).
