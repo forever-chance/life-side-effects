@@ -18,6 +18,9 @@ function ageBand27541(p){
  if(a<6)return 'none';
  return a<13?'kid':'teen';
 }
+// Слова с родом в тексте — разметка {мужская форма|женская форма} («Я {сам|сама}»): выбор по p.gender (у героя — его
+// gender), у человека без пола — мужская форма, как до 275.41. Взрослые реплики разметки не имеют и не проходят здесь.
+function gender27541(text,p){return String(text).replace(/\{([^|{}]*)\|([^|{}]*)\}/g,(_,m,f)=>p&&p.gender==='f'?f:m);}
 // Детская или подростковая реплика человека; '' — нет подходящей (у черт каталога она есть всегда).
 function childQuote27541(p,band){
  const x=p?.character43;
@@ -28,7 +31,7 @@ function childQuote27541(p,band){
  if(!trait)return '';
  const list=childQuotes27541[trait][band];
  const h=characterHash43(characterSeed43(p)+'cq27541'+band+trait+(x.rotations||0));
- return list[h%list.length];
+ return gender27541(list[h%list.length],p);
 }
 // Что показывать вместо хранимой реплики: null — не трогать (взрослая), '' — убрать, текст — подменить.
 function displayQuote27541(p){

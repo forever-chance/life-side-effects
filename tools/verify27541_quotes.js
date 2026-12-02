@@ -49,11 +49,26 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     adult: Object.fromEntries(characterCatalog43.map(r => [r.id, r.quotes])),
     kids: typeof childQuotes27541 !== 'undefined' ? childQuotes27541 : {}
   }));
+  const FIRST_PAST = /(^|[^А-Яа-яЁё])я\s+(?:[а-яё]+\s+)?[а-яё]+(?:л|ла|лся|лась)(?![а-яё])/i;
+  // Разметка рода {муж|жен}: kids — мужская форма (так показывается человеку с gender 'm' и без пола), kidsF — женская.
+  const expand = (raw, g) => Object.fromEntries(Object.entries(raw).map(([id, k]) => [id, Object.fromEntries(Object.entries(k).map(([b, l]) => [b, l.map(x => x.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, m, f) => g === 'f' ? f : m))]))]));
+  D.raw = D.kids; D.kids = expand(D.raw, 'm'); D.kidsF = expand(D.raw, 'f');
+  D.kidsAll = Object.fromEntries(Object.keys(D.kids).map(id => [id, Object.fromEntries(Object.keys(D.kids[id]).map(b => [b, [...D.kids[id][b], ...D.kidsF[id][b]]]))]));
+  const GENDERED = /(^|[^А-Яа-яЁё])(сам|рад|должен|уверен|согласен|главным|лучший|жадный|занят|прав|виноват)(?![А-Яа-яЁё])/i;
+  let nMark = 0;
+  for (const id of D.ids) for (const b of ['kid', 'teen']) (D.raw[id]?.[b] || []).forEach((r, i) => {
+    const m = D.kids[id][b][i], f = D.kidsF[id][b][i], marked = r !== m || r !== f;
+    if (marked) nMark++;
+    if (/[{}|]/.test(m) || /[{}|]/.test(f)) check(false, id + '/' + b + ': разметка рода раскрыта до конца', r);
+    if (marked && m === f) check(false, id + '/' + b + ': у реплики с разметкой формы различаются', r);
+    if (!marked && GENDERED.test(r)) check(false, id + '/' + b + ': слово с родом без разметки', r);
+    if (FIRST_PAST.test(f)) check(false, id + '/' + b + ': прошедшее время от первого лица (ж)', f);
+  });
+  check(nMark >= 6, 'реплик с разметкой рода', nMark);
   check(D.loaded, 'данные fixes27541-data.js загружены');
   check(D.ids.length === 47, 'в каталоге 47 черт (46 + «Любит животных»)', D.ids.length);
   const BAD = /(алкогол|вино|пиво|коньяк|водк|шампанск|работ|ипотек|секс|бар\b|зарплат|уволь|увольн|кредит|налог|сигарет|курит|развод|брак\b|свидани|смерт|умер|погиб|труп)/i;
   const LAT = /[A-Za-z]/;
-  const FIRST_PAST = /(^|[^А-Яа-яЁё])я\s+(?:[а-яё]+\s+)?[а-яё]+(?:л|ла|лся|лась)(?![а-яё])/i;
   const all = new Set(); let dup = 0;
   for (const id of D.ids) {
     const k = D.kids[id];
@@ -111,6 +126,27 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   check(R.randoms === 0, 'случайные числа игры не тратятся', R.randoms);
 
   // 3. Конкретные случаи: сохранённая реплика Харизматичного (жалоба), смена, старое сохранение, герой.
+  const G = await pg.evaluate(() => {
+    const t = html => (html.match(/<blockquote>([^<]*)<\/blockquote>/) || [])[1] || '';
+    const mk = (age, g, id, qi) => { const p = person('Дочь', age, g); s.people.push(p); enrichPerson(p); p.age = age; p.gender = g; p.character43 = { ids: [id], quote: { traitId: id, index: 0, text: characterCatalog43.find(x => x.id === id).quotes[0] }, nextAge: 99, rotations: qi, history: [] }; return p; };
+    const out = { girlAll: [] };
+    // перебираем rotations, чтобы увидеть обе реплики каждой группы
+    for (const qi of [0, 1, 2, 3, 4, 5]) {
+      const g12 = mk(12, 'f', 'trait-17', qi), b12 = mk(12, 'm', 'trait-17', qi), g14 = mk(14, 'f', 'trait-17', qi), b14 = mk(14, 'm', 'trait-17', qi);
+      out['girlKid' + qi] = t(characterHTML43(g12)); out['boyKid' + qi] = t(characterHTML43(b12)); out['girlTeen' + qi] = t(characterHTML43(g14)); out['boyTeen' + qi] = t(characterHTML43(b14));
+    }
+    out.girlKid = [0, 1, 2, 3, 4, 5].map(i => out['girlKid' + i]).join(' ¦ '); out.boyKid = [0, 1, 2, 3, 4, 5].map(i => out['boyKid' + i]).join(' ¦ ');
+    out.girlTeen = [0, 1, 2, 3, 4, 5].map(i => out['girlTeen' + i]).join(' ¦ '); out.boyTeen = [0, 1, 2, 3, 4, 5].map(i => out['boyTeen' + i]).join(' ¦ ');
+    for (const id of characterCatalog43.map(r => r.id)) for (const age of [8, 14]) for (const qi of [0, 1, 2, 3]) out.girlAll.push(t(characterHTML43(mk(age, 'f', id, qi))));
+    // герой-девочка
+    const keep = { age: s.age, gender: s.gender, ch: JSON.stringify(s.character43) };
+    s.gender = 'f'; s.age = 12; s.character43 = { ids: ['trait-17'], quote: { traitId: 'trait-17', index: 0, text: 'x' }, nextAge: 99, rotations: 0, history: [] };
+    out.hero = t(profile05());
+    // человек без пола
+    const np = mk(12, 'f', 'trait-17', 0); delete np.gender; out.noGender = t(characterHTML43(np));
+    s.age = keep.age; s.gender = keep.gender; s.character43 = JSON.parse(keep.ch);
+    return out;
+  });
   const C = await pg.evaluate(() => {
     const res = {};
     const mk = (age, ids, quote, extra = {}) => { const p = person('Сын', age, 'm'); s.people.push(p); enrichPerson(p); p.age = age; p.character43 = { ids, quote, nextAge: 99, rotations: 1, history: [], ...extra }; return p; };
@@ -143,14 +179,19 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     try { render(); res.render = document.body.innerHTML.includes('NaN') ? 'NaN' : 'ok'; } catch (e) { res.render = String(e); }
     return res;
   });
-  check(C.complaint !== C.complaintAdult && C.complaint && (D.kids['trait-13'].kid || []).includes(C.complaint), 'жалоба: 12 лет, «Харизматичный» — не «платить за ужин»', C.complaint);
+  check(C.complaint !== C.complaintAdult && C.complaint && ((D.kids['trait-13'] || {}).kid || []).includes(C.complaint), 'жалоба: 12 лет, «Харизматичный» — не «платить за ужин»', C.complaint);
   check(new Set(C.sameAcross).size === 1, 'реплика ребёнка 6–12 одна и та же, пока хранимая не сменилась', C.sameAcross);
-  check(!C.oldErr && (D.kids['trait-01'].kid || []).includes(C.old) && C.old === C.oldSec, 'старое сохранение без rotations и quote: детская реплика, без ошибок', { old: C.old, sec: C.oldSec, err: C.oldErr });
-  check([...D.kids['trait-05'].kid, ...D.kids['trait-06'].kid].includes(C.due) && C.dueRot === 2 && C.dueMoved, 'смена хранимой реплики у ребёнка идёт как прежде, показ детский', { due: C.due, dueStored: C.dueStored, dueRot: C.dueRot, dueMoved: C.dueMoved });
+  check(!C.oldErr && ((D.kids['trait-01'] || {}).kid || []).includes(C.old) && C.old === C.oldSec, 'старое сохранение без rotations и quote: детская реплика, без ошибок', { old: C.old, sec: C.oldSec, err: C.oldErr });
+  check([...((D.kids['trait-05'] || {}).kid || []), ...((D.kids['trait-06'] || {}).kid || [])].includes(C.due) && C.dueRot === 2 && C.dueMoved, 'смена хранимой реплики у ребёнка идёт как прежде, показ детский', { due: C.due, dueStored: C.dueStored, dueRot: C.dueRot, dueMoved: C.dueMoved });
   check(C.dueGrown === C.dueGrownStored, 'в 16 лет — хранимая реплика', { g: C.dueGrown, s: C.dueGrownStored });
-  check((D.kids['trait-02'].kid || []).includes(C.dead), 'умерший ребёнок — детская по возрасту', C.dead);
+  check(((D.kids['trait-02'] || {}).kid || []).includes(C.dead), 'умерший ребёнок — детская по возрасту', C.dead);
   check(C.noAge === C.noAgeAdult, 'возраст не число — прежняя реплика', { a: C.noAge, b: C.noAgeAdult });
-  check(C.hero12 && (Object.values(D.kids).flatMap(k => k.kid)).includes(C.hero12) && C.hero5 === null && C.hero5tags && C.hero40 === C.heroStored && C.heroSame, 'герой: 12 лет — детская, 5 — нет, 40 — прежняя; хранимое цело', { hero12: C.hero12, hero5: C.hero5, tags: C.hero5tags, hero40: C.hero40, stored: C.heroStored, same: C.heroSame });
+  check(C.hero12 && (Object.values(D.kidsAll).flatMap(k => k.kid)).includes(C.hero12) && C.hero5 === null && C.hero5tags && C.hero40 === C.heroStored && C.heroSame, 'герой: 12 лет — детская, 5 — нет, 40 — прежняя; хранимое цело', { hero12: C.hero12, hero5: C.hero5, tags: C.hero5tags, hero40: C.hero40, stored: C.heroStored, same: C.heroSame });
+  check(/ сама[ !]/.test(' ' + G.girlKid + ' ') && !/ сам[ !]/.test(' ' + G.girlKid + ' ') && /(^|[^а-я])сам[ !]/i.test(G.boyKid), 'девочка 12 лет, «Независимый» — «сама»; мальчик — «сам»', G);
+  check(/сама/.test(G.girlTeen) && !/(^|[^а-я])сам(?![а-я])/.test(G.girlTeen) && /(^|[^а-я])сам(?![а-я])/.test(G.boyTeen), 'девочка 14 лет, «Независимый» — «сама»; мальчик — «сам»', G);
+  check(G.girlAll.length > 0 && G.girlAll.every(x => x && !/[{}|]/.test(x)), 'на экране нет разметки рода (все черты, 8 и 14 лет, девочка)', G.girlAll.filter(x => !x || /[{}|]/.test(x)).slice(0, 3));
+  check(/сама/.test(G.hero) && !/(^|[^а-я])сам(?![а-я])/i.test(G.hero), 'герой-девочка 12 лет, «Независимый» — «сама»', G.hero);
+  check(/(^|[^а-я])сам(?![а-я])/i.test(G.noGender) && !/сама/.test(G.noGender), 'человек без пола — мужская форма', G.noGender);
   check(C.render === 'ok', 'экран с детьми разных возрастов отрисовывается без ошибок и NaN', C.render);
   check(errors.length === 0, 'ошибок на странице нет', errors.slice(0, 3));
 
