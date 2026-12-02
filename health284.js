@@ -107,6 +107,12 @@ function status284(){
  return study?'student':'idle';
 }
 function needy284(){return typeof needy283==='function'?needy283():fin284(s.cash)<fin284(c().cost)/2;}
+// Свой доход без работы: пособие, пенсия, социальная помощь (283), вдовья.
+function income284(){
+ let v=0;
+ try{if(typeof ownBenefit283==='function')v+=fin284(ownBenefit283());if(typeof widow283==='function')v+=fin284(widow283());}catch(e){}
+ return v;
+}
 // Работодатель: страна, название, профессия — так одна и та же вакансия и работа дают одно и то же.
 function jobKey284(j,cc){return [cc,j.employer||'',j.professionId||j.profession||j.careerId||''].join('|');}
 // Что даёт работодатель: в США — страховку (полная ставка — чаще), в странах с ДМС — ДМС (крупная организация — чаще).
@@ -116,7 +122,9 @@ function perk284(j,cc,hours){
  const key=jobKey284(j,cc);
  if(cc==='us'){z.us=hash284('us|'+key)<((hours??40)>=30?usEmployer284.full:usEmployer284.part);return z;}
  if(['nl','fr','de','ca'].includes(cc))return z;
- const size=j.company18?.size||null,p=Math.min(.6,Math.min(.45,t.private.typical)*(dmsSize284[size]||1));
+ /* 284 по проверке: без размера организации (company18.size есть только у работы) — вакансия и работа с этим
+    работодателем дают одно и то же, и посреди работы ДМС не меняется */
+ const p=Math.min(.6,Math.min(.45,t.private.typical)*(typeof dmsWork284==='number'?dmsWork284:1.2));
  z.dms=hash284('dms|'+key)<p;
  return z;
 }
@@ -129,9 +137,12 @@ function parentInsured284(){
   return ps.some(p=>p&&p.alive&&!p.aging58?.retired&&(p.agency55?.job||p.bio27?.job||p.occupation&&!/поиск|не работа|пенси|учится/i.test(p.occupation)));
  }catch(e){return false;}
 }
-// Франшиза: сколько уже потрачено в этом календарном году.
-function dedUsed284(st){return st&&st.ded&&st.ded.y===s.year?fin284(st.ded.used):0;}
-function oopUsed284(st){return st&&st.ded&&st.ded.y===s.year?fin284(st.ded.oop):0;}
+// Франшиза: сколько уже потрачено в этом календарном году и в этой стране (284 по проверке: суммы — в деньгах страны
+// ded.cc; переехали — в новой стране франшиза и потолок с нуля, а не в валюте прежней).
+function dedHere284(st){return !!(st&&st.ded&&st.ded.y===s.year&&(st.ded.cc??s.country)===s.country);}
+function dedUsed284(st){return dedHere284(st)?fin284(st.ded.used):0;}
+function oopUsed284(st){return dedHere284(st)?fin284(st.ded.oop):0;}
+function dedOpen284(st){if(!dedHere284(st))st.ded={y:s.year,used:0,oop:0,cc:s.country};return st.ded;}
 
 // ---------- покрытие ----------
 
@@ -162,8 +173,10 @@ function cover284(){
   if(status==='minor'){z.by='state';}
   else{
    z.by='self';z.monthly=ins.premium*S;z.deductible.year=ins.deductible*W;
-   // Zorgtoeslag: без работы и почти без денег государство доплачивает большую часть полиса.
-   if(status!=='work'&&needy284()){z.monthly*=.25;z.subsidy=true;}
+   // Zorgtoeslag: без работы и почти без денег государство доплачивает большую часть полиса; совсем без дохода
+   // (ни пособия, ни пенсии) — почти весь: чистый взнос малоимущих близок к нулю (284 по проверке: в 18 лет без дохода
+   // четверть полиса первым же месяцем уходила в долг).
+   if(status!=='work'&&needy284()){z.monthly*=income284()>=.5?.25:0;z.subsidy=true;}
   }
  }else if(cc==='fr'){
   z.by='state';z.deductible.year=ins.deductible*W;
@@ -176,7 +189,12 @@ function cover284(){
   }
  }else{
   const v=status==='work'?true:ins[field];
-  if(v===true||v==='partial'){z.by='state';z.inSalary=status==='work'&&fin284(ins.premium)>0;}
+  if(v===true||v==='partial'){
+   z.by='state';z.inSalary=status==='work'&&fin284(ins.premium)>0;
+   z.deductible.year=fin284(ins.deductible)*W; // 284 по проверке: франшиза страны из таблицы (cn, no)
+   // Частичная страховка: сложное и плановое — в государственной больнице с очередью (как обещает lossText284).
+   if(v==='partial'){z.partial=true;z.waits=Math.max(z.waits,8);}
+  }
   else{z.by='none';z.copay=0;z.waits=Math.max(z.waits,8);}
  }
  if(perk.dms){z.private=true;z.by='employer';z.plan='dms';}
@@ -188,12 +206,17 @@ function cover284(){
  z.monthly=fin284(z.monthly);
  return z;
 }
-// COBRA: до 18 мес. после работы со страховкой (st.lost — месяц, с которого её нет; в месяц увольнения ещё не записан).
+// COBRA: 18 мес. после работы со страховкой (st.lost — месяц, с которого её нет). В месяц увольнения потеря ещё не
+// записана (её запишет begin284): страховка была от работодателя — COBRA с ближайшего месяца, даже если прежний st.lost
+// давний (284 по проверке: вторая потеря работы и «ещё 0 мес.» сразу после «Уволиться»).
+function cobraFrom284(st){return st.lastBy==='employer'?s.clock.ticks+1:Number.isFinite(st.lost)?st.lost:null;}
 function cobraOn284(st){
  if(!st||s.country!=='us')return false;
- if(Number.isFinite(st.lost))return s.clock.ticks-st.lost<=usPlans284.cobra.months;
- return st.lastBy==='employer';
+ const L=cobraFrom284(st);
+ return L!=null&&s.clock.ticks-L<usPlans284.cobra.months;
 }
+// Сколько месяцев COBRA осталось, считая ближайший.
+function cobraLeft284(st){const L=cobraFrom284(st);return L==null?0:Math.max(0,Math.min(usPlans284.cobra.months,L+usPlans284.cobra.months-1-s.clock.ticks));}
 
 // ---------- цена лечения ----------
 
@@ -222,10 +245,13 @@ function share284(P,cov,prof){
  z.pay=fin284(pay);z.ded=Math.min(z.ded,z.pay);
  return z;
 }
-// Сколько месяцев добавит очередь к плановой помощи по страховке.
+// «Переждать дома» — восстановление на столько месяцев дольше.
+const home284=2;
+// Сколько месяцев добавит очередь к плановой помощи по страховке: ждать врача — то же, что болеть дома, поэтому по
+// страховке не дольше, чем «Переждать дома» (284 по проверке: очередь 15–27 недель давала +3…+4 мес. против +2 дома).
 function queue284(cov,prof){
  if(!prof?.plan||!cov||cov.private||!(cov.waits>0))return 0;
- return Math.min(4,Math.round(cov.waits/4.33));
+ return Math.min(home284,Math.round(cov.waits/4.33));
 }
 // Варианты лечения болезни a (или профиля prof) сейчас: по страховке, платная клиника, дома.
 function quote284(prof){
@@ -237,32 +263,48 @@ function quote284(prof){
 // Счёт взрослого — в расходы ближайшего месяца; франшиза и потолок учтены сразу.
 function addBill284(amount,what,ded){
  const st=st284();if(!st||!(amount>=.5))return null;
- if(st.ded.y!==s.year)st.ded={y:s.year,used:0,oop:0};
- st.ded.used+=fin284(ded);st.ded.oop+=fin284(amount);
+ const D=dedOpen284(st);D.used+=fin284(ded);D.oop+=fin284(amount);
  const b={id:'bill284-'+s.clock.ticks+'-'+st.bills.length,made:s.clock.ticks,due:s.clock.ticks+1,amt:amount,cc:s.country,what,paid:false};
  st.bills.push(b);st.bills=st.bills.filter(x=>!x.paid||x.due>s.clock.ticks-24).slice(-40);
  return b;
 }
 // Учёт франшизы без счёта (лечение, оплаченное сразу).
 function useDed284(amount,ded){
- const st=st284();if(!st)return;
- if(st.ded.y!==s.year)st.ded={y:s.year,used:0,oop:0};
- st.ded.used+=fin284(ded);st.ded.oop+=fin284(amount);
+ const st=st284();if(!st||!(amount>=.5))return;
+ const D=dedOpen284(st);D.used+=fin284(ded);D.oop+=fin284(amount);
 }
+// Счёт месяца. Переехали до месяца — счёт не пропадает: сумма — в деньгах новой страны по курсу (284 по проверке).
 function billsDue284(tick=s.clock.ticks){
  const st=s?.health284;if(!st?.bills)return [];
- return st.bills.filter(b=>!b.paid&&b.due===tick&&b.cc===s.country);
+ return st.bills.filter(b=>!b.paid&&b.due===tick);
 }
-// «Время на лечение» (здоровье ниже 50: game.js и chapter.js, оплата сразу) — доля пациента по страховке.
+function billAmt284(b){
+ const v=fin284(b.amt);
+ if(!b.cc||b.cc===s.country||typeof fxRate86!=='function')return v;
+ return v*(fin284(fxRate86(b.cc,s.country))||1);
+}
+// «Время на лечение» (здоровье ниже 50: game.js и chapter.js, оплата сразу) — доля пациента по страховке. Франшиза и
+// траты года учитываются только после оплаты — stayPaid284 (284 по проверке: не хватило денег — франшиза уже «ушла»).
+let stay284=null;
 function stayBill284(){
  try{
+  stay284=null;
   if(!s||!tab284(s.country))return null;
   const prof=careOf284('stay'),cov=cover284(),P=price284(prof),z=share284(P,cov,prof);
   const pay=cov.by==='none'&&cov.cc!=='us'?P*.3:z.pay; // без страховки вне США — часть платно, часть в государственной больнице
-  useDed284(pay,z.ded);tally284('care',pay);
+  stay284={pay,ded:Math.min(z.ded,pay),tick:s.clock.ticks};
   return pay;
  }catch(e){console.error(e);return null;}
 }
+function stayPaid284(bill){
+ try{
+  const z=stay284;stay284=null;
+  if(!z||z.tick!==s.clock.ticks||!(bill>=.5))return;
+  useDed284(z.pay,z.ded);tally284('care',z.pay);
+ }catch(e){console.error(e);}
+}
+// Текст «Время на лечение»: при полном покрытии — без «Расходы: 0 $.».
+function stayText284(bill){return bill>=.5?'Расходы: '+money(bill)+'.':'Лечение — по страховке, без доплат.';}
 
 // ---------- больничный ----------
 
@@ -279,17 +321,26 @@ function dayRate284(t,d){
  for(const g of t.sick.stages||[]){cum+=fin284(g.months);if(m<cum)return fin284(g.rate);}
  return 0;
 }
+// Как оплачен больничный месяца — для пометки у зарплаты: «· без оплаты — 3 дня, остальные — 67%», «· оплата 80%»
+// (284 по проверке: «без оплаты» — только дни, за которые правда не платят).
+function sickPay284(m){
+ if(!(m.days>0))return '';
+ if(m.unpaid>=m.days)return ' · без оплаты';
+ const rest=m.days-m.unpaid,r=rest>0?m.paidDays/rest:1,rate=r<.995?pct284(r):'';
+ if(m.unpaid>0)return ' · без оплаты — '+days284(m.unpaid)+(rate?', остальные — '+rate:'');
+ return rate?' · оплата '+rate:' · оплачен';
+}
 // Больничный в месяц тика: дни, доля зарплаты, которая придёт. k — запись больничного.
 function sickMonth284(tick=s.clock.ticks){
- const z={days:0,factor:1,paidDays:0,own:0,rec:null};
+ const z={days:0,factor:1,paidDays:0,unpaid:0,own:0,rec:null};
  const k=s?.health284?.sick;if(!k||k.cc!==s.country)return z;
  const i=tick-k.first;if(i<0)return z;
  if(k.stop!=null&&tick>=k.stop)return z;
  const d0=i*30,days=Math.max(0,Math.min(30,fin284(k.days)-d0));if(!days)return z;
  const t=tab284(k.cc);if(!t)return z;
- let paid=0;
- if(k.right)for(let d=d0;d<d0+days;d++)paid+=dayRate284(t,d);
- z.days=days;z.paidDays=paid;z.rec=k;
+ let paid=0,zero=0;
+ for(let d=d0;d<d0+days;d++){const r=k.right?dayRate284(t,d):0;paid+=r;if(!(r>0))zero++;}
+ z.days=days;z.paidDays=paid;z.unpaid=zero;z.rec=k;
  if(k.own)z.own=fin284(k.base)*paid/30;
  else z.factor=Math.max(0,1-(days-paid)/30);
  return z;
@@ -322,16 +373,44 @@ function sickShort284(cc=s.country){
  const max=st.reduce((n,g)=>n+fin284(g.months),0);
  return (k.waitDays>0?days284(k.waitDays)+' без оплаты, дальше ':'')+pct284(st[0].rate)+' зарплаты, до '+(max>=1?Math.round(max)+' мес.':days284(max*30));
 }
+// Дней больничного: тяжёлая болезнь (скорая) — весь оставшийся срок лечения, но не дольше максимума страны, если он
+// месяц и больше (меньше — это оплачиваемые дни, а не срок: остальное — без оплаты); остальное — по профилю болезни.
+// 284 по проверке: больничный при тяжёлой болезни ≤ 42 дней не доходил до срока, сколько держат место, — путь «работа
+// кончается» был недостижим.
+function sickDays284(prof,severity,left){
+ const t=tab284(s.country),L=Math.max(1,fin284(left))*30;
+ if(prof.urgent||severity==='тяжёлая'){const mx=fin284(t?.sick.maxMonths);return mx>=1?Math.min(L,mx*30):L;}
+ return Math.min(fin284(prof.sick),L);
+}
+// Сколько дней работодатель держит место: holdDays страны или max(3, maxMonths) мес.
+function sickHold284(t){return Number.isFinite(t?.sick.holdDays)?t.sick.holdDays:Math.max(3,fin284(t?.sick.maxMonths))*30;}
+function holdText284(t){const d=sickHold284(t);return d%30?'около '+Math.round(d/7)+' недель':'до '+(d/30)+' мес.';}
+// Тик, с которого место больше не держат (работа кончается в начале этого месяца), или null.
+function sickEndTick284(k){
+ if(!k||k.own||k.mode!=='leave'||k.stop!=null)return null;
+ const t=tab284(k.cc);if(!t)return null;
+ const hold=sickHold284(t);
+ return k.days>hold?k.first+Math.floor(hold/30):null;
+}
+// Работа кончается в месяц текущего тика (или уже должна была): чистая функция — её зовут прогноз (at27514) и месяц.
+function sickEnds284(){
+ try{
+  const k=s?.health284?.sick;if(!k||!s.job||k.cc!==s.country)return false;
+  if(k.job!=null&&k.job!==jobKey284(s.job,s.job.workplace?.country||s.country))return false;
+  const e=sickEndTick284(k);return e!=null&&s.clock.ticks>=e;
+ }catch(e){return false;}
+}
 // Начать больничный по болезни или травме (в месяц, когда она началась). Своё дело — только где самозанятым положено.
 function startSick284(name,severity,left){
  const st=st284();if(!st||s.age<18)return null;
  const prof=sickProf284(name,severity),t=tab284(s.country);
- const D=Math.min(fin284(prof.sick),Math.max(1,fin284(left))*30);
+ const D=sickDays284(prof,severity,left);
  if(!(D>0)||!t)return null;
  let rec=null;
  if(paid284()){
+  const jc=s.job.workplace?.country||s.country;
   rec={name,cc:s.country,start:s.clock.ticks,first:s.clock.ticks+1,days:D,mode:'leave',stop:null,urgent:!!prof.urgent,
-   right:sickRight284(s.job,s.job.workplace?.country||s.country),strain:false};
+   right:sickRight284(s.job,jc),strain:false,job:jobKey284(s.job,jc)};
  }else if(typeof owner283==='function'&&owner283()&&t.sick.selfEmployed==='covered'){
   const base=fin284(s.pension283?.irr?.rate);
   if(base>=.5)rec={name,cc:s.country,start:s.clock.ticks,first:s.clock.ticks+1,days:D,mode:'leave',stop:null,urgent:!!prof.urgent,right:true,own:true,base};
@@ -358,7 +437,8 @@ function strainCheck284(rec){
  const why=strainWhy284(rec);if(!why)return;
  const st=st284();rec.strain=why;
  st.strain={until:s.clock.ticks+6,why};
- const co=s.job?.company18;if(co&&Number.isFinite(co.performance))co.performance=Math.max(0,co.performance-2);
+ // Результаты −2 — один раз на больничный: «через силу» ↔ «больничный» туда-обратно не штрафует снова (284 по проверке).
+ const co=s.job?.company18;if(!rec.perf284&&co&&Number.isFinite(co.performance)){rec.perf284=true;co.performance=Math.max(0,co.performance-2);}
 }
 // Сумма месяца для окна: «вы получите N из M».
 function sickQuote284(rec){
@@ -382,7 +462,7 @@ function month284(){
  const z={prem:0,bills:[],care:0,sickOwn:0,cov:null,sick:null};
  if(!s||s.dead||s.age<18||!tab284(s.country))return z;
  z.cov=cover284();z.prem=z.cov.monthly>=.5?z.cov.monthly:0;
- z.bills=billsDue284();z.care=z.bills.reduce((n,b)=>n+fin284(b.amt),0);
+ z.bills=billsDue284();z.care=z.bills.reduce((n,b)=>n+billAmt284(b),0);
  z.sick=sickMonth284();z.sickOwn=z.sick.own>=.5?z.sick.own:0;
  return z;
 }
@@ -417,41 +497,47 @@ function charge284(z){
  if(z.prem>0){const r=pay284(z.prem,'insurance284',insCreditor284);tally284('prem',z.prem);
   if(r.debt&&r.debt.missed===1)log('Полис не оплачен',insLabel284(z.cov)+': на счёте не хватило '+money(r.rest)+'. Остаток — долгом, погасить его можно в «Финансах».','Финансы',true);}
  for(const b of z.bills){
-  b.paid=true;tally284('care',b.amt);
-  const r=pay284(b.amt,'medical284',medCreditor284);
+  const A=billAmt284(b);
+  b.paid=true;tally284('care',A);
+  const r=pay284(A,'medical284',medCreditor284);
   if(r.debt){
    const d=r.debt;
-   log('Долг за лечение',b.what+': счёт — '+money(b.amt)+', на счёте не хватило '+money(r.rest)+'. Больница разбила долг на 12 месяцев: '+money(d.repayment35.monthly)+' в месяц, график — в «Финансах».','Здоровье',true);
+   log('Долг за лечение',b.what+': счёт — '+money(A)+', на счёте не хватило '+money(r.rest)+'. Больница разбила долг на 12 месяцев: '+money(d.repayment35.monthly)+' в месяц, график — в «Финансах».','Здоровье',true);
   }
  }
  if(z.sickOwn>0){s.cash+=z.sickOwn;s.clock.income=fin284(s.clock.income)+z.sickOwn;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=z.sickOwn;}
  const sm=z.sick;
  if(sm&&sm.days>0&&!sm.own&&s.job)tally284('sick',fin284(s.job.salary)/12*(1-sm.factor));
 }
-// В начале месяца: потеря страховки работодателя (США), конец COBRA, больничный дольше, чем держат место.
+// В начале месяца: больничный дольше, чем держат место, потеря страховки работодателя (США), конец COBRA.
 function begin284(st){
- const T=s.clock.ticks,cov=cover284();
+ const T=s.clock.ticks;
+ // Больничный дольше, чем держат место (sickEnds284): работа кончается в начале месяца, когда место перестают держать, —
+ // тем же тиком, что видят прогноз и monthlyBudget (contractEnds27530 и lossReason283 ниже), пособие 283 положено.
+ const k=st.sick;
+ if(sickEnds284()){
+  const j=s.job;
+  try{path16().experience.employment.push({title:j.title,profession:j.professionId||null,end:T,type:'redundancy',reason:'illness284'});}catch(e){}
+  s.flags.lastSalary=j.salary;s.flags.lastSalaryCountry=s.country;s.job=null;s.workHours=null;k.stop=T;
+  log('Работа закончилась','Больничный затянулся дольше, чем работодатель держит место ('+holdText284(tab284(k.cc))+'). Работу придётся искать заново.','Работа',true);
+ }
+ const cov=cover284();
  if(s.country==='us'&&st.lastBy==='employer'&&cov.by!=='employer'&&s.age>=18&&s.age<65){
   st.lost=T;
   if(cov.by==='none'||cov.plan==='medicaid'||cov.by==='family'){
    const S=S284('us'),t=tab284('us');
-   log('Страховка от работодателя закончилась','Вместе с работой кончилась и медстраховка. Продлить её можно по COBRA — '+money(usPlans284.cobra.cost*S)+' в месяц, до 18 мес., или купить свою — около '+money(t.private.cost*S)+'. Без страховки лечение — по полной цене: «Финансы» → «Здоровье и страховка».','Здоровье',true);
+   const keep='Продлить её можно по программе COBRA — '+money(usPlans284.cobra.cost*S)+' в месяц, до 18 мес., или купить свою — около '+money(t.private.cost*S)+'.';
+   const now=cov.plan==='medicaid'?' Пока денег мало, лечит Medicaid — бесплатно.':cov.by==='family'?' Пока вам нет 26, вас страхуют родители.':' Без страховки лечение — по полной цене.';
+   const head=cov.status==='work'?'На неполной ставке работодатель медстраховку не даёт.':'Вместе с работой кончилась и медстраховка.';
+   log('Страховка от работодателя закончилась',head+now+' '+keep+' «Финансы» → «Здоровье и страховка».','Здоровье',true);
   }
  }
+ // Новая работа со страховкой: своя (COBRA, биржа) больше не нужна — и после следующей потери работы сама не включится,
+ // будет тот же выбор и та же запись, что в первый раз.
+ if(cov.by==='employer'&&(st.own==='cobra'||st.own==='market'))st.own=null;
  if(st.own==='cobra'&&!cobraOn284(st)){st.own=null;log('COBRA закончилась','Страховка прежнего работодателя больше не продлевается. Купить свою можно в «Финансах» → «Здоровье и страховка».','Здоровье',true);}
  if(st.own==='private'&&!canOwnPrivate284(s.country))st.own=null;
  if((st.own==='market'||st.own==='cobra')&&s.country!=='us')st.own=null;
- // Больничный дольше, чем держат место: не меньше трёх месяцев (в США — 12 недель отпуска без оплаты по FMLA).
- const k=st.sick;
- if(k&&!k.own&&s.job&&k.cc===s.country&&k.mode==='leave'&&k.stop==null){
-  const t=tab284(k.cc),hold=Math.max(3,fin284(t?.sick.maxMonths))*30,past=(T-k.first)*30;
-  if(past>=hold&&k.days>hold){
-   const j=s.job;
-   try{path16().experience.employment.push({title:j.title,profession:j.professionId||null,end:T,type:'redundancy',reason:'illness284'});}catch(e){}
-   s.flags.lastSalary=j.salary;s.flags.lastSalaryCountry=s.country;s.job=null;s.workHours=null;k.stop=T;
-   log('Работа закончилась','Больничный затянулся дольше, чем работодатель держит место. Работу придётся искать заново.','Работа',true);
-  }
- }
  st.lastBy=cov.by;
 }
 
@@ -482,6 +568,24 @@ if(typeof lifestyleBase282==='object'&&typeof lifestyleBase282.monthlyFinance===
 // Ход времени: неделя 276 и прочее внутри месяца считают больничный на нынешнем тике.
 advanceMonth=function(...args){inMonth284++;try{return health284Base.advanceMonth.apply(this,args);}finally{inMonth284--;}};
 
+// Месяц, когда место на больничном перестают держать, — как конец срочного договора (fixes27530): экран месяца, прогноз
+// и monthlyBudget — без зарплаты и дороги, пособие 283 — с этого месяца и как при сокращении («fired»), а не «ушли сами»:
+// запись в истории работ появится только в begin284, а прогноз и begin283 смотрят раньше.
+if(typeof contractEnds27530==='function'){
+ const b=contractEnds27530;
+ contractEnds27530=function(...args){return b.apply(this,args)||sickEnds284();};
+}
+if(typeof lossReason283==='function'){
+ const b=lossReason283;
+ lossReason283=function(since,...rest){
+  try{
+   const e=typeof employment283==='function'?employment283().filter(e=>e&&Number.isFinite(e.end)&&e.end>=since).at(-1):null;
+   if(!e&&sickEnds284())return 'fired';
+  }catch(err){console.error(err);}
+  return b.call(this,since,...rest);
+ };
+}
+
 // Зарплата месяца на больничном: неоплаченные дни — меньше (own27514 — строки, прогноз, monthlyBudget;
 // settleLiving32 — сам месяц).
 if(health284Base.own27514)own27514=function(...args){
@@ -499,6 +603,26 @@ if(health284Base.settleLiving32)settleLiving32=function(income,expense,...rest){
  return health284Base.settleLiving32.call(this,income,expense,...rest);
 };
 
+// Тяжёлый период 277.1 («счета первый год»): долги 284 — полис и лечение — в сумме меньше десятой части месячных
+// расходов жизни страны не в счёт (284 по проверке: «Полис не оплачен» на 31 € делал тяжёлый период).
+function smallDebt284(){
+ try{
+  const v=s.debts.filter(d=>d.type==='bill32'&&/284$/.test(d.billKind32||'')&&d.balance>.01);
+  if(!v.length)return null;
+  const sum=v.reduce((n,d)=>n+fin284(d.balance),0);
+  return sum<fin284(c().cost)/12*.1?v:null;
+ }catch(e){return null;}
+}
+if(typeof track2771==='function'){
+ const b=track2771;
+ track2771=function(...args){
+  const small=smallDebt284();
+  if(!small)return b.apply(this,args);
+  const keep=s.debts;s.debts=keep.filter(d=>!small.includes(d));
+  try{return b.apply(this,args);}finally{s.debts=keep;}
+ };
+}
+
 // ---------- строки «Финансов», monthlyBudget, прогноз ----------
 
 function insLabel284(cov){
@@ -506,7 +630,7 @@ function insLabel284(cov){
  if(cov.plan==='cobra')return 'Медстраховка · COBRA';
  if(cov.plan==='market')return 'Медстраховка · своя';
  if(cov.plan==='private')return 'Частная медстраховка';
- if(cov.mutuelle)return 'Медстраховка · mutuelle';
+ if(cov.mutuelle)return 'Медстраховка · дополнительная';
  return 'Медстраховка';
 }
 function healthLines284(L){
@@ -518,7 +642,7 @@ function healthLines284(L){
   if(z.sickOwn>=.5)L.inc.push({id:'sick284',label:'Больничное пособие',v:z.sickOwn,note:days284(z.sick.days)+' · своё дело'});
   const own=L.inc.find(l=>l.id==='own'),m=z.sick;
   if(own&&m&&m.days>0&&!m.own&&s.job&&paid284()){
-   const n='больничный '+days284(m.days)+(m.factor<.999?' · без оплаты — '+days284(m.days-m.paidDays):' · оплачен');
+   const n='больничный '+days284(m.days)+sickPay284(m);
    own.note=own.note?own.note+' · '+n:n;
   }
  }catch(e){console.error(e);}
@@ -535,8 +659,10 @@ monthlyBudget=function(...args){
  const b=health284Base.monthlyBudget.apply(this,args);
  try{
   if(b&&s&&!s.dead&&s.age>=18&&s.clock&&tab284(s.country)){
-   const x=s.clock,T=x.ticks;let z;
-   try{x.ticks=T+1;z=month284();}finally{x.ticks=T;}
+   // Тот же месяц, что строки «Финансов» и прогноз: at27514(1) — тик, месяц, год, возраст в день рождения, пенсия.
+   let z;
+   if(typeof at27514==='function')z=at27514(1,month284);
+   else{const x=s.clock,T=x.ticks;try{x.ticks=T+1;z=month284();}finally{x.ticks=T;}}
    const out=z.prem+z.care,inc=z.sickOwn;
    b.cost+=out;b.income+=inc;b.free+=inc-out;
    b.health284={prem:z.prem,care:z.care,sick:inc};
@@ -550,9 +676,10 @@ if(health284Base.forecast27514)forecast27514=function(n=6,...rest){
  try{
   if(!s||s.dead||s.age<18||!Array.isArray(out)||typeof at27514!=='function')return out;
   for(const row of out){
-   const z=at27514(row.k,()=>({care:billsDue284().reduce((n,b)=>n+b.amt,0),sick:sickMonth284().days}));
+   const z=at27514(row.k,()=>({care:billsDue284().reduce((n,b)=>n+billAmt284(b),0),sick:sickMonth284().days,end:sickEnds284()}));
    if(z.care>=.5)row.notes.push('счёт за лечение '+money(z.care));
-   if(z.sick>0)row.notes.push('больничный');
+   if(z.end&&!out.some(r=>r!==row&&r.notes.includes('конец работы: место не держат')&&r.k<row.k))row.notes.push('конец работы: место не держат');
+   else if(z.sick>0)row.notes.push('больничный');
   }
  }catch(e){console.error(e);}
  return out;
@@ -585,6 +712,12 @@ if(health284Base.careerChance18)careerChance18=function(kind,v,...rest){
 
 // ---------- болезнь: начало, скорая ----------
 
+// Болезнь началась в этом месяце: больничный (у скорой — на срок лечения после неё) и скорая.
+function illStart284(a){
+ const urgent=careOf284(a.name,a.severity).urgent&&s.age>=12&&!a.treated;
+ calm284(()=>startSick284(a.name,a.severity,urgent?(a.recovery23||2):a.left));
+ if(s.age>=12)calm284(()=>emergency284(a));
+}
 // Скорая сама (пневмония, перелом): лечение начато, счёт — в расходы месяца (детям до 18 платят родители сразу).
 function emergency284(a){
  const prof=careOf284(a.name,a.severity);if(!prof.urgent||a.treated)return false;
@@ -595,7 +728,7 @@ function emergency284(a){
   if(Q.ins.pay>=.5){addBill284(Q.ins.pay,a.name,Q.ins.ded);what=' Счёт — '+money(Q.ins.pay)+(Q.usNone?': страховки нет, платите всё':Q.ins.ded>=.5?' (франшиза)':'')+', он войдёт в расходы месяца.';}
   else what=Q.cov.private?' Всё оплатила страховка.':' По страховке — бесплатно.';
  }else{
-  if(Q.ins.pay>=.5&&typeof payExpense23==='function'&&payExpense23(Q.ins.pay,'Лечение: '+a.name,'health284:'+s.clock.ticks+':'+a.name))what=' Родители оплатили '+money(Q.ins.pay)+'.';
+  if(Q.ins.pay>=.5&&typeof payExpense23==='function'&&payExpense23(Q.ins.pay,'Лечение: '+a.name,'health284:'+s.clock.ticks+':'+a.name)){what=' Родители оплатили '+money(Q.ins.pay)+'.';useDed284(Q.ins.pay,Q.ins.ded);} // франшиза — одна в год и для детей
  }
  const k=s.health284?.sick,sick=k&&k.start===s.clock.ticks&&k.name===a.name&&!k.own?' '+sickLine284(k):'';
  log('Скорая помощь',a.name+'. Вас отвезли в больницу.'+what+sick+' Восстановление — около '+a.left+' мес.','Здоровье',true);
@@ -611,10 +744,7 @@ autonomousMonth=function(...args){
  try{
   if(s&&!s.dead&&tab284(s.country)){
    const a=s.illness;
-   if(a&&a!==ill0&&s.lastIllnessTick===s.clock.ticks){
-    calm284(()=>startSick284(a.name,a.severity,a.left));
-    if(s.age>=12)calm284(()=>emergency284(a));
-   }
+   if(a&&a!==ill0&&s.lastIllnessTick===s.clock.ticks)illStart284(a);
    const inj=s.incidents56?.injury;
    if(inj&&inj.id!==inj0&&inj.started===s.clock.ticks)calm284(()=>startSick284('injury:'+inj.kind,'средняя',Math.max(1,inj.ends-s.clock.ticks)));
   }
@@ -626,8 +756,8 @@ if(health284Base.parentsTreat270)parentsTreat270=function(){
  const a=s?.illness;
  if(!a||a.treated||s.dead||s.age>=12||!tab284(s.country))return health284Base.parentsTreat270();
  const prof=careOf284(a.name,a.severity),Q=quote284(prof),recovery=a.recovery23||2,fee=Q.ins.pay;
- if(fee<.5||canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.treated=true;a.left=recovery+Q.ins.queue;a.parents270='doctor';}
- else{a.treated=true;a.left=recovery+2;a.parents270='free';}
+ if(fee<.5||canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.treated=true;a.left=recovery+Q.ins.queue;a.parents270='doctor';useDed284(fee,Q.ins.ded);}
+ else{a.treated=true;a.left=recovery+home284;a.parents270='free';}
  const text=a.name+'. '+(a.parents270==='doctor'?(fee>=.5?'Родители отвели к врачу и оплатили приём':'Родители отвели к врачу, по страховке — бесплатно'):'Родители выбрали бесплатную помощь')+', восстановление — около '+a.left+' мес.';
  const e=s.log.slice(0,8).find(e=>e.title==='Самочувствие мешает планам'&&String(e.text||'').startsWith(a.name));
  if(e)e.text=text;else log(a.parents270==='doctor'?'Родители отвели к врачу':'Родители выбрали бесплатную помощь',text,'Здоровье');
@@ -641,12 +771,12 @@ function coverShort284(cov){
  if(cov.plan==='dms')return 'ДМС от работодателя';
  if(cov.plan==='private')return 'частная страховка';
  if(cov.cc==='us'){
-  return {employer:'страховка от работодателя',family:'страховка родителей',self:cov.plan==='cobra'?'страховка по COBRA':'своя страховка',none:'страховки нет'}[cov.by]||
+  return {employer:'страховка от работодателя',family:'страховка родителей',self:cov.plan==='cobra'?'страховка по программе COBRA':'своя страховка',none:'страховки нет'}[cov.by]||
    (cov.plan==='medicare'?'Medicare':cov.plan==='medicaid'?'Medicaid':'страховка');
  }
  if(cov.by==='none')return 'без страховки — государственная больница';
  if(cov.cc==='nl')return cov.status==='minor'?'страховка родителей':'базовая страховка';
- if(cov.cc==='fr')return cov.mutuelle?'страховка и mutuelle':'страховка без mutuelle';
+ if(cov.cc==='fr')return cov.mutuelle?'страховка и дополнительная':'страховка без дополнительной';
  return t?.ins.model==='nhs'?'государственная медицина':'обязательная медстраховка';
 }
 function illnessWindow284(a){
@@ -668,12 +798,15 @@ function illnessWindow284(a){
     disabled:minor&&!can(Q.P),fn:()=>treat('doctor',Q.P,0,recovery,a.name+'. Страховки нет: счёт — '+money(Q.P)+(minor?', оплатили родители.':', он войдёт в расходы месяца.')+' Восстановление — около '+recovery+' мес.')});
   }else{
    const label=cov.by==='none'?'Государственная больница':'Обратиться к врачу · по страховке';
-   const h=[pay(ins.pay)+(ins.ded>=.5&&ins.pay>=.5?' (франшиза)':''),ins.queue?'очередь около '+Math.round(ins.weeks)+' нед.':'','восстановление '+leftIns+' мес.'].filter(Boolean).join(' · ');
-   opts.push({label,hint:h,disabled:!can(ins.pay),why:'не хватает денег',fn:()=>treat('insurance',ins.pay,ins.ded,leftIns,a.name+'. '+(cov.by==='none'?'Государственная больница':'По страховке')+(ins.pay>=.5?': '+(minor?'родители заплатили ':'счёт — ')+money(ins.pay)+(minor?'':', он войдёт в расходы месяца'):' — бесплатно')+'.'+(ins.queue?' Очередь к врачу — около '+Math.round(ins.weeks)+' нед.':'')+' Восстановление — около '+leftIns+' мес.')});
+   // Взрослому счёт по страховке — в расходы месяца, а не хватит денег — долгом больнице с графиком, как без страховки:
+   // кнопка не серая (284 по проверке: в США без страховки помощь была доступна в долг, а со страховкой — нет).
+   const short=!minor&&ins.pay>=.5&&fin284(s.cash)+1e-6<ins.pay;
+   const h=[pay(ins.pay)+(ins.ded>=.5&&ins.pay>=.5?' (франшиза)':''),short?'не хватит денег — долг больнице с графиком':'',ins.queue?'очередь около '+Math.round(ins.weeks)+' нед.':'','восстановление '+leftIns+' мес.'].filter(Boolean).join(' · ');
+   opts.push({label,hint:h,disabled:minor&&!can(ins.pay),why:'не хватает денег',fn:()=>treat('insurance',ins.pay,ins.ded,leftIns,a.name+'. '+(cov.by==='none'?'Государственная больница':'По страховке')+(ins.pay>=.5?': '+(minor?'родители заплатили ':'счёт — ')+money(ins.pay)+(minor?'':', он войдёт в расходы месяца'):' — бесплатно')+'.'+(ins.queue?' Очередь к врачу — около '+Math.round(ins.weeks)+' нед.':'')+' Восстановление — около '+leftIns+' мес.')});
    if(Q.paid)opts.push({label:'Платная клиника · '+money(Q.paid.pay),hint:'без очереди · восстановление '+recovery+' мес.',disabled:!can(Q.paid.pay),why:'не хватает денег',
     fn:()=>treat('clinic',Q.paid.pay,0,recovery,a.name+'. Платная клиника, без очереди: '+(minor?'родители заплатили ':'счёт — ')+money(Q.paid.pay)+(minor?'.':', он войдёт в расходы месяца.')+' Восстановление — около '+recovery+' мес.')});
   }
-  if(!prof.urgent)opts.push({label:'Переждать дома',hint:'без врача · восстановление '+(recovery+2)+' мес.',fn:()=>treat('home',0,0,recovery+2,a.name+'. Без врача: восстановление займёт больше времени — около '+(recovery+2)+' мес.')});
+  if(!prof.urgent)opts.push({label:'Переждать дома',hint:'без врача · восстановление '+(recovery+home284)+' мес.',fn:()=>treat('home',0,0,recovery+home284,a.name+'. Без врача: восстановление займёт больше времени — около '+(recovery+home284)+' мес.')});
  }
  // Больничный: выбор — только у нетяжёлой болезни, пока он не закончился.
  const k=st?.sick,mine=k&&!k.own&&k.name===a.name&&k.start===s.lastIllnessTick&&s.job&&paid284();
@@ -706,7 +839,8 @@ function through284(k,a){
  const T=s.clock.ticks;
  if(k.mode==='through')return;
  k.mode='through';k.stop=Math.max(T+1,k.first);
- if(!k.thru){k.thru=true;a.left=(a.left||1)+1;s.health=clamp(s.health-2);}
+ // Болезнь на месяц дольше; здоровье −2 — один раз на больничный, сколько бы раз ни переключали.
+ if(!k.thru){k.thru=true;a.left=(a.left||1)+1;if(!k.hp284){k.hp284=true;s.health=clamp(s.health-2);}}
  const st=st284();if(st?.strain&&k.strain&&st.strain.until>T&&T+1<=k.first){st.strain=null;k.strain=false;}
  log('Через силу',a.name+': на работу — как обычно, зарплата целиком. Болезнь затянется примерно на месяц.','Здоровье');
 }
@@ -741,12 +875,28 @@ function injuryFee284(q){
  const prof=injuryProf284(q),cov=cover284(),P=price284(prof);
  return {clinic:P,ins:share284(P,cov,prof),cov,P};
 }
+const publicLabel284='Доступная помощь и более долгое восстановление';
 if(health284Base.incidentMenu56)incidentMenu56=function(id,...rest){
+ let pub=null;
  try{
   const q=incidents56().events.find(q=>q.id===id);
-  if(q&&q.status==='offered'&&!q.fee284){const f=injuryFee284(q);if(f&&!f.cov.private){q.fee0284=q.fee;q.fee=f.clinic;q.fee284=true;}}
+  if(q&&q.status==='offered'){
+   const f=injuryFee284(q);
+   if(f&&!q.fee284&&!f.cov.private){q.fee0284=q.fee;q.fee=f.clinic;q.fee284=true;}
+   // 284 по проверке: цена «Доступной помощи» — на кнопке (взрослому — счёт месяца по страховке).
+   if(f&&!f.cov.private&&s.age>=18)pub=f.ins.pay;
+  }
  }catch(e){console.error(e);}
- return health284Base.incidentMenu56.call(this,id,...rest);
+ if(pub==null)return health284Base.incidentMenu56.call(this,id,...rest);
+ const old=show;let done=false;
+ show=function(title,text,opts,...more){
+  if(!done&&Array.isArray(opts)&&opts.some(o=>o&&o.label===publicLabel284)){
+   done=true;
+   opts=opts.map(o=>o&&o.label===publicLabel284?{...o,label:publicLabel284+' · '+(pub>=.5?money(pub):'бесплатно'),hint:o.hint||(pub>=.5?'по страховке, счёт войдёт в расходы месяца':'по страховке')}:o);
+  }
+  return old.call(this,title,text,opts,...more);
+ };
+ try{return health284Base.incidentMenu56.call(this,id,...rest);}finally{show=old;}
 };
 if(health284Base.resolveIncident56)resolveIncident56=function(id,choice,...rest){
  const q=incidents56().events.find(q=>q.id===id);
@@ -805,7 +955,7 @@ function vacPerk284(v){
 }
 if(health284Base.vacancyBuild273)vacancyBuild273=function(v,a,ctx,...rest){
  const card=health284Base.vacancyBuild273.call(this,v,a,ctx,...rest);
- try{const p=vacPerk284(v);if(card&&p)card.more.push({title:'Медстраховка',text:p.text.charAt(0).toUpperCase()+p.text.slice(1)+'.'});}catch(e){console.error(e);}
+ try{const p=vacPerk284(v);if(card&&p)card.more.push({title:'Медстраховка',text:dot284(p.text.charAt(0).toUpperCase()+p.text.slice(1)+'.')});}catch(e){console.error(e);}
  return card;
 };
 if(health284Base.vacancyMeta270)vacancyMeta270=function(v,...rest){
@@ -828,18 +978,21 @@ function coverText284(cov){
   return coverShort284(cov).replace(/^./,ch=>ch.toUpperCase())+': сначала франшиза, потом 20% счёта, но не больше '+money(fin284(cov.oop))+' в год.';
  }
  if(cov.by==='none')return 'Без страховки: в государственной больнице лечат бесплатно, '+(queue||'но ждать дольше')+'.';
- if(cov.cc==='nl')return cov.status==='minor'?'Детей страхуют бесплатно.':'Базовая страховка обязательна: полис платите сами, при лечении — франшиза (eigen risico), визиты к своему врачу — без неё.';
- if(cov.cc==='fr')return cov.mutuelle?'Государство возмещает около 70% лечения, остальное — дополнительная страховка (mutuelle).':'Без mutuelle 30% цены лечения — ваши.';
- const who=cov.status==='work'?'взносы уже вычтены из зарплаты':cov.status==='owner'?'взносы платит ваше дело':'за вас платит государство';
- const parts=[t.ins.model==='nhs'?'Государственная медицина: лечение бесплатное':'Обязательная медстраховка: '+who+(cov.copay>0?', доплата — '+pct284(cov.copay)+' цены лечения':'')];
+ if(cov.cc==='nl')return cov.status==='minor'?'Детей страхуют бесплатно.':(cov.subsidy&&cov.monthly<.5?'Базовая страховка обязательна; пока дохода нет, полис почти целиком оплачивает доплата от государства. При лечении — франшиза, визиты к своему врачу — без неё.':'Базовая страховка обязательна: полис платите сами, при лечении — франшиза, визиты к своему врачу — без неё.');
+ if(cov.cc==='fr')return cov.mutuelle?'Государство возмещает около 70% лечения, остальное — дополнительная страховка.':'Без дополнительной страховки 30% цены лечения — ваши.';
+ // 284 по проверке: «вычтены из зарплаты» — только где взнос правда в зарплате (inSalary); в России взнос платит
+ // работодатель, в ЮАР обязательной страховки нет — государственные больницы.
+ const who=cov.status==='work'?(cov.inSalary?'взносы уже вычтены из зарплаты':fin284(t.ins.employerPct)>0?'взносы за вас платит работодатель':'за вас платит государство'):cov.status==='owner'?'взносы платит ваше дело':'за вас платит государство';
+ const parts=[t.ins.model==='nhs'||t.ins.model==='dual'?'Государственная медицина: лечение бесплатное':'Обязательная медстраховка: '+who+(cov.copay>0?', доплата — '+pct284(cov.copay)+' цены лечения':'')];
+ if(cov.partial)parts.push('страховка частичная: сложное и плановое лечение — в государственной больнице');
  if(queue)parts.push(queue);
  return dot284(parts.join('; ')+'.');
 }
 function lossText284(cov){
  const cc=cov.cc,t=tab284(cc),S=S284(cc),f=t?.ins.unemployedCovered;
  if(cov.status!=='work')return '';
- if(cc==='us')return cov.by==='employer'?'Страховка от работодателя кончится вместе с работой. Продлить её можно по COBRA — около '+money(usPlans284.cobra.cost*S)+' в месяц, до 18 мес., или купить свою — около '+money(t.private.cost*S)+'.':'Без работы ничего не изменится: страховка не от работодателя.';
- if(cc==='nl')return 'Полис остаётся ваш: платите сами, при малом доходе государство доплачивает.';
+ if(cc==='us')return cov.by==='employer'?'Страховка от работодателя кончится вместе с работой. Продлить её можно по программе COBRA — около '+money(usPlans284.cobra.cost*S)+' в месяц, до 18 мес., или купить свою — около '+money(t.private.cost*S)+'.':'Без работы ничего не изменится: страховка не от работодателя.';
+ if(cc==='nl')return 'Полис остаётся вашим: платите сами, при малом доходе государство доплачивает.';
  const dms=cov.plan==='dms'?'ДМС кончится вместе с работой. ':'';
  if(f===true)return dms+'Обязательная страховка останется: без работы страхует государство.';
  if(f==='partial')return dms+'Без работы страховка частичная: сложное лечение — в государственной больнице с очередью.';
@@ -864,12 +1017,12 @@ function healthCoverMenu284(){
  if(cc==='us'&&cov.status!=='minor'&&cov.by!=='employer'&&cov.plan!=='medicare'){
   if(st.own==='market'||st.own==='cobra')opts.push({label:'Отказаться от своей страховки',hint:'лечение — по полной цене',fn:()=>{setOwn284(null);healthCoverMenu284();}});
   else{
-   if(cobraOn284(st))opts.push({label:'Продлить страховку работодателя · '+money(usPlans284.cobra.cost*S)+'/мес.',hint:'COBRA: ещё '+Math.max(0,usPlans284.cobra.months-(s.clock.ticks-st.lost))+' мес.',fn:()=>{setOwn284('cobra');healthCoverMenu284();}});
+   if(cobraOn284(st))opts.push({label:'Продлить страховку работодателя · '+money(usPlans284.cobra.cost*S)+'/мес.',hint:'программа COBRA: ещё '+cobraLeft284(st)+' мес.',fn:()=>{setOwn284('cobra');healthCoverMenu284();}});
    opts.push({label:'Купить страховку · '+money(t.private.cost*S)+'/мес.',hint:'франшиза '+money(usPlans284.market.ded*W284(cc))+' в год, потом 20% счёта',fn:()=>{setOwn284('market');healthCoverMenu284();}});
   }
  }
  if(cc==='fr'&&cov.status!=='minor'){
-  if(st.own==='noMutuelle')opts.push({label:'Дополнительная страховка · '+money(cov.status==='work'?t.private.cost*S/2:t.private.cost*S)+'/мес.',hint:'mutuelle: закрывает 30% цены лечения',fn:()=>{setOwn284(null);healthCoverMenu284();}});
+  if(st.own==='noMutuelle')opts.push({label:'Дополнительная страховка · '+money(cov.status==='work'?t.private.cost*S/2:t.private.cost*S)+'/мес.',hint:'закрывает 30% цены лечения',fn:()=>{setOwn284(null);healthCoverMenu284();}});
   else opts.push({label:'Отказаться от дополнительной страховки',hint:'30% цены лечения — ваши',fn:()=>{setOwn284('noMutuelle');healthCoverMenu284();}});
  }
  if(canOwnPrivate284(cc)&&cov.status!=='minor'){
@@ -916,7 +1069,7 @@ if(health284Base.financeBuild2734)financeBuild2734=function(ctx,...rest){
   card.settings=[...(card.settings||[]),'Здоровье и страховка'];
   const cov=cover284(),t=tab284(s.country);
   card.more=card.more||[];
-  const text=cov.inSalary&&cov.monthly<.5?'Медстраховка — из взносов с зарплаты: '+(t.ins.employeePct>0?t.ins.employeePct.toLocaleString('ru-RU')+'% зарплаты ':'взнос ')+'уже вычтен, отдельно платить не нужно.':
+  const text=cov.inSalary&&cov.monthly<.5?'Медстраховка — из взносов с зарплаты: '+(t.ins.employeePct>0?t.ins.employeePct.toLocaleString('ru-RU')+'% зарплаты уже вычтены':'взнос уже вычтен')+', отдельно платить не нужно.':
    cov.monthly>=.5?insLabel284(cov)+' — '+money(cov.monthly)+' в месяц, строкой в расходах.':coverText284(cov);
   card.more.push({title:'Медстраховка',text:text+' Подробнее — «Здоровье и страховка».'});
  }catch(e){console.error(e);}
