@@ -223,6 +223,15 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       await pg.waitForTimeout(300);
       const after = await pg.evaluate(() => { try { render(); } catch (e) { return { err: String(e) }; } return { area: s.housing.area, cost: homeCost(), name: districts[s.housing.area]?.name }; });
       check(errors.length === n0 && after.area === before.area && /~\d+$/.test(after.area || '') && Math.abs(after.cost - before.cost) < .01 && !!after.name, 'обновление страницы: герой за городом открывается без ошибок, место и плата те же (' + after.name + ')', { before, after, errors: errors.slice(n0, n0 + 3) });
+      // «Жильё и дорога» в деревне на телефоне: строка «Где», главная кнопка на первом экране, «Рядом» — в «Подробнее».
+      const vc = await pg.evaluate(() => {
+        try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); } catch (e) {}
+        if ($('#modal').open) closeModal(); s.pending = []; housingMenu();
+        const d = document.getElementById('modal'), main = d.querySelector('.main273 button, .options button');
+        return { bottom: main ? main.getBoundingClientRect().bottom : 9999, text: d.textContent.replace(/\s+/g, ' ') };
+      });
+      if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, 'housing-village-360.png') });
+      check(vc.bottom <= 740 && /Где/.test(vc.text) && /Рядом/.test(vc.text) && /(деревня|городок) в \d+ км/.test(vc.text), '«Жильё и дорога» в деревне (телефон 360×740): «Где», «Рядом», главная кнопка на первом экране (' + Math.round(vc.bottom) + ')', vc.text.slice(0, 500));
     }
     await ctx.close();
   }
