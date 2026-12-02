@@ -362,7 +362,8 @@ monthWeek276=function(...args){
    let f=r.fatigue;
    if(over&&mo!==1)f-=over*(1-mo);
    if(wf&&m&&!m.short&&Math.abs(r.fatigue-over+3)<1e-6)f+=wf;
-   if(f!==r.fatigue){r.fatigue=f;if(m){m.fatigue=+f.toFixed(2);m.traits2772=1;}}
+   // F1 — усталость после прироста месяца: по ней strainMonth276 держит границу и долю перегрузки — та же, что спишет месяц.
+   if(f!==r.fatigue){r.fatigue=f;if(m){m.fatigue=+f.toFixed(2);m.F1=clamp((s.clock.fatigue||0)+f);m.traits2772=1;}}
   }
  }catch(e){console.error(e);}
  return r;
