@@ -188,7 +188,7 @@ acts2771=function(cur,...args){
 };
 }
 // Новый питомец дома (замечается в месяце): любимое животное — настроение +2; партнёр, который не хочет животных, —
-// напряжение +3; собачник и кошатник в паре — сцена «Собака или кошка?».
+// напряжение +3 (сцену «Собака или кошка?» с 275.46 не ставим).
 function petNew2772(){
  const P=currentPartner(),pr=prefs2772(s)?.pets,on=traitsOn2772();
  for(const pet of s.pets||[]){
@@ -199,8 +199,7 @@ function petNew2772(){
   if(P&&P.cohabit){
    const pp=prefs2772(P)?.pets;
    if(pp==='none'){rel(P,{strain:3});remember(P,fill2772(sceneText2772.partnerNoPet.text,{p:P}));}
-   else if(['dog','cat'].includes(pet.kind)&&['dog','cat'].includes(pp)&&pp!==pet.kind&&canScene2772('petPair',P))
-    pushScene2772('petPair',P,{petId:pet.id,want:pp});
+   /* 275.46: сцену «Собака или кошка?» (petPair) больше не ставим — партнёр не вякает, что хотел другое животное */
   }
  }
 }
