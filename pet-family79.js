@@ -253,7 +253,7 @@ function petFamilyMonth79(){
  if(q?.status==='checking'&&tick>=q.due){
    q.status=q.owner?'owner':'available';
    q.until=tick+4;
-   log(q.owner?'Хозяин нашёлся':'Животное ищет дом',q.owner?'Животное вернулось домой.':'Ответ службы доступен в разделе «Животные дома».','Животные');
+   log(q.owner?'Хозяин нашёлся':'Животное ищет дом',q.owner?'Животное вернулось домой.':'Хозяина не нашли. Животное осмотрели, и оно ждёт нового дома.'/* 275.39: ответ службы — пунктом «Ожидают ответа» (fixes27539.js), не отсылка в раздел */,'Животные');
  }
  if(q?.status==='available'&&tick>=q.until)q.status='shelter';
  breedingOffersMonth80();
