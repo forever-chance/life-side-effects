@@ -68,6 +68,11 @@ function parentPieces27511(p){let a=[];try{a=[...parentParts256(p),...parts271(p
 // Старший общий (рождённый) ребёнок пары, родившийся не позже этого ребёнка. Игрок — старший всегда (его фамилия
 // задана первой: старших братьев и сестёр при старте и родню героя 274.2 создают после него), но только если его
 // фамилия при рождении от этих родителей (не введённая игроком «Смит», которой у родителей нет).
+/* 287: дети одного набора (двойня, тройня) — p.multi287 со списком id всех детей набора */
+function sameSet27511(a,b){
+ const id=x=>x===s?'player':x?.id;
+ return !!a&&!!b&&(Array.isArray(a.multi287)&&a.multi287.includes(id(b))||Array.isArray(b.multi287)&&b.multi287.includes(id(a)));
+}
 function eldestCommon27511(child,parents){
  const list=(parents||[]).filter(Boolean);
  if(list.length!==2||list[0]===list[1])return null;
@@ -75,6 +80,8 @@ function eldestCommon27511(child,parents){
  const found=[s,...(s.people||[])].filter(q=>{
   if(!q||q===child||q.adopted49||q.birth49?.method==='adoption'||list.includes(q))return false;
   if(child?.id&&q.id===child.id)return false;
+ /* 287: близнец из того же набора (тот же месяц рождения) — не старший: у первой двойни пары «Как у старших» нет */
+ if(sameSet27511(child,q))return false;
   const own=parentIds27511(q);
   if(!ids.every(id=>own.includes(id)))return false;
   if(q===s){

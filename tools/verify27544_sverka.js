@@ -131,7 +131,7 @@ function helpers() {
     check(r.a3 === 0 && r.a12 > 0 && r.born > 0, 'A. социальная помощь — после 12 месяцев жизни в стране (3 мес. — нет, 12 — есть, родился в стране — сразу)', r);
     check(r.aNote.findIndex(n => /социальная помощь/.test(n)) === 8, 'A. прогноз: «социальная помощь» в месяц, когда исполнится год', r.aNote);
     check(r.mx2 === 0 && r.mx13 > 0, 'A. минимальная пенсия «всем» (Мексика) — после года жизни в стране', { mx2: r.mx2, mx13: r.mx13 });
-    check(r.de.base.includes('nl') && r.de.amount >= r.aow && r.aow > 0 && /из других стран/.test(r.de.text), 'B. пенсионер nl → de: базовая пенсия по годам жизни в Нидерландах (AOW) платится и в Германии', r);
+    check(r.de.base.includes('nl') && r.de.amount >= r.aow && r.aow > 0 && /другие страны|из других стран/.test(r.de.text) /* 275.44: текст «Из неё платят другие страны…» */, 'B. пенсионер nl → de: базовая пенсия по годам жизни в Нидерландах (AOW) платится и в Германии', r);
     const B = r.bud, endI = B.findIndex(x => x.job && !x.after);
     check(endI >= 0 && B.every(x => Math.abs(x.free - x.delta) <= 2), '8. monthlyBudget = факт и в месяц конца работы в 67 лет и 3 мес. (' + B.map(x => x.free + '/' + x.delta).join(', ') + ')', B);
     check(r.ritm.length === 1 && !/пенси/i.test(r.ritm[0]), '14. «Другой ритм» — без «Появилась пенсия»', r.ritm);
@@ -323,15 +323,101 @@ function helpers() {
     errorsAll.push(...errors); await ctx.close();
   }
 
+  // ---------- по проверке (275.44.1): пенсия дома и за границей, тексты, займ, карточка, происшествие ----------
+  {
+    const { pg, ctx, errors, born: b } = await page(browser, { country: 'de' }); await b();
+    const r = await pg.evaluate(() => {
+      const out = {}, rand = Math.random;
+      const sum = c => Math.round(c.parts.reduce((n, p) => n + p.amount, 0));
+      const brief = c => ({ amount: Math.round(c.amount), floor: Math.round(c.floor), net: Math.round(c.net ?? -1), parts: c.parts.map(p => p.cc + ':' + Math.round(p.amount) + (p.base ? 'b' : '')) });
+      try {
+        Math.random = __calm(rand);
+        // П1. 40 лет жизни в Нидерландах, стаж de 20 лет и nl 5 лет: пенсия одна и дома, и в Германии.
+        const scene = ret => {
+          __adult({ age: 70, job: false, cashK: 30, res: { nl: 480 }, rec: { de: { m: 240, p: 240, x: 240 }, nl: { m: 60, p: 60, x: 60 } } });
+          __arrive('nl', 480); s.birthCountry = 'nl'; s.cash = countries.nl.cost * 30; s.pension283.ret = ret();
+          const home = pensionCalc283(), homeEarly = pensionCalc283({ early: true, cut: .2 }), homeText = pensionText283(home);
+          __arrive('de', 2); s.cash = countries.de.cost * 30;
+          const de = pensionCalc283(), deEarly = pensionCalc283({ early: true, cut: .2 }), fx = fxRate86('nl', 'de');
+          return { home: brief(home), de: brief(de), homeSum: sum(home), fx, homeEarly: brief(homeEarly), deEarly: brief(deEarly), homeText };
+        };
+        out.p1 = scene(() => ({ tick: s.clock.ticks, cut: 0 }));
+        out.p1cut = scene(() => ({ tick: s.clock.ticks, cut: .2, early: true }));
+        out.p1legacy = scene(() => ({ tick: s.clock.ticks, cut: 0, legacy: { amt: 5000, cc: 'nl' } }));
+        // П2. Стаж только в Нидерландах, живёте в Германии: средний заработок — по нему; без заработка — без оборота.
+        __adult({ age: 50, job: false, cashK: 30, rec: { nl: { m: 60, p: 60, x: 72 } } }); s.country = 'de'; s.birthCountry = 'de';
+        out.p2 = pensionNowText283(pensionCalc283({ early: false }));
+        __adult({ age: 50, job: false, cashK: 30, res: { nl: 480 } }); s.country = 'de';
+        out.p2zero = pensionNowText283(pensionCalc283({ early: false }));
+        // П3. Социальная помощь новичку — «после года жизни в стране».
+        __adult({ age: 40, job: false, cashK: 0 }); __arrive('nl', 3); out.p3new = assistLine283(); __arrive('nl', 13); out.p3old = assistLine283();
+        // П6. «не меньше 12 мес.».
+        __arrive('de', 30); out.p6 = [ubRule283(), typeof ubShort27544 === 'function' ? ubShort27544().note : ''];
+        // П5. Пенсионер: «Пенсия и пособия» — карточка 273 со статусом.
+        __adult({ age: 70, job: false, cashK: 30 }); s.pension283.ret = { tick: s.clock.ticks, cut: 0 };
+        pensionMenu283(); out.p5 = { status: document.querySelector('#modal .status273:not([hidden])')?.textContent || '', top: !!document.querySelector('#modal .top273') }; __close();
+        // П4. «Попросить подождать» — только когда срок подошёл.
+        const kin = s.people.find(p => p.alive && p.id !== 'player'), T = s.clock.ticks;
+        const labels = () => [...document.querySelectorAll('#modal button')].map(b => (b.childNodes[0]?.textContent || '').trim());
+        const loan = { id: 'loanW', pid: kin.id, amount: 1500, cc: s.country, t: T, due: T + 12, status: 'open' };
+        traits2772().loans = [loan]; s.cash = 0;
+        out.p4 = {};
+        loanMenu2772('loanW'); out.p4.early = labels().includes('Попросить подождать'); __close();
+        loan.due = T + 1; loanMenu2772('loanW'); const btn = [...document.querySelectorAll('#modal button')].find(b => /^Попросить подождать/.test(b.textContent.trim()));
+        out.p4.near = !!btn; if (btn) btn.click(); __close(); out.p4.due1 = loan.due - T;
+        loanMenu2772('loanW'); out.p4.after = labels().includes('Попросить подождать'); __close();
+        loan.due = T - 2; loanMenu2772('loanW'); out.p4.late = labels().includes('Попросить подождать'); __close();
+        traits2772().loans = [];
+      } finally { Math.random = rand; }
+      // П7. Лишнее происшествие авантюрного: поток calm282 зависит от зерна жизни, случайные числа игры не тратятся.
+      {
+        const keep = { im: traitsBase2772.incidentMonth56, ci: traitsBase2772.createIncident56, h: window.h2772, tr: window.trait2772, seed: s.visualSeed33 };
+        const z = incidents56(), got = [];
+        let n = 0; const orig = Math.random; Math.random = function () { n++; return orig(); };
+        try {
+          traitsBase2772.incidentMonth56 = function () { z.lastMonth = s.clock.ticks; };
+          traitsBase2772.createIncident56 = function () { got.push(Math.random()); return null; };
+          window.h2772 = key => /^inc\+\|/.test(key) ? 0 : keep.h(key);
+          window.trait2772 = (p, k, ...a) => k === 'incident' ? 1.3 : keep.tr(p, k, ...a);
+          for (const seed of ['life-a', 'life-b', 'life-c']) {
+            s.visualSeed33 = seed; z.lastMonth = s.clock.ticks - 1; z.lastEvent = -100; z.events = z.events.filter(q => q.status !== 'offered');
+            incidentMonth56();
+          }
+        } finally {
+          Math.random = orig; Object.assign(traitsBase2772, { incidentMonth56: keep.im, createIncident56: keep.ci }); window.h2772 = keep.h; window.trait2772 = keep.tr; s.visualSeed33 = keep.seed;
+        }
+        out.p7 = { got, draws: n };
+      }
+      return out;
+    });
+    const P = r.p1, near = (a, b) => Math.abs(a - b) <= 1;
+    console.log('     п.1: дома ' + P.home.amount + ' ' + JSON.stringify(P.home.parts) + ', в Германии ' + P.de.amount + ' ' + JSON.stringify(P.de.parts) + ' (курс nl→de ' + P.fx + ')');
+    check(near(P.home.amount * P.fx, P.de.amount) && P.home.amount > 0, 'п.1: пенсия одна и дома (nl), и в Германии — AOW — пол только доли Нидерландов', P);
+    check(near(P.home.amount, P.homeSum) && P.home.floor === 0, 'п.1: дома пенсия = сумма долей (AOW долей, не полом всей пенсии), двойного счёта нет', P);
+    check(P.home.parts.some(x => /^nl:\d+b$/.test(x)) && P.home.parts.some(x => /^de:/.test(x)) && /базовая пенсия за 40 лет/.test(P.homeText), 'п.1: в тексте дома — «базовая пенсия за 40 лет жизни в Нидерландах»', P.homeText);
+    const C = r.p1cut;
+    check(near(C.home.amount * C.fx, C.de.amount) && C.home.amount < P.home.amount, 'п.1: досрочный выход (cut 20%) после возраста — дома и за границей одинаково', C);
+    check(near(C.homeEarly.amount * C.fx, C.deEarly.amount) && !C.homeEarly.parts.some(x => /b$/.test(x)) && C.homeEarly.floor === 0, 'п.1: до возраста (early) — без базовой пенсии, дома и за границей одинаково', C);
+    const L = r.p1legacy;
+    check(L.home.amount === 5000 && L.de.amount === Math.round(5000 * L.fx), 'п.1: прежняя сумма (legacy) не ломается', L);
+    check(!/0 средней/.test(r.p2) && /1,2 средней/.test(r.p2) && !/средний заработок/.test(r.p2zero), 'п.2: средний заработок — по иностранному стажу; без заработка — без оборота', [r.p2, r.p2zero]);
+    check(/после года жизни в стране/.test(r.p3new) && !/после года/.test(r.p3old), 'п.3: новичку — «после года жизни в стране»', [r.p3new, r.p3old]);
+    check(r.p6.every(t => /не меньше 12 мес\./.test(t)), 'п.6: «работали не меньше 12 мес.»', r.p6);
+    check(r.p5.status === 'Вы на пенсии' && r.p5.top, 'п.5: «Пенсия и пособия» у пенсионера — карточка 273 со статусом «Вы на пенсии»', r.p5);
+    check(!r.p4.early && r.p4.near && r.p4.due1 === 7 && !r.p4.after && r.p4.late, 'п.4: «Попросить подождать» — только когда срок подошёл, отсрочка не копится', r.p4);
+    check(r.p7.got.length === 3 && new Set(r.p7.got).size === 3 && r.p7.draws === 0, 'п.7: лишнее происшествие на одном тике у разных жизней — разное, случайные числа игры не тратятся', r.p7);
+    errorsAll.push(...errors); await ctx.close();
+  }
+
   // ---------- оформление ----------
   {
     const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...idx.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const i = order.indexOf('fixes27544.js');
     check(BASE || i > order.indexOf('prefs2772.js') && i > order.indexOf('fixes27543.js') && i > order.indexOf('fixes27541.js') && i < order.indexOf('bootstrap61.js'), 'fixes27544.js — после prefs2772.js и fixes2754x, перед bootstrap61.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check(assets.includes('fixes27544.js') && /'life-offline-(275\.(4[4-9]|[5-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)'/ /* 275.45: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: fixes27544.js в offline-assets.json, кэш life-offline-275.44');
+    check(assets.includes('fixes27544.js') && /'life-offline-(275\.(4[4-9]|[5-9]\d)(\.\d+)*|2[89]\d(\.\d+)*)'/ /* 275.45, 275.46, 287: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: fixes27544.js в offline-assets.json, кэш life-offline-275.44');
     const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
-    check(/^СБОРКА 275\.44/m.test(ch.slice(0, 40000)), 'CHANGES-275.txt: раздел 275.44 сверху' /* 275.45: над ним — раздел 275.45 */);
+    check(/^СБОРКА 275\.44/m.test(ch.slice(0, 40000)), 'CHANGES-275.txt: раздел 275.44 сверху' /* 275.45: над ним — 275.45 и 275.46 */);
   }
 
   check(!errorsAll.length, 'ошибок страницы нет', errorsAll.slice(0, 5));
