@@ -171,7 +171,8 @@ async function helpers(pg) {
       s.cash = 5e6; { const hs = habits78(); for (const k of ['smoke', 'drink']) { hs[k].strength = 0; hs[k].years261 = 0; delete hs[k].mode; } } habits78().smoke.used = null; // 283: см. выше — без сложившейся привычки
       out.tempt = run({ src: 'tempt', kind: 'smoke' });
       out.temptUsed = habits78().smoke.used === s.clock.ticks;
-      out.friend = run({ src: 'friend', pid: friend.id });
+      // 275.43: друг в вашем городе — «Связаться» → окно встреч; друг далеко — «Написать» / «Созвониться» (verify27543_distance.js).
+      out.friend = (() => { const k0 = friend.country, c0 = friend.city18; friend.country = s.country; friend.city18 = residenceCity(); try { return run({ src: 'friend', pid: friend.id }); } finally { friend.country = k0; friend.city18 = c0; } })();
       out.dist0 = run({ src: 'distance', pid: partner.id });
       out.dist1 = run({ src: 'distance', pid: partner.id }, 1);
       out.pet0 = run({ src: 'pet', petId: 'pet-2771' });
