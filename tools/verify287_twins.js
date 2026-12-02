@@ -215,7 +215,7 @@ async function births(browser) {
   // УЗИ и ожидание.
   const uzi = await ev(pg, () => {
     const pid = __setup('mf');
-    s.familyLife.birth = { parentId: pid, method: 'birth', due: s.clock.ticks + 7, multi287: { n: 2, mz: [], g: ['f', 'f'], ivf: 0 } };
+    s.familyLife.birth = { parentId: pid, method: 'birth', due: s.clock.ticks + 8, multi287: { n: 2, mz: [], g: ['f', 'f'], ivf: 0 } };
     __adv(1); const early = s.log.some(e => e.title === 'На УЗИ — двойня');
     __adv(1); const e = s.log.find(e => e.title === 'На УЗИ — двойня');
     const w = { title: /<strong>Ожидание двойни<\/strong>/.test(String(waitCards60())) ? 'Ожидание двойни' : String(waitCards60()).slice(0, 200) };
