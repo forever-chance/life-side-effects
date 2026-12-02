@@ -425,7 +425,7 @@ function pensionText283(c){
  if(c.contrib*(1-c.cut)>=c.floor-.5&&c.contrib>0){if(here||!abroad.length)parts.push('Стаж '+inCountry27536(s.country)+' — '+stazh283(c.months,c.full)+', средний заработок — '+xWord283(c.x||c.parts[0]?.x||0)+'.');} /* 275.44: стаж сверх полного; пенсия только из-за границы — без строки о стаже здесь */
  else if(c.floor>0)parts.push('Это минимальная пенсия: на большую своего стажа не хватило (стаж — '+y+').');
  if(c.cut>0)parts.push('Досрочно: пенсия меньше на '+Math.round(c.cut*100)+'% навсегда.');
- if(abroad.length)parts.push((abroad.some(p=>p.base)?'Из неё из других стран, по стажу и годам жизни там, — ':'Из неё за работу в других странах — ')+money(abroad.reduce((n,p)=>n+p.amount,0))+'.'); /* 275.44: базовая пенсия по годам жизни — и за границей */
+ if(abroad.length)parts.push((abroad.some(p=>p.base)?'Из неё платят другие страны, за стаж и годы жизни там: ':'Из неё за работу в других странах — ')+money(abroad.reduce((n,p)=>n+p.amount,0))+'.'); /* 275.44: базовая пенсия по годам жизни — и за границей */
  if(st?.est)parts.push(estText283(st));
  return parts.join(' ');
 }
