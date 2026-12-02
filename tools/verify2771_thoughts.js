@@ -131,7 +131,7 @@ async function helpers(pg) {
       let set = srcs(); out.a = [...set];
       // Район: дорога почти час (работа в другом районе города), своё дело — деньги есть, давно на одной работе.
       s.housing.mode = 'rent'; s.housing.active = true; s.housing.city = residenceCity();
-      s.job = { title: 'Повар', employer: 'Тест', professionId: 'cook16', salary: c().wage, tenure: 6, format: 'office', workplace: { country: s.country, city: s.housing.city, area: s.housing.area === 'center' ? 'suburb' : 'center' }, hours28: 40 };
+      s.job = { title: 'Повар', employer: 'Тест', professionId: 'cook16', salary: c().wage, tenure: 6, format: 'office', workplace: { country: s.country, city: s.housing.city, area: (typeof coarse288 === 'function' ? coarse288(s.housing.area) : s.housing.area) === 'center' ? 'suburb' : 'center' /* 288: район — класс по типу */ }, hours28: 40 };
       s.workHours = 40; s.clock.fatigue = 70;
       set = srcs(); out.b = [...set];
       // Привычка: соблазн в тяжёлый период.
@@ -178,7 +178,7 @@ async function helpers(pg) {
       out.pet0 = run({ src: 'pet', petId: 'pet-2771' });
       out.pet1 = run({ src: 'pet', petId: 'pet-2771' }, 1);
       out.biz = run({ src: 'business', type: 'farm253', bz: 'x' });
-      const area = s.housing.area === 'center' ? 'suburb' : 'center';
+      const area = (typeof coarse288 === 'function' ? coarse288(s.housing.area) : s.housing.area) === 'center' ? 'suburb' : 'center'; // 288: класс района
       out.dist = run({ src: 'district', op: 'rent', area, hk: s.thoughts2771?.home?.k }); out.view = typeof view27525 !== 'undefined' && view27525 ? view27525.area : null; out.area = area;
       out.career = run({ src: 'career', prof: 'cook16', req: 'vocational', job: s.job?.professionId });
       out.careerTitle = out.career.after;

@@ -96,7 +96,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const i = order.indexOf('fixes27525.js');
     check(i > order.indexOf('money2734.js') && i > order.indexOf('fixes27514.js') && order.indexOf('money2734.js') > 0 && i < order.indexOf('bootstrap61.js'), 'подключение: fixes27525.js — после money2734.js и fixes27514.js, перед bootstrap61.js', order.slice(i - 2, i + 2));
-    check(/<script src="fixes27525\.js\?v=275\.25"/.test(html) && /<script src="housing41\.js\?v=275\.25"/.test(html), 'подключение: ?v=275.25 у fixes27525.js и housing41.js');
+    check(/<script src="fixes27525\.js\?v=(275\.25|28\d)"/.test(html) /* 288: и новее */ && /<script src="housing41\.js\?v=275\.25"/.test(html), 'подключение: ?v=275.25 у fixes27525.js и housing41.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27525.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()), 'офлайн: fixes27525.js в offline-assets.json, список по порядку');
     const src = fs.readFileSync(path.join(ROOT, 'fixes27525.js'), 'utf8').replace(/\/\/[^\n]*/g, '');

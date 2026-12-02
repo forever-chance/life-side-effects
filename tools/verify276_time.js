@@ -72,7 +72,7 @@ async function open(browser, viewport) {
       month: (n = 1) => { for (let i = 0; i < n; i++) { T.clean(); s.illness = null; advanceMonth(); } T.clean(); },
       force: fn => typeof forceRun276 === 'function' ? forceRun276(fn) : fn(),
       free: () => typeof week276 === 'function' ? week276().free : capacity() - totalHours(),
-      other: () => s.housing.area === 'center' ? 'suburb' : 'center',
+      other: () => (typeof coarse288 === 'function' ? coarse288(s.housing.area) : s.housing.area) === 'center' ? 'suburb' : 'center', // 288: класс района
       job: (hours = 40, area = s.housing.area, prof = 'accountant', format) => {
         const p = professions16.find(p => p.id === prof) || professions16[0];
         s.job = { title: p.title, employer: 'Контур', professionId: p.id, salary: c().wage, tenure: 2, format: format || (area === s.housing.area ? 'near' : 'far'), language: country16[s.country][0], allowedCountries: [s.country],

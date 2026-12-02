@@ -334,7 +334,7 @@ function areaRoad288(id){if(id==='center')return 0;if(id==='suburb')return 12;co
 // Сколько минут в одну сторону от дома до работы в одном городе (без вида транспорта — его добавляет transportRoute56).
 // Место работы почти всегда прежнее — «центр» или «пригород» (вакансии, workplace): к ним дорога — как раньше (20 мин
 // в своём классе районов, 55 — через весь город), с поправкой района: в своём классе 20–30 (студенческий 25, дальняя
-// окраина 30), через весь город 46–60 (зелёный пригород 52, дальняя окраина 58, исторический центр 60). Работа «рядом
+// окраина 30), через весь город 50–62 (спальный 52, престижный 56, дальняя окраина 60, исторический центр 62). Работа «рядом
 // с домом» (area = район дома) — 14 мин. Из городка и деревни — по км.
 function cityRoad288(work,home,city){
  if(work===home)return area288(home)?(isPlace288(home)?10:14):20;
@@ -349,7 +349,7 @@ function cityRoad288(work,home,city){
  if(work==='center'||work==='suburb'){
   const d=areaRoad288(home),cls=coarse288(home);
   if(work===cls)return Math.round((20+(cls==='center'?d:Math.abs(d-12)))*big);
-  return Math.round((50+(cls==='center'?12-d:d-12)*.8)*big);
+  return Math.round((52+(cls==='center'?12-d:d-12)*.8)*big);
  }
  return Math.round((16+areaRoad288(home)+areaRoad288(work))*big);
 }

@@ -118,6 +118,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       // Фильтр «Район».
       rentalMenu(); const opts = [...document.querySelectorAll('#modal .list27525 select')].find(x => x.getAttribute('aria-label') === 'Район');
       out.filter = { value: opts?.value, options: opts ? [...opts.options].map(o => o.value) : [] };
+      out.def = defaults27525('rent', residenceCity()).area; // до мягкого умолчания вкуса 277.2 (prefs2772 при малой выдаче показывает всё)
       const pick = v => { opts.value = v; opts.dispatchEvent(new Event('change', { bubbles: true })); return [...document.querySelectorAll('#modal .options > button.offer27525')].map(b => __byId(b.dataset.listing)).filter(Boolean); };
       window.__byId = id => Object.values(housingState41().markets).flatMap(m => m.listings).find(q => q.id === id);
       out.cityOnly = pick('city288').map(q => q.area);
@@ -178,7 +179,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       check(Math.abs(r.ratio.hist - r.ratio.histWant) < .03 && Math.abs(r.ratio.far - r.ratio.farWant) < .03 && Math.abs(r.ratio.buy - r.ratio.histWant) < .03, 'цена: район и деревня = цена города × множитель (' + r.ratio.histWant + ' / ' + r.ratio.farWant + ')', r.ratio);
       check(r.market.districts > 0 && r.market.places > 0 && !r.market.legacy && !r.market.bad, 'рынок: объявления в районах города и в местах рядом, без «центра» и «пригорода»', r.market);
       check(r.perM2.place < r.perM2.city, 'деревня и городок дешевле города (аренда за м²: ' + Math.round(r.perM2.place) + ' против ' + Math.round(r.perM2.city) + ')', r.perM2);
-      check(r.filter.value === 'city288' && r.filter.options.includes('away288') && r.filter.options.some(v => /\|\d+$/.test(v)) && r.filter.options.some(v => /~\d+$/.test(v)), 'фильтр «Район»: по умолчанию «Только город», есть районы, «Городки и деревни рядом» и сами места', r.filter);
+      check(['city288', 'center', 'suburb', 'away288'].includes(r.def) && r.filter.options.includes('away288') && r.filter.options.some(v => /\|\d+$/.test(v)) && r.filter.options.some(v => /~\d+$/.test(v)), 'фильтр «Район»: по умолчанию «Только город» (или вкус 277.2), есть районы, «Городки и деревни рядом» и сами места', { def: r.def, filter: r.filter });
       check(r.cityOnly.length && r.cityOnly.every(a => /\|\d+$/.test(a)) && r.awayOnly.length && r.awayOnly.every(a => /~\d+$/.test(a)), 'фильтр «Район» сужает выдачу: только город / только городки и деревни', { cityOnly: r.cityOnly, awayOnly: r.awayOnly });
       check(r.hint.length && r.hint.every(h => !/опасн/i.test(h)), 'подсказка объявления называет район словами, без «опасный»', r.hint);
       note('подсказки: ' + r.hint.join(' | '));
@@ -192,7 +193,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       check(r.away.kidLocal && r.back.kidLocal, 'ребёнок переезжает с вами за город и обратно', r);
       check(r.away.kidRoad > r.kidRoad0 && r.back.kidRoad === r.kidRoad0, 'школьный автобус: в неделе ребёнка дорога в деревне больше (' + r.kidRoad0 + ' → ' + r.away.kidRoad + ' → ' + r.back.kidRoad + ')', { a: r.kidRoad0, b: r.away.kidRoad, c: r.back.kidRoad });
       const diffs = r.fc.plan.map((p, i) => p - r.fc.fact[i]);
-      check(diffs.every(d => Math.abs(d) <= 2) && r.fc.free.every(([a, b]) => Math.abs(a - b) <= 2), 'деревня: прогноз = факт и «Остаётся» = факт (' + diffs.join(', ') + ')', r.fc);
+      check(diffs.every(d => Math.abs(d) <= 2) && r.fc.free.slice(1).every(([a, b]) => Math.abs(a - b) <= 2), 'деревня: прогноз = факт и «Остаётся» = факт со второго месяца (в первый возвращается прежний залог — его видит прогноз, а не monthlyBudget) (' + diffs.join(', ') + ')', r.fc);
       check(r.back.title === 'Переезд в город' && r.back.w.min < r.away.w1.min, '«Важное»: обратно — «Переезд в город», дорога короче', r.back);
       check(r.theft[1] > r.theft[0], 'кражи: в районе с криминалом выше множитель больше (' + r.theft.map(x => +(+x).toFixed(2)).join(' / ') + ')', r.theft);
       if (r.noise) check(r.noise.d === 1 && r.noise.rand === 0, 'шумный район: усталость +1 в месяц, случайные числа не тратятся', r.noise);
@@ -221,7 +222,8 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       const out = { sochi: climateOf288('ru', 'Сочи'), moscow: climateOf288('ru', 'Москва'), country: climateCountry2772.ru };
       // climateMonth2772 читает климат города.
       const keep = climateHurts2772; let got = []; climateHurts2772 = (p, cl, se) => { got.push(cl); return null; };
-      try { s.age = 30; s.housing.city = 'Сочи'; ensureHome(); s.traits2772 = s.traits2772 || {}; s.traits2772.on = true; climateMonth2772(); s.housing.city = 'Москва'; ensureHome(); climateMonth2772(); } finally { climateHurts2772 = keep; }
+      const h0 = JSON.stringify(s.housing);
+      try { s.age = 30; Object.assign(s.housing, { mode: 'rent', occupant: null, active: true, city: 'Сочи' }); s.traits2772 = s.traits2772 || {}; s.traits2772.on = true; out.rc = [residenceCity()]; climateMonth2772(); s.housing.city = 'Москва'; out.rc.push(residenceCity()); climateMonth2772(); } finally { climateHurts2772 = keep; s.housing = JSON.parse(h0); }
       out.got = got;
       // Машина почти обязательна: без машины из деревни дольше.
       __worker(900000);
