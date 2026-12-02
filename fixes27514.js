@@ -44,12 +44,14 @@ function own27514(){
   if(!l&&typeof selfChildCare55==='function'&&selfChildCare55())inc*=.8;
   return inc;
  }
+ if(typeof ownBenefit283==='function')return ownBenefit283(); // 283: пенсия, пособие, социальная помощь — pensions283.js
  if(s.age>=67)return (s.flags.lastSalary||c().wage)*.38/12;
  if(s.country==='nl'&&!job)return c().cost*.55/12;
  return 0;
 }
 function ownLabel27514(){
  if(s.job&&permission16(s.country,'work'))return parentalLeave54?.('player')?'Зарплата · декрет':'Зарплата';
+ if(typeof ownLabel283==='function')return ownLabel283(); // 283
  return s.age>=67?'Пенсия':'Пособие';
 }
 // Жильё, еда и бытовые счета — как settleHousehold40.
@@ -233,20 +235,24 @@ function debts27514(n=6){
 // Состояние на месяц k (1 — ближайший): тик, месяц, год, возраст (у всех — в день рождения героя, как nextYear),
 // пенсия в 67, ход учёбы. Всё возвращается как было; на k=1 меняется только тик: месяц спишут на следующем тике
 // (advanceMonth сначала прибавляет тик, потом зовёт monthlyFinance).
-function at27514(k,fn){
- const x=s.clock,T=x.ticks,m0=x.month,y0=s.year,bm=s.birthMonth??0,age0=s.age;
+// 283: cash — остаток на счёте к началу месяца k в прогнозе (forecast27514): по нему нуждаемость пенсий и пособий
+// (pensions283.js needy283 читает at27514Cash). Сам s.cash не меняется.
+var at27514Cash=null;
+function at27514(k,fn,cash){
+ const x=s.clock,T=x.ticks,m0=x.month,y0=s.year,bm=s.birthMonth??0,age0=s.age,cash0=at27514Cash;
  let rolls=0;for(let j=1;j<k;j++)if((m0+j)%12===bm)rolls++;
  const ages=rolls?s.people.map(p=>[p,p.age]):[],job=s.job,last=s.flags.lastSalary;
  const t=path16().study,prog=t?.progress,legacy=s.studyTrack,lprog=legacy?.progress;
  const end=studyEnd27514(),pace=t?pace27514(t):1;
  try{
+  if(Number.isFinite(cash))at27514Cash=cash;
   x.ticks=T+k;x.month=(m0+k-1)%12;s.year=y0+Math.floor((m0+k-1)/12);
-  if(rolls){s.age+=rolls;for(const [p] of ages)if(p.alive)p.age+=rolls;if(age0<67&&s.age>=67&&s.job){s.flags.lastSalary=s.job.salary;s.job=null;}}
+  if(rolls){s.age+=rolls;for(const [p] of ages)if(p.alive)p.age+=rolls;const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(age0<end&&s.age>=end&&s.job){s.flags.lastSalary=s.job.salary;s.job=null;}}
   if(end!=null&&T+k>end){if(t)path16().study=null;if(legacy)s.studyTrack=null;}
   else if(k>1){if(t){const p=prog16(t.program);t.progress=Math.min(p?.months??Infinity,prog+pace*(k-1));}if(legacy)legacy.progress=lprog+(k-1);}
   return fn();
  }finally{
-  x.ticks=T;x.month=m0;s.year=y0;s.age=age0;for(const [p,a] of ages)p.age=a;s.job=job;s.flags.lastSalary=last;
+  x.ticks=T;x.month=m0;s.year=y0;s.age=age0;for(const [p,a] of ages)p.age=a;s.job=job;s.flags.lastSalary=last;at27514Cash=cash0;
   if(t){path16().study=t;t.progress=prog;}if(legacy){s.studyTrack=legacy;legacy.progress=lprog;}
  }
 }
@@ -256,17 +262,17 @@ function forecast27514(n=6){
  const T=s.clock.ticks,m0=s.clock.month,bm=s.birthMonth??0,debts=debts27514(n),out=[];
  // Деньги партнёра переходят из месяца в месяц: без дохода он платит долю из запаса, и запас тает.
  const pt=currentPartner();let pc=pt?.privateCash;
- const month=k=>{
-  if(!pt)return at27514(k,lines27514);
+ const month=(k,cash)=>{ /* 283: прогнозный остаток к началу месяца */
+  if(!pt)return at27514(k,lines27514,cash);
   const keep=pt.privateCash;pt.privateCash=pc;
-  try{return at27514(k,()=>{const L=lines27514(),st=partnerStep27514();if(st)pc=st.after;return L;});}finally{pt.privateCash=keep;}
+  try{return at27514(k,()=>{const L=lines27514(),st=partnerStep27514();if(st)pc=st.after;return L;},cash);}finally{pt.privateCash=keep;}
  };
  const base=month(1);
  let cash=s.cash,rentTax=0;
  const kids0=s.people.filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18);
  for(let k=1;k<=n;k++){
   const tick=T+k,notes=[];
-  let L=base;if(k>1)try{L=month(k);}catch(e){console.error(e);}
+  let L=base;if(k>1)try{L=month(k,cash);}catch(e){console.error(e);}
   const debt=debts.reduce((m,q)=>m+(q.pays[k-1]||0),0);
   let once=0;
   for(const c of (typeof finance43==='function'?finance43().deposits:[])||[]){
@@ -286,7 +292,7 @@ function forecast27514(n=6){
    if(t){tax=Math.max(0,Math.round((t.business+t.creative+t.rent+rentTax)*taxRate266()+t.arrears*1.1));if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
    let rolls=0;for(let j=1;j<=k;j++)if((m0+j)%12===bm)rolls++;
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
-   if(s.job&&s.age<67&&s.age+rolls===67)notes.push('пенсия');
+   {const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(s.job&&s.age<end&&s.age+rolls===end)notes.push('пенсия');}
   }
   if(k>1){
    const prev=out[k-2];

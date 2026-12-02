@@ -201,6 +201,7 @@ function rentMonthly2759(){
 function mortgageIncome2759(jointId=null){
  const parts=[],add=(key,label,v)=>{if(Number.isFinite(v)&&v>=.5)parts.push({key,label,amount:v});};
  if(s.job&&permission16(s.country,'work'))add('job','зарплата',s.job.salary/12);
+ else if(typeof bankPension283==='function')add('pension','пенсия',bankPension283()); // 283: только пенсия — пособие и социальная помощь банк не считает
  else if(s.age>=67)add('pension','пенсия',(s.flags.lastSalary||c().wage)*.38/12);
  add('business','своё дело',businessMonthly2759());
  add('creative','гонорары',creativeMonthly2759());
