@@ -498,7 +498,7 @@ function helpers() {
       const order = ['fixes27514.js', 'fixes27525.js', 'fixes27530.js', 'lifestyle282.js', 'bootstrap61.js'].map(f => idx.indexOf('src="' + f));
       check(order.every(i => i > 0) && order.every((v, i) => !i || order[i - 1] < v), 'lifestyle282.js — после fixes27514/27525/27530, перед bootstrap61.js');
       check(/"lifestyle282\.js"/.test(assets) && !/\s/.test(assets.trim()), 'lifestyle282.js — в offline-assets.json (одна строка без пробелов)');
-      check(/life-offline-(282|275\.(3[6-9]|[4-9]\d)|28[3-9]|277\.[2-9][.\da-z]*)'/ /* 275.42: и 275.4x */.test(worker), 'кэш офлайна — life-offline-282 (с 275.36 — новее)');
+      check(/life-offline-(282|275\.(3[6-9]|[4-9]\d)|28[3-9][.\da-z]*|29\d[.\da-z]*|277\.[2-9][.\da-z]*)'/ /* 275.42: и 275.4x */.test(worker), 'кэш офлайна — life-offline-282 (с 275.36 — новее)');
       const src = fs.readFileSync(path.join(ROOT, 'lifestyle282.js'), 'utf8');
       check(!/\(\?<[!=]/.test(src), 'без lookbehind в регулярках');
     }
