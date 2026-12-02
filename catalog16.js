@@ -2,10 +2,25 @@
 // Authored fictional institutions; all parameters are game balance, never admissions advice.
 const lang16={nl:'Нидерландский',sr:'Сербский',ru:'Русский',en:'Английский',pt:'Португальский',ja:'Японский',fr:'Французский',es:'Испанский',de:'Немецкий',ko:'Корейский',zh:'Китайский'};
 const country16={nl:['nl',36,24,48,16,'MBO',24],rs:['sr',48,12,36,15,'Профессиональная школа',36],ru:['ru',48,24,48,15,'Колледж после 9 класса',36],us:['en',48,24,60,16,'Community college',24],br:['pt',48,24,48,16,'Технический колледж',24],jp:['ja',48,24,36,16,'Профессиональный колледж',36],fr:['fr',36,24,36,16,'Профессиональный лицей',24],es:['es',48,12,36,16,'Formación profesional',24],de:['de',36,24,48,16,'Ausbildung',36],uk:['en',36,12,48,16,'Further education college',24],ca:['en',48,24,48,16,'College diploma',24],kr:['ko',48,24,48,16,'Junior college',24],cn:['zh',48,36,48,16,'Профессиональный колледж',36],mx:['es',48,24,48,16,'Технический колледж',24]};
+/* 275.37: сроки ступеней и профобразование 11 поздних стран: [язык берётся из expansion95] -> [бакалавриат, магистратура, докторантура (мес.), возраст, название профучилища, срок профучилища (мес.)].
+   Сроки по обычному пути в стране; где путей несколько (инженерные программы, длинные профучилища) взят самый частый. Помечено «проверить» — оценка без сверки с источником. Возраст входа (16) не менялся. */
+const late27537 = {
+  it:[null,36,24,36,16,'Высшая техническая школа (ITS)',24],
+  au:[null,36,24,36,16,'Колледж TAFE',24],
+  tr:[null,48,24,48,16,'Профессиональное высшее училище (MYO)',24],
+  za:[null,36,24,36,16,'Колледж TVET',24], /* проверить: N4–N6 длиннее, NCV — три года; взяты 24 как общее */
+  th:[null,48,24,36,16,'Профессиональный колледж (аттестаты ПВЧ и ПВС)',24], /* проверить: название аттестатов */
+  no:[null,36,24,36,16,'Профессиональная старшая школа',36], /* проверить: два года в школе и два в учении */
+  in:[null,36,24,36,16,'Профессионально-техническое училище (ITI)',24], /* проверить: инженерные программы — 48 мес. */
+  id:[null,48,24,36,16,'Политехнический колледж (D3)',36],
+  eg:[null,48,24,36,16,'Техническая средняя школа',36],
+  ma:[null,36,24,36,16,'Центр профподготовки OFPPT',24],
+  pl:[null,36,24,48,16,'Отраслевая школа',36] /* проверить: техникум — пять лет */
+};
 if (typeof expansion95 !== 'undefined') {
   for (const [id, entry] of Object.entries(expansion95)) {
     lang16[entry.language] = entry.languageName;
-    country16[id] = [entry.language, id === 'au' ? 36 : 48, 24, 36, 16, 'Профессиональный колледж', 24];
+    country16[id] = late27537[id] ? [entry.language, ...late27537[id].slice(1)] : [entry.language, id === 'au' ? 36 : 48, 24, 36, 16, 'Профессиональный колледж', 24]; /* 275.37: у 11 поздних стран свои сроки ступеней */
   }
 }
 const fields16={computing:{name:'Информатика',related:['engineering','business'],legacy:['code','qa']},engineering:{name:'Инженерия',related:['computing','science'],legacy:['engineering','architecture']},medicine:{name:'Медицина',related:['science','care'],legacy:['medicine']},care:{name:'Уход и здоровье',related:['medicine','education'],legacy:['nursing']},business:{name:'Экономика и управление',related:['computing','media'],legacy:['marketing']},law:{name:'Право',related:['business'],legacy:['law']},education:{name:'Педагогика',related:['arts','care'],legacy:['teaching']},science:{name:'Естественные науки',related:['engineering','medicine'],legacy:['science']},arts:{name:'Искусство и кино',related:['media'],legacy:['design','sound']},media:{name:'Литература и коммуникации',related:['arts','business'],legacy:['media']},trade:{name:'Ремесла и производство',related:['engineering'],legacy:['electric','craft']},service:{name:'Сервис и гостеприимство',related:['business','care'],legacy:['cook','beauty','service']}};
