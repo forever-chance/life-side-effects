@@ -88,7 +88,7 @@ window.__far = (p, cc, city) => { p.country = cc || s.country; p.city18 = city |
       const cm = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
       check(/275\.43/.test(cm) && /fixes27543/.test(cm), '0. CLAUDE.md: абзац о 275.43');
       const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
-      check(/^СБОРКА 275\.43/.test(ch), '0. CHANGES-275.txt: раздел 275.43 сверху');
+      check(/^СБОРКА 275\.43/m.test(ch) /* 275.41: выше могут стоять другие */, '0. CHANGES-275.txt: раздел 275.43');
     }
 
     const { pg, ctx, errors } = await page(browser, { country: 'rs' });
