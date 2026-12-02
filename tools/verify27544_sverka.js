@@ -417,7 +417,7 @@ function helpers() {
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27544.js') && /'life-offline-(275\.4[4-9]|28\d|29\d)[.\da-z]*'/ /* 275.46, 287: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: fixes27544.js в offline-assets.json, кэш life-offline-275.44');
     const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
-    check(/275\.44/.test(ch.slice(0, 8000)), 'CHANGES-275.txt: раздел 275.44 сверху');
+    check(/^СБОРКА 275\.44/m.test(ch.slice(0, 60000)) /* 275.47: над ним — разделы новых точечных */, 'CHANGES-275.txt: раздел 275.44 сверху');
   }
 
   check(!errorsAll.length, 'ошибок страницы нет', errorsAll.slice(0, 5));
