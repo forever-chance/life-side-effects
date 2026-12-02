@@ -220,7 +220,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
       const keepT = fixes27545Base.transformLife274, keepS = fixes27545Base.startContinueStudy274;
       const run = (R, pay, together) => {
         let seen = null;
-        const F = { cash: Number(R.privateCash) || 0, country: 'nl' }, O = { saveId: 'v27545', housing: { city: 'x' }, estates58: { cases: [{ person: 'player', country: 'nl', payments: pay ? [{ person: R.id, cash: pay }] : [] }] } };
+        const F = { cash: Number(R.privateCash) || 0, country: 'nl', visualSeed33: 'v27545' }, O = { saveId: 'v27545', housing: { city: 'x' }, estates58: { cases: [{ person: 'player', country: 'nl', payments: pay ? [{ person: R.id, cash: pay }] : [] }] } };
         if (together) Object.assign(R, { role: 'Партнер', cohabit: true, married: false });
         fixes27545Base.startContinueStudy274 = () => { seen = s.cash; return false; };
         fixes27545Base.transformLife274 = function (F) { const prev = s; s = F; try { startContinueStudy274({ program: 'x' }); } finally { s = prev; } return F; };
@@ -228,7 +228,8 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
         return { seen, cash: Math.round(F.cash), mark: F.savings27545 || null };
       };
       const R = () => ({ id: 'r1', age: 60, country: 'nl', agency55: { job: { incomeRatio: 1 } } });
-      const est = savingsEstimate27545(R(), 'nl', 'v27545');
+      // Разброс — по зерну жизни (h2752 → s.visualSeed33): оценка — при той же жизни, что и продолжение.
+      const est = (() => { const prev = s; s = { visualSeed33: 'v27545' }; try { return savingsEstimate27545(R(), 'nl', 'v27545'); } finally { s = prev; } })();
       out.parts = { est,
         poor: run({ ...R(), privateCash: 100 }, 0, false),
         inh: run({ ...R(), privateCash: 100 + 5000 }, 5000, false),
@@ -256,12 +257,13 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
       }
       out.hero = { seen: [...seen], mark };
     }
-    // 6.8 Полоса «Настроение» после месяца — та же, что s.mood.
+    // 6.8 Полоса «Настроение» после месяца — перерисовка месяца (transact('month') → render) уже видит шаг.
     {
       __born('de'); s.mood = 0; s.pending = []; s.clock.running = false;
-      advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
-      const el = [...document.querySelectorAll('.stat')].find(e => /Настроение/.test(e.textContent));
-      out.bar = { mood: Math.round(s.mood), shown: el ? Number(el.querySelector('div span:last-child')?.textContent) : null };
+      const keep = render, seen = []; render = function (...a) { seen.push(s.mood); return keep.apply(this, a); };
+      try { advanceMonth(); } finally { render = keep; }
+      s.pending = []; if ($('#modal').open) closeModal();
+      out.bar = { mood: +s.mood.toFixed(3), shown: seen.length ? +seen[seen.length - 1].toFixed(3) : null, renders: seen.length };
     }
     return out;
   });
@@ -278,7 +280,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
     check(cap.max <= 60 && cap.max >= 55, '6.5 потолок 5 лет — после разброса', cap);
     check(ratio.work === .8 && ratio.idle === .3 && ratio.search === .3 && ratio.none === .45, '6.6 заработок по occupation, как partnerIncome54', ratio);
     check(!hero.seen.includes(0) && hero.mark === 0, '6.7 герой «Пока не знаю» — прежний дрейф 277.2 (без «нет»)', hero);
-    check(bar.shown === bar.mood && bar.mood > 0, '6.8 полоса «Настроение» после месяца показывает шаг', bar);
+    check(bar.renders > 0 && bar.shown === bar.mood && bar.mood > 0, '6.8 полоса «Настроение» после месяца показывает шаг', bar);
   }
 
   // ---------- 5. Месяц и год без ошибок ----------

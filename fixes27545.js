@@ -78,7 +78,10 @@ function savingsApply27545(c){
   // Как continueHome274: живёт вместе (cohabit) или супруг в том же городе.
   const together=R.role==='Партнер'&&(!!R.cohabit||!!R.married&&(R.city18||'')===(O?.housing?.city||''));
   if(together&&inh>0)return;
-  const est=savingsEstimate27545(R,F.country,O?.saveId||''),add=Math.max(0,est-own);
+  // Разброс — по зерну новой жизни (h2752 читает s): в продолжении s и так F, и внутри учёбы, и после.
+  const prev=s;let est;
+  s=F;try{est=savingsEstimate27545(R,F.country,O?.saveId||'');}finally{s=prev;}
+  const add=Math.max(0,est-own);
   F.savings27545={est,had,add,...(inh>0?{inh:Math.round(inh)}:{})};
   if(add>0)F.cash=(Number(F.cash)||0)+add;
  }catch(e){console.error(e);}
