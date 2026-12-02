@@ -23,6 +23,11 @@ async function page(browser, { country = 'de', seed = +(process.env.SEED || 283)
   await ctx.addInitScript(seed => {
     const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     Math.random = gen(seed);
+    // 275.44: таймеры и обработчики событий берут случайные числа из своего потока (как verify27514): зерно жизни и шансы
+    // по h2752 не зависят от того, сколько раз таймер сработал до «Родиться».
+    const side = gen(seed ^ 0x5bd1e995);
+    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
+    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function') window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; }
     let d = 1764000000000; Date.now = () => d++;
   }, seed);
   await ctx.route('**/*', r => {
@@ -208,11 +213,12 @@ function helpers() {
         // Работает в 66, день рождения через 2 месяца: работа кончается в 67, со следующего месяца — пенсия.
         __adult({ salary: 1.5, age: 66, cashK: 6, rec: { de: { m: 480, p: 480, x: 720 } } }); s.birthMonth = (s.clock.month + 2) % 12;
         Math.random = () => .9999; // случайные события (просьбы о деньгах, подарки) прогноз не видит
+        const ab0 = typeof thought277 === 'object' ? thought277.auto.base : null; if (ab0 != null) thought277.auto.base = 0; // 275.44: «привычка сама» — случайная трата, прогноз её не видит
         const F = forecast27514(6), fact = [], inc = [];
         for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); inc.push(Math.round(ben283().pension)); }
         out.retire = { F: F.map(f => f.cash), fact, notes: F.map(f => f.notes.join(',')), inc, job: !!s.job, ret: s.pension283.ret, want: pensionCalc283().amount, log: __logs(20).find(x => /^Пенсия назначена/.test(x)) || '', age: s.age };
         out.retire.line = __plan().inc.own;
-        Math.random = (r0 => () => .5 + .49 * r0())(rand);
+        Math.random = (r0 => () => .5 + .49 * r0())(rand); if (ab0 != null) thought277.auto.base = ab0;
         // Банк: пенсия — да, пособие — нет.
         out.bank = { pension: mortgageIncome2759().parts.find(p => p.key === 'pension')?.amount || 0 };
         __adult({ salary: 1.2, age: 40 }); __month(); __fire(); __month(); out.bank.ub = ben283().ub; out.bank.parts = mortgageIncome2759().parts.map(p => p.key);
@@ -384,6 +390,7 @@ function helpers() {
         s.study = null; __month(); out.study.after = { ub: ben283().ub, i: ubIndex283(cl, s.clock.ticks) };
         // Прогноз = факт: случайные события (подарки, наследство) прогноз не видит — на время двух проверок их нет.
         const rnd0 = Math.random; Math.random = () => .9999;
+        const ab1 = typeof thought277 === 'object' ? thought277.auto.base : null; if (ab1 != null) thought277.auto.base = 0; // 275.44: «привычка сама» прогноз не видит
         // Прогноз = факт: нуждаемость по будущему остатку (без работы, деньги кончаются — социальная помощь).
         __adult({ age: 40, job: false, cashK: 3 }); __month(); const P = __plan(), out0 = -P.left;
         s.cash = c().cost / 2 + out0 * 1.5; const F1 = forecast27514(6), f1 = [], a1 = [];
@@ -396,7 +403,7 @@ function helpers() {
         let logTick = null; for (let k = 0; k < 6; k++) { __month(); f2.push(s.cash); u2.push([s.clock.ticks, Math.round(ben283().ub), !!s.job]); m2.push(s.pension283.rec.de?.m); if (logTick == null && s.log.some(x => x.title === 'Пособие по безработице')) logTick = s.clock.ticks; }
         const e = s.log.find(x => x.title === 'Пособие по безработице');
         out.contract = { F: F2.map(f => f.cash), fact: f2, ub: u2, m: m2, until: T + 3, logTick, log: e ? e.text : '', claim: s.pension283.claim, notes: F2.map(f => f.notes.join(',')) };
-        Math.random = rnd0;
+        Math.random = rnd0; if (ab1 != null) thought277.auto.base = ab1;
         // «Приходит»: виды дохода не повторяются (пенсия и вдовья).
         __adult({ age: 70, job: false, cashK: .2, rec: { de: { m: 300, p: 300, x: 240 } } });
         const w = person('Партнер', 72, 'f', s.country); s.people.push(w); enrichPerson(w); s.people.pop(); w.role = 'Партнер'; w.cohabit = true; w.married = true; w.city18 = residenceCity(); w.aging58 = { retired: true, pensionRatio: .4 }; w.privateCash = 0; s.people.push(w);

@@ -190,7 +190,8 @@ if(typeof lifestyleMenu282==='function')lifestyleMenu282=function(){
  const text=[short,habit?'Доход упал или уровень снижен, а привычки остались: траты снижаются постепенно.':'',frugal?frugalText:''].filter(Boolean).join(' ');
  const card=typeof nextCard273!=='undefined';
  if(card)nextCard273={kind:'lifestyle27536',area:'Деньги',title:'Образ жизни',h2:'hide',build:()=>{
-  const c={rows:[],need:[],more:[],main:[/^Скромно( · |$)/,/^Как все( · |$)/,/^С размахом( · |$)/],foot:[/^Назад к финансам$/],text:false};
+  const c={rows:[],need:[],more:[],main:[/^Скромно( · |$)/,/^Как все( · |$)/,/^С размахом( · |$)/],foot:[/^Назад к финансам$/],text:false,
+   mainSecondary:true /* 275.44: три уровня одного вида — тёмной была первая («Скромно»), будто выбранная; выбранный выделяет fixes27544.js */};
   c.sub=short;
   const now=cur&&cur.paid>=.5?money(cur.paid)+'/мес.':'ничего';
   c.rows.push({label:'Сейчас',value:(lifestyleLevels282[st.level]?.name||'Как все')+' · '+now,note:habit?'траты снижаются постепенно':''});

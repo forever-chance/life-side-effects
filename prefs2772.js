@@ -91,7 +91,10 @@ enrichPerson=function(p,...args){
  const fresh=!!p&&!p.inner;
  const out=prefsBase2772.enrichPerson.call(this,p,...args);
  try{
-  if(fresh&&s&&p.inner&&!p.prefs2772){
+  /* 275.44: только при «Характер · влияет» — «Только подписи» (и стенд TRAITS=off) раздают childrenWish, как раньше
+     (base enrichPerson): иначе меняются семьи NPC и поток случайных чисел. Предпочтение такого человека потом
+     читается из его childrenWish (kidsFromWish2772). */
+  if(fresh&&s&&p.inner&&!p.prefs2772&&traitsOn2772()&&window.__traits2772Force!=='off'){
    const k=kidsDraw2772(p,ccOf2772(p),p.age);
    p.childrenWish=k===0?'no':k==null?'later':'yes';
    p.kidsNew2772=1;

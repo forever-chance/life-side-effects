@@ -325,7 +325,10 @@ monthlyBudget=function(...args){
   // на тике, который спишет месяц.
   // Доход героя (конец декрета, болезни ребёнка), доля партнёра и секции детей — на тике, который спишет месяц (на тике T зарплата партнёра этого месяца уже
   // зачислена, a.lastIncome===T).
-  const x=s.clock,T=x.ticks;let next,pn=0;let own;try{x.ticks=T+1;next=kidClubs27514();pn=a?partner27514():0;own=own27514();}finally{x.ticks=T;}
+  const x=s.clock,T=x.ticks;let next,pn=0;let own;try{x.ticks=T+1;next=kidClubs27514();pn=a?partner27514():0;if(typeof at27514!=='function')own=own27514();}finally{x.ticks=T;}
+  /* 275.44: доход героя — тем же at27514(1, …), что строки «Финансов» и прогноз: работа, которая кончится по возрасту в
+     ближайший месяц (67 лет и 3 мес.), не считается (pensions283.js снимает её внутри at27514, как begin283). */
+  if(typeof at27514==='function')own=at27514(1,own27514);
   const clubs=next-kidClubsBudget27514(),partner=a?pn-old:0;
   const di=fin27514(own-budgetOwn)+rent+stipend,dc=habits-road-fin27514(partner)+fin27514(clubs);
   b.income+=di;b.cost+=dc;b.free+=di-dc;
