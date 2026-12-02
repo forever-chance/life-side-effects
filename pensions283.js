@@ -328,7 +328,8 @@ function ben283(){
  }
  // Социальная помощь доплачивает до своего уровня: без работы, не на учёбе, нуждаемость, нет партнёра с доходом.
  const tb=table283(s.country);
- if(tb&&tb.assist>0&&!jobHeld283()&&!owner283()&&s.age>=(tb.aMin||18)&&!studying283()&&needy283()&&!partnerEarns283()){
+ // Живёте с родителями — помощь считают по доходу семьи: её нет (как при партнёре с доходом).
+ if(tb&&tb.assist>0&&!jobHeld283()&&!owner283()&&s.age>=(tb.aMin||18)&&!studying283()&&needy283()&&!partnerEarns283()&&s.housing?.mode!=='parents'){
   const A=tb.assist*cost283(s.country)/12;
   const rent=typeof rentOut27514==='function'?fin283(rentOut27514()):0;
   z.assist=Math.max(0,A-z.pension-z.ub-z.widow-rent);
@@ -355,7 +356,7 @@ function yearsWord283(m){const y=Math.floor(m/12+1e-9);return y>0?years(y):'ме
 function xWord283(x){return (Math.round(x*10)/10).toLocaleString('ru-RU')+' средней зарплаты страны';}
 function claimText283(c){
  const W=wage283(c.cc)/12,first=ubAmt283(c,0);
- const parts=[money(first)+' в месяц '+untilMonth273(claimEnd283(c))];
+ const parts=[[money(first)+' в месяц',untilMonth273(claimEnd283(c))].join(' ')];
  if(c.flat==null){
   const r=Array.isArray(c.rate)?c.rate[0]:c.rate,capped=c.cap!=null&&r*c.sal/12>c.cap*W+.5;
   parts.push(Math.round(r*100)+'% прежней зарплаты'+(capped?', но не больше потолка':''));

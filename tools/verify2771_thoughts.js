@@ -135,6 +135,9 @@ async function helpers(pg) {
       s.workHours = 40; s.clock.fatigue = 70;
       set = srcs(); out.b = [...set];
       // Привычка: соблазн в тяжёлый период.
+      // 283: безработному герою стенда теперь платят социальную помощь — на неё «привычка сама» (autoHabit2771) за
+      // прошлые месяцы проверки успевает дойти до силы 3+, и соблазна уже нет. Соблазн проверяем без сложившейся привычки.
+      { const hs = habits78(); for (const k of ['smoke', 'drink']) { hs[k].strength = 0; hs[k].years261 = 0; delete hs[k].mode; } }
       const st = thoughts2771(); __hard(); st.hard = 3; st.last = -99; st.mt = null; st.cur = null; st.tempt = -99; thoughtMonth2771(); out.tempt = st.cur?.src;
       return out;
     });
@@ -165,7 +168,7 @@ async function helpers(pg) {
         if ($('#modal').open) closeModal();
         return r;
       };
-      s.cash = 5e6; habits78().smoke.used = null;
+      s.cash = 5e6; { const hs = habits78(); for (const k of ['smoke', 'drink']) { hs[k].strength = 0; hs[k].years261 = 0; delete hs[k].mode; } } habits78().smoke.used = null; // 283: см. выше — без сложившейся привычки
       out.tempt = run({ src: 'tempt', kind: 'smoke' });
       out.temptUsed = habits78().smoke.used === s.clock.ticks;
       out.friend = run({ src: 'friend', pid: friend.id });
