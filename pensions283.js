@@ -200,6 +200,7 @@ function lossReason283(since){
  if(e.reason==='fixed-contract-ended')return 'contract';
  if(e.reason==='no-work-right2756')return 'right';
  if(e.reason==='retired283')return 'retired';
+ if(e.reason==='relocation'||e.reason==='Возвращение')return 'moved';
  return 'quit';
 }
 function durOf283(u,win,years){
@@ -216,6 +217,8 @@ function makeClaim283(st){
  if(!u){c.no='none';return c;}
  const need=u.need||[0,12],win=worked283(st,start-need[1],start);
  if(c.reason==='right'){c.no='right';return c;}
+ // Уехали в другую страну: пособие той страны там не платят (ubPay283), записи о нём не нужно.
+ if(c.reason==='moved'||cc!==s.country){c.no='moved';return c;}
  if(win<need[0]){c.no='stazh';c.need=need;c.win=win;return c;}
  const winD=typeof u.dur==='object'&&u.dur.win?worked283(st,start-u.dur.win,start):win;
  const years=(eu283(cc)?euMonths283(st):fin283(st.rec[cc]?.p))/12;

@@ -171,6 +171,11 @@ function helpers() {
         __adult({ salary: 1, cashK: 3 }); s.pension283.wt = []; for (let k = 6; k >= 1; k--) s.pension283.wt.push(s.clock.ticks - k); __month(); __fire(); __month(); out.es6 = { no: s.pension283.claim.no, ub: ben283().ub };
         // Мексика: страхования нет.
         s.country = 'mx'; activateHome(); moveHome('rent', residenceCity(), 'center'); __close(); __adult({ salary: 1 }); __month(); __fire(); __month(); out.mx = { no: s.pension283.claim.no, ub: ben283().ub };
+        // Британия: фиксированное пособие — запись без «: .».
+        s.country = 'uk'; activateHome(); moveHome('rent', residenceCity(), 'center'); __close(); __adult({ salary: 1 }); __month(); __fire(); __month(); out.uk = { ub: ben283().ub, want: .14 * c().wage / 12, log: __logs(8).find(x => /^Пособие по безработице/.test(x)) || '' };
+        // Переезд в другую страну: работа кончилась переездом — пособия той страны нет, записи о нём нет.
+        __adult({ salary: 1 }); __month(); path16().experience.employment.push({ title: s.job.title, end: s.clock.ticks, reason: 'relocation' }); s.job = null; s.workHours = null; s.country = 'fr'; activateHome(); moveHome('rent', residenceCity(), 'center'); __close();
+        const e0 = s.log[0]; __month(); const i0 = s.log.indexOf(e0); out.moved = { no: s.pension283.claim?.no, ub: ben283().ub, logs: s.log.slice(0, i0 < 0 ? 10 : i0).map(e => e.title).filter(t => /пособи/i.test(t)) };
       } finally { Math.random = rand; }
       return out;
     });
@@ -184,6 +189,8 @@ function helpers() {
         'срок вышел: одна запись «Пособие закончилось», дальше социальная помощь; прогноз помечает конец пособия', r.end);
       check(near(r.end.assist, r.end.assistWant, 1) && r.rich === 0 && r.partner === 0, 'социальная помощь — 0,44 расходов страны; на счёте год расходов или партнёр с доходом — нет', { a: r.end.assist, w: r.end.assistWant, rich: r.rich, partner: r.partner });
       check(r.study === 0 && r.nostudy > 0, 'студенту пособия нет', r);
+      check(r.uk && near(r.uk.ub, r.uk.want, 1) && /^Пособие по безработице \| [^:]* в месяц до конца [^:]*\.$/.test(r.uk.log), 'Британия: фиксированное пособие, запись без «: .»', r.uk);
+      check(r.moved && r.moved.no === 'moved' && r.moved.ub === 0 && !r.moved.logs.length, 'переезд в другую страну: пособия прежней страны нет, записи о нём нет', r.moved);
       check(r.quitDe.wait === 3 && r.quitDe.now === 0 && r.quitDe.later > 0 && r.quitEs.no === 'quit' && r.quitEs.ub === 0 && /ушёл с работы сам/.test(r.quitEs.log), 'ушёл сам: Германия — через 3 месяца, Испания — нет (запись «Без пособия по безработице»)', { de: r.quitDe, es: r.quitEs });
       check(r.es12 === 4 && r.es36 === 12 && r.es6.no === 'stazh' && r.es6.ub === 0, 'Испания: срок — треть месяцев работы за 6 лет (12 → 4, 36 → 12), меньше 12 месяцев — пособия нет', r);
       check(r.mx.no === 'none' && r.mx.ub === 0, 'Мексика: страхования от безработицы нет', r.mx);
