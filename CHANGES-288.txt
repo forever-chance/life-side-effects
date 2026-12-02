@@ -1,9 +1,11 @@
 СБОРКА 288 — «Районы, городки и деревни» (просьба владелицы 84 и решения 02.12)
 
 Новые файлы: districts288-data.js (собирает tools/districts288_build.js из docs/plans/districts — справочник не
-менялся), districts288.js (оба сразу перед bootstrap61.js, после fixes27544.js), tools/districts288_build.js,
-tools/verify288_districts.js (BASE=1 — без обоих файлов).
-Точечно (помечено «288»): fixes27525.js (фильтр «Район»: группы, районы и места), thoughts2771.js и
+менялся; подключён перед housing.js: сохранение героя открывается раньше districts288.js, и районы должны быть в
+таблице districts уже при первой отрисовке — housing.js зовёт registerDistricts288 сразу после объявления таблицы),
+districts288.js (перед bootstrap61.js, после fixes27544.js), tools/districts288_build.js, tools/verify288_districts.js
+(BASE=1 — без обоих файлов).
+Точечно (помечено «288»): housing.js (запись районов в districts), fixes27525.js (фильтр «Район»: группы, районы и места), thoughts2771.js и
 thoughts2771-data.js (мысль о районе по его свойствам, три новых текста; копия текстов docs/plans/2771/texts.md),
 prefs2772.js (климат — по городу; «Имя хочет жить в пригороде» — по классу района), incidents56.js (шанс
 происшествия × криминал района), vehicles56.js (машина и парковка «в центре» — по классу района), dossier87.js

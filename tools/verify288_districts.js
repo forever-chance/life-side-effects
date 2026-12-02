@@ -70,10 +70,11 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
   if (!BASE) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('districts288-data.js'), j = order.indexOf('districts288.js'), b = order.indexOf('bootstrap61.js');
-    check(d > 0 && j === d + 1 && j < b && j > order.indexOf('fixes27544.js') && j > order.indexOf('prefs2772.js') && j > order.indexOf('fixes27525.js') && j > order.indexOf('thoughts2771.js') && j > order.indexOf('lifestyle282.js'),
-      'подключение: districts288-data.js и districts288.js — после prefs2772, fixes27544 и мыслей, перед bootstrap61.js', order.slice(d - 1, j + 2));
+    check(d > 0 && d < order.indexOf('housing.js') && d > order.indexOf('saves.js') && j < b && j > order.indexOf('fixes27544.js') && j > order.indexOf('prefs2772.js') && j > order.indexOf('fixes27525.js') && j > order.indexOf('thoughts2771.js') && j > order.indexOf('lifestyle282.js'),
+      'подключение: districts288-data.js — перед housing.js (сохранение открывается раньше), districts288.js — после prefs2772, fixes27544 и мыслей, перед bootstrap61.js', [order.slice(d - 1, d + 2), order.slice(j - 1, j + 2)]);
+    check(/registerDistricts288\(districts\)/.test(fs.readFileSync(path.join(ROOT, 'housing.js'), 'utf8')), 'housing.js записывает районы в districts сразу после объявления таблицы');
     const v = f => new RegExp('<script src="' + f.replace('.', '\\.') + '\\?v=288"').test(html);
-    check(['districts288-data.js', 'districts288.js', 'fixes27525.js', 'thoughts2771.js', 'thoughts2771-data.js', 'prefs2772.js', 'incidents56.js', 'vehicles56.js', 'dossier87.js'].every(v), 'подключение: ?v=288 у новых и правленых файлов');
+    check(['districts288-data.js', 'districts288.js', 'housing.js', 'fixes27525.js', 'thoughts2771.js', 'thoughts2771-data.js', 'prefs2772.js', 'incidents56.js', 'vehicles56.js', 'dossier87.js'].every(v), 'подключение: ?v=288 у новых и правленых файлов');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('districts288-data.js') && assets.includes('districts288.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw), 'офлайн: оба файла в offline-assets.json, одна строка, по алфавиту, без перевода строки');
     check(/life-offline-288'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-288');
@@ -211,6 +212,16 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     check(card.bottom <= 740, '«Жильё и дорога» на телефоне 360×740: главная кнопка на первом экране (' + Math.round(card.bottom) + ')', card);
     if (!BASE) check(/Район|Где/.test(card.text) && !/опасн/i.test(card.text), '«Жильё и дорога»: строка района, без «опасный»', card.text);
     note('карточка: ' + card.text.slice(0, 300));
+    // Обновление страницы с героем в деревне: districts знает район уже при открытии сохранения (до districts288.js).
+    if (!BASE) {
+      const before = await pg.evaluate(() => { __close(); const q = market41('rent', 'house', residenceCity()).listings.find(q => isPlace288(q.area) && validListing41(q, 'rent')); s.cash += 90000; if (q) rentHouse41(q); __close(); save(); if (typeof flushSave264 === 'function') flushSave264(); return { area: s.housing.area, cost: homeCost() }; });
+      const n0 = errors.length;
+      await pg.reload();
+      await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&typeof area288==='function'");
+      await pg.waitForTimeout(300);
+      const after = await pg.evaluate(() => { try { render(); } catch (e) { return { err: String(e) }; } return { area: s.housing.area, cost: homeCost(), name: districts[s.housing.area]?.name }; });
+      check(errors.length === n0 && after.area === before.area && /~\d+$/.test(after.area || '') && Math.abs(after.cost - before.cost) < .01 && !!after.name, 'обновление страницы: герой за городом открывается без ошибок, место и плата те же (' + after.name + ')', { before, after, errors: errors.slice(n0, n0 + 3) });
+    }
     await ctx.close();
   }
 

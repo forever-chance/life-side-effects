@@ -25,6 +25,7 @@ if (typeof expansion95 !== 'undefined') {
   for (const [id, entry] of Object.entries(expansion95)) cities[id] = Object.values(entry.cities).map(city => city.name);
 }
 const districts={center:{name:'Центр',rent:.6,price:13},suburb:{name:'Пригород',rent:.36,price:9}};
+/* 288: районы и городки (districts288-data.js подключён раньше): districts[area] называет район уже при открытии сохранения */if(typeof registerDistricts288==='function')registerDistricts288(districts);
 const homeBase={render,action,actionList,monthlyFinance,monthlyBudget,capacity,activitiesView,finishTask,autonomousMonth};
 function ensureHome(){if(!s)return;s.properties??=[];s.housing??={country:s.country,city:c().city,area:'center',mode:s.age<18?'parents':'rent',active:false,occupant:null,propertyId:null,deposit:0};const h=s.housing;if(h.country!==s.country){h.country=s.country;h.city=c().city;h.area='center';h.mode='rent';h.propertyId=null;h.occupant=null;h.deposit=0;h.active=true}if(s.age>=18&&h.mode==='parents'&&!h.active)h.mode='rent';if(s.job&&!s.job.workplace)s.job.workplace={country:s.country,city:h.city,area:'center'};if(h.occupant&&(!living(h.occupant)||living(h.occupant).country!==s.country)){h.occupant=null;if(['host','parents'].includes(h.mode)){h.mode='rent';log('Жилищная договоренность закончилась','Нужно снимать отдельное жилье; расходы изменились.','Жилье',true)}}}
 function residenceCity(){return s?.housing?.city||c().city}

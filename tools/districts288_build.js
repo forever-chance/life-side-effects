@@ -54,6 +54,21 @@ const out = [
   'const smallPlaces288=' + JSON.stringify(places) + ';',
   'const schoolKinds288=' + JSON.stringify(T.schoolKinds) + ';',
   'const schoolSys288=' + JSON.stringify(sys) + ';',
+  '// Записи районов и мест в таблицу districts (housing.js зовёт сразу после её объявления: сохранение героя открывается',
+  '// раньше districts288.js, и districts[area] должен знать район уже при первой отрисовке). Неперечисляемые: старые меню',
+  '// перебирают Object.entries(districts) и видят только центр и пригород; rent/price — прежние ставки класса района.',
+  'function registerDistricts288(t){',
+  " if(!t||!t.center||!t.suburb||t.v288)return t;",
+  " const center={hist:1,biz:1,tour:1,wf:1,stud:1,prest:1};",
+  " const put=(id,name,cls)=>{if(Object.prototype.hasOwnProperty.call(t,id))return;const r=t[cls];",
+  "  Object.defineProperty(t,id,{value:Object.freeze({name,rent:r.rent,price:r.price,v288:1}),enumerable:false,configurable:true,writable:false});};",
+  " for(const city of Object.keys(districtCities288)){",
+  "  districtCities288[city][2].forEach((r,i)=>put(city+'|'+i,r[0],center[r[1]]?'center':'suburb'));",
+  "  (smallPlaces288[city]||[]).forEach((r,i)=>put(city+'~'+i,r[0],'suburb'));",
+  " }",
+  " Object.defineProperty(t,'v288',{value:1,enumerable:false});",
+  " return t;",
+  '}',
   ''
 ].join('\n');
 fs.writeFileSync(path.join(ROOT, 'districts288-data.js'), out);

@@ -67,6 +67,9 @@ const areaFx288Table={
  carNeed:1.35                 // машина почти обязательна (3), а её нет — дорога из городка ×1,35
 };
 
+// Как называть тип района в тексте (строчными; «престижный жилой» из справочника — «престижный район»).
+const typeWords288={hist:'исторический центр',biz:'деловой район',sleep:'спальный район',stud:'студенческий район',tour:'туристический район',
+ ind:'рабочий район у промзоны',gsub:'зелёный пригород',wf:'набережная',prest:'престижный район',out:'дальняя окраина'};
 const area288Cache=new Map();
 function districtRow288(city,i){const c=typeof districtCities288!=='undefined'&&districtCities288[city];return c&&c[2][i]?{c,r:c[2][i]}:null;}
 // Запись района или места по id; прежние 'center' / 'suburb' и чужие строки — null.
@@ -78,12 +81,12 @@ function area288(id){
  if(m&&m[2]==='|'){
   const x=districtRow288(m[1],+m[3]);
   if(x){const [name,type,price,water,sch,n,c,g,b,t,k,mx]=x.r,T=districtTypes288[type]||{};
-   a={id,kind:'district',city:m[1],cc:x.c[0],name,type,typeName:T.name||'',price,water,schools:sch,noise:n,clean:c,green:g,beauty:b,tourists:t,crime:k,mixed:mx,
+   a={id,kind:'district',city:m[1],cc:x.c[0],name,type,typeName:typeWords288[type]||(T.name||'').toLowerCase(),price,water,schools:sch,noise:n,clean:c,green:g,beauty:b,tourists:t,crime:k,mixed:mx,
     coarse:coarseTypes288[type]||'suburb',road:roadTypes288[type]??12};}
  }else if(m&&m[2]==='~'){
   const list=typeof smallPlaces288!=='undefined'&&smallPlaces288[m[1]],row=list&&list[+m[3]],cc=districtCities288?.[m[1]]?.[0];
   if(row){const [name,kind,km,pop,price,work,uni,hosp,theatre,car,bus]=row,L=placeLook288[kind]||placeLook288.t,tour=/tour/.test(work);
-   a={id,kind:kind==='v'?'village':'town',city:m[1],cc,name,type:kind==='v'?'village':'town',typeName:kind==='v'?'Деревня':'Городок',price,km,pop,work:work.split(','),
+   a={id,kind:kind==='v'?'village':'town',city:m[1],cc,name,type:kind==='v'?'village':'town',typeName:kind==='v'?'деревня':'городок',price,km,pop,work:work.split(','),
     uni,hosp,theatre,car,bus,noise:L.n,clean:L.c,green:L.g,beauty:L.b,tourists:tour?L.tt:L.t,crime:L.k,mixed:L.m,coarse:'suburb',road:null};}
  }
  area288Cache.set(id,a);return a;
@@ -95,14 +98,9 @@ function coarse288(id){if(id==='center'||id==='suburb')return id;return area288(
 // Подходит ли id к городу (id чужого города после переезда — нет).
 function areaOk288(id,city){const a=area288(id);return !!a&&a.city===city;}
 
-// Записи в прежней таблице districts — неперечисляемые: старые меню перебирают её целиком.
-(function register288(){
- if(typeof districts==='undefined'||typeof districtCities288==='undefined')return;
- const rate={center:districts.center,suburb:districts.suburb};
- const put=a=>{if(!a||Object.prototype.hasOwnProperty.call(districts,a.id))return;const r=rate[a.coarse]||districts.suburb;
-  Object.defineProperty(districts,a.id,{value:Object.freeze({name:a.name,rent:r.rent,price:r.price,v288:1}),enumerable:false,configurable:true,writable:false});};
- for(const city of Object.keys(districtCities288)){for(const a of cityAreas288(city))put(a);for(const a of cityPlaces288(city))put(a);}
-})();
+// Записи в прежней таблице districts — неперечисляемые (registerDistricts288 из districts288-data.js; housing.js зовёт её
+// сразу после объявления таблицы — здесь на случай, если не позвал).
+if(typeof districts!=='undefined'&&typeof registerDistricts288==='function')registerDistricts288(districts);
 
 // Выбор района по зерну: класс (центр / пригород) прежний, внутри класса — вес типа; у дома семьи — по достатку
 // (s.background: «center:low» — скорее студенческий и исторический, «center:high» — престижный). Нет районов класса —
@@ -276,7 +274,7 @@ function kmText288(km){return Math.round(km)+' км';}
 function areaLine288(a){
  if(!a)return '';
  const w=areaWords288(a).slice(0,3);
- const what=a.kind==='district'?a.typeName.toLowerCase():(a.kind==='village'?'деревня':'городок')+' в '+kmText288(a.km)+' от города';
+ const what=a.kind==='district'?a.typeName:(a.kind==='village'?'деревня':'городок')+' в '+kmText288(a.km)+' от города';
  return a.name+' — '+what+(w.length?': '+w.join(', '):'');
 }
 // Что рядом и как ехать (городок и деревня).
@@ -476,7 +474,7 @@ function areaOptions288(city){
  const places=cityPlaces288(city);
  if(places.length)out.push(['away288',areaGroups288.away288]);
  if(here)out.push(['other288',areaGroups288.other288]);
- for(const a of cityAreas288(city))out.push([a.id,a.name+' · '+a.typeName.toLowerCase()]);
+ for(const a of cityAreas288(city))out.push([a.id,a.name+' · '+a.typeName]);
  for(const a of places)out.push([a.id,a.name+' · '+(a.kind==='village'?'деревня':'городок')+', '+kmText288(a.km)]);
  return out;
 }
@@ -512,7 +510,7 @@ if(districtsBase288.offerHint27525){
    const a=area288(q?.area);
    if(a&&typeof h==='string'){
     const w=areaWords288(a).slice(0,3);
-    let line=a.kind==='district'?a.typeName.toLowerCase()+(w.length?': '+w.join(', '):''):(a.kind==='village'?'деревня':'городок')+' в '+kmText288(a.km)+(w.length?': '+w.join(', '):'')+(a.car>=3?'; без машины трудно':'');
+    let line=a.kind==='district'?a.typeName+(w.length?': '+w.join(', '):''):(a.kind==='village'?'деревня':'городок')+' в '+kmText288(a.km)+(w.length?': '+w.join(', '):'')+(a.car>=3?'; без машины трудно':'');
     if(s.job&&q.city===residenceCity()&&(s.job.workplace?.city??residenceCity())===q.city&&s.job.format!=='remote'){const m=roadFrom288(q.area);if(m>0)line+='; до работы '+m+' мин';}
     const parts=h.split('\n');parts.splice(1,0,line[0].toUpperCase()+line.slice(1));h=parts.join('\n');
    }
