@@ -446,7 +446,9 @@ if(traitsBase2772.incidentMonth56){
    if(z&&m>1&&last0!==tick2772()&&z.lastMonth===tick2772()&&(z.events?.length??0)===n0&&tick2772()-z.lastEvent>=6&&!z.events.some(q=>q.status==='offered')
     &&h2772('inc+|'+tick2772())<.015*(m-1)){
     /* 275.44: лишнее происшествие — на своём генераторе (calm282): случайные числа игры не тратятся */
-    const q=typeof calm282==='function'?calm282(()=>traitsBase2772.createIncident56()):traitsBase2772.createIncident56();
+    /* 275.44 (по проверке): генератор calm282 зависит только от тика — без поправки лишнее происшествие на одном тике
+       было бы одинаковым у всех жизней; сдвиг потока по зерну жизни (h2772), случайные числа игры по-прежнему не тратятся. */
+    const q=typeof calm282==='function'?calm282(()=>{for(let i=Math.floor(h2772('incx|'+tick2772())*64);i>0;i--)Math.random();return traitsBase2772.createIncident56();}):traitsBase2772.createIncident56();
     if(q&&!$('#modal').open&&!s.pending.length)incidentMenu56(q.id);
    }
   }catch(e){console.error(e);}
@@ -957,7 +959,9 @@ function loanMenu2772(id){
    if(l.status!=='open'||!spend231(a,'Долг · '+p.name,'loan2772:'+l.id))return;
    l.status='paid';rel(p,{trust:2});log(fill2772(T.loanRecord,o),fill2772(T.loanRecordText,o),'Семья');save();render();
   }},
-  {label:T.loanOpts[1],hint:traitLines2772.loanWait,fn:()=>{if(l.status!=='open')return;l.due=Math.max(l.due,tick2772())+6/* 275.44: до срока — срок не раньше прежнего */;rel(p,{strain:2});save();render();}}
+  /* 275.44 (по проверке): «Попросить подождать» — только когда срок подошёл (в этот или следующий месяц) или вышел;
+     раньше каждый клик до срока прибавлял полгода без предела. */
+  ...(l.due<=tick2772()+1?[{label:T.loanOpts[1],hint:traitLines2772.loanWait,fn:()=>{if(l.status!=='open'||l.due>tick2772()+1)return;l.due=Math.max(l.due,tick2772())+6/* 275.44: до срока — срок не раньше прежнего */;rel(p,{strain:2});save();render();}}]:[])
  ]);
 }
 decisionItems24=function(...args){
