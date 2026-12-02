@@ -503,6 +503,9 @@ function bgMonth2772(){
  if(typeof petHome2772==='function')d+=petHome2772();
  if(typeof climateMonth2772==='function')d+=climateMonth2772();
  d=clampN2772(d,-1,1);
+ // Фон черт окрашивает настроение, но не топит его: ниже traitBg2772.floor (35) минус фона нет (одиночество, скука,
+ // ожидание, надоевший клуб годами не опускают настроение до нуля). Трудоголик без работы — свой предел (−10).
+ if(d<0&&s.mood<=(B.floor??35))d=0;
  // Трудоголик без работы.
  if(has(B.jobless.trait)&&T?.jobless!=null&&t-T.jobless>=B.jobless.from){
   if(st.joblessFrom!==T.jobless){st.joblessFrom=T.jobless;st.joblessSum=0;}

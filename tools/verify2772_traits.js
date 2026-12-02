@@ -141,9 +141,16 @@ async function helpers(pg) {
       const hb = traitsBase2772.hard2771; traitsBase2772.hard2771 = () => ['tired'];
       __set(s, ['trait-29']); out.calm = hard2771().length; __set(s, ['trait-11']); out.usualHard = hard2771().length;
       traitsBase2772.hard2771 = hb;
+      // Фон: общительный без выходов — −1 в месяц, но не ниже 35
+      const st = traits2772(); st.since = -999; st.out = s.clock.ticks - 10; __set(s, ['trait-11']);
+      const age0 = s.age; s.age = Math.max(s.age, 30);
+      st.bg.t = -1; s.mood = 60; bgMonth2772(); out.bgHi = s.mood;
+      st.bg.t = -1; s.mood = 35; bgMonth2772(); out.bgLo = s.mood;
+      s.age = age0;
       __set(s, ['trait-45', 'trait-31']);
       return out;
     });
+    check(f.bgHi === 59 && f.bgLo === 35, 'фон черт: общительный без людей −1 в месяц, но ниже 35 не тянет', f);
     check(f.opt === 63 && f.pes === 55 && f.usual === 60, 'настроение раз в год: оптимист тянется к 65, пессимист к 55', f);
     check(Math.abs(f.salary - .45) < 1e-9 && f.promo === .4 && /характер \+5 п\. п\./.test(f.fac), 'разговор о зарплате: расчётливый +5 п. п. (с причиной), повышение — как было', f);
     check(Math.abs(f.imp - .065) < 1e-9 && f.after === .05, '«привычка сама»: импульсивный ×1,3, таблица после вызова прежняя', f);
