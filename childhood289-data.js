@@ -85,7 +85,7 @@ const familyHelp289=new Set(['eg','ma','in','id']);   // главный «при
 
 // ---------- Числа ----------
 const child289Cfg={
- scene:{gap:6,k:.3,again:3,traitUp:['trait-03','trait-36','trait-44','trait-05'],traitDown:['trait-02','trait-40','trait-35']},
+ scene:{gap:6,k:.2,again:3,traitUp:['trait-03','trait-36','trait-44','trait-05'],traitDown:['trait-02','trait-40','trait-35']},
  habit:{teenWindow:9,decayAfter:9},                 // проба ≠ привычка: повтор в пределах 9 мес. (у взрослого — 4) +1
  found:{base:.3,sick:.6,smell:.45,school:1,regular:.08},
  tension:{hi:60,long:3,decay:2,max:100},

@@ -19,6 +19,7 @@ const INDEX_RAW = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const INDEX = BASE ? INDEX_RAW.replace(/<script src="childhood289(-data|-win)?\.js[^"]*"><\/script>/g, '') : INDEX_RAW;
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
+const ck = (f, label, extra = '') => { let ok = false; try { ok = !!f(); } catch (e) { ok = false; } check(ok, label, extra); };
 const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } catch (e) { return { error: String(e.message || e).slice(0, 400) }; } };
 
 async function page(browser, { seed = 289, country = 'es', gender = 'f', viewport = { width: 390, height: 844 } } = {}) {
@@ -56,7 +57,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
     window.__teen = (age = 16) => {
       const d = age - s.age; s.age = age; s.birthYear = s.year - age; s.job = null; s.cash = 50;
       for (const p of s.people) p.age = Math.max(0, p.age + d);
-      s.people = s.people.filter(p => !['Мать', 'Отец', 'Бабушка', 'Дедушка', 'Партнер'].includes(p.role));
+      s.people = s.people.filter(p => !['Мать', 'Отец', 'Бабушка', 'Дедушка', 'Партнер', 'Друг'].includes(p.role));
       const m = __person('Мать', 60, 44, 'f'), f = __person('Отец', 60, 46, 'm'), g = __person('Бабушка', 60, 70, 'f'), fr = __person('Друг', 60, age, 'f');
       for (const p of [m, f, g, fr]) __set(p, []);
       __set(s, []); s.character43.ids = [];
@@ -107,14 +108,14 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
       const b = await ev(pg, () => ({ cls: typeof pendingClass277 !== 'undefined' && pendingClass277.try289, win: typeof openWin289 }));
       check(b.cls === 'ordinary', '(BASE) классы в director277-data.js остаются', b);
       check(false, '(BASE) без childhood289*.js проверки сборки не проходят');
-    } else {
+    } else try {
       // ---------- 1. Проба → привычка ----------
       const r1 = await ev(pg, () => {
         __teen(16);
         const out = {};
         // Подросток: три пробы с промежутком в полгода — привычка (сила 3).
         const t0 = s.clock.ticks; const h = habits78();
-        for (let i = 0; i < 3; i++) { s.clock.ticks = t0 + i * 6; teenUse289('smoke'); }
+        for (let i = 0; i < 3; i++) { s.clock.ticks = t0 + i * 6; teenTry289('smoke'); }
         out.teen = h.smoke.strength;
         // Взрослый с той же частотой (useHabit78: повтор в пределах 4 мес.) — сила не растёт.
         h.drink = { strength: 0 }; const age = s.age; s.age = 30; s.cash = 1e6;
@@ -128,9 +129,9 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.pending = s.pending.length;
         return out;
       });
-      check(r1.teen === 3 && r1.adult === 1, '1. подросток: три пробы раз в полгода — привычка (3); взрослый с той же частотой — сила 1 (та же habits78)', r1);
-      check(r1.win.title === 'За гаражами' && JSON.stringify(r1.win.labels) === JSON.stringify(['Попробовать', 'Отказаться', 'Сделать вид']), '1. сцена «За гаражами»: три кнопки', r1.win);
-      check(r1.clicked && r1.str === 1 && /^(Затянулись|Кашель) \|/.test(r1.log[0] || r1.log[1] || '') && !/[{}<>\[\]]/.test(r1.log.join(' ')), '1. «Попробовать» — запись «Затянулись»/«Кашель» с «где достали», сила 1, без хвостов разметки', r1.log);
+      ck(() => r1.teen === 3 && r1.adult === 1, '1. подросток: три пробы раз в полгода — привычка (3); взрослый с той же частотой — сила 1 (та же habits78)', r1);
+      ck(() => r1.win.title === 'За гаражами' && JSON.stringify(r1.win.labels) === JSON.stringify(['Попробовать', 'Отказаться', 'Сделать вид']), '1. сцена «За гаражами»: три кнопки', r1.win);
+      ck(() => r1.clicked && r1.str === 1 && /^(Затянулись|Кашель) \|/.test(r1.log[0] || r1.log[1] || '') && !/[{}<>\[\]]/.test(r1.log.join(' ')), '1. «Попробовать» — запись «Затянулись»/«Кашель» с «где достали», сила 1, без хвостов разметки', r1.log);
       const r1b = await ev(pg, () => {
         const out = {}, keep = s.year, cc = s.country;
         // Где достали: в Испании с 2005 табак — с 18 → подростку не по закону; во Франции до 2009 — с 16 → «даже не посмотрели».
@@ -140,7 +141,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.cls = ['Первый глоток', 'Поймали', 'Отказались', 'Приглашение', 'Бабушка стала опекуном', 'Ночной разговор · Нина', 'Нина ушла из дома'].map(__cls);
         return out;
       });
-      check(r1b.fr === 'В магазине на вас даже не посмотрели. Странно: вам всегда казалось, что в этот момент должна играть музыка.' && r1b.es !== r1b.fr, '1. где достали — по закону страны и году (fr 2005 — можно с 16; es 2024 — нет)', r1b);
+      ck(() => r1b.fr === 'В магазине на вас даже не посмотрели. Странно: вам всегда казалось, что в этот момент должна играть музыка.' && r1b.es !== r1b.fr, '1. где достали — по закону страны и году (fr 2005 — можно с 16; es 2024 — нет)', r1b);
       check(JSON.stringify(r1b.cls) === JSON.stringify(['important', 'answer', 'ordinary', 'important', 'must', 'important', 'important']), '1. классы записей (director277-data.js, тег «Взросление»)', r1b.cls);
 
       // ---------- 2. Закон ----------
@@ -154,9 +155,9 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         };
       });
       const T = { p11: 'По закону страны нужно согласие родителей.', p10: 'Закон страны разрешает это только по медицинским показаниям — у вас такого основания нет.', p14: 'Срок, до которого закон это разрешает, уже прошёл.' };
-      check(r2.es2012 === null && r2.es2016 === T.p11 && r2.es2016c === null && r2.es2024 === null && r2.es2024late === T.p14, '2. Испания: 2010 — сама с 16, 2015–2022 — согласие родителей, с 2023 — снова сама; срок 14 недель', r2);
-      check(r2.pl === T.p10 && /^Закона, который прямо это разрешает/.test(r2.kr || '') && r2.kr2019 === T.p10 && /решает закон региона/.test(r2.us || '') && r2.usC === null && r2.eg === 'По закону страны это запрещено.', '2. Польша — показания; Корея с 2021 — закона нет; США — закон региона; Египет — запрещено', r2);
-      check(r2.fr === null && r2.nl15 === T.p11 && r2.nl16 === null && /суда/.test(r2.it || '') && r2.ru15 === null, '2. Франция — сама со взрослым; Нидерланды с 16; Италия — родители или суд; Россия с 15', r2);
+      ck(() => r2.es2012 === null && r2.es2016 === T.p11 && r2.es2016c === null && r2.es2024 === null && r2.es2024late === T.p14, '2. Испания: 2010 — сама с 16, 2015–2022 — согласие родителей, с 2023 — снова сама; срок 14 недель', r2);
+      ck(() => r2.pl === T.p10 && /^Закона, который прямо это разрешает/.test(r2.kr || '') && r2.kr2019 === T.p10 && /решает закон региона/.test(r2.us || '') && r2.usC === null && r2.eg === 'По закону страны это запрещено.', '2. Польша — показания; Корея с 2021 — закона нет; США — закон региона; Египет — запрещено', r2);
+      ck(() => r2.fr === null && r2.nl15 === T.p11 && r2.nl16 === null && /суда/.test(r2.it || '') && r2.ru15 === null, '2. Франция — сама со взрослым; Нидерланды с 16; Италия — родители или суд; Россия с 15', r2);
       check(/до 12 недель/.test(r2.law) && /С 16 лет/.test(r2.law), '2. «Подробнее»: закон словами', r2.law);
 
       // ---------- 3. Родители узнали ----------
@@ -174,9 +175,9 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.clicked = __click('Промолчать'); out.log = __last(2); out.tension = m.tension289;
         return out;
       });
-      check(r3.calm === 'calm' && r3.strict === 'strict' && r3.anxious === 'anxious' && r3.indiff === 'indiff' && r3.eg === 'strict', '3. тип родителя по чертам 277.2, ценностям и норме страны', r3);
-      check(r3.title === 'Родители узнали' && r3.labels.length === 4 && /Что это за запах/.test(r3.text), '3. окно: как узнали + реакция, четыре ответа', r3);
-      check(r3.clicked && /^Домашний арест \|/.test(r3.log[0]) && r3.tension >= 30, '3. строгий родитель, «Промолчать» — «Домашний арест», напряжение растёт', [r3.log, r3.tension]);
+      ck(() => r3.calm === 'calm' && r3.strict === 'strict' && r3.anxious === 'anxious' && r3.indiff === 'indiff' && r3.eg === 'strict', '3. тип родителя по чертам 277.2, ценностям и норме страны', r3);
+      ck(() => r3.title === 'Родители узнали' && r3.labels.length === 4 && /Что это за запах/.test(r3.text), '3. окно: как узнали + реакция, четыре ответа', r3);
+      ck(() => r3.clicked && /^Домашний арест \|/.test(r3.log[0]) && r3.tension >= 30, '3. строгий родитель, «Промолчать» — «Домашний арест», напряжение растёт', [r3.log, r3.tension]);
 
       // ---------- 4. Беременность ----------
       const r4 = await ev(pg, () => {
@@ -209,11 +210,11 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.done = st.preg.done;
         return out;
       });
-      check(r4.q.includes('preg289') && r4.cls === 'must' && r4.win.title === 'Две полоски' && r4.win.labels.length === 5, '4. «Две полоски» — обязательное окно, пять кнопок', r4);
+      ck(() => r4.q.includes('preg289') && r4.cls === 'must' && r4.win.title === 'Две полоски' && r4.win.labels.length === 5, '4. «Две полоски» — обязательное окно, пять кнопок', r4);
       check(/^Две полоски \|/.test(r4.rec || '') && r4.item === 'Две полоски · Решить, что делать' && r4.topic === 'teen289:preg', '4. «Пока ничего не делать» — запись и пункт «Ожидают ответа» (тема teen289:preg)', r4);
-      check(r4.what.abort?.d && /согласие родителей/.test(r4.what.abort.h) && r4.what.adopt?.d && r4.what.labels.includes('Сказать родителям') && r4.card, '4. «Что делать»: прервать и усыновление — серые с причиной; «Сказать родителям»; карточка 273', r4.what);
-      check(r4.after.birth?.teen289 && /^Оставляем \|/.test(r4.after.rec) && !r4.after.item, '4. «Оставить ребёнка» — обычный путь рождения (s.familyLife.birth), запись «Оставляем», пункт ушёл', r4.after);
-      check(r4.kid && r4.kid.parents.includes('player') && /Вам 1[67] лет/.test(r4.kidRec) && r4.done, '4. ребёнок родился и живёт с героиней; запись «Имя дома» — текстом сборки', r4);
+      ck(() => r4.what.abort?.d && /согласие родителей/.test(r4.what.abort.h) && r4.what.adopt?.d && r4.what.labels.includes('Сказать родителям') && r4.card, '4. «Что делать»: прервать и усыновление — серые с причиной; «Сказать родителям»; карточка 273', r4.what);
+      ck(() => r4.after.birth?.teen289 && /^Оставляем \|/.test(r4.after.rec) && !r4.after.item, '4. «Оставить ребёнка» — обычный путь рождения (s.familyLife.birth), запись «Оставляем», пункт ушёл', r4.after);
+      ck(() => r4.kid && r4.kid.parents.includes('player') && /Вам 1[67] лет/.test(r4.kidRec) && r4.done, '4. ребёнок родился и живёт с героиней; запись «Имя дома» — текстом сборки', r4);
 
       const r4b = await ev(pg, () => {
         const ids = __teen(16), m = living(ids.m), out = {}; s.year = 2018;
@@ -229,8 +230,8 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.next = { title: $('#modal h2')?.textContent, labels: __labels(), q: s.pending[0]?.type };
         return out;
       });
-      check(r4b.react === 'out' && /ищи, где жить/.test(r4b.text) && r4b.tension >= 40 && !r4b.labels.includes('Принять помощь'), '4. строгая мама «выгоняет»: текст pg-25, напряжение +40, «Принять помощь» нет', r4b);
-      check(r4b.clicked && r4b.next.title === 'Дальше так нельзя' && r4b.next.labels.includes('Позвонить в службу помощи'), '4. «Уйти из дома» → окно побега, в нём служба помощи', r4b.next);
+      ck(() => r4b.react === 'out' && /ищи, где жить/.test(r4b.text) && r4b.tension >= 40 && !r4b.labels.includes('Принять помощь'), '4. строгая мама «выгоняет»: текст pg-25, напряжение +40, «Принять помощь» нет', r4b);
+      ck(() => r4b.clicked && r4b.next.title === 'Дальше так нельзя' && r4b.next.labels.includes('Позвонить в службу помощи'), '4. «Уйти из дома» → окно побега, в нём служба помощи', r4b.next);
 
       const r4c = await ev(pg, () => {
         __close(); const ids = __teen(17); s.gender = 'm'; const out = {};
@@ -242,7 +243,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         s.gender = 'f';
         return out;
       });
-      check(r4c.title === 'Две полоски' && r4c.labels.includes('Перестать отвечать') && /^Вы не ответили \|/.test(r4c.log[1] || '') && /решила/.test(r4c.log[0]) && r4c.decided, '4. герой-парень: «Две полоски» от девушки, «Перестать отвечать» — запись и её решение', r4c);
+      ck(() => r4c.title === 'Две полоски' && r4c.labels.includes('Перестать отвечать') && /^Вы не ответили \|/.test(r4c.log[1] || '') && /решила/.test(r4c.log[0]) && r4c.decided, '4. герой-парень: «Две полоски» от девушки, «Перестать отвечать» — запись и её решение', r4c);
 
       // ---------- 5. Побег → бабушка → опека ----------
       const r5 = await ev(pg, () => {
@@ -263,12 +264,12 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.nan = __nan();
         return out;
       });
-      check(r5.pushed && r5.q && r5.q.cls === 'answer', '5. долго высокое напряжение и конфликтный родитель — окно «Дальше так нельзя» (ответ)', r5.q);
-      check(r5.labels.length >= 6 && r5.labels.includes('Позвонить в службу помощи') && r5.labels.includes('Остаться и попробовать поговорить'), '5. куда: друг, бабушка, брат/сестра, партнёр, служба помощи; «поговорить» — когда уходите сами', r5.labels);
-      check(r5.go && r5.night.title === 'Что дальше' && /Бабушка открыла дверь/.test(r5.night.text), '5. первая ночь у бабушки — «Что дальше»', r5.night);
-      check(r5.stay && r5.home.mode === 'host' && r5.home.occ && r5.home.care === 'relative' && /^Живёте у бабушки \|/.test(r5.home.rec) && r5.where === 'бабушки', '5. «Остаться у бабушки до восемнадцати»: жильё у бабушки (host), опека relative, «Живёте у бабушки»', r5.home);
-      check(r5.m1.includes('Родителям сообщили') && r5.m7.includes('Бабушка стала опекуном') && r5.formal, '5. через месяц «Родителям сообщили», через полгода «Бабушка стала опекуном»', [r5.m1, r5.m7]);
-      check(!r5.nan.length, '5. NaN нет', r5.nan);
+      ck(() => r5.pushed && r5.q && r5.q.cls === 'answer', '5. долго высокое напряжение и конфликтный родитель — окно «Дальше так нельзя» (ответ)', r5.q);
+      ck(() => r5.labels.length >= 6 && r5.labels.includes('Позвонить в службу помощи') && r5.labels.includes('Остаться и попробовать поговорить'), '5. куда: друг, бабушка, брат/сестра, партнёр, служба помощи; «поговорить» — когда уходите сами', r5.labels);
+      ck(() => r5.go && r5.night.title === 'Что дальше' && /Бабушка открыла дверь/.test(r5.night.text), '5. первая ночь у бабушки — «Что дальше»', r5.night);
+      ck(() => r5.stay && r5.home.mode === 'host' && r5.home.occ && r5.home.care === 'relative' && /^Живёте у бабушки \|/.test(r5.home.rec) && r5.where === 'бабушки', '5. «Остаться у бабушки до восемнадцати»: жильё у бабушки (host), опека relative, «Живёте у бабушки»', r5.home);
+      ck(() => r5.m1.includes('Родителям сообщили') && r5.m7.includes('Бабушка стала опекуном') && r5.formal, '5. через месяц «Родителям сообщили», через полгода «Бабушка стала опекуном»', [r5.m1, r5.m7]);
+      ck(() => !r5.nan.length, '5. NaN нет', r5.nan);
       const r5b = await ev(pg, () => {
         __close(); const ids = __teen(16), m = living(ids.m), out = {};
         m.tension289 = 70;
@@ -279,12 +280,12 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         __click('Вернуться и поговорить'); out.rec = __last(1)[0]; out.tension = m.tension289; out.done = s.child289.run.done; out.mode = s.housing.mode;
         return out;
       });
-      check(!r5b.labels.includes('Остаться и попробовать поговорить') && r5b.next.includes('Вернуться и поговорить') && /^Вернулись и поговорили \|/.test(r5b.rec) && r5b.tension < 70 && r5b.done && r5b.mode === 'parents', '5. выгнали → у подруги → «Вернуться и поговорить»: запись, напряжение ниже, дома', r5b);
+      ck(() => !!r5b.labels && !r5b.labels.includes('Остаться и попробовать поговорить') && r5b.next.includes('Вернуться и поговорить') && /^Вернулись и поговорили \|/.test(r5b.rec) && r5b.tension < 70 && r5b.done && r5b.mode === 'parents', '5. выгнали → у подруги → «Вернуться и поговорить»: запись, напряжение ниже, дома', r5b);
 
       // ---------- 6. Сторона родителя ----------
       const r6 = await ev(pg, () => {
         __close(); s.age = 42; s.birthYear = s.year - 42; s.cash = 1e5; const out = {};
-        s.people = s.people.filter(p => p.role !== 'Ребенок');
+        s.people = s.people.filter(p => !['Ребенок', 'Мать', 'Отец'].includes(p.role));
         const kid = __person('Ребенок', 60, 16, 'f'); __set(kid, []); kid.teen289 = { since: s.clock.ticks - 3 };
         const gm = __person('Мать', 60, 68, 'f');
         out.local = kids289().includes(kid);
@@ -306,12 +307,12 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.nan = __nan();
         return out;
       });
-      check(r6.local && r6.drunk.title === 'Ребёнок пришёл пьяным' && r6.drunk.labels.length === 6 && r6.drunk.call?.d && /Неизвестно, где дочь была/.test(r6.drunk.call.h) && r6.drunk.doc?.d, '6. «Ребёнок пришёл пьяным»: шесть кнопок, серые — с причиной', r6.drunk);
+      ck(() => r6.local && r6.drunk.title === 'Ребёнок пришёл пьяным' && r6.drunk.labels.length === 6 && r6.drunk.call?.d && /Неизвестно, где дочь была/.test(r6.drunk.call.h) && r6.drunk.doc?.d, '6. «Ребёнок пришёл пьяным»: шесть кнопок, серые — с причиной', r6.drunk);
       check(/^Тишина · /.test(r6.drunkRec || ''), '6. «Сделать вид» — запись «Тишина · Имя»', r6.drunkRec);
-      check(r6.runLabels.length === 7 && / ушла из дома \|/.test(r6.runRec) && /Бабушка взяла трубку/.test(r6.runRec) && r6.away === 'grandma', '6. «не пришла домой» → позвонили бабушке: запись, ребёнок у бабушки', [r6.runLabels, r6.runRec]);
-      check(r6.after.some(t => / (вернулась|у бабушки)$/.test(t)), '6. через месяц — вернулась или осталась у бабушки', r6.after);
-      check(r6.preg.title === 'Разговор на кухне' && r6.preg.labels.length === 5 && r6.out.title === 'Вы сказали: «Уходи»' && / ждёт ребёнка \|/.test(r6.out.rec || ''), '6. беременность дочери → «Уходи» → окно родителя', r6);
-      check(!r6.nan.length, '6. NaN нет', r6.nan);
+      ck(() => r6.runLabels.length === 7 && / ушла из дома \|/.test(r6.runRec) && /Бабушка взяла трубку/.test(r6.runRec) && r6.away === 'grandma', '6. «не пришла домой» → позвонили бабушке: запись, ребёнок у бабушки', [r6.runLabels, r6.runRec]);
+      ck(() => r6.after.some(t => / (вернулась|у бабушки)$/.test(t)), '6. через месяц — вернулась или осталась у бабушки', r6.after);
+      ck(() => r6.preg.title === 'Разговор на кухне' && r6.preg.labels.length === 5 && r6.out.title === 'Вы сказали: «Уходи»' && / ждёт ребёнка \|/.test(r6.out.rec || ''), '6. беременность дочери → «Уходи» → окно родителя', r6);
+      ck(() => !r6.nan.length, '6. NaN нет', r6.nan);
 
       // ---------- 7. Мысли, старое сохранение, продолжение, случайные числа ----------
       const r7 = await ev(pg, () => {
@@ -327,22 +328,28 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         month289(); out.old = { st: !!s.child289, since: s.child289?.since === s.clock.ticks, pending: s.pending.filter(q => /289$/.test(q.type)).length, log: s.log.length - n0 };
         return out;
       });
-      check(r7.srcs.includes('run289:th-11') && r7.acts.includes('Позвонить в службу помощи') && r7.acts.includes('Написать маме') && r7.still === true, '7. мысль «Как же хочется уйти отсюда» (277.1): служба помощи, «Написать маме»', r7);
-      check(r7.old.st && r7.old.since && r7.old.pending === 0 && r7.old.log === 0, '7. старое сохранение: состояние заводится, событий задним числом нет', r7.old);
+      ck(() => r7.srcs.includes('run289:th-11') && r7.acts.includes('Позвонить в службу помощи') && r7.acts.includes('Написать маме') && r7.still === true, '7. мысль «Как же хочется уйти отсюда» (277.1): служба помощи, «Написать маме»', r7);
+      ck(() => r7.old.st && r7.old.since && r7.old.pending === 0 && r7.old.log === 0, '7. старое сохранение: состояние заводится, событий задним числом нет', r7.old);
 
       const r7b = await ev(pg, () => {
         __close(); __teen(16); const out = {};
-        const R = Math.random; let n = 0; Math.random = () => { n++; return R(); };
+        decisionItems24(); // прогрев: семья новых людей (familyState27) заводится один раз и без сборки
+        const R = Math.random, keepRender = render; let n = 0; const where = {}, stacks = [];
+        let part = 'month';
+        Math.random = () => { n++; where[part] = (where[part] || 0) + 1; if (stacks.length < 3) stacks.push(part + ': ' + String(new Error().stack).split('\n').slice(2, 6).join(' < ')); return R(); };
+        render = function () {}; // перерисовка экрана — не ход игры (её числа тратит и любой клик без сборки)
         try {
           for (let i = 0; i < 6; i++) { s.child289.mt = null; s.clock.ticks++; month289(); s.pending = []; }
           const fr = s.people.find(p => p.role === 'Друг');
-          __open({ type: 'try289', scene: 'try-01', kind: 'smoke', personId: fr.id, t: s.clock.ticks }); __click('Отказаться');
-          __open({ type: 'run289', personId: parents289()[0].id, why: 'conflict', thrown: false, t: s.clock.ticks }); __click('Остаться и попробовать поговорить');
-          thoughtCands289(); decisionItems24();
-        } finally { Math.random = R; }
-        out.n = n; return out;
+          part = 'open'; __open({ type: 'try289', scene: 'try-01', kind: 'smoke', personId: fr.id, t: s.clock.ticks });
+          part = 'click'; __click('Отказаться');
+          part = 'open'; __open({ type: 'run289', personId: parents289()[0].id, why: 'conflict', thrown: false, t: s.clock.ticks });
+          part = 'click'; __click('Остаться и попробовать поговорить');
+          part = 'items'; thoughtCands289(); decisionItems24();
+        } finally { Math.random = R; render = keepRender; }
+        out.n = n; out.where = where; out.stacks = stacks; return out;
       });
-      check(r7b.n === 0, '7. месяц, окна, мысли и пункты не тратят случайные числа игры', r7b);
+      ck(() => r7b.n === 0, '7. месяц, окна, мысли и пункты не тратят случайные числа игры', r7b);
 
       // Продолжение 274: ребёнок у бабушки — и в новой жизни живёт у неё; напряжение с умершим переходит.
       const r7c = await ev(pg, () => {
@@ -362,9 +369,9 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         out.others = s.people.filter(p => p !== D && Number.isFinite(p.tension289)).length;
         return out;
       });
-      check(r7c.ok && r7c.home.mode === 'host' && r7c.home.occ && r7c.home.care === 'relative' && r7c.guard, '7. продолжение за сына, который жил у бабушки: в новой жизни — у бабушки, опека переходит', r7c);
-      check(r7c.tension === 72 && r7c.others === 0, '7. продолжение: напряжение выбранного с умершим переходит, у остальных снимается', r7c);
-    }
+      ck(() => r7c.ok && r7c.home.mode === 'host' && r7c.home.occ && r7c.home.care === 'relative' && r7c.guard, '7. продолжение за сына, который жил у бабушки: в новой жизни — у бабушки, опека переходит', r7c);
+      ck(() => r7c.tension === 72 && r7c.others === 0, '7. продолжение: напряжение выбранного с умершим переходит, у остальных снимается', r7c);
+    } catch (e) { check(false, 'исключение в проверках', String(e && e.stack || e)); }
     check(!errors.length, 'без ошибок страницы', errors.slice(0, 3));
     await ctx.close();
 
@@ -378,7 +385,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         const d = $('#modal'), main = d.querySelector('.main273');
         return { card: !!d.querySelector('.top273'), main: main ? [...main.querySelectorAll('button')].map(b => b.childNodes[0].textContent.trim()) : [], scroll: document.documentElement.scrollWidth <= 360, more: d.querySelector('.more273 .infos273')?.textContent || '' };
       });
-      check(r8.card && r8.main.includes('Оставить ребёнка') && r8.scroll && /до 12 недель/.test(r8.more), '8. телефон 360×740: «Что делать» — карточка 273, кнопки главными, закон в «Подробнее», без горизонтальной прокрутки', r8);
+      ck(() => r8.card && r8.main.includes('Оставить ребёнка') && r8.scroll && /до 12 недель/.test(r8.more), '8. телефон 360×740: «Что делать» — карточка 273, кнопки главными, закон в «Подробнее», без горизонтальной прокрутки', r8);
       check(!e2.length, '8. без ошибок страницы', e2.slice(0, 3));
       await c2.close();
     }

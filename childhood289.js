@@ -136,8 +136,9 @@ function addTension289(p,d){
 function longHigh289(p){return Number.isFinite(p?.tensionHi289)&&tension289(p)>=child289Cfg.tension.hi&&tick289()-p.tensionHi289>=child289Cfg.tension.long;}
 // Тип родителя (решение 02.12): строгий, спокойный, тревожный, равнодушный — по чертам 277.2, ценностям и норме страны.
 function parentType289(p){
- const ids=traitIds289(p),w={strict:0,calm:.6,anxious:0,indiff:0};
- for(const [k,list] of Object.entries(parentTypes289))for(const id of list)if(ids.includes(id))w[k]+=1;
+ const ids=traitIds289(p),w={strict:0,calm:.5,anxious:0,indiff:0};
+ // Черта весит больше ценностей и нормы страны вместе: тревожная мама в Испании — тревожная.
+ for(const [k,list] of Object.entries(parentTypes289))for(const id of list)if(ids.includes(id))w[k]+=1.5;
  let vals=[];try{vals=typeof values2772==='function'&&p?values2772(p):[];}catch(e){vals=[];}
  if(vals.includes('stability')||vals.includes('family'))w.strict+=.4;
  if(vals.includes('freedom'))w.calm+=.4;
@@ -193,7 +194,7 @@ function weeksWord289(n){return n+' '+plural289(n,extra289.weeks);}
 // ---------- Пробы: сила привычки ----------
 // Подросток: повтор в пределах 9 месяцев (у взрослого — 4, habits78) прибавляет силу; первая проба — сила 1.
 // Привычка — с силы 3 (та же граница, что у взрослого); с 18 её подхватывают habits78/habits261 и мысль 277.1.
-function teenUse289(kind){
+function teenTry289(kind){
  if(typeof habits78!=='function')return 0;
  const h=habits78()[kind],t=tick289();
  if(!h)return 0;
@@ -340,7 +341,7 @@ function whereLine289(kind,scene,N){
 }
 function doTry289(q,N){
  const st=child289(),t=tick289(),kind=q.kind,first=!st.tries[kind]?.n;
- teenUse289(kind);
+ teenTry289(kind);
  const tr=st.tries[kind]??={n:0,first:t};tr.n++;tr.last=t;st.st.tries++;
  let id,how=null,mood=0;
  if(kind==='drink'){
