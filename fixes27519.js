@@ -542,12 +542,14 @@ function mark27519(child,b){
 // Через полгода суд оформляет второго родителя (усыновление ребёнка партнёра или решение о родительстве).
 function court27519(){
  const z=s.parent27519;if(!z?.court?.length)return;
+ const said=new Set(); /* 287: двойня, тройня — решение суда каждому ребёнку, запись одна на набор (p.multi287) */
  z.court=z.court.filter(c=>{
   if(s.clock.ticks<c.due)return true;
   const child=living(c.child),p=c.who==='player'?s:living(c.who);
   if(!child||!p)return false;
   if(child.origin27519?.legal)child.origin27519.legal=child.origin27519.legal.map(id=>id===c.who+':'+c.kind?c.who:id);
-  const mm=c.comp==='mm';
+  const mm=c.comp==='mm',key=c.who+'|'+c.kind+'|'+(Array.isArray(child.multi287)?child.multi287.join(','):child.id);
+  if(said.has(key))return false;said.add(key);
   log('Суд оформил родительство',c.kind==='order'?'Решение суда вступило в силу: в свидетельстве о рождении теперь вы '+(mm?'оба — два отца.':'обе — две мамы.'):
    (c.who==='player'?'Вы теперь':p.name+' теперь')+' и по документам '+(mm?'отец':'мама')+': суд утвердил усыновление.','Семья',true);
   return false;
