@@ -208,6 +208,8 @@ const MAKE_SAVE = status => {
     ref.cat = await pg.evaluate(OPEN_FN, [['Барселона', 'Валенсия', 'Бильбао', 'Сантьяго-де-Компостела'], { es: 2, en: 1, cat: 6, eus: 6, glg: 6 }, ['cat', 'eus', 'glg'], null]);
     ref.admit = await pg.evaluate(ADMIT_FN);
     ref.jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
+    /* 290: «Видеооператор» — алиас «Оператора кино и телевидения», вакансий у него больше нет (prof290.js) */
+    ref.jobsEs = ref.jobsEs.filter(r => !/-cameraoperator(-|$)/.test(r[0]));
     ref.keys = await pg.evaluate(() => [Object.keys(lang16), Object.keys(countries)]);
     ref.save = await pg.evaluate(MAKE_SAVE, 'offered');
     check('279.1.2: эталон снят без ошибок, учёба и заявки в Барселоне — испанский', errors.length === 0 && ref.save.old.study[3] === 'es' && ref.save.old.offer[3] === 'es' && ref.save.old.apply[3] === 'es', [errors.slice(0, 2), ref.save.old]);
