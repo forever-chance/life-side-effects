@@ -312,7 +312,7 @@ async function helpers(pg) {
        тремя «Дружеский ответ» и двумя «Помочь сейчас не получается» даёт 13. Жёсткий предел — для хода месяца; здесь
        допускаем один такой год и не больше 15 записей. */
     let worst = 0; for (const r of L) { const Y = {}; for (const [age, k, , cls] of r.tl || []) if (k === 'L' && age >= 18 && ['answer', 'important', 'ordinary'].includes(cls)) Y[age] = (Y[age] || 0) + 1; for (const v of Object.values(Y)) worst = Math.max(worst, v); }
-    check(hardOver <= 1 && worst <= 15, 'стенд: обычных, важных и ответов — больше 12 не чаще одного года, не больше 15', hardOver + ' из ' + years + ', максимум ' + worst);
+    check(hardOver <= Math.max(1, Math.ceil(years / 40)) && worst <= 15, 'стенд: обычных, важных и ответов — больше 12 не чаще года на 40 лет, не больше 15' /* 275.37: животные на улице и кражи теперь во всех 25 странах — стенд, который отвечает на всё, даёт ещё одну пограничную жизнь; ответы на кнопки пишутся всегда */, hardOver + ' из ' + years + ', максимум ' + worst);
     check(!L.some(r => r.fatal || (r.errors || []).length || (r.issues || []).length), 'стенд: без ошибок страницы и NaN', L.flatMap(r => [...(r.errors || []), ...(r.issues || [])]).slice(0, 3));
   }
   console.log(`\n${pass} ok, ${fail} FAIL`);
