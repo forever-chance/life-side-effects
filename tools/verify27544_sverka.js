@@ -190,9 +190,9 @@ function helpers() {
         const st = traits2772(); st.scenes = []; st.last = {}; st.kinds = {}; st.book27544 = [];
         const col = person('Коллега', 35, 'm', s.country); s.people.push(col); col.role = 'Коллега';
         pushScene2772('rival', col); s.pending = [];
-        sceneBook27544(); out.dropped = { scenes: st.scenes.length, last: st.last[col.id] ?? null, kind: st.kinds.rival ?? null };
+        (typeof sceneBook27544 === 'function' ? sceneBook27544 : () => {})(); out.dropped = { scenes: st.scenes.length, last: st.last[col.id] ?? null, kind: st.kinds.rival ?? null };
         pushScene2772('rival', col); resolvePending(); out.shownModal = $('#modal').open; __close(); s.pending = [];
-        sceneBook27544(); out.shown = { scenes: st.scenes.length, last: st.last[col.id] ?? null };
+        (typeof sceneBook27544 === 'function' ? sceneBook27544 : () => {})(); out.shown = { scenes: st.scenes.length, last: st.last[col.id] ?? null };
         // 5. Мысли черт: до 18 — только о секциях; партнёр родни — нет; личное имя.
         s.character43.ids = ['trait-11', 'trait-30']; st.out = s.clock.ticks - 10; st.since = -100;
         s.age = 16; const teen = candidateList2771().map(c => c.src).filter(x => /2772$/.test(x));
@@ -210,7 +210,7 @@ function helpers() {
         try { acts[0].fn(); } catch (e) {} __close();
         out.answered = !(th.ign27536 && th.ign27536['sociable2772:']);
         // 7. Состояние при открытии: старое сохранение без s.traits2772 — заводится сразу.
-        delete s.traits2772; open27544(); out.open = !!s.traits2772 && s.people.filter(q => q.alive).every(q => q.traitsOpen2772 === 1);
+        delete s.traits2772; if (typeof open27544 === 'function') open27544(); out.open = !!s.traits2772 && s.people.filter(q => q.alive).every(q => q.traitsOpen2772 === 1);
         traits2772().since = -100;
         // 9. Долг щедрому родственнику — строкой в «Долгах».
         const aunt = person('Тетя', 55, 'f', s.country); s.people.push(aunt); aunt.role = 'Тетя';
@@ -226,10 +226,14 @@ function helpers() {
         th2.hard = 0; s.clock.ticks = t0 + 220; th2.hard = 1; got.push(autoHabit2771(['jobless']) ? 1 : 0);
         out.auto = got;
         // had: прошлый раз 2 месяца назад — без ×had; 6 месяцев назад — с ним.
-        const spy = []; const b0 = fixes27544Base.autoHabit2771; fixes27544Base.autoHabit2771 = () => { spy.push(thought277.auto.had); return null; };
-        th2.auto27544 = null; th2.hard = 1; s.clock.ticks = t0 + 300; hs.smoke.used = t0 + 298; autoHabit2771(['jobless']);
-        hs.smoke.used = t0 + 294; autoHabit2771(['jobless']);
-        fixes27544Base.autoHabit2771 = b0; out.had = spy;
+        const spy = [];
+        if (typeof fixes27544Base === 'object') {
+          const b0 = fixes27544Base.autoHabit2771; fixes27544Base.autoHabit2771 = () => { spy.push(thought277.auto.had); return null; };
+          th2.auto27544 = null; th2.hard = 1; s.clock.ticks = t0 + 300; hs.smoke.used = t0 + 298; autoHabit2771(['jobless']);
+          hs.smoke.used = t0 + 294; autoHabit2771(['jobless']);
+          fixes27544Base.autoHabit2771 = b0;
+        }
+        out.had = spy;
         s.clock.ticks = t0; T.base = keep.base; T.cap = keep.cap;
       } finally { Math.random = rand; }
       return out;

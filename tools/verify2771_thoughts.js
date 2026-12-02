@@ -249,12 +249,14 @@ async function helpers(pg) {
       if (typeof thoughtMonth2771 !== 'function') return {};
       const hs = habits78(); for (const k of ['smoke', 'drink']) { hs[k] = { strength: 0, years261: 0 }; }
       __fresh(); s.cash = 5e6; const out = { months: 0, seen: null };
+      // 275.44: «сама» — не больше двух раз за тяжёлый период и ×had не ближе 5 месяцев (auto27544, проверяет verify27544); здесь — механика до «Мдаа…» без этих пределов.
+      const per0 = typeof auto27544 === 'object' ? { ...auto27544 } : null; if (per0) Object.assign(auto27544, { perPeriod: 99, gap: 0 });
       for (let i = 0; i < 60 && !out.seen; i++) {
         __hard(); hs.prompt = s.clock.ticks; // окна «Перекур с коллегами» / «Ещё по одной?» в этом прогоне не приходят
         __month(); out.months++;
         const cur = __T().cur; if (cur?.src === 'habit') out.seen = { kind: cur.kind, text: cur.text, strength: hs[cur.kind].strength };
       }
-      out.auto = __T().st.auto;
+      out.auto = __T().st.auto; if (per0) Object.assign(auto27544, per0);
       if (out.seen) {
         openThought2771(__T().cur.id); out.labels = __labels(); [...document.querySelectorAll('#modal .options button')][0].click(); if ($('#modal').open) closeModal();
         const kind = out.seen.kind; out.mode = hs[kind].mode;
