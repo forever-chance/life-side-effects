@@ -496,7 +496,7 @@ function uniCard2791(g){
  const fee=money(localAmount16(main.fee,main.country)),price=priceWord2791(u),foreign=foreignNote2791(u);
  let need='';
  if(r.why.length){let w=r.why[0];try{if(typeof programNeed273==='function')w=programNeed273(w,main).text||w;}catch(e){}need=w;}
- const terms=levels16[main.level]+' · '+span2791(main.months)+' · '+fee+'/мес.'+(main.language!==country16[u.country]?.[0]?' · на '+langPrep27911(main.language):''); /* 279.1.1: любой язык не страны */
+ const terms=levels16[main.level]+' · '+span2791((prog16(main.id)||main).months)/* 275.37: срок программы с живой заявкой или учёбой — прежний */+' · '+fee+'/мес.'+(main.language!==country16[u.country]?.[0]?' · на '+langPrep27911(main.language):''); /* 279.1.1: любой язык не страны */
  const chance=need?'<span class="need2791">Не хватает: '+esc2791(need)+(r.why.length>1?' и ещё '+(r.why.length-1):'')+'</span>':'<span class="chance2791">Шанс поступить '+pct2791(r.probability)+'</span>';
  const names=ps.map(p=>[p,chipLabel2791(p)]);
  return '<article class="path-card uni2791" data-uni="'+esc2791(u.id)+'"><h3>'+esc2791(u.name)+'</h3>'+
@@ -616,7 +616,7 @@ if(unis2791On){
      const per=new Map(),pick=list.filter(p=>{const n=per.get(p.subject26)||0;per.set(p.subject26,n+1);return n<(subject?6:1);});
      if(!subject){const order=Object.keys(teachingSubjects26);pick.sort((a,b)=>order.indexOf(a.subject26)-order.indexOf(b.subject26));}
      const tail=opts.filter(o=>!/ мес\.$/.test(o?.label||''));
-     opts=[...pick.map(p=>({label:teachingSubjects26[p.subject26].name+' · '+uni16(p).name,hint:levels16[p.level]+' · '+span2791(p.months)+' · '+money(localAmount16(p.fee,p.country))+'/мес.',fn:()=>programDetails16(p.id)})),...tail];
+     opts=[...pick.map(p=>({label:teachingSubjects26[p.subject26].name+' · '+uni16(p).name,hint:levels16[p.level]+' · '+span2791((prog16(p.id)||p).months)+' · '+money(localAmount16(p.fee,p.country))+'/мес.',fn:()=>programDetails16(p.id)})),...tail];
     }
    }catch(e){console.error(e);}
    return old.call(this,title,text,opts,...more);
