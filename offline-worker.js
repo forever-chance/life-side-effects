@@ -1,6 +1,6 @@
 'use strict';
 
-const offlineCache = 'life-offline-275.43';
+const offlineCache = 'life-offline-275.41';
 const root = self.registration.scope;
 const local = path => new URL(path, root).href;
 
