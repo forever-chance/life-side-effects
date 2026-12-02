@@ -44,12 +44,14 @@ function own27514(){
   if(!l&&typeof selfChildCare55==='function'&&selfChildCare55())inc*=.8;
   return inc;
  }
+ if(typeof ownBenefit283==='function')return ownBenefit283(); // 283: пенсия, пособие, социальная помощь — pensions283.js
  if(s.age>=67)return (s.flags.lastSalary||c().wage)*.38/12;
  if(s.country==='nl'&&!job)return c().cost*.55/12;
  return 0;
 }
 function ownLabel27514(){
  if(s.job&&permission16(s.country,'work'))return parentalLeave54?.('player')?'Зарплата · декрет':'Зарплата';
+ if(typeof ownLabel283==='function')return ownLabel283(); // 283
  return s.age>=67?'Пенсия':'Пособие';
 }
 // Жильё, еда и бытовые счета — как settleHousehold40.
@@ -241,7 +243,7 @@ function at27514(k,fn){
  const end=studyEnd27514(),pace=t?pace27514(t):1;
  try{
   x.ticks=T+k;x.month=(m0+k-1)%12;s.year=y0+Math.floor((m0+k-1)/12);
-  if(rolls){s.age+=rolls;for(const [p] of ages)if(p.alive)p.age+=rolls;if(age0<67&&s.age>=67&&s.job){s.flags.lastSalary=s.job.salary;s.job=null;}}
+  if(rolls){s.age+=rolls;for(const [p] of ages)if(p.alive)p.age+=rolls;const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(age0<end&&s.age>=end&&s.job){s.flags.lastSalary=s.job.salary;s.job=null;}}
   if(end!=null&&T+k>end){if(t)path16().study=null;if(legacy)s.studyTrack=null;}
   else if(k>1){if(t){const p=prog16(t.program);t.progress=Math.min(p?.months??Infinity,prog+pace*(k-1));}if(legacy)legacy.progress=lprog+(k-1);}
   return fn();
@@ -286,7 +288,7 @@ function forecast27514(n=6){
    if(t){tax=Math.max(0,Math.round((t.business+t.creative+t.rent+rentTax)*taxRate266()+t.arrears*1.1));if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
    let rolls=0;for(let j=1;j<=k;j++)if((m0+j)%12===bm)rolls++;
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
-   if(s.job&&s.age<67&&s.age+rolls===67)notes.push('пенсия');
+   {const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(s.job&&s.age<end&&s.age+rolls===end)notes.push('пенсия');}
   }
   if(k>1){
    const prev=out[k-2];

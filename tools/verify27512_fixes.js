@@ -101,7 +101,9 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
       s.age = 66; s.birthYear = s.year - 66; for (const p of s.people) p.age += 48;
       s.job = { title: 'Инженер', salary: countries[from].wage * 1.2, tenure: 30 };
       s.birthMonth = (s.clock.month + 1) % 12;
-      __adv(2);
+      /* 283: пенсия — по стажу (pensions283.js): 40 лет при 1,2 средней в стране from; работа кончается в возраст страны (nl — 67 лет и 3 мес.) */
+      const P283 = typeof st283 === 'function'; if (P283) { const st = st283(); st.rec = { [from]: { m: 480, p: 480, x: 480 * 1.2 } }; st.est = false; }
+      __adv(2); for (let i = 0; i < 12 && s.job; i++) __adv(1);
       const retired = { age: s.age, job: !!s.job, last: s.flags.lastSalary, country: s.flags.lastSalaryCountry, inc: monthlyBudget().income };
       const kid = person('Ребенок', 40, 'f', to); kid.role = 'Ребенок'; kid.country = to; kid.city18 = cities[to][0]; s.people.push(kid); try { enrichPerson(kid); } catch (e) {} kid.inner = kid.inner || {}; kid.inner.trust = 80;
       s.cash = countries[from].cost * 3; path16().permits.push({ country: to, basis: 'Семейное разрешение', work: true, study: true, expires: null });
@@ -109,11 +111,15 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
       const b = monthlyBudget();
       const moved = { ok, country: s.country, inc: b.income, cost: c().cost / 12, bank: typeof mortgageIncome2759 === 'function' ? mortgageIncome2759().parts.find(p => p.key === 'pension')?.amount : null };
       const cash0 = s.cash; __adv(12);
-      return { retired, moved, yearDelta: s.cash - cash0, wageTo: countries[to].wage / 12, fx: fxRate86(from, to) };
+      let want283 = null;
+      if (P283) { const t = pensionTable283[from], m = pensionTable283[to].min, nrr = t.nrr, R = s.pension283.rec[from]; // x = 1,2 ≥ 1 — полная замена nrr; стаж — с месяцами до конца работы
+        const own = nrr * (R.x / R.p) * countries[from].wage / 12 * Math.min(1, R.m / (t.full * 12)) * fxRate86(from, to);
+        const floor = m.by === 'all' && !m.mt ? m.v * countries[to].wage / 12 : 0; want283 = Math.max(own, floor); }
+      return { retired, moved, yearDelta: s.cash - cash0, wageTo: countries[to].wage / 12, fx: fxRate86(from, to), want283 };
     }, [from, to]);
-    const want = r.retired.last * r.fx * .38 / 12;
+    const want = r.want283 ?? r.retired.last * r.fx * .38 / 12;
     note(`${from}→${to}: пенсия до переезда ${Math.round(r.retired.inc)}, после ${Math.round(r.moved.inc)} (ожидается ${Math.round(want)}), за год ${Math.round(r.yearDelta)}`);
-    check(r.retired.age === 67 && !r.retired.job && r.retired.last > 0, `${from}→${to}: вышли на пенсию в 67`, r.retired);
+    check(r.retired.age === 67 && !r.retired.job && r.retired.last > 0, `${from}→${to}: вышли на пенсию в 67 (283: в Нидерландах — в 67 лет и 3 мес.)`, r.retired);
     check(BASE || r.retired.country === from, `${from}→${to}: страна пенсии запомнена (${from})`, r.retired);
     check(r.moved.ok && r.moved.country === to, `${from}→${to}: переезд к ребёнку состоялся`, r.moved);
     check(Math.abs(r.moved.inc - want) < 1, `${from}→${to}: пенсия в валюте новой страны (${Math.round(want)} в месяц)`, r.moved);
@@ -150,12 +156,14 @@ async function page(browser, { country = 'ru', seed = 7 } = {}) {
       s.age = 70; s.birthYear = s.year - 70; s.job = null;
       const x = path16(); x.residenceHistory = [{ country: 'ru', from: 0, source: 'Старое сохранение' }, { country: 'nl', from: s.clock.ticks, basis: 'test' }];
       s.country = 'nl'; s.flags.lastSalary = 1260000; delete s.flags.lastSalaryCountry;
-      out.history = monthlyBudget().income;
+      /* 283: прежняя пенсия старого сохранения — не меньше её (ret.legacy в pensions283.js, создаётся при открытии) */
+      const inc = () => { if (typeof legacy283 !== 'function') return monthlyBudget().income; delete s.pension283; st283(); return legacy283(s.pension283); };
+      out.history = inc();
       x.residenceHistory = [{ country: 'nl', from: 0, source: 'Старое сохранение' }];
       s.flags.lastSalary = 1260000; delete s.flags.lastSalaryCountry;
-      out.implausible = monthlyBudget().income;
+      out.implausible = inc();
       s.flags.lastSalary = 30000; delete s.flags.lastSalaryCountry;
-      out.local = monthlyBudget().income;
+      out.local = inc();
       out.fx = fxRate86('ru', 'nl');
       return out;
     });
