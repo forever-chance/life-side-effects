@@ -480,6 +480,9 @@ function bgMonth2772(){
  st.alive=[...alive];
  if(!traitsOn2772()||s.age<14)return;
  if(moved&&has2772(s,'trait-28'))addMood2772(B.move.mood);
+ // Верный: давние друзья без касаний теряют близость (social17: −2 в год после трёх лет) вдвое медленнее — та же
+ // проверка, что у social17, в тот же месяц; возвращается доля (1 − множитель).
+ if(t%12===0){const f=trait2772(s,'friend.fade');if(f<1)for(const p of s.people||[])if(p?.alive&&p.social17?.inactive&&t-(p.social17.last??t)>36)p.bond=clamp((p.bond||0)+Math.round(2*(1-f)));}
  const co=typeof company18==='function'?company18():null,perf=trait2772(s,'work.perf');
  if(co&&perf&&Number.isFinite(co.performance))co.performance=clamp(co.performance+perf);
  let d=0;
@@ -551,6 +554,8 @@ function pushScene2772(kind,p,extra={},now=false){
  if(now)setTimeout(()=>{try{if(s?.pending?.[0]===q)resolvePending();}catch(e){console.error(e);}},0);
  return q;
 }
+// Темп и тихий год (freqTable277.traits2772): шанс сцен, у которых он есть, × темп («спокойно» реже, «насыщенно» чаще).
+function sceneFreq2772(){try{return typeof freq277==='function'?freq277('traits2772'):1;}catch(e){return 1;}}
 function parentWord2772(p){return p?.role==='Отец'?'Папа':'Мама';}
 function sceneMonth2772(){
  if(!sceneOpen2772())return;
@@ -577,7 +582,7 @@ function sceneMonth2772(){
    const gap=why==='cash'?S.gift.gapCash:S.gift.gap;
    const givers=people.filter(p=>has2772(p,'trait-41')&&(typeof kin27==='function'&&kin27(p))&&p.age>=25&&t-(p.gift2772??-99)>=gap);
    const g=pickH2772(givers,'giftWho|'+t);
-   if(g&&h2772('gift|'+t)<(why==='birth'||why==='wedding'?.5:.25)&&canScene2772('gift',g)){
+   if(g&&h2772('gift|'+t)<(why==='birth'||why==='wedding'?.5:.25)*sceneFreq2772()&&canScene2772('gift',g)){
     g.gift2772=t;pushScene2772('gift',g,{why,amount:Math.round(c().cost*S.gift.months/12)});return;
    }
   }
@@ -586,7 +591,7 @@ function sceneMonth2772(){
  if(s.job&&(s.job.tenure||0)>=.5&&t-(st.kinds.rival??-99)>=S.rival.gap){
   const cs=people.filter(p=>p.role==='Коллега'&&has2772(p,'trait-19')&&local(p));
   const p=pickH2772(cs,'rivalWho|'+t);
-  if(p&&h2772('rival|'+t)<.06&&canScene2772('rival',p)){pushScene2772('rival',p);return;}
+  if(p&&h2772('rival|'+t)<.06*sceneFreq2772()&&canScene2772('rival',p)){pushScene2772('rival',p);return;}
  }
  // 9. Брат или сестра-эгоист и просьба о помощи пожилому родителю.
  if(typeof generations58==='function'){
@@ -611,10 +616,10 @@ function sceneMonth2772(){
  if(P&&P.alive){
   // 11. Партнёр-трудоголик.
   if(P.cohabit&&has2772(P,'trait-31')&&!has2772(s,'trait-31')&&!P.workLess2772&&t-(st.kinds.workaholic??-99)>=S.workaholic.gap
-   &&h2772('wh|'+t)<.08&&canScene2772('workaholic',P)){pushScene2772('workaholic',P);return;}
+   &&h2772('wh|'+t)<.08*sceneFreq2772()&&canScene2772('workaholic',P)){pushScene2772('workaholic',P);return;}
   // 12. Импульсивный партнёр: покупка из общего бюджета.
   if(P.cohabit&&has2772(P,'trait-05')&&t-(st.kinds.impulse??-99)>=S.impulse.gap&&t>=(st.impulseCalm??-1)
-   &&h2772('imp|'+t)<.05&&canScene2772('impulse',P)){pushScene2772('impulse',P,{amount:Math.round(c().cost*S.impulse.months/12)});return;}
+   &&h2772('imp|'+t)<.05*sceneFreq2772()&&canScene2772('impulse',P)){pushScene2772('impulse',P,{amount:Math.round(c().cost*S.impulse.months/12)});return;}
   // 13. Консервативный родитель и ваш новый партнёр.
   if(!st.kinds['cons:'+P.id]&&s.year-(P.partnerSince??s.year)<=1){
    const other=P.gender===s.gender||(P.birthCountry||P.country)!==(s.birthCountry||s.country);
@@ -632,7 +637,7 @@ function sceneMonth2772(){
   for(const trip of travel52().trips){
    if(!['planned','requested','approved'].includes(trip.status)||trip.fickle2772||!trip.companion||trip.departure<=t)continue;
    const p=living(trip.companion);trip.fickle2772=1;
-   if(p&&p.id!==P?.id&&has2772(p,'trait-46')&&h2772('fickle|'+trip.id)<S.fickle.chance&&canScene2772('fickle',p)){pushScene2772('fickle',p,{tripId:trip.id});return;}
+   if(p&&p.id!==P?.id&&has2772(p,'trait-46')&&h2772('fickle|'+trip.id)<S.fickle.chance*sceneFreq2772()&&canScene2772('fickle',p)){pushScene2772('fickle',p,{tripId:trip.id});return;}
   }
  }
  // Консервативный родитель через год — может принять (зарисовка).
@@ -662,6 +667,7 @@ function jealousTry2772(src,met){
  let ch=J.chance;const tr=P.inner?.trust??50;
  if(tr>=J.trustHi)ch*=J.hiMul;else if(tr<J.trustLo)ch*=J.loMul;
  if(affair2772(P))ch+=J.affair;
+ ch*=sceneFreq2772();
  if(h2772('jealous|'+t+'|'+src)>=ch)return;
  st.jealous.push(t);
  pushScene2772('jealous',P);
