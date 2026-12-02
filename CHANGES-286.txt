@@ -4,8 +4,10 @@
 business286.js (после fixes27544.js, последними перед bootstrap61.js), tools/verify286_theatre.js (BASE=1 — без обоих).
 Точечно: director277-data.js (строка класса записи «Премьера спектакля · «…»» — ответ; пункт rep286 — ordinary),
 tools/business_bench.js (REP286=auto — репертуар меняется сам), tools/text_audit.py (business286-data.js в LIVE_DATA),
-соседние тесты под порядок и кэш: verify273_card (business286 между windows273 и bootstrap61), verify27544_sverka (кэш
-286 и новее). index.html: ?v=286 у director277-data.js и новых файлов, offline-assets.json (+2), кэш life-offline-286,
+соседние тесты под порядок и кэш: verify273_card, verify27536_sverka, verify27539_street, verify27543_distance
+(business286*.js между ними и bootstrap61.js; у 27539 — director277-data.js ?v=286), verify27544_sverka (кэш 286 и
+новее), verify272_business (сравнение «месяц в месяц как без 272» в 3б — без business286*.js в обоих прогонах: репертуар
+стоит на 272 и меняет спрос театра). index.html: ?v=286 у director277-data.js и новых файлов, offline-assets.json (+2), кэш life-offline-286,
 CLAUDE.md (пункт «Репертуар театра с 286»).
 
 ЗАЧЕМ
