@@ -18,7 +18,10 @@
 // Случайные числа игры модуль не тратит: шансы и выбор — h2752 (зерно жизни + вид + месяц + id).
 
 const traitsBase2772={start,intro,finishTask,nextYear,autonomousMonth,travelEndMonth52,localChoice99,openDecision24,
- careerChance18,monthWeek276,taskPace276,autoHabit2771,hard2771,candidateList2771,acts2771,still2771,compatibleTraits43,
+ careerChance18,monthWeek276,taskPace276,compatibleTraits43,
+ autoHabit2771:typeof autoHabit2771==='function'?autoHabit2771:null,hard2771:typeof hard2771==='function'?hard2771:null,
+ candidateList2771:typeof candidateList2771==='function'?candidateList2771:null,acts2771:typeof acts2771==='function'?acts2771:null,
+ still2771:typeof still2771==='function'?still2771:null,
  characterLabels43,characterHTML43,profile05,decisionItems24,decisionRecord24,decisionActive24,openDecision24b:null,
  bookTravel52,planMeeting53,socialRespond49,
  incidentMonth56:typeof incidentMonth56==='function'?incidentMonth56:null,createIncident56:typeof createIncident56==='function'?createIncident56:null,
@@ -210,7 +213,7 @@ function tripEnd2772(t,m0,n0){
  if(rec!==R0&&s.log?.[0]&&s.log[0]!==n0){
   const e=s.log[0],old='Усталость снизилась на '+R0+'.';
   if(typeof e.text==='string'&&e.text.includes(old)){
-   const now=rec>0?'Усталость снизилась на '+rec:rec<0?'Усталость выросла на '+(-rec):'Усталость не изменилась';
+   const L=traitLines2772,now=rec>0?fill2772(L.tripLess,{X:rec}):rec<0?fill2772(L.tripMore,{X:-rec}):L.tripSame;
    e.text=e.text.replace(old,now+(why?' — '+why:'')+'.');
   }
  }
@@ -277,7 +280,8 @@ openDecision24=function(kind,id,...args){
 // ---------- Встречи, компании, отдых (дела из расписания) ----------
 const homeMeet2772=new Set(['home','benefits','cook','board']);
 finishTask=function(t,...args){
- const st0=t?.state,m0=s?.mood,f0=s?.clock?.fatigue;
+ // Состояние читаем только у своих видов: обёртка снаружи шлюза, его «итог вашего плана» начинается внутри базы.
+ const st0=t&&(t.kind==='meeting53'||t.kind==='socialVisit49')?t.state:undefined,m0=s?.mood,f0=s?.clock?.fatigue;
  const out=traitsBase2772.finishTask.call(this,t,...args);
  try{if(s&&t&&!s.dead)taskTraits2772(t,st0,m0,f0);}catch(e){window.__err2772=String(e&&e.stack||e);console.error(e);}
  return out;
@@ -376,6 +380,7 @@ careerChance18=function(kind,v,...args){
 };
 
 // ---------- 277.1: привычка сама и тяжёлый период ----------
+if(traitsBase2772.autoHabit2771){
 autoHabit2771=function(why,...args){
  const m=traitsOn2772()?trait2772(s,'habit.auto'):1;
  if(m===1)return traitsBase2772.autoHabit2771.call(this,why,...args);
@@ -383,6 +388,8 @@ autoHabit2771=function(why,...args){
  A.base=b*m;
  try{return traitsBase2772.autoHabit2771.call(this,why,...args);}finally{A.base=b;}
 };
+}
+if(traitsBase2772.hard2771){
 hard2771=function(...args){
  let why=traitsBase2772.hard2771.apply(this,args);
  try{
@@ -396,6 +403,7 @@ hard2771=function(...args){
  }catch(e){}
  return why;
 };
+}
 
 // ---------- Происшествия ----------
 let inIncident2772=0;
@@ -433,6 +441,9 @@ function bgMonth2772(){
  // Переезд в другой город — сентиментальному −2 разом (событие, не фон).
  const city=(typeof residenceCity==='function'?residenceCity():'')+'|'+s.country;
  const moved=st.city!=null&&st.city!==city;st.city=city;
+ // Нормы страны (6.3): «откуда нормы» — заводится при первом переезде в другую страну, не при загрузке.
+ if(st.cc!=null&&st.cc!==s.country&&!s.norms2772)s.norms2772={cc:st.cc,since:t,drift:{}};
+ st.cc=s.country;
  // Ступень на работе: с какого месяца не меняется.
  const jk=s.job?(s.job.title||'')+'|'+(s.job.rank27524||''):null;
  if(st.rank?.k!==jk)st.rank={k:jk,t};
@@ -714,10 +725,10 @@ const scenes2772={
     const a=affair2772(p);
     if(a&&h2772('affairOut|'+q.t)<.4){
      const f=s.familyLife;f.sideDiscoveries63=[...(f.sideDiscoveries63||[]),{partnerId:p.id,otherId:a.otherId,due:tick2772()}];
-     remember(p,'вы рассказали больше, чем собирались');
-    }else{quarrel2772(p,{strain:2,trust:2});remember(p,'вы рассказали, где были');}
+     remember(p,fill2772(traitLines2772.memToldMore,{p}));
+    }else{quarrel2772(p,{strain:2,trust:2});remember(p,fill2772(traitLines2772.memTold,{p}));}
    }},
-   {label:o[1],hint:'Напряжение −1',fn:()=>{rel(p,{strain:-1});remember(p,'договорились в следующий раз пойти вместе');}},
+   {label:o[1],hint:'Напряжение −1',fn:()=>{rel(p,{strain:-1});remember(p,fill2772(traitLines2772.memTogether,{p}));}},
    {label:o[2],hint:'Напряжение +6 · доверие −3 · настроение '+(indep?'+1':'−2'),fn:()=>{quarrel2772(p,{strain:6,trust:-3});addMood2772(indep?1:-2);}}
   ]};
  },
@@ -733,7 +744,7 @@ const scenes2772={
   const R=parentWord2772(p),o={p,R};
   return {title:fill2772(T.title,o),text:fill2772(T.text,o),opts:[
    {label:T.opts[0],hint:'Близость +3 · настроение −1',fn:()=>{rel(p,{affection:3});p.bond=clamp((p.bond||0)+3);p.contactTick05=tick2772();addMood2772(-1);}},
-   {label:T.opts[1],hint:'Близость +2 · такие звонки больше не придут',fn:()=>{rel(p,{affection:2});p.calls2772=true;p.contactTick05=tick2772();remember(p,'договорились созваниваться по воскресеньям');}},
+   {label:T.opts[1],hint:'Близость +2 · такие звонки больше не придут',fn:()=>{rel(p,{affection:2});p.calls2772=true;p.contactTick05=tick2772();remember(p,fill2772(traitLines2772.memCalls,{p}));}},
    {label:fill2772(T.opts[2],o),hint:'Близость −2',fn:()=>{p.bond=clamp((p.bond||0)-2);p.worryAgain2772=tick2772()+traitScene2772.worry.again;}}
   ]};
  },
@@ -741,7 +752,7 @@ const scenes2772={
   const months=typeof monthIn2752!=='undefined'?monthIn2752:['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
   const o={p,X:months[q.month??0]},hard=has2772(s,'trait-19');
   return {title:fill2772(T.title,o),text:fill2772(T.text,o),opts:[
-   {label:T.opts[0],hint:'Напряжение −4 · близость +2',fn:()=>{rel(p,{strain:-4});p.bond=clamp((p.bond||0)+2);remember(p,'вы извинились за тот отказ');}},
+   {label:T.opts[0],hint:'Напряжение −4 · близость +2',fn:()=>{rel(p,{strain:-4});p.bond=clamp((p.bond||0)+2);remember(p,fill2772(traitLines2772.memSorry,{p}));}},
    {label:fill2772(T.opts[1],o),hint:'Напряжение +'+(hard?5:3),fn:()=>{rel(p,{strain:hard?5:3});}},
    {label:fill2772(T.opts[2],o),hint:'Встречи не будет · близость −2',fn:()=>{
     for(const x of s.clock.tasks||[])if(x.kind==='meeting53'&&x.person53===p.id&&!['completed','cancelled'].includes(x.state))archiveTask05(x,'cancelled');
@@ -759,7 +770,7 @@ const scenes2772={
    {label:T.opts[1],hint:'+'+X+' · вернуть через год',fn:()=>{
     s.cash+=q.amount;const st=traits2772();st.nLoan=(st.nLoan||0)+1;
     st.loans.push({id:'loan'+st.nLoan,pid:p.id,amount:q.amount,cc:s.country,t:tick2772(),due:tick2772()+12,status:'open'});
-    remember(p,'одолжили вам денег до следующего года');
+    remember(p,fill2772(traitLines2772.memLoan,{p}));
    }},
    {label:T.opts[2],hint:'Напряжение +2'+(indep?' · настроение +1':''),fn:()=>{rel(p,{strain:2});if(indep)addMood2772(1);}}
   ]};
@@ -775,7 +786,7 @@ const scenes2772={
     rel(p,{strain:2});
     const ok=h2772('admit|'+p.id+'|'+q.t)<.5;
     if(ok)rel(p,{strain:-2,trust:2});
-    remember(p,ok?'признал'+(p.gender==='f'?'а':'')+', что идея была ваша':'так и не признал'+(p.gender==='f'?'а':'')+' вашу идею');
+    remember(p,fill2772(ok?traitLines2772.memAdmit:traitLines2772.memDeny,{p}));
     setTimeout(()=>toast(p.name+': '+fill2772(ok?T.admit:T.deny,{p})),0);
    }},
    {label:T.opts[2],hint:'Настроение −2',fn:()=>{addMood2772(-2);if(has2772(s,'trait-24'))p.grudge2772??=tick2772();}}
@@ -792,7 +803,7 @@ const scenes2772={
     rel(p,{strain:Math.round(6*trait2772(s,'strain.quarrel'))});
     const ok=h2772('ego|'+p.id+'|'+q.t)<.5;
     if(ok)p.egoAgreed2772=true;
-    remember(p,ok?'согласил'+(p.gender==='f'?'ась':'ся')+' помогать с уходом за родителем':'отказал'+(p.gender==='f'?'а':'')+' помогать с уходом за родителем');
+    remember(p,fill2772(ok?traitLines2772.memEgoYes:traitLines2772.memEgoNo,{p}));
     setTimeout(()=>{toast(fill2772(ok?T.yes:T.no,o));elderMenu58(par.id);},0);
    }},
    {label:T.opts[2],hint:'Откроется просьба · помощник за ваш счёт',fn:()=>{setTimeout(()=>elderMenu58(par.id),0);}}
@@ -805,7 +816,7 @@ const scenes2772={
    {label:T.opts[0],hint:'Напряжение −2'+(why.length?'':' · «День вдвоём без домашних дел» в расписании'),fn:()=>{rel(p,{strain:-2});if(!why.length)planMeeting53(p.id,'weekend');}},
    {label:T.opts[1],hint:'Напряжение +4',fn:()=>{
     quarrel2772(p,{strain:4});
-    if(h2772('whBetter|'+p.id+'|'+q.t)<.3){p.workLess2772=true;remember(p,'обещал'+(p.gender==='f'?'а':'')+' уходить с работы вовремя');setTimeout(()=>toast(fill2772(T.better,{p})),0);}
+    if(h2772('whBetter|'+p.id+'|'+q.t)<.3){p.workLess2772=true;remember(p,fill2772(traitLines2772.memWorkLess,{p}));setTimeout(()=>toast(fill2772(T.better,{p})),0);}
    }},
    {label:T.opts[2],hint:'Настроение −2',fn:()=>{addMood2772(-2);}}
   ]};
@@ -819,7 +830,7 @@ const scenes2772={
     addMood2772(1);rel(p,{affection:2});log(fill2772(T.record,o),fill2772(T.recordText,o),'Семья');
    }},
    {label:T.opts[1],hint:'Деньги на месте · напряжение +4',fn:()=>{quarrel2772(p,{strain:4});}},
-   {label:T.opts[2],hint:'Деньги на месте · напряжение +1 · больше не повторится',fn:()=>{rel(p,{strain:1});traits2772().impulseCalm=tick2772()+traitScene2772.impulse.calm;remember(p,'договорились: крупное — только вместе');}}
+   {label:T.opts[2],hint:'Деньги на месте · напряжение +1 · больше не повторится',fn:()=>{rel(p,{strain:1});traits2772().impulseCalm=tick2772()+traitScene2772.impulse.calm;remember(p,fill2772(traitLines2772.memCalm,{p}));}}
   ]};
  },
  conservative(q,p,T){
@@ -842,7 +853,7 @@ const scenes2772={
     if(!ok){rel(p,{strain:2});solo2772(trip);}
     setTimeout(()=>toast(p.name+': '+fill2772(ok?T.stay:T.go,{p})),0);
    }},
-   {label:T.opts[2],hint:'Поездка отменится без расходов',fn:()=>{cancelTravel52(trip.id,'Попутчик передумал, и вы решили не ехать');}}
+   {label:T.opts[2],hint:'Поездка отменится без расходов',fn:()=>{cancelTravel52(trip.id,traitLines2772.tripFickle);}}
   ]};
  },
  homebody(q,p,T){
@@ -855,7 +866,7 @@ const scenes2772={
     if(!canShort)return;trip.days=4;tripQuote2772(trip);
    }},
    {label:fill2772(T.opts[1]),hint:'Без попутчика',fn:()=>{solo2772(trip);trip.solo2772=1;}},
-   {label:T.opts[2],hint:'Поездка отменится · напряжение −1 · настроение −1',fn:()=>{cancelTravel52(trip.id,'Решили остаться дома вместе');rel(p,{strain:-1});addMood2772(-1);}}
+   {label:T.opts[2],hint:'Поездка отменится · напряжение −1 · настроение −1',fn:()=>{cancelTravel52(trip.id,traitLines2772.tripHome);rel(p,{strain:-1});addMood2772(-1);}}
   ]};
  }
 };
@@ -877,15 +888,15 @@ function loanItem2772(l){
 }
 function loanMenu2772(id){
  const l=(s.traits2772?.loans||[]).find(x=>x.id===id&&x.status==='open'),p=l&&living(l.pid);
- if(!l||!p)return toast('Этот долг уже закрыт.');
+ if(!l||!p)return toast(traitLines2772.loanClosed);
  const T=sceneText2772.gift,a=loanAmount2772(l),X=money2772(a),o={p,X};
  const can=typeof expenseAvailable231==='function'?expenseAvailable231()>=a:s.cash>=a;
  show(fill2772(T.loanTitle,o),fill2772(T.loanText,o),[
-  {label:T.loanOpts[0]+' · '+X,disabled:!can,hint:can?'':'Сейчас не хватает',fn:()=>{
+  {label:T.loanOpts[0]+' · '+X,disabled:!can,hint:can?'':traitLines2772.loanShort,fn:()=>{
    if(l.status!=='open'||!spend231(a,'Долг · '+p.name,'loan2772:'+l.id))return;
    l.status='paid';rel(p,{trust:2});log(fill2772(T.loanRecord,o),fill2772(T.loanRecordText,o),'Семья');save();render();
   }},
-  {label:T.loanOpts[1],hint:'Ещё полгода · напряжение +2',fn:()=>{if(l.status!=='open')return;l.due=tick2772()+6;rel(p,{strain:2});save();render();}}
+  {label:T.loanOpts[1],hint:traitLines2772.loanWait,fn:()=>{if(l.status!=='open')return;l.due=tick2772()+6;rel(p,{strain:2});save();render();}}
  ]);
 }
 decisionItems24=function(...args){
@@ -899,7 +910,8 @@ traitsBase2772.openDecision24b=openDecision24;
 openDecision24=function(kind,id,...a){return kind==='loan2772'?loanMenu2772(id):traitsBase2772.openDecision24b.call(this,kind,id,...a);};
 
 // ---------- Мысли от черт (277.1) ----------
-Object.assign(thought277.own,Object.fromEntries(Object.entries(traitThoughtOwn2772).map(([k,v])=>[k+'2772',v])));
+if(typeof thought277!=='undefined')Object.assign(thought277.own,Object.fromEntries(Object.entries(traitThoughtOwn2772).map(([k,v])=>[k+'2772',v])));
+if(traitsBase2772.candidateList2771){
 candidateList2771=function(...args){
  const out=traitsBase2772.candidateList2771.apply(this,args);
  try{
@@ -917,6 +929,7 @@ candidateList2771=function(...args){
  }catch(e){window.__err2772=String(e&&e.stack||e);console.error(e);}
  return out;
 };
+}
 function tthText2772(k,key,o){return fill2772(pickH2772(traitThoughts2772[k]||[''],'th|'+k+'|'+key),o);}
 function traitCandidates2772(out){
  const t=tick2772(),st=traits2772(),adult=s.age>=18,T=s.thoughts2771||{},P=currentPartner();
@@ -958,7 +971,7 @@ function traitCandidates2772(out){
  if(s.age>=14&&has('trait-46')){
   const m=(s.clubs19?.memberships||[]).find(x=>x.status==='active'&&Number.isFinite(x.joined)&&t-x.joined>=6);
   const name=m&&typeof clubsCatalog19!=='undefined'?clubsCatalog19[m.type]?.name:null;
-  if(m&&name&&!why('clubs'))add('fickle',m.type,1,()=>({text:tthText2772('fickle',t,{X:lc2772(name)}),club:m.type}));
+  if(m&&name&&!why('clubs'))add('fickle',m.type,1,()=>({text:tthText2772('fickle',t,{X:name}),club:m.type}));
  }
 }
 function yearsWord2771Months2772(m){
@@ -966,6 +979,7 @@ function yearsWord2771Months2772(m){
  return yearsWord2771(Math.floor(m/12));
 }
 function meetingWhyOk2772(p){try{return (meetingWhy53(p,'restaurant')||[]).length>0;}catch(e){return true;}}
+if(traitsBase2772.still2771){
 still2771=function(cur,...args){
  if(!cur||!String(cur.src||'').endsWith('2772'))return traitsBase2772.still2771.call(this,cur,...args);
  const k=cur.src.replace(/2772$/,''),t=tick2772(),st=traits2772();
@@ -990,6 +1004,8 @@ still2771=function(cur,...args){
  }catch(e){return true;}
  return true;
 };
+}
+if(traitsBase2772.acts2771){
 acts2771=function(cur,...args){
  if(!cur||!String(cur.src||'').endsWith('2772'))return traitsBase2772.acts2771.call(this,cur,...args);
  const k=cur.src.replace(/2772$/,''),L=traitThoughtLabels2772,p=cur.pid!=null?living(cur.pid):null;
@@ -1001,7 +1017,7 @@ acts2771=function(cur,...args){
   case 'impulse':return [go('career',L.quit)];
   case 'sociable':return [go('people',L.meet)];
   case 'jealous':return p?[{label:L.jealousAsk,hint:'Напряжение +'+Math.round(4*trait2772(s,'strain.quarrel'))+' · доверие −2',fn:()=>{
-   quarrel2772(p,{strain:4,trust:-2});remember(p,'вы спросили, где '+(p.gender==='f'?'она была':'он был'));
+   quarrel2772(p,{strain:4,trust:-2});remember(p,fill2772(traitLines2772.memAsked,{p}));
    setTimeout(()=>toast(fill2772(jealousAsk2772.no,{p})),0);save();
   }}]:[];
   case 'anxious':return [go('health',L.health)];
@@ -1013,6 +1029,7 @@ acts2771=function(cur,...args){
  }
  return typeof prefActs2772==='function'?prefActs2772(k,cur):[];
 };
+}
 // «Отмахнуться» от ревнивой мысли — настроение −1 (таблица, черта 15).
 if(typeof wave2771==='function'){
  const base=wave2771;
@@ -1048,10 +1065,10 @@ profile05=function(...args){
 function heroTraitsHTML2772(){
  const ids=s.character43?.ids||[],on=traitsOn2772();
  const rows=ids.map(id=>{const name=characterCatalog43.find(r=>r.id===id)?.name||'';const lab=characterLabels43(s)[ids.indexOf(id)]||name;
-  return '<li><b>'+esc(lab)+'</b>: '+esc(on?traitCard2772[id]||'':'на события не влияет (настройка «Только подписи»)')+'</li>';}).join('');
+  return '<li><b>'+esc(lab)+'</b>: '+esc(on?traitCard2772[id]||'':traitLines2772.offCard)+'</li>';}).join('');
  const vals=valuesText2772(s);
  const prefs=typeof prefsHTML2772==='function'?prefsHTML2772(s):'';
- return '<div class="traits2772"><ul>'+rows+'</ul>'+(vals?'<p><b>Ценности</b>: '+esc(vals)+'</p>':'')+prefs+'</div>';
+ return '<div class="traits2772"><ul>'+rows+'</ul>'+(vals?'<p><b>'+esc(traitLines2772.values)+'</b>: '+esc(vals)+'</p>':'')+prefs+'</div>';
 }
 // Человек: ценности (при доверии от 50) — строкой карточки 273.1.
 if(traitsBase2772.personBuild2731){
@@ -1059,7 +1076,7 @@ if(traitsBase2772.personBuild2731){
   const card=traitsBase2772.personBuild2731.call(this,p,ctx,...a);
   try{
    if(card&&Array.isArray(card.rows)&&p?.alive&&p.age>=16&&(p.inner?.trust??0)>=50){
-    const v=valuesText2772(p);if(v)card.rows.push({label:'Ценности',value:v.charAt(0).toUpperCase()+v.slice(1)});
+    const v=valuesText2772(p);if(v)card.rows.push({label:traitLines2772.values,value:v.charAt(0).toUpperCase()+v.slice(1)});
     if(typeof prefsRows2772==='function')card.rows.push(...prefsRows2772(p));
    }
   }catch(e){console.error(e);}

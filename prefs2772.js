@@ -16,7 +16,7 @@ const prefsBase2772={enrichPerson,
  select27525:typeof select27525==='function'?select27525:null,
  offerHint27525:typeof offerHint27525==='function'?offerHint27525:null,
  petDeath260:typeof petDeath260==='function'?petDeath260:null,
- acts2771};
+ acts2771:typeof acts2771==='function'?acts2771:null};
 
 // ---------- Выдача ----------
 function hp2772(key){return h2772('pref|'+key);}
@@ -97,29 +97,29 @@ function wishOf2772(k){return k===0?'no':k==null?'later':'yes';}
 // ---------- Подписи ----------
 function petsText2772(v){return petPrefs2772[v]||'';}
 function homeText2772(h){
- const parts=[];
+ const parts=[],W=prefWords2772;
  if(h.kind!=='any')parts.push(homeKind2772[h.kind]);
  if(h.area!=='any')parts.push(homeArea2772[h.area]);
  if(h.city!=='any')parts.push(homeCity2772[h.city]);
- return parts.length?'хочется '+parts.join(', '):'всё равно';
+ return parts.length?W.homeWant+' '+parts.join(', '):W.homeAny;
 }
-function kidsText2772(k){return k==null?'пока не знает':k===0?'не хочет детей':k===1?'хочет одного ребёнка':k===2?'хочет двоих детей':'хочет троих и больше';}
-function kidsHeroText2772(k){return k==null?'пока не знаете':k===0?'не хотите детей':k===1?'хотите одного ребёнка':k===2?'хотите двоих детей':'хотите троих и больше';}
-function climateText2772(v){return v==='any'?'всё равно':'любит '+climatePrefs2772[v];}
+function kidsText2772(k){return prefWords2772.kidsHe[k==null?'null':Math.min(3,k)];}
+function kidsHeroText2772(k){return prefWords2772.kidsYou[k==null?'null':Math.min(3,k)];}
+function climateText2772(v,you){const W=prefWords2772;return v==='any'?W.climateAny:(you?W.climateYou:W.climateHe)+' '+climatePrefs2772[v];}
 function prefsHTML2772(p){
  const x=prefs2772(p);if(!x)return '';
  const row=(a,b)=>'<p><b>'+esc(a)+'</b>: '+esc(b)+'</p>';
  return row(prefLine2772.pets,petsText2772(x.pets))+row(prefLine2772.home,homeText2772(x.home))+row(prefLine2772.kids,kidsHeroText2772(x.kids))
-  +row(prefLine2772.climate,x.climate==='any'?'всё равно':'любите '+climatePrefs2772[x.climate]);
+  +row(prefLine2772.climate,climateText2772(x.climate,true));
 }
 function knowsPref2772(p,id){try{return typeof knows27522==='function'?knows27522(p,'pref:'+id):false;}catch(e){return false;}}
 function prefsRows2772(p){
  const x=prefs2772(p),rows=[];if(!x||p.age<14)return rows;
  const parts=[];
- if(knowsPref2772(p,'pets')&&x.pets!=='indiff')parts.push(petsText2772(x.pets).replace(/^собаки$/,'любит собак').replace(/^кошки$/,'любит кошек').replace(/^кролики$/,'любит кроликов'));
+ if(knowsPref2772(p,'pets')&&x.pets!=='indiff')parts.push(prefWords2772.petsOf[x.pets]);
  if(p.age>=18&&knowsPref2772(p,'kids')&&p.wishKnown!==false)parts.push(kidsText2772(x.kids));
  if(p.age>=18&&knowsPref2772(p,'home'))parts.push(homeText2772(x.home));
- if(parts.length)rows.push({label:'Предпочтения',value:parts.join(' · ').replace(/^./,ch=>ch.toUpperCase())});
+ if(parts.length)rows.push({label:traitLines2772.prefs,value:parts.join(' · ').replace(/^./,ch=>ch.toUpperCase())});
  return rows;
 }
 
@@ -158,7 +158,7 @@ if(prefsBase2772.childOffer55){
     const pr=prefs2772(p)?.pets;
     if(['dog','cat','rabbit'].includes(pr)&&pr!==q.petKind){
      const old=q.text;q.petKind=pr;
-     q.text='Можно нам '+({cat:'кошку',dog:'собаку',rabbit:'кролика'})[pr]+'? Даже если ребёнок обещает помогать, расходы и ежедневная ответственность остаются у взрослых.';
+     q.text=fill2772(traitLines2772.childPet,{X:prefWords2772.petAccus[pr]});
      const e=(s.log||[]).find(x=>x?.ref?.id===q.id);if(e&&e.text===old)e.text=q.text;
     }
    }
@@ -167,11 +167,13 @@ if(prefsBase2772.childOffer55){
  };
 }
 // Мысль о питомце: «не хочет животных» — без «Подумать о новом питомце».
+if(prefsBase2772.acts2771){
 acts2771=function(cur,...args){
  const list=prefsBase2772.acts2771.call(this,cur,...args);
  try{if(cur?.src==='pet'&&prefs2772(s)?.pets==='none'&&Array.isArray(list))return list.filter(o=>o?.label!==thoughtLabels2771.newPet);}catch(e){}
  return list;
 };
+}
 // Новый питомец дома (замечается в месяце): любимое животное — настроение +2; партнёр, который не хочет животных, —
 // напряжение +3; собачник и кошатник в паре — сцена «Собака или кошка?».
 function petNew2772(){
@@ -194,7 +196,7 @@ scenes2772.petPair=function(q,p,T){
  const o={p,X:pet.name,Y:petWords2772[q.want]?.[0]||''};
  return {title:fill2772(T.title,o),text:fill2772(T.text,o),opts:[
   {label:fill2772(T.opts[0],o),hint:'Откроется выбор животного · расходы на двоих',fn:()=>{rel(p,{strain:-1});if(typeof petMenu==='function')setTimeout(petMenu,0);}},
-  {label:T.opts[1],hint:'Настроение −1',fn:()=>{addMood2772(-1);remember(p,'в следующий раз животное выберет '+(p.gender==='f'?'она':'он'));}},
+  {label:T.opts[1],hint:'Настроение −1',fn:()=>{addMood2772(-1);remember(p,fill2772(traitLines2772.memPetNext,{p}));}},
   {label:T.opts[2],hint:'Напряжение +3',fn:()=>{quarrel2772(p,{strain:3});}}
  ]};
 };
@@ -234,7 +236,7 @@ if(prefsBase2772.select27525){
    if(P&&v.type===P.type&&v.area===P.area&&(v.type!=='any'||v.area!=='any')&&!r.exact.length&&!r.near.length&&!r.over.length){
     v.type='any';v.area='any';v.pref2772=null;
     r=prefsBase2772.select27525.call(this,v,ctx,...rest);
-    setTimeout(()=>{try{toast('По вашему вкусу ничего нет — показано всё');}catch(e){}},0);
+    setTimeout(()=>{try{toast(traitLines2772.noTaste);}catch(e){}},0);
    }
   }catch(e){}
   return r;
@@ -248,10 +250,11 @@ if(prefsBase2772.offerHint27525){
    const P=currentPartner();
    if(P&&P.cohabit&&traitsOn2772()&&q){
     const x=prefs2772(P)?.home,kind=q.kind==='room'?'flat':q.kind,parts=[];
-    if(x?.kind==='house'&&kind!=='house')parts.push('хочет свой дом');
-    else if(x?.kind==='flat'&&kind==='house')parts.push('хочет квартиру');
-    if(x?.area&&x.area!=='any'&&q.area&&q.area!==x.area)parts.push(x.area==='center'?'хочет в центр':'хочет в пригород');
-    if(parts.length&&typeof h==='string')h+=' · '+P.name+' '+parts.join(' и ');
+    const L=traitLines2772;
+    if(x?.kind==='house'&&kind!=='house')parts.push(L.wantsHouse);
+    else if(x?.kind==='flat'&&kind==='house')parts.push(L.wantsFlat);
+    if(x?.area&&x.area!=='any'&&q.area&&q.area!==x.area)parts.push(x.area==='center'?L.wantsCenter:L.wantsSuburb);
+    if(parts.length&&typeof h==='string')h+='\n'+P.name+' '+parts.join(' и ');
    }
   }catch(e){}
   return h;
