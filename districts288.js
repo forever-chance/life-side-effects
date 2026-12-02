@@ -58,7 +58,7 @@ const placeLook288={t:{n:30,c:65,g:55,b:55,t:12,tt:55,k:20,m:25},v:{n:12,c:75,g:
 const placeJobs288={t:.35,v:.12};
 // Последствия района (одна таблица, всё умеренно).
 const areaFx288Table={
- noisy:65,quiet:25,          // шум: от 65 — усталость +1 в месяц (хуже спится; через 2 года в том же месте — через месяц); quiet — только слово «тихо»
+ noisy:65,quiet:25,          // шум от 65 — хуже спится: настроение −1 раз в квартал (через 2 года на месте — раз в полгода); усталость не трогаем
  nice:70,                     // красота или зелень от 70 (или зелень от 65) — настроение +1 раз в квартал
  dirty:35,                    // чистота до 35 — настроение −1 раз в квартал
  healthy:70,unhealthy:30,     // (зелень + чистота) / 2: от 70 — форма +0,4 в месяц, до 30 — здоровье −0,15 в месяц
@@ -289,13 +289,14 @@ function placeNear288(a){
 // ---------- последствия: одна функция ----------
 
 function crimeMul288(crime){const [a,b,lo,hi]=areaFx288Table.crime;return Math.max(lo,Math.min(hi,a+crime*b));}
-// Всё, что даёт район: в месяц — усталость (сон), настроение раз в квартал, форма или здоровье; кражи — множитель.
+// Всё, что даёт район: настроение раз в квартал (шумно — хуже спится), форма или здоровье в месяц; кражи — множитель.
+// Усталость район не трогает: её, отдых и границу отдыха считает неделя 276 (fatigueFloor276) — прибавка района ломала
+// эту границу и восстановление в поездке. «Сон» — в настроении: шум −1 раз в квартал, через два года — раз в полгода.
 function areaFx288(a=homeArea288(),since=0){
  const T=areaFx288Table;
  if(!a)return {area:null,sleep:0,mood:0,fit:0,health:0,theft:1};
- // Тишина усталость не снимает: отдых и его граница — в неделе 276 (fatigueFloor276), район её не обходит.
- let sleep=a.noise>=T.noisy?1:0;
- const habit=sleep>0&&since>=24; // к шуму привыкают: через два года — через месяц
+ const sleep=a.noise>=T.noisy?1:0;
+ const habit=sleep>0&&since>=24; // к шуму привыкают
  let mood=((a.beauty>=T.nice||a.green>=65)?1:0)-(a.noise>=T.noisy?1:0)-(a.clean<=T.dirty?1:0);
  mood=Math.max(-1,Math.min(1,mood));
  const env=(a.green+a.clean)/2;
@@ -309,8 +310,8 @@ function areaMonth288(){
  const a=homeArea288();if(!a)return;
  if(st.area!==a.id){st.area=a.id;st.since=t;}
  const fx=areaFx288(a,t-st.since);
- if(fx.sleep&&(!fx.habit||t%2===0))s.clock.fatigue=clamp((s.clock.fatigue||0)+fx.sleep);
- if(fx.mood&&t%3===1&&!(fx.mood<0&&s.mood<=areaFx288Table.moodFloor))s.mood=clamp(s.mood+fx.mood);
+ const every=fx.mood<0&&fx.habit?6:3;
+ if(fx.mood&&t%every===1&&!(fx.mood<0&&s.mood<=areaFx288Table.moodFloor))s.mood=clamp(s.mood+fx.mood);
  if(fx.fit&&typeof addFitness259==='function')addFitness259(fx.fit);
  if(fx.health&&Number.isFinite(s.health)&&s.health>30)s.health=Math.max(30,s.health+fx.health);
 }
@@ -334,8 +335,9 @@ function areaRoad288(id){if(id==='center')return 0;if(id==='suburb')return 12;co
 // Сколько минут в одну сторону от дома до работы в одном городе (без вида транспорта — его добавляет transportRoute56).
 // Место работы почти всегда прежнее — «центр» или «пригород» (вакансии, workplace): к ним дорога — как раньше (20 мин
 // в своём классе районов, 55 — через весь город), с поправкой района: в своём классе 20–30 (студенческий 25, дальняя
-// окраина 30), через весь город 50–62 (спальный 52, престижный 56, дальняя окраина 60, исторический центр 62). Работа «рядом
-// с домом» (area = район дома) — 20 мин, как раньше; в своём городке — 10. Из городка и деревни — по км.
+// окраина 30), через весь город 55–63 (спальный и у промзоны 55, престижный 57, исторический центр 60, дальняя
+// окраина 63). Работа «рядом с домом» (area = район дома) — 20 мин, как раньше; в своём городке — 10. Из городка и
+// деревни — по км.
 function cityRoad288(work,home,city){
  if(work===home)return isPlace288(home)?10:20; // работа в своём районе — как раньше в своём «районе» (20), в своём городке — 10
  const H=area288(home),W=area288(work);
@@ -349,7 +351,7 @@ function cityRoad288(work,home,city){
  if(work==='center'||work==='suburb'){
   const d=areaRoad288(home),cls=coarse288(home);
   if(work===cls)return Math.round((20+(cls==='center'?d:Math.abs(d-12)))*big);
-  return Math.round((52+(cls==='center'?12-d:d-12)*.8)*big);
+  return Math.round((55+(cls==='center'?(12-d)*.4:Math.max(0,d-12)*.8))*big); // не меньше прежних 55
  }
  return Math.round((16+areaRoad288(home)+areaRoad288(work))*big);
 }

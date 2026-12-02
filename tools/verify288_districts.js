@@ -159,12 +159,14 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       out.back = { title: classify27518(o2, homeInfo27518())?.title, kidLocal: childLocal55(kid), kidRoad: childWeek27526(kid).road, w: __road() };
       // Последствия района: шум, кражи, мысли.
       const all2 = cityAreas288(residenceCity());
-      const noisy = all2.find(a => a.noise >= 65), quiet = all2.find(a => a.noise <= 25) || all2.find(a => a.noise < 65), low = [...all2].sort((a, b) => a.crime - b.crime)[0], high = [...all2].sort((a, b) => b.crime - a.crime)[0];
+      const noisy = all2.find(a => a.noise >= 65 && areaFx288(a).mood < 0) || all2.find(a => a.noise >= 65), quiet = all2.find(a => a.noise <= 25) || all2.find(a => a.noise < 65), low = [...all2].sort((a, b) => a.crime - b.crime)[0], high = [...all2].sort((a, b) => b.crime - a.crime)[0];
       out.theft = [areaFx288(low).theft, areaFx288(high).theft, low.crime, high.crime];
       if (noisy) {
         s.housing.area = noisy.id; if (s.housing.listing41) s.housing.listing41.area = noisy.id;
-        const f0 = s.clock.fatigue = 40; s.districts288.t = -1; s.districts288.area = null; areaMonth288();
-        out.noise = { d: s.clock.fatigue - f0, rand: __randCount(() => { s.districts288.t = -1; areaMonth288(); }) };
+        const t0 = s.clock.ticks; s.clock.ticks += (4 - t0 % 3) % 3; // месяц квартала, когда район трогает настроение
+        const f0 = s.clock.fatigue = 40; s.mood = 60; s.districts288.t = -1; s.districts288.area = null; areaMonth288();
+        out.noise = { fat: s.clock.fatigue - f0, mood: s.mood - 60, want: areaFx288(noisy).mood, rand: __randCount(() => { s.districts288.t = -1; areaMonth288(); }) };
+        s.clock.ticks = t0;
         s.mood = 40; out.thought = districtThought288(0, 0, 30);
       }
       out.nan = __nan();
@@ -197,7 +199,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       check(diffs.every(d => Math.abs(d) <= 2) && r.fc.free.slice(1).every(([a, b]) => Math.abs(a - b) <= 2), 'деревня: прогноз = факт и «Остаётся» = факт со второго месяца (в первый возвращается прежний залог — его видит прогноз, а не monthlyBudget) (' + diffs.join(', ') + ')', r.fc);
       check(r.back.title === 'Переезд в город' && r.back.w.min < r.away.w1.min, '«Важное»: обратно — «Переезд в город», дорога короче', r.back);
       check(r.theft[1] > r.theft[0], 'кражи: в районе с криминалом выше множитель больше (' + r.theft.map(x => +(+x).toFixed(2)).join(' / ') + ')', r.theft);
-      if (r.noise) check(r.noise.d === 1 && r.noise.rand === 0, 'шумный район: усталость +1 в месяц, случайные числа не тратятся', r.noise);
+      if (r.noise) check(r.noise.fat === 0 && r.noise.mood === r.noise.want && r.noise.rand === 0, 'шумный район: настроение ' + r.noise.want + ' раз в квартал (хуже спится), усталость не трогает (граница отдыха 276), случайные числа не тратятся', r.noise);
       if (r.thought !== undefined) check(r.thought && r.thought.kind === 'districtNoise' && r.thought.area === 'other288', 'мысль 277.1: «шумно» → «Посмотреть жильё в других районах» с фильтром «Кроме вашего района»', r.thought);
       check(!r.nan.length, 'нет NaN', r.nan);
     }
