@@ -171,6 +171,116 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
     check(mood.once && mood.rnd === 0, '4. раз в месяц, без случайных чисел игры', mood);
   }
 
+  // ---------- 6. По проверке: наследство и свои деньги, гражданский партнёр, родители героя, герой «позже», потолок, ----------
+  // ---------- заработок по occupation, порядок с учёбой, полоса настроения ----------
+  const rv = await pg.evaluate(() => {
+    if (typeof savingsEstimate27545 !== 'function') return null;
+    const out = {};
+    const got = () => { const q = (s.estates58?.cases || []).find(q => q.person === s.continuedFrom274?.id); const p = q?.payments?.find(x => x.person === 'player'); return p ? Math.round(localAmount16(p.cash, q.country)) : 0; };
+    const age = (a, kill) => {
+      __born('br');
+      const shift = a - 18, P = s; P.gender = 'm'; P.age = a; P.year += shift; P.birthYear = P.year - a; P.clock.ticks += shift * 12;
+      for (const p of s.people) { p.age += shift; if (kill && ['Мать', 'Отец'].includes(p.role)) p.alive = false; }
+      const city = cities.br[0]; Object.assign(s.housing, { country: 'br', city });
+      return city;
+    };
+    const die = () => { s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render(); };
+    // 6.1 Вдовец 75 лет, родителей нет; сын 50 лет работает, своих денег нет — наследует всё.
+    {
+      const city = age(75, true);
+      const kid = person('Сын', 50, 'm', 'br'); kid.role = 'Сын'; kid.city18 = city; s.people.push(kid); enrichPerson(kid); familyState27();
+      if (kid.bio27) { kid.bio27.parents = ['player']; kid.bio27.job = { title: 'Инженер', incomeRatio: 1 }; }
+      kid.privateCash = 0; s.cash = countries.br.cost * 2; die();
+      const ok = continueAs274(kid.id);
+      out.son = { ok, cash: Math.round(s.cash), got: got(), mark: s.savings27545 || null };
+    }
+    // 6.2 Гражданская партнёрша 58 лет (живут вместе, не в браке) — не наследница (spouse58 — только брак): оценка.
+    {
+      const city = age(60, true);
+      const sp = person('Партнер', 58, 'f', 'br'); sp.role = 'Партнер'; s.people.push(sp); enrichPerson(sp); familyState27();
+      sp.city18 = city; sp.married = false; sp.cohabit = true; sp.privateCash = 0; sp.occupation = 'Инженер'; if (sp.agency55) sp.agency55.job = null; delete sp.bio27;
+      s.cash = countries.br.cost * 2; die();
+      const heirs = (estates58().cases.find(q => q.person === 'player')?.heirs || []).map(h => h.person);
+      const ok = continueAs274(sp.id);
+      out.cohab = { ok, cash: Math.round(s.cash), got: got(), mark: s.savings27545 || null, partnerHeir: heirs.includes(sp.id) };
+    }
+    // 6.3 Одинокий герой 44 лет без детей, родители живы — наследуют родители, а не «community».
+    {
+      age(44, false);
+      const father = s.people.find(p => p.role === 'Отец'), mother = s.people.find(p => p.role === 'Мать');
+      for (const p of [father, mother]) if (p) { p.alive = true; p.country = 'br'; p.city18 = cities.br[0]; p.privateCash = 0; }
+      father.age = 69; father.aging58 = { ...(father.aging58 || {}), retired: true, pensionRatio: .5 }; if (father.bio27) { father.bio27.pension = .5; father.bio27.job = null; }
+      s.cash = countries.br.cost * 2; die();
+      const heirs = (estates58().cases.find(q => q.person === 'player')?.heirs || []).map(h => h.person);
+      const ok = continueAs274(father.id);
+      out.parents = { ok, heirs, father: heirs.includes(father.id), community: heirs.includes('community'), cash: Math.round(s.cash), got: got(), mark: s.savings27545 || null };
+    }
+    // 6.4 Свои деньги, наследство, «вместе» — по частям; сбережения ложатся до выбора, кто платит за учёбу.
+    {
+      const keepT = fixes27545Base.transformLife274, keepS = fixes27545Base.startContinueStudy274;
+      const run = (R, pay, together) => {
+        let seen = null;
+        const F = { cash: Number(R.privateCash) || 0, country: 'nl' }, O = { saveId: 'v27545', housing: { city: 'x' }, estates58: { cases: [{ person: 'player', country: 'nl', payments: pay ? [{ person: R.id, cash: pay }] : [] }] } };
+        if (together) Object.assign(R, { role: 'Партнер', cohabit: true, married: false });
+        fixes27545Base.startContinueStudy274 = () => { seen = s.cash; return false; };
+        fixes27545Base.transformLife274 = function (F) { const prev = s; s = F; try { startContinueStudy274({ program: 'x' }); } finally { s = prev; } return F; };
+        try { transformLife274(F, O, R, 'dead', null); } finally { fixes27545Base.transformLife274 = keepT; fixes27545Base.startContinueStudy274 = keepS; }
+        return { seen, cash: Math.round(F.cash), mark: F.savings27545 || null };
+      };
+      const R = () => ({ id: 'r1', age: 60, country: 'nl', agency55: { job: { incomeRatio: 1 } } });
+      const est = savingsEstimate27545(R(), 'nl', 'v27545');
+      out.parts = { est,
+        poor: run({ ...R(), privateCash: 100 }, 0, false),
+        inh: run({ ...R(), privateCash: 100 + 5000 }, 5000, false),
+        rich: run({ ...R(), privateCash: est * 2 + 5000 }, 5000, false),
+        togetherInh: run({ ...R(), privateCash: 5000 }, 5000, true),
+        togetherNone: run({ ...R(), privateCash: 0 }, 0, true) };
+    }
+    // 6.5 Потолок — после разброса: не больше 5 лет расходов ни при каком зерне.
+    {
+      const cap = [], mo = countries.us.cost / 12;
+      for (let i = 0; i < 40; i++) cap.push(savingsEstimate27545({ id: 'rich' + i, age: 66, agency55: { job: { incomeRatio: 4 } } }, 'us', 'cap') / mo);
+      out.cap = { max: +Math.max(...cap).toFixed(2), min: +Math.min(...cap).toFixed(2) };
+    }
+    // 6.6 Заработок без записи о работе — как partnerIncome54 по occupation.
+    out.ratio = { work: savingsRatio27545({ occupation: 'Инженер' }), idle: savingsRatio27545({ occupation: 'Не работает' }), search: savingsRatio27545({ occupation: 'В поиске работы' }), none: savingsRatio27545({}) };
+    // 6.7 Герой «Пока не знаю» — прежний дрейф: только в число, без «нет» и без отметки 275.45.
+    {
+      __born('nl'); if (s.traits2772) s.traits2772.on = true;
+      const x = prefsOwn2772(s); const t0 = s.clock.ticks, seen = new Set(); let mark = 0;
+      for (let k = 0; k < 40; k++) {
+        x.kids = null; delete x.kidsSince; delete x.later27545;
+        s.age = 27 + (k % 12); s.gender = k % 2 ? 'f' : 'm';
+        for (let m = 0; m < 12; m++) { kidsDrift2772(s, t0 + k * 12 + m); }
+        seen.add(x.kids === null ? 'null' : x.kids); if (x.later27545 != null) mark++;
+      }
+      out.hero = { seen: [...seen], mark };
+    }
+    // 6.8 Полоса «Настроение» после месяца — та же, что s.mood.
+    {
+      __born('de'); s.mood = 0; s.pending = []; s.clock.running = false;
+      advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
+      const el = [...document.querySelectorAll('.stat')].find(e => /Настроение/.test(e.textContent));
+      out.bar = { mood: Math.round(s.mood), shown: el ? Number(el.querySelector('div span:last-child')?.textContent) : null };
+    }
+    return out;
+  });
+  console.log('     по проверке:', JSON.stringify(rv));
+  check(!!rv, '6. части по проверке есть');
+  if (rv) {
+    const { son, cohab, parents, parts, cap, ratio, hero, bar } = rv;
+    check(son.ok && son.got > 0 && son.mark && son.mark.est > 0 && Math.abs(son.cash - (son.mark.est + son.got)) <= 2, '6.1 сын-наследник без своих денег: на счёте оценка + наследство', son);
+    check(cohab.ok && !cohab.partnerHeir && cohab.got === 0 && !!cohab.mark && cohab.mark.est > 0 && cohab.cash >= cohab.mark.est, '6.2 гражданская партнёрша (живут вместе, не в браке, не наследница) — оценка, а не 0', cohab);
+    check(parents.ok && parents.father && !parents.community && parents.got > 0 && !!parents.mark && Math.abs(parents.cash - (Math.max(parents.mark.had - parents.got, parents.mark.est) + parents.got)) <= 2, '6.3 одинокий герой без детей: наследуют живые родители (не community), отцу — оценка + наследство', parents);
+    check(parts.poor.cash === Math.max(100, parts.est) && parts.inh.cash === Math.max(100, parts.est) + 5000 && parts.rich.cash === parts.est * 2 + 5000, '6.4 на счёт = max(свои, оценка) + наследство', parts);
+    check(!parts.togetherInh.mark && parts.togetherInh.cash === 5000 && !!parts.togetherNone.mark && parts.togetherNone.cash === parts.est, '6.4 «общие деньги» — только если наследство получено', parts);
+    check(['poor', 'inh', 'rich', 'togetherNone'].every(k => parts[k].seen === parts[k].cash), '6.4 сбережения на счёте до выбора, кто платит за учёбу (startContinueStudy274)', parts);
+    check(cap.max <= 60 && cap.max >= 55, '6.5 потолок 5 лет — после разброса', cap);
+    check(ratio.work === .8 && ratio.idle === .3 && ratio.search === .3 && ratio.none === .45, '6.6 заработок по occupation, как partnerIncome54', ratio);
+    check(!hero.seen.includes(0) && hero.mark === 0, '6.7 герой «Пока не знаю» — прежний дрейф 277.2 (без «нет»)', hero);
+    check(bar.shown === bar.mood && bar.mood > 0, '6.8 полоса «Настроение» после месяца показывает шаг', bar);
+  }
+
   // ---------- 5. Месяц и год без ошибок ----------
   const run = await pg.evaluate(() => {
     __born('fr'); const m0 = s.mood;
