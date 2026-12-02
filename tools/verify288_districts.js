@@ -82,7 +82,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     check(!/\(\?<[!=]/.test(src), 'Safari: без lookbehind в регулярках');
     // «Смешанность» не стоит в одной формуле с криминалом.
     const code = fs.readFileSync(path.join(ROOT, 'districts288.js'), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l));
-    check(!code.some(l => /\bmixed\b/.test(l) && /\bcrime\b/.test(l) && !/mixed>=65&&a\.crime<45/.test(l) && !/crime:k,mixed:mx|crime:L\.k,mixed:L\.m/.test(l)), 'смешанность и криминал не связаны в формулах (только «не писать рядом»)');
+    check(!code.some(l => /\bmixed\b/.test(l) && /\bcrime\b/.test(l) && !/mixed>=72&&a\.crime<45/.test(l) && !/crime:k,mixed:mx|crime:L\.k,mixed:L\.m/.test(l)), 'смешанность и криминал не связаны в формулах (только «не писать рядом»)');
   }
 
   // ---------- 1. Данные, цены, рынок, старое сохранение, деревня ----------

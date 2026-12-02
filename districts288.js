@@ -267,7 +267,7 @@ function areaWords288(a){
  if(a.clean<=35)w.push('не очень чисто');
  if(a.tourists>=75)w.push('много туристов');
  if(a.beauty>=80)w.push('красиво');
- if(a.mixed>=65&&a.crime<45)w.push('слышно много языков, кухни со всего света');
+ if(a.mixed>=72&&a.crime<45)w.push('слышно много языков, кухни со всего света');
  return w;
 }
 function kmText288(km){return Math.round(km)+' км';}
