@@ -104,12 +104,14 @@ function wishOf2772(k){return k===0?'no':k==null?'later':'yes';}
 
 // ---------- Подписи ----------
 function petsText2772(v){return petPrefs2772[v]||'';}
-function homeText2772(h){
+// you — строка карточки героя после «Хочется:» («свой дом, в центре, в большом городе»); иначе — о человеке
+// («хочет квартиру, в пригороде»).
+function homeText2772(h,you){
  const parts=[],W=prefWords2772;
- if(h.kind!=='any')parts.push(homeKind2772[h.kind]);
+ if(h.kind!=='any')parts.push(you?homeKindYou2772[h.kind]:homeKind2772[h.kind]);
  if(h.area!=='any')parts.push(homeArea2772[h.area]);
  if(h.city!=='any')parts.push(homeCity2772[h.city]);
- return parts.length?W.homeWant+' '+parts.join(', '):W.homeAny;
+ return parts.length?(you?'':W.homeWant+' ')+parts.join(', '):W.homeAny;
 }
 function kidsText2772(k){return prefWords2772.kidsHe[k==null?'null':Math.min(3,k)];}
 function kidsHeroText2772(k){return prefWords2772.kidsYou[k==null?'null':Math.min(3,k)];}
@@ -117,7 +119,7 @@ function climateText2772(v,you){const W=prefWords2772;return v==='any'?W.climate
 function prefsHTML2772(p){
  const x=prefs2772(p);if(!x)return '';
  const row=(a,b)=>'<p><b>'+esc(a)+'</b>: '+esc(b)+'</p>';
- return row(prefLine2772.pets,petsText2772(x.pets))+row(prefLine2772.home,homeText2772(x.home))+row(prefLine2772.kids,kidsHeroText2772(x.kids))
+ return row(prefLine2772.pets,petsText2772(x.pets))+row(prefLine2772.home,homeText2772(x.home,true))+row(prefLine2772.kids,kidsHeroText2772(x.kids))
   +row(prefLine2772.climate,climateText2772(x.climate,true));
 }
 function knowsPref2772(p,id){try{return typeof knows27522==='function'?knows27522(p,'pref:'+id):false;}catch(e){return false;}}
@@ -162,7 +164,7 @@ if(prefsBase2772.childOffer55){
  childOffer55=function(p,kind,...rest){
   const q=prefsBase2772.childOffer55.call(this,p,kind,...rest);
   try{
-   if(q?.kind==='pet'&&p){
+   if(q?.kind==='pet'&&p&&traitsOn2772()){
     const pr=prefs2772(p)?.pets;
     if(['dog','cat','rabbit'].includes(pr)&&pr!==q.petKind){
      const old=q.text;q.petKind=pr;
@@ -178,7 +180,7 @@ if(prefsBase2772.childOffer55){
 if(prefsBase2772.acts2771){
 acts2771=function(cur,...args){
  const list=prefsBase2772.acts2771.call(this,cur,...args);
- try{if(cur?.src==='pet'&&prefs2772(s)?.pets==='none'&&Array.isArray(list))return list.filter(o=>o?.label!==thoughtLabels2771.newPet);}catch(e){}
+ try{if(cur?.src==='pet'&&traitsOn2772()&&prefs2772(s)?.pets==='none'&&Array.isArray(list))return list.filter(o=>o?.label!==thoughtLabels2771.newPet);}catch(e){}
  return list;
 };
 }
@@ -227,7 +229,7 @@ if(prefsBase2772.defaults27525){
   const v=prefsBase2772.defaults27525.call(this,op,city,...rest);
   try{
    const x=prefs2772(s)?.home;
-   if(v&&x&&s.age>=18){
+   if(v&&x&&s.age>=18&&traitsOn2772()){
     if(x.kind==='house')v.type='house';else if(x.kind==='flat')v.type='flat';
     if(x.area!=='any')v.area=x.area;
     v.pref2772={type:v.type,area:v.area};
@@ -241,7 +243,7 @@ if(prefsBase2772.select27525){
   let r=prefsBase2772.select27525.call(this,v,ctx,...rest);
   try{
    const P=v?.pref2772;
-   if(P&&v.type===P.type&&v.area===P.area&&(v.type!=='any'||v.area!=='any')&&!r.exact.length&&!r.near.length&&!r.over.length){
+   if(P&&v.type===P.type&&v.area===P.area&&(v.type!=='any'||v.area!=='any')&&!r.exact.length){
     v.type='any';v.area='any';v.pref2772=null;
     r=prefsBase2772.select27525.call(this,v,ctx,...rest);
     setTimeout(()=>{try{toast(traitLines2772.noTaste);}catch(e){}},0);
@@ -261,8 +263,9 @@ if(prefsBase2772.offerHint27525){
     const L=traitLines2772;
     if(x?.kind==='house'&&kind!=='house')parts.push(L.wantsHouse);
     else if(x?.kind==='flat'&&kind==='house')parts.push(L.wantsFlat);
-    if(x?.area&&x.area!=='any'&&q.area&&q.area!==x.area)parts.push(x.area==='center'?L.wantsCenter:L.wantsSuburb);
-    if(parts.length&&typeof h==='string')h+='\n'+P.name+' '+parts.join(' и ');
+    const area=x?.area&&x.area!=='any'&&q.area&&q.area!==x.area?(x.area==='center'?L.wantsCenter:L.wantsSuburb):null;
+    // «Имя хочет свой дом в центре», «Имя хочет жить в пригороде».
+    if((parts.length||area)&&typeof h==='string')h+='\n'+P.name+' '+(parts.length?L.wants+' '+parts[0]+(area?' '+area:''):L.wantsLive+' '+area);
    }
   }catch(e){}
   return h;
@@ -311,18 +314,54 @@ function prefsState2772(){
  return x;
 }
 function ownKids2772(){return (s.people||[]).filter(p=>['Сын','Дочь','Ребенок'].includes(p?.role)&&(typeof ownChild53!=='function'||ownChild53(p))).length;}
+// О числе детей пара не спорит и желание не дрейфует с 45 лет у женщины и с 50 у мужчины (возраст, после которого
+// «Стать родителем» своим путём почти не бывает; то же у героя и у человека).
+function kidsAgeOver2772(p){const age=p===s?s.age:p.age,g=p===s?s.gender:p.gender;return (age??0)>=(g==='f'?45:50);}
+// Общие с человеком дети героя (по родителям в записи ребёнка: bio27, birth49, имя 256).
+function commonKids2772(P){
+ if(!P)return 0;
+ return (s.people||[]).filter(c=>['Сын','Дочь','Ребенок'].includes(c?.role)&&(typeof ownChild53!=='function'||ownChild53(c))
+  &&[...(c.bio27?.parents||[]),...(c.birth49?.parents||[]),...(c.nameParents256||[])].includes(P.id)).length;
+}
+// Пара уже идёт к ребёнку: год подготовки (65), лечение и беременность (fertility, childPending), путь 275.19.
+function kidsBusy2772(){
+ try{
+  if(typeof fertilityBusy==='function'&&fertilityBusy())return true;
+  if(typeof parentState65==='function'&&['preparing','ready'].includes(s.parenthood65?.prep?.status))return true;
+  if(s.flags?.childPending)return true;
+  return (s.clock?.tasks||[]).some(q=>['parent27519','fertility'].includes(q.kind)&&!['completed','cancelled'].includes(q.state));
+ }catch(e){return false;}
+}
+// Желание героя следует за его ответами: «Я не хочу детей» (threads.playerChildren 'no') — ноль; подготовка, лечение,
+// путь 275.19 — не меньше одного. Только данные, без чисел — идёт и при «Только подписи».
+function kidsSync2772(){
+ const st=prefsState2772(),x=prefsOwn2772(s),t=tick2772(),ans=s.threads?.playerChildren;
+ if(ans!==st.pc){st.pc=ans;if(ans==='no'&&x.kids!==0){x.kids=0;x.kidsSince=t;}}
+ if(kidsBusy2772()&&!(x.kids>=1)){x.kids=1;x.kidsSince=t;}
+}
+// Несовпадение в паре: один хочет ещё детей (у героя — меньше своих детей, чем хочется; у партнёра — меньше общих),
+// другой — нет. Не спорят: пока идут к ребёнку, после 45/50 лет, если оба довольны или оба хотят ещё.
+function kidsMismatch2772(P){
+ if(!P||!P.alive||kidsBusy2772()||kidsAgeOver2772(s)||kidsAgeOver2772(P))return null;
+ const a=prefs2772(s).kids,b=prefs2772(P).kids;
+ if(a==null||b==null||a===b)return null;
+ const moreA=a>ownKids2772(),moreB=b>commonKids2772(P);
+ if(moreA===moreB)return null;
+ return {a,b,hard:(moreA?b:a)===0};
+}
 function kidsDrift2772(p,t){
- if(typeof wantsOn2771!=='function'||!wantsOn2771())return;
+ if(typeof wantsOn2771!=='function'||!wantsOn2771()||!traitsOn2772())return;
  const x=prefs2772(p),age=p===s?s.age:p.age,id=p===s?'hero':p.id;
  if(!p.prefs2772&&p!==s)return; // дрейф — у тех, чьё предпочтение уже хранится (новые люди, партнёр)
- if(age<18||age>55)return;
+ if(age<18||kidsAgeOver2772(p))return;
+ if((p===s||currentPartner()?.id===p.id)&&kidsBusy2772())return;
  if(t%12!==Math.floor(hp2772('kidsm|'+id)*12)%12)return;
  if(Number.isFinite(x.kidsSince)&&t-x.kidsSince<wantChange2771.gap)return;
  const fail=p===s&&(s.log||[]).slice(0,80).some(e=>e?.title==='Цикл ЭКО без результата');
  if(hp2772('kidsd|'+id+'|'+t)>=wantChange2771.chance*(fail?2:1))return;
  if(p!==s&&typeof wantBusy2771==='function'&&wantBusy2771(p))return;
  if(p!==s&&p.childConsent&&(s.clock.tasks||[]).some(q=>q.kind==='parent27519'&&!['completed','cancelled'].includes(q.state)))return;
- const born=p===s?ownKids2772():0,before=x.kids;
+ const born=p===s?ownKids2772():commonKids2772(p),before=x.kids;
  let k=x.kids;
  if(k==null){if(age>=30)k=kidsNumber2772((typeof familyMean274!=='undefined'&&familyMean274[ccOf2772(p)])||2,seedOf2772(p)+'|'+t);}
  else if(born&&born>=k)return; // родилось столько, сколько хотелось, — хватит
@@ -335,6 +374,9 @@ function kidsDrift2772(p,t){
 function prefsMonth2772(){
  const t=tick2772(),st=prefsState2772();
  prefsOwn2772(s);bentOwn2772(s);
+ kidsSync2772();
+ // Долг щедрому родственнику: умер — прощён (в месяце, не при отрисовке пункта).
+ for(const l of s.traits2772?.loans||[])if(l.status==='open'&&!living(l.pid))l.status='forgiven';
  petNew2772();
  kidsDrift2772(s,t);
  for(const p of s.people||[])if(p?.alive&&p.age>=18&&p.prefs2772)kidsDrift2772(p,t);
@@ -348,10 +390,10 @@ function prefsMonth2772(){
  const late=s.age>=(s.gender==='f'?45:52);
  if(late&&x.kids>=1&&ownKids2772()===0&&!x.kidsRegret){x.kidsRegret=t;addMood2772(-3);}
  // Несовпадение в паре: от 2 лет вместе — напряжение +2 (ноль против ≥1) или +1 раз в полгода, не больше +4 в год.
- if(P&&P.alive&&s.year-(P.partnerSince??s.year)>=2){
-  const a=x.kids,b=prefs2772(P).kids;
-  if(a!=null&&b!=null&&a!==b&&t%6===Math.floor(hp2772('kh|'+P.id)*6)%6){
-   const d=(a===0)!==(b===0)?2:1;
+ const mis=P&&P.alive&&s.year-(P.partnerSince??s.year)>=2?kidsMismatch2772(P):null;
+ if(mis){
+  if(t%6===Math.floor(hp2772('kh|'+P.id)*6)%6){
+   const d=mis.hard?2:1;
    st.kidsHalf[P.id]=(st.kidsHalf[P.id]||[]).filter(z=>t-z.t<12);
    const sum=st.kidsHalf[P.id].reduce((n,z)=>n+z.d,0);
    if(sum+d<=4){rel(P,{strain:d});st.kidsHalf[P.id].push({t,d});}
@@ -376,9 +418,9 @@ function prefsMonth2772(){
 }
 function prefsScene2772(){
  const P=currentPartner(),t=tick2772(),st=prefsState2772();
- if(!P||!P.alive||s.age<22||s.age>45||s.year-(P.partnerSince??s.year)<2)return;
- const a=prefs2772(s).kids,b=prefs2772(P).kids;
- if(a==null||b==null||a===b)return;
+ if(!P||!P.alive||s.age<22||s.year-(P.partnerSince??s.year)<2)return;
+ kidsSync2772();
+ if(!kidsMismatch2772(P))return;
  if(t-(st.kidsTalk[P.id]??-99)<traitScene2772.kidsTalk.gap||t<(st.kidsAsk[P.id]?.wait??-1))return;
  if(!canScene2772('kidsTalk',P))return;
  st.kidsTalk[P.id]=t;
@@ -386,9 +428,9 @@ function prefsScene2772(){
 }
 scenes2772.kidsTalk=function(q,p,T){
  if(currentPartner()?.id!==p.id)return null;
- const st=prefsState2772(),a=prefs2772(s).kids,b=prefs2772(p).kids;
- if(a==null||b==null||a===b)return null;
- const ask=st.kidsAsk[p.id]??={n:0},hard=(a===0)!==(b===0);
+ const st=prefsState2772(),mis=kidsMismatch2772(p);
+ if(!mis)return null;
+ const {a,b}=mis,ask=st.kidsAsk[p.id]??={n:0},hard=mis.hard;
  const o={p,X:kidsWords2772[a],Y:kidsWords2772[b]},Ya={...o,Y:kidsAgree2772[b]};
  const stub=has2772(s,'trait-04'),flex=has2772(s,'trait-09');
  const opts=[
@@ -414,7 +456,7 @@ function prefCandidates2772(out){
  const t=tick2772(),x=prefs2772(s),P=currentPartner(),st=prefsState2772();
  const add=(k,key,w,make)=>out.push({src:k+'2772',key:k+'2772:'+key,w,make});
  const why=id=>typeof why2771==='function'?why2771(id):'';
- if(s.age>=27&&s.age<=40&&P&&P.alive&&x.kids>=1&&ownKids2772()<x.kids&&s.year-(P.partnerSince??s.year)>=2&&!s.flags?.childPending
+ if(s.age>=27&&s.age<=40&&P&&P.alive&&x.kids>=1&&ownKids2772()<x.kids&&s.year-(P.partnerSince??s.year)>=2&&!s.flags?.childPending&&!kidsBusy2772()&&!kidsAgeOver2772(s)
   &&!(s.clock.tasks||[]).some(q=>q.kind==='parent27519'&&!['completed','cancelled'].includes(q.state))&&prefs2772(P).kids!==0)
   add('kids',P.id,1,()=>({text:tthText2772('kids',t),pid:P.id}));
  if(x.kidsRegret!=null&&t-x.kidsRegret<=1)add('kidsRegret','',3,()=>({text:tthText2772('kidsRegret',t)}));

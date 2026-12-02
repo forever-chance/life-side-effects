@@ -22,6 +22,8 @@ const strip = html => html.replace(/<script src="(traits2772(-data|-win)?|prefs2
 
 async function page(browser, { seed = 2772 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  // Время страницы заморожено (как в event_bench): Date.now — счётчик, без разовых расхождений от реальных часов.
+  await ctx.addInitScript(() => { let t = 1764000000000; Date.now = () => t++; });
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -114,6 +116,34 @@ async function helpers(pg) {
     });
     check(d.off?.rec === 6 && d.on?.rec === 0 && d.on.f === 50 && d.off.f === 44, 'поездка на неделю: домосед без отдыха (−6 → 0), без черт — как раньше', d);
     check(/Усталость не изменилась — дома вам лучше всего\./.test(d.on?.text || '') || d.on?.title === 'Наконец-то дома', 'запись о поездке говорит правду и почему', d.on);
+
+    // По проверке: усталость после поездки — от прежней (0/1/2), не от номинала; у настроения 99 выход из дома не отнимает
+    const d2 = await ev(pg, () => {
+      const trip = (f, ids, extra = {}) => {
+        __set(s, ids); traits2772().on = true; s.clock.fatigue = f; s.mood = 50;
+        const x = travel52(); x.lastEnd = s.clock.ticks - 1;
+        const t = { id: 'trip2772f' + f + ids.join('') + Math.random(), country: 'fr', city: 'Лион', days: 7, comfort: 'standard', companion: null, home: s.country, homeCity: residenceCity(), status: 'away', departed: s.clock.ticks, fee: 0, ...extra };
+        x.trips.push(t); s.country = t.home;
+        travelEndMonth52();
+        return { f: s.clock.fatigue, rec: t.recovery };
+      };
+      const out = { home: [0, 1, 2].map(f => trip(f, ['trait-45'])), work: [0, 1, 2].map(f => trip(f, ['trait-31'])), stay: trip(2, ['trait-45'], { stayHome86: true }) };
+      // праздник при настроении 99
+      __set(s, ['trait-45']); s.mood = 99; s.clock.fatigue = 1;
+      const q = { id: 'loc2772m', status: 'offered', country: s.country, city: residenceCity(), expires: s.clock.ticks + 2, title: 'Праздник улицы', text: 'Тест.', price: 10, holiday130: false };
+      s.localEvent99 = q; localChoice99('loc2772m', 'free'); out.local99 = s.mood;
+      // встреча вне дома при настроении 99 (база: +3 с обрезкой)
+      const fb = traitsBase2772.finishTask; traitsBase2772.finishTask = function (t) { t.state = 'completed'; s.mood = clamp(s.mood + 3); };
+      const P = __person('Друг', 60); s.mood = 99;
+      finishTask({ kind: 'meeting53', id: 'm2772', state: 'active', meeting53: 'cinema', person53: P.id }); out.meet99 = s.mood;
+      s.mood = 50; finishTask({ kind: 'meeting53', id: 'm2772b', state: 'active', meeting53: 'cinema', person53: P.id }); out.meet50 = s.mood;
+      traitsBase2772.finishTask = fb;
+      return out;
+    });
+    check(d2.home?.every((r, i) => r.f === Math.max(0, i - r.rec)) && d2.work?.every((r, i) => r.f === Math.max(0, i - r.rec)) && d2.home[0].rec <= 0 && d2.work[2].rec > 2,
+      'поездка: усталость 0/1/2 — домосед не получает лишнего, трудоголик отдыхает (от прежней усталости)', d2);
+    check(d2.stay?.f === Math.max(0, 2 - d2.stay.rec) && d2.stay.rec === 6, '«Отпуск дома» — не поездка: отдых как без черт', d2.stay);
+    check(d2.local99 >= 99 && d2.meet99 >= 99 && d2.meet50 === 52, 'настроение 99: праздник и встреча вне дома у домоседа не отнимают (50 → +2 как раньше)', d2);
 
     // «Восстановить силы»: ленивый −30
     const e = await ev(pg, () => {
@@ -362,6 +392,31 @@ async function helpers(pg) {
     });
     check(d.q === 'kidsTalk2772' && /^Согласиться: без детей$/.test(d.l0?.[0] || ''), '«Поговорить о детях» — окно при несовпадении (вместе от 2 лет)', d);
     check(d.l2?.length === 4 && d.l3?.includes('Похоже, нам по пути только до этого места') && d.agreed === 0, 'на третий раз — «Похоже, нам по пути только до этого места»; «Согласиться» меняет ваше желание', d);
+    // По проверке: желание героя о детях следует за ответами; несовпадение — только когда один хочет ещё, а другой нет
+    const k = await ev(pg, () => {
+      const out = {}, P = currentPartner(), H = prefsOwn2772(s), Q = prefsOwn2772(P);
+      s.gender = 'f'; s.age = 32; P.age = 33; P.partnerSince = s.year - 3; s.pending = [];
+      s.threads = s.threads || {}; s.threads.playerChildren = 'no'; kidsSync2772(); out.no = H.kids;
+      H.kids = 2; Q.kids = 0; out.mis = !!kidsMismatch2772(P);
+      s.parenthood65 = { prep: { status: 'preparing' }, history: [], serial: 1 }; H.kids = 0; kidsSync2772(); out.busyKids = H.kids; out.busyMis = kidsMismatch2772(P);
+      s.parenthood65.prep = null;
+      H.kids = 2; Q.kids = 0; s.age = 46; out.old = kidsMismatch2772(P); s.age = 32;
+      const kid = __person('Дочь', 70, 3); kid.bio27 = { parents: ['player', P.id] };
+      H.kids = 2; Q.kids = 1; out.oneMore = kidsMismatch2772(P); Q.kids = 2; out.bothMore = kidsMismatch2772(P);
+      kid.alive = false; kid.role = 'Знакомый';
+      // долг умершему: отрисовка не меняет сохранение
+      const st = traits2772(); st.loans.push({ id: 'loanX', pid: 'nobody', amount: 10, cc: s.country, t: 0, due: 0, status: 'open' });
+      decisionItems24(); out.loanStatus = st.loans.at(-1).status; prefsMonth2772(); out.loanAfter = st.loans.at(-1).status;
+      // тексты жилья
+      out.card = homeText2772({ kind: 'house', area: 'center', city: 'big' }, true);
+      P.cohabit = true; Q.home = { kind: 'house', area: 'center', city: 'any' };
+      out.offer = String(offerHint27525({ kind: 'flat', area: 'suburb', rooms: 2 }, {}, '') || '');
+      return out;
+    });
+    check(k.no === 0 && k.mis === true && k.busyKids === 1 && k.busyMis === null, '«Я не хочу детей» → 0; подготовка → хотя бы 1, пока идёт — без спора о детях', k);
+    check(k.old === null && !!k.oneMore && k.bothMore === null, 'после 45 лет и когда оба хотят ещё — без несовпадения; общие дети считаются', k);
+    check(k.loanStatus === 'open' && k.loanAfter === 'forgiven', 'долг умершему прощается в месяце, не при отрисовке', k);
+    check(k.card === 'свой дом, в центре, в большом городе' && new RegExp('хочет свой дом в центре$').test(k.offer) && !/ и хочет/.test(k.offer), 'жильё: «Хочется: свой дом, в центре, в большом городе», «Имя хочет свой дом в центре»', k);
     check(!errors.length, 'предпочтения: ошибок нет', errors);
     await ctx.close();
   }
@@ -384,6 +439,29 @@ async function helpers(pg) {
     });
     check(a.set === 'Характер · влияет', '«Помощь» → «Настройки»: «Характер · влияет» по умолчанию', a);
     check(a.off === 1 && a.offScene === false && a.on === .5, '«Только подписи»: числа и сцены черт выключены', a);
+    // «Только подписи» выключает и эффекты предпочтений (фильтр жилья по вкусу)
+    const a2 = await ev(pg, () => {
+      const out = {}; s.age = 30;
+      traits2772().on = false; try { out.off = defaults27525('rent', residenceCity())?.pref2772 ?? null; } catch (e) { out.off = 'err ' + e.message; }
+      traits2772().on = true; try { const v = defaults27525('rent', residenceCity()); out.on = v ? ('pref2772' in v) : null; } catch (e) { out.on = 'err ' + e.message; }
+      return out;
+    });
+    check(a2.off === null && a2.on !== 'err', '«Только подписи»: окно жилья без фильтров по вкусу', a2);
+    // Продолжение жизни: мягкий вход от месяца продолжения, предпочтения и ценности — выбранного человека
+    const cont = await ev(pg, () => {
+      s.age = 60; for (let i = 0; i < 30; i++) { s.clock.ticks++; }
+      const kid = __person('Сын', 70, 30, 'm'); kid.bio27 = { parents: ['player'] }; delete kid.prefs2772; delete kid.habitBent2772;
+      __set(kid, ['trait-40', 'trait-11']);
+      s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); try { estateObserve58(); } catch (e) {} save(); flushSave264();
+      const want = JSON.parse(JSON.stringify(prefs2772(kid))), vals = values2772(kid).slice();
+      const ok = continueAs274(kid.id);
+      const st = s.traits2772;
+      return { ok, since: st?.since, ticks: s.clock.ticks, out: st?.out, prefs: s.prefs2772, want, vals, sv: s.values2772, level: typeof life282 === 'function' ? life282()?.level : null, ids: s.character43?.ids };
+    });
+    const sameP = c => JSON.stringify({ ...c.prefs, kidsSince: undefined }) === JSON.stringify({ ...c.want, kidsSince: undefined });
+    check(cont.ok && cont.since === cont.ticks && cont.out === cont.ticks, 'продолжение: сцены черт — не раньше полугода от месяца продолжения', cont);
+    check(cont.ok && sameP(cont) && JSON.stringify(cont.sv) === JSON.stringify(cont.vals), 'продолжение: предпочтения и ценности — выбранного человека', cont);
+    check(cont.ok && cont.ids?.includes('trait-40') && (cont.level === 'modest' || cont.level === null), 'продолжение: аскетичный — «Скромно» по его чертам', cont);
     check(a.rnd === 0, 'черты и предпочтения не тратят случайные числа игры', a.rnd);
     // Старое сохранение: без полей 277.2
     await pg.evaluate(() => {

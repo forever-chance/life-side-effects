@@ -85,6 +85,12 @@ function traitWhyOf2772(p,key,alt){
  for(const id of traitIds2772(p)){if(traitFx2772[id]?.[key]==null)continue;const w=traitWhy2772[alt?id+alt:id]||traitWhy2772[id];if(w)return w;}
  return '';
 }
+// Итог по чертам от фактического прироста: база дала (с обрезкой 0…100) nominal; черта хочет want. Всё, что база
+// сделала сверх номинала (другие обёртки), остаётся; итог не ниже того, с чего начали, если want ≥ 0.
+function settle2772(m0,f0,want,nominal,wantF,nominalF){
+ if(Number.isFinite(m0)&&want!==nominal){const other=s.mood-clamp(m0+nominal);s.mood=clamp(m0+want+other);}
+ if(s.clock&&Number.isFinite(f0)&&Number.isFinite(wantF)&&wantF!==nominalF){const other=s.clock.fatigue-clamp(f0+nominalF);s.clock.fatigue=clamp(f0+wantF+other);}
+}
 function sign2772(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0';}
 function addMood2772(d){if(d)s.mood=clamp(s.mood+d);}
 function addFatigue2772(d){if(d&&s.clock)s.clock.fatigue=clamp((s.clock.fatigue||0)+d);}
@@ -179,6 +185,7 @@ function normDriftOf2772(p){let m=1;for(const id of p?.character43?.ids||[])m*=n
 // ---------- Поездка ----------
 // Отдых и настроение от поездки — одна функция для итога и записи. Командировка: усталость сверху.
 function tripRecovery2772(t,base){
+ if(t.stayHome86)return {rec:base,why:''}; // «Отпуск дома» — не поездка
  if(t.business54)return {rec:base-trait2772(s,'trip.business'),why:trait2772(s,'trip.business')?traitWhyOf2772(s,'trip.business'):''};
  const c=travelComfort52[t.comfort]||travelComfort52.standard,r0=c.recovery;
  let r=r0+(t.comfort==='simple'?trait2772(s,'trip.simple'):0);
@@ -194,17 +201,20 @@ function newCountry2772(t){
 }
 travelEndMonth52=function(...args){
  const x=travel52(),t=x.lastEnd<tick2772()?x.trips.find(q=>q.status==='away'&&q.departed===tick2772()):null;
- const m0=s.mood,n0=s.log?.[0];
+ const m0=s.mood,f0=s.clock?.fatigue??0,n0=s.log?.[0];
  const out=traitsBase2772.travelEndMonth52.apply(this,args);
- try{if(t&&t.status==='completed')tripEnd2772(t,m0,n0);}catch(e){window.__err2772=String(e&&e.stack||e);console.error(e);}
+ try{if(t&&t.status==='completed')tripEnd2772(t,m0,n0,f0);}catch(e){window.__err2772=String(e&&e.stack||e);console.error(e);}
  return out;
 };
-function tripEnd2772(t,m0,n0){
+function tripEnd2772(t,m0,n0,f0){
  const st=traits2772(),tk=tick2772();
+ if(t.stayHome86)return; // «Отпуск дома» (travel86) — не поездка: ни дороги домоседа, ни «Наконец-то дома», ни ревности
  st.out=tk;
  if(!traitsOn2772())return;
  const R0=t.recovery,{rec,why}=tripRecovery2772(t,R0);
- if(rec!==R0){addFatigue2772(R0-rec);t.recovery=rec;t.rec2772={base:R0,why};}
+ // Усталость — от той, что была до возвращения (база уже вычла R0 с обрезкой у нуля: при усталости 2 домосед без
+ // этого получал +6, а трудоголик не отдыхал вовсе).
+ if(rec!==R0){if(s.clock)s.clock.fatigue=clamp((f0??s.clock.fatigue)-rec);t.recovery=rec;t.rec2772={base:R0,why};}
  // Настроение: прибавка поездки × черты (домосед ×0,6, невозмутимый ×0,8) + сверху (авантюрный +2, новая страна у
  // любознательного +2, тёплая страна зимой у любителя жары — prefs2772.js). Не больше ±4 от прежнего.
  let dm=0;
@@ -244,7 +254,8 @@ localChoice99=function(id,choice,...args){
  try{
   if(out&&q&&!q.neighborhood104&&traitsOn2772()){
    const d=localDelta2772(choice,q);
-   addMood2772(d.mood-d.base.mood);addFatigue2772(d.fatigue-d.base.fatigue);
+   // От фактического прироста базы (у настроения 98–100 прибавка обрезана): прочее, что сделала база, сохраняется.
+   settle2772(m0,f0,d.mood,d.base.mood,d.fatigue,d.base.fatigue);
    if(choice==='family'||choice==='free'||choice==='paid')traits2772().out=tick2772();
    if(choice==='family'&&trait2772(s,'meet.bond')&&living(q.family178))living(q.family178).bond=clamp((living(q.family178).bond||0)+trait2772(s,'meet.bond'));
    save();
@@ -307,7 +318,7 @@ function taskTraits2772(t,st0,m0,f0){
   let extra=trait2772(s,'meet.mood')+(homeMeet2772.has(kind)?trait2772(s,'meet.home'):trait2772(s,'meet.out'))
    +(kind==='restaurant'?trait2772(s,'meet.paid'):0)+(kind==='exhibition'?trait2772(s,'meet.art'):0);
   const base=3,mood=Math.max(0,Math.round((base+clampN2772(extra,-3,3))*trait2772(s,'people.mood')));
-  addMood2772(clampN2772(mood-base,-3,3));
+  settle2772(m0,null,base+clampN2772(mood-base,-3,3),base);
   if(p&&trait2772(s,'meet.bond'))p.bond=clamp((p.bond||0)+trait2772(s,'meet.bond'));
   if(p&&!kinOrPartner2772(p))jealousTry2772('meet:'+t.id,[p]);
   return;
@@ -321,7 +332,7 @@ function taskTraits2772(t,st0,m0,f0){
   if(!on)return;
   const base=2,extra=call?0:trait2772(s,'social.mood');
   const mood=Math.max(0,Math.round((base+clampN2772(extra,-3,3))*trait2772(s,'people.mood')));
-  addMood2772(clampN2772(mood-base,-3,3));
+  settle2772(m0,null,base+clampN2772(mood-base,-3,3),base);
   if(!call)addFatigue2772(trait2772(s,'social.tired'));
   if(!call)jealousTry2772('social:'+t.id,met);
  }
@@ -580,13 +591,13 @@ function sceneMonth2772(){
   // Свадьба — только замеченная сейчас (брак, который уже был до первой загрузки, поводом не считается).
   const wed=!!(P?.married)&&st.wed!==undefined&&st.wed!==P.id;st.wed=P?.married?P.id:null;
   const why=kid?'birth':wed?'wedding':T?.jobless!=null&&t-T.jobless<=1?'jobless':s.cash<2*cost?'cash':null;
-  if(why&&t-(st.kinds.gift??-99)>=12){ // от всей щедрой родни вместе — не чаще раза в год
-   // Безденежье бывает годами — по нему не чаще раза в 4 года; рождение, свадьба, потеря работы — раз в 2 года.
-   const gap=why==='cash'?S.gift.gapCash:S.gift.gap;
-   const givers=people.filter(p=>has2772(p,'trait-41')&&(typeof kin27==='function'&&kin27(p))&&p.age>=25&&t-(p.gift2772??-99)>=gap);
+  // От всей щедрой родни вместе — не чаще раза в год; по безденежью (оно бывает годами) — один конверт за 4 года на
+  // всех; рождение, свадьба, потеря работы — от одного человека не чаще раза в 2 года.
+  if(why&&t-(st.kinds.gift??-99)>=12&&(why!=='cash'||t-(st.kinds.giftCash??-999)>=S.gift.gapCash)){
+   const givers=people.filter(p=>has2772(p,'trait-41')&&(typeof kin27==='function'&&kin27(p))&&p.age>=25&&t-(p.gift2772??-99)>=S.gift.gap);
    const g=pickH2772(givers,'giftWho|'+t);
    if(g&&h2772('gift|'+t)<(why==='birth'||why==='wedding'?.5:.25)*sceneFreq2772()&&canScene2772('gift',g)){
-    g.gift2772=t;pushScene2772('gift',g,{why,amount:Math.round(c().cost*S.gift.months/12)});return;
+    g.gift2772=t;if(why==='cash')st.kinds.giftCash=t;pushScene2772('gift',g,{why,amount:Math.round(c().cost*S.gift.months/12)});return;
    }
   }
  }
@@ -678,7 +689,7 @@ function jealousTry2772(src,met){
 // 2. Ревнивый партнёр после поездки без него (раз в год).
 function jealousTripTry2772(t){
  const P=currentPartner(),st=traits2772(),tk=tick2772();
- if(!P||!P.cohabit||t.business54||t.solo2772||t.days<traitScene2772.jealousTrip.days||t.companion===P.id||!has2772(P,'trait-15'))return;
+ if(!P||!P.cohabit||t.stayHome86||(Array.isArray(t.party53)&&t.party53.includes(P.id))||t.business54||t.solo2772||t.days<traitScene2772.jealousTrip.days||t.companion===P.id||!has2772(P,'trait-15'))return;
  if(tk-(st.kinds.jealousTrip??-99)<traitScene2772.jealousTrip.gap||!canScene2772('jealousTrip',P))return;
  st.jealous.push(tk);
  pushScene2772('jealousTrip',P);
@@ -890,10 +901,12 @@ const scenes2772={
   const trip=travel52().trips.find(x=>x.id===q.tripId);
   if(!trip||!['planned','requested','approved'].includes(trip.status)||trip.companion!==p.id)return null;
   const X=trip.days>=14?T.days[1]:trip.days>=7?T.days[0]:T.days[2];
-  const canShort=trip.days>4&&trip.status==='planned';
+  // Короче — ближайшая допустимая длительность от трёх дней (travelDays52: дома 3, в соседней стране 3, далеко — 7).
+  let short=null;try{short=travelDays52(trip.country).filter(d=>d>=3&&d<trip.days).sort((a,b)=>a-b)[0]??null;}catch(e){short=null;}
+  const canShort=short!=null&&trip.status==='planned';
   return {title:fill2772(T.title,{p}),text:fill2772(T.text,{p,X}),opts:[
-   {label:T.opts[0],hint:canShort?fill2772(T.short,{X:'4'}):trip.status!=='planned'?'Отпуск уже запрошен':'Поездка и так короткая',disabled:!canShort,extra:{disabled:!canShort},fn:()=>{
-    if(!canShort)return;trip.days=4;tripQuote2772(trip);
+   {label:T.opts[0],hint:canShort?fill2772(T.short,{X:short}):trip.status!=='planned'?'Отпуск уже запрошен':'Поездка и так короткая',disabled:!canShort,extra:{disabled:!canShort},fn:()=>{
+    if(!canShort)return;trip.days=short;tripQuote2772(trip);
    }},
    {label:fill2772(T.opts[1]),hint:'Без попутчика',fn:()=>{solo2772(trip);trip.solo2772=1;}},
    {label:T.opts[2],hint:'Поездка отменится · напряжение −1 · настроение −1',fn:()=>{cancelTravel52(trip.id,traitLines2772.tripHome);rel(p,{strain:-1});addMood2772(-1);}}
@@ -908,8 +921,8 @@ function solo2772(trip){trip.companion=null;trip.people=1;tripQuote2772(trip);}
 // ---------- Долг щедрому родственнику («Ожидают ответа») ----------
 function loans2772(){
  const st=s?.traits2772;if(!st?.loans)return [];
- for(const l of st.loans)if(l.status==='open'&&!living(l.pid))l.status='forgiven';
- return st.loans.filter(l=>l.status==='open'&&tick2772()>=l.due);
+ // Только чтение (зовёт отрисовка «Ожидают ответа»): «прощён» после смерти человека ставит месяц (prefsMonth2772).
+ return st.loans.filter(l=>l.status==='open'&&tick2772()>=l.due&&living(l.pid));
 }
 function loanAmount2772(l){return typeof localAmount16==='function'&&l.cc&&l.cc!==s.country?localAmount16(l.amount,l.cc):l.amount;}
 function loanItem2772(l){
@@ -1190,12 +1203,29 @@ start=function(...args){
 // Продолжение жизни: настройка переходит (как темп); перенесённые люди уже знакомы — их черты открыты.
 if(traitsBase2772.transformLife274){
  transformLife274=function(F,O,...rest){
+  // Снимок выбранного человека — до базы (она переписывает его id и поля).
+  let snap=null;
+  try{
+   const R=rest[0],cp=v=>v==null?v:JSON.parse(JSON.stringify(v));
+   // Зерно (h2752 → visualHash49) — у прежней жизни: считаем при s = O, как это видели в его карточке.
+   if(R&&typeof R==='object'&&s&&O){const sv=s;s=O;try{snap={prefs:typeof prefs2772==='function'?cp(prefs2772(R)):null,bent:typeof habitBent2772==='function'?cp(habitBent2772(R)):null,values:values2772(R).slice()};}finally{s=sv;}}
+  }catch(e){snap=null;}
   const out=traitsBase2772.transformLife274.call(this,F,O,...rest);
   try{
    if(F&&F===s){
-    traits2772();
+    const st=traits2772(),t=tick2772();
     if(O?.traits2772?.on===false)s.traits2772.on=false;
     for(const p of s.people||[])if(p&&p.traitsOpen2772==null)p.traitsOpen2772=1;
+    // Мягкий вход — от месяца продолжения (start() завёл состояние на тике новой жизни, а часы теперь прежние).
+    st.since=t;st.out=t;st.scenes=[];st.last={};st.kinds={};st.jealous=[];st.bg={};st.alive=null;st.city=null;st.cc=null;delete st.prefs;
+    // Предпочтения, склонность и ценности — выбранного человека (какими их видели в его карточке), а не по зерну героя.
+    if(snap){
+     if(snap.prefs){delete snap.prefs.kidsDone;delete snap.prefs.kidsRegret;s.prefs2772=snap.prefs;}
+     if(snap.bent)s.habitBent2772=snap.bent;
+     if(snap.values?.length)s.values2772=snap.values;
+    }
+    // «Аскетичный → Скромно» — по чертам выбранного человека (start() решал по чертам случайной новой жизни).
+    if(typeof life282==='function'){const L=life282();if(L&&['usual','modest'].includes(L.level))L.level=has2772(s,'trait-40')?'modest':'usual';}
    }
   }catch(e){console.error(e);}
   return out;
