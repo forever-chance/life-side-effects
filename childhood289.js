@@ -627,8 +627,9 @@ function runMonth289(st,t){
  // Каминг-аут при строгих и консервативных родителях — повод сам по себе.
  if(['gay','bi'].includes(s.orientation)&&st.out==null){
   const P=home.find(p=>parentType289(p)==='strict'&&(has289(p,'trait-37')||has289(p,'trait-08')||normStrict289.has(p.country||cc289())));
-  if(P&&h289('out|'+t)<child289Cfg.run.comingOut){
-   st.out=t;addTension289(P,30);st.runLast=t;
+  // В странах строгой нормы подростки чаще молчат о себе: каминг-аут вдвое реже.
+  if(P&&h289('out|'+t)<child289Cfg.run.comingOut*(normStrict289.has(cc289())?.5:1)){
+   st.out=t;addTension289(P,30);st.runLast=t;st.st.why??={};st.st.why.out=(st.st.why.out||0)+1;
    s.pending.push({type:'run289',personId:P.id,why:'out',thrown:h289('outThrown|'+t)<.5,t});
    return true;
   }
@@ -640,7 +641,7 @@ function runMonth289(st,t){
  const step=st.step&&st.step.parent===P.id&&t-st.step.t<12;
  const why=step?'step':st.found&&st.found.pid===P.id&&t-st.found.t<6?'company':tension289(P)>=80?'ultimatum':'conflict';
  s.pending.push({type:'run289',personId:P.id,why,thrown:h289('thrown|'+t)<thrownShare289(P),t});
- st.runLast=t;
+ st.runLast=t;st.st.why??={};st.st.why[why]=(st.st.why[why]||0)+1;
  return true;
 }
 const runText289={conflict:['run-01','run-02'],out:['run-03','run-04'],preg:['run-05','run-06'],step:['run-07','run-08'],

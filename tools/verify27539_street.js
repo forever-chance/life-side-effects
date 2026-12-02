@@ -75,7 +75,7 @@ const TAKE = 'Забрать к себе, пока ищут хозяина';
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27539.js');
       check(i > order.indexOf('prefs2772.js') && i > order.indexOf('thoughts2771.js') && i > order.indexOf('gate277b.js') && i > order.indexOf('pet-family79.js') && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes2754\d(-data)?|[a-z]+(2[89]\d\d*|2754[5-9]\d*)(-[a-z]+)?)\.js$/.test(f)) /* 289: и файлы сборок новее */ /* 275.42: за ним — только точечные 2754x */, '0. fixes27539.js — после pet-family79, шлюза, мыслей и характера, перед bootstrap61.js (за ним только fixes2754x)');
-      check(/fixes27539\.js\?v=275\.39/.test(INDEX_RAW) && /pet-family79\.js\?v=275\.39/.test(INDEX_RAW) && /director277-data\.js\?v=275\.(39|4\d)/ /* 275.44: и новее */.test(INDEX_RAW), '0. index.html: ?v=275.39 у fixes27539, pet-family79, director277-data');
+      check(/fixes27539\.js\?v=275\.39/.test(INDEX_RAW) && /pet-family79\.js\?v=275\.39/.test(INDEX_RAW) && /director277-data\.js\?v=(275\.(39|4\d)|2[89]\d)/ /* 275.44: и новее; 289 — тоже */.test(INDEX_RAW), '0. index.html: ?v=275.39 у fixes27539, pet-family79, director277-data');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27539.js') && !/\s/.test(assets.trim()) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27539.js, одна строка, по алфавиту');
       const lb = ['fixes27539.js', 'pet-family79.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));

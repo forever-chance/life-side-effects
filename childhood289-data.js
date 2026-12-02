@@ -89,7 +89,7 @@ const child289Cfg={
  habit:{teenWindow:9,decayAfter:9},                 // проба ≠ привычка: повтор в пределах 9 мес. (у взрослого — 4) +1
  found:{base:.3,sick:.6,smell:.45,school:1,regular:.08},
  tension:{hi:60,long:3,decay:2,max:100},
- run:{base:.035,cap:.25,again:6,stayMonths:3,comingOut:.012},
+ run:{base:.035,cap:.25,again:6,stayMonths:3,comingOut:.008},
  preg:{k:3,contraception:.3,late:1,auto:20},
  kid:{drink:.6,smoke:.5,school:.2,preg:1.5,gap:6},
  recon:{chance:.15}
