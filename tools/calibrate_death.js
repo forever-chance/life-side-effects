@@ -17,6 +17,8 @@
 //                  перегруженный (нехватка 15–35 ч в неделю годами); overrest — с «Восстановить силы» до 65.
 // DEATH:  off — смерть только в 100 (снять траекторию здоровья);
 //         old — как было до 258 (только после 75); new — mortality258.js, как в игре.
+// TRAITS — 277.2: черты героя. TRAITS=off — «Характер: только подписи» (черты и предпочтения ни на что не влияют),
+//         TRAITS=trait-45,trait-31 — у каждого героя ровно эти черты (без TRAITS — по зерну, как в игре).
 // RNG=1 — 276: одни и те же случайные числа в игре (Math.random от SEED и номера жизни, часы игры в реальном времени
 //         остановлены, Date.now — счётчик): две сборки сравниваются на одних и тех же жизнях, пока их пути не разошлись.
 const fs = require('fs'), path = require('path');
@@ -27,6 +29,7 @@ const [OUT = 'trajectories.jsonl', N = '4', MAX_AGE = '100', POLICY = 'random', 
 const HARNESS = fs.readFileSync(path.join(__dirname, 'harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(');
 const NEW_DEATH = 'mortality258()||s.age>=100';
 const RNG = process.env.RNG === '1';
+const TRAITS = process.env.TRAITS || '';
 const CREATIVE_TRACK = 'finearts';
 const OLD_DEATH = 's.age>75&&chance(Math.min(.8,(s.age-74)*.018+(100-s.health)*.002))||s.age>=100';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -113,13 +116,14 @@ const WORKER = `(()=>{if(s.dead||s.age<18)return;const run=typeof forceRun276===
 async function life(browser, idx, cfg) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await serve(ctx);
+  if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
   if (RNG) await ctx.addInitScript(seed => { let x = seed >>> 0 || 1; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     let t = 1764000000000; Date.now = () => t++; const si = window.setInterval; window.setInterval = (f, ms, ...r) => ms === 250 ? 0 : si(f, ms, ...r); }, (+SEED * 7919 + idx * 104729) >>> 0);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));
   const t0 = Date.now();
-  const res = { idx, cfg, policy: POLICY, death: DEATH, seed: +SEED, years: [] };
+  const res = { idx, cfg, policy: POLICY, death: DEATH, seed: +SEED, traits: TRAITS || null, years: [] };
   try {
     await pg.goto('http://game.local/index.html', { waitUntil: 'load' });
     await pg.waitForFunction("typeof start==='function' && document.querySelector('#country')");

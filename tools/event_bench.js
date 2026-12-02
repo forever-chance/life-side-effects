@@ -8,6 +8,8 @@
 //   BASE=1 — без director277*.js, gate277b.js и thoughts2771*.js (как до 277); класс записи стенд и тогда берёт из director277-data.js.
 //   NOGATE=1 — без gate277b.js (как 277m: записи режиссёра есть, шлюза нет). TEMPO=rare|normal|frequent («спокойно»,
 //   «обычно», «насыщенно»; по умолчанию normal), FATE=low — «Удары судьбы · пониже».
+//   TRAITS=off — 277.2: «Характер: только подписи» (черты и предпочтения ни на что не влияют, сцен от черт нет);
+//   TRAITS=trait-45,trait-31 — у каждого героя ровно эти черты; без TRAITS — по зерну, как в игре.
 //
 // Как считается (на самом внешнем слое, поверх игры):
 //   запись «Истории» — вызов log(), после которого в s.log появилась запись; класс — recordClass277 по заголовку,
@@ -22,6 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 const N = process.argv[2] || '3', MAX_AGE = process.argv[3] || process.env.AGE || '70', SEED = process.argv[4] || process.env.SEED || '7';
 const POLICY = process.env.POLICY || 'random', BASE = process.env.BASE === '1', PAR = +(process.env.PAR || 2);
 const NOGATE = BASE || process.env.NOGATE === '1', TEMPO = process.env.TEMPO || 'normal', FATE = process.env.FATE || 'normal';
+const TRAITS = process.env.TRAITS || '';
 const COUNTRIES = (process.env.COUNTRIES || 'es,ru,br,tr,jp,de,no,nl,it').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
@@ -119,7 +122,7 @@ function serve(ctx) {
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(file);
     if (rel === 'offline-game.js') body = Buffer.from('');
-    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b|thoughts2771(-data)?)\.js[^"]*"><\/script>/g, ''));
+    if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="(director277(-data)?|gate277b|thoughts2771(-data)?|traits2772(-data|-win)?|prefs2772)\.js[^"]*"><\/script>/g, ''));
     if (rel === 'index.html' && NOGATE) body = Buffer.from(body.toString('utf8').replace(/<script src="gate277b\.js[^"]*"><\/script>/g, ''));
     route.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
   });
@@ -136,10 +139,11 @@ async function life(browser, idx) {
   await serve(ctx);
   await ctx.addInitScript(seed => { let x = seed >>> 0 || 1; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     let t = 1764000000000; Date.now = () => t++; const si = window.setInterval; window.setInterval = (f, ms, ...q) => ms === 250 ? 0 : si(f, ms, ...q); }, (+SEED * 7919 + idx * 104729) >>> 0);
+  if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));
-  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE, nogate: NOGATE, tempo: TEMPO, fate: FATE };
+  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE, nogate: NOGATE, tempo: TEMPO, fate: FATE, traits: TRAITS || null };
   try {
     await pg.goto('http://game.local/index.html', { waitUntil: 'load' });
     await pg.waitForFunction("typeof start==='function' && document.querySelector('#country')");
@@ -233,7 +237,7 @@ function report(L) {
   }
   const AY = adult.years || 1;
   const out = [];
-  out.push(`Жизней: ${L.length} (${L.map(r => r.cfg.country + ':' + (r.end?.age ?? '?') + (r.end?.dead ? '†' : '')).join(' ')}), взрослых лет: ${adult.years}${L[0]?.base ? ' · BASE (без 277)' : L[0]?.nogate ? ' · без шлюза 277b' : ''} · ${L[0]?.policy} · темп ${L[0]?.tempo || 'normal'}${L[0]?.fate === 'low' ? ' · удары пониже' : ''}`);
+  out.push(`Жизней: ${L.length} (${L.map(r => r.cfg.country + ':' + (r.end?.age ?? '?') + (r.end?.dead ? '†' : '')).join(' ')}), взрослых лет: ${adult.years}${L[0]?.base ? ' · BASE (без 277)' : L[0]?.nogate ? ' · без шлюза 277b' : ''} · ${L[0]?.policy} · темп ${L[0]?.tempo || 'normal'}${L[0]?.fate === 'low' ? ' · удары пониже' : ''}${L[0]?.traits ? ' · черты ' + L[0].traits : ''}`);
   out.push(`Записи событий в год (взрослые): ${JSON.stringify(q(adult.ev))}; лет больше 12: ${(100 * adult.over12 / AY).toFixed(0)}%`);
   out.push(`Зарисовки в год (взрослые): ${JSON.stringify(q(adult.sk))}; детство: ${JSON.stringify(q(child.sk))}`);
   out.push(`Сводки в год: ${JSON.stringify(q(adult.sum))}; не записано (рутина, лимиты): ${JSON.stringify(q(adult.drop))}`);

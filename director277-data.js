@@ -35,7 +35,14 @@ const pendingClass277={
  /* 277b: сюжет (lifeStory) — продолжение вашего выбора, без окна сюжет застревает: ответ; petNews260 — смерть вашего
     питомца у другого человека: обязательное */
  lifeStory:'answer',street79:'ordinary',petNews260:'must',petCondolence260:'ordinary',habit78:'ordinary',
- clubProposal86:'ordinary'
+ clubProposal86:'ordinary',
+ /* 277.2 «Характер» (traits2772.js): сцены от черт близких — каждая свой вид окна с personId. Ревнивый партнёр, тревожная
+    мама, злопамятный друг, домосед перед вашей поездкой, разговор о детях — ответ (последствие вашего выбора или
+    состояния); эгоист и уход за родителем, импульсивная покупка, консервативный родитель — важное; подарок, коллега,
+    партнёр-трудоголик, друг передумал, «собака или кошка» — обычное */
+ jealous2772:'answer',jealousTrip2772:'answer',worry2772:'answer',grudge2772:'answer',homebody2772:'answer',kidsTalk2772:'answer',
+ egoSibling2772:'important',impulse2772:'important',conservative2772:'important',
+ gift2772:'ordinary',rival2772:'ordinary',workaholic2772:'ordinary',fickle2772:'ordinary',petPair2772:'ordinary'
 };
 const pendingHeavy277=new Set(['staffLeave266','landlord266','competitor266']);
 
@@ -56,6 +63,7 @@ const noticeClass277={
  /* 275.32: «Важные изменения» (changes68: переезд, работа, ребёнок в семье) — пункт, а не пауза (fixes27532.js): сводка
     того, что уже случилось, без последствия по сроку; не прячется (не в hideable277) и время не останавливает */
  changes68:'ordinary',
+ loan2772:'answer', /* 277.2: вернуть деньги, взятые у щедрого родственника с условием вернуть, — срок год */
  thought2771:'thought' /* 277.1: мысль героя — пункт «Ожидают ответа», время не останавливает, шлюз её не прячет */
 };
 const noticeHeavy277=new Set(['incident56','justice91','enterpriseRent239']);
@@ -92,7 +100,9 @@ const freqTable277={
     событий дела, но без места в бюджете важных и без тихого года (время не останавливают, вам не приходят) */
  manager277c:{tempo:true},
  /* 277.1: мысли — темп множит шанс месяца (thought277.chance); соблазн в тяжёлый месяц и «это уже привычка» темп не учащает */
- thought2771:{tempo:true,quiet:false}
+ thought2771:{tempo:true,quiet:false},
+ /* 277.2: сцены от черт близких — темп и тихий год как у каталога; лимиты самих сцен — traitScene2772 */
+ traits2772:{tempo:true,quiet:true}
 };
 // Тяжёлые события своего дела (business-events254-data.js, поле kind): проблемы, а не возможности.
 const heavyKinds254_277=new Set(['competition','damage','inspection','payment','liquidity','rent']);
@@ -232,6 +242,8 @@ const recordRules277=[
  ['sketch',{fn:['smallMoment59','lifeNote105','petEpisode81','petMonth','fitnessNotes259']}],
  ['sketch',{g:['Маленькое событие','Новости близких']}],
  ['sketch',{g:'Детство',t:['Собственное «…»','Вопрос без конца']}],
+ /* 277.2: зарисовки от черт (заботливый близкий, «Прорвёмся», «Наконец-то дома») */
+ ['sketch',{g:'Характер'}],
  // тяжёлое и важное по смыслу; сюжеты (stories) — обычное
  ['important',{g:['Происшествие','Правосудие'],major:true}],
  ['ordinary',{g:'История'}],

@@ -102,6 +102,8 @@ async function life(pg, country = 'nl') {
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     T.clean(); s.age = 30; s.cash = 1e7; s.skill = 60; s.illness = null; s.health = 85; s.clock.fatigue = 15;
+    /* 277.2: черты героя (по зерну жизни, разные от запуска к запуску) двигают усталость, отдых и напряжение — здесь
+       проверяется механика недели 276 без них: «Характер · только подписи» */ if (s.traits2772) s.traits2772.on = false;
     s.clock.tasks = s.clock.tasks.filter(t => t.kind === 'queuedAction');
     // Город, где есть бакалавриат: иначе T.study() попадает в программу другого города, и учёба не идёт (и окна нет).
     const bp = programs16.find(p => p.country === s.country && p.level === 'bachelor');
