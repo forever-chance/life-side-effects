@@ -74,7 +74,7 @@ function st283(){
 }
 // Старое сохранение, продолжение жизни: стаж и средняя — оценка, годы жизни в стране — по истории проживания.
 function init283(){
- const now=s.clock.ticks,ageM=heroAgeM283(),adultM=Math.max(0,ageM-216),st={v:1,rec:{},res:{},wt:[],care:{},job:null,claim:null,ret:null,widow:null,pt:null,est:false,since:now,tick:null};
+ const now=s.clock.ticks,ageM=heroAgeM283(),adultM=Math.max(0,ageM-216),st={v:1,rec:{},res:{},wt:[],care:{},job:null,claim:null,ret:null,widow:null,pt:null,est:false,estY:null,since:now,tick:null};
  // Годы жизни в стране с 18 лет: по истории проживания (path16().residenceHistory), иначе — нынешняя страна.
  const from18=now-adultM,share={};
  try{
@@ -97,7 +97,7 @@ function init283(){
   const x=sal?Math.max(.3,Math.min(4,sal/Math.max(1,wage283(s.country)))):.8;
   if(months>0){
    for(const [cc,m] of Object.entries(share)){const k=Math.round(months*m/Math.max(1,known));if(k>0)st.rec[cc]={m:k,p:k,x:k*x};}
-   st.est=true;
+   st.est=true;st.estY=s.year;
   }
  }
  if(s.job&&s.age>=18){
@@ -326,8 +326,8 @@ function claimText283(c){
   const r=Array.isArray(c.rate)?c.rate[0]:c.rate,capped=c.cap!=null&&r*c.sal/12>c.cap*W+.5;
   parts.push(Math.round(r*100)+'% прежней зарплаты'+(capped?', но не больше потолка':''));
   if(Array.isArray(c.rate))parts.push('с '+(c.rate[2]+1)+'-го месяца — '+Math.round(c.rate[1]*100)+'%');
- }else if(Array.isArray(c.flat))parts.push('потом — '+money(c.flat[1]*W));
- let text=parts[0]+': '+parts.slice(1).join(', ')+'.';
+ }else if(Array.isArray(c.flat))parts[0]+=', с '+(c.flat[2]+1)+'-го месяца — '+money(c.flat[1]*W);
+ let text=parts.length>1?parts[0]+': '+parts.slice(1).join(', ')+'.':parts[0]+'.';
  if(c.wait)text+=' Первые '+c.wait+' мес. — без пособия: вы ушли сами.';
  return text;
 }
@@ -337,6 +337,8 @@ function assistLine283(lead='Дальше'){
  if(!tb||!(tb.assist>=.08))return 'Социальной помощи '+inCountry27536(s.country)+' почти нет — остаются накопления и помощь близких.';
  return lead+' — социальная помощь: до '+money(tb.assist*cost283(s.country)/12)+' в месяц, пока на счёте меньше полугода расходов'+(tb.aMin>18?' ('+ageText283(tb.aMin)+')':'')+'.';
 }
+// Стаж до начала учёта (старое сохранение, продолжение жизни) — оценка; год — тот, с которого стаж считается по месяцам.
+function estText283(st){return 'Стаж до '+(st.estY||s.year)+' года посчитан приблизительно, по прежней работе.';}
 function pensionText283(c){
  const st=st283(),parts=[];
  parts.push(money(c.amount)+' в месяц.');
@@ -346,7 +348,7 @@ function pensionText283(c){
  if(c.cut>0)parts.push('Досрочно: пенсия меньше на '+Math.round(c.cut*100)+'% навсегда.');
  const abroad=c.parts.filter(p=>p.cc!==s.country&&p.amount>=.5);
  if(abroad.length)parts.push('Из неё за работу в других странах — '+money(abroad.reduce((n,p)=>n+p.amount,0))+'.');
- if(st?.est)parts.push('Стаж до сборки 283 посчитан приблизительно, по прежней работе.');
+ if(st?.est)parts.push(estText283(st));
  return parts.join(' ');
 }
 // В начале месяца — до расчёта: назначить пенсию, пособие и вдовью пенсию, которые уже действуют (их суммы считают
@@ -453,7 +455,7 @@ function benLines283(L){
   const b=ben283(),i=L.inc.findIndex(l=>l.id==='own');
   if(!paidJob283()&&i>=0){
    const list=[];
-   if(b.pension>=.5){const c=b.calc;list.push({label:'Пенсия',v:b.pension,kind283:'pension',note:c?.cut>0?'досрочная: −'+Math.round(c.cut*100)+'%':c&&c.legacy>=c.contrib&&c.legacy>=c.floor&&c.legacy>0?'как до обновления':c&&c.floor>c.contrib*(1-c.cut)?'минимальная':''});}
+   if(b.pension>=.5){const c=b.calc;list.push({label:'Пенсия',v:b.pension,kind283:'pension',note:c?.cut>0?'досрочная: −'+Math.round(c.cut*100)+'%':c&&c.legacy>=c.contrib&&c.legacy>=c.floor&&c.legacy>0?'прежняя сумма':c&&c.floor>c.contrib*(1-c.cut)?'минимальная':''});}
    if(b.ub>=.5)list.push({label:'Пособие по безработице',v:b.ub,kind283:'ub',note:b.claim?untilMonth273(claimEnd283(b.claim)):''});
    if(b.assist>=.5)list.push({label:'Социальная помощь',v:b.assist,kind283:'assist',note:'пока на счёте меньше полугода расходов'});
    const ids=['own','ub283','assist283'];
@@ -628,7 +630,7 @@ function pensionMenu283(){
   lines.push('Пенсия '+inCountry27536(s.country)+' — '+ageText283(ra)+(sexDiff283()?(s.gender==='f'?' (для женщин)':' (для мужчин)'):'')+'.'+(s.job?' Если работать дальше, работа сама закончится '+ageText283(workEndAge283()).replace(/^с /,'в ').replace(/ года( и|$)/,' год$1')+'.':''));
   lines.push(c.amount>=.5?'По нынешнему стажу — около '+money(c.amount)+' в месяц: стаж '+yearsWord283(c.months)+' из '+Math.round(c.full)+' для полной пенсии, средний заработок — '+xWord283(c.x)+'.'+(c.floor>=c.contrib&&c.floor>0?' Это минимальная пенсия.':''):'По нынешнему стажу пенсии пока нет'+(table283(s.country)?.need?': нужно '+years(Math.ceil(bySex283(table283(s.country).need)))+' стажа, у вас '+yearsWord283(c.months):'')+'.');
   lines.push(e?'Досрочно — '+(e.age>0?ageText283(e.age):'в любом возрасте')+(e.years>0?' при стаже '+years(Math.ceil(e.years)):'')+(e.cut>0?', пенсия меньше на '+(Math.round(e.cut*1000)/10).toLocaleString('ru-RU')+'% за каждый год раньше — навсегда':', без снижения')+'.':'Досрочного выхода нет.');
-  if(st.est)lines.push('Стаж до сборки 283 посчитан приблизительно, по прежней работе.');
+  if(st.est)lines.push(estText283(st));
  }
  if(b.ub>=.5)lines.push('Пособие по безработице — '+claimText283(b.claim));
  else if(!retired283())lines.push(ubRule283());
@@ -689,7 +691,7 @@ function npcCareer283(st,R){
  if(!st.est&&(x0>0||pr>0)){
   const m=Math.max(0,Math.round((Math.min(heroAgeM283(),workEndM283())-264)*.85));
   const x=Math.max(.3,Math.min(4,x0>0?x0:pr/.38));
-  if(m>0){st.rec[s.country]={m,p:m,x:m*x};st.est=true;}
+  if(m>0){st.rec[s.country]={m,p:m,x:m*x};st.est=true;st.estY=s.year;}
  }
  if(pr>0&&!s.job&&!st.ret&&ageReached283())st.ret={tick:s.clock.ticks,cut:0,old:true,legacy:{amt:wage283(s.country)*pr/12,cc:s.country}};
 }
