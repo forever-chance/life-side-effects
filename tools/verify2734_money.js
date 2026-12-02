@@ -28,7 +28,20 @@ const note = t => console.log('     ' + t);
 
 async function page(browser, { viewport = PHONE, base = BASE, raw = null, country = 'ru', seed = 2734, startAge = '18' } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+  await ctx.addInitScript(seed => {
+    const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    Math.random = gen(seed);
+    // 275.44: детерминизм (как verify27514): таймеры страницы срабатывают между evaluate в разное время. Пока работает их обработчик, случайные
+    // числа берутся из отдельного потока — основной поток (жизнь и сценарии теста) от таймеров не зависит.
+    const side = gen(seed ^ 0x5bd1e995);
+    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
+    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function') window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; }
+    // То же для обработчиков событий (загрузка картинок, анимации): addEventListener и свойства on….
+    const add = EventTarget.prototype.addEventListener, map = new WeakMap();
+    EventTarget.prototype.addEventListener = function (type, f, ...rest) { if (typeof f !== 'function') return add.call(this, type, f, ...rest); let w = map.get(f); if (!w) { w = wrap(f); map.set(f, w); } return add.call(this, type, w, ...rest); };
+    const rem = EventTarget.prototype.removeEventListener; EventTarget.prototype.removeEventListener = function (type, f, ...rest) { return rem.call(this, type, map.get(f) || f, ...rest); };
+    for (const P of [HTMLElement.prototype, Window.prototype, Document.prototype]) for (const k of ['onload', 'onerror', 'onanimationend', 'ontransitionend']) { const d = Object.getOwnPropertyDescriptor(P, k); if (d?.set) Object.defineProperty(P, k, { ...d, set(f) { d.set.call(this, wrap(f)); } }); }
+  }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -61,6 +74,8 @@ async function page(browser, { viewport = PHONE, base = BASE, raw = null, countr
 
 // Помощники внутри страницы.
 function helpers() {
+  // 275.44: «привычка сама» (277.1) — случайная трата месяца, «Остаётся» её не видит: на время сценариев её нет (как verify283).
+  if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
   // Подпись — текст самой кнопки без подсказок <small>. Кнопка «Не хватает» — не вариант окна, у неё своя подпись.
   // Если на экране подпись сказана словами (код страны у счёта), прежняя подпись варианта — в data-label2734.
   window.__shown = b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();

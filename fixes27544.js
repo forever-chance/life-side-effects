@@ -263,7 +263,7 @@ function ubShort27544(){
  const value=u.flat!=null?money((Array.isArray(u.flat)?u.flat[0]:u.flat)*W)+'/мес.':Math.round((Array.isArray(u.rate)?u.rate[0]:u.rate)*100)+'% зарплаты'+(u.cap!=null?', до '+money(u.cap*W)+'/мес.':'');
  const d=u.dur,max=typeof d==='number'?d:d.steps?d.steps.at(-1)[1]:d.max;
  const q=u.quit;
- const note=[(typeof d==='number'?d:'до '+max)+' мес.','если за последние '+u.need[1]+' мес. работали не меньше '+u.need[0],
+ const note=[(typeof d==='number'?d:'до '+max)+' мес.','если за последние '+u.need[1]+' мес. работали не меньше '+u.need[0]+' мес.' /* 275.44: «12 мес.» */,
   !q?'тому, кто ушёл сам, — нет':q.rate!=null?'ушедшему самому — меньше и короче':q.wait?'ушедшему самому — через '+q.wait+' мес.':'и тому, кто ушёл сам'].join(' · ');
  return {value,note};
 }
@@ -271,13 +271,15 @@ function pensionCard27544(){
  const st=st283(),b=ben283(),c={rows:[],need:[],more:[],main:[/^Выйти на пенсию( · |$)/],foot:[/^Назад к финансам$/],text:false};
  const ret=retired283();
  if(ret){
+  /* 275.44 (по проверке): у пенсионера главной кнопки нет — без статуса windows273 счёл окно тупиком и рисовал старое */
+  c.status={text:'Вы на пенсии',tone:'ok'};
   const p=pensionCalc283();
-  c.rows.push({label:'Пенсия',value:p.amount>=.5?money(p.amount)+'/мес.':'нет',note:p.amount>=.5?(p.cut>0?'досрочная: −'+Math.round(p.cut*100)+'% навсегда':p.legacy>=p.contrib&&p.legacy>=p.floor&&p.legacy>0?'прежняя сумма':p.floor>p.contrib*(1-p.cut)?'минимальная':'')+(paidJob283()?(p.cut>0||p.floor>p.contrib?' · ':'')+'пока работаете, не приходит':''):'стажа не хватило'});
+  c.rows.push({label:'Пенсия',value:p.amount>=.5?money(p.amount)+'/мес.':'нет',note:p.amount>=.5?(p.cut>0?'досрочная: −'+Math.round(p.cut*100)+'% навсегда':p.legacy>=p.contrib&&p.legacy>=p.floor&&p.legacy>0?'прежняя сумма':p.floor>p.net?'минимальная':'')+(paidJob283()?(p.cut>0||p.floor>p.contrib?' · ':'')+'пока работаете, не приходит':''):'стажа не хватило'});
   c.rows.push({label:'Стаж',value:yearsWord283(p.months),note:p.full?'для полной — '+years(Math.round(p.full)):''});
  }else{
   const ra=heroRetire283(),p=pensionCalc283({early:false}),e=earlyRule283();
   c.rows.push({label:'Пенсия',value:ageText283(ra)+(sexDiff283()?(s.gender==='f'?' (для женщин)':' (для мужчин)'):''),
-   note:p.amount>=.5?'по нынешнему стажу ≈ '+money(p.amount)+'/мес.'+(p.floor>=p.contrib*(1-p.cut)&&p.floor>0?' · минимальная':''):'по нынешнему стажу пока нет'});
+   note:p.amount>=.5?'по нынешнему стажу ≈ '+money(p.amount)+'/мес.'+(p.floor>=p.net&&p.floor>0?' · минимальная':''):'по нынешнему стажу пока нет'});
   c.rows.push({label:'Стаж',value:yearsWord283(p.months),note:p.full?(p.months>=p.full*12?'для полной хватает '+years(Math.round(p.full)):'для полной — '+years(Math.round(p.full))):''});
   c.rows.push({label:'Досрочно',value:e?(e.age>0?ageText283(e.age):'в любом возрасте'):'нельзя',
    note:e?[e.years>0?'при стаже '+years(Math.ceil(e.years)):'',e.cut>0?'−'+(Math.round(e.cut*1000)/10).toLocaleString('ru-RU')+'% за каждый год раньше, навсегда':'без снижения'].filter(Boolean).join(' · '):''});
