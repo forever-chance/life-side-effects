@@ -1,10 +1,10 @@
 // Проверки сборки 275.40 (fixes27540.js): у четырёх портретов серий 162–164 «10–15 лет» нарисована взрослым мужчиной (усы, серьга,
-// щетина) — на 10–15 лет им показывается своя детская стадия без усов, а не «10–15».
+// щетина) — на 10–15 лет им показывается своя детская стадия без усов (у Филипа — «10–15» донора с той же внешностью), а не «10–15».
 //   node tools/verify27540_portraits.js        BASE=1 — без fixes27540.js (видно, что ловит прежнее поведение 275.38)
 //   SHOTS=папка — снимки карточки сына 12 лет (SHOTS_TAG=before|after, по умолчанию по режиму)
 // Что проверяется:
 // • таблица portraitTeens27540: только портреты каталога, стадии есть в каталоге и это baby/toddler/child (не teen и не взрослые);
-// • Филип-случай: no-164-10, 12 лет → «3–5» (без усов), а не «10–15»; то же для остальных строк таблицы на 10–15 лет;
+// • Филип-случай: no-164-10, 12 лет → «10–15» донора той же внешности (подмена по образцу 275.38); остальные строки — своя «3–5»;
 // • портрет без строки на 10–15 лет — по-прежнему «10–15», все возрасты 0–9 и 16+ у всех портретов — как до 275.40;
 // • подростку 10–15 лет никогда не отдаётся картинка стадии «16–39» и старше (у любого портрета каталога, с подменой 275.38 тоже);
 // • выбор стабилен и не тратит случайные числа игры (Math.random на время проверки бросает ошибку);
@@ -50,22 +50,26 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
   if (!BASE) {
     const t = await pg.evaluate(() => {
       const rnd = Math.random; Math.random = () => { throw new Error('random'); };
-      const out = { ids: Object.keys(portraitTeens27540), badId: [], badMode: [], filip: null, other: [], below10: [], above15: [], adultFile: [], unstable: [], total: portraitCatalog33.length, teenSame: 0 };
+      const out = { variety: 0, pool: 0, stable: false, sameKid: false, skipIn: [], ids: Object.keys(portraitTeens27540), badId: [], badMode: [], filip: null, other: [], below10: [], above15: [], adultFile: [], unstable: [], total: portraitCatalog33.length, teenSame: 0 };
       try {
         const byId = Object.fromEntries(portraitCatalog33.map(a => [a.id, a]));
         const adultFiles = new Set(); for (const a of portraitCatalog33) for (const st of ['adult', 'mature', 'senior']) adultFiles.add(a.ages[st]);
         for (const [id, mode] of Object.entries(portraitTeens27540)) {
           const a = byId[id]; if (!a) { out.badId.push(id); continue; }
-          if (!['baby', 'toddler', 'child'].includes(mode) || !a.ages[mode]) out.badMode.push([id, mode]);
+          if (mode !== 'o' && (!['baby', 'toddler', 'child'].includes(mode) || !a.ages[mode])) out.badMode.push([id, mode]);
         }
         const f = byId['portrait-no-164-10'];
-        out.filip = [12, 10, 15].map(age => portraitImage34({ id: 'f', age }, f) === f.ages.toddler && f.ages.toddler !== f.ages.teen);
+        const skip = portraitDonorSkip27538.concat(portraitTeenSkip27540), fileOf = {}; for (const d of portraitCatalog33) fileOf[d.ages.teen] = d;
+        out.filip = [12, 10, 15].map(age => { const file = portraitImage34({ id: 'f', age }, f), d = fileOf[file]; return !!d && d.id !== f.id && d.presentation === f.presentation && !/-16[234]-/.test(d.id) && !d.imageVersion && !skip.includes(d.id) && file !== f.ages.teen && file !== f.ages.toddler && file !== f.ages.child; });
+        const seen = new Set(); for (let i = 0; i < 40; i++) seen.add(portraitImage34({ id: 'p' + i, age: 12 }, f)); out.variety = seen.size; out.pool = portraitTeenDonors27540(f).length; out.stable = [1, 2, 3, 4].every(() => portraitImage34({ id: 'f', age: 12 }, f) === portraitImage34({ id: 'f', age: 12 }, f));
+        out.sameKid = portraitImage34({ id: 'f', age: 10 }, f) === portraitImage34({ id: 'f', age: 15 }, f);
+        out.skipIn = skip.filter(id => !byId[id]);
         for (const a of portraitCatalog33) {
           for (let age = 0; age <= 100; age++) {
             const e = { id: 'x' + (age % 4), age, portrait33: { id: a.id } }, file = portraitImage34(e, a), base = portraitImageBase27540(e, a), st = portraitStage34(age).id;
             if (age >= 10 && age <= 15) {
               const mode = portraitTeens27540[a.id], want = mode ? a.ages[mode] : base;
-              if (file !== want) out.other.push([a.id, age, file, want]);
+              if (mode !== 'o' && file !== want) out.other.push([a.id, age, file, want]);
               if (!mode && file !== a.ages.teen && !/-16[234]-/.test(a.id)) out.other.push([a.id, age, 'не teen']);
               if (adultFiles.has(file)) out.adultFile.push([a.id, age, file]);
               if (portraitImage34(e, a) !== file) out.unstable.push([a.id, age]);
@@ -76,8 +80,10 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       return out;
     });
     check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length === 4 && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
-    check('в таблице только baby / toddler / child, картинка этой стадии есть', !t.badMode.length, t.badMode);
-    check('Филип (no-164-10): 10, 12 и 15 лет — своя «3–5» без усов, не «10–15»', t.filip && t.filip.every(Boolean), t.filip);
+    check('в таблице «o» или baby / toddler / child, картинка этой стадии есть', !t.badMode.length, t.badMode);
+    check('Филип (no-164-10): 10, 12 и 15 лет — «10–15» донора (мужской, не 162–164, без imageVersion, не из списков пропуска), не своя стадия', t.filip && t.filip.every(Boolean), t.filip);
+    check('Филип: на всю жизнь один донор, у разных людей с этим портретом доноры разные (40 людей → ' + t.variety + ', в пуле ' + t.pool + ')', t.stable && t.sameKid && t.variety >= 2 && t.pool >= 3, [t.stable, t.sameKid, t.variety, t.pool]);
+    check('списки пропуска доноров: все id есть в каталоге', !t.skipIn.length, t.skipIn);
     check('10–15 лет: картинка = строка таблицы, у остальных — «10–15» (у 162–164 без строки тоже)', !t.other.length, t.other.slice(0, 4));
     check('подростку 10–15 лет никогда не отдаётся картинка стадии «16–39» и старше (ни у одного из ' + t.total + ' портретов)', !t.adultFile.length, t.adultFile.slice(0, 4));
     check('0–9 лет — как до 275.40 (у всех портретов, с подменой 275.38)', !t.below10.length, t.below10.slice(0, 4));
