@@ -127,7 +127,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       __pick('Тип', 'flat'); const before = __list(); housingOfferDetails41(__byId(before.offers[0].id));
       const back = [...document.querySelectorAll('#modal .options button')].find(b => /К предложениям/.test(b.textContent)); back?.click(); f.back = { had: !!back, before: before.offers.map(o => o.id), after: (__list()?.offers || []).map(o => o.id), type: __list()?.filters['Тип'].value, city: __list()?.title };
       out.f = f;
-      out.price = {}; for (const k of ['flat', 'cheap', 'rooms34', 'suburb', 'city']) out.price[k] = f[k].offers.map(o => { const q = __byId(o.id); return q ? { kind: q.kind, type: type27525(q), rooms: q.rooms, area: q.area, city: q.city, rent: q.rent, near: o.near } : null; });
+      out.price = {}; for (const k of ['flat', 'cheap', 'rooms34', 'suburb', 'city']) out.price[k] = f[k].offers.map(o => { const q = __byId(o.id); return q ? { kind: q.kind, type: type27525(q), rooms: q.rooms, area: typeof coarse288 === 'function' ? coarse288(q.area) : q.area /* 288: район — пригород по типу */, city: q.city, rent: q.rent, near: o.near } : null; });
       out.nan = __nan();
       return out;
     });

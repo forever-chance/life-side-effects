@@ -183,8 +183,10 @@ function candidateList2771(){
    let road=0;try{road=s.job&&s.job.workplace?.city===h.city?commuteMinutes():0;}catch(e){road=0;}
    const kids=people.filter(p=>p.alive&&childRoles2771.includes(p.role)&&p.age<12&&home2771(p)).length;
    const stay=st.home?.t!=null?t-st.home.t:0;
-   const kind=road>=55?'districtRoad':h.area==='center'&&kids?'districtKids':stay>=24&&s.mood<50?'district':null;
-   if(kind)add('district','',1,()=>({hk:homeKey2771(),text:text2771(kind,t,{X:road>=55&&road<60?'почти час':road>=180?'три часа':road>=120?'два часа':road+' минут'}),op:h.mode==='own'?'buy':'rent',area:h.area==='center'?'suburb':'center'}));
+   // 288: чем не нравится район — по его шуму, кражам, зелени и дороге (districtThought288); без районов — как раньше.
+   const d288=typeof districtThought288==='function'?districtThought288(road,kids,stay):undefined;
+   const kind=d288!==undefined?d288&&d288.kind:road>=55?'districtRoad':h.area==='center'&&kids?'districtKids':stay>=24&&s.mood<50?'district':null;
+   if(kind)add('district','',1,()=>({hk:homeKey2771(),text:text2771(kind,t,{X:road>=55&&road<60?'почти час':road>=180?'три часа':road>=120?'два часа':road+' минут'}),op:h.mode==='own'?'buy':'rent',area:d288?d288.area:h.area==='center'?'suburb':'center'}));
   }
   // Давно на одной работе и устали.
   const job=s.job;

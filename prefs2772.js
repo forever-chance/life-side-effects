@@ -276,7 +276,7 @@ if(prefsBase2772.offerHint27525){
     const L=traitLines2772;
     if(x?.kind==='house'&&kind!=='house')parts.push(L.wantsHouse);
     else if(x?.kind==='flat'&&kind==='house')parts.push(L.wantsFlat);
-    const area=x?.area&&x.area!=='any'&&q.area&&q.area!==x.area?(x.area==='center'?L.wantsCenter:L.wantsSuburb):null;
+    const area=x?.area&&x.area!=='any'&&q.area&&(typeof coarse288==='function'?coarse288(q.area):q.area)!==x.area? /* 288: район — центр или пригород по типу */(x.area==='center'?L.wantsCenter:L.wantsSuburb):null;
     // «Имя хочет свой дом в центре», «Имя хочет жить в пригороде».
     if((parts.length||area)&&typeof h==='string')h+='\n'+P.name+' '+(parts.length?L.wants+' '+parts[0]+(area?' '+area:''):L.wantsLive+' '+area);
    }
@@ -285,7 +285,7 @@ if(prefsBase2772.offerHint27525){
  };
 }
 
-// ---------- Климат (страна; города — с таблицей cityGeo2772) ----------
+// ---------- Климат (страна; с 288 — город по таблице cityGeo: climateOf288 в districts288.js) ----------
 function season2772(cc){
  const m=s.clock?.month??0,south=climateSouth2772.has(cc);
  const winter=south?m===6:m===0,summer=south?m===0:m===6;
@@ -308,7 +308,7 @@ function climateMonth2772(){
  if(!traitsOn2772()||s.age<16)return 0;
  const x=prefs2772(s),st=prefsState2772(),t=tick2772();
  if(st.clim?.cc!==s.country){const arr=s.thoughts2771?.arrived;st.clim={cc:s.country,t:s.country===(s.birthCountry||s.country)?-9999:arr?.c===s.country&&Number.isFinite(arr.t)?arr.t:t};}
- const hurt=climateHurts2772(x.climate,climateCountry2772[s.country],season2772(s.country));
+ const hurt=climateHurts2772(x.climate,typeof climateOf288==='function'?climateOf288(s.country,typeof residenceCity==='function'?residenceCity():null):climateCountry2772[s.country],season2772(s.country)); // 288: климат города (cityGeo)
  if(!hurt||(t-st.clim.t)/12>=adaptYears2772())return 0;
  st.climHurt={k:hurt,t};
  return -1;
@@ -316,7 +316,7 @@ function climateMonth2772(){
 function tripClimate2772(t){
  const x=prefs2772(s);if(!x||!traitsOn2772())return 0;
  const m=s.clock?.month??0,south=climateSouth2772.has(s.country),winter=south?[5,6,7].includes(m):[11,0,1].includes(m);
- return x.climate==='hot'&&winter&&climateCountry2772[t.country]==='hot'?1:0;
+ return x.climate==='hot'&&winter&&(typeof climateOf288==='function'?climateOf288(t.country,t.city):climateCountry2772[t.country])==='hot'?1:0; // 288: климат города поездки, если он в таблице
 }
 
 // ---------- Дети: дрейф, мысли, несовпадение в паре ----------

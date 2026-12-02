@@ -182,7 +182,7 @@ function spanOf27525(v){if(v==='any')return null;const [a,b]=String(v).split('-'
 function select27525(v,ctx){
  const all=ctx.all,sp=spanOf27525(v.rooms);
  const byType=q=>v.type==='any'||type27525(q)===v.type;
- const byArea=q=>v.area==='any'||q.area===v.area;
+ const byArea=q=>v.area==='any'||q.area===v.area||typeof areaIn288==='function'&&areaIn288(q.area,v.area); // 288: районы, группы районов, городки и деревни
  const byBudget=q=>v.budget==='any'||(v.budget==='fit'?fit27525(q,ctx).ok:price27525(q)<=Number(v.budget)+.001);
  const byRooms=q=>!sp||q.rooms>=sp[0]&&q.rooms<=sp[1];
  const base=all.filter(q=>byType(q)&&byArea(q)&&byBudget(q));
@@ -259,9 +259,10 @@ function filtersHTML27525(v,ctx,res){
  const per=ctx.op==='rent'?'/мес.':'';
  const budget=[...(fitAny?[['fit','По карману']]:[]),...levels.map(n=>[n,'до '+short27525(n)+per]),['any','Любая']];
  const sel=(key,label,list,cur)=>'<label><span>'+esc(label)+'</span><select aria-label="'+esc(label)+'" onchange="housingFilter27525(\''+key+'\',this.value)">'+option27525(list,cur)+'</select></label>';
- const areas=[['any','Центр и пригород'],['center',districts.center.name],['suburb',districts.suburb.name]];
+ const areas=typeof areaOptions288==='function'?areaOptions288(v.city):[['any','Центр и пригород'],['center',districts.center.name],['suburb',districts.suburb.name]]; // 288: районы города, городки и деревни
+ if(!areas.some(a=>a[0]===v.area))areas.push([v.area,typeof areaName288==='function'?areaName288(v.area)||v.area:v.area]); // 288: выбранное из другого окна
  const towns=cities[s.country].map(c=>[c,c+(c===residenceCity()?' · ваш город':'')]);
- const moreWords=[v.area!=='any'?districts[v.area]?.name:'',v.city!==residenceCity()?v.city:''].filter(Boolean);
+ const moreWords=[v.area!=='any'?(typeof areaName288==='function'?areaName288(v.area):districts[v.area]?.name):'',/* 288 */v.city!==residenceCity()?v.city:''].filter(Boolean);
  // Что значит «по карману» — числами, по которым считали.
  let budgetLine='';
  if(s.age<18)budgetLine='Снять или купить жильё — с 18 лет.';
