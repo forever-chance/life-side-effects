@@ -205,6 +205,12 @@ async function helpers(pg) {
       const labels = () => [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim());
       const parked = () => decisionItems24().filter(i => i.ref.kind === 'gate277');
       catalogState245().frequency = 'normal'; __room(2); __G().last = {}; __G().park = [];
+      /* 277.2 (по слиянию): окно, оставшееся открытым от месяцев раздела 2 (в части жизней — «Украли кошелёк»,
+         происшествие incidentMonth56), закрывается до того, как время пущено: иначе __month закрывает его сам, settleChoice
+         ставит running = resumeAfterChoice (false), и проверка видела остановку, которой шлюз не делал. Какая жизнь
+         выпадет, зависит от зерна visualSeed33 (Date.now — счётчик, который до «Родиться» дёргает и pulse раз в 250 мс,
+         то есть от времени загрузки страницы); с 277.2 черты двигают шанс происшествий. */
+      s.pending = []; if ($('#modal').open) closeModal();
       // Время идёт: окна в этот месяц нет (окна самой жизни убраны), а пункты появились.
       s.clock.running = true; s.clock.resumeAfterChoice = false;
       /* 277.1: происшествие или инициатива самой жизни в этот месяц тоже останавливает время (и с другим ходом случайных

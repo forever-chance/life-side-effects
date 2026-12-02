@@ -26,7 +26,7 @@ const BASE = process.env.BASE === '1';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
 
-async function page(browser, { country = 'ru', seed = 2755, width = 390, height = 844 } = {}) {
+async function page(browser, { country = 'ru', seed = 2755, width = 390, height = 844, household = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height } });
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await ctx.route('**/*', r => {
@@ -43,7 +43,11 @@ async function page(browser, { country = 'ru', seed = 2755, width = 390, height 
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-  await pg.evaluate(c => { for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, country);
+  // 277.2 (по слиянию): household — состав семьи при рождении (familyHousehold131: 'both' — «С обоими родителями»).
+  // По умолчанию «random»: один родитель с рождения выпадает с шансом familyRates133 — от того, сколько случайных
+  // чисел страница успела потратить до «Родиться» (это зависит от времени загрузки), так что сценарий, которому
+  // нужны родители вместе, задаёт его явно.
+  await pg.evaluate(([c, hh]) => { for (const [k, v] of [['startAge', '18'], ['country', c], ...(hh ? [['familyHousehold131', hh]] : [])]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, [country, household]);
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => {
@@ -383,7 +387,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
 
   // ---------- 7. Новоселье того, с кем вы живёте ----------
   {
-    const { pg, ctx, errors } = await page(browser);
+    // Родители вместе с рождения: проверка «папа, который живёт с вами» требует союза родителей (r.together).
+    const { pg, ctx, errors } = await page(browser, { household: 'both' });
     const r = await ev(pg, () => {
       const out = {}, z = events54();
       const reset = () => { z.lastOffer = -100; z.invitations = z.invitations.filter(q => q.status !== 'offered'); z.hosts = {}; for (const p of s.people) if (p.lifeEvents54) p.lifeEvents54 = {}; };

@@ -329,7 +329,12 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       const out = {};
       T.force(() => startEnterprise152('services', 'Мастерская', 'hair')); T.clean();
       const b = s.enterprise152; b.cash = 2e4;
-      const last = () => { const h = b.history.at(-1); return { cover: h?.cover272, profit: h ? Math.round(h.sales - h.costs) : null }; };
+      /* 277.2 (по слиянию): без события дела в первые месяцы. Случайное событие (enterpriseEvent153, шанс 0,2 —
+         «Полная запись перед праздником» +45% спроса) делает первый месяц прибыльным, и граница по истории дела законно
+         ниже 1. Выпадет ли оно, зависело от того, сколько случайных чисел месяц тратит до дела (275.37 дописал Австралии
+         уличных животных и кражи) — а сценарий проверяет дело в минусе от раскачки. */
+      b.lastEvent153 = s.clock.ticks;
+      const last =() => { const h = b.history.at(-1); return { cover: h?.cover272, profit: h ? Math.round(h.sales - h.costs) : null }; };
       // Первые месяцы дело в минусе (раскачка) — перегрузка его не трогает, часы уходят дальше по списку.
       T.job(40, T.other()); T.study();
       T.month(2);
