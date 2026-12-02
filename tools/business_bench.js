@@ -8,6 +8,7 @@
 // 276: OVER=0.5 — владельцу каждый месяц не хватает этой доли часов дела (как при перегрузке недели, time276.js): смены
 // владельца падают, но не ниже нижней границы bizFloor276; FLOOR=0 — без границы (как до решения владелицы).
 // 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
+// 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
 // Сценарий manager перегрузка не трогает: в игре дело с управляющим часов владельца не берёт (bizFloor276 = 1), а первый
 // год «сам + сотрудник» здесь — только проверка, по карману ли управляющий. С перегрузкой в этот год почти все дела
 // отсеивались бы, и в строке остались бы одни закрытые в первый год (маржа без продаж). Пропущенные дела — по сценариям.
@@ -44,6 +45,9 @@ async function bench(browser, country) {
   // 275.28: TYPES=culture253 — только эти виды; BYKIND=1 — строки по профилю 272 (театр и кинотеатр отдельно), а не по виду.
   if (process.env.TYPES) await pg.evaluate(v => { window.BENCH_TYPES = v.split(','); }, process.env.TYPES);
   if (process.env.BYKIND) await pg.evaluate(() => { window.BENCH_BYKIND = true; });
+  // 286: театр — REP286=auto: репертуар меняется сам, как у управляющего (выдохшийся спектакль — на замену, если на счёте
+  // хватает); без него владелец «сам» репертуар не трогает (спектакли стареют). Кинотеатр и другие виды это не меняет.
+  if (process.env.REP286) await pg.evaluate(v => { window.BENCH_REP286 = v; }, process.env.REP286);
   if (process.env.OVER) await pg.evaluate(([v, f]) => { window.BENCH_OVER = +v; window.BENCH_FLOOR = f !== '0'; }, [process.env.OVER, process.env.FLOOR || '1']);
   const res = await pg.evaluate(N => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -85,6 +89,7 @@ async function bench(browser, country) {
           const b2 = s.enterprise152; b2.mode263 = mode; b2.staff155 = []; addStaff(b2, staffN, i + 'b'); startCash += b2.cash; all.push(b2);
           drop272();
         }
+        const reps = []; // 286: [месяц, h.rep286] первого дела — история дела хранит только 36 месяцев
         let drawn = 0, months = 0, firstYear = 0, closedAt = null, sales = 0, profit = 0, skip = false;
         for (let m = 0; m < 60; m++) {
           s.clock.ticks++; s.clock.month = (s.clock.month + 1) % 12;
@@ -107,6 +112,7 @@ async function bench(browser, country) {
             }
             enterpriseLocationMonth168(x);
             const h = x.history.at(-1);
+            if (x === b && h && h.tick === s.clock.ticks && Number.isFinite(h.rep286)) reps.push([m, h.rep286]);
             if (h && h.tick === s.clock.ticks) { any = true; const p = h.sales - h.costs; if (m < 12) firstYear += p; if (m >= 12) { sales += h.sales; profit += p; } }
           }
           drop272();
@@ -116,7 +122,9 @@ async function bench(browser, country) {
         }
         const owner = (drawn + all.reduce((n, x) => n + (x.status === 'active' ? x.cash : 0), 0) - startCash) / Math.max(1, months / 12) / (W * 12);
         if (skip) { s.people = s.people.filter(p => !String(p.id).startsWith('bench-')); out.push({ scName, type, failed: true, skipped: true }); continue; }
-        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null });
+        // 286: средний множитель репертуара театра за месяцы, которые дело проработало (h.rep286).
+        const avg = a => a.length ? a.reduce((n, x) => n + x, 0) / a.length : null;
+        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null, rep: avg(reps.map(r => r[1])), rep1: avg(reps.filter(r => r[0] < 12).map(r => r[1])), rep2: avg(reps.filter(r => r[0] >= 12).map(r => r[1])) });
         s.people = s.people.filter(p => !String(p.id).startsWith('bench-'));
       }
     } finally { log = quiet; save = sv; render = rd; }
@@ -134,7 +142,7 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
   const all = [];
   for (const c of COUNTRIES) { const r = await bench(browser, c); if (r.errors.length) console.log(c, 'ошибки страницы:', r.errors.slice(0, 3)); all.push(...r.res.map(x => ({ ...x, country: c }))); }
   await browser.close();
-  console.log(process.env.BASE ? 'Модель 263–266 (без 272)' : 'Модель 272', '·', COUNTRIES.join(' '), '·', N, 'дел на сценарий, тип и страну' + (process.env.OVER ? ' · перегрузка: владельцу не хватает ' + Math.round(100 * process.env.OVER) + '% часов дела' + (process.env.FLOOR === '0' ? ', без нижней границы' : ', с нижней границей') : ''));
+  console.log(process.env.BASE ? 'Модель 263–266 (без 272)' : 'Модель 272', '·', COUNTRIES.join(' '), '·', N, 'дел на сценарий, тип и страну' + (process.env.REP286 ? ' · репертуар театра: ' + process.env.REP286 : '') + (process.env.OVER ? ' · перегрузка: владельцу не хватает ' + Math.round(100 * process.env.OVER) + '% часов дела' + (process.env.FLOOR === '0' ? ', без нижней границы' : ', с нижней границей') : ''));
   console.log('сценарий   тип       убыток 1-й год  закрыто за 5 лет  маржа медиана (25–75%)   владелец, средних зарплат в год: медиана (25–75%)');
   for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) for (const type of [...new Set(all.map(x => x.type))].concat('all')) {
     const g = all.filter(x => x.scName === sc && (type === 'all' || x.type === type) && !x.failed);
@@ -142,6 +150,12 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
     const pct = f => (100 * g.filter(f).length / g.length).toFixed(0).padStart(3) + '%';
     const m = g.map(x => x.margin), o = g.map(x => x.owner);
     console.log(`${sc.padEnd(10)} ${type.padEnd(9)} ${pct(x => x.firstYearLoss).padStart(14)} ${pct(x => x.closedAt != null).padStart(17)}   ${pctQ(m)}`.padEnd(70) + `${q(o, .5).toFixed(2)} (${q(o, .25).toFixed(2)}…${q(o, .75).toFixed(2)})`);
+  }
+  // 286: средний множитель репертуара театра (R) и среднее владельца — для калибровки rep286.K.
+  const mean = a => { a = a.filter(x => x != null); return a.length ? (a.reduce((n, x) => n + x, 0) / a.length).toFixed(3) : '—'; };
+  for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) {
+    const g = all.filter(x => x.scName === sc && !x.failed && x.rep != null), o = all.filter(x => x.scName === sc && !x.failed && x.type === 'theatre').map(x => x.owner);
+    if (o.length) console.log(`театр ${sc.padEnd(10)} владелец, среднее ${(o.reduce((n, x) => n + x, 0) / o.length).toFixed(2)}` + (g.length ? ` · множитель репертуара R, среднее ${(g.reduce((n, x) => n + x.rep, 0) / g.length).toFixed(3)} (1-й год ${mean(g.map(x => x.rep1))}, дальше ${mean(g.map(x => x.rep2))})` : ''));
   }
   const failed = all.filter(x => x.failed && !x.skipped).length;
   // 276: пропущенные — по каждому сценарию (сейчас пропускает только manager: управляющий не по карману после первого года).
