@@ -113,3 +113,6 @@ offline-assets.json, offline-worker.js (кэш life-offline-287), CLAUDE.md.
    изредка давал второго ребёнка. verify287_twins — проверки п. 1–9 и 12.
 Не тронуто: ?v= старых файлов, правленных точечно (names27511.js, people2731.js, director277.js, fixes27519.js,
 fixes27521.js), — по указанию оставлены прежними.
+Проверки по правкам: verify287_twins 63/63; verify27519_parent 220/220, verify27521_naming 22/22, verify27511_names 19/19,
+verify271_names 70/70, verify27531_trip 22/22, verify274_continue 128/128, verify2741 9/9, verify2742 81/81,
+verify277a_records 30/30, verify273_card 216/216, verify2731_people 291/291; text_audit — без новых замечаний.
