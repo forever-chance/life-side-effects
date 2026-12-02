@@ -1,0 +1,1761 @@
+{
+ "version": 1,
+ "note": "Корни вымышленных артистов (сборка «Концерты»). Латиница — для латиницы, транскрипция по-русски — для кириллицы/иероглифов/деванагари/арабского. gendered: 0 нет рода, 2 м/ж, 3 м/ж/ср; существительные «слово:род», прилагательные «форма-м/форма-ж/форма-ср».",
+ "groups": {
+  "en": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Harbour",
+    "Lantern",
+    "Orchard",
+    "Static",
+    "Compass",
+    "Meadow",
+    "Signal",
+    "Ember",
+    "Tide",
+    "Garden",
+    "Receiver",
+    "Parade",
+    "Lighthouse",
+    "Satellite",
+    "Postcard",
+    "Thunder"
+   ],
+   "adjs": [
+    "Paper",
+    "Velvet",
+    "Neon",
+    "Quiet",
+    "Midnight",
+    "Golden",
+    "Wild",
+    "Slow"
+   ],
+   "firsts": [
+    "Mae",
+    "Jonah",
+    "Ruby",
+    "Theo",
+    "Nell",
+    "Kit",
+    "Dara",
+    "Elias"
+   ],
+   "lasts": [
+    "Calloway",
+    "Brennan",
+    "Okafor",
+    "Whitlock",
+    "Marlow",
+    "Sterling",
+    "Hale",
+    "Vance"
+   ],
+   "the": "The {n}s",
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA",
+    "LUMEN",
+    "ECLIPSE",
+    "PRIME",
+    "AURUM",
+    "VIBE",
+    "ZERO",
+    "ORBIT"
+   ],
+   "roots": 40
+  },
+  "ru": {
+   "gendered": 3,
+   "adj_after": 0,
+   "nouns": [
+    "Маяк:m",
+    "Электричка:f",
+    "Лето:n",
+    "Вокзал:m",
+    "Звезда:f",
+    "Ветер:m",
+    "Лодка:f",
+    "Окно:n",
+    "Дача:f",
+    "Трамвай:m",
+    "Сирень:f",
+    "Пластинка:f",
+    "Метель:f",
+    "Берег:m",
+    "Радио:n",
+    "Проводник:m"
+   ],
+   "adjs": [
+    "Тихий/Тихая/Тихое",
+    "Ночной/Ночная/Ночное",
+    "Летний/Летняя/Летнее",
+    "Северный/Северная/Северное",
+    "Дальний/Дальняя/Дальнее",
+    "Белый/Белая/Белое",
+    "Стеклянный/Стеклянная/Стеклянное",
+    "Медленный/Медленная/Медленное"
+   ],
+   "firsts": [
+    "Саша",
+    "Лёва",
+    "Ника",
+    "Тима",
+    "Алина",
+    "Даня",
+    "Соня",
+    "Макс"
+   ],
+   "lasts": [
+    "Мороз",
+    "Туман",
+    "Север",
+    "Июнь",
+    "Волна",
+    "Тень",
+    "Рассвет",
+    "Ветров"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "и",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "НОВА",
+    "ЛЮМЕН",
+    "ЭКЛИПС",
+    "ПРАЙМ",
+    "ЗЕРО",
+    "ОРБИТ"
+   ],
+   "roots": 40
+  },
+  "sr": {
+   "gendered": 3,
+   "adj_after": 0,
+   "nouns": [
+    "Zora:f",
+    "Reka:f",
+    "Vetar:m",
+    "Most:m",
+    "Planina:f",
+    "Grad:m",
+    "Livada:f",
+    "Kafana:f",
+    "Tramvaj:m",
+    "Lampa:f",
+    "Brod:m",
+    "Sunce:n",
+    "Jesen:f",
+    "Pruga:f",
+    "Ognjište:n",
+    "Splav:m"
+   ],
+   "adjs": [
+    "Tihi/Tiha/Tiho",
+    "Zlatni/Zlatna/Zlatno",
+    "Beli/Bela/Belo",
+    "Stari/Stara/Staro",
+    "Divlji/Divlja/Divlje",
+    "Plavi/Plava/Plavo",
+    "Daleki/Daleka/Daleko",
+    "Noćni/Noćna/Noćno"
+   ],
+   "firsts": [
+    "Mina",
+    "Luka",
+    "Jovana",
+    "Nikola",
+    "Sofija",
+    "Vuk",
+    "Ena",
+    "Dušan"
+   ],
+   "lasts": [
+    "Zoranić",
+    "Savić",
+    "Lazić",
+    "Radić",
+    "Marić",
+    "Kostić",
+    "Perić",
+    "Milić"
+   ],
+   "ens": "Ansambl {noun}",
+   "and": "i",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA",
+    "ZENIT"
+   ],
+   "roots": 40
+  },
+  "nl": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Haven",
+    "Polder",
+    "Duin",
+    "Molen",
+    "Lichtbaak",
+    "Zomer",
+    "Mist",
+    "Kanaal",
+    "Tulp",
+    "Windstilte",
+    "Veerboot",
+    "Dijk",
+    "Wolk",
+    "Brug",
+    "Winter",
+    "Sterren"
+   ],
+   "adjs": [
+    "Stille",
+    "Gouden",
+    "Grijze",
+    "Late",
+    "Verre",
+    "Zachte",
+    "Wilde",
+    "Blauwe"
+   ],
+   "firsts": [
+    "Sanne",
+    "Daan",
+    "Lotte",
+    "Joris",
+    "Fenna",
+    "Bram",
+    "Noor",
+    "Teun"
+   ],
+   "lasts": [
+    "de Wit",
+    "van Dijk",
+    "Bakker",
+    "Visser",
+    "Mulder",
+    "Smits",
+    "Brouwer",
+    "Kuipers"
+   ],
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "fr": {
+   "gendered": 2,
+   "adj_after": 1,
+   "nouns": [
+    "Lune:f",
+    "Plage:f",
+    "Néon:m",
+    "Orage:m",
+    "Verger:m",
+    "Cinéma:m",
+    "Fanfare:f",
+    "Boulevard:m",
+    "Soleil:m",
+    "Pluie:f",
+    "Phare:m",
+    "Vélo:m",
+    "Marée:f",
+    "Jardin:m",
+    "Étoile:f",
+    "Train:m"
+   ],
+   "adjs": [
+    "Petit/Petite",
+    "Doux/Douce",
+    "Bleu/Bleue",
+    "Dernier/Dernière",
+    "Lent/Lente",
+    "Sauvage/Sauvage",
+    "Noir/Noire",
+    "Rouge/Rouge"
+   ],
+   "firsts": [
+    "Léa",
+    "Hugo",
+    "Jade",
+    "Noé",
+    "Inès",
+    "Mathis",
+    "Camille",
+    "Lou"
+   ],
+   "lasts": [
+    "Delorme",
+    "Marchand",
+    "Lefèvre",
+    "Fontaine",
+    "Moreau",
+    "Berthier",
+    "Roussel",
+    "Vidal"
+   ],
+   "ens": "Ensemble {last}",
+   "and": "et",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "es": {
+   "gendered": 2,
+   "adj_after": 1,
+   "nouns": [
+    "Luna:f",
+    "Playa:f",
+    "Verbena:f",
+    "Tormenta:f",
+    "Cometa:m",
+    "Cancionero:m",
+    "Azotea:f",
+    "Faro:m",
+    "Marea:f",
+    "Carnaval:m",
+    "Jardín:m",
+    "Estrella:f",
+    "Ciudad:f",
+    "Puente:m",
+    "Brisa:f",
+    "Volcán:m"
+   ],
+   "adjs": [
+    "Dorado/Dorada",
+    "Lento/Lenta",
+    "Salvaje/Salvaje",
+    "Azul/Azul",
+    "Último/Última",
+    "Rojo/Roja",
+    "Nocturno/Nocturna",
+    "Eterno/Eterna"
+   ],
+   "firsts": [
+    "Lucía",
+    "Mateo",
+    "Valeria",
+    "Iker",
+    "Carmen",
+    "Dani",
+    "Noa",
+    "Leo"
+   ],
+   "lasts": [
+    "Navarro",
+    "Ibáñez",
+    "Montero",
+    "Quiroga",
+    "Ferrer",
+    "Salas",
+    "Ortega",
+    "Bravo"
+   ],
+   "ens": "Ensamble {last}",
+   "and": "y",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "pt": {
+   "gendered": 2,
+   "adj_after": 1,
+   "nouns": [
+    "Maré:f",
+    "Praia:f",
+    "Sertão:m",
+    "Farol:m",
+    "Bonde:m",
+    "Carnaval:m",
+    "Lua:f",
+    "Trovão:m",
+    "Jangada:f",
+    "Varanda:f",
+    "Estrela:f",
+    "Ladeira:f",
+    "Cachoeira:f",
+    "Viola:f",
+    "Poeira:f",
+    "Sol:m"
+   ],
+   "adjs": [
+    "Dourado/Dourada",
+    "Lento/Lenta",
+    "Selvagem/Selvagem",
+    "Azul/Azul",
+    "Último/Última",
+    "Vermelho/Vermelha",
+    "Noturno/Noturna",
+    "Doce/Doce"
+   ],
+   "firsts": [
+    "Bia",
+    "Caio",
+    "Lara",
+    "Davi",
+    "Nina",
+    "Théo",
+    "Duda",
+    "Léo"
+   ],
+   "lasts": [
+    "Almeida",
+    "Tavares",
+    "Siqueira",
+    "Moreira",
+    "Barros",
+    "Campos",
+    "Teixeira",
+    "Duarte"
+   ],
+   "ens": "Conjunto {last}",
+   "and": "e",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "de": {
+   "gendered": 3,
+   "adj_after": 0,
+   "nouns": [
+    "Hafen:m",
+    "Nebel:m",
+    "Leuchtturm:m",
+    "Wiese:f",
+    "Brücke:f",
+    "Fähre:f",
+    "Mond:m",
+    "Sommer:m",
+    "Echo:n",
+    "Schiff:n",
+    "Garten:m",
+    "Regen:m",
+    "Kompass:m",
+    "Morgen:m",
+    "Funkturm:m",
+    "Bahnhof:m"
+   ],
+   "adjs": [
+    "Stiller/Stille/Stilles",
+    "Goldener/Goldene/Goldenes",
+    "Wilder/Wilde/Wildes",
+    "Später/Späte/Spätes",
+    "Blauer/Blaue/Blaues",
+    "Roter/Rote/Rotes",
+    "Leiser/Leise/Leises",
+    "Ferner/Ferne/Fernes"
+   ],
+   "firsts": [
+    "Mia",
+    "Finn",
+    "Lena",
+    "Jonas",
+    "Emma",
+    "Paul",
+    "Hanna",
+    "Ben"
+   ],
+   "lasts": [
+    "Brandt",
+    "Lehmann",
+    "Sommer",
+    "Wolff",
+    "Krüger",
+    "Hartmann",
+    "Lindner",
+    "Engel"
+   ],
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "it": {
+   "gendered": 2,
+   "adj_after": 1,
+   "nouns": [
+    "Luna:f",
+    "Spiaggia:f",
+    "Tempesta:f",
+    "Faro:m",
+    "Tram:m",
+    "Carnevale:m",
+    "Giardino:m",
+    "Stella:f",
+    "Piazza:f",
+    "Ponte:m",
+    "Brezza:f",
+    "Vulcano:m",
+    "Lanterna:f",
+    "Cometa:f",
+    "Mare:m",
+    "Estate:f"
+   ],
+   "adjs": [
+    "Dorato/Dorata",
+    "Lento/Lenta",
+    "Selvaggio/Selvaggia",
+    "Blu/Blu",
+    "Ultimo/Ultima",
+    "Rosso/Rossa",
+    "Notturno/Notturna",
+    "Dolce/Dolce"
+   ],
+   "firsts": [
+    "Giulia",
+    "Matteo",
+    "Sara",
+    "Leo",
+    "Chiara",
+    "Luca",
+    "Elena",
+    "Nico"
+   ],
+   "lasts": [
+    "Marini",
+    "Fontana",
+    "Greco",
+    "Bellini",
+    "Rinaldi",
+    "Costa",
+    "Ferri",
+    "Serra"
+   ],
+   "ens": "Ensemble {last}",
+   "and": "e",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "pl": {
+   "gendered": 3,
+   "adj_after": 0,
+   "nouns": [
+    "Latarnia:f",
+    "Port:m",
+    "Mgła:f",
+    "Tramwaj:m",
+    "Łąka:f",
+    "Lato:n",
+    "Most:m",
+    "Ogród:m",
+    "Kometa:f",
+    "Radio:n",
+    "Dworzec:m",
+    "Wiatr:m",
+    "Księżyc:m",
+    "Prom:m",
+    "Burza:f",
+    "Pociąg:m"
+   ],
+   "adjs": [
+    "Cichy/Cicha/Ciche",
+    "Złoty/Złota/Złote",
+    "Dziki/Dzika/Dzikie",
+    "Ostatni/Ostatnia/Ostatnie",
+    "Błękitny/Błękitna/Błękitne",
+    "Nocny/Nocna/Nocne",
+    "Daleki/Daleka/Dalekie",
+    "Wolny/Wolna/Wolne"
+   ],
+   "firsts": [
+    "Zuza",
+    "Franek",
+    "Ola",
+    "Kuba",
+    "Maja",
+    "Staś",
+    "Hania",
+    "Antek"
+   ],
+   "lasts": [
+    "Wrona",
+    "Lis",
+    "Sowa",
+    "Kowal",
+    "Zawisza",
+    "Mazur",
+    "Nowicki",
+    "Dąbrowski"
+   ],
+   "ens": "Zespół {noun}",
+   "and": "i",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "no": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Fjord",
+    "Fyrtårn",
+    "Tåke",
+    "Snø",
+    "Skog",
+    "Bølge",
+    "Måke",
+    "Vinter",
+    "Nordlys",
+    "Ferje",
+    "Bro",
+    "Hage",
+    "Måne",
+    "Sommernatt",
+    "Stjerne",
+    "Tog"
+   ],
+   "adjs": [
+    "Stille",
+    "Gylne",
+    "Ville",
+    "Siste",
+    "Blå",
+    "Sene",
+    "Fjerne",
+    "Myke"
+   ],
+   "firsts": [
+    "Ida",
+    "Magnus",
+    "Sofie",
+    "Henrik",
+    "Maja",
+    "Eirik",
+    "Nora",
+    "Tobias"
+   ],
+   "lasts": [
+    "Lie",
+    "Haugen",
+    "Strand",
+    "Dahl",
+    "Moe",
+    "Berg",
+    "Solberg",
+    "Vik"
+   ],
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "tr": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Liman",
+    "Sis",
+    "Vapur",
+    "Martı",
+    "Bahçe",
+    "Gece",
+    "Rüzgâr",
+    "Yıldız",
+    "Köprü",
+    "Tren",
+    "Deniz",
+    "Kıyı",
+    "Fener",
+    "Sokak",
+    "Yağmur",
+    "Kervan"
+   ],
+   "adjs": [
+    "Sessiz",
+    "Altın",
+    "Vahşi",
+    "Son",
+    "Mavi",
+    "Uzak",
+    "Yavaş",
+    "Eski"
+   ],
+   "firsts": [
+    "Defne",
+    "Efe",
+    "Ela",
+    "Kerem",
+    "Mira",
+    "Deniz",
+    "Selin",
+    "Emir"
+   ],
+   "lasts": [
+    "Yıldırım",
+    "Aksoy",
+    "Demir",
+    "Korkmaz",
+    "Çelik",
+    "Tunç",
+    "Erdem",
+    "Sezer"
+   ],
+   "ens": "{last} Topluluğu",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "ja": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Сора",
+    "Хикари",
+    "Уми",
+    "Цуки",
+    "Нацу",
+    "Кадзэ",
+    "Хоси",
+    "Юки",
+    "Сакура",
+    "Нами",
+    "Хотару",
+    "Акэбоно",
+    "Ёзора",
+    "Аки"
+   ],
+   "adjs": [
+    "Аои",
+    "Акаи",
+    "Сиро",
+    "Куро",
+    "Мирай",
+    "Эйэн",
+    "Тооку",
+    "Хэйва"
+   ],
+   "firsts": [
+    "Рэн",
+    "Харуто",
+    "Мио",
+    "Сора",
+    "Ай",
+    "Кото",
+    "Юи",
+    "Сё"
+   ],
+   "lasts": [
+    "Хосино",
+    "Аояма",
+    "Мидзуки",
+    "Касуми",
+    "Кадзама",
+    "Томита",
+    "Сэридзава",
+    "Огата"
+   ],
+   "link": "{n1} но {n2}",
+   "ens": "Ансамбль «{noun}»",
+   "and": "×",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "ЭНДЖЕЛ",
+    "НОВА",
+    "СТЕЛЛА",
+    "ПАРФЮМ",
+    "БЛЮМ",
+    "ЛЮМЕН",
+    "СПАРК"
+   ],
+   "roots": 38
+  },
+  "ko": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Ханыль",
+    "Пада",
+    "Пам",
+    "Пёль",
+    "Пом",
+    "Нун",
+    "Мирэ",
+    "Чхукче",
+    "Ннори",
+    "Сури",
+    "Пит",
+    "Сум"
+   ],
+   "adjs": [
+    "Вайт",
+    "Блю",
+    "Голд",
+    "Блэк",
+    "Силвер",
+    "Ред",
+    "Грин",
+    "Пинк"
+   ],
+   "firsts": [
+    "Мин",
+    "Чихо",
+    "Соа",
+    "Юна",
+    "Хаын",
+    "Дэхён",
+    "Джиу",
+    "Сохён"
+   ],
+   "lasts": [
+    "Ким",
+    "Ли",
+    "Пак",
+    "Чхве",
+    "Чон",
+    "Кан",
+    "Юн",
+    "Хан"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "×",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "Нова",
+    "Люмен",
+    "Эклипс",
+    "Прайм",
+    "Аурум",
+    "Вайб",
+    "Зеро",
+    "Орбит",
+    "Хилл",
+    "Спарк",
+    "Луна",
+    "Эйс"
+   ],
+   "roots": 36
+  },
+  "zh": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Юэлян",
+    "Хайян",
+    "Синкун",
+    "Юйтянь",
+    "Сюэхуа",
+    "Дэнхо",
+    "Чэньси",
+    "Цинфэн",
+    "Мэнсян",
+    "Хэлю",
+    "Чуньтянь",
+    "Ечэн"
+   ],
+   "adjs": [
+    "Цзинь",
+    "Инь",
+    "Цин",
+    "Хун",
+    "Хэй",
+    "Бай",
+    "Юань",
+    "Мань"
+   ],
+   "firsts": [
+    "Цзыхань",
+    "Юйсинь",
+    "Хаожань",
+    "Сыюй",
+    "Цзяци",
+    "Ихань",
+    "Минъюй",
+    "Цзыюй"
+   ],
+   "lasts": [
+    "Ли",
+    "Ван",
+    "Чжан",
+    "Лю",
+    "Чэнь",
+    "Ян",
+    "Чжао",
+    "Хуан"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "и",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "Нова",
+    "Люмен",
+    "Эклипс",
+    "Прайм",
+    "Зеро",
+    "Орбит",
+    "Хайп"
+   ],
+   "roots": 36
+  },
+  "th": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Дао",
+    "Талэ",
+    "Лом",
+    "Фа",
+    "Фон",
+    "Ратри",
+    "Чао",
+    "Дой",
+    "Нам",
+    "Ротфай",
+    "Дтон",
+    "Бан",
+    "Рак",
+    "Ван"
+   ],
+   "adjs": [
+    "Тхонг",
+    "Нгэн",
+    "Сай",
+    "Йен",
+    "Ной",
+    "Яй",
+    "Сод",
+    "Дам"
+   ],
+   "firsts": [
+    "Нонг",
+    "Мик",
+    "Фа",
+    "Пим",
+    "Кэн",
+    "Нин",
+    "Бо",
+    "Тим"
+   ],
+   "lasts": [
+    "Чайсири",
+    "Сукхум",
+    "Ратанакул",
+    "Вонгсават",
+    "Пхунсири",
+    "Камолрат",
+    "Сриват",
+    "Танакорн"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "и",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "Нова",
+    "Люмен",
+    "Вайб",
+    "Спарк",
+    "Ай-Эм"
+   ],
+   "roots": 38
+  },
+  "id": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Senja",
+    "Hujan",
+    "Laut",
+    "Pelangi",
+    "Bintang",
+    "Kota",
+    "Angin",
+    "Pantai",
+    "Malam",
+    "Kereta",
+    "Rindu",
+    "Pulau",
+    "Embun",
+    "Fajar",
+    "Warung",
+    "Layar"
+   ],
+   "adjs": [
+    "Tenang",
+    "Emas",
+    "Liar",
+    "Terakhir",
+    "Biru",
+    "Jauh",
+    "Pelan",
+    "Manis"
+   ],
+   "firsts": [
+    "Dinda",
+    "Raka",
+    "Nadia",
+    "Arga",
+    "Sekar",
+    "Bagas",
+    "Laras",
+    "Reza"
+   ],
+   "lasts": [
+    "Pratama",
+    "Wijaya",
+    "Santoso",
+    "Kusuma",
+    "Hartono",
+    "Lestari",
+    "Saputra",
+    "Nugroho"
+   ],
+   "ens": "Ensemble {last}",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  },
+  "hi": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Раат",
+    "Баариш",
+    "Сафар",
+    "Хава",
+    "Тара",
+    "Шехар",
+    "Дарья",
+    "Дхуп",
+    "Шам",
+    "Субах",
+    "Ранг",
+    "Самандар",
+    "Хавели",
+    "Мела"
+   ],
+   "adjs": [
+    "Нил",
+    "Лал",
+    "Сунехри",
+    "Дхими",
+    "Анджаана",
+    "Пурана",
+    "Дур",
+    "Мита"
+   ],
+   "firsts": [
+    "Аарав",
+    "Ананья",
+    "Ишан",
+    "Мира",
+    "Кабир",
+    "Ния",
+    "Вихан",
+    "Тара"
+   ],
+   "lasts": [
+    "Шарма",
+    "Капур",
+    "Мехта",
+    "Верма",
+    "Сингх",
+    "Рао",
+    "Наир",
+    "Бозе"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "и",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "Нова",
+    "Спарк"
+   ],
+   "roots": 38
+  },
+  "ar": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Ляль",
+    "Бахр",
+    "Нахр",
+    "Наджма",
+    "Шамс",
+    "Камар",
+    "Рих",
+    "Сахра",
+    "Мадина",
+    "Ясмин",
+    "Нахль",
+    "Шатт",
+    "Фаджр",
+    "Дарб",
+    "Хайма"
+   ],
+   "adjs": [
+    "Захаби",
+    "Хур",
+    "Баид",
+    "Кадим",
+    "Азрак",
+    "Ахмар",
+    "Джамиль",
+    "Сагир"
+   ],
+   "firsts": [
+    "Омар",
+    "Лейла",
+    "Карим",
+    "Нур",
+    "Юсеф",
+    "Хала",
+    "Зияд",
+    "Мариам"
+   ],
+   "lasts": [
+    "Хадад",
+    "Мансур",
+    "Саид",
+    "Назир",
+    "Фарид",
+    "Хамди",
+    "Рашид",
+    "Сулейман"
+   ],
+   "ens": "Ансамбль «{noun}»",
+   "and": "и",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "Нова"
+   ],
+   "roots": 39
+  },
+  "za": {
+   "gendered": 0,
+   "adj_after": 0,
+   "nouns": [
+    "Karoo",
+    "Highveld",
+    "Baobab",
+    "Kloof",
+    "Lapa",
+    "Mzansi",
+    "Vlei",
+    "Amanzi",
+    "Inkanyezi",
+    "Ilanga",
+    "Umoya",
+    "Ubuhle",
+    "Indlela",
+    "Imvula",
+    "Ikhaya",
+    "Sunbird"
+   ],
+   "adjs": [
+    "Goue",
+    "Stil",
+    "Verre",
+    "Blou",
+    "Wilde",
+    "Sagte",
+    "Midnight",
+    "Sunny"
+   ],
+   "firsts": [
+    "Thando",
+    "Lerato",
+    "Zanele",
+    "Sipho",
+    "Neo",
+    "Kagiso",
+    "Naledi",
+    "Themba"
+   ],
+   "lasts": [
+    "Dlamini",
+    "Khumalo",
+    "Naidoo",
+    "van der Merwe",
+    "Mokoena",
+    "Botha",
+    "Nkosi",
+    "Pillay"
+   ],
+   "the": "The {n}s",
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
+  }
+ },
+ "country_lang": {
+  "nl": [
+   [
+    "nl",
+    0.65
+   ],
+   [
+    "en",
+    0.35
+   ]
+  ],
+  "rs": [
+   [
+    "sr",
+    0.9
+   ],
+   [
+    "en",
+    0.1
+   ]
+  ],
+  "ru": [
+   [
+    "ru",
+    0.98
+   ],
+   [
+    "en",
+    0.02
+   ]
+  ],
+  "us": [
+   [
+    "en",
+    1
+   ]
+  ],
+  "br": [
+   [
+    "pt",
+    0.97
+   ],
+   [
+    "en",
+    0.03
+   ]
+  ],
+  "jp": [
+   [
+    "ja",
+    0.95
+   ],
+   [
+    "en",
+    0.05
+   ]
+  ],
+  "fr": [
+   [
+    "fr",
+    0.9
+   ],
+   [
+    "en",
+    0.1
+   ]
+  ],
+  "es": [
+   [
+    "es",
+    0.92
+   ],
+   [
+    "en",
+    0.08
+   ]
+  ],
+  "de": [
+   [
+    "de",
+    0.9
+   ],
+   [
+    "en",
+    0.1
+   ]
+  ],
+  "uk": [
+   [
+    "en",
+    1
+   ]
+  ],
+  "ca": [
+   [
+    "en",
+    0.6
+   ],
+   [
+    "fr",
+    0.4
+   ]
+  ],
+  "kr": [
+   [
+    "ko",
+    0.95
+   ],
+   [
+    "en",
+    0.05
+   ]
+  ],
+  "cn": [
+   [
+    "zh",
+    0.95
+   ],
+   [
+    "en",
+    0.05
+   ]
+  ],
+  "mx": [
+   [
+    "es",
+    0.97
+   ],
+   [
+    "en",
+    0.03
+   ]
+  ],
+  "it": [
+   [
+    "it",
+    0.94
+   ],
+   [
+    "en",
+    0.06
+   ]
+  ],
+  "au": [
+   [
+    "en",
+    1
+   ]
+  ],
+  "tr": [
+   [
+    "tr",
+    0.97
+   ],
+   [
+    "en",
+    0.03
+   ]
+  ],
+  "za": [
+   [
+    "za",
+    1
+   ]
+  ],
+  "th": [
+   [
+    "th",
+    0.95
+   ],
+   [
+    "en",
+    0.05
+   ]
+  ],
+  "no": [
+   [
+    "no",
+    0.6
+   ],
+   [
+    "en",
+    0.4
+   ]
+  ],
+  "in": [
+   [
+    "hi",
+    0.85
+   ],
+   [
+    "en",
+    0.15
+   ]
+  ],
+  "id": [
+   [
+    "id",
+    0.9
+   ],
+   [
+    "en",
+    0.1
+   ]
+  ],
+  "eg": [
+   [
+    "ar",
+    1
+   ]
+  ],
+  "ma": [
+   [
+    "ar",
+    0.7
+   ],
+   [
+    "fr",
+    0.3
+   ]
+  ],
+  "pl": [
+   [
+    "pl",
+    0.9
+   ],
+   [
+    "en",
+    0.1
+   ]
+  ]
+ },
+ "genre_base": {
+  "pop": 26,
+  "hiphop": 14,
+  "rock": 12,
+  "indie": 9,
+  "electronic": 9,
+  "rnb": 4,
+  "jazz": 3,
+  "folk": 3,
+  "estrada": 2,
+  "metal": 3,
+  "classical": 2
+ },
+ "genre_extra": {
+  "nl": {
+   "electronic": 8,
+   "estrada": 3
+  },
+  "rs": {
+   "estrada": 10,
+   "folk": 4
+  },
+  "ru": {
+   "estrada": 8,
+   "rock": 4
+  },
+  "us": {
+   "country": 10,
+   "rnb": 4,
+   "hiphop": 4
+  },
+  "br": {
+   "brazil": 35,
+   "electronic": 2
+  },
+  "jp": {
+   "idol": 14,
+   "metal": 2
+  },
+  "fr": {
+   "hiphop": 6,
+   "electronic": 3
+  },
+  "es": {
+   "latin": 6,
+   "hiphop": 3
+  },
+  "de": {
+   "electronic": 6,
+   "estrada": 4,
+   "metal": 3
+  },
+  "uk": {
+   "electronic": 4,
+   "indie": 5
+  },
+  "ca": {
+   "country": 4,
+   "rnb": 3
+  },
+  "kr": {
+   "idol": 30,
+   "hiphop": 4,
+   "estrada": 4
+  },
+  "cn": {
+   "idol": 8,
+   "pop": 6
+  },
+  "mx": {
+   "latin": 32,
+   "rock": 3
+  },
+  "it": {
+   "estrada": 3,
+   "hiphop": 4,
+   "classical": 2
+  },
+  "au": {
+   "country": 4,
+   "electronic": 3,
+   "indie": 4
+  },
+  "tr": {
+   "folk": 4,
+   "estrada": 4
+  },
+  "za": {
+   "afro": 32,
+   "electronic": 3
+  },
+  "th": {
+   "folk": 6,
+   "idol": 4
+  },
+  "no": {
+   "electronic": 5,
+   "metal": 3,
+   "folk": 3
+  },
+  "in": {
+   "desi": 45,
+   "electronic": 2
+  },
+  "id": {
+   "folk": 6,
+   "estrada": 4
+  },
+  "eg": {
+   "arab": 35,
+   "hiphop": 3
+  },
+  "ma": {
+   "arab": 22,
+   "hiphop": 8,
+   "folk": 5
+  },
+  "pl": {
+   "hiphop": 4,
+   "estrada": 3,
+   "metal": 2
+  }
+ },
+ "genre_patterns": {
+  "pop": {
+   "solo": 50,
+   "stage": 15,
+   "band2": 15,
+   "duo": 10,
+   "band3": 10
+  },
+  "hiphop": {
+   "stage": 50,
+   "solo": 15,
+   "duo": 15,
+   "band3": 20
+  },
+  "rock": {
+   "band2": 35,
+   "band3": 25,
+   "the": 20,
+   "solo": 10,
+   "duo": 10
+  },
+  "metal": {
+   "band3": 50,
+   "band2": 50
+  },
+  "indie": {
+   "band2": 40,
+   "band3": 30,
+   "solo": 20,
+   "duo": 10
+  },
+  "electronic": {
+   "dj": 50,
+   "stage": 30,
+   "duo": 20
+  },
+  "jazz": {
+   "solo": 60,
+   "ens": 20,
+   "band3": 20
+  },
+  "rnb": {
+   "solo": 60,
+   "stage": 40
+  },
+  "folk": {
+   "ens": 40,
+   "band2": 30,
+   "solo": 30
+  },
+  "estrada": {
+   "solo": 80,
+   "duo": 20
+  },
+  "idol": {
+   "idol": 100
+  },
+  "latin": {
+   "solo": 50,
+   "stage": 20,
+   "duo": 20,
+   "band2": 10
+  },
+  "brazil": {
+   "solo": 40,
+   "duo": 40,
+   "stage": 20
+  },
+  "afro": {
+   "stage": 45,
+   "solo": 35,
+   "duo": 20
+  },
+  "arab": {
+   "solo": 70,
+   "stage": 20,
+   "band2": 10
+  },
+  "desi": {
+   "solo": 70,
+   "stage": 20,
+   "duo": 10
+  },
+  "country": {
+   "solo": 65,
+   "duo": 15,
+   "band2": 20
+  },
+  "classical": {
+   "solo": 60,
+   "ens": 40
+  }
+ },
+ "scale_by_tier": {
+  "A": {
+   "club": 35,
+   "hall": 40,
+   "arena": 22,
+   "stadium": 3
+  },
+  "B": {
+   "club": 50,
+   "hall": 40,
+   "arena": 10
+  },
+  "C": {
+   "club": 65,
+   "hall": 35
+  }
+ },
+ "scale_idol_shift": "у idol club заменяется на hall (айдол-группы клубов не играют)"
+}
