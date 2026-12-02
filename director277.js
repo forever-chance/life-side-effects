@@ -341,7 +341,12 @@ function yearSummary277(oldText){
   if(!a.partner&&b.partner)add(70,'в вашей жизни '+g(who(b.partner.id),'появился ','появилась ')+b.partner.name,'love');
   else if(a.partner&&b.partner&&a.partner.id===b.partner.id&&!a.partner.married&&b.partner.married)add(85,'вы и '+b.partner.name+' поженились','love');
   if(a.partner&&(!b.partner||b.partner.id!==a.partner.id)&&who(a.partner.id)?.alive)add(70,'вы и '+a.partner.name+' расстались','love');
-  for(const id of b.kids)if(!a.kids.includes(id)){const p=who(id);if(p&&p.age<=1)add(90,(p.gender==='f'?'родилась дочь — ':'родился сын — ')+p.name,'birth');}
+  /* 287: двойня, тройня (p.multi287) — одним пунктом: «родилась двойня — Анна и Пётр», без «, а потом» */
+  const born287=new Set();
+  for(const id of b.kids)if(!a.kids.includes(id)&&!born287.has(id)){const p=who(id);if(!p||p.age>1)continue;
+   const set=Array.isArray(p.multi287)?p.multi287.map(who).filter(q=>q&&q.age<=1&&b.kids.includes(q.id)&&!a.kids.includes(q.id)):[];
+   if(set.length>1){set.forEach(q=>born287.add(q.id));add(90,(set.length>2?'родилась тройня — ':'родилась двойня — ')+listRu277(set.map(q=>q.name)),'birth');continue;}
+   add(90,(p.gender==='f'?'родилась дочь — ':'родился сын — ')+p.name,'birth');}
   lost=a.close.map(who).filter(p=>p&&!p.alive);
   for(const p of lost.slice(0,2)){
    let label='';try{label=typeof kinLabel2757==='function'?String(kinLabel2757(p)||''):'';}catch(e){}

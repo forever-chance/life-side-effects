@@ -10,6 +10,10 @@
 //   и в плане беременности; донорское ЭКО — та же настройка и строка карточки.
 // • Родня: близнецы у родителей героя — одна запись «У вас родились …», отметки; общий день рождения взрослых близнецов.
 // • Карточка «Близнец»; продолжение жизни за близнеца переносит отметку.
+// • По проверке: у первой двойни пары нет «Как у старших» (близнец не старший), фамилия у обоих одна; «×» откладывает
+//   весь пункт имён; суд — одна запись на набор; «Итоги года» — «родилась двойня — А и Б»; тексты строки тройни;
+//   строка «Близнец» у взрослого — в «Подробнее»; «Ждёт вашего ответа» у второго близнеца; число эмбрионов
+//   сбрасывается новой жизнью и открытием другой; «Хронология» видит имена двойни.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -148,6 +152,28 @@ async function births(browser) {
     check(tw.items.length === 1 && tw.items[0].title === 'Выбрать имена близнецам', 'один пункт «Выбрать имена близнецам»', tw.items);
     check(tw.np.every(Boolean) && tw.nameParents.every(n => n && n.includes('player')) && tw.birth49.every(b => b.parents.includes('player')), 'оба — через childBirthIdentity166 (родители для имени, birth49)', tw);
     check(tw.budget === 2 && tw.local === 2, 'бюджет и уход: детей двое (childBudget150, children54)', tw);
+    // 1. Первая двойня пары: близнец не «старший» — «Как у старших» нет, фамилия при рождении одна.
+    const el = await ev(pg, ids => {
+      const kids = ids.map(id => living(id));
+      return { labels: kids.map(k => choices287(k).map(o => o.label)), eld: kids.map(k => { const e = eldestCommon27511(k, childParents256(k)); return e ? (e === s ? 'player' : e.id) : null; }) };
+    }, tw.ids);
+    check(el.labels && el.labels.every(l => !l.includes('Как у старших братьев и сестёр')) && el.eld.every(x => !x), 'первая двойня пары: «Как у старших» нет — близнец не старший', el);
+    check(tw.sur[0] && tw.sur[0] === tw.sur[1], 'второй близнец при рождении — та же фамилия, что первый', tw.sur);
+    // 2. «×» на пункте имён: отложен любой из набора — отложен весь пункт.
+    const sn = await ev(pg, ids => {
+      const n = () => decisionItems24().filter(i => i.ref?.kind === 'childName256').length, z = notices59().snoozed;
+      const ok = quickDismiss59('childName256', ids[0]), a = n(), left = (z['childName256:' + ids[0]] ?? 0) - s.clock.ticks;
+      delete z['childName256:' + ids[0]]; z['childName256:' + ids[1]] = s.clock.ticks + 3; const b = n();
+      delete z['childName256:' + ids[1]]; const c = n();
+      return { ok, a, b, c, left };
+    }, tw.ids);
+    check(sn.ok && sn.a === 0 && sn.b === 0 && sn.c === 1 && sn.left >= 3, '«×» прячет общий пункт имён на 3 месяца, по id любого из набора', sn);
+    // 8. «Ждёт вашего ответа» — в карточке каждого из близнецов.
+    const ask = await ev(pg, ids => ids.map(id => asks2731(living(id)).map(a => a.text)), tw.ids);
+    check(Array.isArray(ask) && ask.every(l => l.some(x => /Выбрать имена близнецам/.test(x))), 'карточка второго близнеца: «Ждёт вашего ответа» про имена', ask);
+    // 5. «Хронология» хранит снимок записи о рождении — он с именами двойни.
+    const tl = await ev(pg, () => { const e = s.log.find(e => / дома$/.test(e.title)), ev = e && s.timeline88?.events?.[e.timeline88Id]; return { title: e?.title, snap: ev?.title }; });
+    check(tl.title && tl.snap === tl.title, '«Хронология»: снимок записи о рождении — «Имя и Имя дома»', tl);
     // Окно имён: два поля, одна фамилия; сохранить новые имена — одна запись.
     const nm = await ev(pg, ids => {
       childNameMenu256(ids[0]);
@@ -165,6 +191,8 @@ async function births(browser) {
     check(nm.ok && nm.names[0].startsWith('Аглая') && nm.names[1].startsWith('Тимофей') && nm.chosen.every(Boolean), 'оба имени сохранены', nm);
     check(nm.added === 0 && !nm.stray.length && nm.e && nm.e.title === nm.names.join(' и ') + ' дома' && nm.e.text.includes(nm.names[0]) && nm.e.text.includes(nm.names[1]) && /Фамилия/.test(nm.e.text), 'имена дописаны к записи о рождении — одна запись', nm);
     check(nm.items === 0, 'пункт имён ушёл', nm.items);
+    const tl2 = await ev(pg, () => { const e = s.log.find(e => / дома$/.test(e.title)), ev = e && s.timeline88?.events?.[e.timeline88Id]; return { title: e?.title, text: e?.text, snap: ev?.title, stext: ev?.text }; });
+    check(tl2.title && tl2.snap === tl2.title && tl2.stext === tl2.text, '«Хронология»: после выбора имён снимок с новыми именами', tl2);
     const sameStem = nm.sur[0] && nm.sur[1] && nm.sur[0].slice(0, 4) === nm.sur[1].slice(0, 4);
     check(sameStem, 'одна фамилия на двоих (в роде каждого)', nm.sur);
     // Карточка ребёнка — строка «Близнец».
@@ -180,7 +208,24 @@ async function births(browser) {
       return { two: two.total ?? two.uncovered, one: one.total ?? one.uncovered, raw2: two, raw1: one, k };
     }, tw.ids);
     check(care.two > care.one, 'неделя: уход за двоими больше, чем за одним (careLoad54)', care);
+    // 3. Суд о втором родителе: решение — каждому, запись одна на набор.
+    const ct = await ev(pg, ids => {
+      const kids = ids.map(id => living(id)), pid = kids[0].parentId;
+      kids.forEach(k => { k.origin27519 = { via: 'donor', legal: ['player', pid + ':adopt'] }; });
+      s.parent27519 ??= {}; s.parent27519.court = kids.map(k => ({ child: k.id, who: pid, kind: 'adopt', due: s.clock.ticks, comp: 'ff' }));
+      const before = s.log.length; court27519();
+      return { logs: s.log.slice(0, s.log.length - before).filter(e => e.title === 'Суд оформил родительство').length, legal: kids.map(k => k.origin27519.legal.join(',')), left: s.parent27519.court.length, pid };
+    }, tw.ids);
+    check(ct.logs === 1 && ct.left === 0 && ct.legal.every(l => l === 'player,' + ct.pid), 'суд по двойне: решение каждому ребёнку, запись «Суд оформил родительство» одна', ct);
   }
+  // 4. «Итоги прожитого года»: двойня — одним пунктом.
+  const ys = await ev(pg, () => {
+    const pid = __setup('mf'); director277().snap = snap277();
+    const kids = __born(pid, { n: 2, mz: [], g: ['f', 'm'], ivf: 0 });
+    const text = String(yearSummary277('') || '');
+    return { text, names: kids.map(k => k.name) };
+  });
+  check(/[Рр]одилась двойня — /.test(ys.text) && ys.text.includes('двойня — ' + (ys.names || []).join(' и ')) && (ys.text.match(/родил/gi) || []).length === 1 && !/а потом/.test(ys.text), '«Итоги года»: «родилась двойня — Имя и Имя», одним пунктом', ys);
 
   // Однояйцевые: пол, портрет, детская картинка.
   const mz = await ev(pg, () => {
@@ -211,6 +256,17 @@ async function births(browser) {
   check(tr.items?.length === 1 && tr.items[0] === 'Выбрать имена тройне' && tr.inputs === 3 && tr.wt === 'Имена тройни', 'тройня: один пункт и окно с тремя именами', tr);
   check(tr.g && tr.g[0] === tr.g[1], 'тройня: однояйцевая пара — один пол', tr.g);
   check(tr.budget === 3, 'тройня: бюджет считает троих', tr.budget);
+  // 6–7. Тексты строки тройни; у взрослого строка — в «Подробнее», не над «Сейчас».
+  const trc = await ev(pg, () => {
+    const set = s.people.filter(p => Array.isArray(p.multi287) && p.multi287.length === 3 && p.alive);
+    const [a, b, c] = set.map(id => id), nb = b.name;
+    const live = twinRow287(a).note;
+    b.alive = false; const goneA = twinRow287(a).note, goneC = twinRow287(c).note;
+    a.age = 30; const card = personBuild2731(a, { opts: [], raw2731: null, detail: null }); a.age = 0; b.alive = true;
+    return { nb, live, goneA, goneC, more: card.more?.[0], row: card.rows.some(r => r.label === 'Тройня') };
+  });
+  check(trc.live === 'однояйцевый близнец — ' + trc.nb && trc.goneC === 'не стало: ' + trc.nb && trc.goneA === 'однояйцевый близнец — ' + trc.nb + ' · не стало: ' + trc.nb, 'тройня: «однояйцевый близнец — Имя», «не стало: Имя»', trc);
+  check(trc.more && trc.more.title === 'Тройня' && !trc.row, 'карточка человека: «Тройня» — в «Подробнее», не наверху', trc);
 
   // УЗИ и ожидание.
   const uzi = await ev(pg, () => {
@@ -224,6 +280,15 @@ async function births(browser) {
   });
   check(!uzi.early && uzi.e && /Вы ждёте двойню/.test(uzi.e) && uzi.cls === 'must', '«На УЗИ — двойня» через три месяца (обязательная)', uzi);
   check(uzi.w === 'Ожидание двойни', '«Ожидание двойни» в расписании', uzi.w);
+  // 12. Партнёрши, которая вынашивает, нет в живых: без «Вы ждёте» у мужчины и без пустого имени.
+  const uzi2 = await ev(pg, () => {
+    const pid = __setup('mf'), p = living(pid); s.gender = 'm'; p.gender = 'f';
+    s.familyLife.birth = { parentId: pid, method: 'birth', due: s.clock.ticks + 6, multi287: { n: 2, mz: [], g: ['f', 'f'], ivf: 0 } };
+    p.alive = false; uzi287(); p.alive = true;
+    const e = s.log.find(e => e.title === 'На УЗИ — двойня'); s.familyLife.birth = null; s.gender = 'f';
+    return { text: e?.text };
+  });
+  check(uzi2.text && !/Вы ждёте/.test(uzi2.text) && !/^ /.test(uzi2.text) && /Родятся двое/.test(uzi2.text), 'УЗИ без живой матери: «Родятся двое.»', uzi2);
   check(!errors.length, 'рождение: без ошибок страницы', errors);
   await ctx.close();
 }
@@ -264,6 +329,13 @@ async function ivf(browser) {
   });
   check(d.labels?.some(l => l === 'Эмбрионов при переносе: 2') && d.row, 'донорское ЭКО: настройка эмбрионов и строка «Двойня, тройня» на карточке', d);
   check(d.t && d.t.emb === 2 && Math.abs(d.t.prob - d.q) < 1e-9, 'донорское ЭКО: задача — число эмбрионов и шанс с карточки', d);
+  // 9. Число эмбрионов — на одну жизнь: новая жизнь и открытие другой начинают с одного.
+  const dr = await ev(pg, () => {
+    draft287.embryos = 3; try { loadCharacter('нет-такой-жизни-287'); } catch (e) {} const load = draft287.embryos;
+    draft287.embryos = 2; try { start(); } catch (e) {} const st = draft287.embryos;
+    return { load, st };
+  });
+  check(dr.load === 1 && dr.st === 1, 'число эмбрионов сбрасывается при start() и загрузке другой жизни', dr);
   check(!errors.length, 'ЭКО: без ошибок страницы', errors);
   await ctx.close();
 }
@@ -296,8 +368,8 @@ async function kin(browser) {
   }, r.ids || []);
   check(o.title === 'День рождения · ' + o.names.join(' и ') && Number.isFinite(o.b), 'общий день рождения взрослых близнецов', o);
   // Карточка человека: строка «Близнец».
-  const c = await ev(pg, ids => { const p = living(ids[0]); const card = personBuild2731(p, { opts: [], raw2731: null, detail: null }); return card.rows.find(r => r.label === 'Близнец'); }, r.ids || []);
-  check(c && /однояйцевые/.test(c.note || ''), 'карточка: «Близнец · Имя» с пометкой «однояйцевые»', c);
+  const c = await ev(pg, ids => { const p = living(ids[0]); const card = personBuild2731(p, { opts: [], raw2731: null, detail: null }); return { more: card.more.find(m => m.title === 'Близнец'), row: card.rows.some(r => r.label === 'Близнец') }; }, r.ids || []);
+  check(c && c.more && /однояйцевые/.test(c.more.text || '') && !c.row, 'карточка: «Близнец · Имя · однояйцевые» — в «Подробнее», не наверху', c);
   check(!errors.length, 'родня: без ошибок страницы', errors);
   await ctx.close();
 }

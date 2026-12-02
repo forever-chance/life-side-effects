@@ -77,7 +77,7 @@ const mk = (pg, country, age = '18') => pg.evaluate(([country, age]) => {
   const p1 = person('Партнер', 29, 'm', s.country); s.people.push(p1); enrichPerson(p1);
   Object.assign(p1, { bond: 90, partnerSince: s.year, childrenWish: 'yes', orientation: 'hetero' }); p1.inner.trust = 95; p1.inner.strain = 0; p1.inner.affection = 90;
   window.__p1 = p1;
-  window.__birth = () => { s.familyLife.birth = null; s.flags.childPending = null; startBirth(p1.id, 'birth'); s.familyLife.birth.due = s.clock.ticks; const before = new Set(s.people.map(p => p.id)); autonomousMonth(); __calm(); return s.people.find(p => !before.has(p.id) && p.role === 'Ребенок'); };
+  window.__birth = () => { s.familyLife.birth = null; s.flags.childPending = null; startBirth(p1.id, 'birth'); s.familyLife.birth.due = s.clock.ticks; s.familyLife.birth.multi287 = { n: 1, mz: [], g: [], ivf: 0 }; /* 287: один ребёнок — план двойни идёт по зерну жизни */ const before = new Set(s.people.map(p => p.id)); autonomousMonth(); __calm(); return s.people.find(p => !before.has(p.id) && p.role === 'Ребенок'); };
   window.__entries = n => s.log.slice(0, n).map(e => [e.title, e.text, e.tag]);
 }, [country, age]);
 

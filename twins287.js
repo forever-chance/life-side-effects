@@ -87,12 +87,15 @@ function gender287(plan,i,kids){const lead=plan.mz?.length&&plan.mz.includes(i)?
 
 // ---------- План беременности героя ----------
 function who287(id){return id==='player'?s:(s.people||[]).find(p=>p.id===id)||null;}
+// Кто вынашивает. null — суррогатная мать или той, кто вынашивала, уже нет в живых (тогда без «Вы ждёте» у мужчины
+// и без пустого имени: «Будет двойня»).
 function mother287(b){
  if(b.via27519==='surrogacy')return null;
  if(b.carrier27519==='player')return s;
  if(b.carrier27519)return living(b.carrier27519)||null;
+ if(s.gender==='f')return s;
  const p=b.parentId&&living(b.parentId);
- return s.gender==='f'?s:p&&p.gender==='f'?p:s;
+ return p&&p.gender==='f'?p:null;
 }
 function plan287(b,task){
  if(!b||b.method!=='birth'||b.multi287)return;
@@ -150,6 +153,8 @@ function mzText287(kids,mz){
  if(mz.length===kids.length)return twinWords287.mzNote;
  return word287(twinWords287.mzPairNote,{a:kids[mz[0]]?.name||'',b:kids[mz[1]]?.name||''});
 }
+// «Хронология» (timeline88) хранит снимок записи при log() — запись переписана, снимок следом.
+function timelineSync287(e){const ev=e&&e.timeline88Id!=null&&s.timeline88?.events?.[e.timeline88Id];if(ev){ev.title=e.title;ev.text=e.text;}}
 function cap287(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);}
 
 // ---------- Рождение у героя ----------
@@ -183,10 +188,10 @@ function bornMulti287(b,before){
   e.tail287=twinWords287.birthTail[kids.length]||'';
   e.title=join287(kids.map(p=>p.name))+' дома';
   e.text=[e.head287+': '+kidsWords287(kids)+' — '+join287(kids.map(p=>p.name))+'.',mzText287(kids,plan.mz),e.tail287].filter(Boolean).join(' ');
-  e.multi287=ids;
+  e.multi287=ids;timelineSync287(e);
  }
  const d=(s.log||[]).slice(0,15).find(e=>e&&e.title==='Документы ребёнка'&&!e.multi287);
- if(d){d.title=twinWords287.docsTitle;d.text=String(d.text||'').replace(/у ребёнка/g,'у детей').replace(/Дома (она|он) уже с вами\./,'Дома они уже с вами.');d.multi287=ids;}
+ if(d){d.title=twinWords287.docsTitle;d.text=String(d.text||'').replace(/у ребёнка/g,'у детей').replace(/Дома (она|он) уже с вами\./,'Дома они уже с вами.');d.multi287=ids;timelineSync287(d);}
 }
 // «На УЗИ — двойня»: через три месяца после начала беременности.
 function uzi287(){
@@ -194,7 +199,7 @@ function uzi287(){
  if(!plan||plan.n<2||b.told287||b.method!=='birth'||s.clock.ticks<(b.due??0)-6)return;
  b.told287=true;
  const m=mother287(b),n=plan.n;
- const lead=b.via27519==='surrogacy'?twinWords287.uziSurr[n]:m===s?twinWords287.uziMe[n]:word287(twinWords287.uziHer[n],{name:m?.name||''});
+ const lead=b.via27519==='surrogacy'?twinWords287.uziSurr[n]:m===s?twinWords287.uziMe[n]:m?.name?word287(twinWords287.uziHer[n],{name:m.name}):twinWords287.uziNone[n];
  log(twinWords287.uziTitle[n],lead+' '+twinWords287.uziTail[n],'Семья',true);
 }
 autonomousMonth=function(...args){
@@ -339,12 +344,16 @@ function namedRecord287(kids,old,opt){
   e.title=join287(kids.map(k=>k.name))+' дома';
   const head=(e.head287||twinWords287.birthHead[n]||twinWords287.birthHead[2])+': '+join287(kids.map(k=>(k.gender==='f'?'дочь ':'сын ')+k.name))+'.';
   e.text=[head,mzText287(kids,e.mz287),...honors,sur,e.tail287||''].filter(Boolean).join(' ');
-  e.named287=true;
+  e.named287=true;timelineSync287(e);
   return;
  }
  const changed=kids.some((k,i)=>norm287(k.givenName166||k.name)!==norm287(old[i].given))||old.some((o,i)=>o.name!==kids[i].name);
  if(!changed&&!first)return;
  log((twinWords287.namedTitle[n]||twinWords287.namedTitle[2])+join287(kids.map(k=>k.givenName166||String(k.name).split(' ')[0])),[...honors,sur].filter(Boolean).join(' '),'Семья');
+}
+function snoozedGroup287(g){
+ const z=s?.notices59?.snoozed,t=s?.clock?.ticks??0;
+ return !!z&&g.some(p=>(z['childName256:'+p.id]??-1)>t);
 }
 decisionItems24=function(...args){
  const items=twinsBase287.decisionItems24.apply(this,args);
@@ -355,7 +364,10 @@ decisionItems24=function(...args){
     const g=namingGroup287(living(it.ref.id));
     if(g){
      const key=g.map(p=>p.id).join('|');if(seen.has(key))continue;seen.add(key);
-     out.push({...it,ref:{...it.ref,id:g[0].id},q:g[0],title:twinWords287.pick[g.length]||twinWords287.pick[2],note:join287(g.map(p=>p.name))});
+     // «×» откладывает пункт по id первого из набора — отложен любой из набора: отложена вся группа.
+     if(snoozedGroup287(g))continue;
+     // ids287 — карточка каждого из детей набора показывает «Ждёт вашего ответа» (asks2731).
+     out.push({...it,ref:{...it.ref,id:g[0].id},q:g[0],ids287:g.map(p=>p.id),title:twinWords287.pick[g.length]||twinWords287.pick[2],note:join287(g.map(p=>p.name))});
      continue;
     }
    }
@@ -380,14 +392,20 @@ function twinRow287(p){
  if(!others.length)return null;
  const gone=others.filter(q=>q!==s&&!q.alive);
  const mz=p.mz287&&others.filter(q=>q.mz287===p.mz287);
- const note=[ids.length===1?(mz?.length?twinWords287.rowMZ:twinWords287.rowDZ):mz?.length?mz.map(nameOf287).join(', ')+' — '+twinWords287.rowMZ:'',gone.length?gone.map(nameOf287).join(', ')+' — '+twinWords287.rowGone:''].filter(Boolean).join(' · ');
+ // Двойня: «однояйцевые» / «разнояйцевые», «не стало». Тройня: «однояйцевый близнец — Имя», «не стало: Имя».
+ const note=ids.length===1?[mz?.length?twinWords287.rowMZ:twinWords287.rowDZ,gone.length?twinWords287.rowGone:''].filter(Boolean).join(' · '):
+  [mz?.length?twinWords287.rowMZOne+' — '+join287(mz.map(nameOf287)):'',gone.length?twinWords287.rowGone+': '+join287(gone.map(nameOf287)):''].filter(Boolean).join(' · ');
  return {label:ids.length===1?twinWords287.rowTwin:twinWords287.rowTriplet,value:join287(others.map(nameOf287)),note};
 }
 for(const k of ['personBuild2731','childBuild2731'])if(twinsBase287[k]){
  const base=twinsBase287[k];
  window[k]=function(p,...rest){
   const card=base.call(this,p,...rest);
-  try{const row=twinRow287(p);if(row&&Array.isArray(card?.rows))card.rows.splice(k==='personBuild2731'?Math.min(1,card.rows.length):card.rows.length,0,row);}catch(e){console.error(e);}
+  // Верх карточки человека на телефоне не растёт (правило 277.1): у человека — в «Подробнее», у ребёнка — последней строкой.
+  try{const row=twinRow287(p);if(row){
+   if(k==='personBuild2731'&&Array.isArray(card?.more))card.more.unshift({title:row.label,text:row.value+(row.note?' · '+row.note:'')+'.'});
+   else if(Array.isArray(card?.rows))card.rows.push(row);
+  }}catch(e){console.error(e);}
   return card;
  };
 }
@@ -486,21 +504,46 @@ if(twinsBase287.fertilityMenu)fertilityMenu=function(method,...rest){
   return {text:String(text||'')+' '+word287(twinWords287.embryoText,{k:k===1?'один эмбрион':k===2?'два эмбриона':'три эмбриона',p2:pct287(ivfOdds287(k,age).p2),p3:ivfOdds287(k,age).p3>=.001?', тройня — '+pct287(ivfOdds287(k,age).p3):''}),opts:i>=0?[...opts.slice(0,i+1),...extra,...opts.slice(i+1)]:[...opts,...extra]};
  },()=>twinsBase287.fertilityMenu.call(this,method,...rest));
 };
-// Страна клиники в окне: дома, если можно, иначе первая подходящая за границей.
+// Страна клиники в окне — как у карточки 275.19 (best): дома, если можно, иначе самая дешёвая подходящая за границей.
 function donorDest287(){
- try{const x=pair27519(),law=law27519();if(donorHomeOk27519(x,law))return s.country;const c=draft27519.carrier||'player';return donorDests27519().find(d=>!donorWhy27519(x,d,c))||s.country;}catch(e){return s.country;}
+ try{
+  const x=pair27519(),law=law27519(),c=draft27519.carrier||'player';
+  const ok=donorDests27519().filter(d=>!donorWhy27519(x,d,c)&&(d===s.country||!donorHomeOk27519(x,law)));
+  const quote=twinsBase287.donorQuote27519||donorQuote27519;
+  return ok.map(d=>quote(x,d,c)).sort((a,b)=>a.cost-b.cost)[0]?.dest||s.country;
+ }catch(e){return s.country;}
+}
+// Кнопка страны, где закон урезает выбранное число эмбрионов, говорит об этом в подсказке: «в Канаде — не больше двух эмбрионов».
+function embryoCut287(cc){
+ const want=Math.max(1,Math.min(3,Number(draft287.embryos)||1)),max=embryoMax287(cc);
+ return want>max?word287(twinWords287.embryoCut,{in:in27519(cc),max:max===1?'одного эмбриона':'двух эмбрионов'}):'';
+}
+function cutHints287(opts,re,dests){
+ for(const o of opts){
+  if(!o||o.disabled||!re.test(String(o.label||'')))continue;
+  const d=dests.find(d=>o.label.endsWith(' · '+in27519(d)));
+  const cut=d&&embryoCut287(d);if(cut)o.hint=[o.hint,cut].filter(Boolean).join(' · ');
+ }
+ return opts;
 }
 if(twinsBase287.donorMenu27519)donorMenu27519=function(...args){
- return withShow287('Донорское ЭКО',(text,opts)=>{
-  const cc=donorDest287(),carrier=draft27519.carrier||'player',age=age27519(carrier);
-  const base=twinsBase287.donorChance27519?twinsBase287.donorChance27519(carrier):.3;
-  return {text,opts:insertBefore287(opts,/^Начать цикл · /,embryoOpts287(cc,base,age,()=>donorMenu27519())),row:embryoRow287(cc,age)};
- },()=>twinsBase287.donorMenu27519.apply(this,args));
+ const prev=ctx287.dest;
+ // Подсказки «Вынашиваете вы / Вынашивает …» (donorChance27519) — по стране клиники, как карточка и кнопка.
+ ctx287.dest=donorDest287();
+ try{
+  return withShow287('Донорское ЭКО',(text,opts)=>{
+   const cc=donorDest287(),carrier=draft27519.carrier||'player',age=age27519(carrier);
+   const base=twinsBase287.donorChance27519?twinsBase287.donorChance27519(carrier):.3;
+   opts=cutHints287(opts,/^Начать цикл · /,donorDests27519());
+   return {text,opts:insertBefore287(opts,/^Начать цикл · /,embryoOpts287(cc,base,age,()=>donorMenu27519())),row:embryoRow287(cc,age)};
+  },()=>twinsBase287.donorMenu27519.apply(this,args));
+ }finally{ctx287.dest=prev;}
 };
 if(twinsBase287.surrogacyMenu27519)surrogacyMenu27519=function(...args){
  return withShow287('Суррогатное материнство',(text,opts)=>{
   let cc=s.country,base=.7;
   try{const x=pair27519(),best=surrBest27519(x);if(best)cc=best.dest;const raw=twinsBase287.surrQuote27519(x,cc,draft27519.bio||'player');if(raw)base=raw.chance;}catch(e){}
+  opts=cutHints287(opts,/^Начать программу · /,surrDests27519());
   return {text,opts:insertBefore287(opts,/^Начать программу · /,embryoOpts287(cc,base,30,()=>surrogacyMenu27519())),row:embryoRow287(cc,30)};
  },()=>twinsBase287.surrogacyMenu27519.apply(this,args));
 };
@@ -512,4 +555,9 @@ for(const k of ['startDonor27519','startSurrogacy27519'])if(twinsBase287[k]){
   try{if(r){const t=s.clock.tasks.slice(n).find(t=>t.kind==='parent27519');if(t)t.embryos287=embryos287(d);}}catch(e){console.error(e);}
   return r;
  };
+}
+// Выбор числа эмбрионов — на одну жизнь: новая жизнь и открытие другой начинают с одного.
+for(const k of ['start','loadCharacter'])if(typeof window[k]==='function'){
+ const base=window[k];
+ window[k]=function(...args){draft287.embryos=1;ctx287.task=null;ctx287.dest=null;return base.apply(this,args);};
 }
