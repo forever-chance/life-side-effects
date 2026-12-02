@@ -120,7 +120,9 @@ async function bench(browser, country) {
         }
         const owner = (drawn + all.reduce((n, x) => n + (x.status === 'active' ? x.cash : 0), 0) - startCash) / Math.max(1, months / 12) / (W * 12);
         if (skip) { s.people = s.people.filter(p => !String(p.id).startsWith('bench-')); out.push({ scName, type, failed: true, skipped: true }); continue; }
-        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null });
+        // 286: средний множитель репертуара театра за месяцы, которые дело проработало (h.rep286).
+        const reps = b.history.map(h => h.rep286).filter(Number.isFinite);
+        out.push({ scName, type: window.BENCH_BYKIND && typeof bzKind272 === 'function' ? bzKind272(b) : type, firstYearLoss: firstYear < 0, closedAt, margin: sales ? profit / sales : null, owner, fit: b.fit263 ?? null, rep: reps.length ? reps.reduce((n, x) => n + x, 0) / reps.length : null });
         s.people = s.people.filter(p => !String(p.id).startsWith('bench-'));
       }
     } finally { log = quiet; save = sv; render = rd; }
@@ -146,6 +148,11 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
     const pct = f => (100 * g.filter(f).length / g.length).toFixed(0).padStart(3) + '%';
     const m = g.map(x => x.margin), o = g.map(x => x.owner);
     console.log(`${sc.padEnd(10)} ${type.padEnd(9)} ${pct(x => x.firstYearLoss).padStart(14)} ${pct(x => x.closedAt != null).padStart(17)}   ${pctQ(m)}`.padEnd(70) + `${q(o, .5).toFixed(2)} (${q(o, .25).toFixed(2)}…${q(o, .75).toFixed(2)})`);
+  }
+  // 286: средний множитель репертуара театра (R) и среднее владельца — для калибровки rep286.K.
+  for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) {
+    const g = all.filter(x => x.scName === sc && !x.failed && x.rep != null), o = all.filter(x => x.scName === sc && !x.failed && x.type === 'theatre').map(x => x.owner);
+    if (o.length) console.log(`театр ${sc.padEnd(10)} владелец, среднее ${(o.reduce((n, x) => n + x, 0) / o.length).toFixed(2)}` + (g.length ? ` · множитель репертуара R, среднее ${(g.reduce((n, x) => n + x.rep, 0) / g.length).toFixed(3)}` : ''));
   }
   const failed = all.filter(x => x.failed && !x.skipped).length;
   // 276: пропущенные — по каждому сценарию (сейчас пропускает только manager: управляющий не по карману после первого года).

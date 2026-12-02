@@ -17,6 +17,11 @@
 // • старое сохранение: театр без репертуара получает 2–3 пьесы по зерну без списаний и без Math.random; после
 //   обновления страницы репертуар на месте, 24 месяца игры (advanceMonth) без NaN;
 // • подключение по порядку, офлайн-кэш.
+// По проверке 286: постановка не крутится в прогнозе 272 (прибыльный театр после постановки — не 'final'); управляющий
+// без трёх месяцев истории не ставит; классика и сказки не выдыхаются; в выборе пьесы серая только по местам и повтору,
+// «Вложить деньги в дело» вносит ровно недостающее и возвращает в карточку пьесы; «×» — тема театра; пункт — перед
+// мыслями 277.1; пьесы своей страны в выборе; «Отменить постановку» — через подтверждение; хук стенда — только под
+// автоматизацией.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -112,6 +117,8 @@ async function helpers(pg) {
         row.list = list.length; row.kids = kids.length; row.com = com.length;
         row.uniq = new Set(list.map(p => p.id)).size === list.length && !list.some(p => st.shows.some(x => x.id === p.id));
         row.offered = list.every(p => offered286(b, p));
+        const own = plays286().filter(p => p.cc === cc && offered286(b, p)).length;
+        row.own = [list.filter(p => p.cc === cc).length, Math.min(3, own)];
         row.costs = list.map(p => cost286(b, p) / businessW263(b));
         row.R = repMult286(b);
         out.per[cc] = row;
@@ -126,6 +133,8 @@ async function helpers(pg) {
     check('25 стран: новый театр открывается с 2–3 премьерами в месяц открытия, без списаний', !bad.length, bad.map(cc => [cc, per[cc]]));
     const few = ALL.filter(cc => !(per[cc]?.list >= 8 && per[cc].list <= 12 && per[cc].kids >= 8 && per[cc].com >= 5 && per[cc].uniq && per[cc].offered));
     check('выбор пьесы: 8–12 вариантов без повторов и идущих, детских ≥ 8, комедий ≥ 5', !few.length, few.map(cc => [cc, per[cc]]));
+    const ownBad = ALL.filter(cc => !(per[cc]?.own && per[cc].own[0] >= per[cc].own[1]));
+    check('выбор «все»: пьес своей страны среди первых 10 — не меньше трёх (если есть)', !ownBad.length, ownBad.map(cc => [cc, per[cc]?.own]));
     const cost = ALL.filter(cc => !(per[cc]?.costs?.length && per[cc].costs.every(x => Number.isFinite(x) && x > .2 && x < 3)));
     check('цена постановки — 0,2…3 средних зарплаты страны, конечна', !cost.length, cost.map(cc => [cc, per[cc]?.costs]));
     check('места в репертуаре 2–5, множитель спроса конечен', ALL.every(cc => per[cc]?.slots >= 2 && per[cc].slots <= 5 && Number.isFinite(per[cc].R) && per[cc].R > .8 && per[cc].R < 1.6), ALL.map(cc => [cc, per[cc]?.slots, per[cc]?.R]));
@@ -149,8 +158,10 @@ async function helpers(pg) {
       T.month(b, 1);
       const h = b.history.at(-1);
       out.month = { R: h.rep286, ok: Math.abs(h.rep286 - repMult286(b, h.tick)) < 1e-9, left: (b.cases254?.modifiers || []).filter(m => m.case === 'theatre286').length };
-      // Постановка кнопкой: пьеса из окна выбора.
-      const st = b.rep286, p = pickList286(b, st).find(x => !x.kids && x.roles.length >= 3 && x.roles.length <= 5);
+      // Постановка кнопкой: пьеса из окна выбора (театр мог открыться с полной афишей — тогда сначала снять спектакль).
+      const st = b.rep286;
+      if (st.shows.length >= slots286(b)) unstage286(b.id, st.shows[0].id);
+      const p = pickList286(b, st).find(x => !x.kids && x.roles.length >= 3 && x.roles.length <= 5);
       const cash = b.cash, cost = cost286(b, p);
       const logs = s.log.length;
       out.stage = stage286(b.id, p.id);
@@ -160,6 +171,16 @@ async function helpers(pg) {
       T.month(b, 1);
       const h1 = b.history.at(-1);
       out.hist = { stage: h1.stage286, cost, inCosts: h1.costs >= cost, paid: h1.paid >= cost };
+      // Прогноз 272 постановку как ежемесячный расход не крутит: статус — как у той же истории без постановки.
+      const plain = b.history.map(h => ({ ...h, costs: h.costs - (h.stage286 || 0), stage286: 0 }));
+      out.health = { real: bzH272(b).level, plain: bzHealth272(plain, b.cash, 24).level, same: JSON.stringify(bzHealth272(b.history, b.cash, 24)) === JSON.stringify(bzHealth272(plain, b.cash, 24)) };
+      // Прибыльный театр (+800 в месяц), постановка 2210 съела почти весь счёт: не «может закрыться» и не «в минусе».
+      const keepH = b.history, keepC = b.cash;
+      b.history = Array.from({ length: 12 }, (_, k) => ({ tick: s.clock.ticks - 11 + k, sales: 3000, costs: 2200, paid: 2200, cash: 5000 }));
+      Object.assign(b.history.at(-1), { costs: 2200 + 2210, paid: 2200 + 2210, stage286: 2210 });
+      b.cash = 790;
+      out.profit = { level: bzH272(b).level, losing: bzH272(b).losing, runway: bzH272(b).runway };
+      b.history = keepH; b.cash = keepC;
       const before = s.log.length;
       T.month(b, out.prep);
       out.prem = s.log.slice(0, s.log.length - before).filter(e => /^Премьера спектакля · /.test(e.title)).map(e => ({ title: e.title, text: e.text, cls: typeof recordClass277 === 'function' ? recordClass277(e.title, e.tag, e.major, [], null) : null }));
@@ -181,6 +202,8 @@ async function helpers(pg) {
     check('месяц: h.rep286 = repMult286, модификатор театра снят после месяца', !r.error && r.month.ok && r.month.left === 0 && r.month.R > .5, r.month);
     check('постановка: со счёта дела списано ровно cost286, без записи', r.stage && r.charged && r.noLog, r);
     check('расход постановки — в истории ближайшего месяца (stage286, costs, paid)', r.hist && r.hist.stage === r.hist.cost && r.hist.inCosts && r.hist.paid, r.hist);
+    check('прогноз 272: статус — как у той же истории без постановки', r.health && r.health.same && r.health.real === r.health.plain, r.health);
+    check('прибыльный театр (+800/мес.) после постановки 2210: уровень не final и не «в минусе»', r.profit && r.profit.level !== 'final' && r.profit.level !== 'loss' && !r.profit.losing, r.profit);
     check('через prep мес. — одна запись «Премьера спектакля · «…»», класс «ответ»', r.prem && r.prem.length === 1 && r.prem[0].title === r.premTitle && (r.prem[0].cls == null || r.prem[0].cls === 'answer') && r.once === 1 && !/undefined|NaN/.test(r.prem[0].text), r.prem);
     check('снятие спектакля — без записи, пьеса уходит в прошлые; недавно снятую не предлагают', r.unstage && r.again, r);
     check('полный репертуар: поставить нельзя, причина есть', r.full, r);
@@ -195,7 +218,7 @@ async function helpers(pg) {
     const r = await ev(pg, () => {
       const out = {};
       const b = T.open('theatre');
-      T.month(b, 1);
+      T.month(b, 3);
       selectEnterprise168(b.id); enterpriseMenu152();
       out.card = { buttons: T.buttons(), text: T.text() };
       T.clean();
@@ -213,14 +236,57 @@ async function helpers(pg) {
       playMenu286(b.id, p.id);
       out.play = { main: T.main(), text: T.text(), kind: card273?.kind };
       T.clean();
-      // Выдохшийся спектакль (сам): пункт «Ожидают ответа».
+      // Выбор пьесы без денег на счёте: пьесы не серые; в карточке — «Вложить деньги в дело» ровно на недостающее.
+      if (b.rep286.shows.length >= slots286(b)) unstage286(b.id, b.rep286.shows.at(-1).id);
+      const cash0 = b.cash; b.cash = 0;
+      pickMenu286(b.id);
+      const playBtns = [...document.querySelectorAll('#modal button')].filter(x => /^«/.test(x.textContent.trim()));
+      out.poor = { n: playBtns.length, disabled: playBtns.filter(x => x.disabled).length, hints: playBtns.map(x => (x.querySelector('small')?.innerText || '').replace(/\s*\n+\s*/g, ' · ')).slice(0, 3), long: playBtns.filter(x => (x.querySelector('small')?.innerText || '').length > 40).length };
+      T.clean();
+      const pp = pickList286(b, b.rep286)[0], need = cost286(b, pp);
+      s.cash = Math.max(s.cash, need * fxRate86(b.country) * 2);
+      const myCash = s.cash;
+      playMenu286(b.id, pp.id);
+      const fix = [...document.querySelectorAll('#modal button.fix273')].find(x => /Вложить деньги в дело/.test(x.textContent));
+      out.dep = { fix: !!fix, before: T.main(), startDisabled: [...document.querySelectorAll('#modal button')].find(x => /^Начать репетиции/.test(x.textContent.trim()))?.disabled };
+      fix?.click();
+      out.dep.after = { kind: card273?.kind, title: document.querySelector('#modal h2,#modal h3')?.textContent || '', cash: b.cash, need, spent: Math.round((myCash - s.cash) / fxRate86(b.country)), text: T.text().slice(0, 200),
+        start: [...document.querySelectorAll('#modal button')].find(x => /^Начать репетиции/.test(x.textContent.trim()))?.disabled === false };
+      T.clean();
+      b.cash = Math.max(cash0, 1e6);
+      // Отменить постановку — через подтверждение.
+      stage286(b.id, pp.id);
+      repertoireMenu286(b.id);
+      [...document.querySelectorAll('#modal button')].find(x => /^Отменить постановку «/.test(x.textContent.trim()))?.click();
+      out.cancel = { confirm: /Отменить постановку\?/.test(T.text()), still: b.rep286.shows.some(y => y.id === pp.id) };
+      [...document.querySelectorAll('#modal button')].find(x => x.textContent.trim().startsWith('Отменить постановку'))?.click();
+      out.cancel.gone = !b.rep286.shows.some(y => y.id === pp.id) && card273?.kind === 'rep286';
+      T.clean();
+      // Выдохшийся спектакль (сам): пункт «Ожидают ответа». Классика и сказки не выдыхаются — берём новую пьесу.
       const x = b.rep286.shows.find(y => !plays286().find(q => q.id === y.id)?.kids) || b.rep286.shows[0];
+      const mp = plays286().find(q => q.era === 'm' && !q.kids && offered286(b, q) && !b.rep286.shows.some(y => y.id === q.id));
+      Object.assign(x, { id: mp.id, title: mp.title });
       x.prem = s.clock.ticks - 40;
       const item = decisionItems24().find(i => i.ref?.kind === 'rep286');
       out.item = item ? { title: item.title, note: item.note, id: item.ref.id } : null;
       if (item) { openDecision24('rep286', item.ref.id); out.itemOpens = card273?.kind === 'rep286'; T.clean(); }
       out.cls = typeof noticeClass277 !== 'undefined' ? noticeClass277.rep286 : null;
-      if (item) { quickDismiss59('rep286', item.ref.id); out.hidden = !decisionItems24().some(i => i.ref?.kind === 'rep286'); }
+      // Перед мыслями 277.1 в списке.
+      const keepItems = rep286Base.items;
+      rep286Base.items = (...a) => [...keepItems(...a), { ref: { kind: 'thought2771', id: 'v286' }, title: 'Мысль' }];
+      const order = decisionItems24().map(i => i.ref?.kind);
+      rep286Base.items = keepItems;
+      out.order = order.indexOf('rep286') >= 0 && order.indexOf('rep286') < order.indexOf('thought2771');
+      if (item) {
+        quickDismiss59('rep286', item.ref.id); out.hidden = !decisionItems24().some(i => i.ref?.kind === 'rep286');
+        // «×» — тема театра: другой выдохшийся спектакль того же театра тоже молчит.
+        const y = b.rep286.shows.find(z => z !== x);
+        const mp2 = plays286().find(q => q.era === 'm' && !q.kids && offered286(b, q) && !b.rep286.shows.some(z => z.id === q.id));
+        const keepY = { ...y };
+        Object.assign(y, { id: mp2.id, title: mp2.title, prem: s.clock.ticks - 50 });
+        out.topic = tiredShow286(b)?.id === mp2.id && !decisionItems24().some(i => i.ref?.kind === 'rep286');
+        Object.assign(y, keepY);
+      }
       // Управляющий: заменяет сам, без окна, пункта и записи (афиша полная: выдохшийся — на замену).
       b.mode263 = 'manager'; b.cash = 1e6;
       while (b.rep286.shows.length < slots286(b)) { const q = pickList286(b, b.rep286)[0]; const y = { id: q.id, title: q.title, start: s.clock.ticks - 5, prem: s.clock.ticks - 3, cost: 0, by: 'owner', told: true }; b.rep286.shows.push(y); }
@@ -245,10 +311,62 @@ async function helpers(pg) {
     check('карточка пьесы: главная «Начать репетиции», цена и премьера', r.play && r.play.kind === 'play286' && r.play.main.includes('Начать репетиции') && /Постановка/.test(r.play.text) && /премьера в /.test(r.play.text) && !/undefined|NaN/.test(r.play.text), r.play);
     check('сами: выдохшийся спектакль — пункт «Спектакль выдохся · «…»», открывает «Репертуар», «×» прячет, класс ordinary',
       r.item && /^Спектакль выдохся · «/.test(r.item.title) && r.itemOpens && r.hidden && r.cls === 'ordinary', [r.item, r.itemOpens, r.hidden, r.cls]);
+    check('«×» — тема театра (другой выдохшийся спектакль того же театра молчит); пункт — перед мыслями 277.1', r.topic && r.order, [r.topic, r.order]);
+    check('выбор пьесы без денег: пьесы не серые, подсказка короткая (жанр, цена)', r.poor && r.poor.n >= 8 && r.poor.disabled === 0 && r.poor.long === 0 && r.poor.hints.every(h => h.split(' · ').length === 2), r.poor);
+    check('карточка пьесы: «Вложить деньги в дело» вносит ровно недостающее и возвращает в карточку пьесы, «Начать репетиции» доступна',
+      r.dep && r.dep.fix && r.dep.startDisabled === true && r.dep.after.kind === 'play286' && r.dep.after.start && r.dep.after.spent === r.dep.after.need && Math.abs(r.dep.after.cash - r.dep.after.need) <= 1 && !/Дело в минусе|Дело может закрыться/.test(r.dep.after.text), r.dep);
+    check('«Отменить постановку» — через подтверждение', r.cancel && r.cancel.confirm && r.cancel.still && r.cancel.gone, r.cancel);
     check('управляющий заменяет выдохшийся спектакль сам: без окна, пункта и записи', r.mgr && r.mgr.replaced && r.mgr.mgr && !r.mgr.log.length && !r.mgr.pending.length && !r.mgr.item, r.mgr);
     check('строка управляющего в карточке дела: «репертуар — снял «…», ставит «…»»', /репертуар — снял «.+», ставит «/.test(r.mgrLine || ''), r.mgrLine);
     check('премьера постановки управляющего — запись с припиской «Пьесу выбрал управляющий.»', r.mgrPrem && r.mgrPrem.length >= 1 && r.mgrPrem.every(x => /Пьесу выбрал управляющий\.$/.test(x)) && r.mgrCash, r.mgrPrem);
     check('3. без ошибок страницы', !errors.length, errors.slice(0, 3));
+    await ctx.close();
+  }
+
+  // ---------- 3б. Управляющий без истории, классика, места, тексты, хук стенда ----------
+  {
+    const { pg, ctx, errors } = await open(browser);
+    await life(pg, 'de');
+    const r = await ev(pg, () => {
+      const out = {};
+      const b = T.open('theatre', 'manager');
+      b.cash = 1e6;
+      const st = b.rep286;
+      while (st.shows.length >= slots286(b)) unstage286(b.id, st.shows.at(-1).id);
+      const n0 = st.shows.length;
+      const counts = [];
+      for (let k = 0; k < 4; k++) { T.month(b, 1); counts.push([b.history.length, st.shows.length, st.shows.filter(x => x.by === 'manager').length]); }
+      out.mgr = { n0, counts };
+      // Классика и сказки не выдыхаются, новая пьеса — выдыхается.
+      const t = s.clock.ticks, cl = plays286().find(p => p.era === 'c' && !p.kids), kid = plays286().find(p => p.kids), md = plays286().find(p => p.era === 'm');
+      const at = (p, a) => tired286(b, { id: p.id, title: p.title, prem: t - a }, t);
+      out.tired = { classic: [12, 60, 240].map(a => at(cl, a)), kids: [12, 60, 240].map(a => at(kid, a)), modern: [3, 24, 60].map(a => at(md, a)) };
+      // Разнообразие — по числу мест: 4 идущих спектакля на сцене в 2 места считаются как 2.
+      const bb = { id: 'v286-small', country: b.country, space157: 'compact', status: 'active', type: b.type, specialty: b.specialty, rep286: { shows: [], past: [], due: 0 } };
+      for (const p of pickList286(bb, bb.rep286, { genre: 'all', aud: 'adult' }).slice(0, 4)) bb.rep286.shows.push({ id: p.id, title: p.title, start: t - 5, prem: t - 3, cost: 0, by: 'owner', told: true });
+      const mean = bb.rep286.shows.reduce((a, x) => a + appeal286(bb, x, t), 0) / 4;
+      out.variety = { R: repMult286(bb, t), want: +(rep286.K * mean * (rep286.variety[0] + rep286.variety[1] * 2)).toFixed(3), slots: slots286(bb) };
+      // Запись о премьере: пьеса с интересом 0,93 — строка «ok».
+      const ok = plays286().find(p => !p.kids && p.fame === 1 && p.cc !== b.country);
+      const txt = premiereText286({ ...b, country: 'xx' }, { id: ok.id, title: ok.title, prem: t, by: 'owner' });
+      out.okPool = premiereLines286.ok.some(l => txt.includes(l));
+      out.full = [fullWhy286(5), fullWhy286(3), fullWhy286(2)];
+      out.bench = { here: bench286() };
+      window.BENCH_REP286 = 'auto';
+      out.bench.auto = bench286();
+      Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
+      out.bench.game = bench286();
+      delete window.BENCH_REP286;
+      return out;
+    });
+    const c = r.mgr?.counts || [];
+    check('управляющий: без трёх месяцев истории не ставит; с историей — ставит на свободное место', !r.error && c.length === 4 && c.slice(0, 3).every(x => x[2] === 0 && x[1] === r.mgr.n0) && c[3][2] === 1, r.error || r.mgr);
+    check('классика и сказки не выдыхаются (12, 60, 240 мес.), новая пьеса — выдыхается', r.tired && r.tired.classic.every(x => !x) && r.tired.kids.every(x => !x) && !r.tired.modern[0] && r.tired.modern[1] && r.tired.modern[2], r.tired);
+    check('разнообразие афиши — по числу мест сцены, не по числу идущих', r.variety && r.variety.slots === 2 && Math.abs(r.variety.R - r.variety.want) < .002, r.variety);
+    check('запись о премьере пьесы с интересом 0,93 — строка «ok»', r.okPool === true, r.okPool);
+    check('«Все 5 мест», «Все 3 места», «Все 2 места»', r.full && /^Все 5 мест в /.test(r.full[0]) && /^Все 3 места в /.test(r.full[1]) && /^Все 2 места в /.test(r.full[2]), r.full);
+    check('хук стенда BENCH_REP286 — только под автоматизацией браузера', r.bench && !r.bench.here && r.bench.auto && !r.bench.game, r.bench);
+    check('3б. без ошибок страницы', !errors.length, errors.slice(0, 3));
     await ctx.close();
   }
 

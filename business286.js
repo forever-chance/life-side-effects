@@ -12,7 +12,8 @@
 //    и вторая сцена 272, выручка и деньги считаются прежними функциями.
 // 3. Постановка (cost286) — разовый расход со счёта дела: списывается в момент решения (кнопкой или управляющим), в
 //    историю дела ложится расходом ближайшего месяца (h.costs, h.paid, h.stage286) — его видят строки дела, «оплачено»,
-//    статус и предупреждения 272. В долг не ставится: не хватает на счёте — кнопка серая с причиной.
+//    банк и итог года. Прогноз и статус 272 (bzHealth272) её не крутят как ежемесячный расход: деньги уже сняты, счёт это
+//    видит (обёртка bzHealth272 ниже). В долг не ставится: не хватает на счёте — в карточке пьесы «Вложить деньги в дело».
 // 4. Окна — карточки 273: «Репертуар» (главная — «Поставить спектакль», идущие — «Снять «…»» / «Отменить постановку «…»»),
 //    выбор пьесы (фильтры «Жанр», «Для кого», 8–10 вариантов, без настоящих театров), карточка пьесы («Начать репетиции»).
 //    Кнопка «Репертуар» и строка афиши — в карточке дела.
@@ -32,6 +33,10 @@ const view286={genre:'all',aud:'all'}; // фильтры окна выбора: 
 function qt286(t){return '«'+String(t??'').replace(/«/g,'„').replace(/»/g,'“')+'»';}
 function theatre286(b){return !!b&&b.status==='active'&&typeof bzKind272==='function'&&bzKind272(b)==='theatre';}
 function money286(b,n){return typeof bzMoney272==='function'?bzMoney272(b,n):money(n);}
+function slotsWord286(n){return n+' '+(typeof bzPlural272==='function'?bzPlural272(n,'место','места','мест'):'мест');}
+function fullWhy286(n){return 'Все '+slotsWord286(n)+' в репертуаре заняты: сначала снимите спектакль';}
+// Стенд (tools/business_bench.js, REP286=auto): только под автоматизацией браузера — в игре не включится.
+function bench286(){return typeof window!=='undefined'&&window.BENCH_REP286==='auto'&&typeof navigator!=='undefined'&&navigator.webdriver===true;}
 function h286(key){return typeof h2752==='function'?h2752('286|'+key):(typeof visualHash49==='function'?visualHash49('286|'+key):.5);}
 
 // ---------- пьесы ----------
@@ -78,14 +83,16 @@ function fresh286(b,x,tick=s.clock.ticks){
  return Math.max(f.floor[e]??f.floor.m,f.top*Math.exp(-(a-2)/(f.tau[e]??f.tau.m)));
 }
 function appeal286(b,x,tick=s.clock.ticks){return playBase286(b,playOf286(x))*fresh286(b,x,tick);}
-function tired286(b,x,tick=s.clock.ticks){return x.prem<tick&&fresh286(b,x,tick)<=rep286.tired;}
+// Выдохся — свежесть ниже порога; пол классики и сказок равен порогу: они держатся годами и не выдыхаются.
+function tired286(b,x,tick=s.clock.ticks){return x.prem<tick&&fresh286(b,x,tick)<rep286.tired;}
 function repMult286(b,tick=s.clock.ticks){
  const st=b?.rep286;if(!st)return 1;
  const run=st.shows.filter(x=>x.prem<=tick);
  if(!run.length)return rep286.empty;
  const mean=run.reduce((a,x)=>a+appeal286(b,x,tick),0)/run.length;
  const kids=run.some(x=>playOf286(x).kids)?rep286.kids:0;
- return +(rep286.K*mean*(rep286.variety[0]+rep286.variety[1]*Math.min(rep286.max,run.length))+kids).toFixed(3);
+ // Разнообразие — по числу идущих, но не больше мест сцены: после переезда в помещение меньше лишние спектакли не в счёт.
+ return +(rep286.K*mean*(rep286.variety[0]+rep286.variety[1]*Math.min(slots286(b),run.length))+kids).toFixed(3);
 }
 // Пьесы, которые театр может поставить сейчас: своя страна, «Любая», тот же язык сцены, сказки; без идущих и снятых
 // за последние again мес. Порядок — интерес пьесы и зерно (h2752) на год, фильтры окна выбора.
@@ -93,9 +100,17 @@ function pickList286(b,st,view={genre:'all',aud:'all'},n=rep286.pick.n){
  const tick=s.clock.ticks,year=Math.floor(tick/12);
  const busy=new Set((st?.shows||[]).map(x=>x.id));
  const recent=new Set((st?.past||[]).filter(x=>tick-x.to<rep286.pick.again).map(x=>x.id));
- return plays286().filter(p=>offered286(b,p)&&!busy.has(p.id)&&!recent.has(p.id)&&
+ const all=plays286().filter(p=>offered286(b,p)&&!busy.has(p.id)&&!recent.has(p.id)&&
    (view.aud==='all'||(view.aud==='kids')===p.kids)&&(view.genre==='all'||p.genre===view.genre))
-  .map(p=>[playBase286(b,p)+.3*h286(b.id+'|'+p.id+'|'+year),p]).sort((x,y)=>y[0]-x[0]).slice(0,n).map(r=>r[1]);
+  .map(p=>[playBase286(b,p)+.3*h286(b.id+'|'+p.id+'|'+year),p]).sort((x,y)=>y[0]-x[0]).map(r=>r[1]);
+ const top=all.slice(0,n);
+ // Пьесы своей страны: среди первых n — не меньше 3 («все») или 2 (жанр), если они есть; вытесняют последние чужие.
+ if(view.aud!=='kids'){
+  const own=p=>!!p.cc&&p.cc===b.country,need=Math.min(view.genre==='all'?3:2,all.filter(own).length);
+  const add=all.slice(n).filter(own).slice(0,Math.max(0,need-top.filter(own).length));
+  for(const p of add){const i=top.map(own).lastIndexOf(false);if(i<0)break;top.splice(i,1);top.push(p);}
+ }
+ return top;
 }
 // Состояние репертуара; у театра без него — стартовый (новый театр: премьеры в месяц открытия; старое сохранение —
 // идут уже 0–9 месяцев). Без списаний.
@@ -127,12 +142,17 @@ function drop286(b,st,x){
  st.past.push({id:x.id,title:x.title,from:x.prem,to:s.clock.ticks});
  st.past=st.past.slice(-40);
 }
-// Почему нельзя поставить пьесу (пусто — можно).
-function stageWhy286(b,st,p){
+// Почему нельзя поставить пьесу (пусто — можно). slotWhy286 — без денег: места и повтор (окно выбора серит только по ним,
+// а денежную причину показывает карточка пьесы с «Вложить деньги в дело»).
+function slotWhy286(b,st,p){
  if(!p)return 'Этой пьесы нет в каталоге';
  const slots=slots286(b);
- if(st.shows.length>=slots)return 'Все '+slots+' места в репертуаре заняты: сначала снимите спектакль';
+ if(st.shows.length>=slots)return fullWhy286(slots);
  if(st.shows.some(x=>x.id===p.id))return 'Этот спектакль уже в репертуаре';
+ return '';
+}
+function stageWhy286(b,st,p){
+ const why=slotWhy286(b,st,p);if(why)return why;
  const cost=cost286(b,p);
  if(!(b.cash>=cost))return 'На счёте театра '+money286(b,Math.max(0,b.cash))+', постановка стоит '+money286(b,cost);
  return '';
@@ -155,23 +175,30 @@ function unstage286(id,pid){
 // ---------- месяц ----------
 // Управляющий (и стенд с REP286=auto): один спектакль за раз; выдохшийся — на замену, свободное место — новой пьесой.
 // В долг не ставит: на счёте должно хватать на постановку и месяц расходов.
+// Месяц расходов — по истории дела без постановок (худший из последних трёх); пока истории меньше трёх месяцев, ничего
+// не ставит: стартовый репертуар свежий, а оценить расходы не по чему (иначе резерв уходил на постановку в первый месяц).
+function monthCosts286(b){
+ const h=(b.history||[]).slice(-3);
+ if(h.length<3)return null;
+ return Math.max(0,...h.map(x=>(x.costs||0)-(x.stage286||0)));
+}
 function auto286(b,st,tick){
- const mgr=b.mode263==='manager',bench=typeof window!=='undefined'&&window.BENCH_REP286==='auto';
+ const mgr=b.mode263==='manager',bench=bench286();
  if(!mgr&&!bench)return;
  if(st.shows.some(x=>x.prem>tick))return;
  const slots=slots286(b);
  const tired=st.shows.filter(x=>tired286(b,x,tick)).sort((x,y)=>appeal286(b,x,tick)-appeal286(b,y,tick))[0];
  if(st.shows.length>=slots&&!tired)return;
  const p=pickList286(b,st)[0];if(!p)return;
- const cost=cost286(b,p),month=b.history?.at(-1)?.costs||0;
- if(!(b.cash-cost>=month))return;
+ const cost=cost286(b,p),month=monthCosts286(b);
+ if(month==null||!(b.cash-cost>=month))return;
  let off=null;
  if(st.shows.length>=slots){drop286(b,st,tired);off=tired.title;}
  stageRaw286(b,st,p,mgr?'manager':'auto');
  if(mgr)st.mgr={tick,off,on:p.title};
 }
 function premiereText286(b,x){
- const p=playOf286(x),v=playBase286(b,p),pool=v>=1?premiereLines286.hit:v>=.93?premiereLines286.ok:premiereLines286.low;
+ const p=playOf286(x),v=Math.round(playBase286(b,p)*100)/100,pool=v>=1?premiereLines286.hit:v>=.93?premiereLines286.ok:premiereLines286.low;
  const line=pool[Math.floor(h286(b.id+'|'+x.id+'|'+x.prem)*pool.length)%pool.length];
  const who=author286(p.author);
  return b.title+(who?' · '+who:'')+'. '+line+(x.by==='manager'?' Пьесу выбрал управляющий.':'');
@@ -212,13 +239,16 @@ startEnterprise152=function(...args){
 };
 
 // ---------- что показать ----------
+// Строка спектакля — про интерес публики (свежесть), а не про зал: полон ли зал, решает весь театр.
 function fill286(b,x,tick=s.clock.ticks){
  if(x.prem>tick)return 'репетиции · премьера '+bzWhen272(x.prem);
  if(x.prem===tick)return 'премьера в этом месяце';
- const a=tick-x.prem,v=appeal286(b,x,tick);
- const word=tired286(b,x,tick)?'выдохся: зал полупустой':v>=1.05?'аншлаги':v>=.88?'хорошие сборы':'зрителей меньше, чем было';
+ const a=tick-x.prem,f=fresh286(b,x,tick);
+ const word=tired286(b,x,tick)?'выдохся':f>=.95?'публика идёт охотно':'интерес спадает';
  return 'идёт '+(typeof bzMonths272==='function'?bzMonths272(a):a+' мес.')+' · '+word;
 }
+// Коротко для кнопки выбора (на телефоне 10 пьес): жанр и «классика»; автор, репетиции — в карточке пьесы.
+function shortLine286(p){return (playGenres286[p.genre]||'драма')+(p.era==='c'?', классика':'');}
 function playLine286(p){
  const who=author286(p.author),g=playGenres286[p.genre]||'драма';
  return [who,g+(p.kids?' для детей':''),p.era==='c'?'классика':''].filter(Boolean).join(' · ');
@@ -240,13 +270,12 @@ function repertoireMenu286(id){
   (prep?', '+prep+' — на репетициях':'')+'. Мест в репертуаре — '+slots+'.';
  const how='Спектакль собирает больше всего зрителей в месяц премьеры, потом интерес понемногу спадает: классика и сказки '+
   'держатся годами, новые пьесы — около года. Чем разнообразнее афиша, тем охотнее приходят снова; сказка в афише приводит семьи. '+
-  'Постановка оплачивается со счёта театра сразу, пока идут репетиции, места в афише она уже занимает.';
+  'Постановка оплачивается со счёта театра сразу; пока идут репетиции, она уже занимает место в афише.';
  const opts=[
   {label:'Поставить спектакль',hint:full?'':'свободно мест: '+(slots-st.shows.length),disabled:full,
-   why:full?'Все '+slots+' места заняты: сначала снимите спектакль':'',fn:()=>pickMenu286(id)},
-  ...st.shows.map(x=>({label:(x.prem>tick?'Отменить постановку ':'Снять ')+qt286(x.title),
-   hint:x.prem>tick?'репетиции прервутся, деньги на постановку не вернутся':fill286(b,x,tick),
-   fn:()=>{unstage286(id,x.id);repertoireMenu286(id);}})),
+   why:full?fullWhy286(slots):'',fn:()=>pickMenu286(id)},
+  ...st.shows.map(x=>x.prem>tick?{label:'Отменить постановку '+qt286(x.title),hint:'деньги на постановку не вернутся',fn:()=>cancelMenu286(id,x.id)}:
+   {label:'Снять '+qt286(x.title),fn:()=>{unstage286(id,x.id);repertoireMenu286(id);}}),
   {label:'Назад',fn:()=>backToBusiness286(b)}
  ];
  const card=typeof nextCard273!=='undefined';
@@ -255,7 +284,8 @@ function repertoireMenu286(id){
    settingsTitle:'Снять с репертуара',foot:['Назад'],text:false,sub};
   for(const x of st.shows)c.rows.push({label:qt286(x.title),value:fill286(b,x,tick),note:playLine286(playOf286(x))});
   if(!st.shows.length)c.rows.push({label:'Афиша',value:'пока пустая'});
-  if(full)c.mainWhy='Все '+slots+' места заняты: сначала снимите спектакль';
+  if(full)c.mainWhy=fullWhy286(slots);
+  if(st.shows.length>slots)c.more.unshift({title:'Спектаклей больше, чем мест',text:'Сцена теперь вмещает '+slotsWord286(slots)+'. Лишний спектакль зрителей не прибавляет — его стоит снять.'});
   if(b.mode263==='manager')c.more.push({title:'Управляющий',text:'Пока дело ведёт управляющий, он сам заменяет спектакль, который выдохся, если на счёте хватает на постановку.'});
   c.more.push({title:'Как идут спектакли',text:how});
   c.moreHint='как стареют спектакли';
@@ -263,6 +293,16 @@ function repertoireMenu286(id){
  }};
  try{show('Репертуар · '+b.title,card?sub:[sub,how].join(' '),opts);}
  finally{if(card)nextCard273=null;}
+}
+// Отмена постановки — через подтверждение: деньги уже потрачены и не вернутся.
+function cancelMenu286(id,pid){
+ const b=bzById272(id),st=rep286State(b),x=st?.shows.find(y=>y.id===pid);
+ if(!x)return repertoireMenu286(id);
+ show('Отменить постановку?','Репетиции '+qt286(x.title)+' прервутся, место в афише освободится. '+
+  (x.cost>0?'Деньги на постановку — '+money286(b,x.cost)+' — не вернутся.':'Деньги на постановку не вернутся.'),[
+  {label:'Отменить постановку',fn:()=>{unstage286(id,pid);repertoireMenu286(id);}},
+  {label:'Назад',fn:()=>repertoireMenu286(id)}
+ ]);
 }
 const genreOrder286=['all','c','d','t'],audOrder286=['all','adult','kids'];
 const genreWord286={all:'все',c:'комедии',d:'драмы',t:'трагедии'},audWord286={all:'все',adult:'взрослые',kids:'детские'};
@@ -276,8 +316,8 @@ function pickMenu286(id){
   {label:'Жанр · '+genreWord286[view286.genre],hint:'показать '+genreWord286[next(genreOrder286,view286.genre)],disabled:view286.aud==='kids',
    why:view286.aud==='kids'?'У сказок жанр один':'',fn:()=>{view286.genre=next(genreOrder286,view286.genre);pickMenu286(id);}},
   {label:'Для кого · '+audWord286[view286.aud],hint:'показать '+audWord286[next(audOrder286,view286.aud)],fn:()=>{view286.aud=next(audOrder286,view286.aud);pickMenu286(id);}},
-  ...list.map(p=>{const why=stageWhy286(b,st,p);return {label:qt286(p.title),
-   hint:[playLine286(p),prep286(p)+' мес. репетиций',money286(b,cost286(b,p))].join(' · '),disabled:!!why,why,fn:()=>playMenu286(id,p.id)};}),
+  ...list.map(p=>{const why=slotWhy286(b,st,p);return {label:qt286(p.title),
+   hint:shortLine286(p)+' · '+money286(b,cost286(b,p)),disabled:!!why,why,fn:()=>playMenu286(id,p.id)};}),
   {label:'Назад',fn:()=>repertoireMenu286(id)}
  ];
  const sub=list.length?'Пьесы, которые подходят вашей сцене и зрителям. На счёте театра '+money286(b,Math.max(0,b.cash))+'.':'Под эти фильтры пьес сейчас нет.';
@@ -307,14 +347,24 @@ function playMenu286(id,pid){
   c.rows.push({label:'Постановка',value:money286(b,cost),note:'со счёта театра · на счёте '+money286(b,Math.max(0,b.cash))});
   if(roles)c.rows.push({label:'Роли',value:roles});
   if(!(b.cash>=cost)){
-   const lack={text:'На счёте театра не хватает '+money286(b,cost-Math.max(0,b.cash)),short:'не хватает денег на счёте театра'};
-   if(typeof bzDepositMenu272==='function')lack.fix={label:'Вложить деньги в дело',fn:()=>bzDepositMenu272(b)};
+   const gap=Math.ceil(cost-Math.max(0,b.cash));
+   const lack={text:'На счёте театра не хватает '+money286(b,gap),short:'не хватает денег на счёте театра'};
+   if(typeof bzDeposit272==='function')lack.fix={label:'Вложить деньги в дело',hint:money286(b,gap)+' из личных · у вас '+money(s.cash),fn:()=>deposit286(id,pid,gap)};
    c.need.push(lack);
   }else if(why)c.mainWhy=why;
   return c;
  }};
  try{show(p.title,text,opts);}
  finally{if(card)nextCard273=null;}
+}
+
+// Вложить ровно недостающее и вернуться в карточку пьесы (без окна «Дело в минусе»: театр здоров, просто пьеса дорогая).
+function deposit286(id,pid,gap){
+ const b=bzById272(id);if(!b)return;
+ const amount=Math.max(1,Math.ceil(gap));
+ if(!(s.cash>=amount*fxRate86(b.country)))toast('Не хватает личных денег.');
+ else bzDeposit272(id,amount);
+ playMenu286(id,pid);
 }
 
 // Карточка дела: строка афиши и кнопка «Репертуар».
@@ -348,6 +398,17 @@ if(typeof managerLine277c==='function'){
  };
 }
 
+// ---------- прогноз 272 без постановок ----------
+// Постановка — разовая трата, деньги уже сняты со счёта: в прогнозе (bzProject272), сериях минуса и статусе дела 272 её
+// не повторяют каждый месяц (иначе у прибыльного театра после премьеры — «Дело может закрыться»). Счёт её видит.
+if(typeof bzHealth272==='function'){
+ const healthBase286=bzHealth272;
+ bzHealth272=function(hist,...a){
+  if(Array.isArray(hist)&&hist.some(h=>h?.stage286>0))hist=hist.map(h=>h?.stage286>0?{...h,costs:(h.costs||0)-h.stage286}:h);
+  return healthBase286.call(this,hist,...a);
+ };
+}
+
 // ---------- «Ожидают ответа»: спектакль выдохся ----------
 function tiredShow286(b){
  if(!theatre286(b)||b.mode263==='manager'||!b.rep286)return null;
@@ -371,13 +432,21 @@ function repItems286(){
  }
  return out;
 }
+// «×» — тема дела: пункт о другом выдохшемся спектакле того же театра тоже молчит 3 месяца.
+if(typeof topic270==='function'){
+ const topicBase286=topic270;
+ topic270=function(ref,q,...a){return ref?.kind==='rep286'?'rep286:'+(q?.businessId||String(ref.id||'').split('|')[0]):topicBase286.call(this,ref,q,...a);};
+}
 decisionRecord24=function(ref,...a){return ref?.kind==='rep286'?repRecord286(ref.id):rep286Base.record.call(this,ref,...a);};
 decisionActive24=function(ref,...a){return ref?.kind==='rep286'?!!(s&&!s.dead&&repRecord286(ref.id)):rep286Base.active.call(this,ref,...a);};
 decisionItems24=function(...a){
  const base=rep286Base.items.apply(this,a);
  if(!s||s.dead)return base;
  let mine=[];try{mine=repItems286();}catch(e){console.error(e);}
- return mine.length?[...base,...mine]:base;
+ if(!mine.length||!Array.isArray(base))return base;
+ // Перед мыслями 277.1 (как 27539 и 2772): мысль — в конце списка, после настоящих решений.
+ const i=base.findIndex(x=>x?.ref?.kind==='thought2771');
+ return i>=0?[...base.slice(0,i),...mine,...base.slice(i)]:[...base,...mine];
 };
 openDecision24=function(kind,id,...a){
  if(kind!=='rep286')return rep286Base.open.call(this,kind,id,...a);
