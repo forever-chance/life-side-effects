@@ -29,6 +29,9 @@ async function page(browser, opts = {}) {
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   // Общие помощники страницы.
   await pg.evaluate(() => {
+    // 287: беременность героя — один ребёнок, у родни — без двоен (план twins287 идёт по зерну жизни, а оно от Date.now).
+    if (typeof plan287 === 'function') { const p287 = plan287; window.plan287 = function (b, task) { p287(b, task); if (b && b.multi287) b.multi287 = { ...b.multi287, n: 1, mz: [] }; }; }
+    if (typeof npcPlan287 === 'function') window.npcPlan287 = () => null;
     window.__born = (country, startAge = '0', household = 'random') => {
       try { localStorage.clear(); } catch (e) {}
       s = null; intro();

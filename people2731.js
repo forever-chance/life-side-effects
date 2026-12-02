@@ -126,7 +126,8 @@ function lastTick2731(it){
 function asks2731(p){
  if(typeof decisionItems24!=='function'||s.dead)return [];
  let items=[];try{items=decisionItems24();}catch(e){return [];}
- const mine=it=>{const q=it.q;if(!q||typeof q!=='object')return false;return Object.entries(q).some(([k,v])=>v===p.id&&k!=='decisionId24');};
+ /* 287: общий пункт имён двойни (twins287.js) — у каждого из детей набора, it.ids287 */
+ const mine=it=>{if(Array.isArray(it.ids287)&&it.ids287.includes(p.id))return true;const q=it.q;if(!q||typeof q!=='object')return false;return Object.entries(q).some(([k,v])=>v===p.id&&k!=='decisionId24');};
  return items.filter(mine).slice(0,4).map(it=>{
   // Имя уже стоит заголовком карточки: «Имя · …», «… · Имя» и «Имя: …» (просьба о помощи в быту, aging58) — без него.
   let title=String(it.title||'').replace(p.name+' · ','').replace(' · '+p.name,'');

@@ -91,6 +91,8 @@ function composeNaming27521(c){
    e.title=full+' дома';
    e.text=[head,gChanged?'Имя выбирали не сразу: в итоге — '+g+'.':'',honor,sur,tail].filter(Boolean).join(' ');
    e.merged27521=true;
+   /* 287: «Хронология» (timeline88) хранит снимок записи — переписываем и его, иначе там прежнее имя */
+   {const ev=e.timeline88Id!=null&&s.timeline88?.events?.[e.timeline88Id];if(ev){ev.title=e.title;ev.text=e.text;}}
    return {merged:true};
   }
   return {title:(f?'Дочь назвали ':'Сына назвали ')+g,text:[gChanged?'Имя выбирали не сразу.':'',honor,sur].filter(Boolean).join(' ')};
