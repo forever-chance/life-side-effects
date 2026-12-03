@@ -1,0 +1,127 @@
+{
+ "about": "Сборка 290, шаг 1 профессий: путь в профессию и сроки по странам — только то, что есть в docs/plans/prof279/proposal.md (разделы «Где ворота неверны уже сегодня» и «Как стать врачом, юристом… в разных странах») и в ответах владелицы. Уверенность conf: В — страна прямо названа в плане (таблица врача и юриста, перечни стран); С — общее правило плана для неназванных стран («почти везде», «в остальных»); Н — план страну не называет, взято общее правило профессии, нужна проверка перед пачкой (раздел 3 плана: «Такие же таблицы по странам соберём перед пачками…»). route: school — сразу после школы, bachelor — только после первого диплома. age — когда можно работать самостоятельно самым быстрым путём. Сборщик дописывает каждую профессию на все 25 стран (default).",
+ "paths": {
+  "doctor": {"default": null, "countries": {
+   "nl": {"route": "school", "age": 27, "steps": "регистрация, 3 г. ординатуры", "conf": "В"},
+   "rs": {"route": "school", "age": 25.5, "steps": "полгода стажа, экзамен", "conf": "В"},
+   "ru": {"route": "school", "age": 24, "steps": "аккредитация", "conf": "В"},
+   "us": {"route": "bachelor", "age": 29, "steps": "экзамены, 3 г. ординатуры (с зарплатой)", "conf": "В"},
+   "br": {"route": "school", "age": 24, "steps": "регистрация", "conf": "В"},
+   "jp": {"route": "school", "age": 26, "steps": "экзамен, 2 г. стажировки", "conf": "В"},
+   "fr": {"route": "school", "age": 28, "steps": "рейтинговый экзамен, 4 г. ординатуры", "conf": "В"},
+   "es": {"route": "school", "age": 28, "steps": "конкурс, 4 г. ординатуры", "conf": "В"},
+   "de": {"route": "school", "age": 29, "steps": "госэкзамен, 5 лет специализации (с зарплатой)", "conf": "В"},
+   "uk": {"route": "school", "age": 28, "steps": "экзамен, 2 г. стажировки + 3 г.", "conf": "В"},
+   "ca": {"route": "bachelor", "age": 28, "steps": "экзамен, 2 г. ординатуры", "conf": "В"},
+   "kr": {"route": "school", "age": 24, "steps": "экзамен", "conf": "В"},
+   "cn": {"route": "school", "age": 27, "steps": "год практики, экзамен, 3 г.", "conf": "В"},
+   "mx": {"route": "school", "age": 24, "steps": "год обязательной службы", "conf": "В"},
+   "it": {"route": "school", "age": 28, "steps": "регистрация, 3 г.", "conf": "В"},
+   "au": {"route": "school", "age": 28, "steps": "интернатура, 3 г.", "conf": "В"},
+   "tr": {"route": "school", "age": 24, "steps": "регистрация", "conf": "В"},
+   "za": {"route": "school", "age": 27, "steps": "2 г. интернатуры, год службы", "conf": "В"},
+   "th": {"route": "school", "age": 25, "steps": "экзамен, год интернатуры", "conf": "В"},
+   "no": {"route": "school", "age": 30, "steps": "год стажировки, 4 г.", "conf": "В"},
+   "in": {"route": "school", "age": 22.5, "steps": "интернатура внутри учёбы", "conf": "В"},
+   "id": {"route": "school", "age": 24.5, "steps": "экзамен, год интернатуры", "conf": "В"},
+   "eg": {"route": "school", "age": 25, "steps": "2 г. интернатуры, экзамен", "conf": "В"},
+   "ma": {"route": "school", "age": 24, "steps": "регистрация", "conf": "В"},
+   "pl": {"route": "school", "age": 30, "steps": "экзамен, 13 мес. стажа, 4 г.", "conf": "В"}
+  }},
+  "lawyer": {"default": null, "countries": {
+   "nl": {"route": "school", "age": 25, "steps": "магистратура, 3 г. стажа", "conf": "В"},
+   "rs": {"route": "school", "age": 25, "steps": "2 г. стажа, 2 экзамена", "conf": "В"},
+   "ru": {"route": "school", "age": 24, "steps": "бакалавриат, 2 г. стажа, экзамен в палате", "conf": "В"},
+   "us": {"route": "bachelor", "age": 25, "steps": "юршкола 3 г., экзамен", "conf": "В"},
+   "br": {"route": "school", "age": 23, "steps": "экзамен", "conf": "В"},
+   "jp": {"route": "bachelor", "age": 24, "steps": "юршкола, экзамен (сдают около 40%), год практики", "conf": "В"},
+   "fr": {"route": "school", "age": 23.5, "steps": "экзамен, 18 мес. школы адвокатов", "conf": "В"},
+   "es": {"route": "school", "age": 23.5, "steps": "магистратура, экзамен", "conf": "В"},
+   "de": {"route": "school", "age": 24.5, "steps": "2 экзамена, 2 г. оплачиваемой практики", "conf": "В"},
+   "uk": {"route": "school", "age": 23, "steps": "экзамены, 2 г. практики", "conf": "В"},
+   "ca": {"route": "bachelor", "age": 26, "steps": "юршкола, год стажа, экзамен", "conf": "В"},
+   "kr": {"route": "bachelor", "age": 25.5, "steps": "юршкола, экзамен, полгода", "conf": "В"},
+   "cn": {"route": "school", "age": 23, "steps": "экзамен, год практики", "conf": "В"},
+   "mx": {"route": "school", "age": 22.5, "steps": "без экзамена", "conf": "В"},
+   "it": {"route": "school", "age": 25.5, "steps": "18 мес. практики, экзамен", "conf": "В"},
+   "au": {"route": "school", "age": 24.5, "steps": "курс, 2 г. под надзором", "conf": "В"},
+   "tr": {"route": "school", "age": 23, "steps": "экзамен, год стажа", "conf": "В"},
+   "za": {"route": "school", "age": 24, "steps": "2 г. стажа, экзамен", "conf": "В"},
+   "th": {"route": "school", "age": 23.5, "steps": "курс, год практики, экзамен", "conf": "В"},
+   "no": {"route": "school", "age": 26, "steps": "2 г. стажа, экзамен", "conf": "В"},
+   "in": {"route": "school", "age": 22, "steps": "5 лет, экзамен", "conf": "В"},
+   "id": {"route": "school", "age": 25, "steps": "экзамен, 2 г. стажа", "conf": "В"},
+   "eg": {"route": "school", "age": 24, "steps": "2 г. стажа", "conf": "В"},
+   "ma": {"route": "school", "age": 24, "steps": "экзамен, 3 г. стажа", "conf": "В"},
+   "pl": {"route": "school", "age": 27, "steps": "экзамен, 3 г., экзамен", "conf": "В"}
+  }},
+  "surgeon": {"default": null, "countries": {
+   "ru": {"route": "school", "age": 26, "steps": "врач, ещё 2 г. ординатуры (учёба со стипендией)", "conf": "В"},
+   "us": {"route": "bachelor", "age": 31, "steps": "врач, ординатура 5 лет (с зарплатой)", "conf": "В"},
+   "uk": {"route": "school", "age": 33, "steps": "врач, специализация", "conf": "В"}
+  }},
+  "nurse": {"default": {"entry": "uni_license", "conf": "Н", "steps": "по плану колледжа хватает в 13 странах — каких ещё, кроме названных, не сказано"}, "countries": {
+   "ru": {"entry": "college_license", "conf": "В"}, "de": {"entry": "college_license", "conf": "В"},
+   "jp": {"entry": "college_license", "conf": "В"}, "us": {"entry": "college_license", "conf": "В"},
+   "uk": {"entry": "uni_license", "conf": "В"}
+  }},
+  "hair": {"default": {"entry": "course", "conf": "С"}, "countries": {
+   "ru": {"entry": "course", "conf": "В"}, "uk": {"entry": "course", "conf": "В"}, "br": {"entry": "course", "conf": "В"},
+   "de": {"entry": "college", "conf": "В"}, "fr": {"entry": "college", "conf": "В"}, "nl": {"entry": "college", "conf": "В"}, "no": {"entry": "college", "conf": "В"},
+   "us": {"entry": "college_license", "conf": "В"}, "jp": {"entry": "college_license", "conf": "В"}, "kr": {"entry": "college_license", "conf": "В"}
+  }},
+  "mechanic16": {"default": {"entry": "street", "conf": "С", "steps": "учеником"}, "countries": {
+   "de": {"entry": "college", "conf": "В"}, "nl": {"entry": "college", "conf": "В"}, "no": {"entry": "college", "conf": "В"}, "ca": {"entry": "college", "conf": "В"}, "jp": {"entry": "college", "conf": "В"},
+   "us": {"entry": "street", "conf": "В", "steps": "учеником"}, "ru": {"entry": "street", "conf": "В", "steps": "учеником"}, "mx": {"entry": "street", "conf": "В", "steps": "учеником"}
+  }},
+  "teacher": {"default": {"entry": "uni", "conf": "Н", "steps": "допуск в 9 странах, конкурс на место в государственной школе в 13 — каких, план не перечисляет"}, "countries": {
+   "ru": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}, "nl": {"entry": "uni", "conf": "В", "steps": "диплома хватает"},
+   "no": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}, "pl": {"entry": "uni", "conf": "В", "steps": "диплома хватает"},
+   "it": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}
+  }},
+  "cook16": {"default": {"entry": "street", "conf": "С", "steps": "помощником"}, "countries": {
+   "de": {"entry": "college", "conf": "В"}, "fr": {"entry": "college", "conf": "В"}
+  }},
+  "baker": {"default": {"entry": "street", "conf": "С"}, "countries": {
+   "de": {"entry": "college", "conf": "В"}, "fr": {"entry": "college", "conf": "В"}
+  }},
+  "tailor": {"default": {"entry": "course", "conf": "С"}, "countries": {"de": {"entry": "college", "conf": "В"}}},
+  "librarian": {"default": {"entry": "college", "conf": "С"}, "countries": {
+   "us": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "uk": {"entry": "uni", "conf": "В", "steps": "магистратура"},
+   "ca": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "au": {"entry": "uni", "conf": "В", "steps": "магистратура"}
+  }},
+  "archivist": {"default": {"entry": "college", "conf": "С"}, "countries": {
+   "us": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "uk": {"entry": "uni", "conf": "В", "steps": "магистратура"},
+   "ca": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "au": {"entry": "uni", "conf": "В", "steps": "магистратура"}
+  }},
+  "kindergarten": {"default": {"entry": "college", "conf": "С"}, "countries": {
+   "jp": {"entry": "college_license", "conf": "В", "steps": "госквалификация"}, "kr": {"entry": "college_license", "conf": "В", "steps": "госквалификация"}
+  }},
+  "civil": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавр любого направления"}, "countries": {
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
+   "cn": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "fr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
+   "in": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "tr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}
+  }},
+  "realtor": {"default": {"entry": "street", "conf": "С"}, "countries": {
+   "us": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"}, "ca": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"},
+   "au": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"}, "kr": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"},
+   "jp": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"}
+  }},
+  "plumber": {"default": {"entry": "street", "conf": "С"}, "countries": {
+   "us": {"entry": "course_license", "conf": "В"}, "ca": {"entry": "course_license", "conf": "В"}, "au": {"entry": "course_license", "conf": "В"},
+   "de": {"entry": "course_license", "conf": "В"}, "no": {"entry": "course_license", "conf": "В"}
+  }},
+  "pharmacyassistant": {"default": {"entry": "course", "conf": "Н"}, "countries": {
+   "us": {"entry": "course", "conf": "В"}, "uk": {"entry": "course", "conf": "В"}, "de": {"entry": "college", "conf": "В"}, "ru": {"entry": "college", "conf": "В"}
+  }},
+  "paramedic": {"default": {"entry": "college_license", "conf": "С"}, "countries": {"us": {"entry": "course_license", "conf": "В"}}},
+  "architect": {"default": {"entry": "uni_license", "conf": "С", "steps": "2–3 года практики и регистрация"}, "countries": {"ru": {"entry": "uni", "conf": "В", "steps": "допуска нет"}}},
+  "stageactor": {"default": {"entry": "street", "conf": "Н", "steps": "диплом поднимает шанс"}, "countries": {
+   "ru": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}, "cn": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"},
+   "kr": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}, "pl": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}
+  }},
+  "judge": {"default": {"entry": "experience", "conf": "С", "steps": "5 лет юристом, экзамен, число мест"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}}},
+  "notary": {"default": {"entry": "experience", "conf": "Н", "steps": "не во всех странах"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}}},
+  "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {}}
+ }
+}
