@@ -70,7 +70,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
     check(/fixes27532\.js\?v=(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)"/.test(html) && /director277-data\.js\?v=(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)"/.test(html), 'index.html: fixes27532.js и director277-data.js — ?v= не старше 275.32'); /* 277.1: при слиянии версии поднимаются */
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes27532.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw.trim().replace(/"[^"]*"/g, '')), 'офлайн: fixes27532.js в offline-assets.json (одна строка, по порядку)');
-    check(/'life-offline-(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш не старше 275.32");
+    check(/'life-offline-(275\.(3[2-9]|[4-9]\d)|27[7-9][.\da-z]*|2[89]\d[.\da-z]*)'/ /* 293: и 29x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш не старше 275.32");
     const src = fs.existsSync(path.join(ROOT, 'fixes27532.js')) ? fs.readFileSync(path.join(ROOT, 'fixes27532.js'), 'utf8').replace(/\/\/[^\n]*/g, '') : '';
     check(!!src && !/s\.pending\s*=|s\.pending\.(push|unshift|splice)|Math\.random|\(\?<[=!]|clock\.running\s*=\s*false/.test(src), 'fixes27532.js: без очереди окон, случайных чисел, lookbehind и паузы');
   }

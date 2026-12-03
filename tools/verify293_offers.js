@@ -78,7 +78,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         for (const o of creativeMarket47(track)) {
           const x = o.plan293?.x293;
           offerMenu47(o.id); const m = T.modal(); T.close();
-          if (!x || !m.all.includes(T.line(x)) || (x.prestige && !m.all.includes(T.cap(x.prestige))) || (x.part && !m.all.includes('Вы в проекте: ' + T.cap(x.part))) || !/Проект/.test(m.all))
+          if (!x || !m.all.includes(T.line(x)) || (x.prestige && !m.all.includes(T.cap(x.prestige))) || (x.part && !m.all.includes('Вы в проекте: ' + x.part)) || !/Проект/.test(m.all))
             out.bad.push({ title: o.title, line: T.line(x), modal: m.all.slice(0, 300) });
           out.labels.push(m.labels.join('|'));
         }

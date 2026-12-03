@@ -79,7 +79,8 @@ function extras293(plan,o,a){
  // Сюжет или темы.
  const W=offerWords293.plot,synopsis=play?.summary||st?.synopsis||'';
  const plotLabel=play?W.show:nk==='film'?W.film:nk==='score'?W.score:nk==='play'?W.play:['cover','pictures','comic','translation','transStory','book'].includes(nk)?W.book:nk==='story'?W.story:null;
- if(synopsis&&plotLabel&&!(st?.legacy&&!o.project269))x.plot=plotLabel+': '+dot293(typeof storyFirstSentence271==='function'?storyFirstSentence271(synopsis):synopsis);
+ if(doc){}/* документальный — не по выдуманному сюжету */
+ else if(synopsis&&plotLabel&&!(st?.legacy&&!o.project269))x.plot=plotLabel+': '+dot293(typeof storyFirstSentence271==='function'?storyFirstSentence271(synopsis):synopsis);
  else if(st?.keywords?.length&&track!=='journalism')x.plot=W.themes+': '+orderH2752(st.keywords,id+'|themes293').slice(0,3).join(', ')+'.';
  // Кто вы в проекте.
  if(key==='acting'&&track==='cinema'){
