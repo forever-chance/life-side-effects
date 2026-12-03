@@ -176,7 +176,8 @@ async function helpers(pg) {
       out.dist0 = run({ src: 'distance', pid: partner.id });
       out.dist1 = run({ src: 'distance', pid: partner.id }, 1);
       out.pet0 = run({ src: 'pet', petId: 'pet-2771' });
-      out.pet1 = run({ src: 'pet', petId: 'pet-2771' }, 1);
+      /* 288: вкус героя «не хочет животных» (prefs2772 по зерну от Date.now) убирает «Подумать о новом питомце» — здесь проверяется 277.1, вкус — в verify2772 */
+      out.pet1 = (() => { const t0 = s.traits2772 && s.traits2772.on; if (s.traits2772) s.traits2772.on = false; try { return run({ src: 'pet', petId: 'pet-2771' }, 1); } finally { if (s.traits2772) s.traits2772.on = t0; } })();
       out.biz = run({ src: 'business', type: 'farm253', bz: 'x' });
       const area = (typeof coarse288 === 'function' ? coarse288(s.housing.area) : s.housing.area) === 'center' ? 'suburb' : 'center'; // 288: класс района
       out.dist = run({ src: 'district', op: 'rent', area, hk: s.thoughts2771?.home?.k }); out.view = typeof view27525 !== 'undefined' && view27525 ? view27525.area : null; out.area = area;
