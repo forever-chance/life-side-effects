@@ -159,4 +159,4 @@ familyState27 под calm289; «Настоять на своём решении�
 verify27521_naming, verify274_continue, verify2742_continue, verify27526_child, verify2771_thoughts, verify2772_traits,
 verify277b_gate, verify277a_records, verify27514_budget, verify276_time — зелёные; text_audit — без новых замечаний.
 release-suite — всё зелёное, кроме verify27522_surprise (2 FAIL в общем прогоне; отдельно 83/83 — и на выпуске, и до
-правок, и после) и verify277m_meet (1 FAIL «не задалось»; так же падает в общих прогонах других сборок).
+правок, и после) и verify277m_meet (1 FAIL «не задалось» в общем прогоне; так же падает в общих прогонах других сборок; отдельно — 38/38).
