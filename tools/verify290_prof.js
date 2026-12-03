@@ -124,7 +124,8 @@ function helpers() {
       await G.born(o.pg, 'es');
       await o.pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} save(); if (typeof flushSave264 === 'function') flushSave264(); });
       await o.pg.reload(); await o.pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&typeof prog16==='function'"); await o.pg.evaluate(helpers);
-      const again = await o.pg.evaluate(() => programs16.map(p => JSON.stringify(p)));
+      /* 294: плата за учёбу — геттер с индексом цен года героя; сравнивается сам список (id, порядок, поля) — плата без индекса */
+      const again = await o.pg.evaluate(() => { const was0 = window.__inf294Off; window.__inf294Off = true; try { return programs16.map(p => JSON.stringify(p)); } finally { window.__inf294Off = was0; } });
       check(again.length === was.n && hash(again) === hash(was.list), 'открытие игры с героем в Испании: programs16 тот же, что в выпуске', [again.length, was.n]);
     }
 
