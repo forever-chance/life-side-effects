@@ -75,7 +75,7 @@
 
 Изменены тесты: verify291_pets (подпись уговора без «до конца четверти»; в разделе 7 у бросившего уход питомца status 'ended' перед новой
 просьбой; порядок и ?v допускают fixes2756x и director277-data 275.6x), verify27526_child (уговор об оценках +10 — первая проверка через
-4 мес., за год 3 прохода вместо 4), verify273_card, verify27553_sverka, verify27539_street, verify289_childhood (порядок и ?v — 275.6x).
+4 мес., за год 3 прохода вместо 4), verify273_card, verify27553_sverka, verify27539_street, verify289_childhood, verify27536_sverka, verify27543_distance (порядок и ?v — 275.6x; все зелёные, у verify27536 — прежнее падение п. 5, оно есть и на исходной 295).
 
 Тесты: verify27561_asks 47/47 (BASE=1 — 33 падают); verify27547_partner, verify2772_traits 61/61, verify2757_kin, verify27546_pets,
 verify27514_budget 37/37, verify27552_money 20/20, verify272_business (INF=off) 97/97, verify286_theatre 47/47, verify2731_people,
