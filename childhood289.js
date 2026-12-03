@@ -125,7 +125,8 @@ function stepNow289(){
 // ---------- Напряжение «родитель — подросток» ----------
 // Одно поле на пару — у другого человека пары: у родителя героя-подростка, у ребёнка героя-родителя.
 function tension289(p){return Number.isFinite(p?.tension289)?p.tension289:0;}
-function initTension289(p){if(p&&!Number.isFinite(p.tension289))p.tension289=Math.min(30,Math.round(p.inner?.strain||0));}
+// 289 по проверке: стартовое напряжение — прежние ссоры (inner.strain) плюс init, не выше initCap.
+function initTension289(p){if(p&&!Number.isFinite(p.tension289)){const T=child289Cfg.tension;p.tension289=Math.min(T.initCap??30,Math.round((p.inner?.strain||0)+(T.init||0)));}}
 function addTension289(p,d){
  if(!p)return;
  initTension289(p);
@@ -145,7 +146,9 @@ function parentType289(p){
  const cc=p?.country||cc289();
  if(normStrict289.has(cc))w.strict+=.5;
  if(normSoft289.has(cc))w.calm+=.3;
- return Object.entries(w).sort((a,b)=>b[1]-a[1])[0][0];
+ // 289 по проверке: ничья — «спокойный» (норма страны без черт «строгим» не делает).
+ const order=['calm','strict','anxious','indiff'],max=Math.max(...order.map(k=>w[k]));
+ return order.find(k=>w[k]>=max-1e-9);
 }
 
 // ---------- Закон ----------
@@ -225,7 +228,11 @@ function month289(){
  st.mt=t;
  if(t<=st.since)return; // мягкий вход: в месяц первой загрузки ничего не приходит
  if(teen289())teenMonth289(st,t);
- else if(st.run&&!st.run.done){st.run.done=true;st.run.active=false;st.run.outcome='adult';}
+ else if(st.run&&!st.run.done){
+  st.run.done=true;st.run.active=false;st.run.outcome='adult';st.run.end=t;
+  // 289 по проверке: 18 лет во время ухода из дома — запись-развязка.
+  if(s.age>=18){const r=extra289.runAdult;log(fill289(r[0]),fill289(r[1]),'Взросление',true);}
+ }
  if(s.age>=18){if(st.preg&&!st.preg.done)pregProgress289(st,st.preg,t);kidsMonth289(st,t);adultMonth289(st,t);}
 }
 function teenMonth289(st,t){
@@ -268,7 +275,7 @@ function sceneMonth289(st,t){
  if(!(any>0)||h289('scene|'+t)>=any)return false;
  let kind=h289('sceneKind|'+t)*(pa+pc)<pa?'drink':'smoke';
  const N=friend289(),O=older289(),cand=[];
- const prev=k=>st.tries[k]&&t-(st.tries[k].last??-99)>=1;
+ const prev=k=>(st.tries[k]?.n||0)>0&&t-(st.tries[k].last??-99)>=1; // 289 по проверке: только после настоящей пробы
  if(kind==='drink'){
   if(N)cand.push(['try-03',1,N]);
   if(O)cand.push(['try-04',1,O]);
@@ -285,8 +292,7 @@ function sceneMonth289(st,t){
  for(const x of ok){r-=x[1];if(r<0){pickd=x;break;}}
  const q={type:'try289',scene:pickd[0],kind,t};
  if(pickd[2])q.personId=pickd[2].id;
- s.pending.push(q);
- st.scene=t;st.offer={t,answered:false};st.st.scenes++;
+ s.pending.push(q); // 289 по проверке: st.scene, st.offer и счётчик — при показе (winTry289), а не при постановке
  return true;
 }
 function winTry289(q){
@@ -294,7 +300,9 @@ function winTry289(q){
  const N=q.personId?living(q.personId):null;
  if(['try-01','try-03','try-04','try-06'].includes(q.scene)&&!N)return null;
  const T=texts289[q.scene];if(!T)return null;
- const o={p:N,X:q.kind==='drink'?'выпивки':'сигарет'};
+ const st=child289();
+ if(!q.shown289){q.shown289=tick289();st.scene=tick289();st.offer={t:tick289(),answered:false};st.st.scenes++;}
+ const o={p:N,X:q.scene==='try-04'?(extra289.ageWords[N?.age]||extra289.ageWords[18]):q.kind==='drink'?'выпивки':'сигарет'};
  return {title:fill289(T.title,o),text:fill289(T.text,o),
   opts:T.opts.map(([l,h],i)=>({label:fill289(l,o),hint:fill289(h,o)||undefined,fn:()=>tryAnswer289(q,i,N)}))};
 }
@@ -347,6 +355,7 @@ function doTry289(q,N){
  if(kind==='drink'){
   const r=h289('out|'+t+'|'+q.scene),sick=first?.2:.15,meh=first?.35:.25;
   id=r<sick?'try-13':r<sick+meh?'try-14':'try-12';
+  if(id==='try-12'&&!first)id='again'; // 289 по проверке: «Первый глоток» — только в первый раз
   mood=id==='try-12'?2:id==='try-13'?-3:0;
   if(id==='try-13')how='sick';
  }else{
@@ -356,12 +365,13 @@ function doTry289(q,N){
  }
  tr.out=id;
  const where=q.scene==='try-05'?'':whereLine289(kind,q.scene,N);
- rec289(id,{p:N,major:['try-12','try-13','try-18'].includes(id)},where);
+ if(id==='again'){const r=extra289.againDrink;log(fill289(r[0],{p:N}),fill289(r[1],{p:N})+(where?' '+where:''),'Взросление',true);}
+ else rec289(id,{p:N,major:['try-12','try-13','try-18'].includes(id)},where);
  if(mood)s.mood=clamp(s.mood+mood);
  if(N)rel289(N,{affection:1});
  // Поймали: за гаражами — школа (родителям позвонят), на улице — замечание без записи.
  if(q.scene==='try-01'&&h289('caught|'+t)<.15){rec289('try-23');how='school';st.caught=t;}
- else if(['try-02','try-03','try-04'].includes(q.scene)&&h289('street|'+t)<.06)rec289('try-24');
+ else if(q.scene==='try-04'&&h289('street|'+t)<.06)rec289('try-24'); // 289 по проверке: «банка» — не вейп и не квартира
  const F=child289Cfg.found,ch=how==='school'?F.school:how==='sick'?F.sick:how==='smell'?F.smell:F.base;
  if(!st.foundQ&&h289('found|'+t)<ch)st.foundQ={t,kind,how:how||(h289('how|'+t)<.5?'call':'photo')};
 }
@@ -456,18 +466,46 @@ function birthDone289(st,pr,t){
   const kid=(s.people||[]).filter(p=>p.alive&&p.role==='Ребенок'&&(p.age||0)===0&&p.birth49?.parents?.includes('player')).slice(-1)[0];
   if(kid&&!pr.boy){
    const e=(s.log||[]).slice(0,12).find(x=>x&&x.title===kid.name+' дома');
-   if(e)e.text=fill289(texts289['pg-20'],{p:kid,X:nm289(kid),Y:years(s.age)});
+   if(e)birthText289(e,kid);
   }
   pr.done=true;pr.end=t;pr.kid=kid?.id||null;
  }
  if(pr.boy&&pr.decided&&pr.decided!=='keep')pr.done=true;
  return false;
 }
+// Текст записи о рождении (pg-20). 289 по проверке: в тексте — полное имя ребёнка (его потом меняет окно «Имя ребёнка» —
+// fixes27521 подставляет новое), а если имя уже выбрано и запись слита с ним (merged27521), — только хвост без имени.
+function birthText289(e,kid){
+ const full=fill289(texts289['pg-20'],{p:kid,X:kid.name,Y:years(s.age)}),tail=full.slice(full.indexOf('. ')+2);
+ e.text=e.merged27521?String(e.text||'').trim()+' '+tail:full;
+ e.pg289=kid.id;
+ const ev=e.timeline88Id!=null&&s.timeline88?.events?.[e.timeline88Id];if(ev){ev.title=e.title;ev.text=e.text;}
+}
+// После выбора имени: запись слита (head «Родилась дочь — Имя.») — предложение «Имя родилась.» лишнее; не слита — прежнее
+// полное имя меняется на новое.
+if(typeof saveChildName256==='function'){
+ const base=saveChildName256;
+ saveChildName256=function(id,...rest){
+  const p=typeof living==='function'?living(id):null,old=p?.name;
+  const ok=base.call(this,id,...rest);
+  try{
+   const e=ok&&p&&(s.log||[]).find(x=>x&&x.pg289===p.id);
+   if(e){
+    if(old&&old!==p.name)e.text=String(e.text||'').split(old).join(p.name);
+    if(e.merged27521)e.text=String(e.text).replace(p.name+' '+(p.gender==='f'?'родилась':'родился')+'. ','');
+    const ev=e.timeline88Id!=null&&s.timeline88?.events?.[e.timeline88Id];if(ev){ev.title=e.title;ev.text=e.text;}
+   }
+  }catch(err){console.error(err);}
+  return ok;
+ };
+}
 function decidePreg289(what,auto=false){
  const st=child289(),pr=st.preg;if(!pr||pr.decided)return;
  const t=tick289();pr.decided=what;pr.dt=t;
  if(what==='keep'){
-  rec289('pg-15',{X:weeksWord289(weeks289(pr)),major:true});
+  // 289 по проверке: срок вышел без решения — «Срок прошёл», а не «Вы решили оставить».
+  if(auto){const r=extra289.autoKeep;log(fill289(r[0]),fill289(r[1]),'Взросление',true);}
+  else rec289('pg-15',{X:weeksWord289(weeks289(pr)),major:true});
   if(typeof ensureRelations==='function')calm289(()=>ensureRelations());
   if(!s.familyLife?.birth&&!s.flags?.childPending){s.familyLife.birth={parentId:living(pr.pid)?pr.pid:null,method:'birth',due:pr.t+9,teen289:true};pr.due=pr.t+9;}
  }else if(what==='abort'){
@@ -548,6 +586,7 @@ function reactKind289(type,key){
 function winReact289(q){
  const st=child289(),pr=st.preg,P=living(q.personId);
  if(!pr||pr.done||pr.boy||!P)return null;
+ if(q.found&&pr.told)return null; // 289 по проверке: родители уже знают от вас — второй реакции нет
  const type=parentType289(P),F=forms289(P),o={p:P,F},t=q.t??tick289();
  const kind=pr.reaction||reactKind289(type,'pregReact|'+pr.t+'|'+P.id);
  const pool=kind==='press'?['pg-23','pg-24']:kind==='out'?['pg-25']:kind==='indiff'?['pg-32','pg-33']:type==='anxious'?['pg-29','pg-30','pg-31']:['pg-26','pg-27','pg-28'];
@@ -560,10 +599,12 @@ function winReact289(q){
  }
  const R=texts289['react-opts'],undecided=!pr.decided;
  const what=()=>{if(undecided)s.pending.unshift({type:'pregWhat289',personId:pr.pid,t:tick289()});};
+ const leave=()=>s.pending.unshift({type:'run289',personId:P.id,why:'preg',thrown:kind==='out',t:tick289()});
+ // 289 по проверке: «ищи, где жить» — дома остаться нельзя: «Настоять на своём» тоже ведёт к уходу (сначала решение, потом окно ухода).
  const opts=[
   {label:R[0][0],hint:R[0][1],hidden:!['help','press'].includes(kind),fn:()=>{addTension289(P,-5);pr.support=true;what();}},
-  {label:R[1][0],hint:R[1][1],fn:()=>{addTension289(P,kind==='help'?2:10);what();}},
-  {label:R[2][0],hint:R[2][1],fn:()=>{s.pending.unshift({type:'run289',personId:P.id,why:'preg',thrown:kind==='out',t:tick289()});}},
+  {label:R[1][0],hint:kind==='out'?extra289.insistOut:R[1][1],fn:()=>{if(kind==='out'){addTension289(P,10);leave();what();return;}addTension289(P,kind==='help'?2:10);what();}},
+  {label:R[2][0],hint:R[2][1],fn:leave},
   {label:R[3][0],hint:R[3][1]||undefined,hidden:kind==='out',fn:()=>{addTension289(P,-3);}}
  ];
  return {title:texts289['react-title'],text,opts};
@@ -629,8 +670,7 @@ function runMonth289(st,t){
   const P=home.find(p=>parentType289(p)==='strict'&&(has289(p,'trait-37')||has289(p,'trait-08')||normStrict289.has(p.country||cc289())));
   // В странах строгой нормы подростки чаще молчат о себе: каминг-аут вдвое реже.
   if(P&&h289('out|'+t)<child289Cfg.run.comingOut*(normStrict289.has(cc289())?.5:1)){
-   st.out=t;addTension289(P,30);st.runLast=t;st.st.why??={};st.st.why.out=(st.st.why.out||0)+1;
-   s.pending.push({type:'run289',personId:P.id,why:'out',thrown:h289('outThrown|'+t)<.5,t});
+   s.pending.push({type:'run289',personId:P.id,why:'out',thrown:h289('outThrown|'+t)<.5,t}); // отметки — при показе (shown289)
    return true;
   }
  }
@@ -641,8 +681,14 @@ function runMonth289(st,t){
  const step=st.step&&st.step.parent===P.id&&t-st.step.t<12;
  const why=step?'step':st.found&&st.found.pid===P.id&&t-st.found.t<6?'company':tension289(P)>=80?'ultimatum':'conflict';
  s.pending.push({type:'run289',personId:P.id,why,thrown:h289('thrown|'+t)<thrownShare289(P),t});
- st.runLast=t;st.st.why??={};st.st.why[why]=(st.st.why[why]||0)+1;
  return true;
+}
+// 289 по проверке: лимиты побега (runLast, счётчик повода, каминг-аут и его напряжение) — при показе окна: окно, которое
+// шлюз не пропустил, не считается.
+function shownRun289(st,q,P){
+ if(q.shown289)return;
+ const t=tick289();q.shown289=t;st.runLast=t;st.st.why??={};st.st.why[q.why]=(st.st.why[q.why]||0)+1;
+ if(q.why==='out'&&st.out==null){st.out=t;addTension289(P,30);}
 }
 const runText289={conflict:['run-01','run-02'],out:['run-03','run-04'],preg:['run-05','run-06'],step:['run-07','run-08'],
  company:['run-09','run-10'],ultimatum:['run-11','run-12']};
@@ -650,6 +696,7 @@ function helpText289(){const k=helpServices289[cc289()]||'limited';return texts2
 function winRun289(q){
  const st=child289(),P=living(q.personId);
  if(!P||!teen289()||st.run&&!st.run.done)return null;
+ shownRun289(st,q,P);
  const F=forms289(P),stp=st.step&&living(st.step.id);
  const o={p:P,F,SG:stp?(stp.gender==='f'?'мачехи':'отчима'):''};
  const text=fill289(texts289[(runText289[q.why]||runText289.conflict)[q.thrown?1:0]],o);
@@ -690,13 +737,16 @@ function winNext289(q){
  const st=child289(),run=st.run,P=living(q.personId);
  if(!run||run.done||!P||!teen289())return null;
  const T=texts289.next,F=forms289(P),o={p:P,F};
- const G=run.at==='grandma'&&run.host?living(run.host):(()=>{const g=grand289();return g&&local289(g)?g:null;})();
+ // 289 по проверке: жить у бабушки до 18 — только если она в вашем городе (переезд ребёнка в другой город — путь
+ // familyWithMove270, его здесь нет); иначе серая «Бабушка живёт в другом городе».
+ const G0=run.at==='grandma'&&run.host?living(run.host):grand289(),G=G0&&local289(G0)?G0:null;
+ const gWhy=G?'':G0?T.why[G0.role==='Дедушка'?2:1]:T.why[0];
  const text=q.first?nightText289(run,P):'«'+fill289(thoughts289['th-12'])+'»';
  const stayOk=run.months<child289Cfg.run.stayMonths-1&&run.at!=='acq'&&!(run.at==='help'&&run.months>=1);
  const opts=[
   {label:T.opts[0][0],hint:T.opts[0][1],fn:()=>runEnd289(st,P,'silent')},
   {label:T.opts[1][0],hint:T.opts[1][1],fn:()=>runEnd289(st,P,'talk')},
-  {label:T.opts[2][0],hint:G?T.opts[2][1]:T.why[0],disabled:!G,fn:()=>runGrandma289(st,P,G)},
+  {label:(G||G0)?.role==='Дедушка'?extra289.stayGranM:T.opts[2][0],hint:G?T.opts[2][1]:gWhy,disabled:!G,fn:()=>runGrandma289(st,P,G)},
   {label:T.opts[3][0],hint:T.opts[3][1],hidden:!stayOk,fn:()=>{run.next=tick289()+1;if(run.at==='friend'&&!run.rec25){run.rec25=1;rec289('run-25',{p:run.host?living(run.host):null});}}},
   {label:T.opts[4][0],hint:T.opts[4][1],hidden:run.at==='help'||run.months>=child289Cfg.run.stayMonths-1,fn:()=>{run.at='help';run.host=null;run.next=tick289()+1;rec289('run-26');}}
  ];
@@ -706,7 +756,7 @@ function runEnd289(st,P,how){
  const run=st.run,F=forms289(P),t=tick289();
  run.done=true;run.active=false;run.outcome=how;run.end=t;
  if(how==='talk'){rec289('run-23',{p:P,F,major:true});addTension289(P,-25);rel289(P,{trust:3});st.talked=t;}
- else{rec289('run-22',{p:P,F,major:true});addTension289(P,-5);st.recon={pid:P.id,t,state:'open'};}
+ else{rec289('run-22',{p:P,F,major:true});addTension289(P,-5);if(run.months>=2)st.recon={pid:P.id,t,state:'open'};} // 289 по проверке: примирение — только после долгого ухода
 }
 function runGrandma289(st,P,G){
  if(!G)return;
@@ -751,6 +801,8 @@ function adultMonth289(st,t){
  const P=s.people.find(p=>p.id===r.pid);
  if(!P){r.state='gone';return;}
  const F=forms289(P);
+ // 289 по проверке: пока вы живёте с этим родителем, «Разговор у бабушки… «Я погорячилась»» не приходит.
+ if(P.alive&&(s.housing?.occupant===P.id||atHome289()&&local289(P)))return;
  if(!P.alive){
   if(t-r.t>=36&&!r.mourned){r.mourned=t;rec289('run-31',{p:P,F});}
   r.state='never';return;
@@ -771,6 +823,27 @@ function kids289(){
 }
 function kidState289(p){return p.teen289??={};}
 function gran289(){return parents289().filter(p=>p.country===s.country).sort((a,b)=>local289(b)-local289(a)||(b.bond||0)-(a.bond||0))[0]||null;}
+// 289 по проверке: причина серой «бабушки» — бабушка и дедушка за границей, а не «нет в живых».
+function granWhy289(){
+ const far=parents289().filter(p=>p.country!==s.country),W=texts289['run-33'].why;
+ if(!far.length)return W[0];
+ if(far.length>1)return W[3];
+ return W[far[0].gender==='f'?1:2];
+}
+function granLabel289(G,base){return G?.role==='Отец'?thoughts289.btn.callGranM:base;}
+// Окно ребёнка уже ждёт в очереди или у шлюза — новое не ставится (лимиты ставятся при показе).
+function busyKid289(p){
+ const mine=q=>q&&q.personId===p.id&&/^kid.*289$/.test(String(q.type||''));
+ return (s.pending||[]).some(mine)||(s.director277?.g?.held||[]).some(h=>mine(h?.q));
+}
+// Беременность у ребёнка героя: только в паре с ровесником другого пола (child55.relationship), не у гея или асексуала.
+function kidPregOk289(p){
+ if(['gay','ace'].includes(p.orientation))return false;
+ const r=p.child55?.relationship,P=r&&r.status==='together'&&living(r.person);
+ return !!P&&P.gender!==p.gender&&P.orientation!=='ace'&&P.orientation!=='gay';
+}
+// Ребёнок героя-родителя живёт у бабушки надолго (away.long): на это время он не в бюджете семьи, не в неделе и не просит.
+function awayLong289(p){const a=p?.teen289?.away;return !!a&&!!a.long&&tick289()<a.until;}
 function kidsMonth289(st,t){
  const U=teenUse289[cc289()]||{alc:[40,50],cig:[15,20]},K=child289Cfg.kid,f=freq289();
  // Ребёнок у бабушки или у друга: возвращение.
@@ -785,14 +858,15 @@ function kidsMonth289(st,t){
   addTension289(p,d);
   if(k.away)continue;
   if(k.preg&&!k.preg.done)continue;
-  // Беременность (дочь — у неё, сын — у его девушки).
-  if(!k.preg&&h289('kidPreg|'+t+'|'+p.id)<birthRate289(cc289(),s.year)/1000*K.preg/12*(p.gender==='f'?1:.7)){
-   k.preg={t,state:'told'};s.pending.push({type:'kidPreg289',personId:p.id,t});st.st.kidPreg++;continue;
+  if(busyKid289(p))continue;
+  // Беременность (дочь — у неё, сын — у его девушки): только в паре, не у гея и асексуала (289 по проверке).
+  if(!k.preg&&kidPregOk289(p)&&h289('kidPreg|'+t+'|'+p.id)<birthRate289(cc289(),s.year)/1000*K.preg/12*(p.gender==='f'?1:.7)){
+   k.preg={t,state:'told'};s.pending.push({type:'kidPreg289',personId:p.id,t});continue;
   }
-  // Ушёл из дома: долго высокое напряжение.
+  // Ушёл из дома: долго высокое напряжение. Отметка k.run и счётчик — при показе окна.
   if(longHigh289(p)&&t-(k.run??-99)>=child289Cfg.run.again&&!busy289('kidRun289')){
    let m=1;for(const id of traitIds289(p))m*=runTeen289[id]||1;for(const id of traitIds289(s))m*=runParent289[id]||1;
-   if(h289('kidRun|'+t+'|'+p.id)<Math.min(child289Cfg.run.cap,child289Cfg.run.base*m)){k.run=t;s.pending.push({type:'kidRun289',personId:p.id,t});st.st.kidRun++;continue;}
+   if(h289('kidRun|'+t+'|'+p.id)<Math.min(child289Cfg.run.cap,child289Cfg.run.base*m)){s.pending.push({type:'kidRun289',personId:p.id,t});continue;}
   }
   if(t-(k.win??-99)<K.gap)continue;
   let a=(U.alc[0]+U.alc[1])/200,c=(U.cig[0]+U.cig[1])/200;
@@ -801,7 +875,7 @@ function kidsMonth289(st,t){
   const pa=a/24*K.drink*f,pc=c/24*K.smoke*f,r=h289('kidTry|'+t+'|'+p.id);
   let type=null;
   if(r<pa)type='kidDrunk289';else if(r<pa+pc)type=h289('kidSchool|'+t+'|'+p.id)<K.school?'kidSchool289':'kidSmoke289';
-  if(type&&!busy289(type)){k.win=t;s.pending.push({type,personId:p.id,t,sick:h289('kidSick|'+t+'|'+p.id)<.25,known:h289('kidKnown|'+t+'|'+p.id)<.6});st.st.kidWin++;}
+  if(type&&!busy289(type))s.pending.push({type,personId:p.id,t,sick:h289('kidSick|'+t+'|'+p.id)<.25,known:h289('kidKnown|'+t+'|'+p.id)<.6}); // k.win — при показе
  }
 }
 function kidLine289(id,p,key){
@@ -811,8 +885,16 @@ function kidLine289(id,p,key){
  return fill289(list[i],{p});
 }
 function kidC289(p){return p?.gender==='f'?'дочь':'сын';}
+// Отметки окна ребёнка (k.win, k.run) и счётчики стенда — при показе.
+function shownKid289(q,p,field,counter){
+ if(q.shown289)return;
+ const t=tick289(),k=kidState289(p),st=child289();q.shown289=t;
+ if(field)k[field]=t;
+ if(counter)st.st[counter]=(st.st[counter]||0)+1;
+}
 function winKidDrunk289(q){
  const p=living(q.personId);if(!p||s.age<18||!kids289().includes(p))return null;
+ shownKid289(q,p,'win','kidWin');
  const T=texts289['kid-01'],o={p,C:kidC289(p)},k=kidState289(p),t=q.t??tick289();
  const fin=(resp,dt,d={},quiet=false)=>{
   addTension289(p,dt);if(Object.keys(d).length)rel289(p,d);
@@ -832,6 +914,7 @@ function winKidDrunk289(q){
 }
 function winKidSmoke289(q){
  const p=living(q.personId);if(!p||s.age<18||!kids289().includes(p))return null;
+ shownKid289(q,p,'win','kidWin');
  const T=texts289['kid-10'],o={p};
  const fin=(id,dt)=>{addTension289(p,dt);log(fill289(extra289.smokeRec,{p}),fill289(texts289[id],{p}),'Взросление');};
  return {title:T.title,text:fill289(T.text,o),opts:[
@@ -844,6 +927,7 @@ function winKidSmoke289(q){
 }
 function winKidSchool289(q){
  const p=living(q.personId);if(!p||s.age<18||!kids289().includes(p))return null;
+ shownKid289(q,p,'win','kidWin');
  const T=texts289['kid-16'],o={p};
  const fin=dt=>{addTension289(p,dt);rec289('kid-17',{p,major:true});};
  return {title:T.title,text:fill289(T.text,o),opts:[
@@ -857,41 +941,63 @@ function kidAbortWhy289(p,k){return abortWhy289({cc:p.country||cc289(),consent:t
 function winKidPreg289(q){
  const p=living(q.personId);if(!p||s.age<18)return null;
  const k=kidState289(p);if(!k.preg||k.preg.done||k.preg.answered)return null;
+ shownKid289(q,p,null,'kidPreg');
  const T=texts289['pg-43'],son=p.gender!=='f',o={p,C:kidC289(p)};
- const ab=son?null:kidAbortWhy289(p,k);
+ // «Настоять на своём решении» — ваше решение (kidStance289): оставить или прервать; прервать нельзя по закону — оставить.
+ const stance=kidStance289(p,k);
  const fin=(i,dt)=>{
   addTension289(p,dt);k.preg.answered=tick289();
   const resp=fill289(texts289['pg-'+(44+i)],o);
   const r=son?extra289.sonRec:texts289['pg-49'];
   log(fill289(r[0],o),fill289(r[1],o)+' '+resp,'Взросление',true);
-  if(i===4){k.preg.done=true;k.out=tick289();k.away={at:'friend',t:tick289(),until:tick289()+1,out:true};s.pending.unshift({type:'kidOut289',personId:p.id,t:tick289()});return;}
+  // 289 по проверке: «Уходи» — ребёнок уходит, но решение о беременности принимает <он|она> (её девушка) сам<|а>.
   kidPregDecide289(p,k,i);
+  if(i===4){k.out=tick289();k.away={at:'friend',t:tick289(),until:tick289()+1,out:true};s.pending.unshift({type:'kidOut289',personId:p.id,t:tick289()});return;}
   if(son)s.pending.unshift({type:'kidSon289',personId:p.id,t:tick289()});
  };
  return {title:T.title,text:fill289(son?T.textSon:T.text,o),opts:[
   {label:T.opts[0][0],hint:fill289(T.opts[0][1],o),fn:()=>fin(0,-10)},
   {label:fill289(T.opts[1][0],o),hint:T.opts[1][1],fn:()=>fin(1,-5)},
   {label:T.opts[2][0],hint:T.opts[2][1],fn:()=>fin(2,3)},
-  {label:T.opts[3][0],hint:ab||T.opts[3][1],disabled:!!ab,why:ab||undefined,fn:()=>fin(3,15)},
+  {label:T.opts[3][0],hint:T.opts[3][1]+extra289.stance[stance],fn:()=>fin(3,15)},
   {label:T.opts[4][0],hint:T.opts[4][1],fn:()=>fin(4,40)}
  ],card:son?null:{kind:'kidPreg',area:'Семья',more:[{title:extra289.moreLaw,text:lawLines289(p.country||cc289(),s.year)}]}};
 }
+function kidCanAbort289(p,k){return p.gender!=='f'?!abortWhy289({cc:p.country||cc289(),consent:true,age:p.age,weeks:8}):!kidAbortWhy289(p,k);}
+// Ваше решение как родителя: консервативный и принципиальный, строгая норма страны — скорее оставить; «не хочу детей» и
+// свобода — скорее прервать. Прервать нельзя по закону — оставить. Зерно — h2752 (случайные числа игры не тратятся).
+function kidStance289(p,k){
+ if(!kidCanAbort289(p,k))return 'keep';
+ let keep=.5;
+ if(has289(s,'trait-37'))keep+=.25;if(has289(s,'trait-08'))keep+=.1;if(normStrict289.has(cc289()))keep+=.15;
+ let vals=[];try{vals=typeof values2772==='function'?values2772(s):[];}catch(e){vals=[];}
+ if(vals.includes('family'))keep+=.1;if(vals.includes('freedom'))keep-=.1;
+ try{if(typeof prefs2772==='function'&&prefs2772(s)?.kids==='no')keep-=.15;}catch(e){}
+ return h289('stance|'+k.preg.t+'|'+p.id)<Math.max(.1,Math.min(.9,keep))?'keep':'abort';
+}
 function kidPregDecide289(p,k,i){
- const t=tick289(),r=h289('kidDecide|'+k.preg.t+'|'+p.id),son=p.gender!=='f';
- const canAbort=son?!abortWhy289({cc:p.country||cc289(),consent:true,age:p.age,weeks:8}):!kidAbortWhy289(p,k);
+ const t=tick289(),r=h289('kidDecide|'+k.preg.t+'|'+p.id);
+ const canAbort=kidCanAbort289(p,k);
  let what;
- if(i===3&&canAbort)what='abort';
+ if(i===3)what=kidStance289(p,k);
  else{
   const wish=p.childrenWish;let keep=i===0?.5:wish==='yes'?.7:wish==='no'?.2:.4;
   what=r<keep?'keep':canAbort&&r<keep+(1-keep)*.75?'abort':'adopt';
  }
  k.preg.what=what;
- if(what==='keep')k.preg.due=k.preg.t+9;else if(what==='adopt'){k.preg.due=k.preg.t+9;}else k.preg.done=true;
+ // Прервать — запись о решении в следующем месяце (kidPregMonth289), потом закрыто; оставить и усыновление — к родам.
+ if(what==='keep'||what==='adopt')k.preg.due=k.preg.t+9;
  void t;
 }
 function kidPregMonth289(p,k,t){
  const pr=k.preg;
  if(!pr.answered){if(t-pr.t>=3)pr.done=true;return;}
+ // 289 по проверке: решение прервать или отдать на усыновление — запись через месяц (и у девушки сына тоже).
+ if(['abort','adopt'].includes(pr.what)&&pr.said==null&&t>pr.answered){
+  pr.said=t;const D=extra289.kidDecided,son=p.gender!=='f';
+  log(fill289(D.title,{p}),fill289(D[son?'son':'daughter'][pr.what],{p}),'Взросление',true);
+  if(pr.what==='abort'){pr.done=true;return;}
+ }
  if(!pr.due||t<pr.due)return;
  pr.done=true;
  if(pr.what!=='keep')return;
@@ -904,11 +1010,13 @@ function kidPregMonth289(p,k,t){
   x.city18=p.city18||residenceCity();
   if(typeof childBirthIdentity166==='function')try{childBirthIdentity166(x,[p]);}catch(e){}
   x.bond=60;s.people.push(x);try{enrichPerson(x);}catch(e){}
+  // 289 по проверке: семья нового человека (familyState27, bio27) — тоже под calm289, а не при следующем вызове снаружи.
+  try{if(typeof familyState27==='function')familyState27();}catch(e){}
   return x;
  });
  pr.grand=g.id;
  if(son){const r=extra289.grandSon;log(fill289(r[0],{p:g,X:nm289(g)}),fill289(r[1],{p:g,N:nm289(p),X:nm289(g)}),'Взросление',true);}
- else{const r=texts289['pg-50'];log(fill289(r[0],{p}),fill289(extra289.grandDaughter,{p:g,X:nm289(g)})+' '+fill289(r[1],{p}),'Взросление',true);}
+ else{const r=texts289['pg-50'];log(fill289(r[0],{p}),fill289(extra289.grandDaughter,{p:g,X:nm289(g)})+' '+fill289(p.age>=18?extra289.pg50adult:r[1],{p}),'Взросление',true);} // «утром в школе» — только до 18
 }
 function winKidSon289(q){
  const p=living(q.personId);if(!p||s.age<18)return null;
@@ -922,6 +1030,7 @@ function winKidSon289(q){
 // 3.6. Ребёнок не пришёл домой.
 function winKidRun289(q){
  const p=living(q.personId);if(!p||s.age<18||!kids289().includes(p))return null;
+ shownKid289(q,p,'run','kidRun');
  const k=kidState289(p),T=texts289['run-33'],o={p},G=gran289();
  const fin=(resp,dt,away)=>{
   addTension289(p,dt);
@@ -934,7 +1043,7 @@ function winKidRun289(q){
  return {title:fill289(T.title,o),text:fill289(T.text,o),opts:[
   {label:fill289(T.opts[0][0],o),hint:T.opts[0][1],fn:()=>fin(fill289(texts289['run-34'],o),0,'friend')},
   {label:T.opts[1][0],hint:T.opts[1][1],fn:()=>fin(fill289(texts289['run-35'],o),0,'friend')},
-  {label:T.opts[2][0],hint:G?T.opts[2][1]:T.why[0],disabled:!G,fn:()=>fin(fill289(texts289[gr],o),-3,'grandma')},
+  {label:T.opts[2][0],hint:G?T.opts[2][1]:granWhy289(),disabled:!G,fn:()=>fin(fill289(texts289[gr],o),-3,'grandma')},
   {label:T.opts[3][0],hint:T.opts[3][1],fn:()=>fin(fill289(texts289['run-37'],o),-2,'friend')},
   {label:T.opts[4][0],hint:T.opts[4][1],fn:()=>fin(fill289(texts289['run-38'],o),5,null)},
   {label:T.opts[5][0],fn:()=>fin(fill289(texts289['run-39'],o),0,null)},
@@ -948,7 +1057,7 @@ function winKidOut289(q){
  const away=(at,dt)=>{addTension289(p,dt);k.away={at,gid:at==='grandma'?G?.id:null,t:tick289(),until:tick289()+1,out:true};};
  return {title:T.title,text:fill289(T.text,o),opts:[
   {label:T.opts[0][0],hint:T.opts[0][1],fn:()=>away('friend',-10)},
-  {label:T.opts[1][0],hint:G?T.opts[1][1]:texts289['run-33'].why[0],disabled:!G,fn:()=>{away('grandma',-5);rec289(G.role==='Отец'?'run-46m':'run-46',{p,major:true});}},
+  {label:granLabel289(G,T.opts[1][0]),hint:G?T.opts[1][1]:granWhy289(),disabled:!G,fn:()=>{away('grandma',-5);rec289(G.role==='Отец'?'run-46m':'run-46',{p,major:true});}},
   {label:T.opts[2][0],hint:T.opts[2][1],fn:()=>away('friend',0)},
   {label:T.opts[3][0],hint:T.opts[3][1],fn:()=>{away('friend',5);rec289('run-47',{p});}},
   {label:T.opts[4][0],hint:T.opts[4][1],fn:()=>away('help',-5)}
@@ -1009,7 +1118,15 @@ function pregItem289(){
  if(!pregItemOpen289())return null;
  if((s.pending||[]).some(q=>/^preg/.test(String(q?.type||''))&&/289$/.test(String(q.type))))return null;
  const pr=s.child289.preg;
- return {ref:{kind:'teen289',id:'preg'+pr.t},q:pr,title:extra289.itemTitle,note:extra289.itemNote,expires:pr.t+Math.ceil((child289Cfg.preg.auto-4)/4.3)};
+ return {ref:{kind:'teen289',id:'preg'+pr.t},q:pr,title:extra289.itemTitle,note:extra289.itemNote,expires:pregDue289(pr)};
+}
+// 289 по проверке: срок пункта — по закону: последний месяц, когда прервать ещё можно (если закон это разрешает), иначе
+// месяц, когда беременность продолжится сама (preg.auto). «×» (snoozeUntil270) возвращает пункт до этого срока.
+function pregDue289(pr){
+ const auto=pr.t+Math.ceil((child289Cfg.preg.auto-4)/4.3),t=tick289();
+ const W=abortWeeks289(lawTeen289(cc289(),s.year).abort);
+ if(W>0&&W<child289Cfg.preg.auto){const legal=pr.t+Math.floor((W-4)/4.3);if(legal>=t)return Math.min(auto,legal);}
+ return auto;
 }
 decisionItems24=function(...args){
  const list=child289Base.decisionItems24.apply(this,args);
@@ -1022,7 +1139,8 @@ decisionItems24=function(...args){
  }catch(e){console.error(e);}
  return list;
 };
-decisionRecord24=function(ref,...a){return ref?.kind==='teen289'?pregItem289()?.q||null:child289Base.decisionRecord24.call(this,ref,...a);};
+// Запись пункта — копия со сроком (expires): по нему «×» возвращает пункт до срока, а не через 3 месяца.
+decisionRecord24=function(ref,...a){if(ref?.kind!=='teen289')return child289Base.decisionRecord24.call(this,ref,...a);const i=pregItem289();return i?{...i.q,expires:i.expires}:null;};
 decisionActive24=function(ref,...a){return ref?.kind==='teen289'?!!pregItem289():child289Base.decisionActive24.call(this,ref,...a);};
 openDecision24=function(kind,id,...a){
  if(kind!=='teen289')return child289Base.openDecision24.call(this,kind,id,...a);
@@ -1038,7 +1156,8 @@ function th289(id,o){return fill289(thoughts289[id],o);}
 if(child289Base.candidateList2771){
  candidateList2771=function(...args){
   const out=child289Base.candidateList2771.apply(this,args);
-  try{if(Array.isArray(out)&&s&&!s.dead&&s.child289)out.push(...thoughtCands289());}catch(e){window.__err289=String(e&&e.stack||e);console.error(e);}
+  // 289 по проверке: мысль без рабочей кнопки не приходит (правило 277.1).
+  try{if(Array.isArray(out)&&s&&!s.dead&&s.child289)out.push(...thoughtCands289().filter(c=>{try{return acts289({...c.make(),src:c.src,key:c.key}).length>0;}catch(e){return false;}}));}catch(e){window.__err289=String(e&&e.stack||e);console.error(e);}
   return out;
  };
 }
@@ -1048,20 +1167,21 @@ function thoughtCands289(){
  if(teen289()){
   const fr=friend289(),last=Math.max(st.tries.drink?.last??-99,st.tries.smoke?.last??-99);
   const D=fr?(fr.gender==='f'?'подруге':'другу'):'';
-  if(fr&&last<0&&(st.refused!=null||st.scene<0))add('try289','th-01',.5,()=>({text:th289('th-01'),sub:'th-01',pid:fr.id,D}));
+  if(fr&&last<0&&st.refused!=null)add('try289','th-01',.5,()=>({text:th289('th-01'),sub:'th-01',pid:fr.id,D})); // только после сцены
   if(st.offer&&!st.offer.answered&&t-st.offer.t<=1&&t>st.offer.t)add('try289','th-02',1,()=>({text:th289('th-02'),sub:'th-02',pid:fr?.id,D}));
   if(last>=0&&t-last>=1&&t-last<=2)add('try289','th-03',1,()=>({text:th289('th-03'),sub:'th-03',pid:fr?.id,D}));
   const P=st.found&&living(st.found.pid);
   if(P&&t-st.found.t>=1&&t-st.found.t<=3)add('try289','th-04',1,()=>({text:th289('th-04',{p:P,F:forms289(P)}),sub:'th-04',pid:fr?.id,D}));
   if(st.tries.drink?.out==='try-14'&&t-st.tries.drink.last>=1&&t-st.tries.drink.last<=3)add('try289','th-05',1,()=>({text:th289('th-05'),sub:'th-05',pid:fr?.id,D}));
   // Беременность.
-  const pr=st.preg;
+  // Кнопка мыслей о беременности — написать второму (pid); нет его — мысль не приходит.
+  const pr=st.preg,ppid=pr&&living(pr.pid)?pr.pid:undefined;
   if(pr&&!pr.done){
-   if(pr.state==='late')add('preg289',pr.boy?'th-10':'th-06',3,()=>({text:th289(pr.boy?'th-10':'th-06'),sub:pr.boy?'th-10':'th-06',pid:pr.boy?pr.pid:undefined}));
-   else if(!pr.boy&&pr.decided==='keep')add('preg289','th-07',1,()=>({text:th289('th-07',{Y:years(s.age)}),sub:'th-07'}));
-   else if(!pr.boy&&pr.decided==='adopt'&&t-pr.dt>=1)add('preg289','th-09',.5,()=>({text:th289('th-09'),sub:'th-09'}));
+   if(pr.state==='late')add('preg289',pr.boy?'th-10':'th-06',3,()=>({text:th289(pr.boy?'th-10':'th-06'),sub:pr.boy?'th-10':'th-06',pid:ppid}));
+   else if(!pr.boy&&pr.decided==='keep'){const left=Math.max(1,Math.min(9,(pr.due??pr.t+9)-t));add('preg289','th-07',1,()=>({text:th289('th-07',{Y:years(s.age),X:extra289.monthsWords[left-1]}),sub:'th-07',pid:ppid}));}
+   else if(!pr.boy&&pr.decided==='adopt'&&t-pr.dt>=1)add('preg289','th-09',.5,()=>({text:th289('th-09'),sub:'th-09',pid:ppid}));
   }
-  if(pr&&pr.done&&pr.decided==='abort'&&!pr.boy&&t-(pr.end??t)>=1&&t-(pr.end??t)<=6)add('preg289','th-08',.5,()=>({text:th289('th-08'),sub:'th-08'}));
+  if(pr&&pr.done&&pr.decided==='abort'&&!pr.boy&&t-(pr.end??t)>=1&&t-(pr.end??t)<=6)add('preg289','th-08',.5,()=>({text:th289('th-08'),sub:'th-08',pid:ppid}));
   // Побег.
   const home=homeParents289(),top=home.slice().sort((a,b)=>tension289(b)-tension289(a))[0];
   const run=st.run;
@@ -1102,15 +1222,13 @@ if(child289Base.still2771){
   return cur.src==='kid289'?s.age>=18:s.age<18||cur.src==='preg289';
  };
 }
-if(child289Base.acts2771){
- acts2771=function(cur,...a){
-  if(!['try289','preg289','run289','kid289'].includes(cur?.src))return child289Base.acts2771.call(this,cur,...a);
+function acts289(cur){
   const B=thoughts289.btn,p=cur.pid!=null?living(cur.pid):null,out=[];
   try{
    if(cur.src==='try289'&&p&&typeof meetingsMenu53==='function')out.push({label:fill289(B.call,{D:cur.D||(p.gender==='f'?'подруге':'другу')}),fn:()=>meetingsMenu53(p.id)});
    if(cur.src==='preg289'){
     if(pregItemOpen289())out.push({label:B.consult,fn:()=>{s.pending.unshift({type:'pregWhat289',personId:s.child289.preg.pid,t:tick289()});resolvePending();}});
-    if(cur.sub==='th-10'&&p&&typeof meetingsMenu53==='function')out.push({label:B.writeHer,fn:()=>meetingsMenu53(p.id)});
+    if(p&&typeof meetingsMenu53==='function')out.push({label:p.gender==='f'?B.writeHer:B.writeHim,fn:()=>meetingsMenu53(p.id)});
    }
    if(cur.src==='run289'){
     out.push({label:B.help,fn:()=>helpWin289()});
@@ -1118,10 +1236,15 @@ if(child289Base.acts2771){
    }
    if(cur.src==='kid289'&&p){
     out.push({label:B.writeKid,fn:()=>{if(!callHome289(p)&&typeof meetingsMenu53==='function')meetingsMenu53(p.id);}});
-    const G=gran289();if(G&&typeof meetingsMenu53==='function')out.push({label:B.callGran,fn:()=>meetingsMenu53(G.id)});
+    const G=gran289();if(G&&typeof meetingsMenu53==='function')out.push({label:granLabel289(G,B.callGran),fn:()=>meetingsMenu53(G.id)});
    }
   }catch(e){console.error(e);}
   return out;
+}
+if(child289Base.acts2771){
+ acts2771=function(cur,...a){
+  if(!['try289','preg289','run289','kid289'].includes(cur?.src))return child289Base.acts2771.call(this,cur,...a);
+  return acts289(cur);
  };
 }
 
@@ -1131,6 +1254,42 @@ autonomousMonth=function(...args){
  try{month289();}catch(e){window.__err289=String(e&&e.stack||e);console.error(e);}
  return out;
 };
+
+// ---------- Ребёнок у бабушки надолго (289 по проверке) ----------
+// Пока ребёнок героя-родителя живёт у бабушки (away.long, до away.until), он, как в лагере (campAway54), не в бюджете семьи
+// (childBudget150 — еда и пособие), не в уходе недели 276 (children54 → careLoad54) и не приходит с просьбами (childKinds55).
+// Проверка — на тике расчёта (tick < until), поэтому прогноз «Финансов» (at27514) совпадает с фактом.
+function awayKids289(){return (s?.people||[]).filter(p=>p.alive&&p.teen289?.away&&awayLong289(p));}
+if(typeof childBudget150==='function'){
+ const base=childBudget150;
+ childBudget150=function(...args){
+  const r=base.apply(this,args);
+  try{
+   const away=awayKids289().filter(p=>p.age<18&&p.country===s.country&&(!p.city18||p.city18===residenceCity())&&(typeof ownChild53==='function'?ownChild53(p):p.role==='Ребенок'));
+   if(away.length&&r){
+    const unit=c().cost/12,cost=away.reduce((n,p)=>n+unit*(p.age<3?.21:p.age<6?.17:p.age<12?.18:.23),0);
+    return {...r,count:Math.max(0,r.count-away.length),cost:r.cost-cost,benefit:r.benefit-away.length*unit*(childAllowance150[s.country]||0),adjustment:r.adjustment-cost};
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
+}
+if(typeof children54==='function'){
+ const base=children54;
+ children54=function(...args){
+  const r=base.apply(this,args);
+  try{if(Array.isArray(r)&&r.some(awayLong289))return r.filter(p=>!awayLong289(p));}catch(e){console.error(e);}
+  return r;
+ };
+}
+if(typeof childKinds55==='function'){
+ const base=childKinds55;
+ childKinds55=function(p,...rest){
+  const k=base.call(this,p,...rest);
+  try{if(awayLong289(p))return [];}catch(e){console.error(e);}
+  return k;
+ };
+}
 
 // ---------- Продолжение жизни (274): напряжение и опека бабушки переносятся ----------
 // Напряжение у людей описывало пару с прежним героем: у всех оно снимается, а напряжение выбранного человека с прежним
@@ -1152,12 +1311,30 @@ function carry289(F,O,R,deceasedId){
  F.child289={v:1,since:t,scene:-99,tries:{},found:null,foundQ:null,preg:null,pregLast:null,run:null,runLast:null,guard:null,recon:null,out:null,step:null,offer:null,
   st:{scenes:0,tries:0,found:0,preg:0,run:0,thrown:0,grandma:0,kidWin:0,kidPreg:0,kidRun:0}};
  if(Number.isFinite(R.tension289)&&R.tension289>=30&&D)F.child289.recon={pid:deceasedId,t,state:'never'};
- if(k?.away?.at==='grandma'&&k.away.gid&&F.age<18&&F===s){
+ // 289 по проверке: где жить, решает minorHome274 (его же видно в списке продолжения): у живого родителя — у него; без
+ // родителя обёртка ниже выбирает бабушку, у которой ребёнок жил. Здесь — только опека, если вышло к ней.
+ if(k?.away?.at==='grandma'&&k.away.gid&&F.age<18&&F.housing?.occupant===k.away.gid){
   const G=(F.people||[]).find(p=>p.id===k.away.gid&&p.alive);
-  if(G&&typeof placeChild140==='function'){
-   calm289(()=>placeChild140(G,deceasedId,'relative','runaway289'));
+  if(G){
    F.child289.guard={gid:G.id,pid:deceasedId,t:Number.isFinite(k.away.t)?k.away.t:t,informed:true,formal:!!k.away.long};
    if(k.away.long&&F.family17?.care136)F.family17.care136.longTerm149=true;
   }
  }
+}
+// Список продолжения и переход (minorHome274): ребёнок, который жил у бабушки после ухода из дома, без родителя, который
+// может заботиться, остаётся у неё — а не у другой родни.
+if(typeof minorHome274==='function'){
+ const base=minorHome274;
+ minorHome274=function(st,g,p,...rest){
+  const r=base.call(this,st,g,p,...rest);
+  try{
+   const a=p?.teen289?.away;
+   if(r?.kind!=='parent'&&a?.at==='grandma'&&a.gid){
+    const G=(st?.people||[]).find(q=>q.id===a.gid&&q.alive!==false);
+    if(G&&typeof careAdult274==='function'&&careAdult274(G,p.country))
+     return {id:G.id,kind:'relative',text:'Будет жить у '+roleGenitive268({role:G.gender==='f'?'Бабушка':'Дедушка',gender:G.gender})+' — '+G.name};
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
 }
