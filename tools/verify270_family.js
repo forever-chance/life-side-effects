@@ -163,7 +163,9 @@ async function main() {
         // Аренда по объявлению в другом городе.
         const q = market41('rent', 'flat', list[0]).listings.find(q => validListing41(q, 'rent'));
         m = __mark();
-        const ok = q && rentHouse41(q);
+        let ok = q && rentHouse41(q);
+        /* 291: съезд от родителей с питомцем — сначала окно «Питомцы и съезд» (pets291.js), «Переехать» продолжает аренду */
+        if (!ok && q && $('#modal').open && /Питомцы и съезд/.test($('#modal h2')?.textContent || '')) { __click('^Переехать'); ok = residenceCity() === list[0]; }
         out.listing = { ok, city: residenceCity(), kids: kids.map(k => k.city18), logs: __since(m) };
         // Временное жильё у близкого в другом городе.
         const host = __adult('Друг', 42, list[4], 80, 'f');
