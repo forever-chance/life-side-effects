@@ -22,8 +22,9 @@ SHEETS = {  # лист -> id портрета (серия 300, ряд 1, кол�
     'sailor-ages.webp': 'portrait-no-300-1-4',
     'glasses-ages.webp': 'portrait-fr-300-1-5',  # 275.51
     'mustache-ages.webp': 'portrait-tr-300-1-6',
+    'darkhair-woman-ages.webp': 'portrait-es-300-1-7',  # 275.55: лист 2000x1333
 }
-TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
+TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
 TOP = ['baby', 'toddler', 'child', 'teen']
 BOT = ['adult', 'mature', 'senior']
 PAPER = 246      # чистая бумага листа
@@ -90,8 +91,10 @@ def main():
         rgb = np.array(Image.open(os.path.join(SRC, sheet)).convert('RGB'))
         ink = rgb.min(axis=2) < 235
         rows = ink.sum(axis=1)
-        ys = [y for y in range(430, 560) if rows[y] == 0]
-        cut_y = (ys[0] + ys[-1]) // 2 if ys else min(range(430, 560), key=lambda y: rows[y])  # 275.51: у пятого листа пустой строки нет (пряди старика заходят под плечи подростка) — берём строку с наименьшим числом пикселей
+        H = rgb.shape[0]
+        y_lo, y_hi, margin = round(H * 430 / 1024), round(H * 560 / 1024), round(H * 70 / 1024)  # 275.55: границы поиска и запас — долями высоты листа (для 1024 те же 430, 560, 70)
+        ys = [y for y in range(y_lo, y_hi) if rows[y] == 0]
+        cut_y = (ys[0] + ys[-1]) // 2 if ys else min(range(y_lo, y_hi), key=lambda y: rows[y])  # 275.51: у пятого листа пустой строки нет (пряди старика заходят под плечи подростка) — берём строку с наименьшим числом пикселей
         img_top = img_bot = rgb
         lo, hi = cut_y, cut_y
         if sheet in TOLERANT:
@@ -105,7 +108,7 @@ def main():
             img_top, img_bot = rgb.copy(), rgb.copy()
             img_top[bot_mask] = 255
             img_bot[top_mask] = 255
-            lo, hi = cut_y + 70, cut_y - 70
+            lo, hi = cut_y + margin, cut_y - margin
         for img, y0, y1, stages in ((img_top, 0, lo, TOP), (img_bot, hi, rgb.shape[0], BOT)):
             ink = img.min(axis=2) < 235
             rgb_ = img
