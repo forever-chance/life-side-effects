@@ -127,6 +127,7 @@ function offerPlan293(o,a=appOf293(o)){
   const w=creative47().works.find(w=>w.id===a.task);
   if(w?.details60?.v2752)return withX293(w.details60.v2752,o,a);
  }
+ if(o.plan293&&o.plan293.k293&&o.plan293.k293!==o.id)delete o.plan293;/* копия чужого предложения с новым id */
  if(o.plan293)return o.plan293.x293?o.plan293:withX293(o.plan293,o,a);
  const x=creative47(),twin=[...x.applications.map(a=>a.offer),...(x.offers||[])].find(z=>z&&z!==o&&z.id===o.id&&z.plan293);
  o.plan293=twin?twin.plan293:buildPlan293(o,a);
@@ -160,7 +161,7 @@ usedTitles2752=function(except=null,...rest){
 planForTask2752=function(t,...rest){
  if(t&&t.kind==='creativeWork47'&&!t.plan2752&&t.offer47)safe293(()=>{
   const o=t.offer47,a=creative47().applications.find(a=>a.id===t.application47)||null;
-  const p=o.plan293||(o.track?buildPlan293(o,a):null);
+  const own=o.plan293&&(!o.plan293.k293||o.plan293.k293===o.id)?o.plan293:null,p=own||(o.track?buildPlan293(o,a):null);
   if(p){o.plan293=p;t.plan2752=p;}
  });
  return creativeBase293.planForTask2752.call(this,t,...rest);
@@ -169,7 +170,7 @@ planForTask2752=function(t,...rest){
 // ---------- подборка: план у каждого предложения сразу (подборка и так создаётся при открытии) ----------
 creativeMarket47=function(...args){
  const out=creativeBase293.creativeMarket47.apply(this,args);
- safe293(()=>{for(const o of creative47().offers||[])if(!o.plan293)offerPlan293(o,null);});
+ safe293(()=>{for(const o of creative47().offers||[])if(!o.plan293||o.plan293.k293!==o.id)offerPlan293(o,null);});
  return out;
 };
 
@@ -318,9 +319,10 @@ workDetail60=function(id,...rest){
    const facts=nextDetail20?.sections?.[0]?.rows;
    if(!Array.isArray(facts))return;
    const mine=rows293(x),drop=lab=>{const i=facts.findIndex(f=>f?.label===lab);if(i>=0)facts.splice(i,1);};
-   // Строки 275.2 «Роль», «Пьеса», «Темы» — то же самое теперь в «Вы в проекте», «Что» и «Темы» 293.
-   if(x.part)drop('Роль');
-   if(/\(/.test(x.what))drop('Пьеса');
+   // 275.2 «Роль» (театр) — теперь с размером роли, строкой «Вы в проекте» не повторяется; «Пьеса» 275.2 остаётся;
+   // «Темы» 275.2 — то же, что «Темы» 293.
+   const role=facts.findIndex(f=>f?.label==='Роль');
+   if(role>=0&&x.part){facts[role]=fact20('Роль',cap293(x.part));const k=mine.findIndex(r=>r.label===offerWords293.part);if(k>=0)mine.splice(k,1);}
    if(/^Темы: /.test(x.plot))drop('Темы');
    if(w.story189?.synopsis){const j=mine.findIndex(r=>/^(Сюжет|О чём)/.test(r.label));if(j>=0)mine.splice(j,1);}
    const g=facts.findIndex(f=>f?.label==='Жанр');
