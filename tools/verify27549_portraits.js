@@ -126,6 +126,14 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check('в таблице только детские стадии; замена — «o» или своя МЛАДШАЯ стадия, картинка есть', !t.badRow.length, t.badRow);
     check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
     check('все подмены «o» 275.38, 275.40, 275.49 (' + t.oCount + ' случаев): та же стадия, тот же пол, тон кожи и цвет волос, своя картинка донора годится', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
+    // 275.54, жалоба 03.12: pl-102-01 (рыжая, серьги) — своя «0–2» нарисована девочкой лет 7; на 0–2 и 3–5 лет её картинки не отдаются.
+    const pl = await pg.evaluate(() => {
+      const a = portraitCatalog33.find(a => a.id === 'portrait-pl-102-01'), own = Object.values(a.ages), out = {};
+      for (const age of [0, 1, 2, 4, 5, 7, 12]) { const f = new Set(); for (let k = 0; k < 8; k++) f.add(portraitImage34({ id: 'pl' + k, age, gender: 'f', portrait33: { id: a.id } }, a)); out[age] = [...f]; }
+      return { a: a.ages, out, own };
+    });
+    check('жалоба 03.12: pl-102-01 на 0 и 4 года — не своя «0–2»/«3–5» (на 0–2 — картинки доноров, у всех свои стадии «0–2»)', [0, 1, 2, 4, 5].every(age => pl.out[age].every(f => f !== pl.a.baby && f !== pl.a.toddler && !pl.own.includes(f))) && pl.out[0].length >= 1, pl.out);
+    check('pl-102-01 на 7 лет — своя «0–2» (на вид 7), на 12 — своя «6–9»', pl.out[7].length === 1 && pl.out[7][0] === pl.a.baby && pl.out[12].length === 1 && pl.out[12][0] === pl.a.child, pl.out);
     check('до 16 лет никогда не отдаётся картинка стадии «16–39» и старше (ни у одного из ' + t.total + ' портретов)', !t.adultFile.length, t.adultFile.slice(0, 4));
     check('до 16 лет никогда не отдаётся файл со срезанной макушкой (список portraitTopCut27549)', !t.kidCut.length, t.kidCut.slice(0, 4));
     check('0–15 лет: картинка = строка таблицы, без строки — как раньше', !t.other.length, t.other.slice(0, 4));
