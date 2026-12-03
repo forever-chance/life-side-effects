@@ -431,6 +431,8 @@ function license295(id,cc,back=null,backLabel=null){
  go();
  return true;
 }
+/* 275.63: какой диплом нужен — «нужна магистратура», «нужен бакалавриат» */
+function needLevel27563(k){return ({vocational:'нужно профессиональное образование',bachelor:'нужен бакалавриат',master:'нужна магистратура',phd:'нужна степень PhD',certificate:'нужно дополнительное образование'})[k]||('нужно: '+lower273(levels16[k]||k));}
 function chanceText295(c){return c>=1?'Если документы в порядке, отказа не будет.':c>=.95?'Отказывают редко.':'С первого раза проходят примерно '+Math.round(c*100)+'%.';}
 function licenseMenu295(id,cc,back=null,backLabel=null){
  const q=licQuote295(id,cc);if(!q)return;
@@ -439,7 +441,7 @@ function licenseMenu295(id,cc,back=null,backLabel=null){
  const text=q.own?'Диплом получен '+where+': допуск он даёт сам.':q.has?'Допуск '+where+' уже есть.':
   'Чтобы работать по профессии «'+p.title+'» '+where+', нужен допуск: '+q.how+' (язык — '+lower273(exam)+'). '+
   'Это займёт '+q.months+' мес. по '+q.hours+' ч в неделю, оформление — '+money(q.fee)+' сразу. '+chanceText295(q.chance)+
-  (q.chance<1?' Если не вышло, новая попытка — '+lower273(sinceMonth273(s.clock.ticks+q.retry))+', оформление снова платное.':'');
+  (q.chance<1?/* 275.63 */' Если не получится, новая попытка — '+lower273(sinceMonth273(s.clock.ticks+q.retry))+', оформление и оплата снова.':'');
  const need=[];
  if(!q.has&&!q.live){
   if(q.noDiploma){
@@ -454,14 +456,14 @@ function licenseMenu295(id,cc,back=null,backLabel=null){
  const base=R.via==='course'?'курс «'+specName295(courseSpec295(p))+'» пройден':q.diploma&&typeof licenseDiplomaText2756==='function'?licenseDiplomaText2756(q.diploma):'';
  if(typeof nextCard273!=='undefined')nextCard273={kind:'license2756',area:'Работа',title:p.title+' · '+countries[cc].name,h2:'sub',build:()=>{
   const card={rows:[],need,more:[],main:['Подать документы на допуск'],text:false};
-  card.rows.push({label:R.via==='course'?'Ваш курс':'Ваш диплом',value:base||'нужного пока нет',note:base?'':R.E.course?courseWhat295(p):levels16[R.E.any||R.E.dip]});
+  card.rows.push({label:R.via==='course'?'Ваш курс':'Ваш диплом',value:base||'нужного пока нет'+(R.E.course?'':' · '+needLevel27563(R.E.any||R.E.dip)),note:base?'':R.E.course?courseWhat295(p):''}); /* 275.63: «нужного пока нет · нужна магистратура» */
   if(q.own)card.status={text:'Допуск есть: диплом этой страны',tone:'ok'};
   else if(q.has)card.status={text:'Допуск '+where+' уже есть',tone:'ok'};
   else if(q.live)card.status={text:'Документы на допуск рассматриваются · '+answerIn273(taskLeft273(q.live),'итог'),tone:'wait'};
   if(!q.has){
    card.rows.push({label:'Как получить',value:q.how,note:'язык — '+lower273(exam)});
    card.rows.push({label:'Срок',value:q.months+' мес. · '+q.hours+' ч/нед.'});
-   card.rows.push({label:'Цена',value:money(q.fee)+' сразу',note:q.chance<1?'не вышло — новая попытка '+sinceMonth273(s.clock.ticks+q.retry)+', оформление снова':''});
+   card.rows.push({label:'Цена',value:money(q.fee)+' сразу',note:q.chance<1?/* 275.63 */'если не получится — новая попытка '+sinceMonth273(s.clock.ticks+q.retry)+', оформление и оплата снова':''});
    if(q.chance<1)card.chance={label:'С первого раза',p:q.chance};
   }
   card.more.push({title:'Как это устроено',text});card.moreHint='как это устроено';

@@ -18,6 +18,10 @@ for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] &
 # После проверки 294: verify272_business (зерно сценария закреплено) и verify282_lifestyle — и с индексом;
 # verify2759_purchases — только INF=off (сравнивает цены машин с таблицей 2024–25 и «1,5 зарплаты» на 2025 год).
 for b in verify27514_budget verify27552_money verify2734_money verify27525_housing verify27544_sverka verify276_time verify283_pensions verify272_business verify282_lifestyle; do run $b.inf node tools/$b.js; done
+# 275.63: тесты 284–293 (написаны до 294 — сравнивают числа до индекса) — INF=off; 295 и 275.59–275.63 (после 294) —
+# с индексом, а тесты денег и ухода 275.61–275.63 — и с индексом, и INF=off.
+for b in verify284_health verify286_theatre verify2861_reviews verify287_twins verify288_districts verify289_childhood verify290_prof verify291_pets verify292_concerts verify293_offers; do run $b env INF=off node tools/$b.js; done
+for b in verify295_prof verify27559_trips verify27560_continue verify27561_asks verify27562_ivf verify27563_sverka; do run $b.inf node tools/$b.js; done
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

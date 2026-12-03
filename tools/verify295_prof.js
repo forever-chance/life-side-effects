@@ -101,7 +101,7 @@ function helpers() {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('prof295-data.js'), j = order.indexOf('prof295.js'), boot = order.indexOf('bootstrap61.js');
       check(d >= 0 && j === d + 1 && order.slice(j + 1, boot).every(f => /^fixes275(59|[6-9]\d)(-data)?\.js$/.test(f)) /* 275.60: за ними — только точечные 2756x+ */ && order.indexOf('inflation294.js') < d && order.indexOf('prof290.js') < d, 'index.html: prof295-data.js и prof295.js последними перед bootstrap61.js (после inflation294.js и prof290.js)', order.slice(Math.max(0, d - 3), j + 2));
-      check(/prof295-data\.js\?v=295"/.test(INDEX) && /prof295\.js\?v=295"/.test(INDEX), 'index.html: ?v=295');
+      check(/prof295-data\.js\?v=295"/.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof295-data.js', 'prof295.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту');
       check(/'life-offline-(29[5-9]|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш 295 или новее');
@@ -287,7 +287,7 @@ function helpers() {
         out.nan = __nan();
         return out;
       });
-      check(r.why0 && r.why0[0] === 'Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»', 'без диплома: «Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»»', r.why0);
+      /* 275.63: одинаковое название — «Нужен курс или диплом колледжа «…»» */ check(r.why0 && ['Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»', 'Нужен курс или диплом колледжа «Сварочное производство»'].includes(r.why0[0]), 'без диплома: «Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»»', r.why0);
       check(/Курс · Сварочное производство/.test(r.train || '') && r.trainDup === 0 && r.trainLv === 'vocational', '«Где учиться»: курс первой строкой, одна программа на заведение, медсестра в России — колледж', [r.train && r.train.slice(0, 200), r.trainDup, r.trainLv]);
       check(r.q && /Сварочное производство/.test(r.modal) && r.clicked && Math.abs(r.paid - r.q.fee) < 0.01 && r.t && r.t.months === r.q.months && r.t.hours === r.q.hours, 'окно курса: числа = списание, дело в расписании', r);
       check(r.done && r.log.length === 1 && /Сварщик/.test(r.log[0]), 'курс пройден в другом городе: «Курс пройден», профессия открыта', [r.done, r.log]);

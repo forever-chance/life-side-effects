@@ -197,7 +197,7 @@ function eggMenuRaw27562(){
   }
   const w=why||closed;
   if(w)card.need.push({text:w,short:w});
-  else if(best&&expenseAvailable231()<best.cost)card.need.push({text:'Нужно '+money(best.cost),when:'на счёте '+money(Math.max(0,expenseAvailable231())),short:'не хватает денег'});
+  else if(best&&expenseAvailable231()<best.cost)card.need.push({text:'Нужно '+money(best.cost),when:'на счёте '+money(Math.max(0,expenseAvailable231())),short:/* 275.63: как в окне ЭКО */'Не хватает денег: нужно '+money(best.cost)+', на счёте '+money(Math.max(0,expenseAvailable231()))});
   card.more.push({title:'Как это устроено',text:intro});
   card.moreHint='как устроено';
   return card;
@@ -241,7 +241,7 @@ function edit27562(method,text,opts){
  }
  const tail=(()=>{const k=String(text||'').indexOf('Переносят ');return k>=0&&!old?String(text).slice(k):'';})();
  let t;
- if(old)t='После 50 лет беременность своими клетками уже не наступает — остаётся ЭКО с донорской яйцеклеткой.';
+ if(old)t='После 50 лет беременность своими клетками уже не наступает — остаётся только донорская яйцеклетка.'; /* 275.63: без тройного повтора */
  else if(natural)t='Шанс, что получится в этом месяце, — '+pct27562(pr)+'. '+(her&&her.age>=43?'После 43 лет он быстро падает: к 45 — около процента в месяц.':'Чем старше та, кто вынашивает, тем он ниже; здоровье тоже важно.');
  else t='Один цикл — три месяца и '+money(cost)+', шанс — '+pct27562(pr)+'. '+(her&&her.age>=43?'Своими клетками после 43 лет получается всё реже. ':'')+'Если не получится, деньги не вернутся, но новый цикл можно начать сразу.';
  const out=[...opts];
@@ -249,7 +249,7 @@ function edit27562(method,text,opts){
  if(her&&her.age>=43&&pair27519().kind==='mf'){
   const e=eggOption27562(her),closed=eggCommon27562()?'':eggClosed27562(her),best=eggBest27562(her);
   if(closed)t+=' '+closed+'.';
-  else if(best)t+=' С донорской яйцеклеткой шанс от возраста почти не зависит: '+(best.dest===s.country?'':in27519(best.dest)+' — ')+money(best.cost)+' за цикл, шанс — '+pct27562(best.chance)+'.';
+  else if(best)t+=(old?' Возраст на успех влияет мало: ':' С донорской яйцеклеткой шанс от возраста почти не зависит: ')/* 275.63 */+(best.dest===s.country?'':in27519(best.dest)+' — ')+money(best.cost)+' за цикл, шанс — '+pct27562(best.chance)+'.';
   const at=out.findIndex(o=>o&&o.label===label);
   out.splice(at>=0?at+1:out.length,0,e);
  }

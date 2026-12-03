@@ -25,7 +25,7 @@ async function prepareOffline122() {
    const timer = setTimeout(() => resolve(false), 600000);
    channel.port1.onmessage = ({data}) => { clearTimeout(timer); resolve(data); };
   });
-  toast('Скачиваю игру и иллюстрации. Оставь вкладку открытой.');
+  toast('Скачиваю игру и иллюстрации. Оставьте вкладку открытой.');
   worker.postMessage('prepare-offline',[channel.port2]);
   const ready = await result;
   channel.port1.close();

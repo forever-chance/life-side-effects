@@ -529,7 +529,7 @@ function deceasedRecord274(O,id){
   surnameJoiner256:O.surnameJoiner256,birthSurname256:O.birthSurname256,gender:O.gender,age:O.age,role:'Родственник',
   trait:pick(traits),bond:70,alive:false,orientation:O.orientation,country:O.country,birthCountry:O.birthCountry||O.country,
   birthYear:O.birthYear??(O.year-O.age),birthCity:O.birthCity,origins:[...(O.origins||[])],citizenships:[...(O.citizenships||[])],
-  city18:O.housing?.city||countries[O.country]?.city,memories:[],lastVisit:O.year,occupation:O.job?.title?String(O.job.title).split(' · ')[0]:'Пенсия',
+  city18:O.housing?.city||countries[O.country]?.city,memories:[],lastVisit:O.year,occupation:O.job?.title?String(O.job.title).split(' · ')[0]:/* 275.63: без работы — не «Пенсия» в 35 лет */O.age<18?'Школа':O.age>=60||O.pension283?.ret?'Пенсия':O.path16?.study?'Учёба':'Поиск работы',careerVariety:true /* 275.63: enrichPerson не подменяет профессию умершего случайной */,
   portrait33:O.portrait33,appearance49:O.appearance49,character43:O.character43,inner:{trust:70,affection:70,desire:0,strain:5},
   died274:{year:O.year,age:O.age,saveId:O.saveId,ending:O.ending||''},
   bio27:{parents,children,history:[],education:[],study:null,job:null,skill:O.skill??40,ambition:.5,educationWish:.5,childrenWish:0,

@@ -239,7 +239,7 @@ function helpers() {
     if (!r) check(false, 'пенсия: нет pensions283.js');
     else {
       const R = r.retire, d = R.F.map((v, i) => Math.round(v - R.fact[i]));
-      check(!R.job && R.ret && R.inc.at(-1) > 0 && near(R.inc.at(-1), R.want, 1) && /^Пенсия назначена \| .* в месяц\. Стаж в Германии — 40 лет из 45/.test(R.log), 'Германия: работа кончилась в 67, пенсия назначена (' + R.inc.at(-1) + '/мес.), запись со стажем', R);
+      check(!R.job && R.ret && R.inc.at(-1) > 0 && near(R.inc.at(-1), R.want, 1) && /^Пенсия назначена \| .* в месяц\. Стаж в Германии — 40 лет( из 45|, для полной пенсии нужно 45 лет)/ /* 275.63 */.test(R.log), 'Германия: работа кончилась в 67, пенсия назначена (' + R.inc.at(-1) + '/мес.), запись со стажем', R);
       check(d.every(x => Math.abs(x) <= 2) && R.notes.some(n => /пенсия/.test(n)), 'прогноз = факт через выход на пенсию (разница ' + d.join(', ') + ')', R);
       check(near(r.bank.pension, R.want, 1) && r.bank.ub > 0 && !r.bank.parts.includes('pension') && !r.bank.parts.length, 'банк: пенсия — доход, пособие — нет', r.bank);
       const E = r.early;
@@ -361,7 +361,7 @@ function helpers() {
     if (!r) check(false, 'экран: нет pensions283.js');
     else {
       check(r.found && /пенсия с 67 лет/.test(r.hint), '«Финансы»: кнопка «Пенсия и пособия» с возрастом и суммой', r);
-      check(r.title === 'Пенсия и пособия' && /Пенсия в Германии — с 67 лет\./.test(r.text) && /стаж 30 лет из 45/.test(r.text) && /Досрочно — с 63 лет/.test(r.text) && r.opts.some(([l, d]) => /^Выйти на пенсию/.test(l) && d), 'окно: возраст, примерная сумма, стаж N из M, досрочный выход (кнопка серая — рано)', r);
+      check(r.title === 'Пенсия и пособия' && /Пенсия в Германии — с 67 лет\./.test(r.text) && /стаж 30 лет( из 45|, для полной пенсии нужно 45 лет)/ /* 275.63 */.test(r.text) && /Досрочно — с 63 лет/.test(r.text) && r.opts.some(([l, d]) => /^Выйти на пенсию/.test(l) && d), 'окно: возраст, примерная сумма, стаж N из M, досрочный выход (кнопка серая — рано)', r);
       check(!r.hscroll, 'телефон: без горизонтальной прокрутки');
     }
     errorsAll.push(...errors); await ctx.close();
