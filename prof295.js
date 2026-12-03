@@ -246,8 +246,12 @@ if(prof295On&&prof295Base.trainingPrograms68)trainingPrograms68=function(role,co
    if(generic295(q)&&sp!=='occ'){draft295[q.id]??=sp;out.push(draft295[q.id]===sp?{...q,subjectLabel295:specName295(sp)}:q);}
    else out.push(q);
   }
-  out.sort((a,b)=>(ord295[a.level]-ord295[b.level])||((b.occupation68===role)-(a.occupation68===role)));
-  return out.length?out:list;
+  // Одна программа на заведение (как прежний список 279.1): самая близкая ступень, подготовка по профессии — первой,
+  // программа на языке страны — раньше копии на другом языке.
+  const lang=country16[country]?.[0];
+  out.sort((a,b)=>(ord295[a.level]-ord295[b.level])||((b.occupation68===role)-(a.occupation68===role))||((b.language===lang)-(a.language===lang)));
+  const seen=new Set(),one=out.filter(q=>!seen.has(q.university)&&seen.add(q.university));
+  return one.length?one:list;
  }catch(e){console.error(e);return list;}
 };
 
@@ -492,3 +496,31 @@ if(prof295On&&prof295Base.jobDetailData20)jobDetailData20=function(v,...rest){
  }catch(e){console.error(e);}
  return d;
 };
+
+// «Где учиться» по профессии: ступень и специальность — по пути входа в стране; курс — первой строкой.
+if(prof295On&&typeof trainingMenu68==='function'){
+ const base=trainingMenu68;
+ trainingMenu68=function(role,country,...rest){
+  let E=null,r=null,cc=country;
+  try{cc=country||s&&path16().view.country||s&&s.country;r=profession16(role);E=r&&s&&entry295(role,cc);}catch(e){console.error(e);}
+  if(!E||!E.dip||typeof show!=='function')return base.call(this,role,country,...rest);
+  const old=show;
+  const tmp=function(title,text,opts,...more){
+   show=old;
+   try{
+    const what=E.any?levels16[E.any]+' · любое направление':levels16[E.dip]+' · '+needSpecs295(r,E).slice(0,2).map(specName295).join(' или ');
+    text=String(text??'').replace(countries[cc].name+' · '+levels16[r.required],countries[cc].name+' · '+what);
+    const cq=E.course?courseQuote295(role,cc):null;
+    if(cq&&Array.isArray(opts))opts=[{label:'Курс · '+cq.name,hint:cq.done?'пройден':cq.months+' мес. · '+cq.hours+' ч/нед. · '+money(cq.fee),fn:()=>courseMenu295(role,cc,()=>trainingMenu68(role,cc))},...opts];
+   }catch(e){console.error(e);}
+   return old.call(this,title,text,opts,...more);
+  };
+  show=tmp;
+  try{return base.call(this,role,country,...rest);}finally{if(show===tmp)show=old;}
+ };
+}
+// Специальность нового диплома — своя (мягкие ворота 290 сверяют её у музейного педагога).
+if(prof295On&&typeof diplomaSpecialty290==='function'){
+ const base=diplomaSpecialty290;
+ diplomaSpecialty290=function(d,...rest){return d&&d.v295?d.spec295||null:base.call(this,d,...rest);};
+}

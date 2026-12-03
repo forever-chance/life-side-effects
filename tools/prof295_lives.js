@@ -1,0 +1,66 @@
+// Стенд сборки 295: длинные жизни с 295 и без неё (те же зёрна) — доля безработных по возрастам, дипломы 295, курсы,
+// допуски, NaN и ошибки. Игра раздаётся с диска, сервер не нужен. Игрок — tools/harness.js (случайные действия).
+//   node tools/prof295_lives.js N [до возраста=60] [доля действий=0.3] [зерно=7] [параллельно=2]
+//   BASE=1 — только без 295; ONLY=1 — только с 295.
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const N = +process.argv[2] || 6, MAX = +process.argv[3] || 60, ACT = +(process.argv[4] || .3), SEED = +process.argv[5] || 7, PAR = +process.argv[6] || 2;
+const HARNESS = fs.readFileSync(path.join(__dirname, 'harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(');
+const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+
+async function life(browser, i, no295) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const seed = SEED * 1000 + i;
+  await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let now = 1.7e12; Date.now = () => (now += 7); }, seed);
+  await ctx.route('**/*', r => {
+    const u = new URL(r.request().url());
+    if (u.hostname !== 'game.local') return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    const f = path.join(ROOT, rel);
+    if (/\.(webp|png|jpg|svg)$/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    let body = rel === 'offline-game.js' ? '' : fs.readFileSync(f);
+    if (no295 && rel === 'index.html') body = String(body).replace(/<script src="prof295(-data)?\.js[^"]*"><\/script>/g, '');
+    r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
+  });
+  const pg = await ctx.newPage(), errors = [];
+  pg.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
+  await pg.goto('http://game.local/index.html');
+  await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  const cc = CC[i % CC.length], age = i % 3 === 2 ? '18' : '0';
+  await pg.evaluate(([cc, age]) => { for (const [k, v] of [['startAge', age], ['country', cc]]) { const e = document.getElementById(k); if (e) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } } }, [cc, age]);
+  await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
+  await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} });
+  await pg.evaluate(HARNESS);
+  const years = {}; let st = { age: 0, dead: false }, nan = [];
+  const t0 = Date.now();
+  for (let k = 0; k < 4000 && !st.dead && st.age < MAX && Date.now() - t0 < 900e3; k++) {
+    st = await pg.evaluate(`__H.run(6,${ACT})`);
+    await pg.evaluate('__H.dump()');
+    const y = await pg.evaluate(() => { const x = s.path16 || {}; const bad = []; for (const [k, v] of Object.entries({ cash: s.cash, mood: s.mood, health: s.health })) if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); return { age: s.age, job: !!s.job, prof: s.job && s.job.professionId || null, study: !!x.study, dip: (x.diplomas || []).length, v295: (x.diplomas || []).filter(d => d && d.v295).length, apps295: (x.applications || []).filter(a => a && a.v295).length, courses: (x.courses295 || []).length, lic: (x.licenses || []).length, bad }; });
+    years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
+  }
+  await ctx.close();
+  return { i, cc, age, no295, years, nan, errors: errors.slice(0, 5), end: st };
+}
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const runs = [];
+  for (let i = 0; i < N; i++) { if (process.env.ONLY !== '1') runs.push([i, true]); if (process.env.BASE !== '1') runs.push([i, false]); }
+  const out = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: PAR }, async () => { while (next < runs.length) { const [i, b] = runs[next++]; const r = await life(browser, i, b).catch(e => ({ i, no295: b, fatal: String(e).slice(0, 300) })); out.push(r); console.log((b ? 'без 295 ' : 'с 295   ') + i + ' ' + (r.cc || '') + ' до ' + (r.end ? r.end.age : '?') + (r.fatal ? ' ОШИБКА ' + r.fatal : '') + (r.errors && r.errors.length ? ' ошибки: ' + r.errors.join(' | ') : '') + (r.nan && r.nan.length ? ' NaN: ' + r.nan.join(' ') : '')); } }));
+  await browser.close();
+  const bands = [[16, 24], [25, 34], [35, 44], [45, 54], [55, 66]];
+  for (const b of [true, false]) {
+    const rs = out.filter(r => r.no295 === b && r.years); if (!rs.length) continue;
+    const row = bands.map(([lo, hi]) => { let n = 0, w = 0; for (const r of rs) for (const y of Object.values(r.years)) if (y.age >= lo && y.age <= hi) { n++; if (y.job) w++; } return lo + '–' + hi + ': ' + (n ? Math.round(100 * (n - w) / n) + '% без работы (' + n + ' лет)' : '—'); });
+    const v = rs.reduce((a, r) => { const last = Object.values(r.years).at(-1) || {}; a.v295 += last.v295 || 0; a.dip += last.dip || 0; a.courses += last.courses || 0; a.lic += last.lic || 0; return a; }, { v295: 0, dip: 0, courses: 0, lic: 0 });
+    console.log((b ? 'БЕЗ 295' : 'С 295  ') + ' · жизней ' + rs.length + ' · ' + row.join(' · ') + ' · дипломов ' + v.dip + ' (из них 295: ' + v.v295 + '), курсов ' + v.courses + ', допусков ' + v.lic + ' · NaN ' + rs.reduce((n, r) => n + r.nan.length, 0) + ' · ошибок ' + rs.reduce((n, r) => n + r.errors.length, 0));
+  }
+  if (process.env.OUT) fs.writeFileSync(path.resolve(process.env.OUT), JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });

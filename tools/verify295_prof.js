@@ -241,6 +241,8 @@ function helpers() {
       const r = await o.pg.evaluate(() => {
         const out = {}; __adult(); __free();
         out.why0 = __why('welder');
+        trainingMenu68('welder', 'nl'); out.train = __modal(); __close();
+        const tl = trainingPrograms68('nurse', 'ru'); out.trainDup = tl.length - new Set(tl.map(q => q.university)).size; out.trainLv = tl.length ? tl[0].level : null;
         const q = typeof courseQuote295 === 'function' ? courseQuote295('welder', 'nl') : null;
         if (!q) return out;
         out.q = { fee: q.fee, months: q.months, hours: q.hours, name: q.name };
@@ -261,6 +263,7 @@ function helpers() {
         return out;
       });
       check(r.why0 && r.why0[0] === 'Нужен курс «Сварочное производство» или диплом колледжа', 'без диплома: сварщику нужен курс или диплом колледжа', r.why0);
+      check(/Курс · Сварочное производство/.test(r.train || '') && r.trainDup === 0 && r.trainLv === 'vocational', '«Где учиться»: курс первой строкой, одна программа на заведение, медсестра в России — колледж', [r.train && r.train.slice(0, 200), r.trainDup, r.trainLv]);
       check(r.q && /Сварочное производство/.test(r.modal) && r.clicked && Math.abs(r.paid - r.q.fee) < 0.01 && r.t && r.t.months === r.q.months && r.t.hours === r.q.hours, 'окно курса: числа = списание, дело в расписании', r);
       check(r.done && r.log.length === 1 && /Сварщик/.test(r.log[0]), 'курс пройден в другом городе: «Курс пройден», профессия открыта', [r.done, r.log]);
       check(r.why1 && r.why1.length === 1 && r.why1[0] === 'Нужен профессиональный допуск в стране вакансии', 'после курса сварщику — аттестация', r.why1);

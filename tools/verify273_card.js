@@ -140,7 +140,7 @@ function helpers() {
     const hint = more?.querySelector('summary small')?.textContent || '';
     const infos = [...m.querySelectorAll('.infos273 .info273')].map(s => ({ title: s.querySelector('h4').textContent, text: s.querySelector('p').textContent }));
     if (more) more.open = was; if (all) all.open = wasAll;
-    const game = [...m.textContent.matchAll(/[Ии]гров\S*(\s+\S+)?/g)].map(x => x[0]).filter(t => !/студи/.test(t));
+    const game = [...m.textContent.matchAll(/[Ии]гров\S*(\s+\S+)?/g)].map(x => x[0]).filter(t => !/студи/.test(t) && !/^[Ии]гровой механики/.test(t)) /* 295: «Программист игровой механики» — название профессии в «Специальность» */;
     const main = m.querySelector('.main273'), btns = main ? [...main.querySelectorAll('button')].filter(b => !b.hidden) : [];
     const need = [...m.querySelectorAll('.need273 .fix273')];
     const vb = Math.min(innerHeight, m.getBoundingClientRect().bottom);

@@ -181,7 +181,9 @@ function helpers() {
       note('снимок ворот: ' + Math.round((Date.now() - t0) / 1000) + ' с');
       const d = G.diff(snapWas, snapNow), soft = new Set(['lecturer', 'researcher', 'researchassistant', 'museumeducator']);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length), opened = Object.entries(d).flatMap(([k, v]) => v.opened.map(o => k + ':' + o));
-      const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]));
+      /* 295: смягчения шага 2 (prof295.js): автомеханик, повар, пекарь с улицы, госслужба — бакалавр любого направления */
+      const loosen295 = fs.existsSync(path.join(ROOT, 'prof295.js')) ? new Set(['mechanic16', 'cook16', 'baker', 'civil']) : new Set();
+      const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]));
       check(!closed.length, 'ни одна профессия не закрылась ни у одного героя ни в одной стране', closed.slice(0, 3));
       check(!other.length, 'открылось только по правкам A (преподаватель университета, исследователь, ассистент исследования, музейный педагог)', other.slice(0, 6));
       const open = (snap, hero, id) => { const h = snap.heroes[hero]; return h && (h.all.includes(id) ? 25 : (h.some[id] || []).length); };
@@ -191,7 +193,10 @@ function helpers() {
         check(open(snapNow, 'spec:arthistory|bachelor', 'museumeducator') === 25 && !snapNow.heroes['spec:history|bachelor'] && !open(snapNow, 'arts|bachelor', 'museumeducator'), 'музейный педагог — диплом программы «История искусств и музеология» (подготовка реставратора), общий диплом искусства — нет; программ «Археология и история» шаг 1 не строит', [open(snapNow, 'spec:arthistory|bachelor', 'museumeducator'), Object.keys(snapNow.heroes).filter(k => k.startsWith('spec:')).join(' ')]);
         const file = path.join(ROOT, 'docs/prof290/gates-before.json');
         const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
-        const same = saved && JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) && JSON.stringify(saved.professions) === JSON.stringify(snapNow.professions);
+        /* 295: снимок «до» шага 2 — разница только в смягчениях 295, ничего не закрылось (verify295_prof.js) */
+        const d295 = saved ? G.diff(saved, snapNow) : {};
+        const only295 = Object.values(d295).every(v => !v.closed.length && v.opened.every(x => loosen295.has(x.split('/')[0])));
+        const same = saved && (JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) || loosen295.size && only295) && JSON.stringify(saved.professions) === JSON.stringify(snapNow.professions);
         check(same, 'снимок ворот совпадает с docs/prof290/gates-before.json (снимок «до» шага 2)', saved ? Object.keys(G.diff(saved, snapNow)).slice(0, 5) : 'нет файла');
         if (process.env.WRITE_GATES === '1') { snapNow.build = '290'; fs.writeFileSync(file, G.toFile(snapNow)); note('записан ' + file); }
       }
