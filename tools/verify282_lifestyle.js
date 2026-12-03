@@ -31,6 +31,10 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 282)
     /* 275.36: зерно жизни (visualSeed33) берётся из Date.now — без счётчика «привычка сама» 277.1 (h2752) выпадала в разных
        месяцах, и «прогноз = факт» в разделах 4 и 11 флакал (сверка №3) */
     let d = 1764000000000; Date.now = () => d++;
+    /* 275.52: счётчик двигает и пульс часов clock.js (setInterval 250 мс) до «Родиться» — сколько раз, зависит от нагрузки
+       машины, и зерно жизни (visualSeed33) плавало: под нагрузкой «прогноз = факт» падал на одних зёрнах. Сброс — прямо
+       перед «Родиться», в том же вызове, что и клик. */
+    window.__now0 = () => { d = 1764000000000; };
   }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -47,7 +51,7 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 282)
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(c => { for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, country);
-  await pg.evaluate(seed => { Math.random = seeded269(seed); [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click(); }, seed);
+  await pg.evaluate(seed => { Math.random = seeded269(seed); window.__now0(); [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click(); }, seed);
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -62,6 +66,10 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 282)
 }
 
 function helpers() {
+  // 275.52 (правило 275.44): «привычка сама» (277.1) — случайная трата месяца по зерну жизни (h2752), прогноз и строки
+  // «Финансов» её не видят; на зёрнах, где она выпадает в окне прогноза, «прогноз = факт» расходился на её цену
+  // (0,5% месячной средней зарплаты — 19 в США). Как в verify2734/verify283/verify284 — на время сценариев её нет.
+  if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
   window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
   window.__calm = rand => () => .1 + .89 * rand();
   // Взрослый в 34 года: работа (зарплата salary × средняя), аренда, без детей; партнёр — по желанию.
