@@ -77,7 +77,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     check(['districts288-data.js', 'districts288.js', 'housing.js', 'fixes27525.js', 'thoughts2771.js', 'thoughts2771-data.js', 'prefs2772.js', 'incidents56.js', 'vehicles56.js', 'dossier87.js'].every(v), 'подключение: ?v=288 у новых и правленых файлов');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('districts288-data.js') && assets.includes('districts288.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw), 'офлайн: оба файла в offline-assets.json, одна строка, по алфавиту, без перевода строки');
-    check(/life-offline-288'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-288');
+    check(/life-offline-288[.\d]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-288');
     const src = ['districts288.js', 'districts288-data.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     check(!/\(\?<[!=]/.test(src), 'Safari: без lookbehind в регулярках');
     // «Смешанность» не стоит в одной формуле с криминалом.
@@ -255,8 +255,8 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       out.car = { id: v.id, car: v.car, mul: placeCar288(v.id), min: commuteFor16(job) };
       // Вакансии «рядом с домом» в деревне: в самом месте — меньшая часть.
       const x = path16(); x.view = Object.assign({}, x.view, { country: s.country, format: 'near' }); x.marketKey = null; makeVacancies16();
-      const near = x.vacancies.filter(q => q.format === 'near');
-      out.jobs = { all: near.length, local: near.filter(q => q.area === v.id).length };
+      const near = x.vacancies.filter(q => q.local288 !== undefined); // 288 по проверке: перенесённые в город — формат «другой конец города»
+      out.jobs = { all: near.length, local: near.filter(q => q.area === v.id && q.format === 'near').length, movedNear: near.filter(q => q.area !== v.id && q.format === 'near').length };
       out.nan = __nan();
       return out;
     });
@@ -265,7 +265,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       check(r.sochi === 'mixed' && r.moscow === 'cold' && r.country === 'cold', 'климат по городу: Сочи — mixed, Москва — cold (страна — cold)', r);
       check(r.got[0] === 'mixed' && r.got[1] === 'cold', 'предпочтение «климат» (277.2) читает город, а не страну', r.got);
       check(r.car.car < 3 || r.car.mul > 1, 'деревня, где машина почти обязательна, без машины: дорога ×' + r.car.mul + ' (' + r.car.min + ' мин)', r.car);
-      check(r.jobs.all > 0 && r.jobs.local < r.jobs.all, 'вакансии «рядом с домом» в деревне: в самом месте только часть (' + r.jobs.local + ' из ' + r.jobs.all + ')', r.jobs);
+      check(r.jobs.all > 0 && r.jobs.local < r.jobs.all && r.jobs.movedNear === 0, 'вакансии «рядом с домом» в деревне: в самом месте только часть (' + r.jobs.local + ' из ' + r.jobs.all + '), перенесённые в город — не «рядом с домом»', r.jobs);
       check(!r.nan.length, 'климат и дорога: нет NaN', r.nan);
     } else check(false, 'климат по городу (climateOf288)');
     await ctx.close();
@@ -293,6 +293,131 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     if (!r.base) {
       check(r.ok && r.mode === 'own' && r.after === r.area, 'продолжение жизни: супруг остаётся в своём доме — в том же районе (' + r.area + ')', r);
       check(!r.nan.length, 'продолжение: нет NaN', r.nan);
+    }
+    await ctx.close();
+  }
+
+  // ---------- 4. По проверке 288 ----------
+  // Договор при смене района (временное проживание, долги по аренде, картинка «Дома»), дорога «через весь город»,
+  // «рядом с домом» по классу района, зерно района, ворота переезда за город, аренда вдвоём, тексты.
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'nl' });
+    const r = await pg.evaluate(() => {
+      if (typeof keepLease288 !== 'function') return { base: true };
+      const out = {};
+      s.cash = 80000; for (const d of s.debts) if (d.type === 'bill32') d.balance = 0;
+      const h = s.housing, city = residenceCity();
+      // A. Старое сохранение: аренда «центра» с долгом по аренде — договор тот же, долг остаётся долгом по этому жилью.
+      const q0 = market41('rent', 'flat', city).listings.find(q => validListing41(q, 'rent')); rentHouse41(q0); __close();
+      h.area = 'center'; h.listing41.area = 'center';
+      { const L = finance40().leases.find(q => q.id === h.lease40 && q.status === 'active'); L.signature = leaseSignature40(); }
+      const A0 = ensureLease40();
+      s.debts.push({ id: 'probe-bill', type: 'bill32', billKind32: 'rent', country: s.country, creditor32: A0.creditor, balance: 500, principal: 500, paid: 0, rate: 0, missed: 1, due: s.clock.ticks });
+      const arr0 = rentArrears42().length;
+      ensureHome(); const A1 = ensureLease40();
+      out.A = { area: h.area, lease: A1.id === A0.id, status: A0.status, arr0, arr1: rentArrears42().length };
+      s.debts = s.debts.filter(d => d.id !== 'probe-bill');
+      // B. Временное проживание у близкого (acceptStay42 ставит 'suburb'): договор и взнос прежние.
+      const m = parents17().find(p => p.alive && p.age >= 18) || s.people.find(p => p.alive && p.age >= 18);
+      m.country = s.country; m.city18 = city; m.inner.trust = 80;
+      const f = housingState42(), L = ensureLease40();
+      const offer = { id: 'aid42-v288', personId: m.id, kind: 'stay', target: null, amount: 0, country: s.country, personCountry: m.country, created: s.clock.ticks, expires: s.clock.ticks + 2, probability: 1, roll: 0, status: 'offered', lease: L.id, months: 3, contribution: c().cost * .05 / 12, movingHelp: 0 };
+      f.offers.push(offer);
+      const ok = acceptStay42(offer.id); __close(); render(); __close();
+      out.B = { ok, mode: h.mode, area: h.area, district: !!area288(h.area), active: !!activeStay42(), cost: homeCost(), contribution: offer.contribution };
+      // C. Аренда без объявления из старого сохранения: картинка «Дома» та же.
+      leaveHome(); delete h.listing41; Object.assign(h, { mode: 'rent', area: 'center', occupant: null, active: true }); h.display59 = null;
+      const C0 = ensureLease40(), d0 = currentHome59()?.listing, cat0 = d0 && d0.catalogId + '/' + d0.areaM2;
+      ensureHome(); const C1 = ensureLease40(), d1 = currentHome59()?.listing, cat1 = d1 && d1.catalogId + '/' + d1.areaM2;
+      out.C = { lease: C0.id === C1.id, cat0, cat1, area: h.area };
+      // D. Унаследованное жильё ('suburb' и объявление с районом) — район объявления.
+      const dl = JSON.parse(JSON.stringify(q0)); dl.operation = 'buy'; dl.area = cityAreas288(city).find(a => a.coarse === 'suburb').id;
+      const pr = { id: 'home-v288', country: s.country, city, area: 'suburb', kind: 'flat', price: 250000, rented: false, listing41: dl };
+      s.properties.push(pr); ensureHome();
+      out.D = { area: pr.area, lst: dl.area };
+      s.properties = s.properties.filter(p => p.id !== 'home-v288');
+      // E. Дорога и «рядом с домом» у жителя района.
+      __worker(900000);
+      const all = cityAreas288(city), hist = all.find(a => a.coarse === 'center'), sleep = all.find(a => a.coarse === 'suburb');
+      const E = {};
+      for (const a of [hist, sleep]) {
+        h.area = a.id; if (h.listing41) h.listing41.area = a.id;
+        const x = path16(); x.view = Object.assign({}, x.view, { country: s.country, format: 'far' }); x.marketKey = null; makeVacancies16();
+        const v = x.vacancies.find(q => q.format === 'far');
+        const job = (area) => ({ ...s.job, format: 'near', workplace: { country: s.country, city, area } });
+        const other = a.coarse === 'center' ? 'suburb' : 'center';
+        E[a.coarse] = { far: v && v.area, farMin: v && commuteFor16(v), sameCls: jobFormatNow270(job(a.coarse)), otherCls: jobFormatNow270(job(other)),
+          cmp: (jobComparison({ ...s.job, title: 'Т', salary: 1, workplace: { country: s.country, city, area: other } }).match(/→ (\d+) мин/) || [])[1],
+          real: commuteFor16({ ...s.job, country: s.country, city, area: other }) };
+      }
+      out.E = E;
+      // F. Зерно района — не saveId и не одно имя; хранится.
+      out.F = { seed: seed288(), saveId: s.saveId, stored: s.seed288 === seed288() };
+      // G. Тексты.
+      out.G = { far: text2771('districtFar', s.clock.ticks, { X: roadWords288(62) }), words: [55, 60, 62, 85, 110, 130, 200].map(roadWords288),
+        near: placeNear288(cityPlaces288(city).find(a => !(a.uni > 0)) || cityPlaces288(city)[0]) };
+      // H. Аренда в своём городе вдвоём с партнёром, с которым живёте.
+      const mate = person('Партнер', 30, s.gender === 'm' ? 'f' : 'm', s.country); mate.role = 'Партнер'; mate.cohabit = true; mate.city18 = city; s.people.push(mate); enrichPerson(mate);
+      h.area = hist.id; leaveHome(); Object.assign(h, { mode: 'rent', occupant: null, active: true }); mate.cohabit = true;
+      const first0 = s.log[0], q1 = market41('rent', 'flat', city).listings.filter(q => !isPlace288(q.area) && validListing41(q, 'rent'))[1];
+      housingOfferDetails41(q1); const hint = ($('#modal').textContent || '') + ' ' + [...document.querySelectorAll('#modal [title]')].map(b => b.title).join(' '); __close();
+      const okH = rentHouse41(q1); __close();
+      const since = []; for (const e of s.log) { if (e === first0) break; since.push(e); }
+      out.H = { ok: okH, cohabit: mate.cohabit, apart: since.some(e => /Живёте раздельно/.test(e.title || '')), together: /Переезжаете вдвоём/.test(hint), stays: /остаётся по прежнему адресу/.test(hint) };
+      // I. Переезд в деревню при занятой неделе — окно «Неделя не сходится».
+      mate.cohabit = false; mate.role = 'Друг';
+      const vq = market41('rent', 'house', city).listings.find(q => isPlace288(q.area) && validListing41(q, 'rent') && moveHours288(q.area) >= 2);
+      { const free = week276().free; if (free > 0) { s.workHours = (s.workHours || 40) + Math.ceil(free); if (s.job) s.job.hours28 = s.workHours; } }
+      const area0 = h.area;
+      out.I = { found: !!vq };
+      if (vq) {
+        const add = moveHours288(vq.area), L2 = week276(), ok2 = rentHouse41(vq);
+        out.I = { found: true, add: Math.round(add * 10) / 10, free: Math.round(L2.free), ok: ok2, stayed: h.area === area0 };
+      }
+      out.nan = __nan();
+      return out;
+    });
+    await pg.waitForTimeout(50);
+    const gate = await pg.evaluate(() => ({ open: $('#modal').open, title: $('#modal h2')?.textContent || '' }));
+    errorsAll.push(...errors);
+    if (!r.base) {
+      check(/\|/.test(r.A.area) && r.A.lease && r.A.status === 'active' && r.A.arr1 === r.A.arr0 && r.A.arr0 > 0, 'старое сохранение: «центр» → район, договор аренды тот же, долг по аренде остаётся (' + r.A.arr1 + ')', r.A);
+      check(r.B.ok && r.B.mode === 'host' && r.B.district && r.B.active && Math.abs(r.B.cost - r.B.contribution) < .01, 'временное проживание у близкого: район дома, проживание действует, плата — взнос (' + r.B.cost.toFixed(1) + ')', r.B);
+      check(r.C.lease && r.C.cat0 === r.C.cat1 && /\|/.test(r.C.area), 'аренда без объявления: район, договор тот же, картинка «Дома» прежняя (' + r.C.cat1 + ')', r.C);
+      check(r.D.area === r.D.lst, 'унаследованное жильё: район — из объявления', r.D);
+      check(r.E.center.far === 'suburb' && r.E.suburb.far === 'center' && r.E.center.farMin >= 55 && r.E.suburb.farMin >= 55, '«другой конец города»: противоположный класс района, дорога не меньше 55 мин', r.E);
+      check(/рядом с домом/.test(r.E.center.sameCls) && /рядом с домом/.test(r.E.suburb.sameCls) && /другой конец/.test(r.E.center.otherCls) && /другой конец/.test(r.E.suburb.otherCls), 'формат работы: «рядом с домом» — место работы того же класса, что район дома', r.E);
+      check(+r.E.center.cmp === r.E.center.real && +r.E.suburb.cmp === r.E.suburb.real, 'предложение работы: дорога — та же, что посчитает неделя (commuteFor16)', r.E);
+      check(r.F.stored && r.F.seed !== r.F.saveId && !/^life-/.test(r.F.seed), 'зерно района — из жизни, не saveId; хранится', r.F);
+      check(/больше часа/.test(r.G.far) && !/\d+ минут/.test(r.G.far) && r.G.words.join(',') === 'почти час,целый час,больше часа,полтора часа,почти два часа,два часа,три часа', 'мысль о дороге — словами: ' + r.G.far, r.G.words);
+      check(!/вуз свой|больница своя|театр свой/.test(r.G.near), 'подсказка места: «есть свой …» — ' + r.G.near);
+      check(r.H.ok && r.H.cohabit && !r.H.apart && r.H.together && !r.H.stays, 'аренда в своём городе: партнёр переезжает с вами («Переезжаете вдвоём»), без «Живёте раздельно»', r.H);
+      if (r.I.found && r.I.add > r.I.free) check(r.I.ok === false && r.I.stayed && gate.open && /Неделя не сходится/.test(gate.title), 'переезд в деревню, дорога не помещается: окно «Неделя не сходится», адрес прежний', { ...r.I, gate });
+      else note('переезд в деревню: неделя помещалась, окно не проверено ' + JSON.stringify(r.I));
+      check(!r.nan.length, 'по проверке: нет NaN', r.nan);
+    } else check(false, 'по проверке 288 (keepLease288)');
+    await ctx.close();
+  }
+
+  // ---------- 5. Продолжение жизни: живущий у родителя — район дома родителя ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de', start: 50 });
+    const r = await pg.evaluate(() => {
+      if (typeof keepLease288 !== 'function') return { base: true };
+      __still(); s.cash = 200000;
+      const city = residenceCity();
+      const ex = person('Партнер', 48, s.gender === 'm' ? 'f' : 'm', s.country); ex.role = 'Бывший партнер'; ex.cohabit = false; ex.city18 = city; s.people.push(ex); enrichPerson(ex);
+      const kid = person('Ребенок', 20, undefined, s.country); kid.role = 'Ребенок'; kid.city18 = city; kid.birth49 = { ...(kid.birth49 || {}), parents: ['player', ex.id] }; s.people.push(kid); enrichPerson(kid);
+      s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264();
+      const ok = continueAs274(kid.id); __close();
+      const host = living(s.housing.occupant);
+      return { ok, mode: s.housing.mode, area: s.housing.area, host: host && host.id, hostArea: host && npcHome59(host)?.listing?.area };
+    });
+    errorsAll.push(...errors);
+    if (!r.base) {
+      if (r.ok && r.mode === 'parents') check(r.area === r.hostArea, 'продолжение: живущий у родителя — в районе его дома (' + r.area + ')', r);
+      else note('продолжение у родителя не сложилось: ' + JSON.stringify(r));
     }
     await ctx.close();
   }
