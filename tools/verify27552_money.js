@@ -94,7 +94,7 @@ function helpers() {
   };
   // Источник движения денег → строка экрана.
   // Сначала — по первому кадру стека (зачисления месяца), потом — по любому.
-  const SRC = [[/charge284/, 'health'] /* 284: медстраховка, счета за лечение (health284.js) */, [/charge282/, 'lifestyle'], [/^\s*at Object\.settleHousehold39 \[as settleLiving32\] \([^)]*family54\.js/, 'partner'], [/^\s*at Object\.settleHousehold40/, 'income'], [/childcarePay54/, 'nanny'], [/childClubMonth55/, 'kidclubs'], [/transportMonth56/, 'vehicles'], [/clubCharges19/, 'clubs'], [/schoolPayments/, 'school'],
+  const SRC = [[/depositCredit294/, 'deposit294'] /* 294: проценты по вкладу (inflation294.js) */, [/charge284/, 'health'] /* 284: медстраховка, счета за лечение (health284.js) */, [/charge282/, 'lifestyle'], [/^\s*at Object\.settleHousehold39 \[as settleLiving32\] \([^)]*family54\.js/, 'partner'], [/^\s*at Object\.settleHousehold40/, 'income'], [/childcarePay54/, 'nanny'], [/childClubMonth55/, 'kidclubs'], [/transportMonth56/, 'vehicles'], [/clubCharges19/, 'clubs'], [/schoolPayments/, 'school'],
     [/useHabit78/, 'habits'], [/payTransport43/, 'commute'], [/payMortgage43|payDebt|payBillPlans35/, 'debts'], [/tuitionAttempt44|payEducation40|payTuition17/, 'study'],
     [/settlePets39/, 'pets'], [/livingBill32|buyAvailable39/, 'household'], [/housing\.js/, 'housing']];
   window.__src = st => { for (const [re, id] of SRC) if (re.test(st)) return id; return 'other'; };
@@ -180,7 +180,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   const srcs = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
   const i = srcs.indexOf('fixes27552.js'), j = srcs.indexOf('bootstrap61.js');
   if (!BASE) {
-    check(i >= 0 && j === i + 1, 'fixes27552.js — последним перед bootstrap61.js', srcs.slice(-4));
+    check(i >= 0 && j > i && srcs.slice(i + 1, j).every(x => /^inflation294(-data)?\.js$/.test(x)), 'fixes27552.js — последним перед bootstrap61.js (с 294 за ним — только inflation294*.js)', srcs.slice(-5));
     check(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8').includes('"fixes27552.js"'), 'fixes27552.js — в offline-assets.json');
     check(/^СБОРКА 275\.52/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), 'CHANGES-275.txt: раздел 275.52 сверху');
   }
