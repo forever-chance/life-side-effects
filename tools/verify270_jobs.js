@@ -241,7 +241,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
           const view = () => { openPath16('jobs'); const sec = [...document.querySelectorAll('.trajectory section.path-card')].find(x => /ТЕКУЩАЯ РАБОТА/i.test(x.textContent)); return { head: sec?.querySelector('h2')?.textContent || '', text: sec?.textContent || '' }; };
           const want = j => __title(j.title) + ' · ' + money(j.salary) + '/год · ';
           const near = view(), nearWant = want(s.job) + 'Офис · рядом с домом';
-          const area = s.job.workplace.area; s.job.workplace.area = area === 'center' ? 'suburb' : 'center';
+          const area = s.job.workplace.area, cls = typeof coarse288 === 'function' ? coarse288(s.housing.area) : s.housing.area; s.job.workplace.area = cls === 'center' ? 'suburb' : 'center'; /* 288: другой конец города — противоположный класс района дома */
           const far = view(); s.job.workplace.area = area;
           s.job.format = 'remote'; const remote = view();
           s.job.format = 'hybrid'; const hybrid = view();
@@ -283,7 +283,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
           openPath16('jobs');
           const sec = [...document.querySelectorAll('.trajectory section.path-card')].find(x => /ТЕКУЩАЯ РАБОТА/i.test(x.textContent));
           // Место работы такой записи достраивает ensureHome (housing.js): тот же город, центр.
-          const w = s.job.workplace, place = !w ? '' : w.area === s.housing.area ? ' · рядом с домом' : ' · другой конец города';
+          const w = s.job.workplace, place = !w ? '' : (typeof nearHome288 === 'function' ? nearHome288(w.area, s.housing.area) : w.area === s.housing.area) /* 288 */ ? ' · рядом с домом' : ' · другой конец города';
           const out = { head: sec?.querySelector('h2')?.textContent, text: sec?.textContent || '', want: 'Специалист на новом месте · ' + money(500000) + '/год · Офис' + place };
           s.job = job;
           return out;
