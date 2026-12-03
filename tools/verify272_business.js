@@ -32,7 +32,7 @@ const OWNER = process.env.OWNER_SAVE || [path.join(ROOT, '..', 'owner-save.json'
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (ok || extra === '' ? '' : ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)))); };
 
-async function open(browser, { plain = false } = {}) {
+async function open(browser, { plain = false, no286 = false } = {}) {
   const ctx = await browser.newContext();
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -41,7 +41,9 @@ async function open(browser, { plain = false } = {}) {
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     // BASE: index.html без тегов business272*.js (с 272.1 они в index.html, иначе BASE ничего не снимал).
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || plain) ? INDEX.replace(/<script src="business272(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
+    // 286: репертуар театра (business286*.js) стоит на 272 и меняет спрос театра — в сравнении «месяц в месяц как без 272» (3б) его нет в обоих прогонах.
+    let body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || plain) ? INDEX.replace(/<script src="business272(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
+    if (rel === 'index.html' && (no286 || BASE || plain)) body = String(body).replace(/<script src="business286(-data)?\.js[^"]*"><\/script>/g, '');
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
@@ -321,7 +323,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
   // точка без людей закрыта: выручки нет, аренда идёт; половина смен — около половины выручки.
   {
     const seq = async (plain, country) => {
-      const { pg, ctx } = await open(browser, { plain });
+      const { pg, ctx } = await open(browser, { plain, no286: true });
       await life(pg, country);
       const r = await ev(pg, () => {
         const out = {}, quiet = log, sv = save, rd = render; log = () => {}; save = () => {}; render = () => {};

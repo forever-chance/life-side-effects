@@ -191,7 +191,7 @@ if(typeof askParent67==='function'){
  askParent67=function(kind,breed=null,...args){
   if(!petKinds[kind]||requestWhy67(kind))return askParentBase260.call(this,kind,breed,...args);
   const home=s.pets.filter(p=>p.alive&&(typeof petAtHome183!=='function'||petAtHome183(p)));
-  if(!home.length||!chance(Math.min(.85,.3+.2*home.length)))return askParentBase260.call(this,kind,breed,...args);
+  if(!home.length||!(typeof petCapReason46==='function'&&petCapReason46(kind))&&!chance(Math.min(.85,.3+.2*home.length)))/* 275.46: 3+ животных или 2+ того же вида — отказ без броска, общий помощник fixes27546.js */return askParentBase260.call(this,kind,breed,...args);
   const parent=parents17().filter(childLocal55).sort((a,b)=>parentAvailable17(b)-parentAvailable17(a))[0];
   if(!parent)return askParentBase260.call(this,kind,breed,...args);
   childhood67().requests[kind]={tick:s.clock.ticks,kind,parent:parent.id,status:'declined'};
