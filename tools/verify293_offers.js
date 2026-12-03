@@ -150,7 +150,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
     check(!r3.error && r3.window.includes(r3.line) && r3.window.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)) && (!r3.part || r3.window.includes(r3.part.charAt(0).toUpperCase() + r3.part.slice(1))), '3. окно предложения: проект, уровень, роль', r3.window?.slice(0, 400));
     check(!r3.error && JSON.stringify(r3.windowLabels) === JSON.stringify(['Заказчик и история', 'Принять предложение', 'Отклонить']), '3. окно предложения: подписи кнопок прежние', r3.windowLabels);
     check(!r3.error && r3.acc && r3.same, '3. договор: план задачи (275.2) — тот же проект, что в предложении', r3);
-    check(!r3.error && r3.accept.includes(r3.line) && (!r3.part || r3.accept.includes(r3.part)) && r3.accept.includes(r3.prestige), '3. «История»: договор называет проект, уровень и роль', r3.accept);
+    check(!r3.error && r3.accept.includes(r3.line) && (!r3.part || r3.accept.includes(r3.part)) && r3.accept.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)), '3. «История»: договор называет проект, уровень и роль', r3.accept);
     check(!r3.error && r3.done.includes(Qt(r3.title)), '3. «История»: «Работа добавлена в портфолио» — то же название', r3.done);
     check(!r3.error && r3.cardTitle === Qt(r3.title) && r3.card.includes(r3.line) && (!r3.part || r3.card.includes(r3.part.charAt(0).toUpperCase() + r3.part.slice(1))) && r3.card.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)), '3. карточка работы: та же строка о проекте, уровень и роль', r3.card?.slice(0, 500));
 

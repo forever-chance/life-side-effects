@@ -60,9 +60,9 @@ function extras293(plan,o,a){
  const series=track==='cinema'&&/сериал/i.test(title),doc=track==='cinema'&&/документальн/i.test(title);
  // Жанр.
  if(play)x.genre=genreWords293.play[String(typeof playMeta286!=='undefined'&&playMeta286[play.id]||'d')[0]]||'драма';
- else if(doc)x.genre='';
- else if(st?.genre)x.genre=(track==='cinema'||nk==='score'?genreWords293.film:genreWords293.book)[st.genre]||String(st.genre).toLowerCase();
- else if(track==='music')x.genre=pickH2752(genreWords293.music,id+'|genre293');
+ else if(doc||['poems','transPoems'].includes(nk))x.genre='';
+ else if(track==='music'&&nk!=='score')x.genre=pickH2752(genreWords293.music,id+'|genre293');
+ else if(st?.genre)x.genre=(track==='cinema'||nk==='score'?genreWords293.film:['play','comic','cycle','miniatures'].includes(nk)?genreWords293.stage:genreWords293.book)[st.genre]||String(st.genre).toLowerCase();
  else if(track==='finearts')x.genre=pickH2752(genreWords293.finearts,id+'|genre293');
  // Формат.
  if(track==='cinema'||nk==='score')x.format=doc?formatWords293.cinema.doc:series?formatWords293.cinema.series:formatWords293.cinema[L>=3?'full':'short'];
