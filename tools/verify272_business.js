@@ -43,7 +43,7 @@ async function open(browser, { plain = false, no286 = false } = {}) {
     // BASE: index.html без тегов business272*.js (с 272.1 они в index.html, иначе BASE ничего не снимал).
     // 286: репертуар театра (business286*.js) стоит на 272 и меняет спрос театра — в сравнении «месяц в месяц как без 272» (3б) его нет в обоих прогонах.
     let body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || plain) ? INDEX.replace(/<script src="business272(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
-    if (rel === 'index.html' && (no286 || BASE || plain)) body = String(body).replace(/<script src="business286(-data)?\.js[^"]*"><\/script>/g, '');
+    if (rel === 'index.html' && (no286 || BASE || plain)) body = String(body).replace(/<script src="business2861?(-data)?\.js[^"]*"><\/script>/g, ''); /* 286.1: и business2861*.js — они стоят на 286 */
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
