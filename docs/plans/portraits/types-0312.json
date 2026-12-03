@@ -1,0 +1,1702 @@
+[
+ {
+  "cc": "nl",
+  "name": "Нидерланды",
+  "f": [
+   {
+    "id": "nl-f1",
+    "ru": "Бариста из Роттердама с косами в пучке",
+    "note": "Суринамские нидерландцы — около 350 тысяч, давно свои в Роттердаме и Амстердам-Зюйдост; кофейня в центре — обычная работа второго поколения.",
+    "prompt": "A 27-year-old woman of Afro-Surinamese Dutch heritage, deep brown skin, long black box braids gathered into a high bun with a few gold cuffs, curvy build, small gold hoops and a tiny nose stud, wearing an oversized black hoodie with the sleeves pushed up."
+   },
+   {
+    "id": "nl-f2",
+    "ru": "Молочная фермерша из Фрисландии",
+    "note": "Семейные молочные фермы Фрисландии ведут вдвоём муж и жена; фризский — её первый язык, нидерландский второй.",
+    "prompt": "A 56-year-old woman of Frisian Dutch heritage, middle-aged face with fine lines around the eyes and a slightly heavier jaw, ruddy wind-chapped fair skin with sun freckles, straw-blonde hair going grey cut in a practical short bob, sturdy broad-shouldered build, wearing a navy fleece vest over a checked flannel shirt."
+   },
+   {
+    "id": "nl-f3",
+    "ru": "Студентка-юристка из Утрехта в хиджабе",
+    "note": "Марокканские нидерландцы — около 400 тысяч, в основном из Рифа; дочери гастарбайтеров массово идут в право и медицину.",
+    "prompt": "A 21-year-old woman of Moroccan Riffian Dutch heritage, light olive skin, a dusty-rose hijab pinned neatly under the chin, petite build, thin gold-rimmed rectangular glasses, wearing a long camel trench coat over a black turtleneck, chin slightly up."
+   },
+   {
+    "id": "nl-f4",
+    "ru": "Медсестра на пенсии из Гааги, индо",
+    "note": "Индо — потомки смешанных нидерландско-индонезийских семей, переехавшие из Ост-Индии в 1950-е; Гаага — их главный город.",
+    "prompt": "A 71-year-old woman of Indo Dutch-Indonesian heritage, elderly face with deep wrinkles and loose skin under the jaw, warm light-brown skin, thin white hair in a neat short perm, slim build, small pearl stud earrings, wearing a buttoned lilac cardigan over a white collar."
+   },
+   {
+    "id": "nl-f5",
+    "ru": "Дизайнерка из Амстердама с ёжиком",
+    "note": "Нидерландцы — самые высокие люди в Европе; дождевик и велосипед круглый год, короткая платиновая стрижка — обычная для амстердамской креативной публики.",
+    "prompt": "A 34-year-old woman of Dutch heritage, very pale skin densely covered in freckles, platinum-blonde buzz cut growing out into a soft crop, tall lanky build, small silver septum ring, wearing a dark olive rain jacket zipped to the chin."
+   }
+  ],
+  "m": [
+   {
+    "id": "nl-m1",
+    "ru": "Велокурьер из Амстердама с фейдом",
+    "note": "Турецкие нидерландцы — около 400 тысяч; парень из Амстердам-Вест подрабатывает доставкой между парами в колледже.",
+    "prompt": "A 24-year-old man of Turkish Dutch heritage, olive skin, black hair in a tight skin fade with a short curly top, sharp beard line, athletic build, wearing a black puffer jacket with a thin neck gaiter pulled down."
+   },
+   {
+    "id": "nl-m2",
+    "ru": "Крановщик из порта Роттердама",
+    "note": "Роттердамский порт — крупнейший в Европе; крановщики там из поколения в поколение, говорят прямо и по-роттердамски.",
+    "prompt": "A 52-year-old man of Dutch heritage, middle-aged face with fine lines and a heavier jaw, ruddy fair skin, receding sandy hair cropped short with grey at the temples, heavyset build with a thick neck, a faded anchor tattoo peeking above the collar, wearing a dark work jacket with a reflective stripe."
+   },
+   {
+    "id": "nl-m3",
+    "ru": "Музыкант с Кюрасао в Роттердаме",
+    "note": "Антильцы — граждане Королевства, переезжают учиться и работать; Роттердам — их главный город в Европе.",
+    "prompt": "A 30-year-old man of Afro-Curaçaoan Dutch heritage, dark brown skin, short twists with honey-blonde tips, slim build, a thin gold chain, wearing a white linen shirt open at the collar."
+   },
+   {
+    "id": "nl-m4",
+    "ru": "Учитель на пенсии из Маастрихта",
+    "note": "Католический Лимбург со своим диалектом и карнавалом; учитель на пенсии ездит на велосипеде в любую погоду.",
+    "prompt": "A 72-year-old man of Limburgish Dutch heritage, elderly face with deep wrinkles, age spots and loose skin under the jaw, pale pinkish skin, thin white hair combed back, tall slightly stooped build, large round tortoiseshell glasses, wearing a grey wool cardigan over a collared shirt."
+   },
+   {
+    "id": "nl-m5",
+    "ru": "Инженер-индиец из Эйндховена",
+    "note": "Эйндховен — технологический кластер, индийские инженеры там одна из самых быстрорастущих общин.",
+    "prompt": "A 31-year-old man of Telugu Indian heritage, medium brown skin, thick black wavy hair with a neat side part, trimmed mustache, stocky build with a slight paunch, black rectangular glasses, wearing a dark grey quarter-zip sweater."
+   }
+  ]
+ },
+ {
+  "cc": "rs",
+  "name": "Сербия",
+  "f": [
+   {
+    "id": "rs-f1",
+    "ru": "Пенсионерка с рынка в Белграде",
+    "note": "Бордовая краска и очки на цепочке — узнаваемая белградская бабушка, которая знает всех продавцов на Каленици.",
+    "prompt": "A 68-year-old woman of Serbian heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin, short curled hair dyed burgundy-plum, heavyset build, reading glasses on a beaded chain, wearing a dark knitted cardigan over a patterned blouse."
+   },
+   {
+    "id": "rs-f2",
+    "ru": "Тестировщица из Нови-Сада",
+    "note": "Нови-Сад — IT-город Сербии; удалённая работа на иностранные фирмы — обычный путь выпускников.",
+    "prompt": "A 29-year-old woman of Serbian heritage, light skin with a small mole on one cheek, long straight dark-brown hair with a center part, slim build, tiny silver studs, wearing a cropped black leather jacket over a grey t-shirt."
+   },
+   {
+    "id": "rs-f3",
+    "ru": "Учительница-венгерка из Суботицы",
+    "note": "Венгры — крупнейшее меньшинство Воеводины; в Суботице школы на двух языках, учительница ведёт венгерские классы.",
+    "prompt": "A 45-year-old woman of Hungarian Vojvodina heritage, middle-aged face with fine lines around the eyes, fair rosy skin, chestnut hair in a loose low bun with a few grey strands, sturdy build, wearing a mustard knit sweater."
+   },
+   {
+    "id": "rs-f4",
+    "ru": "Школьный медиатор-ромни из Белграда",
+    "note": "Ромские медиаторы в школах — настоящая профессия в Сербии; она помогает семьям с документами и учёбой детей.",
+    "prompt": "A 38-year-old woman of Romani Serbian heritage, warm tan skin, thick black wavy hair in a long side braid, petite build, large gold hoop earrings, wearing a dark red blouse with a small collar."
+   },
+   {
+    "id": "rs-f5",
+    "ru": "Волейболистка из Крагуеваца",
+    "note": "Женская сборная Сербии по волейболу — чемпионки мира; высокие девушки из провинциальных клубов — гордость маленьких городов.",
+    "prompt": "A 22-year-old woman of Serbian heritage, fair skin, dark-blonde hair in a high sleek ponytail, tall athletic build with broad shoulders, wearing a black zip-up track jacket."
+   }
+  ],
+  "m": [
+   {
+    "id": "rs-m1",
+    "ru": "Таксист из Белграда с усами",
+    "note": "Белградский таксист с бритой головой и усами — комментатор политики и футбола на любом светофоре.",
+    "prompt": "A 55-year-old man of Serbian heritage, middle-aged face with fine lines and a heavier jaw, olive-fair skin, shaved head with grey stubble, thick dark-grey mustache, heavyset build, wearing a dark polo shirt under a worn leather jacket."
+   },
+   {
+    "id": "rs-m2",
+    "ru": "Портной-джинсовик из Нови-Пазара",
+    "note": "Бошняки Санджака; Нови-Пазар знаменит маленькими джинсовыми мастерскими, где шьют на всю страну.",
+    "prompt": "A 33-year-old man of Bosniak Sandžak heritage, light olive skin, short black hair, neatly trimmed full beard, stocky build, wearing a dark-blue denim shirt with rolled sleeves."
+   },
+   {
+    "id": "rs-m3",
+    "ru": "Студент-архитектор с длинными волосами",
+    "note": "Белградский архитектурный — факультет с богемной репутацией; длинное пальто из секонд-хенда, ночи над макетами.",
+    "prompt": "A 23-year-old man of Serbian heritage, pale skin, shoulder-length wavy dark hair tucked behind the ears, tall thin build, a small silver hoop in one ear, wearing an oversized black wool coat."
+   },
+   {
+    "id": "rs-m4",
+    "ru": "Дед-винодел из Жупы",
+    "note": "Жупа Александровачка — старый винный край; дед делает вино в подвале и угощает каждого гостя.",
+    "prompt": "A 73-year-old man of Serbian heritage, elderly face with deep sun-carved wrinkles and loose skin under the jaw, weathered tanned skin, thin white hair, bushy white eyebrows, wiry build, wearing a faded checked flannel shirt under a dark knitted vest."
+   },
+   {
+    "id": "rs-m5",
+    "ru": "Повар-гриль из Ниша, бывший ватерполист",
+    "note": "Ниш — столица плескавицы; ватерпольное прошлое — частое у сербских мужчин, сила в плечах осталась.",
+    "prompt": "A 41-year-old man of Serbian heritage, middle-aged face with fine lines around the eyes, fair skin with ruddy cheeks, dark hair in a short slicked-back undercut with a few grey strands, short boxed beard, muscular build with broad shoulders, a small scar through one eyebrow, wearing a white t-shirt under a black apron."
+   }
+  ]
+ },
+ {
+  "cc": "ru",
+  "name": "Россия",
+  "f": [
+   {
+    "id": "ru-f1",
+    "ru": "Стоматолог-татарка из Казани",
+    "note": "Казань — город двух языков; татарка-стоматолог с частной практикой — обычная городская профессионалка.",
+    "prompt": "A 36-year-old woman of Volga Tatar heritage, fair skin with a warm undertone, glossy dark-brown hair in a long sleek straight cut, slim build, small gold studs, wearing a fitted cream turtleneck."
+   },
+   {
+    "id": "ru-f2",
+    "ru": "Пенсионерка-дачница из Екатеринбурга",
+    "note": "Дача с мая по сентябрь, рассада на подоконнике, медная химия — узнаваемая уральская бабушка.",
+    "prompt": "A 69-year-old woman of Russian heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin with sun spots, short perm dyed copper-red, heavyset round build, wearing a faded floral cotton blouse under a quilted sleeveless vest."
+   },
+   {
+    "id": "ru-f3",
+    "ru": "Врач-бурятка из Улан-Удэ",
+    "note": "Бурятия — буддийская республика у Байкала; молодая врач районной больницы, городская и современная.",
+    "prompt": "A 28-year-old woman of Buryat heritage, light golden skin, a small mole above the lip, straight black hair in a blunt bob with heavy bangs, petite build, wearing an oversized black knit sweater."
+   },
+   {
+    "id": "ru-f4",
+    "ru": "Студентка-филолог из Петербурга с розовым каре",
+    "note": "Петербургская студентка с пирсингом и выцветшей краской — привычный вид на Васильевском острове.",
+    "prompt": "A 20-year-old woman of Russian heritage, very pale cool skin, chin-length hair dyed faded pink with dark roots, tall skinny build, a septum ring and a silver choker, wearing an oversized grey flannel shirt."
+   },
+   {
+    "id": "ru-f5",
+    "ru": "Учительница-аварка из Махачкалы",
+    "note": "Аварцы — крупнейший народ Дагестана; платок у многих женщин буднично, учительница русского языка в городской школе.",
+    "prompt": "A 44-year-old woman of Avar Dagestani heritage, middle-aged face with fine lines around the eyes, light olive skin, a dark green headscarf tied loosely at the nape, sturdy build, wearing a dark knit dress with a high collar."
+   }
+  ],
+  "m": [
+   {
+    "id": "ru-m1",
+    "ru": "Инженер-энергетик из Якутска",
+    "note": "Саха (якуты) — хозяева самой холодной столицы мира; инженер ТЭЦ, зимой минус пятьдесят — норма.",
+    "prompt": "A 47-year-old man of Sakha Yakut heritage, middle-aged face with fine lines and a heavier jaw, light golden skin with wind-burned cheeks, short black hair grey at the temples, stocky solid build, wearing a dark winter parka with a fur-trimmed collar."
+   },
+   {
+    "id": "ru-m2",
+    "ru": "Повар-узбек из московского кафе",
+    "note": "Узбеки — большая часть мигрантов в Москве; повар держит кухню кафе и отправляет деньги семье в Самарканд.",
+    "prompt": "A 32-year-old man of Uzbek heritage, warm tan skin, black hair buzzed close, neat short beard, slim build, wearing a white cook's tunic with the top button open."
+   },
+   {
+    "id": "ru-m3",
+    "ru": "Пенсионер-инженер из Нижнего Новгорода",
+    "note": "Бывший инженер автозавода, кроссворды и гараж; очки в толстой оправе он носит с восьмидесятых.",
+    "prompt": "A 72-year-old man of Russian heritage, elderly face with deep wrinkles and loose skin under the jaw, pale skin, thin white hair combed over, tall lean build, heavy thick-framed glasses, wearing a grey knitted vest over a plaid shirt."
+   },
+   {
+    "id": "ru-m4",
+    "ru": "Программист из Академгородка с бородой",
+    "note": "Новосибирский Академгородок — город учёных и айтишников; рыжая борода и хвост — привычный там вид.",
+    "prompt": "A 30-year-old man of Russian heritage, pale skin, long reddish-brown hair in a low ponytail, long full red beard, plump build, wearing a dark green hoodie."
+   },
+   {
+    "id": "ru-m5",
+    "ru": "Тренер по борьбе из Грозного",
+    "note": "Вольная борьба на Кавказе — массовый спорт; сломанные уши — знак борца, тренер детской секции.",
+    "prompt": "A 26-year-old man of Chechen heritage, fair skin, black hair cut short on the sides with a thick wavy top, short dark beard, muscular build with broad shoulders and cauliflower ears, wearing a black zip-up track jacket."
+   }
+  ]
+ },
+ {
+  "cc": "us",
+  "name": "США",
+  "f": [
+   {
+    "id": "us-f1",
+    "ru": "Медсестра из Хьюстона с именной цепочкой",
+    "note": "Мексикано-американцы — основа Хьюстона; медсестра после смены в форме, золотая цепочка с именем — классика.",
+    "prompt": "A 33-year-old woman of Mexican-American heritage, medium tan skin, long dark-brown hair pinned up in a claw clip, curvy build, a thin gold nameplate necklace, wearing navy scrubs under an open black cardigan."
+   },
+   {
+    "id": "us-f2",
+    "ru": "Учительница на пенсии из Алабамы",
+    "note": "Афроамериканская учительница, тридцать лет в одной школе; седое афро и красные очки, хор в церкви по воскресеньям.",
+    "prompt": "A 66-year-old woman of African American heritage, elderly face with deep wrinkles and loose skin under the jaw, deep brown skin, short natural silver-grey afro, sturdy build, red-framed reading glasses, wearing a mauve blouse with a soft bow."
+   },
+   {
+    "id": "us-f3",
+    "ru": "Дизайнерка-доминиканка из Нью-Йорка",
+    "note": "Доминиканцы — крупнейшая латинская община Манхэттена; Вашингтон-Хайтс, кудри и крупные кольца.",
+    "prompt": "A 24-year-old woman of Dominican-American heritage, light brown skin, big voluminous curly hair with a deep side part, slim build, chunky gold hoops, wearing an oversized sand-colored blazer."
+   },
+   {
+    "id": "us-f4",
+    "ru": "Фермерша из Айовы",
+    "note": "Средний Запад: кукуруза и соя, немецкие корни, семейная ферма; рабочая рубашка вместо ковбойской шляпы.",
+    "prompt": "A 52-year-old woman of German-American Midwestern heritage, middle-aged face with fine lines and a heavier jaw, fair sunburned skin with freckles, ash-blonde hair in a low ponytail with grey strands, tall broad-shouldered build, wearing a faded denim work shirt."
+   },
+   {
+    "id": "us-f5",
+    "ru": "Учительница-навахо из Аризоны",
+    "note": "Навахо — крупнейший народ резерваций; бирюзовые серьги носят каждый день, а не для туристов.",
+    "prompt": "A 41-year-old woman of Diné Navajo heritage, middle-aged face with fine lines around the eyes, warm brown skin, long straight black hair tied in a low knot at the nape, petite build, small turquoise stud earrings, wearing a dark green fleece pullover."
+   }
+  ],
+  "m": [
+   {
+    "id": "us-m1",
+    "ru": "Корейско-американский шеф из Лос-Анджелеса",
+    "note": "Корейский квартал Лос-Анджелеса; шеф второго поколения смешивает корейскую и мексиканскую кухни.",
+    "prompt": "A 38-year-old man of Korean-American heritage, light skin, black hair in an undercut with the longer top slicked back, slim build, a small line tattoo on the side of the neck, wearing a black t-shirt under a worn denim jacket."
+   },
+   {
+    "id": "us-m2",
+    "ru": "Дальнобойщик из Теннесси",
+    "note": "Дальнобойщики — миллионы американских мужчин; кантри по радио, неделями в дороге между штатами.",
+    "prompt": "A 58-year-old man of white Southern American heritage, middle-aged face with fine lines and a heavy jaw, ruddy sun-weathered skin, receding grey hair cropped short, grey goatee, heavyset build with a belly, wearing a faded plaid flannel shirt."
+   },
+   {
+    "id": "us-m3",
+    "ru": "Студент-инженер из Атланты",
+    "note": "Атланта — центр чёрного среднего класса; студент технического колледжа, первый в семье с высшим.",
+    "prompt": "A 21-year-old man of African American heritage, dark brown skin with pale vitiligo patches around one eye and along the jaw, short twists on top with faded sides, tall lanky build, a thin silver chain, wearing a grey crewneck sweatshirt."
+   },
+   {
+    "id": "us-m4",
+    "ru": "Кубинец-пенсионер из Майами",
+    "note": "Кубинцы Майами — эмигранты шестидесятых; домино в парке и гуаябера — обычная одежда, а не костюм.",
+    "prompt": "A 76-year-old man of Cuban-American heritage, elderly face with deep wrinkles and loose skin under the jaw, light olive skin, thin white hair combed back, neat white mustache, small wiry build, wearing a cream guayabera shirt."
+   },
+   {
+    "id": "us-m5",
+    "ru": "Вьетнамо-американский ловец креветок из Техаса",
+    "note": "Вьетнамские семьи с семидесятых держат креветочный промысел на побережье Мексиканского залива.",
+    "prompt": "A 45-year-old man of Vietnamese-American heritage, middle-aged face with fine lines around the eyes, sun-darkened tanned skin, short black hair with a few grey strands, stocky build, wearing a faded long-sleeve sun shirt with the collar up."
+   }
+  ]
+ },
+ {
+  "cc": "br",
+  "name": "Бразилия",
+  "f": [
+   {
+    "id": "br-f1",
+    "ru": "Мастер маникюра из пригорода Сан-Паулу",
+    "note": "Маникюр — огромная бразильская индустрия; мастер с окраины работает на дому и в салоне в центре.",
+    "prompt": "A 31-year-old woman of Afro-Brazilian heritage, dark brown skin, long knotless braids with a few gold cuffs, curvy build, small gold hoops, wearing a white tank top under a light open shirt."
+   },
+   {
+    "id": "br-f2",
+    "ru": "Аптекарша-нисей из Сан-Паулу",
+    "note": "В Бразилии крупнейшая японская диаспора в мире; район Либердади, семейная аптека.",
+    "prompt": "A 58-year-old woman of Japanese-Brazilian heritage, middle-aged face with fine lines around the eyes, light skin, short straight black bob with grey streaks, petite build, thin gold-rimmed glasses, wearing a pale blue blouse."
+   },
+   {
+    "id": "br-f3",
+    "ru": "Ветеринар из Порту-Алегри",
+    "note": "Юг Бразилии заселяли немцы и итальянцы; ветеринар ездит по фермам гаушу, пьёт шимарран.",
+    "prompt": "A 40-year-old woman of German-Brazilian heritage, faint fine lines around the eyes, fair skin with many freckles, light-brown wavy hair to the shoulders, tall build, wearing a dark wool sweater with a rolled collar."
+   },
+   {
+    "id": "br-f4",
+    "ru": "Учительница из Салвадора с седеющим афро",
+    "note": "Салвадор — самый чёрный город Бразилии; учительница истории, бусы из дерева — по-баиянски буднично.",
+    "prompt": "A 45-year-old woman of Afro-Brazilian Bahian heritage, middle-aged face with fine lines and a heavier jaw, deep brown skin, big rounded natural afro with a few grey strands, sturdy broad build, a wooden bead necklace, wearing a mustard top."
+   },
+   {
+    "id": "br-f5",
+    "ru": "Студентка-медик из Манауса",
+    "note": "Кабоклу — люди смешанного индейского и португальского происхождения, основное население Амазонии.",
+    "prompt": "A 22-year-old woman of Amazonian caboclo heritage, warm medium-brown skin, long straight black hair with blunt bangs, slim build, a small seed-bead necklace, wearing a loose white t-shirt."
+   }
+  ],
+  "m": [
+   {
+    "id": "br-m1",
+    "ru": "Мотокурьер из Сан-Паулу с обесцвеченным ёжиком",
+    "note": "Мотобои — армия курьеров Сан-Паулу; обесцвеченная стрижка под ноль — мода бразильских окраин.",
+    "prompt": "A 26-year-old man of pardo Brazilian heritage, medium brown skin, bleached-blonde buzz cut, thin mustache, wiry build, a small eyebrow slit, wearing a dark windbreaker zipped halfway."
+   },
+   {
+    "id": "br-m2",
+    "ru": "Пенсионер из Ресифи, домино на площади",
+    "note": "Северо-восток Бразилии: пенсионер в рубашке нараспашку играет в домино под деревом каждый вечер.",
+    "prompt": "A 70-year-old man of Northeastern Brazilian heritage, elderly face with deep wrinkles and loose skin under the jaw, tan weathered skin, white hair cropped short, white stubble, plump build with a round belly, wearing an unbuttoned short-sleeve light blue shirt."
+   },
+   {
+    "id": "br-m3",
+    "ru": "Программист из Белу-Оризонти",
+    "note": "Белу-Оризонти — тихий IT-город; потомок итальянцев, бородатый программист-интроверт.",
+    "prompt": "A 35-year-old man of Italian-Brazilian heritage, light olive skin, dark hair in a messy short side part, full dark beard, stocky build, black round glasses, wearing a dark grey t-shirt."
+   },
+   {
+    "id": "br-m4",
+    "ru": "Спасатель-сёрфер из Флорианополиса",
+    "note": "Флорипа — остров сёрферов; пляжный спасатель с выгоревшими волосами живёт по прогнозу волн.",
+    "prompt": "A 29-year-old man of Brazilian heritage, sun-tanned skin, shoulder-length sun-bleached wavy hair, athletic build, a shark-tooth pendant on a cord, wearing an open short-sleeve shirt."
+   },
+   {
+    "id": "br-m5",
+    "ru": "Пастор евангелической церкви из Рио",
+    "note": "Евангелисты — почти треть бразильцев; пастор маленькой церкви в северной зоне Рио, всегда в выглаженной рубашке.",
+    "prompt": "A 48-year-old man of Black Brazilian heritage, middle-aged face with fine lines and a heavier jaw, dark skin, short grey-flecked hair in a neat low fade, neat grey goatee, tall heavyset build, wearing a crisp white button-down shirt with a loosened dark tie."
+   }
+  ]
+ },
+ {
+  "cc": "jp",
+  "name": "Япония",
+  "f": [
+   {
+    "id": "jp-f1",
+    "ru": "Офисная сотрудница из Осаки",
+    "note": "Осака — торговый город с громким юмором; девушка из отдела продаж, жемчужные гвоздики и аккуратная чёлка.",
+    "prompt": "A 27-year-old woman of Japanese heritage, fair skin, chin-length dark-brown bob with wispy see-through bangs, slim build, small pearl studs, wearing a soft oatmeal knit cardigan over a white blouse."
+   },
+   {
+    "id": "jp-f2",
+    "ru": "Хозяйка идзакаи в Фукуоке",
+    "note": "Маленькая идзакая на восемь мест у станции; хозяйка тридцать лет помнит, что пьёт каждый завсегдатай.",
+    "prompt": "A 61-year-old woman of Japanese heritage, elderly face with deep wrinkles around the eyes and loose skin under the jaw, fair skin, grey-streaked hair in a neat low bun, plump build, wearing a dark indigo wrap-front work top."
+   },
+   {
+    "id": "jp-f3",
+    "ru": "Парикмахер с Окинавы",
+    "note": "Рюкюсцы Окинавы — свой язык, смуглее и кудрявее материковых японцев; салон в Наха.",
+    "prompt": "A 35-year-old woman of Okinawan Ryukyuan heritage, tan skin, thick wavy black hair pulled into a messy half-up, sturdy build, wearing a loose cotton shirt with a faded hibiscus pattern."
+   },
+   {
+    "id": "jp-f4",
+    "ru": "Студентка из Токио со стрижкой медуза",
+    "note": "Стрижка «медуза» и проколотые уши — мода токийских студенток из Коэндзи, мир секонд-хендов и маленьких концертов.",
+    "prompt": "A 20-year-old woman of Japanese heritage, pale skin, long black hair in a jellyfish cut with blunt bangs and a short layer around the face, petite build, several small ear piercings, wearing an oversized black hoodie."
+   },
+   {
+    "id": "jp-f5",
+    "ru": "Бабушка-фермерша из Нагано",
+    "note": "Японская деревня стареет: в Нагано поля держат женщины под восемьдесят, полотенце на шее, работа с рассвета.",
+    "prompt": "A 78-year-old woman of Japanese heritage, elderly face with deep wrinkles and loose skin under the jaw, weathered tanned skin, thin short white perm, small stooped build, a cotton towel draped around the neck, wearing a faded floral work smock."
+   }
+  ],
+  "m": [
+   {
+    "id": "jp-m1",
+    "ru": "Сарариман средних лет из Токио",
+    "note": "Служащий большой компании: электричка в 7:10, костюм без галстука с тех пор, как ввели «кул-биз».",
+    "prompt": "A 49-year-old man of Japanese heritage, middle-aged face with fine lines around the eyes and a few grey strands, fair skin, short black hair grey at the temples, neatly parted, slim build, thin rimless glasses, wearing a navy suit jacket over a white shirt, no tie."
+   },
+   {
+    "id": "jp-m2",
+    "ru": "Плотник с Хоккайдо",
+    "note": "Хоккайдо — север, снег и деревянные дома; молодой плотник с осветлёнными волосами, крепкий от работы.",
+    "prompt": "A 34-year-old man of Japanese heritage, tanned skin, short bleached-brown hair, light stubble, muscular build, a small scar on the chin, wearing a dark padded work jacket over a grey henley."
+   },
+   {
+    "id": "jp-m3",
+    "ru": "Японо-бразилец с завода в Хамамацу",
+    "note": "Потомки японцев из Бразилии вернулись работать на заводы Хамамацу; дома говорят по-португальски.",
+    "prompt": "A 29-year-old man of Japanese-Brazilian heritage, light brown skin, curly dark hair cut short on the sides, short beard, stocky build, wearing a grey factory work jacket with the collar up."
+   },
+   {
+    "id": "jp-m4",
+    "ru": "Пенсионер-гид из Киото",
+    "note": "Пенсионеры-волонтёры водят гостей по храмам Киото бесплатно — ради практики английского и разговора.",
+    "prompt": "A 72-year-old man of Japanese heritage, elderly face with deep wrinkles and loose skin under the jaw, pale skin, thin white hair cropped short, neat white trimmed beard, tall lean build, wearing a charcoal jacket over a dark turtleneck."
+   },
+   {
+    "id": "jp-m5",
+    "ru": "Владелец якинику-ресторана в Осаке, дзайнити",
+    "note": "Дзайнити — корейцы Японии в третьем-четвёртом поколении; Цурухаси в Осаке — их квартал и запах жареного мяса.",
+    "prompt": "A 52-year-old man of Zainichi Korean heritage, middle-aged face with fine lines and a heavier jaw, fair skin, shaved head, short greying goatee, heavyset build, wearing a black t-shirt under an open white cook's jacket."
+   }
+  ]
+ },
+ {
+  "cc": "fr",
+  "name": "Франция",
+  "f": [
+   {
+    "id": "fr-f1",
+    "ru": "Булочница из Лиона",
+    "note": "Своя булочная в квартале Круа-Русс: встаёт в четыре, знает весь дом по именам.",
+    "prompt": "A 46-year-old woman of French heritage, middle-aged face with fine lines around the eyes, fair skin with a dusting of flour on one cheek, messy chin-length dark-blonde bob with grey strands, sturdy build, wearing a dark linen apron over a white t-shirt."
+   },
+   {
+    "id": "fr-f2",
+    "ru": "Студентка-кабилка из Марселя",
+    "note": "Кабилы — берберы из Алжира; Марсель смешанный город, студентка второго поколения учится на журналистку.",
+    "prompt": "A 22-year-old woman of Kabyle Algerian French heritage, light olive skin, long dark curly hair worn loose, slim build, a small gold nose stud, wearing a black bomber jacket over a grey top."
+   },
+   {
+    "id": "fr-f3",
+    "ru": "Медсестра с Мартиники в Париже",
+    "note": "Антильцы — французы из заморских департаментов; многие работают в парижских больницах.",
+    "prompt": "A 38-year-old woman of Martinican heritage, deep brown skin, short tapered natural coils, curvy build, small gold studs, wearing a dark navy cardigan over a white top."
+   },
+   {
+    "id": "fr-f4",
+    "ru": "Пенсионерка из Бретани",
+    "note": "Бретонская бабушка из рыбацкого порта: прогулка у моря в любой ветер, вязаный свитер, крепкий характер.",
+    "prompt": "A 73-year-old woman of Breton heritage, elderly face with deep wrinkles and loose skin under the jaw, pale rosy wind-burned skin, white short curly hair, small thin build, wearing a navy knitted fisherman's pullover."
+   },
+   {
+    "id": "fr-f5",
+    "ru": "Бухгалтер из Сен-Дени с витилиго",
+    "note": "Сонинке из Мали — одна из старых общин парижских пригородов; дочь эмигрантов — бухгалтер в мэрии.",
+    "prompt": "A 30-year-old woman of Soninke Malian French heritage, dark skin with pale vitiligo patches on the cheek and neck, close-cropped natural hair dyed copper, tall slender build, wearing a mustard ribbed turtleneck."
+   }
+  ],
+  "m": [
+   {
+    "id": "fr-m1",
+    "ru": "Винодел на пенсии из Бургундии",
+    "note": "Маленький семейный виноградник, рабочая синяя куртка — во французской деревне её носят все поколения.",
+    "prompt": "A 67-year-old man of French Burgundian heritage, elderly face with deep wrinkles and loose skin under the jaw, ruddy weathered skin, white curly hair, bushy grey mustache, lean wiry build, wearing a faded blue cotton work jacket."
+   },
+   {
+    "id": "fr-m2",
+    "ru": "Студент-информатик из Сен-Дени",
+    "note": "Второе поколение марокканцев в пригородах Парижа; первый в семье, кто поступил в инженерную школу.",
+    "prompt": "A 19-year-old man of Moroccan French heritage, light brown skin, black hair in a low fade with a curly top, faint mustache, tall lanky build, wearing a black tracksuit jacket zipped to the chin."
+   },
+   {
+    "id": "fr-m3",
+    "ru": "Учитель философии из Тулузы",
+    "note": "Философия обязательна в выпускном классе; учитель в вельвете спорит с учениками о свободе воли.",
+    "prompt": "A 41-year-old man of French heritage, middle-aged face with fine lines around the eyes, olive skin, salt-and-pepper short curly hair, three-day stubble, slim build, round wire glasses, wearing a brown corduroy jacket over a dark t-shirt."
+   },
+   {
+    "id": "fr-m4",
+    "ru": "Вьетнамо-французский ресторатор из Парижа",
+    "note": "Вьетнамцы во Франции с колониальных времён; семейный ресторан фо в 13-м округе Парижа.",
+    "prompt": "A 52-year-old man of Vietnamese French heritage, middle-aged face with fine lines and a heavier jaw, light skin, black hair with grey cropped short, stocky build, wearing a white cook's jacket open at the collar."
+   },
+   {
+    "id": "fr-m5",
+    "ru": "Пастух с Корсики",
+    "note": "Корсиканцы — свой язык и характер; молодые возвращаются в деревни держать овец и делать сыр.",
+    "prompt": "A 33-year-old man of Corsican heritage, olive tanned skin, long thick black hair tied in a low ponytail, dense black beard, muscular build, wearing a dark wool sweater with a frayed collar."
+   }
+  ]
+ },
+ {
+  "cc": "es",
+  "name": "Испания",
+  "f": [
+   {
+    "id": "es-f1",
+    "ru": "Пенсионерка из Севильи",
+    "note": "Андалусийская бабушка: крашеные чёрные локоны, золотые серёжки, вечерняя прогулка с соседками.",
+    "prompt": "A 72-year-old woman of Andalusian heritage, elderly face with deep wrinkles and loose skin under the jaw, olive skin, short curled hair dyed jet-black, plump round build, small gold drop earrings, wearing a black cardigan over a patterned blouse."
+   },
+   {
+    "id": "es-f2",
+    "ru": "Архитекторка из Барселоны",
+    "note": "Каталонка, говорит дома по-каталански; бюро в Грасии, асимметричное каре и тяжёлые очки.",
+    "prompt": "A 39-year-old woman of Catalan heritage, fair skin, short asymmetric dark-brown bob, slim build, chunky black glasses, wearing an oversized charcoal blazer over a white t-shirt."
+   },
+   {
+    "id": "es-f3",
+    "ru": "Сиделка-эквадорка в Мадриде",
+    "note": "Латиноамериканцы — крупнейшая группа мигрантов Испании; эквадорки ухаживают за пожилыми мадридцами.",
+    "prompt": "A 45-year-old woman of Andean Ecuadorian heritage, middle-aged face with fine lines around the eyes, warm brown skin, long straight black hair in a low ponytail with a few grey strands, petite build, wearing a lavender fleece jacket."
+   },
+   {
+    "id": "es-f4",
+    "ru": "Собирательница моллюсков из Галисии",
+    "note": "Марискадоры — галисийские женщины, которые в отлив собирают ракушки; работа тяжёлая, кооперативная, наследственная.",
+    "prompt": "A 54-year-old woman of Galician heritage, middle-aged face with fine lines and a heavier jaw, weathered ruddy fair skin, cropped grey-blonde hair, broad strong build, wearing a dark rain jacket with the hood down."
+   },
+   {
+    "id": "es-f5",
+    "ru": "Студентка из Мадрида с пирсингом в брови",
+    "note": "Мадридская студентка из Лавапьес: занавеска-чёлка, серебро, вечера на террасах до полуночи.",
+    "prompt": "A 21-year-old woman of Spanish heritage, light olive skin, long dark wavy hair with curtain bangs, tall slim build, a silver eyebrow ring and small hoops, wearing a white shirt under a black knit vest."
+   }
+  ],
+  "m": [
+   {
+    "id": "es-m1",
+    "ru": "Рыбак-баск из Бермео",
+    "note": "Баски — свой язык эускара и старое рыболовство; рыбак ходит за тунцом и гребёт в регатах.",
+    "prompt": "A 44-year-old man of Basque heritage, middle-aged face with fine lines around the eyes, fair weathered skin, strong nose, dark hair buzzed short with grey, broad build with a thick neck, wearing a navy fleece over a striped work shirt."
+   },
+   {
+    "id": "es-m2",
+    "ru": "Марокканец с теплиц Альмерии",
+    "note": "Теплицы Альмерии кормят пол-Европы овощами; работают там во многом марокканцы.",
+    "prompt": "A 35-year-old man of Moroccan heritage, tanned skin, short black curly hair, trimmed beard, lean wiry build, wearing a faded grey hoodie."
+   },
+   {
+    "id": "es-m3",
+    "ru": "Мадридский пенсионер из бара на углу",
+    "note": "Мадридский дед: утренний кофе в одном и том же баре, газета и спор о футболе.",
+    "prompt": "A 75-year-old man of Castilian heritage, elderly face with deep wrinkles and loose skin under the jaw, olive skin, bald with a white fringe, white mustache, small round build, wearing a beige knit vest over a checked shirt."
+   },
+   {
+    "id": "es-m4",
+    "ru": "Гитано-торговец с рынка в Хересе",
+    "note": "Испанские цыгане-гитано — давно оседлые; семейная торговля на уличных рынках Андалусии.",
+    "prompt": "A 40-year-old man of Spanish Romani gitano heritage, middle-aged face with fine lines around the eyes, olive tanned skin, long black wavy hair tied back in a ponytail, thick sideburns, heavyset build, a small gold chain, wearing a black shirt open at the collar."
+   },
+   {
+    "id": "es-m5",
+    "ru": "Программист из Валенсии с пучком",
+    "note": "Валенсия — растущий IT-город; парень с пучком и бородой ездит на работу на велосипеде вдоль моря.",
+    "prompt": "A 26-year-old man of Valencian heritage, light olive skin, dark hair in a man bun, full beard, tall athletic build, wearing a navy hoodie."
+   }
+  ]
+ },
+ {
+  "cc": "de",
+  "name": "Германия",
+  "f": [
+   {
+    "id": "de-f1",
+    "ru": "Фармацевт из Берлина, турецкие корни",
+    "note": "Турецкие немцы — третье поколение; аптека в Нойкёльне, родители держали там же овощную лавку.",
+    "prompt": "A 32-year-old woman of Turkish German heritage, light olive skin, long dark-brown hair with caramel balayage, slim build, a tiny gold nose stud, wearing a white blouse under a black blazer."
+   },
+   {
+    "id": "de-f2",
+    "ru": "Пенсионерка из Саксонии в походной куртке",
+    "note": "Восточногерманская пенсионерка: скандинавская ходьба, походная куртка, короткая практичная стрижка.",
+    "prompt": "A 70-year-old woman of Saxon German heritage, elderly face with deep wrinkles and loose skin under the jaw, pale skin, short ash-grey cropped hair, athletic build, wearing a teal softshell outdoor jacket."
+   },
+   {
+    "id": "de-f3",
+    "ru": "Сирийская студентка-медик из Лейпцига",
+    "note": "Сирийцы, приехавшие в 2015-м, выросли и учатся; студентка-медик говорит по-немецки с саксонским акцентом.",
+    "prompt": "A 24-year-old woman of Syrian heritage, light olive skin, a soft grey hijab wrapped neatly, petite build, wearing a dark green parka over a cream sweater."
+   },
+   {
+    "id": "de-f4",
+    "ru": "Ветеринар из Баварии с косой",
+    "note": "Сельская Бавария: ветеринар ездит по фермам, коса — практичность, а не костюм.",
+    "prompt": "A 49-year-old woman of Bavarian heritage, middle-aged face with fine lines around the eyes, ruddy fair skin, a thick dark-blonde braid over one shoulder with grey strands, broad sturdy build, wearing a checked flannel shirt under a dark quilted gilet."
+   },
+   {
+    "id": "de-f5",
+    "ru": "Афронемецкая диджейка из Гамбурга",
+    "note": "Афронемцы — давняя часть Германии; гамбургская диджейка с ганским отцом, бритая голова, клубы Санкт-Паули.",
+    "prompt": "A 28-year-old woman of Afro-German Ghanaian heritage, dark brown skin, shaved head bleached platinum, tall build, double silver hoops in each ear, wearing an oversized black t-shirt."
+   }
+  ],
+  "m": [
+   {
+    "id": "de-m1",
+    "ru": "Переселенец из Казахстана в Германии",
+    "note": "Российские немцы-переселенцы девяностых: строительная фирма, дача-огород и русский язык дома.",
+    "prompt": "A 55-year-old man of Russian-German heritage, middle-aged face with fine lines and a heavy jaw, fair skin, buzzed grey hair, heavyset build, wearing a dark grey zip fleece."
+   },
+   {
+    "id": "de-m2",
+    "ru": "Инженер-автомобилист из Штутгарта",
+    "note": "Швабы — экономные и педантичные; инженер автоконцерна, домик в пригороде, велосипед по выходным.",
+    "prompt": "A 42-year-old man of Swabian German heritage, middle-aged face with fine lines around the eyes, fair skin, short dark-blond hair with a neat side part, trimmed beard with grey, tall slim build, rimless glasses, wearing a navy quarter-zip pullover."
+   },
+   {
+    "id": "de-m3",
+    "ru": "Курд-барбер из Дортмунда",
+    "note": "Барбершопы в немецких городах часто держат курды; идеальная линия бороды — визитная карточка мастера.",
+    "prompt": "A 27-year-old man of Kurdish German heritage, olive skin, black hair in a sharp skin fade with a slicked top, precisely shaped beard, muscular build, a thin silver chain, wearing a fitted black t-shirt."
+   },
+   {
+    "id": "de-m4",
+    "ru": "Бывший шахтёр из Рура на своём огороде",
+    "note": "Рурский шахтёр на пенсии: участок в садовом товариществе, футбол по субботам, голубятня у соседа.",
+    "prompt": "A 76-year-old man of Ruhr German heritage, elderly face with deep wrinkles and loose skin under the jaw, pale skin, thin white hair, grey mustache, stocky build, wearing a checked short-sleeve shirt."
+   },
+   {
+    "id": "de-m5",
+    "ru": "Вьетнамо-немецкий студент из Берлина",
+    "note": "Дети вьетнамских контрактников ГДР — сильные ученики Восточного Берлина; студент дизайна из Лихтенберга.",
+    "prompt": "A 21-year-old man of Vietnamese German heritage, light skin, long black hair to the shoulders with a center part, slim build, a single silver earring, wearing a camel corduroy jacket."
+   }
+  ]
+ },
+ {
+  "cc": "uk",
+  "name": "Великобритания",
+  "f": [
+   {
+    "id": "uk-f1",
+    "ru": "Медсестра из Глазго с рыжим пучком",
+    "note": "Шотландская медсестра государственной больницы: ночные смены, рыжие кудри, сухой юмор.",
+    "prompt": "A 41-year-old woman of Scottish heritage, middle-aged face with fine lines around the eyes, very pale skin with heavy freckles, ginger curly hair in a messy bun with a few grey strands, sturdy build, wearing a navy cardigan over a dark top."
+   },
+   {
+    "id": "uk-f2",
+    "ru": "Бабушка из Брикстона, поколение «Уиндраш»",
+    "note": "Ямайцы приехали в Британию в 1950–60-х; она приехала ребёнком, всю жизнь проработала в больнице.",
+    "prompt": "A 74-year-old woman of Jamaican British heritage, elderly face with deep wrinkles and loose skin under the jaw, dark brown skin, short grey natural coils, full-figured build, pearl stud earrings, wearing a dusty-pink knitted twinset."
+   },
+   {
+    "id": "uk-f3",
+    "ru": "Фармацевт-гуджаратка из Лестера",
+    "note": "Лестер — город британских индийцев, многие из гуджаратских семей, приехавших из Восточной Африки.",
+    "prompt": "A 35-year-old woman of British Gujarati heritage, medium-light brown skin, long black hair in a side braid, slim build, a small gold nose stud, wearing a cream cable-knit sweater."
+   },
+   {
+    "id": "uk-f4",
+    "ru": "Валлийская фермерша-овцевод с холмов",
+    "note": "Овцы на холмах Уэльса; валлийский — язык дома и рынка, вощёная куртка на все погоды.",
+    "prompt": "A 53-year-old woman of Welsh heritage, middle-aged face with fine lines and a heavier jaw, ruddy weathered fair skin, short choppy dark hair with grey, tall rangy build, wearing a dark waxed jacket with a cord collar."
+   },
+   {
+    "id": "uk-f5",
+    "ru": "Сомалийско-британская студентка из Лондона",
+    "note": "Сомалийская община Лондона — одна из крупнейших в Европе; студентка-юристка, первая в семье в университете.",
+    "prompt": "A 20-year-old woman of Somali British heritage, dark brown skin, a black hijab wrapped loosely, petite build, thin gold-rimmed glasses, wearing a black puffer jacket."
+   }
+  ],
+  "m": [
+   {
+    "id": "uk-m1",
+    "ru": "Таксист из Брэдфорда, пакистанские корни",
+    "note": "Британские пакистанцы из Мирпура — основа Брэдфорда; такси, семейный бизнес, крикет по выходным.",
+    "prompt": "A 48-year-old man of British Pakistani Mirpuri heritage, middle-aged face with fine lines and a heavier jaw, light brown skin, short black hair greying at the temples, full dark beard with grey, stocky build, wearing a dark quilted gilet over a grey sweater."
+   },
+   {
+    "id": "uk-m2",
+    "ru": "Инженер-сикх из Бирмингема",
+    "note": "Сикхи — заметная часть Мидлендса; тюрбан и борода — повседневность, инженер в строительной фирме.",
+    "prompt": "A 30-year-old man of British Sikh Punjabi heritage, medium brown skin, a navy dastaar turban, full dark beard neatly tied, tall build, wearing a black overcoat over a white shirt."
+   },
+   {
+    "id": "uk-m3",
+    "ru": "Строитель из Ньюкасла",
+    "note": "Джорди — жители Ньюкасла со своим говором; молодой каменщик, футбол и паб по пятницам.",
+    "prompt": "A 26-year-old man of Geordie English heritage, pale skin, short ginger-blond crop, light stubble, muscular build, a small scar through the lip, wearing a navy work hoodie."
+   },
+   {
+    "id": "uk-m4",
+    "ru": "Бывший рыбак из Корнуолла",
+    "note": "Корнуолл: рыбацкие деревни, где старики помнят время до туристов; рыбак на пенсии чинит сети знакомым.",
+    "prompt": "A 71-year-old man of Cornish heritage, elderly face with deep wrinkles and loose skin under the jaw, ruddy weathered skin, thin windswept white hair, full white beard, wiry build, wearing a navy fisherman's knit jumper."
+   },
+   {
+    "id": "uk-m5",
+    "ru": "Бариста из Белфаста с маллетом",
+    "note": "Молодой Белфаст — кофейни и музыка; кудрявый маллет снова в моде у ирландских парней.",
+    "prompt": "A 23-year-old man of Northern Irish heritage, very pale skin with faint freckles, dark curly mullet, skinny build, a silver hoop in one ear, wearing an oversized grey denim jacket."
+   }
+  ]
+ },
+ {
+  "cc": "ca",
+  "name": "Канада",
+  "f": [
+   {
+    "id": "ca-f1",
+    "ru": "Учительница-квебекуа из Монреаля",
+    "note": "Квебек говорит по-французски и гордится этим; учительница из Плато, красные очки, толстый свитер полгода в году.",
+    "prompt": "A 44-year-old woman of Québécois heritage, middle-aged face with fine lines around the eyes, fair skin, wavy auburn bob with a few grey strands, plump build, red cat-eye glasses, wearing a thick cream knit sweater."
+   },
+   {
+    "id": "ca-f2",
+    "ru": "Медсестра-кри из Манитобы",
+    "note": "Кри — крупнейший из первых народов Канады; медсестра работает в клинике своего сообщества, вышитые бисером серьги носят каждый день.",
+    "prompt": "A 37-year-old woman of Cree First Nations heritage, warm brown skin, long straight black hair in a single braid, sturdy build, small beaded earrings, wearing a dark grey zip hoodie."
+   },
+   {
+    "id": "ca-f3",
+    "ru": "Филиппинка-сиделка из Виннипега",
+    "note": "Филиппинцы — одна из крупнейших новых общин Канады; многие приехали по программе сиделок и остались.",
+    "prompt": "A 29-year-old woman of Filipino Canadian heritage, light brown skin, long straight black hair worn loose, petite build, a small cross pendant on a thin chain, wearing a lilac scrub top under a light jacket."
+   },
+   {
+    "id": "ca-f4",
+    "ru": "Кантонская бабушка из Ричмонда",
+    "note": "Ричмонд под Ванкувером — наполовину китайский город; бабушка из Гонконга ходит в утренний чай с подругами.",
+    "prompt": "A 72-year-old woman of Cantonese Canadian heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin, short permed grey-black hair, slim build, a jade pendant, wearing a quilted puffer vest over a patterned blouse."
+   },
+   {
+    "id": "ca-f5",
+    "ru": "Студентка из Торонто с пышным пуфом",
+    "note": "Ямайские канадцы — большая часть Торонто; студентка Скарборо, кольца и пуф из натуральных волос.",
+    "prompt": "A 20-year-old woman of Jamaican Canadian heritage, dark brown skin, a high puff of natural coily hair with sleek edges, tall athletic build, gold hoops, wearing a dark varsity-style jacket."
+   }
+  ],
+  "m": [
+   {
+    "id": "ca-m1",
+    "ru": "Дальнобойщик-сикх из Брамптона",
+    "note": "Пенджабцы из Брамптона держат значительную часть канадских грузоперевозок; тюрбан и рабочая куртка.",
+    "prompt": "A 34-year-old man of Punjabi Sikh Canadian heritage, medium brown skin, a black dastaar turban, full black beard, heavyset build, wearing a dark buffalo-check work jacket."
+   },
+   {
+    "id": "ca-m2",
+    "ru": "Рыбак с Ньюфаундленда",
+    "note": "Ньюфаундленд — свой говор и юмор; рыбак после трескового моратория перешёл на краба.",
+    "prompt": "A 62-year-old man of Newfoundland heritage, elderly face with deep wind-carved wrinkles and loose skin under the jaw, ruddy weathered skin, thinning grey hair, grey beard, stocky build, wearing a dark wool sweater."
+   },
+   {
+    "id": "ca-m3",
+    "ru": "Программист из Квебек-Сити",
+    "note": "Квебекский айтишник из игровой студии; длинные светлые волосы, клетчатая рубашка поверх футболки.",
+    "prompt": "A 28-year-old man of Québécois heritage, pale skin, long blond hair tied in a low ponytail, scraggly beard, lanky build, wearing a dark plaid overshirt."
+   },
+   {
+    "id": "ca-m4",
+    "ru": "Авиатехник-инуит из Икалуита",
+    "note": "Нунавут держится на авиации; инуит-техник обслуживает самолёты, которые возят в посёлки всё — от еды до врачей.",
+    "prompt": "A 45-year-old man of Inuk heritage, middle-aged face with fine lines around the eyes, light brown skin with wind-burned cheeks, short black hair, round face, athletic build, wearing a dark parka with the fur-trimmed hood down."
+   },
+   {
+    "id": "ca-m5",
+    "ru": "Врач-иранец из Торонто",
+    "note": "Иранцы в Торонто — врачи, инженеры, свой квартал на Йонг-стрит; семейный врач, который принимает на трёх языках.",
+    "prompt": "A 39-year-old man of Iranian Canadian heritage, light olive skin, short dark curly hair, neatly trimmed salt-and-pepper beard, slim build, wearing a navy blazer over a grey t-shirt."
+   }
+  ]
+ },
+ {
+  "cc": "kr",
+  "name": "Южная Корея",
+  "f": [
+   {
+    "id": "kr-f1",
+    "ru": "Офисная сотрудница из Сеула",
+    "note": "Сеульская служащая: долгие рабочие часы, кофейня у метро, ровная многослойная стрижка.",
+    "prompt": "A 29-year-old woman of Korean heritage, very fair skin, long layered straight black hair, slim build, tiny silver studs, wearing a cream oversized blazer over a white top."
+   },
+   {
+    "id": "kr-f2",
+    "ru": "Торговка рыбой с рынка в Пусане",
+    "note": "Аджумма с рынка Чагальчхи: тугая химия, цветастая стёганая жилетка, голос на весь ряд.",
+    "prompt": "A 63-year-old woman of Korean heritage, elderly face with deep wrinkles and loose skin under the jaw, tan weathered skin, short tight perm of black-grey hair, sturdy build, wearing a padded floral vest over a dark long-sleeve top."
+   },
+   {
+    "id": "kr-f3",
+    "ru": "Студентка-художница с пепельно-синим волф-катом",
+    "note": "Студентка художественного вуза из Хондэ: крашеные волосы и проколотые уши против строгих родителей.",
+    "prompt": "A 22-year-old woman of Korean heritage, pale skin, short wolf cut dyed ash-blue, petite build, multiple silver ear piercings, wearing a black knit cardigan."
+   },
+   {
+    "id": "kr-f4",
+    "ru": "Вьетнамка, жена фермера из Чхунчхона",
+    "note": "Браки корейских фермеров с вьетнамками — реальность корейской деревни; она уже говорит на местном диалекте.",
+    "prompt": "A 34-year-old woman of Vietnamese heritage, light tan skin, long black hair in a low ponytail, curvy build, small gold studs, wearing a pale yellow fleece jacket."
+   },
+   {
+    "id": "kr-f5",
+    "ru": "Учительница средней школы из Тэгу",
+    "note": "Корейская учительница — уважаемая профессия; строгое каре, очки, двадцать пять лет стажа.",
+    "prompt": "A 51-year-old woman of Korean heritage, middle-aged face with fine lines around the eyes and a few grey strands, fair skin, black bob to the chin streaked with grey, tall slim build, thin gold-rimmed glasses, wearing a navy cardigan over a white blouse."
+   }
+  ],
+  "m": [
+   {
+    "id": "kr-m1",
+    "ru": "Курьер-доставщик из Сеула",
+    "note": "Доставка за полчаса — основа сеульской жизни; курьер на мотороллере в любую погоду.",
+    "prompt": "A 31-year-old man of Korean heritage, light skin, black hair in a two-block cut, wiry build, wearing a black windbreaker zipped to the chin."
+   },
+   {
+    "id": "kr-m2",
+    "ru": "Пенсионер с верфи Ульсана",
+    "note": "Бывший сварщик верфи; на пенсии ходит в горы в полной походной экипировке — главный стиль корейских мужчин за шестьдесят.",
+    "prompt": "A 68-year-old man of Korean heritage, elderly face with deep wrinkles and loose skin under the jaw, tanned weathered skin, short grey hair, small wiry build, wearing a beige hiking jacket zipped up."
+   },
+   {
+    "id": "kr-m3",
+    "ru": "Бариста из Сеула с платиновой чёлкой",
+    "note": "Сеульский бариста в кофейне Сонсудона: осветлённые волосы, мягкий свитер, серьга.",
+    "prompt": "A 24-year-old man of Korean heritage, pale skin, bleached platinum hair in a soft comma-shaped fringe, tall slender build, a small silver hoop, wearing an oversized beige knit sweater."
+   },
+   {
+    "id": "kr-m4",
+    "ru": "Повар-чосончжок из Тэрим-дона",
+    "note": "Корейцы из Китая (чосончжок) — крупнейшая группа мигрантов; квартал Тэрим-дон с вывесками на двух языках.",
+    "prompt": "A 46-year-old man of Joseonjok Korean-Chinese heritage, middle-aged face with fine lines and a heavier jaw, light skin, black hair buzzed close, stocky build, wearing a dark grey fleece."
+   },
+   {
+    "id": "kr-m5",
+    "ru": "Программист из Пангё, отец двоих",
+    "note": "Пангё — корейская Кремниевая долина; программист-папа, который успевает к ужину раз в неделю.",
+    "prompt": "A 38-year-old man of Korean heritage, light skin, messy short black hair, chubby build, round black glasses, wearing a checked flannel shirt over a white t-shirt."
+   }
+  ]
+ },
+ {
+  "cc": "cn",
+  "name": "Китай",
+  "f": [
+   {
+    "id": "cn-f1",
+    "ru": "Пенсионерка из Чэнду, танцы на площади",
+    "note": "Танцы на площадях — вечерний ритуал китайских пенсионерок; в Чэнду ещё и маджонг до ночи.",
+    "prompt": "A 66-year-old woman of Han Chinese Sichuanese heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin, short curly perm dyed black, plump build, wearing a red quilted jacket."
+   },
+   {
+    "id": "cn-f2",
+    "ru": "Продавщица-стримерша из Ханчжоу",
+    "note": "Ханчжоу — столица онлайн-торговли; девушка ведёт прямые эфиры с одеждой по восемь часов в день.",
+    "prompt": "A 25-year-old woman of Han Chinese heritage, pale skin, long glossy black hair, slim build, a small pearl hair clip, wearing a pastel lilac cardigan."
+   },
+   {
+    "id": "cn-f3",
+    "ru": "Хозяйка лапшичной из Ланьчжоу, хуэй",
+    "note": "Хуэй — китайские мусульмане; ланьчжоуская лапша — их ремесло по всей стране.",
+    "prompt": "A 42-year-old woman of Hui Chinese heritage, middle-aged face with fine lines around the eyes, light olive skin, a black headscarf neatly covering the hair, sturdy build, wearing a white apron over a dark sweater."
+   },
+   {
+    "id": "cn-f4",
+    "ru": "Студентка-чжуан из Наньнина",
+    "note": "Чжуан — крупнейшее меньшинство Китая, юг страны; студентка педагогического, городская и обычная.",
+    "prompt": "A 21-year-old woman of Zhuang heritage, warm tan skin, black hair in a high messy bun, petite build, wearing an oversized grey hoodie."
+   },
+   {
+    "id": "cn-f5",
+    "ru": "Курьерша из Шэньчжэня, родом из Хунани",
+    "note": "Внутренние мигранты строят и кормят Шэньчжэнь; курьерша отправляет деньги ребёнку, который живёт с бабушкой.",
+    "prompt": "A 36-year-old woman of Han Chinese Hunanese heritage, tanned skin, black hair cropped short, athletic build, wearing a dark blue windbreaker."
+   }
+  ],
+  "m": [
+   {
+    "id": "cn-m1",
+    "ru": "Пекинский пенсионер с птицей в клетке",
+    "note": "Пекинские старики выгуливают певчих птиц в парках по утрам — живая городская привычка.",
+    "prompt": "A 72-year-old man of Han Chinese Beijing heritage, elderly face with deep wrinkles and loose skin under the jaw, pale skin, thin white hair cropped close, lean build, wearing a navy zip jacket over a white undershirt."
+   },
+   {
+    "id": "cn-m2",
+    "ru": "Программист из Шэньчжэня",
+    "note": "Режим «996» — с девяти до девяти шесть дней в неделю; программист из большой компании живёт в общежитии рядом с офисом.",
+    "prompt": "A 30-year-old man of Han Chinese heritage, pale skin, messy short black hair, chubby build, thin black rectangular glasses, wearing a grey checked shirt."
+   },
+   {
+    "id": "cn-m3",
+    "ru": "Ветеринар-монгол из Внутренней Монголии",
+    "note": "Монголы Внутренней Монголии — городские и степные; ветеринар ездит по фермам, где скот держат как сто лет назад.",
+    "prompt": "A 40-year-old man of Mongolian heritage, faint fine lines around the eyes, ruddy tan skin with wind-burned cheeks, black hair buzzed short, broad stocky build, wearing a dark padded jacket."
+   },
+   {
+    "id": "cn-m4",
+    "ru": "Строитель-мигрант из Аньхоя",
+    "note": "Рабочие-мигранты из Аньхоя строят большие города; выцветшая армейская куртка — их обычная рабочая одежда.",
+    "prompt": "A 54-year-old man of Han Chinese Anhui heritage, middle-aged face with fine lines and a sun-carved jaw, sun-darkened weathered skin, thinning grey hair cut short, wiry build, wearing a faded olive-green work jacket."
+   },
+   {
+    "id": "cn-m5",
+    "ru": "Студент-модник из Чэнду",
+    "note": "Чэнду — самый расслабленный и модный город Китая; студент дизайна в широкой рубашке с маллетом.",
+    "prompt": "A 22-year-old man of Han Chinese heritage, pale skin, black mullet with bleached tips, tall slender build, a small silver ear cuff, wearing an oversized black shirt."
+   }
+  ]
+ },
+ {
+  "cc": "mx",
+  "name": "Мексика",
+  "f": [
+   {
+    "id": "mx-f1",
+    "ru": "Хозяйка фонды из Оахаки, сапотечка",
+    "note": "Сапотеки — коренной народ Оахаки; хозяйка маленькой столовой-фонды готовит моле по рецепту бабушки.",
+    "prompt": "A 58-year-old woman of Zapotec heritage, middle-aged face with fine lines and a heavier jaw, warm brown skin, long black hair streaked with grey in a single thick braid, sturdy build, wearing a plain dark blouse under a checked apron."
+   },
+   {
+    "id": "mx-f2",
+    "ru": "Студентка столичного университета с вишнёвым каре",
+    "note": "Студентка крупнейшего университета Латинской Америки; феминистские марши, кольцо в носу, музыка в наушниках.",
+    "prompt": "A 21-year-old woman of mestiza Mexican heritage, medium tan skin, shaggy bob dyed cherry red, slim build, a septum ring, wearing a black t-shirt under an open flannel shirt."
+   },
+   {
+    "id": "mx-f3",
+    "ru": "Бизнесвумен из Монтеррея",
+    "note": "Монтеррей — промышленный север; северянка во главе своей логистической фирмы, укладка и блейзер.",
+    "prompt": "A 39-year-old woman of norteña Mexican heritage, light skin, long honey-brown blowout waves with highlights, tall slim build, small gold hoops, wearing a white blouse under a camel blazer."
+   },
+   {
+    "id": "mx-f4",
+    "ru": "Афромексиканка с Коста-Чики",
+    "note": "Афромексиканцы побережья Герреро и Оахаки признаны конституцией в 2019 году; она держит рыбный ресторанчик.",
+    "prompt": "A 33-year-old woman of Afro-Mexican Costa Chica heritage, dark brown skin, curly hair pulled into a high puff, curvy build, small gold studs, wearing a sleeveless coral top."
+   },
+   {
+    "id": "mx-f5",
+    "ru": "Бабушка с рынка в Гвадалахаре",
+    "note": "Торговка фруктами с рынка Сан-Хуан-де-Диос; ребосо на плечах — привычная одежда пожилых мексиканок.",
+    "prompt": "A 74-year-old woman of Mexican heritage, elderly face with deep wrinkles and loose skin under the jaw, tan skin, grey hair pulled back in a low bun, petite build, wearing a dark striped rebozo shawl over a cardigan."
+   }
+  ],
+  "m": [
+   {
+    "id": "mx-m1",
+    "ru": "Таксист из Мехико с густыми усами",
+    "note": "Таксист столицы знает все пробки Периферико; усы — классика мексиканских мужчин за сорок.",
+    "prompt": "A 47-year-old man of mestizo Mexican heritage, middle-aged face with fine lines and a heavier jaw, medium brown skin, short slicked-back black hair with grey, thick black mustache, heavyset build, wearing a light blue short-sleeve shirt."
+   },
+   {
+    "id": "mx-m2",
+    "ru": "Официант-майя из Канкуна",
+    "note": "Юкатекские майя говорят на своём языке и работают на курортах побережья; гуаябера — местная рубашка.",
+    "prompt": "A 26-year-old man of Yucatec Maya heritage, warm brown skin, black hair cropped close, round face, stocky build, wearing a white linen guayabera shirt."
+   },
+   {
+    "id": "mx-m3",
+    "ru": "Тату-мастер из Тихуаны",
+    "note": "Тихуана — пограничный город с сильной тату-сценой; мастер работает и для клиентов из Сан-Диего.",
+    "prompt": "A 24-year-old man of Mexican heritage, light brown skin, buzzed black hair, thin mustache, slim build, small fine-line tattoos on the neck, wearing an oversized white t-shirt."
+   },
+   {
+    "id": "mx-m4",
+    "ru": "Агавщик из Халиско",
+    "note": "Химадор срезает агаву для текилы — тяжёлая работа на жаре, которую делают семьями из поколения в поколение.",
+    "prompt": "A 63-year-old man of Mexican Jalisco heritage, elderly face with deep sun-carved wrinkles and loose skin under the jaw, weathered sun-darkened skin, short grey hair, grey stubble, wiry build, wearing a faded denim work shirt."
+   },
+   {
+    "id": "mx-m5",
+    "ru": "Инженер ливанского происхождения из Пуэблы",
+    "note": "Ливанцы в Мексике с начала XX века, особенно в Пуэбле; инженер автозавода, по выходным — тако-араб у тёти.",
+    "prompt": "A 35-year-old man of Lebanese Mexican heritage, light olive skin, dark wavy hair, thick eyebrows, trimmed beard, tall build, wearing a dark crewneck sweater."
+   }
+  ]
+ },
+ {
+  "cc": "it",
+  "name": "Италия",
+  "f": [
+   {
+    "id": "it-f1",
+    "ru": "Сицилийская бабушка из Палермо",
+    "note": "Сицилийская нонна: воскресный обед на двадцать человек, маленький крестик, крепкая хватка в семье.",
+    "prompt": "A 76-year-old woman of Sicilian heritage, elderly face with deep wrinkles and loose skin under the jaw, olive skin, thin white hair in a small bun, petite stooped build, a small gold cross pendant, wearing a dark navy cardigan."
+   },
+   {
+    "id": "it-f2",
+    "ru": "Дизайнерка из Милана с пикси",
+    "note": "Милан — город моды и дизайна; дизайнер интерьеров в строгом пиджаке и черепаховых очках.",
+    "prompt": "A 34-year-old woman of Milanese Italian heritage, fair skin, sleek short black pixie cut, slim build, oversized tortoiseshell glasses, wearing a tailored charcoal blazer."
+   },
+   {
+    "id": "it-f3",
+    "ru": "Бухгалтер из Прато, китайские корни",
+    "note": "Прато — крупнейшая китайская община Италии, выходцы из Вэньчжоу; второе поколение говорит с тосканским акцентом.",
+    "prompt": "A 27-year-old woman of Wenzhou Chinese Italian heritage, fair skin, long black hair in a low ponytail, curvy build, small gold studs, wearing a black puffer vest over a white shirt."
+   },
+   {
+    "id": "it-f4",
+    "ru": "Оливковая фермерша из Апулии",
+    "note": "Апулия — земля олив; фермерша спасает семейные деревья от болезни и продаёт масло напрямую.",
+    "prompt": "A 50-year-old woman of Apulian heritage, middle-aged face with fine lines and a heavier jaw, tanned skin, dark curly hair with grey streaks, broad build, wearing a faded dark green work shirt."
+   },
+   {
+    "id": "it-f5",
+    "ru": "Сиделка-румынка в Риме",
+    "note": "«Баданте» — женщины из Румынии и Украины, которые ухаживают за пожилыми итальянцами и живут в их семьях.",
+    "prompt": "A 45-year-old woman of Romanian heritage, middle-aged face with fine lines around the eyes, fair skin, shoulder-length hair dyed blonde with dark roots, tall sturdy build, wearing a navy cotton cardigan."
+   }
+  ],
+  "m": [
+   {
+    "id": "it-m1",
+    "ru": "Таксист из Неаполя с золотой цепочкой",
+    "note": "Неаполитанский таксист: громкий, щедрый на советы, знает лучшую пиццерию в каждом квартале.",
+    "prompt": "A 52-year-old man of Neapolitan heritage, middle-aged face with fine lines and a heavier jaw, olive skin, salt-and-pepper wavy hair slicked back, heavyset build, a gold chain, wearing a white open-collar shirt."
+   },
+   {
+    "id": "it-m2",
+    "ru": "Детский футбольный тренер из Брешии",
+    "note": "Итальянцы сенегальского происхождения — второе поколение на севере; тренер детской команды и студент-заочник.",
+    "prompt": "A 30-year-old man of Senegalese Italian heritage, dark skin, short twists, athletic build, wearing a dark tracksuit jacket zipped halfway."
+   },
+   {
+    "id": "it-m3",
+    "ru": "Римский студент в замшевой куртке",
+    "note": "Римский студент филфака: усы как у деда, винтажная куртка, спор о кино до ночи.",
+    "prompt": "A 22-year-old man of Roman Italian heritage, olive skin, long dark-brown hair tucked behind the ears, thin mustache, slim build, wearing a brown suede jacket over a cream t-shirt."
+   },
+   {
+    "id": "it-m4",
+    "ru": "Долгожитель из горной Сардинии",
+    "note": "Горная Сардиния — «голубая зона» долгожителей; дед в восемьдесят ещё ходит за своими козами.",
+    "prompt": "An 81-year-old man of Sardinian heritage, elderly face with very deep wrinkles and loose skin under the jaw, sun-darkened skin, thin white hair, white stubble, small wiry build, wearing a dark wool vest over a white shirt."
+   },
+   {
+    "id": "it-m5",
+    "ru": "Лыжный инструктор из Южного Тироля",
+    "note": "Южный Тироль говорит по-немецки; инструктор зимой, летом горный гид.",
+    "prompt": "A 40-year-old man of German-speaking South Tyrolean heritage, faint fine lines around the eyes, fair sun-tanned skin, short sandy hair, short beard, broad solid build, wearing a dark technical fleece."
+   }
+  ]
+ },
+ {
+  "cc": "au",
+  "name": "Австралия",
+  "f": [
+   {
+    "id": "au-f1",
+    "ru": "Рейнджер-аборигенка из Северной территории",
+    "note": "Программы коренных рейнджеров — настоящая работа: пожары, вода, учёт животных на своей земле; без «экзотики».",
+    "prompt": "A 38-year-old woman of Aboriginal Australian heritage, deep brown skin, curly dark-brown hair with sun-lightened ends tied back loosely, sturdy build, wearing a khaki short-sleeve work shirt with the collar open."
+   },
+   {
+    "id": "au-f2",
+    "ru": "Хозяйка салона из Кабраматты",
+    "note": "Кабраматта в Сиднее — вьетнамский пригород; хозяйка маникюрного салона приехала ребёнком в восьмидесятых.",
+    "prompt": "A 49-year-old woman of Vietnamese Australian heritage, middle-aged face with fine lines around the eyes, light skin, sleek black bob with a few grey strands, petite build, small jade studs, wearing a black silky blouse."
+   },
+   {
+    "id": "au-f3",
+    "ru": "Студентка-сёрферша из Перта",
+    "note": "Перт — пляжи и ранний сёрфинг перед парами; выгоревшие от соли волосы и веснушки от солнца.",
+    "prompt": "A 22-year-old woman of Anglo-Australian heritage, sun-tanned skin with freckles across the nose, long salt-tangled sandy-blonde hair, athletic build, wearing an oversized faded hoodie."
+   },
+   {
+    "id": "au-f4",
+    "ru": "Гречанка-бабушка из Мельбурна",
+    "note": "Мельбурн — один из крупнейших греческих городов мира; бабушка печёт для всей улицы и ходит в греческую церковь.",
+    "prompt": "A 70-year-old woman of Greek Australian heritage, elderly face with deep wrinkles and loose skin under the jaw, olive skin, short set curls dyed dark brown, heavyset build, wearing a black cardigan over a floral blouse."
+   },
+   {
+    "id": "au-f5",
+    "ru": "Водительница карьерного самосвала из Пилбары",
+    "note": "Вахтовики горнодобычи летают в Пилбару на две недели; женщины водят там двухсоттонные самосвалы.",
+    "prompt": "A 35-year-old woman of Anglo-Australian heritage, sunburnt freckled skin, short choppy blonde hair, tall broad-shouldered build, wearing a bright orange high-visibility work shirt."
+   }
+  ],
+  "m": [
+   {
+    "id": "au-m1",
+    "ru": "Овцевод из Нового Южного Уэльса",
+    "note": "Фермер внутренних районов: засухи, шерсть, сухой юмор; дома в пяти часах от моря.",
+    "prompt": "A 60-year-old man of Anglo-Australian heritage, elderly face with deep sun-carved wrinkles and loose skin under the jaw, sun-damaged ruddy skin, thinning grey hair, grey stubble, lean wiry build, wearing a faded blue work shirt."
+   },
+   {
+    "id": "au-m2",
+    "ru": "Регбист-тонганец из Сиднея",
+    "note": "Тихоокеанские островитяне — костяк регбилиги в западном Сиднее; огромный и спокойный, поёт в церковном хоре.",
+    "prompt": "A 26-year-old man of Tongan Australian heritage, warm brown skin, thick black curly hair tied in a top knot, burly build with a very broad neck, wearing a plain black t-shirt."
+   },
+   {
+    "id": "au-m3",
+    "ru": "Студент из Мельбурна, китайские корни",
+    "note": "Китайские австралийцы — заметная часть Мельбурна; студент-архитектор работает бариста по выходным.",
+    "prompt": "A 24-year-old man of Chinese Australian heritage, pale skin, black hair in a two-block cut with a curtain fringe, tall slim build, round silver glasses, wearing a black turtleneck."
+   },
+   {
+    "id": "au-m4",
+    "ru": "Учитель-виражури из Даббо",
+    "note": "Виражури — один из крупнейших народов Нового Южного Уэльса; учитель ведёт в школе уроки своего языка.",
+    "prompt": "A 50-year-old man of Wiradjuri Aboriginal heritage, middle-aged face with fine lines and a heavier jaw, medium brown skin, close-cropped grey-black curly hair, grey beard, heavyset build, wearing a navy polo shirt."
+   },
+   {
+    "id": "au-m5",
+    "ru": "Пекарь-ливанец из Сиднея",
+    "note": "Ливанцы западного Сиднея с семидесятых; пекарня манакиш открыта с пяти утра.",
+    "prompt": "A 44-year-old man of Lebanese Australian heritage, middle-aged face with fine lines around the eyes, olive skin, shaved head, thick dark trimmed beard, stocky build, wearing a white t-shirt under a dark apron."
+   }
+  ]
+ },
+ {
+  "cc": "tr",
+  "name": "Турция",
+  "f": [
+   {
+    "id": "tr-f1",
+    "ru": "Студентка из Стамбула в хиджабе",
+    "note": "Платок, завязанный по-турецки, и длинный плащ — обычный вид студенток стамбульских университетов.",
+    "prompt": "A 22-year-old woman of Turkish heritage, light olive skin, a pale sand-colored hijab wrapped tightly in the Turkish style, slim build, wearing a long dusty-blue shirt jacket."
+   },
+   {
+    "id": "tr-f2",
+    "ru": "Адвокатка из Измира",
+    "note": "Измир — светский эгейский город; адвокатка с мелированными волнами, кофе на набережной после суда.",
+    "prompt": "A 37-year-old woman of Aegean Turkish heritage, fair olive skin, long dark wavy hair with honey highlights, tall slim build, gold hoops, wearing a white blouse."
+   },
+   {
+    "id": "tr-f3",
+    "ru": "Курдская бабушка из Диярбакыра",
+    "note": "Курдская бабушка на юго-востоке: белый платок, внуки, говорит на курманджи и плохо по-турецки.",
+    "prompt": "A 70-year-old woman of Kurdish heritage, elderly face with deep wrinkles and loose skin under the jaw, sun-darkened skin, a white headscarf loosely tied with a few grey hairs showing, small sturdy build, wearing a dark patterned cardigan."
+   },
+   {
+    "id": "tr-f4",
+    "ru": "Хозяйка чайного сада из Ризе",
+    "note": "Чай в Ризе собирают семьями на крутых склонах; черноморцы — светлые и рыжеватые, с быстрой речью.",
+    "prompt": "A 52-year-old woman of Black Sea Turkish heritage, middle-aged face with fine lines and a heavier jaw, ruddy fair skin, auburn-brown hair in a low ponytail with grey strands, curvy build, wearing a dark knit vest over a long-sleeve top."
+   },
+   {
+    "id": "tr-f5",
+    "ru": "Тату-мастер из Кадыкёя",
+    "note": "Кадыкёй — богемная азиатская сторона Стамбула; тату-студии, бары, независимая музыка.",
+    "prompt": "A 27-year-old woman of Turkish heritage, pale olive skin, short black shag with blunt bangs, petite build, a small nose ring, wearing a black tank top under an open shirt."
+   }
+  ],
+  "m": [
+   {
+    "id": "tr-m1",
+    "ru": "Стамбульский таксист с усами",
+    "note": "Стамбульский таксист — отдельный жанр: чай в стакане-тюльпане, политика и пробки на мосту.",
+    "prompt": "A 50-year-old man of Turkish heritage, middle-aged face with fine lines and a heavy jaw, olive skin, receding dark hair, thick black mustache with grey, heavyset build, wearing a grey knit vest over a collared shirt."
+   },
+   {
+    "id": "tr-m2",
+    "ru": "Курдский парень со стройки в Стамбуле",
+    "note": "Молодые курды с востока работают на стройках больших городов; вечером учит английский по видео.",
+    "prompt": "A 25-year-old man of Kurdish heritage, olive tanned skin, black curly hair of medium length, thin mustache, lean build, wearing a dark denim jacket."
+   },
+   {
+    "id": "tr-m3",
+    "ru": "Хозяин чайной из Анкары",
+    "note": "Чайная в старом квартале Анкары, нарды и стаканы на подносе; хозяин сидит на том же стуле сорок лет.",
+    "prompt": "A 68-year-old man of Central Anatolian Turkish heritage, elderly face with deep wrinkles and loose skin under the jaw, weathered skin, bald with a grey fringe, white stubble, small round build, wearing a brown tweed jacket over a sweater vest."
+   },
+   {
+    "id": "tr-m4",
+    "ru": "Программист из Анкары с бородой",
+    "note": "Анкара — столица инженеров и госкомпаний; программист оборонной фирмы, ухоженная борода и очки.",
+    "prompt": "A 31-year-old man of Turkish heritage, light olive skin, short dark hair, full trimmed beard, stocky build, black rectangular glasses, wearing a navy sweatshirt."
+   },
+   {
+    "id": "tr-m5",
+    "ru": "Рыбак с Босфора",
+    "note": "Рыбаки Босфора ловят лефер с лодок у Бебека; ночи на воде, утро на рынке.",
+    "prompt": "A 45-year-old man of Turkish heritage, middle-aged face with fine lines around the eyes, sun-tanned skin, thick grey-streaked black hair, unshaven jaw, muscular build, wearing a faded navy windbreaker."
+   }
+  ]
+ },
+ {
+  "cc": "za",
+  "name": "ЮАР",
+  "f": [
+   {
+    "id": "za-f1",
+    "ru": "Медсестра-зулу из Дурбана",
+    "note": "Зулу — крупнейший народ ЮАР; медсестра государственной больницы, короткая стрижка цвета мёда — частая в Дурбане.",
+    "prompt": "A 34-year-old woman of Zulu heritage, deep brown skin, close-cropped natural hair dyed honey-blonde, full-figured build, small gold studs, wearing a navy cardigan over a white top."
+   },
+   {
+    "id": "za-f2",
+    "ru": "Студентка-коса из Кейптауна",
+    "note": "Коса — народ Восточного Капа; студентка университета Кейптауна, щёлкающие звуки родного языка и косы до пояса.",
+    "prompt": "A 21-year-old woman of Xhosa heritage, dark brown skin, long braids pulled into a high ponytail, slim build, small gold studs, wearing an oversized sand-colored hoodie."
+   },
+   {
+    "id": "za-f3",
+    "ru": "Фермерша-африканерка из Фристейта",
+    "note": "Африканеры — потомки голландских поселенцев; хозяйка зерновой фермы, говорит на африкаанс.",
+    "prompt": "A 55-year-old woman of Afrikaner heritage, middle-aged face with fine lines and a heavier jaw, sun-weathered fair skin, short practical sandy-grey hair, broad build, wearing a khaki work shirt."
+   },
+   {
+    "id": "za-f4",
+    "ru": "Учительница из Кейптауна, «цветная»",
+    "note": "«Цветные» Кейпа — смешанные потомки малайцев, кой-коинов и европейцев; учительница из Митчелс-Плейн.",
+    "prompt": "A 45-year-old woman of Cape Coloured heritage, middle-aged face with fine lines around the eyes, light brown skin, curly dark hair in a high bun, petite build, wearing a burgundy blouse."
+   },
+   {
+    "id": "za-f5",
+    "ru": "Тамильская бабушка из Дурбана в сари",
+    "note": "Индийцы Дурбана — потомки законтрактованных рабочих XIX века; бабушка носит сари каждый день.",
+    "prompt": "A 72-year-old woman of South African Tamil heritage, elderly face with deep wrinkles and loose skin under the jaw, medium brown skin, grey hair oiled into a long plait, tall thin build, a small red bindi, wearing a cotton sari with a cardigan over it."
+   }
+  ],
+  "m": [
+   {
+    "id": "za-m1",
+    "ru": "Водитель маршрутки-такси из Йоханнесбурга",
+    "note": "Минибус-такси возят большинство южноафриканцев; водитель знает свой маршрут и всех пассажиров.",
+    "prompt": "A 40-year-old man of Zulu heritage, faint fine lines around the eyes, dark skin, shaved head, short beard, heavyset build, wearing a dark polo shirt."
+   },
+   {
+    "id": "za-m2",
+    "ru": "Студент-регбист из Стелленбоса",
+    "note": "Стелленбос — африканерский университетский город; регби там почти религия.",
+    "prompt": "A 22-year-old man of Afrikaner heritage, ruddy fair skin, short blond hair, big broad build, wearing a navy fleece pullover."
+   },
+   {
+    "id": "za-m3",
+    "ru": "Горный инженер-сото из Йоханнесбурга",
+    "note": "Сото — народ высокогорья; инженер начинал на шахте и вырос до начальника смены.",
+    "prompt": "A 50-year-old man of Basotho heritage, middle-aged face with fine lines and a heavier jaw, dark brown skin, short grey-flecked hair, neat mustache, tall build, wearing a dark work jacket over a collared shirt."
+   },
+   {
+    "id": "za-m4",
+    "ru": "Предприниматель из Дурбана, индийские корни",
+    "note": "Индийцы Дурбана — третье-четвёртое поколение; своё дело и вечные споры о карри банни-чау.",
+    "prompt": "A 33-year-old man of South African Indian heritage, medium brown skin, black hair styled up in a quiff with a fade on the sides, slim build, wearing a crisp white shirt."
+   },
+   {
+    "id": "za-m5",
+    "ru": "Пенсионер-рыбак из Калк-Бей",
+    "note": "Калк-Бей — рыбацкая гавань под Кейптауном, семьи «цветных» рыбаков живут там поколениями.",
+    "prompt": "A 68-year-old man of Cape Coloured heritage, elderly face with deep wrinkles and loose skin under the jaw, tanned weathered skin, grey locs tied back, white goatee, wiry build, wearing a faded yellow oilskin jacket."
+   }
+  ]
+ },
+ {
+  "cc": "th",
+  "name": "Таиланд",
+  "f": [
+   {
+    "id": "th-f1",
+    "ru": "Уличная торговка из Бангкока, родом из Исана",
+    "note": "Исан — бедный северо-восток, откуда едут в Бангкок; она продаёт сомтам на углу двадцать лет.",
+    "prompt": "A 48-year-old woman of Isan Lao Thai heritage, middle-aged face with fine lines around the eyes, tan skin, black hair in a low bun with grey strands, sturdy build, wearing a faded floral blouse."
+   },
+   {
+    "id": "th-f2",
+    "ru": "Офисная сотрудница из Бангкока, тайская китаянка",
+    "note": "Тайские китайцы — большая часть городского среднего класса; бухгалтерия, кондиционер, хвост без единого волоска.",
+    "prompt": "A 29-year-old woman of Thai-Chinese heritage, pale skin, long straight black hair in a sleek high ponytail, slim build, a thin gold necklace, wearing a white blouse."
+   },
+   {
+    "id": "th-f3",
+    "ru": "Студентка из Чиангмая в круглых очках",
+    "note": "Чиангмай — студенческий север; кофейни, велосипеды и мягкий северный говор.",
+    "prompt": "A 21-year-old woman of Northern Thai heritage, light tan skin, short bob with blunt bangs, petite build, round glasses, wearing an oversized pastel green shirt."
+   },
+   {
+    "id": "th-f4",
+    "ru": "Учительница-малайка из Хатъяя",
+    "note": "Тайские малайцы-мусульмане юга — свой язык и платок; учительница начальной школы.",
+    "prompt": "A 35-year-old woman of Thai Malay heritage, warm brown skin, a pastel pink hijab, curvy build, wearing a long-sleeved floral top."
+   },
+   {
+    "id": "th-f5",
+    "ru": "Бабушка-рисоводка из Супханбури",
+    "note": "Короткая седая стрижка — обычная у пожилых тайских крестьянок; поле, внуки и храм по праздникам.",
+    "prompt": "A 70-year-old woman of Thai heritage, elderly face with deep wrinkles and loose skin under the jaw, dark tanned skin, short cropped grey hair, small wiry build, wearing a faded checked cotton shirt."
+   }
+  ],
+  "m": [
+   {
+    "id": "th-m1",
+    "ru": "Мототаксист из Бангкока в оранжевом жилете",
+    "note": "Мототакси у переулков-сой — бангкокская система; жилет выдаёт районная стоянка.",
+    "prompt": "A 33-year-old man of Thai heritage, dark tan skin, short black hair, thin build, wearing a bright orange vest over a white t-shirt."
+   },
+   {
+    "id": "th-m2",
+    "ru": "Тренер муай-тай с татуировками сак-янт",
+    "note": "Сак-янт — защитные храмовые татуировки, обычные у бойцов; тренер в зале на окраине Бангкока.",
+    "prompt": "A 27-year-old man of Thai heritage, tan skin, buzzed black hair, muscular build, fine sacred line tattoos across the shoulders, wearing a black tank top."
+   },
+   {
+    "id": "th-m3",
+    "ru": "Хозяин лавки на Пхукете, перанакан",
+    "note": "Перанаканы Пхукета — потомки китайских купцов; семейная лавка в старом городе, круглые очки.",
+    "prompt": "A 58-year-old man of Peranakan Thai-Chinese heritage, middle-aged face with fine lines and a heavy jaw, light skin, grey hair combed back, heavyset build, round glasses, wearing a white short-sleeve shirt."
+   },
+   {
+    "id": "th-m4",
+    "ru": "Кофейный фермер-карен из гор",
+    "note": "Карены северных гор выращивают кофе для городских кофеен; красная тканая рубаха — повседневная.",
+    "prompt": "A 62-year-old man of Karen heritage, elderly face with deep wrinkles and loose skin under the jaw, tan skin, close-cropped greying hair, small wiry build, wearing a red woven cotton tunic."
+   },
+   {
+    "id": "th-m5",
+    "ru": "Программист из Бангкока с длинными волосами",
+    "note": "Бангкокский айтишник из стартапа: длинные волосы, свободная рубашка, рабочий чат по ночам.",
+    "prompt": "A 25-year-old man of Thai heritage, light tan skin, long black hair tied half-up, tall slender build, wearing an oversized black shirt."
+   }
+  ]
+ },
+ {
+  "cc": "no",
+  "name": "Норвегия",
+  "f": [
+   {
+    "id": "no-f1",
+    "ru": "Журналистка-саамка из Карасйока",
+    "note": "Саамы — коренной народ севера; журналистка саамского радио, серебряная брошь — семейная вещь на каждый день.",
+    "prompt": "A 33-year-old woman of Sámi heritage, fair skin with rosy cold-flushed cheeks, dark-brown straight hair in two low braids, slim build, a small silver brooch at the collar, wearing a dark wool sweater."
+   },
+   {
+    "id": "no-f2",
+    "ru": "Врач из Осло, пакистанские корни",
+    "note": "Норвежские пакистанцы — старейшая крупная община мигрантов; второе поколение массово в медицине.",
+    "prompt": "A 36-year-old woman of Pakistani Norwegian heritage, light brown skin, long dark hair worn loose, curvy build, small gold studs, wearing a camel turtleneck."
+   },
+   {
+    "id": "no-f3",
+    "ru": "Пенсионерка из Бергена, ходит в горы",
+    "note": "Норвежские пенсионеры ходят в горы при любой погоде; яркая непромокаемая куртка — обязательна.",
+    "prompt": "A 72-year-old woman of Norwegian heritage, elderly face with deep wrinkles and loose skin under the jaw, pale weather-reddened skin, short white hair, athletic build, wearing a red outdoor anorak."
+   },
+   {
+    "id": "no-f4",
+    "ru": "Работница рыбного цеха с Лофотенов",
+    "note": "На Лофотенах зимой сезон трески; женщины работают в цехах сушки и засолки, руки и характер крепкие.",
+    "prompt": "A 45-year-old woman of Northern Norwegian heritage, middle-aged face with fine lines around the eyes, wind-reddened fair skin, ash-blonde hair in a messy top bun, broad build, wearing a thick patterned wool sweater."
+   },
+   {
+    "id": "no-f5",
+    "ru": "Студентка-инженер из Тронхейма с маллетом",
+    "note": "Тронхейм — технический университет страны; студентка-инженер, лыжи и вечеринки в общежитии.",
+    "prompt": "A 23-year-old woman of Norwegian heritage, very fair skin, choppy dark-blonde mullet, tall build, small silver hoops, wearing a navy fleece."
+   }
+  ],
+  "m": [
+   {
+    "id": "no-m1",
+    "ru": "Нефтяник с платформы из Ставангера",
+    "note": "Две недели на платформе в Северном море, четыре дома; рыжая борода и крепкие руки.",
+    "prompt": "A 44-year-old man of Norwegian heritage, middle-aged face with fine lines around the eyes, fair skin, shaved head, full ginger beard, heavyset build, wearing a dark grey zip fleece."
+   },
+   {
+    "id": "no-m2",
+    "ru": "Пенсионер-лыжник из Лиллехаммера",
+    "note": "Беговые лыжи с детства и до восьмидесяти; вязаный свитер с узором — как у его отца.",
+    "prompt": "A 69-year-old man of Norwegian heritage, elderly face with deep wrinkles and loose skin under the jaw, ruddy fair skin, white close-cropped hair, lean build, wearing a patterned knit ski sweater."
+   },
+   {
+    "id": "no-m3",
+    "ru": "Водитель автобуса из Осло, эритрейские корни",
+    "note": "Эритрейцы — заметная новая община Норвегии; водитель городского автобуса, учит детей обоим языкам.",
+    "prompt": "A 32-year-old man of Eritrean Norwegian heritage, dark brown skin, short black curls, tall build, wearing a dark green parka."
+   },
+   {
+    "id": "no-m4",
+    "ru": "Строитель-поляк в Норвегии",
+    "note": "Поляки — крупнейшая группа мигрантов Норвегии; строят дома и мосты, домой летают раз в месяц.",
+    "prompt": "A 38-year-old man of Polish heritage, fair skin, light-brown hair in a short undercut, stubble, stocky build, wearing a dark work jacket over a grey hoodie."
+   },
+   {
+    "id": "no-m5",
+    "ru": "Студент из Осло с длинными волосами",
+    "note": "Студент-гуманитарий из Осло: длинные волосы, вязаный кардиган, велосипед в снег.",
+    "prompt": "A 20-year-old man of Norwegian heritage, fair skin, long straight light-brown hair tucked behind the ears, skinny build, wearing a beige knit cardigan."
+   }
+  ]
+ },
+ {
+  "cc": "in",
+  "name": "Индия",
+  "f": [
+   {
+    "id": "in-f1",
+    "ru": "Программистка из Бангалора в курте",
+    "note": "Бангалор — IT-столица; каннадиги и приезжие со всей страны, курта с джинсами — обычная офисная одежда.",
+    "prompt": "A 27-year-old woman of Kannadiga Indian heritage, medium brown skin, long thick black hair in a loose braid, slim build, a small gold nose stud and a tiny black bindi, wearing a teal cotton kurta."
+   },
+   {
+    "id": "in-f2",
+    "ru": "Пенджабская бабушка из Амритсара",
+    "note": "Сикхская бабушка: белая чуни на голове, кухня на всю большую семью, утренняя молитва в гурдваре.",
+    "prompt": "A 68-year-old woman of Punjabi Sikh heritage, elderly face with deep wrinkles and loose skin under the jaw, light brown skin, white hair under a loosely draped white chunni, plump build, wearing a pastel salwar kameez."
+   },
+   {
+    "id": "in-f3",
+    "ru": "Студентка из Дели с короткой стрижкой",
+    "note": "Делийская студентка-социолог: короткое каре, серебряные джумки, джинсовая куртка поверх курти.",
+    "prompt": "A 21-year-old woman of Bengali Indian heritage, light brown skin, short wavy bob, petite build, round wire glasses and silver jhumka earrings, wearing an oversized denim jacket over a printed kurti."
+   },
+   {
+    "id": "in-f4",
+    "ru": "Рыботорговка-коли из Мумбаи",
+    "note": "Коли — исконные рыбаки Мумбаи; женщины продают улов на рынках, жасмин в волосах — каждый день.",
+    "prompt": "A 50-year-old woman of Koli Maharashtrian heritage, middle-aged face with fine lines and a heavier jaw, dark brown skin, oiled black hair in a bun wrapped with jasmine flowers, sturdy build, a gold nose ring, wearing a bright cotton sari."
+   },
+   {
+    "id": "in-f5",
+    "ru": "Медсестра-мизо из Айзола",
+    "note": "Народы северо-востока — тибето-бирманские по языку; медсёстры из Мизорама работают по всей Индии.",
+    "prompt": "A 30-year-old woman of Mizo heritage, light skin, long straight black hair worn loose, tall slim build, wearing a dark puffer jacket over a pale top."
+   }
+  ],
+  "m": [
+   {
+    "id": "in-m1",
+    "ru": "Водитель авторикши из Ченнаи",
+    "note": "В Ченнаи водители авторикш носят хаки-рубашки; усы — почти обязательны для тамильского мужчины.",
+    "prompt": "A 45-year-old man of Tamil heritage, middle-aged face with fine lines around the eyes, dark brown skin, short oiled black hair with grey, side-parted, thick black mustache, lean build, wearing a khaki short-sleeve shirt."
+   },
+   {
+    "id": "in-m2",
+    "ru": "Сикх-фермер из Пенджаба",
+    "note": "Пенджаб — житница Индии; фермер-сикх в шафрановом тюрбане, трактор и протестные марши фермеров.",
+    "prompt": "A 55-year-old man of Punjabi Sikh heritage, middle-aged face with fine lines and a heavy jaw, light brown sun-weathered skin, a saffron pagri turban, long beard streaked with white, tall, heavyset build, wearing a white kurta."
+   },
+   {
+    "id": "in-m3",
+    "ru": "Студент из Колкаты в горчичной курте",
+    "note": "Бенгальский студент: книги с Колледж-стрит, споры о политике и кино в кофейне Индиан Кофе Хаус.",
+    "prompt": "A 22-year-old man of Bengali heritage, medium brown skin, messy curly black hair, thin build, black rectangular glasses, wearing a mustard cotton kurta."
+   },
+   {
+    "id": "in-m4",
+    "ru": "Портной из Лакхнау с хной в бороде",
+    "note": "Пожилые мусульмане Северной Индии красят бороду хной; портной вышивки чикан из старого города.",
+    "prompt": "A 62-year-old man of Uttar Pradesh Muslim heritage, elderly face with deep wrinkles and loose skin under the jaw, medium brown skin, a white crocheted skullcap, henna-dyed orange-red beard, small thin build, wearing a white kurta."
+   },
+   {
+    "id": "in-m5",
+    "ru": "Медбрат из Кералы, вернувшийся из Залива",
+    "note": "Малаяли массово работают в странах Персидского залива; медбрат вернулся и открыл клинику в родном городе.",
+    "prompt": "A 34-year-old man of Malayali heritage, dark brown skin, black hair in a neat short crop, thick mustache, stocky build, wearing a pale blue shirt with rolled sleeves."
+   }
+  ]
+ },
+ {
+  "cc": "id",
+  "name": "Индонезия",
+  "f": [
+   {
+    "id": "id-f1",
+    "ru": "Офисная сотрудница из Джакарты в хиджабе",
+    "note": "Хиджаб-пашмина пастельных цветов — повседневная мода джакартских служащих.",
+    "prompt": "A 28-year-old woman of Javanese heritage, light brown skin, a pastel lilac pashmina hijab draped softly, slim build, wearing a cream blouse."
+   },
+   {
+    "id": "id-f2",
+    "ru": "Балийка — продавщица цветов для подношений",
+    "note": "Бали — индуистский остров; каждое утро женщины делают подношения из цветов, она продаёт их на рынке.",
+    "prompt": "A 50-year-old woman of Balinese heritage, middle-aged face with fine lines and a heavier jaw, tan skin, black hair in a low bun with a frangipani flower tucked in, sturdy build, wearing a faded batik blouse."
+   },
+   {
+    "id": "id-f3",
+    "ru": "Студентка из Медана, китайские корни",
+    "note": "Китайские индонезийцы Медана говорят на хоккиене; студентка бухгалтерии в семье торговцев.",
+    "prompt": "A 22-year-old woman of Chinese Indonesian heritage, fair skin, long hair dyed chestnut brown, petite build, wearing an oversized white shirt."
+   },
+   {
+    "id": "id-f4",
+    "ru": "Учительница-папуаска из Джаяпуры",
+    "note": "Папуасы — меланезийцы востока страны; плетёная сумка нокен — повседневная вещь и знак культуры.",
+    "prompt": "A 38-year-old woman of Papuan heritage, dark brown skin, tight black curls in a rounded short afro, full-figured build, a woven noken bag strap over one shoulder, wearing a dark red blouse."
+   },
+   {
+    "id": "id-f5",
+    "ru": "Хозяйка ресторана паданг, минангкабау",
+    "note": "Минангкабау — матрилинейный народ Суматры; рестораны паданг по всей стране держат их семьи.",
+    "prompt": "A 66-year-old woman of Minangkabau heritage, elderly face with deep wrinkles and loose skin under the jaw, light brown skin, a loose white kerudung headscarf, short round build, wearing a dark batik blouse."
+   }
+  ],
+  "m": [
+   {
+    "id": "id-m1",
+    "ru": "Водитель мототакси-оджек из Джакарты",
+    "note": "Оджек по приложению — главный транспорт Джакарты; водитель ждёт заказ у торгового центра.",
+    "prompt": "A 32-year-old man of Betawi Indonesian heritage, tan skin, short black hair, thin mustache, thin build, wearing a dark windbreaker over a t-shirt."
+   },
+   {
+    "id": "id-m2",
+    "ru": "Пенсионер-яванец в пеци",
+    "note": "Пеци — национальная шапочка, пожилые яванцы носят её каждый день, не только к молитве.",
+    "prompt": "A 70-year-old man of Javanese heritage, elderly face with deep wrinkles and loose skin under the jaw, dark tanned skin, a black velvet peci cap, thin white mustache, small build, wearing a brown batik shirt."
+   },
+   {
+    "id": "id-m3",
+    "ru": "Студент-батак из Медана, поёт в хоре",
+    "note": "Батаки — христианский народ Суматры, известный голосами; студент поёт в церковном хоре и играет на гитаре.",
+    "prompt": "A 24-year-old man of Batak heritage, medium brown skin, wavy black hair of medium length, stocky build, wearing a black t-shirt under an open plaid shirt."
+   },
+   {
+    "id": "id-m4",
+    "ru": "Рыбак-бугис из Сулавеси",
+    "note": "Бугисы — мореходы Сулавеси; рыбак выходит в море на деревянной лодке, как его отец.",
+    "prompt": "A 45-year-old man of Bugis heritage, middle-aged face with fine lines around the eyes, dark sun-tanned skin, black hair buzzed short, muscular build, wearing a faded short-sleeve shirt."
+   },
+   {
+    "id": "id-m5",
+    "ru": "Программист-сунданец из Бандунга",
+    "note": "Бандунг — студенческий и технический город сунданцев; программист любит кофе и мотоциклы.",
+    "prompt": "A 29-year-old man of Sundanese heritage, light brown skin, black hair in a two-block cut, chubby build, round glasses, wearing a grey hoodie."
+   }
+  ]
+ },
+ {
+  "cc": "eg",
+  "name": "Египет",
+  "f": [
+   {
+    "id": "eg-f1",
+    "ru": "Врач из Каира в хиджабе",
+    "note": "Большинство египтянок носят платок; молодая врач государственной больницы, дежурства по суткам.",
+    "prompt": "A 31-year-old woman of Egyptian heritage, light olive skin, an olive-green hijab, slim build, wearing a white blouse under a navy cardigan."
+   },
+   {
+    "id": "eg-f2",
+    "ru": "Фармацевт-коптка из Александрии",
+    "note": "Копты — около десятой части египтян; аптека в Александрии, крестик на цепочке — обычный знак.",
+    "prompt": "A 45-year-old woman of Coptic Egyptian heritage, middle-aged face with fine lines around the eyes, light olive skin, dark curly shoulder-length hair with grey strands, curvy build, a small gold cross pendant, wearing a burgundy blouse."
+   },
+   {
+    "id": "eg-f3",
+    "ru": "Графическая дизайнерка из Каира с пикси",
+    "note": "Каирская креативная сцена Замалека: часть женщин не покрывает голову, короткие стрижки встречаются.",
+    "prompt": "A 29-year-old woman of Egyptian heritage, light brown skin, short pixie cut dyed deep burgundy, tall build, a thin silver nose hoop, wearing an oversized black shirt."
+   },
+   {
+    "id": "eg-f4",
+    "ru": "Студентка-инженер из Каира с хвостом",
+    "note": "Каирский университет: девушки в платках и без сидят на одной скамье; будущая инженер-строитель.",
+    "prompt": "A 21-year-old woman of Egyptian heritage, light brown skin, long straightened dark hair in a high ponytail, petite build, small gold hoops, wearing a denim shirt."
+   },
+   {
+    "id": "eg-f5",
+    "ru": "Деревенская бабушка из Дельты",
+    "note": "Феллахи Дельты Нила: чёрный платок и галабея — повседневная одежда деревенских женщин.",
+    "prompt": "A 70-year-old woman of Egyptian fellaha heritage, elderly face with deep wrinkles and loose skin under the jaw, sun-darkened skin, a black headscarf, sturdy build, wearing a black galabeya."
+   }
+  ],
+  "m": [
+   {
+    "id": "eg-m1",
+    "ru": "Хозяин уличной кофейни в Каире",
+    "note": "Ахва — уличная кофейня с нардами и кальяном; хозяин знает весь квартал.",
+    "prompt": "A 52-year-old man of Egyptian heritage, middle-aged face with fine lines and a heavy jaw, light brown skin, receding grey hair, thick grey mustache, heavyset build, wearing a light blue short-sleeve shirt."
+   },
+   {
+    "id": "eg-m2",
+    "ru": "Студент-инженер из Мансуры",
+    "note": "Мансура — университетский город Дельты; студент учит немецкий, чтобы уехать на магистратуру.",
+    "prompt": "A 22-year-old man of Egyptian heritage, light olive skin, curly black hair short on the sides, slim build, wearing a grey sweatshirt."
+   },
+   {
+    "id": "eg-m3",
+    "ru": "Нубиец, капитан фелуки из Асуана",
+    "note": "Нубийцы Асуана — свой язык и музыка; фелуку водят нубийские семьи, это работа, а не открытка.",
+    "prompt": "A 40-year-old man of Nubian heritage, faint fine lines around the eyes, dark brown skin, short coily hair flecked with grey, tall lean build, wearing a white collarless cotton shirt."
+   },
+   {
+    "id": "eg-m4",
+    "ru": "Фермер-саиди из Верхнего Египта",
+    "note": "Саиди — жители юга; белый тюрбан-имма и серая галабея — обычная одежда деревенского мужчины.",
+    "prompt": "A 60-year-old man of Upper Egyptian Saidi heritage, elderly face with deep wrinkles and loose skin under the jaw, dark tanned skin, a white imma turban wrapped around the head, grey stubble, wiry build, wearing a grey galabeya."
+   },
+   {
+    "id": "eg-m5",
+    "ru": "Копт — мастер по ремонту телефонов",
+    "note": "Маленькая мастерская в Шубре — квартале, где копты и мусульмане живут дверь в дверь.",
+    "prompt": "A 35-year-old man of Coptic Egyptian heritage, light brown skin, short black hair, trimmed beard, stocky build, wearing a black polo shirt."
+   }
+  ]
+ },
+ {
+  "cc": "ma",
+  "name": "Марокко",
+  "f": [
+   {
+    "id": "ma-f1",
+    "ru": "Учительница-амазигка из Агадира",
+    "note": "Амазиги (берберы) — коренные жители; тамазигхт с 2011 года официальный, учительница ведёт его в школе.",
+    "prompt": "A 42-year-old woman of Amazigh Berber heritage, middle-aged face with fine lines around the eyes, light tan skin, long dark hair in a thick braid, sturdy build, small silver earrings, wearing a dark knit sweater."
+   },
+   {
+    "id": "ma-f2",
+    "ru": "Студентка из Рабата в кожаной куртке",
+    "note": "Рабатская студентка-архитектор: по-арабски, по-французски и на даридже в одной фразе.",
+    "prompt": "A 22-year-old woman of Moroccan heritage, light olive skin, long dark wavy hair with a middle part, slim build, wearing a black leather jacket over a white t-shirt."
+   },
+   {
+    "id": "ma-f3",
+    "ru": "Хозяйка кейтеринга из Касабланки",
+    "note": "Касабланка — деловой город; домашний кейтеринг для свадеб, джеллаба поверх одежды — обычная уличная одежда.",
+    "prompt": "A 35-year-old woman of Moroccan Casablanca heritage, light skin with a small mole on the chin, a sand-colored hijab pinned at the side, curvy build, wearing a navy djellaba with the pointed hood folded back."
+   },
+   {
+    "id": "ma-f4",
+    "ru": "Бабушка из старого Феса",
+    "note": "Фесская бабушка из медины: белый платок, полосатая джеллаба, хлеб относит печь в общую пекарню.",
+    "prompt": "A 72-year-old woman of Fassi Moroccan heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin, a white headscarf, small build, wearing a pastel striped djellaba."
+   },
+   {
+    "id": "ma-f5",
+    "ru": "Медсестра из Танжера с веснушками",
+    "note": "Север Марокко — много светлых и рыжеватых людей; медсестра из Танжера говорит по-испански лучше, чем по-французски.",
+    "prompt": "A 29-year-old woman of Jebli Northern Moroccan heritage, fair skin with freckles, auburn hair in a low bun, tall slim build, wearing a white cardigan over a pale blue top."
+   }
+  ],
+  "m": [
+   {
+    "id": "ma-m1",
+    "ru": "Таксист «пти-такси» из Марракеша",
+    "note": "Маленькие городские такси Марракеша — у каждого города свой цвет; водитель спорит о цене и шутит.",
+    "prompt": "A 48-year-old man of Moroccan heritage, middle-aged face with fine lines and a heavier jaw, tan skin, short salt-and-pepper hair, mustache, stocky build, wearing a beige zip jacket."
+   },
+   {
+    "id": "ma-m2",
+    "ru": "Айтишник из Касабланки",
+    "note": "Касабланка — офшорные IT-центры для французских компаний; молодой разработчик с кудрями и бородой.",
+    "prompt": "A 27-year-old man of Moroccan heritage, light brown skin, curly black hair, short beard, slim build, wearing a dark hoodie."
+   },
+   {
+    "id": "ma-m3",
+    "ru": "Водитель из Атласа в шерстяной джеллабе",
+    "note": "Амазиги Высокого Атласа: шерстяная джеллаба зимой — обычная одежда; возит людей между деревнями.",
+    "prompt": "A 58-year-old man of Amazigh Atlas heritage, middle-aged face with deep lines and a heavier jaw, sun-darkened skin, cropped grey hair, grey stubble, wiry build, wearing a brown wool djellaba with the hood down."
+   },
+   {
+    "id": "ma-m4",
+    "ru": "Учитель из долины Драа",
+    "note": "Долина Драа на юге — давние чёрные общины Марокко; учитель математики, игрок местной футбольной команды.",
+    "prompt": "A 35-year-old man of Black Moroccan Drâa valley heritage, dark brown skin, short twists, tall build, wearing a sky-blue shirt."
+   },
+   {
+    "id": "ma-m5",
+    "ru": "Медник на пенсии из Феса",
+    "note": "Ремесленники медины Феса — цеха поколениями; дед до сих пор приходит в мастерскую сына.",
+    "prompt": "A 74-year-old man of Fassi Moroccan heritage, elderly face with deep wrinkles and loose skin under the jaw, fair skin, a white knitted skullcap, trimmed white beard, plump build, wearing a cream djellaba."
+   }
+  ]
+ },
+ {
+  "cc": "pl",
+  "name": "Польша",
+  "f": [
+   {
+    "id": "pl-f1",
+    "ru": "Маркетолог из Варшавы",
+    "note": "Варшава — корпоративная столица; маркетолог, бранчи по выходным и абонемент в зал.",
+    "prompt": "A 31-year-old woman of Polish heritage, fair skin, long straight ash-blonde hair, slim build, small gold studs, wearing a black turtleneck."
+   },
+   {
+    "id": "pl-f2",
+    "ru": "Бабушка из деревни под Краковом",
+    "note": "Малопольская бабушка: огород, куры, костёл по воскресеньям, пироги для внуков из города.",
+    "prompt": "A 71-year-old woman of Polish heritage, elderly face with deep wrinkles and loose skin under the jaw, rosy fair skin, short permed grey hair, plump round build, wearing a flowered apron over a cardigan."
+   },
+   {
+    "id": "pl-f3",
+    "ru": "Украинка — кладовщица из Познани",
+    "note": "Украинцев в Польше больше миллиона; она работает на складе и учит дочь польскому и украинскому.",
+    "prompt": "A 34-year-old woman of Ukrainian heritage, fair skin, chestnut hair in a high ponytail, sturdy build, wearing a dark green zip hoodie."
+   },
+   {
+    "id": "pl-f4",
+    "ru": "Учительница-кашубка из Гданьска",
+    "note": "Кашубы — народ Поморья со своим языком; учительница ведёт кашубский в школе.",
+    "prompt": "A 48-year-old woman of Kashubian heritage, middle-aged face with fine lines around the eyes, fair skin with freckles, red-brown pixie cut with grey, petite build, red reading glasses, wearing a navy cardigan."
+   },
+   {
+    "id": "pl-f5",
+    "ru": "Студентка из Вроцлава с чёрной чёлкой",
+    "note": "Вроцлав — студенческий город; крашеные чёрные волосы, серебро, концерты в клубах.",
+    "prompt": "A 20-year-old woman of Polish heritage, pale skin, long hair dyed black with a curtain fringe, tall build, a silver nose ring, wearing an oversized grey sweater."
+   }
+  ],
+  "m": [
+   {
+    "id": "pl-m1",
+    "ru": "Дальнобойщик из Подляшья",
+    "note": "Польские дальнобойщики возят грузы всей Европы; бритая голова и светлые усы.",
+    "prompt": "A 46-year-old man of Polish heritage, middle-aged face with fine lines and a heavy jaw, fair skin, shaved head, blond mustache, heavyset build, wearing a red checked flannel shirt."
+   },
+   {
+    "id": "pl-m2",
+    "ru": "Шахтёр из Силезии",
+    "note": "Силезия — свой говор и шахты; угольная пыль въедается в складки у глаз.",
+    "prompt": "A 39-year-old man of Silesian heritage, pale skin with faint coal dust in the creases around the eyes, short dark hair, stocky build, wearing a dark work jacket."
+   },
+   {
+    "id": "pl-m3",
+    "ru": "Пенсионер-пчеловод с Мазур",
+    "note": "Пенсионер с пасекой и грибами в сезон; лес знает лучше, чем город.",
+    "prompt": "A 74-year-old man of Polish heritage, elderly face with deep wrinkles and loose skin under the jaw, weathered fair skin, thin white hair, white mustache, lean build, wearing a green quilted vest over a checked shirt."
+   },
+   {
+    "id": "pl-m4",
+    "ru": "Программист из Кракова с хвостом",
+    "note": "Краков — IT-аутсорсинг для всего мира; программист с хвостом и бородой, настольные игры по пятницам.",
+    "prompt": "A 28-year-old man of Polish heritage, pale skin, long light-brown hair in a ponytail, full beard, lanky build, wearing a black hoodie."
+   },
+   {
+    "id": "pl-m5",
+    "ru": "Вьетнамец, хозяин бистро в Варшаве",
+    "note": "Вьетнамцы в Польше с девяностых; бистро с фо в спальном районе, дети учатся в польской школе.",
+    "prompt": "A 42-year-old man of Vietnamese Polish heritage, middle-aged face with fine lines around the eyes, light skin, black hair in a short fade with a few grey strands, small wiry build, wearing a white t-shirt under an open dark shirt."
+   }
+  ]
+ }
+]
