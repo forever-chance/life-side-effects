@@ -226,7 +226,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     if (x) s.concerts292.seen[x.id] = { f: s.clock.ticks - 2, l: s.clock.ticks - 2, n: 3, b: 3, w: [p.id] };
     personFavCache292.clear();
     const sh = shared292(p);
-    personDetail(p.id); const note = $('#modal').innerHTML.includes('вы оба любите'); closeModal();
+    personDetail(p.id); const note = /общее любимое:/i.test($('#modal').innerHTML); closeModal();
     const t = { id: 'y292' }, ctx = { inner: { trust: 60, strain: 5 }, bond: 70, key: 'sh|' + p.id };
     const withSh = outcome277m(t, p, 'walk', ctx).q;
     const keep = x ? s.concerts292.seen[x.id] : null; if (x) delete s.concerts292.seen[x.id]; personFavCache292.clear();
@@ -236,7 +236,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
   });
   check(!pf.low && pf.high, 'любимое человека видно с доверия 50', pf);
   check(pf.same && pf.film && pf.book && pf.artist, 'любимое человека — по зерну: фильм, книга, артист; повторный расчёт — то же', pf);
-  check(pf.sh > 0 && pf.note && (pf.sh0 > 0 || Math.abs(pf.d - 0.04) < 0.01), 'общее любимое — «вы оба любите …» в карточке и +0,04 к итогу встречи', pf);
+  check(pf.sh > 0 && pf.note && (pf.sh0 > 0 || Math.abs(pf.d - 0.04) < 0.01), 'общее любимое — «общее любимое: …» в карточке и +0,04 к итогу встречи', pf);
 
   // ---------- 7. Случайные числа и NaN ----------
   const rnd = await ev(pg, () => {

@@ -481,9 +481,9 @@ if (concertBase292.badLine277m) badLine277m = function (cause, p, c, ...rest) {
 };
 if (concertBase292.giftLine277m) giftLine277m = function (scene, p, c, ...rest) {
   const N = short277m(p), v = (m, f) => g292(p, m, f);
-  if (scene === 'concert' && c?.con) return ['На выходе вы купили ' + N + ' футболку с концерта — ' + v('он', 'она') + ' тут же её ' + v('надел', 'надела') + '.', 'футболка с концерта — подарок от вас'];
+  if (scene === 'concert' && c?.con) return ['На выходе купили футболку с концерта — ' + N + ' тут же её ' + v('надел', 'надела') + '.', 'футболка с концерта — подарок от вас'];
   const sh = shared292(p)[0];
-  if (sh && h292('giftsh|' + c?.key) < 0.5) return ['Вы вспомнили, что ' + N + ' тоже любит ' + sh.short + ', — и договорились ' + sh.verb + ' вместе.', 'договорились вместе ' + sh.verb + ' любимое'];
+  if (sh && h292('giftsh|' + c?.key) < 0.5) return ['Вспомнили, что любимое у вас общее — ' + sh.short + ', — и договорились ' + sh.verb + ' вместе.', 'договорились вместе ' + sh.verb + ' любимое'];
   return concertBase292.giftLine277m.call(this, scene, p, c, ...rest);
 };
 // Общее любимое — повод для разговора.
@@ -493,7 +493,7 @@ if (concertBase292.talkLine277m) talkLine277m = function (p, key, ...rest) {
     const x = pick292(sh, 'talkx|' + key);
     return x.kind === 'films' ? 'Оказалось, вы оба любите фильм ' + x.short + ', — проговорили о нём полвечера.'
       : x.kind === 'books' ? 'Заговорили о книге ' + x.short + ' — оказалось, она любимая у обоих.'
-        : 'Выяснилось, что вы оба слушаете ' + x.short + ', — теперь есть что поставить в дороге.';
+        : 'Выяснилось, что любимый артист у вас общий — ' + x.short + ', — теперь есть что поставить в дороге.';
   }
   return concertBase292.talkLine277m.call(this, p, key, ...rest);
 };
@@ -698,7 +698,7 @@ if (concertBase292.personBuild2731) personBuild2731 = function (p, ctx, ...a) {
       if (text && Array.isArray(card.more)) card.more.push({ title: 'Любимое', text });
       const sh = shared292(p);
       if (sh.length && Array.isArray(card.rows)) {
-        const note = 'вы оба любите ' + sh.map(x => x.short).join(', ');
+        const note = 'общее любимое: ' + sh.map(x => x.short).join(', ');
         const now = card.rows.find(r => r.label === 'Сейчас');
         if (now) now.note = [now.note, note].filter(Boolean).join(' · ');
         else card.rows.push({ label: 'Общее', value: note.charAt(0).toUpperCase() + note.slice(1) });
