@@ -257,6 +257,16 @@ function at27514(k,fn,cash){
  }
 }
 const sum27514=list=>list.reduce((n,l)=>n+l.v,0);
+// 288: возврат прежнего залога в месяц tick (first — и просроченные расчёты) — одна функция для прогноза и строки «Остаётся».
+function depositBack27514(tick,first){
+ let once=0;
+ for(const c of (typeof finance43==='function'?finance43().deposits:[])||[]){
+  if(c.status!=='pending'||c.due!==tick&&!(first&&c.due<tick))continue;
+  const held=s.debts.filter(d=>d.type==='bill32'&&d.billKind32==='rent'&&d.creditor32===c.creditor&&d.country===c.country&&d.balance>.01).reduce((m,d)=>m+d.balance,0);
+  const back=Math.max(0,c.amount-held)*fxRate86(c.country);if(back>=1)once+=back;
+ }
+ return once;
+}
 // Полгода вперёд. Месяц k: строки на тике T+k, платежи долгов по графику, разовое — возврат залога, налог за год.
 function forecast27514(n=6){
  const T=s.clock.ticks,m0=s.clock.month,bm=s.birthMonth??0,debts=debts27514(n),out=[];
@@ -274,12 +284,7 @@ function forecast27514(n=6){
   const tick=T+k,notes=[];
   let L=base;if(k>1)try{L=month(k,cash);}catch(e){console.error(e);}
   const debt=debts.reduce((m,q)=>m+(q.pays[k-1]||0),0);
-  let once=0;
-  for(const c of (typeof finance43==='function'?finance43().deposits:[])||[]){
-   if(c.status!=='pending'||c.due!==tick&&!(k===1&&c.due<tick))continue;
-   const held=s.debts.filter(d=>d.type==='bill32'&&d.billKind32==='rent'&&d.creditor32===c.creditor&&d.country===c.country&&d.balance>.01).reduce((m,d)=>m+d.balance,0);
-   const back=Math.max(0,c.amount-held)*fxRate86(c.country);if(back>=1){once+=back;notes.push('вернут залог '+money(back));}
-  }
+  const once=depositBack27514(tick,k===1);if(once>=1)notes.push('вернут залог '+money(once));
   for(const q of debts){if(q.last===tick&&q.pays[k-1]>0)notes.push(q.d.type==='friend'?q.name+' — вернуть '+money(q.pays[k-1]):'последний платёж: '+q.name.toLowerCase());
    else if(q.first===tick&&k>1&&(q.d.student||q.d.pathStudy))notes.push('начнутся выплаты учебного кредита '+money(q.pays[k-1]));}
   const left=sum27514(L.inc)-sum27514(L.out)-debt;
@@ -356,6 +361,8 @@ if(money27514)financeBuild2734=function(ctx){
   if(r1){r1.value=P.inc>=1?money(P.inc)+'/мес.':'постоянного дохода нет';r1.note=P.L.inc.map(l=>l.label.toLowerCase()).join(' · ');}
   if(r2){const usual=sum27514(P.L.out);r2.value=money(P.out)+'/мес.';r2.note=P.pay>=1&&usual>=1?'расходы '+money(usual)+' · платежи по долгам '+money(P.pay):P.pay>=1?'платежи по долгам':'обычные расходы';}
   if(r3)r3.value=P.left>=0?money(P.left)+'/мес.':'не хватает '+money(-P.left)+'/мес.';
+  // 288: месяц после переезда — прежний залог, как в первом месяце прогноза («вернут залог»).
+  {const back=depositBack27514(s.clock.ticks+1,true);if(r3&&back>=1)r3.note=[r3.note,'в ближайший месяц ещё вернут залог '+money(back)].filter(Boolean).join(' · ');}
   // Кнопки «Порядок платежей и залоги» — на виду, под бюджетом.
   card.settingsTitle='Порядок платежей и залоги';
   card.settings=['Автоплатежи: приоритеты и лимиты','Дополнительные лимиты: транспорт, медицина, секции, объекты','Возврат и удержания из залога','Учебный период: взносы и доплата'];

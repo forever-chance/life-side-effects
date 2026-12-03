@@ -201,7 +201,7 @@ function commuteMenu27371(){
  const lines=[];
  if(!s.job)lines.push('Сейчас нет работы — дорога не считается.');
  else if(!counts)lines.push('Сейчас дорога до работы не считается.');
- else lines.push('До работы: '+w.city+(w.country!==s.country?' ('+(countries[w.country]?.name||'')+')':'')+' · '+(w.country!==s.country?'другая страна':w.city!==residenceCity()?'другой город':w.area===s.housing.area?'рядом с домом':'другой район')+'.');
+ else lines.push('До работы: '+w.city+(w.country!==s.country?' ('+(countries[w.country]?.name||'')+')':'')+' · '+(w.country!==s.country?'другая страна':w.city!==residenceCity()?'другой город':(typeof nearHome288==='function'?nearHome288(w.area,s.housing.area):w.area===s.housing.area)/* 288: рядом — по классу района */?'рядом с домом':'другой район')+'.');
  if(own.length)lines.push('Свой транспорт обходится в '+money(pub.fixed)+'/мес. при любом выборе'+(own.some(car27371)?', бензин — только если ездить на машине':'')+'.');
  const row=(label,mode,extra={})=>{
   const o=tb.out[mode],v=vehicle56(mode),away=v&&!vehicleLocal56(v),bad=v?(away?'сначала перевезти к себе · '+money(transportMoveQuote56(v)):unusableWhy27371(v)):'',why=bad||o?.grey||'',now=mode===cur&&!bad;

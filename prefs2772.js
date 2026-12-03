@@ -306,8 +306,11 @@ function adaptYears2772(){
 function climateMonth2772(){
  if(!traitsOn2772()||s.age<16)return 0;
  const x=prefs2772(s),st=prefsState2772(),t=tick2772();
- if(st.clim?.cc!==s.country){const arr=s.thoughts2771?.arrived;st.clim={cc:s.country,t:s.country===(s.birthCountry||s.country)?-9999:arr?.c===s.country&&Number.isFinite(arr.t)?arr.t:t};}
- const hurt=climateHurts2772(x.climate,typeof climateOf288==='function'?climateOf288(s.country,typeof residenceCity==='function'?residenceCity():null):climateCountry2772[s.country],season2772(s.country)); // 288: климат города (cityGeo)
+ const cl=typeof climateOf288==='function'?climateOf288(s.country,typeof residenceCity==='function'?residenceCity():null):climateCountry2772[s.country]; // 288: климат города (cityGeo)
+ if(st.clim?.cc!==s.country){const arr=s.thoughts2771?.arrived;st.clim={cc:s.country,cl,t:s.country===(s.birthCountry||s.country)?-9999:arr?.c===s.country&&Number.isFinite(arr.t)?arr.t:t};}
+ else if(st.clim.cl===undefined)st.clim.cl=cl; // 288: старое сохранение — привыкли к нынешнему
+ else if(st.clim.cl!==cl)st.clim={cc:s.country,cl,t}; // 288: переезд в город с другим климатом (Москва → Сочи) — привыкать заново
+ const hurt=climateHurts2772(x.climate,cl,season2772(s.country));
  if(!hurt||(t-st.clim.t)/12>=adaptYears2772())return 0;
  st.climHurt={k:hurt,t};
  return -1;

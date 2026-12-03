@@ -71,7 +71,8 @@ market41=function(operation,kind,city=residenceCity()){
  const f=housingState41(),key=[s.country,city,kind,operation,'27525'].join('|');let m=f.markets[key];if(m&&m.expires>s.clock.ticks)return m;
  const listings=plan27525(s.country,kind).map(x=>makeHouse41(x.r,city,x.area,x.tier,kind,operation,kind==='room'?null:{size:sizeFor27525(x.r,x.k)}));
  const price=q=>operation==='buy'?q.purchase:q.rent;
- listings.sort((a,b)=>(a.area===b.area?0:a.area==='center'?-1:1)||price(a)-price(b));
+ const cls=a=>typeof coarse288==='function'?coarse288(a.area):a.area; /* 288: центр — по классу района */
+ listings.sort((a,b)=>(cls(a)===cls(b)?0:cls(a)==='center'?-1:1)||price(a)-price(b));
  if(f.markets[key])delete f.markets[key]; // свежий рынок — в конец списка (обрезка идёт с начала)
  m={key,country:s.country,city,kind,operation,created:s.clock.ticks,expires:s.clock.ticks+3,listings,v27525:1};f.markets[key]=m;
  // Убираем только истёкшие рынки (любой сборки — их объявления уже не действуют). Действующие не трогаем: на их
@@ -179,10 +180,13 @@ function defaults27525(op,city){
  return {op,city,type:'any',rooms:h.span.join('-'),budget:'auto',area:'any'};
 }
 function spanOf27525(v){if(v==='any')return null;const [a,b]=String(v).split('-').map(Number);return Number.isFinite(a)&&Number.isFinite(b)?[a,b]:null;}
+// 288: районы, группы районов, городки и деревни; уровни «Бюджета», «По карману» и «до …» — по объявлениям этого района.
+function byArea27525(v){return q=>v.area==='any'||q.area===v.area||typeof areaIn288==='function'&&areaIn288(q.area,v.area);}
+function areaAll27525(v,ctx){return v.area==='any'?ctx.all:ctx.all.filter(byArea27525(v));}
 function select27525(v,ctx){
  const all=ctx.all,sp=spanOf27525(v.rooms);
  const byType=q=>v.type==='any'||type27525(q)===v.type;
- const byArea=q=>v.area==='any'||q.area===v.area||typeof areaIn288==='function'&&areaIn288(q.area,v.area); // 288: районы, группы районов, городки и деревни
+ const byArea=byArea27525(v);
  const byBudget=q=>v.budget==='any'||(v.budget==='fit'?fit27525(q,ctx).ok:price27525(q)<=Number(v.budget)+.001);
  const byRooms=q=>!sp||q.rooms>=sp[0]&&q.rooms<=sp[1];
  const base=all.filter(q=>byType(q)&&byArea(q)&&byBudget(q));
@@ -212,7 +216,7 @@ function context27525(op,city){
 }
 function resolve27525(v,ctx){
  // «По карману» — только когда что-то по карману (и с 18 лет); после смены города или денег — снова «любая».
- const anyFit=ctx.all.some(q=>fit27525(q,ctx).ok);
+ const anyFit=areaAll27525(v,ctx).some(q=>fit27525(q,ctx).ok); /* 288: в выбранном районе */
  if(v.budget==='auto'||v.budget==='fit'&&!anyFit)v.budget=anyFit?'fit':'any';
  const types=new Set(ctx.all.map(type27525));if(v.type!=='any'&&!types.has(v.type))v.type='any';
  return v;
@@ -252,10 +256,11 @@ function filtersHTML27525(v,ctx,res){
  const types=[['any','Любое'],...['room','flat','townhouse','house'].filter(t=>present.has(t)).map(t=>[t,types27525[t]])];
  const rooms=[...roomSpans27525.map(sp=>[sp.join('-'),(sp[1]>=99?sp[0]+'+':sp[0]+'–'+sp[1])]),['any','Любое']];
  if(!roomSpans27525.some(sp=>sp.join('-')===v.rooms)&&v.rooms!=='any')rooms.unshift([v.rooms,spanText27525(spanOf27525(v.rooms)).replace(' комн.','')]);
- const prices=ctx.all.map(price27525).sort((a,b)=>a-b),q=p=>prices[Math.min(prices.length-1,Math.floor(prices.length*p))];
+ const pool=areaAll27525(v,ctx); /* 288: цены и «По карману» — в выбранном районе, без городков, если выбран город */
+ const prices=pool.map(price27525).sort((a,b)=>a-b),q=p=>prices[Math.min(prices.length-1,Math.floor(prices.length*p))];
  const levels=[...new Set([.25,.5,.75].map(p=>nice27525(q(p))).filter(n=>n>0))];
  if(Number(v.budget)>0&&!levels.includes(Number(v.budget)))levels.push(Number(v.budget));levels.sort((a,b)=>a-b);
- const fitAny=ctx.all.some(q=>fit27525(q,ctx).ok);
+ const fitAny=pool.some(q=>fit27525(q,ctx).ok);
  const per=ctx.op==='rent'?'/мес.':'';
  const budget=[...(fitAny?[['fit','По карману']]:[]),...levels.map(n=>[n,'до '+short27525(n)+per]),['any','Любая']];
  const sel=(key,label,list,cur)=>'<label><span>'+esc(label)+'</span><select aria-label="'+esc(label)+'" onchange="housingFilter27525(\''+key+'\',this.value)">'+option27525(list,cur)+'</select></label>';
@@ -269,7 +274,7 @@ function filtersHTML27525(v,ctx,res){
  else if(v.budget==='fit'){
   if(ctx.op==='rent')budgetLine='По карману: месяц сходится при аренде до '+houseMoney41(ctx.rentCap)+'/мес., на переезд у вас '+houseMoney41(Math.max(0,s.cash))+'.';
   else{
-   const ok=ctx.all.filter(q=>fit27525(q,ctx).ok),top=ok.reduce((n,q)=>Math.max(n,q.purchase),0);
+   const ok=pool.filter(q=>fit27525(q,ctx).ok),top=ok.reduce((n,q)=>Math.max(n,q.purchase),0);
    const two=ok.some(q=>how27525(q,ctx)?.joint);
    if(top>0)budgetLine='По карману — до '+houseMoney41(top)+': целиком или в ипотеку, которую банк одобрит при нынешнем доходе'+(two?' (дороже — только заявкой вдвоём)':'')+'.';
   }

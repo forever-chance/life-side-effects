@@ -32,7 +32,11 @@ const districtsBase288={
  housingQuote97:typeof housingQuote97==='function'?housingQuote97:null,makeHouse41,market41,ensureHome,
  commuteFor16:vehicleBase56.commuteFor16,theftFactor112,autonomousMonth,schedule23,
  childWeek27526:typeof childWeek27526==='function'?childWeek27526:null,
- makeVacancies16,classify27518:typeof classify27518==='function'?classify27518:null,
+ makeVacancies16,jobChance:typeof jobChance==='function'?jobChance:null,
+ jobFormatNow270:typeof jobFormatNow270==='function'?jobFormatNow270:null,rentHouse41,
+ queueCashBuy2759:typeof queueCashBuy2759==='function'?queueCashBuy2759:null,
+ mortgageBuy43:typeof mortgageBuy43==='function'?mortgageBuy43:null,
+ housingOfferDetails41:typeof housingOfferDetails41==='function'?housingOfferDetails41:null,classify27518:typeof classify27518==='function'?classify27518:null,
  areaName27518:typeof areaName27518==='function'?areaName27518:null,
  homeNow2772:typeof homeNow2772==='function'?homeNow2772:null,
  defaults27525:typeof defaults27525==='function'?defaults27525:null,
@@ -127,7 +131,19 @@ function pickArea288(city,how,key){
 
 // ---------- старые сохранения и ensureHome ----------
 
-function seed288(){return String(s?.saveId||s?.seed||s?.name||'life');}
+// Зерно жизни для выбора района (по проверке 288): не saveId — он от Date.now и меняется при импорте, и не одно имя —
+// при старте saveId ещё нет, и все «Анны» одного города попадали в один район. Один раз из того, с чем жизнь родилась
+// (имя, фамилия, пол, страна, год и месяц рождения, имена родителей; при сеяных случайных числах — воспроизводимо), и
+// хранится: смена фамилии или продолжение жизни его не меняют.
+function seed288(){
+ if(!s)return 'life';
+ if(typeof s.seed288==='string'&&s.seed288)return s.seed288;
+ const kin=(s.people||[]).filter(p=>p&&['Мать','Отец'].includes(p.role)).map(p=>p.name+' '+(p.surname||'')).sort().join(',');
+ const id=[s.birthCountry||s.country,s.name,s.surname,s.gender,s.birthYear??((s.year||0)-(s.age||0)),s.birthMonth??'',kin].join('|');
+ if(!s.name)return id;
+ s.seed288=id;
+ return id;
+}
 function bgHow288(cls){return cls+':'+(s?.background==='high'?'high':s?.background==='low'?'low':'mid');}
 const legacyCls288=a=>a==='suburb'?'suburb':a==='center'?'center':coarse288(a)==='suburb'?'suburb':'center';
 // Район дома близкого (родители, у кого живёте): его объявление (home59) получает район один раз и хранит.
@@ -141,12 +157,28 @@ function npcArea288(p,city){
  const cls=legacyCls288(s?.housing?.area);
  return pickArea288(city,['Мать','Отец'].includes(p.role)?bgHow288(cls):cls,'npc|'+p.id);
 }
+// Смена района у адреса — не переезд (по проверке 288): действующий договор (временное проживание у близкого 42,
+// общежитие, долги по аренде и выселение привязаны к нему) и картинка «Дома» (display59) остаются прежними. Подпись
+// договора (leaseSignature40) включает район — договору с прежней подписью переписывается новая.
+function keepLease288(fn){
+ const h=s.housing;
+ let L=null,sig0=null,key0=null;
+ try{
+  if(s.finance40&&typeof leaseSignature40==='function'){sig0=leaseSignature40();L=(s.finance40.leases||[]).find(q=>q.id===h.lease40&&q.status==='active'&&q.signature===sig0)||null;}
+  key0=[s.country,h.city,h.area,h.mode,h.lease40||'legacy'].join(':');
+ }catch(e){L=null;}
+ fn();
+ try{
+  if(L)L.signature=leaseSignature40();
+  if(h.display59&&h.display59.key===key0)h.display59.key=[s.country,h.city,h.area,h.mode,h.lease40||'legacy'].join(':');
+ }catch(e){console.error(e);}
+}
 function normalizeHome288(){
  const h=s?.housing;if(!h||!h.city||typeof districtCities288==='undefined'||!districtCities288[h.city])return;
- // Своё жильё: район — у объекта.
+ // Своё жильё: район — у объекта (купленное по объявлению и унаследованное — район объявления, estates58 пишет 'suburb').
  for(const p of s.properties||[]){
   if(!p||!p.city||areaOk288(p.area,p.city)||!districtCities288[p.city])continue;
-  const id=pickArea288(p.city,p.area==='center'?'center':'suburb','legacy|'+seed288());if(!id)continue;
+  const id=p.listing41&&areaOk288(p.listing41.area,p.city)?p.listing41.area:pickArea288(p.city,p.area==='center'?'center':'suburb','legacy|'+seed288());if(!id)continue;
   if(p.listing41&&p.listing41.area===p.area)p.listing41.area=id;
   p.area=id;
  }
@@ -165,9 +197,11 @@ function normalizeHome288(){
   id=pickArea288(h.city,how,'legacy|'+seed288());
  }
  if(!id)return;
- if(h.listing41&&h.listing41.area===h.area&&h.listing41.city===h.city)h.listing41.area=id;
- if(h.display59?.listing&&h.display59.listing.area===h.area)h.display59.listing.area=id;
- h.area=id;
+ keepLease288(()=>{
+  if(h.listing41&&h.listing41.area===h.area&&h.listing41.city===h.city)h.listing41.area=id;
+  if(h.display59?.listing&&h.display59.listing.area===h.area)h.display59.listing.area=id;
+  h.area=id;
+ });
 }
 if(typeof npcHome59==='function'){
  const base=npcHome59;
@@ -282,7 +316,7 @@ function areaLine288(a){
 function placeNear288(a){
  if(!a||a.kind==='district')return '';
  const far=(km,what,own)=>km>0?what+' — '+kmText288(km):own;
- return [far(a.uni,'вуз','вуз свой'),far(a.hosp,'больница','больница своя'),far(a.theatre,'театр','театр свой'),
+ return [far(a.uni,'вуз','есть свой вуз'),far(a.hosp,'больница','есть своя больница'),far(a.theatre,'театр','есть свой театр'),
   a.car>=3?'машина почти обязательна':a.car===2?'с машиной удобнее':'',a.kind==='village'?(a.bus?'в школу — на автобусе':'школа в соседнем посёлке'):''].filter(Boolean).join(', ');
 }
 
@@ -342,12 +376,13 @@ function cityRoad288(work,home,city){
  if(work===home)return isPlace288(home)?10:20; // работа в своём районе — как раньше в своём «районе» (20), в своём городке — 10
  const H=area288(home),W=area288(work);
  const out=a=>a&&a.kind!=='district'?a:null,ph=out(H),pw=out(W);
- if(ph||pw){
-  const p=ph||pw,other=ph?work:home;
-  const inner=out(area288(other))?16+out(area288(other)).km*1.1:areaRoad288(other);
-  return Math.round(16+inner+p.km*1.1+(p.kind==='village'?8:4));
- }
  const big=bigCities288[city]||1;
+ if(ph||pw){
+  // По проверке 288: множитель большого города — и к городской части дороги из городка (16 мин + район в городе).
+  const p=ph||pw,other=ph?work:home;
+  const inner=out(area288(other))?16+out(area288(other)).km*1.1:(16+areaRoad288(other))*big;
+  return Math.round((out(area288(other))?16:0)+inner+p.km*1.1+(p.kind==='village'?8:4));
+ }
  if(work==='center'||work==='suburb'){
   const d=areaRoad288(home),cls=coarse288(home);
   if(work===cls)return Math.round((20+(cls==='center'?d:Math.abs(d-12)))*big);
@@ -411,19 +446,72 @@ if(districtsBase288.childWeek27526){
  };
 }
 
-// Работа рядом: в городке или деревне — только часть вакансий «рядом с домом», остальные — в городе.
+// «Рядом с домом» для места работы (по проверке 288): то же место — да; прежние «центр»/«пригород» работы рядом с
+// районом города — если класс района тот же (дорога 20–30 мин, как раньше «в своём районе»); из городка и деревни —
+// только работа в самом месте.
+function nearHome288(work,home){
+ if(!work||!home)return false;
+ if(work===home)return true;
+ const a=area288(home);
+ if(a&&a.kind==='district'&&(work==='center'||work==='suburb'))return work===a.coarse;
+ return false;
+}
+// Работа рядом: в городке или деревне — только часть вакансий «рядом с домом», остальные — в городе (формат — «другой
+// конец города», не «рядом с домом» при часе дороги). «Другой конец города» у жителя района — противоположный класс
+// (trajectory16 сравнивал район с 'center' и давал жителю любого района 'center' — 20 мин вместо 55).
+function jobKey288(v){return String(v?.id||'').replace(/-fte[\d.]+$/,'');}
 makeVacancies16=function(...args){
  const out=districtsBase288.makeVacancies16.apply(this,args);
  try{
   const a=homeArea288(),home=s.housing?.area;
-  if(a&&a.kind!=='district')for(const v of path16().vacancies||[]){
-   if(v.area!==home||v.local288!==undefined)continue;
-   v.local288=hash288('job|'+v.id)<(placeJobs288[a.kind==='village'?'v':'t']);
-   if(!v.local288)v.area='center';
+  if(a)for(const v of path16().vacancies||[]){
+   if(v.country!==s.country||v.city!==residenceCity())continue;
+   if(v.format==='far'&&v.far288===undefined&&a.kind==='district'&&home===a.id){v.far288=1;v.area=a.coarse==='center'?'suburb':'center';continue;}
+   if(a.kind==='district'||v.format!=='near'||v.area!==home||v.local288!==undefined)continue;
+   v.local288=hash288('job|'+jobKey288(v))<(placeJobs288[a.kind==='village'?'v':'t']);
+   if(!v.local288){v.area='center';v.format='far';}
   }
  }catch(e){console.error(e);}
  return out;
 };
+// «Искать работу ближе к дому» из городка или деревни: работы рядом мало — шанс предложения за серию × доля работ в
+// самом месте (бросок тот же, случайных чисел не больше).
+if(districtsBase288.jobChance){
+ jobChance=function(near=false,...rest){
+  const p=districtsBase288.jobChance.call(this,near,...rest);
+  try{if(near){const a=homeArea288();if(a&&a.kind!=='district')return p*placeJobs288[a.kind==='village'?'v':'t'];}}catch(e){}
+  return p;
+ };
+}
+// Формат текущей работы: «рядом с домом» — по nearHome288; из городка или деревни в город — «в городе».
+if(districtsBase288.jobFormatNow270){
+ jobFormatNow270=function(j,...rest){
+  const r=districtsBase288.jobFormatNow270.call(this,j,...rest);
+  try{
+   const w=j?.workplace,home=s.housing?.area;
+   if(!w||!w.area||!home||j.format==='remote'||j.format==='hybrid'||(w.country&&w.country!==s.country)||w.city!==residenceCity())return r;
+   if(!area288(home)&&!area288(w.area))return r;
+   if(nearHome288(w.area,home))return jobFormats270.near;
+   return isPlace288(home)?'Офис · в городе':jobFormats270.far;
+  }catch(e){return r;}
+ };
+}
+// Дорога до работы из предложения (jobComparison в relationships.js) — та же функция, что считает неделя.
+function districts288Road(j){const w=j?.workplace||{};return commuteFor16({...j,country:w.country??s.country,city:w.city??residenceCity(),area:w.area??'center'});}
+// Дорога словами для мыслей 277.1: «почти час», «больше часа», «полтора часа»…
+function roadWords288(m){
+ m=Math.round(Number(m)||0);
+ if(m>=180)return 'три часа';
+ if(m>=150)return 'два с половиной часа';
+ if(m>=120)return 'два часа';
+ if(m>=100)return 'почти два часа';
+ if(m>=80)return 'полтора часа';
+ if(m>60)return 'больше часа';
+ if(m===60)return 'целый час';
+ if(m>=50)return 'почти час';
+ const n=m%100,d=m%10,w=n>=11&&n<=14?'минут':d===1?'минуту':d>=2&&d<=4?'минуты':'минут';
+ return m+' '+w;
+}
 
 // ---------- предпочтения 277.2 и климат ----------
 
@@ -493,7 +581,10 @@ if(districtsBase288.defaults27525){
     const here=s.housing?.city===city&&isPlace288(s.housing.area);
     let small=false;try{small=s.age>=18&&typeof traitsOn2772==='function'&&traitsOn2772()&&prefs2772(s)?.home?.city==='small';}catch(e){small=false;}
     v.area=here?'any':small&&cityPlaces288(city).length?'away288':'city288';
-    if(v.pref2772&&v.pref2772.area==='any')v.pref2772.area=v.area;
+    // Вкус «где угодно» (и по типу, и по району) — не вкус: мягкого отката с подсказкой «по вашему вкусу мало» нет
+    // (по проверке 288). «Город поменьше» — вкус: при малой выдаче откатится ко всем объявлениям, как другие вкусы.
+    if(small&&v.area==='away288')v.pref2772={type:v.type,area:'away288'};
+    else if(v.pref2772&&v.pref2772.area==='any'){if(v.pref2772.type==='any')v.pref2772=null;else v.pref2772.area=v.area;}
    }
   }catch(e){console.error(e);}
   return v;
@@ -533,7 +624,7 @@ function areaCard288(card,area,road){
  const more=[];
  if(a.kind!=='district'){
   more.push({title:'Рядом',text:placeNear288(a)[0].toUpperCase()+placeNear288(a).slice(1)+'.'});
-  more.push({title:'Работа',text:'Рядом работы немного'+(a.work.includes('com')?': многие ездят в город':'')+'. Из вакансий «рядом с домом» в самом месте — только часть, остальные — в городе.'});
+  more.push({title:'Работа',text:'Рядом работы немного'+(a.work.includes('com')?': многие ездят в город':'')+'. Из вакансий «рядом с домом» '+(a.kind==='village'?'в самой деревне':'в самом городке')+' — только часть, остальные — в городе.'});
  }else{
   const all=areaWords288(a);
   if(all.length)more.push({title:'Район',text:a.name+': '+all.join(', ')+'.'});
@@ -584,15 +675,106 @@ if(districtsBase288.classify27518){
 // ---------- продолжение жизни 274 ----------
 
 if(districtsBase288.finishTransform274){
- // Район — у дома: своё жильё несёт его в property.area (continue274). Живущий с родителем в том же городе остаётся в
- // районе умершего (это его прежний дом).
+ // Район — у дома: своё жильё несёт его в property.area (continue274); живущий у родителя — район дома родителя.
  finishTransform274=function(F,O,...rest){
   const out=districtsBase288.finishTransform274.call(this,F,O,...rest);
   try{
+   // По проверке 288: живущий у родителя (или у того, кто взял заботу) — в районе его дома. Район умершего — только если
+   // этот человек жил с умершим в одном доме (партнёр вместе, умерший жил у него).
    const h=F?.housing,h0=O?.housing;
-   if(h&&h0&&['parents','host'].includes(h.mode)&&h.city===h0.city&&areaOk288(h0.area,h.city)&&!areaOk288(h.area,h.city))h.area=h0.area;
+   if(h&&h0&&['parents','host'].includes(h.mode)&&h.occupant&&!areaOk288(h.area,h.city)){
+    const prev=s;s=F;
+    try{
+     const host=typeof living==='function'?living(h.occupant):null;
+     const old=(O.people||[]).find(p=>p&&p.id===h.occupant);
+     const together=!!old&&(old.cohabit||h0.occupant===old.id)&&h0.city===h.city&&areaOk288(h0.area,h.city);
+     const id=together?h0.area:host?npcArea288(host,h.city):null;
+     if(id&&areaOk288(id,h.city))h.area=id;
+    }finally{s=prev;}
+   }
   }catch(e){console.error(e);}
   return out;
+ };
+}
+
+// ---------- переезд: дорога в неделе и партнёр (по проверке 288) ----------
+
+// Сколько часов в неделю прибавит переезд по адресу area в вашем городе: неделя (schedule23 — работа, учёба и их дорога)
+// на время расчёта — с другим районом. Отрицательное — станет меньше.
+function moveHours288(area){
+ const h=s?.housing;if(!h||typeof schedule23!=='function')return 0;
+ const keep=h.area,l=h.listing41,lk=l?.area;
+ let now=0;
+ try{now=schedule23().total;h.area=area;if(l&&lk===keep)l.area=area;return schedule23().total-now;}
+ catch(e){return 0;}
+ finally{h.area=keep;if(l)l.area=lk;}
+}
+// Переезд в городок или деревню по вашему решению — как новое обязательство: если дорога не помещается в неделю, окно
+// «Неделя не сходится» (time276 gate276). Город не меняется, поэтому другие пути переезда здесь ни при чём.
+function moveGate288(q,go,back){
+ try{
+  if(!q||typeof gate276!=='function'||q.country!==s.country||q.city!==residenceCity()||!isPlace288(q.area))return go();
+  const add=moveHours288(q.area);
+  if(!(add>=.5))return go();
+  const a=area288(q.area);
+  if(!gate276({label:'Дорога · '+a.name,hours:Math.round(add*10)/10,area:'work',go,back}))return false;
+ }catch(e){console.error(e);}
+ return go();
+}
+// Партнёр, с которым вы живёте, при аренде в своём городе переезжает с вами (как покупка 275.10 и «Переехать сюда»
+// 275.12): leaveHome снимал «живёте вместе», и запись «Живёте раздельно» шла после каждой смены квартиры.
+let rentMate288=null;
+function rentMate288Of(q){
+ if(!q||!s||s.dead||s.age<18||q.country!==s.country||q.city!==residenceCity()||typeof partnerHere2759!=='function')return null;
+ const p=typeof currentPartner==='function'?currentPartner():null;
+ return p?partnerHere2759(p.id)||null:null;
+}
+function rentTogether288(mate,run){
+ if(!mate)return run();
+ const go=()=>{
+  const r=run();
+  try{
+   if(r&&mate.alive){
+    mate.cohabit=true;mate.separateHome61=false;mate.city18=residenceCity();
+    const z=typeof family54==='function'?family54():null,ag=z?.agreements?.[mate.id];
+    if(ag){ag.country=s.country;ag.city=residenceCity();}else if(z&&typeof householdDefault54==='function')z.agreements[mate.id]=householdDefault54(mate);
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
+ // familyWithMove270 снаружи: «Живёте раздельно» он пишет после хода — когда «живёте вместе» уже возвращено.
+ return typeof familyWithMove270==='function'?familyWithMove270(go):go();
+}
+rentHouse41=function(q,...rest){
+ const run=()=>rentTogether288(rentMate288Of(q),()=>districtsBase288.rentHouse41.call(this,q,...rest));
+ return moveGate288(q,run,()=>{if(typeof housingOfferDetails41==='function')housingOfferDetails41(q);});
+};
+if(districtsBase288.queueCashBuy2759){
+ queueCashBuy2759=function(q,live,...rest){
+  const run=()=>districtsBase288.queueCashBuy2759.call(this,q,live,...rest);
+  return live?moveGate288(q,run,()=>{if(typeof housingOfferDetails41==='function')housingOfferDetails41(q);}):run();
+ };
+}
+if(districtsBase288.mortgageBuy43){
+ mortgageBuy43=function(q,down,years,live,...rest){
+  const run=()=>districtsBase288.mortgageBuy43.call(this,q,down,years,live,...rest);
+  return live?moveGate288(q,run,()=>{if(typeof housingOfferDetails41==='function')housingOfferDetails41(q);}):run();
+ };
+}
+// Окно объявления аренды: «Переезжаете вдвоём: имя.» вместо «… остаётся по прежнему адресу» (familyMoveParts270).
+if(typeof familyMoveLabels270!=='undefined'&&typeof familyMoveParts270==='function'&&districtsBase288.housingOfferDetails41){
+ const k0=familyMoveLabels270['Снять и переехать'];
+ familyMoveLabels270['Снять и переехать']=()=>rentMate288?rentMate288.id:(typeof k0==='function'?k0():k0);
+ const parts0=familyMoveParts270;
+ familyMoveParts270=function(kind='',...rest){
+  const parts=parts0.call(this,kind,...rest);
+  if(rentMate288&&kind===rentMate288.id&&!parts.some(x=>/^Переезжаете вдвоём/.test(x)))parts.unshift('Переезжаете вдвоём: '+rentMate288.name+'.');
+  return parts;
+ };
+ housingOfferDetails41=function(q,...rest){
+  const prev=rentMate288;
+  rentMate288=q?.operation==='rent'?rentMate288Of(q):null;
+  try{return districtsBase288.housingOfferDetails41.call(this,q,...rest);}finally{rentMate288=prev;}
  };
 }
 

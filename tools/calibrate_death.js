@@ -100,13 +100,13 @@ const CREATIVE = `(()=>{if(s.dead||s.age<18||typeof creative47!=='function')retu
 // проданное открывается заново. Окно «Неделя не сходится» прогон не открывает: цель — долгая перегрузка, а не выбор
 // игрока. Деньги на открытие и на счёт дела прогон добавляет (случайные клики держат деньги у нуля) — допущение прогона.
 const WORKER = `(()=>{if(s.dead||s.age<18)return;const run=typeof forceRun276==='function'?forceRun276:f=>f();
-  const home=s.housing?.area,other=home==='center'?'suburb':'center';
+  const home=s.housing?.area,cls=typeof coarse288==='function'?coarse288(home):home,other=cls==='center'?'suburb':'center'; /* 288: «другой район» — противоположный класс района дома */
   if(s.age<65&&!s.job&&window.__wTick!==s.clock.ticks){window.__wTick=s.clock.ticks;const p=professions16.find(p=>p.id==='accountant')||professions16[0];
     s.job={title:p.title,employer:'Контора',professionId:p.id,salary:c().wage,tenure:0,format:'far',language:(country16[s.country]||[])[0],allowedCountries:[s.country],
       workplace:{country:s.country,city:residenceCity(),area:other},hours28:40,fullHours28:40,fraction28:1};s.workHours=40;s.hoursJob=s.job.title;}
   if(s.age<65&&s.job){const j=s.job,cur=s.workHours||40;
     if(cur!==40){j.salary*=40/cur;s.workHours=j.hours28=40;j.fullHours28=40;j.fraction28=1;s.hoursJob=j.title;}
-    if(j.format!=='far'||!j.workplace||j.workplace.area===home)j.format='far',j.workplace={...(j.workplace||{}),country:s.country,city:residenceCity(),area:other};}
+    if(j.format!=='far'||!j.workplace||j.workplace.area===home||j.workplace.area===cls)j.format='far',j.workplace={...(j.workplace||{}),country:s.country,city:residenceCity(),area:other};}
   if(window.__wBiz&&s.age>=30&&s.age<65&&typeof startEnterprise152==='function'){
     let b=ownedEnterprises168().find(b=>b.id===window.__wBizId);
     if(!b&&window.__wBizTick!==s.clock.ticks){window.__wBizTick=s.clock.ticks;const q=enterpriseQuote152('services','hair');s.cash+=q.fee+q.reserve+1000;

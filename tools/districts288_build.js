@@ -1,7 +1,9 @@
 // Сборка 288 «Районы, городки и деревни»: данные игры districts288-data.js из справочника docs/plans/districts
 // (districts-table.js — районы, cityGeo, школы; small-places-0212.js — городки и деревни вокруг каждого города).
 //   node tools/districts288_build.js
-// Справочник в docs не меняется; districts288-data.js руками не править — пересобрать этим скриптом.
+// districts288-data.js руками не править — пересобрать этим скриптом. Названия районов правятся в справочнике
+// (districts-table.js, 288 по проверке: настоящие районы вместо «Центр» / «Окраина» и описаний); пояснения в скобках
+// в игру не идут — сборщик их срезает и у районов, и у городков (название должно остаться единственным в городе).
 // Порядок районов и мест внутри города — как в справочнике: id в сохранениях — «Город|номер» и «Город~номер», поэтому
 // новые районы и места дописывать в конец списка города, прежние не сдвигать и не удалять.
 const fs = require('fs'), path = require('path');
@@ -14,13 +16,20 @@ for (const [k, t] of Object.entries(T.distTypes)) types[k] = { name: t.name, n: 
 
 // Город: [страна, cityGeo, районы]; район: [название, тип, цена к средней по городу, вода/горы, школы, шум, чистота, зелень,
 // красота, туристы, криминал, смешанность, уверенность].
+const clean = (name, city) => {
+  const n = String(name).replace(/\s*\([^)]*\)/g, '').trim();
+  if (!n || /^(Центр|Окраина)$/.test(n)) throw new Error('не название района: ' + city + ' · ' + name);
+  return n;
+};
+const unique = (list, city) => { const seen = new Set(); for (const n of list) { if (seen.has(n)) throw new Error('повтор названия: ' + city + ' · ' + n); seen.add(n); } };
 const cities = {};
 for (const cc of Object.keys(T.gameCities)) for (const city of T.gameCities[cc]) {
   const e = T.cityIndex[city];
   if (!e) throw new Error('нет районов: ' + city);
   const g = T.cityGeo[city];
-  const rows = e.rows.map(r => [r.name.replace(/\s*\(описательно\)/, '').trim(), r.type, r.price, r.water || '', r.schools.join(''),
+  const rows = e.rows.map(r => [clean(r.name, city), r.type, r.price, r.water || '', r.schools.join(''),
     r.noise, r.clean, r.green, r.beauty, r.tourists, r.crime, r.mixed, r.conf]);
+  unique(rows.map(r => r[0]), city);
   cities[city] = [cc, [g.sea, g.mountains, g.river ? 1 : 0, g.koppen, g.climate, g.jan, g.jul], rows];
 }
 
@@ -33,8 +42,9 @@ for (const cc of Object.keys(S)) for (const city of Object.keys(S[cc])) {
     const a = row.split('|');
     if (a.length !== 13) throw new Error('строка места: ' + row);
     if (a[2] !== city) throw new Error('место не своего города: ' + row);
-    return [a[0], a[1], +a[3], +a[4], +a[5], a[6], +a[7], +a[8], +a[9], +a[10], +a[11], a[12]];
+    return [clean(a[0], city), a[1], +a[3], +a[4], +a[5], a[6], +a[7], +a[8], +a[9], +a[10], +a[11], a[12]];
   });
+  unique(places[city].map(r => r[0]), city);
 }
 
 const sys = {};
