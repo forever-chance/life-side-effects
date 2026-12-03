@@ -105,7 +105,9 @@ async function openPage(browser, noNew) {
       for (const id of IDS) for (const age of [0, 2, 3, 5, 6, 9, 10, 12, 15, 16, 39, 40, 59, 60, 90]) {
         const e = { id: 'p' + age, name: 'Ч' + age, age, portrait33: { id } };
         const got = portraitImage34(e);
-        if (got !== `portraits34/${id}/${stageOf(age)}.webp`) out.stage.push([id, age, got]);
+        // 275.54: у za-300-1-1 «6–9» и «10–15» на вид 14 и 17 — таблица 275.49 отдаёт ей свою младшую стадию (в IDS других строк нет)
+        const row = typeof portraitAges27549 !== 'undefined' && portraitAges27549['portrait-' + id.replace(/^portrait-/, '')], st = stageOf(age), mode = row && row[st];
+        if (got !== `portraits34/${id}/${mode && mode !== 'o' ? mode : st}.webp`) out.stage.push([id, age, got]);
       }
       out.skipTables = IDS.every(id => portraitDonorSkip27538.includes(id) && portraitTeenSkip27540.includes(id));
       // у уже существующих портретов списки доноров подмены не выросли: новых среди них нет

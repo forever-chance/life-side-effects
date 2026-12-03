@@ -181,9 +181,9 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   const srcs = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
   const i = srcs.indexOf('fixes27552.js'), j = srcs.indexOf('bootstrap61.js');
   if (!BASE) {
-    check(i >= 0 && j > i && srcs.slice(i + 1, j).every(x => /^inflation294(-data)?\.js$/.test(x)), 'fixes27552.js — последним перед bootstrap61.js (с 294 за ним — только inflation294*.js)', srcs.slice(-5));
+    check(i >= 0 && j > i && srcs.slice(i + 1, j).every(f => /^(fixes275(5[3-9]|[6-9]\d)|inflation294)(-data)?\.js$/.test(f)) /* 275.53: за ним — только точечные 2755x+; 294 — inflation294*.js */, 'fixes27552.js — последним перед bootstrap61.js', srcs.slice(-6));
     check(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8').includes('"fixes27552.js"'), 'fixes27552.js — в offline-assets.json');
-    check(/^СБОРКА 275\.52/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), 'CHANGES-275.txt: раздел 275.52 сверху');
+    check(/^СБОРКА 275\.52/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8').slice(0, 30000)), 'CHANGES-275.txt: раздел 275.52 сверху' /* 275.53: над ним — 275.53 */);
   }
   check(!errorsAll.length, 'ошибок страницы нет', errorsAll.slice(0, 5));
   console.log('\n' + pass + ' ok, ' + fail + ' fail');

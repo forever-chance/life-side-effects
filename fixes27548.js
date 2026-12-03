@@ -76,6 +76,6 @@ clockView=function(...args){
 };
 // «Помощь»: строка про пробел — в подзаголовке окна (кнопки не трогаем).
 show=function(title,text,opts,...rest){
- if(s&&title==='Помощь'&&typeof text==='string'&&text.indexOf('Пробел')<0)text=(text?text+' ':'')+'Пробел — пауза и продолжение.';
+ if(s&&title==='Помощь'&&typeof text==='string'&&text.indexOf('Пробел')<0&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches) /* 275.53: на сенсорном экране пробела нет */)text=(text?text+' ':'')+'Пробел — пауза и продолжение.';
  return spaceBase27548.show.call(this,title,text,opts,...rest);
 };

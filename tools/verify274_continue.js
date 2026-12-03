@@ -863,7 +863,7 @@ function buildFamily(o = {}) {
       const ok = continueAs274(kid.id), bg = s.background;
       const keepOutcome = parentAnnualOutcome143;
       if (dad) parentAnnualOutcome143 = p => p.id === dad.id ? 'болезнь' : null;
-      try { advance(variant === 'orphan' ? 26 : 13); } finally { parentAnnualOutcome143 = keepOutcome; }
+      try { for (let i = 0; i < (variant === 'orphan' ? 26 : 13); i++) { advance(1); if (s.clock.yearDue && !s.dead) { s.pending = []; if ($('#modal').open) closeModal(); try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } } } } /* 275.53: окно в месяц дня рождения откладывает год (clock.js yearDue) — как игрок, отвечаем и год идёт; иначе исход зависел от того, выпало ли окно */ finally { parentAnnualOutcome143 = keepOutcome; }
       const e = s.log.find(e => e.title === 'Совершеннолетие');
       res[variant] = { ok, bg, age: s.age, bg18: s.background, text: e?.text || null, parents: s.people.filter(p => p.alive && ['Мать', 'Отец'].includes(p.role)).length, bad: __bad() };
     }
