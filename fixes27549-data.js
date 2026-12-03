@@ -48,7 +48,7 @@ const portraitAges27549={
  'portrait-th-101-01':{toddler:'o',child:'toddler',teen:'child'}, // «0–2» младенец; «3–5» на 9–10, «6–9» на 13, «10–15» на 16–17
  'portrait-id-103-01':{baby:'o',toddler:'baby',child:'toddler'}, // «0–2» на 5–6, «3–5» на 9–10, «6–9» на 12
  'portrait-za-101-01':{toddler:'baby',child:'toddler'},  // «3–5» на 9, «6–9» на 12
- 'portrait-f-109-01':{toddler:'baby',child:'toddler',teen:'child'}, // «10–15» почти та же, что «16–39»
+ 'portrait-f-109-01':{toddler:'baby',child:'baby',teen:'child'}, // «10–15» почти та же, что «16–39»; «3–5» срезана сверху
  'portrait-f-110-01':{baby:'o',toddler:'baby',child:'toddler'}, // «0–2» на 6–7, «3–5» на 9–10
  'portrait-id-226-2-5':{toddler:'baby',child:'toddler'}, // «3–5» в толстовке на 9–10
  'portrait-id-227-2-1':{baby:'o',toddler:'baby',child:'toddler'}, // «0–2» на 6–7
@@ -73,4 +73,4 @@ const portraitAges27549={
    растворяется мягкой маской (CSS mask-image) — без жёсткого среза, как пиксельная россыпь у нижнего края. */
 /* Доноры, у которых своя «10–15» выглядит на 17 (au-105-02 — взрослая челюсть): на 10–15 лет не берутся. */
 const portraitTeenSkip27549=['portrait-au-105-02'];
-const portraitTopCut27549=['za-164-04/mature','za-164-04/senior','za-164-04/teen','eg-164-02/mature','eg-164-02/teen','eg-164-02/senior','eg-164-07/mature','eg-164-07/senior','eg-164-07/teen','id-163-05/senior','id-163-05/mature','id-163-05/teen','3-03/adult','3-03/senior','eg-164-01/teen','eg-164-01/mature','eg-164-01/senior','1-04/adult','1-04/mature','eg-164-08/teen','eg-164-08/mature','eg-164-08/senior','in-164-10/mature','in-164-10/senior','in-164-10/teen','no-164-03/mature','no-164-03/senior','no-164-03/teen','za-164-07/mature','za-164-07/teen','za-164-01/mature','za-164-01/teen','za-164-01/senior','no-164-10/mature','no-164-10/senior','2-09/adult','in-164-07/senior','in-164-07/mature','in-102-01/mature','f-109-01/toddler'];
+const portraitTopCut27549=['za-164-04/mature','za-164-04/senior','za-164-04/teen','eg-164-02/mature','eg-164-02/teen','eg-164-02/senior','eg-164-07/mature','eg-164-07/senior','eg-164-07/teen','id-163-05/senior','id-163-05/mature','id-163-05/teen','3-03/adult','3-03/senior','eg-164-01/teen','eg-164-01/mature','eg-164-01/senior','1-04/adult','1-04/mature','eg-164-08/teen','eg-164-08/mature','eg-164-08/senior','in-164-10/mature','in-164-10/senior','in-164-10/teen','no-164-03/mature','no-164-03/senior','no-164-03/teen','za-164-07/mature','za-164-07/teen','za-164-01/mature','za-164-01/teen','za-164-01/senior','no-164-10/mature','no-164-10/senior','2-09/adult','in-164-07/senior','in-164-07/mature','in-102-01/mature','f-109-01/toddler','za-164-05/teen'];

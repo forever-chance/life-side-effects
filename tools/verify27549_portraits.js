@@ -193,7 +193,8 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       fs.mkdirSync(SHOTS, { recursive: true });
       await pg.waitForTimeout(250);
       await pg.screenshot({ path: path.join(SHOTS, `daughter-eg-164-07-11-modal-${tag}-${TAG}.png`) });
-      await pg.evaluate(() => closeModal());
+      await pg.evaluate(id => { closeModal(); let box = document.getElementById('box27549'); if (!box) { box = document.createElement('div'); box.id = 'box27549'; box.className = 'people-list'; document.getElementById('app').prepend(box); } box.innerHTML = npcCard(s.people.find(x => x.id === id)); box.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); box.scrollIntoView(); }, id);
+      await pg.waitForFunction(() => [...document.querySelectorAll('#box27549 img')].every(i => i.complete));
       const el = await pg.$('#box27549');
       await el.screenshot({ path: path.join(SHOTS, `daughter-eg-164-07-11-list-${tag}-${TAG}.png`) });
     } else await pg.evaluate(() => closeModal());
