@@ -8,6 +8,8 @@
 //   node tools/prof290_gates.js [файл.json]     — снимок (по умолчанию печатает сводку; с файлом — пишет снимок)
 //   BASE=1 — без prof290-data.js и prof290.js (и с файлами выпуска до 290 из git: REF290, по умолчанию 4d95e7c — выпуск с 286 и 287)
 //   NOSPEC=1 — без героев по специальности (быстрее)
+//   V295=1 — ещё герои сборки 295: новый диплом (v295:<специальность>|<ступень>) и пройденный курс (course:<профессия>);
+//            у них — только ворота диплома и курса (экзамен на допуск после нового диплома стенд не сдаёт)
 // Снимок «до» шага 2 — docs/prof290/gates-before.json (этой сборкой). Шаг 2 сравнивает с ним свой снимок.
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
@@ -58,7 +60,8 @@ async function born(pg, cc = 'nl', seed = 2900) {
 }
 
 // Снимок в странице: { countries, professions, heroes: { 'field|level' | 'none' | 'spec:id|level': { all: [...], some: { id: [cc] } } } }.
-function snapshotInPage(withSpecs) {
+function snapshotInPage(withSpecs, withV295) {
+  if (withSpecs && typeof withSpecs === 'object') { withV295 = withSpecs.withV295; withSpecs = withSpecs.withSpecs; }
   const keep = { country: s.country, citizenship: s.citizenship, citizenships: s.citizenships, age: s.age, skill: s.skill };
   const x = path16(), keepX = { diplomas: x.diplomas, licenses: x.licenses, languages: x.languages, skills: x.experience.skills, from: x.licenseFrom2756 };
   const ccs = Object.keys(countries), profs = professions16.map(p => p.id), fields = Object.keys(fields16);
@@ -70,22 +73,32 @@ function snapshotInPage(withSpecs) {
     for (const p of programs16) { const id = specialty290(p); if (!id) continue; const k = id + '|' + p.level; if (!first.has(k)) first.set(k, p); }
     for (const [k, p] of [...first].sort((a, b) => a[0].localeCompare(b[0]))) if (p.level !== 'certificate') heroes.push(['spec:' + k, { field: p.field, level: p.level, program46: p.id }]);
   }
+  // 295: герои с новым дипломом (v295:<специальность>|<ступень>) и с пройденным курсом (course:<профессия>). У них
+  // считаются только ворота диплома и курса — без допуска (после нового диплома допуск — экзамен, его в стенде нет).
+  if (withV295 && typeof prof295Data !== 'undefined' && typeof graduates290 === 'function') {
+    const L = { C: 'vocational', B: 'bachelor', M: 'master', P: 'phd' };
+    for (const [id, sp] of Object.entries(prof290Data.specs)) { if (!graduates290(id).length) continue; for (const ch of String(sp.l || '')) if (L[ch]) heroes.push(['v295:' + id + '|' + L[ch], { field: sp.f, level: L[ch], v295: 1, spec295: id }]); }
+    for (const id of profs) { const p = profession16(id); if (p && p.required && Object.keys(countries).some(cc => typeof entry295 === 'function' && entry295(id, cc)?.course)) heroes.push(['course:' + id, null, id]); }
+  }
   const out = { countries: ccs, professions: profs, heroes: {} };
   try {
     s.age = 30; s.skill = 100;
     x.languages = Object.fromEntries(Object.keys(lang16).map(k => [k, 6]));
     x.experience.skills = Object.fromEntries(fields.map(f => [f, 100]));
-    for (const [key, d] of heroes) {
+    for (const [key, d, course] of heroes) {
       const open = new Map(profs.map(id => [id, []]));
+      const fresh = key.startsWith('v295:') || key.startsWith('course:');
+      x.courses295 = course ? [course] : [];
       for (const cc of ccs) {
         s.country = cc; s.citizenship = cc; s.citizenships = [cc];
-        x.diplomas = d ? [{ id: 'gate290', field: d.field, level: d.level, country: cc, year: s.year, title: 'Стенд', university: 'Стенд', program46: d.program46 || null, grade: 80, quality: 80, employment: 80 }] : [];
+        x.diplomas = d ? [{ id: 'gate290', field: d.field, level: d.level, country: cc, year: s.year, title: 'Стенд', university: 'Стенд', program46: d.program46 || null, grade: 80, quality: 80, employment: 80, ...(d.v295 ? { v295: 1, spec295: d.spec295 } : {}) }] : [];
         x.licenses = []; x.licenseFrom2756 = {};
         const city = cities[cc][0], lang = country16[cc][0];
         for (const id of profs) {
           const v = { id: 'gate290-' + id, profession: id, title: id, country: cc, city, area: 'center', format: 'near', language: lang, allowedCountries: [cc], salary: 1, expires: s.clock.ticks + 6 };
           let r; try { r = jobEligibility16(v); } catch (e) { r = { why: ['ошибка: ' + e.message] }; }
-          if (!r.why.length) open.get(id).push(cc);
+          const why = fresh && typeof licenseWhy2756 !== 'undefined' ? r.why.filter(w => w !== licenseWhy2756) : r.why;
+          if (!why.length) open.get(id).push(cc);
         }
       }
       const all = [], some = {};
@@ -93,12 +106,12 @@ function snapshotInPage(withSpecs) {
       out.heroes[key] = { all, some };
     }
   } finally {
-    Object.assign(s, keep); x.diplomas = keepX.diplomas; x.licenses = keepX.licenses; x.languages = keepX.languages; x.experience.skills = keepX.skills; x.licenseFrom2756 = keepX.from;
+    delete x.courses295; Object.assign(s, keep); x.diplomas = keepX.diplomas; x.licenses = keepX.licenses; x.languages = keepX.languages; x.experience.skills = keepX.skills; x.licenseFrom2756 = keepX.from;
   }
   return out;
 }
 
-async function snapshot(pg, withSpecs = true) { return pg.evaluate(snapshotInPage, withSpecs); }
+async function snapshot(pg, withSpecs = true, withV295 = false) { return pg.evaluate(snapshotInPage, { withSpecs, withV295 }); }
 
 // Разница двух снимков: { hero: { opened: [id/cc…], closed: […] } }.
 function diff(a, b) {
@@ -130,13 +143,13 @@ if (require.main === module) {
       const o = await openGame(browser, { base: process.env.BASE === '1' });
       await born(o.pg, 'nl');
       const t0 = Date.now();
-      const snap = await snapshot(o.pg, process.env.NOSPEC !== '1');
+      const snap = await snapshot(o.pg, process.env.NOSPEC !== '1', process.env.V295 === '1');
       snap.build = process.env.BASE === '1' ? 'до 290' : '290';
       const file = process.argv[2];
       if (file) fs.writeFileSync(path.resolve(file), toFile(snap));
       const heroes = Object.keys(snap.heroes).length;
       console.log('героев ' + heroes + ', стран ' + snap.countries.length + ', профессий ' + snap.professions.length + ', ' + Math.round((Date.now() - t0) / 1000) + ' с' + (file ? ' → ' + file : ''));
-      for (const [k, h] of Object.entries(snap.heroes)) if (!k.startsWith('spec:')) console.log(k.padEnd(24) + ' везде ' + String(h.all.length).padStart(3) + (Object.keys(h.some).length ? ' · не везде: ' + Object.entries(h.some).map(([id, l]) => id + ' (' + l.length + ')').join(', ') : ''));
+      for (const [k, h] of Object.entries(snap.heroes)) if (!k.startsWith('spec:') && (!k.includes(':') || process.env.V295 === '1')) console.log(k.padEnd(24) + ' везде ' + String(h.all.length).padStart(3) + (Object.keys(h.some).length ? ' · не везде: ' + Object.entries(h.some).map(([id, l]) => id + ' (' + l.length + ')').join(', ') : ''));
       if (o.errors.length) { console.log('ошибки страницы: ' + o.errors.slice(0, 5).join(' | ')); process.exitCode = 1; }
     } finally { await browser.close(); }
   })().catch(e => { console.error(e); process.exit(1); });
