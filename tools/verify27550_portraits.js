@@ -1,8 +1,8 @@
-// Проверки сборки 275.50 (fixes27550-data.js, fixes27550.js): три новых портрета серии 300 (листы владелицы 03.12).
+// Проверки сборки 275.50 (fixes27550-data.js, fixes27550.js): шесть новых портретов серии 300 (листы владелицы 03.12).
 //   node tools/verify27550_portraits.js        BASE=1 — без fixes27550*.js (видно, что ловит прежнее поведение: портретов нет)
 // Что проверяется:
-// • файлы: 4 × 7 стадий в portraits34/<id>/, fixes27550-data.js и fixes27550.js, строки в offline-assets.json (одна строка, по алфавиту), кэш offline-worker.js;
-// • каталог: три записи полные (portraitComplete34), пол/тон/стиль/волосы допустимые, все 28 картинок грузится, прозрачный фон,
+// • файлы: 6 × 7 стадий в portraits34/<id>/, fixes27550-data.js и fixes27550.js, строки в offline-assets.json (одна строка, по алфавиту), кэш offline-worker.js;
+// • каталог: шесть записей полные (portraitComplete34), пол/тон/стиль/волосы допустимые, все 42 картинки грузится, прозрачный фон,
 //   по краям кадра полностью прозрачные пиксели (ни верх головы, ни соседняя ячейка не обрезаны), id не повторяются;
 // • стадии по возрасту: у каждого из трёх ровно своя стадия на 0, 2, 3, 5, 6, 9, 10, 15, 16, 39, 40, 59, 60, 90; ребёнку до 16 никогда не отдаётся «16–39» и старше;
 //   новые портреты не доноры подмены 'o' (portraitDonorSkip27538, portraitTeenSkip27540): у прежних портретов серий 162–164 картинки детства те же;
@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
-const IDS = ['portrait-za-300-1-1', 'portrait-eg-300-1-2', 'portrait-nl-300-1-3', 'portrait-no-300-1-4'];
+const IDS = ['portrait-za-300-1-1', 'portrait-eg-300-1-2', 'portrait-nl-300-1-3', 'portrait-no-300-1-4', 'portrait-fr-300-1-5', 'portrait-tr-300-1-6'];
 const STAGES = ['baby', 'toddler', 'child', 'teen', 'adult', 'mature', 'senior'];
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
@@ -57,9 +57,9 @@ async function openPage(browser, noNew) {
   // файлы
   const files = IDS.flatMap(id => STAGES.map(st => `portraits34/${id}/${st}.webp`));
   if (!BASE) {
-    check('28 файлов портретов на месте', files.every(f => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 5000), files.filter(f => !fs.existsSync(path.join(ROOT, f))));
+    check('42 файла портретов на месте', files.every(f => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 5000), files.filter(f => !fs.existsSync(path.join(ROOT, f))));
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
-    check('offline-assets.json: 28 картинок и оба скрипта, одна строка, по алфавиту, без пробелов',
+    check('offline-assets.json: 42 картинки и оба скрипта, одна строка, по алфавиту, без пробелов',
       files.every(f => list.includes(f)) && list.includes('fixes27550.js') && list.includes('fixes27550-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()));
     const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
     check('кэш life-offline не ниже 287.4', !!m && ver(m[1]) >= ver('287.4'), m && m[1]);
@@ -67,7 +67,7 @@ async function openPage(browser, noNew) {
     const idx = INDEX;
     check('index.html: data после portrait-art237.js и до portraits33.js, fixes27550.js после fixes27540.js',
       idx.indexOf('portrait-art237.js') < idx.indexOf('fixes27550-data.js') && idx.indexOf('fixes27550-data.js') < idx.indexOf('portraits33.js') && idx.indexOf('fixes27540.js') < idx.indexOf('fixes27550.js'));
-    check('CLAUDE.md и CHANGES-275.txt: 275.50', /275\.50/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.50/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
+    check('CLAUDE.md и CHANGES-275.txt: 275.50 и 275.51', /275\.51/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.51/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
   }
 
   // «старое сохранение»: жизнь без новых файлов, у людей портреты назначены
@@ -136,14 +136,14 @@ async function openPage(browser, noNew) {
   if (BASE) {
     check('BASE: новых портретов в каталоге нет', t.present.every(x => !x), t.present);
   } else {
-    check('четыре записи в каталоге', t.present.every(Boolean), t.present);
+    check('шесть записей в каталоге', t.present.every(Boolean), t.present);
     check('id каталога не повторяются', t.dupes === 0, t.dupes);
     check('записи полные: поля, пути стадий, происхождение', !(t.bad || []).length, t.bad);
-    check('картинка по возрасту — своя стадия (4 портрета × 15 возрастов)', !(t.stage || []).length, t.stage);
+    check('картинка по возрасту — своя стадия (6 портретов × 15 возрастов)', !(t.stage || []).length, t.stage);
     check('новые портреты в portraitDonorSkip27538 и portraitTeenSkip27540, ни у одного прежнего портрета они не доноры (картинки детства старых людей прежние)', t.skipTables === true && !t.newDonors.length, [t.skipTables, t.newDonors]);
     check('ребёнку до 16 никогда «16–39» и старше (весь каталог)', t.kidAdult === 0, t.kidAdult);
     check('старое сохранение: портреты людей не изменились', Array.isArray(t.changed) && !t.changed.length && t.oldKept === true && t.meSame === true, [t.changed, t.oldKept, t.meSame]);
-    check('новые люди получают все четыре новых портрета, по полу', Array.isArray(t.got) && t.got.every(n => n > 0) && !t.genderBad, [t.got, t.genderBad]);
+    check('новые люди получают все шесть новых портретов, по полу', Array.isArray(t.got) && t.got.every(n => n > 0) && !t.genderBad, [t.got, t.genderBad]);
     check('без ошибок в проверке (и без случайных чисел игры)', !t.err, t.err);
 
     // картинки грузятся, фон прозрачный, края кадра чистые
@@ -161,7 +161,7 @@ async function openPage(browser, noNew) {
       }
       return out;
     }, files);
-    check('28 картинок грузится, размеры 200–500 пикселей', img.every(r => r.length === 5 && r[1] >= 200 && r[1] <= 500 && r[2] >= 280 && r[2] <= 500), img.filter(r => r.length !== 5 || r[1] < 200 || r[1] > 500 || r[2] < 280 || r[2] > 500));
+    check('42 картинки грузится, размеры 200–500 пикселей', img.every(r => r.length === 5 && r[1] >= 200 && r[1] <= 500 && r[2] >= 280 && r[2] <= 500), img.filter(r => r.length !== 5 || r[1] < 200 || r[1] > 500 || r[2] < 280 || r[2] > 500));
     check('края кадра прозрачные (верх головы и соседняя ячейка не обрезаны)', img.every(r => r[3] === 0), img.filter(r => r[3] !== 0));
     check('фон прозрачный (не меньше 12% кадра)', img.every(r => r[4] >= 12), img.filter(r => r[4] < 12));
   }
