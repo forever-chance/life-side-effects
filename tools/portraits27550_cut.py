@@ -20,7 +20,10 @@ SHEETS = {  # лист -> id портрета (серия 300, ряд 1, кол�
     'curly-man-ages.webp': 'portrait-eg-300-1-2',
     'blonde-ages.webp': 'portrait-nl-300-1-3',
     'sailor-ages.webp': 'portrait-no-300-1-4',
+    'glasses-ages.webp': 'portrait-fr-300-1-5',  # 275.51
+    'mustache-ages.webp': 'portrait-tr-300-1-6',
 }
+TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
 TOP = ['baby', 'toddler', 'child', 'teen']
 BOT = ['adult', 'mature', 'senior']
 PAPER = 246      # чистая бумага листа
@@ -30,15 +33,23 @@ PAD = 6
 MAXH = 480
 
 
-def gaps(ink_cols, n):
+def gaps(ink_cols, n, tol=0):
     runs, s = [], None
     for x, v in enumerate(ink_cols):
-        if v == 0 and s is None:
+        if v <= tol and s is None:
             s = x
-        if v != 0 and s is not None:
+        if v > tol and s is not None:
             runs.append((s, x - 1))
             s = None
     inner = [r for r in runs if r[0] > 0 and r[1] < len(ink_cols) - 1]
+    if len(inner) < n - 1 and tol < 40:  # 275.51: на листе пятого портрета промежутки пересекают бледные палочки-«мусор» — терпим до 10, потом до 40 пикселей в столбце
+        return gaps(ink_cols, n, 10 if tol == 0 else 40)
+    if tol:  # в режиме терпимости ищем по одному промежутку около каждой границы (±12% ширины от равной доли), чтобы не ловить пустоты у краёв
+        W, best = len(ink_cols), []
+        for k in range(1, n):
+            c = [r for r in inner if abs((r[0] + r[1]) / 2 - k * W / n) <= 0.12 * W]
+            best.append(max(c, key=lambda r: r[1] - r[0]))
+        return [(a + b) // 2 for a, b in best]
     inner.sort(key=lambda r: r[0] - r[1])  # шире - раньше
     best = sorted(inner[:n - 1])
     return [(a + b) // 2 for a, b in best]
@@ -80,12 +91,36 @@ def main():
         ink = rgb.min(axis=2) < 235
         rows = ink.sum(axis=1)
         ys = [y for y in range(430, 560) if rows[y] == 0]
-        cut_y = (ys[0] + ys[-1]) // 2
-        for y0, y1, stages in ((0, cut_y, TOP), (cut_y, rgb.shape[0], BOT)):
-            cuts = [0] + gaps(ink[y0:y1].sum(axis=0), len(stages)) + [rgb.shape[1]]
+        cut_y = (ys[0] + ys[-1]) // 2 if ys else min(range(430, 560), key=lambda y: rows[y])  # 275.51: у пятого листа пустой строки нет (пряди старика заходят под плечи подростка) — берём строку с наименьшим числом пикселей
+        img_top = img_bot = rgb
+        lo, hi = cut_y, cut_y
+        if sheet in TOLERANT:
+            # 275.51: ряды у этого листа перекрываются по высоте (плечи подростка и пряди старика): связные куски штрихов относим к ряду по своему центру,
+            # чужой ряд закрашиваем бумагой и режем с запасом в 70 px через границу, чтобы не срезать плечи и пряди по прямой
+            lab, k = ndimage.label(ndimage.binary_dilation(ink, iterations=2))
+            cy = ndimage.center_of_mass(np.ones_like(lab), lab, range(1, k + 1))
+            is_top = np.array([False] + [c[0] < cut_y for c in cy])
+            top_mask = is_top[lab] & (lab > 0)
+            bot_mask = ~is_top[lab] & (lab > 0)
+            img_top, img_bot = rgb.copy(), rgb.copy()
+            img_top[bot_mask] = 255
+            img_bot[top_mask] = 255
+            lo, hi = cut_y + 70, cut_y - 70
+        for img, y0, y1, stages in ((img_top, 0, lo, TOP), (img_bot, hi, rgb.shape[0], BOT)):
+            ink = img.min(axis=2) < 235
+            rgb_ = img
+            cuts = [0] + gaps(ink[y0:y1].sum(axis=0), len(stages), 10 if sheet in TOLERANT else 0) + [rgb.shape[1]]
             for i, st in enumerate(stages):
-                sub = rgb[y0:y1, cuts[i]:cuts[i + 1]]
+                sub = rgb_[y0:y1, cuts[i]:cuts[i + 1]]
                 rgba = cutout(sub)
+                if sheet in TOLERANT:  # 275.51: пряди соседней фигуры, пересекающие вертикальную границу ячейки, — небольшие куски у левого/правого края стираем
+                    lab, k = ndimage.label(rgba[:, :, 3] > 10, structure=np.ones((3, 3)))
+                    side = set(np.unique(np.concatenate([lab[:, 0], lab[:, -1]]))) - {0}
+                    for c in side:
+                        if (lab == c).sum() < 900:
+                            rgba[lab == c] = 0
+                    rgba[:, :2] = 0  # и последние два столбца: прядь самой фигуры, срезанная границей ячейки, не должна доходить до края картинки
+                    rgba[:, -2:] = 0
                 ys_, xs_ = np.where(rgba[:, :, 3] > 10)
                 y_a, y_b = max(0, ys_.min() - PAD), min(rgba.shape[0], ys_.max() + PAD + 1)
                 x_a, x_b = max(0, xs_.min() - PAD), min(rgba.shape[1], xs_.max() + PAD + 1)
