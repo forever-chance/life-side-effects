@@ -73,7 +73,7 @@ CLAUDE.md (пункт «Рецензии, продление и возвраще
 разгромно 27%; рецензий 1 — 17%, 2 — 67%, 3 — 16%.
 
 ТЕСТЫ
-verify2861_reviews 44/44 (BASE=1 — 6 ok, 34 FAIL: ловит старое поведение); verify286_theatre 47/47, verify27528_theatre
+verify2861_reviews 51/51 после исправлений по проверке (до них 44/44; BASE=1 — ловит старое поведение); verify286_theatre 47/47, verify27528_theatre
 47/47, verify272_business 97/97, verify277c_manager 44/44, verify277a_records 30/30, text_audit — «ты» 0, «имя после
 предлога» 0, «род NPC» 0. Полный набор (docs/handoff/release-suite.sh + verify28*): 101 прогон, rc=0 у всех, кроме
 шести случайных (verify270_family, verify27510_fixes, verify27511_names, verify27525_housing, verify275_saves,

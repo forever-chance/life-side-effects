@@ -308,7 +308,7 @@ async function helpers(pg) {
       out.back = z ? { prem: z.prem - s.clock.ticks, charged: cash2 - b.cash === bcost, share: +(bcost / full).toFixed(2), back: !!z.back2861, fill: fill286(b, z) } : null;
       const t1 = s.clock.ticks;
       out.backFresh = z ? [0, 1, 2, 6, 12].map(k => +fresh286(b, z, t1 + k).toFixed(4)) : null;
-      out.backFill = z ? [1, 2, 3].map(k => fill286(b, z, t1 + k)) : null;
+      out.backFill = z ? [2, 3].map(k => fill286(b, z, t1 + k)) : null; // премьера возвращения — t1+1
       const n = s.log.length;
       T.month(b, 3);
       const recs = s.log.slice(0, s.log.length - n);
@@ -331,7 +331,7 @@ async function helpers(pg) {
       const need = backCost2861(b, backList2861(b, st3)[0]);
       b.cash = 100; s.cash = 1e9;
       repertoireMenu286(b.id);
-      const fix = [...document.querySelectorAll('#modal button')].find(e => /^Вложить деньги в дело/.test(e.textContent.trim()));
+      const fix = [...document.querySelectorAll('#modal button.fix273')].find(e => /Вложить деньги в дело/.test(e.textContent));
       out.dep = { fix: !!fix, main: T.main().some(l => l.startsWith('Вернуть в афишу')) };
       fix?.click();
       out.dep.cash = b.cash; out.dep.need = need; out.dep.kind = card273?.kind;
