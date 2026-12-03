@@ -93,6 +93,9 @@ async function life(pg, country) {
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     T.clean(); s.age = 35; s.cash = 1e9; s.skill = 60; s.illness = null;
+    /* 294: сценарий цен — по закреплённому зерну: имя героя (из него зерно s.inf294.seed) от прогона к прогону разное, и
+       сравнение двух страниц (3б) шло бы по двум разным сценариям; с одним зерном тест гоняется с индексом */
+    if (s.inf294) s.inf294.seed = '272';
   });
 }
 const has = (r, k) => r && typeof r === 'object' && k in r;
@@ -462,7 +465,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
       // Продуктовый на неудачном месте с дорогой арендой — в минусе с первых месяцев: предупреждения по-настоящему,
       // через расчёт месяца.
       const b = T.open('shop', 'grocery', 'Тихая гавань', 0);
-      b.fit263 = .9; b.rentFactor159 = 1.6; b.cash = 60000;
+      b.fit263 = .9; b.rentFactor159 = 1.6; b.cash = 60000 * (typeof idx294 === 'function' ? idx294(s.country, 'p') : 1); /* 294: запас — в деньгах года игры */
       const seen = [];
       for (let m = 0; m < 40 && b.status === 'active'; m++) {
         T.month([b], 1);
