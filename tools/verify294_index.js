@@ -2,9 +2,14 @@
 //   node tools/verify294_index.js        SEEDS=1000 (по умолчанию)
 // 1. 2022–2025 — по таблице (nl/de 2022 = 10,0/6,9; накопленное к 2026 — как в data-inflation.md §2.5).
 // 2. Сценарий детерминирован по зерну, Math.random не тратится; разные зёрна — разные сценарии.
-// 3. 1000 зёрен × 25 стран × 2022–2140: π в [−2; 80], всё конечное и > 0; сценарий (2026–2130, без уже случившегося
+// 3. 1000 зёрен × 25 стран × 2022–2140: π в [−1; 80], всё конечное и > 0; сценарий (2026–2130, без уже случившегося
 //    2022–25: у tr это ×5,7): медиана P(2130)/P(2026) ≤ 300 у любой страны и ≤ 20 у стран ОЭСР; жёсткая граница на
-//    каждом зерне при разбросе σ недостижима — 99-й процентиль ≤ 80 / ≤ 2000.
+//    каждом зерне при разбросе σ недостижима — 99-й процентиль ≤ 80 / ≤ 2000. От 2022 медиана печатается (у tr ×600 —
+//    честно: ×5,7 уже случилось в 2022–25), граница — ≤ 1000.
+// 3а. После проверки 294 (2038–2090, жизнь героя с 18 до 70): зарплата к ценам W/P — медиана ×1,4…1,8 у стран с
+//    реальным ростом ≥ 1% (не ×3–7, как при вечном росте cn/pl/in/ru), ниже — у стран с ростом < 1%; вклад после налога
+//    в реальном выражении — медиана ≤ ×1,25 (не ×2–3, как при вечном спреде br/mx); годы дефляции — ≤ 20%, записи
+//    «Цены за год снизились» (π ≤ −1%) — в среднем ≤ 6 за 52 года.
 // 4. Якорь: индекс до года якоря — 1, в год якоря — 1, дальше — отношение уровней; ставка вклада ≥ 0, 2022–2025 — таблица.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -28,7 +33,7 @@ function sandbox() {
   ctx.s = null;
   vm.createContext(ctx);
   const code = ['inflation294-data.js', 'inflation294.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n') +
-    '\n;globalThis.__api={series294,rawP294,rawW294,rawFX294,idx294,fx294,eur294,dep294,penIdx294,piLast294,shocks294,inflation294Data,inflation294Scenario,u294};';
+    '\n;globalThis.__api={series294,rawP294,rawW294,rawFX294,idx294,fx294,eur294,dep294,penIdx294,piLast294,shocks294,inflation294Data,inflation294Scenario,inflation294Record,u294};';
   vm.runInContext(code, ctx);
   return ctx;
 }
@@ -50,25 +55,53 @@ check(a1 === a3 && a1 !== a2, 'сценарий детерминирован п�
 check(!ctx.rnd, 'Math.random не тратится', ctx.rnd);
 // 3. 1000 зёрен.
 const SEEDS = +(process.env.SEEDS || 1000), last = A.inflation294Scenario.last;
-const ratio = Object.fromEntries(CC.map(cc => [cc, []])), bad3 = [];
+const ratio = Object.fromEntries(CC.map(cc => [cc, []])), from22 = Object.fromEntries(CC.map(cc => [cc, []])), bad3 = [];
 for (let k = 0; k < SEEDS; k++) {
   const seed = 'seed' + k;
   for (const cc of CC) {
     const S = A.series294(seed, cc);
     for (let i = 0; i < S.pi.length - 1; i++) {
-      const p = S.pi[i], ok = Number.isFinite(p) && p >= -2 - 1e-9 && p <= 80 + 1e-9 && S.P[i] > 0 && S.W[i] > 0 && S.F[i] > 0 && Number.isFinite(S.P[i] * S.W[i] * S.F[i] * S.I[i]);
+      const p = S.pi[i], ok = Number.isFinite(p) && p >= A.inflation294Scenario.min - 1e-9 && p <= 80 + 1e-9 && S.P[i] > 0 && S.W[i] > 0 && S.F[i] > 0 && Number.isFinite(S.P[i] * S.W[i] * S.F[i] * S.I[i]);
       if (!ok && bad3.length < 10) bad3.push(cc + ' ' + seed + ' ' + (2022 + i) + ' π=' + p);
     }
     ratio[cc].push(S.P[2130 - 2022] / S.P[2026 - 2022]);
+    from22[cc].push(S.P[2130 - 2022]);
   }
 }
-check(!bad3.length, SEEDS + ' зёрен × 25 стран × 2022–' + last + ': π в [−2; 80], уровни конечные и > 0', bad3);
+check(!bad3.length, SEEDS + ' зёрен × 25 стран × 2022–' + last + ': π в [−1; 80], уровни конечные и > 0', bad3);
 const q = (arr, p) => { const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
 const rows = CC.map(cc => [cc, q(ratio[cc], .5), q(ratio[cc], .99)]);
 console.log('     P(2130)/P(2026): медиана / 99%: ' + rows.map(([cc, m, p]) => cc + ' ' + m.toFixed(1) + '/' + p.toFixed(0)).join(', '));
 check(rows.every(([cc, m]) => m <= 300), 'сценарий: медиана P(2130)/P(2026) ≤ 300 у всех стран', rows.filter(r => r[1] > 300));
 check(rows.filter(([cc]) => OECD.includes(cc)).every(([cc, m]) => m <= 20), 'сценарий: медиана P(2130)/P(2026) ≤ 20 у стран ОЭСР', rows.filter(r => OECD.includes(r[0]) && r[1] > 20));
 check(rows.every(([cc, m, p]) => p <= (OECD.includes(cc) ? 80 : 2000)), 'сценарий, 99-й процентиль: ОЭСР ≤ 80, остальные ≤ 2000 (без «миллиардов»)', rows.filter(([cc, m, p]) => p > (OECD.includes(cc) ? 80 : 2000)));
+const rows22 = CC.map(cc => [cc, q(from22[cc], .5)]);
+console.log('     P(2130)/P(2022), медиана: ' + rows22.map(([cc, m]) => cc + ' ' + m.toFixed(0)).join(', '));
+check(rows22.every(([cc, m]) => m <= 1000), 'от 2022 (с уже случившимся 2022–25): медиана P(2130)/P(2022) ≤ 1000 у всех стран', rows22.filter(r => r[1] > 1000));
+// 3а. Жизнь героя 2038–2090: зарплата к ценам, вклад, дефляция.
+{
+  const D = A.inflation294Data, yi = Y => Y - 2022, N3 = Math.min(SEEDS, 400), res = [];
+  for (const cc of CC) {
+    const wp = [], dm = [], tax = .25; let neg = 0, rec = 0;
+    for (let k = 0; k < N3; k++) {
+      const seed = 'seed' + k, S = A.series294(seed, cc);
+      ctx.s = { year: 2040, country: cc, clock: { ticks: 0, month: 0 }, inf294: { v: 1, seed, a: 2022, dep: true } };
+      wp.push(S.W[yi(2090)] / S.P[yi(2090)] / (S.W[yi(2038)] / S.P[yi(2038)]));
+      let f = 1;
+      for (let Y = 2038; Y < 2090; Y++) {
+        const pi = S.pi[yi(Y)], g = Math.pow(1 + A.dep294(cc, Y) / 1200, 12) - 1;
+        f *= (1 + g * (1 - tax)) / (1 + pi / 100); if (pi < 0) neg++; if (pi <= A.inflation294Record.drop + 1e-9) rec++;
+      }
+      dm.push(f);
+    }
+    res.push({ cc, wr: D[cc].wr, wp: q(wp, .5), dep: q(dm, .5), neg: neg / N3 / 52, rec: rec / N3 });
+  }
+  ctx.s = null;
+  console.log('     2038–2090, медианы: ' + res.map(r => r.cc + ' W/P×' + r.wp.toFixed(2) + ' вклад×' + r.dep.toFixed(2) + ' дефл.' + Math.round(r.neg * 100) + '%/' + r.rec.toFixed(1)).join(', '));
+  check(res.every(r => r.wr >= 1 ? r.wp >= 1.4 && r.wp <= 1.8 : r.wp <= 1.6), 'зарплата к ценам за жизнь: ×1,4…1,8 у стран с реальным ростом ≥ 1%, у остальных ≤ ×1,6', res.filter(r => r.wr >= 1 ? r.wp < 1.4 || r.wp > 1.8 : r.wp > 1.6).map(r => [r.cc, r.wp]));
+  check(res.every(r => r.dep <= 1.25), 'вклад за жизнь после налога в ценах: медиана ≤ ×1,25 (спред выше 1 п.п. сходится к 1)', res.filter(r => r.dep > 1.25).map(r => [r.cc, r.dep]));
+  check(res.every(r => r.neg <= .2 && r.rec <= 6), 'дефляция: ≤ 20% лет, записей «снизились» (π ≤ −1%) в среднем ≤ 6 за 52 года', res.filter(r => r.neg > .2 || r.rec > 6).map(r => [r.cc, r.neg, r.rec]));
+}
 // Шоки: есть, редки, у tr/eg чаще.
 let shN = { tr: 0, de: 0 };
 for (let k = 0; k < 200; k++) for (const cc of ['tr', 'de']) shN[cc] += A.shocks294(cc, null, 'seed' + k).length;

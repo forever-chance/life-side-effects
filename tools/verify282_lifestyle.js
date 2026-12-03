@@ -13,6 +13,9 @@
 // • Банк и «по карману» не видят образ жизни. Настроение «С размахом» — плюс, «Скромно» — без штрафа.
 // • 24 месяца без NaN: без дохода, с минусом на счёте, на пенсии, после смерти.
 // • Экран: кнопка «Образ жизни · …» в «Финансах», выбор уровня без подтверждения, телефон без горизонтальной прокрутки.
+// 294: гоняется с индексом цен (INF=off — по-прежнему можно): проценты по вкладу образ жизни и банк не видят — ожидания
+// без строки deposit294; «запас 282» — без вклада (налог с процентов в день рождения уходит после образа жизни);
+// «недоимка — образ жизни ровный» — без индекса на время части (январский шаг цен).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -25,7 +28,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
 
 async function page(browser, { country = 'us', seed = +(process.env.SEED || 282), viewport = { width: 1280, height: 900 } } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__infOff0 = !!window.__inf294Off; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.addInitScript(seed => {
     const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     Math.random = gen(seed);
@@ -248,6 +251,9 @@ function helpers() {
         // Зарплата упала втрое, на счёте почти ничего: привычка больше свободных денег — образ жизни берёт только
         // остаток, в минус не уводит (обычные расходы зарплата покрывает).
         __adult({ salary: 3, cashK: 0 }); __month(); __month(); s.job.salary = Math.round(c().wage * 1.1); s.cash = next282().reserve + c().cost / 12 * .3; out.reserve = next282().reserve;
+        /* 294: без вклада и без набежавшей за прошлые месяцы базы налога с процентов — этот налог в день рождения уходит
+           после образа жизни, как налог 266 (запас его не предвидит, CHANGES-294); здесь проверяется запас 282 */
+        if (s.inf294) { s.inf294.dep = false; const t = tax266(); t.interest294 = 0; t.interestDue294 = 0; }
         // Без случайных трат (числа от 0,5): разовый расход месяца вне бюджета прогноз не знает.
         Math.random = (r0 => () => .5 + .49 * r0())(rand);
         F = forecast27514(6); fact = []; const paid = [];
@@ -283,13 +289,14 @@ function helpers() {
       out.parents = { mode: s.housing.mode, amount: next282().amount };
       // Карьерист с партнёром: доход — своя зарплата и доля партнёра; свободные = доход − все расходы месяца.
       __adult({ salary: 3, partner: true }); { const p = currentPartner(); p.country = s.country; s.housing.occupant = p.id; delete p.bio27; family54().agreements[p.id] = householdDefault54(p); }
-      const P = plan27514(), r0 = next282(), inc = P.L.inc.reduce((n, l) => n + l.v, 0), outL = P.L.out.filter(l => l.id !== 'lifestyle').reduce((n, l) => n + l.v, 0);
+      /* 294: проценты по вкладу образ жизни не видит (не тратятся «на жизнь») — их строки в «свободных» нет */
+      const P = plan27514(), r0 = next282(), inc = P.L.inc.filter(l => l.id !== 'deposit294').reduce((n, l) => n + l.v, 0), outL = P.L.out.filter(l => l.id !== 'lifestyle').reduce((n, l) => n + l.v, 0);
       out.partner = { free: r0.free, calc: inc - outL - P.pay, partnerLine: P.L.inc.find(l => l.id === 'partner')?.v || 0, amount: r0.amount };
       // Гонорары: 12 000 за месяц — среднее за год после налога.
       __month(); const before = next282().amount; tax266().creative += c().cost; const after = next282();
       out.creative = { before, after: after.amount, irr: after.irr, want: c().cost / 12 * (1 - taxRate266()) };
       // Банк не видит образ жизни: monthlyBudget с образом жизни, canBank — как без него.
-      const b = monthlyBudget(); out.bank = { life: b.lifestyle282, free: b.free };
+      const b = monthlyBudget(); out.bank = { life: b.lifestyle282, free: b.free, dep: b.deposit294 || 0 }; /* 294: проценты банк тоже не видит (quiet282) */
       quiet282++; try { out.bank.quiet = monthlyBudget().free; } finally { quiet282--; }
       const amount = Math.round(c().wage * .3); out.bank.ok = canBank(amount, .09, 36); out.bank.need = installment(amount, .09, 36) * 1.15;
       return out;
@@ -300,7 +307,7 @@ function helpers() {
       check(r.poor.amount < Math.max(1, r.poor.free * .8) && r.jobless === 0 && r.parents.amount === 0, 'бедный — расход по свободным деньгам, без работы и у родителей без дохода — ноль', r);
       check(r.partner.partnerLine > 0 && near(r.partner.free, r.partner.calc, 1), 'партнёр: его доля — в доходе, общие расходы — целиком, без двойного счёта (' + Math.round(r.partner.free) + ')', r.partner);
       check(near(r.creative.irr, r.creative.want, 1) && r.creative.after > r.creative.before, 'гонорары — скользящее среднее после налога (' + Math.round(r.creative.irr) + ')', r.creative);
-      check(r.bank.life > 0 && near(r.bank.quiet, r.bank.free + r.bank.life, 1) && r.bank.ok === (r.bank.quiet >= r.bank.need), 'банк смотрит бюджет без образа жизни', r.bank);
+      check(r.bank.life > 0 && near(r.bank.quiet, r.bank.free + r.bank.life - r.bank.dep, 1) && r.bank.ok === (r.bank.quiet >= r.bank.need), 'банк смотрит бюджет без образа жизни', r.bank);
     }
     errorsAll.push(...errors); await ctx.close();
   }
@@ -447,11 +454,16 @@ function helpers() {
       const out = {}, rand = Math.random, calm = () => { Math.random = (r0 => () => .5 + .49 * r0())(seeded269(5151)); };
       try {
         // 1. Недоимка сразу после дня рождения: за год откладывается ≈ 1,1·недоимки, образ жизни ровный.
+        /* 294: этот год — без индекса (window.__inf294Off на время части): «образ жизни ровный» сравнивает суммы через
+           январь, а в январе цены и расходы делают шаг */
+        window.__inf294Off = true;
+        try {
         __adult({ salary: 2.5, cashK: 20 }); calm(); __month();
         s.birthMonth = s.clock.month; const A = c().cost * .2; tax266().arrears = A;
         const ar = [], am = [];
         for (let i = 0; i < 12; i++) { const n = next282(); ar.push(n.arrears); am.push(n.amount); if (i < 11) __month(); }
         out.arrears = { A, sum: ar.reduce((a, b) => a + b, 0), min: Math.min(...am), max: Math.max(...am), ar: ar.map(Math.round) };
+        } finally { window.__inf294Off = __infOff0; }
         // 3. Прогноз после дня рождения в окне: недоимка оплачена — прогноз = факт.
         __adult({ salary: 2.5, cashK: 20 }); calm(); __month();
         s.birthMonth = (s.clock.month + 2) % 12; tax266().arrears = c().cost * .2;
