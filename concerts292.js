@@ -59,11 +59,12 @@ function ageAt292(tick) { return Number.isFinite(tick) && Number.isFinite(s.cloc
 function tier292(cc, city) {
   const t = C292?.tiers?.[cc]?.[city];
   if (t) return t;
-  return (countries[cc]?.cities || [])[0] === city ? 'A' : 'C';
+  return 'C';  // город без яруса в данных — малый
 }
+function gameCities292(cc) { return typeof cities === 'object' && cities && Array.isArray(cities[cc]) ? cities[cc] : []; }
 function cities292(cc) {
   const out = [...Object.keys(C292?.tiers?.[cc] || {})];
-  for (const c of countries[cc]?.cities || []) if (!out.includes(c)) out.push(c);
+  for (const c of gameCities292(cc)) if (!out.includes(c)) out.push(c);
   return out;
 }
 function near292(a, b) { return (C292.tour.regions || []).some(r => r.includes(a) && r.includes(b)); }
@@ -240,7 +241,7 @@ function concertsMonth292(cc, city, ym) {
   }
   return out;
 }
-function cityNow292() { try { return residenceCity(); } catch (e) { return countries[s.country]?.cities?.[0] || ''; } }
+function cityNow292() { try { return residenceCity(); } catch (e) { return gameCities292(s.country)[0] || ''; } }
 function concertsNow292() { return concertsMonth292(s.country, cityNow292(), ym292()); }
 function concertById292(aid, cc, city, ym) { const a = artist292(aid); return a ? concertOf292(a, cc || s.country, city || cityNow292(), Number.isFinite(ym) ? ym : ym292()) : null; }
 
@@ -252,6 +253,12 @@ function priceRange292(list = concertsNow292()) {
   if (!list.length) return '';
   const xs = list.map(price292), lo = Math.min(...xs), hi = Math.max(...xs);
   return Math.round(lo) === Math.round(hi) ? money(lo) : 'от ' + money(lo) + ' до ' + money(hi);
+}
+// Не хватает даже на самый дешёвый билет афиши — встречу на концерт не начинают (та же сумма, что спишет startTask05,
+// и те же деньги, что проверяет оплата: expenseAvailable231).
+function ticketWhy292(list = concertsNow292()) {
+  if (!list.length || typeof expenseAvailable231 !== 'function') return '';
+  return expenseAvailable231() < Math.min(...list.map(price292)) ? 'На билет не хватает денег' : '';
 }
 
 // ---------- вкусы ----------
@@ -265,9 +272,21 @@ function genreWeights292(cc) {
 }
 // Что слушает герой: музыкальные вкусы из tastes27522 (только чтение); если их нет (сохранение до 292, или в списке
 // не выпало ни одного) — две любимые по зерну жизни и стране рождения, без «не выносит».
+// Тот же список вкусов, что даст tastes27522q (fixes27522.js), но без записи в сохранение: пока «Досье → Вкусы» или
+// E0057 его не завели, вкус героя к музыке не должен меняться, когда список появится.
+function tastesPure292() {
+  if (Array.isArray(s.tastes27522)) return s.tastes27522;
+  if (typeof tastes27522 === 'undefined' || typeof h27522 !== 'function') return [];
+  const cc = s.birthCountry || s.country, seed = s.visualSeed33 || 'x', n = 3 + Math.floor(h27522('tn|' + seed) * 4);
+  const order = tastes27522.map(x => [h27522('to|' + seed + '|' + x.id), x]).sort((a, b) => a[0] - b[0]).map(r => r[1]).slice(0, n);
+  const list = order.map(x => ({ id: x.id, like: h27522('tl|' + seed + '|' + x.id) < Math.min(.9, Math.max(.1, .5 + (x.b?.[cc] || 0))) }));
+  if (list.length && list.every(x => x.like)) list[list.length - 1].like = false;
+  else if (list.length && list.every(x => !x.like)) list[list.length - 1].like = true;
+  return list;
+}
 function heroMusic292() {
   const like = new Set(), no = new Set();
-  for (const x of Array.isArray(s.tastes27522) ? s.tastes27522 : []) {
+  for (const x of tastesPure292()) {
     const g = C292.tasteGenre[x.id]; if (!g) continue;
     (x.like ? like : no).add(g);
   }
@@ -305,12 +324,30 @@ function musicFit292(con, p) {
   if (p) { const pm = personMusic292(p), pf = personFav292(p); them = pm.like.has(con.genre) || pf.artist?.id === con.aid ? 1 : pm.no.has(con.genre) ? -1 : 0; }
   return { hero, them, sum: hero + them };
 }
-// Знает ли герой вкусы человека: доверие от 50, партнёр, родня.
+// Знает ли герой вкусы человека: доверие от 50 или это партнёр.
 function knowsMusic292(p) { return !!p && ((p.inner?.trust ?? 0) >= 50 || (typeof currentPartner === 'function' && currentPartner()?.id === p.id)); }
 
 // ---------- выбор концерта (как афиша кино 269 и выставки 277m) ----------
 const concertLabels292 = { 'Сходить на концерт': 'meet', 'Свидание на концерте': 'date' };
 const concertKinds292 = ['concert292', 'dateConcert255'];
+// Причина серой кнопки встречи на концерт (меню встреч, приглашение «Согласиться»): не хватает на самый дешёвый билет.
+if (typeof meetingWhy53 === 'function') {
+  const meetingWhyBase292 = meetingWhy53;
+  meetingWhy53 = function (p, kind, ...rest) {
+    const why = meetingWhyBase292.call(this, p, kind, ...rest);
+    try {
+      if (!concertKinds292.includes(kind) || !C292 || !Array.isArray(why)) return why;
+      const t = ticketWhy292();
+      if (!t) return why;
+      return [...why.filter(x => !/^Не хватает (на вашу часть|средств)$/.test(x)), t];
+    } catch (e) { return why; }
+  };
+}
+// «Любит: R&B» — у сокращений заглавные остаются (lc27522 строчит первую букву вкуса).
+if (typeof lc27522 === 'function') {
+  const lcBase292 = lc27522;
+  lc27522 = function (x, ...rest) { const t = String(x || ''); return /^[A-Z0-9]{1,3}([&\-\s]|$)/.test(t) ? t : lcBase292.call(this, x, ...rest); };
+}
 if (typeof meetingKinds53 === 'object' && meetingKinds53 && !meetingKinds53.concert292)
   meetingKinds53.concert292 = { name: 'Сходить на концерт', fee: C292?.ticket?.club || 0.0012, hours: 3, minAge: 14 };
 if (typeof meetScene277m === 'object' && meetScene277m) meetScene277m.concert292 = 'concert';
@@ -342,7 +379,7 @@ function concertPicker292(title, p, done) {
         label: (con.real ? '● ' : '○ ') + con.name + ' · ' + genre292(con.genre, 1), hint: concertHint292(con, p),
         disabled: typeof expenseAvailable231 === 'function' && expenseAvailable231() < price292(con), fn: () => done(choice292(con))
       })),
-      { label: 'Решить на месте', hint: 'Концерт выберете в тот день' + (list.length ? ' · билет ' + priceRange292(list) : ''), fn: () => done({ auto: 1 }) }
+      { label: 'Решить на месте', hint: ticketWhy292(list) || 'Концерт выберете в тот день' + (list.length ? ' · билет ' + priceRange292(list) : ''), disabled: !!ticketWhy292(list), fn: () => done({ auto: 1 }) }
     ]);
   } finally { window.__concertPicking292 = false; }
 }
@@ -363,13 +400,14 @@ show = function (title, text, opts = [], ...rest) {
     opts = opts.map(o => {
       if (!o || !concertLabels292[o.label] || o.disabled || o.concert292 || typeof o.fn !== 'function') return o;
       if (p === undefined) p = meetPerson292(title);
-      const range = priceRange292();
+      const range = priceRange292(), why = ticketWhy292();
+      if (why) return { ...o, concert292: true, disabled: true, hint: why };
       return { ...o, concert292: true, hint: concertHours292(o.label) + ' ч/нед. · ' + (range ? 'билет ' + range : 'концерт по выбору'), fn: () => withConcert292(o.label, p, () => o.fn()) };
     });
     // Увлечение «Музыка»: сходить на концерт одному, как «Сходить в кино» у «Кино».
     if (typeof hobbies === 'object' && hobbies?.music && title === hobbies.music[0] && opts.some(o => o?.label === hobbies.music[1]) && !opts.some(o => o?.concert292)) {
       const range = priceRange292();
-      opts = [...opts, { label: 'Сходить на концерт', concert292: true, hint: 'Концерт по выбору · 3 ч/нед.' + (range ? ' · билет ' + range : ''), fn: () => concertPicker292('Концерт', null, concertHobbyStart292) }];
+      opts = [...opts, { label: 'Сходить на концерт', concert292: true, disabled: !!ticketWhy292(), hint: ticketWhy292() || 'Концерт по выбору · 3 ч/нед.' + (range ? ' · билет ' + range : ''), fn: () => concertPicker292('Концерт', null, concertHobbyStart292) }];
     }
   }
   return concertBase292.show.call(this, title, text, opts, ...rest);
@@ -561,8 +599,10 @@ function soloFinish292(t, args) {
     tier = f > 0 ? (h292(k) < 0.5 ? 'great' : 'good') : f < 0 ? 'meh' : (h292(k) < 0.3 ? 'meh' : 'good');
     const line = f > 0 ? pick292(['Вы подпевали весь вечер и ушли с сорванным голосом.', 'Отстояли весь концерт у самой сцены — ноги гудели до утра.'], k + '|l')
       : f < 0 ? 'Музыка оказалась не совсем вашей, но выбраться из дома было приятно.'
-        : pick292(['Пришли без особых ожиданий, а ушли в хорошем настроении.', 'Стояли в середине зала и слушали, не думая ни о чём.'], k + '|l');
-    log = function (title, body, ...rest) { if (title === t.label) { log = logBase; return logBase.call(this, title, concertWhat292(con) + '. ' + line, ...rest); } return logBase.call(this, title, body, ...rest); };
+        : tier === 'meh' ? 'Стояли в середине зала и слушали, не думая ни о чём.' : 'Пришли без особых ожиданий, а ушли в хорошем настроении.';
+    // «Решить на месте» — запись всё равно называет концерт
+    const title292 = 'На концерте · ' + con.name;
+    log = function (title, body, ...rest) { if (title === t.label) { log = logBase; return logBase.call(this, title292, concertWhat292(con) + '. ' + line, ...rest); } return logBase.call(this, title, body, ...rest); };
   }
   try { return concertBase292.finishTask.call(this, t, ...args); }
   finally {
@@ -585,7 +625,7 @@ function heroItems292(kind) {
     const seen = new Map();
     for (const m of s.clubs19?.memberships || []) {
       try { if (typeof clubKind245 === 'function' && clubKind245(m) !== 'book') continue; } catch (e) { continue; }
-      for (const p of [...(m.programHistory245 || []), ...(m.program245?.work ? [{ ...m.program245, finished: s.clock.ticks }] : [])]) {
+      for (const p of [...(m.programHistory245 || []), ...(m.status === 'active' && m.program245?.work && (m.program245.progress || 0) > 0 ? [{ ...m.program245, finished: s.clock.ticks }] : [])]) {
         const id = typeof workId27515 === 'function' ? workId27515(p.work) : p.work;
         if (!id || !catalog245?.books?.some(b => b.id === id)) continue;
         const r = seen.get(id) || { id, f: p.finished, l: p.finished, n: 0, bonus: 0 };

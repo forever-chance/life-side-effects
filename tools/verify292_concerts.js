@@ -181,7 +181,9 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
   // ---------- 5. Итог по вкусу ----------
   const taste = await ev(pg, () => {
     const p = __mk('Друг', 70, 'm'), con = concertsNow292()[0];
-    const ctx = (mfit) => ({ inner: { trust: 70, strain: 5, affection: 60 }, bond: 70, con, mfit, key: 'tst|' + p.id });
+    // ключ без «просто не задалось» (4% по зерну): иначе оба исхода одинаковы и проверка мигает
+    let key = 'tst|' + p.id; for (let i = 0; h277m('luck|' + key) < 0.04 && i < 50; i++) key = 'tst|' + p.id + '|' + i;
+    const ctx = (mfit) => ({ inner: { trust: 70, strain: 5, affection: 60 }, bond: 70, con, mfit, key });
     const t = { id: 'x292' };
     const yes = outcome277m(t, p, 'concert', ctx({ hero: 1, them: 1, sum: 2 })), no = outcome277m(t, p, 'concert', ctx({ hero: -1, them: -1, sum: -2 }));
     // Вкус героя из tastes27522: жанр концерта — «любит».
@@ -227,7 +229,8 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     personFavCache292.clear();
     const sh = shared292(p);
     personDetail(p.id); const note = /общее любимое:/i.test($('#modal').innerHTML); closeModal();
-    const t = { id: 'y292' }, ctx = { inner: { trust: 60, strain: 5 }, bond: 70, key: 'sh|' + p.id };
+    let key = 'sh|' + p.id; for (let i = 0; h277m('luck|' + key) < 0.04 && i < 50; i++) key = 'sh|' + p.id + '|' + i;  // без «просто не задалось»
+    const t = { id: 'y292' }, ctx = { inner: { trust: 60, strain: 5 }, bond: 70, key };
     const withSh = outcome277m(t, p, 'walk', ctx).q;
     const keep = x ? s.concerts292.seen[x.id] : null; if (x) delete s.concerts292.seen[x.id]; personFavCache292.clear();
     const noSh = outcome277m(t, p, 'walk', ctx).q, sh0 = shared292(p).length;
@@ -239,6 +242,25 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
   check(pf.sh > 0 && pf.note && (pf.sh0 > 0 || Math.abs(pf.d - 0.04) < 0.01), 'общее любимое — «общее любимое: …» в карточке и +0,04 к итогу встречи', pf);
 
   // ---------- 7. Случайные числа и NaN ----------
+  // Правки по рецензии: вкус героя не меняется, когда появляется список вкусов; нет денег — кнопки серые с причиной;
+  // «R&B» с заглавными; ярус города без данных — C.
+  const rev = await ev(pg, () => {
+    const keep = s.tastes27522; delete s.tastes27522;
+    const before = [...heroMusic292().like].join() + '/' + [...heroMusic292().no].join(), wrote = 'tastes27522' in s;
+    tastes27522q(); const after = [...heroMusic292().like].join() + '/' + [...heroMusic292().no].join();
+    s.tastes27522 = keep;
+    const p = __mk('Друг', 70, 'f'); p.meetingAfter53 = 0;
+    const cash = s.cash; s.cash = 0;
+    const why = meetingWhy53(p, 'concert292');
+    concertPicker292('Сходить на концерт', p, () => {}); const auto = [...document.querySelectorAll('#modal button')].find(b => b.textContent.trim().startsWith('Решить на месте'));
+    const autoOff = !!auto?.disabled; closeModal();
+    s.cash = cash;
+    return { before, after, wrote, why, autoOff, rb: lc27522('R&B'), pop: lc27522('Поп'), tier: tier292('ru', 'Город, которого нет') };
+  });
+  check(rev.before === rev.after && !rev.wrote, 'вкус героя к музыке тот же до и после появления списка вкусов, чтение ничего не пишет', rev);
+  check(rev.why?.includes('На билет не хватает денег') && rev.autoOff, 'не хватает на самый дешёвый билет — встреча и «Решить на месте» серые с причиной', rev);
+  check(rev.rb === 'R&B' && rev.pop === 'поп' && rev.tier === 'C', '«R&B» с заглавными, «поп» строчными; город без яруса — C', rev);
+
   const rnd = await ev(pg, () => {
     let n = 0; const R = Math.random; Math.random = function () { n++; return R(); };
     try {
