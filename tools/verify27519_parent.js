@@ -17,6 +17,8 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 
 function helpers() {
+  // 287: беременность героя — один ребёнок (план двойни twins287 идёт по зерну жизни, а оно от Date.now).
+  if (typeof plan287 === 'function') { const p287 = plan287; window.plan287 = function (b, task) { p287(b, task); if (b && b.multi287) b.multi287 = { ...b.multi287, n: 1, mz: [] }; }; }
   window.__close = () => { if ($('#modal').open) closeModal(); };
   window.__adv = (n) => {
     for (let i = 0; i < n && !s.dead; i++) {

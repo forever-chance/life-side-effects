@@ -203,7 +203,9 @@ async function life(pg, country, age = '18') {
     });
     if (r.none) { check(cc + ': театр открылся', false, r); await ctx.close(); continue; }
     check(cc + ': театр открылся, профиль «театр»', r.kind === 'theatre' && r.profile === 'театр', [r.id, r.kind, r.profile]);
-    check(cc + ': 24 месяца без NaN в истории дела и деньгах', !r.nan && !r.bad && r.months >= 20, { nan: r.nan, bad: r.bad, months: r.months, status: r.status });
+    // 286: театр, который не меняет репертуар (спектакли стареют), может закрыться и раньше — тогда только законным путём:
+    // после предупреждения «Дело может закрыться» (final в статусах) и не раньше года.
+    check(cc + ': 24 месяца без NaN в истории дела и деньгах', !r.nan && !r.bad && (r.months >= 20 || r.status === 'closed' && r.months >= 12 && /\bfinal\b/.test(r.statuses || '')), { nan: r.nan, bad: r.bad, months: r.months, status: r.status, statuses: r.statuses });
     const mx = a => Math.max(...a), mn = a => Math.min(...a);
     check(cc + ': выручка и расходы в разумных пределах (0…15 средних зарплат в месяц, расходы > 0)', r.salesW.length && mx(r.salesW) < 15 && mn(r.salesW) >= 0 && mn(r.costsW) > 0 && mx(r.costsW) < 15 && mx(r.salesW) > 0.3,
       { sales: r.salesW, costs: r.costsW });
