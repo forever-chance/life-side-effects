@@ -208,6 +208,8 @@ const MAKE_SAVE = status => {
     ref.cat = await pg.evaluate(OPEN_FN, [['Барселона', 'Валенсия', 'Бильбао', 'Сантьяго-де-Компостела'], { es: 2, en: 1, cat: 6, eus: 6, glg: 6 }, ['cat', 'eus', 'glg'], null]);
     ref.admit = await pg.evaluate(ADMIT_FN);
     ref.jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
+    /* 290: «Видеооператор» — алиас «Оператора кино и телевидения», вакансий у него больше нет (prof290.js) */
+    ref.jobsEs = ref.jobsEs.filter(r => !/-cameraoperator(-|$)/.test(r[0]));
     ref.keys = await pg.evaluate(() => [Object.keys(lang16), Object.keys(countries)]);
     ref.save = await pg.evaluate(MAKE_SAVE, 'offered');
     check('279.1.2: эталон снят без ошибок, учёба и заявки в Барселоне — испанский', errors.length === 0 && ref.save.old.study[3] === 'es' && ref.save.old.offer[3] === 'es' && ref.save.old.apply[3] === 'es', [errors.slice(0, 2), ref.save.old]);
@@ -512,9 +514,11 @@ const MAKE_SAVE = status => {
     const need = await pg.evaluate(M => { __live(M); __speaker({ es: 6 }, 'es'); const r = langNeed273('cat', 4, () => {}); return { text: r.text, when: r.when || '', fix: !!r.fix }; }, MAD);
     check('окно программы на каталанском из Мадрида: «Каталанский B2 — у вас A0», вместо курса — «курсы — только в городах Барселона и Валенсия»', need.text === 'Каталанский B2 — у вас A0' && !need.fix && need.when === 'курсы — только в городах Барселона и Валенсия', need);
     // Работа в Барселоне.
-    const jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
+    /* 290: мягче ворота (prof290.js, softGates290) — причина называет новое требование; сверяем с 279.1.2 по прежнему тексту */
+    const was290 = rows => JSON.parse(JSON.stringify(rows).replace(/Обязателен диплом: Магистратура · любое направление/g, 'Обязателен диплом: Магистратура · Педагогика').replace(/Обязателен диплом: Бакалавриат · педагогика, история или история искусств/g, 'Обязателен диплом: Бакалавриат · Педагогика').replace(/Обязателен диплом: (Бакалавриат|PhD) · естественные науки, информатика, инженерия или медицина/g, 'Обязателен диплом: $1 · Естественные науки'));
+    const jobsEs = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN));
     check('работа в Барселоне, испаноязычная: те же вакансии, язык и причины, что в 279.1.2 (' + jobsEs.length + ')', jobsEs.length > 0 && JSON.stringify(jobsEs) === JSON.stringify(ref.jobsEs), jobsEs.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.jobsEs[i])).slice(0, 3));
-    const jobsCat = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN);
+    const jobsCat = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN));
     check('работа в Барселоне: каталанский не нужен ни в одной вакансии (знаете ли вы его или нет — те же причины)', jobsCat.a.every(r => !['cat', 'glg', 'eus'].includes(r[3]) && !/Каталанский|Галисийский|Баскский/.test(r[4])) && JSON.stringify(jobsCat.a.map(r => r[4])) === JSON.stringify(jobsCat.b.map(r => r[4])) && JSON.stringify(jobsCat.a.map(r => r[4])) === JSON.stringify(ref.jobsEs.map(r => r[4])), [jobsCat.a.filter(r => /Каталанский/.test(r[4]) || ['cat', 'glg', 'eus'].includes(r[3])).slice(0, 3), jobsCat.a.filter((r, i) => r[4] !== jobsCat.b[i]?.[4]).slice(0, 2)]);
     const dossier = await pg.evaluate(() => [dossierPlace87('es', 'Барселона'), dossierPlace87('es', 'Валенсия'), dossierPlace87('es', 'Мадрид')].map(h => (/Основная языковая среда: [^<]*/.exec(h) || [''])[0]));
     check('досье места: Барселона — «местный язык — каталанский», Валенсия — «(здесь его называют валенсийским)», Мадрид — как раньше', /Испанский; местный язык — каталанский\.$/.test(dossier[0]) && /местный язык — каталанский \(здесь его называют валенсийским\)\.$/.test(dossier[1]) && dossier[2] === 'Основная языковая среда: Испанский.', dossier);

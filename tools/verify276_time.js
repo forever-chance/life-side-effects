@@ -625,7 +625,10 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
     await life(pg, 'nl');
     const r = await ev(pg, () => {
       const out = {};
-      const reset = () => { s.clock.tasks = s.clock.tasks.filter(t => t.kind === 'queuedAction'); path16().study = null; s.people = s.people.filter(p => !['Партнер', 'Ребенок'].includes(p.role)); delete s.time276; T.clean(); s.birthMonth = (s.clock.month + 6) % 12; };
+      // 284: в сценарии герой не заболевает и не получает травму — больничный освобождал часы работы посреди проверки
+      // (9а «нехватка без отдыха», 9б «нехватка 0 ч»): болезнь и происшествие отложены, больничный снят.
+      const noSick = () => { s.lastIllnessTick = 1e9; if (typeof incidents56 === 'function') incidents56().lastEvent = 1e9; if (s.health284) s.health284.sick = null; };
+      const reset = () => { s.clock.tasks = s.clock.tasks.filter(t => t.kind === 'queuedAction'); path16().study = null; s.people = s.people.filter(p => !['Партнер', 'Ребенок'].includes(p.role)); delete s.time276; T.clean(); s.birthMonth = (s.clock.month + 6) % 12; noSick(); };
       // Нехватка d ч без отдыха: работа на d ч больше, чем помещается (усталость задаётся заранее — она тоже часы недели).
       // Болезнь снимается заранее: T.month её убирает, и 6 ч болезни иначе исчезали бы из недели прямо в проверке (9б «нехватка 0 ч»).
       const short = (d, fatigue) => { s.illness = null; s.clock.fatigue = fatigue; T.job(40, s.housing.area); const f = T.free(); s.workHours = s.job.hours28 = 40 + f + d; return -T.free(); };
@@ -713,7 +716,7 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       s.birthMonth = (s.clock.month + 6) % 12; s.health = 80; T.job(40, T.other());
       const snap = JSON.stringify(s);
       // Нехватка d ч без отдыха (d < 0 — свободно −d): часы работы подгоняются в несколько шагов (усталость — тоже часы недели).
-      const fit = d => { for (let i = 0; i < 6; i++) { const L = week276(), fr = L.free + rest276(L); s.workHours = s.job.hours28 = Math.max(1, s.workHours + fr + d); } return squeeze276(week276(), null, { noRest: true }).missing; };
+      const fit = d => { if (s.health284) s.health284.sick = null; /* 284: больничный в сценарии выключен — он освобождал часы работы, и неделя «прыгала» после него */ for (let i = 0; i < 6; i++) { const L = week276(), fr = L.free + rest276(L); s.workHours = s.job.hours28 = Math.max(1, s.workHours + fr + d); } return squeeze276(week276(), null, { noRest: true }).missing; };
       // Кто снимает здоровье: по файлам (time276.js — правило перегрузки, clock.js — −1 при усталости выше 80).
       let src = {};
       const trace = () => { let h = s.health; src = {}; Object.defineProperty(s, 'health', { configurable: true, enumerable: true, get() { return h; }, set(v) { const d = v - h; if (d < 0) { const line = (new Error().stack || '').split('\n').slice(2).find(l => /\/[\w-]+\.js/.test(l)) || ''; const f = (line.match(/\/([\w-]+\.js)/) || [])[1] || '?'; src[f] = (src[f] || 0) + d; } h = v; } }); };

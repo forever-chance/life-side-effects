@@ -2,7 +2,7 @@
 //   node tools/verify27520_portraits.js          BASE=1 — без fixes27520.js (видно, что ловит старое поведение)
 //   SHOTS=папка — снимок карточки трёхлетки 390×844 до и после.
 // Что проверяется:
-// • у каждого портрета каталога (184) и каждого возраста 0–100 картинка — стадии возраста; у серий 162–164 стадии «3–5» и
+// • у каждого портрета каталога (188) и каждого возраста 0–100 картинка — стадии возраста; у серий 162–164 стадии «3–5» и
 //   «6–9» нарисованы взрослыми, поэтому им отдаётся картинка «0–2 года»; ребёнку до 10 никогда не достаётся teen/adult/…;
 // • нет нужной стадии — ближайшая младшая, не взрослая для ребёнка;
 // • в карточке человека и карточке ребёнка (возрасты 0,2,3,5,6,9,10,15,16,39,40,59,60,85) ровно один <img> портрета,
@@ -28,7 +28,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' ? INDEX.replace(BASE ? /<script src="fixes27520\.js[^"]*"><\/script>|<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>/g : /<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f); // 275.38: fixes27538.js (правило по id вместо «0–2» на 3–9) здесь не грузится — это проверка правила 275.20; для 275.38 — verify27538_portraits.js
+    /* 275.49: fixes27549*.js (таблица по возрасту после полного осмотра) здесь не грузится — проверка своего слоя; 275.49 — verify27549_portraits.js */ const body = rel === 'offline-game.js' ? '' : rel === 'index.html' ? INDEX.replace(BASE ? /<script src="fixes27520\.js[^"]*"><\/script>|<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>|<script src="fixes27549(-data)?\.js[^"]*"><\/script>/g : /<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>|<script src="fixes27549(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f); // 275.38: fixes27538.js (правило по id вместо «0–2» на 3–9) здесь не грузится — это проверка правила 275.20; для 275.38 — verify27538_portraits.js
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
@@ -71,7 +71,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     out.fbNone = portraitImage34({ age: 7 }, { id: 'x', ages: {} });
     return out;
   });
-  check('в каталоге 184 портрета, все со всеми стадиями', t.assets === 184 && t.complete === 184, [t.assets, t.complete]);
+  check('в каталоге 188 портретов (184 прежних + 4 серии 300 с 275.50), все со всеми стадиями', t.assets === 188 && t.complete === 188, [t.assets, t.complete]); // 275.50: было 184, +4 серии 300
   check('серий 162–164 — 35', t.older === 35, t.older);
   check('картинка = стадия возраста у всех портретов и возрастов 0–100 (серии 162–164 до 10 лет — «0–2 года»)', !t.bad.length, t.bad.slice(0, 4));
   check('до 10 лет никому не достаётся картинка подростка, взрослого или старше', !t.childAdult.length, t.childAdult);
