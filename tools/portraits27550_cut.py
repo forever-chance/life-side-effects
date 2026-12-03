@@ -24,9 +24,10 @@ SHEETS = {  # лист -> id портрета (серия 300, ряд 1, кол�
     'mustache-ages.webp': 'portrait-tr-300-1-6',
     'darkhair-woman-ages.webp': 'portrait-es-300-1-7',  # 275.55: лист 2000x1333
     'straighthair-glasses-ages.webp': 'portrait-it-300-1-8',  # 275.56
+    'darkhair-man-ages.webp': 'portrait-rs-300-1-9',  # 275.57
 }
-TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp', 'straighthair-glasses-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
-EDGE_ROWS = {'straighthair-glasses-ages.webp'}  # 275.56
+TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp', 'straighthair-glasses-ages.webp', 'darkhair-man-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
+EDGE_ROWS = {'straighthair-glasses-ages.webp', 'darkhair-man-ages.webp'}  # 275.56, 275.57
 TOP = ['baby', 'toddler', 'child', 'teen']
 BOT = ['adult', 'mature', 'senior']
 PAPER = 246      # чистая бумага листа
