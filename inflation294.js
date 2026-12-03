@@ -451,6 +451,22 @@ if(inf294Base.carNewPrice2759)carNewPrice2759=function(model,country,...rest){
  const v=n*k;return typeof round3_2759==='function'?round3_2759(v):Math.round(v/100)*100||n;
 };
 
+// Своё дело: рынок вида (businessMarket165 — суммы в евро 2021 года, посчитанные при загрузке) — без индекса (и курса, и
+// зарплат 263 в отношении стран), потом аренда — по жилью, реклама, расходы и вложения — по ценам, зарплата сотрудника —
+// по зарплатам страны дела. Иначе выручка (от средней зарплаты) росла бы, а постоянные расходы стояли на месте.
+if(typeof enterpriseMarket165==='function'){
+ const base=enterpriseMarket165;
+ enterpriseMarket165=function(b,...args){
+  if(!b||off294())return base.call(this,b,...args);
+  const m=rawCall294(base,this,[b,...args]);
+  if(!m||!countries[b.country])return m;
+  const p=idx294(b.country,'p'),h=idx294(b.country,'h'),w=idx294(b.country,'w');
+  const out={...m};
+  for(const [k,f] of [['rent',h],['advertising',p],['overhead',p],['startup',p],['wage',w]])if(Number.isFinite(out[k]))out[k]=Math.round(out[k]*f);
+  return out;
+ };
+}
+
 // ---------- пенсии и пособия (pensions283) ----------
 
 // Средняя зарплата для пенсии: на год назначения, дальше — по правилу страны (не по нынешним зарплатам).
