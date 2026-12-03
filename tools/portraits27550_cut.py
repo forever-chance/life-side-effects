@@ -23,8 +23,10 @@ SHEETS = {  # лист -> id портрета (серия 300, ряд 1, кол�
     'glasses-ages.webp': 'portrait-fr-300-1-5',  # 275.51
     'mustache-ages.webp': 'portrait-tr-300-1-6',
     'darkhair-woman-ages.webp': 'portrait-es-300-1-7',  # 275.55: лист 2000x1333
+    'straighthair-glasses-ages.webp': 'portrait-it-300-1-8',  # 275.56
 }
-TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
+TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp', 'straighthair-glasses-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
+EDGE_ROWS = {'straighthair-glasses-ages.webp'}  # 275.56
 TOP = ['baby', 'toddler', 'child', 'teen']
 BOT = ['adult', 'mature', 'senior']
 PAPER = 246      # чистая бумага листа
@@ -124,6 +126,9 @@ def main():
                             rgba[lab == c] = 0
                     rgba[:, :2] = 0  # и последние два столбца: прядь самой фигуры, срезанная границей ячейки, не должна доходить до края картинки
                     rgba[:, -2:] = 0
+                    if sheet in EDGE_ROWS:  # 275.56: осколки доходят до низа листа — две нижние и верхние строки ячейки прозрачные, как столбцы
+                        rgba[:2] = 0
+                        rgba[-2:] = 0
                 ys_, xs_ = np.where(rgba[:, :, 3] > 10)
                 y_a, y_b = max(0, ys_.min() - PAD), min(rgba.shape[0], ys_.max() + PAD + 1)
                 x_a, x_b = max(0, xs_.min() - PAD), min(rgba.shape[1], xs_.max() + PAD + 1)

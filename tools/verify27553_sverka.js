@@ -83,7 +83,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
       check(['fixes27553.js', 'fixes27553-data.js', 'pets291.js', 'pets291-data.js', 'childhood289-data.js', 'director277-data.js', 'fixes27548.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=275\\.53').test(INDEX_RAW)), '0. ?v=275.53 у новых и тронутых файлов');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27553.js') && list.includes('fixes27553-data.js') && !/\s/.test(assets), '0. offline-assets.json: оба файла, одна строка');
-      check(/'life-offline-293\.[567]'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-293.5, 293.6 (275.54) или 293.7 (275.55)');
+      check(/'life-offline-293\.[5678]'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-293.5, 293.6 (275.54), 293.7 (275.55) или 293.8 (275.56)');
       check(['fixes27553.js', 'fixes27553-data.js'].every(f => !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), '0. без lookbehind');
       check(/275\.53/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.53/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CLAUDE.md и CHANGES-275.txt: 275.53');
       const ch = fs.readFileSync(path.join(ROOT, 'childhood289-data.js'), 'utf8');
