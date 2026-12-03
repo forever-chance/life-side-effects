@@ -1,5 +1,6 @@
 // Стенд сборки 295: длинные жизни с 295 и без неё (те же зёрна) — доля безработных по возрастам, дипломы 295, курсы,
-// допуски, NaN и ошибки. Игра раздаётся с диска, сервер не нужен. Игрок — tools/harness.js (случайные действия).
+// допуски, NaN и ошибки. Игра раздаётся с диска, сервер не нужен. Игрок — tools/harness.js (случайные действия) и
+// policy ниже: учится и ищет работу по подсказкам игры (случайный игрок работу почти не находит).
 //   node tools/prof295_lives.js N [до возраста=60] [доля действий=0.3] [зерно=7] [параллельно=2]
 //   BASE=1 — только без 295; ONLY=1 — только с 295.
 const fs = require('fs'), path = require('path');
@@ -9,6 +10,39 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const N = +process.argv[2] || 6, MAX = +process.argv[3] || 60, ACT = +(process.argv[4] || .3), SEED = +process.argv[5] || 7, PAR = +process.argv[6] || 2;
 const HARNESS = fs.readFileSync(path.join(__dirname, 'harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(');
 const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+
+// Игрок, который ищет работу и учится, следуя подсказкам игры (одинаково с 295 и без неё): в 17–20 лет — заявка на
+// программу своего направления (половина — колледж, половина — бакалавриат) в своём городе, учёба; дальше без работы и
+// учёбы — каждые полгода отклики на подходящие вакансии трёх направлений (своё первым), собеседования, офферы; если
+// мешает только допуск или курс — подать на допуск / пройти курс.
+function policy(i) {
+  const FIELDS = Object.keys(fields16), my = FIELDS[i % FIELDS.length], lvl = i % 2 ? 'bachelor' : 'vocational';
+  const quiet = fn => { const t = toast; toast = () => {}; try { return typeof forceRun276 === 'function' ? forceRun276(fn) : fn(); } catch (e) { console.error('P295 ' + e.message); } finally { toast = t; } };
+  window.__P295 = () => {
+    if (!s || s.dead) return;
+    const x = path16();
+    for (const a of x.applications) { if (a.status === 'offered') quiet(() => acceptStudy16(a.id)); if (a.status === 'accepted' && !x.study) for (const pay of ['family', 'self', 'loan']) { quiet(() => studyStart16(a.id, pay)); if (x.study) break; } }
+    if (s.age >= 17 && s.age <= 20 && !x.study && !x.diplomas.some(d => d && !d.legacy) && !x.applications.some(a => ['submitted', 'offered', 'accepted', 'enrolled'].includes(a.status))) {
+      const city = residenceCity(), pool = programs16.filter(p => p.country === s.country && p.city === city && p.field === my && p.level === lvl && !p.english2791 && !p.copy27911);
+      const pool2 = pool.length ? pool : programs16.filter(p => p.country === s.country && p.city === city && p.level === lvl);
+      if (pool2.length) quiet(() => apply16(pool2[(i + s.age) % pool2.length].id));
+    }
+    if (s.age < 18 || s.job || x.study) return;
+    for (const a of x.jobApplications) { if (a.status === 'interview') quiet(() => interview16(a.id)); if (a.status === 'offered') { quiet(() => acceptJob16(a.id)); quiet(() => startJob16(a.id)); if (s.job) return; } }
+    if (x.jobApplications.some(a => ['submitted', 'interview', 'interviewing'].includes(a.status))) return;
+    const fs3 = [my, FIELDS[(i + s.age) % FIELDS.length], FIELDS[(i * 7 + s.age * 3) % FIELDS.length]];
+    for (const f of fs3) {
+      Object.assign(x.view, { field: f, format: 'near', country: s.country, page: 0 }); x.marketKey = null;
+      quiet(() => makeVacancies16());
+      for (const v of x.vacancies.slice()) {
+        const why = jobEligibility16(v).why;
+        if (!why.length) { quiet(() => applyJob16(v.id)); continue; }
+        if (why.length === 1 && /допуск/.test(why[0])) quiet(() => license16(v.profession, v.country));
+        if (why.length === 1 && /^Нужен курс/.test(why[0]) && typeof startCourse295 === 'function') quiet(() => startCourse295(v.profession, v.country));
+      }
+    }
+  };
+}
 
 async function life(browser, i, no295) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -35,12 +69,14 @@ async function life(browser, i, no295) {
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} });
   await pg.evaluate(HARNESS);
+  await pg.evaluate(policy, i);
   const years = {}; let st = { age: 0, dead: false }, nan = [];
   const t0 = Date.now();
   for (let k = 0; k < 4000 && !st.dead && st.age < MAX && Date.now() - t0 < 900e3; k++) {
+    await pg.evaluate(() => { try { __P295(); } catch (e) { console.error('P295 ' + e.message); } });
     st = await pg.evaluate(`__H.run(6,${ACT})`);
     await pg.evaluate('__H.dump()');
-    const y = await pg.evaluate(() => { const x = s.path16 || {}; const bad = []; for (const [k, v] of Object.entries({ cash: s.cash, mood: s.mood, health: s.health })) if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); return { age: s.age, job: !!s.job, prof: s.job && s.job.professionId || null, study: !!x.study, dip: (x.diplomas || []).length, v295: (x.diplomas || []).filter(d => d && d.v295).length, apps295: (x.applications || []).filter(a => a && a.v295).length, courses: (x.courses295 || []).length, lic: (x.licenses || []).length, bad }; });
+    const y = await pg.evaluate(() => { const x = s.path16 || {}; window.__licTry = 0; const bad = []; for (const [k, v] of Object.entries({ cash: s.cash, mood: s.mood, health: s.health })) if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); return { age: s.age, job: !!s.job, prof: s.job && s.job.professionId || null, study: !!x.study, dip: (x.diplomas || []).length, v295: (x.diplomas || []).filter(d => d && d.v295).length, apps295: (x.applications || []).filter(a => a && a.v295).length, courses: (x.courses295 || []).length, lic: (x.licenses || []).length, bad }; });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }
   await ctx.close();

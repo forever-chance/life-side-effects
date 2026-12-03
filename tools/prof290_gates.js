@@ -144,7 +144,7 @@ if (require.main === module) {
       await born(o.pg, 'nl');
       const t0 = Date.now();
       const snap = await snapshot(o.pg, process.env.NOSPEC !== '1', process.env.V295 === '1');
-      snap.build = process.env.BASE === '1' ? 'до 290' : '290';
+      snap.build = process.env.BASE === '1' ? 'до 290' : process.env.V295 === '1' ? '295' : '290';
       const file = process.argv[2];
       if (file) fs.writeFileSync(path.resolve(file), toFile(snap));
       const heroes = Object.keys(snap.heroes).length;
