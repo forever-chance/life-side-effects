@@ -201,7 +201,7 @@ const SETUP = {
     window.__v={};s.age=30;s.cash=5e6;activateHome();const list=cities[s.country];moveHome('rent',list[0],'center');for(const q of parents17())q.city18=list[3];
     ['Рекс','Белка','Шарик','Тоша','Луна'].forEach((name,i)=>{const roll=shelterRoll38('dog');placePet79({...roll,id:'dog-'+name,kind:'dog',name,sex38:i%2?'f':'m',months:30},'shelter',0);});
     Object.assign(path16().view,{fit68:'all',fte28:'all',page:0});makeVacancies16();
-    const vs=path16().vacancies;__v.vacancy=(vs.find(v=>v.format==='remote'&&jobEligibility16(v).why.length)||vs.find(v=>v.country!==s.country)||vs[0]).id;
+    const vs=path16().vacancies;__v.vacancy=(vs.find(v=>v.format==='remote'&&jobEligibility16(v).why.length)||vs.find(v=>jobEligibility16(v).why.length)||vs.find(v=>v.country!==s.country)||vs[0]).id; /* 295 сверка: после решений 03.12 у героя в au нет удалённой вакансии с причиной отказа — берём любую с причиной, иначе проверки серой кнопки выпадают */
     __v.program=(programs16.find(p=>p.country===s.country&&p.level==='master')||programs16.find(p=>p.country===s.country)).id;
     __v.draft={country:s.country,city:list[1],days:7,comfort:'simple',companion:null,party53:[],pay53:'all'};
     travelDraftMenu52(JSON.parse(JSON.stringify(__v.draft)));

@@ -358,6 +358,44 @@ function helpers() {
       check(r.need && /Электромонтаж/.test(r.need.text) && r.need.fix === 'Где учиться', 'новый диплом не той специальности: «Обязателен диплом: … · Электромонтаж», кнопка «Где учиться»', r.need);
     }
 
+    // ---------- 5b. 295 сверка экзаменов (03.12): врач в Нидерландах — регистрация, госслужба Китая — шанс ≤ 0,05, адвокат в Британии — цена выше прежней ----------
+    if (!BASE) {
+      await born(o.pg, 'nl', 29531);
+      const r = await o.pg.evaluate(() => {
+        const out = {}; __adult(); __free();
+        const x = path16(), L = licData295, C = prof295Data.license.countries;
+        out.nlDoc = L('doctor', 'nl'); out.nlNurse = L('nurse', 'nl'); out.ukDoc = L('doctor', 'uk'); out.auDoc = L('doctor', 'au'); out.zaDoc = L('doctor', 'za'); out.ukNurse = L('nurse', 'uk');
+        out.cn = L('civil', 'cn'); out.kr = L('civil', 'kr'); out.inn = L('civil', 'in'); out.fr = L('civil', 'fr');
+        out.ukLaw = L('lawyer', 'uk'); out.def = prof295Data.license.profs.lawyer; out.usDoc = L('doctor', 'us'); out.jpDoc = L('doctor', 'jp');
+        out.frDoc = L('doctor', 'fr'); out.esDoc = L('doctor', 'es'); out.brLaw = L('lawyer', 'br'); out.idLaw = L('lawyer', 'id');
+        // не подтверждено (Н): значения прежние
+        out.keep = { cnDoc: L('doctor', 'cn').chance, trCivil: L('civil', 'tr').chance, noDoc: L('doctor', 'no'), welderKr: L('welder', 'kr'), cnLaw: L('lawyer', 'cn').chance, auNurse: C.nurse && C.nurse.au || null, auLaw: C.lawyer && C.lawyer.au || null, nlLaw: C.lawyer && C.lawyer.nl || null };
+        // в каждой изменённой записи — уверенность и источник
+        out.noSrc = []; const touched = new Set();
+        for (const [pid, by] of Object.entries(C)) for (const [cc, row] of Object.entries(by)) if (row.src) { touched.add(pid + ':' + cc); if (!/^[ВСН]$/.test(row.conf)) out.noSrc.push(pid + ':' + cc); }
+        out.touched = touched.size;
+        // окно допуска врача в Нидерландах: регистрация, шанса нет, цена = списание
+        x.diplomas = [{ id: 'd-doc', field: 'medicine', level: 'master', v295: 1, spec295: 'genmed', country: 'nl', title: 'Магистратура · Лечебное дело', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
+        x.licenses = []; x.retry = {};
+        const q = licQuote295('doctor', 'nl'); out.q = q && { how: q.how, chance: q.chance, fee: q.fee, months: q.months, ready: q.ready, cost: c().cost };
+        licenseMenu2756('doctor', 'nl'); out.menu = __modal(); __close();
+        return out;
+      });
+      const n = r.nlDoc || {};
+      check(n.how === 'регистрация в реестре BIG' && n.chance === 1 && n.fee <= 0.01 && n.conf === 'С' && r.nlNurse && r.nlNurse.how === 'регистрация в реестре BIG' && r.nlNurse.chance === 1 && r.ukDoc.chance === 1 && /GMC/.test(r.ukDoc.how) && r.auDoc.chance === 1 && /AHPRA/.test(r.auDoc.how) && r.zaDoc.chance === 1 && /HPCSA/.test(r.zaDoc.how) && /NMC/.test(r.ukNurse.how),
+        '295 сверка: врач в Нидерландах, Великобритании, Австралии, ЮАР и медсестра в Нидерландах, Великобритании — регистрация в реестре, не экзамен, шанс 1, дёшево', [r.nlDoc, r.ukDoc, r.auDoc, r.zaDoc, r.nlNurse, r.ukNurse]);
+      check(r.q && /BIG/.test(r.q.how) && r.q.chance === 1 && Math.abs(r.q.fee - r.q.cost * 0.005) < 0.01 && /регистрация в реестре BIG/.test(r.menu) && /отказа не будет/.test(r.menu) && !/С первого раза/.test(r.menu) && !/Отказывают редко/.test(r.menu) && !/новая попытка/i.test(r.menu) && !/экзамен/i.test(r.menu.replace(/язык — [^.]*/, '')),
+        '295 сверка: окно допуска врача в Нидерландах — «регистрация в реестре BIG», «Если документы в порядке, отказа не будет.», без «С первого раза» и пересдачи', [r.q, (r.menu || '').slice(0, 420)]);
+      check(r.cn.chance <= 0.05 && r.cn.months === 12 && r.kr.chance <= 0.05 && r.kr.months === 12 && r.inn.chance <= 0.05 && r.inn.months === 12 && r.fr.fee <= 0.0005 && r.cn.conf === 'В' && r.fr.conf === 'В',
+        '295 сверка: госслужба в Китае, Корее, Индии — шанс не выше 0,05 и подготовка год; во Франции запись почти бесплатна', [r.cn, r.kr, r.inn, r.fr]);
+      check(r.ukLaw.fee > r.def.fee * 5 && r.ukLaw.fee >= 0.24 && r.ukLaw.chance === 0.45 && r.ukLaw.months === 6 && r.usDoc.fee > 0.08 && r.jpDoc.fee > 0.04 && r.jpDoc.retry === 12 && r.brLaw.fee < r.def.fee && r.brLaw.retry === 4 && r.idLaw.chance === 0.9,
+        '295 сверка: адвокат в Великобритании (SQE) — цена выше прежней в разы, шанс 0,45; врач в США и Японии дороже, адвокат в Бразилии (OAB) дешевле, пересдача 4 мес.', [r.ukLaw, r.def, r.usDoc, r.jpDoc, r.brLaw]);
+      check(/EDN/.test(r.frDoc.how) && r.frDoc.retry === 12 && r.esDoc.chance === 0.6 && /MIR/.test(r.esDoc.how) && r.esDoc.retry === 12,
+        '295 сверка: врач во Франции и Испании — рейтинговый экзамен и конкурс на место, раз в год', [r.frDoc, r.esDoc]);
+      check(r.keep.cnDoc === 0.6 && r.keep.trCivil === 0.3 && r.keep.noDoc.chance === 0.85 && r.keep.welderKr.chance === 0.85 && r.keep.cnLaw === 0.6 && !r.keep.auNurse && !r.keep.auLaw && !r.keep.nlLaw,
+        '295 сверка: пары с уверенностью Н не менялись (врач в Китае, госслужба в Турции, врач в Норвегии, сварщик в Корее, адвокат в Китае)', r.keep);
+      check(!r.noSrc.length && r.touched >= 29, '295 сверка: в каждой изменённой записи — уверенность и источник (src), записей ≥ 29', [r.noSrc, r.touched]);
+    }
     // ---------- 6. Заявка до 295 → общий диплом; откат сохранения 295 на файлы без 295 ----------
     if (!BASE) {
       const S = await openGame(browser, { no295: false, seed: 2954 });
