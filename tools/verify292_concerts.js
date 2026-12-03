@@ -138,7 +138,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     const opts = [...document.querySelectorAll('#modal button')].map(b => b.textContent.trim());
     const pick = [...document.querySelectorAll('#modal button:not([disabled])')].find(b => /^[●○]/.test(b.textContent.trim()));
     const label = pick?.textContent.trim() || '';
-    const html = $('#modal').innerHTML;
+    const html = $('#modal').textContent;
     { const r0 = Math.random; Math.random = () => 0.01; try { pick?.click(); } finally { Math.random = r0; } }  // приглашение принято
     const t = s.clock.tasks.find(t => t.kind === 'meeting53' && t.person53 === p.id && t.state !== 'completed');
     const con = t?.concert292?.a ? concertById292(t.concert292.a, t.concert292.cc, t.concert292.city, t.concert292.ym) : null;
@@ -149,7 +149,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     try { if (t) startTask05(t); } finally { payExpense23 = base; }
     return { h2: win.h2, opts, label, task: t?.concert292 || null, hasPrice: html.includes(shown), paid, price: con ? price292(con) : null, state: t?.state, menu: win.text.slice(0, 200) };
   });
-  check(/концерт/i.test(meet.h2 || '') && meet.opts?.some(o => /^[●○]/.test(o)) && meet.opts.some(o => o === 'Решить на месте'), '«Сходить на концерт» открывает афишу: ● / ○ и «Решить на месте»', meet);
+  check(/концерт/i.test(meet.h2 || '') && meet.opts?.some(o => /^[●○]/.test(o)) && meet.opts.some(o => o.startsWith('Решить на месте')), '«Сходить на концерт» открывает афишу: ● / ○ и «Решить на месте»', meet);
   check(meet.task?.a && meet.task.r > 0, 'выбор концерта — в задаче встречи (id артиста и доля билета)', meet.task);
   check(meet.hasPrice && meet.paid != null && Math.abs(meet.paid - meet.price) < 1e-6 && meet.state === 'running', 'билет на карточке = списанному при начале встречи', { paid: meet.paid, price: meet.price, has: meet.hasPrice });
 
@@ -185,9 +185,10 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     const t = { id: 'x292' };
     const yes = outcome277m(t, p, 'concert', ctx({ hero: 1, them: 1, sum: 2 })), no = outcome277m(t, p, 'concert', ctx({ hero: -1, them: -1, sum: -2 }));
     // Вкус героя из tastes27522: жанр концерта — «любит».
+    const keepSeen = s.concerts292; s.concerts292 = { v: 1, seen: {} };  // любимый артист перевесил бы вкус
     const keep = s.tastes27522; s.tastes27522 = [{ id: con.genre === 'classical' ? 'opera' : con.genre, like: true }];
     const f1 = musicFit292(con, null).hero; s.tastes27522 = [{ id: con.genre === 'classical' ? 'opera' : con.genre, like: false }];
-    const f2 = musicFit292(con, null).hero; s.tastes27522 = keep;
+    const f2 = musicFit292(con, null).hero; s.tastes27522 = keep; s.concerts292 = keepSeen;
     const added = tastes27522.filter(x => concert292Data.tasteGenre[x.id]).length;
     return { yes: yes.q, no: no.q, ty: yes.tier, tn: no.tier, f1, f2, added, scene: sceneLine277m('concert', p, { con, key: 'k' }), line: tierLine277m('concert', 'good', p, { con, mfit: { hero: 1, them: 1, sum: 2 }, key: 'k' }) };
   });

@@ -330,7 +330,7 @@ function concertHint292(con, p) {
   const where = [venue292(con.scale, 0), con.origin].filter(Boolean).join(' · ');
   const price = price292(con), poor = typeof expenseAvailable231 === 'function' && expenseAvailable231() < price;
   const note = concertNote292(con, p);
-  return [genre292(con.genre, 0), where, 'билет — ' + money(price) + (poor ? ', не хватает средств' : '')].filter(Boolean).join(' · ') + (note ? '. ' + note.charAt(0).toUpperCase() + note.slice(1) + '.' : '.');
+  return [where, 'билет — ' + money(price) + (poor ? ', не хватает средств' : '')].filter(Boolean).join(' · ') + (note ? '. ' + note.charAt(0).toUpperCase() + note.slice(1) + '.' : '.');
 }
 function choice292(con) { return { a: con.aid, cc: con.cc, city: con.city, ym: con.ym, sc: con.scale, r: con.r }; }
 function concertPicker292(title, p, done) {
