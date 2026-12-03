@@ -183,7 +183,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   if (!BASE) {
     check(i >= 0 && j > i && srcs.slice(i + 1, j).every(f => /^(fixes275(5[3-9]|[6-9]\d)|inflation294|prof295)(-data)?\.js$/ /* 295: и prof295*.js */.test(f)) /* 275.53: за ним — только точечные 2755x+; 294 — inflation294*.js */, 'fixes27552.js — последним перед bootstrap61.js', srcs.slice(-6));
     check(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8').includes('"fixes27552.js"'), 'fixes27552.js — в offline-assets.json');
-    check(/^СБОРКА 275\.52/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8').slice(0, 30000)), 'CHANGES-275.txt: раздел 275.52 сверху' /* 275.53: над ним — 275.53 */);
+    check(/^СБОРКА 275\.52/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) /* 275.61: раздел ищется по заголовку, без предела длины — файл растёт сверху */, 'CHANGES-275.txt: раздел 275.52 сверху' /* 275.53: над ним — 275.53 */);
   }
   check(!errorsAll.length, 'ошибок страницы нет', errorsAll.slice(0, 5));
   console.log('\n' + pass + ' ok, ' + fail + ' fail');

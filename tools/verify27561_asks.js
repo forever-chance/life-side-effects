@@ -135,12 +135,13 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         out.cardClick = __click(/^Поговорить о детях$/);
         out.talkTitle = $('#modal h2')?.textContent;
         out.reopen = __click(/^Снова обсуждать детей$/);
-        out.after = { flag: !!P.noKids27561, why: initiativeWhy68(P, 'children') };
+        out.after = { flag: !!P.noKids27561, why: initiativeWhy68(P, 'children'), kids: prefs2772(P).kids, toast: document.querySelector('.toast')?.textContent || '' };
         return out;
       });
       check(r.offer && r.labels?.some(l => /^Больше детей не будет \[Тема закрыта/.test(l)), '1. в окне инициативы «… о ещё одном ребёнке» — «Больше детей не будет»', r.labels || r);
       check(r.clicked && r.flag?.by === 'player' && r.flag.ok === 'accepted' && r.kids === 2 && r.strain <= 0 && /^Больше детей не будет — /.test(r.log || '') && r.qStatus === 'declined', '1. не очень хотел — принимает: желание = общим детям, без напряжения, запись', r);
       check(r.ten && !r.ten.lost && r.ten.offers === 0 && r.ten.npc === 0 && r.ten.talk === 0 && r.ten.direct === 0 && r.ten.queued === 0 && r.why === 'Вы решили: больше детей не будет', '1. десять лет: ни инициативы, ни годового разговора, ни сцены о детях', [r.ten, r.why]);
+      check(r.after?.kids === 3 && /^Тема снова открыта, желания — как до решения\. .+ может снова заговорить о ребёнке\.$/.test(r.after.toast), '1. по проверке: «Снова обсуждать детей» возвращает прежнее желание партнёра (3), тост — честный', r.after);
       check(r.card?.includes('Поговорить о детях') && r.cardClick && /^Поговорить о детях · /.test(r.talkTitle || '') && r.reopen && !r.after.flag && r.after.why !== 'Вы решили: больше детей не будет', '1. карточка партнёра: «Поговорить о детях» отменяет решение', [r.card, r.talkTitle, r.after]);
       console.log('     запись: ' + (r.log || ''));
       // Твёрдое «хотел»: годовой разговор без общих детей.
@@ -156,23 +157,28 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         out.title = $('#modal h2')?.textContent; out.labels = __labels().map(x => x.l + ' [' + x.h + ']');
         const st0 = P.inner.strain;
         out.clicked = __click(/^Больше детей не будет$/);
-        out.flag = P.noKids27561; out.strain = P.inner.strain - st0; out.kids = prefs2772(P).kids;
+        out.flag = P.noKids27561; out.strain = P.inner.strain - st0; out.kids = prefs2772(P).kids; window.r1hk = P.noKids27561?.prev?.hk?.kids;
         out.why = (P.why27547 || []).filter(x => x[1] === 'kids').reduce((n, x) => n + x[2], 0);
         out.log = s.log[0]?.title + ' — ' + s.log[0]?.text;
         out.cls = recordClass277(P.name + ' тяжело принимает решение', 'Семья', true, []);
         out.cls2 = recordClass277('Больше детей не будет', 'Семья', true, []);
         __close();
+        // По проверке: расставание снимает метку и возвращает прежнее (у хотевшего его желание не трогали).
+        const hk0 = prefs2772(s).kids;
         // Новый партнёр — заново.
         P.role = 'Бывший партнер'; P.cohabit = false;
         const Q = __person('Партнер', 75, 33, 'm'); Q.cohabit = true; Q.partnerSince = s.year - 6; Q.childrenWish = 'yes'; Q.sceneFlags = {};
         prefsOwn2772(Q).kids = 2;
         out.newWhy = initiativeWhy68(Q, 'children');
+        __month(1);
+        out.split = { flag: !!P.noKids27561, kids: prefs2772(P).kids, hk: prefs2772(s).kids, hk0, prevHk: window.r1hk };
         return out;
       });
       check(r2.queued && /^Поговорить о родительстве/.test(r2.title || '') && r2.labels?.some(l => /^Больше детей не будет \[[\s\S]*напряжение \+12/.test(l)), '1. годовой разговор о детях — «Больше детей не будет», у хотевшего — «напряжение +12»', r2);
       check(r2.clicked && r2.flag?.ok === 'hurt' && r2.strain === 12 && r2.why >= 12 && r2.kids === 3 && / тяжело принимает решение — /.test(r2.log || ''), '1. хотел — одна ссора: +12 (причина kids), запись «… тяжело принимает решение», желание не меняется', r2);
       check(r2.cls === 'answer' && r2.cls2 === 'answer', '1. классы записей — ответ', [r2.cls, r2.cls2]);
       check(r2.newWhy !== 'Вы решили: больше детей не будет', '1. новый партнёр — заново', r2.newWhy);
+      check(r2.split && !r2.split.flag && r2.split.kids === 3 && r2.split.hk === r2.split.prevHk, '1. по проверке: расставание снимает метку, ваше прежнее желание возвращается', r2.split);
       console.log('     запись: ' + (r2.log || ''));
       check(!errors.length, '1. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
@@ -257,6 +263,81 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
       check(!errors.length, '2. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 2б. По проверке: колебания потребности, тётя, «Понятно», семья не договорилась ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', age: '45', gender: 'f', seed: 7 });
+      const r = await ev(pg, () => {
+        __grow(45); __close();
+        s.cash = c().cost * 60;
+        const mom = s.people.find(p => p.alive && p.role === 'Мать') || __person('Мать', 70, 78, 'f');
+        mom.age = 80; mom.alive = true; mom.country = s.country; mom.city18 = residenceCity(); mom.inner.trust = 70; mom.bond = 70;
+        mom.bio27 = mom.bio27 || { parents: [] }; mom.bio27.health = 55;
+        const a = updateAging58(mom); a.care = null; a.lastRequest = -99;
+        generations58().requests = [];
+        // Мама в проверке не умирает (годовая смертность и исход родителя 143).
+        const M0 = mortalityAnnual54, O0 = typeof parentAnnualOutcome143 === 'function' ? parentAnnualOutcome143 : null;
+        mortalityAnnual54 = p => p === mom ? 0 : M0(p);
+        if (O0) parentAnnualOutcome143 = p => p === mom ? null : O0(p);
+        setElderMode27561(mom.id, 'pay'); __close();
+        const paid = []; const P0 = payExpense23;
+        payExpense23 = function (amount, label, key, ...rest) { const ok = P0.call(this, amount, label, key, ...rest); if (String(key || '').startsWith('elder-care58:')) paid.push({ amount, ok }); return ok; };
+        const line = () => { const x = ((at27514(1, lines27514).out || []).find(x => x.id === 'elder') || {}).v || 0; return Math.round(x); };
+        const sum = () => Math.round(paid.reduce((n, x) => n + (x.ok ? x.amount : 0), 0));
+        // Потребность 2 → 0 → 2 → 0 → 2: возраст и здоровье меняются, 24 месяца.
+        const pat = [[80, 55], [66, 95], [80, 55], [66, 95]];
+        const rows = [];
+        for (let i = 0; i < 24; i++) { const [age, h] = pat[i % 4]; mom.age = age; mom.bio27.health = h; const L = line(); paid.length = 0; __month(1); rows.push({ need: agingPerson58(mom).need, line: L, paid: sum(), care: agingPerson58(mom).care?.mode || null }); }
+        const out = { rows, reqPay: generations58().requests.filter(q => q.person === mom.id).length };
+        setElderMode27561(mom.id, 'family'); __close();
+        const n0 = generations58().requests.filter(q => q.person === mom.id).length;
+        let famPaid = 0;
+        for (let i = 0; i < 24; i++) { const [age, h] = pat[i % 4]; mom.age = age; mom.bio27.health = h; paid.length = 0; __month(1); famPaid += paid.length; }
+        out.famReq = generations58().requests.filter(q => q.person === mom.id).length - n0; out.famPaid = famPaid;
+        // Тётя, близость 30: стало хуже — договорённость на новые часы, строка = списание.
+        const aunt = __person('Тетя', 30, 79, 'f'); aunt.country = s.country; aunt.city18 = residenceCity(); aunt.bio27 = aunt.bio27 || { parents: [] }; aunt.bio27.health = 70; aunt.age = 79;
+        updateAging58(aunt); agingPerson58(aunt).care = null;
+        out.auntSet = setElderMode27561(aunt.id, 'pay'); __close();
+        const ar = [];
+        for (let i = 0; i < 4; i++) { if (i === 2) { aunt.bio27.health = 25; aunt.age = 84; } const L = line(); paid.length = 0; __month(1); ar.push({ need: agingPerson58(aunt).need, line: L, paid: sum(), hours: agingPerson58(aunt).care?.hours }); }
+        out.aunt = ar; out.auntReq = generations58().requests.filter(q => q.person === aunt.id).length;
+        aunt.alive = false;
+        // «Понятно» в «Уход не оплачен» — пока денег нет, пункт не возвращается.
+        setElderMode27561(mom.id, 'pay'); __close(); mom.age = 80; mom.bio27.health = 55;
+        __month(1);
+        s.cash = 0; s.debts = [];
+        const items = () => decisionItems24().filter(i => i.ref?.kind === 'elder27561');
+        __month(1);
+        const it = items()[0];
+        out.payItem = it?.title;
+        if (it) { openDecision24('elder27561', it.ref.id); out.payLabels = __labels().map(x => x.l); out.understood = __click(/^Понятно$/); }
+        const seen = []; let tries = 0;
+        for (let m = 0; m < 14; m++) { s.cash = 0; paid.length = 0; const L = line(); __month(1); seen.push(items().length); tries += paid.length; if (L !== sum()) out.lineMiss = (out.lineMiss || 0) + 1; }
+        out.seen = seen; out.tries = tries;
+        s.cash = c().cost * 60; paid.length = 0; __month(1); out.paidBack = sum() > 0;
+        s.cash = 0; __month(1); __month(1); out.again = items().length;
+        // «Сами», а помочь некому и своих денег нет — один пункт раз в год.
+        s.cash = c().cost * 60;
+        setElderMode27561(mom.id, 'family'); __close();
+        mom.privateCash = 0; for (const h of elderHelpers58(mom)) h.alive = false;
+        const g = [];
+        for (let m = 0; m < 20; m++) { __month(1); g.push(items().length); if (g.filter((x, i) => x && !g[i - 1]).length === 2) break; }
+        out.gap = g;
+        const gi = items()[0];
+        if (gi) { out.gapTitle = gi.title; openDecision24('elder27561', gi.ref.id); out.gapLabels = __labels().map(x => x.l); out.gapPay = __click(/^Оплатить уход · /); out.gapMode = mom.elder27561?.mode; }
+        out.askHint = (() => { elderAskMenu27561(mom.id); const l = __labels().find(x => /^Всегда оплачивать/.test(x.l)); __close(); return l?.h || ''; })();
+        payExpense23 = P0;
+        return out;
+      });
+      check(Array.isArray(r.rows) && r.rows.length === 24 && r.rows.every(x => Math.abs(x.line - x.paid) <= 1) && r.rows.some(x => x.need === 0 && x.paid === 0 && x.care === null) && r.rows.some(x => x.need === 2 && x.paid > 0), '2б. потребность 2↔0 24 месяца: строка «Уход за родными» = списание каждый месяц; при 0 — договорённость снята, списаний нет', r.rows);
+      check(r.reqPay === 0 && r.famReq === 0 && r.famPaid === 0, '2б. колебания 0↔2 — ни одной просьбы («оплачивать» и «сами»)', [r.reqPay, r.famReq, r.famPaid]);
+      check(r.auntSet && r.aunt?.length === 4 && r.aunt.every(x => Math.abs(x.line - x.paid) <= 1 && x.hours === x.need) && r.aunt[2].need > r.aunt[1].need && r.auntReq === 1, '2б. тётя (близость 30): стало хуже — договорённость на новые часы, строка = списание, одно окно', [r.aunt, r.auntReq]);
+      check(r.payItem && r.understood && r.seen?.every(x => x === 0) && r.tries === 0 && !r.lineMiss && r.paidBack && r.again === 1, '2б. «Понятно» — пункт не возвращается, пока денег нет; оплата снова прошла и сорвалась — новый пункт', [r.payItem, r.seen, r.tries, r.lineMiss, r.paidBack, r.again]);
+      const gs = (r.gap || []).map((x, i) => x && !r.gap[i - 1] ? i : -1).filter(i => i >= 0);
+      check(gs.length === 2 && gs[1] - gs[0] >= 12 && /: помощи в быту не хватает$/.test(r.gapTitle || '') && r.gapLabels?.some(l => /^Оплатить уход · .+\/мес\.$/.test(l)) && r.gapLabels.includes('Понятно') && r.gapPay && r.gapMode === 'pay', '2б. «сами», а помочь некому — пункт «…: помощи в быту не хватает» раз в год, «Оплатить уход» включает оплату', [r.gap, r.gapTitle, r.gapLabels]);
+      check(/не хватит денег — придёт напоминание/.test(r.askHint || ''), '2б. подсказка: «не хватит денег — придёт напоминание»', r.askHint);
+      check(!errors.length, '2б. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
 
     // ---------- 3. Питомец: сначала — тот, что уже есть ----------
     // ---------- 4. Порог оценок ----------
@@ -267,7 +348,11 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         const k = __kid(11, 'f'); k.school.grades = 70;
         const cat = __pet('cat', k.id); cat.household183.owner = k.id;
         cat.care291 = { child: k.id, since: s.clock.ticks - 10, check: s.clock.ticks + 3, status: 'stopped', checks: 2, insist: 0, stopped: s.clock.ticks, until: s.clock.ticks + 2, expires: s.clock.ticks + 2 };
+        // Просил недавно — не просит; год без просьб — просьба может прийти (по проверке: так и было у владелицы).
+        childhood55().requests = [{ id: 'old27561', person: k.id, kind: 'pet', status: 'declined', created: s.clock.ticks - 5 }];
         const out = { kinds: childKinds55(k) };
+        childhood55().requests = [{ id: 'old27561', person: k.id, kind: 'pet', status: 'declined', created: s.clock.ticks - 13 }];
+        out.kindsYear = childKinds55(k).includes('pet');
         // «Принёс» тоже не приходит.
         const N = pets291N.bring, base = N.base; N.base = 5;
         const st = st291(); st.bring = {}; s.pending = [];
@@ -279,12 +364,20 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         z.requests.push(q);
         childRequestMenu55(q.id);
         out.first = __labels()[0];
-        out.clicked = __click(/^Сначала займись Мурка$/);
+        out.clicked = __click(/^Сначала — свой питомец · Мурка$/);
         out.after = { q: q.status, care: cat.care291.status, redo: !!cat.care291.redo27561, kinds: childKinds55(k).includes('pet') };
         // Полгода без проверок — просьба возвращается.
         cat.care291.check = s.clock.ticks + 100;
-        for (let m = 0; m < 6; m++) __month(1);
-        out.back = { q: q.status, redo: cat.care291.redo27561?.done, kinds: childKinds55(k).includes('pet') };
+        const logs = [];
+        for (let m = 0; m < 6; m++) __month(1, () => { for (const e of s.log.slice(0, 4)) if (/^Снова просит · /.test(e.title)) logs.push(e.title + ' — ' + e.text); });
+        out.back = { q: q.status, redo: cat.care291.redo27561?.done, kinds: childKinds55(k).includes('pet'), log: [...new Set(logs)], cls: recordClass277('Снова просит · ' + k.name, 'Дети', false, [], { kind: 'child55', id: q.id }) };
+        // Уход на взрослых («parent»): просьба пришла — тот же первый ответ, уход снова на ребёнке.
+        const kp = __kid(12, 'm'), cp = __pet('cat', kp.id); cp.household183.owner = kp.id;
+        cp.care291 = { child: kp.id, since: s.clock.ticks - 20, check: s.clock.ticks + 3, status: 'parent', checks: 2, insist: 0, answered: s.clock.ticks - 8 };
+        const qp = { ...q, id: 'cr27561p', person: kp.id, status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 3, title: kp.name + ' · ' + childKindNames55.pet };
+        { const keep = s.pets; s.pets = [cp]; out.parentKinds = childKinds55(kp).includes('pet'); s.pets = keep; }
+        z.requests.push(qp); __close(); childRequestMenu55(qp.id);
+        out.parentFirst = __labels()[0]?.l; out.parentClick = __click(/^Сначала — свой питомец · /); out.parentCare = cp.care291.status; __close();
         // Не выдержал — до 16 лет не просит.
         q.status = 'answered';
         const k2 = __kid(10, 'm'), dog = __pet('dog', k2.id);
@@ -335,6 +428,8 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         s.cash = c().cost * 30;
         childRequestMenu55(q6.id);
         out.club = __labels().filter(x => /^(Согласиться с условием|Порог · )/.test(x.l)).map(x => x.l + ' [' + x.h + ']');
+        out.group = (() => { const g = document.querySelector('#modal .thr27561'); return g ? { cap: g.querySelector('.thr27561-cap')?.textContent, n: g.querySelectorAll('button').length, pressed: [...g.querySelectorAll('button[aria-pressed="true"]')].map(b => b.childNodes[0].textContent) } : null; })();
+        out.worn = (() => { const x = worn27561(k6, q6.type); return x ? { x, ch: chance27561(k6, 10, q6.type, true) } : null; })();
         __click(/^Порог · на 5 выше нынешних · 53$/);
         out.club5 = __labels().filter(x => /^Согласиться с условием · оценки/.test(x.l)).map(x => x.l);
         out.clubOk = acceptCond27526(q6.id, 'grades');
@@ -342,10 +437,11 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         out.cond = m6?.cond27526 && { min: m6.cond27526.min, check: m6.cond27526.check - s.clock.ticks, v: !!m6.cond27526.v27561 };
         return out;
       });
-      check(r.kinds && !r.kinds.includes('pet') && r.bring === 0, '3. бросил уход за своим питомцем — не просит и не приносит нового', [r.kinds, r.bring]);
-      check(r.first?.l === 'Сначала займись Мурка' && /Полгода снова ухаживает сама: проверка раз в три месяца, шанс выдержать — около \d+%/.test(r.first?.h || ''), '3. пришедшая просьба — главный ответ «Сначала займись Мурка»', r.first);
+      check(r.kinds && !r.kinds.includes('pet') && r.kindsYear && r.bring === 0, '3. бросил уход за своим питомцем — просит не чаще раза в год, не приносит', [r.kinds, r.kindsYear, r.bring]);
+      check(r.first?.l === 'Сначала — свой питомец · Мурка' && /Полгода снова ухаживает сама: проверка раз в три месяца, шанс выдержать — около \d+%/.test(r.first?.h || ''), '3. пришедшая просьба — главный ответ «Сначала — свой питомец · Мурка»', r.first);
       check(r.clicked && r.after?.q === 'answered' && r.after.care === 'ok' && r.after.redo && !r.after.kinds, '3. уговор: снова ухаживает сам, пока идёт — не просит', r.after);
-      check(r.back?.q === 'offered' && r.back.redo === 'kept' && r.back.kinds, '3. полгода выдержал — просьба вернулась', r.back);
+      check(r.back?.q === 'offered' && r.back.redo === 'kept' && r.back.kinds && r.back.cls === 'answer' && r.back.log?.some(l => /^Снова просит · .+ — Уговор выдержан: полгода сама ухаживает за своим питомцем — Мурка\./.test(l)), '3. полгода выдержал — просьба вернулась, запись «Снова просит · …» (ответ)', r.back);
+      check(r.parentKinds && /^Сначала — свой питомец · Мурка$/.test(r.parentFirst || '') && r.parentClick && r.parentCare === 'ok', '3. уход на взрослых: просьба приходит, «Сначала — свой питомец» — уход снова на ребёнке', [r.parentKinds, r.parentFirst, r.parentCare]);
       check(r.firstOk && r.fail?.redo === 'failed' && r.fail.noAsk && !r.fail.kinds && r.at16, '3. не выдержал — до 16 лет не просит (питомца уже нет — всё равно)', [r.fail, r.at16]);
       const chances = (r.p1 || []).filter(l => /^Порог/.test(l)).map(l => +(/около (\d+)%/.exec(l) || [])[1]);
       check(r.p1?.[0]?.startsWith('Согласиться с условием · оценки не ниже 58 [') && /шанс справиться — около \d+%/.test(r.p1[0])
@@ -356,8 +452,66 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
       check(r.low?.includes('Согласиться с условием · оценки не ниже 50') && r.low.includes('Порог · не ниже 50') && r.low.includes('Порог · на 15 выше · 55') && r.low.length === 3, '4. при 40 — не ниже 50 (+5 и +10 — один вариант), +15 — 55', r.low);
       check(r.high?.length === 1 && r.high[0] === 'Согласиться с условием · оценки не ниже 95', '4. при 93 — один порог 95, без выбора', r.high);
       check(r.club?.some(l => /^Согласиться с условием · оценки не ниже 58 \[Сейчас 48\/100\. Подтянуть до 58: первая проверка — .+шанс справиться — около \d+%/.test(l)) && r.club.some(l => /^Порог · на 15 выше · 63 \[/.test(l)), '4. секция: тот же выбор порога и шанс', r.club);
+      check(r.group?.cap === 'Порог оценок' && r.group.n === 3 && r.group.pressed?.length === 1 && /· 58$/.test(r.group.pressed[0]), '4. по проверке: пороги — отдельной группой «Порог оценок», выбранный отмечен', r.group);
+      check(!r.worn || (r.worn.ch === .08 && r.club?.some(l => /^Согласиться с условием · оценки не ниже 58 \[.+шанс справиться — около 8%: секция, скорее всего, встанет на паузу: /.test(l))), '4. по проверке: с секцией неделя не сходится — шанс 8% и «секция, скорее всего, встанет на паузу»', [r.worn, r.club]);
       check(r.club5?.[0] === 'Согласиться с условием · оценки не ниже 53' && r.clubOk && r.cond?.min === 53 && r.cond.check === 3 && r.cond.v, '4. секция: +5 — порог 53, первая проверка через 3 мес.', [r.club5, r.cond]);
       check(!errors.length, '3–4. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 4б. По проверке: шанс на кнопке ≈ тому, что выходит (90 детей: питомец; 90: секция) ----------
+    {
+      const N = 90;
+    const { pg, ctx, errors } = await page(browser, { country: 'nl', age: '40', gender: 'f', seed: 11 });
+    const r = await ev(pg, ([N]) => {
+      __grow(40); __close(); s.cash = c().cost * 1000; s.pets = [];
+      const z = childhood55(); z.requests = [];
+      const kids = [], prs = [];
+      for (let i = 0; i < N; i++) {
+        const k = __kid(8 + (i % 8), i % 2 ? 'f' : 'm'); k.school.grades = 40 + (i * 7) % 45; childState55(k).fatigue = 20 + (i * 13) % 50;
+        const q = { id: 'm27561p' + i, person: k.id, kind: 'pet', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 3, home: s.country, city: residenceCity(), roll: .5, title: k.name + ' · ' + childKindNames55.pet, petKind: 'cat', text: '?' };
+        z.requests.push(q);
+        draft27561[q.id] = [5, 10, 15][i % 3];
+        promise291(q.id);
+        const pr = st291().promises.find(p => p.request === q.id);
+        if (pr) prs.push(pr);
+        kids.push(k);
+      }
+      const shownP = prs.map(p => p.v27561.chance);
+      for (let m = 0; m < 9; m++) { __month(1); }
+      const doneP = prs.filter(p => p.status === 'due' || p.g != null);
+      const okP = prs.filter(p => Number.isFinite(p.g) && p.g >= p.min).length;
+      const pet = { n: prs.length, due: doneP.length, shown: shownP.reduce((a, b) => a + b, 0) / shownP.length, got: okP / prs.length, okPlan: prs.filter(p => p.v27561?.ok).length / prs.length };
+      // Секции
+      for (const k of kids) { k.alive = false; }
+      st291().promises = [];
+      const conds = [];
+      for (let i = 0; i < N; i++) {
+        const k = __kid(9 + (i % 7), i % 2 ? 'f' : 'm'); k.school.grades = 40 + (i * 7) % 45; const a = childState55(k); a.fatigue = 20 + (i * 11) % 50; a.clubs = [];
+        const types = Object.keys(clubsCatalog19).filter(t => clubAgeForChild55(k, t) && (clubsCatalog19[t].hours || 0) >= 2).sort((x, y) => clubsCatalog19[y].hours - clubsCatalog19[x].hours);
+        const pre = i % 4; // 0..3 секций уже есть
+        for (const t of types.slice(0, pre)) a.clubs.push({ id: 'cl' + i + t, type: t, status: 'active', joined: s.clock.ticks - 12, country: s.country, city: residenceCity() });
+        const type = types[pre]; if (!type) continue;
+        const q = { id: 'm27561c' + i, person: k.id, kind: 'club', type, status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 3, home: s.country, city: residenceCity(), roll: .5, title: k.name + ' · ' + childKindNames55.club };
+        z.requests.push(q);
+        draft27561[q.id] = [5, 10, 15][i % 3];
+        const shown = chance27561(k, Math.max(0, thr27561(grades27561(k), draft27561[q.id]) - grades27561(k)), type, true);
+        const ok = acceptCond27526(q.id, 'grades');
+        const m = a.clubs.find(x => x.type === type && x.status === 'active');
+        if (ok && m?.cond27526) conds.push({ k, m, shown, acc: m.cond27526.v27561?.chance });
+      }
+      for (let m = 0; m < 9; m++) { __month(1); }
+      const res = conds.map(c => ({ shown: c.shown, acc: c.acc, pass: (c.m.cond27526.passes || 0) >= 1 || c.m.cond27526.done === 'kept', failed: c.m.cond27526.done === 'failed', at: c.m.cond27526.at, ok: c.m.cond27526.v27561?.ok, val: c.m.cond27526.value, min: c.m.cond27526.min, eq: c.m.cond27526.eq, done: c.m.cond27526.done, st: c.m.status, bl: c.m.blocked }));
+      res.splice(0, res.length, ...res.filter(x => x.st !== 'left'));
+      const bad = res.filter(x => !x.pass).map(x => [x.shown, x.ok, x.val, x.min, x.eq, x.done, x.st, x.bl].join('|'));
+      const club = { n: res.length, checked: res.filter(x => x.at != null).length, shown: res.reduce((a, b) => a + b.shown, 0) / res.length, acc: res.reduce((a, b) => a + (b.acc || 0), 0) / res.length, got: res.filter(x => x.pass).length / res.length, worn: res.filter(x => x.shown <= .08).length };
+      return { pet, club, bad: bad.length };
+    }, [N]);
+      const dp = Math.abs((r.pet?.shown ?? 0) - (r.pet?.got ?? 1)) * 100, dc = Math.abs((r.club?.shown ?? 0) - (r.club?.got ?? 1)) * 100;
+      console.log('     замер: питомец — показано ' + Math.round((r.pet?.shown || 0) * 1000) / 10 + '%, вышло ' + Math.round((r.pet?.got || 0) * 1000) / 10 + '% (' + r.pet?.n + '); секция — показано ' + Math.round((r.club?.shown || 0) * 1000) / 10 + '%, вышло ' + Math.round((r.club?.got || 0) * 1000) / 10 + '% (' + r.club?.n + ', неделя не сходится — ' + r.club?.worn + ')');
+      check(r.pet?.n === 90 && r.pet.due === 90 && dp <= 5, '4б. уговор о питомце: показанный шанс ≈ вышло (≤ 5 п. п.)', r.pet);
+      check(r.club?.n >= 60 && r.club.checked === r.club.n && dc <= 5, '4б. уговор о секции: показанный шанс ≈ вышло (≤ 5 п. п.)', r.club);
+      check(!errors.length, '4б. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
 
@@ -413,9 +567,16 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         for (let m = 0; m < 4; m++) { __month(1); for (const e of s.log.slice(0, 6)) if (/Отпуск|поездк|Поездка/.test(e.title)) titles.push(e.title + ' — ' + e.text); }
         out.titles = [...new Set(titles)];
         out.cls = recordClass277('Отпуск дома', 'Отдых', false, ['travelBeginMonth52']);
+        // По проверке: середина прежней записи (самочувствие) и состав остаются.
+        const P = __person('Партнер', 70, 31, 'm');
+        const t2 = { ...t, id: 'st27561', status: 'completed', closed: s.clock.ticks, stayHome86: true, days: 5, recovery: 2, party53: [P.id], companion: P.id };
+        travel52().trips.push(t2);
+        log('Поездка осталась в памяти', t2.city + ' · 5 дн. Самочувствие подвело, отдохнули меньше, чем хотелось: усталость снизилась на 2 вместо 4. Вы и ' + P.name + ' привезли общие воспоминания.', 'Отдых');
+        out.ill = s.log[0]?.title + ' — ' + s.log[0]?.text; out.mate = P.name;
         return out;
       });
       check(r.titles?.some(t => /^Отпуск дома — 7 дн\. без дороги и чемоданов/.test(t)) && r.titles.some(t => /^Отпуск закончился — 7 дн\. дома\./.test(t)) && !r.titles.some(t => /^(Вы отправились в поездку|Поездка осталась в памяти|Общая поездка)/.test(t)), '6. отпуск дома — «Отпуск дома» и «Отпуск закончился», без «поездки»', r.titles);
+      check(/^Отпуск закончился — 5 дн\. дома\. Самочувствие подвело, отдохнули меньше, чем хотелось: усталость снизилась на 2 вместо 4\. /.test(r.ill || '') && (r.ill || '').includes(r.mate), '6. по проверке: «Отпуск закончился» — текст о самочувствии и попутчики остаются', r.ill);
       for (const t of r.titles || []) console.log('     запись: ' + t);
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
