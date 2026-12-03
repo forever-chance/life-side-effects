@@ -314,6 +314,174 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
       ck(() => r6.preg.title === 'Разговор на кухне' && r6.preg.labels.length === 5 && r6.out.title === 'Вы сказали: «Уходи»' && / ждёт ребёнка \|/.test(r6.out.rec || ''), '6. беременность дочери → «Уходи» → окно родителя', r6);
       ck(() => !r6.nan.length, '6. NaN нет', r6.nan);
 
+      // ---------- 9. По проверке сборки 289 ----------
+      // п.1: «Уходи» — решение о беременности принимает дочь, беременность не пропадает.
+      const r9a = await ev(pg, () => {
+        __close(); s.age = 42; s.birthYear = s.year - 42; s.cash = 1e5; const out = {};
+        s.people = s.people.filter(p => !['Ребенок', 'Мать', 'Отец'].includes(p.role));
+        const kid = __person('Ребенок', 60, 16, 'f'); __set(kid, []); kid.teen289 = { since: s.clock.ticks - 3, preg: { t: s.clock.ticks, state: 'told' } };
+        __open({ type: 'kidPreg289', personId: kid.id, t: s.clock.ticks });
+        out.hints = [...document.querySelectorAll('#modal .options button small')].map(x => x.textContent).join(' | ');
+        __click('Сказать, что так жить в этом доме нельзя'); __close();
+        const pr = kid.teen289.preg; out.what = pr.what; out.doneNow = !!pr.done; out.away = kid.teen289.away?.at;
+        __months(1); out.rec = s.log.slice(0, 6).map(e => e.title);
+        out.after = { done: !!pr.done, due: pr.due };
+        return out;
+      });
+      ck(() => ['keep', 'adopt', 'abort'].includes(r9a.what) && !r9a.doneNow && r9a.away === 'friend', '9.1 «Уходи»: ребёнок ушёл, решение о беременности — её (keep/adopt/abort), беременность не пропала', r9a);
+      ck(() => r9a.what === 'keep' ? r9a.after.due > 0 && !r9a.after.done : r9a.rec.some(t => /^Решение принято · /.test(t)), '9.1 прервать или усыновление — запись «Решение принято · Имя» через месяц; оставить — ждём родов', r9a);
+      ck(() => !/серая|ветка о выгоне/.test(r9a.hints) && /оставить или прервать; вы — за то, чтобы (оставить|прервать)/.test(r9a.hints), '9.1 подсказки pg-43 без авторских пометок; «Настоять на своём решении» — ваше решение словами', r9a.hints);
+
+      // п.2, п.3, п.5: опека в «Досье», бабушка в другом городе, примирение после «Вернуться молча».
+      const r9b = await ev(pg, () => {
+        __close(); const ids = __teen(16), m = living(ids.m), g = living(ids.g), out = {};
+        s.child289.run = { pid: m.id, why: 'conflict', thrown: false, t: s.clock.ticks, at: 'grandma', host: g.id, months: 0, next: s.clock.ticks + 1, active: true, done: false };
+        g.city18 = 'Другой город 289';
+        __open({ type: 'runNext289', personId: m.id, first: true, t: s.clock.ticks });
+        out.far = __info('Остаться у бабушки до восемнадцати');
+        __click('Вернуться домой и ничего не говорить'); out.recon = s.child289.recon;
+        // В своём городе: «Остаться у бабушки» → «Досье»: не «после смерти родителя».
+        g.city18 = residenceCity(); s.child289.run = { ...s.child289.run, done: false, active: true, months: 1 };
+        __open({ type: 'runNext289', personId: m.id, t: s.clock.ticks });
+        out.near = __info('Остаться у бабушки до восемнадцати'); __click('Остаться у бабушки до восемнадцати');
+        let html = ''; try { html = dossierView87(); } catch (e) { html = String(e); }
+        out.dossier = /после ухода из дома/.test(html); out.death = /После смерти родителя/.test(html);
+        // Дедушка: своя подпись.
+        g.gender = 'm'; g.role = 'Дедушка'; s.child289.run = { ...s.child289.run, done: false, active: true, at: 'grandma', host: g.id };
+        __open({ type: 'runNext289', personId: m.id, t: s.clock.ticks }); out.grandpa = __labels(); __close();
+        // Примирение не приходит, пока живёте с этим родителем.
+        s.child289.recon = { pid: m.id, t: s.clock.ticks - 40, state: 'open' }; s.age = 20;
+        Object.assign(s.housing, { mode: 'parents', occupant: m.id });
+        const n0 = s.log.length; const keep = child289Cfg.recon.chance; child289Cfg.recon.chance = 1;
+        for (let i = 0; i < 13; i++) { s.clock.ticks++; adultMonth289(s.child289, s.clock.ticks); }
+        child289Cfg.recon.chance = keep; out.reconHome = s.log.length - n0; out.reconState = s.child289.recon.state;
+        s.age = 16;
+        return out;
+      });
+      ck(() => r9b.far?.d && r9b.far.h === 'Бабушка живёт в другом городе' && !r9b.recon, '9.3 бабушка в другом городе — «Остаться у бабушки» серая с причиной; 9.5 «Вернуться молча» сразу — без примирения', r9b);
+      ck(() => r9b.near && !r9b.near.d && r9b.dossier && !r9b.death, '9.2 «Досье»: «Живёте у бабушки после ухода из дома», не «После смерти родителя»', r9b);
+      ck(() => r9b.grandpa.includes('Остаться у дедушки до восемнадцати'), '9 дедушка: «Остаться у дедушки до восемнадцати»', r9b.grandpa);
+      ck(() => r9b.reconHome === 0 && r9b.reconState === 'open', '9.5 пока вы живёте с этим родителем, примирения нет', r9b);
+
+      // п.6: выгнали — «Настоять на своём» тоже ведёт к уходу; двойной реакции нет.
+      const r9c = await ev(pg, () => {
+        __close(); const ids = __teen(16), m = living(ids.m), out = {}; s.year = 2018;
+        __set(m, ['trait-08', 'trait-37']);
+        const P = __person('Партнер', 70, 17, 'm'); P.teenPair54 = { started: s.clock.ticks, ages: [16, 17] };
+        const st = s.child289; st.preg = { t: s.clock.ticks - 2, pid: P.id, boy: false, state: 'known', known: s.clock.ticks - 1, told: false, reaction: null, decided: null };
+        for (let k = 0; k < 60; k++) { st.preg.t = s.clock.ticks - 2 - k * 13; if (reactKind289('strict', 'pregReact|' + st.preg.t + '|' + m.id) === 'out') break; }
+        __open({ type: 'pregReact289', personId: m.id, t: s.clock.ticks });
+        out.insist = __info('Настоять на своём'); out.labels = __labels();
+        __click('Настоять на своём');
+        out.next = $('#modal h2')?.textContent; out.queue = s.pending.map(q => q.type + (q.thrown ? ':thrown' : ''));
+        __close();
+        __open({ type: 'pregReact289', personId: m.id, found: true, t: s.clock.ticks }); out.twice = $('#modal').open; __close();
+        return out;
+      });
+      ck(() => r9c.insist && /жить дома после этого не получится/.test(r9c.insist.h) && r9c.next === 'Что делать' && r9c.queue.includes('run289:thrown'), '9.6 «ищи, где жить»: «Настоять на своём» — решение, затем уход (run289, выгнали)', r9c);
+      ck(() => r9c.twice === false, '9 родители уже знают от вас — «узнали сами» второй раз не приходит', r9c.twice);
+
+      // п.7: пункт «Две полоски» со сроком, «×» возвращает до срока; срок вышел — «Срок прошёл».
+      const r9d = await ev(pg, () => {
+        __close(); __teen(16); const out = {}; s.year = 2024;
+        const st = s.child289; st.preg = { t: s.clock.ticks - 1, pid: null, boy: false, state: 'known', known: s.clock.ticks, told: false, decided: null };
+        const item = decisionItems24().find(i => i.ref.kind === 'teen289');
+        const rec = decisionRecord24(item.ref); out.exp = rec?.expires; out.due = pregDue289(st.preg);
+        try { quickDismiss59('teen289', item.ref.id); } catch (e) { out.err = String(e); }
+        const z = notices59().snoozed; out.snooze = Math.max(z['teen289:' + item.ref.id] ?? -1, z['teen289:preg'] ?? -1); out.t = s.clock.ticks;
+        st.preg.t = s.clock.ticks - 6; pregProgress289(st, st.preg, s.clock.ticks);
+        out.auto = __last(1)[0]; out.decided = st.preg.decided;
+        return out;
+      });
+      ck(() => Number.isFinite(r9d.exp) && r9d.exp === r9d.due && r9d.snooze > r9d.t && r9d.snooze <= Math.max(r9d.t + 1, r9d.exp - 1), '9.7 пункт «Две полоски»: срок по закону, «×» — до срока, а не на 3 месяца', r9d);
+      ck(() => /^Срок прошёл \| Срок прошёл — беременность продолжается/.test(r9d.auto || '') && r9d.decided === 'keep', '9.7 срок вышел — «Срок прошёл — беременность продолжается», не «Вы решили оставить»', r9d);
+
+      // п.8: беременность у ребёнка героя — только в паре другого пола, не у гея.
+      const r9e = await ev(pg, () => {
+        __close(); s.age = 42; s.birthYear = s.year - 42; s.cash = 1e5; const out = {};
+        s.people = s.people.filter(p => !['Ребенок', 'Мать', 'Отец', 'Пара ребёнка'].includes(p.role));
+        const keep = { ...child289Cfg.kid }; child289Cfg.kid.preg = 1e7; child289Cfg.kid.drink = 0; child289Cfg.kid.smoke = 0;
+        const mk = (g, orient, pg) => { const k = __person('Ребенок', 60, 16, g); __set(k, []); k.orientation = orient; k.teen289 = { since: s.clock.ticks - 3 }; k.tension289 = 0;
+          if (pg) { const P = __person('Пара ребёнка', 50, 16, pg); P.orientation = orient; childState55(k).relationship = { person: P.id, since: s.clock.ticks, status: 'together', introduced: true, known: true }; } return k; };
+        const none = mk('m', 'hetero', null), gay = mk('m', 'gay', 'm'), het = mk('m', 'hetero', 'f'), les = mk('f', 'gay', 'f');
+        s.pending = []; kidsMonth289(s.child289, s.clock.ticks);
+        out.q = s.pending.filter(q => q.type === 'kidPreg289').map(q => q.personId);
+        out.none = out.q.includes(none.id); out.gay = out.q.includes(gay.id); out.het = out.q.includes(het.id); out.les = out.q.includes(les.id);
+        Object.assign(child289Cfg.kid, keep); s.pending = [];
+        return out;
+      });
+      ck(() => !r9e.none && !r9e.gay && !r9e.les && r9e.het, '9.8 беременность у ребёнка героя: только в паре другого пола (без пары, гей, лесбиянка — нет)', r9e);
+
+      // Ребёнок у бабушки надолго: не в бюджете, не в неделе, без просьб; прогноз = факт.
+      const r9f = await ev(pg, () => {
+        __close(); s.age = 42; s.birthYear = s.year - 42; s.cash = 1e5; const out = {};
+        s.people = s.people.filter(p => !['Ребенок', 'Мать', 'Отец', 'Пара ребёнка'].includes(p.role));
+        const gm = __person('Мать', 60, 68, 'f'), kid = __person('Ребенок', 60, 16, 'm'); __set(kid, []);
+        kid.teen289 = { since: s.clock.ticks - 3 };
+        const b0 = childBudget150(), c0 = children54().includes(kid), k0 = childKinds55(kid).length;
+        kid.teen289.away = { at: 'grandma', gid: gm.id, t: s.clock.ticks, until: s.clock.ticks + 2, long: true };
+        const b1 = childBudget150(), c1 = children54().includes(kid), k1 = childKinds55(kid).length;
+        out.f1 = at27514(1, () => childBudget150().count); out.f2 = at27514(2, () => childBudget150().count);
+        out.b0 = b0.count; out.b1 = b1.count; out.cost = [b0.cost, b1.cost]; out.c = [c0, c1]; out.k = [k0, k1];
+        out.nan = [b1.cost, b1.benefit, b1.adjustment].every(Number.isFinite);
+        kid.teen289.away = null;
+        return out;
+      });
+      ck(() => r9f.b1 === r9f.b0 - 1 && r9f.cost[1] < r9f.cost[0] && r9f.c[0] && !r9f.c[1] && r9f.k[1] === 0 && r9f.nan, '9 ребёнок у бабушки надолго: не в childBudget150, не в children54 (неделя), без просьб childKinds55', r9f);
+      ck(() => r9f.f1 === r9f.b1 && r9f.f2 === r9f.b0, '9 прогноз «Финансов» (at27514): пока у бабушки — без него, с месяца возвращения — снова в бюджете', r9f);
+
+      // Калибровка и мелочи: tension, init, тип родителя без черт в стране строгой нормы, тексты.
+      const r9g = await ev(pg, () => {
+        __close(); const ids = __teen(16), m = living(ids.m), out = {};
+        const T = child289Cfg.tension, R = child289Cfg.run;
+        out.cfg = [T.hi, T.long, T.decay, T.max, T.init, T.initCap, R.base, R.comingOut];
+        const a = { inner: { strain: 5 } }, b = { inner: { strain: 60 } }; initTension289(a); initTension289(b); out.init = [a.tension289, b.tension289];
+        __set(m, []); delete m.want; const keepV = values2772; values2772 = () => []; const cc = s.country;
+        s.country = 'eg'; m.country = 'eg'; out.egCalm = parentType289(m); s.country = cc; m.country = cc; values2772 = keepV;
+        // «Первый глоток» — только в первый раз.
+        const st = s.child289, fr = living(ids.fr); st.tries.drink = { n: 1, first: 0, last: s.clock.ticks - 5 };
+        const t = s.clock.ticks;
+        for (let i = 0; i < 200; i++) if (h289('out|' + (t + i) + '|try-03') >= .4) { s.clock.ticks = t + i; break; }
+        doTry289({ type: 'try289', scene: 'try-03', kind: 'drink', personId: fr.id, t: s.clock.ticks }, fr);
+        out.again = s.log.slice(0, 3).map(e => e.title);
+        // try-04: «уже девятнадцать» по возрасту друга.
+        const O = __person('Друг', 50, 19, 'm');
+        out.t04 = __open({ type: 'try289', scene: 'try-04', kind: 'drink', personId: O.id, t: s.clock.ticks }).text; __close();
+        // th-07: «Через N» по сроку.
+        st.preg = { t: s.clock.ticks - 6, pid: null, boy: false, state: 'known', decided: 'keep', dt: s.clock.ticks - 5, due: s.clock.ticks + 3 };
+        const th = thoughtCands289().find(c => c.key === 'preg289:th-07'); out.th07 = th ? th.make().text : '';
+        st.preg = null;
+        out.cls = ['Кто сидит с малышом', 'Внучка · Анна', 'Внук · Пётр', 'Срок прошёл', 'Решение принято · Нина', 'Восемнадцать', 'Снова вечер'].map(__cls);
+        return out;
+      });
+      check(JSON.stringify(r9g.cfg) === JSON.stringify([50, 2, .5, 100, 10, 40, .05, .005]) && JSON.stringify(r9g.init) === JSON.stringify([15, 40]), '9 калибровка: tension {hi 50, long 2, decay ,5, init 10, initCap 40}, run.base ,05, comingOut ,005; init = min(40, strain+10)', r9g);
+      check(r9g.egCalm === 'calm', '9 без черт и ценностей в стране строгой нормы родитель — «спокойный» (ничья)', r9g.egCalm);
+      check(Array.isArray(r9g.again) && r9g.again.includes('Снова вечер') && !r9g.again.includes('Первый глоток'), '9 «Первый глоток» — только в первый раз', r9g.again);
+      check(/уже девятнадцать/.test(r9g.t04 || ''), '9 try-04: возраст старшего друга словами', r9g.t04);
+      check(/^Через три месяца у меня будет ребёнок/.test(r9g.th07 || ''), '9 th-07: «Через …» по сроку', r9g.th07);
+      check(JSON.stringify(r9g.cls) === JSON.stringify(['must', 'must', 'must', 'important', 'important', 'important', 'important']), '9 классы новых записей; рождение внука — обязательное и у сына, и у дочери', r9g.cls);
+
+      // Сторона родителя: бабушка за границей — причина; дедушке свои подписи; 18 во время побега — запись.
+      const r9h = await ev(pg, () => {
+        __close(); s.age = 42; s.birthYear = s.year - 42; const out = {};
+        s.people = s.people.filter(p => !['Ребенок', 'Мать', 'Отец'].includes(p.role));
+        const kid = __person('Ребенок', 60, 16, 'm'); __set(kid, []); kid.teen289 = { since: s.clock.ticks - 3 };
+        const gp = __person('Отец', 60, 70, 'm'); gp.country = s.country === 'nl' ? 'de' : 'nl';
+        __open({ type: 'kidRun289', personId: kid.id, t: s.clock.ticks }); out.abroad = __info('Позвонить бабушке или дедушке'); __close();
+        gp.country = s.country;
+        __open({ type: 'kidOut289', personId: kid.id, t: s.clock.ticks }); out.outLabels = __labels(); __close();
+        // 18 во время побега.
+        const ids = __teen(17), m = living(ids.m);
+        s.child289.run = { pid: m.id, why: 'conflict', thrown: false, t: s.clock.ticks, at: 'friend', host: null, months: 1, next: s.clock.ticks + 5, active: true, done: false };
+        s.age = 18; s.child289.mt = null; s.clock.ticks++; month289();
+        out.adult = __last(2); out.runDone = s.child289.run.done;
+        s.age = 16;
+        return out;
+      });
+      ck(() => r9h.abroad?.d && r9h.abroad.h === 'Дедушка живёт в другой стране', '9 бабушка или дедушка за границей — «живёт в другой стране», а не «нет в живых»', r9h.abroad);
+      ck(() => r9h.outLabels.includes('Позвонить дедушке') && !r9h.outLabels.includes('Позвонить бабушке'), '9 «Уходи»: дедушке — «Позвонить дедушке»', r9h.outLabels);
+      ck(() => r9h.runDone && r9h.adult.some(x => /^Восемнадцать \|/.test(x)), '9 18 лет во время ухода из дома — запись-развязка «Восемнадцать»', r9h.adult);
+
       // ---------- 7. Мысли, старое сохранение, продолжение, случайные числа ----------
       const r7 = await ev(pg, () => {
         __close(); const ids = __teen(16), m = living(ids.m), out = {};

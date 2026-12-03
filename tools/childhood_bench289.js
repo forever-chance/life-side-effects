@@ -27,7 +27,7 @@ const N = +(process.argv[2] || 30), CC = (process.argv[3] || 'ru,de,us,br,eg,jp'
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   const rows = [];
   for (const cc of CC) {
-    const agg = { cc, n: 0, scenes: 0, triedAny: 0, triedDrink: 0, triedSmoke: 0, habit: 0, found: 0, partner: 0, preg: 0, pregPartner: 0, run: 0, thrown: 0, grandma: 0, kidWin: 0, why: {} };
+    const agg = { cc, n: 0, hiEver: 0, tmax: 0, strict: 0, parents: 0, windows: 0, conflictWin: 0, scenes: 0, triedAny: 0, triedDrink: 0, triedSmoke: 0, habit: 0, found: 0, partner: 0, preg: 0, pregPartner: 0, run: 0, thrown: 0, grandma: 0, kidWin: 0, why: {} };
     for (let i = 0; i < N; i++) {
       const r = await pg.evaluate(([cc, seed]) => {
         try { localStorage.clear(); } catch (e) {}
@@ -50,9 +50,11 @@ const N = +(process.argv[2] || 30), CC = (process.argv[3] || 'ru,de,us,br,eg,jp'
         if (partner) { const P = mk('Партнер', 16 + Math.floor(rng() * 2), s.gender === 'f' ? 'm' : 'f'); P.teenPair54 = { started: s.clock.ticks, ages: [16, P.age] }; P.cohabit = false; }
         delete s.child289;
         const pickTry = () => { const x = rng(); return x < .45 ? 0 : x < .8 ? 1 : 2; };
+        let hiEver = false, tmax = 0;
         for (let k = 0; k < 24 && !s.dead && s.age < 18; k++) {
           if ($('#modal').open) closeModal(); s.clock.running = false; s.illness = null;
           advanceMonth();
+          try { for (const P of parents289()) { tmax = Math.max(tmax, tension289(P)); if (longHigh289(P)) hiEver = true; } } catch (e) {}
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } }
           for (let j = 0; j < 12 && $('#modal').open; j++) {
             const bs = [...document.querySelectorAll('#modal .options button')].filter(b => !b.disabled && !b.hidden && !b.closest('.foot273'));
@@ -66,16 +68,18 @@ const N = +(process.argv[2] || 30), CC = (process.argv[3] || 'ru,de,us,br,eg,jp'
         }
         const st = s.child289?.st || {}, h = habits78();
         return { scenes: st.scenes || 0, drink: !!s.child289?.tries?.drink?.n, smoke: !!s.child289?.tries?.smoke?.n, habit: Math.max(h.smoke?.strength || 0, h.drink?.strength || 0) >= 3,
-          found: st.found || 0, partner, preg: st.preg || 0, run: st.run || 0, thrown: st.thrown || 0, grandma: st.grandma || 0, why: st.why || {}, pregWin: (s.child289?.preg ? 1 : 0), err: window.__err289 || '' };
+          found: st.found || 0, partner, preg: st.preg || 0, run: st.run || 0, thrown: st.thrown || 0, grandma: st.grandma || 0, why: st.why || {}, hiEver, tmax, types: (() => { try { return parents289().map(parentType289); } catch (e) { return []; } })(), pregWin: (s.child289?.preg ? 1 : 0), err: window.__err289 || '' };
       }, [cc, 28900 + i * 7 + cc.charCodeAt(0)]);
       agg.n++; agg.scenes += r.scenes; agg.triedAny += (r.drink || r.smoke) ? 1 : 0; agg.triedDrink += r.drink ? 1 : 0; agg.triedSmoke += r.smoke ? 1 : 0;
       agg.habit += r.habit ? 1 : 0; agg.found += r.found ? 1 : 0; agg.partner += r.partner ? 1 : 0; agg.preg += r.preg ? 1 : 0; agg.pregPartner += r.preg && r.partner ? 1 : 0;
       agg.run += r.run ? 1 : 0; for (const [k, v] of Object.entries(r.why || {})) agg.why[k] = (agg.why[k] || 0) + v; agg.thrown += r.thrown ? 1 : 0; agg.grandma += r.grandma ? 1 : 0;
+      agg.hiEver += r.hiEver ? 1 : 0; agg.tmax += r.tmax; agg.parents += r.types.length; agg.strict += r.types.filter(x => x === 'strict').length;
+      const w = Object.values(r.why || {}).reduce((a, b) => a + b, 0); agg.windows += w ? 1 : 0; agg.conflictWin += (r.why?.conflict || 0) + (r.why?.ultimatum || 0) ? 1 : 0;
       if (r.err) errors.push(r.err);
     }
     rows.push(agg);
     const pc = x => (100 * x / agg.n).toFixed(0);
-    console.log(`${cc}: ${agg.n} подростков · сцен ${(agg.scenes / agg.n).toFixed(1)} на подростка · пробовали ${pc(agg.triedAny)} (алкоголь ${pc(agg.triedDrink)}, курение ${pc(agg.triedSmoke)}) · привычка к 18 ${pc(agg.habit)} · родители узнали ${pc(agg.found)} · беременность ${agg.preg} (в парах ${agg.pregPartner} из ${agg.partner}) · побег/выгон ${agg.run} (выгнали ${agg.thrown}, у бабушки ${agg.grandma}; поводы ${JSON.stringify(agg.why)})`);
+    console.log(`${cc}: ${agg.n} подростков · сцен ${(agg.scenes / agg.n).toFixed(1)} на подростка · пробовали ${pc(agg.triedAny)} (алкоголь ${pc(agg.triedDrink)}, курение ${pc(agg.triedSmoke)}) · привычка к 18 ${pc(agg.habit)} · родители узнали ${pc(agg.found)} · беременность ${agg.preg} (в парах ${agg.pregPartner} из ${agg.partner}) · побег/выгон ${agg.run} (выгнали ${agg.thrown}, у бабушки ${agg.grandma}; поводы ${JSON.stringify(agg.why)}) · окно «Дальше так нельзя» ${pc(agg.windows)} на 100 (долгий конфликт/ультиматум ${pc(agg.conflictWin)}) · долго высокое напряжение ${pc(agg.hiEver)} · пик напряжения ${(agg.tmax / agg.n).toFixed(0)} · строгих родителей ${(100 * agg.strict / Math.max(1, agg.parents)).toFixed(0)}%`);
   }
   console.log('ошибок страницы:', errors.length, errors.slice(0, 3));
   await browser.close();
