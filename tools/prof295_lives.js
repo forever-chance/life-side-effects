@@ -21,6 +21,8 @@ function policy(i) {
   window.__P295 = () => {
     if (!s || s.dead) return;
     const x = path16();
+    if (x.study && x.study.status === 'paused') quiet(() => pauseStudy16()); /* академический отпуск — вернуться */
+    if (x.study && s.clock.ticks - (x.study.started295 ??= s.clock.ticks) > 2 * ((prog16(x.study.program) || {}).months || 48)) quiet(() => endStudy16()); /* вдвое дольше срока — бросить */
     for (const a of x.applications) { if (a.status === 'offered') quiet(() => acceptStudy16(a.id)); if (a.status === 'accepted' && !x.study) for (const pay of ['family', 'self', 'loan']) { quiet(() => studyStart16(a.id, pay)); if (x.study) break; } }
     if (s.age >= 17 && s.age <= 20 && !x.study && !x.diplomas.some(d => d && !d.legacy) && !x.applications.some(a => ['submitted', 'offered', 'accepted', 'enrolled'].includes(a.status))) {
       const city = residenceCity(), pool = programs16.filter(p => p.country === s.country && p.city === city && p.field === my && p.level === lvl && !p.english2791 && !p.copy27911);
@@ -28,15 +30,18 @@ function policy(i) {
       if (pool2.length) quiet(() => apply16(pool2[(i + s.age) % pool2.length].id));
     }
     if (s.age < 18 || s.job || x.study) return;
-    for (const a of x.jobApplications) { if (a.status === 'interview') quiet(() => interview16(a.id)); if (a.status === 'offered') { quiet(() => acceptJob16(a.id)); quiet(() => startJob16(a.id)); if (s.job) return; } }
-    if (x.jobApplications.some(a => ['submitted', 'interview', 'interviewing'].includes(a.status))) return;
+    // Как живой игрок: не больше двух откликов и собеседований сразу (иначе собеседования не помещаются в неделю 276).
+    for (const a of x.jobApplications) { if (a.status === 'offered' && a.expires >= s.clock.ticks) { quiet(() => acceptJob16(a.id)); quiet(() => startJob16(a.id)); if (s.job) return; } }
+    for (const a of x.jobApplications) if (a.status === 'interview' && a.expires >= s.clock.ticks && x.jobApplications.filter(q => q.status === 'interviewing').length < 2) quiet(() => interview16(a.id));
+    const live = () => x.jobApplications.filter(a => ['submitted', 'interviewing'].includes(a.status) || a.status === 'interview' && a.expires >= s.clock.ticks).length;
+    if (live() >= 2) return;
     const fs3 = [my, FIELDS[(i + s.age) % FIELDS.length], FIELDS[(i * 7 + s.age * 3) % FIELDS.length]];
     for (const f of fs3) {
       Object.assign(x.view, { field: f, format: 'near', country: s.country, page: 0 }); x.marketKey = null;
       quiet(() => makeVacancies16());
       for (const v of x.vacancies.slice()) {
         const why = jobEligibility16(v).why;
-        if (!why.length) { quiet(() => applyJob16(v.id)); continue; }
+        if (!why.length) { if (live() < 2) quiet(() => applyJob16(v.id)); continue; }
         if (why.length === 1 && /допуск/.test(why[0])) quiet(() => license16(v.profession, v.country));
         if (why.length === 1 && /^Нужен курс/.test(why[0]) && typeof startCourse295 === 'function') quiet(() => startCourse295(v.profession, v.country));
       }
@@ -76,7 +81,7 @@ async function life(browser, i, no295) {
     await pg.evaluate(() => { try { __P295(); } catch (e) { console.error('P295 ' + e.message); } });
     st = await pg.evaluate(`__H.run(6,${ACT})`);
     await pg.evaluate('__H.dump()');
-    const y = await pg.evaluate(() => { const x = s.path16 || {}; window.__licTry = 0; const bad = []; for (const [k, v] of Object.entries({ cash: s.cash, mood: s.mood, health: s.health })) if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); return { age: s.age, job: !!s.job, prof: s.job && s.job.professionId || null, study: !!x.study, dip: (x.diplomas || []).length, v295: (x.diplomas || []).filter(d => d && d.v295).length, apps295: (x.applications || []).filter(a => a && a.v295).length, courses: (x.courses295 || []).length, lic: (x.licenses || []).length, bad }; });
+    const y = await pg.evaluate(() => { const x = s.path16 || {}; window.__licTry = 0; const bad = []; for (const [k, v] of Object.entries({ cash: s.cash, mood: s.mood, health: s.health })) if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); return { age: s.age, job: !!s.job, prof: s.job && s.job.professionId || null, study: !!x.study, st: x.study ? [x.study.status, Math.round(x.study.progress * 10) / 10, (prog16(x.study.program) || {}).months, x.study.payer, x.study.program].join('|') : '', dip: (x.diplomas || []).length, v295: (x.diplomas || []).filter(d => d && d.v295).length, apps295: (x.applications || []).filter(a => a && a.v295).length, courses: (x.courses295 || []).length, lic: (x.licenses || []).length, apps: (x.jobApplications || []).map(a => a.status).join(','), tasks: s.clock.tasks.filter(t => !['completed', 'cancelled'].includes(t.state)).map(t => t.kind + ':' + t.state).join(','), bad }; });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }
   await ctx.close();
@@ -86,7 +91,7 @@ async function life(browser, i, no295) {
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const runs = [];
-  for (let i = 0; i < N; i++) { if (process.env.ONLY !== '1') runs.push([i, true]); if (process.env.BASE !== '1') runs.push([i, false]); }
+  for (let i = 0; i < N; i++) { if (process.env.IDX && !process.env.IDX.split(',').includes(String(i))) continue; if (process.env.ONLY !== '1') runs.push([i, true]); if (process.env.BASE !== '1') runs.push([i, false]); }
   const out = [];
   let next = 0;
   await Promise.all(Array.from({ length: PAR }, async () => { while (next < runs.length) { const [i, b] = runs[next++]; const r = await life(browser, i, b).catch(e => ({ i, no295: b, fatal: String(e).slice(0, 300) })); out.push(r); console.log((b ? 'без 295 ' : 'с 295   ') + i + ' ' + (r.cc || '') + ' до ' + (r.end ? r.end.age : '?') + (r.fatal ? ' ОШИБКА ' + r.fatal : '') + (r.errors && r.errors.length ? ' ошибки: ' + r.errors.join(' | ') : '') + (r.nan && r.nan.length ? ' NaN: ' + r.nan.join(' ') : '')); } }));
