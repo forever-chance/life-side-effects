@@ -16,6 +16,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
 const IDS = ['portrait-za-300-1-1', 'portrait-eg-300-1-2', 'portrait-nl-300-1-3', 'portrait-no-300-1-4', 'portrait-fr-300-1-5', 'portrait-tr-300-1-6', 'portrait-es-300-1-7', 'portrait-it-300-1-8', 'portrait-rs-300-1-9'];
+// 275.58: седьмой–девятый — перерисовки старых portrait-1-01, 1-08, 1-03: картинки в их папках, записи — псевдонимы (portraitAliases114), новым людям не выдаются
+const ALIAS = { 'portrait-es-300-1-7': 'portrait-1-01', 'portrait-it-300-1-8': 'portrait-1-08', 'portrait-rs-300-1-9': 'portrait-1-03' };
+const DIR = id => ALIAS[id] || id;
+const NEW = IDS.filter(id => !ALIAS[id]);
 const STAGES = ['baby', 'toddler', 'child', 'teen', 'adult', 'mature', 'senior'];
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
@@ -55,19 +59,19 @@ async function openPage(browser, noNew) {
   const browser = await chromium.launch();
 
   // файлы
-  const files = IDS.flatMap(id => STAGES.map(st => `portraits34/${id}/${st}.webp`));
+  const files = IDS.flatMap(id => STAGES.map(st => `portraits34/${DIR(id)}/${st}.webp`));
   if (!BASE) {
     check('63 файла портретов на месте', files.every(f => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 5000), files.filter(f => !fs.existsSync(path.join(ROOT, f))));
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check('offline-assets.json: 63 картинки и оба скрипта, одна строка, по алфавиту, без пробелов',
-      files.every(f => list.includes(f)) && list.includes('fixes27550.js') && list.includes('fixes27550-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()));
+      files.every(f => list.includes(f)) && !Object.keys(ALIAS).some(id => list.some(f => f.includes(id + '/'))) && list.includes('fixes27550.js') && list.includes('fixes27550-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()));
     const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
     check('кэш life-offline не ниже 287.4', !!m && ver(m[1]) >= ver('287.4'), m && m[1]);
     for (const f of ['fixes27550.js', 'fixes27550-data.js']) check('без lookbehind: ' + f, !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     const idx = INDEX;
     check('index.html: data после portrait-art237.js и до portraits33.js, fixes27550.js после fixes27540.js',
       idx.indexOf('portrait-art237.js') < idx.indexOf('fixes27550-data.js') && idx.indexOf('fixes27550-data.js') < idx.indexOf('portraits33.js') && idx.indexOf('fixes27540.js') < idx.indexOf('fixes27550.js'));
-    check('CLAUDE.md и CHANGES-275.txt: 275.50, 275.51, 275.55–275.57', /275\.57/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.57/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
+    check('CLAUDE.md и CHANGES-275.txt: 275.50, 275.51, 275.55–275.58', /275\.58/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /^СБОРКА 275\.58/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')));
   }
 
   // «старое сохранение»: жизнь без новых файлов, у людей портреты назначены
@@ -83,7 +87,8 @@ async function openPage(browser, noNew) {
   await old.pg.context().close();
 
   const cur = await openPage(browser, BASE);
-  const t = await cur.pg.evaluate(({ IDS, STAGES, saved }) => {
+  const t = await cur.pg.evaluate(({ IDS, STAGES, saved, ALIAS }) => {
+    const DIR = id => ALIAS[id] || id;
     const rnd = Math.random; Math.random = () => { throw new Error('random'); };
     const out = { present: IDS.map(id => !!portraitCatalog33.find(a => a.id === id)) };
     try {
@@ -95,8 +100,9 @@ async function openPage(browser, noNew) {
         const a = byId[id];
         if (!portraitComplete34(a)) out.bad.push([id, 'incomplete']);
         if (!['f', 'm'].includes(a.presentation) || !['light', 'medium', 'deep'].includes(a.tone) || a.style !== 'varied' || !['dark', 'blond', 'brown', 'red'].includes(a.naturalHair) || a.minAge !== 0) out.bad.push([id, 'fields']);
-        for (const st of STAGES) if (a.ages[st] !== `portraits34/${id}/${st}.webp` || (st === 'adult' && a.file !== a.ages[st])) out.bad.push([id, st, 'path']);
+        for (const st of STAGES) if (a.ages[st] !== `portraits34/${DIR(id)}/${st}.webp` || (st === 'adult' && a.file !== a.ages[st])) out.bad.push([id, st, 'path']);
         if (!a.origins100 || !Object.keys(a.origins100).length) out.bad.push([id, 'origins']);
+        if (!!ALIAS[id] !== portraitAliases114.has(id)) out.bad.push([id, 'alias']);
       }
       // стадии по возрасту
       out.stage = [];
@@ -105,16 +111,16 @@ async function openPage(browser, noNew) {
         const e = { id: 'p' + age, name: 'Ч' + age, age, portrait33: { id } };
         const got = portraitImage34(e);
         // 275.54: у za-300-1-1 «6–9» и «10–15» на вид 14 и 17 — таблица 275.49 отдаёт ей свою младшую стадию (в IDS других строк нет)
-        const row = typeof portraitAges27549 !== 'undefined' && portraitAges27549['portrait-' + id.replace(/^portrait-/, '')], st = stageOf(age), mode = row && row[st];
-        if (got !== `portraits34/${id}/${mode && mode !== 'o' ? mode : st}.webp`) out.stage.push([id, age, got]);
+        const row = typeof portraitAges27549 !== 'undefined' && portraitAges27549[DIR(id)], st = stageOf(age), mode = row && row[st];
+        if (mode !== 'o' && got !== `portraits34/${DIR(id)}/${mode ? mode : st}.webp`) out.stage.push([id, age, got]);
       }
       // 275.55: седьмой портрет (южная Европа) виден в галерее создания жизни во всех подходящих странах
-      out.gallery = ['es', 'it', 'fr', 'mx', 'br', 'tr', 'ma'].filter(c => !creationPortraitCountries237(byId['portrait-es-300-1-7']).has(c));
-      out.gallery8 = ['it', 'fr', 'es', 'nl', 'de', 'pl', 'uk'].filter(c => !creationPortraitCountries237(byId['portrait-it-300-1-8']).has(c)); // 275.56
-      out.gallery9 = ['rs', 'ru', 'pl', 'es', 'br'].filter(c => !creationPortraitCountries237(byId['portrait-rs-300-1-9']).has(c)); // 275.57
+      // 275.58: псевдонимы не в галерее создания жизни и не в пуле новых людей; старые 1-01, 1-08, 1-03 — в обоих
+      out.aliasPool = Object.keys(ALIAS).filter(id => creationPool36 && portraitCatalog33.filter(portraitAssignable114).some(a => a.id === id));
+      out.oldPool = Object.values(ALIAS).filter(id => !portraitCatalog33.filter(portraitAssignable114).some(a => a.id === id));
       out.skipTables = IDS.every(id => portraitDonorSkip27538.includes(id) && portraitTeenSkip27540.includes(id));
       // у уже существующих портретов списки доноров подмены не выросли: новых среди них нет
-      out.newDonors = portraitCatalog33.filter(a => !IDS.includes(a.id)).filter(a => [...portraitDonors27538(a), ...portraitTeenDonors27540(a)].some(d => IDS.includes(d.id))).map(a => a.id);
+      out.newDonors = portraitCatalog33.filter(a => !IDS.includes(a.id) && !Object.values(ALIAS).includes(a.id)).filter(a => [...portraitDonors27538(a), ...portraitTeenDonors27540(a)].some(d => IDS.includes(d.id))).map(a => a.id);
       // ребёнку до 16 никогда не «16–39» и старше — у каждого портрета каталога
       const adultFiles = new Set(); for (const a of portraitCatalog33) for (const st of ['adult', 'mature', 'senior']) adultFiles.add(a.ages[st]);
       out.kidAdult = 0;
@@ -134,11 +140,12 @@ async function openPage(browser, noNew) {
         if (IDS.includes(id) && byId[id].presentation !== p.gender) out.genderBad = (out.genderBad || []).concat(id);
       }
       out.got = IDS.map(id => got[id] || 0);
+      out.gotOld = Object.values(ALIAS).map(id => got[id] || 0);
       out.oldKept = s.people.filter(p => before[p.id]).every(p => p.portrait33.id === before[p.id]);
     } catch (e) { out.err = String(e && e.message || e); }
     Math.random = rnd;
     return out;
-  }, { IDS, STAGES, saved });
+  }, { IDS, STAGES, saved, ALIAS });
   if (BASE) {
     check('BASE: новых портретов в каталоге нет', t.present.every(x => !x), t.present);
   } else {
@@ -147,12 +154,10 @@ async function openPage(browser, noNew) {
     check('записи полные: поля, пути стадий, происхождение', !(t.bad || []).length, t.bad);
     check('картинка по возрасту — своя стадия (9 портретов × 15 возрастов)', !(t.stage || []).length, t.stage);
     check('новые портреты в portraitDonorSkip27538 и portraitTeenSkip27540, ни у одного прежнего портрета они не доноры (картинки детства старых людей прежние)', t.skipTables === true && !t.newDonors.length, [t.skipTables, t.newDonors]);
-    check('portrait-es-300-1-7 в галерее создания жизни: es, it, fr, mx, br, tr, ma', Array.isArray(t.gallery) && !t.gallery.length, t.gallery);
-    check('portrait-it-300-1-8 в галерее создания жизни: it, fr, es, nl, de, pl, uk', Array.isArray(t.gallery8) && !t.gallery8.length, t.gallery8);
-    check('portrait-rs-300-1-9 в галерее создания жизни: rs, ru, pl, es, br', Array.isArray(t.gallery9) && !t.gallery9.length, t.gallery9);
+    check('275.58: псевдонимы es-300-1-7, it-300-1-8, rs-300-1-9 не выдаются; 1-01, 1-08, 1-03 выдаются', Array.isArray(t.aliasPool) && !t.aliasPool.length && !t.oldPool.length, [t.aliasPool, t.oldPool]);
     check('ребёнку до 16 никогда «16–39» и старше (весь каталог)', t.kidAdult === 0, t.kidAdult);
     check('старое сохранение: портреты людей не изменились', Array.isArray(t.changed) && !t.changed.length && t.oldKept === true && t.meSame === true, [t.changed, t.oldKept, t.meSame]);
-    check('новые люди получают все девять новых портретов, по полу', Array.isArray(t.got) && t.got.every(n => n > 0) && !t.genderBad, [t.got, t.genderBad]);
+    check('новые люди получают шесть новых портретов и 1-01, 1-08, 1-03, псевдонимов — нет, по полу', Array.isArray(t.got) && t.got.every((n, i) => ALIAS[IDS[i]] ? n === 0 : n > 0) && t.gotOld.every(n => n > 0) && !t.genderBad, [t.got, t.gotOld, t.genderBad]);
     check('без ошибок в проверке (и без случайных чисел игры)', !t.err, t.err);
 
     // картинки грузятся, фон прозрачный, края кадра чистые

@@ -22,9 +22,9 @@ SHEETS = {  # лист -> id портрета (серия 300, ряд 1, кол�
     'sailor-ages.webp': 'portrait-no-300-1-4',
     'glasses-ages.webp': 'portrait-fr-300-1-5',  # 275.51
     'mustache-ages.webp': 'portrait-tr-300-1-6',
-    'darkhair-woman-ages.webp': 'portrait-es-300-1-7',  # 275.55: лист 2000x1333
-    'straighthair-glasses-ages.webp': 'portrait-it-300-1-8',  # 275.56
-    'darkhair-man-ages.webp': 'portrait-rs-300-1-9',  # 275.57
+    'darkhair-woman-ages.webp': 'portrait-1-01',  # 275.55 завели как portrait-es-300-1-7; 275.58: это перерисовка portrait-1-01 (лист 2000x1333)
+    'straighthair-glasses-ages.webp': 'portrait-1-08',  # 275.56 завели как portrait-it-300-1-8; 275.58: это перерисовка portrait-1-08
+    'darkhair-man-ages.webp': 'portrait-1-03',  # 275.57 завели как portrait-rs-300-1-9; 275.58: перерисовка portrait-1-03
 }
 TOLERANT = {'glasses-ages.webp', 'mustache-ages.webp', 'darkhair-woman-ages.webp', 'straighthair-glasses-ages.webp', 'darkhair-man-ages.webp'}  # 275.51: листы без пустых строк и столбцов между ячейками (пиксельные осколки и палочки листа — декор, оставлены как есть)
 EDGE_ROWS = {'straighthair-glasses-ages.webp', 'darkhair-man-ages.webp'}  # 275.56, 275.57
