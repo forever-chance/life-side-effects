@@ -337,7 +337,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
     {
       const { pg, ctx, errors } = await page(browser, { country: 'de' });
       const r = await ev(pg, () => {
-        __grow(34); s.job = null; s.cash = 1e6; __months(2);
+        __grow(34); if (s.character43) s.character43.ids = []; /* 291: черты героя зависят от зерна жизни (счётчик Date.now) — без них п. 8 не плавает */ s.job = null; s.cash = 1e6; __months(2);
         s.debts.push({ id: 'bill-27536', type: 'bill32', billKind32: 'utility', creditor32: 'Свет', country: s.country, balance: 100, principal: 0, rate: 0, payment: 0, paid: 0, missed: 1, started: s.clock.ticks, due: s.clock.ticks, history32: [] });
         delete s.thoughts2771;
         if (typeof adoptOld27536 !== 'function') return { base: true };

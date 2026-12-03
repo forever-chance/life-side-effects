@@ -218,7 +218,8 @@ const care=s.family17?.care136;
 const careHistory=s.family17?.careHistory139||(care?[care]:[]);
 if(careHistory.length)html+=dossierCard87('Смена опекуна','<dl>'+careHistory.map(entry=>{
  const date=Number.isFinite(entry.year)?[months[entry.month],entry.year].filter(Boolean).join(' '):'Дата не записана';
- const role=entry.reason==='longTerm'?'Долгосрочная опека':entry.reason==='custody'?'Проживание на время заключения':entry.reason==='custodyReturn'?'Возвращение домой после заключения':entry.reason==='illness'?'Временное проживание на время лечения':entry.reason==='healthReturn'?'Возвращение домой после лечения':entry.kind==='residential'?'Детский дом':entry.reason==='adoption'?'Усыновление или удочерение':entry.reason==='reunion'?'Возвращение из приёмной семьи':entry.kind==='foster'?'Приёмный опекун':'После смерти родителя заботу взял на себя';
+ /* 289: опека бабушки или дедушки после ухода из дома (childhood289.js) — не «после смерти родителя» */
+ const role=entry.reason==='runaway289'?'Живёте у '+(s.people.find(p=>p.id===entry.caregiverId)?.gender==='m'?'дедушки':'бабушки')+' после ухода из дома':entry.reason==='longTerm'?'Долгосрочная опека':entry.reason==='custody'?'Проживание на время заключения':entry.reason==='custodyReturn'?'Возвращение домой после заключения':entry.reason==='illness'?'Временное проживание на время лечения':entry.reason==='healthReturn'?'Возвращение домой после лечения':entry.kind==='residential'?'Детский дом':entry.reason==='adoption'?'Усыновление или удочерение':entry.reason==='reunion'?'Возвращение из приёмной семьи':entry.kind==='foster'?'Приёмный опекун':'После смерти родителя заботу взял на себя';
  const name=s.people.find(p=>p.id===entry.caregiverId)?.name;
  return dossierFact87(role,[name,entry.city,date].filter(Boolean).join(' · '));
 }).join('')+'</dl>');
