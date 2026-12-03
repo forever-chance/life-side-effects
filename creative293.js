@@ -45,8 +45,8 @@ function ageAt293(o,a){
 }
 function story293(plan,o){
  const own=o?.project269;
- const x=plan?.story&&typeof storyLookup271==='function'?storyLookup271(plan.story):null;
- if(own?.synopsis&&(!x||own.id===plan.story))return {genre:x?.genre||null,synopsis:own.synopsis,keywords:x?.legacy?[]:(x?.keywords||[]),legacy:!!x?.legacy};
+ const sid=plan?.story||own?.id,x=sid&&typeof storyLookup271==='function'?storyLookup271(sid):null;
+ if(own?.synopsis&&(!x||own.id===sid))return {genre:x?.genre||null,synopsis:own.synopsis,keywords:x?.legacy?[]:(x?.keywords||[]),legacy:!!x?.legacy};
  return x||null;
 }
 function play293(plan){return plan?.play&&typeof catalog245!=='undefined'?catalog245.plays.find(p=>p.id===plan.play):null;}
