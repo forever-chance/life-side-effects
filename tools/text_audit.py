@@ -64,6 +64,12 @@ YO_OK = re.compile(r'(?<![А-Яа-яЁё])(' + '|'.join(map(re.escape, sorted(YO
 NAME = r"(?:\$\{[^}]*\bname\b[^}]*\}|'\s*\+\s*(?:esc\()?[\w.?]*\bname\b)"
 PREP = re.compile(r'(?<![А-Яа-яЁё])(у|с|со|к|ко|от|для|о|об|про|без|у\xa0|с\xa0)\s+' + NAME, re.I)
 
+# 3а. 275.53: имя-подстановка ({N}, {C}, {K}) в косвенной позиции шаблона — после предлога, как дополнение
+# («позвали {N}», «от куртки {N}») или «{N} всё нет»: имена не склоняются, строку надо переписать («Позвали домой · {N}»).
+PH = r"(?:\{[NCK]\})"
+SLOT = re.compile(r'(?<![А-Яа-яЁё])(?i:у|с|со|к|ко|от|для|о|об|про|без|позвал[аи]?|обнял[аи]?|ждут|ждёте|нет|куртк[иуе]|рук[иуе]|комнат[ыуе])\s+' + PH
+                  + r'|' + PH + r'\s+(?:всё\s+)?нет(?![А-Яа-яЁё])')
+
 # 4. Род NPC: имя и сразу глагол прошедшего времени мужского рода (…л) без выбора по полу рядом.
 SHORT_MASC = r"(?:[а-яё]{2,}(?:л|лся)|рад|готов|должен|согласен|уверен|занят|болен|счастлив|свободен|виноват|прав)"
 NAME_THEN = re.compile(r"[\w.?]*\bname\b\s*\+\s*'[\s:,·]*(?:«[^»']*»\s*)?" + SHORT_MASC + r"(?![а-яё])")
@@ -73,7 +79,7 @@ GENDER_HINT = re.compile(r"gender|sex38|petVerb|word\(|\?\s*'а'|'а'\s*:|'ла'
 # 270: замены текстов каталогов по id (texts270.js) и сами события каталогов, разобранные как JSON.
 OVERLAY = re.compile(r'const (\w+Texts\d+)=(\[.*?\n\]);', re.S)
 # 275.30: таблицы с живыми текстами (записи, сюрпризы, проекты, театр) проверяются, как обычные файлы.
-LIVE_DATA = {'director277-data.js', 'fixes27522-data.js', 'fixes27522-circle-data.js', 'business27528-data.js', 'thoughts2771-data.js', 'traits2772-data.js', 'fixes27541-data.js', 'twins287-data.js', 'business286-data.js', 'business2861-data.js', 'fixes27547-data.js', 'concerts292-data.js', 'childhood289-data.js', 'pets291-data.js', 'creative293-data.js'}  # 293: слова заказов; 291: тексты питомцев; 289: тексты «Детства»; 292: жанры, вкусы, площадки, имена артистов; 286.1: рецензии театра; 286: тексты театра; 287: тексты двойни; 275.36: и тексты мыслей; 277.2: тексты характера
+LIVE_DATA = {'director277-data.js', 'fixes27522-data.js', 'fixes27522-circle-data.js', 'business27528-data.js', 'thoughts2771-data.js', 'traits2772-data.js', 'fixes27541-data.js', 'twins287-data.js', 'business286-data.js', 'business2861-data.js', 'fixes27547-data.js', 'concerts292-data.js', 'childhood289-data.js', 'pets291-data.js', 'creative293-data.js', 'fixes27553-data.js'}  # 293: слова заказов; 291: тексты питомцев; 289: тексты «Детства»; 292: жанры, вкусы, площадки, имена артистов; 286.1: рецензии театра; 286: тексты театра; 287: тексты двойни; 275.36: и тексты мыслей; 277.2: тексты характера
 CATALOGS = [('catalog245-data.js', 'catalog245', 'catalogTexts'), ('business-events254-data.js', 'businessEvents254', 'businessTexts')]
 def overlay_files():
     """{имя таблицы: (файл, [{"ids", "from", "to"}])} из всех .js в корне."""
@@ -133,7 +139,7 @@ def main():
             for m in YO_RE.finditer(s):
                 w = m.group(1).lower(); yo_missing[YO_E[w]] += 1; hit('е вместо ё', m.group(1) + ' · ' + s)
             for m in YO_OK.finditer(s): yo_seen[m.group(1).lower()] += 1
-            if PREP.search(s): hit('имя после предлога', s)
+            if PREP.search(s) or SLOT.search(s): hit('имя после предлога', s)
             m = MASC.search(s)
             if m and not GENDER_HINT.search(s): hit('род NPC без выбора по полу', m.group(0) + ' · ' + s)
             # Строка, которая начинается сразу после имени: p.name+' пришёл …', p.name+': рад …' — смотрим исходник вокруг.

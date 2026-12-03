@@ -152,7 +152,7 @@ function react291(P,kind){
 // Подсказка на кнопке «завести» и «запретит»: серая с причиной + «Завести всё равно».
 function hoursHint291(kind,self=false){
  const h=petKinds[kind]?.hours||0,T=pets291T,sh=shareFor291(kind,self);
- return fill291(T.hours,{h:fmtH291(h)})+(h?': '+(sh>0?fill291(T.hoursYou,{h:fmtH291(h*sh)}):T.hoursNone):'');
+ return fill291(T.hours,{h:fmtH291(h)})+(h?': '+(sh>0?fill291(T.hoursYou,{h:fmtH291(h*sh)}).replace(/^./,x=>x.toLowerCase()) /* 275.53: строчная после двоеточия */:T.hoursNone):'');
 }
 function partnerOpts291(kind,opts,label,extra=''){
  const P=cohabPartner291();if(!P||!Array.isArray(opts))return opts;
@@ -321,7 +321,7 @@ function bringMenu291(q){
  const keepHint=[P?viewText291(P,kind):'',hoursHint291(kind),'обустройство '+money(cost)].filter(Boolean).join(' · ');
  let opts=[
   {label:T.keep,disabled:!!why,hint:why||keepHint,fn:()=>bringKeep291(q,'keep')},
-  {label:T.keepSelf,disabled:!!(why||selfWhy),hint:why||selfWhy||fill291(pets291T.self.hint,{h:fmtH291(h)}),fn:()=>bringKeep291(q,'self')},
+  {label:fill291(T.keepSelf,{},g) /* 275.53: {сам|сама} по полу ребёнка */,disabled:!!(why||selfWhy),hint:why||selfWhy||fill291(pets291T.self.hint,{h:fmtH291(h)}),fn:()=>bringKeep291(q,'self')},
   {label:T.back,hint:T.backHint,fn:()=>bringBack291(q)},
   {label:T.friends,hint:fill291(T.friendsHint,o),fn:()=>bringFriends291(q)}
  ];
@@ -567,7 +567,7 @@ function kidPetOpts291(q,opts){
  const add=[];
  if(forbid&&!o.disabled){out[i]={...out[i],disabled:true,hint:vt};add.push({label:pets291T.anyway.label,hint:fill291(pets291T.anyway.hint,{N:P.name}),fn:()=>{delete q.cond291;return petYes27526(q.id);}});}
  const sw=selfWhy291(c,k);
- add.push({label:pets291T.self.label,disabled:!!(o.disabled||forbid||sw),hint:o.disabled?o.hint:forbid?vt:sw||fill291(pets291T.self.hint,{h:fmtH291(h)})+' · '+cost,
+ add.push({label:fill291(pets291T.self.label,{},c.gender) /* 275.53 */,disabled:!!(o.disabled||forbid||sw),hint:o.disabled?o.hint:forbid?vt:sw||fill291(pets291T.self.hint,{h:fmtH291(h)})+' · '+cost,
   fn:()=>{q.cond291='self';const ok=petYes27526(q.id);if(!ok&&q.status==='offered')delete q.cond291;return ok;}});
  if(c.age>=6&&c.school&&Number.isFinite(c.school.grades)){
   const n=promiseMin291(c),due=tick291()+pets291N.promise.months;
@@ -751,7 +751,7 @@ function promiseMenu291(q){
  const get=self=>()=>promiseGet291(q,pr,c,self);
  const opts=[{label:fill291(T.get,F),disabled:!!(why||forbid),hint:why||(forbid?vt:[vt,hoursHint291(pr.kind),'обустройство '+money(c0291(pr.kind))].filter(Boolean).join(' · ')),fn:get(false)}];
  if(forbid&&!why)opts.push({label:pets291T.anyway.label,hint:fill291(pets291T.anyway.hint,{N:P.name}),fn:get(false)});
- opts.push({label:pets291T.self.label,disabled:!!(why||forbid||sw),hint:why||(forbid?vt:sw)||fill291(pets291T.self.hint,{h:fmtH291(petKinds[pr.kind].hours)}),fn:get(true)});
+ opts.push({label:fill291(pets291T.self.label,{},c.gender) /* 275.53 */,disabled:!!(why||forbid||sw),hint:why||(forbid?vt:sw)||fill291(pets291T.self.hint,{h:fmtH291(petKinds[pr.kind].hours)}),fn:get(true)});
  /* «Завести» серая (деньги, места) — уговор можно отложить: спросим через месяц, оценки уже не проверяются */
  if(why)opts.push({label:T.later,hint:T.laterHint,fn:()=>{if(s.pending[0]!==q)return;pr.status='active';pr.passed=true;pr.due=tick291()+1;pr.later=(pr.later||0)+1;done291(q);}});
  opts.push({label:T.noGet,hint:T.noGetHint,fn:()=>{if(s.pending[0]!==q)return;promiseBroken291(pr,c);done291(q);}});
