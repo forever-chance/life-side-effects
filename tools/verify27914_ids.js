@@ -83,12 +83,11 @@ async function born(o, cc, city, seed = 279140) {
 const SNAP = () => {
   window.__hash = list => { let h = 2166136261; for (const t of list) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 10; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
   window.__occ = p => /^profession68-/.test(p.id);
-  window.__p290 = () => programs16.filter(p => !p.spec290); /* 290: программы специальностей (prof290.js) — в конце каталога, их сверяет verify290_prof.js */
   window.__ids = (all = false) => {
-    const occ = __p290().filter(__occ), copies = {};
-    for (const p of __p290()) if (p.copy27911 || p.english2791) copies[p.country] = (copies[p.country] || 0) + 1;
-    const out = { occN: occ.length, occ: __hash(occ.map(p => JSON.stringify(p)).sort()), all: __hash(__p290().map(p => [p.id, p.university, p.language, p.fee, p.months].join('|')).sort()), n: __p290().length, copies: __hash(Object.entries(copies).sort().map(String)), copiesEs: copies.es || 0 };
-    if (all) { out.occIds = occ.map(p => p.id); out.full = __hash(__p290().map(p => JSON.stringify(p))); out.retired = typeof retiredPrograms2791 !== 'undefined' ? __hash(retiredPrograms2791.map(p => JSON.stringify(p))) : ''; }
+    const occ = programs16.filter(__occ), copies = {};
+    for (const p of programs16) if (p.copy27911 || p.english2791) copies[p.country] = (copies[p.country] || 0) + 1;
+    const out = { occN: occ.length, occ: __hash(occ.map(p => JSON.stringify(p)).sort()), all: __hash(programs16.map(p => [p.id, p.university, p.language, p.fee, p.months].join('|')).sort()), n: programs16.length, copies: __hash(Object.entries(copies).sort().map(String)), copiesEs: copies.es || 0 };
+    if (all) { out.occIds = occ.map(p => p.id); out.full = __hash(programs16.map(p => JSON.stringify(p))); out.retired = typeof retiredPrograms2791 !== 'undefined' ? __hash(retiredPrograms2791.map(p => JSON.stringify(p))) : ''; }
     return out;
   };
 };
@@ -277,8 +276,8 @@ const STUDY_HERE = ([cc, city]) => {
       await o.pg.evaluate(([cc, city]) => { __live(city, cc); __save(); }, [cc, city]);
       await reload(o);
       const r = await o.pg.evaluate(canon => {
-        const known = new Set(canon), rest = __p290().filter(p => !__occ(p));
-        return { rest: __hash(rest.map(p => JSON.stringify(p))), float: __p290().filter(p => __occ(p) && !known.has(p.id)).map(p => [p.id, JSON.stringify(p)]) };
+        const known = new Set(canon), rest = programs16.filter(p => !__occ(p));
+        return { rest: __hash(rest.map(p => JSON.stringify(p))), float: programs16.filter(p => __occ(p) && !known.has(p.id)).map(p => [p.id, JSON.stringify(p)]) };
       }, fresh.occIds);
       for (const [id, json] of r.float) floating[id] = json;
       rests.add(r.rest);
@@ -287,7 +286,7 @@ const STUDY_HERE = ([cc, city]) => {
     const p = await open(browser, { old: BASE, light: true });
     await helpers0(p.pg);
     const res = await p.pg.evaluate(floating => {
-      const live = new Set(__p290().map(p => p.id)), out = { missing: [], differ: [], offered: [], rest: __hash(__p290().filter(p => !__occ(p)).map(p => JSON.stringify(p))), aliases: typeof aliasPrograms27914 !== 'undefined' ? aliasPrograms27914.length : 0 };
+      const live = new Set(programs16.map(p => p.id)), out = { missing: [], differ: [], offered: [], rest: __hash(programs16.filter(p => !__occ(p)).map(p => JSON.stringify(p))), aliases: typeof aliasPrograms27914 !== 'undefined' ? aliasPrograms27914.length : 0 };
       for (const [id, json] of Object.entries(floating)) {
         const q = prog16(id);
         if (!q) { out.missing.push(id); continue; }

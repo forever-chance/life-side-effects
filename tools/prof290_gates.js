@@ -6,7 +6,7 @@
 // почти не различают (кроме музейного педагога), шаг 2 будет различать.
 // Игра раздаётся с диска, сервер не нужен:
 //   node tools/prof290_gates.js [файл.json]     — снимок (по умолчанию печатает сводку; с файлом — пишет снимок)
-//   BASE=1 — без prof290-data.js и prof290.js (и с файлами сборки до 290 из git: REF290, по умолчанию 2d73c11)
+//   BASE=1 — без prof290-data.js и prof290.js (и с файлами выпуска до 290 из git: REF290, по умолчанию 4d95e7c — выпуск с 286 и 287)
 //   NOSPEC=1 — без героев по специальности (быстрее)
 // Снимок «до» шага 2 — docs/prof290/gates-before.json (этой сборкой). Шаг 2 сравнивает с ним свой снимок.
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 // Файлы до 290, которые 290 правит (BASE отдаёт их из git).
 const OLD_FILES = ['index.html', 'display269.js'];
-const REF = process.env.REF290 || '2d73c11';
+const REF = process.env.REF290 || '4d95e7c'; /* выпуск 275.46/286/287, с которым слита сборка 290 */
 const git = f => { try { return execSync('git -C ' + JSON.stringify(ROOT) + ' show ' + REF + ':' + f, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
 
 // Страница игры: state.base — файлы до 290 (переключается на лету, перезагрузкой).

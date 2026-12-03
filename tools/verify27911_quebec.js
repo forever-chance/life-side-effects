@@ -82,7 +82,7 @@ async function helpers(pg) {
     // Жить в городе: город проживания — запись housing (переезд без окон).
     window.__live = city => { s.housing.city = city; if (s.housing.home) s.housing.home.city = city; s.housing.mode = 'rent'; s.housing.active = true; };
     window.__speaker = (langs, native) => { const x = path16(); x.languages = { ...langs }; x.native = [native]; s.age = 18; s.school = s.school || {}; s.school.grades = 75; x.diplomas = []; x.applications = []; x.retry = {}; };
-    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68 && !p.spec290; /* 290: и не программа специальности (prof290.js) */
+    window.__plain = p => !p.track45 && !p.subject26 && !p.occupation68;
   });
 }
 
@@ -178,7 +178,6 @@ async function catalog(pg, view) {
       }
       for (const p of programs16) if (!known.has(p.id)) {
         if (p.country !== 'ca' && p.copy27912) continue;   // 279.1.2: копии на втором языке вне Канады — verify27912_langs.js
-        if (p.spec290) continue;   /* 290: программы специальностей (prof290.js) — verify290_prof.js */
         out.added.push(p.id);
         const base = programs.find(r => r[0] === p.id.replace(/-(en|fr)$/, ''));
         if (p.country !== 'ca' || !p.copy27911 || !p.id.endsWith('-' + p.copy27911) || !base || p.language !== p.copy27911 || programName26(p) !== base[8] + ' · на ' + (p.copy27911 === 'en' ? 'английском' : 'французском')) out.addedBad.push(p.id);

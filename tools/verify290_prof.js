@@ -4,11 +4,12 @@
 // Что проверяется:
 // • подключение: prof290-data.js сразу перед prof290.js, оба в хвосте (после всех файлов 275.x/283/277.2, перед
 //   bootstrap61.js; соседние сборки между ними не мешают), ?v=290, offline-assets.json, кэш 290+; данные совпадают с
-//   источником (tools/prof290_build.py --check); словарь: 111 специальностей 12 направлений, у каждого заведения 2–8 на
+//   источником (tools/prof290_build.py --check); словарь: 111 специальностей 12 направлений, у заведения до 8 на
 //   направление, все профессии игры есть в словаре, страновых профессий 70 основных, пути по странам — на все 25;
-// • id программ не сдвинулись: программы до 290 — те же объекты байт в байт и в том же порядке (programs16, прежние вузы,
-//   подготовка «своего города» 279.1.4), новые — только в конце, с «-s290-», без повторов id; при открытии с героем в
-//   другой стране — те же новые программы;
+//   сопоставление без «специальностей для счёта» (prof290_build.py --audit: примеры из проверки 290);
+// • программ специальностей нет (решение по проверке 290): programs16 — тот же, что в выпуске, байт в байт и в том же
+//   порядке (и при открытии с героем в другой стране), прежние вузы и подготовка «своего города» 279.1.4 — те же; пул
+//   учёбы близких (autonomy55) по 25 странам — как в выпуске;
 // • старое сохранение (сделано до 290: учёба, заявка, диплом): после обновления страницы те же программы, заявка получает
 //   ответ и принимается, учёба доходит до диплома с тем же названием, бюджет с той же платой; ни одной ошибки;
 // • правила допуска не изменились: снимок ворот (tools/prof290_gates.js — герой с дипломом каждого направления и ступени
@@ -16,9 +17,11 @@
 // • правки A: один «Оператор кино и телевидения» (Видеооператор — алиас: работа из сохранения находится, вакансий, выбора
 //   у близких и строки каталога нет), ё («Ремёсла и производство», «Монтажёр»), порог 15 тестировщику игр и ассистенту
 //   оператора, мягче ворота преподавателю университета, исследователю, ассистенту исследования, музейному педагогу,
-//   допуск у профессии без диплома (license16 подаёт, диплом сам не даёт, окно без «Ваш диплом»);
-// • показ: новая программа называется по специальности, карточка и «Подробнее» — «Специальность» и «Кого обычно
-//   выпускает» (только профессии игры); учёба на новой программе 12 месяцев без NaN.
+//   допуск у профессии без диплома (license16 подаёт, диплом сам не даёт, окно без «Ваш диплом»); алиас без вырезания из
+//   professions16 (замена вакансии и внутренние вакансии — вакансией основной профессии, одна на отдел; orgRoster271
+//   всегда видит полный список); кнопка «Где получить диплом» у мягких ворот — ступень ворот в направлении диплома героя;
+// • показ у прежних программ: карточка и «Подробнее» — «Специальность» и «Кого обычно выпускает» (только профессии игры)
+//   у общей программы («Медицина» → «Лечебное дело») и у трека («Кино и телевидение»).
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execSync } = require('child_process');
 const { chromium } = require('playwright');
 const G = require('./prof290_gates.js');
@@ -67,6 +70,9 @@ function helpers() {
       let built = '';
       try { built = execSync('python3 ' + JSON.stringify(path.join(ROOT, 'tools/prof290_build.py')) + ' --check', { encoding: 'utf8' }); } catch (e) { built = String(e.stdout || e.message); }
       check(/^совпадает/m.test(built), 'prof290-data.js и docs/prof290/mapping.md собраны из источника (prof290_build.py --check)', built.trim());
+      let audit = '';
+      try { audit = execSync('python3 ' + JSON.stringify(path.join(ROOT, 'tools/prof290_build.py')) + ' --audit', { encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e.message); }
+      check(/нелепостей сопоставления: 0/.test(audit), 'сопоставление: сверх базы — только из названий, подготовки и минимума профильного вида, там, где название попало в направление (мода, «Дорчол», «Ватерверг», ca-n33, eg-n18/26, br-n16, «программная и ИТ-инженерия», «реставрация мебели»)', audit.trim().slice(-1200));
       for (const f of ['prof290.js', 'prof290-data.js']) check(!/\(\?<[=!]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ': без lookbehind (Safari до 16.4)');
     }
 
@@ -83,13 +89,15 @@ function helpers() {
     }));
     const now = await progInfo(o.pg), was = await progInfo(B.pg);
     if (!BASE) {
-      const head = now.list.slice(0, was.n), tail = now.list.slice(was.n).map(t => JSON.parse(t));
-      check(hash(head) === hash(was.list) && head.length === was.list.length, 'прежние ' + was.n + ' программ — те же и в том же порядке (байт в байт)', { now: now.n, was: was.n });
+      check(now.n === was.n && hash(now.list) === hash(was.list), 'programs16 — тот же, что в выпуске: ' + was.n + ' программ байт в байт и в том же порядке (программ специальностей нет)', { now: now.n, was: was.n });
+      check(now.list.every(t => !/"spec290"|-s290-/.test(t)), 'ни одной программы «-s290-» и spec290');
       check(hash(now.retired) === hash(was.retired) && hash(now.alias) === hash(was.alias), 'программы прежних вузов (' + was.retired.length + ') и «своего города» 279.1.4 (' + was.alias.length + ') — те же');
-      const ids = new Set(now.list.map(t => JSON.parse(t).id));
-      check(tail.length > 0 && tail.every(p => p.spec290 && /-s290-[a-z_]+(-[a-z]+)?$/.test(p.id)) && ids.size === now.n, 'новые программы (' + tail.length + ') — только в конце, со специальностью и «-s290-», id без повторов', { bad: tail.filter(p => !p.spec290).slice(0, 2), uniq: ids.size, n: now.n });
       check(JSON.stringify(now.profs) === JSON.stringify(was.profs), 'professions16: те же профессии в том же порядке (зарплаты вакансий от номера не сдвигаются)');
-      note('программ: было ' + was.n + ', стало ' + now.n + ' (+' + tail.length + ')');
+      // пул учёбы близких (autonomy55: программы страны, сертификат/колледж/бакалавриат, без предметов учителя)
+      const pool = pg => pg.evaluate(() => Object.keys(countries).map(cc => cc + ':' + programs16.filter(q => q.country === cc && ['certificate', 'vocational', 'bachelor'].includes(q.level) && !q.subject26).map(q => q.id).join(',')));
+      const pn = await pool(o.pg), pw = await pool(B.pg);
+      check(hash(pn) === hash(pw), 'пул учёбы близких (autonomy55) во всех 25 странах — как в выпуске', pn.filter((x, i) => x !== pw[i]).map(x => x.slice(0, 60)).slice(0, 3));
+      note('программ: ' + now.n + ' (как в выпуске)');
     }
     const dict = await o.pg.evaluate(() => {
       if (typeof prof290Data === 'undefined') return null;
@@ -104,21 +112,20 @@ function helpers() {
     });
     if (!BASE) {
       check(dict && dict.n111 === 111, 'словарь: 111 специальностей 12 направлений', dict && dict.n111);
-      check(dict && Object.values(dict.per).every(([a, b]) => a >= 1 && b <= 8) && dict.unisMissing === 0, 'у каждого заведения набор специальностей, не больше 8 на направление', dict && [dict.per, dict.unisMissing]);
+      check(dict && Object.values(dict.per).every(([a, b]) => a >= 1 && b <= 8) && dict.unisMissing === 0, 'у каждого заведения набор специальностей, до 8 на направление', dict && [dict.per, dict.unisMissing]);
       check(dict && !dict.missingProf.length && !dict.later.length, 'все профессии игры есть в словаре (кроме алиаса), «появится позже» — только у профессий, которых в игре нет', dict && [dict.missingProf, dict.later]);
       check(dict && dict.countryA === 70 && dict.countryCC === 25 && !dict.priest, 'страновые профессии: 70 основных, все 25 стран, без священнослужителя', dict && [dict.countryA, dict.countryCC]);
       check(dict && dict.transport === 15 && !dict.paths.length, '«Транспорт» и «Безопасность» — 15 профессий данными; пути по странам — на все 25, уверенность В/С/Н', dict && [dict.transport, dict.paths]);
       note('профессий в словаре: ' + (dict && dict.profs));
     }
 
-    // ---------- 2. При открытии с героем в другой стране — те же новые программы ----------
+    // ---------- 2. При открытии с героем в другой стране — programs16 как в выпуске ----------
     if (!BASE) {
       await G.born(o.pg, 'es');
       await o.pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} save(); if (typeof flushSave264 === 'function') flushSave264(); });
       await o.pg.reload(); await o.pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&typeof prog16==='function'"); await o.pg.evaluate(helpers);
-      const again = await o.pg.evaluate(() => ({ n: programs16.length, h: programs16.filter(p => p.spec290).map(p => p.id + '|' + p.language + '|' + p.fee).join(',') }));
-      const first = now.list.slice(was.n).map(t => { const p = JSON.parse(t); return p.id + '|' + p.language + '|' + p.fee; }).join(',');
-      check(again.n === now.n && hash(again.h) === hash(first), 'открытие игры с героем в Испании: те же новые программы, тот же порядок', [again.n, now.n]);
+      const again = await o.pg.evaluate(() => programs16.map(p => JSON.stringify(p)));
+      check(again.length === was.n && hash(again) === hash(was.list), 'открытие игры с героем в Испании: programs16 тот же, что в выпуске', [again.length, was.n]);
     }
 
     // ---------- 3. Старое сохранение: учёба, заявка, диплом ----------
@@ -180,7 +187,7 @@ function helpers() {
       check(open(snapNow, 'arts|master', 'lecturer') === 25 && !open(snapWas, 'arts|master', 'lecturer'), 'магистр искусства — преподаватель университета во всех 25 странах (было закрыто)', [open(snapNow, 'arts|master', 'lecturer'), open(snapWas, 'arts|master', 'lecturer')]);
       check(open(snapNow, 'computing|phd', 'researcher') === 25 && open(snapNow, 'medicine|bachelor', 'researchassistant') === 25 && !open(snapNow, 'business|phd', 'researcher'), 'исследователь — PhD информатики, ассистент — бакалавр медицины; PhD экономики — нет');
       if (!BASE) {
-        check(open(snapNow, 'spec:arthistory|bachelor', 'museumeducator') === 25 && open(snapNow, 'spec:history|bachelor', 'museumeducator') === 25 && !open(snapNow, 'arts|bachelor', 'museumeducator'), 'музейный педагог — диплом «История искусств и музеология» и «Археология и история», а общий диплом искусства — нет');
+        check(open(snapNow, 'spec:arthistory|bachelor', 'museumeducator') === 25 && !snapNow.heroes['spec:history|bachelor'] && !open(snapNow, 'arts|bachelor', 'museumeducator'), 'музейный педагог — диплом программы «История искусств и музеология» (подготовка реставратора), общий диплом искусства — нет; программ «Археология и история» шаг 1 не строит', [open(snapNow, 'spec:arthistory|bachelor', 'museumeducator'), Object.keys(snapNow.heroes).filter(k => k.startsWith('spec:')).join(' ')]);
         const file = path.join(ROOT, 'docs/prof290/gates-before.json');
         const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
         const same = saved && JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) && JSON.stringify(saved.professions) === JSON.stringify(snapNow.professions);
@@ -198,9 +205,24 @@ function helpers() {
         const seen = new Set();
         for (const cc of ['ru', 'us', 'de', 'jp', 'br']) { Object.assign(x.view, { country: cc, field: 'arts', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16(); for (const v of x.vacancies) seen.add(v.profession); }
         out.vacAlias = seen.has('cameraoperator'); out.vacMain = seen.has('cameraOperator');
-        const v0 = x.vacancies[0]; let picks = 0;
-        if (v0) for (let i = 0; i < 300; i++) { const v = x.vacancies[0]; replaceVacancy23(v); if (x.vacancies[0].profession === 'cameraoperator') picks++; }
-        out.replaceAlias = picks;
+        const v0 = x.vacancies[0]; let picks = 0, mains = 0, shrink = 0, titles = 0;
+        // orgRoster271 во время замены видит полный список профессий (кэш работодателей не зависит от порядка вызовов)
+        const n16 = professions16.length, roster = typeof orgRoster271 === 'function' ? orgRoster271 : null;
+        if (roster) orgRoster271 = function (...a) { if (professions16.length !== n16) shrink++; return roster.apply(this, a); };
+        try {
+          if (v0) for (let i = 0; i < 300; i++) { const v = x.vacancies[0]; replaceVacancy23(v); const q = x.vacancies[0]; if (q.profession === 'cameraoperator') picks++; if (q.profession === 'cameraOperator') mains++; if (/Видеооператор/.test(q.title)) titles++; if (professions16.length !== n16) shrink++; }
+        } finally { if (roster) orgRoster271 = roster; }
+        out.replaceAlias = picks; out.replaceMain = mains; out.shrink = shrink; out.replaceTitles = titles;
+        // внутренние вакансии: в отделе роли «Видеооператор» и «Оператор кино и телевидения» — одна вакансия
+        try {
+          const keepJob = s.job;
+          s.job = { title: 'Монтажёр', professionId: 'editor', salary: 30000, employer: 'Проверка 290', workplace: { country: s.country, city: residenceCity(), area: 'center' }, tenure: 1, format: 'near', language: country16[s.country][0] };
+          const co = company18(); co.size = 'large'; co.finance = 80; co.vacancyTick21 = undefined;
+          co.departments21 = [{ id: co.id + '-department-arts', name: fields16.arts.name, field: 'arts', roles: ['cameraoperator', 'cameraOperator'], levels: [1, 5], transfer: true, availability: 1 }];
+          const list = internalVacancies18();
+          out.internal = list.map(v => v.profession + ':' + v.title);
+          s.job = keepJob;
+        } catch (e) { out.internalErr = String(e); }
         out.rows = typeof professionRows180 === 'function' ? /Видеооператор/.test(professionRows180('')) : null;
         out.rowsMain = typeof professionRows180 === 'function' ? /Оператор кино и телевидения/.test(professionRows180('')) : null;
         try { trainingMenu68('cameraoperator', s.country); out.menu = /Видеооператор/.test($('#modal').innerHTML); out.menuOk = !!$('#modal').open; __close(); } catch (e) { out.menuErr = String(e); }
@@ -216,15 +238,31 @@ function helpers() {
         x.diplomas = [__dip('arts', 'master')];
         out.lecturerOk = !jobEligibility16(__vac('lecturer')).why.some(w => /диплом/.test(w));
         const d = jobDetailData20(__vac('lecturer')); out.lecturerRow = d.sections.flatMap(g => g.rows).find(r => r.label === 'Обязательное образование');
+        // кнопка «Где получить диплом»: ступень ворот в направлении, где у героя диплом ступенью ниже
+        const fix = (id, dips, w) => { x.diplomas = dips; if (typeof jobNeed273 !== 'function') return null; const p = profession16(id), r = jobNeed273(w, __vac(id), p); if (!r || !r.fix) return null; const keep = { ...x.view }; try { r.fix.fn(); } catch (e) {} const to = [x.view.field, x.view.level]; Object.assign(x.view, keep); __close(); return [r.fix.hint, ...to]; };
+        out.fixLecturer = fix('lecturer', [__dip('arts', 'bachelor')], 'Обязателен диплом: Магистратура · любое направление');
+        out.fixResearcher = fix('researcher', [__dip('computing', 'master')], 'Обязателен диплом: ' + levels16.phd + ' · естественные науки, информатика, инженерия или медицина');
+        out.fixNone = fix('lecturer', [], 'Обязателен диплом: Магистратура · любое направление');
+        out.names = [fields16.arts.name, fields16.computing.name, fields16[profession16('lecturer').field].name, levels16.master, levels16.phd, profession16('lecturer').field];
+        // музейный педагог: диплом программы со специальностью «История искусств и музеология» (подготовка реставратора)
+        const sp = p => typeof specialty290 === 'function' ? specialty290(p) : null, ah = programs16.find(p => p.country === s.country && sp(p) === 'arthistory' && p.level === 'bachelor') || programs16.find(p => sp(p) === 'arthistory');
+        x.diplomas = [__dip(ah ? ah.field : 'arts', ah ? ah.level : 'bachelor', { program46: ah && ah.id })];
+        out.museum = [ah && ah.id, ah && ah.level, jobEligibility16(__vac('museumeducator')).why.filter(w => /диплом/.test(w))];
         x.diplomas = [];
         return out;
       });
       check(a.titles === 1 && a.aliasFound && a.aliasJob, '«Оператор кино и телевидения» в списке профессий один; «Видеооператор» из сохранения находится', a);
-      check(!a.vacAlias && a.vacMain && a.replaceAlias === 0, 'вакансий «Видеооператор» нет (5 стран, 300 замен), «Оператор кино и телевидения» есть', [a.vacAlias, a.vacMain, a.replaceAlias]);
+      check(!a.vacAlias && a.vacMain && a.replaceAlias === 0 && a.replaceTitles === 0, 'вакансий «Видеооператор» нет (5 стран, 300 замен), «Оператор кино и телевидения» есть', [a.vacAlias, a.vacMain, a.replaceAlias, a.replaceTitles, a.replaceMain]);
+      check(a.shrink === 0, 'professions16 не вырезается на время замены вакансии (orgRoster271 видит полный список)', a.shrink);
+      check(!a.internalErr && a.internal && a.internal.length === 1 && a.internal[0] === 'cameraOperator:Оператор кино и телевидения', 'внутренние вакансии: роли «Видеооператор» и «Оператор кино и телевидения» в отделе — одна вакансия', [a.internal, a.internalErr]);
       check(a.rows === false && a.rowsMain === true && a.menu === false && a.menuOk && a.npc === false, 'каталог профессий и «Где учиться» — без «Видеооператора», близкие его не выбирают', [a.rows, a.rowsMain, a.menu, a.menuErr, a.npc]);
       check(JSON.stringify(a.minSkill) === '[15,15]', 'порог подготовки 15: тестировщик игр, ассистент оператора', a.minSkill);
       check(a.yo[0] === 'Ремёсла и производство' && a.yo[1] === 'Монтажёр, Звукорежиссёр' && a.yo[2] === 'мастер своего ремесла' && a.field === 'Ремёсла и производство', 'ё: «Ремёсла и производство», «Монтажёр», «Звукорежиссёр»; «своего ремесла» не трогается', [a.yo, a.field]);
       check(JSON.stringify(a.lecturerWhy) === JSON.stringify(['Обязателен диплом: Магистратура · любое направление']) && a.lecturerOk && a.lecturerRow && a.lecturerRow.ok === true, 'преподаватель университета: «Магистратура · любое направление»; магистр искусства проходит, строка окна — выполнено', [a.lecturerWhy, a.lecturerOk, a.lecturerRow]);
+
+      check(!BASE ? a.fixLecturer && a.fixLecturer[0] === a.names[3] + ' · ' + a.names[0] && a.fixLecturer[1] === 'arts' && a.fixLecturer[2] === 'master' : true, 'кнопка «Где получить диплом» у преподавателя университета с бакалавриатом искусства — магистратура искусства', [a.fixLecturer, a.names]);
+      check(!BASE ? a.fixResearcher && a.fixResearcher[1] === 'computing' && a.fixResearcher[2] === 'phd' && a.fixNone && a.fixNone[1] === a.names[5] : true, 'исследователь с магистратурой информатики — аспирантура информатики; без диплома — направление профессии', [a.fixResearcher, a.fixNone]);
+      check(!BASE ? a.museum[0] && a.museum[2].length === 0 : true, 'музейный педагог: диплом программы «История искусств и музеология» (по program46) проходит ворота', a.museum);
 
       // допуск у профессии без обязательного диплома (такой в игре пока нет — проверочная)
       const lic = await o.pg.evaluate(() => {
@@ -244,34 +282,25 @@ function helpers() {
       check(!lic.err && /нужен допуск/.test(lic.text || '') && !/подтверждают/.test(lic.text || '') && lic.diplomaRow === false, 'окно допуска без диплома: «нужен допуск», без строки «Ваш диплом»', [lic.err, (lic.text || '').slice(0, 300), lic.diplomaRow]);
     }
 
-    // ---------- 6. Показ: специальность и «Кого обычно выпускает»; учёба на новой программе ----------
+    // ---------- 6. Показ у прежних программ: специальность и «Кого обычно выпускает» ----------
     if (!BASE) {
       const v = await o.pg.evaluate(() => {
-        __adult(); const out = {}, x = path16();
-        const med = programs16.find(p => p.country === s.country && p.field === 'medicine' && p.level === 'bachelor' && !p.spec290 && !p.occupation68 && !p.english2791 && !p.copy27911);
-        const dent = programs16.find(p => p.spec290 === 'dentistry' && p.country === s.country) || programs16.find(p => p.spec290 === 'dentistry');
-        const arch = programs16.find(p => p.spec290 === 'architecture' && p.country === s.country && p.level === 'bachelor');
-        out.names = [programName26(med), programName26(dent), arch && programName26(arch)];
-        out.spec = [specialty290(med), specialty290(dent)];
+        __adult(); const out = {};
+        const med = programs16.find(p => p.country === s.country && p.field === 'medicine' && p.level === 'bachelor' && !p.occupation68 && !p.english2791 && !p.copy27911);
+        const film = programs16.find(p => p.country === s.country && p.track45 === 'cinema' && p.level === 'bachelor' && !p.english2791 && !p.copy27911);
+        out.names = [programName26(med), film && programName26(film)];
+        out.spec = [specialty290(med), film && specialty290(film)];
         const text = id => { programDetails16(id); const t = $('#modal').textContent; __close(); return t; };
-        out.medText = text(med.id); out.dentText = text(dent.id);
+        out.medText = text(med.id); out.filmText = film ? text(film.id) : '';
         const dd = programDetailData20(med); out.section = dd.sections.find(g => g.title === 'Специальность');
-        // учёба на новой программе 12 месяцев
-        const p = arch || dent; s.country = p.country; out.prog = p.id;
-        x.applications.push({ id: 'app-new290', program: p.id, status: 'accepted', probability: .9, roll: 0, submitted: s.clock.ticks, scholarship: null });
-        const keepCity = residenceCity(); try { s.housing.city = p.city; } catch (e) {}
-        out.start = studyStart16('app-new290', 'self') !== false && !!x.study;
-        __month(12);
-        out.progress = x.study ? x.study.progress : null;
-        out.nan = __nan();
         out.budget = Object.values(monthlyBudget()).filter(n => typeof n === 'number').every(Number.isFinite);
         return out;
       });
-      check(v.names[0] === 'Медицина' && v.names[1] === 'Стоматология' && (!v.names[2] || v.names[2] === 'Архитектура') && v.spec[0] === 'genmed', 'названия: общая «Медицина» (специальность «Лечебное дело»), новые — «Стоматология», «Архитектура»', [v.names, v.spec]);
+      check(v.names[0] === 'Медицина' && v.spec[0] === 'genmed' && (!v.names[1] || v.spec[1] === 'film'), 'названия программ прежние: «Медицина» (специальность «Лечебное дело»), трек кино — «Кино и телевидение»', [v.names, v.spec]);
       check(/Лечебное дело/.test(v.medText) && /Кого обычно выпускает: врач, хирург|Кого обычно выпускает[^.]*врач/i.test(v.medText), 'карточка «Медицины»: «Специальность: Лечебное дело», «Кого обычно выпускает: врач, хирург…»', v.medText.slice(0, 600));
-      check(/Стоматология/.test(v.dentText) && !/Стоматолог[^и]/.test(v.dentText.replace(/Стоматология/g, '')) , 'карточка «Стоматологии»: профессий, которых нет в игре, не называет', v.dentText.slice(0, 600));
+      check(!v.filmText || /Кино и телевидение/.test(v.filmText), 'карточка трека кино: «Специальность: Кино и телевидение»', v.filmText.slice(0, 400));
       check(v.section && v.section.rows.some(r => r.label === 'Специальность' && r.value === 'Лечебное дело') && v.section.rows.some(r => r.label === 'Кого обычно выпускает' && /^Врач, хирург/.test(r.value)), '«Подробнее»: раздел «Специальность» (Лечебное дело; Врач, хирург…)', v.section);
-      check(v.start && v.progress >= 6 && !v.nan.length && v.budget, 'учёба на новой программе: 12 месяцев, без NaN', [v.prog, v.start, v.progress, v.nan]);
+      check(v.budget, 'бюджет без NaN');
     }
     check(!o.errors.length, 'ни одной ошибки в консоли', o.errors.slice(0, 5));
     await o.ctx.close(); await B.ctx.close();

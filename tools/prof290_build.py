@@ -2,6 +2,7 @@
 # Сборка 290 «Профессии, шаг 1: данные»: собирает prof290-data.js (руками не править) и таблицы в docs/prof290.
 #   python3 tools/prof290_build.py            — собрать
 #   python3 tools/prof290_build.py --check    — проверить, что prof290-data.js и таблицы совпадают с источником
+#   python3 tools/prof290_build.py --audit    — сопоставление без «специальностей для счёта» (290, по проверке)
 # Источник: docs/prof290/specialties.json (111 специальностей + 9 «Транспорта» и «Безопасности»), professions.json
 # (профессии плана, путь входа), country-paths.json (путь и сроки по странам с уверенностью В/С/Н), match.json (как
 # названия программ заведений 279.1 сводятся к специальностям), docs/plans/prof279/country.md (страновые профессии,
@@ -136,6 +137,56 @@ def classify(name, rules, skip, exact):
     return out
 
 
+def audit(rows, specs, base, occ, game, rules, skip, exact):
+    """290, по проверке: в наборе заведения нет специальностей «для счёта». Сверх базы направления — только совпавшие
+    по названиям программ, подготовка к рабочим профессиям (она есть в каждом колледже направления) и минимум
+    профильного вида — и только там, где хотя бы одно название попало в направление. Печатает нарушения и примеры."""
+    bad = []
+    occ_voc = {sid for pid, sid in occ.items() if sid and game[pid][2] == 'vocational'}
+    by = {uid: (kind, levels, got, res) for uid, kind, levels, got, res in rows}
+    for uid, (kind, levels, got, res) in by.items():
+        for f, lst in res.items():
+            extra = [sid for sid in lst if sid != base.get(f)]
+            if extra and not got.get(f):
+                bad.append('%s %s: %s без названия в направлении' % (uid, f, ' '.join(extra)))
+            for sid in extra:
+                if sid in got.get(f, ()) or ('vocational' in levels and sid in occ_voc):
+                    continue
+                if sid not in (MINIMUM_SEEN.get(kind, {}).get(f, [])):
+                    bad.append('%s %s: %s ни из названия, ни из подготовки, ни из минимума вида' % (uid, f, sid))
+    # Примеры из проверки 290.
+    def specs_of(uid, f):
+        return by[uid][3].get(f, []) if uid in by else None
+    want = [('nl-n21', 'trade', []), ('rs-n14', 'trade', []), ('us-n43', 'service', []), ('ca-n33', 'trade', []),
+            ('eg-n18', 'trade', []), ('eg-n26', 'trade', []), ('br-n16', 'law', ['law']), ('br-n16', 'computing', ['cs'])]
+    for uid, f, exp in want:
+        got_l = specs_of(uid, f)
+        if got_l is None:
+            bad.append('нет заведения ' + uid)
+        elif list(got_l) != exp:
+            bad.append('%s %s: %s, ждали %s' % (uid, f, got_l, exp))
+    for uid, (kind, levels, got, res) in by.items():
+        if kind in ('research', 'university') and 'cooking' in res.get('service', []) and 'cooking' not in got.get('service', ()) and 'vocational' not in levels:
+            bad.append('%s: «Поварское дело» у исследовательского без названия' % uid)
+        if 'intlaw' in res.get('law', []) and 'intlaw' not in got.get('law', ()):
+            bad.append('%s: «Международное право» без названия' % uid)
+    for name, exp in [('программная и ИТ-инженерия', 'swe'), ('программная и компьютерная инженерия', 'swe'), ('реставрация мебели', 'construction')]:
+        res = classify(name, rules, skip, exact)
+        if not any(c not in (None, 'skip') and c[0] == exp for _, c in res):
+            bad.append('«%s» → %s, ждали %s' % (name, res, exp))
+    if any(pid == 'landscaper' for pid, _ in specs['agrimach'].get('grads', [])):
+        bad.append('«Сельскохозяйственная техника» выпускает садовника')
+    if specs['accounting']['name'] != 'Бухгалтерский учёт и аудит':
+        bad.append('название accounting: ' + specs['accounting']['name'])
+    for b in bad[:40]:
+        print('  ' + b)
+    print('нелепостей сопоставления: %d' % len(bad))
+    return 1 if bad else 0
+
+
+MINIMUM_SEEN = {}
+
+
 def main():
     check = '--check' in sys.argv
     sp = load('specialties.json')
@@ -241,6 +292,7 @@ def main():
             if sid not in specs:
                 errors.append('exact ведёт к неизвестной специальности ' + sid)
     minimum = match['minimum']
+    MINIMUM_SEEN.update(minimum['byKind'])
     data = unis_data()
     names = collections.Counter()
     name_result = {}
@@ -248,6 +300,7 @@ def main():
     stats = collections.Counter()
     field_none = collections.Counter()
     per_field_counts = collections.defaultdict(list)
+    audit_rows = []
     for cc, rows in data['countries'].items():
         for row in rows:
             n, city, uname, kind, pub, fields, prestige = row[:7]
@@ -302,6 +355,7 @@ def main():
                 result[f] = lst
                 per_field_counts[f].append(len(lst))
             unis_out[uid] = result
+            audit_rows.append((uid, kind, levels, {f: set(got[f]) for f in ufields}, result))
 
     total = sum(names.values())
     matched_rows = sum(c for nm, c in names.items() if any(x[1] not in (None, 'skip') for x in name_result[nm]))
@@ -383,6 +437,8 @@ def main():
         for e in errors:
             print('  ' + e)
         sys.exit(1)
+    if '--audit' in sys.argv:
+        sys.exit(audit(audit_rows, specs, base, occ, game, rules, skip, exact))
     if check:
         same = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == text and os.path.exists(MAPPING) and open(MAPPING, encoding='utf-8').read() == mdtext
         print('совпадает' if same else 'НЕ совпадает с источником — пересоберите')
