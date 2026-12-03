@@ -146,7 +146,8 @@ def audit(rows, specs, base, occ, game, rules, skip, exact):
     by = {uid: (kind, levels, got, res) for uid, kind, levels, got, res in rows}
     for uid, (kind, levels, got, res) in by.items():
         for f, lst in res.items():
-            extra = [sid for sid in lst if sid != base.get(f)]
+            # 295: специальности byUni (match.json) — по плану страны, не из названий: их аудит не считает
+            extra = [sid for sid in lst if sid != base.get(f) and sid not in BY_UNI_SEEN.get(uid, {}).get(f, {})]
             if extra and not got.get(f):
                 bad.append('%s %s: %s без названия в направлении' % (uid, f, ' '.join(extra)))
             for sid in extra:
@@ -185,6 +186,7 @@ def audit(rows, specs, base, occ, game, rules, skip, exact):
 
 
 MINIMUM_SEEN = {}
+BY_UNI_SEEN = {}
 
 
 def main():
@@ -293,6 +295,10 @@ def main():
                 errors.append('exact ведёт к неизвестной специальности ' + sid)
     minimum = match['minimum']
     MINIMUM_SEEN.update(minimum['byKind'])
+    # 295: специальности заведения сверх названий программ — по плану страны, со ступенями (match.json byUni)
+    by_uni = match.get('byUni', {}).get('unis', {})
+    BY_UNI_SEEN.update(by_uni)
+    uni_levels_out = collections.OrderedDict()
     data = unis_data()
     names = collections.Counter()
     name_result = {}
@@ -351,9 +357,28 @@ def main():
                             if sid not in lst and usable(sid):
                                 lst.append(sid)
                                 stats['minimum'] += 1
+                # 295: byUni — после базы, до обрезки до 8 (иначе их могло бы срезать)
+                at = 1 if base.get(f) else 0
+                for sid, letters in by_uni.get(uid, {}).get(f, {}).items():
+                    if sid not in specs or specs[sid]['field'] != f:
+                        errors.append('byUni %s %s: специальность %s не этого направления' % (uid, f, sid))
+                        continue
+                    if not letters or not set(letters) <= set(specs[sid]['levels']) or not all(LEVEL_LETTERS.get(ch) in levels for ch in letters):
+                        errors.append('byUni %s %s: ступени %s не у специальности или не у заведения' % (uid, f, letters))
+                        continue
+                    if sid in lst:
+                        errors.append('byUni %s %s: %s и так есть у заведения' % (uid, f, sid))
+                        continue
+                    lst.insert(at, sid)
+                    at += 1
+                    uni_levels_out.setdefault(uid, collections.OrderedDict())[sid] = letters
+                    stats['byuni'] += 1
                 lst = lst[:8]
                 result[f] = lst
                 per_field_counts[f].append(len(lst))
+            for f in by_uni.get(uid, {}):
+                if f not in ufields:
+                    errors.append('byUni %s: у заведения нет направления %s' % (uid, f))
             unis_out[uid] = result
             audit_rows.append((uid, kind, levels, {f: set(got[f]) for f in ufields}, result))
 
@@ -392,13 +417,16 @@ def main():
         'country': [{k: v for k, v in r.items() if k not in ('fieldName',) and v not in (None, [], '')} for r in country],
         'unis': {uid: {f: ' '.join(l) for f, l in res.items() if l} for uid, res in unis_out.items()},
     }
+    if uni_levels_out:
+        js['uniLevels'] = uni_levels_out
     text = ("'use strict';\n// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и\n"
             "// docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js.\n"
             "// specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени\n"
             "//  K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает\n"
             "//  [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже,\n"
             "//  n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70\n"
-            "//  основных, B — запас); unis — id заведения → направление → специальности через пробел (до 8 на направление).\n"
+            "//  основных, B — запас); unis — id заведения → направление → специальности через пробел (до 8 на направление);\n"
+            "//  uniLevels — id заведения → специальность → ступени, только на которых она там есть (295, match.json byUni).\n"
             "const prof290Data=" + json.dumps(js, ensure_ascii=False, separators=(',', ':')) + ";\n")
 
     # Таблица сопоставления.
@@ -411,6 +439,7 @@ def main():
           '- Частей названий: совпало %d, без специальности %d, не совпало %d, специальность есть, а направления у заведения нет — %d.' % (
               stats['seg_ok'], stats['seg_skip'], stats['seg_none'], stats['seg_nofield']),
           '- Добрано обязательным минимумом вида: %d специальностей.' % stats['minimum'],
+          '- Добавлено по плану страны (byUni, только на названных ступенях): %d специальностей у %d заведений.' % (stats['byuni'], len(uni_levels_out)),
           '- Специальностей на направление у заведения: ' + ', '.join('%s %d–%d (в среднем %.1f)' % (
               f, min(v), max(v), sum(v) / len(v)) for f, v in sorted(per_field_counts.items())) + '.', '',
           '## Не сопоставились', '', '| Название | Строк |', '|---|---|']

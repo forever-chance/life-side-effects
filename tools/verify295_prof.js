@@ -168,6 +168,23 @@ function helpers() {
       const lib = await o.pg.evaluate(() => ['us', 'uk', 'ca', 'au', 'ru'].map(cc => cc + ':' + entry295('librarian', cc).dip + ':' + ['bachelor', 'master'].map(l => reachable295('librarian', cc, l) ? 1 : 0).join('')));
       const libOk = lib.every(t => { const [cc, dip, r] = t.split(':'); return cc === 'ru' ? dip === 'vocational' : dip === 'master' ? r[1] === '1' : dip === 'bachelor' ? r[0] === '1' && r[1] === '0' : r === '00'; });
       check(libOk && open('media|vocational', 'librarian') === 25 && open('v295:library|vocational', 'librarian') === 25 - lib.filter(t => t.split(':')[1] !== 'vocational').length, 'библиотекарь в США, Британии, Канаде, Австралии: ступень выше колледжа — только если в стране есть такая программа «Библиотечное дело» (иначе ступенью ниже); старый диплом — везде', [lib, open('v295:library|vocational', 'librarian')]);
+      /* 295, решение владелицы 03.12: магистратура библиотечного дела и архивоведения в us uk ca au есть (match.json byUni) —
+         требование ступени там настоящее: магистратура; бакалавриат и колледж «Библиотечное дело» там его не открывают */
+      const lib4 = await o.pg.evaluate(() => {
+        const out = {};
+        for (const cc of ['us', 'uk', 'ca', 'au']) {
+          const cities = {}, ids = new Set();
+          for (const pid of ['librarian', 'archivist']) for (const q of trainingPrograms68(pid, cc)) if (q.level === 'master' && progOpens295(prog16(q.id), pid, { dip: 'master' })) { (cities[pid] ??= new Set()).add(universities16.find(u => u.id === q.university)?.city || q.university); ids.add(q.university); }
+          const bach = programs16.filter(q => q.country === cc && q.level === 'bachelor' && generic295(q) && specChoices295(q).includes('library')).length;
+          out[cc] = { lib: entry295('librarian', cc).dip, arc: entry295('archivist', cc).dip, libCities: [...(cities.librarian || [])].length, arcCities: [...(cities.archivist || [])].length, unis: ids.size, bach, ru: entry295('librarian', 'ru').dip };
+        }
+        return out;
+      });
+      note('магистратура «Библиотечное дело» / «Архивоведение»: ' + Object.entries(lib4).map(([cc, v]) => cc + ' — заведений ' + v.unis + ', городов ' + v.libCities + ' / ' + v.arcCities + ', бакалавриатов с выбором ' + v.bach).join('; '));
+      check(Object.values(lib4).every(v => v.lib === 'master' && v.arc === 'master' && v.libCities >= 2 && v.arcCities >= 2 && v.ru === 'vocational'), 'библиотекарь и архивист в США, Британии, Канаде, Австралии — магистратура, «Где учиться» находит её в 2+ городах страны; в России — колледж', lib4);
+      check(['us', 'uk', 'ca', 'au'].every(cc => (snap.heroes['v295:library|master']?.all.includes('librarian') || (snap.heroes['v295:library|master']?.some.librarian || []).includes(cc)) && !(snap.heroes['v295:library|bachelor']?.some.librarian || []).includes(cc) && !snap.heroes['v295:library|bachelor']?.all.includes('librarian'))
+        && ['us', 'uk', 'ca', 'au'].every(cc => (snap.heroes['v295:archives|master']?.all.includes('archivist') || (snap.heroes['v295:archives|master']?.some.archivist || []).includes(cc)) && !(snap.heroes['v295:archives|vocational']?.some.archivist || []).includes(cc)),
+        'новый диплом: магистратура «Библиотечное дело» / «Архивоведение» — библиотекарь / архивист и в us uk ca au, бакалавриат и колледж там — нет', [snap.heroes['v295:library|bachelor']?.some.librarian, snap.heroes['v295:archives|vocational']?.some.archivist]);
       check(open('course:welder', 'welder') === 25 && open('course:tailor', 'tailor') === 24 && open('course:hair', 'hair') === 18 && open('none', 'welder') === 0, 'курс: сварщик везде, портной кроме Германии, парикмахер — где курс (18 стран); без курса — нет',
         [open('course:welder', 'welder'), open('course:tailor', 'tailor'), open('course:hair', 'hair')]);
       check(open('computing|bachelor', 'civil') === 19 && open('none', 'civil') === 0, 'госслужба: бакалавр любого направления — в 19 странах сразу, в 6 — ещё экзамен', open('computing|bachelor', 'civil'));

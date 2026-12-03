@@ -26,9 +26,9 @@
 //   списывает startCourse295), через окно «Неделя не сходится». Пройденные — path16().courses295 (id профессий).
 // • Допуск по стране и профессии (licQuote295 = то, что списывает license295): как экзамен, срок, цена, шанс с первого
 //   раза, повторная попытка — по профессии и стране (prof295Data.license). Диплом своей страны — по переключателю
-//   prof295Data.homeDiplomaLicense295 (решение владелицы не принято): true — даёт допуск сам, как в 275.6 (у профессий
-//   с допуском 275.6: врач, хирург, медсестра, адвокат, электромонтажник), false — после диплома экзамен («После
-//   диплома — …»). Новые допуски 295 (сварщик, парикмахер, воспитатель, госслужба) и курс — экзамен всегда. Подача —
+//   prof295Data.homeDiplomaLicense295 (решение владелицы 03.12 — false): true — даёт допуск сам, как в 275.6 (у
+//   профессий с допуском 275.6: врач, хирург, медсестра, адвокат, электромонтажник), false — после нового диплома
+//   экзамен («После диплома — …»); старые дипломы (path 'old') — допуск сам по 275.6 при любом значении. Новые допуски 295 (сварщик, парикмахер, воспитатель, госслужба) и курс — экзамен всегда. Подача —
 //   через «Неделя не сходится». Задача — прежняя pathLicense: бросок пересчитан так, что прежнее «roll < 0,8» значит
 //   «прошёл с шансом страны» (откат сайта завершит её так же).
 // • После проверки 295: специальность в «Где учиться» ставится по клику по строке (не по первому показу списка); общая
@@ -134,7 +134,10 @@ function generic295(p){return !!p&&!p.track45&&!p.subject26&&!p.occupation68;}
 function specChoices295(p){
  if(!prof295On||!generic295(p)||!prof295Data.levelLetters[p.level])return [];
  const letter=prof295Data.levelLetters[p.level];
- const ids=uniSpecialties290(p.university,p.field).filter(id=>String(spec290(id)?.l||'').includes(letter)&&inGame295(id));
+ /* решение владелицы 03.12: у заведения специальность может быть только на части ступеней (prof290Data.uniLevels — магистратура
+    библиотечного дела и архивоведения в us uk ca au) */
+ const only=prof290Data.uniLevels&&prof290Data.uniLevels[p.university]||{};
+ const ids=uniSpecialties290(p.university,p.field).filter(id=>String(only[id]||spec290(id)?.l||'').includes(letter)&&inGame295(id));
  const base=typeof baseSpec290!=='undefined'?baseSpec290[p.field]:null;
  if(base&&!ids.includes(base))ids.unshift(base);
  return ids;
