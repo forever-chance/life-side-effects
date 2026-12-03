@@ -331,7 +331,9 @@ function helpers() {
           const P = __plan(), b = monthlyBudget(), c0 = s.cash; __log.length = 0; __month();
           const health = -__log.filter(x => /charge284/.test(x.st)).reduce((n, x) => n + x.d, 0);
           const inc = __log.filter(x => /settleHousehold40/.test(x.st) && x.d > 0).reduce((n, x) => n + x.d, 0);
-          rows.push({ k, delta: s.cash - c0, left: P.left, free: b.free, health, line: (P.out.health284 || 0) + (P.out.care284 || 0) - (P.inc.sick284 || 0), own: P.inc.own || 0, inc, ownNote: P.notes.own || '' });
+          /* 294: налог с процентов по вкладу — за год, в день рождения (как налог 266): в «Остаётся» месяца его нет, прогноз его считает */
+          const tax294 = -__log.filter(x => /payExpense23/.test(x.st) && /inflation294\.js/.test(x.st) && x.d < 0).reduce((n, x) => n + x.d, 0);
+          rows.push({ k, delta: s.cash - c0 + tax294, tax294, left: P.left, free: b.free, health, line: (P.out.health284 || 0) + (P.out.care284 || 0) - (P.inc.sick284 || 0), own: P.inc.own || 0, inc, ownNote: P.notes.own || '' });
           facts.push(s.cash);
         }
         if (ab0 != null) thought277.auto.base = ab0;

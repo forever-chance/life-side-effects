@@ -667,8 +667,9 @@ if(inf294Base.at27514)at27514=function(k,fn,...rest){
  try{
   const t=rest294.T+k;
   if(fc294&&fc294.bd!=null&&t>fc294.bd&&Number.isFinite(rest[0])){
-   // Как в rollYear: не больше, чем на счёте к дню рождения (остаток после месяца дня рождения — первый такой вызов).
-   fc294.taxPaid??=Math.min(depTaxDue294(fc294),Math.max(0,Math.floor(rest[0])));
+   // Налог с процентов уходит в день рождения: остаток после месяца дня рождения — без него (первый такой вызов).
+   // Налог целиком (остаток прогноза здесь — ещё без урезания образа жизни 282); если на счёте меньше налога, вклада нет и так.
+   fc294.taxPaid??=depTaxDue294(fc294);
    rest[0]-=fc294.taxPaid;
   }
   // Вложенный at27514 (pensions283 считает месяцы работы) — от того же покоя, поэтому ступени — от сохранённых отметок.
@@ -678,29 +679,59 @@ if(inf294Base.at27514)at27514=function(k,fn,...rest){
   if(outer)rest294=null;
  }
 };
+// Налог с процентов в день рождения — как rollYear выше: строка дня рождения (tax, «налог за год») и остаток дальше.
+function taxRows294(out,F){
+ if(!F||F.taxDone||!Array.isArray(out))return;
+ F.taxDone=true;
+ const t=typeof tax266==='function'?tax266():null,rate=typeof taxRate266==='function'?taxRate266():0;
+ let acc=fin294(t?.interest294)*(t?.icc294&&t.icc294!==s.country?fin294(fxRate86(t.icc294,s.country))||1:1),shift=0;
+ for(const row of out){
+  acc+=fin294(F.dep[row.tick]);
+  if((F.m0+row.k)%12===F.bm){
+   // Остаток здесь — ещё без урезания образа жизни 282 (оно после): налог целиком, предел по счёту — capTax294.
+   const due=Math.round(acc*rate);acc=0;
+   if(due>0){
+    shift+=due;row.tax=fin294(row.tax)+due;row.tax294=due;
+    const i=row.notes.findIndex(x=>/^налог за год /.test(x));
+    if(i>=0)row.notes[i]='налог за год '+money(row.tax);else row.notes.push('налог за год '+money(due));
+   }
+  }
+  row.cash-=shift;
+ }
+}
+// Как rollYear: не больше, чем на счёте к концу месяца дня рождения (после образа жизни 282).
+function capTax294(out){
+ let back=0;
+ for(const row of out){
+  if(back)row.cash+=back;
+  const due=fin294(row.tax294);if(!(due>0))continue;
+  const pay=Math.min(due,Math.max(0,Math.floor(row.cash+due)));
+  if(pay<due){
+   const d=due-pay;back+=d;row.cash+=d;row.tax-=d;row.tax294=pay;
+   const i=row.notes.findIndex(x=>/^налог за год /.test(x));
+   if(i>=0){if(row.tax>=.5)row.notes[i]='налог за год '+money(row.tax);else row.notes.splice(i,1);}
+  }
+ }
+}
+// Образ жизни 282 после прогноза урезает свой расход по остатку (не ниже запаса на два месяца): налог с процентов должен
+// быть в строках раньше этого шага — поэтому он ставится внутри обёртки 282, на её базе (lifestyleBase282 — общий const).
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.forecast27514==='function'){
+ const inner=lifestyleBase282.forecast27514;
+ lifestyleBase282.forecast27514=function(...args){
+  const out=inner.apply(this,args);
+  try{if(fc294)taxRows294(out,fc294);}catch(e){console.error(e);}
+  return out;
+ };
+}
 if(inf294Base.forecast27514)forecast27514=function(n=6,...rest){
  if(!s||s.dead||fc294)return inf294Base.forecast27514.call(this,n,...rest);
  const T=s.clock.ticks,m0=s.clock.month,bm=s.birthMonth??0;
- const F={T,dep:{},bd:null},dep=F.dep;fc294=F;
+ const F={T,dep:{},bd:null,m0,bm,taxDone:false};fc294=F;
  for(let k=1;k<=n;k++)if((m0+k)%12===bm){F.bd=T+k;break;}
  let out;
  try{out=inf294Base.forecast27514.call(this,n,...rest);}finally{fc294=null;}
  try{
-  // Налог с процентов в день рождения — как rollYear выше.
-  const t=typeof tax266==='function'?tax266():null,rate=typeof taxRate266==='function'?taxRate266():0;
-  let acc=fin294(t?.interest294)*(t?.icc294&&t.icc294!==s.country?fin294(fxRate86(t.icc294,s.country))||1:1),shift=0;
-  for(const row of out){
-   acc+=fin294(dep[row.tick]);
-   if((m0+row.k)%12===bm){
-    const due=Math.min(Math.round(acc*rate),Math.max(0,Math.floor(row.cash-shift)));acc=0;
-    if(due>0){
-     shift+=due;row.tax=fin294(row.tax)+due;
-     const i=row.notes.findIndex(x=>/^налог за год /.test(x));
-     if(i>=0)row.notes[i]='налог за год '+money(row.tax);else row.notes.push('налог за год '+money(due));
-    }
-   }
-   row.cash-=shift;
-  }
+  taxRows294(out,F);capTax294(out);
   // Ступени: индексация зарплаты, аренда по договору, пенсия.
   const j=s.job,q=lease294();
   rest294={T,m:m0,y:s.year};
