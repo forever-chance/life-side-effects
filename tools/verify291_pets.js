@@ -87,8 +87,8 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       const w = order.indexOf('pets291-win.js'), g = order.indexOf('gate277b.js'), tw = order.indexOf('traits2772-win.js');
       const d = order.indexOf('pets291-data.js'), p = order.indexOf('pets291.js'), b = order.indexOf('bootstrap61.js');
       check(w > tw && w < g, '0. pets291-win.js — после traits2772-win.js, до gate277b.js', [tw, w, g]);
-      check(d > order.indexOf('twins287.js') && p === d + 1 && p < b && order.slice(p + 1, b).every(f => /^(fixes275[45]\d(-data)?|[a-z]+(28[89]|29\d)(-[a-z]+)?)\.js$/.test(f)) /* batch2: за ним — только 29x и точечные 2754x; 288: и districts288 */, '0. pets291-data.js и pets291.js — последними перед bootstrap61.js (за ними только 29x и 2754x)', order.slice(-5));
-      check(/pets291\.js\?v=(291|275\.5[3-9])/ /* 275.53: точечные правки */.test(INDEX_RAW) && /pets291-data\.js\?v=(291|275\.5[3-9])/.test(INDEX_RAW) && /pets291-win\.js\?v=291/.test(INDEX_RAW) && /director277-data\.js\?v=(29[1-9]|275\.5[3-9])/ /* batch2: ?v поднимается при слиянии */.test(INDEX_RAW), '0. ?v=291 у новых файлов и director277-data.js');
+      check(d > order.indexOf('twins287.js') && p === d + 1 && p < b && order.slice(p + 1, b).every(f => /^(fixes275[456]\d(-data)?|[a-z]+(28[89]|29\d)(-[a-z]+)?)\.js$/.test(f)) /* batch2: за ним — только 29x и точечные 2754x; 288: и districts288 */, '0. pets291-data.js и pets291.js — последними перед bootstrap61.js (за ними только 29x и 2754x)', order.slice(-5));
+      check(/pets291\.js\?v=(291|275\.5[3-9])/ /* 275.53: точечные правки */.test(INDEX_RAW) && /pets291-data\.js\?v=(291|275\.5[3-9])/.test(INDEX_RAW) && /pets291-win\.js\?v=291/.test(INDEX_RAW) && /director277-data\.js\?v=(29[1-9]|275\.5[3-9]|275\.6\d)/ /* batch2: ?v поднимается при слиянии */.test(INDEX_RAW), '0. ?v=291 у новых файлов и director277-data.js');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['pets291.js', 'pets291-data.js', 'pets291-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту, без \\n');
       check(/'life-offline-29[1-9][.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-291');
@@ -309,7 +309,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       out.err = window.__err291;
       return out;
     });
-    const sl = (r3.labels || []).find(o => o.l === 'Согласиться с условием · «ухаживаешь сам»'), pl = (r3.labels || []).find(o => /^Согласиться с условием · оценки не ниже \d+ до конца четверти$/.test(o.l || ''));
+    const sl = (r3.labels || []).find(o => o.l === 'Согласиться с условием · «ухаживаешь сам»'), pl = (r3.labels || []).find(o => /^Согласиться с условием · оценки не ниже \d+( до конца четверти)?$/ /* 275.61: порог на выбор, срок — в подсказке */.test(o.l || ''));
     check(sl && !sl.d && /в неделе ребёнка, у вас 0 ч/.test(sl.h || '') && pl, '3. в просьбе: «ухаживаешь сам» и «оценки не ниже N до конца четверти»', r3.labels);
     check(r3.cond === 'self' && r3.pet?.owner && r3.pet.care === 'ok', '3. «ухаживаешь сам»: питомец ребёнка, уговор действует', r3);
     check(r3.heroHours === 0 && r3.kidWeek === 2 && /уход за питомцем 2 ч/.test(r3.line || ''), '3. часы ухода — в неделе ребёнка, у героя 0', [r3.heroHours, r3.kidWeek, r3.line]);
@@ -514,6 +514,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       out.gate = { label: gated?.label, hours: gated?.hours, status: pet.care291.status };
       s.workHours = 30; __close();
       // «Отложить» при серой «Завести».
+      pet.care291.status = 'ended'; /* 275.61: ребёнок, бросивший уход за своим питомцем, нового не просит */
       childhood55().requests = []; const q = childOffer55(k, 'pet'); q.petKind = 'cat'; promise291(q.id); const pr = st291().promises.at(-1);
       k.school.grades = 99; pr.due = s.clock.ticks; s.pending = []; promiseMonth291(st291());
       const cash = s.cash; s.cash = 0; resolvePending();
