@@ -181,12 +181,12 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
     // ---------- 1б. Зеркально: подросток и родитель ----------
     const { pg: pg2, ctx: ctx2, errors: errors2 } = await page(browser, { country: 'ru', age: '12', gender: 'm' });
     const r1b = await ev(pg2, () => {
-      const out = {}; __close(); s.pets = []; window.__err291 = null;
+      const out = {}; __close(); __grow(12); __close(); s.pets = []; window.__err291 = null;
       const par = parents17().filter(childLocal55); out.parents = par.length; out.mode = s.housing.mode;
       const st = st291(), T0 = s.clock.ticks, R = Math.random; let n = 0; Math.random = () => { n++; return R(); };
       let teen = 0, parent = 0;
       try {
-        for (let t = T0; t < T0 + 1200; t++) { s.clock.ticks = t; st.teen = -100; s.pending = []; teenMonth291(st); if (s.pending.length) teen++; }
+        for (let t = T0; t < T0 + 3000; t++) { s.clock.ticks = t; st.teen = -100; s.pending = []; teenMonth291(st); if (s.pending.length) teen++; }
         s.clock.ticks = T0;
       } finally { Math.random = R; }
       out.teen = teen; out.draws = n;
@@ -263,7 +263,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
     check(acqF?.d === true && /напрочь против собаки/.test(acqF?.h || '') && any && !any.d && /ссора/i.test(any.h || ''), '2. «запретит»: серая кнопка с причиной и «Завести всё равно» (ссора)', r2.acq);
     const acqL = (r2.acqLove || []).find(o => o.l === 'Подготовить переезд домой');
     check(acqL && !acqL.d && /любит собак — уход возьмёт на себя/.test(acqL.h || '') && /у вас 0 ч/.test(acqL.h || ''), '2. подсказка: отношение партнёра и часы', acqL);
-    check(r2.sharedOwner === 'shared' && r2.sharedWith && /Владелец: общий — вы и /.test(r2.detail || ''), '2. заведённый вместе — общий, в карточке «общий — вы и …»', [r2.sharedOwner, r2.detail]);
+    check(r2.sharedOwner === 'shared' && r2.sharedWith && /ВладелецОбщий — вы и /.test(r2.detail || ''), '2. заведённый вместе — общий, в карточке «общий — вы и …»', [r2.sharedOwner, r2.detail]);
     check(Math.abs(r2.weekPets - r2.petHours) < .01, '2. неделя 276: строка «Питомцы» = часы героя', [r2.weekPets, r2.petHours]);
     check(!r2.err, '2. без ошибок pets291', r2.err);
 

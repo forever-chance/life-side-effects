@@ -201,6 +201,21 @@ petDetails=function(id,...args){
  try{return pets291B.petDetails.call(this,id,...args);}finally{show=old;}
 };
 
+// Карточка питомца (pet-cards189): «Владелец» — чей (общий, ребёнка), «Ухаживает» — ребёнок по уговору.
+if(typeof petProfile189==='function'){
+ const profileBase291=petProfile189;
+ petProfile189=function(p,...args){
+  let html=profileBase291.call(this,p,...args);
+  try{
+   if(p&&p.alive&&p.household183&&typeof html==='string'){
+    const k=careChild291(p);
+    html=html.replace(/(<dt>Владелец<\/dt><dd>)[^<]*(<\/dd><\/div>)/,(m,a,b)=>a+esc(fill291(ownerText291(p)))+b+(k?'<div><dt>Ухаживает</dt><dd>'+esc(k.name)+'</dd></div>':''));
+   }
+  }catch(e){console.error(e);}
+  return html;
+ };
+}
+
 // ---------- Новое животное ----------
 // Детёныш, которого не покупают (подросток, родитель, партнёр): объект как у completePet38, без списаний.
 function makePet291(o){
