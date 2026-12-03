@@ -177,3 +177,5 @@ verify2756_work 56/56 и verify2791_unis 52/52 (INF=off), verify273_card 216/216
 verify27514_budget 37/37, verify27552_money 20/20, verify276_time 142/142, verify27550_portraits 22/22,
 verify27553_sverka 48/48, text_audit — по файлам 295 находок нет. tools/prof290_gates.js — герои v295gen и причины
 «После диплома/курса — …» у новых героев; tools/prof295_lives.js — подаёт на допуск и по «После … — …».
+Жизни после правок (ONLY=1 node tools/prof295_lives.js 10 45 0 13 2): 10 жизней до 45 лет — NaN 0, ошибок страницы 0,
+дипломов 4 (все 295), курсов 16, допусков 1.
