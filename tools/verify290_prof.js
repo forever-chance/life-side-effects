@@ -182,7 +182,9 @@ function helpers() {
       const d = G.diff(snapWas, snapNow), soft = new Set(['lecturer', 'researcher', 'researchassistant', 'museumeducator']);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length), opened = Object.entries(d).flatMap(([k, v]) => v.opened.map(o => k + ':' + o));
       /* 295: смягчения шага 2 (prof295.js): автомеханик, повар, пекарь с улицы, госслужба — бакалавр любого направления */
-      const loosen295 = fs.existsSync(path.join(ROOT, 'prof295.js')) ? new Set(['mechanic16', 'cook16', 'baker', 'civil']) : new Set();
+      /* 295 после проверки: при homeDiplomaLicense295 (диплом своей страны даёт допуск сам) — ещё медсестра с дипломом колледжа (ru us jp de) */
+      const has295 = fs.existsSync(path.join(ROOT, 'prof295.js')), home295 = has295 && /"homeDiplomaLicense295":true/.test(fs.readFileSync(path.join(ROOT, 'prof295-data.js'), 'utf8'));
+      const loosen295 = has295 ? new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(home295 ? ['nurse'] : [])]) : new Set();
       const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]));
       check(!closed.length, 'ни одна профессия не закрылась ни у одного героя ни в одной стране', closed.slice(0, 3));
       check(!other.length, 'открылось только по правкам A (преподаватель университета, исследователь, ассистент исследования, музейный педагог)', other.slice(0, 6));

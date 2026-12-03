@@ -25,9 +25,15 @@
 // • Курс (pathCourse295) — дело в расписании в любом городе, 3–5 мес., оплата сразу (courseQuote295 = то, что
 //   списывает startCourse295), через окно «Неделя не сходится». Пройденные — path16().courses295 (id профессий).
 // • Допуск по стране и профессии (licQuote295 = то, что списывает license295): как экзамен, срок, цена, шанс с первого
-//   раза, повторная попытка — по профессии и стране (prof295Data.license). Новый диплом сам допуск не даёт
-//   (licenseDiplomas2756 его не видит): после диплома — экзамен. Задача — прежняя pathLicense: бросок пересчитан так,
-//   что прежнее «roll < 0,8» значит «прошёл с шансом страны» (откат сайта завершит её так же).
+//   раза, повторная попытка — по профессии и стране (prof295Data.license). Диплом своей страны — по переключателю
+//   prof295Data.homeDiplomaLicense295 (решение владелицы не принято): true — даёт допуск сам, как в 275.6 (у профессий
+//   с допуском 275.6: врач, хирург, медсестра, адвокат, электромонтажник), false — после диплома экзамен («После
+//   диплома — …»). Новые допуски 295 (сварщик, парикмахер, воспитатель, госслужба) и курс — экзамен всегда. Подача —
+//   через «Неделя не сходится». Задача — прежняя pathLicense: бросок пересчитан так, что прежнее «roll < 0,8» значит
+//   «прошёл с шансом страны» (откат сайта завершит её так же).
+// • После проверки 295: специальность в «Где учиться» ставится по клику по строке (не по первому показу списка); общая
+//   программа без специальностей и заявка 295 без специальности — общий диплом направления (new295); живая заявка или
+//   учёба любой версии закреплена — без выбора («общий диплом направления» у начатой до 295).
 // В сохранение пишется только: v295/spec295 у заявок и дипломов, occ295 у диплома, path16().courses295, задачи
 // pathCourse295 и поля chance295/roll295 у pathLicense. Случайные числа игры не тратятся, кроме броска экзамена на
 // допуск — один, как у прежнего license16.
@@ -82,8 +88,11 @@ function entryRaw295(pid,cc){
 }
 function x295(){return s&&s.path16?path16():null;}
 function courseDone295(pid){const x=x295();return !!x&&Array.isArray(x.courses295)&&x.courses295.includes(pid);}
+// Диплом по новым правилам — со специальностью или подготовкой по профессии. Диплом 295 без них (общая программа, у
+// которой выбора не было, — до проверки 295 так записывались) — общий диплом направления, как старый.
+function new295(d){return !!(d&&d.v295&&(d.spec295||d.occ295));}
 function dipOpens295(d,pid){
- if(!d||!d.v295)return false;
+ if(!new295(d))return false;
  if(d.occ295===pid)return true;
  const sp=spec290(d.spec295);if(!sp)return false;
  if((sp.g||[]).some(([g])=>g===pid))return true;
@@ -94,11 +103,11 @@ function dipOpens295(d,pid){
 function route295(p,cc){
  const E=p&&entry295(p.id,cc);if(!E)return null;
  const x=x295(),ds=x?x.diplomas||[]:[];
- if(ds.some(d=>d&&!d.v295&&d.field===p.field&&(ord295[d.level]??-1)>=ord295[p.required]))return {E,ok:true,path:'old'};
+ if(ds.some(d=>d&&!new295(d)&&d.field===p.field&&(ord295[d.level]??-1)>=ord295[p.required]))return {E,ok:true,path:'old'};
  if(E.dip===null)return {E,ok:true,path:'free'};
  const lv=ord295[E.dip],anyLv=E.any?ord295[E.any]:9;
- const fresh=ds.find(d=>d&&d.v295&&(ord295[d.level]??-1)>=lv&&(dipOpens295(d,p.id)||(ord295[d.level]??-1)>=anyLv));
- const loose=!fresh&&ds.find(d=>d&&!d.v295&&(ord295[d.level]??-1)>=lv&&(E.any?(ord295[d.level]??-1)>=anyLv:d.field===p.field));
+ const fresh=ds.find(d=>new295(d)&&(ord295[d.level]??-1)>=lv&&(dipOpens295(d,p.id)||(ord295[d.level]??-1)>=anyLv));
+ const loose=!fresh&&ds.find(d=>d&&!new295(d)&&(ord295[d.level]??-1)>=lv&&(E.any?(ord295[d.level]??-1)>=anyLv:d.field===p.field));
  const course=E.course&&courseDone295(p.id);
  const via=fresh?'diploma':loose?'old':course?'course':null;
  return {E,ok:!!via,path:'new',via,diploma:fresh||loose||null};
@@ -114,7 +123,9 @@ function dipWhy295(p,E){
  return 'Обязателен диплом: '+levels16[E.dip]+' · '+(names.length?names.join(' или '):fields16[p.field].name);
 }
 function courseSpec295(p){return (opens295[p.id]||[]).find(id=>/K/.test(spec290(id)?.l||''))||needSpecs295(p,{dip:'vocational'})[0]||null;}
-function courseWhy295(p){const sp=courseSpec295(p);return 'Нужен курс «'+(sp?specName295(sp):p.title)+'» или диплом колледжа';}
+function collegeSpec295(p){return needSpecs295(p,{dip:'vocational'})[0]||null;}
+function courseWhat295(p){const sp=courseSpec295(p),cs=collegeSpec295(p);return 'курс «'+(sp?specName295(sp):p.title)+'» или диплом колледжа'+(cs?' «'+specName295(cs)+'»':'');}
+function courseWhy295(p){return 'Нужен '+courseWhat295(p);}
 function oldDipWhy295(p){return typeof diplomaWhy290==='function'?diplomaWhy290(p):'Обязателен диплом: '+levels16[p.required]+' · '+fields16[p.field].name;}
 
 // ---------- специальность программы ----------
@@ -136,17 +147,23 @@ function defaultSpec295(p){
 }
 // Специальность, с которой подаётся заявка: у общей программы — выбранная, у остальных — своя.
 function applySpec295(p){return generic295(p)?defaultSpec295(p):specialty290(p);}
-// Заявка или учёба героя на этой программе со специальностью 295 (для названия на экране).
+// Живая заявка или учёба героя на этой программе — любая, и поданная до 295: специальность у неё закреплена (у заявки
+// без v295 — общий диплом направления), выбора в карточке нет.
+const liveStatus295=['submitted','offered','accepted','enrolled'];
 function liveApp295(pid){
  const x=s&&s.path16;if(!x)return null;
- if(x.study&&x.study.program===pid){const a=(x.applications||[]).find(q=>q.id===x.study.application);if(a&&a.v295)return a;}
- return (x.applications||[]).find(a=>a&&a.v295&&a.program===pid&&['submitted','offered','accepted','enrolled'].includes(a.status))||null;
+ if(x.study&&x.study.program===pid)return (x.applications||[]).find(q=>q&&q.id===x.study.application)||{program:pid,study:true};
+ return (x.applications||[]).find(a=>a&&a.program===pid&&liveStatus295.includes(a.status))||null;
 }
+// Специальность живой заявки (null — общий диплом направления).
+function appSpec295(a){return a&&a.v295&&a.spec295||null;}
 function liveSpec295(p){
  if(!generic295(p))return null;
- const a=liveApp295(p.id),base=typeof baseSpec290!=='undefined'?baseSpec290[p.field]:null;
- return a&&a.spec295&&a.spec295!==base?a.spec295:null;
+ const sp=appSpec295(liveApp295(p.id)),base=typeof baseSpec290!=='undefined'?baseSpec290[p.field]:null;
+ return sp&&sp!==base?sp:null;
 }
+const specLabel295='Специаль\u00ADность'; /* мягкий перенос: на телефоне колонка подписи 76 px, слово шире */
+const generalText295='общая программа — диплом направления';
 
 if(prof295On){
  if(prof295Base.programName26)programName26=function(p,...rest){
@@ -160,7 +177,8 @@ if(prof295On){
   const x=s&&!s.dead?path16():null,p=prog16(programId),before=new Set(x?x.applications.map(a=>a.id):[]);
   let spec=null;try{spec=p?applySpec295(p):null;}catch(e){console.error(e);}
   const r=prof295Base.apply16.call(this,programId,...rest);
-  try{if(x)for(const a of x.applications)if(a&&!before.has(a.id)&&a.program===programId){a.v295=1;a.spec295=spec||null;}}catch(e){console.error(e);}
+  /* общая программа без специальностей (у ремёсел и сервиса нет базы направления) — обычная заявка: диплом направления, как до 295 */
+  try{if(x&&p&&(spec||p.occupation68))for(const a of x.applications)if(a&&!before.has(a.id)&&a.program===programId){a.v295=1;a.spec295=spec||null;}}catch(e){console.error(e);}
   return r;
  };
  // Диплом: учёба по заявке 295 — диплом 295 со специальностью (название — programName26 выше, пока учёба жива).
@@ -168,20 +186,30 @@ if(prof295On){
   const x=s?path16():null,t=x&&x.study,a=t&&x.applications.find(q=>q.id===t.application),n=x?x.diplomas.length:0;
   const r=prof295Base.monthPath16.apply(this,args);
   try{
-   if(a&&a.v295&&x.diplomas.length>n){
+   if(a&&a.v295&&(a.spec295||prog16(t.program)?.occupation68)&&x.diplomas.length>n){
     const p=prog16(t.program);
     for(const d of x.diplomas.slice(n))if(d&&d.program46===t.program&&!d.v295){d.v295=1;d.spec295=a.spec295??null;if(p&&p.occupation68)d.occ295=p.occupation68;}
    }
   }catch(e){console.error(e);}
   return r;
  };
- // «Подробнее» программы: «Специальность» — выбранная или та, на которую подана заявка.
+ // Что показать в строке «Специальность»: {a — живая заявка или учёба, cur — специальность, general — диплом направления,
+ // pick — можно выбирать}. Только у общей программы направления (не сертификат).
+ function specView295(p){
+  if(!p||!generic295(p)||p.level==='certificate')return null;
+  const a=liveApp295(p.id);
+  if(a){const cur=appSpec295(a);return {a,cur,general:!cur,pick:[],old:!a.v295};}
+  const ch=specChoices295(p),cur=ch.length?defaultSpec295(p):null;
+  return {a:null,cur,general:!cur,pick:ch.length>1?ch:[],old:false};
+ }
+ function specValue295(V){return V.cur?specName295(V.cur):V.old?'общий диплом направления':generalText295;}
+ // «Подробнее» программы: «Специальность» — выбранная, закреплённая заявкой или «общая программа».
  if(prof295Base.programDetailData20)programDetailData20=function(p,...rest){
   const d=prof295Base.programDetailData20.call(this,p,...rest);
   try{
-   const a=p&&liveApp295(p.id),id=a?a.spec295:specChoices295(p).length?defaultSpec295(p):null;
-   if(id&&d&&Array.isArray(d.sections)){
-    const rows=[fact20('Специальность',specName295(id))],who=graduatesText290(id,12);
+   const V=specView295(p);
+   if(V&&d&&Array.isArray(d.sections)){
+    const rows=[fact20('Специальность',specValue295(V))],who=V.cur?graduatesText290(V.cur,12):'';
     if(who)rows.push(fact20('Кого обычно выпускает',who));
     const sec=d.sections.find(g=>g.title==='Специальность');
     if(sec)sec.rows=rows;else{const at=d.sections.findIndex(g=>g.title==='Программа');d.sections.splice(at<0?0:at+1,0,section20('Специальность',rows));}
@@ -189,16 +217,16 @@ if(prof295On){
   }catch(e){console.error(e);}
   return d;
  };
- // Карточка программы: строка «Специальность» и настройка «Специальность · …» (если есть из чего выбирать).
+ // Карточка программы: строка «Специальность» и настройка «Специальность · …» (если есть из чего выбирать и заявки нет).
  if(prof295Base.programDetails16)programDetails16=function(id,...rest){
-  const p=prog16(id);let ch=[];
-  try{ch=p?specChoices295(p):[];}catch(e){console.error(e);}
-  if(!p||!ch.length)return prof295Base.programDetails16.call(this,id,...rest);
-  const a=liveApp295(p.id),cur=a?a.spec295:defaultSpec295(p),old=show;
+  const p=prog16(id);let V=null;
+  try{V=specView295(p);}catch(e){console.error(e);}
+  if(!V)return prof295Base.programDetails16.call(this,id,...rest);
+  const cur=V.cur,ch=V.pick,old=show;
   const tmp=function(title,text,opts,...more){
    show=old;
    try{
-    if(!a&&ch.length>1&&Array.isArray(opts)){
+    if(ch.length&&Array.isArray(opts)){
      const extra=ch.map(sid=>({label:'Специальность · '+specName295(sid),
       hint:(sid===cur?'выбрана · ':'')+'выпускает: '+lower295(graduatesText290(sid,3)),fn:()=>{draft295[p.id]=sid;programDetails16(p.id);}}));
      const i=opts.findIndex(o=>o&&/^Назад/.test(String(o.label||'')));
@@ -209,11 +237,11 @@ if(prof295On){
      nextCard273.build=function(...z){
       const card=nb.apply(this,z);
       try{
-       const who=graduatesText290(cur,4);
-       const row={label:'Специальность',value:cur?specName295(cur):'общая программа',note:cur?(who?'выпускает: '+lower295(who):''):'профессии с обязательным дипломом — через подготовку по профессии'};
+       const who=cur?graduatesText290(cur,4):'';
+       const row={label:specLabel295,value:specValue295(V),note:who?'выпускает: '+lower295(who):''};
        card.rows=card.rows||[];card.rows.splice(Math.min(1,card.rows.length),0,row);
-       if(!a&&ch.length>1){card.settings=[...(card.settings||[]),/^Специальность · /];card.settingsTitle=card.settingsTitle||'Специальность';}
-       for(const m of card.more||[])if(m&&m.title==='Специальность'&&cur){const w=graduatesText290(cur);m.text=specName295(cur)+'.'+(w?' Кого обычно выпускает: '+lower295(w)+'.':'');}
+       if(ch.length){card.settings=[...(card.settings||[]),/^Специальность · /];card.settingsTitle=card.settingsTitle||'Специальность';}
+       for(const m of card.more||[])if(m&&m.title==='Специальность'){const w=cur?graduatesText290(cur):'';m.text=cur?specName295(cur)+'.'+(w?' Кого обычно выпускает: '+lower295(w)+'.':''):'Общая программа — диплом направления «'+fields16[p.field].name+'».';}
       }catch(e){console.error(e);}
       return card;
      };
@@ -243,7 +271,9 @@ if(prof295On&&prof295Base.trainingPrograms68)trainingPrograms68=function(role,co
   for(const q of programs16){
    if(q.country!==country)continue;
    const sp=progOpens295(q,role,E);if(!sp)continue;
-   if(generic295(q)&&sp!=='occ'){draft295[q.id]??=sp;out.push(draft295[q.id]===sp?{...q,subjectLabel295:specName295(sp)}:q);}
+   /* строка — всегда под специальностью этой профессии; выбор ставится при клике по строке (trainingMenu68 ниже),
+      а не при показе списка: иначе программа запоминала бы специальность первой просмотренной профессии */
+   if(generic295(q)&&sp!=='occ')out.push({...q,subjectLabel295:specName295(sp),spec295For:sp});
    else out.push(q);
   }
   // Одна программа на заведение (как прежний список 279.1): самая близкая ступень, подготовка по профессии — первой,
@@ -263,7 +293,7 @@ function courseQuote295(pid,cc){
  const E=entry295(pid,cc),x=path16();
  let spec=null,kind=null;
  if(E&&E.course){spec=courseSpec295(p);kind='entry';}
- if(!kind){const d=(x.diplomas||[]).find(d=>d&&d.v295&&(spec290(d.spec295)?.a||[]).includes(pid));if(d){spec=d.spec295;kind='adjacent';}}
+ if(!kind){const d=(x.diplomas||[]).find(d=>new295(d)&&(spec290(d.spec295)?.a||[]).includes(pid));if(d){spec=d.spec295;kind='adjacent';}}
  if(!kind)return null;
  const C={...prof295Data.course.default,...(kind==='adjacent'?prof295Data.course.adjacent:{}),...(prof295Data.course.profs[pid]||{})};
  const name=kind==='entry'?specName295(spec)||p.title:'Переподготовка · '+p.title;
@@ -275,7 +305,7 @@ function courseQuote295(pid,cc){
  q.ready=!q.done&&!q.live&&!q.young&&!q.money&&!s.dead;
  return q;
 }
-function startCourse295(pid,cc){
+function startCourse295(pid,cc,back=null,backLabel=null){
  const q=courseQuote295(pid,cc);
  if(!q)return false;
  if(!q.ready)return toast(q.done?'Этот курс уже пройден.':q.live?'Курс уже идёт.':q.young?'Курсы — с 16 лет.':'Не хватает '+money(q.fee)+' на курс.'),false;
@@ -284,13 +314,14 @@ function startCourse295(pid,cc){
   if(!spend231(r.fee,'trajectory16'))return toast('Не хватает '+money(r.fee)+' на курс.');
   task16('pathCourse295','Курс · '+r.name,r.months,{profession:pid,spec295:r.spec,country:r.country},r.hours);
  };
- if(typeof gate276==='function'&&!gate276({label:'Курс · '+q.name,hours:q.hours,area:'plans',go,back:()=>courseMenu295(pid,cc)}))return false;
+ if(typeof gate276==='function'&&!gate276({label:'Курс · '+q.name,hours:q.hours,area:'plans',go,back:()=>courseMenu295(pid,cc,back,backLabel)}))return false;
  go();
  return true;
 }
-function courseMenu295(pid,cc,back=null){
+// back — куда вернуться, backLabel — подпись («Назад к вакансии», «Назад к списку», «Назад к допуску»).
+function courseMenu295(pid,cc,back=null,backLabel=null){
  const q=courseQuote295(pid,cc);if(!q)return;
- const p=q.p,again=()=>courseMenu295(pid,cc,back);
+ const p=q.p,again=()=>courseMenu295(pid,cc,back,backLabel);
  const lic=q.E&&q.E.lic&&!(typeof route295==='function'&&route295(p,q.country)?.path==='old');
  const text=(q.kind==='entry'?'Курс «'+q.name+'» открывает профессию «'+p.title+'» без колледжа.':
   'Переподготовка к профессии «'+p.title+'» после вашего диплома.')+' Курс идёт в любом городе: '+q.months+' мес. по '+q.hours+' ч в неделю, оплата '+money(q.fee)+' сразу.'+
@@ -313,8 +344,8 @@ function courseMenu295(pid,cc,back=null){
   show('Курс',text,[
    {label:'Записаться на курс',hint:q.months+' мес. · '+q.hours+' ч/нед. · '+money(q.fee),disabled:!q.ready,
     why:q.done?'Курс уже пройден':q.live?'Курс уже идёт':q.young?'Курсы — с 16 лет':q.money?'Не хватает '+money(q.fee):'',
-    fn:()=>{const before=(s.clock.tasks||[]).length;startCourse295(pid,cc);if((s.clock.tasks||[]).length>before){save();if(back)back();else again();}}},
-   {label:back?'Назад к вакансии':'Закрыть',fn:()=>{if(back)back();}}
+    fn:()=>{const before=(s.clock.tasks||[]).length;startCourse295(pid,cc,back,backLabel);if((s.clock.tasks||[]).length>before){save();if(back)back();else again();}}},
+   {label:back?backLabel||'Назад':'Закрыть',fn:()=>{if(back)back();}}
   ]);
  }finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
@@ -338,6 +369,31 @@ function licData295(pid,cc){
  const L=prof295Data.license;
  return {...L.default,...(L.profs[pid]||{}),...((L.countries[pid]||{})[cc]||{})};
 }
+// Диплом своей страны даёт допуск сам (prof295Data.homeDiplomaLicense295, как в 275.6): у профессий с допуском 275.6
+// (p.license), если профессия открыта по диплому, полученному в этой стране (новому или старому «по новым правилам»).
+// Запись — как у homeLicenses2756 (path16().licenses и licenseFrom2756). Новые допуски 295 (сварщик, парикмахер,
+// воспитатель, госслужба) — экзамен при любом значении; курс допуска не даёт.
+function homeOwn295(R,cc){
+ const d=R&&R.path==='new'&&R.ok&&R.via!=='course'?R.diploma:null;
+ return d&&!d.legacy&&d.country===cc?d:null;
+}
+function homeLic295(p,cc,R){
+ if(!prof295Data.homeDiplomaLicense295||!p||!p.license)return false;
+ const d=homeOwn295(R,cc);if(!d)return false;
+ const x=path16(),key=p.id+':'+cc;
+ if(!x.licenses.includes(key)){x.licenses.push(key);(x.licenseFrom2756??={})[key]={diploma:d.id||null,tick:s.clock.ticks};}
+ return true;
+}
+// Причина «нужен допуск» у пути 'new' (null — допуск есть или не нужен): после своего диплома или курса — конкретно,
+// каким экзаменом; диплом другой страны — прежняя строка 275.6.
+function licWhy295(p,cc,R){
+ if(!R||R.path!=='new'||!R.ok||!R.E.lic)return null;
+ if(path16().licenses.includes(p.id+':'+cc)||homeLic295(p,cc,R))return null;
+ const how=lower295(licData295(p.id,cc).how);
+ if(R.via==='course')return 'После курса — '+how;
+ if(homeOwn295(R,cc))return 'После диплома — '+how;
+ return licenseWhy2756;
+}
 function licQuote295(id,cc){
  if(!prof295On||!s||!countries[cc])return null;
  const p=profession16(id),R=p&&route295(p,cc);
@@ -346,8 +402,9 @@ function licQuote295(id,cc){
  const lang=typeof licenseLanguage27912==='function'?licenseLanguage27912(cc,p):country16[cc][0];
  const fee=c().cost*L.fee,key='license-'+id+'-'+cc,retryAt=x.retry[key]||0;
  const live=(s.clock.tasks||[]).find(t=>t.kind==='pathLicense'&&t.profession===id&&t.country===cc&&!['completed','cancelled'].includes(t.state))||null;
- const q={p,country:cc,lang,fee,months:L.months,hours:L.hours,chance:L.chance,retry:L.retry,retryAt,own:null,diploma:R.diploma||null,live,
-  has:x.licenses.includes(id+':'+cc),how:L.how,conf:L.conf,route:R,v295:true};
+ const auto=homeLic295(p,cc,R);
+ const q={p,country:cc,lang,fee,months:L.months,hours:L.hours,chance:L.chance,retry:L.retry,retryAt,own:auto?R.diploma:null,diploma:R.diploma||null,live,
+  has:auto||x.licenses.includes(id+':'+cc),how:L.how,conf:L.conf,route:R,v295:true};
  q.noDiploma=!R.ok;
  q.langShort=level16(lang)<p.language;
  q.wait=s.clock.ticks<retryAt;
@@ -355,30 +412,36 @@ function licQuote295(id,cc){
  q.ready=!q.has&&!q.live&&!q.noDiploma&&!q.langShort&&!q.wait&&!q.money;
  return q;
 }
-function license295(id,cc){
+function licNotReady295(q){return q.has?'Допуск уже есть':q.live?'Документы уже рассматриваются':q.noDiploma?(q.route.E.course?'Сначала нужен курс':'Сначала нужен диплом'):q.langShort?'Сначала нужен местный язык':q.wait?'Новая попытка — '+sinceMonth273(q.retryAt):q.money?'Не хватает '+money(q.fee):'';}
+// Подача — через «Неделя не сходится» (госслужба — 6 мес. по 6 ч), как курс; back — куда вернуться из окна недели.
+function license295(id,cc,back=null,backLabel=null){
  const q=licQuote295(id,cc);if(!q)return false;
- if(!q.ready)return toast(q.has?'Допуск уже есть.':q.live?'Документы уже рассматриваются.':q.noDiploma?'Сначала нужен диплом или курс.':q.langShort?'Нужен местный язык.':q.wait?'Новая попытка — '+sinceMonth273(q.retryAt)+'.':'Не хватает '+money(q.fee)+'.'),false;
- const x=path16();
- x.retry['license-'+id+'-'+cc]=s.clock.ticks+q.retry;
- if(!spend231(q.fee,'trajectory16'))return false;
- const roll=Math.random(); /* один бросок, как у license16; прежнее «roll < 0,8» = «roll295 < шанс страны» */
- task16('pathLicense','Профессиональный допуск · '+q.p.title,q.months,{profession:id,country:cc,roll:roll*.8/Math.max(.01,q.chance),roll295:roll,chance295:q.chance},q.hours);
+ if(!q.ready)return toast(licNotReady295(q)+'.'),false;
+ const go=()=>{
+  const r=licQuote295(id,cc);if(!r||!r.ready)return;
+  if(!spend231(r.fee,'trajectory16'))return toast('Не хватает '+money(r.fee)+'.');
+  path16().retry['license-'+id+'-'+cc]=s.clock.ticks+r.retry;
+  const roll=Math.random(); /* один бросок, как у license16; прежнее «roll < 0,8» = «roll295 < шанс страны» */
+  task16('pathLicense','Профессиональный допуск · '+r.p.title,r.months,{profession:id,country:cc,roll:roll*.8/Math.max(.01,r.chance),roll295:roll,chance295:r.chance},r.hours);
+ };
+ if(typeof gate276==='function'&&!gate276({label:'Допуск · '+q.p.title,hours:q.hours,area:'plans',go,back:()=>licenseMenu295(id,cc,back,backLabel)}))return false;
+ go();
  return true;
 }
-function chanceText295(c){return c>=.95?'Отказывают редко.':'С первого раза проходят примерно '+Math.round(c*100)+'%.';}
-function licenseMenu295(id,cc,back=null){
+function chanceText295(c){return c>=1?'Если документы в порядке, отказа не будет.':c>=.95?'Отказывают редко.':'С первого раза проходят примерно '+Math.round(c*100)+'%.';}
+function licenseMenu295(id,cc,back=null,backLabel=null){
  const q=licQuote295(id,cc);if(!q)return;
- const p=q.p,where=inCountry27536(cc),again=()=>licenseMenu295(id,cc,back);
+ const p=q.p,where=inCountry27536(cc),again=()=>licenseMenu295(id,cc,back,backLabel);
  const exam=lang16[q.lang]+' '+cefr16[p.language],R=q.route;
- const text=q.has?'Допуск '+where+' уже есть.':
-  'Чтобы работать по профессии «'+p.title+'» '+where+', нужен допуск: '+q.how+' ('+lower273(exam)+'). '+
+ const text=q.own?'Диплом получен '+where+': допуск он даёт сам.':q.has?'Допуск '+where+' уже есть.':
+  'Чтобы работать по профессии «'+p.title+'» '+where+', нужен допуск: '+q.how+' (язык — '+lower273(exam)+'). '+
   'Это займёт '+q.months+' мес. по '+q.hours+' ч в неделю, оформление — '+money(q.fee)+' сразу. '+chanceText295(q.chance)+
   (q.chance<1?' Если не вышло, новая попытка — '+lower273(sinceMonth273(s.clock.ticks+q.retry))+', оформление снова платное.':'');
  const need=[];
  if(!q.has&&!q.live){
   if(q.noDiploma){
    const cq=R.E.course?courseQuote295(id,cc):null;
-   if(cq)need.push({text:courseWhy295(p),short:'сначала нужен курс',fix:{label:'Пройти курс',hint:cq.months+' мес. · '+money(cq.fee),fn:()=>courseMenu295(id,cc,again)}});
+   if(cq)need.push({text:courseWhy295(p),short:'сначала нужен курс',fix:{label:'Пройти курс',hint:cq.months+' мес. · '+money(cq.fee),fn:()=>courseMenu295(id,cc,again,'Назад к допуску')}});
    else need.push({text:dipWhy295(p,R.E),short:'сначала нужен диплом',fix:{label:'Где учиться',hint:levels16[R.E.any||R.E.dip],fn:()=>trainingMenu68(id,cc)}});
   }
   if(q.langShort)need.push(langNeed273(q.lang,p.language,again));
@@ -388,32 +451,34 @@ function licenseMenu295(id,cc,back=null){
  const base=R.via==='course'?'курс «'+specName295(courseSpec295(p))+'» пройден':q.diploma&&typeof licenseDiplomaText2756==='function'?licenseDiplomaText2756(q.diploma):'';
  if(typeof nextCard273!=='undefined')nextCard273={kind:'license2756',area:'Работа',title:p.title+' · '+countries[cc].name,h2:'sub',build:()=>{
   const card={rows:[],need,more:[],main:['Подать документы на допуск'],text:false};
-  card.rows.push({label:R.via==='course'?'Ваш курс':'Ваш диплом',value:base||'нужного пока нет',note:base?'':R.E.course?'курс или диплом колледжа':levels16[R.E.any||R.E.dip]});
-  if(q.has)card.status={text:'Допуск '+where+' уже есть',tone:'ok'};
+  card.rows.push({label:R.via==='course'?'Ваш курс':'Ваш диплом',value:base||'нужного пока нет',note:base?'':R.E.course?courseWhat295(p):levels16[R.E.any||R.E.dip]});
+  if(q.own)card.status={text:'Допуск есть: диплом этой страны',tone:'ok'};
+  else if(q.has)card.status={text:'Допуск '+where+' уже есть',tone:'ok'};
   else if(q.live)card.status={text:'Документы на допуск рассматриваются · '+answerIn273(taskLeft273(q.live),'итог'),tone:'wait'};
   if(!q.has){
-   card.rows.push({label:'Как получить',value:q.how,note:'на языке: '+lower273(exam)});
+   card.rows.push({label:'Как получить',value:q.how,note:'язык — '+lower273(exam)});
    card.rows.push({label:'Срок',value:q.months+' мес. · '+q.hours+' ч/нед.'});
    card.rows.push({label:'Цена',value:money(q.fee)+' сразу',note:q.chance<1?'не вышло — новая попытка '+sinceMonth273(s.clock.ticks+q.retry)+', оформление снова':''});
-   card.chance={label:'С первого раза',p:q.chance};
+   if(q.chance<1)card.chance={label:'С первого раза',p:q.chance};
   }
   card.more.push({title:'Как это устроено',text});card.moreHint='как это устроено';
   return card;
  }};
  try{
   show('Профессиональный допуск',text,[
-   {label:'Подать документы на допуск',hint:q.months+' мес. · '+money(q.fee)+' · шанс '+Math.round(q.chance*100)+'%',disabled:!q.ready,
-    why:q.has?'Допуск уже есть':q.live?'Документы уже рассматриваются':q.noDiploma?(R.E.course?'Сначала нужен курс':'Сначала нужен диплом'):q.langShort?'Сначала '+lower273(exam):q.wait?'Новая попытка — '+sinceMonth273(q.retryAt):q.money?'Не хватает '+money(q.fee):'',
-    fn:()=>{const before=(s.clock.tasks||[]).length;license295(id,cc);if((s.clock.tasks||[]).length>before)save();if(back)back();else again();}},
-   {label:back?'Назад к вакансии':'Закрыть',fn:()=>{if(back)back();}}
+   {label:'Подать документы на допуск',hint:q.has?'':q.months+' мес. · '+money(q.fee)+(q.chance<1?' · шанс '+Math.round(q.chance*100)+'%':''),disabled:!q.ready,
+    why:q.langShort&&!q.has&&!q.live&&!q.noDiploma?'Сначала '+lower273(exam):licNotReady295(q),
+    fn:()=>{const before=(s.clock.tasks||[]).length;license295(id,cc,back,backLabel);if((s.clock.tasks||[]).length>before){save();if(back)back();else again();}}},
+   {label:back?backLabel||'Назад':'Закрыть',fn:()=>{if(back)back();}}
   ]);
  }finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 if(prof295On){
- // Новый диплом сам допуск не даёт: после него экзамен (licQuote295). Старые — как в 275.6.
- if(prof295Base.licenseDiplomas2756)licenseDiplomas2756=function(...args){
-  const r=prof295Base.licenseDiplomas2756.apply(this,args);
-  return Array.isArray(r)?r.filter(d=>!(d&&d.v295)):r;
+ // Диплом 295 (со специальностью) в списке «диплом даёт допуск сам» (275.6): при homeDiplomaLicense295 — только тот,
+ // что открывает профессию; иначе — никакой (после него экзамен, licQuote295). Старые и общие дипломы — как в 275.6.
+ if(prof295Base.licenseDiplomas2756)licenseDiplomas2756=function(p,...args){
+  const r=prof295Base.licenseDiplomas2756.call(this,p,...args);
+  return Array.isArray(r)?r.filter(d=>!new295(d)||!!prof295Data.homeDiplomaLicense295&&!!p&&dipOpens295(d,p.id)):r;
  };
  if(prof295Base.licenseQuote2756)licenseQuote2756=function(id,country,...rest){
   try{const q=licQuote295(id,country);if(q)return q;}catch(e){console.error(e);}
@@ -424,7 +489,7 @@ if(prof295On){
   return prof295Base.license16.call(this,id,country,...rest);
  };
  if(prof295Base.licenseMenu2756)licenseMenu2756=function(id,country,back,...rest){
-  try{if(licQuote295(id,country))return licenseMenu295(id,country,back??null);}catch(e){console.error(e);}
+  try{if(licQuote295(id,country))return licenseMenu295(id,country,back??null,back?'Назад к вакансии':null);}catch(e){console.error(e);}
   return prof295Base.licenseMenu2756.call(this,id,country,back,...rest);
  };
 }
@@ -441,7 +506,7 @@ if(prof295On&&prof295Base.jobEligibility16)jobEligibility16=function(v,...rest){
     const li=r.why.indexOf(licenseWhy2756);if(li>=0){r.why.splice(li,1);if(at<0||li<at)at=li;}
     const add=[];
     if(!R.ok)add.push(R.E.course?courseWhy295(p):dipWhy295(p,R.E));
-    else if(R.path==='new'&&R.E.lic&&!path16().licenses.includes(p.id+':'+v.country))add.push(licenseWhy2756);
+    else{const lw=licWhy295(p,v.country,R);if(lw)add.push(lw);}
     if(add.length)r.why.splice(at>=0?Math.min(at,r.why.length):r.why.length,0,...add);
    }
   }
@@ -452,17 +517,17 @@ if(prof295On&&prof295Base.jobNeed273)jobNeed273=function(w,v,p,...rest){
  try{
   const R=p&&v&&s&&route295(p,v.country);
   if(R&&R.path!=='old'&&typeof w==='string'){
-   const back=()=>jobDetails16(v.id);
+   const back=()=>jobDetails16(v.id),backLabel='Назад к вакансии';
    if(w===courseWhy295(p)){
     const q=courseQuote295(p.id,v.country);
     if(q&&q.live)return {text:w,when:'курс идёт, '+answerIn273(taskLeft273(q.live),'закончится')};
-    if(q)return {text:w,short:'сначала нужен курс',fix:{label:'Пройти курс',hint:q.months+' мес. · '+money(q.fee),fn:()=>courseMenu295(p.id,v.country,back)}};
+    if(q)return {text:w,short:'сначала нужен курс',fix:{label:'Пройти курс',hint:q.months+' мес. · '+money(q.fee),fn:()=>courseMenu295(p.id,v.country,back,backLabel)}};
    }
    if(R.path==='new'&&w===dipWhy295(p,R.E))return {text:w,short:'сначала нужен диплом',fix:{label:'Где учиться',hint:levels16[R.E.any||R.E.dip],fn:()=>trainingMenu68(p.id,v.country)}};
-   if(w===licenseWhy2756){
+   if(w===licenseWhy2756||/^После (диплома|курса) — /.test(w)){
     const q=licQuote295(p.id,v.country);
     if(q&&q.live)return {text:w,when:'документы рассматриваются, '+answerIn273(taskLeft273(q.live),'итог')};
-    if(q)return {text:w,short:'сначала нужен допуск',fix:{label:'Подать на допуск',hint:q.months+' мес. · '+money(q.fee),fn:()=>licenseMenu295(p.id,v.country,back)}};
+    if(q)return {text:w,short:'сначала нужен допуск',fix:{label:'Подать на допуск',hint:q.months+' мес. · '+money(q.fee),fn:()=>licenseMenu295(p.id,v.country,back,backLabel)}};
    }
   }
  }catch(e){console.error(e);}
@@ -474,8 +539,8 @@ if(prof295On&&prof295Base.jobDetailData20)jobDetailData20=function(v,...rest){
  try{
   const p=v&&profession16(v.profession),R=p&&s&&route295(p,v.country);
   if(R&&R.path!=='old'&&d&&Array.isArray(d.sections)){
-   const E=R.E,has=path16().licenses.includes(p.id+':'+v.country),cq=E.course?courseQuote295(p.id,v.country):null;
-   const value=R.path==='free'?'не нужно':E.course?'курс «'+specName295(courseSpec295(p))+'» или диплом колледжа':dipWhy295(p,E).replace(/^Обязателен диплом: /,'');
+   const E=R.E,has=path16().licenses.includes(p.id+':'+v.country)||homeLic295(p,v.country,R),cq=E.course?courseQuote295(p.id,v.country):null;
+   const value=R.path==='free'?'не нужно':E.course?courseWhat295(p):dipWhy295(p,E).replace(/^Обязателен диплом: /,'');
    let eduSec=null;
    for(const sec of d.sections)for(const row of sec.rows||[]){
     if(row.label==='Обязательное образование'){row.ok=R.ok;row.value=value;row.help=R.ok?'':E.course?'Курс идёт в любом городе; оформление ниже.':'Нужен диплом этой специальности указанной ступени или выше.';eduSec=sec;}
@@ -485,11 +550,13 @@ if(prof295On&&prof295Base.jobDetailData20)jobDetailData20=function(v,...rest){
     const i=eduSec.rows.findIndex(r=>r.label==='Обязательное образование');
     eduSec.rows.splice(i+1,0,check20('Профессиональный допуск',has,has?'Есть в стране вакансии':'Не оформлен','После диплома или курса — '+lower295(licData295(p.id,v.country).how)+'.'));
    }
+   // Одна кнопка к «Где учиться» — «Где учиться на эту профессию» (careers68); прежняя «Подобрать обязательное
+   // образование» вела в каталог направления, по новым воротам — туда же, куда и она.
    if(Array.isArray(d.actions)){
     d.actions=d.actions.filter(a=>a.label!=='Подобрать обязательное образование');
     if(!R.ok){
-     if(cq&&!cq.done&&!cq.live)d.actions.unshift({label:'Пройти курс · '+cq.name,fn:()=>courseMenu295(p.id,v.country,()=>jobDetails16(v.id))});
-     else if(!E.course)d.actions.unshift({label:'Подобрать обязательное образование',fn:()=>trainingMenu68(p.id,v.country)});
+     if(cq&&!cq.done&&!cq.live)d.actions.unshift({label:'Пройти курс · '+cq.name,fn:()=>courseMenu295(p.id,v.country,()=>jobDetails16(v.id),'Назад к вакансии')});
+     if(!E.course&&!d.actions.some(a=>a.label==='Где учиться на эту профессию'))d.actions.unshift({label:'Где учиться на эту профессию',fn:()=>trainingMenu68(p.id,v.country)});
     }
    }
   }
@@ -510,8 +577,12 @@ if(prof295On&&typeof trainingMenu68==='function'){
    try{
     const what=E.any?levels16[E.any]+' · любое направление':levels16[E.dip]+' · '+needSpecs295(r,E).slice(0,2).map(specName295).join(' или ');
     text=String(text??'').replace(countries[cc].name+' · '+levels16[r.required],countries[cc].name+' · '+what);
+    // Клик по строке программы ставит её специальность этой профессии (черновик карточки) — до открытия карточки.
+    const pick=new Map();
+    for(const q of trainingPrograms68(role,cc))if(q&&q.spec295For)pick.set(q.id,q.spec295For);
+    if(pick.size&&Array.isArray(opts))opts=opts.map(o=>o&&typeof o.fn==='function'?{...o,fn:pickFn295(o.fn,pick)}:o);
     const cq=E.course?courseQuote295(role,cc):null;
-    if(cq&&Array.isArray(opts))opts=[{label:'Курс · '+cq.name,hint:cq.done?'пройден':cq.months+' мес. · '+cq.hours+' ч/нед. · '+money(cq.fee),fn:()=>courseMenu295(role,cc,()=>trainingMenu68(role,cc))},...opts];
+    if(cq&&Array.isArray(opts))opts=[{label:'Курс · '+cq.name,hint:cq.done?'пройден':cq.months+' мес. · '+cq.hours+' ч/нед. · '+money(cq.fee),fn:()=>courseMenu295(role,cc,()=>trainingMenu68(role,cc),'Назад к списку')},...opts];
    }catch(e){console.error(e);}
    return old.call(this,title,text,opts,...more);
   };
@@ -519,8 +590,46 @@ if(prof295On&&typeof trainingMenu68==='function'){
   try{return base.call(this,role,country,...rest);}finally{if(show===tmp)show=old;}
  };
 }
+// Строка «Где учиться» открывает карточку programDetails16(id): на один вызов перехватываем его и ставим черновик.
+function pickFn295(fn,pick){
+ return function(...a){
+  const pd=programDetails16;let used=false;
+  programDetails16=function(id,...r){
+   if(!used){used=true;programDetails16=pd;const sp=pick.get(id);if(sp)draft295[id]=sp;}
+   return pd.call(this,id,...r);
+  };
+  try{return fn.apply(this,a);}finally{if(!used)programDetails16=pd;}
+ };
+}
+// Окно вакансии: «Оформить профессиональный допуск» (trajectory-ui16) — серая с причиной, если допуск оформить нельзя
+// (нет диплома или курса, уже есть, рассматривается), иначе открывает окно допуска с ценой и сроком.
+if(prof295On&&typeof jobDetails16==='function'){
+ const base=jobDetails16;
+ jobDetails16=function(id,application=false,...rest){
+  const old=show;
+  const tmp=function(title,text,opts,...more){
+   show=old;
+   try{
+    const x=path16(),v=x.vacancies.find(v=>v.id===id);
+    const i=Array.isArray(opts)?opts.findIndex(o=>o&&o.label==='Оформить профессиональный допуск'):-1;
+    if(v&&i>=0){
+     const q=licenseQuote2756(v.profession,v.country);
+     if(q){
+      const why=q.v295?licNotReady295(q):q.has?'Допуск уже есть':q.live?'Документы уже рассматриваются':q.noDiploma?'Сначала нужен диплом':'';
+      const off=q.has||q.live||q.noDiploma;
+      opts=[...opts];
+      opts[i]={...opts[i],disabled:off,why:off?why:'',fn:()=>licenseMenu2756(v.profession,v.country,()=>jobDetails16(id,application))};
+     }
+    }
+   }catch(e){console.error(e);}
+   return old.call(this,title,text,opts,...more);
+  };
+  show=tmp;
+  try{return base.call(this,id,application,...rest);}finally{if(show===tmp)show=old;}
+ };
+}
 // Специальность нового диплома — своя (мягкие ворота 290 сверяют её у музейного педагога).
 if(prof295On&&typeof diplomaSpecialty290==='function'){
  const base=diplomaSpecialty290;
- diplomaSpecialty290=function(d,...rest){return d&&d.v295?d.spec295||null:base.call(this,d,...rest);};
+ diplomaSpecialty290=function(d,...rest){return new295(d)?d.spec295||null:base.call(this,d,...rest);};
 }

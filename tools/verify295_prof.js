@@ -145,11 +145,19 @@ function helpers() {
       const snap = await G.snapshot(o.pg, true, true);
       const before = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/prof290/gates-before.json'), 'utf8'));
       const oldHeroes = { ...snap, heroes: Object.fromEntries(Object.entries(snap.heroes).filter(([k]) => !/^(v295|course):/.test(k))) };
-      const d = G.diff(before, oldHeroes), loosen = new Set(['mechanic16', 'cook16', 'baker', 'civil']);
+      const homeLic = await o.pg.evaluate(() => !!prof295Data.homeDiplomaLicense295);
+      // при homeDiplomaLicense295 старый диплом колледжа своей страны даёт медсестре допуск сам (колледж — путь в ru us jp de)
+      const d = G.diff(before, oldHeroes), loosen = new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(homeLic ? ['nurse'] : [])]);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
       const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0])).map(x => k + ':' + x));
       check(!closed.length, 'старые дипломы и без диплома: по сравнению с docs/prof290/gates-before.json ни одна профессия не закрылась ни в одной стране', closed.slice(0, 4));
-      check(!other.length, 'открылись только смягчения 295: автомеханик, повар, пекарь с улицы (где так по стране), госслужба — бакалавр любого направления', other.slice(0, 6));
+      check(!other.length, 'открылись только смягчения 295: автомеханик, повар, пекарь с улицы (где так по стране), госслужба — бакалавр любого направления' + (homeLic ? ', медсестра колледжа своей страны (ru us jp de)' : ''), other.slice(0, 6));
+      if (homeLic) check(other.length === 0 && Object.entries(d).some(([, v]) => v.opened.some(x => /^nurse\/(ru|us|jp|de)$/.test(x))) && Object.entries(d).every(([, v]) => v.opened.filter(x => /^nurse\//.test(x)).every(x => /^nurse\/(ru|us|jp|de)$/.test(x))), 'медсестра со старым дипломом колледжа — только в России, США, Японии, Германии');
+      // диплом 295 без специальности (общая программа без выбора) = общий диплом направления: ничего не закрылось
+      const gen = Object.entries(snap.heroes).filter(([k]) => k.startsWith('v295gen:'));
+      const genDiff = G.diff({ ...before, heroes: Object.fromEntries(gen.map(([k]) => [k, before.heroes[k.slice(8)]]).filter(([, h]) => h)) }, { ...snap, heroes: Object.fromEntries(gen) });
+      const genClosed = Object.entries(genDiff).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
+      check(gen.length >= 40 && !genClosed.length, 'диплом 295 без специальности (общая программа без выбора) открывает всё, что общий диплом направления до 295 (' + gen.length + ' героев)', genClosed.slice(0, 4));
       const open = (hero, id) => { const h = snap.heroes[hero]; return h ? (h.all.includes(id) ? 25 : (h.some[id] || []).length) : -1; };
       const someOf = (hero, id) => (snap.heroes[hero]?.some[id] || []).slice().sort().join(',');
       check(open('trade|vocational', 'welder') === 25 && open('trade|vocational', 'electrician16') === 25 && open('trade|vocational', 'technician') === 25, 'старый диплом колледжа «Ремёсла» — сварщик, электромонтажник, техник везде (как было)');
@@ -208,7 +216,7 @@ function helpers() {
       }
       check(r.app && r.app.v === 1 && r.app.spec === 'welding', 'заявка: v295 и специальность «Сварочное производство» при прежнем id программы', r.app);
       check(r.study && r.dip && r.dip.v === 1 && r.dip.spec === 'welding' && /Сварочное производство/.test(r.dip.title), 'учёба → диплом 295 «… · Сварочное производство»', r.dip);
-      check(r.whyWelder.length === 1 && r.whyWelder[0] === 'Нужен профессиональный допуск в стране вакансии', 'со своим дипломом сварщик — только допуск (аттестация)', r.whyWelder);
+      check(r.whyWelder.length === 1 && r.whyWelder[0] === 'После диплома — аттестация сварщика', 'со своим дипломом сварщик — только допуск: «После диплома — аттестация сварщика»', r.whyWelder);
       check(r.whyElec.some(w => /Электромонтаж/.test(w)) && r.whyTech.some(w => /Обязателен диплом/.test(w)), 'электромонтажник и техник — нужен диплом своей специальности', [r.whyElec, r.whyTech]);
       // окно допуска: числа = списание
       const L = await o.pg.evaluate(() => {
@@ -262,11 +270,11 @@ function helpers() {
         out.nan = __nan();
         return out;
       });
-      check(r.why0 && r.why0[0] === 'Нужен курс «Сварочное производство» или диплом колледжа', 'без диплома: сварщику нужен курс или диплом колледжа', r.why0);
+      check(r.why0 && r.why0[0] === 'Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»', 'без диплома: «Нужен курс «Сварочное производство» или диплом колледжа «Сварочное производство»»', r.why0);
       check(/Курс · Сварочное производство/.test(r.train || '') && r.trainDup === 0 && r.trainLv === 'vocational', '«Где учиться»: курс первой строкой, одна программа на заведение, медсестра в России — колледж', [r.train && r.train.slice(0, 200), r.trainDup, r.trainLv]);
       check(r.q && /Сварочное производство/.test(r.modal) && r.clicked && Math.abs(r.paid - r.q.fee) < 0.01 && r.t && r.t.months === r.q.months && r.t.hours === r.q.hours, 'окно курса: числа = списание, дело в расписании', r);
       check(r.done && r.log.length === 1 && /Сварщик/.test(r.log[0]), 'курс пройден в другом городе: «Курс пройден», профессия открыта', [r.done, r.log]);
-      check(r.why1 && r.why1.length === 1 && r.why1[0] === 'Нужен профессиональный допуск в стране вакансии', 'после курса сварщику — аттестация', r.why1);
+      check(r.why1 && r.why1.length === 1 && r.why1[0] === 'После курса — аттестация сварщика', 'после курса сварщику — «После курса — аттестация сварщика»', r.why1);
       check(r.nan && !r.nan.length, 'без NaN', r.nan);
     }
 
@@ -278,9 +286,33 @@ function helpers() {
         const x = path16();
         x.diplomas = [{ id: 'd-law', field: 'law', level: 'master', v295: 1, spec295: 'law', country: 'jp', title: 'Магистратура · Юриспруденция', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
         x.licenses = [];
-        const q = licenseQuote2756('lawyer', 'jp'); out.jp = q && { ch: q.chance, retry: q.retry, how: q.how };
+        const D = typeof prof295Data !== 'undefined' ? prof295Data : {}, H = D.homeDiplomaLicense295;
+        // homeDiplomaLicense295 = true: диплом своей страны даёт допуск сам (275.6)
+        D.homeDiplomaLicense295 = true;
+        out.whyLawOn = __why('lawyer'); out.licOn = x.licenses.slice();
+        const qa = licenseQuote2756('lawyer', 'jp'); out.qOn = qa && { has: qa.has, own: !!qa.own };
+        licenseMenu2756('lawyer', 'jp'); out.menuOn = __modal(); __close();
+        out.whyElecOn = (x.diplomas = [{ id: 'd-w0', field: 'trade', level: 'vocational', v295: 1, spec295: 'welding', country: 'jp', title: 'Проф. · Сварочное производство', university: 'Проверка', year: s.year }], x.licenses = [], __why('electrician16'));
+        out.licElecOn = x.licenses.slice();
+        out.whyWeldOn = __why('welder');
+        // = false: после диплома — экзамен по стране, причина называет его
+        x.diplomas = [{ id: 'd-law', field: 'law', level: 'master', v295: 1, spec295: 'law', country: 'jp', title: 'Магистратура · Юриспруденция', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
+        x.licenses = []; D.homeDiplomaLicense295 = false;
+        const q = licenseQuote2756('lawyer', 'jp'); out.jp = q && { ch: q.chance, retry: q.retry, how: q.how, has: q.has };
         const m = licenseQuote2756('lawyer', 'mx'); out.mx = m && { ch: m.chance, months: m.months };
-        out.whyLaw = __why('lawyer');
+        out.whyLaw = __why('lawyer'); out.licOff = x.licenses.slice();
+        { const v = __vac('lawyer', 'jp'), n = jobNeed273(out.whyLaw[0], v, profession16('lawyer')); out.needOff = n && { text: n.text, fix: n.fix && n.fix.label }; }
+        // диплом другой страны — прежняя строка 275.6 при любом значении
+        x.diplomas[0].country = 'us'; out.whyForeign = __why('lawyer');
+        D.homeDiplomaLicense295 = true; out.whyForeignOn = __why('lawyer');
+        x.diplomas[0].country = 'jp'; x.licenses = [];
+        // Мексика: регистрация без экзамена, текст без «Отказывают редко»
+        x.diplomas = [{ id: 'd-mx', field: 'law', level: 'master', v295: 1, spec295: 'law', country: 'us', title: 'Магистратура · Юриспруденция', university: 'Проверка', year: s.year }];
+        licenseMenu2756('lawyer', 'mx'); out.mxText = __modal(); __close();
+        out.mxDoc = typeof licData295 === 'function' ? licData295('doctor', 'mx').how : '';
+        D.homeDiplomaLicense295 = H;
+        x.diplomas = [{ id: 'd-law', field: 'law', level: 'master', v295: 1, spec295: 'law', country: 'jp', title: 'Магистратура · Юриспруденция', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
+        x.licenses = [];
         // старый диплом той же ступени: допуск сам (275.6), экзамена нет
         x.diplomas = [{ id: 'd-old', field: 'law', level: 'master', country: 'jp', title: 'Магистратура · Право', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
         x.licenses = [];
@@ -298,7 +330,12 @@ function helpers() {
         return out;
       });
       check(r.jp && r.jp.ch === 0.4 && r.jp.retry === 12 && r.mx && r.mx.ch === 1, 'адвокат: в Японии экзамен сдают около 40%, попытка раз в год; в Мексике — регистрация без экзамена', [r.jp, r.mx]);
-      check(r.whyLaw && r.whyLaw.length === 1 && r.whyLaw[0] === 'Нужен профессиональный допуск в стране вакансии', 'новый диплом своей страны: допуск — экзамен, сам не даётся', r.whyLaw);
+      check(r.whyLawOn && !r.whyLawOn.length && r.licOn.includes('lawyer:jp') && r.qOn && r.qOn.has && r.qOn.own && /допуск он даёт сам/.test(r.menuOn), 'homeDiplomaLicense295 = true: новый диплом своей страны даёт допуск сам, как в 275.6 (окно: «допуск он даёт сам»)', [r.whyLawOn, r.licOn, r.qOn, (r.menuOn || '').slice(0, 160)]);
+      check(r.whyElecOn && r.whyElecOn.some(w => /Электромонтаж/.test(w)) && !r.licElecOn.includes('electrician16:jp') && r.whyWeldOn.length === 1 && r.whyWeldOn[0] === 'После диплома — аттестация сварщика', '= true: диплом не той специальности допуска не даёт; новый допуск (сварщик) — экзамен и при true', [r.whyElecOn, r.licElecOn, r.whyWeldOn]);
+      check(r.whyLaw && r.whyLaw.length === 1 && r.whyLaw[0] === 'После диплома — экзамен на статус адвоката' && !r.licOff.length && r.jp && !r.jp.has, 'homeDiplomaLicense295 = false: после своего диплома — «После диплома — экзамен на статус адвоката», сам допуск не даётся', [r.whyLaw, r.licOff]);
+      check(r.needOff && r.needOff.fix === 'Подать на допуск', '= false: в вакансии кнопка «Подать на допуск»', r.needOff);
+      check(r.whyForeign && r.whyForeign[0] === 'Нужен профессиональный допуск в стране вакансии' && r.whyForeignOn[0] === 'Нужен профессиональный допуск в стране вакансии', 'диплом другой страны — прежняя строка 275.6 при любом значении', [r.whyForeign, r.whyForeignOn]);
+      check(r.mxText && /регистрация диплома без экзамена/.test(r.mxText) && !/Отказывают редко/.test(r.mxText) && /язык — испанский/.test(r.mxText) && !/шанс 100/.test(r.mxText) && !/обязательной службы/.test(r.mxDoc), 'Мексика: регистрация без экзамена — без «Отказывают редко» и шанса, язык — отдельно; врач — без «года службы» при сроке 2 мес.', [(r.mxText || '').slice(0, 400), r.mxDoc]);
       check(r.oldWhy && !r.oldWhy.length && r.oldQ && !r.oldQ.v295, 'старый диплом: допуск в стране диплома сам, как в 275.6', [r.oldWhy, r.oldQ]);
       check(r.oldWeld && !r.oldWeld.length && !r.oldTeach.length && !r.oldMech.length, 'старый общий диплом: сварщик без аттестации, учитель, автомеханик — как было', [r.oldWeld, r.oldTeach, r.oldMech]);
       check(r.need && /Электромонтаж/.test(r.need.text) && r.need.fix === 'Где учиться', 'новый диплом не той специальности: «Обязателен диплом: … · Электромонтаж», кнопка «Где учиться»', r.need);
@@ -320,7 +357,7 @@ function helpers() {
         const d = x.diplomas.find(q => q.program46 === p.id); out.oldDip = d && { v: !!d.v295, title: d.title };
         out.oldWhy = [__why('welder'), __why('electrician16')];
         // сохранение 295: заявка и учёба со специальностью, диплом 295, курс и экзамен в расписании
-        x.diplomas = [{ id: 'd-v', field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', program46: null, country: 'ru', title: 'Бакалавриат · Лечебное дело', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
+        x.diplomas = [{ id: 'd-v', field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', program46: null, country: 'de', title: 'Бакалавриат · Лечебное дело', university: 'Проверка', year: s.year, grade: 80, quality: 80, employment: 80 }];
         const q2 = programs16.find(q => q.country === 'ru' && q.field === 'trade' && q.level === 'vocational' && specChoices295(q).includes('welding') && q.id !== p.id) || p;
         draft295[q2.id] = 'welding'; __city(q2.city);
         apply16(q2.id); const a = x.applications.find(q => q.program === q2.id && q.v295);
@@ -349,6 +386,113 @@ function helpers() {
       const again = await S.pg.evaluate(() => ({ nan: __nan(), app: (path16().applications || []).filter(a => a.v295).length }));
       check(!again.nan.length && !S.errors.length, 'и снова на 295 — без ошибок', [again, S.errors.slice(0, 3)]);
       await S.ctx.close();
+    }
+
+    // ---------- 8. После проверки 295: «Где учиться», общая программа, закреплённая учёба, подписи «Назад», вакансия ----------
+    if (!BASE) {
+      await born(o.pg, 'nl', 2956);
+      const r = await o.pg.evaluate(() => {
+        const out = {}; __adult(); s.age = 19; __free();
+        const x = path16(), esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // 1. одна программа в списках двух профессий с разными специальностями: выбор — по клику, а не по первому показу
+        let hit = null;
+        for (const cc of ['nl', 'rs', 'ru', 'de']) for (const [a, b] of [['nurse', 'careworker'], ['kindergarten', 'teacher'], ['welder', 'electrician16']]) {
+          if (hit) break;
+          const ea = entry295(a, cc), eb = entry295(b, cc); if (!ea || !eb || !ea.dip || !eb.dip) continue;
+          const la = trainingPrograms68(a, cc), lb = trainingPrograms68(b, cc);
+          for (const q of lb) { const z = la.find(w => w.id === q.id); if (z && z.spec295For && q.spec295For && z.spec295For !== q.spec295For) { hit = { cc, a, b, id: q.id, sa: z.spec295For, sb: q.spec295For }; break; } }
+        }
+        out.hit = hit;
+        if (hit) {
+          for (const k of Object.keys(draft295)) delete draft295[k];
+          const uni = uni16(prog16(hit.id)).name.split(' · ')[0];
+          trainingMenu68(hit.a, hit.cc); out.listA = __modal(); out.draftShown = draft295[hit.id] || null;
+          out.clickA = __click(new RegExp(esc(uni))); out.draftA = draft295[hit.id]; out.cardA = __modal(); __close();
+          trainingMenu68(hit.b, hit.cc); out.listB = __modal(); out.draftB0 = draft295[hit.id];
+          out.clickB = __click(new RegExp(esc(uni))); out.draftB = draft295[hit.id]; out.cardB = __modal(); __close();
+          s.country = hit.cc; s.citizenship = hit.cc; s.citizenships = [hit.cc]; __city(prog16(hit.id).city);
+          apply16(hit.id); const ap = x.applications.find(q => q.program === hit.id); out.appSpec = ap && ap.spec295;
+          out.nameA = specName295(hit.sa); out.nameB = specName295(hit.sb);
+          x.applications = x.applications.filter(q => q.program !== hit.id);
+          s.country = 'nl'; s.citizenship = 'nl'; s.citizenships = ['nl'];
+        }
+        // 3. общая программа без специальностей: обычная заявка (общий диплом направления), строка «общая программа»
+        const g = programs16.find(q => q.country === 'nl' && q.field === 'trade' && q.level === 'vocational' && generic295(q) && !specChoices295(q).length && !q.retired2791);
+        out.gen = g && g.id;
+        if (g) {
+          programDetails16(g.id); out.genCard = __modal(); out.genOpts = [...document.querySelectorAll('#modal button')].some(b => /^Специальность · /.test(b.textContent.trim())); __close();
+          __city(g.city); apply16(g.id); const ap = x.applications.find(q => q.program === g.id); out.genApp = ap && { v: ap.v295 || 0, spec: ap.spec295 || null };
+          x.applications = x.applications.filter(q => q.program !== g.id);
+          const keep = x.diplomas;
+          x.diplomas = [{ id: 'd-g', field: 'trade', level: 'vocational', v295: 1, spec295: null, program46: g.id, country: 'nl', title: 'Проф. · Ремёсла', university: 'Проверка', year: s.year }];
+          out.genWhy = Object.fromEntries(['welder', 'electrician16', 'technician', 'tailor', 'mechanic16'].map(id => [id, __why(id)]));
+          x.diplomas = keep;
+        }
+        // 5. заявка до 295 (без v295) и заявка 295 на общей программе с выбором: специальность закреплена, выбора нет
+        const c = programs16.find(q => q.country === 'nl' && generic295(q) && specChoices295(q).length > 1 && !q.retired2791);
+        out.choice = c && c.id;
+        if (c) {
+          x.applications.push({ id: 'app-old-c', program: c.id, status: 'submitted', probability: .5, roll: 0, submitted: s.clock.ticks, scholarship: null });
+          programDetails16(c.id); out.oldCard = __modal(); out.oldOpts = [...document.querySelectorAll('#modal button')].some(b => /^Специальность · /.test(b.textContent.trim())); __close();
+          out.oldName = programName26(c);
+          const dd = programDetailData20(c); out.oldDetail = JSON.stringify((dd.sections || []).find(q => q.title === 'Специальность') || null);
+          const sp = specChoices295(c).find(id => id !== baseSpec290[c.field]) || specChoices295(c)[1];
+          x.applications = x.applications.filter(q => q.id !== 'app-old-c');
+          x.applications.push({ id: 'app-new-c', program: c.id, status: 'offered', v295: 1, spec295: sp, probability: .5, roll: 0, submitted: s.clock.ticks, scholarship: null });
+          programDetails16(c.id); out.newCard = __modal(); out.newOpts = [...document.querySelectorAll('#modal button')].some(b => /^Специальность · /.test(b.textContent.trim())); __close();
+          out.newSpec = specName295(sp);
+          x.applications = x.applications.filter(q => q.id !== 'app-new-c');
+        }
+        // 7. подпись «Назад» в окне курса — по тому, откуда открыто
+        const back = re => { const b = [...document.querySelectorAll('#modal button')].map(b => b.textContent.replace(/\s+/g, ' ').trim()); return b.find(t => re.test(t)) || null; };
+        courseMenu295('welder', 'nl'); out.b0 = back(/^(Закрыть|Назад)/); __close();
+        trainingMenu68('welder', 'nl'); __click(/^Курс · /); out.b1 = back(/^(Закрыть|Назад)/); __close();
+        const vw = __vac('welder', 'nl'); x.vacancies.push(vw);
+        const n1 = jobNeed273(__why('welder')[0], vw, profession16('welder')); if (n1 && n1.fix) n1.fix.fn(); out.b2 = back(/^(Закрыть|Назад)/); __close();
+        // 10. вакансия: одна кнопка к «Где учиться»; «Оформить профессиональный допуск» без диплома — серая с причиной
+        const vd = __vac('doctor', 'nl'); x.vacancies.push(vd);
+        const det = jobDetailData20(vd); out.acts = (det.actions || []).map(a => a.label);
+        jobDetails16(vd.id);
+        const lb = [...document.querySelectorAll('#modal button')].find(b => /Оформить профессиональный допуск/.test(b.textContent));
+        out.licBtn = lb && { off: lb.disabled || lb.getAttribute('aria-disabled') === 'true', text: lb.textContent.replace(/\s+/g, ' ').trim() };
+        __close();
+        // 10. подача на допуск — через «Неделя не сходится» (госслужба 6 мес. по 6 ч)
+        x.diplomas = [{ id: 'd-c', field: 'law', level: 'bachelor', v295: 1, spec295: 'law', country: 'jp', title: 'Бакалавриат · Юриспруденция', university: 'Проверка', year: s.year }];
+        s.country = 'jp'; s.citizenship = 'jp'; s.citizenships = ['jp']; __city(cities.jp[0]);
+        const g0 = gate276; let seen = null;
+        gate276 = item => { seen = item; return false; };
+        const n = s.clock.tasks.length, cash = s.cash;
+        try { license16('civil', 'jp'); } finally { gate276 = g0; }
+        out.gate = seen && { label: seen.label, hours: seen.hours, added: s.clock.tasks.length - n, paid: cash - s.cash };
+        if (seen) { seen.go(); out.afterGo = s.clock.tasks.slice(n).map(t => t.kind + ':' + t.hours + ':' + t.duration); }
+        return out;
+      });
+      check(r.hit && r.draftShown === null && r.clickA && r.draftA === r.hit.sa && r.cardA.includes(r.nameA) && r.listB.includes(r.nameB) && r.clickB && r.draftB === r.hit.sb && r.cardB.includes(r.nameB) && r.appSpec === r.hit.sb,
+        '«Где учиться»: строка подписана специальностью своей профессии, выбор — по клику: после «' + (r.hit ? r.hit.a + '» в «' + r.hit.b + '» (' + r.hit.cc + ')' : '') + ' заявка уходит со специальностью второй', { hit: r.hit, draftShown: r.draftShown, clickA: r.clickA, draftA: r.draftA, cardA: r.cardA && r.cardA.includes(r.nameA), listB: r.listB && r.listB.includes(r.nameB), clickB: r.clickB, draftB: r.draftB, cardB: r.cardB && r.cardB.includes(r.nameB), appSpec: r.appSpec });
+      check(r.gen && /общая программа — диплом направления/.test(r.genCard) && !r.genOpts && r.genApp && !r.genApp.v, 'общая программа без специальностей: «Специальность — общая программа — диплом направления», заявка без v295', [r.gen, (r.genCard || '').slice(0, 300), r.genApp]);
+      check(r.genWhy && Object.values(r.genWhy).every(w => !w.length), 'диплом 295 без специальности открывает то же, что общий диплом: сварщик, электромонтажник, техник, портной, автомеханик', r.genWhy);
+      check(r.choice && !r.oldOpts && /общий диплом направления/.test(r.oldCard) && /общий диплом направления/.test(r.oldDetail) && !r.newOpts && r.newCard.includes(r.newSpec), 'заявка до 295: «общий диплом направления», без выбора; заявка 295 — своя специальность, без выбора', [r.oldOpts, r.newOpts, r.oldDetail]);
+      check(r.b0 === 'Закрыть' && r.b1 === 'Назад к списку' && r.b2 === 'Назад к вакансии', 'окно «Курс»: «Закрыть» / «Назад к списку» из «Где учиться» / «Назад к вакансии»', [r.b0, r.b1, r.b2]);
+      check(r.acts && !(r.acts.includes('Подобрать обязательное образование') && r.acts.includes('Где учиться на эту профессию')) && r.acts.includes('Где учиться на эту профессию'), 'вакансия: одна кнопка к «Где учиться»', r.acts);
+      check(r.licBtn && r.licBtn.off, '«Оформить профессиональный допуск» без диплома — серая', r.licBtn);
+      check(r.gate && r.gate.hours === 6 && r.gate.added === 0 && r.gate.paid === 0 && r.afterGo && r.afterGo.length === 1 && /^pathLicense:6:6$/.test(r.afterGo[0]), 'допуск на госслужбу (6 мес. по 6 ч) — через «Неделя не сходится»: до согласия ничего не списано', [r.gate, r.afterGo]);
+    }
+    // ---------- 9. Телефон 360×740: подпись «Специальность» не наезжает на значение ----------
+    if (!BASE) {
+      const P = await openGame(browser, { seed: 2957 });
+      await P.pg.setViewportSize({ width: 360, height: 740 });
+      await born(P.pg, 'ru', 2957);
+      const m = await P.pg.evaluate(() => {
+        __adult(); s.age = 19;
+        const p = programs16.find(q => q.country === 'ru' && q.field === 'trade' && q.level === 'vocational' && specChoices295(q).length > 2);
+        programDetails16(p.id);
+        const rows = [...document.querySelectorAll('#modal .row273')].filter(r => /Специаль/.test(r.textContent));
+        return rows.map(r => { const dt = r.querySelector('dt'), dd = r.querySelector('dd'), a = dt.getBoundingClientRect(), b = dd.getBoundingClientRect(); return { over: dt.scrollWidth > dt.clientWidth + 1, overlap: getComputedStyle(r).display === 'grid' && a.right > b.left + 1, dt: dt.textContent, w: [Math.round(a.width), dt.scrollWidth] }; });
+      });
+      if (process.env.SHOTS) await P.pg.screenshot({ path: path.join(process.env.SHOTS, 'verify295-card360.png') });
+      check(m.length >= 1 && m.every(x => !x.over && !x.overlap), 'телефон 360×740: «Специальность» в карточке программы помещается в колонку подписи', m);
+      check(!P.errors.length, 'телефон: без ошибок', P.errors.slice(0, 3));
+      await P.ctx.close();
     }
 
     // ---------- 7. Длинный ход: год жизни, ошибки ----------

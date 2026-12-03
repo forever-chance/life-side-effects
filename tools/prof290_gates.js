@@ -79,6 +79,9 @@ function snapshotInPage(withSpecs, withV295) {
     const L = { C: 'vocational', B: 'bachelor', M: 'master', P: 'phd' };
     for (const [id, sp] of Object.entries(prof290Data.specs)) { if (!graduates290(id).length) continue; for (const ch of String(sp.l || '')) if (L[ch]) heroes.push(['v295:' + id + '|' + L[ch], { field: sp.f, level: L[ch], v295: 1, spec295: id }]); }
     for (const id of profs) { const p = profession16(id); if (p && p.required && Object.keys(countries).some(cc => typeof entry295 === 'function' && entry295(id, cc)?.course)) heroes.push(['course:' + id, null, id]); }
+    // После проверки 295: диплом 295 без специальности (общая программа, где выбора нет; так писались заявки до
+    // проверки) — общий диплом направления: v295gen:<направление>|<ступень> сравнивается с героем <направление>|<ступень>.
+    for (const f of fields) for (const l of levels) if (l !== 'certificate') heroes.push(['v295gen:' + f + '|' + l, { field: f, level: l, v295: 1, spec295: null }]);
   }
   const out = { countries: ccs, professions: profs, heroes: {} };
   try {
@@ -97,7 +100,7 @@ function snapshotInPage(withSpecs, withV295) {
         for (const id of profs) {
           const v = { id: 'gate290-' + id, profession: id, title: id, country: cc, city, area: 'center', format: 'near', language: lang, allowedCountries: [cc], salary: 1, expires: s.clock.ticks + 6 };
           let r; try { r = jobEligibility16(v); } catch (e) { r = { why: ['ошибка: ' + e.message] }; }
-          const why = fresh && typeof licenseWhy2756 !== 'undefined' ? r.why.filter(w => w !== licenseWhy2756) : r.why;
+          const why = fresh && typeof licenseWhy2756 !== 'undefined' ? r.why.filter(w => w !== licenseWhy2756 && !/^После (диплома|курса) — /.test(w)) : r.why;
           if (!why.length) open.get(id).push(cc);
         }
       }

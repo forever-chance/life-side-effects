@@ -17,6 +17,8 @@ def build():
     with open(SRC, encoding='utf-8') as f:
         d = json.load(f)
     errors = []
+    if not isinstance(d.get('homeDiplomaLicense295'), bool):
+        errors.append('homeDiplomaLicense295: нужно true или false')
     for k, e in d['entry'].items():
         if e.get('dip') not in (None, 'vocational', 'bachelor', 'master'):
             errors.append('entry ' + k + ': ступень ' + str(e.get('dip')))
@@ -34,7 +36,7 @@ def build():
                 errors.append('license ' + pid + '/' + cc + ': уверенность')
     if errors:
         raise SystemExit('ошибки источника:\n' + '\n'.join(errors))
-    data = {k: d[k] for k in ['version', 'entry', 'masterSteps', 'anyField', 'skip', 'levelLetters', 'course', 'license']}
+    data = {k: d[k] for k in ['version', 'homeDiplomaLicense295', 'entry', 'masterSteps', 'anyField', 'skip', 'levelLetters', 'course', 'license']}
     body = json.dumps(data, ensure_ascii=False, separators=(',', ':'), sort_keys=False)
     return ("'use strict';\n"
             "// Сборка 295 «Профессии, шаг 2 — допуск»: данные. Собирает tools/prof295_build.py из docs/prof295/rules.json — руками не править.\n"

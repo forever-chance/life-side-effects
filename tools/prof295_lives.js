@@ -42,7 +42,7 @@ function policy(i) {
       for (const v of x.vacancies.slice()) {
         const why = jobEligibility16(v).why;
         if (!why.length) { if (live() < 2) quiet(() => applyJob16(v.id)); continue; }
-        if (why.length === 1 && /допуск/.test(why[0])) quiet(() => license16(v.profession, v.country));
+        if (why.length === 1 && /допуск|^После (диплома|курса) — /.test(why[0])) quiet(() => license16(v.profession, v.country));
         if (why.length === 1 && /^Нужен курс/.test(why[0]) && typeof startCourse295 === 'function') quiet(() => startCourse295(v.profession, v.country));
       }
     }
