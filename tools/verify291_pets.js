@@ -88,7 +88,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       const d = order.indexOf('pets291-data.js'), p = order.indexOf('pets291.js'), b = order.indexOf('bootstrap61.js');
       check(w > tw && w < g, '0. pets291-win.js — после traits2772-win.js, до gate277b.js', [tw, w, g]);
       check(d > order.indexOf('twins287.js') && p === d + 1 && p < b && order.slice(p + 1, b).length === 0, '0. pets291-data.js и pets291.js — последними перед bootstrap61.js', order.slice(-5));
-      check(/pets291\.js\?v=291/.test(INDEX_RAW) && /pets291-data\.js\?v=291/.test(INDEX_RAW) && /pets291-win\.js\?v=291/.test(INDEX_RAW) && /director277-data\.js\?v=291/.test(INDEX_RAW), '0. ?v=291 у новых файлов и director277-data.js');
+      check(/pets291\.js\?v=291/.test(INDEX_RAW) && /pets291-data\.js\?v=291/.test(INDEX_RAW) && /pets291-win\.js\?v=291/.test(INDEX_RAW) && /director277-data\.js\?v=29[1-9]/ /* batch2: ?v поднимается при слиянии */.test(INDEX_RAW), '0. ?v=291 у новых файлов и director277-data.js');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['pets291.js', 'pets291-data.js', 'pets291-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту, без \\n');
       check(/'life-offline-29[1-9][.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-291');
