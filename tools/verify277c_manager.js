@@ -97,7 +97,7 @@ async function born(pg, country = 'nl') {
     check(!BASE && order.every(i => i > 0) && order.every((x, i) => !i || order[i - 1] < x), 'manager277c.js — после director277-data.js, перед director277.js (режиссёр оборачивает manager277c)', order);
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
     check(!BASE && assets.includes('"manager277c.js"') && !/\s/.test(assets.trim()), 'manager277c.js — в offline-assets.json (одна строка без пробелов)');
-    check(/'life-offline-(277c|275\.(3\d|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш не старше 277c"); /* 275.30: при слиянии кэш поднимается */
+    check(/'life-offline-(277c|275\.(3\d|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*|29\d[.\da-z]*)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш не старше 277c"); /* 275.30: при слиянии кэш поднимается */
     const code = fs.existsSync(path.join(ROOT, 'manager277c.js')) ? fs.readFileSync(path.join(ROOT, 'manager277c.js'), 'utf8') : '';
     check(!BASE && code && !/\(\?<[=!]/.test(code), 'manager277c.js без lookbehind');
   }
