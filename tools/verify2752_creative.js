@@ -33,6 +33,7 @@ const MALE_ROLES = ['Сима Попович', 'Чеда Урошевич', 'И�
 
 async function page(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);

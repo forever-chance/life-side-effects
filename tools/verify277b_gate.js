@@ -482,6 +482,7 @@ async function helpers(pg) {
   // ---------- 11. Обновление страницы с отложенными событиями ----------
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
     const { pg, errors } = await page(browser, { ctx });
     await born(pg, 'ru', '18');
     const before = await pg.evaluate(() => {
@@ -508,6 +509,7 @@ async function helpers(pg) {
   // ---------- 12. Старое сохранение с очередью всех видов ----------
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
     const { pg, errors } = await page(browser, { ctx, seed: 2771 });
     await born(pg, 'de', '18');
     const q0 = await pg.evaluate(() => {

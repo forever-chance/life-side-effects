@@ -19,6 +19,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
 
 async function page(browser, { seed = 27536, country = 'de', age = '18', gender = 'f', viewport = { width: 390, height: 844 } } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

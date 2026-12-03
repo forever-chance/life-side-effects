@@ -46,6 +46,7 @@ const EXPECT = {
 // state.old — какие файлы вузов раздавать; можно сменить до pg.reload() (обновление игры при открытом персонаже).
 async function open(browser, { old = false, raw = null, seed = 27911, country = 'ca', age = '18' } = {}) {
   const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   const state = { old: old || BASE };
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

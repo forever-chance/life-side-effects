@@ -13,6 +13,7 @@ const SKIP = new Set(process.env.BASE === '1' ? ['jobs270.js'] : []);
 
 async function page(browser, cfg) {
   const ctx = await browser.newContext();
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

@@ -21,6 +21,7 @@ function baseFiles() {
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   const alt = BASE ? baseFiles() : null;
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

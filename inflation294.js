@@ -64,11 +64,12 @@ function z294(key){
  const a=u294(key+'|a'),b=u294(key+'|b'),z=Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*b);
  return Math.max(-2.5,Math.min(2.5,fin294(z)));
 }
-// Зерно — из того, кто вы (страна, имя, пол, год и месяц рождения): не Date.now и не visualSeed33, чтобы перезагрузка и
-// продолжение жизни (оно переносит s.inf294 целиком) давали тот же сценарий.
+// Зерно — из того, кто вы (страна, личное имя, пол, год и месяц рождения): не Date.now и не visualSeed33, чтобы перезагрузка
+// и продолжение жизни (оно переносит s.inf294 целиком) давали тот же сценарий. Фамилии нет: её уточняют имена 271 по
+// происхождению родителей, а происхождение берётся из visualHash49 (Date.now) — зерно поплыло бы между запусками.
 function seed294(){
  if(!s)return '294';
- const id=[s.birthCountry||s.country,s.name,s.surname||'',s.gender,s.birthYear??((s.year||0)-(s.age||0)),s.birthMonth??''].join('|');
+ const id=[s.birthCountry||s.country,s.name,s.gender,s.birthYear??((s.year||0)-(s.age||0)),s.birthMonth??''].join('|');
  return String((u294('inf294|'+id)*4294967296)>>>0);
 }
 
@@ -436,14 +437,17 @@ function feeGetter294(p){
 for(const list of [typeof programs16!=='undefined'?programs16:null,typeof retiredPrograms2791!=='undefined'?retiredPrograms2791:null,typeof aliasPrograms27914!=='undefined'?aliasPrograms27914:null])
  if(Array.isArray(list))for(const p of list)feeGetter294(p);
 // Новые машины (275.9): цены 2024–25 → деньги 2021 точным дефлятором (у ru, tr, eg, pl), дальше — по ценам страны.
+// Таблица 275.9 не меняется (с INF=off цены — как до 294): поправка — множителем в обёртке, цена линейна по ней.
+const carDeflate294={};
 if(typeof carCountry2759==='object')for(const cc of inflation294CarDeflate){
- const row=carCountry2759[cc];if(!Array.isArray(row))continue;
- const P=series294('294',cc)?.P[yi294(2026)];if(P>0)row[1]=Math.round(1e4/P)/1e4;
+ const row=carCountry2759[cc];if(!Array.isArray(row)||!(row[1]>0))continue;
+ const P=series294('294',cc)?.P[yi294(2026)];if(P>0)carDeflate294[cc]=(Math.round(1e4/P)/1e4)/row[1];
 }
 if(inf294Base.carNewPrice2759)carNewPrice2759=function(model,country,...rest){
  const n=inf294Base.carNewPrice2759.call(this,model,country,...rest);
- const k=idx294(country,'p');
- if(!(n>0)||k===1)return n;
+ if(!(n>0)||off294())return n;
+ const k=idx294(country,'p')*(carDeflate294[country]||1);
+ if(k===1)return n;
  const v=n*k;return typeof round3_2759==='function'?round3_2759(v):Math.round(v/100)*100||n;
 };
 
@@ -617,7 +621,8 @@ function record294(){
  const deval=shocks294(cc,s.year-1).some(x=>x.kind==='deval');
  log('Цены за год выросли на '+Math.round(pi)+'%','За '+(s.year-1)+' год цены '+where+' заметно выросли: продукты, аренда и проезд подорожали. '+(deval?'Местная валюта резко подешевела. ':'')+'Зарплаты и пенсии догоняют не сразу.','Деньги');
 }
-// Налог с процентов за год — в день рождения, вместе с налогом 266 (строкой в той же записи).
+// Налог с процентов за год — в день рождения, вместе с налогом 266. В «Итоги прожитого года» сумма не пишется (277a: итоги
+// — словами, одно число — остаток): налог виден в «Финансах» (прогноз — «налог за год») и в журнале платежей.
 rollYear=function(...args){
  const out=inf294Base.rollYear.apply(this,args);
  try{
@@ -626,13 +631,10 @@ rollYear=function(...args){
    if(t&&t.interest294>0){
     const rate=typeof taxRate266==='function'?taxRate266():0,due=Math.round(t.interest294*rate);
     t.interest294=0;
-    if(due>0){
-     const paid=typeof payExpense23==='function'&&payExpense23(due,'Налог с процентов по вкладу','tax294:'+s.year);
-     if(!paid)t.arrears=fin294(t.arrears)+due;
-     const line=paid?' Налог '+Math.round(rate*100)+'% с процентов по вкладу: '+money(due)+'.':' Налог с процентов по вкладу '+money(due)+' заплатить не из чего — он перейдёт на следующий год с пеней 10%.';
-     const entry=s.log.find(e=>e.title==='Итоги прожитого года'&&e.year===s.year);
-     if(entry)entry.text+=line;
-    }
+    // Не больше, чем есть на счёте: проценты на него уже пришли, недоимки и пени с них нет (иначе налог 266 следующего
+    // года писал бы сумму недоимки в «Итоги года» — правило 277a).
+    const pay=Math.min(due,Math.max(0,Math.floor(fin294(s.cash))));
+    if(pay>0&&typeof payExpense23==='function')payExpense23(pay,'Налог с процентов по вкладу','tax294:'+s.year);
    }
   }
  }catch(e){console.error(e);}
@@ -648,7 +650,11 @@ if(inf294Base.at27514)at27514=function(k,fn,...rest){
  if(outer)rest294={T:x.ticks,m:x.month,y:s.year};
  try{
   const t=rest294.T+k;
-  if(fc294&&fc294.bd!=null&&t>fc294.bd&&Number.isFinite(rest[0]))rest[0]-=depTaxDue294(fc294);
+  if(fc294&&fc294.bd!=null&&t>fc294.bd&&Number.isFinite(rest[0])){
+   // Как в rollYear: не больше, чем на счёте к дню рождения (остаток после месяца дня рождения — первый такой вызов).
+   fc294.taxPaid??=Math.min(depTaxDue294(fc294),Math.max(0,Math.floor(rest[0])));
+   rest[0]-=fc294.taxPaid;
+  }
   // Вложенный at27514 (pensions283 считает месяцы работы) — от того же покоя, поэтому ступени — от сохранённых отметок.
   if(!outer)return inf294Base.at27514.call(this,k,fn,...rest);
   return withSteps294(t,()=>inf294Base.at27514.call(this,k,fn,...rest));
@@ -670,7 +676,7 @@ if(inf294Base.forecast27514)forecast27514=function(n=6,...rest){
   for(const row of out){
    acc+=fin294(dep[row.tick]);
    if((m0+row.k)%12===bm){
-    const due=Math.round(acc*rate);acc=0;
+    const due=Math.min(Math.round(acc*rate),Math.max(0,Math.floor(row.cash-shift)));acc=0;
     if(due>0){
      shift+=due;row.tax=fin294(row.tax)+due;
      const i=row.notes.findIndex(x=>/^налог за год /.test(x));

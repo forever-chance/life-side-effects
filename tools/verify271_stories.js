@@ -353,6 +353,7 @@ const premieres = (pg, from, to) => pg.evaluate(([from, to]) => {
   {
     // Страница «270» (index.html без файлов 271): жизнь в 2040 году, фильмы смотрели, любимый — вымышленная премьера.
     const ctx = await browser.newContext();
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
     const A = await open(browser, ctx, '270');
     check(!A.loaded.stories && !A.loaded.names && !A.loaded.freq, 'страница «270»: без stories271, names271 и names271-freq' + (NEW271.length ? ` (убраны из index.html: ${NEW271.join(', ')})` : ''), JSON.stringify(A.loaded));
     await life(A.pg);

@@ -17,6 +17,7 @@ const L272 = process.env.L272 === '1' || fs.readFileSync(path.join(ROOT, 'index.
 
 async function page(browser, cfg, viewport) {
   const ctx = await browser.newContext({ viewport });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -53,6 +54,7 @@ async function page(browser, cfg, viewport) {
 // index.html с файлами 270 перед bootstrap61.js: на диске index.html не меняется, правка только в ответе.
 async function pageFinal(browser, viewport) {
   const ctx = await browser.newContext({ viewport });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   const injected = [];
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

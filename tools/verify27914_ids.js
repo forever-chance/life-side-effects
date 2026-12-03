@@ -45,6 +45,7 @@ const SIX = ['es', 'ca', 'ru', 'us', 'in', 'ma'];
 // Страница игры. old — файлы 279.1.3; light — без картинок (быстрее, ошибки консоли не считаются).
 async function open(browser, { old = false, light = false } = {}) {
   const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   const state = { old };
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

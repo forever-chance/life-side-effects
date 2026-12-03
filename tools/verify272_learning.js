@@ -19,6 +19,7 @@ const PHONE = { width: 390, height: 844 }, DESKTOP = { width: 1280, height: 900 
 
 async function page(browser, { owner = null, viewport = DESKTOP, country = 'it' } = {}) {
   const ctx = await browser.newContext({ viewport });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

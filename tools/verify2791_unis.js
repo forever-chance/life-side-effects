@@ -36,6 +36,7 @@ const strip = html => html.replace(/<script src="unis2791(-data)?\.js[^"]*"><\/s
 
 async function open(browser, { base = BASE, raw = null, seed = 2791, country = 'ca', age = '18', viewport = PHONE } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

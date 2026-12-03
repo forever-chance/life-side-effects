@@ -31,6 +31,7 @@ const note = t => console.log('     ' + t);
 
 async function page(browser, { viewport = PHONE, base = BASE, raw = null, country = 'ru', seed = 273 } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   // 275.32: в режиме base (без windows273.js) — заглушки дат 273: их с 275.26 зовут и старые окна (incidents56: «Ответить
   // до …»), и без windows273.js месяц с происшествием падал «month273 is not defined». В игре windows273.js есть всегда.
   if (base) await ctx.addInitScript(() => {

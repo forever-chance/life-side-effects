@@ -28,6 +28,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 
 async function page(browser, { country = 'ru', seed = 2755, width = 390, height = 844, household = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

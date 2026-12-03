@@ -20,6 +20,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

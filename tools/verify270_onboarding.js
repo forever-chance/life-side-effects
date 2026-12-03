@@ -26,6 +26,7 @@ const PLAYING = "typeof s!=='undefined'&&s&&s.clock&&document.getElementById('ap
 // fix: подключать ли onboarding270.js; inject: вписать его в index.html перед bootstrap61.js (часть 4).
 async function context(browser, viewport, { fix = !BASE, inject = false } = {}) {
   const ctx = await browser.newContext({ viewport });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();

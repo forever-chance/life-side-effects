@@ -7,8 +7,8 @@
 // 4. Пенсия по правилу страны: ru — январь по ценам, de — июль по зарплатам, uk — апрель, тройной замок (не ниже 2,5%),
 //    th — без индексации (номинально не растёт).
 // 5. 294.1: проценты по вкладу — строка «Финансов» = зачисление месяца; только на деньги сверх запаса на 3 месяца
-//    расходов; «Сбережения на счёте · выключены» — строки и процентов нет; налог с процентов — в день рождения, строкой
-//    в «Итогах прожитого года»; банк (canBank) процентов не видит.
+//    расходов; «Сбережения на счёте · выключены» — строки и процентов нет; налог с процентов — в день рождения (журнал
+//    платежей, без суммы в «Итогах прожитого года» — правило 277a); банк (canBank) процентов не видит.
 // 6. Запись «Цены за год выросли на N%» — только в заметный год (tr 2023: 72%; th 2026: снизились), в обычный — нет.
 'use strict';
 const { page, check, done, BASE, chromium } = require('./verify294_lib.js');
@@ -63,7 +63,7 @@ const { page, check, done, BASE, chromium } = require('./verify294_lib.js');
       financeMenu(); out.dep.btn2 = [...document.querySelectorAll('#modal button')].map(b => b.textContent).filter(t => /^Сбережения на счёте/.test(t)); __close();
       // Налог с процентов — в итогах года.
       const sum = s.log.find(e => e.title === 'Итоги прожитого года');
-      out.tax = { text: sum?.text || '', base: tax266().interest294 };
+      out.tax = { text: sum?.text || '', base: tax266().interest294, paid: (ensureFamily17().ledger || []).filter(e => /^expense23:tax294:/.test(e.key || '')).map(e => e.key) };
       // Банк не видит проценты: canBank / mortgageQuote43 считают monthlyBudget без них (quiet282).
       let seen = null; const mb = monthlyBudget; monthlyBudget = function (...a) { const b = mb.apply(this, a); seen = b; return b; };
       try { if (typeof canBank === 'function') canBank(1000, .1, 12); } catch (e) {} finally { monthlyBudget = mb; }
@@ -86,7 +86,7 @@ const { page, check, done, BASE, chromium } = require('./verify294_lib.js');
       check(r.rows.every(x => Math.abs(x.dep - x.credited) <= .01) && r.rows.some(x => x.credited > 0), cc + ': проценты по вкладу — строка «Финансов» = зачисление месяца (' + r.rows.map(x => Math.round(x.credited)).join(', ') + ')', r.rows.map(x => [x.dep, x.credited]));
       check(Math.abs(r.dep.line - r.dep.expect) <= .01 && r.dep.low === 0, cc + ': проценты — только на деньги сверх запаса на 3 месяца расходов', r.dep);
       check(/^Сбережения на счёте · включены/.test(r.dep.btn[0] || '') && r.dep.off.flag === false && r.dep.off.line === 0 && r.dep.off.credited === 0 && /^Сбережения на счёте · выключены/.test(r.dep.btn2[0] || ''), cc + ': «Сбережения на счёте · выключены» — строки и процентов нет', r.dep);
-      check(/Налог \d+% с процентов по вкладу: /.test(r.tax.text), cc + ': налог с процентов — в итогах года', r.tax);
+      check(r.tax.paid.length === 1 && !/с процентов по вкладу/.test(r.tax.text), cc + ': налог с процентов списан в день рождения (журнал платежей), в «Итогах года» суммы нет', r.tax);
       check(r.bankDep === 0 || r.bankDep === null, cc + ': банк проценты не видит', r.bankDep);
     }
   }

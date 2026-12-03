@@ -12,6 +12,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 
 async function page(browser) {
   const ctx = await browser.newContext();
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   // 275.44: зерно — размер семьи (familySizeRoll274) случаен: «у большинства есть братья или сёстры» без зерна иногда
   // выходило 4 из 8. Таймеры берут случайные числа из своего потока (как verify27514), чтобы зерно не сбивалось.
   await ctx.addInitScript(seed => {
