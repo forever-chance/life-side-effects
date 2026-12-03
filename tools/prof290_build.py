@@ -7,9 +7,10 @@
 # названия программ заведений 279.1 сводятся к специальностям), docs/plans/prof279/country.md (страновые профессии,
 # пометки A — основные 70, B — запас 31). Нынешние профессии игры сборщик читает из catalog16.js, careers45.js,
 # events54.js, pets38.js — профессии плана, которых там нет, помечаются «появится позже».
-# Заведения и строки их программ — unis2791-data.js. Итог по заведению: направление → специальности (2–8, база
-# направления, совпавшие по названиям программ, обязательный минимум вида). Игра по ним только добавляет программы в
-# конец каталога и показывает «Специальность» и «Кого обычно выпускает» (prof290.js); правила допуска не меняются.
+# Заведения и строки их программ — unis2791-data.js. Итог по заведению: направление → специальности (до 8: база
+# направления, совпавшие по названиям программ; там, где название попало в направление, — подготовка к рабочим
+# профессиям и минимум профильного вида). Это данные для шага 2: игра 290 программ по ним не строит (prof290.js
+# показывает «Специальность» и «Кого обычно выпускает» у прежних программ); правила допуска не меняются.
 import json, os, re, sys, collections
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -271,30 +272,32 @@ def main():
                     stats['seg_ok'] += 1
                     if chosen not in got[specs[chosen]['field']]:
                         got[specs[chosen]['field']].append(chosen)
-            # Итог по направлению: база, совпавшие, минимум вида; 2–8 специальностей с программами на ступенях заведения.
+            # Итог по направлению: база, совпавшие по названиям (на ступенях заведения), подготовка к рабочим профессиям и
+            # минимум вида — последние два только там, где хотя бы одно название программы попало в это направление
+            # (290, по проверке: без «добора до двух», минимум — только у профильных видов в своих направлениях).
             usable = lambda sid: any(LEVEL_LETTERS.get(ch) in levels for ch in specs[sid]['levels'])
             result = collections.OrderedDict()
             for f in ufields:
                 lst = []
                 if base.get(f):
                     lst.append(base[f])
-                for sid in got[f]:
-                    if sid not in lst and usable(sid):
+                hits = [sid for sid in got[f] if usable(sid)]
+                for sid in hits:
+                    if sid not in lst:
                         lst.append(sid)
-                # подготовка к рабочим профессиям (ступень «профессиональное») есть в каждом колледже направления
-                if 'vocational' in levels:
-                    for pid, sid in occ.items():
-                        if sid and game[pid][2] == 'vocational' and game[pid][1] == f and sid not in lst:
-                            lst.append(sid)
-                live = [sid for sid in lst if usable(sid) or sid == base.get(f)]
-                if len(live) < 2:
-                    for sid in minimum['byKind'].get(kind, {}).get(f, []) + minimum['general'].get(f, []):
-                        if len(live) >= 2:
-                            break
-                        if sid not in lst and usable(sid):
-                            lst.append(sid)
-                            live.append(sid)
-                            stats['minimum'] += 1
+                if got[f]:
+                    # подготовка к рабочим профессиям (ступень «профессиональное») есть в каждом колледже направления
+                    if 'vocational' in levels:
+                        for pid, sid in occ.items():
+                            if sid and game[pid][2] == 'vocational' and game[pid][1] == f and sid not in lst:
+                                lst.append(sid)
+                    # минимум вида — если из названий что-то подошло по ступеням (не добирать бакалаврскую ремесленную,
+                    # когда ремесленные из названий у заведения не преподаются)
+                    if hits:
+                        for sid in minimum['byKind'].get(kind, {}).get(f, []):
+                            if sid not in lst and usable(sid):
+                                lst.append(sid)
+                                stats['minimum'] += 1
                 lst = lst[:8]
                 result[f] = lst
                 per_field_counts[f].append(len(lst))
@@ -341,7 +344,7 @@ def main():
             "//  K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает\n"
             "//  [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже,\n"
             "//  n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70\n"
-            "//  основных, B — запас); unis — id заведения → направление → специальности через пробел (2–8 на направление).\n"
+            "//  основных, B — запас); unis — id заведения → направление → специальности через пробел (до 8 на направление).\n"
             "const prof290Data=" + json.dumps(js, ensure_ascii=False, separators=(',', ':')) + ";\n")
 
     # Таблица сопоставления.

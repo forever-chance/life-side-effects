@@ -60,7 +60,7 @@
   {"id": "economics", "name": "Экономика", "field": "business", "levels": "BMP", "base": true, "grads": [["analyst", "вуз"], ["finanalyst", "вуз"]], "adj": ["civil"]},
   {"id": "management", "name": "Менеджмент", "field": "business", "levels": "BM", "grads": [["officemanager", "с улицы"], ["store", "опыт"], ["projectmanager", "опыт: 2 года"]]},
   {"id": "finance", "name": "Финансы и банковское дело", "field": "business", "levels": "BM", "grads": [["finanalyst", "вуз"], ["banker", "с улицы"], ["insurance", "с улицы; в части стран допуск"]]},
-  {"id": "accounting", "name": "Бухучёт и аудит", "field": "business", "levels": "KBM", "grads": [["accountant", "курс"], ["auditor", "вуз + допуск, после 2 лет бухгалтером"], ["taxconsultant", "опыт: 3 года бухгалтером"]]},
+  {"id": "accounting", "name": "Бухгалтерский учёт и аудит", "field": "business", "levels": "KBM", "grads": [["accountant", "курс"], ["auditor", "вуз + допуск, после 2 лет бухгалтером"], ["taxconsultant", "опыт: 3 года бухгалтером"]]},
   {"id": "marketing", "name": "Маркетинг", "field": "business", "levels": "KBM", "grads": [["marketer", "курс"], ["performance", "курс"], ["pmm", "опыт"], ["salesmanager", "с улицы"]]},
   {"id": "logistics", "name": "Логистика", "field": "business", "levels": "B", "grads": [["logistics", "с улицы"]]},
   {"id": "hr", "name": "Управление персоналом", "field": "business", "levels": "KB", "grads": [["hrassistant", "с улицы"], ["recruiter", "с улицы"], ["hrmanager", "опыт: 2 года"]]},
@@ -125,7 +125,7 @@
   {"id": "construction", "name": "Строительные и отделочные работы", "field": "trade", "levels": "C", "grads": [["builder", "с улицы"], ["finisher", "с улицы"], ["carpenter", "с улицы"]]},
   {"id": "machining", "name": "Слесарное дело и станки", "field": "trade", "levels": "KC", "grads": [["technician", "колледж"], ["operator", "с улицы"], ["assembler", "с улицы"]]},
   {"id": "jewelry", "name": "Ювелирное дело", "field": "trade", "levels": "CB", "grads": [["jeweler", "курс"]]},
-  {"id": "agrimach", "name": "Сельскохозяйственная техника", "field": "trade", "levels": "C", "grads": [["tractor", "курс и права"], ["farmhand", "с улицы"], ["landscaper", "с улицы"]]},
+  {"id": "agrimach", "name": "Сельскохозяйственная техника", "field": "trade", "levels": "C", "grads": [["tractor", "курс и права"], ["farmhand", "с улицы"]]},
   {"id": "fishing", "name": "Рыболовство и аквакультура", "field": "trade", "levels": "C", "grads": [["fisher", "с улицы"]]},
   {"id": "food", "name": "Пищевое производство", "field": "trade", "levels": "C", "grads": [["foodtech", "колледж"]]},
 
