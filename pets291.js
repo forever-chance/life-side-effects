@@ -26,7 +26,14 @@
 const pets291B={petHours,completePet38,childRequestMenu55,childWeek27526,weekLine27526,petYes27526,autonomousMonth,
  petAcquireMenu38,petDetails,leaveHome,rentHouse41,enterDorm68,moveHome,requestPet38,advanceMonth,petsHome46,
  decisionItems24,decisionRecord24,decisionActive24,openDecision24,streetDecision79,
- topic270:typeof topic270==='function'?topic270:null};
+ topic270:typeof topic270==='function'?topic270:null,
+ openEstate58:typeof openEstate58==='function'?openEstate58:null};
+
+// 275.47: питомцы — своя причина напряжения партнёра (реплика в разговоре о расставании — pets291T.why).
+try{
+ if(typeof order27547!=='undefined'&&Array.isArray(order27547)&&!order27547.includes('pets'))order27547.splice(Math.max(0,order27547.indexOf('home')),0,'pets');
+ if(typeof partnerWhy27547==='object'&&partnerWhy27547&&!partnerWhy27547.pets)partnerWhy27547.pets=pets291T.why;
+}catch(e){console.error(e);}
 
 let pets291Busy=0,pets291InMonth=0,leaveDraft291=null,leaveChoice291=null;
 
@@ -36,8 +43,8 @@ function tick291(){return s?.clock?.ticks??0;}
 function on291(){try{return typeof traitsOn2772==='function'?traitsOn2772():false;}catch(e){return false;}}
 function has291(p,id){try{return typeof has2772==='function'&&has2772(p,id);}catch(e){return false;}}
 function fmtH291(x){return String(Math.round(x*10)/10).replace('.',',');}
-function forms291(kind){const T=pets291T;return {X:T.kindAcc[kind],G:T.kindGen[kind],Y:T.kindPl[kind],Y1:T.young[kind],YA:T.youngAcc[kind],kind:T.kindNom[kind]};}
-const keys291=['YA','Y1','age','kind','C','N','P','K','F','R','X','G','Y','h','g','n','m','a','b','f'];
+function forms291(kind){const T=pets291T,ya=T.youngAcc[kind]||'';return {X:T.kindAcc[kind],G:T.kindGen[kind],Y:T.kindPl[kind],Y1:T.young[kind],YA:ya,YAc:ya.charAt(0).toUpperCase()+ya.slice(1),kind:T.kindNom[kind]};}
+const keys291=['YAc','YA','Y1','age','kind','C','N','P','K','F','R','X','G','Y','h','g','n','m','a','b','f'];
 function fill291(text,o={},gender){
  let t=String(text??'');
  for(const k of keys291)if(o[k]!=null)t=t.split('{'+k+'}').join(String(o[k]));
@@ -134,6 +141,10 @@ petsHome46=function(...args){
 // После решения «завести» при партнёре: поругаетесь — спор; запрещал — ссора.
 function partnerReact291(kind){
  const P=cohabPartner291();if(!P)return;
+ if(typeof withCause27547==='function')return withCause27547('pets',react291,null,[P,kind]);
+ return react291(P,kind);
+}
+function react291(P,kind){
  const v=petView291(P,kind),T=pets291T,N=pets291N,o={N:P.name,...forms291(kind)};
  if(v==='quarrel'){rel(P,{strain:N.quarrel.strain});remember(P,fill291(T.quarrel.text,o,P.gender));log(T.quarrel.title,fill291(T.quarrel.text,o,P.gender),'Животные');}
  if(v==='forbid'){rel(P,{strain:N.anyway.strain,trust:N.anyway.trust});remember(P,fill291(T.fight.text,o,P.gender));log(T.fight.title,fill291(T.fight.text,o,P.gender),'Животные');}
@@ -151,7 +162,8 @@ function partnerOpts291(kind,opts,label,extra=''){
  const out=[...opts];
  if(v==='forbid'){
   out[i]={...o,disabled:true,hint:o.disabled?o.hint:vt};
-  if(!o.disabled)out.splice(i+1,0,{label:pets291T.anyway.label,hint:fill291(pets291T.anyway.hint,{N:P.name}),fn:o.fn});
+  /* «Завести всё равно» — в конец: индексы прежних вариантов (окно улицы 275.39 и др.) не сдвигаются */
+  if(!o.disabled)out.push({label:pets291T.anyway.label,hint:fill291(pets291T.anyway.hint,{N:P.name}),fn:o.fn});
  }else out[i]={...o,hint};
  return out;
 }
@@ -291,6 +303,14 @@ function bringMonth291(st){
 }
 function bringValid291(q){const c=living(q.personId);return !!c&&c.age<18&&ownChild53(c)&&childLocal55(c)&&s.age>=18&&!s.dead&&!!petKinds[q.kind];}
 function done291(q){if(s.pending[0]===q)s.pending.shift();save();render();if(s.pending.length)resolvePending();}
+// Окно устарело (ребёнок вырос, питомца нет…): убрать; очередь пуста и окна нет — время идёт, как после выбора.
+function skip291(q){
+ if(s.pending[0]===q)s.pending.shift();
+ save();
+ if(s.pending.length)return resolvePending();
+ if(!$('#modal').open&&typeof settleChoice==='function'){window.__gateRestore277=1;try{settleChoice();}finally{window.__gateRestore277=0;}return;}
+ render();
+}
 function bringMenu291(q){
  const c=living(q.personId),T=pets291T.bring,N=pets291N,kind=q.kind,F=forms291(kind),o={C:c.name,...F},g=c.gender;
  const h=petKinds[kind].hours,cost=c0291(kind),P=cohabPartner291();
@@ -346,7 +366,7 @@ function bringKeep291(q,mode){
    log(streetText27539.start.title,fill27539(streetText27539.start.text,pet),'Животные');
    childNote55(c,fill291(T.searchNote,o,c.gender));
   }else childNote55(c,fill291(T.keepNote,o,c.gender));
-  if(self)childNote55(c,pets291T.self.note);
+  if(self)childNote55(c,fill291(pets291T.self.note,{},c.gender));
   done291(q);return true;
  };
  if(heroH>0&&typeof gate276==='function'&&!gate276({label:'Питомец · '+petKinds[kind].label,hours:heroH,area:'family',go,back:()=>bringMenu291(q)}))return false;
@@ -393,7 +413,12 @@ function heroRefused291(){
  const t=tick291();
  try{const r=childhood67().requests;return ['cat','dog','rabbit'].some(k=>r[k]?.status==='declined'&&t-r[k].tick<=pets291N.bring.refusedWithin);}catch(e){return false;}
 }
-function homeParents291(){return typeof parents17==='function'?parents17().filter(p=>p.age>=18&&childLocal55(p)):[];}
+// Родитель, с которым вы живёте (s.housing.occupant), иначе — родители в вашем городе (ребёнку жильё не записывают).
+function homeParents291(){
+ const list=typeof parents17==='function'?parents17().filter(p=>p.age>=18&&childLocal55(p)):[];
+ const o=list.find(p=>p.id===s?.housing?.occupant);
+ return o?[o]:list;
+}
 function teenMonth291(st){
  const N=pets291N.teen,t=tick291();
  if(s.age<N.minAge||s.age>N.maxAge||s.housing?.mode!=='parents'||!homeParents291().length)return;
@@ -460,7 +485,7 @@ function teenBring291(q){
 // ---------- 1. Родитель приносит сам ----------
 function parentMonth291(st){
  const N=pets291N.parent,t=tick291();
- if(s.housing?.mode!=='parents'||t-st.parent<N.gap||s.pending.some(q=>q.type==='petParent291'))return;
+ if(s.age<6||s.housing?.mode!=='parents'||t-st.parent<N.gap||s.pending.some(q=>q.type==='petParent291'))return;
  const home=(s.pets||[]).filter(p=>p&&p.alive&&petAt291(p));
  if(home.length>N.maxHome||typeof petSlots38==='function'&&petSlots38()>=5)return;
  const list=homeParents291().filter(p=>p.age>=25&&(on291()?lovesPets291(p):h291('pl|'+p.id)<.3));
@@ -479,7 +504,7 @@ function parentMonth291(st){
 }
 function parentMenu291(q){
  const parent=living(q.personId),pet=(s.pets||[]).find(p=>p.id===q.petId&&p.alive);
- if(!parent||!pet)return done291(q);
+ if(!parent||!pet||s.dead)return skip291(q);
  const T=pets291T.parent,o={P:parentWord291(parent),K:pet.name,...forms291(pet.kind)},g=parent.gender;
  const fav=(()=>{try{const pr=prefs2772(s)?.pets;return pr==='all'||pr===pet.kind?1:pr==='none'?-1:0;}catch(e){return 0;}})();
  petShow38(fill291(T.title,o,g),fill291(T.text[pet.kind]||T.text.cat,o,g),[
@@ -609,6 +634,7 @@ function careMonth291(){
   const k=living(c.child);
   if(!k||k.age>=18||!ownChild53(k)||!childLocal55(k)){c.status='ended';c.ended=t;continue;}
   if(c.status==='stopped'){
+   if(!Number.isFinite(c.expires))c.expires=c.until;
    if(t>=c.until){c.status='parent';c.expired=t;rel(k,pets291N.kid.expire);childNote55(k,pets291T.stop.expireNote);}
    continue;
   }
@@ -616,7 +642,7 @@ function careMonth291(){
   const keep=keepChance291(k,pet,c),r=h291('care|'+pet.id+'|'+t);
   c.checks=(c.checks||0)+1;c.last=t;
   if(r<keep){c.check=t+pets291N.check;continue;}
-  c.status='stopped';c.stopped=t;c.until=t+pets291N.stopTerm;
+  c.status='stopped';c.stopped=t;c.until=t+pets291N.stopTerm;c.expires=c.until; /* срок на самом объекте — его видит quickDismiss59 */
  }
 }
 function careOpen291(id){
@@ -639,9 +665,13 @@ function careMenu291(id){
  const c=pet.care291,k=living(c.child),T=pets291T.stop,o={C:k.name,K:pet.name},g=k.gender,h=petKinds[pet.kind].hours;
  const sh=(()=>{const P=cohabPartner291();if(!P)return 1;if(pet.household183?.owner===P.id)return 0;return pets291N.share[petView291(P,pet.kind)]??1;})();
  show(fill291(T.title,o,g),fill291(T.text[pet.kind]||T.text.cat,o,g)+'\n'+fill291(T.answer,{m:monthGen291(c.until-1)}),[
-  {label:T.take,hint:fill291(T.takeHint,{h:fmtH291(h*sh)}),fn:()=>{if(!careOpen291(id))return;c.status='parent';c.answered=tick291();childNote55(k,T.takeNote);}},
+  {label:T.take,hint:fill291(T.takeHint,{h:fmtH291(h*sh)}),fn:()=>{if(!careOpen291(id))return;
+   const go=()=>{if(!careOpen291(id))return false;c.status='parent';c.answered=tick291();childNote55(k,T.takeNote);save();return true;};
+   /* 276: новое обязательство по решению игрока — через окно «Неделя не сходится» */
+   if(h*sh>0&&typeof gate276==='function'&&!gate276({label:'Питомец · '+pet.name,hours:h*sh,area:'family',go,back:()=>careMenu291(id)}))return;
+   go();}},
   {label:T.insist,hint:T.insistHint,fn:()=>{if(!careOpen291(id))return;c.status='ok';c.insist=(c.insist||0)+1;c.check=tick291()+pets291N.check;c.answered=tick291();
-   rel(k,pets291N.kid.insist);const a=childState55(k);a.fatigue=Math.min(100,(a.fatigue??30)+pets291N.kid.insistTired);childNote55(k,T.insistNote);}},
+   rel(k,pets291N.kid.insist);const a=childState55(k);a.fatigue=Math.min(100,(a.fatigue??30)+pets291N.kid.insistTired);childNote55(k,fill291(T.insistNote,{},k.gender));}},
   {label:T.rehome,hint:T.rehomeHint,fn:()=>{if(!careOpen291(id))return;careRehome291(pet,k);}}
  ]);
  petInsert38(petArtHTML38(pet,true));
@@ -693,8 +723,8 @@ function promiseMonth291(st){
    continue;
   }
   if(t<pr.due||s.pending.some(q=>q.type==='petPromise291'&&q.promiseId===pr.id))continue;
-  const g=Math.round(c.school?.grades??0);pr.g=g;pr.status='due';
-  s.pending.push({type:'petPromise291',personId:c.id,promiseId:pr.id,ok:g>=pr.min,t});
+  const g=pr.passed&&Number.isFinite(pr.g)?pr.g:Math.round(c.school?.grades??0);pr.g=g;pr.status='due';
+  s.pending.push({type:'petPromise291',personId:c.id,promiseId:pr.id,ok:!!pr.passed||g>=pr.min,t});
  }
 }
 function promiseBroken291(pr,c){
@@ -705,7 +735,7 @@ function promiseBroken291(pr,c){
 }
 function promiseMenu291(q){
  const st=st291(),pr=st.promises.find(x=>x.id===q.promiseId),c=living(q.personId);
- if(!pr||!c||pr.status!=='due'||c.age>=18||!childLocal55(c)){if(pr&&pr.status==='due')pr.status='void';return done291(q);}
+ if(!pr||!c||pr.status!=='due'||c.age>=18||!childLocal55(c)){if(pr&&pr.status==='due')pr.status='void';return skip291(q);}
  const T=pets291T.promise,F=forms291(pr.kind),o={C:c.name,g:pr.g,n:pr.min,...F},g=c.gender;
  if(!q.ok){
   return show(fill291(T.failTitle,o,g),fill291(T.failText,o,g),[
@@ -722,6 +752,8 @@ function promiseMenu291(q){
  const opts=[{label:fill291(T.get,F),disabled:!!(why||forbid),hint:why||(forbid?vt:[vt,hoursHint291(pr.kind),'обустройство '+money(c0291(pr.kind))].filter(Boolean).join(' · ')),fn:get(false)}];
  if(forbid&&!why)opts.push({label:pets291T.anyway.label,hint:fill291(pets291T.anyway.hint,{N:P.name}),fn:get(false)});
  opts.push({label:pets291T.self.label,disabled:!!(why||forbid||sw),hint:why||(forbid?vt:sw)||fill291(pets291T.self.hint,{h:fmtH291(petKinds[pr.kind].hours)}),fn:get(true)});
+ /* «Завести» серая (деньги, места) — уговор можно отложить: спросим через месяц, оценки уже не проверяются */
+ if(why)opts.push({label:T.later,hint:T.laterHint,fn:()=>{if(s.pending[0]!==q)return;pr.status='active';pr.passed=true;pr.due=tick291()+1;pr.later=(pr.later||0)+1;done291(q);}});
  opts.push({label:T.noGet,hint:T.noGetHint,fn:()=>{if(s.pending[0]!==q)return;promiseBroken291(pr,c);done291(q);}});
  show(fill291(T.okTitle,o,g),fill291(T.okText,o,g),opts);
 }
@@ -737,7 +769,7 @@ function promiseGet291(q,pr,c,self){
   partnerReact291(kind);
   const task=s.clock.tasks.filter(x=>x.kind==='queuedAction'&&x.action==='pet'&&x.payload?.id===offer.id).at(-1);
   pr.status='planned';pr.command=task?.id||null;pr.self=!!self;
-  if(self)childNote55(c,pets291T.self.note);
+  if(self)childNote55(c,fill291(pets291T.self.note,{},c.gender));
   done291(q);return true;
  };
  if(heroH>0&&typeof gate276==='function'&&!gate276({label:'Питомец · '+petKinds[kind].label,hours:heroH,area:'family',go,back:()=>promiseMenu291(q)}))return false;
@@ -747,7 +779,9 @@ function promiseGet291(q,pr,c,self){
 // ---------- 4. Съезд от родителей ----------
 function petsAtParents291(){
  if(!s||s.housing?.mode!=='parents')return [];
- return (s.pets||[]).filter(p=>p&&p.alive&&!p.away57&&petAt291(p));
+ // И те, кого держит родитель, хотя сейчас «не дома» (подросток вырос, а жилец в записи не указан).
+ const ids=new Set((typeof parents17==='function'?parents17():[]).filter(p=>childLocal55(p)).map(p=>p.id));
+ return (s.pets||[]).filter(p=>p&&p.alive&&!p.away57&&(petAt291(p)||ids.has(p.household183?.keeper)));
 }
 function parentOfPet291(pet,occupant){
  const h=pet.household183||{},list=homeParents291();
@@ -832,7 +866,7 @@ function finishLeave291(){
   if(!parent)take=true;
   if(abroad&&take)continue;
   if(take){
-   if(h.owner!=='shared')h.owner='player';
+   if(fam)h.owner='player'; // семейный становится вашим; питомец ребёнка и общий — как были
    Object.assign(h,{keeper:'player',payer:'player',country:s.country,city:residenceCity()});
    delete pet.familyGift67;
    continue;
@@ -879,13 +913,21 @@ function splitMonth291(){
  for(const pet of [...(s.pets||[])]){
   if(!pet?.alive)continue;
   const h=pet.household183;if(!h)continue;
-  if(h.owner==='shared'&&h.with291&&!pet.split291){
+  if(h.owner==='shared'&&h.with291){
    const X=s.people.find(p=>p.id===h.with291);
-   if(!X||!X.alive){h.owner='player';delete h.with291;continue;}
-   if(X.role==='Партнер')continue;
-   pet.split291=t;
-   if(h.keeper==='player'&&petAt291(pet))s.pending.push({type:'petSplit291',personId:X.id,petId:pet.id,t});
-   else if(h.keeper===X.id)h.owner=X.id;
+   if(!X||!X.alive){h.owner='player';delete h.with291;delete pet.split291;continue;}
+   if(X.role==='Партнер'){delete pet.split291;continue;} // снова вместе — окно не нужно
+   if(!pet.split291){
+    pet.split291=t;
+    if(h.keeper==='player')s.pending.push({type:'petSplit291',personId:X.id,petId:pet.id,t});
+    else{h.owner=h.keeper===X.id?X.id:'player';delete h.with291;}
+    continue;
+   }
+   // Окно ждёт (в очереди или отложено шлюзом) — ждём, но не дольше 4 месяцев; окна нет (устарело) — остаётся у того,
+   // у кого живёт, без «общий — вы и …» навсегда.
+   const held=(s.director277?.g?.held||[]).some(x=>x?.q?.type==='petSplit291'&&x.q.petId===pet.id);
+   const waiting=held||s.pending.some(q=>q.type==='petSplit291'&&q.petId===pet.id);
+   if(!waiting||t-pet.split291>=4){h.owner=h.keeper===X.id?X.id:'player';delete h.with291;}
    continue;
   }
   if(pet.fromPartner291&&h.owner===pet.fromPartner291){
@@ -909,7 +951,7 @@ function splitWants291(X,pet){
  return h291('want|'+X.id+'|'+pet.id)<pets291N.split.wantOther;
 }
 function splitMenu291(q){
- const v=splitValid291(q);if(!v)return done291(q);
+ const v=splitValid291(q);if(!v)return skip291(q);
  const {X,pet}=v,T=pets291T.split,o={N:X.name,K:pet.name,R:typeof roleGenitive268==='function'?roleGenitive268(X):'бывшего партнёра'},g=X.gender;
  const wants=splitWants291(X,pet),far=X.country!==s.country||!childLocal55(X),cold=(X.inner?.trust??0)<pets291N.split.visitsTrust;
  const text=fill291(T.text,o,g)+' '+fill291(String(wants?T.wants:T.free).split('{ним|ней}').join(g==='f'?'ней':'ним'),o,pet.sex38==='f'?'f':'m');
@@ -951,16 +993,35 @@ function splitVisits291(q){
  done291(q);
 }
 
+// ---------- Смерть героя: наследство питомцев ----------
+// openEstate58('player') записывает питомцев в estates58 по владельцу. Общий — тому из пары, кто жив (иначе вашему
+// наследству), питомец вашего несовершеннолетнего ребёнка, который живёт с вами, — вашему: так он проходит обычный
+// путь наследства (предложение близким, keepDeceasedPets274 при продолжении), а не теряется.
+if(pets291B.openEstate58){
+ openEstate58=function(id,...args){
+  try{
+   if(id==='player'&&s&&Array.isArray(s.pets))for(const pet of s.pets){
+    if(!pet||!pet.alive||!pet.household183)continue;
+    const h=pet.household183;
+    if(h.owner==='shared'){const X=living(h.with291);h.owner=X?X.id:'player';delete h.with291;continue;}
+    const k=h.owner&&h.owner!=='player'?living(h.owner):null;
+    if(k&&k.age<18&&ownChild53(k)&&h.keeper==='player')h.owner='player';
+   }
+  }catch(e){console.error(e);}
+  return pets291B.openEstate58.call(this,id,...args);
+ };
+}
+
 // ---------- Окна очереди (их открывает pets291-win.js) ----------
 function openPet291(q){
  try{
-  if(q.type==='petBring291')return bringValid291(q)?bringMenu291(q):done291(q);
-  if(q.type==='petTeen291')return teenValid291(q)?teenMenu291(q):done291(q);
+  if(q.type==='petBring291')return bringValid291(q)?bringMenu291(q):skip291(q);
+  if(q.type==='petTeen291')return teenValid291(q)?teenMenu291(q):skip291(q);
   if(q.type==='petParent291')return parentMenu291(q);
   if(q.type==='petSplit291')return splitMenu291(q);
   if(q.type==='petPromise291')return promiseMenu291(q);
  }catch(e){console.error(e);window.__err291=String(e?.stack||e);}
- return done291(q);
+ return skip291(q);
 }
 
 // ---------- Месяц ----------

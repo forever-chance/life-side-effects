@@ -490,7 +490,74 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
     check(r6.weekFinite && r6.kidFinite && r6.budgetFinite && r6.fcOk, '6. без NaN: неделя, неделя ребёнка, бюджет, прогноз', r6);
     check(r6.draws === 0, '6. месяц 291 не тратит случайных чисел игры', r6.draws);
     check(!r6.err && !errors.length, '6. без ошибок страницы', [r6.err, errors.slice(0, 3)]);
+
+    // ---------- 7. По проверке: окна, сроки, «отложить», смерть ----------
+    const r7 = await ev(pg, () => {
+      __close(); s.pets = []; window.__err291 = null;
+      const out = {};
+      const P = __partnerView('dog', 'nohelp', 'indiff');
+      const k = s.people.find(p => p.role === 'Ребенок' && p.alive); k.age = 10;
+      // Устаревшее окно при пустой очереди отпускает время.
+      s.clock.running = false; s.clock.resumeAfterChoice = true;
+      s.pending = [{ type: 'petBring291', personId: 'nobody', kind: 'cat', src: 'street', key: 'x|1', t: s.clock.ticks }];
+      resolvePending();
+      out.stale = { pending: s.pending.length, modal: $('#modal').open, running: s.clock.running };
+      __close(); s.clock.running = false;
+      // Пункт «перестал ухаживать»: срок на самом объекте.
+      const pet = __pet('cat', k.id); pet.care291 = { child: k.id, since: s.clock.ticks, check: s.clock.ticks, status: 'ok', checks: 0, insist: 0 };
+      let n = 0; while (pet.care291.status === 'ok' && n++ < 60) { s.clock.ticks++; pet.care291.check = s.clock.ticks; careMonth291(); }
+      out.expires = pet.care291.expires === pet.care291.until && Number.isFinite(pet.care291.until);
+      // «Взять уход на себя» — через окно «Неделя не сходится», если не помещается.
+      s.workHours = 80; const g0 = window.gate276; let gated = null;
+      window.gate276 = item => { gated = item; return false; };
+      try { openDecision24('pet291', pet.id); const lb = [...document.querySelectorAll('#modal .options button')].map(b => b.childNodes[0]?.textContent); choose(lb.indexOf('Взять уход на себя')); } finally { window.gate276 = g0; }
+      out.gate = { label: gated?.label, hours: gated?.hours, status: pet.care291.status };
+      s.workHours = 30; __close();
+      // «Отложить» при серой «Завести».
+      childhood55().requests = []; const q = childOffer55(k, 'pet'); q.petKind = 'cat'; promise291(q.id); const pr = st291().promises.at(-1);
+      k.school.grades = 99; pr.due = s.clock.ticks; s.pending = []; promiseMonth291(st291());
+      const cash = s.cash; s.cash = 0; resolvePending();
+      const lb2 = [...document.querySelectorAll('#modal .options button')].map(b => ({ l: b.childNodes[0]?.textContent, d: b.disabled }));
+      out.later = lb2;
+      const iL = lb2.findIndex(o => o.l === 'Отложить'); if (iL >= 0) choose(iL);
+      out.laterState = { status: pr.status, passed: pr.passed, due: pr.due - s.clock.ticks };
+      k.school.grades = 10; pr.due = s.clock.ticks; s.pending = []; promiseMonth291(st291()); out.laterOk = s.pending[0]?.ok; s.pending = []; s.cash = cash; __close();
+      // Улица: «Завести всё равно» — после прежних вариантов.
+      const Pf = __partnerView('cat', 'forbid', 'none');
+      s.pending = [{ type: 'street79', findId: 'st291', kind: 'cat', art38: '', country: s.country, city: residenceCity(), owner: false }];
+      streetDecision79(s.pending[0]);
+      out.street = [...document.querySelectorAll('#modal .options button')].map(b => b.childNodes[0]?.textContent);
+      __close();
+      out.err = window.__err291;
+      return out;
+    });
+    check(r7.stale && r7.stale.pending === 0 && !r7.stale.modal && r7.stale.running === true, '7. устаревшее окно при пустой очереди отпускает время', r7.stale);
+    check(r7.expires, '7. пункт «перестал ухаживать»: срок на самом объекте (quickDismiss59)', r7);
+    check(r7.gate?.hours > 0 && r7.gate.status === 'stopped', '7. «Взять уход на себя» — через окно «Неделя не сходится»', r7.gate);
+    check((r7.later || []).some(o => o.l === 'Отложить' && !o.d) && r7.laterState?.status === 'active' && r7.laterState.passed && r7.laterState.due === 1 && r7.laterOk === true, '7. «Завести» серая — «Отложить»: уговор в силе, оценки больше не проверяются', [r7.later, r7.laterState, r7.laterOk]);
+    check(Array.isArray(r7.street) && r7.street.slice(0, 3).join('|') === 'Сообщить местной службе|Забрать к себе, пока ищут хозяина|Пройти мимо' && r7.street[3] === 'Завести всё равно', '7. улица: «Завести всё равно» — после прежних вариантов', r7.street);
+    check(!r7.err, '7. без ошибок pets291', r7.err);
     await ctx.close();
+
+    // ---------- 8. Смерть с общим питомцем → продолжение за партнёра ----------
+    const { pg: pg8, ctx: ctx8, errors: errors8 } = await page(browser, { country: 'de', age: '18', gender: 'f' });
+    const r8 = await ev(pg8, () => {
+      __adult({ age: 45 }); window.__err291 = null; s.pets = [];
+      const P = __partnerView('dog', 'love', 'dog'); P.married = true; s.housing.occupant = P.id; P.cohabit = true;
+      const k = __kid(10, 'm', P);
+      const shared = __pet('dog', 'shared'); shared.household183.with291 = P.id; shared.name = 'Барон';
+      const kids = __pet('cat', k.id); kids.name = 'Муся';
+      s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+      estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render();
+      const rec = estates58().pets.map(r => ({ name: r.pet?.name, owner: r.owner === P.id ? 'P' : r.owner }));
+      let ok = false; try { ok = continueAs274(P.id); } catch (e) { return { e: String(e) }; }
+      if ($('#modal').open) closeModal();
+      return { ok, rec, pets: (s.pets || []).filter(p => p.alive).map(p => p.name), err: window.__err291 };
+    });
+    check(r8.ok && (r8.rec || []).some(x => x.name === 'Барон' && x.owner === 'P') && (r8.rec || []).some(x => x.name === 'Муся'), '8. смерть: общий — партнёру, питомец ребёнка — через наследство (предложение близким)', r8);
+    check((r8.pets || []).includes('Барон') && (r8.pets || []).includes('Муся'), '8. продолжение за партнёра: общий питомец и питомец ребёнка дома', r8);
+    check(!r8.err && !errors8.length, '8. без ошибок', [r8.err, errors8.slice(0, 2)]);
+    await ctx8.close();
   } finally {
     await browser.close();
   }
