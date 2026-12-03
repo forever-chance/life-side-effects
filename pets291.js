@@ -257,7 +257,8 @@ function lovesPets291(p){if(!on291())return false;try{const pr=prefs2772(p)?.pet
 function bringMonth291(st){
  const N=pets291N.bring,t=tick291();
  if(s.age<18||s.pending.some(q=>q.type==='petBring291'))return;
- for(const c of ownChildren55()){
+ /* свой список детей (не ownChildren55: тот заводит родне bio27 и тратит случайные числа) */
+ for(const c of (s.people||[]).filter(p=>p&&p.alive&&p.age<18&&ownChild53(p))){
   if(c.age<N.minAge||c.age>N.maxAge||!childLocal55(c)||c.child55?.illness?.status==='active')continue;
   if(t-(st.bring[c.id]??-999)<N.gap)continue;
   const kind=bringKind291(c),refused=refusedPet291(c);
@@ -807,9 +808,14 @@ function finishLeave291(){
  for(const id of L.ids){
   const pet=(s.pets||[]).find(p=>p.id===id&&p.alive);if(!pet)continue;
   const h=petHousehold183(pet),parent=living(L.parents?.[id])||null,fam=!!parent&&h.owner===parent.id;
+  // Переезд за границу: перевозку питомцев решает свой путь (movePetsMenu183, petMovePlan183) — своего не трогаем,
+  // семейный остаётся у родителя.
+  const abroad=!!h.country&&h.country!==s.country;
+  if(abroad&&h.keeper==='player')continue;
   let take=Array.isArray(L.take)?L.take.includes(id):!fam;
-  if(dorm)take=false;
+  if(dorm||abroad)take=false;
   if(!parent)take=true;
+  if(abroad&&take)continue;
   if(take){
    if(h.owner!=='shared')h.owner='player';
    Object.assign(h,{keeper:'player',payer:'player',country:s.country,city:residenceCity()});

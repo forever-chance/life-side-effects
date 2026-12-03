@@ -111,11 +111,13 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       out.ok = typeof bringMonth291 === 'function';
       // Частота: то же зерно, без отказа и при отказе / полном доме — чаще; случайных чисел не тратит.
       const st = st291(), T0 = s.clock.ticks, R = Math.random; let n = 0; Math.random = () => { n++; return R(); };
-      const count = () => { let c = 0; for (let t = T0; t < T0 + 1200; t++) { s.clock.ticks = t; st.bring = {}; s.pending = []; bringMonth291(st); if (s.pending.length) c++; } s.clock.ticks = T0; s.pending = []; return c; };
+      // Отказ «свежий» в каждом месяце прогона (отказ действует 12 месяцев).
+      const count = (rq) => { let c = 0; for (let t = T0; t < T0 + 1200; t++) { s.clock.ticks = t; if (rq) { rq.answered = t; rq.created = t; } st.bring = {}; s.pending = []; bringMonth291(st); if (s.pending.length) c++; } s.clock.ticks = T0; s.pending = []; return c; };
       try {
         out.plain = count();
-        childhood55().requests.push({ id: 'rq-refused', person: k.id, kind: 'pet', petKind: 'cat', status: 'answered', choice: 'forbid', created: T0, answered: T0, expires: T0 + 3 });
-        out.refused = count();
+        const rq = { id: 'rq-refused', person: k.id, kind: 'pet', petKind: 'cat', status: 'answered', choice: 'forbid', created: T0, answered: T0, expires: T0 + 3 };
+        childhood55().requests.push(rq);
+        out.refused = count(rq);
         childhood55().requests = childhood55().requests.filter(q => q.id !== 'rq-refused');
         s.pets = ['dog', 'cat', 'rabbit'].map(kd => __pet(kd));
         out.cap = count();
@@ -126,7 +128,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       const cash0 = s.cash;
       s.pending = [{ type: 'petBring291', personId: k.id, kind: 'cat', src: 'street', key: k.id + '|t1', sex38: 'f', art38: petArtFor38('cat', null, 'x'), refused: true, cap: false, t: T0 }];
       resolvePending();
-      out.title = $('#modal h2')?.textContent; out.text = $('#modal p')?.textContent;
+      out.title = $('#modal h2')?.textContent; out.text = $('#modal').textContent;
       out.labels = [...document.querySelectorAll('#modal .options button')].map(b => b.childNodes[0]?.textContent);
       const trust0 = k.inner.trust;
       let n2 = 0; Math.random = () => { n2++; return R(); };
@@ -167,7 +169,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
     check(r1.refused > r1.plain && r1.cap > r1.plain && r1.plain > 0, '1. ребёнок приносит животное; чаще после отказа и при полном доме', [r1.plain, r1.refused, r1.cap]);
     check(r1.draws === 0, '1. решение «принёс» не тратит случайных чисел', r1.draws);
     check(/принёс котёнка/.test(r1.title || '') && /уже говорили «нет»/.test(r1.text || ''), '1. окно: «… принёс котёнка», фраза об отказе', [r1.title, r1.text]);
-    check(['Оставить', 'Оставить · ухаживаешь сам', 'Вернуть, где взяли', 'Пристроить знакомым', 'Пока ищем хозяина'].every(l => r1.labels?.includes(l)), '1. кнопки окна', r1.labels);
+    check(['Оставить', 'Оставить · «ухаживаешь сам»', 'Вернуть, где взяли', 'Пристроить знакомым', 'Пока ищем хозяина'].every(l => r1.labels?.includes(l)), '1. кнопки окна', r1.labels);
     check(r1.pet && r1.pet.owner !== 'player' && r1.pet.keeper === 'player' && r1.pet.kind === 'cat' && r1.pet.months === 2, '1. «Оставить»: котёнок дома, владелец — ребёнок, живёт с вами', r1.pet);
     check(r1.paid === r1.cost && r1.trust > 0 && r1.pending === 0, '1. «Оставить»: обустройство списано, доверие ребёнка +, очередь пуста', [r1.paid, r1.cost, r1.trust, r1.pending]);
     check(r1.drawsKeep === 0, '1. «Оставить» не тратит случайных чисел игры', r1.drawsKeep);
@@ -248,7 +250,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       // Заведённый при любящем партнёре — общий.
       const pet = adoptNow291('shared-test', { kind: 'dog', sex38: 'm', art38: '', source38: 'shelter', price: petKinds.dog.adopt, months: 12 });
       out.sharedOwner = pet?.household183?.owner; out.sharedWith = pet?.household183?.with291 === P.id;
-      petDetails(pet.id); out.detail = $('#modal p')?.textContent; __close();
+      petDetails(pet.id); out.detail = $('#modal').textContent; __close();
       // Неделя 276: строка «Питомцы» = petHours.
       const L = week276(); out.weekPets = (L.lines.find(l => l.id === 'pets')?.hours) ?? 0; out.petHours = petHours();
       out.err = window.__err291;
@@ -275,7 +277,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       const q = childOffer55(k, 'pet'); q.petKind = 'cat';
       childRequestMenu55(q.id);
       out.labels = [...document.querySelectorAll('#modal .options button')].map(b => ({ l: b.childNodes[0]?.textContent, d: b.disabled, h: b.querySelector('small')?.textContent }));
-      const self = out.labels.findIndex(o => o.l === 'Согласиться с условием · ухаживаешь сам');
+      const self = out.labels.findIndex(o => o.l === 'Согласиться с условием · «ухаживаешь сам»');
       choose(self);
       out.cond = q.cond291; out.status = q.status;
       __month();
@@ -307,7 +309,7 @@ async function page(browser, { seed = 29101, country = 'de', age = '18', gender 
       out.err = window.__err291;
       return out;
     });
-    const sl = (r3.labels || []).find(o => o.l === 'Согласиться с условием · ухаживаешь сам'), pl = (r3.labels || []).find(o => /^Согласиться с условием · оценки не ниже \d+ до конца четверти$/.test(o.l || ''));
+    const sl = (r3.labels || []).find(o => o.l === 'Согласиться с условием · «ухаживаешь сам»'), pl = (r3.labels || []).find(o => /^Согласиться с условием · оценки не ниже \d+ до конца четверти$/.test(o.l || ''));
     check(sl && !sl.d && /в неделе ребёнка, у вас 0 ч/.test(sl.h || '') && pl, '3. в просьбе: «ухаживаешь сам» и «оценки не ниже N до конца четверти»', r3.labels);
     check(r3.cond === 'self' && r3.pet?.owner && r3.pet.care === 'ok', '3. «ухаживаешь сам»: питомец ребёнка, уговор действует', r3);
     check(r3.heroHours === 0 && r3.kidWeek === 2 && /уход за питомцем 2 ч/.test(r3.line || ''), '3. часы ухода — в неделе ребёнка, у героя 0', [r3.heroHours, r3.kidWeek, r3.line]);
