@@ -54,7 +54,7 @@ function author2861(p){const a=author286(p?.author);return a&&!/[,;]| и |^[а-�
 function quote2861(p,kind,tone,key,used){
  const g=reviewQuotes2861[p.genre]||reviewQuotes2861.d,A=author2861(p),era=p.era==='m'?'m':'c';
  const all=[...(g[tone]||[]),...(kind==='blog'?reviewQuotes2861.blog[tone]||[]:[])].map(q=>typeof q==='string'?{q}:q);
- const ok=all.filter(o=>(!o.q.includes('{A}')||A)&&(!o.era||o.era===era));
+ const ok=all.filter(o=>(!o.q.includes('{A}')||A)&&(!o.era||o.era===era)&&(!o.who||o.who===kind));
  const free=ok.filter(o=>!used.has(o.q));
  const o=pick2861(free.length?free:ok,key+'|q')||{q:'Спектакль стоит увидеть'};
  used.add(o.q);
@@ -105,10 +105,11 @@ function toneShort2861(r){
  return list.length>1?list.slice(0,-1).join(', ')+' и '+list.at(-1):list[0];
 }
 function reviewLabel2861(r){const t=toneShort2861(r);return t?(r.items.length>1?'Рецензии: ':'Рецензия: ')+t:'';}
-// Вес сдвига в месяц tick: полная сила full мес. с выхода рецензий, потом линейно к нулю за fade мес.
+// Вес сдвига в месяц tick. Рецензии считаются в конце месяца at (после спроса этого месяца), поэтому сдвиг — со
+// следующего: полная сила full мес. (at+1…at+full), потом линейно к нулю за fade мес.
 function shiftW2861(r,tick){
- if(!r?.done||!r.shift||!(tick>=r.at))return 0;
- const a=tick-r.at,sh=reviews2861.shift;
+ if(!r?.done||!r.shift||!(tick>r.at))return 0;
+ const a=tick-r.at-1,sh=reviews2861.shift;
  return a<sh.full?1:Math.max(0,1-(a-sh.full+1)/(sh.fade+1));
 }
 
@@ -137,9 +138,14 @@ function hit2861(b,x){
  return playBase286(b,playOf286(x))>=reviews2861.hitBase;
 }
 function extCost2861(b,x){return Math.round(cost286(b,playOf286(x))*reviews2861.ext.share);}
-// Можно ли предложить «Продлить»: идёт третий месяц и дальше, хит, ещё не продлевали, не выдохся, не возобновлён.
+// Можно ли предложить «Продлить»: идёт третий месяц и дальше, хит, ещё не продлевали, не выдохся, не возобновлён и
+// ещё стареет (классика и сказки у своего пола свежести не стареют — продлевать нечего; без сдвига рецензий).
+function ages2861(b,x,tick){
+ const f=t=>rev2861Base.fresh.call(null,b,x,t);
+ return f(tick+reviews2861.ext.months)<f(tick)-1e-9;
+}
 function extOffer2861(b,x,tick=s.clock.ticks){
- return !!x&&!x.back2861&&!x.ext2861&&tick-x.prem>=2&&hit2861(b,x)&&!tired286(b,x,tick);
+ return !!x&&!x.back2861&&!x.ext2861&&tick-x.prem>=2&&hit2861(b,x)&&!tired286(b,x,tick)&&ages2861(b,x,tick);
 }
 function extWhy2861(b,st,x){
  const cost=extCost2861(b,x);
@@ -189,7 +195,9 @@ function revive2861(id,pid){
 }
 // Снятие: запомнить, был ли спектакль хитом (по нему — «Вернуть в афишу» через год).
 drop286=function(b,st,x,...a){
- const hit=(()=>{try{return hit2861(b,x);}catch(e){return false;}})();
+ // Постановку, отменённую до премьеры, хитом не считать.
+ const played=!!x&&(x.back2861||x.prem<=s.clock.ticks);
+ const hit=played&&(()=>{try{return hit2861(b,x);}catch(e){return false;}})();
  const out=rev2861Base.drop.call(this,b,st,x,...a);
  const y=st?.past?.at(-1);
  if(y&&y.id===x?.id&&hit)y.hit2861=true;
@@ -265,6 +273,8 @@ fill286=function(b,x,tick=s.clock.ticks){
  if(x?.back2861){
   if(x.prem>tick)return 'вводы · снова в афише '+bzWhen272(x.prem);
   if(x.prem===tick)return 'снова в афише с этого месяца';
+  // Первые месяцы после возвращения — без «интерес спадает» (свежесть возобновления ниже премьерной с первого дня).
+  if(tick-x.prem<3&&!tired286(b,x,tick))return 'снова в афише · идёт '+(typeof bzMonths272==='function'?bzMonths272(tick-x.prem):(tick-x.prem)+' мес.');
  }
  let out=rev2861Base.fill.call(this,b,x,tick);
  if(x?.back2861)out+=' · возобновлён';
@@ -312,9 +322,28 @@ repertoireMenu286=function(id,...a){
  };
  try{return rev2861Base.menu.call(this,id,...a);}finally{show=showBase;}
 };
+function deposit2861(id,gap){
+ const b=bzById272(id);if(!b)return;
+ const amount=Math.max(1,Math.ceil(gap));
+ if(!(s.cash>=amount*fxRate86(b.country)))toast('Не хватает личных денег.');
+ else bzDeposit272(id,amount);
+ repertoireMenu286(id);
+}
 function card2861(b,st,c){
  if(!c)return;
- c.main=[...(c.main||[]),/^Продлить «/,/^Вернуть в афишу «/];
+ const tick=s.clock.ticks,free=st.shows.length<slots286(b);
+ // «Вернуть в афишу» — главными, только когда в афише есть место; иначе — в «Других действиях» (серые, с причиной).
+ c.main=[...(c.main||[]),/^Продлить «/,...(free?[/^Вернуть в афишу «/]:[])];
+ // Место есть, не хватает только денег — «Вложить деньги в дело» ровно на недостающее (как карточка пьесы 286).
+ const y=free&&backList2861(b,st,tick).slice(0,reviews2861.back.list).find(z=>!slotWhy286(b,st,playOf286(z)));
+ if(y&&typeof bzDeposit272==='function'){
+  const cost=backCost2861(b,y);
+  if(!(b.cash>=cost)){
+   const gap=Math.ceil(cost-Math.max(0,b.cash));
+   (c.need??=[]).push({text:'На возвращение '+qt286(y.title)+' на счёте театра не хватает '+money286(b,gap),short:'не хватает денег на счёте театра',
+    fix:{label:'Вложить деньги в дело',hint:money286(b,gap)+' из личных · у вас '+money(s.cash),fn:()=>deposit2861(b.id,gap)}});
+  }
+ }
  const more=[];
  for(const x of st.shows){
   const r=x.rev2861,lab=reviewLabel2861(r);if(!lab)continue;

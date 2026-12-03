@@ -133,6 +133,20 @@ async function helpers(pg) {
         if (res.n !== count2861(b)) out.badN = [b.space157, res.n];
       }
       out.calls = done();
+      // Цитаты от первого лица — только блогам; «написана на прошлой неделе» — только классике.
+      const firstPerson = [].concat(...Object.values(reviewQuotes2861).map(g => [].concat(...Object.values(g)))).filter(o => typeof o === 'object' && o.who === 'blog').map(o => o.q);
+      out.firstPerson = firstPerson.length;
+      let fpBad = 0, weekBad = 0;
+      for (let i = 0; i < 400; i++) {
+        const p = plays[(i * 13) % plays.length], b = [small, mid, big][i % 3];
+        const res = reviewsFor2861(b, { id: p.id, title: p.title, prem: 900 + i }, { app: 1.3, vr: .9 });
+        for (const it of res.items) {
+          if (it.k !== 'blog' && /Мы придём|Пойдём ещё раз/.test(it.q)) fpBad++;
+          if (/на прошлой неделе/.test(it.q) && p.era === 'm') weekBad++;
+        }
+      }
+      out.fpBad = fpBad; out.weekBad = weekBad;
+      out.revivals = ['rave', 'mixed', 'pan'].reduce((a, t) => a + revivalQuotes2861[t].length, 0);
       out.tones = tones;
       out.shift = { rave: [Math.min(...shifts.rave), Math.max(...shifts.rave)], pan: [Math.min(...shifts.pan), Math.max(...shifts.pan)], mixed: [...new Set(shifts.mixed)] };
       out.rows = rows;
@@ -155,9 +169,11 @@ async function helpers(pg) {
     check('300 спектаклей: число рецензий по масштабу, цитаты разные, без undefined/NaN/{T}', !r.error && !r.badItem && !r.dupQuote && !r.badN, [r.badItem, r.dupQuote, r.badN]);
     check('тон: встречаются все три (восторг, сдержанно, разгромно), ни один не больше 60%', r.tones && Object.values(r.tones).every(n => n >= 30 && n <= 180), r.tones);
     check('сдвиг свежести: восторг +5…10%, разгромно −5…10%, сдержанно 0', r.shift && r.shift.rave[0] >= .05 && r.shift.rave[1] <= .1 && r.shift.pan[0] >= -.1 && r.shift.pan[1] <= -.05 && r.shift.mixed.join() === '0', r.shift);
-    check('сдвиг: 3 мес. в полную силу, потом сходит к нулю к 6-му месяцу', r.w && r.w.slice(0, 3).every(v => Math.abs(v - .08) < 1e-6) && r.w[3] > 0 && r.w[3] < .08 && r.w[5] > 0 && r.w.slice(6).every(v => Math.abs(v) < 1e-9), r.w);
+    check('сдвиг: в месяц выхода 0 (спрос уже посчитан), со следующего 3 мес. в полную силу, потом сходит к нулю', r.w && Math.abs(r.w[0]) < 1e-9 && r.w.slice(1, 4).every(v => Math.abs(v - .08) < 1e-6) && r.w[4] > 0 && r.w[4] < .08 && r.w[6] > 0 && Math.abs(r.w[7]) < 1e-9, r.w);
     check('автор в цитате — один человек (соавторы, «традиционный…», «Неизвестный автор» — без автора)', r.authors && r.authors[0] === 'Уильям Шекспир' && !r.authors[1] && !r.authors[2] && !r.authors[3] && r.authors[4] === 'Кандзэ Нобумицу', r.authors);
     check('рецензии считаются без Math.random', r.calls === 0, r.calls);
+    check('цитаты от первого лица («Мы придём», «Пойдём ещё раз») — только у блогов; «написана на прошлой неделе» — только классике', r.firstPerson >= 2 && r.fpBad === 0 && r.weekBad === 0, [r.firstPerson, r.fpBad, r.weekBad]);
+    check('рецензий на возобновление — 14 и больше', r.revivals >= 14, r.revivals);
     check('1. без ошибок страницы', !errors.length, errors.slice(0, 3));
     seeded = r.rows;
     await ctx.close();
@@ -258,6 +274,19 @@ async function helpers(pg) {
       // Не хит (разгромные рецензии, пьеса не на полный зал) — «Продлить» нет.
       const y = { ...x, ext2861: null, rev2861: { done: true, tone: 'pan', shift: 0 } };
       out.panOffer = extOffer2861(b, y);
+      // Классика у пола свежести не стареет — «Продлить» не предлагается (деньги ни за что).
+      const cl = plays286().find(p => p.era === 'c' && !p.kids && offered286(b, p) && playBase286(b, p) >= 1);
+      const old = { id: cl.id, title: cl.title, prem: s.clock.ticks - 200, by: 'owner', told: true, rev2861: { done: true, tone: 'rave', shift: 0 } };
+      out.floorOffer = extOffer2861(b, old);
+      // Постановка, отменённая на репетициях, — не хит.
+      const pc = pickList286(b, b.rep286).find(p => !p.kids && playBase286(b, p) >= 1 && p.id !== x.id);
+      const keepCash = b.cash; b.cash = 1e7;
+      const pastN = b.rep286.past.length;
+      while (b.rep286.shows.length >= slots286(b)) unstage286(b.id, b.rep286.shows.find(z => z !== x).id);
+      stage286(b.id, pc.id); unstage286(b.id, pc.id);
+      out.cancelHit = b.rep286.past.at(-1)?.id === pc.id ? !!b.rep286.past.at(-1).hit2861 : 'нет записи';
+      for (const z of b.rep286.past.slice(pastN)) z.hit2861 = false; // снятые здесь не мешают выбору «Вернуть» ниже
+      b.cash = keepCash;
       // Снятие хита: отметка hit2861; через 11 мес. вернуть нельзя, через 12 — можно.
       unstage286(b.id, x.id);
       const past = b.rep286.past.at(-1);
@@ -279,6 +308,7 @@ async function helpers(pg) {
       out.back = z ? { prem: z.prem - s.clock.ticks, charged: cash2 - b.cash === bcost, share: +(bcost / full).toFixed(2), back: !!z.back2861, fill: fill286(b, z) } : null;
       const t1 = s.clock.ticks;
       out.backFresh = z ? [0, 1, 2, 6, 12].map(k => +fresh286(b, z, t1 + k).toFixed(4)) : null;
+      out.backFill = z ? [1, 2, 3].map(k => fill286(b, z, t1 + k)) : null;
       const n = s.log.length;
       T.month(b, 3);
       const recs = s.log.slice(0, s.log.length - n);
@@ -288,6 +318,24 @@ async function helpers(pg) {
       repertoireMenu286(b.id);
       out.winText = T.text();
       T.clean();
+      // Снятый хит, полная афиша — «Вернуть в афишу» не главная; место есть, денег мало — «Вложить деньги в дело» ровно на недостающее.
+      const st3 = b.rep286, h2 = plays286().find(p => !p.kids && offered286(b, p) && !st3.shows.some(z => z.id === p.id) && !st3.past.some(z => z.id === p.id));
+      st3.past.push({ id: h2.id, title: h2.title, from: s.clock.ticks - 30, to: s.clock.ticks - 14, hit2861: true });
+      b.cash = 1e7;
+      while (st3.shows.length < slots286(b)) { const q = pickList286(b, st3)[0]; stage286(b.id, q.id); }
+      repertoireMenu286(b.id);
+      const lab2 = 'Вернуть в афишу «' + h2.title.replace(/«/g, '„').replace(/»/g, '“') + '»';
+      out.fullBack = { main: T.main().some(l => l.startsWith('Вернуть в афишу')), any: T.buttons().some(l => l.startsWith('Вернуть в афишу')) };
+      T.clean();
+      unstage286(b.id, st3.shows.find(z => z.prem > s.clock.ticks)?.id || st3.shows.at(-1).id);
+      const need = backCost2861(b, backList2861(b, st3)[0]);
+      b.cash = 100; s.cash = 1e9;
+      repertoireMenu286(b.id);
+      const fix = [...document.querySelectorAll('#modal button')].find(e => /^Вложить деньги в дело/.test(e.textContent.trim()));
+      out.dep = { fix: !!fix, main: T.main().some(l => l.startsWith('Вернуть в афишу')) };
+      fix?.click();
+      out.dep.cash = b.cash; out.dep.need = need; out.dep.kind = card273?.kind;
+      T.clean();
       return out;
     });
     check('«Продлить «…»» — хиту, главная кнопка окна «Репертуар»', !r.error && r.offer && r.extMain, r.error || [r.offer, r.extMain]);
@@ -296,6 +344,11 @@ async function helpers(pg) {
     check('продление: свежесть не падает 6 мес., потом снова спадает', ef.length && ef.slice(0, 7).every(v => Math.abs(v - ef[0]) < 1e-9) && ef[7] < ef[0] && ef[8] < ef[7], ef);
     check('строка спектакля: «продлён до …»', /продлён до [а-я]+ \d{4}/.test(r.fill || ''), r.fill);
     check('после разгромных рецензий «Продлить» нет', r.panOffer === false, r.panOffer);
+    check('классика у пола свежести — «Продлить» нет (продлевать нечего)', r.floorOffer === false, r.floorOffer);
+    check('постановка, отменённая на репетициях, хитом не считается', r.cancelHit === false, r.cancelHit);
+    check('возвращённый спектакль первые месяцы — «снова в афише · идёт …», без «интерес спадает»', r.backFill && r.backFill.slice(0, 2).every(t => /^снова в афише · идёт /.test(t) && !/спадает/.test(t)), r.backFill);
+    check('полная афиша: «Вернуть в афишу» — не главная, но есть', r.fullBack && !r.fullBack.main && r.fullBack.any, r.fullBack);
+    check('место есть, денег мало: «Вложить деньги в дело» — ровно недостающее, назад в «Репертуар»', r.dep && r.dep.fix && r.dep.main && Math.abs(r.dep.cash - r.dep.need) <= 1 && r.dep.kind === 'rep286', r.dep);
     check('снятый хит помечен; вернуть — через 12 мес., не через 11', r.hitMark && r.early === false && r.late === true, [r.hitMark, r.early, r.late]);
     check('«Вернуть в афишу «…»» — главная кнопка; месяц вводов, доля постановки (0,2…0,5)', r.backMain && r.back && r.back.prem === 1 && r.back.charged && r.back.back && r.back.share >= .2 && r.back.share <= .5 && /^вводы · снова в афише /.test(r.back.fill), [r.backMain, r.back]);
     const bf = r.backFresh || [];
