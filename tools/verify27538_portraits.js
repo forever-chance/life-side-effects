@@ -26,7 +26,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' ? INDEX.replace(BASE ? /<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>/g : /<script src="fixes27540\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
+    /* 275.49: fixes27549*.js (таблица по возрасту после полного осмотра) здесь не грузится — проверка своего слоя; 275.49 — verify27549_portraits.js */ const body = rel === 'offline-game.js' ? '' : rel === 'index.html' ? INDEX.replace(BASE ? /<script src="fixes27538\.js[^"]*"><\/script>|<script src="fixes27540\.js[^"]*"><\/script>|<script src="fixes27549(-data)?\.js[^"]*"><\/script>/g : /<script src="fixes27540\.js[^"]*"><\/script>|<script src="fixes27549(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();

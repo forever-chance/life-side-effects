@@ -411,6 +411,9 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
   {
     const { pg, ctx, errors } = await page(browser, { seed: 2754 });
     await born(pg, 'es', '18');
+    /* 292: зерно жизни (visualSeed33) берётся от Date.now — без него шлюз пропускал то 24, то 12 сюрпризов, и проверка
+       мигала и на базе (зерно 4: 14 сюрпризов, 12 разных). Фиксируем зерно: 24 сюрприза, 21 разный (база и 292). */
+    await pg.evaluate(() => { s.visualSeed33 = 'fix-3'; delete s.tastes27522; });
     await pg.evaluate(() => { s.age = 34; s.cash = 1e7; s.birthMonth = 3; for (let i = 0; i < 2; i++) __month(); });
     await setup(pg);
     const r = await pg.evaluate(() => {

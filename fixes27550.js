@@ -1,0 +1,17 @@
+'use strict';
+/* 275.50: «Новые портреты». Сами портреты — fixes27550-data.js (portrait-za-300-1-1, portrait-eg-300-1-2, portrait-nl-300-1-3, portrait-no-300-1-4), тут — их строки
+   в таблицах подбора 275.38/275.40 (подключается после fixes27540.js). Назначение портрета новым людям (assignPortrait33) прежнее: у человека,
+   у которого портрет уже есть, он не меняется.
+   Доноры подмены 'o' (детская и «10–15» стадии портретов серий 162–164): новые портреты в доноры не берутся — иначе у уже существующих людей
+   серий 162–164 список доноров вырос бы и картинка детства сменилась. Заодно у eg-300-1-2 «10–15» нарисована на вид 16–17 лет, а «6–9» на 10–11.
+   Своему человеку все стадии показываются как нарисованы (подростку до 16 никогда не отдаётся «16–39»). */
+(function(){
+ const ids=['portrait-za-300-1-1','portrait-eg-300-1-2','portrait-nl-300-1-3','portrait-no-300-1-4'];
+ for(const id of ids){
+  if(typeof portraitDonorSkip27538!=='undefined'&&!portraitDonorSkip27538.includes(id))portraitDonorSkip27538.push(id);
+  if(typeof portraitTeenSkip27540!=='undefined'&&!portraitTeenSkip27540.includes(id))portraitTeenSkip27540.push(id);
+ }
+ if(typeof portraitRegion27540!=='undefined'){
+  for(const [o,r] of [['нидерландское','north'],['фризское','north'],['зулусское','af'],['коса','af']])if(!portraitRegion27540[o])portraitRegion27540[o]=r;
+ }
+})();
