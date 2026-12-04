@@ -16,6 +16,7 @@
 //  7. 24 месяца с несколькими смертями: нет NaN и ошибок, хранимые роли прежние.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -37,10 +38,12 @@ async function page(browser, seed = 27523, country = 'ru') {
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await det.beforeBirth(pg);
   await pg.evaluate(([seed, country]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
@@ -95,6 +98,7 @@ async function page(browser, seed = 27523, country = 'ru') {
     window.__items = () => decisionItems24().filter(i => /^Прощание/.test(i.title));
     window.__host = q => s.people.find(p => p.id === q.host);
   }, [seed, country]);
+  await det.afterBirth(pg);
   return pg;
 }
 

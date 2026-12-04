@@ -250,7 +250,8 @@ async function helpers(pg) {
     check(R.over6 === 0, 'стенд: ни один заголовок не чаще 6 раз за десятилетие (кроме сводок)', R.text.split('\n')[6]);
     check(!L.some(r => r.fatal || (r.errors || []).length), 'стенд: без ошибок страницы', L.flatMap(r => r.errors || []).slice(0, 3));
     const sums = L.flatMap(r => (r.summaries || []).map((e, i, a) => ({ t: e.text, same: i > 0 && a[i - 1].text === e.text })));
-    const badSum = sums.filter(x => /Ещё из этого года|Из этого года запомнится|Поступления за месяцы|\d{2}[\s\u00a0\u202f]?\d{3}/.test(x.t));
+    /* 275.67: строка налога 266 («Налог N% с дохода (…): сумма.») дописывается к итогам с суммой намеренно — её проверяют verify.js, 27512, 27515 */
+    const badSum = sums.filter(x => /Ещё из этого года|Из этого года запомнится|Поступления за месяцы|\d{2}[\s\u00a0\u202f]?\d{3}/.test(x.t.replace(/ Налог \d+% с дохода \([^)]*\)[^:]*: [^.]*\./g, '')));
     check(sums.length > 100 && !badSum.length, 'стенд: «Итоги года» без цитат заголовков и сумм до рубля', badSum.slice(0, 3).map(x => x.t));
     check(!sums.some(x => x.same), 'стенд: «Итоги года» не повторяются слово в слово два года подряд', sums.filter(x => x.same).slice(0, 3).map(x => x.t));
   }

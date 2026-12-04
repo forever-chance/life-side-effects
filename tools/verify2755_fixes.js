@@ -20,6 +20,7 @@
 //    зовёт на своё новоселье (и случайным событием тоже), а тот, у кого вы живёте, — нет.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -40,6 +41,7 @@ async function page(browser, { country = 'ru', seed = 2755, width = 390, height 
     if (rel === 'index.html' && BASE) body = Buffer.from(body.toString('utf8').replace(/<script src="fixes2755\.js[^"]*"><\/script>/, ''));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx, { seed: 2755 });
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -49,8 +51,10 @@ async function page(browser, { country = 'ru', seed = 2755, width = 390, height 
   // чисел страница успела потратить до «Родиться» (это зависит от времени загрузки), так что сценарий, которому
   // нужны родители вместе, задаёт его явно.
   await pg.evaluate(([c, hh]) => { for (const [k, v] of [['startAge', '18'], ['country', c], ...(hh ? [['familyHousehold131', hh]] : [])]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, [country, household]);
+  await det.beforeBirth(pg, { seed: 2755 });
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await det.afterBirth(pg);
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();

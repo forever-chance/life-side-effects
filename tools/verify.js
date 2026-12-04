@@ -160,7 +160,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     const { pg, errors, ctx } = await page(browser, { startAge: '18', country: 'nl' });
     await pg.evaluate("(()=>{const t=s.clock.ticks;s.localEvent99={id:'local99-t',tick:t,expires:t+2,status:'offered',country:s.country,city:residenceCity(),title:'Кингсдей',text:'Город в оранжевом.',companion:null,holiday130:true,family178:null,price:10};s.cash+=100;openDecision24('local99','local99-t');})()");
     const m = await pg.evaluate(modal);
-    check('праздник: у вариантов видны эффекты', m.buttons.some(b => /Заглянуть ненадолго.*Настроение лучше/.test(b)) && m.buttons.some(b => /Отдохнуть дома.*Усталость −4/.test(b)), m);
+    check('праздник: у вариантов видны эффекты', m.buttons.some(b => /Заглянуть ненадолго.*Настроение (лучше|\+\d+)/.test(b)) /* 275.67: с 269 числа видны, у черт 277.2 — «Настроение +N» */ && m.buttons.some(b => /Отдохнуть дома.*Усталость −4/.test(b)), m);
     await pg.evaluate(click('/Заглянуть ненадолго/'));
     const last = await pg.evaluate("s.log[0]&&s.log[0].title+' | '+s.log[0].text");
     check('праздник: запись называет праздник', /Кингсдей \| Вы заглядываете на «Кингсдей»/.test(last), last);
