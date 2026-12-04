@@ -63,12 +63,29 @@ function scenario(who) {
   const bro = mk('Брат', 49, 'm');
   familyState27();
   for (const k of [son, dau, kid]) if (k.bio27) k.bio27.parents = ['player', partner.id];
-  son.memories = ['Вы вместе чинили велосипед на даче.', 'Сын поступил в университет.'];
+  const given = son.givenName166 || son.name.split(' ')[0];
+  son.memories = ['Вы вместе чинили велосипед на даче.', 'Сын поступил в университет.', 'Вы помогли ' + given + ' с переездом.'];
+  // Тёзка сына (п. 3): записи о нём не должны попасть в «Предысторию» сына.
+  const twin = mk('Друг', 40, 'm'); twin.name = given + ' Чужойфамильев'; twin.givenName166 = given;
+  log('Ссора · ' + given + ' Чужойфамильев', 'Вы поссорились с ' + given + ' из-за денег.', 'Люди');
   if (son.agency55) son.agency55.interests = [...new Set([...(son.agency55.interests || []), 'photo'])];
   months(14);
+  // П. 4: год начала работы — из записи «Новая работа: …» (months family27 растут годом).
+  if (son.bio27 && !son.bio27.job) { const pj = professions16.find(j => !j.license && j.id !== 'teacher'); son.bio27.job = { profession: pj.id, title: pj.title, incomeRatio: .9, months: 0 }; son.occupation = pj.title; }
+  const job4 = son.bio27?.job;
+  if (job4 && son.bio27) { job4.months = 36; son.bio27.history = [...(son.bio27.history || []), { tick: s.clock.ticks - 30, text: 'Новая работа: ' + String(job4.title).split(' · ')[0] }]; }
+  const jobYear = /(\d{4})$/.exec(dateLabel86(s.clock.ticks - 30))?.[1] || null;
+  // П. 7: концерт с братом (не с наследником) — его любимый артист учитывает этот концерт.
+  if (typeof artists292 !== 'undefined') { const a = artists292.find(x => (x.cc === bro.country || x.world) && x.start <= s.year && x.last >= s.year - bro.age + 14); if (a) { const x = concerts292s(); x.seen[a.id] = { f: s.clock.ticks, l: s.clock.ticks, n: 1, b: 3, w: [bro.id] }; } }
+  // П. 1: кино прежней жизни заведено (зерно вымышленных премьер).
+  films269();
   const R = { son, partner, daughter15: dau, kid10: kid, brother: bro }[who];
   R.inner.trust = 80;
   const old = s, oldSeed = s.visualSeed33;
+  const prem = () => { const out = []; for (let ym = 2028 * 12 + 2; ym < 2031 * 12; ym += 5) for (const f of futureMonth269(ym) || []) out.push(f.id + ' ' + f.title); return out.join('|'); };
+  const prem0 = prem(), fseed0 = s.films269?.seed;
+  const death0 = visualHash49('death2758:natural'), kind0 = h2752('291|heroKind|' + (s.visualSeed33 || ''));
+  const school0 = R.age < 18 && typeof schoolProgram73 === 'function' ? schoolProgram73(R.country, R.school?.type || 'public', schoolIdentity73(R), R.city18)?.second ?? null : undefined;
   // Близкий — как его показывала карточка.
   const card = () => { personDetail(R.id); for (const d of document.querySelectorAll('#modal details')) d.open = true; const t = $('#modal').innerText; close(); return t; };
   const pf = R.age >= 12 ? personFav292(R) : {}, pm = personMusic292(R);
@@ -90,6 +107,17 @@ function scenario(who) {
   let ok = false; try { ok = continueAs274(R.id); } catch (e) { return { e: String(e.stack || e).slice(0, 800) }; }
   close();
   if (!ok || s === old) return { e: 'продолжение не вышло' };
+  {
+    const x = s.heir27568, pastText = x ? JSON.stringify(x.past) : '';
+    const death1 = visualHash49('death2758:natural'), kind1 = h2752('291|heroKind|' + (s.visualSeed33 || ''));
+    const keep = s.heir27568; delete s.heir27568; const death2 = visualHash49('death2758:natural'); s.heir27568 = keep;
+    const school1 = school0 === undefined ? undefined : schoolProgram73(s.country, s.school?.type || 'public', schoolIdentity73(null), R.city18)?.second ?? null;
+    const workRow = x?.past?.rows?.find(r => r[0] === 'Работа')?.[1] || '';
+    window.__fix27568 = { fseed0, fseed1: s.films269?.seed, from271: s.films269?.from271, prem0, prem1: prem(), death0, death1, death2, kind0, kind1, school0, school1,
+      twin: /Чужойфамильев/.test(pastText), workRow, jobYear, dots: /\.\./.test(pastText + s.log.map(e => e.text).join(' ')),
+      low: typeof low27568 === 'function' ? low27568('PhD · магистратура') : null, vy: /(^|[^А-Яа-яЁё])[Вв]ы(?=[^А-Яа-яЁё]|$)|(^|[^А-Яа-яЁё])ваш/.test(JSON.stringify([x?.past?.rows?.filter(r => /^С |^Общая история/.test(r[0])), x?.past?.log])),
+      memRow: x?.past?.rows?.find(r => /^С |^Общая история/.test(r[0])) || null, given: R.givenName166 || String(R.name).split(' ')[0] };
+  }
   // Отрисовка не пишет в s. Первая отрисовка после продолжения обновляет снимок «Важного» (changes68.baseline.hs.kind —
   // так и до 275.68, BASE=1 то же), поэтому сравнение — со второй.
   render(); setTab('people'); setTab('story');
@@ -133,7 +161,7 @@ function scenario(who) {
   months(13);
   const sum = s.log.find(e => e.title === 'Итоги прожитого года');
   const year = { sum: sum ? sum.text : null, kept: s.log.some(e => e.title === 'Предыстория'), dead: !!s.dead };
-  return { before, after, others: othersAfter, noRandom, displaced, oldLife: /Предыстория/.test(oldLife), year };
+  return { before, after, others: othersAfter, noRandom, displaced, oldLife: /Предыстория/.test(oldLife), year, fix: window.__fix27568 };
 }
 
 (async () => {
@@ -174,11 +202,21 @@ function scenario(who) {
     if (b.want && c.who !== 'kid10') check(log[i0 + 1]?.x.includes(b.want), L + ': в «Предыстории» — желание человека', log[i0 + 1]?.x);
     if (b.job) check(log[i0 + 1]?.x.includes(b.job.split(' · ')[0]), L + ': в «Предыстории» — работа человека', log[i0 + 1]?.x);
     check(/Предыстория/.test(a.prof) && a.prof.includes(String(b.born)), L + ': раздел «Предыстория» в профиле героя');
-    if (/Общая история[\s\S]*Вы вместе чинили велосипед/.test(b.card)) check(a.prof.includes('Вы вместе чинили велосипед'), L + ': общая история с умершим — в «Предыстории»');
+    if (/Общая история[\s\S]*Вы вместе чинили велосипед/.test(b.card)) check(a.prof.includes('Вместе чинили велосипед'), L + ': общая история с умершим — в «Предыстории»');
     check(a.write, L + ': отрисовка и окна не пишут в s', a.diff);
     check(r.noRandom, L + ': без случайных чисел игры');
     check(!r.oldLife, L + ': продолжение без отметки (старое) — без «Предыстории»');
     if (r.displaced) check(r.displaced.was === b.fav.films && r.displaced.now === r.displaced.other && r.displaced.inTop.includes(r.displaced.was), L + ': любимый фильм «Кино» вытесняет новый по правилу filmSeen269, прежний остаётся в «Любимом»', r.displaced);
+    const fx = r.fix || {};
+    check(fx.fseed0 != null && fx.fseed1 === fx.fseed0 && fx.prem1 === fx.prem0 && fx.from271 != null, L + ': п.1 кино: зерно и вымышленные премьеры прежней жизни (from271 есть)', { s0: fx.fseed0, s1: fx.fseed1, from271: fx.from271, same: fx.prem1 === fx.prem0 });
+    check(fx.death1 !== fx.death0 && fx.death2 === fx.death0 && fx.kind1 !== fx.kind0, L + ': п.2 причина смерти и вид питомца героя — свои броски (без отметки — прежние)', fx);
+    if (c.who === 'son') check(!fx.twin, L + ': п.3 тёзка не попадает в «Предысторию»');
+    if (c.who === 'son') check(fx.jobYear && fx.workRow.endsWith('с ' + fx.jobYear + ' года'), L + ': п.4 год начала работы — из записи «Новая работа»', { row: fx.workRow, year: fx.jobYear });
+    check(!fx.dots, L + ': п.5 без «..»');
+    check(/^PhD/.test(fx.low || ''), L + ': п.6 аббревиатура не понижается', fx.low);
+    if (fx.school0 !== undefined) check(fx.school0 === fx.school1, L + ': п.8 второй язык школы — тот же', { was: fx.school0, now: fx.school1 });
+    check(!fx.vy, L + ': п.9 «Общая история» и «В истории семьи» — в третьем лице, без «вы»', fx.memRow);
+    if (c.who === 'son') check(fx.memRow && /^С (матерью|отцом) \(/.test(fx.memRow[0]) && fx.memRow[1].some(l => /^Помогл?а? с переездом/.test(l)) && !fx.memRow[1].join(' ').includes(fx.given), L + ': п.9 «С матерью (Имя)»: «Помогла с переездом», без имени героя', fx.memRow);
     if (!r.year.dead) check(r.year.kept && !/Предыстори|Родились/.test(r.year.sum || ''), L + ': через год «Предыстория» в «Истории», в итогах года её нет', r.year);
     check(!errors.length, L + ': без ошибок страницы', errors.slice(0, 3));
     table.push([L,

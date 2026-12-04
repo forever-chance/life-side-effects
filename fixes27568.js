@@ -50,7 +50,65 @@ const heir27568={
 const openKey27568='life27568-open';
 function h27568(key){return typeof h2752==='function'?h2752('27568|'+key):.5;}
 function cap27568(t){t=String(t??'');return t.charAt(0).toUpperCase()+t.slice(1);}
-function low27568(t){t=String(t??'');return t.charAt(0).toLowerCase()+t.slice(1);}
+// Аббревиатуры («PhD», «MBA») не понижаются: в первом слове после первой буквы есть заглавная.
+function low27568(t){t=String(t??'');const w=t.split(/\s/)[0]||'';if(/^.[^\s]*[A-ZА-ЯЁ]/.test(w))return t;return t.charAt(0).toLowerCase()+t.slice(1);}
+// Точка в конце — одна («мес.» не даёт «мес..»).
+function dot27568(t){t=String(t??'').trim();return /[.!?…]$/.test(t)?t:t+'.';}
+// Творительный падеж роли («С матерью (Имя)»): слова роли по таблице, прилагательные — по окончанию.
+const instrWords27568={мать:'матерью',мама:'мамой',отец:'отцом',папа:'папой',брат:'братом',сестра:'сестрой',муж:'мужем',жена:'женой',
+ сын:'сыном',дочь:'дочерью',бабушка:'бабушкой',дедушка:'дедушкой',прабабушка:'прабабушкой',прадедушка:'прадедушкой',внук:'внуком',
+ внучка:'внучкой',правнук:'правнуком',правнучка:'правнучкой',партнёр:'партнёром',партнёрша:'партнёршей',дядя:'дядей',тётя:'тётей',
+ племянник:'племянником',племянница:'племянницей',свёкор:'свёкром',свекровь:'свекровью',тесть:'тестем',тёща:'тёщей',зять:'зятем',
+ невестка:'невесткой',пасынок:'пасынком',падчерица:'падчерицей',отчим:'отчимом',мачеха:'мачехой',бывший:'бывшим',бывшая:'бывшей'};
+function instr27568(label){
+ const words=String(label||'').toLowerCase().split(/\s+/).filter(Boolean);if(!words.length)return '';
+ const out=[];
+ for(const w of words){
+  if(instrWords27568[w]){out.push(instrWords27568[w]);continue;}
+  if(/ый$|ой$/.test(w)){out.push(w.replace(/(ый|ой)$/,'ым'));continue;}
+  if(/ий$/.test(w)){out.push(w.replace(/ий$/,'им'));continue;}
+  if(/ая$/.test(w)){out.push(w.replace(/ая$/,'ой'));continue;}
+  return '';
+ }
+ return out.join(' ');
+}
+// Запись прежней жизни — в третьем лице: «вы» там — умерший. «Вы помогли …» → «помогла …» (sub — без подлежащего,
+// иначе «мать помогла …»), «вас/вам/ваш» → «её/ей/её»; имя самого героя из текста убирается (он и есть «вы» теперь).
+const verbs27568={нашли:['нашёл','нашла'],пришли:['пришёл','пришла'],ушли:['ушёл','ушла'],зашли:['зашёл','зашла'],вышли:['вышел','вышла'],
+ пошли:['пошёл','пошла'],перешли:['перешёл','перешла'],дошли:['дошёл','дошла'],сошли:['сошёл','сошла'],вошли:['вошёл','вошла'],
+ принесли:['принёс','принесла'],привезли:['привёз','привезла'],отвезли:['отвёз','отвезла'],увезли:['увёз','увезла'],смогли:['смог','смогла'],
+ помогли:['помог','помогла'],легли:['лёг','легла'],могли:['мог','могла']};
+function verb27568(v,f){
+ const lo=v.toLowerCase();let out;
+ if(verbs27568[lo])out=verbs27568[lo][f?1:0];
+ else if(/лись$/.test(lo))out=lo.slice(0,-4)+(f?'лась':'лся');
+ else if(/ли$/.test(lo)){const b=lo.slice(0,-2);out=/[аеёиоуыэюя]$/.test(b)?b+(f?'ла':'л'):b+(f?'ла':'');}
+ else out=lo;
+ return v.charAt(0)!==lo.charAt(0)?out.charAt(0).toUpperCase()+out.slice(1):out;
+}
+const mutual27568='поженились|познакомились|встретились|помирились|расстались|договорились|поссорились|созвонились|переписывались|виделись|стали семь[ёе]й|решили жить вместе';
+const preps27568='за|у|с|со|к|ко|от|для|без|о|об|обо|про|при|на|в|во|перед|над|под|после|до|из|через|между';
+function third27568(text,o){
+ let t=String(text??'');const f=o.g==='f',L='[А-Яа-яЁё]';
+ const m=/^(\d{4}: )/.exec(t),pre=m?m[1]:'';if(pre)t=t.slice(pre.length);
+ for(const n of (o.names||[]).filter(Boolean).sort((a,b)=>b.length-a.length)){
+  const e=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  t=t.replace(new RegExp('(^|[^А-Яа-яЁёA-Za-z])(с |у |к |для |о |про )?'+e+'(?=$|[^А-Яа-яЁёA-Za-z])','g'),'$1');
+ }
+ // «Вы вместе …», «вы поженились», «вы стали семьёй» — оба: подлежащее уходит, глагол остаётся во множественном числе.
+ t=t.replace(new RegExp('(^|[^А-Яа-яЁё])([Вв]ы)\\s+(вместе|вдвоём|'+mutual27568+')(?=[^А-Яа-яЁё]|$)','g'),(_,a,vy,w)=>a+(vy==='Вы'?w.charAt(0).toUpperCase()+w.slice(1):w));
+ t=t.replace(new RegExp('(^|[^А-Яа-яЁё])([Вв]ы)\\s+('+L+'+(?:лись|ли))(?='+'[^А-Яа-яЁё]|$)','g'),(_,a,vy,v)=>a+(o.subj?(vy==='Вы'?o.subj.charAt(0).toUpperCase()+o.subj.slice(1):o.subj)+' ':'')+verb27568(vy==='Вы'&&!o.subj?v.charAt(0).toUpperCase()+v.slice(1):v,f));
+ const pron={вас:f?'её':'его',вам:f?'ей':'ему',вами:f?'ей':'им',вы:f?'она':'он'},npron={вас:f?'неё':'него',вам:f?'ней':'нему',вами:f?'ней':'ним'};
+ t=t.replace(new RegExp('(^|[^А-Яа-яЁё])(?:('+preps27568+')\\s+)?(вас|вам|вами|вы|ваш'+L+'*)(?=[^А-Яа-яЁё]|$)','gi'),(all,a,pr,w)=>{
+  const lw=w.toLowerCase();let r=/^ваш/.test(lw)?(f?'её':'его'):pr&&npron[lw]?npron[lw]:pron[lw];
+  if(!r)return all;
+  if(!pr&&w.charAt(0)!==lw.charAt(0))r=r.charAt(0).toUpperCase()+r.slice(1);
+  return a+(pr?pr+' ':'')+r;
+ });
+ t=t.replace(/\s+([,.;:!?])/g,'$1').replace(/\s{2,}/g,' ').replace(/^[\s,;:]+/,'').trim();
+ if(t)t=t.charAt(0).toUpperCase()+t.slice(1);
+ return pre+t;
+}
 function clean27568(t){t=String(t??'').trim();try{if(typeof cleanText2731==='function')t=cleanText2731(t);}catch(e){}return t.replace(/\s+/g,' ');}
 function date27568(tick){try{if(typeof dateLabel86==='function'&&Number.isFinite(+tick))return dateLabel86(+tick);}catch(e){}return '';}
 
@@ -87,7 +145,14 @@ function pastRows27568(O,R){
  // Работа: запись о работе, иначе занятие из карточки.
  const job=R.bio27?.job||R.agency55?.job||null;
  const occ=String(R.occupation||'').trim();
- if(job?.title){const m=+job.months||0;add('Работа',String(job.title).split(' · ')[0]+(m>=12?', с '+(O.year-Math.floor(m/12))+' года':''));}
+ if(job?.title){
+  // Год — из записи «Новая работа: <название>» (bio27/agency55.history); months family27 растут годом (+12) — по ним
+  // год выходил на год раньше. Записи нет — без года.
+  const title=String(job.title).split(' · ')[0];
+  const hit=[...(R.bio27?.history||[]),...(R.agency55?.history||[])].filter(h=>h&&typeof h.text==='string'&&h.text.startsWith('Новая работа: '+title)).sort((a,b)=>(+b.tick||0)-(+a.tick||0))[0];
+  let y='';if(hit){const d=date27568(+hit.tick);const yy=/(\d{4})$/.exec(d);if(yy&&+yy[1]<O.year)y=', с '+yy[1]+' года';}
+  add('Работа',title+y);
+ }
  else if(occ&&R.age>=18&&!/^Не записано$/.test(occ))add('Занятие',occ);
  // Пара и дети.
  if(g){
@@ -119,15 +184,22 @@ function pastRows27568(O,R){
  }
  bio.sort((a,b)=>a[0]-b[0]);
  const bioRows=bio.slice(-heir27568.bio).map(([t,x])=>[date27568(t)||'Раньше',x]);
- // Общая история (память из карточки) — без того, что уже есть в биографии («2049: Новая работа…»).
+ // Общая история (память из карточки) — без того, что уже есть в биографии («2049: Новая работа…»), в третьем лице:
+ // «вы» в ней — умерший. Подпись — «С матерью (Имя)», строки без подлежащего; роль без падежа — «Общая история».
  const inBio=new Set(bio.map(([,x])=>x.split('. ')[0]));
+ const heirNames=[R.name,R.givenName166].filter(x=>x&&String(x).length>=2).map(String);
+ const ins=instr27568(dLabel),memLabel=ins?'С '+ins+' ('+D+')':'Общая история';
  const mem=(R.memories||[]).filter(m=>typeof m==='string'&&m.trim()).map(clean27568)
-  .filter(m=>!inBio.has(m.replace(/^\d{4}: /,'').split('. ')[0])).slice(-heir27568.mem);
- add('Общая история',mem);
+  .filter(m=>!inBio.has(m.replace(/^\d{4}: /,'').split('. ')[0])).slice(-heir27568.mem)
+  .map(m=>third27568(m,{g:O.gender,subj:ins?'':low27568(dLabel||''),names:heirNames})).filter(m=>m.replace(/^\d{4}: /,'').length>2);
+ add(memLabel,mem);
  const notes=(R.lifeNotes||[]).filter(m=>typeof m==='string'&&m.trim()).slice(-4).map(clean27568);
  add('Своя жизнь',notes);
- // Записи прежней «Истории», где человек назван (полным или личным именем), — что было с умершим.
- const names=[R.name,R.givenName166].filter(x=>x&&String(x).length>=3).map(x=>String(x));
+ // Записи прежней «Истории», где человек назван, — что было с умершим. Личное имя — только если оно в прежней жизни
+ // ни у кого больше не было (ни у людей, ни у прежнего героя), иначе только полное: иначе ловятся тёзки.
+ const given=R.givenName166||String(R.name||'').split(' ')[0];
+ const twin=given&&(String(O.name||'')===given||(O.people||[]).some(p=>p.id!==R.id&&(p.givenName166||String(p.name||'').split(' ')[0])===given));
+ const names=[R.name,twin?'':given].filter(x=>x&&String(x).length>=3).map(x=>String(x));
  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const re=names.length?new RegExp('(^|[^А-Яа-яЁёA-Za-z])('+names.map(esc).join('|')+')($|[^А-Яа-яЁёA-Za-z])'):null;
  // Заголовок без имени — с фразой записи, где человек назван.
@@ -135,7 +207,7 @@ function pastRows27568(O,R){
   const title=clean27568(e.title);if(re.test(title))return title;
   const part=(String(e.text||'').match(/[^.!?]+[.!?]*/g)||[]).find(x=>re.test(x))||'';
   const cut=clean27568(part).slice(0,180);
-  return title+(cut?': '+cut:'');
+  return third27568(title+(cut?': '+cut:''),{g:O.gender,subj:low27568(dLabel||''),names:[]});
  };
  const logRows=re?(O.log||[]).filter(e=>e&&e.title&&!e.continued274&&!/^(Последняя запись|История семьи продолжается|Предыстория|Итоги прожитого года)$/.test(e.title)&&re.test(String(e.title)+' '+String(e.text||'')))
   .slice(0,heir27568.log).reverse().map(e=>[String(e.year||''),line(e)]):[];
@@ -185,12 +257,28 @@ if(B27568.transformLife274)transformLife274=function(F,O,R,deceasedId,...rest){
   const x={v:1,rid:snap.rid,t,year:F.year,fav:snap.fav||{},music:snap.music||null,seed43:snap.seed43||null,hobbies:snap.hobbies||[],past:snap.past,favText:snap.favText||''};
   F.heir27568=x;
   try{
-   const fid=x.fav.films;
-   if(fid&&typeof filmById269==='function'&&filmById269(fid)){
+   // Кино: зерно вымышленных премьер (seed) и месяц, с которого премьеры из сюжетов 271 (from271), — прежней жизни;
+   // иначе обёртка films269 (stories271.js) сочла бы жизнь сохранением 269–270 и пустила премьеры G… вместо H…
+   const fid=x.fav.films,of=O.films269,favOk=fid&&typeof filmById269==='function'&&filmById269(fid);
+   if(favOk||of){
     const f=F.films269??={seen:{},recent:[],fav:null,favScore:-1};
-    if(!f.fav){f.fav=fid;f.favScore=heir27568.favScore[0]+Math.round(h27568('fs|'+fid)*heir27568.favScore[1]);}
+    if(of&&of.seed!=null)f.seed=of.seed;else f.seed??=Math.floor(h27568('films|'+(O.saveId||''))*2147483648);
+    if(of&&of.from271!=null)f.from271=of.from271;else f.from271??=(typeof FUTURE_FROM269==='number'?FUTURE_FROM269:2028*12);
+    if(favOk&&!f.fav){f.fav=fid;f.favScore=heir27568.favScore[0]+Math.round(h27568('fs|'+fid)*heir27568.favScore[1]);}
    }
   }catch(e){console.error(e);}
+  // 7. Концерты, на которые люди ходили с умершим (s.concerts292.seen, w — кто был): их любимый артист (personFav292)
+  //    учитывает эти концерты. Новая жизнь их не видела — записи с другими людьми лежат в s.heir27568.seen и подмешиваются
+  //    к чтению personFav292 (обёртка ниже); «Любимое» героя (heroItems292) их не видит.
+  try{
+   const seen=O.concerts292?.seen||{},keep={},drop=new Set([R.id,'player',deceasedId]);
+   for(const [aid,r] of Object.entries(seen)){const w=(r?.w||[]).filter(id=>!drop.has(id));if(w.length)keep[aid]={b:r.b||0,w,f:r.f,l:r.l,n:r.n||1};}
+   if(Object.keys(keep).length)x.seen=keep;
+  }catch(e){console.error(e);}
+  // 8. Школа: программа языков школы героя считается по «личности» (schoolIdentity73: у героя — saveId), у человека —
+  //    по его id. Наследнику остаётся программа человека (тот же второй язык).
+  // 10. Потребности в быту (family54 personalNeeds54) — человека.
+  try{if(R.needs54&&typeof R.needs54==='object')F.needs54={...R.needs54};}catch(e){}
   // 4. Увлечения.
   try{
    if(x.hobbies.length){F.hobbies??={};for(const id of x.hobbies)if(!F.hobbies[id])F.hobbies[id]={interest:heir27568.interest[0]+Math.round(h27568('hi|'+id)*heir27568.interest[1]),sessions:0,past27568:true};}
@@ -231,16 +319,16 @@ if(B27568.transformLife274)transformLife274=function(F,O,R,deceasedId,...rest){
 // Короткая запись в «Историю»: откуда вы, учёба, работа, пара, желание, любимое.
 function past27568Summary(x){
  const r=new Map((x?.past?.rows||[]).map(([a,b])=>[a,b])),out=[];
- const born=r.get('Родились');if(born)out.push('Родились: '+born+'.');
- if(r.get('Образование'))out.push('Образование: '+r.get('Образование')+'.');
- if(r.get('Учились'))out.push('Учились: '+r.get('Учились')+'.');
- if(r.get('Школа'))out.push('Школа: '+r.get('Школа')+'.');
- if(r.get('Работа'))out.push('Работа: '+r.get('Работа')+'.');
- else if(r.get('Занятие'))out.push('Занятие: '+r.get('Занятие')+'.');
- if(r.get('Пара'))out.push('Пара: '+r.get('Пара')+'.');
- if(r.get('Дети'))out.push('Дети: '+r.get('Дети')+'.');
- if(r.get('Желание'))out.push(r.get('Желание')+'.');
- if(x?.favText)out.push('Любимое: '+low27568(x.favText).replace(/\.$/,'')+'.');
+ const born=r.get('Родились');if(born)out.push(dot27568('Родились: '+born));
+ if(r.get('Образование'))out.push(dot27568('Образование: '+r.get('Образование')));
+ if(r.get('Учились'))out.push(dot27568('Учились: '+r.get('Учились')));
+ if(r.get('Школа'))out.push(dot27568('Школа: '+r.get('Школа')));
+ if(r.get('Работа'))out.push(dot27568('Работа: '+r.get('Работа')));
+ else if(r.get('Занятие'))out.push(dot27568('Занятие: '+r.get('Занятие')));
+ if(r.get('Пара'))out.push(dot27568('Пара: '+r.get('Пара')));
+ if(r.get('Дети'))out.push(dot27568('Дети: '+r.get('Дети')));
+ if(r.get('Желание'))out.push(dot27568(r.get('Желание')));
+ if(x?.favText)out.push(dot27568('Любимое: '+low27568(x.favText).replace(/\.$/,'')));
  return out.join(' ');
 }
 
@@ -266,6 +354,41 @@ if(B27568.heroItems292)heroItems292=function(kind,...rest){
  return items;
 };
 
+// ---------- Любимое людей, ходивших на концерты с умершим ----------
+if(typeof personFav292==='function'){
+ const pfBase27568=personFav292;
+ personFav292=function(p,...rest){
+  const past=typeof s!=='undefined'&&s?.heir27568?.seen;
+  if(!past)return pfBase27568.call(this,p,...rest);
+  // Только на время вызова: чтение видит и прежние концерты; s.concerts292 возвращается как было (отрисовка не пишет).
+  const had=Object.prototype.hasOwnProperty.call(s,'concerts292'),c0=s.concerts292,seen={...past};
+  for(const [aid,r] of Object.entries(c0?.seen||{})){const q=seen[aid];seen[aid]=q?{...r,b:Math.max(r.b||0,q.b||0),w:[...new Set([...(q.w||[]),...(r.w||[])])]}:r;}
+  s.concerts292={...(c0||{}),seen};
+  try{return pfBase27568.call(this,p,...rest);}
+  finally{if(had)s.concerts292=c0;else delete s.concerts292;}
+ };
+}
+// ---------- Школа: программа языков человека ----------
+if(typeof schoolIdentity73==='function'){
+ const siBase27568=schoolIdentity73;
+ schoolIdentity73=function(person,...rest){
+  if(!person&&typeof s!=='undefined'&&s?.heir27568?.rid)return s.heir27568.rid;
+  return siBase27568.call(this,person,...rest);
+ };
+}
+// ---------- Судьба героя — своя: ключи хеша героя без его личности ----------
+// Зерно жизни общее с прежней жизнью, а некоторые броски героя зависят только от него (причина смерти 275.8 —
+// 'death2758:…', вид питомца подростка 291 — 'heroKind|…'): наследник получил бы ту же судьбу, что умерший. У наследника
+// (отметка s.heir27568) к таким ключам добавляется id человека; у остальных людей и в старых жизнях — как было.
+const heroKeys27568=['death2758:','2752|291|heroKind|'];
+if(typeof visualHash49==='function'){
+ const vhBase27568=visualHash49;
+ visualHash49=function(value,...rest){
+  const x=typeof s!=='undefined'&&s?s.heir27568:null;
+  if(x&&x.rid&&typeof value==='string'&&heroKeys27568.some(k=>value.startsWith(k)))value=value+'|heir27568:'+x.rid;
+  return vhBase27568.call(this,value,...rest);
+ };
+}
 // ---------- Реплика ребёнка: зерно человека ----------
 if(B27568.characterSeed43)characterSeed43=function(p,...rest){
  if(p&&typeof s!=='undefined'&&s&&p===s&&typeof s.heir27568?.seed43==='string')return s.heir27568.seed43;
