@@ -514,7 +514,9 @@ function tieMonth303(st,t,queued){
  // Партнёр.
  if(mate&&all.length){
   const W=all.slice().sort((a,b)=>tieRank303(tie303(b))-tieRank303(tie303(a)))[0],M=all.find(p=>p.role==='Мать')||all[0];
-  if(ok('pt-02',60)&&h303('pt02|'+t)<.015&&sketchOk303()&&rec303('pt-02',{par:M,p:mate}))R['pt-02']=t;
+  // 275.67: зарисовка pt-02 — один раз на партнёра (R['pt-02:'+id]), а не раз в 5 лет.
+  const pt02=R['pt-02:'+mate.id]??(R['pt-02']!=null&&!Object.keys(R).some(k=>k.startsWith('pt-02:'))?R['pt-02']:null); /* 275.67: до 275.67 показанная — у нынешнего партнёра */
+  if(pt02==null&&ok('pt-02',60)&&h303('pt02|'+t)<.015&&sketchOk303()&&rec303('pt-02',{par:M,p:mate})){R['pt-02']=t;R['pt-02:'+mate.id]=t;}
   if(!queued&&W&&tie303(W)==='tense'&&fin303(mate.inner?.strain)>=45&&ok('pt-01',K.again)&&t-(R.win??-99)>=K.gap&&h303('pt01|'+t)<K.chance*.4*freq303()){return queue303('tie303','pt-01',t,{pid:W.id,personId:mate.id});}
  }
  return false;

@@ -244,7 +244,8 @@ function reason299(a){
 function reject299(a,interview){
  const st=search299(),B=jobs299Cfg.burn,t=s.clock.ticks;
  st.rejects=[...(st.rejects||[]).filter(k=>t-k<B.window),t].slice(-12);
- st.streak=(st.streak||0)+1;st.last=t;
+ /* 275.67: серия отказов — только без работы и не копится, когда выгорание уже на максимуме */
+ if(!s.job&&(st.burn||0)<B.max)st.streak=(st.streak||0)+1;else st.streak=0;st.last=t;
  const k=moodMul299();
  if(interview)addMood299(jobs299Cfg.mood.interview*k);
  if(!s.job&&st.streak>=B.per&&st.rejects.length>=B.per&&(st.burn||0)<B.max){

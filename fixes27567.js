@@ -1,0 +1,381 @@
+'use strict';
+// Сборка 275.67 «Сверка №7» — последним перед bootstrap61.js (после fixes27566.js). Точечные правки старых файлов помечены
+// «275.67»: family270.js (personCity62 — порядок условий), save264.js (уход со страницы — через глобальный flushSave264),
+// parents303.js (pt-02 — один раз на партнёра), jobs299.js (серия отказов), game.js (деньги к 18 — gift18_27567).
+// Случайные числа игры не тратятся, отрисовка не пишет в s, прогноз = факт.
+//
+// A2. Продолжение 274: деньги наследника — не больше 2× оценки сбережений 275.45 (не меньше месяца расходов) + наследство.
+//     Просьба друга в долг (stories.js lifeStory 'loan') — только у того, у кого самого нет этой суммы.
+// A3. Наследник с работой и очной учёбой, у которого неделя не сходится, — учится заочно (part276), строкой в первой записи.
+// A4. Продолжение 274: «дом» development22 — нынешний (иначе «Семья предлагает поддержку» после переезда, которого не было).
+// A8. Вкусы героя (tastes27522) и договорённость о жилье у родителей (family17.household) заводятся в месяце, при открытии
+//     и начале жизни, а не на отрисовке.
+// B1. Прогноз денег родни: оплата учёбы (family27 bio27.study) после доли за жильё — в postMonth301.
+// B2. Хозяйка — не родитель (бабушка): её кошелёк family27 за месяц (доход − 0,65 расходов, дети 301) до доли за жильё — в
+//     household27514 и в прогнозе.
+// B3. Прогноз и monthlyBudget при ответе на просьбу о часах 302: на месяц k — зарплата и часы по chain302 (страховка 284,
+//     пенсия работающим 283.1 видят новые часы и зарплату), множитель own27514 внутри — только отпуск.
+// B4. monthlyBudget у живущего с родителями при «Экономить максимально»: скидка на еду — по доле родителей после зачисления.
+// B5. Время не встаёт без пункта: пункт, остановивший ход, погас в том же месяце — ход возвращается; уведомление,
+//     пришедшее, пока ход держит такой пункт, тоже держит ход.
+// B6. Карманные деньги (family231) — строка «Карманные деньги» в «Финансах» ребёнка и в monthlyBudget.
+// B8. Окна 298 и 300 не ставятся, пока ждёт окно 303.
+// B9. Отпуск за свой счёт 302: «Сейчас вы получаете» в предложениях 297/299 — обычная зарплата с пометкой.
+
+const B27567={
+ savingsApply27545:typeof savingsApply27545==='function'?savingsApply27545:null,
+ startLifeStory:typeof startLifeStory==='function'?startLifeStory:null,
+ transformLife274:typeof transformLife274==='function'?transformLife274:null,
+ tastes27522q:typeof tastes27522q==='function'?tastes27522q:null,
+ advanceMonth,
+ loadCharacter:typeof loadCharacter==='function'?loadCharacter:null,
+ start:typeof start==='function'?start:null,
+ postMonth301:typeof postMonth301==='function'?postMonth301:null,
+ household27514:typeof household27514==='function'?household27514:null,
+ forecast27514:typeof forecast27514==='function'?forecast27514:null,
+ at27514:typeof at27514==='function'?at27514:null,
+ monthlyBudget,
+ lines27514:typeof lines27514==='function'?lines27514:null,
+ busy298:typeof busy298==='function'?busy298:null,
+ busy300:typeof busy300==='function'?busy300:null,
+ curText297:typeof curText297==='function'?curText297:null,
+ acceptJob16:typeof acceptJob16==='function'?acceptJob16:null
+};
+const fin27567=v=>Number.isFinite(+v)?+v:0;
+
+// ======================= A2. Деньги наследника =======================
+// Кошельки людей (autonomy55, family54, aging58) копят половину и больше дохода — у близкого к 60 годам миллионы. При
+// продолжении на счёт шло всё. Теперь свои деньги — не больше 2× оценки savingsEstimate27545 (и не меньше месяца
+// расходов страны: у молодого оценка 0), наследство от умершего героя (estates58) — сверху, целиком.
+// Кошельки людей не трогаются (это затронет 298, 301 и наследство) — следующий шаг.
+const heir27567={k:2,floorMonths:1};
+function heirCap27567(F,O,R){
+ const C=countries[F.country];if(!C)return Infinity;
+ const prev=s;let est=0;
+ s=F;try{est=typeof savingsEstimate27545==='function'?savingsEstimate27545(R,F.country,O?.saveId||''):0;}finally{s=prev;}
+ return Math.max(heir27567.k*fin27567(est),C.cost/12*heir27567.floorMonths);
+}
+if(B27567.savingsApply27545)savingsApply27545=function(c,...rest){
+ try{
+  if(c&&!c.done&&c.F&&c.R&&c.R.age>=18){ /* несовершеннолетнему — его карманные, как было */
+   const {F,O,R}=c,inh=typeof inherited27545==='function'?inherited27545(O,R):0;
+   const had=fin27567(F.cash),cap=heirCap27567(F,O,R),own=Math.max(0,had-inh);
+   if(own>cap){F.cash=cap+inh;F.heir27567={had:Math.round(had),cap:Math.round(cap),cut:Math.round(own-cap)};}
+  }
+ }catch(e){console.error(e);}
+ return B27567.savingsApply27545.call(this,c,...rest);
+};
+// Друг просит в долг (stories.js): у кого самого есть эта сумма, тот не просит — просит другой друг без денег или никто.
+if(B27567.startLifeStory)startLifeStory=function(type,p,...rest){
+ try{
+  if(type==='loan'&&p&&s&&!s.stories?.active){
+   const amount=c().cost*.06,has=q=>typeof parentAvailable17==='function'&&parentAvailable17(q)>amount;
+   if(has(p)){
+    const done=s.stories?.completed||[];
+    const alt=s.people.find(q=>q!==p&&q.alive&&q.age>=18&&['Друг','Знакомство','Знакомый'].includes(q.role)&&!done.some(e=>e.id===q.id)&&!has(q));
+    if(!alt)return;
+    p=alt;
+   }
+  }
+ }catch(e){console.error(e);}
+ return B27567.startLifeStory.call(this,type,p,...rest);
+};
+
+// ======================= A8. Отрисовка не пишет в s =======================
+// Вкусы героя — чистая выборка tastesPure27553 (зерно жизни): без записи их видит отрисовка, записываются в месяце.
+if(B27567.tastes27522q)tastes27522q=function(...a){
+ if(s&&Array.isArray(s.tastes27522))return s.tastes27522;
+ if(typeof tastesPure27553==='function')return tastesPure27553();
+ return B27567.tastes27522q.apply(this,a);
+};
+// Договорённость о жилье у родителей (family17 parentLiving17) заводится при первом обращении: у ребёнка, которому месяц
+// её не спрашивает, — на отрисовке. Теперь её заводят месяц (конец advanceMonth), открытие и начало жизни и продолжение 274
+// (settle27567); прежний путь «при первом обращении» остался для кликов (переезд к родителям и т. п.) — договорённость
+// возвращают и меняют по ссылке (agreements21, тесты), прозрачной подмены без записи у неё быть не может.
+function settle27567(){
+ if(!s||s.dead||!s.clock)return;
+ try{if(!Array.isArray(s.tastes27522)&&typeof tastesPure27553==='function'){const l=tastesPure27553();if(l.length)s.tastes27522=l;}}catch(e){console.error(e);}
+ try{if(s.housing?.mode==='parents'&&s.housing.active&&typeof parentLiving17==='function')parentLiving17();}catch(e){console.error(e);}
+}
+
+// ======================= A3, A4. Продолжение жизни =======================
+if(B27567.transformLife274)transformLife274=function(F,O,R,...rest){
+ const out=B27567.transformLife274.call(this,F,O,R,...rest);
+ const prev=s;s=F;
+ try{
+  // A4: «дом» для поводов семьи (development22) — нынешний.
+  try{if(typeof development22==='function'){const d=development22();d.home22=[s.country,residenceCity(),s.housing.mode].join('|');delete d.homeChange22;}}catch(e){console.error(e);}
+  // A3: работа и очная учёба не помещаются в неделю — заочно.
+  try{
+   const t=typeof path16==='function'?path16().study:null;
+   if(s.job&&t&&t.status!=='paused'&&!t.partTime276&&typeof week276==='function'&&week276().free<0){
+    t.partTime276=true;t.part27567=s.clock.ticks;
+    const first=(s.log||[]).find(e=>e.continued274);
+    if(first&&typeof first.text==='string')first.text+=' С работой очная учёба в неделю не помещается — учитесь заочно.';
+   }
+  }catch(e){console.error(e);}
+  settle27567();
+ }finally{s=prev;}
+ return out;
+};
+
+// ======================= B1. Учёба родни в прогнозе денег родителя =======================
+// family27 familyMonth27 (autonomousMonth — после доли за жильё и машины) списывает плату за месяц учёбы взрослой родни,
+// если денег хватает и учится в своей стране; в прогнозе — те же условия, пройденные месяцы считаются внутри прогноза.
+let fcStudy67=null;
+function studyFee27567(p,v,t){
+ const b=p?.bio27,st=b?.study;
+ if(!st||!p.alive||!(p.age>=18)||typeof kin27!=='function'||!kin27(p)||(s.family27?.last??-1)>=t)return v;
+ const pr=typeof prog16==='function'?prog16(st.program):null;if(!pr||p.country!==pr.country)return v;
+ const box=fcStudy67?(fcStudy67[p.id]??={t:-1,n:0}):null;
+ const done=fin27567(st.progress)+(box?box.n:0),end=st.months27537||pr.months;
+ if(done>=end)return v;
+ const fee=fin27567(pr.fee);
+ if(v>=fee){v-=fee;if(box&&t>box.t){box.t=t;box.n++;}}
+ return v;
+}
+if(B27567.postMonth301)postMonth301=function(p,cash,t,...rest){
+ const v=B27567.postMonth301.call(this,p,cash,t,...rest);
+ try{return studyFee27567(p,v,t);}catch(e){console.error(e);return v;}
+};
+
+// ======================= B2. Хозяйка — не родитель =======================
+// Бабушка (после 289/300) в режиме 'parents' (occupant не из parents17): месяц сначала обновляет её кошелёк family27
+// (familyMonthly17: доход − 0,65 расходов, у 301 — минус траты на детей дома), потом берёт долю за жильё.
+function hostOf27567(){
+ try{
+  const deal=s&&s.housing?.mode==='parents'&&typeof parentLiving17==='function'?parentLiving17():null,p=deal?living(deal.parentId):null;
+  if(!p||(typeof parents17==='function'&&parents17().includes(p)))return null;
+  return p;
+ }catch(e){return null;}
+}
+function hostCredit27567(p,cash,t){
+ let v=fin27567(cash);
+ const b=p.bio27;
+ if(!b||typeof kin27!=='function'||!kin27(p)||!p.alive||!(p.age>=18)||b.walletTick===t)return v;
+ const C=countries[p.country];if(!C)return v;
+ v=Math.max(0,v+(C.wage*(b.job?.incomeRatio??b.pension??0)-C.cost*.65)/12);
+ try{const pay=typeof kidsBill301==='function'?fin27567(kidsBill301().pay?.[p.id]):0;if(pay>0)v=Math.max(0,v-pay);}catch(e){}
+ return v;
+}
+let fcHost67=null;
+if(B27567.household27514)household27514=function(...args){
+ const t=s?.clock?.ticks,p=hostOf27567();
+ if(!p||(s.family17?.lastMonth??-1)===t)return B27567.household27514.apply(this,args);
+ const st=fcHost67&&fcHost67.p===p&&Object.prototype.hasOwnProperty.call(fcHost67.cash,t)?fcHost67:null;
+ const keep=p.privateCash;let out,pre=keep;
+ try{
+  pre=typeof preMonth301==='function'?preMonth301(p,st?st.cash[t]:keep,t):(st?st.cash[t]:keep);
+  p.privateCash=hostCredit27567(p,pre,t);
+  out=B27567.household27514.apply(this,args);
+  if(st&&!Object.prototype.hasOwnProperty.call(st.cash,t+1)){
+   const fx=fxRate86(p.country)||1;
+   let nx=Math.max(0,p.privateCash-(+out?.support||0)/fx)+(+out?.rent||0)/fx;
+   if(typeof postMonth301==='function')nx=postMonth301(p,nx,t);
+   st.cash[t+1]=nx;
+  }
+ }finally{p.privateCash=keep;}
+ return out;
+};
+if(B27567.forecast27514)forecast27514=function(...args){
+ const kh=fcHost67,ks=fcStudy67;
+ try{const p=hostOf27567();fcHost67=p?{p,cash:{[s.clock.ticks+1]:p.privateCash}}:null;}catch(e){fcHost67=null;}
+ fcStudy67={};
+ try{return B27567.forecast27514.apply(this,args);}finally{fcHost67=kh;fcStudy67=ks;}
+};
+
+// ======================= B3. Часы 302 в прогнозе =======================
+// Шаги часов (ответ «да», «ступенью ниже», возврат через полгода) месяц применяет к работе (begin302: зарплата и часы),
+// прогноз умножал только зарплату в own27514. Теперь на месяц k работа такая, какой будет: зарплата × chain302(T+k).mul,
+// s.workHours = chain302(T+k).h — страховка работодателя 284 (порог 30 ч) и пенсия работающим 283.1 видят то же, что
+// месяц; множитель own27514 и livingQuote68 внутри — только отпуск за свой счёт.
+let in302_27567=false;
+if(B27567.at27514)at27514=function(k,fn,...rest){
+ if(in302_27567||!s?.job||!s.hours302||typeof chain302!=='function'||typeof payMul302!=='function'||!(s.age>=18))return B27567.at27514.call(this,k,fn,...rest);
+ let ch=null;
+ try{ch=chain302(s.clock.ticks+k);}catch(e){ch=null;}
+ const j=s.job;
+ if(!ch||!Number.isFinite(ch.mul)||(ch.mul===1&&ch.h===s.workHours))return B27567.at27514.call(this,k,fn,...rest);
+ const sal=j.salary,wh=s.workHours,h28=j.hours28,had28=Object.prototype.hasOwnProperty.call(j,'hours28'),pm=payMul302;
+ in302_27567=true;
+ try{
+  j.salary=sal*ch.mul;
+  if(ch.h>0){s.workHours=ch.h;j.hours28=ch.h;}
+  payMul302=function(t){try{return typeof leaveEff302==='function'&&leaveEff302(t)?0:1;}catch(e){return 1;}};
+  return B27567.at27514.call(this,k,fn,...rest);
+ }finally{
+  payMul302=pm;j.salary=sal;s.workHours=wh;if(had28)j.hours28=h28;else delete j.hours28;in302_27567=false;
+ }
+};
+
+// ======================= B4, B6. monthlyBudget =======================
+// B6. Карманные деньги героя 6–17 (family231 monthlyFinance): min(деньги взрослых, cost × доля по достатку), раз в месяц.
+const pocket27567={low:.001,mid:.003,high:.006};
+function pocket27567v(){
+ if(!s||!s.clock||!(s.age>=6&&s.age<18))return 0;
+ const f=s.family17;if(f&&f.pocketTick231===s.clock.ticks)return 0;
+ const k=pocket27567[s.background]??pocket27567.mid;
+ return Math.max(0,Math.min(typeof expenseAvailable231==='function'?expenseAvailable231():0,c().cost*k));
+}
+if(B27567.lines27514)lines27514=function(...args){
+ const L=B27567.lines27514.apply(this,args);
+ try{
+  if(L&&L.minor&&Array.isArray(L.inc)){const v=pocket27567v();if(v>=.5)L.inc.push({id:'pocket27567',label:'Карманные деньги',v,note:'от родителей'});}
+ }catch(e){console.error(e);}
+ return L;
+};
+monthlyBudget=function(...args){
+ const b=B27567.monthlyBudget.apply(this,args);
+ try{
+  if(!b||!s||s.dead)return b;
+  // B6
+  if(s.age<18&&s.age>=5&&typeof at27514==='function'){
+   const v=at27514(1,pocket27567v);
+   if(v>0){b.income=fin27567(b.income)+v;if(Number.isFinite(b.free))b.free+=v;b.pocket27567=v;}
+  }
+  // B4: fixes27563 сдвинул долю родителей с «до зачисления» (before) на «после» (after); скидка на еду finance40 при
+  // «Экономить максимально» — тоже по after.
+  if(s.age>=18&&Number.isFinite(b.parents27563)&&typeof finance40==='function'&&finance40().strategy==='frugal'){
+   const deal=parentLiving17(),p=deal?living(deal.parentId):null;
+   if(p){
+    const corr=c().cost*(.55-deal.personalRatio)/12,before=Math.min(corr,parentAvailable17(p)),after=before+b.parents27563;
+    const child=childBudget150(),cityFood=typeof cityFood126==='function'?cityFood126(child.count):c().cost*(.18+child.count*.12)/12;
+    const d=.3*(Math.max(0,cityFood-after)-Math.max(0,cityFood-before));
+    if(Math.abs(d)>.004){b.cost-=d;if(Number.isFinite(b.free))b.free+=d;b.frugal27567=d;}
+   }
+  }
+ }catch(e){console.error(e);}
+ return b;
+};
+
+// ======================= B5. Время не встаёт без пункта =======================
+// Пункт, остановивший идущее время (stop27563), гаснет сам в том же месяце (приглашение initiative68 'date' после дня
+// рождения), а holds27563 снимает его где угодно — и время стояло без окна и пункта. Ход возвращает resumeGone27567 (ниже),
+// когда ни один пункт не ждёт ответа и нет окна и очереди. Уведомление (notice61 и прочие KIND27563),
+// пришедшее, пока ход держит такой пункт, — тоже держит ход (раньше holds27563 при проверке «время шло» снимал погасший
+// пункт и уведомление в список не попадало).
+function free27567(){return !!(s&&s.clock&&!s.dead&&!s.pending.length&&!$('#modal').open&&!(typeof selectingChoice!=='undefined'&&selectingChoice));}
+if(typeof KIND27563!=='undefined'&&typeof stops27563==='function'){
+ for(const name of Object.keys(KIND27563)){
+  const base=window[name];if(typeof base!=='function')continue;
+  window[name]=function(...args){
+   let held=false;try{held=!!(s?.clock&&!s.clock.running&&stops27563().length);}catch(e){}
+   const out=base.apply(this,args);
+   try{
+    if(held&&out&&out.id&&s?.clock&&!s.clock.running&&!s.dead){
+     const L=stops27563(),k=KIND27563[name];
+     if(!L.some(x=>x.kind===k&&x.id===out.id))s.clock.stop27563=[...L,{kind:k,id:out.id}].slice(-12);
+    }
+   }catch(e){}
+   return out;
+  };
+ }
+}
+// holds27563 снимает погасшие пункты (и весь список, если ни один не ждёт) — где угодно: при проверке «время шло» у
+// нового источника, в resolvePending и settleChoice. Ход возвращали только две последние, и только если список ещё был:
+// список, опустевший в другом месте, оставлял время стоять навсегда. Теперь опустевший при стоящем времени список
+// оставляет отметку s.clock.gone27567; ход возвращается, как только окна и очереди нет (конец месяца, settleChoice,
+// resolvePending). Своя пауза игрока (toggleClock) отметку снимает.
+if(typeof holds27563==='function'){
+ const hb27567=holds27563;
+ holds27563=function(...a){
+  const had=typeof stops27563==='function'?stops27563().length:0;
+  const out=hb27567.apply(this,a);
+  try{if(had&&!out&&!stops27563().length&&s?.clock&&!s.clock.running&&!s.dead)s.clock.gone27567=1;}catch(e){}
+  return out;
+ };
+}
+function resumeGone27567(){
+ try{
+  const x=s?.clock;if(!x||typeof stops27563!=='function'||typeof resume27563!=='function')return;
+  if(x.running||s.dead){delete x.gone27567;return;}
+  if(!x.gone27567&&!stops27563().length)return;
+  if(!free27567()||holds27563())return;
+  delete x.gone27567;delete x.stop27563;resume27563();
+  if(typeof clockCarry!=='undefined')clockCarry=0;
+  if(typeof clockStamp!=='undefined')clockStamp=Date.now();
+ }catch(e){console.error(e);}
+}
+advanceMonth=function(...args){
+ try{if(s?.clock?.running)delete s.clock.gone27567;}catch(e){}
+ const out=B27567.advanceMonth.apply(this,args);
+ resumeGone27567();
+ settle27567();
+ return out;
+};
+{
+ const scBase27567=settleChoice,rpBase27567=resolvePending,tcBase27567=toggleClock;
+ settleChoice=function(...args){const out=scBase27567.apply(this,args);resumeGone27567();return out;};
+ resolvePending=function(...args){const out=rpBase27567.apply(this,args);resumeGone27567();return out;};
+ toggleClock=function(...args){try{if(s?.clock)delete s.clock.gone27567;}catch(e){}return tcBase27567.apply(this,args);};
+}
+if(B27567.loadCharacter)loadCharacter=function(...args){
+ const out=B27567.loadCharacter.apply(this,args);
+ settle27567();
+ return out;
+};
+if(B27567.start)start=function(...args){
+ const out=B27567.start.apply(this,args);
+ settle27567();
+ return out;
+};
+settle27567(); // активную жизнь saves.js открывает раньше этого файла
+
+// ======================= B7. Деньги к 18 =======================
+// Раньше — cost × {0,15 / 0,6 / 2} по достатку, из воздуха. Теперь — из денег взрослых, которые платили за ребёнка
+// (родители или опекун), не больше того, что у них есть сверх трёх месяцев своих нужд; бедной семье (ступень 298:
+// «тяжело» — 0,3, «очень тяжело» — ничего) меньше. gift18_27567 зовёт game.js nextYear (точка «275.67»).
+const gift18Cfg27567={k:{low:.15,mid:.6,high:2},keep:3,pov:{2:.3,3:0}};
+function gift18Plan27567(){
+ const want=c().cost*(gift18Cfg27567.k[s.background]??gift18Cfg27567.k.mid);
+ let step=0;
+ try{const a=s.age;s.age=17;try{step=typeof pov298==='function'?pov298().step||0:0;}finally{s.age=a;}}catch(e){step=0;}
+ const mul=gift18Cfg27567.pov[step]??1;
+ const adults=(typeof minorExpenseAdults137==='function'?minorExpenseAdults137():typeof parents17==='function'?parents17():[]).filter(p=>p&&p.alive);
+ const parts=adults.map(p=>{
+  const C=countries[p.country]||c(),a=p.finance17,need=C.cost*(a?.expenseRatio??.45)/12+fin27567(a?.obligations);
+  const fx=fxRate86(p.country)||1;
+  return {p,fx,free:Math.max(0,fin27567(p.privateCash)-gift18Cfg27567.keep*need)*fx};
+ });
+ const pool=parts.reduce((n,x)=>n+x.free,0);
+ return {want,mul,step,parts,pool,give:Math.max(0,Math.min(want*mul,pool))};
+}
+function gift18_27567(){
+ try{
+  const P=gift18Plan27567();let left=P.give;
+  for(const x of P.parts){if(left<=0)break;const n=Math.min(left,x.free);x.p.privateCash=Math.max(0,fin27567(x.p.privateCash)-n/x.fx);left-=n;}
+  const g=P.give-Math.max(0,left);
+  s.gift18_27567={want:Math.round(P.want),give:Math.round(g),step:P.step};
+  return g;
+ }catch(e){console.error(e);return 0;}
+}
+// Текст записи «Совершеннолетие»: по тому, что семья смогла дать.
+function gift18Text27567(g){
+ const w=s.gift18_27567?.want||1;
+ if(!(g>=1))return 'Родителям сейчас нечего отложить для вас: начинаете с нуля.';
+ if(g<w*.5)return 'Родители смогли дать немного — сколько было свободно.';
+ return null;
+}
+
+// ======================= B8. Одно окно детства за раз — и с 303 =======================
+function has303_27567(){
+ try{return (s.pending||[]).some(q=>/303$/.test(String(q?.type||'')))||(s.director277?.g?.held||[]).some(h=>/303$/.test(String(h?.q?.type||'')));}catch(e){return false;}
+}
+if(B27567.busy298)busy298=function(...a){return B27567.busy298.apply(this,a)||has303_27567();};
+if(B27567.busy300)busy300=function(...a){return B27567.busy300.apply(this,a)||has303_27567();};
+
+// ======================= B9. Отпуск за свой счёт и предложения работы =======================
+// «Сейчас вы получаете» и порог 85% — по обычной зарплате (j.salary), в отпуске — с пометкой, а не «0».
+function onLeave27567(){try{return !!(s?.job&&typeof leaveNow302==='function'&&leaveNow302(s.clock.ticks));}catch(e){return false;}}
+const leaveMark27567=' (в отпуске за свой счёт)';
+if(B27567.curText297)curText297=function(...a){const t=B27567.curText297.apply(this,a);return onLeave27567()?t+leaveMark27567:t;};
+if(B27567.acceptJob16)acceptJob16=function(...args){
+ if(!onLeave27567())return B27567.acceptJob16.apply(this,args);
+ const old=show;
+ show=function(title,text,...rest){
+  show=old;
+  if(typeof text==='string')text=text.replace('/мес. на руки, здесь','/мес. на руки'+leaveMark27567+', здесь');
+  return old.call(this,title,text,...rest);
+ };
+ try{return B27567.acceptJob16.apply(this,args);}finally{show=old;}
+};
