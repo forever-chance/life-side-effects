@@ -111,6 +111,9 @@ function summary(out) {
     for (const r of rs) { const last = Object.values(r.years).at(-1) || {}; for (const e of last.ends || []) { const k = e.split('@')[0]; why[k] = (why[k] || 0) + 1; } }
     const fix = (() => { let n = 0, f = 0; for (const r of rs) for (const y of Object.values(r.years)) if (y.job) { n++; if (y.contract === 'fixed') f++; } return n ? Math.round(100 * f / n) + '%' : '—'; })();
     console.log((b ? 'БЕЗ 305' : 'С 305  ') + ' · жизней ' + rs.length + ' · ' + row.join(' · ') + ' · срочных среди работающих ' + fix + ' · NaN ' + rs.reduce((n, r) => n + r.nan.length, 0) + ' · ошибок ' + rs.reduce((n, r) => n + r.errors.length, 0));
+    // Те, кто уже работал (с первой работы): «первая работа» — отдельная тема, договоры и сокращения — про потерю места.
+    const row2 = bands.map(([lo, hi]) => { let n = 0, u = 0; for (const r of rs) { const ys = Object.values(r.years), f = ys.find(y => y.job); if (!f) continue; for (const y of ys) if (y.age >= Math.max(lo, f.age) && y.age <= hi && !y.study && !y.retired) { n++; if (!y.job && !y.own) u++; } } return lo + '–' + hi + ': ' + (n ? Math.round(100 * u / n) + '% (' + n + ')' : '—'); });
+    console.log('   после первой работы: ' + row2.join(' · ') + ' · ни разу не работали: ' + rs.filter(r => !Object.values(r.years).some(y => y.job)).length);
     console.log('   концы работы: ' + Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
     const byCc = {};
     for (const r of rs) for (const y of Object.values(r.years)) if (y.age >= 45 && y.age <= 54 && !y.study && !y.retired) { const k = y.cc || r.cc; byCc[k] ??= [0, 0]; byCc[k][0]++; if (!y.job && !y.own) byCc[k][1]++; }

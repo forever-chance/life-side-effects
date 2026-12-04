@@ -203,6 +203,12 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         // старый диплом бакалавриата: раньше хирург был закрыт (нужна магистратура) — теперь ординатура
         __dip({ field: 'medicine', level: 'bachelor' }); x.licenses = ['doctor:ru'];
         const v1 = __vac('surgeon'); out.oldB = v1 && { title: v1.title, T: !!v1.trainee305, why: jobEligibility16(v1).why };
+        // учёба со стипендией: выходим, проходим срок, допуск по специальности — и место хирурга (прогноз = факт)
+        __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1 }); x.licenses = ['doctor:ru', 'surgeon:ru'];
+        const v2 = __vac('surgeon'); __hire(v2); out.st = s.job && { title: s.job.title, sal: s.job.salary, T: s.job.trainee305 && { kind: s.job.trainee305.kind, mul: s.job.trainee305.mul } };
+        let g = 0; while (s.job?.trainee305 && s.clock.ticks < s.job.trainee305.until - 1 && g++ < 40) __month();
+        out.fc = s.job && at27514(1, () => s.job.salary); const pre = s.job?.salary; __month();
+        out.st2 = s.job && { title: s.job.title, sal: s.job.salary, pre, T: !!s.job.trainee305, ratio: s.job.salary / pre, want: profession16('surgeon').salary / .16 };
         out.nan = __nan();
         return out;
       });
@@ -212,6 +218,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.why && r.why.some(w => /^Сначала допуск врача: аккредитация/.test(w)) && r.why2 && !r.why2.length, '3. ординатору нужен допуск врача («Сначала допуск врача: аккредитация»)', [r.why, r.why2]);
         check(r.old && r.old.title === 'Хирург' && !r.old.T, '3. старая магистратура по медицине — сразу хирург', r.old);
         check(r.oldB && r.oldB.T && !r.oldB.why.length, '3. старый бакалавриат: хирург через ординатуру (раньше закрыт)', r.oldB);
+        check(r.st && r.st.T && r.st.T.kind === 'study' && r.st2 && r.st2.title === 'Хирург' && !r.st2.T && Math.abs(r.st2.ratio / r.st2.want - 1) < .12 && Math.abs(r.fc - r.st2.sal) <= 1, '3. ординатура-учёба прошла: «Хирург», зарплата — как у хирурга, прогноз на месяц перехода = факт', r);
         check(!r.nan.length && !errors.length, '3. без NaN и ошибок', [r.nan, errors.slice(0, 3)]);
       }
       await ctx.close();

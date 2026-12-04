@@ -106,7 +106,7 @@ function searchOn305(pid){
  x.search=true;x.searchView78=v;if(s.jobSearch)s.jobSearch.enabled=true;
  return true;
 }
-const lost305=new Set(['fixed-contract-ended','illness284']);
+const lost305=new Set(['fixed-contract-ended','illness284','Возвращение' /* crisis29: вернулись в страну гражданства без права остаться */]);
 function lostCheck305(){
  if(!s||s.dead||s.job)return;
  const e=(path16().experience.employment||[]).at(-1);
