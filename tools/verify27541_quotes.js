@@ -173,7 +173,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const keepAge = s.age, keepQ = JSON.stringify(s.character43);
     s.age = 12; res.hero12 = t(profile05()); s.age = 5; res.hero5 = t(profile05()); res.hero5tags = profile05().includes('trait-tags43');
     res.heroSame = JSON.stringify(s.character43) === keepQ;
-    s.age = 40; res.hero40 = t(profile05()); res.heroStored = s.character43.quote.text;
+    s.age = 40; res.hero40 = t(profile05()); res.heroStored = s.character43.quote.text; /* 275.65: у героини реплика из adultQuotes27553 показывается женской формой (275.53) */ if (typeof adultQuotes27553 !== 'undefined' && adultQuotes27553[res.heroStored]) res.heroStored = gender27541(adultQuotes27553[res.heroStored], s);
     s.age = keepAge;
     // Вся страница «Люди» с детьми разных возрастов: без ошибок и без «undefined»/«NaN» в тексте реплик.
     s.people.push(...[4, 7, 14].map(a => mk(a, ['trait-12', 'trait-13'], q('trait-13'))));
