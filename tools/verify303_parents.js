@@ -75,7 +75,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       Object.assign(s.housing, { mode: 'parents', occupant: M.id, city: cities[cc][0], active: true, propertyId: null });
       if (s.family17) s.family17.household = null;
       if (job) { s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.3); s.job.workplace = null; s.workHours = 40; }
-      delete s.parents303; if (typeof st303 === 'function') { st303(); s.parents303.since = s.clock.ticks - 3; s.parents303.home = { at: true, pid: M.id, t: s.clock.ticks - 1 }; }
+      delete s.parents303; if (typeof st303 === 'function') { st303(); s.parents303.since = s.clock.ticks - 3; s.parents303.home = { at: true, pid: M.id, t: s.clock.ticks - 1, key: heroKey303(), pk: placeKey303(M) }; }
       if (s.director277) s.director277.y = null;
       return { M: M.id, F: F?.id };
     };
@@ -88,7 +88,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       for (const k of ks) { k.bio27 ??= {}; k.bio27.parents = ['player']; k.country = s.country; k.city18 = residenceCity(); }
       try { activateHome(); } catch (e) {}
       s.housing.mode = 'rent'; s.housing.active = true; s.housing.occupant = null;
-      delete s.parents303; if (typeof st303 === 'function') { st303(); s.parents303.since = s.clock.ticks - 3; s.parents303.home = { at: false, pid: null, t: s.clock.ticks - 1 }; }
+      delete s.parents303; if (typeof st303 === 'function') { st303(); s.parents303.since = s.clock.ticks - 3; s.parents303.home = { at: false, pid: null, t: s.clock.ticks - 1, key: heroKey303(), pk: '' }; }
       return ks.map(k => k.id);
     };
     window.__labels = () => [...document.querySelectorAll('#modal .options button, #modal .main273 button')].map(b => (b.childNodes[0]?.textContent || '').trim()).filter((x, i, a) => a.indexOf(x) === i);
@@ -191,7 +191,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
           'hp-10': () => { const x = __adult({ cc: 'ru', age: 22, pAge: 63, cash: 1e6 }); const M = living(x.M); M.finance17.incomeRatio = 0; return { type: 'home303', kind: 'hp-10', pid: x.M }; },
           'hp-11': () => { const x = __adult({ cc: 'nl', age: 22 }); const P = __person('Партнер', 60, 23, 'f'); P.cohabit = false; return { type: 'home303', kind: 'hp-11', personId: P.id }; },
           'hp-12': () => { const x = __adult({ cc: 'tr', age: 27, gender: 'f', htraits: ['trait-17'] }); return { type: 'home303', kind: 'hp-12', pid: x.M }; },
-          'sp-01': () => { const x = __adult({ cc: 'nl', age: 25 }); s.housing.mode = 'rent'; s.housing.occupant = null; s.parents303.left = { t: t(), pid: x.M, first: true, rec: {} }; return { type: 'sep303', kind: 'sp-01', pid: x.M }; },
+          'sp-01': () => { const x = __adult({ cc: 'nl', age: 28, job: true, cash: 1e6 }); return { type: 'home303', kind: 'sp-01', pid: x.M }; },
           'sp-02': () => { const x = __adult({ cc: 'nl', age: 25 }); s.housing.mode = 'rent'; s.housing.occupant = null; s.parents303.left = { t: t(), pid: x.M, first: true, rec: {} }; return { type: 'sep303', kind: 'sp-02', pid: x.M }; },
           'sp-07': () => { const x = __adult({ cc: 'nl', age: 25 }); s.housing.mode = 'rent'; s.housing.occupant = null; s.parents303.left = { t: t() - 4, pid: x.M, first: true, rec: {} }; return { type: 'sep303', kind: 'sp-07', pid: x.M }; },
           'sp-08': () => { const x = __adult({ cc: 'nl', age: 25 }); s.parents303.back = { t: t(), pid: x.M }; return { type: 'sep303', kind: 'sp-08', pid: x.M }; },
@@ -246,6 +246,8 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
         __open({ type: 'home303', kind: 'hp-07', pid: x.M, t: s.clock.ticks }); __click('Принять как заём');
         const d = s.debts.find(d => d.type === 'friend' && d.personId === x.M);
         out.loan = { cash: s.cash, debt: d?.balance, due: d && d.due - s.clock.ticks, parent: pc - M.privateCash };
+        out.loan.log = s.log[0]?.title;
+        out.loan.again = __open({ type: 'home303', kind: 'hp-07', pid: x.M, t: s.clock.ticks }).btns.find(b => b.l === 'Принять как заём'); __close();
         x = __adult({ cc: 'tr', age: 22, job: true, cash: 1e6 }); const T = living(x.M), t0 = T.privateCash, c0 = s.cash;
         __open({ type: 'home303', kind: 'hp-09', pid: x.M, t: s.clock.ticks }); __click('Отдать как обычно');
         out.pot = { hero: c0 - s.cash, parent: (T.privateCash - t0) * fxRate86(T.country), want: s.job.salary / 12 * .1 };
@@ -254,7 +256,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
         return out;
       });
       ck(() => Math.abs(r3b.share.after - r3b.share.want) < .01 && r3b.share.k === 6 && r3b.share.log === 'Договорились', '3б. «Счёт за комнату» → «Платить, как договорились»: доля «Вклада в родительский дом» 0,15 (homeCost), состояние «Платите за комнату», запись «Договорились»', r3b.share);
-      ck(() => r3b.loan.cash > 0 && Math.abs(r3b.loan.debt - r3b.loan.cash) < .01 && r3b.loan.due === 24, '3б. «Первый взнос» как заём — деньги родителя на счёт и долг родителю (type friend, 24 мес.)', r3b.loan);
+      ck(() => r3b.loan.cash > 0 && Math.abs(r3b.loan.debt - r3b.loan.cash) < .01 && r3b.loan.due === 24 && r3b.loan.log === 'Первый взнос в долг' && r3b.loan.again?.d && /Вы уже должны маме/.test(r3b.loan.again.h), '3б. «Первый взнос» как заём — деньги родителя на счёт, долг родителю (type friend, 24 мес.), запись; второй раз — серая «Вы уже должны маме»', r3b.loan);
       ck(() => Math.abs(r3b.pot.hero - r3b.pot.want) < .01 && Math.abs(r3b.pot.parent - r3b.pot.want) < .01, '3б. «В общий котёл» — десятая часть зарплаты со счёта родителю', r3b.pot);
       ck(() => r3b.sulk.log === 'Тишина в доме' && r3b.sulk.grace === 3, '3б. «Обидеться» — «Тишина в доме», родители ждут три месяца', [r3b.sulk, r3b.w, r3b.k]);
 
@@ -262,14 +264,32 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       const r4 = await ev(pg, () => {
         __noise(); const out = {};
         Math.random = __calm(seeded269(41));
+        // Месяц, в котором окна 303 остаются: первое из них показывается (записи «Истории» — при показе).
+        const monthShow = () => {
+          __close(); s.clock.running = false; s.illness = null; __room(); const m0 = s.log.length;
+          // Что было в «Истории» в момент, когда окно открывается (игра открывает его сама в конце месяца).
+          let atOpen = null; const keepW = openWin303; openWin303 = function (q) { if (atOpen == null && ['sp-02', 'spp-01'].includes(q.kind)) atOpen = s.log.slice(0, s.log.length - m0).filter(e => e.tag === 'Родители').map(e => e.title); return keepW(q); };
+          try { advanceMonth(); } finally { openWin303 = keepW; }
+          const qs = [...(s.pending || []), ...((s.director277?.g?.held || []).map(h => h.q))].filter(q => q && /303$/.test(q.type || ''));
+          if (s.director277?.g) s.director277.g.held = [];
+          const mineNow = () => s.log.slice(0, s.log.length - m0).filter(e => e.tag === 'Родители').map(e => e.title);
+          let title = '';
+          if (qs.length) { s.pending = [qs[0]]; resolvePending(); title = $('#modal').open ? $('#modal h2')?.textContent || '' : ''; }
+          const recs = mineNow();
+          __close();
+          if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } __close(); }
+          return { kinds: qs.map(q => q.kind), title, beforeShow: atOpen || mineNow(), recs };
+        };
+        // «Решение» — сцена до съезда (готовы и можете).
+        const y = __adult({ cc: 'nl', age: 28, gender: 'm', job: true, cash: 1e6 });
+        out.sp01 = { k: state303().k, ok: homeValid303({ kind: 'sp-01' }, state303()) };
         const x = __adult({ cc: 'nl', age: 25, gender: 'm', ptraits: ['trait-21'], job: true, cash: 1e7 });
         const M = living(x.M); M.inner.trust = 80;
         const city = residenceCity(), ls = market41('rent', 'room', city).listings.filter(q => validListing41(q, 'rent')).sort((a, b) => a.rent - b.rent);
         out.rent = ls.length ? rentHouse41(ls[0]) : 'нет'; __close();
         out.mode = s.housing.mode;
-        const n0 = s.log.length;
-        out.m1 = __month303();
-        out.left = !!s.parents303.left; out.recs = s.log.slice(0, s.log.length - n0).filter(e => e.tag === 'Родители').map(e => e.title);
+        out.m1 = monthShow();
+        out.left = !!s.parents303.left && !s.parents303.left.byFamily;
         const seen = [];
         for (let i = 0; i < 4; i++) seen.push(__month303());
         out.after = seen; out.recs2 = s.log.filter(e => e.tag === 'Родители').map(e => e.title);
@@ -280,14 +300,68 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
         const k = __parentHero({ age: 50, kids: [22] })[0];
         out.k0 = __month303(); const r = s.parents303.kids[k]; out.plan = r && r.plan - s.clock.ticks;
         if (r) r.plan = s.clock.ticks + 1;
-        out.k1 = __month303(); out.krec = s.log[0]?.title; out.k2 = __month303();
+        out.k1 = monthShow(); out.k2 = __month303();
         out.kr = JSON.stringify(s.parents303.kids[k]);
         return out;
       });
-      ck(() => !r4.error && r4.rent === true && r4.mode === 'rent' && r4.left && r4.recs.includes('Вы съехали') && r4.recs.includes('Первая ночь') && (r4.m1 || []).some(k => k === 'sp-01' || k === 'sp-02'), '4. съезд в аренду: «Вы съехали», «Первая ночь», окно «Решение» / «Ключи»', r4);
+      ck(() => r4.sp01 && r4.sp01.k === 1 && r4.sp01.ok, '4. «Решение» (sp-01) — сцена до съезда: готовы и можете (st-1)', r4.sp01);
+      ck(() => !r4.error && r4.rent === true && r4.mode === 'rent' && r4.left && r4.m1.kinds.includes('sp-02') && r4.m1.title === 'Ключи' && !r4.m1.beforeShow.length && r4.m1.recs.includes('Вы съехали') && r4.m1.recs.includes('Первая ночь'), '4. съезд в аренду: окно «Ключи», записи «Вы съехали» и «Первая ночь» — при его показе, не раньше', r4.m1 || r4);
       ck(() => (r4.after || []).flat().includes('sp-16') && r4.recs2.includes('Холодильник'), '4. после съезда: «Холодильник», тревожная мама — «Звонок в восемь»', [r4.after, r4.recs2]);
       ck(() => r4.back && r4.back.mode === 'parents' && r4.back.st && r4.back.q.includes('sp-08') && /^(Вы вернулись|Рады|Условия|Как было|Ну, вернулся)$/.test(r4.back.rec), '4. возвращение к маме: окно «Домой» и запись по типу («Рады» у держащей)', r4.back);
-      ck(() => r4.plan > 0 && (r4.k1 || []).includes('spp-01') && /съехал/.test(r4.krec || '') && (r4.k2 || []).includes('spp-02'), '4. взрослый ребёнок съезжает в свой месяц: «Сборы», запись «… съехал», через месяц «Звонить или нет»', r4);
+      ck(() => r4.plan > 0 && r4.k1.kinds.includes('spp-01') && r4.k1.title === 'Сборы' && !r4.k1.beforeShow.some(t => /съехал/.test(t)) && r4.k1.recs.some(t => /съехал/.test(t)) && (r4.k2 || []).includes('spp-02'), '4. взрослый ребёнок съезжает в свой месяц: «Сборы», запись «… съехал» при показе, через месяц «Звонить или нет»', r4);
+
+      // ---------- 4б. Не съезд: переезд родителей, общежитие и жильё у близкого, родитель под стражей, переезд героя ----------
+      const r4b = await ev(pg, () => {
+        __noise(); const out = {};
+        Math.random = __calm(seeded269(42));
+        let n0 = s.log.length; const mine = () => s.log.slice(0, s.log.length - n0).filter(e => e.tag === 'Родители').map(e => e.title), mark = () => { n0 = s.log.length; };
+        // Родители эмигрируют (как completeFamilyMove17), взрослый герой остаётся: не «Вы съехали».
+        let x = __adult({ cc: 'ru', age: 27, job: true, cash: 1e5 });
+        mark();
+        for (const p of [living(x.M), living(x.F)]) { p.country = 'de'; p.city18 = cities.de[0]; }
+        out.emig = { q: __month303(), recs: mine(), left: s.parents303.left };
+        // Герой едет к ним (relocateWithFamily) — без «Домой» и «Вы вернулись».
+        path16().permits.push({ country: 'de', basis: 'test', work: true, study: true, expires: s.clock.ticks + 999 });
+        out.join = { ok: relocateWithFamily('de', x.M, 0), q: __month303(), recs: mine() };
+        __close();
+        // Жильё у подруги (host): «Вы съехали», без «Ключей» и «Первой ночи».
+        x = __adult({ cc: 'nl', age: 25, job: true, cash: 1e5 });
+        mark();
+        const fr = __person('Друг', 70, 25, 'f');
+        Object.assign(s.housing, { mode: 'host', occupant: fr.id, active: true });
+        out.host = { q: __month303(), recs: mine(), q2: __month303(), recs2: mine() };
+        // Мать под стражей: не «живёте у мамы», не «съехали».
+        x = __adult({ cc: 'es', age: 30, dad: false, job: true, cash: 1e5 });
+        mark();
+        living(x.M).custody145 = { status: 'serving', ends: s.clock.ticks + 60 };
+        out.jail = { jailed: typeof custodyActive145 === 'function' && !!custodyActive145(living(x.M)), home: !!homeP303(), line: line303(), q: [__month303(), __month303()].flat(), recs: mine() };
+        // Герой-родитель переехал в другой город: взрослые дети — тихо «уже отдельно».
+        const ks = __parentHero({ age: 50, kids: [22, 20] });
+        __month303(); __month303();
+        mark();
+        s.housing.city = cities[s.country][1];
+        out.kidsMove = { q: __month303(), recs: mine(), out: ks.map(id => s.parents303.kids[id]?.out) };
+        // Праздник и внуки — не родителю, с которым живёте.
+        x = __adult({ cc: 'nl', age: 30, job: true, cash: 1e5 });
+        for (const p of [living(x.M), living(x.F)]) { p.inner.affection = 80; p.inner.trust = 80; p.inner.strain = 5; p.bond = 80; }
+        const got = [];
+        for (let i = 0; i < 24; i++) got.push(...__month303().filter(k => /^(hol|gc)/.test(k)));
+        out.holHome = got;
+        // Давний супруг в первый месяц (старое сохранение, продолжение 274) — без «напоминает отца».
+        x = __adult({ cc: 'de', age: 48, pAge: 74, job: true, cash: 1e5 });
+        s.housing.mode = 'rent'; s.housing.occupant = null;
+        const P = __person('Партнер', 70, 49, 'm'); P.married = true; P.cohabit = true;
+        delete s.parents303; __month303(); __month303();
+        out.mate = { mate: s.parents303.mate, cands: thoughtCands303().map(c => c.key) };
+        return out;
+      });
+      ck(() => !r4b.error && r4b.emig.left?.byFamily && !r4b.emig.recs.length && !r4b.emig.q.length, '4б. родители переехали в другую страну — не «Вы съехали», без окон (метка byFamily)', r4b.emig || r4b);
+      ck(() => r4b.join && r4b.join.ok && !r4b.join.recs.length && !r4b.join.q.includes('sp-08'), '4б. «Присоединиться к семье» после их переезда — без «Домой» и «Вы вернулись»', r4b.join);
+      ck(() => r4b.host && r4b.host.recs.includes('Вы съехали') && !r4b.host.recs.includes('Первая ночь') && !r4b.host.q.includes('sp-02') && !r4b.host.recs2.includes('Холодильник'), '4б. жильё у подруги: «Вы съехали», без «Ключей», «Первой ночи» и «Холодильника»', r4b.host);
+      ck(() => r4b.jail && r4b.jail.jailed && !r4b.jail.home && r4b.jail.line === '' && !r4b.jail.q.length && !r4b.jail.recs.length, '4б. мама под стражей — не «живёте у мамы», не съезд, без сцен', r4b.jail);
+      ck(() => r4b.kidsMove && r4b.kidsMove.out.every(o => o === 'old') && !r4b.kidsMove.recs.length && !r4b.kidsMove.q.length, '4б. вы переехали в другой город — взрослые дети тихо «отдельно», без «съехал» и «Сборов»', r4b.kidsMove);
+      ck(() => r4b.holHome && !r4b.holHome.length, '4б. живёте с обоими родителями — праздник и внуки не про них', r4b.holHome);
+      ck(() => r4b.mate && r4b.mate.mate?.t === -999 && !r4b.mate.cands.includes('tie303:pt-03'), '4б. давний супруг в первый месяц — без мысли «напоминает отца»', r4b.mate);
 
       // ---------- 5. Мысли ----------
       const r5 = await ev(pg, () => {
@@ -339,6 +413,29 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
         ck(() => Math.abs(r6.free - r6.fact) < 1.5, '6 ' + cc + '. monthlyBudget = факт месяца', [r6.free, r6.fact]);
         ck(() => r6.F.every((f, i) => Math.abs(f - r6.got[i]) < 2), '6 ' + cc + '. прогноз на 12 месяцев = факт', { F: (r6.F || []).map(Math.round), got: (r6.got || []).map(Math.round) });
         check(!e6.length, '6 ' + cc + '. без ошибок страницы', e6.slice(0, 3));
+        await c6.close();
+      }
+
+      // ---------- 6б. Прогноз = факт: заём у родителя возвращается ему в срок (деньги родителя в прогнозе 275.63) ----------
+      for (const cc of ['ru', 'br']) {
+        const { pg: p6, ctx: c6, errors: e6 } = await page(browser, { country: cc, gender: 'f', seed: 6304 });
+        const r6 = await ev(p6, cc => {
+          __noise(); Math.random = __calm(seeded269(64));
+          if (typeof thought277 !== 'undefined') thought277.auto.base = 0;
+          const x = __adult({ cc, age: 24, dad: false, job: true, cash: c().cost * 3 });
+          const M = living(x.M); M.finance17.incomeRatio = 0; if (M.bio27) { M.bio27.job = null; M.bio27.pension = 0; M.bio27.ambition = 0; } try { estates58().purchases[M.id] = s.clock.ticks + 999; } catch (e) {}
+          const deal = parentLiving17(); __month();
+          const due = c().cost * Math.max(0, .55 - deal.personalRatio) / 12;
+          M.privateCash = due * 1.2 / fxRate86(M.country);
+          const loan = c().cost * .3;
+          s.debts.push({ id: id16('family-loan'), type: 'friend', personId: M.id, country: s.country, balance: loan, principal: loan, paid: 0, rate: 0, missed: 0, due: s.clock.ticks + 3, started: s.clock.ticks });
+          const F = forecast27514(8).map(f => f.cash), got = [], par = [];
+          for (let i = 0; i < 8; i++) { __month(); got.push(s.cash); par.push(M.privateCash); }
+          return { F, got, par, debt: s.debts.find(d => d.personId === M.id)?.balance };
+        }, cc);
+        ck(() => r6.debt < .01 && r6.F.every((f, i) => Math.abs(f - r6.got[i]) < 2), '6б ' + cc + '. заём у мамы возвращён в срок; прогноз на 8 месяцев = факт (деньги мамы после возврата)', { F: (r6.F || []).map(Math.round), got: (r6.got || []).map(Math.round), par: (r6.par || []).map(Math.round), debt: r6.debt, err: r6.error });
+        note('6б ' + cc + ': деньги мамы ' + JSON.stringify((r6.par || []).map(Math.round)) + ', ваши ' + JSON.stringify((r6.got || []).map(Math.round)));
+        check(!e6.length, '6б ' + cc + '. без ошибок страницы', e6.slice(0, 3));
         await c6.close();
       }
 

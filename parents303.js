@@ -43,7 +43,9 @@ function fin303(v){return Number.isFinite(v)?v:0;}
 function she303(){return s?.gender==='f';}
 function mood303(d){if(s&&Number.isFinite(d)&&d)s.mood=clamp(s.mood+d);}
 function nm303(p){if(!p)return '';let n='';try{n=typeof given27536==='function'?given27536(p):'';}catch(e){n='';}return n||String(p.name||'').split(' ')[0]||'';}
-function local303(p){return !!p&&p.alive&&p.country===s.country&&(!p.city18||p.city18===residenceCity());}
+// 303 по проверке: родитель под стражей (custody145) не живёт с вами и не ваш сосед по городу.
+function jailed303(p){try{return !!p&&typeof custodyActive145==='function'&&!!custodyActive145(p);}catch(e){return false;}}
+function local303(p){return !!p&&p.alive&&p.country===s.country&&(!p.city18||p.city18===residenceCity())&&!jailed303(p);}
 function cost303(){return fin303(c()?.cost);}
 function freq303(){try{return typeof freq277==='function'?freq277('parents303'):1;}catch(e){return 1;}}
 function sketchOk303(){try{return typeof sketchOpen277!=='function'||sketchOpen277();}catch(e){return true;}}
@@ -112,9 +114,24 @@ function homeP303(){
  if(!s||s.dead||!Number.isFinite(s.age)||s.age<18)return null;
  const h=s.housing;if(!h||h.mode!=='parents'||h.active===false)return null;
  const p=h.occupant!=null?living(h.occupant):null;
- if(p)return ['Мать','Отец'].includes(p.role)?p:null;
+ if(p&&!['Мать','Отец'].includes(p.role))return null;
+ if(p&&!jailed303(p))return p;
  return (typeof parents17==='function'?parents17():[]).find(x=>local303(x))||null;
 }
+// Кто живёт с вами (303 по проверке, как homeWith300): хозяин жилья и родитель в вашем городе, пока вы у родителей.
+function homeWith303(p){
+ if(!p||!p.alive)return false;
+ const h=s.housing||{};
+ if(h.mode!=='parents'||h.active===false)return false;
+ if(h.occupant===p.id)return true;
+ if(typeof homeWith300==='function'){try{return homeWith300(p);}catch(e){}}
+ return ['Мать','Отец'].includes(p.role)&&local303(p);
+}
+// Адрес героя и место родителя — для снимка: съезд — только переезд самого героя.
+function heroKey303(){const h=s.housing||{};return [s.country,residenceCity(),h.mode,h.listing41?.id||'',h.propertyId||''].join('|');}
+function placeKey303(p){return p?[p.country,p.city18||''].join('|'):'';}
+// Своё жильё: аренда или собственное, не общежитие, не у близкого, не временно.
+function ownHome303(){const h=s.housing||{};if(!h.active||!['rent','own'].includes(h.mode))return false;return !(h.listing41?.dorm68||s.students68?.dorm?.status==='active'&&h.mode==='rent');}
 function rentM303(){const d=(typeof districts!=='undefined'&&(districts.suburb||districts.center))||{rent:.36};return cost303()*fin303(d.rent||.36)/12;}
 function can303(){
  const K=parents303Cfg.can,r=rentM303();
@@ -229,6 +246,7 @@ function homeScenes303(x,st,t){
  const out=[],H=parents303Cfg.home,ok=id=>sceneOk303(st,id,t,H.again),k=x.k,P=x.P,n=x.norm,cc=s.country;
  const mate=currentPartner();
  if(k===4&&ok('hp-01'))out.push(['hp-01',1.4]);
+ if(k===1&&st.tell==null&&ok('sp-01'))out.push(['sp-01',1.2]);
  if(k===3&&ok('hp-02'))out.push(['hp-02',1.4]);
  if(s.job&&calc303(P)&&!agreeHouse303(P)&&fin303(s.family17?.household?.share)<parents303Cfg.share.less&&st.pay==null&&ok('hp-03'))out.push(['hp-03',1.2]);
  if((k===4||k===5)&&(st.back||s.age>=x.L+4)&&ok('hp-04'))out.push(['hp-04',.8]);
@@ -253,7 +271,8 @@ function homeValid303(q,x){
   case 'hp-04':return k===4||k===5;
   case 'hp-05':return k===5;
   case 'hp-06':return k===2;
-  case 'hp-07':return k===1||k===2;
+  case 'sp-01':return k===1;
+  case 'hp-07':return (k===1||k===2)&&parentAvailable17(x.P)>=cost303()*parents303Cfg.money.giftNeed;
   case 'hp-08':case 'hp-09':return k===0||k===7;
   case 'hp-10':return k===7;
   case 'hp-11':{const m=currentPartner();return !!m&&!m.cohabit&&m.id===q.personId;}
@@ -268,20 +287,28 @@ function month303(){
  const st=st303(),t=tick303();
  if(st.mt===t)return;
  st.mt=t;
- const P=homeP303(),prev=st.home;
- st.home={at:!!P,pid:P?.id??null,t};
- // Партнёр: с какого месяца он с вами (мысль «Похож на отца»).
+ const P=homeP303(),prev=st.home,key=heroKey303();
+ st.home={at:!!P,pid:P?.id??null,t,key,pk:placeKey303(P)};
+ // Партнёр: с какого месяца он с вами (мысль «Похож на отца»); в первый месяц (старое сохранение, продолжение 274) —
+ // давний, без мысли.
  const mate=currentPartner();
- if(mate&&st.mate?.id!==mate.id)st.mate={id:mate.id,t};
+ if(mate&&st.mate?.id!==mate.id)st.mate={id:mate.id,t:prev?t:-999};
  if(!mate)st.mate=null;
  if(t<=st.since||!prev)return; // мягкий вход: первый месяц — только снимок
  let queued=busy303();
- // Съезд и возвращение — по снимку адреса.
+ const moved=prev.key==null||prev.key!==key;
+ // Съезд и возвращение — по снимку адреса. Съезд — только переезд самого героя: родитель сменил город или страну
+ // (переезд семьи 17), попал под стражу, адрес героя не менялся — не съезд (метка byFamily, без записей и окон).
  if(prev.at&&!P&&s.age>=18){
   const PP=prev.pid!=null?living(prev.pid):null;
-  if(PP)queued=leftNow303(st,t,PP,queued)||queued;
+  if(PP){
+   const own=moved&&(prev.pk==null||placeKey303(PP)===prev.pk)&&!jailed303(PP);
+   if(own)queued=leftNow303(st,t,PP,queued)||queued;
+   else{st.left={t,pid:PP.id,byFamily:true,rec:{}};st.back=null;}
+  }
  }else if(!prev.at&&P&&st.left&&s.age>=18){
-  queued=backNow303(st,t,P,queued)||queued;
+  if(st.left.byFamily){st.left=null;st.back=null;}
+  else queued=backNow303(st,t,P,queued)||queued;
  }
  if(P){
   const x=state303();
@@ -289,7 +316,7 @@ function month303(){
  }else if(st.left){
   queued=awayMonth303(st,t,queued)||queued;
  }
- queued=kidsMonth303(st,t,queued)||queued;
+ queued=kidsMonth303(st,t,queued,moved)||queued;
  tieMonth303(st,t,queued);
 }
 // Месяц у родителей: напряжение и настроение по состоянию, записи, сцена.
@@ -307,16 +334,24 @@ function homeMonth303(st,t,x,queued){
  return false;
 }
 // Съехали: окно «Решение» (держат или вы — «застревает»), иначе «Ключи»; записи «Вы съехали» и «Первая ночь».
+// Съехали (сами): «Вы съехали»; в своё жильё (аренда, собственное) — окно «Ключи», в первый раз — «Первая ночь». Записи
+// пишутся при показе «Ключей» (не раньше окна), окна нет — сразу; шлюз окно не пустил — в следующем месяце.
 function leftNow303(st,t,P,queued){
- const first=!st.first;
- st.left={t,pid:P.id,first,calls:null,hard:null,rec:{}};st.back=null;st.grace=null;st.search=null;
- if(first)st.first=t;
- rec303('sp-06',{par:P});
- if(first)rec303('sp-03',{par:P},htype303()||pick303(['brave','stay','count','tied'],'night|'+t));
- if(queued)return false;
- const ht=htype303(),kind=ptype303(P)==='hold'||ht==='stay'?'sp-01':'sp-02';
- return queue303('sep303',kind,t,{pid:P.id});
+ const first=!st.first,home=ownHome303();
+ st.left={t,pid:P.id,first,home,calls:null,hard:null,rec:{}};st.back=null;st.grace=null;st.search=null;
+ if(first&&home)st.first=t;
+ // Сказали после переезда / позвали на новоселье (сцена «Решение» до съезда).
+ if(st.tell&&t-st.tell.t<=12){rel303(P,st.tell.how==='late'?{strain:4,affection:-2}:h303('party|'+t)<.6?{affection:2}:{strain:2});}
+ st.tell=null;
+ st.left.recs=['sp-06'].concat(first&&home?['sp-03']:[]);
+ if(queued||!home){leftRecs303(st);return false;}
+ return queue303('sep303','sp-02',t,{pid:P.id});
 }
+function leftRecs303(st){
+ const L=st.left,P=L?living(L.pid):null;if(!L||!P||!L.recs?.length)return;
+ for(const id of L.recs.splice(0))rec303(id,{par:P},id==='sp-03'?(htype303()||pick303(['brave','stay','count','tied'],'night|'+L.t)):undefined);
+}
+function waits303(type,kind){return (s.pending||[]).some(q=>q?.type===type&&q.kind===kind)||(s.director277?.g?.held||[]).some(h=>h?.q?.type===type&&h.q.kind===kind);}
 // Вернулись к родителям после съезда: окно «Домой» и одна запись по типу героя или родителя.
 function backNow303(st,t,P,queued){
  const L=st.left;st.left=null;st.back={t,pid:P.id,from:L?.t??null};
@@ -337,9 +372,11 @@ function backNow303(st,t,P,queued){
 function awayMonth303(st,t,queued){
  const L=st.left,P=living(L.pid),d=t-L.t;
  if(!P){st.left=null;return false;}
+ if(L.byFamily)return false;
  L.rec??={};
- if(L.first&&d===1&&!L.rec.fridge&&rec303('sp-04',{par:P}))L.rec.fridge=t;
- if(L.first&&d===2&&!L.rec.bill&&['rent','own'].includes(s.housing?.mode)&&rec303('sp-05',{par:P}))L.rec.bill=t;
+ if(L.recs?.length&&!waits303('sep303','sp-02'))leftRecs303(st);
+ if(L.first&&L.home&&d===1&&!L.rec.fridge&&rec303('sp-04',{par:P}))L.rec.fridge=t;
+ if(L.first&&L.home&&d===2&&!L.rec.bill&&ownHome303()&&rec303('sp-05',{par:P}))L.rec.bill=t;
  if(L.calls==='daily'&&!L.rec.daily&&d>=(L.callsT??0)+1&&sketchOk303()&&rec303('sp-19',{par:P}))L.rec.daily=t;
  if(L.calls==='weekend'&&!L.rec.less&&d>=(L.callsT??0)+1&&rec303('sp-20',{par:P}))L.rec.less=t;
  if(queued)return false;
@@ -385,7 +422,9 @@ function boom303(p){
  return s.country==='us'?K.us:(K.boom[n]??K.boom.late);
 }
 function heroHasHome303(){return !['parents','host'].includes(s.housing?.mode)&&s.housing?.mode!=='unstable42';}
-function kidsMonth303(st,t,queued){
+// 303 по проверке: дети съезжают только по своему плану; переехали вы, переехал(а) сам(а) в другой город — тихо «уже
+// отдельно» (без записи и окна).
+function kidsMonth303(st,t,queued,moved){
  const kids=adultKids303();if(!kids.length)return false;
  let win=null;
  for(const p of kids){
@@ -400,13 +439,15 @@ function kidsMonth303(st,t,queued){
   }
   if(r.out==null){
    // Дома: съезд — в свой месяц или когда переехал(а) сам(а) в другой город.
-   if(!local||!heroHasHome303()||t>=r.plan){kidLeft303(st,t,p,r);if(!win)win=['spp-01',p];continue;}
+   if(moved||!local||!heroHasHome303()){r.out='old';continue;}
+   if(t>=r.plan){kidLeft303(st,t,p,r);if(!win){win=['spp-01',p];r.recs=['spp-07'];}else rec303('spp-07',{p});continue;}
    if(!win&&!r.held&&heroHolds303()&&r.plan-t===1)win=['spp-03',p];
    else if(!win&&!r.pushed&&heroPushes303()&&fin303(p.age)>=leave303('nl',p.gender)+2&&r.plan-t>6)win=['spp-04',p];
    if(!r.sk&&norm303()!=='early'&&fin303(p.age)>=20&&t-(st.rec.spp06??-99)>=36&&h303('spp06|'+p.id+'|'+t)<.08&&sketchOk303()&&rec303('spp-06',{p})){r.sk=t;st.rec.spp06=t;}
    continue;
   }
   if(r.out==='old')continue;
+  if(r.recs?.length&&!waits303('kid303','spp-01')){r.recs=null;rec303('spp-07',{p});}
   if(r.call&&t===r.call&&rec303('spp-09',{p}))r.call=null;
   if(r.out===t-1&&!r.called&&!win)win=['spp-02',p];
   if(r.boom&&t>=r.boom){
@@ -419,7 +460,6 @@ function kidsMonth303(st,t,queued){
 }
 function kidLeft303(st,t,p,r){
  r.out=t;r.back=null;
- rec303('spp-07',{p});
  // Бумеранг: вернётся ли — решается при съезде (по зерну), в свой месяц — если живёт в вашем городе.
  r.boom=h303('boom|'+p.id+'|'+t)<boom303(p)?t+parents303Cfg.kid.boomFrom+Math.floor(h303('boomT|'+p.id)*parents303Cfg.kid.boomSpan):null;
 }
@@ -429,14 +469,14 @@ function allParents303(){return (s.people||[]).filter(p=>['Мать','Отец']
 function kidsHere303(){return typeof ownChildren55==='function'?ownChildren55().filter(p=>typeof childLocal55!=='function'||childLocal55(p)):[];}
 function tieMonth303(st,t,queued){
  if(!s||s.age<18)return false;
- const K=parents303Cfg.tie,alive=allParents303().filter(p=>p.alive),all=allParents303(),kids=kidsHere303(),home=homeP303();
+ const K=parents303Cfg.tie,alive=allParents303().filter(p=>p.alive&&!jailed303(p)),all=allParents303(),kids=kidsHere303();
  const mate=currentPartner(),m=s.clock.month,hol=holidayM303();
  st.rec.tie??={};const R=st.rec.tie;
  const ok=(id,again)=>t-(R[id]??-999)>=again;
  // Праздник: раз в год, родителю, с которым не живёте.
  if(m===hol&&st.hol!==s.year){
   st.hol=s.year;
-  const far=alive.filter(p=>p!==home).sort((a,b)=>fin303(b.bond)-fin303(a.bond));
+  const far=alive.filter(p=>!homeWith303(p)).sort((a,b)=>fin303(b.bond)-fin303(a.bond));
   const P=far[0];
   if(P){
    const tie=tie303(P);
@@ -448,7 +488,7 @@ function tieMonth303(st,t,queued){
  // Внуки: родитель в вашем городе.
  const young=kids.filter(p=>fin303(p.age)<=10);
  if(young.length){
-  const G=alive.filter(p=>local303(p)&&p!==home&&fin303(p.age)<80).sort((a,b)=>fin303(b.bond)-fin303(a.bond))[0];
+  const G=alive.filter(p=>local303(p)&&!homeWith303(p)&&fin303(p.age)<80).sort((a,b)=>fin303(b.bond)-fin303(a.bond))[0];
   if(G){
    const tie=tie303(G),indep=ids303(G).includes('trait-17');
    if(tie==='warm'&&ok('gc-01',36)&&h303('gc01|'+t)<.04&&sketchOk303()){if(rec303('gc-01',{par:G}))R['gc-01']=t;}
@@ -534,7 +574,7 @@ function winHome303(q){
   case 'hp-01':{
    const ids=ids303(P),v=calc303(P)?'calc':ids.some(id=>['trait-42','trait-17','trait-19'].includes(id))?'ego':x.strict?'strict':'calm';
    text=joinText303(T.text[v],v==='calm'?'':reply303(P,['trait-10','trait-42']));
-   opts=[R(withSay303(T.opts[0],'go'),()=>{search(6);rel303(P,{trust:2,strain:-3});rec303('hp-16',{par:P});}),
+   opts=[R(withSay303(T.opts[0],'go'),()=>{search(6);rel303(P,{trust:2,strain:-3});}),
     R(withSay303(T.opts[1],'stay'),()=>{grace(6);rel303(P,{strain:1});rec303('hp-17',{par:P});}),
     R(withSay303(T.opts[2],'count'),()=>{if(x.ptype==='calm'||h303('cant|'+t)<.4){grace(6);rel303(P,{strain:-3});}else rel303(P,{strain:2});}),
     R(T.opts[3],()=>{grace(3);rel303(P,{strain:4});mood303(-2);rec303('hp-18',{par:P});})];
@@ -548,7 +588,7 @@ function winHome303(q){
    break;
   case 'hp-03':
    text=joinText303(T.text,reply303(P,['trait-06']));
-   opts=[R(T.opts[0],()=>{if(setShare303(K.share.full))st.pay=t;rel303(P,{trust:2});rec303('hp-16',{par:P});}),
+   opts=[R(T.opts[0],()=>{if(setShare303(K.share.full)){st.pay=t;rec303('hp-16',{par:P});}rel303(P,{trust:2});}),
     R(withSay303(T.opts[1],'count'),()=>{const yes=h303('less|'+t)<(x.ptype==='calm'||x.ptype==='give'?.7:.45);if(setShare303(yes?K.share.less:K.share.full))st.pay=t;if(!yes)rel303(P,{strain:1});}),
     R(T.opts[2],()=>{st.pay=t;rel303(P,{affection:1});}),
     R(withSay303(T.opts[3],'go'),()=>{if(x.can){search(6);rel303(P,{strain:2});}else{rel303(P,{strain:3});mood303(-1);}})];
@@ -566,12 +606,18 @@ function winHome303(q){
     R(T.opts[2],()=>searchHome303()),
     R(T.opts[3],()=>{grace(6);mood303(-1);})];
    break;
+  // «Решение» (sp-01) — до съезда, когда вы готовы: сказать сейчас, после переезда или на новоселье.
+  case 'sp-01':
+   opts=[R(T.opts[0],()=>{st.told=t;st.tell={t,how:'now'};st.search=t+6;rel303(P,{affection:1});}),
+    R(T.opts[1],()=>{st.tell={t,how:'late'};st.search=t+6;}),
+    R(T.opts[2],()=>{st.tell={t,how:'party'};st.search=t+6;})];
+   break;
   case 'hp-07':{
    const two=(typeof parents17==='function'?parents17():[]).filter(local303).length>1,M=K.money;
    text=joinText303(two?T.text.two:T.text.one,reply303(P,['trait-41']));
-   const amount=Math.min(parentAvailable17(P)*M.gift,cost303()*M.giftCap);
+   const amount=Math.min(parentAvailable17(P)*M.gift,cost303()*M.giftCap),owe=(s.debts||[]).some(d=>d.type==='friend'&&d.personId===P.id&&d.balance>.01);
    opts=[R(T.opts[0],()=>{moneyFrom303(P,amount);rel303(P,{affection:2});search(6);},{hint:fill303(T.opts[0][1],o)+' · '+money(amount)}),
-    R(T.opts[1],()=>{const a=moneyFrom303(P,amount);if(a>0)s.debts.push({id:id16('family-loan'),type:'friend',personId:P.id,country:s.country,balance:a,principal:a,paid:0,rate:0,missed:0,due:t+M.loanDue,started:t});search(6);},{hint:fill303(T.opts[1][1],o)+' · '+money(amount)}),
+    R(T.opts[1],()=>{const a=moneyFrom303(P,amount);if(a>0){s.debts.push({id:id16('family-loan'),type:'friend',personId:P.id,country:s.country,balance:a,principal:a,paid:0,rate:0,missed:0,due:t+M.loanDue,started:t});rec303('loan',{par:P,X:money(a)});}search(6);},{hint:fill303(T.opts[1][1],o)+' · '+money(amount),disabled:owe,why:fill303(T.opts[1][2],o)}),
     R(T.opts[2],()=>{mood303(1);rel303(P,{trust:1});})];
    break;}
   case 'hp-08':{
@@ -617,13 +663,9 @@ function winSep303(q){
  const st=st303(),t=tick303(),o={par:P},R=(row,fn,ex)=>opt303(row,o,fn,ex),home=homeP303();
  let title=T.title,text=T.text,opts=[];
  switch(q.kind){
-  case 'sp-01':
-   if(home)return null;
-   opts=[R(T.opts[0],()=>rel303(P,{affection:1})),R(T.opts[1],()=>rel303(P,{strain:4,affection:-2})),
-    R(T.opts[2],()=>rel303(P,h303('party|'+t)<.6?{affection:2}:{strain:2}))];
-   break;
   case 'sp-02':
-   if(home)return null;
+   if(home||!st.left||st.left.byFamily)return null;
+   leftRecs303(st);
    opts=[R(T.opts[0],()=>mood303(1)),R(T.opts[1],()=>mood303(2)),R(T.opts[2],()=>rel303(P,{affection:2}))];
    break;
   case 'sp-07':{
@@ -662,6 +704,7 @@ function winKid303(q){
  switch(q.kind){
   case 'spp-01':
    if(r.out==null||r.out==='old')return null;
+   if(r.recs?.length){r.recs=null;rec303('spp-07',{p:K});}
    opts=[R(T.opts[0],()=>rel303(K,{affection:2})),R(T.opts[1],()=>rel303(K,{affection:1,trust:1})),R(T.opts[2],()=>rel303(K,{trust:1}))];
    break;
   case 'spp-02':
@@ -760,6 +803,29 @@ function openWin303(q){
  return show303(v.title,v.text,opts);
 }
 
+// ---------- Прогноз денег родителя: возврат займа ----------
+// 303 по проверке: долг родителю (type 'friend' — первый взнос в долг, «Попросить взаймы») возвращается ему на счёт
+// (payDebt → privateCash) в месяц срока, после его доли за ваше жильё. Прогноз денег родителя 275.63 (fcPar27563) этого
+// не видел: в следующем месяце его деньги — с возвратом, как в настоящем месяце.
+function repay303(st,t){
+ const p=st?.p;if(!p)return 0;
+ const t0=Math.min(...Object.keys(st.cash).map(Number));
+ let v=0;
+ for(const d of s.debts||[])if(d.type==='friend'&&d.personId===p.id&&d.balance>.01&&t===Math.max(fin303(d.due),t0))
+  v+=d.balance*fin303(typeof fxRate86==='function'?fxRate86(d.country,p.country):1);
+ return v;
+}
+if(typeof household27514==='function'){
+ const base=household27514;
+ household27514=function(...args){
+  const st=typeof fcPar27563!=='undefined'?fcPar27563:null,t=s?.clock?.ticks;
+  const had=!!st&&Object.prototype.hasOwnProperty.call(st.cash,t+1);
+  const out=base.apply(this,args);
+  try{if(st&&!had&&Object.prototype.hasOwnProperty.call(st.cash,t+1)){const v=repay303(st,t);if(v>0)st.cash[t+1]+=v;}}catch(e){console.error(e);}
+  return out;
+ };
+}
+
 // ---------- Карточка жилья: строка «Сейчас» ----------
 if(B303.housingBuild2734){
  housingBuild2734=function(ctx,...rest){
@@ -792,7 +858,7 @@ function thoughtCands303(){
   if((k===1||k===3)&&st.k?.k===k&&t-st.k.t>=3&&st.told==null)add('home303','th-08',1,()=>({text:th303('th-08'),pid:P.id}));
   const mate=currentPartner();
   if(k===0&&x.norm!=='early'&&mate&&!mate.married&&fin303(mate.bond)>=60)add('home303','th-12',.8,()=>({text:th303('th-12'),pid:mate.id}));
- }else if(st.left){
+ }else if(st.left&&!st.left.byFamily){
   const P=living(st.left.pid),d=t-st.left.t,mate=currentPartner(),alone=!(mate?.cohabit);
   if(P&&alone&&st.left.first&&d>=1&&d<=3)add('sep303','th-09',1,()=>({text:th303('th-09'),pid:P.id}));
   if(P&&alone&&d>=3&&d<=12)add('sep303','th-10',1,()=>({text:th303('th-10'),pid:P.id}));
@@ -842,7 +908,7 @@ function still303(cur){
  }
  if(cur.src==='sep303'){
   if(cur.sub==='th-11')return !!homeP303()&&!!st.back;
-  return !homeP303()&&!!st.left;
+  return !homeP303()&&!!st.left&&!st.left.byFamily;
  }
  if(cur.sub==='pt-03'){const m=currentPartner();return !!m&&m.id===cur.pid;}
  return true;
