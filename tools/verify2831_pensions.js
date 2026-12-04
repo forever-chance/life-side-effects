@@ -11,6 +11,8 @@
 // • Рост после назначения: Германия и Британия — по стажу на день назначения, США — выше; не ниже снимка (275.63).
 // • Старое сохранение: работающий в 70 лет без пенсии — назначают в ближайший месяц, одна запись, без выплаты задним числом.
 // • Продолжение жизни; экран «Пенсия и пособия» (строка, статус, «Как считается»), подсказка в «Финансах».
+// • По проверке 283.1: пенсия до счетов месяца, «Пенсии нет» не навсегда (br), пособие в 65 без пенсии (jp), прогноз через
+//   пособие и январь, старое сохранение без роста, Австралия — только доплата, экран до назначения, ЮАР, Корея, «до пенсии».
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -103,6 +105,7 @@ function helpers() {
       return { F: F.map(f => f.cash), notes: F.map(f => f.notes.join(',')), rows, d: F.map((f, i) => Math.round(f.cash - rows[i].cash)) };
     } finally { Math.random = rnd; if (ab != null) thought277.auto.base = ab; }
   };
+  window.__okR2 = R => R.d.every(x => Math.abs(x) <= 2) && R.rows.every(r => Math.abs(r.left - r.tax - r.delta) <= 2 && Math.abs(r.free - r.tax - r.delta) <= 2 && Math.abs(r.line - r.credit) <= .5);
   window.__ok = R => R.d.every(x => Math.abs(x) <= 2) && R.rows.every(r => Math.abs(r.left - r.delta) <= 2 && Math.abs(r.free - r.delta) <= 2 && Math.abs(r.line - r.credit) <= .5);
 }
 
@@ -320,6 +323,111 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
     check(/Пенсия идёт и при работе/.test(r.text) && /уменьшена из-за заработка: полная — /.test(r.text) && !/пока работаете, не приходит/.test(r.text), 'окно: статус «Пенсия идёт и при работе», строка «Пенсия» — уменьшена из-за заработка', r.text.slice(0, 600));
     check(/Пока работаете, из-за заработка платят меньше — /.test(r.full) && !/Пока работаете, пенсия не приходит/.test(r.full), '«Как считается»: почему меньше, без «пенсия не приходит»', r.full.slice(0, 1200));
     check(!r.hscroll, 'телефон: без горизонтальной прокрутки');
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 7. По проверке 283.1: деньги до счетов, «Пенсии нет» не навсегда, пособие до пенсии, прогноз через пособие и январь ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'uk' });
+    const r = await pg.evaluate(() => {
+      const out = {}, has = __has();
+      const fire = () => { try { path16().experience.employment.push({ title: s.job?.title || 'x', end: s.clock.ticks, type: 'redundancy' }); } catch (e) {} s.job = null; s.workHours = null; };
+      const sm = R => ({ ok: __okR2(R), d: R.d.join(',') });
+      // 1. Британия, 68, пенсия есть, новая работа 0,3 средней, на счёте 0: пенсия приходит до счетов месяца — долгов нет.
+      __country('uk');
+      __adult({ ageM: 68 * 12 + 2, job: false, cashK: .5, rec: { uk: { m: 420, p: 420, x: 420 } } }); __month();
+      __newJob(.3); s.cash = 0; s.debts = s.debts.filter(d => d.type !== 'bill32');
+      const P = __plan(); __month();
+      out.uk = { line: P.inc.pension2831 || 0, left: P.left, cash: s.cash, bills: s.debts.filter(d => d.type === 'bill32' && d.balance > .01).map(d => d.billKind32), food: __logs(4).filter(x => /не хватает/.test(x)) };
+      // 2. Бразилия: 65 лет без работы, 14 лет стажа — «Пенсии нет»; 2,5 года работы, ушёл — пенсия есть, назначена заново.
+      __country('br');
+      __adult({ ageM: 65 * 12 + 1, job: false, rec: { br: { m: 168, p: 168, x: 168 } } }); __month(); __month();
+      const none = { ret: !!s.pension283.ret, none: !!s.pension283.ret?.none2831, amt: pensionCalc283().amount };
+      const n0 = s.log.length; __newJob(1); for (let k = 0; k < 20; k++) __month();
+      const working = { pay: has ? workPension2831() : 0, job: !!s.job, paid: paidJob283() };
+      s.job = null; try { path16().experience.employment.push({ title: 'x', end: s.clock.ticks, reason: 'quit' }); } catch (e) {}
+      for (let k = 0; k < 3; k++) __month();
+      out.br = { none, working, amt: pensionCalc283().amount, own: ben283().own, ret: s.pension283.ret, logs: s.log.slice(0, s.log.length - n0).filter(x => x.title === 'Пенсия назначена').length };
+      // 3. Япония: 8 лет стажа (меньше 10), сокращение за 2 мес. до 65 — пособие идёт и в 65 (пенсии по стажу нет).
+      __country('jp');
+      __adult({ ageM: __before('jp', 2), salary: 1, rec: { jp: { m: 96, p: 96, x: 96 } } });
+      st283().wt = []; for (let k = 24; k >= 1; k--) st283().wt.push(s.clock.ticks - k);
+      fire(); const seq = [];
+      for (let k = 0; k < 5; k++) { __month(); const b = ben283(); seq.push([heroAgeM283() >= Math.round(heroRetire283() * 12), Math.round(b.ub), !!s.pension283.ret]); }
+      out.jp8 = seq;
+      // 4. Прогноз = факт: сокращение за 4 мес. до 65 (Япония) и до 65 (Корея) — месяцы пособия в стаже, назначение внутри прогноза.
+      __adult({ ageM: __before('jp', 4), salary: 1.2, rec: { jp: { m: 480, p: 480, x: 480 * 1.2 } } }); fire(); __month();
+      out.jpUb = sm(__run(6)); out.jpUbLog = __logs(12).find(x => /^Пособие по безработице/.test(x)) || '';
+      __country('kr');
+      __adult({ ageM: __before('kr', 4), salary: 1, rec: { kr: { m: 300, p: 300, x: 300 } } }); fire(); __month();
+      out.krUb = sm(__run(6));
+      // 8г. Япония, полный стаж, сокращение за 2 мес. до 65: пособие «до пенсии».
+      __country('jp');
+      __adult({ ageM: __before('jp', 3), salary: 1.2, rec: { jp: { m: 480, p: 480, x: 480 * 1.2 } } }); fire(); __month();
+      out.jpUntil = __logs(6).find(x => /^Пособие по безработице/.test(x)) || '';
+      // 5. Работающий пенсионер через январь (рост пенсии от работы, ступени 294): Россия и Япония.
+      for (const [cc, g] of [['ru', 'm'], ['jp', 'm']]) {
+        __country(cc);
+        while (s.clock.month !== 10) { s.clock.month = (s.clock.month + 1) % 12; if (s.clock.month === 0) s.year++; }
+        __adult({ ageM: __before(cc, 2, g), gender: g, salary: 1.1, rec: { [cc]: { m: 400, p: 400, x: 440 } } });
+        out['jan' + cc] = sm(__run(6));
+      }
+      return out;
+    });
+    check(r.uk.line > 0 && !r.uk.bills.length && !r.uk.food.length && near(r.uk.cash, r.uk.left, 2), '1. Британия, 68, работа 0,3 средней, на счёте 0: пенсия приходит до счетов месяца — долгов нет, остаток = прогноз', r.uk);
+    check(r.br.none.ret && r.br.none.none && r.br.none.amt === 0 && r.br.amt > 0 && near(r.br.own, r.br.amt, 1) && r.br.logs === 1 && !r.br.ret.none2831 && r.br.working.pay > 0, '2. Бразилия: «Пенсии нет» в 65 (14 лет), потом 20 месяцев работы — стажа хватает: пенсия назначена заново одной записью и идёт при работе, потом без неё (' + Math.round(r.br.amt) + ')', r.br);
+    check(r.jp8.some(x => x[0] && x[1] > 0 && !x[2]), '3. Япония, 8 лет стажа: в 65 пенсии по стажу нет — пособие по безработице идёт дальше', r.jp8);
+    check(r.jpUb.ok && r.krUb.ok, '4. прогноз = факт через месяцы пособия и назначение пенсии внутри прогноза (Япония ' + r.jpUb.d + '; Корея ' + r.krUb.d + ')', r);
+    check(/^Пособие по безработице \| .* в месяц до пенсии/.test(r.jpUntil), '8г. пособие перед пенсией страны — «до пенсии», не дальше месяца назначения', r.jpUntil);
+    check(r.janru.ok && r.janjp.ok, '5. прогноз = факт у работающего пенсионера через январь (Россия ' + r.janru.d + '; Япония ' + r.janjp.d + ')', r);
+    errorsAll.push(...errors); await ctx.close();
+  }
+
+  // ---------- 8. По проверке: старое сохранение без роста, Австралия, экран, Корея ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de' });
+    const r = await pg.evaluate(async () => {
+      const out = {}, has = __has(), wait = () => new Promise(r => setTimeout(r, 40));
+      // 6. Старое сохранение (Германия): пенсия, выросшая от работы после 275.63 (стаж сейчас больше снимка), — не падает.
+      __country('de');
+      __adult({ ageM: 70 * 12, job: false, rec: { de: { m: 540, p: 540, x: 540 * 1.4 } } });
+      const st = st283(); st.ret = { tick: s.clock.ticks - 30, cut: 0, ageM: 67 * 12, y294: s.year, rec27563: { de: { m: 420, p: 420, x: 420 * 1.1 } } };
+      const before = typeof B2831 === 'object' ? B2831.pensionCalc283().amount : pensionCalc283().amount;
+      if (typeof adopt2831 === 'function') adopt2831();
+      out.old = { before, after: pensionCalc283().amount, frz: !!st.ret.frz2831 };
+      // 7. Австралия: пенсия по стажу выше минимальной — из-за заработка не удерживают; ниже — только из доплаты до минимальной.
+      __country('au');
+      __adult({ ageM: 68 * 12, job: false, cashK: .25, rec: { au: { m: 480, p: 480, x: 480 * 1.5 } } }); __month();
+      __newJob(1); s.cash = c().cost * .25;
+      let c0 = pensionCalc283(); out.auHigh = { net: c0.net, floor: c0.floor, full: c0.amount, pay: has ? workPension2831() : 0 };
+      __adult({ ageM: 68 * 12, job: false, cashK: .25, rec: { au: { m: 120, p: 120, x: 60 } } }); __month();
+      __newJob(.6); s.cash = c().cost * .25;
+      c0 = pensionCalc283(); out.auLow = { net: c0.net, floor: c0.floor, full: c0.amount, pay: has ? workPension2831() : 0 };
+      // 8д. Корея: 5 лет урезания — от возраста, в который пенсию назначили (63), а не от нынешнего возраста страны (65).
+      __country('kr');
+      const y0 = s.year; s.year = 2036;
+      __adult({ ageM: 68 * 12 + 6, salary: 2.5, rec: { kr: { m: 480, p: 480, x: 480 * 2 } } });
+      st283().ret = { tick: s.clock.ticks - 60, cut: 0, ageM: 63 * 12, y294: s.year, v2831: 1, work2831: 1 };
+      const pk = has ? workPay2831() : null; out.kr = { pay: pk?.pay || 0, full: pk?.full || 0, cut: pk?.cut || 0 };
+      s.year = y0;
+      // 8а. Месяц до назначения (возраст страны уже есть, пенсию назначат в начале следующего месяца): окно — без «Выйти на пенсию» и без «идёт».
+      __country('jp');
+      __adult({ ageM: __before('jp', 0), salary: 1.2, rec: { jp: { m: 480, p: 480, x: 480 * 1.2 } } });
+      __close(); pensionMenu283(); await wait();
+      const m = $('#modal'); out.due = { ret: !!st283().ret, text: m.textContent, opts: [...m.querySelectorAll('button')].map(b => b.textContent).filter(t => /Выйти на пенсию/.test(t)) };
+      __close();
+      // 8б, 8в. ЮАР: пособие пожилым работающему (не «всеобщая»), строка карточки без повтора «пока работаете».
+      __country('za');
+      __adult({ ageM: __before('za', -1), salary: .2, cashK: .2, rec: { za: { m: 240, p: 240, x: 240 } } }); __month();
+      out.za = { label: __plan().labels, hint: typeof pensionHint283 === 'function' ? pensionHint283() : '' };
+      __close(); pensionMenu283(); await wait(); out.za.text = $('#modal').textContent; __close();
+      return out;
+    });
+    check(r.old.frz && near(r.old.after, r.old.before, .5), '6. старое сохранение, Германия: пенсия, выросшая от работы после 275.63, после обновления не падает (' + Math.round(r.old.before) + ' → ' + Math.round(r.old.after) + ')', r.old);
+    check(r.auHigh.net > r.auHigh.floor && near(r.auHigh.pay, r.auHigh.full, .5) && r.auLow.floor > r.auLow.net && r.auLow.pay >= r.auLow.net - .5 && r.auLow.pay < r.auLow.full - 1, '7. Австралия: удерживают только из доплаты до Age Pension — пенсия по стажу не уменьшается', r);
+    check(r.kr.full > 0 && near(r.kr.pay, r.kr.full, .5) && r.kr.cut === 0, '8д. Корея: 5 лет урезания — от 63 лет (назначение), в 68,5 уже не урезают', r.kr);
+    check(!r.due.ret && /Пенсию назначат в начале следующего месяца/.test(r.due.text) && !/Пенсия идёт и при работе/.test(r.due.text) && !r.due.opts.length, '8а. до назначения: окно без «Пенсия идёт» и без «Выйти на пенсию»', { ...r.due, text: r.due.text.slice(0, 400) });
+    check(r.za.label.includes('Пособие пожилым') && /пособие пожилым .*пока работаете/.test(r.za.hint) && !/всеобщ/.test(r.za.text) && !/пока работаете — пока работаете|Пока работаете[^·]*пока работаете;/.test(r.za.text), '8б, 8в. ЮАР: «Пособие пожилым», не «всеобщая»; строка «Пока работаете» без повтора', { label: r.za.label, hint: r.za.hint, text: r.za.text.slice(0, 500) });
     errorsAll.push(...errors); await ctx.close();
   }
 
