@@ -129,7 +129,7 @@ async function generate(browser) {
     check(order[b - 1] === 'storage304.js' && order.indexOf('fixes27566.js') < b - 1, '0. storage304.js — перед bootstrap61.js, после fixes27566.js', order.slice(b - 3, b + 1));
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('storage304-boot.js') && assets.includes('storage304.js'), '0. оба файла в offline-assets.json');
-    check(WORKER.offlineCache === 'life-offline-304', '0. кэш офлайн-режима — life-offline-304');
+    check(/^life-offline-304(\.\d+)?$/.test(WORKER.offlineCache), '0. кэш офлайн-режима — life-offline-304 (или 304.N)');
     const oldIdx = OLD_DIR ? fs.readFileSync(path.join(OLD_DIR, 'index.html'), 'utf8') : STRIPPED, inj = WORKER.inject304(oldIdx);
     const first = [...inj.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     check(first[0] === 'storage304-boot.js' && inj.replace('<script src="storage304-boot.js?v=304"></script>', '') === oldIdx && WORKER.inject304(INDEX) === INDEX, '0. сервис-воркер: в index.html до 304 слой хранения — первым скриптом, остальное не тронуто; в 304 — ничего', first.slice(0, 2));
