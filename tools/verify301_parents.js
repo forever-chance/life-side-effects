@@ -170,6 +170,11 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       delete s.family17.care136;
       const g = __person('Бабушка', 60, 70, 'f'); const occ = s.housing.occupant; s.housing.occupant = g.id;
       out.gran = Object.keys(kidsBill301().pay).length; s.housing.occupant = occ;
+      // Опека родителя (care136 kind 'parent') — платит он; развод: жилец-родитель, а не опекун по договору.
+      s.family17.care136 = { kind: 'parent', caregiverId: d.id }; out.careParent = Object.keys(kidsBill301().pay); delete s.family17.care136;
+      s.family17.separation132 = { caregiverId: m.id, otherParentId: d.id, support: false }; const occ0 = s.housing.occupant; s.housing.occupant = d.id;
+      out.occDiv = Object.keys(kidsBill301().pay); s.housing.occupant = occ0; delete s.family17.separation132;
+      out.ids = [m.id, d.id];
       d.custody145 = { status: 'serving', ends: s.clock.ticks + 60 };
       const b4 = kidsBill301(); out.jail = [!!b4.pay[m.id], !b4.pay[d.id], typeof custodyActive145 === 'function' && custodyActive145(d)]; delete d.custody145;
       // «Деньги семьи»: строка «На детей дома уходит: …».
@@ -187,8 +192,9 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     ck(() => JSON.stringify(r2.adult) === JSON.stringify([[12]]) && r2.away === 0, '2. герой 19 и брат 18 — не дети дома; сестра в другом городе — тоже', [r2.adult, r2.away]);
     ck(() => r2.div[0] && r2.div[1], '2. после развода за героя платит тот, с кем он живёт', r2.div);
     ck(() => r2.care.every(n => n === 0) && r2.gran === 0, '2. опека бабушки, приёмная семья, детский дом, жизнь у бабушки — родители за героя не платят (300)', [r2.care, r2.gran]);
+    ck(() => JSON.stringify(r2.careParent) === JSON.stringify([r2.ids[1]]) && JSON.stringify(r2.occDiv) === JSON.stringify([r2.ids[1]]), '2. опека родителя (care136 parent) и развод, когда живёте у второго родителя, — платит тот, у кого живёте', [r2.careParent, r2.occDiv, r2.ids]);
     ck(() => r2.jail[0] && r2.jail[1] && r2.jail[2], '2. родитель в заключении (custody145) не платит — платит второй', r2.jail);
-    ck(() => /На детей дома уходит: .+ — .+\/мес\./.test(r2.ffText || ''), '2. «Деньги семьи»: строка «На детей дома уходит: Имя — N/мес.»', (r2.ffText || '').slice(0, 300));
+    ck(() => /На детей дома уходит: .+ — .+ — .+\/мес\./.test(r2.ffText || '') && !/мес\.\./.test(r2.ffText || ''), '2. «Деньги семьи»: строка «На детей дома уходит: Мама — Имя — N/мес.»', (r2.ffText || '').slice(0, 300));
     ck(() => r2.run === 0 && r2.own === 0, '2. ушёл из дома (289) — родители не платят; свой ребёнок героя — не расход родителей', [r2.run, r2.own]);
 
     // ---------- 3. Пол страны ----------
@@ -377,6 +383,37 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     check(!errors.length, '9. без ошибок страницы', errors.slice(0, 3));
     await ctx.close();
   } catch (e) { check(false, 'исключение теста (9)', String(e && e.stack || e)); }
+
+
+  // ---------- 11. Помощь родителей на жизнь (students68): monthlyBudget и прогноз = факт ----------
+  for (const cc of ['br', 'ru']) {
+    try {
+      const { pg, ctx, errors } = await page(browser, { country: cc, age: '18', gender: 'f', seed: 21 });
+      const r = await ev(pg, () => {
+        Math.random = __calm(seeded269(8));
+        __family({ cc: s.country, age: 19, inc: [.3, .3], sibs: [9, 4, 12], cash: 0 });
+        for (const q of parents17()) { estates58().purchases[q.id] = s.clock.ticks + 999; q.inner.trust = 70; }
+        Object.assign(s.housing, { mode: 'rent', occupant: null, active: true }); s.family17.household = null;
+        s.cash = c().cost * 2; parents17().forEach(p => p.privateCash = c().cost * 1.5);
+        __month();
+        const off = livingOffer68(); if (!(off && agreeLiving68())) return { nosupport: livingQuote68().amount };
+        const b = monthlyBudget(), F = forecast27514(6), L = at27514(1, lines27514);
+        const row = (L.inc || []).find(x => x.id === 'living68');
+        const got = [], paid = []; let fact = null;
+        for (let i = 0; i < 6; i++) { const c0 = s.cash, h0 = students68().support.history.length; __month(); if (i === 0) fact = s.cash - c0; got.push(s.cash); const h = students68().support.history; paid.push(h.length > h0 ? h[h.length - 1].paid : 0); }
+        return { free: b.free, fact, fam: b.familyLiving68, row: row ? row.v : 0, F: F.map(f => f.cash), got, paid };
+      });
+      if (r?.error || r?.nosupport != null) check(false, '11 ' + cc + '. сценарий', r);
+      else {
+        check(r.row > 0 && Math.abs(r.row - r.paid[0]) < 1 && Math.abs(r.fam - r.paid[0]) < 1, '11 ' + cc + '. строка «Помощь родителей» и monthlyBudget = переводу родителей в следующем месяце', [r.row, r.fam, r.paid[0]]);
+        check(Math.abs(r.free - r.fact) < 1.5, '11 ' + cc + '. monthlyBudget с помощью на жизнь = факт месяца', [r.free, r.fact]);
+        const d = r.F.map((f, i) => Math.abs(f - r.got[i]));
+        check(d.every(x => x < 2), '11 ' + cc + '. прогноз на 6 месяцев с помощью на жизнь = факт', { F: r.F.map(Math.round), got: r.got.map(Math.round), paid: r.paid.map(Math.round) });
+      }
+      check(!errors.length, '11 ' + cc + '. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    } catch (e) { check(false, 'исключение теста (11 ' + cc + ')', String(e && e.stack || e)); }
+  }
 
   // ---------- 10. Доля бедных детств по достатку ----------
   {

@@ -57,8 +57,12 @@ function payers301(X){
   const occ=s.housing?.occupant;
   if(occ&&!ps.some(p=>p.id===occ))return [];
   const here=ps.filter(p=>p.country===s.country&&city301(p)===residenceCity()&&!jailed301(p));
+  // Платит тот, у кого вы живёте: опека родителя (care136 kind 'parent' — родитель, к которому перешли после утраты,
+  // болезни, заключения второго), иначе после развода (separation132, childhood131) — жилец записи, если он родитель,
+  // иначе опекун по договору; без этого — оба родителя рядом.
   const terms=s.family17?.separation132||s.family17?.childhood131;
-  const carer=terms?.caregiverId&&here.find(p=>p.id===terms.caregiverId);
+  let carer=care?.kind==='parent'&&here.find(p=>p.id===care.caregiverId);
+  if(!carer&&terms)carer=(occ&&here.find(p=>p.id===occ))||terms.caregiverId&&here.find(p=>p.id===terms.caregiverId);
   const P=carer?[carer]:here;P.n=P.length;P.all=P.slice();return P;
  }
  const ids=X.bio27?.parents;
@@ -236,7 +240,11 @@ if(B301b.transformLife274)transformLife274=function(F,...rest){
 function kidsLine301(){
  try{
   const pay=kidsBill301().pay,parts=[];
-  for(const p of (typeof parents17==='function'?parents17():[])){const v=fin301(pay[p.id])*fin301(fxRate86(p.country));if(v>=1)parts.push(p.name+' — '+money(v)+'/мес.');}
+  for(const p of (typeof parents17==='function'?parents17():[])){
+   const v=fin301(pay[p.id])*fin301(fxRate86(p.country));if(!(v>=1))continue;
+   const role=typeof kinLabel2757==='function'?kinLabel2757(p):'';
+   parts.push((role?role+' — ':'')+p.name+' — '+money(v)+'/мес');
+  }
   return parts.length?'На детей дома уходит: '+parts.join(', ')+'.':'';
  }catch(e){return '';}
 }
@@ -247,4 +255,65 @@ familyFinance17=function(...args){
  const old=show;
  show=function(title,text,...rest){show=old;return old.call(this,title,(text?text+'\n':'')+line,...rest);};
  try{return B301c.familyFinance17.apply(this,args);}finally{show=old;}
+};
+
+// Оплата учёбы по плану (family231: educationPlanOdds231 — и шанс в окне программы, и бросок requestEducationPlan231)
+// читает finance17.obligations — те же расходы на детей.
+const B301d={educationPlanOdds231:typeof educationPlanOdds231==='function'?educationPlanOdds231:null,requestEducationPlan231:typeof requestEducationPlan231==='function'?requestEducationPlan231:null,monthlyBudget,lines27514:typeof lines27514==='function'?lines27514:null,forecast27514:typeof forecast27514==='function'?forecast27514:null};
+if(B301d.educationPlanOdds231)educationPlanOdds231=function(...args){return withKids301(B301d.educationPlanOdds231,this,args);};
+if(B301d.requestEducationPlan231)requestEducationPlan231=function(...args){return withKids301(B301d.requestEducationPlan231,this,args);};
+
+// Помощь родителей на жизнь (students68): payLiving68 платит в месяц T+1 — после зачисления родителям (familyMonthly17,
+// с расходами на детей) и трат родни в начале месяца; monthlyBudget считал её на T по деньгам до зачисления, а прогноз
+// (lines27514) не видел вовсе. livingPay301 — то же, что payLiving68, без записи: деньги родителей на время вызова —
+// после месяца (preMonth301 → parentCredit27563 с расходами на детей), сумма и доли — по договорённости.
+// cash — деньги родителей к началу месяца {id: сумма} (прогноз переносит их из месяца в месяц), иначе — нынешние.
+function livingPay301(cash){
+ const plan=s?.students68?.support;
+ if(!plan||plan.status!=='active'||typeof youngSupport68!=='function'||!youngSupport68()||typeof livingQuote68!=='function')return null;
+ const t=s.clock.ticks,ps=typeof parents17==='function'?parents17():[],keep=ps.map(p=>[p,p.privateCash]);
+ const ran=(s.family17?.lastMonth??-1)>=t;
+ try{
+  return withKids301(()=>{
+   for(const p of ps){
+    const c0=cash&&Object.prototype.hasOwnProperty.call(cash,p.id)?cash[p.id]:p.privateCash;
+    p.privateCash=ran?c0:(typeof parentCredit27563==='function'?parentCredit27563(p,preMonth301(p,c0,t)):c0);
+   }
+   const q=livingQuote68(),ratio=fin301(fxRate86(plan.country)),amount=Math.min(fin301(q.amount),fin301(plan.cap)*ratio);
+   let left=amount;const parts={},after={};
+   for(const {p,monthly} of q.parents.filter(x=>plan.parents.includes(x.p.id))){const n=Math.min(left,fin301(monthly));if(n>0){parts[p.id]=n;left-=n;}}
+   for(const p of ps)after[p.id]=Math.max(0,p.privateCash-(parts[p.id]||0)*fin301(fxRate86(s.country,p.country)));
+   return {paid:amount-left,parts,after};
+  },this,[]);
+ }finally{for(const [p,v] of keep)p.privateCash=v;}
+}
+let fcLiv301=null;
+if(B301d.forecast27514)forecast27514=function(...args){
+ const keep=fcLiv301;
+ try{fcLiv301=s?.students68?.support?.status==='active'&&s.housing?.mode!=='parents'?{cash:{[s.clock.ticks+1]:Object.fromEntries(parents17().map(p=>[p.id,p.privateCash]))}}:null;}catch(e){fcLiv301=null;}
+ try{return B301d.forecast27514.apply(this,args);}finally{fcLiv301=keep;}
+};
+if(B301d.lines27514)lines27514=function(...args){
+ const L=B301d.lines27514.apply(this,args);
+ try{
+  if(L&&!L.minor&&Array.isArray(L.inc)&&s.housing?.mode!=='parents'){
+   const t=s.clock.ticks,st=fcLiv301,cash=st&&st.cash[t]?st.cash[t]:null,r=livingPay301(cash);
+   if(st&&cash&&r&&!st.cash[t+1]){
+    const nx={};for(const p of parents17())nx[p.id]=postMonth301(p,r.after[p.id]??p.privateCash,t);
+    st.cash[t+1]=nx;
+   }
+   if(r&&r.paid>=.5)L.inc.push({id:'living68',label:'Помощь родителей',v:r.paid,note:'договорённость о помощи на жизнь'});
+  }
+ }catch(e){console.error(e);}
+ return L;
+};
+monthlyBudget=function(...args){
+ const b=B301d.monthlyBudget.apply(this,args);
+ try{
+  if(b&&Number.isFinite(b.familyLiving68)&&s.housing?.mode!=='parents'&&typeof at27514==='function'){
+   const r=at27514(1,()=>livingPay301(null)),v=r?fin301(r.paid):0,d=v-b.familyLiving68;
+   if(Math.abs(d)>.004){b.familyLiving68=v;b.income+=d;if(Number.isFinite(b.free))b.free+=d;b.living301=d;}
+  }
+ }catch(e){console.error(e);}
+ return b;
 };
