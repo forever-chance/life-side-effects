@@ -57,6 +57,9 @@ const cases300={
 // Роль, которая склоняется (иначе окно, где роль стоит в падеже, не приходит).
 function forms300(p){return p?cases300[p.role]||null:null;}
 // Родитель глазами ребёнка героя-родителя: «папа» / «мама».
+// Опекун без роли в падеже (приёмный опекун, воспитатель): только именительный — по имени; окна, где роль стоит в
+// другом падеже, с ним не приходят (проверка forms300).
+function nameF300(p){if(!p)return null;const n=nm300(p);return {R:n,r:n};}
 function parentForms300(p){return cases300[p?.gender==='f'?'Мать':'Отец'];}
 function kidForms300(p){return p?.gender==='f'?{C:'дочь',CA:'дочь',CD:'дочери',CT:'дочерью'}:{C:'сын',CA:'сына',CD:'сыну',CT:'сыном'};}
 // [м|ж] — герой; <м|ж> — o.p; {м|ж} — o.q; роль o.RF (R…), o.LF (L…); {N} — имя o.p, {W} — имя o.q.
@@ -305,27 +308,27 @@ function newPartner300(R,since){
 // Ребёнок героя-ребёнка: окно ставится с 6 лет, записи — с любого возраста (ls-12 — с 4).
 function kidScene300(st,t){
  const age=s.age,win=age>=6,out=[];
- const R=adult300(),RF=forms300(R);
+ const R=adult300(),RF=forms300(R),RN=RF||nameF300(R);
  // 5.1 Смерть родителя.
  for(const [id,a] of Object.entries(st.lost)){
   if(a.old||a.done)continue;
   const d=t-a.t0,L=s.people.find(p=>p.id===id);
   if(!L||d>40){a.done=1;continue;}
-  const o={p:R,q:L,RF,LF:cases300[L.role],Y:years(age)};
-  if(!a.r12&&d>=1&&d<=12&&age>=4&&RF&&winterNow300()){if(rec300('ls-12',o,'Семья'))a.r12=1;}
+  const o={p:R,q:L,RF:RN,LF:cases300[L.role],Y:years(age)};
+  if(!a.r12&&d>=1&&d<=12&&age>=4&&R&&winterNow300()){if(rec300('ls-12',o,'Семья'))a.r12=1;}
   if(!a.r13&&d>=4&&d<=8&&age>=9&&(a.chores||h300('chores|'+id)<.3)){if(rec300('ls-13',o,'Семья'))a.r13=1;}
   if(!a.r14&&d>=12&&R&&RF){a.r14=1;const b=R.bond||0;if(b>=60)rec300('ls-14',o,'Семья');else if(b<=35)rec300('ls-15',o,'Семья');}
   if(!win)continue;
   const push=(kind,pid)=>out.push({type:'ls300',kind,ref300:id,personId:pid??R?.id,sl:slack300});
-  if(age<=12&&due300(st,'ls-01',d,0,2)&&RF)push('ls-01');
+  if(age<=12&&due300(st,'ls-01',d,0,2)&&R)push('ls-01');
   else if(age>=13&&due300(st,'ls-02',d,0,2))push('ls-02');
   else if(due300(st,'ls-03',d,1,3))push('ls-03');
   else if(due300(st,'ls-04',d,1,4)&&s.school)push('ls-04');
-  else if(due300(st,'ls-05',d,2,5)&&a.home&&RF)push('ls-05');
-  else if(due300(st,'ls-06',d,1,12)&&RF&&typeof pov298==='function'&&pov298().step>=1)push('ls-06');
-  else if(due300(st,'ls-07',d,3,6)&&a.home&&RF)push('ls-07');
+  else if(due300(st,'ls-05',d,2,5)&&a.home&&R)push('ls-05');
+  else if(due300(st,'ls-06',d,1,12)&&R&&typeof pov298==='function'&&pov298().step>=1)push('ls-06');
+  else if(due300(st,'ls-07',d,3,6)&&a.home&&R)push('ls-07');
   else if(due300(st,'ls-08',d,6,9)&&RF)push('ls-08');
-  else if(due300(st,'ls-09',d,1,13)&&RF&&(s.clock?.month??-1)===(s.birthMonth??0))push('ls-09');
+  else if(due300(st,'ls-09',d,1,13)&&R&&(s.clock?.month??-1)===(s.birthMonth??0))push('ls-09');
   else if(due300(st,'ls-10',d,6,40)&&RF){const W=newPartner300(R,a.t0);if(W)out.push({type:'ls300',kind:'ls-10',ref300:id,personId:R.id,q300:W.id,sl:slack300});}
  }
  // 6.1 Тюрьма родителя.
@@ -347,12 +350,12 @@ function kidScene300(st,t){
   const late=gap300(st,'jl',child300Cfg.jail.later);
   if(age<=12&&due300(st,'jl-01',d,0,1))push('jl-01');
   else if(age>=13&&due300(st,'jl-02',d,0,1))push('jl-02');
-  else if(due300(st,'jl-03',d,1,3)&&RF)push('jl-03');
-  else if(due300(st,'jl-04',d,2,4)&&RF&&(a.total==null||a.total>=6))push('jl-04');
+  else if(due300(st,'jl-03',d,1,3)&&R)push('jl-03');
+  else if(due300(st,'jl-04',d,2,4)&&R&&(a.total==null||a.total>=6))push('jl-04');
   else if(!late)continue;
   else if(due300(st,'jl-05',d,3,10))push('jl-05');
   else if(due300(st,'jl-07',d,2,14)&&s.school&&age>=7)push('jl-07');
-  else if(due300(st,'jl-09',d,2,24)&&RF&&typeof pov298==='function'&&pov298().step>=1)push('jl-09');
+  else if(due300(st,'jl-09',d,2,24)&&R&&typeof pov298==='function'&&pov298().step>=1)push('jl-09');
   else if(due300(st,'jl-06',d,4,14))push('jl-06');
   else if(due300(st,'jl-08',d,6,36)&&age>=12&&s.school&&RF&&gap300(st,'jl',child300Cfg.jail.serious))push('jl-08');
  }
@@ -545,7 +548,7 @@ function winKid300(q){
  if(!s||s.age<6||s.age>=18)return null;
  const st=st300(),t=tick300(),T=texts300[q.kind];if(!T)return null;
  const R=adult300(),RF=forms300(R),done=()=>{};
- let o={p:R,RF,Y:years(s.age)},opts=[];
+ let o={p:R,RF:RF||nameF300(R),Y:years(s.age)},opts=[];
  const O=(i,fn,ex)=>opt300(T.opts[i],o,fn,ex);
  switch(q.type){
   case 'ls300':{
@@ -554,21 +557,21 @@ function winKid300(q){
    o={...o,q:L,LF:cases300[L.role]};
    const F=friend300();
    switch(q.kind){
-    case 'ls-01':if(!RF)return null;o.X=extra300.lostQuote[L.gender==='f'?'f':'m'];
+    case 'ls-01':if(!R)return null;o.X=extra300.lostQuote[L.gender==='f'?'f':'m'];
      opts=[O(0,()=>mood300(1)),O(1,()=>rel300(R,{trust:2})),O(2,()=>mood300(-1)),O(3,()=>rel300(R,{affection:1}))];break;
     case 'ls-02':opts=[O(0,()=>rel300(R,{affection:1})),O(1,()=>mood300(-1)),O(2,()=>rel300(R,{affection:2,trust:1}),{hidden:!RF})];break;
     case 'ls-03':o.X=extra300.mourning[white300.has(s.country)?'white':'black'];
      opts=[O(0,()=>mood300(-1)),O(1,done),O(2,()=>rel300(R,{affection:2}),{hidden:!RF})];break;
     case 'ls-04':opts=[O(0,()=>mood300(1)),O(1,done),O(2,()=>rel300(F,{affection:2}),{disabled:!F})];break;
-    case 'ls-05':if(!RF||!a.home)return null;
+    case 'ls-05':if(!R||!a.home)return null;
      opts=[O(0,done),O(1,()=>{rel300(R,{affection:1});try{remember(R,'отдали вам на память вещь '+L.name);}catch(e){}}),O(2,()=>mood300(1))];break;
-    case 'ls-06':if(!RF)return null;o.X=(s.clubs19?.memberships||[]).some(m=>m.status==='active')?'секции':'лишнего';
+    case 'ls-06':if(!R)return null;o.X=(s.clubs19?.memberships||[]).some(m=>m.status==='active')?'секции':'лишнего';
      opts=[O(0,()=>{rel300(R,{trust:1});mood300(-1);}),O(1,()=>{a.chores=1;rel300(R,{trust:3});grades300(-1);}),O(2,done)];break;
-    case 'ls-07':if(!RF||!a.home)return null;
+    case 'ls-07':if(!R||!a.home)return null;
      opts=[O(0,()=>rel300(R,{affection:4})),O(1,done),O(2,()=>rel300(R,{affection:3,trust:2}))];break;
     case 'ls-08':if(!RF)return null;
      opts=[O(0,()=>rel300(R,{trust:2})),O(1,()=>rel300(F,{trust:2}),{disabled:!F}),O(2,()=>mood300(3),{disabled:!psych300.has(s.country)})];break;
-    case 'ls-09':if(!RF)return null;
+    case 'ls-09':if(!R)return null;
      opts=[O(0,()=>mood300(1)),O(1,()=>rel300(R,{affection:2})),O(2,()=>mood300(-1))];break;
     case 'ls-10':{if(!RF)return null;const W=living(q.q300);if(!W)return null;o.q=W;
      opts=[O(0,()=>rel300(W,{affection:1})),O(1,()=>rel300(R,{strain:3})),O(2,()=>rel300(R,{strain:5,affection:-2}))];break;}
@@ -586,16 +589,16 @@ function winKid300(q){
    switch(q.kind){
     case 'jl-01':opts=[O(0,()=>mood300(-2)),O(1,()=>{rel300(L,{affection:1});mood300(-2);}),O(2,()=>rel300(R,{trust:1}),{disabled:!RF})];break;
     case 'jl-02':opts=[O(0,()=>rel300(L,{affection:2})),O(1,()=>{try{remember(L,'вы оставили себе свитер');}catch(e){}}),O(2,()=>rel300(L,{affection:1}))];break;
-    case 'jl-03':if(!RF)return null;o.X=s.age>=10?fill300(extra300.why,{X:crimeZa300(a,L)}):'';
+    case 'jl-03':if(!R)return null;o.X=s.age>=10?fill300(extra300.why,{X:crimeZa300(a,L)}):'';
      opts=[O(0,()=>rel300(R,{trust:1})),O(1,done),O(2,()=>mood300(-1))];break;
-    case 'jl-04':if(!RF)return null;o.X=term300(a.total);
+    case 'jl-04':if(!R)return null;o.X=term300(a.total);
      opts=[O(0,()=>rel300(R,{trust:1})),O(1,done),O(2,()=>mood300(1))];break;
     case 'jl-05':opts=[O(0,()=>rel300(L,{affection:2})),O(1,()=>rel300(L,{trust:1})),O(2,()=>rel300(L,{affection:3}),{disabled:glass300.has(s.country)})];break;
     case 'jl-06':if(!RF)return null;opts=[O(0,()=>rel300(L,{affection:2})),O(1,done),O(2,()=>rel300(R,{trust:1}))];break;
     case 'jl-07':opts=[O(0,()=>{mood300(-1);a.told='truth';a.cls=t;}),O(1,()=>{mood300(1);a.told='trip';a.cls=t;}),O(2,()=>{mood300(-1);a.cls=t;})];break;
     case 'jl-08':{if(!RF)return null;const w=crimes300.words[a.why]||crimes300.words.theft,f=L.gender==='f';o.X=fill300(extra300.kidSays[f?'f':'m'],{Z:w.who[f?1:0]});
      opts=[O(0,()=>grades300(-1)),O(1,()=>grades300(-2)),O(2,()=>mood300(-1))];break;}
-    case 'jl-09':if(!RF)return null;
+    case 'jl-09':if(!R)return null;
      opts=[O(0,()=>{rel300(R,{affection:2});grades300(-1);}),O(1,()=>{if(gigOk300())gigMenu298();},{disabled:s.age<12||!gigOk300(),why:s.age<12?undefined:'Подработки рядом нет'}),O(2,()=>mood300(-1))];break;
     case 'jl-10':{o.X=s.age>=13&&(a.total==null||a.total>=24)?fill300(extra300.tall,{LF:cases300[L.role]}):'';
      opts=[O(0,()=>rel300(L,{affection:4})),O(1,()=>rel300(L,{affection:1})),O(2,()=>rel300(L,{affection:1,trust:1}))];break;}
