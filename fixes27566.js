@@ -8,30 +8,33 @@
 // 50–80 лет — 0,5–1 МБ на запись. Три жизни с резервными копиями туда уже не помещаются.
 //
 // Что делает файл:
-// 1. Завершённая жизнь (герой умер — продолжена или нет) хранится одной записью: резервная копия и временная несжатая
-//    копия 275 удаляются (`compact27566(id)`), основная запись переписывается тем же форматом, но сжатая сильнее
-//    (deflate 9 вместо 3, −17…−20%). Мир не урезается — «Персонажи», итог, «История», древо, люди и «Продолжить за
-//    близкого» работают как раньше (это весь обычный экран, а продолжению нужен весь мир). Удаляется
-//    только то, без чего жизнь читается: основная запись читаемая и это та же завершённая жизнь; не читается —
-//    ничего не трогается (резервная копия тогда единственная). Дальше save275 не пишет таким жизням резервную копию
-//    (обёртка writeLife стирает её сразу после записи).
-//    Когда: при открытии страницы (все завершённые, в том числе открытая), после «Продолжить за близкого», после
-//    открытия другой жизни или начала новой, после восстановления из файла и при нехватке места во время записи.
-//    Жизнь, которая завершилась в этой вкладке и сейчас открыта, держит резервную копию, пока вы на ней: в ней
-//    версия до смерти («Восстановить предыдущую версию» в «Персонажах»), до перезагрузки страницы или ухода из жизни.
-//    Живая жизнь и её резервная копия не трогаются никогда — только кнопкой «Удалить» с подтверждением.
+// 1. Завершённая жизнь (`compact27566(id, pressure)`):
+//    - продолжена за близкого (274 — её мир живёт в продолжении): резервная копия не нужна, удаляется всегда;
+//      save275 её больше не пишет (обёртки mirrorBackup275 и writeLife);
+//    - не продолжена: копия (версия до смерти — «Восстановить предыдущую версию») остаётся, пока места хватает, и
+//      удаляется, когда занято от 80% (`pressure27566`) или запись не помещается; убранная копия запись не возвращает;
+//    - временная несжатая копия 275 удаляется всегда;
+//    - при нехватке места основная запись жизни, не открытой в этой вкладке, переписывается тем же форматом с deflate 9
+//      вместо 3 (−17…−20%, со сверкой; не вышло — прежняя запись).
+//    Мир не урезается: «Продолжить за близкого» и экран завершённой жизни (весь обычный экран) читают всё. Основная
+//    запись не читается — ничего не трогается (копия тогда единственная целая).
+//    Когда: при открытии страницы (по одной жизни за тик, отметки life-space27566 — проверенная жизнь не разбирается),
+//    после «Продолжить за близкого», открытия другой жизни, начала новой, восстановления из файла и при нехватке места
+//    во время записи (обёртка setWithRoom275). Открытая жизнь, завершившаяся в этой вкладке, держит копию, пока вы на
+//    ней. Живая жизнь и её резервная копия не трогаются никогда — только кнопкой «Удалить» с подтверждением.
 // 2. Учёт места: `space27566()` — размер каждого ключа (знаки × 2 байта, как Safari считает UTF-16), по жизням
 //    (основная, резервная, несжатая копия), служебное и прочее; квота — осторожные 5 МБ (`quota27566`), точную браузер
 //    не сообщает. От 80% (`warn27566`) — мягкое предупреждение вверху «Персонажей» со списком «что сколько занимает»
 //    и размер у каждой жизни.
-// 3. Нет места при записи: сначала компактятся завершённые жизни и запись повторяется. Не помогло — окно «Не удалось
-//    сохранить» (saveTrouble275) показывает, сколько занимает каждая жизнь, с «Удалить «…»…» (через прежнее
-//    подтверждение requestDelete17) и «Скачать копию всех жизней»; после удаления — сразу новая попытка записи.
+// 3. Нет места при записи: сначала завершённые жизни и запись повторяется. Не помогло — окно «Не удалось сохранить»
+//    (saveTrouble275) показывает, сколько занимает каждая жизнь, с «Удалить «…»…» (requestDelete17; нечитаемая —
+//    по id, `deleteUnreadAsk27566`) и «Скачать копию всех жизней»; после удаления — сразу новая попытка записи.
+// 4. Две вкладки: другая вкладка пересжала основную запись открытой здесь жизни — обёртка flushSave264 узнаёт тот же
+//    JSON и не считает это чужой записью.
 //
 // Отметки — ключ life-space27566 {v, lives: {id: {f — отпечаток основной записи (fingerprint275), d — 1 завершена,
-// 0 жива, z — 9, если запись уже пересжата}}}: по нему при открытии страницы жизнь, которую уже проверили и с тех пор не записывали, не разбирается.
-// Формат сохранения прежний («deflate-v1:»), старые сборки и офлайн-кэш читают компактную жизнь как обычную без
-// резервной копии.
+// c — 1 продолжена, z — 9, если запись пересжата}}}. Формат сохранения прежний («deflate-v1:»): старые сборки и
+// офлайн-кэш читают компактную жизнь как обычную без резервной копии.
 
 const SPACE27566='life-space27566';
 const quota27566=5*1024*1024,warn27566=.8;
@@ -42,14 +45,16 @@ function spaceBook27566(){
  try{const v=JSON.parse(localStorage.getItem(SPACE27566));if(v&&v.v===1&&v.lives&&typeof v.lives==='object')return v;}catch{}
  return {v:1,lives:{}};
 }
-function spaceMark27566(id,main,dead,z=0){
+// rec: {d — завершена, c — продолжена за близкого, z — 9, если запись пересжата}.
+function spaceMark27566(id,main,rec){
  const book=spaceBook27566(),f=fingerprint275(main);
  if(f==null){if(!book.lives[id])return;delete book.lives[id];}
  else{
-  const now=book.lives[id],rec={f,d:dead?1:0};
-  if(z)rec.z=z;
-  if(now&&now.f===rec.f&&now.d===rec.d&&(now.z||0)===(rec.z||0))return;
-  book.lives[id]=rec;
+  const now=book.lives[id],next={f,d:rec.d?1:0};
+  if(rec.c)next.c=1;
+  if(rec.z)next.z=rec.z;
+  if(now&&now.f===next.f&&now.d===next.d&&(now.c||0)===(next.c||0)&&(now.z||0)===(next.z||0))return;
+  book.lives[id]=next;
  }
  try{localStorage.setItem(SPACE27566,JSON.stringify(book));}catch{}
 }
@@ -62,9 +67,9 @@ function spaceForget27566(id){
 function get27566(key){try{return localStorage.getItem(key);}catch{return null;}}
 
 // ---------- Компактная завершённая жизнь ----------
-// Сжатие посильнее (deflate уровня 9 вместо 3): тот же формат «deflate-v1:», его читают все сборки с 225. Жизнь больше
-// не меняется, поэтому лишние доли секунды на сжатие тратятся один раз. Строка, которая распаковывается ровно в json,
-// или null.
+// Сжатие посильнее (deflate уровня 9 вместо 3): тот же формат «deflate-v1:», его читают все сборки с 225. Строка,
+// которая распаковывается ровно в json, или null. Только в разборе (sweep27566) и только когда места мало: на телефоне
+// это доли секунды на жизнь, а запись открытой жизни должна оставаться быстрой.
 function pack9_27566(json){
  if(!globalThis.pako||typeof json!=='string')return null;
  try{
@@ -82,63 +87,96 @@ function repack27566(id,main,json){
  if(!packed||packed.length>=main.length)return main;
  try{localStorage.setItem(LIFE_PREFIX+id,packed);}catch{return main;}
  if(get27566(LIFE_PREFIX+id)!==packed)return main;
- // Вкладка помнит, что записала эту жизнь последней: иначе saves.js решит, что запись сменила другая вкладка.
- if(typeof loadedSave!=='undefined'&&loadedSave?.id===id)loadedSave={id,raw:packed};
- const last=typeof lastWrite275!=='undefined'?lastWrite275.get(id):null;
- if(last)last.stored=packed;
+ // Вкладка помнит, что записала эту жизнь последней, — только если помнила именно прежнюю запись: иначе saves.js
+ // решит, что запись сменила другая вкладка (а если она и правда другая — так и есть).
+ if(typeof loadedSave!=='undefined'&&loadedSave?.id===id&&loadedSave.raw===main)loadedSave={id,raw:packed};
+ if(typeof lastWrite275!=='undefined'){
+  const last=lastWrite275.get(id);
+  if(last){if(last.stored===main)last.stored=packed;else lastWrite275.delete(id);}
+ }
  return packed;
 }
 // Открытая жизнь, которая завершилась в этой вкладке: резервная копия (версия до смерти) пока нужна.
 function keepNow27566(id){return !!s&&s.saveId===id&&aliveSeen27566.has(id);}
-// true — жизнь завершена и хранится одной записью; false — не тронута (жива, не читается, завершилась здесь и открыта).
-function compact27566(id){
+// Места мало: от 80% осторожной квоты.
+function pressure27566(){try{return space27566().share>=warn27566;}catch{return false;}}
+// Завершённая жизнь: продолжена за близкого (её мир живёт в продолжении) — резервная копия не нужна никогда; не
+// продолжена — копия (версия до смерти) остаётся, пока места хватает, и удаляется при нехватке (pressure).
+// Основная запись пересжимается уровнем 9 только при нехватке и только у жизни, не открытой в этой вкладке.
+// Возвращает true, если жизнь завершена (что-то могло измениться), false — не тронута.
+function compact27566(id,pressure=false){
  if(!id||keepNow27566(id))return false;
- if(s&&s.saveId===id&&!s.dead)return false;
+ const open=!!s&&s.saveId===id;
+ if(open&&!s.dead)return false;
  const key=LIFE_PREFIX+id,backup=key+'-backup',plain=PLAIN_PREFIX275+id;
  let main=get27566(key);
  if(main==null)return false;
+ // Живая жизнь, с которой ушли в этой вкладке и которую с тех пор не записывали: разбирать незачем.
+ const last=typeof lastWrite275!=='undefined'?lastWrite275.get(id):null;
+ if(!open&&last&&last.stored===main&&last.finished==='')return false;
  const known=spaceBook27566().lives[id],fp=fingerprint275(main);
- let dead,z=0,json=null;
- if(known&&known.f===fp){dead=known.d===1;z=known.z||0;}
+ let dead,cont,z,json=null;
+ if(known&&known.f===fp){dead=known.d===1;cont=known.c===1;z=known.z||0;}
  else{
   let life=null;
   try{json=unpack275(main);life=JSON.parse(json);}catch{life=null;}
   // Основная не читается: резервная копия может быть единственной целой — ничего не трогать.
   if(!validLife(life)||life.saveId!==undefined&&life.saveId!==id)return false;
-  dead=!!life.dead;
-  if(!dead){spaceMark27566(id,main,false);return false;}
+  dead=!!life.dead;cont=!!life.continued274;z=0;
+  spaceMark27566(id,main,{d:dead,c:cont});
  }
  if(!dead)return false;
- if(z!==9){
+ if(open)cont=!!s.continued274;
+ if(pressure&&!open&&z!==9){
   if(json==null)try{json=unpack275(main);}catch{json=null;}
-  main=repack27566(id,main,json);
+  const packed=repack27566(id,main,json);
+  if(packed!==main){main=packed;z=9;}
+  spaceMark27566(id,main,{d:true,c:cont,z});
  }
- spaceMark27566(id,main,true,9);
- for(const k of [backup,plain]){
+ let dropped=false;
+ const drop=[plain];
+ if(cont||pressure)drop.push(backup);
+ for(const k of drop){
   if(get27566(k)==null)continue;
-  try{localStorage.removeItem(k);}catch{}
+  try{localStorage.removeItem(k);if(k===backup)dropped=true;}catch{}
  }
  if(typeof plainCopies275!=='undefined')plainCopies275.delete(id);
  if(typeof rememberWrite275==='function'){
   const rec=typeof records275Read==='function'?records275Read().lives[id]:null;
-  if(!rec||rec.b!=null||rec.m!==fingerprint275(main))rememberWrite275(id,main,null);
+  if(dropped||rec&&rec.m!==fingerprint275(main))rememberWrite275(id,main,get27566(backup));
  }
  return true;
 }
-// Все завершённые жизни из списка и найденные в хранилище. Возвращает, сколько знаков освободилось.
-function sweep27566(except=null){
+// Все жизни из списка и найденные в хранилище (кроме except). Возвращает, сколько знаков освободилось.
+function lifeIds27566(){
  const ids=new Set();
  try{for(const id of vaultIndex().ids)ids.add(id);}catch{}
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(LIFE_PREFIX)&&!k.endsWith('-backup'))ids.add(k.slice(LIFE_PREFIX.length));}}catch{}
- const size=id=>[LIFE_PREFIX+id,LIFE_PREFIX+id+'-backup',PLAIN_PREFIX275+id].reduce((n,k)=>n+(get27566(k)?.length||0),0);
+ return [...ids];
+}
+function lifeSize27566(id){return [LIFE_PREFIX+id,LIFE_PREFIX+id+'-backup',PLAIN_PREFIX275+id].reduce((n,k)=>n+(get27566(k)?.length||0),0);}
+function sweep27566(except=null,pressure=pressure27566()){
  let freed=0;
- for(const id of ids){
+ for(const id of lifeIds27566()){
   if(id===except)continue;
-  const before=size(id);
-  try{compact27566(id);}catch(e){console.error(e);}
-  freed+=Math.max(0,before-size(id));
+  const before=lifeSize27566(id);
+  try{compact27566(id,pressure);}catch(e){console.error(e);}
+  freed+=Math.max(0,before-lifeSize27566(id));
  }
  return freed;
+}
+// Первый разбор после обновления (и каждое открытие страницы): по одной жизни за тик, чтобы на телефоне не было
+// заминки; место пересчитывается перед каждой жизнью — освободилось достаточно, дальше пересжимать не нужно.
+function sweepSlow27566(done){
+ const ids=lifeIds27566();
+ let i=0;
+ const step=()=>{
+  if(i>=ids.length){done();return;}
+  const id=ids[i++];
+  try{compact27566(id,pressure27566());}catch(e){console.error(e);}
+  setTimeout(step,20);
+ };
+ step();
 }
 
 // ---------- Запись ----------
@@ -147,24 +185,33 @@ if(typeof fingerprint275==='function'){
  writeLife=function(key,raw,previous,backup){
   const id=key.slice(LIFE_PREFIX.length),life=s&&s.saveId===id?s:null;
   if(life&&!life.dead)aliveSeen27566.add(id);
-  let stored=writeLifeBase27566.call(this,key,raw,previous,backup);
+  const quiet=!!life&&life.dead&&!keepNow27566(id);
+  // Была ли копия до записи: у завершённой жизни, которой копию уже убрали, запись её не возвращает.
+  const hadBackup=quiet?get27566(backup)!=null:true;
+  const stored=writeLifeBase27566.call(this,key,raw,previous,backup);
   try{
-   if(life){
-    // Живая открытая жизнь пишется дважды за месяц: отметку не обновлять, только снять устаревшую (при открытии
-    // страницы её всё равно разберут, если она уже не открыта).
-    if(!life.dead){if(spaceBook27566().lives[id])spaceForget27566(id);}
-    // Завершённая жизнь, которую держим одной записью: save275 только что снова положил резервную копию — убрать,
-    // запись сжать посильнее.
-    else if(!keepNow27566(id)){
-     const book=spaceBook27566().lives[id];
-     if(!(book&&book.z===9&&book.f===fingerprint275(stored)))stored=repack27566(id,stored,raw);
-     spaceMark27566(id,stored,true,9);
-     if(get27566(backup)!=null)localStorage.removeItem(backup);
+   // Живая открытая жизнь пишется дважды за месяц: отметку не обновлять, только снять устаревшую.
+   if(life&&!life.dead){if(spaceBook27566().lives[id])spaceForget27566(id);}
+   // Завершённая, не «только что умершая здесь»: без пересжатия (запись должна быть быстрой), копию — убрать.
+   else if(quiet){
+    const cont=!!life.continued274,known=spaceBook27566().lives[id];
+    if(!(known&&known.f===fingerprint275(stored)))spaceMark27566(id,stored,{d:true,c:cont});
+    if((cont||!hadBackup||pressure27566())&&get27566(backup)!=null){
+     localStorage.removeItem(backup);
      if(typeof rememberWrite275==='function')rememberWrite275(id,stored,null);
     }
    }
   }catch(e){console.error(e);}
   return stored;
+ };
+}
+// Копия-«зеркало» у продолженной жизни (save275): если её всё равно уберут — не писать.
+if(typeof mirrorBackup275==='function'){
+ const mirrorBase27566=mirrorBackup275;
+ mirrorBackup275=function(backup,value){
+  const id=String(backup).slice(LIFE_PREFIX.length,-'-backup'.length);
+  if(s&&s.saveId===id&&s.dead&&!keepNow27566(id))return get27566(backup);
+  return mirrorBase27566.call(this,backup,value);
  };
 }
 // Нет места: сначала завершённые жизни (кроме той, что пишется), потом прежние шаги 275.
@@ -174,7 +221,7 @@ if(typeof setWithRoom275==='function'){
   try{return setWithRoomBase27566.call(this,key,value,id);}
   catch(error){
    if(!isQuota275(error))throw error;
-   if(!sweep27566(id))throw error;
+   if(!sweep27566(id,true))throw error;
    return setWithRoomBase27566.call(this,key,value,id);
   }
  };
@@ -207,7 +254,9 @@ function mb27566(b){
 function spaceRows27566(sp,lives){
  const names=new Map(lives.map(x=>[x.id,x.life]));
  const rows=Object.values(sp.lives).filter(x=>x.total>0).sort((a,b)=>b.total-a.total).map(x=>{
-  const life=names.get(x.id);
+  // Жизни не из списка (life-vault-v1) — по своей записи или копии; «не удалось прочитать» — только если правда так.
+  let life=names.get(x.id);
+  if(!life&&x.id)life=readable275(get27566(LIFE_PREFIX+x.id))||readable275(get27566(LIFE_PREFIX+x.id+'-backup'));
   const who=life?`${life.name} ${life.surname}, ${years(life.age)}`:'Жизнь, которую не удалось прочитать';
   const state=life?(life.dead?'завершена':x.id===s?.saveId?'открыта сейчас':'идёт'):'';
   const parts=x.backup||x.plain?` (сама жизнь ${mb27566(x.main)}, резервная копия ${mb27566(x.backup+x.plain)})`:'';
@@ -253,19 +302,40 @@ function saveTroubleSpace27566(){
  const seen=[];
  try{for(const id of vaultIndex().ids){const life=readLife(id);if(life)seen.push({id,life});}}catch{}
  const sp=space27566(),rows=spaceRows27566(sp,seen);
- const others=rows.filter(r=>r.id&&r.life&&r.id!==s?.saveId);
+ const others=rows.filter(r=>r.id&&r.id!==s?.saveId);
  show('Не удалось сохранить',
   `В браузере не осталось места для сохранений: занято около ${mb27566(sp.total)}. `+
   (last?`Последнее удачное сохранение — ${last}, оно на месте. `:'Прежнее сохранение на месте. ')+
   'Чтобы не потерять то, что сыграно после него, скачайте копию всех жизней: из неё всё восстанавливается через «Персонажи» → «Восстановить из файла». '+
   (others.length?'Место освободится, если удалить ненужную жизнь — после удаления игра сразу сохранится снова.':'Других жизней, кроме открытой, в браузере нет.'),
   [{label:'Скачать копию всех жизней',fn:()=>exportLives()},
-   ...others.map(r=>({label:`Удалить «${r.life.name} ${r.life.surname}»…`,hint:`${mb27566(r.bytes)} · ${r.life.dead?'жизнь завершена':'жизнь идёт'} · потребуется подтверждение`,fn:()=>requestDelete17(r.id)})),
+   ...others.map(r=>r.life?{label:`Удалить «${r.life.name} ${r.life.surname}»…`,hint:`${mb27566(r.bytes)} · ${r.life.dead?'жизнь завершена':'жизнь идёт'} · потребуется подтверждение`,fn:()=>requestDelete17(r.id)}
+    :{label:'Удалить жизнь, которую не удалось прочитать…',hint:`${mb27566(r.bytes)} · потребуется подтверждение`,fn:()=>deleteUnreadAsk27566(r.id)}),
    {label:'Попробовать сохранить ещё раз',fn:()=>saveManually()},
    {label:'Персонажи',fn:()=>openLives()},
    {label:'Закрыть',fn:()=>{}}]);
  const dialog=$('#modal'),p=dialog?.querySelector(':scope > p');
  if(p&&rows.length)p.insertAdjacentHTML('afterend',`<div class="space27566"><p class="space27566-sub">Что сколько занимает:</p>${spaceListHTML27566(rows)}</div>`);
+}
+
+// Запись, которую не прочитать ни основной, ни копией: requestDelete17 её не видит (readLife пуст) — удаляется по id.
+function deleteUnreadAsk27566(id){
+ show('Удалить нечитаемую запись?',`Эту жизнь не удалось прочитать ни из основной записи, ни из резервной копии: открыть её нельзя. Запись занимает ${mb27566(lifeSize27566(id)*2)}. Удаление освободит место, другие жизни не изменятся. Действие необратимо.`,
+  [{label:'Удалить навсегда',fn:()=>deleteUnread27566(id)},{label:'Отмена',fn:()=>saveTrouble275()}]);
+}
+function deleteUnread27566(id){
+ if(!id||s?.saveId===id||readLife(id))return false;
+ try{
+  const index=vaultIndex();
+  if(index.ids.includes(id)){index.ids=index.ids.filter(x=>x!==id);if(index.active===id)index.active=null;localStorage.setItem(ARCHIVE,JSON.stringify(index));}
+ }catch{}
+ for(const k of [LIFE_PREFIX+id,LIFE_PREFIX+id+'-backup',PLAIN_PREFIX275+id])try{localStorage.removeItem(k);}catch{}
+ if(typeof plainCopies275!=='undefined')plainCopies275.delete(id);
+ if(typeof forgetWrite275==='function')forgetWrite275(id);
+ spaceForget27566(id);
+ if(typeof unsavedHere275==='function'&&unsavedHere275()&&trySaveNow275())toast('Место освободилось: игра сохранена.');
+ else toast('Нечитаемая запись удалена.');
+ return true;
 }
 
 function style27566(){
@@ -332,9 +402,27 @@ function afterLoad27566(){
   };
  };
  for(const name of ['continueAs274','loadCharacter','start','importLives'])after(name);
- // Разбор завершённых жизней — после первой отрисовки, чтобы не задерживать открытие страницы (один раз: дальше
- // отметки life-space27566 говорят, что жизнь уже проверена).
- setTimeout(()=>{try{sweep27566();}catch(e){console.error(e);}space27566Ready=true;},600);
+ // Две вкладки: другая вкладка пересжала основную запись этой жизни (тот же JSON, другая строка) — это не чужая запись.
+ // Без этого saves.js решил бы, что жизнь сменила другая вкладка: «Не удалось сохранить» и «Сыгранное не сохранено».
+ if(typeof flushSave264==='function'){
+  const flushBase27566=flushSave264;
+  flushSave264=function(...args){
+   try{
+    const t=typeof saveTarget264!=='undefined'?saveTarget264:null;
+    if(t&&typeof loadedSave!=='undefined'&&loadedSave?.id===t.saveId&&loadedSave.raw!=null){
+     const main=get27566(LIFE_PREFIX+t.saveId);
+     if(main!=null&&main!==loadedSave.raw&&unpack275(main)===unpack275(loadedSave.raw)){
+      loadedSave={id:t.saveId,raw:main};
+      if(typeof lastWrite275!=='undefined')lastWrite275.delete(t.saveId);
+     }
+    }
+   }catch{}
+   return flushBase27566.apply(this,args);
+  };
+ }
+ // Разбор жизней — после первой отрисовки и по одной жизни за тик (дальше отметки life-space27566 говорят, что
+ // жизнь уже проверена).
+ setTimeout(()=>sweepSlow27566(()=>{space27566Ready=true;}),600);
 }
 let space27566Ready=false;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afterLoad27566,{once:true});

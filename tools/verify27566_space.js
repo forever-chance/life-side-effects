@@ -33,7 +33,8 @@ const KNOWN_ERRORS = /clubsCatalog19|reading 'name'/;
 async function context(browser, { strip, viewport, seed } = {}) {
   const ctx = await browser.newContext({ viewport: viewport || { width: 1280, height: 900 }, acceptDownloads: true });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
-  if (seed) await ctx.addInitScript(snap => { if (sessionStorage.getItem('__seeded27566')) return; localStorage.clear(); for (const [k, v] of Object.entries(snap)) localStorage.setItem(k, v); sessionStorage.setItem('__seeded27566', '1'); }, seed);
+  // Засев один раз на контекст: метка в localStorage — вторая вкладка и перезагрузка хранилище не трогают.
+  if (seed) await ctx.addInitScript(snap => { if (localStorage.getItem('__seeded27566')) return; localStorage.clear(); for (const [k, v] of Object.entries(snap)) localStorage.setItem(k, v); localStorage.setItem('__seeded27566', '1'); }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -115,34 +116,51 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
   await pg.waitForFunction(() => typeof space27566Ready === 'undefined' || space27566Ready, null, { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(700);
 
-  await section('1. открытие страницы', async () => {
-    const r = await pg.evaluate(([a, b, c]) => ({
-      a: { main: __get('life-character-' + a), back: __get('life-character-' + a + '-backup'), plain: __get('life-plain275-' + a) },
-      b: { main: __get('life-character-' + b), back: __get('life-character-' + b + '-backup') },
-      c: { main: __get('life-character-' + c), back: __get('life-character-' + c + '-backup') },
-      active: s?.saveId, book: JSON.parse(localStorage.getItem('life-space27566') || 'null'), rec: JSON.parse(localStorage.getItem('life-saves275') || 'null')
-    }), [L1.id, L2.id, L3.id]);
-    const same = (raw, x) => raw != null && JSON.stringify(dec(raw)) === JSON.stringify(x.life);
-    check(r.a.back === null && r.a.plain === null && same(r.a.main, L1), '1. завершённая без продолжения: копии нет, основная запись — та же жизнь');
-    check(r.b.back === null && same(r.b.main, L2), '1. завершённая и продолженная: копии нет, основная запись — та же жизнь');
-    check(r.a.main.startsWith('deflate-v1:') && r.a.main.length < L1.main.length && r.b.main.length < L2.main.length, '1. основная запись завершённых сжата сильнее (тот же формат)', `${L1.main.length} → ${r.a.main.length}, ${L2.main.length} → ${r.b.main.length}`);
-    // Старый способ чтения (saves.js с 225: pako.inflate в строку) читает её так же.
-    const old = await pg.evaluate(raw => { try { const b = atob(raw.slice(11)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return validLife(JSON.parse(pako.inflate(u, { to: 'string' }))); } catch (e) { return false; } }, r.a.main);
-    check(old, '1. сильнее сжатую запись читает и прежний разбор saves.js');
-    const c = dec(r.c.main);
-    check(r.active === L3.id && r.c.back === L3.back && c && c.saveId === L3.id && c.clock.ticks === L3.life.clock.ticks && c.people.length === L3.life.people.length && c.log.length === L3.life.log.length,
-      '1. живая жизнь: резервная копия та же строка, основная — та же жизнь', `${c?.clock?.ticks} / ${L3.life.clock.ticks}`);
-    check(r.book?.lives?.[L1.id]?.d === 1 && r.book?.lives?.[L2.id]?.d === 1 && r.book.lives[L1.id].z === 9, '1. отметки life-space27566 у завершённых');
-    check(r.rec?.lives?.[L1.id]?.b == null && r.rec?.lives?.[L2.id]?.b == null, '1. отпечатки 275: у завершённых резервной копии нет');
+  const same = (raw, x) => raw != null && JSON.stringify(dec(raw)) === JSON.stringify(x.life);
+  const store = ([a, b, c]) => ({
+    a: { main: __get('life-character-' + a), back: __get('life-character-' + a + '-backup'), plain: __get('life-plain275-' + a) },
+    b: { main: __get('life-character-' + b), back: __get('life-character-' + b + '-backup') },
+    c: { main: __get('life-character-' + c), back: __get('life-character-' + c + '-backup') },
+    active: s?.saveId, book: JSON.parse(localStorage.getItem('life-space27566') || 'null'), rec: JSON.parse(localStorage.getItem('life-saves275') || 'null')
+  });
+  const liveSame = (r) => { const c = dec(r.c.main); return r.active === L3.id && r.c.back === L3.back && c && c.saveId === L3.id && c.clock.ticks === L3.life.clock.ticks && c.people.length === L3.life.people.length && c.log.length === L3.life.log.length; };
+  await section('1. открытие страницы (места хватает)', async () => {
+    const r = await pg.evaluate(store, [L1.id, L2.id, L3.id]);
+    check(r.b.back === null && r.b.main === L2.main, '1. продолженная: копии нет, основная запись та же строка (без пересжатия)');
+    check(r.a.back === L1.back && r.a.main === L1.main && r.a.plain === null, '1. завершённая без продолжения: места хватает — копия (версия до смерти) на месте, запись та же');
+    check(liveSame(r), '1. живая жизнь: резервная копия та же строка, основная — та же жизнь');
+    check(r.book?.lives?.[L1.id]?.d === 1 && r.book?.lives?.[L2.id]?.d === 1 && r.book.lives[L2.id].c === 1 && !r.book.lives[L1.id].c, '1. отметки life-space27566 у завершённых (продолжена — c)');
+    check(r.rec?.lives?.[L2.id]?.b == null, '1. отпечатки 275: у продолженной резервной копии нет');
     const after = await pg.evaluate(() => __snap());
-    console.log('     место: было', mb(chars(snap)), '→ стало', mb(chars(after)));
-    check(chars(after) < chars(snap) - (L1.back.length + L2.back.length) * .9, '1. места стало меньше на две резервные копии', mb(chars(snap) - chars(after)));
+    console.log('     место без нехватки: было', mb(chars(snap)), '→ стало', mb(chars(after)));
+    check(chars(after) < chars(snap) - L2.back.length * .9, '1. места стало меньше на копию продолженной', mb(chars(snap) - chars(after)));
+  });
+
+  await section('1б. открытие страницы, когда занято от 80%', async () => {
+    const filler = Math.ceil(5 * 1048576 * .84 / 2 - chars(snap));
+    const fat = { ...snap, 'verify27566-filler': 'x'.repeat(Math.max(0, filler)) };
+    const c2 = await context(browser, { strip: BASE, seed: fat });
+    const Q = await openPage(c2);
+    await Q.pg.waitForFunction(() => typeof space27566Ready === 'undefined' || space27566Ready, null, { timeout: 30000 }).catch(() => {});
+    await Q.pg.waitForTimeout(500);
+    const r = await Q.pg.evaluate(store, [L1.id, L2.id, L3.id]);
+    check(r.a.back === null && r.b.back === null && same(r.a.main, L1) && same(r.b.main, L2), '1б. копий у завершённых нет, основные записи — те же жизни');
+    // Пересжимается по одной жизни, пока места не станет меньше 80%: вторая может остаться прежней.
+    const z = [[r.a.main, L1, L1.id], [r.b.main, L2, L2.id]].filter(([m, x, id]) => r.book?.lives?.[id]?.z === 9);
+    check(z.length >= 1 && z.every(([m, x]) => m.startsWith('deflate-v1:') && m.length < x.main.length), '1б. основные записи завершённых сжаты сильнее (тот же формат), пока места мало', `${L1.main.length} → ${r.a.main.length}, ${L2.main.length} → ${r.b.main.length}`);
+    const old = await Q.pg.evaluate(raw => { try { const b = atob(raw.slice(11)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return validLife(JSON.parse(pako.inflate(u, { to: 'string' }))); } catch (e) { return false; } }, r.a.main);
+    check(old, '1б. сильнее сжатую запись читает и прежний разбор saves.js');
+    check(liveSame(r), '1б. живая жизнь не тронута');
+    const after = await Q.pg.evaluate(() => { const o = __snap(); delete o['verify27566-filler']; delete o.__seeded27566; return o; });
+    const before = { ...snap };
+    console.log('     место при нехватке (без заполнителя): было', mb(chars(before)), '→ стало', mb(chars(after)));
+    await c2.close();
   });
 
   await section('2. «Персонажи»', async () => {
     const r = await pg.evaluate(() => { openLives(); const cards = [...document.querySelectorAll('#modal .life-card21')]; const out = { n: cards.length, restore: cards.map(c => !!c.querySelector('.life-restore275')), names: cards.map(c => c.textContent.slice(0, 60)) }; __close(); return out; });
     check(r.n === 3, '2. в «Персонажах» три жизни', JSON.stringify(r.names));
-    check(r.restore.filter(Boolean).length <= 1, '2. «Восстановить предыдущую версию» — только у живой', JSON.stringify(r.restore));
+    check(r.restore.filter(Boolean).length === 2, '2. «Восстановить предыдущую версию» — у живой и у непродолженной завершённой (места хватает), не у продолженной', JSON.stringify(r.restore));
   });
 
   let L4 = null;
@@ -159,7 +177,7 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
     }, L1.id);
     check(r.id === L1.id && r.dead && r.end && r.cont, '3. открыта: итог и «Продолжить за близкого →»', JSON.stringify(r).slice(0, 160));
     check(typeof r.people === 'number', '3. «Люди» рисуются', String(r.people));
-    check(r.back === null, '3. после записи резервной копии нет');
+    check(r.back === L1.back, '3. места хватает — после записи копия та же (версия до смерти)');
     const c = await pg.evaluate(id => {
       const list = continueCandidates274().filter(c => !c.disabled); if (!list.length) return { ok: false };
       const ok = continueAs274(list[0].id); __close(); __flush();
@@ -190,10 +208,17 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
       const back1 = __dec(__get('life-character-' + id + '-backup'));
       openLives(); const restore = [...document.querySelectorAll('#modal .life-restore275')].length; __close();
       loadCharacter(other); __close(); __flush();
-      return { died, back1: back1 ? { dead: !!back1.dead } : null, restore, back2: __get('life-character-' + id + '-backup') };
+      const back2 = !!__get('life-character-' + id + '-backup');
+      // Места стало мало — при следующем разборе копия уходит.
+      const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
+      localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
+      sweep27566();
+      localStorage.removeItem('verify27566-filler');
+      return { died, back1: back1 ? { dead: !!back1.dead } : null, restore, back2, back3: __get('life-character-' + id + '-backup') };
     }, [L4, L3.id]);
     check(r.died && r.back1 && r.back1.dead === false && r.restore >= 1, '5. открыта и только что завершилась — копия (версия до смерти) на месте', JSON.stringify(r).slice(0, 120));
-    check(r.back2 === null, '5. перешли в другую жизнь — копии нет');
+    check(r.back2 === true, '5. перешли в другую жизнь, места хватает — копия остаётся');
+    check(r.back3 === null, '5. места стало мало — копия убрана');
   });
 
   await section('6. предупреждение о месте', async () => {
@@ -275,6 +300,36 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
       return { n: cards.length, live: !!readLife(live), open: s?.saveId === live && !s.dead };
     }, [L2.id, L3.id]);
     check(r.n >= 1 && r.live && r.open, '8. завершённая жизнь с повреждённой записью не мешает остальным', JSON.stringify(r));
+  });
+
+  await section('9. две вкладки', async () => {
+    // Вкладка A открыла завершённую жизнь; вкладка B при нехватке места пересжимает её основную запись. A пишет дальше
+    // без «Не удалось сохранить».
+    const c3 = await context(browser, { strip: BASE, seed: snap });
+    const A = await openPage(c3);
+    await A.pg.waitForTimeout(1200);
+    // B открывается на другой жизни (вкладка, открытая на той же жизни, перепишет её и без 275.66 — это не про место).
+    await A.pg.evaluate(([id, live]) => { loadCharacter(id); __close(); __flush(); const v = vaultIndex(); v.active = live; localStorage.setItem('life-vault-v1', JSON.stringify(v)); }, [L1.id, L3.id]);
+    const B = await openPage(c3);
+    await B.pg.waitForTimeout(1200);
+    const b = await B.pg.evaluate(([dead, live]) => {
+      __close();
+      const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
+      localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
+      const before = __get('life-character-' + dead);
+      if (typeof sweep27566 === 'function') sweep27566();
+      localStorage.removeItem('verify27566-filler');
+      return { changed: __get('life-character-' + dead) !== before };
+    }, [L1.id, L3.id]);
+    const a = await A.pg.evaluate(() => {
+      const toasts = []; const t0 = toast; toast = m => { toasts.push(m); return t0(m); };
+      s.flags.tab27566 = 'A'; let ok; try { save(); ok = flushSave264(); } catch (e) { ok = 'исключение ' + e.message; }
+      toast = t0;
+      return { ok, toasts, status: status275.state, saved: __dec(__get('life-character-' + s.saveId))?.flags?.tab27566 };
+    });
+    check(b.changed, '9. вкладка B пересжала запись жизни, открытой в A');
+    check(a.ok === true && a.saved === 'A' && a.status !== 'failed' && !a.toasts.length, '9. вкладка A сохраняет дальше без «Не удалось сохранить»', JSON.stringify(a));
+    await c3.close();
   });
 
   const errs = P.errors.filter(e => !KNOWN_ERRORS.test(e));
