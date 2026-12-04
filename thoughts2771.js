@@ -82,6 +82,14 @@ function action2771(id){
 }
 function why2771(id){const a=action2771(id);return !a?'Сейчас недоступно':a.reason||'';}
 function launch2771(id){if(typeof launchAction24==='function')launchAction24(id);}
+// 296: когда вы в последний раз вернулись из поездки — конец закрытой поездки (не командировки и не «Отпуска дома»).
+// travel52().lastEnd для этого не годится: travelEndMonth52 ставит его каждый месяц, и без поездки, — «давно не ездили»
+// и «тянет в дорогу» (277.2) не наступали никогда.
+function tripEnd2771(){
+ let e=-1;
+ for(const t of s?.travel52?.trips||[])if(t&&['completed','interrupted'].includes(t.status)&&!t.business54&&!t.stayHome86&&Number.isFinite(t.closed))e=Math.max(e,t.closed);
+ return e;
+}
 
 // Утрата близкого — семья (родители, партнёр, дети, братья и сёстры, супруг), бабушка и дедушка — при близости от 50,
 // остальные — от 70; дальняя родня из древа (двоюродные, тёти) без близости тяжёлым периодом не считается.
@@ -174,7 +182,7 @@ function candidateList2771(){
    add('lonely','',.5,()=>({text:text2771('lonely',t)}));
   // Давно не ездили.
   if(s.age>=20&&typeof travel52==='function'){
-   const last=Math.max(travel52().lastEnd??-1,st.since??t);
+   const last=Math.max(tripEnd2771(),st.since??t); // 296: конец настоящей поездки, не travel52().lastEnd (он ставится каждый месяц)
    if(t-last>=36&&s.cash>=(c().wage||0)/6&&!(typeof travelActive52==='function'&&travelActive52())&&!why2771('travel52'))add('travel','',1,()=>({text:text2771('travel',t)}));
   }
   // Район.
@@ -280,7 +288,7 @@ function still2771(cur){
    case 'career':return !!s.job&&s.job.professionId===cur.job&&!s.job.suspended28;
    case 'firstPay':return !!s.job;
    case 'lonely':return !currentPartner();
-   case 'travel':return !(typeof travel52==='function'&&((travel52().lastEnd??-1)>=cur.t||travelActive52()));
+   case 'travel':return !(typeof travel52==='function'&&(tripEnd2771()>=cur.t||travelActive52())); // 296: см. tripEnd2771
    case 'hobby':return !(s.clubs19?.memberships||[]).some(m=>m.status==='active');
    case 'language':{const l=String(cur.key||'').split(':')[1]||'';return !!l&&country16[s.country]?.[0]===l&&level16(l)<3;}
    case 'tempt':{const h=habits78()[cur.kind];return s.age>=18&&!!h&&!(h.strength>=3&&!h.mode);}
