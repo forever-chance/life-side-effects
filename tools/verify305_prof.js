@@ -335,6 +335,36 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       if (cc === 'us') { global.__layUS = r.lay; } if (cc === 'de') check(global.__layUS > r.lay * 2, '6. сокращения: в США чаще, чем в Германии', [global.__layUS, r.lay]);
       await ctx.close();
     }
+    // ---------- 7. Первая работа: ни разу не работали и не ищете — через 3 месяца поиск включается сам ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'it', seed: 3057 });
+      const r = await ev(pg, () => {
+        const out = {}, x = path16();
+        x.study = null; x.search = false; s.jobSearch.enabled = false; s.job = null; x.experience.employment = []; x.experience.total = 0;
+        const months = []; for (let k = 0; k < 4; k++) { __month(); months.push({ search: x.search, idle: s.jobs305 && s.jobs305.idle }); }
+        out.months = months; out.view = x.searchView78 && { field: x.searchView78.field, format: x.searchView78.format, country: x.searchView78.country };
+        out.log = s.log.filter(e => e.title === 'Поиск первой работы').map(e => e.text);
+        // выключили сами — больше не включается
+        x.search = false; s.jobSearch.enabled = false; for (let k = 0; k < 4; k++) __month(); out.after = x.search;
+        return out;
+      });
+      const r2 = await ev(pg, () => { // с дипломом — направление диплома; 17 лет и учёба — нет
+        const x = path16(); delete s.jobs305; x.search = false; s.jobSearch.enabled = false; x.diplomas = [{ id: 'd-t', field: 'trade', level: 'vocational', country: s.country, title: 'Проверка', university: 'Проверка', year: s.year }];
+        for (let k = 0; k < 3; k++) __month(); const a = { search: x.search, field: x.searchView78 && x.searchView78.field };
+        delete s.jobs305; x.search = false; s.jobSearch.enabled = false; x.study = { program: programs16[0].id, status: 'active', progress: 0 };
+        for (let k = 0; k < 4; k++) { s.clock.ticks++; s.clock.ticks--; firstCheck305(); } const b = x.search; x.study = null;
+        delete s.jobs305; const age = s.age; s.age = 17; for (let k = 0; k < 4; k++) firstCheck305(); const c = x.search; s.age = age;
+        return { a, b, c };
+      });
+      if (r.error || r2.error) check(false, '7. сценарий', [r, r2]);
+      else {
+        check(!r.months[1].search && r.months[2].search && r.view && r.view.field === 'service' && r.view.format === 'near' && r.log.length === 1, '7. ни разу не работали: на третий месяц поиск включён («Сервис», рядом), запись «Поиск первой работы»', r);
+        check(r.after === false, '7. выключили сами — больше не включается', r.after);
+        check(r2.a.search && r2.a.field === 'trade' && r2.b === false && r2.c === false, '7. с дипломом — его направление; во время учёбы и до 18 — нет', r2);
+        check(!errors.length, '7. без ошибок', errors.slice(0, 3));
+      }
+      await ctx.close();
+    }
   } finally {
     await browser.close();
   }

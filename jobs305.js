@@ -96,12 +96,12 @@ if(jobs305On&&B305j.layoffRisk231)layoffRisk231=function(co,...rest){
 };
 
 // ---------- работа кончилась не по вашей воле — поиск включается сам ----------
-function searchOn305(pid){
+function searchOn305(pid,field=null){
  if(!jobs305Cfg.search||!s||s.dead)return false;
  const x=path16();
  if(x.search||s.age<18||s.age>=67||x.study)return false;
  const p=pid&&typeof profession16==='function'?profession16(pid):null;
- const v={...(x.view||{}),country:s.country,field:p?.field||x.view?.field,format:'near',page:0};
+ const v={...(x.view||{}),country:s.country,field:p?.field||field||x.view?.field,format:'near',page:0};
  for(const k of ['fte28','contract45','experience45','documents45'])if(k in v)v[k]='all';
  x.search=true;x.searchView78=v;if(s.jobSearch)s.jobSearch.enabled=true;
  return true;
@@ -114,14 +114,37 @@ function lostCheck305(){
  e.s305=1;
  if(lost305.has(e.reason)||e.type==='redundancy'&&!e.reason)searchOn305(e.profession||professions16.find(p=>p.title===e.title)?.id||null);
 }
+// Первая работа: герой с 18 лет (после учёбы или без неё) ни разу не работал, не учится, не на пенсии, без своего дела
+// и поиск не включал — через firstIdle (3) мес. подряд поиск включается сам, один раз за жизнь (выключили — не трогаем).
+// Направление — последнего диплома, без диплома — «Сервис и гостеприимство» (места «с улицы»).
+function neverWorked305(x){return !s.job&&!(x.experience.employment||[]).length&&!(x.experience.total>0);}
+function idleNow305(x){
+ if(s.dead||s.age<18||s.age>=67||s.job||x.study||x.search)return false;
+ try{if(typeof retired283==='function'&&retired283())return false;}catch(e){}
+ try{if(typeof owner283==='function'&&owner283())return false;}catch(e){}
+ return neverWorked305(x);
+}
+function firstCheck305(){
+ if(!s||s.dead||!jobs305Cfg.search)return;
+ const x=path16(),st=s.jobs305??={};
+ if(st.first!=null)return;
+ if(!idleNow305(x)){st.idle=0;return;}
+ st.idle=(st.idle||0)+1;
+ if(st.idle<jobs305Cfg.firstIdle)return;
+ const d=(x.diplomas||[]).filter(q=>q&&q.field&&fields16[q.field]).at(-1),field=d?.field||'service';
+ if(!searchOn305(null,field))return;
+ st.first=s.clock.ticks;
+ log('Поиск первой работы',(d?'Учёба позади, ':'')+'три месяца без работы и без учёбы — фоновый поиск работы включён: '+String(fields16[field]?.name||'').toLowerCase()+', рядом с домом. Отклики уходят сами раз в два месяца; направление и выключение — в «Работе».','Работа',true);
+}
 if(jobs305On&&B305j.autonomousMonth)autonomousMonth=function(...args){
  const out=B305j.autonomousMonth.apply(this,args);
  try{lostCheck305();}catch(e){console.error(e);}
+ try{firstCheck305();}catch(e){console.error(e);}
  return out;
 };
 
 // ---------- записи: must мимо «6 за 10 лет» (договор продлевают и раз в год) ----------
-const titles305=new Set(['Ординатура окончена','Стажировка окончена','Самостоятельная практика','Договор стал бессрочным','Договор продлён','Договор не продлят']);
+const titles305=new Set(['Поиск первой работы','Ординатура окончена','Стажировка окончена','Самостоятельная практика','Договор стал бессрочным','Договор продлён','Договор не продлят']);
 if(jobs305On&&typeof mustFree277==='function'){
  const base=mustFree277;
  mustFree277=function(title,...args){return titles305.has(String(title))||base.call(this,title,...args);};
