@@ -27,6 +27,11 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const STRIPPED = INDEX.replace(/<script src="storage304(-boot)?\.js[^"]*"><\/script>/g, '');
+// Прежняя сборка (до 304) — файлы коммита OLD_REF (по умолчанию 323609c — main перед 304); без git — эта же игра без
+// storage304*.js. inject304 — та же функция, что в offline-worker.js (подставляет слой хранения в index.html до 304).
+const OLD_REF = process.env.OLD_REF || '323609c';
+const OLD_DIR = (() => { try { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'verify304-old-')); require('child_process').execSync(`git -C "${ROOT}" archive ${OLD_REF} | tar -x -C "${d}"`, { stdio: 'ignore' }); return fs.existsSync(path.join(d, 'index.html')) ? d : null; } catch (e) { return null; } })();
+const WORKER = (() => { const vm = require('vm'), box = { self: { registration: { scope: 'https://game.local/' }, addEventListener() {} }, URL, caches: {}, Request: function () {}, Response: function () {}, Headers: function () {}, fetch() {} }; vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8') + ';this.inject304=inject304;this.offlineCache=offlineCache;', box); return box; })();
 const BASE = process.env.BASE === '1';
 const AGE1 = +(process.env.AGE1 || 26), AGE2 = +(process.env.AGE2 || 24);
 let pass = 0, fail = 0;
@@ -53,7 +58,15 @@ async function context(browser, opts = {}) {
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || opts.old?.()) ? STRIPPED : fs.readFileSync(f);
+    const old = opts.old?.();
+    if (old && OLD_DIR && rel !== 'storage304-boot.js') {
+      const g = path.join(OLD_DIR, rel);
+      if (!fs.existsSync(g)) return r.fulfill({ status: 404, body: '' });
+      let b = rel === 'offline-game.js' ? '' : fs.readFileSync(g);
+      if (rel === 'index.html' && old === 'inject') b = WORKER.inject304(b.toString('utf8'));
+      return r.fulfill({ status: 200, body: b, headers: { 'content-type': TYPES[path.extname(g)] || 'application/octet-stream' } });
+    }
+    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || old) ? (old === 'inject' ? WORKER.inject304(STRIPPED) : STRIPPED) : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   return ctx;
@@ -116,7 +129,11 @@ async function generate(browser) {
     check(order[b - 1] === 'storage304.js' && order.indexOf('fixes27566.js') < b - 1, '0. storage304.js — перед bootstrap61.js, после fixes27566.js', order.slice(b - 3, b + 1));
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('storage304-boot.js') && assets.includes('storage304.js'), '0. оба файла в offline-assets.json');
-    check(/life-offline-304/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш офлайн-режима — life-offline-304');
+    check(WORKER.offlineCache === 'life-offline-304', '0. кэш офлайн-режима — life-offline-304');
+    const oldIdx = OLD_DIR ? fs.readFileSync(path.join(OLD_DIR, 'index.html'), 'utf8') : STRIPPED, inj = WORKER.inject304(oldIdx);
+    const first = [...inj.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+    check(first[0] === 'storage304-boot.js' && inj.replace('<script src="storage304-boot.js?v=304"></script>', '') === oldIdx && WORKER.inject304(INDEX) === INDEX, '0. сервис-воркер: в index.html до 304 слой хранения — первым скриптом, остальное не тронуто; в 304 — ничего', first.slice(0, 2));
+    console.log('     прежняя сборка для проверок:', OLD_DIR ? 'git ' + OLD_REF : 'эта же без storage304*.js');
     const src = fs.readFileSync(path.join(ROOT, 'storage304-boot.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'storage304.js'), 'utf8');
     check(!/\(\?<[!=]/.test(src), '0. без lookbehind (Safari до 16.4)');
   });
@@ -157,9 +174,8 @@ async function generate(browser) {
     check(!errs.length, '1. без ошибок страницы', errs.slice(0, 3));
     // То же состояние, что при открытии прежним путём (жизнь открывает saves.js во время загрузки).
     // Прежний путь: жизнь открывает saves.js во время загрузки, и обёртки «при открытии страницы» видят её. Новый —
-    // loadCharacter после загрузки. Разница — только пустые заготовки, которые игра создаёт сама при первом обращении
-    // (s.teenRomance54, s.journeys57) и path16.marketKey null/нет (вакансии пересоберутся в обоих случаях).
-    const lazy = x => { x = norm(x); delete x.teenRomance54; delete x.journeys57; if (x.path16 && x.path16.marketKey == null) delete x.path16.marketKey; return x; };
+    // openLife304 (loadCharacter после загрузки, с теми же заготовками до первой отрисовки и сбросом рынка вакансий).
+    const lazy = x => norm(x);
     const months = async (page, n) => page.evaluate(n => { Math.random = seeded269(304); __month(n); return JSON.parse(JSON.stringify(s)); }, n);
     const c2 = await context(browser, { seed: snap, store: 'off' });
     const q = await openPage(c2);
@@ -170,7 +186,8 @@ async function generate(browser) {
     const [m1, m2] = [await months(pg, 3), await months(q, 3)];
     const diff3 = cmp(m1, m2);
     check(!diff3.length, '1. и через три месяца с тем же зерном случайных чисел — то же', diff3);
-    for (const k of [...diff, ...diff3].slice(0, 4)) console.log('     ', k, JSON.stringify(lazy(r.s)[k])?.slice(0, 160), '≠', JSON.stringify(lazy(classic)[k])?.slice(0, 160));
+    const deep = (a, b, p, out) => { if (JSON.stringify(a) === JSON.stringify(b)) return out; if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) deep(a[k], b[k], p + '.' + k, out); return out; } out.push(p + ': ' + JSON.stringify(a)?.slice(0, 120) + ' ≠ ' + JSON.stringify(b)?.slice(0, 120)); return out; };
+    for (const line of [...deep(lazy(r.s), lazy(classic), 's', []), ...deep(lazy(m1), lazy(m2), 's+3', [])].slice(0, 6)) console.log('     ', line);
     await c2.close();
     await reload(pg);
 
@@ -211,6 +228,23 @@ async function generate(browser) {
     const rv2 = await pg.evaluate(() => s.clock.ticks);
     check(rv2 === rv.back, '2. после перезагрузки — восстановленная версия', rv2);
     await ctx.close();
+  });
+
+  // ---------- 1б. Жизнь прежней сборки ----------
+  if (OLD_DIR) await section('1б. жизнь, сохранённая прежней сборкой', async () => {
+    // Сохранение без заготовок 284 и других поздних состояний: прежний путь и новый открывают его одинаково.
+    const c0 = await context(browser, { old: () => true });
+    const g = await openPage(c0);
+    await g.evaluate(() => { localStorage.clear(); __born('ru'); });
+    await g.evaluate(H);
+    await g.evaluate(() => { for (let i = 0; i < 30; i++) __H.run(1, .25); __close(); __flush(); });
+    const old = await g.evaluate(() => __real());
+    await c0.close();
+    const open = async store => { const c = await context(browser, { seed: old, store }); const q = await openPage(c); const a = await q.evaluate(() => JSON.parse(JSON.stringify(s))); const b = await q.evaluate(() => { Math.random = seeded269(3041); __month(4); return JSON.parse(JSON.stringify(s)); }); await c.close(); return [a, b]; };
+    const [x, y] = [await open(''), await open('off')];
+    const keys = (a, b) => { a = norm(a); b = norm(b); return Object.keys({ ...a, ...b }).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])); };
+    check(x[0] && !keys(x[0], y[0]).length, '1б. жизнь прежней сборки: после открытия — то же состояние, что прежним путём', keys(x[0], y[0]));
+    check(!keys(x[1], y[1]).length, '1б. и через четыре месяца с тем же зерном — то же', keys(x[1], y[1]));
   });
 
   // ---------- 3. Перезагрузка ----------
@@ -276,7 +310,9 @@ async function generate(browser) {
     };
     const now = await run(''), was = await run('off');
     const refused = x => x.r.filter(y => y.refused).length;
-    check(now.r.every(x => x.id === L3.id && x.state !== 'failed') && refused(now) <= refused(was), '4в. обе вкладки открыли жизнь; отказов записи не больше, чем до 304, статус не «Не удалось сохранить»', { now: now.r, was: was.r });
+    // Гонка двух вкладок: записать первой может любая, вторая (одна) отказывает — как до 304.
+    const okTab = x => x.r.filter(y => !y.refused && y.state !== 'failed').length;
+    check(now.r.every(x => x.id === L3.id) && refused(now) <= 1 && okTab(now) >= 1, '4в. обе вкладки открыли жизнь; отказывает не больше одной, другая сохраняет (до 304 — так же)', { now: now.r, was: was.r });
     check([L1, L2, L3].every(x => now.db['life-character-' + x.id]) && JSON.parse(now.db['life-vault-v1']).ids.length === 3, '4в. в базе три жизни, в списке три');
   });
 
@@ -312,6 +348,41 @@ async function generate(browser) {
       return { ticks: s.clock.ticks, db: __dec(d['life-character-' + s.saveId])?.clock?.ticks, state: status275.state, lost: window.__lost304 };
     });
     check(r.lost === 0 && r.db === r.ticks && r.state !== 'failed', '5б. соединение потеряно — база открыта заново, запись прошла', r);
+    await ctx.close();
+  });
+
+  await section('5в. база открылась, а запись не проходит', async () => {
+    // Перенос прошёл, жизнь сыграна; потом каждая запись в базу обрывается (iOS «Connection lost», не нехватка места):
+    // после трёх ошибок подряд открытая жизнь пишется и в localStorage, при следующем открытии — она, а не старая.
+    const ctx = await context(browser, { seed: snap, init: [[() => { const tr = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { if (a[1] === 'readwrite' && window.localStorage.getItem('__broken304')) throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError'); return tr.apply(this, a); }; }, null]] });
+    const pg = await openPage(ctx);
+    await pg.waitForFunction(() => store304.migratedRemoved !== undefined, null, { timeout: 15000 }).catch(() => {});
+    const t0 = await pg.evaluate(async () => { __quiet(); __close(); __month(2); __flush(); await __idle(); return s.clock.ticks; });
+    await pg.evaluate(() => window.localStorage.setItem('__broken304', '1'));
+    const r = await pg.evaluate(async () => {
+      __quiet(); __close(); __month(3); __flush();
+      await new Promise(res => { const t = () => store304.mirror ? res() : setTimeout(t, 50); t(); setTimeout(res, 15000); });
+      __month(1); __flush();
+      return { ticks: s.clock.ticks, mirror: store304.mirror, state: status275.state, unsaved: unsavedHere275(), ls: __dec(window.localStorage.getItem('life-character-' + s.saveId))?.clock?.ticks, rescue: !!window.localStorage.getItem('life-rescue304') };
+    });
+    check(r.mirror && r.ls === r.ticks && r.rescue && r.state !== 'failed' && !r.unsaved, '5в. три ошибки записи подряд — открытая жизнь пишется и в localStorage, статус «Сохранено»', r);
+    await reload(pg);
+    const a = await pg.evaluate(() => ({ ticks: s?.clock?.ticks, n: vaultIndex().ids.length, mode: store304.mode }));
+    check(a.ticks === r.ticks && a.n === 3, '5в. перезагрузка, база всё ещё не пишет — открыта аварийная копия (последнее сыгранное), не отдельной жизнью', { a, t0 });
+    await pg.evaluate(() => window.localStorage.removeItem('__broken304'));
+    await reload(pg);
+    await pg.evaluate(async () => { await __idle(); await new Promise(r => setTimeout(r, 400)); await __idle(); });
+    const b = await pg.evaluate(async () => ({ ticks: s?.clock?.ticks, n: vaultIndex().ids.length, db: __dec((await __db())['life-character-' + s.saveId])?.clock?.ticks, left: Object.keys(window.localStorage).filter(k => /^life-(character|rescue304)/.test(k)) }));
+    check(b.ticks === r.ticks && b.db === r.ticks && b.n === 3 && !b.left.length, '5в. база снова пишет — аварийная копия в базе, из localStorage убрана', b);
+    await ctx.close();
+  });
+
+  await section('5г. жизнь без записи в списке', async () => {
+    const v = JSON.parse(snap['life-vault-v1']); v.ids = v.ids.filter(x => x !== L1.id);
+    const ctx = await context(browser, { seed: { ...snap, 'life-vault-v1': JSON.stringify(v) } });
+    const pg = await openPage(ctx);
+    const r = await pg.evaluate(id => ({ has: vaultIndex().ids.includes(id), n: vaultIndex().ids.length }), L1.id);
+    check(r.has && r.n === 3, '5г. жизнь, которой нет в списке, при открытии возвращается в список', r);
     await ctx.close();
   });
 
@@ -372,10 +443,16 @@ async function generate(browser) {
     const ctx = await context(browser, { seed: snap, old: () => old });
     const pg = await openPage(ctx);
     await pg.waitForFunction(() => store304.migratedRemoved !== undefined, null, { timeout: 15000 }).catch(() => {});
+    old = 'inject'; await reload(pg);
+    const rj = await pg.evaluate(() => ({ store: typeof store304 !== 'undefined' ? store304.mode : '-', s: s?.saveId, n: vaultIndex().ids.filter(id => readLife(id)).length }));
+    check(rj.store === 'idb' && rj.s === L3.id && rj.n === 3, '8. прежняя сборка без интернета (офлайн-кэш), слой хранения подставлен сервис-воркером — видит жизни из базы и открывает ту же', rj);
+    const tj = await pg.evaluate(async () => { s.flags.old304j = 1; __flush(); await new Promise(r => setTimeout(r, 300)); return store304.writes; });
+    old = false; await reload(pg);
+    check(await pg.evaluate(() => s?.flags?.old304j === 1), '8. сыгранное в прежней сборке с подставленным слоем — в базе, новая сборка его видит', tj);
     old = true; await reload(pg);
     const r = await pg.evaluate(() => ({ store: typeof store304, s: !!s, n: vaultIndex().ids.length, intro: !!document.querySelector('#country') }));
     check(r.store === 'undefined' && !r.s && r.n === 0 && r.intro, '8. прежняя сборка после переноса: жизней не видит, экран новой жизни (жизни в базе целы)', r);
-    const fresh = await pg.evaluate(() => { __born('br'); __flush(); return { id: s.saveId, name: s.name + ' ' + s.surname }; });
+    const fresh = await pg.evaluate(() => { s = null; intro(); const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; set('country', 'br'); set('startAge', '18'); start(); try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} let g = 0; while ($('#modal').open && g++ < 5) closeModal(); save(); if (typeof flushSave264 === 'function') flushSave264(); return { id: s.saveId, name: s.name + ' ' + s.surname }; });
     // Старая копия L3 (как будто осталась после переноса) и более новая версия L1 (прежняя сборка играла её).
     const L1new = { ...L1.life, savedAt: new Date(Date.now() + 864e5).toISOString(), flags: { ...L1.life.flags, old304: 1 } };
     await pg.evaluate(([k3, v3, k1, v1]) => { window.localStorage.setItem(k3, v3); window.localStorage.setItem(k1, v1); }, ['life-character-' + L3.id, L3.main, 'life-character-' + L1.id, JSON.stringify(L1new)]);
@@ -407,7 +484,7 @@ async function generate(browser) {
     check(!a.wide, '9. телефон: без горизонтальной прокрутки');
     const b = await pg.evaluate(() => { [...document.querySelectorAll('#modal .store304-x')].find(x => /Понятно/.test(x.textContent)).click(); __close(); openLives(); const tips = [...$('#modal').querySelectorAll('.store304-tip')].map(x => x.textContent); __close(); return { tips, flag: localStorage.getItem('life-ios304') }; });
     check(!b.tips.some(x => /экран «Домой»/.test(x)) && b.flag === '1', '9. подсказка закрывается и больше не показывается', b);
-    const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.evaluate(() => exportLives())]);
+    const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.evaluate(() => { exportLives(); __click('^Скачать файл'); })]);
     const c = await pg.evaluate(() => { openLives(); const tips = [...$('#modal').querySelectorAll('.store304-tip')].map(x => x.textContent); __close(); return { tips, copy: localStorage.getItem('life-copy304') }; });
     check(!!dl && !c.tips.some(x => /не скачивали/.test(x)) && !!c.copy, '9. копия скачана — напоминания нет, дата копии записана', c);
     await reload(pg); await pg.waitForTimeout(3500);
@@ -416,6 +493,27 @@ async function generate(browser) {
     check(p === 'yes' || p === 'no', '9. persist() спрошен после первой записи', p);
     const w = await pg.evaluate(() => { ui304.est = { usage: 900e6, quota: 1000e6 }; openLives(); const box = $('#modal').querySelector('.space27566')?.textContent || ''; __close(); return box; });
     check(/Место почти занято/.test(w), '9. занято от 80% по estimate() — предупреждение 275.66', w.slice(0, 120));
+    await ctx.close();
+  });
+
+  await section('9б. iPhone: игра с экрана «Домой»', async () => {
+    const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+    const ctx = await context(browser, { ua, viewport: { width: 390, height: 800 }, init: [[() => { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); window.__shared304 = []; navigator.canShare = () => true; navigator.share = d => { window.__shared304.push(d.files.map(f => f.name + ':' + f.size)); return Promise.resolve(); }; }, null]] });
+    const pg = await openPage(ctx);
+    const a = await pg.evaluate(() => ({ intro: document.querySelector('#app .store304-home')?.textContent || '', lives: (openLives(), [...$('#modal').querySelectorAll('.store304-tip')].map(x => x.textContent)) }));
+    await pg.evaluate(() => __close());
+    check(/своё хранилище, отдельное от Safari/.test(a.intro) && /Восстановить из файла/.test(a.intro), '9б. пустое хранилище с экрана «Домой» — на экране новой жизни сказано, как перенести жизни из Safari', a.intro);
+    check(a.lives.some(x => /отдельное от Safari/.test(x)), '9б. то же в «Персонажах»', a.lives);
+    await pg.evaluate(() => { __born('ru'); __flush(); });
+    const m = await pg.evaluate(() => { exportLives(); return { title: document.querySelector('#modal h2')?.textContent || '', opts: __opts() }; });
+    check(/Копия всех жизней/.test(m.title) && ['Поделиться файлом', 'Скачать файл', 'Открыть копию в новой вкладке', 'Скопировать текст копии'].every(x => m.opts.includes(x)), '9б. «Скачать копию» на iPhone — окно с запасными путями', m);
+    await pg.evaluate(() => __click('^Поделиться файлом'));
+    const sh = await pg.evaluate(() => ({ shared: window.__shared304, copy: localStorage.getItem('life-copy304') }));
+    check(sh.shared.length === 1 && /^life-side-effects-backup\.json:\d+/.test(sh.shared[0][0]) && !!sh.copy, '9б. «Поделиться файлом» — файл копии через navigator.share, дата копии записана', sh);
+    const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }).catch(() => null), pg.evaluate(() => { exportLives(); __click('^Скачать файл'); })]);
+    check(!!dl, '9б. «Скачать файл» — скачивание как раньше');
+    const tip = await pg.evaluate(() => { localStorage.removeItem('life-ios304'); Object.defineProperty(navigator, 'standalone', { value: false, configurable: true }); openLives(); const x = [...$('#modal').querySelectorAll('.store304-tip')].map(x => x.textContent); __close(); return x; });
+    check(tip.some(x => /экран «Домой»/.test(x) && /сами не перейдут/.test(x) && /Восстановить из файла/.test(x)), '9б. в Safari подсказка «экран «Домой»» говорит, что жизни туда переносятся копией', tip);
     await ctx.close();
   });
 

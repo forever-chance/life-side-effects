@@ -50,10 +50,18 @@ const SAVE275 = process.env.SAVE275 ? path.resolve(process.env.SAVE275) : path.j
 const LATE_WARNING = /275: save275\.js подключён ниже save264\.js/;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify275-'));
 let pass = 0, fail = 0;
-const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
+// 304: в режиме базы (без STORE=off) раздел «5. Нет места» и проверки порядка записей восстановления и импорта при нехватке места не идут — это имитации устройства localStorage (квота 5 МБ,
+// подмена Storage.prototype), которого у базы нет; их проверяет этот же тест с STORE=off, а место и запись в базу —
+// verify304_storage.js. Пропуск печатается.
+const DB304 = process.env.STORE !== 'off';
+const SIM304 = [/^восстановление: сначала резервная копия/, /^восстановление оборвалось после первой записи/, /^импорт при нехватке места/, /^удаление жизни при заполненном хранилище/];
+const SIMSECT304 = ['5. Нет места'];
+let skipped304 = 0;
+const sim304 = label => { if (!DB304 || !SIM304.some(r => r.test(label))) return false; skipped304++; console.log('skip ' + label + ' — имитация localStorage, проверяется с STORE=off'); return true; };
+const check = (ok, label, extra = '') => { if (sim304(label)) return; ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
 // Копии жизни (в том числе чужого сохранения) не оставлять во временной папке — только снимки шапки.
 function cleanup() { for (const f of fs.readdirSync(TMP)) if (!f.endsWith('.png')) fs.rmSync(path.join(TMP, f), { force: true }); }
-async function section(name, fn) { try { await fn(); } catch (e) { check(false, name + ' — раздел прерван', String(e && e.message || e).split('\n')[0].slice(0, 220)); } }
+async function section(name, fn) { if (DB304 && SIMSECT304.includes(name)) { skipped304++; console.log('skip раздел «' + name + '» — имитация localStorage, проверяется с STORE=off'); return; } try { await fn(); } catch (e) { check(false, name + ' — раздел прерван', String(e && e.message || e).split('\n')[0].slice(0, 220)); } }
 const KNOWN_ERRORS = /clubsCatalog19|reading 'name'/; // clubs19.js при загрузке длинной жизни — было до 275, см. отчёт
 
 async function context(browser, opts = {}) {
@@ -792,7 +800,7 @@ async function sourceFile(browser) {
   check(!unknown.length, 'ошибок страницы нет (кроме clubs19.js при загрузке длинной жизни — было до 275)', unknown.slice(0, 3).join(' | ') + (errs.length ? ` · известных: ${errs.length - unknown.length}` : ''));
   cleanup();
   console.log(`\nснимки шапки: ${TMP}`);
-  console.log(`итого: ${pass} ok, ${fail} FAIL`);
+  console.log(`итого: ${pass} ok, ${fail} FAIL${skipped304 ? `, пропущено ${skipped304} (имитации localStorage)` : ''}`);
   await browser.close();
   process.exit(fail ? 1 : 0);
 })().catch(e => { cleanup(); console.error(e); process.exit(2); });

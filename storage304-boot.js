@@ -58,7 +58,8 @@ const store304=(()=>{
  const dirty=new Map();        // ключ → основа: значение в базе, на котором основана запись этой вкладки
  let issued=new Map();         // ключ → значение, отправленное в базу и ещё не подтверждённое
  let pre=[];                   // записи до чтения базы: [ключ, значение|null] или ['*clear']
- let keysCache=null,db=null,scheduled=false,inflight=false,again=false,unloading=false,retries=0,retryTimer=null;
+ let keysCache=null,db=null,scheduled=false,inflight=false,again=false,unloading=false,retries=0,retryTimer=null,streak=0;
+ api.mirror=false;
  const migrated=new Map(),lsRemove=new Set();
  api.mode='idb';api.hidden=true;
 
@@ -185,7 +186,9 @@ const store304=(()=>{
    // записать жизнь; без него — прежняя запись с проверкой (как получится).
    const keys=new Set([...dirty.keys(),...issued.keys()]);
    if(!keys.size||!db)return;
-   const batch=[...keys].map(k=>({k,v:mem.has(k)?mem.get(k):null,base:dirty.has(k)?dirty.get(k):issued.get(k)}));
+   // known — что, насколько знает вкладка, будет лежать в базе: своя запись в полёте или подтверждённое (с записями
+   // других вкладок через BroadcastChannel). По нему — та же проверка чужой записи и слияние, что в обычной записи.
+   const batch=[...keys].map(k=>({k,v:mem.has(k)?mem.get(k):null,base:dirty.has(k)?dirty.get(k):issued.get(k),known:issued.has(k)?issued.get(k):(disk.has(k)?disk.get(k):null)}));
    dirty.clear();
    write(db,batch,!!chan);
    return;
@@ -212,7 +215,7 @@ const store304=(()=>{
   const st=tx.objectStore(STORE304.store),cur=new Map(),bad=new Set(),fin=new Map();
   let n=0,thrown=null;
   const decide=()=>{
-   for(const e of batch){const id=mainOf(e.k);if(id!=null&&cur.get(e.k)!==e.base&&cur.get(e.k)!==e.v)bad.add(id);}
+   for(const e of batch){const id=mainOf(e.k),c=cur.get(e.k);if(id!=null&&c!==e.base&&c!==e.v&&!sameJson(c,e.base))bad.add(id);}
    for(const e of batch){
     const id=lifeOf(e.k);
     if(id!=null&&bad.has(id))continue;
@@ -225,7 +228,7 @@ const store304=(()=>{
    }
    try{tx.commit?.();}catch{}
   };
-  if(blind){for(const e of batch)cur.set(e.k,e.base);decide();}
+  if(blind){for(const e of batch)cur.set(e.k,e.known);decide();}
   else for(const e of batch){
    const r=st.get(e.k);
    r.onsuccess=()=>{cur.set(e.k,typeof r.result==='string'?r.result:null);if(++n===batch.length)decide();};
@@ -250,12 +253,13 @@ const store304=(()=>{
      keysCache=null;
     }
    }
-   api.writes++;api.lastOk=Date.now();retries=0;
+   api.writes++;api.lastOk=Date.now();retries=0;streak=0;
    if(sent.length&&chan)try{chan.postMessage({t:'w',e:sent});}catch{}
-   if(!dirty.size)api.failing=null;
+   if(!dirty.size){api.failing=null;if(api.mirror)endMirror();}
    for(const id of bad)if(typeof api.onConflict==='function')try{api.onConflict(id);}catch(e){console.error(e);}
    if(typeof api.onWritten==='function')try{api.onWritten(fin);}catch(e){console.error(e);}
    if(dirty.size||again){again=false;schedule();}
+   else if(waiters.length){const w=waiters;waiters=[];for(const r of w)r();}
   };
   tx.onabort=()=>{
    for(const k of mine.keys())if(issued.get(k)===mine.get(k))issued.delete(k);
@@ -266,6 +270,14 @@ const store304=(()=>{
    failed(batch,err);
   };
  }
+ // Тот же JSON в другой строке (другая вкладка пересжала запись, 275.66) — не чужая запись.
+ function sameJson(a,b){
+  if(typeof a!=='string'||typeof b!=='string'||typeof unpack275!=='function')return false;
+  try{return unpack275(a)===unpack275(b);}catch{return false;}
+ }
+ // Ждущие удачной записи, после которой очередь пуста.
+ let waiters=[];
+ function whenWritten(){return new Promise(res=>{if(api.mode!=='idb'||!dirty.size&&!inflight&&!scheduled)res();else waiters.push(res);});}
  function isQuota(e){return !!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22);}
  function failed(batch,error){
   // Ничего из пачки не записано (транзакция целиком): вернуть в очередь с прежней основой.
@@ -274,10 +286,57 @@ const store304=(()=>{
   api.errors.push(api.failing.name);
   if(api.errors.length>20)api.errors.shift();
   console.warn('304: запись в IndexedDB не прошла',error);
+  if(!api.failing.quota&&++streak>=3&&!api.mirror)startMirror();
   if(typeof api.onFailed==='function')try{api.onFailed(api.failing,batch.map(e=>e.k));}catch(e){console.error(e);}
   if(unloading)return;
   clearTimeout(retryTimer);
   if(retries<3){retries++;retryTimer=setTimeout(()=>{retryTimer=null;flush();},1500*retries);}
+ }
+
+ // ---------- Аварийная копия в localStorage ----------
+ // База открылась, а запись в неё не проходит три раза подряд (не нехватка места: iOS «Connection lost», приватный режим
+ // Safari): иначе после перезагрузки сыгранное пропало бы. Тогда открытая жизнь (основная, копия), список жизней и всё,
+ // что не записалось, пишутся и в настоящий localStorage, и каждая следующая запись — тоже (сначала туда: нет места —
+ // исключение, как раньше, его ловит 275). Метка life-rescue304 — какие жизни там лежат: при следующем открытии их
+ // версия, если новее записи в базе, заменяет её (а не становится отдельной жизнью). Попытки записать в базу идут дальше;
+ // прошла — копии, совпавшие с базой, из localStorage убираются.
+ const RESCUE='life-rescue304';
+ const rescueIds=new Set();
+ function rescueMark(){try{real.setItem(RESCUE,JSON.stringify({v:1,at:new Date().toISOString(),ids:[...rescueIds]}));}catch{}}
+ function mirrorSet(k,v){
+  if(v==null)real.removeItem(k);else real.setItem(k,v);
+  const id=lifeOf(k);
+  if(id!=null&&!rescueIds.has(id)){rescueIds.add(id);rescueMark();}
+ }
+ function startMirror(){
+  if(!real)return;
+  api.mirror=true;api.mirrorQuota=false;
+  const keys=new Set(dirty.keys());
+  try{
+   const id=typeof s!=='undefined'&&s?s.saveId:null;
+   if(id)for(const k of ['life-character-'+id,'life-character-'+id+'-backup'])keys.add(k);
+  }catch{}
+  for(const k of ['life-vault-v1','life-saves275'])keys.add(k);
+  for(const k of keys){
+   const v=mem.has(k)?mem.get(k):null;
+   if(v==null&&!dirty.has(k))continue;
+   try{mirrorSet(k,v);}catch(e){api.mirrorQuota=true;console.warn('304: аварийная копия не поместилась',k,e);}
+  }
+  keysCache=null;
+  console.warn('304: запись в базу не проходит — копия открытой жизни в localStorage.');
+  if(typeof api.onMirror==='function')try{api.onMirror();}catch(e){console.error(e);}
+ }
+ function endMirror(){
+  api.mirror=false;
+  let left=0;
+  for(const k of realKeys()){
+   if(!store304Key(k))continue;
+   const v=realGet(k);
+   if(disk.has(k)&&disk.get(k)===v){try{real.removeItem(k);}catch{}}
+   else left++;
+  }
+  if(!left){try{real.removeItem(RESCUE);}catch{}rescueIds.clear();}
+  keysCache=null;
  }
 
  // ---------- Интерфейс localStorage ----------
@@ -308,12 +367,14 @@ const store304=(()=>{
    k=String(k);v=String(v);
    if(passThrough()||!store304Key(k)){keysCache=null;if(!real)return window.localStorage.setItem(k,v);return real.setItem(k,v);}
    if(!api.ready){pre.push([k,v]);if(!api.hidden){mem.set(k,v);}keysCache=null;return;}
+   if(api.mirror&&real)mirrorSet(k,v);
    setKey(k,v);
   },
   removeItem(k){
    k=String(k);
    if(passThrough()||!store304Key(k)){keysCache=null;if(!real)return window.localStorage.removeItem(k);return real.removeItem(k);}
    if(!api.ready){pre.push([k,null]);mem.delete(k);keysCache=null;return;}
+   if(api.mirror&&real)try{mirrorSet(k,null);}catch{}
    if(!mem.has(k)&&!disk.has(k)&&!dirty.has(k))return;
    setKey(k,null);
   },
@@ -357,6 +418,8 @@ const store304=(()=>{
   }
  }
  function loaded(D){
+  const rescued=new Set(parse(realGet(RESCUE))?.ids||[]);
+  for(const id of rescued)rescueIds.add(id);
   for(const [k,v] of D){disk.set(k,v);mem.set(k,v);}
   const cleared=pre.some(op=>op[0]==='*clear');
   if(!cleared){
@@ -369,7 +432,7 @@ const store304=(()=>{
     }
     if(D.get(k)===v){lsRemove.add(k);continue;}
     const id=mainOf(k);
-    if(id!=null){api.conflicts.push({id,ls:v,lsBackup:L.get(k+'-backup')??null});continue;}
+    if(id!=null){api.conflicts.push({id,ls:v,lsBackup:L.get(k+'-backup')??null,rescue:rescued.has(id)});continue;}
     if(lifeOf(k)!=null){if(!api.conflicts.some(c=>c.id===lifeOf(k)))lsRemove.add(k);continue;}
     // Список жизней, отпечатки, отметки: база главнее, жизни из localStorage добавляются в список ниже.
     if(k!=='life-vault-v1')lsRemove.add(k);
@@ -401,7 +464,8 @@ const store304=(()=>{
  function afterMigration(){
   const keys=[...migrated.keys()];
   const check=()=>{
-   if(dirty.size&&keys.some(k=>dirty.has(k))||inflight){setTimeout(check,50);return;}
+   // Записи переноса ещё не подтверждены — ждать удачной записи (база не пишет — ждём, не опрашивая).
+   if(dirty.size&&keys.some(k=>dirty.has(k))||inflight){whenWritten().then(check);return;}
    getDb().then(d=>new Promise((res,rej)=>{
     const tx=d.transaction(STORE304.store,'readonly'),st=tx.objectStore(STORE304.store),got=new Map();
     for(const k of keys){const r=st.get(k);r.onsuccess=()=>got.set(k,r.result);}
@@ -454,10 +518,12 @@ const store304=(()=>{
   const now=()=>{unloading=true;flush(true);setTimeout(()=>{unloading=false;},0);};
   window.addEventListener('pagehide',now);
   window.addEventListener('beforeunload',now);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)now();else unloading=false;});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)now();else{unloading=false;if(dirty.size){retries=0;flush();}}});
  });
  api.flushNow=()=>flush(true);
+ api.rescueDone=id=>{rescueIds.delete(id);if(rescueIds.size)rescueMark();else try{real.removeItem(RESCUE);}catch{}};
  api.pending=()=>dirty.size+(inflight?1:0);
+ api.whenWritten=whenWritten;
  api.idle=()=>new Promise(res=>{const t=()=>{if(!dirty.size&&!inflight&&!scheduled)res();else setTimeout(t,20);};t();});
  api.memKeys=()=>[...mem.keys()];
  api.peek=k=>mem.has(k)?mem.get(k):null;
@@ -494,7 +560,15 @@ function boot304(api){
    const raw=localStorage.getItem('life-delete-journal17');
    if(raw)try{const j=JSON.parse(raw);for(const [k,v] of j.entries){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}localStorage.removeItem('life-delete-journal17');}catch{}
    conflicts304(api);
+  }
+  if(api.mode!=='ls'){
    if(typeof plainCopies275!=='undefined')for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('life-plain275-'))plainCopies275.add(k.slice(14));}
+  }
+  // Жизнь, записанная без записи в списке (список не дописался): вернуть в список.
+  if(api.mode!=='ls'&&typeof vaultIndex==='function'){
+   const index=vaultIndex(),add=[];
+   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k?.startsWith('life-character-')||k.endsWith('-backup'))continue;const id=k.slice(15);if(!index.ids.includes(id)&&readLife(id))add.push(id);}
+   if(add.length){index.ids.push(...add);localStorage.setItem('life-vault-v1',JSON.stringify(index));}
   }
   if(api.mode!=='ls'&&typeof s!=='undefined'&&!s&&typeof vaultIndex==='function'){
    const index=vaultIndex();
@@ -505,7 +579,7 @@ function boot304(api){
     found.sort((a,b)=>String(b.life.savedAt||'').localeCompare(String(a.life.savedAt||'')));
     id=found[0]?.id||null;
    }
-   if(id)loadCharacter(id);
+   if(id)openLife304(id);
    else{
     let data=null;
     try{data=JSON.parse(localStorage.getItem(KEY));}catch{}
@@ -519,6 +593,22 @@ function boot304(api){
  try{document.documentElement.classList.remove('boot304');}catch{}
  for(const fn of api.boot.splice(0))try{fn();}catch(e){console.error(e);}
 }
+// Открыть жизнь при запуске. Прежний путь открывал её во время загрузки скриптов, и часть состояний заводилась раньше
+// первой отрисовки; здесь первая отрисовка идёт уже со всеми обёртками, и прогноз 27514 (он считает следующий месяц)
+// мог бы первым завести состояние с тиком на месяц вперёд. Поэтому перед первой отрисовкой — те же заготовки, что
+// прежде появлялись раньше неё (здоровье 284, пустые заготовки романов подростков 54 и поездок 57), а после — то, что прежний путь делал при каждом открытии страницы
+// (careers45: рынок вакансий собирается заново). Сверка — verify304 раздел 1 (состояние то же, что прежним путём).
+function openLife304(id){
+ const renderBase=render;
+ let first=true;
+ render=function(...args){
+  if(first){first=false;for(const f of ['st284','teenState54','journeys57'])try{if(typeof window[f]==='function')window[f]();}catch(e){console.error(e);}}
+  return renderBase.apply(this,args);
+ };
+ try{loadCharacter(id);}
+ finally{render=renderBase;}
+ try{if(s&&typeof path16==='function'){path16().marketKey=null;save();}}catch(e){console.error(e);}
+}
 // Версия жизни из localStorage, которая расходится с базой (писала прежняя сборка или старая вкладка): новее — отдельной
 // жизнью, старее — убрать. Ничего не затирается.
 function conflicts304(api){
@@ -527,7 +617,13 @@ function conflicts304(api){
   const key='life-character-'+c.id;
   const lsLife=readable304(c.ls)||readable304(c.lsBackup),dbLife=readable304(localStorage.getItem(key))||readable304(localStorage.getItem(key+'-backup'));
   const newer=!!lsLife&&(!dbLife||String(lsLife.savedAt||'')>String(dbLife.savedAt||''));
-  if(newer){
+  if(newer&&c.rescue){
+   // Аварийная копия (база не записывала): она и есть последняя версия этой жизни.
+   localStorage.setItem(key,c.ls);
+   if(c.lsBackup!=null)localStorage.setItem(key+'-backup',c.lsBackup);
+   api.rescued=(api.rescued||0)+1;
+  }
+  else if(newer){
    const copy=JSON.parse(JSON.stringify(lsLife));
    copy.saveId=typeof charId==='function'?charId():c.id+'-'+Date.now().toString(36);
    if(copy.clock){copy.clock.running=false;copy.clock.resumeAfterChoice=false;copy.clock.choiceActive=false;}
@@ -542,7 +638,8 @@ function conflicts304(api){
   }
   // Убрать из localStorage после того, как копия записана в базу (или сразу, если версия из базы новее).
   const drop=()=>{for(const k of [key,key+'-backup'])try{const v=store304.lsGet(k);if(v===c.ls||v===c.lsBackup)store304.real.removeItem(k);}catch{}};
-  if(newer)store304.idle().then(()=>{if(!store304.failing)drop();});else drop();
+  const done=()=>{drop();if(c.rescue)api.rescueDone(c.id);};
+  if(newer)store304.whenWritten().then(()=>{if(!store304.failing&&!store304.mirror)done();});else done();
  }
 }
 function readable304(raw){

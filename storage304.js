@@ -24,18 +24,27 @@ function lsSet304(k,v){try{localStorage.setItem(k,v);}catch{}}
 function idb304(){return typeof store304!=='undefined'&&store304.mode==='idb';}
 
 // ---------- Место ----------
+// Режим проверяется в момент вызова: база может не открыться позже загрузки этого файла (через 10 с — 'fallback').
+function base304(){return typeof store304!=='undefined'&&store304.mode!=='ls';}
 function estimate304(){
  try{
   if(!navigator.storage?.estimate)return;
   navigator.storage.estimate().then(e=>{ui304.est={usage:+e.usage||0,quota:+e.quota||0};ui304.estAt=Date.now();}).catch(()=>{});
  }catch{}
 }
-if(idb304()&&typeof space27566==='function'){
+if(base304()&&typeof space27566==='function'){
  // Сжатая жизнь — base64, байт на знак; несжатый JSON — как прежде, два.
- if(typeof bytes27566==='function')bytes27566=function(key,value){const v=value==null?'':String(value);return String(key).length+(v.startsWith('deflate-v1:')?v.length:2*v.length);};
+ if(typeof bytes27566==='function'){
+  const bytesBase304=bytes27566;
+  bytes27566=function(key,value){
+   if(!idb304())return bytesBase304.call(this,key,value);
+   const v=value==null?'':String(value);return String(key).length+(v.startsWith('deflate-v1:')?v.length:2*v.length);
+  };
+ }
  const spaceBase304=space27566;
  space27566=function(...args){
   const sp=spaceBase304.apply(this,args);
+  if(!idb304())return sp;
   const e=ui304.est;
   if(!e||!e.quota)return {...sp,quota:Infinity,share:0};
   const lives=Object.values(sp.lives).reduce((n,x)=>n+x.main+x.backup+x.plain,0);
@@ -49,12 +58,14 @@ function mine304(keys){
  const id=typeof s!=='undefined'&&s?s.saveId:null;
  return !!id&&keys.some(k=>k==='life-character-'+id||k==='life-character-'+id+'-backup');
 }
-if(idb304()){
+// Запись не дошла до базы и не легла в аварийную копию в localStorage.
+function unsafe304(){return idb304()&&!!store304.failing&&!(store304.mirror&&!store304.mirrorQuota);}
+if(base304()){
  if(typeof setSaveStatus275==='function'){
   const statusBase304=setSaveStatus275;
   setSaveStatus275=function(state,...rest){
    // Запись в память прошла, а в базу — пока нет: «Сохранено» не показывать.
-   if(state==='saved'&&store304.failing)return;
+   if(state==='saved'&&unsafe304())return;
    return statusBase304.call(this,state,...rest);
   };
  }
@@ -62,21 +73,31 @@ if(idb304()){
   const writeBase304=writeLife;
   writeLife=function(key,...rest){
    const stored=writeBase304.call(this,key,...rest);
-   if(store304.failing&&typeof unsavedId275!=='undefined'&&s&&key==='life-character-'+s.saveId)unsavedId275=s.saveId;
+   if(unsafe304()&&typeof unsavedId275!=='undefined'&&s&&key==='life-character-'+s.saveId)unsavedId275=s.saveId;
+   persist304();
    return stored;
   };
  }
  let swept304=0;
  store304.onFailed=(f,keys)=>{
   if(typeof setSaveStatus275!=='function')return;
-  if(mine304(keys)&&typeof unsavedId275!=='undefined')unsavedId275=s.saveId;
-  if(mine304(keys)||status275.state==='failed')setSaveStatus275('failed',f.quota?'quota':'other');
+  if(unsafe304()){
+   if(mine304(keys)&&typeof unsavedId275!=='undefined')unsavedId275=s.saveId;
+   if(mine304(keys)||status275.state==='failed')setSaveStatus275('failed',f.quota?'quota':'other');
+  }
   // Нет места: завершённые жизни компактнее (не чаще раза в минуту) — их записи уйдут с новой попыткой.
   if(f.quota&&typeof sweep27566==='function'&&Date.now()-swept304>6e4){swept304=Date.now();try{sweep27566(s?.saveId||null,true);}catch(e){console.error(e);}}
   estimate304();
  };
+ // База не записывает — открытая жизнь пишется и в localStorage (storage304-boot.js): сыгранное не пропадёт.
+ store304.onMirror=()=>{
+  if(store304.mirrorQuota)return;
+  if(typeof unsavedId275!=='undefined'&&s&&unsavedId275===s.saveId)unsavedId275=null;
+  if(typeof setSaveStatus275==='function'&&s)setSaveStatus275('saved');
+  toast('Хранилище жизней сейчас не записывает, поэтому игра сохраняется в запасное место браузера. Ничего не потеряно; при следующем открытии всё вернётся в хранилище.');
+ };
  store304.onWritten=fin=>{
-  if(!store304.failing&&typeof status275!=='undefined'&&status275.state==='failed'&&typeof unsavedId275!=='undefined'&&s&&unsavedId275===s.saveId&&fin.has('life-character-'+s.saveId)){
+  if(!unsafe304()&&typeof status275!=='undefined'&&status275.state==='failed'&&typeof unsavedId275!=='undefined'&&s&&unsavedId275===s.saveId&&fin.has('life-character-'+s.saveId)){
    unsavedId275=null;
    setSaveStatus275('saved');
   }
@@ -120,11 +141,42 @@ function copyDue304(){
  return d!=null&&d>=copyDays304;
 }
 function livesCount304(){try{return vaultIndex().ids.filter(id=>localStorage.getItem('life-character-'+id)!=null).length;}catch{return 0;}}
+// На iPhone и iPad (особенно в игре с экрана «Домой») скачивание файла через ссылку исторически ненадёжно: файл может не
+// появиться. Там «Скачать копию всех жизней» открывает окно с запасными путями: «Поделиться файлом» (navigator.share —
+// «Сохранить в Файлы», письмо, мессенджер), скачать, открыть копию в новой вкладке, скопировать текст (его можно сохранить
+// файлом .txt — «Восстановить из файла» его примет). Текст копии тот же, что у saves.js exportLives.
+function copyText304(){
+ save();
+ const index=vaultIndex();
+ const lives=index.ids.map(id=>s?.saveId===id?s:readLife(id)).filter(Boolean);
+ if(s&&!lives.includes(s)&&validLife(s))lives.push(s);
+ return {n:lives.length,text:JSON.stringify({format:'life-side-effects',version:1,exportedAt:new Date().toISOString(),lives},null,2)};
+}
+function copied304(){lsSet304('life-copy304',new Date().toISOString());}
+function copyMenu304(downloadBase){
+ let copy=null;
+ try{copy=copyText304();}catch(e){console.error(e);}
+ if(!copy||!copy.n){downloadBase();copied304();return;}
+ const name='life-side-effects-backup.json',blob=new Blob([copy.text],{type:'application/json'});
+ let file=null;
+ try{file=new File([blob],name,{type:'application/json'});}catch{}
+ const canShare=!!(file&&navigator.share&&navigator.canShare?.({files:[file]}));
+ show('Копия всех жизней',
+  'На iPhone и iPad файл иногда не скачивается, особенно в игре с экрана «Домой». '+
+  (canShare?'Надёжнее всего — «Поделиться файлом» → «Сохранить в Файлы» (или отправить себе письмом). ':'')+
+  'Если после «Скачать файл» его нет в «Файлах», откройте копию в новой вкладке и сохраните оттуда или скопируйте текст и сохраните его в «Файлы» как .txt — «Восстановить из файла» примет и его.',
+  [...(canShare?[{label:'Поделиться файлом',fn:()=>{copied304();navigator.share({files:[file],title:'Побочные эффекты жизни — копия'}).catch(()=>{});}}]:[]),
+   {label:'Скачать файл',fn:()=>{downloadBase();copied304();}},
+   {label:'Открыть копию в новой вкладке',fn:()=>{const url=URL.createObjectURL(blob);const w=window.open(url,'_blank');if(!w)location.assign(url);else setTimeout(()=>URL.revokeObjectURL(url),6e4);copied304();}},
+   {label:'Скопировать текст копии',fn:()=>{try{navigator.clipboard.writeText(copy.text).then(()=>{copied304();toast('Копия скопирована. Вставьте её в «Заметки» или в письмо себе и сохраните файлом .txt.');},()=>toast('Не удалось скопировать — попробуйте «Открыть копию в новой вкладке».'));}catch{toast('Не удалось скопировать — попробуйте «Открыть копию в новой вкладке».');}}},
+   {label:'Закрыть',fn:()=>{}}]);
+}
 if(typeof exportLives==='function'){
  const exportBase304=exportLives;
  exportLives=function(...args){
+  if(apple304())return copyMenu304(()=>exportBase304.apply(this,args));
   const result=exportBase304.apply(this,args);
-  lsSet304('life-copy304',new Date().toISOString());
+  copied304();
   return result;
  };
 }
@@ -138,14 +190,17 @@ function remind304(){
 }
 
 // ---------- «Персонажи» ----------
-function ios304(){
- try{
-  const ua=navigator.userAgent||'';
-  const apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
-  const standalone=navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches;
-  return apple&&!standalone;
- }catch{return false;}
+function apple304(){
+ try{const ua=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;}catch{return false;}
 }
+function standalone304(){
+ try{return navigator.standalone===true||!!window.matchMedia?.('(display-mode: standalone)').matches;}catch{return false;}
+}
+// iPhone/iPad в браузере (не с экрана «Домой»).
+function ios304(){return apple304()&&!standalone304();}
+// Игра с экрана «Домой» на iPhone/iPad, а жизней нет: у неё своё хранилище, отдельное от Safari.
+function homeEmpty304(){return apple304()&&standalone304()&&!livesCount304()&&!(typeof s!=='undefined'&&s);}
+const homeText304='Это игра с экрана «Домой»: у неё своё хранилище, отдельное от Safari, и жизни из Safari сюда сами не переходят. Если вы играли в Safari, откройте игру там, нажмите «Персонажи» → «Скачать копию всех жизней», а здесь — «Персонажи» → «Восстановить из файла».';
 function storeLine304(){
  const mode=typeof store304!=='undefined'?store304.mode:'ls';
  const p=lsGet304('life-persist304');
@@ -155,7 +210,8 @@ function storeLine304(){
 }
 function storeBox304(){
  const parts=[`<p class="store304-line">${esc(storeLine304())}</p>`];
- if(ios304()&&lsGet304('life-ios304')!=='1')parts.push(`<p class="store304-tip">${esc('На iPhone и iPad добавьте игру на экран «Домой» (в Safari — «Поделиться» → «На экран „Домой“»): Safari стирает данные сайта, который не открывали семь дней, а у игры с экрана «Домой» жизни хранятся надёжнее.')} <button type="button" class="store304-x" onclick="closeTip304(this)">Понятно</button></p>`);
+ if(ios304()&&lsGet304('life-ios304')!=='1')parts.push(`<p class="store304-tip">${esc('На iPhone и iPad добавьте игру на экран «Домой» (в Safari — «Поделиться» → «На экран „Домой“»): Safari стирает данные сайта, который не открывали семь дней, а у игры с экрана «Домой» жизни хранятся надёжнее. Жизни туда сами не перейдут: сначала здесь «Скачать копию всех жизней», потом в игре с экрана «Домой» — «Восстановить из файла».')} <button type="button" class="store304-x" onclick="closeTip304(this)">Понятно</button></p>`);
+ if(homeEmpty304())parts.push(`<p class="store304-tip">${esc(homeText304)}</p>`);
  if(copyDue304()&&livesCount304())parts.push(`<p class="store304-tip">${esc('Копию всех жизней вы не скачивали больше месяца. Она выручит, если браузер сотрёт данные или вы смените телефон.')} <button type="button" class="store304-x" onclick="exportLives()">Скачать копию</button></p>`);
  parts.push('<p class="store304-tip store304-offline" hidden></p>');
  return `<div class="store304" role="note">${parts.join('')}</div>`;
@@ -176,6 +232,7 @@ function offlineOld304(){
   }).catch(()=>false);
  }catch{return Promise.resolve(false);}
 }
+const offlineText304='Офлайн-версия игры на этом устройстве старше нынешней. Жизни теперь лежат в новом хранилище — чтобы без интернета они точно открывались, обновите её: «Об игре» → «Скачать игру для офлайна».';
 function decorateLives304(){
  const dialog=$('#modal');
  if(!dialog?.open||dialog.querySelector('.store304'))return;
@@ -185,7 +242,7 @@ function decorateLives304(){
  offlineOld304().then(old=>{
   const el=dialog.querySelector('.store304-offline');
   if(!old||!el)return;
-  el.textContent='Офлайн-версия игры на этом устройстве старше нынешней: без интернета она откроется без ваших жизней — они теперь лежат в новом хранилище. Чтобы она их видела, нажмите «Об игре» → «Скачать игру для офлайна».';
+  el.textContent=offlineText304;
   el.hidden=false;
  });
 }
@@ -196,7 +253,8 @@ function style304(){
  st.textContent=`.store304{margin:0 0 12px;font-size:12px;line-height:1.4;color:var(--muted)}
 .store304 p{margin:3px 0}
 .store304 .store304-tip{padding:6px 8px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
-.store304 .store304-x{margin-left:4px;padding:2px 8px;font-size:12px;line-height:1.4}`;
+.store304 .store304-x{margin-left:4px;padding:2px 8px;font-size:12px;line-height:1.4}
+.store304-home{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.45}`;
  document.head.append(st);
 }
 
@@ -211,8 +269,26 @@ function after304(){
    return result;
   };
  }
+ if(typeof intro==='function'){
+  const introBase304=intro;
+  intro=function(...args){
+   const result=introBase304.apply(this,args);
+   try{
+    const main=document.querySelector('#app main.intro');
+    if(main&&homeEmpty304()&&!main.querySelector('.store304-home'))main.insertAdjacentHTML('afterbegin',`<p class="store304-home" role="note">${esc(homeText304)}</p>`);
+   }catch(e){console.error(e);}
+   return result;
+  };
+ }
  const ready=()=>{
   if(idb304())estimate304();
+  if(homeEmpty304()&&document.querySelector('#app main.intro')&&typeof intro==='function'&&!$('#modal')?.open)intro();
+  // Перенос прошёл, а офлайн-версия старше 304 — сказать один раз.
+  if(idb304()&&lsGet304(STORE304.mark)&&!lsGet304('life-offline304'))offlineOld304().then(old=>{
+   if(!old)return;
+   lsSet304('life-offline304','1');
+   setTimeout(()=>toast(offlineText304),1500);
+  });
   if(typeof store304!=='undefined'&&store304.mode==='fallback'&&store304.lsGet?.(STORE304.mark))
    setTimeout(()=>toast('Хранилище жизней сейчас не открылось — жизни не пропали. Перезагрузите страницу; если не поможет, закройте браузер и откройте игру снова.'),500);
   remind304();
