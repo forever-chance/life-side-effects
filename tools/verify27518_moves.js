@@ -63,7 +63,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
     check(/fixes27518\.js\?v=275\.(18|32|36)/.test(html), 'index.html: fixes27518.js?v=275.18 (с 275.32 — 275.32, с 275.36 — 275.36)');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27518.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8').trim().replace(/"[^"]*"/g, '')), 'офлайн: fixes27518.js в offline-assets.json (одна строка, по порядку)');
-    check(/life-offline-(3\d\d|27[5-9]|2[89]\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш 'life-offline-275.18'");
+    check(/life-offline-(27[5-9]|2[89]\d|3\d\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), "офлайн: кэш 'life-offline-275.18'");
     const src = fs.readFileSync(path.join(ROOT, 'fixes27518.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/s\.pending\s*=|s\.pending\.(push|unshift|splice)|Math\.random|\(\?<[=!]/.test(src), 'fixes27518.js: без очереди окон, случайных чисел и lookbehind');
   }

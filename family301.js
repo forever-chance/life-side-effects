@@ -43,13 +43,20 @@ function heroHome301(){
  const run=s.child289?.run;if(run&&!run.done)return false;
  return true;
 }
+function jailed301(p){try{return typeof custodyActive145==='function'&&!!custodyActive145(p);}catch(e){return false;}}
 // Кто платит за ребёнка X (null — герой): живые родители, которые живут с ним. n — сколько их всего: партнёр
 // родственника не из родни (agency55, свой кошелёк) несёт свою долю сам, родственник платит только свою.
 function payers301(X){
  const ps=typeof parents17==='function'?parents17():[];
  if(!X){
   if(!heroHome301())return [];
-  const here=ps.filter(p=>p.country===s.country&&city301(p)===residenceCity());
+  // 300: под опекой бабушки, в приёмной семье, в детском доме — родители за героя не платят; живёте у взрослого, который
+  // не родитель (жилец записи — бабушка), — тоже; родитель в заключении (custody145) не платит.
+  const care=s.family17?.care136;
+  if(care&&['relative','foster','residential'].includes(care.kind))return [];
+  const occ=s.housing?.occupant;
+  if(occ&&!ps.some(p=>p.id===occ))return [];
+  const here=ps.filter(p=>p.country===s.country&&city301(p)===residenceCity()&&!jailed301(p));
   const terms=s.family17?.separation132||s.family17?.childhood131;
   const carer=terms?.caregiverId&&here.find(p=>p.id===terms.caregiverId);
   const P=carer?[carer]:here;P.n=P.length;P.all=P.slice();return P;
@@ -57,7 +64,7 @@ function payers301(X){
  const ids=X.bio27?.parents;
  if(Array.isArray(ids)&&ids.includes('player'))return []; // свой ребёнок героя — расходы героя (children55, family54)
  let list=Array.isArray(ids)&&ids.length?ids.map(id=>s.people.find(p=>p.id===id)):(['Брат','Сестра'].includes(X.role)?ps:[]);
- const all=list.filter(p=>p&&p.alive&&p.id!=='player'&&(p.age??0)>=18&&together301(p,X));
+ const all=list.filter(p=>p&&p.alive&&p.id!=='player'&&(p.age??0)>=18&&together301(p,X)&&!jailed301(p));
  const P=all.filter(p=>ps.includes(p)||p.bio27);P.n=all.length;P.all=all;return P;
 }
 // Расходы на детей на текущем тике: {[id взрослого]: сумма в месяц в его валюте}, и разбор по семьям.
@@ -224,4 +231,20 @@ if(B301b.transformLife274)transformLife274=function(F,...rest){
  const out=B301b.transformLife274.call(this,F,...rest);
  try{if(F&&F===s){delete s.family301;classJobs301();}}catch(e){console.error(e);}
  return out;
+};
+// «Деньги семьи»: сколько у родителей уходит на детей дома — строкой в тексте окна (только чтение kidsBill301).
+function kidsLine301(){
+ try{
+  const pay=kidsBill301().pay,parts=[];
+  for(const p of (typeof parents17==='function'?parents17():[])){const v=fin301(pay[p.id])*fin301(fxRate86(p.country));if(v>=1)parts.push(p.name+' — '+money(v)+'/мес.');}
+  return parts.length?'На детей дома уходит: '+parts.join(', ')+'.':'';
+ }catch(e){return '';}
+}
+const B301c={familyFinance17};
+familyFinance17=function(...args){
+ const line=kidsLine301();
+ if(!line)return B301c.familyFinance17.apply(this,args);
+ const old=show;
+ show=function(title,text,...rest){show=old;return old.call(this,title,(text?text+'\n':'')+line,...rest);};
+ try{return B301c.familyFinance17.apply(this,args);}finally{show=old;}
 };

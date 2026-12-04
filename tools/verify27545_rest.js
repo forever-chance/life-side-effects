@@ -305,7 +305,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
     check(/fixes27545\.js\?v=275\.45/.test(idx), 'index.html: ?v=275.45');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes27545.js') && !raw.endsWith('\n') && JSON.stringify(assets) === raw && assets.join('\n') === [...assets].sort().join('\n'), 'офлайн: fixes27545.js в offline-assets.json (одна строка, по алфавиту)');
-    check(/'life-offline-(3\d\d|275\.(4[5-9]|[5-9]\d)(\.\d+)*|27[7-9][.\da-z]*|2[89]\d[.\da-z]*)'/ /* и новее: 275.4x, 28x, 29x с точкой */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-275.45');
+    check(/'life-offline-(275\.(4[5-9]|[5-9]\d)(\.\d+)*|27[7-9][.\da-z]*|2[89]\d[.\da-z]*|3\d\d[.\da-z]*)'/ /* и новее: 275.4x, 28x, 29x с точкой */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-275.45');
     const ch = fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8');
     check(/^СБОРКА 275\.45/m.test(ch) /* 275.61: по заголовку, без предела длины */, 'CHANGES-275.txt: раздел 275.45');
     check(/fixes27545\.js/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), 'CLAUDE.md: абзац о fixes27545.js');

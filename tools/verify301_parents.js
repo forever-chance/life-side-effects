@@ -95,7 +95,7 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
   {
     const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('family301-data.js'), c = order.indexOf('family301.js'), b = order.indexOf('bootstrap61.js');
-    check(d > order.indexOf('childhood298.js') && d > order.indexOf('offers297.js') && d > order.indexOf('fixes27563.js') && d > order.indexOf('inflation294.js') && c === d + 1 && order.slice(c + 1, b).every(f => /^[a-z]+3\d\d(-data)?\.js$/.test(f)), '0. family301-data.js и family301.js — после childhood298.js, последними перед bootstrap61.js', order.slice(d - 1, b + 1));
+    check(d > order.indexOf('childhood298.js') && d > order.indexOf('childhood300.js') && d > order.indexOf('offers297.js') && d > order.indexOf('fixes27563.js') && d > order.indexOf('inflation294.js') && c === d + 1 && order.slice(c + 1, b).every(f => /^[a-z]+3\d\d(-data)?\.js$/.test(f)), '0. family301-data.js и family301.js — после childhood298.js и childhood300.js, последними перед bootstrap61.js', order.slice(d - 1, b + 1));
     check(/family301\.js\?v=301/.test(INDEX_RAW) && /family301-data\.js\?v=301/.test(INDEX_RAW), '0. ?v=301');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['family301.js', 'family301-data.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
@@ -164,6 +164,16 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       // Ушли из дома (289) — родители за героя не платят.
       delete s.family17.separation132; s.child289 = { run: { done: false } };
       out.run = Object.keys(kidsBill301().pay).length; delete s.child289;
+      // 300: опека бабушки, приёмная семья, детский дом — родители не платят; живёте у бабушки (жилец не родитель) — тоже;
+      // родитель в заключении — не платит.
+      out.care = ['relative', 'foster', 'residential'].map(kind => { s.family17.care136 = { kind }; return Object.keys(kidsBill301().pay).length; });
+      delete s.family17.care136;
+      const g = __person('Бабушка', 60, 70, 'f'); const occ = s.housing.occupant; s.housing.occupant = g.id;
+      out.gran = Object.keys(kidsBill301().pay).length; s.housing.occupant = occ;
+      d.custody145 = { status: 'serving', ends: s.clock.ticks + 60 };
+      const b4 = kidsBill301(); out.jail = [!!b4.pay[m.id], !b4.pay[d.id], typeof custodyActive145 === 'function' && custodyActive145(d)]; delete d.custody145;
+      // «Деньги семьи»: строка «На детей дома уходит: …».
+      familyFinance17(); out.ffText = $('#modal').innerText; if ($('#modal').open) closeModal();
       // Свой ребёнок героя — расход героя.
       __family({ cc: 'br', age: 30, inc: [.5, .5] });
       const k = __person('Ребенок', 70, 5, 'f'); familyState27(); k.bio27.parents = ['player'];
@@ -176,6 +186,9 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     ck(() => r2.kids[0]?.split(',').length === 2, '2. дети дома — герой и брат', r2.kids);
     ck(() => JSON.stringify(r2.adult) === JSON.stringify([[12]]) && r2.away === 0, '2. герой 19 и брат 18 — не дети дома; сестра в другом городе — тоже', [r2.adult, r2.away]);
     ck(() => r2.div[0] && r2.div[1], '2. после развода за героя платит тот, с кем он живёт', r2.div);
+    ck(() => r2.care.every(n => n === 0) && r2.gran === 0, '2. опека бабушки, приёмная семья, детский дом, жизнь у бабушки — родители за героя не платят (300)', [r2.care, r2.gran]);
+    ck(() => r2.jail[0] && r2.jail[1] && r2.jail[2], '2. родитель в заключении (custody145) не платит — платит второй', r2.jail);
+    ck(() => /На детей дома уходит: .+ — .+\/мес\./.test(r2.ffText || ''), '2. «Деньги семьи»: строка «На детей дома уходит: Имя — N/мес.»', (r2.ffText || '').slice(0, 300));
     ck(() => r2.run === 0 && r2.own === 0, '2. ушёл из дома (289) — родители не платят; свой ребёнок героя — не расход родителей', [r2.run, r2.own]);
 
     // ---------- 3. Пол страны ----------

@@ -156,7 +156,7 @@ const same = (o, label) => {
       check(/fixes27516\.js\?v=275\.16/.test(INDEX), 'index.html: fixes27516.js?v=275.16');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27516.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: fixes27516.js, одна строка, по порядку');
-      check(/'life-offline-(3\d\d|27[5-9]|2[89]\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-275.16');
+      check(/'life-offline-(27[5-9]|2[89]\d|3\d\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-275.16');
       const src = fs.readFileSync(path.join(ROOT, 'fixes27516.js'), 'utf8');
       check(!/\(\?<[!=]/.test(src), 'fixes27516.js: без lookbehind');
     }

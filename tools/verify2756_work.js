@@ -118,7 +118,7 @@ async function page(browser, { country = 'ca', seed = 7 } = {}) {
       check(/fixes2756\.js\?v=275\.6/.test(INDEX), 'index.html: fixes2756.js?v=275.6');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes2756.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: fixes2756.js, одна строка, по порядку');
-      /* 277a: имя кэша бывает с буквой шага */ check(/'life-offline-(3\d\d|27[5-9]|2[89]\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), "офлайн: кэш поднят (275.x и новее)");
+      /* 277a: имя кэша бывает с буквой шага */ check(/'life-offline-(27[5-9]|2[89]\d|3\d\d)[.\da-z]*'/ /* 282: и 28x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), "офлайн: кэш поднят (275.x и новее)");
     }
 
     // ---------- 1. Допуск: свой диплом и иностранный ----------
