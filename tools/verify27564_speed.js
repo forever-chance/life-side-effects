@@ -59,7 +59,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
   {
     const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const at = f => order.indexOf(f);
-    check(!BASE ? at('fixes27564.js') >= 0 && at('fixes27564.js') < at('bootstrap61.js') && at('fixes27564.js') > at('fixes27563.js') : true, '0. fixes27564.js — после fixes27563.js, перед bootstrap61.js');
+    check(!BASE ? at('fixes27564.js') > at('fixes27563.js') && at('fixes27564.js') === at('bootstrap61.js') - 1 : true, '0. fixes27564.js — последним перед bootstrap61.js (видит все обёртки render, choose, show)');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27564.js') && /life-offline-(30[2-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файл в списке, кэш поднят');
     check(/modal38\.js\?v=275\.64/.test(INDEX_RAW), '0. modal38.js?v=275.64');
