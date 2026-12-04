@@ -73,10 +73,13 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
   //    состояние. Харнесс живёт со сведением, выключенным на время клика: такие отрисовки идут как раньше, и каждую
   //    проверяем — JSON состояния до и после и счётчик Math.random. Затем со сведением: после клика экран — тот же,
   //    что даёт новая отрисовка того же состояния (последний кадр не отстаёт).
-  {
-    const res = await pg.evaluate(has => {
+  async function premise(pg, label, act, steps1, steps2) {
+    const res = await pg.evaluate(([has, act, steps1, steps2]) => {
       const strip = j => j.replace(/"savedAt":"[^"]*",?/g, '');
-      const out = { clicks: 0, later: 0, rnd: 0, changed: [], stale: [], onClicks: 0, first: 0, memo: 0, memoBad: [] };
+      const out = { clicks: 0, later: 0, rnd: 0, changed: [], stale: [], onClicks: 0, first: 0, memo: 0, memoBad: [], win303: 0, click303: 0, types303: {} };
+      // 303: окна сцен жизни у родителей (openWin303) и клики по ним.
+      const ow = typeof openWin303 === 'function' ? openWin303 : null; let in303 = false;
+      if (ow) openWin303 = function (q, ...a) { out.win303++; out.types303[q?.type] = (out.types303[q?.type] || 0) + 1; in303 = true; return ow.call(this, q, ...a); };
       const R = Math.random; let draws = 0; Math.random = function () { draws++; return R.apply(this, arguments); };
       let depth = 0, post = false, passed = false;
       const ch = choose, rd = render;
@@ -84,7 +87,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
         if (depth) return ch.call(this, i, ...rest);
         const list = modalFns, fn = list[i]; let w = null;
         if (typeof fn === 'function') { w = function (...a) { try { return fn.apply(this, a); } finally { post = true; } }; list[i] = w; }
-        depth = 1; post = false; passed = false; out.clicks++;
+        depth = 1; post = false; passed = false; out.clicks++; if (in303 && $('#modal').open) out.click303++; in303 = false;
         try { return ch.call(this, i, ...rest); } finally { if (w && list[i] === w) list[i] = fn; depth = 0; post = false; }
       };
       render = function (...a) {
@@ -99,7 +102,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
         return r;
       };
       if (has) click27564.off = true;
-      let n = 0; while (n++ < 260 && !s.dead) __H.run(1, .6);
+      let n = 0; while (n++ < steps1 && !s.dead) __H.run(1, act);
       if (has) click27564.off = false;
       render = rd; choose = ch;
       // Со сведением: экран после клика = новая отрисовка.
@@ -122,17 +125,28 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
           }
         }
       };
-      n = 0; while (n++ < 120 && !s.dead) __H.run(1, .6);
-      choose = ch; Math.random = R;
-      out.age = s.age;
+      n = 0; while (n++ < steps2 && !s.dead) __H.run(1, act);
+      choose = ch; Math.random = R; if (ow) openWin303 = ow;
+      out.age = s.age; out.mode = s.housing?.mode;
       return out;
-    }, has);
-    note(`кликов ${res.clicks} (с проверкой экрана ${res.onClicks}), отрисовок после варианта: первых ${res.first}, следующих ${res.later}, возраст ${res.age}`);
-    check(res.clicks >= 30 && res.later >= 30, '1. харнесс прошёл клики по окнам', res);
-    check(res.rnd === 0, '1. отрисовки клика после первой не тратят случайных чисел', res);
-    check(!res.changed.length, '1. и не меняют состояние', res.changed);
-    check(res.onClicks >= 10 && !res.stale.length, '1. со сведением экран после клика — то же, что новая отрисовка', res.stale);
-    check(has && res.memo >= 10 && !res.memoBad.length, '1. отрисовка с пропуском повторных ensurePortraits33 — тот же экран и то же состояние, что без него', res.memoBad);
+    }, [has, act, steps1, steps2]);
+    note(`${label}: кликов ${res.clicks} (с проверкой экрана ${res.onClicks}), отрисовок после варианта: первых ${res.first}, следующих ${res.later}, возраст ${res.age}, жильё ${res.mode}; окон 303 ${res.win303} (кликов ${res.click303}) ${JSON.stringify(res.types303)}`);
+    check(res.clicks >= 30 && res.later >= 30, `1. харнесс прошёл клики по окнам · ${label}`, res);
+    check(res.rnd === 0, `1. отрисовки клика после первой не тратят случайных чисел · ${label}`, res);
+    check(!res.changed.length, `1. и не меняют состояние · ${label}`, res.changed);
+    check(res.onClicks >= 10 && !res.stale.length, `1. со сведением экран после клика — то же, что новая отрисовка · ${label}`, res.stale);
+    check(has && res.memo >= 10 && !res.memoBad.length, `1. отрисовка с пропуском повторных ensurePortraits33 — тот же экран и то же состояние, что без него · ${label}`, res.memoBad);
+    return res;
+  }
+  const r1 = await premise(pg, 'герой до 30', .6, 260, 120);
+  // Герой 18–28 у родителей (Италия, мало действий — чаще живёт дома): приходят окна 303 «Жизнь у родителей».
+  {
+    const p2 = await page(browser, { seed: 30364, country: 'it', age: '18', gender: 'm' });
+    await p2.pg.evaluate(() => { let n = 0; while (s.age < 24 && !s.dead && n++ < 3000) __H.run(1, .05); __H.texts = []; __H.actions = []; });
+    const r2 = await premise(p2.pg, 'у родителей 24+', .08, 160, 90);
+    check(!has || r2.click303 >= 1, '1. окна 303 пришли и на них ответили кликом (с проверкой сведения)', { win: r2.win303, click: r2.click303, mode: r2.mode, age: r2.age });
+    check(!p2.errors.length, '1. у родителей: ошибок на странице нет', p2.errors.slice(0, 5));
+    await p2.ctx.close();
   }
 
   // 2. Клик: настоящих отрисовок (capturePanels — одна на отрисовку) 2 вместо 4; время — против той же страницы без сведения.

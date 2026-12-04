@@ -69,7 +69,7 @@ async function helpers(pg) {
     // Часы в реальном времени (clock.js: pulse раз в 250 мс) выключены: месяцы идут только по проверке. Иначе там, где
     // проверка оставляет время идущим, между шагами сами проходят месяцы и жизнь расходится от прогона к прогону.
     pulse = function () {};
-    window.__G = () => typeof gate277 === 'function' ? gate277() : { held: [], st: {}, last: {}, hide: {}, imp: [] };
+    window.__G =() => typeof gate277 === 'function' ? gate277() : { held: [], st: {}, last: {}, hide: {}, imp: [] };
     // Внутри месяца — свои события: __inj — функции, которые месяц вызовет (как источник события).
     window.__inj = [];
     if (!window.__injOn) { window.__injOn = 1; const b = autonomousMonth; autonomousMonth = function (...a) { const r = b.apply(this, a); for (const f of window.__inj.splice(0)) f(); return r; }; }
@@ -101,11 +101,11 @@ async function helpers(pg) {
       out.must = __month([() => s.pending.push({ type: 'child', id: kid.id })]).map(q => q.type);
       // Ответ без места: откладывается и приходит не позже чем через 2 месяца, даже без места.
       __room(0); const offer = { type: 'offer', job: { title: 'Тест', salary: 1000, tenure: 0 }, mark277: 'a' };
-      out.ans0 = __month([() => s.pending.push(offer)]).length; out.ansHeld = __G().held.some(h => h.q === offer || h.q?.mark277 === 'a');
-      __G().w = 0; out.ans1 = __month().length; __G().w = 0; const got = __month(); out.ans2 = got.some(q => q.mark277 === 'a'); out.ansSame = got.find(q => q.mark277 === 'a')?.job?.title === 'Тест';
+      out.ans0 = __month([() => s.pending.push(offer)], true).length; /* 303: окна самой жизни (герой 30 лет у родителей) — вне счёта */ out.ansHeld = __G().held.some(h => h.q === offer || h.q?.mark277 === 'a');
+      __G().w = 0; out.ans1 = __month([], true).length; __G().w = 0; const got = __month(); out.ans2 = got.some(q => q.mark277 === 'a'); out.ansSame = got.find(q => q.mark277 === 'a')?.job?.title === 'Тест';
       // Важное без места: целиком в отложенные (те же поля), возвращается, когда место есть.
       __room(0); const rom = { type: 'zzImportant277', id: p.id, extra: { a: 1 } };
-      out.imp0 = __month([() => s.pending.push(rom)]).length;
+      out.imp0 = __month([() => s.pending.push(rom)], true).length;
       const h = __G().held.find(h => h.q.type === 'zzImportant277'); out.impSame = !!h && JSON.stringify(h.q) === JSON.stringify(rom);
       __room(2); const back = __month(); out.impBack = back.some(q => q.type === 'zzImportant277' && q.extra?.a === 1);
       // Не дождалось 3 месяца — тихо пропадает: ни окна, ни записи.
