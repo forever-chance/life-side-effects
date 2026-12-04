@@ -76,7 +76,7 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
       try { activateHome(); } catch (e) {}
       Object.assign(s.housing, { mode: 'parents', occupant: ps[0]?.id || null, city: residenceCity(), active: true, propertyId: null });
       s.school ??= { type: 'public', grades: 70, country: s.country }; s.school.grades = 70;
-      delete s.child298; st298(); s.child298.since = s.clock.ticks - 3;
+      delete s.child298; delete s.clubs19; st298(); s.child298.since = s.clock.ticks - 3;
       if (s.director277) s.director277.y = null;
       return { ps: ps.map(p => p.id), sibs: sb.map(p => p.id), fr: fr?.id, g: g?.id };
     };
@@ -145,7 +145,8 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
           row.low2 = pov298().step;
           __kid({ age: 10, inc: [.3, null], sibs: [6, 8] }); for (const p of s.people) { p.country = cc; p.city18 = residenceCity(); }
           row.low1k3 = pov298().step;
-          const P = parents17()[0]; P.privateCash = pov298().need * 13; row.buffer = pov298().step; P.privateCash = pov298().need * 37; row.deep = pov298().step;
+          const P = parents17()[0]; P.privateCash = pov298().need * 13; row.buffer = pov298().step; P.privateCash = pov298().need * 37; row.deep = pov298().step; P.privateCash = 0;
+          __kid({ age: 10, inc: [0, null], sibs: [] }); for (const p of s.people) { p.country = cc; p.city18 = residenceCity(); } parents17()[0].privateCash = pov298().need * 61; row.rich = pov298().step;
           __kid({ age: 10, inc: [.65, .65], sibs: [6, 8] }); for (const p of s.people) { p.country = cc; p.city18 = residenceCity(); }
           row.mid = pov298().step;
           __kid({ age: 10, inc: [0, null], sibs: [] }); for (const p of s.people) { p.country = cc; p.city18 = residenceCity(); }
@@ -159,7 +160,7 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
       ck(() => ['nl', 'ru', 'us', 'in', 'br'].every(cc => r1[cc].mid === 0), '1. две средние зарплаты — не бедность, во всех пяти странах', r1);
       ck(() => ['ru', 'in', 'br'].every(cc => r1[cc].low1k3 >= 2 && r1[cc].none === 3), '1. ru, in, br: одна низкая зарплата и трое детей — «тяжело» и ниже; без дохода — «очень тяжело»', r1);
       ck(() => r1.nl.none <= 1 && r1.nl.low1k3 <= 1 && r1.nl.low1k3 >= 1, '1. nl: пол страны (социальная помощь 283) — не ниже «туго»', r1.nl);
-      ck(() => ['nl', 'ru', 'us', 'in', 'br'].every(cc => r1[cc].buffer === (r1[cc].low1k3 === 1 ? 0 : r1[cc].low1k3) && r1[cc].deep === Math.max(0, r1[cc].low1k3 - 1)), '1. запас родителей: от 12 месяцев нужд «туго» не чувствуется, от 36 — «тяжело» и ниже на ступень легче', r1);
+      ck(() => ['nl', 'ru', 'us', 'in', 'br'].every(cc => r1[cc].buffer <= r1[cc].low1k3 && (r1[cc].low1k3 !== 1 || r1[cc].buffer === 0) && r1[cc].deep < Math.max(1, r1[cc].low1k3) && r1[cc].rich === 0), '1. запас родителей проедается (к доходу — запас / 36): 13 месяцев — «туго» не чувствуется, 37 — ступень легче, без дохода и с запасом 61 месяц — не бедность', r1);
 
       // ---------- 2. Окна героя-ребёнка ----------
       const r2 = await ev(pg, () => {
@@ -179,7 +180,8 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
             __close();
           }
         };
-        const low = () => __kid({ age: 12, inc: [.3, null], sibs: [7, 9, 15] });
+        const keepAssist = {}; for (const k of Object.keys(pensionTable283)) { keepAssist[k] = pensionTable283[k].assist; pensionTable283[k].assist = 0; }
+        const low = () => __kid({ age: 12, inc: [.05, null], sibs: [7, 9, 15] });
         one('nl', low, ['pv-01', 'pv-04', 'pv-04b', 'pv-05', 'pv-08', 'pv-09', 'pv-11', 'pv-12', 'pv-13', 'pv-14', 'pv-15', 'pv-18', 'pv-20', 'pv-21']);
         one('ru', low, ['pv-02', 'pv-03', 'pv-11', 'pv-15', 'pv-21']);
         one('in', low, ['pv-02', 'pv-11', 'pv-21']);
@@ -192,10 +194,11 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
         const w = __open({ type: 'pov298', kind: 'pv-09', t: s.clock.ticks });
         out.gray = { gran: __info('Попросить у бабушки'), earn: __info('Попробовать заработать'), teacher: __info('Сказать правду учителю') };
         // Россия: учитель не поможет (нет школьных фондов).
-        s.country = 'ru'; s.housing.country = 'ru'; __kid({ age: 13, inc: [.3, null] }); for (const p of s.people) { p.country = 'ru'; p.city18 = residenceCity(); }
+        s.country = 'ru'; s.housing.country = 'ru'; __kid({ age: 13, inc: [0, null] }); for (const p of s.people) { p.country = 'ru'; p.city18 = residenceCity(); }
         __open({ type: 'pov298', kind: 'pv-09', t: s.clock.ticks }); out.grayRu = __info('Сказать правду учителю');
         __open({ type: 'pov298', kind: 'pv-21', t: s.clock.ticks }); out.parcel = $('#modal h2')?.textContent;
         __close(); s.country = 'nl'; s.housing.country = 'nl';
+        for (const k of Object.keys(keepAssist)) pensionTable283[k].assist = keepAssist[k];
         return out;
       });
       note('2. ' + Object.entries(r2.seen || {}).slice(0, 6).map(([k, v]) => k + ' — ' + v).join('; '));
@@ -224,10 +227,10 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
         const paid = [];
         const keep = creditGig298;
         creditGig298 = function () { const c0 = s.cash; keep(); paid.push(s.cash - c0); };
-        const rec = [], keepLog = log;
+        const rec = [], keepLog = log, keepSk = sketchOpen277; sketchOpen277 = () => true;
         log = function (t, ...r) { if (['Свои клиенты', 'Первые деньги'].includes(t)) rec.push(t + ':' + (s.clock.ticks - g.t0)); return keepLog.call(this, t, ...r); };
         for (let k = 1; k <= 13; k++) { const before = paid.length; __month(); if (paid.length === before) paid.push(0); }
-        creditGig298 = keep; log = keepLog;
+        creditGig298 = keep; log = keepLog; sketchOpen277 = keepSk;
         out.line = line.map(v => Math.round(v * 100) / 100); out.paid = paid.map(v => Math.round(v * 100) / 100);
         out.rec = rec;
         out.nan = __nan();
@@ -289,6 +292,7 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
         s.debts.push({ id: 'bill298', type: 'bill32', billKind32: 'utility', creditor32: 'Электросеть', country: s.country, balance: c().cost * .02, principal: c().cost * .02, paid: 0, rate: 0, missed: 1, started: s.clock.ticks - 2 });
         out.bill = !!overdueBill298();
         const pid = { 'pvp-02': ks[0], 'pvp-03': ks[1], 'pvp-04': ks[1], 'pvp-05': ks[2], 'bgp-01': ks[0], 'bgp-02': ks[2], 'bgp-03': ks[0], 'bgp-05': ks[2] };
+        s.job = { title: 'Работа', salary: c().wage * .15, tenure: 0, professionId: null };
         for (const id of ['pvp-01', 'pvp-02', 'pvp-03', 'pvp-04', 'pvp-05', 'pvp-06', 'bgp-01', 'bgp-02', 'bgp-03', 'bgp-04', 'bgp-05']) {
           const type = ['pvp-01', 'pvp-06'].includes(id) ? 'money298' : id.startsWith('bgp') ? 'bigp298' : 'povp298';
           const w = __open({ type, kind: id, personId: pid[id], t: s.clock.ticks });
@@ -299,17 +303,17 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
           if (window.__err298) { out.err.push(window.__err298); window.__err298 = null; }
         }
         __open({ type: 'money298', kind: 'pvp-01', t: s.clock.ticks });
-        out.pvp01 = { work: __info('Взять подработку'), help: __info('Обратиться за помощью') };
+        out.pvp01 = { work: __info('Взять подработку'), help: __info('Обратиться за помощью'), step: povp298().step };
         const cash0 = s.cash; __click('Обратиться за помощью'); out.help = s.cash - cash0; out.helpLog = __last(1)[0];
         __open({ type: 'money298', kind: 'pvp-01', t: s.clock.ticks }); out.helpAgain = __info('Обратиться за помощью');
         __open({ type: 'bigp298', kind: 'bgp-04', t: s.clock.ticks }); out.bgp04 = __labels();
-        __close();
+        __close(); s.job = null;
         s.debts = s.debts.filter(d => d.id !== 'bill298');
         return out;
       });
       note('6. ' + JSON.stringify(r6.seen).slice(0, 500));
-      ck(() => r6.c && r6.step >= 2 && r6.big && r6.bill && !r6.bad.length && !r6.err.length, '6. герой-родитель в us без работы, трое детей: «тяжело», все окна стороны родителя открываются', r6);
-      ck(() => r6.pvp01.work.d && /Нужна работа/.test(r6.pvp01.work.h) && r6.help > 0 && /^Помощь семье \|/.test(r6.helpLog) && r6.helpAgain.d, '6. «До зарплаты»: подработка серая без работы, «Обратиться за помощью» — разово деньги и запись, второй раз за год — серая', r6.pvp01);
+      ck(() => r6.c && r6.step >= 2 && r6.big && r6.bill && !r6.bad.length && !r6.err.length, '6. герой-родитель в us с маленькой зарплатой, трое детей: «тяжело», все окна стороны родителя открываются', r6);
+      ck(() => !r6.pvp01.work.d && r6.help > 0 && /^Помощь семье \|/.test(r6.helpLog) && r6.helpAgain.d, '6. «До зарплаты» (работающему): «Взять подработку» — дополнительный проект, «Обратиться за помощью» — разово деньги и запись, второй раз за год — серая', r6.pvp01);
       ck(() => r6.bgp04.length === 4 && /^(Старшему|Старшей): (ему|ей) нужнее$/.test(r6.bgp04[0]) && r6.bgp04[3] === 'Оставить до зарплаты', '6. «Кому в этот раз»: подписи по полу детей', r6.bgp04);
 
       // ---------- 7. След: привычка беречь ----------
@@ -353,7 +357,8 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
         __close(); s.country = 'nl'; s.housing.country = 'nl';
         const ks = __parent({ age: 44, kids: [12], cash: 1e5 }); const out = {};
         const kid = living(ks[0]);
-        s.child298.pm = { 1: 30, 2: 40, 3: 10 };
+        const other = __person('Ребенок', 60, 15, 'f'); other.birth49 = { method: 'birth', parents: ['player'] };
+        s.child298.pm = { 1: 300, 2: 300, 3: 300 }; s.child298.pmk = { [kid.id]: { 1: 30, 2: 40, 3: 10 }, [other.id]: { 1: 0, 2: 0, 3: 100 } };
         s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
         try { estateObserve58(); } catch (e) {}
         save(); if (typeof flushSave264 === 'function') flushSave264();
@@ -362,7 +367,98 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
         out.tr = s.child298?.tr; out.gig = s.child298?.gig; out.age = s.age;
         return out;
       });
-      ck(() => r8b.ok && r8b.tr && r8b.tr[3] === 10 && r8b.tr[2] === 40 && r8b.tr[1] === 22 && r8b.gig === null, '8. продолжение 274 за ребёнка 12 лет: след детства — месяцы бедности стороны родителя (не больше 72 с 6 лет)', r8b);
+      ck(() => r8b.ok && r8b.tr && r8b.tr[3] === 10 && r8b.tr[2] === 40 && r8b.tr[1] === 22 && r8b.gig === null, '8. продолжение 274 за ребёнка 12 лет: след детства — его месяцы бедности дома (pmk по id, не общий счётчик семьи; не больше 72 с 6 лет)', r8b);
+
+      // ---------- 12. По проверке 298 ----------
+      const r12 = await ev(pg, () => {
+        const out = {}, H = h298, keepAsk = child298Cfg.ask, keepHelp = child298Cfg.schoolHelp;
+        s.country = 'nl'; s.housing.country = 'nl';
+        const assist = pensionTable283.nl.assist; pensionTable283.nl.assist = 0;
+        try {
+          // 1. Отказ, «Не в этот раз» и крестик — повторная запись в том же году без родителей и без нового окна.
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          joinClub19(sport298); out.w1 = $('#modal h2')?.textContent; __click('Сказать, что передумали'); __close();
+          joinClub19(sport298); out.again = { open: $('#modal').open, member: clubMember298(sport298) }; __close();
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          joinClub19(sport298); __close(); // закрыли без ответа
+          joinClub19(sport298); out.cross = { open: $('#modal').open, member: clubMember298(sport298) }; __close();
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          child298Cfg.ask = { 1: 1, 2: 1, 3: 1 };
+          joinClub19(sport298); __click('Попросить ещё раз'); if ($('#modal').open) __close();
+          out.yes = clubMember298(sport298);
+          child298Cfg.ask = keepAsk;
+          // 9. Фонд — к записи; возвращение в тот же кружок — фонд платит; запись не состоялась — фонда нет.
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          child298Cfg.schoolHelp = 1;
+          joinClub19(sport298); __click('Спросить учителя, нет ли помощи'); __close();
+          const m = s.clubs19.memberships.find(x => x.type === sport298); out.fundMid = s.child298.fund[sport298]?.mid === m?.id;
+          m.status = 'left'; joinClub19(sport298); __close();
+          const P = minorExpenseAdults137()[0], b0 = P.privateCash; s.clock.ticks++; const paid = fundClubs298(); s.clock.ticks--; out.rejoin = { active: m.status === 'active', funded: paid.length === 1 }; P.privateCash = b0;
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          const keepJ = B298.joinClub19; B298.joinClub19 = function () {}; // запись отложилась и не состоялась
+          joinClub19(sport298); __click('Спросить учителя, нет ли помощи'); __close();
+          B298.joinClub19 = keepJ;
+          out.noJoin = { log: __last(1)[0], fund: JSON.stringify(s.child298.fund[sport298] || null) };
+          s.child298.mt = null; s.clock.ticks += 2; month298(); s.clock.ticks -= 2;
+          out.noJoin.after = !!s.child298.fund[sport298];
+          child298Cfg.schoolHelp = keepHelp;
+          // 3. Общежитие и уход из дома 289 — не дома.
+          __kid({ age: 16, inc: [.12, null] });
+          s.housing.mode = 'rent'; out.dorm = !!kc298(); s.housing.mode = 'parents';
+          s.child289 = { run: { done: false, active: true } }; out.run = !!kc298(); s.child289.run.done = true; out.back = !!kc298(); delete s.child289;
+          // 10a, 10c. С работой с 16 лет — одна «Подработка»; при идущей подработке мысли «Записаться» нет.
+          __kid({ age: 16, inc: [.12, null] });
+          startGig298('leaflets'); s.child298.gig.t0 -= 1; out.gigNoJob = at27514(1, () => lines27514().inc.map(l => l.id));
+          const th = thoughtCands298().find(x => x.key === 'pov298:mt-02');
+          out.mt02 = th ? acts298({ ...th.make(), src: th.src, key: th.key }).length : 'нет мысли';
+          s.job = { title: 'Курьер', salary: c().wage * .3, tenure: 0 };
+          out.gigJob = { ids: at27514(1, () => lines27514().inc.map(l => l.id)), opts: gigOptions298().length };
+          s.job = null;
+          // 10b. Подсказка срока у пса соседки — как решит startGig298.
+          const t0 = s.clock.ticks; out.dogHint = gigMonths298('dog'); startGig298('dog'); out.dogExt = s.child298.gig.ext;
+          // 5. «Финансы» ребёнка: подработка своей строкой, не «пособие».
+          __close(); financeMenu(); out.fin = $('#modal').innerText; __close();
+          // 10d. «Уроки в шуме» при трёх детях — «трое».
+          __kid({ age: 10, inc: [.65, .65], sibs: [7, 12] });
+          out.bg04 = __open({ type: 'big298', kind: 'bg-04', t: s.clock.ticks }).text; __close();
+          // 8. Запись не попала в «Историю» — метка не ставится.
+          __kid({ age: 10, inc: [.12, null], sibs: [7, 8] });
+          const keepLog = log; log = function () {};
+          try { firstMoney298(); s.child298.refuse = 3; s.child298.mt = null; s.clock.ticks++; month298(); s.clock.ticks--; } finally { log = keepLog; }
+          out.marks = { first: s.child298.first ?? null, r19: s.child298.r19 ?? null };
+          firstMoney298(); out.marks.firstAfter = s.child298.first != null;
+        } finally { pensionTable283.nl.assist = assist; child298Cfg.ask = keepAsk; child298Cfg.schoolHelp = keepHelp; }
+        // 2, 4. Сторона родителя: школа помогла — деньги только при состоявшейся записи; устаревшие окна не приходят.
+        s.country = 'us'; s.housing.country = 'us';
+        const ks = __parent({ age: 36, kids: [8, 11, 14], job: false, cash: 50 });
+        const step = povp298().step;
+        window.h298 = h298; h298 = () => 0;
+        const keepE = enrollChildClub61; enrollChildClub61 = function () { return false; };
+        try {
+          __open({ type: 'povp298', kind: 'pvp-02', personId: ks[0], t: s.clock.ticks });
+          const c0 = s.cash; __click('Попросить школу о помощи'); out.schoolNo = s.cash - c0;
+        } finally { enrollChildClub61 = keepE; }
+        try {
+          __open({ type: 'povp298', kind: 'pvp-02', personId: ks[1], t: s.clock.ticks });
+          const c0 = s.cash; __click('Попросить школу о помощи'); out.schoolYes = s.cash - c0;
+        } finally { h298 = H; }
+        out.pvp06 = __open({ type: 'money298', kind: 'pvp-06', t: s.clock.ticks }).open;
+        out.pvp01 = __open({ type: 'money298', kind: 'pvp-01', t: s.clock.ticks }).open; // работы нет — «До зарплаты» не приходит
+        const keepP = povp298; povp298 = () => ({ step: 0 });
+        try { out.pvp03 = __open({ type: 'povp298', kind: 'pvp-03', personId: ks[1], t: s.clock.ticks }).open; out.stepRich = povp298().step; } finally { povp298 = keepP; }
+        out.step = step;
+        __close();
+        return out;
+      });
+      ck(() => r12.w1 === 'Взнос до пятницы' && !r12.again.open && !r12.again.member && !r12.cross.open && !r12.cross.member && r12.yes, '12.1 «Взнос до пятницы»: после отказа и после крестика повторная запись в том же году — без окна и без взноса родителей; «Попросить ещё раз» с успехом — секция', r12);
+      ck(() => r12.schoolNo === 0 && r12.schoolYes > 0, '12.2 pvp-02 «Попросить школу о помощи»: деньги — только при состоявшейся записи', { no: r12.schoolNo, yes: r12.schoolYes });
+      ck(() => !r12.dorm && !r12.run && r12.back, '12.3 общежитие и уход из дома 289 — не «живёт с родителями»', r12);
+      ck(() => r12.step >= 2 && r12.pvp06 === false && r12.stepRich === 0 && r12.pvp01 === false && r12.pvp03 === false, '12.4 окна, устаревшие к показу (нет счёта, ступень упала), не приходят', { step: r12.step, pvp06: r12.pvp06, rich: r12.stepRich, pvp01: r12.pvp01, pvp03: r12.pvp03 });
+      ck(() => /Подработка/.test(r12.fin) && /выгул собак/.test(r12.fin) && !/пособие/.test(r12.fin), '12.5 «Финансы» ребёнка: подработка своей строкой, не «пособие»', r12.fin.slice(0, 500));
+      ck(() => r12.fundMid && r12.rejoin.active && r12.rejoin.funded && r12.noJoin.fund !== 'null' && !/^Школа помогла/.test(r12.noJoin.log) && r12.noJoin.after === false, '12.9 фонд — к записи; возвращение в тот же кружок — фонд платит; запись не состоялась — без «Школа помогла», фонд уходит', r12);
+      ck(() => JSON.stringify(r12.gigNoJob) === '["gig298"]' && JSON.stringify(r12.gigJob.ids) === '["own"]' && r12.gigJob.opts === 0 && r12.mt02 === 0, '12.10 с работой с 16 лет — одна строка «Подработка»; при идущей подработке «Записаться» не предлагается', r12);
+      ck(() => (r12.dogExt ? /свои клиенты/.test(r12.dogHint) : r12.dogHint === '3 мес.') && /сидят трое\./.test(r12.bg04), '12.10 срок у пса соседки — честно; «Уроки в шуме» при трёх детях — «трое»', { h: r12.dogHint, ext: r12.dogExt, bg: r12.bg04.slice(0, 80) });
+      ck(() => r12.marks.first === null && r12.marks.r19 === null && r12.marks.firstAfter, '12.8 метки записей — только если запись попала в «Историю»', r12.marks);
     } catch (e) { check(false, 'исключение в проверках', String(e && e.stack || e)); }
     check(!errors.length, 'без ошибок страницы', errors.slice(0, 3));
     await ctx.close();

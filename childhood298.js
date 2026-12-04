@@ -68,9 +68,13 @@ function fill298(text,o={}){
   .replace(/\{T\}/g,F.T??'').replace(/\{A\}/g,F.A??'');
 }
 function rec298(id,o={},tag){
- const r=records298[id]||extra298[id];if(!Array.isArray(r))return;
+ const r=records298[id]||extra298[id];if(!Array.isArray(r))return false;
+ const before=s.log?.[0];
  log(fill298(r[0],o),fill298(r[1],o),tag||'Детство',false);
+ return !!s.log?.length&&s.log[0]!==before;
 }
+// Зарисовка: лимит режиссёра 277 закрыт — не пробуем (метку не ставим).
+function sketchOk298(){try{return typeof sketchOpen277!=='function'||sketchOpen277();}catch(e){return true;}}
 function mood298(d){if(s&&Number.isFinite(d)&&d)s.mood=clamp(s.mood+d);}
 function grades298(d){if(s?.school&&Number.isFinite(s.school.grades)&&d)s.school.grades=clamp(s.school.grades+d);}
 function health298(d){if(s&&Number.isFinite(s.health)&&d)s.health=clamp(s.health+d);}
@@ -98,7 +102,9 @@ function st298(){
 function homeParents298(){
  if(!s||s.age>=18)return [];
  const h=s.housing||{};
- if(h.mode==='host')return [];
+ // 298 по проверке: как atHome289 — живёте у родителей (не общежитие, не у бабушки) и не в уходе из дома 289.
+ if(h.mode!=='parents')return [];
+ const run=s.child289?.run;if(run&&!run.done)return [];
  const ps=(typeof parents17==='function'?parents17():[]).filter(local298);
  return ps.sort((a,b)=>(b.id===h.occupant)-(a.id===h.occupant)||(b.role==='Мать')-(a.role==='Мать'));
 }
@@ -120,6 +126,7 @@ function bigN298(cc){return bigFive298.has(cc||s.country)?5:3;}
 function pov298(){
  const ps=homeParents298();
  if(!ps.length)return {step:0,r:9,need:0,inc:0,buffer:0};
+ const save=ps.reduce((n,p)=>n+(typeof parentAvailable17==='function'?parentAvailable17(p):0),0);
  const cc=s.country,C=countries[cc]||c(),cost=fin298(C.cost),wage=fin298(C.wage),kids=sibs298().length+1,adults=ps.length>1?2:1,K=pov298Cfg;
  const need=cost/12*((adults>1?K.adult2:1)+K.kid*kids);
  const allow=(typeof childAllowance150!=='undefined'&&childAllowance150[cc])||0;
@@ -127,14 +134,13 @@ function pov298(){
  const assist=(typeof pensionTable283!=='undefined'&&pensionTable283[cc]?.assist)||0;
  const floor=cost/12*assist*(adults+K.kidAssist*kids)+cost/12*allow*kids;
  inc=Math.max(inc,floor);
+ // Ступень — по доходу (тексты: «доход семьи ниже порога страны»); запас родители проедают: к доходу — запас / drawdown
+ // в месяц. От buffer месяцев нужд «туго» не чувствуется, от rich — бедности нет.
+ const buffer=need>0?save/need:0;
+ inc+=save/K.drawdown;
  const r=need>0?inc/need:9;
  let step=r>=K.r[0]?0:r>=K.r[1]?1:r>=K.r[2]?2:3;
- const buffer=need>0?ps.reduce((n,p)=>n+(typeof parentAvailable17==='function'?parentAvailable17(p):0),0)/need:0;
- // Ступень — по доходу (тексты: «доход семьи ниже порога страны»). Запас только смягчает: от buffer месяцев нужд «туго»
- // не чувствуется; от bufferDeep — «тяжело» и «очень тяжело» на ступень легче (деньги родителей в игре копятся без
- // расходов на детей — от них ступень не обнуляется).
- if(step===1&&buffer>=K.buffer)step=0;
- else if(step>=2&&buffer>=K.bufferDeep)step--;
+ if(step===1&&buffer>=K.buffer||buffer>=K.rich)step=0;
  return {step,r,need,inc,buffer,kids,adults};
 }
 // Сторона героя-родителя: остаток ближайшего месяца по строкам «Финансов» (без образа жизни) и долгам по графику.
@@ -170,12 +176,12 @@ function gigEnd298(g){return g.t0+g.m+(g.ext?child298Cfg.gig.dogs.m:0);}
 function gigKind298(g,t){return g.ext&&t>g.t0+g.m?'dogs':g.kind;}
 function gigAmt298(t=tick298()){
  const g=gig298();
- if(!g||!s||s.dead||s.age>=18||g.cc!==s.country||g.stop!=null&&t>g.stop)return 0;
+ if(!g||!s||s.dead||s.age>=18||s.job||g.cc!==s.country||g.stop!=null&&t>g.stop)return 0;
  if(t<=g.t0||t>gigEnd298(g))return 0;
  const k=child298Cfg.gig[gigKind298(g,t)]?.k||0;
  return cost298()/12*k*(g.share||1);
 }
-function gigActive298(){const g=gig298(),t=tick298();return !!g&&g.cc===s.country&&s.age<18&&(g.stop==null||g.stop>t)&&t<gigEnd298(g);}
+function gigActive298(){const g=gig298(),t=tick298();return !!g&&g.cc===s.country&&s.age<18&&!s.job&&(g.stop==null||g.stop>t)&&t<gigEnd298(g);}
 function startGig298(kind,share=1,with_=null){
  const st=st298(),t=tick298(),C=child298Cfg.gig[kind];if(!C)return false;
  st.gig={kind,t0:t,m:C.m,share,cc:s.country,ext:kind==='dog'&&h298('dogs|'+t)<child298Cfg.dogsChance,with:with_?.id||null,paid:null,months:0};
@@ -183,7 +189,7 @@ function startGig298(kind,share=1,with_=null){
  return true;
 }
 function evening298(){return cost298()*child298Cfg.evening;}
-function firstMoney298(){const st=st298();if(st.first)return;st.first=tick298();rec298('pv-06');}
+function firstMoney298(){const st=st298();if(st.first)return;if(rec298('pv-06'))st.first=tick298();}
 function earn298(amount){if(amount>0){s.cash+=amount;}firstMoney298();}
 // Деньги героя-ребёнка — в деньги родителя (его валюта).
 function giveParent298(P,amount){
@@ -215,6 +221,7 @@ function oddJob298(t=tick298()){
 }
 function gigOptions298(){
  const out=[],cc=s.country,age=s.age;
+ if(s.job)return out; // 298 по проверке: с работой с 16 лет — одна «Подработка», своя
  if(age>=9&&deposit298Has(cc))out.push('bottles');
  if(age>=9&&scrap298.has(cc))out.push('paper');
  if(age>=12&&odd298.has(cc))out.push(oddJob298());
@@ -223,6 +230,12 @@ function gigOptions298(){
 }
 // Залог за тару: в us, ca, au — у части семей (штат, провинция), по зерну жизни.
 function deposit298Has(cc){const p=deposit298[cc]||0;return p>=1||p>0&&h298('deposit|'+cc+'|'+(s.birthYear??0))<p;}
+// Сколько месяцев — как решит startGig298 на этом тике (у пса соседки — с «своими клиентами» после него).
+function gigMonths298(k){
+ const C=child298Cfg.gig[k],t=tick298();
+ if(k==='dog'&&h298('dogs|'+t)<child298Cfg.dogsChance)return C.m+' мес., потом ещё '+child298Cfg.gig.dogs.m+' мес. — свои клиенты';
+ return C.m+' мес.';
+}
 function bestGig298(){const o=gigOptions298();return o.find(k=>k!=='dog')||o[0]||null;}
 function gigWhy298(){
  if(!s||s.dead)return 'Недоступно';
@@ -246,7 +259,7 @@ function gigMenu298(){
  const L={bottles:'Собирать бутылки и банки',paper:'Сдавать макулатуру',snow:'Убирать снег у соседей',lawn:'Стричь газоны у соседей',
   leaves:'Сгребать листья у соседей',leaflets:'Разносить листовки',carwash:'Мыть машины во дворе',papers:'Разносить газеты',dog:'Выгуливать соседскую собаку'};
  show('Подработка','Свои деньги — немного и по-своему. Учёбе достанется то, что останется.',gigOptions298().map(k=>({
-  label:L[k]||k,hint:money298(cost298()/12*child298Cfg.gig[k].k)+'/мес. · '+child298Cfg.gig[k].m+' мес.',
+  label:L[k]||k,hint:money298(cost298()/12*child298Cfg.gig[k].k)+'/мес. · '+gigMonths298(k),
   fn:()=>{startGig298(k);save();render();}})).concat([{label:'Не сейчас',fn:()=>{}}]));
 }
 
@@ -259,20 +272,34 @@ function paidClub298(type){const C=typeof clubsCatalog19!=='undefined'?clubsCata
 function freeKidClub298(K){return ['kidsBoard23','kidsBook23'].find(t=>typeof clubsCatalog19!=='undefined'&&clubsCatalog19[t]&&!(typeof clubWhy61==='function'&&clubWhy61(K,t)))||null;}
 function clubMember298(type){return (s.clubs19?.memberships||[]).some(m=>m.type===type&&m.status==='active'&&(typeof clubLocal19!=='function'||clubLocal19(m)));}
 function anyClub298(){return (s.clubs19?.memberships||[]).some(m=>m.status==='active');}
+function clubM298(type){return (s.clubs19?.memberships||[]).find(m=>m.type===type&&m.status==='active'&&(typeof clubLocal19!=='function'||clubLocal19(m)))||null;}
+// Запись прежним joinClub19. С фондом: фонд привязан к этой записи (id), в том числе к возвращению в прежний кружок;
+// запись отложилась окном «Неделя не сходится» — фонд ждёт её месяц (mid ещё нет), потом не действует.
 function join298(type,fund){
- const st=st298();
- if(fund)st.fund[type]={t:tick298()};
+ const st=st298(),t=tick298();
  calm298(()=>B298.joinClub19?.call(window,type));
- return clubMember298(type); // запись могла отложиться окном «Неделя не сходится» — тогда фонд начнёт платить с записи
+ const m=clubM298(type);
+ if(fund)st.fund[type]={t,mid:m?.id||null};
+ return !!m;
 }
+// Фонд действует: есть запись, к которой он привязан (или ждёт отложенную запись не дольше месяца).
+function fundOf298(m){
+ const f=s.child298?.fund?.[m?.type];if(!f||!m)return null;
+ if(f.mid)return f.mid===m.id?f:null;
+ return m.joined>=f.t&&m.joined<=f.t+1?f:null;
+}
+function fundValid298(type){const f=s.child298?.fund?.[type];if(!f)return false;const m=(s.clubs19?.memberships||[]).find(x=>x.type===type&&(f.mid?x.id===f.mid:x.joined>=f.t&&x.joined<=f.t+1));return !!m;}
+// Исход окна «Взнос до пятницы» по кружку: yes — родители нашли, fund — фонд, no — отказ, shown — закрыли без ответа.
+function clubOut298(type,out){const st=st298();st.clubAsk??={};st.clubAsk[type]={t:tick298(),out};}
 // Фонд платит взнос: прямо перед списанием взносов (clubCharges19) — сумму взноса тому из родителей, с кого он спишется
 // первым; взнос не списался (пауза, не участвуете) — деньги фонда не остаются у родителя.
 function fundClubs298(){
  const st=s?.child298,out=[];if(!st?.fund||s.age>=18)return out;
  const P=(typeof minorExpenseAdults137==='function'?minorExpenseAdults137():parents17())[0];if(!P)return out;
  for(const m of s.clubs19?.memberships||[]){
-  const f=st.fund[m.type];
-  if(!f||m.status!=='active'||m.lastPaid===tick298()||!(m.joined>=f.t)||typeof clubLocal19==='function'&&!clubLocal19(m))continue;
+  const f=fundOf298(m);
+  if(!f||m.status!=='active'||m.lastPaid===tick298()||typeof clubLocal19==='function'&&!clubLocal19(m))continue;
+  if(!f.mid)f.mid=m.id; // отложенная запись состоялась — фонд привязан к ней
   const fee=typeof clubFee19==='function'?fin298(clubFee19(m)):0,x=fee/fin298(fxRate86(P.country)||1);
   if(x>0){P.privateCash=fin298(P.privateCash)+x;out.push({m,P,x});}
  }
@@ -377,6 +404,7 @@ function bigParScenes298(c,st,t,step){
  return out;
 }
 function partner298(){const P=typeof currentPartner==='function'?currentPartner():null;return P&&P.cohabit&&local298(P)?P:null;}
+function kidClub298(K,type){try{return !!childState55(K).clubs?.some(m=>m.type===type&&m.status==='active');}catch(e){return false;}}
 function overdueBill298(){
  return (s.debts||[]).find(d=>d.type==='bill32'&&d.balance>.01&&d.repayment35?.status!=='active')||null;
 }
@@ -409,19 +437,20 @@ function month298(){
  else parentMonth298(st,t);
 }
 function fundMark298(st,t){
- for(const m of s.clubs19?.memberships||[]){const f=st.fund?.[m.type];if(f&&m.joined>=f.t)m.free298=true;}
- void t;
+ for(const m of s.clubs19?.memberships||[]){const f=fundOf298(m);if(f){m.free298=true;if(!f.mid)f.mid=m.id;}}
+ // Отложенная запись так и не состоялась — фонд больше не ждёт.
+ for(const [type,f] of Object.entries(st.fund||{}))if(!f.mid&&t>f.t+1&&!fundValid298(type))delete st.fund[type];
 }
 function kidMonth298(st,t){
  const g=gig298();
- if(g&&gigAmt298(t)>0){grades298(child298Cfg.grades);if(g.ext&&t===g.t0+g.m+1)rec298('pv-04c');}
+ if(g&&gigAmt298(t)>0){grades298(child298Cfg.grades);if(g.ext&&t===g.t0+g.m+1&&sketchOk298())rec298('pv-04c');}
  const c=kc298();
  if(!c){st.hard=0;return;}
  if(c.step>=1){st.tr[c.step]=(st.tr[c.step]||0)+1;}
  st.hard=c.step>=2?(st.hard||0)+1:0;
  // Записи.
- if(st.refuse>=3&&(st.r19==null||t-st.r19>=36)){st.r19=t;st.refuse=0;rec298('pv-19',{par:c.par});}
- if(st.hard>=12&&c.age>=9&&c.age<14&&st.r22==null){st.r22=t;rec298('pv-22');}
+ if(st.refuse>=3&&(st.r19==null||t-st.r19>=36)&&rec298('pv-19',{par:c.par})){st.r19=t;st.refuse=0;}
+ if(st.hard>=12&&c.age>=9&&c.age<14&&st.r22==null&&rec298('pv-22'))st.r22=t;
  if(c.big)bigRecords298(st,t,c);
  if(busy298())return;
  const f=freq298();
@@ -437,11 +466,11 @@ function kidMonth298(st,t){
 function bigRecords298(st,t,c){
  const sk=child298Cfg.sketch*(bigFive298.has(c.cc)?1.5:1);
  // Вы — старший / средний / младший: один раз за детство, 8–13 лет.
- if(st.role==null&&c.age>=8&&c.age<=13&&h298('role|'+t)<.08){st.role=t;rec298(!c.older.length?'bg-10':!c.younger.length?'bg-12':'bg-11');}
+ if(st.role==null&&c.age>=8&&c.age<=13&&h298('role|'+t)<.08&&rec298(!c.older.length?'bg-10':!c.younger.length?'bg-12':'bg-11'))st.role=t;
  // Один торт на нескольких: именинники месяца (месяц рождения людей — из рождения в игре или по зерну).
  if(t-(st.cake??-99)>=24){
   const m=s.clock.month,n=1*((s.birthMonth??0)===m)+c.sibs.filter(p=>bm298(p)===m).length;
-  if(n>=2&&h298('cake|'+t)<sk*2){st.cake=t;const w=extra298.cake[Math.min(4,n)];rec298('bg-09',{X:w[0],W:w[1],Y:w[2]});}
+  if(n>=2&&h298('cake|'+t)<sk*2&&sketchOk298()){const w=extra298.cake[Math.min(4,n)];if(rec298('bg-09',{X:w[0],W:w[1],Y:w[2]}))st.cake=t;}
  }
 }
 function bm298(p){
@@ -454,16 +483,16 @@ function parentMonth298(st,t){
  if(!c){st.lastStep298=0;return;}
  const pv=povp298(),step=pv.step||0;
  st.lastStep298=step;
- if(step>=1)st.pm[step]=(st.pm[step]||0)+1;
+ if(step>=1){st.pm[step]=(st.pm[step]||0)+1;st.pmk??={};for(const k of c.kids)if(k.age>=6){const x=st.pmk[k.id]??={1:0,2:0,3:0};x[step]=(x[step]||0)+1;}}
  // «Эта зима»: тяжело в двух зимних месяцах из трёх — запись в первый месяц весны.
  const south=south298.has(s.country),m=s.clock.month,winter=south?[5,6,7]:[11,0,1],spring=south?8:2;
  if(winter.includes(m)){const y=south?s.year:(m===11?s.year+1:s.year);if(st.win?.y!==y)st.win={y,n:0};if(step>=2)st.win.n++;}
- if(m===spring&&st.win&&st.win.n>=2&&st.win.done!==st.win.y){st.win.done=st.win.y;const k=pick298(c.school,'winter|'+t)||c.eldest;rec298('pvp-07',{p:k},'Семья');}
+ if(m===spring&&st.win&&st.win.n>=2&&st.win.done!==st.win.y){const k=pick298(c.school,'winter|'+t)||c.eldest;if(rec298('pvp-07',{p:k},'Семья'))st.win.done=st.win.y;}
  if(c.big){
   const sk=child298Cfg.sketch*(bigFive298.has(c.cc)?1.5:1)*.12;
   const n=c.kids.length+1+(partner298()?1:0);
-  if(t-(st.quiet??-99)>=12&&h298('quiet|'+t)<sk){st.quiet=t;rec298('bgp-07',{X:extra298.breath[Math.min(10,n)]},'Семья');}
-  else if(step<=1&&t-(st.tickets??-99)>=24&&h298('tickets|'+t)<sk){st.tickets=t;rec298('bgp-06',{X:extra298.table[Math.min(8,n)]||String(n)},'Семья');}
+  if(t-(st.quiet??-99)>=12&&h298('quiet|'+t)<sk&&sketchOk298()){if(rec298('bgp-07',{X:extra298.breath[Math.min(10,n)]},'Семья'))st.quiet=t;}
+  else if(step<=1&&t-(st.tickets??-99)>=24&&h298('tickets|'+t)<sk&&sketchOk298()){if(rec298('bgp-06',{X:extra298.table[Math.min(8,n)]||String(n)},'Семья'))st.tickets=t;}
  }
  if(busy298())return;
  const f=freq298();
@@ -489,9 +518,24 @@ function opt298(row,o,fn,extra={}){
  const dis=!!extra.disabled;
  return {label:fill298(extra.label??l,o),hint:dis?fill298(extra.why??why??'',o)||undefined:(fill298(extra.hint??h,o)||undefined),disabled:dis,fn};
 }
+// Минимальная ступень сцены (бедность) — проверяется и при показе: окно, отложенное шлюзом, могло устареть.
+const minStep298={'pv-15':2,'pv-18':2,'pv-20':2,'pv-21':3};
+function kidValid298(q,c){
+ if(q.type==='big298')return c.big&&(q.kind!=='bg-05'||c.step>=1);
+ return c.step>=(minStep298[q.kind]||1);
+}
+function parValid298(q,c,step){
+ switch(q.kind){
+  case 'pvp-01':return step>=1&&!!s.job;
+  case 'pvp-06':return step>=2&&!!overdueBill298();
+  case 'bgp-04':return step>=1&&c.big;
+ }
+ return q.type==='bigp298'?c.big:step>=1;
+}
 function winKid298(q){
  const c=kc298();if(!c)return null;
  const T=texts298[q.kind];if(!T)return null;
+ if(!kidValid298(q,c))return null;
  const N=q.personId!=null?living(q.personId):null;
  if(['pv-05','pv-12','pv-14','bg-02','bg-03','bg-07','bg-08'].includes(q.kind)&&!N)return null;
  const o={par:c.par,F:c.F,p:N,Y:years(s.age)},t=tick298(),P=c.par;
@@ -545,7 +589,7 @@ function winKid298(q){
     R(T.opts[1],()=>{if(h298('tripSchool|'+t)<child298Cfg.schoolHelp)go('school');else{rec298('tripNo');mood298(-2);}},{disabled:!help}),
     R(T.opts[2],()=>{const paid=gCash>=price?calm298(()=>payFrom298(G,price,'Поездка класса')):false;if(paid){go(G.role==='Дедушка'?'granM':'gran');rel298(G,{affection:2});}},
      {label:G?.role==='Дедушка'?extra298.granAsk:undefined,disabled:!G||gCash<price,why:!G?undefined:extra298.noMoney}),
-    R(T.opts[3],()=>{if(fin298(s.cash)>=price){s.cash-=price;go('own');}else{const k=bestGig298();if(k&&!gigActive298()){startGig298(k);}rec298('tripNo');mood298(-1);}},{disabled:s.age<12})];
+    R(T.opts[3],()=>{if(fin298(s.cash)>=price){s.cash-=price;go('own');}else{const k=bestGig298();if(k&&!gigActive298()&&!s.job){startGig298(k);}rec298('tripNo');mood298(-1);}},{disabled:s.age<12})];
    break;}
   case 'pv-11':{
    const v=tutor298.has(c.cc)&&(!uniform298.has(c.cc)||h298('school|'+c.cc+'|'+t)<.5)?'tutor':uniform298.has(c.cc)?'uniform':'fees';
@@ -599,7 +643,7 @@ function winKid298(q){
    opts=[R(T.opts[0],()=>rel298(P,{affection:2,strain:1})),R(T.opts[1],()=>mood298(-1)),R(T.opts[2],()=>{rel298(P,{affection:3});mood298(2);})];
    break;
   case 'bg-04':
-   o.X=extra298.table[Math.min(8,Math.max(4,c.kids))];
+   o.X=extra298.table[Math.min(8,Math.max(3,c.kids))];
    opts=[R(T.opts[0],done),R(T.opts[1],()=>grades298(1)),R(T.opts[2],()=>{grades298(1);health298(-1);})];
    break;
   case 'bg-05':{
@@ -633,10 +677,11 @@ function winKid298(q){
 function clubWin298(q,c,type){
  const T=texts298['pv-08'],t=tick298(),st=st298(),P=c.par,help=help298.has(c.cc);
  const o={par:P,F:c.F,X:extra298.clubs[type]||extra298.clubs.other};
- const opts=[opt298(T.opts[0],o,()=>{if(h298('ask|'+type+'|'+t)<(child298Cfg.ask[c.step]??.5))join298(type);else{rec298('clubNo');mood298(-1);st.refuse=(st.refuse||0)+1;}}),
-  opt298(T.opts[1],o,()=>{mood298(-2);st.refuse=(st.refuse||0)+1;st.noClub=tick298();}),
-  opt298(T.opts[2],o,()=>{if(h298('help|'+type+'|'+t)<child298Cfg.schoolHelp){if(join298(type,true))rec298('clubHelp');}else mood298(-1);},{disabled:!help})];
+ const opts=[opt298(T.opts[0],o,()=>{if(h298('ask|'+type+'|'+t)<(child298Cfg.ask[c.step]??.5)){clubOut298(type,'yes');join298(type);}else{clubOut298(type,'no');rec298('clubNo');mood298(-1);st.refuse=(st.refuse||0)+1;}}),
+  opt298(T.opts[1],o,()=>{clubOut298(type,'no');mood298(-2);st.refuse=(st.refuse||0)+1;st.noClub=tick298();}),
+  opt298(T.opts[2],o,()=>{if(h298('help|'+type+'|'+t)<child298Cfg.schoolHelp){clubOut298(type,'fund');if(join298(type,true))rec298('clubHelp');}else{clubOut298(type,'no');mood298(-1);}},{disabled:!help})];
  if(q)shown298(q,'lastPov');
+ clubOut298(type,'shown');
  return {title:fill298(T.title,o),text:fill298(T.text,o),opts};
 }
 function payFrom298(G,price,purpose){
@@ -647,8 +692,9 @@ function winPar298(q){
  const c=pc298();if(!c)return null;
  const T=texts298[q.kind];if(!T)return null;
  const K=q.personId!=null?living(q.personId):null;
- if(['pvp-02','pvp-03','pvp-04','pvp-05','bgp-02','bgp-03','bgp-05'].includes(q.kind)&&!K)return null;
+ if(['pvp-02','pvp-03','pvp-04','pvp-05','bgp-02','bgp-03','bgp-05'].includes(q.kind)&&(!K||!c.kids.includes(K)))return null;
  const o={p:K,Y:K?years(K.age):''},t=tick298(),st=st298(),step=povp298().step||0;
+ if(!parValid298(q,c,step))return null;
  const R=(row,fn,ex)=>opt298(row,o,fn,ex),done=()=>{};
  let title=T.title,text=T.text,opts=[];
  const kin=(typeof parents17==='function'?parents17():[]).filter(p=>p.alive);
@@ -662,12 +708,14 @@ function winPar298(q){
     R(T.opts[3],()=>{st.helpT=tick298();s.cash+=cost298()/12*(.18+.12*c.kids.length)*.5;rec298('helpFamily',{},'Семья');mood298(-1);},{disabled:!help||used,why:used?'Уже обращались в этом году':undefined})];
    break;}
   case 'pvp-02':{
-   const why=typeof clubWhy61==='function'?clubWhy61(K,sport298):'',free=freeKidClub298(K);
+   const why=typeof clubWhy61==='function'?clubWhy61(K,sport298):'',free=freeKidClub298(K),other=why&&!/^Не хватает/.test(why)?why:'';
    const fee=typeof clubsCatalog19!=='undefined'?cost298()*clubsCatalog19[sport298].fee:0,help=help298.has(c.cc);
    opts=[R(T.opts[0],()=>{calm298(()=>enrollChildClub61(K.id,sport298));mood298(-1);},{disabled:!!why||typeof enrollChildClub61!=='function',why}),
     R(T.opts[1],()=>{rel298(K,{affection:-1});st.kidStop[K.id]=tick298();}),
     R(T.opts[2],()=>{calm298(()=>enrollChildClub61(K.id,free));mood298(1);},{disabled:!free}),
-    R(T.opts[3],()=>{if(h298('school|'+K.id+'|'+t)<.5&&!why){calm298(()=>enrollChildClub61(K.id,sport298));s.cash+=fee*6;rel298(K,{affection:1});}else mood298(-1);},{disabled:!help||!!why,why:why||undefined})];
+    // Школа платит полгода взносов: деньги — на счёт перед записью (запись проверяет, хватает ли на взнос), запись не
+    // состоялась (окно «Неделя не сходится», отказ) — деньги не остаются.
+    R(T.opts[3],()=>{if(h298('school|'+K.id+'|'+t)<.5&&!other){s.cash+=fee*6;calm298(()=>enrollChildClub61(K.id,sport298));if(kidClub298(K,sport298))rel298(K,{affection:1});else s.cash-=fee*6;}else mood298(-1);},{disabled:!help||!!other,why:other||undefined})];
    break;}
   case 'pvp-03':{
    const X=deposit298Has(c.cc)?extra298.pvp03.bottles:scrap298.has(c.cc)?extra298.pvp03.paper:extra298.pvp03.other;o.X=X;
@@ -753,10 +801,13 @@ if(B298.joinClub19){
  joinClub19=function(type,...rest){
   try{
    const c=s&&!s.dead&&s.age>=6&&s.age<=15?kc298():null;
-   if(c&&c.step>=2&&paidClub298(type)&&!clubMember298(type)&&!s.child298?.fund?.[type]&&typeof clubAge23==='function'&&clubAge23(type)){
-    const st=st298(),t=tick298();
-    if(t-(st.seen['club:'+type]??-99)>=12){
-     st.seen['club:'+type]=t;
+   if(c&&c.step>=2&&paidClub298(type)&&!clubMember298(type)&&!fundValid298(type)&&typeof clubAge23==='function'&&clubAge23(type)){
+    const st=st298(),t=tick298(),a=st.clubAsk?.[type];
+    // 298 по проверке: в этом году уже спрашивали — родители нашли взнос (yes) или платит фонд (fund) — запись как
+    // обычно; отказ или окно закрыли без ответа — без нового броска: дома нет денег на взнос.
+    if(a&&t-a.t<12){
+     if(a.out!=='yes'&&a.out!=='fund')return toast(extra298.clubNoMoney);
+    }else{
      const v=clubWin298(null,c,type);
      if(v)return show298(v.title,v.text,v.opts.map(o=>({...o,fn:()=>{try{o.fn?.();}catch(e){window.__err298=String(e&&e.stack||e);console.error(e);}save();render();}})));
     }
@@ -801,6 +852,28 @@ monthlyBudget=function(...args){
  }catch(e){console.error(e);}
  return b;
 };
+
+// «Финансы» ребёнка: money2734 подписывает доход ребёнка «пособие», а 27514 детей до 18 не трогает — строка «Приходит»
+// по строкам lines27514 (подработка с работой с 16 лет и «Подработка · …»), и своя строка подработки со сроком.
+if(typeof financeBuild2734==='function'){
+ const base=financeBuild2734;
+ financeBuild2734=function(ctx,...rest){
+  const card=base.call(this,ctx,...rest);
+  try{
+   if(card&&s&&s.age<18&&typeof at27514==='function'&&Array.isArray(card.rows)){
+    const L=at27514(1,lines27514),inc=(L.inc||[]).filter(l=>l.v>=.5),r1=card.rows.find(r=>r.label==='Приходит');
+    if(r1&&inc.length){const sum=inc.reduce((n,l)=>n+l.v,0);r1.value=money298(sum)+'/мес.';r1.note=inc.map(l=>l.label.toLowerCase()).join(' · ');}
+    const gl=inc.find(l=>l.id==='gig298'),g=gig298();
+    if(gl&&g){
+     const end=gigEnd298(g),last=g.stop!=null?Math.min(end,g.stop):end,when=typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(last,monthOf273):'';
+     const i=card.rows.indexOf(r1);
+     card.rows.splice(i+1,0,{label:'Подработка',value:money298(gl.v)+'/мес.',note:extra298.gigLabel[gigKind298(g,tick298()+1)]+(when?' · до '+when:'')});
+    }
+   }
+  }catch(e){console.error(e);}
+  return card;
+ };
+}
 
 // ---------- След детства: «привычка беречь» ----------
 // y = (месяцы «туго» + 2 × «тяжело» + 3 × «очень тяжело») / 12 за детство; доля образа жизни ×(1 − per·y), не ниже 1 − max.
@@ -854,7 +927,7 @@ function acts298(cur){
   const meet=(q,label)=>{if(q&&typeof meetingsMenu53==='function')out.push({label,fn:()=>meetingsMenu53(q.id)});};
   switch(cur.sub){
    case 'mt-01':case 'mt-04':meet(p,B.talk);break;
-   case 'mt-02':{const why=gigWhy298();if(!why||gigActive298())out.push({label:B.gig,fn:()=>gigMenu298()});break;}
+   case 'mt-02':{if(!gigActive298()&&!gigWhy298())out.push({label:B.gig,fn:()=>gigMenu298()});break;}
    case 'mt-03':meet(p,fill298(B.talkT,{F:forms298(p)}));break;
    case 'mt-05':meet(p,B.self);break;
    case 'mtp-01':if(typeof financeMenu==='function')out.push({label:B.budget,fn:()=>financeMenu()});break;
@@ -922,7 +995,8 @@ function carry298(F,O,R){
  if(!F)return;
  const t=F.clock?.ticks??0;
  F.child298={v:1,since:t,seen:{},tr:{1:0,2:0,3:0},pm:{1:0,2:0,3:0},gig:null,fund:{},refuse:0,hard:0,kidStop:{},st:{win:0,gig:0}};
- const pm=O?.child298?.pm,kid=R&&(R.bio27?.parents?.includes('player')||['Ребенок','Сын','Дочь'].includes(R.role));
+ // 298 по проверке: месяцы, когда этот ребёнок жил дома (6–17), — не общий счётчик семьи.
+ const pm=R?.id!=null?O?.child298?.pmk?.[R.id]:null,kid=R&&(R.bio27?.parents?.includes('player')||['Ребенок','Сын','Дочь'].includes(R.role));
  if(pm&&kid&&Number.isFinite(R.age)){
   let cap=Math.max(0,(Math.min(18,R.age)-6)*12);
   for(const k of [3,2,1]){const n=Math.min(cap,fin298(pm[k]));F.child298.tr[k]=n;cap-=n;}
