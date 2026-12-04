@@ -33,6 +33,8 @@ run verify302_hours env INF=off node tools/verify302_hours.js
 # 275.65: противоречивые черты — и с индексом, и INF=off.
 run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js
+# 275.66: место для жизней (проживает две жизни через игру, несколько минут).
+run verify27566_space.inf node tools/verify27566_space.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

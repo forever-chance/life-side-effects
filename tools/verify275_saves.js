@@ -69,6 +69,9 @@ async function context(browser, opts = {}) {
     let body = rel === 'offline-game.js' ? Buffer.from('') : rel === 'save275.js' ? fs.readFileSync(SAVE275) : fs.readFileSync(f);
     if (rel === 'index.html') {
       let t = body.toString('utf8').replace(/<script src="save275\.js[^"]*"><\/script>/, '');
+      // 275.66: завершённые жизни хранятся одной записью (fixes27566.js) — раздел 10 проверяет резервные копии 275 у
+      // завершённой жизни, поэтому идёт без него; новое поведение — tools/verify27566_space.js.
+      if (opts.no27566) t = t.replace(/<script src="fixes27566\.js[^"]*"><\/script>/, '');
       if (ctx.withSave && (opts.place || PLACE) === 'early') t = t.replace(/(<script src="saves\.js[^"]*"><\/script>)/, '$1<script src="save275.js"></script>');
       if (ctx.withSave && (opts.place || PLACE) === 'late') t = t.replace('<script src="bootstrap61.js', '<script src="save275.js"></script><script src="bootstrap61.js');
       body = Buffer.from(t);
@@ -697,7 +700,7 @@ async function sourceFile(browser) {
   });
   // ---------- 10. Завершённая жизнь и продолжение за близкого (сборка 274) ----------
   await section('10. Завершённая жизнь и продолжение', async () => {
-    E = await openPage(await context(browser));
+    E = await openPage(await context(browser, { no27566: true }));
     const with274 = await E.pg.evaluate(() => typeof continueAs274 === 'function');
     console.log('     ' + (with274 ? 'с continue274.js: настоящее продолжение за дочь' : 'без continue274.js: продолжение — ссылка continued274, как её пишет 274'));
     const html = () => E.pg.evaluate(() => ({ open: document.body.innerHTML.includes('Открыть продолжение'), again: document.body.innerHTML.includes('Продолжить за близкого') }));
