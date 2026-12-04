@@ -439,7 +439,7 @@ async function helpers(pg) {
   if (!BASE) {
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
     check('офлайн: оба файла в offline-assets.json (по алфавиту), кэш life-offline-286 или новее', ['business286-data.js', 'business286.js'].every(f => assets.includes(f)) && JSON.stringify(assets) === JSON.stringify([...assets].sort()) &&
-      /'life-offline-(28[6-9]|29\d)[.\da-z]*'/.test(worker));
+      /'life-offline-(28[6-9]|29\d|3\d\d)[.\da-z]*'/.test(worker));
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), at = f => order.indexOf(f);
     check('index.html: business286-data.js, затем business286.js — после business272.js, films269.js, manager277c.js, windows273.js, перед bootstrap61.js',
       at('business286-data.js') > 0 && at('business286.js') === at('business286-data.js') + 1 && ['business272.js', 'films269.js', 'manager277c.js', 'windows273.js', 'feed2722.js', 'creative2752.js'].every(f => at(f) >= 0 && at(f) < at('business286-data.js')) && at('business286.js') < at('bootstrap61.js'),
