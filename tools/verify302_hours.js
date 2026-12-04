@@ -85,13 +85,13 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('hours302-data.js'), j = order.indexOf('hours302.js'), b = order.indexOf('bootstrap61.js');
-      check(BASE || d > order.indexOf('jobs299.js') && d > order.indexOf('offers297.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('health284.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^([a-z]+(3\d\d)(-[a-z]+)?|fixes2756[5-9](-data)?)\.js$/.test(f)),
+      check(BASE || d > order.indexOf('jobs299.js') && d > order.indexOf('offers297.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('health284.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^([a-z]+(3\d\d)(-[a-z]+)?|fixes27565(-data)?|fixes27564|fixes27566)\.js$/.test(f) /* 275.64: и fixes27564.js */),
         '0. hours302-data.js и hours302.js — последними перед bootstrap61.js, после jobs299.js', order.slice(Math.max(0, d - 2), b + 1));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('hours302-data.js') && off.includes('hours302.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
       const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-      check(BASE || /hours302/.test(md) && /Текущая сборка — 302/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
-      check(BASE || /life-offline-302/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-302)');
+      check(BASE || /hours302/.test(md) && /Текущая сборка — (30[2-9]|3[1-9]\d)/.test(md) /* 303: шапка — 302 или новее */ && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
+      check(BASE || /life-offline-(30[2-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-302 или новее)');
       check(BASE || /'hours302-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. hours302-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'hours302.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');
       check(BASE || !/Math\.random/.test(src) && /h2752\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит (h2752, без Math.random), без lookbehind');
