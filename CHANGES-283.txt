@@ -70,7 +70,10 @@ verify2831_pensions: 34/34 с индексом и INF=off (BASE=1 — 22 не п
 verify283_pensions 52/52 (и INF=off), verify27563_sverka 82/82 и 80/80 INF=off, verify27544_sverka 45/45, verify27514_budget
 37/37 (и INF=off), verify27552_money 20/20 (и INF=off), verify282_lifestyle 47/47, verify294_forecast 46/46,
 verify274_continue 128/128, verify27553_sverka, verify273_card, verify284_health (INF=off), verify27561_asks 63/63,
-verify295_prof, verify27548_space, text_audit — без замечаний к новым строкам. Тесты соседей под новый порядок
+verify295_prof, verify27548_space, text_audit — без замечаний к новым строкам.
+Все verify27*/28*/29* (INF=off, как release-suite) — проходят; verify294_* — с индексом (как в release-suite). По ходу:
+verify2742_continue различал сборки — проверка «назначат ли пенсию» внутри retired283() и доля образа жизни тратили
+случайные числа игры (ленивый path16); теперь обе под calm282, verify2742/27521/27522 проходят. Тесты соседей под новый порядок
 подключения и ?v (за fixes27563.js — pensions2831*.js, director277-data.js ?v=283.1): verify27563, 27561, 27552, 27553,
 27548, 27536, 27539, 27543, 291, 295, 273_card; verify283 — работа в 68 из старого сохранения теперь с назначенной
 пенсией (работа остаётся, как и проверялось). В SRC тестов денег (27514, 27552, 294_lib) — источник pensionCredit2831.
