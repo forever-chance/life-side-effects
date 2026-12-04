@@ -25,6 +25,8 @@ for b in verify295_prof verify27559_trips verify27560_continue verify27561_asks 
 # 283.1: пенсия работающим — и с индексом, и INF=off.
 run verify2831_pensions.inf node tools/verify2831_pensions.js
 run verify2831_pensions env INF=off node tools/verify2831_pensions.js
+# 297: входящие предложения работы — тест сам гоняет и с индексом, и INF=off.
+run verify297_offers node tools/verify297_offers.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
