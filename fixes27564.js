@@ -17,6 +17,33 @@
 // клика, если других нет); последняя не перечитывает прокрутку (capturePanels) с экрана, где её ещё не ставили, —
 // значения в памяти те, что были до клика. Одна раскладка на клик вместо двух-четырёх.
 
+// Внутри одной отрисовки: ensurePortraits33 (portraits33.js) зовётся из каждой карточки человека (npcCard) и каждый раз
+// проходит всех людей (assignPortrait33 → поиск по каталогу портретов) — на 60 людях это 60×60 проходов за отрисовку.
+// После первого прохода повторный ничего не меняет (портрет назначен, appearance49 совпадает), поэтому в пределах
+// одной отрисовки второй и следующие вызовы пропускаются, пока не сменились жизнь и список людей. Вне отрисовки —
+// как раньше. Только память страницы, в s ничего не пишется. memo27564.off — проверка без пропусков.
+const memo27564={render:0,off:false,portraits:null};
+{
+ const renderBase=render;
+ render=function(...args){
+  memo27564.render++;
+  try{return renderBase.apply(this,args);}
+  finally{if(--memo27564.render<=0){memo27564.render=0;memo27564.portraits=null;}}
+ };
+ if(typeof ensurePortraits33==='function'){
+  const ensureBase=ensurePortraits33;
+  ensurePortraits33=function(...args){
+   const m=memo27564;
+   if(m.off||!m.render||!s)return ensureBase.apply(this,args);
+   const people=s.people||[],key=people.length+'|'+(people[people.length-1]?.id||'');
+   if(m.portraits&&m.portraits.s===s&&m.portraits.people===people&&m.portraits.key===key)return;
+   const out=ensureBase.apply(this,args);
+   m.portraits={s,people,key};
+   return out;
+  };
+ }
+}
+
 const B27564={choose,render,resolvePending,show,restorePanels,capturePanels};
 const click27564={depth:0,token:0,post:false,passed:false,dirty:false,off:false,hold:false,due:false};
 
@@ -75,30 +102,3 @@ show=function(...args){
  flushRender27564();
  return B27564.show.apply(this,args);
 };
-
-// Внутри одной отрисовки: ensurePortraits33 (portraits33.js) зовётся из каждой карточки человека (npcCard) и каждый раз
-// проходит всех людей (assignPortrait33 → поиск по каталогу портретов) — на 60 людях это 60×60 проходов за отрисовку.
-// После первого прохода повторный ничего не меняет (портрет назначен, appearance49 совпадает), поэтому в пределах
-// одной отрисовки второй и следующие вызовы пропускаются, пока не сменились жизнь и список людей. Вне отрисовки —
-// как раньше. Только память страницы, в s ничего не пишется. memo27564.off — проверка без пропусков.
-const memo27564={render:0,off:false,portraits:null};
-{
- const renderBase=render;
- render=function(...args){
-  memo27564.render++;
-  try{return renderBase.apply(this,args);}
-  finally{if(--memo27564.render<=0){memo27564.render=0;memo27564.portraits=null;}}
- };
- if(typeof ensurePortraits33==='function'){
-  const ensureBase=ensurePortraits33;
-  ensurePortraits33=function(...args){
-   const m=memo27564;
-   if(m.off||!m.render||!s)return ensureBase.apply(this,args);
-   const people=s.people||[],key=people.length+'|'+(people[people.length-1]?.id||'');
-   if(m.portraits&&m.portraits.s===s&&m.portraits.people===people&&m.portraits.key===key)return;
-   const out=ensureBase.apply(this,args);
-   m.portraits={s,people,key};
-   return out;
-  };
- }
-}
