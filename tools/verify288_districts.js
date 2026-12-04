@@ -77,7 +77,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     check(['districts288-data.js', 'districts288.js', 'housing.js', 'fixes27525.js', 'thoughts2771.js', 'thoughts2771-data.js', 'prefs2772.js', 'incidents56.js', 'vehicles56.js', 'dossier87.js'].every(v), 'подключение: ?v=288 у новых и правленых файлов');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('districts288-data.js') && assets.includes('districts288.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw), 'офлайн: оба файла в offline-assets.json, одна строка, по алфавиту, без перевода строки');
-    check(/life-offline-(28[89]|29\d)[.\d]*'/ /* 288 и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-288');
+    check(/life-offline-(28[89]|29\d|3\d\d)[.\d]*'/ /* 288 и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш life-offline-288');
     const src = ['districts288.js', 'districts288-data.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     check(!/\(\?<[!=]/.test(src), 'Safari: без lookbehind в регулярках');
     // «Смешанность» не стоит в одной формуле с криминалом.

@@ -221,7 +221,7 @@ async function life(pg, country, age = '18') {
   // ---------- 3. Подключение и офлайн ----------
   if (!BASE) {
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
-    check('офлайн: оба файла в offline-assets.json, кэш поднят', ['business27528-data.js', 'fixes27528.js'].every(f => assets.includes(f)) && /'life-offline-(27[5-9]|2[89]\d)[.\da-z]*'/ /* 282: и 28x */.test(worker.split('\n')[2] || ''));
+    check('офлайн: оба файла в offline-assets.json, кэш поднят', ['business27528-data.js', 'fixes27528.js'].every(f => assets.includes(f)) && /'life-offline-(27[5-9]|2[89]\d|3\d\d)[.\da-z]*'/ /* 282: и 28x */.test(worker.split('\n')[2] || ''));
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), at = f => order.indexOf(f);
     check('index.html: данные сразу после business-catalog253.js, fixes27528.js перед windows273.js, ?v=275.28',
       at('business27528-data.js') === at('business-catalog253.js') + 1 && at('fixes27528.js') > 0 && at('fixes27528.js') < at('windows273.js') &&

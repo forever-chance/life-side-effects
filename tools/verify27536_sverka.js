@@ -79,7 +79,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
       check(/fixes27536\.js\?v=275\.(3[6-9]|[4-9]\d)/ /* 275.44: и новее */.test(INDEX_RAW), '0. index.html: fixes27536.js?v=275.36');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27536.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: fixes27536.js, одна строка, по алфавиту');
-      check(/'life-offline-(275\.(3[6-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*|29\d[.\da-z]*)'/ /* 283: и новее; 290: и 29x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: кэш life-offline-275.36');
+      check(/'life-offline-(275\.(3[6-9]|[4-9]\d)|27[7-9][.\da-z]*|28\d[.\da-z]*|29\d[.\da-z]*|3\d\d[.\da-z]*)'/ /* 283: и новее; 290: и 29x */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: кэш life-offline-275.36');
       const files = ['fixes27536.js', 'game.js', 'decisions61.js', 'gate277b.js', 'journeys57.js', 'work2732.js', 'travel52.js', 'time276.js', 'director277-data.js', 'thoughts2771-data.js'];
       const lb = files.filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
       check(!lb.length, '0. без lookbehind в новых и правленых файлах', lb);
