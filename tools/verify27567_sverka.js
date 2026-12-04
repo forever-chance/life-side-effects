@@ -195,19 +195,23 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         // Договорённость о жилье у ребёнка: месяц её не спрашивал — заводил первый показ экрана. Теперь — конец месяца.
         s.family17.household = null; __monthSplit();
         const h1 = JSON.stringify(s.family17.household ?? null); draw(); const h2 = JSON.stringify(s.family17.household ?? null);
+        // Окна «Финансы» и «Жильё» у ребёнка — тоже без записи.
+        const hw = {};
+        for (const [k, fn] of [['fin', () => financeMenu()], ['home', () => housingMenu()]]) { try { fn(); } catch (e) { hw[k + 'Err'] = String(e.message || e); } hw[k] = JSON.stringify(s.family17.household ?? null); if ($('#modal').open) closeModal(); }
         // Вкусы: отрисовка их не заводит (чистая выборка), месяц — заводит те же.
         delete s.tastes27522; draw(); const list = tastes27522q(), t0 = s.tastes27522 ?? null; __monthSplit();
         const month = { t: Array.isArray(s.tastes27522) && JSON.stringify(s.tastes27522) === JSON.stringify(list) };
         // Взрослый у родителей: договорённость заводит месяц.
         __family({ age: 22, inc: [.4, .3], sibs: [] }); for (const q of parents17()) q.privateCash = c().cost; s.family17.household = null; __monthSplit();
         const h3 = JSON.stringify(s.family17.household ?? null); draw(); const h4 = JSON.stringify(s.family17.household ?? null);
-        return { t0, list: list.length, h1, h2, h3, h4, month };
+        return { t0, list: list.length, h1, h2, h3, h4, month, hw };
       });
       if (process.env.DUMP) console.log('     A8: ' + JSON.stringify(r).slice(0, 600));
       if (r?.error) check(false, 'A8. сценарий', r);
       else {
         check(r.t0 === null && r.list > 0, 'A8. отрисовка и вкладки не заводят s.tastes27522', r);
         check(r.h1 === 'null' && r.h2 === 'null', 'A8. у ребёнка у родителей отрисовка договорённость о жилье не заводит', r);
+        check(r.hw.fin === 'null' && r.hw.home === 'null' && !r.hw.finErr && !r.hw.homeErr, 'A8. у ребёнка окна «Финансы» и «Жильё» договорённость не заводят', r.hw);
         check(r.h3 !== 'null' && r.h3 === r.h4, 'A8. у взрослого у родителей договорённость заводит месяц, отрисовка её не трогает', r);
         check(r.month.t, 'A8. месяц заводит вкусы — те же, что показывались', r.month);
       }
@@ -266,11 +270,26 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         const who = s.stories.active?.personId || null;
         s.stories.active = null; poor.privateCash = c().cost * 2;
         startLifeStory('loan', rich);
-        const none = s.stories.active?.personId || null;
-        return { who: who === poor.id ? 'poor' : who === rich.id ? 'rich' : who, none };
+        const none = s.stories.active ? s.stories.active.type : null;
+        // Просить некому: «Круг» не ждёт займа — narrativeMonth берёт сюжеты по порядку loan, circle.
+        s.stories = { active: null, completed: [], nextAt: 0, lastBeat: -99 }; s.pending = [];
+        narrativeMonth(); const first = s.stories.active?.type || null;
+        if (s.stories.active) finishStory(s.stories.active, rich, 'Проверка 275.67.');
+        s.clock.ticks += 12; s.stories.lastBeat = -99; s.stories.nextAt = 0; s.pending = [];
+        const log0 = s.log[0];
+        narrativeMonth(); const wait = { loan: !!s.stories.completed.find(e => e.type === 'loan'), next: s.stories.nextAt - s.clock.ticks };
+        s.clock.ticks += 61; s.stories.nextAt = 0; narrativeMonth();
+        const loan = s.stories.completed.find(e => e.type === 'loan') || null, active = s.stories.active?.type || null;
+        s.stories.nextAt = 0; s.clock.ticks += 12; narrativeMonth();
+        return { who: who === poor.id ? 'poor' : who === rich.id ? 'rich' : who, none, first, wait, loan, active, after: s.stories.active?.type || null, log: s.log[0] === log0 };
       });
       if (r?.error) check(false, 'A2. просьба в долг: сценарий', r);
-      else check(r.who === 'poor' && r.none === null, 'A2. в долг просит друг без денег; если у всех есть — никто', r);
+      else {
+        check(r.who === 'poor', 'A2. в долг просит друг без денег', r);
+        check(r.none === 'circle' && r.first === 'circle', 'A2. просить в долг некому — приходит «Круг», а не ничего', r);
+        check(!r.wait.loan && r.wait.next === 6, 'A2. после «Круга» заём ждёт друга без денег (раз в полгода)', r.wait);
+        check(r.loan && r.loan.ending === 'skip27567' && !r.active && !r.after && r.log, 'A2. через 5 лет заём закрывается пропущенным без записи, сюжеты не встают', r);
+      }
       check(!errors.length, 'A2. просьба в долг: без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -354,6 +373,15 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         __close(); s.clock.running = false; s.clock.stop27563 = [{ kind: 'initiative68', id: 'initiative68-gone' }];
         const n = notice61('milestone166', 'Проверка 275.67', 'Текст', { personId: null });
         out.n = { id: n?.id || null, stop: JSON.stringify(s.clock.stop27563 || null), running: s.clock.running };
+        // После проверки: другой открытый пункт, который сам останавливает время, держит ход и без списка stop27563;
+        // ответили на него — ход возвращается.
+        delete s.clock.stop27563; s.clock.gone27567 = 1; s.clock.running = false;
+        resumeGone27567(); out.other = { running: s.clock.running, gone: !!s.clock.gone27567, open: openStops27567() };
+        n.status = 'closed'; for (const q of life61().notices) if (q.status === 'offered') q.status = 'closed';
+        resumeGone27567(); out.other.after = { running: s.clock.running, gone: !!s.clock.gone27567, open: openStops27567() };
+        // Отметка не переживает загрузку.
+        s.clock.running = false; s.clock.gone27567 = 1; flushSave264(); loadCharacter(s.saveId); __close();
+        out.load = { gone: s.clock.gone27567 ?? null };
         return out;
       });
       if (process.env.DUMP) console.log('     B5: ' + JSON.stringify(r).slice(0, 600));
@@ -362,6 +390,8 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         check(r.q && r.stopped, 'B5. сценарий: приглашение остановило идущее время', r);
         check(r.active === false && !r.pending.length && !r.modal && r.running, 'B5. пункт погас в месяце без окна — время снова идёт', r);
         check(r.n.id && /life61/.test(r.n.stop) && !r.n.running, 'B5. уведомление, пришедшее, пока ход держит погасший пункт, — в списке остановок', r.n);
+        check(r.other && r.other.open && !r.other.running && r.other.after.running && !r.other.after.open, 'B5. открытый пункт, останавливающий время, держит ход; ответили — ход вернулся', r.other);
+        check(r.load && r.load.gone === null, 'B5. отметка gone27567 снимается при открытии жизни', r.load);
       }
       check(!errors.length, 'B5. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
@@ -385,6 +415,56 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         check(Math.abs(r.free - r.fact) < .5, 'B6. monthlyBudget подростка = факт месяца', r);
       }
       check(!errors.length, 'B6. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // B6 (после проверки): деньги родителей иссякают — карманные по их деньгам после месяца, прогноз ведёт их из месяца
+    // в месяц (раньше: прогноз +65 €/мес., факт 0).
+    for (const [cc, seed, inc] of [['de', 995, [.2, null]], ['fr', 998, [.15, .1]]]) {
+      const { pg, ctx, errors } = await page(browser, { country: cc, age: '18', gender: 'f', seed });
+      const r = await ev(pg, (inc) => {
+        Math.random = __calm(seeded269(5));
+        __family({ age: 14, inc, sibs: [9] });
+        for (const q of parents17()) q.privateCash = c().cost * .3;
+        __monthSplit(); __close();
+        const T = s.clock.ticks, x = s.clock; let drop = 0;
+        x.ticks = T + 1; try { for (const p of parents17()) drop += (p.privateCash - pocketAfter67(p, p.privateCash, T + 1)) * fxRate86(p.country); } finally { x.ticks = T; }
+        const cap = c().cost * .003;
+        for (const q of parents17()) q.privateCash = 0;
+        const p0 = parents17()[0]; p0.privateCash = (drop * 3.5 + cap * 2) / fxRate86(p0.country);
+        const run = [];
+        for (let k = 0; k < 6; k++) {
+          const L = at27514(1, lines27514), line = (L.inc || []).find(l => l.label === 'Карманные деньги');
+          let got = 0; const pe = payExpense23; payExpense23 = function (a, p) { if (/Карманн/.test(p)) got += a; return pe.apply(this, arguments); };
+          try { __monthSplit(); } finally { payExpense23 = pe; }
+          run.push([line ? __R(line.v) : 0, __R(got)]);
+        }
+        return { drop: __R(drop), cap: __R(cap), run };
+      }, inc);
+      if (process.env.DUMP) console.log('     B6b: ' + cc + ' ' + JSON.stringify(r).slice(0, 600));
+      if (r?.error) check(false, 'B6b. сценарий', r);
+      else {
+        const bad = r.run.filter(([l, f]) => Math.abs(l - f) > .5), paid = r.run.filter(([, f]) => f > 0).length;
+        const fall = r.run.some(([, f], i) => i && f < r.run[i - 1][1] - .5);
+        check(!bad.length && paid > 0 && (cc !== 'de' || fall), 'B6 ' + cc + '. деньги родителей иссякают: строка «Карманные деньги» = зачисление каждый месяц' + (cc === 'de' ? ' (платили — и стало меньше)' : ''), r);
+      }
+      check(!errors.length, 'B6b. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', age: '18', gender: 'f', seed: 995 });
+      const r = await ev(pg, () => {
+        Math.random = __calm(seeded269(5));
+        __family({ age: 14, inc: [.2, null], sibs: [9] });
+        for (const q of parents17()) q.privateCash = c().cost * .3;
+        __monthSplit(); __close();
+        const T = s.clock.ticks, x = s.clock; let drop = 0;
+        x.ticks = T + 1; try { for (const p of parents17()) drop += (p.privateCash - pocketAfter67(p, p.privateCash, T + 1)) * fxRate86(p.country); } finally { x.ticks = T; }
+        const cap = c().cost * .003; const p0 = parents17()[0]; p0.privateCash = (drop * 3.5 + cap * 2) / fxRate86(p0.country);
+        return __runN(8);
+      });
+      if (r?.error) check(false, 'B6c. сценарий', r);
+      else check(!badRows(r).length && !r.rnd, 'B6 de. деньги родителей иссякают: прогноз на 8 мес. = факт, monthlyBudget = месяц', badRows(r).slice(0, 4));
+      check(!errors.length, 'B6c. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
 
@@ -479,6 +559,33 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         check(poor.step >= 2 && poor.cash <= poor.want * .3 + 1, 'B7. бедная семья (ступень 298 «очень тяжело») — меньше трети или ничего', poor);
       }
       check(!rich.errors && !broke.errors && !poor.errors, 'B7. без ошибок страницы', [rich.errors, broke.errors, poor.errors]);
+    }
+    // B7 (после проверки): текст «Совершеннолетия» — по тому, кто давал: детский дом, бабушка-опекун.
+    {
+      const res = {};
+      for (const [key, care, gK] of [['home', 'residential', 0], ['gran', 'relative', 3], ['granBroke', 'relative', 0]]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'de', age: '18', gender: 'm', seed: 1819 });
+        res[key] = await ev(pg, ([care, gK]) => {
+          __family({ age: 17, inc: [.6, .6], sibs: [] }); s.background = 'mid';
+          for (const q of parents17()) q.privateCash = c().cost * 3;
+          const G = __person('Бабушка', 60, 70, 'f'); G.country = s.country; G.privateCash = c().cost * gK;
+          s.family17.care136 = care === 'residential' ? { kind: 'residential' } : { kind: 'relative', caregiverId: G.id };
+          s.cash = 0; s.pending = []; transact('year', rollYear); __close();
+          const rec = s.log.find(e => e.title === 'Совершеннолетие');
+          return { age: s.age, cash: Math.round(s.cash), text: rec?.text || '', who: s.gift18_27567?.who || null, gc: Math.round(G.privateCash) };
+        }, [care, gK]);
+        if (errors.length) res[key].errors = errors.slice(0, 3);
+        await ctx.close();
+      }
+      const { home, gran, granBroke } = res;
+      if (process.env.DUMP) console.log('     B7b: ' + JSON.stringify(res).slice(0, 900));
+      if (home?.error || gran?.error || granBroke?.error) check(false, 'B7b. сценарий', res);
+      else {
+        check(home.age === 18 && home.cash === 0 && !/[Рр]одител/.test(home.text) && /некому/.test(home.text), 'B7. детский дом — «отложить было некому», без «родителей»', home);
+        check(gran.cash > 0 && /Бабушка помогла/.test(gran.text) && !/Родител/.test(gran.text), 'B7. бабушка-опекун дала деньги — «Бабушка помогла…»', gran);
+        check(granBroke.cash === 0 && /У бабушки сейчас нет свободных денег/.test(granBroke.text), 'B7. у бабушки-опекуна нет денег — «У бабушки…»', granBroke);
+      }
+      check(!home.errors && !gran.errors && !granBroke.errors, 'B7b. без ошибок страницы', [home.errors, gran.errors, granBroke.errors]);
     }
   } finally {
     await browser.close();
