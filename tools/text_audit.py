@@ -79,7 +79,7 @@ GENDER_HINT = re.compile(r"gender|sex38|petVerb|word\(|\?\s*'а'|'а'\s*:|'ла'
 # 270: замены текстов каталогов по id (texts270.js) и сами события каталогов, разобранные как JSON.
 OVERLAY = re.compile(r'const (\w+Texts\d+)=(\[.*?\n\]);', re.S)
 # 275.30: таблицы с живыми текстами (записи, сюрпризы, проекты, театр) проверяются, как обычные файлы.
-LIVE_DATA = {'director277-data.js', 'fixes27522-data.js', 'fixes27522-circle-data.js', 'business27528-data.js', 'thoughts2771-data.js', 'traits2772-data.js', 'fixes27541-data.js', 'twins287-data.js', 'business286-data.js', 'business2861-data.js', 'fixes27547-data.js', 'concerts292-data.js', 'childhood289-data.js', 'pets291-data.js', 'creative293-data.js', 'fixes27553-data.js', 'prof295-data.js', 'goals296-data.js'}  # 296: цели и паттерны мыслей; 295: как сдают экзамен на допуск; 293: слова заказов; 291: тексты питомцев; 289: тексты «Детства»; 292: жанры, вкусы, площадки, имена артистов; 286.1: рецензии театра; 286: тексты театра; 287: тексты двойни; 275.36: и тексты мыслей; 277.2: тексты характера
+LIVE_DATA = {'business27528-data.js', 'business286-data.js', 'business2861-data.js', 'childhood289-data.js', 'concerts292-data.js', 'creative293-data.js', 'director277-data.js', 'fixes27522-circle-data.js', 'fixes27522-data.js', 'fixes27541-data.js', 'fixes27547-data.js', 'fixes27553-data.js', 'goals296-data.js', 'pensions2831-data.js', 'pets291-data.js', 'prof295-data.js', 'thoughts2771-data.js', 'traits2772-data.js', 'twins287-data.js'}
 CATALOGS = [('catalog245-data.js', 'catalog245', 'catalogTexts'), ('business-events254-data.js', 'businessEvents254', 'businessTexts')]
 def overlay_files():
     """{имя таблицы: (файл, [{"ids", "from", "to"}])} из всех .js в корне."""

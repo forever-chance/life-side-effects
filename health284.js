@@ -492,6 +492,8 @@ function pay284(amount,kind,creditor){
 const medCreditor284='Счёт за лечение';
 const insCreditor284='Медстраховка · полис';
 // Сразу после месяца (до образа жизни 282): полис, счета за лечение, пособие своего дела.
+/* 283.1: зачисление больничного пособия владельцу — до расчёта месяца (как пенсия работающему 283.1). */
+function charge284Sick(z){if(z&&z.sickOwn>0&&!z.pre2831){s.cash+=z.sickOwn;s.clock.income=fin284(s.clock.income)+z.sickOwn;z.pre2831=true;}}
 function charge284(z){
  const st=st284();if(!st||!z)return;
  if(z.prem>0){const r=pay284(z.prem,'insurance284',insCreditor284);tally284('prem',z.prem);
@@ -505,7 +507,7 @@ function charge284(z){
    log('Долг за лечение',b.what+': счёт — '+money(A)+', на счёте не хватило '+money(r.rest)+'. Больница разбила долг на 12 месяцев: '+money(d.repayment35.monthly)+' в месяц, график — в «Финансах».','Здоровье',true);
   }
  }
- if(z.sickOwn>0){s.cash+=z.sickOwn;s.clock.income=fin284(s.clock.income)+z.sickOwn;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=z.sickOwn;}
+ if(z.sickOwn>0){if(!z.pre2831){s.cash+=z.sickOwn;s.clock.income=fin284(s.clock.income)+z.sickOwn;}if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=z.sickOwn;} /* 283.1: зачислено до расчёта (charge284Sick) — здесь только «что произошло» */
  const sm=z.sick;
  if(sm&&sm.days>0&&!sm.own&&s.job)tally284('sick',fin284(s.job.salary)/12*(1-sm.factor));
 }
@@ -551,7 +553,7 @@ function finance284(base,self,args){
  try{
   if(s&&!s.dead&&s.clock&&s.age>=18&&tab284(s.country)){
    st=st284();
-   if(st&&st.tick!==s.clock.ticks){calm284(()=>begin284(st));z=calm284(month284);}
+   if(st&&st.tick!==s.clock.ticks){calm284(()=>begin284(st));z=calm284(month284);if(z)charge284Sick(z);/* 283.1: больничное пособие владельцу — до расчёта месяца, счета месяца платятся уже с ним */}
   }
  }catch(e){console.error(e);z=null;}
  const out=base.apply(self,args);

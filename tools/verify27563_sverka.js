@@ -82,11 +82,11 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
     {
       const scripts = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = scripts.indexOf('fixes27563.js'), b = scripts.indexOf('bootstrap61.js');
-      check(i > 0 && scripts.slice(i + 1, b).every(f => /^goals296(-data)?\.js$/.test(f)) /* 296: за ним — цели (goals296*.js) */ && scripts.indexOf('fixes27562.js') < i, '0. fixes27563.js — последним перед bootstrap61.js (за ним — только goals296*.js)', scripts.slice(Math.max(0, i - 2), i + 2));
+      check(i > 0 && (b === i + 1 || scripts.slice(i + 1, b).every(n => /^(pensions2831|goals296)/.test(n))) /* 283.1: за ним только pensions2831*.js */ && scripts.indexOf('fixes27562.js') < i, '0. fixes27563.js — последним перед bootstrap61.js', scripts.slice(Math.max(0, i - 2), i + 2));
       const src = fs.readFileSync(path.join(ROOT, 'fixes27563.js'), 'utf8');
       check(!/\(\?<[=!]/.test(src), '0. без lookbehind');
       const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-      check(assets.includes('fixes27563.js') && /life-offline-(295\.6|296)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')) /* 296: кэш следующей сборки */, '0. офлайн: файл в списке, кэш life-offline-295.6 или новее');
+      check(assets.includes('fixes27563.js') && /life-offline-(295\.([6-9]|\d\d)|29[6-9])/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файл в списке, кэш life-offline-295.6');
       check(/Оставьте вкладку открытой\./.test(fs.readFileSync(path.join(ROOT, 'offline-game.js'), 'utf8')), 'B4. офлайн: «Оставьте вкладку открытой.»');
       check(/'Допуск не получен'/.test(fs.readFileSync(path.join(ROOT, 'trajectory16.js'), 'utf8')), 'C5. запись «Допуск не получен» вместо «Экзамен на допуск не сдан»');
       const suite = fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8');

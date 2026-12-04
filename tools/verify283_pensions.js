@@ -419,7 +419,7 @@ function helpers() {
     });
     if (!r) check(false, 'по проверке: нет pensions283.js');
     else {
-      check(r.w70.job && r.w70.label === 'Зарплата' && !r.w70.ret && r.w70.F.every(v => v > 0) && r.w68.job && !r.w68.ret, 'работа в 70 лет и в 68 (старое сохранение) не снимается ни месяцем, ни прогнозом', { w70: r.w70, w68: r.w68 });
+      check(r.w70.job && r.w70.label === 'Зарплата' && !r.w70.ret && r.w70.F.every(v => v > 0) && r.w68.job && (!r.w68.ret || r.w68.ret.work2831) /* 283.1: в Германии пенсию назначают и работающему, работа остаётся */, 'работа в 70 лет и в 68 (старое сохранение) не снимается ни месяцем, ни прогнозом', { w70: r.w70, w68: r.w68 });
       const off = r.nl.am.find(x => !x[1]);
       check(off && off[0] === r.nl.end && r.nl.am.filter(x => x[0] < r.nl.end).every(x => x[1]) && r.nl.ret, 'Нидерланды 2030: работа кончается в 67 лет и 3 мес. — в месяц, когда порог перейдён', r.nl);
       check(r.study.pause === 3 && r.study.ub === 0 && r.study.logs.some(x => /^Без пособия по безработице \| Пока учитесь, пособия по безработице нет/.test(x)) && !r.study.logs.some(x => /^Пособие по безработице \|/.test(x)) && r.study.after.ub > 0 && r.study.after.i === 0,
