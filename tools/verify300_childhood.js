@@ -327,6 +327,43 @@ async function page(browser, { seed = 300, country = 'nl', gender = 'f', viewpor
       ck(() => r3.click2 && r3.wait && r3.home.occ && r3.home.mode === 'parents' && r3.home.recs.includes('Вы вернулись'), '3. «Попросить время»: ещё три месяца у бабушки, потом домой («Вы вернулись»)', r3);
       ck(() => r3.fs11 && r3.fsClick && r3.surname.after !== r3.surname.before && /^Вас (усыновили|удочерили)$/.test(r3.surname.rec), '3. усыновление: «Какая фамилия» — взять фамилию опекуна, запись «Вас удочерили»', r3);
 
+      // ---------- 3б. По проверке 300 ----------
+      const r3b = await ev(pg, () => {
+        const out = {};
+        __country('ru');
+        // Старое сохранение с прежним багом: ребёнок «снимает жильё» после смерти мамы — переезжает к папе, одна «Смена опекуна».
+        let ids = __kid({ age: 9 }); let M = living(ids.mom), D = living(ids.dad);
+        M.alive = false; M.died54 = { tick: s.clock.ticks };
+        Object.assign(s.housing, { mode: 'rent', occupant: null, active: true }); delete s.housing.listing41;
+        delete s.child300; const n0 = s.log.length;
+        for (let i = 0; i < 3; i++) { s.clock.ticks++; if (s.child300) s.child300.mt = null; month300(); }
+        out.mig = { mode: s.housing.mode, occ: living(s.housing.occupant)?.role, care: s.family17?.care136?.kind, changes: s.log.slice(0, s.log.length - n0).filter(e => e.title === 'Смена опекуна').length,
+          lost: s.child300.lost[M.id], q: s.pending.filter(q => /300$/.test(q.type)).length, flag: s.child300.mig300 };
+        // Детский дом: без «Вам сказали», куртки, кухни ночью, дня рождения, «Первой зимы», «Вы справляетесь», «Вы в приёмной семье».
+        ids = __kid({ age: 9, gran: false }); M = living(ids.mom); D = living(ids.dad);
+        const V = __person('Воспитатель детского дома', 40, 45, 'f'); M.alive = false; D.alive = false;
+        placeChild140(V, M.id, 'residential', 'loss'); s.child300.lost[M.id] = { t0: s.clock.ticks, age: 9, home: true };
+        const kinds = [], n1 = s.log.length;
+        for (let i = 0; i < 14; i++) { __m300(); const q = s.pending.find(q => /300$/.test(q.type)); if (q) { kinds.push(q.kind); __open(q); [...document.querySelectorAll('#modal .main273 button, #modal .options button')].find(b => !b.disabled)?.click(); __close(); } }
+        out.res = { kinds, recs: s.log.slice(0, s.log.length - n1).map(e => e.title) };
+        // Развод: папа — «второй родитель» (separation132), умер или арестован — не «жили вместе».
+        ids = __kid({ age: 10 }); M = living(ids.mom); D = living(ids.dad);
+        s.family17.separation132 = { caregiverId: M.id, otherParentId: D.id, contact: true, support: true };
+        D.custody145 = { status: 'serving', serious: false, life: false, hearing: s.clock.ticks + 1, ends: s.clock.ticks + 1 + 10 };
+        const n2 = s.log.length; const jk = [];
+        for (let i = 0; i < 3; i++) { __m300(); const q = s.pending.find(q => /300$/.test(q.type)); if (q) { jk.push(q.kind); __close(); } }
+        out.div = { home: s.child300.jail[D.id]?.home, kinds: jk, rec: s.log.slice(0, s.log.length - n2).map(e => e.title + ' | ' + e.text).find(x => /забрали/.test(x)) };
+        // Вид дела по сроку; срок месяцами, если не целые годы.
+        const P = { id: 'x1' }, t = s.clock.ticks, cr = m => crime300(P, { serious: m > 24, ends: t + m }, t);
+        out.crime = { short: [2, 3, 4, 5, 6].map(cr), long: [30, 60, 90].map(cr) };
+        out.term = [term300(4), term300(30), term300(36), term300(null)];
+        return out;
+      });
+      ck(() => r3b.mig.mode === 'parents' && r3b.mig.occ === 'Отец' && r3b.mig.changes === 1 && r3b.mig.lost?.old && r3b.mig.q === 0 && r3b.mig.flag, '3б. старое сохранение с прежним багом: ребёнок «в аренде» переезжает к папе, одна «Смена опекуна», без сцен задним числом', r3b.mig);
+      ck(() => !r3b.res.kinds.some(k => ['ls-01', 'ls-05', 'ls-07', 'ls-09', 'fs-12'].includes(k)) && !r3b.res.recs.some(t => ['Первая зима', 'Вы справляетесь', 'Вы в приёмной семье'].includes(t)) && r3b.res.kinds.includes('fs-10'), '3б. детский дом: без «Вам сказали», куртки, кухни, дня рождения, «Слова «приёмный»», «Первой зимы», «Вы справляетесь», «Вы в приёмной семье»', r3b.res);
+      ck(() => r3b.div.home === false && !r3b.div.kinds.some(k => ['jl-01', 'jl-02'].includes(k)) && /Вы узнали не сразу/.test(r3b.div.rec || '') && !/тапочки/.test(r3b.div.rec || ''), '3б. папа после развода (separation132) арестован: ареста при вас нет, запись без «тапочек у двери»', r3b.div);
+      ck(() => r3b.crime.short.every(x => ['theft', 'hooligan', 'fraud'].includes(x)) && r3b.crime.long.every(x => ['robbery', 'drugs', 'fraud'].includes(x)) && r3b.term[0] === '4 месяца' && r3b.term[1] === '30 месяцев' && r3b.term[2] === '3 года' && r3b.term[3] === 'пожизненный срок', '3б. вид дела по сроку (до полугода — кража, хулиганство, мошенничество; дольше двух лет — тяжёлое); срок месяцами, если не целые годы', r3b);
+
       // ---------- 4. Мысли, классы, старое сохранение, продолжение ----------
       const r4 = await ev(pg, () => {
         const out = {};
@@ -340,7 +377,7 @@ async function page(browser, { seed = 300, country = 'nl', gender = 'f', viewpor
         if (c12) { const m = { ...c12.make(), src: c12.src, key: c12.key }; out.text = m.text; out.acts = acts2771(m).map(a => a.label); out.still = still2771(m); }
         // Классы записей.
         const cls = t => { try { return recordClass277(t, 'Семья', false); } catch (e) { return 'err:' + e.message; } };
-        out.cls = { must: cls('Маму забрали'), imp: cls('Вы остались'), ord: cls('Вы привыкли'), gpp: cls('Аня у бабушки') };
+        out.cls = { must: cls('Маму забрали'), imp: cls('Вы остались'), ord: cls('Вы привыкли'), gpp: cls('Аня у бабушки'), wait: cls('Ещё немного у бабушки') };
         // Старое сохранение: умерший родитель и срок уже были — без сцен задним числом.
         ids = __kid({ age: 10 }); const M2 = living(ids.mom); M2.alive = false;
         const D2 = living(ids.dad); D2.custody145 = { status: 'serving', serious: false, life: false, hearing: s.clock.ticks - 5, ends: s.clock.ticks + 30 };
@@ -351,7 +388,7 @@ async function page(browser, { seed = 300, country = 'nl', gender = 'f', viewpor
         return out;
       });
       ck(() => r4.keys.some(k => /mt-12/.test(k)) && r4.text === 'Сколько ещё? Я считаю, а папа не говорит.' && r4.acts[0] === 'Спросить папу' && r4.still, '4. мысль 277.1 «Сколько ещё? Я считаю, а папа не говорит» — кнопка «Спросить папу»', r4);
-      ck(() => r4.cls.must === 'must' && r4.cls.imp === 'important' && r4.cls.ord === 'ordinary' && r4.cls.gpp === 'important', '4. классы записей: «Маму забрали» — обязательное, «Вы остались» — важное, «Вы привыкли» — обычное', r4.cls);
+      ck(() => r4.cls.must === 'must' && r4.cls.imp === 'important' && r4.cls.ord === 'ordinary' && r4.cls.gpp === 'important' && r4.cls.wait === 'ordinary', '4. классы записей: «Маму забрали» — обязательное, «Вы остались» — важное, «Вы привыкли» — обычное', r4.cls);
       ck(() => r4.old.st && r4.old.pending === 0 && r4.old.log === 0 && r4.old.lost?.old && r4.old.jail?.old && r4.old.care, '4. старое сохранение: смерть, срок и опека бабушки, что уже были, — без сцен и записей задним числом', r4.old);
 
       const r4b = await ev(pg, () => {
