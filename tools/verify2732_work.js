@@ -216,7 +216,7 @@ async function extraChecks(pg, name, base) {
     // Числа окна работодателя: деньги в месяц, шанс прибавки, сумма прибавки.
     __restore();
     { workControls16(); const e = careerChance18('salary'), j = s.job;
-      x.hub = { get: __top()['Получите'] || '', want: money(j.salary / 12) + '/мес. на руки', chance: __chance(), wantChance: e.why.length ? '' : pc(e.probability), note: __topNotes()['Шанс прибавки'] || '', wantRaise: money((Math.round(j.salary * 1.12) - j.salary) / 12), why: e.why.slice(),
+      x.hub = { get: __top()['Получите'] || '', want: money(j.salary / 12) + '/мес. на руки', chance: __chance(), wantChance: e.why.length ? '' : pc(e.probability), note: __topNotes()['Шанс прибавки'] || '', wantRaise: money((Math.round(j.salary * (typeof raise2732 !== 'undefined' ? raise2732.full : 1.12)) /* 299: было 1,12 */ - j.salary) / 12), why: e.why.slice(),
         need: [...document.querySelectorAll('#modal .need273 .fix273')].map(n => ({ text: n.querySelector('span')?.textContent, small: n.querySelector('small')?.textContent || '' })) }; __close(); }
     // Настоящий разговор с согласием: сумма в предложении — та, что обещала карточка.
     if (!careerChance18('salary').why.length) { __restore(); const j = s.job, was = j.salary; negotiate18('salary'); const c = company18(), q = c.requests.at(-1); q.roll = 0; q.resultRoll = .9;
@@ -226,7 +226,7 @@ async function extraChecks(pg, name, base) {
     __restore(); openPath16('jobs');
     { const sec = [...document.querySelectorAll('.trajectory section.path-card')].find(q => /ТЕКУЩАЯ РАБОТА/i.test(q.textContent));
       const e = careerChance18('salary'), j = s.job;
-      x.panel = { head: sec?.querySelector('h2')?.textContent || '', want: jobTitle270(j.title) + ' · ' + money(j.salary) + '/год · ', hint: __where('Повышение зарплаты', true)?.hint || '', wantHint: e.why.length ? '' : 'шанс ' + pc(e.probability) + ' · +' + money((Math.round(j.salary * 1.12) - j.salary) / 12) + '/мес.',
+      x.panel = { head: sec?.querySelector('h2')?.textContent || '', want: jobTitle270(j.title) + ' · ' + money(j.salary) + '/год · ', hint: __where('Повышение зарплаты', true)?.hint || '', wantHint: e.why.length ? '' : 'шанс ' + pc(e.probability) + ' · +' + money((Math.round(j.salary * (typeof raise2732 !== 'undefined' ? raise2732.full : 1.12)) /* 299: было 1,12 */ - j.salary) / 12) + '/мес.',
         month: sec?.textContent.includes(money(j.salary / 12) + '/мес. на руки'), first: sec === document.querySelector('[data-panel="center"] .path-card') }; }
     // «Подробнее» запоминается по виду окна, не в сохранении.
     if (!base) { __restore(); const d = () => document.querySelector('#modal details.more273');
@@ -272,7 +272,7 @@ async function extraChecks(pg, name, base) {
         if (arts.length < 6) break; }
       xx.view.page = 0;
       const want = xx.vacancies.filter(q => (typeof vacancySearchMatches180 !== 'function' || vacancySearchMatches180(q)) && matchesCareer45(q)).map(q => q.id);
-      const fit = cards.slice(0, 6).map(cd => { const v = xx.vacancies.find(v => v.id === cd.id), r = jobEligibility16(v), retry = s.clock.ticks < (xx.retry?.['job-' + v.profession + '-' + v.country] || 0); return { id: cd.id, ok: r.why.length || retry ? /Не хватает:/.test(cd.text) : cd.text.includes('Шанс оффера ' + pc(r.probability * Math.min(.95, r.probability + .15))) }; });
+      const fit = cards.slice(0, 6).map(cd => { const v = xx.vacancies.find(v => v.id === cd.id), r = jobEligibility16(v), retry = s.clock.ticks < (xx.retry?.['job-' + v.profession + '-' + v.country] || 0); return { id: cd.id, ok: r.why.length || retry ? /Не хватает:/.test(cd.text) : cd.text.includes('Шанс оффера ' + pc(typeof vacOdds299 === 'function' ? vacOdds299(v).total : r.probability * Math.min(.95, r.probability + .15))) /* 299: шанс отклика по стране */ }; });
       const groups = cards.map(cd => cd.all.map(id => id.replace(/-fte[\d.]+/, ''))).filter(g => new Set(g).size !== 1);
       const repMax = cards.every(cd => { const vs = cd.all.map(id => xx.vacancies.find(v => v.id === id)); return vs.every(v => localAmount16(vs[0].salary, vs[0].country) >= localAmount16(v.salary, v.country) - .5); });
       x.vac = { want: want.length, lost: want.filter(id => !ids.has(id)), cards: cards.length, fit, groups: groups.length, repMax,

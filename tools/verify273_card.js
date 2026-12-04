@@ -305,9 +305,9 @@ async function extraChecks(pg, name) {
     // Отклик: резюме → собеседование → оффер; окно из «Заявок» и из «Ожидают ответа».
     if (__v.apply) {
       __restore(); applyJob16(__v.apply); const a = path16().jobApplications.at(-1); a.roll = 0; a.interviewRoll = 0;
-      jobDetails16(a.id, true); x.submitted = { status: document.querySelector('#modal .status273')?.textContent || '', chance: __chance(), want: pc(a.probability * iv(a.probability)) };
+      jobDetails16(a.id, true); x.submitted = { status: document.querySelector('#modal .status273')?.textContent || '', chance: __chance(), want: pc(a.probability * (a.v299 ? a.pi299 : iv(a.probability))) /* 299: у отклика свой шанс собеседования */ };
       for (let i = 0; i < 4 && a.status === 'submitted'; i++) __month(1);
-      jobDetails16(a.id, true); x.interview = { status: a.status, main: __where('Пройти собеседование'), decline: !!__labels().find(l => l.label === DECLINE), chance: __chance(), want: pc(iv(a.probability)) };
+      jobDetails16(a.id, true); x.interview = { status: a.status, main: __where('Пройти собеседование'), decline: !!__labels().find(l => l.label === DECLINE), chance: __chance(), want: pc(a.v299 ? a.pi299 : iv(a.probability)) };
       __press('Пройти собеседование');
       for (let i = 0; i < 4 && a.status === 'interviewing'; i++) __month(1);
       jobDetails16(a.id, true); x.offer = { status: a.status, statusLine: document.querySelector('#modal .status273')?.textContent || '', accept: __where('Принять оффер'), decline: __where(DECLINE) }; __close();

@@ -58,6 +58,7 @@ async function page(browser, { country = 'ca', seed = 27524 } = {}) {
       return { base, salary: s.job.salary };
     };
     window.__band = () => typeof band27524Of === 'function' ? band27524Of(s.job) : null;
+    window.__slot299 = true; /* 299: место выше (jobs299.js) — всегда открыто: здесь проверяются вилка, срок и лестница */
     window.__ask = () => { const c = company18(); c.review = {}; c.requests = []; c.offers = []; c.lastInitiative = -99; };
     window.__finite = o => { const bad = []; const walk = (v, k) => { if (typeof v === 'number' && !Number.isFinite(v)) bad.push(k); else if (v && typeof v === 'object' && k.split('.').length < 4) for (const [a, b] of Object.entries(v)) walk(b, k + '.' + a); }; walk(o, ''); return bad; };
   });
