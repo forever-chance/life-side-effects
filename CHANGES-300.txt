@@ -148,8 +148,9 @@ tools/verify300_childhood.js (с индексом и INF=off; BASE=1 падае�
   детский дом: 1 окно — окна утраты, где роль взрослого стоит в падеже, с воспитателем не приходят). Ошибок и NaN нет; «Жилищная договоренность закончилась» у ребёнка больше не пишется.
 • Тесты без изменений поведения: verify298_childhood (50 ok), verify289_childhood, verify291_pets, verify27514_budget,
   verify27552_money, verify27563_sverka, verify2771_thoughts, verify277b_gate, verify27519_parent, verify283_pensions,
-  verify2831_pensions, verify296_goals, verify297_offers, verify295_prof, verify27548_space, verify27553_sverka; text_audit — 0
-  по своим файлам. verify27561_asks — те же 3 FAIL, что и на origin/main (уговор о питомце и секции «шанс ≈ вышло», «Снова
+  verify2831_pensions, verify296_goals, verify297_offers, verify295_prof, verify27548_space, verify27553_sverka, verify27516,
+  27518, 27528, 27532, 277c, 27544, 27545, 27546, 282, 286, 2861, 288; с INF=off — verify27510, 27512, 2756, 27536, 27539
+  (с индексом 294 они падали и раньше: старые тесты денег идут с INF=off, release-suite.sh); text_audit — 0 по своим файлам. verify27561_asks — те же 3 FAIL, что и на origin/main (уговор о питомце и секции «шанс ≈ вышло», «Снова
   просит») — не от этой сборки. verify283 и verify2771 под тройной нагрузкой однажды упали по одной-три проверки (тест
   «привычка сама», владелец дела в Испании) и прошли при повторе — то же на origin/main не воспроизводится, при повторе на
   этой ветке — 52 ok и 43 ok.
