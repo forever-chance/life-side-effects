@@ -3,7 +3,7 @@
 // Игра раздаётся с диска, сервер не нужен. Игрок — tools/harness.js (случайные действия) и тот же policy, что в
 // tools/prof295_lives.js: учится и ищет работу по подсказкам игры. Старт — в 18 лет (START=0 — с рождения).
 //   node tools/jobs305_lives.js N [до возраста=60] [доля действий=0.3] [зерно=7] [параллельно=2]
-//   BASE=1 — только без 305; ONLY=1 — только с 305; CC=nl,es — страны по кругу; OUT=файл.json — сырые данные.
+//   BASE=1 — только без 305; ONLY=1 — только с 305; ENGAGED=1 — без работы игрок сам включает фоновый поиск; CC=nl,es — страны по кругу; OUT=файл.json — сырые данные.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -28,6 +28,12 @@ function policy(i) {
       if (pool2.length) quiet(() => apply16(pool2[(i + s.age) % pool2.length].id));
     }
     if (s.age < 18 || s.job || x.study) return;
+    // ENGAGED=1 — игрок без работы включает фоновый поиск сам (своё направление или направление прежней работы).
+    if (window.__engaged305 && !x.search && s.age < 67) {
+      const last = (x.experience.employment || []).at(-1), lp = last && (last.profession || (professions16.find(p => p.title === last.title) || {}).id);
+      Object.assign(x.view, { field: (lp && profession16(lp) ? profession16(lp).field : my), format: 'near', country: s.country, page: 0 });
+      quiet(() => toggleSearch16());
+    }
     for (const a of x.jobApplications) { if (a.status === 'offered' && a.expires >= s.clock.ticks) { quiet(() => acceptJob16(a.id)); quiet(() => startJob16(a.id)); if (s.job) return; } }
     for (const a of x.jobApplications) if (a.status === 'interview' && a.expires >= s.clock.ticks && x.jobApplications.filter(q => q.status === 'interviewing').length < 2) quiet(() => interview16(a.id));
     const live = () => x.jobApplications.filter(a => ['submitted', 'interviewing'].includes(a.status) || a.status === 'interview' && a.expires >= s.clock.ticks).length;
@@ -41,6 +47,7 @@ function policy(i) {
         if (!why.length) { if (live() < 2) quiet(() => applyJob16(v.id)); continue; }
         if (why.length === 1 && /допуск|^После (диплома|курса|ординатуры|стажировки) — /.test(why[0])) quiet(() => license16(v.profession, v.country));
         if (why.length === 1 && /^Нужен курс/.test(why[0]) && typeof startCourse295 === 'function') quiet(() => startCourse295(v.profession, v.country));
+        if (why.length === 1 && /^Сначала допуск врача/.test(why[0])) quiet(() => license16('doctor', v.country));
       }
     }
   };
@@ -72,6 +79,7 @@ async function life(browser, i, off) {
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} });
   await pg.evaluate(HARNESS);
   await pg.evaluate(policy, i);
+  if (process.env.ENGAGED === '1') await pg.evaluate(() => { window.__engaged305 = true; });
   const years = {}; let st = { age: 0, dead: false }, nan = [];
   const t0 = Date.now();
   for (let k = 0; k < 4000 && !st.dead && st.age < MAX && Date.now() - t0 < 1500e3; k++) {

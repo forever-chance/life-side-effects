@@ -155,7 +155,9 @@ if(prof305On&&B305.makeVacancies16)makeVacancies16=function(...args){
 if(prof305On&&B305.replaceVacancy23)replaceVacancy23=function(v,...rest){
  const x=path16(),ids=new Set((x.vacancies||[]).map(q=>q.id));
  const out=B305.replaceVacancy23.call(this,v,...rest);
- try{for(const q of x.vacancies||[])if(!ids.has(q.id))mark305(q);}catch(e){console.error(e);}
+ /* новая публикация (life23) — копия прежней вакансии с новой профессией, названием и зарплатой: отметку стажёра
+    прежней вакансии не берём */
+ try{for(const q of x.vacancies||[])if(!ids.has(q.id)){if(q.trainee305){delete q.trainee305;if(q.contract45?.trainee305){delete q.contract45;if(typeof vacancyContract45==='function')vacancyContract45(q);}}mark305(q);}}catch(e){console.error(e);}
  return out;
 };
 
@@ -326,6 +328,26 @@ if(prof305On&&B305.inboundBuild297)inboundBuild297=function(...args){
  if(s?.job?.trainee305)return null;
  return B305.inboundBuild297.apply(this,args);
 };
+
+// «Моя работа»: строка под названием — сколько осталось и что потом (только чтение).
+if(prof305On&&typeof workCard2732==='function'){
+ const base=workCard2732;
+ workCard2732=function(sec,...rest){
+  const out=base.call(this,sec,...rest);
+  try{
+   const j=s?.job,T=j?.trainee305;
+   if(T&&sec&&!sec.querySelector('.resid305')){
+    const p=profession16(j.professionId),n=Math.max(0,T.until-s.clock.ticks),line=document.createElement('p');
+    line.className='resid305 sub2732';
+    const lic=T.lic==='after'&&p?.license&&!licOk305(j,T);
+    line.textContent=cap305(T.word)+': '+(n>0?'ещё '+span305(n)+' · ':'срок пройден · ')+(lic?'для самостоятельной работы нужен допуск: '+lowF305(licData295(p.id,T.cc||s.country).how):'потом — «'+(T.t0||p?.title)+'»');
+    const at=sec.querySelector('.sub2732');
+    if(at)at.after(line);else{const t=sec.querySelector('.title2732');if(t)t.after(line);}
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
+}
 
 // ---------- экзамен после срока ----------
 if(prof305On&&B305.licQuote295)licQuote295=function(id,cc,...rest){

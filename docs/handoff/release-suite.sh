@@ -42,6 +42,11 @@ run verify27565_traits env INF=off node tools/verify27565_traits.js
 # 275.66: место для жизней (проживает две жизни через игру, несколько минут).
 run verify27566_space.inf node tools/verify27566_space.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
+# 305: ординатура и стажировка, зарплата вакансий и доска, срочные договоры — тест сам гоняет деньги и прогноз и с
+# индексом, и INF=off (второй проход — без индекса целиком); стенд безработицы 45–54 без браузера.
+run verify305_prof.inf node tools/verify305_prof.js
+run verify305_prof env INF=off node tools/verify305_prof.js
+run jobs305_bench node tools/jobs305_bench.js 1000
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js
 run bench node tools/save_bench.js 40 3
