@@ -210,6 +210,8 @@ verify277b_gate — см. «После проверки», п. 8. verify27561_as
 9. Слияние с 302: хвост …family301*, hours302*, parents303*, bootstrap61; parents303-win.js — до gate277b.js; кэш
    life-offline-303; шапка CLAUDE.md «303; до неё 302; до неё 301»; тесты порядка пропускают hours302* и parents303*;
    verify303 — в docs/handoff/release-suite.sh (с индексом и INF=off).
+10. Слияние с 275.65: хвост …hours302*, fixes27565*, parents303*, bootstrap61; кэш life-offline-303 (после 302.1);
+   регулярки тестов порядка пропускают fixes27565* и parents303*.
 
 Сознательно не тронуто
 ----------------------

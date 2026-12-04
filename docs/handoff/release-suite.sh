@@ -31,6 +31,9 @@ run verify297_offers node tools/verify297_offers.js
 for b in verify298_childhood verify299_jobs verify300_childhood verify301_parents verify302_hours verify303_parents; do run $b.inf node tools/$b.js; done
 run verify302_hours env INF=off node tools/verify302_hours.js
 run verify303_parents env INF=off node tools/verify303_parents.js
+# 275.65: противоречивые черты — и с индексом, и INF=off.
+run verify27565_traits.inf node tools/verify27565_traits.js
+run verify27565_traits env INF=off node tools/verify27565_traits.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
