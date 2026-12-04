@@ -6,7 +6,7 @@ docs/plans/jobs/plan-0212.md, раздел 3.3, аудит — строки 19�
 просить, с какого месяца, от какого размера организации, через сколько ответ, доля согласий; pt — доля неполной ставки).
 
 Новые файлы: hours302-data.js (числа hours302Cfg и слова hours302Texts, в LIVE_DATA text_audit), hours302.js — оба
-последними перед bootstrap61.js, после jobs299*.js; tools/verify302_hours.js (BASE=1 — без файлов; деньги и NaN — с
+последними перед bootstrap61.js, после jobs299*.js и family301*.js; tools/verify302_hours.js (BASE=1 — без файлов; деньги и NaN — с
 индексом 294 и INF=off).
 Точечно: director277-data.js (классы записей — ответ; пункт hours302 — ordinary), tools/text_audit.py (LIVE_DATA),
 index.html (?v= director277-data.js → 302), offline-assets.json, offline-worker.js (кэш life-offline-302), CLAUDE.md.

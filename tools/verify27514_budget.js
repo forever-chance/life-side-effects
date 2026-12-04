@@ -376,7 +376,7 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
     if (!BASE) {
       check(order.every(i => i > 0) && order[0] < order[1] && order[1] < order[2], 'fixes27514.js — после money2734.js, перед bootstrap61.js');
       check(/"fixes27514\.js"/.test(assets) && !/\s/.test(assets.trim()), 'fixes27514.js — в offline-assets.json (одна строка без пробелов)');
-      const v = (worker.match(/life-offline-([\d.]+)/) || [])[1] || '0', older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+      const v = (worker.match(/life-offline-(3\d\d|[\d.]+)/) || [])[1] || '0', older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
       check(!older(v, '275.14'), 'кэш офлайна не старше 275.14 (' + v + ')');
     }
   }

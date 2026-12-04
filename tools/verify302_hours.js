@@ -388,6 +388,35 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       await ctx.close();
     }
 
+    // ---------- 10. Отпуск за свой счёт у героя, которому помогают родители (301): прогноз = факт ----------
+    for (const inf of ['', 'off']) {
+      const tag = inf ? 'INF=off' : 'с индексом';
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 30210, inf });
+      const r = await ev(pg, () => {
+        if (!__has()) return null;
+        const ab0 = typeof thought277 === 'object' ? thought277.auto.base : null; if (ab0 != null) thought277.auto.base = 0;
+        __adult({ age: 20, hours: 20, months: 30, cashK: 3 });
+        Object.assign(s.housing, { mode: 'rent', occupant: null, active: true }); if (s.family17) s.family17.household = null;
+        s.job.salary = Math.round(livingNeed68() * 12 * .4);
+        for (const q of parents17()) { q.privateCash = c().cost * 3; if (q.inner) q.inner.trust = 75; q.alive = true; q.country = s.country; if (typeof estates58 === 'function') estates58().purchases[q.id] = s.clock.ticks + 999; }
+        __month();
+        const off = livingOffer68(); if (!(off && agreeLiving68())) return { nosupport: livingQuote68().amount };
+        ask302('leave', 0, 2); const A = s.hours302.ask; A.out = 'yes';
+        const F = forecast27514(6), got = [], paid = [], lv = [];
+        for (let i = 0; i < 5; i++) { const h0 = students68().support.history.length; __month(); got.push(s.cash); const h = students68().support.history; paid.push(h.length > h0 ? Math.round(h[h.length - 1].paid) : 0); lv.push(leaveAt302(s.clock.ticks)); }
+        if (ab0 != null) thought277.auto.base = ab0;
+        return { F: F.slice(0, 5).map(f => Math.round(f.cash)), got: got.map(Math.round), paid, lv };
+      });
+      if (!r || r.error || r.nosupport != null) check(false, '10. ' + tag + ': сценарий', r);
+      else {
+        const d = r.F.map((f, i) => Math.abs(f - r.got[i]));
+        check(d.every(x => x <= 2) && r.lv[0] && r.lv[1] && !r.lv[2], '10. ' + tag + ': отпуск за свой счёт и помощь родителей (301) — прогноз = факт на 5 месяцев', r);
+        check(r.paid[0] > r.paid[2] && r.paid[2] > 0, '10. ' + tag + ': в отпуске заработка нет — помощь родителей на эти месяцы больше', r.paid);
+      }
+      check(!errors.length, '10. ' + tag + ': ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
     // ---------- 9. Телефон 360×740: «Рабочая неделя», «Попросить …», «Отпуск за свой счёт» ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 3029, viewport: { width: 360, height: 740 } });

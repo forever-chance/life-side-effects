@@ -93,7 +93,7 @@ function helpers() {
         '0. jobs299-data.js и jobs299.js — последними перед bootstrap61.js, после offers297.js и childhood298.js', order.slice(Math.max(0, d - 2), b + 1));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
       check(BASE || off.includes('jobs299-data.js') && off.includes('jobs299.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
-      { const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8'); check(BASE || /jobs299/.test(md) && /(Текущая сборка —|до неё) 299/ /* 302: и новее */.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-299.txt')), '0. CLAUDE.md: абзац о 299 и шапка; CHANGES-299.txt'); }
+      { const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8'); check(BASE || /jobs299/.test(md) && /(Текущая сборка —|до неё) 299/.test(md) && fs.existsSync(path.join(ROOT, 'CHANGES-299.txt')), '0. CLAUDE.md: абзац о 299 и шапка; CHANGES-299.txt'); }
       check(BASE || /life-offline-(299|3\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-299)');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'jobs299.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');
       check(BASE || !/Math\.random/.test(src) && /h2752\(/.test(src), '0. новый код случайных чисел игры не тратит (h2752, без Math.random)');

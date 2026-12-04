@@ -465,6 +465,19 @@ own27514=function(...args){
  try{if(s&&s.age>=18&&workOk302()&&s.hours302&&v>0){const m=payMul302(s.clock.ticks);if(m!==1&&Number.isFinite(m))return v*m;}}catch(e){console.error(e);}
  return v;
 };
+// Помощь родителей на жизнь (students68 livingQuote68 считает заработок по s.job.salary; 301 — строка «Помощь родителей»
+// и monthlyBudget через at27514): заработок месяца — с тем же множителем, в отпуске — 0. Месяц и прогноз видят одно.
+if(typeof livingQuote68==='function'){
+ const b=livingQuote68;
+ livingQuote68=function(...args){
+  const j=s?.job;
+  if(!j||!s.hours302)return b.apply(this,args);
+  let m=1;try{m=payMul302(s.clock.ticks);}catch(e){m=1;}
+  if(m===1||!Number.isFinite(m))return b.apply(this,args);
+  const keep=j.salary;j.salary=keep*m;
+  try{return b.apply(this,args);}finally{j.salary=keep;}
+ };
+}
 // Сам месяц: шаги уже применены (begin302) — остаётся отпуск: зарплаты нет.
 if(B302.settleLiving32)settleLiving32=function(income,expense,...rest){
  try{
