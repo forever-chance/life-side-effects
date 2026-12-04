@@ -46,6 +46,10 @@ run verify27567_sverka.inf node tools/verify27567_sverka.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js
+# 306: журнал развилок — с индексом (с жизнью до 80), INF=off и STORE=off.
+run verify306_forks.inf node tools/verify306_forks.js
+run verify306_forks env INF=off LONG=0 node tools/verify306_forks.js
+run verify306_forks.store env STORE=off LONG=0 node tools/verify306_forks.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
