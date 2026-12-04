@@ -69,7 +69,9 @@ async function helpers(pg) {
     // Часы в реальном времени (clock.js: pulse раз в 250 мс) выключены: месяцы идут только по проверке. Иначе там, где
     // проверка оставляет время идущим, между шагами сами проходят месяцы и жизнь расходится от прогона к прогону.
     pulse = function () {};
-    window.__G = () => typeof gate277 === 'function' ? gate277() : { held: [], st: {}, last: {}, hide: {}, imp: [] };
+    // 303: сцены «Жизни у родителей» (герой 30 лет у родителей) сами встают в очередь и путают счёт окон шлюза — выключены.
+    if (typeof parents303Cfg !== 'undefined') { parents303Cfg.home.chance = 0; parents303Cfg.tie.chance = 0; parents303Cfg.tie.hol = 0; }
+    window.__G =() => typeof gate277 === 'function' ? gate277() : { held: [], st: {}, last: {}, hide: {}, imp: [] };
     // Внутри месяца — свои события: __inj — функции, которые месяц вызовет (как источник события).
     window.__inj = [];
     if (!window.__injOn) { window.__injOn = 1; const b = autonomousMonth; autonomousMonth = function (...a) { const r = b.apply(this, a); for (const f of window.__inj.splice(0)) f(); return r; }; }
