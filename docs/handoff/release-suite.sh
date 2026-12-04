@@ -11,7 +11,10 @@ run g27913 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify2791
 run i27914 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify27914_ids.js
 run card env INF=off OWNER_SAVE=$SAVE node tools/verify273_card.js
 run verify node tools/verify.js
-for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; run $b env INF=off node $f; done
+for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; st=; case $b in verify275_saves|verify27566_space|verify274_continue) st=STORE=off;; esac; run $b env INF=off $st node $f; done
+# 304: сохранения в IndexedDB. Тесты 275, 275.66 и 274 проверяют устройство localStorage (квота 5 МБ, подмена
+# Storage.prototype) — их разделы о нехватке места идут с прежним хранилищем (STORE=off); остальное — с базой.
+run verify304_storage env INF=off node tools/verify304_storage.js
 # 294: старые тесты выше — без индекса цен и вклада (INF=off: сравнивают числа между месяцами и с таблицами до 294);
 # с индексом — тесты 294 и главные проверки денег, прогноза и времени.
 for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] && continue; run $b node $f; done
@@ -35,7 +38,7 @@ run verify303_parents env INF=off node tools/verify303_parents.js
 run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js
 # 275.66: место для жизней (проживает две жизни через игру, несколько минут).
-run verify27566_space.inf node tools/verify27566_space.js
+run verify27566_space.inf env STORE=off node tools/verify27566_space.js
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js
 run bench node tools/save_bench.js 40 3

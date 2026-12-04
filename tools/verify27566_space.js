@@ -33,6 +33,7 @@ const KNOWN_ERRORS = /clubsCatalog19|reading 'name'/;
 async function context(browser, { strip, viewport, seed } = {}) {
   const ctx = await browser.newContext({ viewport: viewport || { width: 1280, height: 900 }, acceptDownloads: true });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await ctx.addInitScript(v => { if (v === 'off') window.__store304Off = true; }, process.env.STORE || ''); /* 304: STORE=off — сохранения в localStorage, как до 304 */
   // Засев один раз на контекст: метка в localStorage — вторая вкладка и перезагрузка хранилище не трогают.
   if (seed) await ctx.addInitScript(snap => { if (localStorage.getItem('__seeded27566')) return; localStorage.clear(); for (const [k, v] of Object.entries(snap)) localStorage.setItem(k, v); localStorage.setItem('__seeded27566', '1'); }, seed);
   await ctx.route('**/*', r => {

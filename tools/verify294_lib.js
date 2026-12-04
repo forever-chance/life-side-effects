@@ -23,6 +23,7 @@ async function page(browser, { country = 'us', seed = +(process.env.SEED || 2751
   // Зерно жизни (visualSeed33) — из Date.now: счётчик, сброс прямо перед «Родиться» (как verify282 с 275.52).
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; window.__now0 = () => { d = 1764000000000; }; });
   await ctx.addInitScript(([inf, mul]) => { if (inf === 'off') window.__inf294Off = true; if (mul) window.__inf294Mul = mul; }, [inf, mul]);
+  await ctx.addInitScript(v => { if (v === 'off') window.__store304Off = true; }, process.env.STORE || ''); /* 304: STORE=off — сохранения в localStorage, как до 304 */
   if (init) await ctx.addInitScript(init);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
