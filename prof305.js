@@ -53,6 +53,10 @@ if(prof305On&&B305.entry295)entry295=function(pid,cc,...rest){
 };
 
 // ---------- кому нужна ординатура ----------
+// Пройденная ординатура / стажировка — запись path16().resid305done {профессия: {страна: тик}}: ставится в конце срока
+// (неполная ставка и отпуск 302 срок не растягивают — он календарный), засчитывается в любой стране.
+function doneOf305(pid){try{const d=path16().resid305done?.[pid];return d&&Object.keys(d).length?d:null;}catch(e){return null;}}
+function markDone305(pid,cc){const x=path16();((x.resid305done??={})[pid]??={})[cc]??=s.clock.ticks;}
 // Стаж в профессии: месяцы работы в ней (как experience.jobs) — и у нынешнего места стажёра по календарю.
 function have305(pid){
  let ex=0;try{ex=path16().experience.jobs?.[pid]||0;}catch(e){}
@@ -62,19 +66,28 @@ function have305(pid){
 }
 // Можно ли сразу самостоятельно: старый диплом открывал профессию по прежним правилам; диплом 295 (до 305) нужной
 // прежде ступени; уже работаете в профессии самостоятельно.
+// Ворота до 305: тот же route295 с прежней ступенью (entry295 без dip305) по дипломам без v305 — открывал ли он
+// профессию. Временная подмена только на время вызова (в сохранении ничего не меняется).
+function pre305(p,cc){
+ const x=path16(),ds=x.diplomas,e=entry295;
+ try{x.diplomas=(ds||[]).filter(d=>d&&!d.v305);entry295=B305.entry295||e;return route295(p,cc);}
+ catch(err){return null;}
+ finally{x.diplomas=ds;entry295=e;}
+}
 function skip305(p,cc,R){
  if(s?.job&&s.job.professionId===p.id&&!s.job.trainee305)return true;
  if(!R)return true;
  if(R.path==='old'||R.path==='free')return true;
- if(R.via==='diploma'&&R.diploma&&!R.diploma.v305&&(ord305[R.diploma.level]??-1)>=(ord305[p.required]??9))return true;
- return false;
+ const R0=pre305(p,cc);
+ return !!(R0&&R0.ok);
 }
 // Нужна ли ординатура (null — нет): данные страны, нет права сразу, срок ещё не пройден.
 function need305(p,cc){
  if(!prof305On||!p||!s)return null;
  const r=rd305(p.id,cc);if(!r)return null;
+ if(doneOf305(p.id))return null;
  let R=null;try{R=route295(p,cc);}catch(e){return null;}
- if(!R||skip305(p,cc,R))return null;
+ if(!R||!R.ok||skip305(p,cc,R))return null;
  const have=have305(p.id);
  if(have>=r.m)return null;
  return {...r,have,left:Math.max(1,Math.ceil(r.m-have))};
@@ -97,7 +110,7 @@ function mark305(v){
   let sal,full,mul;
   if(n.kind==='study'){const w=wage305(v.country,v.city);sal=Math.round(w*n.pay*fr);full=v.salaryFull28!=null?Math.round(w*n.pay):sal;mul=(p.salary||1)/n.pay;}
   else{sal=Math.round(v.salary*n.pay);full=v.salaryFull28!=null?Math.round(v.salaryFull28*n.pay):sal;mul=1/n.pay;}
-  v.trainee305={pid:p.id,m:n.m,kind:n.kind,pay:n.pay,lic:n.lic,mul,t0:v.title,s0:v.salary,f0:v.salaryFull28??null,c0:v.contract45||null,word:word305(p.id)};
+  v.trainee305={pid:p.id,m:n.m,kind:n.kind,pay:n.pay,lic:n.lic,mul,t0:v.title,s0:v.salary,f0:v.salaryFull28??null,c0:v.contract45||null,e0:v.experience45??null,word:word305(p.id)};
   v.title=title305(p,v.country,n,v.title);
   v.salary=sal;if(v.salaryFull28!=null)v.salaryFull28=full;
   // Место стажёра — на весь срок, без «срочного договора» на год.
@@ -106,6 +119,7 @@ function mark305(v){
  }else if(!n&&T){
   v.title=T.t0;v.salary=T.s0;if(T.f0!=null)v.salaryFull28=T.f0;
   if(T.c0)v.contract45=T.c0;else delete v.contract45;
+  if(T.e0!=null)v.experience45=T.e0;
   delete v.trainee305;
  }else if(n&&T&&T.m!==n.m)T.m=n.m;
 }
@@ -127,10 +141,19 @@ if(prof305On&&B305.vacancySalary97)vacancySalary97=function(country,city,profess
 };
 
 // ---------- 295.2: доска — выборка ----------
+// Профессия прежней работы по записи без e.profession (уволились, сокращение, переезд): по названию — с хвостом часов
+// 275.16, ступенью 275.24 и стажёром 305.
+function profOfTitle305(title){
+ const t=typeof jobTitle27516==='function'?jobTitle27516(String(title||'')):String(title||'');
+ const p=professions16.find(q=>q.title===t)||professions16.find(q=>typeof ladder27524!=='undefined'&&(ladder27524[q.id]||[]).includes(t));
+ if(p)return p.id;
+ for(const [pid,T] of Object.entries(residTitles305))if(Object.values(T).includes(t))return pid;
+ return null;
+}
 function keepProfs305(){
  const out=new Set(),x=path16();
  if(s.job?.professionId)out.add(s.job.professionId);
- for(const e of (x.experience.employment||[]).slice(-2))if(e&&e.profession)out.add(e.profession);
+ for(const e of (x.experience.employment||[]).slice(-2)){const id=e&&(e.profession||profOfTitle305(e.title));if(id)out.add(id);}
  for(const [pid,m] of Object.entries(x.experience.jobs||{}))if(m>=board305.keepExp)out.add(pid);
  for(const p of professions16)if(p.required&&hasDiploma16(p.field,p.required))out.add(p.id);
  return out;
@@ -273,6 +296,7 @@ function convert305(){
  if(s.clock.ticks<T.until)return;
  const p=profession16(j.professionId);if(!p)return;
  const cc=T.cc||j.workplace?.country||s.country,word=cap305(T.word);
+ markDone305(p.id,cc);
  if(!licOk305(j,T)){
   if(!T.told){T.told=1;log(word+' окончена',j.title+' · '+word.toLowerCase()+' пройдена. Самостоятельно работать по профессии «'+p.title+'» можно с допуском: '+lowF305(licData295(p.id,cc).how)+'. Пока вы остаётесь на месте стажёра.','Работа',true);}
   return;
@@ -296,6 +320,19 @@ if(prof305On&&B305.salarySim294)salarySim294=function(j,t,...rest){
  try{if(j&&j===s?.job&&due305(j,t))return B305.salarySim294.call(this,converted305(j),t,...rest);}catch(e){console.error(e);}
  return B305.salarySim294.call(this,j,t,...rest);
 };
+// withSteps294 (monthlyBudget, прогноз): переход ставится один раз — на время вызова место уже самостоятельное (зарплата
+// × mul, без отметки стажёра), иначе вложенный at27514 внутри monthlyBudget переводил бы зарплату второй раз.
+if(prof305On&&typeof withSteps294==='function'){
+ const base=withSteps294;
+ withSteps294=function(t,fn,...rest){
+  const j=s?.job,T=j?.trainee305;
+  let due=false;try{due=!!T&&due305(j,t);}catch(e){}
+  if(!due)return base.call(this,t,fn,...rest);
+  const sal=j.salary;
+  try{j.salary=Math.round(sal*T.mul);delete j.trainee305;return base.call(this,t,fn,...rest);}
+  finally{j.salary=sal;j.trainee305=T;}
+ };
+}
 // Вилка стажёра — доля вилки профессии.
 if(prof305On&&B305.band27524Of)band27524Of=function(j,rank=null,p=undefined,...rest){
  const b=B305.band27524Of.call(this,j,rank,p,...rest);
@@ -309,7 +346,7 @@ if(prof305On&&B305.band27524Of)band27524Of=function(j,rank=null,p=undefined,...r
 function leftNow305(){const T=s?.job?.trainee305;return T?Math.max(0,T.until-s.clock.ticks):0;}
 if(prof305On&&B305.careerChance18)careerChance18=function(kind,v,...rest){
  const e=B305.careerChance18.call(this,kind,v,...rest);
- try{const T=s?.job?.trainee305;if(e&&T&&['promotion','salary','transfer'].includes(kind)){const n=leftNow305();e.why.push('Во время '+(T.word==='ординатура'?'ординатуры':'стажировки')+' — по ставке стажёра'+(n>0?': ещё '+span305(n):''));}}catch(err){console.error(err);}
+ try{const T=s?.job?.trainee305;if(e&&T&&leftNow305()>0&&['promotion','salary','transfer'].includes(kind)){const n=leftNow305();e.why.push('Во время '+(T.word==='ординатура'?'ординатуры':'стажировки')+' — по ставке стажёра'+(n>0?': ещё '+span305(n):''));}}catch(err){console.error(err);}
  return e;
 };
 if(prof305On&&B305.raiseWhy2732)raiseWhy2732=function(w,...rest){
@@ -317,15 +354,15 @@ if(prof305On&&B305.raiseWhy2732)raiseWhy2732=function(w,...rest){
  return B305.raiseWhy2732.call(this,w,...rest);
 };
 if(prof305On&&B305.careerOffer18)careerOffer18=function(kind,q=null,...rest){
- if(!q&&s?.job?.trainee305)return;
+ if(!q&&leftNow305()>0)return;
  return B305.careerOffer18.call(this,kind,q,...rest);
 };
 if(prof305On&&B305.careerIncident18)careerIncident18=function(...args){
- if(s?.job?.trainee305)return;
+ if(leftNow305()>0)return;
  return B305.careerIncident18.apply(this,args);
 };
 if(prof305On&&B305.inboundBuild297)inboundBuild297=function(...args){
- if(s?.job?.trainee305)return null;
+ if(leftNow305()>0)return null;
  return B305.inboundBuild297.apply(this,args);
 };
 
@@ -370,7 +407,11 @@ if(prof305On&&B305.licNotReady295)licNotReady295=function(q,...rest){
 // ---------- «сначала бакалавриат»: «Лечебное дело» в США и Канаде ----------
 function firstWhy305(p){
  if(!p||p.level!=='bachelor')return null;
- let sp=null;try{sp=applySpec295(p);}catch(e){}
+ let sp=null;
+ // Живая заявка или учёба: её специальность; поданная до 305 — по прежним правилам (без «сначала бакалавриат»).
+ const a=typeof liveApp295==='function'?liveApp295(p.id):null;
+ if(a){if(!a.v305)return null;sp=a.v295&&a.spec295||null;}
+ else try{sp=applySpec295(p);}catch(e){}
  const list=sp&&firstDegree305[sp];
  if(!list||!list.includes(p.country))return null;
  if(hasDiploma16(null,'bachelor'))return null;

@@ -93,7 +93,7 @@ async function life(browser, i, off) {
       return { age: s.age, cc: s.country, job: !!j, own: !!(typeof owner283 === 'function' && owner283()), retired: !!(typeof retired283 === 'function' && retired283()),
         prof: j && j.professionId || null, contract: c ? c.type : null, trainee: !!(j && j.trainee305), study: !!x.study,
         ends: (x.experience && x.experience.employment || []).map(e => (e.reason || e.type || 'quit') + '@' + e.end),
-        resid: x.resid305 ? JSON.stringify(x.resid305) : '', dip: (x.diplomas || []).length, lic: (x.licenses || []).length, bad };
+        resid: x.resid305done ? Object.keys(x.resid305done).join(',') : '', dip: (x.diplomas || []).length, lic: (x.licenses || []).length, bad };
     });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }

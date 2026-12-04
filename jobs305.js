@@ -16,7 +16,7 @@
 
 const jobs305On=typeof jobs305!=='undefined'&&typeof jobs305Cfg!=='undefined';
 const B305j={};
-for(const k of ['vacancyContract45','monthlyFinance','contractEnds27530','layoffRisk231','autonomousMonth'])B305j[k]=typeof window[k]==='function'?window[k]:null;
+for(const k of ['vacancyContract45','monthlyFinance','contractEnds27530','layoffRisk231','autonomousMonth','toggleSearch16','backgroundJobSearch78'])B305j[k]=typeof window[k]==='function'?window[k]:null;
 function h305j(k){return typeof h2752==='function'?h2752('305j|'+k):.5;}
 function row305(cc){return jobs305[cc]||jobs305.de;}
 
@@ -46,7 +46,7 @@ function outcome305(j=s?.job){
  const key=String(j.employer||j.title||'')+'|'+(j.professionId||'')+'|'+q.started+'|'+q.until; /* без company18: она заводится позже найма, ключ не должен меняться */
  const x=h305j('end|'+key);
  let res=x<E.perm?'perm':x<E.perm+E.renew?'renew':'end';
- const cum=Number.isFinite(q.cum305)?q.cum305:Math.max(0,q.until-(q.started??q.until));
+ const cum=Math.max(0,q.until-(Number.isFinite(q.started)?q.started:q.until)); /* все месяцы срочных подряд: и продления игроком (contractMenu45) */
  let add=h305j('add|'+key)<.5?12:24;
  if(res==='renew'){if(cum+12>E.cap)res='perm';else add=Math.min(add,E.cap-cum);}
  return {res,add,cum};
@@ -63,12 +63,12 @@ function decide305(){
   q.type='permanent';q.until=null;q.history=q.history||[];q.history.push({tick:s.clock.ticks,until:null,by305:'perm'});
   log('Договор стал бессрочным',j.title+': работодатель переводит вас на бессрочный договор. Срочный был до '+whenText305(old)+'.','Работа',true);
  }else if(o.res==='renew'){
-  q.cum305=o.cum+o.add;q.until=old+o.add;q.history=q.history||[];q.history.push({tick:s.clock.ticks,until:q.until,by305:'renew'});
+  q.until=old+o.add;q.history=q.history||[];q.history.push({tick:s.clock.ticks,until:q.until,by305:'renew'});
   log('Договор продлён',j.title+': работодатель продлевает срочный договор ещё на '+o.add+' мес. — до '+whenText305(q.until)+'.','Работа',true);
  }else{
   q.retry=Math.max(q.retry||0,old);
-  const on=searchOn305(j.professionId);
-  log('Договор не продлят',j.title+': работодатель не будет продлевать договор — работа закончится '+(whenText305(old,'in')?'в '+whenText305(old,'in'):'в срок')+'.'+(on?' Фоновый поиск работы включён: выключить можно в «Работе».':' Можно начать искать заранее.'),'Работа',true);
+  const was=!!path16().search,on=!was&&searchOn305(j.professionId);
+  log('Договор не продлят',j.title+': работодатель не будет продлевать договор — работа закончится '+(whenText305(old,'in')?'в '+whenText305(old,'in'):'в срок')+'.'+(on?' Фоновый поиск работы включён: выключить можно в «Работе».':was?' Фоновый поиск работы уже идёт.':' Можно начать искать заранее.'),'Работа',true);
  }
 }
 if(jobs305On&&B305j.monthlyFinance)monthlyFinance=function(...args){
@@ -118,12 +118,18 @@ function lostCheck305(){
 // и поиск не включал — через firstIdle (3) мес. подряд поиск включается сам, один раз за жизнь (выключили — не трогаем).
 // Направление — последнего диплома, без диплома — «Сервис и гостеприимство» (места «с улицы»).
 function neverWorked305(x){return !s.job&&!(x.experience.employment||[]).length&&!(x.experience.total>0);}
+// Поиск игрок уже трогал сам (включал или выключал — searchView78 ставит toggleSearch16) — решение его, не трогаем.
+function touched305(x){return !!(x.searchTouched305||x.searchView78);}
 function idleNow305(x){
- if(s.dead||s.age<18||s.age>=67||s.job||x.study||x.search)return false;
+ if(s.dead||s.age<18||s.age>=67||s.job||x.study||x.search||touched305(x))return false;
  try{if(typeof retired283==='function'&&retired283())return false;}catch(e){}
  try{if(typeof owner283==='function'&&owner283())return false;}catch(e){}
+ try{if(typeof irrWork299==='function'&&irrWork299())return false;}catch(e){} /* регулярные гонорары — работа */
+ if((s.clock.tasks||[]).some(q=>q&&q.kind==='prep299'&&!['completed','cancelled'].includes(q.state)))return false; /* «Год подготовки» 299 */
+ if((x.applications||[]).some(a=>a&&['offered','accepted'].includes(a.status)))return false; /* учёба принята, ещё не началась */
  return neverWorked305(x);
 }
+function fieldName305(f){const n=fields16[f]?.name||'';return typeof yoText269==='function'?yoText269(n):n;}
 function firstCheck305(){
  if(!s||s.dead||!jobs305Cfg.search)return;
  const x=path16(),st=s.jobs305??={};
@@ -134,17 +140,43 @@ function firstCheck305(){
  const d=(x.diplomas||[]).filter(q=>q&&q.field&&fields16[q.field]).at(-1),field=d?.field||'service';
  if(!searchOn305(null,field))return;
  st.first=s.clock.ticks;
- log('Поиск первой работы',(d?'Учёба позади, ':'')+'три месяца без работы и без учёбы — фоновый поиск работы включён: '+String(fields16[field]?.name||'').toLowerCase()+', рядом с домом. Отклики уходят сами раз в два месяца; направление и выключение — в «Работе».','Работа',true);
+ log('Поиск первой работы',(d?'Учёба позади, а работы пока нет: ':'Три месяца без работы и без учёбы: ')+'фоновый поиск работы включён — «'+fieldName305(field)+'», рядом с домом. Отклики уходят сами раз в два месяца; направление и выключение — в «Работе».','Работа',true);
+}
+// Переезд: поиск всегда в стране, где вы живёте (searchView78 ставится при включении и раньше не менялся — после
+// переезда фоновый поиск откликался на вакансии прежней страны). Поиск за границей («abroad», удалённо) — как выбран.
+if(jobs305On&&B305j.backgroundJobSearch78)backgroundJobSearch78=function(...args){
+ try{const x=s&&path16(),v=x?.searchView78;if(x&&x.search&&v&&v.country!==s.country&&!['abroad','remote'].includes(v.format))x.searchView78={...v,country:s.country,page:0};}catch(e){console.error(e);}
+ return B305j.backgroundJobSearch78.apply(this,args);
+};
+if(jobs305On&&B305j.toggleSearch16)toggleSearch16=function(...args){
+ try{if(s)path16().searchTouched305=1;}catch(e){}
+ return B305j.toggleSearch16.apply(this,args);
+};
+// Работа кончилась переездом (relocation68): через 2 мес. без работы на новом месте поиск включается сам — один раз на
+// переезд, если есть право работать (275.6), не до 18, не на пенсии, не учитесь и поиск не включён.
+function movedCheck305(){
+ if(!s||s.dead||s.job||!jobs305Cfg.search)return;
+ const x=path16(),e=(x.experience.employment||[]).at(-1);
+ if(!e||e.reason!=='relocation'||e.s305m||!Number.isFinite(e.end)||s.clock.ticks-e.end<jobs305Cfg.movedIdle)return;
+ e.s305m=1;
+ if(x.search||x.study||s.age<18||s.age>=67)return;
+ try{if(typeof retired283==='function'&&retired283())return;}catch(err){}
+ try{if(typeof permission16==='function'&&!permission16(s.country,'work'))return;}catch(err){}
+ const pid=e.profession||professions16.find(p=>p.title===(typeof jobTitle27516==='function'?jobTitle27516(e.title):e.title))?.id||null;
+ if(!searchOn305(pid))return;
+ const f=pid&&profession16(pid)?.field;
+ log('Поиск работы на новом месте','После переезда работы пока нет: фоновый поиск включён — '+(typeof inCountry27536==='function'?inCountry27536(s.country):'в новой стране')+(f?', «'+fieldName305(f)+'»':'')+', рядом с домом. Выключить можно в «Работе».','Работа',true);
 }
 if(jobs305On&&B305j.autonomousMonth)autonomousMonth=function(...args){
  const out=B305j.autonomousMonth.apply(this,args);
  try{lostCheck305();}catch(e){console.error(e);}
  try{firstCheck305();}catch(e){console.error(e);}
+ try{movedCheck305();}catch(e){console.error(e);}
  return out;
 };
 
 // ---------- записи: must мимо «6 за 10 лет» (договор продлевают и раз в год) ----------
-const titles305=new Set(['Поиск первой работы','Ординатура окончена','Стажировка окончена','Самостоятельная практика','Договор стал бессрочным','Договор продлён','Договор не продлят']);
+const titles305=new Set(['Поиск первой работы','Поиск работы на новом месте','Ординатура окончена','Стажировка окончена','Самостоятельная практика','Договор стал бессрочным','Договор продлён','Договор не продлят']);
 if(jobs305On&&typeof mustFree277==='function'){
  const base=mustFree277;
  mustFree277=function(title,...args){return titles305.has(String(title))||base.call(this,title,...args);};

@@ -129,7 +129,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         while (s.job && s.job.trainee305 && s.clock.ticks < s.job.trainee305.until - 1 && guard++ < 80) __month();
         out.pre = { t: s.clock.ticks, until: s.job?.trainee305?.until, sal: s.job?.salary };
         out.fc = at27514(1, () => s.job.salary);
-        out.budget = (() => { try { return monthlyBudget().income; } catch (e) { return null; } })();
+        out.budget = (() => { try { if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0; return monthlyBudget().income; } catch (e) { return null; } })();
+        out.own = at27514(1, () => own27514());
         __month();
         out.post = { t: s.clock.ticks, title: s.job?.title, sal: s.job?.salary, T: !!s.job?.trainee305, resid: s.job?.resid305 };
         out.log = s.log.slice(0, 8).map(e => e.title + ' | ' + e.text);
@@ -146,6 +147,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       check(r.job && r.job.title === 'Врач-ординатор' && r.job.T && r.job.T.until - r.job.T.start === 36, '1. вышли на место стажёра: срок 36 мес.' + tag, r.job);
       check(r.prom && r.prom.some(w => /^Во время ординатуры/.test(w)) && r.inb === null, '1. во время ординатуры — без повышения и без входящих предложений' + tag, [r.prom, r.inb]);
       check(r.post && r.post.title === 'Врач' && !r.post.T && r.post.resid && /Ординатура окончена/.test(r.log.join('\n')) && Math.abs(r.post.sal / r.pre.sal - 1 / .65) < .2, '1. срок прошёл: «Врач», зарплата ÷ 0,65 (с индексацией), запись «Ординатура окончена»' + tag, { pre: r.pre, post: r.post, log: r.log.slice(0, 3) });
+      check(r.budget != null && Math.abs(r.budget - r.post.sal / 12) / (r.post.sal / 12) < .05, '1. monthlyBudget в месяц перехода: доход = зарплата врача (не переведённая дважды)' + tag, { budget: r.budget, own: r.own, salMonth: r.post.sal / 12 });
       check(Math.abs(r.fc - r.post.sal) <= 1, '1. прогноз на месяц перехода = факт (зарплата ' + Math.round(r.post.sal) + ')' + tag, { fc: r.fc, post: r.post.sal });
       check(r.months >= 35 && r.months <= 37, '1. срок — по календарю (' + r.months + ' мес.)' + tag, r.months);
       check(!r.nan.length && !errors.length, '1. без NaN и ошибок страницы' + tag, [r.nan, errors.slice(0, 3)]);
@@ -349,7 +351,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         return out;
       });
       const r2 = await ev(pg, () => { // с дипломом — направление диплома; 17 лет и учёба — нет
-        const x = path16(); delete s.jobs305; x.search = false; s.jobSearch.enabled = false; x.diplomas = [{ id: 'd-t', field: 'trade', level: 'vocational', country: s.country, title: 'Проверка', university: 'Проверка', year: s.year }];
+        const x = path16(); delete s.jobs305; delete x.searchView78; delete x.searchTouched305; x.search = false; s.jobSearch.enabled = false; x.diplomas = [{ id: 'd-t', field: 'trade', level: 'vocational', country: s.country, title: 'Проверка', university: 'Проверка', year: s.year }];
         for (let k = 0; k < 3; k++) __month(); const a = { search: x.search, field: x.searchView78 && x.searchView78.field };
         delete s.jobs305; x.search = false; s.jobSearch.enabled = false; x.study = { program: programs16[0].id, status: 'active', progress: 0 };
         for (let k = 0; k < 4; k++) { s.clock.ticks++; s.clock.ticks--; firstCheck305(); } const b = x.search; x.study = null;
@@ -362,6 +364,92 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.after === false, '7. выключили сами — больше не включается', r.after);
         check(r2.a.search && r2.a.field === 'trade' && r2.b === false && r2.c === false, '7. с дипломом — его направление; во время учёбы и до 18 — нет', r2);
         check(!errors.length, '7. без ошибок', errors.slice(0, 3));
+      }
+      await ctx.close();
+    }
+    // ---------- 8. Проверка 305: неполная ставка, дипломы 295, стажёр после срока, «сначала бакалавриат» по заявке ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 3058 });
+      const r = await ev(pg, () => {
+        __grow(26); __langs(); const out = {}, x = path16();
+        __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1 }); x.licenses = ['doctor:nl'];
+        __vac('doctor'); const v = x.vacancies.find(q => q.profession === 'doctor' && q.fraction28 === .5);
+        __hire(v); out.half = s.job && { T: !!s.job.trainee305 };
+        let g = 0; while (s.job?.trainee305 && g++ < 60) __month();
+        out.conv = { g, title: s.job?.title, done: x.resid305done && Object.keys(x.resid305done.doctor || {}), exp: x.experience.jobs.doctor };
+        s.job = null; s.workHours = null; const v2 = __vac('doctor'); out.again = v2 && { title: v2.title, T: !!v2.trainee305 };
+        // два диплома 295 (до 305): бакалавриат и магистратура права в России — магистратура открывала адвоката и до 305
+        s.country = 'ru'; s.citizenship = 'ru'; s.citizenships = ['ru'];
+        x.diplomas = [{ id: 'b', field: 'law', level: 'bachelor', v295: 1, spec295: 'law', country: 'ru', title: 'П', university: 'П', year: s.year - 3 }, { id: 'm', field: 'law', level: 'master', v295: 1, spec295: 'law', country: 'ru', title: 'П', university: 'П', year: s.year - 1 }];
+        x.licenses = ['lawyer:ru']; const v3 = __vac('lawyer', 'ru'); out.two295 = v3 && { title: v3.title, T: !!v3.trainee305 };
+        return out;
+      });
+      if (r.error) check(false, '8. сценарий', r);
+      else {
+        check(r.half && r.half.T && r.conv.title === 'Врач' && r.conv.done && r.conv.done.length === 1 && r.again && !r.again.T, '8. ординатура на полставки: срок по календарю, запись «пройдена» — потом место врача, а не новая ординатура', r);
+        check(r.two295 && !r.two295.T && r.two295.title === 'Адвокат', '8. дипломы 295 бакалавр + магистр — сразу адвокат, как до 305', r.two295);
+        check(!errors.length, '8. без ошибок', errors.slice(0, 3));
+      }
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3059 });
+      const r = await ev(pg, () => {
+        __grow(23); __langs(); const out = {}, x = path16(); x.licenses = [];
+        __dip({ field: 'law', level: 'bachelor', v295: 1, spec295: 'law', v305: 1 });
+        __hire(__vac('lawyer')); let g = 0; while (s.job?.trainee305 && s.clock.ticks < s.job.trainee305.until && g++ < 40) __month();
+        out.T = !!s.job?.trainee305; out.prom = careerChance18('promotion').why.filter(w => /^Во время/.test(w));
+        return out;
+      });
+      check(!r.error && r.T && r.prom.length === 0, '8. стажёр после срока без допуска — не «во время стажировки»: повышения и сокращения как у всех', r);
+      check(!errors.length, '8. без ошибок (стажёр)', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'us', seed: 3060 });
+      const r = await ev(pg, () => {
+        __grow(19); __langs(); const x = path16(); x.diplomas = [];
+        const p = programs16.find(q => q.country === 'us' && q.field === 'medicine' && q.level === 'bachelor' && specChoices295(q).includes('genmed'));
+        x.applications.push({ id: 'app-old', program: p.id, status: 'accepted', started: s.clock.ticks - 3, v295: 1, spec295: 'genmed', roll: 0, probability: 1 });
+        const old = admission16(p).why.filter(w => /первый диплом/.test(w));
+        x.applications.at(-1).v305 = 1; const neu = admission16(p).why.filter(w => /первый диплом/.test(w));
+        return { old, neu };
+      });
+      check(!r.error && r.old.length === 0 && r.neu.length === 1, '8. «сначала бакалавриат» — по живой заявке: поданная до 305 — как раньше, с 305 — по её специальности', r);
+      check(!errors.length, '8. без ошибок (заявка)', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 9. Поиск первой работы — не мешает решениям игрока; переезд — поиск в новой стране ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', seed: 3061 });
+      const r = await ev(pg, () => {
+        const out = {}, x = path16();
+        const reset = () => { delete s.jobs305; x.study = null; x.search = false; s.jobSearch.enabled = false; s.job = null; x.experience.employment = []; x.experience.total = 0; delete x.searchView78; delete x.searchTouched305; x.applications = []; s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'prep299'); };
+        const run = () => { for (let k = 0; k < 4; k++) __month(); return x.search; };
+        reset(); x.searchView78 = { ...x.view }; out.touched = run();
+        reset(); task16('prep299', 'Год подготовки · Медицина', 12, { field299: 'medicine', country299: s.country }, 6); out.prep = run();
+        reset(); const p = programs16.find(q => q.country === s.country && q.level === 'bachelor'); x.applications.push({ id: 'app-t', program: p.id, status: 'accepted', started: s.clock.ticks, v305: 1 }); out.applied = run();
+        reset(); out.plain = run(); out.text = s.log.filter(e => e.title === 'Поиск первой работы').map(e => e.text)[0] || '';
+        // переезд: поиск включён в Испании, живёте в Германии — отклики в Германии
+        __grow(33); __langs(); s.job = null; x.applications = []; x.jobApplications = [];
+        Object.assign(x.view, { country: 'es', field: 'service', format: 'near', page: 0 }); x.search = false; toggleSearch16();
+        s.country = 'de'; s.citizenships = ['es', 'de']; s.citizenship = 'es'; s.housing.city = cities.de[0];
+        x.lastSearch = -99; x.marketKey = null; const t = toast; toast = () => {}; try { backgroundJobSearch78(); } finally { toast = t; }
+        out.moved = { view: x.searchView78.country, apps: [...new Set(x.jobApplications.map(a => a.vacancy.country))] };
+        // работа кончилась переездом — через 2 мес. поиск сам
+        x.search = false; s.jobSearch.enabled = false; x.jobApplications = [];
+        x.experience.employment.push({ title: 'Продавец', profession: 'retail', end: s.clock.ticks, reason: 'relocation' });
+        const L0 = s.log.length; __month(); out.m1 = x.search; __month(); out.m2 = x.search;
+        out.movedLog = s.log.slice(0, s.log.length - L0).filter(e => e.title === 'Поиск работы на новом месте').map(e => e.text);
+        return out;
+      });
+      if (r.error) check(false, '9. сценарий', r);
+      else {
+        check(r.touched === false && r.prep === false && r.applied === false && r.plain === true, '9. поиск первой работы: не включается, если поиск уже трогали, во время «Года подготовки» и при принятой учёбе', r);
+        check(/^[А-ЯЁ]/.test(r.text) && /«Сервис и гостеприимство»/.test(r.text), '9. текст записи — с заглавной, направление как на экране', r.text);
+        check(r.moved.view === 'de' && r.moved.apps.length && r.moved.apps.every(c => c === 'de'), '9. после переезда фоновый поиск откликается в новой стране', r.moved);
+        check(r.m1 === false && r.m2 === true && r.movedLog.length === 1 && /в Германии/.test(r.movedLog[0]), '9. работа кончилась переездом — через 2 мес. поиск в новой стране сам, запись', r);
+        check(!errors.length, '9. без ошибок', errors.slice(0, 3));
       }
       await ctx.close();
     }
