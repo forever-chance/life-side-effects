@@ -193,6 +193,82 @@ async function metric(pg, n) {
       }, { none: true });
       check(Array.isArray(pure) && pure.length && pure.every(r => r.same && r.draws === 0), '2. сборка предложения не меняет s и не тратит случайные числа', pure);
 
+      // Работающему — никогда не чужая профессия без пометки: учитель с предметом, новичок, алиас 290, работа без
+      // профессии в игре. По 40 тикам на случай: своя профессия (или «другая профессия» с пометкой) либо ничего.
+      const edge = await ev(() => {
+        const out = {};
+        const run = (name, setup) => {
+          const r = { n: 0, own: 0, field: 0, mark: 0, none: 0, bad: [], kinds: {} };
+          for (let k = 0; k < 40; k++) {
+            setup(); const own = s.job.professionId, alias = typeof alias290 !== 'undefined' && alias290[own];
+            s.clock.ticks += 31; const a = __offer();
+            if (!a) { r.none++; continue; }
+            r.n++; const v = a.vacancy, i = v.inbound297 || {};
+            r.kinds[i.kind || 'old'] = (r.kinds[i.kind || 'old'] || 0) + 1;
+            if (v.profession === own || v.profession === alias) { r.own++; if (own === 'teacher' && v.subject26 !== s.job.subject26) r.bad.push('предмет ' + v.subject26); }
+            else if (i.kind === 'field') { r.field++; if (i.change) r.mark++; }
+            else r.bad.push(i.kind + ':' + v.profession + ' ' + v.title);
+            path16().jobApplications.pop();
+          }
+          out[name] = r;
+        };
+        run('teacher', () => {
+          __job('teacher', { months: 60 }); s.job.subject26 = 'history'; s.job.title = teachingSubjects26.history.title; s.hoursJob = s.job.title;
+          const X = path16(); if (!X.diplomas.some(d => d.subject26 === 'history')) X.diplomas.push({ id: 'd297-hist', field: 'education', level: 'bachelor', subject26: 'history', title: 'Диплом', university: 'Проверка', year: s.year - 10 });
+        });
+        run('newbie', () => { __job('developer', { months: 6 }); const X = path16(); X.experience.fields.computing = 6; X.experience.jobs.developer = 6; });
+        run('camera', () => { __job('cameraOperator', { months: 40 }); s.job.professionId = 'cameraoperator'; s.job.title = 'Видеооператор'; });
+        run('legacy', () => { __job('developer', { months: 40 }); delete s.job.professionId; s.job.title = 'Программист старой карьеры'; s.job.careerId = 'code'; });
+        run('nofield', () => { __job('developer', { months: 40 }); delete s.job.professionId; s.job.title = 'Непонятная работа'; delete s.job.careerId; });
+        return out;
+      }, null);
+      for (const [k, r] of Object.entries(edge || {})) note('работающий · ' + k + ': ' + JSON.stringify(r));
+      check(!!edge && Object.values(edge).every(r => r.bad.length === 0), '2. работающему — своя профессия или «другая профессия» с пометкой, не запасной путь', edge);
+      check(!!edge && edge.teacher.own >= 30 && edge.newbie.own >= 30 && edge.camera.own >= 30, '2. учитель с предметом, новичок 6 мес., видеооператор — по своей профессии', edge && [edge.teacher, edge.newbie, edge.camera].map(r => r.own));
+      check(!!edge && edge.legacy.field === edge.legacy.n && edge.legacy.mark === edge.legacy.n && edge.legacy.n > 30 && edge.nofield.n === 0, '2. работа без профессии в игре: по направлению прежней карьеры с пометкой, без направления — без предложения', edge && [edge.legacy, edge.nofield]);
+
+      // Другая профессия — в вилке новой профессии; пометка на карточке и выше, и ниже нынешней.
+      const fld = await ev(() => {
+        const out = { n: 0, outBand: [], noMark: 0, card: 0 };
+        for (let k = 0; k < 400 && out.n < 12; k++) {
+          __job('doctor', { months: 120, x: 2.6 }); s.clock.ticks += 29; const a = __offer();
+          if (!a) continue; const v = a.vacancy, i = v.inbound297;
+          if (i.kind === 'field') {
+            out.n++; const q = profession16(v.profession), f = { ...s.job, professionId: q.id }; for (const key of ['rank27524', 'hireFull27524', 'company18', 'v27524']) delete f[key];
+            const b = band27524Of(f, baseRankOf27524(q), q);
+            if (b && (v.salary < b.min - 1 || v.salary > b.max + 1)) out.outBand.push([q.id, v.salary, b.min, b.max]);
+            if (!i.change) out.noMark++;
+            jobDetails16(a.id, true); if (__modal().text.includes('Другая профессия')) out.card++; __close();
+          }
+          path16().jobApplications.pop();
+        }
+        return out;
+      }, null);
+      check(!!fld && fld.n > 0 && fld.outBand.length === 0 && fld.noMark === 0 && fld.card === fld.n, '2. другая профессия: сумма в вилке новой профессии, пометка «Другая профессия» на карточке', fld);
+
+      // Другой город: город не склоняется.
+      const city = await ev(() => {
+        // В других городах зарплаты втрое ниже (подмена на время сценария).
+        const w0 = wage27524, home = residenceCity(); wage27524 = (cc, c) => w0(cc, c) * (c === home ? 1 : 1 / 3);
+        try { for (let k = 0; k < 600; k++) { __job('accountant', { months: 60, x: 2.6 }); s.clock.ticks += 29; const a = __offer(); if (!a) continue; const i = a.vacancy.inbound297; path16().jobApplications.pop(); if (i.kind === 'city' && i.reason) return i.reason; } }
+        finally { wage27524 = w0; }
+        return '';
+      }, '');
+      check(/^Другой город — [^:]+: зарплаты там ниже, чем в вашем городе; нужен переезд$/.test(city), '2. «Другой город — Город: …» без склонения города', city);
+
+      // Наём на начальную ступень — без ступени и часов ответственности; ступень выше начальной — пишется.
+      const rk = await ev(() => {
+        const one = (rank, want) => {
+          __job('accountant', { rank, months: 60 }); if (rank === 1) delete s.job.rank27524;
+          let a = null; for (let k = 0; k < 80; k++) { s.clock.ticks += 31; if (a) path16().jobApplications.pop(); a = __offer(); if (a && a.vacancy.inbound297.kind === want) break; }
+          a.status = 'accepted'; s.workHours = 0; s.clock.tasks = []; startJob16(a.id); __close();
+          return { kind: a.vacancy.inbound297.kind, R: a.vacancy.inbound297.rank, saved: s.job.rank27524 ?? null, resp: jobResp27524(s.job) };
+        };
+        return { base: one(1, 'same'), up: one(1, 'up'), r3: one(3, 'same') };
+      }, null);
+      check(!!rk && rk.base.kind === 'same' && rk.base.saved === null && rk.base.resp === 0, '2. наём на начальную ступень — без записанной ступени и часов ответственности', rk && rk.base);
+      check(!!rk && rk.up.kind === 'up' && rk.up.saved === 2 && rk.r3.saved === 3, '2. ступенью выше / ступень 3 — ступень записана', rk && [rk.up, rk.r3]);
+
       // Карточка: «Сейчас вы получаете» той же суммой, что в «Моей работе».
       const card = await ev(() => {
         __close(); __job('accountant', { rank: 2, months: 70 });
