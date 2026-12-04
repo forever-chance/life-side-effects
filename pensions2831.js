@@ -173,7 +173,7 @@ if(on2831){
  retired283=function(...args){
   const b=B2831.retired283.apply(this,args);
   if(b||busy2831)return b;
-  try{busy2831++;return due2831(st283());}catch(e){console.error(e);return b;}finally{busy2831--;}
+  try{busy2831++;return calm2831(()=>due2831(st283()));}catch(e){console.error(e);return b;}finally{busy2831--;}
  };
  // Рост пенсии после назначения: по странам без роста (grow:false) — стаж на день назначения (снимок 275.63).
  pensionCalc283=function(o={},...rest){
@@ -329,10 +329,11 @@ if(on2831&&typeof lifestyleAge282==='object')try{
  const d=Object.getOwnPropertyDescriptor(lifestyleAge282,'retire'),g=d&&d.get;
  if(g)Object.defineProperty(lifestyleAge282,'retire',{configurable:true,enumerable:true,get(){
   try{
-   if(s&&s.clock&&!s.dead&&s.age>=18&&paidJob283()){
+   if(s&&s.clock&&!s.dead&&s.age>=18&&calm2831(()=>{
+    if(!paidJob283())return false;
     const st=st283();
-    if(st&&(st.ret?.work2831||!st.ret&&rule2831(s.country).start==='age'&&ageReached283()))return workEndAge283();
-   }
+    return !!(st&&(st.ret?.work2831||!st.ret&&rule2831(s.country).start==='age'&&ageReached283()));
+   }))return workEndAge283();
   }catch(e){}
   return g.call(this);
  }});
