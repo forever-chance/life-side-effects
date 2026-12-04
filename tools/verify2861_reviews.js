@@ -437,7 +437,7 @@ async function helpers(pg) {
   if (!BASE) {
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
     check('офлайн: оба файла в offline-assets.json (по алфавиту), кэш life-offline-287.3 или новее', ['business2861-data.js', 'business2861.js'].every(f => assets.includes(f)) && JSON.stringify(assets) === JSON.stringify([...assets].sort()) &&
-      /'life-offline-(287\.[3-9]|28[89]|29\d)[.\da-z]*'/.test(worker));
+      /'life-offline-(3\d\d|287\.[3-9]|28[89]|29\d)[.\da-z]*'/.test(worker));
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), at = f => order.indexOf(f);
     check('index.html: business2861-data.js, затем business2861.js — сразу после business286.js, перед bootstrap61.js',
       at('business2861-data.js') === at('business286.js') + 1 && at('business2861.js') === at('business2861-data.js') + 1 && at('business2861.js') < at('bootstrap61.js'),

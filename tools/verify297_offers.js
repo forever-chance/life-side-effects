@@ -137,9 +137,9 @@ async function metric(pg, n) {
     if (!BASE) {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('offers297.js'), b = order.indexOf('bootstrap61.js');
-      check(i > 0 && i < b && order.slice(i + 1, b).every(f => /^(goals296|[a-z]+29[7-9])(-data)?\.js$/.test(f)) && i > order.indexOf('pensions2831.js') && i > order.indexOf('fixes27563.js'), '0. offers297.js — последним перед bootstrap61.js', order.slice(i - 2, b + 1));
+      check(i > 0 && i < b && order.slice(i + 1, b).every(f => /^(goals296|[a-z]+(29[7-9]|3\d\d))(-data)?\.js$/.test(f)) && i > order.indexOf('pensions2831.js') && i > order.indexOf('fixes27563.js'), '0. offers297.js — последним перед bootstrap61.js', order.slice(i - 2, b + 1));
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
-      check(/"offers297\.js"/.test(assets) && /life-offline-29[7-9]/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json и кэш');
+      check(/"offers297\.js"/.test(assets) && /life-offline-(29[7-9]|3\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json и кэш');
     }
 
     // 1. Метрика: работающему — не ниже нынешней без причины; по профессии; NaN нет. Страны × зёрна, индекс 294 и INF=off.

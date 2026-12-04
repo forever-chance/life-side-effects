@@ -71,7 +71,7 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       check(/fixes27547\.js\?v=275\.47/.test(INDEX_RAW) && /fixes27547-data\.js\?v=275\.47/.test(INDEX_RAW) && /social68\.js\?v=275\.4[7-9]/.test(INDEX_RAW), '0. index.html: ?v=275.47 у fixes27547, data и social68');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27547.js') && list.includes('fixes27547-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту, без \\n');
-      const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
+      const m = /'life-offline-(3\d\d|[\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
       check(!!m && ver(m[1]) >= ver('275.47'), '0. кэш life-offline не ниже 275.47', m && m[1]);
       for (const f of ['fixes27547.js', 'fixes27547-data.js']) check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), '0. без lookbehind: ' + f);
       check(/275\.47/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /fixes27547/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CLAUDE.md: абзац о 275.47');

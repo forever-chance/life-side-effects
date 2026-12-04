@@ -66,7 +66,7 @@ async function openPage(browser, noNew) {
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check('offline-assets.json: 63 картинки и оба скрипта, одна строка, по алфавиту, без пробелов',
       files.every(f => list.includes(f)) && !Object.keys(ALIAS).some(id => list.some(f => f.includes(id + '/'))) && list.includes('fixes27550.js') && list.includes('fixes27550-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()));
-    const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
+    const m = /'life-offline-(3\d\d|[\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
     check('кэш life-offline не ниже 287.4', !!m && ver(m[1]) >= ver('287.4'), m && m[1]);
     for (const f of ['fixes27550.js', 'fixes27550-data.js']) check('без lookbehind: ' + f, !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     const idx = INDEX;

@@ -120,7 +120,7 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
     const lb = ['childhood298.js', 'childhood298-data.js', 'childhood298-win.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
     const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-    check(/childhood298/.test(md) && /Текущая сборка — 298/.test(md), '0. CLAUDE.md: абзац о 298 и шапка');
+    check(/childhood298/.test(md) && /Текущая сборка — (298|299|3\d\d)/.test(md), '0. CLAUDE.md: абзац о 298 и шапка');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-298.txt')), '0. CHANGES-298.txt');
     check(/childhood298-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: childhood298-data.js в LIVE_DATA');
   }

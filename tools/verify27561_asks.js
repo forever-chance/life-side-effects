@@ -80,11 +80,11 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27561.js');
-      check(i > 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275(6[2-9]|[7-9]\d)|pensions2831|goals296|offers297|childhood298)(-data)?\.js$/ /* 283.1: и pensions2831*.js; 296, 297, 298 */.test(f)) /* 275.61 при слиянии: за ним — только более поздние точечные (275.62) */, '0. fixes27561.js — последним перед bootstrap61.js (за ним — только более поздние fixes2756x)', order.slice(-5));
+      check(i > 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275(6[2-9]|[7-9]\d)|pensions2831|goals296|offers297|childhood298|family301)(-data)?\.js$/ /* 283.1: и pensions2831*.js; 296, 297, 298 */.test(f)) /* 275.61 при слиянии: за ним — только более поздние точечные (275.62) */, '0. fixes27561.js — последним перед bootstrap61.js (за ним — только более поздние fixes2756x)', order.slice(-5));
       check(/fixes27561\.js\?v=275\.61/.test(INDEX_RAW) && /director277-data\.js\?v=(275\.6[1-9]|283\.1|29\d)/.test(INDEX_RAW) /* 283.1: или новее */, '0. index.html: ?v=275.61 у fixes27561 и director277-data');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27561.js') && !/\s/.test(assets), '0. offline-assets.json: файл есть, одна строка');
-      const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
+      const m = /'life-offline-(3\d\d|[\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
       check(!!m && ver(m[1]) >= ver('295.3'), '0. кэш life-offline не ниже 295.3', m && m[1]);
       check(!/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes27561.js'), 'utf8')), '0. без lookbehind');
       check(/^СБОРКА 275\.61/m.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')), '0. CHANGES-275.txt: раздел 275.61');
