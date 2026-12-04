@@ -57,16 +57,17 @@ function shortF299(n){const S=jobs299Cfg.short;return 1-Math.min(S.max,(n||0)*S.
 // концами циклов — по прямой (предложение приходит в конце цикла, «месяц» внутри — для сравнения со страной).
 function halfMonth299(F,cycle=jobs299Cfg.cycle){
  let m0=0,f0=0;
- for(let c=0;c<F.length;c++){const m=cycle*(c+1),f=F[c];if(f>=.5)return m0+(m-m0)*(.5-f0)/Math.max(1e-9,f-f0);m0=m;f0=f;}
+ const lag=jobs299Cfg.lag||0;
+ for(let c=0;c<F.length;c++){const m=cycle*(c+1)+lag,f=F[c];if(f>=.5)return m0+(m-m0)*(.5-f0)/Math.max(1e-9,f-f0);m0=m;f0=f;}
  return Infinity;
 }
 // Модель стенда для подбора базы: безработный (перерыв с первого отклика), 30 лет, fit 0,6, без рекомендации, в цикле —
 // k откликов; к циклу c «устали искать» = ⌊c·k/per⌋ (почти всё — отказы).
-function searchCurve299(pApp,{cycles=240,gap=true,burn=true}={}){
+function searchCurve299(pApp,{cycles=240,gap=true,burn=true,inbound=true}={}){
  const C=jobs299Cfg,F=[],piRef=piOf299(C.fitRef),cap=C.pr.hi*piRef;let S=1;
  for(let c=0;c<cycles;c++){
-  const m=Math.max(C.floor??0,(burn?burnF299(Math.floor(c*C.k/C.burn.per)):1)*(gap?gapF299(C.cycle*c):1));
-  const q=Math.min(cap,pApp*m);S*=Math.pow(1-q,C.k);F.push(1-S);
+  const m=Math.max(C.floor??0,(burn?burnF299(Math.floor(c*C.k/C.burn.per)):1)*(gap?gapF299(C.cycle*c+(C.lag||0)):1));
+  const q=Math.min(cap,pApp*m);S*=Math.pow(1-q,C.k)*(inbound?Math.pow(1-(C.inbound||0),C.cycle):1);F.push(1-S);
  }
  return F;
 }
@@ -130,17 +131,34 @@ if(typeof traitKeys2772!=='undefined'&&typeof traitFx2772!=='undefined'){
 }
 function moodMul299(){try{if(typeof trait2772==='function'&&(typeof traitsOn2772!=='function'||traitsOn2772()))return trait2772(s,'search.rejection');}catch(e){}return 1;}
 
-// Месяцев без работы и без учёбы — от последнего ухода с работы (без него перерыва нет: первая работа).
+// Перерыв в работе: месяцев от последней работы после 18 лет (подростковые подработки не в счёт); своё дело и
+// регулярные гонорары — работа; учёба идёт — перерыва нет; кто ни разу не работал — от конца учёбы или от 18 лет.
+function heroAgeAt299(tick){return (s.age||0)-(s.clock.ticks-tick)/12;}
+function irrWork299(){try{const r=s.pension283?.irr?.rate,W=c().wage/12;return Number.isFinite(r)&&Number.isFinite(W)&&W>0&&r>=W*.2;}catch(e){return false;}}
 function gapMonths299(x=path16()){
  if(s.job||x.study&&x.study.status!=='withdrawn')return 0;
- const ends=(x.experience?.employment||[]).map(q=>q?.end).filter(Number.isFinite);
- if(!ends.length)return 0;
- const study=(x.educationHistory||[]).map(q=>q?.ended).filter(Number.isFinite);
- return Math.max(0,s.clock.ticks-Math.max(...ends,...study));
+ try{if(typeof owner283==='function'&&owner283())return 0;}catch(e){}
+ if(irrWork299())return 0;
+ const T=s.clock.ticks,adult=T-Math.max(0,(s.age||0)-18)*12;
+ const ends=(x.experience?.employment||[]).map(q=>q?.end).filter(e=>Number.isFinite(e)&&heroAgeAt299(e)>=18);
+ const study=[...(x.educationHistory||[]).map(q=>q?.ended),...(x.diplomas||[]).map(d=>Number.isFinite(d?.tick)?d.tick:Number.isFinite(d?.year)?T-(s.year-d.year)*12:null)].filter(Number.isFinite);
+ const from=ends.length?Math.max(...ends,...study):Math.max(adult,...study);
+ return Math.max(0,T-from);
 }
+// Короткие работы: длина — months299 (ставит jobSeen299 по месяцам в компании) или months прежних записей, если они
+// больше нуля (startJob16 пишет tenure × 12, а tenure растёт раз в год: 0 — «неизвестно», а не «ноль месяцев»).
+function jobLen299(q){return Number.isFinite(q?.months299)?q.months299:Number.isFinite(q?.months)&&q.months>0?q.months:null;}
 function shortJobs299(x=path16()){
  const S=jobs299Cfg.short,t=s.clock.ticks;
- return (x.experience?.employment||[]).filter(q=>q&&Number.isFinite(q.end)&&Number.isFinite(q.months)&&q.months<S.months&&!['salary','promotion','transfer','training'].includes(q.type)&&t-q.end<=S.years*12).length;
+ return (x.experience?.employment||[]).filter(q=>{const m=jobLen299(q);return q&&Number.isFinite(q.end)&&m!=null&&m<S.months&&!['salary','promotion','transfer','training'].includes(q.type)&&t-q.end<=S.years*12;}).length;
+}
+// Сколько месяцев шла работа, которая только что кончилась: снимок нынешней работы (название и месяцы в компании) —
+// в ходе месяца и при выходе на новую; записи об уходе с тем же названием получают months299. Отрисовка не пишет.
+function jobSeen299(){
+ const x=path16(),L=s.jobSeen299,T=s.clock.ticks;
+ if(L)for(const q of x.experience?.employment||[])if(q&&q.months299==null&&Number.isFinite(q.end)&&q.end>=L.tick-1&&q.end<=T&&q.title===L.title&&!['salary','promotion','transfer','training'].includes(q.type))q.months299=Math.max(0,L.months+(q.end-L.tick));
+ if(s.job){const c=s.job.company18,m=Number.isFinite(c?.months)?c.months:Math.round((s.job.tenure||0)*12);s.jobSeen299={title:s.job.title,months:m,tick:T};}
+ else delete s.jobSeen299;
 }
 function ctx299(v){
  let ref=false;try{ref=!!(typeof referralPerson==='function'&&referralPerson()&&v.country===s.country);}catch(e){}
@@ -158,6 +176,11 @@ function appOdds299(a){
  const p=a?.probability??0;return {resume:p,interview:Math.min(.95,p+.15),total:p*Math.min(.95,p+.15)};
 }
 function liveCount299(x=path16()){return (x.jobApplications||[]).filter(a=>live299.includes(a.status)&&!/^inbound-|^legacy-offer/.test(String(a.id||''))).length;}
+// Три живых отклика руками: если среди них приглашения без ответа — сначала ответить на них.
+function limit299(x=path16()){
+ const inv=(x.jobApplications||[]).filter(a=>a.status==='interview'&&!/^inbound-|^legacy-offer/.test(String(a.id||''))).length;
+ return inv?{text:jobs299Texts.limitInv,when:jobs299Texts.limitInvWhen}:{text:jobs299Texts.limit,when:jobs299Texts.limitWhen};
+}
 // Почему шанс такой — словами, только то, что его режет.
 function oddsWhy299(o){
  const out=[],p=o.parts,pc=x=>Math.round((1-x)*100);
@@ -165,7 +188,6 @@ function oddsWhy299(o){
  if(p.burn<1)out.push('вы устали искать −'+pc(p.burn)+'%');
  if(p.short<1)out.push('короткие работы −'+pc(p.short)+'%');
  if(p.age<1)out.push('возраст −'+pc(p.age)+'%');
- if(p.ref>1)out.push('рекомендация ×'+p.ref);
  return out;
 }
 function marketText299(cc){
@@ -182,7 +204,7 @@ function withOdds299(v,a,fn){
    const r=je.call(this,q,...rest);
    if(!r||q!==v&&q?.id!==v?.id||a)return r;
    const n=vacOdds299(q,r.probability);o=n;
-   return {...r,probability:n.resume,factors299:r.factors,factors:(r.factors||'')+', '+marketText299(q.country||s.country)};
+   return {...r,probability:n.resume,factors299:r.factors,factors:unpoint299(r.factors)+', '+marketText299(q.country||s.country)};
   };
   if(ic)interviewChance273=function(p){return o?o.interview:ic(p);};
   if(!a){try{o=vacOdds299(v);}catch(e){}}
@@ -193,7 +215,7 @@ function withOdds299(v,a,fn){
 // ---------- отклик ----------
 if(jobs299On)applyJob16=function(id,...rest){
  const x=path16(),v=(x.vacancies||[]).find(q=>q.id===id);
- if(v&&liveCount299(x)>=jobs299Cfg.k&&!bg299)return toast(jobs299Texts.limit+' — новый отклик, '+jobs299Texts.limitWhen+'.');
+ if(v&&liveCount299(x)>=jobs299Cfg.k&&!bg299){const L=limit299(x);return toast(L.text+' — '+L.when+'.');}
  // Повторный отклик на ту же профессию в стране — через cycle месяцев (раньше 3): тот же срок у фонового поиска.
  const key=v?'job-'+v.profession+'-'+v.country:null;
  if(key&&s.clock.ticks<(x.retry[key]||0)&&!jobEligibility16(v).why.length)return toast('Повторный отклик на эту профессию в стране — '+(typeof sinceMonth273==='function'?sinceMonth273(x.retry[key]):'позже')+'.');
@@ -225,7 +247,7 @@ function reject299(a,interview){
  st.streak=(st.streak||0)+1;st.last=t;
  const k=moodMul299();
  if(interview)addMood299(jobs299Cfg.mood.interview*k);
- if(st.streak>=B.per&&st.rejects.length>=B.per&&(st.burn||0)<B.max){
+ if(!s.job&&st.streak>=B.per&&st.rejects.length>=B.per&&(st.burn||0)<B.max){
   st.streak=0;st.burn=(st.burn||0)+1;addMood299(jobs299Cfg.mood.burn*k);
   if(st.burn===3&&!st.told3){const n=s.log?.[0];log(jobs299Texts.tiredLog,jobs299Texts.tiredLogText,'Работа');if(s.log?.[0]!==n)st.told3=t;}
  }
@@ -269,26 +291,57 @@ if(jobs299On)finishTask=function(t,...rest){
 };
 
 // ---------- фоновый поиск: раз в cycle мес. до k откликов ----------
+// Живые отклики фонового поиска: приглашение, на которое вы не ответили («interview»), место не держит — оно в
+// «Ожидают ответа», а поиск идёт дальше.
+function bgLive299(x=path16()){return (x.jobApplications||[]).filter(a=>['submitted','interviewing'].includes(a.status)&&!/^inbound-|^legacy-offer/.test(String(a.id||''))).length;}
+// Похожая вакансия другой компании: в рынке направления каждая профессия встречается один раз, и в узком направлении
+// (инженер, врач с допуском) отдельных вакансий на три отклика не хватало — поиск шёл в полтора раза дольше. Копия
+// той же вакансии у другого работодателя (имя — employerFor271 по зерну), только для отклика: в список вакансий не
+// попадает.
+function twinVacancy299(v,n,used=new Set()){
+ let name=null;
+ const field=typeof profession16==='function'?profession16(v.profession)?.field:null;
+ // Организации той же сферы города (реестр 271), иначе любой сферы; выбор — по зерну (h2752), без повторов в пачке.
+ let list=[];try{const r=typeof orgRoster271==='function'?orgRoster271(v.country,v.city):null;if(r){list=(r.byField[field]||[]).map(e=>e.name);if(list.filter(x=>x!==v.employer&&!used.has(x)).length<1)list=Object.values(r.byField).flat().map(e=>e.name);}}catch(e){}
+ const free=[...new Set(list)].filter(x=>x&&x!==v.employer&&!used.has(x));
+ if(free.length)name=free[Math.floor(h299('twin|'+v.profession+'|'+s.clock.ticks+'|'+n)*free.length)%free.length];
+ return {...v,id:v.id+'-t299-'+s.clock.ticks+'-'+n,employer:name||v.employer,employer271:!!name||v.employer271,source:v.source||'Опубликована работодателем',twin299:1};
+}
 if(jobs299On)backgroundJobSearch78=function(){
  const x=path16(),C=jobs299Cfg;
  if(!x.search||s.age<16||s.age>=67||s.dead||capacity()<=totalHours()||s.clock.ticks-(x.lastSearch??-99)<C.cycle||
     x.jobApplications.some(a=>['offered','accepted'].includes(a.status)))return;
- let slots=C.k-liveCount299(x);if(slots<=0)return;
+ let slots=C.k-bgLive299(x);if(slots<=0)return;
  x.lastSearch=s.clock.ticks;
  const {view,marketKey,vacancies,careerMarket45,marketVersion28}=x;
  x.view={...(x.searchView78||view)};
  const sameMarket=marketKey===[x.view.country,x.view.field,x.view.format,Math.floor(s.clock.ticks/3)].join('|');
  if(!sameMarket)x.marketKey=x.careerMarket45=x.marketVersion28=null;
- const sent=[];
+ const sent=[],hours=typeof jobSteps273!=='undefined'?jobSteps273.resume.hours:2;
  try{
   makeVacancies16();
   bg299=true;
-  while(slots>0&&capacity()-totalHours()>=(typeof jobSteps273!=='undefined'?jobSteps273.resume.hours:2)){
-   const vacancy=x.vacancies.find(v=>(v.profession!==s.job?.professionId||v.country!==s.country)&&matchesCareer45(v)&&
-     !jobEligibility16(v).why.length&&s.clock.ticks>=(x.retry['job-'+v.profession+'-'+v.country]||0));
-   if(!vacancy)break;
-   const n=x.jobApplications.length;applyJob16(vacancy.id);
-   if(x.jobApplications.length===n)break;
+  const ok=v=>(v.profession!==s.job?.professionId||v.country!==s.country)&&matchesCareer45(v)&&!jobEligibility16(v).why.length;
+  const pool=x.vacancies.filter(ok);
+  let n=0;
+  while(slots>0&&capacity()-totalHours()>=hours){
+   let vacancy=x.vacancies.find(v=>ok(v)&&s.clock.ticks>=(x.retry['job-'+v.profession+'-'+v.country]||0)),twin=null;
+   if(!vacancy){
+    const src=pool[n%Math.max(1,pool.length)];if(!src)break;
+    twin=twinVacancy299(src,n,new Set(sent.map(q=>q.employer)));x.vacancies.push(twin);vacancy=twin;
+   }
+   n++;
+   const k0=x.jobApplications.length,key='job-'+vacancy.profession+'-'+vacancy.country,keep=x.retry[key];
+   if(twin)delete x.retry[key];
+   const ids=new Set(x.vacancies.map(q=>q.id)),rv=replaceVacancy23;
+   // Копия — не вакансия рынка: замену ей не ставим (и случайных чисел на неё не тратим), саму — убираем.
+   if(twin)replaceVacancy23=function(){};
+   try{applyJob16(vacancy.id);}finally{if(twin)replaceVacancy23=rv;}
+   if(twin){
+    x.vacancies=x.vacancies.filter(q=>q.id!==twin.id&&ids.has(q.id));
+    x.retry[key]=Math.max(keep||0,x.retry[key]||0);
+   }
+   if(x.jobApplications.length===k0)break;
    sent.push(vacancy);slots--;
   }
  }finally{
@@ -296,17 +349,17 @@ if(jobs299On)backgroundJobSearch78=function(){
   x.view=view;x.marketKey=marketKey;
   if(!sameMarket){x.vacancies=vacancies;x.careerMarket45=careerMarket45;x.marketVersion28=marketVersion28;}
  }
- if(sent.length)log('Отклик в фоновом поиске',sent.map(v=>v.title+' · '+v.city).join('; '),'Работа');
+ if(sent.length)log('Отклик в фоновом поиске',sent.map(v=>v.title+' · '+(v.employer?v.employer+' · ':'')+v.city).join('; '),'Работа');
 };
 if(jobs299Base.searchBlock2732)searchBlock2732=function(...args){
  let html=jobs299Base.searchBlock2732.apply(this,args);
  try{
   const x=path16(),C=jobs299Cfg;
   if(x.search){
-   const live=liveCount299(x),offer=x.jobApplications.some(a=>['offered','accepted'].includes(a.status));
+   const live=bgLive299(x),offer=x.jobApplications.some(a=>['offered','accepted'].includes(a.status)),inv=x.jobApplications.filter(a=>a.status==='interview').length;
    const state=s.age<16?'начнёт откликаться с 16 лет':s.age>=67?'не идёт: после 67 лет фоновый поиск не откликается':
     offer?'ждёт, пока вы ответите на предложение':live>=C.k?'ждёт: '+C.k+' отклика уже в работе':capacity()<=totalHours()?'стоит: в неделе нет свободных часов':
-    'следующая проверка '+inMonth273(Math.max(s.clock.ticks+1,(x.lastSearch??-99)+C.cycle));
+    'следующая проверка '+inMonth273(Math.max(s.clock.ticks+1,(x.lastSearch??-99)+C.cycle))+(inv?'; ждут ответа приглашения на собеседование: '+inv:'');
    html=html.replace(/(<b>Фоновый поиск: включён<\/b>) · [^<]*(<br>)/,'$1 · '+esc(state)+'$2');
   }
   html=html.replace('Раз в три месяца откликается на первую подходящую вакансию, пока нет других откликов.','Раз в два месяца откликается на подходящие вакансии — до трёх откликов сразу.');
@@ -320,20 +373,37 @@ if(jobs299Base.vacancyBuild273)vacancyBuild273=function(v,a,ctx,...rest){
   const card=jobs299Base.vacancyBuild273.call(this,v,a,ctx,...rest);
   try{
    if(!a&&card){
-    if(liveCount299()>=jobs299Cfg.k)card.need.push({text:jobs299Texts.limit,when:jobs299Texts.limitWhen});
+    if(liveCount299()>=jobs299Cfg.k)card.need.push(limit299());
     const why=o?oddsWhy299(o):[];
     if(why.length)card.more.push({title:'Что мешает',text:cap273(why.join(', '))+'.'+(o.parts.burn<1?' '+jobs299Texts.tired:'')});
+    if(o&&o.parts.ref>1)card.more.push({title:'Помогает',text:jobs299Texts.helpsRef});
+    portfolioBlock299(card,v,ctx,o);
    }else if(a?.v299&&a.why299?.length)card.more.push({title:'Что мешало',text:cap273(a.why299.join(', '))+'.'});
    if(a?.reason299&&a.status==='rejected')card.more.push({title:'Почему отказали',text:a.reason299});
   }catch(e){console.error(e);}
   return card;
  });
 };
+// «Как поднять шанс»: работы портфолио двигают «подходите», а не шанс оффера напрямую — без пунктов, словами.
+function portfolioBlock299(card,v,ctx,o){
+ if(card.more.some(m=>m.title==='Как поднять шанс'))return;
+ const port=typeof rowValue273==='function'?rowValue273(ctx?.detail,'Подходящие работы','Портфолио'):'';
+ const parts=String(port||'').split(' · ').map(t=>/^(.+): (\d+)$/.exec(t.trim())).filter(Boolean);
+ if(!parts.length||!o)return;
+ const have=parts.reduce((n,m)=>n+ +m[2],0);
+ card.more.push({title:'Как поднять шанс',text:jobs299Texts.portfolio.replace('{L}',parts.map(m=>lower273(m[1])).join(', '))+' '+(have?'Сейчас их '+have+'.':'Сейчас таких работ нет.')});
+}
+// «Подходите» по-прежнему считается в процентных пунктах (диплом, рекомендация, портфолио) — на экране это не шанс
+// оффера: такие числа заменяются словами.
+function unpoint299(t){
+ return String(t||'').replace(/диплом \+10 п\. п\./g,'диплом повышает шанс').replace(/рекомендация \+10 п\. п\./g,'рекомендация').replace(/повышают шанс до \d+ процентных пунктов/g,'повышают шанс отбора резюме');
+}
 // Таблица «Подробнее» вакансии (readability20): «Отбор резюме» и «Собеседование» — те же числа, что бросятся.
 if(jobs299Base.jobDetailData20)jobDetailData20=function(v,a,...rest){
  const d=jobs299Base.jobDetailData20.call(this,v,a,...rest);
  try{
   const g=d?.sections?.find(x=>x.title==='Шансы и преимущества'),R=g?.rows||[],cv=R.find(x=>x.label==='Отбор резюме'),iv=R.find(x=>x.label==='Собеседование');
+  for(const sec of d?.sections||[])for(const row of sec.rows||[])if(typeof row.value==='string'&&/п\. п\.|процентн/.test(row.value))row.value=unpoint299(row.value);
   if(cv&&/%$/.test(cv.value)){
    const o=a?appOdds299(a):vacOdds299(v);
    cv.value=pct(o.resume);if(iv)iv.value=pct(o.interview);
@@ -344,6 +414,33 @@ if(jobs299Base.jobDetailData20)jobDetailData20=function(v,a,...rest){
 };
 if(jobs299Base.vacFit2732)vacFit2732=function(q,...rest){return withOdds299(q,null,()=>jobs299Base.vacFit2732.call(this,q,...rest));};
 
+// Текст окна вакансии («Все условия»): прежнее «Шанс пройти отбор резюме N%; собеседование M%» — числами 299.
+function oddsText299(text,v,a){
+ let o=null;try{o=a?appOdds299(a):vacOdds299(v);}catch(e){}
+ let t=unpoint299(text);
+ if(o)t=t.replace(/Шанс пройти отбор резюме \d+%; собеседование \d+%\./,'Шанс пройти отбор резюме '+pct(o.resume)+'; собеседование '+pct(o.interview)+'; '+marketText299(v.country||s.country));
+ return t;
+}
+if(jobs299On&&typeof jobDetails16==='function'){
+ const base=jobDetails16;
+ jobDetails16=function(id,application=false,...rest){
+  const x=path16(),a=application&&x.jobApplications.find(q=>q.id===id),v=a?a.vacancy:x.vacancies.find(q=>q.id===id);
+  if(!v)return base.call(this,id,application,...rest);
+  const old=show;let done=false;
+  show=function(title,text,...more){if(done)return old(title,text,...more);done=true;let t=text;try{t=oddsText299(text,v,a||null);}catch(e){console.error(e);}return old(title,t,...more);};
+  try{return base.call(this,id,application,...rest);}finally{show=old;}
+ };
+}
+// «Попросить рекомендацию»: прежнее «+10 процентных пунктов, максимум 90%» — словами 299.
+if(jobs299On&&typeof referralMenu==='function'){
+ const base=referralMenu;
+ referralMenu=function(...args){
+  const old=show;let done=false;
+  show=function(title,text,...more){if(done)return old(title,text,...more);done=true;return old(title,String(text||'').replace('Бонус +10 процентных пунктов на шесть месяцев, максимум 90%.',jobs299Texts.refMenu),...more);};
+  try{return base.apply(this,args);}finally{show=old;}
+ };
+}
+
 // ---------- месяц: «устали искать» сходит без поиска ----------
 if(jobs299On)autonomousMonth=function(...args){
  const out=jobs299Base.autonomousMonth.apply(this,args);
@@ -352,9 +449,12 @@ if(jobs299On)autonomousMonth=function(...args){
   const X=path16(),T=s.clock.ticks;
   if(Array.isArray(X.jobApplications)&&X.jobApplications.length>30)X.jobApplications=X.jobApplications.filter(a=>!(a?.v299&&['rejected','cancelled','declined','expired'].includes(a.status)&&Number.isFinite(a.expires)&&a.expires<T-24));
  }catch(e){console.error(e);}
+ try{if(!s.dead)jobSeen299();}catch(e){console.error(e);}
  try{
   const st=s.search299;
-  if(st&&st.burn>0&&!s.dead){const x=path16();if(!x.search&&!liveCount299(x)&&st.last!==s.clock.ticks&&st.decay299!==s.clock.ticks){st.decay299=s.clock.ticks;st.burn=Math.max(0,st.burn-jobs299Cfg.burn.decay);st.streak=0;}}
+  // «Устали искать» — только без работы: на работе (любым путём — 297, продолжение, возврат) сходит.
+  if(st&&st.burn>0&&!s.dead&&s.job)clearBurn299();
+  else if(st&&st.burn>0&&!s.dead){const x=path16();if(!x.search&&!liveCount299(x)&&st.last!==s.clock.ticks&&st.decay299!==s.clock.ticks){st.decay299=s.clock.ticks;st.burn=Math.max(0,st.burn-jobs299Cfg.burn.decay);st.streak=0;}}
  }catch(e){console.error(e);}
  return out;
 };
@@ -383,6 +483,7 @@ if(jobs299On)acceptJob16=function(id,...rest){
 };
 if(jobs299On)startJob16=function(id,...args){
  const x=path16(),a=x.jobApplications.find(q=>q.id===id),before=s.job;
+ try{if(before)jobSeen299();}catch(e){}
  try{
   if(!pass299&&a?.status==='accepted'){
    const q=dropAsk299(a);
@@ -392,7 +493,7 @@ if(jobs299On)startJob16=function(id,...args){
   }
  }catch(e){console.error(e);}
  const out=jobs299Base.startJob16.call(this,id,...args);
- try{if(s.job&&s.job!==before)clearBurn299();}catch(e){}
+ try{if(s.job&&s.job!==before){jobSeen299();clearBurn299();}}catch(e){}
  return out;
 };
 
@@ -460,13 +561,37 @@ if(jobs299Base.programDetails16)programDetails16=function(id,...rest){
  show=function(title,text,opts=[],...more){
   if(done)return old(title,text,opts,...more);
   done=true;
-  const P=jobs299Cfg.prep,o={label:jobs299Texts.prepLabel+' · '+money(prepPrice299()),hint:P.months+' мес. по '+P.hours+' ч/нед. · оценки в заявке +'+P.bonus,disabled:!!why,why:why||'',fn:()=>startPrep299(id)};
+  const P=jobs299Cfg.prep,o={label:jobs299Texts.prepLabel+' · '+money(prepPrice299()),hint:P.months+' мес. по '+P.hours+' ч/нед. · оценки в заявке +'+P.bonus+' · '+jobs299Texts.prepNote,disabled:!!why,why:why||'',fn:()=>startPrep299(id)};
   const list=[...opts],i=list.findIndex(q=>q?.label==='Подать заявку');
   list.splice(i<0?list.length:i+1,0,o);
   return old(title,text,list,...more);
  };
  try{return jobs299Base.programDetails16.call(this,id,...rest);}finally{show=old;}
 };
+
+// «Год подготовки» — в неделе 276 как учёба (обязательство, область study), а не дело из планов: тесная неделя не
+// урезает его первым; темп — как у учёбы.
+if(jobs299On&&typeof week276==='function'){
+ const base=week276;
+ week276=function(...args){
+  const L=base.apply(this,args);
+  try{
+   for(const l of L?.lines||[]){
+    const k=/^task:(.+)$/.exec(l.key||''),t=k&&(s.clock.tasks||[]).find(q=>q.id===k[1]);
+    if(t?.kind!=='prep299'||l.area==='study')continue;
+    l.area='study';l.kind='commitment';l.lighten='';L.plans-=l.hours;L.commitments+=l.hours;
+   }
+  }catch(e){console.error(e);}
+  return L;
+ };
+}
+if(jobs299On&&typeof taskPace276==='function'){
+ const base=taskPace276;
+ taskPace276=function(t,planPace,custody,...rest){
+  if(t?.kind==='prep299'&&!((t.wait276??-1)>s.clock.ticks)){if(custody)return 0;try{return Math.max(0,1-(typeof areaF276==='function'?areaF276('study'):0));}catch(e){return planPace;}}
+  return base.call(this,t,planPace,custody,...rest);
+ };
+}
 
 // Карточка программы 273: «Год подготовки» — главной кнопкой рядом с «Подать заявку».
 if(jobs299On&&typeof programBuild273==='function'){

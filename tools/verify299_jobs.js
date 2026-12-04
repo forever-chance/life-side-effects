@@ -296,13 +296,18 @@ function helpers() {
           if (!__has()) return null;
           const out = { cc }, X = path16(), rand = Math.random;
           try {
-            __seeker({ gap: 0, cashK: 3 });
-            X.search = true; X.searchView78 = { ...X.view }; s.jobSearch.enabled = true;
+            // Работа 14 месяцев, потом сокращение: пособие 283 настоящее (по проверке: без работы до этого ub был 0).
+            __seeker({ gap: 0, cashK: 3, job: true, age: 35 });
             const ab0 = typeof thought277 === 'object' ? thought277.auto.base : null; if (ab0 != null) thought277.auto.base = 0;
+            for (let k = 0; k < 14; k++) __month();
+            { const c = company18(); c.history.push({ tick: s.clock.ticks, type: 'redundancy', title: s.job.title, salary: s.job.salary });
+              X.experience.employment.push({ type: 'redundancy', employerId: c.id, title: s.job.title, profession: s.job.professionId, end: s.clock.ticks, companyHistory: c.history }); s.job = null; s.workHours = null; }
+            X.search = true; X.searchView78 = { ...X.view }; s.jobSearch.enabled = true; X.lastSearch = -99;
             Math.random = (r0 => () => .6 + .39 * r0())(rand); // броски откликов не проходят: работы нет, пособие идёт
-            __month();
+            __month(); __month(); out.ub0 = typeof ben283 === 'function' ? Math.round(ben283().ub || 0) : 0;
             const F = forecast27514(6), fact = [];
             for (let k = 0; k < 6; k++) { __month(); fact.push(s.cash); }
+            for (const q of X.jobApplications) if (q.status === 'interview') interview16(q.id);
             out.F = F.map(f => Math.round(f.cash)); out.fact = fact.map(Math.round); out.ub = typeof ben283 === 'function' ? Math.round(ben283().ub) : 0;
             out.apps = X.jobApplications.length; out.job = !!s.job;
             if (ab0 != null) thought277.auto.base = ab0;
@@ -318,7 +323,7 @@ function helpers() {
         if (!r) { check(false, '5. jobs299.js подключён ' + tag); }
         else {
           const diff = r.F.map((f, i) => Math.abs(f - r.fact[i]));
-          check(!r.job && r.apps > 0 && diff.every(d => d <= 2), '5. ' + tag + ': поиск без работы с пособием — прогноз = факт', { F: r.F, fact: r.fact, ub: r.ub, apps: r.apps });
+          check(!r.job && r.apps > 0 && (r.ub0 > 0 || ['eg', 'br'].includes(cc) && r.ub0 >= 0) && diff.every(d => d <= 2), '5. ' + tag + ': поиск после сокращения с пособием (' + r.ub0 + ') — прогноз = факт', { F: r.F, fact: r.fact, ub0: r.ub0, ub: r.ub, apps: r.apps });
           check(!r.bad.length, '5. ' + tag + ': 24 месяца поиска — без NaN', r.bad.slice(0, 5));
         }
         check(!errors.length, '5. ' + tag + ': ошибок страницы нет', errors.slice(0, 3));
@@ -362,6 +367,81 @@ function helpers() {
         check(r.cont && !r.after, '6. продолжение жизни «устали искать» не несёт', r);
       }
       check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      errorsAll.push(...errors); await ctx.close();
+    }
+
+    // ---------- 8. После проверки: «Все условия», узкое направление, короткие работы, «Помогает», пункты, лимит, усталость на работе, перерыв, «Год подготовки» ----------
+    for (const inf of ['', 'off']) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', inf });
+      const r = await pg.evaluate(() => {
+        if (!__has()) return null;
+        const out = {}, X = path16();
+        // 1. «Все условия» вакансии и отклика — те же числа (текст окна jobDetails16).
+        let v = __seeker({ gap: 9 }); const o = vacOdds299(v);
+        jobDetails16(v.id); document.querySelectorAll('#modal details').forEach(d => d.open = true); out.full = __modal().text; __close();
+        out.want = 'Шанс пройти отбор резюме ' + Math.round(o.resume * 100) + '%; собеседование ' + Math.round(o.interview * 100) + '%';
+        applyJob16(v.id); const a = X.jobApplications.at(-1);
+        jobDetails16(a.id, true); document.querySelectorAll('#modal details').forEach(d => d.open = true); out.fullApp = __modal().text; __close();
+        out.wantApp = 'Шанс пройти отбор резюме ' + Math.round(a.pr299 * 100) + '%; собеседование ' + Math.round(a.pi299 * 100) + '%';
+        // 6. Пунктов «подходите» на экране нет.
+        out.points = /п\. п\.|процентн/.test(out.full + out.fullApp);
+        // 5. Рекомендация — «Помогает», не «Что мешает».
+        const friend = s.people.find(p => p.alive && p.country === s.country && p.inner); if (friend) { friend.inner.trust = 80; s.referral = { id: friend.id, expires: s.clock.ticks + 6 }; }
+        v = __seeker({ gap: 9 }); if (friend) s.referral = { id: friend.id, expires: s.clock.ticks + 6 };
+        out.refOn = !!referralPerson();
+        jobDetails16(v.id); document.querySelectorAll('#modal details').forEach(d => d.open = true); out.refCard = __modal().text; __close();
+        delete s.referral;
+        // 7. Три приглашения без ответа: руками — «Ответьте на приглашения…», фоновый поиск идёт дальше.
+        v = __seeker({ gap: 0 });
+        const el = X.vacancies.filter(w => !jobEligibility16(w).why.length);
+        for (let i = 0; i < 3; i++) X.jobApplications.push({ id: 'inv-' + i, vacancy: { ...el[0], id: 'inv-v' + i }, status: 'interview', probability: .3, v299: 1, pr299: .3, pi299: .4, expires: s.clock.ticks + 6 });
+        const keepToast = toast; let msg = ''; toast = m => { msg = m; }; try { applyJob16(el[1]?.id || el[0].id); } finally { toast = keepToast; }
+        out.limitMsg = msg;
+        X.search = true; X.searchView78 = { ...X.view }; X.lastSearch = -99; s.jobSearch.enabled = true; const n0 = X.jobApplications.length;
+        backgroundJobSearch78(); out.bgAfterInv = X.jobApplications.length - n0;
+        // 2. Узкое направление (инженер): три отклика за цикл — копии вакансии у других работодателей, рынок не растёт.
+        v = __seeker({ gap: 0, prof: 'engineer' }); X.search = true; X.view = { ...X.view, fte28: 'all' }; X.searchView78 = { ...X.view }; X.lastSearch = -99; s.jobSearch.enabled = true;
+        const len0 = X.vacancies.length, ids0 = X.vacancies.map(q => q.id).join();
+        backgroundJobSearch78(); out.narrow = X.jobApplications.map(q => ({ p: q.vacancy.profession, e: q.vacancy.employer, twin: !!q.vacancy.twin299 }));
+        out.narrowMarket = X.vacancies.some(q => q.twin299);
+        X.lastSearch = s.clock.ticks - 2; X.jobApplications.forEach(q => q.status = 'rejected'); backgroundJobSearch78(); out.narrow2 = X.jobApplications.filter(q => q.status === 'submitted').length;
+        // 3. Короткая работа: 4 месяца в компании, потом другая — запись с months299 = 4.
+        __seeker({ gap: 0, job: true, age: 30 }); for (let k = 0; k < 4; k++) __month();
+        const first = s.job.title, w = X.vacancies.find(q => !jobEligibility16(q).why.length && q.country === s.country);
+        X.jobApplications.push({ id: 'next-job', vacancy: { ...w, salary: s.job.salary * 2, city: residenceCity(), format: 'near' }, status: 'accepted', probability: .5, v299: 1 });
+        startJob16('next-job'); __close();
+        const e = X.experience.employment.find(q => q.title === first && Number.isFinite(q.end));
+        out.short = { m: e?.months299, old: e?.months, n: shortJobs299(), moved: s.job?.title !== first || X.jobApplications.find(q => q.id === 'next-job')?.status };
+        // 8. На работе «устали искать» не копится; перерыв: без работы ни разу — от 18 лет; подростковая работа не в счёт; своё дело — 0.
+        delete s.search299; for (let i = 0; i < 6; i++) reject299({ id: 'r' + i }, false); out.burnEmployed = s.search299.burn;
+        s.job = null; for (let i = 0; i < 3; i++) reject299({ id: 'q' + i }, false); out.burnIdle = s.search299.burn;
+        X.experience.employment = []; X.educationHistory = []; X.diplomas = []; X.study = null; s.age = 25; out.gapNever = gapMonths299();
+        X.experience.employment = [{ title: 'Подработка', end: s.clock.ticks - 8 * 12 }]; out.gapTeen = gapMonths299();
+        X.experience.employment = [{ title: 'Работа', end: s.clock.ticks - 5 }]; out.gapAdult = gapMonths299();
+        const keepOwner = window.owner283; window.owner283 = () => true; out.gapOwner = gapMonths299(); window.owner283 = keepOwner;
+        // 9. «Год подготовки»: на кнопке — деньги не возвращаются; в неделе — учёба, темп учёбы.
+        const t9 = task16('prep299', 'Год подготовки · проверка', 12, { field299: 'business', country299: 'de' }, 6);
+        const L = week276(), line = L.lines.find(l => l.key === 'task:' + t9.id);
+        out.prepLine = line && { area: line.area, kind: line.kind };
+        out.prepPace = taskPace276(t9, .1, false); out.studyPace = Math.max(0, 1 - areaF276('study'));
+        s.clock.tasks = s.clock.tasks.filter(q => q !== t9);
+        out.prepNote = jobs299Texts.prepNote;
+        return out;
+      });
+      const tag = inf ? ' (INF=off)' : '';
+      if (!r) check(false, '8. jobs299.js подключён' + tag);
+      else {
+        check(r.full.includes(r.want) && r.fullApp.includes(r.wantApp), '8.1 «Все условия» вакансии и отклика — шанс резюме и собеседования из чисел броска' + tag, { want: r.want, app: r.wantApp, text: (r.full.match(/Шанс пройти[^.]*/) || [''])[0] });
+        check(!r.points, '8.6 пунктов «подходите» (п. п., процентных пунктов) на экране вакансии нет' + tag, (r.full.match(/.{40}(п\. п\.|процентн).{20}/) || [''])[0]);
+        check(r.refOn && /Помогает\s*Рекомендация знакомого/.test(r.refCard) && !/рекомендация ×/.test(r.refCard), '8.5 рекомендация — строкой «Помогает», не в «Что мешает»' + tag, (r.refCard.match(/(Что мешает|Помогает).{0,80}/g) || []).join(' | '));
+        check(/^Ответьте на приглашения на собеседование/.test(r.limitMsg) && r.bgAfterInv > 0, '8.7 три приглашения без ответа: руками — «Ответьте на приглашения…», фоновый поиск идёт дальше' + tag, { msg: r.limitMsg, bg: r.bgAfterInv });
+        check(r.narrow.length === 3 && r.narrow.filter(q => q.twin).every(q => r.narrow.filter(w => w !== q && w.e === q.e).length === 0) && !r.narrowMarket && r.narrow2 === 3, '8.2 узкое направление (инженер): три отклика за цикл, копия вакансии — у другого работодателя, копии не остаются в рынке' + tag, r.narrow);
+        check(r.short.m === 4 && r.short.n === 1, '8.3 короткая работа (4 мес.) записана с длиной и считается' + tag, r.short);
+        check(r.burnEmployed === 0 && r.burnIdle === 1, '8.8 «устали искать» на работе не копится, без работы — копится' + tag, { e: r.burnEmployed, i: r.burnIdle });
+        check(r.gapNever === 84 && r.gapTeen === 84 && r.gapAdult === 5 && r.gapOwner === 0, '8.8 перерыв: ни разу не работал — от 18 лет, подростковая работа не в счёт, своё дело — работа' + tag, r);
+        check(r.prepLine && r.prepLine.area === 'study' && r.prepLine.kind === 'commitment' && near(r.prepPace, r.studyPace, 1e-9) && /не возвращаются/.test(r.prepNote), '8.9 «Год подготовки» — учёба в неделе и темпе, деньги при отмене не возвращаются' + tag, r);
+      }
+      check(!errors.length, '8. ошибок страницы нет' + tag, errors.slice(0, 3));
       errorsAll.push(...errors); await ctx.close();
     }
 
