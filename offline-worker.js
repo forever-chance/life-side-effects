@@ -1,10 +1,16 @@
 'use strict';
 
-const offlineCache = 'life-offline-303.3';
+const offlineCache = 'life-offline-304.1';
+// 304: слой хранения отдельно от офлайн-кэша — кладётся при установке воркера, чтобы прежняя версия игры без интернета
+// (офлайн-кэш старше 304) видела жизни в новом хранилище: в её index.html он подставляется первым скриптом.
+const storeCache304 = 'life-store304-boot';
+const storeBoot304 = 'storage304-boot.js';
 const root = self.registration.scope;
 const local = path => new URL(path, root).href;
 
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('install', event => event.waitUntil(
+ caches.open(storeCache304).then(cache => cache.add(new Request(local(storeBoot304), {cache:'reload'}))).catch(() => {}).then(() => self.skipWaiting())
+));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
 let download;
@@ -32,6 +38,14 @@ async function prepareOffline() {
  }
 }
 
+// index.html сборки до 304 — слой хранения первым скриптом (как в 304). Остальное не меняется.
+function inject304(html) {
+ if (typeof html !== 'string' || html.includes(storeBoot304)) return html;
+ const at = html.indexOf('<script');
+ if (at < 0) return html;
+ return html.slice(0, at) + '<script src="' + storeBoot304 + '?v=304"></script>' + html.slice(at);
+}
+
 self.addEventListener('fetch', event => {
  const request = event.request;
  if (request.method !== 'GET' || !request.url.startsWith(root)) return;
@@ -43,7 +57,17 @@ self.addEventListener('fetch', event => {
    const saved = request.mode === 'navigate'
     ? await cache.match(local('index.html'))
     : await cache.match(request,{ignoreSearch:true});
-   if (saved) return saved;
+   if (!saved) continue;
+   if (request.mode === 'navigate') {
+    const html = await saved.clone().text();
+    const fixed = inject304(html);
+    if (fixed !== html) { const headers = new Headers(saved.headers); headers.delete('content-length'); return new Response(fixed, {status: saved.status, statusText: saved.statusText, headers}); }
+   }
+   return saved;
+  }
+  if (new URL(request.url).pathname.endsWith('/' + storeBoot304)) {
+   const boot = await (await caches.open(storeCache304)).match(local(storeBoot304));
+   if (boot) return boot;
   }
   throw error;
  }));

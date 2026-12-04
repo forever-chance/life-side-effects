@@ -26,13 +26,22 @@ const BASE = process.env.BASE === '1';
 const AGE1 = +(process.env.AGE1 || 48), AGE2 = +(process.env.AGE2 || 44);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify27566-'));
 let pass = 0, fail = 0;
-const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
-async function section(name, fn) { try { await fn(); } catch (e) { check(false, name + ' — раздел прерван', String(e && e.message || e).split('\n')[0].slice(0, 220)); } }
+// 304: в режиме базы (без STORE=off) разделы 1б, 6, 7 (заполнитель до 80% и до отказа) не идут — это имитации устройства localStorage (квота 5 МБ,
+// подмена Storage.prototype), которого у базы нет; их проверяет этот же тест с STORE=off, а место и запись в базу —
+// verify304_storage.js. Пропуск печатается.
+const DB304 = process.env.STORE !== 'off';
+const SIM304 = [];
+const SIMSECT304 = ['1б. открытие страницы, когда занято от 80%', '6. предупреждение о месте', '7. нет места'];
+let skipped304 = 0;
+const sim304 = label => { if (!DB304 || !SIM304.some(r => r.test(label))) return false; skipped304++; console.log('skip ' + label + ' — имитация localStorage, проверяется с STORE=off'); return true; };
+const check = (ok, label, extra = '') => { if (sim304(label)) return; ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
+async function section(name, fn) { if (DB304 && SIMSECT304.includes(name)) { skipped304++; console.log('skip раздел «' + name + '» — имитация localStorage, проверяется с STORE=off'); return; } try { await fn(); } catch (e) { check(false, name + ' — раздел прерван', String(e && e.message || e).split('\n')[0].slice(0, 220)); } }
 const KNOWN_ERRORS = /clubsCatalog19|reading 'name'/;
 
 async function context(browser, { strip, viewport, seed } = {}) {
   const ctx = await browser.newContext({ viewport: viewport || { width: 1280, height: 900 }, acceptDownloads: true });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await ctx.addInitScript(v => { if (v === 'off') window.__store304Off = true; }, process.env.STORE || ''); /* 304: STORE=off — сохранения в localStorage, как до 304 */
   // Засев один раз на контекст: метка в localStorage — вторая вкладка и перезагрузка хранилище не трогают.
   if (seed) await ctx.addInitScript(snap => { if (localStorage.getItem('__seeded27566')) return; localStorage.clear(); for (const [k, v] of Object.entries(snap)) localStorage.setItem(k, v); localStorage.setItem('__seeded27566', '1'); }, seed);
   await ctx.route('**/*', r => {
@@ -210,10 +219,13 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
       loadCharacter(other); __close(); __flush();
       const back2 = !!__get('life-character-' + id + '-backup');
       // Места стало мало — при следующем разборе копия уходит.
+      if (typeof store304 !== 'undefined' && store304.mode === 'idb') { ui304.est = { usage: 9e8, quota: 1e9 }; sweep27566(); ui304.est = null; } /* 304: в базе «места мало» — по estimate() */
+      else {
       const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
       localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
       sweep27566();
       localStorage.removeItem('verify27566-filler');
+      }
       return { died, back1: back1 ? { dead: !!back1.dead } : null, restore, back2, back3: __get('life-character-' + id + '-backup') };
     }, [L4, L3.id]);
     check(r.died && r.back1 && r.back1.dead === false && r.restore >= 1, '5. открыта и только что завершилась — копия (версия до смерти) на месте', JSON.stringify(r).slice(0, 120));
@@ -314,13 +326,16 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
     await B.pg.waitForTimeout(1200);
     const b = await B.pg.evaluate(([dead, live]) => {
       __close();
+      const db = typeof store304 !== 'undefined' && store304.mode === 'idb'; /* 304: в базе «места мало» — по estimate() */
       const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
-      localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
+      if (db) ui304.est = { usage: 9e8, quota: 1e9 }; else localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
       const before = __get('life-character-' + dead);
       if (typeof sweep27566 === 'function') sweep27566();
-      localStorage.removeItem('verify27566-filler');
+      if (db) ui304.est = null; else localStorage.removeItem('verify27566-filler');
       return { changed: __get('life-character-' + dead) !== before };
     }, [L1.id, L3.id]);
+    // 304: пересжатая запись уходит в базу и через BroadcastChannel — во вкладку A.
+    await B.pg.evaluate(() => typeof store304 !== 'undefined' && store304.idle ? store304.idle() : null); await A.pg.waitForTimeout(300);
     const a = await A.pg.evaluate(() => {
       const toasts = []; const t0 = toast; toast = m => { toasts.push(m); return t0(m); };
       s.flags.tab27566 = 'A'; let ok; try { save(); ok = flushSave264(); } catch (e) { ok = 'исключение ' + e.message; }
@@ -335,6 +350,6 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
   const errs = P.errors.filter(e => !KNOWN_ERRORS.test(e));
   check(!errs.length, 'ошибок на странице нет', errs.slice(0, 3).join(' | '));
   await browser.close();
-  console.log(`\n${pass} ok, ${fail} FAIL${BASE ? ' (BASE=1 — без fixes27566.js)' : ''}`);
+  console.log(`\n${pass} ok, ${fail} FAIL${BASE ? ' (BASE=1 — без fixes27566.js)' : ''}${skipped304 ? `, пропущено ${skipped304} (имитации localStorage)` : ''}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

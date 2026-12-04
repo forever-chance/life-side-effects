@@ -13,11 +13,20 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1', QUICK = process.env.QUICK === '1';
 let pass = 0, fail = 0;
-const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
+// 304: в режиме базы (без STORE=off) проверки продолжения при заполненном хранилище не идут — это имитации устройства localStorage (квота 5 МБ,
+// подмена Storage.prototype), которого у базы нет; их проверяет этот же тест с STORE=off, а место и запись в базу —
+// verify304_storage.js. Пропуск печатается.
+const DB304 = process.env.STORE !== 'off';
+const SIM304 = [/^хранилище заполнено: продолжение отменено/, /^место появилось — продолжить можно/];
+const SIMSECT304 = [];
+let skipped304 = 0;
+const sim304 = label => { if (!DB304 || !SIM304.some(r => r.test(label))) return false; skipped304++; console.log('skip ' + label + ' — имитация localStorage, проверяется с STORE=off'); return true; };
+const check = (ok, label, extra = '') => { if (sim304(label)) return; ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
 
 async function page(browser, opts = {}) {
   const ctx = await browser.newContext(opts);
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
+  await ctx.addInitScript(v => { if (v === 'off') window.__store304Off = true; }, process.env.STORE || ''); /* 304: STORE=off — сохранения в localStorage, как до 304 */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -1011,7 +1020,7 @@ function buildFamily(o = {}) {
     }
   }
 
-  console.log(`\n${pass} ok, ${fail} fail`);
+  console.log(`\n${pass} ok, ${fail} fail${skipped304 ? `, пропущено ${skipped304} (имитации localStorage)` : ''}`);
   await ctx.close();
   await browser.close();
   process.exit(fail ? 1 : 0);
