@@ -271,7 +271,7 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
     const add = T.kidTypes(15, 2).find(t => !three.slice(0, 3).includes(t));
     const q = T.request(k, add);
     childRequestMenu55(q.id); await T.wait();
-    const text = T.text();
+    const text = T.text() + '\n' + (document.querySelector('#modal details.more27563')?.textContent || ''); /* 275.63: разбор недели — в «Подробнее» */
     await T.click(/^Спросить ребёнка, что бросить$/); await T.click(/^Разрешить вместо «/);
     return { text, hist: childState55(k).history.slice(-3).map(h => h.text), gender: k.gender };
   });
