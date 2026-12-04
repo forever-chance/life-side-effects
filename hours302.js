@@ -38,6 +38,11 @@ const B302={hoursMenu,own27514,monthlyFinance,monthlyBudget,schedule23,transport
  sickEnds284:typeof sickEnds284==='function'?sickEnds284:null,
  lightenOptions276:typeof lightenOptions276==='function'?lightenOptions276:null,
  overtime:typeof overtime==='function'?overtime:null,
+ projectMenu32:typeof projectMenu32==='function'?projectMenu32:null,
+ beginProject32:typeof beginProject32==='function'?beginProject32:null,
+ finishTask:typeof finishTask==='function'?finishTask:null,
+ jobResp27524:typeof jobResp27524==='function'?jobResp27524:null,
+ mustFree277:typeof mustFree277==='function'?mustFree277:null,
  topic270:typeof topic270==='function'?topic270:null,
  transformLife274:typeof transformLife274==='function'?transformLife274:null};
 const C302=hours302Cfg,T302=hours302Texts;
@@ -115,7 +120,7 @@ function odds302(kind,h,t=s.clock.ticks){
   if(c.months<C302.newbie.months){add('newbie',C302.newbie.up,P.newbie);if(j.hire302&&j.hire302.h<full)add('hiredPart',C302.hiredPart,P.hiredPart);}
   if(c.fin<C302.poor.below)add('poor',C302.poor.up,P.poor);
   if(peak)add('peakUp',C302.peak.up,P.peakUp);
-  if(C302.sizeUp[c.size])add(c.size,C302.sizeUp[c.size],P[c.size]);
+  if(C302.sizeUp[c.size])add(c.size+'Up',C302.sizeUp[c.size],P[c.size]);
   add('perf',(c.perf-60)/C302.perf,P.perf.replace('{N}',Math.round(c.perf)));
  }else{
   base=C302.leave+(fin302(F.ok)-.5)/2;
@@ -139,7 +144,7 @@ function decide302(o,kind,t){
   else if(o.dir==='down'&&o.right!=='law'&&sub>1-C302.tempShare)out='temp';
   else if(o.dir==='up'&&o.peak&&sub<C302.tempUp)out='temp';
   else out='yes';
- }else out=o.dir==='down'&&(o.peak||sub<C302.offerShare)?'offer':'no';
+ }else out=o.dir==='down'&&s.age>=18&&(o.peak||sub<C302.offerShare)?'offer':'no';
  return {roll,out};
 }
 // Почему кнопка серая (пусто — можно просить).
@@ -152,6 +157,7 @@ function why302(kind,h){
  const L=z?.leave;
  if(L&&L.co===co&&t<L.from+L.n)return 'Вы в отпуске за свой счёт '+untilM302(L.from+L.n-1);
  if(z?.last&&z.last.co===co&&t<z.last.t+C302.again)return 'Руководитель уже отвечал · снова — '+sinceM302(z.last.t+C302.again);
+ if(kind==='leave'&&s.age<18)return 'До 18 лет отпуска за свой счёт нет';
  if(kind==='hours'){
   if(h===cur302())return 'Сейчас столько';
   const limit=typeof workLimit28==='function'?workLimit28(s.country):80;
@@ -177,20 +183,30 @@ function rightText302(o){
 
 // ---------- деньги: один множитель на тик ----------
 
-// Отпуск за свой счёт на тике t: идущий или одобренный ответом, который придёт до t.
+// Декрет героя (family54): идёт на тиках < l.ends. Ответ руководителя, пришедший в декрет, ждёт его конца (due302);
+// отпуск за свой счёт, на который пришёлся декрет, декретные не обнуляет (leaveEff302).
+function decreeEnd302(){try{const l=typeof parentalLeave54==='function'?parentalLeave54('player'):null;return l&&Number.isFinite(l.ends)?l.ends:null;}catch(e){return null;}}
+function decreeAt302(t){const e=decreeEnd302();return e!=null&&t<e;}
+function due302(A){const e=decreeEnd302();return e!=null&&A.due<e?e:A.due;}
+// Отпуск за свой счёт на тике t — для денег и прогноза: идущий или одобренный ответом, который придёт до t.
 function leaveAt302(t){
  const z=rd302(),j=s?.job;if(!z||!j)return false;
- const co=co302(j),L=z.leave;
- if(L&&L.co===co&&t>=L.from&&t<L.from+L.n)return true;
- const A=z.ask;
- return !!(A&&A.kind==='leave'&&A.out==='yes'&&A.co===co&&t>=A.due&&t<A.due+A.n);
+ if(leaveNow302(t))return true;
+ const A=z.ask,d=A?due302(A):0;
+ return !!(A&&A.kind==='leave'&&A.out==='yes'&&A.co===co302(j)&&t>=d&&t<d+A.n);
 }
+// Только наступивший (ответ получен или отпуск взят по предложению) — для экрана и недели: ждущий ответ не подсказывает исход.
+function leaveNow302(t){
+ const z=rd302(),j=s?.job;if(!z||!j)return false;
+ const L=z.leave;
+ return !!(L&&L.co===co302(j)&&t>=L.from&&t<L.from+L.n);
+}
+// Отпуск, который действует на деньги: в декрет — декрет.
+function leaveEff302(t){return leaveAt302(t)&&!decreeAt302(t);}
 function leaveEnd302(t){
  const z=rd302(),j=s?.job;if(!z||!j)return null;
- const co=co302(j),L=z.leave;
- if(L&&L.co===co&&t>=L.from&&t<L.from+L.n)return L.from+L.n-1;
- const A=z.ask;
- return A&&A.kind==='leave'&&A.out==='yes'&&A.co===co&&t>=A.due&&t<A.due+A.n?A.due+A.n-1:null;
+ const L=z.leave;
+ return L&&L.co===co302(j)&&t>=L.from&&t<L.from+L.n?L.from+L.n-1:null;
 }
 // Шаги часов, которые ещё не применены и наступят к тику t (ответ «да», возврат через полгода), — по порядку.
 function steps302(t){
@@ -198,9 +214,12 @@ function steps302(t){
  const co=co302(j),ev=[];
  for(const p of z.plan||[])if(p.co===co&&p.t<=t)ev.push({t:p.t,h:p.h,kind:'back'});
  const A=z.ask;
- if(A&&A.kind==='hours'&&A.co===co&&A.due<=t&&['yes','rank','temp'].includes(A.out)){
-  ev.push({t:A.due,h:A.to,rank:A.out==='rank',kind:'ask'});
-  if(A.out==='temp'&&A.due+C302.temp<=t)ev.push({t:A.due+C302.temp,h:null,kind:'back',rel:true});
+ if(A&&A.kind==='hours'&&A.co===co&&['yes','rank','temp'].includes(A.out)){
+  const d=due302(A);
+  if(d<=t){
+   ev.push({t:d,h:A.to,rank:A.out==='rank',kind:'ask'});
+   if(A.out==='temp'&&d+C302.temp<=t)ev.push({t:d+C302.temp,h:null,kind:'back',rel:true});
+  }
  }
  return ev.sort((a,b)=>a.t-b.t);
 }
@@ -218,7 +237,7 @@ function chain302(t){
 // Множитель зарплаты месяца t относительно нынешней s.job.salary.
 function payMul302(t){
  if(!s?.job||!s.hours302)return 1;
- if(leaveAt302(t))return 0;
+ if(leaveEff302(t))return 0;
  return chain302(t).mul;
 }
 
@@ -232,7 +251,7 @@ function ask302(kind,h,n=0){
  const t=s.clock.ticks,o=odds302(kind,h,t);if(!o)return false;
  const d=decide302(o,kind,t),z=st302();
  z.ask={id:'h302-'+t,kind,t,due:t+o.ans,co:o.co,from:o.cur,to:kind==='leave'?o.cur:h,n:kind==='leave'?Math.max(1,Math.min(3,n|0)):0,
-  p:o.p,roll:d.roll,out:d.out,dir:o.dir,nk:negKey302(o),v:302};
+  p:o.p,roll:d.roll,out:d.out,dir:o.dir,nk:negKey302(o),peak:!!o.peak,v:302};
  save();
  toast((kind==='leave'?'Просьба об отпуске отправлена':'Просьба отправлена')+': руководитель ответит '+inM302(z.ask.due)+'.');
  return true;
@@ -247,7 +266,9 @@ function apply302(h,rank){
   if(r>=2&&typeof band27524==='object'){
    j.salary*=rankMul302(j);
    if(typeof ladderTitle27524==='function'&&j.title===ladderTitle27524(j,r))j.title=r-1>=2?ladderTitle27524(j,r-1):(prof27524(j)?.title||j.title);
+   const had=Number.isFinite(j.rank27524);
    j.rank27524=r-1;j.rankSince27524=j.company18?.months??0;
+   if(!had||j.noResp302!=null)j.noResp302=r-1;
   }
  }
  s.hoursJob=j.title;
@@ -276,7 +297,7 @@ function answer302(A,t){
   return;
  }
  if(['yes','rank','temp'].includes(A.out)){
-  const before=cur302(),old=title302(j);
+  const before=cur302(),old=title302(j),r0=rank302(j);
   apply302(A.to,A.out==='rank');
   const pay='Зарплата — '+perMonth302(j.salary);
   if(A.out==='temp'){
@@ -284,14 +305,14 @@ function answer302(A,t){
    log(W.temp,'Руководитель согласился на '+A.to+' ч/нед., но только на полгода — '+untilM302(t+C302.temp-1)+', потом снова '+before+' ч/нед. '+pay,'Работа');
   }else if(A.out==='rank'){
    const now=title302(j);
-   log(W.rank,'Руководитель согласился на '+A.to+' ч/нед., но вместе с часами — ступенью ниже'+(now!==old?': «'+now+'» вместо «'+old+'»':'')+', команды больше нет. '+pay,'Работа');
+   log(W.rank,'Руководитель согласился на '+A.to+' ч/нед., но вместе с часами — ступенью ниже'+(now!==old?': «'+now+'» вместо «'+old+'»':'')+(r0-1<=1?', команды больше нет':'')+'. '+pay,'Работа');
   }else log(W.yes,'Руководитель согласился: '+sinceM302(t)+' — '+A.to+' ч/нед. '+pay,'Работа');
   return;
  }
  if(A.out==='offer'){
   z.offer={id:'ho302-'+t,co:A.co,t,expires:t+C302.offerKeep};
   mood302(-1);
-  log(W.no,'Просьба о '+A.to+' ч/нед.: '+T302.offerLine+' Отпуск можно взять '+untilM302(t+C302.offerKeep)+'.','Работа');
+  log(W.no,'Просьба о '+A.to+' ч/нед.: '+(A.peak?T302.offerLine:T302.offerLineCalm)+' Отпуск можно взять '+untilM302(t+C302.offerKeep)+'.','Работа');
   return;
  }
  mood302(C302.mood.no);
@@ -313,7 +334,7 @@ function begin302(){
  }
  const ev=[];
  for(const p of z.plan)if(p.t<=t)ev.push({t:p.t,p});
- if(z.ask&&z.ask.due<=t)ev.push({t:z.ask.due,a:z.ask});
+ if(z.ask&&due302(z.ask)<=t)ev.push({t:due302(z.ask),a:z.ask});
  ev.sort((a,b)=>a.t-b.t);
  for(const e of ev){
   if(e.p){
@@ -326,6 +347,7 @@ function begin302(){
 function takeLeave302(n){
  const z=rd302(),o=z?.offer,j=s?.job;
  if(!o||!j||o.co!==co302(j)||s.clock.ticks>o.expires)return toast('Это уже не актуально.');
+ if(s.age<18||decreeAt302(s.clock.ticks))return toast(s.age<18?'До 18 лет отпуска за свой счёт нет.':'Во время декрета отпуск за свой счёт не нужен.');
  n=Math.max(1,Math.min(3,n|0));
  const from=s.clock.ticks+1;
  z.leave={co:o.co,from,n,t:s.clock.ticks,offer:1};z.offer=null;
@@ -346,8 +368,10 @@ function hoursOpts302(){
    hint:h===cur?'сейчас':why?'':money(j.salary*h/cur/12)+'/мес. · шанс '+pctTxt302(o.p),fn:()=>askMenu302(h)};
  });
 }
+function co18_302(){try{if(s?.job&&!s.job.company18&&typeof company18==='function')company18();}catch(e){console.error(e);}}
 function hoursWin302(){
  const j=s?.job;if(!j)return;
+ co18_302();
  const z=rd302(),co=co302(j),t=s.clock.ticks;
  const opts=hoursOpts302();
  const lw=why302('leave',0);
@@ -374,6 +398,7 @@ function hoursWin302(){
 }
 function askMenu302(h){
  const j=s?.job;if(!j)return;
+ co18_302();
  const why=why302('hours',h),o=odds302('hours',h),t=s.clock.ticks,cur=cur302(),up=h>cur;
  const go=()=>{if(ask302('hours',h)){hoursWin302();}};
  const opts=[
@@ -406,6 +431,7 @@ function askMenu302(h){
 }
 function leaveMenu302(){
  const j=s?.job;if(!j)return;
+ co18_302();
  const z=rd302(),offer=z?.offer&&z.offer.co===co302(j)&&s.clock.ticks<=z.offer.expires?z.offer:null,t=s.clock.ticks;
  const opts=[];
  const loss=n=>money(j.salary/12*n);
@@ -448,6 +474,10 @@ hoursMenu=function(...args){
 if(B302.lightenOptions276)lightenOptions276=function(L,back,gate=false,skip={},...rest){
  const out=B302.lightenOptions276.call(this,L,back,gate,skip,...rest);
  if(now302()||!s?.job||!Array.isArray(out))return out;
+ const re=/^Работа: (\d+) ч\/нед\. \(\d+% ставки\)$/;
+ // «Неделя не сходится» (gate): там только то, что освобождает часы сразу, — просьба руководителю их не освобождает.
+ if(gate)return out.filter(o=>!re.test(o?.label||''));
+ co18_302();
  try{
   for(const o of out){
    const m=/^Работа: (\d+) ч\/нед\. \(\d+% ставки\)$/.exec(o?.label||'');if(!m)continue;
@@ -481,7 +511,7 @@ if(typeof livingQuote68==='function'){
 // Сам месяц: шаги уже применены (begin302) — остаётся отпуск: зарплаты нет.
 if(B302.settleLiving32)settleLiving32=function(income,expense,...rest){
  try{
-  if(s&&s.age>=18&&workOk302()&&s.hours302&&leaveAt302(s.clock.ticks)){
+  if(s&&s.age>=18&&workOk302()&&s.hours302&&leaveEff302(s.clock.ticks)){
    const w=typeof widow283==='function'?fin302(widow283()):0;
    income=Math.min(fin302(income),w);
   }
@@ -496,7 +526,7 @@ monthlyFinance=function(...args){
 function ownJob302(v){const j=s?.job;return !!(j&&v&&(v===j||v.title===j.title&&v.professionId===j.professionId&&v.employer===j.employer&&v.salary===j.salary));}
 transport16=function(v,...args){
  const r=B302.transport16.call(this,v,...args);
- try{if(r>0&&s?.hours302&&ownJob302(v)&&leaveAt302(s.clock.ticks))return 0;}catch(e){console.error(e);}
+ try{if(r>0&&s?.hours302&&ownJob302(v)&&leaveEff302(s.clock.ticks))return 0;}catch(e){console.error(e);}
  return r;
 };
 // monthlyBudget берёт дорогу на тике T, месяц — на T+1: на границе отпуска — разница.
@@ -504,7 +534,7 @@ monthlyBudget=function(...args){
  const b=B302.monthlyBudget.apply(this,args);
  try{
   if(b&&s&&!s.dead&&s.age>=18&&s.hours302&&s.job?.professionId&&s.job.workplace&&workOk302()){
-   const T=s.clock.ticks,l0=leaveAt302(T),l1=leaveAt302(T+1);
+   const T=s.clock.ticks,l0=leaveEff302(T),l1=leaveEff302(T+1);
    if(l0!==l1){
     const w=s.job.workplace,raw=fin302(B302.transport16({...s.job,country:w.country,city:w.city,area:w.area}));
     const d=(l1?0:raw)-(l0?0:raw);
@@ -520,7 +550,7 @@ if(B302.forecast27514)forecast27514=function(n=6,...rest){
  try{
   if(!s?.job||!s.hours302||!Array.isArray(out))return out;
   const T=s.clock.ticks;
-  for(const row of out)if(Array.isArray(row?.notes)&&leaveAt302(T+row.k))row.notes.push('отпуск за свой счёт');
+  for(const row of out)if(Array.isArray(row?.notes)&&leaveEff302(T+row.k))row.notes.push('отпуск за свой счёт');
  }catch(e){console.error(e);}
  return out;
 };
@@ -528,7 +558,7 @@ if(B302.forecast27514)forecast27514=function(n=6,...rest){
 schedule23=function(...args){
  const q=B302.schedule23.apply(this,args);
  try{
-  if(q&&s?.job&&s.hours302&&leaveAt302(shown302())){
+  if(q&&s?.job&&s.hours302&&leaveNow302(shown302())&&!decreeAt302(shown302())){
    const cut=fin302(q.work)+fin302(q.road)+fin302(q.resp27524);
    q.work=0;q.road=0;if(q.resp27524)q.resp27524=0;
    if(Number.isFinite(q.total))q.total-=cut;
@@ -538,7 +568,7 @@ schedule23=function(...args){
  return q;
 };
 if(B302.commuteMinutes)commuteMinutes=function(...args){
- try{if(s?.job&&s.hours302&&leaveAt302(shown302()))return 0;}catch(e){}
+ try{if(s?.job&&s.hours302&&leaveNow302(shown302()))return 0;}catch(e){}
  return B302.commuteMinutes.apply(this,args);
 };
 if(B302.jobHours27516)jobHours27516=function(...args){
@@ -547,7 +577,7 @@ if(B302.jobHours27516)jobHours27516=function(...args){
 };
 // Стаж 283: месяц отпуска — стаж без заработка (как месяц с пособием), без «оплаченного» месяца.
 if(B302.end283)end283=function(st,...args){
- const t=s?.clock?.ticks,cc=s?.country,lv=!!(s?.job&&s.hours302&&leaveAt302(t));
+ const t=s?.clock?.ticks,cc=s?.country,lv=!!(s?.job&&s.hours302&&leaveEff302(t));
  const R0=lv&&st?.rec?.[cc]?{p:st.rec[cc].p,x:st.rec[cc].x}:null;
  const out=B302.end283.call(this,st,...args);
  try{
@@ -556,23 +586,55 @@ if(B302.end283)end283=function(st,...args){
  return out;
 };
 // Больничный 284: в отпуске за свой счёт его нет.
-function leaveNear302(){return !!(s?.job&&s.hours302&&(leaveAt302(s.clock.ticks)||leaveAt302(s.clock.ticks+1)));}
+// В отпуске (наступившем) или с ближайшего месяца — для дополнительной работы.
+function leaveNear302(){return !!(s?.job&&s.hours302&&(leaveNow302(s.clock.ticks)||leaveNow302(s.clock.ticks+1)));}
+// Больничный 284: болезнь в месяц, когда идёт отпуск, — без больничного; отпуск со следующего месяца больничному не мешает.
 if(B302.startSick284)startSick284=function(...args){
- try{if(leaveNear302())return null;}catch(e){}
+ try{if(s?.job&&s.hours302&&leaveNow302(s.clock.ticks))return null;}catch(e){}
  return B302.startSick284.apply(this,args);
 };
 if(B302.sickMonth284)sickMonth284=function(tick=s.clock.ticks,...rest){
- try{if(s?.job&&s.hours302&&leaveAt302(tick))return {days:0,factor:1,paidDays:0,unpaid:0,own:0,rec:null};}catch(e){}
+ try{if(s?.job&&s.hours302&&leaveEff302(tick))return {days:0,factor:1,paidDays:0,unpaid:0,own:0,rec:null};}catch(e){}
  return B302.sickMonth284.call(this,tick,...rest);
 };
 if(B302.sickEnds284)sickEnds284=function(...args){
- try{if(s?.job&&s.hours302&&leaveAt302(s.clock.ticks))return false;}catch(e){}
+ try{if(s?.job&&s.hours302&&leaveEff302(s.clock.ticks))return false;}catch(e){}
  return B302.sickEnds284.apply(this,args);
 };
 // Дополнительная работа в отпуске — нет.
+const extraWhy302='В отпуске за свой счёт дополнительной работы нет.';
 if(B302.overtime)overtime=function(...args){
- if(leaveNear302())return toast('В отпуске за свой счёт дополнительной работы нет.');
+ if(leaveNear302())return toast(extraWhy302);
  return B302.overtime.apply(this,args);
+};
+if(B302.projectMenu32)projectMenu32=function(...args){
+ if(leaveNear302())return toast(extraWhy302);
+ return B302.projectMenu32.apply(this,args);
+};
+if(B302.beginProject32)beginProject32=function(...args){
+ if(leaveNear302())return toast(extraWhy302);
+ return B302.beginProject32.apply(this,args);
+};
+// Проект, начатый до отпуска и закрытый в отпуске, — без оплаты (как без права работать, fixes2756).
+if(B302.finishTask)finishTask=function(t,...args){
+ if(t?.kind!=='overtime'||!s?.hours302||!leaveNow302(s.clock.ticks))return B302.finishTask.call(this,t,...args);
+ const ratio=t.rewardRatio32;t.rewardRatio32=0;
+ const top=s.log[0];
+ try{return B302.finishTask.call(this,t,...args);}
+ finally{
+  if(t.state!=='completed'&&!['cancelled','paused'].includes(t.state))t.rewardRatio32=ratio;
+  const e=s.log[0];
+  if(e&&e!==top&&e.title==='Дополнительный проект закрыт'){e.title='Проект сдан без оплаты';e.text='Вы в отпуске за свой счёт, и работодатель не платит за дополнительную работу.';}
+ }
+};
+// Ступень ниже по ответу на работе без сохранённой ступени: часов ответственности не прибавляется.
+if(B302.jobResp27524)jobResp27524=function(j=s?.job,...args){
+ if(j&&j.noResp302!=null&&j.rank27524===j.noResp302)return 0;
+ return B302.jobResp27524.call(this,j,...args);
+};
+// Ответ руководителя на просьбу о часах всегда в «Истории»: часы и зарплата не меняются молча (класс must).
+if(B302.mustFree277)mustFree277=function(title,...args){
+ return T302.titleSet.has(String(title))||B302.mustFree277.call(this,title,...args);
 };
 // Наём: с какими часами взяли (увеличение в первые полгода после найма на неполную — с пометкой).
 startJob16=function(...args){

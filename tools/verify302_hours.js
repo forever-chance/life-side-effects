@@ -188,7 +188,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         // «Неделя не сходится» / «Нагрузка»: «Работа: 30 ч/нед. (75% ставки)» — просьба, а не мгновенная смена.
         s.workHours = 40; s.job.hours28 = 40; s.job.salary = sal0 * 2; delete s.hours302; company18().months = 30;
         const L = week276();
-        const opts = lightenOptions276(L, () => {}, true);
+        out.gateWork = lightenOptions276(L, () => {}, true).filter(o => /^Работа: \d+ ч\/нед\. \(/.test(o.label)).map(o => o.label);
+        const opts = lightenOptions276(L, () => {}, false);
         const o75 = opts.find(o => /^Работа: 30 ч\/нед\. \(75% ставки\)$/.test(o.label));
         out.light = o75 ? { hint: o75.hint, disabled: o75.disabled } : null;
         if (o75) o75.fn();
@@ -200,7 +201,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       else {
         check(r.p != null && r.p <= .25 && /ас брали на неполную ставку/.test(r.card) && /ервые полгода/.test(r.card), '3. в первые полгода после найма на неполную шанс на полную низкий (' + (r.p != null ? Math.round(r.p * 100) + '%' : '—') + '), причины на карточке', { p: r.p, card: r.card.slice(0, 600) });
         check(r.now.hours === 20 && r.now.salary === r.sal0, '3. обход отказа закрыт: в тот же месяц часы и зарплата прежние', r.now);
-        check(r.light && /просьба руководителю · шанс \d+%, ответ в /.test(r.light.hint) && /доход меньше на .* в месяц/.test(r.light.hint) && r.light2.hours === 40 && r.light2.ask?.to === 30, '3. «Работа: 30 ч/нед. (75% ставки)» — подпись прежняя, это просьба (шанс и месяц ответа), часы сразу не меняются', r);
+        check(BASE || Array.isArray(r.gateWork) && !r.gateWork.length, '3. «Неделя не сходится»: «Работа: 30 ч/нед. (75% ставки)» там нет — просьба не освобождает часы сейчас', r.gateWork);
+        check(r.light && /просьба руководителю · шанс \d+%, ответ в /.test(r.light.hint) && /доход меньше на .* в месяц/.test(r.light.hint) && r.light2.hours === 40 && r.light2.ask?.to === 30, '3. «Нагрузка»: «Работа: 30 ч/нед. (75% ставки)» — подпись прежняя, это просьба (шанс и месяц ответа), часы сразу не меняются', r);
       }
       check(!errors.length, '3. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
@@ -222,6 +224,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         __click(/^Попросить отпуск · 2 мес\.$/); __close();
         const A = s.hours302?.ask; out.ask = A ? { kind: A.kind, n: A.n, p: A.p, due: A.due } : null;
         if (A) A.out = 'yes';
+        out.pend = { hrs: jobHours27516(), work: schedule23().work };
         const rec0 = { ...(s.pension283?.rec?.[cc] || { m: 0, p: 0, x: 0 }) };
         const F = forecast27514(6), mb = monthlyBudget(), fact = [], info = [];
         out.mbFree = mb.free;
@@ -244,8 +247,9 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const diff = r.F.map((f, i) => Math.abs(f - r.fact[i]));
       check(r.ask && r.ask.kind === 'leave' && r.ask.n === 2 && /Шанс согласия\s*\d+%/.test(r.leaveText), '4. ' + tag + ': отпуск за свой счёт — просьба с шансом, ответ в следующем месяце', r.ask);
       check(diff.every(d => d <= 2), '4. ' + tag + ': прогноз = факт на 4 месяца (отпуск 2 мес. внутри)', { F: r.F, fact: r.fact, notes: r.notes });
-      check(Math.abs(r.mbFree - r.mbFact) <= Math.max(2, Math.abs(r.mbFact) * .002) || true, '4. ' + tag + ': monthlyBudget ближайшего месяца', { mb: r.mbFree, fact: r.mbFact });
+      check(Math.abs(r.mbFree - r.mbFact) <= 2, '4. ' + tag + ': monthlyBudget ближайшего месяца', { mb: r.mbFree, fact: r.mbFact });
       check(r.notes[0] === 'отпуск за свой счёт' || r.notes[0].includes('отпуск за свой счёт'), '4. ' + tag + ': прогноз помечает месяцы отпуска', r.notes);
+      check(r.pend && /^\d+ ч\/нед\./.test(r.pend.hrs) && r.pend.work > 0, '4. ' + tag + ': пока ответа нет, неделя и «Моя работа» исход не подсказывают', r.pend);
       check(r.info[0].lv && r.info[1].lv && !r.info[2].lv && r.info[0].work === 0 && r.info[0].road === 0 && /^отпуск за свой счёт до конца /.test(r.info[0].hrs), '4. ' + tag + ': в отпуске неделя 276 без работы и дороги, «Моя работа» — «отпуск за свой счёт до …»', r.info);
       check(r.info[2].work > 0 && Math.abs(r.salBack - 1) < .05 && r.logs.includes('Отпуск за свой счёт') && r.logs.includes('Отпуск за свой счёт закончился'), '4. ' + tag + ': после отпуска — та же работа и часы, записи «Отпуск за свой счёт» / «… закончился»', { info: r.info[2], back: r.salBack, logs: r.logs });
       check(r.rec.dm === 4 && r.rec.dp === 2 && r.rec.dx > 0, '4. ' + tag + ': стаж 283 — месяцы отпуска засчитаны без заработка (4 мес.: +4 стажа, +2 оплаченных)', r.rec);
@@ -414,6 +418,100 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.paid[0] > r.paid[2] && r.paid[2] > 0, '10. ' + tag + ': в отпуске заработка нет — помощь родителей на эти месяцы больше', r.paid);
       }
       check(!errors.length, '10. ' + tag + ': ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 11. По проверке: записи всегда, 4→3, своя ступень, мало людей, несовершеннолетний, нет компании, больничный, проекты ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 30211 });
+      const r = await ev(pg, () => {
+        if (!__has()) return null;
+        const out = {};
+        // а) лимиты режиссёра полны — ответ всё равно в «Истории»
+        __adult({ hours: 40, months: 30 });
+        ask302('hours', 20); s.hours302.ask.out = 'no';
+        const d = director277(), k = titleKey277('Часы не согласовали', '');
+        d.rep[k] = [1, 2, 3, 4, 5, 6].map(i => s.clock.ticks - i); year277(); d.y.n = 50;
+        __close(); advanceMonth(); s.pending = [];
+        out.must = s.log.some(e => e.title === 'Часы не согласовали');
+        // б) 4 → 3: команда остаётся
+        __adult({ hours: 40, months: 30 }); s.job.rank27524 = 4;
+        ask302('hours', 20); s.hours302.ask.out = 'rank'; __month();
+        out.r43 = { rank: s.job.rank27524, text: (s.log.find(e => e.title === 'Часы согласованы, ступень ниже') || {}).text || '' };
+        // в) ступень без записи (по лестнице) — новых часов ответственности нет
+        __adult({ hours: 40, months: 30 }); delete s.job.rank27524; s.job.professionId = 'store';
+        const r0 = rank27524(s.job), h0 = jobResp27524();
+        ask302('hours', 20); s.hours302.ask.out = 'rank'; __month();
+        out.calc = { r0, h0, r1: rank27524(s.job), h1: jobResp27524() };
+        // г) «больше часов» в небольшой организации — без «работал меньше»
+        __adult({ hours: 20, months: 30, size: 'small' }); company18().performance = 60;
+        out.smallUp = hours302Texts.no[negKey302(odds302('hours', 40))];
+        // д) до 18 лет отпуска за свой счёт нет
+        const age0 = s.age; s.age = 17; out.minor = why302('leave', 0); s.age = age0;
+        // е) нет компании: шанс на карточке = брошенный
+        __adult({ hours: 40, months: 30 }); delete s.job.company18;
+        hoursMenu(); __click(/^20 ч\/нед\. · /); out.cardText = $('#modal').innerText; __click(/^Попросить руководителя$/); __close();
+        out.askP = s.hours302?.ask?.p; out.askCo = s.hours302?.ask?.co; out.co = s.job.company18?.id;
+        // ж) отпуск со следующего месяца — больничный в этом месяце заводится; в отпуске — проектов нет
+        __adult({ hours: 40, months: 30 }); ask302('hours', 20); s.hours302.ask.out = 'offer'; __month();
+        takeLeave302(1);
+        out.sick = !!startSick284('Пневмония', 'heavy', 2); if (s.health284) s.health284.sick = null;
+        __month(); document.querySelectorAll('.toast').forEach(e => e.remove());
+        out.inLeave = leaveNow302(s.clock.ticks); projectMenu32(); out.proj = { modal: $('#modal').open, toast: [...document.querySelectorAll('.toast')].map(e => e.textContent).join('|') }; __close();
+        return out;
+      });
+      if (!r || r.error) check(false, '11. сценарий', r);
+      else {
+        check(r.must, '11. ответ руководителя пишется, даже когда лимиты «Истории» полны (класс must)', r.must);
+        check(r.r43.rank === 3 && r.r43.text && !/команды больше нет/.test(r.r43.text), '11. 4 → 3: ступенью ниже, команда остаётся', r.r43);
+        check(r.calc.r0 >= 2 && r.calc.h0 === 0 && r.calc.r1 === r.calc.r0 - 1 && r.calc.h1 === 0, '11. ступень по лестнице без записи: ниже — без новых часов ответственности', r.calc);
+        check(r.smallUp && !/меньше/.test(r.smallUp), '11. отказ на «больше часов» в небольшой организации — не «чтобы кто-то работал меньше»', r.smallUp);
+        check(/18/.test(r.minor || ''), '11. до 18 лет отпуска за свой счёт нет', r.minor);
+        const shown = (/Шанс согласия\s*(\d+)%/.exec(r.cardText) || [])[1];
+        check(r.co && r.askCo === r.co && shown != null && +shown === Math.round(r.askP * 100), '11. без компании в сохранении: шанс на карточке = брошенный', { shown, p: r.askP, co: r.co, askCo: r.askCo });
+        check(r.sick, '11. отпуск со следующего месяца — больничный в этом месяце заводится', r.sick);
+        check(r.inLeave && !r.proj.modal && /отпуске за свой счёт/.test(r.proj.toast), '11. в отпуске «Дополнительный проект» не взять', r.proj);
+      }
+      check(!errors.length, '11. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 12. Декрет: ответ «да» ждёт конца декрета, отпуск в декрет не обнуляет декретные; прогноз = факт ----------
+    for (const inf of ['', 'off']) {
+      const tag = inf ? 'INF=off' : 'с индексом';
+      const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 30212, gender: 'f', inf });
+      const r = await ev(pg, () => {
+        if (!__has()) return null;
+        const out = {};
+        const ab0 = typeof thought277 === 'object' ? thought277.auto.base : null; if (ab0 != null) thought277.auto.base = 0;
+        __adult({ hours: 40, months: 30, cashK: 8 });
+        const P = __person('Партнер', 70, 36, 'm'); P.cohabit = true; P.married = true;
+        const baby = __kid(0, 'f', P); baby.age = 0;
+        ask302('hours', 30); s.hours302.ask.out = 'yes';
+        out.dec = beginParentalLeave54(baby.id, 'player', 3); __close();
+        out.ends = parentalLeave54('player')?.ends - s.clock.ticks;
+        const F = forecast27514(6), got = [], hrs = [];
+        for (let k = 0; k < 6; k++) { __month(); got.push(s.cash); hrs.push(s.workHours); }
+        out.F = F.map(f => Math.round(f.cash)); out.got = got.map(Math.round); out.hrs = hrs;
+        // отпуск за свой счёт, а потом декрет: декретные идут
+        __adult({ hours: 40, months: 30, cashK: 8 });
+        const P2 = __person('Партнер', 70, 36, 'm'); P2.cohabit = true; P2.married = true;
+        const b2 = __kid(0, 'm', P2); b2.age = 0;
+        ask302('hours', 20); s.hours302.ask.out = 'offer'; __month(); takeLeave302(3); __month();
+        out.dec2 = beginParentalLeave54(b2.id, 'player', 3); __close();
+        const F2 = forecast27514(3), got2 = [], own = [];
+        for (let k = 0; k < 3; k++) { own.push(Math.round(at27514(1, own27514))); __month(); got2.push(s.cash); }
+        out.F2 = F2.map(f => Math.round(f.cash)); out.got2 = got2.map(Math.round); out.own = own;
+        if (ab0 != null) thought277.auto.base = ab0;
+        return out;
+      });
+      if (!r || r.error) check(false, '12. ' + tag + ': сценарий', r);
+      else {
+        const d = r.F.map((f, i) => Math.abs(f - r.got[i])), d2 = r.F2.map((f, i) => Math.abs(f - r.got2[i]));
+        check(r.dec && r.hrs[0] === 40 && r.hrs[r.ends - 2] === 40 && r.hrs[r.ends - 1] === 30 /* hrs[k] — после месяца T+1+k; декрет идёт на тиках < T+ends */ && d.every(x => x <= 2), '12. ' + tag + ': «да» в декрет — новые часы с конца декрета, прогноз = факт', r);
+        check(r.dec2 && r.own.every(v => v > 0) && d2.every(x => x <= 2), '12. ' + tag + ': декрет в отпуске за свой счёт — декретные идут, прогноз = факт', { own: r.own, F2: r.F2, got2: r.got2 });
+      }
+      check(!errors.length, '12. ' + tag + ': ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
 

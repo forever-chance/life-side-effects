@@ -36,6 +36,7 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', '');
     Math.random = seeded269(seed);
+    { let d = 1764000000004; Date.now = () => d++; } /* 302 по проверке: счётчик Date.now — заново прямо перед «Родиться» (правило 275.52), с тем же значением, что было (4 вызова до старта), — зерно жизни не зависит от того, сколько раз Date.now звали до старта */
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
