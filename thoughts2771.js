@@ -85,9 +85,15 @@ function launch2771(id){if(typeof launchAction24==='function')launchAction24(id)
 // 296: когда вы в последний раз вернулись из поездки — конец закрытой поездки (не командировки и не «Отпуска дома»).
 // travel52().lastEnd для этого не годится: travelEndMonth52 ставит его каждый месяц, и без поездки, — «давно не ездили»
 // и «тянет в дорогу» (277.2) не наступали никогда.
+// Поездка по обязанности — на прощание (funeral27523) и на повод родни (occasion54) — не «уехать куда угодно»: не в счёт.
 function tripEnd2771(){
- let e=-1;
- for(const t of s?.travel52?.trips||[])if(t&&['completed','interrupted'].includes(t.status)&&!t.business54&&!t.stayHome86&&Number.isFinite(t.closed))e=Math.max(e,t.closed);
+ let e=-1;const inv=new Map((s?.familyTravel53?.invitations||[]).map(q=>[q?.id,q]));
+ for(const t of s?.travel52?.trips||[]){
+  if(!t||!['completed','interrupted'].includes(t.status)||t.business54||t.stayHome86||!Number.isFinite(t.closed))continue;
+  const q=t.invite53?inv.get(t.invite53):null;
+  if(q&&(q.occasion54||q.funeral27523)||t.occasion54||t.funeral27523)continue;
+  e=Math.max(e,t.closed);
+ }
  return e;
 }
 

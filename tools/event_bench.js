@@ -184,7 +184,8 @@ async function life(browser, idx) {
 
 function policyCode() {
   const CAL = fs.readFileSync(path.join(ROOT, 'tools', 'calibrate_death.js'), 'utf8');
-  const WORKER = (CAL.match(/const WORKER = `([\s\S]*?)`;/) || [])[1] || '';
+  // Шаблон из calibrate_death.js — сырым текстом: подстановки ${…} (283.1: WORK_UNTIL) считаем здесь, в Node.
+  const WORKER = ((CAL.match(/const WORKER = `([\s\S]*?)`;/) || [])[1] || '').replace(/\$\{([^}]*)\}/g, (_, e) => String(new Function('process', 'return (' + e + ')')(process)));
   const FAMILY = `(()=>{if(s.dead)return;const P=s.people.find(p=>p.alive&&/^(Партнер|Партнёр|Супруг|Супруга|Жена|Муж)$/.test(p.role||''));
   if(!P&&s.age>=27&&s.age<60&&!window.__famP){window.__famP=1;const p=person('Партнер',s.age+1,s.gender==='f'?'m':'f');p.bond=80;p.memories.push('начали встречаться');s.people.push(p);}
   const P2=s.people.find(p=>p.alive&&/^(Партнер|Партнёр|Супруг|Супруга|Жена|Муж)$/.test(p.role||''));

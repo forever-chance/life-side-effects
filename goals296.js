@@ -74,6 +74,13 @@ function petsMine296(){
 }
 function jobKey296(){const j=s?.job;return j&&!j.suspended28?[j.professionId||'',j.employer||'',j.title||''].join('|'):'';}
 function kids296(){try{return typeof ownKids2772==='function'?ownKids2772():(s.people||[]).filter(p=>['Сын','Дочь','Ребенок'].includes(p?.role)).length;}catch(e){return 0;}}
+// Привычка «сейчас»: употребляли за последние 2 года или сила от 2 (курившему раз 20 лет назад цели «год без» нет).
+function habitNow296(k){const h=s?.habits78?.[k];return !!h&&((h.strength||0)>=2||h.used!=null&&tick296()-h.used<=24);}
+// Контекст на сейчас: у работы — есть ли она (подпись «Найти работу» / «Перемены в работе» как у будущей цели).
+function ctxNow296(kind,ctx){const c={...(ctx||{})};if(kind==='work')c.none=!s?.job;return c;}
+// Жильё «то же или другое»: вид владения, город, своё жильё, объявление аренды, у кого живёте. Без района: 288
+// переписывает район у прежнего адреса (normalizeHome288), это не переезд; две аренды в одном районе различает объявление.
+function homeKey296(){const h=s?.housing;return h?[h.mode,h.city,h.propertyId||'',h.listing41?.id||'',h.occupant||''].join('|'):'';}
 function clubOn296(){return (s.clubs19?.memberships||[]).some(m=>m.status==='active');}
 
 // ---------- 1. Тема мысли ----------
@@ -99,8 +106,8 @@ function theme296(cur){
   }
   case 'kids2772':return {key:'kids',kind:'kids',ctx:{}};
   case 'tempt':case 'habit':{
-   const k=cur.kind,h=s.habits78?.[k];
-   if(!['smoke','drink'].includes(k)||s.age<18||!h||h.used==null)return null; // не было привычки — бросать нечего
+   const k=cur.kind;
+   if(!['smoke','drink'].includes(k)||s.age<18||!habitNow296(k))return null; // привычки нет или она давняя — бросать нечего
    return {key:'quit:'+k,kind:'quit',ctx:{habit:k}};
   }
  }
@@ -117,7 +124,9 @@ function seen296(cur){
  if(!list.includes(t))list.push(t);
  g.seen[th.key]=list;
  const was=g.pats[th.key];
- if(list.length>=goal296.need||was){
+ // «Мдаа… кажется, это уже привычка» — герой уже сам это признал: тема сразу «повторяется» (у регулярной привычки
+ // соблазна нет, а эта мысль приходит раз в 2 года — три раза за окно не набралось бы).
+ if(list.length>=goal296.need||was||cur.src==='habit'){
   g.pats[th.key]={t:was?.t??t,last:t,kind:th.kind,ctx:th.ctx,n:list.length};
   if(!was)g.st.pat++;
   cur.pat296=th.key;
@@ -147,7 +156,7 @@ function why296(kind,ctx,o={}){
    case 'pet':return petsMine296().length?W.pet:'';
    case 'kids':return typeof kidsAgeOver2772==='function'&&kidsAgeOver2772(s)&&!currentPartner()?W.kids:'';
    case 'work':return s.pension283?.ret?W.retired:''; // только чтение (st283 заводит состояние)
-   case 'quit':{const h=s.habits78?.[ctx?.habit];return !h||h.used==null?W.quit:'';}
+   case 'quit':return habitNow296(ctx?.habit)?'':W.quit;
   }
  }catch(e){return '';}
  return '';
@@ -155,7 +164,7 @@ function why296(kind,ctx,o={}){
 // Снимок «как было» — по нему месяц проверяет, сбылось ли.
 function snap296(kind,ctx){
  switch(kind){
-  case 'home':return {hk:typeof homeKey2771==='function'?homeKey2771():''};
+  case 'home':return {hk:typeof homeKey2771==='function'?homeKey2771():'',hk296:homeKey296()};
   case 'work':return {jk:jobKey296()};
   case 'pet':return {ids:petsMine296().map(p=>p.id)};
   case 'kids':return {n:kids296()};
@@ -183,10 +192,15 @@ function goalState296(goal){
  switch(goal.kind){
   case 'business':return typeof ownedEnterprises168==='function'&&ownedEnterprises168().length?{how:'done'}:null;
   case 'travel':return typeof tripEnd2771==='function'&&tripEnd2771()>Math.max(goal.t-1,x.end??-1)?{how:'done'}:null;
-  case 'home':{const h=s.housing;return h?.active&&['rent','own'].includes(h.mode)&&homeKey2771()!==x.hk?{how:'done'}:null;}
+  case 'home':{
+   // Сняли или купили другое — или переехали к партнёру (живёте у него).
+   const h=s.housing,changed=x.hk296!=null?homeKey296()!==x.hk296:homeKey2771()!==x.hk,P=currentPartner();
+   const ok=h?.active&&(['rent','own'].includes(h.mode)||h.mode==='host'&&!!P&&h.occupant===P.id);
+   return changed&&ok?{how:'done'}:null;
+  }
   case 'together':{
    const P=currentPartner();
-   if(!P||P.id!==c.pid){const Q=(s.people||[]).find(p=>p.id===c.pid);return {how:'gone',N:Q?.name||''};}
+   if(!P||P.id!==c.pid){const Q=(s.people||[]).find(p=>p.id===c.pid);return {how:'gone',N:Q?.name||'',quiet:!!Q&&Q.alive===false /* смерть: утрата и так записана */};}
    return P.cohabit&&!far2771(P)?{how:'done',N:P.name}:null;
   }
   case 'work':
@@ -200,7 +214,8 @@ function goalState296(goal){
   case 'pet':{const p=petsMine296().find(p=>!(x.ids||[]).includes(p.id));return p?{how:'done',N:p.name}:null;}
   case 'kids':{
    if(kids296()<=(x.n??0))return null;
-   const kid=(s.people||[]).filter(p=>['Сын','Дочь','Ребенок'].includes(p?.role)&&p.alive!==false).sort((a,b)=>(a.age??99)-(b.age??99))[0];
+   // Самый младший — и умерший в тот же месяц (иначе имени в записи нет).
+   const kid=(s.people||[]).filter(p=>['Сын','Дочь','Ребенок'].includes(p?.role)&&p.name).sort((a,b)=>(a.age??99)-(b.age??99)||(a.alive===false)-(b.alive===false))[0];
    return {how:'done',N:kid?.name||''};
   }
   case 'quit':{
@@ -214,7 +229,7 @@ function goalState296(goal){
 function close296(goal,how,o={}){
  const g=goals296(),t=tick296(),T=goalLines296,ok=how==='done';
  goal.status=ok?'done':how==='drop'?'dropped':'failed';goal.how=how;goal.end=t;
- s.mood=clamp(s.mood+(ok?goal296.mood.done:goal296.mood.bitter));
+ if(!o.quiet)s.mood=clamp(s.mood+(ok?goal296.mood.done:goal296.mood.bitter));
  g.st[ok?'done':how==='drop'?'drop':'fail']++;
  delete g.seen[goal.key];delete g.pats[goal.key];
  (g.rest??={})[goal.key]=t+(goal296.rest||0);
@@ -224,6 +239,7 @@ function close296(goal,how,o={}){
  const list=how==='drop'?T.dropText:(goal.kind==='work'&&goal.ctx?.none&&ok?T296('work').doneNone:T296(goal.kind,goal.ctx)[field])||[];
  const text=fill296(pick296(list,'rec|'+goal.id+'|'+how),{N:o.N||'',X:goal.ctx?.lang?langName296(goal.ctx.lang):''});
  const title=(ok?T.recDone:how==='drop'?T.recDrop:T.recFail)+' · '+name296(goal);
+ if(o.quiet){goal.quiet=true;return;} // тихо: без записи и горечи
  try{log(title,text,'Цели');}catch(e){console.error(e);}
 }
 function goalsMonth296(){
@@ -257,7 +273,10 @@ function step296(goal){
    return {label:L,hint:why||undefined,disabled:!!why,fn:()=>t&&typeof enterpriseSpecialtyMenu153==='function'?enterpriseSpecialtyMenu153(t):launch2771('enterprise152')};
   }
   case 'travel':return go('travel52');
-  case 'home':{const why=typeof why2771==='function'?why2771('housing'):'';return {label:L,hint:why||undefined,disabled:!!why,fn:()=>housingSearch41(s.housing?.mode==='own'?'buy':'rent')};}
+  case 'home':{const why=typeof why2771==='function'?why2771('housing'):'';return {label:L,hint:why||undefined,disabled:!!why,fn:()=>{
+   housingSearch41(c.op||(s.housing?.mode==='own'?'buy':'rent'));
+   if(c.area&&typeof housingFilter27525==='function')housingFilter27525('area',c.area); // как кнопка мысли о районе
+  }};}
   case 'together':return {label:L,fn:()=>householdMenu54()};
   case 'work':return go('vacancies58');
   case 'love':return go('romance');
@@ -272,6 +291,7 @@ function step296(goal){
 
 // ---------- 5. Окно мысли: «Опять …» и «Сделать целью» ----------
 function setOpt296(key,kind,ctx,onSet){
+ ctx=ctxNow296(kind,ctx);
  const term=goal296.term[kind]||24,why=why296(kind,ctx);
  const D=typeof span273==='function'?span273(term):term+' мес.';
  return {label:goalLines296.set+' · '+word296(kind,ctx,'name'),
@@ -288,12 +308,15 @@ if(goalsBase296.openThought2771)openThought2771=function(id,...a){
   try{
    if(title==='Мысль'&&Array.isArray(opts)){
     if(goal){
+     // «Шаг к ней — кнопкой ниже» — только если такая кнопка в окне мысли есть (у соблазна её нет: там «Закурить»).
      const D=typeof sinceMonth273==='function'?sinceMonth273(goal.t):'';
-     text=text+' '+fill296(goalLines296.now,{D});
+     const st=step296(goal),has=!!st&&opts.some(o=>o&&!o.disabled&&o.label===st.label);
+     text=text+' '+fill296(goalLines296.now,{D})+(has?' '+goalLines296.nowStep:'');
     }else{
      const p=goalsRead296()?.pats?.[key];
      if(p){
-      text=text+' '+fill296(pick296(T296(p.kind,p.ctx)[p.kind==='work'&&!s.job?'leadNone':'lead']||T296(p.kind,p.ctx).lead,'lead|'+key+'|'+tick296()));
+      // «Мдаа… это уже привычка» говорит само за себя — без «Опять …».
+      if(cur.src!=='habit')text=text+' '+fill296(pick296(T296(p.kind,p.ctx)[p.kind==='work'&&!s.job?'leadNone':'lead']||T296(p.kind,p.ctx).lead,'lead|'+key+'|'+tick296()));
       const why=why296(p.kind,p.ctx,{noFull:true});
       if(!why){
        const st=s.thoughts2771;
@@ -320,7 +343,7 @@ decisionItems24=function(...args){
 // ---------- 6. Окно «Цели» ----------
 function patterns296(){
  const g=goalsRead296();if(!g)return [];
- return Object.entries(g.pats||{}).filter(([k,p])=>p&&!activeOf296(k)&&!why296(p.kind,p.ctx,{noFull:true})).map(([k,p])=>({key:k,...p}));
+ return Object.entries(g.pats||{}).filter(([k,p])=>p&&!activeOf296(k)&&!why296(p.kind,p.ctx,{noFull:true})).map(([k,p])=>({key:k,...p,ctx:ctxNow296(p.kind,p.ctx)}));
 }
 function untilLine296(goal){return typeof untilMonth273==='function'?untilMonth273(goal.until-1):'';}
 function goalsMenu296(){
@@ -345,6 +368,8 @@ function goalsMenu296(){
 }
 
 // ---------- 7. Профиль: блок «Цели» ----------
+const goalsOpenKey296='life296-open'; // раскрыт ли блок «Цели» — помнит браузер, не сохранение
+function goalsOpen296(){try{return localStorage.getItem(goalsOpenKey296)!=='0';}catch(e){return true;}}
 function goalsHTML296(){
  if(!s||s.dead)return '';
  const goals=active296(),pats=patterns296(),L=goalLines296;
@@ -352,7 +377,7 @@ function goalsHTML296(){
  const rows=goals.map(goal=>[esc(name296(goal)),esc(cap296(word296(goal.kind,goal.ctx,'goal'))+' · '+untilLine296(goal))]);
  if(pats.length)rows.push([esc(L.patterns),esc(cap296(pats.map(p=>word296(p.kind,p.ctx,'about')).join(', ')))]);
  const dl=rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
- return '<div class="traits27542 goals296"><details class="goals296-box" open><summary>'+esc(L.window)+'</summary>'
+ return '<div class="traits27542 goals296"><details class="goals296-box"'+(goalsOpen296()?' open':'')+'><summary>'+esc(L.window)+'</summary>'
   +'<dl class="biography traits-rows27542">'+dl+'</dl><button class="small goals296-open" onclick="goalsMenu296()">'+esc(L.open)+'</button></details></div>';
 }
 if(goalsBase296.profile05)profile05=function(...args){
@@ -377,4 +402,5 @@ if(goalsBase296.transformLife274)transformLife274=function(F,O,...rest){
  const st=document.createElement('style');st.id='goals296-style';
  st.textContent='.goals296 .goals296-open{margin:8px 0 0}';
  (document.head||document.documentElement).appendChild(st);
+ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('goals296-box'))try{localStorage.setItem(goalsOpenKey296,d.open?'1':'0');}catch(err){}},true);
 })();

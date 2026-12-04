@@ -67,6 +67,11 @@ async function helpers(pg) {
 
   // ---------- 0. Подключение ----------
   {
+    // Стенды: шаблон работника из calibrate_death.js (283.1: ${WORK_UNTIL}) подставлен в Node, а не уходит в браузер сырым
+    const eb = fs.readFileSync(path.join(ROOT, 'tools', 'event_bench.js'), 'utf8');
+    const body = (eb.match(/function policyCode\(\) \{([\s\S]*?)\n\}/) || [])[1] || '';
+    let W = ''; try { W = new Function('fs', 'path', 'ROOT', body)(fs, path, ROOT).WORKER; } catch (e) { W = 'ERR ' + e.message; }
+    check(W.length > 100 && !W.includes('${'), '0. POLICY=full стендов (event_bench, goals296_bench): подстановки шаблона посчитаны', W.slice(0, 120));
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('goals296-data.js'), g = order.indexOf('goals296.js'), b = order.indexOf('bootstrap61.js');
@@ -146,7 +151,7 @@ async function helpers(pg) {
       openDecision24('thought2771', cur.id); const out = { text: $('#modal p')?.textContent || '', labels: __labels(), note: decisionItems24().find(i => i.ref.kind === 'thought2771')?.note };
       closeModal(); s.thoughts2771.cur = null; return out;
     });
-    check(/Ваша цель — с /.test(c.text) && !c.labels?.some(l => /^Сделать целью/.test(l)), '2. мысль о цели — «Ваша цель — с …», без «Сделать целью»', c);
+    check(/Это ваша цель с /.test(c.text) && !/Шаг к ней/.test(c.text) && !c.labels?.some(l => /^Сделать целью/.test(l)), '2. мысль о цели — «Это ваша цель с …» (кнопки шага в окне нет — и «Шаг к ней» нет), без «Сделать целью»', c);
 
     // Больше трёх — нельзя
     const d = await ev(pg, () => {
@@ -236,6 +241,74 @@ async function helpers(pg) {
       return out;
     });
     check(t.cand === true && t.after === false, '7. «давно не ездили» приходит, после настоящей поездки — нет (lastEnd больше не мешает)', t);
+
+    // 8. По проверке 296
+    const v = await ev(pg, () => {
+      const out = {}, T = s.clock.ticks;
+      // 8.1 Прощание и повод родни — не «поездка»
+      const ft = familyTravel53(); ft.invitations = ft.invitations || [];
+      ft.invitations.push({ id: 'inv-fun296', funeral27523: true, status: 'accepted' }, { id: 'inv-occ296', occasion54: 'occ1', status: 'accepted' });
+      const e0 = tripEnd2771();
+      travel52().trips.push({ id: 'tr-fun296', status: 'completed', closed: T, departed: T, days: 3, invite53: 'inv-fun296' }, { id: 'tr-occ296', status: 'completed', closed: T, departed: T, days: 3, invite53: 'inv-occ296' });
+      out.trip = [e0, tripEnd2771()];
+      // 8.2 Другое жильё: вторая аренда в том же районе; переезд к партнёру
+      const H = s.housing, keep = JSON.stringify(H);
+      Object.assign(H, { active: true, mode: 'rent', propertyId: null, occupant: null, listing41: { id: 'L1-296' } });
+      let g = setGoal296('home', 'home', { op: 'rent', area: H.area }); out.homeSet = !!g;
+      H.listing41 = { id: 'L2-296' }; s.clock.ticks++; goalsMonth296(); out.home2 = s.goals296.closed[0]?.kind + ':' + s.goals296.closed[0]?.status;
+      H.listing41 = { id: 'L3-296' }; g = setGoal296('home', 'home', {});
+      const P = __person('Партнер', 70); P.cohabit = true;
+      Object.assign(H, { mode: 'host', occupant: P.id, listing41: null }); s.clock.ticks++; goalsMonth296();
+      out.homeHost = s.goals296.closed[0]?.kind + ':' + s.goals296.closed[0]?.status;
+      // шаг «Жильё» — с районом мысли
+      const calls = []; const hs0 = housingSearch41, hf0 = typeof housingFilter27525 === 'function' ? housingFilter27525 : null;
+      housingSearch41 = op => calls.push(['search', op]); housingFilter27525 = (k, v) => calls.push([k, v]);
+      step296({ kind: 'home', ctx: { op: 'buy', area: 'Город|3' } }).fn(); out.step = calls;
+      housingSearch41 = hs0; if (hf0) housingFilter27525 = hf0;
+      Object.assign(s.housing, JSON.parse(keep));
+      P.role = 'Бывший партнер';
+      // 8.3 Давняя привычка — не тема; регулярная — тема с первой «это уже привычка»
+      const hb = habits78(); hb.drink = { strength: 0, used: s.clock.ticks - 240 };
+      out.oldHabit = theme296({ src: 'tempt', kind: 'drink' });
+      hb.drink = { strength: 3, used: s.clock.ticks, years261: 2 }; if (s.goals296.rest) delete s.goals296.rest['quit:drink']; delete s.goals296.seen['quit:drink'];
+      const hcur = __think({ src: 'habit', key: 'habit:drink', kind: 'drink' }); out.habitPat = hcur?.pat296;
+      openDecision24('thought2771', hcur.id); out.habitText = $('#modal p')?.textContent || ''; out.habitLabels = __labels(); closeModal(); s.thoughts2771.cur = null;
+      // 8.4 Соблазн при цели «год без» — без «Шаг к ней»
+      hb.smoke = { strength: 2, used: s.clock.ticks - 1 };
+      const qg = setGoal296('quit:smoke', 'quit', { habit: 'smoke' }); out.quitSet = !!qg;
+      const tc = __think({ src: 'tempt', key: 'tempt', kind: 'smoke' });
+      openDecision24('thought2771', tc.id); out.temptText = $('#modal p')?.textContent || ''; out.temptLabels = __labels(); closeModal(); s.thoughts2771.cur = null;
+      // у занятия кнопка шага («Клубы и секции») в окне мысли есть — тогда «Шаг к ней»
+      setGoal296('hobby', 'hobby', {});
+      const hc = __think({ src: 'hobby', key: 'hobby:' }); openDecision24('thought2771', hc.id);
+      out.hobText = $('#modal p')?.textContent || ''; out.hobStep = [...document.querySelectorAll('#modal button')].some(b => (b.firstChild?.textContent || '').trim() === 'Клубы и секции' && !b.disabled);
+      closeModal(); s.thoughts2771.cur = null;
+      for (const x of active296()) close296(x, 'drop', { quiet: true });
+      // 8.5 Смерть партнёра — тихо
+      const Q = __person('Партнер', 70); Q.cohabit = false; Q.country = 'fr'; Q.city18 = cities.fr[0];
+      for (const p of s.people) if (p !== Q && p.role === 'Партнер') p.role = 'Бывший партнер';
+      const tg = setGoal296('together:' + Q.id, 'together', { pid: Q.id }); out.togSet = !!tg;
+      const m0 = s.mood, n0 = s.log.length; Q.alive = false; s.clock.ticks++; goalsMonth296();
+      out.death = { st: s.goals296.closed[0]?.status, dm: s.mood - m0, rec: s.log.slice(0, s.log.length - n0).some(e => /^Цель /.test(e.title)) };
+      // 8.6 Подписи: без работы — «Найти работу»; ребёнок — «Стать родителем»; блок профиля помнит раскрытие
+      const job0 = s.job; s.job = null;
+      out.workLabel = setOpt296('work', 'work', {}).label; s.job = job0;
+      out.kidsGoal = word296('kids', {}, 'goal');
+      setGoal296('hobby', 'hobby', {});
+      try { localStorage.setItem('life296-open', '0'); } catch (e) {}
+      out.closedBox = !/goals296-box" open/.test(goalsHTML296());
+      try { localStorage.removeItem('life296-open'); } catch (e) {}
+      out.openBox = /goals296-box" open/.test(goalsHTML296());
+      return out;
+    });
+    check(v.trip?.[0] === v.trip?.[1], '8.1 поездка на прощание и на повод родни — не «поездка» (цель и «давно не ездили»)', v.trip ?? v);
+    check(v.homeSet && v.home2 === 'home:done' && v.homeHost === 'home:done', '8.2 другое жильё: вторая аренда в том же районе и переезд к партнёру — сбылось', v);
+    check(JSON.stringify(v.step) === JSON.stringify([['search', 'buy'], ['area', 'Город|3']]), '8.2 шаг «Посмотреть жильё» — с видом и районом мысли', v.step);
+    check(v.oldHabit === null && v.habitPat === 'quit:drink' && v.habitLabels?.includes('Сделать целью · Год без алкоголя') && !/Опять/.test(v.habitText), '8.3 давняя привычка — не тема; «это уже привычка» — сразу «Сделать целью»', v);
+    check(v.quitSet && /Это ваша цель с /.test(v.temptText) && !/Шаг к ней/.test(v.temptText) && v.temptLabels?.includes('Закурить'), '8.4 соблазн при цели «год без» — «Это ваша цель с …» без «Шаг к ней»', v);
+    check(v.hobStep === true && /Шаг к ней — кнопкой ниже/.test(v.hobText), '8.4 есть кнопка шага в окне — «Шаг к ней» (занятие)', v);
+    check(v.togSet && v.death?.st === 'failed' && v.death.dm === 0 && v.death.rec === false, '8.5 смерть партнёра — цель «Жить вместе» закрыта тихо: без записи и горечи', v.death ?? v);
+    check(v.workLabel === 'Сделать целью · Найти работу' && v.kidsGoal === 'Стать родителем' && v.closedBox && v.openBox, '8.6 подписи «Найти работу», «Стать родителем»; блок «Цели» помнит раскрытие в браузере', v);
     check(!errors.length, 'ошибок нет', errors);
     await ctx.close();
   }
