@@ -13,6 +13,7 @@
 //   FEED=путь — раздать вместо feed2722.js другой файл (например, версию до исправления), чтобы увидеть, что ловят проверки.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 const BASE = process.env.BASE === '1';
@@ -40,6 +41,7 @@ async function newPage(browser, { old = false } = {}) {
     }
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
@@ -58,7 +60,9 @@ async function reopen(P) {
 async function born(pg, age) {
   await pg.selectOption('#country', 'es');
   if (age) await pg.selectOption('#startAge', String(age));
+  await det.beforeBirth(pg);
   await pg.click('text=Родиться'); await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await det.afterBirth(pg);
   await pg.evaluate(helpers);
 }
 function helpers() {
