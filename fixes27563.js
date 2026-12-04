@@ -14,7 +14,9 @@
 //      сумма и с индексом цен.
 //  A3. Время не стоит без окна: (а) очередь, событие из которой внутренняя обёртка разобрала без окна (romance,
 //      отклик trajectory16), — ход возвращается, как после выбора; (б) происшествие, поломка, инициатива близкого,
-//      уведомление life61, болезнь ребёнка останавливали время, не запомнив, что оно шло: после ответа оно стояло;
+//      уведомление life61, болезнь ребёнка останавливали время, не запомнив, что оно шло: после ответа оно стояло. Теперь
+//      запоминается сам пункт (s.clock.stop27563): время стоит, пока на него не ответили, потом идёт (не resumeAfterChoice —
+//      его съедали шлюз, resolvePending и любое другое окно);
 //      (в) поломка чужой (родительской) машины больше не случается — окна и пункта у неё не было.
 //  A4. monthlyBudget у живущего с родителями — по деньгам родителей после зачисления месяца (как household27514 с
 //      275.30); прогноз на полгода переносит деньги родителей из месяца в месяц (как деньги партнёра).
@@ -35,7 +37,7 @@
 // Случайные числа игры не тратятся.
 
 const B27563={end283:typeof end283==='function'?end283:null,pensionCalc283:typeof pensionCalc283==='function'?pensionCalc283:null,
- carePaid27561:typeof carePaid27561==='function'?carePaid27561:null,resolvePending,toggleClock,
+ carePaid27561:typeof carePaid27561==='function'?carePaid27561:null,resolvePending,toggleClock,settleChoice,
  monthlyBudget,forecast27514:typeof forecast27514==='function'?forecast27514:null,household27514:typeof household27514==='function'?household27514:null,
  finishTransform274:typeof finishTransform274==='function'?finishTransform274:null,
  createBreakdown27371:typeof createBreakdown27371==='function'?createBreakdown27371:null,
@@ -62,7 +64,10 @@ if(B27563.pensionCalc283)pensionCalc283=function(o={},...rest){
   const keep=st.rec;let was=null;
   st.rec=r0;
   try{was=B27563.pensionCalc283.call(this,o,...rest);}finally{st.rec=keep;}
-  if(was&&was.amount>now.amount+.004){was.held27563=true;was.now27563=now.amount;return was;}
+  if(was&&was.amount>now.amount+.004){
+   // Сумма — по снимку, стаж на экране («Пенсия и пособия», текст пенсии) — нынешний: месяцы после назначения не пропадают.
+   was.held27563=true;was.now27563=now.amount;was.rec27563Months=was.months;if(Number.isFinite(now.months))was.months=now.months;return was;
+  }
  }catch(e){console.error(e);}
  return now;
 };
@@ -84,21 +89,47 @@ function resume27563(){
  try{x.running=!s.dead;}finally{window.__gateRestore277=0;}
  x.resumeAfterChoice=false;x.choiceActive=false;
 }
+// Пункты, которые остановили идущее время (б): s.clock.stop27563=[{kind,id}, …] — несколько, если за ход их пришло
+// несколько (уведомление и следом инициатива). Держат время, пока хоть на один не ответили: пункт ещё «Ожидает
+// ответа» (decisionActive24), не решён (status 'offered') и не отложен «×».
+const KIND27563={createIncident56:'incident56',createBreakdown27371:'incident56',offerInitiative68:'initiative68',notice61:'life61',beginChildIllness55:'child55'};
+function stops27563(){const x=s?.clock?.stop27563;return Array.isArray(x)?x:x&&x.kind?[x]:[];}
+function holdOne27563(st){
+ try{
+  const ref={kind:st.kind,id:st.id};
+  if(!decisionActive24(ref))return false;
+  const q=decisionRecord24(ref);
+  if(typeof snoozed270==='function'&&snoozed270(ref,q))return false; // «×» — отложили: тоже ответ
+  return !q||q.status==null||q.status==='offered';
+ }catch(e){return false;}
+}
+function holds27563(){
+ const L=stops27563();if(!L.length||!s||s.dead)return false;
+ const keep=L.filter(holdOne27563);
+ if(keep.length!==L.length){if(keep.length)s.clock.stop27563=keep;else delete s.clock.stop27563;}
+ return keep.length>0;
+}
 // (а) Очередь разобрана без окна (событие выбросила внутренняя обёртка): ход — как после выбора (settleChoice).
+// Посреди выбора (ответ окна сам зовёт resolvePending) — не здесь: ход вернёт settleChoice после choose.
 resolvePending=function(...args){
  const out=B27563.resolvePending.apply(this,args);
  try{
-  if(s&&s.clock&&!s.dead&&!s.pending.length&&!$('#modal').open&&!s.clock.running&&s.clock.resumeAfterChoice)resume27563();
+  if(s&&s.clock&&!s.dead&&!s.pending.length&&!$('#modal').open&&!(typeof selectingChoice!=='undefined'&&selectingChoice)){
+   if(holds27563()){if(s.clock.running)s.clock.running=false;}
+   else if(!s.clock.running&&s.clock.resumeAfterChoice)resume27563();
+  }
  }catch(e){console.error(e);}
  return out;
 };
-// (б) Остановка времени при появлении пункта или окна: запомнить, что время шло, — после ответа оно пойдёт дальше.
+// (б) Остановка времени при появлении пункта или окна: время шло (или пошло бы после окна) — запомнить пункт; ход
+// вернётся, когда на него ответят (settleChoice), а не после любого окна. resumeAfterChoice здесь не ставится: его
+// съедают шлюз 277b, resolvePending и settleChoice любого другого окна — время шло, а пункт висел без ответа.
 function keepRun27563(name){
  const base=window[name];if(typeof base!=='function')return;
  window[name]=function(...args){
-  const was=!!s?.clock?.running;
+  let was=false;try{was=!!(s?.clock&&(s.clock.running||s.clock.resumeAfterChoice||holds27563()));}catch(e){}
   const out=base.apply(this,args);
-  try{if(was&&s?.clock&&!s.clock.running&&!s.dead)s.clock.resumeAfterChoice=true;}catch(e){}
+  try{if(was&&s?.clock&&!s.clock.running&&!s.dead&&out&&out.id&&KIND27563[name])s.clock.stop27563=[...stops27563(),{kind:KIND27563[name],id:out.id}].slice(-12);}catch(e){}
   return out;
  };
 }
@@ -108,11 +139,26 @@ if(B27563.createBreakdown27371)createBreakdown27371=function(v,...rest){
  return B27563.createBreakdown27371.call(this,v,...rest);
 };
 for(const name of ['createIncident56','createBreakdown27371','offerInitiative68','notice61','beginChildIllness55'])keepRun27563(name);
-// Своя пауза игрока: запомненное «время шло» после неё не действует (иначе окно после паузы снова пустило бы время).
+// Выбор закончен: пункт, который остановил время, ещё ждёт ответа — время стоит (даже если окно до него обещало ход);
+// ответили — время идёт дальше, как шло до пункта.
+settleChoice=function(...args){
+ const out=B27563.settleChoice.apply(this,args);
+ try{
+  if(stops27563().length&&!s.dead&&!$('#modal').open&&!s.pending.length){
+   const was=s.clock.running;
+   if(holds27563())s.clock.running=false;
+   else{delete s.clock.stop27563;if(!s.clock.running){resume27563();clockCarry=0;clockStamp=Date.now();}}
+   if(s.clock.running!==was){save();render();}
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// Своя пауза игрока: запомненное «время шло» и пункт-остановка после неё не действуют (иначе окно после паузы снова
+// пустило бы время).
 toggleClock=function(...args){
  const had=!!s?.pending?.length;
  const out=B27563.toggleClock.apply(this,args);
- try{if(s?.clock&&!had&&!s.pending.length&&!$('#modal').open)s.clock.resumeAfterChoice=false;}catch(e){}
+ try{if(s?.clock&&!had&&!s.pending.length&&!$('#modal').open)s.clock.resumeAfterChoice=false;if(s?.clock)delete s.clock.stop27563;}catch(e){}
  return out;
 };
 
@@ -160,7 +206,7 @@ if(B27563.household27514)household27514=function(...args){
  try{
   if(!Object.prototype.hasOwnProperty.call(st.cash,t+1)){
    const fx=typeof fxRate86==='function'?fxRate86(p.country)||1:1;
-   st.cash[t+1]=Math.max(0,parentCredit27563(p,st.cash[t])-(+out?.support||0)/fx);
+   st.cash[t+1]=Math.max(0,parentCredit27563(p,st.cash[t])-(+out?.support||0)/fx)+(+out?.rent||0)/fx; /* аренда, которую герой платит родителю (finance40 settleHousehold40) */
   }
  }catch(e){console.error(e);}
  return out;
@@ -189,7 +235,10 @@ function keeperPets27563(G,O,D){
    r.owner=X.id;r.status='withPlayer291';q.status='accepted';q.keeper27563=X.id;
    pet.household183={owner:X.id,keeper:X.id,payer:X.id,country:G.country,city:G.housing.city};
    pet.owner291=1;if(kind==='partner')pet.fromPartner291=X.id;else pet.parent291=X.id;
-   pet.notes=[...(pet.notes||[]),'После утраты хозяина остался дома.'];
+   // Запись defaultPetHome58 («живёт у новой хозяйки: бабушка» / «передан в приют») — неправда: питомец остался дома.
+   const notes=[...(pet.notes||[])];
+   if(/^(После утраты владельца живёт |Передан в приют для устройства\.)/.test(String(notes[notes.length-1]||'')))notes.pop();
+   pet.notes=[...notes,'После утраты хозяина остался дома.'];
    G.pets.push(pet);names.push(pet.name);
   }
   if(names.length){
@@ -230,7 +279,7 @@ function gradesHint27563(p,q){
  const g=grades27561(p),min=thr27561(g,dOf27561(q.id)),need=Math.max(0,min-g),M=months27561(need),ch=chance27561(p,need,q.type,true);
  const worn=worn27561(p,q.type),W=week27526,when=inMonth273(tick27561()+M);
  return 'Сейчас '+g+'/100. Подтянуть до '+min+': проверка '+when+', шанс '+pct27561(ch)+
-  (worn?' — '+(worn.over?'неделя забита':'ребёнок будет выматываться')+', секция скорее всего встанет на паузу. Дальше проверка раз в три месяца весь год.'
+  (worn?' — '+(worn.over?'неделя забита':'ребёнок будет выматываться')+', секция, скорее всего, встанет на паузу. Дальше проверка раз в три месяца весь год.'
    :'. Дальше проверка раз в три месяца весь год: оценки ниже '+min+' или усталость от '+W.gradesTired+'/100 — секция на паузе.');
 }
 if(B27563.clubRequestMenu27526)clubRequestMenu27526=function(q,...rest){

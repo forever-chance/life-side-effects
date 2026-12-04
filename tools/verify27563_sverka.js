@@ -111,10 +111,13 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         s.job = null; s.workHours = null;
         __month();
         const P1 = pensionCalc283().amount, I1 = idx(), x1 = st.rec.eg.p ? st.rec.eg.x / st.rec.eg.p : 0;
+        // Пенсия по снимку: строка «Стаж» в «Пенсия и пособия» — нынешний стаж (с годами работы после назначения).
+        const pc = pensionCalc283(), card = typeof pensionCard27544 === 'function' ? pensionCard27544() : null, row = card?.rows.find(x => x.label === 'Стаж');
+        const stazh = { held: !!pc.held27563, months: pc.months, snapMonths: pc.rec27563Months, recM: st.rec.eg.m, row: row?.value, want: yearsWord283(st.rec.eg.m) };
         // Прогноз = факт: три месяца пенсии.
         const F = forecast27514(3).map(f => f.cash); const got = [];
         for (let i = 0; i < 3; i++) { __month(); got.push(s.cash); }
-        return { P0, P1, I0, I1, x0, x1, snap: !!st.ret.rec27563, F, got, age: s.age };
+        return { P0, P1, I0, I1, x0, x1, snap: !!st.ret.rec27563, F, got, age: s.age, stazh };
       });
       if (r?.error || r?.noret) check(false, 'A1. сценарий', r);
       else {
@@ -123,6 +126,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         check(r.P1 >= r.P0 * (r.I1 / r.I0) * .999, 'A1. пенсия после трёх лет работы — не меньше назначенной × индекс', r);
         const d = r.F.map((f, i) => Math.abs(f - r.got[i]));
         check(d.every(x => x < 1.5), 'A1. прогноз = факт на три месяца пенсии', { F: r.F, got: r.got });
+        check(r.stazh.held && r.stazh.months > r.stazh.snapMonths && r.stazh.row === r.stazh.want, 'A1. пенсия по снимку — в «Пенсия и пособия» стаж нынешний, а не снимка', r.stazh);
       }
       check(!errors.length, 'A1. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
@@ -171,30 +175,110 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
       await ctx.close();
     }
 
-    // ---------- A3. Время не стоит без окна ----------
+    // ---------- A3. Время не стоит без окна; пункт держит время до ответа ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'de', age: '18', gender: 'f', seed: 7051 });
       const r = await ev(pg, () => {
         __adult({ age: 30 });
         const out = {};
+        const clk = () => ({ run: s.clock.running, res: !!s.clock.resumeAfterChoice, stop: [].concat(s.clock.stop27563 || []).map(x => x.kind).join(',') || null, modal: $('#modal').open, pend: s.pending.length });
+        const reset = () => { __close(); s.clock.running = false; s.clock.resumeAfterChoice = false; s.clock.choiceActive = false; delete s.clock.stop27563; s.illness = null; };
+        const fin = () => { show('Финансы', 'Проверка', [{ label: 'Назад', fn: () => {} }]); closeModal(); };
+        const last = () => [...document.querySelectorAll('#modal .options button:not([disabled])')].at(-1);
+        const answer = () => { const b = [...document.querySelectorAll('#modal .options button:not([disabled])')][0]; if (b) b.click(); for (let i = 0; i < 3 && $('#modal').open; i++) { const c2 = last(); if (c2) c2.click(); else closeModal(); } };
         // (а) отклик прежнего поиска (trajectory16): событие из очереди разобрано без окна.
         s.pending = [{ type: 'offer', job: { title: 'Администратор', salary: Math.round(c().wage), careerId: 'office' } }];
         s.clock.running = true; s.clock.resumeAfterChoice = true; s.clock.running = false;
         resolvePending();
-        out.a = { running: s.clock.running, pend: s.pending.length, modal: $('#modal').open };
-        __close(); s.clock.running = false; s.clock.resumeAfterChoice = false;
-        // (б) уведомление life61 и инициатива близкого: время шло — после ответа пойдёт.
-        s.clock.running = true; notice61('test27563', 'Проверка', 'Проверка', {});
-        out.b1 = { running: s.clock.running, resume: s.clock.resumeAfterChoice };
-        s.clock.running = false; s.clock.resumeAfterChoice = false;
+        out.a = clk();
+        reset();
+        // (а') окно очереди, ответ сам зовёт resolvePending, следующее событие устарело (romance без человека):
+        // ход не возвращается посреди выбора — после ответа время идёт.
+        const F0 = __person('Друг', 60, 31, 'm'); F0.alive = false;
+        s.pending = [{ type: 'test27563' }, { type: 'romance', id: F0.id }];
+        s.clock.running = true; s.clock.resumeAfterChoice = true; s.clock.running = false;
+        show('Окно очереди', 'Проверка', [{ label: 'Ответ', fn: () => { s.pending.shift(); save(); render(); if (s.pending.length) resolvePending(); } }]);
+        choose(0);
+        out.a2 = clk();
+        reset();
+        // (а'') «Перекур с коллегами» → «Пропустить», следом устаревшее romance: время идёт.
+        s.pending = [{ type: 'habit78', kind: 'smoke', context: 'work' }, { type: 'romance', id: F0.id }];
+        s.clock.running = true; s.clock.resumeAfterChoice = true; s.clock.running = false; resolvePending();
+        out.habitWin = $('#modal').open ? document.querySelector('#modal h2,#modal h3')?.textContent : null;
+        { const skip = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /^Пропустить/.test(b.textContent.trim())) || last();
+          out.habitBtn = skip ? skip.textContent.trim().slice(0, 40) : null; if (skip) skip.click(); }
+        out.habit = clk();
+        reset();
+        // (б) уведомление life61: время шло — запомнен пункт (не resumeAfterChoice).
+        s.clock.running = true; const n = notice61('test27563', 'Проверка', 'Проверка', {});
+        out.b1 = { ...clk(), id: [].concat(s.clock.stop27563 || [])[0]?.id === n.id };
+        fin(); out.b1fin = clk();
+        n.status = 'read'; fin(); out.b1ans = clk();
+        reset();
+        // Происшествие: стоит, пока не ответили (открыть и закрыть «Финансы», открыть окно происшествия и закрыть крестиком).
         const z = incidents56(); z.lastEvent = -99; z.events = z.events.filter(q => q.status !== 'offered');
         s.clock.running = true; const q = createIncident56(incidentPool56()[0]);
-        out.b2 = { made: !!q, running: s.clock.running, resume: s.clock.resumeAfterChoice };
-        if (q) { incidentMenu56(q.id); const b = [...document.querySelectorAll('#modal .options button:not([disabled])')][0]; if (b) b.click(); for (let i = 0; i < 3 && $('#modal').open; i++) { const c2 = [...document.querySelectorAll('#modal .options button:not([disabled])')].at(-1); if (c2) c2.click(); else closeModal(); } }
-        out.b3 = { running: s.clock.running, modal: $('#modal').open, pend: s.pending.length };
-        // Своя пауза игрока: после неё окно время не пускает.
-        __close(); s.clock.running = true; s.clock.resumeAfterChoice = true; toggleClock();
-        out.t = { running: s.clock.running, resume: s.clock.resumeAfterChoice };
+        out.b2 = { made: !!q, ...clk() };
+        fin(); out.b2fin = clk();
+        if (q) { incidentMenu56(q.id); closeModal(); } out.b2x = clk();
+        if (q) { incidentMenu56(q.id); answer(); }
+        out.b3 = clk();
+        reset();
+        // Пауза игрока: время стояло — происшествие после ответа время не пускает.
+        z.lastEvent = -99; z.events = z.events.filter(q => q.status !== 'offered');
+        s.clock.running = false; const q2 = createIncident56(incidentPool56()[0]);
+        out.p0 = { made: !!q2, ...clk() };
+        if (q2) { incidentMenu56(q2.id); answer(); }
+        out.p1 = clk();
+        reset();
+        // Своя пауза игрока: запомненное сброшено.
+        s.clock.running = true; notice61('test27563t', 'Проверка паузы', 'Проверка', {}); out.t0 = { made: true, ...clk() };
+        toggleClock(); toggleClock();
+        out.t = clk();
+        reset();
+        // Инициатива близкого (расставание) + следом окно очереди о другом человеке: после окна время стоит, пока
+        // не ответили на инициативу; ответили — идёт.
+        const P = __person('Партнер', 70, 31, 'm'); P.cohabit = false; P.married = false;
+        const F = __person('Друг', 60, 31, 'm');
+        const iz = initiatives68(); iz.offers = []; iz.cooldowns = {};
+        s.clock.running = true; const iq = offerInitiative68(P, 'breakup');
+        out.i0 = { made: !!iq, ...clk(), why: iq ? '' : initiativeWhy68(P, 'breakup') };
+        // Событие очереди о другом человеке (разбирается без окна или с окном) — время стоит.
+        s.pending.push({ type: 'romance', id: F.id });
+        { const x = s.clock; x.resumeAfterChoice = x.running || x.resumeAfterChoice; x.running = false; resolvePending(); }
+        for (let i = 0; i < 3 && $('#modal').open; i++) { const b = last(); if (b) b.click(); else closeModal(); }
+        out.i1a = { ...clk(), open: iz.offers.filter(o => o.status === 'offered').length };
+        // Окно, которое обещало ход (resumeAfterChoice), — ответили на него, инициатива ждёт: время всё равно стоит.
+        s.clock.resumeAfterChoice = true; s.clock.choiceActive = false;
+        show('Окно очереди', 'Проверка', [{ label: 'Ответ', fn: () => {} }]);
+        out.iwin = $('#modal').open; choose(0);
+        out.i1 = { ...clk(), open: iz.offers.filter(o => o.status === 'offered').length };
+        if (iq) { initiativeMenu68(iq.id); const b = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /^Предложить ещё поговорить/.test(b.textContent.trim())); if (b) b.click(); for (let i = 0; i < 3 && $('#modal').open; i++) closeModal(); }
+        out.i2 = { ...clk(), open: iz.offers.filter(o => o.status === 'offered').length };
+        reset();
+        // Два пункта за ход: уведомление, следом инициатива (время уже стоит) — ответили на одно, время стоит до второго.
+        { iz.offers = []; iz.cooldowns = {};
+          s.clock.running = true; const n2 = notice61('test27563two', 'Проверка двух', 'Проверка', {}); const q4 = offerInitiative68(P, 'date');
+          out.two0 = { made: !!q4, ...clk() };
+          n2.status = 'read'; fin(); out.two1 = clk();
+          if (q4) { initiativeMenu68(q4.id); const b = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /^Не сейчас/.test(b.textContent.trim())); if (b) b.click(); for (let i = 0; i < 3 && $('#modal').open; i++) closeModal(); }
+          out.two2 = clk(); }
+        reset();
+        // Настоящий месяц: уведомление life61 и окно, которое шлюз откладывает (стакан пуст), — время стоит по пункту;
+        // открыть и закрыть «Финансы» — всё ещё стоит.
+        { const am = autonomousMonth; __room(); const g = typeof gate277 === 'function' ? gate277() : null;
+          autonomousMonth = function (...a) { const o = am.apply(this, a); notice61('test27563m', 'Проверка месяца', 'текст', {}); if (g) g.w = 0; s.pending.push({ type: 'offer', job: { title: 'Курьер', salary: Math.round(c().wage), careerId: 'office' } }); return o; };
+          s.clock.running = true; try { advanceMonth(); } finally { autonomousMonth = am; }
+          out.m0 = { ...clk(), items: (decisionItems24() || []).some(i => i.ref?.kind === 'life61') };
+          if (!$('#modal').open && !s.pending.length) fin();
+          out.m1 = clk(); }
+        reset();
+        // То же без уведомления: шлюз отложил окно — время идёт.
+        { const am = autonomousMonth; __room(); const g = typeof gate277 === 'function' ? gate277() : null;
+          autonomousMonth = function (...a) { const o = am.apply(this, a); if (g) g.w = 0; s.pending.push({ type: 'offer', job: { title: 'Курьер', salary: Math.round(c().wage), careerId: 'office' } }); return o; };
+          s.clock.running = true; try { advanceMonth(); } finally { autonomousMonth = am; }
+          out.m2 = clk(); }
+        reset();
         // (в) поломка чужой машины.
         s.clock.running = true; s.clock.resumeAfterChoice = false;
         const v = { id: 'vpar', kind: 'car', model: (typeof vehicleModels56 !== 'undefined' ? Object.keys(vehicleModels56)[0] : 'x'), owner: 'parent-x', status: 'owned', condition: 50, history: [] };
@@ -203,11 +287,24 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
       });
       if (r?.error) check(false, 'A3. сценарий', r);
       else {
-        check(r.a.running && !r.a.pend && !r.a.modal, 'A3а. событие разобрано без окна — время снова идёт', r.a);
-        check(!r.b1.running && r.b1.resume, 'A3б. уведомление life61 остановило время и запомнило, что оно шло', r.b1);
-        check(r.b2.made && !r.b2.running && r.b2.resume, 'A3б. происшествие остановило время и запомнило, что оно шло', r.b2);
-        check(r.b3.running && !r.b3.modal, 'A3б. после ответа на происшествие время снова идёт', r.b3);
-        check(!r.t.running && !r.t.resume, 'A3. своя пауза — «время шло» сброшено', r.t);
+        check(r.a.run && !r.a.pend && !r.a.modal, 'A3а. событие разобрано без окна — время снова идёт', r.a);
+        check(r.a2.run && !r.a2.modal && !r.a2.pend, 'A3а. ответ окна сам разобрал очередь (следующее событие устарело) — после выбора время идёт', r.a2);
+        check(!!r.habitWin && r.habit.run && !r.habit.modal && !r.habit.pend, 'A3а. «Перекур с коллегами» → «Пропустить», следом устаревшее событие — время идёт', { win: r.habitWin, btn: r.habitBtn, ...r.habit });
+        check(!r.b1.run && !r.b1.res && r.b1.stop === 'life61' && r.b1.id, 'A3б. уведомление life61 остановило время и запомнило пункт (без resumeAfterChoice)', r.b1);
+        check(!r.b1fin.run, 'A3б. уведомление без ответа: открыть и закрыть «Финансы» — время стоит', r.b1fin);
+        check(r.b1ans.run && !r.b1ans.stop, 'A3б. на уведомление ответили — после окна время идёт', r.b1ans);
+        check(r.b2.made && !r.b2.run && r.b2.stop === 'incident56', 'A3б. происшествие остановило время и запомнило пункт', r.b2);
+        check(!r.b2fin.run && !r.b2x.run, 'A3б. происшествие без ответа: «Финансы» и закрытое крестиком окно происшествия — время стоит', [r.b2fin, r.b2x]);
+        check(r.b3.run && !r.b3.modal, 'A3б. после ответа на происшествие время снова идёт', r.b3);
+        check(r.p0.made && !r.p0.stop && !r.p1.run, 'A3. время стояло (пауза игрока) — после ответа на происшествие не идёт', [r.p0, r.p1]);
+        check(r.t0.made && !r.t.run && !r.t.res && !r.t.stop, 'A3. своя пауза — «время шло» и пункт-остановка сброшены', [r.t0, r.t]);
+        check(r.i0.made && !r.i0.run && r.i0.stop === 'initiative68', 'A3б. инициатива (расставание) остановила время и запомнила пункт', r.i0);
+        check(!r.i1a.run && r.i1a.open === 1, 'A3б. событие очереди после инициативы — время стоит, пока инициатива ждёт ответа', r.i1a);
+        check(r.iwin && !r.i1.run && r.i1.open === 1, 'A3б. окно, обещавшее ход: ответили на него — время стоит, пока инициатива ждёт ответа', { win: r.iwin, ...r.i1 });
+        check(r.i2.run && r.i2.open === 0, 'A3б. ответили на инициативу — время идёт', r.i2);
+        check(r.two0.made && r.two0.stop === 'life61,initiative68' && !r.two1.run && r.two1.stop === 'initiative68' && r.two2.run && !r.two2.stop, 'A3б. два пункта за ход: ответили на уведомление — время стоит до ответа на инициативу, потом идёт', [r.two0, r.two1, r.two2]);
+        check(r.m0.items && !r.m0.run && r.m0.stop === 'life61' && !r.m1.run, 'A3б. месяц: уведомление + окно, отложенное шлюзом, — время стоит по пункту и после «Финансов»', [r.m0, r.m1]);
+        check(r.m2.run && !r.m2.modal, 'A3. месяц: шлюз отложил окно, пункта нет — время идёт', r.m2);
         check(r.c.q === null && r.c.running, 'A3в. поломки чужой машины нет, время идёт', r.c);
       }
       check(!errors.length, 'A3. без ошибок страницы', errors.slice(0, 3));
@@ -215,7 +312,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
     }
 
     // ---------- A4. Живёте у родителей ----------
-    for (const cc of ['de', 'ru']) {
+    for (const cc of ['de', 'ru', 'br', 'tr']) {
       const { pg, ctx, errors } = await page(browser, { country: cc, age: '18', gender: 'm', seed: 7061 });
       const r = await ev(pg, () => {
         Math.random = __calm(seeded269(6));
@@ -259,6 +356,9 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         G.privateCash = c().cost * 5; G.city18 = residenceCity(); G.country = s.country;
         s.housing.occupant = null;
         const dog = __pet('dog'); dog.name = 'Барон';
+        // B3: занятие умершего без работы — по тому, что было.
+        const occ = o => { try { return deceasedRecord274({ ...s, job: null, enterprise152: null, otherEnterprises168: [], pension283: null, path16: { ...(s.path16 || {}), study: null }, ...o }, 'occ27563').occupation; } catch (e) { return 'ERR ' + e.message; } };
+        const occs = { biz: occ({ enterprise152: { status: 'active', title: 'Кофейня «Утро»' } }), kid2: occ({ age: 2 }), kid4: occ({ age: 4 }), kid9: occ({ age: 9 }), m62: occ({ age: 62 }), m62ret: occ({ age: 62, pension283: { ret: { t: 1 } } }), m70: occ({ age: 70 }), m35: occ({ age: 35 }) };
         s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
         estateObserve58(); render();
         const cands = continueCandidates274().map(c => (c.id === son.id ? '*' : '') + c.label + (c.disabled ? ':' + c.disabled : ''));
@@ -269,7 +369,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         const pet = (s.pets || []).find(p => p.name === 'Барон');
         const first = s.log.find(e => e.title === 'История семьи продолжается');
         return { ok, mode: s.housing.mode, occ: living(s.housing.occupant)?.role, pet: pet ? { keeper: living(pet.household183?.keeper)?.role || pet.household183?.keeper, home: petAtHome183(pet) } : null,
-          recs: (s.estates58?.pets || []).filter(x => x.pet?.name === 'Барон').map(x => x.status + ':' + (living(x.owner)?.role || x.owner)), text: first?.text || '', job, deadOcc: D?.occupation, deadVar: D?.careerVariety };
+          recs: (s.estates58?.pets || []).filter(x => x.pet?.name === 'Барон').map(x => x.status + ':' + (living(x.owner)?.role || x.owner)), text: first?.text || '', job, deadOcc: D?.occupation, deadVar: D?.careerVariety, notes: pet ? pet.notes : null, occs };
       });
       if (r?.error || r?.e) check(false, 'B. сценарий', r);
       else {
@@ -277,6 +377,9 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         check(r.pet && r.pet.keeper === 'Отец' && r.pet.home, 'B1. собака умершей осталась дома, у отца', r);
         check(/Барон/.test(r.text), 'B1. первая запись новой жизни называет питомца', r.text);
         check(r.deadOcc === r.job && r.deadVar === true, 'B3. профессия умершего — та, что была, а не случайная', [r.deadOcc, r.job]);
+        check(Array.isArray(r.notes) && !r.notes.some(n => /^После утраты владельца живёт |^Передан в приют/.test(n)) && r.notes.at(-1) === 'После утраты хозяина остался дома.', 'B1. у питомца одна запись — «остался дома», без «живёт у новой хозяйки»', r.notes);
+        const o = r.occs;
+        check(o.biz === 'Своё дело · Кофейня «Утро»' && o.kid2 === '' && o.kid4 === 'Детский сад' && o.kid9 === 'Школа' && o.m62 === 'Без работы' && o.m62ret === 'Пенсия' && o.m70 === 'Пенсия' && o.m35 === 'Поиск работы', 'B3. занятие умершего без работы: своё дело, до 6 лет — не «Школа», 60–66 без пенсии — не «Пенсия»', o);
       }
       check(!errors.length, 'B. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
