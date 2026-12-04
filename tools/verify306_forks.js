@@ -65,6 +65,9 @@ async function helpers(pg, seed) {
     window.__last = kind => (s.forks306?.list || []).filter(r => r.kind === kind).slice(-1)[0] || null;
     window.__chk = () => { if (typeof forksCheck306 === 'function') forksCheck306(); };
     window.__life = fn => { let on = false; try { life306++; on = true; } catch (e) {} try { fn(); } finally { if (on) life306--; } };
+    window.__opt = re => { const b = [...document.querySelectorAll('#modal button')].find(b => new RegExp(re).test(((typeof optLabel273 === 'function' && optLabel273(b)) || b.textContent).trim()) && !b.disabled); if (b) b.click(); return !!b; };
+    window.__btns = () => [...document.querySelectorAll('#modal button')].map(b => ((typeof optLabel273 === 'function' && optLabel273(b)) || b.textContent).trim() + (b.disabled ? ' [x]' : ''));
+    window.__act = (label, fn) => { show('Проверка', '', [{ label, fn }]); __opt('^' + label); __close(); };
     window.__clean = o => JSON.stringify(o, (k, v) => (k === 'forks306' || k === 'f306') ? undefined : v);
   }, seed);
 }
@@ -155,14 +158,67 @@ async function helpers(pg, seed) {
     s.housing.city = to; __chk();
     r.move = __last('moveCity'); r.nMove = __n('moveCity');
     __chk(); __months(1); r.nMove2 = __n('moveCity');
-    s.pending = [{ type: 'familyMove', id: mom.id, country: 'de', from: 'ru' }]; __chk();
-    s.pending = []; __chk();
-    r.stay = __last('stay');
+    // «Остаться и объяснить свой выбор» настоящей кнопкой.
+    mom.country = 'de'; s.pending = [{ type: 'familyMove', id: mom.id, country: 'de', from: 'ru' }]; document.body.click(); resolvePending();
+    r.fmB = __btns(); __opt('^Остаться'); __close();
+    r.stay = __last('stay'); r.nStay = __n('stay');
     return { ...r, from, to };
   });
   check(d.leave && d.leave?.pick.home === 'rent', 'съехали от родителей — «leave»', JSON.stringify(d.leave));
   check(d.nMove === 1 && d.nMove2 === 1 && d.move?.pick.city === d.to && d.move?.alt?.[0].city === d.from, 'переезд в другой город — одна «moveCity»: выбрано новое, отвергнуто — остаться', JSON.stringify(d.move));
-  check(d.stay && d.stay?.alt?.[0].cc === 'de' && d.stay?.alt?.[0].follow, 'не поехали за семьёй в другую страну — «stay» с отвергнутой страной', JSON.stringify(d.stay));
+  check(d.nStay === 1 && d.stay?.alt?.[0].cc === 'de' && d.stay?.alt?.[0].follow, '«Остаться и объяснить свой выбор» — одна «stay» с отвергнутой страной', JSON.stringify([d.fmB, d.stay]));
+
+  // 4б. «Присоединиться к семье»: без разрешения (тост, окно снято) — ничего; с разрешением и кошкой (второе окно) — одна «move».
+  const d2 = await pg.evaluate(() => {
+    __born('ru', '18'); __grow(21); s.cash = c().cost * 30; __chk();
+    const mom = s.people.find(x => x.alive && x.role === 'Мать');
+    Object.assign(s.housing, { mode: 'parents', occupant: mom.id }); document.body.click();
+    const n0 = (s.forks306?.list || []).length;
+    mom.country = 'de'; s.pending = [{ type: 'familyMove', id: mom.id, country: 'de', from: 'ru' }]; document.body.click(); resolvePending();
+    __opt('^Присоединиться'); __close();
+    const r = { noPermit: (s.forks306?.list || []).slice(n0).map(x => x.kind), cc0: s.country };
+    path16().permits.push({ country: 'de', basis: 'Семейное разрешение', work: true, study: true, expires: s.clock.ticks + 60 });
+    s.pets.push({ id: 'pet-fj', kind: 'cat', name: 'Мурка', alive: true, age: 3, household183: { owner: 'player', keeper: 'player', payer: 'player', country: 'ru', city: residenceCity() } });
+    document.body.click();
+    const n1 = (s.forks306?.list || []).length;
+    s.pending = [{ type: 'familyMove', id: mom.id, country: 'de', from: 'ru' }]; document.body.click(); resolvePending();
+    __opt('^Присоединиться'); r.b2 = __btns(); __opt('^Взять с собой'); __close();
+    r.join = (s.forks306?.list || []).slice(n1).map(x => x.kind + '/' + x.by + (x.pick?.fam ? '/fam' : ''));
+    r.cc = s.country;
+    return r;
+  });
+  check(d2.cc0 === 'ru' && !d2.noPermit.length, 'нет разрешения — «Присоединиться» снимает окно тостом: развилки нет', JSON.stringify(d2));
+  check(d2.cc === 'de' && JSON.stringify(d2.join) === '["move/player/fam"]', 'присоединились к семье с кошкой (два окна) — одна «move» с fam, без stay/leave/back', JSON.stringify(d2));
+
+  // 4в. Задуманное игроком исполняет месяц: переезд по работе (pathMove), «Завести питомца» (очередь) — by player;
+  // съезд в ходе месяца без решения (родитель-хозяин) — не развилка.
+  const d3 = await pg.evaluate(() => {
+    __born('ru', '18'); __grow(25); s.cash = c().cost * 40; __chk();
+    const X = path16(), other = cities.ru.find(x => x !== residenceCity());
+    X.view = { ...X.view, section: 'jobs', country: s.country, format: 'near' }; X.marketKey = null; makeVacancies16();
+    const v = X.vacancies.find(v => !jobEligibility16(v).why.length) || X.vacancies[0];
+    X.jobApplications.push({ id: 'mv-1', vacancy: { ...v, city: other, country: 'ru', format: 'near' }, status: 'accepted', probability: .5, expires: s.clock.ticks + 12 });
+    show('Проверка', '', [{ label: 'Подготовить переезд', fn: () => move16('work', 'mv-1') }]); __opt('^Подготовить переезд');
+    const r = { w: [] };
+    for (let i = 0; i < 3 && $('#modal').open && !s.clock.tasks.some(t => t.kind === 'pathMove'); i++) { r.w.push(__btns()); __opt('^(?!×|\\?|Назад|Отмена|Закрыть)'); }
+    __close();
+    r.tasks = s.clock.tasks.filter(t => t.kind === 'pathMove').length;
+    __months(4);
+    r.city = residenceCity(); r.other = other; r.move = __last('moveCity');
+    __act('Завести', () => requestPet38('cat', 'Мурка'));
+    r.q = s.clock.tasks.filter(t => t.kind === 'queuedAction').map(t => t.action);
+    __months(2);
+    r.pet = __last('pet'); r.petN = __n('pet');
+    const mom = s.people.find(x => x.alive && x.role === 'Мать');
+    Object.assign(s.housing, { mode: 'parents', occupant: mom.id }); __chk();
+    const n0 = (s.forks306?.list || []).length;
+    __life(() => { Object.assign(s.housing, { mode: 'rent', occupant: null }); __chk(); });
+    r.lifeLeave = (s.forks306?.list || []).slice(n0).map(x => x.kind);
+    return r;
+  });
+  check(d3.tasks === 1 && d3.city === d3.other && d3.move?.by === 'player', 'запланированный переезд исполнил месяц — «moveCity» by player', JSON.stringify(d3));
+  check(d3.q.includes('pet') && d3.petN === 1 && d3.pet?.by === 'player', '«Завести питомца» через очередь — «pet» by player', JSON.stringify(d3.pet));
+  check(!d3.lifeLeave.length, 'съезд от родителей в ходе месяца без решения — не развилка', JSON.stringify(d3.lifeLeave));
 
   // 5. Партнёр: отношения, брак, отказ на предложение, расставание по инициативе партнёра (в ходе месяца), «больше детей не будет».
   const e = await pg.evaluate(() => {
@@ -253,6 +309,52 @@ async function helpers(pg, seed) {
   check(f.study === 1 && f.studyx && f.studyx?.alt?.[0].pr, 'учёба: начали и бросили', JSON.stringify([f.study, f.studyx]));
   check(f.nopromo === 1 && JSON.stringify(f.again) === '[2,1,1,1,1,1,1,1,1]', 'отказ от повышения — одна; через два месяца всё по одной', JSON.stringify(f.again));
 
+  // 6б. Числа карточки и пути: цикл ЭКО (кнопкой) — цена, усыновление без задачи — parent, вакансия в другой стране — валюта и
+  // пересчёт, учёба — плата; ctx.cash и ctx.mo — одни деньги; входящее предложение без работодателя — одна «job»;
+  // «Уйти с работы» без права работать — quit.
+  const f2 = await pg.evaluate(() => {
+    __born('ru', '18'); __grow(32); s.gender = 'f'; s.cash = c().cost * 20; __chk();
+    const p = person('Партнер', 32, 'm', 'ru'); p.role = 'Партнер'; p.city18 = residenceCity(); p.cohabit = true; p.partnerSince = s.year - 3; p.birthYear = s.year - 32; s.people.push(p); enrichPerson(p);
+    p.childConsent = true; p.childrenWish = 'yes'; p.inner.trust = 90; p.inner.strain = 0; try { prefsOwn2772(p).kids = 3; } catch (e) {}
+    document.body.click();
+    const r = {};
+    fertilityMenu('ivf'); r.fm = __btns(); __opt('^Оплатить цикл ЭКО'); __close();
+    r.ivf = __last('parent'); r.ivfCost = Math.round(c().cost * .12);
+    r.mo = r.ivf && Math.abs(r.ivf.ctx.mo - Math.round(r.ivf.ctx.cash / (c().cost / 12) * 10) / 10) < .11;
+    s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'fertility'); __chk();
+    const n0 = __n('parent');
+    __act('Усыновить', () => startAdoption27519('pair'));
+    r.adopt = __n('parent') - n0 === 1 ? __last('parent') : null; r.birth = s.familyLife?.birth?.method;
+    s.familyLife.birth = null; __chk();
+    // Вакансия в Германии: зарплата в евро и пересчёт.
+    const X = path16();
+    X.view = { ...X.view, section: 'jobs', country: s.country, format: 'near' }; X.marketKey = null; makeVacancies16();
+    const v = X.vacancies.find(v => !jobEligibility16(v).why.length) || X.vacancies[0];
+    X.jobApplications.push({ id: 'de-1', vacancy: { ...v, country: 'de', city: cities.de[0], salary: 50000 }, status: 'offered', probability: .5, expires: s.clock.ticks + 3 });
+    declineDecision24('job', 'de-1'); __close();
+    r.de = __last('nojob')?.alt?.[0]; r.deLoc = Math.round(localAmount16(50000, 'de'));
+    // Входящее без работодателя.
+    X.jobApplications.push({ id: 'in-1', vacancy: { ...v, employer: undefined, city: residenceCity(), country: 'ru', format: 'near', inbound297: { kind: 'same' } }, status: 'accepted', probability: .5 });
+    const j0 = __n('job');
+    startJob16('in-1'); __close(); __chk(); __months(1);
+    r.inbound = __n('job') - j0; r.inLast = __last('job');
+    // Плата за учёбу.
+    const prog = programs16.find(q => q.country === 'ru' && q.fee > 0);
+    r.prog = typeof prog306 === 'function' && prog ? prog306(prog.id) : null; r.fee = prog && Math.round(tuition16(prog));
+    // «Уйти с работы» (275.6).
+    if (!s.job) { s.job = generateJob(); __close(); }
+    __chk(); const q0 = __n('quit');
+    __act('Да, уйти', () => endJob2756('quit'));
+    r.quit2756 = __n('quit') - q0;
+    return r;
+  });
+  check(f2.ivf && Math.round(f2.ivf.pick.cost) === f2.ivfCost && f2.ivf.pick.via === 'ivf' && f2.mo, 'цикл ЭКО кнопкой — «parent» с ценой цикла; ctx.mo по тем же деньгам, что ctx.cash', JSON.stringify([f2.fm, f2.ivf, f2.ivfCost]));
+  check(f2.birth === 'adoption' && f2.adopt?.pick.via === 'adoption' && f2.adopt.pick.cost > 0, 'усыновление (без задачи) — «parent» с ценой', JSON.stringify(f2.adopt));
+  check(f2.de && f2.de.sal === 50000 && f2.de.cur && Math.round(f2.de.loc) === f2.deLoc, 'вакансия в другой стране — зарплата в её валюте и пересчёт', JSON.stringify([f2.de, f2.deLoc]));
+  check(f2.inbound === 1, 'входящее предложение без работодателя — одна «job»', JSON.stringify([f2.inbound, f2.inLast]));
+  check(f2.prog && Math.round(f2.prog.fee) === f2.fee && f2.fee > 0, 'учёба — плата как на карточке (tuition16)', JSON.stringify([f2.prog, f2.fee]));
+  check(f2.quit2756 === 1, '«Уйти с работы» без права работать — quit', JSON.stringify(f2.quit2756));
+
   // 7. Отрисовка не пишет, случайные числа не тратятся.
   const g = await pg.evaluate(() => {
     __born('ru', '18'); __grow(30); s.job = generateJob(); __close(); render(); __chk(); // первая отрисовка игры сама дописывает работе workplace (не 306)
@@ -337,12 +439,42 @@ async function helpers(pg, seed) {
     estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render();
     const ok = continueAs274(kid.id);
     const dead = s.people.find(p => p.forks306);
-    return { ok, before, kinds, dead: dead ? { n: dead.forks306.list.length, total: dead.forks306.n, id: dead.id } : null, mine: s.forks306 ? { n: (s.forks306?.list || []).length, from: s.forks306.from274, snap: !!s.forks306.snap } : null };
+    const who = dead ? [...new Set(dead.forks306.list.flatMap(r => r.who || []))] : [];
+    const kidRec = dead && dead.forks306.list.find(r => r.kind === 'kid');
+    return { ok, before, kinds, kidWho: kidRec?.who, spId: sp.id, whoOk: who.every(w => w === 'player' || s.people.some(p => p.id === w)), dead: dead ? { n: dead.forks306.list.length, total: dead.forks306.n, id: dead.id } : null, mine: s.forks306 ? { n: (s.forks306?.list || []).length, from: s.forks306.from274, snap: !!s.forks306.snap } : null };
   });
   check(n.ok && n.dead && n.dead.n === n.before && n.dead.n > 0, 'продолжение: журнал прежнего героя — у умершего', JSON.stringify(n));
+  check(n.kidWho && n.kidWho[0] === 'player' && n.kidWho.includes(n.spId) && n.whoOk, 'в журнале умершего id — как в новой жизни: продолжатель — player, остальные люди есть в мире', JSON.stringify([n.kidWho, n.whoOk]));
   check(n.mine && n.mine.n === 0 && n.mine.from === n.dead?.id && n.mine.snap, 'у нового героя — свой пустой журнал со снимком', JSON.stringify(n.mine));
   const n2 = await pg.evaluate(() => { __months(3); return __kinds(); });
   check(!n2.some(x => ['pair', 'wed', 'kid', 'move', 'moveCity', 'job'].includes(x)), 'после продолжения перенесённый мир не пишется развилками нового героя', JSON.stringify(n2));
+
+  // 11б. Откат: прежняя сборка играла без журнала (снимок со старым тиком) — при открытии снимок заново, без развилок.
+  const rb = await pg.evaluate(() => {
+    __born('ru', '18'); __grow(30); __chk();
+    const n0 = (s.forks306?.list || []).length;
+    s.job = generateJob(); __close(); s.housing.city = cities.ru.find(x => x !== residenceCity()); s.clock.ticks += 3;
+    save(); if (typeof flushSave264 === 'function') flushSave264();
+    loadCharacter(s.saveId); __close(); __chk(); document.body.click();
+    return { added: (s.forks306?.list || []).slice(n0).map(r => r.kind), t: s.forks306?.snap?.t === s.clock.ticks };
+  });
+  check(!rb.added.length && rb.t, 'откат на прежнюю сборку: изменения без журнала не пишутся развилками', JSON.stringify(rb));
+
+  // 11в. Старое продолжение 274 (до 306): перенесённый мир — не развилки; «Уволиться» career18 (без месяцев) восстанавливается.
+  const oc = await pg.evaluate(() => {
+    __born('ru', '18'); __grow(40);
+    s.continuedFrom274 = { saveId: 'old', name: 'Х', id: 'life274-old', label: 'Мать', year: s.year - 2, age: 70 };
+    const p = person('Партнер', 40, s.gender === 'f' ? 'm' : 'f', 'ru'); p.role = 'Партнер'; p.partnerSince = s.year - 10; s.people.push(p); enrichPerson(p);
+    const kid = person('Ребенок', 8, 'f', 'ru'); kid.role = 'Ребенок'; s.people.push(kid); familyState27(); kid.bio27.parents = ['player', p.id]; kid.bio27.born = s.clock.ticks - 96;
+    const X = path16();
+    X.experience.employment.push({ title: 'Старая работа', profession: 'accountant', end: s.clock.ticks - 60, months: 48 });
+    X.experience.employment.push({ employerId: 'e1', title: 'Кассир', end: s.clock.ticks - 6, companyHistory: [] });
+    delete s.forks306;
+    save(); if (typeof flushSave264 === 'function') flushSave264();
+    loadCharacter(s.saveId); __close();
+    return (s.forks306?.list || []).map(r => r.kind + (r.r ? ':r' : '') + ':' + (r.pick?.t || r.alt?.[0]?.t || ''));
+  });
+  check(JSON.stringify(oc) === '["quit:r:Кассир"]', 'старое продолжение: партнёр, ребёнок и работа до продолжения — не развилки; увольнение career18 — quit', JSON.stringify(oc));
 
   // 12. 304: журнал переживает перезагрузку страницы.
   await pg.evaluate(() => { __born('ru', '18'); __grow(25); __chk(); s.housing.city = cities.ru.find(x => x !== residenceCity()); __chk(); save(); if (typeof flushSave264 === 'function') flushSave264(); });

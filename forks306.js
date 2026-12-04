@@ -50,8 +50,20 @@ function bizList306(){
  return [...new Map(L.map(b=>[b.id,b])).values()];
 }
 function partner306(){return (s.people||[]).find(p=>p&&p.alive&&p.role==='Партнер')||null;}
-function cashMonths306(){
- try{const cost=c()?.cost;return cost>0?Math.round((s.cash||0)/(cost/12)*10)/10:null;}catch(e){return null;}
+function cashMonths306(cash){
+ try{const cost=c()?.cost;return cost>0?Math.round((cash??s.cash??0)/(cost/12)*10)/10:null;}catch(e){return null;}
+}
+// Задуманное игроком, что исполнит месяц: запланированный переезд (pathMove, return29) и очередь действий (покупка жилья с
+// переездом, «Завести питомца», просьба ребёнка о питомце — queueCommand05). Исполнилось в ходе месяца — развилка игрока.
+const intentKinds306={pathMove:'move',return29:'move',house41:'move',house2759:'move',mortgage43:'move',property:'move',inviteMove:'move',pet:'pet'};
+function intents306(){
+ const out=[];
+ for(const t of s.clock?.tasks||[]){
+  if(!t||['completed','cancelled'].includes(t.state))continue;
+  const type=t.kind==='queuedAction'?t.action:t.kind;
+  if(intentKinds306[type])out.push(t.id+'|'+intentKinds306[type]);
+ }
+ return out;
 }
 // Снимок — только чтение хранимого.
 function snap306(){
@@ -71,12 +83,13 @@ function snap306(){
   kids:myKids306(),pets:myPets306(),bz,el,
   fm:(s.pending||[]).filter(q=>q?.type==='familyMove').map(q=>q.country+'|'+q.id),
   par:(s.clock?.tasks||[]).filter(t=>t&&(t.kind==='parent27519'||t.kind==='fertility')).map(t=>t.id),
-  cash:Math.round(s.cash||0)};
+  it:intents306(),bth:s.familyLife?.birth?(s.familyLife.birth.due??'')+'|'+(s.familyLife.birth.via27519||s.familyLife.birth.method||''):null,
+  cash:Math.round(s.cash||0),t:tick306()};
 }
 // Контекст решения — из снимка «до» (у сравнения) или из нынешнего состояния (у обёрток, до исполнения).
 function ctx306(a){
  a=a||snap306();
- return lean306({cc:a.cc,city:a.city,home:a.mode,job:a.job?.[0],prof:a.job?.[2],sal:a.job?.[3],cash:a.cash,mo:cashMonths306(),
+ return lean306({cc:a.cc,city:a.city,home:a.mode,job:a.job?.[0],prof:a.job?.[2],sal:a.job?.[3],cash:a.cash,mo:cashMonths306(a.cash),
   pair:a.pair?.[0],wed:a.wed?.length?1:0,kids:a.kids?.length||0});
 }
 function fresh306(){return {v:1,list:[],seq:0,snap:null};}
@@ -91,6 +104,11 @@ function ensure306(){
   s.forks306.snap=snap306();
  }
  return s.forks306;
+}
+// Открытие жизни: снимок с другим тиком (жизнь играли прежней сборкой без журнала, откат) — снимается заново без сравнения.
+function open306(){
+ const F=ensure306();if(!F)return;
+ if(!F.snap||F.snap.t!==tick306())F.snap=snap306();
 }
 function trim306(F){
  const L=F.list,C=forks306Cfg;
@@ -126,35 +144,48 @@ function put306(kind,o={}){
 }
 function vac306(v){
  if(!v)return null;
- return {t:v.title,e:v.employer,sal:v.salary,cc:v.country,city:v.city,p:v.profession,fmt:v.format,in:v.inbound297?1:0};
+ const r={t:v.title,e:v.employer,sal:v.salary,cc:v.country,city:v.city,p:v.profession,fmt:v.format,in:v.inbound297?1:0};
+ try{if(v.country&&v.country!==s.country){r.cur=countries[v.country]?.currency;r.loc=localAmount16(v.salary,v.country);}}catch(e){}
+ return r;
 }
 function jobNow306(){const j=s.job;return j?{stay:1,t:j.title,e:j.employer,sal:j.salary,p:j.professionId}:{stay:1,none:1};}
 function prog306(id,a){
  try{
   const p=typeof prog16==='function'?prog16(id):null;if(!p)return {pr:id};
   const u=typeof uni16==='function'?uni16(p):null;
-  return {pr:p.id,u:u?.name,lv:p.level,f:p.field,cc:p.country,city:p.city,sp:a?.spec295};
+  let fee=null;try{fee=tuition16(p,a);}catch(e){}
+  return {pr:p.id,u:u?.name,lv:p.level,f:p.field,cc:p.country,city:p.city,sp:a?.spec295,fee,mo:p.months};
  }catch(e){return {pr:id};}
 }
 // Сравнение снимков: что поменялось — развилка.
 function diff306(a,b,by){
- const life=by==='life',moved=new Set();
- if(a.cc!==b.cc||a.city!==b.city){
-  if(!life||s.age>=18){
-   const k='move|'+tick306()+'|'+b.cc+'|'+b.city;
-   put306(a.cc!==b.cc?'move':'moveCity',{k,by,ctx:ctx306(a),pick:{cc:b.cc,city:b.city,home:b.mode},alt:[{stay:1,cc:a.cc,city:a.city}]});
-  }
-  moved.add(b.cc);
- }
+ const life=by==='life';
+ // Исполнилось задуманное игроком (запланированный переезд, покупка с переездом, питомец из очереди): тоже его решение.
+ const done=new Set((a.it||[]).filter(x=>!(b.it||[]).includes(x)).map(x=>x.split('|').pop()));
+ const byMove=life&&done.has('move')?'player':by,byPet=life&&done.has('pet')?'player':by;
+ // Решение о переезде вслед за семьёй: «Присоединиться» — переезд в ту страну (одна запись move с fam), «Остаться и объяснить
+ // свой выбор» — память у родного «вы решили остаться…»; окно снято без решения (нет разрешения) — ничего.
+ let fam=null;
  for(const key of a.fm||[]){
   if((b.fm||[]).includes(key))continue;
   const [cc,pid]=key.split('|');
-  if(moved.has(cc))continue;
-  put306('stay',{k:'fm|'+key+'|'+tick306(),by,ctx:ctx306(a),pick:{stay:1,cc:b.cc},alt:[{cc,follow:1}],who:[pid]});
+  if(b.cc===cc&&a.cc!==cc){fam=pid;continue;}
+  const p=(s.people||[]).find(q=>q?.id===pid);
+  const mem=(p?.memories||[]).slice(-3).some(m=>m===s.year+': вы решили остаться жить самостоятельно');
+  if(mem)put306('stay',{k:'fm|'+key+'|'+tick306(),by,ctx:ctx306(a),pick:{stay:1,cc:b.cc},alt:[{cc,follow:1}],who:[pid]});
  }
- if((a.mode==='parents')!==(b.mode==='parents')&&b.age>=16){
+ const movedNow=a.cc!==b.cc||a.city!==b.city;
+ if(movedNow&&(!life||s.age>=18||byMove==='player')){
+  const k='move|'+tick306()+'|'+b.cc+'|'+b.city;
+  put306(a.cc!==b.cc?'move':'moveCity',{k,by:byMove,ctx:ctx306(a),pick:{cc:b.cc,city:b.city,home:b.mode,was:a.mode!==b.mode?a.mode:null,fam:fam?1:0},alt:[{stay:1,cc:a.cc,city:a.city}],who:fam?[fam]:[]});
+ }
+ // Съезд от родителей и возвращение — только по решению (смерть родителя-хозяина, переезд семьи в ходе месяца — не развилка);
+ // окно переезда семьи (присоединились, остались или окно снято) — записано переездом или «stay», не съездом; съезд с
+ // переездом в другой город — одна запись переезда (pick.was — откуда).
+ const famWin=(a.fm||[]).some(k=>!(b.fm||[]).includes(k));
+ if((a.mode==='parents')!==(b.mode==='parents')&&b.age>=16&&!famWin&&!movedNow&&(!life||byMove==='player')){
   const leave=a.mode==='parents';
-  put306(leave?'leave':'back',{k:(leave?'leave|':'back|')+tick306(),by,ctx:ctx306(a),pick:{home:b.mode,city:b.city},alt:[{home:a.mode}],who:[leave?a.occ:b.occ]});
+  put306(leave?'leave':'back',{k:(leave?'leave|':'back|')+tick306(),by:byMove,ctx:ctx306(a),pick:{home:b.mode,city:b.city},alt:[{home:a.mode}],who:[leave?a.occ:b.occ]});
  }
  const ja=a.job,jb=b.job;
  if(JSON.stringify(ja?.slice(0,3))!==JSON.stringify(jb?.slice(0,3))){
@@ -164,7 +195,7 @@ function diff306(a,b,by){
    if(!life)put306('job',{k:'job|'+tick306()+'|'+jb[0]+'|'+jb[1],by,ctx:ctx306(a),pick:{t:jb[0],e:jb[1],p:jb[2],sal:jb[3]},alt:ja?[{stay:1,t:ja[0],e:ja[1],p:ja[2],sal:ja[3]}]:[]});
   }else if(!life){
    const e=(s.path16?.experience?.employment||[]).slice(-1)[0];
-   if(!(e&&(e.type||e.reason)))put306('quit',{k:'quit|'+tick306()+'|'+ja[0],by,ctx:ctx306(a),pick:{quit:1},alt:[{stay:1,t:ja[0],e:ja[1],p:ja[2],sal:ja[3]}]});
+   if(!(e&&(e.type||(e.reason&&e.reason!=='quit'))))put306('quit',{k:'quit|'+tick306()+'|'+ja[0],by,ctx:ctx306(a),pick:{quit:1},alt:[{stay:1,t:ja[0],e:ja[1],p:ja[2],sal:ja[3]}]});
   }
  }
  if(JSON.stringify(a.st)!==JSON.stringify(b.st)){
@@ -192,10 +223,15 @@ function diff306(a,b,by){
  for(const id of b.par||[]){
   if((a.par||[]).includes(id))continue;
   const t=(s.clock?.tasks||[]).find(q=>q?.id===id);if(!t)continue;
-  const via=t.via||t.method||t.kind;
+  const via=t.egg27562?'egg':t.via||t.method||t.kind;
   const F=s.forks306;
   if(F&&F.list.some(r=>r.kind==='parent'&&r.pick?.via===via&&(r.who||[])[0]===(t.parentId||undefined)&&tick306()-r.t<24))continue;
-  put306('parent',{k:'par|'+id,by,ctx:ctx306(a),pick:{via,cost:t.cost,pr:t.probability,cc:t.country},who:[t.parentId]});
+  put306('parent',{k:'par|'+id,by,ctx:ctx306(a),pick:{via,cost:parentCost306(t),pr:t.probability,cc:t.dest27562||t.dest||t.country,emb:t.embryos287},who:[t.parentId]});
+ }
+ // Путь без задачи (усыновление 275.19 — сразу план рождения в familyLife.birth): решение игрока.
+ if(b.bth&&b.bth!==a.bth&&!life){
+  const B=s.familyLife.birth;
+  if(B&&(B.method==='adoption'||B.via27519==='adoption'))put306('parent',{k:'birth|'+b.bth,by,ctx:ctx306(a),pick:{via:'adoption',cost:Math.max(0,a.cash-Math.round(s.cash||0))||null,mo:Number.isFinite(B.due)?B.due-tick306():null},who:[B.parentId]});
  }
  for(const id of b.kids||[]){
   if((a.kids||[]).includes(id))continue;
@@ -215,6 +251,7 @@ function diff306(a,b,by){
   const biz=bizList306().find(x=>x.id===id);
   put306('bzx',{k:'bzx|'+id,by,ctx:ctx306(a),pick:{st:st||'gone'},alt:[{keep:1,t:biz?.title,cash:biz?.cash}]});
  }
+ if(life&&byPet==='player')for(const id of b.pets||[])if(!(a.pets||[]).includes(id))pet306(a,id,byPet);
  if(!life){
   for(const [id,m] of Object.entries(b.el||{})){
    const was=(a.el||{})[id];
@@ -222,16 +259,28 @@ function diff306(a,b,by){
    const [care,rule]=m.split('/');
    put306('elder',{k:'el|'+id+'|'+tick306()+'|'+m,by,ctx:ctx306(a),pick:{care,rule},alt:was!=null?[{care:was.split('/')[0],rule:was.split('/')[1]}]:[],who:[id]});
   }
-  for(const id of b.pets||[])if(!(a.pets||[]).includes(id)){
-   const p=(s.pets||[]).find(q=>q?.id===id);
-   put306('pet',{k:'pet|'+id,by,ctx:ctx306(a),pick:{kind:p?.kind,name:p?.name},pet:id});
-  }
+  for(const id of b.pets||[])if(!(a.pets||[]).includes(id))pet306(a,id,by);
   for(const id of a.pets||[])if(!(b.pets||[]).includes(id)){
    const p=(s.pets||[]).find(q=>q?.id===id);
    if(p&&!p.alive)continue;
    put306('petx',{k:'petx|'+id,by,ctx:ctx306(a),pick:{gone:1,to:p?.household183?.keeper},alt:[{keep:1,kind:p?.kind}],pet:id});
   }
  }
+}
+function pet306(a,id,by){
+ const p=(s.pets||[]).find(q=>q?.id===id);
+ const kid=p?.child55&&(s.people||[]).find(q=>q?.id===p.child55);
+ put306('pet',{k:'pet|'+id,by,ctx:ctx306(a),pick:{kind:p?.kind,name:p?.name,breed:p?.breed,kid:kid?1:0},pet:id,who:kid?[kid.id]:[]});
+}
+// Цена пути к родительству — та, что списана при начале (у задачи 275.19 — поле cost; у ЭКО outcomes.js — 12% годовых
+// расходов страны, зачатие — 0; ЭКО с донорской яйцеклеткой 275.62 — eggQuote27562).
+function parentCost306(t){
+ if(Number.isFinite(t.cost))return t.cost;
+ try{
+  if(t.kind!=='fertility')return null;
+  if(t.egg27562&&typeof eggQuote27562==='function')return eggQuote27562(t.dest27562||s.country)?.cost??null;
+  return t.method==='natural'?0:c().cost*.12;
+ }catch(e){return null;}
 }
 // Отказы от предложений руководителя (окно — подписью «Отклонить»; метка на предложении, ничего больше не меняется).
 function offers306(by){
@@ -243,8 +292,11 @@ function offers306(by){
  }
 }
 // Контрольная точка. Возвращает, было ли что-то записано.
-function check306(by){
+function modal306(){try{return !!document.getElementById('modal')?.open;}catch(e){return false;}}
+function check306(by,defer){
  if(busy306||!s||s.dead||s.age==null)return false;
+ // Решение ещё идёт (открыто следующее окно того же решения: «Присоединиться» → питомцы) — подождать его конца.
+ if(defer&&modal306())return false;
  busy306=true;
  try{
   const F=ensure306();if(!F)return false;
@@ -282,7 +334,7 @@ wrap306('startJob16',function(base,args){
   const j=s.job;
   if(ctx&&j&&j!==before){
    const a=s.path16.jobApplications.find(q=>q.id===id);
-   put306('job',{k:'job|'+tick306()+'|'+j.title+'|'+j.employer,ctx,pick:vac306(a?.vacancy)||{t:j.title,e:j.employer,sal:j.salary},alt});
+   put306('job',{k:'job|'+tick306()+'|'+j.title+'|'+(j.employer||''),ctx,pick:vac306(a?.vacancy)||{t:j.title,e:j.employer,sal:j.salary},alt});
    check306();
   }
  }catch(e){console.error(e);}
@@ -382,12 +434,12 @@ wrap306('respondAdult55',function(base,args){
 
 // ---------- Контрольные точки ----------
 for(const name of ['advanceMonth','rollYear'])wrap306(name,function(base,args){
- check306();
+ check306(null,true);
  life306++;
  try{return base.apply(this,args);}
  finally{life306--;if(check306('life')&&typeof save==='function')save();}
 });
-window.addEventListener('click',()=>{try{if(check306('player')&&typeof save==='function')save();}catch(e){console.error(e);}},false);
+window.addEventListener('click',()=>{try{if(check306('player',true)&&typeof save==='function')save();}catch(e){console.error(e);}},false);
 
 // Новая жизнь — пустой журнал со снимком начала (не восстановление).
 wrap306('start',function(base,args){
@@ -398,7 +450,7 @@ wrap306('start',function(base,args){
 });
 wrap306('loadCharacter',function(base,args){
  const r=base.apply(this,args);
- try{ensure306();}catch(e){console.error(e);}
+ try{open306();}catch(e){console.error(e);}
  return r;
 });
 // Продолжение 274: журнал прежнего героя — у умершего; у нового героя свой, пустой, со снимком после переноса мира.
@@ -408,13 +460,13 @@ wrap306('transformLife274',function(base,args){
  try{
   const dead=(F.people||[]).find(p=>p?.id===deceasedId);
   const list=O?.forks306?.list;
-  if(dead&&Array.isArray(list)&&list.length)dead.forks306=deadForks306(O.forks306,O);
+  if(dead&&Array.isArray(list)&&list.length)dead.forks306=deadForks306(O.forks306,O,{[R.id]:'player',player:deceasedId});
   const keep=s;s=F;
   try{F.forks306=fresh306();F.forks306.from274=deceasedId;F.forks306.snap=snap306();}finally{s=keep;}
  }catch(e){console.error(e);}
  return r;
 });
-function deadForks306(J,O){
+function deadForks306(J,O,ids={}){
  const L=J.list,max=forks306Cfg.deadMax;
  let keep=L;
  if(L.length>max){
@@ -424,7 +476,14 @@ function deadForks306(J,O){
   for(const r of rest){if(ids.size>=max)break;ids.add(r.i);}
   keep=L.filter(r=>ids.has(r.i));
  }
- return {list:JSON.parse(JSON.stringify(keep)),n:L.length,saveId:O.saveId||null,died:O.year??null,age:O.age??null};
+ // id людей — как в новой жизни (transformLife274): за кого продолжили — 'player', прежний герой — id умершего.
+ const map=v=>Object.hasOwn(ids,v)?ids[v]:v;
+ const list=JSON.parse(JSON.stringify(keep));
+ for(const r of list){
+  if(r.who)r.who=r.who.map(map);
+  if(r.ctx?.pair)r.ctx.pair=map(r.ctx.pair);
+ }
+ return {list,n:L.length,saveId:O.saveId||null,died:O.year??null,age:O.age??null};
 }
 
 // ---------- Старое сохранение: только то, что игра хранит ----------
@@ -432,11 +491,19 @@ function rebuild306(){
  const F=s.forks306,now=tick306(),x=s.path16||{};
  const atYear=y=>Number.isFinite(y)?Math.min(now,now-(s.year-y)*12):null;
  const ageAt=t=>Math.floor((s.age||0)-(now-t)/12);
- const add=(kind,t,o)=>{if(t==null||!Number.isFinite(t)||t>now)return;put306(kind,{...o,t,a:ageAt(t),y:s.year-Math.floor((now-t)/12),r:1,by:o.by||'player'});};
+ // Продолжение 274 до 306: перенесённый мир (партнёр, дети, работа и переезды прежнего героя) — не развилки этого героя;
+ // берётся только то, что позже года продолжения (месяц продолжения не хранится — его год в восстановление не входит).
+ const cf=s.continuedFrom274,cut=cf&&Number.isFinite(cf.year)?now-(s.year-cf.year)*12+11:-Infinity;
+ const add=(kind,t,o)=>{if(t==null||!Number.isFinite(t)||t>now||t<=cut)return;put306(kind,{...o,t,a:ageAt(t),y:s.year-Math.floor((now-t)/12),r:1,by:o.by||'player'});};
  const emp=x.experience?.employment||[];
  for(const e of emp){
   if(!e||!Number.isFinite(e.end)||!(e.months>0))continue;
   add('job',e.end-e.months,{k:'job|r|'+(e.end-e.months)+'|'+e.title,pick:{t:e.title,p:e.profession},ap:1});
+ }
+ // «Уволиться» в карточке работодателя (career18) пишет запись без месяцев и без причины; «Уйти с работы» 275.6 — reason 'quit'.
+ for(const e of emp){
+  if(!e||!Number.isFinite(e.end)||e.type||(e.reason&&e.reason!=='quit')||(e.months!=null&&e.reason!=='quit'))continue;
+  add('quit',e.end,{k:'quit|r|'+e.end+'|'+e.title,pick:{quit:1},alt:[{stay:1,t:e.title,p:e.profession}]});
  }
  if(s.job&&Number.isFinite(s.job.tenure))add('job',now-Math.round(s.job.tenure*12),{k:'job|r|now|'+s.job.title,pick:{t:s.job.title,e:s.job.employer,p:s.job.professionId,sal:s.job.salary},ap:1});
  const res=x.residenceHistory||[];
@@ -460,7 +527,6 @@ function rebuild306(){
   if(!e||!Number.isFinite(e.year))continue;
   if(e.title==='Предложение отклонено'&&(e.tag==='Работа'||e.tag==='Образование'))
    add(e.tag==='Работа'?'nojob':'nostudy',atYear(e.year),{k:'dec|r|'+e.year+'|'+e.text,alt:[e.tag==='Работа'?{t:e.text}:{u:e.text}],ap:1});
-  else if(e.title==='Вы покинули компанию')add('quit',atYear(e.year),{k:'quit|r|'+e.year,pick:{quit:1},ap:1});
  }
  F.list.sort((p,q)=>p.t-q.t||p.i-q.i);
 }
@@ -505,4 +571,4 @@ function forkSummary306(S,n){
 function forksView306(){try{return navigator.webdriver?JSON.parse(JSON.stringify(s?.forks306||null)):null;}catch(e){return null;}}
 
 // Открытие страницы прежним путём (жизнь уже восстановлена saves.js) — журнал заводится сразу.
-try{if(typeof s!=='undefined'&&s&&s.age!=null&&!s.dead)ensure306();}catch(e){console.error(e);}
+try{if(typeof s!=='undefined'&&s&&s.age!=null&&!s.dead)open306();}catch(e){console.error(e);}
