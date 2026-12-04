@@ -32,6 +32,7 @@ const work2732Base={careerMenu18,workOverview58,vacanciesView58,requestCard58,op
 // Правила прибавки — как в career18.js: negotiate18 ставит разговор на 2 мес. по 1 ч/нед. и повтор через 6 мес.,
 // careerOffer18 при согласии даёт +12%, а в 3 случаях из 10 (resultRoll < 0,3) — только +5%.
 const raise2732={full:1.12,part:1.05,partShare:.3,months:2,hours:1,again:6};
+function raisePct2732(k){return Math.round((k-1)*100);} // 299: «+12%» в текстах — из raise2732
 // Обучение за счёт работодателя — как в acceptCareer18: 3 мес. по 3 ч/нед. Дополнительный проект (duties.overtime в
 // clock.js) по завершении даёт +5 к результатам (finishTask в career18.js).
 const training2732={months:3,hours:3},project2732={gain:5};
@@ -195,7 +196,7 @@ function employerBuild2732(ctx,hubOnly){
  card.rows.push({label:offerPay?'Сейчас':'Получите',value:money(j.salary/12)+'/мес. на руки',note:contract2732(j)});
  if(offerPay)card.rows.push({label:'Предлагают',value:money(offer.salary/12)+'/мес.',note:[diff2732(offer.salary/12,j.salary/12),jobTitle270(offer.title)!==jobTitle270(j.title)?jobTitle270(offer.title):''].filter(Boolean).join(' · ')});
  else if(offer?.kind==='conditions21'){let t='';try{t=workEffect21(offer);}catch(e){}if(t)card.rows.push({label:'Предлагают',value:t});}
- if(!r.e.why.length)card.chance={label:'Шанс прибавки',p:r.e.probability,note:'+12% — это +'+money(r.full/12)+'/мес.; в 3 случаях из 10 соглашаются только на +5%'};
+ if(!r.e.why.length)card.chance={label:'Шанс прибавки',p:r.e.probability,note:/* 299: проценты — из raise2732 (jobs299 меняет их на +8% / +5%) */'+'+raisePct2732(raise2732.full)+'% — это +'+money(r.full/12)+'/мес.; в 3 случаях из 10 соглашаются только на +'+raisePct2732(raise2732.part)+'%'};
  else if(!offer&&!talk){card.needTitle='Прибавку пока не попросить';card.need=r.e.why.map(w=>raiseWhy2732(w,ctx.opts));}
  const offerLabels=offers2732().map(q=>q.kind==='conditions21'?offerCondLabel2732:'Предложение: '+careerKinds18[q.kind]);
  card.main=[...offerLabels.slice(0,1),'Повышение зарплаты','Изменить рабочие часы'];
@@ -408,7 +409,7 @@ function workCard2732(sec){
  const skip=new Set(['Повышение зарплаты','Изменить рабочие часы',offerCondLabel2732,...offers2732().filter(q=>q.kind!=='conditions21').map(q=>'Предложение: '+careerKinds18[q.kind])]);
  const rest=opts.filter(o=>!skip.has(o.label)&&!o.hidden);
  const info=[];
- if(!r.e.why.length)info.push('<p><b>Прибавка.</b> +12% — это +'+esc(money(r.full/12))+'/мес.; в 3 случаях из 10 соглашаются только на +5% (+'+esc(money(r.part/12))+'/мес.). Разговор — '+raise2732.months+' мес. по '+raise2732.hours+' ч/нед.; если откажут, снова можно '+esc(sinceMonth273(r.again))+'.</p>',
+ if(!r.e.why.length)info.push('<p><b>Прибавка.</b> +'+raisePct2732(raise2732.full)+'% — это +'+esc(money(r.full/12))+'/мес.; в 3 случаях из 10 соглашаются только на +'+raisePct2732(raise2732.part)+'% (+'+esc(money(r.part/12))+'/мес.). Разговор — '+raise2732.months+' мес. по '+raise2732.hours+' ч/нед.; если откажут, снова можно '+esc(sinceMonth273(r.again))+'.</p>',
   '<p><b>Почему '+pct273(r.e.probability)+'.</b> '+esc(factors2732(r.e.factors))+'.</p>');
  else{const why=r.e.why.map(w=>raiseWhy2732(w,opts));info.push('<p><b>Прибавку пока не попросить.</b> '+esc(why.map(w=>w.text+(w.when?' — '+w.when:'')).join('; '))+'.</p>');}
  info.push('<p><b>В год.</b> '+esc(money(j.salary))+' на руки.</p>');

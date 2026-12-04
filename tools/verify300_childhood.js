@@ -133,11 +133,11 @@ async function page(browser, { seed = 300, country = 'nl', gender = 'f', viewpor
     check(/childhood300\.js\?v=300/.test(INDEX_RAW) && /childhood300-data\.js\?v=300/.test(INDEX_RAW) && /childhood300-win\.js\?v=300/.test(INDEX_RAW) && /director277-data\.js\?v=(30\d|3\d\d)/.test(INDEX_RAW), '0. ?v=300 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['childhood300.js', 'childhood300-data.js', 'childhood300-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
-    check(/life-offline-(30\d|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-300 (или новее)');
+    check(/life-offline-(299|30\d|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-300 (или новее)');
     const lb = ['childhood300.js', 'childhood300-data.js', 'childhood300-win.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
     const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-    check(/childhood300/.test(md) && /Текущая сборка — (30\d|3[1-9]\d)/.test(md), '0. CLAUDE.md: абзац о 300 и шапка');
+    check(/childhood300/.test(md) && /(Текущая сборка —|до неё) 300/.test(md) /* 299 вышла после 300 */, '0. CLAUDE.md: абзац о 300 и шапка');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-300.txt')), '0. CHANGES-300.txt');
     check(/childhood300-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: childhood300-data.js в LIVE_DATA');
     const src = fs.readFileSync(path.join(ROOT, 'childhood300.js'), 'utf8');
