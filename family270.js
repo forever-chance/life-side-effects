@@ -48,7 +48,8 @@ repairHome62=function(){
 // Игрок живёт у друга (режим «у близкого»): родитель из старой записи family17 не переезжает в город друга.
 personCity62=function(p){
  const h=s?.housing;
- if(p&&cities[p.country]&&h?.mode==='host'&&p.country===s.country&&h.occupant!==p.id&&living(h.occupant)&&s.family17?.household?.parentId===p.id){
+ // 275.67: сначала дешёвая проверка «это родитель из записи family17», потом поиск хозяина (living) — раньше living шёл на каждого человека, ensureHome зовёт это для всех людей, а path16 — ensureHome (~2200 раз за месяц).
+ if(p&&h?.mode==='host'&&s.family17?.household?.parentId===p.id&&cities[p.country]&&p.country===s.country&&h.occupant!==p.id&&living(h.occupant)){
   p.city18=fallbackCity62(p.country,p.city18,p.home59?.country===p.country?p.home59.city:null,h.city);
   return p.city18;
  }

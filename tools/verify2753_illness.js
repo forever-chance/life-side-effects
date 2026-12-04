@@ -4,6 +4,7 @@
 // SAVE=файл (или OWNER_SAVE) — ещё и на настоящем сохранении (экспорт «Ваши персонажи»; берётся последний персонаж).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -24,6 +25,7 @@ async function page(browser, { viewport = { width: 390, height: 844 }, raw = nul
     const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="illness2753\.js[^"]*"><\/script>/, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx, { seed: 2753 });
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -32,9 +34,11 @@ async function page(browser, { viewport = { width: 390, height: 844 }, raw = nul
   if (raw) await pg.evaluate(raw => { importLives(JSON.parse(raw)); const ids = vaultIndex().ids; loadCharacter(ids[ids.length - 1]); }, raw);
   else {
     await pg.evaluate(() => { const e = document.getElementById('country'); e.value = 'nl'; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    await det.beforeBirth(pg, { seed: 2753 });
     await pg.click('text=Родиться');
   }
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await det.afterBirth(pg);
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();

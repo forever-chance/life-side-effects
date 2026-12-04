@@ -484,11 +484,11 @@ function vacancyBuild273(v,a,ctx){
  const met=metList273(ctx.detail,{skip:r=>citizen&&['Совместимость со статусом','Право работать в стране вакансии'].includes(r.label)});
  if(met.length)card.more.push({title:card.need.length?'Остальное выполнено':'Требования выполнены',text:cap273(met.join(', '))+'.'});
  // Договор и дорога: срок договора, дорога от нынешнего дома (если переезд не нужен), рост ставки.
- const deal=[],term=rowValue273(ctx.detail,'Срок','Трудовой договор'),road=rowValue273(ctx.detail,'Дорога в одну сторону'),fare=rowValue273(ctx.detail,'Транспорт'),grow=/^([\d.]+)×/.exec(rowValue273(ctx.detail,'Потенциал роста'));
+ const deal=[],term=rowValue273(ctx.detail,'Срок','Трудовой договор'),road=rowValue273(ctx.detail,'Дорога в одну сторону'),fare=rowValue273(ctx.detail,'Транспорт'),grow=/([\d.,]+)(×| раза)/.exec(rowValue273(ctx.detail,'Потенциал роста'))/* 275.67: и новая подпись «в N раза» */;
  if(contract)deal.push(cap273(contract273(contract))+(term&&/выхода на работу/.test(term)?' — срок считается с выхода на работу':'')+'.');
  const withRoad=road&&v.format!=='remote'&&!jobMove273(v);
  if(withRoad)deal.push('Дорога '+road+' в одну сторону'+(fare&&!zero273(fare)?', транспорт '+fare.replace(/\.$/,''):'')+'.');
- if(grow)deal.push('Рост — до '+grow[1].replace('.',',')+' базовой ставки.');
+ if(grow)deal.push('Со временем зарплата может вырасти в '+grow[1].replace('.',',')+' раза.');
  if(deal.length)card.more.push({title:withRoad?'Договор и дорога':'Договор',text:deal.join(' ')});
  card.moreHint=(card.chance?'почему '+pct273(card.chance.p)+', ':'')+'требования, договор';
  return card;

@@ -354,7 +354,8 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         return { apps, floor, wage, view: { format: x.view.format, salary270: x.view.salary270 } };
       }, [r.floor, r.wage]);
       check('за рубеж: фоновый поиск откликается только на вакансии не дешевле порога страны вакансий',
-        b.apps.length === 1 && b.apps[0].country === r.where[0] && b.apps[0].pay >= b.floor && b.apps[0].pay >= b.wage * .94 && b.view.format === 'near', b);
+        /* 275.67: с 299 фоновый поиск откликается до трёх раз за раз (jobs299Cfg.k) — каждый отклик по тому же правилу */
+        b.apps.length >= 1 && b.apps.length <= 3 && b.apps.every(a => a.country === r.where[0] && a.pay >= b.floor && a.pay >= b.wage * .94) && b.view.format === 'near', b);
       check('за рубеж: без ошибок страницы', !errors.length, errors);
       await ctx.close();
     }

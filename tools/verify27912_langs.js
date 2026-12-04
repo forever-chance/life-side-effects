@@ -457,7 +457,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
     }, MONTREAL);
     check('франкоязычная в Монреале: отклик на вакансию принят — на французском', applied.vacancy && applied.apps.length === 1 && applied.apps[0][0] === MONTREAL && applied.apps[0][1] === 'fr', applied);
     check('окно вакансии в Монреале: язык французский, английского не требует', applied.win && /Французский/.test(applied.win) && !/Английский B/.test(applied.win), (applied.win || '').slice(0, 600));
-    check('фоновый поиск работы в Монреале откликается за франкоязычную', applied.search.length === 1 && applied.search[0][1] === 'fr', applied);
+    check('фоновый поиск работы в Монреале откликается за франкоязычную', applied.search.length >= 1 && applied.search.length <= 3 && applied.search.every(x => x[1] === 'fr'), applied); /* 275.67: с 299 — до трёх откликов фонового поиска */
     const lic = await pg.evaluate(([M, O]) => {
       const out = {};
       for (const c of [M, O]) {

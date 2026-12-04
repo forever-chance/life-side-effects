@@ -374,7 +374,8 @@ function goalsHTML296(){
  if(!s||s.dead)return '';
  const goals=active296(),pats=patterns296(),L=goalLines296;
  if(!goals.length&&!pats.length)return '';
- const rows=goals.map(goal=>[esc(name296(goal)),esc(cap296(word296(goal.kind,goal.ctx,'goal'))+' · '+untilLine296(goal))]);
+ // 275.67: подпись и значение не повторяют друг друга («Встретить своего человека» — «Встретить своего человека · до …»).
+ const rows=goals.map(goal=>{const n=name296(goal),w=word296(goal.kind,goal.ctx,'goal'),u=untilLine296(goal);return [esc(n),esc(String(w).toLowerCase()===String(n).toLowerCase()?cap296(u):cap296(w)+' · '+u)];});
  if(pats.length)rows.push([esc(L.patterns),esc(cap296(pats.map(p=>word296(p.kind,p.ctx,'about')).join(', ')))]);
  const dl=rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('');
  return '<div class="traits27542 goals296"><details class="goals296-box"'+(goalsOpen296()?' open':'')+'><summary>'+esc(L.window)+'</summary>'

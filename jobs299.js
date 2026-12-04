@@ -192,7 +192,9 @@ function oddsWhy299(o){
 }
 function marketText299(cc){
  const m=Math.round(seek299(cc)*2)/2;
- return (typeof inCountry27536==='function'?inCountry27536(cc):'в стране')+' работу обычно ищут '+String(m).replace('.',',')+' мес.';
+ /* 275.67: словом, без «мес.» — за ним шла точка фразы («мес..») */
+ const w=m%1?'месяца':(m%10===1&&m%100!==11?'месяц':m%10>=2&&m%10<=4&&(m%100<10||m%100>=20)?'месяца':'месяцев');
+ return (typeof inCountry27536==='function'?inCountry27536(cc):'в стране')+' работу обычно ищут '+String(m).replace('.',',')+' '+w;
 }
 // Временная подмена: шанс резюме вместо «подходите» и собеседование по этой вакансии — на один вызов отрисовки.
 function withOdds299(v,a,fn){
@@ -244,7 +246,8 @@ function reason299(a){
 function reject299(a,interview){
  const st=search299(),B=jobs299Cfg.burn,t=s.clock.ticks;
  st.rejects=[...(st.rejects||[]).filter(k=>t-k<B.window),t].slice(-12);
- st.streak=(st.streak||0)+1;st.last=t;
+ /* 275.67: серия отказов — только без работы и не копится, когда выгорание уже на максимуме */
+ if(!s.job&&(st.burn||0)<B.max)st.streak=(st.streak||0)+1;else st.streak=0;st.last=t;
  const k=moodMul299();
  if(interview)addMood299(jobs299Cfg.mood.interview*k);
  if(!s.job&&st.streak>=B.per&&st.rejects.length>=B.per&&(st.burn||0)<B.max){
@@ -301,8 +304,8 @@ function bgLive299(x=path16()){return (x.jobApplications||[]).filter(a=>['submit
 function twinVacancy299(v,n,used=new Set()){
  let name=null;
  const field=typeof profession16==='function'?profession16(v.profession)?.field:null;
- // Организации той же сферы города (реестр 271), иначе любой сферы; выбор — по зерну (h2752), без повторов в пачке.
- let list=[];try{const r=typeof orgRoster271==='function'?orgRoster271(v.country,v.city):null;if(r){list=(r.byField[field]||[]).map(e=>e.name);if(list.filter(x=>x!==v.employer&&!used.has(x)).length<1)list=Object.values(r.byField).flat().map(e=>e.name);}}catch(e){}
+ // Организации той же сферы города (реестр 271); выбор — по зерну (h2752), без повторов в пачке.
+ let list=[];try{const r=typeof orgRoster271==='function'?orgRoster271(v.country,v.city):null;if(r){list=(r.byField[field]||[]).map(e=>e.name);/* 275.67: без «любой сферы» — «Няня в семье» в «Торговом доме»; в городе нет другой организации той же сферы — та же сфера в других городах страны (названия по типу 271), иначе прежний работодатель */if(list.filter(x=>x!==v.employer&&!used.has(x)).length<1&&typeof cities!=='undefined')for(const c of cities[v.country]||[]){if(c===v.city)continue;const r2=orgRoster271(v.country,c);for(const e of r2?.byField?.[field]||[])list.push(e.name);}}}catch(e){}
  const free=[...new Set(list)].filter(x=>x&&x!==v.employer&&!used.has(x));
  if(free.length)name=free[Math.floor(h299('twin|'+v.profession+'|'+s.clock.ticks+'|'+n)*free.length)%free.length];
  return {...v,id:v.id+'-t299-'+s.clock.ticks+'-'+n,employer:name||v.employer,employer271:!!name||v.employer271,source:v.source||'Опубликована работодателем',twin299:1};

@@ -5,6 +5,7 @@
 //   текстов остаются и проходят и так).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -27,10 +28,12 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await det.beforeBirth(pg);
   await pg.evaluate(([seed, country, age, gender]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
@@ -69,6 +72,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
     };
     window.__count = fn => { const R = Math.random; let n = 0; Math.random = () => { n++; return R(); }; try { fn(); } finally { Math.random = R; } return n; };
   }, [seed, country, age, gender]);
+  await det.afterBirth(pg);
   return { pg, ctx, errors };
 }
 
@@ -80,7 +84,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27553.js'), d = order.indexOf('fixes27553-data.js');
-      check(d >= 0 && i === d + 1 && d > order.indexOf('fixes27552.js') && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(inflation294|prof295|fixes27559|fixes2756\d|pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564)(-data)?\.js$/ /* 275.61; 283.1; 296, 297, 298 */ /* 295: и prof295*.js */.test(f)) /* 294: за ним — только inflation294*.js */, '0. fixes27553-data.js и fixes27553.js — после fixes27552.js, последними перед bootstrap61.js (с 294 за ними — только inflation294*.js)', order.slice(-5));
+      check(d >= 0 && i === d + 1 && d > order.indexOf('fixes27552.js') && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(inflation294|prof295|fixes27559|fixes2756\d|pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|storage304)(-data)?\.js$/ /* 275.61; 283.1; 296, 297, 298 */ /* 295: и prof295*.js */.test(f)) /* 294: за ним — только inflation294*.js */, '0. fixes27553-data.js и fixes27553.js — после fixes27552.js, последними перед bootstrap61.js (с 294 за ними — только inflation294*.js)', order.slice(-5));
       check(['fixes27553.js', 'fixes27553-data.js', 'pets291.js', 'pets291-data.js', 'childhood289-data.js', 'director277-data.js', 'fixes27548.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(275\\.53|275\\.6\\d|29[4-9]|3\\d\\d|283\\.1)').test(INDEX_RAW)) /* 294: director277-data.js — ?v=294 */, '0. ?v=275.53 у новых и тронутых файлов (или новее — 294)');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27553.js') && list.includes('fixes27553-data.js') && !/\s/.test(assets), '0. offline-assets.json: оба файла, одна строка');
@@ -344,7 +348,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
       check(!r.error && r.plan && Number.isInteger(r.plan.n), 'Стык 7. беременность героини-подростка — план двойни 287', r.error || [r.plan, r.pregErr]);
       check(!r.error && /я решила переделать/.test(r.quoteHTML || '') && /решила/.test(r.quoteRow || '') && /я решил переделать/.test(r.quoteMan || ''), 'Старое. взрослая реплика черты у женщины — в женском роде, у мужчины прежняя', r.error || [r.quoteHTML, r.quoteRow]);
       check(!r.error && r.route?.section === 'admission58' && r.route.field === 'medicine' && r.route.level === 'bachelor', 'Старое. «Где получить диплом» — каталог программ с направлением и ступенью', r.error || r.route);
-      check(!r.error && r.offer && r.strain === 80 && r.cd >= 36 && r.cdDiv >= 36, 'Долгие 2. «Предложить ещё поговорить»: напряжение −20, следующий разговор — не раньше чем через 3 года', r.error || [r.offer, r.strain, r.cd, r.cdDiv]);
+      check(!r.error && r.offer && r.strain >= 70 && r.strain <= 90 /* 275.67: −20 × черты партнёра (trait2772 ×0,5…×1,5) — 78,5 у конфликтного */ && r.cd >= 36 && r.cdDiv >= 36, 'Долгие 2. «Предложить ещё поговорить»: напряжение −20, следующий разговор — не раньше чем через 3 года', r.error || [r.offer, r.strain, r.cd, r.cdDiv]);
       check(!r.error && r.moved === true && !!r.movedLog && /Луна теперь живёт у мамы — /.test(r.movedLog), 'Долгие 4. питомец отдан близкому — запись «Питомец переехал · …»', r.error || [r.moved, r.movedLog]);
       check(!r.error && r.lost === 'lost27553' && !!r.lostLog, 'Долгие 5. пропавшего питомца ищут не дольше года — запись «Поиски прекращены»', r.error || [r.lost, r.lostLog]);
       check(!r.error && r.itemsBefore >= 2 && r.pend[0] === false && r.pend[1] === true && r.pend[2] === true, 'Долгие 6. «Выбрать имя ребёнку» уходит через 3 месяца, младший и только что усыновлённый ждут', r.error || [r.itemsBefore, r.pend]);

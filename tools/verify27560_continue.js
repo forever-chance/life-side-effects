@@ -3,6 +3,7 @@
 // node tools/verify27560_continue.js; BASE=1 — без fixes27560.js (сценарии владелицы должны упасть).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -28,6 +29,7 @@ async function page(browser) {
     const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="fixes27560\.js[^"]*"><\/script>/, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -36,6 +38,7 @@ async function page(browser) {
   await pg.evaluate(() => {
     if (typeof plan287 === 'function') { const p287 = plan287; window.plan287 = function (b, task) { p287(b, task); if (b && b.multi287) b.multi287 = { ...b.multi287, n: 1, mz: [] }; }; }
     window.__born = (country, startAge = '18') => {
+      if (window.__detBirth) __detBirth(); /* 275.67 */
       try { localStorage.clear(); } catch (e) {}
       s = null; intro();
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
@@ -44,6 +47,7 @@ async function page(browser) {
       try { if (startupNotice180()) finishStartup180(false); if (tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
       if ($('#modal').open) closeModal();
       s.pending = [];
+      if (window.__detAfter) __detAfter(); /* 275.67 */
     };
     window.__months = n => {
       for (let i = 0; i < n && !s.dead; i++) {

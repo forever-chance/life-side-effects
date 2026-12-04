@@ -282,7 +282,8 @@ function decorateSpace27566(seen){
  const sp=space27566();
  if(sp.share<warn27566)return;
  const rows=spaceRows27566(sp,seen);
- const box=`<div class="space27566" role="note"><b>Место почти занято</b><p>${esc(spaceHead27566(sp))}</p><p class="space27566-sub">Что сколько занимает:</p>${spaceListHTML27566(rows)}</div>`;
+ // 275.67: одна строка, остальное — в свёрнутом «Что сколько занимает».
+ const box=`<div class="space27566" role="note"><b>Место почти занято</b>: около ${esc(mb27566(sp.total))} из ${esc(mb27566(sp.quota))}.<details class="space27566-more"><summary>Что сколько занимает</summary><p>${esc(spaceHead27566(sp))}</p>${spaceListHTML27566(rows)}</details></div>`;
  const p=dialog.querySelector(':scope > p');
  if(p)p.insertAdjacentHTML('afterend',box);
  // Размер у каждой жизни — в подписи карточки.
@@ -345,6 +346,7 @@ function style27566(){
  st.textContent=`.space27566{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;font-size:14px;line-height:1.4}
 .space27566 p{margin:4px 0}
 .space27566 .space27566-sub{margin-top:8px;color:var(--muted);font-size:13px}
+.space27566 details{margin-top:4px}.space27566 summary{cursor:pointer;color:var(--muted);font-size:13px}
 .space27566-list{margin:4px 0 0;padding-left:18px;font-size:13px}
 .space27566-list li{margin:2px 0;overflow-wrap:anywhere}
 .size27566{white-space:nowrap}`;

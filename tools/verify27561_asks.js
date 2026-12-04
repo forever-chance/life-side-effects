@@ -3,6 +3,7 @@
 //   BASE=1 — index.html без fixes27561.js: проверки того, что делает сборка, падают.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -26,10 +27,12 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await det.beforeBirth(pg);
   await pg.evaluate(([seed, country, age, gender]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
@@ -71,6 +74,7 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
       }
     };
   }, [seed, country, age, gender]);
+  await det.afterBirth(pg);
   return { pg, ctx, errors };
 }
 
@@ -81,8 +85,8 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27561.js');
-      check(i > 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275(6[2-9]|[7-9]\d)|pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564)(-data)?\.js$/ /* 283.1: и pensions2831*.js; 296, 297, 298 */.test(f)) /* 275.61 при слиянии: за ним — только более поздние точечные (275.62) */, '0. fixes27561.js — последним перед bootstrap61.js (за ним — только более поздние fixes2756x)', order.slice(-5));
-      check(/fixes27561\.js\?v=275\.61/.test(INDEX_RAW) && /director277-data\.js\?v=(275\.6[1-9]|283\.1|29\d|3\d\d)/.test(INDEX_RAW) /* 283.1: или новее */, '0. index.html: ?v=275.61 у fixes27561 и director277-data');
+      check(i > 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275(6[2-9]|[7-9]\d)|pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|storage304)(-data)?\.js$/ /* 283.1: и pensions2831*.js; 296, 297, 298 */.test(f)) /* 275.61 при слиянии: за ним — только более поздние точечные (275.62) */, '0. fixes27561.js — последним перед bootstrap61.js (за ним — только более поздние fixes2756x)', order.slice(-5));
+      check(/fixes27561\.js\?v=275\.(61|6[7-9])/.test(INDEX_RAW) && /director277-data\.js\?v=(275\.6[1-9]|283\.1|29\d|3\d\d)/.test(INDEX_RAW) /* 283.1: или новее */, '0. index.html: ?v=275.61 у fixes27561 и director277-data');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27561.js') && !/\s/.test(assets), '0. offline-assets.json: файл есть, одна строка');
       const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
@@ -449,7 +453,7 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         && ['Порог · на 5 выше нынешних · 53', 'Порог · на 10 выше · 58', 'Порог · на 15 выше · 63'].every(x => r.p1.some(l => l.startsWith(x + ' ['))) && /^Порог · на 10 выше · 58 \[выбрано/.test(r.p1.find(l => /· 58 \[/.test(l)) || '')
         && chances.length === 3 && chances[0] > chances[1] && chances[1] > chances[2], '4. питомец: при 48 — по умолчанию 58, выбор 53 / 58 / 63, выше — труднее', r.p1);
       check(r.p2?.[0]?.startsWith('Согласиться с условием · оценки не ниже 63 [') && r.pr?.min === 63 && r.pr.due === 6 && /^Договорились: подтянуть оценки до 63/.test(r.note || ''), '4. выбрали +15: порог 63, проверка через полгода', [r.p2, r.pr, r.note]);
-      check(r.trace && (r.trace.plan?.ok ? r.trace.trace[4] >= 63 : r.trace.trace[4] > r.trace.g0), '4. ребёнок по уговору подтягивает оценки сам (план решён при согласии)', r.trace);
+      check(r.trace && (r.trace.plan?.ok ? r.trace.trace[4] >= 63 : r.trace.trace[4] < 63) /* 275.67: план «не подтянет» — к проверке ниже порога (planFix27561), а не обязательно выше начальных */, '4. ребёнок по уговору подтягивает оценки сам (план решён при согласии)', r.trace);
       check(r.low?.includes('Согласиться с условием · оценки не ниже 50') && r.low.includes('Порог · не ниже 50') && r.low.includes('Порог · на 15 выше · 55') && r.low.length === 3, '4. при 40 — не ниже 50 (+5 и +10 — один вариант), +15 — 55', r.low);
       check(r.high?.length === 1 && r.high[0] === 'Согласиться с условием · оценки не ниже 95', '4. при 93 — один порог 95, без выбора', r.high);
       /* 275.63: подсказка короче — «проверка в декабре 2025, шанс около N%» */ check(r.club?.some(l => /^Согласиться с условием · оценки не ниже 58 \[Сейчас 48\/100\. Подтянуть до 58: (первая проверка — .+шанс справиться — около|проверка в .+, шанс около) \d+%/.test(l)) && r.club.some(l => /^Порог · на 15 выше · 63 \[/.test(l)), '4. секция: тот же выбор порога и шанс', r.club);

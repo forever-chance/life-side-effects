@@ -9,6 +9,7 @@
 // 6. 24 месяца с сюрпризами и месяцами без NaN и ошибок.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -31,6 +32,7 @@ async function page(browser, { seed = 277, base = BASE, init = null } = {}) {
     if (rel === 'index.html' && base) body = Buffer.from(strip(body.toString('utf8')));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -39,8 +41,10 @@ async function page(browser, { seed = 277, base = BASE, init = null } = {}) {
 }
 async function born(pg, country = 'es', age = '18') {
   await pg.evaluate(([c, a]) => { for (const [k, v] of [['startAge', a], ['country', c]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, [country, age]);
+  await det.beforeBirth(pg);
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await det.afterBirth(pg);
   await helpers(pg);
 }
 async function helpers(pg) {
@@ -363,7 +367,7 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
       out.rateNew = rate(40, 0, 'a'); out.rateClose = rate(95, 8, 'm');
       return out;
     });
-    check(BASE ? false : ts.tastes.n >= 3 && ts.tastes.n <= 6 && ts.tastes.like >= 1 && ts.tastes.no >= 1 && ts.tastes.same && ts.tastes.rnd === 0, '10a. вкусы героя: 3–6, есть любимое и нелюбимое, заводятся один раз без случайных чисел', ts.tastes);
+    check(BASE ? false : ts.tastes.n >= 3 && ts.tastes.n <= 8 /* 275.67: с 292/275.53 к 3–6 своим вкусам — 1–2 музыкальных довеском */ && ts.tastes.like >= 1 && ts.tastes.no >= 1 && ts.tastes.same && ts.tastes.rnd === 0, '10a. вкусы героя: 3–6, есть любимое и нелюбимое, заводятся один раз без случайных чисел', ts.tastes);
     check(BASE ? false : /Любит: .+/.test(ts.line) && /Не выносит: .+/.test(ts.line) && ts.dossier, '10a. вкусы видны в «Досье»: «Любит: … · Не выносит: …»', { line: ts.line, dossier: ts.dossier });
     check(BASE ? false : ts.found && /Лук вы терпеть не можете|Только лук вы не любите|Лук — как раз то, что вы не выносите/.test(ts.win?.text || '') && ts.win.opts[2] === 'Сказать честно про лук', '10a. промах: в окне «Лук вы терпеть не можете…», кнопка «Сказать честно про лук»', ts.win);
     check(BASE ? false : ts.after && ts.after.aff === -1 && ts.after.str === 1 && ts.after.known?.includes('onion') && ts.after.mem.some(m => /не любите лук/.test(m)) && /запоминает/.test(ts.after.log || '') && ts.after.choice === 'E0057_C02', '10a. честный ответ: близость −1, напряжение как у «Промолчать», человек запоминает («не любите лук»)', ts.after);

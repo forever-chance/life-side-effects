@@ -48,6 +48,7 @@ if(typeof readLife==='function'){
  };
 }
 
-window.addEventListener('pagehide',flushSave264);
-window.addEventListener('beforeunload',flushSave264);
+// 275.67: через глобальное имя — обёртки flushSave264 из поздних файлов (save275.js, fixes27566.js) срабатывают и при уходе со страницы.
+window.addEventListener('pagehide',()=>flushSave264());
+window.addEventListener('beforeunload',()=>flushSave264());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave264();});

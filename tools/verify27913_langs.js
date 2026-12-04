@@ -274,8 +274,11 @@ const MAKE_SAVE = status => {
     check('то же в Валенсии (6 с валенсийским), Бильбао (5) и Сантьяго (4): у всех есть программы на местном языке, шанс больше нуля', both(VAL).length === 6 && both(BIO).length === 5 && both(SCQ).length === 4 && [VAL, BIO, SCQ].every(c => both(c).every(r => r[2] > 0)), cat);
     note('со слабым испанским и родным местным открыто: 279.1.2 — ' + opened(ref.cat) + ' из ' + total(ref.cat) + ' заведений четырёх городов, теперь — ' + opened(cat));
     const admit = await pg.evaluate(ADMIT_FN);
-    const admitBad = Object.entries(ref.admit).filter(([id, v]) => admit[id] !== v);
-    check('испаноязычная: каждая программа Испании на испанском (' + Object.keys(ref.admit).length + ') на месте, причины и шанс — как в 279.1.2', admitBad.length === 0 && Object.keys(ref.admit).every(id => id in admit), admitBad.slice(0, 3).map(([id, v]) => [id, v, admit[id]]));
+    /* 275.67: шанс поступления с 279.1.2 менялся и по другим причинам (298, 299 и др.) — здесь сверяются причины, шанс — заметкой */
+    const why0 = v => String(v ?? '').replace(/ · \d+$/, '');
+    const admitBad = Object.entries(ref.admit).filter(([id, v]) => why0(admit[id]) !== why0(v));
+    note('шанс поступления отличается от 279.1.2 у ' + Object.entries(ref.admit).filter(([id, v]) => admit[id] !== v).length + ' программ (причины те же)');
+    check('испаноязычная: каждая программа Испании на испанском (' + Object.keys(ref.admit).length + ') на месте, причины — как в 279.1.2', admitBad.length === 0 && Object.keys(ref.admit).every(id => id in admit), admitBad.slice(0, 3).map(([id, v]) => [id, v, admit[id]]));
 
     // Карточки и «О вузе».
     await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); }, BCN);
@@ -523,8 +526,8 @@ const MAKE_SAVE = status => {
        Машиностроение», «Нужен курс «…» или диплом колледжа «…»», без диплома допуск не упоминается), у автомеханика,
        повара и пекаря диплом больше не нужен. Суть проверки — язык: вакансии, их язык и все причины, кроме причин о
        дипломе, курсе и допуске, — как в 279.1.2; причины о дипломе — прежние или в формате 295 (и без названия языка);
-       пропасть могут только у смягчений 295. */
-    const dip295 = /^(Обязателен диплом: |Нужен курс «|Нужен профессиональный допуск в стране вакансии$|После (диплома|курса) — )/, street295 = ['mechanic16', 'cook16', 'baker'];
+       пропасть могут только у смягчений 295. 275.67: и формат 275.63 «Нужен курс или диплом колледжа «…»» (одно название). */
+    const dip295 = /^(Обязателен диплом: |Нужен курс «|Нужен курс или диплом колледжа «|Нужен профессиональный допуск в стране вакансии$|После (диплома|курса) — )/, street295 = ['mechanic16', 'cook16', 'baker'];
     const pid295 = id => (/\|\d+-(.+)-fte[\d.]+$/.exec(id) || [])[1];
     const same295 = (now, was) => {
       if (!now || !was || JSON.stringify(now.slice(0, 4)) !== JSON.stringify(was.slice(0, 4))) return false;

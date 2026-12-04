@@ -101,10 +101,13 @@ personSections42=function(p,...a){
   if(!pairs.length)return sections;
   const g=gOf27565(p),on=typeof traitsOn2772==='function'?traitsOn2772():true;
   const label=u=>u.ids.length===2?mixLabel27565(u.row,g):labelOf27565(u.ids[0],g);
-  for(const sec of sections)for(const row of sec.rows||[])if(row.label==='Характер')row.value=units.map(label).join(' · ');
+  let at=null;
+  for(const sec of sections)for(const row of sec.rows||[])if(row.label==='Характер'){row.value=units.map(label).join(' · ');at=at||{sec,row};}
   if(on){
-   const sec=sections.find(x=>x&&x.title==='Характерная реплика');
-   if(sec&&Array.isArray(sec.rows)){sec.rows.push(fact20(mixLines27565.row,pairs.map(u=>mixText27565(u.row)).join(' ')));}
+   // 275.67: «Сочетание черт» — сразу под строкой «Характер» (раньше — в «Характерной реплике», далеко от неё).
+   const mix=fact20(mixLines27565.row,pairs.map(u=>mixText27565(u.row)).join(' '));
+   if(at&&Array.isArray(at.sec.rows))at.sec.rows.splice(at.sec.rows.indexOf(at.row)+1,0,mix);
+   else{const sec=sections.find(x=>x&&x.title==='Характерная реплика');if(sec&&Array.isArray(sec.rows))sec.rows.push(mix);}
   }
  }catch(e){console.error(e);}
  return sections;

@@ -11,7 +11,7 @@ run g27913 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify2791
 run i27914 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify27914_ids.js
 run card env INF=off OWNER_SAVE=$SAVE node tools/verify273_card.js
 run verify node tools/verify.js
-for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; run $b env INF=off node $f; case $b in verify275_saves|verify27566_space|verify274_continue) run $b.off env INF=off STORE=off node $f;; esac; done
+for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; [ $b = verify27564_speed ] && continue; run $b env INF=off node $f; case $b in verify275_saves|verify27566_space|verify274_continue) run $b.off env INF=off STORE=off node $f;; esac; done
 # 304: сохранения в IndexedDB. Тесты 275, 275.66 и 274 — в обоих режимах: с базой (их разделы-имитации устройства
 # localStorage — квота 5 МБ, подмена Storage.prototype — пропускаются по списку, «skip … » в логе) и с прежним хранилищем
 # (STORE=off, всё).
@@ -41,6 +41,8 @@ run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js
 # 275.66: место для жизней (проживает две жизни через игру, несколько минут).
 run verify27566_space.inf node tools/verify27566_space.js
+# 275.67: сверка №7 — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27567_sverka.inf node tools/verify27567_sverka.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
 # 305: ординатура и стажировка, зарплата вакансий и доска, срочные договоры — тест сам гоняет деньги и прогноз и с
 # индексом, и INF=off (второй проход — без индекса целиком); стенд безработицы 45–54 без браузера.

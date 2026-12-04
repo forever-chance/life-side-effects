@@ -470,7 +470,7 @@ function noteItems27561(){
 }
 function noteMenu27561(id){
  const n=st27561r().notes.find(x=>x.id===id),p=n&&living(n.person);
- if(!n||!p||n.status!=='open')return toast('Это уже не актуально.');
+ if(!n||!p||n.status!=='open')return toast('Это уже не нужно.');
  const fee=elderFee27561(p);
  if(n.kind==='gap'){
   const label=typeof kinLabel2757==='function'?kinLabel2757(p):p.role,cap=String(label||'').charAt(0).toUpperCase()+String(label||'').slice(1),short=expenseAvailable231()<fee;

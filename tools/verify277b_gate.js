@@ -25,6 +25,7 @@
 //     прощание и поводы родни в «Ожидают ответа» не прячутся.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -49,6 +50,7 @@ async function page(browser, { seed = 2770, ctx = null } = {}) {
     if (rel === 'index.html' && BASE) body = Buffer.from(strip(body.toString('utf8')));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -57,8 +59,10 @@ async function page(browser, { seed = 2770, ctx = null } = {}) {
 }
 async function born(pg, country = 'es', age = '18') {
   await pg.evaluate(([c, a]) => { for (const [k, v] of [['startAge', a], ['country', c]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, [country, age]);
+  await det.beforeBirth(pg);
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  await det.afterBirth(pg);
   await helpers(pg);
 }
 async function helpers(pg) {
@@ -102,7 +106,9 @@ async function helpers(pg) {
       // Ответ без места: откладывается и приходит не позже чем через 2 месяца, даже без места.
       __room(0); const offer = { type: 'offer', job: { title: 'Тест', salary: 1000, tenure: 0 }, mark277: 'a' };
       out.ans0 = __month([() => s.pending.push(offer)], true).length; /* 303: окна самой жизни (герой 30 лет у родителей) — вне счёта */ out.ansHeld = __G().held.some(h => h.q === offer || h.q?.mark277 === 'a');
-      __G().w = 0; out.ans1 = __month([], true).length; __G().w = 0; const got = __month(); out.ans2 = got.some(q => q.mark277 === 'a'); out.ansSame = got.find(q => q.mark277 === 'a')?.job?.title === 'Тест';
+      __G().w = 0; const g1 = __month([], true); out.ans1 = g1.length; __G().w = 0; const got = __month();
+      /* 275.67: доставлен — пришёл в очередь в любом из двух месяцев (окна самой жизни второго месяца — не помеха) и больше не лежит в отложенных */
+      const dl = [...g1, ...got, ...s.pending].find(q => q.mark277 === 'a'); out.ans2 = !!dl && !__G().held.some(h => h.q?.mark277 === 'a'); out.ansSame = dl?.job?.title === 'Тест';
       // Важное без места: целиком в отложенные (те же поля), возвращается, когда место есть.
       __room(0); const rom = { type: 'zzImportant277', id: p.id, extra: { a: 1 } };
       out.imp0 = __month([() => s.pending.push(rom)], true).length;
