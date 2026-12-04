@@ -54,7 +54,7 @@ const state = pg => run(pg, () => ({ running: !!s.clock.running, ticks: s.clock.
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27548.js');
-      check(i >= 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275[56]\d|inflation294|prof295)(-data)?\.js$/ /* 295: и prof295*.js */.test(f)) /* 275.52: за ним — только точечные 2755x; 294 — и inflation294*.js */ && order.indexOf('fixes27547.js') < i, '0. fixes27548.js — последним перед bootstrap61.js (за ним только 2755x)', order.slice(-5));
+      check(i >= 0 && order.slice(i + 1, order.indexOf('bootstrap61.js')).every(f => /^(fixes275[56]\d|inflation294|prof295|pensions2831)(-data)?\.js$/ /* 283.1: и pensions2831*.js */ /* 295: и prof295*.js */.test(f)) /* 275.52: за ним — только точечные 2755x; 294 — и inflation294*.js */ && order.indexOf('fixes27547.js') < i, '0. fixes27548.js — последним перед bootstrap61.js (за ним только 2755x)', order.slice(-5));
       const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(assets.includes('fixes27548.js') && /'life-offline-(275\.(4[8-9]|[5-9]\d)|2[89]\d[.\da-z]*)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файл в offline-assets.json, кэш поднят');
       check(/fixes27548\.js\?v=275\.(4[89]|5\d)/ /* 275.53: пробел на сенсорном экране */.test(INDEX_RAW), '0. ?v=275.48');
