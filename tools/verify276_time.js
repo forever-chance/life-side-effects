@@ -46,6 +46,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 async function open(browser, viewport) {
   const ctx = await browser.newContext(viewport ? { viewport } : {});
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
+  await ctx.addInitScript(() => { window.__hours302Now = true; }); /* 302: здесь проверяется сама неделя и часы — смена часов сразу, как до просьб руководителю (hours302.js, хук только под webdriver) */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
