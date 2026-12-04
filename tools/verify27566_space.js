@@ -95,7 +95,8 @@ async function generate(browser) {
   await born('de'); await live(AGE2); await pg.evaluate(() => __die());
   const cont = await pg.evaluate(() => { const c = continueCandidates274().filter(c => !c.disabled); if (!c.length) return false; const ok = continueAs274(c[0].id); __close(); __flush(); return ok; });
   if (!cont) throw new Error('продолжение за близкого не вышло');
-  await pg.evaluate(() => { for (let i = 0; i < 20; i++) __H.run(1, .25); __close(); __flush(); });
+  /* 275.67: продолжение бывает за пожилого близкого — на эти 20 месяцев смерть выключена (бросок тот же), иначе «живой» жизни в снимке нет */
+  await pg.evaluate(() => { const dc = typeof deathChance258 === 'function' ? deathChance258 : null; if (dc) deathChance258 = () => 0; try { for (let i = 0; i < 20; i++) __H.run(1, .25); } finally { if (dc) deathChance258 = dc; } __close(); __flush(); });
   const snap = await pg.evaluate(() => __snap());
   if (errors.filter(e => !KNOWN_ERRORS.test(e)).length) console.log('ошибки при проживании:', errors.slice(0, 3));
   await ctx.close();

@@ -50,10 +50,12 @@ rollYear=function(...args){
  const parts=[t.business&&'своё дело',t.creative&&'гонорары',t.rent&&'сдача жилья'].filter(Boolean);
  const line=paid?` Налог ${Math.round(rate*100)}% с дохода (${parts.join(', ')})${t.arrears?' и прошлогодняя недоимка с пеней':''}: ${money(due)}.`
   :` Налог ${money(due)} заплатить не из чего — он перейдёт на следующий год с пеней 10%.`;
+ const hadArr266=!!t.arrears; /* 275.67 */
  t.arrears=paid?0:due;
  t.business=t.creative=t.rent=0;
  const entry=s.log.find(e=>e.title==='Итоги прожитого года'&&e.year===s.year);
- if(entry)entry.text+=line;else log('Налоги',line.trim(),'Деньги');
+ /* 275.67: в «Итогах года» деньги словами (правило 277a) — сумма до рубля только в отдельной записи «Налоги» */
+ if(entry)entry.text+=paid?` Налог ${Math.round(rate*100)}% с дохода (${parts.join(', ')})${hadArr266?' и прошлогодняя недоимка с пеней':''}: уплачен.`:' Налог за год заплатить не из чего — он перейдёт на следующий год с пеней 10%.';else log('Налоги',line.trim(),'Деньги');
  return out;
 };
 

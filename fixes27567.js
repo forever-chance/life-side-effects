@@ -332,8 +332,12 @@ advanceMonth=function(...args){
  resolvePending=function(...args){const out=rpBase27567.apply(this,args);resumeGone27567();return out;};
  toggleClock=function(...args){try{if(s?.clock)delete s.clock.gone27567;}catch(e){}return tcBase27567.apply(this,args);};
 }
+// 304: жизнь при открытии страницы открывается после загрузки скриптов (openLife304 → loadCharacter), и починки «при
+// загрузке файла» (`if(s){…}` в конце файлов) её не застают. engine05.js чистил очередь от недействительных событий
+// (cleanPending05) — теперь и при открытии жизни (verify277b «старое сохранение»).
 if(B27567.loadCharacter)loadCharacter=function(...args){
  const out=B27567.loadCharacter.apply(this,args);
+ try{if(s&&!s.dead&&typeof cleanPending05==='function'){if(typeof engineState05==='function')engineState05();cleanPending05();}}catch(e){console.error(e);}
  settle27567();
  return out;
 };
@@ -550,5 +554,22 @@ patchShow27567('billTermsMenu35',(opts,[id])=>{
    }
   }catch(e){console.error(e);}
   return showBase27567.call(this,title,text,opts,...rest);
+ };
+}
+
+// ======================= Веха 67 и «Другой ритм» (275.44) — запись дальше шестой =======================
+// fixes27544 сливает «Другой ритм» с вехой 67, только если запись среди шести последних; в год, когда одновременно
+// умирает родня (запись «Имущество после утраты» на каждого), она уходит дальше — и в «Истории» оставались обе.
+if(typeof queueMilestone166==='function'){
+ const qmBase27567=queueMilestone166;
+ queueMilestone166=function(age,title,body,...rest){
+  try{
+   if(age===67&&s&&!s.dead&&!s.milestones166?.[67]&&Array.isArray(s.log)){
+    const near=s.log.slice(0,6).some(e=>e&&e.title==='Другой ритм'&&e.age===s.age&&e.year===s.year);
+    const i=near?-1:s.log.slice(0,40).findIndex(e=>e&&e.title==='Другой ритм'&&e.age===s.age&&e.year===s.year);
+    if(i>=0){s.log.splice(i,1);body='Постоянная работа завершена. '+body+' Искать работу снова по-прежнему можно.';}
+   }
+  }catch(e){console.error(e);}
+  return qmBase27567.call(this,age,title,body,...rest);
  };
 }

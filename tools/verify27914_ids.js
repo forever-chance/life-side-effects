@@ -68,7 +68,8 @@ async function open(browser, { old = false, light = false } = {}) {
   return { pg, ctx, errors, logged, state };
 }
 const ready = pg => pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&typeof prog16==='function'");
-async function reload(o) { await o.pg.reload(); await ready(o.pg); await helpers(o.pg); }
+/* 275.67: с 304 запись в IndexedDB идёт следом — перед перезагрузкой дождаться её (иначе изредка открывалась прежняя версия: «живёт в другом городе») */
+async function reload(o) { await o.pg.evaluate(async () => { if (typeof store304 !== 'undefined' && store304.mode === 'idb' && typeof store304.idle === 'function') await store304.idle(); }); await o.pg.reload(); await ready(o.pg); await helpers(o.pg); }
 // Новая жизнь в 18 лет: страна cc, город рождения — city (город страны по умолчанию на время «Родиться»).
 async function born(o, cc, city, seed = 279140) {
   await o.pg.evaluate(cc => { if (typeof intro === 'function' && !document.getElementById('country')) intro(); for (const [k, v] of [['startAge', '18'], ['country', cc]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, cc);
