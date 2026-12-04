@@ -65,7 +65,10 @@ if(B27567.savingsApply27545)savingsApply27545=function(c,...rest){
  }catch(e){console.error(e);}
  return B27567.savingsApply27545.call(this,c,...rest);
 };
-// Друг просит в долг (stories.js): у кого самого есть эта сумма, тот не просит — просит другой друг без денег или никто.
+// Друг просит в долг (stories.js): у кого самого есть эта сумма, тот не просит — просит другой друг без денег; просить некому —
+// сначала приходит «Круг» (сюжеты идут по порядку loan, circle), потом заём ждёт друга без денег (раз в полгода, до 5 лет) и
+// закрывается как пропущенный (в completed, без записи).
+const loanWait27567=60;
 if(B27567.startLifeStory)startLifeStory=function(type,p,...rest){
  try{
   if(type==='loan'&&p&&s&&!s.stories?.active){
@@ -73,7 +76,16 @@ if(B27567.startLifeStory)startLifeStory=function(type,p,...rest){
    if(has(p)){
     const done=s.stories?.completed||[];
     const alt=s.people.find(q=>q!==p&&q.alive&&q.age>=18&&['Друг','Знакомство','Знакомый'].includes(q.role)&&!done.some(e=>e.id===q.id)&&!has(q));
-    if(!alt)return;
+    if(!alt){ /* просить некому: «Круг» не ждёт — идёт первым; после него заём закрывается пропущенным, без записи */
+     const n=s.stories;
+     if(n&&!done.some(e=>e.type==='circle'))return B27567.startLifeStory.call(this,'circle',p,...rest);
+     if(n&&!done.some(e=>e.type==='loan')){ /* ждём друга, которому правда не хватает: раз в полгода, до 5 лет */
+      const T=s.clock?.ticks||0;n.loanWait27567??=T;
+      if(T-n.loanWait27567>=loanWait27567){done.push({type:'loan',id:null,ending:'skip27567',year:s.year});delete n.loanWait27567;n.nextAt=T+10;}
+      else n.nextAt=T+6;
+     }
+     return;
+    }
     p=alt;
    }
   }
@@ -102,11 +114,12 @@ if(B27567.tastes27522q)tastes27522q=function(...a){
 // её не спрашивает, — на отрисовке. Теперь её заводят месяц (конец advanceMonth), открытие и начало жизни и продолжение 274
 // (settle27567); прежний путь «при первом обращении» остался для кликов (переезд к родителям и т. п.) — договорённость
 // возвращают и меняют по ссылке (agreements21, тесты), прозрачной подмены без записи у неё быть не может.
-// У ребёнка у родителей отрисовка (memo27564.render) договорённость не заводит: та же, без записи.
+// У ребёнка у родителей договорённость не заводится вовсе — ни отрисовкой, ни окнами: та же, без записи (месяц ребёнка
+// её не спрашивает, заводит её месяц после 18 лет).
 if(typeof parentLiving17==='function'){
  const plBase27567=parentLiving17;
  parentLiving17=function(...a){
-  if(!(s&&s.age<18&&s.family17&&typeof memo27564==='object'&&memo27564.render>0))return plBase27567.apply(this,a);
+  if(!(s&&s.age<18&&s.family17))return plBase27567.apply(this,a); /* после проверки: у ребёнка — ни на отрисовке, ни в окнах («Финансы», «Жильё») */
   const f=s.family17,had=Object.prototype.hasOwnProperty.call(f,'household'),before=f.household;
   const out=plBase27567.apply(this,a);
   if(f.household!==before){if(had)f.household=before;else delete f.household;}
@@ -200,11 +213,13 @@ if(B27567.household27514)household27514=function(...args){
  }finally{p.privateCash=keep;}
  return out;
 };
+let fcPocket67=null; /* B6: деньги взрослых ребёнка из месяца в месяц прогноза — {cash:{тик:{id:privateCash}}} */
 if(B27567.forecast27514)forecast27514=function(...args){
- const kh=fcHost67,ks=fcStudy67;
+ const kh=fcHost67,ks=fcStudy67,kp=fcPocket67;
  try{const p=hostOf27567();fcHost67=p?{p,cash:{[s.clock.ticks+1]:p.privateCash}}:null;}catch(e){fcHost67=null;}
  fcStudy67={};
- try{return B27567.forecast27514.apply(this,args);}finally{fcHost67=kh;fcStudy67=ks;}
+ fcPocket67=s&&s.age<18?{cash:{}}:null;
+ try{return B27567.forecast27514.apply(this,args);}finally{fcHost67=kh;fcStudy67=ks;fcPocket67=kp;}
 };
 
 // ======================= B3. Часы 302 в прогнозе =======================
@@ -234,11 +249,38 @@ if(B27567.at27514)at27514=function(k,fn,...rest){
 // ======================= B4, B6. monthlyBudget =======================
 // B6. Карманные деньги героя 6–17 (family231 monthlyFinance): min(деньги взрослых, cost × доля по достатку), раз в месяц.
 const pocket27567={low:.001,mid:.003,high:.006};
+// Месяц платит карманные после своего расчёта (familyBase231.monthlyFinance): у родителей уже прошёл их месяц
+// (familyMonthly17 с расходами на детей 301), у опекуна-родственника — пополнение кошелька family27. Поэтому сумма — по их
+// деньгам ПОСЛЕ месяца (`pocketAfter67`), а в прогнозе деньги переходят из месяца в месяц (`fcPocket67`), как fcPar27563.
+function pocketAdults67(){try{return typeof minorExpenseAdults137==='function'?minorExpenseAdults137():parents17();}catch(e){return [];}}
+function pocketCash67(p,t){
+ const m=fcPocket67?.cash?.[t];
+ return m&&Object.prototype.hasOwnProperty.call(m,p.id)?m[p.id]:fin27567(p.privateCash);
+}
+function pocketAfter67(p,cash,t){
+ if(!p?.alive)return 0;
+ if(typeof parents17==='function'&&parents17().includes(p)&&p.finance17){
+  if(s.family17?.lastMonth===t)return cash; /* их месяц уже прошёл на этом тике */
+  const keep=p.privateCash,run=()=>parentCredit27563(p,typeof preMonth301==='function'?preMonth301(p,cash,t):cash); /* как livingPay301 */
+  try{return typeof withKids301==='function'?withKids301(run,null,[]):run();}finally{p.privateCash=keep;}
+ }
+ return hostCredit27567(p,cash,t);
+}
 function pocket27567v(){
  if(!s||!s.clock||!(s.age>=6&&s.age<18))return 0;
- const f=s.family17;if(f&&f.pocketTick231===s.clock.ticks)return 0;
- const k=pocket27567[s.background]??pocket27567.mid;
- return Math.max(0,Math.min(typeof expenseAvailable231==='function'?expenseAvailable231():0,c().cost*k));
+ const f=s.family17,t=s.clock.ticks;if(f&&f.pocketTick231===t)return 0;
+ const k=pocket27567[s.background]??pocket27567.mid,cap=c().cost*k;
+ if(typeof parentCredit27563!=='function')return Math.max(0,Math.min(typeof expenseAvailable231==='function'?expenseAvailable231():0,cap));
+ const adults=pocketAdults67(),after={};let avail=0;
+ for(const p of adults){const v=pocketAfter67(p,pocketCash67(p,t),t);after[p.id]=v;avail+=Math.max(0,v)*(fxRate86(p.country)||1);}
+ const v=Math.max(0,Math.min(avail,cap));
+ const st=fcPocket67;
+ if(st&&!Object.prototype.hasOwnProperty.call(st.cash,t+1)){ /* следующий месяц прогноза: минус карманные — по порядку взрослых, как expenseParts23 */
+  let left=v;const nx={};
+  for(const p of adults){const fx=fxRate86(p.country)||1,a=Math.max(0,after[p.id])*fx,n=Math.min(left,a);left-=n;nx[p.id]=Math.max(0,after[p.id])-n/fx;if(typeof postMonth301==='function'&&parents17().includes(p))nx[p.id]=postMonth301(p,nx[p.id],t);}
+  st.cash[t+1]=nx;
+ }
+ return v;
 }
 if(B27567.lines27514)lines27514=function(...args){
  const L=B27567.lines27514.apply(this,args);
@@ -308,12 +350,25 @@ if(typeof holds27563==='function'){
   return out;
  };
 }
+// После проверки: ход возвращается, только если в «Ожидают ответа» нет других открытых пунктов, которые сами
+// останавливают время (вид из stopKinds277, decisionActive24, не отложен «×» — та же holdOne27563).
+function openStops27567(){
+ try{
+  if(typeof decisionItems24!=='function'||typeof stopKinds277!=='object')return false;
+  for(const i of decisionItems24()||[]){
+   const r=i?.ref;if(!r||!stopKinds277[r.kind])continue;
+   if(typeof holdOne27563==='function'?holdOne27563({kind:r.kind,id:r.id}):decisionActive24(r))return true;
+  }
+ }catch(e){console.error(e);}
+ return false;
+}
 function resumeGone27567(){
  try{
   const x=s?.clock;if(!x||typeof stops27563!=='function'||typeof resume27563!=='function')return;
   if(x.running||s.dead){delete x.gone27567;return;}
   if(!x.gone27567&&!stops27563().length)return;
   if(!free27567()||holds27563())return;
+  if(openStops27567())return; /* время держит другой открытый пункт, который сам останавливает время; ответят — ход вернётся */
   delete x.gone27567;delete x.stop27563;resume27563();
   if(typeof clockCarry!=='undefined')clockCarry=0;
   if(typeof clockStamp!=='undefined')clockStamp=Date.now();
@@ -337,6 +392,7 @@ advanceMonth=function(...args){
 // (cleanPending05) — теперь и при открытии жизни (verify277b «старое сохранение»).
 if(B27567.loadCharacter)loadCharacter=function(...args){
  const out=B27567.loadCharacter.apply(this,args);
+ try{if(s?.clock)delete s.clock.gone27567;}catch(e){} /* B5: отметка не переживает загрузку */
  try{if(s&&!s.dead&&typeof cleanPending05==='function'){if(typeof engineState05==='function')engineState05();cleanPending05();}}catch(e){console.error(e);}
  settle27567();
  return out;
@@ -346,6 +402,7 @@ if(B27567.start)start=function(...args){
  settle27567();
  return out;
 };
+try{if(s?.clock)delete s.clock.gone27567;}catch(e){} /* B5: жизнь, открытая saves.js раньше файла (режим 'ls') */
 settle27567(); // активную жизнь saves.js открывает раньше этого файла
 
 // ======================= B7. Деньги к 18 =======================
@@ -372,13 +429,28 @@ function gift18_27567(){
   const P=gift18Plan27567();let left=P.give;
   for(const x of P.parts){if(left<=0)break;const n=Math.min(left,x.free);x.p.privateCash=Math.max(0,fin27567(x.p.privateCash)-n/x.fx);left-=n;}
   const g=P.give-Math.max(0,left);
-  s.gift18_27567={want:Math.round(P.want),give:Math.round(g),step:P.step};
+  const care=s.family17?.care136,ad=P.parts.map(x=>x.p),one=ad.length===1?ad[0]:null;
+  const who=care?.kind==='residential'||!ad.length?'none':one&&!(typeof parents17==='function'&&parents17().length>1&&parents17().includes(one))?'one':'parents';
+  s.gift18_27567={want:Math.round(P.want),give:Math.round(g),step:P.step,who,pid:who==='one'?one.id:null};
   return g;
  }catch(e){console.error(e);return 0;}
 }
 // Текст записи «Совершеннолетие»: по тому, что семья смогла дать.
+// Кто давал — по факту: родители, один взрослый (мама, бабушка-опекун, приёмная мама — роль kinLabel2757, имя не склоняется),
+// никто (детский дом, взрослых нет).
 function gift18Text27567(g){
- const w=s.gift18_27567?.want||1;
+ const G=s.gift18_27567||{},w=G.want||1;
+ if(G.who==='none')return 'Отложить для вас было некому: начинаете с нуля.';
+ const p=G.who==='one'?living(G.pid)||s.people.find(q=>q.id===G.pid):null;
+ if(p){
+  const L=String((typeof kinLabel2757==='function'?kinLabel2757(p):'')||p.role||'').trim(),f=p.gender==='f';
+  if(L){
+   const cap=L[0].toUpperCase()+L.slice(1),gen=typeof kinGenitive2757==='function'?kinGenitive2757(L):(typeof roleGenitive268==='function'?roleGenitive268(p):'');
+   if(!(g>=1))return gen?`У ${gen} сейчас нет свободных денег: начинаете с нуля.`:'Свободных денег в семье сейчас нет: начинаете с нуля.';
+   if(g<w*.5)return `${cap} ${f?'смогла':'смог'} дать немного — сколько было свободно.`;
+   return `${cap} ${f?'помогла':'помог'} накопить на первые шаги.`;
+  }
+ }
  if(!(g>=1))return 'Родителям сейчас нечего отложить для вас: начинаете с нуля.';
  if(g<w*.5)return 'Родители смогли дать немного — сколько было свободно.';
  return null;
