@@ -21,7 +21,7 @@ for b in verify27514_budget verify27552_money verify2734_money verify27525_housi
 # 275.63: тесты 284–293 (написаны до 294 — сравнивают числа до индекса) — INF=off; 295 и 275.59–275.63 (после 294) —
 # с индексом, а тесты денег и ухода 275.61–275.63 — и с индексом, и INF=off.
 for b in verify284_health verify286_theatre verify2861_reviews verify287_twins verify288_districts verify289_childhood verify290_prof verify291_pets verify292_concerts verify293_offers; do run $b env INF=off node tools/$b.js; done
-for b in verify295_prof verify27559_trips verify27560_continue verify27561_asks verify27562_ivf verify27563_sverka; do run $b.inf node tools/$b.js; done
+for b in verify295_prof verify27559_trips verify27560_continue verify27561_asks verify27562_ivf verify27563_sverka verify296_goals; do run $b.inf node tools/$b.js; done
 # 283.1: пенсия работающим — и с индексом, и INF=off.
 run verify2831_pensions.inf node tools/verify2831_pensions.js
 run verify2831_pensions env INF=off node tools/verify2831_pensions.js

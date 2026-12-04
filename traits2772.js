@@ -1007,8 +1007,8 @@ function traitCandidates2772(out){
   const biz=typeof ownedEnterprises168==='function'&&ownedEnterprises168().length>0;
   if((mort||biz)&&s.cash<c().cost/4&&!why('finance32'))add('cautious','',1,()=>({text:tthText2772('cautious',t)}));
  }
- if(adult&&has('trait-03')&&typeof travel52==='function'&&t-Math.max(travel52().lastEnd??-1,st.since)>=12&&!(typeof travelActive52==='function'&&travelActive52())&&!why('travel52'))
-  add('adventure','',1,()=>({text:tthText2772('adventure',t),since:travel52().lastEnd??-1}));
+ if(adult&&has('trait-03')&&typeof travel52==='function'&&t-Math.max(typeof tripEnd2771==='function'?tripEnd2771():travel52().lastEnd??-1/* 296 */,st.since)>=12&&!(typeof travelActive52==='function'&&travelActive52())&&!why('travel52'))
+  add('adventure','',1,()=>({text:tthText2772('adventure',t),since:typeof tripEnd2771==='function'?tripEnd2771():travel52().lastEnd??-1/* 296 */}));
  if(adult&&has('trait-05')&&s.job&&(s.job.tenure||0)>=2&&(s.clock.fatigue||0)>=60&&!why('career'))
   add('impulse','',1,()=>({text:tthText2772('impulse',t),job:s.job.title}));
  if(s.age>=16&&has('trait-11')&&t-Math.max(st.out??t,st.since)>=2&&!why('people'))
@@ -1053,7 +1053,7 @@ still2771=function(cur,...args){
   if(['ambition','cautious','adventure','impulse','sociable','jealous','anxious','grudge','sentimental','curious','workaholic','hedonist','fickle'].includes(k)&&!traitsOn2772())return false;
   switch(k){
    case 'ambition':return !!s.job&&st.rank?.k===cur.rk;
-   case 'adventure':return !((travel52().lastEnd??-1)>cur.since||travelActive52());
+   case 'adventure':return !((typeof tripEnd2771==='function'?tripEnd2771():travel52().lastEnd??-1/* 296 */)>cur.since||travelActive52());
    case 'impulse':return !!s.job&&s.job.title===cur.job;
    case 'sociable':return (st.out??-99)===cur.out;
    case 'jealous':return !!p&&currentPartner()?.id===p.id;
