@@ -59,7 +59,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
   {
     const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const at = f => order.indexOf(f);
-    check(!BASE ? at('fixes27564.js') > at('fixes27563.js') && at('fixes27564.js') === at('bootstrap61.js') - 1 : true, '0. fixes27564.js — последним перед bootstrap61.js (видит все обёртки render, choose, show)');
+    check(!BASE ? at('fixes27564.js') > at('fixes27563.js') && at('fixes27564.js') < at('bootstrap61.js') : true, '0. fixes27564.js — после fixes27563.js, перед bootstrap61.js (обёртки render из файлов после него отложенная отрисовка видит: она идёт через глобальный render)');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes27564.js') && /life-offline-(30[2-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файл в списке, кэш поднят');
     check(/modal38\.js\?v=275\.64/.test(INDEX_RAW), '0. modal38.js?v=275.64');
@@ -149,6 +149,36 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
     await p2.ctx.close();
   }
 
+  // 1б. Обёртка render, подключённая после fixes27564.js, срабатывает и на сведённой отрисовке (последний кадр — через неё);
+  //     ошибка отложенной отрисовки перед окном очереди не мешает resolvePending.
+  {
+    const r = await pg.evaluate(has => {
+      if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false;
+      const rd = render; let calls = 0, mark = 0;
+      render = function (...a) { calls++; const out = rd.apply(this, a); const app = document.getElementById('app'); if (app) app.dataset.late27564 = String(++mark); return out; };
+      show('Замер', 'Окно.', [{ label: 'Вариант', fn: () => {} }]); choose(0);
+      const out = { calls, last: +document.getElementById('app').dataset.late27564, mark };
+      render = rd;
+      if (has) {
+        // Отложенная отрисовка бросает — resolvePending всё равно доходит до прежнего.
+        const rp = B27564.resolvePending; let reached = 0;
+        B27564.resolvePending = function (...a) { reached++; s.pending = []; return undefined; };
+        const oe = window.onerror; window.onerror = () => true;
+        render = function (...a) { if (click27564.flushing) throw new Error('проба 275.64'); return rd.apply(this, a); };
+        try { show('Замер', 'Окно.', [{ label: 'Вариант', fn: () => { s.pending = [{ type: 'probe27564' }]; } }]); choose(0); }
+        catch (e) { out.err = String(e.message); }
+        render = rd; B27564.resolvePending = rp; out.reached = reached;
+        setTimeout(() => { window.onerror = oe; }, 100);
+        if ($('#modal').open) closeModal(); s.pending = [];
+      }
+      return out;
+    }, has);
+    await new Promise(r => setTimeout(r, 200));
+    note(`поздняя обёртка render: вызовов ${r.calls}, последний кадр — её отметка ${r.last} из ${r.mark}; ошибка отложенной отрисовки — resolvePending дошёл ${r.reached ?? '—'} раз`);
+    check(r.calls >= 2 && r.last === r.mark, '1б. поздняя обёртка render срабатывает и на сведённой (последней) отрисовке', r);
+    check(has && r.reached >= 1 && !r.err, '1б. ошибка отложенной отрисовки не мешает resolvePending', r);
+  }
+
   // 2. Клик: настоящих отрисовок (capturePanels — одна на отрисовку) 2 вместо 4; время — против той же страницы без сведения.
   {
     const cdp = await pg.context().newCDPSession(pg);
@@ -173,8 +203,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
         render(); out.assignOn = n; n = 0; if (has) memo27564.off = true; render(); if (has) memo27564.off = false; out.assignOff = n; assignPortrait33 = a0; }
       // modal38: подпись кадра — по запросу, та же.
       show('Замер', 'Окно.', [{ label: 'Вариант', fn: () => {} }]);
-      const f = modalFrame38(), d = Object.getOwnPropertyDescriptor(f, 'signature');
-      out.lazy = !!d?.get; out.same = f.signature === modalSignature38();
+      const f = modalFrame38(); out.noSig = !('signature' in f);
       closeModal();
       return out;
     }, has);
@@ -182,7 +211,7 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
     check(has ? r.rendersOn === 2 && r.rendersOff === 4 : r.rendersOff === 2, '2. отрисовок на клик: 2 (было 4)', r);
     check(has && r.on <= r.off * 0.8, '2. клик не меньше чем на 20% быстрее, чем без сведения на той же странице', r);
     check(has && r.assignOn * 3 < r.assignOff, '2. ensurePortraits33: назначений портрета за отрисовку меньше в разы', { on: r.assignOn, off: r.assignOff });
-    check(r.lazy && r.same, '2. modal38: подпись кадра считается по запросу и та же', r);
+    check(r.noSig, '2. modal38: у кадра «назад» нет поля signature (JSON.stringify(s) на каждый клик)', r);
   }
 
   // 3. Клик настоящей кнопкой: время до следующего кадра — для отчёта.
@@ -206,14 +235,16 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
   }
 
   // 4. Прокрутка панелей после клика — та же, что была (со сведением и без), на широком экране и на телефоне.
-  let scrolled = 0;
+  //    Панелям даётся длина (хвост 3000 px через CSS — переживает отрисовку); на телефоне видна одна панель —
+  //    s.ui05.panel, поэтому каждую показываем по очереди. На каждом экране нужна хотя бы одна прокручиваемая панель.
+  await pg.addStyleTag({ content: '[data-panel]::after{content:"";display:block;height:3000px}' });
   for (const vp of [{ width: 1280, height: 700 }, { width: 400, height: 850 }]) {
     await pg.setViewportSize(vp);
     const r = await pg.evaluate(has => {
       if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false;
-      render();
-      const out = [];
+      const out = [], was = s.ui05.panel;
       for (const key of ['left', 'center', 'right']) {
+        s.ui05.panel = key; render();
         for (const off of [true, false]) {
           const el = document.querySelector('[data-panel="' + key + '"]');
           if (!el) continue;
@@ -227,13 +258,12 @@ async function page(browser, { seed = 27564, country = 'de', age = '18', gender 
           out.push({ key, off, want, got: now.scrollTop, fresh: now !== el });
         }
       }
+      s.ui05.panel = was; render();
       return out;
     }, has);
     note(vp.width + ': ' + r.map(x => `${x.key}${x.off ? '/без' : ''} ${x.want}→${x.got}`).join(', '));
-    scrolled += r.length;
-    check(r.every(x => Math.abs(x.got - x.want) <= 2 && x.fresh), `4. ${vp.width} px: прокрутка панели после клика сохранилась`, r);
+    check(r.length >= 2 && r.every(x => Math.abs(x.got - x.want) <= 2 && x.fresh), `4. ${vp.width} px: прокрутка панели после клика сохранилась (хотя бы одна прокручиваемая панель)`, r);
   }
-  check(scrolled >= 4, '4. прокручиваемые панели нашлись', scrolled);
 
   check(!errors.length, 'ошибок на странице нет', errors.slice(0, 5));
   await browser.close();

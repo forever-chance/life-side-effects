@@ -45,7 +45,7 @@ const memo27564={render:0,off:false,portraits:null};
 }
 
 const B27564={choose,render,resolvePending,show,restorePanels,capturePanels};
-const click27564={depth:0,token:0,post:false,passed:false,dirty:false,off:false,hold:false,due:false};
+const click27564={depth:0,token:0,post:false,passed:false,dirty:false,off:false,hold:false,due:false,flushing:false};
 
 restorePanels=function(...args){
  const c=click27564;
@@ -58,16 +58,21 @@ capturePanels=function(...args){
  return B27564.capturePanels.apply(this,args);
 };
 
-// Отложенную отрисовку — сейчас (перед окном очереди, новым окном и в конце клика).
+// Отложенную отрисовку — сейчас (перед окном очереди, новым окном и в конце клика). Через нынешний глобальный render
+// (с флагом, чтобы он не отложился снова): обёртки render из файлов после этого срабатывают и на сведённой отрисовке.
 function flushRender27564(){
- if(!click27564.dirty)return;
- click27564.dirty=false;
- B27564.render.call(window);
+ const c=click27564;
+ if(!c.dirty)return;
+ c.dirty=false;c.flushing=true;
+ try{render.call(window);}
+ finally{c.flushing=false;}
 }
+// Перед окном очереди и новым окном: ошибка отложенной отрисовки не должна оставить событие без окна.
+function flushSafe27564(){try{flushRender27564();}catch(e){setTimeout(()=>{throw e;});}}
 
 render=function(...args){
  const c=click27564;
- if(!c.off&&c.depth>0&&c.post&&s){
+ if(!c.off&&!c.flushing&&c.depth>0&&c.post&&s){
   if(!c.passed){c.passed=true;c.hold=true;try{return B27564.render.apply(this,args);}finally{c.hold=false;}}
   c.dirty=true;
   return;
@@ -95,10 +100,10 @@ choose=function(i,...rest){
 };
 
 if(typeof B27564.resolvePending==='function')resolvePending=function(...args){
- flushRender27564();
+ flushSafe27564();
  return B27564.resolvePending.apply(this,args);
 };
 show=function(...args){
- flushRender27564();
+ flushSafe27564();
  return B27564.show.apply(this,args);
 };
