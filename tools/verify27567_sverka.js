@@ -197,14 +197,19 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         const h1 = JSON.stringify(s.family17.household ?? null); draw(); const h2 = JSON.stringify(s.family17.household ?? null);
         // Вкусы: отрисовка их не заводит (чистая выборка), месяц — заводит те же.
         delete s.tastes27522; draw(); const list = tastes27522q(), t0 = s.tastes27522 ?? null; __monthSplit();
-        return { t0, list: list.length, h1, h2, month: { t: Array.isArray(s.tastes27522) && JSON.stringify(s.tastes27522) === JSON.stringify(list), h: !!s.family17.household } };
+        const month = { t: Array.isArray(s.tastes27522) && JSON.stringify(s.tastes27522) === JSON.stringify(list) };
+        // Взрослый у родителей: договорённость заводит месяц.
+        __family({ age: 22, inc: [.4, .3], sibs: [] }); for (const q of parents17()) q.privateCash = c().cost; s.family17.household = null; __monthSplit();
+        const h3 = JSON.stringify(s.family17.household ?? null); draw(); const h4 = JSON.stringify(s.family17.household ?? null);
+        return { t0, list: list.length, h1, h2, h3, h4, month };
       });
       if (process.env.DUMP) console.log('     A8: ' + JSON.stringify(r).slice(0, 600));
       if (r?.error) check(false, 'A8. сценарий', r);
       else {
         check(r.t0 === null && r.list > 0, 'A8. отрисовка и вкладки не заводят s.tastes27522', r);
-        check(r.h1 !== 'null' && r.h1 === r.h2, 'A8. договорённость о жилье у ребёнка заводит месяц, отрисовка её не трогает', r);
-        check(r.month.t && r.month.h, 'A8. месяц заводит вкусы — те же, что показывались', r.month);
+        check(r.h1 === 'null' && r.h2 === 'null', 'A8. у ребёнка у родителей отрисовка договорённость о жилье не заводит', r);
+        check(r.h3 !== 'null' && r.h3 === r.h4, 'A8. у взрослого у родителей договорённость заводит месяц, отрисовка её не трогает', r);
+        check(r.month.t, 'A8. месяц заводит вкусы — те же, что показывались', r.month);
       }
       check(!errors.length, 'A8. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();

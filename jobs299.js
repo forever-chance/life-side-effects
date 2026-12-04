@@ -305,7 +305,7 @@ function twinVacancy299(v,n,used=new Set()){
  let name=null;
  const field=typeof profession16==='function'?profession16(v.profession)?.field:null;
  // Организации той же сферы города (реестр 271); выбор — по зерну (h2752), без повторов в пачке.
- let list=[];try{const r=typeof orgRoster271==='function'?orgRoster271(v.country,v.city):null;if(r){list=(r.byField[field]||[]).map(e=>e.name);/* 275.67: без «любой сферы» — «Няня в семье» в «Торговом доме»; нет другой организации той же сферы — прежний работодатель */}}catch(e){}
+ let list=[];try{const r=typeof orgRoster271==='function'?orgRoster271(v.country,v.city):null;if(r){list=(r.byField[field]||[]).map(e=>e.name);/* 275.67: без «любой сферы» — «Няня в семье» в «Торговом доме»; в городе нет другой организации той же сферы — та же сфера в других городах страны (названия по типу 271), иначе прежний работодатель */if(list.filter(x=>x!==v.employer&&!used.has(x)).length<1&&typeof cities!=='undefined')for(const c of cities[v.country]||[]){if(c===v.city)continue;const r2=orgRoster271(v.country,c);for(const e of r2?.byField?.[field]||[])list.push(e.name);}}}catch(e){}
  const free=[...new Set(list)].filter(x=>x&&x!==v.employer&&!used.has(x));
  if(free.length)name=free[Math.floor(h299('twin|'+v.profession+'|'+s.clock.ticks+'|'+n)*free.length)%free.length];
  return {...v,id:v.id+'-t299-'+s.clock.ticks+'-'+n,employer:name||v.employer,employer271:!!name||v.employer271,source:v.source||'Опубликована работодателем',twin299:1};

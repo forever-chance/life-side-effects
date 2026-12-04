@@ -475,9 +475,11 @@ async function helpers(pg) {
     await helpers(pg);
     const b = await ev(pg, () => {
       const out = {};
+      /* 275.67: «уже показанные» — люди, которые были при открытии; новый знакомый за эти 4 месяца открывает черты со временем */
+      const was = new Set(s.people.map(p => p.id)), old = () => s.people.filter(p => was.has(p.id));
       for (let i = 0; i < 4; i++) __month();
-      out.st = !!s.traits2772; out.on = s.traits2772?.on; out.open = s.people.every(p => p.traitsOpen2772 === 1);
-      out.labels = s.people.every(p => characterLabels43(p).length === (p.character43?.ids || []).length);
+      out.st = !!s.traits2772; out.on = s.traits2772?.on; out.open = old().every(p => p.traitsOpen2772 === 1);
+      out.labels = old().every(p => characterLabels43(p).length === (p.character43?.ids || []).length);
       out.since = s.traits2772 ? s.clock.ticks - s.traits2772.since : null;
       return out;
     });

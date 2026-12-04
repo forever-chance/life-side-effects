@@ -83,19 +83,42 @@ if(B27567.startLifeStory)startLifeStory=function(type,p,...rest){
 
 // ======================= A8. Отрисовка не пишет в s =======================
 // Вкусы героя — чистая выборка tastesPure27553 (зерно жизни): без записи их видит отрисовка, записываются в месяце.
+// Один и тот же список на жизнь (в памяти страницы, по ссылке на s): повторный вызов отдаёт тот же массив, а месяц
+// записывает именно его.
+const tastesMemo27567=new WeakMap();
+function tastesPureMemo27567(){
+ if(!s||typeof tastesPure27553!=='function')return null;
+ const key=(s.visualSeed33||'x')+'|'+(s.birthCountry||s.country||''); /* зерно вкусов — то же, что у tastesPure27553 */
+ let m=tastesMemo27567.get(s);
+ if(!m||m.key!==key){m={key,list:tastesPure27553()};tastesMemo27567.set(s,m);}
+ return m.list;
+}
 if(B27567.tastes27522q)tastes27522q=function(...a){
  if(s&&Array.isArray(s.tastes27522))return s.tastes27522;
- if(typeof tastesPure27553==='function')return tastesPure27553();
- return B27567.tastes27522q.apply(this,a);
+ const l=tastesPureMemo27567();
+ return l||B27567.tastes27522q.apply(this,a);
 };
 // Договорённость о жилье у родителей (family17 parentLiving17) заводится при первом обращении: у ребёнка, которому месяц
 // её не спрашивает, — на отрисовке. Теперь её заводят месяц (конец advanceMonth), открытие и начало жизни и продолжение 274
 // (settle27567); прежний путь «при первом обращении» остался для кликов (переезд к родителям и т. п.) — договорённость
 // возвращают и меняют по ссылке (agreements21, тесты), прозрачной подмены без записи у неё быть не может.
+// У ребёнка у родителей отрисовка (memo27564.render) договорённость не заводит: та же, без записи.
+if(typeof parentLiving17==='function'){
+ const plBase27567=parentLiving17;
+ parentLiving17=function(...a){
+  if(!(s&&s.age<18&&s.family17&&typeof memo27564==='object'&&memo27564.render>0))return plBase27567.apply(this,a);
+  const f=s.family17,had=Object.prototype.hasOwnProperty.call(f,'household'),before=f.household;
+  const out=plBase27567.apply(this,a);
+  if(f.household!==before){if(had)f.household=before;else delete f.household;}
+  return out;
+ };
+}
 function settle27567(){
  if(!s||s.dead||!s.clock)return;
- try{if(!Array.isArray(s.tastes27522)&&typeof tastesPure27553==='function'){const l=tastesPure27553();if(l.length)s.tastes27522=l;}}catch(e){console.error(e);}
- try{if(s.housing?.mode==='parents'&&s.housing.active&&typeof parentLiving17==='function')parentLiving17();}catch(e){console.error(e);}
+ try{if(!Array.isArray(s.tastes27522)){const l=tastesPureMemo27567();if(l&&l.length)s.tastes27522=l;}}catch(e){console.error(e);}
+ // Взрослый у родителей: договорённость о доле заводит месяц. У ребёнка её не заводим вовсе (месяц её не спрашивает;
+ // заведённая заранее меняет ход детской жизни — verify2722_feed): на отрисовке — без записи (обёртка ниже).
+ try{if(s.age>=18&&s.housing?.mode==='parents'&&s.housing.active&&typeof parentLiving17==='function')parentLiving17();}catch(e){console.error(e);}
 }
 
 // ======================= A3, A4. Продолжение жизни =======================
