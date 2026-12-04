@@ -43,6 +43,8 @@ run verify27565_traits env INF=off node tools/verify27565_traits.js
 run verify27566_space.inf node tools/verify27566_space.js
 # 275.67: сверка №7 — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27567_sverka.inf node tools/verify27567_sverka.js
+# 275.68: бесшовный наследник — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27568_heir.inf node tools/verify27568_heir.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js

@@ -111,7 +111,7 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
       const html = INDEX_RAW, i66 = html.indexOf('fixes27566.js'), i67 = html.indexOf('fixes27567.js'), ib = html.indexOf('bootstrap61.js');
       check(i66 > 0 && i67 > i66 && ib > i67, 'порядок: fixes27566.js → fixes27567.js → bootstrap61.js');
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-      check(off.includes('fixes27567.js') && /life-offline-3\d\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: файл в offline-assets.json, кэш life-offline-304.1');
+      check(off.includes('fixes27567.js') && /life-offline-(304\.[1-9]\d*|30[5-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: файл в offline-assets.json, кэш life-offline-304.1 и новее' /* 275.68: 304.N */);
     }
 
     // ---------- A1, A5, A6, A7, A8, B8, B9 — одна страница ----------
