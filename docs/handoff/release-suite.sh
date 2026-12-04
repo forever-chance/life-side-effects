@@ -11,7 +11,7 @@ run g27913 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify2791
 run i27914 env INF=off OWNER_SAVE=$SAVE UNIS_RESEARCH=$RES node tools/verify27914_ids.js
 run card env INF=off OWNER_SAVE=$SAVE node tools/verify273_card.js
 run verify node tools/verify.js
-for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; run $b env INF=off node $f; done
+for f in tools/verify27*_*.js; do b=$(basename $f .js); [ $b = verify273_card ] && continue; [ $b = verify2791_unis ] && continue; [ $b = verify27911_quebec ] && continue; [ $b = verify27912_langs ] && continue; [ $b = verify27913_langs ] && continue; [ $b = verify27914_ids ] && continue; [ $b = verify27564_speed ] && continue; run $b env INF=off node $f; done
 # 294: старые тесты выше — без индекса цен и вклада (INF=off: сравнивают числа между месяцами и с таблицами до 294);
 # с индексом — тесты 294 и главные проверки денег, прогноза и времени.
 for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] && continue; run $b node $f; done

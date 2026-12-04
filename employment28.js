@@ -26,13 +26,13 @@ hoursMenu=function(){
    label:hours+' ч/нед. · '+money(job.salary*hours/current)+'/год',
    disabled:hours>limit,
    fn:()=>{
-     if(s.job!==job||hours>workLimit28(s.country))return toast('Текущий статус не позволяет выбрать эти часы.');
+     if(s.job!==job||hours>workLimit28(s.country))return toast('С вашими документами столько часов работать нельзя.');
      job.salary*=hours/(s.workHours||full);
      s.workHours=job.hours28=hours;
      job.fraction28=hours/full;
      s.hoursJob=job.title;
    }
  }));
- show('Рабочая неделя',limit>0?'Оплата меняется пропорционально часам. Лимит текущего статуса — '+Math.floor(limit)+' ч/нед.':'Текущий статус не разрешает работу по этому графику.',choices);
+ show('Рабочая неделя',limit>0?'Оплата меняется пропорционально часам. Лимит текущего статуса — '+Math.floor(limit)+' ч/нед.':'С вашими документами работать по этому графику нельзя.',choices);
 };
 function workFraction28(){return s.job?Math.min(1,(s.workHours??40)/(s.job.fullHours28||40)):0;}

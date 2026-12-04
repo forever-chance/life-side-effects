@@ -379,3 +379,153 @@ if(B27567.acceptJob16)acceptJob16=function(...args){
  };
  try{return B27567.acceptJob16.apply(this,args);}finally{show=old;}
 };
+
+// ======================= C2. Первая запись: «Решение закрыто…» у информационных записей =======================
+// Запись с пунктом «Ожидают ответа», который только сообщал (веха, «Понятно»), после прочтения писала «Решение закрыто
+// или срок ответа истёк.» — решать там было нечего.
+if(typeof eventButtons23==='function'){
+ const ebBase27567=eventButtons23;
+ eventButtons23=function(e,...rest){
+  try{
+   const ref=e?.decision24||e?.offer23;
+   if(ref&&!decisionActive24(ref)){
+    const q=decisionRecord24(ref);
+    if(q&&(q.status==='read'||ref.kind==='life61'&&typeof info27530!=='undefined'&&info27530.has(q.type)))return '';
+   }
+  }catch(err){}
+  return ebBase27567.call(this,e,...rest);
+ };
+}
+
+// ======================= C3. «Финансы» ребёнка =======================
+// «Приходит — пособие» при подработке; строка «Подработка» повторяла пометку «Приходит»; ребёнку видны взрослые кнопки.
+function minorIn27567(){
+ try{return (at27514(1,lines27514).inc||[]).filter(l=>l.v>=.5);}catch(e){return [];}
+}
+if(typeof financeBuild2734==='function'){
+ const fbBase27567=financeBuild2734;
+ financeBuild2734=function(ctx,...rest){
+  const card=fbBase27567.call(this,ctx,...rest);
+  try{
+   if(card&&s&&s.age<18&&Array.isArray(card.rows)){
+    const inc=minorIn27567(),gig=card.rows.find(r=>r.label==='Подработка'),r1=card.rows.find(r=>r.label==='Приходит');
+    const names=inc.map(l=>l.id==='gig298'?'подработка':String(l.label).toLowerCase()).filter((x,i,a)=>a.indexOf(x)===i);
+    if(r1)r1.note=gig&&names.length===1&&names[0]==='подработка'?'':names.join(' · ');
+    for(const m of card.more||[])if(m&&typeof m.text==='string')m.text=m.text.replace(/^Приходит — [^.]*\./,'Приходит — '+(names.length?names.join(', '):'постоянных поступлений нет')+'.');
+   }
+  }catch(e){console.error(e);}
+  return card;
+ };
+}
+// Взрослые действия «Финансов» (кредиты, автоплатежи, лимиты, залог, кризис) до 18 лет не показываются.
+const adultFin27567=/^(Кредиты и прежние финансовые действия|Автоплатежи|Дополнительные лимиты|Возврат и удержания из залога|Кризис и возвращение)/;
+if(typeof financeMenu==='function'){
+ const fmBase27567=financeMenu;
+ financeMenu=function(...args){
+  if(!(s&&s.age<18))return fmBase27567.apply(this,args);
+  const old=show;
+  show=function(title,text,opts,...rest){show=old;if(Array.isArray(opts))opts=opts.filter(o=>!adultFin27567.test(String(o?.label||'')));return old.call(this,title,text,opts,...rest);};
+  try{return fmBase27567.apply(this,args);}finally{show=old;}
+ };
+}
+
+// ======================= C7. Часы 302: «Почему N%» и карточка просьбы =======================
+// Слагаемые «Почему» давали другой итог (каждое округлялось само): теперь округлённые слагаемые складываются в шанс на
+// карточке — разницу округления берёт самое большое слагаемое; если шанс упёрся в предел — так и сказано.
+if(typeof whyText302==='function'){
+ whyText302=function(o){
+  const cn=typeof inCountry27536==='function'?inCountry27536(o.cc):'в стране';
+  const n=x=>Math.round(x*100),total=n(o.p),raw=o.base+o.parts.reduce((m,x)=>m+x.d,0);
+  const free=Math.abs(clamp302(raw)-raw)<1e-9&&Math.abs(o.p-raw)<1e-9;
+  let base=n(o.base);const parts=o.parts.map(x=>({...x,n:n(x.d)}));
+  if(free){
+   const diff=total-(base+parts.reduce((m,x)=>m+x.n,0));
+   if(diff){const big=parts.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];if(big)big.n+=diff;else base+=diff;}
+  }
+  const sg=v=>(v>0?'+':'−')+Math.abs(v);
+  const list=a=>a.map(x=>x.label.charAt(0).toLowerCase()+x.label.slice(1)+' ('+sg(x.n)+')').join(', ');
+  const up=parts.filter(x=>x.n>0),dn=parts.filter(x=>x.n<0);
+  const out=['Как обычно '+cn+': '+base+'%.'];
+  if(up.length)out.push('Выше: '+list(up)+'.');
+  if(dn.length)out.push('Ниже: '+list(dn)+'.');
+  if(!free&&!o.notes.length)out.push(raw>o.p?'Выше '+total+'% шанс не бывает.':'Ниже '+total+'% шанс не опускается.');
+  for(const x of o.notes)out.push(x+'.');
+  out.push('Итого '+total+'%.');
+  return out.join(' ');
+ };
+}
+// Карточка «Попросить N ч/нед.»: месяц ответа и шанс — по одному разу (строки «Ответ» и «Шанс согласия»), без повтора в
+// тексте над карточкой и в подсказке кнопки.
+if(typeof askMenu302==='function'){
+ const amBase27567=askMenu302;
+ askMenu302=function(...args){
+  if(typeof nextCard273==='undefined')return amBase27567.apply(this,args);
+  const old=show;
+  show=function(title,text,opts,...rest){
+   show=old;
+   try{
+    const c=nextCard273;
+    if(c&&c.kind==='hoursAsk302'&&typeof c.build==='function'){
+     const b=c.build;c.build=(...a)=>{const r=b(...a);if(r&&typeof r.sub==='string')r.sub=r.sub.replace(/ Ответ [^;]*;/,'');return r;};
+     if(typeof text==='string')text=text.replace(/ Ответ [^;]*;/,'');
+     if(Array.isArray(opts)&&opts[0]&&!opts[0].disabled)opts=[{...opts[0],hint:''},...opts.slice(1)];
+    }
+   }catch(e){console.error(e);}
+   return old.call(this,title,text,opts,...rest);
+  };
+  try{return amBase27567.apply(this,args);}finally{show=old;}
+ };
+}
+
+// ======================= C8. Серые кнопки старых окон — с причиной =======================
+function patchShow27567(name,fix){
+ const base=window[name];if(typeof base!=='function')return;
+ window[name]=function(...args){
+  const old=show;
+  show=function(title,text,opts,...rest){show=old;try{if(Array.isArray(opts))opts=fix(opts,args,title)||opts;}catch(e){console.error(e);}return old.call(this,title,text,opts,...rest);};
+  try{return base.apply(this,args);}finally{show=old;}
+ };
+}
+const noMoney27567=()=>s.age<18?'У родителей сейчас не хватает денег':'На счёте не хватает денег';
+patchShow27567('incidentMenu56',(opts,[id])=>{
+ const q=incidents56().events.find(q=>q.id===id),active=q&&activeIncident56(q);
+ return opts.map(o=>o&&o.disabled&&!o.why&&/^(Организовать осмотр|Заменить телефон|Заменить колесо) · /.test(o.label)?{...o,why:active?noMoney27567():'Время на решение прошло'}:o);
+});
+patchShow27567('childHealthMenu55',(opts,[id])=>{
+ const q=childhood55().requests.find(q=>q.id===id),active=q&&childRequestActive55(q);
+ return opts.map(o=>o&&o.disabled&&!o.why&&/^Организовать осмотр/.test(o.label)?{...o,why:active?noMoney27567():'Время на решение прошло'}:o);
+});
+// «Направить 0 ₽ в счёт долга» — нечего направлять: кнопки нет.
+patchShow27567('repayMenu61',opts=>opts.map(o=>o&&o.disabled&&/^Направить .* в счёт долга$/.test(o.label)?{...o,hidden:true}:o));
+patchShow27567('housingPerson42',(opts,[id])=>{
+ const p=living(id),f=housingState42(),aid=(f.cooldowns['aid:'+id]??-1)>s.clock.ticks,stay=(f.cooldowns['stay:'+id]??-1)>s.clock.ticks;
+ const later='Недавно уже просили — можно вернуться к этому позже';
+ const why=o=>{
+  if(/^Попросить временно приютить/.test(o.label))return s.housing.occupant===id?'Вы и так живёте здесь':p&&p.country!==s.country?'Живёт в другой стране':p&&p.inner.trust<50?'Пока не настолько доверяете друг другу':stay?later:'';
+  if(/^Попросить (помочь со счётом|взаймы на оплату счёта)/.test(o.label))return aid?later:!helpTargets42().length?'Неоплаченных счетов нет':/взаймы/.test(o.label)?'Вы уже должны этому человеку':'';
+  return '';
+ };
+ return opts.map(o=>{if(!o||!o.disabled||o.why)return o;const w=why(o);return w?{...o,why:w}:o;});
+});
+patchShow27567('billTermsMenu35',(opts,[id])=>{
+ const d=s.debts.find(d=>d.id===id),p=d?.repayment35,q=d?.negotiation35;
+ const w=!d||d.balance<=0?'Счёт уже оплачен':p&&['active','review'].includes(p.status)?'График по этому счёту уже идёт':q&&q.status==='offered'?'Сначала ответьте на предложение кредитора':q&&s.clock.ticks<q.retryAt?'Снова поговорить с кредитором можно '+(typeof sinceMonth273==='function'?sinceMonth273(q.retryAt):'позже'):'';
+ return opts.map(o=>o&&o.disabled&&!o.why&&/^Попросить (12 платежей|3 месяца отсрочки)/.test(o.label)&&w?{...o,why:w}:o);
+});
+// Просьбы к родителю в «Деньгах семьи» (окно без имени функции) — по подписи.
+{
+ const showBase27567=show;
+ show=function(title,text,opts,...rest){
+  try{
+   if(Array.isArray(opts)&&opts.some(o=>o&&o.disabled&&!o.why&&/^Попросить оплатить (лечение|университет)$/.test(o.label))){
+    opts=opts.map(o=>{
+     if(!o||!o.disabled||o.why)return o;
+     if(o.label==='Попросить оплатить лечение')return {...o,why:!s.illness?'Сейчас лечить нечего':'Лечение уже оплачено'};
+     if(o.label==='Попросить оплатить университет')return {...o,why:'Сначала нужно место в вузе: предложение о зачислении'};
+     return o;
+    });
+   }
+  }catch(e){console.error(e);}
+  return showBase27567.call(this,title,text,opts,...rest);
+ };
+}

@@ -383,6 +383,72 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
       await ctx.close();
     }
 
+    // ---------- C. Находки третьего проверяющего: тексты, серые кнопки, экран ----------
+    {
+      const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+      check(!/Object\.values\(r\.byField\)\.flat\(\)/.test(src('jobs299.js')), 'C1. «похожая вакансия» 299 — только организации той же сферы, без «любой сферы»');
+      check(/дольше, зато \[самому\|самой\]/.test(src('parents303-data.js')), 'C4. hp-07 «дольше, зато [самому|самой]»');
+      const d298 = src('childhood298-data.js').split('\n');
+      check([88, 91, 104, 106, 160].every(n => !/\{R\}/.test(d298[n - 1] || '')), 'C5. 298: {R} посреди фразы → {r}');
+      check(!/' мес\.'/.test(src('jobs299.js').split('function marketText299')[1]?.slice(0, 400) || ''), 'C6. «работу обычно ищут N месяцев» — без «мес..»');
+      const t65 = src('fixes27565-data.js');
+      check(!/(ожидается|встречается|принимается|выдерживается|вводится|взвешивается|просчитывается)/.test(t65) && !/как у большинства/.test(t65), 'C7. сочетания черт 275.65 — без пассива и «как у большинства»');
+      check(/'Вас зовут на работу'/.test(src('offers297.js')) && !/Лимит вашего статуса|Текущий статус не разрешает/.test(src('hours302.js')) && !/'[^'\n]*в завал/.test(src('hours302-data.js')) && /О чём договориться/.test(src('agreements21.js')) && !/доступ к игре не блокируются/.test(src('incidents56.js')) && !/среднее для гибрида|×\s*базовой ставки|Нет бонуса за диплом/.test(src('trajectory-ui16.js') + src('readability20.js')), 'C7. тексты: «Вас зовут на работу», часы 302, «завал на работе», «О чём», без «доступ к игре», «×1.4 базовой ставки», «(среднее для гибрида)»');
+      const ta = src('tools/text_audit.py');
+      check(['ASK_NAME', 'ROLE_MID', 'HERO_GENDER', 'DOTS', 'MARK_OK', 'OFFICE'].every(k => ta.includes(k)), 'C11. text_audit: имя после «Позвонить…», {R} посреди фразы, род без разметки, «..», парность разметки, канцелярит');
+      const { pg, ctx, errors } = await page(browser, { country: 'nl', age: '0', gender: 'f', seed: 7110 });
+      const r = await ev(pg, () => {
+        const out = {};
+        // C2: первая запись новой жизни (веха, прочитана) — без «Решение закрыто…».
+        const e = s.log.find(x => x.decision24); if (e) { const q = decisionRecord24(e.decision24); if (q) q.status = 'read'; }
+        out.c2 = e ? eventButtons23(e) : 'нет записи';
+        // C3: «Финансы» ребёнка 14 лет с подработкой.
+        __family({ age: 14, inc: [.3, .3], sibs: [] }); for (const q of parents17()) q.privateCash = c().cost * .5; __monthSplit();
+        st298(); const k = gigOptions298().find(k => k !== 'dog'); startGig298(k, 1); __monthSplit(); __close();
+        financeMenu(); const m = $('#modal');
+        out.c3 = { text: m.innerText, buttons: [...m.querySelectorAll('button')].map(b => b.textContent.trim()) }; __close();
+        // C7: «Почему N%» — слагаемые дают итог.
+        s.age = 30; s.job = generateJob(); s.job.salary = Math.round(c().wage); s.workHours = 40; company18(); st302();
+        const sums = [];
+        for (const h of [20, 24, 30, 32, 36]) {
+          const o = odds302('hours', h); const t = whyText302(o);
+          const base = +(/: (\d+)%\./.exec(t) || [])[1], parts = [...t.matchAll(/\(([+−])(\d+)\)/g)].map(x => (x[1] === '+' ? 1 : -1) * +x[2]), total = +(/Итого (\d+)%/.exec(t) || [])[1];
+          sums.push({ h, t, ok: Math.round(o.p * 100) === total && (base + parts.reduce((a, b) => a + b, 0) === total || o.notes.length > 0 || /шанс не (бывает|опускается)/.test(t)) });
+        }
+        out.c7 = sums;
+        // C7: карточка «Попросить 20 ч/нед.» — месяц ответа и шанс по одному разу.
+        askMenu302(20); const am = $('#modal'); out.c7card = { text: am.innerText, n: (am.innerText.match(/шанс/gi) || []).length }; __close();
+        // C8: серые кнопки — с причиной.
+        const ev56 = { id: 'inc-t67', kind: 'phone', title: 'Телефон пропал', text: 'Телефона нет.', fee: c().cost * 50, country: s.country, status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 2 };
+        incidents56().events.push(ev56); s.cash = 0;
+        let shown = null; const sh = show; show = (t, x, o) => { shown = o; };
+        try { incidentMenu56('inc-t67'); } finally { show = sh; }
+        out.c8phone = (shown || []).filter(o => /^Заменить телефон/.test(o.label)).map(o => ({ d: !!o.disabled, why: o.why || '' }));
+        incidents56().events = incidents56().events.filter(q => q !== ev56);
+        shown = null; show = (t, x, o) => { shown = o; };
+        const L61 = liveNotice61, S61 = safeRepayment61; liveNotice61 = () => true; safeRepayment61 = () => 0;
+        try { const q = { id: 'life61-t67', type: 'bills', status: 'offered', created: s.clock.ticks, expires: null, title: 'Т', note: 'Т' }; life61().notices.push(q); repayMenu61(q.id); life61().notices = life61().notices.filter(x => x !== q); } catch (e) { shown = 'ERR ' + e.message; } finally { show = sh; liveNotice61 = L61; safeRepayment61 = S61; }
+        out.c8bills = Array.isArray(shown) ? shown.filter(o => /в счёт долга/.test(o.label)).map(o => ({ hidden: !!o.hidden, d: !!o.disabled })) : shown;
+        s.illness = null;
+        show('Тест', '', [{ label: 'Попросить оплатить лечение', disabled: true, fn: () => {} }]);
+        out.c8med = [...$('#modal').querySelectorAll('button')].map(b => b.textContent.trim()).find(x => /Попросить оплатить лечение/.test(x)) || ''; __close();
+        return out;
+      });
+      if (r?.error) check(false, 'C. сценарий', r);
+      else {
+        check(r.c2 === '', 'C2. прочитанная веха в первой записи — без «Решение закрыто или срок ответа истёк.»', r.c2);
+        check(!/Кредиты и прежние|Автоплатежи|Дополнительные лимиты/.test(r.c3.buttons.join('|')), 'C3. «Финансы» ребёнка — без кредитов, автоплатежей и лимитов', r.c3.buttons);
+        check(!/пособие/.test(r.c3.text.split('Уходит')[0]) && (r.c3.text.match(/выгул|бутылки|макулатур|снег|газон|листовки/gi) || []).length <= 2, 'C3. «Приходит» у ребёнка — не «пособие», подработка не повторяется', r.c3.text.slice(0, 400));
+        check(r.c7.every(x => x.ok), 'C7. «Почему N%»: округлённые слагаемые дают итог', r.c7.filter(x => !x.ok));
+        check(r.c7card.n <= 3, 'C7. карточка «Попросить 20 ч/нед.»: шанс не повторяется в тексте и на кнопке', r.c7card);
+        check(r.c8phone.length && r.c8phone.every(x => x.d && x.why), 'C8. «Заменить телефон · N» серая — с причиной', r.c8phone);
+        check(Array.isArray(r.c8bills) && r.c8bills.length && r.c8bills.every(x => !x.d || x.hidden), 'C8. «Направить 0 ₽ в счёт долга» не показывается', r.c8bills);
+        check(/Сейчас лечить нечего/.test(r.c8med), 'C8. «Попросить оплатить лечение» серая — с причиной', r.c8med);
+      }
+      check(!errors.length, 'C. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
     // ---------- B7. Деньги к 18 — из денег родителей ----------
     {
       const res = {};

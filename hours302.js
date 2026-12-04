@@ -161,7 +161,7 @@ function why302(kind,h){
  if(kind==='hours'){
   if(h===cur302())return 'Сейчас столько';
   const limit=typeof workLimit28==='function'?workLimit28(s.country):80;
-  if(h>limit)return limit>0?'Лимит вашего статуса — '+Math.floor(limit)+' ч/нед.':'Текущий статус не разрешает работу';
+  if(h>limit)return limit>0?'С вашими документами можно работать не больше '+Math.floor(limit)+' ч/нед.':'С вашими документами работать нельзя'; /* 275.67: по-человечески */
  }
  return '';
 }
@@ -346,7 +346,7 @@ function begin302(){
 }
 function takeLeave302(n){
  const z=rd302(),o=z?.offer,j=s?.job;
- if(!o||!j||o.co!==co302(j)||s.clock.ticks>o.expires)return toast('Это уже не актуально.');
+ if(!o||!j||o.co!==co302(j)||s.clock.ticks>o.expires)return toast('Предложение уже не в силе.'); /* 275.67 */
  if(s.age<18||decreeAt302(s.clock.ticks))return toast(s.age<18?'До 18 лет отпуска за свой счёт нет.':'Во время декрета отпуск за свой счёт не нужен.');
  n=Math.max(1,Math.min(3,n|0));
  const from=s.clock.ticks+1;

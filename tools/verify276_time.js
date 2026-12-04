@@ -35,6 +35,7 @@
 // OWNER_SAVE=путь — сохранение владелицы (по умолчанию owner-save.json рядом с рабочей копией, если есть).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -56,6 +57,7 @@ async function open(browser, viewport) {
     const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="time276\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -99,8 +101,10 @@ async function life(pg, country = 'nl') {
     if (!document.querySelector('#country')) intro();
     for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }
   }, country);
+  await det.beforeBirth(pg);
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
+  await det.afterBirth(pg);
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     T.clean(); s.age = 30; s.cash = 1e7; s.skill = 60; s.illness = null; s.health = 85; s.clock.fatigue = 15;

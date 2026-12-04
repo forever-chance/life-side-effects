@@ -5,6 +5,7 @@
 //   текстов остаются и проходят и так).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1';
@@ -27,10 +28,12 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await det.beforeBirth(pg);
   await pg.evaluate(([seed, country, age, gender]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
@@ -69,6 +72,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
     };
     window.__count = fn => { const R = Math.random; let n = 0; Math.random = () => { n++; return R(); }; try { fn(); } finally { Math.random = R; } return n; };
   }, [seed, country, age, gender]);
+  await det.afterBirth(pg);
   return { pg, ctx, errors };
 }
 
@@ -344,7 +348,7 @@ async function page(browser, { seed = 27553, country = 'de', age = '18', gender 
       check(!r.error && r.plan && Number.isInteger(r.plan.n), 'Стык 7. беременность героини-подростка — план двойни 287', r.error || [r.plan, r.pregErr]);
       check(!r.error && /я решила переделать/.test(r.quoteHTML || '') && /решила/.test(r.quoteRow || '') && /я решил переделать/.test(r.quoteMan || ''), 'Старое. взрослая реплика черты у женщины — в женском роде, у мужчины прежняя', r.error || [r.quoteHTML, r.quoteRow]);
       check(!r.error && r.route?.section === 'admission58' && r.route.field === 'medicine' && r.route.level === 'bachelor', 'Старое. «Где получить диплом» — каталог программ с направлением и ступенью', r.error || r.route);
-      check(!r.error && r.offer && r.strain === 80 && r.cd >= 36 && r.cdDiv >= 36, 'Долгие 2. «Предложить ещё поговорить»: напряжение −20, следующий разговор — не раньше чем через 3 года', r.error || [r.offer, r.strain, r.cd, r.cdDiv]);
+      check(!r.error && r.offer && r.strain >= 70 && r.strain <= 90 /* 275.67: −20 × черты партнёра (trait2772 ×0,5…×1,5) — 78,5 у конфликтного */ && r.cd >= 36 && r.cdDiv >= 36, 'Долгие 2. «Предложить ещё поговорить»: напряжение −20, следующий разговор — не раньше чем через 3 года', r.error || [r.offer, r.strain, r.cd, r.cdDiv]);
       check(!r.error && r.moved === true && !!r.movedLog && /Луна теперь живёт у мамы — /.test(r.movedLog), 'Долгие 4. питомец отдан близкому — запись «Питомец переехал · …»', r.error || [r.moved, r.movedLog]);
       check(!r.error && r.lost === 'lost27553' && !!r.lostLog, 'Долгие 5. пропавшего питомца ищут не дольше года — запись «Поиски прекращены»', r.error || [r.lost, r.lostLog]);
       check(!r.error && r.itemsBefore >= 2 && r.pend[0] === false && r.pend[1] === true && r.pend[2] === true, 'Долгие 6. «Выбрать имя ребёнку» уходит через 3 месяца, младший и только что усыновлённый ждут', r.error || [r.itemsBefore, r.pend]);

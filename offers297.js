@@ -277,7 +277,7 @@ inboundOffer=function(){
  const e=jobEligibility16(v);if(e.why.length)return;
  x.jobApplications.push({id:id16('inbound'),vacancy:v,status:'interview',probability:e.probability,interviewRoll:Math.random(),expires:s.clock.ticks+6});
  const i=v.inbound297,now=s.job&&Number.isFinite(curMonth297())?' Сейчас — '+money(curMonth297())+'/мес.':'';
- log('Редкий входящий контакт',jobTitle270(v.title)+(v.employer?' · '+v.employer:'')+': '+lowerFirst297(v.source)+'. Предлагают '+money(localAmount16(v.salary,v.country)/12)+'/мес.'+now+(i.reason?' '+i.reason+'.':''),'Работа',true);
+ log('Вас зовут на работу',/* 275.67: вместо «Редкий входящий контакт» */jobTitle270(v.title)+(v.employer?' · '+v.employer:'')+': '+lowerFirst297(v.source)+'. Предлагают '+money(localAmount16(v.salary,v.country)/12)+'/мес.'+now+(i.reason?' '+i.reason+'.':''),'Работа',true);
 };
 function lowerFirst297(t){t=String(t||'');return /^[А-ЯЁ][а-яё]/.test(t)?t.charAt(0).toLocaleLowerCase('ru')+t.slice(1):t;}
 
@@ -298,7 +298,8 @@ if(offers297Base.vacancyBuild273)vacancyBuild273=function(v,a,ctx){
   if(s.job&&stage!=='employed'){
    add.push({label:'Сейчас вы получаете',value:curText297()});
    const got=rows.find(r=>r.label==='Получите'),m=localAmount16(v.salary,v.country)/12,d=pct297(m,curMonth297());
-   if(got)got.note=d===0?'столько же, сколько сейчас':(d>0?'+'+d+'% к нынешней':'на '+Math.abs(d)+'% меньше нынешней')+((i?.reason||i?.kind==='field')&&d<0?' · '+shortWhy297(i):'');
+   const sw=(i?.reason||i?.kind==='field')&&d<0?shortWhy297(i):''; /* 275.67: без висящего « · », когда причины нет */
+   if(got)got.note=(d===0?'столько же, сколько сейчас':(d>0?'+'+d+'% к нынешней':'на '+Math.abs(d)+'% меньше нынешней'))+(sw?' · '+sw:'');
   }
   if(v.source)add.push({label:'Откуда',value:v.source});
   if(i?.kind==='up')add.push({label:'Должность',value:'ступенью выше нынешней · '+rankName27524(i.rank,{professionId:v.profession})});
@@ -370,7 +371,7 @@ decisionItems24=function(...args){
    if(it?.ref?.kind!=='job'||!isInbound297(it.q))continue;
    const v=it.q.vacancy,i=v.inbound297;
    let t='предлагают сами';
-   if(s.job&&Number.isFinite(curMonth297())){const d=pct297(localAmount16(v.salary,v.country)/12,curMonth297());t+=' · '+signed297(d)+((i?.reason||i?.kind==='field')&&d<0?' · '+shortWhy297(i):'');}
+   if(s.job&&Number.isFinite(curMonth297())){const d=pct297(localAmount16(v.salary,v.country)/12,curMonth297());const sw=(i?.reason||i?.kind==='field')&&d<0?shortWhy297(i):'';t+=' · '+signed297(d)+(sw?' · '+sw:'');}
    it.note=(it.note?it.note+' · ':'')+t;
   }
  }catch(e){console.error(e);}

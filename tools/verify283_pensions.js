@@ -10,6 +10,7 @@
 // • Продолжение жизни; 24 месяца без NaN; случайные числа игры не тратятся; экран «Пенсия и пособия», телефон.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.67: общая заготовка детерминизма (таймеры, Date.now, performance.now, pulse)
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const BASE = process.env.BASE === '1';
@@ -40,11 +41,13 @@ async function page(browser, { country = 'de', seed = +(process.env.SEED || 283)
     if (BASE && rel === 'index.html') body = Buffer.from(body.toString('utf8').replace(/<script src="pensions283(-data)?\.js[^"]*"><\/script>/g, ''));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(c => { for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, country);
+  await det.beforeBirth(pg);
   await pg.evaluate(seed => { Math.random = seeded269(seed); [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click(); }, seed);
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => {
@@ -57,6 +60,7 @@ async function page(browser, { country = 'de', seed = +(process.env.SEED || 283)
   });
   await pg.evaluate(helpers);
   await pg.evaluate(seed => { for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); } window.setInterval = () => 0; window.__seed = seed; }, seed);
+  await det.afterBirth(pg);
   return { pg, ctx, errors };
 }
 
@@ -444,6 +448,8 @@ function helpers() {
     const r = await pg.evaluate(async () => {
       if (!__has()) return null;
       const rand = Math.random, out = {}, wait = () => new Promise(r => setTimeout(r, 30));
+      /* 275.67: смертность героя на время раздела выключена (бросок тот же, смерти нет) — 66-летний владелец дела иногда умирал до пенсии */
+      const dc0 = typeof deathChance258 === 'function' ? deathChance258 : null; if (dc0) deathChance258 = () => 0;
       try {
         Math.random = (r0 => () => .5 + .49 * r0())(rand);
         // «Уволиться без нового места» (game.js work()): пособия нет.
@@ -461,7 +467,7 @@ function helpers() {
         startEnterprise152('services', 'Салон', 'hair'); s.pending = []; __close();
         for (let k = 0; k < 4; k++) { __month(); s.pending = []; }
         out.bizOld = { ret: !!s.pension283.ret, pension: ben283().pension, log: __logs(20).find(x => /^Пенсия назначена/.test(x)) || '' };
-      } finally { Math.random = rand; }
+      } finally { Math.random = rand; if (dc0) deathChance258 = dc0; }
       // Продолжение жизни за жену 70 лет без стажа: по правилам 283 (не прежние 0,38).
       window.save = __save0; if (__flush0) window.flushSave264 = __flush0;
       const age = 72, shift = age - s.age;
