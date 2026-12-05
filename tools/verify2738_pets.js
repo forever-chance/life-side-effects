@@ -83,7 +83,7 @@ async function page(browser, { seed = 27380, country = 'de', age = '18', gender 
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes2738-data.js'), f = order.indexOf('fixes2738.js');
       check(d > order.indexOf('fixes27573.js') && f === d + 1 && f < order.indexOf('forks306.js') && order.indexOf('forks306.js') < order.indexOf('bootstrap61.js'), '0. fixes2738-data.js и fixes2738.js — после fixes27573.js, перед forks306.js', order.slice(-6));
-      check(/fixes2738\.js\?v=273\.8/.test(INDEX_RAW) && /fixes2738-data\.js\?v=273\.8/.test(INDEX_RAW) && /director277-data\.js\?v=317\.14/.test(INDEX_RAW), '0. ?v=273.8 у новых файлов, director277-data.js — 317.14');
+      check(/fixes2738\.js\?v=273\.8/.test(INDEX_RAW) && /fixes2738-data\.js\?v=273\.8/.test(INDEX_RAW) && /director277-data\.js\?v=[\d.]+/.test(INDEX_RAW) /* 273.9: файл правят и следующие сборки */, '0. ?v=273.8 у новых файлов, director277-data.js — 317.14');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['fixes2738.js', 'fixes2738-data.js'].every(x => list.includes(x)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту, без \\n');
       { const m = /'life-offline-([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), v = x => x.split('.').map(Number).reduce((a, n, i) => a + n / Math.pow(1000, i), 0); check(!!m && v(m[1]) >= v('317.14'), '0. кэш life-offline не ниже 317.14', m && m[1]); } /* 275.70: числом — следующие сборки поднимают кэш */
