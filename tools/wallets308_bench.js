@@ -101,7 +101,9 @@ async function life(pg, cc, bg, seed) {
         cont = { ok, rel: pick.label, age: pick.age, had: +(had / (cost0 / 12)).toFixed(1), heroEstate, cash: +(s.cash / (c().cost / 12)).toFixed(1), eur: Math.round(s.cash / (fxRate86(s.country) || 1)), sav: s.savings27545 || null, heir: s.heir27567 || null };
       }
     } catch (e) { W.err = W.err || String(e.message || e).slice(0, 200); }
-    return { snaps: W.snaps, nan: W.nan, err: W.err, cases, props, cont };
+    const kinBorn = s.people.filter(p => p.birth49 && Array.isArray(p.birth49.parents) && !p.birth49.parents.includes('player') && p.bio27 && (p.bio27.born || 0) > 0).length;
+    const loans = (s.people || []).reduce((n, p) => n + (p.debts58 || []).filter(d => d.pay308).length, 0);
+    return { snaps: W.snaps, nan: W.nan, err: W.err, cases, props, cont, kinBorn, loans };
   });
 }
 
@@ -128,6 +130,7 @@ function summary(out) {
   console.log('Сюжет «друг просит в долг» (исходы на жизнь): ' + JSON.stringify(loans) + ' из ' + lives + ' жизней');
   const cs = out.flatMap(r => r.cases || []).map(q => q.cash);
   console.log('Наследство родни (деньги при смерти, мес. расходов): медиана ' + pct(cs, .5) + ' · 90% ' + pct(cs, .9) + ' · максимум ' + (cs.length ? Math.round(Math.max(...cs)) : '—') + ' (' + cs.length + ') · домов у людей в estates58 на конец (среднее) ' + (out.reduce((n, r) => n + (r.props || 0), 0) / (out.length || 1)).toFixed(1));
+  console.log('Детей у родни за жизнь (birthKin27, среднее) ' + (out.reduce((n, r) => n + (r.kinBorn || 0), 0) / (out.length || 1)).toFixed(1) + ' · ипотек родни 308 (среднее) ' + (out.reduce((n, r) => n + (r.loans || 0), 0) / (out.length || 1)).toFixed(1));
   for (const r of out) if (r.cont) console.log('  продолжение: ' + r.cc + ' ' + r.cont.rel + ' ' + r.cont.age + ' лет · было ' + r.cont.had + ' мес. · наследство героя ' + r.cont.heroEstate + ' мес. · стало ' + r.cont.cash + ' мес. (' + r.cont.eur + ' в валюте страны/курс)' + (r.cont.heir ? ' · срезано ' + JSON.stringify(r.cont.heir) : ''));
   console.log('NaN ' + out.reduce((n, r) => n + (r.nan || 0), 0) + ' · ошибки ' + [...new Set(out.map(r => r.err).filter(Boolean))].slice(0, 5).join(' | '));
 }

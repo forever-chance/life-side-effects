@@ -57,6 +57,7 @@ function shock308(p,t,I){
 function spend308(p,cash,I,need,more=0){
  if(!on308()||!p)return 0;
  cash=fin308(cash);I=Math.max(0,fin308(I));need=Math.max(0,fin308(need));more=Math.max(0,fin308(more));
+ need-=oldCut308(p,need);
  const K=wallets308Cfg,t=fin308(s?.clock?.ticks),pay=loanPay308(p,t),N=need+more+pay;
  const r=N>0?I/N:(I>0?9:0);
  const after0=Math.max(0,cash+I-need);
@@ -64,7 +65,7 @@ function spend308(p,cash,I,need,more=0){
  let out=Math.min(pay,Math.max(0,after0-more));
  // 1. Сверх нужд — тратится всё, что не откладывается.
  const surplus=I-N;
- if(surplus>0)out+=Math.max(0,surplus-saveShare308(p,r)*I);
+ if(surplus>0)out+=Math.max(0,surplus-saveShare308(p,r)*I)*(heroParent308(p)?1-K.parentKeep:1);
  let c1=after0-out;
  // 2. Сверх подушки — крупные траты (и миграция старого сохранения — быстрее).
  const cap=pillow308(p,r,N||I||1);
@@ -109,9 +110,12 @@ function buyLoan308(p){
  ageNote58(p,'Приобрели квартиру в '+city+': первый взнос из накоплений, остальное — в ипотеку на '+H.years+' лет.');
  return true;
 }
-// Новый остаток: прежняя формула (не ниже нуля) минус траты сверх обязательного.
+// С 67 лет нужды ниже на retireCut (прежняя формула вычитала одинаковые 0,65 расходов всю жизнь).
+function oldCut308(p,need){return on308()&&fin308(p?.age)>=wallets308Cfg.retireAge?Math.max(0,fin308(need))*wallets308Cfg.retireCut:0;}
+function heroParent308(p){try{return typeof parents17==='function'&&parents17().includes(p);}catch(e){return false;}}
+// Новый остаток: прежняя формула (не ниже нуля, с 67 лет — с меньшими нуждами) минус траты сверх обязательного.
 function wallet308(p,cash,I,need,more=0){
- const base=Math.max(0,fin308(cash)+fin308(I)-fin308(need));
+ const base=Math.max(0,fin308(cash)+fin308(I)-fin308(need)+oldCut308(p,need));
  try{return Math.max(0,base-spend308(p,cash,I,need,more));}catch(e){console.error(e);return base;}
 }
 // Родня с детьми: что спишет family301 после пополнения кошелька (на одном тике — один расчёт).
