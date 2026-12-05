@@ -512,6 +512,15 @@ function lowMenu310(back=null){
 }
 function fieldName310(f){const n=fields16[f]?.name||f;return typeof yoText269==='function'?yoText269(n):n;
 }
+function parentPays310(p,fee){try{return typeof parents17==='function'&&parents17().some(q=>q.id===p.id)&&typeof parentAvailable17==='function'&&parentAvailable17(p)>=fee;}catch(e){return false;}}
+// Основание жить кончится, а продлить не по чему: нет семьи в стране (родитель уехал, умер или доверие ниже 50), нет
+// работы для рабочего разрешения, заявка не подана.
+function noBasis310(o){
+ if(!o||o.citizen||!o.expSoon||o.pending)return false;
+ if(familyAnchors310(o.cc).length)return false;
+ if(typeof currentWorkSource45==='function'&&currentWorkSource45(o.cc))return false;
+ return true;
+}
 // Срок для ПМЖ и гражданства — по прежним функциям только если их состояние уже заведено (settlementQuote124 и
 // naturalizationQuote45 заводят его сами — отрисовка писать не должна).
 function citReady310(){return !!(s.family17&&s.family17.citizenship231&&s.family17.citizenship231.country===s.country&&typeof citizenshipRules231!=='undefined'&&citizenshipRules231[s.country]);}
@@ -520,14 +529,19 @@ function citReady310(){return !!(s.family17&&s.family17.citizenship231&&s.family
 function emigrSteps310(ui=false){
  const o=emigrState310();if(!o)return [];
  const x=path16(),cc=o.cc,out=[],fee=c().cost*.004,poor=expenseAvailable231()<fee;
+ // Семейное разрешение по родителю оплачивает он сам, если у него есть деньги (relocation68: applyPermit16) — тогда
+ // нехватка ваших денег шаг не закрывает.
  const again=()=>emigrMenu310();
  // Право и основание
  if(!o.citizen&&(!o.right||!o.reside||o.expSoon)){
   for(const p of familyAnchors310(cc)){
    if(typeof permitCovered128==='function'&&permitCovered128('family',cc))break;
-   const why=ui&&typeof permitWhy2756==='function'?permitWhy2756('family',p.id):poor?'Не хватает '+money(fee):'';
+   const pays=parentPays310(p,fee);
+   let why=ui&&typeof permitWhy2756==='function'?permitWhy2756('family',p.id):poor?'Не хватает '+money(fee):'';
+   if(pays&&/^Не хватает/.test(why))why='';
+   if(/^Не хватает/.test(why))why+=' на оформление — помочь может семья';
    const act=()=>applyPermit16('family',p.id,cc);
-   out.push({key:'family',text:'Семейное основание · '+p.name,label:'Семейное разрешение · '+p.name,hint:money(fee)+' · 3 мес.',disabled:!!why,why,act,fn:()=>{if(!act())toast(why||'Подать не получилось.');save();again();}});
+   out.push({key:'family',text:'Семейное основание · '+p.name,label:'Семейное разрешение · '+p.name,hint:(pays&&poor?'оформление оплатит '+(typeof kinLabel2757==='function'?lower273(kinLabel2757(p)):'родитель')+' · ':money(fee)+' · ')+'3 мес.',noMoney:/^Не хватает/.test(why),disabled:!!why,why,act,fn:()=>{if(!act())toast(why||'Подать не получилось.');save();again();}});
    break;
   }
   for(const a of (x.jobApplications||[]).filter(a=>a.status==='accepted'&&a.vacancy&&a.vacancy.country===cc)){
@@ -590,7 +604,8 @@ function emigrMenu310(){
  else if(o.expSoon){
   // «Продлить можно заранее» — только если есть по чему: семья здесь или работа (рабочее разрешение — в «Документах»).
   const basis=has('family')?null:o.pending?'заявка рассматривается':typeof currentWorkSource45==='function'&&currentWorkSource45(o.cc)?T310('expireWork'):T310('expireNone');
-  need.push({word310:'срок разрешения',text:T310('expire',{U:untilMonth273(o.end.until-1)}),...(has('family')?fx('family'):{when:basis})});
+  const fam=steps.find(q=>q.key==='family');
+  need.push({word310:'срок разрешения',text:noBasis310(o)?T310('expireNoBasis',{U:untilMonth273(o.end.until-1)}):T310('expire',{U:untilMonth273(o.end.until-1)}),...(has('family')?(fam&&fam.noMoney&&typeof familyFinance17==='function'?{when:fam.why,fix:{label:'Деньги семьи',hint:'попросить помочь с оформлением',fn:familyFinance17}}:fx('family')):{when:basis})});
  }
  if(o.lv<o.need){
   const C=courses310(o.loc,o.need),live=steps.find(q=>q.key==='langLive');
@@ -647,8 +662,12 @@ function busy310(){
 function item310(){
  const o=emigrState310();if(!o)return null;
  const ret=typeof retired283==='function'&&retired283();
- if(o.expSoon&&!o.pending&&familyAnchors310(o.cc).length&&!(typeof permitCovered128==='function'&&permitCovered128('family',o.cc)))
-  return {ref:{kind:'emigr310',id:'permit'},q:{expires:o.end.until},title:emigr310T.titlePermit,note:untilMonth273(o.end.until-1)+' · продлить можно сейчас',expires:o.end.until};
+ if(o.expSoon&&!o.pending&&familyAnchors310(o.cc).length&&!(typeof permitCovered128==='function'&&permitCovered128('family',o.cc))){
+  const st=emigrSteps310().find(q=>q.key==='family');
+  return {ref:{kind:'emigr310',id:'permit'},q:{expires:o.end.until},title:emigr310T.titlePermit,note:untilMonth273(o.end.until-1)+' · '+(st&&st.noMoney?lower273(st.why):'продлить можно сейчас'),expires:o.end.until};
+ }
+ // Продлить не по чему — сказать заранее, за полгода.
+ if(noBasis310(o))return {ref:{kind:'emigr310',id:'permit'},q:{expires:o.end.until},title:emigr310T.titleNoBasis,note:untilMonth273(o.end.until-1)+' · '+emigr310T.expireNone,expires:o.end.until};
  if(s.job||o.study||ret||s.age>=67||busy310())return null;
  const at=arrived310();if(at!==null&&s.clock.ticks-at<emigr310Cfg.item.idle)return null;
  const steps=emigrSteps310().filter(q=>q.fn&&q.label&&!q.disabled&&q.key!=='low');

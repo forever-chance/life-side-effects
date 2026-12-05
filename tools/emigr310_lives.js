@@ -134,7 +134,14 @@ async function life(browser, i, off) {
         prof: j && j.professionId || null, study: !!x.study, below, top, lvl: Math.floor((x.languages || {})[lang] || 0), lang,
         right, reside, citizen, search: !!x.search, foreign, recog: x.recog310 ? Object.keys(x.recog310).length : 0,
         recogNeed: (() => { try { const o = typeof emigrState310 === 'function' && emigrState310(); return !!(o && (o.recog.length || o.reg.length)); } catch (e) { return false; } })(),
-        moved: D.moved || null, block: D.block && D.block[s.age] || null, steps: D.steps || {}, bad };
+        moved: D.moved || null, block: D.block && D.block[s.age] || null, steps: D.steps || {}, bad,
+        // 310: разбор возвращений — основание, деньги, срок разрешения, шаг продления.
+        dx: (() => { try { if (typeof emigrState310 !== 'function') return null; const o = emigrState310(); if (!o) return null;
+          const par = (typeof parents17 === 'function' ? parents17() : []).map(p => [p.alive ? 1 : 0, p.country, Math.round(p.inner?.trust ?? -1)]);
+          const fam = emigrSteps310().find(q => q.key === 'family'); const fee = c().cost * .004;
+          return { anch: familyAnchors310(o.cc).length, par, cash: Math.round(expenseAvailable231() / fee * 10) / 10, left: o.end && o.end.until !== null ? o.end.until - s.clock.ticks : null,
+            reside: o.reside, fam: fam ? (fam.disabled ? 'x:' + fam.why : 'ok') : null, item: decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310').map(i => i.ref.id + ':' + i.title).join('|') };
+        } catch (e) { return 'err ' + e.message; } })() };
     });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }

@@ -286,6 +286,41 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       }
       await ctx.close();
     }
+    // ---------- 5б. Продление семейного разрешения: деньги и основание ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3105 });
+      const r = await ev(pg, () => {
+        const out = {}; __grow(33); const p = __abroad('nl'); const x = path16();
+        const permit = x.permits.find(q => q.basis === 'family'); permit.expires = s.clock.ticks + 4;
+        const fee = c().cost * .004;
+        // А. Своих денег нет, у родителя есть — шаг доступен, оформление оплачивает родитель.
+        s.cash = 0; p.privateCash = c().cost * 2;
+        const st = emigrSteps310().find(q => q.key === 'family');
+        out.a = { has: !!st, disabled: st && st.disabled, hint: st && st.hint, pays: parentAvailable17(p) >= fee };
+        const pc0 = p.privateCash, n0 = x.permitApplications.length;
+        out.a.acted = st ? st.act() : null; out.a.app = x.permitApplications.length - n0; out.a.parentPaid = pc0 - p.privateCash;
+        x.permitApplications = x.permitApplications.filter(q => q.status !== 'submitted'); s.clock.tasks = s.clock.tasks.filter(q => q.kind !== 'pathPermit');
+        // Б. Денег нет ни у кого — серая строка с причиной, пункт «Ожидают ответа» говорит о деньгах заранее.
+        p.privateCash = 0; const avail = parentAvailable17(p);
+        const st2 = emigrSteps310().find(q => q.key === 'family');
+        out.b = { avail, fee, disabled: st2 && st2.disabled, why: st2 && st2.why, item: decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310' && i.ref.id === 'permit').map(i => i.title + ' · ' + i.note) };
+        // В. Основания нет (доверие родителя ниже 50) — за полгода: «Основание жить в стране кончится … — продлить не по чему».
+        p.inner.trust = 30;
+        out.c = { item: decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310' && i.ref.id === 'permit').map(i => i.title + ' · ' + i.note) };
+        emigrMenu310(); out.c.modal = ($('#modal').innerText || '').replace(/\s+/g, ' '); closeModal();
+        return out;
+      });
+      if (r.error) check(false, '5б. сценарий', r);
+      else {
+        check(r.a.has && r.a.pays && !r.a.disabled && /оплатит/.test(r.a.hint) && r.a.acted === true && r.a.app === 1 && r.a.parentPaid > 0, '5б. своих денег нет, у родителя есть — продление доступно, оформление платит родитель', r.a);
+        const nobody = r.b.avail < r.b.fee;
+        if (nobody) check(r.b.disabled && /^Не хватает .* — помочь может семья$/.test(r.b.why) && r.b.item.length === 1 && /не хватает/.test(r.b.item[0]), '5б. денег нет ни у кого — серая строка с причиной и пункт заранее', r.b);
+        else check(!r.b.disabled, '5б. у родителя есть доход — шаг доступен', r.b);
+        check(r.c.item.length === 1 && /^Основание жить в стране кончится · до конца .* · продлить не по чему/.test(r.c.item[0]) && /Основание жить в стране кончится до конца .* — продлить не по чему/.test(r.c.modal), '5б. основания нет — сказано за полгода: «продлить не по чему»', r.c);
+        check(!errors.length, '5б. без ошибок', errors.slice(0, 3));
+      }
+      await ctx.close();
+    }
     // ---------- 6. Практика языка, дети ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'ru' });
