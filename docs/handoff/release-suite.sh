@@ -71,6 +71,15 @@ run verify27564_speed node tools/verify27564_speed.js
 run verify306_forks.inf node tools/verify306_forks.js
 run verify306_forks env INF=off LONG=0 node tools/verify306_forks.js
 run verify306_forks.store env STORE=off LONG=0 node tools/verify306_forks.js
+# 310: эмиграция — признание диплома, места без языка, практика, «что мешает» — с индексом и INF=off.
+run verify310_emigr.inf node tools/verify310_emigr.js
+run verify310_emigr env INF=off node tools/verify310_emigr.js
+# 314: своя цель «накопить сумму» — и с индексом, и INF=off.
+run verify314_goal.inf node tools/verify314_goal.js
+run verify314_goal env INF=off node tools/verify314_goal.js
+# 315: травма, которая закрывает карьеру — с индексом (с жизнями танцора до 60) и INF=off.
+run verify315_injury.inf node tools/verify315_injury.js
+run verify315_injury env INF=off LIVES=0 node tools/verify315_injury.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

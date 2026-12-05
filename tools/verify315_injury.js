@@ -182,11 +182,11 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       return out;
     });
     ck(() => !r3.no && /Перелом/.test(r3.w.text) && r3.w.open, '3. окно открывается, текст — о травме', r3);
-    const L3 = (r3.w?.labels || []).map(b => b.l);
+    const L3 = (r3?.w?.labels || []).map(b => b.l);
     ck(() => ['Вернуться после восстановления', 'Стать педагогом', 'Сменить профессию', 'Решить после восстановления'].every(l => L3.includes(l)), '3. кнопки: вернуться, стать педагогом, сменить профессию, решить после восстановления', L3);
     ck(() => r3.chance, '3. карточка: «Шанс вернуться N%»');
     ck(() => r3.before && r3.after && r3.before !== r3.after && r3.still, '3. «Направление · …» меняется, окно остаётся', r3);
-    ck(() => !/[{}]|undefined|NaN/.test(r3.w.text), '3. в тексте окна нет разметки, undefined, NaN', r3.w.text);
+    ck(() => !/[{}]|undefined|NaN/.test(r3.w.text), '3. в тексте окна нет разметки, undefined, NaN', r3.w?.text);
     if (DUMP) note('3. окно:\n' + r3.w?.text);
 
     // ---------- 4. «Вернуться»: вышло ----------
@@ -205,7 +205,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     });
     ck(() => r4.ok && r4.plan?.kind === 'return' && r4.plan.ok && r4.plan.due > r4.T, '4. «Вернуться после восстановления» — итог в конце восстановления, бросок поставлен', r4);
     ck(() => r4.job === 'dancer' && r4.logs.some(l => /^Снова на сцене/.test(l)) && r4.risk?.until > r4.T, '4. вышло: работа та же, запись «Снова на сцене», два года травмы чаще', r4);
-    ck(() => !r4.notes.some(n => /конец работы/.test(n)), '4. вышло: прогноз конца работы не показывает', r4.notes);
+    ck(() => !r4.notes.some(n => /конец работы/.test(n)), '4. вышло: прогноз конца работы не показывает', r4?.notes);
     ck(() => !r4.err && !r4.nan.length, '4. без ошибок и NaN', r4);
 
     // ---------- 4б. «Вернуться»: не вышло — прогноз = факт, конец работы, «что дальше» ----------
@@ -230,12 +230,12 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       } finally { Object.assign(injury315Cfg.ret, keep); thought277.auto.base = ab0; }
     });
     ck(() => r4b.plan && !r4b.plan.ok && r4b.plan.kind === 'return', '4б. бросок «не вышло» поставлен при выборе', r4b);
-    const dueK = r4b.plan ? r4b.plan.due - r4b.T : 0;
-    ck(() => r4b.notes[dueK - 1] && /конец работы/.test(r4b.notes[dueK - 1]), '4б. прогноз помечает месяц конца работы', { dueK, notes: r4b.notes });
-    ck(() => r4b.F && r4b.F.every((f, i) => Math.abs(f - r4b.fact[i]) <= 2), '4б. прогноз = факт на 6 месяцев (конец работы внутри)', { F: r4b.F, fact: r4b.fact, ends: r4b.ends });
-    ck(() => r4b.emp?.reason === 'injury315' && r4b.emp.type === 'redundancy' && r4b.ends[dueK - 1] === 0 && (dueK < 2 || r4b.ends[dueK - 2] === 1), '4б. работа кончается в месяц срока: запись в истории работ — не по своей воле', { emp: r4b.emp, ends: r4b.ends, dueK });
-    ck(() => r4b.logs.some(l => /^Сцена позади — /.test(l)) && r4b.search, '4б. запись «Сцена позади», поиск работы включился сам', { logs: r4b.logs, search: r4b.search });
-    ck(() => r4b.over && r4b.over[0].why === 'over' && r4b.over[0].sub === 'fail', '4б. приходит «что дальше» (окно без «Вернуться»)', r4b.over);
+    const dueK = r4b?.plan ? r4b.plan.due - r4b.T : 0;
+    ck(() => r4b.notes[dueK - 1] && /конец работы/.test(r4b.notes[dueK - 1]), '4б. прогноз помечает месяц конца работы', r4b);
+    ck(() => r4b.F && r4b.F.every((f, i) => Math.abs(f - r4b.fact[i]) <= 2), '4б. прогноз = факт на 6 месяцев (конец работы внутри)', r4b);
+    ck(() => r4b.emp?.reason === 'injury315' && r4b.emp.type === 'redundancy' && r4b.ends[dueK - 1] === 0 && (dueK < 2 || r4b.ends[dueK - 2] === 1), '4б. работа кончается в месяц срока: запись в истории работ — не по своей воле', r4b);
+    ck(() => r4b.logs.some(l => /^Сцена позади — /.test(l)) && r4b.search, '4б. запись «Сцена позади», поиск работы включился сам', r4b);
+    ck(() => r4b.over && r4b.over[0].why === 'over' && r4b.over[0].sub === 'fail', '4б. приходит «что дальше» (окно без «Вернуться»)', r4b?.over);
 
     if (process.env.ONLY4) { await browser.close(); process.exit(0); }
     // ---------- 5. Возраст ----------
@@ -287,7 +287,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     });
     ck(() => /бывшие коллеги зовут/.test(r6.hint || '') && r6.app && r6.app.status === 'interview' && r6.app.title === 'Педагог по танцу' && r6.app.p > .55 && r6.app.sal > 0, '6. «Стать педагогом» со стажем 8 лет — приглашение на собеседование «Педагог по танцу»', r6);
     ck(() => r6.plan?.kind === 'leave' && r6.logs.some(l => /^Уход со сцены — Вы решили не возвращаться на сцену/.test(l)), '6. уход со сцены — запись и конец работы в срок', r6);
-    ck(() => !r6.overLabels.includes('Вернуться после восстановления') && r6.overLabels.includes('Пока ничего не решать') && r6.overLabels.includes('Стать педагогом'), '6. «что дальше»: без «Вернуться», есть «Стать педагогом» и «Пока ничего не решать»', r6.overLabels);
+    ck(() => !r6.overLabels.includes('Вернуться после восстановления') && r6.overLabels.includes('Пока ничего не решать') && r6.overLabels.includes('Стать педагогом'), '6. «что дальше»: без «Вернуться», есть «Стать педагогом» и «Пока ничего не решать»', r6?.overLabels);
     ck(() => r6.search && r6.f && r6.view && r6.f.includes(fieldName(r6.view)) && r6.tab === 'trajectory', '6. «Сменить профессию» — поиск по выбранному направлению, открываются вакансии', r6);
     function fieldName(f) { return { education: 'Педагогика', arts: 'Искусство', service: 'Сервис' }[f] || f; }
 
