@@ -193,9 +193,9 @@ async function born(pg, country = 'es') {
       const n = stop(), t = s.clock.tasks.slice(n0).find(x => x.kind === 'romanceDate18');
       if (!t) return { toasts, n, tasks: s.clock.tasks.slice(n0).map(x => x.kind), after: p.romance18, ticks: s.clock.ticks, exp: p.expires18 };
       romanceSearch18(); const list = __modal(); closeModal();
-      return { n, t: t && { pr: t.probability, roll: t.roll, out: t.outcomeRoll }, sp: spark316(p, {}).p, h: h2752('316|spark|' + p.id + '|' + s.clock.ticks), list };
+      return { n, t: t && { pr: t.probability, roll: t.roll, out: t.outcomeRoll }, sp: date18Chance316(p), h: h2752('316|spark|' + p.id + '|' + s.clock.ticks), list };
     });
-    check(r.t && Math.abs(r.t.pr - r.sp) < 1e-4 && Math.abs(r.t.roll - r.h) < 1e-4 && r.n === 0, '3. знакомство из поиска: шанс = spark316, бросок h2752, Math.random не тратится', r);
+    check(r.t && Math.abs(r.t.pr - r.sp) < 1e-4 && Math.abs(r.t.roll - r.h) < 1e-4 && r.n === 0, '3. знакомство из поиска: шанс — прежний (формула startDate18), бросок h2752, Math.random не тратится', r);
   }
 
   // ---------- 4. «Предложить встречаться» ----------
@@ -303,6 +303,85 @@ async function born(pg, country = 'es') {
     check(N.st?.ans === 'no' && /^Ответ — нет · /.test(N.log || '') && N.cls === 'answer' && N.mood <= -2 && N.mood >= -3 && N.strain === 4 && Array.isArray(N.why) && N.why.some(w => w[2] === 4) && N.grey === true && (N.item || []).length === 0, '5. «нет»: настроение −2…−3, напряжение +4 с причиной (275.47), пауза без пункта', N);
     check(N.fork && N.fork.pick?.ask === 'marry' && N.fork.pick.ans === 'no' && N.fork.alt?.[0]?.ans === 'yes', '5. журнал 306: «нет» на предложение — развилка ask316', N.fork);
     check(Y.married === true && !Y.st && /Фамилия после свадьбы|Теперь в браке/.test(Y.reply + Y.log), '5. «да» — прежний путь (фамилия, «Теперь в браке»)', Y);
+  }
+
+  // ---------- 5б. По проверке 316 ----------
+  {
+    const r = await ev(pg, () => {
+      const out = {};
+      // 1. хвост искры — по исходу 277m
+      const tails = [];
+      for (let j = 0; j < 8; j++) {
+        const p = __mk('Знакомый', { inner: { affection: 40, trust: 30, strain: 60 } }); p.romance18 = { dates: 0, mutual: false, after: 0 }; p.bond = 20;
+        s.clock.fatigue = 95; s.mood = 20;
+        const k = ['dateWalk', 'restaurant'][j % 2], cfg = meetingKinds53[k];
+        const T = task16('meeting53', cfg.name + ' · ' + p.name, 1, { person53: p.id, meeting53: k, home53: s.country, city53: residenceCity(), partner53: false, startCostRatio: 0 }, cfg.hours);
+        if (!T?.rom316) continue;
+        T.rom316.ok = j % 2 === 0; T.progress = T.duration; const head = s.log[0];
+        finishTask(T);
+        const i = s.log.indexOf(head), e = s.log.slice(0, i < 0 ? 0 : i).find(x => x.title === cfg.name);
+        tails.push({ tier: window.__meet277mLast?.tier, ok: T.rom316.ok, text: e?.text || '' });
+        p.alive = false;
+      }
+      out.tails = tails;
+      s.mood = 60; s.clock.fatigue = 20;
+      // 2. встречная инициатива 'pair' и 'marry'
+      for (const x of s.people) { if (x.role === 'Партнер') x.role = 'Бывший партнер'; x.married = false; }
+      const f = __mk('Знакомый', { inner: { affection: 55, trust: 55, strain: 10 } }); f.romance18 = { dates: 2, mutual: true, after: 0 };
+      initiatives68().offers.forEach(o => { if (o.status === 'offered') o.status = 'declined'; });
+      const q = { id: 'ini316a', person: f.id, kind: 'pair', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 };
+      initiatives68().offers.push(q);
+      const o1 = pairOdds316(f);
+      proposeRelationship18(f.id); out.iniHint = __btn(/^Предложить встречаться$/)?.querySelector('small')?.textContent || ''; out.iniText = __modal();
+      __click(/^Предложить встречаться$/); if ($('#modal').open) closeModal();
+      out.pairIni = { yes: o1.yes, partner: currentPartner()?.id === f.id, st: q.status };
+      const P = currentPartner(); if (P) { P.inner = { ...P.inner, trust: 30, strain: 60 }; P.partnerSince = s.year; }
+      const q2 = { id: 'ini316b', person: P?.id, kind: 'marry', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 };
+      initiatives68().offers.push(q2);
+      marriageDialog(P.id); __click(/^Сделать предложение$/); __click(/^(Оставить свою|Взять фамилию)/); if ($('#modal').open) closeModal();
+      out.marryIni = { married: !!P.married, st: q2.status };
+      P.married = false; P.role = 'Бывший партнер'; P.cohabit = false;
+      // 3. «позвали сами» — по типу очереди, при переименованном заголовке
+      const g = __mk('Друг', { inner: { affection: 50, trust: 50, strain: 0 } }); g.romance18 = { dates: 0, mutual: false, after: 0 };
+      s.pending = []; queueOnce({ type: 'romance', id: g.id }); resolvePending();
+      out.invTitle = document.querySelector('#modal h2')?.textContent || '';
+      __click(/^Запланировать встречу$/); if ($('#modal').open) __click(/^Решить на месте/); if ($('#modal').open) closeModal();
+      const tg = s.clock.tasks.find(x => x.kind === 'meeting53' && x.person53 === g.id);
+      out.inv = { rom: tg?.rom316, sp: spark316(g, { invited: true }).p };
+      g.alive = false;
+      // 4. «останемся друзьями» — p.rejected на время паузы, потом снимается
+      const h = __mk('Знакомый', { inner: { affection: 55, trust: 55, strain: 10 } }); h.romance18 = { dates: 2, mutual: true, after: 0 };
+      const oh = pairOdds316(h), T0 = s.clock.ticks;
+      s.clock.ticks = __tickFor(x => 'pair|' + h.id + '|' + x + '|0', oh, 'no', T0 + 500);
+      proposeRelationship18(h.id); __click(/^Предложить встречаться$/); if ($('#modal').open) closeModal();
+      out.rej = { during: h.rejected === true, why: relationshipReasons63(h) };
+      s.clock.ticks = h.rom316.pair.until; const am = R316.advanceMonth; R316.advanceMonth = () => null;
+      try { advanceMonth(); } finally { R316.advanceMonth = am; }
+      out.rej.after = h.rejected; s.clock.ticks = T0; h.alive = false;
+      // 6. «Уже знакомы»: числа у «Встретиться», серая «Обсудить отношения» в паузе
+      const w = __mk('Знакомый', { inner: { affection: 55, trust: 55, strain: 10 } }); w.romance18 = { dates: 2, mutual: true, after: 0 };
+      w.rom316 = { pair: { ans: 'wait', t: s.clock.ticks, until: s.clock.ticks + 4, n: 1, w: 1 } };
+      const rs = romanceState18(); rs.format = 'relationship'; rs.search = true;
+      romanceSearch18(); __click(/^Продолжить с человеком из контактов/);
+      const bm = __btn(new RegExp('^Встретиться · ' + w.name)), bo = __btn(new RegExp('^Обсудить отношения · ' + w.name));
+      out.contacts = { meet: bm?.querySelector('small')?.textContent || '', obs: bo ? [bo.disabled, bo.querySelector('small')?.textContent || ''] : null };
+      if ($('#modal').open) closeModal(); w.alive = false;
+      // 8. тайная связь — не свидание 316
+      out.side = typeof sideRelationship63 === 'function';
+      // 9. подсказки: без «характер:» и без повтора
+      const texts = [];
+      for (let j = 0; j < 30; j++) { const x = __mk('Знакомый'); x.inner = { affection: 20 + j * 2, trust: 30 + j, strain: j * 3 }; texts.push(factors316(x, pairOdds316(x).f)); x.alive = false; }
+      out.fx = texts;
+      return out;
+    });
+    const T = r.tails || [];
+    check(T.length >= 6 && T.every(x => !(['bad', 'meh'].includes(x.tier) && /Было приятно|Симпатия взаимна —/.test(x.text))) && T.some(x => ['bad', 'meh'].includes(x.tier)), '5б.1 хвост искры — по исходу встречи: после плохого вечера без «было приятно» / «симпатия взаимна»', T.map(x => [x.tier, x.ok, x.text.slice(-70)]));
+    check(r.pairIni?.yes === 1 && r.pairIni.partner && r.pairIni.st === 'accepted' && /«Да» — 100%/.test(r.iniHint) && /сам[а]? предлагает/.test(r.iniText || ''), '5б.2 встречная инициатива «встречаться»: ваше предложение — «да» (100%), инициатива закрыта как принятая', [r.pairIni, r.iniHint]);
+    check(r.marryIni?.married === true && r.marryIni.st === 'accepted', '5б.2 встречная инициатива брака: «да», инициатива принята', r.marryIni);
+    check(!/приглашает на свидание$/.test(r.invTitle) && r.inv?.rom?.inv === 1 && Math.abs(r.inv.rom.pr - r.inv.sp) < 1e-4, '5б.3 «позвали сами» — и при переименованном заголовке («' + r.invTitle + '»)', r.inv);
+    check(r.rej?.during === true && r.rej.after === false && !(r.rej.why || []).some(x => /выбрал остаться знакомыми/.test(x)), '5б.4 «останемся друзьями» — p.rejected на паузу (источники «первого шага» его не берут), после — снят', r.rej);
+    check(/согласится — \d+%, взаимная симпатия — \d+%/.test(r.contacts?.meet || '') && r.contacts?.obs?.[0] === true && /просит не торопиться/.test(r.contacts.obs[1]), '5б.6 «Уже знакомы»: числа у «Встретиться», «Обсудить отношения» в паузе — серая с причиной', r.contacts);
+    check((r.fx || []).length && r.fx.every(x => !/характер:/.test(x) && !/(\b[^,.:]+\b), \1[,.]/.test(x)), '5б.9 «Помогает / Мешает» — без «характер: …» и повторов', (r.fx || []).filter(x => /характер:/.test(x)).slice(0, 3));
   }
 
   // ---------- 6. Отрисовка и окна ничего не пишут ----------

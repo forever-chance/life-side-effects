@@ -22,8 +22,11 @@ const R316={};
 for(const k of ['planMeeting53','startDate18','task16','finishTask','meetingsMenu53','dateMenu53','romanceSearch18','relationshipMenu63',
  'relationshipReasons63','relationshipAction63','proposeRelationship18','romanceEligible18','meetingWhy53','marriageDialog','resolvePending',
  'respondInitiative68','initiativeWhy68','decisionItems24','decisionRecord24','decisionActive24','openDecision24','topic270','forkView309',
- 'transformLife274','dismissKind59'])R316[k]=typeof window[k]==='function'?window[k]:null;
-let inv316=null; // id человека, который сам позвал на свидание (окно romance, инициатива 'date')
+ 'transformLife274','dismissKind59','advanceMonth'])R316[k]=typeof window[k]==='function'?window[k]:null;
+// Кто сам позвал на свидание (окно romance — по типу очереди, инициатива 'date'): {id, t} — живёт до задачи в тот же месяц
+// (между окном и задачей бывает выбор выставки или блюда 277m). Только память страницы, в сохранение не пишется.
+let inv316=null;
+function invited316(p){return !!(inv316&&p&&inv316.id===p.id&&inv316.t===t316());}
 
 // Черты: ключи trait2772 (по одному знаку на ключ — см. romance316Traits).
 (function traits316(){
@@ -68,8 +71,24 @@ function sum316(f){return f.reduce((a,[,v])=>a+v,0);}
 function dateFor316(p,cfg){
  if(!p||!p.alive||!cfg||!(cfg.romantic)||s.dead||s.age<18||!(p.age>=18))return false;
  if(currentPartner()?.id===p.id)return false;
+ if(typeof sideRelationship63==='function'&&sideRelationship63(p.id))return false; // тайная связь — уже пара
  const roles=typeof relationshipRoles63!=='undefined'?relationshipRoles63:['Друг','Знакомый','Знакомство'];
  return roles.includes(p.role)&&compatible(p);
+}
+// Живая инициатива человека ('pair' / 'marry'): ваше такое же предложение — «да».
+function ini316(p,kind){
+ try{
+  if(!p||typeof initiatives68!=='function')return null;
+  // Без initiativeValid68: она зовёт initiativeWhy68, а та (обёртка ниже) — marryOdds316 → сюда.
+  return initiatives68().offers.find(q=>q&&q.status==='offered'&&q.person===p.id&&q.kind===kind&&p.alive&&!(q.expires<t316()))||null;
+ }catch(e){return null;}
+}
+function iniClose316(q){if(q&&q.status==='offered'){q.status='accepted';q.by316=1;}}
+// Шанс знакомства из поиска (romanceDate18) — прежняя формула startDate18 (до 316), только бросок h2752.
+function date18Chance316(p){
+ const shared=(p?.interests18||[]).filter(h=>s.hobbies?.[h]).length;
+ const x=.2+(p?.ready18||55)/250+(s.social??50)/500+shared*.08+(p?.introducer18?.05:0);
+ return Math.round(cl316(x,.15,.85)*100)/100;
 }
 function pause316(p,kind){const st=p?.rom316?.[kind];return st&&t316()<st.until?st:null;}
 function friends316(p){return pause316(p,'pair')?.ans==='friends';}
@@ -86,7 +105,7 @@ function once316(vals,fn){
 }
 
 // ---------- Шансы (чистые функции) ----------
-function accept316(p){return inv316&&inv316===p?.id?1:cl316(.3+(p?.bond||0)/180,.3,.95);}
+function accept316(p){return invited316(p)?1:cl316(.3+(p?.bond||0)/180,.3,.95);}
 function spark316(p,o={}){
  const C=C316.spark,f=[],add=(k,v)=>{if(v)f.push([k,v]);};
  add('ready',(ready316(p)-60)/C.ready);
@@ -119,8 +138,9 @@ function pairOdds316(p){
  add('fav',Math.min(2,fav316(p))*C.fav);
  if((p.age??30)<C.young)add('young',-C.youngCut);
  if(Math.abs((p.age??s.age)-s.age)>C.gap)add('gap',-C.gapCut);
- add('waited',Math.min(2,st?.w||0)*C.waited);
+ if((I.strain??0)<=C316.waitedStrain)add('waited',Math.min(2,st?.w||0)*C.waited);
  add('country',cc316().pair);
+ if(ini316(p,'pair')){f.unshift(['asked',1]);return {yes:1,wait:0,f,ini:1};}
  const yes=r4_316(cl316(C.base+sum316(f),C.min,C.max));
  let w=cl316(C.wait.base+((I.affection??40)-40)/C.wait.aff+(ready-60)/C.wait.ready,C.wait.min,C.wait.max);
  if((st?.w||0)>=2)w*=C.wait.again;
@@ -155,17 +175,28 @@ function marryOdds316(P){
  if(on316())add('want',C.want[P.want]||0);
  if(on316()&&typeof values2772==='function'){try{const v=values2772(P);add('values',(v.includes('family')?C.values.family:0)+(v.includes('freedom')?C.values.freedom:0));}catch(e){}}
  add('marryTraits',tr316(P,'love.marry')-tr316(P,'love.free'));
- add('waited',Math.min(2,st?.w||0)*C.waited);
+ if((I.strain??0)<=C316.waitedStrain)add('waited',Math.min(2,st?.w||0)*C.waited);
  add('country',cc316().marry);
+ if(ini316(P,'marry')){f.unshift(['asked',1]);return {yes:1,wait:0,f,km,ini:1};}
  const yes=r4_316(cl316(C.base+sum316(f),C.min,C.max));
  const w=cl316(C.wait.base+((I.trust??50)-60)/C.wait.trust-(I.strain??0)/C.wait.strain+(km?.hard?C.wait.kids:0),C.wait.min,C.wait.max);
  return {yes,wait:r4_316(w),f,km};
 }
 // Три числа ответа — целые проценты, в сумме 100 (бросок — по точным долям).
 function split316(o){const y=Math.round(o.yes*100),w=Math.round((1-o.yes)*o.wait*100);return {Y:String(y),W:String(Math.max(0,w)),X:String(Math.max(0,100-y-w))};}
+// Слагаемые одного смысла (черта и готовность, черта и ценность) — одной строкой: берётся более заметное.
+const group316={traits:'ready',marryTraits:'values'};
+function top316(f,sign){
+ const used=new Set(),out=[];
+ for(const [k] of f.filter(([,v])=>sign>0?v>.019:v<-.019).sort((a,b)=>sign>0?b[1]-a[1]:a[1]-b[1])){
+  const g=group316[k]||k,txt=T316.factor[k]?.[sign>0?0:1];
+  if(!txt||used.has(g)||out.includes(txt))continue;
+  used.add(g);out.push(txt);if(out.length>=2)break;
+ }
+ return out;
+}
 function factors316(p,f){
- const pos=f.filter(([,v])=>v>.019).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>T316.factor[k]?.[0]).filter(Boolean);
- const neg=f.filter(([,v])=>v<-.019).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>T316.factor[k]?.[1]).filter(Boolean);
+ const pos=top316(f,1).map(x=>fill316(x,{N:p?.name||''})),neg=top316(f,-1);
  const out=[];
  if(pos.length)out.push(fill316(T316.odds.helps,{L:pos.join(', ')}));
  if(neg.length)out.push(fill316(T316.odds.hurts,{L:neg.join(', ')}));
@@ -197,7 +228,7 @@ function askPair316(id){
  const p=living(id);
  if(!p||s.dead||(typeof relationshipReasons63==='function'&&relationshipReasons63(p).length))return false;
  const o=pairOdds316(p),st=(p.rom316??={}).pair||{},n=st.n||0,r=h316('pair|'+p.id+'|'+t316()+'|'+n);
- if(r<o.yes){delete p.rom316.pair;return acceptRelationship63(id);}
+ if(r<o.yes){delete p.rom316.pair;iniClose316(ini316(p,'pair'));return acceptRelationship63(id);}
  const t=t316(),aff=p.inner?.affection;
  if(r<o.yes+(1-o.yes)*o.wait){
   const P=C316.pause.pairWait,until=t+P[0]+Math.floor(h316('pw|'+p.id+'|'+t)*(P[1]-P[0]+1));
@@ -208,6 +239,9 @@ function askPair316(id){
  }
  const until=t+C316.pause.pairFriends;
  p.rom316.pair={ans:'friends',t,until,n:n+1,w:st.w||0,pr:o.yes};
+ // Как «Остаться друзьями» в прежних окнах: источники «первого шага» (clock.js, everyday.js) его не берут. Снимается в
+ // конце паузы (advanceMonth), если поставили его мы.
+ if(!p.rejected){p.rejected=true;p.rom316.pair.rej=1;}
  if(p.romance18){p.romance18.mutual=false;p.romance18.dates=0;}
  if(['Знакомый','Знакомство'].includes(p.role))p.role='Друг';
  const q=g316(p,pick316(T316.pairFriends,'pfq|'+p.id+'|'+t));
@@ -225,7 +259,9 @@ function askMarry316(id,baseFn){
   // «Да»: прежний путь (фамилия, «Теперь в браке») без прежнего порога доверия и напряжения — он теперь внутри шанса.
   const I=P.inner||(P.inner={}),t0=I.trust,s0=I.strain;
   if(!(I.trust>=60))I.trust=60;if(I.strain>45)I.strain=45;
+  const q=ini316(P,'marry');
   try{baseFn?.();}finally{I.trust=t0;I.strain=s0;}
+  iniClose316(q); // брак оформит окно фамилии после этого вызова
   return true;
  }
  const t=t316(),aff=P.inner?.affection;
@@ -264,16 +300,17 @@ if(R316.task16)task16=function(kind){
   if(T&&T.kind==='romanceDate18'&&!T.rom316){
    const p=typeof candidate18==='function'?candidate18(T.candidateId):null;
    if(p&&!living(p.id)){
-    const o=spark316(p,{}),roll=r4_316(h316('spark|'+p.id+'|'+t316()));
-    T.probability=o.p;T.roll=roll;T.outcomeRoll=r4_316(h316('out|'+p.id+'|'+t316()));T.rom316={pr:o.p,roll,ok:roll<o.p};
+    // Шанс — прежний (формула startDate18), бросок — h2752 вместо Math.random.
+    const pr=Number.isFinite(T.probability)?T.probability:date18Chance316(p),roll=r4_316(h316('spark|'+p.id+'|'+t316()));
+    T.probability=pr;T.roll=roll;T.outcomeRoll=r4_316(h316('out|'+p.id+'|'+t316()));T.rom316={pr,roll,ok:roll<pr};
    }
   }
   if(T&&T.kind==='meeting53'&&!T.rom316){
    const p=living(T.person53),cfg=typeof meetingKinds53==='object'?meetingKinds53[T.meeting53]:null;
    if(dateFor316(p,cfg)){
-    const o=spark316(p,{invited:inv316===p.id}),roll=r4_316(h316('spark|'+p.id+'|'+t316()+'|'+(p.romance18?.dates||0)));
+    const inv=invited316(p),o=spark316(p,{invited:inv}),roll=r4_316(h316('spark|'+p.id+'|'+t316()+'|'+(p.romance18?.dates||0)));
     T.rom316={pr:o.p,roll,ok:roll<o.p};
-    if(inv316===p.id)T.rom316.inv=1;
+    if(inv){T.rom316.inv=1;inv316=null;}
    }
   }
  }catch(e){console.error(e);}
@@ -289,6 +326,7 @@ if(R316.startDate18)startDate18=function(id,style,...a){
 if(R316.finishTask)finishTask=function(t,...a){
  const go=!!(t&&t.kind==='meeting53'&&t.rom316&&!['cancelled','completed','paused'].includes(t.state));
  const head=s?.log?.[0];
+ if(go)window.__meet277mLast=null;
  const out=R316.finishTask.call(this,t,...a);
  if(!go||t.state!=='completed')return out;
  try{
@@ -298,7 +336,10 @@ if(R316.finishTask)finishTask=function(t,...a){
   p.romance18.mutual=!!t.rom316.ok;
   const cfg=meetingKinds53[t.meeting53],i=head?s.log.indexOf(head):s.log.length,added=s.log.slice(0,i<0?0:i);
   const e=added.find(x=>x&&x.title===cfg?.name&&String(x.text||'').includes(p.name));
-  if(e)e.text=String(e.text||'').trim()+' '+pick316(t.rom316.ok?T316.sparkYes:T316.sparkNo,'tail|'+t.id);
+  // Хвост — по паре «исход встречи 277m × искра»: после плохого вечера — без «было приятно» и «симпатия взаимна».
+  const L=window.__meet277mLast,tier=L&&L.pid===p.id?L.tier:'good',ok=!!t.rom316.ok;
+  const list=ok?(tier==='bad'?T316.sparkYesBad:tier==='meh'?T316.sparkYesMeh:T316.sparkYes):(tier==='bad'||tier==='meh'?T316.sparkNoFlat:T316.sparkNo);
+  if(e)e.text=String(e.text||'').trim()+' '+pick316(list,'tail|'+t.id);
   save();
  }catch(e){console.error(e);}
  return out;
@@ -307,7 +348,11 @@ if(R316.finishTask)finishTask=function(t,...a){
 // ---------- Паузы и причины ----------
 if(R316.relationshipReasons63)relationshipReasons63=function(p,...a){
  const why=R316.relationshipReasons63.call(this,p,...a);
- try{if(p&&p.alive&&s.age>=18&&p.age>=18){const w=why316(p,'pair');if(w&&Array.isArray(why)&&!why.includes(w))return [...why,w];}}catch(e){}
+  try{if(p&&p.alive&&s.age>=18&&p.age>=18){
+  const w=why316(p,'pair'),L=Array.isArray(why)&&p.rom316?.pair?.rej?why.filter(x=>!/выбрал остаться знакомыми/.test(x)):why;
+  if(w&&Array.isArray(L)&&!L.includes(w))return [...L,w];
+  return L;
+ }}catch(e){}
  return why;
 };
 if(R316.romanceEligible18)romanceEligible18=function(p,...a){return R316.romanceEligible18.call(this,p,...a)&&!friends316(p);};
@@ -316,10 +361,18 @@ if(R316.meetingWhy53)meetingWhy53=function(p,kind,...a){
  try{const cfg=meetingKinds53[kind];if(p&&(cfg?.romantic||cfg?.intimate)&&friends316(p)){const w=why316(p,'pair');if(w&&!why.includes(w))return [...why,w];}}catch(e){}
  return why;
 };
+// Инициатива брака от партнёра — тот же шанс, что «да» на ваше предложение (marryOdds316), вместо жёсткого порога
+// «доверие ≥ 60, напряжение ≤ 45»: бросок h2752 на месяц, чистое чтение.
 if(R316.initiativeWhy68)initiativeWhy68=function(p,kind,...a){
  const w=R316.initiativeWhy68.call(this,p,kind,...a);
- if(w||kind!=='marry')return w;
- return pause316(p,'marry')?'Нет готовности к браку':'';
+ if(kind!=='marry')return w;
+ if(w&&w!=='Нет готовности к браку')return w;
+ try{
+  if(!p||p.married||s.people.some(x=>x.married))return w;
+  if(pause316(p,'marry'))return 'Нет готовности к браку';
+  const o=marryOdds316(p);
+  return h316('ini|marry|'+p.id+'|'+t316())<o.yes?'':'Нет готовности к браку';
+ }catch(e){return w;}
 };
 
 // ---------- Окна: числа на кнопках ----------
@@ -346,12 +399,12 @@ function withShow316(match,edit,fn){
 }
 // Окно «Встречи · Имя» (social255): у пункта «Свидания» — оба числа; список свиданий (meetingList255) — строка в тексте и
 // «симпатия N%» на кнопках. Прежнее окно «Пригласить · Имя» (meetings53, если social255 нет) — так же.
-function dateLine316(p){return fill316(T316.odds.date,{A:pct316(accept316(p)),S:pct316(spark316(p,{invited:inv316===p.id}).p)});}
+function dateLine316(p){return fill316(T316.odds.date,{A:pct316(accept316(p)),S:pct316(spark316(p,{invited:invited316(p)}).p)});}
 function dateOn316(p){return dateFor316(p,{romantic:true})&&!friends316(p)&&!(typeof meetingWhy53==='function'&&meetingWhy53(p,'dateWalk').length);}
 if(R316.meetingsMenu53)meetingsMenu53=function(id,...a){
  const p=living(id);
  if(!dateOn316(p))return R316.meetingsMenu53.call(this,id,...a);
- const line=dateLine316(p),sp=spark316(p,{invited:inv316===p.id}).p;
+ const line=dateLine316(p),sp=spark316(p,{invited:invited316(p)}).p;
  const out=withShow316(t=>/^(Пригласить|Встречи) · /.test(t),(t,text,opts)=>/^Пригласить · /.test(t)?{text:(text?text+'\n':'')+line,opts}:{text,opts:opts.map(o=>o&&o.label==='Свидания'&&!o.disabled?{...o,hint:(o.hint?o.hint+' · ':'')+line.replace(/^Свидание: /,'').replace(/\.$/,'')}:o)},()=>R316.meetingsMenu53.call(this,id,...a));
  patch316(/^Пригласить · /,sp);
  return out;
@@ -360,26 +413,46 @@ R316.meetingList255=typeof meetingList255==='function'?meetingList255:null;
 if(R316.meetingList255)meetingList255=function(id,romantic,...a){
  const p=living(id);
  if(!romantic||!dateOn316(p))return R316.meetingList255.call(this,id,romantic,...a);
- const line=dateLine316(p),sp=spark316(p,{invited:inv316===p.id}).p;
+ const line=dateLine316(p),sp=spark316(p,{invited:invited316(p)}).p;
  const out=withShow316(t=>t==='Свидания',(t,text,opts)=>({text:(text?text+'\n':'')+line,opts}),()=>R316.meetingList255.call(this,id,romantic,...a));
  patch316(/^Свидания$/,sp);
  return out;
 };
 if(R316.dateMenu53)dateMenu53=function(id,...a){
- if(living(id))return R316.dateMenu53.call(this,id,...a);
+ const q=living(id);
+ if(q){
+  if(!dateOn316(q))return R316.dateMenu53.call(this,id,...a);
+  const line=dateLine316(q),sp=spark316(q,{invited:invited316(q)}).p;
+  const out=withShow316(t=>/^Свидание · /.test(t),(t,text,opts)=>({text:(text?text+'\n':'')+line,opts}),()=>R316.dateMenu53.call(this,id,...a));
+  patch316(/^Свидание · /,sp);
+  return out;
+ }
  const p=typeof candidate18==='function'?candidate18(id):null;
  if(!p||s.age<18)return R316.dateMenu53.call(this,id,...a);
- const sp=spark316(p,{}).p,line=fill316(T316.odds.dateNew,{S:pct316(sp)});
+ const sp=date18Chance316(p),line=fill316(T316.odds.dateNew,{S:pct316(sp)});
  const out=withShow316(t=>/^Свидание · /.test(t),(t,text,opts)=>({text:(text?text+'\n':'')+line,opts}),()=>R316.dateMenu53.call(this,id,...a));
  patch316(/^Свидание · /,sp);
  return out;
 };
+// Окно «Уже знакомы» (из поиска → «Продолжить с человеком из контактов»): у «Встретиться · Имя» — оба числа, «Обсудить
+// отношения · Имя» в паузе — серая с причиной, иначе — три числа ответа.
+function contacts316(t,text,opts){
+ return {text,opts:opts.map(o=>{
+  if(!o||o.disabled)return o;
+  const m=/^(Встретиться|Обсудить отношения) · (.+)$/.exec(o.label||'');if(!m)return o;
+  const p=(s.people||[]).find(x=>x&&x.alive&&x.name===m[2]);if(!p)return o;
+  if(m[1]==='Встретиться')return dateOn316(p)?{...o,hint:(o.hint?o.hint+' · ':'')+dateLine316(p).replace(/^Свидание: /,'').replace(/\.$/,'')}:o;
+  const why=typeof relationshipReasons63==='function'?relationshipReasons63(p):[];
+  return why.length?{...o,disabled:true,hint:why[0]}:{...o,hint:oddsLine316('pair',pairOdds316(p))};
+ })};
+}
 if(R316.romanceSearch18)romanceSearch18=function(...a){
  const pool=s?.romance18?.pool||[];
- if(!pool.length||s.age<18)return R316.romanceSearch18.apply(this,a);
+ if(s.age<18)return R316.romanceSearch18.apply(this,a);
  return withShow316(t=>t==='Романтический поиск'||t==='Знакомства на стороне',(t,text,opts)=>({text,opts:opts.map(o=>{
+  if(o&&/^Продолжить с человеком из контактов/.test(o.label||'')&&typeof o.fn==='function'){const fn=o.fn;return {...o,fn:(...x)=>withShow316(t=>t==='Уже знакомы',contacts316,()=>fn(...x))};}
   const p=pool.find(c=>o&&o.label===c.name+' · '+years(c.age));
-  return p&&!o.disabled?{...o,hint:(o.hint?o.hint+' · ':'')+fill316(T316.odds.hintDate,{S:pct316(spark316(p,{}).p)})}:o;
+  return p&&!o.disabled?{...o,hint:(o.hint?o.hint+' · ':'')+fill316(T316.odds.hintDate,{S:pct316(date18Chance316(p))})}:o;
  })}),()=>R316.romanceSearch18.apply(this,a));
 };
 function pairOpt316(p,o){
@@ -426,13 +499,14 @@ if(R316.marriageDialog)marriageDialog=function(id,...a){
 if(R316.resolvePending)resolvePending=function(...a){
  const q=s?.pending?.[0];
  if(q?.type!=='romance')return R316.resolvePending.apply(this,a);
- return withShow316(t=>/приглашает на свидание$/.test(t),(t,text,opts)=>({text,opts:opts.map(o=>o&&o.label==='Запланировать встречу'&&typeof o.fn==='function'?{...o,fn:()=>{inv316=q.id;try{return o.fn();}finally{inv316=null;}}}:o)}),()=>R316.resolvePending.apply(this,a));
+ // Окно приглашения узнаётся по типу очереди ('romance'), а не по заголовку (fixes2755 переименовывает: «Имя зовёт на выставку»).
+ return withShow316(()=>true,(t,text,opts)=>opts.some(o=>o&&o.label==='Запланировать встречу')?{text,opts:opts.map(o=>o&&o.label==='Запланировать встречу'&&typeof o.fn==='function'?{...o,fn:(...x)=>{inv316={id:q.id,t:t316()};return o.fn(...x);}}:o)}:null,()=>R316.resolvePending.apply(this,a));
 };
 if(R316.respondInitiative68)respondInitiative68=function(id,accept,...a){
  const q=accept&&typeof initiatives68==='function'?initiatives68().offers.find(x=>x.id===id):null;
  if(q?.kind!=='date')return R316.respondInitiative68.call(this,id,accept,...a);
- inv316=q.person;
- try{return R316.respondInitiative68.call(this,id,accept,...a);}finally{inv316=null;}
+ inv316={id:q.person,t:t316()};
+ return R316.respondInitiative68.call(this,id,accept,...a);
 };
 
 // ---------- «Ожидают ответа»: вернуться к разговору ----------
@@ -476,6 +550,13 @@ if(R316.openDecision24)openDecision24=function(kind,id,...a){
 };
 if(R316.dismissKind59)dismissKind59=function(ref,...a){return ref?.kind==='rom316'?(decisionActive24(ref)?'snooze':null):R316.dismissKind59.call(this,ref,...a);};
 if(R316.topic270)topic270=function(ref,q,...a){return ref?.kind==='rom316'?'rom316:'+String(ref.id).split(':')[1]:R316.topic270.call(this,ref,q,...a);};
+
+// ---------- Конец паузы «останемся друзьями»: снять p.rejected, если его ставили мы ----------
+if(R316.advanceMonth)advanceMonth=function(...a){
+ const out=R316.advanceMonth.apply(this,a);
+ try{for(const p of s?.people||[]){const st=p?.rom316?.pair;if(st?.rej&&t316()>=st.until){p.rejected=false;delete st.rej;}}}catch(e){console.error(e);}
+ return out;
+};
 
 // ---------- Продолжение 274: ответы прежнему герою новому не мешают ----------
 if(R316.transformLife274)transformLife274=function(F,O,...rest){
