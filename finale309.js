@@ -322,7 +322,6 @@ function facts309(L){
  if(eld.length>=Q.elder.min)add('elder',eld.length,.6+(eld.length-Q.elder.min)*.3,{N:eld.length,X:eld.length>3?eld.slice(0,3).map(p=>p.name).join(', ')+' и другие':f309list(eld.map(p=>p.name))});
  // Простые факты — добор, когда необычного меньше трёх (score ниже cut, показываются только добором).
  if(!L.child&&life&&!out.some(f=>f.k==='longevity'))add('lived',age,.3,{N:f309yrs(age),M:f309yrs(Math.round(life))});
- if(kidsN&&!out.some(f=>f.k==='kids'))add('kidsPlain',kidsN,.25,{N:f309kids(kidsN),X:f309list(L.kids.slice(0,4).map(p=>p.name))});
  if(!L.child&&C.n>=1&&!out.some(f=>f.k==='jobs'))add('jobsPlain',C.n,.2,{N:f309n(C.n,finaleWords309.jobs)},C.n===1?1:0);
  return out.sort((a,b)=>b.score-a.score||a.k.localeCompare(b.k));
 }
@@ -401,12 +400,19 @@ function fate309(L,id,since,opt={}){
 function rankOf309(months){const W=finale309Cfg.rankWait;let r=1;for(let i=1;i<W.length;i++)if(months>=W[i])r=i+1;return Math.min(4,r);}
 // Сколько платят такой работе (профессия, город, ступень по стажу) в году Y: формула вилки 275.24 без отметок на работе
 // (band27524Of пишет отметки — не зовётся), переведённая на год Y индексом зарплат 294.
-function payAt309(prof,cc,city,months,Y){
+// Цены года Y — в цены года Y0 (тот же сценарий жизни): «что было бы» не меряется инфляцией.
+function deflate309(cc,Y,Y0){
+ if(!Number.isFinite(Y0)||Y0===Y)return 1;
+ const a=lvlH309(finaleH309,cc,'p',Y0)??(typeof idx294==='function'?idx294(cc,'p',Y0):1);
+ const b=lvlH309(finaleH309,cc,'p',Y)??(typeof idx294==='function'?idx294(cc,'p',Y):1);
+ return a>0&&b>0?a/b:1;
+}
+function payAt309(prof,cc,city,months,Y,Y0){
  const p=f309prof(prof);if(!p)return null;
  let w=0;try{w=typeof wage27524==='function'?wage27524(cc,city):(countries[cc]?.wage||0);}catch(e){w=0;}
  const base=(typeof baseRank27524!=='undefined'&&baseRank27524[p.id])||1,R=finale309Cfg.rankMul;
  const r=Math.max(base,rankOf309(months));
- const v=w*(p.salary??1)*R[r-1]/R[base-1]*idxAdj309(cc,'w',Y);
+ const v=w*(p.salary??1)*R[r-1]/R[base-1]*idxAdj309(cc,'w',Y)*deflate309(cc,Y,Y0);
  return Number.isFinite(v)&&v>0?{v,title:p.title}:null;
 }
 function cityAt309(cc,city,Y){
@@ -457,17 +463,18 @@ function forkView309(L,r){
   const ccA=best.cc||r.ctx?.cc||cc,cityA=best.city||r.ctx?.city||H.housing?.city;
   const ccM=mine?.cc||r.ctx?.cc||cc,cityM=mine?.city||r.ctx?.city||H.housing?.city;
   const {months,Y}=stint309(L,r);
-  const a=payAt309(best.p,ccA,cityA,months,Y);if(!a)return null;
-  const b=mine?.p?payAt309(mine.p,ccM,cityM,months,Y):null;
+  const Y0=sinceY;
+  const a=payAt309(best.p,ccA,cityA,months,Y,Y0);if(!a)return null;
+  const b=mine?.p?payAt309(mine.p,ccM,cityM,months,Y,Y0):null;
   v.money=true;
   if(b&&ccA===ccM&&b.title!==a.title){
    const d=Math.round(Math.abs(a.v/b.v-1)*100);
-   if(d<3)v.what=f309fill(Wf.jobEq,{Y,P1:f309low(a.title),P2:f309low(b.title),S2:f309money(b.v,ccM),AP});
-   else v.what=f309fill(Wf.jobNow,{Y,P1:f309low(a.title),P2:f309low(b.title),S2:f309money(b.v,ccM),AP,D:d,MORE:a.v>b.v?Wf.jobMore:Wf.jobLess,END:b.v>a.v?Wf.paid:Wf.notPaid}).trim();
+   if(d<3)v.what=f309fill(Wf.jobEq,{Y,Y0,P1:f309low(a.title),P2:f309low(b.title),S2:f309money(b.v,ccM),AP});
+   else v.what=f309fill(Wf.jobNow,{Y,Y0,P1:f309low(a.title),P2:f309low(b.title),S2:f309money(b.v,ccM),AP,D:d,MORE:a.v>b.v?Wf.jobMore:Wf.jobLess,END:b.v>a.v?Wf.paid:Wf.notPaid}).trim();
   }else if(b&&ccA===ccM){
    if(!cityA||!cityM||cityA===cityM)return null;
-   v.what=f309fill(Wf.jobSame,{Y,CA:cityA,S1:f309money(a.v,ccA),CB:cityM,S2:f309money(b.v,ccM),AP});
-  }else v.what=f309fill(Wf.jobOne,{Y,P1:f309low(a.title),S1:f309money(a.v,ccA),C:f309in(ccA),AP});
+   v.what=f309fill(Wf.jobSame,{Y,Y0,CA:cityA,S1:f309money(a.v,ccA),CB:cityM,S2:f309money(b.v,ccM),AP});
+  }else v.what=f309fill(Wf.jobOne,{Y,Y0,P1:f309low(a.title),S1:f309money(a.v,ccA),C:f309in(ccA),AP});
   return v;
  }
  if(k==='nopromo'){
@@ -482,9 +489,10 @@ function forkView309(L,r){
   const a=A[0];if(!a?.p)return null;
   v.pick=f309fill(T.quit.pick,{T:jobTitle309(a.t||''),E:E(a)});
   const {months,Y,retire}=stint309(L,r),ccQ=r.ctx?.cc||cc;
-  const p=payAt309(a.p,ccQ,r.ctx?.city||H.housing?.city,months,Y);if(!p)return null;
-  const K=a.sal>0&&p.v/a.sal>=1.1?f309fill(Wf.quitK,{K:f309x(p.v/a.sal),Y0:sinceY}):'';
-  v.what=f309fill(retire?Wf.quit:Wf.quitDead,{P1:f309low(p.title),S1:f309money(p.v,ccQ),Y,AP,K});
+  const p=payAt309(a.p,ccQ,r.ctx?.city||H.housing?.city,months,Y,sinceY);if(!p)return null;
+  // «В K раза больше, чем тогда» — только реальный рост (сумма уже в ценах года развилки).
+  const K=a.sal>0&&p.v/a.sal>=1.1?f309fill(Wf.quitK,{K:f309x(p.v/a.sal)}):'';
+  v.what=f309fill(retire?Wf.quit:Wf.quitDead,{P1:f309low(p.title),S1:f309money(p.v,ccQ),Y,Y0:sinceY,AP,K});
   v.money=true;
   return v;
  }
@@ -495,13 +503,23 @@ function forkView309(L,r){
   const abroad=from.cc&&to.cc&&from.cc!==to.cc;
   const place=o=>(o.city?o.city+(abroad?', '+f309cc(o.cc):''):f309cc(o.cc))||'';
   if(!place(from)||!place(to))return null;
-  v.pick=f309fill(stay?T.stay.pick:T.move.pick,{TO:place(to),FROM:place(from)});
-  v.alt.push(f309fill(stay?T.stay.alt:T.move.alt,{TO:place(to),FROM:place(from)}));
+  // Туда и обратно (вернулись в прежний город через 5 лет и раньше) — одна развилка.
+  const back=!stay&&L.F.find(q=>(q.kind==='move'||q.kind==='moveCity')&&q.t>r.t&&q.t-r.t<=60&&q.pick?.city&&q.pick.city===from.city&&(q.alt?.[0]?.city||q.ctx?.city)===to.city);
+  if(back){
+   v.back=back.i;
+   const n=Math.max(1,Math.round((back.t-r.t)/12));
+   v.pick=f309fill(Wf.back,{TO:place(to),FROM:place(from),N:n===1?'год':f309yrs(n)});
+  }else{
+   v.pick=f309fill(stay?T.stay.pick:T.move.pick,{TO:place(to),FROM:place(from)});
+   v.alt.push(f309fill(stay?T.stay.alt:T.move.alt,{TO:place(to),FROM:place(from)}));
+  }
   const Y=H.year;
   const a1=cityAt309(from.cc,from.city,Y),a2=cityAt309(to.cc,to.city,Y);
   if(a1&&a2&&!abroad&&a1.w>0&&a2.w>0){
-   v.what=f309fill(Wf.city,{Y,C1:from.city,W1:f309money(a1.w,from.cc),R1:Math.round(a1.r/a1.w*100),C2:to.city,W2:f309money(a2.w,to.cc),R2:Math.round(a2.r/a2.w*100)});
-   v.money=true;
+   // Доли, без номиналов: насколько выше зарплаты, сколько съедает аренда, сколько остаётся после неё.
+   const pct=(x,y)=>{const d=Math.round((x/y-1)*100);return Math.abs(d)<3?Wf.citySame:f309fill(d>0?Wf.cityMore:Wf.cityLess,{D:Math.abs(d)});};
+   const left1=a1.w-a1.r,left2=a2.w-a2.r;
+   if(left1>0&&left2>0)v.what=f309fill(Wf.city,{C1:from.city,C2:to.city,WD:pct(a2.w,a1.w),R1:Math.round(a1.r/a1.w*100),R2:Math.round(a2.r/a2.w*100),BD:pct(left2,left1)});
   }else if(abroad){
    // Разные валюты: сравнение — что покупает средняя зарплата (зарплата / цены страны), одно число.
    const buy=c0=>{const C=countries?.[c0];return C&&C.wage>0&&C.cost>0?(C.wage*idxAdj309(c0,'w',Y))/(C.cost*idxAdj309(c0,'p',Y)):null;};
@@ -548,21 +566,21 @@ function forkView309(L,r){
   if(k==='study'&&!o){
    // Без отвергнутого варианта — что вышло: работали ли по этой специальности.
    const did=L.F.filter(q=>q.kind==='job'&&q.t>r.t).map(q=>q.pick?.p).find(pid=>g.some(x=>x.id===pid));
-   v.what=f309fill(Wf.studyYou,{SP:Q.spName,G:names,YOU:did?f309fill(Wf.youDid,{P:f309low(f309prof(did)?.title||'')}):Wf.youNot});
+   v.what=f309fill(Wf.studyYou,{SP:Q.spName,G:names,YOU:did?f309fill(Wf.youDid,{P:f309low(f309prof(did)?.title||'')}):f309fill(Wf.youNot,{P:f309low(g[0].title)})});
    v.label=finaleUi309.outcome;
    return v;
   }
   const ccQ=Q.p?.country||target?.cc||cc,cityQ=Q.p?.city||target?.city||H.housing?.city;
   const {months,Y}=stint309(L,r);
-  const pay=payAt309(g[0].id,ccQ,cityQ,months,Y);
+  const pay=payAt309(g[0].id,ccQ,cityQ,months,Y,sinceY);
   if(!pay)return null;
   let CMP='';
   const own=L.career?.lastProf;
   if(own&&!g.some(x=>x.id===own)){
-   const m=payAt309(own,ccQ,cityQ,months,Y);
+   const m=payAt309(own,ccQ,cityQ,months,Y,sinceY);
    if(m){const d=Math.round(Math.abs(pay.v/m.v-1)*100);CMP=d<3?f309fill(Wf.studyEq,{P:f309low(m.title)}):f309fill(Wf.studyCmp,{D:d,MORE:pay.v>m.v?'больше':'меньше',P:f309low(m.title)});}
   }
-  v.what=f309fill(Wf.study,{SP:Q.spName,G:names,S:f309money(pay.v,ccQ),Y,CMP});
+  v.what=f309fill(Wf.study,{SP:Q.spName,G:names,S:f309money(pay.v,ccQ),Y,Y0:sinceY,CMP});
   v.money=true;
   return v;
  }
@@ -647,17 +665,18 @@ function forks309(L,list){
  try{
   if(typeof forkSummary306==='function')top=forkSummary306(list?{...H,forks306:{list}}:H,finale309Cfg.forks.pool);
  }catch(e){top=[];}
- const F=list||L.F,out=[],seen=new Set();
+ const F=list||L.F,out=[],seen=new Set(),merged=new Set();
  for(const x of top){
   if(out.length>=finale309Cfg.forks.max)break;
   const r=F.find(q=>q.i===x.i);if(!r)continue;
   // Ребёнок — строкой в «Людях», путь к нему — развилкой «parent».
-  if(r.kind==='kid'||r.kind==='promo')continue;
+  if(r.kind==='kid'||r.kind==='promo'||merged.has(r.i))continue;
   let v=null;try{v=forkView309(L,r);}catch(e){v=null;}
   if(!v||!v.pick||!v.what)continue;
+  if(v.back){merged.add(v.back);const j=out.findIndex(o=>o.i===v.back);if(j>=0)out.splice(j,1);}
   const key=v.who?'who:'+v.who:r.k;
   if(seen.has(key))continue;seen.add(key);
-  out.push({...v,t:r.t,kind:r.kind,k:r.k,score:x.score});
+  out.push({...v,i:r.i,t:r.t,kind:r.kind,k:r.k,score:x.score});
  }
  return out.sort((a,b)=>a.t-b.t);
 }
