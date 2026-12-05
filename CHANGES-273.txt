@@ -716,7 +716,8 @@ text_audit) и fixes2738.js — после fixes27573.js, последними �
   verify27539_street, verify2731_people, verify273_card, verify277b_gate, verify27514_budget, verify27563_sverka,
   verify304_storage, verify275_saves (74 ok, 5 пропущено — имитации localStorage), verify2753_illness,
   verify2733_study, verify27571_offers, verify270_family, verify.js, verify27573_money, verify316_romance,
-  verify312_biz, verify307_camps, verify27548_space, verify309_finale.
+  verify312_biz, verify307_camps, verify27548_space, verify309_finale, verify27552_money, verify27561_asks,
+  verify295_prof, verify2831_pensions.
 - Регулярки порядка файлов (fixes2738*.js после fixes27573.js): 291, 27539, 27553, 27548, 27563, 27569, 2831, 305,
   307, 309, 311, 312, 314, 315, 316, 27573, 273_card; в 291, 27539, 27552, 27561, 295 заодно — прежние пропуски
   (31x, fixes2757x и fixes27573 после слияний 311–317 эти проверки уже не пропускали).
