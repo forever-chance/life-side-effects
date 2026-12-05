@@ -36,8 +36,10 @@ const STORE304={
  waitMs:10000,waitMovedMs:45000,inDb:'life-idb304' /* 275.69 */
 };
 // 275.74: ранние копии (годовые точки) — большие и не нужные для восстановления: в аварийную копию и копию при уходе
-// (маленький localStorage) не идут.
-function bulky304(k){return String(k).startsWith('life-point27574-');}
+// (маленький localStorage) не идут, в памяти слоя их значения не держатся — только ключи (`lazy`); значение читается из
+// базы по запросу (`store304.getAsync`). Диапазон ключей сплошной: от 'life-point27574-' до 'life-point27574.'.
+const BULKY304='life-point27574-',BULKY304_END='life-point27574.';
+function bulky304(k){return String(k).startsWith(BULKY304);}
 function store304Key(k){
  k=String(k);
  if(STORE304.exact.includes(k))return true;
@@ -64,6 +66,8 @@ const store304=(()=>{
  let keysCache=null,db=null,scheduled=false,inflight=false,again=false,unloading=false,retries=0,retryTimer=null,streak=0;
  api.mirror=false;
  const migrated=new Map(),lsRemove=new Set();
+ const lazy=new Set();         /* 275.74: ключи ранних копий в базе, значения которых не в памяти */
+ let reads=0;                  /* 275.74: чтения getAsync в полёте (их ждёт idle) */
  api.mode='idb';api.hidden=true;
 
  const realGet=k=>{try{return real?real.getItem(k):null;}catch{return null;}};
@@ -120,6 +124,7 @@ const store304=(()=>{
   if(!api.ready){early.push(m);return;}
   for(const [k,v] of m.e){
    if(!store304Key(k))continue;
+   if(bulky304(k)){disk.delete(k);if(v==null)lazy.delete(k);else lazy.add(k);if(!dirty.has(k)&&!issued.has(k))mem.delete(k);keysCache=null;continue;} /* 275.74 */
    if(v==null)disk.delete(k);else disk.set(k,v);
    if(dirty.has(k)||issued.has(k))continue;
    if(v==null)mem.delete(k);else mem.set(k,v);
@@ -150,18 +155,25 @@ const store304=(()=>{
    req.onblocked=()=>{};
   });
  }
- function loadAll(d){
+ // 275.74: без full значения ранних копий не читаются — только их ключи (out.lazy).
+ function loadAll(d,full=false){
   return new Promise((res,rej)=>{
    const out=new Map();
+   out.lazy=[];
    let tx;
    try{tx=d.transaction(STORE304.store,'readonly');}catch(e){rej(e);return;}
    const st=tx.objectStore(STORE304.store);
-   if(typeof st.getAll==='function'&&typeof st.getAllKeys==='function'){
+   let R=null;
+   try{if(!full&&typeof IDBKeyRange!=='undefined')R={lo:IDBKeyRange.upperBound(BULKY304,true),hi:IDBKeyRange.lowerBound(BULKY304_END),mid:IDBKeyRange.bound(BULKY304,BULKY304_END,false,true)};}catch{R=null;}
+   if(R&&typeof st.getAll==='function'&&typeof st.getAllKeys==='function'){
+    const parts=[R.lo,R.hi].map(r=>({k:st.getAllKeys(r),v:st.getAll(r)})),mk=st.getAllKeys(R.mid);
+    tx.oncomplete=()=>{for(const p of parts){const ks=p.k.result||[],vs=p.v.result||[];for(let i=0;i<ks.length;i++)if(typeof vs[i]==='string')out.set(String(ks[i]),vs[i]);}for(const k of mk.result||[])out.lazy.push(String(k));res(out);};
+   }else if(typeof st.getAll==='function'&&typeof st.getAllKeys==='function'){
     const kr=st.getAllKeys(),vr=st.getAll();
     tx.oncomplete=()=>{const ks=kr.result||[],vs=vr.result||[];for(let i=0;i<ks.length;i++)if(typeof vs[i]==='string')out.set(String(ks[i]),vs[i]);res(out);};
    }else{
     const cur=st.openCursor();
-    cur.onsuccess=()=>{const c=cur.result;if(!c)return;if(typeof c.value==='string')out.set(String(c.key),c.value);c.continue();};
+    cur.onsuccess=()=>{const c=cur.result;if(!c)return;if(typeof c.value==='string'){const k=String(c.key);if(!full&&bulky304(k))out.lazy.push(k);else out.set(k,c.value);}c.continue();};
     tx.oncomplete=()=>res(out);
    }
    tx.onerror=tx.onabort=()=>rej(tx.error||new Error('read'));
@@ -249,6 +261,8 @@ const store304=(()=>{
    inflight=false;
    const sent=[];
    for(const [k,v] of fin){
+    // 275.74: ранняя копия записана — значение из памяти уходит, остаётся ключ; другим вкладкам — только ключ.
+    if(bulky304(k)){disk.delete(k);if(v==null)lazy.delete(k);else lazy.add(k);if(!dirty.has(k)&&!issued.has(k)){mem.delete(k);keysCache=null;}sent.push([k,v==null?null:1]);continue;}
     if(v==null)disk.delete(k);else disk.set(k,v);
     if(!dirty.has(k)&&!issued.has(k)&&mem.get(k)!==(v??undefined)){if(v==null)mem.delete(k);else mem.set(k,v);keysCache=null;}
     sent.push([k,v]);
@@ -411,6 +425,7 @@ const store304=(()=>{
 
  // ---------- Интерфейс localStorage ----------
  function setKey(k,v){
+  if(v==null&&lazy.has(k))lazy.delete(k); /* 275.74 */
   if(!dirty.has(k))dirty.set(k,issued.has(k)?issued.get(k):(disk.has(k)?disk.get(k):null));
   if(v==null)mem.delete(k);else mem.set(k,v);
   keysCache=null;
@@ -419,7 +434,7 @@ const store304=(()=>{
  function keyList(){
   if(keysCache)return keysCache;
   const out=[];
-  if(api.mode==='idb'||!api.ready){for(const k of realKeys())if(!store304Key(k))out.push(k);if(!api.hidden)for(const k of mem.keys())out.push(k);}
+  if(api.mode==='idb'||!api.ready){for(const k of realKeys())if(!store304Key(k))out.push(k);if(!api.hidden){for(const k of mem.keys())out.push(k);for(const k of lazy)if(!mem.has(k))out.push(k);}} /* 275.74: и ключи ранних копий */
   else out.push(...realKeys());
   keysCache=out;
   queueMicrotask(()=>{keysCache=null;});
@@ -445,7 +460,7 @@ const store304=(()=>{
    if(passThrough()||!store304Key(k)){keysCache=null;if(!real)return window.localStorage.removeItem(k);return real.removeItem(k);}
    if(!api.ready){pre.push([k,null]);mem.delete(k);keysCache=null;return;}
    if(api.mirror&&real&&!bulky304(k))try{mirrorSet(k,null);}catch{} /* 275.74 */
-   if(!mem.has(k)&&!disk.has(k)&&!dirty.has(k))return;
+   if(!mem.has(k)&&!disk.has(k)&&!dirty.has(k)&&!lazy.has(k))return; /* 275.74: lazy */
    setKey(k,null);
   },
   clear(){
@@ -493,11 +508,13 @@ const store304=(()=>{
   if(rescueRaw)api.rescueBook=parse(L.get('life-saves275'));
   api.rescuedIds=rescued;
   for(const [k,v] of D){disk.set(k,v);mem.set(k,v);}
+  for(const k of D.lazy||[])lazy.add(k); /* 275.74 */
   const cleared=pre.some(op=>op[0]==='*clear');
   if(!cleared){
    const vaultL=L.get('life-vault-v1');
    for(const [k,v] of L){
     if(k==='life-delete-journal17'){lsRemove.add(k);continue;}
+    if(lazy.has(k)){lsRemove.add(k);continue;} /* 275.74: ранняя копия уже в базе */
     if(!D.has(k)){
      if(k==='life-vault-v1')continue;
      mem.set(k,v);dirty.set(k,null);migrated.set(k,v);continue;
@@ -628,12 +645,26 @@ const store304=(()=>{
  api.rescueDone=id=>{rescueIds.delete(id);rescueDrop([id]);};
  api.pending=()=>dirty.size+(inflight?1:0);
  api.whenWritten=whenWritten;
- api.idle=()=>new Promise(res=>{const t=()=>{if(!dirty.size&&!inflight&&!scheduled)res();else setTimeout(t,20);};t();});
+ api.idle=()=>new Promise(res=>{const t=()=>{if(!dirty.size&&!inflight&&!scheduled&&!reads)res();else setTimeout(t,20);};t();}); /* 275.74: и чтения getAsync */
+ // 275.74: значение ключа, в том числе ранней копии, которой нет в памяти (читается из базы).
+ api.getAsync=k=>{
+  k=String(k);
+  if(api.mode!=='idb'||!bulky304(k)||mem.has(k)||!lazy.has(k))return Promise.resolve(methods.getItem(k));
+  reads++;
+  return getDb().then(d=>new Promise((res,rej)=>{
+   const tx=d.transaction(STORE304.store,'readonly'),r=tx.objectStore(STORE304.store).get(k);
+   r.onsuccess=()=>res(typeof r.result==='string'?r.result:null);
+   tx.onerror=tx.onabort=()=>rej(tx.error||new Error('read'));
+  })).finally(()=>{reads--;});
+ };
+ api.lazyKeys=()=>[...lazy];
+ // 275.74: idle ждёт и эту работу (возврат ранней копии: чтение из базы, потом запись).
+ api.track=p=>{reads++;const done=()=>{reads--;};Promise.resolve(p).then(done,done);return p;};
  api.memKeys=()=>[...mem.keys()];
  api.peek=k=>mem.has(k)?mem.get(k):null;
  api.diskKeys=()=>[...disk.keys()];
  api.lsGet=realGet;
- api.dbRead=()=>getDb().then(loadAll);
+ api.dbRead=()=>getDb().then(d=>loadAll(d,true)); /* 275.74: целиком, с ранними копиями */
  return api;
 })();
 

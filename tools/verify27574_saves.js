@@ -84,6 +84,7 @@ function helpers() {
   // Месяцы с записью каждые полгода (как дважды в месяц в игре — точка ложится при первой записи года).
   window.__years = async n => { for (let i = 0; i < 12 * n; i++) { __month(1); if (i % 6 === 5) { __flush(); await new Promise(r => setTimeout(r, 5)); } } __flush(); await __idle(); };
   window.__born = c => { s = null; intro(); const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; set('country', c); set('startAge', '18'); start(); __quiet(); __close(); };
+  window.__val = k => (typeof store304 !== 'undefined' && store304.getAsync) ? store304.getAsync(k) : Promise.resolve(localStorage.getItem(k));
   window.__toast = () => document.querySelector('.toast')?.textContent || '';
   window.__modal = () => ({ open: $('#modal').open, title: document.querySelector('#modal h2')?.textContent || '', text: document.querySelector('#modal > p')?.textContent || '', opts: [...document.querySelectorAll('#modal .options button')].map(b => ({ t: b.textContent.trim(), d: b.disabled })), list: [...document.querySelectorAll('#modal .import27574-list li')].map(li => li.textContent) });
   window.__click = re => { const b = [...document.querySelectorAll('#modal button')].find(b => new RegExp(re).test(b.textContent.trim()) && !b.disabled); if (!b) return false; b.click(); return true; };
@@ -123,7 +124,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
     check(assets.includes('fixes27574.js') && assets.includes('fixes27574-data.js') && JSON.stringify(assets) === raw && [...assets].sort().join('\n') === assets.join('\n'), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const w = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
-    check(/const offlineCache = 'life-offline-317\.10';/.test(w), '0. кэш life-offline-317.10');
+    check(/const offlineCache = 'life-offline-317\.13';/.test(w), '0. кэш life-offline-317.13');
     const boot = fs.readFileSync(path.join(ROOT, 'storage304-boot.js'), 'utf8');
     check(/prefixes:\[[^\]]*'life-point27574-'/.test(boot) && /bulky304/.test(boot), '0. префикс ранних копий — в STORE304, в аварийную копию не идут');
     const src = ['fixes27574.js', 'fixes27574-data.js'].map(x => fs.existsSync(path.join(ROOT, x)) ? fs.readFileSync(path.join(ROOT, x), 'utf8') : '').join('\n');
@@ -152,7 +153,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     const r = await pg.evaluate(async () => {
       const pts = __points().map(k => { const [kind, t, y, m, a] = k.split('@')[1].match(/^(.)(\d+)\.(\d+)\.(\d+)\.(\d+)/).slice(1); return { kind, t: +t, y: +y, m: +m, a: +a, k }; });
       const db = await __db();
-      return { year: s.year, age: s.age, born: s.birthYear, pts, inDb: db ? pts.every(p => typeof db[p.k] === 'string' && db[p.k].startsWith('deflate-v1:')) : null, inReal: Object.keys(__real()).filter(k => k.startsWith('life-point27574-')).length, readable: pts.every(p => __dec(localStorage.getItem(p.k))?.saveId === s.saveId), mode: typeof store304 !== 'undefined' ? store304.mode : '-' };
+      return { year: s.year, age: s.age, born: s.birthYear, pts, inDb: db ? pts.every(p => typeof db[p.k] === 'string' && db[p.k].startsWith('deflate-v1:')) : null, inReal: Object.keys(__real()).filter(k => k.startsWith('life-point27574-')).length, readable: (await Promise.all(pts.map(p => __val(p.k)))).every(v => __dec(v)?.saveId === s.saveId), mem: typeof store304 !== 'undefined' && store304.memKeys ? store304.memKeys().filter(k => k.startsWith('life-point27574-')).length : 0, mode: typeof store304 !== 'undefined' ? store304.mode : '-' };
     });
     const ys = r.pts.filter(p => p.kind === 'y').map(p => p.y).sort((a, b) => b - a);
     const recent = ys.slice(0, 5), older = ys.slice(5);
@@ -160,6 +161,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     check(older.length <= 3 && new Set(older.map(y => Math.floor(y / 5))).size === older.length && older.every(y => y < recent[4]), '1. старше пяти лет — не больше трёх, по одной на пятилетку', older);
     check(r.readable, '1. ранняя копия — запись той же жизни (тот же формат «deflate-v1:»)');
     if (!LS) check(r.inDb === true && r.inReal === 0, '1. ранние копии — в базе, не в localStorage', r);
+    if (!LS) check(r.mem === 0, '1. значений ранних копий нет в памяти слоя 304 (читаются из базы по запросу)', r.mem);
     const sp = await pg.evaluate(() => { const sp = space27566(), x = sp.lives[s.saveId]; const rows = spaceRows27566(sp, [{ id: s.saveId, life: s }]); return { points: x.points || 0, row: rows.find(r => r.id === s.saveId)?.text || '' }; });
     check(sp.points > 0 && /ранние копии/.test(sp.row), '1. «что сколько занимает»: ранние копии — в строке жизни', sp);
     // ---------- 2. Вернуть более раннюю копию ----------
@@ -219,6 +221,53 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     await ctx.close();
   });
 
+  // ---------- 2б. Ветки и копии «перед возвратом» ----------
+  await section('2б. ветки и копии «перед возвратом»', async () => {
+    const ctx = await context(browser);
+    const pg = await openPage(ctx);
+    await pg.evaluate(async () => { localStorage.clear(); __born('ru'); await __years(6); });
+    const r = await pg.evaluate(async () => {
+      const out = {}, menuHints = () => { openLives(); document.querySelector('#modal .life-points27574')?.click(); const m = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent); __close(); return m; };
+      const restore = async key => { const p = pointParse27574(key); const i = points27574(s.saveId).findIndex(x => x.key === key); if (i < 0) return false; pointsIds27574 = [s.saveId]; pointAsk27574(s.saveId, key, 0); if (!__click('^Вернуть копию')) return false; __close(); await __idle(); return s.clock.ticks === p.t; };
+      const ys = points27574(s.saveId).filter(p => p.kind === 'y').sort((a, b) => b.y - a.y);
+      const P = ys[3]; out.T0 = s.clock.ticks; out.P = P.t;
+      out.ok1 = await restore(P.key);
+      out.br1 = s.branch27574;
+      await __years(2); out.T1 = s.clock.ticks;
+      const mine = points27574(s.saveId).filter(p => p.kind === 'y' && p.b === s.branch27574);
+      out.own = await Promise.all(mine.map(async p => __dec(await __val(p.key))?.branch27574));
+      const hints = menuHints();
+      out.hintP = hints.some(h => h.includes(String(P.y)) && /годовая копия/.test(h));
+      out.hintOld = hints.some(h => /прежний ход жизни/.test(h));
+      out.ok2 = await restore(P.key);
+      __month(6); __flush(); await __idle(); out.T2 = s.clock.ticks;
+      out.ok3 = await restore(P.key);
+      out.r = points27574(s.saveId).filter(p => p.kind === 'r').map(p => p.t);
+      out.errs = 0;
+      return out;
+    });
+    check(r.ok1 && r.ok2 && r.ok3, '2б. ту же раннюю копию можно вернуть несколько раз', r);
+    check(r.br1 && r.own.length >= 1 && r.own.every(b => b === r.br1), '2б. после возврата жизнь идёт новой веткой, её годовые копии — свои', r);
+    check(r.hintP && r.hintOld, '2б. возвращённая копия — в этом ходе жизни, годовые копии брошенной ветки подписаны «прежний ход жизни»', r);
+    check(r.r.length === 2 && r.r[0] === r.T2 && r.r.includes(r.T1), '2б. копии «перед возвратом» — две самые новые по времени создания (последняя — с меньшим тиком — на месте)', r);
+    // Испорченная основная запись: при возврате резервная (целая) уходит в копию «перед возвратом» и сама не тронута.
+    const b = await pg.evaluate(async () => {
+      const id = s.saveId, key = 'life-character-' + id; __flush(); await __idle();
+      const back = localStorage.getItem(key + '-backup'), bt = __dec(back).clock.ticks;
+      localStorage.setItem(key, 'deflate-v1:AAAAbroken'); await __idle();
+      const P = points27574(id).filter(p => p.kind === 'y').sort((a, b) => a.y - b.y)[0];
+      const rBefore = points27574(id).filter(p => p.kind === 'r').length;
+      await pointRestore27574(id, P.key); __close(); await __idle();
+      const rs = points27574(id).filter(p => p.kind === 'r');
+      const rec = JSON.parse(localStorage.getItem('life-saves275')).lives[id];
+      return { bt, backSame: localStorage.getItem(key + '-backup') === back, rNewest: rs[0]?.t, rBefore, rAfter: rs.length, mainT: __dec(localStorage.getItem(key))?.clock?.ticks, P: P.t, recOk: rec?.b === fingerprint275(back) };
+    });
+    check(b.backSame && b.rNewest === b.bt && b.mainT === b.P && b.recOk, '2б. основная запись испорчена: резервная не тронута, её версия — копией «перед возвратом», отпечаток — её', b);
+    const errs = pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
+    check(!errs.length, '2б. без ошибок на странице', errs.slice(0, 3));
+    await ctx.close();
+  });
+
   // ---------- 4б. Импорт в новый браузер ----------
   await section('4. импорт в новый браузер', async () => {
     if (!F1 || !F2) throw new Error('нет файлов копии');
@@ -274,6 +323,11 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     m = await pickFile(pg, tmpFile('bad.json', bad));
     check(bad !== full && L2 !== L2bad && m.list.some(x => /контрольная сумма не сошлась/.test(x)), '5. изменённая жизнь: «повреждена (контрольная сумма не сошлась)»', m.list);
     await pg.evaluate(() => __close());
+    // Обрезанный файл, в котором ещё и первая жизнь изменена: сумма проверяется и при спасении (общая сумма — после оглавления).
+    const L1 = lines[li - 1], L1bad = L1.replace('"cash":' + F2data.lives[0].cash, '"cash":' + (F2data.lives[0].cash + 100000));
+    m = await pickFile(pg, tmpFile('cutbad.json', cut.replace(L1, L1bad)));
+    check(L1 !== L1bad && /обрезан/.test(m.text) && m.list.length === 1 && /контрольная сумма не сошлась/.test(m.list[0]) && m.opts[0].d, '5. обрезанный файл с изменённой жизнью: сумма проверена и при спасении', m);
+    await pg.evaluate(() => __close());
     m = await pickFile(pg, tmpFile('toc.json', full.replace('"dead":false', '"dead":true')));
     check(/Оглавление файла повреждено/.test(m.text), '5. изменённое оглавление: «Оглавление файла повреждено»', m.text);
     await pg.evaluate(() => __close());
@@ -284,6 +338,60 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     check(/Что в файле/.test(m.title) && /прежней версии игры/.test(m.text), '5. копия прежнего формата принимается (без оглавления — так и сказано)', m.text);
     await pg.evaluate(() => __close());
     await ctx.close();
+  });
+
+  // ---------- 5б. Импорт: продолжена, повторы, откат ----------
+  await section('5б. импорт: продолженная жизнь, повторы в файле, откат', async () => {
+    const ctx = await context(browser);
+    const pg = await openPage(ctx);
+    await pg.evaluate(async () => { localStorage.clear(); __born('ru'); await __years(2); });
+    const F = await download(pg, () => exportLives());
+    const c = await pg.evaluate(async () => {
+      const id = s.saveId, life = JSON.parse(JSON.stringify(s));
+      life.clock.ticks -= 6; life.dead = true; life.continued274 = { saveId: 'life-heir27574', name: 'Наследник', label: 'Сын' };
+      const st = packChecked275(JSON.stringify(life));
+      s = null; intro();
+      localStorage.setItem('life-character-' + id, st); localStorage.setItem('life-character-' + id + '-backup', st); rememberWrite275(id, st, st); await __idle();
+      return id;
+    });
+    let m = await pickFile(pg, F.file);
+    check(m.list.length === 1 && /продолжена за близкого — пропустим/.test(m.list[0]) && m.opts[0].d, '5б. у вас жизнь продолжена за близкого, в файле версия новее — не заменяется', m.list);
+    await pg.evaluate(() => __close());
+    // Две копии одной жизни в файле (старая — под другим id): берётся новая, старая — «другой ход жизни», по кнопке — отдельной жизнью.
+    const d = await pg.evaluate(async () => {
+      localStorage.clear(); __born('de'); await __years(1);
+      const old = JSON.parse(JSON.stringify(s)); old.saveId = 'life-old27574x'; await __years(2);
+      const nw = JSON.parse(JSON.stringify(s));
+      localStorage.clear(); s = null; intro();
+      return JSON.stringify({ format: 'life-side-effects', version: 1, lives: [old, nw] });
+    });
+    m = await pickFile(pg, tmpFile('dup.json', d));
+    check(/Импортировать 1/.test(m.opts[0].t) && m.list.some(x => /другой ход жизни/.test(x)) && m.list.some(x => /новая/.test(x)) && m.opts.some(o => /повторы отдельными жизнями \(1\)/.test(o.t)), '5б. две копии одной жизни в файле: берётся новая, старая — «другой ход жизни»', m);
+    const dn = await pg.evaluate(async () => { const n = !!__click('повторы отдельными'); await __idle(); return { n, ids: vaultIndex().ids.length, charOk: vaultIndex().ids.every(id => readLife(id)) }; });
+    check(dn.n && dn.ids === 2 && dn.charOk, '5б. «Импортировать и повторы отдельными жизнями» — обе жизни', dn);
+    // Откат: запись второй жизни не прошла — ничего не записано, новая копия «перед возвратом» убрана.
+    const ctx2 = await context(browser);
+    const p2 = await openPage(ctx2);
+    await p2.evaluate(() => { localStorage.clear(); s = null; intro(); });
+    await pg.evaluate(async () => { localStorage.clear(); __born('ru'); await __years(1); __born('fr'); await __years(1); });
+    const F1 = await download(pg, () => exportLives());
+    m = await pickFile(p2, F1.file); await p2.evaluate(() => __click('^Импортировать'));
+    const ids = await p2.evaluate(async () => { await __idle(); __close(); return vaultIndex().ids; });
+    await pg.evaluate(async id => { loadCharacter(id); __close(); await __years(1); }, ids[0]);
+    const F2 = await download(pg, () => exportLives());
+    await p2.evaluate(async id => { deleteLife17(id); __close(); await __idle(); }, ids[1]);
+    const snap = await p2.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+    m = await pickFile(p2, F2.file);
+    const rb = await p2.evaluate(async id2 => {
+      const base = setWithRoom275; setWithRoom275 = function (k, v, id) { if (k === 'life-character-' + id2) throw new Error('boom'); return base.call(this, k, v, id); };
+      try { __click('^Импортировать'); } finally { setWithRoom275 = base; }
+      await __idle(); const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return { o, toast: __toast() };
+    }, ids[1]);
+    const diff = [...new Set([...Object.keys(snap), ...Object.keys(rb.o)])].filter(k => snap[k] !== rb.o[k]);
+    check(m.list.some(x => /в файле новее/.test(x)) && !diff.length && /Ничего не записано/.test(rb.toast), '5б. запись не прошла — хранилище как было (и без новой копии «перед возвратом»), сказано честно', { diff, toast: rb.toast });
+    const errs = [...pg.__errors, ...p2.__errors].filter(e => !KNOWN_ERRORS.test(e));
+    check(!errs.length, '5б. без ошибок на странице', errs.slice(0, 3));
+    await ctx.close(); await ctx2.close();
   });
 
   // ---------- 8. Место (localStorage) ----------
