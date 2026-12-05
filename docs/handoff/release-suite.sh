@@ -45,6 +45,9 @@ run verify308_wallets env INF=off node tools/verify308_wallets.js
 # 311: уход за родителями, конец, горе, вина — и с индексом, и INF=off (прогноз = факт после «Нанять помощницу»).
 run verify311_elder.inf node tools/verify311_elder.js
 run verify311_elder env INF=off node tools/verify311_elder.js
+# 313: отзывы на работы героя — с индексом и INF=off.
+run verify313_reviews.inf node tools/verify313_reviews.js
+run verify313_reviews env INF=off node tools/verify313_reviews.js
 # 275.65: противоречивые черты — и с индексом, и INF=off.
 run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js

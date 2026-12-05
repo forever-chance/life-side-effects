@@ -1,8 +1,8 @@
 310 «Эмиграция: путь вместо тупика»
 ====================================
 
-Файлы: emigr310-data.js (страны, числа, слова — в LIVE_DATA text_audit), emigr310.js — оба после elder311*.js (311),
-сразу перед forks306.js (дальше storage304.js и bootstrap61.js). Кэш life-offline-311.1 (после слияния 311). Тест tools/verify310_emigr.js
+Файлы: emigr310-data.js (страны, числа, слова — в LIVE_DATA text_audit), emigr310.js — оба после elder311*.js (311) и reviews313*.js (313),
+сразу перед forks306.js (дальше storage304.js и bootstrap61.js). Кэш life-offline-313.1 (после слияния 311 и 313). Тест tools/verify310_emigr.js
 (с индексом и INF=off; BASE=1 — без файлов 310). Стенд tools/emigr310_lives.js — длинные жизни с переездом за границу.
 
 ЧТО БЫЛО (ДИАГНОСТИКА)
