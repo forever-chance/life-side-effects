@@ -80,6 +80,9 @@ run verify314_goal env INF=off node tools/verify314_goal.js
 # 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
 run verify312_biz.inf node tools/verify312_biz.js
 run verify312_biz env INF=off node tools/verify312_biz.js
+# 317: труппа театра и программа кинотеатра — и с индексом, и INF=off.
+run verify317_troupe.inf node tools/verify317_troupe.js
+run verify317_troupe env INF=off node tools/verify317_troupe.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
