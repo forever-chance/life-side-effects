@@ -248,10 +248,13 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       let q = []; try { s.lastIllnessTick = s.clock.ticks; q = __force('dance', 0, () => __month()); } finally { Object.assign(injury315Cfg.agePick, keepA); }
       out.q = q.map(q => q.why); out.why = window.__why;
       if (!q.length) return { ...out, st: JSON.stringify(s.injury315), ill: s.illness, age: s.age, job: s.job?.professionId, pend: s.pending.length, logs: __logs(4) };
-      const w = __open({ ...q[0], t: s.clock.ticks }); out.text = w.text; out.labels = w.labels.map(b => b.l);
-      out.chance = /Шанс остаться ещё на сезон\s*\d+%/.test(w.text);
+      // Шанс на кнопке — тот, что показан: «не оставят» задаём до показа окна.
       const keep = { ...injury315Cfg.stay }; injury315Cfg.stay.min = .001; injury315Cfg.stay.max = .001;
-      try { __click(/^Остаться ещё на сезон$/); } finally { Object.assign(injury315Cfg.stay, keep); }
+      try {
+        const w = __open({ ...q[0], t: s.clock.ticks }); out.text = w.text; out.labels = w.labels.map(b => b.l);
+        out.chance = /Шанс остаться ещё на сезон\s*\d+%/.test(w.text);
+        __click(/^Остаться ещё на сезон$/);
+      } finally { Object.assign(injury315Cfg.stay, keep); }
       const P = s.injury315.plan; out.plan = P && { kind: P.kind, ok: P.ok, k: P.due - s.clock.ticks };
       let over = null; for (let i = 0; i < 5 && s.job; i++) { const qq = __month(); if (qq.length) over = qq.map(q => q.sub); }
       if (!over) { const qq = __month(); if (qq.length) over = qq.map(q => q.sub); }
