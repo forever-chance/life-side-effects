@@ -319,7 +319,10 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
     const k3 = T.kid(10, 'm', __P);
     family54().camps.push({ id: 'v26-camp', child: k3.id, kind: 'local', country: s.country, status: 'completed', ended: s.clock.ticks - 5 });
     childhood55().requests = childhood55().requests.filter(q => q.person !== k3.id);
-    const qc = childOffer55(k3, 'camp'); out.camp = qc && childRequestWhy55(qc);
+    const qc = childOffer55(k3, 'camp');
+    // 307: у просьбы — смена (q.shift307); прошлая смена кончилась за месяц до неё — «Следующая смена — с …» (полгода)
+    if (qc?.shift307) family54().camps.find(t => t.id === 'v26-camp').ended = qc.shift307.t - 1;
+    out.camp = qc && childRequestWhy55(qc);
     const cash = s.cash; s.cash = 1;
     family54().camps = family54().camps.filter(t => t.id !== 'v26-camp');
     out.campMoney = qc && childRequestWhy55(qc);
