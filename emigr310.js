@@ -379,9 +379,10 @@ function kidsMonth310(){
   p.lang310??={};
   grow310(p.lang310,loc,P.rate,P.cap);
   if((p.lang310[loc]||0)>=3&&level16(loc)<3&&!(z.kid||{})[p.id]){
-   (z.kid??={})[p.id]=s.clock.ticks;
-   const f=p.gender==='f';
+   const f=p.gender==='f',top=s.log[0];
    log(T310('kidLang',{N:p.name}),T310('kidLangText',{N:p.name,a:f?'а':'',LP:langPrep310(loc),on:f?'она':'он'}),'Семья');
+   // Зарисовку режиссёр может не пустить (лимит зарисовок) — тогда попробуем в другой месяц.
+   if(s.log[0]!==top)(z.kid??={})[p.id]=s.clock.ticks;
   }
  }
 }
@@ -538,8 +539,9 @@ function emigrMenu310(){
  if(!o.citizen&&typeof settlementMenu124==='function')opts.push({label:'Постоянное проживание',fn:settlementMenu124});
  if(!o.citizen&&typeof naturalizationMenu45==='function')opts.push({label:'Гражданство',fn:naturalizationMenu45});
  opts.push({label:'Закрыть',fn:()=>{}});
- if(typeof nextCard273!=='undefined')nextCard273={kind:'emigr310',area:'Работа',title:T310('title').replace('здесь',where),h2:'sub',build:()=>{
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'emigr310',area:'Работа',title:T310('title').replace('здесь',where),h2:'hide',build:()=>{
   const card={rows,need,more:[],main:steps.filter(q=>q.fn&&q.label&&!q.disabled).slice(0,2).map(q=>q.label),text:false};
+  const at=arrived310();card.sub=[countries[o.cc]?.name,at!==null&&at<=s.clock.ticks?'здесь '+lower273(sinceMonth273(at)):''].filter(Boolean).join(' · ');
   card.status=need.length?{text:'Мешает: '+need.map(n=>n.word310).filter(Boolean).slice(0,3).join(', '),tone:'bad'}:{text:T310('leadOk'),tone:'ok'};
   card.more.push({title:'Как это устроено',text:text+' Язык растёт и сам — от жизни в стране, работы и учёбы, но курс быстрее. Диплом другой страны признают один раз. Через пять лет жизни с разрешением можно оформить постоянное проживание, потом гражданство.'});
   card.moreHint='как это устроено';

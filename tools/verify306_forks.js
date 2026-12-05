@@ -87,7 +87,7 @@ async function helpers(pg, seed) {
     const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
     check(off.includes('forks306.js') && !raw.includes('\n'), 'офлайн: файл в offline-assets.json (одна строка)');
-    check(/life-offline-30[6-9]/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'кэш офлайн-версии поднят');
+    check(/life-offline-(30[6-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'кэш офлайн-версии поднят');
     check(!/\(\?<[=!]/.test(fs.readFileSync(path.join(ROOT, 'forks306.js'), 'utf8')), 'без lookbehind');
   }
 
