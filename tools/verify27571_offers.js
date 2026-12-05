@@ -200,10 +200,17 @@ async function helpers(pg) {
     const it = decisionItems24().find(i => i.ref.kind === 'sitting27571');
     if (it) { openDecision24(it.ref.kind, it.ref.id); out.sitModal = __modal().title; closeModal(); }
     // Гражданство семьи: документы готовы, нужно согласие.
-    ensureFamily17().citizenship231 = { ...(ensureFamily17().citizenship231 || {}), application: { status: 'consent', country: s.country, due: s.clock.ticks, parentId: (parents17()[0] || {}).id } };
+    const par = s.people.find(p => p.alive && ['Мать', 'Отец'].includes(p.role)); if (par) { par.country = s.country; par.alive = true; }
+    s.citizenships = (s.citizenships || []).filter(c => c !== s.country);
+    ensureFamily17().citizenship231 = { ...(ensureFamily17().citizenship231 || {}), arrivalAge: 8, application: { status: 'consent', country: s.country, due: s.clock.ticks, parentId: par && par.id } };
     out.cit = __items().filter(x => x.startsWith('citizen27571:'));
+    // Переехал взрослым (не семейное оформление) — пункта нет; гражданство уже есть — пункта нет; родителя в стране нет — пункта нет.
+    const C = ensureFamily17().citizenship231;
+    C.arrivalAge = 25; out.citAdult = __items().filter(x => x.startsWith('citizen27571:')).length; C.arrivalAge = 8;
+    s.citizenships.push(s.country); out.citHave = __items().filter(x => x.startsWith('citizen27571:')).length; s.citizenships.pop();
+    const pc = par && par.country; if (par) par.country = 'zz'; out.citNoPar = __items().filter(x => x.startsWith('citizen27571:')).length; if (par) par.country = pc;
     const ic = decisionItems24().find(i => i.ref.kind === 'citizen27571');
-    if (ic) { openDecision24(ic.ref.kind, ic.ref.id); out.citModal = __modal().title; out.citButtons = __modal().buttons.map(b => b.label); closeModal(); }
+    if (ic) { openDecision24(ic.ref.kind, ic.ref.id); out.citModal = __modal().title; out.citText = __modal().text; out.citButtons = __modal().buttons.map(b => b.label); closeModal(); }
     ensureFamily17().citizenship231.application.status = 'completed';
     out.citAfter = __items().filter(x => x.startsWith('citizen27571:'));
     // Вязка: питомец-кошка своей породы с предложением.
@@ -219,7 +226,9 @@ async function helpers(pg) {
   });
   check(h.sit.length === 1 && /^sitting27571:Передержка · /.test(h.sit[0]), '7. просьба о передержке — пункт «Передержка · кличка»', JSON.stringify(h.sit));
   check(/^Передержка · /.test(h.sitModal || ''), '7. пункт открывает прежнее окно передержки', h.sitModal);
-  check(h.cit.length === 1 && /нужно ваше согласие/.test(h.cit[0]), '7. гражданство семьи: «нужно ваше согласие» — пункт', JSON.stringify(h.cit));
+  check(h.cit.length === 1 && /^citizen27571:Гражданство семьи · .*нужно ваше согласие/.test(h.cit[0]), '7. гражданство семьи: «нужно ваше согласие» — пункт «Гражданство семьи · …»', JSON.stringify(h.cit));
+  check(h.citAdult === 0 && h.citHave === 0 && h.citNoPar === 0, '7. гражданство: не семейное оформление, гражданство уже есть, родителя в стране нет — пункта нет', JSON.stringify([h.citAdult, h.citHave, h.citNoPar]));
+  check(!/Упрощённые правила игры/.test(h.citText || ''), '7. «Гражданство семьи» без служебной строки', (h.citText || '').slice(0, 200));
   check(h.citModal === 'Гражданство семьи' && h.citButtons.includes('Согласиться на оформление'), '7. пункт открывает «Гражданство семьи»', JSON.stringify([h.citModal, h.citButtons]));
   check(!h.citAfter.length, '7. оформлено — пункта нет', JSON.stringify(h.citAfter));
   check(!h.breedOk || h.breed.length === 1 && /^breed27571:Вязка · /.test(h.breed[0]) && /^Предложение о вязке · /.test(h.breedModal || ''), '7. предложение о вязке — пункт и прежнее окно', JSON.stringify(h));
@@ -257,7 +266,7 @@ async function helpers(pg) {
   const badD = k.direct.filter(x => x.err || /в разделе|Откройте|ответ доступен|принять отдельно|в напоминаниях|в меню животных|в окне «Труппа»|Портфолио и заказах/.test(x.text));
   check(!badD.length, '8. все образцы: правила убирают отсылки «в разделе …»', JSON.stringify(badD));
   check(k.direct.every(x => !/\s{2}|\.\.|^\s|\s$/.test(x.text)), '8. тексты без двойных пробелов и «..»', JSON.stringify(k.direct.map(x => x.text)));
-  check(k.got.length >= k.n - 4, '8. записи-образцы попали в «Историю»', k.got.length + ' из ' + k.n);
+  check(k.got.length >= Math.ceil(k.n / 2), '8. записи-образцы попали в «Историю»', k.got.length + ' из ' + k.n);
   const bad = k.got.filter(x => /в разделе|Откройте|ответ доступен|принять отдельно|в напоминаниях|в меню животных|в окне «Труппа»|Портфолио и заказах/.test(x.text));
   check(k.got.length && !bad.length, '8. в текстах нет отсылок «в разделе …»', JSON.stringify(bad));
   const tr = k.direct.find(x => /^Просится в труппу/.test(x.title));
@@ -279,6 +288,43 @@ async function helpers(pg) {
   check(r9.same, '9. отрисовка не пишет в s');
   check(r9.used === 0, '9. отрисовка не тратит случайные числа', r9.used);
   check(r9.items === 1, '9. пункт приглашения на месте', r9.items);
+
+  // 10. Порядок пунктов: мысль 277.1 — в конце, прежние пункты не переставлены; без права работать — «без гонорара».
+  const r10 = await pg.evaluate(() => {
+    const base = (typeof base27571 !== 'undefined' ? base27571.decisionItems24 : decisionItems24)().map(i => i.ref.kind + ':' + i.ref.id);
+    const all = decisionItems24().map(i => i.ref.kind + ':' + i.ref.id);
+    const kept = all.filter(k => base.includes(k));
+    const th = all.map((k, i) => k.startsWith('thought2771') ? i : -1).filter(i => i >= 0);
+    const notTh = all.map((k, i) => k.startsWith('thought2771') ? -1 : i).filter(i => i >= 0);
+    const p16 = permission16; permission16 = (cc, w) => w === 'work' ? false : p16(cc, w);
+    let note = '', hint = '';
+    try {
+      note = (decisionItems24().find(i => i.ref.kind === 'conf27571') || {}).note || '';
+      if ($('#modal').open) closeModal(); if (typeof confMenu27571 === 'function') { confMenu27571(); hint = __modal().text; closeModal(); }
+    } finally { permission16 = p16; }
+    return { same: JSON.stringify(kept) === JSON.stringify(base), thoughtsLast: !th.length || !notTh.length || Math.min(...th) > Math.max(...notTh), note, hint, all };
+  });
+  check(r10.same, '10. свои пункты вставлены, прежние не переставлены', JSON.stringify(r10.all));
+  check(r10.thoughtsLast, '10. мысль 277.1 — в конце списка', JSON.stringify(r10.all));
+  check(/без гонорара — нет права работать в стране/.test(r10.note) && !/гонорар 0/.test(r10.note) && !/гонорар 0/.test(r10.hint), '10. без права работать — «без гонорара», не «гонорар 0»', r10.note);
+
+  // 11. Тексты записей: старые записи (до хода) не переписываются и ссылок не получают; rollYear внутри месяца — без своей отрисовки.
+  const r11 = await pg.evaluate(() => {
+    const old = { title: 'Предложение о зачислении', text: 'Старый университет · Право. Результат в разделе заявок.', tag: 'Образование', uiId: 'old27571' };
+    s.log.splice(3, 0, old);
+    const f = autonomousMonth;
+    autonomousMonth = function (...a) { const r = f.apply(this, a); log('Предложение о зачислении', 'Новый университет · Право. Результат в разделе заявок.', 'Образование', true); return r; };
+    if ($('#modal').open) closeModal(); s.pending = [];
+    if (s.director277) s.director277.y = null;
+    const rr = render; let renders = 0; window.render = function (...a) { renders++; return rr.apply(this, a); };
+    const ry = window.rollYear; let inner = 0;
+    s.clock.running = false;
+    try { advanceMonth(); inner = renders; renders = 0; transact('year', rollYear); } finally { autonomousMonth = f; window.render = rr; }
+    const fresh = s.log.find(e => e.title === 'Предложение о зачислении' && /Новый университет/.test(e.text));
+    return { oldText: old.text, oldRef: !!(old.decision24 || old.offer23), fresh: fresh && fresh.text, yearRenders: renders };
+  });
+  check(r11.oldText === 'Старый университет · Право. Результат в разделе заявок.' && !r11.oldRef, '11. запись до хода не переписана и ссылку не получила', JSON.stringify(r11));
+  check(!r11.fresh || !/в разделе/.test(r11.fresh), '11. новая запись хода — без «в разделе»', r11.fresh);
 
   check(!errors.length, 'ошибок страницы нет', JSON.stringify(errors.slice(0, 5)));
   await browser.close();

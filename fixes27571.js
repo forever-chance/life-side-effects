@@ -22,6 +22,7 @@
 const base27571={decisionItems24,decisionRecord24,decisionActive24,openDecision24,topic270,snoozeUntil270,
  advanceMonth,rollYear,conferenceMonth197:typeof conferenceMonth197==='function'?conferenceMonth197:null,
  planConference197:typeof planConference197==='function'?planConference197:null};
+const conf27571Here={from:false,depth:0};
 const kinds27571={conf:'conf27571',cit:'citizen27571',breed:'breed27571',sit:'sitting27571',walk:'walk27571'};
 const confLabels27571={yes:'Принять — подготовить доклад',no:'Отказаться',later:'Позже'};
 const confHours27571=3,confMonths27571=2;
@@ -36,6 +37,8 @@ function confOffer27571(){
  return o&&o.status==='available'&&o.ends>s.clock.ticks&&o.country===s.country&&o.city===residenceCity()?o:null;
 }
 function confFee27571(o){return o&&typeof permission16==='function'&&permission16(s.country,'work')?o.fee:0;}
+// Без права работать в стране — без гонорара: так и пишется, а не «гонорар 0».
+function feeWord27571(o){const f=confFee27571(o);return f?'гонорар '+money(f):'без гонорара — нет права работать в стране';}
 function confBusy27571(){return (s.clock?.tasks||[]).some(t=>t.kind==='conference197'&&!['completed','cancelled'].includes(t.state));}
 // Почему «Принять» серая — то же, что проверит planConference197 (кроме часов: их решает «Неделя не сходится»).
 function confWhy27571(o){
@@ -58,7 +61,7 @@ function confMenu27571(q=null){
  if(!o)return q?confSkip27571():toast('Приглашение уже закрыто.');
  const fee=confFee27571(o),why=confWhy27571(o),L=confLabels27571;
  let opts=[
-  {label:L.yes,hint:'Подготовка '+money(o.cost)+' · гонорар '+money(fee),disabled:!!why,why,fn:()=>acceptConf27571()},
+  {label:L.yes,hint:'Подготовка '+money(o.cost)+' · '+feeWord27571(o),disabled:!!why,why,fn:()=>acceptConf27571()},
   {label:L.no,fn:()=>declineConf27571()},
   {label:L.later,hint:'Ответить '+untilMonth273(o.ends-1),fn:()=>{}}];
  if(q)opts=opts.map(x=>({...x,fn:()=>{if(s.pending[0]!==q)return;s.pending.shift();try{x.fn();}catch(e){console.error(e);}}}));
@@ -89,7 +92,8 @@ function openWin27571(q){
 }
 function acceptConf27571(){
  const o=confOffer27571();if(!o)return toast('Приглашение уже закрыто.');
- const ok=planConference197(true);
+ let ok;
+ conf27571Here.from=true;try{ok=planConference197(true);}finally{conf27571Here.from=false;}
  if(ok===false&&!(typeof time276!=='undefined'&&time276.swallow))toast(confWhy27571(o)||'Проверьте подготовку, расписание и бюджет.');
  return ok;
 }
@@ -118,11 +122,16 @@ function confBlocked27571(invited){
   return !o||s.age>=18&&o.cost>Math.max(0,s.cash);
  }catch(e){return true;}
 }
+// «Отказаться» в «Неделя не сходится» — туда, откуда пришли: окно приглашения или прежнее «Конференции и выступления».
+function back27571(){
+ const from=conf27571Here.from;
+ return ()=>{if(from&&confOffer27571())return confMenu27571();if(typeof conferenceMenu197==='function')return conferenceMenu197();};
+}
 if(base27571.planConference197)planConference197=function(invited,...args){
  const B=base27571.planConference197;
  if(typeof gate276!=='function'||typeof forceRun276!=='function')return B.call(this,invited,...args);
  if(!gate276({label:'Доклад · '+((invited?confOffer27571()?.title:'')||'заявка'),hours:confHours27571,area:'plans',
-  blocked:()=>confBlocked27571(invited),go:()=>planConference197(invited,...args),back:invited?()=>confMenu27571():undefined}))return false;
+  blocked:()=>confBlocked27571(invited),go:()=>planConference197(invited,...args),back:back27571()}))return false;
  const o=invited?confOffer27571():null,blocked=confBlocked27571(invited);
  const ok=blocked?B.call(this,invited,...args):forceRun276(()=>B.call(this,invited,...args));
  try{
@@ -138,10 +147,16 @@ if(base27571.planConference197)planConference197=function(invited,...args){
 
 // ---------- 2. Пункты «Ожидают ответа» без прежнего пункта ----------
 // Только чтение: состояния не заводятся (s.pet38, s.petFamily79, s.family17 — как есть).
+// Только семейное оформление (переехали ребёнком): гражданства страны ещё нет, согласия ещё не давали, родитель живёт
+// в этой стране (у 'consent' — тот, кто подавал документы). Своё рабочее разрешение и натурализация — пункт documents45.
 function citizenApp27571(){
  const n=s?.family17?.citizenship231,q=n?.application;
- if(!q||!['consent','adult'].includes(q.status)||q.country!==s.country||s.age<18||s.dead)return null;
+ if(!q||!['consent','adult'].includes(q.status)||q.country!==s.country||s.age<18||s.dead||q.adultConsent)return null;
+ if(!(n.arrivalAge<18)||(s.citizenships||[]).includes(s.country))return null;
  if(q.status==='adult'&&(n.nextAttempt||0)>s.clock.ticks)return null;
+ const here=p=>!!p&&p.alive&&p.country===s.country;
+ if(q.status==='consent'&&!here(living(q.parentId)))return null;
+ if(q.status==='adult'&&!s.people.some(p=>['Мать','Отец'].includes(p.role)&&here(p)))return null;
  return q;
 }
 function sittings27571(){
@@ -183,14 +198,25 @@ decisionActive24=function(ref,...rest){return own27571(ref)?!!record27571(ref):b
 function items27571(){
  const out=[],add=(ref,q,title,note)=>{if(!snoozed27571(ref,q))out.push({ref,q,title,note,expires:q.expires});};
  const o=confOffer27571();
- if(o){const ref={kind:kinds27571.conf,id:confId27571(o)};add(ref,record27571(ref),'Приглашение с докладом',o.title+' · гонорар '+money(confFee27571(o))+' · '+confMonths27571+' мес. по '+confHours27571+' ч/нед.');}
+ if(o){const ref={kind:kinds27571.conf,id:confId27571(o)};add(ref,record27571(ref),'Приглашение с докладом',o.title+' · '+feeWord27571(o)+' · '+confMonths27571+' мес. по '+confHours27571+' ч/нед.');}
  const c=citizenApp27571();
- if(c)add({kind:kinds27571.cit,id:'cit:'+c.country},c,'Гражданство · '+(countries[c.country]?.name||c.country),
+ if(c)add({kind:kinds27571.cit,id:'cit:'+c.country},c,'Гражданство семьи · '+(countries[c.country]?.name||c.country),
   c.status==='consent'?'Документы готовы — нужно ваше согласие':'Родители могут оформить его вместе с вами');
  for(const q of sittings27571()){const p=living(q.owner);add({kind:kinds27571.sit,id:q.id},q,'Передержка · '+q.pet.name,
   (p?.name||'Знакомый')+' уезжает на '+q.duration+' мес. · вам '+money(q.fee)+'/мес.');}
  for(const x of breeds27571()){const ref={kind:kinds27571.breed,id:x.o.id};add(ref,record27571(ref),'Вязка · '+x.p.name,'Кандидат той же породы');}
  for(const x of walks27571()){const ref={kind:kinds27571.walk,id:x.b.id};add(ref,record27571(ref),'Просится в труппу · '+x.w.p.name,'«'+x.b.title+'»');}
+ return out;
+}
+// Свои пункты встают в прежний список по сроку, ничего в нём не переставляя; мысли 277.1 остаются в конце.
+function merge27571(list,add){
+ const out=list.slice(),late=i=>i?.ref?.kind==='thought2771'||i?.ref?.kind==='thought';
+ const exp=i=>Number.isFinite(i?.expires)?i.expires:Infinity;
+ for(const a of add.slice().sort((x,y)=>exp(x)-exp(y))){
+  let k=out.findIndex(i=>late(i)||exp(i)>exp(a));
+  if(k<0)k=out.length;
+  out.splice(k,0,a);
+ }
  return out;
 }
 decisionItems24=function(...args){
@@ -199,7 +225,7 @@ decisionItems24=function(...args){
  // Окно приглашения в очереди — не отдельный пункт «Событие с выбором»: пункт приглашения уже есть.
  list=list.filter(i=>!(i.ref?.kind==='pending'&&i.q?.type==='conf27571'));
  let add=[];try{add=items27571();}catch(e){console.error(e);}
- return add.length?[...list,...add].sort((a,b)=>(a.expires??Infinity)-(b.expires??Infinity)):list;
+ return add.length?merge27571(list,add):list;
 };
 openDecision24=function(kind,id,...rest){
  const ref={kind,id};
@@ -271,19 +297,23 @@ function tidyEntry27571(e){
  if(r.ref&&!e.decision24&&!e.offer23){const ref=r.ref(e);if(ref){e.decision24=ref;changed=true;}}
  return changed;
 }
-function tidyNew27571(head){
+// Записи, которых не было до хода: старые (и те, что режиссёр переставил) не переписываются и ссылок не получают.
+function tidyNew27571(before){
  let n=0;
- const L=s?.log||[];
- for(let i=0;i<L.length&&i<120;i++){const e=L[i];if(e===head)break;try{if(tidyEntry27571(e))n++;}catch(err){console.error(err);}}
+ for(const e of s?.log||[]){if(!e||before.has(e))continue;try{if(tidyEntry27571(e))n++;}catch(err){console.error(err);}}
  return n;
 }
 for(const name of ['advanceMonth','rollYear']){
  const B=base27571[name];
  if(typeof B!=='function')continue;
  window[name]=function(...args){
-  const head=s?.log?.[0];
-  const out=B.apply(this,args);
-  try{if(s&&tidyNew27571(head)){if(typeof save==='function')save();if(typeof render==='function'&&!(typeof click27564!=='undefined'&&click27564.flushing))render();}}catch(e){console.error(e);}
+  // rollYear внутри хода месяца — разбирает внешний вызов: один раз, одна запись и одна отрисовка.
+  if(conf27571Here.depth>0)return B.apply(this,args);
+  const before=new Set(s?.log||[]);
+  let out;
+  conf27571Here.depth++;
+  try{out=B.apply(this,args);}finally{conf27571Here.depth--;}
+  try{if(s&&tidyNew27571(before)){if(typeof save==='function')save();if(typeof render==='function'&&!(typeof click27564!=='undefined'&&click27564.flushing))render();}}catch(e){console.error(e);}
   return out;
  };
 }
