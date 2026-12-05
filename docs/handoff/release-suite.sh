@@ -59,6 +59,8 @@ run verify27567_sverka.inf node tools/verify27567_sverka.js
 run verify27568_heir.inf node tools/verify27568_heir.js
 # 275.69: сверка №8 — открытие жизни после 304, переезд семьи, прогноз jp/de, уход со страницы (INF=off — в цикле verify27*_* выше).
 run verify27569_sverka.inf node tools/verify27569_sverka.js
+# 275.70: люди и записи — общая память, плановые события каталога, хозяин приглашений, бабушка и дедушка, коллеги (INF=off — в цикле verify27*_* выше).
+run verify27570_people.inf node tools/verify27570_people.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
 # 305: ординатура и стажировка, зарплата вакансий и доска, срочные договоры — тест сам гоняет деньги и прогноз и с
 # индексом, и INF=off (второй проход — без индекса целиком); стенд безработицы 45–54 без браузера.
