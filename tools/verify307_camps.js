@@ -98,7 +98,9 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
     window.__win = () => ({ title: ($('#modal .title273')?.textContent || $('#modal h2')?.textContent || ''), labels: __labels(), btns: __btns(), text: $('#modal').innerText, open: $('#modal').open });
     window.__open = q => { __close(); s.pending = [q]; resolvePending(); return __win(); };
     window.__nan = () => { const bad = []; const w = (o, p, d) => { if (d > 7 || o == null) return; if (typeof o === 'number') { if (!Number.isFinite(o)) bad.push(p); return; } if (typeof o !== 'object') return; for (const k of Object.keys(o)) w(o[k], p + '.' + k, d + 1); }; w(s, 's', 0); return bad.filter(x => !/\.(nan|NaN)/.test(x)); };
-    window.__bad = t => /undefined|null|NaN|\{[A-Za-z]+\}|\[[^\]]*\|[^\]]*\]|<[^>]*\|[^>]*>/.test(t);
+    window.__bad = t => /undefined|null|NaN|\{[A-Za-z]+\}|\[[^\]]*\|[^\]]*\]|<[^>]*\|[^>]*>/.test(t) || window.__empty(t);
+    // Пустые подстановки: «— ,», «: ,», «, .», «· » в конце строки, ««»».
+    window.__empty = t => /— ,|: ,|, \.|, ,|·\s*$|·\s*\n|«»/m.test(String(t || ''));
     window.__logs = re => (s.log || []).filter(e => re.test(e.title || ''));
     // Смена с проживанием через 2–6 месяцев (свой вид — в нужном интересе).
     window.__stay = (kid, fmt = 'stay', from = 2) => upcoming307(s.country, s.clock.ticks + from, 10).find(sh => sh.fmt === fmt && why307(kid, sh).length === 0);
@@ -158,7 +160,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         }
         s.country = keep;
         out.n = Object.keys(countries).length;
-        for (const [t, want] of [['Из лагеря · Нина', 'answer'], ['Обещание выполнено · Нина', 'answer'], ['Обещание не сдержали · Нина', 'answer'], ['Домой раньше · Нина', 'answer'], ['Из лагеря', 'answer'], ['Остались дома', 'answer'], ['Всё равно в лагерь', 'answer'], ['На смене · Нина', 'routine'], ['Лагерь запланирован', 'ordinary'], ['Смена отменена · Нина', 'ordinary'], ['В лагере', 'ordinary'], ['Без друга', 'ordinary']]) { const got = recordClass277(t, 'Лагерь', false, [], null); if (got !== want) out.cls[t] = [got, want]; }
+        for (const [t, want] of [['Из лагеря · Нина', 'answer'], ['Обещание выполнено · Нина', 'answer'], ['Обещание не сдержали · Нина', 'answer'], ['Домой раньше · Нина', 'answer'], ['Обещание переносится · Нина', 'answer'], ['Обещание снято · Нина', 'answer'], ['Из лагеря', 'answer'], ['Остались дома', 'answer'], ['Всё равно в лагерь', 'answer'], ['На смене · Нина', 'routine'], ['Лагерь запланирован', 'ordinary'], ['Смена отменена · Нина', 'ordinary'], ['В лагере', 'ordinary'], ['Без друга', 'ordinary']]) { const got = recordClass277(t, 'Лагерь', false, [], null); if (got !== want) out.cls[t] = [got, want]; }
         out.keyA = titleKey277('Из лагеря · Нина'); out.keyB = titleKey277('Из лагеря · Пётр'); out.cd = cooldownOf277('Из лагеря · Нина');
         out.pend = [pendingClass277.call307, pendingClass277.hero307, pendingClass277.heroCall307, noticeClass277.camp307];
         return out;
@@ -295,7 +297,13 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         s.cash = 0; __close(); childRequestMenu55(q2.id); __clickRe(/^Пообещать на ближайшую смену · /);
         const pr2 = s.camps307.promises.find(x => x.child === kid && x.status === 'open');
         s.cash = 1e6; __close(); openDecision24('camp307', pr2.id); out.book = __clickRe(/^Записать на смену · /);
-        out.pr2 = pr2.status;
+        out.pr2 = pr2.status; out.afterBook = __win().title;
+        out.itemGone = !decisionItems24().some(i => i.ref.kind === 'camp307' && i.ref.id === pr2.id);
+        __close(); openDecision24('camp307', pr2.id); out.bookedMenu = __btns();
+        breakPromise307(pr2, 'told'); out.notBroken = pr2.status === 'booked';
+        __close();
+        // пустые подстановки в пункте, окне обещания и просьбе
+        out.empty = [out.item && out.item.note, out.pmenu.text, q.text, out.poor.text].filter(t => __empty(t));
         while (s.clock.ticks < pr2.due + 2) __month();
         out.pr2b = pr2.status; out.keptRec = __logs(/^Обещание выполнено · /).length;
         out.nan = __nan();
@@ -308,7 +316,60 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
       ck(() => r4.broken === 'broken' && r4.mem.broken === 1 && r4.trust[1] < r4.trust[0] && r4.brokenRec.length === 1, '4. не сдержали: запись, доверие ниже, ребёнок помнит', [r4.broken, r4.mem, r4.trust, r4.brokenRec]);
       ck(() => /^«В прошлый раз ты обещал/.test(r4.q2 || ''), '4. следующая просьба — с упрёком', r4.q2);
       ck(() => r4.book && r4.pr2 === 'booked' && r4.pr2b === 'kept' && r4.keptRec === 1, '4. сдержали: записали — «Обещание выполнено · Имя»', [r4.book, r4.pr2, r4.pr2b, r4.keptRec]);
+      ck(() => r4.afterBook !== '' && !/^Обещание · /.test(r4.afterBook) && r4.itemGone, '4. после «Записать на смену» окно обещания не открывается снова, пункт уходит', [r4.afterBook, r4.itemGone]);
+      ck(() => r4.notBroken && r4.bookedMenu.some(b => b.l === 'Сказать, что не получится' && b.d), '4. записанное обещание не нарушить: «Сказать, что не получится» серая', r4.bookedMenu);
+      ck(() => !r4.empty.length, '4. без пустых подстановок (пункт, окно, просьба)', r4.empty);
       ck(() => !r4.nan?.length, '4. без NaN', r4.nan);
+
+      // ---------- 4б. Смену по обещанию отменили не вы; переезд в другую страну ----------
+      const r4b = await ev(pg, () => {
+        Math.random = __calm(seeded269(84));
+        const [kid] = __parentHero({ kids: [11], cash: 1e6 });
+        const k = living(kid), out = {};
+        childhood55().requests = []; childState55(k).nextRequest = 9999;
+        const q = childOffer55(k, 'camp'); s.cash = 0; __close(); childRequestMenu55(q.id); __clickRe(/^Пообещать на ближайшую смену · /); __close();
+        const pr = s.camps307.promises.find(x => x.child === kid && x.status === 'open');
+        s.cash = 1e6; const sh = shiftById307(pr.sid); book307(kid, { ...sh, name: pr.name }, {});
+        const cp = s.family54.camps.find(t => t.child === kid && t.v307);
+        while (s.clock.ticks < cp.departure - 1) __month();
+        const b0 = __logs(/^Обещание не сдержали · /).length, m0 = __logs(/^Обещание (переносится|снято) · /).length;
+        __close(); beginChildIllness55(k); s.pending = []; const due0 = pr.due, ill = k.child55.illness?.status;
+        __month();
+        out.ill = { ill, cp: cp.status, reason: cp.reason, pr: pr.status, due: pr.due, due0, moved: __logs(/^Обещание переносится · /).map(e => e.text).slice(0, 1), broken: __logs(/^Обещание не сдержали · /).length - b0 };
+        // переезд в другую страну при открытом обещании
+        const cc0 = s.country, cc2 = cc0 === 'de' ? 'fr' : 'de';
+        s.country = cc2; s.housing.country = cc2; s.housing.city = cities[cc2][0]; k.country = cc2; k.city18 = cities[cc2][0];
+        __month();
+        out.move = { pr: pr.status, cc: pr.cc, want: cc2, recs: __logs(/^Обещание (переносится|снято) · /).slice(0, __logs(/^Обещание (переносится|снято) · /).length - m0).map(e => e.text), broken: __logs(/^Обещание не сдержали · /).length - b0 };
+        out.item = decisionItems24().filter(i => i.ref.kind === 'camp307').map(i => i.note);
+        __close(); openDecision24('camp307', pr.id); out.menu = __win().text;
+        out.empty = [...out.ill.moved, ...out.move.recs, ...out.item, out.menu].filter(t => __empty(t) || __bad(t));
+        return out;
+      });
+      ck(() => !r4b.error && r4b.ill.cp === 'cancelled' && r4b.ill.pr === 'open' && r4b.ill.due > r4b.ill.due0 && r4b.ill.moved.length === 1 && r4b.ill.broken === 0, '4б. смену по обещанию отменила болезнь — обещание переходит на следующую смену, не нарушено', r4b.error || r4b.ill);
+      ck(() => (r4b.move.pr === 'open' && r4b.move.cc === r4b.move.want || r4b.move.pr === 'dropped') && r4b.move.broken === 0 && r4b.move.recs.length >= 2, '4б. переезд в другую страну — обещание переносится на смену новой страны (или снимается) без штрафа', r4b.move);
+      ck(() => !r4b.empty.length, '4б. без пустых подстановок', r4b.empty);
+
+      // ---------- 4в. Прогноз: секция ребёнка не платится в месяц смены (de, 10 лет, «Спорт») ----------
+      {
+        const { pg: p4, ctx: c4, errors: e4 } = await page(browser, { country: 'de', gender: 'm', seed: 41 });
+        const r4c = await ev(p4, () => {
+          const ks = __parentHero({ kids: [10] }); s.job = { title: 'Работа', salary: c().wage * 1.2, tenure: 2, professionId: null };
+          thought277.auto.base = 0;
+          const k = living(ks[0]), a = childState55(k);
+          a.clubs.push({ id: id16('child-club'), type: 'kidsSport23', country: k.country, city: k.city18 || residenceCity(), status: 'active', joined: -5, lastPaid: -1, sessions: 0 });
+          const sh = upcoming307(s.country, s.clock.ticks + 2, 12).find(x => x.fmt === 'stay' && why307(ks[0], x).length === 0);
+          book307(ks[0], sh, {});
+          while (s.clock.ticks < sh.t - 1) __month();
+          const fc = forecast27514(3).map(r => r.cash), got = [];
+          const club = at27514(1, () => lines27514().out.find(l => l.id === 'kidclubs')?.v || 0);
+          for (let i = 0; i < 3; i++) { __month(); got.push(s.cash); }
+          return { fc, got, club };
+        });
+        ck(() => !r4c.error && r4c.club === 0 && r4c.fc.every((f, i) => Math.abs(f - r4c.got[i]) < 2), '4в. de: в месяц смены взнос секции не в прогнозе, прогноз = факт', r4c);
+        check(!e4.length, '4в. без ошибок страницы', e4.slice(0, 3));
+        await c4.close();
+      }
 
       // ---------- 5. Звонок, возвращение, «снова» ----------
       const r5 = await ev(pg, () => {
@@ -332,10 +393,10 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
           if (k.camps307?.again) out.again++; if (k.camps307?.no) out.no++;
           if (s.people.length > n0) out.friends++;
           if (k.camps307?.again && !out.againReq) {
-            const want = k.camps307.again.kind; childhood55().requests = []; childState55(k).nextRequest = 9999;
+            const want = k.camps307.again.kind, wantName = k.camps307.again.name, wantFmt = k.camps307.again.fmt; childhood55().requests = []; childState55(k).nextRequest = 9999;
             let q = null;
             for (let j = 0; j < 14 && !q; j++) { __month(); q = childhood55().requests.find(x => x.kind === 'camp' && x.v307 && x.status === 'offered'); }
-            out.againReq = q && { text: q.text, kind: q.shift307?.kind, want };
+            out.againReq = q && { text: q.text, kind: q.shift307?.kind, want, name: q.shift307?.name, wantName, fmt: q.shift307?.fmt, wantFmt };
           }
         }
         // окна «Уговорить остаться» и «Поговорить с вожатыми»
@@ -350,12 +411,13 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         return out;
       });
       ck(() => !r5.error && r5.backs.length >= 8 && r5.backs.every(t => /^«/.test(t) && !/undefined|NaN|\{[A-Z]|<[^>]*\|/.test(t)), '5. рассказ «Из лагеря · Имя» — реплика ребёнка, без пропусков', r5.error || r5.backs);
+      ck(() => r5.backs.every(t => (t.match(/Теперь/g) || []).length <= 1 && !/— ,|: ,|, \.|, ,|«»/.test(t)), '5. в рассказе одно «Теперь…», без пустых подстановок', r5.backs.filter(t => (t.match(/Теперь/g) || []).length > 1));
       ck(() => new Set(r5.backs.map(t => t.slice(0, 12))).size >= 3, '5. исходы разные (лучшее / нормально / плохо)', r5.backs.map(t => t.slice(0, 30)));
       ck(() => r5.calls.includes('call307') || !!r5.callWin, '5. посреди плохой смены — звонок «заберите меня»', r5.calls);
       ck(() => r5.callWin && r5.callWin.title === 'Звонок из лагеря' && ['Забрать домой', 'Поговорить с вожатыми', 'Уговорить остаться'].every(l => r5.callWin.labels.includes(l)) && r5.callTake && r5.early === 'completed' && r5.earlyRec === 1, '5. окно звонка: забрать — домой раньше, запись', r5.callWin);
       ck(() => r5.stay && ['calmed', 'sulk'].includes(r5.call) && r5.stale === false, '5. «Уговорить остаться» — исход; устаревшее окно не приходит', [r5.stay, r5.call, r5.stale]);
       ck(() => r5.again >= 1 && r5.no >= 1 && r5.friends >= 1, '5. после смены: просится снова, «больше не поеду», новый друг — человек в игре', [r5.again, r5.no, r5.friends]);
-      ck(() => r5.againReq && r5.againReq.kind === r5.againReq.want && /^«(Можно я снова|.+ снова едет)/.test(r5.againReq.text), '5. просьба снова — та же смена', r5.againReq);
+      ck(() => r5.againReq && r5.againReq.kind === r5.againReq.want && r5.againReq.name === r5.againReq.wantName && r5.againReq.fmt === r5.againReq.wantFmt && /^«(Можно я снова|.+ снова едет)/.test(r5.againReq.text), '5. просьба снова — тот же лагерь (название) и формат', r5.againReq);
       ck(() => !r5.nan?.length, '5. без NaN', r5.nan);
 
       // ---------- 6. Герой-ребёнок ----------
@@ -396,12 +458,29 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         out.nan = __nan();
         return out;
       });
-      ck(() => !r6.error && r6.wins >= 3 && r6.opens.every(v => v.title === 'Лагерь' && v.labels.includes('Поехать') && v.labels.includes('Попроситься остаться дома') && /«/.test(v.text) && !/undefined|NaN|\{[A-Z]/.test(v.text)), '6. родители нашли смену — окно «Лагерь»: поехать, остаться, с другом', r6.error || r6.opens.slice(0, 2));
+      ck(() => !r6.error && r6.wins >= 3 && r6.opens.every(v => !/— ,|: ,|·\s*\n/.test(v.text) && v.title === 'Лагерь' && v.labels.includes('Поехать') && v.labels.includes('Попроситься остаться дома') && /«/.test(v.text) && !/undefined|NaN|\{[A-Z]/.test(v.text)), '6. родители нашли смену — окно «Лагерь»: поехать, остаться, с другом', r6.error || r6.opens.slice(0, 2));
       ck(() => r6.sent >= 2 && r6.paidBy.every(x => x && x.ok && Math.abs(x.d) < 2), '6. смену оплатили родители — проводка из их денег, сумма = цена', r6.paidBy);
       ck(() => r6.stayed + r6.forced >= 1, '6. «Попроситься остаться» — родители уступают или настаивают', [r6.stayed, r6.forced]);
       ck(() => r6.backs.length >= 2 && r6.backs.every(t => !/undefined|NaN|\{[A-Z]|\[[^\]]*\|/.test(t)), '6. рассказ-итог от вашего лица', r6.backs);
       ck(() => r6.poorWin === 0, '6. бедная семья (ступень 298 «тяжело») — без лагеря', r6.poorWin);
       ck(() => !r6.nan?.length, '6. без NaN', r6.nan);
+
+      // ---------- 6б. Герою исполнилось 16 до отъезда; за границей забрать нельзя ----------
+      const r6b = await ev(pg, () => {
+        const ids = __kidHero({ age: 15, pcash: 1e6, bg: 'high' });
+        const sh = upcoming307(s.country, s.clock.ticks + 2, 12).find(x => x.fmt === 'stay');
+        const pl = { id: 'h16', sid: sh.id, kind: sh.kind, fmt: 'stay', name: sh.name, dest: s.country, season: sh.season, dep: sh.t, fee: price307(sh), status: 'planned', made: s.clock.ticks, par: ids.M };
+        st307().hero.plans = [pl];
+        s.age = 16;
+        while (s.clock.ticks < pl.dep) __month();
+        const out = { st: pl.status };
+        const pa = { ...pl, id: 'hab', fmt: 'abroad', dest: 'fr', status: 'away', ends: s.clock.ticks + 1 }; st307().hero.plans.push(pa);
+        const w = __open({ type: 'heroCall307', plan: 'hab', t: s.clock.ticks }); out.abroad = w.btns;
+        __close();
+        return out;
+      });
+      ck(() => !r6b.error && ['away', 'done'].includes(r6b.st), '6б. решённая смена едет и после 16', r6b);
+      ck(() => r6b.abroad && r6b.abroad.some(b => b.l === 'Попросить забрать' && b.d), '6б. за границей «Попросить забрать» — серая', r6b.abroad);
 
       // ---------- 7. Старое сохранение ----------
       const r7 = await ev(pg, () => {

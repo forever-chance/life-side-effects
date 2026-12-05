@@ -45,13 +45,13 @@ function tick307(){return s?.clock?.ticks??0;}
 function h307(key){return typeof h2752==='function'?h2752('307|'+key):.5;}
 function pick307(list,key){return list?.length?list[Math.floor(h307(key)*list.length)%list.length]:undefined;}
 function fin307(v){return Number.isFinite(v)?v:0;}
-function calm307(fn){
- const t=tick307(),life=Math.floor(h307('rng|'+t)*4294967296)>>>0;
+function calm307(fn,key=''){
+ const t=tick307(),life=Math.floor(h307('rng|'+t+'|'+key)*4294967296)>>>0;
  const keep=Math.random;let a=(((t*2654435761)^0x3070307)^life)>>>0;
  Math.random=function(){a=(a+0x6D2B79F5)>>>0;let x=a;x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);return((x^(x>>>14))>>>0)/4294967296;};
  try{return fn();}finally{if(Math.random!==keep)Math.random=keep;}
 }
-function rel307(p,d){if(p&&p.alive!==false&&d)calm307(()=>rel(p,d));}
+function rel307(p,d){if(p&&p.alive!==false&&d)calm307(()=>rel(p,d),'rel|'+p.id);}
 function she307(){return s?.gender==='f';}
 function nm307(p){if(!p)return '';let n='';try{n=typeof given27536==='function'?given27536(p):'';}catch(e){n='';}return n||String(p.name||'').split(' ')[0]||'';}
 function money307(v){return typeof money==='function'?money(v):String(Math.round(v));}
@@ -73,12 +73,12 @@ function mo307(t){const m=cal307(t),y=yr307(t);return {n:months307[m].toLowerCas
 function fill307(text,o={}){
  const p=o.p||null,par=o.par||null,fp=o.fem!=null?!!o.fem:p?.gender==='f',fq=par?.gender==='f';
  const R=par?(roles307[par.role]||{R:nm307(par),r:nm307(par)}):{R:'',r:''};
- const tok={N:o.N??nm307(p),F:o.F??'',Fw:o.Fw??'',X:o.X??'',K:o.K??'',Mi:o.Mi??'',Mg:o.Mg??'',Mn:o.Mn??'',Ml:o.Ml??'',P:o.P??'',S:o.S??'',Y:o.Y??'',I:o.I??'',R:R.R,r:R.r};
+ const tok={N:o.N??nm307(p),F:o.F??'',Fw:o.Fw??'',X:o.X??'',K:o.K??'',Mi:o.Mi??'',Mg:o.Mg??'',Mn:o.Mn??'',Ml:o.Ml??'',Z:o.Z??'',P:o.P??'',S:o.S??'',Y:o.Y??'',I:o.I??'',R:R.R,r:R.r};
  return String(text??'')
   .replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>she307()?f:m)
   .replace(/<([^|>]*)\|([^>]*)>/g,(_,m,f)=>fp?f:m)
   .replace(/\{([^{}|]*)\|([^{}]*)\}/g,(_,m,f)=>fq?f:m)
-  .replace(/\{(N|F|Fw|X|K|Mi|Mg|Mn|Ml|P|S|Y|I|R|r)\}/g,(_,k)=>tok[k]??'');
+  .replace(/\{(N|F|Fw|X|K|Mi|Mg|Mn|Ml|Z|P|S|Y|I|R|r)\}/g,(_,k)=>tok[k]??'');
 }
 // Запись «Истории» (тег «Лагерь»): true — запись попала в «Историю».
 function rec307(pair,o,text){
@@ -241,6 +241,12 @@ function book307(child,sh,o={}){
  return camp;
 }
 
+// Дневной лагерь ребёнка до 12 лет — ваши часы дороги: не помещаются в неделю — окно «Неделя не сходится» (gate276).
+function dayGate307(p,sh,go,back){
+ if(sh&&sh.fmt==='day'&&p&&p.age<12&&typeof gate276==='function'&&!gate276({label:'Дневной лагерь · отвозить',hours:camps307Cfg.dayRoad,area:'family',go,back}))return false;
+ return go();
+}
+
 // ---------- Окно выбора смены (вместо campChildMenu54) ----------
 let draft307={fmt:'all'}; // фильтр окна: в сохранение не пишется
 function choices307(p){
@@ -267,7 +273,7 @@ function campChildMenu307(child){
  const ints=interests307(p).slice(0,2).map(x=>camps307Interest[x]).filter(Boolean);
  const sub=fill307(ints.length?camps307T.pickSub:camps307T.pickSubNo,{p,Y:years(p.age),I:ints.join(', ')});
  const opts=top.map(x=>({label:shiftLabel307(x.sh),hint:x.why.length?x.why[0].text:fill307('{N}: ',{p})+camps307T.wish[x.fit.wish]+' — '+x.fit.why,fn:()=>shiftMenu307(child,x.sh.id)}));
- const filters=Object.entries(camps307T.filters).map(([k,l])=>({label:l,disabled:draft307.fmt===k,why:draft307.fmt===k?'Уже показаны':'',hint:draft307.fmt===k?'Уже показаны':'',fn:()=>{draft307.fmt=k;campChildMenu307(child);}}));
+ const filters=Object.entries(camps307T.filters).map(([k,l])=>({label:l,disabled:draft307.fmt===k,why:draft307.fmt===k?'Уже показаны':'',fn:()=>{draft307.fmt=k;campChildMenu307(child);}}));
  const all=[...opts,...filters];
  const M=memRead307(p),last=M.last,pr=stRead307().promises.find(x=>x.child===child&&['open','booked'].includes(x.status));
  const main=top.filter(x=>!x.why.length).slice(0,C.main).map(x=>shiftLabel307(x.sh));
@@ -288,13 +294,13 @@ function shiftMenu307(child,sid){
  if(!p||!sh)return campChildMenu307(child);
  const fit=fit307(p,sh),why=why307(child,sh),fee=price307(sh),o=o307(sh,p),M=mo307(sh.t);
  const friends=sh.fmt!=='day'?knownFriends307(p):[],F=friends[0]||null;
- const dayAlt=sh.fmt!=='day'?shiftsAt307(s.country,sh.t).find(x=>x.fmt==='day'&&x.kind===sh.kind):null;
- const go=(o2)=>{const cmp=book307(child,sh,o2);if(cmp){if(typeof campsMenu54==='function')campsMenu54();}};
+ const dayAlt=sh.fmt==='stay'?shiftsAt307(s.country,sh.t).find(x=>x.fmt==='day'&&x.kind===sh.kind):null;
+ const go=(o2,x=sh)=>dayGate307(p,x,()=>{const cmp=book307(child,x,o2);if(cmp&&typeof campsMenu54==='function')campsMenu54();},()=>shiftMenu307(child,sid));
  const opts=[];
  const bookL=fill307(fit.wish==='no'?camps307T.insist:camps307T.book,o);
- opts.push({label:bookL,disabled:!!why.length,hint:why.length?why[0].text:'',why:why[0]?.text,fn:()=>go({forced:fit.wish==='no'})});
- if(fit.wish!=='yes'&&dayAlt){const w2=why307(child,dayAlt);opts.push({label:camps307T.dayInstead,disabled:!!w2.length,hint:w2.length?w2[0].text:'«'+dayAlt.name+'» · '+money307(price307(dayAlt)),fn:()=>{const cmp=book307(child,dayAlt,{});if(cmp&&typeof campsMenu54==='function')campsMenu54();}});}
- if(fit.wish!=='yes'&&F){const L=fill307(camps307T.withFriend,{F:nm307(F)});opts.push({label:L,disabled:!!why.length,hint:why.length?why[0].text:'вдвоём не страшно',fn:()=>go({friend:F.id})});}
+ opts.push({label:bookL,disabled:!!why.length,why:why[0]?.text,fn:()=>go({forced:fit.wish==='no'})});
+ if(fit.wish!=='yes'&&dayAlt){const w2=why307(child,dayAlt);opts.push({label:camps307T.dayInstead,disabled:!!w2.length,why:w2[0]?.text,hint:w2.length?'':'«'+dayAlt.name+'» · '+money307(price307(dayAlt)),fn:()=>go({},dayAlt)});}
+ if(fit.wish!=='yes'&&F){const L=fill307(camps307T.withFriend,{F:nm307(F)});opts.push({label:L,disabled:!!why.length,why:why[0]?.text,hint:why.length?'':'вдвоём не страшно',fn:()=>go({friend:F.id})});}
  opts.push({label:camps307T.back,fn:()=>campChildMenu307(child)});
  const place=sh.fmt==='day'?'в вашем городе':(sh.city?sh.city+(sh.fmt==='abroad'?', '+(countries[sh.dest]?.name||''):''):(sh.fmt==='abroad'?countries[sh.dest]?.name:'за городом'));
  const title='Смена «'+sh.name+'»';
@@ -321,7 +327,8 @@ campChildMenu54=function(child,...rest){
 let ctx307=null; // смена просьбы, пока работают campWhy54 / campQuote54 / bookCamp54
 function reqShift307(q){
  const sh=q?.shift307;if(!sh)return null;
- return shiftById307(sh.id,sh.cc)||sh; // смена прошла — прежний объект (why307 скажет «прошла»)
+ const x=shiftById307(sh.id,sh.cc); // смена прошла или другая страна — прежний объект (why307 скажет почему)
+ return x?{...x,name:sh.name||x.name}:sh;
 }
 function withCtx307(q,fn){
  const prev=ctx307;ctx307=q?.v307?{q,sh:reqShift307(q)}:null;
@@ -405,11 +412,11 @@ function promiseWhy307(p){
 function makePromise307(q){
  const p=living(q.person);if(!p)return false;
  const sh=promiseShift307(p,q.shift307);if(!sh)return false;
- const st=st307(),pr={id:id16('camp-promise'),child:p.id,sid:sh.id,kind:sh.kind,fmt:sh.fmt,name:sh.name,due:sh.t,made:tick307(),status:'open',req:q.id};
+ const st=st307(),pr={id:id16('camp-promise'),child:p.id,sid:sh.id,kind:sh.kind,fmt:sh.fmt,name:sh.name,dest:sh.dest,cc:s.country,due:sh.t,made:tick307(),status:'open',req:q.id};
  st.promises.push(pr);st.promises=st.promises.slice(-40);
  q.status='answered';q.choice='promise307';q.answered=tick307();q.promise307=pr.id;
  rel307(p,{trust:1,strain:-1});
- try{if(typeof childNote55==='function')childNote55(p,'Вам пообещали лагерь: «'+sh.name+'», '+mo307(sh.t).label);}catch(e){}
+ try{if(typeof childNote55==='function')childNote55(p,'Родитель пообещал лагерь: «'+sh.name+'», '+mo307(sh.t).label);}catch(e){}
  if(typeof save==='function')save();
  return true;
 }
@@ -423,11 +430,11 @@ if(B307.childRequestMenu55)childRequestMenu55=function(id,...args){
     done=true;
     try{
      const p=living(q.person),sup=opts.find(o=>o?.label==='Разрешить и организовать');
-     if(sup&&!sup.disabled)sup.hint=sup.hint||'«'+q.shift307.name+'» · '+mo307(q.shift307.t).label+' · '+money307(price307(ctx307.sh));
+     if(sup&&!sup.disabled){sup.hint=sup.hint||'«'+q.shift307.name+'» · '+mo307(q.shift307.t).label+' · '+money307(price307(ctx307.sh));const f0=sup.fn,sh=ctx307.sh;sup.fn=()=>dayGate307(p,sh,()=>f0(),()=>childRequestMenu55(id));}
      if(sup?.disabled&&p){
       const sh=promiseShift307(p,q.shift307),pw=promiseWhy307(p);
       const L=sh?fill307(camps307T.promiseOpt,o307(sh,p)):camps307T.promiseOpt.replace(' · {Ml}','');
-      opts=[...opts,{label:L,disabled:!sh||!!pw,why:!sh?camps307T.promiseNone:pw,hint:!sh?camps307T.promiseNone:pw||fill307(camps307T.promiseHint,o307(sh,p)),
+      opts=[...opts,{label:L,disabled:!sh||!!pw,why:!sh?camps307T.promiseNone:pw,hint:!sh||pw?'':fill307(camps307T.promiseHint,o307(sh,p)),
        fn:()=>{if(makePromise307(q)&&typeof childLifeMenu55==='function')childLifeMenu55();}}];
      }
     }catch(e){console.error(e);}
@@ -441,7 +448,7 @@ if(B307.childRequestMenu55)childRequestMenu55=function(id,...args){
 // ---------- Обещание: «Ожидают ответа» ----------
 function promiseItem307(pr){
  const p=living(pr.child);if(!p||!p.alive||pr.status!=='open'||s.dead||s.age<18)return null;
- const it={ref:{kind:'camp307',id:pr.id},q:pr,title:fill307(camps307T.item,{p}),note:fill307(camps307T.itemNote,{X:pr.name,Mg:mo307(pr.due).g}),expires:pr.due};
+ const it={ref:{kind:'camp307',id:pr.id},q:pr,title:fill307(camps307T.item,{p}),note:fill307(camps307T.itemNote,{X:pr.name,Mg:mo307(pr.due).g,Ml:mo307(pr.due).label}),expires:pr.due};
  if(typeof snoozed270==='function'&&snoozed270(it.ref,pr))return null;
  return it;
 }
@@ -462,12 +469,16 @@ if(B307.topic270)topic270=function(ref,q,...a){return ref?.kind==='camp307'?'cam
 function promiseMenu307(id){
  const pr=stRead307().promises.find(x=>x.id===id),p=pr&&living(pr.child);
  if(!pr||!p)return;
- const sh=shiftById307(pr.sid),o=sh?o307(sh,p):{p,X:pr.name,Mg:mo307(pr.due).g,K:'',P:''};
- const why=sh?why307(p.id,sh):[{code:'gone',text:'Смена уже прошла'}];
+ if(pr.status==='open'&&pr.cc&&pr.cc!==s.country){movePromise307(pr);if(pr.status!=='open'){if(typeof render==='function')render();return;}}
+ const sh0=shiftById307(pr.sid),sh=sh0?{...sh0,name:pr.name}:null;
+ const o=sh?o307(sh,p):{p,X:pr.name,Mg:mo307(pr.due).g,Ml:mo307(pr.due).label,K:kWord307({kind:pr.kind,fmt:pr.fmt,dest:pr.dest||s.country}),P:''};
+ const open=pr.status==='open';
+ const why=!open?[{code:'booked',text:'Смена уже записана — её видно в «Детских лагерях»'}]:sh?why307(p.id,sh):[{code:'gone',text:'Смена уже прошла'}];
+ const bookTo=()=>{const k=book307(p.id,sh,{});if(k&&typeof campsMenu54==='function')campsMenu54();};
  const opts=[
-  {label:fill307(camps307T.promiseBook,o),disabled:!!why.length,why:why[0]?.text,hint:why[0]?.text||'',fn:()=>{if(book307(p.id,sh,{}))promiseMenu307(id);}},
+  {label:sh?fill307(camps307T.promiseBook,o):camps307T.promiseBook.replace(' · {P}',''),disabled:!!why.length,why:why[0]?.text,fn:()=>dayGate307(p,sh,bookTo,()=>promiseMenu307(id))},
   {label:camps307T.promiseOther,fn:()=>campChildMenu307(p.id)},
-  {label:camps307T.promiseBreak,hint:'доверие упадёт',fn:()=>{breakPromise307(pr,'told');if(typeof render==='function')render();}}
+  {label:camps307T.promiseBreak,disabled:!open,why:open?'':'Смена уже записана: отменить её можно в «Детских лагерях»',hint:open?'доверие упадёт':'',fn:()=>{breakPromise307(pr,'told');if(typeof render==='function')render();}}
  ];
  const title=fill307(camps307T.promiseTitle,{p}),sub=fill307(camps307T.promiseSub,o);
  const card=card307('camp307p',title,()=>{
@@ -480,7 +491,7 @@ function promiseMenu307(id){
  return show307(card,title,sub,opts);
 }
 function breakPromise307(pr,how){
- if(!pr||!['open','booked'].includes(pr.status))return;
+ if(!pr||pr.status!=='open')return; // записанное обещание не нарушают: смену отменяют в «Детских лагерях»
  const p=living(pr.child);pr.status='broken';pr.ended=tick307();
  if(!p||!p.alive)return;
  const P=camps307Cfg.promise,M=mem307(p);
@@ -511,7 +522,7 @@ function campsMonth307(){
   if(!cp.v307||!['planned','documents','away'].includes(cp.status))continue;
   const V=cp.v307,p=living(cp.child),o={p,X:V.name,K:kWordCamp307(cp),Mg:mo307(cp.departure).g,Mn:mo307(cp.departure).n};
   if(cp.status==='away'){if(t>=cp.ends)finishCamp307(cp,p);continue;}
-  if(!p||!p.alive||p.age>=18||p.country!==cp.home||s.country!==cp.home||residenceCity()!==cp.city||s.dead){cp.status='cancelled';continue;}
+  if(!p||!p.alive||p.age>=18||p.country!==cp.home||s.country!==cp.home||residenceCity()!==cp.city||s.dead){cp.status='cancelled';cp.reason='move';continue;}
   // Документы за границу — за месяц до отъезда.
   if(cp.status==='documents'&&t>=cp.departure-1){
    if(h307('doc|'+cp.id)<camps307Cfg.docFail){cp.status='refused';rec307(camps307T.rec.docs,o);continue;}
@@ -551,7 +562,7 @@ function finishCamp307(cp,p){
  // Друг из смены — человек в игре (как прежний лагерь: childFriend54).
  let friend=V.friend?living(V.friend):null;
  if(!friend&&h307('friend|'+cp.id)<(camps307Cfg.friend[eff]??0)){
-  friend=calm307(()=>{const f=person('Друг ребёнка',p.age,undefined,cp.country);f.city18=V.fmt==='day'?cp.city:cp.country===cp.home?(V.place||cp.city):(cities[cp.country]?.[0]||null);f.childFriend54=p.id;s.people.push(f);try{enrichPerson(f);}catch(e){}return f;});
+  friend=calm307(()=>{const f=person('Друг ребёнка',p.age,undefined,cp.country);f.city18=V.fmt==='day'?cp.city:cp.country===cp.home?(V.place||cp.city):(cities[cp.country]?.[0]||null);f.childFriend54=p.id;s.people.push(f);try{enrichPerson(f);}catch(e){}return f;},'friend|'+p.id+'|'+cp.id);
   cp.friend=friend.id;
   try{remember(p,'лагерное знакомство: '+friend.name);}catch(e){}
   story+=fill307(camps307T.friendLine,{p,F:nm307(friend),Fw:friend.gender==='f'?'подруга':'друг'});
@@ -566,7 +577,7 @@ function finishCamp307(cp,p){
  rel307(p,{trust:(camps307Cfg.trust[eff]??0)+(V.forced&&eff==='bad'?camps307Cfg.trust.forced:0),strain:eff==='bad'?2:-1});
  if(eff==='bad'){M.no=t+camps307Cfg.no;M.again=null;story+=fill307(camps307T.noLine,{p});}
  else if(eff==='best'||h307('again|'+cp.id)<camps307Cfg.again.ok){
-  M.again={kind:V.kind,fmt:V.fmt,friend:friend?.id||null,t};
+  M.again={kind:V.kind,fmt:V.fmt,name:V.name,friend:friend?.id||null,t};
   story+=friend?fill307(camps307T.againF,{F:nm307(friend)}):camps307T.againLine;
  }
  try{if(typeof childNote55==='function')childNote55(p,'Вернул'+(p.gender==='f'?'ась':'ся')+' из лагеря «'+V.name+'»');}catch(e){}
@@ -589,7 +600,7 @@ function callWin307(q){
  if(!cp||!cp.v307||!p||cp.status!=='away'||tick307()>=cp.ends)return null;
  const T=camps307T.call,V=cp.v307,abroad=V.fmt==='abroad',o={p,X:V.name};
  return {title:T.title,text:fill307(T.text,o),opts:[
-  {label:T.take,disabled:abroad,why:abroad?T.takeAbroad:'',hint:abroad?T.takeAbroad:T.takeHint,fn:()=>takeHome307(cp,p)},
+  {label:T.take,disabled:abroad,why:abroad?T.takeAbroad:'',hint:abroad?'':T.takeHint,fn:()=>takeHome307(cp,p)},
   {label:T.staff,hint:fill307(T.staffHint,o),fn:()=>{V.call=h307('call2|'+cp.id)<camps307Cfg.stayAfterCall+.15?'calmed':'sulk';}},
   {label:T.stay,hint:T.stayHint,fn:()=>{V.call=h307('call2|'+cp.id)<camps307Cfg.stayAfterCall?'calmed':'sulk';if(V.call==='sulk')rel307(p,{trust:-2});}}
  ]};
@@ -654,6 +665,26 @@ if(B307.childBudget150)childBudget150=function(...args){
  }catch(e){console.error(e);}
  return r;
 };
+// Секции не платятся за ребёнка на смене (childClubMonth55 по campAway54). В прогнозе на месяц отъезда смена ещё
+// 'planned' — вычитаем её по тику, как еду (kidClubs27514: строки «Финансов», прогноз, monthlyBudget).
+function campAt307(p,t){
+ return (s?.family54?.camps||[]).some(cp=>cp.v307&&cp.child===p.id&&cp.departure<=t&&t<cp.departure+1&&['planned','documents','away'].includes(cp.status));
+}
+if(typeof kidClubs27514==='function'){
+ const base=kidClubs27514;
+ kidClubs27514=function(...args){
+  const n=base.apply(this,args);
+  try{
+   if(!s?.family54?.camps?.some(cp=>cp.v307)||typeof ownChildren55!=='function')return n;
+   const t=tick307();let off=0;
+   for(const p of ownChildren55()){
+    const a=p.child55;if(!a||!childLocal55(p)||campAway54(p.id)||a.illness?.status==='active'||!campAt307(p,t))continue;
+    off+=a.clubs.filter(m=>m.status==='active'&&m.lastPaid!==t&&!(m.joined>=t)&&(typeof clubAgeForChild55!=='function'||clubAgeForChild55(p,m.type))&&p.country===m.country&&(p.city18||residenceCity())===m.city).reduce((x,m)=>x+c().cost*clubsCatalog19[m.type].fee,0);
+   }
+   return n-off;
+  }catch(e){console.error(e);return n;}
+ };
+}
 // Дневной лагерь ребёнка до 12 лет — ваша дорога (неделя 276, строка «Дети · секции и дорога»).
 schedule23=function(...args){
  const q=B307.schedule23.apply(this,args);
@@ -667,6 +698,16 @@ schedule23=function(...args){
 };
 
 // ---------- Обещания и «снова» — в конце месяца ----------
+// Обещание переходит на ближайшую смену (того же вида и формата, иначе ближайшую подходящую): смену по обещанию
+// отменили не вы (болезнь, документы, деньги, переезд) или вы переехали в другую страну. Подходящей смены нет —
+// снимается без штрафа, с записью.
+function movePromise307(pr){
+ const p=living(pr.child);if(!p)return;
+ const old=pr.name,sh=promiseShift307(p,{kind:pr.kind,fmt:pr.fmt,t:tick307()+1});
+ if(!sh){pr.status='dropped';pr.ended=tick307();pr.camp=null;rec307(camps307T.rec.promiseDrop,{p,X:old});return;}
+ Object.assign(pr,{status:'open',camp:null,sid:sh.id,kind:sh.kind,fmt:sh.fmt,name:sh.name,dest:sh.dest,cc:s.country,due:sh.t,moved:(pr.moved||0)+1});
+ rec307(camps307T.rec.promiseMove,{...o307(sh,p),Z:old});
+}
 function promisesMonth307(st,t){
  for(const pr of st.promises){
   if(!['open','booked'].includes(pr.status))continue;
@@ -674,9 +715,13 @@ function promisesMonth307(st,t){
   if(!p||!p.alive||p.age>=18||s.age<18){pr.status='dropped';continue;}
   if(pr.status==='booked'){
    const cp=(s.family54?.camps||[]).find(x=>x.id===pr.camp);
-   if(!cp||['cancelled','refused'].includes(cp.status)){pr.status='open';pr.camp=null;if(cp?.v307)cp.v307.promise=null;}
-   else continue;
+   if(cp&&!['cancelled','refused'].includes(cp.status))continue;
+   if(cp?.v307)cp.v307.promise=null;
+   // Вы сами отменили смену («Детские лагеря») — обещание снова открыто с прежним сроком; иначе — перенос.
+   if(cp&&cp.status==='cancelled'&&!cp.reason){pr.status='open';pr.camp=null;}
+   else{movePromise307(pr);continue;}
   }
+  if(pr.cc&&pr.cc!==s.country){movePromise307(pr);continue;}
   if(t>=pr.due)breakPromise307(pr,'late');
  }
 }
@@ -688,13 +733,14 @@ function againMonth307(st,t){
   if(M.no!=null&&M.no>t){M.again=null;continue;}
   if((typeof childhood55==='function'?childhood55().requests:[]).some(q=>q.person===p.id&&q.status==='offered'))continue;
   if(liveCamp307(p.id)){M.again=null;continue;}
-  // Просится, когда до смены того же вида 2–5 месяцев; нет такой больше года — забыл.
-  const near=upcoming307(s.country,t+2,4).filter(sh=>sh.kind===M.again.kind&&!why307(p.id,sh).some(w=>['age','far','lead'].includes(w.code)));
-  const sh=near.find(x=>x.fmt===M.again.fmt)||near[0];
-  if(!sh){if(t-M.again.t>15)M.again=null;continue;}
+  // Просится в тот же лагерь (вид, формат, название), когда до смены 2–5 месяцев; нет такой больше 15 месяцев — забыл.
+  const near=upcoming307(s.country,t+2,4).filter(sh=>sh.kind===M.again.kind&&sh.fmt===M.again.fmt&&!why307(p.id,sh).some(w=>['age','far','lead','gap'].includes(w.code)));
+  const sh0=near[0];
+  if(!sh0){if(t-M.again.t>15)M.again=null;continue;}
+  const sh={...sh0,name:M.again.name||sh0.name};
   const ag={...M.again,child:p.id,sh};M.again=null;
   again307=ag;
-  try{calm307(()=>childOffer55(p,'camp'));}finally{again307=null;}
+  try{calm307(()=>childOffer55(p,'camp'),'again|'+p.id);}finally{again307=null;}
  }
 }
 
@@ -744,7 +790,8 @@ function heroDecide307(st,t){
 function heroBegin307(st,t){
  for(const pl of st.hero.plans){
   if(pl.status==='planned'&&t>=pl.dep){
-   if(!heroOk307()){pl.status='cancelled';continue;}
+   // Решённая смена едет и после 16 (до 18), если вы живёте с родителями.
+   if(!s||s.dead||s.age>=18||!heroParents307().length){pl.status='cancelled';continue;}
    const P=living(pl.par)||heroParents307()[0],o=heroO307(pl,P);
    if(!payExpense23(pl.fee,'Лагерь · «'+pl.name+'»','camp307h:'+pl.id)){pl.status='cancelled';rec307(camps307T.heroRec.noMoney,o);continue;}
    pl.status='away';pl.departed=t;pl.ends=t+1;
@@ -754,7 +801,7 @@ function heroBegin307(st,t){
   }else if(pl.status==='away'&&t>=pl.ends)heroFinish307(st,pl);
  }
 }
-function heroO307(pl,P){const M=mo307(pl.dep);return {par:P||null,X:pl.name,K:kWord307({kind:pl.kind,fmt:pl.fmt,dest:pl.dest}),Mi:M.i,Mg:M.g,Mn:M.n,P:money307(pl.fee)};}
+function heroO307(pl,P){const M=mo307(pl.dep);return {par:P||null,X:pl.name,K:kWord307({kind:pl.kind,fmt:pl.fmt,dest:pl.dest}),Mi:M.i,Mg:M.g,Mn:M.n,Ml:M.label,P:money307(pl.fee)};}
 function heroOutcome307(pl){
  const K=camps307Kinds[pl.kind],ms=(s.clubs19?.memberships||[]).filter(m=>m.status==='active').map(m=>m.type);
  let v=.55+((K.interest||[]).some(x=>ms.includes(x))?.15:0)+(pl.friend?.15:0)-(pl.forced?.2:0)-(pl.fmt!=='day'&&s.age<9?.2:0);
@@ -770,7 +817,7 @@ function heroFinish307(st,pl){
  let text=fill307(camps307T.heroStory[out]||camps307T.heroStory.ok,o);
  const fr=pl.friend?living(pl.friend):null;
  if(!fr&&h307('heroFriend|'+pl.id)<(camps307Cfg.friend[out==='calmed'?'ok':out]??0)){
-  const f=calm307(()=>{const x=person('Друг',Math.max(6,s.age+Math.round((h307('fa|'+pl.id)-.5)*2)),undefined,pl.dest);x.city18=pl.fmt==='day'?residenceCity():(pl.dest===s.country?(cities[pl.dest]||[])[Math.floor(h307('fc|'+pl.id)*(cities[pl.dest]||[1]).length)]||residenceCity():(cities[pl.dest]?.[0]||null));x.bond=45;x.camp307=pl.id;s.people.push(x);try{enrichPerson(x);}catch(e){}x.role='Друг';x.bond=45;return x;});
+  const f=calm307(()=>{const x=person('Друг',Math.max(6,s.age+Math.round((h307('fa|'+pl.id)-.5)*2)),undefined,pl.dest);x.city18=pl.fmt==='day'?residenceCity():(pl.dest===s.country?(cities[pl.dest]||[])[Math.floor(h307('fc|'+pl.id)*(cities[pl.dest]||[1]).length)]||residenceCity():(cities[pl.dest]?.[0]||null));x.bond=45;x.camp307=pl.id;s.people.push(x);try{enrichPerson(x);}catch(e){}x.role='Друг';x.bond=45;return x;},'hero|'+pl.id);
   pl.newFriend=f.id;
   text+=fill307(camps307T.heroFriend,{F:nm307(f),Fw:f.gender==='f'?'подруга':'друг'});
  }
@@ -794,7 +841,7 @@ function heroWin307(q){
    if(h307('heroAgree|'+pl.id)<p){pl.status='cancelled';rec307(camps307T.heroRec.stayed,o);}
    else{pl.forced=true;s.mood=clamp(s.mood-2);rec307(camps307T.heroRec.forced,o);}
   }},
-  {label:F?fill307(T.friend,{F:nm307(F)}):'Поехать с другом',disabled:!F,why:F?'':T.friendNo,hint:F?T.friendHint:T.friendNo,fn:()=>{
+  {label:F?fill307(T.friend,{F:nm307(F)}):'Поехать с другом',disabled:!F,why:F?'':T.friendNo,hint:F?T.friendHint:'',fn:()=>{
    pl.answered='friend';
    if(F&&h307('heroFr|'+pl.id)<camps307Cfg.hero.friendYes){pl.friend=F.id;rec307(camps307T.heroRec.friendYes,{...o,F:nm307(F)});}
    else rec307(camps307T.heroRec.friendNo,{...o,F:F?nm307(F):''});
@@ -810,7 +857,7 @@ function heroCallWin307(q){
  if(!pl||pl.status!=='away'||tick307()>=pl.ends)return null;
  const T=camps307T.hero,P=living(pl.par)||heroParents307()[0],o=heroO307(pl,P);
  return {title:T.callTitle,text:fill307(T.callText,o),opts:[
-  {label:T.callAsk,hint:T.callAskHint,fn:()=>{
+  {label:T.callAsk,disabled:pl.fmt==='abroad',why:pl.fmt==='abroad'?T.callAbroad:'',hint:pl.fmt==='abroad'?'':T.callAskHint,fn:()=>{
    const ty=P&&typeof ptype303==='function'?ptype303(P):'calm';
    const p=.55+(ty==='hold'||ty==='give'?.2:ty==='strict'||ty==='push'?-.25:0);
    if(h307('heroCall|'+pl.id)<p){pl.call='took';pl.out='bad';pl.status='done';pl.ended=tick307();pl.ends=tick307();st.hero.last={t:tick307(),kind:pl.kind,name:pl.name,out:'early'};s.mood=clamp(s.mood+camps307Cfg.mood.early);rec307(camps307T.heroRec.early,o);}
