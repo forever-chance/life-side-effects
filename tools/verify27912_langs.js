@@ -106,7 +106,8 @@ async function helpers(pg) {
       Object.keys(fields16).forEach((field, i) => {
         x.view = { ...view, section: 'jobs', country: 'ca', field, format: 'near', page: 0 }; x.marketKey = null;
         const keep = Math.random; Math.random = seeded269(4000 + i);
-        try { makeVacancies16(); } finally { Math.random = keep; }
+        /* 305: доска — выборка (board305.k); сравнение с 279.1.1 — по всему рынку направления */ const k305 = typeof board305 !== 'undefined' ? board305.k : null; if (k305) board305.k = 1e9;
+        try { makeVacancies16(); } finally { Math.random = keep; if (k305) board305.k = k305; }
         for (const v of x.vacancies) out.push([v.id, v.title, v.city, v.language, jobEligibility16(v).why.join(' | ')]);
       });
       x.view = view; return out;

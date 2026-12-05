@@ -49,6 +49,11 @@ run verify27567_sverka.inf node tools/verify27567_sverka.js
 # 275.68: бесшовный наследник — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27568_heir.inf node tools/verify27568_heir.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
+# 305: ординатура и стажировка, зарплата вакансий и доска, срочные договоры — тест сам гоняет деньги и прогноз и с
+# индексом, и INF=off (второй проход — без индекса целиком); стенд безработицы 45–54 без браузера.
+run verify305_prof.inf node tools/verify305_prof.js
+run verify305_prof env INF=off node tools/verify305_prof.js
+run jobs305_bench node tools/jobs305_bench.js 1000
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js
 # 306: журнал развилок — с индексом (с жизнью до 80), INF=off и STORE=off.
