@@ -9,6 +9,11 @@
 // владельца падают, но не ниже нижней границы bizFloor276; FLOOR=0 — без границы (как до решения владелицы).
 // 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
 // 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
+// 312: RESP=none — события 266 (конкурент, продажа помещения, уход сотрудника) без ответа: окно убирается, как «Ничего не
+// делать» (последствие по умолчанию уже наступило), и следующие события приходят; RESP=answer — отвечает разумно (реклама,
+// иначе ремонт; на удар 312 — ответ, если по карману; выкуп помещения, если хватает денег дела и двух лет средней зарплаты; прибавка сотруднику); без RESP —
+// как до 312: окно висит в очереди и глушит следующие события 266 этого дела. BYCOUNTRY=1 — закрытие за 5 лет по странам
+// (без COUNTRIES — все 25) рядом с целью 1 − S5 из biz312-data.js; NO312=1 — без файлов 312 (было).
 // Сценарий manager перегрузка не трогает: в игре дело с управляющим часов владельца не берёт (bizFloor276 = 1), а первый
 // год «сам + сотрудник» здесь — только проверка, по карману ли управляющий. С перегрузкой в этот год почти все дела
 // отсеивались бы, и в строке остались бы одни закрытые в первый год (маржа без продаж). Пропущенные дела — по сценариям.
@@ -16,7 +21,8 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const N = +(process.argv[2] || 40);
-const COUNTRIES = (process.env.COUNTRIES || 'nl,no,rs,br,in').split(',');
+const ALL25 = 'nl,rs,ru,us,br,jp,fr,es,de,uk,ca,kr,cn,mx,it,au,tr,za,th,no,in,id,eg,ma,pl';
+const COUNTRIES = (process.env.COUNTRIES || (process.env.BYCOUNTRY ? ALL25 : 'nl,no,rs,br,in')).split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 
 async function bench(browser, country) {
@@ -26,6 +32,7 @@ async function bench(browser, country) {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    if (process.env.NO312 && /^biz312/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 312: было */
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
@@ -49,6 +56,12 @@ async function bench(browser, country) {
   // 286: театр — REP286=auto: репертуар меняется сам, как у управляющего (выдохшийся спектакль — на замену, если на счёте
   // хватает); без него владелец «сам» репертуар не трогает (спектакли стареют). Кинотеатр и другие виды это не меняет.
   if (process.env.REP286) await pg.evaluate(v => { window.BENCH_REP286 = v; }, process.env.REP286);
+  // 312: CFG312='{"rate":0}' — поправки biz312Cfg для калибровки; K312='{"us":1.2}' — k страны.
+  if (process.env.CFG312) await pg.evaluate(v => { if (typeof biz312Cfg !== 'undefined') Object.assign(biz312Cfg, JSON.parse(v)); }, process.env.CFG312);
+  if (process.env.SHOCK312) await pg.evaluate(v => { if (typeof biz312Shocks !== 'undefined') for (const [k, o] of Object.entries(JSON.parse(v))) Object.assign(biz312Shocks[k], o); }, process.env.SHOCK312);
+  if (process.env.K312) await pg.evaluate(v => { if (typeof biz312Country !== 'undefined') for (const [c, k] of Object.entries(JSON.parse(v))) if (biz312Country[c]) biz312Country[c].k = k; }, process.env.K312);
+  if (process.env.NOBUY) await pg.evaluate(() => { window.BENCH_NOBUY = true; }); /* 312: RESP=answer без выкупа помещения */
+  if (process.env.RESP) await pg.evaluate(v => { window.BENCH_RESP = v; }, process.env.RESP);
   if (process.env.OVER) await pg.evaluate(([v, f]) => { window.BENCH_OVER = +v; window.BENCH_FLOOR = f !== '0'; }, [process.env.OVER, process.env.FLOOR || '1']);
   const res = await pg.evaluate(N => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -71,6 +84,33 @@ async function bench(browser, country) {
       // 275.28: и отчёт кинотеатра (cinemaReport269): пока он в очереди, business266 считает дело занятым, и кинотеатр
       // в стенде не получал ни конкурента, ни продажи помещения, ни ухода сотрудника.
       const drop272 = () => { s.pending = s.pending.filter(q => !['bzHire272', 'bzFinal272', 'bzModel272', 'cinemaReport269'].includes(q?.type)); };
+      // 312: события 266 — без ответа (none) или с ответом (answer); личные деньги на выкуп — из дохода владельца.
+      const W24 = W * 24;
+      const spentOwn = { v: 0 };
+      const answer266 = () => {
+        if (!window.BENCH_RESP) return;
+        const list = s.pending.filter(q => ['competitor266', 'landlord266', 'staffLeave266', 'shock312'].includes(q?.type));
+        s.pending = s.pending.filter(q => !list.includes(q));
+        if (window.BENCH_RESP !== 'answer') return;
+        for (const q of list) {
+          const keep = s.pending, sh = show; let opts = null;
+          s.pending = [q];
+          show = (t, x, o) => { opts = o || []; };
+          try { if (q.type === 'shock312') shockMenu312(q); else businessEvent266(q); } finally { show = sh; }
+          const b = ownedEnterprises168().find(b => b.id === q.businessId);
+          const by = l => opts && opts.find(o => o.label === l && !o.disabled);
+          let o = null;
+          if (q.type === 'competitor266') o = by('Запустить рекламу') || by('Сделать ремонт') || by('Ничего не делать');
+          if (q.type === 'landlord266') o = b && !window.BENCH_NOBUY && premisesPrice266(b) <= Math.max(0, b.cash) + W24 ? by('Выкупить помещение') : null; if (q.type === 'landlord266' && !o) o = by('Платить новую аренду');
+          if (q.type === 'staffLeave266') o = by('Предложить прибавку') || by('Отпустить');
+          if (q.type === 'shock312') o = (opts || []).find(o => !o.disabled && o.label !== 'Ничего не делать') || by('Ничего не делать');
+          const before = s.cash;
+          show = () => {};
+          try { if (o) o.fn(); } finally { show = sh; }
+          spentOwn.v += Math.max(0, before - s.cash);
+          s.pending = keep;
+        }
+      };
       for (const [scName, [mode, staffN, extra]] of Object.entries(window.BENCH_SCENARIOS ? Object.fromEntries(Object.entries(scenarios).filter(([k]) => window.BENCH_SCENARIOS.includes(k))) : scenarios)) for (const type of types) for (let i = 0; i < N; i++) {
         const specs = specsOf(type);
         if (!specs.length) break;
@@ -78,7 +118,7 @@ async function bench(browser, country) {
         s.enterprise152 = null; s.otherEnterprises168 = []; s.cash = 1e9;
         if (!startEnterprise152(type, 'Стенд ' + i, spec)) { out.push({ scName, type, failed: true }); continue; }
         const b = s.enterprise152;
-        let startCash = b.cash;
+        let startCash = b.cash; spentOwn.v = 0;
         if (typeof business263 !== 'undefined') b.mode263 = mode === 'manager' ? 'self' : mode;
         b.staff155 = [];
         addStaff(b, staffN, i);
@@ -116,11 +156,12 @@ async function bench(browser, country) {
             if (x === b && h && h.tick === s.clock.ticks && Number.isFinite(h.rep286)) reps.push([m, h.rep286]);
             if (h && h.tick === s.clock.ticks) { any = true; const p = h.sales - h.costs; if (m < 12) firstYear += p; if (m >= 12) { sales += h.sales; profit += p; } }
           }
-          drop272();
+          drop272(); answer266();
           if (any) months++;
           if (all.some(x => x.status !== 'active')) { closedAt = m; if (all.every(x => x.status !== 'active')) break; }
           if (m % 3 === 2) for (const x of all) if (x.status === 'active') { selectEnterprise168(x.id); const before = s.cash; drawEnterprise152(x.id); drawn += s.cash - before; }
         }
+        startCash += spentOwn.v;
         const owner = (drawn + all.reduce((n, x) => n + (x.status === 'active' ? x.cash : 0), 0) - startCash) / Math.max(1, months / 12) / (W * 12);
         if (skip) { s.people = s.people.filter(p => !String(p.id).startsWith('bench-')); out.push({ scName, type, failed: true, skipped: true }); continue; }
         // 286: средний множитель репертуара театра за месяцы, которые дело проработало (h.rep286).
@@ -157,6 +198,25 @@ const pctQ = m => Number.isFinite(q(m, .5)) ? `${(100 * q(m, .5)).toFixed(0).pad
   for (const sc of ['self', 'selfStaff', 'partial', 'manager', 'branch', 'two']) {
     const g = all.filter(x => x.scName === sc && !x.failed && x.rep != null), o = all.filter(x => x.scName === sc && !x.failed && x.type === 'theatre').map(x => x.owner);
     if (o.length) console.log(`театр ${sc.padEnd(10)} владелец, среднее ${(o.reduce((n, x) => n + x, 0) / o.length).toFixed(2)}` + (g.length ? ` · множитель репертуара R, среднее ${(g.reduce((n, x) => n + x.rep, 0) / g.length).toFixed(3)} (1-й год ${mean(g.map(x => x.rep1))}, дальше ${mean(g.map(x => x.rep2))})` : ''));
+  }
+  // 312: BYCOUNTRY=1 — закрытие за 5 лет по странам: сценарии self и selfStaff вместе, цель — 1 − S5 (biz312-data.js).
+  if (process.env.BYCOUNTRY) {
+    let tgt = {};
+    try { const src = fs.readFileSync(path.join(ROOT, 'biz312-data.js'), 'utf8'); const f = new Function(src + ';return typeof biz312Country!=="undefined"?biz312Country:{};'); tgt = f(); } catch (e) {}
+    const sc = ['self', 'selfStaff'];
+    console.log('\nпо странам (' + sc.join('+') + ', ответы: ' + (process.env.RESP || 'как до 312') + (process.env.NO312 ? ', без 312' : '') + ')');
+    console.log('страна  закрыто за 5 лет   цель 1−S5   за 1 год  за 3 года');
+    const rows = [];
+    for (const c of COUNTRIES) {
+      const g = all.filter(x => x.country === c && sc.includes(x.scName) && !x.failed); if (!g.length) continue;
+      const p = f => 100 * g.filter(f).length / g.length, T = tgt[c];
+      rows.push([p(x => x.closedAt != null), T ? 100 * (1 - T.s5) : null]);
+      console.log(`${c.padEnd(6)} ${p(x => x.closedAt != null).toFixed(0).padStart(10)}%   ${T ? (100 * (1 - T.s5)).toFixed(0).padStart(9) + '%' : '        —'} ${p(x => x.closedAt != null && x.closedAt < 12).toFixed(0).padStart(8)}% ${p(x => x.closedAt != null && x.closedAt < 36).toFixed(0).padStart(9)}%` + (T ? `   (цель ${(100 * (1 - T.s1)).toFixed(0)}% / ${(100 * (1 - T.s3)).toFixed(0)}%)` : ''));
+    }
+    const avg = i => { const a = rows.map(r => r[i]).filter(v => v != null); return a.length ? (a.reduce((n, v) => n + v, 0) / a.length).toFixed(0) + '%' : '—'; };
+    console.log(`среднее ${avg(0).padStart(9)}    ${avg(1).padStart(9)}`);
+    console.log('по видам (все страны):');
+    for (const type of [...new Set(all.map(x => x.type))]) { const g = all.filter(x => x.type === type && sc.includes(x.scName) && !x.failed); if (g.length) console.log(`  ${type.padEnd(12)} ${(100 * g.filter(x => x.closedAt != null).length / g.length).toFixed(0).padStart(4)}%`); }
   }
   const failed = all.filter(x => x.failed && !x.skipped).length;
   // 276: пропущенные — по каждому сценарию (сейчас пропускает только manager: управляющий не по карману после первого года).

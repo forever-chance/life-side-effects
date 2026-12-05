@@ -65,6 +65,9 @@ run verify27564_speed node tools/verify27564_speed.js
 run verify306_forks.inf node tools/verify306_forks.js
 run verify306_forks env INF=off LONG=0 node tools/verify306_forks.js
 run verify306_forks.store env STORE=off LONG=0 node tools/verify306_forks.js
+# 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
+run verify312_biz.inf node tools/verify312_biz.js
+run verify312_biz env INF=off node tools/verify312_biz.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
