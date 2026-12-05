@@ -98,6 +98,9 @@ run verify27571_offers.inf node tools/verify27571_offers.js
 run verify27571_offers env INF=off node tools/verify27571_offers.js
 # 275.73: пачка P1 «Деньги и работа» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27573_money.inf node tools/verify27573_money.js
+# 273.8: питомцы — окна-карточки и правила семьи — и с индексом, и INF=off.
+run verify2738_pets.inf node tools/verify2738_pets.js
+run verify2738_pets env INF=off node tools/verify2738_pets.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
