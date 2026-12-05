@@ -14,6 +14,7 @@
 //     свободные, без новых записей.
 //  5. Коллеги после 24-го: новый круг даёт людей; потолок — 24 живых не из архива и 8 новых за 12 месяцев.
 //  6. (P2) «Родители готовы оплачивать университет» не пишется, если родителей нет в живых.
+//  7. Продолжение 274: общая память людей с умершим героем не переходит к новому.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -77,7 +78,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       for (const p of s.people) {
         const own = new Set([...(p.agency55?.history || []), ...(p.aging58?.history || []), ...(p.child55?.history || [])].map(h => String(h?.text || '')));
         for (const q of s.moments59?.history || []) if (q.actor === p.id && q.kind === 'news') own.add(String(q.title || '').replace(p.name + ' · ', ''));
-        for (const m of p.memories || []) if (own.has(String(m).replace(/^-?\d+: /, ''))) { n++; if (ex.length < 4) ex.push(p.role + ': ' + m); }
+        for (const m of p.memories || []) if (own.has(String(m).replace(/^-?\d+: /, '')) && !/(^|[^А-Яа-яЁё])(вы|вас|вам|вами|ваш[а-яё]*|родител[а-яё]*)([^А-Яа-яЁё]|$)/i.test(m) /* строка о вас самих — общая */) { n++; if (ex.length < 4) ex.push(p.role + ': ' + m); }
       }
       return { n, ex };
     };
@@ -119,6 +120,13 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
         out.npc = { f: F.memories.length - k0, m: M ? M.memories.length - m0 : 0, hist: F.agency55?.history?.length || 0 };
         remember(F, 'вы помогли с ремонтом');
         out.shared = F.memories.at(-1);
+        // Строка, где есть вы, — общая и в заметке о его жизни.
+        if (M) { const k = M.memories.length; ageNote58(M, 'Вы навещаете и помогаете по мелочи: 2 ч/нед.'); out.heroLine = M.memories.length - k; }
+        // Свадьба друга без вас и смена фамилии — его жизнь.
+        { const G = __person('Друг', 70, 41, 'f'), H = __person('Знакомый', 40, 42, 'm'), k = G.memories.length;
+          marrySoc270(G, H, null, null); out.wed = G.memories.length - k;
+          const q = { status: 'completed' }, G2 = __person('Друг', 70, 41, 'f'), H2 = __person('Знакомый', 40, 42, 'm'), k2 = G2.memories.length;
+          marrySoc270(G2, H2, null, q); out.wedGuest = G2.memories.length - k2; }
         // Два года жизни: в памяти близких нет строк их собственной истории.
         for (const p of s.people) if (p.memories) p.memories = p.memories.filter(m => !/Переезд отложен|Регулярную помощь/.test(m));
         __month(24);
@@ -128,6 +136,8 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       });
       check(!r.error && r.npc && r.npc.f === 0 && r.npc.m === 0 && r.npc.hist > 0, '1. своя жизнь человека (adultNote55, ageNote58) — в его истории, не в общей памяти', r);
       check(/вы помогли с ремонтом$/.test(r.shared || ''), '1. общая запись (remember) пишется как раньше', r.shared);
+      check(r.heroLine === 1, '1. строка о вас самих («Вы навещаете…») в общей памяти остаётся', r);
+      check(r.wed === 0 && r.wedGuest === 1, '1. «Поженились: …» — в общей памяти, только если вы были на свадьбе', r);
       note('1. два года: чужих строк в памяти близких (было → стало)', r.after);
       check(r.after && r.after.n === 0 && r.hist > 0, '1. два года жизни: ни одной строки своей истории человека в общей памяти', r.after);
       // Старое сохранение: служебные строки убираются при открытии, настоящие остаются.
@@ -138,13 +148,20 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
         agingPerson58(D).history.push({ tick: s.clock.ticks, text: 'Регулярную помощь остановили.' });
         D.memories = ['2031: встреча: кафе у реки', '2033: Регулярную помощь остановили.'];
         D.alive = false; D.deathNote = 'Последняя общая запись: 2033: Регулярную помощь остановили.';
+        // Мама: в памяти только её жизнь — после чистки «вы так и не записали…» не пишется.
+        const Mo = __person('Мать', 70, 66, 'f'); agingPerson58(Mo).history.push({ tick: s.clock.ticks, text: 'Новый возрастной этап. Помощь зависит от самостоятельности и здоровья.' });
+        Mo.memories = ['2034: Новый возрастной этап. Помощь зависит от самостоятельности и здоровья.']; Mo.alive = false; Mo.deathNote = 'Последняя общая запись: 2034: Новый возрастной этап. Помощь зависит от самостоятельности и здоровья.';
+        const B = __person('Друг', 60, 41, 'f'); B.memories = ['2035: Поженились: Анна и Пётр', '2036: сменила фамилию после свадьбы: Шульц', '2037: встреча: парк'];
+        const mid = Mo.id, bid = B.id;
         delete s.fix27570; const fid = F.id, did = D.id;
         save(); flushSave264(); loadCharacter(s.saveId); __close();
-        const F2 = s.people.find(p => p.id === fid), D2 = s.people.find(p => p.id === did);
-        return { f: F2?.memories, d: D2?.memories, note: D2?.deathNote, flag: s.fix27570 };
+        const F2 = s.people.find(p => p.id === fid), D2 = s.people.find(p => p.id === did), M2 = s.people.find(p => p.id === mid), B2 = s.people.find(p => p.id === bid);
+        return { f: F2?.memories, d: D2?.memories, note: D2?.deathNote, flag: s.fix27570, mom: M2 && { m: M2.memories, note: M2.deathNote ?? null }, b: B2?.memories };
       });
       check(!o.error && JSON.stringify(o.f) === JSON.stringify(['2030: вы помогли с ремонтом']) && JSON.stringify(o.d) === JSON.stringify(['2031: встреча: кафе у реки']), '1. старое сохранение: убраны только строки своей истории, общие остались', o);
       check(o.note === 'Последняя общая запись: 2031: встреча: кафе у реки.', '1. «Последняя общая запись» умершего пересчитана', o.note);
+      check(o.mom && !o.mom.m.length && o.mom.note === null, '1. мама: без общих записей — не «вы так и не записали…» (карточка — «Остались воспоминания.»)', o.mom);
+      check(JSON.stringify(o.b) === JSON.stringify(['2037: встреча: парк']), '1. старое сохранение: «Поженились» без вас и «сменила фамилию» — убраны', o.b);
       check(!errors.length, '1. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -173,6 +190,13 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
         out.rec = s.log.slice(0, 3).map(e => e.title + ': ' + e.text).find(t => /Освободилось время/.test(t)) || null;
         out.after = /Помощь с переездом/.test(taskList05());
         __month(2); out.resolved = q.status;
+        // Совместный проект с другом (247): то же — имя и близость −2, имя в записи — именительным.
+        const P = __person('Друг', 60, 31, 'f');
+        const q2 = { id: 'catalog245-t27570b', event: 'E0098', status: 'scheduled', tick: s.clock.ticks, due: s.clock.ticks + 2, hours: 3, person: P.id, country: s.country, city: residenceCity() };
+        catalogState245().events.push(q2);
+        out.list2 = /Совместный проект · /.test(taskList05());
+        const pb = P.bond; cancelCatalog27570(q2.id); out.bond2 = P.bond - pb;
+        out.rec2 = s.log.slice(0, 3).map(e => e.text).find(t => /Совместный проект/.test(t)) || null; out.name2 = P.name;
         return out;
       });
       check(!r.error && r.list, '2. «Расписание»: помощь с переездом видна, есть «Отменить»', r.listText || r);
@@ -180,6 +204,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       check((r.op || []).length === 1 && /освободит 2 ч/.test(r.op[0]) && /близость −2/.test(r.op[0]), '2. «Неделя не сходится»: вариант «Отменить · …» с часами и ценой', r.op);
       check(r.status === 'cancelled' && Math.abs(r.freed - 2) < 1e-9 && r.bond === -2 && !!r.rec && !r.after, '2. отмена: часы освобождены, близость −2, запись, из расписания ушло', r);
       check(r.resolved === 'cancelled', '2. отменённое не состоялось через месяц', r.resolved);
+      check(r.list2 && r.bond2 === -2 && r.rec2 && r.rec2.includes(' ' + r.name2 + ' расстроилась.'), '2. совместный проект с другом: с именем, близость −2, имя в записи — именительным', r);
       check(!errors.length, '2. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -232,6 +257,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
         out.gp = gp.length; out.pairs = pairs.length;
         const U = s.family27?.unions || [];
         out.paired = pairs.filter(([a, b]) => U.some(u => u.status === 'together' && [u.a, u.b].includes(a) && [u.a, u.b].includes(b))).length;
+        out.ids = U.filter(u => u.grand27570).map(u => u.id + (u.w308 ? '+w308' : ''));
         // Через 10 лет у бабушек и дедушек нет «Партнёра близкого», пока пара жива.
         __month(36);
         out.stray = s.people.filter(p => ['Бабушка', 'Дедушка'].includes(p.role) && p.alive && p.agency55?.partner && s.people.find(q => q.id === p.agency55.partner)?.role === 'Партнёр близкого').length;
@@ -240,6 +266,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       note('4. новая жизнь: бабушек и дедушек, пар по линиям, в союзе', r);
       check(!r.error && r.pairs >= 1 && r.paired === r.pairs, '4. новая жизнь: бабушка и дедушка одной линии — пара (союз family27)', r);
       check(r.stray === 0, '4. три года: никого из пары не сводят с «Партнёром близкого»', r);
+      check(r.ids && r.ids.length === r.pairs && r.ids.every(x => /^union27570-.+\+w308$/.test(x)), '4. id союза — без id16 (union27570-…), w308 — без «свадьбы» 308', r.ids);
       // Старое сохранение: пары нет — заводится при открытии, только у живых и свободных; без новых записей.
       const o = await ev(pg, () => {
         const U = s.family27.unions;
@@ -252,14 +279,27 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
           const g = pairs[1].find(p => p.gender === 'f'), P = __person('Партнёр близкого', 70, g.age, 'm');
           adultState55(g).partner = P.id; adultState55(P).partner = g.id; skip = g.id;
         }
+        // Пары, которых сводить нельзя: в разных городах; уже расходились (союз врозь).
+        const mk = (city) => { const a = __person('Бабушка', 70, 78, 'f'), b = __person('Дедушка', 70, 80, 'm'), c = __person('Тетя', 60, 50, 'f');
+          a.agency55 = null; b.agency55 = null; c.bio27 = { parents: [a.id, b.id], children: [], history: [] }; if (city) b.city18 = city; return [a, b]; };
+        const other = (cities[s.country] || []).find(x => x !== residenceCity());
+        const far = mk(other), sep = mk(null);
+        U.push({ id: 'u-sep-test', a: sep[0].id, b: sep[1].id, status: 'separated', since: 0 });
+        const farCity = [far[0].city18, far[1].city18];
         delete s.fix27570; const logN = s.log.length, ids = pairs.map(g => g.map(p => p.id));
+        const farIds = far.map(p => p.id), sepIds = sep.map(p => p.id), ser0 = s.path16?.serial;
         save(); flushSave264(); loadCharacter(s.saveId); __close();
         const U2 = s.family27.unions;
         const paired = ids.map(([a, b]) => U2.some(u => u.status === 'together' && [u.a, u.b].includes(a) && [u.a, u.b].includes(b)));
-        return { pairs: ids.length, paired, skip: !!skip, logNew: s.log.length - logN, flag: s.fix27570 };
+        const tog = ([a, b]) => U2.some(u => u.status === 'together' && [u.a, u.b].includes(a) && [u.a, u.b].includes(b));
+        const farNow = farIds.map(id => s.people.find(p => p.id === id)?.city18);
+        return { pairs: ids.length, paired, skip: !!skip, logNew: s.log.length - logN, flag: s.fix27570, far: tog(farIds), farCity: JSON.stringify(farNow) === JSON.stringify(farCity), sep: tog(sepIds),
+          w308: U2.filter(u => u.grand27570).every(u => u.w308 === 1), serial: (s.path16?.serial ?? null) === (ser0 ?? null) };
       });
       check(!o.error && o.pairs >= 1 && o.paired[0] === true && (!o.skip || o.paired[1] === false), '4. старое сохранение: свободная пара — союз; бабушка со своим партнёром — без изменений', o);
       check(o.logNew === 0, '4. открытие не пишет записей', o);
+      check(o.far === false && o.farCity && o.sep === false, '4. старое сохранение: в разных городах и уже расходившихся — не сводим, город не трогаем', o);
+      check(o.w308 && o.serial, '4. союз без «свадьбы» 308, счётчик id16 не сдвинут', o);
       check(!errors.length, '4. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -304,6 +344,29 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
       });
       check(!r.error && !/Родители готовы/.test(r.t || ''), '6. родителей нет — нет «Родители готовы оплачивать университет»', r);
       check(!errors.length, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 7. Продолжение 274: общая память была с умершим ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', age: '18', gender: 'f' });
+      const r = await ev(pg, () => {
+        __grow(45); __close();
+        const F = __person('Друг', 70, 44, 'm'); F.memories = ['2040: Свидание на прогулке', '2041: написал впервые за 3 года', '2042: Пересеклись по делам: кафе'];
+        for (const p of s.people) if (p.alive && (p.memories || []).length === 0 && p !== F) p.memories = ['2039: встреча: парк'];
+        s.dead = true; s.ending = 'Конец'; log('Последняя запись', s.ending, 'Конец', true);
+        try { estateObserve58(); } catch (e) {}
+        save(); flushSave264(); render();
+        const list = continueCandidates274().filter(c => !c.disabled);
+        const pick = list.find(c => c.id !== F.id) || list[0];
+        if (!pick) return { none: true };
+        const before = new Map(s.people.map(p => [p.id, new Set(p.memories || [])]));
+        const ok = continueAs274(pick.id); __close();
+        let kept = 0; const ex = [];
+        for (const p of s.people) { const was = before.get(p.id); if (!was) continue; for (const m of p.memories || []) if (was.has(m)) { kept++; if (ex.length < 4) ex.push((p.role || '') + ': ' + m); } }
+        return { ok, kept, ex, friend: s.people.find(p => p.id === F.id)?.memories };
+      });
+      check(!r.error && !r.none && r.ok !== false && r.kept === 0, '7. продолжение: у людей нет общей памяти с умершим героем', r);
+      check(!errors.length, '7. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }

@@ -25,6 +25,11 @@ const B27570={
  adultNote55:typeof adultNote55==='function'?adultNote55:null,
  childNote55:typeof childNote55==='function'?childNote55:null,
  smallMoment59:typeof smallMoment59==='function'?smallMoment59:null,
+ marrySoc270:typeof marrySoc270==='function'?marrySoc270:null,
+ npcNames271:typeof npcNames271==='function'?npcNames271:null,
+ transformLife274:typeof transformLife274==='function'?transformLife274:null,
+ advanceMonth:typeof advanceMonth==='function'?advanceMonth:null,
+ rollYear:typeof rollYear==='function'?rollYear:null,
  taskList05:typeof taskList05==='function'?taskList05:null,
  week276:typeof week276==='function'?week276:null,
  lightenOptions276:typeof lightenOptions276==='function'?lightenOptions276:null,
@@ -41,7 +46,10 @@ function h27570(key){return typeof h2752==='function'?h2752('27570|'+key):.5;}
 
 // ======================= 1. Общая память =======================
 let mute27570=0;
-if(B27570.remember)remember=function(p,t,...rest){if(mute27570>0)return;return B27570.remember.call(this,p,t,...rest);};
+// Строка, где есть вы сами («вы навещаете…», «Родитель выслушал…»), — общая: остаётся и в заметке о жизни человека.
+const hero27570=/(^|[^А-Яа-яЁё])(вы|вас|вам|вами|ваш[а-яё]*|родител[а-яё]*)([^А-Яа-яЁё]|$)/i;
+function heroLine27570(t){return hero27570.test(String(t||''));}
+if(B27570.remember)remember=function(p,t,...rest){if(mute27570>0&&!heroLine27570(t))return;return B27570.remember.call(this,p,t,...rest);};
 for(const name of ['ageNote58','adultNote55','childNote55']){
  const base=B27570[name];if(!base)continue;
  const fn=function(...args){mute27570++;try{return base.apply(this,args);}finally{mute27570--;}};
@@ -53,6 +61,13 @@ if(B27570.smallMoment59)smallMoment59=function(actor,card,kind,...rest){
  if(mute)mute27570++;
  try{return B27570.smallMoment59.call(this,actor,card,kind,...rest);}finally{if(mute)mute27570--;}
 };
+// Свадьба близкого, на которой вас не было, и смена фамилии у людей (npcNames271) — их жизнь.
+if(B27570.marrySoc270)marrySoc270=function(host,partner,w=null,q=null,...rest){
+ const mute=!(q&&q.status==='completed');
+ if(mute)mute27570++;
+ try{return B27570.marrySoc270.call(this,host,partner,w,q,...rest);}finally{if(mute)mute27570--;}
+};
+if(B27570.npcNames271)npcNames271=function(...args){mute27570++;try{return B27570.npcNames271.apply(this,args);}finally{mute27570--;}};
 // Своя жизнь человека — тексты его историй (то, что прежние сборки дублировали в общую память).
 function ownTexts27570(p){
  const out=new Set();
@@ -65,16 +80,35 @@ function memText27570(m){return String(m||'').replace(/^-?\d+: /,'');}
 // Только чтение: какая память осталась бы без чужих строк.
 function cleanMemList27570(p){
  const mem=Array.isArray(p?.memories)?p.memories:[];if(!mem.length)return mem;
- const own=ownTexts27570(p);if(!own.size)return mem;
- return mem.filter(m=>!own.has(memText27570(m)));
+ const own=ownTexts27570(p);
+ const wed=new Set();
+ for(const q of s?.events54?.invitations||[])if(q&&q.kind==='wedding'&&q.host===p.id&&q.status==='completed')wed.add(q.host);
+ return mem.filter(m=>{
+  const x=memText27570(m);
+  if(heroLine27570(x))return true;
+  if(own.has(x))return false;
+  if(/^(сменила|сменил) фамилию после свадьбы: /.test(x))return false;
+  if(/^Поженились: /.test(x)&&!wed.has(p.id))return false;
+  return true;
+ });
 }
-function deathNote27570(p){return `Последняя общая запись: ${String(p.memories.at(-1)||'вы так и не записали ничего о ваших встречах').replace(/[.!?…]+$/,'')}.`;}
+// Родному человеку «вы так и не записали ничего о ваших встречах» — неправда: общих записей нет, а жизнь рядом была.
+// Тогда без строки (карточка пишет «Остались воспоминания.»).
+const noMem27570='вы так и не записали ничего о ваших встречах';
+function kin27570(p){try{return typeof kin27==='function'?kin27(p):false;}catch(e){return false;}}
+function deathNote27570(p){
+ if(!p.memories.length&&kin27570(p))return undefined;
+ return `Последняя общая запись: ${String(p.memories.at(-1)||noMem27570).replace(/[.!?…]+$/,'')}.`;
+}
+function fixNotes27570(){
+ for(const p of s?.people||[])if(!p.alive&&typeof p.deathNote==='string'&&p.deathNote.includes(noMem27570)&&!(p.memories||[]).length&&kin27570(p))delete p.deathNote;
+}
 function cleanMem27570(p){
  if(!p||!Array.isArray(p.memories))return 0;
  const keep=cleanMemList27570(p),n=p.memories.length-keep.length;if(!n)return 0;
  const gone=p.memories.filter(m=>!keep.includes(m)).map(memText27570);
  p.memories=keep;
- if(!p.alive&&typeof p.deathNote==='string'&&gone.some(t=>t&&p.deathNote.includes(t.replace(/[.!?…]+$/,''))))p.deathNote=deathNote27570(p);
+ if(!p.alive&&typeof p.deathNote==='string'&&gone.some(t=>t&&p.deathNote.includes(t.replace(/[.!?…]+$/,'')))){const d=deathNote27570(p);if(d===undefined)delete p.deathNote;else p.deathNote=d;}
  return n;
 }
 
@@ -84,8 +118,11 @@ function catalogPlanned27570(){
  return (s.catalog245?.events||[]).filter(q=>q&&q.status==='scheduled'&&q.due>=s.clock.ticks&&q.hours>0);
 }
 const catalogOps27570={consultation:'Консультация вместо отменённого занятия',studyProject:'Проект с преподавателем',studyCatchup:'Нагнать пропущенное по учёбе',studyConsult:'Консультация по учёбе'};
+// Дела с другом (245/247): помощь с переездом, совместный проект, занятие, совместная работа — с именем.
+const friendDeeds27570={E0091:'Помощь с переездом',E0098:'Совместный проект',E0033:'Занятие с другом',E0040:'Совместная работа'};
+function friend27570(q){return q&&q.person&&typeof living==='function'?living(q.person):null;}
 function catalogLabel27570(q){
- if(q.event==='E0091'){const p=typeof living==='function'?living(q.person):null;return 'Помощь с переездом'+(p?' · '+p.name:'');}
+ if(friendDeeds27570[q.event]){const p=friend27570(q);return friendDeeds27570[q.event]+(p?' · '+p.name:'');}
  if(q.event==='E0081'){const p=(s.pets||[]).find(x=>x.id===q.pet);return 'Дополнительное занятие с питомцем'+(p?' · '+p.name:'');}
  if(catalogOps27570[q.operation])return catalogOps27570[q.operation];
  const e=typeof catalog245!=='undefined'?catalog245.events?.find(x=>x.id===q.event):null;
@@ -95,14 +132,19 @@ function catalogWhen27570(q){
  try{if(typeof month273==='function'&&typeof monthOf273==='function')return month273(q.due,monthOf273);}catch(e){}
  const n=Math.max(0,q.due-s.clock.ticks);return n?'через '+n+' мес.':'в этом месяце';
 }
-function catalogCost27570(q){return q.event==='E0091'?(()=>{const p=typeof living==='function'?living(q.person):null;return p?p.name+' расстроится: близость −2':'';})():'';}
+function catalogCost27570(q){const p=friend27570(q);return p?p.name+' расстроится: близость −2':'';}
 function cancelCatalog27570(id){
  const run=()=>{
   const q=(s.catalog245?.events||[]).find(x=>x.id===id);if(!q||q.status!=='scheduled')return false;
   const label=catalogLabel27570(q);
   q.status='cancelled';q.hours=0;q.cancelled27570=s.clock.ticks;
   let tail='';
-  if(q.event==='E0091'){const p=typeof living==='function'?living(q.person):null;if(p){p.bond=clamp((p.bond||0)-2);if(typeof remember==='function')remember(p,'Вы отменили помощь с переездом.');tail=' '+p.name+' придётся справляться без вас.';}}
+  const p=friend27570(q);
+  if(p){
+   p.bond=clamp((p.bond||0)-2);
+   if(typeof remember==='function')remember(p,'Вы отменили: '+(friendDeeds27570[q.event]||label).toLowerCase()+'.');
+   tail=' '+p.name+' '+(p.gender==='f'?'расстроилась':'расстроился')+'.';
+  }
   log('Освободилось время','Вы отменили «'+label+'».'+tail,'Расписание');
   return true;
  };
@@ -184,15 +226,19 @@ function grandPairs27570(){
  }
  return out;
 }
+// У кого уже был любой союз (вместе, врозь, вдовство) — его история своя, не сводим.
+function anyUnion27570(id){return (s.family27?.unions||[]).some(u=>u&&(u.a===id||u.b===id));}
+function city27570(p){return p.city18||cities[p.country]?.[0]||null;}
+// Только чтение s.family27 (familyState27 заводит людям bio27 и тратит случайные числа — здесь не зовём).
+// id союза — без id16 (тот двигает счётчик path16 и все решения по id); w308 — свадьба не списывается (308).
 function pairGrand27570(){
- if(!s?.people||typeof familyState27!=='function')return 0;
- const f=familyState27();if(!f)return 0;
+ const f=s?.family27;if(!s?.people||!f||!Array.isArray(f.unions))return 0;
  let n=0;
  for(const [a,b] of grandPairs27570()){
-  if(!a.alive||!b.alive||a.country!==b.country||partnered27570(a)||partnered27570(b))continue;
-  f.unions.push({id:(typeof id16==='function'?id16('union27'):'union27-'+a.id+'-'+b.id),a:a.id,b:b.id,status:'together',since:s.clock?.ticks??0,legacy:true,grand27570:true});
+  if(!a.alive||!b.alive||a.country!==b.country||city27570(a)!==city27570(b))continue;
+  if(anyUnion27570(a.id)||anyUnion27570(b.id)||partnered27570(a)||partnered27570(b))continue;
+  f.unions.push({id:'union27570-'+a.id+'-'+b.id,a:a.id,b:b.id,status:'together',since:s.clock?.ticks??0,legacy:true,grand27570:true,w308:1});
   a.npcMarried54=b.npcMarried54=true;
-  if(!a.city18&&b.city18)a.city18=b.city18;else if(!b.city18&&a.city18)b.city18=a.city18;
   n++;
  }
  return n;
@@ -232,12 +278,33 @@ function migrate27570(){
  const st=s.fix27570??={};
  if(!st.mem){st.mem=1;let n=0;for(const p of s.people)n+=cleanMem27570(p);st.memN=n;}
  if(!st.gp&&s.clock){st.gp=1;try{st.gpN=pairGrand27570();}catch(e){console.error(e);}}
+ try{fixNotes27570();}catch(e){console.error(e);}
 }
 if(B27570.start)start=function(...args){
  const r=B27570.start.apply(this,args);
  try{if(s&&!s.fix27570)s.fix27570={mem:1,gp:1,fresh:1};}catch(e){}
  return r;
 };
+// Продолжение 274: общая память людей была с умершим героем, а не с новым — её не переносим
+// (continue274 оставлял последние записи без «вы»: свидания, «написал впервые за …», «Пересеклись по делам…»).
+// Записи, которые появились при самом переносе, остаются; у умершего — как решил continue274/2741.
+if(B27570.transformLife274)transformLife274=function(F,O,R,deceasedId,...rest){
+ const old=new Map();
+ try{for(const p of O?.people||[])old.set(p.id,new Set(p.memories||[]));}catch(e){}
+ const r=B27570.transformLife274.call(this,F,O,R,deceasedId,...rest);
+ try{
+  for(const p of F?.people||[]){
+   if(!p||p.id===deceasedId||!Array.isArray(p.memories)||!p.memories.length)continue;
+   const was=old.get(p.id);if(!was||!was.size)continue;
+   p.memories=p.memories.filter(m=>!was.has(m));
+  }
+  if(F&&!F.fix27570)F.fix27570={mem:1,gp:1,fresh:1};
+ }catch(e){console.error(e);}
+ return r;
+};
+// Умер родной человек без общих записей — не «вы так и не записали…» (ход месяца и года).
+if(B27570.advanceMonth)advanceMonth=function(...args){const r=B27570.advanceMonth.apply(this,args);try{fixNotes27570();}catch(e){console.error(e);}return r;};
+if(B27570.rollYear)rollYear=function(...args){const r=B27570.rollYear.apply(this,args);try{fixNotes27570();}catch(e){console.error(e);}return r;};
 // Шаг открытия жизни (275.69: перед первой отрисовкой; при открытии страницы и через «Персонажи»).
 try{
  if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
