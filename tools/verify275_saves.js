@@ -156,7 +156,7 @@ async function statusKeepsButtons(pg) {
 async function pickFile(pg, file) {
   const [chooser] = await Promise.all([pg.waitForEvent('filechooser'), pg.evaluate(() => { pickSaveFile(); })]);
   await chooser.setFiles(file);
-  await pg.waitForFunction(() => $('#modal').open && /Восстановить персонажей/.test(document.querySelector('#modal h2')?.textContent || '') || /Не удалось/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForFunction(() => $('#modal').open && /Восстановить персонажей|Что в файле/.test(document.querySelector('#modal h2')?.textContent || '') || /Не удалось/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
 }
 async function download(pg, fn) {
   const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.evaluate(fn)]);
@@ -191,8 +191,8 @@ async function sourceFile(browser) {
     A = await openPage(await context(browser));
     await pickFile(A.pg, SRC);
     m = await modal(A.pg);
-    check(m.open && /Восстановить персонажей/.test(m.title), 'импорт: файл копии принят', m.title + ' · ' + m.text.slice(0, 120));
-    await clickText(A.pg, /Добавить сохранения/);
+    check(m.open && /Восстановить персонажей|Что в файле/.test(m.title), 'импорт: файл копии принят', m.title + ' · ' + m.text.slice(0, 120));
+    await clickText(A.pg, /^(Добавить сохранения|Импортировать \d)/); /* 275.74: окно «Что в файле» */
     m = await modal(A.pg);
     check(m.open && /Ваши персонажи/.test(m.title), 'импорт: после добавления открыты «Персонажи»', m.title);
     const ids = await A.pg.evaluate(() => vaultIndex().ids);
@@ -637,16 +637,20 @@ async function sourceFile(browser) {
       I = await openPage(await context(browser));
       await pickFile(I.pg, file);
       const mm = await modal(I.pg);
-      const accepted = mm.open && /Восстановить персонажей/.test(mm.title);
-      if (accepted) { await clickText(I.pg, /Добавить сохранения/); await I.pg.evaluate(() => { if ($('#modal').open) closeModal(); }); }
+      const accepted = mm.open && /Восстановить персонажей|Что в файле/.test(mm.title);
+      // 275.74: окно «Что в файле» — одна и та же жизнь в файле несколько раз добавляется один раз («повтор в файле»).
+      const v274 = /Что в файле/.test(mm.title), want = v274 ? 1 : n;
+      if (accepted) { await clickText(I.pg, /^(Добавить сохранения|Импортировать \d)/); await I.pg.evaluate(() => { if ($('#modal').open) closeModal(); }); }
       const got = await I.pg.evaluate(() => vaultIndex().ids.map(id => { const x = __store(id); return { packed: x.mainPacked, ok: !!__dec(x.main)?.name }; }));
       const toast = await I.pg.evaluate(() => document.querySelector('.toast')?.textContent || '');
-      check(accepted && got.length === n && got.every(x => x.ok), 'импорт: ' + label, accepted ? `добавлено ${got.length}, сжатых ${got.filter(x => x.packed).length}` : toast);
+      check(accepted && got.length === want && got.every(x => x.ok), 'импорт: ' + label, accepted ? `добавлено ${got.length}, сжатых ${got.filter(x => x.packed).length}` : toast);
       // Одна жизнь — «она», не «они»; «Добавлено жизней: 1» → «Жизнь добавлена.»
-      const wantAsk = n === 1 ? /Она будет добавлена отдельной копией/ : /Они будут добавлены отдельными копиями/, wantToast = n === 1 ? /^Жизнь добавлена\./ : new RegExp('^Добавлено ' + n + ' жизн');
+      const wantAsk = v274 ? new RegExp('^В файле ' + n + ' жизн') : n === 1 ? /Она будет добавлена отдельной копией/ : /Они будут добавлены отдельными копиями/, wantToast = v274 ? (n === 1 ? /^Добавлено: 1\.$/ : /^Добавлено: 1\. Пропущено: \d+\.$/) : n === 1 ? /^Жизнь добавлена\./ : new RegExp('^Добавлено ' + n + ' жизн');
       check(wantAsk.test(mm.text) && wantToast.test(toast), 'импорт: ' + label + ' — текст по числу жизней', mm.text.slice(0, 160) + ' · ' + toast);
       if (!BASE) check(got.every(x => x.packed), 'импорт: ' + label + ' — жизни лежат сжатыми');
     }
+    // 275.74: повтор жизни в файле добавляется один раз — для проверок ниже нужны две жизни (вторая — прежним путём, копией).
+    await I.pg.evaluate(d => { if (vaultIndex().ids.length < 2) importLives({ format: 'life-side-effects', version: 1, lives: [d] }); }, srcLife);
     // Повреждённый или чужой файл: игроку — по-русски, без сообщений браузера («Unexpected token…», «JSON»).
     const half = path.join(TMP, 'half.json'); fs.writeFileSync(half, fs.readFileSync(SRC, 'utf8').slice(0, 20000));
     const notes = path.join(TMP, 'notes.txt'); fs.writeFileSync(notes, 'просто заметки');

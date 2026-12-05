@@ -50,7 +50,7 @@ async function context(browser, { strip, viewport, seed } = {}) {
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && strip ? INDEX.replace(/<script src="fixes27566\.js[^"]*"><\/script>/, '') : fs.readFileSync(f);
+    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && strip ? INDEX.replace(/<script src="fixes27566\.js[^"]*"><\/script>/, '').replace(/<script src="fixes27574(-data)?\.js[^"]*"><\/script>/g, '') /* 275.74: прежнее хранилище — и без ранних копий */ : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   return ctx;
@@ -141,7 +141,7 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
     check(liveSame(r), '1. живая жизнь: резервная копия та же строка, основная — та же жизнь');
     check(r.book?.lives?.[L1.id]?.d === 1 && r.book?.lives?.[L2.id]?.d === 1 && r.book.lives[L2.id].c === 1 && !r.book.lives[L1.id].c, '1. отметки life-space27566 у завершённых (продолжена — c)');
     check(r.rec?.lives?.[L2.id]?.b == null, '1. отпечатки 275: у продолженной резервной копии нет');
-    const after = await pg.evaluate(() => __snap());
+    const after = await pg.evaluate(() => { const o = __snap(); for (const k of Object.keys(o)) if (k.startsWith('life-point27574-')) delete o[k]; return o; }); /* 275.74: ранняя копия открытой жизни — не про 275.66 */
     console.log('     место без нехватки: было', mb(chars(snap)), '→ стало', mb(chars(after)));
     check(chars(after) < chars(snap) - L2.back.length * .9, '1. места стало меньше на копию продолженной', mb(chars(snap) - chars(after)));
   });
@@ -220,6 +220,7 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
       loadCharacter(other); __close(); __flush();
       const back2 = !!__get('life-character-' + id + '-backup');
       // Места стало мало — при следующем разборе копия уходит.
+      for (const k of Object.keys(localStorage)) if (k.startsWith('life-point27574-')) localStorage.removeItem(k); /* 275.74: ранние копии уходят первыми — здесь про копию завершённой жизни */
       if (typeof store304 !== 'undefined' && store304.mode === 'idb') { ui304.est = { usage: 9e8, quota: 1e9 }; sweep27566(); ui304.est = null; } /* 304: в базе «места мало» — по estimate() */
       else {
       const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
@@ -328,6 +329,7 @@ const mb = n => (2 * n / 1048576).toFixed(2) + ' МБ';
     const b = await B.pg.evaluate(([dead, live]) => {
       __close();
       const db = typeof store304 !== 'undefined' && store304.mode === 'idb'; /* 304: в базе «места мало» — по estimate() */
+      for (const k of Object.keys(localStorage)) if (k.startsWith('life-point27574-')) localStorage.removeItem(k); /* 275.74: ранние копии уходят первыми */
       const need = Math.ceil(5 * 1048576 * .84 / 2) - Object.keys(localStorage).reduce((n, k) => n + k.length + localStorage.getItem(k).length, 0);
       if (db) ui304.est = { usage: 9e8, quota: 1e9 }; else localStorage.setItem('verify27566-filler', 'x'.repeat(Math.max(0, need)));
       const before = __get('life-character-' + dead);

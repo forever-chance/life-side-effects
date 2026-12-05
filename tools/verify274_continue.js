@@ -998,8 +998,8 @@ function buildFamily(o = {}) {
       const [fc] = await Promise.all([E.pg.waitForEvent('filechooser'),
         E.pg.evaluate(() => [...document.querySelectorAll('#modal button')].find(b => /Восстановить из файла/.test(b.textContent)).click())]);
       await fc.setFiles(file);
-      await E.pg.waitForFunction(() => $('#modal').open && /Восстановить персонажей/.test(document.querySelector('#modal').innerText), null, { timeout: 60000 });
-      await E.pg.evaluate(() => [...document.querySelectorAll('#modal button')].find(b => /Добавить сохранения/.test(b.textContent)).click());
+      await E.pg.waitForFunction(() => $('#modal').open && /Восстановить персонажей|Что в файле/.test(document.querySelector('#modal').innerText), null, { timeout: 60000 }); /* 275.74 */
+      await E.pg.evaluate(() => [...document.querySelectorAll('#modal button')].find(b => /^(Добавить сохранения|Импортировать \d)/.test(b.textContent)).click());
       const back = await E.pg.evaluate(() => {
         const ids = vaultIndex().ids, dead = ids.find(id => readLife(id)?.continued274);
         if (!dead) return { lives: ids.length, dead: false };

@@ -92,6 +92,10 @@ run verify316_romance env INF=off node tools/verify316_romance.js
 # 275.71: предложения — окном и пунктом «Ожидают ответа» — и с индексом, и INF=off.
 run verify27571_offers.inf node tools/verify27571_offers.js
 run verify27571_offers env INF=off node tools/verify27571_offers.js
+# 275.74: импорт «Что в файле», ранние копии, проверяемая копия, жизни вне списка — база с индексом и прежнее хранилище
+# (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
+run verify27574_saves.inf node tools/verify27574_saves.js
+run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

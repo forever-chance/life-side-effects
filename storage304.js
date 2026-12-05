@@ -47,7 +47,7 @@ if(base304()&&typeof space27566==='function'){
   if(!idb304())return sp;
   const e=ui304.est;
   if(!e||!e.quota)return {...sp,quota:Infinity,share:0};
-  const lives=Object.values(sp.lives).reduce((n,x)=>n+x.main+x.backup+x.plain,0);
+  const lives=Object.values(sp.lives).reduce((n,x)=>n+x.main+x.backup+x.plain+(x.points||0),0); /* 275.74: и ранние копии */
   const total=Math.max(e.usage,lives+sp.service);
   return {...sp,total,quota:e.quota,share:total/e.quota,other:Math.max(0,total-lives-sp.service)};
  };

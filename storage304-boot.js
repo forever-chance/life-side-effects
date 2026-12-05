@@ -32,9 +32,12 @@
 const STORE304={
  db:'life-side-effects',store:'saves',version:1,mark:'life-store304',
  exact:['life-vault-v1','life-saves275','life-space27566','life-delete-journal17','life-side-effects-v1'],
- prefixes:['life-character-','life-plain275-'],
+ prefixes:['life-character-','life-plain275-','life-point27574-'] /* 275.74: ранние копии */,
  waitMs:10000,waitMovedMs:45000,inDb:'life-idb304' /* 275.69 */
 };
+// 275.74: ранние копии (годовые точки) — большие и не нужные для восстановления: в аварийную копию и копию при уходе
+// (маленький localStorage) не идут.
+function bulky304(k){return String(k).startsWith('life-point27574-');}
 function store304Key(k){
  k=String(k);
  if(STORE304.exact.includes(k))return true;
@@ -343,6 +346,7 @@ const store304=(()=>{
   }catch{}
   for(const k of ['life-vault-v1','life-saves275'])keys.add(k);
   for(const k of keys){
+   if(bulky304(k))continue; /* 275.74 */
    const v=mem.has(k)?mem.get(k):null;
    if(v==null&&!dirty.has(k))continue;
    try{mirrorSet(k,v);}catch(e){api.mirrorQuota=true;console.warn('304: аварийная копия не поместилась',k,e);}
@@ -374,7 +378,7 @@ const store304=(()=>{
   if(!real||api.mode!=='idb'||api.mirror)return;
   let n=0;
   for(const k of new Set([...dirty.keys(),...issued.keys()])){
-   if(!store304Key(k)||k==='life-delete-journal17')continue;
+   if(!store304Key(k)||k==='life-delete-journal17'||bulky304(k))continue; /* 275.74 */
    const v=mem.has(k)?mem.get(k):null;
    if(v==null)continue;
    try{real.setItem(k,v);unloadKeys.set(k,v);n++;const id=lifeOf(k);if(id!=null)rescueIds.add(id);}
@@ -433,14 +437,14 @@ const store304=(()=>{
    k=String(k);v=String(v);
    if(passThrough()||!store304Key(k)){keysCache=null;if(passThrough()&&store304Key(k))api.fbWrites++; /* 275.69 */if(!real)return window.localStorage.setItem(k,v);return real.setItem(k,v);}
    if(!api.ready){pre.push([k,v]);if(!api.hidden){mem.set(k,v);}keysCache=null;return;}
-   if(api.mirror&&real)mirrorSet(k,v);
+   if(api.mirror&&real&&!bulky304(k))mirrorSet(k,v); /* 275.74 */
    setKey(k,v);
   },
   removeItem(k){
    k=String(k);
    if(passThrough()||!store304Key(k)){keysCache=null;if(!real)return window.localStorage.removeItem(k);return real.removeItem(k);}
    if(!api.ready){pre.push([k,null]);mem.delete(k);keysCache=null;return;}
-   if(api.mirror&&real)try{mirrorSet(k,null);}catch{}
+   if(api.mirror&&real&&!bulky304(k))try{mirrorSet(k,null);}catch{} /* 275.74 */
    if(!mem.has(k)&&!disk.has(k)&&!dirty.has(k))return;
    setKey(k,null);
   },
