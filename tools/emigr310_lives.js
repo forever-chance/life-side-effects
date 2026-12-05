@@ -72,7 +72,7 @@ function policy([i, to]) {
     if (live() >= 2) return;
     const fs3 = [my, FIELDS[(i + s.age) % FIELDS.length], FIELDS[(i * 7 + s.age * 3) % FIELDS.length]];
     // 310: «Места почти без языка» в окне «Что мешает» — игрок смотрит и их (вакансии сервиса).
-    try { if (typeof emigrSteps310 === 'function' && emigrSteps310().some(q => q.key === 'low')) { fs3.push('service'); D.steps.low = (D.steps.low || 0) + 1; } } catch (e) {}
+    try { const lo = typeof emigrSteps310 === 'function' && emigrSteps310().find(q => q.key === 'low'); if (lo) { fs3.push(...(lo.fields || ['service'])); D.steps.low = (D.steps.low || 0) + 1; } } catch (e) {}
     const abroad = s.country !== s.birthCountry, blk = abroad ? (D.block[s.age] ??= { n: 0, ok: 0, only: {} }) : null;
     for (const f of fs3) {
       Object.assign(x.view, { field: f, format: 'near', country: s.country, page: 0 }); x.marketKey = null;

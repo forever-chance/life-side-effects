@@ -109,6 +109,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         const plain = svc.find(v => v.profession === v.profession && !v.lang310 && emigr310Cfg.lowProfs.includes(v.profession));
         out.whyPlain = plain ? jobEligibility16(plain).why : null;
         const e = it.find(v => v.en310); x.languages.en = 3.5; out.whyEn = e ? jobEligibility16(e).why : null;
+        // Носитель языка страны: место «на английском» ему ничего не закрывает (язык страны или английский).
+        x.languages.en = 0; x.languages.nl = 6; out.whyEnNative = e ? jobEligibility16(e).why : null; x.languages.nl = 1.2;
         // Отметка — по зерну id: повторная сборка того же рынка даёт те же места.
         x.marketKey = null; makeVacancies16(); out.same = JSON.stringify(x.vacancies.filter(v => v.en310).map(v => v.id)) === JSON.stringify(it.filter(v => v.en310).map(v => v.id));
         return out;
@@ -117,7 +119,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       else {
         check(!r.missing.length, '1. все 25 стран: low, recog, reg с уверенностью, en — у стран не на английском', r.missing);
         check(r.low.length > 0 && r.lowProfs, '1. nl: часть мест склада, уборки, доставки — почти без языка (A1)', r.low);
-        check(r.en.length > 0 && r.en.every(([, l]) => l === 'en'), '1. nl: часть вакансий ИТ — на английском', r.en);
+        check(r.en.length > 0 && r.en.every(([, l]) => l === 'nl'), '1. nl: часть вакансий ИТ — «нидерландский или английский» (язык вакансии прежний)', r.en);
+        check(Array.isArray(r.whyEnNative) && !r.whyEnNative.some(w => /^(Нидерландский|Английский)/.test(w)), '1. носителю языка страны место «на английском» ничего не закрывает', r.whyEnNative);
         check(Array.isArray(r.why0) && r.why0.includes('Нидерландский A1') && !r.why0.includes('Нидерландский B1'), '1. место без языка при A0 — «Нидерландский A1», а не B1', r.why0);
         check(Array.isArray(r.why1) && !r.why1.some(w => /^Нидерландский/.test(w)), '1. при A1 язык не мешает', r.why1);
         check(Array.isArray(r.whyPlain) && r.whyPlain.includes('Нидерландский B1'), '1. остальные места той же профессии — по-прежнему B1', r.whyPlain);
@@ -153,14 +156,21 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         out.whyMu2 = jobEligibility16(mu).why; out.whyKg2 = jobEligibility16(kg).why;
         // Допуск по стране (воспитатель): после признания.
         const rq = regQuote310('kindergarten', 'de'); out.rq = { ready: rq.ready, why: rq.why, fee: rq.fee, chance: rq.chance, roll: rq.roll };
-        const c1 = s.cash; out.regStarted = startReg310('kindergarten', 'de'); out.regSpent = c1 - s.cash;
+        const c1 = s.cash; out.regT0 = s.clock.ticks; out.regStarted = startReg310('kindergarten', 'de'); out.regSpent = c1 - s.cash;
+        out.retryAtStart = x.retry['reg310-reg:kindergarten:de'] || 0;
         k = 0; while (s.clock.tasks.some(t => t.kind === 'reg310' && !['completed', 'cancelled'].includes(t.state)) && k++ < 14) __month();
-        out.regDone = !!(x.recog310 || {})['reg:kindergarten:de'];
+        out.regDone = !!(x.recog310 || {})['reg:kindergarten:de']; out.regRetry = x.retry['reg310-reg:kindergarten:de'] || 0; out.regEnd = s.clock.ticks;
         out.regLog = s.log.filter(e => /^Допуск (к профессии получен|не получен)/.test(e.title)).map(e => e.title);
         out.whyKg3 = jobEligibility16(kg).why;
         // Работает по профессии здесь — требование не касается.
         s.job = { title: 'Воспитатель', professionId: 'teacher', workplace: { country: 'de' } };
         out.exempt = !jobEligibility16(__fake('teacher', 'de')).why.some(w => /признать|допуск по стране/.test(w));
+        // Частичное признание: своя причина и «Где учиться».
+        const kk = id + ':de', keep = x.recog310[kk]; x.recog310[kk] = { lv: 'vocational', full: false, tick: s.clock.ticks }; s.job = null;
+        out.part = jobEligibility16(mu).why.filter(w => /^Диплом признан как/.test(w));
+        const need = jobNeed273(out.part[0] || '', mu, profession16('museumeducator')); out.partFix = need && need.fix && need.fix.label;
+        out.partState = emigrState310() && emigrState310().partial.map(q => q.d.id);
+        x.recog310[kk] = keep;
         s.job = null;
         out.nan = __nan();
         return out;
@@ -184,7 +194,40 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
           if (r.regDone) check(!r.whyKg3.some(w => /допуск по стране|признать/.test(w)), '4. с допуском — воспитатель открыт', r.whyKg3);
         }
         check(r.exempt, '2. кто уже работает по профессии в стране — без новых требований');
+        check(r.part.length === 1 && /«профессиональное образование» — нужна местная учёба \(ступень: бакалавриат\)/i.test(r.part[0]) && r.partFix === 'Где учиться' && r.partState.length === 1, '4. частичное признание — своя причина, «Где учиться», в «Что мешает»', r);
+        if (r.regDone === false) check(r.retryAtStart === 0 && r.regRetry === r.regEnd + 6, '4. не сдали — новая попытка через полгода от итога', r);
         check(!r.nan.length && !errors.length, '2–4. без NaN и ошибок', [r.nan, errors.slice(0, 3)]);
+      }
+      await ctx.close();
+    }
+    // ---------- 2б. Признание — только диплома, который открывает профессию по пути 295 ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 77 });
+      const r = await ev(pg, () => {
+        const out = {}; __grow(30); __abroad('us'); __skills(); const x = path16(); x.languages.en = 5;
+        const v = __fake('mechanic16', 'us'), cw = __fake('careworker', 'us'), mu = __fake('museumeducator', 'us');
+        out.noDip = jobEligibility16(v).why;
+        __dip('business', 'bachelor', 'ru');
+        out.mech = jobEligibility16(v).why; out.care = jobEligibility16(cw).why;
+        out.recogAll = emigrState310().recog.map(d => d.id);
+        x.diplomas = [];
+        __dip('education', 'bachelor', 'ru'); out.mu = jobEligibility16(mu).why;
+        __dip('business', 'bachelor', 'us'); out.muUs = jobEligibility16(mu).why;
+        out.recogMu = emigrState310().recog.map(d => d.id);
+        out.btn = emigrSteps310().filter(q => q.key === 'recog').map(q => q.dip);
+        // Дома с дипломом другой страны: признание нужно (нострификация), практики нет.
+        s.country = s.birthCountry; x.diplomas = []; __dip('education', 'bachelor', 'us');
+        out.homeMu = jobEligibility16(__fake('museumeducator', s.country)).why;
+        const l0 = x.languages.ru; s.job = { title: 'Проверка', professionId: 'courier', format: 'near', language: 'ru', workplace: { country: s.country } }; practiceMonth310(); out.homePractice = x.languages.ru - l0; s.job = null;
+        return out;
+      });
+      if (r.error) check(false, '2б. сценарий', r);
+      else {
+        const rec = w => w.some(x => /признать/.test(x));
+        check(!rec(r.mech) && !rec(r.care), '2б. путь «с улицы» (механик) и по курсу (сиделка) — признание не нужно', r);
+        check(rec(r.mu) && rec(r.muUs) && r.recogMu.length === 1 && JSON.stringify(r.btn) === JSON.stringify(r.recogMu), '2б. местный диплом другого направления не снимает признание нужного; кнопка — только нужный диплом', r);
+        check(rec(r.homeMu) && r.homePractice === 0, '2б. дома с дипломом другой страны — признание есть, языковой практики нет', r);
+        check(!errors.length, '2б. без ошибок', errors.slice(0, 3));
       }
       await ctx.close();
     }
@@ -218,6 +261,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         out.permitItem = decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310').map(i => i.ref.id);
         out.familyStep = emigrSteps310().find(q => q.key === 'family') || null;
         out.familyStep = out.familyStep && { label: out.familyStep.label, disabled: out.familyStep.disabled };
+        // Не «без дела» (принятая учёба) — пункта нет.
+        x.applications.push({ id: 'app-310', status: 'accepted', program: 'x' }); out.busy = decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310' && i.ref.id === 'work').length; x.applications.pop();
         // Дома — пункта нет.
         s.country = s.birthCountry; out.home = decisionItems24().filter(i => i.ref && i.ref.kind === 'emigr310').length;
         return out;
@@ -230,11 +275,13 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.catalog, '5. «Найти действие» → «Работа за границей: что мешает»');
         check(r.pure, '5. отрисовка и пункты ничего не пишут в s');
         check(/Немецкий B1 — сейчас A0/.test(r.modal) && /до B1 — \d курс/.test(r.modal) && /Диплом другой страны не признан в Германии/.test(r.modal) && /Постоянное проживание/.test(r.modal), '5. окно: язык со сроком в курсах, признание, ПМЖ', r.modal.slice(0, 900));
-        check(new Set(r.btns.map(b => b.replace(/\d.*$/, ''))).size === r.btns.map(b => b.replace(/\d.*$/, '')).length || true, '5. кнопки окна', r.btns);
+        const lbl = r.btns.map(b => b.replace(/\s*[·\d].*$/, '').trim()).filter(Boolean);
+        check(new Set(lbl).size === lbl.length, '5. кнопки окна — без повторов', r.btns);
         check(Math.abs(r.lang.spent - r.lang.cost) < 1e-6 && r.lang.task, '5. курс языка: цена шага = списание', [r.lang, r.steps2]);
         check(r.search === true, '5. «Включить фоновый поиск» включает поиск');
         check(r.permitItem.includes('permit') && r.familyStep && /^Семейное разрешение · /.test(r.familyStep.label), '5. разрешение кончается — пункт и шаг продления', r);
         check(r.home === 0, '5. в своей стране пункта нет');
+        check(r.busy === 0, '5. принятая учёба — пункта «что мешает» нет');
         check(!errors.length, '5. без ошибок', errors.slice(0, 3));
       }
       await ctx.close();
@@ -266,7 +313,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       else {
         check(r.work > r.idle + 0.3, '6. работа на языке страны — язык растёт быстрее, чем без неё', r);
         check(r.kid >= 3, '6. ребёнок за границей за 2,5 года — B1 и выше', [r.kid, r.trace]);
-        check(r.kidLog.length === 1 && /переводит (она|он)\.$/.test(r.kidLog[0].split(': ').slice(1).join(': ')), '6. запись «… переводит» — одна', r.kidLog);
+        check(r.kidLog.length === 1 && /^\S+ переводит: /.test(r.kidLog[0]) && /переводит (она|он)\.$/.test(r.kidLog[0]), '6. запись «… переводит» — одна, личное имя', r.kidLog);
         check(!r.nan.length && !errors.length, '6. без NaN и ошибок', [r.nan, errors.slice(0, 3)]);
       }
       await ctx.close();

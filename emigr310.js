@@ -6,14 +6,14 @@
 // и человека возвращают домой. Пути в игре были (курсы, продление, ПМЖ, гражданство), их не было видно. Что сделано:
 // 1. Язык. Места «почти без языка»: часть вакансий склада, уборки, доставки, выгула собак, озеленения, сцены и
 //    операторов станков берут с A1–A2 (доля и уровень — emigr310Country[cc].low; v.lang310); часть вакансий ИТ и
-//    науки — на английском (en, v.language 'en' и v.en310). Отметка ставится вакансии при создании, по зерну id
-//    (h2752), случайные числа игры не тратятся. Языковая практика (practiceMonth310, в месяце): работа на языке страны,
+//    науки — «язык страны или английский» (en, v.en310; язык вакансии прежний). Отметка — при создании, хешем строки
+//    (hash310 — свойство рынка, не жизни), случайные числа игры не тратятся. Языковая практика (только за границей):
 //    место «без языка», работа на английском, очная учёба на языке программы, школа у героя-ребёнка — рост уровня до cap
 //    (emigr310Cfg.practice); дети героя за границей учат язык быстрее (p.lang310), запись «Имя переводит» — один раз.
 //    Строка «Не хватает» про язык в вакансии — сколько курсов до нужного уровня.
-// 2. Признание диплома (только в жизнях, начатых с 310, — s.emigr310.life): профессия с обязательным дипломом за
-//    границей открыта, если диплом этой страны или признан в ней (x.recog310), иначе «Диплом другой страны нужно
-//    признать …» с кнопкой «Подтвердить диплом». Признание — recogQuote310 (цена, срок, шанс — то, что спишет и бросит
+// 2. Признание диплома (только в жизнях, начатых с 310, — s.emigr310.life; и дома — нострификация): нужно диплому, который
+//    открывает профессию по пути 295 (opensAt310; «с улицы» и курс — без признания); открыта, если он местный или признан
+//    (x.recog310), иначе «… нужно признать» с «Подтвердить диплом»; признан ниже — «… нужна местная учёба». Признание — recogQuote310 (цена, срок, шанс — то, что спишет и бросит
 //    startRecog310; бросок по h2752 при подаче), не признали полностью — признают на ступень ниже. Учитель, воспитатель,
 //    соцработник, ассистент аптеки с дипломом другой страны — ещё допуск по стране (regQuote310, через gate276).
 //    Допуск 275.6/295 (врач, юрист и др.) не тронут. У кого место уже есть — не ужесточается.
@@ -35,9 +35,7 @@ const B310={jobEligibility16,makeVacancies16,startJob16,autonomousMonth,finishTa
 const ord310={certificate:0,vocational:1,bachelor:2,master:3,phd:4};
 const lvlNames310=['certificate','vocational','bachelor','master','phd'];
 
-// Хук тестов (только под navigator.webdriver): window.__emigr310Off — поведение до 310 в той же странице.
-function off310(){return typeof window!=='undefined'&&!!window.__emigr310Off&&typeof navigator!=='undefined'&&!!navigator.webdriver;}
-function on310(){return typeof s!=='undefined'&&s&&!s.dead&&s.clock&&!off310();}
+function on310(){return typeof s!=='undefined'&&s&&!s.dead&&s.clock;}
 function local310(cc){return (country16[cc||s.country]||[])[0];}
 function cdata310(cc){return emigr310Country[cc||s.country]||{};}
 function life310(){return !!(s&&s.emigr310&&s.emigr310.life);}
@@ -50,15 +48,22 @@ function langPrep310(l){const n=langLow310(l);return /ий$/.test(n)?n.replace(/
 function citizen310(cc){try{return citizenRight31(cc||s.country);}catch(e){return false;}}
 // Живёте не в стране рождения (или в ней без гражданства) — эмиграция в смысле этой сборки.
 function abroad310(){return on310()&&s.age>=18&&!!s.birthCountry&&(s.country!==s.birthCountry||!citizen310(s.country));}
+// Отметка места — свойство рынка (работодатель, страна, профессия), а не жизни: хеш строки без зерна жизни; случайные
+// числа игры не тратятся.
+function hash310(key){let h=2166136261;for(const c of '310|'+key)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;return (h>>>0)/4294967296;}
+function given310(p){return typeof given27536==='function'?given27536(p):String(p&&p.name||'').split(' ')[0];}
+// Язык страны свой: живёте в стране рождения или он у вас родной.
+function nativeHere310(){const loc=local310();return s.country===s.birthCountry||(path16().native||[]).includes(loc);}
 function arrived310(){const h=(path16().residenceHistory||[]).filter(h=>h.country===s.country).at(-1);return h&&Number.isFinite(h.from)?h.from:null;}
 
 // ---------- 1. Язык: места почти без языка и работа на английском ----------
+// Место на английском — «язык страны или английский»: язык вакансии прежний, английский — вторая дорога.
 function mark310(v){
- if(!v||v.mark310||off310())return v;
+ if(!v||v.mark310)return v;
  v.mark310=1;
- const d=cdata310(v.country),loc=local310(v.country),key='310|'+v.id+'|'+v.country;
- if(d.low&&emigr310Cfg.lowProfs.includes(v.profession)&&v.language===loc&&h2752(key+'|low')<d.low[0])v.lang310=d.low[1];
- if(d.en&&loc!=='en'&&emigr310Cfg.enProfs.includes(v.profession)&&v.language===loc&&v.format!=='remote'&&h2752(key+'|en')<d.en[0]){v.language='en';v.en310=1;}
+ const d=cdata310(v.country),loc=local310(v.country),key=v.id+'|'+v.country;
+ if(d.low&&emigr310Cfg.lowProfs.includes(v.profession)&&v.language===loc&&hash310(key+'|low')<d.low[0])v.lang310=d.low[1];
+ if(d.en&&loc!=='en'&&emigr310Cfg.enProfs.includes(v.profession)&&v.language===loc&&v.format!=='remote'&&hash310(key+'|en')<d.en[0])v.en310=1;
  return v;
 }
 makeVacancies16=function(...a){
@@ -79,14 +84,7 @@ function langWhy310(v,need){return lang16[v.language]+' '+cefr16[need];}
 function dipKey310(d,cc){return (d.id||[d.country,d.field,d.level,d.year].join('|'))+':'+cc;}
 function recog310(d,cc){return (path16().recog310||{})[dipKey310(d,cc)]||null;}
 // Ступень, на которой диплом считается в стране cc: своя страна, старый (legacy, без страны) — как есть; иначе признанная.
-function dipLevel310(d,cc){
- if(!d)return -1;
- if(d.legacy||!d.country||!countries[d.country]||d.country===cc)return ord310[d.level]??-1;
- const r=recog310(d,cc);return r?(ord310[r.lv]??-1):null;
-}
-// Дипломы другой страны, которые что-то открывают: в их направлении есть профессия с обязательным дипломом (без допуска 275.6).
-function foreignDips310(cc){return (path16().diplomas||[]).filter(d=>d&&!d.legacy&&d.country&&countries[d.country]&&d.country!==cc&&(ord310[d.level]??-1)>=1&&
- professions16.some(p=>p.required&&!p.license&&p.field===d.field&&(ord310[p.required]??9)<=(ord310[d.level]??-1)));}
+function localDip310(d,cc){return !!d&&(d.legacy||!d.country||!countries[d.country]||d.country===cc);}
 function regKey310(pid,cc){return 'reg:'+pid+':'+cc;}
 // Работает по этой профессии в этой стране (или есть допуск) — новые требования его не касаются.
 function exempt310(pid,cc){
@@ -94,16 +92,53 @@ function exempt310(pid,cc){
  if(j&&j.professionId===pid&&(j.workplace?.country||s.country)===cc)return true;
  return (x.licenses||[]).includes(pid+':'+cc);
 }
-// null — диплом не мешает; {kind:'recog', dips} — нужен признанный; {kind:'reg'} — признан, нужен допуск по стране.
+// Открывает ли диплом d профессию p, если считать его на ступени L — по тем же правилам, что route295 (старый диплом —
+// направление профессии и прежняя ступень; диплом 295 — его специальность или «любое направление»; ступень пути
+// страны). Без пути 295 — прежнее hasDiploma16: направление и ступень профессии.
+function opensAt310(d,p,cc,L){
+ if(!d||!p)return false;
+ const req=ord310[p.required]??0;
+ const E=typeof entry295==='function'?entry295(p.id,cc):null;
+ if(!E)return d.field===p.field&&L>=req;
+ if(typeof new295==='function'&&!new295(d)&&d.field===p.field&&L>=req)return true; // путь 'old'
+ if(E.dip===null)return false;
+ const lv=ord310[E.dip]??req,anyLv=E.any?(ord310[E.any]??9):9;
+ if(L<lv)return false;
+ if(typeof new295==='function'&&new295(d))return dipOpens295(d,p.id)||L>=anyLv;
+ return E.any?L>=anyLv:d.field===p.field;
+}
+function needLv310(p,cc){const E=typeof entry295==='function'?entry295(p.id,cc):null;return E&&E.dip?(E.any||E.dip):p.required;}
+// null — диплом не мешает (в том числе путь «с улицы», курс или диплома нет вовсе — это прежние причины);
+// {kind:'recog', dips} — нужный диплом другой страны не признан; {kind:'partial', d, need} — признан на ступень ниже,
+// чем нужно; {kind:'reg'} — признан, нужен допуск по стране (учитель, воспитатель, соцработник, ассистент аптеки).
 function dipNeed310(p,cc){
  if(!life310()||!p||!p.required||p.license||exempt310(p.id,cc))return null;
- const need=ord310[p.required]??0,x=path16(),dips=(x.diplomas||[]).filter(d=>d&&(ord310[d.level]??-1)>=need);
- if(!dips.length)return null; // диплома нет вовсе — это прежняя причина «Обязателен диплом»
- const ok=dips.some(d=>{const l=dipLevel310(d,cc);return l!==null&&l>=need;});
- const home=dips.some(d=>d.legacy||!d.country||!countries[d.country]||d.country===cc);
- if(!ok)return {kind:'recog',dips:dips.filter(d=>dipLevel310(d,cc)===null||dipLevel310(d,cc)<need)};
- if(!home&&emigr310Cfg.regProfs.includes(p.id)&&!(x.recog310||{})[regKey310(p.id,cc)])return {kind:'reg'};
- return null;
+ const E=typeof entry295==='function'?entry295(p.id,cc):null;
+ if(E&&E.dip===null)return null;
+ if(E&&E.course&&typeof courseDone295==='function'&&courseDone295(p.id))return null;
+ const x=path16(),ds=(x.diplomas||[]).filter(Boolean);
+ const opens=ds.filter(d=>opensAt310(d,p,cc,ord310[d.level]??-1));
+ if(!opens.length)return null;
+ const good=opens.filter(d=>{if(localDip310(d,cc))return true;const r=recog310(d,cc);return !!r&&opensAt310(d,p,cc,ord310[r.lv]??-1);});
+ if(good.length){
+  if(!good.some(d=>localDip310(d,cc))&&emigr310Cfg.regProfs.includes(p.id)&&!(x.recog310||{})[regKey310(p.id,cc)])return {kind:'reg'};
+  return null;
+ }
+ const raw=opens.filter(d=>!recog310(d,cc));
+ if(raw.length)return {kind:'recog',dips:raw};
+ const d=opens[0];return {kind:'partial',d,lv:recog310(d,cc).lv,need:needLv310(p,cc)};
+}
+// Дипломы другой страны, которые нужно признать (или признаны частично) хоть для одной профессии в стране cc.
+function dipsNeed310(cc){
+ const raw=new Map(),part=new Map();
+ if(!life310())return {raw:[],part:[]};
+ for(const p of professions16){
+  if(!p.required||p.license)continue;
+  const n=dipNeed310(p,cc);if(!n)continue;
+  if(n.kind==='recog')for(const d of n.dips)raw.set(d.id,d);
+  else if(n.kind==='partial'&&!part.has(n.d.id))part.set(n.d.id,{d:n.d,lv:n.lv,need:n.need,p});
+ }
+ return {raw:[...raw.values()],part:[...part.values()].filter(q=>!raw.has(q.d.id))};
 }
 
 // ---------- 3. Право работать: отклик до разрешения у живущих здесь без права работать ----------
@@ -112,6 +147,7 @@ function sponsorOk310(v){
  const x=path16();if(x.study)return false;
  try{const r=rights31(v.country,v);return r.reside&&!(r.hours>0);}catch(e){return false;}
 }
+function partWhy310(n){return T310('partWhy',{LV:lower273(levels16[n.lv]||n.lv),NEED:lower273(levels16[n.need]||n.need)});}
 const zeroHours310=/^Для этой вакансии разрешено 0 ч\/нед\./;
 
 jobEligibility16=function(v,...rest){
@@ -128,9 +164,10 @@ jobEligibility16=function(v,...rest){
    }
   }
   if(sponsorOk310(v))r.why=r.why.filter(w=>!zeroHours310.test(w));
+  if(p&&v.en310&&level16('en')>=(p.language||3)){const i=r.why.indexOf(langWhy310(v,p.language||3));if(i>=0)r.why.splice(i,1);}
   if(p&&!r.why.some(w=>/^Обязателен диплом/.test(w))){
    const n=dipNeed310(p,v.country);
-   if(n)r.why.push(n.kind==='recog'?T310('recogWhy',{W:inC310(v.country)}):T310('regWhy'));
+   if(n)r.why.push(n.kind==='recog'?T310('recogWhy',{W:inC310(v.country)}):n.kind==='partial'?partWhy310(n):T310('regWhy'));
   }
  }catch(e){console.error(e);}
  return r;
@@ -142,11 +179,13 @@ if(B310.documentRoute45)documentRoute45=function(v,...rest){
 };
 
 // Признание: те же числа, что спишет и бросит startRecog310.
+// Цена — по стране, где признают (её годовые расходы), в деньгах героя.
+function feeIn310(cc,share){const fx=typeof fxRate86==='function'&&cc!==s.country?fxRate86(cc,s.country):1;return (countries[cc]?.cost||c().cost)*share*(Number.isFinite(fx)?fx:1);}
 function recogQuote310(dipId,cc){
  cc=cc||s.country;
  const x=path16(),d=(x.diplomas||[]).find(d=>d&&d.id===dipId),R=cdata310(cc).recog;
  if(!d||!R||!countries[cc])return null;
- const key=dipKey310(d,cc),fee=c().cost*R.fee,retryAt=(x.retry||{})['recog310-'+key]||0;
+ const key=dipKey310(d,cc),fee=feeIn310(cc,R.fee),retryAt=(x.retry||{})['recog310-'+key]||0;
  const live=(s.clock.tasks||[]).find(t=>t.kind==='recog310'&&t.key310===key&&!['completed','cancelled'].includes(t.state))||null;
  const done=recog310(d,cc),n=((x.recogTry310||{})[key]||0);
  const roll=h2752('recog310|'+key+'|'+n),q={d,cc,key,R,fee,months:R.months,hours:emigr310Cfg.hours.recog,chance:R.chance,roll,live,done,retryAt};
@@ -163,7 +202,6 @@ function startRecog310(dipId,cc,back=null){
   const r=recogQuote310(dipId,cc);if(!r||!r.ready)return;
   if(!spend231(r.fee,'Признание диплома'))return toast('Не хватает '+money(r.fee)+'.');
   const x=path16();(x.recogTry310??={})[r.key]=((x.recogTry310[r.key])||0)+1;
-  x.retry['recog310-'+r.key]=s.clock.ticks+emigr310Cfg.retry;
   task16('recog310','Признание диплома · '+(countries[r.cc]?.name||r.cc),r.months,{key310:r.key,dip310:r.d.id,cc310:r.cc,roll310:r.roll,chance310:r.chance},r.hours);
  };
  if(typeof gate276==='function'&&!gate276({label:'Признание диплома',hours:q.hours,area:'plans',go,back}))return false;
@@ -210,10 +248,10 @@ function regQuote310(pid,cc){
  cc=cc||s.country;
  const p=profession16(pid),R=cdata310(cc).reg,x=path16();
  if(!p||!R||!emigr310Cfg.regProfs.includes(pid))return null;
- const key=regKey310(pid,cc),fee=c().cost*R.fee,retryAt=(x.retry||{})['reg310-'+key]||0,n=((x.recogTry310||{})[key]||0);
+ const key=regKey310(pid,cc),fee=feeIn310(cc,R.fee),retryAt=(x.retry||{})['reg310-'+key]||0,n=((x.recogTry310||{})[key]||0);
  const live=(s.clock.tasks||[]).find(t=>t.kind==='reg310'&&t.key310===key&&!['completed','cancelled'].includes(t.state))||null;
  const q={p,pid,cc,key,R,fee,months:R.months,hours:emigr310Cfg.hours.reg,chance:R.chance,roll:h2752('reg310|'+key+'|'+n),live,done:!!(x.recog310||{})[key],retryAt};
- const dn=dipNeed310(p,cc);q.noRecog=!!(dn&&dn.kind==='recog');
+ const dn=dipNeed310(p,cc);q.noRecog=!!(dn&&(dn.kind==='recog'||dn.kind==='partial'));
  q.lang=local310(cc);q.langShort=level16(q.lang)<(p.language||3);
  q.young=s.age<18;q.wait=s.clock.ticks<retryAt;q.money=expenseAvailable231()+1e-6<fee;
  q.ready=!q.done&&!q.live&&!q.noRecog&&!q.langShort&&!q.young&&!q.wait&&!q.money&&!s.dead;
@@ -228,7 +266,6 @@ function startReg310(pid,cc,back=null){
   const r=regQuote310(pid,cc);if(!r||!r.ready)return;
   if(!spend231(r.fee,'Допуск к профессии'))return toast('Не хватает '+money(r.fee)+'.');
   const x=path16();(x.recogTry310??={})[r.key]=((x.recogTry310[r.key])||0)+1;
-  x.retry['reg310-'+r.key]=s.clock.ticks+emigr310Cfg.retry;
   task16('reg310','Допуск · '+r.p.title,r.months,{key310:r.key,pid310:r.pid,cc310:r.cc,roll310:r.roll,chance310:r.chance},r.hours);
  };
  if(typeof gate276==='function'&&!gate276({label:'Допуск · '+q.p.title,hours:q.hours,area:'plans',go,back}))return false;
@@ -238,9 +275,9 @@ function startReg310(pid,cc,back=null){
 function regMenu310(pid,cc,back=null){
  const q=regQuote310(pid,cc);if(!q)return;
  const again=()=>regMenu310(pid,cc,back),where=inC310(q.cc);
- const text='С дипломом другой страны профессия «'+q.p.title+'» '+where+' открывается допуском: после признания диплома — проверка программы и экзамен '+
+ const text='С дипломом другой страны профессия «'+q.p.title+'» '+where+' открывается допуском: после признания диплома — проверка программы и экзамен на '+
   langPrep310(q.lang)+' (часто с практикой под присмотром). Срок — '+q.months+' мес. по '+q.hours+' ч в неделю, оформление — '+money(q.fee)+' сразу. '+
-  'С первого раза проходят примерно '+Math.round(q.chance*100)+' из 100; не вышло — новая попытка через полгода после подачи.';
+  'С первого раза проходят примерно '+Math.round(q.chance*100)+' из 100; не вышло — новая попытка через полгода после итога.';
  const need=[];
  if(!q.done&&!q.live){
   if(q.noRecog)need.push({text:'Сначала признание диплома',short:'сначала признание'});
@@ -285,7 +322,7 @@ finishTask=function(t,...rest){
     const p=profession16(t.pid310);
     if(p&&!x.recog310[t.key310]){
      if(t.roll310<t.chance310){x.recog310[t.key310]={tick:s.clock.ticks};log(emigr310T.regDone,T310('regText',{P:p.title,W:inC310(t.cc310)}),'Квалификация',true);}
-     else log(emigr310T.regFail,T310('regFailText',{P:p.title,W:inC310(t.cc310),WHEN:lower273(sinceMonth273(x.retry['reg310-'+t.key310]||s.clock.ticks))}),'Квалификация',true);
+     else{x.retry['reg310-'+t.key310]=s.clock.ticks+emigr310Cfg.retry;log(emigr310T.regFail,T310('regFailText',{P:p.title,W:inC310(t.cc310),WHEN:lower273(sinceMonth273(x.retry['reg310-'+t.key310]))}),'Квалификация',true);}
     }
    }
   }
@@ -304,6 +341,10 @@ if(B310.jobNeed273)jobNeed273=function(w,v,p,...rest){
     const q=d&&recogQuote310(d.id,v.country);
     if(q&&q.live)return {text:w,when:'документы рассматриваются, '+answerIn273(taskLeft273(q.live),'итог')};
     if(q)return {text:w,short:'сначала признание диплома',fix:{label:'Подтвердить диплом',hint:q.months+' мес. · '+money(q.fee),fn:()=>recogMenu310(d.id,v.country,back)}};
+   }
+   if(/^Диплом признан как /.test(w)){
+    const n=dipNeed310(p,v.country);
+    if(n&&n.kind==='partial')return {text:w,short:'сначала местная учёба',fix:{label:'Где учиться',hint:levels16[n.need]+' · '+fields16[p.field].name,fn:()=>educationRoute20(p.field,n.need)}};
    }
    if(w===T310('regWhy')){
     const q=regQuote310(p.id,v.country);
@@ -335,7 +376,7 @@ if(B310.vacancyBuild273)vacancyBuild273=function(v,...rest){
  try{
   if(card&&v&&Array.isArray(card.rows)){
    if(v.lang310)card.rows.push({label:'Язык',value:langLow310(v.language)+' '+cefr16[v.lang310],note:'место почти без языка — практика на работе'});
-   else if(v.en310)card.rows.push({label:'Язык',value:'английский',note:'рабочий язык команды'});
+   else if(v.en310)card.rows.push({label:'Язык',value:langLow310(v.language)+' или английский',note:'в команде говорят по-английски'});
   }
  }catch(e){console.error(e);}
  return card;
@@ -347,18 +388,21 @@ function grow310(obj,lang,rate,cap){
  const v=Number(obj[lang])||0;if(v>=cap)return 0;
  const nv=Math.min(cap,Math.round((v+rate)*1e6)/1e6);obj[lang]=nv;return nv-v;
 }
+// Практика — только за границей (не в стране рождения); язык страны — если он не родной.
 function practiceMonth310(){
  const z=st310();if(z.pm===s.clock.ticks)return;z.pm=s.clock.ticks;
+ if(!s.birthCountry||s.country===s.birthCountry)return;
  const x=path16(),P=emigr310Cfg.practice,loc=local310(),L=x.languages,before=Math.floor(L[loc]||0);let why='';
  const j=s.job;
  if(j&&s.age>=16&&j.format!=='remote'&&(j.workplace?.country||s.country)===s.country&&!(typeof workRightLost2756==='function'&&workRightLost2756())){
-  if(j.language===loc){const low=j.lang310;if(grow310(L,loc,low?P.low.rate:P.work.rate,low?P.low.cap:P.work.cap))why='работа';}
-  else if(j.language==='en'&&loc!=='en'){grow310(L,'en',P.en.rate,P.en.cap);if(grow310(L,loc,P.en.local,P.en.localCap))why='коллеги';}
+  const nat=(x.native||[]).includes(loc);
+  if((j.language==='en'||j.en310&&level16(loc)<3)&&loc!=='en'){grow310(L,'en',P.en.rate,P.en.cap);if(!nat&&grow310(L,loc,P.en.local,P.en.localCap))why='коллеги';}
+  else if(j.language===loc&&!nat){const low=j.lang310;if(grow310(L,loc,low?P.low.rate:P.work.rate,low?P.low.cap:P.work.cap))why='работа';}
  }
  const st=x.study;
  if(st&&st.status!=='paused'){
   const pr=prog16(st.program);
-  if(pr&&pr.country===s.country&&pr.language){if(grow310(L,pr.language,P.study.rate,P.study.cap)&&pr.language===loc)why=why||'учёба';}
+  if(pr&&pr.country===s.country&&pr.language&&!(x.native||[]).includes(pr.language)){if(grow310(L,pr.language,P.study.rate,P.study.cap)&&pr.language===loc)why=why||'учёба';}
  }
  if(s.age<18&&s.age>=5&&s.birthCountry&&s.country!==s.birthCountry&&s.school&&(s.school.country||s.country)===s.country&&!(x.native||[]).includes(loc)){
   if(grow310(L,loc,P.school.rate,P.school.cap))why=why||'школа';
@@ -380,7 +424,7 @@ function kidsMonth310(){
   grow310(p.lang310,loc,P.rate,P.cap);
   if((p.lang310[loc]||0)>=3&&level16(loc)<3&&!(z.kid||{})[p.id]){
    const f=p.gender==='f',top=s.log[0];
-   log(T310('kidLang',{N:p.name}),T310('kidLangText',{N:p.name,a:f?'а':'',LP:langPrep310(loc),on:f?'она':'он'}),'Семья');
+   log(T310('kidLang',{N:given310(p)}),T310('kidLangText',{N:given310(p),a:f?'а':'',LP:langPrep310(loc),on:f?'она':'он'}),'Семья');
    // Зарисовку режиссёр может не пустить (лимит зарисовок) — тогда попробуем в другой месяц.
    if(s.log[0]!==top)(z.kid??={})[p.id]=s.clock.ticks;
   }
@@ -389,6 +433,12 @@ function kidsMonth310(){
 autonomousMonth=function(...a){
  const r=B310.autonomousMonth.apply(this,a);
  try{if(on310())practiceMonth310();}catch(e){console.error(e);}
+ return r;
+};
+// Продолжение 274: жизнь, начатая до 310, остаётся такой и у наследника (признание дипломов не появляется посреди семьи).
+if(B310.transformLife274)transformLife274=function(F,O,...rest){
+ const r=B310.transformLife274.call(this,F,O,...rest);
+ try{if(F&&typeof F==='object')F.emigr310={life:!!(O&&O.emigr310&&O.emigr310.life)};}catch(e){console.error(e);}
  return r;
 };
 start=function(...a){
@@ -437,10 +487,30 @@ function emigrState310(){
  const lv=level16(loc),need=emigr310Cfg.lang,end=citizen?null:permitEnd310(cc);
  const o={cc,loc,citizen,reside:citizen||r.reside,right,lv,need,end,pending:pending310(cc),search:!!x.search,job:!!s.job,study:!!x.study};
  o.expSoon=!citizen&&end&&end.until!==null&&end.until-s.clock.ticks<=emigr310Cfg.item.expire;
- o.recog=life310()?foreignDips310(cc).filter(d=>dipLevel310(d,cc)===null):[];
+ const dn=dipsNeed310(cc);
+ o.recog=dn.raw;o.partial=dn.part;
  o.reg=[];
- if(life310())for(const pid of emigr310Cfg.regProfs){const p=profession16(pid);if(!p)continue;const n=dipNeed310(p,cc);if(n&&n.kind==='reg'&&(x.diplomas||[]).some(d=>d&&d.field===p.field&&(ord310[d.level]??-1)>=(ord310[p.required]??0)))o.reg.push(pid);}
+ if(life310())for(const pid of emigr310Cfg.regProfs){const p=profession16(pid);if(!p)continue;const n=dipNeed310(p,cc);if(n&&n.kind==='reg')o.reg.push(pid);}
+ o.low=lowFields310(cc);
  return o;
+}
+// Направления, где у страны есть места почти без языка (склад и уборка — «Сервис», озеленение и станки — ремёсла, сцена —
+// искусство).
+function lowFields310(cc){
+ const d=cdata310(cc);if(!d.low)return [];
+ const fs=[];for(const pid of emigr310Cfg.lowProfs){const p=profession16(pid);if(p&&!fs.includes(p.field))fs.push(p.field);}
+ return fs;
+}
+function lowWhat310(f){return emigr310Cfg.lowProfs.map(profession16).filter(p=>p&&p.field===f).map(p=>lower273(p.title)).join(', ');}
+function lowMenu310(back=null){
+ const o=emigrState310();if(!o)return;
+ const d=cdata310(o.cc),x=path16();
+ show('Места почти без языка','Пока язык слабый, часть работодателей берёт с '+cefr16[d.low[1]]+': на складе, в уборке, доставке, озеленении, на сцене. Остальные места тех же профессий — с '+cefr16[emigr310Cfg.lang]+'. На такой работе язык подтягивается, но медленнее.',[
+  ...o.low.map(f=>({label:fieldName310(f),hint:lowWhat310(f),fn:()=>{Object.assign(x.view,{field:f,format:'near',country:o.cc,page:0});x.marketKey=null;openPath16('jobs');}})),
+  {label:back?'Назад':'Закрыть',fn:()=>{if(back)back();}}
+ ]);
+}
+function fieldName310(f){const n=fields16[f]?.name||f;return typeof yoText269==='function'?yoText269(n):n;
 }
 // Срок для ПМЖ и гражданства — по прежним функциям только если их состояние уже заведено (settlementQuote124 и
 // naturalizationQuote45 заводят его сами — отрисовка писать не должна).
@@ -449,20 +519,20 @@ function citReady310(){return !!(s.family17&&s.family17.citizenship231&&s.family
 // только чтение (пункт «Ожидают ответа», стенд).
 function emigrSteps310(ui=false){
  const o=emigrState310();if(!o)return [];
- const x=path16(),cc=o.cc,out=[],fee=c().cost*.004;
+ const x=path16(),cc=o.cc,out=[],fee=c().cost*.004,poor=expenseAvailable231()<fee;
  const again=()=>emigrMenu310();
  // Право и основание
  if(!o.citizen&&(!o.right||!o.reside||o.expSoon)){
   for(const p of familyAnchors310(cc)){
    if(typeof permitCovered128==='function'&&permitCovered128('family',cc))break;
-   const why=ui&&typeof permitWhy2756==='function'?permitWhy2756('family',p.id):'';
+   const why=ui&&typeof permitWhy2756==='function'?permitWhy2756('family',p.id):poor?'Не хватает '+money(fee):'';
    const act=()=>applyPermit16('family',p.id,cc);
    out.push({key:'family',text:'Семейное основание · '+p.name,label:'Семейное разрешение · '+p.name,hint:money(fee)+' · 3 мес.',disabled:!!why,why,act,fn:()=>{if(!act())toast(why||'Подать не получилось.');save();again();}});
    break;
   }
   for(const a of (x.jobApplications||[]).filter(a=>a.status==='accepted'&&a.vacancy&&a.vacancy.country===cc)){
    if(permission16(cc,'work'))break;
-   const why=ui&&typeof permitWhy2756==='function'?permitWhy2756('work',a.id):'';
+   const why=ui&&typeof permitWhy2756==='function'?permitWhy2756('work',a.id):poor?'Не хватает '+money(fee):'';
    const act=()=>applyPermit16('work',a.id,cc);
    out.push({key:'offer',text:'Разрешение по офферу · '+jobTitle270(a.vacancy.title),label:'Разрешение по офферу',hint:money(fee)+' · 3 мес.',disabled:!!why,why,act,fn:()=>{if(!act())toast(why||'Подать не получилось.');save();again();}});
    break;
@@ -476,7 +546,10 @@ function emigrSteps310(ui=false){
  for(const d of o.recog){
   const q=recogQuote310(d.id,cc);if(!q||q.done)continue;
   if(q.live){out.push({key:'recogLive',text:'Признание диплома идёт',note:answerIn273(taskLeft273(q.live),'итог')});continue;}
-  out.push({key:'recog',label:'Подтвердить диплом · '+(levels16[d.level]||d.level),hint:q.months+' мес. · '+money(q.fee)+' · шанс '+Math.round(q.chance*100)+'%',disabled:!q.ready,why:q.why,act:()=>startRecog310(d.id,cc,again),fn:()=>recogMenu310(d.id,cc,again)});
+  out.push({key:'recog',dip:d.id,label:'Подтвердить диплом · '+(levels16[d.level]||d.level)+(countries[d.country]?' · '+countries[d.country].name:''),hint:q.months+' мес. · '+money(q.fee)+' · шанс '+Math.round(q.chance*100)+'%',disabled:!q.ready,why:q.why,act:()=>startRecog310(d.id,cc,again),fn:()=>recogMenu310(d.id,cc,again)});
+ }
+ for(const q of o.partial){
+  out.push({key:'partial',dip:q.d.id,text:T310('partWhy',{LV:lower273(levels16[q.lv]||q.lv),NEED:lower273(levels16[q.need]||q.need)}),label:'Где учиться · '+(levels16[q.need]||q.need),hint:fieldName310(q.d.field),fn:()=>educationRoute20(q.d.field,q.need)});
  }
  for(const pid of o.reg){
   const q=regQuote310(pid,cc);if(!q||q.done)continue;
@@ -493,7 +566,7 @@ function emigrSteps310(ui=false){
    out.push({key:'lang',label:'Курс · '+lang16[o.loc],hint:C.L.months+' мес. · '+C.L.hours+' ч/нед. · '+money(C.L.cost)+' · до '+cefr16[o.need]+' — '+(C.k===1?'один курс':C.k+' '+plural273(C.k,'курс','курса','курсов')),disabled:!!why,why,act,fn:()=>{act();save();again();}});
   }
   const d=cdata310(o.cc);
-  if(d.low&&!s.job)out.push({key:'low',label:'Места почти без языка',hint:'склад, уборка, доставка · с '+cefr16[d.low[1]],fn:()=>{Object.assign(x.view,{field:'service',format:'near',country:cc,page:0});x.marketKey=null;openPath16('jobs');}});
+  if(o.low.length&&!s.job)out.push({key:'low',fields:o.low,label:'Места почти без языка',hint:'склад, уборка, доставка, озеленение, сцена · с '+cefr16[d.low[1]],fn:()=>lowMenu310(again)});
  }
  // Поиск
  if(!s.job&&!o.study&&!o.search&&s.age<67&&o.right){
@@ -507,26 +580,36 @@ function emigrMenu310(){
  const o=emigrState310();
  if(!o)return toast('Вы живёте в своей стране — особых препятствий нет.');
  const steps=emigrSteps310(true),where=inC310(o.cc),need=[],rows=[];
- const fixOf=k=>{const st=steps.find(q=>q.key===k&&q.fn);return st?{label:st.label,hint:st.hint||'',fn:st.fn}:null;};
- if(!o.reside)need.push({word310:'основание жить',text:T310('stay',{W:where}),short:'нет основания',fix:fixOf('family')||fixOf('crisis')});
- else if(!o.right)need.push({word310:'право работать',text:T310('right',{W:where}),short:'нет права работать',fix:fixOf('family')||fixOf('offer')||null,...(fixOf('family')||fixOf('offer')?{}:{when:T310('sponsor')})});
- else if(o.expSoon)need.push({word310:'срок разрешения',text:T310('expire',{U:untilMonth273(o.end.until-1)}),fix:fixOf('family'),...(fixOf('family')?{}:{when:o.pending?'заявка рассматривается':T310('expireNote')})});
+ // Шаг недоступен (не хватает денег, ждёт срока) — строка «Не хватает» без кнопки, с причиной.
+ const fixOf=k=>{const st=steps.find(q=>q.key===k&&q.fn);return st&&!st.disabled?{label:st.label,hint:st.hint||'',fn:st.fn}:null;};
+ const whyOf=k=>{const st=steps.find(q=>q.key===k&&q.fn);return st&&st.disabled?st.why||'':'';};
+ const fx=(k,alt)=>{const f=fixOf(k);if(f)return {fix:f};const w=whyOf(k);return w?{when:w}:alt?{when:alt}:{};};
+ const has=k=>steps.some(q=>q.key===k);
+ if(!o.reside)need.push({word310:'основание жить',text:T310('stay',{W:where}),short:'нет основания',...(has('family')?fx('family'):fx('crisis'))});
+ else if(!o.right)need.push({word310:'право работать',text:T310('right',{W:where}),short:'нет права работать',...(has('family')?fx('family'):has('offer')?fx('offer'):{when:T310('sponsor')})});
+ else if(o.expSoon){
+  // «Продлить можно заранее» — только если есть по чему: семья здесь или работа (рабочее разрешение — в «Документах»).
+  const basis=has('family')?null:o.pending?'заявка рассматривается':typeof currentWorkSource45==='function'&&currentWorkSource45(o.cc)?T310('expireWork'):T310('expireNone');
+  need.push({word310:'срок разрешения',text:T310('expire',{U:untilMonth273(o.end.until-1)}),...(has('family')?fx('family'):{when:basis})});
+ }
  if(o.lv<o.need){
   const C=courses310(o.loc,o.need),live=steps.find(q=>q.key==='langLive');
-  need.push({word310:'язык',text:T310('lang',{LL:lang16[o.loc],NEED:cefr16[o.need],HAVE:cefr16[o.lv]}),short:'сначала язык',...(live?{when:'курс '+live.note}:{fix:fixOf('lang')})});
+  need.push({word310:'язык',text:T310('lang',{LL:lang16[o.loc],NEED:cefr16[o.need],HAVE:cefr16[o.lv]}),short:'сначала язык',...(live?{when:'курс '+live.note}:fx('lang'))});
   const d=cdata310(o.cc);
-  if(d.low)rows.push({label:'Пока язык слабый',value:'места почти без языка',note:'склад, уборка, доставка, озеленение — с '+cefr16[d.low[1]]});
+  if(o.low.length)rows.push({label:'Пока язык слабый',value:'места почти без языка',note:o.low.map(f=>lowWhat310(f)).join(', ')+' — с '+cefr16[d.low[1]]});
  }
- for(const st of steps.filter(q=>q.key==='recog'))need.push({word310:'признание диплома',text:T310('recog',{W:where}),short:'сначала признание',fix:{label:st.label,hint:st.hint,fn:st.fn}});
+ for(const st of steps.filter(q=>q.key==='recog'))need.push({word310:'признание диплома',text:T310('recog',{W:where}),short:'сначала признание',...(st.disabled?{when:st.why}:{fix:{label:st.label,hint:st.hint,fn:st.fn}})});
+ for(const st of steps.filter(q=>q.key==='partial'))need.push({word310:'местная учёба',text:st.text,short:'сначала местная учёба',fix:{label:st.label,hint:st.hint,fn:st.fn}});
  for(const st of steps.filter(q=>q.key==='recogLive'))rows.push({label:'Признание диплома',value:'документы рассматриваются',note:st.note});
- for(const st of steps.filter(q=>q.key==='reg'))need.push({word310:'допуск',text:T310('reg',{P:st.label.replace(/^Допуск · /,'')}),fix:{label:st.label,hint:st.hint,fn:st.fn}});
+ for(const st of steps.filter(q=>q.key==='reg'))need.push({word310:'допуск',text:T310('reg',{P:st.label.replace(/^Допуск · /,'')}),...(st.disabled?{when:st.why}:{fix:{label:st.label,hint:st.hint,fn:st.fn}})});
  const d=cdata310(o.cc);
  if(d.en&&level16('en')>=3)rows.push({label:'Работа на английском',value:'часть вакансий в ИТ и науке',note:'английский у вас '+cefr16[level16('en')]});
- if(!o.job&&!o.study&&!o.search&&o.right)need.push({word310:'поиск выключен',text:T310('search'),short:'поиск выключен',fix:fixOf('search')});
+ if(!o.job&&!o.study&&!o.search&&o.right&&has('search'))need.push({word310:'поиск выключен',text:T310('search'),short:'поиск выключен',...fx('search')});
  else if(o.search)rows.push({label:'Поиск работы',value:'идёт сам'});
  if(!o.citizen){
-  try{const q=settlementQuote124();if(!(s.age<18)){const left=Math.max(0,q.required-q.months);rows.push({label:T310('pmj'),value:q.reasons.length?(left?T310('pmjLeft',{M:left}):lower273(q.reasons[0])):T310('pmjReady')});}}catch(e){}
-  try{const q=naturalizationQuote45();const left=Math.max(0,q.required-q.months);rows.push({label:T310('cit'),value:left?T310('citLeft',{M:left}):(q.reasons[0]?lower273(q.reasons[0]):'можно подавать')});}catch(e){}
+  // Срок до ПМЖ — только при действующем основании с правом работы (иначе «ещё N мес.» обманывает).
+  try{const q=settlementQuote124(),basis=!q.reasons.some(r=>/^Нужно действующее разрешение/.test(r));if(!(s.age<18)&&o.reside){const left=Math.max(0,q.required-q.months);rows.push({label:T310('pmj'),value:!q.reasons.length?T310('pmjReady'):!basis?T310('pmjBasis'):left?T310('pmjLeft',{M:left}):lower273(q.reasons[0])});}}catch(e){}
+  if(o.reside)try{const q=naturalizationQuote45();const left=Math.max(0,q.required-q.months);rows.push({label:T310('cit'),value:left?T310('citLeft',{M:left}):(q.reasons[0]?lower273(q.reasons[0]):'можно подавать')});}catch(e){}
  }
  const text=need.length?T310('lead',{W:where}):T310('leadOk');
  // Кнопка шага, которая уже стоит строкой «Не хватает», второй раз не дублируется.
@@ -550,18 +633,28 @@ function emigrMenu310(){
  try{show(T310('title'),text,opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 
+// Не «без дела»: своё дело, регулярные гонорары, «Год подготовки» 299, принятая учёба, языковая программа (как idleNow305).
+function busy310(){
+ const x=path16();
+ try{if(typeof owner283==='function'&&owner283())return true;}catch(e){}
+ try{if(typeof irrWork299==='function'&&irrWork299())return true;}catch(e){}
+ if((s.clock.tasks||[]).some(q=>q&&q.kind==='prep299'&&!['completed','cancelled'].includes(q.state)))return true;
+ if((x.applications||[]).some(a=>a&&['offered','accepted'].includes(a.status)))return true;
+ try{if(typeof languageStayActive53==='function'&&languageStayActive53())return true;}catch(e){}
+ return false;
+}
 // «Ожидают ответа»: нет работы за границей и что-то мешает; или кончается разрешение.
 function item310(){
  const o=emigrState310();if(!o)return null;
  const ret=typeof retired283==='function'&&retired283();
  if(o.expSoon&&!o.pending&&familyAnchors310(o.cc).length&&!(typeof permitCovered128==='function'&&permitCovered128('family',o.cc)))
   return {ref:{kind:'emigr310',id:'permit'},q:{expires:o.end.until},title:emigr310T.titlePermit,note:untilMonth273(o.end.until-1)+' · продлить можно сейчас',expires:o.end.until};
- if(s.job||o.study||ret||s.age>=67)return null;
+ if(s.job||o.study||ret||s.age>=67||busy310())return null;
  const at=arrived310();if(at!==null&&s.clock.ticks-at<emigr310Cfg.item.idle)return null;
  const steps=emigrSteps310().filter(q=>q.fn&&q.label&&!q.disabled&&q.key!=='low');
- const blocked=!o.right||!o.reside||o.lv<o.need||o.recog.length||o.reg.length||!o.search;
+ const blocked=!o.right||!o.reside||o.lv<o.need||o.recog.length||o.partial.length||o.reg.length||!o.search;
  if(!blocked||!steps.length)return null;
- const what=[!o.right||!o.reside?'право работать':'',o.lv<o.need?'язык':'',o.recog.length?'диплом':'',o.reg.length?'допуск':'',!o.search&&o.right?'поиск выключен':''].filter(Boolean).join(', ');
+ const what=[!o.right||!o.reside?'право работать':'',o.lv<o.need?'язык':'',o.recog.length||o.partial.length?'диплом':'',o.reg.length?'допуск':'',!o.search&&o.right?'поиск выключен':''].filter(Boolean).join(', ');
  return {ref:{kind:'emigr310',id:'work'},q:{},title:emigr310T.title,note:'Мешает: '+what};
 }
 decisionItems24=function(...a){
