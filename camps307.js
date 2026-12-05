@@ -172,6 +172,11 @@ function knownFriends307(p){
  const a=p.child55||{};
  return (s.people||[]).filter(x=>x.alive&&(a.friends?.includes(x.id)||x.childFriend54===p.id||x.childFriend55===p.id)&&x.country===p.country&&Math.abs((x.age||0)-p.age)<=2&&x.age<18);
 }
+// После смены следующая — не раньше чем через camps307Cfg.gap месяцев (по любой смене ребёнка, и прежней тоже).
+function nextAfter307(id){
+ const ends=camps307Of(id).filter(t=>t.status==='completed'&&Number.isFinite(t.ended)).map(t=>t.ended);
+ return ends.length?Math.max(...ends)+camps307Cfg.gap:null;
+}
 function camps307Of(id){return (s.family54?.camps||[]).filter(t=>t.child===id);}
 function liveCamp307(id){return camps307Of(id).find(t=>['documents','planned','away'].includes(t.status))||null;}
 function traitsOn307(){try{return typeof traitsOn2772!=='function'||traitsOn2772();}catch(e){return true;}}
@@ -212,6 +217,8 @@ function why307(child,sh){
  if(typeof childLocal55==='function'&&!childLocal55(p))add('far','Ребёнок живёт не с вами');
  const live=liveCamp307(child);
  if(live)add('busy','Смена уже запланирована: отъезд — '+mo307(live.departure).n);
+ const next=nextAfter307(child);
+ if(!live&&next!=null&&sh.t<next)add('gap','Следующая смена — с '+mo307(next).g);
  try{if(typeof tripTicksSoc270==='function'&&tripTicksSoc270(child).includes(sh.t))add('trip','В месяц смены ребёнок едет в семейную поездку');}catch(e){}
  const fee=price307(sh),free=Math.max(0,fin307(typeof expenseAvailable231==='function'?expenseAvailable231():s.cash));
  if(free<fee)add('money','Не хватает на смену и дорогу: нужно '+money307(fee)+', свободно '+money307(free));
@@ -385,9 +392,9 @@ if(B307.respondChild55)respondChild55=function(id,choice,...rest){
  return q?.kind==='camp'&&q.v307?withCtx307(q,()=>B307.respondChild55.call(this,id,choice,...rest)):B307.respondChild55.call(this,id,choice,...rest);
 };
 // Ближайшая смена для обещания: тот же вид и формат (иначе тот же формат, иначе дневной), не раньше чем через два
-// месяца, не раньше смены, о которой просили, и после уже записанной смены.
+// месяца, не раньше смены, о которой просили, и не раньше чем через полгода после прошлой (и записанной) смены.
 function promiseShift307(p,want){
- const live=liveCamp307(p.id),from=Math.max(tick307()+2,live?(live.departure+2):0,Number.isFinite(want?.t)&&want.t>tick307()?want.t:0);
+ const live=liveCamp307(p.id),from=Math.max(tick307()+2,live?(live.departure+camps307Cfg.gap):0,nextAfter307(p.id)??0,Number.isFinite(want?.t)&&want.t>tick307()?want.t:0);
  const list=upcoming307(s.country,from,camps307Cfg.horizon).filter(sh=>{const F=camps307Formats[sh.fmt],K=camps307Kinds[sh.kind];return p.age+Math.floor((sh.t-tick307())/12)>=Math.max(F.min,K.min);});
  return list.find(sh=>sh.kind===want?.kind&&sh.fmt===want?.fmt)||list.find(sh=>sh.fmt===want?.fmt)||list.find(sh=>sh.fmt==='day')||list[0]||null;
 }

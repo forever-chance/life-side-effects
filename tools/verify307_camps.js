@@ -197,6 +197,11 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         // дорого: нет денег
         s.cash = 0; __close(); shiftMenu307(kid, sh.id); out.poor = __win(); s.cash = 1e6;
         // 6 лет: только дневные
+        // после смены — не раньше чем через полгода
+        s.family54.camps = [{ id: 'gap', child: kid, kind: 'local', country: s.country, status: 'completed', ended: s.clock.ticks }];
+        out.gap = upcoming307(s.country, s.clock.ticks + 1, 5).map(x => why307(kid, x).find(w => w.code === 'gap')?.text).filter(Boolean)[0] || null;
+        out.gapLater = upcoming307(s.country, s.clock.ticks + 6, 6).some(x => !why307(kid, x).some(w => w.code === 'gap'));
+        s.family54.camps = [];
         k.age = 6; out.six = upcoming307(s.country, s.clock.ticks + 1, 12).filter(x => !why307(kid, x).length).every(x => x.fmt === 'day'); k.age = 10;
         __close();
         return out;
@@ -209,6 +214,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
       ck(() => r2.against.labels.some(l => /^Настоять и записать · /.test(l)) && r2.against.labels.includes('Договориться: дневной вместо смены с проживанием') && /против/.test(r2.against.text), '2. ребёнок против: «Настоять», «Договориться: дневной…»', r2.against);
       ck(() => r2.poor.btns.some(b => /^Записать · /.test(b.l) && b.d) && /Не хватает на смену и дорогу: нужно /.test(r2.poor.text), '2. нет денег — серая с суммой', r2.poor);
       ck(() => r2.six, '2. в 6 лет — только дневные смены');
+      ck(() => /^Следующая смена — с [а-я]+ \d{4}$/.test(r2.gap || '') && r2.gapLater, '2. после смены следующая — не раньше чем через полгода', [r2.gap, r2.gapLater]);
 
       // ---------- 3. Деньги ----------
       for (const cc of ['nl', 'ru', 'us']) {
