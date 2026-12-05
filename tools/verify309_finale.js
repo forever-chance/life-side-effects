@@ -102,6 +102,7 @@ async function helpers(pg, seed) {
     __fork('moveCity', { t: at(35), pick: { cc: 'ru', city: other }, alt: [{ stay: 1, cc: 'ru', city }], ctx: { cc: 'ru', city } });
     __fork('kid', { t: at(32), who: [k1.id, P.id], pick: { adopt: 0 }, ctx: { cc: 'ru', city }, by: 'life', w: 5 });
     X.residenceHistory.push({ country: 'ru', city: other, from: at(35), basis: 'Переезд' });
+    s.housing.mode = 'rent';
     __die();
     const sec = document.querySelector('#app .finale309');
     return { t: __text(), sec: !!sec, w: document.documentElement.scrollWidth, d: __fd() };
@@ -110,7 +111,9 @@ async function helpers(pg, seed) {
   check(a.sec, 'после смерти: блок итогов в «Завершённой жизни»');
   check(a.d && a.d.facts.length >= 3 && a.d.facts.length <= 7, 'итогов 3–7', a.d && a.d.facts.map(f => f.k).join(','));
   check(a.d && a.d.titles.length >= 1 && a.d.titles.length <= 3, 'титулов 1–3', a.d && a.d.titles.map(t => t.text).join(' | '));
-  check(a.d && a.d.facts.some(f => f.k === 'grand') && a.d.facts.some(f => f.k === 'longPair'), 'внуки и «долго вместе» — среди итогов', a.d && a.d.facts.map(f => f.text).join(' | '));
+  check(a.d && (a.d.facts.some(f => f.k === 'grand') || a.d.titles.some(f => f.k === 'grand')) && !a.d.facts.some(f => f.k === 'longPair'), 'внуки — в итогах или титуле; пара — не в итогах (она строкой в «Людях»)', a.d && a.d.facts.map(f => f.text).join(' | '));
+  check(a.d && !a.d.facts.some(f => a.d.titles.some(t => t.k === f.k)), 'факт под титулом не повторяется', a.d && JSON.stringify([a.d.titles.map(t => t.k), a.d.facts.map(f => f.k)]));
+  check(a.d && !a.d.forks.some(f => f.kind === 'pair' || f.kind === 'kid'), 'пара, с которой прожили до конца, и ребёнок — не развилки (они в «Людях»)', a.d && a.d.forks.map(f => f.kind).join(','));
   check(a.d && a.d.forks.length >= 2 && a.d.forks.length <= 5 && a.d.forks.every(f => f.pick && f.what), 'развилки: 2–5, у каждой — выбор и «что было бы»', a.d && a.d.forks.map(f => f.kind).join(','));
   const ex = a.d && a.d.forks.find(f => f.kind === 'split');
   check(ex && /женился/.test(ex.what) && /Казань/.test(ex.what), 'отвергнутый человек — его настоящая жизнь: свадьба, дети, город', ex && ex.what);
@@ -118,7 +121,8 @@ async function helpers(pg, seed) {
   check(job && /около/.test(job.what) && /бухгалтер/.test(job.what) && /учитель/.test(job.what), 'отвергнутая работа — где бы вы были по зарплате (обе профессии, «около»)', job && job.what);
   const mv = a.d && a.d.forks.find(f => f.kind === 'moveCity');
   check(mv && /аренда/.test(mv.what), 'переезд — зарплата и аренда в обоих городах', mv && mv.what);
-  check(a.d && a.d.people.length >= 3 && a.d.people.some(p => /рядом/.test(p.text)), 'люди, чьи жизни вы задели: 3+, партнёр до конца', a.d && a.d.people.map(p => p.name + ': ' + p.text).join(' | '));
+  check(a.d && a.d.people.length >= 3 && a.d.people.some(p => /рядом 52 года/.test(p.text)), 'люди, чьи жизни вы задели: 3+, партнёр до конца, годы — от начала пары', a.d && a.d.people.map(p => p.name + ': ' + p.text).join(' | '));
+  check(a.d && a.d.people.filter(p => p.role === 'Дочь' || p.role === 'Сын').every(p => !/внук/.test(p.text)), 'у ребёнка внуки не повторяются вторым числом', a.d && a.d.people.map(p => p.role + ': ' + p.text).join(' | '));
   check(!pg.__x && !(await pg.evaluate(() => __bad(__text()))), 'без пустых подстановок, разметки рода и NaN', a.t.slice(0, 200));
   check(a.w <= 390, 'телефон 390 px: без горизонтальной прокрутки', String(a.w));
 
@@ -171,10 +175,10 @@ async function helpers(pg, seed) {
     return { t: __text(), d: __fd(), bad: __bad(__text()) };
   });
   texts.push(e.t);
-  const ek = e.d ? e.d.facts.map(f => f.k) : [];
+  const ek = e.d ? e.d.all.map(f => f.k) : [];
   check(['longevity', 'jobs', 'countries', 'street'].every(k => ek.includes(k)), 'долгая жизнь: долголетие, работы, страны, животные с улицы — в итогах', ek.join(','));
   check(e.d && e.d.titles.some(t => /Кошачий приют|Долгожитель|паспортных|Трудовая/.test(t.text)) && !e.bad, 'титулы по фактам, текст без пустых мест', e.d && e.d.titles.map(t => t.text).join(' | '));
-  check(e.d && e.d.facts.find(f => f.k === 'street')?.text.includes('трёх уличных кошек'), 'склонение: «трёх уличных кошек»', e.d && e.d.facts.find(f => f.k === 'street')?.text);
+  check(e.d && e.d.all.find(f => f.k === 'street')?.text.includes('трёх уличных кошек'), 'склонение: «трёх уличных кошек»', e.d && e.d.all.find(f => f.k === 'street')?.text);
 
   // 6. Старое сохранение без журнала 306: восстановление и финал без ошибок.
   const f = await pg.evaluate(() => {
@@ -191,7 +195,7 @@ async function helpers(pg, seed) {
     return { t: __text(), sec: !!document.querySelector('#app .finale309'), d: __fd(), bad: __bad(__text()), reb: s.forks306?.rebuilt306 };
   });
   texts.push(f.t);
-  check(f.sec && f.d && !f.bad && f.d.facts.some(x => x.k === 'tenure'), 'старое сохранение без журнала: финал по восстановленному, «30 лет на одной работе»', f.t.slice(0, 300));
+  check(f.sec && f.d && !f.bad && f.d.all.some(x => x.k === 'tenure' && x.v === 30), 'старое сохранение без журнала: финал по восстановленному, 30 лет на одной работе', f.t.slice(0, 300));
 
   // 7. «Персонажи» → «Итоги» у завершённой жизни.
   const g = await pg.evaluate(() => {
@@ -233,6 +237,71 @@ async function helpers(pg, seed) {
   check(h.ok && h.btn && h.sec, 'продолжение: «Итоги жизни · …» у записи «История семьи продолжается» открывает финал прежнего героя', JSON.stringify({ ok: h.ok, btn: h.btn, sec: h.sec }));
   check(h.w <= 390, 'окно итогов прежнего героя на телефоне без горизонтальной прокрутки', String(h.w));
   check(h.oldNow && h.cont && h.kidLine, 'прежняя жизнь: мир продолжения читается для судеб людей', JSON.stringify({ cont: h.cont, kid: h.kidLine }));
+
+  // 9. Правдивость (синтетика): 1) «под одной крышей» — только родитель; 2) места работы — только записи с концом;
+  //    3) свадьба человека — и по marriage270; 4) «что было бы» не зависит от открытой жизни; 5) стаж обрезан концом
+  //    работы, развилки до 16 лет не показываются; 6) «пройдено %» = прогресс / срок, перевод — не «бросили».
+  const tr = await pg.evaluate(() => {
+    __born('ru', '18', 'f'); __grow(80);
+    const T = s.clock.ticks, at = age => T - (80 - age) * 12, city = residenceCity(), X = s.path16 || path16();
+    const fr = __p('Партнёр близкого', 60, 'm'); fr.city18 = city;
+    const mom = s.people.find(p => p.role === 'Мать');
+    __fork('leave', { t: at(34), who: [fr.id], pick: { home: 'rent', city }, alt: [{ home: 'parents' }], ctx: { cc: 'ru', city, home: 'parents' } });
+    for (let i = 0; i < 9; i++) X.experience.employment.push({ title: 'Кассир', type: 'salary', employerId: 'x' });
+    X.experience.employment.push({ title: 'Кассир', profession: 'cashier', end: at(60), months: 120 });
+    const ex = __p('Бывший партнер', 80, 'm'); ex.city18 = 'Казань'; ex.marriage270 = { spouse: 'z', since: at(30), via: null };
+    __fork('split', { t: at(28), who: [ex.id], pick: { apart: 1 }, alt: [{ stay: 1 }], ctx: { cc: 'ru', city } });
+    __fork('quit', { t: at(40), pick: { quit: 1 }, alt: [{ stay: 1, t: 'Учитель', e: 'Школа', sal: 500000, p: 'teacher' }], ctx: { cc: 'ru', city } });
+    __fork('moveCity', { t: at(12), by: 'life', pick: { cc: 'ru', city: cities.ru.find(x => x !== city) }, alt: [{ stay: 1, cc: 'ru', city }], ctx: { cc: 'ru', city } });
+    __fork('studyx', { t: at(22), pick: { stop: 1 }, alt: [{ pr: (programs16.find(p => p.country === 'ru' && p.months === 48) || programs16[0]).id, prog: 24, mo: 48 }], ctx: { cc: 'ru', city } });
+    __fork('transfer', { t: at(23), pick: { stop: 1 }, alt: [{ pr: (programs16.find(p => p.country === 'ru' && p.months === 48) || programs16[0]).id, prog: 12, mo: 48 }], ctx: { cc: 'ru', city } });
+    s.housing.mode = 'rent';
+    __die();
+    const H = s, d1 = __fd();
+    // Та же завершённая жизнь при другой открытой (другой год, другая страна): «что было бы» — то же.
+    const other = JSON.parse(JSON.stringify(H)); other.year += 37; other.country = 'de'; other.dead = false; other.inf294 = { ...(H.inf294 || { v: 1, a: 2022 }), seed: 'другая-жизнь' };
+    const keep = s; s = other; let d2 = null; try { d2 = typeof finaleData309 === 'function' ? finaleData309(H, H) : null; } finally { s = keep; }
+    const home = d1 && d1.people.find(p => /под одной крышей/.test(p.text));
+    const quit = d1 && d1.forks.find(f => f.kind === 'quit');
+    return { d1, home: home && { role: home.role, id: home.id, mom: mom && mom.id }, jobs: d1 && d1.facts.filter(f => /мест|мест[ао] работы/.test(f.text)).map(f => f.text),
+      split: d1 && d1.forks.find(f => f.kind === 'split')?.what, quit: quit && quit.what, kinds: d1 && d1.forks.map(f => f.kind + '@' + f.head),
+      sx: d1 && d1.forks.find(f => f.kind === 'studyx')?.pick, tr: d1 && d1.forks.find(f => f.kind === 'transfer')?.pick,
+      same: !!(d1 && d2 && JSON.stringify(d1.forks.map(f => f.what)) === JSON.stringify(d2.forks.map(f => f.what))), w1: d1 && d1.forks.map(f => f.what), w2: d2 && d2.forks.map(f => f.what), age67: H.year - (80 - 67) };
+  });
+  check(tr.home && tr.home.id === tr.home.mom, '1. «под одной крышей до ваших …» — родитель, а не хозяин-«партнёр близкого»', JSON.stringify(tr.home));
+  check(tr.jobs && !tr.jobs.some(t => /^[2-9]|^1\d/.test(t)), '2. события компании (прибавки без конца) — не места работы', JSON.stringify(tr.jobs));
+  check(tr.split && /женился/.test(tr.split), '3. свадьба человека — по marriage270, когда lifeEvents54 нет', tr.split);
+  check(tr.same, '4. «что было бы» не зависит от того, какая жизнь открыта', JSON.stringify([tr.w1, tr.w2]));
+  const qy = tr.quit && +((tr.quit.match(/к (\d{4}) году/) || [])[1]);
+  check(qy && qy <= tr.age67 + 1 && /до пенсии/.test(tr.quit), '5. «остались бы» — стаж до конца работы по возрасту, не до смерти', JSON.stringify([tr.quit, tr.age67]));
+  check(tr.kinds && !tr.kinds.some(k => /^moveCity@/.test(k) && /12 лет/.test(k)), '5. развилка в 12 лет (переезд семьи) не показана как выбор', JSON.stringify(tr.kinds));
+  check(tr.sx && /пройдено 50%/.test(tr.sx) && tr.tr && /^Перевелись/.test(tr.tr) && /пройдено 25%/.test(tr.tr), '6. «пройдено %» = прогресс / срок; перевод — «Перевелись»', JSON.stringify([tr.sx, tr.tr]));
+
+  // 10. Правдивость на сохранённых жизнях (LIVES=папка с JSON жизней, из tools/finale309_lives.js OUT=…).
+  if (process.env.LIVES) {
+    const files = process.env.LIVES.split(',').flatMap(d => fs.existsSync(d) && fs.statSync(d).isDirectory() ? fs.readdirSync(d).filter(f => f.endsWith('.json')).map(f => path.join(d, f)) : fs.existsSync(d) ? [d] : []);
+    for (const f of files) {
+      const txt = fs.readFileSync(f, 'utf8');
+      const r = await pg.evaluate(t => {
+        const H = JSON.parse(t); if (!H || !H.dead || typeof finaleData309 !== 'function') return null;
+        const keep = s; s = H; let d1 = null, d2 = null, text = '';
+        try { d1 = finaleData309(H, H); text = finaleText309(H, H); } finally { s = keep; }
+        try { d2 = finaleData309(H, H); } catch (e) {}
+        const byId = new Map((H.people || []).map(p => [p.id, p]));
+        const emp = (H.path16?.experience?.employment || []).filter(e => e && Number.isFinite(e.end) && !['salary', 'transfer', 'training', 'promotion'].includes(e.type));
+        const jobs = Math.max((H.forks306?.list || []).filter(r => r.kind === 'job').length, emp.length + (H.job ? 1 : 0));
+        const jf = d1.facts.find(x => x.k === 'jobs' || x.k === 'jobsPlain');
+        const home = d1.people.find(p => /под одной крышей/.test(p.text));
+        const pct = d1.forks.map(x => +((x.pick.match(/пройдено (\d+)%/) || [])[1] || 0));
+        return { text, bad: __bad(text), same: JSON.stringify(d1.forks.map(x => x.what)) === JSON.stringify(d2 && d2.forks.map(x => x.what)),
+          jobsOk: !jf || +jf.v <= jobs, home: home ? ['Мать', 'Отец', 'Бабушка', 'Дедушка'].includes((byId.get(home.id) || {}).role) : true,
+          pct: pct.every(x => x <= 100), young: d1.forks.every(x => +((x.head.match(/, (\d+) /) || [])[1] || 99) >= 16) };
+      }, txt);
+      if (!r) continue;
+      if (DUMP) console.log('\n' + r.text);
+      check(!r.bad && r.same && r.jobsOk && r.home && r.pct && r.young, 'жизнь ' + path.basename(f) + ': правдивость 1–6', JSON.stringify({ bad: r.bad, same: r.same, jobs: r.jobsOk, home: r.home, pct: r.pct, young: r.young }));
+    }
+  }
 
   if (DUMP) for (const t of texts) console.log('\n' + t);
   check(!errors.length, 'без ошибок на странице', errors.slice(0, 3).join(' | '));
