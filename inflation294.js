@@ -125,7 +125,19 @@ function muAt294(d,Y){
 //   девальвация — скачок курса f при скачке цен x: сверх роста цен курс падает ещё в g = max(1, f/(1+x)) раз;
 //   колебание — exp(sd·z) в год (хеш зерна, страны и года);
 // • страна евро (и Сербия — деньги игры в евро) курса не имеет: её инфляцию тянет к уровню цен еврозоны
-//   (−100·pull·ln q, не больше cap п. п. в год), чтобы реальный курс держался около 2021 года.
+//   (якорь anchor2942: μ − 100·pull·ln q, сдвиг не больше cap п. п., вниз не ниже floor), чтобы реальный курс держался
+//   около 2021 года.
+// Сдвиг якоря инфляции страны евро, п. п.: −100·pull·ln q, q = P/E на 1 января года, не больше cap.
+function pull2942(q){
+ const X=typeof inflation2942!=='undefined'?inflation2942:null;
+ if(!X||!(X.pull>0)||!(q>0)||!Number.isFinite(q))return 0;
+ return Math.max(-X.cap,Math.min(X.cap,-100*X.pull*Math.log(q)));
+}
+// Якорь страны евро с тягой: вниз — не ниже floor (иначе там, где цены уже ушли от еврозоны, — дефляция годами).
+function anchor2942(mu,q){
+ const X=typeof inflation2942!=='undefined'?inflation2942:null,v=mu+pull2942(q);
+ return X&&Number.isFinite(X.floor)?Math.max(Math.min(mu,X.floor),v):v;
+}
 function b2942Of294(st){return Number.isFinite(st?.b2942)?st.b2942:Infinity;}
 function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st)):null;}
 function series294(seed,cc,b){
@@ -150,7 +162,9 @@ function series294(seed,cc,b){
    // После проверки 294: разброс сходится в той же доле, что якорь (σ·μ(Y)/μ), реальный рост зарплат выше wrLong — к нему.
    const sd=d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
    const wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
-   let p=mu+sc.phi*(prev-mu)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
+   // 294.2: евро — тяга к уровню цен еврозоны прибавляется к якорю (не к π: через phi она копилась бы до cap/(1−phi)).
+   const muE=nw&&euro?anchor2942(mu,P[i]/E.P[i]):mu;
+   let p=muE+sc.phi*(prev-muE)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
    const chance=hi?sc.shock.oecd+((sc.shock[d.g]||0)-sc.shock.oecd)*Math.pow(sc.conv,n):(sc.shock[d.g]||0);
    if(u294(seed+'|'+cc+'|shock|'+Y)<chance){
     const kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
@@ -160,11 +174,6 @@ function series294(seed,cc,b){
      if(!euro)fxShock[i]=sc.deval.fx[0]+(sc.deval.fx[1]-sc.deval.fx[0])*bb;
     }else{p+=sc.recession.pi;wAdj=sc.recession.w;}
     shocks.push({y:Y,kind});
-   }
-   // 294.2: евро — тянуть цены к уровню еврозоны (q = P/E на 1 января Y).
-   if(nw&&euro&&X.pull>0){
-    const q=P[i]/E.P[i];
-    if(q>0&&Number.isFinite(q))p+=Math.max(-X.cap,Math.min(X.cap,-100*X.pull*Math.log(q)));
    }
    p=Math.max(sc.min,Math.min(sc.max,p));
    pi[i]=p;w[i]=p+wr+sc.lag*(prev-p)+wAdj;prev=p;
@@ -607,7 +616,12 @@ function dep294(cc,Y){
  Y=Number.isFinite(Y)?Y:s.year;
  if(Y<=2025){let r=d.dep[0]?.[1]||0;for(const [y,v] of d.dep)if(y<=Y)r=v;return Math.max(0,r);}
  const st=state294(),S=ser294(st,cc);if(!S)return 0;
- const sc=inflation294Scenario,n=Y-2025,mu=muAt294(d,Y);
+ // 294.2: ожидание инфляции — по правилам того года, что делает ряд: до года после b2942 — параметры 294 (o294 у Сербии;
+ // ставка в год открытия старого сохранения не прыгает), дальше — новые и у стран евро якорь с тягой к еврозоне.
+ const nw=Y>b2942Of294(st),dd=!nw&&d.o294?{...d,...d.o294}:d;
+ const sc=inflation294Scenario,n=Y-2025;
+ let mu=muAt294(dd,Y);
+ if(nw&&sc.euro.includes(cc)){const E=euro294Series(st.seed);mu=anchor2942(mu,S.P[yi294(Y)]/E.P[yi294(Y)]);}
  // Спред выше depReal294 сходится к нему, отрицательный — к 0 к 2040, от 0 до depReal294 — как есть (data).
  const R=typeof depReal294==='number'?depReal294:1;
  const sp=d.spread>R?R+(d.spread-R)*Math.pow(sc.conv,n):d.spread<0?d.spread*Math.max(0,1-n/15):d.spread;

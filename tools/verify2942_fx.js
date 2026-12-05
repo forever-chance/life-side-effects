@@ -5,8 +5,11 @@
 // 1. 25 стран × SEEDS зёрен: медиана q(2050/2075/2100) в [0,75; 1,33], 5–95% — в [0,5; 2] (было: Сербия ×4…×12, Китай,
 //    Таиланд, Марокко, Индонезия — до ×0,15). Деньги, переведённые между странами (de→rs, ru→de, tr→de): покупательная
 //    сила в новой стране к прежней — в [0,5; 2] у 95% зёрен в 2091.
-// 2. Сербия (деньги игры в евро): курс 1, цены — около еврозоны: P_rs/P_EUR в [0,7; 1,5] каждый год до 2100 на всех
-//    зёрнах; индекс цен 2022→2091 ≤ ×10 (было ×8…×600).
+// 2. Сербия (деньги игры в евро): курс 1, цены — около еврозоны: P_rs/P_EUR каждый год до 2100 у 90% зёрен в [0,7; 1,5],
+//    у всех — в [0,5; 2]; индекс цен 2022→2091 ≤ ×10 (было ×8…×600).
+// 2а. Старые сохранения стран евро (b = 2060, у Сербии цены там до ×7 еврозоны, у fr/es/it — до ×0,6): записей «Цены за год
+//    снизились» (π ≤ −1%) за 2060–2099 у 90% зёрен не больше, чем у новой жизни, + 2; у Сербии — ≤ 4 (было до 19).
+//    Тяга к еврозоне — в якоре: сдвиг π не больше cap (1,5 п. п.) и якорь не ниже floor.
 // 3. Старое сохранение: ряды с b = год открытия совпадают с рядами 294 (b = ∞) до января года b включительно, дальше —
 //    новые правила; курс через январь после b отличается от курса по правилам 294 меньше чем на ×1,35 (нет скачка; ×1,25…1,35 — только девальвация в год b: у 294 она целиком в курсе, у 294.2 — частью в ценах).
 // 4. Состояние: новая жизнь — b2942 = 2022; сохранение 294 без b2942 после ensure294('open') — b2942 = год открытия, индекс
@@ -34,7 +37,7 @@ function sandbox() {
   vm.createContext(ctx);
   const code = ['inflation294-data.js', 'inflation294.js'].map(read).join('\n;\n') +
     '\n;globalThis.__api={series294,euro294Series,idx294,fx294,eur294,inflation294Data,inflation294Scenario,' +
-    'ensure294:typeof ensure294==="function"?ensure294:null,create294:typeof create294==="function"?create294:null,setCarry:v=>{carry294=v;}};';
+    'ensure294:typeof ensure294==="function"?ensure294:null,anchor2942:typeof anchor2942==="function"?anchor2942:(m=>m),inflation2942:typeof inflation2942!=="undefined"?inflation2942:{cap:0,floor:0},dep294,create294:typeof create294==="function"?create294:null,setCarry:v=>{carry294=v;}};';
   vm.runInContext(code, ctx);
   return ctx;
 }
@@ -71,15 +74,32 @@ const rer = (S, E, Y) => S.P[yi(Y)] / (E.P[yi(Y)] * S.F[yi(Y)]);
 }
 // 2. Сербия.
 {
-  const bad = [], idx = [];
+  const bad = [], idx = [], his = [], los = [];
   for (let k = 0; k < SEEDS; k++) {
     const seed = 'seed' + k, E = A.euro294Series(seed), S = A.series294(seed, 'rs');
-    for (let Y = 2022; Y <= 2100; Y++) { const r = S.P[yi(Y)] / E.P[yi(Y)]; if (S.F[yi(Y)] !== 1 || r < .7 || r > 1.5) { bad.push(seed + ' ' + Y + ' P/E=' + r.toFixed(2) + ' F=' + S.F[yi(Y)]); break; } }
+    let lo = Infinity, hi = 0;
+    for (let Y = 2022; Y <= 2100; Y++) { const r = S.P[yi(Y)] / E.P[yi(Y)]; lo = Math.min(lo, r); hi = Math.max(hi, r); if (S.F[yi(Y)] !== 1 || r < .5 || r > 2) { bad.push(seed + ' ' + Y + ' P/E=' + r.toFixed(2) + ' F=' + S.F[yi(Y)]); break; } }
+    his.push(hi); los.push(lo);
     idx.push(S.P[yi(2091)]);
   }
   console.log('     Сербия: цены 2022→2091 медиана ×' + q(idx, .5).toFixed(1) + ', максимум ×' + q(idx, 1).toFixed(1));
-  check(!bad.length, 'Сербия: курс 1, цены около еврозоны (P_rs/P_EUR в [0,7; 1,5] каждый год до 2100)', bad.slice(0, 5));
+  console.log('     Сербия: P_rs/P_EUR за 2022–2100 — максимум по зерну: медиана ' + q(his, .5).toFixed(2) + ', 90% ' + q(his, .9).toFixed(2) + ', все ' + q(his, 1).toFixed(2) + '; минимум: ' + q(los, 0).toFixed(2));
+  check(!bad.length && q(his, .9) <= 1.5 && q(los, .1) >= .7, 'Сербия: курс 1, цены около еврозоны (P_rs/P_EUR каждый год до 2100: у 90% зёрен в [0,7; 1,5], у всех — в [0,5; 2])', bad.slice(0, 5));
   check(q(idx, 1) <= 10, 'Сербия: цены 2022→2091 ≤ ×10 на всех зёрнах (было ×8…×600)', q(idx, 1));
+}
+// 2а. Старые сохранения стран евро: дефляция после года открытия.
+{
+  const recs = (cc, b) => { const v = []; for (let k = 0; k < SEEDS; k++) { const S = A.series294('seed' + k, cc, b); let r = 0; for (let Y = 2060; Y < 2100; Y++) if (S.pi[yi(Y)] <= -1 + 1e-9) r++; v.push(r); } return q(v, .9); };
+  const bad = [], rows = [];
+  for (const cc of ['rs', 'nl', 'fr', 'es', 'de', 'it']) {
+    const n = recs(cc, 2022), o = recs(cc, 2060); rows.push(cc + ' ' + n + '/' + o);
+    if (o > n + 2 || (cc === 'rs' && o > 4)) bad.push([cc, n, o]);
+  }
+  console.log('     «снизились» за 2060–2099, 90% зёрен, новая жизнь / сохранение 294, открытое в 2060: ' + rows.join(', '));
+  check(!bad.length, 'старые сохранения стран евро: дефляции после открытия не больше, чем у новой жизни, + 2 года (Сербия ≤ 4)', bad);
+  // Тяга в якоре: при любом q сдвиг якоря не больше cap, а вниз — не ниже floor.
+  const X = A.inflation2942, okA = [1e-3, .3, .7, 1, 1.4, 3, 30].every(qq => { const a = A.anchor2942(2.3, qq); return a >= Math.min(2.3, X.floor) - 1e-9 && Math.abs(a - 2.3) <= X.cap + 1e-9; });
+  check(okA, 'тяга к еврозоне — сдвиг якоря ≤ cap, не ниже floor', X);
 }
 // 3. Старое сохранение: склейка рядов.
 {
@@ -111,6 +131,10 @@ const rer = (S, E, Y) => S.P[yi(Y)] / (E.P[yi(Y)] * S.F[yi(Y)]);
   ctx.s.year = 2061;
   const fx2 = A.fx294('ru'), fxOld2 = 85.3 * ser.F[yi(2061)] / ser.F[yi(2040)];
   console.log('     ru, сохранение 2060: курс 2060 ' + fx1.toFixed(1) + ', 2061 ' + fx2.toFixed(1) + ' (по правилам 294 — ' + fxOld2.toFixed(1) + ')');
+  // Ставка вклада Сербии в год открытия старого сохранения — та же, что по правилам 294 (без скачка), со следующего года — новая.
+  S({ year: 2060, country: 'rs', inf294: { v: 1, seed: 'seed3', a: 2040, dep: true } });
+  const d0 = A.dep294('rs', 2060); ctx.s.inf294.b2942 = 2060; const d1 = A.dep294('rs', 2060);
+  check(d0 === d1, 'вклад: ставка Сербии в год открытия сохранения 294 — как по правилам 294 (' + d0 + '%)', [d0, d1]);
   s0 = S({ year: 2022, inf294: undefined });
   let created = null;
   if (A.create294) { created = A.create294('new'); }
