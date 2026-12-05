@@ -68,7 +68,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
       s.job = null; s.workHours = 0;
       s.people = s.people.filter(p => !['Мать', 'Отец', 'Партнер', 'Брат', 'Сестра', 'Ребенок', 'Бабушка', 'Дедушка'].includes(p.role));
       const M = __person('Мать', 60, pAge, 'f'), F = dad ? __person('Отец', 60, pAge + 2, 'm') : null;
-      for (const p of [M, F].filter(Boolean)) { p.country = cc; p.city18 = mcity || cities[cc][0]; __set(p, []); p.privateCash = c().cost * .5; p.finance17 = { incomeRatio: .4, expenseRatio: .45, obligations: 0, educationPriority: .65 }; }
+      for (const p of [M, F].filter(Boolean)) { p.country = cc; p.city18 = mcity || cities[cc][0]; __set(p, []); p.origins = []; p.privateCash = c().cost * .5; p.finance17 = { incomeRatio: .4, expenseRatio: .45, obligations: 0, educationPriority: .65 }; }
       let S = null;
       if (sib) { S = __person(sib === 'f' ? 'Сестра' : 'Брат', 60, age - 3, sib); S.country = cc; S.city18 = mcity || cities[cc][0]; }
       try { familyState27(); ensureFamily17(); } catch (e) {}
@@ -151,6 +151,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         run('broken', { cc: 'nl', tie: 'broken' });
         run('inOnly', { cc: 'in', tie: 'even' });
         run('inYoung', { cc: 'in', tie: 'warm', sib: 'm' }, x => { living(x.S).age = s.age + 4; });
+        run('origin', { cc: 'nl', tie: 'even' }, x => { living(x.M).origins = ['марокканское']; });
         run('rule', { cc: 'nl', tie: 'warm' }, x => { living(x.M).elder27561 = { mode: 'family', since: s.clock.ticks, need: 0 }; });
         // Повтор: окно показано; через год новая просьба на той же ступени — без окна; стало хуже (8 ч/нед.) — окно снова.
         const x = __elder({ cc: 'nl', tie: 'warm', pAge: 84, health: 60 }), M = living(x.M);
@@ -166,13 +167,14 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
       ck(() => r2.broken.k.length === 0 && r2.broken.reqs > 0, '2. порваны — окна нет (просьба aging58 остаётся)', r2.broken);
       ck(() => r2.inOnly.k.join() === 'el-05' && r2.inYoung.k.join() === 'el-01', '2. in: единственный ребёнок — «Старший в семье»; есть старший брат — «Забывает»', [r2.inOnly, r2.inYoung]);
       ck(() => !r2.rule.k.some(k => /^el-/.test(k)), '2. «Больше не спрашивать» (275.61) — окна о помощи нет', r2.rule);
+      ck(() => r2.origin.k.join() === 'el-05', '2. nl, мама марокканского происхождения, вы единственный — «Старший в семье» (по культуре родителя)', r2.origin);
       ck(() => !r2.again.some(k => /^el-/.test(k)) && r2.worse.includes('el-01'), '2. на той же ступени потребности просьба через год — без окна; стало хуже — окно снова', [r2.again, r2.worse, r2.need]);
 
       // ---------- 3. Все окна ----------
       const r3 = await ev(pg, () => {
         const out = { wins: {}, bad: [], err: [], nan: [], grey: [] };
         const t = () => s.clock.ticks;
-        const hosp = (M, kind, inHosp) => { M.parentHealth143 = { kind, name: kind === 'injury' ? 'Перелом' : 'Пневмония', status: 'active', due: t() + 3 }; if (inHosp) M.parentHealth143.careUnavailableUntil = t() + 2; };
+        const hosp = (M, kind, inHosp) => { M.parentHealth143 = { kind, name: kind === 'injury' ? 'Серьёзное падение' : 'Тяжёлая пневмония', status: 'active', due: t() + 3 }; if (inHosp) M.parentHealth143.careUnavailableUntil = t() + 2; };
         const setups = {
           'el-01': () => { const x = __elder({ cc: 'nl', tie: 'warm', sib: 'f' }); return { type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }; },
           'el-01cn': () => { const x = __elder({ cc: 'cn', tie: 'warm' }); return { type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }; },
@@ -185,6 +187,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
           'el-05': () => { const x = __elder({ cc: 'eg', tie: 'even', sib: 'm' }); living(x.S).age = s.age - 5; return { type: 'el311', kind: 'el-05', pid: x.M, req: __req(x.M) }; },
           'el-05only': () => { const x = __elder({ cc: 'in', tie: 'warm', gender: 'f' }); return { type: 'el311', kind: 'el-05', pid: x.M, req: __req(x.M) }; },
           'end-01': () => { const x = __elder({ cc: 'nl', tie: 'warm', pAge: 90, health: 25 }); return { type: 'end311', kind: 'end-01', pid: x.M }; },
+          'end-01far': () => { const x = __elder({ cc: 'nl', tie: 'warm', pAge: 90, health: 25, mcity: cities.nl[1] }); return { type: 'end311', kind: 'end-01', pid: x.M }; },
           'end-02': () => { const x = __elder({ cc: 'ru', tie: 'tense', pAge: 90, health: 25, gender: 'f' }); return { type: 'end311', kind: 'end-02', pid: x.M }; },
           'el-10': () => { __elder({ cc: 'nl', age: 82 }); s.people = s.people.filter(p => p.role !== 'Мать'); s.health = 50; const k = __kid(60, 50, 'f', cities.nl[1]); return { type: 'old311', kind: 'el-10', personId: k.id }; }
         };
@@ -205,7 +208,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         return out;
       });
       const W = r3.wins || {};
-      ck(() => !r3.error && Object.keys(W).length === 13 && !r3.bad.length, '3. все 13 вариантов окон открываются, без разметки и undefined в тексте', r3.error || r3.bad);
+      ck(() => !r3.error && Object.keys(W).length === 14 && !r3.bad.length, '3. все 14 вариантов окон открываются, без разметки и undefined в тексте', r3.error || r3.bad);
       ck(() => !r3.grey.length, '3. серые кнопки — с причиной', r3.grey);
       ck(() => !r3.err.length && !r3.nan.length, '3. каждая доступная кнопка — без ошибок и NaN', [r3.err, r3.nan]);
       ck(() => W['el-01'].labels.join('|') === 'Взять к себе|Нанять помощницу|Найти место|Приезжать по выходным|Договориться с братьями и сёстрами' && /Мама в третий раз/.test(W['el-01'].text), '3. «Забывает»: пять кнопок по тексту, роль с заглавной', W['el-01']);
@@ -216,6 +219,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
       ck(() => /Вы не говорили с мамой годы/.test(W['el-04'].text), '3. «В коридоре больницы» — роль в творительном', W['el-04'].text);
       ck(() => /Старший в семье/.test(W['el-05'].title) && /вы старший/.test(W['el-05'].text) && /Старшая в семье/.test(W['el-05only'].title) && /Других детей у мамы нет/.test(W['el-05only'].text) && W['el-05only'].btns.find(b => /по очереди/.test(b.l))?.h === 'Никого нет', '3. «Старший в семье»: старший / единственная дочь, «по очереди» — серая без родни', [W['el-05'], W['el-05only']]);
       ck(() => /Ты хорошо вырос/.test(W['end-01'].title) && /Прости/.test(W['end-02'].title) && /Ты хорошо/.test(W['end-01'].text), '3. «Последний разговор»: «Ты хорошо вырос», «Прости»', [W['end-01'].title, W['end-02'].title]);
+      ck(() => W['end-01far'].btns.find(b => b.l === 'Держать за руку')?.h === 'Мама живёт в другом городе' && W['end-01far'].btns.find(b => b.l === 'Сказать, что любите')?.h === 'по телефону' && W['end-01far'].labels.includes('Приехать') && !W['end-01'].labels.includes('Приехать'), '3. «Ты хорошо вырос» далеко: «Держать за руку» и «Молчать рядом» — серые, «Сказать, что любите» — по телефону, «Приехать»', W['end-01far'].btns);
       ck(() => /на экране — «[^»]+»/.test(W['el-10'].text) && W['el-10'].labels.length === 3, '3. «Просьба» (ваша старость): имя ребёнка — в кавычках, именительный', W['el-10']);
       if (DUMP) for (const [k, v] of Object.entries(W)) console.log('\n== ' + k + ' · ' + v.title + '\n' + v.text + '\n' + v.btns.map(b => (b.d ? '[серая] ' : '') + b.l + (b.h ? ' — ' + b.h : '')).join('\n'));
 
@@ -231,15 +235,15 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         __open({ type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }); __click('Взять к себе'); __close();
         out.take = { occ: s.housing.occupant === M.id, mode: M.aging58.care?.mode, hours: elderSelfHours58(), log: __logs(4) };
         x = __elder({ cc: 'nl', tie: 'warm', home: 'parents' }); M = living(x.M);
-        __open({ type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }); __click('Взять к себе'); __close();
-        out.athome = { mode: M.aging58.care?.mode, log: __logs(3) };
+        const wh = __open({ type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }); __click('Взять уход на себя'); __close();
+        out.athome = { mode: M.aging58.care?.mode, log: __logs(3), labels: wh.labels };
         x = __elder({ cc: 'nl', tie: 'warm', sib: 'f' }); M = living(x.M);
         __open({ type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }); __click('Договориться с братьями и сёстрами'); __close();
         out.sibs = { mode: M.aging58.care?.mode, helper: M.aging58.care?.helper === x.S, log: __logs(3), notes: (M.aging58.history || []).slice(-1).map(h => h.text) };
-        x = __elder({ cc: 'nl', tie: 'tense', sib: 'f' }); M = living(x.M); M.parentHealth143 = { kind: 'injury', name: 'Перелом', status: 'active', due: s.clock.ticks + 3 };
+        x = __elder({ cc: 'nl', tie: 'tense', sib: 'f' }); M = living(x.M); M.parentHealth143 = { kind: 'injury', name: 'Серьёзное падение', status: 'active', due: s.clock.ticks + 3 };
         const c0 = s.cash, p0 = M.privateCash;
         __open({ type: 'el311', kind: 'el-03', pid: x.M, personId: x.S, v: 'fall', hk: 'x' }); __click('Перевести деньги и позвонить');
-        out.money = { paid: c0 - s.cash, got: (M.privateCash - p0) * fxRate86(M.country), hint: true };
+        out.money = { paid: c0 - s.cash, got: (M.privateCash - p0) * fxRate86(M.country), log: __logs(3), ledger: (s.family17?.ledger || []).some(e => /^expense23:money311:/.test(e.key || '')) };
         // Часы недели: «Приезжать по выходным» при занятой неделе — окно «Неделя не сходится».
         x = __elder({ cc: 'nl', tie: 'warm', job: true }); M = living(x.M); window.__gM = M;
         for (let i = 0; i < 6; i++) { const L = week276(), fr = L.free + rest276(L); s.workHours = s.job.hours28 = Math.max(1, s.workHours + fr - 1); }
@@ -253,9 +257,9 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
       ck(() => !r3b.error && r3b.helper.mode === 'servicePlayer' && Math.abs(r3b.helper.fee - r3b.helper.want) < .01 && r3b.helper.log.includes('Помощница'), '3б. «Нанять помощницу» — помощник за ваш счёт aging58 (та же цена), запись «Помощница»', r3b.helper);
       ck(() => r3b.place.mode === 'servicePlayer' && r3b.place.place && r3b.place.log.includes('Новое место'), '3б. «Найти место» (de) — тот же помощник, пометка «место с уходом», запись «Новое место»', r3b.place);
       ck(() => r3b.take.occ && r3b.take.mode === 'self' && r3b.take.hours > 0 && r3b.take.log.includes('Мама у вас'), '3б. «Взять к себе» — мама живёт у вас (familyInviteHere270), уход «сам» в неделе 276, запись «Мама у вас»', r3b.take);
-      ck(() => r3b.athome.mode === 'self' && r3b.athome.log.includes('Вы рядом'), '3б. живёте у мамы: «Взять к себе» — уход «сам», запись «Вы рядом»', r3b.athome);
+      ck(() => r3b.athome.mode === 'self' && r3b.athome.log.includes('Вы рядом') && !r3b.athome.labels.includes('Взять к себе') && !r3b.athome.labels.includes('Приезжать по выходным') && r3b.athome.labels.find(l => l === 'Найти место'), '3б. живёте у мамы: вместо «Взять к себе» и «по выходным» — «Взять уход на себя» (уход «сам», запись «Вы рядом»)', r3b.athome);
       ck(() => r3b.sibs.mode === 'relative' && r3b.sibs.helper && r3b.sibs.log.includes('Решили вместе') || !r3b.sibs.mode && /не согласован/.test(r3b.sibs.notes.join()), '3б. «Договориться с братьями и сёстрами» — договорённость с сестрой (aging58 relative) и «Решили вместе», или «План помощи пока не согласован»', r3b.sibs);
-      ck(() => r3b.money.paid > 0 && Math.abs(r3b.money.paid - r3b.money.got) < 1, '3б. «Перевести деньги» — со счёта маме, та же сумма', r3b.money);
+      ck(() => r3b.money.paid > 0 && Math.abs(r3b.money.paid - r3b.money.got) < 1 && r3b.money.ledger && r3b.money.log.includes('Перевели деньги'), '3б. «Перевести деньги» — расход payExpense23, маме та же сумма, запись «Перевели деньги»', r3b.money);
       ck(() => !r3b.gate0.mode && /Неделя не сходится/.test(r3b.gate.title || '') && r3b.gate.ok && r3b.gate.mode === 'self' && r3b.gate.wait === 0, '3б. уход при занятой неделе — через «Неделя не сходится» (gate276), запись — когда договорённость пойдёт', [r3b.gate0, r3b.gate]);
 
       // ---------- 4. Больница, последний разговор, смерть, горе, нотариус ----------
@@ -263,11 +267,33 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         const out = {};
         // Больница: натянутые с сестрой — «Не говорить»; порваны в вашем городе — «В коридоре больницы».
         let x = __elder({ cc: 'nl', tie: 'tense', sib: 'f', pAge: 70, health: 80 }); let M = living(x.M);
-        __month311(); M.parentHealth143 = { kind: 'injury', name: 'Перелом', status: 'active', due: s.clock.ticks + 4 }; __tie(M, 'tense');
+        __month311(); M.parentHealth143 = { kind: 'injury', name: 'Серьёзное падение', status: 'active', due: s.clock.ticks + 4 }; __tie(M, 'tense');
         out.fall = __month311(); out.fall2 = (__open(__q311[0] || {}), __month311());
         x = __elder({ cc: 'nl', tie: 'broken', pAge: 70, health: 80 }); M = living(x.M); __month311();
         M.parentHealth143 = { kind: 'illness', name: 'Инсульт', status: 'active', due: s.clock.ticks + 4, careUnavailableUntil: s.clock.ticks + 3 }; __tie(M, 'broken');
         out.hosp = __month311();
+        // Затяжная болезнь (срок сдвигается, events54): одно окно на болезнь; болезнь без больницы — окна нет.
+        x = __elder({ cc: 'nl', tie: 'tense', sib: 'f', pAge: 70, health: 80 }); M = living(x.M); __month311();
+        M.parentHealth143 = { kind: 'illness', name: 'Тяжёлая пневмония', status: 'active', due: s.clock.ticks + 2, careUnavailableUntil: s.clock.ticks + 2 };
+        out.chronic = [];
+        for (let i = 0; i < 10; i++) { __tie(M, 'tense'); out.chronic.push(...__month311().map(k => { const q = __q311.find(q => q.kind === k); if (q) { __open({ ...q }); __close(); } return k; })); M.parentHealth143.due = s.clock.ticks + 2; }
+        x = __elder({ cc: 'nl', tie: 'tense', sib: 'f', pAge: 70, health: 80 }); M = living(x.M); __month311();
+        M.parentHealth143 = { kind: 'illness', name: 'Деменция', status: 'active', due: s.clock.ticks + 9 }; __tie(M, 'tense');
+        out.dementia = __month311();
+        // Живёте у родителей (хозяйка — мама), папа стареет: «Взять уход на себя», а не «Взять к себе»; in — не «Старший».
+        for (const cc of ['nl', 'in']) {
+          x = __elder({ cc, age: 40, pAge: 80, health: 40, dad: true, tie: 'warm', home: 'parents', gender: 'f' });
+          M = living(x.M); const F = living(x.F); M.age = 62; M.bio27.health = 95; updateAging58(M); __tie(F, 'warm'); updateAging58(F);
+          __req(F.id); const k = __month311(); const q = __q311.find(q => q.pid === F.id);
+          const w = q ? __open({ ...q }) : null;
+          out['both_' + cc] = { k, labels: w?.labels, th13: thoughtCands311().some(c => /th-13/.test(c.key)) };
+          __close();
+        }
+        // «Взять к себе» маму из другого города: окно переезда; приехала, но живёт не у вас — без «Мама у вас».
+        x = __elder({ cc: 'nl', tie: 'warm', mcity: cities.nl[1] }); M = living(x.M);
+        __open({ type: 'el311', kind: 'el-01', pid: x.M, req: __req(x.M) }); __click('Взять к себе');
+        out.farTake = { title: $('#modal').open ? $('#modal h2')?.textContent : '', mem: M.memories.slice(-1)[0] || '' }; __close();
+        M.city18 = residenceCity(); __month311(); out.farTake.log = __logs(6); out.farTake.plan = s.elder311.take[x.M] ?? null;
         // Последний разговор: слабая мама, тёплые — «Ты хорошо вырос», натянутые — «Прости»; порваны — нет.
         for (const tie of ['warm', 'tense', 'broken']) { x = __elder({ cc: 'nl', tie, pAge: 91, health: 25 }); M = living(x.M); M.aging58.lastRequest = s.clock.ticks + 99; out['last_' + tie] = __month311(); out['dbg_' + tie] = { tie: tie311(M), frail: frail311(M) }; }
         // Смерть: порваны и без разговора — «Вы не успели», через месяц «Продолжаете разговор».
@@ -300,6 +326,9 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
       });
       ck(() => !r4.error && r4.fall.join() === 'el-03' && r4.fall2.join() === '', '4. падение (натянутые, есть сестра) — «Не говорить» один раз за эпизод', r4);
       ck(() => r4.hosp.join() === 'el-04', '4. больница, порваны — «В коридоре больницы»', r4.hosp);
+      ck(() => r4.chronic.filter(k => k === 'el-03').length === 1 && r4.dementia.join() === '', '4. затяжная болезнь — одно «Не говорить»; болезнь без больницы — окна нет', [r4.chronic, r4.dementia]);
+      ck(() => r4.both_nl?.labels?.[0] === 'Взять уход на себя' && !r4.both_nl.labels.includes('Взять к себе') && !r4.both_nl.th13 && r4.both_in?.k?.length && !r4.both_in.k.includes('el-05'), '4. живёте с обоими родителями: «Взять уход на себя», без «Взять к себе», без «Хочется, чтобы был рядом»; in — не «Старший в семье»', [r4.both_nl, r4.both_in]);
+      ck(() => /Переезд/.test(r4.farTake?.title || '') && !/забрали/.test(r4.farTake.mem) && !r4.farTake.log.includes('Мама у вас') && r4.farTake.plan == null, '4. «Взять к себе» из другого города: окно переезда; мама в вашем городе, но не у вас — без памяти и записи «Мама у вас»', r4.farTake);
       ck(() => r4.last_warm.join() === 'end-01' && r4.last_tense.join() === 'end-02' && r4.last_broken.join() === '', '4. слабая мама — последний разговор: тёплые «Ты хорошо вырос», натянутые «Прости», порваны — нет', [r4.last_warm, r4.last_tense, r4.last_broken, r4.dbg_warm, r4.dbg_tense]);
       ck(() => r4.brokenLog.includes('Вы не успели') && r4.brokenLog2.includes('Продолжаете разговор') && r4.brokenDead?.guilt, '4. смерть при порванных: «Вы не успели», через месяц — «Продолжаете разговор», вина (мысль)', [r4.brokenLog, r4.brokenLog2, r4.brokenDead]);
       ck(() => r4.talk?.choice === 'love' && /любите/.test(r4.mem || '') && r4.warmLog.includes('Номер в списке') && !r4.warmLog.includes('Вы не успели'), '4. тёплые: «Сказать, что любите» — в память мамы; после смерти — «Номер в списке»', [r4.talk, r4.mem, r4.warmLog]);
@@ -315,10 +344,14 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         __open({ type: 'old311', kind: 'el-10', personId: k.id }); __click('Попросить приехать'); out.log = __logs(3);
         const k2 = __kid(20, 55, 'm', cities.nl[2]); k2.inner.strain = 60;
         elder311Cfg.old.quietChance = 9; __month311(); out.quiet = __logs(5);
+        // Взрослая дочь живёт с вами (жилец) — «Просьбы» нет.
+        s.elder311.old = { last: -999, cnt: 0 }; s.people = s.people.filter(p => p !== k2); k.city18 = residenceCity(); out.inv = familyInviteHere270(k.id);
+        const got2 = []; for (let i = 0; i < 3; i++) got2.push(...__month311()); out.win2 = got2;
         return out;
       });
       ck(() => !r5.error && r5.win.filter(x => x === 'el-10').length === 1 && r5.log.some(t => /приехала$/.test(t)), '5. ваша старость: «Просьба» (раз в 3 года), «Попросить приехать» — «Имя приехала»', r5);
       ck(() => r5.quiet.includes('Не звонит'), '5. натянутые с взрослым сыном в другом городе — запись «Не звонит»', r5.quiet);
+      ck(() => r5.inv && !r5.win2.includes('el-10'), '5. взрослая дочь живёт с вами — «Просьбы» нет', [r5.inv, r5.win2]);
 
       // ---------- 6. Мысли 277.1 ----------
       const r6 = await ev(pg, () => {

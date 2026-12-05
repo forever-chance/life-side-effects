@@ -47,6 +47,11 @@ function freq311(){try{return typeof freq277==='function'?freq277('elder311'):1;
 function sketchOk311(){try{return typeof sketchOpen277!=='function'||sketchOpen277();}catch(e){return true;}}
 function jailed311(p){try{return !!p&&typeof custodyActive145==='function'&&!!custodyActive145(p);}catch(e){return false;}}
 function cc311(cc){return elder311Country[cc||s?.country]||elder311Country.nl;}
+// 311 по проверке: обычай семьи — по стране родителя (и культуре его происхождения), а не только по стране героя.
+function custom311(P,key){
+ if(cc311(P?.country)[key]||cc311(s.country)[key])return true;
+ return key==='elder'||key==='multi'?(P?.origins||[]).some(o=>elderOrigins311.includes(o)):false;
+}
 const cases311={
  'Мать':{R:'Мама',r:'мама',G:'мамы',D:'маме',T:'мамой',A:'маму'},
  'Отец':{R:'Папа',r:'папа',G:'папы',D:'папе',T:'папой',A:'папу'}
@@ -95,6 +100,11 @@ for(const k of ['busy298','busy300','busy303']){
 // ---------- Люди ----------
 function parents311(){return (s.people||[]).filter(p=>['Мать','Отец'].includes(p.role));}
 function sibs311(){return (s.people||[]).filter(p=>p.alive&&['Брат','Сестра'].includes(p.role)&&fin311(p.age)>=18&&!jailed311(p));}
+// Все живые братья и сёстры героя — и младшие, и под стражей, и сводные/единокровные (общий родитель по bio27).
+function allSibs311(){
+ const par=new Set(parents311().map(p=>p.id));
+ return (s.people||[]).filter(p=>p.alive&&p.id!=='player'&&!par.has(p.id)&&(/^(Брат|Сестра|Сводн)/.test(String(p.role||''))||!(p.bio27?.parents||[]).includes('player')&&(p.bio27?.parents||[]).some(id=>par.has(id))));
+}
 function local311(p){return !!p&&p.alive&&!jailed311(p)&&(typeof elderLocal58==='function'?elderLocal58(p):p.country===s.country);}
 // Отношения с родителем — уровни 303 (tie303): warm / even / tense / broken.
 function tie311(P){
@@ -111,7 +121,15 @@ function need311(P){return fin311(P?.aging58?.need);}
 function fee311(P,h){return typeof localAmount16==='function'?localAmount16(countries[P.country].cost*.004*h,P.country):countries[P.country].cost*.004*h;}
 function away311(){try{return typeof travelActive52==='function'&&travelActive52()?.status==='away'||typeof languageStayActive53==='function'&&!!languageStayActive53();}catch(e){return false;}}
 // Вы живёте у этого родителя (жильё «у родителей»).
-function atHome311(P){const h=s.housing||{};return h.mode==='parents'&&h.active!==false&&h.occupant===P?.id;}
+// 311 по проверке: как homeWith303/homeWith300 — хозяин жилья или любой родитель в вашем городе, пока вы «у родителей».
+function atHome311(P){
+ const h=s.housing||{};if(!P?.alive||h.mode!=='parents'||h.active===false)return false;
+ if(h.occupant===P.id)return true;
+ if(typeof homeWith303==='function'){try{return homeWith303(P);}catch(e){}}
+ return local311(P);
+}
+// Родитель живёт с вами: вы у него, он у вас (жилец) или переехал к вам по «Взять к себе».
+function livesWith311(P){return !!P&&(atHome311(P)||s.housing?.occupant===P.id&&s.housing.active!==false||!!P.elder311?.home&&local311(P));}
 // Взять к себе: что выйдет и почему нельзя.
 function take311(P){
  const h=s.housing||{},trust=fin311(P.inner?.trust);
@@ -139,7 +157,7 @@ function sibWhy311(P){
  return '';
 }
 // Вы старший (или единственный) из живых детей родителя.
-function eldest311(){const sb=sibs311();return {only:!sb.length,eldest:sb.every(p=>fin311(p.age)<fin311(s.age))};}
+function eldest311(){const sb=allSibs311();return {only:!sb.length,eldest:sb.every(p=>fin311(p.age)<fin311(s.age))};}
 // Кому рассказать: партнёр, иначе брат или сестра, иначе близкий друг.
 function talker311(){
  const m=typeof currentPartner==='function'?currentPartner():null;
@@ -155,7 +173,10 @@ function frail311(P){
  const risk=typeof mortalityAnnual54==='function'?mortalityAnnual54(P):0;
  return hosp||fin311(P.bio27?.health??90)<K.health||need311(P)>=K.need&&risk>=K.risk;
 }
-function hospKey311(P){const H=P?.parentHealth143;return H?.status==='active'?[H.kind,H.name,H.due].join('|'):'';}
+// Эпизод болезни или травмы — по виду и названию (срок due events54 сдвигает при затяжной болезни — это тот же эпизод).
+function hospKey311(P){const H=P?.parentHealth143;return H?.status==='active'?[H.kind,H.name].join('|'):'';}
+// Что сказать в «Не говорить»: упал(а) — только «Серьёзное падение», «в больнице» — только когда в больнице; иначе окна нет.
+function hospVar311(P,t){const H=P?.parentHealth143;if(!H||H.status!=='active')return null;if(fin311(H.careUnavailableUntil)>t)return 'ill';if(H.name==='Серьёзное падение')return 'fall';return null;}
 
 // ---------- Состояние сборки ----------
 function st311(){
@@ -183,7 +204,7 @@ function month311(){
  if(st.init==null||s.age<18){
   for(const q of (typeof generations58==='function'?generations58().requests:[])||[])st.req[q.id]??=-1;
   for(const P of parents311()){
-   if(P.alive){const k=hospKey311(P);if(k)st.hosp[P.id]=k;}
+   if(P.alive){const k=hospKey311(P);if(k)st.hosp[P.id+'|'+k]??=-1;}
    else st.dead[P.id]??={t:-999,old:true};
   }
   for(const q of parentEstates311())st.notary[q.id]??=-1;
@@ -196,13 +217,15 @@ function month311(){
   if(!P.alive){if(!st.dead[P.id])death311(st,P,t);continue;}
   if(jailed311(P))continue;
   // Падение или больница (parentHealth143): натянутые — звонок брата или сестры, порванные — коридор больницы.
-  const hk=hospKey311(P);
-  if(hk&&hk!==st.hosp[P.id]){
-   const tie=tie311(P),H=P.parentHealth143,hosp=fin311(H.careUnavailableUntil)>t;
+  // Одно окно на болезнь (вид и название): затяжная болезнь (сдвиг срока) окна не повторяет; живёте вместе — не нужно.
+  const hk=hospKey311(P),hkey=hk&&P.id+'|'+hk;
+  if(hk&&st.hosp[hkey]==null){
+   const tie=tie311(P),H=P.parentHealth143,hosp=fin311(H.careUnavailableUntil)>t,v=hospVar311(P,t);
    const sib=sibs311().sort((a,b)=>fin311(b.bond)-fin311(a.bond))[0];
-   if(tie==='broken'&&hosp&&local311(P)){if(!queued)queued=queue311('el311','el-04',t,{pid:P.id,hk});}
-   else if(tie==='tense'&&sib){if(!queued)queued=queue311('el311','el-03',t,{pid:P.id,hk,personId:sib.id,v:H.kind==='injury'?'fall':'ill'});}
-   else st.hosp[P.id]=hk;
+   if(livesWith311(P))st.hosp[hkey]=t;
+   else if(tie==='broken'&&hosp&&local311(P)){if(!queued)queued=queue311('el311','el-04',t,{pid:P.id,hk:hkey});}
+   else if(tie==='tense'&&sib&&v){if(!queued)queued=queue311('el311','el-03',t,{pid:P.id,hk:hkey,personId:sib.id,v});}
+   else st.hosp[hkey]=t;
   }
   // Свежая просьба aging58 «нужна помощь в быту» родителю — окно по отношениям: на каждую новую ступень потребности
   // (2 → 5 → 8 ч/нед.), а на той же — не чаще раза в again месяцев (просьбы aging58 приходят раз в год).
@@ -210,8 +233,8 @@ function month311(){
   if(!queued&&fresh&&!P.elder27561&&need311(P)>0){
    const z=generations58(),q=z.requests.find(r=>r.person===P.id&&r.status==='offered'&&!r.teen270&&st.req[r.id]==null&&t-fin311(r.created)<=elder311Cfg.req);
    if(q){
-    const tie=tie311(P),C=cc311(),E=eldest311();
-    const kind=tie==='broken'?null:C.elder&&(E.only||E.eldest)?'el-05':tie==='warm'?'el-01':'el-02';
+    const tie=tie311(P),E=eldest311();
+    const kind=tie==='broken'?null:custom311(P,'elder')&&(E.only||E.eldest)&&!livesWith311(P)?'el-05':tie==='warm'?'el-01':'el-02';
     if(kind)queued=queue311('el311',kind,t,{pid:P.id,req:q.id});
     else st.req[q.id]=t;
    }
@@ -224,8 +247,8 @@ function month311(){
   // Переехал(а) к вам по «Взять к себе» из другого города.
   const tk=st.take[P.id];
   if(tk!=null){
-   if(local311(P)){delete st.take[P.id];rec311('el-06',{par:P});}
-   else if(t-tk>12)delete st.take[P.id];
+   if(local311(P)&&s.housing?.occupant===P.id&&s.housing.active!==false){delete st.take[P.id];mem311(P,'take');rec311('el-06',{par:P});}
+   else if(local311(P)||t-tk>12)delete st.take[P.id];
   }
  }
  griefMonth311(st,t);
@@ -269,7 +292,7 @@ function griefMonth311(st,t){
 }
 // Сторона героя в старости (5.4): «Просьба» (окно) и «Не звонит» (запись).
 function adultKids311(){return (s.people||[]).filter(p=>p.alive&&typeof ownChild53==='function'&&ownChild53(p)&&fin311(p.age)>=18&&!jailed311(p));}
-function kidHome311(p){const r=s.parents303?.kids?.[p.id];return !!r&&r.out==null&&local311(p);}
+function kidHome311(p){const r=s.parents303?.kids?.[p.id],h=s.housing||{};return h.occupant===p.id&&h.active!==false||!!r&&r.out==null&&local311(p);}
 function oldMonth311(st,t,queued){
  const K=elder311Cfg.old;
  if(s.age<K.quiet)return;
@@ -294,7 +317,7 @@ function shown311(q){
  if(q.shown311!=null)return;
  q.shown311=t;st.cnt[q.kind]=(st.cnt[q.kind]||0)+1;
  if(q.req){st.req[q.req]=t;const P=living(q.pid);if(P)st.lvl[q.pid]={need:need311(P),t};}
- if(q.hk&&q.pid)st.hosp[q.pid]=q.hk;
+ if(q.hk)st.hosp[q.hk]=t;
  if(q.kind==='end-01'||q.kind==='end-02')st.talk[q.pid]={t,kind:q.kind,choice:null};
  if(q.kind==='end-06')st.notary[q.estate]=t;
  if(q.kind==='el-10'){st.old.last=t;st.old.cnt=(st.old.cnt||0)+1;}
@@ -305,6 +328,13 @@ function opt311(row,o,fn,extra={}){
  return {label:fill311(extra.label??l,o),hint:dis?(fill311(extra.why??'',o)||undefined):(fill311(extra.hint??h,o)||undefined),disabled:dis,fn};
 }
 // Решения ухода — прежние функции aging58. Запись — когда договорённость пошла (сразу или после «Неделя не сходится»).
+// Деньги родителю — прежним расходом payExpense23 (как другие траты на родных: «Финансы», журнал семьи), затем на его счёт.
+function sendMoney311(P,amt,key){
+ if(!(amt>0)||typeof payExpense23!=='function')return false;
+ if(!payExpense23(amt,'Деньги родителю','money311:'+P.id+':'+key))return false;
+ P.privateCash=fin311(P.privateCash)+amt/fin311((typeof fxRate86==='function'?fxRate86(P.country):1)||1);
+ return true;
+}
 function care311(P,mode,rec,helperId){
  const st=st311(),t=tick311();
  st.wait=(st.wait||[]).filter(w=>w.pid!==P.id);
@@ -315,7 +345,7 @@ function care311(P,mode,rec,helperId){
 }
 function takeDo311(P,tk,rec){
  const st=st311();
- if(tk.mode==='far'){st.take[P.id]=tick311();if(typeof familyMoveMenu61==='function')familyMoveMenu61(P.id);mem311(P,'take');return;}
+ if(tk.mode==='far'){st.take[P.id]=tick311();if(typeof familyMoveMenu61==='function')familyMoveMenu61(P.id);return;}
  mem311(P,'take');
  if(tk.mode==='athome'){care311(P,'self','el-06h');return;}
  if(tk.mode==='invite'&&typeof familyInviteHere270==='function'&&familyInviteHere270(P.id)){rec311('el-06',{par:P});care311(P,'self',null);return;}
@@ -330,17 +360,21 @@ function takeOpt311(P,row,o,R,recNo){
 }
 function helperOpt311(P,row,o,R,place){
  const fee=fee311(P,need311(P)),short=typeof expenseAvailable231==='function'&&expenseAvailable231()<fee;
- const notHere=place&&!cc311().place;
+ const notHere=place&&(!cc311(P.country).place||custom311(P,'multi')&&!cc311(s.country).place),together=place&&livesWith311(P);
  return R(row,()=>{
   if(care311(P,'servicePlayer')){
    if(place){P.elder311=Object.assign(P.elder311||{},{place:tick311()});mem311(P,'place');rec311('el-07p',{par:P});}
    else{mem311(P,'helper');rec311('el-07',{par:P});}
   }
- },{disabled:notHere||short,why:notHere?why311.place:why311.money,hint:fill311(row[1],{par:P,X:money(fee)})});
+ },{disabled:notHere||together||short,why:notHere?why311.place:together?why311.together:why311.money,hint:fill311(row[1],{par:P,X:money(fee)})});
 }
 function weekendOpt311(P,row,o,R,recFail){
  const far=!local311(P),aw=away311();
  return R(row,()=>{mem311(P,'weekend');care311(P,'self',recFail?(far?'el-08f':'el-08'):null);},{disabled:far||aw,why:far?why311.far:why311.away,hint:fill311(row[1],{par:P,X:need311(P)})});
+}
+// Живёте вместе: «Взять к себе» и «Приезжать по выходным» не нужны — одна кнопка «Взять уход на себя».
+function selfOpt311(P,o,R){
+ return R(careSelf311,()=>{mem311(P,'self');care311(P,'self','el-06h');},{disabled:away311(),why:why311.away,hint:fill311(careSelf311[1],{par:P,X:need311(P)})});
 }
 function sibsOpt311(P,row,o,R){
  const why=sibWhy311(P),q=sibHelper311(P);
@@ -361,27 +395,28 @@ function winEl311(q){
  switch(q.kind){
   case 'el-01':{
    if(!reqLive())return null;
-   const tk=take311(P);
-   opts=[takeOpt311(P,T.opts.take,o,R),helperOpt311(P,T.opts.helper,o,R,false),helperOpt311(P,T.opts.place,o,R,true),
+   const tk=take311(P),home=livesWith311(P);
+   opts=home?[selfOpt311(P,o,R),helperOpt311(P,T.opts.helper,o,R,false),helperOpt311(P,T.opts.place,o,R,true),sibsOpt311(P,T.opts.sibs,o,R)]
+    :[takeOpt311(P,T.opts.take,o,R),helperOpt311(P,T.opts.helper,o,R,false),helperOpt311(P,T.opts.place,o,R,true),
     weekendOpt311(P,T.opts.weekend,o,R,!!tk.why),sibsOpt311(P,T.opts.sibs,o,R)];
    break;}
   case 'el-02':{
    if(!reqLive())return null;
-   const near=local311(P);
-   opts=[near?weekendOpt311(P,T.opts.weekend,o,R,false)
+   const near=local311(P),home=livesWith311(P);
+   opts=[home?selfOpt311(P,o,R):near?weekendOpt311(P,T.opts.weekend,o,R,false)
      :R(T.opts.visit,()=>{mem311(P,'weekend');if(typeof visitPersonMenu62==='function')visitPersonMenu62(P.id);},{disabled:typeof visitPersonMenu62!=='function',why:why311.noTrip}),
     helperOpt311(P,T.opts.helper,o,R,false),
     R(T.opts.often,()=>{rel311(P,{affection:2,trust:1});mem311(P,'often');})];
-   if(C.multi)opts.unshift(takeOpt311(P,T.opts.take,o,R));
+   if(custom311(P,'multi')&&!home)opts.unshift(takeOpt311(P,T.opts.take,o,R));
    break;}
   case 'el-03':{
-   const sib=living(q.personId);if(!sib||!P.parentHealth143||P.parentHealth143.status!=='active')return null;
-   o.p=sib;text=T.text[q.v==='fall'?'fall':'ill'];
+   const sib=living(q.personId),v=hospVar311(P,t-1);if(!sib||!v||livesWith311(P))return null;
+   o.p=sib;text=T.text[v];
    const amt=fee311(P,Math.max(elder311Cfg.money.min,need311(P))),short=typeof expenseAvailable231==='function'&&expenseAvailable231()<amt;
    const near=local311(P);
    opts=[near?R(T.opts.go,()=>{rel311(P,{strain:-3,affection:2});rel311(sib,{trust:2});mood311(-1);mem311(P,'go');})
      :R(T.opts.visit,()=>{rel311(P,{strain:-2});rel311(sib,{trust:2});mem311(P,'go');if(typeof visitPersonMenu62==='function')visitPersonMenu62(P.id);}),
-    R(T.opts.money,()=>{const a=Math.min(amt,Math.max(0,fin311(s.cash)));if(a>0){s.cash-=a;P.privateCash=fin311(P.privateCash)+a/fin311(fxRate86(P.country)||1);}rel311(P,{trust:1});rel311(sib,{trust:1});},{disabled:short,why:why311.moneyNow,hint:money(amt)}),
+    R(T.opts.money,()=>{if(sendMoney311(P,amt,q.hk||t)){rel311(P,{trust:1});rel311(sib,{trust:1});rec311('el-03m',{par:P,X:money(amt)});}},{disabled:short,why:why311.moneyNow,hint:money(amt)}),
     R(T.opts.cant,()=>{rel311(sib,{strain:3});mood311(-1);st.cnt['cant:'+P.id]=(st.cnt['cant:'+P.id]||0)+1;})];
    break;}
   case 'el-04':{
@@ -391,7 +426,7 @@ function winEl311(q){
     R(T.opts.leave,()=>{mood311(-3);st.cnt['leave:'+P.id]=(st.cnt['leave:'+P.id]||0)+1;mem311(P,'leave');})];
    break;}
   case 'el-05':{
-   if(!reqLive())return null;
+   if(!reqLive()||livesWith311(P))return null;
    const E=eldest311();text=E.only?T.text.only:T.text.elder;
    const sw=E.only?why311.noSibs:sibWhy311(P),sq=sibHelper311(P);
    opts=[takeOpt311(P,T.opts.take,o,R),
@@ -427,9 +462,12 @@ function winEnd311(q){
  const set=(choice)=>{st.talk[P.id]={...(st.talk[P.id]||{t,kind:q.kind}),choice};};
  let opts=[];
  if(q.kind==='end-01'){
-  opts=[R(T.opts.love,()=>{set('love');rel311(P,{affection:3,strain:-3});mood311(2);mem311(P,'love');}),
-   R(T.opts.hand,()=>{set('hand');rel311(P,{affection:2});mood311(1);mem311(P,'hand');}),
-   R(T.opts.quiet,()=>{set('quiet');rel311(P,{affection:1});mem311(P,'quiet');})];
+  // 311 по проверке: держать за руку и молчать рядом — только в одном городе; далеко разговор идёт по телефону.
+  const far=!local311(P)&&!livesWith311(P);
+  opts=[R(T.opts.love,()=>{set('love');rel311(P,{affection:3,strain:-3});mood311(2);mem311(P,'love');},far?{hint:T.opts.phone[1]}:{}),
+   R(T.opts.hand,()=>{set('hand');rel311(P,{affection:2});mood311(1);mem311(P,'hand');},{disabled:far,why:why311.far}),
+   R(T.opts.quiet,()=>{set('quiet');rel311(P,{affection:1});mem311(P,'quiet');},{disabled:far,why:why311.far})];
+  if(far&&typeof visitPersonMenu62==='function')opts.push(R(T.opts.come,()=>{set('come');rel311(P,{affection:2});mem311(P,'come');visitPersonMenu62(P.id);}));
  }else if(q.kind==='end-02'){
   opts=[R(T.opts.yes,()=>{set('forgive');rel311(P,{strain:-20,affection:3});mood311(2);mem311(P,'forgive');}),
    R(T.opts.time,()=>{set('time');rel311(P,{strain:-5});mem311(P,'time');}),
@@ -497,7 +535,7 @@ function thoughtCands311(){
   if(P.alive){
    if(jailed311(P)||!(need311(P)>0||fin311(P.age)>=75))continue;
    const tie=tie311(P),need=need311(P)>0,o={par:P};
-   if(tie==='warm')add('elder311','th-13',1,()=>({text:th('th-13',o),pid:P.id,tie}),'th-13:'+P.id);
+   if(tie==='warm'&&!livesWith311(P))add('elder311','th-13',1,()=>({text:th('th-13',o),pid:P.id,tie}),'th-13:'+P.id);
    if(need&&!local311(P))add('elder311','th-17',1,()=>({text:th('th-17',o),pid:P.id}),'th-17:'+P.id);
    if(need&&tie==='even'&&sibHelper311(P))add('elder311','th-14',1,()=>({text:th('th-14',o),pid:P.id,tie}),'th-14:'+P.id);
    if(need&&tie==='tense'&&talker311())add('elder311','th-15',1,()=>({text:th('th-15',o),pid:P.id,tie}),'th-15:'+P.id);
@@ -537,7 +575,7 @@ function still311(cur){
  if(!P.alive||jailed311(P))return false;
  const tie=tie311(P),need=need311(P)>0;
  switch(cur.sub){
-  case 'th-13':return tie==='warm';
+  case 'th-13':return tie==='warm'&&!livesWith311(P);
   case 'th-14':return need&&tie==='even';
   case 'th-15':return need&&tie==='tense';
   case 'th-16':return tie==='broken';
