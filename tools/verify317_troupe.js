@@ -303,9 +303,9 @@ async function life(pg, country, gender = 'f') {
       // Управляющий: тихий месяц — ретроспектива сам.
       const m = T.open('cinema', 'manager', [['f', 30]]);
       T.month(m, 4);
-      cinemaPlan269 = () => ({ rep: [], mult: .85 });
+      cinemaPlan269 = () => ({ rep: [], mult: .85 }); businessSeason263 = () => 1;
       T.month(m, 1);
-      cinemaPlan269 = plan;
+      cinemaPlan269 = plan; businessSeason263 = season;
       out.mgr = { past: m.prog317?.past?.map(x => [x.kind, x.by, x.P, x.at]), line: managerLine277c(m), once: Math.max(0, ...m.history.slice(-3).map(h => h.once317 || 0)), cur: m.prog317?.cur, t: s.clock.ticks, hl: m.history.length };
       return out;
     });

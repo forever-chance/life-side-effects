@@ -770,7 +770,7 @@ function progAuto317(b,tick){
  const retro=retroThemes317(b)[0];
  if(retro&&tick-last('retro')>=C.mgr.retroEvery&&b.cash-progCost317(b,'retro')>=month){
   const P=progP317(b,retro);
-  if(P>1+1e-9){schedule317(b,retro,tick,mgr317(b)?'manager':'auto');st.mgr={tick,on:progLabel317(retro)};return;}
+  if(P>=(C.mgr.retroMin||1)){schedule317(b,retro,tick,mgr317(b)?'manager':'auto');st.mgr={tick,on:progLabel317(retro)};return;}
  }
  const sp=specials317(b).find(x=>x.kind==='special');
  if(sp&&tick-Math.max(last('special'),last('own'))>=C.mgr.specialEvery&&b.cash-progCost317(b,'special')>=month){

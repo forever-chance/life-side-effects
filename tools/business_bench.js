@@ -39,19 +39,14 @@ async function bench(browser, country) {
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
-  // 317: SEED=n — один и тот же поток случайных чисел и часы (det27567): сравнение «было → стало» парами, а не шумом.
-  const det = process.env.SEED ? require('./det27567.js') : null;
-  if (det) await det.install(ctx, { seed: +process.env.SEED });
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(c => { for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, country);
-  if (det) await det.beforeBirth(pg, { seed: +process.env.SEED });
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
-  if (det) await det.afterBirth(pg);
   if (!process.env.BASE && !(await pg.evaluate(() => typeof business263 !== 'undefined'))) await pg.addScriptTag({ path: path.join(ROOT, 'business263.js') });
   if (!process.env.BASE && !(await pg.evaluate(() => typeof businessSeason265 !== 'undefined'))) await pg.addScriptTag({ path: path.join(ROOT, 'business265.js') });
   if (!process.env.BASE && !(await pg.evaluate(() => typeof bzKind272 !== 'undefined')) && fs.existsSync(path.join(ROOT, 'business272.js')))
