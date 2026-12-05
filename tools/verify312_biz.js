@@ -96,7 +96,7 @@ async function life(pg, country) {
     check('кэш офлайн-версии поднят (312 и выше)', /life-offline-(31[2-9]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
     check('без lookbehind', !/\(\?<[=!]/.test(fs.readFileSync(path.join(ROOT, 'biz312.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'biz312-data.js'), 'utf8')));
     const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
-    check('director277-data.js: окно shock312 — ответ, последствие уже наступило (heavyNow277), запись «Удар по делу»', /shock312:'answer'/.test(dir) && /heavyNow277=new Set\(\[[^\]]*'shock312'/.test(dir) && /'Удар по делу'/.test(dir));
+    check('director277-data.js: окно shock312 — ответ без затишья после него (не heavyNow277), запись «Удар по делу»', /shock312:'answer'/.test(dir) && !/heavyNow277=new Set\(\[[^\]]*'shock312'/.test(dir) && /'Удар по делу'/.test(dir));
   }
   const { pg, ctx, errors } = await open(browser);
   await life(pg, 'us');
@@ -112,27 +112,30 @@ async function life(pg, country) {
   check('данные: все 25 стран, s1 > s3 > s5, уверенность В/С/Н', !D.none && !D.missing.length && !D.bad.length, D);
   check('множитель страны ln(s5)/ln(0,73): kr ≈ 3,5, cn/za ≈ 4,4, us ≈ 2,3, nl ≈ 1,6, jp ≈ 1,1', !D.none && Math.abs(D.m.kr - 3.52) < .1 && Math.abs(D.m.cn - 4.4) < .1 && Math.abs(D.m.za - 4.4) < .1 && Math.abs(D.m.us - 2.26) < .1 && Math.abs(D.m.nl - 1.63) < .1 && Math.abs(D.m.jp - 1.13) < .1, D.m);
 
-  // ---------- 1. месяц дела: сила страны и ramp ----------
+  // ---------- 1. месяц дела: события 266 по стране, первый год ----------
   const M = await ev(pg, () => {
-    if (typeof hazard312 !== 'function') return { none: true };
+    if (typeof extra266_312 !== 'function') return { none: true };
     const b = T.open(); if (!b) return { fail: 'не открылось' };
     b.cash = 1e6;
     const f0 = fate277b;
     let ramp = null, fIn = null;
     const base = businessModifier254;
-    // Внутри месяца дела: модификатор ramp312 и fate277b (им 266 множит шансы конкурента, продажи помещения, ухода).
-    businessModifier254 = function (bb, key) { if (bb === b && key === 'demand') { ramp = (bb.cases254?.modifiers || []).find(m => m.case === 'ramp312')?.demand ?? null; fIn = fate277b(); } return base.apply(this, arguments); };
+    businessModifier254 = function (bb, key) { if (bb === b && key === 'demand') { ramp = (bb.cases254?.modifiers || []).some(m => m.case === 'ramp312'); fIn = fate277b(); } return base.apply(this, arguments); };
     T.month(b, 1);
-    const r1 = ramp, left1 = (b.cases254?.modifiers || []).some(m => m.case === 'ramp312');
-    b.opened159 = s.clock.ticks - 20; ramp = null;
-    T.month(b, 1);
-    const r20 = ramp;
     businessModifier254 = base;
-    return { r1, r20, left1, fIn, H: hazard312(s.country), fateSame: fate277b === f0, f: fate277b() };
+    // Добор 266: тот же шанс × (множитель − 1), k не участвует; уход сотрудника не трогается.
+    const m = bizMult312(s.country), p = .015 * fate277b() * (m - 1), h0 = h2752, kr = biz312Country[s.country], k0 = kr.k;
+    const run = v => { b.opened159 = s.clock.ticks - 20; delete b.competitor266; s.pending = []; h2752 = () => v; try { extra266_312(b); } finally { h2752 = h0; } const q = s.pending.find(q => q.type === 'competitor266'); s.pending = []; return !!q; };
+    kr.k = 5;
+    const lo = run(p * .98), hi = run(p * 1.02);
+    kr.k = k0;
+    const minMult = Math.min(...Object.keys(biz312Country).map(bizMult312));
+    return { ramp, fIn, f: f0(), lo, hi, m, minMult };
   });
-  check('первый год: недобор спроса страны (ramp312 < 1) только на время месяца, после года — нет', !M.none && M.r1 > 0 && M.r1 < 1 && !M.left1 && M.r20 === null, M);
-  check('шансы событий 266 × сила страны: внутри месяца дела fate277b = судьба × H', !M.none && Math.abs(M.fIn - M.f * M.H) < 1e-9 && M.H !== 1, M);
-  check('после месяца fate277b прежний', !M.none && M.fateSame, M);
+  check('первый год — как до 312 (ramp 0: модификатора ramp312 нет)', !M.none && M.ramp === false, M);
+  check('события 266: добор конкурента по h2752 с шансом .015 × (bizMult − 1), k страны не участвует', !M.none && M.lo && !M.hi && M.m > 1, M);
+  check('множитель 266 по всем странам не меньше 1 (нигде не реже, чем до 312)', !M.none && M.minMult >= 1, M.minMult);
+  check('уход сотрудника и броски 266 — как были: fate277b внутри месяца прежний', !M.none && M.fIn === M.f, M);
 
   // ---------- 2. удар ----------
   const S = await ev(pg, () => {
@@ -144,24 +147,24 @@ async function life(pg, country) {
     const orig = Math.random; let n = 0; Math.random = function () { n++; return orig(); };
     try { for (let i = 0; i < 6; i++) shockMonth312(b); } finally { Math.random = orig; }
     out.rnd = n;
+    out.pmax = shockChance312(b) <= biz312Cfg.pMax;
     T.month(b, 1);
+    delete b.shock312; s.pending = [];
     const x = startShock312(b, 'street');
+    s.pending = [{ type: 'shock312', businessId: b.id, shock: x.id }];
     out.mod = (b.cases254.modifiers || []).find(m => m.case === 'shock312' && m.id === x.id)?.demand;
-    out.pend = s.pending.at(-1)?.type;
-    s.pending = [s.pending.at(-1)];
     resolvePending();
-    out.title = document.querySelector('#modal h2,#modal h3,#modal .title')?.textContent || '';
     out.buttons = T.buttons();
     out.text = T.text();
     const cash0 = b.cash, cost = answerCost312(b, x);
-    const btn = [...document.querySelectorAll('#modal button')].find(e => /Вывеска и реклама/.test(e.textContent));
-    btn?.click();
+    [...document.querySelectorAll('#modal button')].find(e => /Вывеска и реклама/.test(e.textContent))?.click();
     out.after = (b.cases254.modifiers || []).find(m => m.case === 'shock312' && m.id === x.id)?.demand;
     out.paid = Math.round(cash0 - b.cash); out.cost = Math.round(cost);
-    out.ans = x.ans; out.open = $('#modal').open; out.pend2 = s.pending.length;
+    out.ans = x.ans; out.pend2 = s.pending.length; out.remember = b.ans312;
     out.log = s.log.slice(0, 3).map(e => e.title + ' · ' + e.text);
     T.close();
     // Причина: «Главное — удар» в «Дело может закрыться».
+    s.clock.ticks += 1;
     const x2 = startShock312(b, 'district'); s.pending = [];
     x2.demand = .5; for (const m of b.cases254.modifiers) if (m.id === x2.id) m.demand = .5;
     b.final272 = { at: s.clock.ticks, until: s.clock.ticks + 3 };
@@ -171,20 +174,36 @@ async function life(pg, country) {
     out.warn = T.text();
     T.close();
     delete b.final272;
-    // Авария: ремонт — в расходах этого месяца.
-    delete b.shock312; s.pending = [];
-    const h = b.history.at(-1), c0 = h.costs;
+    // Авария: ремонт — в расходах этого месяца, не больше 2 месячных расходов × fixMax.
+    T.month(b, 1); delete b.shock312; s.pending = [];
+    const h = b.history.at(-1), c0 = h.costs, cm = costs312(b);
     const x3 = startShock312(b, 'damage'); s.pending = [];
-    out.damage = { cost: x3.cost, hist: h.costs - c0, closed: (b.cases254.modifiers || []).find(m => m.id === x3.id)?.demand };
+    out.damage = { cost: x3.cost, hist: h.costs - c0, closed: (b.cases254.modifiers || []).find(m => m.id === x3.id)?.demand, cap: cm * 2 * biz312Cfg.fixMax };
+    // Управляющий: без окна — как вы решали прошлый удар (здесь — «ответить»), иначе «ничего не делать».
+    delete b.shock312; s.pending = []; b.mode263 = 'manager'; s.clock.ticks += 30;
+    const h1 = h2752; h2752 = k => /^biz312\|/.test(k) ? 0 : h1(k);
+    try { shockMonth312(b); } finally { h2752 = h1; }
+    out.mgr = { pend: s.pending.filter(q => q.type === 'shock312').length, how: b.shock312?.mgr };
+    delete b.shock312; b.ans312 = 'no'; s.clock.ticks += 30;
+    h2752 = k => /^biz312\|/.test(k) ? 0 : h1(k);
+    try { shockMonth312(b); } finally { h2752 = h1; }
+    out.mgr2 = b.shock312?.mgr; b.mode263 = 'self';
+    // По виду дела: ферме и производству — без «улицы» и «злого отзыва», у фермы своя авария.
+    out.fits = Object.fromEntries(['farm', 'production', 'salon', 'design'].map(k => [k, Object.keys(biz312Shocks).filter(id => shockFits312(biz312Shocks[id], k))]));
+    out.farmDamage = biz312Shocks.damage.v?.farm?.title || '';
+    out.noWeek = !/неделя на звонки/.test(JSON.stringify(biz312Shocks));
     return out;
   });
-  check('удар: месяц без удара не тратит случайные числа (h2752)', !S.none && S.rnd === 0, S.rnd);
-  check('удар: последствие сразу — модификатор спроса < 1, окно в очереди', !S.none && S.mod > 0 && S.mod < 1 && S.pend === 'shock312', S);
-  check('окно удара: ответ и «Ничего не делать»', !S.none && S.buttons.some(b => /Вывеска и реклама за углом/.test(b)) && S.buttons.includes('Ничего не делать'), S.buttons);
-  check('ответ смягчает удар и списывает цену', !S.none && S.after > S.mod && S.paid === S.cost && S.cost > 0 && S.ans === 'yes', S);
-  check('ответ — запись «Удар по делу», окно закрыто', !S.none && /^Удар по делу · Проверка · улицу у входа перекопали:/.test(S.log[0] || '') && !S.pend2, S.log);
+  check('удар: месяц без удара не тратит случайные числа (h2752); шанс не больше pMax', !S.none && S.rnd === 0 && S.pmax, S.rnd);
+  check('удар: последствие сразу — модификатор спроса < 1', !S.none && S.mod > 0 && S.mod < 1, S);
+  check('окно удара: ответ и «Ничего не делать»', !S.none && (S.buttons || []).some(b => /Вывеска и реклама за углом/.test(b)) && (S.buttons || []).includes('Ничего не делать'), S.buttons);
+  check('ответ смягчает удар и списывает цену, выбор запомнен', !S.none && S.after > S.mod && S.paid === S.cost && S.cost > 0 && S.ans === 'yes' && S.remember === 'yes', S);
+  check('ответ — запись «Удар по делу», окно закрыто', !S.none && /^Удар по делу · Проверка · улицу у входа перекопали:/.test(S.log?.[0] || '') && !S.pend2, S.log);
   check('причина: «Главное — удар» в «Дело может закрыться»', !S.none && S.cause === 'shock' && /Главное — удар: вокруг стало меньше людей/.test(S.reason) && /Главное — удар/.test(S.warn), S.reason);
-  check('авария: ремонт — в расходах этого месяца, потом закрытые месяцы', !S.none && S.damage.cost > 0 && S.damage.hist === S.damage.cost && S.damage.closed < .5, S.damage);
+  check('авария: ремонт — в расходах этого месяца, не больше 2 месячных расходов × fixMax, потом закрытые месяцы', !S.none && S.damage.cost > 0 && S.damage.hist === S.damage.cost && S.damage.cost <= S.damage.cap + 1 && S.damage.closed < .5, S.damage);
+  check('управляющий: удар без окна — как прошлый ваш выбор («ответить»), иначе «ничего не делать»', !S.none && S.mgr.pend === 0 && S.mgr.how === 'yes' && S.mgr2 === 'no', [S.mgr, S.mgr2]);
+  check('удары по виду дела: ферме и производству — без улицы и отзыва, дизайну — без улицы; у фермы своя авария', !S.none && !S.fits.farm.includes('street') && !S.fits.farm.includes('review') && !S.fits.production.includes('street') && S.fits.salon.includes('street') && !S.fits.design.includes('street') && S.fits.farm.includes('client') && /Буря/.test(S.farmDamage), S.fits);
+  check('тексты удара без «недели на звонки»', !S.none && S.noWeek);
 
   // ---------- 3. закрытие по сроку: долг, причина, история работ, перерыв, настроение, прогноз ----------
   const C = await ev(pg, () => {
@@ -196,10 +215,15 @@ async function life(pg, country) {
     const months = s.clock.ticks + 1 - b.opened159;
     const gapBefore = gapMonths299();
     s.cash = 5e4 / fxRate86(s.country) * fxRate86('us'); s.mood = 70;
-    b.cash = -12345; b.final272 = { at: s.clock.ticks - 3, until: s.clock.ticks + 1 };
+    b.cash = -12345; b.final272 = { at: s.clock.ticks - 3, until: s.clock.ticks + 2 };
+    // Прогноз до закрытия: срок известен — платёж будущей рассрочки с месяца после срока.
+    const F0 = forecast27514(5).map(r => r.out);
+    const L3 = at27514(3, lines27514).out.some(l => l.label === 'Долг дела (если закроется)'), L2 = at27514(2, lines27514).out.some(l => l.label === 'Долг дела (если закроется)'), L1 = at27514(1, lines27514).out.some(l => /Долг дела/.test(l.label));
+    b.final272.until = s.clock.ticks + 1;
+    x.search = false; delete x.searchView78; delete x.searchTouched305;
     const m0 = s.mood;
     T.month(b, 1);
-    const out = { status: b.status, mood1: m0 - s.mood, gapBefore, months };
+    const out = { status: b.status, mood1: m0 - s.mood, gapBefore, months, fc: { L1, L2, L3 }, search: !!x.search };
     const d = s.debts.find(d => d.billKind32 === 'business312');
     out.debt = d && { bal: d.balance, monthly: Math.round(d.repayment35.monthly), plan: d.repayment35.status, next: d.repayment35.next - s.clock.ticks, name: debtName27514(d) };
     out.list = debts27514().map(q => q.name);
@@ -229,6 +253,8 @@ async function life(pg, country) {
   check('поиск 299: перерыв от закрытия, а не от прошлой работы', !C.none && C.gapBefore === 0 && C.gap === 0, C);
   check('настроение: −4 в месяц закрытия, потом −3, −3', !C.none && C.mood1 === 4 && C.moodLeft[0] === 1 && C.moodLeft[1] === 0, C);
   check('пособие 283: закрытое дело — не причина ухода (последняя запись — прежняя работа)', !C.none && C.loss === 'quit', C.loss);
+  check('прогноз до закрытия по сроку: «Долг дела (если закроется)» с месяца после срока, не раньше', !C.none && C.fc.L3 && !C.fc.L2 && !C.fc.L1, C.fc);
+  check('закрытие по сроку без работы — фоновый поиск работы включается сам (305)', !C.none && C.search, C.search);
   check('итоги 309: закрытое дело не считается местом работы', !C.none && C.fin, C.fin);
   check('прогноз на полгода = факт после закрытия (разница ' + (C.diffs || []).join(', ') + ')', !C.none && C.diffs.every(d => Math.abs(d) <= 2), C);
   check('прогноз не тратит случайные числа', !C.none && C.rnd === 0, C.rnd);
@@ -253,11 +279,48 @@ async function life(pg, country) {
     const m2 = s.mood;
     bzSell272(b2.id);
     out.sold = { status: b2.status, debt: s.debts.filter(d => d.billKind32 === 'business312').length, how: b2.close312?.how, mood: m2 - s.mood };
+    // Продажа под угрозой, цена меньше долга: остаток — ваш счёт, настроение −2 (меньше, чем при закрытии).
+    s.enterprise152 = null; s.otherEnterprises168 = []; s.debts = []; s.biz312 = { mood: [] };
+    const b3 = T.open(); T.month(b3, 6); s.pending = [];
+    const price = bzSalePrice272(b3); b3.cash = -Math.round(price + 7000); b3.final272 = { at: s.clock.ticks, until: s.clock.ticks + 2 };
+    bzWarnMenu272(b3);
+    out.sellHint = [...document.querySelectorAll('#modal button')].find(e => /Продать дело/.test(e.textContent))?.textContent || '';
+    [...document.querySelectorAll('#modal button')].find(e => /Продать дело/.test(e.textContent))?.click();
+    out.sellText = T.text();
+    const m3 = s.mood;
+    [...document.querySelectorAll('#modal button')].find(e => /^Продать$/.test(e.textContent.trim()))?.click(); T.close();
+    out.short = { status: b3.status, debt: s.debts.find(d => d.billKind32 === 'business312')?.balance, mood: m3 - s.mood, rec: s.log.find(e => e.title === 'Своё дело продано')?.text || '' };
+    // Совладелец 40%: ваша доля долга — 60%. «Закрыть дело…» карточки 152 — текст о долге.
+    s.enterprise152 = null; s.otherEnterprises168 = []; s.debts = []; s.biz312 = { mood: [] };
+    const b4 = T.open(); T.month(b4, 6); s.pending = [];
+    const pp = { id: 'v312-co', name: 'Ира', role: 'Знакомый', alive: true, age: 35, gender: 'f', country: b4.country, city18: b4.city, privateCash: 1e6, bond: 40, memories: [], trait: ['', ''], inner: { trust: 50, affection: 50, strain: 0, desire: 0 } };
+    s.people.push(pp); b4.partner158 = { id: pp.id, share: .4 };
+    b4.cash = -10000;
+    show('Закрыть дело?', b4.title + ' прекратит работу. Остаток счёта будет распределён по долям.', [{ label: 'Назад', fn: () => {} }]);
+    out.text152 = T.text(); T.close();
+    const pc0 = pp.privateCash;
+    selectEnterprise168(b4.id); closeEnterprise152(b4.id); T.close();
+    out.co = { debt: s.debts.find(d => d.billKind32 === 'business312')?.balance, partnerPaid: Math.round(pc0 - pp.privateCash) };
+    // Потеря работы в тот же месяц остаётся последней записью (305 смотрит на неё); два закрытия в месяц — настроение одно.
+    s.enterprise152 = null; s.otherEnterprises168 = []; s.debts = []; s.biz312 = { mood: [] };
+    const b5 = T.open(); T.month(b5, 3); s.pending = [];
+    const E = path16().experience.employment; E.push({ title: 'Курьер', end: s.clock.ticks, type: 'redundancy' });
+    b5.loss272 = { at: s.clock.ticks }; selectEnterprise168(b5.id); closeEnterprise152(b5.id); T.close();
+    out.order = [E.at(-2)?.type, E.at(-1)?.type];
+    const b6 = T.open(); T.month(b6, 0); s.pending = []; b6.loss272 = { at: s.clock.ticks };
+    const m6 = s.mood; selectEnterprise168(b6.id); closeEnterprise152(b6.id); T.close();
+    out.twice = { extra: m6 - s.mood, entries: s.biz312.mood.length };
     return out;
   });
-  check('«Закрыть дело?»: долг не закрывается вместе с делом', !V.none && !/долг закроется вместе с делом/.test(V.confirm) && /долг останется за вами/.test(V.confirm), V.confirm);
+  check('«Закрыть дело?»: долг не закрывается вместе с делом — «станет вашим: рассрочка на 24 месяца»', !V.none && !/долг закроется вместе с делом/.test(V.confirm) && /Долг дела .* станет вашим: рассрочка на 24 месяца/.test(V.confirm), V.confirm);
   check('закрыть самому в минусе: долг — ваш счёт, настроение −4, след self', !V.none && V.status === 'closed' && V.debt === 5000 && V.how === 'self' && V.mood === 4 && /Долг остаётся за вами/.test(V.rec), V);
   check('продажа: без долга и без настроения, след sold', !V.none && V.sold.status === 'closed' && V.sold.debt === 0 && V.sold.how === 'sold' && V.sold.mood === 0, V.sold);
+  check('продажа, цена меньше долга: в окне — «Цена не покрывает долг», остаток — ваш счёт, запись о нём', !V.none && /долг сверх цены останется за вами/.test(V.sellHint) && /Цена не покрывает долг/.test(V.sellText) && V.short.status === 'closed' && V.short.debt === 7000 && /Цена не покрыла долг/.test(V.short.rec), V.short);
+  check('продажа под угрозой закрытия — настроение −2 сразу (меньше, чем при закрытии)', !V.none && V.short.mood === 2, V.short);
+  check('«Закрыть дело…» (карточка 152): «Долг дела … станет вашим», доля совладельца', !V.none && /станет вашей: рассрочка на 24 месяца/.test(V.text152), V.text152);
+  check('совладелец 40%: ваш счёт — 60% долга, его доля — из его денег', !V.none && V.co.debt === 6000 && V.co.partnerPaid > 0, V.co);
+  check('потеря работы в тот же месяц — последняя запись истории работ (закрытое дело перед ней)', !V.none && V.order[0] === 'closedBiz' && V.order[1] === 'redundancy', V.order);
+  check('два закрытия в один месяц — настроение один раз', !V.none && V.twice.extra === 0 && V.twice.entries === 1, V.twice);
 
   // ---------- 5. отрисовка не пишет, 24 месяца без NaN ----------
   const R = await ev(pg, () => {
