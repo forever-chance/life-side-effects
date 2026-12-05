@@ -106,6 +106,8 @@ run verify2738_pets env INF=off node tools/verify2738_pets.js
 # (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
 run verify27574_saves.inf node tools/verify27574_saves.js
 run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
+# 273.10: окна близких, детей и быта — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27310_windows.inf node tools/verify27310_windows.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

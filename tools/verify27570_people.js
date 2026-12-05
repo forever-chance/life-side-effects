@@ -95,7 +95,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27570.js');
-      check(i > order.indexOf('troupe317.js') && i > order.indexOf('romance316.js') && order.indexOf('troupe317.js') > 0 && order.slice(i + 1, order.indexOf('forks306.js')).every(f => /^fixes27574(-data)?\.js$/.test(f)) /* 275.74: между ними — только fixes27574*.js */, '0. fixes27570.js — после troupe317.js и romance316.js, перед forks306.js (между ними — только fixes27574*.js)', order.slice(-6));
+      check(i > order.indexOf('troupe317.js') && i > order.indexOf('romance316.js') && order.indexOf('troupe317.js') > 0 && order.slice(i + 1, order.indexOf('forks306.js')).every(f => /^(fixes27574|fixes27310)(-data)?\.js$/.test(f)) /* 275.74: между ними — только fixes27574*.js (и 273.10 — fixes27310*.js) */, '0. fixes27570.js — после troupe317.js и romance316.js, перед forks306.js (между ними — только fixes27574*.js)', order.slice(-6));
       check(/fixes27570\.js\?v=275\.70/.test(INDEX_RAW), '0. index.html: ?v=275.70');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27570.js') && !/\s/.test(assets), '0. offline-assets.json: файл есть, одна строка');
