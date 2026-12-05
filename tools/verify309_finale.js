@@ -57,6 +57,7 @@ async function helpers(pg, seed) {
     window.__kid = (other, age, gender) => { const k = __p('Ребенок', age, gender); try { familyState27(); } catch (e) {} k.bio27 = k.bio27 || {}; k.bio27.parents = ['player', other].filter(Boolean); k.bio27.born = s.clock.ticks - age * 12; return k; };
     window.__fork = (kind, o) => { const F = s.forks306 || (s.forks306 = { v: 1, list: [], seq: 0, snap: null }); const r = { i: ++F.seq, k: kind + '|' + F.seq, t: o.t, a: s.age - Math.round((s.clock.ticks - o.t) / 12), y: s.year - Math.round((s.clock.ticks - o.t) / 12), kind, by: o.by || 'player', w: o.w || 3, ...o }; F.list.push(r); return r; };
     window.__die = (cause = 'старость') => { s.deathCause2758 = cause; s.dead = true; s.ending = 'Жизнь закончилась раньше, чем закончились все планы.'; log('Последняя запись', s.ending, 'Конец', true); try { estateObserve58(); } catch (e) {} save(); if (typeof flushSave264 === 'function') flushSave264(); setTab('story'); };
+    window.__fd = () => (typeof finaleData309 === 'function' ? finaleData309(s) : null);
     window.__text = () => (typeof finaleText309 === 'function' ? finaleText309() : '');
     window.__bad = t => /undefined|NaN|null|\{[A-Z0-9]+\}|\[[^\]]*\|[^\]]*\]|<[^<>]*\|[^<>]*>|Infinity|\[object/.test(t);
     window.__opt = re => { const b = [...document.querySelectorAll('#modal button')].find(b => new RegExp(re).test(((typeof optLabel273 === 'function' && optLabel273(b)) || b.textContent).trim()) && !b.disabled); if (b) b.click(); return !!b; };
@@ -103,7 +104,7 @@ async function helpers(pg, seed) {
     X.residenceHistory.push({ country: 'ru', city: other, from: at(35), basis: 'Переезд' });
     __die();
     const sec = document.querySelector('#app .finale309');
-    return { t: __text(), sec: !!sec, w: document.documentElement.scrollWidth, d: finaleData309(s) };
+    return { t: __text(), sec: !!sec, w: document.documentElement.scrollWidth, d: __fd() };
   });
   texts.push(a.t);
   check(a.sec, 'после смерти: блок итогов в «Завершённой жизни»');
@@ -123,10 +124,10 @@ async function helpers(pg, seed) {
 
   // 2. Отрисовка не пишет в s и не тратит случайные числа.
   const b = await pg.evaluate(() => {
-    finaleMemo309 = null;
+    try { finaleMemo309 = null; } catch (e) {}
     const j0 = JSON.stringify(s);
     let n = 0; const R = Math.random; Math.random = function () { n++; return R.apply(this, arguments); };
-    try { render(); render(); finaleData309(s); finaleText309(s); } finally { Math.random = R; }
+    try { render(); render(); __fd(); __text(); } finally { Math.random = R; }
     return { same: JSON.stringify(s) === j0, n };
   });
   check(b.same, 'отрисовка и сборка финала не пишут в s');
@@ -153,7 +154,7 @@ async function helpers(pg, seed) {
     const T = s.clock.ticks, city = residenceCity();
     __fork('job', { t: T - 100, pick: { t: 'Программист', e: 'Студия «Сакура»', sal: 5000000, cc: 'jp', city, p: 'programmer' }, alt: [{ stay: 1, t: 'Продавец', e: 'Магазин', sal: 3000000, p: 'cashier' }], ctx: { cc: 'jp', city } });
     __die('несчастный случай');
-    return { t: __text(), sec: !!document.querySelector('#app .finale309'), d: finaleData309(s), bad: __bad(__text()), w: document.documentElement.scrollWidth };
+    return { t: __text(), sec: !!document.querySelector('#app .finale309'), d: __fd(), bad: __bad(__text()), w: document.documentElement.scrollWidth };
   });
   texts.push(d.t);
   check(d.sec && d.d && !d.bad, 'ранняя смерть (Япония, 34): финал без пустых мест', d.t.slice(0, 300));
@@ -167,7 +168,7 @@ async function helpers(pg, seed) {
     X.residenceHistory.push({ country: 'de', city: 'Берлин', from: T - 600, basis: 'Переезд' }, { country: 'pl', city: 'Варшава', from: T - 400, basis: 'Переезд' }, { country: 'es', city, from: T - 200, basis: 'Переезд' });
     for (let i = 0; i < 3; i++) s.pets.push({ id: 'pet309-' + i, kind: 'cat', name: 'Мурка' + i, source38: 'street', alive: false, months: 100, household183: { owner: 'player', keeper: 'player' } });
     __die();
-    return { t: __text(), d: finaleData309(s), bad: __bad(__text()) };
+    return { t: __text(), d: __fd(), bad: __bad(__text()) };
   });
   texts.push(e.t);
   const ek = e.d ? e.d.facts.map(f => f.k) : [];
@@ -187,7 +188,7 @@ async function helpers(pg, seed) {
     save(); if (typeof flushSave264 === 'function') flushSave264();
     const id = s.saveId;
     loadCharacter(id); __close(); setTab('story');
-    return { t: __text(), sec: !!document.querySelector('#app .finale309'), d: finaleData309(s), bad: __bad(__text()), reb: s.forks306?.rebuilt306 };
+    return { t: __text(), sec: !!document.querySelector('#app .finale309'), d: __fd(), bad: __bad(__text()), reb: s.forks306?.rebuilt306 };
   });
   texts.push(f.t);
   check(f.sec && f.d && !f.bad && f.d.facts.some(x => x.k === 'tenure'), 'старое сохранение без журнала: финал по восстановленному, «30 лет на одной работе»', f.t.slice(0, 300));
@@ -224,8 +225,8 @@ async function helpers(pg, seed) {
     const w = document.documentElement.scrollWidth;
     __close();
     // Прежняя жизнь из «Персонажей»: судьба продолжателя — из сохранения продолжения (он там герой).
-    finaleOpen309(oldId);
-    const dd = finaleData309(s);
+    if (typeof finaleOpen309 === 'function') finaleOpen309(oldId);
+    const dd = __fd();
     return { ok, btn: !!btn, sec, mt: mt.slice(0, 400), w, oldNow: s.saveId === oldId, cont: dd && dd.continued, kidLine: dd && dd.people.find(p => p.name === kidName)?.text, t: __text() };
   });
   texts.push(h.t);
