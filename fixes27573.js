@@ -29,20 +29,23 @@ function fill73(t,o){return String(t||'').replace(/\{([A-Z])\}/g,(m,k)=>o[k]!=nu
 function newLogs73(L0){const L=s?.log||[];const i=L0?L.indexOf(L0):-1;return L.slice(0,i<0?Math.min(4,L.length):i);}
 
 // ---------- 1. Предоплата при отмене ----------
+// Оплата привязывается только к своему делу: то же назначение платежа (prepaid27573[вид].pay) и дело создано сразу
+// после этой оплаты (до любой следующей); чужая сумма делу не достаётся никогда.
 let pay27573=null;
+function payFits27573(rec,kind){const P=prepaid27573[kind];return !!(P&&rec&&Array.isArray(P.pay)&&P.pay.includes(rec.purpose));}
 function adopt27573(rec){
  if(!rec||pay27573!==rec)return;
  pay27573=null;
  try{
   if(rec.s!==s||!s?.clock||rec.tick!==s.clock.ticks)return;
-  const fresh=s.clock.tasks.filter(t=>t&&!rec.ids.has(t.id)&&prepaid27573[t.kind]&&!t.paid27573);
-  if(fresh.length===1)fresh[0].paid27573={p:rec.parts,cc:rec.cc,t:rec.tick};
+  const fresh=s.clock.tasks.filter(t=>t&&!rec.ids.has(t.id)&&!t.paid27573&&payFits27573(rec,t.kind));
+  if(fresh.length===1)fresh[0].paid27573={p:rec.parts,cc:rec.cc,t:rec.tick,...(rec.led?{led:rec.led}:{})};
  }catch(e){console.error(e);}
 }
-function notePay27573(parts){
+function notePay27573(parts,purpose,led){
  if(!s?.clock||!Array.isArray(s.clock.tasks)||!parts?.length)return;
  if(pay27573)adopt27573(pay27573);
- const rec={s,parts:parts.map(a=>({payer:a.payer,amount:fin73(a.amount)})).filter(a=>a.amount>0),cc:s.country,tick:s.clock.ticks,ids:new Set(s.clock.tasks.map(t=>t?.id))};
+ const rec={s,purpose:String(purpose??''),led:led||null,parts:parts.map(a=>({payer:a.payer,amount:fin73(a.amount)})).filter(a=>a.amount>0),cc:s.country,tick:s.clock.ticks,ids:new Set(s.clock.tasks.map(t=>t?.id))};
  if(!rec.parts.length)return;
  pay27573=rec;
  Promise.resolve().then(()=>adopt27573(rec));
@@ -50,16 +53,16 @@ function notePay27573(parts){
 if(B27573.spend231)spend231=function(amount,purpose,key=null,...rest){
  const adult=!!s&&s.age>=18;
  const out=B27573.spend231.call(this,amount,purpose,key,...rest);
- try{if(out&&adult&&Number.isFinite(amount)&&amount>0)notePay27573([{payer:'player',amount}]);}catch(e){console.error(e);}
+ try{if(out&&adult&&Number.isFinite(amount)&&amount>0)notePay27573([{payer:'player',amount}],purpose);}catch(e){console.error(e);}
  return out;
 };
 if(B27573.payExpense23)payExpense23=function(amount,purpose,key,...rest){
- let led=null,last=null;
- try{led=s?.family17?.ledger;last=Array.isArray(led)?led[led.length-1]:null;}catch(e){led=null;}
+ let last=null;
+ try{const led=s?.family17?.ledger;last=Array.isArray(led)?led[led.length-1]:null;}catch(e){last=null;}
  const out=B27573.payExpense23.call(this,amount,purpose,key,...rest);
  try{
   const L=s?.family17?.ledger,e=Array.isArray(L)?L[L.length-1]:null;
-  if(out&&e&&e!==last&&e.key==='expense23:'+key)notePay27573(e.parts);
+  if(out&&e&&e!==last&&e.key==='expense23:'+key)notePay27573(e.parts,purpose,e.key);
  }catch(e){console.error(e);}
  return out;
 };
@@ -67,11 +70,12 @@ if(B27573.task16)task16=function(kind,...rest){
  const t=B27573.task16.call(this,kind,...rest);
  try{
   const rec=pay27573;
-  if(t&&rec&&rec.s===s&&rec.tick===s.clock.ticks&&!rec.ids.has(t.id)&&prepaid27573[kind]&&!t.paid27573){t.paid27573={p:rec.parts,cc:rec.cc,t:rec.tick};pay27573=null;}
+  if(t&&rec&&rec.s===s&&rec.tick===s.clock.ticks&&!rec.ids.has(t.id)&&!t.paid27573&&payFits27573(rec,kind)){t.paid27573={p:rec.parts,cc:rec.cc,t:rec.tick,...(rec.led?{led:rec.led}:{})};pay27573=null;}
  }catch(e){console.error(e);}
  return t;
 };
-// Что известно об оплате дела: сколько (в нынешней валюте), кто платил, вернут ли при отмене сейчас.
+// Что известно об оплате дела: сколько (в нынешней валюте), кто платил, вернут ли при отмене сейчас. Без оплаты (дело
+// бесплатное или записано до 275.73) — null: ни подтверждения, ни строки о деньгах.
 function prepayInfo27573(t){
  const P=t&&prepaid27573[t.kind];if(!P)return null;
  let parts=t.paid27573?.p||null,cc=t.paid27573?.cc||null;
@@ -79,26 +83,43 @@ function prepayInfo27573(t){
   const v=Number(String(P.amt).split('.').reduce((o,k)=>o?.[k],t));
   if(Number.isFinite(v)&&v>0){parts=[{payer:'player',amount:v}];cc=t.country195||t.event197?.country||(typeof t.country==='string'?t.country:null)||s.country;}
  }
- const planned=t.state==='planned'&&!(t.progress>0)&&t.startedAtTick==null;
- const sum=parts?parts.reduce((n,a)=>n+fin73(a.amount)*fx73(cc,s.country),0):null;
- return {P,parts,cc,sum,planned,back:!!P.back&&planned&&!!parts&&sum>0,parents:!!parts?.some(a=>a.payer!=='player')};
+ const sum=parts?parts.reduce((n,a)=>n+fin73(a.amount)*fx73(cc,s.country),0):0;
+ if(!(sum>0))return null;
+ // до начала: «Запланировано» или поставлено на паузу, не начавшись
+ const planned=(t.state==='planned'||t.state==='paused')&&!(t.progress>0)&&t.startedAtTick==null;
+ return {P,parts,cc,sum,planned,back:!!P.back&&planned};
+}
+// Кому вернут: «вам» (платили вы или платил умерший), «тому, кто платил: мама — Имя» — роль по древу (kinLabel2757).
+function backTo27573(info){
+ let me=false;const who=[];
+ for(const a of info.parts||[]){
+  const p=a.payer!=='player'&&typeof living==='function'?living(a.payer):null;
+  if(!p){me=true;continue;}
+  let r='';try{r=typeof kinLabel2757==='function'?kinLabel2757(p):(p.role||'');}catch(e){r=p.role||'';}
+  const w=(r?String(r).charAt(0).toLowerCase()+String(r).slice(1)+' — ':'')+p.name;
+  if(!who.includes(w))who.push(w);
+ }
+ const T=prepaid27573T;
+ return (me?T.toYou:'')+(me&&who.length?T.and:'')+(who.length?fill73(who.length>1?T.toThem:T.toOne,{N:who.join(', ')}):'');
 }
 function refund27573(info){
- let toParents=false;
  for(const a of info.parts||[]){
   const amt=fin73(a.amount);if(!(amt>0))continue;
   const p=a.payer!=='player'&&typeof living==='function'?living(a.payer):null;
-  if(p){p.privateCash=fin73(p.privateCash)+amt*fx73(info.cc,p.country);toParents=true;}
+  if(p)p.privateCash=fin73(p.privateCash)+amt*fx73(info.cc,p.country);
   else s.cash=fin73(s.cash)+amt*fx73(info.cc,s.country);
  }
- return toParents;
 }
-// Возвращённая заявка не считается попыткой: срок повтора и номер попытки — как до неё.
+// Возвращённая заявка не считается попыткой: срок повтора и номер попытки — как до неё; запись в журнале семьи
+// (payExpense23) уходит — иначе повторная оплата с тем же ключом в этом месяце не списалась бы, а «Деньги семьи» и
+// итоги 309 видели бы возвращённый расход.
 function undo27573(t){
  try{
   const x=path16();
   if(t.kind==='pathLicense'&&x.retry)delete x.retry['license-'+t.profession+'-'+t.country];
   if((t.kind==='recog310'||t.kind==='reg310')&&x.recogTry310&&t.key310!=null&&x.recogTry310[t.key310]>0)x.recogTry310[t.key310]--;
+  const k=t.paid27573?.led,f=s.family17;
+  if(k&&f&&Array.isArray(f.ledger))f.ledger=f.ledger.filter(e=>e?.key!==k);
  }catch(e){console.error(e);}
 }
 function why73(info){return info.P.why||'';}
@@ -110,13 +131,12 @@ if(B27573.cancelTask)cancelTask=function(id,...rest){
  try{
   if(!info||!s||!info.planned)return out;
   if(s.clock.tasks.includes(t)&&t.state!=='cancelled')return out; // не отменилось
-  const T=prepaid27573T,M=info.sum!=null?money(info.sum):'';let add='';
+  const T=prepaid27573T,M=money(info.sum);let add;
   if(info.back){
-   const par=refund27573(info);undo27573(t);
+   const W=backTo27573(info);refund27573(info);undo27573(t);
    t.refund27573=info.sum;
-   add=fill73(T.logBack,{M,W:par?T.toParents:''});
-  }else if(info.parts&&info.sum>0)add=fill73(T.logKeep,{M,Y:why73(info)||'так устроена оплата'});
-  else add=fill73(T.logKeepUnknown,{Y:why73(info)?': '+why73(info):''});
+   add=fill73(T.logBack,{M,W});
+  }else add=fill73(T.logKeep,{M,Y:why73(info)});
   const e=newLogs73(L0).find(e=>e&&typeof e.text==='string'&&e.text.indexOf(t.label)===0);
   if(e)e.text+=add;
   if(typeof save==='function')save();
@@ -128,12 +148,9 @@ if(B27573.cancelTask)cancelTask=function(id,...rest){
 function cancelAsk27573(id){
  const t=s?.clock?.tasks?.find(q=>q.id===id),info=t?prepayInfo27573(t):null;
  if(!info||!info.planned)return cancelTask(id);
- const T=prepaid27573T,M=info.sum!=null?money(info.sum):'',Y=why73(info);
- let text,yes;
- if(info.back){text=fill73(T.back,{M,W:info.parents?T.toParents:''});yes=fill73(T.yesBack,{M});}
- else if(info.P.back){text=T.backUnknown;yes=T.yes;}
- else if(info.parts&&info.sum>0){text=fill73(T.keep,{M,Y:Y||'так устроена оплата'});yes=T.yes;}
- else{text=fill73(T.keepUnknown,{Y:Y?': '+Y:''});yes=T.yes;}
+ const T=prepaid27573T,M=money(info.sum);
+ const text=info.back?fill73(T.back,{M,W:backTo27573(info)}):fill73(T.keep,{M,Y:why73(info)});
+ const yes=info.back?fill73(T.yesBack,{M}):T.yes;
  show(fill73(T.title,{L:t.label}),text,[{label:yes,fn:()=>cancelTask(id)},{label:T.no,fn:()=>{}}]);
 }
 if(B27573.taskList05)taskList05=function(...args){
@@ -175,7 +192,10 @@ if(B27573.familyMoveMenu61)familyMoveMenu61=function(...args){
 };
 
 // ---------- 2. Конец хода месяца: числа без NaN ----------
-const finWarn27573=new Set();
+const finWarn27573=new Map(); // жизнь (saveId) → пути, о которых уже предупредили (память страницы)
+function finWarned27573(){const k=s?.saveId||'';let w=finWarn27573.get(k);if(!w){w=new Set();finWarn27573.set(k,w);}return w;}
+// Под тестами и прогонщиком (navigator.webdriver) — счётчик починок: tools/harness.js считает их ошибкой «не число».
+function finCount27573(path){try{if(navigator.webdriver){const c=window.__nan27573??={n:0,paths:[]};c.n++;c.paths.push(path);if(c.paths.length>200)c.paths.splice(0,c.paths.length-200);}}catch(e){}}
 const finLast27573={s:null,cash:null,pc:new Map(),sal:null};
 const finSkip27573=new Set(['log','eventAudit05','taskArchive05']);
 const finMoney27573=/cash|salary|balance|amount|(^p|P)ay|(^f|F)ee|cost|price|budget|debt|wage|income|(^r|R)ent|(^s|S)um|total|money|saving|deposit|wallet|capital|revenue|profit|(^t|T)ax|(^b|B)ill|pension|benefit/;
@@ -184,8 +204,9 @@ function finCheck27573(){
  const L=finLast27573;let n=0;
  if(L.s!==s){L.s=s;L.cash=null;L.pc=new Map();L.sal=null;}
  const fix=(obj,key,path,v)=>{
-  obj[key]=v;n++;
-  if(!finWarn27573.has(path)){finWarn27573.add(path);try{console.warn('275.73: '+path+' — не число, исправлено на '+v);}catch(e){}}
+  obj[key]=v;n++;finCount27573(path);
+  const W=finWarned27573();
+  if(!W.has(path)){W.add(path);try{console.warn('275.73: '+path+' — не число, исправлено на '+v);}catch(e){}}
  };
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  if(!Number.isFinite(s.cash))fix(s,'cash','s.cash',L.cash!=null?L.cash:0);
@@ -251,6 +272,25 @@ if(B27573.offerOccasion54)offerOccasion54=function(...args){
  }catch(e){console.error(e);}
  return q;
 };
+// Прощание (fixes27523) зовёт прежний offerOccasion54 мимо обёртки выше — то же правило после него.
+if(typeof createFuneral27523==='function'){
+ const b=createFuneral27523;
+ createFuneral27523=function(...args){
+  const L0=s?.log?.[0];
+  const q=b.apply(this,args);
+  try{if(q&&typeof q==='object'){const fee=q.fee;if(teenFree27573(q)){const old='Ваша часть: '+money(fee)+'.';for(const e of newLogs73(L0))if(e&&typeof e.text==='string'&&e.text.includes(old))e.text=e.text.replace(old,occasion27573T.paidLog);}}}catch(e){console.error(e);}
+  return q;
+ };
+}
+// «Ожидают ответа»: подростку — «Приглашающий угощает» (при ответе так и будет), а не «Своя часть».
+if(typeof decisionItems24==='function'){
+ const b=decisionItems24;
+ decisionItems24=function(...args){
+  const out=b.apply(this,args);
+  try{if(Array.isArray(out)&&s&&s.age<18)for(const it of out)if(it?.ref?.kind==='occasion54'&&it.note==='Своя часть'&&teen27573(it.q||events54().invitations.find(q=>q.id===it.ref.id)))it.note=occasion27573T.paid.replace(/\.$/,'');}catch(e){console.error(e);}
+  return out;
+ };
+}
 // Приглашение, пришедшее подростку до 275.73: на экране — «угощает» (только на время показа), при ответе — так и есть.
 function asTeen27573(fn,self,args){
  const qs=[];
@@ -304,6 +344,11 @@ if(B27573.careerIncident18)careerIncident18=function(...args){
  }catch(e){force27573=null;console.error(e);}
  return B27573.careerIncident18.apply(this,args);
 };
+// Пока сокращение отложено, руководитель не предлагает ни повышения, ни прибавки.
+if(typeof careerOffer18==='function'){
+ const b=careerOffer18;
+ careerOffer18=function(...args){try{if(lay27573())return;}catch(e){console.error(e);}return b.apply(this,args);};
+}
 // Отложенное сокращение — в начале месяца, до денег (как конец срочного договора): зарплаты этого месяца уже нет.
 function begin27573(){
  if(!s||s.dead||!s.job||!due27573())return;
@@ -312,7 +357,8 @@ function begin27573(){
  c.history.push({tick:s.clock.ticks,type:'redundancy',title:job.title,salary:job.salary,leave27573:true});
  path16().experience.employment.push({type:'redundancy',employerId:c.id,title:job.title,end:s.clock.ticks,companyHistory:c.history,leave27573:true});
  s.flags=s.flags||{};s.flags.lastSalary=job.salary;s.flags.lastSalaryCountry=s.country;
- log('Должность сокращена',job.title+': компания закрыла позицию. Опыт и история сохранены.'+leave27573T.laid,'Работа',true);
+ const m=(leave27573[s.country]||[Infinity])[0],still=!!leave73();
+ log('Должность сокращена',job.title+': компания закрыла позицию. Опыт и история сохранены.'+(still?fill73(leave27573T.laidShield,{M:m}):leave27573T.laid),'Работа',true);
  s.job=null;
  try{if(typeof reviewRedundancy174==='function')reviewRedundancy174(job);}catch(e){console.error(e);}
  try{if(typeof heavy277==='function')heavy277('layoff');}catch(e){console.error(e);}
