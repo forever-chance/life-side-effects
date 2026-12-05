@@ -186,7 +186,7 @@ async function generate(browser) {
     const [m1, m2] = [await months(pg, 3), await months(q, 3)];
     const diff3 = cmp(m1, m2);
     check(!diff3.length, '1. и через три месяца с тем же зерном случайных чисел — то же', diff3);
-    const deep = (a, b, p, out) => { if (JSON.stringify(a) === JSON.stringify(b)) return out; if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) deep(a[k], b[k], p + '.' + k, out); return out; } out.push(p + ': ' + JSON.stringify(a)?.slice(0, 120) + ' ≠ ' + JSON.stringify(b)?.slice(0, 120)); return out; };
+    const deep = (a, b, p, out) => { if (JSON.stringify(a) === JSON.stringify(b)) return out; if (a && b && typeof a === 'object' && typeof b === 'object') { const n = out.length; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) deep(a[k], b[k], p + '.' + k, out); if (out.length === n) { const ka = Object.keys(a), kb = Object.keys(b), i = ka.findIndex((k, j) => k !== kb[j]); out.push(p + ' порядок полей с ' + i + ': ' + ka.slice(Math.max(0, i - 1), i + 4).join(',') + ' | ' + kb.slice(Math.max(0, i - 1), i + 4).join(',')); } return out; } out.push(p + ': ' + JSON.stringify(a)?.slice(0, 120) + ' ≠ ' + JSON.stringify(b)?.slice(0, 120)); return out; };
     for (const line of [...deep(lazy(r.s), lazy(classic), 's', []), ...deep(lazy(m1), lazy(m2), 's+3', [])].slice(0, 6)) console.log('     ', line);
     await c2.close();
     await reload(pg);
@@ -243,8 +243,9 @@ async function generate(browser) {
     const open = async store => { const c = await context(browser, { seed: old, store }); const q = await openPage(c); const a = await q.evaluate(() => JSON.parse(JSON.stringify(s))); const b = await q.evaluate(() => { Math.random = seeded269(3041); __month(4); return JSON.parse(JSON.stringify(s)); }); await c.close(); return [a, b]; };
     const [x, y] = [await open(''), await open('off')];
     const keys = (a, b) => { a = norm(a); b = norm(b); return Object.keys({ ...a, ...b }).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])); };
-    check(x[0] && !keys(x[0], y[0]).length, '1б. жизнь прежней сборки: после открытия — то же состояние, что прежним путём', keys(x[0], y[0]));
-    check(!keys(x[1], y[1]).length, '1б. и через четыре месяца с тем же зерном — то же', keys(x[1], y[1]));
+    const pdiff = (A, B) => { const P = norm(A || {}).people || [], Q = norm(B || {}).people || [], d = []; for (let i = 0; i < Math.max(P.length, Q.length); i++) { const p = P[i] || {}, q = Q[i] || {}; for (const k of new Set([...Object.keys(p), ...Object.keys(q)])) if (JSON.stringify(p[k]) !== JSON.stringify(q[k])) d.push(i + ' ' + (p.role || q.role) + ' ' + k + ': ' + JSON.stringify(p[k]).slice(0, 300) + ' | ' + JSON.stringify(q[k]).slice(0, 300)); if (JSON.stringify(p) !== JSON.stringify(q) && !d.length) d.push(i + ' ' + (p.role || q.role) + ' порядок: ' + Object.keys(p).join(',') + ' | ' + Object.keys(q).join(',')); } return d.slice(0, 8); };
+    check(x[0] && !keys(x[0], y[0]).length, '1б. жизнь прежней сборки: после открытия — то же состояние, что прежним путём', [keys(x[0], y[0]), pdiff(x[0], y[0])] /* 275.70: на падении — чем отличаются люди */);
+    check(!keys(x[1], y[1]).length, '1б. и через четыре месяца с тем же зерном — то же', [keys(x[1], y[1]), pdiff(x[1], y[1])]);
   });
 
   // ---------- 3. Перезагрузка ----------
@@ -268,9 +269,10 @@ async function generate(browser) {
     // На ходу: часы идут, перезагрузка в произвольный момент — открыт тот месяц, что был на экране при уходе.
     await pg.evaluate(() => { __quiet(); __close(); window.addEventListener('beforeunload', () => sessionStorage.setItem('t304', String(s.clock.ticks))); if (!s.clock.running) toggleClock(); });
     await pg.waitForFunction(a => s.clock.ticks >= a + 2 || ($('#modal').open && closeModal()) && false, a, { timeout: 30000 }).catch(() => {});
+    const diag = await pg.evaluate(() => ({ ticks: s?.clock?.ticks, running: s?.clock?.running, modal: $('#modal').open, title: $('#modal h2')?.textContent || '', pending: (s?.pending || []).map(q => q.type).slice(0, 5), stop: (s?.clock?.stop27563 || []).map(x => x.kind), resume: s?.clock?.resumeAfterChoice, items: (typeof decisionItems24 === 'function' ? decisionItems24() : []).map(x => (x.ref?.kind || '') + ':' + (x.title || '')).slice(0, 6) })); /* 275.70: на падении — почему время стояло */
     await reload(pg);
     const c = await pg.evaluate(() => ({ now: s?.clock?.ticks, left: +sessionStorage.getItem('t304') }));
-    check(c.now === c.left && c.left > a, '3. на ходу: после перезагрузки тот же месяц, что был при уходе', c);
+    check(c.now === c.left && c.left > a, '3. на ходу: после перезагрузки тот же месяц, что был при уходе', { ...c, a, diag });
     await ctx.close();
   });
 

@@ -229,7 +229,8 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         for (let m = 0; m < 12; m++) __month(1);
         out.requestsYear = generations58().requests.filter(q => q.person === mom.id).length;
         // Резко хуже — одно окно.
-        mom.bio27.health = 20; mom.age = 86;
+        mom.bio27.health = 20; mom.age = 86; /* 275.70: мама 86 лет со здоровьем 20 может умереть посреди проверки (ход жизни зависит от зерна) — держим её живой */
+        { const MA0 = mortalityAnnual54; mortalityAnnual54 = function (p, ...r) { return p && p.id === mom.id ? 0 : MA0.call(this, p, ...r); }; }
         for (let m = 0; m < 4; m++) __month(1);
         const reqs = generations58().requests.filter(q => q.person === mom.id);
         out.worse = { n: reqs.length, need: agingPerson58(mom).need, tag: reqs.at(-1)?.worse27561, care: a.care && { hours: a.care.hours, mode: a.care.mode, status: a.care.status } };

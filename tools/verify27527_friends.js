@@ -318,7 +318,7 @@ async function page(browser, seed = 27527, opts = {}) {
       check(r.archBefore === 6, 'пул: шестеро архивных', r.archBefore);
       check(r.n >= 5 && r.n <= 30, 'за 20 лет весточек немного (раз в 1–2 года, не чаще)', r.n);
       check(r.gapsMin >= 12, 'между весточками не меньше года', { min: r.gapsMin, gaps: r.gaps });
-      check(r.sample && /впервые за (год|\d+ (года|лет))/.test(r.sample.text) && !/undefined|NaN/.test(r.sample.text), 'текст весточки: «впервые за …», без undefined', r.sample);
+      check(r.sample && /впервые за (год|\d+ (год|года|лет))/ /* 275.70: «21 год» */.test(r.sample.text) && !/undefined|NaN/.test(r.sample.text), 'текст весточки: «впервые за …», без undefined', r.sample);
       check(r.returned >= 1 && r.returnedOut === 0, 'написавшие возвращаются из архива', { returned: r.returned, out: r.returnedOut });
       check(r.noNaN, 'состояние весточек без NaN');
       await pg.context().close();
