@@ -90,7 +90,7 @@ async function context(browser, opts = {}) {
   return ctx;
 }
 async function ready(pg, ctx) {
-  await pg.waitForFunction("typeof start==='function'&&document.readyState==='complete'");
+  await pg.waitForFunction("typeof start==='function'&&document.readyState==='complete'&&(typeof store304==='undefined'||store304.mode==='ls'||store304.booted)"); /* 275.69: жизнь открывает boot304 — обычно до load, но под нагрузкой позже */
   if (ctx.withSave && PLACE === 'tag' && !(await pg.evaluate(() => typeof pack275 === 'function'))) await pg.addScriptTag({ path: SAVE275 });
   await pg.evaluate(helpers);
 }
