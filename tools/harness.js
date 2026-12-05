@@ -32,6 +32,9 @@ window.__H = (function () {
     }
     for (const k of ['health', 'mood']) if (fin(s[k]) && (s[k] < 0 || s[k] > 100)) issue('range', `s.${k}=${s[k]}`);
     if (s.clock && !fin(s.clock.fatigue)) issue('nonfinite', 'fatigue=' + s.clock.fatigue);
+    // 275.73: числа, которые конец месяца починил (fixes27573: NaN/Infinity → последнее известное или 0), — та же ошибка
+    const N = window.__nan27573;
+    if (N && Array.isArray(N.paths) && N.paths.length) for (const p of N.paths.splice(0)) issue('nonfinite', 'исправлено концом месяца: ' + p);
     const expAge = s.year - s.birthYear;
     if (fin(expAge) && Math.abs(expAge - s.age) > 1) issue('age-drift', `age=${s.age} year-birthYear=${expAge}`);
     const ids = new Set();
