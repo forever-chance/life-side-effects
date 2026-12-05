@@ -161,6 +161,7 @@ async function page(browser) {
     const r = { open: $('#modal').open, pending: s.pending.length, log: s.log.find(x => x.title === 'Своя география')?.text || '' };
     if ($('#modal').open) closeModal();
     s.cash = countries.ru.cost; s.pending = [{ type: 'familyMove', id: mom.id, country: 'de', from: 'ru' }];
+    s.citizenships = [...new Set([...(s.citizenships || []), 'de'])]; /* 275.69: без разрешения на проживание «Присоединиться» серая с причиной */
     resolvePending();
     r.open2 = $('#modal').open; r.m2 = __modal();
     if ($('#modal').open) closeModal(); s.pending = [];

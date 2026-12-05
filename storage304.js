@@ -289,8 +289,8 @@ function after304(){
    lsSet304('life-offline304','1');
    setTimeout(()=>toast(offlineText304),1500);
   });
-  if(typeof store304!=='undefined'&&store304.mode==='fallback'&&store304.lsGet?.(STORE304.mark))
-   setTimeout(()=>toast('Хранилище жизней сейчас не открылось — жизни не пропали. Перезагрузите страницу; если не поможет, закройте браузер и откройте игру снова.'),500);
+  if(typeof store304!=='undefined'&&store304.mode==='fallback'&&(store304.lsGet?.(STORE304.mark)||store304.lsGet?.(STORE304.inDb||'life-idb304'))) /* 275.69: и жизни, начатые уже с 304 */
+   setTimeout(()=>store304.mode==='fallback'&&toast('Хранилище жизней сейчас не открылось — жизни не пропали. Перезагрузите страницу; если не поможет, закройте браузер и откройте игру снова.'),500);
   remind304();
   // Просьба не стирать — и тем, у кого жизни уже есть (первая запись могла пройти до загрузки этого файла).
   if(livesCount304())persist304();

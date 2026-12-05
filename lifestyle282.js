@@ -258,7 +258,7 @@ if(on282&&lifestyleBase282.forecast27514)forecast27514=function(n=6,...rest){
     const avail=row.cash+shift+A+fin282(row.tax),paid=Math.min(A,Math.max(0,avail-fin282(r.reserve))),d=A-(paid>=.5?paid:0);
     if(d>0){shift+=d;row.left+=d;row.out-=d;}
    }
-   row.cash+=shift;row.lifestyle282=A;
+   row.cash+=shift;row.lifestyle282=A;row.shift282=shift; /* 275.69: сколько недосписано к концу месяца (для остатка следующих месяцев, fixes27569) */
   }
  }catch(e){console.error(e);}
  return out;
