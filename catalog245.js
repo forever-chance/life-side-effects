@@ -96,7 +96,7 @@ function clubChooseWork245(m){
  const pool=clubPool245(m),used=new Set((m.programHistory245||[]).map(p=>p.work)),fresh=pool.filter(w=>!used.has(w.id));
  const work=pick(fresh.length?fresh:pool);if(!work)return;
  m.program245={work:work.id,progress:0,started:s.clock.ticks,role:clubKind245(m)==='play'&&clubMode245(m)==='auto'&&work.roles.length?pick(work.roles):null};
- if(clubKind245(m)==='play'&&clubMode245(m)==='important_only'&&work.roles.length)s.clock.running=false;
+ if(clubKind245(m)==='play'&&clubMode245(m)==='important_only'&&work.roles.length){/* 275.75 */if(typeof stopSoft27575==='function')stopSoft27575('club245',m.id);else s.clock.running=false;}
  log(clubKind245(m)==='book'?'Книга клуба':'Новая постановка',work.author+' · «'+work.title+'». '+work.summary,'Занятия');
 }
 function clubProgramMonth245(m){

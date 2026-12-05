@@ -133,7 +133,7 @@ function movePetsMenu183(kind,id,home,parent){
  const local=s.pets.filter(p=>p.alive&&petAtHome183(p)&&petHousehold183(p).keeper==='player');
  if(!local.length)return false;
  const ids=local.map(p=>p.id),plan=petMovePlan183(target,home,ids);
- show('Питомцы и переезд',local.map(p=>p.name).join(', ')+'. В смету входят переноска, осмотр и документы по упрощённым игровым правилам.',
+ show('Питомцы и переезд',local.map(p=>p.name).join(', ')+'. В смету входят переноска, осмотр и документы.',
   [{label:'Взять с собой · '+money(plan.cost),hint:plan.blocked,disabled:!!plan.blocked,
     fn:()=>moveConfirm68(kind,id,home,parent,ids)},
    ...local.map(p=>({label:'Договориться о доме · '+p.name,fn:()=>petDetails(p.id)})),

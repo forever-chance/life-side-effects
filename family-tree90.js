@@ -249,7 +249,7 @@ function treeView90() {
     '<span class="tree-key90 tree-'+kind+'90">'+treeRelations90[kind]+'</span>').join('');
   const tools = [['parents','Предки'],['children','Потомки'],['side','Братья, сёстры и пары']].map(([id,title]) =>
     '<button aria-pressed="'+!treeHidden90.has(id)+'" onclick="treeChange90(\''+id+'\')">'+title+'</button>').join('');
-  return '<article class="dossier87"><h1>Семейное древо</h1><p class="tree-guide185">Наведите на карточку или выделите её клавишей Tab, чтобы подсветить связи. Родители соединяются с детьми линиями между рядами.</p>'+
+  return '<article class="dossier87"><h1>Семейное древо</h1><p class="tree-guide185">'+/* 275.75: на телефоне — «нажмите» */(typeof matchMedia==='function'&&matchMedia('(hover: none)').matches?'Нажмите на карточку, чтобы подсветить связи.':'Наведите на карточку или выделите её клавишей Tab, чтобы подсветить связи.')+' Родители соединяются с детьми линиями между рядами.</p>'+
     '<div class="timeline-tools88">'+tools+'</div>'+
     '<div class="timeline-tools88"><button onclick="treeCenter90(\'player\')">К себе</button>'+
     '<button aria-label="Уменьшить" onclick="treeChange90(\'zoom-out\')">−</button>'+

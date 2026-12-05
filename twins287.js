@@ -177,7 +177,8 @@ function bornMulti287(b,before){
   kids.push(c);
  }
  mark287(kids,plan.mz);
- s.clock.running=false;
+ /* 275.75: пункт «Выбрать имена» сам время не останавливает (в «насыщенно» — через stop27563) */
+ if(typeof stopSoft27575==='function'){for(const k of kids)stopSoft27575('childName256',k.id);}else s.clock.running=false;
  const ids=kids.map(p=>p.id);
  // Одна запись о рождении: «Анна и Пётр дома».
  const given=A.givenName166||String(A.name).split(' ')[0];

@@ -560,7 +560,7 @@ function emigrSteps310(ui=false){
  for(const d of o.recog){
   const q=recogQuote310(d.id,cc);if(!q||q.done)continue;
   if(q.live){out.push({key:'recogLive',text:'Признание диплома идёт',note:answerIn273(taskLeft273(q.live),'итог')});continue;}
-  out.push({key:'recog',dip:d.id,label:'Подтвердить диплом · '+(levels16[d.level]||d.level)+(countries[d.country]?' · '+countries[d.country].name:''),hint:q.months+' мес. · '+money(q.fee)+' · шанс '+Math.round(q.chance*100)+'%',disabled:!q.ready,why:q.why,act:()=>startRecog310(d.id,cc,again),fn:()=>recogMenu310(d.id,cc,again)});
+  out.push({key:'recog',dip:d.id,label:'Подтвердить диплом · '+(levels16[d.level]||d.level)+/* 275.75: два диплома — разные кнопки */(d.field&&typeof fieldName310==='function'?' · '+fieldName310(d.field):'')+(countries[d.country]?' · '+countries[d.country].name:''),hint:q.months+' мес. · '+money(q.fee)+' · шанс '+Math.round(q.chance*100)+'%',disabled:!q.ready,why:q.why,act:()=>startRecog310(d.id,cc,again),fn:()=>recogMenu310(d.id,cc,again)});
  }
  for(const q of o.partial){
   out.push({key:'partial',dip:q.d.id,text:T310('partWhy',{LV:lower273(levels16[q.lv]||q.lv),NEED:lower273(levels16[q.need]||q.need)}),label:'Где учиться · '+(levels16[q.need]||q.need),hint:fieldName310(q.d.field),fn:()=>educationRoute20(q.d.field,q.need)});
@@ -640,7 +640,7 @@ function emigrMenu310(){
  if(typeof nextCard273!=='undefined')nextCard273={kind:'emigr310',area:'Работа',title:T310('title').replace('здесь',where),h2:'hide',build:()=>{
   const card={rows,need,more:[],main:steps.filter(q=>q.fn&&q.label&&!q.disabled).slice(0,2).map(q=>q.label),text:false};
   const at=arrived310();card.sub=[countries[o.cc]?.name,at!==null&&at<=s.clock.ticks?'здесь '+lower273(sinceMonth273(at)):''].filter(Boolean).join(' · ');
-  card.status=need.length?{text:'Мешает: '+need.map(n=>n.word310).filter(Boolean).slice(0,3).join(', '),tone:'bad'}:{text:T310('leadOk'),tone:'ok'};
+  card.status=need.length?{text:'Мешает: '+[...new Set(need.map(n=>n.word310).filter(Boolean))]/* 275.75: без повторов */.slice(0,3).join(', '),tone:'bad'}:{text:T310('leadOk'),tone:'ok'};
   card.more.push({title:'Как это устроено',text:text+' Язык растёт и сам — от жизни в стране, работы и учёбы, но курс быстрее. Диплом другой страны признают один раз. Через пять лет жизни с разрешением можно оформить постоянное проживание, потом гражданство.'});
   card.moreHint='как это устроено';
   return card;

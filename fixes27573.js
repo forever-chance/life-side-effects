@@ -359,7 +359,7 @@ function begin27573(){
  s.flags=s.flags||{};s.flags.lastSalary=job.salary;s.flags.lastSalaryCountry=s.country;
  const m=(leave27573[s.country]||[Infinity])[0],still=!!leave73();
  log('Должность сокращена',job.title+': компания закрыла позицию. Опыт и история сохранены.'+(still?fill73(leave27573T.laidShield,{M:m}):leave27573T.laid),'Работа',true);
- s.job=null;
+ s.job=null;s.workHours=null;/* 275.75: без часов прежней работы */
  try{if(typeof reviewRedundancy174==='function')reviewRedundancy174(job);}catch(e){console.error(e);}
  try{if(typeof heavy277==='function')heavy277('layoff');}catch(e){console.error(e);}
 }

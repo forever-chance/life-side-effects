@@ -1,0 +1,35 @@
+// 275.75: общая проверка порядка файлов в index.html — одна на все тесты.
+// Раньше каждый тест держал свою регулярку «что может стоять после меня до bootstrap61.js» и падал
+// с каждой новой сборкой. Правило одно: после файла X допустимы точечные сборки (fixes*.js — их
+// всегда дописывают в конец) и файлы сборок не младше X (первые три цифры номера: hours302 → 302,
+// pensions2831 → 283, fixes27565 → 275, twins287 → 287), а также storage304.js и forks306.js,
+// которые по договорённости стоят последними перед bootstrap61.js.
+//   const ORD = require('./order_check');
+//   ORD.scripts(html)            → список файлов по порядку (без ?v=)
+//   ORD.tail(order, i, end)      → true, если всё между order[i] и order[end] (не включая) допустимо
+//   ORD.bad(order, i, end)       → что недопустимо (для сообщения)
+const LAST = new Set(['storage304.js', 'forks306.js']);
+// Сборки, которые вышли позже своего номера (параллельные и отложенные): номер по времени выхода.
+const LATE = { jobs299: 300, pensions2831: 296, districts288: 293, emigr310: 313 };
+function scripts(html){ return [...String(html).matchAll(/<script src="([^"?]+)/g)].map(m => m[1]); }
+function major(name){
+  const stem = String(name).replace(/\.js$/, '').replace(/-(data|win|hints|freq-data|freq|circle-data)$/, '');
+  if(LATE[stem]) return LATE[stem];
+  const m = stem.match(/(\d+)$/);
+  if(!m) return null;
+  return Number(m[1].slice(0, 3));
+}
+function allowed(x, f){
+  if(LAST.has(f) || /^fixes\d+(-[a-z]+)?\.js$/.test(f)) return true;
+  const a = major(x), b = major(f);
+  if(a == null || b == null) return false;
+  return b >= a;
+}
+function bad(order, i, end){
+  if(typeof i === 'string') i = order.indexOf(i);
+  if(typeof end === 'string') end = order.indexOf(end);
+  if(i < 0 || end < 0 || end <= i) return ['(нет файла или порядок обратный)'];
+  return order.slice(i + 1, end).filter(f => !allowed(order[i], f));
+}
+function tail(order, i, end){ return bad(order, i, end).length === 0; }
+module.exports = { scripts, major, allowed, bad, tail };

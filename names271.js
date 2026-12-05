@@ -545,7 +545,7 @@ function marriageNames271(p,finish,already=false){
  }
  const opts=[{label:'Оставить свою · '+own,fn:()=>apply(ownParts,ownJoiner,mine)}];
  if(take!==own)opts.push({label:'Взять фамилию партнёра · '+take,fn:()=>apply(takeParts,takeJoiner,theirs)});
- if(giveParts.join(ownJoiner)!==p.surname)opts.push({label:'Партнёр возьмёт вашу · '+partnerName,fn:partnerTakes});
+ if(giveParts.join(ownJoiner)!==p.surname)opts.push({label:(p.gender==='f'?'Партнёрша':'Партнёр')+' возьмёт вашу фамилию · '+partnerName/* 275.75 */,fn:partnerTakes});
  const a=genderSurname256(inheritedPart256(s),s.gender,mine),b=genderSurname256(inheritedPart256(p),s.gender,theirs);
  if(a&&b&&a!==b)opts.push({label:'Соединить фамилии · '+a+'-'+b,fn:()=>apply([a,b],'-',mine)});
  show('Фамилия после свадьбы',namingNote256(s.country),opts);
@@ -798,7 +798,7 @@ function homePartner271(){const p=currentPartner();return p&&(p.married||p.cohab
     const parents=[s,partner].filter(Boolean);
     p.nameParents256=parents.map(x=>x===s?'player':x.id);
     adoptName271(p,parents);
-    p.namePending256=true;s.clock.running=false;
+    p.namePending256=true;/* 275.75 */if(typeof stopSoft27575==='function')stopSoft27575('childName256',p.id);else s.clock.running=false;
    }
    npcNames271();
   }catch(e){console.error(e);}
@@ -817,7 +817,7 @@ function homePartner271(){const p=currentPartner();return p&&(p.married||p.cohab
     const old=p.name;
     if(p.adopted49){p.nameParents256=parents.map(x=>x===s?'player':x.id);adoptName271(p,parents);}
     else{childBirthIdentity166(p,parents);patchRecent271(old,p.name);}
-    p.namePending256=true;s.clock.running=false;
+    p.namePending256=true;/* 275.75 */if(typeof stopSoft27575==='function')stopSoft27575('childName256',p.id);else s.clock.running=false;
    }
   }catch(e){console.error(e);}
   return r;

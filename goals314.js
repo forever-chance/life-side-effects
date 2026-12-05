@@ -40,6 +40,14 @@ function priceIdx314(cc,ik){
 // ---------- 1. Что можно накопить ----------
 // Месяц обязательных расходов: строки «Уходит» без образа жизни (жильё, еда, счета, учёба, прочее); не меньше половины
 // прожиточных расходов страны — иначе у живущего на всём готовом «6 месяцев» были бы копейками.
+// 275.75: неразрывный пробел перед валютой; строка о месяце расходов — одна, над кнопками (честно, если взята половина
+// обычных расходов страны).
+function nb314(t){return String(t).replace(/ (?=[^\s\d]+$)/,'\u00a0');}
+function reserveLine314(){
+ let sum=0;try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle').reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
+ const floor=fin314(c().cost)/12*.5,L=goalLines314;
+ return fill314(sum<floor?L.reserveFloor:L.reserveLine,{A:nb314(money(Math.max(sum,floor)))});
+}
 function monthCost314(){
  let sum=0;
  try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle').reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
@@ -82,7 +90,7 @@ function options314(){
  const L=goalLines314,out=[],cost=monthCost314(),cash=have314();
  for(const k of goals314Cfg.months){
   const amt=nice314(cost*k);
-  out.push({what:'m'+k,name:L.reserveName[k],amt,ik:'p',hint:fill314(L.reserveHint,{A:money(cost)})});
+  out.push({what:'m'+k,name:L.reserveName[k],amt,ik:'p',hint:fill314(L.reserveHint,{A:nb314(money(cost)),N:k})/* 275.75: короче, без повтора одной фразы */});
  }
  const h=homeQuote314();
  out.push(h?{what:'home',name:goalTexts296.saveHome.name,amt:nice314(h.upfront,true),ik:'h',m2:h.m2,hint:fill314(L.homeHint,{S:h.m2,D:Math.round(goals314Cfg.home.down*100)})}
@@ -185,7 +193,7 @@ function saveMenu314(){
  const L=goalLines314,list=options314(),cash=have314();
  const opts=list.map(o=>({label:o.name+(o.amt>0?' · '+money(o.amt):''),hint:o.why||o.hint,disabled:!!o.why,fn:()=>termMenu314(o)}));
  opts.push({label:L.backGoals,fn:()=>goalsMenu296()});
- show(L.title,cash>=1?fill314(L.pick,{A:money(cash)}):L.pickNoCash,opts);
+ show(L.title,(cash>=1?fill314(L.pick,{A:nb314(money(cash))}):L.pickNoCash)+' '+reserveLine314()/* 275.75 */,opts);
 }
 function setSave314(o,months){
  if(!s||s.dead)return false;

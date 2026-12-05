@@ -211,7 +211,7 @@ enterpriseMenu152=function(...args){
   show=showBase;
   const h=b.history.at(-1),mode=business263.modes[businessMode263(b)];
   const load=h?.capacity263?(h.demand263>=h.capacity263*1.1?' Клиентов больше, чем успеваете обслужить.':h.demand263<h.capacity263*.7?' Работы меньше, чем рук.':''):'';
-  return showBase.call(this,title,text+` Ведёте: ${mode.name.toLowerCase()} (${mode.hours} ч/нед.).`+load,[
+  return showBase.call(this,title,text+` Ведёте: ${(mode.name==='Сам'&&s.gender==='f'?'Сама':mode.name).toLowerCase()/* 275.75 */} (${mode.hours} ч/нед.).`+load,[
    {label:'Как вы ведёте дело',hint:mode.name,fn:()=>businessModeMenu263(b)},...opts],...rest);
  };
  try{return enterpriseMenuBase263.apply(this,args);}

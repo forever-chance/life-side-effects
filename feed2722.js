@@ -127,7 +127,7 @@ function playMonth2722(m){
   const w=choosePlay2722(m);if(!w)return false;
   const mode=clubMode245(m);
   m.program245={work:w.id,progress:0,started:s.clock.ticks,role:mode==='auto'&&w.roles.length?autoRole2722(w):null};
-  if(mode==='important_only'&&w.roles.length)s.clock.running=false;
+  if(mode==='important_only'&&w.roles.length){/* 275.75 */if(typeof stopSoft27575==='function')stopSoft27575('club245',m.id);else s.clock.running=false;}
  }
  const p=m.program245,w=clubWork245(m);if(!w){m.program245=null;return false;}
  if(p.lastTick===s.clock.ticks)return true;

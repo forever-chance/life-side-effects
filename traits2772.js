@@ -512,7 +512,7 @@ function bgMonth2772(){
  let d=0;
  const has=id=>has2772(s,id),T=s.thoughts2771;
  if(has(B.stuck.trait)&&s.job&&st.rank&&t-st.rank.t>=B.stuck.years*12&&t%B.stuck.every===0)d+=B.stuck.mood;
- if(has(B.bored.trait)&&s.age>=20&&typeof travel52==='function'){const last=Math.max(travel52().lastEnd??-1,st.since);if(t-last>=B.bored.months&&t%B.bored.every===0)d+=B.bored.mood;}
+ if(has(B.bored.trait)&&s.age>=20&&typeof travel52==='function'){const last=Math.max(/* 275.75: конец настоящей поездки, а не lastEnd, который ставит каждый месяц */typeof tripEnd2771==='function'?tripEnd2771():(travel52().lastEnd??-1),st.since);if(t-last>=B.bored.months&&t%B.bored.every===0)d+=B.bored.mood;}
  if(has(B.lonely.trait)&&s.age>=16&&t-Math.max(st.out??t,st.since)>=B.lonely.months)d+=B.lonely.mood;
  if(has(B.parents.trait)&&s.age>B.parents.age&&s.housing?.mode==='parents')d+=B.parents.mood;
  if(has(B.waiting.trait)&&waiting2772())d+=B.waiting.mood;
