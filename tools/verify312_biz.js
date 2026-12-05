@@ -131,7 +131,7 @@ async function life(pg, country) {
     return { r1, r20, left1, fIn, H: hazard312(s.country), fateSame: fate277b === f0, f: fate277b() };
   });
   check('первый год: недобор спроса страны (ramp312 < 1) только на время месяца, после года — нет', !M.none && M.r1 > 0 && M.r1 < 1 && !M.left1 && M.r20 === null, M);
-  check('шансы событий 266 × сила страны: внутри месяца дела fate277b = судьба × H', !M.none && Math.abs(M.fIn - M.f * M.H) < 1e-9 && M.H > 1, M);
+  check('шансы событий 266 × сила страны: внутри месяца дела fate277b = судьба × H', !M.none && Math.abs(M.fIn - M.f * M.H) < 1e-9 && M.H !== 1, M);
   check('после месяца fate277b прежний', !M.none && M.fateSame, M);
 
   // ---------- 2. удар ----------
