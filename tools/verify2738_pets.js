@@ -296,20 +296,20 @@ async function page(browser, { seed = 27380, country = 'de', age = '18', gender 
         const b = [...document.querySelectorAll('#modal button')].find(x => /^Зоогостиница · /.test(optLabel273(x)));
         if (b) b.click();
         const t = languageStays53().trips.at(-1);
-        out.plan = t && t.pets2738 && t.pets2738.mode;
+        out.plan = t && t.pets2738 && t.pets2738.mode; out.fee0 = t && t.pets2738 && t.pets2738.fee;
         out.after = __title();
         if (t) { t.status = 'ready'; t.review = s.clock.ticks; }
         const cash0 = s.cash, head = s.log[0];
         __month();
         out.away = t && t.status; out.lang = cat.lang2738 && cat.lang2738.mode;
-        out.paid = ensureFamily17().ledger.some(e => String(e.key).includes(':pets2738'));
+        out.paid = ensureFamily17().ledger.some(e => String(e.key).includes(':pets2738')); out.fee1 = t && t.pets2738 && t.pets2738.paid;
         out.rec = s.log.slice(0, 8).map(e => e.title).filter(x => /Питомцы на время курсов/.test(x)).length;
         out.lost = incidentPool56().includes('petEscape');
         return out;
       });
       check(!r.why.length && r.title === 'Питомцы на время курсов' && r.card && r.btns.some(x => /^Зоогостиница · /.test(x)) && r.trips0 === 0, '7. заявка на курсы с котом — сначала окно «Питомцы на время курсов» (карточка)', r);
       check(r.plan === 'hotel' && r.after === 'Курсы в стране языка', '7. выбор ухода — заявка подана с планом, дальше список курсов', r);
-      check(r.away === 'away' && r.lang === 'hotel' && r.paid && r.rec >= 1, '7. отъезд: уход оплачен, у кота — «на время курсов», запись', r);
+      check(r.away === 'away' && r.lang === 'hotel' && r.paid && r.rec >= 1 && r.fee0 > 0 && r.fee1 === r.fee0, '7. отъезд: оплачена цена, закреплённая при заявке, у кота — «на время курсов», запись', r);
       check(!errors.length, '7. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -401,6 +401,60 @@ async function page(browser, { seed = 27380, country = 'de', age = '18', gender 
       check(r.kid6 === false || r.kid6 === 'n/a', '9. ребёнок героя в 6 лет собаку не просит', r.kid6);
       check(r.dash === '1', '9. «Животные дома · N» — только кто дома', r.dash);
       check(!errors.length, '9. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 10. По проверке: подросток, черта, ожидание отказа, умерший хранитель, порядок, цена курсов ----------
+    {
+      const { pg, ctx, errors } = await page(browser);
+      const r = await ev(pg, () => {
+        __alone(32);
+        const out = {};
+        // Беременность у героя до 18: роды и пристройство родителями (окон помёта нет).
+        const g = __pet('cat', 'player', { sex38: 'f', months: 30 });
+        let started = -1; for (let i = 0; i < 400; i++) if (h2752('2738|stray|' + g.id + '|' + i) < .35) { started = i; break; }
+        s.age = 15; s.clock.ticks = started + 3;
+        const q = { id: 'inc-t10', rolls: [0], status: 'acknowledged' }, mm = { id: 'inc-t10', pet: g, country: s.country, city: residenceCity(), status: 'searching', started, attempts: 0 };
+        s.pets = s.pets.filter(p => p !== g); incidents56().events.push(q); incidents56().missing.push(mm);
+        returnPet56(q, mm);
+        const l = petFamily79().litters.find(x => x.mother === g.id);
+        if (l) { s.clock.ticks = l.due; s.pending = []; petFamilyMonth79(); out.born = l.status; out.win = s.pending.filter(x => x.type === 'litter260').length; s.clock.ticks = l.ready; petFamilyMonth79(); out.left = l.young.filter(y => y.status === 'available').length; }
+        s.age = 32;
+        // Черта (traitsBase2772) — тот же порядок: пропадает тот, кто дома.
+        const mom = parents17()[0]; mom.city18 = 'Другой город';
+        const far = __pet('dog', mom.id, { keeper: mom.id, payer: mom.id, city: 'Другой город' });
+        s.pets = [far, ...s.pets.filter(p => p !== far)];
+        const z = incidents56(); z.lastEvent = -99; z.events = []; z.missing = [];
+        out.trait = typeof traitsBase2772 === 'object' ? (traitsBase2772.createIncident56('petEscape'), z.missing.map(m => m.pet.id)) : 'n/a';
+        out.far = far.id; out.farStill = s.pets.includes(far);
+        // Ожидание после отказа: номер попытки не растёт.
+        const cat = __pet('cat', 'player'); const fr = __person('Друг', 70, 33, 'f'); fr.inner.trust = 46;
+        prefsOwn2772(fr).pets = 'none';
+        let tries = 0; for (; tries < 40; tries++) { s.pets2738 = { ask: {} }; delete generations58().retry['pet-transfer:' + cat.id + ':' + fr.id]; cat.id = cat.id.replace(/x\d+$/, '') + 'x' + tries; if (h2752('2738|ask|give|' + cat.id + '|' + fr.id + '|0') >= consentP2738(fr, cat, 'give')) break; }
+        transferPetToNPC58(cat.id, fr.id); const n1 = s.pets2738.ask['give|' + cat.id + '|' + fr.id]?.n;
+        transferPetToNPC58(cat.id, fr.id); transferPetToNPC58(cat.id, fr.id);
+        out.n = [n1, s.pets2738.ask['give|' + cat.id + '|' + fr.id]?.n];
+        // Подарок, хранитель умер: текст без пустого «у — .», питомец ваш и живёт с вами.
+        const dad = __person('Отец', 60, 60, 'm');
+        const gift = __pet('dog', dad.id, { keeper: dad.id, payer: dad.id, familyGift67: true });
+        dad.alive = false;
+        s.pets2738.age = 17; s.age = 18; const head = s.log[0]; giftMonth2738();
+        out.gift = { rec: s.log[0] !== head ? s.log[0].text : '', keeper: gift.household183.keeper, payer: gift.household183.payer, mine: mine2738(gift) };
+        s.age = 32;
+        petDetails(gift.id); out.giftRows = [...document.querySelectorAll('#modal .top273 .row273')].map(e => e.textContent); __close();
+        // «Получать предложения о вязке» — после «Все животные».
+        const b = __pet('cat', 'player', { sex38: 'f', months: 30, breed38: 'british' });
+        let order = null; const old = show; show = function (title, text, opts, ...rest) { if (!order) order = opts.map(o => o.label); return old.call(this, title, text, opts, ...rest); };
+        try { petDetails(b.id); } finally { show = old; } __close();
+        out.order = order && order.slice(-2);
+        return out;
+      });
+      check(r.born === 'born' && r.win === 0 && r.left === 0, '10. у героя до 18: роды и малышей пристраивают родители, окон помёта нет', r);
+      check(r.trait === 'n/a' || r.trait.length === 1 && r.trait[0] !== r.far && r.farStill, '10. черта (traitsBase2772): пропадает тот, кто дома', r);
+      check(r.n[0] === 1 && r.n[1] === 1, '10. клики во время ожидания отказа не тратят попытки', r.n);
+      check(!/у\s+—|у —\s*\./.test(r.gift.rec) && r.gift.keeper === 'player' && r.gift.payer === 'player' && r.gift.mine && !r.giftRows.some(x => /Отец|умер/.test(x)), '10. подарок при умершем хранителе: ваш, живёт с вами, текст и карточка без него', r);
+      check(r.order && r.order[0] === 'Все животные' && /предложения о вязке/.test(r.order[1]), '10. «Получать предложения о вязке» — после «Все животные»', r.order);
+      check(!errors.length, '10. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally {

@@ -57,14 +57,16 @@ function since2738(t){try{return typeof sinceMonth273==='function'?sinceMonth273
 
 // ---------- 1. Чей питомец ----------
 function own2738(p){return p?.household183?.owner??'player';}
-function ownerP2738(p){const o=own2738(p);return o&&o!=='player'&&o!=='shared'?(s.people||[]).find(x=>x.id===o)||null:null;}
+function ownerP2738(p){const o=own2738(p);return o&&o!=='player'&&o!=='shared'?living(o)||null:null;} // 273.8 по проверке: умерший — не хозяин
 // Ваш: ваш, общий или вашего несовершеннолетнего ребёнка, который живёт с вами (как familyPetMine270).
 function mine2738(p){
  if(!p||p.alive===false)return false;
  const o=own2738(p);
  if(o==='player'||o==='shared')return true;
  const X=living(o);
- try{return !!X&&X.age<18&&ownChild53(X)&&childLocal55(X);}catch(e){return false;}
+ // Хозяина нет в живых, а питомец живёт с вами — ваш (иначе им распоряжается estates58).
+ if(!X)return p.household183?.keeper==='player';
+ try{return X.age<18&&ownChild53(X)&&childLocal55(X);}catch(e){return false;}
 }
 function foreign2738(p){return !!p&&p.alive!==false&&!mine2738(p);}
 function home2738(p){try{return typeof petAtHome183==='function'?!!petAtHome183(p):true;}catch(e){return false;}}
@@ -268,14 +270,23 @@ function birth2738(l){
     pedigree81:l.pedigree81||null,status:'available'});
   }
  });
- const [title,text]=T2738.born;
+ if(s.age<18){l.kids2738=true;l.born260=true;l.ready260=true;}
+ const [title,text]=s.age<18?T2738.bornKids:T2738.born;
  log(title,fill2738(text,{K:mother.name}),'Животные');
 }
 if(B2738.petFamilyMonth79)petFamilyMonth79=function(...args){
  try{
-  if(s&&!s.dead&&s.age>=18&&typeof petFamily79==='function'){
+  if(s&&!s.dead&&typeof petFamily79==='function'){
    const t=tick2738();
-   for(const l of petFamily79().litters)if(l.accident2738&&l.status==='expecting'&&t>=l.due)birth2738(l);
+   for(const l of petFamily79().litters){
+    if(!l.accident2738)continue;
+    if(l.status==='expecting'&&t>=l.due)birth2738(l);
+    // 273.8 по проверке: у героя до 18 малышей пристраивают родители (окон помёта нет, прежний месяц 79 до 18 не идёт).
+    if(l.kids2738&&l.status==='born'&&t>=l.ready&&l.young.some(q=>q.status==='available')){
+     for(const q of l.young)if(q.status==='available')q.status='rehomed';
+     log(T2738.kidsDone[0],fill2738(T2738.kidsDone[1],{K:l.motherName}),'Животные');
+    }
+   }
   }
  }catch(e){console.error(e);}
  return B2738.petFamilyMonth79.apply(this,args);
@@ -287,13 +298,13 @@ if(B2738.returnPet56)returnPet56=function(q,m,...args){
  try{
   const p=m?.pet;
   if(r&&m.status==='returned'&&p&&p.alive&&p.sex38==='f'&&['cat','dog'].includes(p.kind)&&!p.fixed79&&p.months>=8&&
-     mine2738(p)&&tick2738()-(m.started??tick2738())>=1&&!(typeof activeLitter79==='function'&&activeLitter79(p.id))&&
+     (mine2738(p)||s.age<18&&home2738(p))&&tick2738()-(m.started??tick2738())>=1&&!(typeof activeLitter79==='function'&&activeLitter79(p.id))&&
      h2738('stray|'+p.id+'|'+m.started)<(N2738.mate.stray[p.kind]||0)){
    const l=litterFor2738(p,null,p.kind,'stray');
-   const o={K:p.name,d:when2738(l.due),m:money(fixFee2738())};
+   const o={K:p.name,d:when2738(l.due),m:money(fixFee2738())},kid=s.age<18;
    const e=s.log[0];
-   if(e&&e!==head&&e.title==='Питомец вернулся')e.text+=fill2738(T2738.strayTail,o);
-   else log(fill2738(T2738.stray[0],o),fill2738(T2738.stray[1],o),'Животные');
+   if(e&&e!==head&&e.title==='Питомец вернулся')e.text+=fill2738(kid?T2738.strayTailKid:T2738.strayTail,o);
+   else log(fill2738(T2738.stray[0],o),fill2738(kid?T2738.strayKid:T2738.stray[1],o),'Животные');
    save();
   }
  }catch(e){console.error(e);}
@@ -311,12 +322,26 @@ if(B2738.incidentPool56)incidentPool56=function(...args){
 if(B2738.createIncident56)createIncident56=function(kind=null,target=null,...rest){
  if(!s||!Array.isArray(s.pets)||(kind!=null&&kind!=='petEscape'))return B2738.createIncident56.call(this,kind,target,...rest);
  if(kind==='petEscape'&&target){const p=s.pets.find(x=>x.id===target);if(p&&!lostOk2738(p))return null;}
+ return lostOrder2738(()=>B2738.createIncident56.call(this,kind,target,...rest));
+};
+function lostOrder2738(fn){
  const arr=s.pets,order=new Map(arr.map((p,i)=>[p,i]));
  const ok=new Set(arr.filter(lostOk2738));
  arr.sort((a,b)=>(ok.has(b)?1:0)-(ok.has(a)?1:0)||order.get(a)-order.get(b));
- try{return B2738.createIncident56.call(this,kind,target,...rest);}
+ try{return fn();}
  finally{try{if(Array.isArray(s.pets))s.pets.sort((a,b)=>(order.get(a)??1e9)-(order.get(b)??1e9));if(arr!==s.pets)arr.sort((a,b)=>order.get(a)-order.get(b));}catch(e){}}
-};
+}
+
+// 273.8 по проверке: черта 277.2 (авантюрный) зовёт прежнюю createIncident56 мимо обёрток — тот же порядок и там.
+try{
+ if(typeof traitsBase2772==='object'&&traitsBase2772&&typeof traitsBase2772.createIncident56==='function'){
+  const inner=traitsBase2772.createIncident56;
+  traitsBase2772.createIncident56=function(kind=null,target=null,...rest){
+   if(!s||!Array.isArray(s.pets)||(kind!=null&&kind!=='petEscape'))return inner.call(this,kind,target,...rest);
+   return lostOrder2738(()=>inner.call(this,kind,target,...rest));
+  };
+ }
+}catch(e){console.error(e);}
 
 // ---------- 9. Приют, передача, оплата — только с правом решать и с согласием ----------
 if(B2738.rehomePet39)rehomePet39=function(id,...args){
@@ -345,11 +370,14 @@ if(B2738.transferPetToNPC58)transferPetToNPC58=function(id,person,...args){
  const p=(s?.pets||[]).find(x=>x.id===id&&x.alive),X=living(person);
  if(!p||!X)return B2738.transferPetToNPC58.call(this,id,person,...args);
  const w=decideWhy2738(p,'give');if(w){toast(w);return false;}
- const key=askKey2738('give',p,X),st=st2738(),n=st.ask[key]?.n||0;
+ const wait=waitWhy2738('give',p,X);if(wait){toast(wait);return false;} /* 273.8 по проверке: в ожидании не спрашиваем — номер попытки не растёт */
+ const key=askKey2738('give',p,X),st=st2738(),n=st.ask[key]?.n||0,rk='pet-transfer:'+id+':'+person;
  const ok=h2738('ask|'+key+'|'+n)<consentP2738(X,p,'give');
+ let before=null;try{before=generations58().retry[rk]??null;}catch(e){}
  const keep=Math.random;Math.random=()=>ok?0:1;
  let r;try{r=B2738.transferPetToNPC58.call(this,id,person,...args);}finally{Math.random=keep;}
- try{if(!r&&!ok&&generations58().retry['pet-transfer:'+id+':'+person]>tick2738())st.ask[key]={n:n+1,until:tick2738()+N2738.consent.retry};}catch(e){}
+ // Отказ записан, только если прежний код и правда спросил (поставил новый срок повтора).
+ try{const after=generations58().retry[rk];if(!r&&!ok&&after!==before&&after>tick2738())st.ask[key]={n:n+1,until:after};}catch(e){}
  return r;
 };
 function payAsk2738(id){
@@ -369,14 +397,16 @@ function giftMonth2738(){
  for(const p of s.pets||[]){
   if(!p||!p.alive||!p.familyGift67||p.gift2738)continue;
   const h=petHousehold183(p);if(h.owner==='player')continue;
-  const X=living(h.owner)||living(h.keeper);
-  const here=home2738(p);
+  // 273.8 по проверке: хранителя нет в живых, а питомец в вашем городе — живёт с вами; платить некому — платите вы.
+  const deadKeeper=h.keeper!=='player'&&!living(h.keeper);
+  const here=home2738(p)||deadKeeper&&h.country===s.country&&h.city===residenceCity();
   h.owner='player';if(here)h.keeper='player';
+  if(h.keeper==='player'&&h.payer!=='player'&&!living(h.payer))h.payer='player';
   p.gift2738=tick2738();
   const P=h.payer!=='player'?living(h.payer):null,K=here?null:living(h.keeper);
   const o={K:p.name,N:K?K.name:P?.name||'',R:K?rg2738(K):''};
-  const [title,text]=here?T2738.gift:T2738.giftAway;
-  log(fill2738(title,o,petG2738(p)),fill2738(text,o,petG2738(p))+(here&&P?fill2738(T2738.giftPay,{N:P.name}):''),'Животные');
+  const [title,text]=K?T2738.giftAway:T2738.gift;
+  log(fill2738(title,o,petG2738(p)),fill2738(text,o,petG2738(p))+(!K&&P?fill2738(T2738.giftPay,{N:P.name}):''),'Животные');
  }
 }
 // Месяц: подарок в 18, дом подарка у разведённых родителей, незапланированный помёт.
@@ -461,7 +491,7 @@ if(B2738.applyLanguageStay53){
   const plan=langPlan2738,before=new Set((s?.languageStays53?.trips||[]).map(t=>t.id));
   const r=applyPlan.call(this,country,months,...args);
   try{
-   if(r&&plan){const t=languageStays53().trips.find(t=>!before.has(t.id));if(t){t.pets2738={mode:plan.mode,helper:plan.helper||null,ids:langPets2738().map(p=>p.id)};save();}}
+   if(r&&plan){const t=languageStays53().trips.find(t=>!before.has(t.id));if(t){const ids=langPets2738().map(p=>p.id);t.pets2738={mode:plan.mode,helper:plan.helper||null,ids,fee:langFee2738(plan.mode,months,ids.length)};save();}}
   }catch(e){console.error(e);}
   return r;
  };
@@ -471,6 +501,7 @@ if(B2738.languageStayMenu53)languageStayMenu53=function(...args){
  return B2738.languageStayMenu53.apply(this,args);
 };
 // Отъезд: питомцы без плана (появились после заявки) — с тем, кто дома, иначе в зоогостиницу.
+// Цена ухода закреплена при заявке (как t.fee); питомцы, появившиеся после заявки, — по нынешней цене.
 function langPlanNow2738(t){
  const pets=langPets2738();let plan=t.pets2738?{...t.pets2738}:null;
  const homeIds=langHome2738().map(x=>x.id);
@@ -480,9 +511,17 @@ function langPlanNow2738(t){
   const X=living(plan.helper);
   const okHome=plan.mode==='home'&&X&&homeIds.includes(X.id);
   const okRel=plan.mode==='relative'&&X&&X.country===s.country&&(!X.city18||X.city18===residenceCity());
-  if(!okHome&&!okRel){fell=X;plan={mode:'hotel',helper:null};}
+  if(!okHome&&!okRel){fell={X:X||(s.people||[]).find(x=>x.id===plan.helper)||null,why:!X?'dead':plan.mode==='home'?'home':'far'};plan={mode:'hotel',helper:null};}
  }
- return {plan,pets,fee:langFee2738(plan.mode,t.months,pets.length),fell};
+ const known=new Set(Array.isArray(t.pets2738?.ids)?t.pets2738.ids:[]),extra=pets.filter(p=>!known.has(p.id)).length;
+ const fixed=!fell&&t.pets2738&&Number.isFinite(t.pets2738.fee)&&t.pets2738.mode===plan.mode;
+ const fee=fixed?t.pets2738.fee+langFee2738(plan.mode,t.months,extra):langFee2738(plan.mode,t.months,pets.length);
+ return {plan,pets,fee,fell};
+}
+// Отъезд, как его проверяет прежний месяц: работа, учёба, другая поездка, дела с часами, деньги на программу.
+function langBlocked2738(t){
+ try{return !!(s.job||path16().study||s.studyTrack||(typeof travelActive52==='function'&&travelActive52())||
+  (s.clock.tasks||[]).some(q=>q.hours>0&&!['completed','cancelled','paused'].includes(q.state))||expenseAvailable231()<t.fee);}catch(e){return true;}
 }
 function departs2738(t){
  const z=languageStays53();
@@ -494,9 +533,11 @@ if(B2738.languageStayMonth53)languageStayMonth53=function(...args){
  let t=null,now=null;
  try{
   t=s&&!s.dead?languageStayActive53():null;
-  if(t&&departs2738(t)&&langPets2738().length){
+  if(t&&departs2738(t)&&langPets2738().length&&!langBlocked2738(t)){
    now=langPlanNow2738(t);
-   if(now.fee>0&&expenseAvailable231()<t.fee+now.fee){
+   // Уход оплачивается до отъезда: не хватило или списать не удалось — поездка отменяется, программа не списана.
+   const short=now.fee>0&&expenseAvailable231()<t.fee+now.fee;
+   if(short||now.fee>0&&!payExpense23(now.fee,'Уход за питомцами на время курсов',t.id+':pets2738')){
     languageStays53().last=tick2738();t.status='cancelled';t.ended=tick2738();
     log(T2738.lang.noMoney[0],T2738.lang.noMoney[1],'Учёба');
     return;
@@ -505,13 +546,11 @@ if(B2738.languageStayMonth53)languageStayMonth53=function(...args){
  }catch(e){console.error(e);now=null;}
  const r=B2738.languageStayMonth53.apply(this,args);
  try{
-  if(!now&&t&&t.status==='away'&&t.departed===tick2738()&&langPets2738().length&&!langPets2738().some(p=>p.lang2738))now=langPlanNow2738(t);
   if(now&&t&&t.status==='away'&&t.departed===tick2738()){
-   const L=T2738.lang;let paid='';
-   if(now.fee>0&&payExpense23(now.fee,'Уход за питомцами на время курсов',t.id+':pets2738'))paid=fill2738(L.paid,{m:money(now.fee)});
+   const L=T2738.lang,paid=now.fee>0?fill2738(L.paid,{m:money(now.fee)}):'';
    for(const p of now.pets)p.lang2738={trip:t.id,mode:now.plan.mode,helper:now.plan.helper||null,until:t.ends};
-   t.pets2738={...now.plan,ids:now.pets.map(p=>p.id),fee:now.fee};
-   const fell=now.fell?fill2738(L.fallback,{N:now.fell.name}):'';
+   t.pets2738={...now.plan,ids:now.pets.map(p=>p.id),fee:now.fee,paid:now.fee};
+   const F=now.fell,fell=F?fill2738(L.fallback[F.why]||L.fallback.dead,{N:F.X?.name||''},F.X?.gender):'';
    log(L.rec[0],fill2738(L.rec[1],{P:now.pets.map(p=>p.name).join(', '),W:langWhere2738(now.plan),T:paid+fell}),'Животные');
   }
  }catch(e){console.error(e);}
@@ -551,19 +590,19 @@ function careMoney2738(p){
  const h=p.household183||{};
  try{return petMonthly98(p.kind,h.country||s.country,h.city)*fxRate86(h.country||s.country);}catch(e){return 0;}
 }
-function whoName2738(id){if(id==='player')return 'вы';const X=(s.people||[]).find(x=>x.id===id);return X?X.name:'';}
+function whoName2738(id){if(id==='player')return 'вы';const X=living(id);return X?X.name:'';}
 function whose2738(p){
  const o=own2738(p),W=T2738.whose,f=petG2738(p)==='f';
  if(o==='player')return f?W.playerF:W.player;
  if(o==='shared'){const X=(s.people||[]).find(x=>x.id===p.household183?.with291);return fill2738(f?W.sharedF:W.shared,{N:X?.name||'партнёр'});}
- const X=ownerP2738(p);return X?fill2738(W.person,{R:cap2738(kin2738(X)),N:X.name}):'';
+ const X=ownerP2738(p);return X?fill2738(W.person,{R:cap2738(kin2738(X)),N:X.name}):mine2738(p)?(f?W.playerF:W.player):'';
 }
 function where2738(p){
  const W=T2738.where,h=p.household183||{};
  if(p.lang2738)return fill2738(W.lang,{W:langWhere2738(p.lang2738)});
  if(p.tripCare57?.status==='active')return W.trip;
  if(home2738(p))return W.home;
- const K=(s.people||[]).find(x=>x.id===h.keeper);
+ const K=living(h.keeper); // 273.8 по проверке: умершего не показываем
  return K?fill2738(W.at,{R:rg2738(K),N:K.name,C:h.city||''}):'';
 }
 function heroHours2738(p){
@@ -580,10 +619,10 @@ function petCard2738(p){
   c.rows.push({label:R.whose,value:whose2738(p)});
   c.rows.push({label:R.where,value:where2738(p)});
   const m=money(careMoney2738(p)),payer=h.payer||'player';
-  c.rows.push({label:R.care,value:payer==='player'?fill2738(T2738.careYou,{m}):fill2738(T2738.careWho,{m,N:whoName2738(payer)})});
+  c.rows.push({label:R.care,value:payer==='player'?fill2738(T2738.careYou,{m}):whoName2738(payer)?fill2738(T2738.careWho,{m,N:whoName2738(payer)}):fill2738(T2738.care,{m})});
   if(home2738(p)&&!away2738(p)){
    const hh=heroHours2738(p);let k=null;try{k=typeof careChild291==='function'?careChild291(p):null;}catch(e){}
-   const who=k||(!mine2738(p)?(s.people||[]).find(x=>x.id===h.keeper)||ownerP2738(p):null);
+   const who=k||(!mine2738(p)?living(h.keeper)||ownerP2738(p):null);
    c.rows.push({label:R.hours,value:hh>0?fill2738(T2738.hoursYou,{h:typeof num273==='function'?num273(hh):Math.round(hh)}):who?fill2738(T2738.hoursNoneWho,{N:who.name}):T2738.hoursNone});
   }
   if(mine2738(p)&&['cat','dog'].includes(p.kind)&&s.age>=18){
@@ -593,7 +632,7 @@ function petCard2738(p){
    if(p.fixed79||l?.accident2738)c.rows.push({label:R.fixed,value:p.fixed79?T2738.fixedYes:fill2738(T2738.fixedNo,{m:money(fixFee2738())})});
   }
   if(foreign2738(p)){const X=ownerP2738(p);if(X)c.status={text:fill2738(T2738.status.foreign,{R:rg2738(X),N:X.name}),tone:'wait'};else if(s.age<18)c.status={text:T2738.status.kid,tone:'wait'};}
-  else if(!home2738(p)||away2738(p))c.status={text:fill2738(T2738.status.away,{W:where2738(p).replace(/^./,x=>x.toLowerCase())}),tone:'wait'};
+  else if((!home2738(p)||away2738(p))&&where2738(p))c.status={text:fill2738(T2738.status.away,{W:where2738(p).replace(/^./,x=>x.toLowerCase())}),tone:'wait'};
   return c;
  }};
 }
@@ -628,9 +667,8 @@ function petOpts2738(p,opts){
   return o;
  });
  if(breedable2738(p)&&!out.some(o=>o&&/^(Получать|Приостановить) предложения о вязке$/.test(o.label||''))){
-  const i=out.findIndex(o=>o?.label==='Все животные');
-  const add={label:breedLabel2738(p),hint:'От хозяев питомцев той же породы',fn:()=>breedToggle2738(p.id,()=>petDetails(p.id))};
-  if(i<0)out.push(add);else out.splice(i,0,add);
+  // 273.8 по проверке: в конец, после «Все животные» — индексы прежних вариантов не сдвигаются (в «Что поменять» — по подписи).
+  out.push({label:breedLabel2738(p),hint:'От хозяев питомцев той же породы',fn:()=>breedToggle2738(p.id,()=>petDetails(p.id))});
  }
  return out;
 }
