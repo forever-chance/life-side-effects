@@ -109,7 +109,7 @@ async function helpers(pg, seed) {
   });
   texts.push(a.t);
   check(a.sec, 'после смерти: блок итогов в «Завершённой жизни»');
-  check(a.d && a.d.facts.length >= 3 && a.d.facts.length <= 7, 'итогов 3–7', a.d && a.d.facts.map(f => f.k).join(','));
+  check(a.d && a.d.facts.length >= 1 && a.d.facts.length <= 7 && a.d.facts.length + a.d.titles.length >= 3, 'итогов до 7, с титулами — не меньше трёх (факт под титулом не повторяется)', a.d && a.d.facts.map(f => f.k).join(','));
   check(a.d && a.d.titles.length >= 1 && a.d.titles.length <= 3, 'титулов 1–3', a.d && a.d.titles.map(t => t.text).join(' | '));
   check(a.d && (a.d.facts.some(f => f.k === 'grand') || a.d.titles.some(f => f.k === 'grand')) && !a.d.facts.some(f => f.k === 'longPair'), 'внуки — в итогах или титуле; пара — не в итогах (она строкой в «Людях»)', a.d && a.d.facts.map(f => f.text).join(' | '));
   check(a.d && !a.d.facts.some(f => a.d.titles.some(t => t.k === f.k)), 'факт под титулом не повторяется', a.d && JSON.stringify([a.d.titles.map(t => t.k), a.d.facts.map(f => f.k)]));
