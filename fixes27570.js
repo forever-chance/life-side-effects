@@ -321,5 +321,15 @@ try{
   open27569.splice(i<0?open27569.length:i,0,['fixes27570.js',()=>migrate27570()]);
  }
 }catch(e){console.error(e);}
+// Попутно (найдено verify304, мигало и в main): прежним путём careers45.js в конце файла ставит path16().marketKey=null
+// раньше, чем fixes2756 (homeLicenses2756) заводит path16().licenseFrom2756; через базу 304 marketKey ставит openLife304
+// уже после шагов open27569 — у жизни без marketKey в сохранении поля path16 шли в другом порядке. Шаг на месте
+// careers45.js в списке: только завести поле (значение то же — null, его и так ставит openLife304), если его нет.
+try{
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
+  const i=open27569.findIndex(x=>x[0]==='documents45.js');
+  open27569.splice(i<0?open27569.length:i,0,['careers45.js',()=>{const x=path16();if(x&&!('marketKey' in x))x.marketKey=null;}]);
+ }
+}catch(e){console.error(e);}
 // Режим 'ls': активную жизнь saves.js открыл раньше этого файла.
 try{if(typeof s!=='undefined'&&s&&s.clock)migrate27570();}catch(e){console.error(e);}

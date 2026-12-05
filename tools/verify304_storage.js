@@ -186,7 +186,7 @@ async function generate(browser) {
     const [m1, m2] = [await months(pg, 3), await months(q, 3)];
     const diff3 = cmp(m1, m2);
     check(!diff3.length, '1. и через три месяца с тем же зерном случайных чисел — то же', diff3);
-    const deep = (a, b, p, out) => { if (JSON.stringify(a) === JSON.stringify(b)) return out; if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) deep(a[k], b[k], p + '.' + k, out); return out; } out.push(p + ': ' + JSON.stringify(a)?.slice(0, 120) + ' ≠ ' + JSON.stringify(b)?.slice(0, 120)); return out; };
+    const deep = (a, b, p, out) => { if (JSON.stringify(a) === JSON.stringify(b)) return out; if (a && b && typeof a === 'object' && typeof b === 'object') { const n = out.length; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) deep(a[k], b[k], p + '.' + k, out); if (out.length === n) { const ka = Object.keys(a), kb = Object.keys(b), i = ka.findIndex((k, j) => k !== kb[j]); out.push(p + ' порядок полей с ' + i + ': ' + ka.slice(Math.max(0, i - 1), i + 4).join(',') + ' | ' + kb.slice(Math.max(0, i - 1), i + 4).join(',')); } return out; } out.push(p + ': ' + JSON.stringify(a)?.slice(0, 120) + ' ≠ ' + JSON.stringify(b)?.slice(0, 120)); return out; };
     for (const line of [...deep(lazy(r.s), lazy(classic), 's', []), ...deep(lazy(m1), lazy(m2), 's+3', [])].slice(0, 6)) console.log('     ', line);
     await c2.close();
     await reload(pg);
