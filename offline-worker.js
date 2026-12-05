@@ -1,6 +1,6 @@
 'use strict';
 
-const offlineCache = 'life-offline-317';
+const offlineCache = 'life-offline-317.2';
 // 304: слой хранения отдельно от офлайн-кэша — кладётся при установке воркера, чтобы прежняя версия игры без интернета
 // (офлайн-кэш старше 304) видела жизни в новом хранилище: в её index.html он подставляется первым скриптом.
 const storeCache304 = 'life-store304-boot';
