@@ -281,6 +281,88 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+
+    // ---------- 7. Ипотека после переезда, недоплата, продолжение за заёмщика ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', age: '30', seed: 3087 });
+      const r = await ev(pg, () => {
+        Math.random = __calm(seeded269(7));
+        familyState27();
+        const mk = (cc, cashK) => {
+          const k = __person('Брат', 34, 0); familyState27(); k.country = cc; k.city18 = cities[cc][0];
+          k.bio27.job = { profession: 'x', title: 'X', incomeRatio: 1.2 }; k.bio27.parents = parents17().map(p => p.id);
+          const rr = housePool41(cc, 'flat', 'suburb')[0], price = calm282(() => makeHouse41(rr, k.city18, 'suburb', 'low', 'flat', 'buy')).purchase * 1.03;
+          k.privateCash = price * .3 + countries[cc].cost * cashK; return { k, ok: buyLoan308(k) };
+        };
+        const out = {};
+        // 7а. Переезд ru → de: платёж — по курсу.
+        { const { k, ok } = mk('ru', .6); const d = k.debts58[0], t = s.clock.ticks;
+          const fx = fxRate86('ru', 'de'); k.privateCash *= fx; k.country = 'de'; k.city18 = residenceCity();
+          const M = countries.de.cost / 12, c0 = k.privateCash / M, cs = [];
+          for (let i = 0; i < 6; i++) { __month(); cs.push(+(k.privateCash / M).toFixed(1)); }
+          out.move = { ok, pay: loanPay308(k, s.clock.ticks), want: d.pay308 * fxRate86('ru', 'de'), c0: +c0.toFixed(1), cs };
+          k.alive = false; }
+        // 7б. Недоплата: денег и дохода нет — остаток долга не уменьшается.
+        { const { k, ok } = mk('de', .6); const d = k.debts58[0];
+          k.bio27.job = null; k.bio27.pension = 0; k.privateCash = 0; const b0 = d.balance;
+          for (let i = 0; i < 3; i++) __month();
+          out.short = { ok, b0, b3: d.balance, short: d.short308 || 0 };
+          k.alive = false; }
+        // 7в. Продолжение за заёмщика: долг — ипотека героя, прогноз = факт.
+        { const { k, ok } = mk('de', .6); k.city18 = residenceCity(); const bal = k.debts58[0].balance;
+          s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+          estateObserve58(); render(); if ($('#modal').open) closeModal();
+          const okc = continueAs274(k.id); for (let i = 0; i < 4 && $('#modal').open; i++) closeModal();
+          s.pending = []; s.clock.running = false;
+          const d = (s.debts || []).find(x => x.from308), b0 = d ? d.balance : null;
+          const F = forecast27514(3).map(f => f.cash), got = [];
+          for (let i = 0; i < 3; i++) { __month(); got.push(s.cash); }
+          out.cont = { ok, okc, bal, hero: d ? { bal: b0, pay: d.payment, m: !!d.mortgage43, prop: !!s.properties.find(p => p.id === d.mortgage43.propertyId) } : null, F: F.map(Math.round), got: got.map(Math.round), after: d ? d.balance : null };
+        }
+        return out;
+      });
+      if (r?.error) check(false, '7. сценарий', r);
+      else {
+        check(r.move.ok && Math.abs(r.move.pay - r.move.want) < 1 && r.move.cs.at(-1) > 0, '7а. после переезда платёж ипотеки — по курсу, кошелёк не обнуляется', r.move);
+        check(r.short.ok && r.short.b3 >= r.short.b0 && r.short.short > 0, '7б. остаток долга уменьшается только на уплаченное', r.short);
+        check(r.cont.ok && r.cont.okc && r.cont.hero && r.cont.hero.m && Math.abs(r.cont.hero.bal - r.cont.bal) < 2 && r.cont.hero.prop, '7в. продолжение за заёмщика: его ипотека — ипотека героя (s.debts, mortgage43, на его квартиру)', r.cont);
+        check(r.cont.F.every((f, i) => Math.abs(f - r.cont.got[i]) < 1.5) && r.cont.after < r.cont.hero?.bal, '7в. после продолжения прогноз = факт, ипотека выплачивается', r.cont);
+      }
+      check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 8. Продолжение жизни, умершей до 308: миграция, старые союзы без «свадьбы» ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', age: '40', seed: 3088 });
+      const r = await ev(pg, () => {
+        Math.random = __calm(seeded269(8));
+        const M = c().cost / 12;
+        familyState27();
+        const sib = __person('Брат', 38, M * 10); familyState27(); sib.bio27.parents = parents17().map(p => p.id);
+        const w = __person('Знакомая', 36, M * 10);
+        w.bio27 ??= { parents: [], children: [], history: [], education: [], study: null, job: { title: 'Y', incomeRatio: 1 }, skill: 35, ambition: .5, educationWish: .3, childrenWish: .5, last: s.clock.ticks, born: s.clock.ticks - 400, health: 90 };
+        s.family27.unions.push({ id: 'u308c', a: sib.id, b: w.id, status: 'together', since: s.clock.ticks - 100, nextChild: s.clock.ticks + 999 });
+        const sis = __person('Сестра', 35, M * 10); familyState27(); sis.bio27.parents = parents17().map(p => p.id);
+        __month();
+        delete s.wallets308; for (const u of s.family27.unions) delete u.w308;
+        for (const p of s.people) { delete p.w308m; if (p.alive && p.age >= 18) p.privateCash = M * 300; }
+        s.dead = true; s.ending = 'x'; log('Последняя запись', 'x', 'Конец', true);
+        estateObserve58(); if ($('#modal').open) closeModal();
+        const okc = continueAs274(sis.id); for (let i = 0; i < 4 && $('#modal').open; i++) closeModal();
+        const sb = s.people.find(p => p.id === sib.id), wb = s.people.find(p => p.id === w.id);
+        const c0 = [sb?.privateCash, wb?.privateCash];
+        __month();
+        return { okc, st: s.wallets308, flagged: s.people.filter(p => p.w308m).length, marks: s.family27.unions.every(u => u.w308), c0, c1: [sb?.privateCash, wb?.privateCash], M };
+      });
+      if (r?.error) check(false, '8. сценарий', r);
+      else {
+        check(r.okc && r.st && r.st.mig > 0 && r.flagged > 0, '8. продолжение жизни до 308 — та же миграция раздутых кошельков', { st: r.st, flagged: r.flagged });
+        check(r.marks && r.c1.every((v, i) => r.c0[i] - v < r.M * 300 * .1), '8. старые союзы отмечены — «свадьбы» в первом месяце нет', r);
+      }
+      check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log(`\nИтог: ${pass} прошло, ${fail} не прошло`);
   process.exit(fail ? 1 : 0);

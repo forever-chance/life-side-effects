@@ -63,9 +63,10 @@ function spend308(p,cash,I,need,more=0){
  const after0=Math.max(0,cash+I-need);
  // 0. Платёж за жильё (npcPropertyBuy58 с первым взносом) — обязательный.
  let out=Math.min(pay,Math.max(0,after0-more));
+ if(pay>0){paid308.set(p.id+'|'+t,{s,pay,paid:out});if(paid308.size>2000)paid308.delete(paid308.keys().next().value);}
  // 1. Сверх нужд — тратится всё, что не откладывается.
  const surplus=I-N;
- if(surplus>0)out+=Math.max(0,surplus-saveShare308(p,r)*I)*(heroParent308(p)?1-K.parentKeep:1);
+ if(surplus>0)out+=Math.max(0,surplus-saveShare308(p,r)*I)*(heroKeeper308(p)?1-K.parentKeep:1);
  let c1=after0-out;
  // 2. Сверх подушки — крупные траты (и миграция старого сохранения — быстрее).
  const cap=pillow308(p,r,N||I||1);
@@ -81,11 +82,21 @@ function spend308(p,cash,I,need,more=0){
  return Math.max(0,Math.min(out,Math.max(0,after0-more)));
 }
 // Платёж за своё жильё (долг в p.debts58, пока не выплачен и не закрыт наследством).
+// Платёж за своё жильё (долг в p.debts58, пока не выплачен и не закрыт наследством) — в деньгах человека: долг в валюте
+// страны покупки, после переезда — по курсу. По графику до until308; после него (недоплаты) — до остатка с процентом.
+function loanDue308(d,t){
+ if(!d||!(d.pay308>0)||!(d.balance>0)||d.estate58)return 0;
+ return t<fin308(d.until308)?fin308(d.pay308):Math.min(fin308(d.pay308),fin308(d.balance)*(1+fin308(d.i308)));
+}
+function loanFx308(d,p){try{return typeof fxRate86==='function'?fin308(fxRate86(d.country||p.country,p.country))||1:1;}catch(e){return 1;}}
 function loanPay308(p,t){
  let v=0;
- for(const d of p?.debts58||[])if(d&&d.pay308>0&&d.balance>0&&!d.estate58&&t<fin308(d.until308))v+=fin308(d.pay308);
+ for(const d of p?.debts58||[])v+=loanDue308(d,t)*(loanDue308(d,t)>0?loanFx308(d,p):0);
  return v;
 }
+// Сколько платежа реально ушло (spend308 режет его, когда денег нет): в памяти страницы, не в s — прогноз и отрисовка
+// сохранение не меняют; месяц (month308) берёт запись своего тика (последний вызов — сам месяц).
+const paid308=new Map();
 function annuity308(P,i,n){return i>0?P*i/(1-Math.pow(1+i,-n)):P/n;}
 // Покупка жилья родни в долг: те же условия и та же квартира, что npcPropertyBuy58 (её объявление — под calm282, без
 // случайных чисел игры), первый взнос и платёж — по каждому владельцу (пара — пополам).
@@ -95,7 +106,7 @@ function buyLoan308(p){
  const city=p.city18||cities[country][0],r=housePool41(country,'flat','suburb')[0];if(!r)return false;
  const q=typeof calm282==='function'?calm282(()=>makeHouse41(r,city,'suburb','low','flat','buy')):null;if(!q)return false;
  const partner=spouse58(p.id),other=partner&&partner!=='player'&&living(partner),owners=other&&other.country===country&&!(typeof parents17==='function'&&parents17().includes(other))?{[p.id]:.5,[other.id]:.5}:{[p.id]:1},price=q.purchase*1.03;
- const i=H.rate/12,n=H.years*12,t=fin308(s.clock.ticks),plan=[];
+ const i=H.rate/12,n=H.years*12,t=fin308(s.clock.ticks),plan=[],hid=id16('npc-home');
  for(const [id,part] of Object.entries(owners)){
   const o=living(id);if(!o||o.age>H.maxAge+5)return false;
   const down=price*part*H.deposit,pay=annuity308(price*part*(1-H.deposit),i,n),inc=income308(o).I;
@@ -104,15 +115,23 @@ function buyLoan308(p){
  }
  for(const x of plan){
   x.o.privateCash=fin308(x.o.privateCash)-x.down;
-  (x.o.debts58??=[]).push({id:id16('npc-home-loan308'),balance:Math.round(x.principal),country,pay308:x.pay,i308:i,until308:t+n,since308:t});
+  (x.o.debts58??=[]).push({id:id16('npc-home-loan308'),balance:Math.round(x.principal),country,pay308:x.pay,i308:i,until308:t+n,since308:t,prop308:hid});
  }
- addNPCProperty58(p,{id:id16('npc-home'),country,city,area:'suburb',kind:'flat',price:q.purchase,rented:false,listing41:q,maintenance41:newMaintenance41()},owners);
+ addNPCProperty58(p,{id:hid,country,city,area:'suburb',kind:'flat',price:q.purchase,rented:false,listing41:q,maintenance41:newMaintenance41()},owners);
  ageNote58(p,'Приобрели квартиру в '+city+': первый взнос из накоплений, остальное — в ипотеку на '+H.years+' лет.');
  return true;
 }
 // С 67 лет нужды ниже на retireCut (прежняя формула вычитала одинаковые 0,65 расходов всю жизнь).
 function oldCut308(p,need){return on308()&&fin308(p?.age)>=wallets308Cfg.retireAge?Math.max(0,fin308(need))*wallets308Cfg.retireCut:0;}
 function heroParent308(p){try{return typeof parents17==='function'&&parents17().includes(p);}catch(e){return false;}}
+// Кто держит героя: родители, опекун ребёнка (care136 — бабушка), хозяйка жилья взрослого героя «у родителей» — у них
+// из запаса идут расходы ребёнка, карманные, помощь и учёба (parentKeep).
+function heroKeeper308(p){
+ if(!p||!s)return false;
+ if(heroParent308(p))return true;
+ try{if(s.age<18&&typeof minorExpenseAdults137==='function'&&minorExpenseAdults137().includes(p))return true;}catch(e){}
+ return s.housing?.mode==='parents'&&s.housing.occupant===p.id;
+}
 // Новый остаток: прежняя формула (не ниже нуля, с 67 лет — с меньшими нуждами) минус траты сверх обязательного.
 function wallet308(p,cash,I,need,more=0){
  const base=Math.max(0,fin308(cash)+fin308(I)-fin308(need)+oldCut308(p,need));
@@ -210,7 +229,15 @@ function month308(){
  // Долг за жильё: остаток — по платёжному графику (наследство estates58 видит его).
  for(const p of s.people){
   if(!p?.alive||!p.debts58)continue;
-  for(const d of p.debts58)if(d&&d.pay308>0&&!d.estate58&&d.balance>0){const m=fin308(d.until308)-t;d.balance=m>0?Math.round(fin308(d.pay308)*(d.i308>0?(1-Math.pow(1+d.i308,-m))/d.i308:m)):0;}
+  const rec=paid308.get(p.id+'|'+t),due=loanPay308(p,t);
+  if(!(due>0))continue;
+  const k=rec&&rec.s===s&&rec.pay>0?Math.min(1,Math.max(0,rec.paid/rec.pay)):1; /* записи нет — кошелёк не считался: как по графику */
+  for(const d of p.debts58){
+   const x=loanDue308(d,t);if(!(x>0))continue;
+   const paid=x*k,interest=fin308(d.balance)*fin308(d.i308);
+   d.balance=Math.max(0,Math.round(fin308(d.balance)+interest-paid));
+   if(k<1)d.short308=Math.round(fin308(d.short308)+x-paid);
+  }
  }
  // Миграция: отметка уходит, когда деньги дошли до оценки или срок вышел.
  for(const p of s.people){
@@ -257,16 +284,40 @@ if(B308.birthKin27)birthKin27=function(union,...rest){
  return p;
 };
 // Продолжение 274: люди переходят со своими деньгами — миграции заново нет, союзы и дети отмечены.
-if(B308.transformLife274)transformLife274=function(F,O,...rest){
- const out=B308.transformLife274.call(this,F,O,...rest);
+if(B308.transformLife274)transformLife274=function(F,O,R,...rest){
+ const out=B308.transformLife274.call(this,F,O,R,...rest);
  try{
-  if(F&&!F.wallets308){
+  if(F){
    const prev=s;s=F;
-   try{s.wallets308={v:308,since:fin308(F.clock?.ticks),mig:0,cont:1};mark308();}finally{s=prev;}
+   try{
+    // Жизнь, умершая до 308: люди переходят с раздутыми кошельками — та же миграция; после 308 — без неё.
+    if(!O?.wallets308){delete s.wallets308;migrate308();}
+    else s.wallets308??={v:308,since:fin308(F.clock?.ticks),mig:0,cont:1};
+    s.wallets308.cont=1;
+    // Союзы и дети, которые уже есть (и союз продолжения union274), — без «свадьбы».
+    mark308();
+    loanToHero308(F,R);
+   }finally{s=prev;}
   }
  }catch(e){console.error(e);}
  return out;
 };
+// Продолжение за заёмщика: его ипотека 308 (p.debts58) — ипотека героя (s.debts, mortgage43: serviceMortgage43 платит,
+// «Долги» debts27514 и прогноз её видят); у доли в общем доме (share274) — своя часть долга, вторая половина остаётся
+// у партнёра.
+function loanToHero308(F,R){
+ if(!R||!Array.isArray(R.debts58))return;
+ const t=fin308(F.clock?.ticks);
+ F.debts??=[];F.properties??=[];
+ for(const d of R.debts58){
+  if(!d||!(d.pay308>0)||!(d.balance>0)||d.estate58||d.hero308)continue;
+  const id=id16('mortgage43'),left=Math.max(1,fin308(d.until308)-t),prop=F.properties.find(p=>p.id===d.prop308);
+  F.debts.push({id,type:'bank',country:d.country||R.country,balance:fin308(d.balance),principal:fin308(d.balance),rate:fin308(d.i308)*12,payment:fin308(d.pay308),term:left,paid:0,missed:0,started:t,from308:d.id,
+   mortgage43:{propertyId:d.prop308||null,interest:0,interestPaid:0,principalPaid:0,owed:0,lastAccrual:t,elapsed:0,history:[],operations:[],status:'active'}});
+  if(prop&&!prop.mortgageId43)prop.mortgageId43=id;
+  d.hero308=id;
+ }
+}
 // Открытие страницы: жизнь, которую saves.js восстановил раньше этого файла (прежнее хранилище, STORE=off), — та же
 // миграция, что loadCharacter (с 304 жизнь открывает boot304 через loadCharacter после загрузки).
 try{if(typeof s!=='undefined'&&s&&!s.dead&&Array.isArray(s.people))migrate308();}catch(e){console.error(e);}
