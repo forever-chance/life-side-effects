@@ -91,6 +91,9 @@ run verify317_troupe env INF=off node tools/verify317_troupe.js
 # 316: романтика — шансы свидания, «давай встречаться» и брака, отказы — с индексом и INF=off.
 run verify316_romance.inf node tools/verify316_romance.js
 run verify316_romance env INF=off node tools/verify316_romance.js
+# 275.71: предложения — окном и пунктом «Ожидают ответа» — и с индексом, и INF=off.
+run verify27571_offers.inf node tools/verify27571_offers.js
+run verify27571_offers env INF=off node tools/verify27571_offers.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
