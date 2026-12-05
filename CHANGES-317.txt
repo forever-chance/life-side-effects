@@ -51,7 +51,7 @@ A. Труппа своего театра (troupe317.js; только театр
 - Прогноз и статус 272 разовые траты 317 (прослушивание, звезда, программа) как ежемесячные не крутят (обёртка
   bzHealth272 вычитает h.once317). Отрисовка ничего не пишет, случайные числа игры не тратятся (h2752, новые люди —
   под calm317). Классы записей — строками в director277-data.js; тексты — troupe317-data.js (в LIVE_DATA text_audit).
-- Подключение: troupe317-data.js, troupe317.js — после biz312.js, перед forks306.js; кэш life-offline-317.
+- Подключение: troupe317-data.js, troupe317.js — после biz312*.js и injury315*.js, перед forks306.js; кэш life-offline-317.
 - Стенд: business_bench.js — NO317=1 (без файлов), CIN317=auto.
 
 Стенд (TYPES=culture253 BYKIND=1 REP286=auto RESP=answer, nl no rs br in, 160 дел на сценарий и вид)
@@ -72,7 +72,12 @@ A. Труппа своего театра (troupe317.js; только театр
 
 Тесты
 - verify317_troupe.js — 40 проверок (с индексом и INF=off), BASE=1 — без файлов (падает).
-- ПРОГОНЫ
+- Прогоны после слияния main (315): verify286_theatre 47/47, verify2861_reviews 51/51, verify27528_theatre 47/47,
+  verify27535_bztext 34/34, verify272_business 97/97 (INF=off и с индексом), verify277c_manager 44/44, verify312_biz 46/46,
+  verify304_storage 79/79, verify273_card 216/216, verify315_injury 77/77, verify314_goal, verify311_elder, verify309_finale,
+  verify307_camps, verify27569_sverka — без FAIL; text_audit — у troupe317-data.js замечаний нет.
+- Регулярки порядка подключения в тестах (verify27548, 27552, 27553, 27561, 27563, 27569, 2831, 295, 305, 307, 309, 311,
+  312, 314) знают troupe317*.js между injury315*.js и forks306.js.
 
 Сознательно не тронуто (следующими сборками)
 - Театральные события из п. 99 (актёр заболел перед премьерой, провал у критиков, техника подвела, права на пьесу,
