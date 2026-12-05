@@ -61,38 +61,43 @@ function withShow2739(title,edit,fn){
 // ---------- 1. Привычки: что даст этот раз ----------
 // Те же правила, что useHabit78 (habits78.js) и habitCost78 (habits261.js): повтор — если прошлый раз не дальше 4 мес.,
 // сила 3 без режима — привычка (каждый месяц сама), её месяц — 7% месячной зарплаты страны у курения, 5% у выпивки
-// (9% с силы 5), потолок здоровья ниже на 2 и 1 (habitPenalty261). Ничего не пишет.
+// (9% с силы 5), потолок здоровья ниже на 2 и 1 (habitPenalty261). Срок повтора: autonomousMonth (habits78.js) в месяц,
+// когда с прошлого раза прошло 4 месяца и номер месяца кратен 3, снимает единицу силы раньше окна — повтор в этот месяц
+// только возвращает её, поэтому срок тогда на месяц раньше (untilTick2739). В режиме «Сокращение» или «Пауза» сила
+// растёт так же, но сама собой привычка не идёт (каждый месяц — только без режима). Ничего не пишет.
 function regCost2739(kind,strength){
  const month=(c().wage||0)/12,share=kind==='smoke'?.07:(strength>=5?.09:.05);
  return Math.max(1,Math.round(month*share));
 }
 function habitHp2739(kind,strength){return kind==='smoke'?(strength>=5?3.5:2):(strength>=5?3:1);}
+function untilTick2739(t){return (t+4)%3===0?t+3:t+4;}
 function habitPlan2739(kind){
  const h=habits78()[kind]||{strength:0},t=tick2739(),st=h.strength||0;
  const recurring=st>=3&&!h.mode,repeated=h.used!=null&&t-h.used<=4;
  const next=Math.min(6,repeated?st+1:1);
  return {kind,h,t,used:h.used===t,cost:habitCost78(kind),next,mood:recurring?0:(kind==='smoke'?1:2),recurring,
-  reg:regCost2739(kind,Math.max(3,next)),hp:habitHp2739(kind,Math.max(3,next)),mode:h.mode||null,until:t+4};
+  reg:regCost2739(kind,Math.max(3,next)),hp:habitHp2739(kind,Math.max(3,next)),mode:h.mode||null,until:untilTick2739(t)};
 }
 function habitHint2739(kind){
  const P=habitPlan2739(kind),H=T2739.hint;
  if(P.used)return H.used;
- const o={cost:money(P.cost),reg:money(P.reg),mood:P.mood,hp:String(P.hp).replace('.',','),until:until2739(P.until)};
+ const o={cost:money(P.cost),reg:money(P.reg),mood:P.mood,hp:String(P.hp).replace('.',','),until:until2739(P.until),next:P.next};
  if(P.recurring)return fill2739(H.regular,o);
- if(P.mode&&(P.h.strength||0)>0)return fill2739(H.slip,o);
+ if(P.mode==='pause')return fill2739(H.pause,o);
+ if(P.mode)return fill2739(H.limit,o);
  return fill2739(P.next>=3?H.third:P.next===2?H.second:H.first,o);
 }
 function habitState2739(kind){
  const h=habits78()[kind]||{strength:0},S=T2739.state,st=h.strength||0;
+ if(h.mode==='pause'||h.mode==='limit')return S[h.mode]+(st?'':S.gone);
  if(!st)return S.none;
- if(h.mode==='pause')return S.pause;
- if(h.mode==='limit')return S.limit;
  return st>=3?S.regular:fill2739(S.rare,{n:st});
 }
 function habitRows2739(kind){
  const P=habitPlan2739(kind),R=T2739.rows,rows=[{label:R.now,value:habitState2739(kind)}];
  rows.push({label:R.once,value:fill2739(T2739.once,{cost:money(P.cost),mood:P.mood})});
- if(!P.recurring)rows.push({label:R.habit,value:fill2739(T2739.habit,{reg:money(P.reg),hp:String(P.hp).replace('.',',')}),note:T2739.habitNote});
+ if(P.mode)rows.push({label:T2739.mode.label,value:T2739.mode[P.mode]||T2739.mode.limit});
+ else if(!P.recurring)rows.push({label:R.habit,value:fill2739(T2739.habit,{reg:money(P.reg),hp:String(P.hp).replace('.',',')}),note:T2739.habitNote});
  return rows;
 }
 // Окно «Перекур с коллегами» / «Ещё по одной?»: повод, карточка, подсказки на кнопках.
@@ -140,12 +145,13 @@ if(B2739.acts2771)acts2771=function(cur,...a){
 function habitDetailEdit2739(kind,title,text,opts){
  const h=habits78()[kind]||{strength:0},t=tick2739(),W=T2739.why,st=h.strength||0;
  let task=null;try{task=quitTask261();}catch(e){}
- if(!st&&h.mode)text=String(text).replace(/^(Пауза|Сокращение)\./,T2739.detailNone);
+ if(!st&&h.mode)text=String(text).replace(/^(Пауза|Сокращение)\./,'$1. '+T2739.detailNone);
+ // habits261 пишет «Месяц курения обходится в N» и в режиме, где месяца нет — только разы по вашему решению.
+ if(h.mode)text=String(text).replace(/Месяц (курения|выпивки) обходится в ([^.]+)\./,'Раз обходится в $2.');
  const o=(opts||[]).map(x=>{
   if(!x)return x;
   const l=String(x.label||'');
   if(l==='Выйти на перекур'||l==='Выпить вечером')return {...x,hint:habitHint2739(kind),why:x.disabled?W.used:undefined};
-  if(l==='Вернуться к обычному режиму')return !st?{...x,hidden:true}:x;
   if(l==='Сократить')return x.disabled?{...x,why:!st?W.noHabit:W.limit}:x;
   if(l==='Сделать паузу')return x.disabled?{...x,why:!st?W.noHabit:W.pause}:x;
   if(/^Попросить поддержки · |^Записать причину для паузы$/.test(l))return x.disabled?{...x,why:!st?W.noHabit:!h.mode?W.noMode:fill2739(W.support,{when:in2739((h.supported??t)+3)})}:x;
@@ -153,8 +159,8 @@ function habitDetailEdit2739(kind,title,text,opts){
   return x;
  });
  const R=T2739.rows,rows=[{label:R.now,value:habitState2739(kind)}];
- if(st>=3)rows.push({label:'Цена',value:money(habitCost78(kind))+'/мес.'});
- else rows.push({label:R.once,value:money(habitCost78(kind))});
+ if(st>=3&&!h.mode)rows.push({label:'Цена',value:money(habitCost78(kind))+'/мес.'});
+ else rows.push({label:'Цена',value:fill2739(T2739.price,{cost:money(habitCost78(kind))})});
  try{const p=habitPenalty261()[kind];if(p.now+p.lasting>=1)rows.push({label:R.health,value:'потолок ниже на '+Math.round(p.now+p.lasting)});}catch(e){}
  try{if(h.mode&&st>=4)rows.push({label:R.risk,value:pct2739(relapseChance261(habit261(kind)))+' в тяжёлый месяц'});}catch(e){}
  const main=st>=3&&!h.mode?[/^Сделать паузу$/,/^Сократить$/]:h.mode&&st?[/^Записаться в группу поддержки$/,/^Попросить поддержки · /,/^Записать причину для паузы$/]:[/^Выйти на перекур$/,/^Выпить вечером$/];
@@ -180,6 +186,8 @@ function talkKind2739(p){
  return T2739.talk[p.want]?p.want:'any';
 }
 function talkText2739(p,k){
+ // Герой 6–13 лет — свои детские тексты (двор, школа, кружок; взрослый рядом), с 14 — общие.
+ if(s.age<14)return fill2739(pick2739(p.age>=18?T2739.talk.kidAdult:T2739.talk.kidPeer,'talkkid|'+k+'|'+p.id),{N:p.name},p.gender==='f');
  const kind=talkKind2739(p),pool=[...(T2739.talk[kind]||[]),...(kind==='kid'||kind==='parent'?[]:T2739.talk.any)];
  return fill2739(pick2739(pool,'talk|'+k+'|'+p.id),{N:p.name},p.gender==='f');
 }
@@ -188,6 +196,7 @@ function hobbyKey2739(k){
  return keys.length?pick2739(keys,'hk|'+k):null;
 }
 function hobbyNote2739(k){
+ if(s.age<14)return {title:T2739.hobbyTitle,text:pick2739(T2739.hobby.kid,'htkid|'+k)};
  const curious=s.clock?.temper==='curious'&&h2739('cur|'+k)<.5,key=curious?null:hobbyKey2739(k);
  const list=curious?T2739.hobby.curious:key&&T2739.hobby[key]?T2739.hobby[key]:T2739.hobby.any;
  const name=key&&T2739.hobby[key]&&hobbies[key]?hobbies[key][0]:''; // увлечение без своих текстов — общий текст и заголовок без названия
@@ -226,7 +235,29 @@ function illLeft2739(a,left){
  if(!a||a.treated||!(a.left>0)||!Number.isFinite(+left))return left;
  return Math.min(left,a.left);
 }
-// Травма (incidents56): выбор помощи не отодвигает конец восстановления дальше, чем он стоял до выбора.
+// Травма (incidents56): срок восстановления без помощи — injury.ends при появлении. Ни выбор помощи, ни «Помощь
+// организована с задержкой» (ответа не было, incidentBegin56) не отодвигают его дальше. На кнопках «Организовать
+// осмотр» и «Доступная помощь…» — когда восстановитесь при каждом (ответ в последний месяц — бывает один и тот же).
+function injEnd2739(q,choice){
+ const inj=s?.incidents56?.injury;if(!inj||inj.id!==q?.id)return null;
+ const t=tick2739(),want=t+(choice==='clinic'?2:3);
+ return inj.ends!=null?Math.min(want,inj.ends):want;
+}
+if(typeof incidentMenu56==='function'){const base=incidentMenu56;incidentMenu56=function(id,...a){
+ let q=null;try{q=incidents56().events.find(x=>x.id===id);}catch(e){}
+ if(!q||!['ankle','bikeCrash'].includes(q.kind)||q.status!=='offered')return base.call(this,id,...a);
+ return withShow2739(null,(t,text,opts)=>{
+  if(!Array.isArray(opts))return null;
+  const add=(x,c)=>{const e=injEnd2739(q,c);return e==null?x:{...x,hint:[x.hint,fill2739(T2739.injury,{when:in2739(e)})].filter(Boolean).join(' · ')};};
+  return {opts:opts.map(x=>x&&/^Организовать осмотр/.test(x.label)?add(x,'clinic'):x&&/^Доступная помощь и более долгое восстановление/.test(x.label)?add(x,'public'):x)};
+ },()=>base.call(this,id,...a));
+};}
+if(typeof incidentBegin56==='function'){const base=incidentBegin56;incidentBegin56=function(...a){
+ const inj=s?.incidents56?.injury,before=inj?.ends,iid=inj?.id;
+ const out=base.apply(this,a);
+ try{const j=s?.incidents56?.injury;if(j&&before!=null&&j.id===iid&&j.ends>before)j.ends=before;}catch(e){console.error(e);}
+ return out;
+};}
 if(B2739.resolveIncident56)resolveIncident56=function(id,choice,...a){
  const z=s?.incidents56,inj=z?.injury,before=inj?.ends,iid=inj?.id;
  const out=B2739.resolveIncident56.call(this,id,choice,...a);
