@@ -71,6 +71,9 @@ run verify27564_speed node tools/verify27564_speed.js
 run verify306_forks.inf node tools/verify306_forks.js
 run verify306_forks env INF=off LONG=0 node tools/verify306_forks.js
 run verify306_forks.store env STORE=off LONG=0 node tools/verify306_forks.js
+# 314: своя цель «накопить сумму» — и с индексом, и INF=off.
+run verify314_goal.inf node tools/verify314_goal.js
+run verify314_goal env INF=off node tools/verify314_goal.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

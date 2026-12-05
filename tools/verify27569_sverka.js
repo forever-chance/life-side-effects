@@ -97,7 +97,7 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
   await section('0. порядок и файлы', async () => {
     const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const i = order.indexOf('fixes27569.js'), b = order.indexOf('bootstrap61.js');
-    check(i > 0 && order[i - 1] === 'fixes27568.js' && order.slice(i + 1, b).every(f => /^(forks306|prof305|jobs305|camps307|wallets308|finale309|elder311|reviews313|storage304)(-data)?\.js$/.test(f)) && order[b - 1] === 'storage304.js', '0. fixes27569.js — сразу после fixes27568.js, за ним только 305–307 и storage304.js перед bootstrap61.js', order.slice(i - 1, b + 1));
+    check(i > 0 && order[i - 1] === 'fixes27568.js' && order.slice(i + 1, b).every(f => /^(forks306|prof305|jobs305|camps307|wallets308|finale309|elder311|reviews313|goals314|storage304)(-data)?\.js$/.test(f)) && order[b - 1] === 'storage304.js', '0. fixes27569.js — сразу после fixes27568.js, за ним только 305–307 и storage304.js перед bootstrap61.js', order.slice(i - 1, b + 1));
     check(/fixes27569\.js\?v=275\.69"/.test(INDEX_RAW) && /storage304-boot\.js\?v=275\.69"/.test(INDEX_RAW), '0. ?v=275.69 у fixes27569.js и storage304-boot.js');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes27569.js') && !raw.trim().includes('\n'), '0. fixes27569.js в offline-assets.json (одна строка)');
