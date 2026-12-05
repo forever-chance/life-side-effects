@@ -105,6 +105,9 @@ run verify2738_pets env INF=off node tools/verify2738_pets.js
 # (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
 run verify27574_saves.inf node tools/verify27574_saves.js
 run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
+# 258.1: ранняя смерть — внешняя составляющая риска, дети с 1 года, причина, продолжение за ребёнка — с индексом и INF=off.
+run verify2581_death.inf node tools/verify2581_death.js
+run verify2581_death env INF=off node tools/verify2581_death.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
