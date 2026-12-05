@@ -71,6 +71,9 @@ run verify27564_speed node tools/verify27564_speed.js
 run verify306_forks.inf node tools/verify306_forks.js
 run verify306_forks env INF=off LONG=0 node tools/verify306_forks.js
 run verify306_forks.store env STORE=off LONG=0 node tools/verify306_forks.js
+# 310: эмиграция — признание диплома, места без языка, практика, «что мешает» — с индексом и INF=off.
+run verify310_emigr.inf node tools/verify310_emigr.js
+run verify310_emigr env INF=off node tools/verify310_emigr.js
 # 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
 run verify312_biz.inf node tools/verify312_biz.js
 run verify312_biz env INF=off node tools/verify312_biz.js
