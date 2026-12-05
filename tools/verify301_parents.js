@@ -145,7 +145,9 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       const ps = parents17(); ps.forEach(p => p.privateCash = countries.br.cost * 2);
       // Зачисление месяца (familyMonthly17 на следующем тике) — без прочих трат месяца (карманные, покупка жилья родне).
       const x = s.clock; x.ticks++; const bill = kidsBill301();
-      const exp = ps.map(p => p.privateCash + __credit(p) - (bill.pay[p.id] || 0));
+      // 308: кошелёк — wallet308 (траты сверх обязательного): ожидаемое — та же функция.
+      const sp = p => typeof spend308 === 'function' ? spend308(p, p.privateCash, countries[p.country].wage * (p.bio27 ? (p.bio27.job?.incomeRatio ?? p.bio27.pension ?? 0) : p.finance17.incomeRatio) / 12, countries[p.country].cost * p.finance17.expenseRatio / 12 + (p.finance17.obligations || 0) + (bill.pay[p.id] || 0)) : 0;
+      const exp = ps.map(p => p.privateCash + __credit(p) - (bill.pay[p.id] || 0) - sp(p));
       out.kids = bill.homes.map(h => h.kids.map(k => k.id + ':' + k.age).join(','));
       out.per = ps.map(p => bill.pay[p.id] * 12 / countries.br.cost);
       familyMonthly17();
@@ -219,9 +221,11 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       const sis = __person('Сестра', 60, 34, 'f'); familyState27();
       sis.bio27.job = { title: 'Работа', incomeRatio: 1, cls301: 1 }; sis.privateCash = countries.br.cost * 3;
       const kid = __person('Племянник', 40, 6, 'm'); familyState27(); kid.bio27.parents = [sis.id]; kid.city18 = sis.city18;
-      const x = s.clock; x.ticks++; const due = kidsBill301().pay[sis.id] || 0; x.ticks--;
-      const c0 = sis.privateCash; __month();
-      const exp = Math.max(0, c0 + (countries.br.wage * 1 - countries.br.cost * .65) / 12 - due);
+      const x = s.clock; x.ticks++; const due = kidsBill301().pay[sis.id] || 0;
+      const c0 = sis.privateCash;
+      // 308: кошелёк родни — wallet308 (траты сверх обязательного, дети — после).
+      const exp = typeof wallet308 === 'function' ? Math.max(0, wallet308(sis, c0, countries.br.wage / 12, countries.br.cost * .65 / 12, due) - due) : Math.max(0, c0 + (countries.br.wage * 1 - countries.br.cost * .65) / 12 - due);
+      x.ticks--; __month();
       return { due, got: sis.privateCash, exp };
     });
     ck(() => r4.due > 0 && Math.abs(r4.got - r4.exp) < 1, '4. сестра героя с сыном 6 лет платит за него из своего кошелька (family27)', r4);
@@ -285,7 +289,9 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
         if (typeof render === 'function') render();
         out.afterRender = ids.map(id => living(id)?.privateCash);
         const x = s.clock; x.ticks++; const bill = typeof kidsBill301 === 'function' ? kidsBill301() : { pay: {} }; x.ticks--;
-        const exp = ids.map(id => { const p = living(id); const r = p.bio27.job.incomeRatio; return Math.max(0, p.privateCash + countries[p.country].wage * r / 12 - countries[p.country].cost * .45 / 12 - (bill.pay[id] || 0)); });
+        x.ticks++; /* 308: wallet308 — на тике месяца */
+        const exp = ids.map(id => { const p = living(id); const r = p.bio27.job.incomeRatio, I = countries[p.country].wage * r / 12, N = countries[p.country].cost * .45 / 12 + (bill.pay[id] || 0); return typeof wallet308 === 'function' ? wallet308(p, p.privateCash, I, N) : Math.max(0, p.privateCash + I - N); });
+        x.ticks--;
         x.ticks++; familyMonthly17();
         out.month = ids.map(id => living(id)?.privateCash); out.exp = exp; out.big = big;
         return out;
