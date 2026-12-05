@@ -555,7 +555,8 @@ const store304=(()=>{
  api.fbWrites=0;
  api.readyPromise=new Promise(res=>{
   let done=false,t=null;
-  const t0=Date.now();
+  // performance.now, а не Date.now: тесты считают вызовы Date.now (зерно жизни), лишний вызов при загрузке меняет жизнь.
+  const now=()=>{try{return performance.now();}catch{return 0;}},t0=now();
   const finish=fn=>(...a)=>{if(done)return;done=true;clearTimeout(t);try{fn(...a);}catch(e){console.error(e);if(!api.ready)fallback(e);}res();};
   const late=D=>{
    if(!done||api.mode!=='fallback'||!api.timedOut||api.fbWrites||(typeof s!=='undefined'&&s))return;
@@ -564,7 +565,7 @@ const store304=(()=>{
   };
   const wait=()=>{
    if(done)return;
-   if((realGet(STORE304.mark)||realGet(STORE304.inDb))&&Date.now()-t0<(STORE304.waitMovedMs||STORE304.waitMs)){t=setTimeout(wait,1000);return;}
+   if((realGet(STORE304.mark)||realGet(STORE304.inDb))&&now()-t0<(STORE304.waitMovedMs||STORE304.waitMs)){t=setTimeout(wait,1000);return;}
    finish(()=>{api.timedOut=true;fallback(new Error('timeout'));})();
   };
   t=setTimeout(wait,STORE304.waitMs);
