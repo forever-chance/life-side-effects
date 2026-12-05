@@ -435,6 +435,8 @@ function winEl311(q){
    break;}
   default:return null;
  }
+ /* 311.1: окно без единой доступной кнопки нельзя закрыть ответом — время вставало (el-01: все варианты серые) */
+ if(!opts.some(x=>x&&!x.disabled))opts.push({label:'Пока не знаю, что делать',hint:'решите позже — просьба останется',fn:()=>{mem311(P,'later');}});
  shown311(q);
  return {title:fill311(T.title,o),text:fill311(text,o),opts};
 }
