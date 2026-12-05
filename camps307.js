@@ -708,7 +708,7 @@ function heroParents307(){
 function heroOk307(){const H=camps307Cfg.hero;return !!s&&!s.dead&&s.age>=H.from&&s.age<=H.to&&heroParents307().length>0;}
 function heroKind307(){
  const ms=(s.clubs19?.memberships||[]).filter(m=>m.status==='active').map(m=>m.type);
- const ks=kinds307(s.country).filter(k=>k!=='sea'||true);
+ const ks=kinds307(s.country);
  const liked=ks.filter(k=>(camps307Kinds[k].interest||[]).some(x=>ms.includes(x)));
  return pick307(liked.length?liked:ks,'heroKind|'+yr307(tick307()));
 }

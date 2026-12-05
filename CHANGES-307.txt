@@ -6,7 +6,7 @@
 пункты 2 «Не хочет в лагерь» и 3 «Просьбы растут из прошлого», и зеркальная сторона героя-ребёнка.
 
 Новые файлы: camps307-data.js (страны, виды, форматы, числа, тексты — в LIVE_DATA text_audit), camps307.js (код) — оба
-последними перед storage304.js (после parents303*.js и fixes2756x; forks306.js сборки 306 встаёт между ними и
+последними перед storage304.js (после parents303*.js, fixes27564.js и fixes27566–27568.js; forks306.js сборки 306 встаёт между ними и
 storage304.js); camps307-win.js — открывает окна очереди, после parents303-win.js, до gate277b.js;
 tools/verify307_camps.js (BASE=1 — без файлов, INF=off — без индекса 294); docs/plans/camps/texts-camps.md — все строки
 окон и записей для владелицы.
