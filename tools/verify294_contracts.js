@@ -158,6 +158,9 @@ const { page, check, done, BASE, chromium } = require('./verify294_lib.js');
     const r = await pg.evaluate(([y, seed]) => {
       __family({ salary: 1.2, loan: false, mortgage: false, study: false, car: false, pet: false, partner: false, kids: [], kid8: false, club: false, nanny: 0 });
       if (seed && s.inf294) s.inf294.seed = seed;
+      // 294.2: у Сербии с правилами 294.2 девальвации нет (цены еврозоны) — запись о скачке цен проверяется на сохранении 294,
+      // открытом в 2030 (до года b2942 ряды прежние).
+      if (seed === 't294-3' && s.inf294) { s.inf294.b2942 = 2030; cacheSeed294 = null; cache294 = {}; }
       s.year = y; s.clock.month = 11; s.director277 = s.director277 || {}; s.director277.y = null;
       const rand = Math.random; Math.random = __calm(rand);
       try { __month(); __month(); } finally { Math.random = rand; }
