@@ -436,8 +436,12 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
       const rows = await jobs(city, { fr: 6, en: 2 }, 'fr');
       check('франкоязычная (английский A2) в городе ' + city + ': язык не мешает ни в одной из ' + rows.length + ' вакансий (было мешал в ' + langBlocked(was) + '), откликнуться можно на ' + free(rows) + ' (было ' + free(was) + ')', rows.length === was.length && langBlocked(was) > 0 && langBlocked(rows) === 0 && free(rows) > free(was) && rows.every((r, i) => r[0] === was[i][0] && r[3] === 'fr'), rows.filter(r => /Английский|Французский/.test(r[4]) || r[3] !== 'fr').slice(0, 3));
     }
-    const ott = await jobs(OTTAWA, { fr: 6, en: 2 }, 'fr');
-    check('франкоязычная в Оттаве: как в 279.1.1 — вакансии на английском, нужен английский', JSON.stringify(ott) === JSON.stringify(ref.francoOtt) && langBlocked(ott) > 0, ott.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.francoOtt[i])).slice(0, 3));
+    const ott0 = await jobs(OTTAWA, { fr: 6, en: 2 }, 'fr');
+    // 310: у профессий «почти без языка» (склад, уборка, сцена, станки — emigr310Cfg.lowProfs) часть мест берут с
+    // английским A2 (по зерну жизни — в эталоне и здесь разные места); сравнение с 279.1.1 — без причины у этих профессий.
+    const cut310 = rows => rows.map(r => /-(cleaner|warehouse|courier|dogwalker38|landscaper|stagehand|operator)-fte/.test(r[0]) ? r.slice(0, 4) : r);
+    const ott = cut310(ott0), refOtt = cut310(ref.francoOtt);
+    check('франкоязычная в Оттаве: как в 279.1.1 — вакансии на английском, нужен английский', JSON.stringify(ott) === JSON.stringify(refOtt) && langBlocked(ott) > 0, ott.map((r, i) => [r, refOtt[i]]).filter(([a, b]) => JSON.stringify(a) !== JSON.stringify(b)).slice(0, 4));
     const applied = await pg.evaluate(M => {
       __live(M); __speaker({ fr: 6, en: 2 }, 'fr');
       const x = path16(), out = {};

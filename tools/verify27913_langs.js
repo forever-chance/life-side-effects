@@ -210,6 +210,7 @@ const MAKE_SAVE = status => {
     ref.born = await pg.evaluate(() => [s.birthCity, path16().native.join(), JSON.stringify(path16().languages)]);
     ref.cat = await pg.evaluate(OPEN_FN, [['Барселона', 'Валенсия', 'Бильбао', 'Сантьяго-де-Компостела'], { es: 2, en: 1, cat: 6, eus: 6, glg: 6 }, ['cat', 'eus', 'glg'], null]);
     ref.admit = await pg.evaluate(ADMIT_FN);
+    /* 310: сравнение с 279.1.2 — без мест «почти без языка» и вакансий на английском (window.__emigr310Off) */ await pg.evaluate(() => { window.__emigr310Off = true; });
     ref.jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
     /* 290: «Видеооператор» — алиас «Оператора кино и телевидения», вакансий у него больше нет (prof290.js) */
     ref.jobsEs = ref.jobsEs.filter(r => !/-cameraoperator(-|$)/.test(r[0]));
@@ -522,6 +523,7 @@ const MAKE_SAVE = status => {
     // Работа в Барселоне.
     /* 290: мягче ворота (prof290.js, softGates290) — причина называет новое требование; сверяем с 279.1.2 по прежнему тексту */
     const was290 = rows => JSON.parse(JSON.stringify(rows).replace(/Обязателен диплом: Магистратура · любое направление/g, 'Обязателен диплом: Магистратура · Педагогика').replace(/Обязателен диплом: Бакалавриат · педагогика, история или история искусств/g, 'Обязателен диплом: Бакалавриат · Педагогика').replace(/Обязателен диплом: (Бакалавриат|PhD) · естественные науки, информатика, инженерия или медицина/g, 'Обязателен диплом: $1 · Естественные науки'));
+    /* 310: как в эталоне — без мест 310 */ await pg.evaluate(() => { window.__emigr310Off = true; });
     const jobsEs = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN));
     /* 295: ворота диплома по специальности (prof295.js) пишут причину по-новому («Обязателен диплом: Бакалавриат ·
        Машиностроение», «Нужен курс «…» или диплом колледжа «…»», без диплома допуск не упоминается), у автомеханика,
