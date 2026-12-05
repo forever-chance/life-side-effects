@@ -205,7 +205,7 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         out.labels = __labels().map(x => x.l);
         out.open = __click(/^Больше не спрашивать$/);
         out.askTitle = $('#modal h2')?.textContent; out.ask = __labels().map(x => x.l + ' [' + x.h + ']');
-        out.noSelf = !out.ask.some(l => /Помогать самому/.test(l));
+        out.noSelf = !out.ask.some(l => /Помогать сам(ому|ой)/.test(l));
         out.pay = __click(/^Всегда оплачивать уход · /);
         out.mode = mom.elder27561?.mode; out.care = a.care && { mode: a.care.mode, status: a.care.status };
         __close();

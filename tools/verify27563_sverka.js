@@ -475,7 +475,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         check(c.group.length >= 2 && c.group.every(b => /^Порог · /.test(b.l) && b.s && !/^Порог/.test(b.s) && b.fs === '0px'), 'C1. в группе «Порог оценок» на экране — без «Порог · »', c.group);
         const e = r.elder;
         check(/Самостоятельность/.test(e.more) && !e.top.includes('Самостоятельность') && e.top.includes('Помощь в быту') && e.top.includes('Договорённость'), 'C8. «Возраст и самостоятельность» — в «Подробнее», наверху помощь и договорённость', e);
-        const first = e.labels.find(b => /^Помогать самому|^Нанять помощника/.test(b.l));
+        const first = e.labels.find(b => /^Помогать сам(ому|ой)|^Нанять помощника/.test(b.l));
         check(first && first.top < e.h - 60, 'C8. кнопки — на первом экране 360', e.labels.slice(0, 3));
         check(r.opts.length >= 1 && r.opts.every(t => /ё/.test(t)), 'C2. ё в списке профессий окна «Где учиться»', r.opts);
         check(r.family === 'Поехать вслед за семьёй?', 'C2. «Поехать вслед за семьёй?»', r.family);
