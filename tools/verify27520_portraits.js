@@ -149,7 +149,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
   const py = require('child_process').spawnSync('python3', [path.join(__dirname, 'portrait_scrap27520.py'), '--check'], { encoding: 'utf8' });
   if (py.error || /ModuleNotFoundError/.test(py.stderr || '')) console.log('     (проверка файлов пропущена: нет python3 или Pillow)');
   else check('в portraits34 нет обрезков соседних ячеек', py.status === 0, py.stdout.slice(-400));
-  const vers = await pg.evaluate(() => portraitCatalog33.filter(a => a.imageVersion === '275.20').length);
+  const vers = await pg.evaluate(() => portraitCatalog33.filter(a => portraitCut27520.includes(a.id) && (a.imageVersion === '275.20' || a.imageVersion === '275.72')).length); /* 275.72: у 4 из них файл ещё раз вычищен — версия 275.72 */
   check('у 21 портрета с исправленными файлами новая версия адреса картинки', BASE || vers === 21, vers);
   check('ошибок на странице нет', !errors.length, errors);
   console.log(`\n${pass} ok, ${fail} FAIL`);
