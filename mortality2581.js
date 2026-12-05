@@ -80,8 +80,10 @@ function dangerJob2581(){
  const k=typeof injury315Profs==='object'?injury315Profs[id]?.k:null;
  return ['heavy','stunt','circus','sport'].includes(k)?mortality2581Mul.heavy:0;
 }
-function habit2581(kind){try{return typeof habits78==='function'?+(habits78()[kind]?.strength||0):0;}catch(e){return 0;}}
-function travel2581(){try{return typeof travel2758==='function'?travel2758():'walk';}catch(e){return 'walk';}}
+// Только чтение: состояние привычек, транспорта и характера не заводится (его заводят их месяцы) — иначе бросок
+// года менял бы, когда они появятся, и ход жизни.
+function habit2581(kind){return +(s.habits78?.[kind]?.strength||0)||0;}
+function travel2581(){try{return s.transport56&&typeof travel2758==='function'?travel2758():'walk';}catch(e){return 'walk';}}
 function crime2581(){
  try{const a=typeof homeArea288==='function'?homeArea288():null;if(!a||typeof crimeMul288!=='function')return 1;return 1+(crimeMul288(a.crime)-1)*mortality2581Mul.crime;}
  catch(e){return 1;}
@@ -93,7 +95,7 @@ function mult2581(){
  if(s.age>=M.smokeFrom)m*=1+M.smoke*habit2581('smoke');
  m*=dangerJob2581()||1;
  m*=crime2581();
- if(typeof trait2772==='function')m*=trait2772(s,'death.external')||1;
+ if(typeof trait2772==='function'&&s.character43)m*=trait2772(s,'death.external')||1;
  const [lo,hi]=mortality2581Cfg.mul;
  return Math.max(lo,Math.min(hi,m));
 }

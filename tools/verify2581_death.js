@@ -4,7 +4,7 @@
 // • Таблица: все 25 стран, у женщин 45q15 ниже, чем у мужчин, 15q1 — доли процента, уверенность A/B/C.
 // • Формула: до 1 года и в первый бросок (возраст 1) — ноль; дети 2–15 — 15q1 страны (±3%); взрослые — внешняя часть
 //   45q15 по cfg (цель − здоровье, не меньше minShare); после 60 держится до 65 и сходит к нулю к 80; нигде нет NaN.
-// • Итог года = 1 − (1 − здоровье)(1 − внешнее); прежняя формула здоровья не тронута (deathChance258 из health259 —
+// • Итог года = 1 − (1 − здоровье)(1 − внешнее), расчёт только читает (не заводит transport56, habits78); прежняя формула здоровья не тронута (deathChance258 из health259 —
 //   те же числа); бросок смерти — ровно один Math.random в год, как раньше (поток случайных чисел не сдвигается).
 // • Поправки поведения: за рулём > пешком, выпивка 6 — ×1,6, курение с 35, опасная работа, черты «Осторожный» ×0,8 и
 //   «Авантюрный» ×1,25 (ключ death.external), итог в пределах ×0,7…×2.
@@ -66,6 +66,8 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       out.loaded = typeof extChance2581 === 'function' && typeof mortality2581Country === 'object';
       if (!out.loaded) return out;
       const C = mortality2581Country, cfg = mortality2581Cfg, ccs = Object.keys(countries);
+      // Бросок года только читает: не заводит состояние транспорта, привычек и характера (их заводят их месяцы).
+      { const t = s.transport56, h = s.habits78; delete s.transport56; delete s.habits78; s.mort2581 = { t0: -1e9 }; deathChance258(40, 90); out.pure = !s.transport56 && !s.habits78; if (t) s.transport56 = t; if (h) s.habits78 = h; }
       out.cover = ccs.filter(cc => !C[cc]);
       out.bad = ccs.filter(cc => C[cc] && !(C[cc].f < C[cc].m && C[cc].k > 0.5 && C[cc].k < 20 && /^[ABC]$/.test(C[cc].c)));
       // Чистые расчёты: без отметки начала жизни, без поправок поведения (как у среднего игрока, mulMean).
@@ -98,6 +100,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       // Поправки поведения.
       const m = {};
       s.age = 40; s.job = null;
+      if (typeof transportState56 === 'function') transportState56();
       const keepT = travel2758;
       travel2758 = () => 'walk'; m.walk = mult2581(); travel2758 = () => 'car'; m.car = mult2581(); travel2758 = () => 'bike'; m.bike = mult2581();
       travel2758 = () => 'walk';
@@ -106,8 +109,9 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       const jid = mortality2581Jobs.find(id => professions16.some(p => p.id === id)) || 'welder';
       s.job = { professionId: jid, title: 'x' }; m.job = mult2581() / m.walk; m.jid = jid; s.job = null;
       const keepIds = s.character43?.ids; s.character43 ??= {}; s.traits2772 ??= {}; const on = s.traits2772.on; s.traits2772.on = true;
-      s.character43.ids = ['trait-02']; m.cautious = mult2581() / m.walk;
-      s.character43.ids = ['trait-03']; m.adventure = mult2581() / m.walk;
+      s.character43.ids = []; const m0 = mult2581();
+      s.character43.ids = ['trait-02']; m.cautious = mult2581() / m0;
+      s.character43.ids = ['trait-03']; m.adventure = mult2581() / m0;
       hb.drink.strength = 6; hb.smoke.strength = 6; travel2758 = () => 'car'; s.job = { professionId: jid }; m.max = mult2581();
       s.character43.ids = keepIds; s.traits2772.on = on; hb.drink.strength = 0; hb.smoke.strength = 0; s.job = null; travel2758 = keepT;
       out.m = m;
@@ -141,6 +145,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       check(!r.adultBad.length, 'взрослые 16–60: внешняя часть 45q15 = цель − здоровье (не меньше minShare), ±3%', r.adultBad);
       check(!r.fadeBad.length, 'после 60: держится до 65, сходит, к 80 — ноль', r.fadeBad);
       check(r.base, 'прежняя формула здоровья (health259) не тронута');
+      check(r.pure, 'риск года только читает: состояние транспорта и привычек не заводится (иначе меняется ход жизни)');
       check(r.sum.every(Boolean), 'итог года = 1 − (1 − здоровье)(1 − внешнее), больше прежнего', r.sum);
       check(r.draws === 1, 'бросок смерти — один Math.random в год, как раньше', r.draws);
       const m = r.m;

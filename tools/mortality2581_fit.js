@@ -49,7 +49,8 @@ function prep(r) {
 const T = lives.map(r => ({ cc: r.start.country, t: prep(r) }));
 let mulSum = 0, mulN = 0;
 function ext(cc, g, a, cur) {
-  sb.__cur = cur; sb.s = { age: a, gender: g, country: cc, job: cur.prof ? { professionId: cur.prof } : null, clock: { ticks: 1e6 }, mort2581: { t0: -1e9 }, people: [] };
+  sb.__cur = cur; sb.s = { age: a, gender: g, country: cc, job: cur.prof ? { professionId: cur.prof } : null, clock: { ticks: 1e6 }, mort2581: { t0: -1e9 }, people: [],
+    transport56: {}, habits78: { drink: { strength: cur.drink || 0 }, smoke: { strength: cur.smoke || 0 } }, character43: { ids: (cur.tr || '').split(',').filter(Boolean) } };
   if (a >= 16 && a <= 60) { mulSum += sb.mult2581(); mulN++; }
   return sb.extChance2581(a);
 }
