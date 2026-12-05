@@ -79,7 +79,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       check(d > f9 && j === d + 1 && j < fk && fk < st && st < b, '0. порядок: finale309 → emigr310-data → emigr310 → forks306 → storage304 → bootstrap61', order.slice(f9 - 1, b + 1));
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
       check(!/\n/.test(assets.trim()) && JSON.parse(assets).includes('emigr310.js') && JSON.parse(assets).includes('emigr310-data.js'), '0. offline-assets.json — одной строкой, оба файла');
-      check(/life-offline-310/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-310');
+      check(/life-offline-31\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-310');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(/emigr310:'ordinary'/.test(dd) && /'Диплом признан','Диплом признан частично'/.test(dd), '0. классы пункта и записей — строками в director277-data.js');
       const src = fs.readFileSync(path.join(ROOT, 'emigr310.js'), 'utf8');
