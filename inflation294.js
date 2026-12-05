@@ -117,56 +117,92 @@ function muAt294(d,Y){
  return d.mu>sc.muLong?sc.muLong+(d.mu-sc.muLong)*Math.pow(sc.conv,n):d.mu;
 }
 // Ряды страны для зерна: π, w (% за год Y), P, W (на 1 января Y, 2022 = 1), F (курс к 2022), I (индексация пенсий).
-function series294(seed,cc){
+// 294.2: b — год, с которого действуют правила 294.2 (st.b2942: новая жизнь — 2022, старое сохранение — год первого
+// открытия, b = Infinity — всё по правилам 294). Годы до b — ровно как в 294 (те же ключи хеша, те же параметры —
+// у Сербии прежние o294), поэтому уровни на 1 января года b и раньше не меняются: скачка нет. С года b:
+// • курс страны со своей валютой следует за относительной инфляцией (полный ППС) и возвращается к реальному уровню 2021
+//   года: F_{Y+1} = F_Y · (P_{Y+1}/P_Y) / (E_{Y+1}/E_Y) · g · (q_Y)^rho, q = P/(E·F) — реальный курс (2022 = 1);
+//   девальвация — скачок курса f при скачке цен x: сверх роста цен курс падает ещё в g = max(1, f/(1+x)) раз;
+//   колебание — exp(sd·z) в год (хеш зерна, страны и года);
+// • страна евро (и Сербия — деньги игры в евро) курса не имеет: её инфляцию тянет к уровню цен еврозоны
+//   (якорь anchor2942: μ − 100·pull·ln q, сдвиг не больше cap п. п., вниз не ниже floor), чтобы реальный курс держался
+//   около 2021 года.
+// Сдвиг якоря инфляции страны евро, п. п.: −100·pull·ln q, q = P/E на 1 января года, не больше cap.
+function pull2942(q){
+ const X=typeof inflation2942!=='undefined'?inflation2942:null;
+ if(!X||!(X.pull>0)||!(q>0)||!Number.isFinite(q))return 0;
+ return Math.max(-X.cap,Math.min(X.cap,-100*X.pull*Math.log(q)));
+}
+// Якорь страны евро с тягой: вниз — не ниже floor (иначе там, где цены уже ушли от еврозоны, — дефляция годами).
+function anchor2942(mu,q){
+ const X=typeof inflation2942!=='undefined'?inflation2942:null,v=mu+pull2942(q);
+ return X&&Number.isFinite(X.floor)?Math.max(Math.min(mu,X.floor),v):v;
+}
+function b2942Of294(st){return Number.isFinite(st?.b2942)?st.b2942:Infinity;}
+function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st)):null;}
+function series294(seed,cc,b){
+ b=b===Infinity?Infinity:Number.isFinite(b)?Math.max(Y0_294,Math.round(b)):Y0_294;
  if(cacheSeed294!==seed){cacheSeed294=seed;cache294={};}
- if(cache294[cc])return cache294[cc];
- const d=typeof inflation294Data!=='undefined'?inflation294Data[cc]:null;if(!d)return null;
+ const key=cc+'|'+b;
+ if(cache294[key])return cache294[key];
+ const d0=typeof inflation294Data!=='undefined'?inflation294Data[cc]:null;if(!d0)return null;
+ const dOld=d0.o294?{...d0,...d0.o294}:d0; // 294.2: параметры сценария 294 (у Сербии — прежние)
  const sc=inflation294Scenario,N=sc.last-Y0_294+2,E=euro294Series(seed);
- const pi=new Float64Array(N),w=new Float64Array(N),fxShock=new Float64Array(N).fill(1),shocks=[];
- const euro=sc.euro.includes(cc);
- let prev=d.y[2025]?.[0]??d.mu;
- for(let i=0;i<N;i++){
-  const Y=Y0_294+i,row=d.y[Y];
-  if(row){pi[i]=row[0];w[i]=row[2];prev=row[0];continue;}
-  const n=Y-2025,hi=d.g==='hi',mu=muAt294(d,Y);
-  // После проверки 294: разброс сходится в той же доле, что якорь (σ·μ(Y)/μ), реальный рост зарплат выше wrLong — к нему.
-  const sd=d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
-  const wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
-  let p=mu+sc.phi*(prev-mu)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
-  const chance=hi?sc.shock.oecd+((sc.shock[d.g]||0)-sc.shock.oecd)*Math.pow(sc.conv,n):(sc.shock[d.g]||0);
-  if(u294(seed+'|'+cc+'|shock|'+Y)<chance){
-   const kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
-   if(kind==='deval'){
-    const a=u294(seed+'|'+cc+'|dv|'+Y),b=u294(seed+'|'+cc+'|df|'+Y);
-    p+=sc.deval.pi[0]+(sc.deval.pi[1]-sc.deval.pi[0])*a;
-    if(!euro)fxShock[i]=sc.deval.fx[0]+(sc.deval.fx[1]-sc.deval.fx[0])*b;
-   }else{p+=sc.recession.pi;wAdj=sc.recession.w;}
-   shocks.push({y:Y,kind});
-  }
-  p=Math.max(sc.min,Math.min(sc.max,p));
-  pi[i]=p;w[i]=p+wr+sc.lag*(prev-p)+wAdj;prev=p;
- }
+ const X=typeof inflation2942!=='undefined'?inflation2942:{rho:0,pull:0,cap:0};
+ const pi=new Float64Array(N),w=new Float64Array(N),fxShock=new Float64Array(N).fill(1),dvPi=new Float64Array(N),shocks=[];
  const P=new Float64Array(N),W=new Float64Array(N),F=new Float64Array(N),I=new Float64Array(N);
  P[0]=W[0]=F[0]=I[0]=1;
- const spot=fxSpot294(cc);
- for(let i=1;i<N;i++){
-  const Y=Y0_294+i;
-  P[i]=P[i-1]*(1+pi[i-1]/100);
-  W[i]=W[i-1]*(1+w[i-1]/100);
-  I[i]=I[i-1]*Math.max(.9,1+penGrowth294(d,pi[i-1],w[i-1])/100);
-  if(euro)F[i]=1;
-  else if(d.y[Y-1]&&Y-1>=2022)F[i]=d.y[Y-1][1]/spot;
-  else F[i]=F[i-1]*Math.max(.5,1+sc.fxK*(pi[i-1]-E.pi[i-1])/100)*fxShock[i-1];
-  if(!(F[i]>0))F[i]=F[i-1];
+ const euro=sc.euro.includes(cc),spot=fxSpot294(cc);
+ let prev=d0.y[2025]?.[0]??d0.mu;
+ for(let i=0;i<N;i++){
+  const Y=Y0_294+i,row=d0.y[Y],nw=Y>=b,d=nw?d0:dOld;
+  if(row){pi[i]=row[0];w[i]=row[2];prev=row[0];}
+  else{
+   const n=Y-2025,hi=d.g==='hi',mu=muAt294(d,Y);
+   // После проверки 294: разброс сходится в той же доле, что якорь (σ·μ(Y)/μ), реальный рост зарплат выше wrLong — к нему.
+   const sd=d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
+   const wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
+   // 294.2: евро — тяга к уровню цен еврозоны прибавляется к якорю (не к π: через phi она копилась бы до cap/(1−phi)).
+   const muE=nw&&euro?anchor2942(mu,P[i]/E.P[i]):mu;
+   let p=muE+sc.phi*(prev-muE)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
+   const chance=hi?sc.shock.oecd+((sc.shock[d.g]||0)-sc.shock.oecd)*Math.pow(sc.conv,n):(sc.shock[d.g]||0);
+   if(u294(seed+'|'+cc+'|shock|'+Y)<chance){
+    const kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
+    if(kind==='deval'){
+     const a=u294(seed+'|'+cc+'|dv|'+Y),bb=u294(seed+'|'+cc+'|df|'+Y),x=sc.deval.pi[0]+(sc.deval.pi[1]-sc.deval.pi[0])*a;
+     p+=x;dvPi[i]=x;
+     if(!euro)fxShock[i]=sc.deval.fx[0]+(sc.deval.fx[1]-sc.deval.fx[0])*bb;
+    }else{p+=sc.recession.pi;wAdj=sc.recession.w;}
+    shocks.push({y:Y,kind});
+   }
+   p=Math.max(sc.min,Math.min(sc.max,p));
+   pi[i]=p;w[i]=p+wr+sc.lag*(prev-p)+wAdj;prev=p;
+  }
+  if(i+1>=N)break;
+  P[i+1]=P[i]*(1+pi[i]/100);
+  W[i+1]=W[i]*(1+w[i]/100);
+  I[i+1]=I[i]*Math.max(.9,1+penGrowth294(d,pi[i],w[i])/100);
+  if(euro)F[i+1]=1;
+  else if(row&&Y>=2022)F[i+1]=row[1]/spot;
+  else if(nw){
+   // 294.2: курс следует за относительной инфляцией и возвращается к реальному уровню 2021 года.
+   const q=P[i]/(E.P[i]*F[i]),g=Math.max(1,fxShock[i]/(1+dvPi[i]/100));
+   const nz=X.sd>0?Math.exp(X.sd*z294(seed+'|'+cc+'|fx2942|'+Y)):1; // колебание курса (хеш, без Math.random)
+   F[i+1]=F[i]*(P[i+1]/P[i])/(E.P[i+1]/E.P[i])*g*nz*(q>0&&Number.isFinite(q)?Math.pow(q,X.rho):1);
+  }
+  else F[i+1]=F[i]*Math.max(.5,1+sc.fxK*(pi[i]-E.pi[i])/100)*fxShock[i];
+  if(!(F[i+1]>0)||!Number.isFinite(F[i+1]))F[i+1]=F[i];
  }
- cache294[cc]={pi,w,P,W,F,I,shocks};
- return cache294[cc];
+ cache294[key]={pi,w,P,W,F,I,shocks};
+ return cache294[key];
 }
 // Сырые уровни (для тестов и дефлятора машин): уровень на 1 января Y, 2022 = 1.
-function rawP294(cc,Y,seed){const S=series294(seed??(s?.inf294?.seed||'294'),cc);return S?S.P[yi294(Y)]:1;}
-function rawW294(cc,Y,seed){const S=series294(seed??(s?.inf294?.seed||'294'),cc);return S?S.W[yi294(Y)]:1;}
-function rawFX294(cc,Y,seed){const S=series294(seed??(s?.inf294?.seed||'294'),cc);return S?S.F[yi294(Y)]:1;}
-function shocks294(cc,Y,seed){const S=series294(seed??(s?.inf294?.seed||'294'),cc);return S?S.shocks.filter(x=>Y==null||x.y===Y):[];}
+// 294.2: без зерна — ряды открытой жизни с её годом правил b2942; с зерном (тесты) — правила 294.2 с 2022 года.
+function rawSer294(seed,cc){return seed!=null?series294(seed,cc):s?.inf294?.seed!=null?ser294(s.inf294,cc):series294('294',cc);}
+function rawP294(cc,Y,seed){const S=rawSer294(seed,cc);return S?S.P[yi294(Y)]:1;}
+function rawW294(cc,Y,seed){const S=rawSer294(seed,cc);return S?S.W[yi294(Y)]:1;}
+function rawFX294(cc,Y,seed){const S=rawSer294(seed,cc);return S?S.F[yi294(Y)]:1;}
+function shocks294(cc,Y,seed){const S=rawSer294(seed,cc);return S?S.shocks.filter(x=>Y==null||x.y===Y):[];}
 
 // ---------- индекс ----------
 
@@ -183,7 +219,10 @@ function create294(mode){
  const st={v:1,seed:seed294(),a:mode==='new'?Y0_294:(Number.isFinite(s.year)?s.year:Y0_294),dep:true};
  // car — поправка цен машин 275.9 к деньгам 2021 (carDeflate294): только жизнь, начатая с 294.
  if(mode==='new')st.car=1;
- if(carry294&&carry294.seed!=null){st.seed=carry294.seed;st.a=carry294.a;st.dep=carry294.dep!==false;if(carry294.car)st.car=1;else delete st.car;}
+ // 294.2: год, с которого курс следует за ценами (b2942Of294): новая жизнь — с начала, старое сохранение — с года открытия.
+ st.b2942=mode==='new'?Y0_294:st.a;
+ if(carry294&&carry294.seed!=null){st.seed=carry294.seed;st.a=carry294.a;st.dep=carry294.dep!==false;if(carry294.car)st.car=1;else delete st.car;
+  st.b2942=Number.isFinite(carry294.b2942)?carry294.b2942:(Number.isFinite(s.year)?s.year:st.a);}
  return st;
 }
 function state294(){
@@ -196,7 +235,7 @@ function state294(){
 function anchor294(){const st=state294();return st?st.a:(s?.year??Y0_294);}
 function lvl294(cc,kind,Y){
  const st=state294();if(!st)return 1;
- const S=series294(st.seed,cc);if(!S)return 1;
+ const S=ser294(st,cc);if(!S)return 1;
  const a=st.a,y=Math.max(Number.isFinite(Y)?Y:s.year,a),arr=kind==='p'?S.P:S.W;
  const v=arr[yi294(y)]/arr[yi294(a)];
  return Number.isFinite(v)&&v>0?v:1;
@@ -217,7 +256,7 @@ function eur294(Y){
 function fxIdx294(cc,Y){
  if(typeof s==='undefined'||!s||off294())return 1;
  const st=state294();if(!st)return 1;
- const S=series294(st.seed,cc);if(!S)return 1;
+ const S=ser294(st,cc);if(!S)return 1;
  const a=st.a,y=Math.max(Number.isFinite(Y)?Y:s.year,a),v=S.F[yi294(y)]/S.F[yi294(a)];
  return Number.isFinite(v)&&v>0?v:1;
 }
@@ -225,18 +264,18 @@ function fxIdx294(cc,Y){
 function fx294(cc,Y){return (fxBase294[cc]||1)*fxIdx294(cc,Y);}
 // Инфляция цен за год Y−1 (то, что выросло к 1 января Y), %.
 function piLast294(cc,Y){
- const st=state294(),S=st?series294(st.seed,cc):null;if(!S)return 0;
+ const st=state294(),S=ser294(st,cc);if(!S)return 0;
  return S.pi[yi294((Number.isFinite(Y)?Y:s.year)-1)];
 }
 function wLast294(cc,Y){
- const st=state294(),S=st?series294(st.seed,cc):null;if(!S)return 0;
+ const st=state294(),S=ser294(st,cc);if(!S)return 0;
  return S.w[yi294((Number.isFinite(Y)?Y:s.year)-1)];
 }
 // Пенсия: индекс правила страны от года назначения Yg до последнего пересчёта — без роста до якоря. Рост за год делится
 // поровну (в долях) между месяцами пересчёта pen.m: у nl — половина в январе, половина в июле, у ca — по четверти.
 function penIdx294(cc,Yg){
  if(typeof s==='undefined'||!s||off294())return 1;
- const st=state294(),d=inflation294Data[cc],S=st?series294(st.seed,cc):null;
+ const st=state294(),d=inflation294Data[cc],S=ser294(st,cc);
  if(!S||!d?.pen||!d.pen.m?.length||d.pen.k==='none')return 1;
  const Y=s.year,M=s.clock?.month??0,ms=d.pen.m,j=ms.filter(m=>m-1<=M).length;
  const from=Math.max(Number.isFinite(Yg)?Yg:st.a,st.a);
@@ -383,6 +422,8 @@ function ensure294(mode){
   // Старое сохранение: всё, что уже есть, — в деньгах года открытия (якорь), индекс от него.
   if(mode!=='new')tagAll294(s.inf294.a);
  }
+ // 294.2: сохранение сборки 294 — правила курса 294.2 с года открытия (до него ряды прежние, скачка нет).
+ if(!Number.isFinite(s.inf294.b2942))s.inf294.b2942=Number.isFinite(s.year)?s.year:s.inf294.a;
  return s.inf294;
 }
 start=function(...args){
@@ -574,8 +615,13 @@ function dep294(cc,Y){
  const d=inflation294Data[cc];if(!d)return 0;
  Y=Number.isFinite(Y)?Y:s.year;
  if(Y<=2025){let r=d.dep[0]?.[1]||0;for(const [y,v] of d.dep)if(y<=Y)r=v;return Math.max(0,r);}
- const st=state294(),S=st?series294(st.seed,cc):null;if(!S)return 0;
- const sc=inflation294Scenario,n=Y-2025,mu=muAt294(d,Y);
+ const st=state294(),S=ser294(st,cc);if(!S)return 0;
+ // 294.2: ожидание инфляции — по правилам того года, что делает ряд: до года после b2942 — параметры 294 (o294 у Сербии;
+ // ставка в год открытия старого сохранения не прыгает), дальше — новые и у стран евро якорь с тягой к еврозоне.
+ const nw=Y>b2942Of294(st),dd=!nw&&d.o294?{...d,...d.o294}:d;
+ const sc=inflation294Scenario,n=Y-2025;
+ let mu=muAt294(dd,Y);
+ if(nw&&sc.euro.includes(cc)){const E=euro294Series(st.seed);mu=anchor2942(mu,S.P[yi294(Y)]/E.P[yi294(Y)]);}
  // Спред выше depReal294 сходится к нему, отрицательный — к 0 к 2040, от 0 до depReal294 — как есть (data).
  const R=typeof depReal294==='number'?depReal294:1;
  const sp=d.spread>R?R+(d.spread-R)*Math.pow(sc.conv,n):d.spread<0?d.spread*Math.max(0,1-n/15):d.spread;
