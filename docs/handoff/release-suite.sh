@@ -88,6 +88,9 @@ run verify317_troupe.inf node tools/verify317_troupe.js
 run verify317_troupe env INF=off node tools/verify317_troupe.js
 # 275.73: пачка P1 «Деньги и работа» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27573_money.inf node tools/verify27573_money.js
+# 316: романтика — шансы свидания, «давай встречаться» и брака, отказы — с индексом и INF=off.
+run verify316_romance.inf node tools/verify316_romance.js
+run verify316_romance env INF=off node tools/verify316_romance.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
