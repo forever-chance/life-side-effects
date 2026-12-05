@@ -128,7 +128,7 @@ if(fix27530Base.household27514)household27514=function(...args){
   const b=p.bio27;let ratio=b?(b.job?.incomeRatio??b.pension??0):a.incomeRatio;
   if(b?.job&&typeof family54==='function'&&typeof leaveValid54==='function'&&family54().leaves.some(l=>l.person===p.id&&leaveValid54(l)))ratio*=.65;
   const income=countries[p.country].wage*ratio/12,expenses=countries[p.country].cost*a.expenseRatio/12+a.obligations;
-  p.privateCash=Math.max(0,keep+income-expenses);
+  p.privateCash=typeof wallet308==='function'?wallet308(p,keep,income,expenses):Math.max(0,keep+income-expenses); // 308: как familyMonthly17
   return base.apply(this,args);
  }finally{p.privateCash=keep;}
 };
