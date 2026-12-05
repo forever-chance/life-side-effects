@@ -414,7 +414,8 @@ function winEnd311(q){
   const known=new Set(['player','community',...parents311().map(p=>p.id),...(s.people||[]).filter(p=>['Брат','Сестра'].includes(p.role)).map(p=>p.id)]);
   const other=E.heirs.some(x=>!known.has(x.person));
   const sib=sibs311().sort((a,b)=>fin311(b.bond)-fin311(a.bond))[0];
-  const house=(E.claims||[]).some(c=>{try{return estateAsset58(c.asset)?.type==='property';}catch(e){return false;}});
+  // Жильё в деле ещё есть (не продано в счёт долгов) — после принятия доли запись «Дом».
+  const house=(E.claims||[]).some(c=>{try{const a=estateAsset58(c.asset);return a?.type==='property'&&fin311(a.owners?.['estate:'+E.id])>0;}catch(e){return false;}});
   const opts=[R(T.opts.accept,()=>{if(respondEstate58(E.id,true)&&house)rec311('end-07',{par:P});},{hint:fill311(T.opts.accept[1],{par:P,X:money(cash)})}),
    R(T.opts.ask,()=>{if(typeof estateCaseMenu58==='function')estateCaseMenu58(E.id);}),
    R(T.opts.sibs,()=>{if(sib&&typeof meetingsMenu53==='function')meetingsMenu53(sib.id);},{disabled:!sib,why:why311.noSibs})];
