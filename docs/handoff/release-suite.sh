@@ -105,6 +105,9 @@ run verify2738_pets env INF=off node tools/verify2738_pets.js
 # (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
 run verify27574_saves.inf node tools/verify27574_saves.js
 run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
+# 275.75: сверка №9 — время (имя ребёнка, роль), деньги и прогноз, помощь в быту, питомец при расставании, финал 309,
+# дубли id, учитель, тексты (INF=off — в общем цикле verify27*).
+run verify27575_sverka.inf node tools/verify27575_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

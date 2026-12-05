@@ -368,15 +368,15 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
             const t = (x.vacancies || []).filter(v => v.profession === 'teacher').map(v => v.subject26);
             rows.push(t);
           }
-          return { rows, own: rows.filter(t => t.includes('history')).length, subj: [...new Set(rows.flat())].length, teach: rows.filter(t => t.length).length };
+          return { rows, own: rows.filter(t => t.includes('history')).length, subj: [...new Set(rows.flat())].length, teach: rows.filter(t => t.length).length, mixed: rows.filter(t => new Set(t).size > 1).length };
         });
         res[mode] = r;
         check(!r.error && errors.length === 0, '7. без ошибок', errors.slice(0, 3));
         await ctx.close();
       }
       const r = res.subject;
-      note('учитель, 12 кварталов: вакансий учителя ' + r.teach + ', разных предметов ' + r.subj + ', с вашим предметом ' + r.own);
-      check(r.teach >= 10 && r.subj >= 3 && r.own >= 5, '7. вакансии учителя разных предметов, ваш предмет — регулярно', r);
+      note('учитель, 12 кварталов: кварталов с вакансиями учителя ' + r.teach + ', с разными предметами в квартале ' + r.mixed + ', предметов всего ' + r.subj + ', с вашим предметом ' + r.own);
+      check(r.teach >= 10 && r.subj >= 3 && r.mixed >= 8 && r.own >= 6, '7. вакансии учителя разных предметов, ваш предмет — регулярно', r);
     }
 
     // ---------- 8. Тексты, записи, пункты ----------
@@ -423,6 +423,44 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
       check(JSON.stringify(r.acc) === '[false,true]', '8. принятая учёба без начала — не дольше года', r.acc);
       check(r.again == null, '8. «… предлагает встречаться» после отказа — не раньше чем через 36 мес.', r.again);
       check(errors.length === 0, '8. без ошибок', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 9. Передержка: кто просит и какое животное ----------
+    if (on(9)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', gender: 'f' });
+      const r = await ev(pg, async () => {
+        const out = {};
+        __adult({ age: 35 });
+        const H = __person('Партнер', 85, 36, 'm'); H.cohabit = true; H.married = true; H.inner.trust = 80; H.privateCash = c().cost;
+        const dog = { id: 'tp75dog', kind: 'dog', name: 'Барон', sex38: 'm', alive: true, months: 40, life: 200, notes: [], bond: 40, withYou: 0, lastCare: -1, trait: 'Охраняет дверь', owner291: 1 };
+        dog.household183 = { owner: H.id, keeper: H.id, payer: H.id, country: s.country, city: residenceCity() }; s.pets.push(dog);
+        const F = __person('Друг', 70, 34, 'f'); F.inner.trust = 75; F.privateCash = c().cost; F.city18 = residenceCity();
+        // Муж, с которым живёте, не просит; друг без питомца — тоже.
+        out.husband = makeSittingOffer38(H, 'cat', 2);
+        out.noPets = makeSittingOffer38(F, 'cat', 2);
+        // У подруги — настоящая кошка (питомцы родни и близких estates58).
+        const cat = { id: 'npc-cat75', kind: 'cat', name: 'Ириска', sex38: 'f', alive: true, months: 38, life: 200, notes: [], bond: 40, withYou: 0, lastCare: -1, trait: 'Спит только на подоконнике', breed38: null, art38: petArtFor38('cat', null, 'x75') };
+        estates58().pets.push({ id: 'rec75', owner: F.id, pet: cat, status: 'owned' });
+        const stop = __rand(); const q = makeSittingOffer38(H, 'dog', 2); out.rand = stop();
+        out.q = q ? { owner: q.owner === F.id, name: q.pet.name, kind: q.pet.kind, ref: q.petRef75 } : null;
+        const it = decisionItems24().find(i => i.ref.kind === 'sitting27571');
+        out.item = it?.title || null;
+        if (q) {
+          sittingDetails38(q.id);
+          out.labels = __labels(); out.text = __modal();
+          out.cardClick = __click(/^Карточка · Ириска/);
+          out.card = __modal(); out.cardLabels = __labels();
+          out.back = __click(/^Назад к просьбе/); out.backTitle = __modal().slice(0, 300);
+          __close();
+        }
+        return out;
+      });
+      check(!r.error && r.husband == null && r.noPets == null, '9. муж, с которым живёте, и друг без питомца о передержке не просят', r);
+      check(r.q && r.q.owner && r.q.name === 'Ириска' && r.q.kind === 'cat' && r.q.ref === 'npc-cat75' && r.rand === 0, '9. просьба — от того, у кого есть питомец, животное настоящее, без случайных чисел игры', r);
+      check(/^Передержка · Ириска \(кошка, 3 года\)$/.test(r.item || ''), '9. пункт «Ожидают ответа» — «Передержка · Ириска (кошка, 3 года)»', r.item);
+      check(/кошка, 3 года/.test(r.text || '') && /Спит только на подоконнике/.test(r.text || '') && /ч\/нед/.test(r.text || '') && r.labels?.some(l => /^Карточка · Ириска/.test(l)), '9. в окне — кто, характер, часы и деньги, кнопка «Карточка · Ириска»', { text: (r.text || '').slice(0, 900), labels: r.labels });
+      check(r.cardClick && /Спит только на подоконнике/.test(r.card || '') && r.back && /Ириска/.test(r.backTitle || ''), '9. карточка чужого питомца — только чтение, «Назад к просьбе»', r);
+      check(errors.length === 0, '9. без ошибок', errors.slice(0, 3));
       await ctx.close();
     }
     //__SECTIONS__

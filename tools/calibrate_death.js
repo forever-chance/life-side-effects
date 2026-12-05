@@ -89,6 +89,8 @@ const HABIT = kind => `(()=>{if(s.dead||s.age<18||typeof habits78!=='function')r
 // Творческая карьера: с 18 лет иллюстрации (finearts) — лучший доступный заказ, принять каждое предложение,
 // без заказа — работа для портфолио. Случайных кликов меньше (5%), чтобы они не отменяли работу.
 const CREATIVE = `(()=>{if(s.dead||s.age<18||typeof creative47!=='function')return;const x=creative47(),tick=s.clock.ticks;
+  /* 275.75: работа, которую случайный клик поставил на паузу («Планы на паузе»), продолжается — иначе карьера встаёт навсегда */
+  for(const t of s.clock.tasks)if(t.kind==='creativeWork47'&&t.state==='paused'&&!t.studyPause)t.state='running';
   for(const a of x.applications)if(a.status==='offered'&&tick<a.until&&creativeTasks47().length<3)(typeof forceRun276==='function'?forceRun276:f=>f())(()=>acceptCreative47(a.id));
   if(creativeTasks47().length||s.clock.tasks.some(t=>t.kind==='creativeReview47'&&!['completed','cancelled'].includes(t.state)))return;
   const offers=creativeMarket47('${CREATIVE_TRACK}').filter(o=>!x.applications.some(a=>a.offer.id===o.id)&&!creativeCheck47(o).why.length)

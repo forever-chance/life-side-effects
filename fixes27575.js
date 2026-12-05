@@ -473,6 +473,7 @@ if(B27575.decisionItems24)decisionItems24=function(...args){
  try{
   if(Array.isArray(list)){
    const i=list.findIndex(x=>x?.ref?.kind==='emigr310'),t=list.findIndex(x=>x?.ref?.kind==='thought2771');
+   for(const it of list)if(it?.ref?.kind==='sitting27571'&&it.q?.pet&&typeof sitShort75==='function')it.title='Передержка · '+sitShort75(it.q.pet);
    if(i>=0&&t>=0&&i>t){const [x]=list.splice(i,1);list.splice(t,0,x);}
   }
  }catch(e){console.error(e);}
@@ -589,6 +590,14 @@ if(B27575.log)log=function(title,text,tag='',major=false,...rest){
  try{
   text=textFix75(title,text);
   const e=estateZero75(title,text);if(e.skip)return;text=e.text;
+  // «Имя: нужна помощь в быту» — у одного человека не больше elderLife раз за жизнь (дальше — пункт без записи).
+  if(/: нужна помощь в быту$/.test(String(title))){
+   const z=s.director277?(s.director277.skl27575??={}):null,k='elder|'+String(title);
+   if(z&&(z[k]||0)>=(C75().elderLife||3))return;
+   const head=s.log[0],out=B27575.log.call(this,title,text,tag,major,...rest);
+   if(z&&s.log[0]&&s.log[0]!==head)z[k]=(z[k]||0)+1;
+   return out;
+  }
   // Зарисовка одна и та же за жизнь — не больше sketchLife раз.
   if(typeof recordClass277==='function'&&typeof titleKey277==='function'&&!window.__bypass277){
    const cls=recordClass277(title,tag,major,typeof ctx277!=='undefined'?ctx277:[],rest[0]&&typeof rest[0]==='object'?rest[0]:null);
@@ -664,6 +673,18 @@ if(B27575.bzHireOption272)bzHireOption272=function(b,...rest){
  }catch(e){}
  return o;
 };
+// Карточка дела: «Нанять сотрудника» серая — с причиной (команда полная или на счёте дела нет двух зарплат).
+if(typeof enterpriseMenu152==='function'){
+ const base=enterpriseMenu152;
+ enterpriseMenu152=function(...args){
+  const b=s?.enterprise152;
+  if(!b||b.status!=='active')return base.apply(this,args);
+  return patchShow75(()=>base.apply(this,args),opts=>opts.map(o=>{
+   if(!o||!o.disabled||o.why||!/^Нанять сотрудника/.test(String(o.label||'')))return o;
+   try{const staff=enterpriseStaff155(b),wage=enterpriseWage155(b),T=T75();return {...o,why:staff.length>=3?T.hireFull:T.hireCash(bzMoney272(b,wage*(staff.length+1)*2),bzMoney272(b,b.cash))};}catch(e){return o;}
+  }));
+ };
+}
 if(B27575.petDetails)petDetails=function(id,...rest){
  const p=(s.pets||[]).find(x=>x.id===id);
  return patchShow75(()=>B27575.petDetails.call(this,id,...rest),opts=>opts.map(o=>{
@@ -783,8 +804,8 @@ if(typeof rampFactor312==='function'){
   try{
    const S=C75().rampSoft,row=typeof biz312Country!=='undefined'?biz312Country[b?.country]:null;
    const age=s.clock.ticks-(b.opened159??s.clock.ticks);
-   if(!S||!row||!(row.s1>S.soft)||!(age<12))return f;
-   const r=Math.min(1,.35+.65*age/12),g=Math.max(S.floor,1-(row.s1-S.soft)*S.k);
+   if(!S||!row||!(age<12)||!(row.s1>S.soft||Number.isFinite(S.g?.[b.country])))return f;
+   const r=Math.min(1,.35+.65*age/12),g=Number.isFinite(S.g?.[b.country])?S.g[b.country]:Math.max(S.floor,1-(row.s1-S.soft)*S.k);
    const r2=Math.min(1,1-(1-r*f)*g);
    return r2/r;
   }catch(e){return f;}
@@ -793,3 +814,98 @@ if(typeof rampFactor312==='function'){
 
 // Режим 'ls' (прежнее хранилище): жизнь открыта saves.js раньше этого файла — дубли id и перенос свиданий здесь.
 try{if(typeof s!=='undefined'&&s&&s.clock&&Array.isArray(s.people)){if(dedupe27575())save();bridgeAll75();}}catch(e){console.error(e);}
+// Удар 312: там, где фирмы закрываются чаще всего (eg, ma, id), удар не чаще pMax и при k = 5 — закрывалось меньше цели;
+// предел шанса удара — свой у страны (sv27575Cfg.pMax312).
+if(typeof shockChance312==='function'){
+ const base=shockChance312;
+ shockChance312=function(b,...rest){
+  const pm=C75().pMax312?.[b?.country];
+  if(!(pm>0)||typeof biz312Cfg==='undefined')return base.call(this,b,...rest);
+  const keep=biz312Cfg.pMax;biz312Cfg.pMax=pm;
+  try{return base.call(this,b,...rest);}finally{biz312Cfg.pMax=keep;}
+ };
+}
+
+// ---------- Передержка (pets38): кто просит и какое животное ----------
+// Просьба приходила и от мужа, с которым героиня живёт, а животное было выдуманным (shelterRoll38). Теперь просят только те,
+// кто живёт отдельно и сам держит питомца (s.pets с его owner/keeper не у вас дома, питомцы родни estates58); животное в
+// просьбе — его настоящий питомец (кличка, вид, порода, возраст, пол, характер). Нет такого человека — просьбы нет.
+function livesWith75(p){
+ if(!p||!s)return false;
+ const h=s.housing||{};
+ if(['parents','host'].includes(h.mode)&&h.occupant===p.id)return true;
+ if(p.role==='Партнер'&&(p.cohabit||p.married&&p.country===s.country&&(!p.city18||p.city18===residenceCity())))return true;
+ try{if(typeof homeWith303==='function'&&homeWith303(p))return true;}catch(e){}
+ return false;
+}
+function ownPets75(p){
+ const out=[];if(!p)return out;
+ for(const x of s.pets||[]){const h=x?.household183;if(x?.alive&&h&&(h.owner===p.id||h.keeper===p.id)&&h.keeper!=='player'&&!(typeof petAtHome183==='function'&&petAtHome183(x)))out.push(x);}
+ try{for(const a of estates58().pets||[])if(a&&a.owner===p.id&&a.status==='owned'&&a.pet&&a.pet.alive!==false&&!out.includes(a.pet))out.push(a.pet);}catch(e){}
+ return out.filter(x=>typeof petKinds!=='undefined'&&petKinds[x.kind]);
+}
+sv27575.livesWith=livesWith75;sv27575.ownPets=ownPets75;
+function sitOk75(p){return !!(p&&p.alive&&p.age>=18&&p.country===s.country&&!livesWith75(p)&&ownPets75(p).length);}
+if(typeof makeSittingOffer38==='function'){
+ const base=makeSittingOffer38;
+ makeSittingOffer38=function(owner,kind,duration,...rest){
+  if(!s||s.dead||s.age<18)return null;
+  if(!sitOk75(owner)){
+   const list=s.people.filter(p=>['Друг','Партнер','Брат','Сестра'].includes(p.role)&&(p.inner?.trust||0)>=55&&sitOk75(p));
+   if(!list.length)return null;
+   owner=list[Math.floor(h75('sit|'+s.clock.ticks)*list.length)%list.length];
+  }
+  const L=ownPets75(owner),pet=L[Math.floor(h75('sitpet|'+owner.id+'|'+s.clock.ticks)*L.length)%L.length];
+  const head=s.log[0];
+  const q=calm27575('sit|'+owner.id+'|'+s.clock.ticks,()=>base.call(this,owner,pet.kind,duration,...rest));
+  if(q){
+   const fake=q.pet?.name;
+   q.pet={kind:pet.kind,name:pet.name,sex38:pet.sex38||'f',breed38:pet.breed38||null,breed:pet.breed||null,art38:pet.art38||q.pet?.art38,source38:pet.source38||'shelter',months:pet.months,trait:pet.trait};
+   q.petRef75=pet.id;
+   if(s.log[0]&&s.log[0]!==head&&s.log[0].petOffer38===q.id&&fake)s.log[0].text=String(s.log[0].text).replace(fake,pet.name);
+  }
+  return q;
+ };
+}
+const sitWords75={cat:['кошка','кот'],dog:['собака','пёс'],rabbit:['крольчиха','кролик']};
+function sitKind75(pet){const w=sitWords75[pet?.kind];return w?(pet.sex38==='m'?w[1]:w[0]):String(petKinds?.[pet?.kind]?.label||'питомец').toLowerCase();}
+function sitAge75(pet){const m=Math.max(0,Math.floor(+pet?.months||0));if(!m)return '';return m<12?m+' мес.':(typeof years==='function'?years(Math.floor(m/12)):Math.floor(m/12)+' г.');}
+function sitShort75(pet){const a=sitAge75(pet);return pet.name+' ('+sitKind75(pet)+(a?', '+a:'')+')';}
+function sitTrait75(pet){const t=Array.isArray(pet?.trait)?pet.trait[1]||pet.trait[0]:pet?.trait;return t?String(t).replace(/\.$/,''):'';}
+function sitRows75(q){
+ const p=q.pet,rows=[];
+ rows.push({label:'Кто',value:sitKind75(p)+(sitAge75(p)?', '+sitAge75(p):'')});
+ try{const b=typeof petLabel38==='function'?petLabel38(p):'';if(b)rows.push({label:'Порода',value:b});}catch(e){}
+ const tr=sitTrait75(p);if(tr)rows.push({label:'Характер',value:tr});
+ rows.push({label:'Уход',value:(petKinds[p.kind]?.hours||0)+' ч/нед. · корм и уход — '+money(q.care)+'/мес., платит владелец'});
+ return rows;
+}
+// Карточка чужого питомца — только чтение, «Назад» — к просьбе.
+function sitPetCard75(id){
+ const q=petState38().sitting.find(x=>x.id===id);if(!q)return;
+ const p=q.pet,owner=living(q.owner);
+ const text=[sitShort75(p)+(owner?'. Хозя'+(owner.gender==='f'?'йка':'ин')+' — '+owner.name:'')+'.',...sitRows75(q).map(r=>r.label+': '+r.value+'.')].join('\n');
+ petShow38(p.name,text,[{label:'Назад к просьбе',fn:()=>sittingDetails38(id)}],null);
+ try{petInsert38(petArtHTML38(p,true));}catch(e){}
+}
+sv27575.sitPetCard=sitPetCard75;
+if(typeof sittingDetails38==='function'){
+ const base=sittingDetails38;
+ sittingDetails38=function(id,...args){
+  const q=typeof petState38==='function'?petState38().sitting.find(x=>x.id===id):null;
+  if(!q||!s||s.dead)return base.call(this,id,...args);
+  const old=show;
+  show=function(title,text,opts,...rest){
+   show=old;
+   try{
+    if(typeof nextCard273!=='undefined'&&nextCard273&&typeof nextCard273.build==='function'){
+     const b0=nextCard273.build;
+     nextCard273={...nextCard273,build:(...a)=>{const r=b0(...a)||{};r.rows=[...sitRows75(q),...(r.rows||[])];return r;}};
+    }else text=String(text||'')+'\n'+sitRows75(q).map(r=>r.label+': '+r.value).join('\n');
+    opts=[...(opts||[]),{label:'Карточка · '+q.pet.name,hint:'кто это и какой уход нужен',fn:()=>sitPetCard75(id)}];
+   }catch(e){console.error(e);}
+   return old.call(this,title,text,opts,...rest);
+  };
+  try{return base.call(this,id,...args);}finally{show=old;}
+ };
+}
