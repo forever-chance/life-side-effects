@@ -1,3 +1,4 @@
+// 275.72: подмены «o» (донор) сняты fixes27572.js — строка «o» проверяется как своя картинка (стадия младше), без донора.
 // Проверки сборки 275.38 (fixes27538.js): детские картинки серий 162–164 по id, а не «0–2» на всю серию.
 //   node tools/verify27538_portraits.js        BASE=1 — без fixes27538.js (видно, что ловит старое поведение 275.20)
 //   SHOTS=папка — снимки карточки ребёнка серий 162–164 на 2, 4, 7, 9, 11 лет (SHOTS_TAG=before|after, по умолчанию по режиму)
@@ -64,6 +65,12 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
             if (mode !== 'o') {
               want = a.ages[mode];
               if (st === 'toddler') out.modes[mode === 'toddler' ? 'own3' : 'baby3']++; else out.modes[mode === 'child' ? 'child6' : 'toddler6']++;
+            } else if (typeof portraitOwnKid27572 === 'function') {
+              /* 275.72: подмен донором нет — своя картинка: то, что портрет показывает на стадию младше (здесь — без таблицы 275.49) */
+              out.o72 = (out.o72 || 0) + 1;
+              if (file !== portraitOwnKid27572(a, st) || !Object.values(a.ages).includes(file)) out.donorBad.push([a.id, age, file]);
+              st === 'toddler' ? out.modes.o3++ : out.modes.o6++;
+              want = file;
             } else {
               const d = portraitCatalog33.find(x => x.ages[st] === file && x.id !== a.id);
               if (!d || portraitOlderArt27520.test(d.id) || d.imageVersion || skip.includes(d.id) || d.presentation !== a.presentation) out.donorBad.push([a.id, age, file]);
@@ -72,7 +79,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
               want = file;
               for (let k = 0; k < 4; k++) if (portraitImage34(e, a) !== file) out.unstable.push([a.id, age]);
             }
-            if (st === 'child' && file === a.ages.baby) out.baby69.push([a.id, age]);
+            if (st === 'child' && file === a.ages.baby && !(out.o72 && mode === 'o')) out.baby69.push([a.id, age]);
           } else want = portraitImageBase27538(e, a);
           if (file !== want) out.bad.push([a.id, age, file, want]);
           if (age < 3 && file !== a.ages.baby) out.bad.push([a.id, age, 'не baby', file]);
@@ -88,6 +95,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       // Портрет серии без строки таблицы — прежнее правило 275.20 («0–2» на 3–9).
       const fake = { ...old[0], id: 'portrait-eg-164-99', ages: { ...old[0].ages } };
       out.noRow = portraitImage34({ age: 4 }, fake) === fake.ages.baby && portraitImage34({ age: 8 }, fake) === fake.ages.baby && portraitImage34({ age: 12 }, fake) === fake.ages.teen;
+      out.v72 = typeof portraitOwnKid27572 === 'function';
       out.donorSet = out.donorSet.size; out.pool = portraitDonors27538(o).length;
       return out;
     });
@@ -95,10 +103,15 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check('в таблице только допустимые значения', !t.badMode.length, t.badMode);
     check('картинка = строка таблицы у всех 35 портретов и возрастов 0–100; 0–2 — baby, 10+ — своя стадия', !t.bad.length, t.bad.slice(0, 4));
     check('на 6–9 лет серии 162–164 никогда не «0–2 года»', !t.baby69.length, t.baby69.slice(0, 4));
+    if (t.v72) {
+      check('275.72: строка «o» — своя картинка (то, что портрет показывает на стадию младше), чужих нет (' + t.o72 + ' случаев)', !t.donorBad.length && t.o72 > 0, t.donorBad.slice(0, 4));
+      check('275.72: у всех людей с одним портретом картинка одна (' + t.variety + ')', t.variety === 1, t.variety);
+    } else {
     check('подмена: донор найден, не из 162–164, без imageVersion, не из списка «похожи на подростка», тот же пол (' + t.oTotal + ' случаев)', !t.donorBad.length && t.oTotal > 0, t.donorBad.slice(0, 4));
     check('подмена стабильна: повторные вызовы дают тот же файл', !t.unstable.length, t.unstable.slice(0, 4));
     check('у разных людей с одним портретом доноры разные (40 людей → ' + t.variety + ' вариантов), в пуле не меньше трёх', t.variety >= 2 && t.pool >= 3, [t.variety, t.pool]);
     check('донор в основном тот же тон кожи (' + t.tone + ' из ' + t.oTotal + ')', t.tone / t.oTotal >= 0.5, [t.tone, t.oTotal]);
+    }
     check('портреты остальных серий — стадия по возрасту, как раньше', !t.other.length, t.other.slice(0, 4));
     check('портрет серии без строки в таблице — прежнее правило 275.20', t.noRow);
     console.log('     режимы (по возрастам 3–9 × 35 портретов): 3–5 своя «3–5» ' + t.modes.own3 + ', «0–2» ' + t.modes.baby3 + ', подмена ' + t.modes.o3 + '; 6–9 своя «6–9» ' + t.modes.child6 + ', своя «3–5» ' + t.modes.toddler6 + ', подмена ' + t.modes.o6 + '; доноров задействовано ' + t.donorSet);
