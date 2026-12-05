@@ -77,6 +77,9 @@ run verify310_emigr env INF=off node tools/verify310_emigr.js
 # 314: своя цель «накопить сумму» — и с индексом, и INF=off.
 run verify314_goal.inf node tools/verify314_goal.js
 run verify314_goal env INF=off node tools/verify314_goal.js
+# 316: романтика — шансы свидания, «давай встречаться» и брака, отказы — с индексом и INF=off.
+run verify316_romance.inf node tools/verify316_romance.js
+run verify316_romance env INF=off node tools/verify316_romance.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
