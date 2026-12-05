@@ -369,9 +369,11 @@ function pointRestore27574(id,key){
   try{r=applyVersion27574(id,withBranch27574(then,newBranch27574()),set,made);}
   catch(e){
    for(const k of made)try{localStorage.removeItem(k);}catch{}
-   let back=true;
-   for(const [k,v] of touched.reverse())try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{back=false;}
-   for(const [k,v] of touched)if(get27574(k)!==v)back=false;
+   for(const [k,v] of [...touched].reverse())try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}
+   // Вернулось ли: по первому (исходному) значению каждого ключа; копии «перед возвратом» убраны.
+   const first=new Map();for(const [k,v] of touched)if(!first.has(k))first.set(k,v);
+   let back=made.every(k=>get27574(k)==null);
+   for(const [k,v] of first)if(get27574(k)!==v)back=false;
    toast(!back?T.restoreHalf:isQuota275(e)?T.restoreQuota:T.restoreFail);openLives();return false;
   }
   if(r==='room'){for(const k of made)try{localStorage.removeItem(k);}catch{}toast(T.restoreRoom);openLives();return false;}
