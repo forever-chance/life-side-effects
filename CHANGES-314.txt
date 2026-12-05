@@ -3,7 +3,7 @@
 
 Решение владелицы (owner-requests #104, п. 296): «своя цель „с нуля“ (накопить сумму) — отдельной сборкой».
 
-Новые файлы: goals314-data.js (числа и тексты, в LIVE_DATA text_audit), goals314.js (код) — оба после reviews313.js, перед
+Новые файлы: goals314-data.js (числа и тексты, в LIVE_DATA text_audit), goals314.js (код) — оба после emigr310.js, перед
 forks306.js (параллельные 310 и 312 ставят свои файлы туда же — кто сливается позже, ставит свои после чужих);
 tools/verify314_goal.js (с индексом и INF=off; BASE=1 — без файлов).
 Точечно: index.html (?v=314), offline-assets.json, offline-worker.js (кэш life-offline-314), tools/text_audit.py (LIVE_DATA),
