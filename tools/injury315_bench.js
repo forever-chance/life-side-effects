@@ -44,8 +44,8 @@ for (let n = 0; n < N; n++) {
     res.windows++;
     if (POLICY === 'leave') { end = A; cause = win.why === 'inj' ? 'injury' : 'age'; break; }
     if (win.why === 'inj') {
-      const R = retParts315(win.sev, { age: A, fit, chronic, repeat: hist.length > 1 });
-      const ok = rnd() < R.p, chr = rnd() < chronicChance315(ok, win.sev, A);
+      const R = retParts315(win.sev, { age: A, fit, chronic, repeat: hist.length > 1 }, K);
+      const ok = rnd() < R.p, chr = rnd() < chronicChance315(ok, win.sev, A, K);
       if (chr) chronic = true;
       if (!ok) { end = A; cause = 'injury'; } else recentUntil = m + C.backMonths;
     } else {

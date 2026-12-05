@@ -65,6 +65,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     window.__grow = to => { const d = to - s.age; s.age = to; s.birthYear = s.year - to; s.health = 90; s.clock.fatigue = 10; for (const p of s.people) p.age += d; try { ensureRelations(); } catch (e) {} };
     // Нанять на профессию pid через настоящий отклик (вакансия направления переписывается на pid).
     window.__hire = (pid, months = 60, age = 25) => {
+      delete s.injury315;
       __grow(age); s.job = null; s.workHours = null; s.illness = null; if (s.health284) s.health284.sick = null; s.skill = 80; s.cash = Math.max(s.cash, c().cost * 6);
       try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {}
       __close(); s.illness = null;
@@ -106,7 +107,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     window.__logs = (n = 8) => s.log.slice(0, n).map(e => e.title + ' — ' + e.text);
     // Травма на репетиции в этом месяце: риск 100% тяжёлой (или умеренной).
     window.__force = (kind, sev, fn) => { const k = injury315Kinds[kind], keep = k.risk.slice(), pm = perMonth315; k.risk = sev === 3 ? [1, 0] : sev === 2 ? [0, 1] : [0, 0]; perMonth315 = y => y > 0 ? 1 : 0; const ip = window.incidentPool56; if (ip) window.incidentPool56 = () => []; try { return fn(); } finally { k.risk = keep; perMonth315 = pm; if (ip) window.incidentPool56 = ip; } };
-    window.__injure = (sev = 3, kind = 'dance') => __force(kind, sev, () => __month(true));
+    window.__injure = (sev = 3, kind = 'dance') => { if (s.incidents56) s.incidents56.injury = null; if (s.health284?.sick) s.health284.sick = null; return __force(kind, sev, () => __month(true)); };
   }, [seed, country, gender, age]);
   return { pg, ctx, errors };
 }
@@ -310,30 +311,32 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     ck(() => r7.hire && r7.mod.q === 0 && /Растяжение|Боль в спине/.test(r7.mod.ill || '') && r7.mod.logs.some(l => /^Травма на работе/.test(l)), '7. склад: умеренная травма — запись и больничный, без окна', r7);
     ck(() => r7.q2 === 1 && r7.labels.includes('Вернуться после восстановления') && r7.labels.includes('Сменить профессию') && !r7.labels.some(l => /педагог|тренер/i.test(l)) && /Начальник спрашивает/.test(r7.text), '7. склад: тяжёлая травма — окно без «Стать педагогом»', r7);
 
-    // ---------- 8. Старая травма ----------
+    // ---------- 8. Старая травма — своё поле, не health25 (откат) ----------
     const r8 = await ev(pg, () => {
       if (!__has()) return { no: true };
       __hire('dancer', 60, 30);
-      const c0 = healthCeiling259(); s.health259.fitness = 80;
+      const c0 = healthCeiling259(); s.health259.fitness = 80; const cap0 = chronicCostHours25();
       addChronic315(s.injury315, 'knee', s.clock.ticks);
-      const cond = s.health25.conditions.find(q => q.id === 'injury315');
       const c1 = healthCeiling259();
-      const out = { cond: !!cond, name: cond && chronicCatalog25[cond.id].name, dc: c0 - c1, fit: s.health259.fitness, logs: __logs(2) };
-      // Обострения: только своё, бросок health25 не зовётся
-      const keep = injury315Cfg.chronic.flare; injury315Cfg.chronic.flare = 1; chronicCatalog25.injury315.flareChance = 1;
-      s.injury315.flare.last = -99; let fl = 0;
-      try { for (let i = 0; i < 12; i++) { __month(); if (s.log.slice(0, 6).some(e => e.title === 'Старая травма' && e.uiId !== out.seen)) { fl++; out.seen = s.log[0].uiId; } } } finally { injury315Cfg.chronic.flare = keep; chronicCatalog25.injury315.flareChance = keep; }
-      out.fl = fl; out.ep = cond.episodes; out.next = cond.nextFlare - s.clock.ticks;
-      out.diag = Object.keys(chronicCatalog25).filter(id => 30 >= chronicCatalog25[id].minAge && 30 <= chronicCatalog25[id].maxAge);
+      const out = { inH25: (s.health25?.conditions || []).some(q => q.id === 'injury315'), cat: typeof chronicCatalog25 === 'object' && 'injury315' in chronicCatalog25, dc: c0 - c1, fit: s.health259.fitness, logs: __logs(2) };
+      const keep = injury315Cfg.chronic.flare; injury315Cfg.chronic.flare = 1; s.injury315.chronic.last = -99;
+      let fl = 0, hrs = 0;
+      try { for (let i = 0; i < 12; i++) { const e0 = s.injury315.chronic.ep; __month(); if (s.injury315.chronic.ep > e0) fl++; if (s.injury315.chronic.fl > 0) hrs = Math.max(hrs, chronicCostHours25() - cap0); } } finally { injury315Cfg.chronic.flare = keep; }
+      out.fl = fl; out.hrs = hrs; out.flareLog = s.log.slice(0, 40).filter(e => e.title === 'Старая травма').map(e => e.text)[0];
+      // «Здоровье и долгосрочная помощь» — строка старой травмы, окно, режим восстановления.
+      __close(); healthOverview25(); out.overview = __labels().map(b => b.l);
+      __click(/^Старая травма · /); out.win = { title: $('#modal h2')?.textContent || '', text: $('#modal').innerText, labels: __labels().map(b => b.l) };
+      __click(/^Поддерживать режим сна/); out.routine = !!s.health25?.routine; __close();
       return out;
     });
-    ck(() => r8.cond && r8.name === 'Старая травма' && r8.dc === 5 && r8.fit === 55 && r8.logs.some(l => /^Травма осталась — Травма так и не прошла до конца: колено/.test(l)), '8. старая травма — состояние health25, потолок здоровья −5, форма не выше 55, запись', r8);
-    ck(() => r8.ep >= 1 && r8.ep <= 3 && r8.next > 999, '8. обострения — свои (не чаще раза в 6 мес.), бросок health25 не зовётся', r8);
-    ck(() => !r8.diag.includes('injury315'), '8. случайный диагноз health25 «Старую травму» не выбирает', r8.diag);
+    ck(() => !r8.inH25 && !r8.cat && r8.dc === 5 && r8.fit === 55 && r8.logs.some(l => /^Травма осталась — Травма так и не прошла до конца: колено/.test(l)), '8. старая травма — своё поле (не health25 и не каталог), потолок здоровья −5, форма не выше 55, запись', r8);
+    ck(() => r8.fl >= 1 && r8.fl <= 3 && r8.hrs === 4 && /^Колено снова напомнило о себе\. Ближайшие 2 мес\. — без нагрузки\.$/.test(r8.flareLog || ''), '8. обострения — свои, не чаще раза в 6 мес., −4 ч в неделю, срок в тексте', r8);
+    ck(() => r8.overview.some(l => /^Старая травма · колено$/.test(l)) && /Режим сна/.test(r8.win.text) && r8.routine, '8. «Здоровье»: строка «Старая травма · колено», окно, режим восстановления', r8);
 
     // ---------- 9. Мысли 277.1 ----------
     const r9 = await ev(pg, () => {
       if (!__has()) return { no: true };
+      if (s.health25) s.health25.routine = false;
       const st = s.injury315; st.past = { pid: 'dancer', k: 'dance', title: 'Артист танцевальной труппы', end: s.clock.ticks - 6 };
       const keepJob = s.job; s.job = null;
       const c = candidateList2771().filter(c => /315$/.test(c.src));
@@ -349,8 +352,98 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     // ---------- 10. Журнал 306 ----------
     const r10 = await ev(pg, () => (s.forks306?.list || []).filter(r => r.kind === 'career315').map(r => ({ pick: r.pick?.c, alt: (r.alt || []).map(a => a.c), by: r.by })));
     ck(() => Array.isArray(r10) && r10.some(r => r.pick === 'ret' && r.alt.includes('teach') && r.by === 'player') && r10.some(r => r.pick === 'teach'), '10. развилка в журнале 306 (выбор и отвергнутые варианты)', r10);
+    // ---------- 15. Проверка 315: закрытая группа, поиск, лестница, проценты, тяжёлая работа, отпуск 302 ----------
+    const r15 = await ev(pg, () => {
+      if (!__has()) return { no: true };
+      const out = {};
+      // Закрытая группа: после «Сцена позади» танцевальные вакансии — серые; поиск — не по своей профессии.
+      __hire('dancer', 72, 30); s.illness = null;
+      const keep = { ...injury315Cfg.ret }; injury315Cfg.ret.min = .001; injury315Cfg.ret.max = .001;
+      try { const q = __injure(3); __open({ ...q[0], t: s.clock.ticks }); __click(/^Вернуться после восстановления$/); __close(); } finally { Object.assign(injury315Cfg.ret, keep); }
+      path16().search = false;
+      for (let i = 0; i < 8 && s.job; i++) __month(true);
+      const x = path16(), v0 = (x.vacancies || [])[0] || { country: s.country, city: residenceCity(), salary: 1000, fraction28: 1 };
+      out.closedWhy = jobEligibility16({ ...v0, profession: 'dancer', title: 'Артист танцевальной труппы' }).why;
+      out.otherWhy = jobEligibility16({ ...v0, profession: 'tutor', title: 'Репетитор' }).why;
+      out.search = { on: !!x.search, field: x.searchView78?.field };
+      // Лестница места педагога.
+      const j = { title: 'Педагог по танцу', professionId: 'tutor', teach315: 'dance' };
+      out.ladder = [2, 3, 4].map(r => ladderTitle27524(j, r));
+      out.ladder0 = ladderTitle27524({ title: 'Репетитор', professionId: 'tutor' }, 2);
+      // «Почему N%»: сумма строк = итог (или «не меньше / не больше»).
+      const bad = [];
+      for (const age of [22, 30, 38, 46, 58]) for (const fit of [10, 50, 90]) for (const chronic of [false, true]) for (const K of [injury315Kinds.dance, injury315Kinds.heavy]) {
+        const R = retParts315(3, { age, fit, chronic, repeat: true }, K), lim = R.parts.find(p => p[0] === 'min' || p[0] === 'max');
+        const sum = Math.round(R.parts.filter(p => p[0] !== 'min' && p[0] !== 'max').reduce((n, p) => n + p[1], 0) * 100);
+        if (lim ? Math.round(lim[1] * 100) !== Math.round(R.p * 100) : sum !== Math.round(R.p * 100)) bad.push([age, fit, chronic, sum, R.p]);
+        const txt = partsText315(R.parts); if (/\.\./.test(txt)) bad.push(txt);
+      }
+      out.bad = bad;
+      // Тяжёлая работа: перелом в 35 и 50, старая травма после неудачи.
+      const H = injury315Kinds.heavy;
+      out.heavy = { r35: retParts315(3, { age: 35, fit: 20 }, H).p, r50: retParts315(3, { age: 50, fit: 20 }, H).p, chr: Math.max(...[30, 45, 60].map(a => chronicChance315(false, 3, a, H))) };
+      // Склад: «Сменить профессию» по умолчанию — не своё направление.
+      out.nearWh = nearOf315('heavy', 'warehouse')[0];
+      // Второе окно: «Взять отпуск за свой счёт» — просьба руководителю с шансом.
+      __hire('dancer', 72, 30); s.illness = null;
+      const w = __open({ type: 'career315', why: 'inj', t0: s.clock.ticks, t: s.clock.ticks, k: 'dance', jk: jk315(), sev: 3, name: 'Перелом', left: 3, again: 1 });
+      out.leave = w.labels.find(b => b.l === 'Взять отпуск за свой счёт');
+      __close();
+      return out;
+    });
+    ck(() => r15.closedWhy.includes('Тело больше не выдерживает этой нагрузки') && !r15.otherWhy.includes('Тело больше не выдерживает этой нагрузки'), '15. после «Сцена позади» танцор не нанимается снова (причина у вакансии), другие — как были', r15);
+    ck(() => r15.search.on && r15.search.field === 'education', '15. поиск после конца карьеры — педагогика, не своё направление', r15.search);
+    ck(() => r15.ladder[0] === 'Старший педагог по танцу' && r15.ladder[2] === 'Руководитель танцевальной студии' && r15.ladder0 !== r15.ladder[0], '15. лестница «Педагог по танцу» — своя (не «Старший репетитор»)', r15.ladder);
+    ck(() => !r15.bad.length, '15. «Почему N%»: сумма строк = итог, без «..»', r15.bad);
+    ck(() => Math.abs(r15.heavy.r35 - .75) <= .03 && Math.abs(r15.heavy.r50 - .45) <= .03 && r15.heavy.chr <= .4, '15. склад: вернуться после перелома в 35 ≈75%, в 50 ≈45%; старая травма после неудачи ≤ 40%', r15.heavy);
+    ck(() => r15.nearWh !== 'service', '15. склад: «Сменить профессию» — не своё направление по умолчанию', r15.nearWh);
+    ck(() => r15.leave && (r15.leave.d || /^просьба руководителю[\s·]*шанс \d+%/.test(r15.leave.h)), '15. «Взять отпуск за свой счёт» — просьба руководителю с шансом', r15.leave);
+
     check(!errors.length, 'без ошибок страницы (основная)', errors.slice(0, 3));
     await ctx.close();
+
+    // ---------- 16. США: место держат 84 дня, лечение дольше — вернуться на это место нельзя ----------
+    if (!BASE) {
+      const { pg: p, ctx: c, errors: e } = await page(browser, { country: 'us', seed: 315 });
+      const r = await ev(p, () => {
+        const out = { hire: __hire('dancer', 72, 27) }; const q = __injure(3); if (!q.length) return out;
+        const w = __open({ ...q[0], t: s.clock.ticks }); out.btn = w.labels.find(b => b.l === 'Вернуться после восстановления'); out.text = w.text; __close();
+        return out;
+      });
+      ck(() => r.btn && r.btn.d && /Место держат только/.test(r.btn.h) && /Место\s*держат только/.test(r.text) && /Шанс вернуться\s*0%/.test(r.text), '16. США: «Вернуться» — серая, «Место держат только …», шанс 0%', r);
+      // 284 (подтверждён на main): работа кончилась по больничному — прогноз видит пособие (lossReason283 без s.job).
+      const r2 = await ev(p, () => {
+        const ab0 = thought277.auto.base; thought277.auto.base = 0;
+        try {
+          __hire('accountant', 72, 30); for (let i = 0; i < 14; i++) __month();
+          s.cash = c().cost * 3; s.illness = { name: 'Перелом', severity: 'тяжёлая', left: 5, recovery23: 3, treated: false }; s.lastIllnessTick = s.clock.ticks; illStart284(s.illness);
+          const F = forecast27514(6).map(r => Math.round(r.cash)), fact = [];
+          for (let i = 1; i <= 6; i++) { __month(true); fact.push(Math.round(s.cash)); }
+          return { F, fact, job: !!s.job };
+        } finally { thought277.auto.base = ab0; }
+      });
+      ck(() => !r2.job && r2.F.every((f, i) => Math.abs(f - r2.fact[i]) <= 2), '16. 284: работа кончилась по больничному — прогноз = факт (пособие 283 видно)', r2);
+      check(!e.length, '16. без ошибок страницы', e.slice(0, 3));
+      await c.close();
+    }
+
+    // ---------- 17. Декрет: возраст не спрашивает в декрет, спросит после ----------
+    if (!BASE) {
+      const { pg: p, ctx: c, errors: e } = await page(browser, { country: 'nl', seed: 5315, gender: 'f' });
+      const r = await ev(p, () => {
+        __hire('dancer', 180, 38);
+        const k = person('Ребенок', 0, 'f', s.country); k.city18 = residenceCity(); k.country = s.country; k.birth49 = { method: 'birth', parents: ['player'] }; s.people.push(k); enrichPerson(k); k.role = 'Ребенок';
+        family54().leaves.push({ person: 'player', child: k.id, status: 'active', started: s.clock.ticks, ends: s.clock.ticks + 2, employer: company18()?.id });
+        s.injury315.age = null; const keepA = { ...injury315Cfg.agePick }; injury315Cfg.agePick.from = 1; injury315Cfg.agePick.to = 1; injury315Cfg.agePick.after = 1;
+        const seen = [];
+        try { for (let i = 0; i < 4; i++) { s.lastIllnessTick = s.clock.ticks; const q = __force('dance', 0, () => __month()); seen.push((parentalLeave54('player') ? 'd' : '-') + ':' + q.map(x => x.why).join(',')); } } finally { Object.assign(injury315Cfg.agePick, keepA); }
+        return { seen };
+      });
+      const dec = r.seen.filter(x => x.startsWith('d')), after = r.seen.filter(x => x.startsWith('-'));
+      ck(() => dec.length && dec.every(x => x === 'd:') && after.some(x => /age/.test(x)), '17. декрет: окно по возрасту не приходит в декрет и приходит после', r.seen);
+      check(!e.length, '17. без ошибок страницы', e.slice(0, 3));
+      await c.close();
+    }
 
     // ---------- 11. Случайные числа и отрисовка ----------
     if (!BASE) {
