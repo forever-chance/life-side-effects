@@ -82,7 +82,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
     {
       const scripts = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = scripts.indexOf('fixes27563.js'), b = scripts.indexOf('bootstrap61.js');
-      check(i > 0 && (b === i + 1 || scripts.slice(i + 1, b).every(n => /^(pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569|prof305|jobs305|camps307|wallets308|finale309|forks306|storage304)/.test(n))) /* 283.1: за ним только pensions2831*.js; 296, 297, 298 */ && scripts.indexOf('fixes27562.js') < i, '0. fixes27563.js — последним перед bootstrap61.js', scripts.slice(Math.max(0, i - 2), i + 2));
+      check(i > 0 && (b === i + 1 || scripts.slice(i + 1, b).every(n => /^(pensions2831|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569|prof305|jobs305|camps307|wallets308|finale309|elder311|forks306|storage304)/.test(n))) /* 283.1: за ним только pensions2831*.js; 296, 297, 298 */ && scripts.indexOf('fixes27562.js') < i, '0. fixes27563.js — последним перед bootstrap61.js', scripts.slice(Math.max(0, i - 2), i + 2));
       const src = fs.readFileSync(path.join(ROOT, 'fixes27563.js'), 'utf8');
       check(!/\(\?<[=!]/.test(src), '0. без lookbehind');
       const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));

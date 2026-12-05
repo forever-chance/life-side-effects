@@ -42,6 +42,9 @@ run verify307_camps env INF=off node tools/verify307_camps.js
 # 308: кошельки людей — и с индексом, и INF=off (прогноз = факт денег родителя, миграция, ипотека родни).
 run verify308_wallets.inf node tools/verify308_wallets.js
 run verify308_wallets env INF=off node tools/verify308_wallets.js
+# 311: уход за родителями, конец, горе, вина — и с индексом, и INF=off (прогноз = факт после «Нанять помощницу»).
+run verify311_elder.inf node tools/verify311_elder.js
+run verify311_elder env INF=off node tools/verify311_elder.js
 # 275.65: противоречивые черты — и с индексом, и INF=off.
 run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js
