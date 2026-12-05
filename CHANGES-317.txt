@@ -71,7 +71,7 @@ A. Труппа своего театра (troupe317.js; только театр
 ретроспектива у управляющего — только если поднимет месяц на 4%).
 
 Тесты
-- verify317_troupe.js — 40 проверок (с индексом и INF=off), BASE=1 — без файлов (падает).
+- verify317_troupe.js — 44 проверки (с индексом и INF=off), BASE=1 — без файлов (падает).
 - Прогоны после слияния main (315): verify286_theatre 47/47, verify2861_reviews 51/51, verify27528_theatre 47/47,
   verify27535_bztext 34/34, verify272_business 97/97 (INF=off и с индексом), verify277c_manager 44/44, verify312_biz 46/46,
   verify304_storage 79/79, verify273_card 216/216, verify315_injury 77/77, verify314_goal, verify311_elder, verify309_finale,
