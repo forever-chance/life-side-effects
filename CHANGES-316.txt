@@ -5,8 +5,8 @@
 proposeRelationship18 — без броска; брак relationships.js — без броска; след отказа — только p.rejected, настроения нет).
 
 Новые файлы: romance316-data.js (страны, числа, черты, тексты — в LIVE_DATA text_audit), romance316.js (код) — оба после
-biz312*.js, injury315*.js и goals314.js, последними перед forks306.js; tools/verify316_romance.js (с индексом и INF=off; BASE=1 — без файлов); стенд tools/romance316_lives.js.
-Точечно: index.html (?v=316, director277-data.js ?v=316), offline-assets.json, offline-worker.js (кэш life-offline-316),
+biz312*.js, injury315*.js, troupe317*.js и goals314.js, последними перед forks306.js; tools/verify316_romance.js (с индексом и INF=off; BASE=1 — без файлов); стенд tools/romance316_lives.js.
+Точечно: index.html (?v=316, director277-data.js ?v=317.1), offline-assets.json, offline-worker.js (кэш life-offline-317.1 — выше 317),
 director277-data.js (класс записей-ответов и пункта rom316), tools/text_audit.py (LIVE_DATA), CLAUDE.md,
 docs/handoff/release-suite.sh, регулярки порядка файлов в тестах 27548, 27552, 27553, 27561, 27563, 27569, 2831, 295, 305, 307, 309, 311, 314
 пропускают romance316*.js.

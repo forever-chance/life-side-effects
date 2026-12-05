@@ -9,6 +9,7 @@
 // владельца падают, но не ниже нижней границы bizFloor276; FLOOR=0 — без границы (как до решения владелицы).
 // 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
 // 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
+// 317: NO317=1 — без файлов труппы и программы кинотеатра (было); CIN317=auto — программа кинотеатра сама (как у управляющего).
 // 312: RESP=none — события 266 (конкурент, продажа помещения, уход сотрудника) без ответа: окно убирается, как «Ничего не
 // делать» (последствие по умолчанию уже наступило), и следующие события приходят; RESP=answer — отвечает разумно (реклама,
 // иначе ремонт; на удар 312 — ответ, если по карману; выкуп помещения, если хватает денег дела и двух лет средней зарплаты; прибавка сотруднику); без RESP —
@@ -33,6 +34,7 @@ async function bench(browser, country) {
     if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     if (process.env.NO312 && /^biz312/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 312: было */
+    if (process.env.NO317 && /^troupe317/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 317: было */
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
@@ -56,6 +58,8 @@ async function bench(browser, country) {
   // 286: театр — REP286=auto: репертуар меняется сам, как у управляющего (выдохшийся спектакль — на замену, если на счёте
   // хватает); без него владелец «сам» репертуар не трогает (спектакли стареют). Кинотеатр и другие виды это не меняет.
   if (process.env.REP286) await pg.evaluate(v => { window.BENCH_REP286 = v; }, process.env.REP286);
+  // 317: CIN317=auto — программа кинотеатра сама, как у управляющего (ретроспектива в тихий месяц, спецпоказ раз в полгода).
+  if (process.env.CIN317) await pg.evaluate(v => { window.BENCH_CIN317 = v; }, process.env.CIN317);
   // 312: CFG312='{"rate":0}' — поправки biz312Cfg для калибровки; K312='{"us":1.2}' — k страны.
   if (process.env.CFG312) await pg.evaluate(v => { if (typeof biz312Cfg !== 'undefined') Object.assign(biz312Cfg, JSON.parse(v)); }, process.env.CFG312);
   if (process.env.SHOCK312) await pg.evaluate(v => { if (typeof biz312Shocks !== 'undefined') for (const [k, o] of Object.entries(JSON.parse(v))) Object.assign(biz312Shocks[k], o); }, process.env.SHOCK312);
