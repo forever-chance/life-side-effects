@@ -427,6 +427,7 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
       const res = { ids: [], texts: [], nan: [], n: 0, hist: [] };
       for (let m = 0; m < 24; m++) {
         const st = catalogState245(); st.events.forEach(q => { if (q.status === 'offered') q.status = 'expired'; }); st.cooldowns = {};
+        p.country = s.country; p.city18 = residenceCity(); /* 275.70: семья героя могла переехать (ход жизни зависит от зерна) — партнёр рядом, иначе сюрприз не к месту */
         const q = catalogOffer245('E0057', { person: p.id });
         if (q) { __open(q); const k = [/^Обнять/, /^Ответить тем же/, /^Сказать, что/, /^Сделать вид/][m % 4]; __click(k); res.ids.push(q.sur27522?.id); res.n++; }
         res.hist.push((s.log.filter(e => e.title === 'Неожиданный знак внимания')).length);

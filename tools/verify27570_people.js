@@ -3,7 +3,7 @@
 //   INF=off node tools/verify27570_people.js  — без индекса
 //   BASE=1 — index.html без fixes27570.js: проверки сборки падают (замеры «было» печатаются).
 // Игра раздаётся с диска, сервер не нужен.
-//  0. Подключение: после troupe317.js, перед forks306.js; офлайн-список, кэш, CHANGES, CLAUDE.md.
+//  0. Подключение: после troupe317.js, romance316.js и fixes27571.js, сразу перед forks306.js; офлайн-список, кэш, CHANGES, CLAUDE.md.
 //  1. Общая память: своя жизнь человека (adultNote55, ageNote58, childNote55) в p.memories не пишется, общая запись —
 //     пишется; два года жизни — ни одной чужой строки в памяти близких (замер); старое сохранение — служебные строки
 //     убираются при открытии, настоящие остаются, deathNote умершего пересчитан.
@@ -95,7 +95,7 @@ async function page(browser, { seed = 27570, country = 'de', age = '18', gender 
     {
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27570.js');
-      check(i > order.indexOf('troupe317.js') && i < order.indexOf('forks306.js') && order.indexOf('troupe317.js') > 0, '0. fixes27570.js — после troupe317.js, перед forks306.js', order.slice(-6));
+      check(i > order.indexOf('troupe317.js') && i > order.indexOf('romance316.js') && order.indexOf('troupe317.js') > 0 && order[i + 1] === 'forks306.js', '0. fixes27570.js — после troupe317.js и romance316.js, сразу перед forks306.js', order.slice(-6));
       check(/fixes27570\.js\?v=275\.70/.test(INDEX_RAW), '0. index.html: ?v=275.70');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27570.js') && !/\s/.test(assets), '0. offline-assets.json: файл есть, одна строка');

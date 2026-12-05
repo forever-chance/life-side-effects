@@ -170,7 +170,7 @@ function scenario(who) {
     { seed: 1, country: 'nl', gender: 'f', who: 'son' },
     { seed: 2, country: 'ru', gender: 'm', who: 'partner' },
     { seed: 3, country: 'jp', gender: 'f', who: 'daughter15' },
-    { seed: 4, country: 'br', gender: 'm', who: 'brother' },
+    { seed: 6, country: 'br', gender: 'm', who: 'brother' }, /* 275.70: с зерном 4 брат умирал за 14 месяцев (выбор хозяина праздника меняет ход жизни) */
     { seed: 5, country: 'de', gender: 'f', who: 'kid10' },
   ];
   const table = [];
