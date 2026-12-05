@@ -80,6 +80,9 @@ run verify314_goal env INF=off node tools/verify314_goal.js
 # 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
 run verify312_biz.inf node tools/verify312_biz.js
 run verify312_biz env INF=off node tools/verify312_biz.js
+# 315: травма, которая закрывает карьеру — с индексом (с жизнями танцора до 60) и INF=off.
+run verify315_injury.inf node tools/verify315_injury.js
+run verify315_injury env INF=off LIVES=0 node tools/verify315_injury.js
 # 317: труппа театра и программа кинотеатра — и с индексом, и INF=off.
 run verify317_troupe.inf node tools/verify317_troupe.js
 run verify317_troupe env INF=off node tools/verify317_troupe.js

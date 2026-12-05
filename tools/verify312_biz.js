@@ -90,7 +90,7 @@ async function life(pg, country) {
   {
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('biz312-data.js'), f = order.indexOf('biz312.js'), k = order.indexOf('forks306.js'), fin = order.indexOf('finale309.js');
-    check('biz312-data.js, biz312.js — после finale309.js, перед forks306.js', d > fin && fin > 0 && f === d + 1 && k > f && order.slice(f + 1, k).length === 0, JSON.stringify(order.slice(d - 2, d + 4)));
+    check('biz312-data.js, biz312.js — после finale309.js, перед forks306.js', d > fin && fin > 0 && f === d + 1 && k > f && order.slice(f + 1, k).every(x => /^(injury315|troupe317)(-data)?\.js$/.test(x)) /* 315: между ними — injury315*.js */, JSON.stringify(order.slice(d - 2, d + 4)));
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
     check('офлайн: оба файла в offline-assets.json (одна строка)', off.includes('biz312.js') && off.includes('biz312-data.js') && !raw.includes('\n'));
     check('кэш офлайн-версии поднят (312 и выше)', /life-offline-(31[2-9]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));

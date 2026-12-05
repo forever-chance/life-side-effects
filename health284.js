@@ -582,7 +582,10 @@ if(typeof lossReason283==='function'){
  lossReason283=function(since,...rest){
   try{
    const e=typeof employment283==='function'?employment283().filter(e=>e&&Number.isFinite(e.end)&&e.end>=since).at(-1):null;
+   /* 315: прогноз считает месяц без работы, убрав её на время расчёта (withoutJob27530) — sickEnds284 тогда «нет»
+      (он требует s.job), и пособие выходило «ушли сами». Смотрим больничный и срок, сколько держат место, без s.job. */
    if(!e&&sickEnds284())return 'fired';
+   if(!e&&!s.job){const k=s?.health284?.sick,end=k?sickEndTick284(k):null;if(end!=null&&s.clock.ticks>=end)return 'fired';}
   }catch(err){console.error(err);}
   return b.call(this,since,...rest);
  };
