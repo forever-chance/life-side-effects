@@ -20,6 +20,7 @@ run verify304_storage.inf node tools/verify304_storage.js
 # 294: старые тесты выше — без индекса цен и вклада (INF=off: сравнивают числа между месяцами и с таблицами до 294);
 # с индексом — тесты 294 и главные проверки денег, прогноза и времени.
 for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] && continue; run $b node $f; done
+run verify2942_fx node tools/verify2942_fx.js   # 294.2: реальный курс 25 стран, Сербия, склейка рядов старого сохранения
 # После проверки 294: verify272_business (зерно сценария закреплено) и verify282_lifestyle — и с индексом;
 # verify2759_purchases — только INF=off (сравнивает цены машин с таблицей 2024–25 и «1,5 зарплаты» на 2025 год).
 for b in verify27514_budget verify27552_money verify2734_money verify27525_housing verify27544_sverka verify276_time verify283_pensions verify272_business verify282_lifestyle; do run $b.inf node tools/$b.js; done

@@ -85,7 +85,7 @@ check(rows22.every(([cc, m]) => m <= 1000), 'от 2022 (с уже случивш
     const wp = [], dm = [], tax = .25; let neg = 0, rec = 0;
     for (let k = 0; k < N3; k++) {
       const seed = 'seed' + k, S = A.series294(seed, cc);
-      ctx.s = { year: 2040, country: cc, clock: { ticks: 0, month: 0 }, inf294: { v: 1, seed, a: 2022, dep: true } };
+      ctx.s = { year: 2040, country: cc, clock: { ticks: 0, month: 0 }, inf294: { v: 1, seed, a: 2022, dep: true, b2942: 2022 } };
       wp.push(S.W[yi(2090)] / S.P[yi(2090)] / (S.W[yi(2038)] / S.P[yi(2038)]));
       let f = 1;
       for (let Y = 2038; Y < 2090; Y++) {
@@ -107,7 +107,7 @@ let shN = { tr: 0, de: 0 };
 for (let k = 0; k < 200; k++) for (const cc of ['tr', 'de']) shN[cc] += A.shocks294(cc, null, 'seed' + k).length;
 check(shN.tr > shN.de && shN.tr / 200 / 115 < .1 && shN.de > 0, 'шоки: у Турции чаще, чем у Германии, и не каждый год', shN);
 // 4. Якорь и вклад.
-ctx.s = { year: 2040, country: 'nl', clock: { ticks: 0, month: 3 }, inf294: { v: 1, seed: 'seed7', a: 2040, dep: true } };
+ctx.s = { year: 2040, country: 'nl', clock: { ticks: 0, month: 3 }, inf294: { v: 1, seed: 'seed7', a: 2040, dep: true, b2942: 2022 } };
 const i40 = A.idx294('nl', 'p'), i41 = A.idx294('nl', 'p', 2041), i30 = A.idx294('nl', 'p', 2030);
 check(i40 === 1 && i30 === 1 && near(i41, A.rawP294('nl', 2041, 'seed7') / A.rawP294('nl', 2040, 'seed7'), 1e-12), 'якорь: в год якоря и раньше индекс 1, дальше — отношение уровней', [i30, i40, i41]);
 ctx.s.inf294.a = 2022; ctx.s.year = 2023;
