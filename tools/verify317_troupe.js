@@ -121,6 +121,7 @@ async function life(pg, country, gender = 'f') {
       // «Старое сохранение»: состояние 317 стёрто, в штате двое безликих.
       delete b.troupe317;
       out.view = members317(b).map(m => [m.r, m.k, !!m.retro]);
+      out.oldFx = (b.rep286?.shows || []).map(x => [castMult317(b, x), castRev317(b, x)]);
       T.month(b, 1);
       const h = b.history.at(-1);
       out.retro = { m: Object.values(b.troupe317.m).map(m => [m.r, m.k]), troupe: h.troupe317 ?? null, occ: b.staff155.map(id => living(id).occupation) };
@@ -135,6 +136,20 @@ async function life(pg, country, gender = 'f') {
       // Ставку «до» — до найма: доплата месяца сравнивается с ней.
       hireCand317(b.id, pick);
       const hired = s.people.find(p => p.id === c0.p.id);
+      // Остальные кандидаты того же прослушивания ждут без новой платы; второе объявление в месяце — другие люди.
+      const cashA = b.cash; candMenu317(b.id, 'actor', 'audition');
+      out.rest = { left: b.troupe317.cand.list.map(c => c.p.id), hiredGone: !b.troupe317.cand.list.some(c => c.p.id === c0.p.id), paid: cashA - b.cash };
+      if ($('#modal').open) closeModal();
+      {
+        const b2 = T.open('theatre', 'self', []); selectEnterprise168(b2.id);
+        candMenu317(b2.id, 'tech', 'ad'); const ad1 = b2.troupe317.cand.list.map(c => c.p.id); hireCand317(b2.id, 0);
+        candMenu317(b2.id, 'tech', 'ad'); const ad2 = b2.troupe317.cand.list.map(c => c.p.id); hireCand317(b2.id, 0);
+        candMenu317(b2.id, 'tech', 'ad'); const ad3 = b2.troupe317.cand.list.map(c => c.p.id);
+        out.ad = { ad1, ad2, ad3, rest: ad2.length === 1 && ad1.includes(ad2[0]) && ad1[0] !== ad2[0], fresh: ad3.length === 2 && !ad3.some(id => ad1.includes(id)), staff: b2.staff155.length };
+        if ($('#modal').open) closeModal();
+        selectEnterprise168(b.id);
+      }
+      out.dupIds = s.people.map(p => p.id).filter((id, i, a) => a.indexOf(id) !== i);
       out.hired = { inStaff: b.staff155.includes(c0.p.id), k: b.troupe317.m[c0.p.id]?.k, occ: hired?.occupation, rec: s.log.find(e => /^В труппе · /.test(e.title)) };
       out.hiredCls = out.hired.rec ? T.cls(out.hired.rec) : null;
       const pc0 = hired.privateCash || 0;
@@ -153,10 +168,10 @@ async function life(pg, country, gender = 'f') {
       for (const z of st.shows) { const f = act.find(m => fits317(roleSex317(z, leadRole317(z)), m.p.gender)); if (f) { x = z; fit = f; break; } }
       if (fit) {
         x.cast317 = { lead: fit.p.id };
-        const keep = b.troupe317.m[fit.p.id].f;
+        const keep = b.troupe317.m[fit.p.id].f, keepVia = b.troupe317.m[fit.p.id].via; b.troupe317.m[fit.p.id].via = 'ad';
         b.troupe317.m[fit.p.id].f = 0; const a0 = appeal286(b, x), s0 = score2861(b, x, null);
         b.troupe317.m[fit.p.id].f = 2; const a2 = appeal286(b, x), s2 = score2861(b, x, null);
-        b.troupe317.m[fit.p.id].f = keep;
+        b.troupe317.m[fit.p.id].f = keep; b.troupe317.m[fit.p.id].via = keepVia;
         out.fame = { a0, a2, s0, s2 };
       }
       // Звезда — один раз со счёта.
@@ -172,6 +187,13 @@ async function life(pg, country, gender = 'f') {
       dismissEnterprise155(b.id, b.staff155.find(id => id !== c0.p.id));
       hireKnown317(b.id, 'actor', fr.id);
       out.knownHired = { staff: b.staff155.includes(fr.id), role: fr.role, occ: fr.occupation, r: b.troupe317.m[fr.id]?.r };
+      // С работой (agency55) — не в «Из знакомых»; переименование дела не затирает «Актриса · …».
+      const busy = { id: 'v317-busy', name: 'Ирина Крылова', role: 'Знакомый', alive: true, age: 33, gender: 'f', country: b.country, city18: b.city, occupation: 'Актриса театра', careerVariety: true, privateCash: 0, bond: 60, memories: [], trait: ['', ''], inner: { trust: 60, affection: 60, strain: 0, desire: 0 }, agency55: { job: { profession: 'stageactor', title: 'Актриса театра' } } };
+      s.people.push(busy);
+      out.busyOut = !knownPool317(b, 'actor').some(c => c.p.id === busy.id);
+      selectEnterprise168(b.id); renameEnterprise159(b.id, 'Театр на углу');
+      out.renamed = members317(b).map(m => m.p.occupation);
+      out.friendJob = fr.agency55?.job?.troupe317 === b.id;
       // Ребёнок-подросток — вспомогательный состав.
       const kid = { id: 'v317-kid', name: 'Пётр Ли', role: 'Ребенок', alive: true, age: 14, gender: 'm', country: b.country, city18: b.city, bond: 70, memories: [], trait: ['', ''], inner: { trust: 60, affection: 70, strain: 0, desire: 0 }, bio27: { parents: ['player'] } };
       s.people.push(kid);
@@ -201,6 +223,9 @@ async function life(pg, country, gender = 'f') {
     });
     check('старый театр: люди штата получают дело задним числом (актриса, техник сцены), без записи', !r.error && JSON.stringify(r.view) === JSON.stringify([['actor', 1, true], ['tech', 1, true]]), r.view);
     check('старый театр: зарплата прежняя (k = 1, без доплаты h.troupe317), занятие — «Актриса · …»', !r.error && r.retro?.troupe == null && r.retro.m.every(m => m[1] === 1) && /^Актриса · /.test(r.retro.occ[0]) && /^Техник сцены · /.test(r.retro.occ[1]), r.retro);
+    check('наём: остальные кандидаты ждут без новой платы, второе объявление — другие люди, дублей в s.people нет', !r.error && r.rest.hiredGone && r.rest.paid === 0 && r.rest.left.length === 2 && r.ad.rest && r.ad.fresh && r.ad.staff === 2 && !r.dupIds.length, [r.rest, r.ad, r.dupIds]);
+    check('старый театр: люди штата до 317 интерес и тон не меняют (×1, +0)', !r.error && r.oldFx?.length && r.oldFx.every(([k, v]) => k === 1 && v === 0), r.oldFx);
+    check('«Из знакомых»: человек с работой — нет; нанятая — работа в театре; переименование не затирает дело', !r.error && r.busyOut && r.friendJob && r.renamed.every(o => / · Театр на углу$/.test(o) && !/^Сотрудник/.test(o)), [r.busyOut, r.friendJob, r.renamed]);
     check('прослушивание: цена — со счёта театра сразу, кандидаты без случайных чисел игры', !r.error && r.feeCharged && r.randCand === 0 && r.cand?.length === 3, [r.feeCharged, r.randCand, r.cand]);
     check('наём: в штате, ставка профессии (k), занятие, запись «В труппе · Имя» — класс «ответ»', !r.error && r.hired?.inStaff && r.hired.k > 0 && /^(Актёр|Актриса) · /.test(r.hired.occ) && r.hired.rec && r.hiredCls === 'answer' && /\/мес\./.test(r.hired.rec.text), [r.hired, r.hiredCls]);
     check('доплата сверх ставки места — h.troupe317 и в кошелёк человека; прослушивание — h.once317', !r.error && r.delta.troupe === r.delta.want && r.delta.once === r.delta.fee && (r.delta.want <= 0 || r.delta.got >= r.delta.want), r.delta);
@@ -211,7 +236,7 @@ async function life(pg, country, gender = 'f') {
     check('«Из знакомых»: актриса театра в городе — в списке, наём не меняет её роль', !r.error && r.known?.some(k => k[0] === 'Вера Смирнова' && k[1] === 'stage') && r.knownHired.staff && r.knownHired.role === 'Знакомый' && /^Актриса · /.test(r.knownHired.occ), [r.known, r.knownHired]);
     check('ребёнок-подросток — вспомогательный состав, место в штате не занимает', !r.error && r.kids.list.includes('Пётр Ли') && !r.kids.staff, r.kids);
     check('сказка: ребёнок в составе и в записи о премьере', !r.error && (!r.taleCast || r.taleCast.some(t => /Пётр Ли/.test(t)) && /Пётр Ли/.test(r.taleLine)), [r.taleCast, r.taleLine]);
-    check('рецензии: строка об исполнителе главной роли (имя — именительный), восторг — известность +1', !r.error && /роли «[^»]+»/.test(r.revText || '') && /: это прорыв/.test(r.revText) && !/Для [А-ЯЁ]/.test(r.revText) && r.rise === 2, [r.revText, r.rise]);
+    check('рецензии: строка об исполнителе главной роли (имя — именительный), восторг — известность +1', !r.error && /роли «[^»]+»/.test(r.revText || '') && /(Главная удача спектакля — |главная причина)/.test(r.revText) && /эта роль — прорыв/.test(r.revText) && !/узнают в городе\.$/.test(r.revText) /* строка об исполнителе — до фразы о кассе */ && !/Для [А-ЯЁ]/.test(r.revText) && r.rise === 2, [r.revText, r.rise]);
     check('запись о премьере называет исполнителя главной роли', !r.error && (!r.prem || /В роли «[^»]+» — /.test(r.prem)), r.prem);
     check('2. без ошибок страницы', !errors.length, errors.slice(0, 3));
     await ctx.close();
@@ -226,7 +251,8 @@ async function life(pg, country, gender = 'f') {
       const b = T.open('theatre', 'self', [['f', 30]]);
       T.month(b, 1);
       const id = b.staff155[0];
-      b.troupe317.m[id].f = 2; b.troupe317.m[id].t = s.clock.ticks - 12;
+      b.troupe317.m[id].f = 2; b.troupe317.m[id].t = s.clock.ticks - 12; b.troupe317.m[id].k = 1.5;
+      out.pay = bzMoney272(b, pay317(b, 1.5));
       const keep = troupe317Cfg.poach.rate; troupe317Cfg.poach.rate = 1;
       s.clock.ticks++; s.clock.month = (s.clock.month + 1) % 12; enterpriseLocationMonth168(b);
       troupe317Cfg.poach.rate = keep;
@@ -251,7 +277,7 @@ async function life(pg, country, gender = 'f') {
       T.clean();
       return out;
     });
-    check('известного актёра переманивают: окно «Сотрудник уходит» с фразой о конкуренте', !r.error && r.q?.star317 && /Конкурент зовёт/.test(r.win || ''), [r.q, (r.win || '').slice(0, 300)]);
+    check('известного актёра переманивают: окно «Сотрудник уходит» с фразой о конкуренте', !r.error && r.q?.star317 && /предложение от конкурента/.test(r.win || '') && r.win.includes(r.pay), [r.q, (r.win || '').slice(0, 300)]);
     check('управляющий набирает замену ушедшему, строка карточки «набрал в труппу»', !r.error && r.mgr.n1 === r.mgr.n0 && /набрал в труппу/.test(r.mgr.line || ''), r.mgr);
     check('окна труппы и карточка дела: ничего не пишут, случайных чисел не тратят', !r.error && r.same && r.rand === 0, [r.same, r.rand, r.diff]);
     check('карточка театра: кнопка «Труппа»', !r.error && r.card?.includes('Труппа'), r.card);
@@ -294,6 +320,7 @@ async function life(pg, country, gender = 'f') {
       out.month = { seen, P: h.prog317, once: h.once317, cost, left: (b.cases254?.modifiers || []).filter(m => m.case === 'cinema317').length };
       out.rec = s.log.find(e => /^Спецпоказ · /.test(e.title));
       out.recCls = out.rec ? T.cls(out.rec) : null;
+      out.recCd = out.rec ? cooldownOf277(out.rec.title) : null;
       T.month(b, 1);
       out.rev = s.log.find(e => /^Рецензия · /.test(e.title));
       out.revItem = b.prog317.past.at(-1)?.rev;
@@ -301,11 +328,12 @@ async function life(pg, country, gender = 'f') {
       const x47 = creative47(); x47.works.push({ id: 'w317', title: 'Режиссура · Короткий метр', track: 'cinema', kind: 'paid', quality: 70, tick: s.clock.ticks - 3, specialty184: 'direction', level184: 1, country: s.country });
       out.own = specials317(b).filter(x => x.kind === 'own').map(progLabel317);
       // Управляющий: тихий месяц — ретроспектива сам.
-      const m = T.open('cinema', 'manager', [['f', 30]]);
+      const m = T.open('cinema', 'manager', [['f', 30]]); m.title = 'Управляемый';
       T.month(m, 4);
       cinemaPlan269 = () => ({ rep: [], mult: .85 }); businessSeason263 = () => 1;
       T.month(m, 1);
       cinemaPlan269 = plan; businessSeason263 = season;
+      out.mgrRecs = s.log.filter(e => /^(Ретроспектива|Спецпоказ|Рецензия)/.test(e.title) && e.text.startsWith(m.title + '.')).length;
       out.mgr = { past: m.prog317?.past?.map(x => [x.kind, x.by, x.P, x.at]), line: managerLine277c(m), once: Math.max(0, ...m.history.slice(-3).map(h => h.once317 || 0)), cur: m.prog317?.cur, t: s.clock.ticks, hl: m.history.length };
       return out;
     });
@@ -314,7 +342,8 @@ async function life(pg, country, gender = 'f') {
     check('ретроспектива держит тихий месяц (P > 1) и чуть уступает в хороший (P < 1)', !r.error && r.pLow > 1 && r.pHigh < 1, [r.pLow, r.pHigh]);
     check('спецпоказ: цена со счёта сразу, второе событие в тот же месяц — нельзя', !r.error && r.paid && /уже стоит/.test(r.why || ''), [r.paid, r.why]);
     check('спецпоказ: множитель 1,16 — только на месяц события; h.prog317, цена — h.once317', !r.error && r.month.seen && r.month.seen.includes(1.16) && r.month.P === 1.16 && r.month.once === r.month.cost && r.month.left === 0, r.month);
-    check('запись «Спецпоказ · «…»» с режиссёром — класс «ответ»', !r.error && r.rec && r.recCls === 'answer' && !/undefined|NaN/.test(r.rec.text), [r.rec, r.recCls]);
+    check('управляющий: события и рецензии программы — без записей в «Истории» (строка карточки)', !r.error && r.mgrRecs === 0, r.mgrRecs);
+    check('запись «Спецпоказ · «…»» с режиссёром — класс «ответ», заголовок с названием в «ёлочках», без «раз в полгода»', !r.error && r.rec && /^Спецпоказ · «/.test(r.rec.title) && r.recCd === 0 && r.recCls === 'answer' && !/undefined|NaN/.test(r.rec.text), [r.rec, r.recCls]);
     check('рецензия местной прессы через месяц, со сдвигом спроса', !r.error && r.rev && r.revItem?.done && ['rave', 'mixed', 'pan'].includes(r.revItem.tone) && !/undefined|NaN/.test(r.rev.text), [r.rev, r.revItem]);
     check('свой фильм героя — в спецпоказах', !r.error && r.own?.length === 1 && /^Показ своего фильма · «/.test(r.own[0]), r.own);
     check('управляющий: в тихий месяц сам ставит ретроспективу (P > 1), цена — h.once317, строка карточки', !r.error && r.mgr.past?.some(x => x[0] === 'retro' && x[1] === 'manager' && x[2] > 1) && r.mgr.once > 0 && /в программе/.test(r.mgr.line || ''), r.mgr);
@@ -360,7 +389,7 @@ async function life(pg, country, gender = 'f') {
       order.slice(at('biz312.js') - 1, at('forks306.js') + 2));
     const audit = fs.readFileSync(path.join(ROOT, 'tools', 'text_audit.py'), 'utf8');
     check('тексты — в LIVE_DATA tools/text_audit.py', /LIVE_DATA = \{[^}]*'troupe317-data\.js'/.test(audit));
-    check('строки классов в director277-data.js', /В труппе · /.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')));
+    check('строки классов в director277-data.js', /\(В труппе\|Просится в труппу\) · /.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')));
   }
   console.log(`\n${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);

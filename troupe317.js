@@ -65,6 +65,11 @@ function cap317(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);}
 function bench317(key){return typeof window!=='undefined'&&window[key]==='auto'&&typeof navigator!=='undefined'&&navigator.webdriver===true;}
 function theatre317(b){return typeof theatre286==='function'&&theatre286(b);}
 function cinema317(b){return !!b&&b.status==='active'&&typeof cinemaBusiness269==='function'&&cinemaBusiness269(b)&&!theatre317(b);}
+// «ноябрь 2047» — именительный (на ноябрь 2047).
+function monthNom317(tick){
+ const d=typeof bzDate272==='function'?bzDate272(tick):null;
+ return d&&typeof months!=='undefined'?String(months[d.month]||'').toLowerCase()+' '+d.year:'следующий месяц';
+}
 function capacity317(b){return enterpriseSpaces157[b.space157??'standard']?.capacity??1;}
 function mgr317(b){return b?.mode263==='manager';}
 function playerHere317(b){return !!b&&b.country===s.country&&b.city===(typeof residenceCity==='function'?residenceCity():s.city);}
@@ -129,13 +134,29 @@ function adopt317(b){
   occupation317(b,m.p,m.r);
  }
  const ids=new Set((b.staff155||[]));
- for(const id of Object.keys(st.m))if(!ids.has(id))delete st.m[id];
+ for(const id of Object.keys(st.m))if(!ids.has(id)){delete st.m[id];unmark317(s.people.find(p=>p.id===id),b);}
+ for(const m of members317(b)){if(m.p.troupe317!==b.id)m.p.troupe317=b.id;occupation317(b,m.p,m.r);}
  const live=new Set(kids317(b).map(p=>p.id));
  st.kids=st.kids.filter(id=>live.has(id));
  return st;
 }
 // careerVariety — иначе enrichPerson (individual.js) при первом обращении заменит занятие случайным.
-function occupation317(b,p,r){if(p&&b){p.occupation=Word317(r,p.gender)+' · '+b.title;p.careerVariety=true;}}
+function occupation317(b,p,r){if(p&&b){const o=Word317(r,p.gender)+' · '+b.title;if(p.occupation!==o)p.occupation=o;p.careerVariety=true;}}
+// Человек ушёл из труппы: работа в театре (agency55) снимается, отметка — тоже.
+function unmark317(p,b){
+ if(!p)return;
+ if(p.troupe317===b?.id)delete p.troupe317;
+ const a=p.agency55;if(a?.job?.troupe317===b?.id)a.job=null;
+}
+// Работа в театре у взрослого с собственной жизнью (autonomy55): занятие не перетирается его планами, пока он в штате.
+function theatreJob317(b,p,r){
+ p.troupe317=b.id;
+ if(p.bio27||typeof adultState55!=='function')return;
+ const R=troupe317Roles[r]||troupe317Roles.actor,a=adultState55(p);
+ a.job={profession:R.prof,title:Word317(r,p.gender),incomeRatio:profession16(R.prof)?.salary??1,months:0,troupe317:b.id};
+}
+// Действующие люди штата во всех своих театрах.
+function inTroupe317(p){const id=p?.troupe317;return !!id&&(typeof bzById272==='function'?!!bzById272(id)?.staff155?.includes(p.id):false);}
 
 // ---------- составы ----------
 function playOf317(x){return typeof playOf286==='function'?playOf286(x):{roles:[],kids:false};}
@@ -156,7 +177,7 @@ function autoLead317(b,x,ms=members317(b)){
 function lead317(b,x,ms=members317(b)){
  const c=x?.cast317?.lead,role=leadRole317(x),sex=roleSex317(x,role);
  if(c==='star'||c==='guest')return c;
- if(c==='player')return !mgr317(b)&&fits317(sex,s.gender)?'player':autoLead317(b,x,ms);
+ if(c==='player')return !mgr317(b)&&fits317(sex,s.gender)&&playerHere317(b)?'player':autoLead317(b,x,ms);
  if(c&&ms.some(m=>m.p.id===c&&m.r==='actor'))return c;
  return autoLead317(b,x,ms);
 }
@@ -183,21 +204,24 @@ function whoName317(b,who){
  return s.people.find(p=>p.id===who)?.name||'актёр по договору';
 }
 function memberOf317(b,id,ms=members317(b)){return ms.find(m=>m.p.id===id)||null;}
+// Влияние на интерес и тон — только у людей, нанятых с 317 или выросших после (via 'old' — штат старого сохранения):
+// открытие старой жизни выручку театра не меняет.
+function live317(m){return !!m&&m.via!=='old';}
 function castMult317(b,x,ms=members317(b)){
  const C=troupe317Cfg,lead=lead317(b,x,ms);
  let k=1;
  if(lead==='star')k*=C.star.lead;
  else if(lead==='player')k*=C.player.lead;
- else{const m=memberOf317(b,lead,ms);if(m)k*=C.fame.lead[m.f]||1;}
- if(ms.some(m=>m.r==='director'))k*=C.director.app;
- if(ms.some(m=>m.r==='admin'))k*=C.admin.app;
+ else{const m=memberOf317(b,lead,ms);if(live317(m))k*=C.fame.lead[m.f]||1;}
+ if(ms.some(m=>m.r==='director'&&live317(m)))k*=C.director.app;
+ if(ms.some(m=>m.r==='admin'&&live317(m)))k*=C.admin.app;
  return k;
 }
 function castRev317(b,x,ms=members317(b)){
- const C=troupe317Cfg,lead=lead317(b,x,ms);
- let v=lead==='star'?C.star.rev:lead==='player'?C.player.rev:(C.fame.rev[memberOf317(b,lead,ms)?.f]||0);
- if(ms.some(m=>m.r==='director'))v+=C.director.rev;
- if(ms.some(m=>m.r==='tech'))v+=C.tech.rev;
+ const C=troupe317Cfg,lead=lead317(b,x,ms),lm=memberOf317(b,lead,ms);
+ let v=lead==='star'?C.star.rev:lead==='player'?C.player.rev:live317(lm)?(C.fame.rev[lm.f]||0):0;
+ if(ms.some(m=>m.r==='director'&&live317(m)))v+=C.director.rev;
+ if(ms.some(m=>m.r==='tech'&&live317(m)))v+=C.tech.rev;
  return v;
 }
 if(troupe317Base.appeal){
@@ -251,7 +275,12 @@ if(troupe317Base.revText){
      if(m)add+=' '+(m.f===1?fill317(T.rise,{N:p.name},p.gender):fill317(T.riseMid,{N:p.name,W:word317('actor',p.gender)},p.gender));
     }
    }
-   return add?t+' '+add:t;
+   if(!add)return t;
+   // Строка об исполнителе — до фразы о кассе (последняя фраза 286.1, reviewEnds2861).
+   let end='';
+   try{end=typeof pick2861==='function'?pick2861(reviewEnds2861[r.tone],key2861(b,x)+'|end'):'';}catch(e){end='';}
+   if(end&&t.endsWith(end))return t.slice(0,t.length-end.length).replace(/\s+$/,'')+' '+add+' '+end;
+   return t+' '+add;
   }catch(e){console.error(e);return t;}
  };
 }
@@ -271,11 +300,16 @@ function newPerson317(b,r,f,key){
   return p;
  },key);
 }
-function candidates317(b,r,via){
+// Набор кандидатов: ключ — со счётчиком наборов дела (seq), чтобы второе объявление в том же месяце дало других людей;
+// кандидат, чей id уже есть в s.people, отбрасывается.
+function candidates317(b,r,via,seq=0){
  const C=troupe317Cfg,n=via==='audition'?C.audition.n:C.ad.n,odds=C.odds[via]||C.odds.ad,out=[];
+ const ids=new Set((s.people||[]).map(p=>p.id));
  for(let i=0;i<n;i++){
-  const key=b.id+'|'+r+'|'+via+'|'+s.clock.ticks+'|'+i,f=fameRoll317(odds,h317(key+'|fame'));
+  const key=b.id+'|'+r+'|'+via+'|'+s.clock.ticks+'|'+seq+'|'+i,f=fameRoll317(odds,h317(key+'|fame'));
   const p=newPerson317(b,r,f,key);
+  if(ids.has(p.id))continue;
+  ids.add(p.id);
   out.push({p,f,bio:bio317(r,f,p,key)});
  }
  return out;
@@ -285,7 +319,14 @@ function theatreGrad317(p){
  const list=p?.bio27?.education||[];
  return list.some(d=>{const pr=typeof prog16==='function'?prog16(d.program):null;return pr&&/театр|актёр|актер|сцен|драм|режисс/i.test(String(pr.title||pr.name||'')+' '+(typeof programName26==='function'?programName26(pr):''));});
 }
-function stageJob317(p){return /актёр|актер|актрис|театр|режисс|сцен/i.test(String(p?.occupation||''));}
+function stageJob317(p){const o=String(p?.occupation||'');return !/^Бывш/i.test(o)&&/актёр|актер|актрис|театр|режисс|сцен/i.test(o);}
+// Работа у человека (только чтение: adultState55 завёл бы состояние).
+function hasJob317(p){return !!(p?.bio27?.job||p?.agency55?.job);}
+// Коллега по нынешней работе героя (круг работы circles48).
+function colleague317(p){
+ if(!s.job||!p?.contexts48)return false;
+ return Object.entries(p.contexts48).some(([k,v])=>/^work/.test(k)&&(v==='colleague'||v==='mentor'||typeof v==='object'));
+}
 function knownPool317(b,r){
  const C=troupe317Cfg.known,busy=new Set();
  for(const x of (typeof bzOwned272==='function'?bzOwned272():[]))for(const id of x.staff155||[])busy.add(id);
@@ -293,7 +334,7 @@ function knownPool317(b,r){
  for(const p of s.people||[]){
   if(!p||!p.alive||p.id==='player'||busy.has(p.id)||p.age<C.minAge||p.age>C.maxAge)continue;
   if(p.country!==b.country||(p.city18&&p.city18!==b.city)||!p.city18&&p.country!==s.country)continue;
-  if(p.role==='Партнер'||p.bio27?.job)continue;
+  if(p.role==='Партнер'||hasJob317(p)||colleague317(p))continue;
   if(typeof archived27527==='function'){try{if(archived27527(p))continue;}catch(e){}}
   const grad=theatreGrad317(p),stage=stageJob317(p);
   const known=['Друг','Знакомый','Знакомство','Коллега','Бывший сотрудник своего дела','Сотрудник своего дела'].includes(p.role)||!!p.contexts48;
@@ -312,15 +353,16 @@ function hireWhy317(b,k=1){
  if(!playerHere317(b))return 'Нанимают на месте: вы не в городе театра';
  if(typeof travelActive52==='function'&&travelActive52())return 'Вы в поездке';
  if(typeof enterpriseBlock152==='function'&&enterpriseBlock152())return 'Сейчас вы не можете заниматься делом';
- const n=enterpriseStaff155(b).length,need=Math.round(wage317(b)*(n+k)*2);
+ const need=Math.round((payroll317(b)+wage317(b)*k)*2);
  if(!(b.cash>=need))return 'На счёте театра должно быть две зарплаты: '+money317(b,need);
  return '';
 }
 function hirePerson317(b,p,r,f,via,isNew){
  const st=adopt317(b),k=payK317(r,f);
- if(isNew)s.people.push(p);
+ if(isNew&&!s.people.some(q=>q.id===p.id))s.people.push(p);
  p.city18=b.city;
  occupation317(b,p,r);
+ theatreJob317(b,p,r);
  b.staff155=[...(b.staff155||[]),p.id];
  st.m[p.id]={r,f,k,t:s.clock.ticks,via};
  st.n0=b.staff155.length;
@@ -329,8 +371,11 @@ function hirePerson317(b,p,r,f,via,isNew){
  return k;
 }
 function hireLog317(b,p,r,f,via,k){
- const T=troupe317T,B=[fill317(T.via[via]||'',{},p.gender),cap317(fameWord317(f,p.gender))+'.'].filter(Boolean).join(' ');
- log('В труппе · '+p.name,fill317(T.hired,{T:b.title,N:p.name,W:word317(r,p.gender),P:money317(b,pay317(b,k)),B}),'Своё дело',true);
+ const T=troupe317T,B=fill317(T.via[via]||'',{},p.gender);
+ log('В труппе · '+p.name,fill317(T.hired,{T:b.title,N:p.name,F:fameWord317(f,p.gender),W:word317(r,p.gender),P:money317(b,pay317(b,k)),B}).replace(/\s+$/,''),'Своё дело',true);
+}
+// Зарплаты штата театра в месяц на самом деле: ставка × k + прибавка 266.
+function payroll317(b){return members317(b).reduce((n,m)=>n+pay317(b,m.k)+(b.bonus266?.[m.p.id]||0),0);
 }
 
 // ---------- окна труппы ----------
@@ -357,7 +402,7 @@ function troupeMenu317(id){
  const plan=typeof bzPlan272==='function'?bzPlan272(b):null;
  const sub=b.title+': в штате '+ms.length+' из '+enterpriseStaffLimit155+(plan?' · смены закрыты на '+bzPct272(plan.covMain)+'%':'')+'.';
  const opts=[
-  {label:'Набрать в труппу',hint:full?'штат полный':'кто нужен и где искать',disabled:full,why:full?hireWhy317(b):'',fn:()=>hireMenu317(id)},
+  {label:'Набрать в труппу',hint:full?'':'кто нужен и где искать',disabled:full,why:full?hireWhy317(b):'',fn:()=>hireMenu317(id)},
   ...ms.map(m=>({label:m.p.name+' · '+word317(m.r,m.p.gender),hint:memberLine317(b,m),fn:()=>personDetail(m.p.id)})),
   ...kids.map(p=>({label:p.name+' · вспомогательный состав',hint:'без зарплаты',fn:()=>personDetail(p.id)})),
   ...(b.rep286?.shows||[]).map(x=>({label:'Состав '+qt317(x.title),hint:'главная роль — '+whoName317(b,lead317(b,x,ms)),fn:()=>castMenu317(id,x.id)})),
@@ -365,10 +410,9 @@ function troupeMenu317(id){
  ];
  return card317({kind:'troupe317',area:'Своё дело',title:'Труппа',h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:['Набрать в труппу'],settings:[/^Состав «/],settingsTitle:'Составы спектаклей',foot:['Назад'],text:false,sub};
-  for(const m of ms){const r=roles317Of(b,m.p.id);c.rows.push({label:m.p.name,value:word317(m.r,m.p.gender)+(m.f?' · '+fameWord317(m.f,m.p.gender):''),note:[money317(b,pay317(b,m.k))+'/мес.',r.length?'играет: '+r.join(', '):''].filter(Boolean).join(' · ')});}
-  for(const p of kids)c.rows.push({label:p.name,value:'вспомогательный состав',note:(typeof kinLabel2757==='function'?kinLabel2757(p):'')+' · играет в сказках'});
+  for(const m of ms){const r=roles317Of(b,m.p.id);c.rows.push({label:m.p.name,value:word317(m.r,m.p.gender)+(m.f?' · '+fameWord317(m.f,m.p.gender):''),note:[money317(b,pay317(b,m.k)+(b.bonus266?.[m.p.id]||0))+'/мес.',r.length?'играет: '+r.join(', '):''].filter(Boolean).join(' · ')});}
+  for(const p of kids){const r=roles317Of(b,p.id);c.rows.push({label:p.name,value:'вспомогательный состав',note:[typeof kinLabel2757==='function'?kinLabel2757(p):'',r.length?'играет: '+r.join(', '):'роли ждёт: сказки сейчас нет в афише'].filter(Boolean).join(' · ')});}
   if(!ms.length&&!kids.length)c.rows.push({label:'Штат',value:'пока никого'});
-  if(full)c.mainWhy=why||'Штат полный';
   c.more.push({title:'Кто что делает',text:troupe317T.how+' '+troupe317T.kidsHow});
   c.moreHint='кто что делает';
   return c;
@@ -382,16 +426,16 @@ function hireMenu317(id){
  const opts=[
   ...(walk?[{label:walk.p.name+' · просится в труппу',hint:word317('actor',walk.p.gender)+' · '+fameWord317(walk.f,walk.p.gender)+' · '+money317(b,pay317(b,payK317('actor',walk.f)))+'/мес.',
    disabled:!!hireWhy317(b,payK317('actor',walk.f)),why:hireWhy317(b,payK317('actor',walk.f)),fn:()=>hireWalk317(id)}]:[]),
-  ...troupe317Order.map(r=>{const R=troupe317Roles[r],n=ms.filter(m=>m.r===r).length;
-   return {label:R.pick,hint:(n?'в штате: '+n+' · ':'')+'от '+money317(b,pay317(b,payK317(r,0)))+'/мес.',disabled:!!why,why,fn:()=>wayMenu317(id,r)};}),
+  // Набор закрыт (штат полон, вас нет на месте…) — кнопок нет, причина одна строкой карточки.
+  ...(why?[]:troupe317Order.map(r=>{const R=troupe317Roles[r],n=ms.filter(m=>m.r===r).length;
+   return {label:R.pick,hint:R.what+' · '+(n?'в штате: '+n+' · ':'')+'от '+money317(b,pay317(b,payK317(r,0)))+'/мес.',fn:()=>wayMenu317(id,r)};})),
   ...(kids.length?[{label:'Дети во вспомогательный состав',hint:'без зарплаты, место в штате не занимают',fn:()=>kidMenu317(id)}]:[]),
   {label:'Назад',fn:()=>troupeMenu317(id)}
  ];
  const sub='Кого ищете? Каждый человек в штате закрывает смены; что он делает в театре — по профессии.';
  return card317({kind:'troupeHire317',area:'Своё дело',title:'Набрать в труппу',h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[/ · просится в труппу$/,...troupe317Order.map(r=>troupe317Roles[r].pick)],mainSecondary:true,foot:['Назад'],text:false,sub};
-  for(const r of troupe317Order)c.rows.push({label:troupe317Roles[r].pick,value:troupe317Roles[r].what});
-  if(why)c.mainWhy=why;
+  if(why)c.rows.push({label:'Набор',value:why});
   return c;
  }},()=>show('Набрать в труппу',sub,opts));
 }
@@ -401,52 +445,56 @@ function wayMenu317(id,r){
  if(!b||!theatre317(b))return b?back317(b):undefined;
  const R=troupe317Roles[r],why=hireWhy317(b,payK317(r,0)),fee=auditionCost317(b),pool=knownPool317(b,r);
  const opts=[
-  {label:'Дать объявление',hint:'бесплатно · придут '+troupe317Cfg.ad.n+' человека, чаще начинающие',disabled:!!why,why,fn:()=>candMenu317(id,r,'ad')},
+  ...(why?[]:[{label:'Дать объявление',hint:'бесплатно · придут '+troupe317Cfg.ad.n+' человека, чаще начинающие',fn:()=>candMenu317(id,r,'ad')},
   ...(r==='actor'?[{label:'Провести прослушивание · '+money317(b,fee),hint:'со счёта театра · '+troupe317Cfg.audition.n+' кандидата, чаще опытные',
-   disabled:!!why||!(b.cash>=fee),why:why||(!(b.cash>=fee)?'На счёте театра '+money317(b,Math.max(0,b.cash))+', прослушивание стоит '+money317(b,fee):''),fn:()=>candMenu317(id,r,'audition')}]:[]),
-  {label:'Из знакомых',hint:pool.length?'в городе: '+pool.length:'в городе театра подходящих знакомых нет',disabled:!!why||!pool.length,
-   why:why||(!pool.length?'В городе театра нет знакомых, которых можно позвать':''),fn:()=>knownMenu317(id,r)},
+   disabled:!(b.cash>=fee),why:!(b.cash>=fee)?'На счёте театра '+money317(b,Math.max(0,b.cash))+', прослушивание стоит '+money317(b,fee):'',fn:()=>candMenu317(id,r,'audition')}]:[]),
+  {label:'Из знакомых',hint:pool.length?'в городе: '+pool.length:'',disabled:!pool.length,
+   why:!pool.length?'В городе театра нет знакомых, которых можно позвать':'',fn:()=>knownMenu317(id,r)}]),
   {label:'Назад',fn:()=>hireMenu317(id)}
  ];
  const sub=cap317(R.pick)+': '+R.what+'.';
  return card317({kind:'troupeWay317',area:'Своё дело',title:R.pick,h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:['Дать объявление',/^Провести прослушивание · /,'Из знакомых'],foot:['Назад'],text:false,sub};
   c.rows.push({label:'Зарплата',value:'от '+money317(b,pay317(b,payK317(r,0)))+'/мес.',note:'опытным и известным — больше'});
-  if(why)c.mainWhy=why;
+  if(why)c.rows.push({label:'Набор',value:why});
   return c;
  }},()=>show(R.pick,sub,opts));
 }
 function candMenu317(id,r,via){
  const b=typeof bzById272==='function'?bzById272(id):null;
  if(!b||!theatre317(b))return b?back317(b):undefined;
- const st=st317(b);
+ const st=st317(b),W=hireWhy317(b);
  let cand=st.cand;
- if(!cand||cand.r!==r||cand.via!==via||cand.tick!==s.clock.ticks){
+ // Тот же набор в этом месяце, пока в нём кто-то остался, — без новой платы; новый — новые люди (seq) и, у
+ // прослушивания, новая плата.
+ if(!cand||cand.r!==r||cand.via!==via||cand.tick!==s.clock.ticks||!cand.list?.length){
   if(via==='audition'){
    const fee=auditionCost317(b);
    if(!(b.cash>=fee))return wayMenu317(id,r);
    b.cash-=fee;st.due=(st.due||0)+fee;
   }
-  cand=st.cand={r,via,tick:s.clock.ticks,list:candidates317(b,r,via)};
+  st.seq=(st.seq||0)+1;
+  cand=st.cand={r,via,tick:s.clock.ticks,list:candidates317(b,r,via,st.seq)};
   save();
  }
  const opts=[
   ...cand.list.map((c,i)=>{const k=payK317(r,c.f),why=hireWhy317(b,k);
    return {label:c.p.name+' · '+(typeof years==='function'?years(c.p.age):c.p.age+' лет')+' · '+fameWord317(c.f,c.p.gender),
-    hint:money317(b,pay317(b,k))+'/мес. · '+c.bio,disabled:!!why,why,fn:()=>hireCand317(id,i)};}),
+    hint:money317(b,pay317(b,k))+'/мес. · '+c.bio,disabled:!!why,why:why===W?'':why,fn:()=>hireCand317(id,i)};}),
   {label:'Никого не брать',fn:()=>{delete st317(b).cand;save();troupeMenu317(id);}}
  ];
  const sub=(via==='audition'?'На прослушивание пришли':'По объявлению откликнулись')+' — кого берёте? '+cap317(troupe317Roles[r].what)+'.';
  return card317({kind:'troupeCand317',area:'Своё дело',title:troupe317Roles[r].pick,h2:'hide',build:()=>
-  ({rows:[],need:[],more:[],main:[/ · (начинающ|опытн|известн)/],mainSecondary:true,foot:['Никого не брать'],text:false,sub})},()=>show(troupe317Roles[r].pick,sub,opts));
+  ({rows:W?[{label:'Набор',value:W}]:[],need:[],more:[],main:[/ · (начинающ|опытн|известн)/],mainSecondary:true,foot:['Никого не брать'],text:false,sub})},()=>show(troupe317Roles[r].pick,sub,opts));
 }
 function hireCand317(id,i){
  const b=bzById272(id),st=b&&st317(b),c=st?.cand?.list?.[i];
  if(!c)return troupeMenu317(id);
  const r=st.cand.r,via=st.cand.via,k=payK317(r,c.f);
+ if(s.people.some(p=>p.id===c.p.id)){st.cand.list.splice(i,1);return troupeMenu317(id);}
  if(hireWhy317(b,k)){toast(hireWhy317(b,k));return troupeMenu317(id);}
  hirePerson317(b,c.p,r,c.f,via,true);
- delete st.cand;
+ st.cand.list.splice(i,1); // остальные кандидаты ждут до конца месяца
  hireLog317(b,c.p,r,c.f,via,k);
  save();render();troupeMenu317(id);
 }
@@ -463,17 +511,17 @@ function hireWalk317(id){
 function knownMenu317(id,r){
  const b=typeof bzById272==='function'?bzById272(id):null;
  if(!b||!theatre317(b))return b?back317(b):undefined;
- const pool=knownPool317(b,r);
+ const pool=knownPool317(b,r),W=hireWhy317(b);
  const opts=[
   ...pool.map(c=>{const k=payK317(r,c.f),why=hireWhy317(b,k);
    const kin=typeof kinLabel2757==='function'?kinLabel2757(c.p):'';
    return {label:c.p.name+' · '+(c.tag==='friend'?(kin||fill317(troupe317Known.friend,{},c.p.gender)):fill317(troupe317Known[c.tag],{},c.p.gender)),
-    hint:money317(b,pay317(b,k))+'/мес. · '+fameWord317(c.f,c.p.gender),disabled:!!why,why,fn:()=>hireKnown317(id,r,c.p.id)};}),
+    hint:money317(b,pay317(b,k))+'/мес. · '+fameWord317(c.f,c.p.gender),disabled:!!why,why:why===W?'':why,fn:()=>hireKnown317(id,r,c.p.id)};}),
   {label:'Назад',fn:()=>wayMenu317(id,r)}
  ];
  const sub='Знакомые в городе театра, которых можно позвать: '+troupe317Roles[r].what+'.';
  return card317({kind:'troupeKnown317',area:'Своё дело',title:'Из знакомых',h2:'hide',build:()=>
-  ({rows:[],need:[],more:[],main:[/ · /],mainSecondary:true,foot:['Назад'],text:false,sub})},()=>show('Из знакомых',sub,opts));
+  ({rows:W?[{label:'Набор',value:W}]:[],need:[],more:[],main:[/ · /],mainSecondary:true,foot:['Назад'],text:false,sub})},()=>show('Из знакомых',sub,opts));
 }
 function hireKnown317(id,r,pid){
  const b=bzById272(id);if(!b)return;
@@ -489,7 +537,7 @@ function kidMenu317(id){
  const b=bzById272(id);if(!b)return;
  const kids=teenKids317(b);
  const opts=[...kids.map(p=>({label:p.name+' · '+(typeof kinLabel2757==='function'?kinLabel2757(p):'')+', '+(typeof years==='function'?years(p.age):p.age+' лет'),
-   hint:'играет в сказках, без зарплаты',fn:()=>addKid317(id,p.id)})),{label:'Назад',fn:()=>hireMenu317(id)}];
+   hint:'роли в сказках, без зарплаты',fn:()=>addKid317(id,p.id)})),{label:'Назад',fn:()=>hireMenu317(id)}];
  const sub=troupe317T.kidsHow;
  return card317({kind:'troupeKid317',area:'Своё дело',title:'Вспомогательный состав',h2:'hide',build:()=>
   ({rows:[],need:[],more:[],main:[/ · /],mainSecondary:true,foot:['Назад'],text:false,sub})},()=>show('Вспомогательный состав',sub,opts));
@@ -516,10 +564,10 @@ function castMenu317(id,pid){
    return {label:m.p.name+' · '+fameWord317(m.f,m.p.gender),hint:(cur===m.p.id?'сейчас · ':'')+pct(C.fame.lead[m.f]||1),disabled:!ok,
     why:ok?'':'Роль '+R+' — для '+(sex==='f'?'актрисы':'актёра'),fn:()=>setLead317(id,pid,m.p.id)};}),
   {label:s.gender==='f'?'Сыграть самой':'Сыграть самому',hint:(cur==='player'?'сейчас · ':'')+pct(C.player.lead),
-   disabled:mgr317(b)||!fits317(sex,s.gender),why:mgr317(b)?'Пока дело ведёт управляющий, вы не играете':!fits317(sex,s.gender)?'Роль '+R+' — для '+(sex==='f'?'актрисы':'актёра'):'',
+   disabled:mgr317(b)||!fits317(sex,s.gender)||!playerHere317(b),why:mgr317(b)?'Пока дело ведёт управляющий, вы не играете':!fits317(sex,s.gender)?'Роль '+R+' — для '+(sex==='f'?'актрисы':'актёра'):!playerHere317(b)?'Вы не в городе театра':'',
    fn:()=>setLead317(id,pid,'player')},
-  {label:'Пригласить известного актёра · '+money317(b,fee),hint:(cur==='star'?'сейчас · ':'')+pct(C.star.lead)+' · один раз со счёта театра',
-   disabled:cur!=='star'&&!(b.cash>=fee),why:cur!=='star'&&!(b.cash>=fee)?'На счёте театра '+money317(b,Math.max(0,b.cash))+', приглашение стоит '+money317(b,fee):'',
+  {label:'Пригласить известного актёра · '+money317(b,x.star317?0:fee),hint:(cur==='star'?'сейчас · ':'')+pct(C.star.lead)+(x.star317?' · уже приглашён на эту постановку':' · один раз со счёта театра'),
+   disabled:!x.star317&&!(b.cash>=fee),why:!x.star317&&!(b.cash>=fee)?'На счёте театра '+money317(b,Math.max(0,b.cash))+', приглашение стоит '+money317(b,fee):'',
    fn:()=>setLead317(id,pid,'star')},
   {label:'Актёр по договору',hint:(cur==='guest'?'сейчас · ':'')+'его работа уже в цене постановки',fn:()=>setLead317(id,pid,'guest')},
   {label:'Назад',fn:()=>troupeMenu317(id)}
@@ -527,7 +575,7 @@ function castMenu317(id,pid){
  const sub=qt317(x.title)+': главная роль — '+R+'. Сейчас — '+whoName317(b,cur)+'.';
  return card317({kind:'cast317',area:'Своё дело',title:'Состав '+qt317(x.title),h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[/ · (начинающ|опытн|известн)/,/^Сыграть сам/,/^Пригласить известного актёра · /],mainSecondary:true,foot:['Назад'],text:false,sub};
-  for(const r of cast317(b,x,ms))c.rows.push({label:r.role,value:whoName317(b,r.who)});
+  cast317(b,x,ms).forEach((r,i)=>c.rows.push({label:i?'Роль':'Главная',value:qt317(r.role)+' — '+whoName317(b,r.who)}));
   c.more.push({title:'Кто играет остальные роли',text:'Остальные роли достаются актёрам штата по полу, в сказках — детям во вспомогательном составе. Кому не хватило, играют актёры по договору: их работа уже в цене постановки.'});
   return c;
  }},()=>show('Состав · '+x.title,sub,opts));
@@ -535,11 +583,12 @@ function castMenu317(id,pid){
 function setLead317(id,pid,who){
  const b=bzById272(id),x=b?.rep286?.shows?.find(y=>y.id===pid);
  if(!b||!x)return;
- if(who==='star'&&lead317(b,x)!=='star'){
+ if(who==='star'&&!x.star317){
   const fee=starCost317(b,x);
   if(!(b.cash>=fee)){toast('На счёте театра не хватает денег.');return castMenu317(id,pid);}
   b.cash-=fee;const st=st317(b);st.due=(st.due||0)+fee;
  }
+ if(who==='star')x.star317=true; // звезда приглашена на эту постановку: повторный выбор не списывает
  x.cast317={lead:who,t:s.clock.ticks};
  save();render();castMenu317(id,pid);
 }
@@ -559,8 +608,9 @@ function troupeAfter317(b,h,tick){
  // Зарплата сверх ставки места (или ниже её) — как прибавка 266.
  if(b.status==='active'){
   const wage=wage317(b);let d=0;
-  for(const m of ms){if(!(m.k>0)||m.k===1)continue;const x=Math.round(wage*(m.k-1));d+=x;if(x>0)m.p.privateCash=(m.p.privateCash||0)+x;}
-  if(d){b.cash-=d;h.costs+=d;h.paid=(h.paid||0)+d;h.troupe317=d;}
+  // Человек получает свою зарплату: 263 уже выплатило ставку места — разница доплачивается или остаётся у театра.
+  for(const m of ms){if(!(m.k>0)||m.k===1)continue;const x=Math.round(wage*(m.k-1));d+=x;m.p.privateCash=Math.max(0,(m.p.privateCash||0)+x);}
+  if(d){b.cash-=d;h.costs+=d;h.paid=(h.paid||0)+d;h.troupe317=d;h.cash=b.cash;}
  }
  if(st.due>0){h.costs+=st.due;h.paid=(h.paid||0)+st.due;h.once317=(h.once317||0)+st.due;st.due=0;}
  if(b.status!=='active')return;
@@ -570,10 +620,12 @@ function troupeAfter317(b,h,tick){
   if(r?.done&&x.fame317==null){
    const m=riseOf317(b,x,r);
    x.fame317=tick;
-   if(m&&st.m[m.p.id])st.m[m.p.id].f=Math.min(2,(st.m[m.p.id].f|0)+1);
+   if(m&&st.m[m.p.id]){const e=st.m[m.p.id];e.f=Math.min(2,(e.f|0)+1);if(e.via==='old')e.via='rise';}
    if(r.tone==='rave'&&ms.length<enterpriseStaffLimit155&&!st.walk&&h317(b.id+'|'+x.id+'|walk')<.5){
     const key=b.id+'|walk|'+tick,f=fameRoll317(troupe317Cfg.odds.walk,h317(key+'|fame'));
     st.walk={p:newPerson317(b,'actor',f,key),f,tick,until:tick+troupe317Cfg.walk.months};
+    const w=st.walk.p,d=typeof bzDate272==='function'?bzDate272(st.walk.until):null;
+    log('Просится в труппу · '+w.name,fill317(troupe317T.walk,{T:b.title,N:w.name,F:fameWord317(f,w.gender),W:word317('actor',w.gender),D:d?bzOf272[d.month]+' '+d.year:''},w.gender),'Своё дело');
    }
   }
   if(x.prem===tick&&!x.kid317&&['owner','manager'].includes(x.by)){
@@ -607,13 +659,28 @@ function troupeAfter317(b,h,tick){
  st.n0=now.length;
 }
 // Окно «Сотрудник уходит» для звезды: фраза о конкуренте.
+// Суммы окна (сейчас, +10%, прибавка) — от настоящей зарплаты человека: на время окна и ответа ставка места для этого
+// дела — ставка × k. Прибавка 266 = предложено − настоящая; 263 платит ставку, 317 — разницу (k − 1), 266 — прибавку.
+function withPay317(b,pid,fn){
+ const m=theatre317(b)&&members317(b).find(x=>x.p.id===pid);
+ if(!m||m.k===1)return fn();
+ const base=enterpriseWage155;
+ enterpriseWage155=function(x,...a){const w=base.call(this,x,...a);return x===b?Math.round(w*m.k):w;};
+ try{return fn();}finally{enterpriseWage155=base;}
+}
 if(troupe317Base.leave){
  bzLeave272=function(q,...a){
-  if(!q?.star317)return troupe317Base.leave.call(this,q,...a);
+  const b=typeof bzById272==='function'?bzById272(q?.businessId):null;
+  const run=()=>troupe317Base.leave.call(this,q,...a);
+  if(!q?.star317)return b?withPay317(b,q.personId,run):run();
   const p=living(q.personId),showBase=show;
   show=function(title,text,...rest){show=showBase;return showBase.call(this,title,(p?fill317(troupe317T.star,{N:p.name},p.gender)+' ':'')+String(text??''),...rest);};
-  try{return troupe317Base.leave.call(this,q,...a);}finally{show=showBase;}
+  try{return b?withPay317(b,q.personId,run):run();}finally{show=showBase;}
  };
+}
+if(typeof bzLeaveAnswer272==='function'){
+ const answerBase317=bzLeaveAnswer272;
+ bzLeaveAnswer272=function(b,p,...a){return withPay317(b,p?.id,()=>answerBase317.call(this,b,p,...a));};
 }
 // Владелец сам отпустил человека — это не вакансия для управляющего.
 {
@@ -698,7 +765,7 @@ function ownFilms317(){
 }
 function specials317(b){
  const C=prog317Cfg,out=[];
- for(const o of ownFilms317().slice(-2).reverse()){
+ for(const o of (playerHere317(b)?ownFilms317():[]).slice(-2).reverse()){ // показ своего фильма — только если вы в городе
   const key='o:'+o.w.id;if(recent317(b,key,12))continue;
   out.push({kind:'own',key,title:o.title,film:o.title});
  }
@@ -732,7 +799,8 @@ function nights317(b){
  return out;
 }
 function progItem317(b,key){return [...retroThemes317(b),...specials317(b),...nights317(b)].find(x=>x.key===key)||null;}
-function progLabel317(x){return x.kind==='retro'?'Ретроспектива · '+x.title:x.kind==='marathon'?'Марафон · '+x.title:(prog317Names[x.kind]||'Показ')+' · '+qt317(x.film||x.title);}
+// Заголовок записи и кнопки: название — в «ёлочках» (ключ записи 277 — по названию, у каждой программы свой).
+function progLabel317(x){return (prog317Names[x.kind]||'Показ')+' · '+qt317(x.kind==='retro'||x.kind==='marathon'?x.title:(x.film||x.title));}
 // Множитель спроса в месяц события: ретроспектива держит зал (не ниже обычного месяца × k), остальное — P вида.
 function progP317(b,x){
  const C=prog317Cfg;
@@ -742,7 +810,7 @@ function progP317(b,x){
   try{season=typeof businessSeason263==='function'?businessSeason263(b):1;}catch(e){}
   const base=(Number.isFinite(M)?M:1)*(Number.isFinite(season)?season:1);
   // Итог месяца (обычный спрос × P) — не ниже hold и не выше обычного × k.
-  return +Math.max(C.retro.k,C.retro.hold/Math.max(.05,base)).toFixed(3);
+  return +Math.min(C.retro.cap,Math.max(C.retro.k,C.retro.hold/Math.max(.05,base))).toFixed(3);
  }
  return C[x.kind]?.P??1;
 }
@@ -813,9 +881,11 @@ function progAfter317(b,h,tick){
   if(['retro','special','own'].includes(x.kind))item.rev={at:tick+C.rev.delay};
   st.past.push(item);st.past=st.past.slice(-24);
   h.prog317=item.P;
-  if(x.by==='owner'||x.by==='manager'){
-   log(progLabel317(x),progText317(b,item,item.P),'Своё дело');
-   if(x.kind==='own'&&x.by==='owner')s.mood=Math.min(100,(s.mood||0)+2);
+  // Запись — только о вашем событии; у управляющего — строка карточки дела (не забивать «Историю»).
+  if(x.by==='owner'){
+   const away=x.kind==='own'&&!playerHere317(b);
+   log(progLabel317(x),away?b.title+'. '+prog317T.ownAway:progText317(b,item,item.P),'Своё дело');
+   if(x.kind==='own'&&!away)s.mood=Math.min(100,(s.mood||0)+2);
   }
  }
  for(const y of st.past){
@@ -824,8 +894,8 @@ function progAfter317(b,h,tick){
   const kind=h317(key+'|kind')<.5?'paper':'blog';
   const who=typeof outlet2861==='function'?outlet2861(b,kind,key):'Местная газета';
   Object.assign(r,{done:true,tone,who,q:pick317(prog317T.rev[tone],key),shift:tone==='rave'?C.rev.shift:tone==='pan'?-C.rev.shift:0});
-  if(y.by==='owner'||y.by==='manager'){
-   const what=y.kind==='retro'?'ретроспектива: '+y.title:qt317(y.film||y.title);
+  if(y.by==='owner'){
+   const what=y.kind==='retro'?'ретроспектива '+qt317(y.title):qt317(y.film||y.title);
    log('Рецензия · '+what,b.title+'. '+r.who+': «'+r.q+'»'+(/[.!?…]$/.test(r.q)?'':'.'),'Своё дело');
   }
  }
@@ -862,7 +932,7 @@ function pickProg317(id,kind){
    fn:()=>progCard317(id,x.key)})),
   {label:'Назад',fn:()=>progMenu317(id)}
  ];
- const sub=list.length?'Что поставить в программу на '+when317(s.clock.ticks+1).replace(/^в /,'')+'?':'Сейчас подходящего нет — загляните позже.';
+ const sub=list.length?'Что поставить в программу на '+monthNom317(s.clock.ticks+1)+'?':'Сейчас подходящего нет — загляните позже.';
  return card317({kind:'progPick317',area:'Своё дело',title:kind==='retro'?'Ретроспектива':kind==='special'?'Спецпоказ':'Марафон или ночной показ',h2:'hide',build:()=>
   ({rows:[],need:[],more:[],main:[/^(Ретроспектива|Спецпоказ|Показ своего фильма|Марафон|Ночной показ) · /],mainSecondary:true,foot:['Назад'],text:false,sub})},()=>show(kind==='retro'?'Ретроспектива':kind==='special'?'Спецпоказ':'Марафон или ночной показ',sub,opts));
 }
@@ -935,7 +1005,7 @@ enterpriseMenu152=function(...args){
     const ms=members317(b);
     list=list.map(o=>{
      if(!o)return o;
-     if(o.label==='Нанять сотрудника')return {...o,fn:()=>hireMenu317(b.id)};
+     if(o.label==='Нанять сотрудника'){const why=hireWhy317(b);return {...o,hint:'кто нужен и где искать · от '+money317(b,pay317(b,payK317('admin',0)))+'/мес.',disabled:!!why,why,fn:()=>hireMenu317(b.id)};}
      const m=/^Сотрудник · /.test(o.label)&&ms.find(x=>o.label==='Сотрудник · '+x.p.name);
      if(m)return {...o,hint:word317(m.r,m.p.gender)+(o.hint?' · '+o.hint:'')};
      return o;
@@ -951,10 +1021,24 @@ enterpriseMenu152=function(...args){
     list.splice(i>=0?i:list.length,0,btn);
    }
   }catch(e){console.error(e);}
+  // «Зарплаты: …/мес.» в тексте карточки театра — настоящие (ставка × k + прибавки).
+  if(th)try{text=String(text??'').replace(/Зарплаты: [^.]*?\/мес\./,'Зарплаты: '+money317(b,payroll317(b))+'/мес.');}catch(e){console.error(e);}
   return showBase.call(this,title,text,list,...rest);
  };
  try{return troupe317Base.menu.apply(this,args);}finally{show=showBase;}
 };
+// Резерв «Перевести остаток сверх резерва себе» — две настоящие зарплаты штата.
+if(typeof bzReserve272==='function'){
+ const reserveBase317=bzReserve272;
+ bzReserve272=function(b,...a){
+  const v=reserveBase317.call(this,b,...a);
+  try{
+   if(!theatre317(b))return v;
+   const d=members317(b).reduce((n,m)=>n+Math.round(wage317(b)*((m.k||1)-1)),0)*2;
+   return Math.min(Math.max(0,b.cash),Math.max(0,v+d));
+  }catch(e){console.error(e);return v;}
+ };
+}
 // «Команда: …» в тексте карточки театра — с делом каждого.
 if(troupe317Base.lines){
  bzStaffLines272=function(b,...a){
@@ -964,7 +1048,14 @@ if(troupe317Base.lines){
    const ms=members317(b),i=out.findIndex(l=>/^Команда: /.test(l));
    if(i<0)return out;
    const kids=kids317(b);
-   const team=ms.map(m=>m.p.name+' — '+word317(m.r,m.p.gender)+', '+money317(b,pay317(b,m.k)+(b.bonus266?.[m.p.id]||0))+'/мес.');
+   // Как строка 272: прибавка и где работает (вторая точка), плюс дело в театре и настоящая зарплата.
+   const plan=typeof bzPlan272==='function'?bzPlan272(b):null,x=bzProfile272(b).expand,hist=b.staffLog272||[];
+   const team=ms.map(m=>{
+    const bonus=b.bonus266?.[m.p.id]||0,raise=[...hist].reverse().find(e=>e.id===m.p.id&&e.event==='raise');
+    return m.p.name+' — '+word317(m.r,m.p.gender)+', '+money317(b,pay317(b,m.k)+bonus)+'/мес.'+
+     (raise?' (прибавка +'+raise.pct+'% '+bzSince272(raise.tick)+')':bonus>0?' (с прибавкой)':'')+
+     (plan?.branchIds?.includes(m.p.id)?', '+(bzUnitMode272(b)||x.mode==='branch'?x.where:bzExpandDefault272.where):'');
+   });
    for(const p of kids)team.push(p.name+' — вспомогательный состав');
    out[i]=(typeof bzDot272==='function'?bzDot272:(x=>x+'.'))('Труппа: '+team.join('; '));
    return out;
@@ -1013,5 +1104,39 @@ if(troupe317Base.line){
    if(!parts.length)return out;
    return out?out.replace(/\.$/,'; '+parts.join('; ')+'.'):' Управляющий решил: '+parts.join('; ')+'.';
   }catch(e){console.error(e);return out;}
+ };
+}
+// Человек в штате театра своей карьеры в autonomy55 не меняет (иначе «Новая работа» перетирала бы «Актриса · …»):
+// план «сменить работу» отменяется, пока он в труппе; пересмотр — через год.
+if(typeof startAdultPlan55==='function'){
+ const planBase317=startAdultPlan55;
+ startAdultPlan55=function(p,...a){
+  const ok=planBase317.call(this,p,...a);
+  try{
+   if(ok&&inTroupe317(p)&&p.agency55?.plan?.kind==='career'){p.agency55.plan=null;p.agency55.nextReview=s.clock.ticks+12;return false;}
+  }catch(e){console.error(e);}
+  return ok;
+ };
+}
+// Переименование дела: занятие людей труппы — с делом («Актриса · Новое название»), а не «Сотрудник · …».
+if(typeof renameEnterprise159==='function'){
+ const renameBase317=renameEnterprise159;
+ renameEnterprise159=function(id,...a){
+  const ok=renameBase317.call(this,id,...a);
+  try{const b=ok&&bzById272(id);if(theatre317(b))for(const m of members317(b))if(!m.retro)occupation317(b,m.p,m.r);}catch(e){console.error(e);}
+  return ok;
+ };
+}
+// Премьеры близких (events54 offerOccasion54 → 2752): у человека из вашей труппы премьера — ваша, не «чужая» сцена.
+// На время выбора повода занятие людей труппы — нейтральное, премьеры среди поводов для них нет.
+if(typeof offerOccasion54==='function'){
+ const occasionBase317=offerOccasion54;
+ offerOccasion54=function(...a){
+  const keep=[];
+  try{
+   for(const b of (typeof bzOwned272==='function'?bzOwned272():[]))if(theatre317(b))for(const m of members317(b)){keep.push([m.p,m.p.occupation]);m.p.occupation='Сотрудник · '+b.title;}
+  }catch(e){console.error(e);}
+  try{return occasionBase317.apply(this,a);}
+  finally{for(const [p,o] of keep)p.occupation=o;}
  };
 }
