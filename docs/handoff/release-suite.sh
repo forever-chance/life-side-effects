@@ -77,6 +77,9 @@ run verify310_emigr env INF=off node tools/verify310_emigr.js
 # 314: своя цель «накопить сумму» — и с индексом, и INF=off.
 run verify314_goal.inf node tools/verify314_goal.js
 run verify314_goal env INF=off node tools/verify314_goal.js
+# 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
+run verify312_biz.inf node tools/verify312_biz.js
+run verify312_biz env INF=off node tools/verify312_biz.js
 # 315: травма, которая закрывает карьеру — с индексом (с жизнями танцора до 60) и INF=off.
 run verify315_injury.inf node tools/verify315_injury.js
 run verify315_injury env INF=off LIVES=0 node tools/verify315_injury.js

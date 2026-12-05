@@ -193,7 +193,7 @@ async function life(pg, country, age = '18') {
         if (b.status !== 'active') break;
       }
       const h = b.history || [];
-      out.months = h.length; out.status = b.status; out.statuses = statuses.join(' ');
+      out.months = h.length; out.status = b.status; out.statuses = statuses.join(' '); out.has312 = typeof biz312Cfg !== 'undefined'; /* 312: удары и первый год по стране — дело может закрыться и в первый год */
       out.nan = h.filter(x => !['sales', 'costs', 'cash'].every(k => Number.isFinite(x[k]))).length;
       out.salesW = h.map(x => +(x.sales / W).toFixed(2)); out.costsW = h.map(x => +(x.costs / W).toFixed(2));
       out.bad = bad;
@@ -205,8 +205,9 @@ async function life(pg, country, age = '18') {
     if (r.none) { check(cc + ': театр открылся', false, r); await ctx.close(); continue; }
     check(cc + ': театр открылся, профиль «театр»', r.kind === 'theatre' && r.profile === 'театр', [r.id, r.kind, r.profile]);
     // 286: театр, который не меняет репертуар (спектакли стареют), может закрыться и раньше — тогда только законным путём:
-    // после предупреждения «Дело может закрыться» (final в статусах) и не раньше года.
-    check(cc + ': 24 месяца без NaN в истории дела и деньгах', !r.nan && !r.bad && (r.months >= 20 || r.status === 'closed' && r.months >= 12 && /\bfinal\b/.test(r.statuses || '')), { nan: r.nan, bad: r.bad, months: r.months, status: r.status, statuses: r.statuses });
+    // после предупреждения «Дело может закрыться» (final в статусах) и не раньше года (312: с третьего месяца — удар и
+    // первый год по стране, biz312.js).
+    check(cc + ': 24 месяца без NaN в истории дела и деньгах', !r.nan && !r.bad && (r.months >= 20 || r.status === 'closed' && r.months >= (r.has312 ? 3 : 12) && /\bfinal\b/.test(r.statuses || '')), { nan: r.nan, bad: r.bad, months: r.months, status: r.status, statuses: r.statuses });
     const mx = a => Math.max(...a), mn = a => Math.min(...a);
     check(cc + ': выручка и расходы в разумных пределах (0…15 средних зарплат в месяц, расходы > 0)', r.salesW.length && mx(r.salesW) < 15 && mn(r.salesW) >= 0 && mn(r.costsW) > 0 && mx(r.costsW) < 15 && mx(r.salesW) > 0.3,
       { sales: r.salesW, costs: r.costsW });

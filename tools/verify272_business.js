@@ -45,6 +45,7 @@ async function open(browser, { plain = false, no286 = false } = {}) {
     // 286: репертуар театра (business286*.js) стоит на 272 и меняет спрос театра — в сравнении «месяц в месяц как без 272» (3б) его нет в обоих прогонах.
     let body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || plain) ? INDEX.replace(/<script src="business272(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     if (rel === 'index.html' && (no286 || BASE || plain)) body = String(body).replace(/<script src="business2861?(-data)?\.js[^"]*"><\/script>/g, ''); /* 286.1: и business2861*.js — они стоят на 286 */
+    if (rel === 'index.html' && (no286 || plain)) body = String(body).replace(/<script src="biz312(-data)?\.js[^"]*"><\/script>/g, ''); /* 312: удары и сила страны — поверх 272; сравнение «месяц в месяц как без 272» — без них на обеих страницах */
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
@@ -96,6 +97,7 @@ async function life(pg, country) {
     /* 294: сценарий цен — по закреплённому зерну: имя героя (из него зерно s.inf294.seed) от прогона к прогону разное, и
        сравнение двух страниц (3б) шло бы по двум разным сценариям; с одним зерном тест гоняется с индексом */
     if (s.inf294) s.inf294.seed = '272';
+    s.visualSeed33 = 'v272-fixed'; /* 312: удары своего дела (h2752) — по зерну жизни; зерно из Date.now делало прогоны разными */
   });
 }
 const has = (r, k) => r && typeof r === 'object' && k in r;

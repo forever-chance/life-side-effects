@@ -6,7 +6,7 @@
 04.12 #104 — «после новых профессий».
 
 Новые файлы: injury315-data.js (профессии, группы, числа, слова и тексты — в LIVE_DATA text_audit), injury315.js (код) —
-оба после goals314.js, последними перед forks306.js; injury315-win.js — открывает окно очереди career315, после
+оба после goals314.js и biz312.js, последними перед forks306.js; injury315-win.js — открывает окно очереди career315, после
 elder311-win.js, до gate277b.js; tools/verify315_injury.js (BASE=1 — без файлов, INF=off — без индекса 294, LIVES=0 —
 без жизней танцора, DUMP=1 — текст окна); tools/injury315_bench.js — стенд калибровки без браузера (те же чистые
 функции — блок pure315 в injury315.js).
@@ -14,7 +14,7 @@ elder311-win.js, до gate277b.js; tools/verify315_injury.js (BASE=1 — без 
 tools/text_audit.py (LIVE_DATA), index.html (?v=315 у новых файлов и director277-data.js), offline-assets.json,
 offline-worker.js (кэш life-offline-315), CLAUDE.md (шапка, абзац 315), docs/handoff/release-suite.sh (verify315 с
 индексом и INF=off); регулярки порядка файлов в тестах 27548, 27552, 27553, 27561, 27563, 27569, 2831, 295, 305, 307,
-309, 311, 314 пропускают injury315*.js.
+309, 311, 312, 314 пропускают injury315*.js.
 
 Главное: своей медицины и своей экономики нет
 ---------------------------------------------
