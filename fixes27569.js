@@ -114,6 +114,18 @@ if(B27569.loadCharacter)loadCharacter=function(...args){
  return out;
 };
 
+// Прежний путь (режим 'ls': жизнь открыта saves.js во время загрузки). Код в конце ранних файлов отрисовывал жизнь ещё
+// старыми функциями: отрисовка «Адрес и маршрут» (housing.js → homeCost → parentLiving17) заводила ребёнку у родителей
+// договорённость о жилье (s.family17.household) — до обёртки 275.67, по которой у ребёнка её нет. Заводилась не всегда
+// (у подростка 16 лет из сборки 289 ранняя отрисовка до неё не доходила), и через базу (304) её нет никогда. Здесь — как
+// через базу: у ребёнка, у которого в записанной жизни договорённости не было, она снимается (записанная — остаётся).
+try{
+ if(typeof s!=='undefined'&&s&&!s.dead&&s.age<18&&s.family17?.household&&typeof loadedSave!=='undefined'&&loadedSave&&loadedSave.id===s.saveId&&typeof parseLife==='function'){
+  const was=parseLife(loadedSave.raw);
+  if(was&&was.saveId===s.saveId&&!was.family17?.household)s.family17.household=was.family17?.household??null;
+ }
+}catch(e){console.error(e);}
+
 // ======================= 2. «Поехать вслед за семьёй?» =======================
 function familyMoveWhy27569(q){
  try{
@@ -142,10 +154,30 @@ if(B27569.ensureHome)ensureHome=function(...args){
  o.country=s.country;
  try{return B27569.ensureHome.apply(this,args);}finally{o.country=cc;}
 };
+// Согласие переехать, а переезд ждёт окна «Питомцы и переезд» (pet-household183: relocateWithFamily вернул false) —
+// окно семьи остаётся в очереди с отметкой join27569; переехали («Взять с собой») — решение завершается здесь: одна запись
+// «Вы снова рядом» и близость, как у кнопки (иначе pendingValid05 молча снимал окно). «×» в окне питомцев — окно семьи
+// приходит снова, жильё у родителей держится (heldOccupant27569).
+function joinDone27569(){
+ if(typeof s==='undefined'||!s||!Array.isArray(s.pending))return;
+ for(const q of s.pending.slice()){
+  if(!q||q.type!=='familyMove'||!q.join27569||q.country!==s.country)continue;
+  s.pending.splice(s.pending.indexOf(q),1);
+  const p=living(q.id);
+  if(p){rel(p,{affection:5,trust:3});log('Вы снова рядом',p.name+': вы решили жить в одной стране.','Семья',true);}
+ }
+}
+if(typeof cleanPending05==='function'){
+ const cpBase27569=cleanPending05;
+ cleanPending05=function(...args){try{joinDone27569();}catch(e){console.error(e);}return cpBase27569.apply(this,args);};
+}
 if(B27569.resolvePending)resolvePending=function(...args){
+ try{joinDone27569();}catch(e){console.error(e);}
  const q=typeof s!=='undefined'&&s?s.pending?.[0]:null;
  if(!q||q.type!=='familyMove')return B27569.resolvePending.apply(this,args);
  const old=show;
+ // Пока решается окно (и когда правило 275.60 «одна кнопка» исполняет «Остаться» без окна) — жильё не кончается раньше
+ // ответа: выселяет сам ответ «Остаться…», переезд к семье переселяет.
  const mine=function(title,text,opts,...rest){
   show=old;
   if(title==='Поехать вслед за семьей?'&&Array.isArray(opts))opts=opts.map(o=>{
@@ -153,13 +185,18 @@ if(B27569.resolvePending)resolvePending=function(...args){
    if(o.label==='Присоединиться к семье'){
     const why=familyMoveWhy27569(q);
     if(why)return {...o,disabled:true,why};
-    // Как прежняя кнопка (family-school.js), но переезд не прошёл (не хватило денег у плательщиков) — окно остаётся,
-    // записи «Вы снова рядом» нет.
+    // Как прежняя кнопка (family-school.js): переезд не прошёл (не хватило денег у плательщиков) — окно остаётся, записи
+    // «Вы снова рядом» нет; ждёт окна питомцев — см. joinDone27569.
     return {...o,fn:()=>{
      const p=living(q.id);
      const i=s.pending.indexOf(q);if(i>=0)s.pending.splice(i,1);
-     relocateWithFamily(q.country,p?p.id:null,c().cost*.05);
-     if(s.country!==q.country){if(!s.pending.includes(q))s.pending.unshift(q);return;}
+     holdHome27569++;
+     try{relocateWithFamily(q.country,p?p.id:null,c().cost*.05);}finally{holdHome27569--;}
+     if(s.country!==q.country){
+      if($("#modal")?.open)q.join27569={tick:s.clock.ticks};
+      if(!s.pending.includes(q))s.pending.unshift(q);
+      return;
+     }
      if(p){rel(p,{affection:5,trust:3});log('Вы снова рядом',p.name+': вы решили жить в одной стране.','Семья',true);}
     }};
    }
@@ -172,7 +209,8 @@ if(B27569.resolvePending)resolvePending=function(...args){
   return old.call(this,title,text,opts,...rest);
  };
  show=mine;
- try{return B27569.resolvePending.apply(this,args);}finally{if(show===mine)show=old;}
+ holdHome27569++;
+ try{return B27569.resolvePending.apply(this,args);}finally{holdHome27569--;if(show===mine)show=old;}
 };
 
 // ======================= 3. Прогноз: деньги к началу месяца =======================

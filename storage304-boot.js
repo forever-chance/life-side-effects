@@ -198,16 +198,24 @@ const store304=(()=>{
   const batch=[...dirty].map(([k,base])=>({k,v:mem.has(k)?mem.get(k):null,base}));
   dirty.clear();
   if(db)write(db,batch,false);
-  else{inflight=true;getDb().then(d=>{inflight=false;write(d,batch,false);},e=>{inflight=false;failed(batch,e);});}
+  else{
+   // 275.69: пока база открывается заново (iOS «Connection lost», onclose, onversionchange), пачка уже «в полёте»: следующая
+   // запись того же ключа должна основываться на ней, а не на прежнем disk — иначе в базе лежит эта пачка, а основа другая,
+   // и запись ложно считается чужой («Эта вкладка больше не может обновить сохранение»).
+   issueBatch(batch);
+   inflight=true;getDb().then(d=>{inflight=false;write(d,batch,false);},e=>{inflight=false;unissue(batch);failed(batch,e);});
+  }
  }
+ function issueBatch(batch){for(const e of batch)issued.set(e.k,e.v);}
+ function unissue(batch){for(const e of batch)if(issued.get(e.k)===e.v)issued.delete(e.k);}
  function write(d,batch,blind){
   let tx;
   try{tx=d.transaction(STORE304.store,'readwrite',{durability:'strict'});}
   catch(e){
    // Соединение закрыто (iOS после фона): открыть заново и повторить один раз.
    if(db===d)db=null;
-   if(!batch.reopened&&!unloading){batch.reopened=true;inflight=true;getDb().then(x=>{inflight=false;write(x,batch,blind);},err=>{inflight=false;failed(batch,err);});return;}
-   failed(batch,e);return;
+   if(!batch.reopened&&!unloading){batch.reopened=true;issueBatch(batch);inflight=true;getDb().then(x=>{inflight=false;write(x,batch,blind);},err=>{inflight=false;unissue(batch);failed(batch,err);});return;} /* 275.69: issueBatch */
+   unissue(batch);failed(batch,e);return;
   }
   inflight=true;
   const mine=new Map(batch.map(e=>[e.k,e.v]));
@@ -302,8 +310,24 @@ const store304=(()=>{
  // версия, если новее записи в базе, заменяет её (а не становится отдельной жизнью). Попытки записать в базу идут дальше;
  // прошла — копии, совпавшие с базой, из localStorage убираются.
  const RESCUE='life-rescue304';
- const rescueIds=new Set();
- function rescueMark(){try{real.setItem(RESCUE,JSON.stringify({v:1,at:new Date().toISOString(),ids:[...rescueIds]}));}catch{}}
+ const rescueIds=new Set();     // жизни, которые в localStorage положила ЭТА вкладка
+ // 275.69: метка общая для вкладок — у каждой вкладки свой список ({v:2, ids — все, tabs: {вкладка: {at, ids}}}); вкладка
+ // снимает только свои id, а id, разобранные при открытии (версия перенесена в базу или убрана), — у всех.
+ const TAB304=(()=>{try{const a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+a[1].toString(36);}catch{return 't'+String(performance.now()).replace('.','');}})();
+ function rescueRead(){
+  const m=parse(realGet(RESCUE));
+  if(!m)return {tabs:{}};
+  if(!m.tabs||typeof m.tabs!=='object')return {tabs:{old:{at:m.at||'',ids:Array.isArray(m.ids)?m.ids:[]}}};
+  return m;
+ }
+ function rescueWrite(m){
+  const ids=new Set();
+  for(const k of Object.keys(m.tabs)){const e=m.tabs[k];if(!e||!Array.isArray(e.ids)||!e.ids.length)delete m.tabs[k];else for(const x of e.ids)ids.add(x);}
+  if(!Object.keys(m.tabs).length){real.removeItem(RESCUE);return;}
+  real.setItem(RESCUE,JSON.stringify({v:2,at:new Date().toISOString(),ids:[...ids],tabs:m.tabs}));
+ }
+ function rescueMark(){try{const m=rescueRead();m.tabs[TAB304]={at:new Date().toISOString(),ids:[...rescueIds]};rescueWrite(m);}catch{}}
+ function rescueDrop(ids){try{const m=rescueRead();for(const k of Object.keys(m.tabs))m.tabs[k].ids=(m.tabs[k].ids||[]).filter(x=>!ids.includes(x));rescueWrite(m);}catch{}}
  function mirrorSet(k,v){
   if(v==null)real.removeItem(k);else real.setItem(k,v);
   const id=lifeOf(k);
@@ -336,7 +360,7 @@ const store304=(()=>{
    if(disk.has(k)&&disk.get(k)===v){try{real.removeItem(k);}catch{}}
    else left++;
   }
-  if(!left){try{real.removeItem(RESCUE);}catch{}rescueIds.clear();}
+  if(!left){rescueIds.clear();rescueMark();} /* 275.69: только свой список */
   keysCache=null;
  }
 
@@ -370,7 +394,7 @@ const store304=(()=>{
    const left=['life-character-'+id,'life-character-'+id+'-backup','life-plain275-'+id].some(k=>realGet(k)!=null);
    if(!left)rescueIds.delete(id);
   }
-  if(rescueIds.size)rescueMark();else try{real.removeItem(RESCUE);}catch{}
+  rescueMark();
   keysCache=null;
  }
  api.unloadKeys=()=>[...unloadKeys.keys()];
@@ -463,7 +487,7 @@ const store304=(()=>{
   const rescueRaw=parse(realGet(RESCUE)),rescued=new Set(rescueRaw?.ids||[]);
   // 275.69: аварийная копия или копия при уходе — отпечатки 275 её жизней и открытая жизнь — из неё.
   if(rescueRaw)api.rescueBook=parse(L.get('life-saves275'));
-  for(const id of rescued)rescueIds.add(id);
+  api.rescuedIds=rescued;
   for(const [k,v] of D){disk.set(k,v);mem.set(k,v);}
   const cleared=pre.some(op=>op[0]==='*clear');
   if(!cleared){
@@ -489,7 +513,9 @@ const store304=(()=>{
     let value=D0==null?vaultL:D0;
     if(T&&Array.isArray(T.ids)&&O&&Array.isArray(O.ids)){
      const ids=[...T.ids];for(const x of O.ids)if(!ids.includes(x))ids.push(x);
-     value=JSON.stringify({...O,...T,ids,active:(rescueRaw?O.active??T.active:T.active??O.active)??null}); /* 275.69 */
+     value=JSON.stringify({...O,...T,ids,active:(api.late?O.active??T.active:T.active??O.active)??null});
+     // 275.69: открытая жизнь из копии в localStorage (уход со страницы, аварийная копия) — если её запись новее (boot304).
+     if(rescueRaw&&O.active!=null&&O.active!==T.active)api.rescueActive=O.active;
     }
     if(value!==D0){mem.set('life-vault-v1',value);dirty.set('life-vault-v1',D0??null);}
     migrated.set('life-vault-v1',vaultL);
@@ -502,11 +528,8 @@ const store304=(()=>{
   for(const k of lsRemove)try{if(realGet(k)===L.get(k))real.removeItem(k);}catch{}
   // 275.69: метка аварийной копии — только пока в localStorage лежат её жизни (совпавшие с базой убраны выше).
   if(rescueRaw){
-   for(const id of [...rescueIds]){
-    const left=api.conflicts.some(c=>c.id===id)||['life-character-'+id,'life-character-'+id+'-backup','life-plain275-'+id].some(k=>realGet(k)!=null);
-    if(!left)rescueIds.delete(id);
-   }
-   if(rescueIds.size)rescueMark();else try{real.removeItem(RESCUE);}catch{}
+   const done=[...rescued].filter(id=>!api.conflicts.some(c=>c.id===id)&&!['life-character-'+id,'life-character-'+id+'-backup','life-plain275-'+id].some(k=>realGet(k)!=null));
+   if(done.length)rescueDrop(done);
   }
   for(const m of early.splice(0))received(m);
   applyPre();
@@ -559,13 +582,21 @@ const store304=(()=>{
   const now=()=>{try{return performance.now();}catch{return 0;}},t0=now();
   const finish=fn=>(...a)=>{if(done)return;done=true;clearTimeout(t);try{fn(...a);}catch(e){console.error(e);if(!api.ready)fallback(e);}res();};
   const late=D=>{
-   if(!done||api.mode!=='fallback'||!api.timedOut||api.fbWrites||(typeof s!=='undefined'&&s))return;
-   try{api.ready=false;api.late=true;loaded(D);}catch(e){console.error(e);if(!api.ready)fallback(e);return;}
+   if(!done||api.mode!=='fallback'||!api.timedOut)return;
+   try{
+    // На запасном месте уже играют (начата новая жизнь): то, что там записано, — как прежняя сборка в localStorage: новые
+    // ключи переносятся в базу, список жизней — объединение (открытая — эта), расходящиеся версии — отдельной жизнью.
+    if(api.fbWrites||(typeof s!=='undefined'&&s)){L.clear();for(const k of realKeys())if(store304Key(k)){const v=realGet(k);if(v!=null)L.set(k,v);}}
+    api.ready=false;api.late=true;loaded(D);
+   }catch(e){console.error(e);if(!api.ready)fallback(e);return;}
    if(api.mode==='idb')api.bootedPromise.then(()=>{try{boot304(api);}catch(e){console.error(e);}});
   };
   const wait=()=>{
    if(done)return;
-   if((realGet(STORE304.mark)||realGet(STORE304.inDb))&&now()-t0<(STORE304.waitMovedMs||STORE304.waitMs)){t=setTimeout(wait,1000);return;}
+   if((realGet(STORE304.mark)||realGet(STORE304.inDb))&&now()-t0<(STORE304.waitMovedMs||STORE304.waitMs)){
+    try{document.documentElement.classList.add('boot304-slow');}catch{} /* «Ждём хранилище браузера…» вместо «Загрузка…» */
+    t=setTimeout(wait,1000);return;
+   }
    finish(()=>{api.timedOut=true;fallback(new Error('timeout'));})();
   };
   t=setTimeout(wait,STORE304.waitMs);
@@ -590,7 +621,7 @@ const store304=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)now();else{unloading=false;if(dirty.size){retries=0;flush();}}});
  });
  api.flushNow=()=>flush(true);
- api.rescueDone=id=>{rescueIds.delete(id);if(rescueIds.size)rescueMark();else try{real.removeItem(RESCUE);}catch{}};
+ api.rescueDone=id=>{rescueIds.delete(id);rescueDrop([id]);};
  api.pending=()=>dirty.size+(inflight?1:0);
  api.whenWritten=whenWritten;
  api.idle=()=>new Promise(res=>{const t=()=>{if(!dirty.size&&!inflight&&!scheduled)res();else setTimeout(t,20);};t();});
@@ -615,7 +646,7 @@ if(store304.mode==='idb'){
   document.documentElement.classList.add('boot304');
   const st=document.createElement('style');
   st.id='boot304-style';
-  st.textContent='html.boot304 #app{visibility:hidden}html.boot304 body::after{content:"Загрузка…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:16px/1.4 system-ui,sans-serif;color:#777}';
+  st.textContent='html.boot304 #app{visibility:hidden}html.boot304 body::after{content:"Загрузка…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:16px/1.4 system-ui,sans-serif;color:#777}html.boot304.boot304-slow body::after{content:"Ждём хранилище браузера…"}';
   (document.head||document.documentElement).append(st);
  }catch{}
 }
@@ -629,6 +660,12 @@ function boot304(api){
    const raw=localStorage.getItem('life-delete-journal17');
    if(raw)try{const j=JSON.parse(raw);for(const [k,v] of j.entries){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}localStorage.removeItem('life-delete-journal17');}catch{}
    conflicts304(api);
+   // 275.69: открытая жизнь из копии в localStorage — только если её запись новее открытой в базе (копия закрытой давно
+   // вкладки не перебивает того, что открывали после).
+   if(api.rescueActive!=null&&typeof vaultIndex==='function'&&typeof readLife==='function')try{
+    const index=vaultIndex(),a=readLife(api.rescueActive),b=index.active?readLife(index.active):null;
+    if(a&&index.active!==api.rescueActive&&(!b||String(a.savedAt||'')>String(b.savedAt||''))){index.active=api.rescueActive;localStorage.setItem('life-vault-v1',JSON.stringify(index));}
+   }catch(e){console.error(e);}
   }
   if(api.mode!=='ls'){
    if(typeof plainCopies275!=='undefined')for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('life-plain275-'))plainCopies275.add(k.slice(14));}
@@ -659,7 +696,7 @@ function boot304(api){
  }catch(e){console.error('304: открытие жизни',e);}
  api.booted=true;
  try{api.bootAt=performance.now();}catch{}
- try{document.documentElement.classList.remove('boot304');}catch{}
+ try{document.documentElement.classList.remove('boot304','boot304-slow');}catch{}
  for(const fn of api.boot.splice(0))try{fn();}catch(e){console.error(e);}
 }
 // Открыть жизнь при запуске. Прежний путь открывал её во время загрузки скриптов, и часть состояний заводилась раньше

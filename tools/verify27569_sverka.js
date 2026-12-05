@@ -113,7 +113,7 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
     // в конце файла: случайное число, план младших).
     let snaps = [];
     {
-      const ctx = await context(browser, { store: 'off' });
+      const ctx = await context(browser, { store: 'off', rand: 777 }); // Date.now и Math.random закреплены: снимок тот же при каждом прогоне
       const pg = await openPage(ctx);
       const snap = await pg.evaluate(() => {
         localStorage.clear(); __born('ru', 0, 27569); __month(38);
@@ -221,6 +221,34 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
     }, setup.toString());
     check(r2.enabled && r2.fail.pending === 1 && !r2.fail.logs.includes('Вы снова рядом') && r2.fail.country === 'ru', '2. переезд не прошёл — окно остаётся, записи «Вы снова рядом» нет', r2);
     check(r2.ok.country === 'fr' && r2.ok.pending === 0 && r2.ok.logs.includes('Вы снова рядом'), '2. с разрешением — переезд к семье и «Вы снова рядом»', r2.ok);
+    check(!r2.ok.logs.includes('Жилищная договоренность закончилась'), '2. переезд к семье — одна запись, без «Жилищная договоренность закончилась»', r2.ok.logs);
+    // Без денег на дорогу (правило 275.60 «одна кнопка» исполняет «Остаться» без окна) — одна запись.
+    const r3 = await pg.evaluate(setup => {
+      (0, eval)('(' + setup + ')')();
+      s.citizenships = [...new Set([...(s.citizenships || [s.country]), 'fr'])]; s.cash = 0;
+      const n0 = s.log.length; resolvePending(); const open = $('#modal').open; __close();
+      return { open, mode: s.housing.mode, pending: s.pending.filter(q => q.type === 'familyMove').length, logs: s.log.slice(0, s.log.length - n0).map(e => e.title) };
+    }, setup.toString());
+    check(!r3.open && r3.mode === 'rent' && r3.pending === 0 && r3.logs.length === 1 && r3.logs[0] === 'Своя география', '2. без денег на дорогу — «Остаться» само, одна запись «Своя география»', r3);
+    // С питомцем: окно «Питомцы и переезд». «×» — окно семьи снова, жильё у родителей; «Взять с собой» — переезд, «Вы снова рядом».
+    const r4 = await pg.evaluate(setup => {
+      const pid = (0, eval)('(' + setup + ')')();
+      if (typeof makePet291 === 'function') makePet291({ key: 'cat27569', kind: 'cat', owner: 'player', keeper: 'player', payer: 'player' });
+      s.citizenships = [...new Set([...(s.citizenships || [s.country]), 'fr'])]; s.cash = 100 * c().cost;
+      const n0 = s.log.length, out = {};
+      const btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test(b.textContent.trim()));
+      resolvePending(); btn(/^Присоединиться к семье/)?.click();
+      out.pets = document.querySelector('#modal h2, #modal h1')?.textContent || '';
+      $('#modal').querySelector('button.close')?.click(); if ($('#modal').open && !/Поехать вслед/.test(document.querySelector('#modal h2, #modal h1')?.textContent || '')) closeModal();
+      out.x = { title: $('#modal').open ? document.querySelector('#modal h2, #modal h1')?.textContent : null, mode: s.housing.mode, occ: s.housing.occupant === pid, pending: s.pending.filter(q => q.type === 'familyMove').length, country: s.country };
+      if (!$('#modal').open) resolvePending();
+      btn(/^Присоединиться к семье/)?.click();
+      btn(/^Взять с собой/)?.click(); __close();
+      out.take = { country: s.country, pending: s.pending.filter(q => q.type === 'familyMove').length, logs: s.log.slice(0, s.log.length - n0).map(e => e.title) };
+      return out;
+    }, setup.toString());
+    check(/Питомцы и переезд/.test(r4.pets) && r4.x.mode === 'parents' && r4.x.occ && r4.x.pending === 1 && r4.x.country === 'ru', '2. с питомцем: «×» в окне питомцев — решение ждёт, жильё у родителей', r4);
+    check(r4.take.country === 'fr' && r4.take.pending === 0 && r4.take.logs.filter(t => t === 'Вы снова рядом').length === 1 && !r4.take.logs.includes('Жилищная договоренность закончилась'), '2. с питомцем: «Взять с собой» — переезд и одна запись «Вы снова рядом»', r4.take);
     check(!pg.__errors.length, '2. без ошибок страницы', pg.__errors.slice(0, 3));
     await ctx.close();
   });
@@ -308,9 +336,13 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
       const pg = await ctx.newPage();
       const errors = []; pg.on('pageerror', e => errors.push(String(e.message)));
       await pg.goto('https://game.local/index.html');
+      await pg.waitForTimeout(11500);
+      const slowCls = await pg.evaluate(() => ({ cls: document.documentElement.className, txt: getComputedStyle(document.body, '::after').content }));
+      check(/boot304-slow/.test(slowCls.cls) && /Ждём хранилище браузера/.test(slowCls.txt), '4б. через 10 с ожидания — «Ждём хранилище браузера…» вместо «Загрузка…»', slowCls);
       let r = null;
-      try { await pg.waitForFunction("typeof store304!=='undefined'&&store304.booted&&typeof s!=='undefined'&&!!s", null, { timeout: 60000 }); r = await pg.evaluate(() => ({ mode: store304.mode, id: s.saveId, mark: s.mark27569 })); } catch (e) { r = await pg.evaluate(() => ({ mode: store304.mode, booted: store304.booted, s: !!s })).catch(e => String(e)); }
+      try { await pg.waitForFunction("typeof store304!=='undefined'&&store304.booted&&typeof s!=='undefined'&&!!s", null, { timeout: 60000 }); r = await pg.evaluate(() => ({ mode: store304.mode, id: s.saveId, mark: s.mark27569, cls: document.documentElement.className })); } catch (e) { r = await pg.evaluate(() => ({ mode: store304.mode, booted: store304.booted, s: !!s })).catch(e => String(e)); }
       const sec = Math.round((Date.now() - t0) / 1000);
+      check(r && !/boot304/.test(r.cls || ''), '4б. жизнь открыта — подпись ожидания снята', r);
       check(r && r.mode === 'idb' && r.id === id && r.mark === 'slow', '4б. база отвечает 13 с, жизни уже в ней — открыта жизнь из базы, а не игра без жизни (' + sec + ' с)', r);
       check(!errors.length, '4б. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
@@ -336,6 +368,72 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
       check(first.mode === 'fallback' && !first.s, '4в. база не ответила вовремя — сначала запасное место без жизни', first);
       check(r && r.mode === 'idb' && r.late && r.id === id && r.mark === 'late', '4в. база ответила позже — жизнь открыта из базы', r);
       check(!errors.length, '4в. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      // г) База ответила позже, а на запасном месте уже начали новую жизнь — жизни из базы не теряются (список — объединение).
+      const ctx = await context(browser, { slow: 15000, boot: src => src.replace('waitMovedMs:45000', 'waitMovedMs:11000') });
+      const pg0 = await ctx.newPage();
+      await pg0.goto('https://game.local/blank27569.html');
+      await pg0.evaluate(() => sessionStorage.setItem('__slow27569', '1'));
+      await pg0.goto('https://game.local/index.html');
+      await pg0.waitForFunction(BOOTED, null, { timeout: 60000 });
+      await pg0.evaluate(helpers);
+      const old = await pg0.evaluate(async () => { localStorage.clear(); __born('fr', 18, 6); __month(3); __flush(); await __idle(); return s.saveId; });
+      await pg0.close();
+      const pg = await ctx.newPage();
+      const errors = []; pg.on('pageerror', e => errors.push(String(e.message)));
+      await pg.goto('https://game.local/index.html');
+      await pg.waitForFunction("typeof store304!=='undefined'&&store304.booted&&store304.mode==='fallback'", null, { timeout: 60000 });
+      await pg.evaluate(helpers);
+      const fresh = await pg.evaluate(() => { __born('nl', 18, 8); __month(1); __flush(); return s.saveId; });
+      let r = null;
+      try { await pg.waitForFunction("store304.mode==='idb'", null, { timeout: 30000 }); await pg.evaluate(() => __idle()); r = await pg.evaluate(() => ({ mode: store304.mode, id: s.saveId, ids: vaultIndex().ids, old: !!readLife(vaultIndex().ids[0]) })); } catch (e) { r = await pg.evaluate(() => ({ mode: store304.mode })).catch(e => String(e)); }
+      check(r && r.mode === 'idb' && r.id === fresh && r.ids.includes(old) && r.ids.includes(fresh), '4г. база ответила, когда на запасном месте уже новая жизнь: обе жизни в списке, открыта новая', { r, old, fresh });
+      await pg.evaluate(() => __flush()); await pg.reload(); await pg.waitForFunction(BOOTED, null, { timeout: 60000 });
+      const r2 = await pg.evaluate(() => ({ mode: store304.mode, id: s && s.saveId, ids: vaultIndex().ids }));
+      check(r2.mode === 'idb' && r2.id === fresh && r2.ids.includes(old), '4г. после перезагрузки — обе жизни в базе', r2);
+      check(!errors.length, '4г. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      // д) База закрыла соединение (iOS «Connection lost»): запись пошла через новое открытие базы — следующая запись не
+      //    считается чужой («Эта вкладка больше не может обновить сохранение»).
+      const ctx = await context(browser, {});
+      const pg = await openPage(ctx);
+      const r = await pg.evaluate(async () => {
+        localStorage.clear(); __born('nl', 18, 7); __month(3); s.mark27569 = 'v3'; __flush(); await __idle();
+        const key = 'life-character-' + s.saveId, mk = v => { try { return JSON.parse(unpack275(v)).mark27569; } catch (e) { return null; } };
+        const out = { conflicts: 0, toasts: [] };
+        const oc = store304.onConflict; store304.onConflict = id => { out.conflicts++; return oc && oc(id); };
+        const T = IDBDatabase.prototype.transaction; window.__failW = true;
+        IDBDatabase.prototype.transaction = function (n, mode, ...r) { if (window.__failW && mode === 'readwrite') throw new DOMException('Connection lost', 'UnknownError'); return T.call(this, n, mode, ...r); };
+        s.mark27569 = 'v5'; s.cash += 5; __flush(); await new Promise(r => setTimeout(r, 50));
+        window.__failW = false;
+        let hid = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
+        document.dispatchEvent(new Event('visibilitychange'));
+        const T0 = toast; toast = m => { out.toasts.push(String(m).slice(0, 60)); return T0(m); };
+        s.mark27569 = 'v7'; s.cash += 7; save(); flushSave264(); await __idle();
+        toast = T0; IDBDatabase.prototype.transaction = T;
+        out.mem = mk(localStorage.getItem(key)); out.db = mk((await store304.dbRead()).get(key));
+        return out;
+      });
+      check(r.conflicts === 0 && !r.toasts.some(t => /больше не может обновить/.test(t)) && r.mem === 'v7' && r.db === 'v7', '4д. соединение с базой оборвалось — следующая запись доходит, ложной «другой вкладки» нет', r);
+      // е) Метка аварийной копии общая для вкладок: своя копия при уходе убирается, чужая (другой вкладки) остаётся.
+      const m = await pg.evaluate(async () => {
+        const L = window.localStorage;
+        L.setItem('life-rescue304', JSON.stringify({ v: 2, at: '2026-01-01T00:00:00Z', ids: ['other-life'], tabs: { othertab: { at: '2026-01-01T00:00:00Z', ids: ['other-life'] } } }));
+        L.setItem('life-character-other-life', 'x');
+        s.mark27569 = 'v9'; __flush();
+        window.dispatchEvent(new Event('pagehide'));
+        const mid = JSON.parse(L.getItem('life-rescue304') || 'null');
+        await __idle(); await new Promise(r => setTimeout(r, 200));
+        const end = JSON.parse(L.getItem('life-rescue304') || 'null');
+        L.removeItem('life-character-other-life');
+        return { mid: mid && Object.keys(mid.tabs || {}), end: end && end.tabs, ids: end && end.ids };
+      });
+      check(m.mid && m.mid.length === 2 && m.end && Object.keys(m.end).length === 1 && m.end.othertab && JSON.stringify(m.ids) === '["other-life"]', '4е. метка аварийной копии: у каждой вкладки свой список — своя копия убрана, копия другой вкладки осталась', m);
+      check(!pg.__errors.length, '4д–е. без ошибок страницы', pg.__errors.slice(0, 3));
       await ctx.close();
     }
   });
