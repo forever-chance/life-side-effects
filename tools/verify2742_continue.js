@@ -128,7 +128,7 @@ async function inject(pg) {
       const names = s.people.filter(p => p.alive !== false).map(p => p.name);
       const heroFull = s.name + ' ' + s.surname;
       return { country, ok, fam, kin, hero: { age: s.age, name: s.name, surname: s.surname, parts: s.surnameParts256 || [s.surname], year: s.year, city: residenceCity(), country: s.country },
-        dupes: names.filter((n, i) => names.indexOf(n) !== i || n === heroFull), mark: s.ownKin2742 || null, siblingsState: s.siblings274 || null, firstLog: s.log.find(e => e.title === 'История семьи продолжается')?.text || '', logs: s.log.length, bad: __bad(), added: s.people.length - before };
+        dupes: names.filter((n, i) => names.indexOf(n) !== i || n === heroFull), mark: s.ownKin2742 || null, siblingsState: s.siblings274 || null, firstLog: s.log.find(e => e.title === 'История семьи продолжается')?.text || '', logs: s.log.filter(e => e.title !== 'Предыстория').length /* 275.68: запись «Предыстория» под первой — не о родне (поправлено в 305) */, prehistory: s.log.filter(e => e.title === 'Предыстория').length, bad: __bad(), added: s.people.length - before };
     }, [country, age, spouseAge]);
     runs.push(r);
     const parents = r.kin.filter(k => ['Мать', 'Отец'].includes(k.role)), sibs = r.kin.filter(k => ['Брат', 'Сестра'].includes(k.role));
@@ -170,7 +170,7 @@ async function inject(pg) {
   const inlaws = runs.filter(r => r.kin.some(k => k.role === 'Партнёр близкого')).length;
   check(nephews >= 2 && inlaws >= 2, 'у братьев и сестёр — пары и дети (племянники)', 'с племянниками ' + nephews + ', с парами ' + inlaws);
   check(runs.every(r => r.mark && r.siblingsState?.own2742 && r.siblingsState.adult), 'отметка ownKin2742 и состояние братьев и сестёр взрослого героя');
-  check(runs.every(r => r.firstLog && r.logs === 1), 'в «Истории» — только первая запись новой жизни, отдельной записи о родне нет', JSON.stringify(runs.map(r => r.logs)));
+  check(runs.every(r => r.firstLog && r.logs === 1 && r.prehistory <= 1), 'в «Истории» — только первая запись новой жизни, отдельной записи о родне нет', JSON.stringify(runs.map(r => r.logs)));
 
   // 2. Россия, вдова 48: 3 года игры, смерть → продолжать есть за кого; продолжение ещё раз; перезагрузка.
   let picked = null;

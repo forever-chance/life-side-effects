@@ -127,6 +127,7 @@ function idleNow305(x){
  try{if(typeof irrWork299==='function'&&irrWork299())return false;}catch(e){} /* регулярные гонорары — работа */
  if((s.clock.tasks||[]).some(q=>q&&q.kind==='prep299'&&!['completed','cancelled'].includes(q.state)))return false; /* «Год подготовки» 299 */
  if((x.applications||[]).some(a=>a&&['offered','accepted'].includes(a.status)))return false; /* учёба принята, ещё не началась */
+ try{if(typeof languageStayActive53==='function'&&languageStayActive53())return false;}catch(e){} /* языковая программа 53 ждёт отъезда: отклики (дела с часами) её отменили бы */
  return neverWorked305(x);
 }
 function fieldName305(f){const n=fields16[f]?.name||'';return typeof yoText269==='function'?yoText269(n):n;}

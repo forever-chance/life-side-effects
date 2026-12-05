@@ -107,7 +107,8 @@ async function helpers(pg) {
       Object.keys(fields16).forEach((field, i) => {
         x.view = { ...view, section: 'jobs', country: 'es', field, format: 'near', page: 0 }; x.marketKey = null;
         const keep = Math.random; Math.random = seeded269(5000 + i);
-        try { makeVacancies16(); } finally { Math.random = keep; }
+        /* 305: доска — выборка (board305.k); сравнение с 279.1.2 — по всему рынку направления */ const k305 = typeof board305 !== 'undefined' ? board305.k : null; if (k305) board305.k = 1e9;
+        try { makeVacancies16(); } finally { Math.random = keep; if (k305) board305.k = k305; }
         for (const v of x.vacancies) out.push([v.id, v.title, v.city, v.language, jobEligibility16(v).why.join(' | ')]);
       });
       x.view = view; return out;
@@ -531,7 +532,9 @@ const MAKE_SAVE = status => {
     const pid295 = id => (/\|\d+-(.+)-fte[\d.]+$/.exec(id) || [])[1];
     const same295 = (now, was) => {
       if (!now || !was || JSON.stringify(now.slice(0, 4)) !== JSON.stringify(was.slice(0, 4))) return false;
-      const parts = r => r[4] ? r[4].split(' | ') : [], a = parts(now), b = parts(was);
+      /* 305: стаж в профессии и возраст в воротах (жизнь, начатая с 305: «Нужен стаж: 1 год — ассистент оператора») — не про язык */
+      const exp305 = /^(Нужен стаж: |С \d+ (год|года|лет)$)/;
+      const parts = r => r[4] ? r[4].split(' | ') : [], a = parts(now).filter(x => !exp305.test(x)), b = parts(was);
       if (JSON.stringify(a.filter(x => !dip295.test(x))) !== JSON.stringify(b.filter(x => !dip295.test(x)))) return false;
       const da = a.filter(x => dip295.test(x)), db = b.filter(x => dip295.test(x));
       if (da.some(x => /Каталанск|Галисийск|Баскск|Испанск|Английск/.test(x))) return false;
