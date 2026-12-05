@@ -34,7 +34,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
 const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } catch (e) { console.log('     (страница: ' + String(e.message).split('\n')[0].slice(0, 300) + ')'); return { error: String(e.message) }; } };
 
 async function open(browser, ctx = null) {
-  ctx ??= await browser.newContext({ viewport: { width: 390, height: 844 } });
+  if (!ctx) { ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; }); /* 275.75: зерно жизни не от часов машины */ }
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -319,7 +319,7 @@ async function helpers(pg) {
     check('«Отменить постановку» — через подтверждение', r.cancel && r.cancel.confirm && r.cancel.still && r.cancel.gone, r.cancel);
     check('управляющий заменяет выдохшийся спектакль сам: без окна, пункта и записи', r.mgr && r.mgr.replaced && r.mgr.mgr && !r.mgr.log.length && !r.mgr.pending.length && !r.mgr.item, r.mgr);
     check('строка управляющего в карточке дела: «репертуар — снял «…», ставит «…»»', /репертуар — снял «.+», ставит «/.test(r.mgrLine || ''), r.mgrLine);
-    check('премьера постановки управляющего — запись с припиской «Пьесу выбрал управляющий.»', r.mgrPrem && r.mgrPrem.length >= 1 && r.mgrPrem.every(x => /Пьесу выбрал управляющий\.$/.test(x)) && r.mgrCash, r.mgrPrem);
+    check('премьера постановки управляющего — запись с припиской «Пьесу выбрал управляющий.»', r.mgrPrem && r.mgrPrem.length >= 1 && r.mgrPrem.every(x => /Пьесу выбрал управляющий\.( В роли [^]*)?$/ /* 317: «В роли …» дописывается после */.test(x)) && r.mgrCash, r.mgrPrem);
     check('3. без ошибок страницы', !errors.length, errors.slice(0, 3));
     await ctx.close();
   }

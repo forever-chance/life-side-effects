@@ -31,6 +31,7 @@ const STRIPPED = INDEX.replace(/<script src="storage304(-boot)?\.js[^"]*"><\/scr
 // storage304*.js. inject304 — та же функция, что в offline-worker.js (подставляет слой хранения в index.html до 304).
 const OLD_REF = process.env.OLD_REF || '323609c';
 const OLD_DIR = (() => { try { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'verify304-old-')); require('child_process').execSync(`git -C "${ROOT}" archive ${OLD_REF} | tar -x -C "${d}"`, { stdio: 'ignore' }); return fs.existsSync(path.join(d, 'index.html')) ? d : null; } catch (e) { return null; } })();
+process.on('exit', () => { try { if (OLD_DIR && /verify304-old-/.test(OLD_DIR)) fs.rmSync(OLD_DIR, { recursive: true, force: true }); } catch (e) {} }); /* 275.75: тест убирает за собой */
 const WORKER = (() => { const vm = require('vm'), box = { self: { registration: { scope: 'https://game.local/' }, addEventListener() {} }, URL, caches: {}, Request: function () {}, Response: function () {}, Headers: function () {}, fetch() {} }; vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8') + ';this.inject304=inject304;this.offlineCache=offlineCache;', box); return box; })();
 const BASE = process.env.BASE === '1';
 const AGE1 = +(process.env.AGE1 || 26), AGE2 = +(process.env.AGE2 || 24);

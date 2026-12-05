@@ -514,6 +514,8 @@ function buildFamily(o = {}) {
      живёте там же» и «продали свою долю» не выполняются по другой причине. */
   const asH = await pg.evaluate(new Function('ids', advanceSrc + `
     const keepMort = mortality258; mortality258 = () => false;
+    /* 275.75: и другой совладелец (родня) не умирает за этот год — иначе его доля уходит в наследство (estate:) */
+    const keepM54 = typeof mortalityAnnual54 === 'function' ? mortalityAnnual54 : null; if (keepM54) mortalityAnnual54 = () => 0;
     try {
     const ok = continueAs274(ids.spouse);
     const mode = s.housing.mode, city = s.housing.city, prop = s.properties.find(p => p.id === s.housing.propertyId);
@@ -536,7 +538,7 @@ function buildFamily(o = {}) {
     const sold = a ? sellShare58(a.id) : false;
     return { ok, mode, city, share: !!prop?.share274, part, locked: locked.length > 0 && locked.every(o => o.disabled), cost, upkeep, stay, sold, after: s.housing.mode, props: s.properties.length,
       text: s.log.find(e => e.title === 'История семьи продолжается')?.text || '', bad: __bad() };
-    } finally { mortality258 = keepMort; }`), fam6);
+    } finally { mortality258 = keepMort; if (keepM54) mortalityAnnual54 = keepM54; }`), fam6);
   console.log('     вдова в своём доме: ' + asH.text);
   check(asH.ok && asH.mode === 'own' && asH.city === 'Рим' && asH.share && asH.part > 0 && asH.part < 1, 'вдова или вдовец остаётся в доме, где жили вместе, — совладельцем', JSON.stringify([asH.mode, asH.city, asH.share, asH.part]));
   check(asH.locked && asH.stay && Number.isFinite(asH.cost), 'дом с долей нельзя продать или сдать целиком; через год вы живёте там же', JSON.stringify([asH.locked, asH.stay, asH.cost]));

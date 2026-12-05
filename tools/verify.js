@@ -124,14 +124,14 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     const id = await pg.evaluate(addCat('Мурка', 'f', 30));
     await pg.evaluate(`(()=>{const z=petFamily79();z.litters.push({id:'lit-t',mother:'${id}',father:null,kind:'cat',breed38:null,due:s.clock.ticks,status:'expecting',young:[]});s.pending=[];petFamilyMonth79();})()`);
     let pend = await pg.evaluate("s.pending.map(q=>q.type+':'+q.stage)");
-    check('помёт: окно при рождении', pend[0] === 'litter260:born', pend);
+    check('помёт: окно при рождении', pend.filter(x => /^litter260/.test(x))[0] === 'litter260:born', pend);
     await pg.evaluate('resolvePending()');
     let m = await pg.evaluate(modal);
     check('помёт: окно называет мать и малышей', /Мурка/.test(m.title) && /Родил/.test(m.text) && m.buttons.some(b => /Посмотреть/.test(b)), m);
     await pg.evaluate(click('/Хорошо/'));
     await pg.evaluate("(()=>{const l=petFamily79().litters.find(l=>l.id==='lit-t');s.clock.ticks=l.ready;s.pending=[];petFamilyMonth79();})()");
     pend = await pg.evaluate("s.pending.map(q=>q.type+':'+q.stage)");
-    check('помёт: окно, когда малыши подросли', pend[0] === 'litter260:ready', pend);
+    check('помёт: окно, когда малыши подросли', pend.filter(x => /^litter260/.test(x))[0] === 'litter260:ready' /* 275.75: животное с улицы (street79) может прийти в том же месяце */, pend);
     await pg.evaluate('resolvePending()');
     m = await pg.evaluate(modal);
     check('помёт: окно «Малыши подросли» ведёт в меню помёта', m.title === 'Малыши подросли' && m.buttons.some(b => /Решить сейчас/.test(b)), m);

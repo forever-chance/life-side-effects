@@ -25,6 +25,7 @@ const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
 const AGE1 = +(process.env.AGE1 || 48), AGE2 = +(process.env.AGE2 || 44);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify27566-'));
+process.on('exit', () => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} }); /* 275.75: тест убирает за собой */
 let pass = 0, fail = 0;
 // 304: в режиме базы (без STORE=off) разделы 1б, 6, 7 (заполнитель до 80% и до отказа) не идут — это имитации устройства localStorage (квота 5 МБ,
 // подмена Storage.prototype), которого у базы нет; их проверяет этот же тест с STORE=off, а место и запись в базу —

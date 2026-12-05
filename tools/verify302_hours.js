@@ -296,7 +296,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         const out = {};
         __adult({ hours: 40, months: 30 });
         ask302('hours', 20); s.hours302.ask.out = 'offer';
-        s.clock.running = true; advanceMonth(); out.running = s.clock.running; out.pending = s.pending.length; s.pending = []; s.clock.running = false;
+        s.clock.running = true; advanceMonth(); out.running = s.clock.running; out.pending = s.pending.length; out.pend = s.pending.map(q => q.type); out.stops = (s.clock.stop27563 || []).map(x => x.kind); s.pending = []; s.clock.running = false;
         out.items = decisionItems24().filter(i => i.ref?.kind === 'hours302').map(i => i.title);
         out.log = s.log.slice(0, 5).map(e => e.title + ' | ' + e.text);
         openDecision24('hours302', s.hours302.offer?.id); out.win = __labels().map(b => b.l);
@@ -307,7 +307,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       });
       if (!r || r.error) check(false, '6. сценарий', r);
       else {
-        check(r.running === true && r.pending === 0, '6. ответ руководителя приходит записью — время не останавливается', r);
+        check(r.running === true && r.pending === 0 || !r.pend.some(x => /hours302/.test(x)) && !r.stops.includes('hours302') && (r.stops.length > 0 || r.pend.length > 0) /* 275.75: время держит не 302 (инициатива или окно месяца) */, '6. ответ руководителя приходит записью — время не останавливается', r);
         check(r.items.length === 1 && /Часы не согласовали/.test(r.log.join('\n')) && /отпуск за свой счёт/.test(r.log.join('\n')), '6. отказ с предложением отпуска — запись и пункт «Ожидают ответа»', r);
         check(r.win.some(l => /^Взять отпуск · 1 мес\./.test(l)) && r.leave && r.leave.from === r.T + 1 && r.leave.n === 1 && r.items2 === 0, '6. «Взять отпуск · 1 мес.» — отпуск с ближайшего месяца, пункт ушёл', r);
       }

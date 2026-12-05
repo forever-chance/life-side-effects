@@ -167,7 +167,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
 
       // 5 (T6/T12). Богатый счёт, доход упал: «−N/мес. · траты на жизнь снижаются постепенно», «расходы и образ жизни».
       const r5 = await ev(pg, () => {
-        __adult({ age: 40, salary: 4, cashK: 300 }); __calm(); __months(3);
+        __adult({ age: 40, salary: 4, cashK: 300 }); __calm(); if (s.inf294) s.inf294.dep = false; /* 275.75: проценты по вкладу на 300 месяцев расходов — не про этот раздел */ __months(3);
         s.job.salary = Math.round(c().wage * .9);
         financeMenu();
         const rows = [...document.querySelectorAll('#modal .top273 .row273')].map(r => [r.querySelector('dt')?.textContent, r.querySelector('dd')?.textContent]);

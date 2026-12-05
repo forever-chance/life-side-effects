@@ -38,7 +38,8 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8') 
 const STOP_CLASS = { catalog245: 'ordinary', catalog246: 'answer', friends247: 'ordinary', workshops249: 'ordinary', changes68: 'answer',
   names256: 'must', 'child-health55': 'must', students68: 'must', safeguards68: 'must', illness2753: 'must', journeys57: 'answer', feed2722: 'answer',
   social68: 'important', 'business-events254': 'important', incidents56: 'important', justice91: 'important', fixes27371: 'important', decisions61: 'important',
-  parenthood65: 'important', business266: 'important', clock: '?' };
+  parenthood65: 'important', business266: 'important', clock: '?',
+  /* 275.75: окна очереди своих файлов — класс по pendingClass277 */ 'camps307-win': 'answer', camps307: 'answer', 'childhood289-win': 'ordinary', childhood289: 'ordinary' };
 const pendingCls = t => DATA.pendingClass277[t] || 'important';
 
 const INSTR = () => {
@@ -53,7 +54,7 @@ const INSTR = () => {
     }
     return out;
   };
-  const source = fr => { const f = fr.find(([fn]) => !/^(log|show|base|fn|w)$|Base\d*$|^logBase|^showBase|^\?$/.test(fn)) || fr[0]; return f ? f[1] + ':' + f[0] : '?'; };
+  const source = fr => { const f = fr.find(([fn, file]) => !/^(log|show|base|fn|w)$|Base\d*$|^logBase|^showBase|^\?$/.test(fn) && !/^(events|modal38|windows273|display269|fixes27564)$/.test(file) /* 275.75: окно — по тому, кто его открыл (hero307, try289), а не events.js:show */) || fr[0]; return f ? f[1] + ':' + f[0] : '?'; };
   const bLog = log;
   log = function (title, text, tag = '', major = false, ...r) {
     if (W.logDepth || !s) return bLog.call(this, title, text, tag, major, ...r);
@@ -173,7 +174,7 @@ async function life(browser, idx) {
     res.summaries = await pg.evaluate(() => s.log.filter(e => e.title === 'Итоги прожитого года').slice(0, 60).map(e => ({ age: e.age, text: e.text })));
     res.ending = await pg.evaluate(() => s.dead ? String(s.ending || '').slice(0, 400) : null);
     res.gate = await pg.evaluate(() => { const g = s.director277?.g, t = s.clock?.ticks ?? 0; return g ? { st: g.st, tr: window.__gate277 || [], stuck: (g.held || []).filter(h => t - h.t > (h.c === 'answer' ? 2 : 3)).map(h => h.q?.type), left: (g.held || []).length } : null; });
-    res.issues = await pg.evaluate(() => (__H.issues || []).filter(i => /NaN|error/i.test(i.kind)).slice(0, 10).map(i => i.kind + ': ' + String(i.detail).slice(0, 160)));
+    res.issues = await pg.evaluate(() => (__H.issues || []).filter(i => /NaN|error|nonfinite/i /* 275.75: и нечисловые поля (275.73) */.test(i.kind)).slice(0, 10).map(i => i.kind + ': ' + String(i.detail).slice(0, 160)));
   } catch (e) { res.fatal = String(e.stack || e).slice(0, 800); }
   res.errors = errors.slice(0, 10);
   res.secs = Math.round((Date.now() - t0) / 1000);

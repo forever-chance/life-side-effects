@@ -39,6 +39,8 @@ async function open(browser, { mine = !BASE, before = [] } = {}) {
   for (const f of before) if (!INDEX.includes(f)) await pg.addScriptTag({ path: path.join(ROOT, f) });
   if (mine) for (const f of MINE) if (!INDEX.includes(f)) await pg.addScriptTag({ path: path.join(ROOT, f) });
   await pg.evaluate(() => {
+    /* 275.75: с 316 предложение руки могут отклонить — тест про фамилии, ответ всегда «да» */
+    if (typeof marryOdds316 === 'function') marryOdds316 = () => ({ yes: 1, wait: 0, f: [], km: null });
     window.T = {
       click: re => { const b = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => re.test(b.textContent)); if (!b) return false; b.click(); return true; },
       modal: () => ({ open: $('#modal').open, title: document.querySelector('#modal h2')?.textContent || '', buttons: [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.replace(/\s+/g, ' ').trim()) }),

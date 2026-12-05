@@ -49,6 +49,7 @@ const SAVE = process.env.SAVE || process.env.OWNER_SAVE || process.argv[2] || ''
 const SAVE275 = process.env.SAVE275 ? path.resolve(process.env.SAVE275) : path.join(ROOT, 'save275.js');
 const LATE_WARNING = /275: save275\.js подключён ниже save264\.js/;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify275-'));
+process.on('exit', () => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} }); /* 275.75: тест убирает за собой */
 let pass = 0, fail = 0;
 // 304: в режиме базы (без STORE=off) раздел «5. Нет места» и проверки порядка записей восстановления и импорта при нехватке места не идут — это имитации устройства localStorage (квота 5 МБ,
 // подмена Storage.prototype), которого у базы нет; их проверяет этот же тест с STORE=off, а место и запись в базу —
