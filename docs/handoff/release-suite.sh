@@ -86,6 +86,8 @@ run verify315_injury env INF=off LIVES=0 node tools/verify315_injury.js
 # 317: труппа театра и программа кинотеатра — и с индексом, и INF=off.
 run verify317_troupe.inf node tools/verify317_troupe.js
 run verify317_troupe env INF=off node tools/verify317_troupe.js
+# 275.73: пачка P1 «Деньги и работа» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27573_money.inf node tools/verify27573_money.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
