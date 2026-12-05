@@ -72,7 +72,7 @@ const loanWait27567=60;
 if(B27567.startLifeStory)startLifeStory=function(type,p,...rest){
  try{
   if(type==='loan'&&p&&s&&!s.stories?.active){
-   const amount=c().cost*.06,has=q=>typeof parentAvailable17==='function'&&parentAvailable17(q)>amount;
+   const amount=c().cost*.06,has=q=>typeof parentAvailable17==='function'&&parentAvailable17(q)>amount*(typeof wallets308Cfg!=='undefined'?wallets308Cfg.loanHas:1); /* 308: «подушка» — несколько сумм займа */
    if(has(p)){
     const done=s.stories?.completed||[];
     const alt=s.people.find(q=>q!==p&&q.alive&&q.age>=18&&['Друг','Знакомство','Знакомый'].includes(q.role)&&!done.some(e=>e.id===q.id)&&!has(q));
@@ -190,7 +190,7 @@ function hostCredit27567(p,cash,t){
  const b=p.bio27;
  if(!b||typeof kin27!=='function'||!kin27(p)||!p.alive||!(p.age>=18)||b.walletTick===t)return v;
  const C=countries[p.country];if(!C)return v;
- v=Math.max(0,v+(C.wage*(b.job?.incomeRatio??b.pension??0)-C.cost*.65)/12);
+ v=typeof wallet308==='function'?wallet308(p,v,C.wage*(b.job?.incomeRatio??b.pension??0)/12,C.cost*.65/12,kidsPay308(p)):Math.max(0,v+(C.wage*(b.job?.incomeRatio??b.pension??0)-C.cost*.65)/12); // 308: как family27
  try{const pay=typeof kidsBill301==='function'?fin27567(kidsBill301().pay?.[p.id]):0;if(pay>0)v=Math.max(0,v-pay);}catch(e){}
  return v;
 }

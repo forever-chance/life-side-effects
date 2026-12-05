@@ -169,7 +169,7 @@ function parentCredit27563(p,cash){
  const b=p.bio27;let ratio=b?(b.job?.incomeRatio??b.pension??0):a.incomeRatio;
  if(b?.job&&typeof family54==='function'&&typeof leaveValid54==='function'&&family54().leaves.some(l=>l.person===p.id&&leaveValid54(l)))ratio*=.65;
  const income=countries[p.country].wage*ratio/12,expenses=countries[p.country].cost*a.expenseRatio/12+a.obligations;
- return Math.max(0,cash+income-expenses);
+ return typeof wallet308==='function'?wallet308(p,cash,income,expenses):Math.max(0,cash+income-expenses); // 308: как familyMonthly17
 }
 monthlyBudget=function(...args){
  const b=B27563.monthlyBudget.apply(this,args);
