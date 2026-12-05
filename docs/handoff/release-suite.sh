@@ -77,6 +77,9 @@ run verify310_emigr env INF=off node tools/verify310_emigr.js
 # 314: своя цель «накопить сумму» — и с индексом, и INF=off.
 run verify314_goal.inf node tools/verify314_goal.js
 run verify314_goal env INF=off node tools/verify314_goal.js
+# 312: своё дело — закрытия, удары, след закрытия (долг, история работ, прогноз = факт) — и с индексом, и INF=off.
+run verify312_biz.inf node tools/verify312_biz.js
+run verify312_biz env INF=off node tools/verify312_biz.js
 # 316: романтика — шансы свидания, «давай встречаться» и брака, отказы — с индексом и INF=off.
 run verify316_romance.inf node tools/verify316_romance.js
 run verify316_romance env INF=off node tools/verify316_romance.js
