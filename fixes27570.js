@@ -207,6 +207,12 @@ if(B27570.offerOccasion54)offerOccasion54=function(host=null,kind=null,paid=null
 };
 
 // ======================= 4. Бабушка и дедушка — пара =======================
+function marryGrand27570(){
+ for(const u of s?.family27?.unions||[]){
+  if(!u||!u.grand27570||u.status!=='together')continue;
+  for(const id of [u.a,u.b]){const p=s.people.find(x=>x.id===id);if(p&&p.alive&&!p.npcMarried54)p.npcMarried54=true;}
+ }
+}
 function together27570(id){return (s.family27?.unions||[]).some(u=>u.status==='together'&&(u.a===id||u.b===id));}
 function partnered27570(p){
  if(p.npcMarried54||together27570(p.id))return true;
@@ -231,14 +237,17 @@ function anyUnion27570(id){return (s.family27?.unions||[]).some(u=>u&&(u.a===id|
 function city27570(p){return p.city18||cities[p.country]?.[0]||null;}
 // Только чтение s.family27 (familyState27 заводит людям bio27 и тратит случайные числа — здесь не зовём).
 // id союза — без id16 (тот двигает счётчик path16 и все решения по id); w308 — свадьба не списывается (308).
-function pairGrand27570(){
+// open — при открытии старого сохранения: только союз. Новое поле человеку (npcMarried54) при открытии давало разный
+// порядок полей у открытия через базу 304 и прежним путём (поздние обёртки loadCharacter дописывают свои поля после
+// шага open27569) — его ставит первый месяц (marryGrand27570).
+function pairGrand27570(open=false){
  const f=s?.family27;if(!s?.people||!f||!Array.isArray(f.unions))return 0;
  let n=0;
  for(const [a,b] of grandPairs27570()){
   if(!a.alive||!b.alive||a.country!==b.country||city27570(a)!==city27570(b))continue;
   if(anyUnion27570(a.id)||anyUnion27570(b.id)||partnered27570(a)||partnered27570(b))continue;
   f.unions.push({id:'union27570-'+a.id+'-'+b.id,a:a.id,b:b.id,status:'together',since:s.clock?.ticks??0,legacy:true,grand27570:true,w308:1});
-  a.npcMarried54=b.npcMarried54=true;
+  if(!open)a.npcMarried54=b.npcMarried54=true;
   n++;
  }
  return n;
@@ -277,7 +286,7 @@ function migrate27570(){
  if(typeof s==='undefined'||!s||!Array.isArray(s.people))return;
  const st=s.fix27570??={};
  if(!st.mem){st.mem=1;let n=0;for(const p of s.people)n+=cleanMem27570(p);st.memN=n;}
- if(!st.gp&&s.clock){st.gp=1;try{st.gpN=pairGrand27570();}catch(e){console.error(e);}}
+ if(!st.gp&&s.clock){st.gp=1;try{st.gpN=pairGrand27570(true);}catch(e){console.error(e);}}
  try{fixNotes27570();}catch(e){console.error(e);}
 }
 if(B27570.start)start=function(...args){
@@ -303,7 +312,7 @@ if(B27570.transformLife274)transformLife274=function(F,O,R,deceasedId,...rest){
  return r;
 };
 // Умер родной человек без общих записей — не «вы так и не записали…» (ход месяца и года).
-if(B27570.advanceMonth)advanceMonth=function(...args){const r=B27570.advanceMonth.apply(this,args);try{fixNotes27570();}catch(e){console.error(e);}return r;};
+if(B27570.advanceMonth)advanceMonth=function(...args){try{marryGrand27570();}catch(e){console.error(e);}const r=B27570.advanceMonth.apply(this,args);try{fixNotes27570();}catch(e){console.error(e);}return r;};
 if(B27570.rollYear)rollYear=function(...args){const r=B27570.rollYear.apply(this,args);try{fixNotes27570();}catch(e){console.error(e);}return r;};
 // Шаг открытия жизни (275.69: перед первой отрисовкой; при открытии страницы и через «Персонажи»).
 try{
