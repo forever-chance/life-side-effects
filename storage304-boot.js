@@ -441,6 +441,8 @@ const store304=(()=>{
   return out;
  }
  const passThrough=()=>api.mode==='fallback';
+ // 275.74: ключ ранней копии есть в базе, значения в памяти нет (видно там же, где keyList).
+ const lazyOnly=k=>(api.mode==='idb'||!api.ready)&&!api.hidden&&lazy.has(k)&&!mem.has(k);
  const methods={
   getItem(k){
    k=String(k);
@@ -468,9 +470,11 @@ const store304=(()=>{
    if(passThrough()){if(!real)return window.localStorage.clear();return real.clear();}
    try{real?.clear();}catch{}
    if(!api.ready){pre.push(['*clear']);mem.clear();return;}
-   for(const k of new Set([...mem.keys(),...disk.keys()]))setKey(k,null);
+   for(const k of new Set([...mem.keys(),...disk.keys(),...lazy]))setKey(k,null); /* 275.74: и ранние копии в базе */
   },
   key(i){const l=keyList();i=Number(i);return Number.isInteger(i)&&i>=0&&i<l.length?l[i]:null;},
+  // 275.74: ранняя копия, значения которой нет в памяти, — ключ есть (key(i), length, Object.keys, 'k' in), а getItem
+  // отдаёт null: синхронно значение не прочитать, его читает store304.getAsync(k) из базы.
   get length(){return keyList().length;}
  };
  const target={};
@@ -484,11 +488,12 @@ const store304=(()=>{
   },
   set(t,p,v){if(typeof p==='string')methods.setItem(p,v);return true;},
   deleteProperty(t,p){if(typeof p==='string')methods.removeItem(p);return true;},
-  has(t,p){return typeof p==='string'&&(Object.prototype.hasOwnProperty.call(methods,p)||methods.getItem(p)!=null);},
+  has(t,p){return typeof p==='string'&&(Object.prototype.hasOwnProperty.call(methods,p)||methods.getItem(p)!=null||lazyOnly(p));},
   ownKeys(){return [...keyList()];},
   getOwnPropertyDescriptor(t,p){
    if(typeof p!=='string')return undefined;
    const v=methods.getItem(p);
+   if(v==null&&lazyOnly(p))return {value:undefined,writable:true,enumerable:true,configurable:true}; /* 275.74 */
    return v==null?undefined:{value:v,writable:true,enumerable:true,configurable:true};
   }
  });
@@ -497,7 +502,7 @@ const store304=(()=>{
  function applyPre(){
   const ops=pre;pre=[];
   for(const op of ops){
-   if(op[0]==='*clear'){for(const k of new Set([...mem.keys(),...disk.keys()]))setKey(k,null);continue;}
+   if(op[0]==='*clear'){for(const k of new Set([...mem.keys(),...disk.keys(),...lazy]))setKey(k,null);continue;} /* 275.74: и ранние копии */
    if(api.mode==='fallback'){try{op[1]==null?real.removeItem(op[0]):real.setItem(op[0],op[1]);}catch(e){console.warn(e);}}
    else setKey(op[0],op[1]);
   }

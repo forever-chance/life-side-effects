@@ -231,9 +231,13 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       const restore = async key => { const p = pointParse27574(key); const i = points27574(s.saveId).findIndex(x => x.key === key); if (i < 0) return false; pointsIds27574 = [s.saveId]; pointAsk27574(s.saveId, key, 0); if (!__click('^Вернуть копию')) return false; __close(); await __idle(); return s.clock.ticks === p.t; };
       const ys = points27574(s.saveId).filter(p => p.kind === 'y').sort((a, b) => b.y - a.y);
       const P = ys[3]; out.T0 = s.clock.ticks; out.P = P.t;
+      __flush(); await __idle(); const snap0 = JSON.parse(JSON.stringify(s));
       out.ok1 = await restore(P.key);
       out.br1 = s.branch27574;
       await __years(2); out.T1 = s.clock.ticks;
+      // Файл с брошенным ходом этой жизни (до возврата): не «в файле новее — заменит», а «прежний ход жизни», можно отдельной.
+      const pl = plan27574({ items: [{ i: 0, life: snap0, sumOk: true }], meta: {} });
+      out.past = pl[0].status; out.pastMark = mark27574(pl[0]); out.pastAlt = alt27574(pl[0]);
       const mine = points27574(s.saveId).filter(p => p.kind === 'y' && p.b === s.branch27574);
       out.own = await Promise.all(mine.map(async p => __dec(await __val(p.key))?.branch27574));
       const hints = menuHints();
@@ -248,6 +252,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     });
     check(r.ok1 && r.ok2 && r.ok3, '2б. ту же раннюю копию можно вернуть несколько раз', r);
     check(r.br1 && r.own.length >= 1 && r.own.every(b => b === r.br1), '2б. после возврата жизнь идёт новой веткой, её годовые копии — свои', r);
+    check(r.past === 'past' && r.pastAlt && /прежний ход жизни — тот, что был до возврата копии за .+ — пропустим \(можно добавить отдельной жизнью\)/.test(r.pastMark), '2б. импорт брошенного хода жизни — «в файле ваш прежний ход жизни», по умолчанию пропуск, можно отдельной жизнью', { past: r.past, mark: r.pastMark });
     check(r.hintP && r.hintOld, '2б. возвращённая копия — в этом ходе жизни, годовые копии брошенной ветки подписаны «прежний ход жизни»', r);
     check(r.r.length === 2 && r.r[0] === r.T2 && r.r.includes(r.T1), '2б. копии «перед возвратом» — две самые новые по времени создания (последняя — с меньшим тиком — на месте)', r);
     // Испорченная основная запись: при возврате резервная (целая) уходит в копию «перед возвратом» и сама не тронута.
@@ -263,6 +268,35 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       return { bt, backSame: localStorage.getItem(key + '-backup') === back, rNewest: rs[0]?.t, rBefore, rAfter: rs.length, mainT: __dec(localStorage.getItem(key))?.clock?.ticks, P: P.t, recOk: rec?.b === fingerprint275(back) };
     });
     check(b.backSame && b.rNewest === b.bt && b.mainT === b.P && b.recOk, '2б. основная запись испорчена: резервная не тронута, её версия — копией «перед возвратом», отпечаток — её', b);
+    // Запись основной при возврате не прошла (localStorage — имитация нехватки места): всё как было, тост правдивый.
+    if (LS) {
+      const q = await pg.evaluate(async () => {
+        const id = s.saveId, key = 'life-character-' + id; __flush(); await __idle();
+        const snap = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; };
+        const P = points27574(id).filter(p => p.kind === 'y').sort((a, b) => a.y - b.y)[0], a = snap();
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) { if (k === key) throw new DOMException('Квота', 'QuotaExceededError'); return set.call(this, k, v); };
+        let res; try { res = await pointRestore27574(id, P.key); } finally { Storage.prototype.setItem = set; }
+        const z = snap(), diff = [...new Set([...Object.keys(a), ...Object.keys(z)])].filter(k => a[k] !== z[k]);
+        return { res, diff, toast: __toast() };
+      });
+      check(q.res === false && !q.diff.length && /не хватает места\. Ничего не изменилось/.test(q.toast), '2б. возврат не записался (нет места) — резервная и отпечатки как были, лишней копии «перед возвратом» нет, «Ничего не изменилось» — правда', q);
+    }
+    // База: ключи ранних копий (значений в памяти нет) видны одинаково — key(i)/length, Object.keys, 'k' in; clear() убирает их и из базы.
+    if (!LS) {
+      const lk = await pg.evaluate(async () => {
+        __flush(); await __idle();
+        const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('life-point27574-')) ks.push(k); }
+        const obj = Object.keys(localStorage).filter(k => k.startsWith('life-point27574-')).length, inOk = ks.every(k => k in localStorage);
+        const lazyN = store304.lazyKeys().length, syncNull = ks.filter(k => localStorage.getItem(k) == null).length;
+        const asyncOk = (await Promise.all(ks.map(k => store304.getAsync(k)))).filter(v => typeof v === 'string' && v.startsWith('deflate-v1:')).length;
+        localStorage.clear(); await __idle();
+        const db = await __db();
+        return { n: ks.length, obj, inOk, lazyN, syncNull, asyncOk, dbLeft: Object.keys(db || {}).filter(k => k.startsWith('life-point27574-')).length, lazyAfter: store304.lazyKeys().length };
+      });
+      check(lk.n > 0 && lk.lazyN > 0 && lk.obj === lk.n && lk.inOk && lk.asyncOk === lk.n, '2б. база: ключи ранних копий без значений в памяти видны в key(i)/length, Object.keys и «in»; значение — store304.getAsync', lk);
+      check(lk.dbLeft === 0 && lk.lazyAfter === 0, '2б. localStorage.clear() убирает и ранние копии в базе', lk);
+    }
     const errs = pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
     check(!errs.length, '2б. без ошибок на странице', errs.slice(0, 3));
     await ctx.close();
@@ -286,7 +320,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     m = await pickFile(pg, F1);
     check(m.list.every(x => /уже есть/.test(x)) && m.opts[0].d, '4. повторный импорт того же файла — ничего не дублирует', m.list);
     m = await pickFile(pg, F2);
-    check(m.list.some(x => /в файле новее — заменит/.test(x)) && /Импортировать 1/.test(m.opts[0].t), '4. файл новее: «в файле новее — заменит вашу»', m);
+    check(m.list.some(x => /в файле новее — заменит/.test(x)) && /Импортировать 1/.test(m.opts[0].t) && m.opts.some(o => /другие версии — отдельными жизнями \(1\)/.test(o.t)), '4. файл новее: «в файле новее — заменит вашу», можно и отдельной жизнью', m);
     const newer = F2data.lives.find(l => F1data.lives.find(o => o.saveId === l.saveId)?.clock.ticks !== l.clock.ticks);
     await pg.evaluate(() => __click('^Импортировать 1'));
     const b = await pg.evaluate(async id => { await __idle(); return { ids: vaultIndex().ids, t: readLife(id)?.clock?.ticks, r: __points(id).filter(k => /@r/.test(k)), back: __dec(localStorage.getItem('life-character-' + id + '-backup'))?.clock?.ticks, toast: __toast() }; }, newer.saveId);
@@ -366,9 +400,9 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       return JSON.stringify({ format: 'life-side-effects', version: 1, lives: [old, nw] });
     });
     m = await pickFile(pg, tmpFile('dup.json', d));
-    check(/Импортировать 1/.test(m.opts[0].t) && m.list.some(x => /другой ход жизни/.test(x)) && m.list.some(x => /новая/.test(x)) && m.opts.some(o => /повторы отдельными жизнями \(1\)/.test(o.t)), '5б. две копии одной жизни в файле: берётся новая, старая — «другой ход жизни»', m);
-    const dn = await pg.evaluate(async () => { const n = !!__click('повторы отдельными'); await __idle(); return { n, ids: vaultIndex().ids.length, charOk: vaultIndex().ids.every(id => readLife(id)) }; });
-    check(dn.n && dn.ids === 2 && dn.charOk, '5б. «Импортировать и повторы отдельными жизнями» — обе жизни', dn);
+    check(/Импортировать 1/.test(m.opts[0].t) && m.list.some(x => /другой ход жизни/.test(x)) && m.list.some(x => /новая/.test(x)) && m.opts.some(o => /другие версии — отдельными жизнями \(1\)/.test(o.t)), '5б. две копии одной жизни в файле: берётся новая, старая — «другой ход жизни»', m);
+    const dn = await pg.evaluate(async () => { const n = !!__click('другие версии — отдельными'); await __idle(); return { n, ids: vaultIndex().ids.length, charOk: vaultIndex().ids.every(id => readLife(id)) }; });
+    check(dn.n && dn.ids === 2 && dn.charOk, '5б. «Импортировать, другие версии — отдельными жизнями» — обе жизни', dn);
     // Откат: запись второй жизни не прошла — ничего не записано, новая копия «перед возвратом» убрана.
     const ctx2 = await context(browser);
     const p2 = await openPage(ctx2);

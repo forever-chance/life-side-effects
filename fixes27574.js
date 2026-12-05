@@ -361,10 +361,21 @@ function pointRestore27574(id,key){
   const now=readable275(get27574(LIFE_PREFIX+id));
   if(now?.dead&&now.continued274){toast(T.pointContinued);openLives();return false;}
   dropPending27574(id);
+  // Журнал отката, как у импорта: запись основной не прошла — резервная и отпечатки 275 возвращаются, новая копия
+  // «перед возвратом» убирается; старые копии до успеха не прореживаются.
+  const touched=[[RECORD275,get27574(RECORD275)]],made=[];
+  const set=(k,v)=>{touched.push([k,get27574(k)]);localStorage.setItem(k,v);};
   let r;
-  try{r=applyVersion27574(id,withBranch27574(then,newBranch27574()),(k,v)=>localStorage.setItem(k,v));}
-  catch(e){toast(isQuota275(e)?T.restoreQuota:T.restoreFail);openLives();return false;}
-  if(r==='room'){toast(T.restoreRoom);openLives();return false;}
+  try{r=applyVersion27574(id,withBranch27574(then,newBranch27574()),set,made);}
+  catch(e){
+   for(const k of made)try{localStorage.removeItem(k);}catch{}
+   let back=true;
+   for(const [k,v] of touched.reverse())try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{back=false;}
+   for(const [k,v] of touched)if(get27574(k)!==v)back=false;
+   toast(!back?T.restoreHalf:isQuota275(e)?T.restoreQuota:T.restoreFail);openLives();return false;
+  }
+  if(r==='room'){for(const k of made)try{localStorage.removeItem(k);}catch{}toast(T.restoreRoom);openLives();return false;}
+  try{thin27574(id);}catch{}
   const current=reopen27574(id);
   toast(T.restored(monthYear27574(then)));
   if(!current)openLives();
@@ -523,6 +534,20 @@ function storedFor27574(life,id,branch){
  const raw=JSON.stringify(copy);
  return packChecked275(raw)||raw;
 }
+// Другая версия той же жизни, которую можно добавить отдельной жизнью рядом: повтор в файле с другим ходом, прежний
+// ход вашей жизни, у вас новее, в файле новее (без замены).
+function alt27574(x){return !!x.alt&&(x.status==='dup'||x.status==='past'||x.status==='older'||x.status==='newer');}
+// Жизнь из файла — брошенный ход вашей жизни: её ветка — предок нынешней (branchUp27574), и она прожита дальше точки
+// расхождения (возврата ранней копии). Возвращает месяц и год точки расхождения (по самой жизни из файла) или null.
+function pastFork27574(file,mine){
+ const fb=branchOf27574(file),up=Array.isArray(mine?.branchUp27574)?mine.branchUp27574:[];
+ if(fb===branchOf27574(mine))return null;
+ const a=up.find(a=>a&&a.b===fb&&Number.isFinite(+a.t));
+ const tf=Math.floor(+file.clock?.ticks);
+ if(!a||!Number.isFinite(tf)||tf<=+a.t)return null;
+ const m=Math.floor(+file.year)*12+Math.floor(+(file.clock?.month??0))-(tf-Math.floor(+a.t));
+ return Number.isFinite(m)?monthYear27574({year:Math.floor(m/12),clock:{month:m%12}}):'';
+}
 // План импорта: что с каждой жизнью файла, под каким id, сколько займёт. Новых id здесь не берётся (charId — при записи).
 function plan27574(file){
  const have=existing27574(),byId=new Map(have.lives.map(x=>[x.id,x])),used=new Set(have.ids),taken=new Set();
@@ -548,12 +573,14 @@ function plan27574(file){
   if(match&&taken.has(match.id)){x.status='dup';x.alt=false;continue;}
   if(match){
    x.match=match;taken.add(match.id);
+   const fork=pastFork27574(life,match.life);
    if(match.fp===x.fp)x.status='same';
    else if(match.life.dead&&match.life.continued274)x.status='cont';
+   else if(fork!=null){x.status='past';x.fork=fork;x.alt=true;}
    else if(newer27574(life,match.life)){
     x.status=s&&s.saveId===match.id&&typeof unsavedHere275==='function'&&unsavedHere275()?'open':'newer';
-    x.id=match.id;
-   }else x.status='older';
+    x.id=match.id;x.alt=true;
+   }else{x.status='older';x.alt=true;}
   }else{
    x.status='new';
    if(typeof life.saveId==='string'&&id27574.test(life.saveId)&&!used.has(life.saveId)){x.id=life.saveId;used.add(x.id);taken.add(x.id);}
@@ -562,7 +589,7 @@ function plan27574(file){
  }
  // Размер записи — сжатая жизнь (новой — с id из файла: длина id та же, что у нового).
  for(const x of items){
-  if(x.status==='new'||x.status==='newer'||x.status==='dup'&&x.alt){
+  if(x.status==='new'||x.status==='newer'||alt27574(x)){
    const id=x.id||(typeof x.life.saveId==='string'?x.life.saveId:'life-00000000-00000000');
    x.stored=storedFor27574(x.life,id,x.status==='newer'?newBranch27574():undefined);
    const key=LIFE_PREFIX+id;
@@ -580,11 +607,12 @@ function lifeRow27574(life){
 function mark27574(x){
  const T=saves27574T;
  if(x.status==='dup'&&x.alt)return T.markDupAlt;
+ if(x.status==='past')return T.markPast(x.fork);
  return {new:T.markNew,same:T.markSame,older:T.markOlder,newer:T.markNewer,open:T.markOpenUnsaved,cont:T.markCont,dup:T.markDup,bad:T.markBad,sum:T.markSum}[x.status]||'';
 }
 function importMenu27574(file,plan,free){
  const T=saves27574T,n=file.items.length;
- const adds=plan.filter(x=>x.status==='new'),reps=plan.filter(x=>x.status==='newer'),alts=plan.filter(x=>x.status==='dup'&&x.alt);
+ const adds=plan.filter(x=>x.status==='new'),reps=plan.filter(x=>x.status==='newer'),alts=plan.filter(alt27574);
  const need=[...adds,...reps].reduce((a,x)=>a+x.bytes,0);
  const at=file.meta.exportedAt?when27574(file.meta.exportedAt):'';
  const parts=[T.fileHead(`${n} ${livesWord275(n)}`,file.meta.build,at)];
@@ -596,12 +624,12 @@ function importMenu27574(file,plan,free){
  if(adds.length+reps.length){
   const f=free==null?null:mb27574(Math.max(0,free));
   parts.push(free!=null&&need>free?T.needShort(mb27574(need),f):T.need(mb27574(need),f));
- }else parts.push(plan.some(x=>x.status==='same'||x.status==='older'||x.status==='cont'||x.status==='open')?T.nothing:T.nothingBad);
+ }else parts.push(plan.some(x=>x.status==='same'||x.status==='older'||x.status==='past'||x.status==='cont'||x.status==='open')?T.nothing:T.nothingBad);
  const total=adds.length+reps.length;
  show(T.importTitle,parts.join(' '),[
   total?{label:T.go(total),hint:T.goHint(adds.length,reps.length),fn:()=>importRun27574(plan,true,false)}:{label:T.goNone,hint:T.goNoneHint,disabled:true,fn:()=>{}},
   ...(reps.length&&adds.length?[{label:T.goKeep(adds.length),hint:T.goKeepHint,fn:()=>importRun27574(plan,false,false)}]:[]),
-  ...(alts.length?[{label:T.goAlt(alts.length),hint:T.goAltHint,fn:()=>importRun27574(plan,true,true)}]:[]),
+  ...(alts.length?[{label:T.goAlt(alts.length),hint:T.goAltHint,fn:()=>importRun27574(plan,false,true)}]:[]),
   {label:T.cancel,fn:()=>{}}]);
  try{
   const dialog=$('#modal'),p=dialog?.querySelector(':scope > p');
@@ -623,9 +651,9 @@ function importRun27574(plan,replace,alts){
  const set=(k,v,id)=>{touched.push([k,get27574(k)]);setWithRoom275(k,v,id);};
  try{
   for(const x of plan){
-   const add=x.status==='new'||alts&&x.status==='dup'&&x.alt;
+   const add=x.status==='new'||alts&&alt27574(x);
    if(add){
-    if(x.needId||x.status==='dup'){x.id=charId();x.stored=storedFor27574(x.life,x.id);}
+    if(x.needId||x.status!=='new'){x.id=charId();x.stored=storedFor27574(x.life,x.id);}
     const key=LIFE_PREFIX+x.id;
     set(key,x.stored,x.id);
     try{set(key+'-backup',x.stored,x.id);}catch(e){if(!isQuota275(e))throw e;}
