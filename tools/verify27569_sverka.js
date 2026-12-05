@@ -102,7 +102,7 @@ const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vaul
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes27569.js') && !raw.trim().includes('\n'), '0. fixes27569.js в offline-assets.json (одна строка)');
     const worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), name = (worker.match(/const offlineCache = '([^']+)'/) || [])[1] || '';
-    check(/^life-offline-(30[6-9]|3[1-9]\d)(\.\d+)?$/.test(name) && name !== 'life-offline-306', '0. кэш офлайн-режима поднят (новее life-offline-306)', name);
+    check(/^life-offline-(30[7-9]|3[1-9]\d)(\.\d+)?$/.test(name) && name !== 'life-offline-307', '0. кэш офлайн-режима поднят (новее life-offline-307)', name);
     const src = fs.readFileSync(path.join(ROOT, 'fixes27569.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'storage304-boot.js'), 'utf8');
     check(!/\(\?<[!=]/.test(src), '0. без lookbehind (Safari до 16.4)');
   });

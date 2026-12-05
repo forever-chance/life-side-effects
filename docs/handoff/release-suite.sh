@@ -36,6 +36,9 @@ run verify297_offers node tools/verify297_offers.js
 for b in verify298_childhood verify299_jobs verify300_childhood verify301_parents verify302_hours verify303_parents; do run $b.inf node tools/$b.js; done
 run verify302_hours env INF=off node tools/verify302_hours.js
 run verify303_parents env INF=off node tools/verify303_parents.js
+# 307: лагеря — и с индексом, и INF=off.
+run verify307_camps.inf node tools/verify307_camps.js
+run verify307_camps env INF=off node tools/verify307_camps.js
 # 275.65: противоречивые черты — и с индексом, и INF=off.
 run verify27565_traits.inf node tools/verify27565_traits.js
 run verify27565_traits env INF=off node tools/verify27565_traits.js
@@ -48,6 +51,11 @@ run verify27568_heir.inf node tools/verify27568_heir.js
 # 275.69: сверка №8 — открытие жизни после 304, переезд семьи, прогноз jp/de, уход со страницы (INF=off — в цикле verify27*_* выше).
 run verify27569_sverka.inf node tools/verify27569_sverka.js
 run verify27566_space.inf.off env STORE=off node tools/verify27566_space.js
+# 305: ординатура и стажировка, зарплата вакансий и доска, срочные договоры — тест сам гоняет деньги и прогноз и с
+# индексом, и INF=off (второй проход — без индекса целиком); стенд безработицы 45–54 без браузера.
+run verify305_prof.inf node tools/verify305_prof.js
+run verify305_prof env INF=off node tools/verify305_prof.js
+run jobs305_bench node tools/jobs305_bench.js 1000
 # 275.64: скорость нажатий — сведение отрисовок клика (равенство состояния и экрана, прокрутка).
 run verify27564_speed node tools/verify27564_speed.js
 # 306: журнал развилок — с индексом (с жизнью до 80), INF=off и STORE=off.

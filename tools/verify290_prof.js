@@ -212,7 +212,8 @@ function helpers() {
         out.titles = professions16.map(p => p.title).filter(t => t === 'Оператор кино и телевидения').length;
         out.aliasFound = !!profession16('cameraoperator');
         const seen = new Set();
-        for (const cc of ['ru', 'us', 'de', 'jp', 'br']) { Object.assign(x.view, { country: cc, field: 'arts', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16(); for (const v of x.vacancies) seen.add(v.profession); }
+        /* 305: доска — выборка (board305.k); здесь проверяется весь рынок направления */ const k305 = typeof board305 !== 'undefined' ? board305.k : null; if (k305) board305.k = 1e9;
+        try { for (const cc of ['ru', 'us', 'de', 'jp', 'br']) { Object.assign(x.view, { country: cc, field: 'arts', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16(); for (const v of x.vacancies) seen.add(v.profession); } } finally { if (k305) board305.k = k305; }
         out.vacAlias = seen.has('cameraoperator'); out.vacMain = seen.has('cameraOperator');
         const v0 = x.vacancies[0]; let picks = 0, mains = 0, shrink = 0, titles = 0;
         // orgRoster271 во время замены видит полный список профессий (кэш работодателей не зависит от порядка вызовов)

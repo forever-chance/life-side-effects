@@ -318,7 +318,7 @@ async function page(browser, { seed = 27530, country = 'ru', age = '18', gender 
         out.parentMode = s.housing.mode;
         // Срочный договор кончается в следующем месяце: зарплаты нет, дорога не берётся, в прогнозе — пометка.
         const w = residenceCity();
-        s.job = { title: 'Кассир', salary: c().wage * .6, tenure: 0, professionId: null, format: 'near', workplace: { country: s.country, city: w, area: 'center' }, contract45: { type: 'fixed', started: s.clock.ticks - 11, until: s.clock.ticks + 1 } };
+        s.job = { title: 'Кассир', salary: c().wage * .6, tenure: 0, professionId: null, format: 'near', workplace: { country: s.country, city: w, area: 'center' }, contract45: { type: 'fixed', started: s.clock.ticks - 11, until: s.clock.ticks + 1, d305: s.clock.ticks + 1 /* 305: не продлевают */ } };
         s.workHours = 40;
         out.own = at27514(1, own27514);
         out.ownLine = at27514(1, lines27514).inc.find(l => l.id === 'own')?.v || 0;

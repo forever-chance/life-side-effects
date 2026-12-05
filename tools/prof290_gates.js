@@ -62,7 +62,9 @@ async function born(pg, cc = 'nl', seed = 2900) {
 // Снимок в странице: { countries, professions, heroes: { 'field|level' | 'none' | 'spec:id|level': { all: [...], some: { id: [cc] } } } }.
 function snapshotInPage(withSpecs, withV295) {
   if (withSpecs && typeof withSpecs === 'object') { withV295 = withSpecs.withV295; withSpecs = withSpecs.withSpecs; }
-  const keep = { country: s.country, citizenship: s.citizenship, citizenships: s.citizenships, age: s.age, skill: s.skill };
+  const keep = { country: s.country, citizenship: s.citizenship, citizenships: s.citizenships, age: s.age, skill: s.skill, prof305: s.prof305 };
+  /* 305: стенд сравнивает ворота дипломов; стаж в профессии (только в жизнях, начатых с 305) — не про диплом */
+  delete s.prof305;
   const x = path16(), keepX = { diplomas: x.diplomas, licenses: x.licenses, languages: x.languages, skills: x.experience.skills, from: x.licenseFrom2756 };
   const ccs = Object.keys(countries), profs = professions16.map(p => p.id), fields = Object.keys(fields16);
   const levels = ['certificate', 'vocational', 'bachelor', 'master', 'phd'];
@@ -109,7 +111,7 @@ function snapshotInPage(withSpecs, withV295) {
       out.heroes[key] = { all, some };
     }
   } finally {
-    delete x.courses295; Object.assign(s, keep); x.diplomas = keepX.diplomas; x.licenses = keepX.licenses; x.languages = keepX.languages; x.experience.skills = keepX.skills; x.licenseFrom2756 = keepX.from;
+    delete x.courses295; Object.assign(s, keep); if (keep.prof305 === undefined) delete s.prof305; x.diplomas = keepX.diplomas; x.licenses = keepX.licenses; x.languages = keepX.languages; x.experience.skills = keepX.skills; x.licenseFrom2756 = keepX.from;
   }
   return out;
 }

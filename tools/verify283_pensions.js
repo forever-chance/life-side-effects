@@ -402,7 +402,7 @@ function helpers() {
         out.needy = { F: F1.map(f => f.cash), fact: f1, assist: a1, notes: F1.map(f => f.notes.join(',')) };
         // Прогноз = факт: срочный договор кончается внутри прогноза — пособие с месяца конца, запись в тот же месяц, месяц — стаж.
         __adult({ age: 40, salary: 1.2, cashK: 3 }); __month(); const T = s.clock.ticks;
-        s.job.contract45 = { type: 'fixed', until: T + 3, started: T - 30 };
+        s.job.contract45 = { type: 'fixed', until: T + 3, started: T - 30, d305: T + 3 /* 305: работодатель не продлевает (иначе решает сам) */ };
         const F2 = forecast27514(6), f2 = [], u2 = [], m2 = [];
         let logTick = null; for (let k = 0; k < 6; k++) { __month(); f2.push(s.cash); u2.push([s.clock.ticks, Math.round(ben283().ub), !!s.job]); m2.push(s.pension283.rec.de?.m); if (logTick == null && s.log.some(x => x.title === 'Пособие по безработице')) logTick = s.clock.ticks; }
         const e = s.log.find(x => x.title === 'Пособие по безработице');
