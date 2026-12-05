@@ -102,10 +102,15 @@ run verify27573_money.inf node tools/verify27573_money.js
 # 273.8: питомцы — окна-карточки и правила семьи — и с индексом, и INF=off.
 run verify2738_pets.inf node tools/verify2738_pets.js
 run verify2738_pets env INF=off node tools/verify2738_pets.js
+# 273.9: окна привычек карточками, зарисовки «Между делами», лечение не дольше болезни, подробности каталога — с индексом и INF=off.
+run verify2739_windows.inf node tools/verify2739_windows.js
+run verify2739_windows env INF=off node tools/verify2739_windows.js
 # 275.74: импорт «Что в файле», ранние копии, проверяемая копия, жизни вне списка — база с индексом и прежнее хранилище
 # (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
 run verify27574_saves.inf node tools/verify27574_saves.js
 run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
+# 273.10: окна близких, детей и быта — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27310_windows.inf node tools/verify27310_windows.js
 # 258.1: ранняя смерть — внешняя составляющая риска, дети с 1 года, причина, продолжение за ребёнка — с индексом и INF=off.
 run verify2581_death.inf node tools/verify2581_death.js
 run verify2581_death env INF=off node tools/verify2581_death.js
