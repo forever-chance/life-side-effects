@@ -105,7 +105,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
       check(BASE || d > order.indexOf('fixes2737.js') && d > order.indexOf('fixes27577.js') && d > order.indexOf('fixes27576.js') && d > order.indexOf('mortality2581.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes275(79|[89]\d)(-data)?\.js$|^fixes27[3-9]\d{0,2}(-data)?\.js$|^fixes2943(-data)?\.js$/.test(f))) && order.indexOf('storage304.js') > k, '0. fixes27578-data.js и fixes27578.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27578.js') && off.includes('fixes27578-data.js') && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка без перевода, по алфавиту');
-      check(BASE || /life-offline-(317\.(3[6-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.36 или новее)');
+      check(BASE || /life-offline-(317\.(3[7-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.37 или новее)');
       check(BASE || /'fixes27578-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes27578-data.js — в LIVE_DATA text_audit');
       check(BASE || /Переезд вдвоём/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. запись «Переезд вдвоём» — строкой в director277-data.js');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27578.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -164,7 +164,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
     // ---------- 2. «Помогать самому» ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'es' });
-      const r = await ev(pg, () => {
+      const r = await ev(pg, async () => {
         const out = {};
         __adult({ age: 45 });
         let M = s.people.find(p => p.alive && p.role === 'Мать') || __person('Мать', 70, 72, 'f');
@@ -175,9 +175,11 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
         const toastText = () => document.querySelector('.toast')?.textContent || '';
         s.cash = 0; document.querySelector('.toast')?.remove();
         btn(() => { out.payOk = setElderCare58(M.id, 'servicePlayer'); });
+        await new Promise(res => setTimeout(res, 30));
         out.payToast = toastText();
         s.cash = c().cost * 3; const city = M.city18; M.city18 = cities[s.country].find(x => x !== residenceCity()); document.querySelector('.toast')?.remove();
         btn(() => { out.farOk = setElderCare58(M.id, 'self'); });
+        await new Promise(res => setTimeout(res, 30));
         out.farToast = toastText(); M.city18 = city;
         __close();
         out.free = week276().free;
@@ -231,7 +233,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
         const logs = s.log.slice(0, Math.max(0, s.log.indexOf(L0)));
         out.logs = logs.map(e => e.title + ' — ' + e.text);
         out.city = residenceCity(); out.to = to;
-        out.P = { city: P.city18, cohabit: !!P.cohabit, role: P.role, job: !!P.bio27?.job };
+        out.P = { city: P.city18, cohabit: !!P.cohabit, role: P.role, job: !!P.bio27?.job, at: P.job27578?.at ?? null, now: s.clock.ticks };
         out.kid = { city: k.city18, grades: k.school.grades };
         out.bad = __bad();
         return out;
@@ -244,7 +246,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
         check(BASE || r.pure && r.rand === 0, '3. окно переезда ничего не пишет и случайных чисел не тратит', { rand: r.rand, diff: r.diff });
         check(r.queued && r.moved && r.city === r.to, '3. переезд состоялся', r);
         check(r.plan && r.plan.plan === 'go', '3. выбор партнёра — в задаче переезда', r.plan);
-        check(r.P.city === r.to && r.P.cohabit && !r.P.job && r.logs.some(l => /^Переезд вдвоём · /.test(l)), '3. партнёр едет с вами: живёте вместе, прежняя работа осталась там, запись', { P: r.P, logs: r.logs });
+        check(r.P.city === r.to && r.P.cohabit && r.logs.some(l => /^Переезд вдвоём · /.test(l)) && (r.P.job ? r.logs.some(l => /сохраняет/.test(l)) : r.P.at > r.P.now && r.P.at <= r.P.now + 3 && r.logs.some(l => /найдёт примерно через/.test(l))), '3. партнёр едет с вами: живёте вместе, работу сохранил или найдёт по профессии через 1–3 мес., прежняя работа осталась там, запись', { P: r.P, logs: r.logs });
         check(r.kid.city === r.to, '3. ребёнок переехал с вами (familyWithMove270)', r.kid);
         check(r.kid.grades < 70 && r.logs.some(l => /новой школ|скучает|освоил|привыкает|обижен/.test(l)), '3. новая школа: оценки ниже, реакция — в записи', { kid: r.kid, logs: r.logs });
       } else {
@@ -254,6 +256,67 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
       }
       check(!r.bad?.length, '3' + mode + '. без NaN', r.bad);
       check(errors.length === 0, '3' + mode + '. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+
+    // ---------- 5. Помощь больше не нужна: договорённость снимается, прогноз = факт ----------
+    for (const mode of ['servicePlayer', 'self']) {
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, (mode) => {
+        const out = {};
+        __adult({ age: 34 }); s.cash = c().cost * 20;
+        let M = s.people.find(p => p.alive && p.role === 'Мать') || __person('Мать', 70, 60, 'f');
+        M.alive = true; M.country = s.country; M.city18 = residenceCity(); M.age = 60; if (M.inner) M.inner.trust = 80; if (M.bio27) M.bio27.health = 90;
+        M.parentHealth143 = { kind: 'injury', name: 'Серьёзное падение', status: 'active', due: s.clock.ticks + 2 };
+        __close();
+        out.ok = forceRun276(() => setElderCare58(M.id, mode)); __close();
+        const charges = [], pe = payExpense23;
+        payExpense23 = function (amt, purpose, key, ...rest) { const ok = pe.call(this, amt, purpose, key, ...rest); if (/пожилому/.test(purpose)) charges.push({ t: s.clock.ticks, amt, ok }); return ok; };
+        out.rows = [];
+        for (let i = 0; i < 4; i++) {
+          const L = at27514(1, lines27514), line = L.out.find(l => l.id === 'elder')?.v || 0;
+          __month();
+          const paid = charges.filter(c => c.t === s.clock.ticks && c.ok).reduce((n, c) => n + c.amt, 0);
+          out.rows.push({ line: Math.round(line), paid: Math.round(paid), need: M.aging58.need, care: M.aging58.care ? M.aging58.care.mode : null, selfH: elderSelfHours58() });
+        }
+        out.logs = s.log.slice(0, 12).map(e => e.title);
+        return out;
+      }, mode);
+      if (r.error) check(false, '5' + mode + '. сценарий', r.error);
+      else {
+        const last = r.rows.at(-1);
+        check(r.ok && last.need === 0 && last.care === null && last.selfH === 0 && r.rows.slice(2).every(x => x.paid === 0), '5. ' + mode + ': травма прошла — договорённость снята, часов и списаний нет', r.rows);
+        check(r.rows.every(x => x.line === x.paid), '5. ' + mode + ': строка «Уход за родными» = списание месяца (и в месяц конца травмы)', r.rows);
+        check(r.logs.some(l => /^Помощь больше не нужна · /.test(l)), '5. ' + mode + ': запись «Помощь больше не нужна»', r.logs);
+      }
+      check(errors.length === 0, '5' + mode + '. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 6. «Вернуться к родителям» и старая задача переезда — партнёра не решаем за игрока ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 34 }); s.cash = c().cost * 20;
+        const here = residenceCity(), other = cities[s.country].find(x => x !== here);
+        let M = s.people.find(p => p.alive && p.role === 'Мать') || __person('Мать', 80, 62, 'f');
+        M.alive = true; M.country = s.country; M.city18 = other; if (M.inner) M.inner.trust = 85; M.age = 62;
+        const P = __person('Партнер', 20, 34, 'm');
+        P.cohabit = true; P.country = s.country; P.city18 = here; P.married = false; if (P.inner) { P.inner.trust = 30; P.inner.strain = 70; }
+        s.housing.occupant = P.id; __close();
+        out.k = ans27578(P, { country: s.country, city: other }).k;
+        returnParentsMenu();
+        const L0 = s.log[0];
+        __click(new RegExp('^' + M.name)); __close();
+        out.logs = s.log.slice(0, Math.max(0, s.log.indexOf(L0))).map(e => e.title + ' — ' + e.text);
+        out.P = { role: P.role, city: P.city18 };
+        return out;
+      });
+      if (r.error) check(false, '6. сценарий', r.error);
+      else check(r.P.role === 'Партнер' && r.logs.some(l => /^Живёте раздельно — Прощание/.test(l)) && !r.logs.some(l => /^(Переезд вдвоём|Расставание перед переездом)/.test(l)), '6. «Вернуться к родителям»: партнёр не едет и не расстаётся (ответ «' + r.k + '») — только прощание', r);
+      check(errors.length === 0, '6. без ошибок страницы', errors);
       await ctx.close();
     }
 
