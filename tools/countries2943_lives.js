@@ -74,7 +74,7 @@ async function life(browser, i, off) {
       const debt = (s.debts || []).reduce((n, d) => n + (Number.isFinite(d.balance) ? d.balance : Number.isFinite(d.amount) ? d.amount : 0), 0);
       let ret = 0; try { ret = typeof retired283 === 'function' && retired283() ? (typeof ownBenefit283 === 'function' ? ownBenefit283() : 0) : 0; } catch (e) {}
       return { age: s.age, year: s.year, cc: s.country, job: !!s.job, sal: s.job ? s.job.salary / cost : 0, cash: s.cash / cost, debt: debt / cost,
-        mode: s.housing?.mode || '', ret: ret * 12 / cost, bad };
+        mode: s.housing?.mode || '', ret: ret * 12 / cost, study: !!path16().study, apps: (path16().jobApplications || []).map(a => a.status).join(','), bad };
     });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }
