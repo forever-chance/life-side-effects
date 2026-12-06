@@ -450,7 +450,7 @@ fertilityMenu=function(method,...rest){
  const tmp=function(title,text,opts,...more){
   show=old;
   if(title==='Попытка зачатия'||title==='Цикл ЭКО')try{
-   const pr=Math.round(conceptionChance(method,p)*100),cost=c().cost*(natural?0:.12);
+   const pr=Math.round(conceptionChance(method,p)*100),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */;
    text=natural?'Шанс, что получится в этом месяце, — '+pr+'%. Чем старше та, кто вынашивает, тем он ниже; здоровье тоже важно.':
     'Один цикл — три месяца и '+money(cost)+', шанс — '+pr+'%. Если не получится, деньги не вернутся, но новый цикл можно начать сразу.';
    if(p&&!(p.childrenWish==='yes'))text+=' '+p.name+' пока не '+she27519(p,'готова','готов')+' к ребёнку.';

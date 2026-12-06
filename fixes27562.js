@@ -231,7 +231,7 @@ function eggOption27562(her){
 }
 function edit27562(method,text,opts){
  const natural=method==='natural',p=currentPartner()||null,her=her27562();
- const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12),why=ownWhy27562(method),old=her&&her.age>=50;
+ const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,why=ownWhy27562(method),old=her&&her.age>=50;
  const label=natural?'Попробовать в этом месяце':'Оплатить цикл ЭКО';
  const i=opts.findIndex(o=>o&&o.label===label);
  if(i>=0){
