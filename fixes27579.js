@@ -47,8 +47,9 @@ function kids27579(P){
  try{return typeof kidsOf27547==='function'?kidsOf27547(P):[];}catch(e){return [];}
 }
 // Что сделает конец пары — только чтение (окно и запись говорят ровно это).
-function plan27579(P){
- const h=s.housing||{},mine=h.occupant===P.id,host=mine&&h.mode==='host';
+// occ0 — жилец до вызова: respondInitiative68 сам снимает occupant раньше наблюдателя (вы жили у партнёра — mode 'host').
+function plan27579(P,occ0){
+ const h=s.housing||{},mine=h.occupant===P.id||(!h.occupant&&occ0===P.id&&h.mode==='host'),host=mine&&h.mode==='host';
  let share=false;try{const cur=currentPartner();share=!!(cur&&cur.id===P.id&&typeof householdDeal54==='function'&&householdDeal54());}catch(e){}
  const city=typeof residenceCity==='function'?residenceCity():null;
  const kids=kids27579(P).filter(c=>(c.age??0)<18&&c.country===s.country&&(!c.city18||c.city18===city));
@@ -56,10 +57,10 @@ function plan27579(P){
  return {wed:!!P.married,host,out:mine&&!host,share,kids,leave};
 }
 // Единый конец пары. Возвращает то, что изменилось (для записи), или null, если менять было нечего.
-function endPair27579(P,how){
+function endPair27579(P,how,occ0){
  if(!P||!s)return null;
- const pl=plan27579(P),h=s.housing,ag=s.family54?.agreements;
- const clean=P.role==='Бывший партнер'&&!P.married&&!P.cohabit&&h?.occupant!==P.id&&!(ag&&ag[P.id]);
+ const pl=plan27579(P,occ0),h=s.housing,ag=s.family54?.agreements;
+ const clean=P.role==='Бывший партнер'&&!P.married&&!P.cohabit&&h?.occupant!==P.id&&!pl.host&&!(ag&&ag[P.id]);
  if(clean&&P.pair27579&&P.pair27579.t===t27579())return null;
  P.role='Бывший партнер';
  if(P.married){
@@ -67,7 +68,7 @@ function endPair27579(P,how){
   try{if(typeof reviewFamilyPermit174==='function')reviewFamilyPermit174(P);}catch(e){console.error(e);}
  }
  if(P.cohabit)P.cohabit=false;
- if(h&&h.occupant===P.id){h.occupant=null;if(h.mode==='host')h.mode='rent';}
+ if(h&&(h.occupant===P.id||pl.host)){h.occupant=null;if(h.mode==='host')h.mode='rent';}
  if(ag&&ag[P.id])delete ag[P.id];
  const prev=P.pair27579;
  P.pair27579={t:t27579(),how:how||'life',wed:pl.wed?1:0,home:pl.host?'host':pl.out?'out':''};
@@ -82,14 +83,18 @@ function tail27579(P,pl){
  return out.join(' ');
 }
 // Наблюдатель: партнёр до вызова, «Бывший» после — довести конец пары до конца и дописать к записи итог.
-function after27579(id,how,top){
+function after27579(id,how,top,occ0,wed0){
  if(!id||!s||!Array.isArray(s.people))return;
  const P=s.people.find(p=>p&&p.id===id);
  if(!P||P.alive===false||P.role!=='Бывший партнер')return;
  let cur=null;try{cur=currentPartner();}catch(e){}
  if(cur&&cur.id===id)return;
- const pl=endPair27579(P,how);
+ const pl=endPair27579(P,how,occ0);
+ // Брак кончился самим путём (развод по инициативе): разрешение на жительство по браку — как у «Развестись».
+ if(wed0&&!P.married&&!pl?.wed)try{if(typeof reviewFamilyPermit174==='function')reviewFamilyPermit174(P);}catch(e){console.error(e);}
  if(!pl)return;
+ // Брак расторгнут без окна (ушёл сам, «Маршруты разошлись») — «Фамилия после развода» в очередь, как у инициативы (names271).
+ if(pl.wed&&how!=='player'&&typeof queueOnce==='function'&&typeof pendingLabels24==='object'&&pendingLabels24.divorceName271)try{queueOnce({type:'divorceName271',id:P.id});}catch(e){console.error(e);}
  const tail=tail27579(P,pl);
  for(const e of s.log||[]){
   if(e===top)break;
@@ -101,10 +106,10 @@ function after27579(id,how,top){
  }
 }
 function watch27579(how,fn,self,args){
- let id=null,top=null;
- try{if(s&&Array.isArray(s.people)){id=currentPartner()?.id||null;top=s.log?.[0]||null;}}catch(e){}
+ let id=null,top=null,occ0=null,wed0=false;const S=typeof s!=='undefined'?s:null;
+ try{if(s&&Array.isArray(s.people)){const P=currentPartner();id=P?.id||null;wed0=!!P?.married;top=s.log?.[0]||null;occ0=s.housing?.occupant??null;}}catch(e){}
  const out=fn.apply(self,args);
- if(id)try{after27579(id,how,top);}catch(e){console.error(e);}
+ if(id&&s===S)try{after27579(id,how,top,occ0,wed0);}catch(e){console.error(e);}
  return out;
 }
 for(const [k,how] of [['annualLife','partner'],['respondInitiative68','initiative'],['choose','window']]){
@@ -156,6 +161,18 @@ function selfEnd27579(id,fr){
  if(s.log?.[0])s.log[0].t27579=1;
  if(pl&&pl.wed&&typeof divorceName256==='function')divorceName256(P,()=>{});
 }
+// «Договориться о доме · Кличка» (275.75) у супруга возвращала в marriageDialog («Развестись» оставляет пару) — теперь
+// назад сюда же, в «Закончить отношения?».
+function petOpts27579(P){
+ const base=typeof petSeparationOptions183==='function'?petSeparationOptions183(P):[];
+ if(typeof sepMenu75!=='function')return base;
+ return base.map(o=>{
+  const name=String(o?.label||'').replace(/^Договориться о доме · /,'');
+  if(name===String(o?.label||''))return o;
+  const pet=(s.pets||[]).find(x=>x.alive&&x.name===name);if(!pet)return o;
+  return {...o,fn:()=>sepMenu75(P.id,pet.id,()=>{const Q=s.people.find(x=>x.id===P.id);if(Q&&currentPartner()?.id===Q.id)breakupMenu27579(Q);})};
+ });
+}
 function breakupMenu27579(P){
  const pl=plan27579(P),L=[T27579.keep];
  if(pl.wed)L.push(T27579.wed);
@@ -166,7 +183,7 @@ function breakupMenu27579(P){
  const pct=pct27579(frChance27579(P,'player')),id=P.id;
  show(T27579.title,L.map(x=>fill27579(x,P)).join(' '),[
   {label:T27579.btnStay,fn:()=>{}},
-  ...(typeof petSeparationOptions183==='function'?petSeparationOptions183(P):[]),
+  ...petOpts27579(P),
   {label:T27579.btnGo,hint:T27579.hintGo,fn:()=>act(()=>selfEnd27579(id,false))},
   {label:T27579.btnFr,hint:fill27579(T27579.hintFr,P,pct),fn:()=>act(()=>selfEnd27579(id,true))}
  ]);
@@ -257,22 +274,31 @@ if(B27579.familyRelationGroups166)familyRelationGroups166=function(...a){
 // ---------- Старые сохранения: полуразорванные пары ----------
 // Только существующие поля (правило 275.70: шаг открытия не добавляет людям полей); развод (divorced) у тех,
 // кто был в браке, ставит первый месяц по списку s.fix27579.wed.
+// Один раз на жизнь (s.fix27579.rep): потом бывшего можно законно позвать жить к себе («Пригласить к себе») или пожить у
+// него (временное проживание 42) — это не «полуразорванная пара». Завершённую жизнь не трогаем: месяца, который поставит
+// развод, у неё не будет (финал 309 и продолжение 274 читают married/divorced).
 function repair27579(){
- if(typeof s==='undefined'||!s||!Array.isArray(s.people))return;
+ if(typeof s==='undefined'||!s||!Array.isArray(s.people)||s.dead||s.fix27579?.rep)return;
  let cur=null;try{cur=currentPartner();}catch(e){}
- const h=s.housing,ag=s.family54?.agreements,wed=[];
+ const h=s.housing,ag=s.family54?.agreements,wed=[],q=s.housing42?.temporary;
  for(const P of s.people){
   if(!P||P.role!=='Бывший партнер'||P===cur)continue;
+  const pair=!!(P.married||P.cohabit||(ag&&ag[P.id]));
+  const stay=!!(q&&['active','notice'].includes(q.status)&&q.personId===P.id);
   if(P.married){P.married=false;if(!P.divorced)wed.push(P.id);}
   if(P.cohabit)P.cohabit=false;
-  if(h&&h.occupant===P.id){h.occupant=null;if(h.mode==='host')h.mode='rent';}
+  if(pair&&!stay&&h&&h.occupant===P.id){h.occupant=null;if(h.mode==='host')h.mode='rent';}
   if(ag&&ag[P.id])delete ag[P.id];
  }
- if(wed.length){s.fix27579??={};s.fix27579.wed=[...new Set([...(s.fix27579.wed||[]),...wed])];}
+ // Журнал 306: починенный брак — не новая развилка «развод» с тиком открытия.
+ const sw=s.forks306?.snap?.wed;
+ if(wed.length&&Array.isArray(sw))s.forks306.snap.wed=sw.filter(id=>!wed.includes(id));
+ s.fix27579??={};s.fix27579.rep=1;
+ if(wed.length)s.fix27579.wed=[...new Set([...(s.fix27579.wed||[]),...wed])];
 }
 function wedMonth27579(){
  const w=s?.fix27579?.wed;if(!Array.isArray(w)||!w.length)return;
- for(const id of w){const P=s.people.find(p=>p.id===id);if(P&&P.role==='Бывший партнер'&&!P.married)P.divorced=true;}
+ for(const id of w){const P=s.people.find(p=>p.id===id);if(P&&P.role==='Бывший партнер'&&!P.married){P.divorced=true;try{if(typeof reviewFamilyPermit174==='function')reviewFamilyPermit174(P);}catch(e){console.error(e);}}}
  s.fix27579.wed=[];
 }
 if(B27579.advanceMonth){const am=advanceMonth;advanceMonth=function(...a){try{wedMonth27579();}catch(e){console.error(e);}return am.apply(this,a);};}

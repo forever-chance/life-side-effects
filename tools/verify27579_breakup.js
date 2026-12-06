@@ -170,14 +170,45 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       let card = null; try { card = personBuild2731(L, {}); } catch (e) { out.err5 = String(e); }
       out.rows5 = (card?.rows || []).map(r => r.label + ': ' + r.value);
       out.kid5 = k.name;
+      // 7. Вы живёте у супруга, принимаете его инициативу развестись: occupant снимает сам respondInitiative68.
+      const H = mk(60); H.married = true; H.cohabit = true; s.housing.mode = 'host'; s.housing.occupant = H.id;
+      let perm = 0; const rp = window.reviewFamilyPermit174; window.reviewFamilyPermit174 = function (...x) { if (x[0] === H) perm++; return rp ? rp.apply(this, x) : undefined; };
+      const z68 = initiatives68(); z68.offers = z68.offers.filter(q => q.status !== 'offered');
+      z68.offers.push({ id: 'i27579', person: H.id, kind: 'divorce', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 });
+      try { out.ok7 = respondInitiative68('i27579', true); } catch (e) { out.err7 = String(e); }
+      window.reviewFamilyPermit174 = rp;
+      out.p7 = { role: H.role, mode: s.housing.mode, occ: s.housing.occupant, perm, rec: (s.log.find(e => e.title === 'Брак завершён') || {}).text || null };
+      s.pending = []; __close();
+      // 8. «Договориться о доме · Кличка» у супруга возвращает в «Закончить отношения?», а не в «Развод».
+      const W = mk(60); W.married = true; W.cohabit = true; s.housing.mode = 'rent'; s.housing.occupant = W.id;
+      s.pets = s.pets || []; s.pets.push({ id: 'pet27579', name: 'Рекс27579', alive: true, kind: 'dog' });
+      const ps = window.petSeparationOptions183; window.petSeparationOptions183 = () => [{ label: 'Договориться о доме · Рекс27579', fn: () => {} }];
+      breakup(W.id); out.c8a = __click(/^Договориться о доме · Рекс27579/);
+      const back = typeof T75 === 'function' ? T75().petSepBack : null;
+      out.c8b = back ? __click(new RegExp('^' + back.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$')) : false;
+      out.m8 = __modal().slice(0, 200); out.p8 = { role: W.role, married: !!W.married };
+      window.petSeparationOptions183 = ps; s.pets = s.pets.filter(x => x.id !== 'pet27579'); __close();
+      s.energy = 9; breakup(W.id); __click(/^Расстаться$/); __close();
+      // 9. Завершённая жизнь не чинится; повторное открытие и законный жилец-бывший не трогаются.
+      const D = mk(50); D.role = 'Бывший партнер'; D.married = true;
+      s.dead = true; if (s.fix27579) delete s.fix27579.rep; try { repair27579(); } catch (e) {} s.dead = false;
+      out.p9a = !!D.married; D.married = false;
+      const E2 = mk(50); E2.role = 'Бывший партнер'; s.housing.mode = 'rent'; s.housing.occupant = E2.id;
+      try { repair27579(); } catch (e) {}
+      out.p9b = s.housing.occupant === E2.id; s.housing.occupant = null;
       // 6. Старое сохранение: полуразорванная пара.
+      if (s.fix27579) delete s.fix27579.rep;
       const O = mk(50); O.role = 'Бывший партнер'; O.married = true; O.cohabit = true; s.housing.mode = 'rent'; s.housing.occupant = O.id;
       const keys = Object.keys(O).join(',');
+      if (s.forks306?.snap) { s.forks306.snap.wed = [...(s.forks306.snap.wed || []), O.id]; }
+      out.snap6 = !!s.forks306?.snap;
       out.step6 = typeof open27569 !== 'undefined' && open27569.some(x => x[0] === 'fixes27579.js');
       try { if (typeof repair27579 === 'function') repair27579(); else lifeOpened27569(); } catch (e) { out.err6 = String(e); }
       out.p6 = { married: !!O.married, cohabit: !!O.cohabit, occ: s.housing.occupant, same: Object.keys(O).join(',') === keys, wed: (s.fix27579?.wed || []).includes(O.id) };
       __month();
       out.p6b = { divorced: !!O.divorced, wed: (s.fix27579?.wed || []).length };
+      out.fork6 = (s.forks306?.list || []).filter(f => f.kind === 'divorce' && (f.who || []).includes(O.id)).length;
+      out.fx6 = JSON.stringify(s.fix27579); out.rep6 = (() => { const O2 = mk(50); O2.role = 'Бывший партнер'; O2.married = true; if (typeof repair27579 === 'function') repair27579(); else lifeOpened27569(); const m = !!O2.married; O2.married = false; return m; })();
       out.bad = __bad();
       return out;
     });
@@ -198,6 +229,12 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       check(r.rows5.some(x => x.startsWith('Общие дети: ') && x.includes(r.kid5)), '5. карточка бывшего: «Общие дети»', { rows: r.rows5, e: r.err5 });
       check(!r.p6.married && !r.p6.cohabit && r.p6.occ == null && r.p6.same && r.p6.wed && r.step6, '6. старое сохранение: пара закрыта при открытии, полей у человека не прибавилось', { p: r.p6, e: r.err6, step: r.step6 });
       check(r.p6b.divorced && r.p6b.wed === 0, '6. развод отмечен первым месяцем', r.p6b);
+      check(r.ok7 && r.p7.role === 'Бывший партнер' && r.p7.mode === 'rent' && r.p7.occ == null && /Вы съезжаете/.test(r.p7.rec || '') && r.p7.perm > 0, '7. жили у супруга, приняли его инициативу развестись — съезжаете на съёмное, итог в записи, разрешение по браку пересмотрено', { p: r.p7, e: r.err7 });
+      check(r.c8a && r.c8b && /Закончить отношения\?/.test(r.m8) && r.p8.role === 'Партнер' && r.p8.married, '8. «Договориться о доме · Кличка» у супруга — назад в «Закончить отношения?», пара не теряется', { m: r.m8, p: r.p8, a: r.c8a, b: r.c8b });
+      check(r.p9a, '9. завершённая жизнь при открытии не чинится (брак не теряется в финале и продолжении)');
+      check(r.p9b, '9. бывший, которого позвали жить к себе, при открытии не выселяется');
+      check(r.snap6 ? r.fork6 === 0 : true, '6. журнал 306: починенный брак — без ложной развилки «развод»', { snap: r.snap6, n: r.fork6 });
+      check(r.rep6, '6. починка — один раз на жизнь (второй раз брак не трогается)', [r.rep6, r.fx6]);
       check(!r.bad.length, 'NaN и бесконечности в сохранении — нет', r.bad);
     }
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
