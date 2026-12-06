@@ -229,7 +229,10 @@ async function page(browser, seed = 2757) {
         setElderCare58(F.gran.id, 'servicePlayer'); out.hours.servicePlayer = [a.care?.mode, week()];
         setElderCare58(F.gran.id, 'none');
         let ok = false;
-        for (let i = 0; i < 12 && !ok; i++) { generations58().retry = {}; ok = setElderCare58(F.gran.id, 'relative', elderHelpers58(F.gran)[0]?.id); }
+        /* 275.75: согласие — по зерну (h2752 и месяц): повтор в тот же месяц даёт тот же ответ — пробуем в разные месяцы */
+        const t0 = s.clock.ticks;
+        for (let i = 0; i < 12 && !ok; i++) { generations58().retry = {}; s.clock.ticks = t0 + i; ok = setElderCare58(F.gran.id, 'relative', elderHelpers58(F.gran)[0]?.id); }
+        s.clock.ticks = t0;
         out.hours.relative = [ok, a.care?.mode, week()];
         setElderCare58(F.gran.id, 'none');
         if ($('#modal').open) closeModal();

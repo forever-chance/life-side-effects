@@ -323,6 +323,8 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
       for (let i = 0; i < 14; i++) {
         s.pending = []; if ($('#modal').open) closeModal(); s.pending = [];
         advanceMonth();
+        /* 275.75: окно в месяц дня рождения откладывает год (yearDue) — тест закрывает окна, год идёт как после ответа */
+        if (s.clock.yearDue && !s.dead) { s.pending = []; if ($('#modal').open) closeModal(); try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } }
         for (const e of s.log.slice(0, 8)) seen.add(e.tag);
       }
       s.pending = []; if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; render();

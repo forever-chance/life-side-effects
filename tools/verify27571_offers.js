@@ -193,8 +193,10 @@ async function helpers(pg) {
   // 7. Пункты без прежнего пункта: передержка, вязка, гражданство; кнопка открывает прежнее окно.
   const h = await pg.evaluate(() => {
     const out = {};
-    const friend = s.people.find(p => p.alive && p.age >= 18) || (() => { const p = person('Друг', 30, 'f', s.country); s.people.push(p); return p; })();
+    /* 275.75: просит тот, кто живёт отдельно и держит своего питомца */
+    const friend = (() => { const p = person('Друг', 30, 'f', s.country); s.people.push(p); return p; })();
     friend.country = s.country; friend.city18 = residenceCity(); friend.privateCash = 1e7;
+    estates58().pets.push({ id: 'rec27571', owner: friend.id, status: 'owned', pet: { id: 'npc27571', kind: 'cat', name: 'Мурка', sex38: 'f', alive: true, months: 30, life: 200, notes: [], bond: 40, withYou: 0, lastCare: -1 } });
     const q = makeSittingOffer38(friend, 'cat', 2);
     out.sit = __items().filter(x => x.startsWith('sitting27571:'));
     const it = decisionItems24().find(i => i.ref.kind === 'sitting27571');

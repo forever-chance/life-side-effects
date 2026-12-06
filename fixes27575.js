@@ -380,7 +380,8 @@ function dedupe27575(){
 }
 sv27575.dedupe=dedupe27575;
 try{
- if(typeof open27569!=='undefined'&&Array.isArray(open27569))open27569.unshift(['fixes27575.js',()=>{dedupe27575();bridgeAll75();}]);
+ /* на месте файла в списке (перед bootstrap61.js): прежним путём ('ls') этот код идёт в конце файла — тот же порядок */
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');open27569.splice(i<0?open27569.length:i,0,['fixes27575.js',()=>{dedupe27575();bridgeAll75();}]);}
 }catch(e){console.error(e);}
 if(B27575.rememberVisual49)rememberVisual49=function(p,asset,...rest){
  try{
@@ -398,7 +399,7 @@ let teachN75=0;
 if(B27575.teacherVacancy26)teacherVacancy26=function(v,...rest){
  if(!v||v.profession!=='teacher'||v.subject26||typeof teachingSubjects26==='undefined')return B27575.teacherVacancy26.call(this,v,...rest);
  const ids=Object.keys(teachingSubjects26);
- const subj=ids[Math.floor(h75('teach|'+v.id+'|'+(teachN75++))*ids.length)%ids.length];
+ const subj=ids[Math.floor(h75('teach|'+String(v.id).replace(/-fte[\d.]+$/,'')+'|'+(teachN75++))*ids.length)%ids.length];
  v.subject26=subj;v.title=teachingSubjects26[subj].title;
  return v;
 };
@@ -412,9 +413,13 @@ if(B27575.makeVacancies16)makeVacancies16=function(...args){
   if(list.length&&own.length&&!list.some(v=>own.includes(v.subject26))){
    const q=Math.floor((s.clock?.ticks??0)/3);
    if(h75('teachOwn|'+q+'|'+(s.country||''))<(C75().teachOwn??.6)){
-    const v=list[Math.floor(h75('teachPick|'+q)*list.length)%list.length],subj=own[Math.floor(h75('teachSubj|'+q)*own.length)%own.length];
-    const oldT=teachingSubjects26[v.subject26].title,newT=teachingSubjects26[subj].title;
-    v.subject26=subj;v.title=String(v.title||oldT).includes(oldT)?String(v.title).replace(oldT,newT):newT;
+    // Вакансия и её варианты ставки (employment28: id + «-fte…») — один пост, предмет у них общий.
+    const base=x=>String(x.id).replace(/-fte[\d.]+$/,''),bases=[...new Set(list.map(base))];
+    const pickB=bases[Math.floor(h75('teachPick|'+q)*bases.length)%bases.length],subj=own[Math.floor(h75('teachSubj|'+q)*own.length)%own.length];
+    for(const v of list.filter(x=>base(x)===pickB)){
+     const oldT=teachingSubjects26[v.subject26].title,newT=teachingSubjects26[subj].title;
+     v.subject26=subj;v.title=String(v.title||oldT).includes(oldT)?String(v.title).replace(oldT,newT):newT;
+    }
    }
   }
  }catch(e){console.error(e);}
@@ -553,7 +558,9 @@ if(B27575.finalizePlayerEstate58)finalizePlayerEstate58=function(...args){
  const out=B27575.finalizePlayerEstate58.apply(this,args);
  try{
   const T=T75();
-  if(estates58().finalized&&s.ending!==before)s.ending=(before||'Жизнь завершилась.')+(none?T.estateNone.replace(/^Жизнь завершилась\./,''):T.estateOk)+(pets?T.estatePets:'')+T.estateEnd;
+  // Остальные строки (продажа дела 275.12 и др.) — как были; меняется только фраза о распределении.
+  const old=' Имущество распределено между живыми наследниками, для питомцев организован уход.';
+  if(estates58().finalized&&typeof s.ending==='string'&&s.ending.includes(old))s.ending=s.ending.replace(old,(none?T.estateNone.replace(/^Жизнь завершилась\./,''):T.estateOk)+(pets?T.estatePets:''));
  }catch(e){console.error(e);}
  return out;
 };
@@ -602,11 +609,11 @@ if(B27575.log)log=function(title,text,tag='',major=false,...rest){
   if(typeof recordClass277==='function'&&typeof titleKey277==='function'&&!window.__bypass277){
    const cls=recordClass277(title,tag,major,typeof ctx277!=='undefined'?ctx277:[],rest[0]&&typeof rest[0]==='object'?rest[0]:null);
    if(cls==='sketch'){
-    const k=titleKey277(title,text),z=s.director277?.skl27575;
+    const k=Math.floor(h75('sk|'+String(title).slice(0,80)+'|'+String(text??'').slice(0,80))*2176782336).toString(36),z=s.director277?.skl27575; /* одна и та же зарисовка — тот же заголовок и тот же текст («Во дворе» страны); «Вас узнали», «Весточка · Имя» — у каждой свой */
     if(z&&(z[k]||0)>=sketchMax75())return;
     const head=s.log[0];
     const out=B27575.log.call(this,title,text,tag,major,...rest);
-    if(s.log[0]&&s.log[0]!==head&&window.__cls277==='sketch'){const d=s.director277;if(d){(d.skl27575??={})[k]=((d.skl27575[k])||0)+1;}}
+    if(s.log[0]&&s.log[0]!==head&&window.__cls277==='sketch'){const d=s.director277;if(d){const m=d.skl27575??={};m[k]=(m[k]||0)+1;const ks=Object.keys(m);if(ks.length>300)for(const x of ks.slice(0,ks.length-300))delete m[x];}}
     return out;
    }
   }
@@ -644,7 +651,8 @@ try{if(typeof nostalgiaVariants27527!=='undefined'&&Array.isArray(nostalgiaVaria
 function screen75(root){
  if(!root)return;
  const fix=typeof creditorText2734==='function';
- const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ /* кнопки не трогаем: их ловят по подписи (money2734 сам переписывает кнопки счетов, creditorButtons2734) */
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode?.nodeName)||n.parentNode?.closest?.('button,.options')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  for(let n=walk.nextNode();n;n=walk.nextNode()){
   const v=n.nodeValue;
   if(fix&&v.length>8&&(v.indexOf('Жильё · ')>=0||v.indexOf('Жилье · ')>=0||v.indexOf('Бытовые счета · ')>=0)){const w=creditorText2734(v);if(w!==v)n.nodeValue=w;}

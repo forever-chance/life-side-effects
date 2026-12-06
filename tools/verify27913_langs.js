@@ -35,6 +35,9 @@
 // • сохранение владелицы — год без ошибок и NaN.
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const { chromium } = require('playwright');
+// 275.75: предмет вакансии учителя — по зерну жизни (fixes27575), а не хешем id: в сравнении с эталоном предмет (название,
+// «Нужна предметная квалификация», «… C1 для преподавания») не учитывается — язык и прочие причины те же.
+const NT75 = rows => Array.isArray(rows) ? rows.map(r => Array.isArray(r) && /-teacher-/.test(String(r[0])) ? r.map((x, i) => i === 1 ? 'Учитель' : i === 4 ? String(x).split(' | ').filter(y => !/^Нужна предметная квалификация|C1 для преподавания$/.test(y)).join(' | ') : x) : r) : rows && typeof rows === 'object' ? Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, NT75(v)])) : rows;
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1', REF = process.env.REF27912 || 'a2c4b97';
@@ -210,7 +213,7 @@ const MAKE_SAVE = status => {
     ref.born = await pg.evaluate(() => [s.birthCity, path16().native.join(), JSON.stringify(path16().languages)]);
     ref.cat = await pg.evaluate(OPEN_FN, [['Барселона', 'Валенсия', 'Бильбао', 'Сантьяго-де-Компостела'], { es: 2, en: 1, cat: 6, eus: 6, glg: 6 }, ['cat', 'eus', 'glg'], null]);
     ref.admit = await pg.evaluate(ADMIT_FN);
-    ref.jobsEs = await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN);
+    ref.jobsEs = NT75(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN));
     /* 290: «Видеооператор» — алиас «Оператора кино и телевидения», вакансий у него больше нет (prof290.js) */
     ref.jobsEs = ref.jobsEs.filter(r => !/-cameraoperator(-|$)/.test(r[0]));
     ref.keys = await pg.evaluate(() => [Object.keys(lang16), Object.keys(countries)]);
@@ -521,7 +524,7 @@ const MAKE_SAVE = status => {
     check('окно программы на каталанском из Мадрида: «Каталанский B2 — у вас A0», вместо курса — «курсы — только в городах Барселона и Валенсия»', need.text === 'Каталанский B2 — у вас A0' && !need.fix && need.when === 'курсы — только в городах Барселона и Валенсия', need);
     // Работа в Барселоне.
     /* 290: мягче ворота (prof290.js, softGates290) — причина называет новое требование; сверяем с 279.1.2 по прежнему тексту */
-    const was290 = rows => JSON.parse(JSON.stringify(rows).replace(/Обязателен диплом: Магистратура · любое направление/g, 'Обязателен диплом: Магистратура · Педагогика').replace(/Обязателен диплом: Бакалавриат · педагогика, история или история искусств/g, 'Обязателен диплом: Бакалавриат · Педагогика').replace(/Обязателен диплом: (Бакалавриат|PhD) · естественные науки, информатика, инженерия или медицина/g, 'Обязателен диплом: $1 · Естественные науки'));
+    const was290 = rows => NT75(JSON.parse(JSON.stringify(rows).replace(/Обязателен диплом: Магистратура · любое направление/g, 'Обязателен диплом: Магистратура · Педагогика').replace(/Обязателен диплом: Бакалавриат · педагогика, история или история искусств/g, 'Обязателен диплом: Бакалавриат · Педагогика').replace(/Обязателен диплом: (Бакалавриат|PhD) · естественные науки, информатика, инженерия или медицина/g, 'Обязателен диплом: $1 · Естественные науки')));
     const jobsEs = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2 }, 'es'); return __jobs(); }, BCN));
     /* 295: ворота диплома по специальности (prof295.js) пишут причину по-новому («Обязателен диплом: Бакалавриат ·
        Машиностроение», «Нужен курс «…» или диплом колледжа «…»», без диплома допуск не упоминается), у автомеханика,

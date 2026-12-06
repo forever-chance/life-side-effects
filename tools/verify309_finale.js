@@ -72,7 +72,7 @@ async function helpers(pg, seed) {
   {
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('finale309-data.js'), f = order.indexOf('finale309.js'), k = order.indexOf('forks306.js'), st = order.indexOf('storage304.js'), b = order.indexOf('bootstrap61.js');
-    check(d > 0 && f === d + 1 && k > f && order.slice(f + 1, k).every(x => /^(fixes27573(-data)?|fixes2738(-data)?|fixes27574(-data)?|elder311|emigr310|reviews313|goals314|biz312|injury315|troupe317|romance316|fixes27571|fixes27570)(-data)?\.js$/.test(x)) /* 311: между ними — elder311*.js (и 310) */ && st === k + 1 && b === st + 1, 'finale309-data.js, finale309.js — перед forks306.js (между ними — только 310 и 311; forks306 перед storage304.js и bootstrap61.js)', JSON.stringify(order.slice(d - 1, d + 5)));
+    check(d > 0 && f === d + 1 && k > f && require('./order_check').tail(order, f, k) /* 275.75: общая проверка порядка */ /* 311: между ними — elder311*.js (и 310) */ && st === k + 1 && b === st + 1, 'finale309-data.js, finale309.js — перед forks306.js (между ними — только 310 и 311; forks306 перед storage304.js и bootstrap61.js)', JSON.stringify(order.slice(d - 1, d + 5)));
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
     check(off.includes('finale309.js') && off.includes('finale309-data.js') && !raw.includes('\n'), 'офлайн: оба файла в offline-assets.json (одна строка)');
     check(/life-offline-(309|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'кэш офлайн-версии поднят');

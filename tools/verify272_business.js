@@ -362,6 +362,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     await life(pg, 'au');
     const r = await ev(pg, () => {
       if (typeof bzPlan272 !== 'function') return { base: true };
+      if (typeof sv27575Cfg !== 'undefined') sv27575Cfg.rampSoft = null; /* 275.75: выработка 272 — без мягкого первого года 312 по стране */
       const out = {};
       // Вторая точка, на которой никого: выручки ноль, аренда идёт, карточка — «закрыта: некому работать».
       const sal = T.open('services', 'hair', 'Две двери', 1); sal.cash = 1e7;

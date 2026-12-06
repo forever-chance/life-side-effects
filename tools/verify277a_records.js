@@ -165,6 +165,7 @@ async function helpers(pg) {
     const head = await pg.evaluate(() => {
       const out = {};
       const owner = __friend(70); owner.country = s.country;
+      /* 275.75: о передержке просит только тот, у кого есть свой питомец */ estates58().pets.push({ id: 'rec277a', owner: owner.id, status: 'owned', pet: { id: 'npc277a', kind: 'cat', name: 'Мурка', sex38: 'f', alive: true, months: 30, life: 200, notes: [], bond: 40, withYou: 0, lastCare: -1 } });
       log('Обычная запись для проверки', 'Текст.', 'Тест', false);
       const top = s.log[0], q = typeof makeSittingOffer38 === 'function' ? makeSittingOffer38(owner) : null;
       out.sitting = { offered: !!q, marked: !!top.petOffer38, topSame: s.log[0] === top };

@@ -371,6 +371,7 @@ async function page(browser, { seed = 27380, country = 'de', age = '18', gender 
         out.same = JSON.stringify(s) === before;
         petAcquireMenu38(petOffer38('cat')); out.get = { card: !!document.querySelector('#modal .top273'), main: __btns().filter(b => b.main).map(b => b.t), name: !!document.querySelector('#modal #petName38') }; __close();
         const fr = __person('Друг', 70, 33, 'f'); fr.inner.trust = 70; fr.privateCash = c().cost;
+        /* 275.75: о передержке просит только тот, у кого есть свой питомец (estates58) */ estates58().pets.push({ id: 'rec2738', owner: fr.id, status: 'owned', pet: { id: 'npc2738', kind: 'cat', name: 'Мурка', sex38: 'f', alive: true, months: 30, life: 200, notes: [], bond: 40, withYou: 0, lastCare: -1 } });
         const q = makeSittingOffer38(fr, 'cat', 2); __close();
         if (q) { sittingDetails38(q.id); out.sit = { card: !!document.querySelector('#modal .top273'), main: __btns().filter(b => b.main).map(b => b.t) }; __close(); }
         petVet79(dog.id); out.vet = { card: !!document.querySelector('#modal .top273'), main: __btns().filter(b => b.main).map(b => b.t) }; __close();

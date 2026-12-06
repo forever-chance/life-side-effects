@@ -61,6 +61,9 @@ const PREP = { fr: 'французском', ar: 'арабском', hi: 'хин
 const CASA = 'Касабланка', RABAT = 'Рабат', MUMBAI = 'Мумбаи', DELHI = 'Нью-Дели', MONTREAL = 'Монреаль', QUEBEC = 'Квебек', OTTAWA = 'Оттава';
 
 // state.old — какие файлы раздавать; можно сменить до pg.reload() (обновление игры при открытом персонаже).
+// 275.75: предмет вакансии учителя — по зерну жизни (fixes27575), а не хешем id: в сравнении с эталоном 279.1.1 предмет
+// (название, «Нужна предметная квалификация», «… C1 для преподавания») не учитывается — язык и прочие причины те же.
+const NT75 = rows => Array.isArray(rows) ? rows.map(r => Array.isArray(r) && /-teacher-/.test(String(r[0])) ? r.map((x, i) => i === 1 ? 'Учитель' : i === 4 ? String(x).split(' | ').filter(y => !/^Нужна предметная квалификация|C1 для преподавания$/.test(y)).join(' | ') : x) : r) : rows;
 async function open(browser, { old = false, raw = null, seed = 27912, country = 'ca', age = '18' } = {}) {
   const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
@@ -226,7 +229,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
   }
   {
     const { pg, ctx } = await open(browser, { old: true, seed: 279123, country: 'ca' });
-    const jobsOld = async (city, langs, native) => pg.evaluate(([city, langs, native]) => { __live(city); __speaker(langs, native); return __jobs(); }, [city, langs, native]);
+    const jobsOld = async (city, langs, native) => NT75(await pg.evaluate(([city, langs, native]) => { __live(city); __speaker(langs, native); return __jobs(); }, [city, langs, native]));
     ref.anglo = await jobsOld(MONTREAL, { en: 6, fr: 1 }, 'en');
     ref.francoMtl = await jobsOld(MONTREAL, { fr: 6, en: 2 }, 'fr');
     ref.francoQc = await jobsOld(QUEBEC, { fr: 6, en: 2 }, 'fr');
@@ -429,7 +432,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
   // ---------- 4. Работа в Монреале и Квебеке ----------
   {
     const { pg, ctx, errors } = await open(browser, { seed: 279123, country: 'ca' });
-    const jobs = async (city, langs, native) => pg.evaluate(([city, langs, native]) => { __live(city); __speaker(langs, native); return __jobs(); }, [city, langs, native]);
+    const jobs = async (city, langs, native) => NT75(await pg.evaluate(([city, langs, native]) => { __live(city); __speaker(langs, native); return __jobs(); }, [city, langs, native]));
     const anglo = await jobs(MONTREAL, { en: 6, fr: 1 }, 'en');
     check('англоязычный в Монреале: те же вакансии, язык и причины, что в 279.1.1 (' + anglo.length + ')', anglo.length > 0 && JSON.stringify(anglo) === JSON.stringify(ref.anglo), anglo.filter((r, i) => JSON.stringify(r) !== JSON.stringify(ref.anglo[i])).slice(0, 3));
     for (const [city, was] of [[MONTREAL, ref.francoMtl], [QUEBEC, ref.francoQc]]) {

@@ -125,14 +125,14 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     await pg.evaluate(`(()=>{const z=petFamily79();z.litters.push({id:'lit-t',mother:'${id}',father:null,kind:'cat',breed38:null,due:s.clock.ticks,status:'expecting',young:[]});s.pending=[];petFamilyMonth79();})()`);
     let pend = await pg.evaluate("s.pending.map(q=>q.type+':'+q.stage)");
     check('помёт: окно при рождении', pend.filter(x => /^litter260/.test(x))[0] === 'litter260:born', pend);
-    await pg.evaluate('resolvePending()');
+    await pg.evaluate("s.pending=s.pending.filter(q=>q.type==='litter260');resolvePending()"); /* 275.75: без окна животного с улицы */
     let m = await pg.evaluate(modal);
     check('помёт: окно называет мать и малышей', /Мурка/.test(m.title) && /Родил/.test(m.text) && m.buttons.some(b => /Посмотреть/.test(b)), m);
     await pg.evaluate(click('/Хорошо/'));
     await pg.evaluate("(()=>{const l=petFamily79().litters.find(l=>l.id==='lit-t');s.clock.ticks=l.ready;s.pending=[];petFamilyMonth79();})()");
     pend = await pg.evaluate("s.pending.map(q=>q.type+':'+q.stage)");
     check('помёт: окно, когда малыши подросли', pend.filter(x => /^litter260/.test(x))[0] === 'litter260:ready' /* 275.75: животное с улицы (street79) может прийти в том же месяце */, pend);
-    await pg.evaluate('resolvePending()');
+    await pg.evaluate("s.pending=s.pending.filter(q=>q.type==='litter260');resolvePending()");
     m = await pg.evaluate(modal);
     check('помёт: окно «Малыши подросли» ведёт в меню помёта', m.title === 'Малыши подросли' && m.buttons.some(b => /Решить сейчас/.test(b)), m);
     await pg.evaluate(click('/Решить сейчас/'));
@@ -492,7 +492,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       startEnterprise152('culture253', 'Проверка 2', sp.id); const b = s.enterprise152; s.pending = [];
       out.even = cinemaPlan269(b).mult;
       for (let i = 0; i < 3; i++) { s.clock.ticks++; enterpriseLocationMonth168(b); }
-      out.report = s.pending.some(q => q.type === 'cinemaReport269'); resolvePending();
+      out.report = s.pending.some(q => q.type === 'cinemaReport269'); s.pending = s.pending.filter(q => q.type === 'cinemaReport269') /* 275.75: удар 312 в тот же месяц — не про отчёт */; resolvePending();
       out.reportText = $('#modal').innerText; click(/^Добавить сеансов/); out.boost = cinemaPlan269(b).mult;
       cinemaMenu269(b.id); click(/^Без отчётов/); out.off = cinemaPlan269(b).mult; if ($('#modal').open) closeModal();
       // Цифры в подсказках и ё на экране.
