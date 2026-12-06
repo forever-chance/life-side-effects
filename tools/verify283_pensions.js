@@ -70,6 +70,13 @@ function helpers() {
   window.__calm = rand => () => .5 + .49 * rand();
   // Взрослый: работа (зарплата salary × средняя), аренда; стаж — st.rec (если задан), последние 30 месяцев работы.
   window.__adult = (o = {}) => {
+    // 275.75: прежде генератор зерна оставался и после __adult — заглушка «.9999» или «спокойный» поток (.5….99: случайные
+    // события прогноз не видит), поставленные до __adult, переставали действовать, и в месяце случалась кража
+    // (justiceNewTheft91). Генератор зерна — только на время самого __adult.
+    const r0 = Math.random;
+    try { __adult0(o); } finally { Math.random = r0; }
+  };
+  window.__adult0 = (o = {}) => {
     Math.random = seeded269(window.__seed || 283);
     o = Object.assign({ salary: 1.2, age: 40, gender: 'm', job: true, cashK: 3 }, o);
     s.gender = o.gender; s.age = o.age; s.birthYear = s.year - s.age; s.birthMonth = (s.clock.month + 6) % 12;
