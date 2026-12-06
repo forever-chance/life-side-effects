@@ -85,7 +85,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('hours302-data.js'), j = order.indexOf('hours302.js'), b = order.indexOf('bootstrap61.js');
-      check(BASE || d > order.indexOf('jobs299.js') && d > order.indexOf('offers297.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('health284.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^(fixes2757[013](-data)?|fixes2757\d(-data|-win)?|fixes273(8|9|10)(-data)?|[a-z]+(3\d\d)(-[a-z]+)?|fixes27565(-data)?|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569)\.js$/.test(f) /* 275.64: и fixes27564.js */),
+      check(BASE || d > order.indexOf('jobs299.js') && d > order.indexOf('offers297.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('health284.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^(fixes2757[013](-data)?|fixes2757\d(-data|-win)?|fixes273(7|8|9|10)(-data)?|[a-z]+(3\d\d)(-[a-z]+)?|fixes27565(-data)?|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569)\.js$/.test(f) /* 275.64: и fixes27564.js */),
         '0. hours302-data.js и hours302.js — последними перед bootstrap61.js, после jobs299.js', order.slice(Math.max(0, d - 2), b + 1));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('hours302-data.js') && off.includes('hours302.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
