@@ -41,7 +41,9 @@ INF=off и в rawCall294 их нет. Одна мера на героя и лю�
 5. Аренда без объявления (homeCost по доле cost: без жилья, по старой записи, комната finance40) — × oh (om) / (pi·nu), в
    мере жилья, как объявления.
 5а. Не корзина. Машина (vehicleCost56: стоянка, страховка, дорога; vehicleRepairQuote56, transportMoveQuote56 — перевоз;
-   journeyCarQuote57 — топливо, стоянка, паром, кресла, износ), уход за питомцем в поездке (journeyPetFee57), лагерь за
+   journeyCarQuote57 — топливо, стоянка, паром, кресла, износ; в fixes2737.js точечно «294.3» — части содержания
+   parts2737, класс машины ratio2737 (цена к ценам страны), перевоз importQuote2737), уход за питомцем в поездке
+   (journeyPetFee57), лагерь за
    границей (price307 'abroad') и билеты гастролёров (price292 у foreign) — по ценам (pi, без nu: cost-геттер на время
    вызова). ЭКО своими клетками и донорское дома, яйцеклетка дома, усыновление — как лечение price284, по зарплатам:
    c().cost × om / (pi·nu) — costW2943() (donorQuote27519, eggQuote27562, adoptQuote27519 — обёртки; fertilityMenu
@@ -108,8 +110,8 @@ ctx.nu2943 цели 314 прежний код не видит.
 (доля r = (год − b2943) / 5 у всех поправок): за 5 лет доход работника 1 → 0,60, нужды 1 → 0,71 (вместе с индексом 294),
 пенсионеры — одинаково; так же, как у новой жизни Индии (0,486 к 0,63).
 
-index.html: fixes2943-data.js, fixes2943.js, inflation294.js, finale309.js, outcomes.js, fixes27519.js, fixes27562.js, parenthood65.js, relationships.js, forks306.js — ?v=294.3; offline-assets.json — два файла;
-кэш life-offline-317.34 (после слияния 275.76, 273.10, 258.1, 275.76.1 и 273.7; fixes2943.js — перед fixes2737-data.js, тот последним перед forks306); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
+index.html: fixes2943-data.js, fixes2943.js, inflation294.js, finale309.js, outcomes.js, fixes27519.js, fixes27562.js, parenthood65.js, relationships.js, forks306.js, fixes2737.js — ?v=294.3 (verify2737 принимает 273.7 и 294.3); offline-assets.json — два файла;
+кэш life-offline-317.36 (после слияния 275.76, 273.10, 258.1, 275.76.1, 273.7 и 275.77; fixes2943.js — перед fixes2737-data.js, тот последним перед forks306); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
 tools/business_bench.js — NO2943=1; стенд tools/countries2943_lives.js.
 
 Жизни до 70 (tools/countries2943_lives.js, те же зёрна, прежние / новые уровни; деньги — в годах корзины своей страны,
