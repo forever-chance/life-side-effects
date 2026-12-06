@@ -88,21 +88,20 @@ verify2943_countries.js).
 не видит.
 
 index.html: fixes2943-data.js, fixes2943.js, inflation294.js, finale309.js — ?v=294.3; offline-assets.json — два файла;
-кэш life-offline-317.28 (после слияния 275.76 и 273.10); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
+кэш life-offline-317.31 (после слияния 275.76, 273.10, 258.1 и 275.76.1); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
 tools/business_bench.js — NO2943=1; стенд tools/countries2943_lives.js.
 
 Жизни до 70 (tools/countries2943_lives.js, те же зёрна, прежние / новые уровни; деньги — в годах корзины своей страны,
 новая корзина в Индии и России меньше): Индия — к 60 годам 8,0 / 5,6 и 6,9 / 8,6, лет «без денег» 0 / 0 и 1 / 7;
 Россия — 11,9 / 12,3 и 15,4 / 1,5 (вторая — разные профессии, жизни разошлись). NaN и ошибок страницы нет.
 
-Тесты (после правок проверки, слияния 275.76 и 273.10): verify2943_countries 23 ok (BASE=1 — падает), verify294_index 21,
+Тесты (после правок проверки, слияния 275.76, 273.10, 258.1 и 275.76.1): verify2943_countries 23 ok (BASE=1 — падает), verify294_index 21,
 verify2942_fx 18, verify294_double 7, verify294_forecast 46, verify294_saves 17, verify294_contracts 39, verify27514_budget
 37, verify27552_money 20, verify282_lifestyle 47, verify2831_pensions 45 (и INF=off), verify308_wallets 80 (и INF=off),
 verify309_finale, verify310_emigr, verify27529_family_move 16, verify27576_commit (INF=off), verify27310_windows 51 — ok.
-verify298_childhood 49/1 и verify301_parents — только проверка порядка файлов (падала и до 294.3: за ними fixes2738/2739/
-27310); verify283_pensions 50/2 — те же 2 и без 294.3. Тестам поправлено: verify294_saves (корзина в январь — ещё на
+verify298_childhood — ok (после слияния 258.1); verify301_parents — только проверка порядка файлов (падала и до 294.3); verify283_pensions 50/2 — те же 2 и без 294.3. Тестам поправлено: verify294_saves (корзина в январь — ещё на
 ступень nu), verify2831 (на 20 месяцев работы без случайного сокращения), verify308 («прежняя формула — сотни месяцев» —
-страны от 0,6 Германии), списки «файлы после …» — fixes2943(-data) в 23 тестах. Пробы проверяющего (scratchpad/probe):
+страны от 0,6 Германии), списки «файлы после …» — fixes2943(-data) в 33 тестах. Пробы проверяющего (scratchpad/probe):
 povp, support, npc — до/после выше; parents (старое сохранение, прогноз = факт: in, br, ru — расхождений 0), pen (ratio 1),
 render (отрисовка не пишет, случайных чисел 0), oldsave2 (ru, in, br — ошибок и расхождений прогноза 0).
 
