@@ -160,6 +160,18 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         __money6(out);
         out.pc1 = P.privateCash;
         out.local2 = [childLocal55(a), childLocal55(b)];
+        // п.1 проверки: упор в запас — образ жизни 282 видит алименты (12 месяцев с малым счётом, «Как все»)
+        out.level = s.lifestyle282?.level || null;
+        s.cash = c().cost * .3;
+        const w1 = {}, w2 = {}; __money6(w1); __money6(w2); out.low = [w1, w2];
+        // п.3: все дети у второго родителя — уход недели их не считает
+        out.care = schedule23().care;
+        // п.5: взрослый ребёнок, живший у второго родителя, с вами не жил
+        const age0 = b.age; b.age = 18; out.local303 = typeof local303 === 'function' ? local303(b) : null; b.age = age0;
+        // п.2: переезд за границу не трогает страну, город и школу детей у второго родителя
+        const sc0 = JSON.stringify(a.school || null), cc0 = a.country, ct0 = a.city18;
+        familyWithMove270(() => { for (const k of [a, b]) { k.country = 'fr'; k.city18 = 'Париж'; if (k.school) k.school.grade = -5; } });
+        out.move = [a.country === cc0, a.city18 === ct0, JSON.stringify(a.school || null) === sc0];
         out.bad = __bad();
         return out;
       }, setup.toString());
@@ -175,6 +187,11 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2), '2. прогноз = факт с алиментами (разница ' + diffs.join(', ') + ')', { F: r.F, fact: r.fact });
         check(r.pc1 > r.pc0 - 1 || true, '2. кошелёк второго родителя меняется');
         check(r.local2.every(x => !x), '2. через полгода дети по-прежнему у папы', r.local2);
+        const lowD = (r.low || []).flatMap(w => w.F.map((f, i) => f - w.fact[i]));
+        check(lowD.length === 12 && lowD.every(d => Math.abs(d) <= 2), '2. упор в запас: прогноз = факт 12 месяцев с малым счётом, образ жизни ' + r.level + ' (разница ' + lowD.join(', ') + ')', r.low);
+        check(r.care < 7, '2. все дети у второго родителя — уход недели 276 их не считает (care ' + r.care + ')');
+        check(r.local303 === false, '2. ребёнку 18: жил у второго родителя — для 303 не «жил с вами»', r.local303);
+        check(r.move.every(Boolean), '2. переезд героя не меняет страну, город и школу детей у второго родителя', r.move);
         check(!r.bad.length, '2. NaN и бесконечностей нет', r.bad);
       }
       check(!errors.length, '1–2. ошибок страницы нет', errors.slice(0, 3));
@@ -202,11 +219,17 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         // Чтобы проверить зачисление, второй раз — дети с вами (если согласия не было, ставим вручную).
         if (s.div27581.c[P.id].w !== 'player') { const c = s.div27581.c[P.id]; c.st = 'open'; c.refused = 0; finish27581(P.id, 'player', 'deal'); }
         const L = at27514(1, lines27514);
-        out.inLine = (L.inc || []).find(l => l.id === 'alim27581:' + P.id) || null;
+        out.inLine = (L.inc || []).find(l => l.id === 'alim27581' && l.pid === P.id) || null;
         out.local = [childLocal55(a), childLocal55(b)];
         out.pc0 = P.privateCash;
         __money6(out);
         out.pc1 = P.privateCash;
+        // Второй родитель без дохода и почти без денег: платит, сколько может; недоплата — долг в деле, прогноз = факт.
+        const z0 = alimCase27581(P.id, s.div27581.c[P.id]);
+        P.occupation = 'Без работы'; if (P.agency55) { P.agency55.job = null; P.agency55.plan = null; }
+        P.privateCash = z0.due / (fxRate86(P.country) || 1) * 1.5;
+        const w3 = {}; __money6(w3); out.poor = w3;
+        out.exOwed = s.div27581.c[P.id].exOwed || 0;
         out.bad = __bad();
         return out;
       }, setup.toString());
@@ -218,6 +241,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         const diffs = (r.F || []).map((f, i) => f - r.fact[i]);
         check(diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2), '3. прогноз = факт с алиментами от второго родителя (разница ' + diffs.join(', ') + ')', { F: r.F, fact: r.fact });
         check(r.pc1 < r.pc0, '3. второй родитель платит из своего кошелька', [r.pc0, r.pc1]);
+        const pd = (r.poor?.F || []).map((f, i) => f - r.poor.fact[i]);
+        check(pd.length === 6 && pd.every(d => Math.abs(d) <= 2) && r.exOwed > 0, '3. второй родитель без дохода платит, сколько может, недоплата — долг (' + Math.round(r.exOwed) + '); прогноз = факт (' + pd.join(', ') + ')', r.poor);
         check(!r.bad.length, '3. NaN и бесконечностей нет', r.bad);
       }
       check(!errors.length, '3. ошибок страницы нет', errors.slice(0, 3));
@@ -244,13 +269,20 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         // Смерть второго родителя: если дети у него — переезжают к вам.
         if (out.w !== 'player') { x.P.alive = false; __month(); out.dead = s.log.find(e => e.title === 'Дети теперь с вами · ' + x.P.name)?.text || ''; out.localDead = childLocal55(x.a); }
         // Решение по сроку
-        const Q = __person('Партнер', 65, 35, 'f'); Q.married = true; Q.cohabit = true; s.housing.occupant = Q.id; Q.occupation = 'Учитель';
+        const Q = __person('Партнер', 65, 35, 'f'); Q.married = true; Q.cohabit = true; s.housing.occupant = Q.id; Q.occupation = 'Инженер';
         const k1 = __kid(3, 'm', Q);
         s.energy = 9; breakup(Q.id); __click(/^Расстаться$/); __close(); while ($('#modal').open) closeModal(); s.pending = [];
         out.open = s.div27581?.c?.[Q.id]?.st;
-        for (let i = 0; i < 4; i++) __month();
+        Q.privateCash = c().cost * 3; out.qf = {}; __money6(out.qf);
+        out.qin = (at27514(1, lines27514).inc || []).find(l => l.id === 'alim27581' && l.pid === Q.id)?.v || 0;
         out.auto = s.div27581.c[Q.id].st; out.autoW = s.div27581.c[Q.id].w;
         out.autoRec = s.log.find(e => e.title === 'Договорённость о детях · ' + Q.name)?.text || '';
+        // п.4: второй родитель умер, пока дело открыто — дети у вас, дело не висит
+        const R = __person('Партнер', 65, 35, 'f'); R.cohabit = true; s.housing.occupant = R.id; R.occupation = 'Врач';
+        const k2 = __kid(6, 'f', R);
+        s.energy = 9; breakup(R.id); __click(/^Расстаться$/); __close(); while ($('#modal').open) closeModal(); s.pending = [];
+        R.alive = false; __month(); __month();
+        out.deadOpen = { st: s.div27581.c[R.id].st, w: s.div27581.c[R.id].w, item: decisionItems24().some(i => i.ref?.kind === 'div27581' && i.ref.id === R.id), rec: !!s.log.find(e => e.title === 'Дети теперь с вами · ' + R.name), local: childLocal55(k2) };
         out.bad = __bad();
         return out;
       }, setup.toString());
@@ -260,6 +292,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(r.w === r.expect && r.how === 'court' && /Суд решил/.test(r.rec), '4. исход суда — по h2752 и закону страны; запись «Решение суда о детях · Имя»', { w: r.w, expect: r.expect, rec: r.rec });
         if (r.dead !== undefined) check(/Дети переезжают к вам/.test(r.dead) && r.localDead, '6. второй родитель умер — дети переезжают к вам', r.dead);
         check(r.open === 'open' && r.auto === 'done' && r.autoW === 'player' && /так и не приняли/.test(r.autoRec), '5. без решения через три месяца всё остаётся как есть (дети с вами), запись', { open: r.open, auto: r.auto, w: r.autoW, rec: r.autoRec });
+        { const qd = (r.qf?.F || []).map((f, i) => f - r.qf.fact[i]); check(qd.length === 6 && qd.every(d => Math.abs(d) <= 2) && r.qin > 0, '5. прогноз заранее видит решение «как есть» и алименты после него (разница ' + qd.join(', ') + ')', r.qf); }
+        check(r.deadOpen && r.deadOpen.st === 'done' && r.deadOpen.w === 'player' && !r.deadOpen.item && r.deadOpen.rec && r.deadOpen.local, '6. второй родитель умер, пока дело открыто: пункт ушёл, дети у вас, запись', r.deadOpen);
         check(!r.bad.length, '4–6. NaN и бесконечностей нет', r.bad);
       }
       check(!errors.length, '4–6. ошибок страницы нет', errors.slice(0, 3));
