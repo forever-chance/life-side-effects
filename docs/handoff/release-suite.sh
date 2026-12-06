@@ -118,6 +118,8 @@ run verify27576_commit.inf node tools/verify27576_commit.js
 # 258.1: ранняя смерть — внешняя составляющая риска, дети с 1 года, причина, продолжение за ребёнка — с индексом и INF=off.
 run verify2581_death.inf node tools/verify2581_death.js
 run verify2581_death env INF=off node tools/verify2581_death.js
+# 275.78: пачка P1 «Забота и переезды» — диагноз и уход, «Помогать самому», окно переезда, партнёр и дети — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27578_care.inf node tools/verify27578_care.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
