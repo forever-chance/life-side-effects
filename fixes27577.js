@@ -43,6 +43,8 @@ function who77(p){const r=roleOf77(p);return (r?r+' — ':'')+p.name;}
 function dayWord77(n){return typeof days273==='function'?days273(n):n+' дн.';}
 function dep77(t){return typeof inMonth273==='function'?inMonth273(t):typeof dateLabel86==='function'?String(dateLabel86(t)).toLowerCase():'';}
 function st77(){return s.trips27577??={kids:null,helped:{}};}
+// Свежая запись с таким заголовком среди тех, что появились после head (за записью о поездке бывают другие).
+function recent77(head,re){for(const e of (s?.log||[]).slice(0,8)){if(e===head)break;if(e&&re.test(String(e.title||'')))return e;}return null;}
 
 // ======================= люди дома =======================
 // Свои дети младше 12 в вашем городе и не в лагере. Без familyState27 (он пишет) — отрисовка ничего не меняет.
@@ -135,7 +137,9 @@ function busKind27577(pid){
  const p=typeof profession16==='function'?profession16(pid):null;
  return p&&busFields27577[p.field]||null;
 }
+let old27577=false;
 if(B27577.businessEligible54)businessEligible54=function(...args){
+ if(old27577)return B27577.businessEligible54.apply(this,args);
  try{
   const p=typeof profession16==='function'?profession16(s.job?.professionId):null;
   return !!(s.age>=18&&!s.dead&&p&&busKind27577(p.id)&&permission16(s.country,'work')&&!parentalLeave54('player'));
@@ -154,8 +158,8 @@ if(B27577.offerBusiness54)offerBusiness54=function(...args){
   if(q&&!q.kind27577){
    const kind=busKind27577(s.job?.professionId)||'conf',K=busKinds27577[kind];
    q.kind27577=kind;q.purpose=K.what;
-   const e=s.log[0];
-   if(e&&e!==head&&e.title==='Предложена командировка')e.text=K.what+' · '+q.city+', '+dayWord77(q.days)+'. '+K.why+'. Дорогу, жильё и питание оплачивает работодатель; зарплата сохраняется.';
+   const e=recent77(head,/^Предложена командировка$/);
+   if(e)e.text=K.what+' · '+q.city+', '+dayWord77(q.days)+'. '+K.why+'. Дорогу, жильё и питание оплачивает работодатель; зарплата сохраняется.';
    save();
   }
  }catch(e){console.error(e);}
@@ -195,6 +199,15 @@ function busCard27577(q){
  if(!live)card.status={text:({accepted:'Вы согласились',declined:'Вы отказались',expired:'Срок ответа вышел',cancelled:'Командировка отменена',completed:'Командировка состоялась'})[q.status]||'',tone:q.status==='accepted'||q.status==='completed'?'ok':'bad'};
  return card;
 }
+// После согласия, если дети остаются без присмотра, — сразу окно «С кем останутся дети» этой командировки (план дороги
+// и ухода заводится до окна: без него карточка поездки рисовалась с ошибкой).
+function busKidsAfter27577(q){
+ const t=q?.trip&&s.travel52?.trips?.find(x=>x.id===q.trip);
+ if(!t||q.status!=='accepted')return;
+ if(!t.journey57&&typeof ensureJourneyTrip57==='function')ensureJourneyTrip57(t);
+ save();
+ if(typeof childcareMenu86==='function')childcareMenu86(tripDraft57(t));else travelTripMenu52(t.id);
+}
 if(B27577.businessOfferMenu54)businessOfferMenu54=function(id,...rest){
  const q=s?.events54?.business?.find(x=>x.id===id);
  if(!q||typeof nextCard273==='undefined'||nextCard273)return B27577.businessOfferMenu54.call(this,id,...rest);
@@ -204,7 +217,7 @@ if(B27577.businessOfferMenu54)businessOfferMenu54=function(id,...rest){
  show=function(title,text,opts=[],...more){
   if(!done){done=true;show=old;
    try{
-    opts=(opts||[]).map(o=>o?.label==='Согласиться'&&bare&&typeof o.fn==='function'?{...o,fn:(...a)=>{const r=o.fn(...a);try{if(r!==false&&q.trip)travelTripMenu52(q.trip);}catch(e){console.error(e);}return r;}}:o);
+    opts=(opts||[]).map(o=>o?.label==='Согласиться'&&bare&&typeof o.fn==='function'?{...o,fn:(...a)=>{const r=o.fn(...a);try{busKidsAfter27577(q);}catch(e){console.error(e);}return r;}}:o);
     for(const p of selfCare27577())opts.push({label:fill77(T77.elOpt,{N:p.name}),hint:elderNow27577(p),fn:()=>elderAwayMenu27577(p.id,()=>businessOfferMenu54(id))});
    }catch(e){console.error(e);}
   }
@@ -234,7 +247,10 @@ function tripDue27577(t){
  return out.filter(x=>x.v>=.5);
 }
 if(B27577.travelDepartureWhy52)travelDepartureWhy52=function(t,...rest){
- const w=B27577.travelDepartureWhy52.call(this,t,...rest);
+ // Командировка, принятая до 275.77, доезжает по прежнему правилу (профессия «без выездов» её не отменяет).
+ const q=t?.business54&&s.events54?.business?.find(x=>x.id===t.business54),was=old27577;
+ if(q&&!q.kind27577)old27577=true;
+ let w;try{w=B27577.travelDepartureWhy52.call(this,t,...rest);}finally{old27577=was;}
  if(w)return w;
  try{
   const due=tripDue27577(t),extra=due.reduce((n,x)=>n+x.v,0);
@@ -261,13 +277,16 @@ if(B27577.travelBeginMonth52)travelBeginMonth52=function(...args){
  return r;
 };
 // План по снимку отъезда (поездка) — живые люди, те же правила.
-function planFromSnap27577(snap,days){
+function planFromSnap27577(snap,days,miss=null){
  const kidsMap=new Map(snap?.kids||[]),eld=new Map((snap?.elders||[]).map(x=>[x[0],x]));
  const plan=awayPlan27577({days,party:[],kids:(s.people||[]).filter(p=>p.alive&&kidsMap.has(p.id)),cover:k=>{const w=kidsMap.get(k.id);return w==='partner'||w==='nanny'||w==null?w??null:living(w)||null;}});
  plan.kids=plan.kids.filter(x=>kidsMap.has(x.p.id));
  plan.elders=plan.elders.filter(x=>eld.has(x.p.id)).map(x=>{const e=eld.get(x.p.id);return {p:x.p,cov:e[1]==='relative'&&living(e[2])?{mode:'relative',helper:living(e[2])}:{mode:e[1]==='relative'?'pause':e[1]}};});
- // Последствия заново — по отфильтрованным спискам.
- return awayPlan27577Fx(plan,days);
+ // Последствия заново — по отфильтрованным спискам; родной, кому помощник не пришёл (не хватило денег), — как пауза
+ // на столько месяцев.
+ const out=awayPlan27577Fx(plan,days);
+ for(const x of plan.elders)if(x.cov.mode==='servicePlayer'&&miss?.[x.p.id]){const es=step77(away27577.elder,miss[x.p.id]*30);if(es)out.fx.push({p:x.p,strain:es,kind:'elder'});}
+ return out;
 }
 function awayPlan27577Fx(plan,days){
  plan.fx=[];plan.helpers=[];
@@ -297,8 +316,8 @@ if(B27577.travelEndMonth52)travelEndMonth52=function(...args){
     }
    }
    if(t.home27577)extra+=applyAway27577(planFromSnap27577(t.home27577,t.days),t.city);
-   const e=s.log?.[0];
-   if(extra&&e&&e!==head&&/^(Командировка завершена|Поездка осталась в памяти)$/.test(e.title+'')&&!/Дома: /.test(e.text||''))e.text=String(e.text||'').replace(/\s*$/,'')+extra;
+   const e=recent77(head,/^(Командировка завершена|Поездка осталась в памяти)$/);
+   if(extra&&e&&!/Дома: /.test(e.text||''))e.text=String(e.text||'').replace(/\s*$/,'')+extra;
   }
  }catch(e){console.error(e);}
  return r;
@@ -343,6 +362,11 @@ if(B27577.elderCareMonth58)elderCareMonth58=function(p,...rest){
  const cov=awayCover27577(p),lr=a.lastRequest,city=p.city18||cities[p.country]?.[0];
  let tmp=null;
  if(cov.mode==='relative')tmp={mode:'relative',helper:cov.helper.id,hours:care.hours,fee:care.fee,country:p.country,city,status:'active',until:tick77()+6,lastPaid:-1,away27577:true};
+ else if(cov.mode==='servicePlayer'&&expenseAvailable231()+1e-6<localAmount16(elderCareFee58(p),p.country)){
+  const st=langAway27577();
+  if(st){st.miss27577??={};st.miss27577[p.id]=(st.miss27577[p.id]||0)+1;
+   if(st.miss27577[p.id]===1&&typeof ageNote58==='function')ageNote58(p,T77.elMiss);}
+ }
  else if(cov.mode==='servicePlayer')tmp={mode:'servicePlayer',helper:null,hours:care.hours,fee:elderCareFee58(p),country:p.country,city,status:'active',until:tick77()+6,lastPaid:-1,away27577:true};
  a.care=tmp;if(!tmp)a.lastRequest=tick77();
  try{return B27577.elderCareMonth58.call(this,p,...rest);}
@@ -373,6 +397,13 @@ function kidsAnswer27577(h,months){
  const ok=h2752('kids27577|'+h.id+'|'+Math.floor(tick77()/6))<p;
  return {ok,why:ok?'':again?T77.kNoAgain:months>=3&&p>.2?T77.kNoBusy:T77.kNoTrust};
 }
+// Выбор «С кем останутся дети» — один источник: s.trips27577.kids и запланированная (ещё не уехавшая) программа.
+function setKids27577(k){
+ st77().kids=k;
+ const t=langStayOf27577();
+ if(t&&t.status!=='away')t.kids27577={who:k.who};
+ save();
+}
 function langNannyFee27577(){return Math.round(nannyFee54(away27577.nannyHours)*100)/100;}
 // Кого можно попросить остаться с детьми: взрослые рядом с доверием от 40 (helpers86), кроме тех, кому самим нужна помощь.
 function kidsHelpers27577(){return (typeof helpers86==='function'?helpers86({party53:[]}):[]).filter(h=>!(h.aging58?.need>0)&&h.age<80);}
@@ -382,9 +413,9 @@ function kidsLangMenu27577(back){
   const ans=[1,3,6].map(m=>[m,kidsAnswer27577(h,m)]),max=ans.filter(([m,a])=>a.ok).reduce((n,[m])=>Math.max(n,m),0);
   const no=ans.find(([m,a])=>!a.ok);
   opts.push({label:fill77(T77.kAsk,{N:h.name}),hint:roleOf77(h)+' · '+(max?T77.kYes+(max<6?' на '+max+' мес.':''):fill77(T77.kNo,{W:no?.[1].why||T77.kNoTrust})),
-   disabled:!max,why:!max?fill77(T77.kNo,{W:no?.[1].why||T77.kNoTrust}):'',fn:()=>{st77().kids={who:h.id,max,t:tick77()};save();if(typeof back==='function')back();}});
+   disabled:!max,why:!max?fill77(T77.kNo,{W:no?.[1].why||T77.kNoTrust}):'',fn:()=>{setKids27577({who:h.id,max,t:tick77()});if(typeof back==='function')back();}});
  }
- opts.push({label:fill77(T77.kNanny,{M:money(langNannyFee27577())}),hint:fill77(T77.kNannyHint,{H:away27577.nannyHours}),fn:()=>{st77().kids={who:'nanny',max:6,t:tick77()};save();if(typeof back==='function')back();}});
+ opts.push({label:fill77(T77.kNanny,{M:money(langNannyFee27577())}),hint:fill77(T77.kNannyHint,{H:away27577.nannyHours}),fn:()=>{setKids27577({who:'nanny',max:6,t:tick77()});if(typeof back==='function')back();}});
  if(typeof back==='function')opts.push({label:T77.back2,fn:back});
  show(T77.kTitle,fill77(T77.kText,{M:'1, 3 или 6 месяцев'}),opts);
 }
@@ -394,7 +425,13 @@ function kidsLangLabel27577(){
 }
 if(B27577.languageStayWhy53)languageStayWhy53=function(country,months,...rest){
  const why=B27577.languageStayWhy53.call(this,country,months,...rest);
- try{if(Array.isArray(why)&&s.age>=18&&!s.dead&&kids77().length&&!langKidsCover27577(months))why.push(T77.kWhy);}catch(e){console.error(e);}
+ try{
+  if(Array.isArray(why)&&s.age>=18&&!s.dead&&kids77().length){
+   const kc=langKidsCover27577(months);
+   if(!kc)why.push(T77.kWhy);
+   else if(kc.who==='nanny'&&expenseAvailable231()<languageStayPrice53(country,months)+c().cost*.002+langNannyFee27577())why.push(T77.kNannyMoney);
+  }
+ }catch(e){console.error(e);}
  return why;
 };
 if(B27577.applyLanguageStay53)applyLanguageStay53=function(country,months,...rest){
@@ -413,17 +450,21 @@ if(B27577.languageStayMenu53)languageStayMenu53=function(...args){
     const add=[];
     if(kids77().length&&!langAway27577())add.push({label:kidsLangLabel27577(),hint:homeAdult27577()?T77.kHome:'',fn:()=>kidsLangMenu27577(()=>languageStayMenu53())});
     for(const p of selfCare27577())add.push({label:fill77(T77.elOpt,{N:p.name}),hint:elderNow27577(p),fn:()=>elderAwayMenu27577(p.id,()=>languageStayMenu53())});
-    opts=[...add,...(opts||[])];
+    opts=[...(opts||[]),...add];
    }catch(e){console.error(e);}
   }
   return old.call(this,title,text,opts,...more);
  };
  try{return B27577.languageStayMenu53.apply(this,args);}finally{if(!done)show=old;}
 };
+function clubBackOk27577(m){
+ return m.status==='paused'&&m.blocked===LANG_BLOCK27577&&clubLocal19(m)&&clubLanguage19(m)&&(typeof clubAge23!=='function'||clubAge23(m.type))&&
+  (typeof clubParticipation245!=='function'||clubParticipation245(m));
+}
 // Клубы, поставленные программой на паузу, идут снова (только местные и по языку, как changeClub19).
 function clubsBack27577(){
  const out=[];
- for(const m of s.clubs19?.memberships||[])if(m.status==='paused'&&m.blocked===LANG_BLOCK27577&&clubLocal19(m)&&clubLanguage19(m)){m.status='active';m.blocked=null;m.back27577=tick77();out.push(clubsCatalog19[m.type]?.name||m.type);}
+ for(const m of s.clubs19?.memberships||[])if(clubBackOk27577(m)){m.status='active';m.blocked=null;m.back27577=tick77();out.push(clubsCatalog19[m.type]?.name||m.type);}
  return out;
 }
 // Когда клубы пойдут снова: месяц возвращения (или — у старых сохранений — ближайший месяц). Взнос — со следующего.
@@ -457,7 +498,11 @@ if(B27577.languageStayMonth53)languageStayMonth53=function(...args){
  try{
   if(fresh&&t0&&['visa','ready'].includes(t0.status)&&tick77()>=t0.review&&kids77().length&&!s.dead){
    const c=langKidsCover27577(t0.months,t0)||(!t0.kids27577&&langKidsCover27577(t0.months));
-   if(!c&&!(t0.status==='visa'&&fin77(t0.roll)>=.88)){
+   const visaNo=t0.status==='visa'&&fin77(t0.roll)>=.88;
+   if(c&&c.who==='nanny'&&!visaNo&&expenseAvailable231()+1e-6<fin77(t0.fee)+langNannyFee27577()){
+    t0.status='cancelled';t0.ended=tick77();t0.reason27577='money';
+    log('Языковая поездка отменена',T77.kNannyMoney+'. Стоимость программы не списана.','Учёба');
+   }else if(!c&&!visaNo){
     const who=t0.kids27577?.who&&living(t0.kids27577.who);
     t0.status='cancelled';t0.ended=tick77();t0.reason27577='kids';
     log('Языковая поездка отменена',(who?fill77(T77.kGone,{N:who.name}):T77.kWhy)+'. Стоимость программы не списана.','Учёба');
@@ -480,7 +525,8 @@ if(B27577.languageStayMonth53)languageStayMonth53=function(...args){
    if(t&&was==='away'&&t.status==='returned'&&t.ended===tick77()&&t.done27577==null)langReturn27577(t,head);
    else if(t&&['visa','ready'].includes(was)&&t.status==='away'&&t.departed===tick77())langLeave27577(t);
    // Старые сохранения: программа давно закончилась, а клубы так и стоят на паузе.
-   if(!langStayOf27577()&&(s.clubs19?.memberships||[]).some(m=>m.status==='paused'&&m.blocked===LANG_BLOCK27577)){
+   if(!langStayOf27577()&&!s.trips27577?.clubsOld&&(s.clubs19?.memberships||[]).some(m=>m.status==='paused'&&m.blocked===LANG_BLOCK27577)){
+    st77().clubsOld=tick77();
     const list=clubsBack27577();
     if(list.length)log('Возвращение в клуб',list.join(', ')+': языковая программа закончилась, занятия снова идут. Взносы — со следующего месяца.','Хобби');
    }
@@ -498,12 +544,12 @@ function langReturn27577(t,head){
  t.done27577=tick77();
  const days=Math.max(1,fin77(t.ended)-fin77(t.departed))*30;
  let extra='';
- if(t.home27577)extra+=applyAway27577(planFromSnap27577(t.home27577,days),countries[t.country]?.name||'');
+ if(t.home27577)extra+=applyAway27577(planFromSnap27577(t.home27577,days,t.miss27577),countries[t.country]?.name||'');
  const list=clubsBack27577();
  if(list.length)extra+=fill77(T77.clubBack,{L:list.join(', ')});
  if(t.nannyFail27577===tick77())extra=' '+T77.kNannyPay+'.'+extra;
- const e=s.log?.[0];
- if(extra&&e&&e!==head&&/Возвращение с языковых курсов|Языковая программа завершена/.test(e.title||''))e.text=String(e.text||'').replace(/\s*$/,'')+extra;
+ const e=recent77(head,/^(Возвращение с языковых курсов|Языковая программа завершена)$/);
+ if(extra&&e)e.text=String(e.text||'').replace(/\s*$/,'')+extra;
  else if(extra&&list.length)log('Возвращение в клуб',list.join(', ')+': занятия снова идут. Взносы — со следующего месяца.','Хобби');
 }
 if(B27577.cancelLanguageStay53)cancelLanguageStay53=function(id,...rest){
@@ -624,6 +670,12 @@ if(B27577.travelDraftMenu52)travelDraftMenu52=function(d,...rest){
 };
 
 // ======================= прогноз = факт =======================
+// Отложенная поездка (hold57) или та, чей план дороги и ухода не сходится, в свой месяц не уедет — её строк нет, пока
+// она не уедет (familyReviewHold270 сдвигает отъезд на месяц, когда причина отпала).
+function held27577(t){
+ if(t.hold57)return true;
+ try{return typeof journeyWhy57==='function'&&typeof tripDraft57==='function'&&journeyWhy57(tripDraft57(t)).length>0;}catch(e){return false;}
+}
 // Няня на время поездки (family270): оплата при отъезде — строка на месяц отъезда.
 function sitterDue27577(t){
  if(!t||t.sitterPaid270||t.stayHome86||typeof familySitterFee270!=='function')return 0;
@@ -631,7 +683,7 @@ function sitterDue27577(t){
 }
 function due27577(T){
  const out=[];
- for(const t of s.travel52?.trips||[])if(['planned','requested','approved'].includes(t.status)&&t.departure===T){
+ for(const t of s.travel52?.trips||[])if(['planned','requested','approved'].includes(t.status)&&t.departure===T&&!held27577(t)){
   for(const x of tripDue27577(t))out.push({...x,id:'trip27577:'+t.id+':'+x.key});
   const v=sitterDue27577(t);if(v>=.5)out.push({key:'sitter',v,label:T77.nannyLine,id:'sitter270:'+t.id});
  }
@@ -642,7 +694,8 @@ function dueSum27577(T=tick77()){return due27577(T).reduce((n,x)=>n+x.v,0);}
 // Клубы после языковой программы: в месяцы после возвращения взнос снова идёт.
 function clubsDue27577(T=tick77()){
  if(T<=clubsBackAt27577())return 0;
- return (s.clubs19?.memberships||[]).filter(m=>m.status==='paused'&&m.blocked===LANG_BLOCK27577&&clubLocal19(m)&&clubLanguage19(m)).reduce((n,m)=>n+clubFee19(m),0);
+ if(!langStayOf27577()&&s.trips27577?.clubsOld)return 0;
+ return (s.clubs19?.memberships||[]).filter(clubBackOk27577).reduce((n,m)=>n+clubFee19(m),0);
 }
 if(B27577.lines27514)lines27514=function(...args){
  const L=B27577.lines27514.apply(this,args);
@@ -665,3 +718,32 @@ if(B27577.monthlyBudget)monthlyBudget=function(...args){
  }catch(e){console.error(e);}
  return b;
 };
+
+// ======================= 6. «Ожидают ответа»: программу отменят из-за присмотра =======================
+// Запланированная программа уезжает в течение двух месяцев, дети младше 12 остаются, а присмотра нет — пункт заранее
+// (иначе к отъезду её просто отменят). Только чтение; открывает «С кем останутся дети». Класс — noticeClass277.lang27577.
+function langNotice27577(){
+ try{
+  const t=langStayOf27577();
+  if(!t||t.status==='away'||s.dead||s.age<18||fin77(t.review)-tick77()>2)return null;
+  if(t.status==='visa'&&fin77(t.roll)>=.88)return null;
+  if(!kids77().length||langKidsCover27577(t.months,t))return null;
+  return t;
+ }catch(e){return null;}
+}
+for(const k of ['decisionItems24','decisionRecord24','decisionActive24','openDecision24'])B27577[k]=typeof window[k]==='function'?window[k]:null;
+if(B27577.decisionItems24)decisionItems24=function(...args){
+ const list=B27577.decisionItems24.apply(this,args);
+ try{
+  const t=langNotice27577();
+  if(!Array.isArray(list)||!t)return list;
+  const ref={kind:'lang27577',id:t.id};
+  if(typeof snoozed270==='function'&&snoozed270(ref,t))return list;
+  const item={ref,q:t,title:T77.lnTitle,note:T77.lnNote,expires:t.review};
+  const i=list.findIndex(x=>x?.ref?.kind==='thought2771');
+  return i>=0?[...list.slice(0,i),item,...list.slice(i)]:[...list,item];
+ }catch(e){console.error(e);return list;}
+};
+if(B27577.decisionRecord24)decisionRecord24=function(ref,...a){return ref?.kind==='lang27577'?langNotice27577():B27577.decisionRecord24.call(this,ref,...a);};
+if(B27577.decisionActive24)decisionActive24=function(ref,...a){return ref?.kind==='lang27577'?!!langNotice27577():B27577.decisionActive24.call(this,ref,...a);};
+if(B27577.openDecision24)openDecision24=function(kind,id,...a){return kind==='lang27577'?kidsLangMenu27577(()=>languageStayMenu53()):B27577.openDecision24.call(this,kind,id,...a);};

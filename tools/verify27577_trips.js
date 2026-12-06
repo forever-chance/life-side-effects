@@ -371,6 +371,83 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+
+    // ---------- 7. По проверке: окно присмотра после «Согласиться», старая командировка, дописки, отложенная поездка ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 36, prof: 'developer', cashK: 20 });
+        const kid = __kid(5, 'f');
+        const z = events54(); z.lastBusiness = -100; z.business = [];
+        const R = Math.random; Math.random = () => .5; const q = offerBusiness54(); Math.random = R;
+        if (!q) return { noq: true };
+        businessOfferMenu54(q.id); __click(/^Согласиться$/);
+        out.title = document.querySelector('#modal h2')?.textContent || '';
+        __close();
+        // Командировка, принятая до 275.77 (без kind27577), у профессии, у которой их больше нет, — доезжает.
+        const t = travel52().trips.find(t => t.id === q.trip);
+        if (t) { t.childcare86 = { [kid.id]: { helper: 'nanny270', status: 'accepted', tick: s.clock.ticks, until: s.clock.ticks + 5 } }; }
+        delete q.kind27577; s.job.professionId = 'tutor';
+        for (let i = 0; i < 3 && t && !['completed', 'cancelled', 'interrupted'].includes(t.status); i++) __month();
+        out.oldTrip = t?.status;
+        out.bizRec = s.log.find(e => e.title === 'Командировка завершена')?.text || '';
+        return out;
+      });
+      if (r.error || r.noq) check(false, '7. командировка и дети', r);
+      else {
+        check(/С кем останутся дети/.test(r.title), '7. «Согласиться» с детьми без присмотра — окно присмотра командировки, без ошибок', r.title);
+        check(r.oldTrip === 'completed' && /Результаты \+/.test(r.bizRec), '7. командировка, принятая до 275.77, доезжает у профессии «без выездов»; дописка «Результаты +N» к записи', r);
+      }
+      check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 33, prof: 'developer', cashK: 40 });
+        s.job = null; s.flags.lastSalary = 0;
+        const kid = __kid(6, 'm');
+        const z = languageStays53();
+        // Пункт «Ожидают ответа» заранее: отъезд через 2 мес., присмотра нет.
+        const t = { id: 'lang79', country: 'fr', months: 1, home: s.country, homeCity: residenceCity(), language: country16.fr[0], fee: 50, visaFee: 1, status: 'visa', created: s.clock.ticks, review: s.clock.ticks + 2, roll: .1, attended: 0 };
+        z.trips.push(t);
+        out.item = (decisionItems24() || []).some(i => i?.ref?.kind === 'lang27577');
+        // Выбор после заявки — один источник: няня снимает отмену.
+        kidsLangMenu27577(); __click(/^Няня, пока вас нет/); __close();
+        out.tk = t.kids27577?.who; out.item2 = (decisionItems24() || []).some(i => i?.ref?.kind === 'lang27577');
+        // Денег на программу хватает, на первый месяц няни — нет: отмена без списания.
+        s.cash = t.fee + langNannyFee27577() * .3;
+        out.why = languageStayWhy53('fr', 1);
+        __month(); __month(); out.st = t.status; out.paid = __ledger('lang79').length;
+        // Отложенная поездка — без строк ухода и няни.
+        s.cash = c().cost * 20;
+        const m = __elder(2); elderAwayMenu27577(m.id); __click(/^Помощник за ваш счёт/); __close();
+        const tr = { id: 'trip79', country: s.country, city: cities[s.country].find(c => c !== residenceCity()), days: 7, comfort: 'standard', home: s.country, homeCity: residenceCity(), fee: 10, status: 'planned', departure: s.clock.ticks + 1, created: s.clock.ticks, review: s.clock.ticks + 1 };
+        travel52().trips.push(tr);
+        out.lineFree = at27514(1, () => (lines27514().out || []).filter(l => String(l.id).startsWith('trip27577:trip79')).reduce((n, l) => n + l.v, 0));
+        tr.hold57 = { reason: 'тест', tick: s.clock.ticks };
+        out.lineHeld = at27514(1, () => (lines27514().out || []).filter(l => String(l.id).startsWith('trip27577:trip79')).reduce((n, l) => n + l.v, 0));
+        tr.status = 'cancelled';
+        // Клубы старого сохранения — один раз.
+        const st = clubState19(); const type = Object.keys(clubsCatalog19).find(k => !clubsCatalog19[k].language53 && clubAge23(k));
+        st.memberships.push({ id: 'c79', type, country: s.country, city: residenceCity(), language: country16[s.country][0], status: 'paused', blocked: 'Языковая поездка: клуб дома на паузе', joined: 0, progress: 0, sessions: 0, totalPaid: 0, lastPaid: -1, lastProcessed: -1, lastRoster: 0, roster: [] });
+        __month(); out.c1 = st.memberships.find(x => x.id === 'c79').status;
+        const m2 = st.memberships.find(x => x.id === 'c79'); m2.status = 'paused'; m2.blocked = 'Языковая поездка: клуб дома на паузе';
+        __month(); out.c2 = m2.status;
+        return out;
+      });
+      if (r.error) check(false, '7. языковая программа по проверке', r);
+      else {
+        check(r.item === true && r.item2 === false && r.tk === 'nanny', '7. «Ожидают ответа» заранее; выбор няни после заявки идёт в программу (один источник) и снимает пункт', r);
+        check((r.why || []).some(w => /первый месяц няни/.test(w)) && r.st === 'cancelled' && r.paid === 0, '7. на программу и первый месяц няни не хватает — серая при заявке, к отъезду отмена без списания', r);
+        check(r.lineFree > 0 && r.lineHeld === 0, '7. отложенная поездка — без строки помощника в прогнозе', r);
+        check(r.c1 === 'active' && r.c2 === 'paused', '7. клубы старого сохранения возвращаются один раз', r);
+      }
+      check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
   } catch (e) { check(false, 'исключение', String(e && e.stack || e)); }
   await browser.close();
   console.log(`\n${pass} ok, ${fail} FAIL`);
