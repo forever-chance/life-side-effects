@@ -242,9 +242,10 @@ function leaving2737(dest){
  if(!on2737())return [];
  return ownedVehicles56().filter(v=>vehicleLocal56(v)&&(v.country!==dest.country||v.city!==dest.city)&&(v.kind==='bike'?s.age>=12:s.age>=16));
 }
+// Черновик живёт в этом месяце и в этой жизни: закрыли окно крестиком — через месяц выбор заново, по новым ценам.
 function draftOf2737(dest){
- const key=key2737(dest);
- if(!draft2737||draft2737.key!==key){const p=planFor2737(dest);draft2737={key,items:p?{...p.items}:{}};}
+ const key=key2737(dest),sid=s.saveId||'',t=tick2737();
+ if(!draft2737||draft2737.key!==key||draft2737.tick!==t||draft2737.sid!==sid){const p=planFor2737(dest);draft2737={key,tick:t,sid,items:p?{...p.items}:{}};}
  return draft2737;
 }
 function bringQuote2737(v,dest){return importQuote2737(v,dest.country,dest.city);}
@@ -352,7 +353,9 @@ function applyPlan2737(ids){
      if(bringVehicle56(id))lines.push(fill2737(T.logBring,{N:name,X:money(fee)}));
      else lines.push(fill2737(T.logFail,{N:name,R:cash2737()+.001<fee?'не хватило денег':'ввоз не разрешён'}));
     }else if(item.k==='sell'){
-     const price=item.price!=null?item.price*fx:vehicleValue56(v);
+     // Переезд «по задаче» исполняется через месяцы: цена кнопки, но не выше нынешней (поломка и износ за это время).
+     let price=item.price!=null?item.price*fx:vehicleValue56(v);
+     if(plan.kind==='task')price=Math.min(price,vehicleValue56(v));
      pin2737.value[id]=price;
      if(sellVehicle56(id))lines.push(fill2737(T.logSell,{N:name,X:money(price)}));
      else lines.push(fill2737(T.logFail,{N:name,R:'денег не хватило закрыть кредит'}));
@@ -476,14 +479,13 @@ if(B2737.choose)choose=function(...args){
  try{if(on2737()&&s.transport56.plan2737&&settle2737(null,{})){save();render();}}catch(e){console.error(e);}
  return out;
 };
-// Сообщение «Транспорт остался…» о решённом не пишется; решение исполняется и здесь, если переезд дошёл сюда без оболочки.
+// Сообщение «Транспорт остался…» о решённом не пишется. Исполняет решение не он (его зовёт и render): оболочки переезда и choose.
 observeTransportMove56=function(...args){
  const plan=planMatches2737(ctx2737);
  if(!plan)return B2737.observeTransportMove56.apply(this,args);
  const keep=log;let out;
  log=function(title,...rest){if(title==='Транспорт остался по прежнему адресу')return;return keep.call(this,title,...rest);};
  try{out=B2737.observeTransportMove56.apply(this,args);}finally{log=keep;}
- if(plan.kind==='now'&&!ctx2737)settle2737(null,{});
  return out;
 };
 // Месяц: устаревший план — долой; родственник перестал держать (вы вернулись в город машины, он умер или уехал).
