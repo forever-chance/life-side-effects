@@ -621,8 +621,11 @@ function commitItem27576(key){
 // ======================= входы =======================
 // Прежняя вкладка «Планы» (setTab('plans') — «Приостановить дополнительные планы» в старой «Нагрузке», переход к планам)
 // открывала «Личное дело» без подсветки вкладки. Теперь — панель «Обязательства».
+/* 275.76.1: панель — окно, а окно ставит время на паузу (s.clock.choiceActive). Открываем его только по нажатию (кнопка,
+   вариант окна, клавиша); вызов setTab('plans') из отрисовки или кода — прежняя вкладка, без записи в s. */
+function userAct27576(){try{const e=typeof window!=='undefined'?window.event:null;return !!e&&/^(click|pointer|mouse|touch|key)/.test(String(e.type||''));}catch(e){return false;}}
 if(B27576.setTab)setTab=function(t,...args){
- if(t==='plans'&&s&&!s.dead&&s.clock){try{if(typeof closeModal==='function'&&document.getElementById('modal')?.open)closeModal();}catch(e){}commitMenu27576();return;}
+ if(t==='plans'&&s&&!s.dead&&s.clock&&userAct27576()){try{if(typeof closeModal==='function'&&document.getElementById('modal')?.open)closeModal();}catch(e){}commitMenu27576();return;}
  return B27576.setTab.call(this,t,...args);
 };
 if(B27576.loadMenu29)loadMenu29=function(...args){

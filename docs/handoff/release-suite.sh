@@ -116,8 +116,14 @@ run verify27575_sverka.inf node tools/verify27575_sverka.js
 run verify27526_child.inf node tools/verify27526_child.js
 # 273.10: окна близких, детей и быта — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27310_windows.inf node tools/verify27310_windows.js
+# 273.7: окна транспорта, машина при переезде, ремонт по классу — с индексом (INF=off — в цикле verify27*_* выше).
+run verify2737_transport.inf node tools/verify2737_transport.js
 # 275.76: обязательства, подтверждение отмены, выезд из аренды с уведомлением, отмена учёбы — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27576_commit.inf node tools/verify27576_commit.js
+# 258.1: ранняя смерть — внешняя составляющая риска, дети с 1 года, причина, продолжение за ребёнка — с индексом и INF=off.
+run verify2581_death.inf node tools/verify2581_death.js
+run verify2581_death env INF=off node tools/verify2581_death.js
+run verify27577_trips.inf node tools/verify27577_trips.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
