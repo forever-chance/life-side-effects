@@ -23,7 +23,8 @@
 //  меняется только порог (обёртка deathChance258), поток случайных чисел игры не сдвигается.
 //
 // Не посреди очевидного (внешней составляющей нет): первые cfg.guard месяцев жизни и продолжения за близкого,
-// пока ждёте ребёнка (s.familyLife.birth) и два месяца после рождения своего ребёнка.
+// пока героиня вынашивает ребёнка (не усыновление, не суррогатная мать, не беременность партнёрши) и два месяца после
+// рождения своего ребёнка (месяц рождения и следующий).
 //
 // Причина (fixes2758: s.deathCause2758): у каждой смерти выбирается составляющая — по их долям в риске этого года
 // (h2752, не Math.random); внешняя — причина по возрасту, полу и тому, как вы жили (mortality2581Causes): в 8 —
@@ -35,13 +36,10 @@
 // ставят deathChance258 = () => 0, выключают и внешнюю составляющую.
 
 const mortality2581Base={deathChance258,mortality258,log,start,
+ finalizePlayerEstate58:typeof finalizePlayerEstate58==='function'?finalizePlayerEstate58:null,
  continueAs274:typeof continueAs274==='function'?continueAs274:null};
 
-// Ключ 'death.external' в характере (277.2): только множитель, итог черт ×0,5…×1,5.
-if(typeof traitKeys2772==='object'){
- traitKeys2772['death.external']={type:'mul'};
- for(const [id,v] of Object.entries(mortality2581Traits))(traitFx2772[id]??={})['death.external']=v;
-}
+// Ключ 'death.external' в характере (277.2) — в traits2772-data.js (traitKeys2772, traitFx2772, карточки черт).
 // Бросок причины — по зерну жизни; у наследника 274 — свой (ключ без тика и id).
 if(typeof heroKeys27568!=='undefined'&&Array.isArray(heroKeys27568)&&!heroKeys27568.includes('2752|2581|'))heroKeys27568.push('2752|2581|');
 
@@ -100,12 +98,24 @@ function mult2581(){
  return Math.max(lo,Math.min(hi,m));
 }
 
+// Ребёнка вынашиваете вы: беременность (не усыновление и не суррогатная мать), вынашивающая — героиня (275.19 —
+// carrier27519 'player'; без поля — по полу героя: у мужчины беременна партнёрша, это не пауза).
+function carrying2581(){
+ const b=s.familyLife?.birth;
+ if(!b||b.method!=='birth')return false;
+ return b.carrier27519?b.carrier27519==='player':s.gender==='f';
+}
+// Машина или велосипед в семье героя-ребёнка (свой или родителей) — для детских причин на дороге. Только чтение.
+function familyVehicle2581(kind){
+ const par=new Set((s.people||[]).filter(p=>p.alive&&['Мать','Отец'].includes(p.role)).map(p=>p.id));
+ return (s.transport56?.vehicles||[]).some(v=>v&&v.kind===kind&&v.status==='owned'&&(v.owner==='player'||par.has(v.owner)));
+}
 // Почему сейчас внешней смерти нет (пустая строка — может быть).
 function guard2581(){
  const t=s.clock?.ticks??0,t0=s.mort2581?.t0;
  if(Number.isFinite(t0)&&t-t0<mortality2581Cfg.guard)return 'начало жизни';
- if(s.familyLife?.birth)return 'ждёте ребёнка';
- if((s.people||[]).some(p=>p.alive&&Number.isFinite(p.bio27?.born)&&t-p.bio27.born<=2&&(p.bio27.parents||[]).includes('player')))return 'родился ребёнок';
+ if(carrying2581())return 'ждёте ребёнка';
+ if((s.people||[]).some(p=>p.alive&&Number.isFinite(p.bio27?.born)&&t-p.bio27.born<2&&(p.bio27.parents||[]).includes('player')))return 'родился ребёнок';
  return '';
 }
 // Годовой риск внешней составляющей на возрасте age (бросок в день рождения).
@@ -134,13 +144,14 @@ function causeCtx2581(){
  const row=row2581(s.country);
  return {age:s.age,g:s.gender,travel:travel2581(),drink:s.age>=16?habit2581('drink'):0,smoke:s.age>=16?habit2581('smoke'):0,
   job:s.age>=16&&dangerJob2581()>0,
-  crime:crime2581(),violent:mortality2581Violent[s.country]??.4,poor:row.k>=5};
+  crime:crime2581(),violent:mortality2581Violent[s.country]??.4,poor:row.k>=5,
+  famCar:s.age<16&&familyVehicle2581('car'),famBike:s.age<16&&familyVehicle2581('bike')};
 }
-function externalCause2581(){
+function externalCause2581(natural=false){
  const x=causeCtx2581(),w=[];
- for(const c of mortality2581Causes){const v=+c.w(x)||0;if(v>0)w.push([c.t,v]);}
- if(!w.length)return 'несчастный случай';
- const total=w.reduce((a,[,v])=>a+v,0);let r=hash2581('cause|'+s.age)*total;
+ for(const c of mortality2581Causes){if(natural&&!c.nat)continue;const v=+c.w(x)||0;if(v>0)w.push([c.t,v]);}
+ if(!w.length)return natural?'внезапная остановка сердца':'несчастный случай';
+ const total=w.reduce((a,[,v])=>a+v,0);let r=hash2581((natural?'nat|':'cause|')+s.age)*total;
  for(const [t,v] of w)if((r-=v)<0)return t;
  return w[w.length-1][0];
 }
@@ -154,6 +165,10 @@ mortality258=function(...args){
    const comp=share>0&&hash2581('comp|'+s.age)<share?'ext':'health';
    s.mort2581={...(s.mort2581||{}),comp,age:s.age,h:+L.h.toFixed(5),e:+L.e.toFixed(5)};
    if(comp==='ext'&&!(s.illness?.name&&s.illness.severity==='тяжёлая'))s.deathCause2758=externalCause2581();
+   // Смерть от здоровья, которую fixes2758 назвал несчастным случаем («здоровье обычное для своих лет»): несчастные
+   // случаи теперь — внешняя часть, здесь — болезнь, найденная поздно, или внезапное (только «естественные»).
+   else if(comp==='health'&&typeof externalCause2758==='function'&&s.deathCause2758&&s.deathCause2758===externalCause2758(s.age))
+    s.deathCause2758=externalCause2581(true);
   }
  }catch(e){console.error(e);}
  last2581=null;
@@ -178,5 +193,27 @@ start=function(...args){
 if(mortality2581Base.continueAs274)continueAs274=function(...args){
  const out=mortality2581Base.continueAs274.apply(this,args);
  try{if(s&&!s.dead)s.mort2581={t0:s.clock?.ticks??0};}catch(e){}
+ return out;
+};
+
+// Ребёнок до 16: не «Имущество распределено между живыми наследниками» (estates58). Мелочь (меньше месяца расходов
+// страны, без жилья и своего дела) — без дела о наследстве: деньги молча у мамы или папы, питомцы — как раньше;
+// в «Последней записи» — «Вещи остались семье.». Больше — прежнее наследство, только та же строка вместо «Имущество…».
+const estateLine2581=' Имущество распределено между живыми наследниками, для питомцев организован уход.';
+if(mortality2581Base.finalizePlayerEstate58)finalizePlayerEstate58=function(...args){
+ if(!(s?.dead&&s.age<16))return mortality2581Base.finalizePlayerEstate58.apply(this,args);
+ const z=typeof estates58==='function'?estates58():null;
+ if(!z||z.finalized)return;
+ const cash=Math.max(0,+s.cash||0),biz=typeof ownedEnterprises168==='function'?ownedEnterprises168().length:0;
+ if(cash<c().cost/12&&!(s.properties||[]).length&&!biz){
+  z.finalized=true;
+  const par=(s.people||[]).find(p=>p.alive&&['Мать','Отец'].includes(p.role));
+  if(par&&cash>0)par.privateCash=(+par.privateCash||0)+cash;
+  for(const offer of (z.petOffers||[]).filter(q=>q.status==='offered'))try{defaultPetHome58(offer);}catch(e){console.error(e);}
+  s.ending=(s.ending||'Жизнь завершилась.')+' Вещи остались семье. История этой жизни завершена.';
+  return;
+ }
+ const out=mortality2581Base.finalizePlayerEstate58.apply(this,args);
+ if(typeof s.ending==='string')s.ending=s.ending.replace(estateLine2581,' Вещи остались семье.');
  return out;
 };

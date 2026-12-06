@@ -21,17 +21,22 @@ vm.runInContext(`var deathChance258=function(age,trend){if(age<16)return 0;retur
  function habits78(){return {drink:{strength:__cur.drink||0},smoke:{strength:__cur.smoke||0}};}
  function homeArea288(){return __cur.crime==null?null:{crime:__cur.crime};}
  function crimeMul288(c){return Math.max(.75,Math.min(1.5,.6+c*.015));}
- var traitKeys2772={},traitFx2772={};
  function trait2772(p,key){let v=1;for(const id of (__cur.tr||'').split(',').filter(Boolean)){const x=traitFx2772[id]?.[key];if(x!=null)v*=x;}return Math.max(.5,Math.min(1.5,v));}`, sb);
+load('traits2772-data.js'); /* 258.1: ключ death.external — в данных 277.2 */
 load('mortality2581-data.js'); load('mortality2581.js');
 if (HEALTH) sb.mortality2581Cfg.health = +HEALTH;
 if (process.env.MULMEAN_SET) sb.mortality2581Cfg.mulMean = +process.env.MULMEAN_SET;
 if (process.env.HOLD) sb.mortality2581Cfg.hold = +process.env.HOLD; /* подбор: HOLD, FADE — после 60 */
+if (process.env.SHAPE_M) { const [h, b, r] = process.env.SHAPE_M.split(',').map(Number); Object.assign(sb.mortality2581Cfg.shape.m, { hump: [h, 23, 9], base: b, rise: r }); } /* подбор формы */
+if (process.env.SHAPE_F) { const [h, b, r] = process.env.SHAPE_F.split(',').map(Number); Object.assign(sb.mortality2581Cfg.shape.f, { hump: [h, 22, 9], base: b, rise: r }); }
 if (process.env.FADE) sb.mortality2581Cfg.fade = +process.env.FADE;
 const injury = fs.readFileSync(path.join(ROOT, 'injury315-data.js'), 'utf8').match(/const injury315Profs=(\{[\s\S]*?\n\});/);
 if (injury) vm.runInContext('var injury315Profs=' + injury[1].replace(/\/\/[^\n]*/g, ''), sb);
 
-const lives = fs.readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(r => r.years?.length > 5 && !r.fatal);
+// FILE — один файл или несколько через запятую; политики (random, worker, care…) весят поровну (POLICY_EQUAL=0 — по числу жизней).
+const lives = FILE.split(',').flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))).filter(r => r.years?.length > 5 && !r.fatal);
+const pol = {}; for (const r of lives) pol[r.policy] = (pol[r.policy] || 0) + 1;
+const eq = process.env.POLICY_EQUAL !== '0', npol = Object.keys(pol).length;
 // По траектории: здоровье и поведение по возрасту, сглаженное здоровье как в mortality258.
 function prep(r) {
   const by = {}; for (const y of r.years) by[y.age] = y;
@@ -46,19 +51,22 @@ function prep(r) {
   }
   return out;
 }
-const T = lives.map(r => ({ cc: r.start.country, t: prep(r) }));
+const T = lives.map(r => ({ cc: r.start.country, t: prep(r), w: eq ? 1 / (pol[r.policy] * npol) : 1 / lives.length }));
 let mulSum = 0, mulN = 0;
+let __w = 1;
 function ext(cc, g, a, cur) {
   sb.__cur = cur; sb.s = { age: a, gender: g, country: cc, job: cur.prof ? { professionId: cur.prof } : null, clock: { ticks: 1e6 }, mort2581: { t0: -1e9 }, people: [],
     transport56: {}, habits78: { drink: { strength: cur.drink || 0 }, smoke: { strength: cur.smoke || 0 } }, character43: { ids: (cur.tr || '').split(',').filter(Boolean) } };
-  if (a >= 16 && a <= 60) { mulSum += sb.mult2581(); mulN++; }
+  if (a >= 16 && a <= 60) { mulSum += sb.mult2581() * __w; mulN += __w; }
   return sb.extChance2581(a);
 }
 function stats(cc, g, list, withExt) {
   let q15 = 0, q45 = 0, mean = 0, ages = [];
-  for (const { t } of list) {
+  let W = 0;
+  for (const { t, w: w0 } of list) {
+    const w = w0; W += w; __w = w;
     let K = 1; if (withExt) for (let a = 2; a <= 15; a++) K *= 1 - ext(cc, g, a, t[a].cur);
-    q15 += 1 - K;
+    q15 += w * (1 - K);
     let S = 1, S60 = null, m = 0; const dist = [];
     for (let a = 16; a <= 100; a++) {
       const h = sb.mortality2581Base.deathChance258(a, t[a].trend), e = withExt ? ext(cc, g, a, t[a].cur) : 0;
@@ -66,11 +74,11 @@ function stats(cc, g, list, withExt) {
       dist.push([a, S * p]); m += a * S * p; S *= 1 - p;
       if (a === 60) S60 = S;
     }
-    q45 += 1 - S60; mean += m; ages.push(dist);
+    q45 += w * (1 - S60); mean += w * m; ages.push([w, dist]);
   }
-  const n = list.length;
+  const n = W;
   // Медиана смеси распределений.
-  const all = {}; for (const d of ages) for (const [a, w] of d) all[a] = (all[a] || 0) + w / n;
+  const all = {}; for (const [w, d] of ages) for (const [a, x] of d) all[a] = (all[a] || 0) + w * x / n;
   let c = 0, med = 100; for (let a = 16; a <= 100; a++) { c += all[a] || 0; if (c >= .5) { med = a; break; } }
   return { q15: 1000 * q15 / n, q45: 1000 * q45 / n, mean: mean / n, med };
 }
@@ -82,7 +90,7 @@ for (const cc of CCS.split(',')) for (const g of ['m', 'f']) {
   rows.push([cc, g, target, sb.mortality2581Country[cc].k, a.q15.toFixed(1), b.q45.toFixed(0), a.q45.toFixed(0), ao ? ao.q45.toFixed(0) + ' (' + own.length + ')' : '—',
     ((a.q45 / target - 1) * 100).toFixed(0) + '%', b.mean.toFixed(1), a.mean.toFixed(1), (a.mean - b.mean).toFixed(1), b.med, a.med]);
 }
-console.log('траекторий: ' + T.length + (HEALTH ? ', cfg.health=' + HEALTH : ''));
+console.log('траекторий: ' + T.length + ' (' + Object.entries(pol).map(([k, v]) => k + ' ' + v).join(', ') + (eq ? ', политики поровну' : '') + ')' + (HEALTH ? ', cfg.health=' + HEALTH : ''));
 console.log(['стр', 'пол', '45q15 цель', '15q1 цель', '15q1', '45q15 до', '45q15 после', 'после, свои', 'откл.', 'средн. до', 'средн. после', 'сдвиг', 'мед. до', 'мед. после'].join('\t'));
 for (const r of rows) console.log(r.join('\t'));
 if (process.env.MULMEAN) console.log('среднее поведение 16–60: ' + (mulSum / mulN).toFixed(3));

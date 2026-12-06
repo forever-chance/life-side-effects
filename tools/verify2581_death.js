@@ -8,12 +8,15 @@
 //   те же числа); бросок смерти — ровно один Math.random в год, как раньше (поток случайных чисел не сдвигается).
 // • Поправки поведения: за рулём > пешком, выпивка 6 — ×1,6, курение с 35, опасная работа, черты «Осторожный» ×0,8 и
 //   «Авантюрный» ×1,25 (ключ death.external), итог в пределах ×0,7…×2.
-// • Не посреди очевидного: первые 12 месяцев жизни, ожидание ребёнка, ребёнок родился в этом месяце — ноль;
+// • Не посреди очевидного: первые 12 месяцев жизни, героиня вынашивает (не партнёрша, не усыновление), месяц рождения
+//   своего ребёнка и следующий — ноль;
 //   старое сохранение без отметки — не начало жизни.
 // • Причина: составляющая по долям риска (h2752, без Math.random); внешняя — по возрасту: в 8 — вода, двор, инфекция,
 //   без инфаркта; в 19 — дорога, вода, изредка передозировка; в 45 — инфаркт, инсульт, рак; тяжёлая болезнь —
-//   по-прежнему сама (fixes2758); причина не меняется при повторном расчёте.
-// • Смерть героя-ребёнка (8 лет): «Последняя запись» — «Жизнь оборвалась слишком рано.» с причиной, финальный экран,
+//   по-прежнему сама (fixes2758); передозировка — только у пьющего; ребёнок без машины и велосипеда в семье — без них;
+//   смерть от здоровья, которую fixes2758 назвал бы несчастным случаем, — естественная причина; не меняется при повторе.
+// • Смерть героя-ребёнка (8 лет): «Последняя запись» — «Жизнь оборвалась слишком рано.» с причиной, «Вещи остались семье.»
+//   вместо «Имущество распределено…», финальный экран,
 //   итоги 309 без ошибок и без долголетия; «Продолжить за близкого» — за родителя (взрослый) и за брата или сестру
 //   (несовершеннолетний) — работает, у новой жизни внешней смерти первые 12 месяцев нет.
 // • Взрослая ранняя смерть (19 и 45): причина внешняя, в «Истории» и на экране.
@@ -28,6 +31,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 2581 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await ctx.addInitScript(() => { let t = 1.76e12; Date.now = () => (t += 1); }); /* зерно жизни (visualSeed33) — от Date.now: без этого разные жизни */
   await ctx.addInitScript(seed => { let a = seed >>> 0; window.__rc = 0; Math.random = function () { window.__rc++; a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -122,8 +126,12 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       s.age = 30; s.mort2581 = { t0: s.clock.ticks - 3 }; g.start = extChance2581(30);
       s.mort2581 = { t0: s.clock.ticks - 13 }; g.after = extChance2581(30);
       delete s.mort2581; g.old = extChance2581(30);
-      s.familyLife ??= {}; s.familyLife.birth = { due: s.clock.ticks + 3 }; g.birth = extChance2581(30); delete s.familyLife.birth;
-      s.people.push({ id: 'kid2581', alive: true, age: 0, role: 'Ребенок', bio27: { born: s.clock.ticks - 1, parents: ['player'] } }); g.born = extChance2581(30); s.people.pop();
+      s.familyLife ??= {}; const g0 = s.gender;
+      s.gender = 'f'; s.familyLife.birth = { method: 'birth', due: s.clock.ticks + 3 }; g.birth = extChance2581(30);
+      s.familyLife.birth = { method: 'birth', due: s.clock.ticks + 3, carrier27519: 'p-x' }; g.partnerCarries = extChance2581(30);
+      s.familyLife.birth = { method: 'adoption', due: s.clock.ticks + 3 }; g.adopt = extChance2581(30);
+      s.gender = 'm'; s.familyLife.birth = { method: 'birth', due: s.clock.ticks + 3 }; g.male = extChance2581(30); s.gender = g0; delete s.familyLife.birth;
+      for (const [k, ago] of [['born', 1], ['born0', 0], ['born2', 2]]) { s.people.push({ id: 'kid2581', alive: true, age: 0, role: 'Ребенок', bio27: { born: s.clock.ticks - ago, parents: ['player'] } }); g[k] = extChance2581(30); s.people.pop(); }
       out.g = g;
       // Причины по возрасту (по многим зёрнам).
       const seed0 = s.visualSeed33, causes = {};
@@ -132,6 +140,16 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
         for (let i = 0; i < 300; i++) { s.visualSeed33 = 'v2581-' + i; const c = externalCause2581(); set[c] = (set[c] || 0) + 1; }
         causes[age + travel] = set;
       }
+      { s.age = 25; travel2758 = () => 'walk'; const hb = habits78(); hb.drink.strength = 0; const set0 = {}, set1 = {};
+        for (let i = 0; i < 300; i++) { s.visualSeed33 = 'v2581-' + i; set0[externalCause2581()] = 1; } hb.drink.strength = 3;
+        for (let i = 0; i < 300; i++) { s.visualSeed33 = 'v2581-' + i; set1[externalCause2581()] = 1; } hb.drink.strength = 0;
+        causes.od = [!!set0['отравление — передозировка'], !!set1['отравление — передозировка']];
+        const nat = {}; for (const a of [25, 45, 70]) { s.age = a; for (let i = 0; i < 200; i++) { s.visualSeed33 = 'v2581-' + i; nat[externalCause2581(true)] = 1; } }
+        causes.nat = Object.keys(nat);
+        // Ребёнок без машины и велосипеда в семье — без «ехали в машине с семьёй» и «на велосипеде».
+        s.age = 12; const vs = s.transport56?.vehicles; if (s.transport56) s.transport56.vehicles = []; const kid = {};
+        for (let i = 0; i < 300; i++) { s.visualSeed33 = 'v2581-' + i; kid[externalCause2581()] = 1; }
+        if (s.transport56) s.transport56.vehicles = vs; causes.kidNoCar = Object.keys(kid); }
       travel2758 = keepT; s.visualSeed33 = seed0;
       s.age = 45; out.stable = externalCause2581() === externalCause2581();
       out.causes = causes;
@@ -158,7 +176,8 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       check(r.traitKey, 'ключ death.external в характере 277.2');
       check(r.heroKey, 'бросок причины у наследника 274 — свой (heroKeys27568)');
       check(r.g.start === 0 && r.g.after > 0 && r.g.old > 0, 'первые 12 месяцев жизни — ноль; старое сохранение без отметки — не начало', r.g);
-      check(r.g.birth === 0 && r.g.born === 0, 'пока ждёте ребёнка и сразу после рождения — ноль', r.g);
+      check(r.g.birth === 0 && r.g.born === 0 && r.g.born0 === 0 && r.g.born2 > 0, 'героиня вынашивает и два месяца после рождения (месяц рождения и следующий) — ноль, на третий — есть', r.g);
+      check(r.g.male > 0 && r.g.partnerCarries > 0 && r.g.adopt > 0, 'беременность партнёрши, вынашивает другая, усыновление — не пауза', r.g);
       const keys = o => Object.keys(o || {});
       const c8 = keys(r.causes['8walk']), c19 = keys(r.causes['19walk']).concat(keys(r.causes['19car'])), c45 = keys(r.causes['45walk']);
       check(c8.length >= 3 && c8.every(c => !/инфаркт|инсульт|передозиров|алкогол|за рулём/.test(c)), 'в 8 лет — вода, двор, инфекция, без инфаркта и руля', c8);
@@ -166,6 +185,9 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       check(r.causes['19car']['авария на дороге, вы были за рулём'] > r.causes['19walk']['авария на дороге, вы были за рулём'] || 0 === (r.causes['19walk']['авария на дороге, вы были за рулём'] || 0), 'за рулём — авария за рулём, пешком — нет', [r.causes['19car'], r.causes['19walk']]);
       check(c45.some(c => /инфаркт|инсульт|рак/.test(c)) && c45.every(c => !/лейкоз|во дворе|с семьёй/.test(c)), 'в 45 — инфаркт, инсульт, рак', c45);
       check(r.stable, 'причина не меняется при повторном расчёте');
+      check(r.causes.od[0] === false && r.causes.od[1] === true, 'передозировка — только у пьющего (выпивка от 1)', r.causes.od);
+      check(r.causes.nat.length >= 4 && r.causes.nat.every(c => !/машин|авари|вод|падени|нападени|пожар|угарн|отравлен/.test(c)), 'смерть от здоровья вместо несчастного случая — естественная причина', r.causes.nat);
+      check(r.causes.kidNoCar.every(c => !/с семьёй|велосипед/.test(c)), 'ребёнок без машины и велосипеда в семье — без аварии с семьёй и велосипеда', r.causes.kidNoCar);
     }
     check(!errors.length, 'страница без ошибок', errors);
     await ctx.close();
@@ -190,7 +212,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       try { const f = finaleData309(s, s); out.finale = !!f; out.facts = JSON.stringify(f.facts || f).slice(0, 2000); } catch (e) { out.finaleErr = String(e); }
       const cands = continueCandidates274().filter(c => !c.disabled);
       out.cands = cands.map(c => [c.id, c.label || c.role || '', c.minor]);
-      const pick = who === 'parent' ? cands.find(c => /Мать|Отец|Мама|Папа/.test((s.people.find(p => p.id === c.id) || {}).role || '')) : cands.find(c => /Сестра|Брат/.test((s.people.find(p => p.id === c.id) || {}).role || ''));
+      const pick = who === 'parent' ? cands.find(c => /Мать|Отец|Мама|Папа/.test((s.people.find(p => p.id === c.id) || {}).role || '')) : cands.find(c => c.minor && /Сестра|Брат/.test((s.people.find(p => p.id === c.id) || {}).role || ''));
       out.pick = pick ? (s.people.find(p => p.id === pick.id) || {}).role : null;
       if (!pick) return out;
       let ok = false; try { ok = continueAs274(pick.id); } catch (e) { out.contErr = String(e); }
@@ -203,7 +225,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
     if (BASE && !r.dead) { check(false, who + ': файлы 258.1 не подключены'); await ctx.close(); continue; }
     check(r.dead && r.age >= 8 && r.age < 16 && r.comp === 'ext', who + ': герой-ребёнок умер в ' + r.age + ' — внешняя составляющая', r);
     check(!!r.cause && !/инфаркт|рак лёгких|за рулём|передозиров|алкогол/.test(r.cause), who + ': причина детская — «' + r.cause + '»', r.cause);
-    check(/^Жизнь оборвалась слишком рано\./.test(r.last) && r.last.includes('Причина: ' + r.cause) && /^Жизнь оборвалась слишком рано\./.test(r.ending || ''), who + ': «Последняя запись» — «Жизнь оборвалась слишком рано.» с причиной', [r.last, r.ending]);
+    check(/^Жизнь оборвалась слишком рано\./.test(r.last) && r.last.includes('Причина: ' + r.cause) && /^Жизнь оборвалась слишком рано\./.test(r.ending || '') && /Вещи остались семье\./.test(r.ending || '') && !/Имущество распределено/.test(r.ending || ''), who + ': «Последняя запись» — «Жизнь оборвалась слишком рано.» с причиной', [r.last, r.ending]);
     check(r.html && !r.renderErr, who + ': финальный экран с причиной', r.renderErr || '');
     check(r.finale && !r.finaleErr && !/долголет|прожили дольше/i.test(r.facts || ''), who + ': итоги 309 без ошибок и без долголетия', r.finaleErr || r.facts);
     check(r.cont && !r.newDead && (who === 'parent' ? r.newAge >= 18 : r.minor), who + ': «Продолжить за близкого» (' + r.pick + ') работает, возраст ' + r.newAge, r);
