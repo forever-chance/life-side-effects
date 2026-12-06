@@ -700,7 +700,7 @@ function drivenToWork27371(v){
 function createBreakdown27371(v){
  const z=incidents56(),car=car27371(v),t=s.clock.ticks,name=vname27371(v);
  v.damage='Поломка в дороге';v.condition=Math.max(10,v.condition-3);
- const cost=c().cost*(car?.004:.0006),paid=payExpense23(cost,car?'Эвакуатор':'Такси после поломки','breakdown27371:'+v.id+':'+t);
+ const cost=c().cost*(car?.004:.0006)*(typeof towMul2737==='function'?towMul2737(v):1)/* 273.7: эвакуатор по классу машины */,paid=payExpense23(cost,car?'Эвакуатор':'Такси после поломки','breakdown27371:'+v.id+':'+t);
  if(paid)s.clock.spent+=cost;else s.clock.fatigue=clamp(s.clock.fatigue+3);
  const co=s.job?.company18;if(co&&Number.isFinite(co.performance))co.performance=Math.max(0,co.performance-1);
  const text=(car?'По дороге на работу машина сломалась — дальше своим ходом не доехать. ':'По дороге на работу велосипед сломался — дальше на нём не доехать. ')+
