@@ -208,7 +208,7 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
         check(r.kept && Math.abs(r.back) < 1e-6 && r.gone, '2. «Не отменять» ничего не меняет; отмена вернула ровно оплату', r);
         check(/Кого заденет/.test(r.b.text) && r.b.labels[0] === 'Отменить' && r.bGone, '2. визит: «Кого заденет» — человек, отмена после подтверждения', r.b);
         check(new RegExp('Снова подать[\\s\\S]*' + r.c.want).test(r.c.text) && r.cApp === 'cancelled' && new RegExp(r.c.want).test(r.cLog), '2. отзыв заявки: срок повтора назван в окне и в записи', r.c);
-        check(r.d.list && /близость −2/.test(r.d.text) && r.d.status === 'cancelled' && r.d.bond === -2, '2. встреча каталога: «близость −2» в окне и при отмене', r.d);
+        check(r.d.list && /близость −2/.test(r.d.text) && (r.d.text.match(/близость −2/g) || []).length === 1 && /Вернётся\s*денег при записи не брали/.test(r.d.text) && r.d.status === 'cancelled' && r.d.bond === -2, '2. встреча каталога: «близость −2» один раз — в «Кого заденет», «Вернётся» — без неё; при отмене −2', r.d);
       }
       check(!errors.length, '2. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
@@ -293,17 +293,88 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
         leaseExitMenu27576(); __click(/^Предупредить хозяина · пока без жилья$/); out.had = !!s.lease27576;
         __close(); leaseExitMenu27576(); out.labels = __labels(); __click(/^Отозвать уведомление$/); out.cancelled = !s.lease27576; out.log = s.log[0]?.title;
         leaseExitMenu27576(); __click(/^Предупредить хозяина · пока без жилья$/);
-        s.housing.occupant = __person('Друг', 60, 30, 'm').id; /* договор сменили другим путём (в подписи договора — жилец) */
+        // жилец сменился (въехал друг) — договор тот же, уведомление в силе
+        s.housing.occupant = __person('Друг', 60, 30, 'm').id;
+        out.keepOcc = !!active27576();
+        // договор действительно другой (другой город) — уведомление снимается с записью
+        const other = cities[s.country].find(c => c !== s.housing.city); s.housing.city = other;
         out.sigActive = !!active27576();
-        __month(); out.dropped = !s.lease27576; out.mode = s.housing.mode;
+        const n0 = s.log.length; __month(); out.dropped = !s.lease27576; out.mode = s.housing.mode;
+        out.dropLog = s.log.slice(0, s.log.length - n0).map(e => e.title + ': ' + e.text).find(t => /^Уведомление о выезде снято/.test(t)) || '';
         __close(); return out;
       });
       if (r.error || r.none) check(false, '3c. отзыв', r);
       else {
         check(r.had && r.labels.includes('Отозвать уведомление') && r.cancelled && r.log === 'Выезд отменён', '3c. «Отозвать уведомление» — договор продолжается, запись', r);
-        check(!r.sigActive && r.dropped && r.mode === 'rent', '3c. переехали другим путём — уведомление снимается само', r);
+        check(r.keepOcc, '3c. сменился жилец (въехал, съехал, умер) — уведомление в силе', r);
+        check(!r.sigActive && r.dropped && r.mode === 'rent' && /договор найма сменился|больше не снимаете/.test(r.dropLog), '3c. договор сменили другим путём — уведомление снято с записью', r);
       }
       check(!errors.length, '3c. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    {
+      // d. проверка 275.76: родитель уехал в другой город — «пока без жилья» с причиной; дети при «пока без жилья» — предупреждение;
+      //    устаревшее уведомление (откат) не исполняется; monthlyBudget за месяц до выезда — как было целиком; развилка 306 — игрока.
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 32 }); s.cash = c().cost * 5;
+        if (typeof leaseExitMenu27576 !== 'function') return { none: true };
+        const mom = __person('Мать', 60, 60, 'f'); mom.inner.trust = 70; mom.privateCash = c().cost * 20;
+        const kid = __kid(8, 'f');
+        __close(); render();
+        leaseExitMenu27576(); out.kidsText = __modal(); __click(new RegExp('^Предупредить хозяина · к родителям · ' + mom.name + '$'));
+        // monthlyBudget за месяц до выезда — целиком «как было»
+        const keep = s.lease27576; const mbWith = JSON.stringify(monthlyBudget()); delete s.lease27576; const mbWithout = JSON.stringify(monthlyBudget()); s.lease27576 = keep;
+        out.mbSame = mbWith === mbWithout;
+        // мама переехала в другой город до выезда
+        const other = cities[s.country].find(c => c !== residenceCity()); mom.city18 = other; delete mom.home59;
+        out.fc = forecast27514(3).map(f => f.notes.join('; '));
+        const city0 = residenceCity(), n0 = s.log.length;
+        __month(); __month();
+        out.city = residenceCity() === city0; out.mode = s.housing.mode;
+        out.end = s.log.slice(0, s.log.length - n0).map(e => e.title + ': ' + e.text).find(t => /^Аренда закончилась/.test(t)) || '';
+        out.forks = (s.forks306?.list || []).filter(x => /^(back|leave|moveCity|move)$/.test(x.kind)).map(x => x.kind + ':' + x.by);
+        return out;
+      });
+      if (r.error || r.none) check(false, '3d. проверка', r);
+      else {
+        check(/Кого заденет[\s\S]*«пока без жилья» — останутся без своего адреса/.test(r.kidsText), '3d. дети: «пока без жилья» — честно в «Кого заденет»', r.kidsText.slice(0, 600));
+        check(r.mbSame, '3d. monthlyBudget за месяц до выезда — целиком как было (без и с уведомлением одинаково)');
+        check(r.city && r.mode === 'unstable42' && new RegExp('живёт не в вашем городе').test(r.end) && /Дети — с вами/.test(r.end) && r.fc.some(x => /без своего жилья \(.*живёт не в вашем городе\)/.test(x)), '3d. мама уехала в другой город — «пока без жилья» с причиной, в прогнозе тоже, за ней не едем', r);
+      }
+      check(!errors.length, '3d. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      // e. развилка 306 при выезде к родителям — решение игрока; устаревшее уведомление не исполняется
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 32 }); s.cash = c().cost * 5;
+        if (typeof leaseExitMenu27576 !== 'function') return { none: true };
+        const mom = __person('Мать', 60, 60, 'f'); mom.inner.trust = 70; mom.privateCash = c().cost * 20;
+        __close(); render();
+        leaseExitMenu27576(); __click(new RegExp('^Предупредить хозяина · к родителям · ' + mom.name + '$')); __close();
+        __month(); __month();
+        out.mode = s.housing.mode;
+        out.forks = (s.forks306?.list || []).filter(x => x.kind === 'back').map(x => x.kind + ':' + x.by);
+        // устаревшее: снова съехать в аренду и подать уведомление «задним числом» (срок прошёл 3 мес. назад)
+        moveHome('rent', residenceCity(), 'center'); __close();
+        s.lease27576 = { sig: leaseSig27576(), t0: s.clock.ticks - 6, at: s.clock.ticks - 3, to: 'none', pid: null, n: 1, cc: s.country };
+        out.staleActive = !!active27576();
+        const n0 = s.log.length; __month();
+        out.staleMode = s.housing.mode; out.staleGone = !s.lease27576;
+        out.staleLog = s.log.slice(0, s.log.length - n0).map(e => e.title).find(t => /^Уведомление устарело/.test(t)) || '';
+        return out;
+      });
+      if (r.error || r.none) check(false, '3e. проверка', r);
+      else {
+        check(r.mode === 'parents' && r.forks.includes('back:player'), '3e. выезд к родителям по уведомлению — развилка 306 «back» игрока', r);
+        check(!r.staleActive && r.staleGone && r.staleMode === 'rent' && r.staleLog, '3e. устаревшее уведомление (больше 2 мес.) не исполняется — запись «Уведомление устарело»', r);
+      }
+      check(!errors.length, '3e. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
 

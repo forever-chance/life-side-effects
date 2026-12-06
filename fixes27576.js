@@ -45,7 +45,16 @@ function lineV76(L,id){const a=[...(L.inc||[]),...(L.out||[])].find(l=>l.id===id
 
 // ======================= 3. Аренда: уведомление и выезд =======================
 function noticeMonths27576(cc){const r=leaseNotice27576[cc];return r?r[0]:leaseNoticeDefault27576;}
-function leaseSig27576(){const h=s.housing||{};let sig='';try{sig=typeof leaseSignature40==='function'?leaseSignature40():'';}catch(e){}return [sig,h.listing41?.id||'',h.room40?1:0,h.country||''].join('#');}
+// Подпись договора найма — без жильца (275.76 по проверке: партнёр съехал, въехал или умер — договор тот же, уведомление в силе).
+function leaseSig27576(){const h=s.housing||{};return ['v2',h.country||'',h.city||'',h.area||'',h.mode||'',h.room40?1:0,h.propertyId||'',h.listing41?.id||''].join('#');}
+// Почему уведомление больше не действует (договор действительно другой) — для записи «Уведомление о выезде снято».
+function dropWhy27576(n){
+ const h=s.housing||{};
+ if(h.country!==n.cc||s.country!==n.cc)return T76.dropCountry;
+ if(!h.active||h.mode!=='rent'||h.listing41?.dorm68)return T76.dropLeft;
+ return T76.dropOther;
+}
+function stale27576(n){return !!n&&s.clock.ticks>n.at+leaseStale27576;}
 // Почему съехать по уведомлению нельзя ('' — можно).
 function leaseWhy27576(){
  if(!s||s.dead)return T76.lsWhyNot;
@@ -59,7 +68,7 @@ function leaseWhy27576(){
 function active27576(){
  const n=s?.lease27576;
  if(!n||!s.clock||s.dead)return null;
- try{if(leaseWhy27576()||leaseSig27576()!==n.sig)return null;}catch(e){return null;}
+ try{if(leaseWhy27576()||leaseSig27576()!==n.sig||stale27576(n))return null;}catch(e){return null;}
  return n;
 }
 function parentHome76(p){
@@ -81,22 +90,32 @@ function moveQ76(area){
 function dest27576(n,cash){
  if(n.to==='parents'){
   const p=typeof living==='function'?living(n.pid):null;
-  const ok=p&&p.country===s.country&&(p.inner?.trust||0)>=45&&!(typeof jailed303==='function'&&jailed303(p));
+  const ok=p&&p.alive&&p.country===s.country&&(p.inner?.trust||0)>=45&&!(typeof jailed303==='function'&&jailed303(p));
   if(!ok)return {to:'none',why:T76.lsFbParent};
-  const home=parentHome76(p),q=moveQ76(home.area);
+  const home=parentHome76(p);
+  if(home.city!==residenceCity())return {to:'none',why:fill76(T76.lsFbCity,{N:p.name})};
+  const q=moveQ76(home.area);
   if(Math.max(0,fin76(cash))+.001<q.needed)return {to:'none',why:T76.lsFbMoney};
   return {to:'parents',p,city:home.city,area:home.area,moving:fin76(q.moving)};
  }
  return {to:'none'};
 }
-// Решение для прогноза: на месяц выезда — по остатку к его началу, дальше — то же решение (память страницы).
+// Решение для прогноза (275.76 по проверке): на месяц выезда — по остатку прогноза к его началу (cash, который прогноз передал в
+// at27514; у ближайшего месяца — нынешний счёт), цена переезда и порог — на тике и годе месяца выезда (зовётся внутри сдвига
+// at27514). Дальше — то же решение. Память — по (тик, месяц выезда, остаток); вызов без остатка (налог со сдачи и т. п.)
+// решения не перезаписывает. Прогноз начинается с чистой памяти.
 let fcMemo27576=null;
-function fcDest27576(n,k,cash){
- const T=s.clock.ticks;
- if(k===n.at-T||!fcMemo27576||fcMemo27576.T!==T||fcMemo27576.at!==n.at||fcMemo27576.sig!==n.sig){
-  fcMemo27576={T,at:n.at,sig:n.sig,d:dest27576(n,Number.isFinite(cash)?cash:s.cash)};
- }
- return fcMemo27576.d;
+function fcDest27576(n,k,cash,T){
+ const m=fcMemo27576,has=Number.isFinite(cash),first=k===n.at-T;
+ if(m&&m.T===T&&m.at===n.at&&m.sig===n.sig&&(!first||!has||m.cash===cash))return m.d;
+ if(first){const c0=has?cash:(k===1?s.cash:null);if(c0!=null){const d=dest27576(n,c0);fcMemo27576={T,at:n.at,sig:n.sig,cash:c0,d};return d;}}
+ return dest27576(n,s.cash);
+}
+// Решение месяца выезда вне прогноза (залог, пометки): по памяти прогноза или на тике выезда по нынешнему счёту.
+function destAt27576(n){
+ const T=s.clock.ticks,m=fcMemo27576;
+ if(m&&m.T===T&&m.at===n.at&&m.sig===n.sig)return m.d;
+ try{return B27576.at27514(n.at-T,()=>dest27576(n,s.cash));}catch(e){return dest27576(n,s.cash);}
 }
 // Строки месяца при новом жилье: s.housing — копия с адресом после выезда, партнёр больше не живёт с вами (leaveHome);
 // договорённость с родителями (parentLiving17) и журнал договоров (ensureLease40) после расчёта возвращаются как были.
@@ -131,14 +150,14 @@ let fc27576=0; // идёт прогноз forecast27514: в месяц выез�
 function leaseOnce27576(n,tick){
  let v=0;const dep=deposit27576(n);
  if(dep&&dep.due===tick)v+=dep.amount;
- if(fc27576>0&&tick===n.at){const d=fcMemo27576?.at===n.at?fcMemo27576.d:dest27576(n,s.cash);if(d.to==='parents')v-=d.moving;}
+ if(fc27576>0&&tick===n.at){const d=destAt27576(n);if(d.to==='parents')v-=d.moving;}
  return v;
 }
+let mb27576=0; // идёт monthlyBudget вне прогноза: месяц выезда он видит целиком «как было»
 if(B27576.at27514)at27514=function(k,fn,cash,...rest){
- const n=active27576();
- if(!n||s.clock.ticks+k<n.at)return B27576.at27514.call(this,k,fn,cash,...rest);
- const d=fcDest27576(n,k,cash);
- return asMoved27576(d,()=>B27576.at27514.call(this,k,fn,cash,...rest));
+ const n=mb27576>0&&fc27576===0?null:active27576(),T=s?.clock?.ticks;
+ if(!n||T+k<n.at)return B27576.at27514.call(this,k,fn,cash,...rest);
+ return B27576.at27514.call(this,k,function(...a){const d=fcDest27576(n,k,cash,T);return asMoved27576(d,()=>fn.apply(this,a));},cash,...rest);
 };
 if(B27576.depositBack27514)depositBack27514=function(tick,first,...rest){
  let v=B27576.depositBack27514.call(this,tick,first,...rest);
@@ -148,7 +167,7 @@ if(B27576.depositBack27514)depositBack27514=function(tick,first,...rest){
 if(B27576.forecast27514)forecast27514=function(...args){
  const n=active27576();
  if(!n)return B27576.forecast27514.apply(this,args);
- let out;fc27576++;
+ let out;fc27576++;if(fc27576===1)fcMemo27576=null;
  try{out=B27576.forecast27514.apply(this,args);}finally{fc27576--;}
  try{
   for(const r of out||[]){
@@ -157,14 +176,15 @@ if(B27576.forecast27514)forecast27514=function(...args){
     const other=fin76(B27576.depositBack27514(r.tick,r.k===1))+(dep&&dep.due===n.at?dep.amount:0);
     r.notes=(r.notes||[]).filter(x=>!/^вернут залог /.test(x));
     r.notes.push(T76.lsFcEnd);
-    const d=fcMemo27576?.at===n.at?fcMemo27576.d:dest27576(n,s.cash);
-    r.notes.push(d.to==='parents'?fill76(T76.lsFcParents,{M:money(d.moving)}):T76.lsFcNone);
+    const d=destAt27576(n);
+    r.notes.push(d.to==='parents'?fill76(T76.lsFcParents,{M:money(d.moving)}):d.why?T76.lsFcNone+' ('+d.why+')':T76.lsFcNone);
     if(other>=1)r.notes.push('вернут залог '+money(other));
    }
   }
  }catch(e){console.error(e);}
  return out;
 };
+if(typeof monthlyBudget==='function'){const mbBase27576=monthlyBudget;monthlyBudget=function(...args){mb27576++;try{return mbBase27576.apply(this,args);}finally{mb27576--;}};}
 if(B27576.lines27514)lines27514=function(...args){
  const L=B27576.lines27514.apply(this,args);
  try{
@@ -183,9 +203,13 @@ function quiet27576(drop,fn){
 }
 function leaseMonth27576(){
  const n=s?.lease27576;if(!n||s.dead)return;
- if(leaseWhy27576()||leaseSig27576()!==n.sig){delete s.lease27576;return;}
+ if(leaseWhy27576()||leaseSig27576()!==n.sig){delete s.lease27576;log(T76.dropTitle,fill76(T76.dropText,{Y:dropWhy27576(n)}),'Жильё',true);return;}
  if(s.clock.ticks<n.at)return;
+ // Откат и возврат: срок выезда прошёл давно (старая сборка не исполнила) — без подтверждения не переезжаем.
+ if(stale27576(n)){delete s.lease27576;log(T76.staleTitle,fill76(T76.staleText,{D:monthOf76(n.at)}),'Жильё',true);return;}
  const d=dest27576(n,s.cash),dep=deposit27576(n);
+ // Где на самом деле живёт родитель (тот же адрес, что возьмёт moveHome): не в вашем городе — не едем за ним.
+ if(d.to==='parents'&&typeof npcHome59==='function'){try{const home=npcHome59(d.p);if(home?.city&&home.city!==residenceCity()){d.to='none';d.why=fill76(T76.lsFbCity,{N:d.p.name});}}catch(e){console.error(e);}}
  delete s.lease27576;
  let ok=false,why=d.why||'';
  quiet27576(['Новый адрес','Нужно найти новый адрес'],()=>{
@@ -197,6 +221,7 @@ function leaseMonth27576(){
   if(!ok&&typeof loseAddress42==='function')loseAddress42(T76.lsEndNone);
  });
  let text=ok?fill76(T76.lsEndParents,{N:d.p.name})+' Переезд — '+money(d.moving)+'.':why?fill76(T76.lsEndFallback,{Y:why}):T76.lsEndNone;
+ if(!ok&&kids76())text+=' '+T76.lsEndKids;
  if(dep&&dep.amount>=1)text+=' Залог '+money(dep.amount)+(dep.due===n.at?' вернули.':' вернут '+inM76(dep.due)+'.');
  log(T76.lsEndTitle,text,'Жильё',true);
 }
@@ -235,6 +260,7 @@ function leaseRows27576(n0){
  else if(P?.cohabit&&P.country===s.country)who.push(fill76(T76.lsWhoMate,{N:P.name}));
  return {rows,who,at,N};
 }
+function kids76(){return (s.people||[]).filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18&&(typeof childLocal55!=='function'||childLocal55(p))).length;}
 function inCountry76(cc){return typeof inCountry27536==='function'?inCountry27536(cc):'';}
 function leaseExitMenu27576(back){
  const why=leaseWhy27576();
@@ -245,10 +271,11 @@ function leaseExitMenu27576(back){
   const p=n.to==='parents'&&living(n.pid);
   rows.push({label:T76.lsWhere,value:p?fill76(T76.lsParents,{N:role76(p),M:money(moveQ76(parentHome76(p).area).moving)}):T76.lsNone});
  }
- const kids=(s.people||[]).filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18&&(typeof childLocal55!=='function'||childLocal55(p))).length;
+ const kids=kids76();
  const pets=(s.pets||[]).filter(p=>p.alive&&(typeof petAtHome183!=='function'||petAtHome183(p))).length;
  const who=[...info.who];
- if(kids)who.push(T76.lsWhoKids);if(pets)who.push(T76.lsWhoPets);
+ if(kids)who.push(n?(n.to==='parents'?T76.lsWhoKids:T76.lsWhoKidsNone):T76.lsWhoKidsBoth);
+ if(pets)who.push(n?(n.to==='parents'?T76.lsWhoPets:T76.lsWhoPetsNone):T76.lsWhoPetsBoth);
  if(who.length)rows.push({label:T76.lsWho,value:who.join('; ')});
  const opts=[],main=[];
  if(n){
@@ -260,7 +287,7 @@ function leaseExitMenu27576(back){
   }
   if(!list.length&&(typeof parents17==='function'?parents17():[]).some(p=>p.country===s.country))
    opts.push({label:fill76(T76.lsToParents,{N:'родители'}),disabled:true,why:T76.lsParentsWhy,fn:()=>{}});
-  opts.push({label:T76.lsToNone,hint:T76.lsNone,fn:()=>giveNotice27576('none',null)});main.push(T76.lsToNone);
+  opts.push({label:T76.lsToNone,hint:kids?T76.lsNoneKids:T76.lsNone,fn:()=>giveNotice27576('none',null)});main.push(T76.lsToNone);
   opts.push({label:T76.lsNewHome,hint:T76.lsNewHomeHint,fn:()=>{if(typeof housingSearch41==='function')housingSearch41('rent');else if(typeof rentalMenu==='function')rentalMenu();}});
  }
  const backFn=typeof back==='function'?back:null;
@@ -363,8 +390,7 @@ function cancelAsk27576(id,go){
 function catalogAsk27576(q,go){
  const rows=[];
  rows.push({label:T76.freed,value:fill76(T76.freedV,{H:hTxt76(q.hours)})});
- let cost='';try{cost=typeof catalogCost27570==='function'?catalogCost27570(q)||'':'';}catch(e){}
- rows.push({label:T76.ifBack.replace(/^Если выйти: в/,'В'),value:cost?String(cost):T76.backNone});
+ rows.push({label:T76.ifBack.replace(/^Если выйти: в/,'В'),value:T76.backNone});
  rows.push({label:T76.ifLost,value:T76.lostPlanned});
  const p=typeof friend27570==='function'?friend27570(q):null;
  if(p)rows.push({label:T76.ifWho,value:fill76(T76.whoBond,{N:p.name})});
