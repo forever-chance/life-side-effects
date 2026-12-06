@@ -437,7 +437,9 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     const r = await pg.evaluate(async () => {
       const n0 = __points().length, sp = space27566();
       localStorage.setItem('filler27574', 'x'.repeat(Math.floor((sp.quota * .62 - sp.total) / 2)));
-      const b0 = __points(), before = b0.length; await __years(2); const after = __points().length, share = space27566().share, added = __points().filter(k => !b0.includes(k)).length;
+      /* 275.75: сама жизнь (основная запись и резервная копия) за два года растёт — это не ранние копии; её рост из доли вычитаем */
+      const lifeB = () => ['', '-backup'].reduce((n, x) => n + 2 * (localStorage.getItem('life-character-' + s.saveId + x) || '').length, 0), L0 = lifeB();
+      const b0 = __points(), before = b0.length; await __years(2); const after = __points().length, grow = Math.max(0, lifeB() - L0) / space27566().quota, share = space27566().share - grow, added = __points().filter(k => !b0.includes(k)).length;
       localStorage.removeItem('filler27574');
       // Нет места при записи жизни: сперва уходят ранние копии.
       await __years(2); const had = __points().length;
@@ -445,7 +447,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       Storage.prototype.setItem = function (k, v) { if (k.startsWith('life-character-') && !k.endsWith('-backup') && __points().length) { thrown++; throw new DOMException('Квота', 'QuotaExceededError'); } return set.call(this, k, v); };
       let ok = false;
       try { s.flags.q27574 = 1; save(); ok = flushSave264(); } finally { Storage.prototype.setItem = set; }
-      return { n0, before, after, share, added, had, thrown, ok, left: __points().length, state: status275.state, back: !!localStorage.getItem('life-character-' + s.saveId + '-backup') };
+      return { n0, before, after, share, grow, added, had, thrown, ok, left: __points().length, state: status275.state, back: !!localStorage.getItem('life-character-' + s.saveId + '-backup') };
     });
     check(r.n0 >= 3 && r.after <= r.before && (r.share <= .601 || r.added === 0), '8. занято около 60% — ранние копии сверх 60% места не растут (новая — только вместо старых этой жизни)', r);
     check(r.had > 0 && r.thrown >= 1 && r.ok && r.left === 0 && r.state === 'saved' && r.back, '8. нет места — сперва уходят ранние копии, запись проходит, резервная копия цела', r);
