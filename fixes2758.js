@@ -313,7 +313,7 @@ function giftText2758(q,chk){
  if(chk?.closed)return (who?.name||'Родитель')+(who?.gender==='f'?' предлагала':' предлагал')+' передать вам транспорт: '+(m?.name||'')+'. '+chk.closed+'.';
  const v=giftVehicle2758(q),place=giftPlace2758(v),move=giftMove2758(v);
  return (who?.name||'Родитель')+' предлагает передать вам транспорт: '+(m?.name||'')+'. Где: '+place.text+'. Содержание после передачи оплачиваете вы'+
-  (place.here?'.':'; транспорт останется там, перевезти к себе — около '+money(move)+'.');
+  (place.here?'.':'; транспорт останется там, '+(typeof giftBring2737==='function'?giftBring2737(v,move,'около '):'перевезти к себе — около '+money(move))+'.');
 }
 function giftOpts2758(q,chk,opts){
  // Принять уже нельзя совсем: одна кнопка «Понятно» вместо двух серых — у окна есть выход крупнее «×».
@@ -344,11 +344,11 @@ function giftBuild2758(q,chk){
  }
  card.rows.push({label:'Получите',value});
  card.rows.push({label:'Где',value:place.text,note:place.here?'там, где вы живёте':(place.sameCountry?'другой город':'другая страна')+' — после передачи транспорт останется там'});
- card.rows.push({label:'Цена',value:'подарок бесплатный · содержание ≈ '+money(upkeep)+'/мес.',note:place.here?'':'перевезти к себе — '+money(move)});
+ card.rows.push({label:'Цена',value:'подарок бесплатный · содержание ≈ '+money(upkeep)+'/мес.',note:place.here?'':(typeof giftBring2737==='function'?giftBring2737(v,move,''):'перевезти к себе — '+money(move))});
  for(const w of chk.why||[])card.need.push(w);
  const car=v?.kind==='car',lic=transportState56().licenses.includes(s.country);
  card.more.push({title:'Что будет после передачи',text:'Транспорт станет вашим, содержание — около '+money(upkeep)+' в месяц — списывается с месяца передачи.'+
-  (place.here?'':' Он останется в городе '+place.city+'; перевезти к себе можно в карточке транспорта, около '+money(move)+'.')+
+  (place.here?'':' Он останется в городе '+place.city+'; '+(typeof giftBring2737==='function'?giftBring2737(v,move,'около ',true):'перевезти к себе можно в карточке транспорта, около '+money(move))+'.')+
   (car&&!lic?' Чтобы ездить, нужен допуск к вождению в стране, где вы живёте.':'')});
  card.moreHint='что будет после передачи';
  return card;

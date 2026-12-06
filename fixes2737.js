@@ -9,23 +9,27 @@
       (vehicleValue56 и valueAt2737 — та же функция с возрастом, сдвинутым вперёд), ремонт (vehicleRepairQuote56).
    2. Машина при переезде. Раньше при переезде в другой город или страну транспорт оставался на прежнем адресе: «Транспорт
       остался по прежнему адресу» и пункт «Ожидают ответа» — уже после, а плата за стоянку шла дальше. Теперь решение — ДО
-      переезда: в окне переезда (rentHouse41, moveHome, enterDorm68, queueMove68 — «Подтвердить переезд») про каждую свою
-      машину и каждый велосипед, который не окажется на новом месте, спрашивается: «Перегнать · цена» (по правилам страны
-      назначения: пошлина, возраст, переоборудование), «Продать перед переездом · за N», «Оставить у близкого · Имя» (родственник
-      в городе транспорта: вы владелец, стоянка не списывается) или «Оставить как есть». Выбор хранится планом
-      transport56.plan2737 {dest, items, expires} и исполняется сразу после переезда любым путём (finishMove16,
-      relocateWithFamily, completeFamilyMove17, finishReturn29, rentHouse41, moveHome, enterDorm68) в applying2737; пути без
-      окна (месяц, очередь команд, семейный переезд) решения не просят — работает прежний пункт «Ожидают ответа», в него добавлен
-      вариант «Оставить у близкого».
+      переезда: перед rentHouse41, moveHome (чужой город), enterDorm68, queueMove68 («Запланировать переезд») и в вариантах
+      «Вернуться к родителям» и «Присоединиться к семье» про каждую свою машину и велосипед, которые не окажутся на новом
+      месте, спрашивается всегда: «Перегнать · цена» (по правилам страны назначения: пошлина, возраст, запрет),
+      «Продать перед переездом · за N», «Оставить у близкого · Имя» (родственник в городе транспорта: вы владелец, стоянка
+      не списывается), «Оставить как есть». Выбор копится в черновике (память страницы; «Передумать» и закрытие окна его не
+      оставляют), планом transport56.plan2737 {key, kind, tick, taskId, items} он становится после подтверждения и живёт для
+      этого переезда: kind 'now' — в тот же месяц, 'task' — пока жива задача pathMove. Цены продажи и перегона записываются в
+      момент выбора и при исполнении берутся они (pin2737). План исполняется сразу после переезда любым путём: в
+      оболочках applying2737 (finishMove16 — по id задачи, relocateWithFamily, completeFamilyMove17, finishReturn29, сами
+      шлюзы), в observeTransportMove56 (его зовёт и render) и после любого нажатия (choose) — так «Питомцы и съезд» (291),
+      который вызывает переезд мимо оболочек, тоже исполняет решение. Пути без окна (ход месяца, очередь команд, семейный
+      переезд ребёнка) решения не просят — прежний пункт «Ожидают ответа» с вариантом «Оставить у близкого».
    3. Ремонт по классу машины: класс — цена такой же новой машины к расходам страны за год (carNewPrice2759), велосипеда — цена
       модели каталога; vehicleRepairQuote56 и эвакуатор умножаются на коэффициент класса (repair2737Cfg).
-   В сохранении: transport56.plan2737; у транспорта keeper2737 {id, tick} (родственник держит) — vehicleCost56 не списывает стоянку. */
+   В сохранении: transport56.plan2737; у транспорта keeper2737 {id, tick, given, f} (родственник держит, пока вы не в городе машины) — vehicleCost56 не списывает стоянку. */
 
 const B2737={};
 for(const k of ['vehicleCard56','transportMenu56','vehiclePurchaseMenu56','vehicleMarket56','sellConfirm27371','repairMenu27371','incidentMenu56',
  'leftOne27371','leftMenu27371','idleMenu27371','commuteMenu27371','trapMenu27371','vehicleRepairQuote56','vehicleCost56','transportMoveQuote56',
  'bringVehicle56','bringOpt27371','transportMonth56','observeTransportMove56','rentHouse41','moveHome','enterDorm68','queueMove68','finishMove16',
- 'relocateWithFamily','completeFamilyMove17','finishReturn29','advanceMonth','sellVehicle56','keepLeft27371'])
+ 'relocateWithFamily','completeFamilyMove17','finishReturn29','advanceMonth','sellVehicle56','keepLeft27371','vehicleValue56','returnParentsMenu','resolvePending','choose'])
  B2737[k]=typeof window[k]==='function'?window[k]:null;
 const T2737=fixes2737T,card2737on=typeof nextCard273!=='undefined';
 
@@ -98,8 +102,9 @@ function parts2737(v){
   park=local*r.parking*((typeof coarse288==='function'?coarse288(v.area):v.area)==='center'?1:.35)/12;
  return {ins,park};
 }
+// Держатель действует, пока транспорт стоит не там, где вы живёте: вернулись в город машины — стоянка снова ваша.
 function keeperOf2737(v){
- const id=v?.keeper2737?.id;if(!id)return null;
+ const id=v?.keeper2737?.id;if(!id||vehicleLocal56(v))return null;
  const p=living(id);return p&&p.alive?p:null;
 }
 vehicleCost56=function(v,...rest){
@@ -123,38 +128,56 @@ function debt2737(v){const d=vehicleDebt56(v);return d?{d,balance:d.balance*debt
 
 // ---------- 3. Правила ввоза и перевозка ----------
 function ageOf2737(v){return typeof vehicleAge2759==='function'?vehicleAge2759(v):Math.max(0,s.year-(v.year||s.year));}
-// Что стоит перевезти транспорт v в страну dest (и в её расходах за год): перевозка, пошлина, переоборудование. Суммы — в
-// валюте страны, где вы сейчас живёте; после переезда та же сумма считается в новой валюте по курсу (fxRate86).
+// Закреплённые цены: решение о переезде записало продажу и перегон по цене кнопки; при исполнении (через месяцы) берутся они.
+const pin2737={value:{},fee:{}};
+vehicleValue56=function(v,...rest){
+ const p=v&&pin2737.value[v.id];
+ return p!=null?p:B2737.vehicleValue56.call(this,v,...rest);
+};
+// Что стоит перевезти транспорт v в страну dest: перевозка (по расходам страны назначения) и пошлина. Суммы — в валюте
+// страны, где вы сейчас живёте; после переезда та же сумма считается в новой валюте по курсу (fxRate86). Переселенцу машина
+// дольше полугода в ЕС, ЕЭЗ и Великобритании — без пошлины.
 function importQuote2737(v,destCc,destCity){
- const car=v.kind==='car',same=v.country===destCc,cfg=bring2737Cfg,R=import2737[destCc]||{mode:'free',duty:0,duty2:0,side:'R'},O=import2737[v.country]||{};
+ const car=v.kind==='car',same=v.country===destCc,cfg=bring2737Cfg,R=import2737[destCc]||{mode:'free',duty:0,duty2:0},O=import2737[v.country]||{};
  const destCost=(countries[destCc]?.cost||c().cost)*fxRate86(destCc);
  const ship=destCost*(car?(same?cfg.carSame:cfg.carAbroad):(same?cfg.bikeSame:cfg.bikeAbroad));
- let ok=true,why='',duty=0,conv=0;
+ let ok=true,why='',duty=0;
  if(car&&!same){
-  const ally=!!R.union&&O.union===R.union,age=ageOf2737(v),value=vehicleValue56(v);
+  const ally=!!R.union&&O.union===R.union,age=ageOf2737(v),value=vehicleValue56(v),owned=Math.max(0,tick2737()-(Number.isFinite(v.acquired)?v.acquired:tick2737()));
   if(!ally){
    if(R.mode==='ban'){ok=false;why=fill2737(T2737.move.whyBan,{C:countries[destCc]?.name||''});}
    else if(R.mode==='max'&&age>R.years){ok=false;why=fill2737(T2737.move.whyMax,{C:countries[destCc]?.name||'',Y:R.years});}
    else if(R.mode==='min'&&age<R.years){ok=false;why=fill2737(T2737.move.whyMin,{C:countries[destCc]?.name||'',Y:R.years});}
   }
-  duty=(ally?R.duty2:R.duty)*value;
-  if((O.side||'R')!==(R.side||'R'))conv=cfg.conv*value;
+  duty=R.relief&&owned>cfg.reliefMonths?0:(ally?R.duty2:R.duty)*value;
  }
- return {ok,why,ship,duty,conv,total:ship+duty+conv,same,car};
+ return {ok,why,ship,duty,total:ship+duty,same,car};
 }
 transportMoveQuote56=function(v,...rest){
- try{if(v&&v.model&&s?.transport56&&vehicleModel56(v.model))return importQuote2737(v,s.country).total;}catch(e){console.error(e);}
+ try{
+  const p=v&&pin2737.fee[v.id];if(p!=null)return p;
+  if(v&&v.model&&s?.transport56&&vehicleModel56(v.model))return importQuote2737(v,s.country).total;
+ }catch(e){console.error(e);}
  return B2737.transportMoveQuote56.call(this,v,...rest);
 };
+function canBring2737(v){try{return importQuote2737(v,s.country).ok;}catch(e){return true;}}
+// Строка о перевозке для пунктов и подсказок: цена — только там, где ввоз возможен.
+function bringPhrase2737(v,pre){
+ const q=importQuote2737(v,s.country);
+ return q.ok?pre+money(q.total):T2737.rules.noBring+': '+q.why;
+}
+function giftBring2737(v,move,pre,card){
+ const q=importQuote2737(v,s.country);
+ if(!q.ok)return T2737.rules.noGift;
+ return (card?'перевезти к себе можно в карточке транспорта, ':'перевезти к себе — ')+pre+money(move);
+}
 bringVehicle56=function(id,...rest){
  const v=on2737()?vehicle56(id):null;
  if(v&&v.owner==='player'&&v.status==='owned'&&!vehicleLocal56(v)){
   const q=importQuote2737(v,s.country);
   if(!q.ok){toast(cap2737(q.why)+'.');return false;}
-  const keeper=v.keeper2737;
   const ok=B2737.bringVehicle56.call(this,id,...rest);
-  if(ok&&keeper)delete v.keeper2737;
-  if(ok)delete v.left27371;
+  if(ok){delete v.keeper2737;delete v.left27371;}
   return ok;
  }
  return B2737.bringVehicle56.call(this,id,...rest);
@@ -163,29 +186,35 @@ bringOpt27371=function(v,...rest){
  const o=B2737.bringOpt27371.call(this,v,...rest);
  try{
   const q=importQuote2737(v,s.country);
-  if(!q.ok)return {...o,disabled:true,why:cap2737(q.why),hint:''};
-  const fee=q.total;
+  if(!q.ok)return {...o,label:'Перевезти к себе',disabled:true,why:cap2737(q.why),hint:''};
   return {...o,hint:q.same?'':importHint2737(q)};
  }catch(e){console.error(e);return o;}
 };
 function car2737(v){return v?.kind==='car';}
 function importHint2737(q){
+ if(!q.ok)return '';
  const parts=[];
  if(q.duty>0.5)parts.push(T2737.rules.duty+' '+money(q.duty));
- if(q.conv>0.5)parts.push(T2737.rules.conv+' '+money(q.conv));
  if(q.ship>0.5)parts.push(T2737.rules.ship+' '+money(q.ship));
  return parts.join(' · ');
 }
 
 // ---------- 4. Родственник держит машину ----------
+// Родня в городе транспорта, не живущая с вами и не едущая за вами: не партнёр, с которым живёте, и не ваш ребёнок. Родитель,
+// у которого вы жили и от которого съезжаете, годится.
 function keeperCands2737(v){
  if(!v||v.owner!=='player')return [];
- const h=s.housing||{};
- const list=(s.people||[]).filter(p=>p&&p.alive&&p.id!=='player'&&p.age>=18&&(p.inner?.trust??0)>=40&&p.country===v.country&&!p.cohabit&&h.occupant!==p.id&&
-  typeof relative2757==='function'&&relative2757(p));
+ const h=s.housing||{},kids=new Set(typeof ownChildren55==='function'?ownChildren55().map(x=>x.id):[]);
+ const list=(s.people||[]).filter(p=>p&&p.alive&&p.id!=='player'&&p.age>=18&&(p.inner?.trust??0)>=40&&p.country===v.country&&!kids.has(p.id)&&
+  !(/^Парт[нё]ёр$|^Партнер$/.test(p.role)&&(p.cohabit||h.occupant===p.id))&&typeof relative2757==='function'&&relative2757(p));
  const here=[];
  for(const p of list){let city='';try{city=personCity62(p);}catch(e){}if(city===v.city)here.push(p);}
  return here.sort((a,b)=>(b.inner?.trust??0)-(a.inner?.trust??0)).slice(0,3);
+}
+function setKeeper2737(v,p){
+ v.keeper2737={id:p.id,tick:tick2737(),given:given2737(p),f:p.gender==='f'};
+ v.left27371={place:place27371(s.country,residenceCity()),seq:seq27371(),tick:tick2737()};
+ v.history.push({tick:tick2737(),text:'Оставлен у человека: '+p.name});
 }
 // «Отец — Богдан Гаврилович» (именительный, как в окнах) и «папы — Богдан Гаврилович» (роль в родительном, имя не склоняется).
 function keeperLabel2737(p){
@@ -196,16 +225,15 @@ function keeperAt2737(p){
 }
 
 // ---------- 5. Решение до переезда ----------
-let depth2737=0,month2737=0;
-function ensurePlan2737(dest){
- const z=transportState56(),key=dest.country+'|'+dest.city;
- if(!z.plan2737||z.plan2737.key!==key||z.plan2737.expires<tick2737())z.plan2737={key,dest:{country:dest.country,city:dest.city},items:{},tick:tick2737(),expires:tick2737()+9};
- return z.plan2737;
-}
-function planFor2737(dest){
- const p=s?.transport56?.plan2737;
- return p&&p.key===dest.country+'|'+dest.city&&p.expires>=tick2737()?p:null;
-}
+// Решение: окно ДО переезда показывается всегда, когда что-то остаётся не на месте; выбор копится в черновике (память страницы),
+// планом (transport56.plan2737) он становится только после подтверждения и живёт для этого переезда: «сейчас» — в тот же
+// месяц, «задача» («Запланировать переезд») — пока жива задача. Цены продажи и перегона записываются в момент выбора.
+let depth2737=0,month2737=0,draft2737=null,ctx2737=null;
+const key2737=d=>d.country+'|'+d.city;
+function taskAlive2737(id){return !!id&&(s.clock?.tasks||[]).some(t=>t.id===id&&!['completed','cancelled'].includes(t.state));}
+function planOk2737(p){return !!p&&(p.kind==='task'?taskAlive2737(p.taskId):p.tick===tick2737());}
+function planFor2737(dest){const p=s?.transport56?.plan2737;return planOk2737(p)&&p.key===key2737(dest)?p:null;}
+function sweepPlan2737(){const z=s?.transport56;if(z&&z.plan2737&&!planOk2737(z.plan2737))z.plan2737=null;}
 function eligible2737(){
  return on2737()&&s.age>=16&&!depth2737&&!month2737&&!(typeof executingCommand05!=='undefined'&&executingCommand05);
 }
@@ -214,7 +242,11 @@ function leaving2737(dest){
  if(!on2737())return [];
  return ownedVehicles56().filter(v=>vehicleLocal56(v)&&(v.country!==dest.country||v.city!==dest.city)&&(v.kind==='bike'?s.age>=12:s.age>=16));
 }
-// Цена шага в валюте, где вы живёте сейчас: перевозка в страну назначения считается по её расходам.
+function draftOf2737(dest){
+ const key=key2737(dest);
+ if(!draft2737||draft2737.key!==key){const p=planFor2737(dest);draft2737={key,items:p?{...p.items}:{}};}
+ return draft2737;
+}
 function bringQuote2737(v,dest){return importQuote2737(v,dest.country,dest.city);}
 function sellQuote2737(v){
  const price=vehicleValue56(v),d=vehicleDebt56(v),debt=d?d.balance*debtRatio(d):0,short=Math.max(0,s.cash)+price+.001<debt;
@@ -223,132 +255,163 @@ function sellQuote2737(v){
 function choiceText2737(v,item,dest){
  if(!item)return '';
  const T=T2737.move;
- if(item.k==='bring'){return fill2737(T.dBring,{X:money(bringQuote2737(v,dest).total)});}
- if(item.k==='sell')return fill2737(T.dSell,{X:money(vehicleValue56(v))});
+ if(item.k==='bring')return fill2737(T.dBring,{X:money(item.fee??bringQuote2737(v,dest).total)});
+ if(item.k==='sell')return fill2737(T.dSell,{X:money(item.price??vehicleValue56(v))});
  if(item.k==='keeper'){const p=living(item.pid);return fill2737(T.dKeeper,{P:p?keeperAt2737(p):''});}
  return T.dKeep;
 }
-function chooseFor2737(v,dest,item){const plan=ensurePlan2737(dest);plan.items[v.id]=item;save();}
-function moveMenu2737(dest,go){
+// План — после подтверждения; только для вещей, которые правда остаются.
+function commit2737(dest,kind,rows){
+ const z=transportState56(),d=draftOf2737(dest),items={};
+ for(const v of rows)if(d.items[v.id])items[v.id]=d.items[v.id];
+ z.plan2737={key:key2737(dest),dest:{country:dest.country,city:dest.city},kind,tick:tick2737(),taskId:null,items};
+ draft2737=null;save();
+}
+function cancel2737(){draft2737=null;if(s?.transport56)s.transport56.plan2737=null;}
+function moveMenu2737(dest,finish){
  const rows=leaving2737(dest);
- if(!rows.length)return go();
- const plan=ensurePlan2737(dest);
- if(rows.length===1)return fateMenu2737(rows[0],{mode:'pre',dest,go,single:true});
- const T=T2737.move,undecided=rows.filter(v=>!plan.items[v.id]);
+ if(!rows.length)return finish();
+ const d=draftOf2737(dest);
+ if(rows.length===1)return fateMenu2737(rows[0],{mode:'pre',dest,finish,single:true});
+ const T=T2737.move,undecided=rows.filter(v=>!d.items[v.id]);
  const place=dest.city+(dest.country!==s.country?' ('+(countries[dest.country]?.name||'')+')':'');
  const marks=typeof marks27371==='function'?marks27371(rows):new Map();
  const lab=v=>vname27371(v)+(marks.get(v.id)?' · '+marks.get(v.id):'');
- const opts=rows.map(v=>({label:lab(v),hint:plan.items[v.id]?choiceText2737(v,plan.items[v.id],dest):T.needFix,fn:()=>fateMenu2737(v,{mode:'pre',dest,go,single:false})}));
- opts.push({label:T.mainGo,disabled:!!undecided.length,why:undecided.length?T.mainGoWhy:'',fn:()=>{delete plan.items.__asked;save();go();}});
- opts.push({label:T.allKeep,hint:T.allKeepHint,fn:()=>{for(const v of rows)plan.items[v.id]={k:'keep'};save();moveMenu2737(dest,go);}});
- opts.push({label:T.cancel,hint:T.cancelHint,fn:()=>{}});
+ const opts=rows.map(v=>({label:lab(v),hint:d.items[v.id]?choiceText2737(v,d.items[v.id],dest):T.needFix,fn:()=>fateMenu2737(v,{mode:'pre',dest,finish,single:false})}));
+ opts.push({label:T.mainGo,disabled:!!undecided.length,why:undecided.length?T.mainGoWhy:'',fn:()=>finish()});
+ opts.push({label:T.allKeep,hint:T.allKeepHint,fn:()=>{for(const v of rows)d.items[v.id]={k:'keep'};moveMenu2737(dest,finish);}});
+ opts.push({label:T.cancel,hint:T.cancelHint,fn:cancel2737});
  const card={kind:'move2737',area:T.area,title:T.titleMany,h2:'hide',sub:fill2737(T.subTo,{W:place}),
-  rows:rows.map(v=>({label:lab(v),value:plan.items[v.id]?choiceText2737(v,plan.items[v.id],dest):'',note:''})).filter(r=>r.value),
-  need:undecided.map(v=>({text:fill2737(T.needOne,{N:lab(v),O:car2737(v)?'ней':'ним'}),short:T.mainGoWhy,fix:{label:T.needFix,hint:'стоит '+money(vehicleValue56(v)),fn:()=>fateMenu2737(v,{mode:'pre',dest,go,single:false})}})),
+  rows:rows.map(v=>({label:lab(v),value:d.items[v.id]?choiceText2737(v,d.items[v.id],dest):'',note:''})).filter(r=>r.value),
+  need:undecided.map(v=>({text:fill2737(T.needOne,{N:lab(v),O:car2737(v)?'ней':'ним'}),short:T.mainGoWhy,fix:{label:T.needFix,hint:'стоит '+money(vehicleValue56(v)),fn:()=>fateMenu2737(v,{mode:'pre',dest,finish,single:false})}})),
   needTitle:'Осталось решить',main:[T.mainGo],side:[T.cancel],settings:[T.allKeep],foot:[T.cancel],text:false};
  return cardOn2737(card,()=>show(T.titleMany,fill2737(T.subTo,{W:place}),opts));
 }
-// Окно одного транспорта: до переезда (mode 'pre', выбор уходит в план) или после, когда транспорт уже остался (mode 'post').
+// Окно одного транспорта: до переезда (mode 'pre', выбор уходит в черновик, цена фиксируется) или после, когда транспорт
+// уже остался (mode 'post': действие сразу).
 function fateMenu2737(v,ctx){
  const T=T2737.move,F=T2737,pre=ctx.mode==='pre',dest=pre?ctx.dest:{country:s.country,city:residenceCity()},car=car2737(v),name=vname27371(v);
- const k=vehicleCost56(v),sale=vehicleValue56(v),sq=sellQuote2737(v),bq=bringQuote2737(v,dest),keepers=keeperCands2737(v),debt=debt2737(v);
- const cash=cash2737();
+ const k=vehicleCost56(v),sale=vehicleValue56(v),sq=sellQuote2737(v),bq=bringQuote2737(v,dest),keepers=keeperCands2737(v),debt=debt2737(v),cash=cash2737();
+ const d=pre?draftOf2737(dest):null,was=d?.items[v.id]?.k;
  const bringWhy=!bq.ok?cap2737(bq.why):cash+.001<bq.total&&!pre?fill2737(T.whyCash,{X:money(bq.total-Math.max(0,cash))}):'';
  const place=dest.city+(dest.country!==s.country?' ('+(countries[dest.country]?.name||'')+')':'');
  const act=(item,run)=>()=>{
   if(pre){
-   chooseFor2737(v,dest,item);
-   if(ctx.single)return ctx.go();
-   return moveMenu2737(ctx.dest,ctx.go);
+   d.items[v.id]={...item,cc:s.country,price:sale,fee:bq.ok?bq.total:null};
+   if(ctx.single)return ctx.finish();
+   return moveMenu2737(ctx.dest,ctx.finish);
   }
   return run();
  };
+ const prev=k0=>was===k0?T.prev:'';
+ const hint=(...a)=>a.filter(Boolean).join(' · ');
  const opts=[];
  // До переезда — «Перегнать · цена»; когда транспорт уже остался, подписи прежние (273.7.1): «Перевезти к себе», «Продать», «Пусть стоит там».
- const bringLabel=pre?(car?T.oBring:T.oBringBike).replace('{X}',money(bq.total)):'Перевезти к себе · '+money(bq.total);
- opts.push({label:bringLabel,hint:bq.same?'':importHint2737(bq),disabled:!!bringWhy,why:bringWhy,
+ const bringLabel=!bq.ok?(pre?T.oBringNo:'Перевезти к себе'):pre?(car?T.oBring:T.oBringBike).replace('{X}',money(bq.total)):'Перевезти к себе · '+money(bq.total);
+ opts.push({label:bringLabel,hint:hint(prev('bring'),bq.same?'':importHint2737(bq)),disabled:!!bringWhy,why:bringWhy,
   fn:act({k:'bring'},()=>{if(bringVehicle56(v.id))toast('Перевезли: '+name+' · теперь в городе '+v.city+'.');})});
- opts.push({label:pre?fill2737(T.oSell,{X:money(sale)}):'Продать · '+money(sale),hidden:s.age<18,disabled:sq.short,why:sq.why,hint:debt?fill2737(T.fateSellNote,{D:money(debt.balance)}):'',
+ opts.push({label:pre?fill2737(T.oSell,{X:money(sale)}):'Продать · '+money(sale),hidden:s.age<18,disabled:sq.short,why:sq.why,hint:hint(prev('sell'),debt?fill2737(T.fateSellNote,{D:money(debt.balance)}):''),
   fn:act({k:'sell'},()=>sellConfirm27371(v.id))});
  if(keepers.length){
-  for(const p of keepers)opts.push({label:fill2737(T.oKeeper,{N:keeperLabel2737(p)}),hint:T.oKeeperHint,fn:act({k:'keeper',pid:p.id},()=>keepAt2737(v,p))});
- }else opts.push({label:fill2737(T.oKeeper,{N:'нет родственника'}).replace(' · нет родственника',''),disabled:true,why:fill2737(T.whyKeeper,{C:v.city}),fn:()=>{}});
- opts.push({label:pre?T.oKeep:'Пусть стоит там',hint:T.oKeepHint,fn:act({k:'keep'},()=>keepLeft27371([v.id]))});
- if(pre&&!ctx.single)opts.push({label:T.oBack,fn:()=>moveMenu2737(ctx.dest,ctx.go)});
- else if(!pre)opts.push({label:car?'Карточка машины':'Карточка велосипеда',fn:()=>vehicleCard56(v.id)});
+  for(const p of keepers)opts.push({label:fill2737(T.oKeeper,{N:keeperLabel2737(p)}),hint:hint(was==='keeper'&&d.items[v.id].pid===p.id?T.prev:'',car?T.oKeeperHint:T.oKeeperHintBike),fn:act({k:'keeper',pid:p.id},()=>keepAt2737(v,p))});
+ }else opts.push({label:T.oKeeperNone,disabled:true,why:fill2737(T.whyKeeper,{C:v.city}),fn:()=>{}});
+ opts.push({label:pre?T.oKeep:'Пусть стоит там',hint:hint(prev('keep'),T.oKeepHint),fn:act({k:'keep'},()=>keepLeft27371([v.id]))});
+ if(pre&&!ctx.single)opts.push({label:T.oBack,fn:()=>moveMenu2737(ctx.dest,ctx.finish)});
+ else if(pre)opts.push({label:T.cancel,hint:T.cancelHint,fn:cancel2737});
+ else opts.push({label:car?'Карточка машины':'Карточка велосипеда',fn:()=>vehicleCard56(v.id)});
  const rows=[{label:T.fateRowWorth,value:money(sale),note:debt?fill2737(T.fateSellNote,{D:money(debt.balance)}):''},
-  {label:T.fateRowMonth,value:money(k.total)+'/мес.',note:car?'':''},
-  {label:T.fateRowBring,value:bq.ok?money(bq.total):'нельзя',note:bq.ok?(bq.same?T.fateBringSame:fill2737(T.fateBringNote,{D:money(bq.duty),C:money(bq.conv),S:money(bq.ship)})):cap2737(bq.why)},
+  {label:T.fateRowMonth,value:money(k.total)+'/мес.',note:''},
+  {label:T.fateRowBring,value:bq.ok?money(bq.total):'нельзя',note:bq.ok?(bq.same?T.fateBringSame:importHint2737(bq)):cap2737(bq.why)},
   {label:T.fateKeeperRow,value:keepers.length?keepers.map(keeperLabel2737).join(', '):fill2737(T.fateKeeperNone,{C:v.city}),note:''}];
  const title=fill2737(T.fateTitle,{N:name,O:car?'машиной':'велосипедом'});
  const card={kind:'fate2737',area:T.area,title:pre?fill2737(T.titleOne,{N:name}):title,h2:'hide',
   sub:pre?fill2737(T.subTo,{W:place}):fill2737(T.fateSub,{W:whereText2737(v),D:place}),
-  rows,need:[],more:[{title:F.left.moreTitle,text:F.left.moreText}],main:[/^(Перегнать|Перевезти) · /,/^Перевезти к себе · /,/^Продать/],settings:[/^Оставить у близкого/,T.oKeep,'Пусть стоит там'],foot:[T.oBack,'Карточка машины','Карточка велосипеда'],text:false};
+  rows,need:[],more:[{title:F.left.moreTitle,text:F.left.moreText}],main:[/^(Перегнать|Перевезти)( · |$)/,/^Перевезти к себе( · |$)/,/^Продать/],settings:[/^Оставить у близкого/,T.oKeep,'Пусть стоит там'],foot:[T.oBack,T.cancel,'Карточка машины','Карточка велосипеда'],text:false};
  return cardOn2737(card,()=>show(title,'',opts));
 }
 function keepAt2737(v,p){
- v.keeper2737={id:p.id,tick:tick2737()};
- v.left27371={place:place27371(s.country,residenceCity()),seq:seq27371(),tick:tick2737()};
- v.history.push({tick:tick2737(),text:'Оставлен у человека: '+p.name});
- log(T2737.move.logTitle,fill2737(T2737.move.logKeeper,{N:vname27371(v),P:keeperAt2737(p)}),'Транспорт',true);
+ setKeeper2737(v,p);
+ log(T2737.move.logTitle,fill2737(car2737(v)?T2737.move.logKeeper:T2737.move.logKeeperBike,{N:vname27371(v),P:keeperAt2737(p)}),'Транспорт',true);
  save();render();return true;
 }
-// Исполнение решения сразу после переезда: plan.items → перегнать, продать, оставить.
-function applyPlan2737(before,rows){
- const z=transportState56(),plan=z.plan2737;
- if(!plan||plan.expires<tick2737())return;
- if(plan.dest.country!==s.country||plan.dest.city!==residenceCity())return;
- const lines=[],T=T2737.move;
- for(const id of rows){
-  const v=vehicle56(id),item=plan.items[id];
-  if(!item||!v||v.owner!=='player'||v.status!=='owned'||vehicleLocal56(v))continue;
-  const name=vname27371(v);
-  try{
-   if(item.k==='bring'){
-    const fee=importQuote2737(v,s.country).total;
-    if(bringVehicle56(id))lines.push(fill2737(T.logBring,{N:name,X:money(fee)}));
-    else lines.push(fill2737(T.logFail,{N:name,R:cash2737()+.001<fee?'не хватило денег':'ввоз не разрешён'}));
-   }else if(item.k==='sell'){
-    const price=vehicleValue56(v);
-    if(sellVehicle56(id))lines.push(fill2737(T.logSell,{N:name,X:money(price)}));
-    else lines.push(fill2737(T.logFail,{N:name,R:'денег не хватило закрыть кредит'}));
-   }else if(item.k==='keeper'){
-    const p=living(item.pid);
-    if(p&&keeperCands2737(v).some(x=>x.id===p.id)){
-     v.keeper2737={id:p.id,tick:tick2737()};v.left27371={place:place27371(s.country,residenceCity()),seq:seq27371(),tick:tick2737()};
-     v.history.push({tick:tick2737(),text:'Оставлен у человека: '+p.name});
-     lines.push(fill2737(T.logKeeper,{N:name,P:keeperAt2737(p)}));
-    }else lines.push(fill2737(T.logFail,{N:name,R:'человек уже не может его держать'}));
-   }else if(item.k==='keep'){
-    v.left27371={place:place27371(s.country,residenceCity()),seq:seq27371(),tick:tick2737()};
-    lines.push(fill2737(T.logKeep,{N:name,W:whereText2737(v)}));
-   }
-  }catch(e){console.error(e);}
- }
+// Исполнение решения сразу после переезда: plan.items → перегнать, продать, оставить; цены — те, что были на кнопках.
+function applyPlan2737(ids){
+ const z=transportState56(),plan=z.plan2737,T=T2737.move,lines=[];
  z.plan2737=null;
+ const keepLog=log;
+ log=function(title,...rest){if(title==='Транспорт доставлен'||title==='Транспорт продан')return;return keepLog.call(this,title,...rest);};
+ try{
+  for(const id of ids){
+   const v=vehicle56(id),item=plan.items[id];
+   if(!item||!v||v.owner!=='player'||v.status!=='owned'||vehicleLocal56(v))continue;
+   const name=vname27371(v),fx=item.cc&&item.cc!==s.country?fxRate86(item.cc,s.country):1;
+   try{
+    if(item.k==='bring'){
+     const fee=item.fee!=null?item.fee*fx:importQuote2737(v,s.country).total;
+     pin2737.fee[id]=fee;
+     if(bringVehicle56(id))lines.push(fill2737(T.logBring,{N:name,X:money(fee)}));
+     else lines.push(fill2737(T.logFail,{N:name,R:cash2737()+.001<fee?'не хватило денег':'ввоз не разрешён'}));
+    }else if(item.k==='sell'){
+     const price=item.price!=null?item.price*fx:vehicleValue56(v);
+     pin2737.value[id]=price;
+     if(sellVehicle56(id))lines.push(fill2737(T.logSell,{N:name,X:money(price)}));
+     else lines.push(fill2737(T.logFail,{N:name,R:'денег не хватило закрыть кредит'}));
+    }else if(item.k==='keeper'){
+     const p=living(item.pid);
+     if(p&&keeperCands2737(v).some(x=>x.id===p.id)){setKeeper2737(v,p);lines.push(fill2737(car2737(v)?T.logKeeper:T.logKeeperBike,{N:name,P:keeperAt2737(p)}));}
+     else lines.push(fill2737(T.logFail,{N:name,R:'человек уже не может его держать'}));
+    }else if(item.k==='keep'){
+     v.left27371={place:place27371(s.country,residenceCity()),seq:seq27371(),tick:tick2737()};
+     lines.push(fill2737(T.logKeep,{N:name,W:whereText2737(v)}));
+    }
+   }catch(e){console.error(e);}
+   finally{delete pin2737.fee[id];delete pin2737.value[id];}
+  }
+ }finally{log=keepLog;}
  if(lines.length)log(T.logTitle,lines.join(' '),'Транспорт',true);
  save();
 }
-// Оболочка исполняющих переезд функций: что было здесь до, что осталось не на месте после.
-function applying2737(run){
+// План применим к этому переезду: то же место назначения, тот же месяц («сейчас») или та же задача.
+function planMatches2737(ctx){
+ const z=s?.transport56,plan=z&&z.plan2737;
+ if(!plan||!planOk2737(plan)||plan.dest.country!==s.country||plan.dest.city!==residenceCity())return null;
+ return plan.kind==='task'?(ctx?.taskId&&ctx.taskId===plan.taskId?plan:null):(ctx?.taskId?null:plan);
+}
+function settle2737(ids,ctx){
+ const plan=planMatches2737(ctx);if(!plan)return false;
+ applyPlan2737(ids||Object.keys(plan.items));
+ return true;
+}
+// Оболочка исполняющих переезд функций: после хода — исполнить план.
+function applying2737(run,ctx={}){
  if(!on2737()||depth2737)return run();
  const before={country:s.country,city:residenceCity()},ids=ownedVehicles56().filter(vehicleLocal56).map(v=>v.id);
- depth2737++;let r;
+ depth2737++;ctx2737=ctx;let r;
  try{r=run();}finally{depth2737--;}
  try{
-  if(s&&!s.dead&&s.transport56&&(s.country!==before.country||residenceCity()!==before.city)){
-   if(s.transport56.plan2737){observeTransportMove56();applyPlan2737(before,ids);}
-  }
+  if(s&&!s.dead&&s.transport56&&(s.country!==before.country||residenceCity()!==before.city)&&planMatches2737(ctx)){observeTransportMove56();settle2737(ids,ctx);}
  }catch(e){console.error(e);}
+ finally{ctx2737=null;}
  return r;
 }
-function gate2737(dest,go){
+// Шлюз: окно до переезда — всегда, пока что-то остаётся не на месте. kind 'now' — переезд выполняется сразу, 'task' — задача.
+function gate2737(dest,go,kind='now'){
+ sweepPlan2737();
  if(!dest||!dest.country||!dest.city||!eligible2737())return applying2737(go);
  const rows=leaving2737(dest);
  if(!rows.length)return applying2737(go);
- const plan=planFor2737(dest);
- if(plan&&rows.every(v=>plan.items[v.id]))return applying2737(go);
- moveMenu2737(dest,()=>applying2737(go));
+ const finish=()=>{
+  commit2737(dest,kind,rows);
+  const r=applying2737(go);
+  const z=transportState56();
+  if(kind==='task'&&z.plan2737){
+   const t=r?(s.clock.tasks||[]).filter(t=>t.kind==='pathMove'&&!['completed','cancelled'].includes(t.state)).at(-1):null;
+   if(t)z.plan2737.taskId=t.id;else z.plan2737=null;
+   save();
+  }
+  return r;
+ };
+ moveMenu2737(dest,finish);
  return false;
 }
 rentHouse41=function(q,...rest){return gate2737(q?{country:q.country,city:q.city}:null,()=>B2737.rentHouse41.call(this,q,...rest));};
@@ -367,34 +430,76 @@ moveHome=function(mode,city,area,propertyId,personId,...rest){
 };
 queueMove68=function(kind,id,...rest){
  let dest=null;try{const t=moveTarget68(kind,id);dest=t?{country:t.country,city:t.city}:null;}catch(e){}
- return gate2737(dest,()=>B2737.queueMove68.call(this,kind,id,...rest));
+ return gate2737(dest,()=>B2737.queueMove68.call(this,kind,id,...rest),'task');
 };
-// Переезд по задаче или семейный — окно уже не спросить: прежний путь и пункт «Ожидают ответа».
+// «Вернуться к родителям» и «Поехать вслед за семьёй?»: переезд делает прежняя кнопка, поэтому спрашиваем в её варианте — запись
+// и сам переезд идут только после подтверждения («Передумать» оставляет всё как было).
+function parentDest2737(p){try{return p?{country:p.country,city:personCity62(p)||countries[p.country]?.city}:null;}catch(e){return null;}}
+function gatedOpts2737(opts,destOf){
+ return (opts||[]).map(o=>{
+  const dest=o&&typeof o.fn==='function'&&!o.disabled?destOf(o):null;
+  if(!dest||(dest.country===s.country&&dest.city===residenceCity()))return o;
+  if(s.age>=18&&dest.country!==s.country&&!permission16(dest.country,'study'))return o;
+  return {...o,fn:(...a)=>gate2737(dest,()=>o.fn(...a))};
+ });
+}
+function withOpts2737(fn,edit){
+ const old=show;let done=false;
+ show=function(title,text,opts,...more){
+  if(!done){done=true;show=old;try{opts=edit(opts);}catch(e){console.error(e);}}
+  return old.call(this,title,text,opts,...more);
+ };
+ try{return fn();}finally{show=old;}
+}
+returnParentsMenu=function(...args){
+ if(!on2737()||s.age<18)return B2737.returnParentsMenu.apply(this,args);
+ return withOpts2737(()=>B2737.returnParentsMenu.apply(this,args),opts=>gatedOpts2737(opts,o=>{
+  const p=s.people.find(p=>p.alive&&['Мать','Отец'].includes(p.role)&&String(o.label||'').startsWith(p.name));
+  return parentDest2737(p);
+ }));
+};
+resolvePending=function(...args){
+ const q=on2737()?s.pending?.[0]:null;
+ if(!q||q.type!=='familyMove')return B2737.resolvePending.apply(this,args);
+ return withOpts2737(()=>B2737.resolvePending.apply(this,args),opts=>gatedOpts2737(opts,o=>labelOf2737(o)==='Присоединиться к семье'?parentDest2737(living(q.id)):null));
+};
+// Переезд по задаче или семейный — окна уже не спросить: прежний путь и пункт «Ожидают ответа».
 for(const name of ['finishMove16','relocateWithFamily','completeFamilyMove17','finishReturn29']){
  if(!B2737[name])continue;
- window[name]=function(...args){return applying2737(()=>B2737[name].apply(this,args));};
+ window[name]=function(...args){return applying2737(()=>B2737[name].apply(this,args),{taskId:name==='finishMove16'?args[0]?.id:null});};
 }
 advanceMonth=function(...args){month2737++;try{return B2737.advanceMonth.apply(this,args);}finally{month2737--;}};
-// В плане, который уже сработал или устарел, ничего не держится; сообщение «Транспорт остался…» о решённом не пишется.
-observeTransportMove56=function(...args){
- const z=s?.transport56,plan=z&&z.plan2737;
- if(!plan||plan.expires<tick2737()||plan.dest.country!==s.country||plan.dest.city!==residenceCity())return B2737.observeTransportMove56.apply(this,args);
- const keep=log;
- log=function(title,...rest){if(title==='Транспорт остался по прежнему адресу')return;return keep.call(this,title,...rest);};
- try{return B2737.observeTransportMove56.apply(this,args);}finally{log=keep;}
+// Любое нажатие, после которого вы оказались в месте плана (например, «Питомцы и съезд» вызывает переезд мимо оболочек), —
+// исполнить план сразу.
+if(B2737.choose)choose=function(...args){
+ const out=B2737.choose.apply(this,args);
+ try{if(on2737()&&s.transport56.plan2737&&settle2737(null,{})){save();render();}}catch(e){console.error(e);}
+ return out;
 };
-// Родственник перестал держать: уехал, умер или больше не живёт в том городе.
+// Сообщение «Транспорт остался…» о решённом не пишется; решение исполняется и здесь, если переезд дошёл сюда без оболочки.
+observeTransportMove56=function(...args){
+ const plan=planMatches2737(ctx2737);
+ if(!plan)return B2737.observeTransportMove56.apply(this,args);
+ const keep=log;let out;
+ log=function(title,...rest){if(title==='Транспорт остался по прежнему адресу')return;return keep.call(this,title,...rest);};
+ try{out=B2737.observeTransportMove56.apply(this,args);}finally{log=keep;}
+ if(plan.kind==='now'&&!ctx2737)settle2737(null,{});
+ return out;
+};
+// Месяц: устаревший план — долой; родственник перестал держать (вы вернулись в город машины, он умер или уехал).
 transportMonth56=function(...args){
  const out=B2737.transportMonth56.apply(this,args);
  try{
+  sweepPlan2737();
   for(const v of ownedVehicles56()){
-   if(!v.keeper2737)continue;
-   const p=living(v.keeper2737.id);let here=false;
-   try{here=!!p&&p.country===v.country&&personCity62(p)===v.city;}catch(e){}
+   const k=v.keeper2737;if(!k)continue;
+   if(vehicleLocal56(v)){delete v.keeper2737;delete v.left27371;continue;}
+   const p=s.people.find(p=>p.id===k.id);let here=false;
+   try{here=!!p&&p.alive&&p.country===v.country&&personCity62(p)===v.city;}catch(e){}
    if(here)continue;
-   const who=p?.name||'Родственник',car=car2737(v);
+   const dead=!p||!p.alive,T=T2737.move,given=k.given||given2737(p)||'Родственник',car=car2737(v);
    delete v.keeper2737;delete v.left27371;
-   log(fill2737(T2737.move.keeperOut,{N:given2737(p)||who,T:car?'машину':'велосипед'}),fill2737(T2737.move.keeperOutText,{N:vname27371(v),R:p?'уже не живёт в городе транспорта':'больше не с нами'}),'Транспорт');
+   log(fill2737(T.keeperOut,{N:given,T:car?'машину':'велосипед'}),fill2737(dead?T.keeperDead:T.keeperMoved,{G:given,D:k.f?'умерла':'умер',N:vname27371(v)}),'Транспорт');
   }
  }catch(e){console.error(e);}
  return out;
@@ -411,7 +516,7 @@ leftMenu27371=function(...args){
  if(!left.length)return toast('Это решение уже не нужно.');
  if(left.length===1)return fateMenu2737(left[0],{mode:'post'});
  const T=T2737.left,cost=left.reduce((n,v)=>n+vehicleCost56(v).total,0),place=v=>vname27371(v)+' · '+v.city,marks=marks27371(left,place);
- const opts=[...left.map(v=>({label:label27371(v,marks,place),hint:money(vehicleCost56(v).total)+'/мес. · стоит '+money(vehicleValue56(v))+' · перевезти — '+money(transportMoveQuote56(v)),fn:()=>fateMenu2737(v,{mode:'post'})})),
+ const opts=[...left.map(v=>({label:label27371(v,marks,place),hint:money(vehicleCost56(v).total)+'/мес. · стоит '+money(vehicleValue56(v))+' · '+(canBring2737(v)?'перевезти — '+money(transportMoveQuote56(v)):'ввоз сюда запрещён'),fn:()=>fateMenu2737(v,{mode:'post'})})),
   {label:'Пусть всё стоит там',hint:'содержание '+money(cost)+'/мес. продолжит списываться',fn:()=>keepLeft27371(left.map(v=>v.id))}];
  const title=fill2737(T.titleMany,{C:cap2737(count27371(left))});
  const card={kind:'left2737',area:T.area,title,h2:'hide',sub:'Свой транспорт остался там, где вы жили раньше',
@@ -511,7 +616,13 @@ function vehicleBuild2737(v,ctx){
 function vehOpts2737(v,list){
  return list.map(o=>{
   const l=labelOf2737(o);
-  if(/^Перевезти к себе/.test(l)){const q=importQuote2737(v,s.country);if(!q.ok)return {...o,disabled:true,why:cap2737(q.why),hint:''};return {...o,hint:q.same?'':importHint2737(q)};}
+  if(/^Перевезти к себе/.test(l)){
+   const q=importQuote2737(v,s.country),cash=cash2737();
+   if(!q.ok)return {...o,label:'Перевезти к себе',disabled:true,why:cap2737(q.why),hint:''};
+   const out={...o,hint:q.same?'':importHint2737(q)};
+   if(o.disabled&&cash+.001<q.total)out.why=fill2737(T2737.move.whyCash,{X:money(q.total-Math.max(0,cash))});
+   return out;
+  }
   if(l==='Продать'&&o.disabled)return {...o,why:sellQuote2737(v).why};
   if(l==='Передать близкому'&&o.disabled){const d=debt2737(v);return {...o,why:d?fill2737(T2737.card.giveDebt,{D:money(d.balance)}):T2737.card.giveNone};}
   if(/^Ремонт \/ обслуживание/.test(l)&&o.disabled&&!v.damage&&v.condition>=99)return {...o,why:T2737.card.noRepair};

@@ -14,40 +14,41 @@ const repair2737Cfg={
 };
 
 // ---------- 2. Правила ввоза машины по странам ----------
-// Куда ввозят: mode — free (без ограничений по возрасту) / ban (подержанные не ввозят) / min (только старше years лет) /
-// max (только не старше years лет); duty — доля стоимости машины (пошлина и регистрация), duty2 — то же для машины
-// из своего же союза (ЕС, ЕЭЗ, Северная Америка); union — к какому союзу страна относится; side — L (левостороннее
-// движение) или R; conv — доля стоимости на переоборудование под местное движение, если сторона другая. c — уверенность
-// (В высокая, С средняя, Н низкая): цифры по памяти, правятся здесь без кода.
+// Куда ввозят: mode — free (подержанные ввозят без ограничений по возрасту) / ban (подержанные не ввозят) / min (только старше
+// years лет) / max (только не старше years лет); duty — доля стоимости машины (пошлина и регистрация), duty2 — то же для машины
+// из своего же союза (ЕС, ЕЭЗ, Северная Америка); union — к какому союзу страна относится; relief — переселенцу машина, которой
+// он владеет дольше reliefMonths месяцев, ввозится без пошлины (ЕС, ЕЭЗ, Великобритания). Где нужно разрешение (ЮАР, Индия,
+// Турция), оно учтено высокой пошлиной. c — уверенность (В высокая, С средняя, Н низкая): цифры по памяти, правятся здесь
+// без кода. Переоборудования под сторону движения нет: машину ввозят и ставят на учёт как есть.
 const import2737={
- nl:{mode:'free',duty:.1,duty2:.03,union:'eu',side:'R',c:'С'},
- rs:{mode:'max',years:10,duty:.2,duty2:.2,union:'',side:'R',c:'Н'},
- ru:{mode:'free',duty:.48,duty2:.48,union:'',side:'R',c:'С'},
- us:{mode:'min',years:25,duty:.025,duty2:.0,union:'na',side:'R',c:'С'},
- br:{mode:'ban',duty:.6,duty2:.6,union:'',side:'R',c:'С'},
- jp:{mode:'free',duty:.05,duty2:.05,union:'',side:'L',c:'Н'},
- fr:{mode:'free',duty:.1,duty2:.03,union:'eu',side:'R',c:'С'},
- es:{mode:'free',duty:.1,duty2:.03,union:'eu',side:'R',c:'С'},
- de:{mode:'free',duty:.1,duty2:.02,union:'eu',side:'R',c:'С'},
- uk:{mode:'free',duty:.1,duty2:.1,union:'',side:'L',c:'С'},
- ca:{mode:'min',years:15,duty:.06,duty2:.0,union:'na',side:'R',c:'С'},
- kr:{mode:'free',duty:.08,duty2:.08,union:'',side:'R',c:'Н'},
- cn:{mode:'ban',duty:.25,duty2:.25,union:'',side:'R',c:'С'},
- mx:{mode:'min',years:10,duty:.2,duty2:.1,union:'na',side:'R',c:'Н'},
- it:{mode:'free',duty:.1,duty2:.03,union:'eu',side:'R',c:'С'},
- au:{mode:'min',years:25,duty:.05,duty2:.05,union:'',side:'L',c:'Н'},
- tr:{mode:'ban',duty:.5,duty2:.5,union:'',side:'R',c:'С'},
- za:{mode:'ban',duty:.25,duty2:.25,union:'',side:'L',c:'С'},
- th:{mode:'ban',duty:.8,duty2:.8,union:'',side:'L',c:'С'},
- no:{mode:'free',duty:.25,duty2:.2,union:'eu',side:'R',c:'Н'},
- in:{mode:'ban',duty:1,duty2:1,union:'',side:'L',c:'Н'},
- id:{mode:'ban',duty:.8,duty2:.8,union:'',side:'L',c:'Н'},
- eg:{mode:'max',years:3,duty:.5,duty2:.5,union:'',side:'R',c:'С'},
- ma:{mode:'max',years:5,duty:.4,duty2:.4,union:'',side:'R',c:'С'},
- pl:{mode:'free',duty:.1,duty2:.03,union:'eu',side:'R',c:'С'}
+ nl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
+ rs:{mode:'max',years:10,duty:.2,duty2:.2,union:'',c:'Н'},
+ ru:{mode:'free',duty:.48,duty2:.48,union:'',c:'С'},
+ us:{mode:'min',years:25,duty:.025,duty2:.0,union:'na',c:'С'},
+ br:{mode:'ban',duty:.6,duty2:.6,union:'',c:'С'},
+ jp:{mode:'free',duty:.05,duty2:.05,union:'',c:'Н'},
+ fr:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
+ es:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
+ de:{mode:'free',duty:.1,duty2:.02,union:'eu',relief:true,c:'С'},
+ uk:{mode:'free',duty:.1,duty2:.1,union:'',relief:true,c:'С'},
+ ca:{mode:'min',years:15,duty:.06,duty2:.0,union:'na',c:'С'},
+ kr:{mode:'free',duty:.08,duty2:.08,union:'',c:'Н'},
+ cn:{mode:'ban',duty:.25,duty2:.25,union:'',c:'С'},
+ mx:{mode:'min',years:10,duty:.2,duty2:.1,union:'na',c:'Н'},
+ it:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
+ au:{mode:'min',years:25,duty:.05,duty2:.05,union:'',c:'Н'},
+ tr:{mode:'free',duty:.6,duty2:.6,union:'',c:'С'},
+ za:{mode:'free',duty:.45,duty2:.45,union:'',c:'С'},
+ th:{mode:'ban',duty:.8,duty2:.8,union:'',c:'С'},
+ no:{mode:'free',duty:.25,duty2:.2,union:'eu',relief:true,c:'Н'},
+ in:{mode:'free',duty:1,duty2:1,union:'',c:'Н'},
+ id:{mode:'ban',duty:.8,duty2:.8,union:'',c:'Н'},
+ eg:{mode:'max',years:3,duty:.5,duty2:.5,union:'',c:'С'},
+ ma:{mode:'max',years:5,duty:.4,duty2:.4,union:'',c:'С'},
+ pl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'}
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
-const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,conv:.08};
+const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};
 
 // ---------- 3. Слова ----------
 const fixes2737T={
@@ -70,7 +71,7 @@ const fixes2737T={
   monthFuel:'бензин {X}',
   monthMaint:'обслуживание {X}',
   monthKeeper:'стоянка не списывается: машина стоит у {P}',
-  monthKeeperBike:'стоянка не списывается: велосипед стоит у {P}',
+  monthKeeperBike:'велосипед стоит у {P}',
   monthIdle:'и когда стоит, бензина нет',
   rowLoan:'Кредит',
   loanVal:'{X}, платёж {P}/мес.',
@@ -88,8 +89,8 @@ const fixes2737T={
   giveDebt:'Сначала погасите кредит — {D}',
   giveNone:'Передать некому: нужен знакомый в городе транспорта, который доверяет вам от 35',
   moreCostTitle:'Как считается содержание',
-  moreCost:'Страховка и налог — доля цены, за которую куплена {A}; стоянка зависит от района и страны; бензин списывается, только когда вы ездите на ней на работу. Всё это идёт строкой «Транспорт» в «Финансах» и в прогнозе.',
-  moreCostBike:'Обслуживание — доля цены; велосипед стоит бесплатно, топлива нет. Всё это идёт строкой «Транспорт» в «Финансах» и в прогнозе.',
+  moreCost:'Страховка и налог — доля цены, за которую куплена {A}; стоянка зависит от района и страны; бензин списывается, только когда вы ездите на ней на работу. Всё это идёт строкой «Машина и транспорт» в «Финансах» и в прогнозе.',
+  moreCostBike:'Обслуживание — доля цены; велосипед стоит бесплатно, топлива нет. Всё это идёт строкой «Машина и транспорт» в «Финансах» и в прогнозе.',
   moreWorthTitle:'Как считается цена',
   moreWorth:'Цена продажи — по рынку страны, где стоит {A}: возраст, состояние, класс; повреждённая — дешевле. Кредит гасится из сделки.'
  },
@@ -218,7 +219,6 @@ const fixes2737T={
   rowWorth:'Стоит',
   worthNote:'продать можно сразу, кредит гасится из сделки',
   rowBring:'Перевезти',
-  bringNote:'пошлина {D} · переоборудование {C} · перевозка {S}',
   bringSame:'перевозка и регистрация',
   bringBan:'{R}',
   rowKeeper:'У близкого',
@@ -253,6 +253,10 @@ const fixes2737T={
   oSell:'Продать перед переездом · за {X}',
   oKeeper:'Оставить у близкого · {N}',
   oKeeperHint:'вы владелец, стоянка не списывается',
+  oKeeperHintBike:'вы остаётесь владельцем',
+  oKeeperNone:'Оставить у близкого',
+  oBringNo:'Перегнать',
+  prev:'выбрано раньше',
   oKeep:'Оставить как есть',
   oKeepHint:'стоянка продолжит списываться, вопрос вернётся пунктом «Ожидают ответа»',
   oBack:'К списку',
@@ -271,7 +275,6 @@ const fixes2737T={
   fateRowMonth:'Содержание',
   fateRowBring:'Перегнать',
   fateRowSell:'Продать',
-  fateBringNote:'пошлина {D}, переоборудование {C}, перевозка {S}',
   fateBringSame:'перевозка и регистрация',
   fateSellNote:'кредит {D} погасится из сделки',
   fateKeeperRow:'Оставить у близкого',
@@ -281,10 +284,12 @@ const fixes2737T={
   logBring:'{N}: перегнали за {X}.',
   logSell:'{N}: продали за {X}.',
   logKeeper:'{N}: оставили у {P}, стоянка не списывается.',
+  logKeeperBike:'{N}: оставили у {P}.',
   logKeep:'{N}: оставили как есть — {W}.',
   logFail:'{N}: не получилось ({R}), решение вернулось в «Ожидают ответа».',
   keeperOut:'{N} больше не может держать {T}',
-  keeperOutText:'{N}: транспорт стоит у человека, который {R}. Стоянка снова списывается; решите, что с ним, в «Ожидают ответа».'
+  keeperDead:'{G} {D}. {N}: стоянка снова списывается; решите, что с транспортом, в «Ожидают ответа».',
+  keeperMoved:'{G} больше не живёт в городе транспорта. {N}: стоянка снова списывается; решите, что с транспортом, в «Ожидают ответа».'
  },
  // правила ввоза (сообщения)
  rules:{
@@ -293,7 +298,8 @@ const fixes2737T={
   max:'ввозят машины не старше {Y} лет, а ваша — {A}',
   min:'ввозят машины не моложе {Y} лет, а ваша — {A}',
   duty:'пошлина и регистрация',
-  conv:'переоборудование под местное движение',
-  ship:'перевозка'
+  ship:'перевозка',
+  noBring:'Ввезти сюда нельзя',
+  noGift:'ввезти его сюда нельзя'
  }
 };

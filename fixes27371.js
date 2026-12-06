@@ -204,7 +204,7 @@ function commuteMenu27371(){
  else lines.push('До работы: '+w.city+(w.country!==s.country?' ('+(countries[w.country]?.name||'')+')':'')+' · '+(w.country!==s.country?'другая страна':w.city!==residenceCity()?'другой город':(typeof nearHome288==='function'?nearHome288(w.area,s.housing.area):w.area===s.housing.area)/* 288: рядом — по классу района */?'рядом с домом':'другой район')+'.');
  if(own.length)lines.push('Свой транспорт обходится в '+money(pub.fixed)+'/мес. при любом выборе'+(own.some(car27371)?', бензин — только если ездить на машине':'')+'.');
  const row=(label,mode,extra={})=>{
-  const o=tb.out[mode],v=vehicle56(mode),away=v&&!vehicleLocal56(v),bad=v?(away?'сначала перевезти к себе · '+money(transportMoveQuote56(v)):unusableWhy27371(v)):'',why=bad||o?.grey||'',now=mode===cur&&!bad;
+  const o=tb.out[mode],v=vehicle56(mode),away=v&&!vehicleLocal56(v),bad=v?(away?(typeof bringPhrase2737==='function'?bringPhrase2737(v,'сначала перевезти к себе · '):'сначала перевезти к себе · '+money(transportMoveQuote56(v))):unusableWhy27371(v)):'',why=bad||o?.grey||'',now=mode===cur&&!bad;
   const hint=[now?'сейчас':'',!bad&&counts&&o?optHint27371(o):''].filter(Boolean).join(' · ');
   return {label,hint,disabled:!!why,why:why?cap27371(why):'',fn:()=>pickMode27371(mode),...extra};
  };
@@ -286,7 +286,7 @@ function computeItems27371(){
   const cost=left.reduce((n,v)=>n+vehicleCost56(v).total,0),v=left[0];
   out.push({ref:{kind:kind27371,id:'left'},q:{id:'left',type:'left',vehicles:left.map(v=>v.id)},
    title:(left.length===1?vname27371(v)+' — '+where27371(v):count27371(left)+' в других городах')+' · '+money(cost)+'/мес.',
-   note:left.length===1?'Перевезти к себе · '+money(transportMoveQuote56(v))+(s.age>=18?' · продать · '+money(vehicleValue56(v)):''):[...new Set(left.map(v=>v.city))].join(', ')+' — перевезти или продать'});
+   note:left.length===1?(typeof bringPhrase2737==='function'?bringPhrase2737(v,'Перевезти к себе · '):'Перевезти к себе · '+money(transportMoveQuote56(v)))+(s.age>=18?' · продать · '+money(vehicleValue56(v)):''):[...new Set(left.map(v=>v.city))].join(', ')+' — перевезти или продать'});
  }
  // 4. Транспорт, на котором вы ездите, сломан.
  const rv=repairRow27371();

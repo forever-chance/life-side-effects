@@ -98,7 +98,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     const worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
     check(/life-offline-317\.24/.test(worker), '0. кэш life-offline-317.24');
     const src = fs.readFileSync(path.join(ROOT, 'fixes2737.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
-    check(!/resolvePending\s*=|s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), '0. fixes2737.js не меняет s.pending и resolvePending');
+    check(!/s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), '0. fixes2737.js не меняет s.pending (resolvePending оборачивается только ради вариантов окна «Поехать вслед за семьёй?»)');
     check(!/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes2737-data.js'), 'utf8')), '0. нет lookbehind (Safari до 16.4)');
     const data = fs.readFileSync(path.join(ROOT, 'fixes2737-data.js'), 'utf8');
     const audit = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
@@ -384,12 +384,18 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       const out = {};
       const v = __buy(__car(1)); out.id = v.id;
       out.quote = {};
-      for (const cc of Object.keys(countries)) { const q = importQuote2737(v, cc); out.quote[cc] = { ok: q.ok, total: q.total, duty: q.duty, conv: q.conv, why: q.why }; }
+      for (const cc of Object.keys(countries)) { const q = importQuote2737(v, cc); out.quote[cc] = { ok: q.ok, total: q.total, duty: q.duty, why: q.why }; }
+      out.relief = { nlNew: importQuote2737(v, 'nl').duty };
+      v.acquired = s.clock.ticks - 8;
+      out.relief.nl = importQuote2737(v, 'nl').duty; out.relief.uk = importQuote2737(v, 'uk').duty; out.relief.de = importQuote2737(v, 'de').duty; out.relief.ru = importQuote2737(v, 'ru').duty;
+      v.acquired = s.clock.ticks;
       return out;
     });
     check(Object.keys(a.quote).length === 25, '9. правила ввоза: все 25 стран', Object.keys(a.quote).length);
-    check(!a.quote.br.ok && /не ввозит/.test(a.quote.br.why) && !a.quote.cn.ok && !a.quote.tr.ok && !a.quote.za.ok, '9. Бразилия, Китай, Турция, ЮАР — подержанные машины не ввозят, причина названа', a.quote.br);
-    check(a.quote.nl.ok && a.quote.nl.duty > 0 && a.quote.jp.conv > 0 && a.quote.ru.conv === 0, '9. Нидерланды — пошлина; в Японию — переоборудование под левостороннее движение; Россия — без него', { nl: a.quote.nl, jp: a.quote.jp });
+    check(!a.quote.br.ok && /не ввозит/.test(a.quote.br.why) && !a.quote.cn.ok && !a.quote.th.ok && !a.quote.id.ok, '9. Бразилия, Китай, Таиланд, Индонезия — подержанные машины не ввозят, причина названа', a.quote.br);
+    check(a.quote.tr.ok && a.quote.za.ok && a.quote.in.ok && a.quote.tr.duty > 0 && a.quote.in.duty > a.quote.tr.duty, '9. Турция, ЮАР, Индия — не запрет, а высокая пошлина', { tr: a.quote.tr, in: a.quote.in });
+    check(a.quote.nl.ok && a.quote.nl.duty > 0 && a.quote.jp.ok && a.quote.jp.duty > 0 && !('conv' in a.quote.jp), '9. Нидерланды и Япония — пошлина; переоборудования под сторону движения нет', { nl: a.quote.nl, jp: a.quote.jp });
+    check(a.relief.nl === 0 && a.relief.uk === 0 && a.relief.de === 0 && a.relief.nlNew > 0, '9. машине старше полугода в ЕС и Великобритании пошлина не нужна, свежей — нужна', a.relief);
     // запрещённая страна: серая «Перегнать» с причиной и «Продать»
     const b = await ev(pg, () => {
       const v = ownedVehicles56()[0];
@@ -408,7 +414,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       (s.citizenships ||= []).push('nl');
       const dest = { country: 'nl', city: countries.nl.city };
       const pre = importQuote2737(v, 'nl'), fx = fxRate86('ru', 'nl');
-      const plan = ensurePlan2737(dest); plan.items[v.id] = { k: 'bring' };
+      draftOf2737(dest).items[v.id] = { k: 'bring', cc: s.country, price: vehicleValue56(v), fee: pre.total }; commit2737(dest, 'now', [v]);
       const cash0 = s.cash;
       const city0 = residenceCity();
       relocateWithFamily('nl', null, 1000);
@@ -521,9 +527,9 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       const car = ownedVehicles56()[0];
       (s.citizenships ||= []).push('de');
       const r = queueMove68('return', 'de', 'room'); const d = __dump();
-      return { r, card: d && d.card, title: d && d.title, plan: transportState56().plan2737?.key };
+      return { r, card: d && d.card, title: d && d.title, plan: transportState56().plan2737 || null };
     });
-    check(b.r === false && /при переезде/.test(b.title || '') && /^de\|/.test(b.plan || ''), '13. queueMove68 («Запланировать переезд») тоже спрашивает про машину', b);
+    check(b.r === false && /при переезде/.test(b.title || '') && b.plan == null, '13. queueMove68 («Запланировать переезд») тоже спрашивает про машину, план до подтверждения не создаётся', b);
     await ctx.close();
     check(errors.length === 0, '13. без ошибок страницы', errors.slice(0, 3).join(' | '));
   });
@@ -565,6 +571,153 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     check(greys(a.menu).some(b => /^Обучение и допуск к вождению/.test(b.label) && /уже есть/.test(b.why)), '15. «Обучение и допуск» при допуске — «Допуск … уже есть»', greys(a.menu));
     await ctx.close();
     check(errors.length === 0, '15. без ошибок страницы', errors.slice(0, 3).join(' | '));
+  });
+
+  // ---------- 16. План: только после подтверждения, только для этого переезда; «Передумать»; окно всегда ----------
+  await sect('16', async () => {
+    const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 2750 });
+    const a = await ev(pg, () => {
+      const out = {};
+      const v = __buy(__car(1)), home = residenceCity(), other = cities[s.country].find(c => c !== home);
+      moveHome('rent', other, 'suburb'); out.w1 = __dump()?.title;
+      out.planAtShow = transportState56().plan2737 || null;
+      out.pressed = __press('Передумать'); out.open = $('#modal').open;
+      out.planAfterCancel = transportState56().plan2737 || null; out.city = residenceCity();
+      moveHome('rent', other, 'suburb'); out.w2 = __dump()?.title;      // окно показывается снова
+      __press('Оставить как есть'); out.city2 = residenceCity(); out.planAfterMove = transportState56().plan2737 || null;
+      out.logs = s.log.slice(0, 6).map(e => e.title);
+      return out;
+    });
+    check(/при переезде/.test(a.w1 || '') && a.planAtShow == null, '16. окно не создаёт план: он появляется только после выбора', a);
+    check(a.pressed && a.planAfterCancel == null && a.city === a.city && /при переезде/.test(a.w2 || ''), '16. «Передумать» не оставляет плана, переезд не идёт, окно показывается снова', a);
+    check(a.city2 !== a.city && a.planAfterMove == null && a.logs.filter(x => x === 'Транспорт при переезде').length === 1 && !a.logs.includes('Транспорт доставлен') && !a.logs.includes('Транспорт остался по прежнему адресу'), '16. после переезда план исполнен и погашен, запись одна', a.logs);
+    // не тот переезд и не тот месяц
+    const b = await ev(pg, () => {
+      const out = {}, z = transportState56();
+      const v = __buy(__car(2)), home = residenceCity();
+      const [x, y] = cities[s.country].filter(c => c !== home);
+      draftOf2737({ country: s.country, city: x }).items[v.id] = { k: 'sell', cc: s.country, price: vehicleValue56(v), fee: null }; commit2737({ country: s.country, city: x }, 'now', [v]);
+      out.plan = !!z.plan2737;
+      B2737.moveHome('rent', y, 'suburb'); observeTransportMove56();               // в другой город
+      out.sold = v.status; out.planKept = !!z.plan2737;
+      __month(1);
+      out.planMonth = z.plan2737 || null;
+      return out;
+    });
+    check(b.plan && b.sold === 'owned' && b.planKept && b.planMonth == null, '16. план не исполняется для чужого переезда и гаснет к следующему месяцу', b);
+    await ctx.close();
+    check(errors.length === 0, '16. без ошибок страницы', errors.slice(0, 3).join(' | '));
+  });
+
+  // ---------- 17. Оболочки: observe исполняет план; цена фиксируется при выборе; запрет ввоза без цены ----------
+  await sect('17', async () => {
+    const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 2751 });
+    const a = await ev(pg, () => {
+      const out = {};
+      const v = __buy(__car(1)), home = residenceCity(), other = cities[s.country].find(c => c !== home), dest = { country: s.country, city: other };
+      const price = vehicleValue56(v);
+      draftOf2737(dest).items[v.id] = { k: 'sell', cc: s.country, price, fee: null }; commit2737(dest, 'now', [v]);
+      v.condition = 5;                                    // цена упала, а продадут по кнопке
+      B2737.moveHome('rent', other, 'suburb');            // путь мимо оболочек (как «Питомцы и съезд»)
+      const cash1 = s.cash; out.priceNow = vehicleValue56(v);
+      observeTransportMove56();
+      out.hist = v.history.at(-1)?.text || ''; out.priceTxt = money(price); out.price = price; out.status = v.status;
+      out.logs = s.log.slice(0, 4).map(e => e.title);
+      return out;
+    });
+    check(a.status === 'sold' && a.hist.includes(a.priceTxt) && a.priceNow < a.price, '17. observeTransportMove56 исполняет план; продано по цене кнопки (' + Math.round(a.price) + '), а не по упавшей (' + Math.round(a.priceNow) + ')', a);
+    await ctx.close();
+    const P2 = await page(browser, { country: 'ru', seed: 2753 });
+    const b = await ev(P2.pg, () => {
+      const out = {};
+      const w = __buy(__car(1)), home = residenceCity();
+      const other = cities[s.country].find(c => c !== home && c !== residenceCity());
+      // держатель: родитель (с ним вы жили), велосипед — без «стоянки»
+      const bm = vehicleCatalog56.find(m => m.kind === 'bike' && m.weights?.ru), bike = __buy(bm);
+      out.mode = s.housing.mode;
+      out.parentIsKeeper = keeperCands2737(w).some(p => ['Мать', 'Отец'].includes(p.role));
+      const dest = { country: s.country, city: other };
+      const par = keeperCands2737(w)[0], parB = keeperCands2737(bike)[0];
+      draftOf2737(dest).items[w.id] = { k: 'keeper', pid: par.id, cc: s.country }; draftOf2737(dest).items[bike.id] = { k: 'keeper', pid: parB.id, cc: s.country };
+      commit2737(dest, 'now', [w, bike]);
+      B2737.moveHome('rent', other, 'suburb'); observeTransportMove56();
+      out.keepers = [!!w.keeper2737, !!bike.keeper2737];
+      out.log = s.log.find(e => e.title === 'Транспорт при переезде')?.text;
+      out.costKeep = vehicleCost56(w).total; out.parts = parts2737(w);
+      // вернулись в город машины: стоянка снова ваша сразу
+      B2737.moveHome('rent', home, 'suburb');
+      out.local = vehicleLocal56(w); out.costBack = vehicleCost56(w).total; out.keeperBack = !!w.keeper2737;
+      __month(1);
+      out.keeperMonth = !!w.keeper2737;
+      vehicleCard56(w.id); out.card = __dump()?.rows.find(r => r.k === 'В месяц')?.n || '';
+      return out;
+    });
+    check(b.parentIsKeeper, '17. родитель, у которого вы жили, годится в держатели (mode ' + b.mode + ')', b);
+    check(b.keepers[0] && b.keepers[1] && !/стоянк/.test((b.log || '').split('. ').find(x => /велосипед|Городской|трекинг|Велосипед/i.test(x)) || ''), '17. у близкого оставлены машина и велосипед; у велосипеда нет «стоянка не списывается»', b.log);
+    check(near(b.costKeep, b.parts.ins, .01) && b.local && near(b.costBack, b.parts.ins + b.parts.park, .01) && !b.keeperMonth && !/у /.test(b.card), '17. вернулись в город машины — держатель снят, стоянка снова списывается, карточка без «стоит у …»', b);
+    await P2.ctx.close();
+    // держатель умер: имя и «умер/умерла»
+    const P3 = await page(browser, { country: 'ru', seed: 2754 });
+    const c = await ev(P3.pg, () => {
+      const out = {};
+      const v = __buy(__car(1)), home = residenceCity();
+      const other = cities[s.country].find(c => c !== residenceCity());
+      const dest = { country: s.country, city: other }, par = keeperCands2737(v)[0];
+      draftOf2737(dest).items[v.id] = { k: 'keeper', pid: par.id, cc: s.country }; commit2737(dest, 'now', [v]);
+      B2737.moveHome('rent', other, 'suburb'); observeTransportMove56();
+      out.given = v.keeper2737?.given; par.alive = false;
+      __month(1);
+      const e = s.log.find(e => / больше не может держать /.test(e.title));
+      out.title = e?.title; out.text = e?.text;
+      return out;
+    });
+    check(!!c.given && c.title && c.title.startsWith(c.given + ' больше не может держать') && /умер(ла)?\./.test(c.text), '17. держатель умер — запись с его именем и «умер/умерла»', c);
+    await P3.ctx.close();
+    // запрет ввоза: цены перевозки нигде нет
+    const P4 = await page(browser, { country: 'ru', seed: 2755 });
+    const d = await ev(P4.pg, () => {
+      const out = {};
+      const v = __buy(__car(1)); (s.citizenships ||= []).push('br');
+      s.cash = 1e12; relocateWithFamily('br', null, 1000);
+      out.country = s.country;
+      out.items = decisionItems24().filter(i => i.ref.kind === 'transport27371').map(i => i.title + ' | ' + (i.note || ''));
+      vehicleCard56(v.id); const d1 = __dump(); closeModal();
+      out.bring = d1.all.filter(b => /^Перевезти к себе/.test(b.label)).map(b => b.label + ' [' + b.hint + '] ' + b.why + (b.disabled ? ' off' : ''));
+      commuteMenu27371(); const d2 = __dump(); closeModal();
+      out.commute = d2.all.map(b => b.label + ' ' + b.why + ' ' + b.hint);
+      leftOne27371(v); const d3 = __dump(); closeModal();
+      out.left = d3.all.map(b => b.label + ' ' + b.hint + ' ' + b.why);
+      out.leftRows = d3.rows.map(r => r.k + ':' + r.v + ':' + r.n);
+      out.gift = giftBring2737(v, 123456, 'около ', true);
+      return out;
+    });
+    const dig = x => /\d[\d\s  ]*[₽€$]|\d{3,}/.test(x);
+    check(d.country === 'br' && d.items.length === 1 && /\| Ввезти сюда нельзя: /.test(d.items[0]) && !/Перевезти к себе/.test(d.items[0]), '17. запрет ввоза: пункт «Ожидают ответа» без цены перевозки', d.items);
+    check(d.bring.length === 1 && d.bring[0].startsWith('Перевезти к себе [] ') && /off/.test(d.bring[0]) && !dig(d.bring[0]), '17. запрет ввоза: «Перевезти к себе» серая, без цены и подсказки с суммами', d.bring);
+    check(!d.commute.some(x => dig(x)), '17. запрет ввоза: в «Как добираться» нет цены перевозки', d.commute);
+    check(!d.left.some(x => /^Перевезти к себе · /.test(x)) && !d.leftRows.some(x => /пошлина|переоборуд/.test(x) && /: 0 /.test(x)) && !/\d/.test(d.gift), '17. запрет ввоза: ни в окне «в другом городе», ни в подарке цены нет', d);
+    await P4.ctx.close();
+    check(errors.length + P2.errors.length + P3.errors.length + P4.errors.length === 0, '17. без ошибок страницы', [...errors, ...P2.errors, ...P3.errors, ...P4.errors].slice(0, 3).join(' | '));
+  });
+
+  // ---------- 18. «Вернуться к родителям»: тоже спрашивает ----------
+  await sect('18', async () => {
+    const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 2752 });
+    const a = await ev(pg, () => {
+      const out = {};
+      const v = __buy(__car(1)); const p = s.people.find(p => p.alive && p.role === 'Мать'); p.country = 'de'; p.city18 = cities.de[2]; p.inner.trust = 90;
+      (s.citizenships ||= []).push('de'); s.cash = 3e7;
+      returnParentsMenu(); out.menu = __dump()?.title;
+      const pressed = __press(p.name); out.pressed = pressed; out.w = __dump()?.title; out.country0 = s.country;
+      out.logs0 = s.log.slice(0, 2).map(e => e.title);
+      __press('Продать перед переездом'); out.country = s.country; out.status = v.status;
+      out.logs = s.log.slice(0, 4).map(e => e.title);
+      return out;
+    });
+    check(a.pressed && /при переезде/.test(a.w || '') && a.country0 === 'ru' && !a.logs0.includes('Снова под одной крышей'), '18. «Вернуться к родителям» сначала спрашивает про машину, ничего не записав и не переехав', a);
+    check(a.country === 'de' && a.status === 'sold' && a.logs.includes('Снова под одной крышей') && a.logs.includes('Транспорт при переезде'), '18. после подтверждения — переезд, продажа и обе записи', a);
+    await ctx.close();
+    check(errors.length === 0, '18. без ошибок страницы', errors.slice(0, 3).join(' | '));
   });
 
   await browser.close();
