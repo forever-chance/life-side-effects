@@ -297,6 +297,95 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       check(!errors.length, '5. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
+
+    // ---------- 6. Проверка: питомец по завещанию не переходит к продолжателю (274, 275.63) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f', seed: 27586 });
+      const r = await ev(pg, ([setup, die]) => {
+        const out = {};
+        const { P, a, b, F } = eval('(' + setup + ')')();
+        s.properties = []; s.housing.occupant = P.id;
+        const pet = { id: 'pet27586', kind: 'dog', name: 'Бим', alive: true, age: 4, notes: [], gender: 'm' }; s.pets.push(pet);
+        s.will27582 = { rows: [{ who: a.id, parts: 1 }], charity: { parts: 0, fund: 'kids' }, home: null, biz: null, pets: a.id, t: s.clock.ticks, cc: 'de' };
+        window.save = __save0; if (__flush0) window.flushSave264 = __flush0;
+        eval('(' + die + ')')(); save(); if (typeof flushSave264 === 'function') flushSave264();
+        const aid = a.id;
+        out.ok = continueAs274(P.id);
+        out.inHome = (s.pets || []).some(p => p.id === 'pet27586');
+        const rec = (s.estates58?.pets || []).find(x => x.pet?.id === 'pet27586');
+        out.owner = rec?.owner; out.status = rec?.status; out.aid = aid;
+        out.notes = (rec?.pet?.notes || []).slice(-2);
+        return out;
+      }, [setup.toString(), die.toString()]);
+      if (r.error) check(false, '6. сценарий', r);
+      else check(r.ok !== false && !r.inHome && r.owner === r.aid && r.status === 'owned' && !r.notes.some(n => /остался дома|живёт дома, с вами/.test(n)), '6. продолжение за супруга: питомец по завещанию остаётся у дочери, одна заметка', r);
+      check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 7–9. Доли в жилье в превью; делить нечего; порог перевода в прогнозе ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f', seed: 27587 });
+      const r = await ev(pg, ([setup, die]) => {
+        const out = {};
+        const { P, a, b, F } = eval('(' + setup + ')')();
+        // 7. Доля 274 в общем доме (пометка share274 = true) и доля в доме родни — по записям estates58.
+        s.properties = [];
+        const price = Math.round(c().cost * 5);
+        const A = addNPCProperty58(a, { id: 'shared27587', price, country: s.country, city: residenceCity(), kind: 'flat', title: 'Квартира' }, { player: .5, [a.id]: .5 }, 'test');
+        s.properties.push({ id: 'shared27587', price, country: s.country, city: residenceCity(), kind: 'flat', title: 'Квартира', familyRecord58: A.id, share274: true });
+        const B2 = addNPCProperty58(b, { id: 'kin27587', price, country: s.country, city: residenceCity(), kind: 'house', title: 'Дом' }, { player: .3, [b.id]: .7 }, 'test');
+        const E = estateNow27582(), v = typeof propertyValue === 'function' ? propertyValue({ price, country: s.country }) : price;
+        out.Vh = E.Vh; out.expect = v * .5 + assetValue58(B2) * .3;
+        // 8. Долги больше имущества: строки «По завещанию: .» нет, наследники не вычищены.
+        estates58().assets = estates58().assets.filter(x => x !== A && x !== B2); s.properties = [];
+        s.will27582 = { rows: [{ who: F.id, parts: 2 }], charity: { parts: 1, fund: 'kids' }, home: null, biz: null, pets: null, t: s.clock.ticks, cc: 'es' };
+        s.cash = 0; s.debts.push({ id: 'debt27587', type: 'bank', balance: c().cost * 3, monthly: 10, rate: .05, country: s.country });
+        eval('(' + die + ')')();
+        const q = estates58().cases.find(q => q.person === 'player');
+        out.ending = s.ending; out.heirs = (q?.heirs || []).length;
+        out.note = q && typeof inheritanceNote274 === 'function' ? inheritanceNote274(q, F.id) : '';
+        out.bad = __bad();
+        return out;
+      }, [setup.toString(), die.toString()]);
+      if (r.error) check(false, '7–8. сценарий', r);
+      else {
+        check(Math.abs(r.Vh - r.expect) < 1, '7. превью: доля 274 (½ дома) и доля в доме родни (30%) — по записям estates58 (' + Math.round(r.Vh) + ' ≈ ' + Math.round(r.expect) + ')', r);
+        check(!/По завещанию: \./.test(r.ending) && !/По завещанию/.test(r.ending) && r.heirs > 0 && !/не входит в круг/.test(r.note), '8. делить нечего: без «По завещанию: .», наследники остаются', r);
+        check(!r.bad.length, '7–8. NaN нет', r.bad);
+      }
+      check(!errors.length, '7–8. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f', seed: 27588 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 40, cashK: 3, salary: .45 });
+        render(); __close();
+        charityMenu27582();
+        const mlab = __labels().filter(l => /^Каждый месяц · /.test(l))[2];
+        __click(new RegExp('^' + mlab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$')); __close();
+        const m = s.charity27582.m, thr = m.amt + reserve27582();
+        s.cash = c().cost * 2; let F0 = forecast27514(6);
+        const step = (F0[0].cash - F0[5].cash) / 5; out.step = step;
+        s.cash = thr + Math.max(step, m.amt) * 2.5; decide27582();
+        // Что прогноз думает о переводе каждого месяца: запись вызовов due27582 по тику.
+        const pred = {}, base = due27582;
+        window.due27582 = function () { const v = base(); if (Number.isFinite(at27514Cash) || true) pred[s.clock.ticks] = v; return v; };
+        const F = forecast27514(6); window.due27582 = base;
+        const T0 = s.clock.ticks, fact = [], cash = [];
+        const rand = Math.random; Math.random = __calm(rand);
+        try { for (let k = 1; k <= 6; k++) { const t0 = s.charity27582.tot.es || 0; __month(); fact.push(Math.round((s.charity27582.tot.es || 0) - t0)); cash.push(Math.round(s.cash)); } } finally { Math.random = rand; }
+        out.pred = []; for (let k = 1; k <= 6; k++) out.pred.push(Math.round(pred[T0 + k] ?? -1));
+        out.fact = fact; out.F = F.map(f => Math.round(f.cash)); out.cash = cash; out.thr = Math.round(thr);
+        return out;
+      });
+      if (r.error) check(false, '9. сценарий', r);
+      else check(r.pred.join() === r.fact.join() && r.fact.some(x => x > 0) && r.fact.some(x => x === 0), '9. у порога: прогноз решает о переводе каждого месяца так же, как месяц (прогноз ' + r.pred.join(', ') + ' · факт ' + r.fact.join(', ') + ')', r);
+      check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
   } finally {
     await browser.close();
   }

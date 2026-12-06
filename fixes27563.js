@@ -227,7 +227,7 @@ function keeperPets27563(G,O,D){
   if(!livedWithDead27563(O,X))continue;
   const names=[];
   for(const q of z.petOffers||[]){
-   if(q.person!==D.id)continue;
+   if(q.person!==D.id||q.will27582)continue; /* 275.82: питомец по завещанию — у того, кому завещан */
    const r=(z.pets||[]).find(r=>r.id===q.record);
    if(!r?.pet?.alive||r.owner==='player'||r.owner===X.id||/^withPlayer/.test(r.status||'')||!['rehomed','owned','waiting'].includes(r.status))continue;
    if(G.pets.some(p=>p.id===r.pet.id)||G.pets.filter(p=>p&&p.alive).length>=5)continue;

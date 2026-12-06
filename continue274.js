@@ -968,7 +968,7 @@ function keepDeceasedPets274(F,deceasedId){
  const z=F.estates58,kept=[];
  if(!z)return kept;
  for(const q of z.petOffers||[]){
-  if(q.person!==deceasedId)continue;
+  if(q.person!==deceasedId||q.will27582)continue; /* 275.82: питомец по завещанию — у того, кому завещан */
   const r=(z.pets||[]).find(r=>r.id===q.record);
   if(!r?.pet?.alive||r.owner==='player'||!['rehomed','owned','waiting'].includes(r.status))continue;
   r.owner='player';r.status='withPlayer';delete r.pet.household183;

@@ -18,6 +18,9 @@ const B27582={
  lines27514:typeof lines27514==='function'?lines27514:null,
  monthlyBudget:typeof monthlyBudget==='function'?monthlyBudget:null,
  monthlyFinance:typeof monthlyFinance==='function'?monthlyFinance:null,
+ advanceMonth:typeof advanceMonth==='function'?advanceMonth:null,
+ rollYear:typeof rollYear==='function'?rollYear:null,
+ estateCaseMenu58:typeof estateCaseMenu58==='function'?estateCaseMenu58:null,
  actionCatalog24:typeof actionCatalog24==='function'?actionCatalog24:null,
  facts309:typeof facts309==='function'?facts309:null,
  transformLife274:typeof transformLife274==='function'?transformLife274:null
@@ -117,7 +120,9 @@ function heirsLaw27582(){let h=[];try{h=heirs58('player').filter(r=>r.person!=='
 // Наследство сейчас — для окна (примерно): деньги, жильё, дело по оценке, доли в жилье родных, машины, минус долги.
 function estateNow27582(){
  let cash=Math.max(0,fin27582(s.cash)),home=0,biz=0,other=0,debt=0;
- for(const p of s.properties||[])home+=fin27582(typeof propertyValue==='function'?propertyValue(p):p.price)*(p.share274??1);
+ // Доля в общем доме (274): share274 — пометка, часть — в записи estates58; доли в жилье родных — из записей estates58.
+ for(const p of s.properties||[]){let part=1;if(p.share274){try{part=fin27582(estateAsset58(p.familyRecord58)?.owners?.player);}catch(e){part=0;}}home+=fin27582(typeof propertyValue==='function'?propertyValue(p):p.price)*part;}
+ try{for(const a of estates58().assets)if(a.type==='property'&&(a.owners.player||0)>0&&!(s.properties||[]).some(p=>p.id===a.property?.id))home+=fin27582(assetValue58(a))*a.owners.player;}catch(e){}
  try{for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[]))biz+=Math.max(0,fin27582(bzEstateValue27512(b).total));}catch(e){}
  try{for(const a of estates58().assets)if(a.type!=='property'&&(a.owners.player||0)>0)other+=fin27582(assetValue58(a))*a.owners.player;}catch(e){}
  for(const d of s.debts||[])debt+=Math.max(0,fin27582(d.balance));
@@ -217,15 +222,16 @@ if(B27582.finalizePlayerEstate58)finalizePlayerEstate58=function(...args){
  try{out=B27582.finalizePlayerEstate58.apply(this,args);}finally{z.will=keep;active27582=null;}
  try{
   const q=z.cases.find(q=>q.person==='player');
-  if(q?.will27582){
-   // Кому по плану ничего не досталось — не наследник.
+  const X=q?.will27582?willLine27582(q):'';
+  if(X){
+   // Кому по плану ничего не досталось — не наследник. Делить нечего (долги съели всё) — наследники остаются как есть.
    const zero=new Set((q.heirs||[]).filter(h=>!((q.will27582.vals[h.person]||0)>.5)).map(h=>h.person));
    q.heirs=q.heirs.filter(h=>!zero.has(h.person));q.payments=(q.payments||[]).filter(p=>!zero.has(p.person));
-   let line=fill27582(T27582.endLine,null,{X:willLine27582(q)});
+   let line=fill27582(T27582.endLine,null,{X});
    for(const f of q.will27582.forced||[]){const p=person27582(f.who);if(p&&f.add>.5)line+=fill27582(T27582.endForced,p);}
    const end=s.ending||'',tail=' История этой жизни завершена.',i=end.lastIndexOf(tail);
    s.ending=i>=0?end.slice(0,i)+' '+line+end.slice(i):(end+' '+line).trim();
-   const e=(s.log||[]).find(e=>e.title==='Имущество после утраты'&&e.ref?.id===q.id)||(s.log||[]).find(e=>e.title==='Имущество после утраты');
+   const e=(s.log||[]).find(e=>e.title==='Имущество после утраты'&&e.decision24?.kind==='estate58'&&e.decision24.id===q.id)||(s.log||[]).find(e=>e.title==='Имущество после утраты');
    if(e&&!String(e.text).includes(line))e.text+=' '+line;
   }
  }catch(e){console.error(e);}
@@ -234,6 +240,13 @@ if(B27582.finalizePlayerEstate58)finalizePlayerEstate58=function(...args){
 if(B27582.inheritanceNote274)inheritanceNote274=function(q,id,...a){
  const t=B27582.inheritanceNote274.call(this,q,id,...a);
  return q?.will27582&&q.heirs?.some(h=>h.person===id)?t+T27582.noteWill:t;
+};
+// Дело о наследстве: фонд подписан своим именем, а не «Наследник».
+if(B27582.estateCaseMenu58)estateCaseMenu58=function(id,...a){
+ const q=(s.estates58?.cases||[]).find(q=>q.id===id);
+ if(!q?.heirs?.some(h=>h.person===CH27582))return B27582.estateCaseMenu58.call(this,id,...a);
+ const b=estatePerson58;estatePerson58=function(x,...r){return x===CH27582?{id:CH27582,name:fundName27582(q.will27582?.fund),alive:true}:b.call(this,x,...r);};
+ try{return B27582.estateCaseMenu58.call(this,id,...a);}finally{estatePerson58=b;}
 };
 // ---------- окно «Завещание» ----------
 let draft27582=null;
@@ -371,23 +384,27 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  const b=lifestyleBase282.monthlyFinance;
  lifestyleBase282.monthlyFinance=function(...a){const out=b.apply(this,a);try{charge27582();}catch(e){console.error(e);}return out;};
 }
-// Снаружи всего месяца: переезд останавливает перевод; хватит ли на следующий месяц — по остатку после месяца.
-if(B27582.monthlyFinance)monthlyFinance=function(...a){
- const own=!(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function');
+// Своё списание — только если нет lifestyleBase282 (тогда — сразу после месяца здесь).
+if(B27582.monthlyFinance&&!(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function'))monthlyFinance=function(...a){
  const r=B27582.monthlyFinance.apply(this,a);
- try{
-  if(own)charge27582();
-  const m=s?.charity27582?.m;
-  if(m&&!s.dead){
-   if(m.cc!==s.country){
-    const z=ch27582(),sum=fin27582(z.tot[m.cc]);
-    log(T27582.recAbroad,fill27582(T27582.recAbroadText,null,{F:fundName27582(m.fund),S:money27582(typeof localAmount16==='function'?localAmount16(sum,m.cc):sum)}),'Семья',true);
-    z.m=null;
-   }else m.ok=fin27582(s.cash)>=m.amt+reserve27582();
-  }
- }catch(e){console.error(e);}
+ try{charge27582();}catch(e){console.error(e);}
  return r;
 };
+// Хватит ли на следующий месяц — после всего хода (месяц, уход за родными, налог года), по остатку и ценам следующего
+// месяца, как прогноз решает дальше первого месяца (остаток на начало месяца k, at27514 на его тике). Переезд в другую
+// страну останавливает перевод.
+function decide27582(){
+ const m=s?.charity27582?.m;if(!m||s.dead)return;
+ if(m.cc!==s.country){
+  const z=ch27582(),sum=fin27582(z.tot[m.cc]);
+  log(T27582.recAbroad,fill27582(T27582.recAbroadText,null,{F:fundName27582(m.fund),S:money27582(typeof localAmount16==='function'?localAmount16(sum,m.cc):sum)}),'Семья',true);
+  z.m=null;return;
+ }
+ const res=typeof at27514==='function'?at27514(1,reserve27582):reserve27582();
+ m.ok=fin27582(s.cash)>=m.amt+fin27582(res);
+}
+if(B27582.advanceMonth)advanceMonth=function(...a){const r=B27582.advanceMonth.apply(this,a);try{decide27582();}catch(e){console.error(e);}return r;};
+if(B27582.rollYear)rollYear=function(...a){const r=B27582.rollYear.apply(this,a);try{decide27582();}catch(e){console.error(e);}return r;};
 let fund27582=null;
 function giveOnce27582(v){
  v=fin27582(v);if(!(v>0)||s.dead||s.age<18||fin27582(s.cash)<v)return false;
@@ -400,7 +417,7 @@ function giveOnce27582(v){
 function setMonthly27582(v){
  v=fin27582(v);if(!(v>0)||s.dead||s.age<18)return false;
  const F=fund27582||'kids',z=ch27582();
- z.m={amt:v,cc:s.country,fund:F,t0:s.clock.ticks,ok:fin27582(s.cash)>=v+reserve27582(),paid:null};
+ z.m={amt:v,cc:s.country,fund:F,t0:s.clock.ticks,ok:true,paid:null};decide27582();
  log(fill27582(T27582.recMonthly,null,{F:fundName27582(F)}),fill27582(T27582.recMonthlyText,null,{F:fundName27582(F),S:money27582(v)}),'Семья',true);
  try{save();}catch(e){}
  charityMenu27582(true);return true;
