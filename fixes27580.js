@@ -85,7 +85,9 @@ if(B27580.marriageDialog)marriageDialog=function(id,...a){
    const i=list.findIndex(o=>o?.label==='Сделать предложение');
    list=[...list.slice(0,i+1),add,...list.slice(i+1)];
   }
-  return {text:(text?text+'\n':'')+lawLine27580(P),opts:list};
+  // Под серой кнопкой — без «Помогает…/Мешает…» 316: шанса нет, есть закон.
+  const body=v==='union'?String(text||''):String(text||'').split('\n').filter(l=>!/^(Помогает|Мешает): /.test(l)).join('\n').replace(/ ?(Помогает|Мешает): [^\n]*$/,'');
+  return {text:(body?body+'\n':'')+lawLine27580(P),opts:list};
  },()=>B27580.marriageDialog.call(this,id,...a));
 };
 if(B27580.initiativeWhy68)initiativeWhy68=function(p,kind,...a){
@@ -95,7 +97,8 @@ if(B27580.initiativeWhy68)initiativeWhy68=function(p,kind,...a){
 
 // ---------- Брак заключён: союз и свадьба ----------
 function married27580(P){
- if(!P||s.age<18||s.wed27580?.pid===P.id)return;
+ const W=s.wed27580;
+ if(!P||s.age<18||W?.pid===P.id&&(W.st==='open'||W.st==='paid'))return;
  const t=t27580();
  s.wed27580={pid:P.id,t,until:t+wedCfg27580.term,st:'open'};
 }
@@ -104,8 +107,9 @@ if(B27580.log)log=function(title,text,...r){
   if((title==='Теперь в браке'||title==='Вы приняли предложение')&&s&&!s.dead){
    const P=currentPartner();
    if(P&&P.alive&&P.married&&String(text||'').startsWith(P.name)&&/брак/.test(String(text||''))){
-    if(pairLaw27580(P)==='union'&&!P.union27580){
+    if(pairLaw27580(P)==='union'){
      P.union27580={t:t27580()};
+     try{const m=P.memories||[],i=m.length-1;if(i>=0&&/(вы заключили брак|приняли предложение о браке)$/.test(m[i]))m[i]=m[i].replace(/(вы заключили брак|приняли предложение о браке)$/,T27580.law.unionMem);}catch(e){}
      title=T27580.law.unionTitle;
      text=String(text).replace('теперь вы в браке','теперь у вас гражданский союз').replace('вы договорились о браке','вы заключили гражданский союз');
     }
@@ -141,6 +145,15 @@ if(B27580.initiativeMenu68)initiativeMenu68=function(id,...rest){
   return {text,opts:i>=0?[...opts.slice(0,i),add,...opts.slice(i)]:[...opts,add]};
  },()=>B27580.initiativeMenu68.call(this,id,...rest));
 };
+// «Подождать» — не отказ: правило 275.75 «после отказа — не раньше 36 мес. × число отказов» отложенные предложения не видит.
+const offer27580=typeof offerInitiative68==='function'?offerInitiative68:null;
+if(offer27580)offerInitiative68=function(p,kind,...rest){
+ const z=s?.initiatives68,hid=p&&Array.isArray(z?.offers)?z.offers.filter(x=>x?.wait27580&&x.person===p.id&&x.kind===kind):[];
+ if(!hid.length)return offer27580.call(this,p,kind,...rest);
+ z.offers=z.offers.filter(x=>!hid.includes(x));
+ try{return offer27580.call(this,p,kind,...rest);}
+ finally{z.offers=[...hid,...z.offers].sort((x,y)=>(x.created??0)-(y.created??0));}
+};
 function waitMonth27580(){
  const z=s?.initiatives68,list=z?.wait27580;
  if(!Array.isArray(list)||!list.length)return;
@@ -149,13 +162,14 @@ function waitMonth27580(){
   if(t<w.until){keep.push(w);continue;}
   const P=living(w.id);
   if(!P||currentPartner()?.id!==P.id||(w.kind==='marry'&&P.married))continue;
-  // Отложенное «Подождать» — не отказ: правило 275.75 «после отказа — не раньше чем через 36 мес.» его не видит.
-  let q=null;const hid=(z.offers||[]).filter(x=>x.wait27580&&x.person===P.id&&x.kind===w.kind);
-  if(hid.length)z.offers=z.offers.filter(x=>!hid.includes(x));
+  // Обещанное возвращение: бросок готовности 316 на этот вызов не идёт (разговор обещан), остальные причины держат.
+  let q=null;const H=typeof h316==='function'?h316:null;
+  if(H)h316=k=>/^ini\|marry\|/.test(String(k))?0:H(k);
   try{q=offerInitiative68(P,w.kind);}catch(e){console.error(e);}
-  finally{if(hid.length)z.offers=[...hid,...z.offers];}
+  finally{if(H)h316=H;}
   if(q){q.back27580=1;continue;}
-  if(t<w.until+wedCfg27580.waitTry)keep.push(w);
+  if(t<w.until+wedCfg27580.waitTry){keep.push(w);continue;}
+  log(fill27580(T27580.wait.lostTitle,P),fill27580(w.kind==='marry'?T27580.wait.lostMarry:T27580.wait.lostChildren,P),'Отношения',true);
  }
  z.wait27580=keep;
 }
@@ -209,7 +223,8 @@ function wedMenu27580(){
   {label:T27580.wed.none,hint:T27580.wed.noneHint,fn:()=>noneWed27580()},
   {label:T27580.wed.later,fn:()=>{}}];
  if(typeof nextCard273!=='undefined')nextCard273={kind:'wed27580',area:'Семья',build:()=>{
-  const card={rows:[],need:[],more:[],main:[T27580.wed.pay],foot:[T27580.wed.none,T27580.wed.later]};
+  const card={rows:[],need:[],more:[],main:[T27580.wed.pay],foot:[T27580.wed.none,T27580.wed.later],
+   settings:[/^(✓ )?(Роспись вдвоём|Ужин с близкими|Праздник)$/,/^(✓ |Позвать · )/,'Другие…'],settingsTitle:'Формат и гости'};
   card.rows.push({label:T27580.wed.rowFmt,value:T27580.wed.fmt[d.fmt]});
   card.rows.push({label:T27580.wed.rowGuests,value:wedNames27580(d.guests)||T27580.wed.nobody,note:d.guests.length+' из '+C[d.fmt].max});
   card.rows.push({label:T27580.wed.rowPrice,value:money(q.total),note:q.per?fill27580(T27580.wed.priceNote,P,{S:money(q.base),G:money(q.per)}):''});
@@ -245,14 +260,19 @@ function wedMonth27580(){
  if(W.st==='open'&&t>=W.until){W.st='expired';return;}
  if(W.st!=='paid'||t<W.at)return;
  const P=living(W.pid);
- if(!P||!P.married){W.st='lost';return;}
+ if(!P||!P.married||P.alive===false){
+  W.st='lost';
+  const X=P||(s.people||[]).find(p=>p?.id===W.pid);
+  if(X)log(fill27580(T27580.wed.lostRec,X),fill27580(X.alive===false?T27580.wed.lostDead:T27580.wed.lostText,X),'Семья',true);
+  return;
+ }
  const C=wedCfg27580[W.fmt]||wedCfg27580.sign,guests=(W.guests||[]).map(living).filter(Boolean);
  W.st='done';W.done=t;
  s.mood=Math.max(0,Math.min(100,(s.mood??50)+C.mood));
  calm27580(()=>{
   try{rel(P,{affection:wedCfg27580.affection});}catch(e){}
   try{remember(P,T27580.wed.partnerMem);}catch(e){}
-  for(const g of guests){try{rel(g,{affection:wedCfg27580.guestAff});remember(g,T27580.wed.guestMem);}catch(e){}}
+  for(const g of guests){try{rel(g,{affection:wedCfg27580.guestAff});remember(g,fill27580(T27580.wed.guestMem,g));}catch(e){}}
   if(W.fmt!=='sign')for(const p of parents27580())if(!guests.includes(p)){try{rel(p,{strain:wedCfg27580.hurt});remember(p,T27580.wed.hurtMem);}catch(e){}}
  });
  const G=wedNames27580(guests.map(g=>g.id)),R=T27580.wed.rec;

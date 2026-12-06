@@ -248,7 +248,7 @@ function facts309(L){
  const wedIds=new Set(F.filter(r=>r.kind==='wed').map(r=>r.who?.[0]).filter(Boolean));
  for(const p of L.people)if(p&&(p.role==='Партнер'||p.role==='Бывший партнер')&&(p.married||p.divorced)/* 275.79: расторгнутый брак — тоже брак */)wedIds.add(p.id);
  if(wedIds.size>=Q.marriages.min)add('marriages',wedIds.size,1.1*(wedIds.size-1)+.3,{N:wedIds.size},wedIds.size<=4?f309h(H,'mar')<.5?0:1:0);
- const P=L.people.find(p=>p?.role==='Партнер'&&Number.isFinite(p.partnerSince));
+ const P=partner309(L.people.filter(p=>p?.role==='Партнер'&&Number.isFinite(p.partnerSince)))/* 275.80: при втором браке — нынешний, а не умерший первый */;
  if(P){
   const end=P.alive?H.year:(P.died54?.year??H.year),y=end-P.partnerSince;
   if(y>=Q.longPair.min){const f=add('longPair',y,1+(y-Q.longPair.min)/8,{N:f309yrs(y),X:P.name});if(f){f.wed=P.married?1:0;f.titleOnly=1;}}
@@ -700,7 +700,7 @@ function people309(L){
   add(k.id,5,'',f?.text||'');
  }
  // Партнёр до конца: годы — от начала пары.
- const P1=L.people.find(p=>p?.role==='Партнер');
+ const P1=partner309(L.people.filter(p=>p?.role==='Партнер'))/* 275.80 */;
  if(P1&&Number.isFinite(P1.partnerSince)){
   const end=P1.alive?H.year:(P1.died54?.year??H.year),y=end-P1.partnerSince;
   if(y>=1)add(P1.id,4+y/10,f309fill(P1.alive?P.partnerEnd:P.partner,{Y:f309yrs(y)}));
@@ -1018,3 +1018,5 @@ if(typeof loadCharacter==='function'){
  finaleBase309.loadCharacter=loadCharacter;
  loadCharacter=function(...args){finaleWorlds309.clear();finaleMemo309=null;return finaleBase309.loadCharacter.apply(this,args);};
 }
+// 275.80: партнёр жизни — сначала живой, потом с самым поздним началом пары (при втором браке умерший первый супруг не заслоняет нынешнего).
+function partner309(list){return (list||[]).filter(Boolean).sort((a,b)=>(b.alive!==false)-(a.alive!==false)||(Number(b.partnerSince)||0)-(Number(a.partnerSince)||0))[0]||null;}

@@ -183,11 +183,34 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       // Через год разговор возвращается сам.
       if (s.initiatives68.wait27580?.[0]) { s.initiatives68.wait27580[0].until = s.clock.ticks; z.cooldowns[W2.id + ':marry'] = s.clock.ticks; }
       for (const o of z.offers) if (o.status === 'offered') o.status = 'declined';
+      initiativeWhy68 = IW; W2.inner.trust = 80; W2.inner.strain = 5;
       __room(); try { waitMonth27580(); } catch (e) { out.waitErr = String(e); }
+      initiativeWhy68 = () => '';
       out.back = z.offers.filter(o => o.person === W2.id && o.kind === 'marry' && o.status === 'offered').length;
       out.backList = (s.initiatives68.wait27580 || []).length;
       for (const o of z.offers) if (o.status === 'offered') o.status = 'declined';
+      // п.4: после «Подождать» один обычный отказ — правило 275.75 ждёт 36 мес., а не 72.
+      {
+        const T = s.clock.ticks; z.offers = z.offers.filter(o => !(o.person === W2.id && o.kind === 'marry'));
+        z.offers.push({ id: 'ini27580w', person: W2.id, kind: 'marry', status: 'declined', created: T - 50, expires: T - 46, wait27580: T - 38 });
+        z.offers.push({ id: 'ini27580n', person: W2.id, kind: 'marry', status: 'declined', created: T - 40, expires: T - 36 });
+        z.cooldowns[W2.id + ':marry'] = T; __room();
+        let q4 = null; try { q4 = offerInitiative68(W2, 'marry'); } catch (e) { out.err4 = String(e); }
+        out.again4 = !!q4;
+        for (const o of z.offers) if (o.status === 'offered') o.status = 'declined';
+      }
+      // п.5: обещанное возвращение так и не встало (висит другое предложение) — запись, а не молчание.
+      {
+        const T = s.clock.ticks;
+        z.offers.push({ id: 'ini27580x', person: W2.id, kind: 'date', status: 'offered', created: T, expires: T + 4 });
+        s.initiatives68.wait27580 = [{ id: W2.id, kind: 'children', until: T - wedCfg27580.waitTry }];
+        __room(); waitMonth27580();
+        out.lost5 = { left: s.initiatives68.wait27580.length, rec: recOf('Разговор не состоялся · ' + W2.name)?.text || null };
+        for (const o of z.offers) if (o.status === 'offered') o.status = 'declined';
+      }
       initiativeWhy68 = IW;
+      // п.6: финал — партнёр жизни при втором браке: живой, а не умерший первый.
+      out.fin6 = typeof partner309 === 'function' ? partner309([{ id: 'a', alive: false, partnerSince: 2000 }, { id: 'b', alive: true, partnerSince: 2010 }])?.id : null;
       // 7. Своя свадьба.
       W2.married = true;
       log('Теперь в браке', W2.name + ': вы договорились о браке.', 'Семья', true);
@@ -199,6 +222,7 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       ensureRelations(); render(); __close(); const A = SNAP(); openDecision24('wed27580', W2.id); const B = SNAP();
       out.write7 = __diff(A, B);
       out.labels7 = __labels();
+      out.set7 = [...document.querySelectorAll('#modal .set273 button')].map(b => (typeof optLabel273 === 'function' ? optLabel273(b) : b.textContent.trim()));
       out.clickG = __click(new RegExp('^Позвать · ' + G.name + '$'));
       const qq = wedQuote27580('dinner', 1);
       out.quote = qq; out.modal7 = __modal(); out.money7 = money(qq.total);
@@ -211,7 +235,8 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       out.wedDone = s.wed27580?.st;
       out.wedRec = recOf('Ваша свадьба')?.text || null;
       out.hurt = Mo.inner.strain - strain0;
-      out.gMem = (G.memories || []).some(m => /свадьб/.test(JSON.stringify(m)));
+      out.gMem = (G.memories || []).some(m => /был на вашей свадьбе/.test(JSON.stringify(m)));
+      out.moMem = (Mo.memories || []).some(m => /вы не позвали на свадьбу/.test(JSON.stringify(m)));
       out.item2 = decisionItems24().filter(i => i?.ref?.kind === 'wed27580').length;
       // 8. Не хватает денег — серая с причиной.
       W2.married = false; s.wed27580 = null; W2.married = true;
@@ -221,6 +246,14 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       const pb = btn(/^Оплатить свадьбу$/);
       out.poor = { dis: !!pb?.disabled, t: __modal() };
       __close();
+      // п.8: повторный брак с тем же человеком снова открывает свадьбу; п.10: оплатили, а пара распалась — запись.
+      __close(); s.wed27580.st = 'done'; W2.married = false; W2.married = true;
+      log('Теперь в браке', W2.name + ': вы договорились о браке.', 'Семья', true);
+      out.again8 = s.wed27580?.st === 'open';
+      s.cash = c().cost * 3; openDecision24('wed27580', W2.id); __click(/^Оплатить свадьбу$/); __close();
+      W2.married = false; W2.role = 'Бывший партнер';
+      __month();
+      out.lost10 = { st: s.wed27580?.st, rec: recOf('Свадьба не состоялась · ' + W2.name)?.text || null };
       out.bad = __bad();
       return out;
     });
@@ -239,6 +272,13 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       check(r.clickG && r.modal7.includes(r.money7) && r.pay && r.spent === r.quote.total, '7. цена на карточке = списание при оплате', { g: r.clickG, q: r.quote, m: r.money7, spent: r.spent, pay: r.pay, t: (r.modal7 || '').slice(0, 400) });
       check(r.wedPaid?.st === 'paid' && r.wedDone === 'done' && r.wedRec && r.gMem && r.hurt > 0 && r.item2 === 0, '7. в следующем месяце — свадьба: запись с гостями, гость помнит, мать без приглашения обижена', { paid: r.wedPaid, done: r.wedDone, rec: r.wedRec, g: r.gMem, hurt: r.hurt, i: r.item2 });
       check(r.poor.dis && /Не хватает/.test(r.poor.t), '8. денег не хватает — «Оплатить свадьбу» серая с причиной', { d: r.poor.dis, t: r.poor.t.slice(0, 300) });
+      check(r.set7 && r.set7.some(l => /Ужин с близкими/.test(l)) && r.set7.some(l => /^(✓ |Позвать · )/.test(l)), 'п.2. формат и гости — в «Формат и гости» карточки, не в «Подробнее»', r.set7);
+      check(r.gMem && r.moMem, 'п.3. память: гость «был на вашей свадьбе», мать — «вы не позвали на свадьбу»', { g: r.gMem, m: r.moMem });
+      check(r.again4 && !r.err4, 'п.4. «Подождать» — не отказ: после него один «Не сейчас» — 36 мес., а не 72', { a: r.again4, e: r.err4 });
+      check(r.lost5 && r.lost5.left === 0 && /так к нему и не вернулись/.test(r.lost5.rec || ''), 'п.5. обещанный разговор не встал — запись «Разговор не состоялся»', r.lost5);
+      check(r.fin6 === 'b', 'п.6. финал: при втором браке — нынешний партнёр, не умерший первый', r.fin6);
+      check(r.again8, 'п.8. повторный брак с тем же человеком снова открывает свадьбу');
+      check(r.lost10.st === 'lost' && /Деньги не вернуть/.test(r.lost10.rec || ''), 'п.10. оплатили, а пара распалась до свадьбы — запись', r.lost10);
       check(!r.bad.length, 'NaN и бесконечности в сохранении — нет', r.bad);
     }
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
