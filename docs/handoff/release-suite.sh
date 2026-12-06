@@ -129,6 +129,8 @@ run verify27577_trips.inf node tools/verify27577_trips.js
 run verify27578_care.inf node tools/verify27578_care.js
 # 275.79: «Расставание: один выход» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27579_breakup.inf node tools/verify27579_breakup.js
+# 275.80: «Брак: законы страны, второй брак, своя свадьба» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27580_marriage.inf node tools/verify27580_marriage.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

@@ -368,7 +368,7 @@ if(R316.initiativeWhy68)initiativeWhy68=function(p,kind,...a){
  if(kind!=='marry')return w;
  if(w&&w!=='Нет готовности к браку')return w;
  try{
-  if(!p||p.married||s.people.some(x=>x.married))return w;
+  if(!p||p.married||s.people.some(x=>x.married&&x.alive!==false)/* 275.80 */)return w;
   if(pause316(p,'marry'))return 'Нет готовности к браку';
   const o=marryOdds316(p);
   return h316('ini|marry|'+p.id+'|'+t316())<o.yes?'':'Нет готовности к браку';

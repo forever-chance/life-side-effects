@@ -507,7 +507,7 @@ function npcNames271(){
 // Брак игрока: варианты фамилии. already — брак уже заключён (согласие на предложение партнёра).
 function marriageNames271(p,finish,already=false){
  identity256(s);identity256(p);
- const valid=()=>!s.dead&&p.alive&&(already?p.married:!s.people.some(q=>q.married));
+ const valid=()=>!s.dead&&p.alive&&(already?p.married:!s.people.some(q=>q.married&&q.alive!==false)/* 275.80 */);
  const done=surname=>{if(valid())finish(surname);};
  // Египет: при браке имена не меняются.
  if(s.country==='eg'&&(s.birthCountry||s.country)==='eg'){done();return;}

@@ -68,7 +68,7 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const i = order.indexOf('fixes27547.js'), d = order.indexOf('fixes27547-data.js');
       check(i > d && d > order.indexOf('fixes27546.js') && d > order.indexOf('prefs2772.js') && d > order.indexOf('fixes27544.js') && i < order.indexOf('bootstrap61.js'), '0. fixes27547-data.js и fixes27547.js — после fixes27546/27544 и prefs2772, до bootstrap61.js', order.slice(-6));
-      check(/fixes27547\.js\?v=275\.47/.test(INDEX_RAW) && /fixes27547-data\.js\?v=275\.47/.test(INDEX_RAW) && /social68\.js\?v=275\.4[7-9]/.test(INDEX_RAW), '0. index.html: ?v=275.47 у fixes27547, data и social68');
+      check(/fixes27547\.js\?v=275\.47/.test(INDEX_RAW) && /fixes27547-data\.js\?v=275\.47/.test(INDEX_RAW) && /social68\.js\?v=275\.(4[7-9]|[5-9]\d)/.test(INDEX_RAW) /* 275.80: social68 правится и позже */, '0. index.html: ?v=275.47 у fixes27547, data и social68');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(list.includes('fixes27547.js') && list.includes('fixes27547-data.js') && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту, без \\n');
       const m = /'life-offline-(3\d\d|[\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
