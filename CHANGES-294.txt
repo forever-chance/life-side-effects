@@ -111,7 +111,7 @@ ctx.nu2943 цели 314 прежний код не видит.
 пенсионеры — одинаково; так же, как у новой жизни Индии (0,486 к 0,63).
 
 index.html: fixes2943-data.js, fixes2943.js, inflation294.js, finale309.js, outcomes.js, fixes27519.js, fixes27562.js, parenthood65.js, relationships.js, forks306.js, fixes2737.js — ?v=294.3 (verify2737 принимает 273.7 и 294.3); offline-assets.json — два файла;
-кэш life-offline-317.36 (после слияния 275.76, 273.10, 258.1, 275.76.1, 273.7 и 275.77; fixes2943.js — перед fixes2737-data.js, тот последним перед forks306); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
+кэш life-offline-317.38 (после слияния 275.76, 273.10, 258.1, 275.76.1, 273.7 и 275.77; fixes2943.js — перед fixes2737-data.js, тот последним перед forks306); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
 tools/business_bench.js — NO2943=1; стенд tools/countries2943_lives.js.
 
 Жизни до 70 (tools/countries2943_lives.js, те же зёрна, прежние / новые уровни; деньги — в годах корзины своей страны,
