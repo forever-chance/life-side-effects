@@ -120,7 +120,7 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
   {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('pensions2831-data.js'), j = order.indexOf('pensions2831.js'), b = order.indexOf('bootstrap61.js');
-    check(BASE || d > order.indexOf('fixes27563.js') && d > order.indexOf('pensions283.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('fixes27544.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^(fixes27573(-data)?|fixes2738(-data)?|fixes2739(-data)?|fixes27310(-data)?|fixes2737(-data)?|fixes27576(-data)?|fixes27577(-data)?|fixes27578(-data)?|mortality2581(-data)?|fixes27574(-data)?|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569|prof305|jobs305|camps307|wallets308|finale309|elder311|reviews313|emigr310|goals314|biz312|injury315|troupe317|romance316|fixes27571|fixes27570|forks306|storage304)(-data)?\.js$/.test(f)) /* 296, 297, 298: за ними */, '0. pensions2831-data.js и pensions2831.js — последними перед bootstrap61.js, после fixes27563.js', order.slice(-6));
+    check(BASE || d > order.indexOf('fixes27563.js') && d > order.indexOf('pensions283.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('fixes27544.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^(fixes27573(-data)?|fixes2738(-data)?|fixes2739(-data)?|fixes27310(-data)?|fixes2737(-data)?|fixes27576(-data)?|fixes27577(-data)?|fixes27578(-data)?|mortality2581(-data)?|fixes2943(-data)?|fixes27574(-data)?|goals296|offers297|childhood298|childhood300|jobs299|family301|hours302|fixes27565|parents303|fixes27564|fixes27566|fixes27567|fixes27568|fixes27569|prof305|jobs305|camps307|wallets308|finale309|elder311|reviews313|emigr310|goals314|biz312|injury315|troupe317|romance316|fixes27571|fixes27570|forks306|storage304)(-data)?\.js$/.test(f)) /* 296, 297, 298: за ними */, '0. pensions2831-data.js и pensions2831.js — последними перед bootstrap61.js, после fixes27563.js', order.slice(-6));
     check(BASE || /pensions2831\.js\?v=283\.1"/.test(html) && /pensions2831-data\.js\?v=283\.1"/.test(html) && /director277-data\.js\?v=(283\.1|29[6-9]|3\d\d(\.\d+)?|275\.6[7-9])"/.test(html), '0. ?v=283.1 у новых файлов и director277-data.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(['pensions2831-data.js', 'pensions2831.js'].every(f => assets.includes(f)) && /'life-offline-(295\.([7-9]|\d\d)|29[6-9][.\d]*|3\d\d[.\d]*)'/ /* 296, 297: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: оба файла в списке, кэш life-offline-295.7 или новее');
@@ -343,7 +343,9 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
       __country('br');
       __adult({ ageM: 65 * 12 + 1, job: false, rec: { br: { m: 168, p: 168, x: 168 } } }); __month(); __month();
       const none = { ret: !!s.pension283.ret, none: !!s.pension283.ret?.none2831, amt: pensionCalc283().amount };
-      const n0 = s.log.length; __newJob(1); for (let k = 0; k < 20; k++) __month();
+      // 294.3: сокращение (layoffRisk231) — случайное и от сценария пенсии не зависит; на 20 месяцев работы его нет.
+      const lr0 = typeof layoffRisk231 === 'function' ? layoffRisk231 : null; if (lr0) layoffRisk231 = () => 0;
+      const n0 = s.log.length; __newJob(1); try { for (let k = 0; k < 20; k++) __month(); } finally { if (lr0) layoffRisk231 = lr0; }
       const working = { pay: has ? workPension2831() : 0, job: !!s.job, paid: paidJob283() };
       s.job = null; try { path16().experience.employment.push({ title: 'x', end: s.clock.ticks, reason: 'quit' }); } catch (e) {}
       for (let k = 0; k < 3; k++) __month();

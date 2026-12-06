@@ -406,7 +406,7 @@ function paths27519(x=pair27519()){
  if(x.kind==='mf'){
   const p=x.p,natural=conceptionChance('natural',p),ivf=conceptionChance('ivf',p);
   out.push({id:'natural',label:'Зачатие с партнёром',hint:'шанс за месяц — '+Math.round(natural*100)+'%',fn:()=>fertilityMenu('natural')});
-  out.push({id:'ivf',label:'ЭКО / донорская помощь',hint:money(c().cost*.12)+' за цикл · 3 мес. · шанс '+Math.round(ivf*100)+'%',fn:()=>fertilityMenu('ivf')});
+  out.push({id:'ivf',label:'ЭКО / донорская помощь',hint:money(c().cost*.12*(typeof costW2943==='function'?costW2943():1))/* 294.3 */+' за цикл · 3 мес. · шанс '+Math.round(ivf*100)+'%',fn:()=>fertilityMenu('ivf')});
  }
  if(x.kind==='ff'||x.kind==='f'){
   const old=x.kind==='f'?s.age>=45:s.age>=45&&age27519(x.p.id)>=45;
@@ -450,7 +450,7 @@ fertilityMenu=function(method,...rest){
  const tmp=function(title,text,opts,...more){
   show=old;
   if(title==='Попытка зачатия'||title==='Цикл ЭКО')try{
-   const pr=Math.round(conceptionChance(method,p)*100),cost=c().cost*(natural?0:.12);
+   const pr=Math.round(conceptionChance(method,p)*100),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */;
    text=natural?'Шанс, что получится в этом месяце, — '+pr+'%. Чем старше та, кто вынашивает, тем он ниже; здоровье тоже важно.':
     'Один цикл — три месяца и '+money(cost)+', шанс — '+pr+'%. Если не получится, деньги не вернутся, но новый цикл можно начать сразу.';
    if(p&&!(p.childrenWish==='yes'))text+=' '+p.name+' пока не '+she27519(p,'готова','готов')+' к ребёнку.';

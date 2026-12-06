@@ -39,6 +39,8 @@ const { page, check, done, BASE, chromium } = require('./verify294_lib.js');
       try { for (let k = 0; k < 14; k++) { costs.push([s.year, s.clock.month, Math.round(c().cost)]); __month(); } } finally { Math.random = rand; }
       out.jan = costs;
       out.pUp = typeof rawP294 === 'function' ? rawP294(s.country, year + 1) / rawP294(s.country, year) : 1;
+      // 294.3: в старом сохранении корзина (countries.cost) в январь ещё на ступень поправки nu (ramp2943).
+      if (typeof fac2943 === 'function') out.pUp *= fac2943(s.country, 'nu', year + 1) / fac2943(s.country, 'nu', year);
       // 3. Обновление страницы: JSON и сброс кэша рядов.
       const idx0 = idx294(s.country, 'p'), w0 = idx294(s.country, 'w'), b0 = sumUp();
       s = JSON.parse(JSON.stringify(s)); cacheSeed294 = null; cache294 = {}; eurCache294 = null;

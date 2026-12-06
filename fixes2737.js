@@ -72,7 +72,7 @@ function ratio2737(v){
  if(v.kind==='bike')return m.price;
  const cc=countries[v.priceCountry]?v.priceCountry:v.country;
  let n=0;try{n=carNewPrice2759(m,cc);}catch(e){n=0;}
- const cost=countries[cc]?.cost;
+ const cost=countries[cc]?.cost/(typeof nu2943==='function'?nu2943(cc):1); // 294.3: класс машины — к ценам, без корзины
  return n>0&&cost>0?n/cost:(m.price||1);
 }
 function vehClass2737(v){
@@ -96,7 +96,7 @@ vehicleRepairQuote56=function(v,...rest){
 // ---------- 2. Содержание: части, стоянка у близкого, цена через время ----------
 // Те же формулы, что в vehicleCost56 (vehicles56.js): страховка и налог — доля цены покупки, стоянка — по стране и району.
 function parts2737(v){
- const m=vehicleModel56(v.model),local=localAmount16(countries[v.country].cost,v.country),r=mobilityRules56[v.country];
+ const m=vehicleModel56(v.model),local=localAmount16(countries[v.country].cost/(typeof nu2943==='function'?nu2943(v.country):1),v.country)/* 294.3: по ценам, как vehicleCost56 */,r=mobilityRules56[v.country];
  if(v.kind!=='car')return {ins:local*(m.id.includes('electric')?.004:.0015)/12,park:0};
  const ins=(typeof carPrice98==='function'?(v.paidPrice??v.price)*fxRate86(v.priceCountry||v.country)*.034/12:local*(.025+m.price*.009)/12),
   park=local*r.parking*((typeof coarse288==='function'?coarse288(v.area):v.area)==='center'?1:.35)/12;
@@ -139,7 +139,7 @@ vehicleValue56=function(v,...rest){
 // дольше полугода в ЕС, ЕЭЗ и Великобритании — без пошлины.
 function importQuote2737(v,destCc,destCity){
  const car=v.kind==='car',same=v.country===destCc,cfg=bring2737Cfg,R=import2737[destCc]||{mode:'free',duty:0,duty2:0},O=import2737[v.country]||{};
- const destCost=(countries[destCc]?.cost||c().cost)*fxRate86(destCc);
+ const destCost=(countries[destCc]?(countries[destCc].cost/(typeof nu2943==='function'?nu2943(destCc):1)):c().cost/(typeof nu2943==='function'?nu2943(s.country):1))*fxRate86(destCc); // 294.3: перевоз — по ценам
  const ship=destCost*(car?(same?cfg.carSame:cfg.carAbroad):(same?cfg.bikeSame:cfg.bikeAbroad));
  let ok=true,why='',duty=0;
  if(car&&!same){

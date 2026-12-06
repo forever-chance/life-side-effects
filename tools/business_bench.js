@@ -10,6 +10,7 @@
 // 275.28: TYPES=вид,вид — только эти виды; BYKIND=1 — строки по профилю 272 (театр, кинотеатр…), COUNTRIES=… — страны.
 // 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
 // 317: NO317=1 — без файлов труппы и программы кинотеатра (было); CIN317=auto — программа кинотеатра сама (как у управляющего).
+// 294.3: NO2943=1 — прежние уровни стран (без fixes2943*.js).
 // 312: RESP=none — события 266 (конкурент, продажа помещения, уход сотрудника) без ответа: окно убирается, как «Ничего не
 // делать» (последствие по умолчанию уже наступило), и следующие события приходят; RESP=answer — отвечает разумно (реклама,
 // иначе ремонт; на удар 312 — ответ, если по карману; выкуп помещения, если хватает денег дела и двух лет средней зарплаты; прибавка сотруднику); без RESP —
@@ -35,6 +36,7 @@ async function bench(browser, country) {
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     if (process.env.NO312 && /^biz312/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 312: было */
     if (process.env.NO317 && /^troupe317/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 317: было */
+    if (process.env.NO2943 && /^fixes2943/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 294.3: прежние уровни стран */
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
