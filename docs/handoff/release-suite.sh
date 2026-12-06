@@ -113,6 +113,8 @@ run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
 run verify27310_windows.inf node tools/verify27310_windows.js
 # 273.7: окна транспорта, машина при переезде, ремонт по классу — с индексом (INF=off — в цикле verify27*_* выше).
 run verify2737_transport.inf node tools/verify2737_transport.js
+# 275.76: обязательства, подтверждение отмены, выезд из аренды с уведомлением, отмена учёбы — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27576_commit.inf node tools/verify27576_commit.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

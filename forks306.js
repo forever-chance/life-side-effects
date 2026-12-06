@@ -63,6 +63,7 @@ function intents306(){
   const type=t.kind==='queuedAction'?t.action:t.kind;
   if(intentKinds306[type])out.push(t.id+'|'+intentKinds306[type]);
  }
+ if(s.lease27576)out.push('lease27576:'+s.lease27576.t0+'|move'); /* 275.76: выезд из аренды по уведомлению (к родителям) — решение игрока */
  return out;
 }
 // Снимок — только чтение хранимого.
