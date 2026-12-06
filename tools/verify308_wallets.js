@@ -78,7 +78,7 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         const T = s.clock.ticks;
         try {
           for (const cc of Object.keys(countries)) {
-            // 294.3: нужды людей — в мере страны (wallet308 × nu2943: Индия ×0,43); «доход = нуждам» и прежняя формула — в той же мере.
+            // 294.3: нужды людей — в мере страны (wallet308 × nu2943: Индия ×0,51); «доход = нуждам» и прежняя формула — в той же мере.
             const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12, nu = typeof nu2943 === 'function' ? nu2943(cc) : 1;
             const run = (I, f) => { let c = 0, max = 0; for (let k = 0; k < 45 * 12; k++) { s.clock.ticks = T + k; c = f(c, I); max = Math.max(max, c); } return { end: c / M, max: max / M }; };
             const neu = (c, I) => wallet308(p, c, I, N);
