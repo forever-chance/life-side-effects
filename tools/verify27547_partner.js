@@ -215,10 +215,14 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       P.why27547 = [[s.clock.ticks, 'money', 20]]; P.inner.strain = 85; P.inner.trust = 20; P.lastVisit = s.year;
       const logs = []; const L = log; log = function (tt, x, ...r) { logs.push([tt, x]); return L.call(this, tt, x, ...r); };
       s.lastAnnual = s.year - 1; const a0 = s.age; if (s.age > 35) s.age = 34;
+      // 275.79: конец пары закрывает брак и общее жильё — после проверки пара возвращается целиком.
+      const pair0 = { married: P.married, divorced: P.divorced, cohabit: P.cohabit, occ: s.housing.occupant, mode: s.housing.mode, ag: s.family54?.agreements?.[P.id] };
       try { annualLife(); } finally { log = L; s.age = a0; }
       out.leave = logs.find(x => x[0] === P.name + ' уходит');
       out.role = P.role;
-      P.role = 'Партнер'; P.inner.strain = 20; P.inner.trust = 70; __close();
+      P.role = 'Партнер'; P.inner.strain = 20; P.inner.trust = 70;
+      P.married = pair0.married; P.divorced = pair0.divorced; P.cohabit = pair0.cohabit; s.housing.occupant = pair0.occ; s.housing.mode = pair0.mode; if (pair0.ag && s.family54) s.family54.agreements[P.id] = pair0.ag;
+      __close();
       return out;
     });
     check(r3.main === 'money' && (r3.sums.money || 0) >= 9 && (r3.sums.kids || 0) >= 4, '3. учёт: деньги (отсрочки) 9, дети (ссора в окне) 4 — главная причина «деньги»', [r3.sums, r3.main]);

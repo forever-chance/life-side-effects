@@ -246,7 +246,7 @@ function facts309(L){
  if(tw.size){const n=Math.max(...tw);add('twins',n,1.6,{X:finaleWords309.multi[n]||'близнецы'});}
  // Партнёры. «Долго вместе» — только для титула: сама пара — строка в «Людях».
  const wedIds=new Set(F.filter(r=>r.kind==='wed').map(r=>r.who?.[0]).filter(Boolean));
- for(const p of L.people)if(p&&(p.role==='Партнер'||p.role==='Бывший партнер')&&p.married)wedIds.add(p.id);
+ for(const p of L.people)if(p&&(p.role==='Партнер'||p.role==='Бывший партнер')&&(p.married||p.divorced)/* 275.79: расторгнутый брак — тоже брак */)wedIds.add(p.id);
  if(wedIds.size>=Q.marriages.min)add('marriages',wedIds.size,1.1*(wedIds.size-1)+.3,{N:wedIds.size},wedIds.size<=4?f309h(H,'mar')<.5?0:1:0);
  const P=L.people.find(p=>p?.role==='Партнер'&&Number.isFinite(p.partnerSince));
  if(P){

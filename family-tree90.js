@@ -37,7 +37,7 @@ function treeGraph90() {
       link(p.id,childId,adopted ? 'adopted' : 'kin');
     }
     if (p.married) link('player',p.id,p.alive && !s.dead ? 'married' : 'widowed',true);
-    if (p.divorced) link('player',p.id,'former',true);
+    if (p.divorced && p.role !== 'Партнер') link('player',p.id,'former',true); // 275.79: снова вместе после развода — пара, а не «бывший»
     else if (!p.married && p.role === 'Бывший партнер') link('player',p.id,'former',true);
     else if (!p.married && p.role === 'Партнер') link('player',p.id,'partner',true);
     if (['Бабушка','Дедушка','Внук','Внучка'].includes(p.role) && !parents.size) {

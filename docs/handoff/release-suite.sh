@@ -127,6 +127,8 @@ run verify2581_death env INF=off node tools/verify2581_death.js
 run verify27577_trips.inf node tools/verify27577_trips.js
 # 275.78: пачка P1 «Забота и переезды» — диагноз и уход, «Помогать самому», окно переезда, партнёр и дети — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27578_care.inf node tools/verify27578_care.js
+# 275.79: «Расставание: один выход» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27579_breakup.inf node tools/verify27579_breakup.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
