@@ -393,8 +393,8 @@ function parentsTreat270(){
  const a=s?.illness;
  if(!a||a.treated||s.dead||s.age>=12)return false;
  const severity=a.severity||'средняя',fee=c().cost*(s.country==='us'?.04:.008)*(severity==='тяжёлая'?2:1),recovery=a.recovery23||2;
- if(canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.treated=true;a.left=recovery;a.parents270='doctor';}
- else{a.treated=true;a.left=recovery+2;a.parents270='free';}
+ if(canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.left=(typeof illLeft2739==='function'?illLeft2739(a,recovery):recovery);a.treated=true;a.parents270='doctor';} /* 273.9: не дольше, чем болезнь без помощи */
+ else{a.left=(typeof illLeft2739==='function'?illLeft2739(a,recovery+2):recovery+2);a.treated=true;a.parents270='free';}
  const text=a.name+'. '+(a.parents270==='doctor'?'Родители отвели к врачу и оплатили приём':'Родители выбрали бесплатную помощь')+', восстановление — около '+a.left+' мес.';
  const e=s.log.slice(0,8).find(e=>e.title==='Самочувствие мешает планам'&&String(e.text||'').startsWith(a.name));
  if(e)e.text=text;else log(a.parents270==='doctor'?'Родители отвели к врачу':'Родители выбрали бесплатную помощь',text,'Здоровье');

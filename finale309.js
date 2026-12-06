@@ -61,7 +61,7 @@ function lvlH309(H,cc,kind,Y){
   const st=H?.inf294;
   if(!st||st.seed==null||!Number.isFinite(st.a)||typeof series294!=='function'||typeof yi294!=='function')return null;
   if(typeof off294==='function'&&off294())return 1;
-  const S=series294(st.seed,cc);if(!S)return null;
+  const S=typeof ser294==='function'?ser294(st,cc):series294(st.seed,cc);if(!S)return null; /* 294.2: ряды жизни H с её годом правил курса b2942 */
   const arr=kind==='p'?S.P:S.W,v=arr[yi294(Math.max(Y,st.a))]/arr[yi294(st.a)];
   return Number.isFinite(v)&&v>0?v*(typeof mul294==='function'?mul294():1):null;
  }catch(e){return null;}

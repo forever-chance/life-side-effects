@@ -20,6 +20,7 @@ run verify304_storage.inf node tools/verify304_storage.js
 # 294: старые тесты выше — без индекса цен и вклада (INF=off: сравнивают числа между месяцами и с таблицами до 294);
 # с индексом — тесты 294 и главные проверки денег, прогноза и времени.
 for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] && continue; run $b node $f; done
+run verify2942_fx node tools/verify2942_fx.js   # 294.2: реальный курс 25 стран, Сербия, склейка рядов старого сохранения
 # После проверки 294: verify272_business (зерно сценария закреплено) и verify282_lifestyle — и с индексом;
 # verify2759_purchases — только INF=off (сравнивает цены машин с таблицей 2024–25 и «1,5 зарплаты» на 2025 год).
 for b in verify27514_budget verify27552_money verify2734_money verify27525_housing verify27544_sverka verify276_time verify283_pensions verify272_business verify282_lifestyle; do run $b.inf node tools/$b.js; done
@@ -101,6 +102,9 @@ run verify27573_money.inf node tools/verify27573_money.js
 # 273.8: питомцы — окна-карточки и правила семьи — и с индексом, и INF=off.
 run verify2738_pets.inf node tools/verify2738_pets.js
 run verify2738_pets env INF=off node tools/verify2738_pets.js
+# 273.9: окна привычек карточками, зарисовки «Между делами», лечение не дольше болезни, подробности каталога — с индексом и INF=off.
+run verify2739_windows.inf node tools/verify2739_windows.js
+run verify2739_windows env INF=off node tools/verify2739_windows.js
 # 275.74: импорт «Что в файле», ранние копии, проверяемая копия, жизни вне списка — база с индексом и прежнее хранилище
 # (INF=off с базой — в общем цикле verify27*); FIXTURE=снимок прежней сборки — по желанию (как verify304).
 run verify27574_saves.inf node tools/verify27574_saves.js
@@ -110,6 +114,10 @@ run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
 run verify27575_sverka.inf node tools/verify27575_sverka.js
 # 275.75: verify27526_child — и с индексом (запас денег героя теперь от цен страны, не 1e7).
 run verify27526_child.inf node tools/verify27526_child.js
+# 273.10: окна близких, детей и быта — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27310_windows.inf node tools/verify27310_windows.js
+# 275.76: обязательства, подтверждение отмены, выезд из аренды с уведомлением, отмена учёбы — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27576_commit.inf node tools/verify27576_commit.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

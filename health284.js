@@ -727,7 +727,7 @@ function illStart284(a){
 function emergency284(a){
  const prof=careOf284(a.name,a.severity);if(!prof.urgent||a.treated)return false;
  const Q=quote284(prof);
- a.treated=true;a.left=a.recovery23||2;a.care284={how:'urgent',pay:Q.ins.pay,tick:s.clock.ticks};
+ a.left=typeof illLeft2739==='function'?illLeft2739(a,a.recovery23||2):a.recovery23||2;/* 273.9 */a.treated=true;a.care284={how:'urgent',pay:Q.ins.pay,tick:s.clock.ticks};
  let what='';
  if(s.age>=18){
   if(Q.ins.pay>=.5){addBill284(Q.ins.pay,a.name,Q.ins.ded);what=' Счёт — '+money(Q.ins.pay)+(Q.usNone?': страховки нет, платите всё':Q.ins.ded>=.5?' (франшиза)':'')+', он войдёт в расходы месяца.';}
@@ -761,8 +761,8 @@ if(health284Base.parentsTreat270)parentsTreat270=function(){
  const a=s?.illness;
  if(!a||a.treated||s.dead||s.age>=12||!tab284(s.country))return health284Base.parentsTreat270();
  const prof=careOf284(a.name,a.severity),Q=quote284(prof),recovery=a.recovery23||2,fee=Q.ins.pay;
- if(fee<.5||canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.treated=true;a.left=recovery+Q.ins.queue;a.parents270='doctor';useDed284(fee,Q.ins.ded);}
- else{a.treated=true;a.left=recovery+home284;a.parents270='free';}
+ if(fee<.5||canPay23(fee)&&payExpense23(fee,'Лечение: '+a.name,'health:'+s.lastIllnessTick+':'+a.name)){a.left=(typeof illLeft2739==='function'?illLeft2739(a,recovery+Q.ins.queue):recovery+Q.ins.queue);/* 273.9 */a.treated=true;a.parents270='doctor';useDed284(fee,Q.ins.ded);}
+ else{a.left=(typeof illLeft2739==='function'?illLeft2739(a,recovery+home284):recovery+home284);a.treated=true;a.parents270='free';}
  const text=a.name+'. '+(a.parents270==='doctor'?(fee>=.5?'Родители отвели к врачу и оплатили приём':'Родители отвели к врачу, по страховке — бесплатно'):'Родители выбрали бесплатную помощь')+', восстановление — около '+a.left+' мес.';
  const e=s.log.slice(0,8).find(e=>e.title==='Самочувствие мешает планам'&&String(e.text||'').startsWith(a.name));
  if(e)e.text=text;else log(a.parents270==='doctor'?'Родители отвели к врачу':'Родители выбрали бесплатную помощь',text,'Здоровье');
@@ -785,7 +785,8 @@ function coverShort284(cov){
  return t?.ins.model==='nhs'?'государственная медицина':'обязательная медстраховка';
 }
 function illnessWindow284(a){
- const prof=careOf284(a.name,a.severity),Q=quote284(prof),cov=Q.cov,minor=s.age<18,recovery=a.recovery23||2;
+ // 273.9: любой вариант лечения — не дольше, чем болезнь без помощи (illLeft2739, fixes2739.js): recovery и «дома» — уже с этим
+ const prof=careOf284(a.name,a.severity),Q=quote284(prof),cov=Q.cov,minor=s.age<18,cap=x=>typeof illLeft2739==='function'?illLeft2739(a,x):x,recovery=cap(a.recovery23||2),homeLeft=cap((a.recovery23||2)+home284);
  const opts=[],ins=Q.ins,st=st284();
  const pay=v=>v>=.5?(minor?'родители заплатят '+money(v):'заплатите '+money(v)):'бесплатно';
  const can=v=>v<.5||(minor?canPay23(v):fin284(s.cash)+1e-6>=v);
@@ -796,7 +797,7 @@ function illnessWindow284(a){
   a.treated=true;a.left=left;a.care284={how,pay:amount,tick:s.clock.ticks};
   log(how==='home'?'Болеете дома':'Лечение начато',title,'Здоровье');
  };
- const usNone=Q.usNone,leftIns=recovery+ins.queue;
+ const usNone=Q.usNone,leftIns=cap((a.recovery23||2)+ins.queue);
  if(!a.treated){
   if(usNone){
    opts.push({label:'Обратиться к врачу · '+money(Q.P),hint:'страховки нет: счёт целиком'+(minor?'':' · не хватит денег — долг больнице с графиком')+' · восстановление '+recovery+' мес.',
@@ -811,7 +812,7 @@ function illnessWindow284(a){
    if(Q.paid)opts.push({label:'Платная клиника · '+money(Q.paid.pay),hint:'без очереди · восстановление '+recovery+' мес.',disabled:!can(Q.paid.pay),why:'не хватает денег',
     fn:()=>treat('clinic',Q.paid.pay,0,recovery,a.name+'. Платная клиника, без очереди: '+(minor?'родители заплатили ':'счёт — ')+money(Q.paid.pay)+(minor?'.':', он войдёт в расходы месяца.')+' Восстановление — около '+recovery+' мес.')});
   }
-  if(!prof.urgent)opts.push({label:'Переждать дома',hint:'без врача · восстановление '+(recovery+home284)+' мес.',fn:()=>treat('home',0,0,recovery+home284,a.name+'. Без врача: восстановление займёт больше времени — около '+(recovery+home284)+' мес.')});
+  if(!prof.urgent)opts.push({label:'Переждать дома',hint:'без врача · восстановление '+homeLeft+' мес.',fn:()=>treat('home',0,0,homeLeft,a.name+'. Без врача: '+(homeLeft>recovery?'восстановление займёт больше времени — около ':'пройдёт само — около ')+homeLeft+' мес.')});
  }
  // Больничный: выбор — только у нетяжёлой болезни, пока он не закончился.
  const k=st?.sick,mine=k&&!k.own&&k.name===a.name&&k.start===s.lastIllnessTick&&s.job&&paid284();
