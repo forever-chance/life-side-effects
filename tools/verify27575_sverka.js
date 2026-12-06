@@ -221,7 +221,9 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         out.need = a.need;
         const sis = __person('Сестра', 70, 52, 'f'); sis.inner.trust = 46; sis.inner.strain = 90;
         sis.bio27 = sis.bio27 || {}; sis.bio27.parents = [M.id]; sis.bio27.health = 80; delete sis.aging58;
+        sis.country = M.country; sis.city18 = M.city18;
         out.helper = elderHelpers58(M).some(q => q.id === sis.id);
+        out.hd = { age: sis.age, trust: sis.inner?.trust, h: sis.bio27?.health, kin: typeof kin27 === 'function' ? kin27(sis) : null, own: sis.aging58?.need, need: agingPerson58(M).need };
         // a. В поездке «Помогать самой» — серая с причиной.
         const tb = travelActive52; travelActive52 = () => ({ status: 'away' });
         elderMenu58(M.id);
@@ -246,9 +248,9 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         }
         return out;
       });
-      check(!r.error && r.need > 0 && r.self && /^Помогать самой · /.test(r.self.text) && r.self.dis && /в поездке/.test(r.self.modal), '3. в поездке «Помогать самой» — серая с причиной', r.self || r);
-      check(r.helper && r.refused && r.rand === 0 && /Снова спросить можно в /.test(r.rec || ''), '3. отказ родственника — запись с датой, без случайных чисел игры', { refused: r.refused, rand: r.rand, rec: r.rec, helper: r.helper });
-      check(r.rel && r.rel.dis && /снова спросить можно в /.test(r.rel.text), '3. до даты «Договориться с родственником» — серая с этой датой', r.rel);
+      check(!r.error && r.need > 0 && r.self && /^Помогать самой · /.test(r.self.text) && r.self.dis && /в поездке|в отъезде/.test(r.self.modal), '3. в поездке «Помогать самой» — серая с причиной', r.self || r);
+      check(r.helper && r.refused && r.rand === 0 && /Снова спросить можно в /.test(r.rec || ''), '3. отказ родственника — запись с датой, без случайных чисел игры', { refused: r.refused, rand: r.rand, rec: r.rec, helper: r.helper, hd: r.hd });
+      check(r.rel && r.rel.dis && /снова спросить можно в |Снова обсудить — /.test(r.rel.text), '3. до даты «Договориться с родственником» — серая с этой датой', r.rel);
       check(errors.length === 0, '3. без ошибок', errors.slice(0, 3));
       await ctx.close();
     }

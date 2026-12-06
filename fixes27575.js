@@ -126,7 +126,7 @@ function evict75(fn){
 // Языковая программа с проживанием: программа и уход за питомцами списываются в месяц отъезда.
 function langDue75(){
  try{
-  if(typeof languageStayActive53!=='function')return 0;
+  if(typeof languageStayActive53!=='function'||!s.languageStays53)return 0; /* без поездок — ничего; languageStayActive53 заводит состояние, отрисовка не пишет */
   const t=languageStayActive53();if(!t||t.status!=='ready'||!Number.isFinite(t.review))return 0;
   const now=real75==null?s.clock.ticks:real75;
   if(s.clock.ticks!==Math.max(t.review,now+1))return 0;
@@ -210,13 +210,16 @@ if(B27575.setElderCare58)setElderCare58=function(id,mode,helperId=null,...rest){
 };
 if(B27575.elderMenu58)elderMenu58=function(id,...rest){
  const p=living(id);if(!p)return B27575.elderMenu58.call(this,id,...rest);
+ /* 273.10 (fixes27310.js) сам даёт серым кнопкам причины: «в отъезде», «Снова обсудить — дата»; здесь — только они, если её нет */
+ const own=!(typeof on27310!=='undefined'&&on27310);
  return patchShow75(()=>B27575.elderMenu58.call(this,id,...rest),opts=>opts.map(o=>{
   if(!o||typeof o.label!=='string')return o;
   if(/^Помогать самому · /.test(o.label)){
-   const why=elderWhy75(p,'self');
+   const why=own?elderWhy75(p,'self'):'';
    const label=s.gender==='f'?o.label.replace(/^Помогать самому · /,T75().selfLabelF):o.label;
    return why&&!o.disabled?{...o,label,disabled:true,why}:{...o,label};
   }
+  if(!own)return o;
   if(/^Договориться с родственником · /.test(o.label)){
    const name=o.label.replace(/^Договориться с родственником · /,'');
    const q=(typeof elderHelpers58==='function'?elderHelpers58(p):[]).find(x=>x.name===name);
