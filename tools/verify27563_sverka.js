@@ -412,7 +412,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
       else {
         check(r.common.length === 1 && /Гамбург/.test(r.common[0]), 'B2. одиночная поездка — без «Общая поездка», с попутчиком — запись есть', r.common);
         check(r.ends.length >= 1 && r.ends.every(t => /Усталость (снизилась|выросла) на \d+ пункт(а|ов)?[ .,]/.test(t) || !/Усталость (снизилась|выросла) на/.test(t)), 'C9. «Отпуск закончился»: «Усталость снизилась на N пунктов»', r.ends);
-        check(/3 дня,/.test(r.biz) && !/3 дней/.test(r.biz), 'C6. командировка: «3 дня»', r.biz.slice(0, 300));
+        check(/3 дня[,·  ]/.test(r.biz) /* 275.77: окно — карточка («Сколько: 3 дня · отъезд …») */ && !/3 дней/.test(r.biz), 'C6. командировка: «3 дня»', r.biz.slice(0, 300));
       }
       check(!errors.length, 'B2/C9. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
