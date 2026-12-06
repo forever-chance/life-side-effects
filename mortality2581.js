@@ -11,8 +11,8 @@
 //  • прежняя — «здоровье и возраст» (deathChance258 из health259.js, формула не тронута);
 //  • новая — «внешнее и внезапное»: дорога, вода, насилие, падение, отравление, внезапная остановка сердца,
 //    инсульт и рак в молодости. Годовой риск = 1 − e^(−k · форма(возраст, пол) · поведение), где
-//    – форма — горб молодости (аварии; у мужчин выше) + рост с возрастом (сердце, рак), после 60 держится до 65 и
-//      сходит к нулю к 80: дальше смерть решает здоровье;
+//    – форма — горб молодости (аварии; у мужчин выше) + рост с возрастом (сердце, рак), после 60 сходит к нулю
+//      к 70 (cfg.hold, cfg.fade): дальше смерть решает здоровье;
 //    – k — по стране и полу из таблицы 45q15 (mortality2581-data.js): внешняя составляющая достраивает то, чего не
 //      даёт здоровье у обычного игрока (cfg.health), но не меньше cfg.minShare цели;
 //    – дети: с 1 года (бросок в день рождения 2 лет), по 15q1 страны, малыши и подростки чуть чаще;
@@ -160,14 +160,15 @@ mortality258=function(...args){
  const out=mortality2581Base.mortality258.apply(this,args);
  try{
   if(out&&s&&!s.dead&&s.age<100){
-   const L=last2581&&last2581.age===s.age?last2581:{h:1,e:0};
+   // Нет расчёта этого года (deathChance258 подменён — тесты) — составляющая «здоровье», причина — как у fixes2758.
+   const known=!!(last2581&&last2581.age===s.age),L=known?last2581:{h:1,e:0};
    const share=L.e>0?L.e/(L.e+L.h):0;
    const comp=share>0&&hash2581('comp|'+s.age)<share?'ext':'health';
    s.mort2581={...(s.mort2581||{}),comp,age:s.age,h:+L.h.toFixed(5),e:+L.e.toFixed(5)};
    if(comp==='ext'&&!(s.illness?.name&&s.illness.severity==='тяжёлая'))s.deathCause2758=externalCause2581();
    // Смерть от здоровья, которую fixes2758 назвал несчастным случаем («здоровье обычное для своих лет»): несчастные
    // случаи теперь — внешняя часть, здесь — болезнь, найденная поздно, или внезапное (только «естественные»).
-   else if(comp==='health'&&typeof externalCause2758==='function'&&s.deathCause2758&&s.deathCause2758===externalCause2758(s.age))
+   else if(known&&comp==='health'&&typeof externalCause2758==='function'&&s.deathCause2758&&s.deathCause2758===externalCause2758(s.age))
     s.deathCause2758=externalCause2581(true);
   }
  }catch(e){console.error(e);}

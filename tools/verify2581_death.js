@@ -3,7 +3,7 @@
 // INF=off — без индекса 294.
 // • Таблица: все 25 стран, у женщин 45q15 ниже, чем у мужчин, 15q1 — доли процента, уверенность A/B/C.
 // • Формула: до 1 года и в первый бросок (возраст 1) — ноль; дети 2–15 — 15q1 страны (±3%); взрослые — внешняя часть
-//   45q15 по cfg (цель − здоровье, не меньше minShare); после 60 держится до 65 и сходит к нулю к 80; нигде нет NaN.
+//   45q15 по cfg (цель − здоровье, не меньше minShare); после 60 — уровень 60 лет до cfg.hold, сходит к нулю к 80; нигде нет NaN.
 // • Итог года = 1 − (1 − здоровье)(1 − внешнее), расчёт только читает (не заводит transport56, habits78); прежняя формула здоровья не тронута (deathChance258 из health259 —
 //   те же числа); бросок смерти — ровно один Math.random в год, как раньше (поток случайных чисел не сдвигается).
 // • Поправки поведения: за рулём > пешком, выпивка 6 — ×1,6, курение с 35, опасная работа, черты «Осторожный» ×0,8 и
@@ -19,7 +19,9 @@
 //   вместо «Имущество распределено…», финальный экран,
 //   итоги 309 без ошибок и без долголетия; «Продолжить за близкого» — за родителя (взрослый) и за брата или сестру
 //   (несовершеннолетний) — работает, у новой жизни внешней смерти первые 12 месяцев нет.
-// • Взрослая ранняя смерть (19 и 45): причина внешняя, в «Истории» и на экране.
+// • Взрослая ранняя смерть (19 и 45): причина внешняя, в «Истории» и на экране; смерть от здоровья в 40 при обычном
+//   здоровье — естественная причина, не несчастный случай (если deathChance258 подменён целиком, как в тестах 2758, —
+//   причина прежняя).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -87,7 +89,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
         for (let a = 16; a <= 60; a++) S *= 1 - extChance2581(a);
         const T = C[cc][g] / 1000, H = -Math.log(1 - T), want = 1 - Math.exp(-Math.max(cfg.minShare * H, H - cfg.health));
         adult.push([cc, g, 1 - S, want]);
-        fade.push([cc, g, extChance2581(62) - extChance2581(60), extChance2581(72) < extChance2581(65), extChance2581(80), extChance2581(95)]);
+        fade.push([cc, g, extChance2581(cfg.hold) - extChance2581(60), extChance2581((cfg.hold + cfg.fade) / 2) < extChance2581(cfg.hold), extChance2581(cfg.fade), extChance2581(95)]);
       }
       mult2581 = keepMult;
       out.nan = nan.slice(0, 5);
@@ -98,7 +100,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       s.country = 'ru'; s.gender = 'm'; s.age = 40;
       const old = (age, trend) => age < 16 ? 0 : Math.min(.9, .038 * Math.exp(.07 * (age - 80)) * Math.exp(.11 * (65 - trend)));
       out.base = [[40, 90], [70, 50], [85, 70], [10, 90]].every(([a, t]) => Math.abs(mortality2581Base.deathChance258(a, t) - old(a, t)) < 1e-12);
-      out.sum = [[40, 90], [70, 50], [25, 30]].map(([a, t]) => { const h = old(a, t), e = extChance2581(a), d = deathChance258(a, t); return Math.abs(d - Math.min(.9, 1 - (1 - h) * (1 - e))) < 1e-12 && d > h; });
+      out.sum = [[40, 90], [60, 50], [25, 30]].map(([a, t]) => { const h = old(a, t), e = extChance2581(a), d = deathChance258(a, t); return Math.abs(d - Math.min(.9, 1 - (1 - h) * (1 - e))) < 1e-12 && d > h; });
       // Один бросок в год: mortality258 тратит ровно одно случайное число.
       const r0 = window.__rc; mortality258(); out.draws = window.__rc - r0;
       // Поправки поведения.
@@ -161,7 +163,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       check(!r.nan.length, 'риск 0–100 лет по 25 странам и обоим полам — числа без NaN, не больше 0,5', r.nan);
       check(!r.kidsBad.length, 'дети: до года и в первый бросок (1 год) — ноль, с 1 до 15 — 15q1 страны ±3%', r.kidsBad);
       check(!r.adultBad.length, 'взрослые 16–60: внешняя часть 45q15 = цель − здоровье (не меньше minShare), ±3%', r.adultBad);
-      check(!r.fadeBad.length, 'после 60: держится до 65, сходит, к 80 — ноль', r.fadeBad);
+      check(!r.fadeBad.length, 'после 60: уровень 60 лет до cfg.hold, сходит, к cfg.fade — ноль', r.fadeBad);
       check(r.base, 'прежняя формула здоровья (health259) не тронута');
       check(r.pure, 'риск года только читает: состояние транспорта и привычек не заводится (иначе меняется ход жизни)');
       check(r.sum.every(Boolean), 'итог года = 1 − (1 − здоровье)(1 − внешнее), больше прежнего', r.sum);
@@ -248,8 +250,22 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       return out;
     }, age);
     check(r.dead && r.comp === 'ext' && !!r.cause && r.last.includes('Причина: ' + r.cause) && r.html, 'ранняя смерть в ' + r.age + ': «' + r.cause + '» — в «Истории» и на экране', r);
-    if (age < 30) check(!/инфаркт|рак|инсульт|лейкоз|во дворе/.test(r.cause || ''), 'в ' + r.age + ' — не болезнь старших и не детская причина', r.cause);
+    if (age < 30) check(!/инфаркт|инсульт|лейкоз|во дворе|выявили поздно/.test(r.cause || ''), 'в ' + r.age + ' — не болезнь старших и не детская причина', r.cause);
     check(!errors.length, 'страница без ошибок (' + age + ')', errors);
+    await ctx.close();
+  }
+  // ---------- 4. Смерть от здоровья при обычном здоровье в 40 — не несчастный случай ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f', age: '18', seed: 4581 });
+    const r = await pg.evaluate(() => {
+      if (typeof extChance2581 !== 'function') return {};
+      s.age = 39; s.health = 95; s.healthTrend258 = 95; s.illness = null; s.mort2581 = { t0: -1e9 };
+      const hb = mortality2581Base.deathChance258, ke = extChance2581; mortality2581Base.deathChance258 = () => 1; extChance2581 = () => 0;
+      try { let n = 0; while (!s.dead && n++ < 6) { s.health = 95; s.healthTrend258 = 95; __year(); } } finally { mortality2581Base.deathChance258 = hb; extChance2581 = ke; }
+      return { dead: s.dead, comp: s.mort2581?.comp, cause: s.deathCause2758, acc: typeof externalCause2758 === 'function' ? externalCause2758(s.age) : null };
+    });
+    check(r.dead && r.comp === 'health' && !!r.cause && r.cause !== r.acc && !/машин|авари|вод|падени/.test(r.cause), 'смерть от здоровья в 40 при обычном здоровье — «' + r.cause + '», а не «' + r.acc + '»', r);
+    check(!errors.length, 'страница без ошибок (здоровье)', errors);
     await ctx.close();
   }
   await browser.close();

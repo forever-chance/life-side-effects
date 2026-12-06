@@ -19,6 +19,7 @@
 //         old — как было до 258 (только после 75); new — mortality258.js, как в игре.
 //         258.1: new — обе составляющие (здоровье и внешнее, mortality2581.js), off — ни одной; в снимке года — m2581
 //         (как ездите, работа, кражи района, черты, множитель поведения), у последнего — причина и составляющая смерти.
+// WORKER_BIZ=0 — у worker/workerrest без своего дела (только работа 40 ч и дорога).
 // COUNTRIES=jp,ru — страны по очереди; GENDERS=m,f — каждая страна обоими полами; START_AGE=0|18 — возраст начала.
 // TRAITS — 277.2: черты героя. TRAITS=off — «Характер: только подписи» (черты и предпочтения ни на что не влияют),
 //         TRAITS=trait-45,trait-31 — у каждого героя ровно эти черты (без TRAITS — по зерну, как в игре).
@@ -129,7 +130,7 @@ async function life(browser, idx, cfg) {
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));
   const t0 = Date.now();
-  const res = { idx, cfg, policy: POLICY, death: DEATH, seed: +SEED, traits: TRAITS || null, years: [] };
+  const res = { idx, cfg, policy: POLICY, death: DEATH, seed: +SEED, traits: TRAITS || null, nobiz: process.env.WORKER_BIZ === '0' || undefined, years: [] };
   try {
     await pg.goto('http://game.local/index.html', { waitUntil: 'load' });
     await pg.waitForFunction("typeof start==='function' && document.querySelector('#country')");
@@ -142,7 +143,7 @@ async function life(browser, idx, cfg) {
     // Сохранения в localStorage не нужны прогону и тормозят его к старости.
     await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
     await pg.evaluate(TRACE);
-    if (POLICY === 'worker' || POLICY === 'workerrest') await pg.evaluate(i => { window.__wBiz = i % 2 === 1; }, +SEED + idx);
+    if (POLICY === 'worker' || POLICY === 'workerrest') await pg.evaluate(([i, nobiz]) => { window.__wBiz = !nobiz && i % 2 === 1; }, [+SEED + idx, process.env.WORKER_BIZ === '0']); /* 258.1: WORKER_BIZ=0 — работник без своего дела */
     if (POLICY === 'over' || POLICY === 'overrest') await pg.evaluate(() => { window.__wBiz = true; });
     // Счётчик записей ленты за всю жизнь (игра хранит только последние 500): заголовок, метка, крупная ли, видна ли.
     await pg.evaluate(() => { window.__LC = {}; const base = log; log = function (title, text, tag = '', major = false, ...r) {

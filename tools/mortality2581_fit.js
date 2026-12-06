@@ -35,6 +35,9 @@ if (injury) vm.runInContext('var injury315Profs=' + injury[1].replace(/\/\/[^\n]
 
 // FILE — один файл или несколько через запятую; политики (random, worker, care…) весят поровну (POLICY_EQUAL=0 — по числу жизней).
 const lives = FILE.split(',').flatMap(f => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))).filter(r => r.years?.length > 5 && !r.fatal);
+// Работник со своим делом «сам» (calibrate_death worker, нечётные SEED + номер) — перегрузка годами, отдельный крайний
+// случай: в смесь не идёт (WORKER_BIZ=1 — оставить). «Типичный» работник — работа 40 ч и дорога.
+if (process.env.WORKER_BIZ !== '1') for (let i = lives.length - 1; i >= 0; i--) { const r = lives[i]; if (r.policy === 'worker' && !r.nobiz && (r.seed + r.idx) % 2 === 1) lives.splice(i, 1); }
 const pol = {}; for (const r of lives) pol[r.policy] = (pol[r.policy] || 0) + 1;
 const eq = process.env.POLICY_EQUAL !== '0', npol = Object.keys(pol).length;
 // По траектории: здоровье и поведение по возрасту, сглаженное здоровье как в mortality258.
