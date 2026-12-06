@@ -146,7 +146,8 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
         __close(); loadMenu29(); out.load = __labels(); out.loadGo = __click(/^Обязательства$/); out.loadTitle = document.querySelector('#modal h2')?.textContent || '';
         __close(); out.panel = /commitMenu27576\(\)/.test(schedulePanel59());
         out.find = actionCatalog24().filter(a => /27576/.test(a.id)).map(a => a.id + ':' + a.label + ':' + (a.reason || ''));
-        __close(); const tab0 = tab; setTab('plans'); out.plans = { title: document.querySelector('#modal h2')?.textContent || '', tab: tab, tab0 };
+        __close(); const tab0 = tab; { const b = document.createElement('button'); b.setAttribute('onclick', "setTab('plans')"); document.body.append(b); b.click(); b.remove(); } out.plans = { title: document.querySelector('#modal h2')?.textContent || '', tab: tab, tab0 };
+        /* 275.76.1: вызов не по нажатию (отрисовка, код) — окна нет, s не меняется */ __close(); const p0 = JSON.stringify(s); setTab('plans'); out.plansQuiet = { open: $('#modal').open, pure: JSON.stringify(s) === p0 }; setTab(tab0);
         __close();
         return out;
       });
@@ -161,6 +162,7 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
         check(r.load.includes('Обязательства') && r.loadGo && r.loadTitle === 'Обязательства', '1. «Нагрузка» → «Обязательства»', r.load);
         check(r.panel && r.find.some(x => /^commit27576:/.test(x)) && r.find.some(x => /^lease27576:Съехать/.test(x)), '1. «Расписание и нагрузка» и «Найти действие»', r.find);
         check(r.plans.title === 'Обязательства' && r.plans.tab === r.plans.tab0, '1. прежняя вкладка «Планы» открывает «Обязательства», вкладка не меняется', r.plans);
+        check(r.plansQuiet && !r.plansQuiet.open && r.plansQuiet.pure, '1. setTab(\'plans\') не по нажатию — без окна и без записи в s (choiceActive)', r.plansQuiet);
       }
       check(!errors.length, '1. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
