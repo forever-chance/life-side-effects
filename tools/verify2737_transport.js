@@ -91,12 +91,12 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
   await sect('0', async () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('fixes2737-data.js'), f = order.indexOf('fixes2737.js'), k = order.indexOf('forks306.js'), prev = order.indexOf('fixes27310.js');
-    check(d > prev && f === d + 1 && f < k && order.slice(f + 1, k).every(x => /^fixes275(7[89]|[89]\d)(-data)?\.js$/.test(x)) /* 275.78: и fixes27578*.js */, '0. fixes2737-data.js и fixes2737.js — сразу после fixes27310.js, последними перед forks306.js');
+    check(d > prev && f === d + 1 && f < k && order.slice(f + 1, k).every(x => /^fixes275(7[7-9]|[89]\d)(-data)?\.js$/.test(x)) /* 275.77 */, '0. fixes2737-data.js и fixes2737.js — сразу после fixes27310.js, последними перед forks306.js');
     check(/fixes2737\.js\?v=273\.7/.test(html) && /fixes2737-data\.js\?v=273\.7/.test(html), '0. ?v=273.7 у файлов сборки');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['fixes2737.js', 'fixes2737-data.js'].every(x => list.includes(x)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
-    check(/life-offline-(317\.(3[1-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(worker), '0. кэш life-offline-317.31 или новее'); /* 275.78 */
+    check(/life-offline-(317\.(3[1-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(worker) /* 275.77: и новее */, '0. кэш life-offline-317.31 или новее');
     const src = fs.readFileSync(path.join(ROOT, 'fixes2737.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), '0. fixes2737.js не меняет s.pending (resolvePending оборачивается только ради вариантов окна «Поехать вслед за семьёй?»)');
     check(!/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes2737-data.js'), 'utf8')), '0. нет lookbehind (Safari до 16.4)');

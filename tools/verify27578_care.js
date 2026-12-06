@@ -102,10 +102,10 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27578-data.js'), j = order.indexOf('fixes27578.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes2737.js') && d > order.indexOf('fixes27576.js') && d > order.indexOf('mortality2581.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes275(79|[89]\d)(-data)?\.js$|^fixes27[3-9]\d{0,2}(-data)?\.js$|^fixes2943(-data)?\.js$/.test(f))) && order.indexOf('storage304.js') > k, '0. fixes27578-data.js и fixes27578.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes2737.js') && d > order.indexOf('fixes27577.js') && d > order.indexOf('fixes27576.js') && d > order.indexOf('mortality2581.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes275(79|[89]\d)(-data)?\.js$|^fixes27[3-9]\d{0,2}(-data)?\.js$|^fixes2943(-data)?\.js$/.test(f))) && order.indexOf('storage304.js') > k, '0. fixes27578-data.js и fixes27578.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27578.js') && off.includes('fixes27578-data.js') && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка без перевода, по алфавиту');
-      check(BASE || /life-offline-(317\.(3[3-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.33 или новее)');
+      check(BASE || /life-offline-(317\.(3[6-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.36 или новее)');
       check(BASE || /'fixes27578-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes27578-data.js — в LIVE_DATA text_audit');
       check(BASE || /Переезд вдвоём/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. запись «Переезд вдвоём» — строкой в director277-data.js');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27578.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

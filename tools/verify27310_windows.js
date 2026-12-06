@@ -88,7 +88,7 @@ async function page(browser, { country = 'es', seed = 27310, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27310-data.js'), j = order.indexOf('fixes27310.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes2738.js') && d > order.indexOf('fixes27570.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^(fixes27576|mortality2581|fixes2737|fixes27578)(-data)?\.js$/.test(f)) /* 258.1: и mortality2581*.js */ /* 275.76 */), '0. fixes27310-data.js и fixes27310.js — последними, сразу перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes2738.js') && d > order.indexOf('fixes27570.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^(fixes27576|fixes27577|fixes27578|mortality2581|fixes2737)(-data)?\.js$/.test(f)) /* 258.1: и mortality2581*.js */ /* 275.76 */), '0. fixes27310-data.js и fixes27310.js — последними, сразу перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27310.js') && off.includes('fixes27310-data.js') && JSON.stringify(off) === raw && !/\n/.test(raw), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(2[2-9]|[3-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.22 или новее)');
