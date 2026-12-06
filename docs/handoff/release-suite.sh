@@ -131,6 +131,8 @@ run verify27578_care.inf node tools/verify27578_care.js
 run verify27579_breakup.inf node tools/verify27579_breakup.js
 # 275.80: «Брак: законы страны, второй брак, своя свадьба» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27580_marriage.inf node tools/verify27580_marriage.js
+# 275.81: «Развод: договорённости и опека» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27581_divorce.inf node tools/verify27581_divorce.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
