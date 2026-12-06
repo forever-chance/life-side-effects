@@ -377,9 +377,11 @@ if(on27578&&B27578.moveBuild2734)moveBuild2734=function(kind,id,home,parent,petI
   }
   const loss=moveLoss27578(kind,id,d,home);
   const shorts=[...new Set(loss.map(x=>x.short).filter(Boolean))];
-  if(shorts.length)card.rows.push({label:M.lossLabel,value:shorts.join(' · ')});
-  if(loss.length){card.more=card.more||[];card.more.unshift({title:M.moreTitle,text:loss.map(x=>x.text).join(' ')});card.moreHint=M.moreHint;}
-  card.mainNote=(card.mainNote||'')+M.cancelNote;
+  // Подпись под главной кнопкой (месяц переезда) не трогаем: «передумать можно» — примечанием к «Что изменится».
+  if(shorts.length)card.rows.push({label:M.lossLabel,value:shorts.join(' · '),note:M.cancelNote.trim()});
+  card.more=card.more||[];
+  card.more.unshift({title:M.moreTitle,text:[...loss.map(x=>x.text),M.cancelNote.trim()].join(' ')});
+  if(loss.length)card.moreHint=M.moreHint;
  }catch(e){console.error(e);}
  return card;
 };

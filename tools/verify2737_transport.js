@@ -96,7 +96,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['fixes2737.js', 'fixes2737-data.js'].every(x => list.includes(x)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
-    check(/life-offline-317\.31/.test(worker), '0. кэш life-offline-317.31');
+    check(/life-offline-(317\.(3[1-9]|[4-9]\d)|31[89]|3[2-9]\d)/.test(worker), '0. кэш life-offline-317.31 или новее'); /* 275.78 */
     const src = fs.readFileSync(path.join(ROOT, 'fixes2737.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
     check(!/s\.pending\s*=|s\.pending\.(push|unshift|splice)/.test(src), '0. fixes2737.js не меняет s.pending (resolvePending оборачивается только ради вариантов окна «Поехать вслед за семьёй?»)');
     check(!/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, 'fixes2737-data.js'), 'utf8')), '0. нет lookbehind (Safari до 16.4)');
