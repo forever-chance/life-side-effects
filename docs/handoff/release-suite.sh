@@ -108,6 +108,8 @@ run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
 # 275.75: сверка №9 — время (имя ребёнка, роль), деньги и прогноз, помощь в быту, питомец при расставании, финал 309,
 # дубли id, учитель, тексты (INF=off — в общем цикле verify27*).
 run verify27575_sverka.inf node tools/verify27575_sverka.js
+# 275.75: verify27526_child — и с индексом (запас денег героя теперь от цен страны, не 1e7).
+run verify27526_child.inf node tools/verify27526_child.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

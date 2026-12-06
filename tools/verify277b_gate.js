@@ -309,7 +309,8 @@ async function helpers(pg) {
       run(() => { s.clock.running = true; out.q2 = !!cat(); out.rich = s.clock.running; }, 'frequent');
       catalogState245().frequency = 'normal'; __room(2);
       const z = initiatives68(); z.offers = []; z.cooldowns = {}; z.lastOffer = -100;
-      const P = __friend(80, 'Партнер'); P.inner.trust = 80; P.inner.strain = 5;
+      /* 275.75: партнёр, с которым брак возможен (ориентация, возраст, закон, 316) — иначе инициатива не приходит вовсе */
+      let P = null; for (let i = 0; i < 20; i++) { P = __friend(80, 'Партнер'); P.inner.trust = 80; P.inner.strain = 5; if (typeof initiativeWhy68 !== 'function' || !initiativeWhy68(P, 'marry')) break; P.alive = false; }
       // Своя инициатива жизни в этот же месяц (одна за раз) или её место в бюджете — снимаем перед своей.
       run(() => { z.offers = []; z.cooldowns = {}; z.lastOffer = -100; __room(2); s.clock.running = true; out.q3 = !!offerInitiative68(P, 'marry'); out.init = s.clock.running; }, 'normal');
       z.offers = []; P.alive = false;

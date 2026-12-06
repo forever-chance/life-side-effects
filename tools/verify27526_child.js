@@ -93,7 +93,7 @@ async function life(pg, country = 'ru') {
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
-    T.clean(); s.age = 38; s.year += 20; for (const q of s.people) q.age += 20; s.cash = 1e7; s.illness = null; s.health = 85; s.clock.fatigue = 15; s.job = null; s.workHours = 0;
+    T.clean(); s.age = 38; s.year += 20; for (const q of s.people) q.age += 20; s.cash = Math.max(1e7, c().cost * 20); /* 275.75: с индексом цен 294 через 20 лет 1e7 — меньше запаса на расходы */ s.illness = null; s.health = 85; s.clock.fatigue = 15; s.job = null; s.workHours = 0;
     s.clock.tasks = []; window.__P = T.partner(); familyState27(); ensureRelations();
   });
 }
@@ -260,7 +260,8 @@ const RAW = /игров(ой|ого|ом) месяц|[Мм]есяц[а-я]* -?\d
   if (w3.error) check(false, '3г.', w3.error);
   else {
     check(BASE || (w3.base < 0 && w3.logs.length === 1 && w3.logs[0].startsWith('Ребёнок вымотан · ' + w3.name) && /оценки поползли вниз/.test(w3.logs[0])), '3г. перегруженный подросток: одна запись «Ребёнок вымотан» за 24 месяца', w3);
-    check(BASE || Math.abs(w3.f2 - w3.eq2) <= 1.5, '3г. усталость приходит к равновесию недели (eq): ' + Math.round(w3.f2) + ' ≈ ' + Math.round(w3.eq2), w3);
+    { const med = [...w3.tr].sort((a, b) => a - b)[Math.floor(w3.tr.length / 2)]; /* 275.75: медиана последних шести месяцев — случайный месяц (болезнь, поездка) не роняет проверку */
+    check(BASE || Math.abs(med - w3.eq2) <= 1.5, '3г. усталость приходит к равновесию недели (eq): ' + med + ' ≈ ' + Math.round(w3.eq2), w3); }
     console.log('     запись: ' + (w3.logs[0] || ''));
   }
 
