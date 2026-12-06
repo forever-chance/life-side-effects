@@ -84,9 +84,7 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     };
     window.__nan = () => { const bad = []; const w = (o, p, d) => { if (d > 7 || o == null) return; if (typeof o === 'number') { if (!Number.isFinite(o)) bad.push(p); return; } if (typeof o !== 'object') return; for (const k of Object.keys(o)) w(o[k], p + '.' + k, d + 1); }; w(s, 's', 0); return bad.filter(x => !/\.(nan|NaN)/.test(x)); };
     // Доход родителя за месяц — как familyMonthly17 (family27: работа из биографии).
-    // 294.3: нужды людей — в мере страны (wallet308 × nu2943: Бразилия ×0,53, Германия 1).
-    window.__nu = cc => typeof nu2943 === 'function' ? nu2943(cc) : 1;
-    window.__credit = p => { const r = p.bio27 ? (p.bio27.job?.incomeRatio ?? p.bio27.pension ?? 0) : p.finance17.incomeRatio; return countries[p.country].wage * r / 12 - __nu(p.country) * (countries[p.country].cost * p.finance17.expenseRatio / 12 + (p.finance17.obligations || 0)); };
+    window.__credit = p => { const r = p.bio27 ? (p.bio27.job?.incomeRatio ?? p.bio27.pension ?? 0) : p.finance17.incomeRatio; return countries[p.country].wage * r / 12 - countries[p.country].cost * p.finance17.expenseRatio / 12 - (p.finance17.obligations || 0); };
   }, [seed, country, gender, age]);
   return { pg, ctx, errors };
 }
@@ -148,8 +146,8 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       // Зачисление месяца (familyMonthly17 на следующем тике) — без прочих трат месяца (карманные, покупка жилья родне).
       const x = s.clock; x.ticks++; const bill = kidsBill301();
       // 308: кошелёк — wallet308 (траты сверх обязательного): ожидаемое — та же функция.
-      const sp = p => typeof spend308 === 'function' ? spend308(p, p.privateCash, countries[p.country].wage * (p.bio27 ? (p.bio27.job?.incomeRatio ?? p.bio27.pension ?? 0) : p.finance17.incomeRatio) / 12, __nu(p.country) * (countries[p.country].cost * p.finance17.expenseRatio / 12 + (p.finance17.obligations || 0) + (bill.pay[p.id] || 0))) : 0;
-      const exp = ps.map(p => p.privateCash + __credit(p) - __nu(p.country) * (bill.pay[p.id] || 0) - sp(p));
+      const sp = p => typeof spend308 === 'function' ? spend308(p, p.privateCash, countries[p.country].wage * (p.bio27 ? (p.bio27.job?.incomeRatio ?? p.bio27.pension ?? 0) : p.finance17.incomeRatio) / 12, countries[p.country].cost * p.finance17.expenseRatio / 12 + (p.finance17.obligations || 0) + (bill.pay[p.id] || 0)) : 0;
+      const exp = ps.map(p => p.privateCash + __credit(p) - (bill.pay[p.id] || 0) - sp(p));
       out.kids = bill.homes.map(h => h.kids.map(k => k.id + ':' + k.age).join(','));
       out.per = ps.map(p => bill.pay[p.id] * 12 / countries.br.cost);
       familyMonthly17();

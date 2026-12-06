@@ -11,8 +11,8 @@
 // 3. Браузер: новая жизнь — поправки целиком (idx294 зарплат ×om, цен ×pi, countries.wage ещё ×K, своё дело — без K),
 //    финал 309 «на среднюю зарплату в Германии можно купить в N раз больше, чем в России» — N ≈ 1,8; старое сохранение
 //    (без b2943) — в год открытия ничего не меняется, дальше ступени в январь до полной поправки за 5 лет, пенсии 283 —
-//    в прежней мере, «Цены и зарплаты» говорят, до какого года; нужды людей (308, 298) — × min(1, T)^0,7; INF=off — всё
-//    как до 294.3.
+//    за стаж до открытия — в прежней мере, «Цены и зарплаты» говорят, что меняется; корзина (countries.cost) — × pi × nu,
+//    аренда без объявления — × om; INF=off — всё как до 294.3.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..'), BASE = process.env.BASE === '1';
@@ -133,12 +133,15 @@ function sandbox(with2943) {
       o.K = countries.ru.wage / (countryBase294.ru.wage * idx294('ru', 'w'));
       o.bizK = businessW263({ country: 'ru' }) * 12 / (countryBase294.ru.wage * idx294('ru', 'w'));
       o.vac = vacancyWage97('ru', 'Екатеринбург') / (55450 * 12 * lv('ru', 'w'));
-      // Нужды людей (кошельки 308, бедность 298) — × min(1, T)^0,7.
+      // Корзина (countries.cost — всё, что считается долей стоимости жизни, у героя и у людей) — × pi × nu.
       o.nu = { in: nu2943('in'), ru: nu2943('ru'), de: nu2943('de'), us: nu2943('us') };
-      { const p = { id: 'n2943', country: 'in', age: 40 }, N = countries.in.cost * .65 / 12; o.wal = wallet308(p, 0, N * .6, N) > 0; }
+      o.costIn = countries.in.cost / (countryBase294.in.cost * lv('in', 'p')); o.costBr = countries.br.cost / (countryBase294.br.cost * lv('br', 'p'));
+      { const p = { id: 'n2943', country: 'in', age: 40 }, N = countries.in.cost * .65 / 12; o.wal = wallet308(p, 0, N * 1.2, N) > 0; }
+      // Аренда без объявления — в мере жилья (om), как объявления.
+      { const h = s.housing, keep = JSON.stringify(h); try { activateHome(); moveHome('rent', residenceCity(), 'suburb'); __close(); delete s.housing.listing41; const v = homeCost(); o.rentNo = v / (countryBase294.ru.cost * lv('ru', 'p') * districts[s.housing.area].rent / 12 / (s.housing.occupant ? 2 : 1)); } catch (e) { o.rentNo = String(e); } finally { s.housing = JSON.parse(keep); } }
       // Финал 309: «на среднюю зарплату в Германии можно купить в N раз больше, чем в России» (2022 — уровень таблиц).
       const keep = finaleH309; finaleH309 = s;
-      try { const buy = c0 => (countries[c0].wage * idxAdj309(c0, 'w', 2022)) / (countries[c0].cost * idxAdj309(c0, 'p', 2022)); o.buy = buy('de') / buy('ru'); o.buyIn = buy('de') / buy('in'); o.buyUs = buy('us') / buy('de'); }
+      try { const buy = c0 => stdBuy2943(s, c0, 2022); o.buy = buy('de') / buy('ru'); o.buyIn = buy('de') / buy('in'); o.buyUs = buy('us') / buy('de'); }
       finally { finaleH309 = keep; }
       // Старое сохранение (до 294.3): без b2943 → год открытия; ступени в январь.
       const st = s.inf294; delete st.b2943; const y0 = s.year;
@@ -150,7 +153,9 @@ function sandbox(with2943) {
       o.ramp = [];
       for (let k = 0; k <= 6; k++) { s.year = y0 + k; o.ramp.push([idx294('ru', 'w') / lv('ru', 'w'), idx294('br', 'p') / lv('br', 'p')]); }
       s.year = y0 + 2;
-      o.w283 = wage283('ru') / (countryBase294.ru.wage * lv('ru', 'w'));
+      o.x0 = !!s.pension283?.x2943;
+      { const P = st283(), R = P.rec, keepR = JSON.stringify(R), keepX = P.x2943; try { for (const k of Object.keys(R)) delete R[k]; R.ru = { m: 300, p: 300, x: 240 }; P.x2943 = { ru: 240 }; s.year = y0; const a0 = pensionCalc283().contrib; s.year = y0 + 3; const a3 = pensionCalc283().contrib / (lv('ru', 'w') / lv('ru', 'w', y0)); o.pen = [a0, a3, fac2943('ru', 'om') * fac2943('ru', 'K')]; } catch (e) { o.pen = String(e); } finally { const nr = JSON.parse(keepR); for (const k of Object.keys(R)) delete R[k]; Object.assign(R, nr); P.x2943 = keepX; } }
+      s.year = y0 + 2;
       o.text = pricesText294();
       s.year = y0;
       return o;
@@ -159,15 +164,16 @@ function sandbox(with2943) {
     check(!BASE && r.b2943 === 2022, 'новая жизнь: s.inf294.b2943 = 2022', r.b2943);
     check(near(r.om, .82) && near(r.pi, 1.3) && near(r.piRu, 1), 'новая жизнь: зарплаты и жильё России ×0,82, цены Бразилии ×1,3, цены России без поправки', [r.om, r.pi, r.piRu]);
     check(near(r.K, .76) && near(r.bizK, 1) && near(r.vac, .82), 'средняя зарплата России ещё ×0,76; своё дело её не видит; вакансии — ×0,82', [r.K, r.bizK, r.vac]);
-    check(near(r.nu?.in, Math.pow(.38, .7), .002) && near(r.nu?.ru, Math.pow(.55, .7), .002) && r.nu?.de === 1 && r.nu?.us === 1 && r.wal, 'нужды людей в мере страны: Индия ×0,51, Россия ×0,66, Германия и США — как было; средний взрослый в Индии копит', r.nu);
+    check(near(r.nu?.in, .63, .002) && near(r.nu?.ru, .94, .002) && r.nu?.de === 1 && r.nu?.us === 1 && near(r.costIn, .63) && near(r.costBr, 1.3 * .70) && r.wal, 'корзина в мере страны: стоимость жизни Индии ×0,63, Бразилии ×1,3·0,70, Германия и США — как было; средний взрослый в Индии копит', [r.nu, r.costIn, r.costBr]);
+    check(near(r.rentNo, .82, .01), 'аренда без объявления — в мере жилья (×0,82, как объявления), а не корзины', r.rentNo);
     check(r.buy >= 1.7 && r.buy <= 2.0 && r.buyIn >= 2.3 && r.buyUs >= 1, 'финал 309: в Германии на среднюю зарплату можно купить в ×' + (r.buy || 0).toFixed(2) + ' раза больше, чем в России, в Индии — ×' + (r.buyIn || 0).toFixed(2) + ', США не ниже Германии', [r.buy, r.buyIn, r.buyUs]);
     check(near(r.noField.om, 1) && near(r.noField.K, 1), 'сохранение без b2943 (до открытия) — без поправок', r.noField);
     check(r.b3 && near(r.same.w, 1, 1e-9) && near(r.same.v, 1, 1e-9), 'старое сохранение: в год открытия средняя зарплата и вакансии те же', r.same);
     const ramp = r.ramp || [], st5 = Math.pow(.82, 1 / 5);
     check(ramp.length === 7 && near(ramp[0][0], 1) && near(ramp[1][0], st5) && near(ramp[3][0], Math.pow(.82, 3 / 5)) && near(ramp[5][0], .82) && near(ramp[6][0], .82) && near(ramp[5][1], 1.3) && near(ramp[1][1], Math.pow(1.3, .2)),
       'старое сохранение: поправка входит ступенями в январь, целиком — через 5 лет', ramp);
-    check(near(r.w283, 1, 1e-6), 'старое сохранение: пенсии 283 — в прежней мере (wage283 без поправок)', r.w283);
-    check(/До января \d{4} года зарплаты на новых местах и аренда будут каждый год отставать от цен примерно на 4%/.test(r.text || ''), '«Цены и зарплаты»: до какого года зарплаты отстают от цен', r.text);
+    check(r.x0 !== undefined && Array.isArray(r.pen) && r.pen[2] < .99 && Math.abs(r.pen[1] / r.pen[0] - 1) < .05, 'старое сохранение: стаж до открытия — в прежней мере (пенсия за него та же при средней ниже на ' + (Array.isArray(r.pen) ? Math.round((1 - r.pen[2]) * 100) : '?') + '%)', r.pen);
+    check(/До января \d{4} года каждый январь сверх обычного роста цен и зарплат: зарплаты на новых местах и аренда — примерно −4%, повседневные расходы — −1%, доходы близких — −9%/.test(r.text || ''), '«Цены и зарплаты»: что меняется каждый январь и до какого года', r.text);
     check(!errors.length, 'без ошибок на странице', errors);
     await pg.context().close();
     // INF=off — как до 294.3.

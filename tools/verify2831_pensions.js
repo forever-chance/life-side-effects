@@ -343,7 +343,9 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
       __country('br');
       __adult({ ageM: 65 * 12 + 1, job: false, rec: { br: { m: 168, p: 168, x: 168 } } }); __month(); __month();
       const none = { ret: !!s.pension283.ret, none: !!s.pension283.ret?.none2831, amt: pensionCalc283().amount };
-      const n0 = s.log.length; __newJob(1); for (let k = 0; k < 20; k++) __month();
+      // 294.3: сокращение (layoffRisk231) — случайное и от сценария пенсии не зависит; на 20 месяцев работы его нет.
+      const lr0 = typeof layoffRisk231 === 'function' ? layoffRisk231 : null; if (lr0) layoffRisk231 = () => 0;
+      const n0 = s.log.length; __newJob(1); try { for (let k = 0; k < 20; k++) __month(); } finally { if (lr0) layoffRisk231 = lr0; }
       const working = { pay: has ? workPension2831() : 0, job: !!s.job, paid: paidJob283() };
       s.job = null; try { path16().experience.employment.push({ title: 'x', end: s.clock.ticks, reason: 'quit' }); } catch (e) {}
       for (let k = 0; k < 3; k++) __month();

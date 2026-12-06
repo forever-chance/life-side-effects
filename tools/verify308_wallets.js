@@ -78,15 +78,14 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         const T = s.clock.ticks;
         try {
           for (const cc of Object.keys(countries)) {
-            // 294.3: нужды людей — в мере страны (wallet308 × nu2943: Индия ×0,51); «доход = нуждам» и прежняя формула — в той же мере.
-            const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12, nu = typeof nu2943 === 'function' ? nu2943(cc) : 1;
+            const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12;
             const run = (I, f) => { let c = 0, max = 0; for (let k = 0; k < 45 * 12; k++) { s.clock.ticks = T + k; c = f(c, I); max = Math.max(max, c); } return { end: c / M, max: max / M }; };
             const neu = (c, I) => wallet308(p, c, I, N);
-            out.sim[cc] = { mid: run(C.wage * .8 / 12, neu), poor: run(N * nu * .98, neu), rich: run(C.wage * 2 / 12, neu) };
-            out.old[cc] = run(C.wage * .8 / 12, (c, I) => Math.max(0, c + I - N * nu)).end;
+            out.sim[cc] = { mid: run(C.wage * .8 / 12, neu), poor: run(N * .98, neu), rich: run(C.wage * 2 / 12, neu) };
+            out.old[cc] = run(C.wage * .8 / 12, (c, I) => Math.max(0, c + I - N)).end;
             // Остаток не меньше того, что спишут сразу после (дети, доля партнёра), если прежняя формула это давала.
             for (const [cash, I, need, more] of [[0, N * 2, N, N * .5], [M * 30, N * 3, N, N], [M * 2, N * 1.2, N, N * .1], [0, N * .5, N, 0]]) {
-              const base = Math.max(0, cash + I - need * nu), v = wallet308(p, cash, I, need, more);
+              const base = Math.max(0, cash + I - need), v = wallet308(p, cash, I, need, more);
               if (!(v <= base + 1e-6 && (base < more || v >= more - 1e-6))) out.more.push([cc, cash, I, need, more, base, v]);
             }
           }
