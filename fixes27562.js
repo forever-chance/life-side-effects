@@ -109,7 +109,7 @@ function ownWhy27562(method){
   const c=consentWhy27562(p);if(c)return c;
  }
  if(fertilityBusy())return busyWhy27562();
- const cost=natural?0:c().cost*.12,have=expenseAvailable231();
+ const cost=natural?0:c().cost*.12*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,have=expenseAvailable231();
  if(have<cost)return 'Не хватает денег: нужно '+money(cost)+', на счёте '+money(Math.max(0,have));
  return '';
 }
@@ -231,7 +231,7 @@ function eggOption27562(her){
 }
 function edit27562(method,text,opts){
  const natural=method==='natural',p=currentPartner()||null,her=her27562();
- const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12),why=ownWhy27562(method),old=her&&her.age>=50;
+ const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,why=ownWhy27562(method),old=her&&her.age>=50;
  const label=natural?'Попробовать в этом месяце':'Оплатить цикл ЭКО';
  const i=opts.findIndex(o=>o&&o.label===label);
  if(i>=0){
@@ -280,7 +280,7 @@ paths27519=function(x=pair27519(),...rest){
    }
    if(o.id==='ivf'){
     if(old){const e=eggOption27562(her);o.hint=e.disabled?'своими клетками — после 50 лет нет':'с донорской яйцеклеткой · '+e.hint;}
-    else o.hint=money(c().cost*.12)+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
+    else o.hint=money(c().cost*.12*(typeof costW2943==='function'?costW2943():1))/* 294.3 */+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
    }
   }
  }catch(e){console.error(e);}

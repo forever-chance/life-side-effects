@@ -319,7 +319,7 @@ async function helpers(pg, seed) {
     document.body.click();
     const r = {};
     fertilityMenu('ivf'); r.fm = __btns(); __opt('^Оплатить цикл ЭКО'); __close();
-    r.ivf = __last('parent'); r.ivfCost = Math.round(c().cost * .12);
+    r.ivf = __last('parent'); r.ivfCost = Math.round(c().cost * .12 * (typeof costW2943 === 'function' ? costW2943() : 1));
     r.mo = r.ivf && Math.abs(r.ivf.ctx.mo - Math.round(r.ivf.ctx.cash / (c().cost / 12) * 10) / 10) < .11;
     s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'fertility'); __chk();
     const n0 = __n('parent');

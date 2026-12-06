@@ -522,7 +522,9 @@ function forkView309(L,r){
    if(left1>0&&left2>0)v.what=f309fill(Wf.city,{C1:from.city,C2:to.city,WD:pct(a2.w,a1.w),R1:Math.round(a1.r/a1.w*100),R2:Math.round(a2.r/a2.w*100),BD:pct(left2,left1)});
   }else if(abroad){
    // Разные валюты: сравнение — что покупает средняя зарплата (зарплата / цены страны), одно число.
-   const buy=c0=>{const C=countries?.[c0];return C&&C.wage>0&&C.cost>0?(C.wage*idxAdj309(c0,'w',Y))/(C.cost*idxAdj309(c0,'p',Y)):null;};
+   /* 294.3: средняя зарплата и стандартная корзина страны в мере жизни H (её поправки уровня и K), без «корзины по
+      уровню» nu — stdBuy2943 (fixes2943.js) */
+   const buy=c0=>{if(typeof stdBuy2943==='function')return stdBuy2943(H,c0,Y);const C=countries?.[c0];return C&&C.wage>0&&C.cost>0?(C.wage*idxAdj309(c0,'w',Y))/(C.cost*idxAdj309(c0,'p',Y)):null;};
    const b1=buy(from.cc),b2=buy(to.cc);
    if(b1&&b2){
     const K=b2/b1;

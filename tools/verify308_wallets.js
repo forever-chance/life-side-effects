@@ -67,7 +67,7 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
       const { pg, ctx, errors } = await page(browser, { country: 'nl' });
       const r = await ev(pg, () => {
         if (typeof wallet308 !== 'function') return { none: 1 };
-        const out = { missing: [], bad: [], sim: {}, rand: 0, more: [], old: {} };
+        const out = { missing: [], bad: [], sim: {}, rand: 0, more: [], old: {}, T: typeof inflation2943 !== 'undefined' ? Object.fromEntries(Object.entries(inflation2943.rows).map(([k, v]) => [k, v.T])) : {} };
         for (const cc of Object.keys(countries)) {
           const x = wallets308Country[cc];
           if (!x) { out.missing.push(cc); continue; }
@@ -98,7 +98,8 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         check(!r.missing.length && !r.bad.length, '1. таблица wallets308Country — все 25 стран, числа в пределах, уверенность В/С/Н', { missing: r.missing, bad: r.bad });
         const mids = Object.entries(r.sim).map(([cc, x]) => [cc, +x.mid.end.toFixed(1)]);
         check(mids.every(([, v]) => v >= 1 && v <= 60), '1. средний взрослый к 67 годам: 1…60 месяцев расходов (а не сотни)', mids);
-        check(Object.values(r.old).every(v => v > 150), '1. прежняя формула давала сотни месяцев', Object.fromEntries(Object.entries(r.old).map(([k, v]) => [k, Math.round(v)])));
+        // 294.3: в бедных странах (уровень ниже 0,6 Германии) и прежняя формула много не копит — сравнение только для остальных.
+        check(Object.entries(r.old).filter(([cc]) => !(r.T?.[cc] < .6)).every(([, v]) => v > 150), '1. прежняя формула давала сотни месяцев (страны от 0,6 Германии)', Object.fromEntries(Object.entries(r.old).map(([k, v]) => [k, Math.round(v)])));
         check(Object.values(r.sim).every(x => x.poor.max < .5), '1. доход не выше нужд — не копит', Object.fromEntries(Object.entries(r.sim).map(([k, x]) => [k, +x.poor.max.toFixed(2)])));
         check(Object.values(r.sim).every(x => x.rich.end > x.mid.end && x.rich.end < 400), '1. богатый копит больше среднего, но не бесконечно', Object.fromEntries(Object.entries(r.sim).map(([k, x]) => [k, Math.round(x.rich.end)])));
         check(!r.more.length, '1. остаток не ниже того, что спишут сразу после (дети 301, доля партнёра), и не выше прежнего', r.more.slice(0, 3));

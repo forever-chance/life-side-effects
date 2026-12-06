@@ -328,9 +328,9 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         out.thoughts = (typeof thoughtCands311 === 'function' ? thoughtCands311() : []).map(c => c.key);
         return out;
       });
-      ck(() => !r4.error && r4.fall.join() === 'el-03' && r4.fall2.join() === '', '4. падение (натянутые, есть сестра) — «Не говорить» один раз за эпизод', r4);
+      ck(() => !r4.error && r4.fall.join() === 'el-03' && !r4.fall2.some(k => /^el-0[34]$/.test(k)) /* 275.78: травма родителя даёт потребность в уходе — следом может прийти окно просьбы о помощи (el-02), но не второе «Не говорить» */, '4. падение (натянутые, есть сестра) — «Не говорить» один раз за эпизод', r4);
       ck(() => r4.hosp.join() === 'el-04', '4. больница, порваны — «В коридоре больницы»', r4.hosp);
-      ck(() => r4.chronic.filter(k => k === 'el-03').length === 1 && r4.dementia.join() === '', '4. затяжная болезнь — одно «Не говорить»; болезнь без больницы — окна нет', [r4.chronic, r4.dementia]);
+      ck(() => r4.chronic.filter(k => k === 'el-03').length === 1 && !r4.dementia.some(k => /^el-0[34]$/.test(k)) /* 275.78: деменция — потребность в уходе (окно просьбы el-01/el-02), окна больницы нет */, '4. затяжная болезнь — одно «Не говорить»; болезнь без больницы — окна нет', [r4.chronic, r4.dementia]);
       ck(() => r4.both_nl?.labels?.[0] === 'Взять уход на себя' && !r4.both_nl.labels.includes('Взять к себе') && !r4.both_nl.th13 && r4.both_in?.k?.length && !r4.both_in.k.includes('el-05'), '4. живёте с обоими родителями: «Взять уход на себя», без «Взять к себе», без «Хочется, чтобы был рядом»; in — не «Старший в семье»', [r4.both_nl, r4.both_in]);
       ck(() => /Переезд/.test(r4.farTake?.title || '') && !/забрали/.test(r4.farTake.mem) && !r4.farTake.log.includes('Мама у вас') && r4.farTake.plan == null, '4. «Взять к себе» из другого города: окно переезда; мама в вашем городе, но не у вас — без памяти и записи «Мама у вас»', r4.farTake);
       ck(() => r4.last_warm.join() === 'end-01' && r4.last_tense.join() === 'end-02' && r4.last_broken.join() === '', '4. слабая мама — последний разговор: тёплые «Ты хорошо вырос», натянутые «Прости», порваны — нет', [r4.last_warm, r4.last_tense, r4.last_broken, r4.dbg_warm, r4.dbg_tense]);

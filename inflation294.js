@@ -139,11 +139,15 @@ function anchor2942(mu,q){
  return X&&Number.isFinite(X.floor)?Math.max(Math.min(mu,X.floor),v):v;
 }
 function b2942Of294(st){return Number.isFinite(st?.b2942)?st.b2942:Infinity;}
-function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st)):null;}
-function series294(seed,cc,b){
+/* 294.3: b2943 — год, с которого действует долгий рост 294.3 (догоняющий рост бедных стран, без обгона богатых); новая
+   жизнь — 2022, старое сохранение — год открытия, без поля — ∞ (всё по-старому). */
+function b2943Of294(st){return Number.isFinite(st?.b2943)?st.b2943:Infinity;}
+function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st),b2943Of294(st)):null;}
+function series294(seed,cc,b,b3){
  b=b===Infinity?Infinity:Number.isFinite(b)?Math.max(Y0_294,Math.round(b)):Y0_294;
+ b3=b3===Infinity?Infinity:Number.isFinite(b3)?Math.max(Y0_294,Math.round(b3)):b; /* 294.3: без b3 — как b (тесты: правила с 2022) */
  if(cacheSeed294!==seed){cacheSeed294=seed;cache294={};}
- const key=cc+'|'+b;
+ const key=cc+'|'+b+'|'+b3;
  if(cache294[key])return cache294[key];
  const d0=typeof inflation294Data!=='undefined'?inflation294Data[cc]:null;if(!d0)return null;
  const dOld=d0.o294?{...d0,...d0.o294}:d0; // 294.2: параметры сценария 294 (у Сербии — прежние)
@@ -161,7 +165,14 @@ function series294(seed,cc,b){
    const n=Y-2025,hi=d.g==='hi',mu=muAt294(d,Y);
    // После проверки 294: разброс сходится в той же доле, что якорь (σ·μ(Y)/μ), реальный рост зарплат выше wrLong — к нему.
    const sd=d.mu>sc.muLong?d.sd*mu/d.mu:d.sd;
-   const wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
+   let wr=d.wr>sc.wrLong?sc.wrLong+(d.wr-sc.wrLong)*Math.pow(sc.conv,n):d.wr;
+   /* 294.3: с года b3 — рост «границы» wrLong и догоняющий рост стран ниже уровня Германии (уровень L — таблица 294.3 ×
+      реальная зарплата W/P страны к «границе», растущей на wrLong в год с 2026): 100·beta·ln(1/L) п. п. */
+   const X3=typeof inflation2943!=='undefined'?inflation2943:null,T3=X3?.rows?.[cc]?.T;
+   if(Y>=b3&&T3>0&&X3.beta>0){
+    const L=T3*(W[i]/P[i])/Math.pow(1+sc.wrLong/100,Math.max(0,Y-2025));
+    wr=sc.wrLong+(L>0&&L<1?100*X3.beta*Math.log(1/L):0);
+   }
    // 294.2: евро — тяга к уровню цен еврозоны прибавляется к якорю (не к π: через phi она копилась бы до cap/(1−phi)).
    const muE=nw&&euro?anchor2942(mu,P[i]/E.P[i]):mu;
    let p=muE+sc.phi*(prev-muE)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
@@ -221,8 +232,10 @@ function create294(mode){
  if(mode==='new')st.car=1;
  // 294.2: год, с которого курс следует за ценами (b2942Of294): новая жизнь — с начала, старое сохранение — с года открытия.
  st.b2942=mode==='new'?Y0_294:st.a;
+ st.b2943=st.b2942; /* 294.3: уровни стран и долгий рост — новая жизнь с начала, старое сохранение — с года открытия */
  if(carry294&&carry294.seed!=null){st.seed=carry294.seed;st.a=carry294.a;st.dep=carry294.dep!==false;if(carry294.car)st.car=1;else delete st.car;
-  st.b2942=Number.isFinite(carry294.b2942)?carry294.b2942:(Number.isFinite(s.year)?s.year:st.a);}
+  st.b2942=Number.isFinite(carry294.b2942)?carry294.b2942:(Number.isFinite(s.year)?s.year:st.a);
+  st.b2943=Number.isFinite(carry294.b2943)?carry294.b2943:(Number.isFinite(s.year)?s.year:st.a);}
  return st;
 }
 function state294(){
@@ -424,6 +437,8 @@ function ensure294(mode){
  }
  // 294.2: сохранение сборки 294 — правила курса 294.2 с года открытия (до него ряды прежние, скачка нет).
  if(!Number.isFinite(s.inf294.b2942))s.inf294.b2942=Number.isFinite(s.year)?s.year:s.inf294.a;
+ // 294.3: сохранение до 294.3 — уровни стран входят ступенями с года открытия, долгий рост 294.3 — с него же.
+ if(!Number.isFinite(s.inf294.b2943))s.inf294.b2943=Number.isFinite(s.year)?s.year:s.inf294.a;
  return s.inf294;
 }
 start=function(...args){

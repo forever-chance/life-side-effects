@@ -21,6 +21,7 @@ run verify304_storage.inf node tools/verify304_storage.js
 # с индексом — тесты 294 и главные проверки денег, прогноза и времени.
 for f in tools/verify294_*.js; do b=$(basename $f .js); [ $b = verify294_lib ] && continue; run $b node $f; done
 run verify2942_fx node tools/verify2942_fx.js   # 294.2: реальный курс 25 стран, Сербия, склейка рядов старого сохранения
+run verify2943_countries node tools/verify2943_countries.js   # 294.3: уровни стран 2021, долгий рост без обгона, старое сохранение ступенями
 # После проверки 294: verify272_business (зерно сценария закреплено) и verify282_lifestyle — и с индексом;
 # verify2759_purchases — только INF=off (сравнивает цены машин с таблицей 2024–25 и «1,5 зарплаты» на 2025 год).
 for b in verify27514_budget verify27552_money verify2734_money verify27525_housing verify27544_sverka verify276_time verify283_pensions verify272_business verify282_lifestyle; do run $b.inf node tools/$b.js; done
@@ -124,6 +125,8 @@ run verify27576_commit.inf node tools/verify27576_commit.js
 run verify2581_death.inf node tools/verify2581_death.js
 run verify2581_death env INF=off node tools/verify2581_death.js
 run verify27577_trips.inf node tools/verify27577_trips.js
+# 275.78: пачка P1 «Забота и переезды» — диагноз и уход, «Помогать самому», окно переезда, партнёр и дети — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27578_care.inf node tools/verify27578_care.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
