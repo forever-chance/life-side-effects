@@ -11,7 +11,8 @@
 // 3. Браузер: новая жизнь — поправки целиком (idx294 зарплат ×om, цен ×pi, countries.wage ещё ×K, своё дело — без K),
 //    финал 309 «на среднюю зарплату в Германии можно купить в N раз больше, чем в России» — N ≈ 1,8; старое сохранение
 //    (без b2943) — в год открытия ничего не меняется, дальше ступени в январь до полной поправки за 5 лет, пенсии 283 —
-//    в прежней мере, «Цены и зарплаты» говорят, до какого года; INF=off — всё как до 294.3.
+//    в прежней мере, «Цены и зарплаты» говорят, до какого года; нужды людей (308, 298) — × min(1, T)^0,7; INF=off — всё
+//    как до 294.3.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..'), BASE = process.env.BASE === '1';
@@ -132,6 +133,9 @@ function sandbox(with2943) {
       o.K = countries.ru.wage / (countryBase294.ru.wage * idx294('ru', 'w'));
       o.bizK = businessW263({ country: 'ru' }) * 12 / (countryBase294.ru.wage * idx294('ru', 'w'));
       o.vac = vacancyWage97('ru', 'Екатеринбург') / (55450 * 12 * lv('ru', 'w'));
+      // Нужды людей (кошельки 308, бедность 298) — × min(1, T)^0,7.
+      o.nu = { in: nu2943('in'), ru: nu2943('ru'), de: nu2943('de'), us: nu2943('us') };
+      { const p = { id: 'n2943', country: 'in', age: 40 }, N = countries.in.cost * .65 / 12; o.wal = wallet308(p, 0, N * .5, N) > 0; }
       // Финал 309: «на среднюю зарплату в Германии можно купить в N раз больше, чем в России» (2022 — уровень таблиц).
       const keep = finaleH309; finaleH309 = s;
       try { const buy = c0 => (countries[c0].wage * idxAdj309(c0, 'w', 2022)) / (countries[c0].cost * idxAdj309(c0, 'p', 2022)); o.buy = buy('de') / buy('ru'); o.buyIn = buy('de') / buy('in'); o.buyUs = buy('us') / buy('de'); }
@@ -155,6 +159,7 @@ function sandbox(with2943) {
     check(!BASE && r.b2943 === 2022, 'новая жизнь: s.inf294.b2943 = 2022', r.b2943);
     check(near(r.om, .82) && near(r.pi, 1.3) && near(r.piRu, 1), 'новая жизнь: зарплаты и жильё России ×0,82, цены Бразилии ×1,3, цены России без поправки', [r.om, r.pi, r.piRu]);
     check(near(r.K, .76) && near(r.bizK, 1) && near(r.vac, .82), 'средняя зарплата России ещё ×0,76; своё дело её не видит; вакансии — ×0,82', [r.K, r.bizK, r.vac]);
+    check(near(r.nu?.in, Math.pow(.30, .7), .002) && near(r.nu?.ru, Math.pow(.55, .7), .002) && r.nu?.de === 1 && r.nu?.us === 1 && r.wal, 'нужды людей в мере страны: Индия ×0,43, Россия ×0,66, Германия и США — как было; средний взрослый в Индии копит', r.nu);
     check(r.buy >= 1.7 && r.buy <= 2.0 && r.buyIn >= 2.8 && r.buyUs >= 1, 'финал 309: в Германии на среднюю зарплату можно купить в ×' + (r.buy || 0).toFixed(2) + ' раза больше, чем в России, в Индии — ×' + (r.buyIn || 0).toFixed(2) + ', США не ниже Германии', [r.buy, r.buyIn, r.buyUs]);
     check(near(r.noField.om, 1) && near(r.noField.K, 1), 'сохранение без b2943 (до открытия) — без поправок', r.noField);
     check(r.b3 && near(r.same.w, 1, 1e-9) && near(r.same.v, 1, 1e-9), 'старое сохранение: в год открытия средняя зарплата и вакансии те же', r.same);
