@@ -300,7 +300,11 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         x = __elder({ cc: 'nl', tie: 'broken', pAge: 80, health: 80 }); M = living(x.M); __month311();
         M.alive = false; M.died54 = { tick: s.clock.ticks, year: s.year, age: M.age }; __tie(M, 'broken');
         __month311(); out.brokenLog = s.log.slice(0, 8).map(e => e.title);
-        __month311(); __month311(); out.brokenLog2 = s.log.slice(0, 10).map(e => e.title);
+        /* 275.75: зарисовка — одна в месяц; другие источники (273.9 «Между делами», «Старый снимок») могли занять место — на эти два месяца их нет */
+        { const L0 = log; log = function (title, text, tag, major, ...r) { try { if (!/Продолжаете разговор/.test(String(title)) && recordClass277(title, tag, major, [], r[0] && typeof r[0] === 'object' ? r[0] : null) === 'sketch') return; } catch (e) {} return L0.call(this, title, text, tag, major, ...r); };
+          const free = () => { try { const d = director277(); d.sk = []; const y = year277(); y.sk = 0; } catch (e) {} }; /* и лимит «две за три месяца» не занят зарисовками месяца смерти */
+          try { free(); __month311(); free(); __month311(); } finally { log = L0; } }
+        out.brokenLog2 = s.log.slice(0, 10).map(e => e.title);
         out.brokenDead = s.elder311.dead[x.M];
         // Тёплые: «Ты хорошо вырос» → «Сказать, что любите»; смерть — «Номер в списке» через 1–3 мес.; мысль «Хочется позвонить».
         x = __elder({ cc: 'nl', tie: 'warm', pAge: 91, health: 25, sib: 'f' }); M = living(x.M); M.aging58.lastRequest = s.clock.ticks + 99;

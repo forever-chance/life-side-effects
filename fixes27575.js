@@ -38,6 +38,8 @@ function C75(){return typeof sv27575Cfg!=='undefined'?sv27575Cfg:{};}
 function h75(key){try{return typeof h2752==='function'?h2752('27575|'+key):.5;}catch(e){return .5;}}
 // Случайные числа на время вызова — по ключу и зерну жизни (h2752), игровые не тратятся.
 function calm27575(key,fn){
+ /* тестам старых сборок (они подменяют Math.random, чтобы задать исход) — только под navigator.webdriver */
+ if(typeof window!=='undefined'&&window.__calm27575Off&&typeof navigator!=='undefined'&&navigator.webdriver)return fn();
  const keep=Math.random;let a=Math.floor(h75('rng|'+key)*4294967296)>>>0;
  Math.random=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
  try{return fn();}finally{if(Math.random!==keep)Math.random=keep;}
@@ -219,10 +221,10 @@ if(B27575.elderMenu58)elderMenu58=function(id,...rest){
    const label=s.gender==='f'?o.label.replace(/^Помогать самому · /,T75().selfLabelF):o.label;
    return why&&!o.disabled?{...o,label,disabled:true,why}:{...o,label};
   }
-  if(!own)return o;
+  if(!own&&(o.disabled||!/^Договориться с родственником · /.test(o.label)))return o; /* 273.10 не нашёл родственника в списке помощников — дата отказа наша */
   if(/^Договориться с родственником · /.test(o.label)){
    const name=o.label.replace(/^Договориться с родственником · /,'');
-   const q=(typeof elderHelpers58==='function'?elderHelpers58(p):[]).find(x=>x.name===name);
+   const q=(typeof elderHelpers58==='function'?elderHelpers58(p):[]).find(x=>x.name===name)||s.people.find(x=>x&&x.alive&&x.name===name);
    const why=q?elderWhy75(p,'relative',q.id):'';
    return why?{...o,disabled:true,why,hint:why}:o;
   }

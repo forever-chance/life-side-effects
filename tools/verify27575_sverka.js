@@ -221,7 +221,7 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         out.need = a.need;
         const sis = __person('Сестра', 70, 52, 'f'); sis.inner.trust = 46; sis.inner.strain = 90;
         sis.bio27 = sis.bio27 || {}; sis.bio27.parents = [M.id]; sis.bio27.health = 80; delete sis.aging58;
-        sis.country = M.country; sis.city18 = M.city18;
+        sis.country = M.country; sis.city18 = M.city18; if (sis.character43?.ids) sis.character43.ids = sis.character43.ids.filter(x => x !== 'trait-42'); /* черта «думает о себе» (277.2) убирает брата и сестру из помощников */
         out.helper = elderHelpers58(M).some(q => q.id === sis.id);
         out.hd = { age: sis.age, trust: sis.inner?.trust, h: sis.bio27?.health, kin: typeof kin27 === 'function' ? kin27(sis) : null, own: sis.aging58?.need, need: agingPerson58(M).need };
         // a. В поездке «Помогать самой» — серая с причиной.
@@ -242,7 +242,7 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         out.rand = rand; out.refused = refused;
         if (refused) {
           elderMenu58(M.id);
-          const b = [...document.querySelectorAll('#modal button')].find(b => /^Договориться с родственником/.test(b.textContent.trim()));
+          const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent.trim().startsWith('Договориться с родственником · ' + sis.name));
           out.rel = b ? { dis: b.disabled || b.getAttribute('aria-disabled') === 'true', text: __modal().slice(0, 4000) } : null;
           __close();
         }

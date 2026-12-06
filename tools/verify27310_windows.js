@@ -88,7 +88,7 @@ async function page(browser, { country = 'es', seed = 27310, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27310-data.js'), j = order.indexOf('fixes27310.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes2738.js') && d > order.indexOf('fixes27570.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes27576(-data)?\.js$/.test(f)) /* 275.76 */), '0. fixes27310-data.js и fixes27310.js — последними, сразу перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes2738.js') && d > order.indexOf('fixes27570.js') && j === d + 1 && (k === j + 1 || require('./order_check').tail(order, j, k) /* 275.76, 275.75: общая проверка порядка */), '0. fixes27310-data.js и fixes27310.js — последними, сразу перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27310.js') && off.includes('fixes27310-data.js') && JSON.stringify(off) === raw && !/\n/.test(raw), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(2[2-9]|[3-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.22 или новее)');
@@ -198,8 +198,8 @@ async function page(browser, { country = 'es', seed = 27310, age = '18', gender 
         out.pay = __why(/^Нанять помощника · /); out.self = __why(/^Обсудить помощника за счёт близкого$/); out.rel = __why(/^Договориться с родственником · /);
         const H0 = elderHelpers58(M)[0]; out.relWant = Math.round(bounded(.3 + (H0.inner?.trust || 50) * .006 - (H0.inner?.strain || 0) * .003, .2, .95) * 100) + '%';
         out.text = __modal();
-        const R = Math.random; Math.random = () => .999;
-        const t0 = __toasts.length; out.clicked = __click(/^Договориться с родственником · /); Math.random = R;
+        const R = Math.random; Math.random = () => .999; window.__calm27575Off = true; /* 275.75: согласие — по h2752; исход теста задаёт Math.random */
+        const t0 = __toasts.length; out.clicked = __click(/^Договориться с родственником · /); Math.random = R; window.__calm27575Off = false;
         out.toast = __toasts.slice(t0).join(' | ');
         __close();
         elderMenu58(M.id); out.relAfter = __why(/^Договориться с родственником · /); __close();

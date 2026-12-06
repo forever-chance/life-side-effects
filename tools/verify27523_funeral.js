@@ -300,7 +300,8 @@ const J = x => JSON.stringify(x);
         for (const p of [W.gran, W.acq, W.colFather, W.friend2]) p.alive = false;
         for (let i = 0; i < 24; i++) { __months(1); tab = 'people'; render(); walk(s, 's', 0); if (document.body.innerHTML.includes('NaN') || document.body.innerHTML.includes('undefined')) bad.push('html@' + i); }
         const forms = decisionItems24().filter(i => /^Прощание/.test(i.title)).length;
-        return { bad: [...new Set(bad)].slice(0, 6), rolesSame: Object.entries(W).every(([k, p]) => p.role === roles0[k]), funerals: __funerals().length, forms };
+        const four = [W.gran, W.acq, W.colFather, W.friend2].map(p => p.name); /* 275.75: за 24 месяца может умереть и кто-то ещё (мать бывшего) — считаем только четыре смерти теста */
+        return { bad: [...new Set(bad)].slice(0, 6), rolesSame: Object.entries(W).every(([k, p]) => p.role === roles0[k]), funerals: __funerals().filter(q => four.some(n => String(q.title || '').endsWith(' · ' + n))).length, forms };
       });
       check(run.bad.length === 0 && run.rolesSame, '7. 24 месяца с четырьмя смертями: нет NaN и «undefined», роли прежние', J(run));
       check(run.funerals >= 2 && run.funerals <= 3, '7. из четырёх смертей приглашения — на бабушку, друга и (поддержать) коллегу; не на знакомого', run.funerals);

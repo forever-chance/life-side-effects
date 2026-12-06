@@ -121,10 +121,12 @@ function scenario(who) {
   // Отрисовка не пишет в s. Первая отрисовка после продолжения обновляет снимок «Важного» (changes68.baseline.hs.kind —
   // так и до 275.68, BASE=1 то же), поэтому сравнение — со второй.
   render(); setTab('people'); setTab('story');
-  const j0 = JSON.stringify(s);
+  /* 275.75: открытое окно (275.76: вкладка «Обязательства» открывает карточку) ставит s.clock.choiceActive — это не запись отрисовки, как в verify27576 */
+  const J68 = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : v);
+  const j0 = J68();
   for (const t of ['story', 'people', 'plans', 'world', 'trajectory']) { try { setTab(t); for (const d of document.querySelectorAll('#app details')) d.open = true; } catch (e) {} }
   let prof = ''; try { prof = heroTraitsHTML2772(); } catch (e) { prof = 'ERR ' + e; }
-  const j1 = JSON.stringify(s);
+  const j1 = J68();
   if (j0 !== j1) { const A = JSON.parse(j0), B = JSON.parse(j1); const d = []; const walk = (x, y, p) => { if (d.length > 8) return; if (JSON.stringify(x) === JSON.stringify(y)) return; if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); } else d.push(p + ': ' + JSON.stringify(x)?.slice(0, 80) + ' → ' + JSON.stringify(y)?.slice(0, 80)); }; walk(A, B, 's'); window.__diff27568 = d; }
   // Список разовых занятий («Хобби и общение» → «Разовое занятие»: прежний hobbyMenu everyday.js).
   try { (typeof clubBase19 === 'object' && clubBase19.hobbyMenu ? clubBase19.hobbyMenu : hobbyMenu)(); } catch (e) {} const hobbyText = $('#modal').open ? $('#modal').innerText : ''; close();

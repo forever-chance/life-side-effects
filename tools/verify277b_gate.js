@@ -164,7 +164,7 @@ async function helpers(pg) {
       __G().held = []; __room(2);
       return out;
     });
-    check(JSON.stringify(w.must) === '["child"]', 'окна: обязательное (18 лет ребёнку) — сразу, даже без места и в затишье', w);
+    check(w.must.filter(x => x === 'child').length === 1 /* 275.75: в тот же месяц может прийти и окно самой жизни (303) */, 'окна: обязательное (18 лет ребёнку) — сразу, даже без места и в затишье', w);
     check(w.ans0 === 0 && w.ansHeld && w.ans2 && w.ansSame, 'окна: ответ без места ждёт и приходит через 2 месяца даже без места, поля те же', w);
     check(w.imp0 === 0 && w.impSame && w.impBack, 'окна: важное без места — в отложенные целиком (те же поля) и возвращается, когда место есть', w);
     check(w.goneNoWin && w.goneNoHeld && w.goneLog === 0 && w.gone === 1, 'окна: важное, не нашедшее места 3 месяца, тихо пропадает (ни окна, ни записи)', w);
@@ -310,9 +310,10 @@ async function helpers(pg) {
       catalogState245().frequency = 'normal'; __room(2);
       const z = initiatives68(); z.offers = []; z.cooldowns = {}; z.lastOffer = -100;
       /* 275.75: партнёр, с которым брак возможен (ориентация, возраст, закон, 316) — иначе инициатива не приходит вовсе */
-      let P = null; for (let i = 0; i < 20; i++) { P = __friend(80, 'Партнер'); P.inner.trust = 80; P.inner.strain = 5; if (typeof initiativeWhy68 !== 'function' || !initiativeWhy68(P, 'marry')) break; P.alive = false; }
+      for (const x of s.people) if (x.alive && (x.married || x.role === 'Партнер')) { x.married = false; if (x.role === 'Партнер') x.alive = false; } /* 275.75: прежний брак героя (по ходу жизни) закрывает инициативу брака (316) */
+      let P = null; const pick = () => { for (let i = 0; i < 20; i++) { P = __friend(80, 'Партнер'); P.inner.trust = 80; P.inner.strain = 5; if (typeof initiativeWhy68 !== 'function' || !initiativeWhy68(P, 'marry')) break; P.alive = false; } }; /* 275.75: согласие 316 — бросок на месяц: партнёра выбираем в том же месяце, где инициатива */
       // Своя инициатива жизни в этот же месяц (одна за раз) или её место в бюджете — снимаем перед своей.
-      run(() => { z.offers = []; z.cooldowns = {}; z.lastOffer = -100; __room(2); s.clock.running = true; out.q3 = !!offerInitiative68(P, 'marry'); out.init = s.clock.running; }, 'normal');
+      run(() => { z.offers = []; z.cooldowns = {}; z.lastOffer = -100; __room(2); pick(); s.clock.running = true; out.q3 = !!offerInitiative68(P, 'marry'); out.init = s.clock.running; }, 'normal');
       z.offers = []; P.alive = false;
       __still(); return out;
     });
