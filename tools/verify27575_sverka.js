@@ -191,12 +191,12 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         for (const k of keys) delete f.markets[k];
         market41('rent', 'flat'); out.same = JSON.stringify(f.markets[Object.keys(f.markets)[0]]?.listings?.map(q => q.rent)) === a1;
         // c. Прогноз: языковая программа с проживанием — оплата в месяц отъезда.
-        const L = languageStays53(); const fee = Math.round(c().cost * .1);
-        L.trips.push({ id: 'ls-t75', status: 'ready', review: s.clock.ticks + 2, fee, months: 3, country: 'uk', created: s.clock.ticks });
+        const tasks75 = s.clock.tasks; s.clock.tasks = (tasks75 || []).filter(q => !(q.hours > 0)); /* 275.75 по проверке: дела с часами месяц отъезда отменяют */ const L = languageStays53(); const fee = Math.round(c().cost * .1);
+        L.trips.push({ id: 'ls-t75', status: 'ready', review: s.clock.ticks + 2, fee, months: 3, country: 'uk', created: s.clock.ticks, home: s.country, homeCity: residenceCity() /* 275.75 по проверке: прогноз — по правилам отъезда месяца */ });
         const fc = forecast27514(4);
         out.fc = fc.map(r => Math.round(r.out));
         const line2 = at27514(2, lines27514).out.find(l => l.id === 'lang75'), line1 = at27514(1, lines27514).out.find(l => l.id === 'lang75'), line3 = at27514(3, lines27514).out.find(l => l.id === 'lang75');
-        out.lang = { k1: !!line1, k2: line2 ? Math.round(line2.v) : 0, k3: !!line3, fee };
+        out.lang = { k1: !!line1, k2: line2 ? Math.round(line2.v) : 0, k3: !!line3, fee }; s.clock.tasks = tasks75;
         L.trips = L.trips.filter(x => x.id !== 'ls-t75');
         return out;
       });

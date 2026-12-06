@@ -129,7 +129,8 @@ function evict75(fn){
 function langDue75(){
  try{
   if(typeof languageStayActive53!=='function'||!s.languageStays53)return 0; /* без поездок — ничего; languageStayActive53 заводит состояние, отрисовка не пишет */
-  const t=languageStayActive53();if(!t||t.status!=='ready'||!Number.isFinite(t.review))return 0;
+  const t=languageStayActive53();if(!t||!['ready','visa'].includes(t.status)||!Number.isFinite(t.review))return 0;
+  if(typeof departs2738==='function'&&(!departs2738(t)||(typeof langBlocked2738==='function'&&langBlocked2738(t))))return 0; /* 275.75 по проверке: виза в месяц рассмотрения и отмена месяцем — как в месяце */
   const now=real75==null?s.clock.ticks:real75;
   if(s.clock.ticks!==Math.max(t.review,now+1))return 0;
   let v=fin75(t.fee);
@@ -256,7 +257,7 @@ if(B27575.petSeparationOptions183)petSeparationOptions183=function(partner,...re
   const name=String(o.label||'').replace(/^Договориться о доме · /,'');
   const pet=(s.pets||[]).find(p=>p.alive&&p.name===name);if(!pet)return o;
   const d=pet.sep27575?.p===partner.id?pet.sep27575.who:null;
-  return {...o,hint:d==='player'?T.petSepNote.mine:d?T.petSepNote.theirs(partner.name):'',fn:()=>sepMenu75(partner.id,pet.id,()=>breakup(partner.id))};
+  return {...o,hint:d==='player'?T.petSepNote.mine:d?T.petSepNote.theirs(partner.name):'',fn:()=>sepMenu75(partner.id,pet.id,()=>partner.married&&typeof marriageDialog==='function'?marriageDialog(partner.id):breakup(partner.id))};
  });
 };
 // Решение исполняется, когда пара разъехалась: «останется у вас» — ваш питомец, «заберёт» — уезжает с человеком.
@@ -265,7 +266,7 @@ function sepMonth75(){
   const d=pet?.sep27575;if(!d||!pet.alive)continue;
   const X=s.people.find(p=>p.id===d.p);
   if(!X||!X.alive){delete pet.sep27575;continue;}
-  if(X.role==='Партнер'){if(s.clock.ticks-d.t>2)delete pet.sep27575;continue;}
+  if(X.role==='Партнер'&&!(X.divorced&&!X.cohabit)){if(s.clock.ticks-d.t>2)delete pet.sep27575;continue;}
   const h=pet.household183||(pet.household183={});
   delete pet.sep27575;
   if(d.who==='player'){Object.assign(h,{owner:'player',keeper:'player',payer:'player'});delete h.with291;delete pet.split291;delete pet.fromPartner291;s.pending=(s.pending||[]).filter(q=>!(q?.type==='petSplit291'&&q.petId===pet.id));continue;}
@@ -319,7 +320,7 @@ const pr75=new Map();
 let win75=null;
 if(B27575.retParts315)retParts315=function(...args){const r=B27575.retParts315.apply(this,args);try{if(win75&&r&&Number.isFinite(r.p))pr75.set(win75,r.p);}catch(e){}return r;};
 if(B27575.win315)win315=function(q,...rest){const keep=win75;win75=q?q.t0+'|'+q.why:null;try{return B27575.win315.call(this,q,...rest);}finally{win75=keep;}};
-if(typeof put306==='function'&&B27575.fork315){
+if(B27575.fork315){ /* 275.75 по проверке: put306 (forks306.js) грузится позже — берётся в момент вызова */
  fork315=function(q,pick,alts,...rest){
   const base=put306,pr=pr75.get(q?.t0+'|'+q?.why);
   put306=function(kind,o,...r){if(kind==='career315'&&o&&o.pick&&Number.isFinite(pr))o={...o,pick:{...o.pick,pr:Math.round(pr*100)/100,k:q?.k||''}};else if(kind==='career315'&&o?.pick)o={...o,pick:{...o.pick,k:q?.k||''}};return base.call(this,kind,o,...r);};
@@ -439,7 +440,7 @@ let teachN75=0;
 if(B27575.teacherVacancy26)teacherVacancy26=function(v,...rest){
  if(!v||v.profession!=='teacher'||v.subject26||typeof teachingSubjects26==='undefined')return B27575.teacherVacancy26.call(this,v,...rest);
  const ids=Object.keys(teachingSubjects26);
- const subj=ids[Math.floor(h75('teach|'+String(v.id).replace(/-fte[\d.]+$/,'')+'|'+(teachN75++))*ids.length)%ids.length];
+ const subj=ids[Math.floor(h75('teach|'+String(v.id).replace(/-fte[\d.]+$/,''))*ids.length)%ids.length];
  v.subject26=subj;v.title=teachingSubjects26[subj].title;
  return v;
 };
@@ -488,7 +489,7 @@ if(B27575.heroFinish307)heroFinish307=function(st,pl,...rest){
  let lang=null,keep=null;
  try{
   if(pl&&(pl.kind==='lang'||pl.dest&&pl.dest!==s.country)){
-   lang=pl.kind==='lang'?campLang75(pl.dest||s.country,s.country):campLang75(pl.dest,s.country);
+   lang=pl.kind==='lang'?campLang75(pl.dest||s.country,s.country):(()=>{const L=c=>typeof country16!=='undefined'?country16[c]?.[0]:null,th=L(pl.dest);return th&&th!==L(s.country)?th:null;})();
    const native=(typeof country16!=='undefined'?country16[s.country]?.[0]:null);
    if(lang===native)lang=null;
   }
