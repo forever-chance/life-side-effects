@@ -101,7 +101,7 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27580-data.js'), j = order.indexOf('fixes27580.js'), k = order.indexOf('forks306.js');
-      check(BASE || d === order.indexOf('fixes27579.js') + 1 && j === d + 1 && k === j + 1, '0. fixes27580-data.js и fixes27580.js — после fixes27579.js, последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d === order.indexOf('fixes27579.js') + 1 && j === d + 1 && k > j && order.slice(j + 1, k).every(x => /^fixes275[89]\d/.test(x)) /* 275.81: следующие точечные — между ними */, '0. fixes27580-data.js и fixes27580.js — после fixes27579.js, последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27580.js') && off.includes('fixes27580-data.js') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
       check(BASE || /life-offline-(317\.(4[2-9]|[5-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.42 или новее)');
