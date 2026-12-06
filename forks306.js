@@ -280,7 +280,7 @@ function parentCost306(t){
  try{
   if(t.kind!=='fertility')return null;
   if(t.egg27562&&typeof eggQuote27562==='function')return eggQuote27562(t.dest27562||s.country)?.cost??null;
-  return t.method==='natural'?0:c().cost*.12;
+  return t.method==='natural'?0:c().cost*.12*(typeof costW2943==='function'?costW2943():1); // 294.3: как лечение
  }catch(e){return null;}
 }
 // Отказы от предложений руководителя (окно — подписью «Отклонить»; метка на предложении, ничего больше не меняется).

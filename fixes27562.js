@@ -109,7 +109,7 @@ function ownWhy27562(method){
   const c=consentWhy27562(p);if(c)return c;
  }
  if(fertilityBusy())return busyWhy27562();
- const cost=natural?0:c().cost*.12,have=expenseAvailable231();
+ const cost=natural?0:c().cost*.12*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,have=expenseAvailable231();
  if(have<cost)return 'Не хватает денег: нужно '+money(cost)+', на счёте '+money(Math.max(0,have));
  return '';
 }
@@ -280,7 +280,7 @@ paths27519=function(x=pair27519(),...rest){
    }
    if(o.id==='ivf'){
     if(old){const e=eggOption27562(her);o.hint=e.disabled?'своими клетками — после 50 лет нет':'с донорской яйцеклеткой · '+e.hint;}
-    else o.hint=money(c().cost*.12)+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
+    else o.hint=money(c().cost*.12*(typeof costW2943==='function'?costW2943():1))/* 294.3 */+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
    }
   }
  }catch(e){console.error(e);}

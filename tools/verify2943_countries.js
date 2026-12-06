@@ -137,6 +137,12 @@ function sandbox(with2943) {
       o.nu = { in: nu2943('in'), ru: nu2943('ru'), de: nu2943('de'), us: nu2943('us') };
       o.costIn = countries.in.cost / (countryBase294.in.cost * lv('in', 'p')); o.costBr = countries.br.cost / (countryBase294.br.cost * lv('br', 'p'));
       { const p = { id: 'n2943', country: 'in', age: 40 }, N = countries.in.cost * .65 / 12; o.wal = wallet308(p, 0, N * 1.2, N) > 0; }
+      // Мексика: жильё своей мерой (oh), не мерой зарплат.
+      o.mx = { h: idx294('mx', 'h') / lv('mx', 'h'), w: idx294('mx', 'w') / lv('mx', 'w') };
+      // Вещи по ценам — без корзины (nu): ремонт машины; ЭКО и усыновление — по зарплатам (om); банк — партнёр как в игре.
+      { const v = { kind: 'car', condition: 50 }; o.repair = vehicleRepairQuote56(v) / (countries.ru.cost / nu2943('ru')); }
+      o.adopt = adoptQuote27519().cost / (countries.ru.cost * .1); o.costW = costW2943('ru');
+      o.bank = partnerScale2759({ id: 'p2943', country: 'ru', city18: 'Екатеринбург' });
       // Аренда без объявления — в мере жилья (om), как объявления.
       { const h = s.housing, keep = JSON.stringify(h); try { activateHome(); moveHome('rent', residenceCity(), 'suburb'); __close(); delete s.housing.listing41; const v = homeCost(); o.rentNo = v / (countryBase294.ru.cost * lv('ru', 'p') * districts[s.housing.area].rent / 12 / (s.housing.occupant ? 2 : 1)); } catch (e) { o.rentNo = String(e); } finally { s.housing = JSON.parse(keep); } }
       // Финал 309: «на среднюю зарплату в Германии можно купить в N раз больше, чем в России» (2022 — уровень таблиц).
@@ -154,7 +160,13 @@ function sandbox(with2943) {
       for (let k = 0; k <= 6; k++) { s.year = y0 + k; o.ramp.push([idx294('ru', 'w') / lv('ru', 'w'), idx294('br', 'p') / lv('br', 'p')]); }
       s.year = y0 + 2;
       o.x0 = !!s.pension283?.x2943;
-      { const P = st283(), R = P.rec, keepR = JSON.stringify(R), keepX = P.x2943; try { for (const k of Object.keys(R)) delete R[k]; R.ru = { m: 300, p: 300, x: 240 }; P.x2943 = { ru: 240 }; s.year = y0; const a0 = pensionCalc283().contrib; s.year = y0 + 3; const a3 = pensionCalc283().contrib / (lv('ru', 'w') / lv('ru', 'w', y0)); o.pen = [a0, a3, fac2943('ru', 'om') * fac2943('ru', 'K')]; } catch (e) { o.pen = String(e); } finally { const nr = JSON.parse(keepR); for (const k of Object.keys(R)) delete R[k]; Object.assign(R, nr); P.x2943 = keepX; } }
+      // Снимок стажа ставится и без перехода b2943 (режим 'ls': жизнь восстановлена раньше файла) — только в год открытия.
+      { const P = st283(), keepX = P.x2943; delete P.x2943; s.year = y0 + 1; snapRec2943(); const late = !!P.x2943; s.year = y0; snapRec2943(); o.snap = [late, !!P.x2943]; P.x2943 = keepX; s.year = y0 + 2; }
+      // Цель «Запас» 314: нужная сумма идёт и за корзиной (nu) — в старом сохранении, пока поправка входит.
+      { s.year = y0 + 3; const g = { ctx: { what: 'm3', amt: 1000, cc: 'ru', ik: 'p', p0: idx294('ru', 'p') } }; o.goal = [need314(g).need / 1000, nu2943('ru')]; s.year = y0 + 2; }
+      // Доля 0,8 — на ступенчатом участке шкалы (nrrLow ≠ nrr): процент замещения — по непереведённой доле, пенсия та же.
+      // (Сравнение — с поправкой на обычный рост средней 294: lvl294 с годом.)
+      { const P = st283(), R = P.rec, keepR = JSON.stringify(R), keepX = P.x2943; o.pen = {}; try { for (const cc of ['ru', 'br', 'mx', 'us']) { for (const k of Object.keys(R)) delete R[k]; R[cc] = { m: 420, p: 420, x: 336 }; P.x2943 = { [cc]: 336 }; s.year = y0; const p0 = pensionCalc283().parts.find(x => x.cc === cc), a0 = (p0?.amount || 0) / fx283(cc, s.country); s.year = y0 + 3; const p3 = pensionCalc283().parts.find(x => x.cc === cc), a3 = (p3?.amount || 0) / fx283(cc, s.country); const T = table283(cc); o.pen[cc] = [a0, a3 / (lvl294(cc, 'w', y0 + 3) / lvl294(cc, 'w', y0)), fac2943(cc, 'om') * fac2943(cc, 'K'), T.nrrLow !== T.nrr, p3?.x]; } } catch (e) { o.pen = String(e); } finally { const nr = JSON.parse(keepR); for (const k of Object.keys(R)) delete R[k]; Object.assign(R, nr); P.x2943 = keepX; } }
       s.year = y0 + 2;
       o.text = pricesText294();
       s.year = y0;
@@ -165,6 +177,8 @@ function sandbox(with2943) {
     check(near(r.om, .82) && near(r.pi, 1.3) && near(r.piRu, 1), 'новая жизнь: зарплаты и жильё России ×0,82, цены Бразилии ×1,3, цены России без поправки', [r.om, r.pi, r.piRu]);
     check(near(r.K, .76) && near(r.bizK, 1) && near(r.vac, .82), 'средняя зарплата России ещё ×0,76; своё дело её не видит; вакансии — ×0,82', [r.K, r.bizK, r.vac]);
     check(near(r.nu?.in, .63, .002) && near(r.nu?.ru, .94, .002) && r.nu?.de === 1 && r.nu?.us === 1 && near(r.costIn, .63) && near(r.costBr, 1.3 * .70) && r.wal, 'корзина в мере страны: стоимость жизни Индии ×0,63, Бразилии ×1,3·0,70, Германия и США — как было; средний взрослый в Индии копит', [r.nu, r.costIn, r.costBr]);
+    check(near(r.mx?.h, .27) && near(r.mx?.w, .86), 'Мексика: жильё своей мерой ×0,27, зарплаты ×0,86', r.mx);
+    check(near(r.repair, .013, 1e-6) && near(r.adopt, r.costW, 1e-6) && near(r.costW, .82 / .94, .002) && r.bank === 1, 'ремонт машины — по ценам (без корзины), усыновление — по зарплатам (×' + (r.costW || 0).toFixed(2) + '), банк считает партнёру то же, что игра', [r.repair, r.adopt, r.costW, r.bank]);
     check(near(r.rentNo, .82, .01), 'аренда без объявления — в мере жилья (×0,82, как объявления), а не корзины', r.rentNo);
     check(r.buy >= 1.7 && r.buy <= 2.0 && r.buyIn >= 2.3 && r.buyUs >= 1, 'финал 309: в Германии на среднюю зарплату можно купить в ×' + (r.buy || 0).toFixed(2) + ' раза больше, чем в России, в Индии — ×' + (r.buyIn || 0).toFixed(2) + ', США не ниже Германии', [r.buy, r.buyIn, r.buyUs]);
     check(near(r.noField.om, 1) && near(r.noField.K, 1), 'сохранение без b2943 (до открытия) — без поправок', r.noField);
@@ -172,7 +186,9 @@ function sandbox(with2943) {
     const ramp = r.ramp || [], st5 = Math.pow(.82, 1 / 5);
     check(ramp.length === 7 && near(ramp[0][0], 1) && near(ramp[1][0], st5) && near(ramp[3][0], Math.pow(.82, 3 / 5)) && near(ramp[5][0], .82) && near(ramp[6][0], .82) && near(ramp[5][1], 1.3) && near(ramp[1][1], Math.pow(1.3, .2)),
       'старое сохранение: поправка входит ступенями в январь, целиком — через 5 лет', ramp);
-    check(r.x0 !== undefined && Array.isArray(r.pen) && r.pen[2] < .99 && Math.abs(r.pen[1] / r.pen[0] - 1) < .05, 'старое сохранение: стаж до открытия — в прежней мере (пенсия за него та же при средней ниже на ' + (Array.isArray(r.pen) ? Math.round((1 - r.pen[2]) * 100) : '?') + '%)', r.pen);
+    check(Array.isArray(r.snap) && r.snap[0] === false && r.snap[1] === true, 'старое сохранение: снимок стажа ставится и без перехода b2943, только в год открытия', r.snap);
+    check(Array.isArray(r.goal) && r.goal[1] < .99 && near(r.goal[0], r.goal[1], .002), 'старое сохранение: цель «Запас» идёт и за корзиной (×' + (r.goal?.[1] || 0).toFixed(3) + ')', r.goal);
+    { const pv = r.pen && typeof r.pen === 'object' ? Object.values(r.pen) : []; check(r.x0 !== undefined && pv.length === 4 && pv.every(v => Array.isArray(v) && v[0] > 0 && Math.abs(v[2] - 1) > .01 && Math.abs(v[1] / v[0] - 1) < .01) && pv.some(v => v[3]), 'старое сохранение: стаж до открытия — в прежней мере, процент замещения — по прежней доле (пенсия за него та же у ru, br, mx, us при средней ×' + pv.map(v => v[2].toFixed(2)).join(', ×') + ')', r.pen); }
     check(/До января \d{4} года каждый январь сверх обычного роста цен и зарплат: зарплаты на новых местах и аренда — примерно −4%, повседневные расходы — −1%, доходы близких — −9%/.test(r.text || ''), '«Цены и зарплаты»: что меняется каждый январь и до какого года', r.text);
     check(!errors.length, 'без ошибок на странице', errors);
     await pg.context().close();
