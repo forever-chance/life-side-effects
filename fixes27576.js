@@ -256,7 +256,7 @@ function leaseExitMenu27576(back){
  }else{
   for(const p of list){
    const l=fill76(T76.lsToParents,{N:p.name});
-   opts.push({label:l,hint:fill76(T76.lsParents,{N:role76(p),M:money(moveQ76(parentHome76(p).area).moving)}),fn:()=>giveNotice27576('parents',p.id)});main.push(l);
+   opts.push({label:l,hint:fill76(T76.lsParentsHint,{R:role76(p).replace(/ — .*$/,''),M:money(moveQ76(parentHome76(p).area).moving)}),fn:()=>giveNotice27576('parents',p.id)});main.push(l);
   }
   if(!list.length&&(typeof parents17==='function'?parents17():[]).some(p=>p.country===s.country))
    opts.push({label:fill76(T76.lsToParents,{N:'родители'}),disabled:true,why:T76.lsParentsWhy,fn:()=>{}});
@@ -318,7 +318,7 @@ function taskWho27576(t){
 function cancelRows27576(t){
  const rows=[],T=s.clock.ticks,planned=t.state==='planned'||t.state==='paused'&&!(t.progress>0)&&t.startedAtTick==null;
  const cal=!(t.hours>0);
- rows.push({label:T76.freed,value:cal?T76.freedCal:fill76(T76.freedV,{H:hTxt76(t.hours)})});
+ rows.push({label:T76.freed,value:t.state==='paused'?T76.freedPaused:cal?T76.freedCal:fill76(T76.freedV,{H:hTxt76(t.hours)})});
  const info=typeof prepayInfo27573==='function'?prepayInfo27573(t):null;
  let back='';
  if(info){
@@ -588,7 +588,7 @@ function commitItem27576(key){
  const opts=[];
  if(it.exit)opts.push({label:it.exit.label,disabled:!!it.exit.why,why:it.exit.why||'',fn:it.exit.fn});
  opts.push({label:T76.back,fn:commitMenu27576});
- if(typeof nextCard273!=='undefined')nextCard273={kind:'commit27576',area:T76.title,title:it.label,h2:'sub',build:()=>({rows,main:it.exit?[it.exit.label]:[T76.back],foot:[T76.back]})};
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'commit27576',area:T76.title,title:it.label,h2:'hide',build:()=>({rows,main:it.exit?[it.exit.label]:[T76.back],foot:[T76.back]})};
  try{show(T76.title,'',opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 
