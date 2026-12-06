@@ -375,7 +375,9 @@ async function page(browser, { seed = 27561, country = 'de', age = '18', gender 
         // Полгода без проверок — просьба возвращается.
         cat.care291.check = s.clock.ticks + 100;
         const logs = [];
-        for (let m = 0; m < 6; m++) __month(1, () => { for (const e of s.log.slice(0, 4)) if (/^Снова просит · /.test(e.title)) logs.push(e.title + ' — ' + e.text); });
+        /* 275.75: случайное происшествие («питомец потерялся», incidents56) уводило Мурку из дома — не про уговор */
+        const inc0 = createIncident56; createIncident56 = function () { return null; };
+        try { for (let m = 0; m < 6; m++) __month(1, () => { for (const e of s.log.slice(0, 4)) if (/^Снова просит · /.test(e.title)) logs.push(e.title + ' — ' + e.text); }); } finally { createIncident56 = inc0; }
         out.back = { q: q.status, redo: cat.care291.redo27561?.done, kinds: childKinds55(k).includes('pet'), log: [...new Set(logs)], cls: recordClass277('Снова просит · ' + k.name, 'Дети', false, [], { kind: 'child55', id: q.id }) };
         // Уход на взрослых («parent»): просьба пришла — тот же первый ответ, уход снова на ребёнке.
         const kp = __kid(12, 'm'), cp = __pet('cat', kp.id); cp.household183.owner = kp.id;

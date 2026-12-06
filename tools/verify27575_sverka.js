@@ -216,9 +216,11 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         let M = s.people.find(p => p.alive && p.role === 'Мать');
         if (!M) M = __person('Мать', 70, 82, 'f');
         M.age = 88; M.health = 25; M.country = s.country; M.city18 = residenceCity(); M.inner.trust = 70;
-        const a = updateAging58(M); out.need = a.need;
+        let a = updateAging58(M);
+        for (let h = 25; h <= 90 && !(a.need > 0 && a.need <= 8); h += 5) { M.health = h; if (M.bio27) M.bio27.health = h; a = updateAging58(M); } /* помощник берёт не больше 8 ч/нед. */
+        out.need = a.need;
         const sis = __person('Сестра', 70, 52, 'f'); sis.inner.trust = 46; sis.inner.strain = 90;
-        sis.bio27 = sis.bio27 || {}; sis.bio27.parents = [M.id];
+        sis.bio27 = sis.bio27 || {}; sis.bio27.parents = [M.id]; sis.bio27.health = 80; delete sis.aging58;
         out.helper = elderHelpers58(M).some(q => q.id === sis.id);
         // a. В поездке «Помогать самой» — серая с причиной.
         const tb = travelActive52; travelActive52 = () => ({ status: 'away' });
@@ -403,7 +405,7 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
         st.loans.push({ id: 'l75a', pid: Lp.id, amount: 100, cc: s.country, t: t - 30, due: t - 5, status: 'open' }, { id: 'l75b', pid: Lp.id, amount: 100, cc: s.country, t: t - 30, due: t - 12, status: 'open' });
         const ids = loans2772().map(l => l.id); out.loans = ids;
         const z = life61(); const n1 = { id: 'n75', type: 'bills', status: 'offered', created: t - 7, expires: null, title: 'x' }; z.notices.push(n1);
-        out.billsLive = liveNotice61(n1);
+        sv27575.notices(); out.billsLive = liveNotice61(n1); out.billsNext = z.nextBills - t; out.billsAgain = typeof checkBills61 === 'function' ? checkBills61() : 'нет';
         const prog = programs16.find(p => { const u = uni16(p); return u && u.country === s.country; });
         const x = path16(); x.applications.push({ id: 'ap75', program: prog.id, status: 'accepted', expires: t - 20 }, { id: 'ap76', program: prog.id, status: 'accepted', expires: t - 2 });
         out.acc = [decisionActive24({ kind: 'study', id: 'ap75' }), decisionActive24({ kind: 'study', id: 'ap76' })];
@@ -419,7 +421,7 @@ async function page(browser, { country = 'es', seed = 27575, age = '18', gender 
       check(r.label === 'Знакомая', '8. «Знакомая» у женщины', r.label);
       check(r.widow, '8. вдова — в тот же год, не месяцем позже', r);
       check(JSON.stringify(r.loans) === JSON.stringify(['l75b']), '8. долг щедрому родственнику — напоминание раз в год, а не каждый месяц', r.loans);
-      check(r.billsLive === false, '8. «Можно начать закрывать старые счета» — не дольше полугода', r);
+      check(r.billsLive === false && r.billsNext >= 24 && r.billsAgain == null, '8. «Можно начать закрывать старые счета» — не дольше полугода, снова — не раньше чем через два года', r);
       check(JSON.stringify(r.acc) === '[false,true]', '8. принятая учёба без начала — не дольше года', r.acc);
       check(r.again == null, '8. «… предлагает встречаться» после отказа — не раньше чем через 36 мес.', r.again);
       check(errors.length === 0, '8. без ошибок', errors.slice(0, 3));

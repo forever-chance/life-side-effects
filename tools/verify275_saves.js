@@ -783,7 +783,8 @@ async function sourceFile(browser) {
     check(o.id && o.dead && o.link && (!with274 || h.open && !h.again), 'основная запись продолженной жизни повреждена → из «Персонажей» открыта завершённая жизнь со ссылкой' + (with274 ? ', на финале «Открыть продолжение →»' : ''), JSON.stringify({ ...o, ...h }));
     if (!BASE) check(mm.title === 'Открыта резервная копия' && /ничего не потерялось/.test(mm.text), 'об открытой копии сказано, что она совпадает с последним сохранением', mm.title + ' · ' + mm.text.slice(0, 200));
     // То же при запуске: продолженная жизнь активна, основная повреждена, перезагрузка.
-    await E.pg.evaluate(id => { if ($('#modal').open) closeModal(); __flush(); localStorage.setItem(__key(id), 'deflate-v1:AAAA'); }, a.id);
+    /* 275.75: перед перезагрузкой — дождаться базы 304 (активная жизнь и испорченная запись), иначе под нагрузкой открывалась прежняя активная — продолжение */
+    await E.pg.evaluate(async id => { if ($('#modal').open) closeModal(); __flush(); localStorage.setItem(__key(id), 'deflate-v1:AAAA'); if (typeof store304 !== 'undefined' && store304.idle) await store304.idle(); }, a.id);
     await reload(E); await E.pg.waitForTimeout(500);
     const r = await E.pg.evaluate(id => ({ id: s?.saveId === id, dead: !!s?.dead, link: !!s?.continued274, title: $('#modal').open ? document.querySelector('#modal h2')?.textContent || '' : '' }), a.id);
     h = await html();

@@ -109,15 +109,19 @@ if(B27575.at27514)at27514=function(k,fn,...rest){
 function evict75(fn){
  const h=s?.housing;let a=null;
  try{
-  if(h&&h.mode==='rent'&&typeof housingState42==='function'&&typeof ensureLease40==='function'){
+  /* первый месяц прогноза (и monthlyBudget) — как месяц: выселение пишет housingMonth42 уже после денег месяца */
+  if(h&&real75!=null&&s.clock.ticks>real75+1&&h.mode==='rent'&&typeof housingState42==='function'&&typeof ensureLease40==='function'){
    const id=s.housing.lease40||null,f=s.housing42?.leases||null;
    if(f)for(const x of Object.values(f))if(x&&x.status==='notice'&&Number.isFinite(x.deadline)&&s.clock.ticks>x.deadline&&(id==null||x.lease===id)){a=x;break;}
   }
  }catch(e){a=null;}
  if(!a)return fn();
- const keep={mode:h.mode,room40:h.room40,occupant:h.occupant,propertyId:h.propertyId,deposit:h.deposit};
+ /* по проверке: на время подмены ensureHome молчит (иначе он убирал объявление аренды «не по режиму» навсегда), а поля
+    жилья возвращаются целиком — как были, с теми же объектами */
+ const keep={...h},eh=typeof ensureHome==='function'?ensureHome:null;
  Object.assign(h,{mode:'unstable42',room40:false,occupant:null,propertyId:null,deposit:0});
- try{return fn();}finally{Object.assign(h,keep);}
+ if(eh)ensureHome=function(){};
+ try{return fn();}finally{if(eh)ensureHome=eh;for(const k of Object.keys(h))if(!(k in keep))delete h[k];Object.assign(h,keep);}
 }
 // Языковая программа с проживанием: программа и уход за питомцами списываются в месяц отъезда.
 function langDue75(){
@@ -130,6 +134,37 @@ function langDue75(){
   if(typeof departs2738==='function'&&typeof langPets2738==='function'&&typeof langPlanNow2738==='function'&&departs2738(t)&&langPets2738().length&&!(typeof langBlocked2738==='function'&&langBlocked2738(t)))v+=fin75(langPlanNow2738(t)?.fee);
   return v;
  }catch(e){return 0;}
+}
+// Прогноз денег родителя, у которого живёте (fcPar27563): наследство, от которого вы не успели отказаться, в месяц после
+// срока отходит другим наследникам (estatesMonth58 → respondEstate58(…, false)) — родителю приходит его доля до расходов
+// месяца. Раньше прогноз её не видел: родитель «вдруг» платил за больше, и факт расходился с прогнозом.
+function estDue75(p,t){
+ let v=0;
+ try{
+  const R=real75==null?s.clock.ticks:real75;
+  for(const q of estates58().cases||[]){
+   if(!q||q.status!=='ready'||!Number.isFinite(q.expires)||!(q.cash>0))continue;
+   if(!q.heirs?.some(h=>h.person==='player'&&h.status==='pending'))continue;
+   if(t!==Math.max(R+1,q.expires+1))continue;
+   const rec=q.heirs.filter(h=>h.person!=='player'&&(h.person==='community'||estateAlive58(h.person))),sum=rec.reduce((n,h)=>n+h.share,0);
+   const me=rec.find(h=>h.person===p.id);if(!me||!(sum>0))continue;
+   v+=q.cash*me.share/sum*(typeof fxRate86==='function'?fxRate86(q.country,p.country)||1:1);
+  }
+ }catch(e){return 0;}
+ return v;
+}
+{
+ const inner=household27514;
+ household27514=function(...args){
+  try{
+   const st=typeof fcPar27563!=='undefined'?fcPar27563:null,t=s?.clock?.ticks;
+   if(st&&Object.prototype.hasOwnProperty.call(st.cash,t)){
+    st.e75=st.e75||{};
+    if(!st.e75[t]){st.e75[t]=1;const v=estDue75(st.p,t);if(v>0)st.cash[t]+=v;}
+   }
+  }catch(e){console.error(e);}
+  return inner.apply(this,args);
+ };
 }
 if(B27575.lines27514)lines27514=function(...args){
  const L=B27575.lines27514.apply(this,args);
@@ -381,7 +416,7 @@ function dedupe27575(){
 sv27575.dedupe=dedupe27575;
 try{
  /* на месте файла в списке (перед bootstrap61.js): прежним путём ('ls') этот код идёт в конце файла — тот же порядок */
- if(typeof open27569!=='undefined'&&Array.isArray(open27569)){const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');open27569.splice(i<0?open27569.length:i,0,['fixes27575.js',()=>{dedupe27575();bridgeAll75();}]);}
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');open27569.splice(i<0?open27569.length:i,0,['fixes27575.js',()=>{dedupe27575();}]);}
 }catch(e){console.error(e);}
 if(B27575.rememberVisual49)rememberVisual49=function(p,asset,...rest){
  try{
@@ -485,7 +520,7 @@ if(B27575.decisionItems24)decisionItems24=function(...args){
  return list;
 };
 // «Вечные» пункты (длинные жизни): принятая учёба или работа, до которых не дошли за год, и «Книга закончена» через
-// два года — не висят; «Можно начать закрывать старые счета» — полгода (потом снова, с новой суммой).
+// два года — не висят; «Можно начать закрывать старые счета» — полгода, снова — не раньше чем через два года (с новой суммой).
 if(B27575.decisionActive24)decisionActive24=function(ref,...rest){
  const r=B27575.decisionActive24.call(this,ref,...rest);
  if(!r||!s||!s.clock)return r;
@@ -506,7 +541,7 @@ if(B27575.liveNotice61)liveNotice61=function(q,...rest){
  if(!B27575.liveNotice61.call(this,q,...rest))return false;
  try{
   const C=C75(),t=s.clock.ticks,age=t-(q.created??t);
-  if(q.type==='bills'&&age>=(C.billsMonths||6))return false;
+  /* bills: пункт снимает notices75 в месяце (с паузой billsAgain), иначе checkBills61 тут же заводил новый — запись каждые полгода */
   if(q.type==='bookReady'&&age>=(C.bookMonths||24))return false;
  }catch(e){}
  return true;
@@ -515,9 +550,10 @@ function notices75(){
  try{
   const z=typeof life61==='function'?life61():null;if(!z)return;
   const C=C75(),t=s.clock.ticks;
-  for(const q of z.notices||[])if(q&&q.type==='bills'&&q.status==='offered'&&t-(q.created??t)>=(C.billsMonths||6)){q.status='lapsed27575';z.nextBills=Math.max(z.nextBills||0,t+(C.billsMonths||6));}
+  for(const q of z.notices||[])if(q&&q.type==='bills'&&q.status==='offered'&&t-(q.created??t)>=(C.billsMonths||6)){q.status='lapsed27575';z.nextBills=Math.max(z.nextBills||0,t+(C.billsAgain||24));}
  }catch(e){console.error(e);}
 }
+sv27575.notices=notices75;
 // Долг щедрому родственнику: напоминание в месяц срока и раз в год, а не каждый месяц десятилетиями.
 if(B27575.loans2772)loans2772=function(...args){
  const L=B27575.loans2772.apply(this,args);
@@ -758,6 +794,14 @@ if(B27575.relationshipProgress63)relationshipProgress63=function(p,...rest){
  return view;
 };
 
+// Перенос свиданий при открытии — после всех починок открытия (и миграции кошельков 308), как в режиме 'ls', где он идёт в
+// конце этого файла: тот же порядок полей у людей при открытии через базу и через прежнее хранилище (verify304 1б).
+if(B27575.loadCharacter)loadCharacter=function(...args){
+ const before=typeof s!=='undefined'?s:null;
+ const out=B27575.loadCharacter.apply(this,args);
+ try{if(typeof s!=='undefined'&&s&&s!==before&&!s.dead){const n=JSON.stringify((s.people||[]).map(p=>p.relationshipBridge63||0));bridgeAll75();if(JSON.stringify((s.people||[]).map(p=>p.relationshipBridge63||0))!==n)save();}}catch(e){console.error(e);}
+ return out;
+};
 // ---------- Импорт своей копии после обновления ----------
 // Та же жизнь на том же месяце, с тем же числом записей, людей и деньгами — «уже есть», даже если открытие новой
 // сборкой дописало служебные поля.
@@ -843,7 +887,8 @@ function livesWith75(p){
  const h=s.housing||{};
  if(['parents','host'].includes(h.mode)&&h.occupant===p.id)return true;
  if(p.role==='Партнер'&&(p.cohabit||p.married&&p.country===s.country&&(!p.city18||p.city18===residenceCity())))return true;
- try{if(typeof homeWith303==='function'&&homeWith303(p))return true;}catch(e){}
+ /* homeWith303/300 считают «с вами» любого человека в городе, пока вы у родителей, — спрашиваем только о родителях */
+ try{const par=typeof parents17==='function'?parents17():[];if((['Мать','Отец'].includes(p.role)||par.includes(p))&&typeof homeWith303==='function'&&homeWith303(p))return true;}catch(e){}
  return false;
 }
 function ownPets75(p){

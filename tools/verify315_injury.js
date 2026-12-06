@@ -10,6 +10,7 @@
 // 13. Старое сохранение, продолжение 274. 14. Прогон жизней танцора до 60.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 275.75
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1';
@@ -25,8 +26,9 @@ const note = t => console.log('note ' + t);
 
 async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '18', viewport = { width: 1280, height: 900 } } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  /* 275.75: общая заготовка детерминизма — под параллельным прогоном зерно жизни уходило от счётчика Date.now, и раздел 15 мигал */
+  await det.install(ctx);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -45,8 +47,9 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', '');
-    Math.random = seeded269(seed);
+    if (window.__detBirth) window.__detBirth(); Math.random = seeded269(seed);
     start();
+    if (window.__detAfter) window.__detAfter();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
@@ -359,7 +362,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       // Закрытая группа: после «Сцена позади» танцевальные вакансии — серые; поиск — не по своей профессии.
       __hire('dancer', 72, 30); s.illness = null;
       const keep = { ...injury315Cfg.ret }; injury315Cfg.ret.min = .001; injury315Cfg.ret.max = .001;
-      try { const q = __injure(3); __open({ ...q[0], t: s.clock.ticks }); __click(/^Вернуться после восстановления$/); __close(); } finally { Object.assign(injury315Cfg.ret, keep); }
+      try { const q = __injure(3); out.qn = q?.length || 0; /* 275.75: без окна «Карьера под вопросом» __open молча ничего не делал */ if (out.qn) { __open({ ...q[0], t: s.clock.ticks }); out.back = __click(/^Вернуться после восстановления$/); } __close(); } finally { Object.assign(injury315Cfg.ret, keep); }
       path16().search = false;
       for (let i = 0; i < 8 && s.job; i++) __month(true);
       const x = path16(), v0 = (x.vacancies || [])[0] || { country: s.country, city: residenceCity(), salary: 1000, fraction28: 1 };
@@ -391,6 +394,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       __close();
       return out;
     });
+    ck(() => r15.qn > 0 && r15.back, '15. тяжёлая травма — окно «Карьера под вопросом», выбран «Вернуться после восстановления»', { qn: r15.qn, back: r15.back });
     ck(() => r15.closedWhy.includes('Тело больше не выдерживает этой нагрузки') && !r15.otherWhy.includes('Тело больше не выдерживает этой нагрузки'), '15. после «Сцена позади» танцор не нанимается снова (причина у вакансии), другие — как были', r15);
     ck(() => r15.search.on && r15.search.field === 'education', '15. поиск после конца карьеры — педагогика, не своё направление', r15.search);
     ck(() => r15.ladder[0] === 'Старший педагог по танцу' && r15.ladder[2] === 'Руководитель танцевальной студии' && r15.ladder0 !== r15.ladder[0], '15. лестница «Педагог по танцу» — своя (не «Старший репетитор»)', r15.ladder);

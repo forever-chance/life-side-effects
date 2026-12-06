@@ -127,6 +127,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         // перед концом срока — прогноз на следующий месяц
         let guard = 0;
         while (s.job && s.job.trainee305 && s.clock.ticks < s.job.trainee305.until - 1 && guard++ < 80) __month();
+        /* 275.75: больничный 284 (в nl — 70% зарплаты) в месяц перехода — не про ординатуру: болезнь снимаем */ s.illness = null; if (s.health284) s.health284.sick = null;
         out.pre = { t: s.clock.ticks, until: s.job?.trainee305?.until, sal: s.job?.salary };
         out.fc = at27514(1, () => s.job.salary);
         out.budget = (() => { try { if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0; return monthlyBudget().income; } catch (e) { return null; } })();

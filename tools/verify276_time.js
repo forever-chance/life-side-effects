@@ -333,6 +333,7 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
     const r = await ev(pg, () => {
       T.seed(9);
       const out = {};
+      if (typeof sv27575Cfg !== 'undefined') sv27575Cfg.rampSoft = null; /* 275.75: дело в минусе от раскачки — без мягкого первого года по стране */
       T.force(() => startEnterprise152('services', 'Мастерская', 'hair')); T.clean();
       const b = s.enterprise152; b.cash = 2e4;
       /* 277.2 (по слиянию): без события дела в первые месяцы. Случайное событие (enterpriseEvent153, шанс 0,2 —

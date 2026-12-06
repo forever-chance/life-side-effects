@@ -120,7 +120,7 @@ async function helpers(pg) {
       const res = [], d0 = s.clock.ticks;
       for (let i = 0; i < 24; i++) {
         s.clock.ticks = d0 + i;
-        const card = cards[i % cards.length], h = s.log[0];
+        const card = cards[(i + Math.floor(i / 6)) % cards.length], h = s.log[0]; /* 275.75: одна и та же зарисовка — не больше трёх раз за жизнь (sketchLife): карточки по кругу со сдвигом */
         smallMoment59(p.id, card, 'news', true);
         const wrote = s.log[0] !== h;
         // вторая зарисовка в тот же месяц — нет
@@ -248,7 +248,7 @@ async function helpers(pg) {
     check(R.adult.ev.length && R.adult.ev.reduce((a, b) => a + b, 0) / R.adult.ev.length <= 12 && R.adult.over12 / R.adult.years <= .1, 'стенд: записей событий в среднем ≤ 12, в 90% лет ≤ 12', R.text.split('\n')[1]);
     check(!hardOver, 'стенд: обычных, важных и ответов (кроме итогов ваших действий) — не больше 12 ни в одном году', hardOver + ' из ' + years);
     check(!skOver, 'стенд: зарисовок — не больше 8 ни в одном году', R.text.split('\n')[2]);
-    check(R.over6 === 0, 'стенд: ни один заголовок не чаще 6 раз за десятилетие (кроме сводок)', R.text.split('\n')[6]);
+    check(R.over6 === 0, 'стенд: ни один заголовок не чаще 6 раз за десятилетие (кроме сводок)', R.text.split('\n').find(l => /^Заголовок чаще 6/.test(l)) /* 275.75: строка про заголовки, а не седьмая по счёту */);
     check(!L.some(r => r.fatal || (r.errors || []).length), 'стенд: без ошибок страницы', L.flatMap(r => r.errors || []).slice(0, 3));
     const sums = L.flatMap(r => (r.summaries || []).map((e, i, a) => ({ t: e.text, same: i > 0 && a[i - 1].text === e.text })));
     /* 275.67: строка налога 266 («Налог N% с дохода (…): сумма.») дописывается к итогам с суммой намеренно — её проверяют verify.js, 27512, 27515 */

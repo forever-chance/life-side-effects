@@ -274,11 +274,12 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
           if (s.director277?.g) s.director277.g.held = [];
           const mineNow = () => s.log.slice(0, s.log.length - m0).filter(e => e.tag === 'Родители').map(e => e.title);
           let title = '';
+          const pre75 = mineNow(); /* 275.75: окно, которое шлюз отложил, игра в месяце не открывала — «до показа» считаем до resolvePending */
           if (qs.length) { s.pending = [qs[0]]; resolvePending(); title = $('#modal').open ? $('#modal h2')?.textContent || '' : ''; }
           const recs = mineNow();
           __close();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } __close(); }
-          return { kinds: qs.map(q => q.kind), title, beforeShow: atOpen || mineNow(), recs };
+          return { kinds: qs.map(q => q.kind), title, beforeShow: atOpen || pre75, recs };
         };
         // «Решение» — сцена до съезда (готовы и можете).
         const y = __adult({ cc: 'nl', age: 28, gender: 'm', job: true, cash: 1e6 });
