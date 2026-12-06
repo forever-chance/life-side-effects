@@ -416,7 +416,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
   }
   // 2.2a Перевезти машину туда, где она дороже, и продать — без выгоды (рецензия 275.9: Alphard Япония → Египет давал
   // +150 тыс. евро, почти 8 лет зарплаты в Египте). В страну подешевле — по местному рынку.
-  for (const [from, model, to, city] of [['jp', 'Toyota Alphard', 'eg', 'Каир'], ['us', 'Ford Mustang', 'eg', 'Каир'], ['in', 'Maruti Suzuki Swift', 'eg', 'Каир'], ['de', 'Volkswagen Golf', 'tr', 'Стамбул']]) {
+  for (const [from, model, to, city] of [['jp', 'Toyota Alphard', 'eg', 'Каир'], ['us', 'Ford Mustang', 'eg', 'Каир'], ['in', 'Maruti Suzuki Swift', 'eg', 'Каир'], ['de', 'Volkswagen Golf', 'tr', 'Стамбул'], ['de', 'Volkswagen Golf', 'pl', 'Варшава']]) {/* 273.7: Турция — ввоз с высокой пошлиной (fixes2737-data.js), Польша — по правилам ЕС */
     const { pg, ctx, errors } = await page(browser, { country: from, seed: 7 });
     const r = await ev(pg, ([model, to, city]) => {
       s.age = 30; transportState56().licenses.push(s.country); s.cash = 1e12;
