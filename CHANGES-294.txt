@@ -88,7 +88,7 @@ verify2943_countries.js).
 не видит.
 
 index.html: fixes2943-data.js, fixes2943.js, inflation294.js, finale309.js — ?v=294.3; offline-assets.json — два файла;
-кэш life-offline-317.31 (после слияния 275.76, 273.10, 258.1 и 275.76.1); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
+кэш life-offline-317.34 (после слияния 275.76, 273.10, 258.1, 275.76.1 и 273.7; fixes2943.js — перед fixes2737-data.js, тот последним перед forks306); CLAUDE.md — абзац «Уровни стран с 294.3» в «Инфляция с 294»;
 tools/business_bench.js — NO2943=1; стенд tools/countries2943_lives.js.
 
 Жизни до 70 (tools/countries2943_lives.js, те же зёрна, прежние / новые уровни; деньги — в годах корзины своей страны,
