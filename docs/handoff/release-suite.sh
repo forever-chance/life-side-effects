@@ -113,6 +113,8 @@ run verify27574_saves.off env INF=off STORE=off node tools/verify27574_saves.js
 run verify27310_windows.inf node tools/verify27310_windows.js
 # 275.76: обязательства, подтверждение отмены, выезд из аренды с уведомлением, отмена учёбы — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27576_commit.inf node tools/verify27576_commit.js
+# 275.77: командировки, кто платит в поездке, дома без вас, уход и дети на время поездки и языковой программы — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27577_trips.inf node tools/verify27577_trips.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
