@@ -67,7 +67,7 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
       const { pg, ctx, errors } = await page(browser, { country: 'nl' });
       const r = await ev(pg, () => {
         if (typeof wallet308 !== 'function') return { none: 1 };
-        const out = { missing: [], bad: [], sim: {}, rand: 0, more: [], old: {} };
+        const out = { missing: [], bad: [], sim: {}, rand: 0, more: [], old: {}, T: typeof inflation2943 !== 'undefined' ? Object.fromEntries(Object.entries(inflation2943.rows).map(([k, v]) => [k, v.T])) : {} };
         for (const cc of Object.keys(countries)) {
           const x = wallets308Country[cc];
           if (!x) { out.missing.push(cc); continue; }
@@ -78,14 +78,15 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         const T = s.clock.ticks;
         try {
           for (const cc of Object.keys(countries)) {
-            const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12;
+            // 294.3: нужды людей — в мере страны (wallet308 × nu2943: Индия ×0,43); «доход = нуждам» и прежняя формула — в той же мере.
+            const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12, nu = typeof nu2943 === 'function' ? nu2943(cc) : 1;
             const run = (I, f) => { let c = 0, max = 0; for (let k = 0; k < 45 * 12; k++) { s.clock.ticks = T + k; c = f(c, I); max = Math.max(max, c); } return { end: c / M, max: max / M }; };
             const neu = (c, I) => wallet308(p, c, I, N);
-            out.sim[cc] = { mid: run(C.wage * .8 / 12, neu), poor: run(N * .98, neu), rich: run(C.wage * 2 / 12, neu) };
-            out.old[cc] = run(C.wage * .8 / 12, (c, I) => Math.max(0, c + I - N)).end;
+            out.sim[cc] = { mid: run(C.wage * .8 / 12, neu), poor: run(N * nu * .98, neu), rich: run(C.wage * 2 / 12, neu) };
+            out.old[cc] = run(C.wage * .8 / 12, (c, I) => Math.max(0, c + I - N * nu)).end;
             // Остаток не меньше того, что спишут сразу после (дети, доля партнёра), если прежняя формула это давала.
             for (const [cash, I, need, more] of [[0, N * 2, N, N * .5], [M * 30, N * 3, N, N], [M * 2, N * 1.2, N, N * .1], [0, N * .5, N, 0]]) {
-              const base = Math.max(0, cash + I - need), v = wallet308(p, cash, I, need, more);
+              const base = Math.max(0, cash + I - need * nu), v = wallet308(p, cash, I, need, more);
               if (!(v <= base + 1e-6 && (base < more || v >= more - 1e-6))) out.more.push([cc, cash, I, need, more, base, v]);
             }
           }
@@ -98,7 +99,8 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         check(!r.missing.length && !r.bad.length, '1. таблица wallets308Country — все 25 стран, числа в пределах, уверенность В/С/Н', { missing: r.missing, bad: r.bad });
         const mids = Object.entries(r.sim).map(([cc, x]) => [cc, +x.mid.end.toFixed(1)]);
         check(mids.every(([, v]) => v >= 1 && v <= 60), '1. средний взрослый к 67 годам: 1…60 месяцев расходов (а не сотни)', mids);
-        check(Object.values(r.old).every(v => v > 150), '1. прежняя формула давала сотни месяцев', Object.fromEntries(Object.entries(r.old).map(([k, v]) => [k, Math.round(v)])));
+        // 294.3: в бедных странах (уровень ниже 0,6 Германии) и прежняя формула много не копит — сравнение только для остальных.
+        check(Object.entries(r.old).filter(([cc]) => !(r.T?.[cc] < .6)).every(([, v]) => v > 150), '1. прежняя формула давала сотни месяцев (страны от 0,6 Германии)', Object.fromEntries(Object.entries(r.old).map(([k, v]) => [k, Math.round(v)])));
         check(Object.values(r.sim).every(x => x.poor.max < .5), '1. доход не выше нужд — не копит', Object.fromEntries(Object.entries(r.sim).map(([k, x]) => [k, +x.poor.max.toFixed(2)])));
         check(Object.values(r.sim).every(x => x.rich.end > x.mid.end && x.rich.end < 400), '1. богатый копит больше среднего, но не бесконечно', Object.fromEntries(Object.entries(r.sim).map(([k, x]) => [k, Math.round(x.rich.end)])));
         check(!r.more.length, '1. остаток не ниже того, что спишут сразу после (дети 301, доля партнёра), и не выше прежнего', r.more.slice(0, 3));
