@@ -190,7 +190,7 @@ function busCard27577(q){
  if(bare.length&&q.status==='offered')need.push({text:fill77(T77.busKids,{K:names77(bare)}),when:T77.busKidsWhen});
  const live=q.status==='offered';
  const card={sub:K.what+' · '+q.city+', '+(countries[q.country]?.name||''),rows,need,more:[],
-  main:live?['Согласиться','Отказаться без штрафа']:q.trip?['Открыть поездку']:[],side:'Отказаться без штрафа',
+  main:live?['Согласиться','Отказаться без штрафа']:q.trip?['Открыть поездку']:[],side:['Отказаться без штрафа'],
   settings:selfCare27577().map(p=>fill77(T77.elOpt,{N:p.name}))};
  if(!live)card.status={text:({accepted:'Вы согласились',declined:'Вы отказались',expired:'Срок ответа вышел',cancelled:'Командировка отменена',completed:'Командировка состоялась'})[q.status]||'',tone:q.status==='accepted'||q.status==='completed'?'ok':'bad'};
  return card;
@@ -352,7 +352,7 @@ if(B27577.elderCareMonth58)elderCareMonth58=function(p,...rest){
 // ======================= 5. Языковая программа: дети, няня, клубы =======================
 // Взрослый, который живёт с вами (партнёр, родитель), остаётся с детьми сам (как family270 в поездке).
 function homeAdult27577(){
- try{const P=partnerHome27577([]);if(P)return P;return typeof homeHelpers59==='function'?(homeHelpers59({party53:[]})||[]).find(p=>p.age>=18&&!ownChild53(p))||null:null;}catch(e){return null;}
+ try{const P=partnerHome27577([]);if(P)return P;return typeof homeHelpers59==='function'?(homeHelpers59({party53:[]})||[]).find(p=>p.age>=18)||null:null;}catch(e){return null;}
 }
 function langKidsCover27577(months,stay=null){
  const home=homeAdult27577();
@@ -362,7 +362,7 @@ function langKidsCover27577(months,stay=null){
  if(k.who==='nanny')return {who:'nanny'};
  const h=living(k.who);
  if(!h||!kidsHelpers27577().includes(h))return null;
- if(!stay&&fin77(k.max)<months)return null;
+ if(!stay?.kids27577&&fin77(k.max)<months)return null;
  return {who:h.id,p:h};
 }
 // Ответ родни заранее: близость, длина программы, выручал ли недавно (h2752 — не меняется от нажатий).
@@ -370,12 +370,12 @@ function kidsAnswer27577(h,months){
  const trust=fin77(h.inner?.trust??h.bond??0),strain=fin77(h.inner?.strain);
  const old=['Мать','Отец','Бабушка','Дедушка'].includes(h.role)?.15:0,again=(s.trips27577?.helped?.[h.id]||[]).filter(t=>t>tick77()-24).length;
  const p=Math.max(.03,Math.min(.95,.25+(trust-40)*.012-strain*.006-(months-1)*.09-again*away27577.helperAgain+old));
- const ok=h2752('kids27577|'+h.id+'|'+months+'|'+Math.floor(tick77()/6))<p;
+ const ok=h2752('kids27577|'+h.id+'|'+Math.floor(tick77()/6))<p;
  return {ok,why:ok?'':again?T77.kNoAgain:months>=3&&p>.2?T77.kNoBusy:T77.kNoTrust};
 }
 function langNannyFee27577(){return Math.round(nannyFee54(away27577.nannyHours)*100)/100;}
 // Кого можно попросить остаться с детьми: взрослые рядом с доверием от 40 (helpers86), кроме тех, кому самим нужна помощь.
-function kidsHelpers27577(){return (typeof helpers86==='function'?helpers86({party53:[]}):[]).filter(h=>!(h.aging58?.need>0)&&h.age<80&&!ownChild53(h));}
+function kidsHelpers27577(){return (typeof helpers86==='function'?helpers86({party53:[]}):[]).filter(h=>!(h.aging58?.need>0)&&h.age<80);}
 function kidsLangMenu27577(back){
  const helpers=kidsHelpers27577(),opts=[];
  for(const h of helpers){

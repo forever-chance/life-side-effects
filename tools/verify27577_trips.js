@@ -41,6 +41,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
   });
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
+  pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text().slice(0, 400)); });
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(([seed, country, age, gender]) => {
