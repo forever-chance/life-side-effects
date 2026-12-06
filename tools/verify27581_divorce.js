@@ -224,9 +224,12 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         out.pc0 = P.privateCash;
         __money6(out);
         out.pc1 = P.privateCash;
+        // Долгий прогон: второй родитель с доходом платит долю по закону 24 месяца, прогноз = факт.
+        out.long = []; for (let i = 0; i < 4; i++) { const w = {}; __money6(w); out.long.push(w); }
+        { const z = alimCase27581(P.id, s.div27581.c[P.id]); out.longIn = z.in; out.longDue = z.due; out.longOwed = s.div27581.c[P.id].exOwed || 0; }
         // Второй родитель без дохода и почти без денег: платит, сколько может; недоплата — долг в деле, прогноз = факт.
         const z0 = alimCase27581(P.id, s.div27581.c[P.id]);
-        P.occupation = 'Без работы'; if (P.agency55) { P.agency55.job = null; P.agency55.plan = null; }
+        P.occupation = 'Не работает'; if (P.agency55) { P.agency55.job = null; P.agency55.plan = null; P.agency55.nextReview = s.clock.ticks + 999; }
         P.privateCash = z0.due / (fxRate86(P.country) || 1) * 1.5;
         const w3 = {}; __money6(w3); out.poor = w3;
         out.exOwed = s.div27581.c[P.id].exOwed || 0;
@@ -241,6 +244,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         const diffs = (r.F || []).map((f, i) => f - r.fact[i]);
         check(diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2), '3. прогноз = факт с алиментами от второго родителя (разница ' + diffs.join(', ') + ')', { F: r.F, fact: r.fact });
         check(r.pc1 < r.pc0, '3. второй родитель платит из своего кошелька', [r.pc0, r.pc1]);
+        const ld = (r.long || []).flatMap(w => w.F.map((f, i) => f - w.fact[i]));
+        check(ld.length === 24 && ld.every(d => Math.abs(d) <= 2) && r.longDue > 0 && Math.abs(r.longIn - r.longDue) < 1 && r.longOwed < 1, '3. 24 месяца: второй родитель с доходом платит долю по закону (' + Math.round(r.longIn) + ' из ' + Math.round(r.longDue) + ', долг ' + Math.round(r.longOwed) + '), прогноз = факт (макс. разница ' + Math.max(0, ...ld.map(Math.abs)) + ')', { ld, in: r.longIn, due: r.longDue, owed: r.longOwed });
         const pd = (r.poor?.F || []).map((f, i) => f - r.poor.fact[i]);
         check(pd.length === 6 && pd.every(d => Math.abs(d) <= 2) && r.exOwed > 0, '3. второй родитель без дохода платит, сколько может, недоплата — долг (' + Math.round(r.exOwed) + '); прогноз = факт (' + pd.join(', ') + ')', r.poor);
         check(!r.bad.length, '3. NaN и бесконечностей нет', r.bad);

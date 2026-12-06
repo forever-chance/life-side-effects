@@ -137,7 +137,7 @@ if(B27581.schedule23)schedule23=function(...a){
 // 303: взрослый ребёнок, который жил у второго родителя, с вами не жил — «Сборы» и «Вернулся» не про него.
 if(B27581.local303)local303=function(p,...a){
  try{
-  if(p&&(p.age??0)>=18&&cases27581()){const x=caseOf27581(p);if(x){const w=x[1].st==='done'?x[1].w:x[1].prev;if(w&&w!=='player')return false;}}
+  if(p&&(p.age??0)>=18&&cases27581()){const x=caseOf27581(p);if(x){const w=x[1].st==='open'?x[1].prev:x[1].w;if(w&&w!=='player')return false;}}
  }catch(e){console.error(e);}
  return B27581.local303.call(this,p,...a);
 };
@@ -181,7 +181,8 @@ function alimCase27581(id,c){
  if(d.w==='player'){
   const fx=fin27581(typeof fxRate86==='function'?fxRate86(d.cc||E.country):1)||1;
   z.due=Math.max(0,fin27581(d.inc0)*idxW27581(d.cc||E.country)/(fin27581(d.w0)||1)*z.share*fx);
-  z.in=Math.min(z.due,Math.max(0,pcOf27581(E))*fx); // платит, сколько может; недоплата — долг в деле
+  const fxE=fin27581(typeof fxRate86==='function'?fxRate86(E.country):1)||1; // как списывает charge27581
+  z.in=Math.min(z.due,Math.max(0,pcOf27581(E))*fxE); // платит, сколько может; недоплата — долг в деле
  }else{
   let own=0;try{own=fin27581(own27514());}catch(e){own=0;}
   z.out=Math.max(0,own*z.share);
@@ -190,7 +191,7 @@ function alimCase27581(id,c){
 }
 function alimAll27581(){
  const C=cases27581(),out=[];if(!C)return out;
- for(const id of Object.keys(C)){const z=alimCase27581(id,C[id]);if(z.in>=.5||z.out>=.5)out.push({id,c:C[id],...z});}
+ for(const id of Object.keys(C)){const z=alimCase27581(id,C[id]);if(z.in>=.5||z.out>=.5||z.due>=.5)out.push({id,c:C[id],...z});}
  return out;
 }
 function lines27581(L){
@@ -252,6 +253,19 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  try{charge27581();}catch(e){console.error(e);}
  return out;
 };
+// Кошелёк второго родителя знает о своих алиментах: spend308 не тратит то, что уйдёт вам следующим месяцем (как доля
+// партнёра partnerDue308 и дети kidsPay308).
+function owes27581(p){
+ const C=cases27581();if(!C||!p||!C[p.id])return 0;
+ try{const z=alimCase27581(p.id,C[p.id]);return z.due>0?z.due/(fin27581(typeof fxRate86==='function'?fxRate86(p.country):1)||1):0;}catch(e){return 0;}
+}
+if(typeof wallet308==='function'){
+ const b=wallet308;
+ wallet308=function(p,cash,I,need,more=0,...a){
+  let x=0;try{x=owes27581(p);}catch(e){x=0;}
+  return b.call(this,p,cash,I,need,fin27581(more)+x,...a);
+ };
+}
 // Прогноз: кошелёк второго родителя, который платит вам, — из месяца в месяц, как его пополнит месяц (adultWallet55 →
 // wallet308) после алиментов. Только чтение: кошельки возвращаются.
 function walletStep27581(E,pc){
@@ -315,9 +329,9 @@ function jailed27581(E){
 }
 // Где сейчас живут дети: в вашем городе — с вами (как было до 275.81), иначе у второго родителя.
 function nowWho27581(E,c){
- if(E.country!==s.country||jailed27581(E))return 'player';
- if(c.prev&&c.prev!=='player')return c.prev;
  const city=residenceCity(),kids=kidsOfCase27581(c);
+ if(E.country!==s.country&&!kids.some(k=>k.country===E.country)||jailed27581(E))return 'player';
+ if(c.prev&&c.prev!=='player')return c.prev;
  return kids.some(k=>k.country===s.country&&(!k.city18||k.city18===city))?'player':E.id;
 }
 function agreeChance27581(E){
