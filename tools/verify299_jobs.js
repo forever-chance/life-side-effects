@@ -89,7 +89,7 @@ function helpers() {
     {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('jobs299-data.js'), j = order.indexOf('jobs299.js'), b = order.indexOf('bootstrap61.js');
-      check(BASE || d > order.indexOf('offers297.js') && d > order.indexOf('childhood298.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^([a-z]+(29\d|3\d\d)(-[a-z]+)?|fixes275\d\d(-data)?)\.js$/.test(f) /* 275.64: и fixes27564.js */) && d > order.indexOf('fixes27563.js') && d > order.indexOf('inflation294.js'),
+      check(BASE || d > order.indexOf('offers297.js') && d > order.indexOf('childhood298.js') && j === d + 1 && order.slice(j + 1, b).every(f => /^([a-z]+(29\d|3\d\d)(-[a-z]+)?|fixes275\d\d(-data)?|fixes273(8|9|10)(-data)?|mortality2581(-data)?)\.js$/ /* 258.1: и 273.8–273.10, mortality2581 */.test(f) /* 275.64: и fixes27564.js */) && d > order.indexOf('fixes27563.js') && d > order.indexOf('inflation294.js'),
         '0. jobs299-data.js и jobs299.js — последними перед bootstrap61.js, после offers297.js и childhood298.js', order.slice(Math.max(0, d - 2), b + 1));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8')), raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
       check(BASE || off.includes('jobs299-data.js') && off.includes('jobs299.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');

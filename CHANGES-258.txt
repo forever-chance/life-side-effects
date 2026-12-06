@@ -1,7 +1,7 @@
 СБОРКА 258.1 — «Ранняя смерть» (просьба владелицы: «изредка можно умереть хоть в 40, хоть в 15»)
 
-Новые файлы: mortality2581-data.js (страны, числа, причины), mortality2581.js (механика) — после fixes27574.js и fixes27310.js,
-сразу перед forks306.js; tools/verify2581_death.js (тест), tools/mortality2581_fit.js (ожидаемая смертность по траекториям).
+Новые файлы: mortality2581-data.js (страны, числа, причины), mortality2581.js (механика) — после fixes27574.js, fixes27310.js и
+fixes27576.js, сразу перед forks306.js; tools/verify2581_death.js (тест), tools/mortality2581_fit.js (ожидаемая смертность по траекториям).
 index.html ?v=258.1, offline-assets.json (+2), кэш life-offline-317.25, CLAUDE.md (абзац «Ранняя смерть»),
 tools/text_audit.py (LIVE_DATA), docs/handoff/release-suite.sh (тест с индексом и INF=off), tools/calibrate_death.js
 (в снимке года — поправки поведения m2581, у последнего — причина и составляющая смерти; GENDERS=m,f, START_AGE=0|18).
@@ -117,7 +117,8 @@ tools/text_audit.py (LIVE_DATA), docs/handoff/release-suite.sh (тест с ин
     новые проверки — паузы (мужчина, вынашивает другая, усыновление, 3-й месяц после рождения), передозировка у
     непьющего, естественная причина при смерти от здоровья (и вызовом, и в игре), ребёнок без машины в семье,
     «Вещи остались семье.».
- Кэш — life-offline-317.25.
+ Кэш — life-offline-317.25. Слияние main (275.76): mortality2581*.js — после fixes27576.js; регулярки порядка — и в
+ 27576, 27310, 302 (и в 298, 299, 27536 — они не пускали 273.8–273.10 и до 258.1).
 
 Прогоны (не больше двух браузеров одновременно)
  verify2581_death 47/47 с индексом и INF=off (BASE=1 — 5 FAIL); verify2758_fixes 164/164; verify274_continue 126/0;
