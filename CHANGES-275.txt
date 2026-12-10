@@ -3,7 +3,7 @@
 паузы», «„Обозначить границу" у ребёнка», «Проверка кривой повторов», «Отношения на расстоянии как режим» — P2).
 
 Новые файлы fixes27587-data.js (числа cfg27587, тексты T27587 — в LIVE_DATA и MARKUP_FILES text_audit) и fixes27587.js —
-после fixes27586*.js, последними перед forks306.js, ?v=275.87; fixes27587-win.js — после fixes27586-win.js, до
+после fixes27586*.js и prof321*.js, последними перед forks306.js, ?v=275.87; fixes27587-win.js — после fixes27586-win.js, до
 gate277b.js (открывает окна очереди love27587, crush27587, dist27587). Классы окон и записей, частота feel27587 —
 строками в director277-data.js (?v=317.56). Кэш life-offline-317.56. Тексты для владелицы —
 docs/plans/feelings/texts-feelings.md (собирает DOCS=1 node tools/verify27587_feelings.js; правятся в data-файле без
