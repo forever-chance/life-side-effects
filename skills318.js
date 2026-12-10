@@ -498,8 +498,10 @@ finishTask=function(t,...rest){
   const now=level318(id,pf);
   archiveTask05(t,'completed');
   const T=skills318T,N=specName318(id);
-  if(t.kind==='practice318')log(fill318(T.doneTitle,{N}),fill318(T.doneText,{N,X:n318(was),Y:n318(now)}),'Образование');
-  else log(fill318(T.refTitle,{N}),fill318(T.refText,{N,X:n318(was),Y:n318(now)}),'Образование');
+  /* 319: итог своего дела — «свой» для режиссёра 277 (как внутри finishTask): без «6 за 10 лет» по ключу */
+  const own=f=>{if(typeof ctx277==='undefined')return f();ctx277.push('finishTask');try{return f();}finally{ctx277.pop();}};
+  if(t.kind==='practice318')own(()=>log(fill318(T.doneTitle,{N}),fill318(T.doneText,{N,X:n318(was),Y:n318(now)}),'Образование'));
+  else own(()=>log(fill318(T.refTitle,{N}),fill318(T.refText,{N,X:n318(was),Y:n318(now)}),'Образование'));
   save();
   return;
  }

@@ -144,6 +144,9 @@ run verify27585_secrets.inf node tools/verify27585_secrets.js
 # 318: «Навыки профессий» — с индексом и INF=off.
 run verify318_skills.inf node tools/verify318_skills.js
 run verify318_skills env INF=off node tools/verify318_skills.js
+# 319: «Педагогика и практика» — с индексом и INF=off.
+run verify319_pedagogy.inf node tools/verify319_pedagogy.js
+run verify319_pedagogy env INF=off node tools/verify319_pedagogy.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

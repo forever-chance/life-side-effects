@@ -258,7 +258,8 @@ const setup = (pg, o) => pg.evaluate(o => {
       await pg.evaluate(() => { if ($('#modal').open) closeModal(); });
     } else
     check(hm?.disabled && /Не хватает 2 ч\/нед\. в расписании: свободно 0 из нужных 2/.test(hm.hint), 'часы: «Найти наставника» — не хватает 2 ч/нед.', hm?.hint);
-    check(hp && !hp.disabled && /перегрузятся/.test(hp.hint), 'часы: практику можно, с предупреждением о перегрузке', hp?.hint);
+    /* 319: практика — через окно «Неделя не сходится», подсказка говорит об этом */
+    check(hp && !hp.disabled && /перегрузятся|Неделя не сходится/.test(hp.hint), 'часы: практику можно, с предупреждением о перегрузке', hp?.hint);
     await pg.evaluate(() => { s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'verify272'); });
     // Возраст 15.
     await setup(pg, { age: 15 });
