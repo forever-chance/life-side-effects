@@ -168,14 +168,21 @@ async function download(pg, fn) {
 // Жизнь для проверок: файл копии владелицы или прожитая здесь до 30 лет.
 async function sourceFile(browser) {
   if (SAVE) return SAVE;
-  const ctx = await context(browser); ctx.withSave = false;
-  const { pg } = await openPage(ctx);
-  await pg.selectOption('#country', 'it'); await pg.click('text=Родиться');
-  await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock"); await pg.evaluate(helpers); await pg.evaluate(() => __quiet());
-  await pg.evaluate(() => { let n = 0; while (s.age < 30 && !s.dead && n++ < 400) __month(); });
-  const file = await download(pg, () => exportLives());
-  await ctx.close();
-  return file;
+  // 275.89: жизнь с зерном и до трёх попыток — без зерна она иногда кончалась раньше 30 лет (внешняя смертность 258.1),
+  // и следом падало около 10 проверок.
+  for (let attempt = 0; ; attempt++) {
+    const ctx = await context(browser); ctx.withSave = false;
+    const { pg } = await openPage(ctx);
+    await pg.selectOption('#country', 'it');
+    await pg.evaluate(seed => { if (typeof seeded269 === 'function') Math.random = seeded269(seed); }, 275 + attempt);
+    await pg.click('text=Родиться');
+    await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock"); await pg.evaluate(helpers); await pg.evaluate(() => __quiet());
+    const ok = await pg.evaluate(() => { let n = 0; while (s.age < 30 && !s.dead && n++ < 400) __month(); return !s.dead && s.age >= 30; });
+    if (!ok && attempt < 2) { await ctx.close(); continue; }
+    const file = await download(pg, () => exportLives());
+    await ctx.close();
+    return file;
+  }
 }
 
 (async () => {

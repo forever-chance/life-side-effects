@@ -103,7 +103,7 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27576-data.js'), j = order.indexOf('fixes27576.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes2739.js') && d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes27573.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes275(7[7-9]|[89]\d)(-data)?\.js$|^fixes27[3-9]\d{0,2}(-data)?\.js$|^mortality2581(-data)?\.js$|^fixes2943(-data)?\.js$/ /* 258.1 */.test(f))) && order.indexOf('storage304.js') > k, '0. fixes27576-data.js и fixes27576.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes2739.js') && d > order.indexOf('fixes27574.js') && d > order.indexOf('fixes27573.js') && j === d + 1 && (k === j + 1 || require('./order_check').tail(order, j, k) /* 275.89: общая проверка порядка (275.75) */) && order.indexOf('storage304.js') > k, '0. fixes27576-data.js и fixes27576.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27576.js') && off.includes('fixes27576-data.js') && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
       check(BASE || /life-offline-(317\.(2[3-9]|[3-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.23 или новее)');

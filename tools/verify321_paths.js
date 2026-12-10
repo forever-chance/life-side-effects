@@ -98,7 +98,7 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       const d = order.indexOf('prof321-data.js'), g = order.indexOf('prof321.js'), f = order.indexOf('forks306.js');
       check(BASE || d > order.indexOf('student320.js') && d > order.indexOf('fixes27586.js') && d > order.indexOf('prof305.js') && d > order.indexOf('emigr310.js') && g === d + 1 && f > g && ORD.tail(order, g, f),
         '0. prof321-data.js и prof321.js — после student320*.js и fixes27586*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-      check(BASE || /prof321-data\.js\?v=321/.test(INDEX0) && /prof321\.js\?v=321/.test(INDEX0) && /director277-data\.js\?v=317\.(5[5-9]|[6-9]\d)/.test(INDEX0), '0. ?v=321, director277-data ?v=317.55+');
+      check(BASE || /prof321-data\.js\?v=(321|275\.(89|9\d)|3[2-9]\d)/ /* 275.89: ?v поднимают и точечные сборки */.test(INDEX0) && /prof321\.js\?v=(321|275\.(89|9\d)|3[2-9]\d)/ /* 275.89: ?v поднимают и точечные сборки */.test(INDEX0) && /director277-data\.js\?v=317\.(5[5-9]|[6-9]\d)/.test(INDEX0), '0. ?v=321, director277-data ?v=317.55+');
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || ['prof321-data.js', 'prof321.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы 321, одна строка, по алфавиту');
       check(BASE || /life-offline-317\.(5[5-9]|[6-9]\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.55 или новее)');

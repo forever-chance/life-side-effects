@@ -44,7 +44,7 @@ function pct87(x){return String(Math.round(fin87(x)*100));}
 function span87(n){
  n=Math.max(0,Math.round(n));if(n<12)return n+' мес.';
  const y=Math.floor(n/12),m=n%12,w=y%10===1&&y%100!==11?'год':y%10>=2&&y%10<=4&&(y%100<10||y%100>=20)?'года':'лет';
- return y+' '+w+(m?' и '+m+' мес.':'');
+ return (y===1?'':y+' ')+w+(m?' и '+m+' мес.':''); /* 275.89: «уже год», не «уже 1 год» */
 }
 // Разметка: [м|ж] — герой, <м|ж> — человек N; подстановки {N} {C} {X} {S} {Y} {W} {Z} {D} {M}.
 function tx87(str,v={}){

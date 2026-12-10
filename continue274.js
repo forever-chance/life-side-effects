@@ -1009,7 +1009,10 @@ function startContinueStudy274(tr,canMove=false){
   const here=q=>q.country===s.country&&q.city===city;
   /* 320: сначала программа на том же языке обучения (копия «· на английском» — только если другой нет) */
   const rank320=q=>(q.language===old.language?0:2)+(q.subject26===old.subject26?0:1);
-  let p=here(old)?old:programs16.filter(q=>here(q)&&q.field===old.field&&q.level===old.level)
+  /* 275.89: программа на другом языке — только если язык у человека уже на нужном уровне (зачисления с проверкой нет) */
+  const langs89=path16().languages||{};
+  const langOk89=q=>q.language===old.language||!q.language||!Number.isFinite(q.minLanguage)||(langs89[q.language]||0)>=q.minLanguage;
+  let p=here(old)?old:programs16.filter(q=>here(q)&&q.field===old.field&&q.level===old.level&&langOk89(q))
    .sort((a,b)=>rank320(a)-rank320(b))[0];
   if(!p&&canMove&&old.country===s.country&&cities[s.country]?.includes(old.city)){
    p=old;

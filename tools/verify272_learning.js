@@ -101,7 +101,7 @@ const setup = (pg, o) => pg.evaluate(o => {
     specialtyState46().skills.literature = 70;
   }
   if (o.cash != null) s.cash = o.cash;
-  if (o.saturated) circles48().created = 24;
+  if (o.saturated) { circles48().created = 24; circles48().made27570 = Array(8).fill(s.clock.ticks); } /* 275.89: с 275.70 потолок — 8 новых за 12 мес. */
   save(); if (typeof flushSave264 === 'function') flushSave264();
 }, o);
 

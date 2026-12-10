@@ -416,9 +416,9 @@ function steps321(pid,cc,again){
   if(p.required){
    Object.assign(dipStep,{value:levels16[p.required]+' · '+(fields16[p.field]?.name||''),state:hasDiploma16(p.field,p.required)?'done':studyLive321(p)?'live':'todo',fix:dipFix()});
    const y=dipStep.state==='done'?null:studyYears321(p,cc,p.required);if(y)dipStep.note=T321('dipYears',{Y:span321(y)});
-  }else Object.assign(dipStep,{value:prof321T.dipNone,state:'done'});
+  }else Object.assign(dipStep,{value:prof321T.dipNone,state:'done',free89:1}); /* 275.89: без «есть» у «не обязателен» */
   list.push(dipStep);
- }else if(E.dip===null){Object.assign(dipStep,{value:prof321T.dipFree,state:'done'});list.push(dipStep);}
+ }else if(E.dip===null){Object.assign(dipStep,{value:prof321T.dipFree,state:'done',free89:1});list.push(dipStep);}
  else{
   const names=specs.slice(0,2).map(specName295).join(' или ');
   dipStep.value=E.any?T321('dipAny',{L:levels16[E.any]}):T321('dipSpec',{L:levels16[E.dip],S:names||fields16[p.field]?.name||''});
@@ -511,7 +511,9 @@ function steps321(pid,cc,again){
  }
  const fin={k:'final',label:prof321T.final,value:T321('finalVal',{P:p.title,X:money(wageMonth321(p,cc))}),note:path&&path.age?T321('finalAge',{A:years(Math.round(path.age))}):'',state:'todo'};
  const workHere=s.job&&s.job.professionId===pid&&!s.job.trainee305&&jobCc321(s.job)===cc;
- if(workHere||list.every(q=>q.state==='done'||q.state==='skip'))fin.state='done';
+ /* 275.89: «Профессия» пройдена, только когда вы работаете по ней здесь; всё остальное пройдено — главная «Вакансии» */
+ if(workHere)fin.state='done';
+ fin.work89=!!workHere;
  fin.fix=fin.state==='todo'&&!here?{label:T321('btnJobs',{P:p.title}),fn:()=>openJobs321(p,cc)}:null; /* место стажёра станет самостоятельным само */
  list.push(fin);
  return {p,cc,E,R,sv,list};
@@ -531,7 +533,7 @@ function licStep321(p,cc,R,E,back,bl){
  }
  return null;
 }
-function stateWord321(q){return q.state==='done'?prof321T.done:q.state==='live'?prof321T.now:q.state==='skip'?prof321T.doneFor:prof321T.todo;}
+function stateWord321(q){return q.free89?'':q.state==='done'?prof321T.done:q.state==='live'?prof321T.now:q.state==='skip'?prof321T.doneFor:prof321T.todo;}
 function pathMenu321(pid,cc=null,back=null,backLabel=null){
  if(!s||s.dead)return;
  cc=cc&&countries[cc]?cc:s.country;
@@ -541,6 +543,9 @@ function pathMenu321(pid,cc=null,back=null,backLabel=null){
  const S=steps321(pid,cc,again);if(!S)return;
  const W=in321(cc),list=S.list;
  const live=list.find(q=>q.state==='live'),next=list.find(q=>q.state==='todo');
+ /* 275.89: пройдено всё, кроме самой профессии — путь пройден, дальше — вакансии */
+ const only89=!!next&&next.k==='final'&&list.every(q=>q.k==='final'||q.state==='done'||q.state==='skip');
+ const work89=list.some(q=>q.k==='final'&&q.work89);
  const opts=[],seen=new Set(),add=o=>{if(o&&o.label&&!seen.has(o.label)){seen.add(o.label);opts.push(o);}};
  for(const q of list){if(q.fix)add({label:q.fix.label,hint:q.fix.hint||'',fn:q.fix.fn});if(q.alt)add({label:q.alt.label,hint:q.alt.hint||'',fn:q.alt.fn});}
  const cLabel=T321('country',{C:countries[cc].name});
@@ -561,7 +566,7 @@ function pathMenu321(pid,cc=null,back=null,backLabel=null){
  if(typeof nextCard273!=='undefined')nextCard273={kind:'path321',area:'Работа',title:T321('title',{P:p.title}),h2:'sub',build:()=>{
   const card={rows:[],need:[],more,main:mainOpt?[norm321(mainOpt.label)]:[],settings:[norm321(cLabel)],text:false};
   for(const q of list)card.rows.push({label:q.label,value:cap305(q.value),note:[stateWord321(q),q.note].filter(Boolean).join(' · ')});
-  card.status=!next&&!live?{text:fill321(prof321T.status.all,{P:p.title,W}),tone:'ok'}:live?{text:fill321(prof321T.status.live,{S:low321(live.label)}),tone:'wait'}:{text:fill321(prof321T.status.next,{S:low321(next.label)}),tone:'wait'};
+  card.status=work89&&!live?{text:fill321(prof321T.status.work||prof321T.status.all,{P:p.title,W}),tone:'ok'}:(!next||only89)&&!live?{text:fill321(prof321T.status.all,{P:p.title,W}),tone:'ok'}:live?{text:fill321(prof321T.status.live,{S:low321(live.label)}),tone:'wait'}:{text:fill321(prof321T.status.next,{S:low321(next.label)}),tone:'wait'};
   card.moreHint=low321(prof321T.more);
   return card;
  }};

@@ -51,6 +51,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
     s.pending = []; s.clock.running = false;
     for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
     window.__save0 = save; window.__flush0 = typeof flushSave264 === 'function' ? flushSave264 : null; window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0; /* 275.89: «привычка сама» 277.1 — вне прогноза (275.44), тесты «прогноз = факт» её выключают */
     window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
     window.__room = () => { const g = s.director277?.g; if (g) { g.w = 9; g.mi = 0; g.imp = []; g.calm = -1; } if (s.director277) s.director277.y = null; };
     window.__month = () => {
@@ -98,7 +99,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27582-data.js'), j = order.indexOf('fixes27582.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes27581.js') && j === d + 1 && k > j && order.slice(j + 1, k).every(x => /^fixes27(5[89]|6)\d/.test(x)) /* 275.83: следующие точечные — между ними */, '0. fixes27582-data.js и fixes27582.js — после fixes27581.js, перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes27581.js') && j === d + 1 && k > j && require('./order_check').tail(order, j, k) /* 275.89: общая проверка порядка (275.75) */ /* 275.83: следующие точечные — между ними */, '0. fixes27582-data.js и fixes27582.js — после fixes27581.js, перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27582.js') && off.includes('fixes27582-data.js') && JSON.stringify(off) === raw.trim(), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(4[4-9]|[5-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.44 или новее)');

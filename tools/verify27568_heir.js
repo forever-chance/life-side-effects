@@ -73,7 +73,7 @@ function scenario(who) {
   // П. 4: год начала работы — из записи «Новая работа: …» (months family27 растут годом).
   if (son.bio27 && !son.bio27.job) { const pj = professions16.find(j => !j.license && j.id !== 'teacher'); son.bio27.job = { profession: pj.id, title: pj.title, incomeRatio: .9, months: 0 }; son.occupation = pj.title; }
   const job4 = son.bio27?.job;
-  if (job4 && son.bio27) { job4.months = 36; son.bio27.history = [...(son.bio27.history || []), { tick: s.clock.ticks - 30, text: 'Новая работа: ' + String(job4.title).split(' · ')[0] }]; }
+  if (job4 && son.bio27) { job4.months = 36; /* 275.89: прежние «Новая работа: <то же название>» убираются — иначе берётся поздняя (сын мог устроиться в ходе months) */ const jt4 = 'Новая работа: ' + String(job4.title).split(' · ')[0]; son.bio27.history = [...(son.bio27.history || []).filter(h => !String(h?.text || '').startsWith(jt4)), { tick: s.clock.ticks - 30, text: 'Новая работа: ' + String(job4.title).split(' · ')[0] }]; }
   const jobYear = /(\d{4})$/.exec(dateLabel86(s.clock.ticks - 30))?.[1] || null;
   // П. 7: концерт с братом (не с наследником) — его любимый артист учитывает этот концерт.
   if (typeof artists292 !== 'undefined') { const a = artists292.find(x => (x.cc === bro.country || x.world) && x.start <= s.year && x.last >= s.year - bro.age + 14); if (a) { const x = concerts292s(); x.seen[a.id] = { f: s.clock.ticks, l: s.clock.ticks, n: 1, b: 3, w: [bro.id] }; } }

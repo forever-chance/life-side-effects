@@ -56,6 +56,7 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false; s.clock.resumeAfterChoice = false;
     window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0; /* 275.89: «привычка сама» 277.1 — вне прогноза (275.44), тесты «прогноз = факт» её выключают */
     window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : v);
     window.__rand = () => { let n = 0; const R = Math.random; Math.random = function () { n++; return R(); }; return () => { Math.random = R; return n; }; };
     window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
@@ -114,7 +115,7 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
       const d = order.indexOf('grad322-data.js'), g = order.indexOf('grad322.js'), f = order.indexOf('forks306.js');
       check(BASE || d > order.indexOf('prof321.js') && g === d + 1 && f > g && ORD.tail(order, g, f),
         '0. grad322-data.js и grad322.js — после prof321*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-      check(BASE || /grad322-data\.js\?v=322/.test(INDEX0) && /grad322\.js\?v=322/.test(INDEX0) && /director277-data\.js\?v=317\.(5[7-9]|[6-9]\d)/.test(INDEX0), '0. ?v=322, director277-data ?v=317.57+');
+      check(BASE || /grad322-data\.js\?v=(322|275\.(89|9\d)|3[2-9]\d)/ /* 275.89: ?v поднимают и точечные сборки */.test(INDEX0) && /grad322\.js\?v=(322|275\.(89|9\d)|3[2-9]\d)/ /* 275.89: ?v поднимают и точечные сборки */.test(INDEX0) && /director277-data\.js\?v=317\.(5[7-9]|[6-9]\d)/.test(INDEX0), '0. ?v=322, director277-data ?v=317.57+');
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || ['grad322-data.js', 'grad322.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы 322, одна строка, по алфавиту');
       check(BASE || /life-offline-317\.(5[7-9]|[6-9]\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.57 или новее)');

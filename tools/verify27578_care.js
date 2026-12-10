@@ -56,6 +56,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
     s.pending = []; s.clock.running = false;
     for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
     window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0; /* 275.89: «привычка сама» 277.1 — вне прогноза (275.44), тесты «прогноз = факт» её выключают */
     window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
     window.__room = () => { const g = s.director277?.g; if (g) { g.w = 9; g.mi = 0; g.imp = []; g.calm = -1; } if (s.director277) s.director277.y = null; };
     window.__month = () => {
@@ -102,7 +103,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27578-data.js'), j = order.indexOf('fixes27578.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes2737.js') && d > order.indexOf('fixes27577.js') && d > order.indexOf('fixes27576.js') && d > order.indexOf('mortality2581.js') && j === d + 1 && (k === j + 1 || order.slice(j + 1, k).every(f => /^fixes275(79|[89]\d)(-data)?\.js$|^fixes27[3-9]\d{0,2}(-data)?\.js$|^fixes2943(-data)?\.js$/.test(f))) && order.indexOf('storage304.js') > k, '0. fixes27578-data.js и fixes27578.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes2737.js') && d > order.indexOf('fixes27577.js') && d > order.indexOf('fixes27576.js') && d > order.indexOf('mortality2581.js') && j === d + 1 && (k === j + 1 || require('./order_check').tail(order, j, k) /* 275.89: общая проверка порядка (275.75) */) && order.indexOf('storage304.js') > k, '0. fixes27578-data.js и fixes27578.js — последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27578.js') && off.includes('fixes27578-data.js') && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка без перевода, по алфавиту');
       check(BASE || /life-offline-(317\.(39|[4-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.39 или новее)');

@@ -55,7 +55,9 @@ window.__H = (function () {
     if (s.job && s.age < 14) issue('job-too-young', `${s.age} ${s.job.title}`);
     if (s.study && s.age < 15) issue('study-too-young', `${s.age}`);
     const partners = (s.people || []).filter(p => p.alive && /^(Партнер|Партнёр|Супруг|Супруга|Жена|Муж)$/.test(p.role || ''));
-    if (partners.length > 1) issue('multiple-partners', partners.map(p => p.role + ':' + p.name).join(', '));
+    // 275.89: законные жёны 275.88 (wife27588 без end, в браке) — не ошибка
+    const wives89 = partners.filter(p => p.married && p.wife27588 && p.wife27588.end == null);
+    if (partners.length > 1 && wives89.length < partners.length) issue('multiple-partners', partners.map(p => p.role + ':' + p.name).join(', '));
     if (s.dead && s.pending && s.pending.length) issue('pending-after-death', s.pending.map(q => q.type).join(','));
   }
   H.checkState = checkState;

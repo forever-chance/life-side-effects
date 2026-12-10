@@ -60,7 +60,7 @@ const CASTELLANA = 'Институт бизнеса Кастельяна · Ма
 
 async function open(browser, { old = false, raw = null, seed = 27913, age = '0', city = null, origin = null } = {}) {
   const ctx = await browser.newContext({ viewport: PHONE, deviceScaleFactor: 1 });
-  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF ?? 'off'); /* 294: INF=off — без индекса цен и вклада; 275.89: по умолчанию off (числа — правила до 294), INF=on — с индексом */
   const state = { old: old || BASE };
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

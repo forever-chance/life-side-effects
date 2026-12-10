@@ -512,7 +512,7 @@ function gradMenu322(){
   text=T322('recApplyT',{V:cap322(q.g.name),D:Number.isFinite(D)?inT322(D):'после диплома',B:q.g.bridge?cap322(grad322T.bridgeYes)+'.':cap322(grad322T.bridgeNo)+'.'});
   rows.push({label:'Решение',value:Number.isFinite(D)?inT322(D):'после диплома',note:'шанс '+Math.round(q.probability*100)+'%'});
   rows.push({label:'Даст',value:cap322(workWord322(q.g)),note:span322(q.g.months)});
-  rows.push({label:'Пока рассматривают',value:q.g.bridge?grad322T.bridgeYes:grad322T.bridgeNo});
+  rows.push({label:'До решения',value:q.g.bridge?(grad322T.bridgeRowYes||grad322T.bridgeYes):(grad322T.bridgeRowNo||grad322T.bridgeNo)}); /* 275.89: подпись короче, значение без её повтора */
   status={text:'Документы рассматриваются',tone:'wait'};
   opts.push({label:'Документы и переезд',fn:()=>openPath16('mobility')});
  }else{
@@ -523,7 +523,7 @@ function gradMenu322(){
    rows.push({label:'Даст',value:cap322(workWord322(q.g)),note:q.g.field?'направление «'+(fields16[q.g.field]?.name||q.g.field)+'»':''});
    rows.push({label:'Срок',value:span322(q.months),note:(levels16[cs.prog.level]||cs.prog.level)+' · '+q.g.name});
    rows.push({label:'Решение',value:inT322(q.decide),note:'не раньше диплома · шанс '+Math.round(q.chance*100)+'%'});
-   rows.push({label:'Пока рассматривают',value:q.g.bridge?grad322T.bridgeYes:grad322T.bridgeNo});
+   rows.push({label:'До решения',value:q.g.bridge?(grad322T.bridgeRowYes||grad322T.bridgeYes):(grad322T.bridgeRowNo||grad322T.bridgeNo)}); /* 275.89: подпись короче, значение без её повтора */
    rows.push({label:'Цена',value:money(q.fee)});
    rows.push({label:'Потом',value:'рабочее разрешение по офферу, семья или выезд'});
    const L='Подать на визу выпускника';
@@ -551,9 +551,9 @@ function gradMenu322(){
   }
  }
  opts.push({label:'Закрыть',fn:()=>{}});
- if(typeof nextCard273!=='undefined')nextCard273={kind:'grad322',area:'Документы',title,h2:'sub',build:()=>{
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'grad322',area:'Документы',title,h2:'hide' /* 275.89: заголовок не повторяется дважды */,build:()=>{
   const card={rows,need,more,main:main.length?main:opts.filter(o=>!o.disabled&&/^(Разрешение|Семейное основание)/.test(o.label)).slice(0,2).map(o=>o.label),text:false};
-  card.sub=countries[cc]?.name||'';
+  card.sub=[r?.name,countries[cc]?.name].filter(Boolean).join(' · '); /* 275.89: название визы страны и страна */
   if(status)card.status=status;
   if(more.length)card.moreHint='как это устроено';
   return card;
