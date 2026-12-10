@@ -345,7 +345,11 @@ async function extraChecks(pg, name) {
     { __restore(); Object.assign(path16().view, { fit68: 'all', page: 0 }); const v = path16().vacancies.find(v => jobEligibility16(v).why.some(w => /^Профильная подготовка/.test(w)));
       if (v) { __close(); jobDetails16(v.id); const b = [...document.querySelectorAll('#modal .need273 button.fix273')].find(b => /^Практика · /.test(b.querySelector('small')?.textContent || ''));
         const n0 = s.clock.tasks.filter(t => t.kind === 'profilePractice46').length; if (b) b.click();
-        x.profile = { vac: v.id, button: !!b, tasks: s.clock.tasks.filter(t => t.kind === 'profilePractice46').length - n0, back: __title() }; __close(); } }
+        /* 319: практика — через «Неделя не сходится»: окно приходит через setTimeout; если оно открылось, подтверждаем и возвращаемся к вакансии */
+        let back = __title();
+        await new Promise(r => setTimeout(r, 20));
+        if (/^(Неделя не сходится|Теперь неделя сходится)$/.test(__title())) { const g = [...document.querySelectorAll('#modal button')].find(q => /^Взять( всё равно)?$/.test(q.textContent.trim().split('\n')[0]) || /^Взять/.test(q.textContent.trim())); if (g) g.click(); __close(); jobDetails16(v.id); back = __title(); }
+        x.profile = { vac: v.id, button: !!b, tasks: s.clock.tasks.filter(t => t.kind === 'profilePractice46').length - n0, back }; __close(); } }
     // Нет свободных часов (capacity() = 0, как у перегруженной недели): окно не обещает дату ответа, а говорит, что резюме
     // стоит, и даёт кнопку к нагрузке. Настоящий ход месяца подтверждает: резюме не двигается.
     // 276: темп дел — из недели (week276), а не из capacity(); неделю перегружаем по-настоящему: работа 60 ч в другом районе

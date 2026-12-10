@@ -172,7 +172,8 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
     check(!r7.none && /Педагогика/.test(r7.title || '') && r7.btns?.some(b => b.startsWith('Практика в школе')) && r7.btns?.some(b => b.startsWith('Репетиторство')), '7. «Профессиональные навыки» → «Педагогическое мастерство · N» → карточка «Педагогика» с практикой и репетиторством', r7);
     check(!r7.none && r7.task?.h === 6 && r7.task?.d === 3 && r7.gain === 6, '7. «Практика в школе»: 3 мес. по 6 ч/нед., мастерство +6 (как на кнопке)', r7);
     check(!r7.none && /\d+ → \d+\.$/.test(r7.rec || '') && r7.clsP === 'answer', '7. итог — запись «Практика завершена · Педагогика» (ответ)', r7);
-    check(!r7.none && r7.fee && r7.fee.got === r7.fee.promised && r7.fee.got > 0, '7. «Репетиторство»: гонорар в конце = гонорар на кнопке', r7.fee);
+    /* по проверке: гонорар — ровно сумма с кнопки в момент записи (мастерство за три месяца выросло — сумма та же) */
+    check(!r7.none && r7.fee && r7.fee.got === r7.fee.q && r7.fee.got > 0, '7. «Репетиторство»: гонорар в конце = гонорар на кнопке', r7.fee);
     check(!r7.none && /^Репетиторство · .+ \| .*Гонорар/.test(r7.trec || '') && r7.cls === 'answer', '7. итог — запись «Репетиторство · …» с гонораром (ответ)', r7);
     const r7b = await ev(pg, () => {
       if (typeof pedQuote319 !== 'function') return { none: true };
@@ -180,12 +181,44 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
       try { return { why: pedQuote319('tutor').why, school: pedQuote319('school').why }; } finally { permission16 = kP; }
     });
     check(!r7b.none && /права работать/.test(r7b.why || '') && !r7b.school, '7. без права работать репетиторство серое с причиной, практика в школе — можно', r7b);
+    // По проверке 1: итоги своих дел — «свои» для режиссёра 277: семь подряд (больше «6 за 10 лет» по ключу) все в «Истории».
+    const r9 = await ev(pg, async () => {
+      if (typeof pedCard319 !== 'function') return { none: true };
+      const kG = gate276; gate276 = () => true;
+      const cnt = re => s.log.filter(e => re.test(e.title)).length;
+      // итог — как в ходе месяца (time277 > 0): там режиссёр решает, «своя» ли запись
+      const inMonth = f => { time277++; try { return f(); } finally { time277--; } };
+      const runPed = () => { s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'ped319'); startPed319('assistant'); __cl(); const t = s.clock.tasks.find(t => t.kind === 'ped319' && !['completed', 'cancelled'].includes(t.state)); if (!t) return; t.state = 'running'; t.progress = t.duration; inMonth(() => finishTask(t)); __cl(); };
+      const runField = () => { skillTask16('business'); __cl(); const t = s.clock.tasks.find(t => t.kind === 'pathSkill' && t.field === 'business' && !['completed', 'cancelled'].includes(t.state)); if (!t) return; t.state = 'running'; t.progress = t.duration; inMonth(() => finishTask(t)); __cl(); };
+      const run318 = () => { if (typeof startPractice318 !== 'function') return; startPractice318('marketing', 'business'); __cl(); const t = s.clock.tasks.find(t => t.kind === 'practice318' && !['completed', 'cancelled'].includes(t.state)); if (!t) return; t.state = 'running'; t.progress = t.duration; inMonth(() => finishTask(t)); __cl(); };
+      const p0 = cnt(/^Практика завершена · Педагогика$/), f0 = cnt(/^Практика завершена · (?!Педагогика|Маркетинг)/), m0 = cnt(/^Практика завершена · Маркетинг$/);
+      try {
+        for (let i = 0; i < 7; i++) {
+          if (s.director277) s.director277.y = null;
+          runPed(); runField(); run318();
+          s.clock.ticks += 1;
+        }
+      } finally { gate276 = kG; }
+      return { ped: cnt(/^Практика завершена · Педагогика$/) - p0, field: cnt(/^Практика завершена · (?!Педагогика|Маркетинг)/) - f0, m318: cnt(/^Практика завершена · Маркетинг$/) - m0 };
+    });
+    check(!r9.none && r9.ped === 7 && r9.field === 7 && r9.m318 === 7, '9. итоги практики (педагогической, направления, 318) — «свои» для режиссёра: 7 записей подряд, без «6 за 10 лет»', r9);
+    // По проверке 2: в отпуске за свой счёт (302) мастерство не растёт и стаж не идёт.
+    const r10 = await ev(pg, () => {
+      if (typeof pedCard319 !== 'function') return { none: true };
+      if (!s.job) __teach('literature');
+      const kL = typeof leaveNow302 === 'function' ? leaveNow302 : null; leaveNow302 = () => true;
+      const p0 = __ped(), t0 = path16().experience.teaching26?.[s.job.subject26] || 0;
+      try { __month(6); } finally { if (kL) leaveNow302 = kL; else delete window.leaveNow302; }
+      return { ped: __ped() - p0, t26: (path16().experience.teaching26?.[s.job?.subject26] || 0) - t0, job: s.job?.professionId };
+    });
+    check(!r10.none && r10.job === 'teacher' && r10.ped === 0 && r10.t26 === 0, '10. отпуск за свой счёт: мастерство не растёт, стаж предмета не идёт', r10);
     check(errors.length === 0, 'ошибок на странице нет (1–2, 7)', errors.slice(0, 3));
     await ctx.close();
   }
 
   // ---------- 3. стаж учителя: ставка и декрет ----------
-  for (const [cc, want] of [['ru', 12], ['de', 3]]) {
+  /* по проверке: в декрете стаж — от ставки, на которой ушли (полставки): Россия 12 × 0,5 = 6, Германия 3 × 0,5 = 1,5 → 1 */
+  for (const [cc, want] of [['ru', 6], ['de', 1]]) {
     const { pg, ctx, errors } = await page(browser);
     await born(pg, cc, '18');
     const r3 = await ev(pg, () => {
@@ -203,7 +236,7 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
       return { wf, half, leave: !!lv, valid: typeof leaveValid54 === 'function' ? leaveValid54(z.leaves.at(-1)) : null, decree: path16().experience.teaching26?.history - before, job: s.job?.professionId };
     });
     if (cc === 'ru') check(Math.abs(r3.wf - .5) < 1e-9 && r3.half === 12, '3. половина ставки 24 месяца — стаж предмета 12 мес. (было 24)', r3);
-    check(r3.job === 'teacher' && r3.decree === want, '3. декрет 12 месяцев (' + cc + '): стаж учителя +' + want + ' (' + (cc === 'ru' ? 'ТК РФ ст. 256 — весь отпуск' : 'TV-L § 17 — только Mutterschutz') + ')', r3);
+    check(r3.job === 'teacher' && r3.decree === want, '3. декрет 12 месяцев на полставки (' + cc + '): стаж учителя +' + want + ' (' + (cc === 'ru' ? 'ТК РФ ст. 256 — весь отпуск' : 'TV-L § 17 — только Mutterschutz') + ')', r3);
     check(errors.length === 0, 'ошибок на странице нет (3, ' + cc + ')', errors.slice(0, 3));
     await ctx.close();
   }

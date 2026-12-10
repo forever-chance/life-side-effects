@@ -60,11 +60,17 @@ function st319(){return s.ped319??={v:1,acc:{a:0,p:0},tacc:{},lit:[],old:false};
 function slow319(ped,g){return g*Math.max(0,1-f319(ped)/ped319Cfg.slow);}
 function litSpec319(){try{return typeof trackSpec318==='function'?trackSpec318('literature'):null;}catch(e){return null;}}
 function decreeRule319(cc){return decree319[cc]||decree319.default;}
+// Итог своего дела — «свой» для режиссёра 277 (как запись внутри finishTask): без «6 за 10 лет» по ключу, практика не
+// заканчивается молча (по проверке).
+function own319(f){if(typeof ctx277==='undefined')return f();ctx277.push('finishTask');try{return f();}finally{ctx277.pop();}}
+// Доля ставки по часам (в декрете workFraction28 = 0, а стаж считается от ставки, на которой вы ушли в декрет).
+function hoursShare319(){const j=s?.job;if(!j)return 0;return Math.max(0,Math.min(1,f319(s.workHours??40)/(f319(j.fullHours28)||40)));}
+function rest319(){try{return typeof leaveNow302==='function'&&!!leaveNow302(T319());}catch(e){return false;}}
 
 // ---------- 1, 3, 7. ход месяца ----------
 // Педагогическая работа: прибавка мастерства за месяц (до замедления к вершине).
 function jobRate319(){
- const j=s?.job;if(!j||!canWork319()||leave319())return 0;
+ const j=s?.job;if(!j||!canWork319()||leave319()||rest319())return 0;
  const r=ped319Cfg.jobs[j.professionId];if(!r)return 0;
  return r*wf319();
 }
@@ -86,7 +92,7 @@ function preMonth319(){
  const x=s.path16,j=s.job,t=x.study,T=T319();
  const subj=j?.professionId==='teacher'&&j.subject26?j.subject26:null;
  let leaveRest=false;try{leaveRest=typeof leaveNow302==='function'&&!!leaveNow302(T);}catch(e){}
- return {T,subj,t26:subj?x.experience?.teaching26?.[subj]:undefined,leave:leave319(),leaveRest,wf:wf319(),
+ return {T,subj,t26:subj?x.experience?.teaching26?.[subj]:undefined,leave:leave319(),leaveRest,wf:wf319(),hs:hoursShare319(),
   rate:jobRate319(),study:t?{id:t.id,prog:t.program,progress:f319(t.progress),p:prog319(t.program)}:null,
   can:canWork319(),litTeach:subj==='literature'};
 }
@@ -97,7 +103,7 @@ function month319(pre){
   const now=x.experience.teaching26[pre.subj],was=f319(pre.t26);
   if(Number.isFinite(now)&&Math.abs(now-was-1)<1e-9){
    let credit=pre.wf;
-   if(pre.leave){const r=decreeRule319(s.country),m=T-f319(pre.leave.started);credit=m<=r[0]?1:r[1];}
+   if(pre.leave){const r=decreeRule319(s.country),m=T-f319(pre.leave.started);credit=(m<=r[0]?1:r[1])*pre.hs;}
    else if(pre.leaveRest)credit=0;
    const acc=f319(st.tacc[pre.subj])+Math.max(0,Math.min(1,credit)),whole=Math.floor(acc+1e-9);
    st.tacc[pre.subj]=Math.round((acc-whole)*1000)/1000;
@@ -218,7 +224,7 @@ function startPed319(kind,back){
  const q=pedQuote319(kind);
  if(!q)return false;
  if(q.why){toast(q.why);return false;}
- const go=()=>{if(pedTask319())return;task16('ped319',q.label,q.months,{v319:kind,subj319:kind==='tutor'?tutorSubject319():null},q.hours);};
+ const go=()=>{if(pedTask319())return;task16('ped319',q.label,q.months,{v319:kind,subj319:kind==='tutor'?tutorSubject319():null,fee319:kind==='tutor'?q.fee:null,cc319:s.country},q.hours);};
  if(typeof gate276==='function'&&!gate276({label:q.label,hours:q.hours,area:'plans',go,back:back||pedCard319}))return false;
  go();save();render();
  return true;
@@ -229,7 +235,7 @@ finishTask=function(t,...rest){
   const T=ped319T,kind=t.v319,tut=kind==='tutor',C=tut?ped319Cfg.tutor:ped319Cfg.practice[kind]||ped319Cfg.practice.assistant;
   if(tut&&!canWork319()){
    archiveTask05(t,'cancelled');
-   log(fill319(T.tutorTitle,{S:t.subj319||T.tutorAny}),fill319(T.tutorStop,{R:T.stopRight}),'Образование');
+   own319(()=>log(fill319(T.tutorTitle,{S:t.subj319||T.tutorAny}),fill319(T.tutorStop,{R:T.stopRight}),'Образование'));
    save();return;
   }
   const was=ped319();
@@ -238,10 +244,10 @@ finishTask=function(t,...rest){
   else{const m=mentoring194();m.pedagogy=Math.min(100,f319(m.pedagogy)+C.gain);}
   const now=ped319();
   let fee=0;
-  if(tut){fee=tutorFee319(was);s.cash+=fee;if(s.clock)s.clock.income=f319(s.clock.income)+fee;}
+  if(tut){/* по проверке: гонорар — сумма с кнопки (страна та же), иначе по нынешней стране */fee=t.cc319===s.country&&Number.isFinite(t.fee319)?t.fee319:tutorFee319(was);s.cash+=fee;if(s.clock)s.clock.income=f319(s.clock.income)+fee;}
   archiveTask05(t,'completed');
-  if(tut)log(fill319(T.tutorTitle,{S:t.subj319||T.tutorAny}),fill319(T.tutorDone,{C:money(fee),X:n319(was),Y:n319(now)}),'Образование');
-  else log(T.doneTitle,fill319(T[{school:'doneSchool',camp:'doneCamp'}[kind]||'doneAssistant'],{X:n319(was),Y:n319(now)}),'Образование');
+  if(tut)own319(()=>log(fill319(T.tutorTitle,{S:t.subj319||T.tutorAny}),fill319(T.tutorDone,{C:money(fee),X:n319(was),Y:n319(now)}),'Образование'));
+  else own319(()=>log(T.doneTitle,fill319(T[{school:'doneSchool',camp:'doneCamp'}[kind]||'doneAssistant'],{X:n319(was),Y:n319(now)}),'Образование'));
   save();
   return;
  }
@@ -255,7 +261,7 @@ finishTask=function(t,...rest){
   try{
    if(t.state==='completed'){
     const N=spec&&typeof specName318==='function'?specName318(spec):fields16[f]?.name||f;
-    log(fill319(ped319T.fieldTitle,{N}),fill319(ped319T.fieldText,{N,X:n319(was),Y:n319(lv())}),'Образование');
+    own319(()=>log(fill319(ped319T.fieldTitle,{N}),fill319(ped319T.fieldText,{N,X:n319(was),Y:n319(lv())}),'Образование'));
    }
   }catch(e){console.error(e);}
   return r;
