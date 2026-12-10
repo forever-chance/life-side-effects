@@ -38,7 +38,7 @@ function roles324(p) { return p ? T324.roles[p.role] || T324.roles[p.gender === 
 // {N} — человек (личное имя), роль родителя {R}{r}{G}{D}{T}{A}; {м|ж} — по o.N, [м|ж] — герой; остальные ключи — как есть.
 function fill324(text, o = {}) {
  const N = o.N && typeof o.N === 'object' ? o.N : null, F = roles324(o.par || N), fN = N?.gender === 'f';
- const tok = { ...F, ...o, N: N ? given324(N) : o.N ?? '' };
+ const tok = { ...F, ...o, N: o.nameN ?? (N ? given324(N) : o.N ?? '') };
  return String(text ?? '')
   .replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g, (_, m, f) => s?.gender === 'f' ? f : m)
   .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, m, f) => fN ? f : m)
@@ -50,6 +50,8 @@ function mood324(d) { if (s && Number.isFinite(s.mood) && d) s.mood = clamp(s.mo
 function freq324() { try { return typeof freq277 === 'function' ? freq277('mirror324') : 1; } catch (e) { return 1; } }
 function sketchOk324() { try { return typeof sketchOpen277 !== 'function' || sketchOpen277(); } catch (e) { return true; } }
 function jailed324(p) { try { return !!p && typeof custodyActive145 === 'function' && !!custodyActive145(p); } catch (e) { return false; } }
+// 324 по проверке: человек в отъезде, больнице, под стражей (where278) — его не зовём и о нём не пишем.
+function away324(p, t = t324()) { try { return typeof busy278 === 'function' && !!busy278(p, t); } catch (e) { return false; } }
 function contact324(p) { try { return typeof contactTick27527 === 'function' ? contactTick27527(p) : t324(); } catch (e) { return t324(); } }
 // Запись «Истории»: true — попала (метки ставим только тогда).
 function rec324(title, text, tag) {
@@ -72,7 +74,8 @@ function st324() {
  return st;
 }
 // Окно 289/291/298/300/303/307/311/324 уже ждёт (в очереди или у шлюза) — новое не ставим.
-const busyRe324 = /(289|291|298|300|303|307|311|324)$/;
+// 324 по проверке: и окна 278.1 (ребёнок перед вашей языковой программой, переезд семьи героя-ребёнка).
+const busyRe324 = /(289|291|298|300|303|307|311|324)$|^(kid|move)2781$/;
 function waitsRe324(re) { return (s?.pending || []).some(q => re.test(String(q?.type || ''))) || (s?.director277?.g?.held || []).some(h => re.test(String(h?.q?.type || ''))); }
 function busy324() { return waitsRe324(busyRe324); }
 function waits324() { return !!s && waitsRe324(/324$/); }
@@ -106,7 +109,17 @@ function cap324() { try { return typeof capacity === 'function' ? fin324(capacit
 function clubPool324() {
  if (typeof clubsCatalog19 !== 'object') return [];
  const have = new Set(memberships324().filter(m => m.status !== 'left').map(m => m.type)), room = cap324() - clubHours324(), cash = avail324();
- return Object.keys(clubsCatalog19).filter(type => kidClub324(type) && !have.has(type) && fin324(clubsCatalog19[type].hours) <= room && clubFee324(type) <= cash);
+ const t = t324(), no323 = s?.mirror323?.club || {};
+ return Object.keys(clubsCatalog19).filter(type => kidClub324(type) && !have.has(type) && fin324(clubsCatalog19[type].hours) <= room && clubFee324(type) <= cash
+  && !(fin324(no323[type]?.until) > t) && langOk324(type));
+}
+// Язык занятий — как у joinClub19 (иначе «Пойти» кончится подсказкой «Нужен местный язык»).
+function langOk324(type) {
+ try {
+  if (typeof clubLanguage19 !== 'function') return true;
+  const language = typeof activityLanguage86 === 'function' ? activityLanguage86(type) : clubsCatalog19[type].language53 || country16[s.country][0];
+  return !!clubLanguage19({ type, language });
+ } catch (e) { return true; }
 }
 const clubLike324 = { strict: ['sport', 'board'], calm: ['art', 'theatre', 'literature'], anxious: ['board', 'literature', 'art'], indiff: ['sport'] };
 function heroHobbies324() { return new Set(Object.keys(s?.hobbies || {})); }
@@ -133,9 +146,15 @@ function tutorLive324() { return (s?.clock?.tasks || []).some(t => t.kind === 'a
 function privateFee324() { return fin324(c().cost) * fin324(typeof schools === 'object' ? schools.private?.fee : .3); }
 function privateOk324() { try { return typeof schoolAllowance === 'function' && privateFee324() <= schoolAllowance(); } catch (e) { return false; } }
 // Почему родитель хочет, чтобы вы бросили секцию: деньги, оценки, усталость (или ничего).
+// 324 по проверке: взнос платит школьный фонд 298 или родители за последний год сами сказали «да» на окне «Взнос до пятницы».
+function paidFor324(type) {
+ try { if (typeof fundValid298 === 'function' && fundValid298(type)) return true; } catch (e) {}
+ const a = s?.child298?.clubAsk?.[type];
+ return !!a && ['yes', 'fund'].includes(a.out) && t324() - fin324(a.t) <= 12;
+}
 function quitWhy324(m) {
  const Q = C324.kid.quit;
- if (pov324() >= Q.pov && clubFee324(m.type) > 0) return 'money';
+ if (pov324() >= Q.pov && clubFee324(m.type) > 0 && !paidFor324(m.type)) return 'money';
  if (fin324(s.school?.grades, 65) < Q.grades && fin324(clubsCatalog19[m.type]?.hours) >= 2) return 'grades';
  if (fin324(s.clock?.fatigue) >= Q.fatigue) return 'tired';
  return '';
@@ -150,6 +169,9 @@ function kidFit324(kind, P, q = null) {
  switch (kind) {
   case 'club': {
    if (activeClubs324().length >= K.maxActive || pov324() >= 2) return null;
+   const Q = C324.kid.quit, qw = s.mirror324?.kid?.qwhy;
+   if (fin324(s.school?.grades, 65) < Q.grades || fin324(s.clock?.fatigue) >= Q.fatigue) return null;
+   if (qw && ['grades', 'tired'].includes(qw.why) && t324() - fin324(qw.t) < K.afterQuit) return null;
    if (q) return q.club && kidClub324(q.club) && clubPool324().includes(q.club) ? { club: q.club, alt: q.alt && clubPool324().includes(q.alt) ? q.alt : null } : null;
    const key = P.id + '|' + t324(), club = pickClub324(P, key);
    return club ? { club, alt: altClub324(club, key) } : null;
@@ -160,13 +182,15 @@ function kidFit324(kind, P, q = null) {
    return why ? { mid: m.id, club: m.type, why } : null;
   }
   case 'tutor': {
+   if (typeof heroSchool320 === 'function' && !heroSchool320()) return null;
    if (tutorLive324() || pov324() >= 2 || avail324() < tutorFee324()) return null;
    const w = weak324(), g = fin324(s.school?.grades, 65);
    if (!w || !(g < K.grades || w.v < K.subj)) return null;
    return { subj: q?.subj || w.k };
   }
   case 'school': {
-   if (s.school.type !== 'public' || !privateOk324()) return null;
+   if (typeof heroSchool320 === 'function' && !heroSchool320()) return null;
+   if (s.school.type !== 'public' || !privateOk324() || pov324() >= C324.kid.school.pov) return null;
    const ty = ptype324(P), rich = s.background === 'high';
    if (!(ty === 'strict' || ty === 'anxious' || rich)) return null;
    if (!(fin324(s.school.grades, 65) < K.grades || rich)) return null;
@@ -197,7 +221,7 @@ function oldMonth324(st, t) {
  const K = C324.old;
  if (s.age < K.age || !(fin324(s.health, 100) < K.health || s.illness)) return false;
  if ((st.old.cnt || 0) >= K.max || t - st.old.last < K.gap) return false;
- const pool = adultKids324().filter(p => p.country === s.country && fin324(p.bond) >= K.bond && fin324(p.inner?.strain) < K.strain && !withMe324(p))
+ const pool = adultKids324().filter(p => p.country === s.country && fin324(p.bond) >= K.bond && fin324(p.inner?.strain) < K.strain && !withMe324(p) && !away324(p, t))
   .sort((a, b) => fin324(b.bond) - fin324(a.bond));
  if (!pool.length || h324('old|' + t) >= K.chance * freq324()) return false;
  s.pending.push({ type: 'old324', kind: s.illness ? 'ill' : 'weak', t, personId: pool[0].id });
@@ -208,9 +232,11 @@ function callMonth324(st, t) {
  const K = C324.call;
  if (s.age < K.age || !sketchOk324()) return;
  for (const p of adultKids324()) {
-  if (withMe324(p) || fin324(p.bond) < K.bond || t - contact324(p) > K.contact) continue;
+  if (withMe324(p) || fin324(p.bond) < K.bond || t - contact324(p) > K.contact || away324(p, t)) continue;
   if (t - (st.old.call[p.id] ?? -999) < K.gap || h324('call|' + p.id + '|' + t) >= K.chance * freq324()) continue;
-  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(T324.old.call, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) st.old.call[p.id] = t;
+  // 324 по проверке: «заехал без повода» — только ребёнок в вашем городе; далёкий — звонок и фотографии.
+  const list = local324(p) ? T324.old.call : T324.old.callFar;
+  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(list, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) st.old.call[p.id] = t;
   return;
  }
 }
@@ -278,7 +304,7 @@ function startTutor324(P, subj, pre, back) {
  const label = fill324(T.goTitle, { U: S });
  const go = () => {
   if (tutorLive324()) return;
-  if (fee > 0 && !(typeof spend231 === 'function' && spend231(fee, 'Репетитор', 'tutor324:' + t324()))) { if (typeof toast === 'function') toast('Родителям сейчас не хватает на репетитора'); return; }
+  if (fee > 0 && !(typeof spend231 === 'function' && spend231(fee, 'family-school', 'tutor324:' + t324()))) { if (typeof toast === 'function') toast('Родителям сейчас не хватает на репетитора'); return; }
   task16('academics', label, K.months, { studentId: 'self', schoolKind: 'school', course: 'school', startedAt: s.school?.startedAt, tutor324: 1, subj324: subj }, K.hours);
   rec324(label, (pre || '') + fill324(pick324(T.goText, 'tg|' + t324()), { N: P, U: S }), 'Детство');
  };
@@ -329,7 +355,7 @@ function winKid324(q) {
   }
   case 'quit': {
    const T = T324.quit, cfg = clubsCatalog19[fit.club], name = cfg.name, id = fit.mid;
-   const leave = pre => lead324(() => changeClub19(id, 'left'), /^Вы вышли из клуба/, pre);
+   const leave = pre => { st324().kid.qwhy = { why: fit.why, t: t324() }; return lead324(() => changeClub19(id, 'left'), /^Вы вышли из клуба/, pre); };
    const opts = [
     opt324(T.ok, fill324(T.okHint, { H: cfg.hours }), () => leave(fill324(T.okPre, { N: P }))),
     opt324(T.keep, fill324(T.keepHint, o), () => {
@@ -445,6 +471,7 @@ function kidKinds324(p) {
  if (a >= 13 && p.child55?.relationship?.status === 'together') out.push('love');
  return out;
 }
+function parentRole324(p) { return ['Мать', 'Отец'].includes(p?.role) ? roles324(p).R : ''; }
 function kidsHome324() { try { return typeof kidsHome298 === 'function' ? kidsHome298() : []; } catch (e) { return []; } }
 function close324(p) {
  if (!p?.alive || fin324(p.age) < 18 || jailed324(p) || !p.want || typeof personalWants !== 'object' || !personalWants[p.want]) return false;
@@ -474,15 +501,18 @@ function thoughtCands324() {
   // Пожилой герой — о взрослом ребёнке в вашем городе, который давно не звонил.
   const Q = C324.quiet;
   if (s.age >= Q.age) for (const p of adultKids324()) {
-   if (!local324(p) || withMe324(p) || fin324(p.bond) < Q.bond || t - contact324(p) < Q.months) continue;
+   if (!local324(p) || withMe324(p) || fin324(p.bond) < Q.bond || t - contact324(p) < Q.months || away324(p, t)) continue;
    add('old324', p.id, 1, () => ({ text: fill324(pick324(T324.old.quiet, 'q|' + p.id + '|' + t), { N: p }), pid: p.id, sub: 'quiet' }));
   }
  }
  // Мечты: желание близкого (карточка показывает его с доверия 50).
- if (s.age >= C324.dream.age) for (const p of s.people || []) {
-  if (!p || p.id === 'player' || !close324(p)) continue;
-  const list = T324.dream[p.want]; if (!list) continue;
-  add('dream324', p.id, .5, () => ({ text: fill324(pick324(list, 'd|' + p.id + '|' + t), { N: p }), pid: p.id, sub: 'dream', want: p.want }));
+ // 324 по проверке: один общий кандидат (вес C324.dream.w), человек — по зерну месяца; иначе мечты вытесняли остальные мысли.
+ if (s.age >= C324.dream.age) {
+  const pool = (s.people || []).filter(p => p && p.id !== 'player' && close324(p) && T324.dream[p.want]);
+  if (pool.length) {
+   const p = pick324(pool, 'dp|' + t), list = T324.dream[p.want];
+   add('dream324', 'any', C324.dream.w, () => ({ text: fill324(pick324(list, 'd|' + p.id + '|' + t), { N: p, nameN: parentRole324(p) || undefined }), pid: p.id, sub: 'dream', want: p.want }));
+  }
  }
  return out;
 }
@@ -502,7 +532,7 @@ function acts324(cur) {
    case 'worn': if (typeof childOverview55 === 'function') out.push({ label: fill324(H.kidCard, { N: p }), fn: () => childOverview55(p.id) }); break;
    case 'quiet': meet(fill324(T324.old.quietBtn, { N: p })); break;
    case 'dream':
-    meet(fill324(T324.dream.talk, { N: p }));
+    meet(parentRole324(p) ? fill324(H.talk, { N: p }) : fill324(T324.dream.talk, { N: p }));
     if (cur.want === 'travel' && s.age >= 18 && typeof launchAction24 === 'function') out.push({ label: T324.dream.trip, fn: () => launchAction24('travel52') });
     break;
   }
@@ -518,7 +548,7 @@ function still324(cur) {
   case 'money': return s.age < 18 && pov324() >= 2;
   case 'pair': return s.age < 18 && pairOk324(parents324());
   case 'teen': case 'grades': case 'worn': case 'love': return s.age >= 18 && kidsHome324().some(x => x.id === p.id) && kidKinds324(p).includes(cur.sub);
-  case 'quiet': return contact324(p) < (cur.t ?? t) && local324(p) && !withMe324(p);
+  case 'quiet': return contact324(p) < (cur.t ?? t) && local324(p) && !withMe324(p) && !away324(p, t);
   case 'dream': return close324(p) && p.want === cur.want;
  }
  return true;
@@ -535,13 +565,14 @@ if (B324.still2771) still2771 = function (cur, ...a) {
 };
 if (B324.acts2771) acts2771 = function (cur, ...a) {
  if (!srcs324.includes(cur?.src)) return B324.acts2771.call(this, cur, ...a);
- return acts324(cur);
+ // 324 по проверке: как у остальных мыслей (275.36) — ответ кнопкой сбрасывает удвоение пропусков.
+ return acts324(cur).map(o => o && typeof o.fn === 'function' ? { ...o, fn: (...x) => { try { if (typeof answered27536 === 'function') answered27536(cur); } catch (e) {} return o.fn(...x); } } : o);
 };
 
 // ---------- Близкий о вашей цели 296 ----------
 function goalWho324() {
  const B = C324.goal.bond, P = currentPartner();
- if (P?.alive && fin324(P.bond) >= B) return { p: P, kind: 'partner', W: given324(P) };
+ if (P?.alive && fin324(P.bond) >= B && !jailed324(P) && (P.cohabit || local324(P))) return { p: P, kind: 'partner', W: given324(P) };
  const par = (s.people || []).filter(p => p.alive && ['Мать', 'Отец'].includes(p.role) && fin324(p.bond) >= B && !jailed324(p)).sort((a, b) => fin324(b.bond) - fin324(a.bond))[0];
  if (par) return { p: par, kind: 'parent', W: roles324(par).R };
  const o = (s.people || []).filter(p => p.alive && p.id !== 'player' && fin324(p.age) >= 14 && fin324(p.bond) >= B + 10 && !jailed324(p)

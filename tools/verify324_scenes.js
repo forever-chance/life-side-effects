@@ -16,6 +16,7 @@
 //  6. Пожилой герой: окно «Забота · Имя» (число = исход), зарисовка «По воскресеньям · Имя», мысль «давно не звонил».
 //  7. Мечта близкого — мысль с кнопками; близкий о вашей цели — реплика к записи «Цель достигнута».
 //  8. Семейство окон: busy298/300/303/311 видят окно 324, окно 324 не ставится при окне 289…311.
+// 10. После проверки (находки Опус xhigh, по номерам).
 //  9. Месяц, отрисовка и окна (кроме лимитов при показе) не пишут и не тратят Math.random; NaN нет; продолжение снимает s.mirror324.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -122,7 +123,7 @@ const PREP = () => {
       check(BASE || /life-offline-317\.(6[3-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.63 или новее)');
       check(BASE || /director277-data\.js\?v=317\.(6[3-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.63 или новее');
       const dd = D('director277-data.js');
-      check(BASE || /kid324:'important',old324:'ordinary'/.test(dd) && /mirror324:\{tempo:true,quiet:true\}/.test(dd) && /hint324:24,old324:12,dream324:24/.test(dd), '0. director277-data.js: окна, частота, мысли 324');
+      check(BASE || /kid324:'important',old324:'ordinary'/.test(dd) && /mirror324:\{tempo:true,quiet:true\}/.test(dd) && /hint324:24,old324:12,dream324:36/.test(dd), '0. director277-data.js: окна, частота, мысли 324');
       check(BASE || /personKey277=\/\^\([^\n]*\|Забота\|Без помощи\|Приезжать чаще\|По воскресеньям\) · /.test(dd), '0. director277-data.js: забота взрослого ребёнка — ключ по человеку');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'mirror324-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'mirror324-data\.js'/.test(ta) && /ROLE_FILES = \{[^}]*'mirror324-data\.js'/.test(ta), '0. mirror324-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
@@ -343,7 +344,8 @@ const PREP = () => {
         out.grades = c && { text: c.make().text, acts: acts324({ ...c.make(), src: 'hint324' }).map(a => a.label) };
         // --- 7. мечта партнёра ---
         const P = __partner({ g: 'm' }); P.want = 'travel'; P.inner.trust = 70;
-        c = thoughtCands324().find(x => x.key === 'dream324:' + P.id);
+        for (const p of s.people) if (p !== P && p.inner && p.id !== 'player') p.inner.trust = Math.min(p.inner.trust, 40); // мечта — только партнёра
+        c = thoughtCands324().find(x => x.key === 'dream324:any');
         out.dream = c && { text: c.make().text, acts: acts324({ ...c.make(), src: 'dream324' }).map(a => a.label) };
         P.want = 'roots'; out.dreamStill = c ? still2771({ ...c.make(), src: 'dream324', want: 'travel' }) : null;
         // --- 7. близкий о цели ---
@@ -392,6 +394,111 @@ const PREP = () => {
         check(!r.bad.length, '9. NaN нет (взрослый)', r.bad);
       }
       check(!errors.length, '9. ошибок страницы нет (взрослый)', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 10. После проверки ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, PREP).then(() => ev(pg, () => {
+        const out = {};
+        const { M, F } = __kid(12);
+        s.school.grades = 40; s.background = 'mid'; s.clock.tasks = [];
+        // 1. репетитор: отмена возвращает родителям
+        __only('tutor'); const q = __m324();
+        if (q) {
+          const v = winKid324(q), c0 = M.privateCash + F.privateCash; v.opts[0].fn();
+          const t = s.clock.tasks.find(x => x.kind === 'academics' && x.tutor324), c1 = M.privateCash + F.privateCash;
+          out.paidTag = !!t?.paid27573;
+          cancelTask(t.id); if ($('#modal').open) closeModal();
+          out.refund = { paid: Math.round(c0 - c1), back: Math.round(M.privateCash + F.privateCash - c1) };
+        }
+        s.clock.tasks = [];
+        // 12. репетитор и школа — только пока учитесь в школе
+        { const H = heroSchool320; heroSchool320 = () => false; out.noSchool = [kidFit324('tutor', M), kidFit324('school', M)]; heroSchool320 = H; }
+        // 2. частная школа — не при «туго» и хуже
+        s.school.grades = 50; s.background = 'high'; s.school.type = 'public';
+        { const P0 = pov298; out.school0 = !!kidFit324('school', M); pov298 = () => ({ step: 1 }); out.school1 = kidFit324('school', M); pov298 = P0; }
+        // 4. деньги: секцию оплачивает фонд 298 или родители сказали «да» — не бросать ради денег
+        s.background = 'mid'; s.school.grades = 70; s.clock.fatigue = 10; delete s.clubs19; joinClub19('kidsSport23');
+        { const m = activeClubs324()[0], P0 = pov298; pov298 = () => ({ step: 2 });
+          out.money0 = quitWhy324(m); (s.child298 ??= {}).clubAsk = { kidsSport23: { t: s.clock.ticks, out: 'yes' } }; out.money1 = quitWhy324(m);
+          s.child298.clubAsk = {}; pov298 = P0; }
+        delete s.clubs19;
+        // 7. отказ 323 — родитель эту секцию не выбирает; 9. язык
+        { const pool0 = clubPool324(), ty = pool0[0]; (s.mirror323 ??= { v: 1 }).club = { [ty]: { t: s.clock.ticks, until: s.clock.ticks + 5 } };
+          out.no323 = { had: !!ty, still: clubPool324().includes(ty) }; s.mirror323.club = {};
+          const L = clubLanguage19; clubLanguage19 = () => false; out.lang = clubPool324().length; clubLanguage19 = L; }
+        // 8. секция — не при плохих оценках и не сразу после «бросить ради оценок»
+        s.school.grades = 30; out.clubLow = kidFit324('club', M); s.school.grades = 70;
+        st324().kid.qwhy = { why: 'grades', t: s.clock.ticks }; out.clubAfterQuit = kidFit324('club', M); delete st324().kid.qwhy;
+        out.clubOk = !!kidFit324('club', M);
+        // 13. окна 278.1 — тоже «занято»
+        s.pending = [{ type: 'kid2781', t: s.clock.ticks }]; out.busy2781 = busy324(); s.pending = [];
+        return out;
+      }));
+      if (r.error) check(false, '10. после проверки: ребёнок', r.error);
+      else {
+        check(r.paidTag && r.refund && r.refund.paid > 0 && Math.abs(r.refund.back - r.refund.paid) <= 1, '10.1 репетитор: оплата узнаётся (prepaid27573), отмена возвращает родителям', r.refund);
+        check(r.noSchool && r.noSchool.every(x => x === null), '10.12 репетитор и частная школа — только пока учитесь в школе', r.noSchool);
+        check(r.school0 && r.school1 === null, '10.2 частная школа — не при «туго» и хуже (ступень 298 от 1)', [r.school0, r.school1]);
+        check(r.money0 === 'money' && r.money1 !== 'money', '10.4 бросить ради денег — не если взнос уже согласовали (фонд 298 или «да»)', [r.money0, r.money1]);
+        check(r.no323 && r.no323.had && !r.no323.still && r.lang === 0, '10.7, 10.9 секция с отказом 323 и без языка — не предлагается', [r.no323, r.lang]);
+        check(r.clubLow === null && r.clubAfterQuit === null && r.clubOk, '10.8 записывают не при плохих оценках и не сразу после «бросить ради оценок»', [r.clubLow, r.clubAfterQuit, r.clubOk]);
+        check(r.busy2781 === true, '10.13 окно 278.1 в очереди — окно 324 не ставится', r.busy2781);
+      }
+      check(!errors.length, '10. ошибок страницы нет (ребёнок)', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, PREP).then(() => ev(pg, () => {
+        const out = {};
+        __adult(40);
+        // 3, 10. мечты: один кандидат на всех, маме — роль
+        const P = __partner({ g: 'm' }); P.want = 'travel';
+        const mom = __person('Мать', 70, 65, 'f'); mom.want = 'roots'; mom.inner.trust = 70;
+        for (const role of ['Брат', 'Сестра', 'Друг']) { const p = __person(role, 70, 38); p.want = 'career'; p.inner.trust = 70; }
+        __only('none'); __m324();
+        const d = thoughtCands324().filter(x => x.src === 'dream324');
+        out.dream = { n: d.length, w: d[0]?.w };
+        let momText = null;
+        for (let i = 0; i < 40 && !momText; i++) { s.clock.ticks++; const c = thoughtCands324().find(x => x.src === 'dream324'); const m = c?.make(); if (m?.pid === mom.id) momText = { text: m.text, acts: acts324({ ...m, src: 'dream324' }).map(a => a.label) }; }
+        out.mom = momText;
+        // 14. ответ кнопкой сбрасывает удвоение пропусков
+        { const c = thoughtCands324().find(x => x.src === 'dream324'), cur = { ...c.make(), src: 'dream324', key: c.key };
+          const st = thoughts2771(); st.ign27536 = { [c.key]: 2 }; const a = acts2771(cur)[0]; a.fn(); if ($('#modal').open) closeModal();
+          out.ign = st.ign27536[c.key] ?? null; }
+        // 11. цель: партнёр далеко или под стражей — реплика не его
+        P.cohabit = false; P.city18 = cities[s.country].find(x => x !== residenceCity());
+        out.goalFar = goalWho324()?.p?.id === P.id;
+        P.city18 = residenceCity(); out.goalNear = goalWho324()?.p?.id === P.id;
+        // 5. старость: ребёнок за границей — без «заехал»
+        const age = 76 - s.age; s.age = 76; s.birthYear = s.year - 76; for (const p of s.people) p.age += age;
+        const son = __person('Ребенок', 80, 48, 'm'); son.country = 'fr'; son.city18 = countries.fr.city || cities.fr[0]; son.contactTick05 = s.clock.ticks;
+        mirror324Cfg.call.chance = 1; const st = st324(); st.old.call = {};
+        const texts = [];
+        for (let i = 0; i < 6; i++) { st.old.call = {}; if (s.director277) { s.director277.sk = []; s.director277.y = null; } st.mt = null; s.clock.ticks++; son.contactTick05 = s.clock.ticks; month324(); const e = s.log.find(x => /^По воскресеньям · /.test(x.title)); if (e) { texts.push(e.text); e.title = 'x'; } }
+        out.far = texts;
+        // 6. человек в отъезде (where278) — ни окна, ни зарисовки, ни мысли
+        son.country = s.country; son.city18 = residenceCity(); s.health = 40;
+        const B = busy278; busy278 = () => 'в отпуске';
+        __only('old'); out.oldBusy = __m324(); mirror324Cfg.call.chance = 1; st.old.call = {}; const n0 = s.log.length; st.mt = null; s.clock.ticks++; month324(); out.callBusy = s.log.slice(0, s.log.length - n0).some(x => /^По воскресеньям/.test(x.title));
+        son.contactTick05 = -999; son.since27527 = -999; out.quietBusy = thoughtCands324().some(x => x.src === 'old324');
+        busy278 = B; out.quietFree = thoughtCands324().some(x => x.src === 'old324');
+        return out;
+      }));
+      if (r.error) check(false, '10. после проверки: взрослый', r.error);
+      else {
+        if (DUMP) note('мама: ' + JSON.stringify(r.mom) + ' · далеко: ' + JSON.stringify(r.far));
+        check(r.dream.n === 1 && r.dream.w <= .5, '10.3 мечты — один общий кандидат с весом не больше 0,5 (за 10 лет ≈ 5% мыслей — прогон в CHANGES)', r.dream);
+        check(r.mom && /^Мама /.test(r.mom.text) && r.mom.acts.includes('Поговорить с мамой'), '10.10 мечта мамы — «Мама …», «Поговорить с мамой»', r.mom);
+        check(r.ign === null, '10.14 ответ кнопкой на мысль 324 сбрасывает удвоение пропусков (answered27536)', r.ign);
+        check(r.goalFar === false && r.goalNear === true, '10.11 близкий о цели — не партнёр в другом городе', [r.goalFar, r.goalNear]);
+        check(r.far.length > 0 && r.far.every(x => !/заехал/.test(x)), '10.5 ребёнок за границей — «По воскресеньям» без «заехал»', r.far);
+        check(!r.oldBusy && !r.callBusy && !r.quietBusy && r.quietFree, '10.6 человек в отъезде (where278) — ни «Заботы», ни зарисовки, ни мысли', [r.oldBusy, r.callBusy, r.quietBusy, r.quietFree]);
+      }
+      check(!errors.length, '10. ошибок страницы нет (взрослый)', errors.slice(0, 3));
       await ctx.close();
     }
   } finally {
