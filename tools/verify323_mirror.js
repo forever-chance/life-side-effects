@@ -114,7 +114,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /mirror323/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-323.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/mirror/inventory-323.md')), '0. CLAUDE.md, CHANGES-323.txt, инвентаризация');
       const dd = D('director277-data.js');
-      check(BASE || /323: зеркальность/.test(dd) && /personKey277=\/\^\(Переезжает к вам/.test(dd), '0. director277-data.js: записи 323 — ответ, ключ по человеку');
+      check(BASE || /323: зеркальность/.test(dd) && /personKey277=\/\^\([^\n]*\|Переезжает к вам\|/.test(dd), '0. director277-data.js: записи 323 — ответ, ключ по человеку');
     }
 
     // ---------- 1–4. Взрослый герой ----------

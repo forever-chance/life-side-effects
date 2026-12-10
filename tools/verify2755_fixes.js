@@ -324,6 +324,8 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       __away(p);
       out.awayWhy = initiativeWhy68(p, 'children'); out.awayOffer = !!offer('children');
       out.cohabitAway = initiativeWhy68(p, 'cohabit');
+      // 323: издалека партнёр может сам предложить переехать к вам — причина (или её нет) — из одной проверки cohabitWhy323.
+      out.cohabit323 = typeof cohabitWhy323 === 'function' ? cohabitWhy323(p, 'npc') : null;
       // Другой город той же страны — тоже врозь.
       p.country = s.country; p.city18 = cities[s.country].find(c => c !== residenceCity());
       out.cityWhy = initiativeWhy68(p, 'children');
@@ -343,7 +345,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     });
     check(r.localWhy === '', 'дети: рядом партнёр может предложить подготовку к родительству', r.localWhy);
     check(r.awayWhy === 'Вы живёте в разных городах' && !r.awayOffer && r.cityWhy === 'Вы живёте в разных городах', 'дети: партнёр в другой стране и в другом городе не предлагает подготовку к родительству', r);
-    check(!!r.cohabitAway, 'съехаться: на расстоянии нельзя (как и было) — «' + r.cohabitAway + '»', r.cohabitAway);
+    check(r.cohabit323 !== null ? r.cohabitAway === r.cohabit323 : !!r.cohabitAway, 'съехаться на расстоянии: до 323 — нельзя; с 323 — одна проверка (партнёр сам переезжает к вам) — «' + r.cohabitAway + '»', [r.cohabitAway, r.cohabit323]);
     check(!r.talk.open && r.pending === 0 && r.childTalk === false && r.again, 'дети: разговор «о детях», пока вы врозь, не показывается и вернётся позже', r);
     check(r.backWhy === '' && r.talkLocal.open && /родительств/.test(r.talkLocal.title), 'дети: снова в одном городе — предложение и разговор как раньше', r.talkLocal.title);
     check(!errors.length, 'дети: без ошибок страницы', errors);
