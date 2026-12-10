@@ -145,6 +145,8 @@ run verify27585_secrets.inf node tools/verify27585_secrets.js
 run verify27586_quarrels.inf node tools/verify27586_quarrels.js
 # 275.87: «Отношения II: чувства и повторы» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27587_feelings.inf node tools/verify27587_feelings.js
+# 275.88: «Открытые отношения и многобрачие» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27588_poly.inf node tools/verify27588_poly.js
 # 318: «Навыки профессий» — с индексом и INF=off.
 run verify318_skills.inf node tools/verify318_skills.js
 run verify318_skills env INF=off node tools/verify318_skills.js
