@@ -242,7 +242,7 @@ function reveal85(P,how,only=null){
  if(only)items=items.filter(x=>only.includes(x.id));
  if(!items.length&&how!=='child')return null;
  const t=t85(),key=P.id+'|'+t+'|'+(P.know27585?.n||0);
- for(const x of items){if(x.l)x.l.k27585=1;if(x.f)x.f.kn=1;}
+ for(const x of items){if(x.l){x.l.k27585=1;x.l.discovered=true;}if(x.f)x.f.kn=1;} // discovered — для affair2772 (сцена ревнивого 277.2)
  const ids=[...new Set([...items.map(x=>x.id),...(how==='child'&&only?only.filter(id=>person85(id)):[])])]; // 275.85 по проверке: ребёнок от уже известной связи
  const hit=hit85(P,items,how);
  rel85(P,{trust:-hit.trust,strain:hit.strain},'affair');
@@ -908,9 +908,10 @@ function caseFor85(mom,k){
  if(!k||(k.age??0)>=18)return;
  s.div27581??={c:{}};
  const C=s.div27581.c,c=C[mom.id];
- // У мамы уже есть дело 275.81, где дети живут с вами или ещё решается, — новорождённый в него не входит (иначе
- // переехал бы к вам): живёт у мамы отдельно (обёртка with27581), без алиментов по этому делу.
- if(c&&(c.st!=='done'||c.w==='player')){k.side27585.own=1;return;}
+ // У мамы уже есть дело 275.81, где дети живут с вами, — новорождённый в него не входит (иначе переехал бы к вам):
+ // живёт у мамы отдельно (обёртка with27581), без алиментов (известное ограничение). Дело ещё решается — входит в него,
+ // решение 275.81 одно на всех детей.
+ if(c&&c.st==='done'&&c.w==='player'){k.side27585.own=1;return;}
  if(c){if(!c.kids.includes(k.id))c.kids.push(k.id);return;}
  C[mom.id]={t:t85(),st:'done',kids:[k.id],n:0,w:mom.id,how:'deal',done:t85(),side27585:1};
 }
@@ -1173,7 +1174,12 @@ function migrate85(){
  if(Array.isArray(f?.sideDiscoveries63)){
   // «Раскрыть через 3 месяца» (тайные отношения) — в подозрение; записи со сроком сейчас (сцена 277.2) разберёт discoveries85.
   if(P&&f.sideDiscoveries63.some(x=>x.partnerId===P.id&&x.due>t))P.sus27585={v:15};
-  f.sideDiscoveries63=f.sideDiscoveries63.filter(x=>x&&x.due<=t);
+  // Старые «через 3 месяца» от начала тайных отношений, чей срок как раз наступил, — не раскрытие (их заменило подозрение).
+  f.sideDiscoveries63=f.sideDiscoveries63.filter(x=>{
+   if(!x||x.due>t)return false;
+   let l=null;try{l=savedSideRelationships63(f).find(y=>y.partnerId===x.partnerId&&y.otherId===x.otherId);}catch(e){}
+   return !(l&&Number.isFinite(l.startedTick)&&l.startedTick+3===x.due);
+  });
  }
  let list=[];try{list=savedSideRelationships63(f);}catch(e){}
  const keep=[];
@@ -1263,12 +1269,25 @@ function discoveries85(){
  f.sideDiscoveries63=[];
  const t=t85(),P=partner85(),ids=[];
  for(const x of L)if(x&&x.due<=t&&P&&x.partnerId===P.id&&x.otherId)ids.push(x.otherId);
- if(ids.length)reveal85(P,'caught',ids);
+ if(!ids.length)return;
+ const r=reveal85(P,'caught',ids);
+ if(!r)rel85(P,{strain:2,trust:2}); // раскрывать нечего (связь уже известна или кончилась) — как обещает кнопка сцены
+}
+// Ребёнок, живший у мамы вне дела 275.81 (side27585.own), — мама умерла: переезжает к вам.
+function ownKids85(){
+ for(const k of s.people||[]){
+  if(!k||k.alive===false||!k.side27585?.own)continue;
+  const M=person85(k.side27585.mom);
+  if(M&&M.alive!==false)continue;
+  k.side27585.own=0;k.country=s.country;k.city18=typeof residenceCity==='function'?residenceCity():k.city18;
+  if((k.age??0)<18&&typeof T27581==='object'&&M)log(fill27581(T27581.deadTitle,M),fill27581(T27581.deadText,M),'Семья',true);
+ }
 }
 function month85(){
  if(!s||s.dead)return;
  migrate85();
  discoveries85();
+ ownKids85();
  sideClean85();
  ultCheck85();
  kbMonth85();testMonth85();pastMonth85();therapyMonth85();

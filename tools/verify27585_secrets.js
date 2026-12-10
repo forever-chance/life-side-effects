@@ -570,6 +570,32 @@ const mkPrelude = () => {
         mon();
         const nb = s.people.find(p => p.side27585 && p.side27585.mom === M.id && p.age === 0);
         out.m5 = nb ? { own: !!nb.side27585.own, w: with27581(nb)?.id === M.id, k0: with27581(k0) == null, kids: s.div27581.c[M.id].kids.length } : null;
+        // Перепроверка 1: дело мамы ещё решается — новорождённый входит в него (решение одно на всех).
+        const M2 = mk('Бывший партнер', 50, { age: 31 }); const k2 = __kid(4, 'm', M2);
+        s.div27581.c[M2.id] = { t: s.clock.ticks, st: 'open', kids: [k2.id], n: 0, prev: null };
+        st85().kb.push({ mother: M2.id, t0: s.clock.ticks - 9, due: s.clock.ticks, plan: 'money', g: 'f' });
+        mon();
+        const nb2 = s.people.find(p => p.side27585 && p.side27585.mom === M2.id && p.age === 0);
+        out.r1 = nb2 ? { own: !!nb2.side27585.own, inCase: (s.div27581.c[M2.id]?.kids || []).includes(nb2.id) } : null;
+        // Перепроверка 2: ребёнок у мамы вне дела, мама умерла — переезжает к вам, запись.
+        const nbM = s.people.find(p => p.side27585 && p.side27585.mom === M.id && p.age === 0);
+        if (nbM) { nbM.city18 = 'Другой город'; M.alive = false; mon(); out.r2 = { own: !!nbM.side27585.own, city: nbM.city18 === residenceCity(), country: nbM.country === s.country, rec: s.log.some(e => e.title === 'Дети теперь с вами · ' + M.name) }; }
+        // Перепроверка 4: раскрытая связь — discovered (affair2772 её не видит); раскрывать нечего — strain −2, trust +2.
+        const Z4 = mk('Знакомый', 60); side(P2, Z4); reveal85(P2, 'confess', [Z4.id]); s.pending = [];
+        out.r4 = { disc: !!sideRelationship63(Z4.id)?.discovered, a2772: typeof affair2772 === 'function' ? affair2772(P2) : 'no' };
+        saveSideRelationships63([]);
+        P2.inner.trust = 50; P2.inner.strain = 30; s.familyLife.sideDiscoveries63 = [{ partnerId: P2.id, otherId: Z4.id, due: s.clock.ticks }];
+        discoveries85(); out.r4.rel = [P2.inner.trust, P2.inner.strain];
+        // Перепроверка 3: миграция — «через 3 месяца» от начала связи с наступившим сроком не раскрывается.
+        if (P2.role === 'Партнер') {
+          const Z3 = mk('Знакомый', 60); P2.know27585 = null;
+          s.familyLife.sideRelationships63 = [{ partnerId: P2.id, otherId: Z3.id, startedTick: s.clock.ticks - 3, discovered: false }];
+          s.familyLife.sideDiscoveries63 = [{ partnerId: P2.id, otherId: Z3.id, due: s.clock.ticks }];
+          s.secret27585.mig = 0;
+          migrate85(); discoveries85();
+          out.r3 = { know: !!P2.know27585, left: (s.familyLife.sideDiscoveries63 || []).length };
+          s.familyLife.sideRelationships63 = [];
+        }
         // Отложенный «Вопрос» после раскрытия — не приходит.
         openQ({ type: 'sus27585', id: P2.id, t: s.clock.ticks });
         out.m6 = { open: !!document.querySelector('#modal')?.open && /^Вопрос · /.test(document.querySelector('#modal h2')?.textContent || '') }; __close();
@@ -593,6 +619,10 @@ const mkPrelude = () => {
         check(BASE || r.m4.m >= r.m4.ans + 1, 'мелочь: срок ультиматума «работа» не короче ответа руководителя 302', r.m4);
         check(BASE || r.m5 && r.m5.own && r.m5.w && r.m5.k0 && r.m5.kids === 1, 'мелочь: дело мамы, где дети с вами, — новорождённый отдельно, у мамы', r.m5);
         check(BASE || !r.m6.open, 'мелочь: отложенный «Вопрос» без тайн не приходит', r.m6);
+        check(BASE || r.r1 && !r.r1.own && r.r1.inCase, 'перепроверка 1: дело мамы ещё решается — новорождённый в деле, не «отдельно»', r.r1);
+        check(BASE || r.r2 && !r.r2.own && r.r2.city && r.r2.country && r.r2.rec, 'перепроверка 2: мама умерла — ребёнок переезжает к вам, запись', r.r2);
+        check(BASE || r.r3 && !r.r3.know && r.r3.left === 0, 'перепроверка 3: миграция — старое «через 3 месяца» на границе не раскрывается', r.r3);
+        check(BASE || r.r4.disc && r.r4.a2772 == null && r.r4.rel[0] === 52 && r.r4.rel[1] === 32, 'перепроверка 4: раскрытая связь — discovered; раскрывать нечего — как обещает кнопка сцены', r.r4);
         check(!r.bad.length, '14. NaN и бесконечности — нет', r.bad);
       }
       check(!errors.length, 'по проверке: ошибок страницы нет', errors.slice(0, 3));
