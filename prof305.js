@@ -240,7 +240,7 @@ if(prof305On&&B305.vacancyBuild273)vacancyBuild273=function(v,a,ctx,...rest){
  try{
   const T=v&&v.trainee305,p=T&&profession16(v.profession);
   if(card&&T&&p&&Array.isArray(card.rows)){
-   const left=Math.max(1,Math.ceil(T.m-have305(p.id))),full=localAmount16(Math.round(v.salary*T.mul),v.country)/12;
+   const left=Math.max(1,Math.ceil(T.m-have305(p.id,v.country)/* 321: стаж — в стране вакансии */)),full=localAmount16(Math.round(v.salary*T.mul),v.country)/12;
    const row={label:cap305(T.word),value:(T.kind==='study'?'учёба со стипендией · ':'')+span305(left),note:residNote305(T,p,v.country)+' · около '+money(full)+'/мес.'};
    const i=card.rows.findIndex(r=>r&&r.label==='Получите');
    card.rows.splice(i>=0?i+1:0,0,row);
@@ -262,7 +262,7 @@ if(prof305On&&B305.jobDetailData20)jobDetailData20=function(v,...rest){
  try{
   const T=v&&v.trainee305,p=T&&profession16(v.profession);
   if(T&&p&&d&&Array.isArray(d.sections)){
-   const left=Math.max(1,Math.ceil(T.m-have305(p.id)));
+   const left=Math.max(1,Math.ceil(T.m-have305(p.id,v.country)/* 321: стаж — в стране вакансии */));
    d.sections.unshift(section20(cap305(T.word),[fact20('Срок',span305(left)+(T.kind==='study'?' · учёба со стипендией':' · место стажёра')),fact20('Потом',p.title+(T.lic==='after'&&p.license?' — после экзамена':'')),fact20('Как это устроено',residText305(T,p,v.country,left))]));
   }
  }catch(e){console.error(e);}
