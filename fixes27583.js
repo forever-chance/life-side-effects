@@ -10,7 +10,7 @@
 // (4) 316: партнёр сам недавно звал замуж — «да» вероятнее, отказ — своими словами; финал 309 — без «судьбы» у того,
 // кто остался рядом. Отрисовка не пишет, случайные числа игры не тратятся.
 const B27583={};
-for(const k of ['queueOnce','prefsScene2772','waitMonth27580','marryOdds316','askMarry316','forkView309'])
+for(const k of ['queueOnce','prefsScene2772','waitMonth27580','marryOdds316','askMarry316','marriageDialog','forkView309'])
  B27583[k]=typeof window[k]==='function'?window[k]:null;
 function t27583(){return s?.clock?.ticks??0;}
 
@@ -39,7 +39,8 @@ if(B27583.queueOnce)queueOnce=function(event,...rest){
  try{
   if(event&&event.type==='npcChildren'){
    const P=event.id?living(event.id):currentPartner();
-   if(waitKids27583(P))return;
+   // chapter.js ставит sceneFlags.childTalk до queueOnce: отброшенный разговор — флаг назад (как 27547), иначе его не будет.
+   if(waitKids27583(P)){if(P&&P.sceneFlags)P.sceneFlags.childTalk=false;return;}
   }
  }catch(e){console.error(e);}
  return B27583.queueOnce.call(this,event,...rest);
@@ -92,8 +93,10 @@ try{
 try{if(typeof s!=='undefined'&&s&&Array.isArray(s.people)&&s.people.length)wedFix27583();}catch(e){console.error(e);}
 
 // ---------- 4. 316: партнёр сам недавно звал замуж ----------
-// Его прежние предложения (initiatives68, kind 'marry', не открытые, за 5 лет) — слагаемое шанса «да» (на кнопке и в броске
-// одно число) и реплика отказа своими словами.
+// Его прежние предложения (initiatives68, kind 'marry', не открытые, за 5 лет) — слагаемое шанса «да» только на ВАШЕ
+// предложение (окно marriageDialog — число на кнопке, askMarry316 — бросок; own27583) и реплика отказа своими словами.
+// Его собственную инициативу (initiativeWhy68 'marry') бонус не меняет — иначе после ваших отказов он предлагал бы охотнее.
+let own27583=0;
 function iniPast27583(P){
  try{
   const z=s?.initiatives68;if(!P||!Array.isArray(z?.offers))return 0;
@@ -106,7 +109,7 @@ if(B27583.marryOdds316)marryOdds316=function(P,...rest){
  const o=B27583.marryOdds316.call(this,P,...rest);
  try{
   const n=iniPast27583(P);
-  if(o&&!o.ini&&n>0&&typeof romance316Cfg==='object'){
+  if(own27583>0&&o&&!o.ini&&n>0&&typeof romance316Cfg==='object'){
    const C=romance316Cfg.marry,b=.08*Math.min(3,n);
    o.f=[...(o.f||[]),['iniPast',b]];
    o.yes=r4_316(cl316(o.yes+b,C.min,C.max));
@@ -117,11 +120,15 @@ if(B27583.marryOdds316)marryOdds316=function(P,...rest){
 };
 if(B27583.askMarry316)askMarry316=function(id,...rest){
  const P=living(id),T=typeof romance316Texts==='object'?romance316Texts:null;
- if(!P||!T||!iniPast27583(P))return B27583.askMarry316.call(this,id,...rest);
- const no=T.marryNo,why=T.marryNoWhy;
- T.marryNo=T27583.marryNoPast;T.marryNoWhy={};
- try{return B27583.askMarry316.call(this,id,...rest);}finally{T.marryNo=no;T.marryNoWhy=why;}
+ own27583++;
+ try{
+  if(!P||!T||!iniPast27583(P))return B27583.askMarry316.call(this,id,...rest);
+  const no=T.marryNo,why=T.marryNoWhy;
+  T.marryNo=T27583.marryNoPast;T.marryNoWhy={};
+  try{return B27583.askMarry316.call(this,id,...rest);}finally{T.marryNo=no;T.marryNoWhy=why;}
+ }finally{own27583--;}
 };
+if(B27583.marriageDialog)marriageDialog=function(...args){own27583++;try{return B27583.marriageDialog.apply(this,args);}finally{own27583--;}};
 
 // ---------- 5. Финал 309: «нет» на предложение, а человек остался рядом ----------
 if(B27583.forkView309)forkView309=function(L,r,...a){
@@ -177,10 +184,14 @@ if(B27583h.settleLiving32)settleLiving32=function(income,expense,...rest){
  try{if(deal&&B27583h.household27514&&finance39().lastHousehold<s.clock.ticks)x=split27583(B27583h.household27514(),deal);}catch(e){x=null;}
  if(!x)return B27583h.settleLiving32.call(this,income,expense,...rest);
  const P=living(deal.parentId),pa=parentAvailable17,tr=transaction17,key='household:'+s.clock.ticks,A=x.a;
- parentAvailable17=function(p,...q){const v=pa.call(this,p,...q);return p&&p.id===P.id&&A>0?v+A:v;};
+ // Надбавка — только до платежа за быт (transaction17 с ключом месяца): дальше в том же расчёте корм питомцев
+ // (settleFamilyPetCare183), учёба (payTuition17) и прочее видят настоящие деньги родителя.
+ let used=false;
+ parentAvailable17=function(p,...q){const v=pa.call(this,p,...q);return !used&&p&&p.id===P.id&&A>0?v+A:v;};
  transaction17=function(args,...q){
-  if(args&&args.key===key&&A>0)args={...args,parts:(args.parts||[]).map(y=>y&&y.payer===P.id?{...y,amount:Math.max(0,(+y.amount||0)-A)}:y)};
-  return tr.call(this,args,...q);
+  const mine=!used&&args&&args.key===key;
+  if(mine&&A>0)args={...args,parts:(args.parts||[]).map(y=>y&&y.payer===P.id?{...y,amount:Math.max(0,(+y.amount||0)-A)}:y)};
+  try{return tr.call(this,args,...q);}finally{if(mine)used=true;}
  };
  try{return B27583h.settleLiving32.call(this,income,Math.max(0,(+expense||0)-x.b),...rest);}
  finally{parentAvailable17=pa;transaction17=tr;}

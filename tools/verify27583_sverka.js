@@ -210,8 +210,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         try { prefsOwn2772(P).kids = 2; } catch (e) {} P.childrenWish = 'yes'; out.why = kidsWhy27547(P);
         const z = initiatives68(); const t = s.clock.ticks;
         (z.wait27580 ??= []).push({ id: P.id, kind: 'children', until: t + 12 });
-        s.pending = []; queueOnce({ type: 'npcChildren', id: P.id });
-        out.queued = s.pending.some(q => q.type === 'npcChildren'); s.pending = [];
+        P.sceneFlags = P.sceneFlags || {}; P.sceneFlags.childTalk = true; s.pending = []; queueOnce({ type: 'npcChildren', id: P.id });
+        out.queued = s.pending.some(q => q.type === 'npcChildren'); out.flag = P.sceneFlags.childTalk; s.pending = [];
         // Через год: общий ребёнок родился после договорённости — ожидание снимается молча.
         const k = __kid(0, 'f', P); k.bio27.born = t + 6;
         s.clock.ticks = t + 13; const n0 = s.log.length;
@@ -231,7 +231,12 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         // 7. 316: партнёр сам звал замуж — шанс «да» выше.
         const o0 = marryOdds316(P).yes;
         z.offers.push({ id: 'ini-x', person: P.id, kind: 'marry', status: 'declined', created: s.clock.ticks - 6, expires: s.clock.ticks - 2 });
-        const o1 = marryOdds316(P); out.odds = [o0, o1.yes]; out.factor = (o1.f || []).some(f => f[0] === 'iniPast');
+        const o1 = marryOdds316(P); out.iniOdds = o1.yes;
+        // Ваше предложение (окно «Предложить брак» и бросок) — с бонусом; его инициатива — без.
+        own27583++; let o2; try { o2 = marryOdds316(P); } finally { own27583--; }
+        out.odds = [o0, o2.yes]; out.factor = (o2.f || []).some(f => f[0] === 'iniPast');
+        marriageDialog(P.id); out.btn = [...document.querySelectorAll('#modal button')].map(b => b.textContent).find(x => /Сделать предложение/.test(x)) || ''; __close();
+        out.btnPct = split316(o2).Y;
         // 8. Тексты: части и закон Турции.
         out.law = lawText27582('tr'); out.parts = typeof partsW27582 === 'function' ? [1, 2, 5, 11, 22].map(partsW27582) : [];
         return out;
@@ -239,10 +244,13 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       if (r.error) check(false, '4. сценарий', r);
       else {
         check(r.why === '' && !r.queued, '4. «Подождать · год» о ребёнке: годовой разговор о детях не приходит (сам по себе он бы пришёл)', r);
+        check(BASE || r.flag === false, '4. отброшенный разговор о детях снимает флаг childTalk — после ожидания он сможет прийти', r.flag);
         check(r.waitLeft === 0 && !r.lost, '4. общий ребёнок родился — ожидание снято молча, без «Разговор не состоялся»', r);
         check(r.exMarried === false && r.exWed, '5. бывший «в браке» после отката — брак снят при открытии, развод — первым месяцем', r);
         check(!r.secret, '6. тайна, ставшая известной бывшему, — без записи', r);
         check(r.odds[1] > r.odds[0] && r.factor, '7. партнёр сам звал замуж — шанс «да» выше, слагаемое в «Помогает»', r.odds);
+        check(BASE || r.iniOdds === r.odds[0], '7. его собственная инициатива брака бонуса не видит (после ваших отказов он не предлагает охотнее)', [r.iniOdds, r.odds[0]]);
+        check(BASE || new RegExp('«да» ' + r.btnPct + '%|' + r.btnPct + '%').test(r.btn), '7. на кнопке «Сделать предложение» — шанс с бонусом (' + r.btnPct + '%)', r.btn);
         check(/всё, что причитается/.test(r.law) && !/всей своей/.test(r.law), '8. Турция: «всё, что причитается ему по закону»', r.law);
         check(r.parts.join() === '1 часть,2 части,5 частей,11 частей,22 части', '8. «2 части», «5 частей»', r.parts);
       }
@@ -320,8 +328,12 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
           out.parMin = Math.min(...par.map(p => p.privateCash));
           // Долг: денег у героя нет.
           s.cash = 0; const d0 = debt(); out.dbg = [];
+          // Собака мамы (платит мама, бедная): корм — только из её настоящих денег, не из доли семьи за быт.
+          const mom = par.find(p => p.role === 'Мать') || par[0];
+          const dog = typeof makePet291 === 'function' ? makePet291({ key: 'mom27583', kind: 'dog', owner: mom.id, keeper: mom.id, payer: mom.id }) : null;
+          out.petPaid = [];
           const rand = Math.random; Math.random = __calm(rand);
-          try { for (let k = 0; k < 6; k++) { __month(); out.dbg.push([s.housing.mode, Math.round(debt() - d0), Math.round(Math.min(...par.map(p => p.privateCash)))]); out.parMin = Math.min(out.parMin, ...par.map(p => p.privateCash)); } } finally { Math.random = rand; }
+          try { for (let k = 0; k < 6; k++) { __month(); out.dbg.push([s.housing.mode, Math.round(debt() - d0), Math.round(Math.min(...par.map(p => p.privateCash)))]); if (dog) { const L = ensureFamily17().ledger.filter(e => e.key === 'pet-family-care:' + dog.id + ':' + s.clock.ticks); out.petPaid.push(L.reduce((n, e) => n + e.parts.reduce((m, x) => m + x.amount, 0), 0)); } out.parMin = Math.min(out.parMin, ...par.map(p => p.privateCash)); } } finally { Math.random = rand; }
           out.debt = debt() - d0; out.cost = c().cost / 12;
           out.rec = (finance39().receipts || []).filter(q => q.kind === 'parent-support').slice(-3);
           out.bad = __bad();
@@ -338,6 +350,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(r.mode === 'parents' && r.deal, '11. герой 20 лет без работы живёт у родителей', r);
         check(BASE || r.debt < z.debt * .75, '11. долг за быт растёт заметно медленнее (' + Math.round(r.debt) + ' против ' + Math.round(z.debt) + ')', { r: r.debt, z: z.debt });
         check(r.parMin >= 0, '11. родители не уходят в минус', r.parMin);
+        check(BASE || (r.petPaid || []).length === 6 && r.petPaid.every(v => v < .01), '11. корм собаки мамы — не из доли семьи за быт: у бедной мамы на него денег нет (' + (r.petPaid || []).map(Math.round).join(', ') + ')', r.petPaid);
         const diffs = (r.F || []).map((f, i) => f - r.fact[i]);
         check(diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2), '11. прогноз = факт (разница ' + diffs.join(', ') + ')', { F: r.F, fact: r.fact, mb: r.mb });
         check(BASE || r.L.some(l => /берут на себя родители/.test(l[2] || '')), '11. «Финансы»: «ещё N берут на себя родители»', r.L);
