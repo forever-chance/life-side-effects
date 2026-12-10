@@ -158,6 +158,9 @@ run verify320_student env INF=off node tools/verify320_student.js
 # 321: «Профессии, шаг 3: как стать … в этой стране» — с индексом и INF=off.
 run verify321_paths.inf node tools/verify321_paths.js
 run verify321_paths env INF=off node tools/verify321_paths.js
+# 322: «Работа после учёбы и виза выпускника» — с индексом и INF=off.
+run verify322_grad.inf node tools/verify322_grad.js
+run verify322_grad env INF=off node tools/verify322_grad.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

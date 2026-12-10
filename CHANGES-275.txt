@@ -1,7 +1,7 @@
 СБОРКА 275.88 «Открытые отношения и многобрачие» (пункт 22 бэклога 05.12, просьба владелицы #96).
 
 Новые файлы fixes27588-data.js (закон о втором браке polygamy27588 по 25 странам, числа cfg27588, тексты T27588 — в
-LIVE_DATA и MARKUP_FILES text_audit) и fixes27588.js — после fixes27587*.js, последними перед forks306.js, ?v=317.58;
+LIVE_DATA и MARKUP_FILES text_audit) и fixes27588.js — после fixes27587*.js и grad322*.js (322), последними перед forks306.js, ?v=317.58;
 fixes27588-win.js — после fixes27587-win.js, до gate277b.js (окно очереди rev27588). Классы окна и записей, частота open88
 — строками в director277-data.js (?v=317.58). Кэш life-offline-317.58. Тексты и таблица закона для владелицы —
 docs/plans/polygamy/texts-polygamy.md (собирает DOCS=1 node tools/verify27588_poly.js; правятся в data-файле без кода).
