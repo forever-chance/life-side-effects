@@ -194,12 +194,16 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
         s.job = null; s.workHours = null;
         x.experience.jobs.doctor = 60; if (s.prof321) s.prof321.mo = { doctor: { ru: 60 } };
         out.de = need305(p, 'de'); out.de = out.de && { m: out.de.m, left: out.de.left };
+        // карточка немецкой вакансии: срок — по стажу в Германии (have305 со страной вакансии)
+        try { const vd = __vac('doctor', 'de'); const card = vd && vacancyBuild273(vd, null, { detail: jobDetailData20(vd) }); out.deRow = card && card.rows.find(q => q.label === 'Ординатура'); out.deSec = vd && jobDetailData20(vd).sections[0].rows.find(q => q.label === 'Срок'); } catch (e) { out.deErr = String(e); }
         // Нидерланды → Германия (ЕС): засчитывается
         x.experience.jobs.doctor = 36; if (s.prof321) s.prof321.mo = { doctor: { nl: 36 } };
         const n2 = need305(p, 'de'); out.nl = n2 && { m: n2.m, left: n2.left };
         // США → Канада: засчитывается; Канада → США: нет
         x.experience.jobs.doctor = 24; if (s.prof321) s.prof321.mo = { doctor: { us: 24 } };
         const n3 = need305(p, 'ca'); out.ca = n3 && { left: n3.left, st: !!n3.svcStage321 };
+        x.experience.jobs.doctor = 72; if (s.prof321) s.prof321.mo = { doctor: { us: 72 } };
+        const n4 = need305(p, 'ca'); out.ca72 = n4 && { left: n4.left, st: !!n4.svcStage321 };
         // окно в Германии: «ординатура другой страны здесь не засчитывается»
         x.experience.jobs.doctor = 60; if (s.prof321) s.prof321.mo = { doctor: { ru: 60 } };
         if (typeof pathMenu321 === 'function') { pathMenu321('doctor', 'de'); out.row = __rows().find(q => q.l === 'Ординатура'); __close(); }
@@ -211,6 +215,8 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       check(r.nl && r.nl.left === 24, '2. три года в Нидерландах (ЕС) засчитываются — осталось 2 года', r.nl);
       check(r.ca && r.ca.left === 36 && r.ca.st, '2. ординатура США засчитывается в Канаде; дальше — 3 года службы с дипломом другой страны', r.ca);
       check(r.row && /не засчитывается/.test(r.row.n), '2. окно: «ординатура другой страны здесь не засчитывается»', r.row);
+      check(r.deRow && /5 лет/.test(r.deRow.value) && r.deSec && /5 лет/.test(r.deSec.value), '2. карточка и «Подробнее» немецкой вакансии: ординатура 5 лет (стаж — в стране вакансии)', [r.deRow, r.deSec, r.deErr]);
+      check(r.ca72 && r.ca72.left === 36 && r.ca72.st, '2. Канада: шесть лет в США закрывают ординатуру, но не службу — служба 3 года целиком', r.ca72);
       check(!errors.length, '2. ошибок страницы нет', errors);
       await ctx.close();
     }
@@ -224,7 +230,10 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
         __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1, country: 'za' }); x.licenses = ['doctor:za'];
         const v = __vac('doctor');
         out.v = v && { title: v.title, T: v.trainee305 && { m: v.trainee305.m, svc: v.trainee305.svc321 } };
+        try { const card = vacancyBuild273(v, null, { detail: jobDetailData20(v) }); const T = v.trainee305; out.note = (card.rows.find(q => q.label === 'Ординатура') || {}).note; out.noteX = money(localAmount16(Math.round(v.salary * T.mul * T.svc321.share), v.country) / 12); out.more = ((card.more || []).find(q => q.title === 'Ординатура') || {}).text; } catch (e) { out.noteErr = String(e); }
         const j = __hire(v); out.j = j && { title: j.title, sal: j.salary, T: { ...j.trainee305 } };
+        pathMenu321('doctor', 'za'); out.mainHere = __main(); __close();
+        try { const fc = forecast27514(30); const row = fc.find(q => q.tick === s.job.trainee305.until); out.fcNotes = row && row.notes; } catch (e) { out.fcErr = String(e); }
         const t0 = s.clock.ticks; out.cut = [];
         const step = tag => {
           let g = 0; while (s.job && s.job.trainee305 && s.clock.ticks < s.job.trainee305.until - 1 && g++ < 60) __month();
@@ -246,6 +255,9 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       });
       note((inf ? 'INF=off ' : '') + 'ЮАР: ' + JSON.stringify(r.cut));
       check(r.v && r.v.T && r.v.T.m === (BASE ? 36 : 24) && r.v.T.svc && r.v.T.svc.m === 12, '3. ЮАР: место «Врач-ординатор» на 2 года, за ним служба год', r.v);
+      check(r.note && r.note.includes('обязательная служба 1 год') && r.note.includes(r.noteX) && /служба: 1 год/.test(r.more || ''), '3. карточка вакансии ординатуры: «потом — обязательная служба 1 год · около X» (X — то, что начислят)', { note: r.note, X: r.noteX, more: r.more, err: r.noteErr });
+      check(r.mainHere && r.mainHere.length === 0, '3. «Как стать» на месте ординатора: служба и профессия придут сами — главной кнопки «Вакансии» нет', r.mainHere);
+      check(r.fcNotes && r.fcNotes.some(n => /конец ординатуры/.test(n)) && !r.fcNotes.some(n => /^индексация зарплаты/.test(n)), '3. прогноз: на переходе — «конец ординатуры…», а не «индексация»', [r.fcNotes, r.fcErr]);
       const a = (r.cut || [])[0] || {}, b = (r.cut || [])[1] || {};
       check(a.t === 24 && a.svc && /обязательная служба/.test(a.title || '') && !!r.rec1, '3. через 2 года — то же место: «Врач · обязательная служба», запись «Обязательная служба»', { a, rec: r.rec1 });
       check(a.fc === a.sal && Math.abs(a.own - a.own1) < 1e-6, '3. прогноз = факт: ординатура → служба (зарплата и доход)', a);
@@ -273,8 +285,12 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
         const v2 = __vac('doctor'); out.v2 = v2 && v2.title;
         pathMenu321('doctor', 'th'); out.btn = [...document.querySelectorAll('#modal button')].map(b => b.childNodes[0]?.textContent?.trim()).find(t => /^Выкупить/.test(t || '')); __close();
         buyMenu321('doctor', 'th'); const bb = [...document.querySelectorAll('#modal .main273 button')][0]; out.bbl = bb && bb.childNodes[0]?.textContent?.trim(); bb && bb.click(); __close();
-        out.paid = c0 - s.cash; out.fee = q.fee; out.feeText = money(q.fee); out.rec = !!s.log.find(e => e.title === 'Обязательство выкуплено');
+        out.paid = c0 - s.cash; out.fee = q.fee; out.feeText = money(q.fee); const rb = s.log.find(e => e.title === 'Обязательство выкуплено'); out.rec = !!rb; out.recText = rb && rb.text;
+        { const ds = x.diplomas; x.diplomas = []; s.prof321.buy = {}; out.noDip = buyQuote321('doctor', 'th'); x.diplomas = ds; s.prof321.buy = { 'doctor:th': 1 }; }
         const v3 = __vac('doctor'); out.v3 = v3 && { title: v3.title, T: !!v3.trainee305 };
+        // выкуп во время интернатуры: служба снята, запись — без «самостоятельно»
+        s.prof321.buy = {}; s.prof321.svc = {}; s.prof321.mo = {}; x.resid305done = {}; x.experience.jobs.doctor = 0;
+        { const vr = __vac('doctor'); __hire(vr); const q2 = buyQuote321('doctor', 'th'); s.cash = q2.fee * 3; buy321('doctor', 'th'); out.buyRes = { svc: !!s.job?.trainee305?.svc321, text: (s.log.find(e => e.title === 'Обязательство выкуплено') || {}).text }; s.job = null; }
         // иностранный диплом: службы нет
         __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1, country: 'ru' }); s.prof321.buy = {}; x.licenses = ['doctor:th'];
         out.ru = rd305('doctor', 'th'); out.ru = out.ru && { m: out.ru.m, svc: !!out.ru.svc321, st: !!out.ru.svcStage321 };
@@ -285,6 +301,8 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       check(/обязательная служба/.test(r.v2 || ''), '4. после интернатуры — место службы', r.v2);
       check(r.bbl && r.btn === r.bbl && r.bbl.includes(r.feeText) && Math.abs(r.paid - r.fee) < 1e-6 && r.rec, '4. выкуп: цена на кнопке = списание, запись «Обязательство выкуплено»', { btn: r.btn, bbl: r.bbl, paid: r.paid, fee: r.fee });
       check(r.v3 && !r.v3.T, '4. после выкупа — обычное место врача', r.v3);
+      check(r.recText && !/где угодно/.test(r.recText) && r.noDip === null, '4. запись о выкупе без «где угодно»; без медицинского диплома выкупа нет', [r.recText, r.noDip]);
+      check(r.buyRes && !r.buyRes.svc && /После ординатуры/.test(r.buyRes.text || '') && !/самостоятельно/.test(r.buyRes.text || ''), '4. выкуп во время интернатуры: службы после неё не будет, запись без «самостоятельно»', r.buyRes);
       check(r.ru && !r.ru.svc && !r.ru.st, '4. с российским дипломом тайской службы нет', r.ru);
       check(!errors.length, '4. ошибок страницы нет', errors);
       await ctx.close();

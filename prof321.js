@@ -25,7 +25,7 @@
 const prof321On=typeof prof305On!=='undefined'&&prof305On&&typeof service321!=='undefined'&&typeof rd305==='function';
 const B321={};
 for(const k of ['rd305','need305','have305','mark305','sync305','monthlyFinance','salarySim294','withSteps294','monthPath16','start',
- 'transformLife274','careerChance18','raiseWhy2732','jobDetailData20','trainingMenu68','professionRows180','mustFree277'])
+ 'transformLife274','careerChance18','raiseWhy2732','jobDetailData20','trainingMenu68','professionRows180','mustFree277','vacancyBuild273','workCard2732','forecast27514'])
  B321[k]=typeof window[k]==='function'?window[k]:null;
 
 function life321(){return !!(typeof s!=='undefined'&&s&&s.prof321&&s.prof321.life);}
@@ -81,6 +81,12 @@ function have321(pid,cc){
  if(T&&T.pid===pid&&(T.cc||jobCc321(s.job))===cc&&Number.isFinite(T.start))ex=Math.max(ex,(T.have0||0)+(s.clock.ticks-T.start));
  return ex;
 }
+// Засчитанные месяцы в профессии в других странах (без месяцев без страны).
+function other321(pid,cc){
+ const mo=(s.prof321&&s.prof321.mo||{})[pid]||{};let n=0;
+ for(const [k,m] of Object.entries(mo))if(k!==cc)n+=m*credit321(pid,k,cc);
+ return n;
+}
 function residDone321(pid,cc){
  let d=null;try{d=path16().resid305done?.[pid];}catch(e){}
  if(!d)return false;
@@ -100,7 +106,8 @@ function row321(pid,cc,r){
  if(r0&&sv&&sv.cut){r0.m-=sv.cut;if(r0.m<=0)r0=null;}
  if(!sv||!p||!svcApplies321(p,cc,sv)||svcDone321(pid,cc))return r0;
  if(r0&&!residDone321(pid,cc)&&have321(pid,cc)<r0.m)return {...r0,svc321:{m:sv.m,share:sv.share}};
- const m0=r0?r0.m:0;
+ // Засчитанные месяцы других стран закрывают только ординатуру: служба — всегда sv.m месяцев в этой стране.
+ const m0=Math.max(r0?r0.m:0,other321(pid,cc));
  return {pid,cc,m:m0+sv.m,kind:'job',pay:sv.share,lic:'before',conf:sv.conf,src:sv.src,svcStage321:{m:sv.m,m0}};
 }
 if(prof321On&&B321.rd305)rd305=function(pid,cc,...rest){
@@ -144,7 +151,7 @@ if(prof321On&&B321.mark305)mark305=function(v,...rest){
  try{
   const T=v.trainee305;
   if(T&&n){
-   if(n.svcStage321){if(!T.svcSt){T.svcSt=1;T.word=SVCW321;v.title=svcTitle321(p,T.t0);}delete T.svc321;}
+   if(n.svcStage321){if(!T.svcSt){T.svcSt=1;T.word=SVCW321;v.title=svcTitle321(p,T.t0);}T.svcM=n.svcStage321.m;delete T.svc321;}
    else if(n.svc321)T.svc321={...n.svc321};
    else delete T.svc321;
   }
@@ -159,7 +166,7 @@ if(prof321On&&B321.sync305)sync305=function(...args){
   if(life321()&&T&&!T.c321){
    T.c321=1;
    const r=rd305(T.pid,T.cc||jobCc321(j));
-   if(r&&r.svcStage321){T.svcSt=1;T.word=SVCW321;}
+   if(r&&r.svcStage321){T.svcSt=1;T.word=SVCW321;T.svcM=r.svcStage321.m;}
    else if(r&&r.svc321&&!T.svcSt)T.svc321={...r.svc321};
   }
  }catch(e){console.error(e);}
@@ -176,7 +183,7 @@ function svcBegin321(){
  if(typeof markDone305==='function')markDone305(p.id,cc);
  j.salary=svcSalary321(j,T);
  const have=have305(p.id,cc);
- Object.assign(T,{mul:1/sv.share,pay:sv.share,kind:'job',lic:'before',until:s.clock.ticks+sv.m,start:s.clock.ticks,have0:have,word:SVCW321,svcSt:1});
+ Object.assign(T,{mul:1/sv.share,pay:sv.share,kind:'job',lic:'before',until:s.clock.ticks+sv.m,start:s.clock.ticks,have0:have,word:SVCW321,svcSt:1,svcM:sv.m});
  delete T.svc321;delete T.told;
  j.title=svcTitle321(p,T.t0);
  log(prof321T.recStart,T321('recStartText',{R:word,M:span321(sv.m),T:j.title,X:money(j.salary/12)+'/мес.',Y:money(before/12)}),'Работа',true);
@@ -215,12 +222,77 @@ if(prof321On&&B321.withSteps294)withSteps294=function(t,fn,...rest){
 // Пока служба — без повышений: слово службы вместо «стажировки».
 if(prof321On&&B321.careerChance18)careerChance18=function(...args){
  const e=B321.careerChance18.apply(this,args);
- try{if(e&&Array.isArray(e.why)&&s?.job?.trainee305?.svcSt)e.why=e.why.map(w=>/^Во время стажировки — /.test(String(w))?prof321T.inWord.svcFor:w);}catch(err){console.error(err);}
+ try{
+  const T=s?.job?.trainee305;
+  if(e&&Array.isArray(e.why)&&T?.svcSt)e.why=e.why.map(w=>/^Во время стажировки — /.test(String(w))?prof321T.inWord.svcFor:w);
+  else if(e&&Array.isArray(e.why)&&T?.svc321)e.why=e.why.map(w=>/^Во время ординатуры — .*: ещё /.test(String(w))?String(w)+T321('careerSvc',{M:span321(T.svc321.m)}):w);
+ }catch(err){console.error(err);}
  return e;
 };
 if(prof321On&&B321.raiseWhy2732)raiseWhy2732=function(w,...rest){
  if(String(w||'')===prof321T.inWord.svcFor)return {text:String(w),when:'после службы'};
  return B321.raiseWhy2732.call(this,w,...rest);
+};
+// ---------- тексты 305 о месте стажёра, за которым служба ----------
+function svcPayMonth321(v,T){return localAmount16(Math.round(v.salary*T.mul*T.svc321.share),v.country)/12;}
+function fullMonth321(v,T){return localAmount16(Math.round(v.salary*T.mul),v.country)/12;}
+function vacText321(v,T,p){
+ const left=Math.max(1,Math.ceil(T.m-have305(p.id,v.country))),W=in321(v.country);
+ const L=left<T.m?T321('left',{L:span321(left)}):'';
+ if(T.svc321){const sv=svcRow321(p.id,v.country);
+  return T321('residSvcText',{R:cap305(T.word),W,M:span321(T.m),L,S:span321(T.svc321.m),X:money(svcPayMonth321(v,T)),D:sv?sv.src:'',P:p.title,Y:money(fullMonth321(v,T))});}
+ const sv=svcRow321(p.id,v.country);
+ return T321('svcVacText',{W,M:span321(T.svcM||T.m),L,D:sv?sv.src:'',P:p.title,Y:money(fullMonth321(v,T))});
+}
+if(prof321On&&B321.vacancyBuild273)vacancyBuild273=function(v,...rest){
+ const card=B321.vacancyBuild273.call(this,v,...rest);
+ try{
+  const T=v&&v.trainee305,p=T&&profession16(v.profession);
+  if(card&&p&&(T.svc321||T.svcSt)&&Array.isArray(card.rows)){
+   const row=card.rows.find(r=>r&&r.label===cap305(T.word));
+   if(row&&T.svc321)row.note=T321('svcNext',{M:span321(T.svc321.m),X:money(svcPayMonth321(v,T))});
+   const m=(card.more||[]).find(q=>q&&q.title===cap305(T.word));
+   if(m)m.text=vacText321(v,T,p);
+  }
+ }catch(e){console.error(e);}
+ return card;
+};
+if(prof321On&&B321.jobDetailData20)jobDetailData20=(function(prev){return function(v,...rest){
+ const d=prev.call(this,v,...rest);
+ try{
+  const T=v&&v.trainee305,p=T&&profession16(v.profession);
+  const sec=p&&(T.svc321||T.svcSt)&&d&&Array.isArray(d.sections)?d.sections.find(q=>q&&q.title===cap305(T.word)):null;
+  if(sec&&Array.isArray(sec.rows))for(const r of sec.rows){
+   if(r.label==='Потом'&&T.svc321)r.value=T321('svcThen',{M:span321(T.svc321.m),P:p.title});
+   if(r.label==='Как это устроено')r.value=vacText321(v,T,p);
+  }
+ }catch(e){console.error(e);}
+ return d;
+};})(jobDetailData20);
+if(prof321On&&B321.workCard2732)workCard2732=function(sec,...rest){
+ const out=B321.workCard2732.call(this,sec,...rest);
+ try{
+  const T=s?.job?.trainee305,line=T&&T.svc321&&sec&&sec.querySelector('.resid305');
+  if(line&&!line.dataset.p321)line.textContent=line.textContent.replace(/потом — «[^»]*»$/,T321('svcWork',{M:span321(T.svc321.m)})),line.dataset.p321='1';
+ }catch(e){console.error(e);}
+ return out;
+};
+// Прогноз: на месяце конца ординатуры или службы — не «индексация зарплаты».
+if(prof321On&&B321.forecast27514)forecast27514=function(...args){
+ const out=B321.forecast27514.apply(this,args);
+ try{
+  const T=s?.job?.trainee305;
+  if(T&&Array.isArray(out)){
+   const marks={};
+   marks[T.until]=T.svc321?prof321T.fc.svcStart:T.svcSt?prof321T.fc.svcEnd:T.word==='ординатура'?prof321T.fc.resid:prof321T.fc.stage;
+   if(T.svc321)marks[T.until+T.svc321.m]=prof321T.fc.svcEnd;
+   for(const row of out){
+    const w=row&&marks[row.tick];
+    if(w&&Array.isArray(row.notes)){const i=row.notes.findIndex(n=>/^индексация зарплаты/.test(String(n)));if(i>=0)row.notes[i]=w;}
+   }
+  }
+ }catch(e){console.error(e);}
+ return out;
 };
 // Месяцы в профессии по странам (врач, хирург, профессии со службой).
 if(prof321On&&B321.monthPath16)monthPath16=function(...args){
@@ -259,6 +331,9 @@ function buyQuote321(pid,cc){
  if(!life321())return null;
  const sv=svcRow321(pid,cc),p=profession16(pid);
  if(!sv||!sv.buy||!p||!svcApplies321(p,cc,sv))return null;
+ // Выкупать нечего, пока нет диплома, который ведёт в профессию.
+ let R=null;try{R=route295(p,cc);}catch(e){}
+ if(!R||!R.ok||!dipOf321(p,cc))return null;
  const fee=fee321(cc,sv.buy),q={pid,cc,p,sv,fee};
  q.done=svcDone321(pid,cc);q.young=s.age<18;q.money=expenseAvailable231()+1e-6<fee;
  q.ready=!q.done&&!q.young&&!q.money&&!s.dead;
@@ -269,12 +344,12 @@ function buy321(pid,cc){
  const q=buyQuote321(pid,cc);if(!q||!q.ready)return false;
  if(!spend231(q.fee,prof321T.recBuy))return false;
  const st=st321();(st.buy??={})[svcKey321(pid,cc)]=s.clock.ticks;
- const j=s.job,T=j?.trainee305;let now='';
+ const j=s.job,T=j?.trainee305;let now='',resid=false;
  if(T&&T.pid===pid&&(T.cc||jobCc321(j))===cc){
   if(T.svcSt){T.until=Math.min(T.until,s.clock.ticks);now=prof321T.recBuyNow;}
-  else delete T.svc321;
+  else if(T.svc321){delete T.svc321;resid=true;}
  }
- log(prof321T.recBuy,T321('recBuyText',{W:in321(cc),F:money(q.fee),P:low321(q.p.title)})+now,'Работа',true);
+ log(prof321T.recBuy,(resid?T321('recBuyResid',{W:in321(cc),F:money(q.fee)}):T321('recBuyText',{W:in321(cc),F:money(q.fee),P:low321(q.p.title)})+now),'Работа',true);
  return true;
 }
 function buyMenu321(pid,cc,back=null){
@@ -422,7 +497,7 @@ function steps321(pid,cc,again){
   if(st!=='skip'&&!done)notes.push(T321('svcPay',{X:money(wageMonth321(p,cc,sv.share)),N:Math.round(sv.share*100)}));
   const bq=buyQuote321(pid,cc);
   list.push({k:'svc',label:prof321T.svc,value:T321('svcVal',{M:span321(sv.m)}),note:notes.join(' · '),state:st,
-   fix:st==='todo'?{label:T321('btnJobs',{P:svcTitle321(p)}),fn:()=>openJobs321(p,cc)}:null,
+   fix:st==='todo'&&!here?{label:T321('btnJobs',{P:svcTitle321(p)}),fn:()=>openJobs321(p,cc)}:null, /* то же место станет местом службы само */
    alt:bq&&!bq.done&&st!=='skip'?{label:T321('btnBuy',{F:money(bq.fee)}),hint:bq.why||'',fn:()=>buyMenu321(pid,cc,back)}:null});
  }
  // стаж (305: только жизни, начатые с 305)
@@ -437,7 +512,7 @@ function steps321(pid,cc,again){
  const fin={k:'final',label:prof321T.final,value:T321('finalVal',{P:p.title,X:money(wageMonth321(p,cc))}),note:path&&path.age?T321('finalAge',{A:years(Math.round(path.age))}):'',state:'todo'};
  const workHere=s.job&&s.job.professionId===pid&&!s.job.trainee305&&jobCc321(s.job)===cc;
  if(workHere||list.every(q=>q.state==='done'||q.state==='skip'))fin.state='done';
- fin.fix=fin.state==='todo'?{label:T321('btnJobs',{P:p.title}),fn:()=>openJobs321(p,cc)}:null;
+ fin.fix=fin.state==='todo'&&!here?{label:T321('btnJobs',{P:p.title}),fn:()=>openJobs321(p,cc)}:null; /* место стажёра станет самостоятельным само */
  list.push(fin);
  return {p,cc,E,R,sv,list};
 }
@@ -503,8 +578,8 @@ function pathCountry321(pid,cc,back=null,backLabel=null){
 
 // ---------- входы ----------
 // Окно вакансии: «Подробнее» → «Как стать · …».
-if(prof321On&&B321.jobDetailData20)jobDetailData20=function(v,...rest){
- const d=B321.jobDetailData20.call(this,v,...rest);
+if(prof321On&&B321.jobDetailData20)jobDetailData20=(function(prev){return function(v,...rest){
+ const d=prev.call(this,v,...rest);
  try{
   const p=v&&profession16(v.profession);
   if(p&&d&&Array.isArray(d.actions)&&!s.dead){
@@ -513,7 +588,7 @@ if(prof321On&&B321.jobDetailData20)jobDetailData20=function(v,...rest){
   }
  }catch(e){console.error(e);}
  return d;
-};
+};})(jobDetailData20);
 // «Где учиться»: первой строкой — путь в профессию.
 if(prof321On&&B321.trainingMenu68)trainingMenu68=function(role,country,...rest){
  const old=show;let cc=country;
