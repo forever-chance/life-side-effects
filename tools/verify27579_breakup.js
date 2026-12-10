@@ -149,9 +149,9 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       out.rec3 = recOf('Расставание · ' + R.name)?.text || null;
       // 4. Остаться друзьями — в окне.
       const F = mk(100); F.inner.trust = 100; F.inner.strain = 0; s.energy = 9;
-      breakup(F.id); out.labels4 = __labels(); out.hint4 = [...document.querySelectorAll('#modal button')].map(b => b.textContent).find(t => /остаться друзьями/.test(t)) || '';
+      breakup(F.id); out.labels4 = __labels(); out.hint4 = [...document.querySelectorAll('#modal button')].map(b => b.textContent).find(t => /предложить дружбу/.test(t)) || '';
       const pr = typeof frChance27579 === 'function' ? frChance27579(F, 'player') : null;
-      out.click4 = __click(/^Расстаться и предложить остаться друзьями/);
+      out.click4 = __click(/^Расстаться, но предложить дружбу/);
       if ($('#modal').open) closeModal();
       out.p4 = { fr: F.pair27579?.fr || null, t: F.pair27579?.t, pr, want: F.pair27579 ? (h2752('27579|fr|' + F.id + '|' + F.pair27579.t) < pr ? 'yes' : 'no') : null };
       // … и потом, в «Личной жизни» — для R (ушёл из ревности).
@@ -215,7 +215,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
     if (r.error) { check(false, 'сценарий выполнился', r.error); }
     else {
       check(/Брак будет расторгнут/.test(r.text1) && /съедет, жильё останется за вами/.test(r.text1) && /долю общих расходов/.test(r.text1), '1. окно «Закончить отношения?» говорит, что будет: брак, жилец, доля расходов', r.text1.slice(0, 400));
-      check(r.labels1.includes('Расстаться') && r.labels1.includes('Расстаться и предложить остаться друзьями') && r.labels1.includes('Остаться и поговорить позже'), '1. варианты: «Расстаться», «… остаться друзьями», «Остаться и поговорить позже»', r.labels1);
+      check(r.labels1.includes('Расстаться') && r.labels1.includes('Расстаться, но предложить дружбу') && r.labels1.includes('Остаться и поговорить позже'), '1. варианты: «Расстаться», «… остаться друзьями», «Остаться и поговорить позже»', r.labels1);
       check(r.write1.filter(x => !x.startsWith('s.energy')).length === 0, '1. окно ничего не пишет', r.write1);
       check(r.click1 && r.p1.role === 'Бывший партнер' && !r.p1.married && r.p1.divorced && !r.p1.cohabit && r.p1.occ == null && !r.p1.ag && r.p1.wed === 0 && r.p1.cur == null, '1. после «Расстаться»: брак расторгнут, жилец съехал, договорённость снята, в браке никто', r.p1);
       check(r.rec1 && /Брак расторгнут/.test(r.rec1) && /съезжает/.test(r.rec1), '1. запись «Расставание · Имя» с итогом', r.rec1);
@@ -223,7 +223,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       check(r.rec2 && /Вы съезжаете/.test(r.rec2), '2. к записи «… уходит» дописан итог', r.rec2);
       check(!r.modal3 && r.p3.role === 'Бывший партнер' && r.p3.cur == null && !r.err3, '3. ревность посреди месяца — без окна, партнёр уходит сам', { m: r.modal3, p: r.p3, e: r.err3 });
       check(r.rec3 && /делить вас/.test(r.rec3), '3. запись «Расставание · Имя» о ревности', r.rec3);
-      check(r.click4 && r.p4.fr && r.p4.fr === r.p4.want && new RegExp('согласие ' + Math.round(r.p4.pr * 100) + '%').test(r.hint4), '4. «… остаться друзьями»: согласие на кнопке = исход по h2752', { p: r.p4, h: r.hint4 });
+      check(r.click4 && r.p4.fr && r.p4.fr === r.p4.want && new RegExp('согласие ' + Math.round(r.p4.pr * 100) + '%').test(r.hint4), '4. «… предложить дружбу»: согласие на кнопке = исход по h2752', { p: r.p4, h: r.hint4 });
       check(r.click4b && r.p4b.fr && /^(Остались друзьями|Пока без дружбы) · /.test(r.p4b.rec || '') && !r.again4, '4. потом — «Остаться друзьями · Имя» в «Личной жизни», один раз', { b: r.p4b, again: r.again4, labels: r.labels4b });
       check(r.lp5a && r.care5a.help > 0 && /в декрете/.test(r.text5) && !r.lp5b && r.care5b.help === 0, '5. декрет бывшего не закрывает уход за ребёнком дома', { a: r.care5a, b: r.care5b, lpa: r.lp5a, lpb: r.lp5b, t: r.text5.slice(0, 300) });
       check(r.rows5.some(x => x.startsWith('Общие дети: ') && x.includes(r.kid5)), '5. карточка бывшего: «Общие дети»', { rows: r.rows5, e: r.err5 });

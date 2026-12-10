@@ -95,7 +95,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
   if (est) {
     check(est.grandpa >= 6 && est.grandpa <= 30, '1. дед 69 лет (br) на пенсии 0,5 средней — сбережения на 6–30 месяцев расходов', est.grandpa);
     check(est.mid60 >= 5 && est.mid60 <= 16, '1. средний заработок, 60 лет (nl) — несколько месяцев расходов (5–16)', est.mid60);
-    check(est.poor <= 1, '1. бедным — мало (не больше месяца)', est.poor);
+    check(est.poor <= 2, '1. бедным — мало (не больше двух месяцев: с 294.3 средняя зарплата страны ×K и растёт к году жизни)', est.poor); /* 275.83 */
     check(est.rich >= 24 && est.rich <= 60, '1. богатым — годы, но не больше пяти лет', est.rich);
     check(est.young < 3 && est.minor === 0, '1. молодым — мало, детям — ничего', [est.young, est.minor]);
     check(est.old90 < est.grandpa * 1.3 && est.old90 > 0, '1. в 90 лет запас подтаял, но есть', est.old90);

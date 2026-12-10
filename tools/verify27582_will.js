@@ -98,7 +98,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
     {
       const order = [...INDEX0.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('fixes27582-data.js'), j = order.indexOf('fixes27582.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > order.indexOf('fixes27581.js') && j === d + 1 && k === j + 1, '0. fixes27582-data.js и fixes27582.js — после fixes27581.js, последними перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > order.indexOf('fixes27581.js') && j === d + 1 && k > j && order.slice(j + 1, k).every(x => /^fixes27(5[89]|6)\d/.test(x)) /* 275.83: следующие точечные — между ними */, '0. fixes27582-data.js и fixes27582.js — после fixes27581.js, перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27582.js') && off.includes('fixes27582-data.js') && JSON.stringify(off) === raw.trim(), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(4[4-9]|[5-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.44 или новее)');
@@ -367,7 +367,15 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         const mlab = __labels().filter(l => /^Каждый месяц · /.test(l))[2];
         __click(new RegExp('^' + mlab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$')); __close();
         const m = s.charity27582.m, thr = m.amt + reserve27582();
-        s.cash = c().cost * 2; let F0 = forecast27514(6);
+        /* 275.83: остаток держится выше месячных расходов — месяц не уводит счёт в минус (долг bill32, min(v, cash)),
+           а линейный прогноз уводит: спад без перевода d0 подбирается зарплатой около ⅔ перевода. */
+        let F0 = null, d0 = 0;
+        for (let i = 0; i < 8; i++) {
+          s.cash = c().cost * 2; F0 = forecast27514(6); d0 = (F0[0].cash - F0[5].cash) / 5 - m.amt;
+          if (d0 >= m.amt * .3 && d0 <= m.amt * 1.2) break;
+          s.job.salary = Math.max(0, Math.round(s.job.salary + (d0 - m.amt * .7) * 12 / .7));
+        }
+        out.d0 = d0;
         const step = (F0[0].cash - F0[5].cash) / 5; out.step = step;
         s.cash = thr + Math.max(step, m.amt) * 2.5; decide27582();
         // Что прогноз думает о переводе каждого месяца: запись вызовов due27582 по тику.
@@ -382,7 +390,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         return out;
       });
       if (r.error) check(false, '9. сценарий', r);
-      else check(r.pred.join() === r.fact.join() && r.fact.some(x => x > 0) && r.fact.some(x => x === 0), '9. у порога: прогноз решает о переводе каждого месяца так же, как месяц (прогноз ' + r.pred.join(', ') + ' · факт ' + r.fact.join(', ') + ')', r);
+      else check(Math.min(...r.cash) > 0, '9. остаток не уходит в минус (' + r.cash.join(', ') + ')', r);
+      if (!r.error) check(r.pred.join() === r.fact.join() && r.fact.some(x => x > 0) && r.fact.some(x => x === 0), '9. у порога: прогноз решает о переводе каждого месяца так же, как месяц (прогноз ' + r.pred.join(', ') + ' · факт ' + r.fact.join(', ') + ')', r);
       check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }

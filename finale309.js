@@ -386,7 +386,9 @@ function fate309(L,id,since,opt={}){
  const heroW=W===L.H?'player':L.map.dead;
  const kidsW=(W.people||[]).filter(k=>(k?.bio27?.parents||[]).includes(p.id)&&!(k.bio27.parents||[]).includes(heroW)&&(sinceY==null||(k.birthYear??-1e9)>=sinceY));
  if(!opt.noKids&&kidsW.length)bits.push(f309kids(kidsW.length));
- if(!bits.length&&!opt.noWed&&sinceY!=null&&!married&&!kidsW.length&&(p.age??0)>=40)bits.push(f309sex(B.noFamily,pm,pm));
+ /* 275.83: «семьи не завёл(а)» — не о том, кто остался с героем или у кого с ним дети */
+ const withHero=p.role==='Партнер'||(W.people||[]).some(k=>(k?.bio27?.parents||[]).includes(p.id)&&(k.bio27.parents||[]).includes(heroW));
+ if(!bits.length&&!opt.noWed&&sinceY!=null&&!married&&!kidsW.length&&!withHero&&(p.age??0)>=40)bits.push(f309sex(B.noFamily,pm,pm));
  const city=p.city18,cc2=p.country;
  if(city)bits.push(city+(cc2&&cc2!==L.H.country?', '+f309cc(cc2):''));
  const occ=p.agency55?.job?.title||p.occupation;

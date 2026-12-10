@@ -60,6 +60,7 @@ function resolveAffairConsequences63(f){
     if(side)side.discovered=true;
     f.sideDiscoveries63=f.sideDiscoveries63?.filter(other=>other.partnerId!==item.partnerId||other.otherId!==item.otherId);
     if(reported.has(item.partnerId))continue;
+    if(partner.role!=='Партнер')continue; // 275.83: бывшему партнёру тайна уже ни к чему — записи нет
     reported.add(item.partnerId);
     rel(partner,{trust:-30,strain:30});
     remember(partner,'стало известно о связи на стороне');

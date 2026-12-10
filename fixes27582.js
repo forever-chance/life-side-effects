@@ -60,16 +60,20 @@ function forcedRows27582(cc=s?.country){
  }
  return out;
 }
+/* 275.83: «2 части», а не «2 ч.» (читалось как часы) */
+function partsW27582(n){n=Math.round(n||0);const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'часть':a>=2&&a<=4&&(b<12||b>14)?'части':'частей');}
+/* 275.83: доля 1 — «всё, что причитается по закону», а не «не меньше всей своей доли» */
+function all27582(x){return Math.abs((x||0)-1)<.01;}
 function lawText27582(cc=s?.country){
  const L=law27582(cc),T=T27582;
  if(L.free)return T.lawFree;
  if(L.islam)return T.lawIslam;
  const parts=[];
  if(L.dN)parts.push(fill27582(T.lawKidsN,null,{A:frac27582(L.dN[0]),B:frac27582(L.dN[1]),C:frac27582(L.dN[2])}));
- else if(L.d)parts.push(fill27582(L.minorOnly?T.lawKidsMinor:T.lawKids,null,{P:frac27582(L.d)}));
+ else if(L.d)parts.push(all27582(L.d)?(L.minorOnly?T.lawKidsMinorAll:T.lawKidsAll):fill27582(L.minorOnly?T.lawKidsMinor:T.lawKids,null,{P:frac27582(L.d)}));
  if(L.spAbs)parts.push(fill27582(T.lawSpAbs,null,{P:frac27582(L.spAbs)}));
- else if(L.sp)parts.push(fill27582(L.spNoKids?T.lawSpNoKids:T.lawSp,null,{P:frac27582(L.sp)}));
- if(L.pa)parts.push(fill27582(T.lawPa,null,{P:frac27582(L.pa)}));
+ else if(L.sp)parts.push(all27582(L.sp)&&!L.spNoKids?T.lawSpAll:fill27582(L.spNoKids?T.lawSpNoKids:T.lawSp,null,{P:frac27582(L.sp)}));
+ if(L.pa)parts.push(all27582(L.pa)?T.lawPaAll:fill27582(T.lawPa,null,{P:frac27582(L.pa)}));
  if(L.old)parts.push(fill27582(T.lawOld,null,{A:typeof years==='function'?years(L.old):L.old+' лет'}));
  const t=parts.join('; ');
  return t.charAt(0).toUpperCase()+t.slice(1)+'.';
@@ -281,8 +285,8 @@ function willMenu27582(keep){
  const recips=[null,...new Set([...D.rows.filter(r=>r.parts>0).map(r=>r.who),...adults.map(p=>p.id)])];
  const nameOf=id=>id?person27582(id)?.name||'':'';
  const opts=[];
- for(const p of ppl)opts.push({label:fill27582(T.person,p,{K:String(parts27582(p.id))}),hint:fill27582(T.personHint,p,{R:role27582(p),M:String(M)}),fn:()=>bump27582(p.id)});
- opts.push({label:fill27582(T.fund,null,{K:String(D.charity.parts)}),hint:fill27582(T.fundHint,null,{F:fundName27582(D.charity.fund)}),fn:()=>{D.charity.parts=(D.charity.parts+1)%(M+1);willMenu27582(true);}});
+ for(const p of ppl)opts.push({label:fill27582(T.person,p,{K:partsW27582(parts27582(p.id))}),hint:fill27582(T.personHint,p,{R:role27582(p),M:String(M)}),fn:()=>bump27582(p.id)});
+ opts.push({label:fill27582(T.fund,null,{K:partsW27582(D.charity.parts)}),hint:fill27582(T.fundHint,null,{F:fundName27582(D.charity.fund)}),fn:()=>{D.charity.parts=(D.charity.parts+1)%(M+1);willMenu27582(true);}});
  opts.push({label:fill27582(T.fundPick,null,{F:fundName27582(D.charity.fund)}),fn:()=>{const k=Object.keys(funds27582),i=k.indexOf(D.charity.fund);D.charity.fund=k[(i+1)%k.length];willMenu27582(true);}});
  if(own.length)opts.push({label:fill27582(T.home,null,{X:D.home?nameOf(D.home):T.homeShares}),hint:T.homeHint,fn:()=>cycle27582('home',recips)});
  if(bz.length)opts.push({label:fill27582(T.biz,null,{X:D.biz?nameOf(D.biz):T.homeShares}),hint:T.bizHint,fn:()=>cycle27582('biz',recips)});
@@ -309,8 +313,8 @@ function willMenu27582(keep){
 }
 function willSummary27582(W){
  const out=[];
- for(const r of W.rows||[]){const p=person27582(r.who);if(p&&r.parts>0)out.push(p.name+' — '+r.parts+' ч.');}
- if(W.charity?.parts>0)out.push(fundName27582(W.charity.fund)+' — '+W.charity.parts+' ч.');
+ for(const r of W.rows||[]){const p=person27582(r.who);if(p&&r.parts>0)out.push(p.name+' — '+partsW27582(r.parts));}
+ if(W.charity?.parts>0)out.push(fundName27582(W.charity.fund)+' — '+partsW27582(W.charity.parts));
  if(W.home)out.push('жильё — '+(person27582(W.home)?.name||''));
  if(W.biz)out.push('деньги дела — '+(person27582(W.biz)?.name||''));
  if(W.pets)out.push('питомцы — '+(person27582(W.pets)?.name||''));

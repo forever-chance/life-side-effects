@@ -524,7 +524,9 @@ if(on27578&&B27578.resolvePending)resolvePending=function(...args){
   if(!done){done=true;show=old;try{
    const host=living(q.id),d={country:q.country,city:host?(typeof personCity62==='function'?personCity62(host):host.city18):cities[q.country]?.[0],host:null},P=mate27578(d);
    if(P){const a=ans27578(P,d),line=fill27578(T27578.mate.familyHint,{N:given27578(P),X:a.k==='go'?T27578.mate.goNow:a.k==='split'?T27578.mate.splitHint:low27578(fill27578(T27578.mate.stayNow,{C:residenceCity()}))});
-    opts=(opts||[]).map(o=>o&&o.label==='Присоединиться к семье'?{...o,hint:[o.hint,line].filter(Boolean).join(' · ')}:o);}
+    /* 275.83: при «поедет» — и что будет с его работой, как у других переездов */
+    const jt=a.k==='go'&&a.job?jobText27578(P,d):'';
+    opts=(opts||[]).map(o=>o&&o.label==='Присоединиться к семье'?{...o,hint:[o.hint,line,jt].filter(Boolean).join(' · ')}:o);}
    opts=(opts||[]).map(o=>o&&o.label==='Присоединиться к семье'&&typeof o.fn==='function'?{...o,fn:(...a)=>{
     try{
      const host=living(q.id),d={country:q.country,city:host?(typeof personCity62==='function'?personCity62(host):host.city18):cities[q.country]?.[0],host:null},P=mate27578(d);
@@ -569,11 +571,21 @@ if(on27578&&B27578.monthlyFinance)monthlyFinance=function(...args){
  return B27578.monthlyFinance.apply(this,args);
 };
 // Прогноз (at27514 сдвигает тик): в месяц плана партнёр уже с зарплатой — как сделает monthlyFinance.
+// 275.83: и сама работа — на время вызова в тех же полях, что вернёт jobBack27578 (autonomy55 платит по agency55.job,
+// а не wage×0,8 по занятию): месяц и прогноз видят одну зарплату. В ходе месяца работа возвращается раньше —
+// в начале familyBeginMonth54 (ниже).
 if(on27578&&B27578.partnerIncome54)partnerIncome54=function(p,...rest){
  if(!jobDue27578(p))return B27578.partnerIncome54.call(this,p,...rest);
- const keep=p.occupation;p.occupation=p.job27578.job.title||keep;
- try{return B27578.partnerIncome54.call(this,p,...rest);}finally{p.occupation=keep;}
+ const j=p.job27578,slots=(j.slots||[]).length?j.slots:(p.agency55?['agency55']:[]);
+ const keep=p.occupation,jobs=slots.map(k=>[k,p[k]?p[k].job:undefined]);
+ for(const k of slots)if(p[k])p[k].job={...j.job};
+ p.occupation=j.job.title||keep;
+ try{return B27578.partnerIncome54.call(this,p,...rest);}finally{p.occupation=keep;for(const [k,v] of jobs)if(p[k])p[k].job=v;}
 };
+if(on27578&&typeof familyBeginMonth54==='function'){
+ const fb27583=familyBeginMonth54;
+ familyBeginMonth54=function(...args){try{if(s&&!s.dead)jobBack27578();}catch(e){console.error(e);}return fb27583.apply(this,args);};
+}
 // Отношения закончились: те же шаги, что «Расстаться» (game.js breakup) — без окна и без инициативы.
 function split27578(P){
  P.role='Бывший партнер';P.cohabit=false;P.bond=clamp(P.bond-20);s.mood=clamp(s.mood-8);
@@ -594,7 +606,14 @@ if(on27578&&B27578.familyWithMove270)familyWithMove270=function(run,...rest){
 };
 if(on27578&&B27578.familyAfterMove270)familyAfterMove270=function(from,stay,before,...rest){
  let plan=cur27578;cur27578=null;
- if(!plan&&s&&from&&s.country!==from.country)plan=pendFor27578(s.country,null);
+ if(!plan&&s&&from&&s.country!==from.country){
+  // 275.83: запасной путь — только переезд к тем же родным (вы теперь в их городе); чужой переезд в ту же страну в тот
+  // же месяц план «Присоединиться к семье» не берёт, а сам план тогда устарел.
+  const q=pend27578,H=q&&q.host?living(q.host):null;
+  const hc=H?(typeof personCity62==='function'?personCity62(H):H.city18):null;
+  if(q&&(!H||H.country!==s.country||(hc&&hc!==residenceCity())))pend27578=null;
+  else plan=pendFor27578(s.country,null);
+ }
  if(plan&&plan===pend27578)pend27578=null;
  if(!s||s.dead||s.age<18||!from)return B27578.familyAfterMove270.call(this,from,stay,before,...rest);
  const moved=s.country!==from.country||residenceCity()!==from.city,abroad=s.country!==from.country,T=T27578.mate;

@@ -135,6 +135,8 @@ run verify27580_marriage.inf node tools/verify27580_marriage.js
 run verify27581_divorce.inf node tools/verify27581_divorce.js
 # 275.82: «Завещание и благотворительность» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27582_will.inf node tools/verify27582_will.js
+# 275.83: «Сверка №10» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27583_sverka.inf node tools/verify27583_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

@@ -320,7 +320,9 @@ function buildFamily(o = {}) {
     __born('de', '18'); __months(3);
     s.cash += 50000; tab = 'story'; render();
     s.age = 99; let guard = 0;
-    while (!s.dead && guard++ < 30) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); }
+    while (!s.dead && guard++ < 30) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth();
+      /* 275.83: окно в месяц дня рождения (home303) откладывает год — провести его, как __months */
+      if (s.clock.yearDue && !s.dead) { transact('year', rollYear); s.pending = []; if ($('#modal').open) closeModal(); } }
     const sum = s.log.findIndex(e => e.title === 'Итоги прожитого года');
     const est = s.log.findIndex(e => e.title === 'Имущество после утраты' && String(e.text).startsWith(s.name + ':'));
     const last = s.log.findIndex(e => e.title === 'Последняя запись'); /* 275.30: в год смерти «Итоги прожитого года» не пишутся (сверка №2) */

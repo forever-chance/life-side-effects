@@ -437,7 +437,8 @@ function finish27581(id,w,how){
  if(home){
   let I=0;try{I=typeof income308==='function'?fin27581(income308(E).I):0;}catch(e){I=0;}
   c.inc0=I;c.cc=E.country;c.w0=idxW27581(E.country);
-  for(const k of kids)if(k.country===s.country)k.city18=residenceCity();
+  // 275.83: дети, которые жили со вторым родителем за границей, переезжают к вам — без взрослого там не остаются.
+  for(const k of kids){k.country=s.country;k.city18=residenceCity();}
  }else{
   let city=E.city18||'';try{if(typeof personCity62==='function')city=personCity62(E)||city;}catch(e){}
   for(const k of kids)if(city&&k.country===E.country)k.city18=city;
@@ -477,7 +478,7 @@ function month27581(){
   if(c.st!=='done'||c.w==='player')continue;
   if(!E||E.alive===false){
    c.w='player';c.how='dead';c.inc0=0;
-   for(const k of kids)if(k.country===s.country)k.city18=residenceCity();
+   for(const k of kids){k.country=s.country;k.city18=residenceCity();} /* 275.83: и из другой страны */
    if(E)log(fill27581(T27581.deadTitle,E),fill27581(T27581.deadText,E),'Семья',true);
    continue;
   }
@@ -487,7 +488,9 @@ function month27581(){
   E.privateCash=Math.max(0,fin27581(E.privateCash)-kids.reduce((n,k)=>n+unit*(k.age<3?.21:k.age<6?.17:k.age<12?.18:.23),0));
   if(t%3===0&&E.country===s.country)calm27581(()=>{for(const k of kids){try{rel(k,{affection:div27581Cfg.visit});}catch(e){}}});
   // Второй родитель переехал в другой город своей страны — дети едут с ним.
-  if(E.city18&&E.country===s.country)for(const k of kids)if(k.country===E.country&&k.city18!==E.city18)k.city18=E.city18;
+  // 275.83: и в другую страну — дети живут с ним, а не остаются одни в прежнем городе.
+  {let ec=E.city18||'';try{if(!ec&&typeof personCity62==='function')ec=personCity62(E)||'';}catch(e){}
+   if(ec)for(const k of kids){if(typeof awayLong289==='function'&&awayLong289(k))continue;if(k.country!==E.country||k.city18!==ec){k.country=E.country;k.city18=ec;}}}
  }
 }
 if(B27581.autonomousMonth)autonomousMonth=function(...a){
