@@ -15,7 +15,7 @@
 'use strict';
 const B27589={};
 for(const k of ['transformLife274','advanceMonth','charge88','with27581','datingFilters86','setDatingFilters86','heirs58',
- 'forcedRows27582','marry88','facts309','quarrelMonth86','quarrelMenu86','licQuote295'])
+ 'forcedRows27582','marry88','facts309','quarrelMonth86','quarrelMenu86','licQuote295','endPair27579'])
  B27589[k]=typeof window[k]==='function'?window[k]:null;
 function t89(){return s?.clock?.ticks??0;}
 function fin89(x){return Number.isFinite(+x)?+x:0;}
@@ -89,6 +89,20 @@ if(B27589.with27581)with27581=function(p,...a){
  return w;
 };
 
+// Развод с женой, которая жила отдельно: новое дело 275.81 (newCase27581) берёт «где жили до» только у решённого дела,
+// а дело брак закрыл (st 'over') — дети «переезжали» к герою. Где дети жили до конца пары (у неё) — запоминается до
+// базы и ставится в новое дело (prev), как у решённого.
+if(B27589.endPair27579)endPair27579=function(P,...a){
+ let kids=[];
+ try{if(P&&P.id&&typeof with27581==='function')kids=(s.people||[]).filter(k=>k&&k.alive!==false&&(k.age??0)<18&&with27581(k)?.id===P.id).map(k=>k.id);}catch(e){kids=[];}
+ const out=B27589.endPair27579.call(this,P,...a);
+ try{
+  const c=out&&kids.length?s.div27581?.c?.[P.id]:null;
+  if(c&&c.st==='open'&&!c.prev&&(c.kids||[]).some(id=>kids.includes(id)))c.prev=P.id;
+ }catch(e){console.error(e);}
+ return out;
+};
+
 // ---------- 5. Поиск знакомств: возраст по умолчанию не застывает ----------
 // social86 записывал умолчание {18…23} в сохранение при первом показе (в 18 лет) — и в 80 лет поиск давал 20-летних.
 // Умолчание считается на лету и не пишется; своё значение — только после «Сохранить» (set89). Старое сохранение:
@@ -104,9 +118,16 @@ if(B27589.datingFilters86)datingFilters86=function(){
  if(f&&typeof f==='object'&&!frozen89(f))return f;
  return dflt89(f);
 };
+// Базовый «Сохранить» сам перерисовывает поиск (romanceSearch18) — до отметки set89 подпись «Фильтры · …» показала бы
+// умолчание, если сохранённое похоже на него: перерисовка — после отметки.
 if(B27589.setDatingFilters86)setDatingFilters86=function(...a){
- const out=B27589.setDatingFilters86.apply(this,a);
- try{if(out===true){const f=romanceState18().filters86;if(f&&typeof f==='object'){f.set89=1;if(typeof save==='function')save();}}}catch(e){console.error(e);}
+ const rs=romanceSearch18;let out;
+ romanceSearch18=function(){};
+ try{out=B27589.setDatingFilters86.apply(this,a);}finally{romanceSearch18=rs;}
+ if(out===true){
+  try{const f=romanceState18().filters86;if(f&&typeof f==='object'){f.set89=1;if(typeof save==='function')save();}}catch(e){console.error(e);}
+  try{romanceSearch18();}catch(e){console.error(e);}
+ }
  return out;
 };
 
@@ -175,11 +196,14 @@ if(B27589.marry88){
    for(const k of s.people||[])if(k?.side27585?.mom===p?.id&&k.side27585.own)side.push(k);
   }catch(e){console.error(e);}
   const T=typeof T27588==='object'?T27588.poly:null,m0=T?.recMarry,m1=T?.recMarryCustom;
+  const n0=typeof names88==='function'?names88:null;
   if(T&&W.length>=2){T.recMarry=T27589.recMarryMany;T.recMarryCustom=T27589.recMarryManyCustom;}
+  if(n0)names88=list=>join89((list||[]).map(x=>x?.name).filter(Boolean)); /* «Анна и Белла», а не «Анна, Белла» */
   let out;
   try{out=B27589.marry88.call(this,p,Q,...rest);}
   finally{
    if(T){T.recMarry=m0;T.recMarryCustom=m1;}
+   if(n0)names88=n0;
    for(const [w,m] of orig)if(!w.wife27588)w.wife27588=m; // marry88 не дошёл до записи — прежняя остаётся
   }
   try{
@@ -213,7 +237,14 @@ if(B27589.facts309)facts309=function(L,...rest){
    const both=W.filter(w=>W.some(v=>v!==w&&over(w,v)));
    if(i>=0)out.splice(i,1);
    if(both.length>=2){
-    const n=both.length,txt=(T27589.polyFact[n]||T27589.polyFact.many).replace('{A}',join89(both.map(w=>w.name).filter(Boolean)));
+    // Сколько жён было одновременно — наибольшее число по границам периодов (конец раньше начала в тот же месяц);
+    // меньше, чем жён, совпадавших когда-либо, — «на двух одновременно — и не раз: …».
+    const ev=[];for(const w of both)for(const x of P.get(w))if(x.end>x.t){ev.push([x.t,1]);ev.push([x.end,-1]);}
+    ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    let cur=0,n=0;for(const e of ev){cur+=e[1];if(cur>n)n=cur;}
+    n=Math.max(2,n);
+    const tbl=n<both.length?T27589.polyFactAgain:T27589.polyFact;
+    const txt=(tbl[n]||tbl.many).replace('{A}',join89(both.map(w=>w.name).filter(Boolean)));
     out.push({k:'poly27588',v:1,score:1.6,text:typeof f309cap==='function'?f309cap(txt):txt});
    }
    out.sort((a,b)=>b.score-a.score||String(a.k).localeCompare(String(b.k)));
@@ -229,6 +260,13 @@ function lastThread89(P){
  let best=null;for(const k of Object.keys(th)){const x=th[k];if(x&&(!best||fin89(x.t)>fin89(best.x.t)))best={k,x};}
  return best;
 }
+// Почему к психологу сейчас нельзя — те же причины, что у кнопки в окне 275.85 (терапия уже идёт, не хватает денег).
+function therapyWhy89(){
+ try{
+  const T=TX85.therapy,th=st85r().th,t=t85(),tot=therapyFee85()*C27585.therapy.months;
+  return th&&t<th.until?tx85(T.why.going,{T:until85(th.until)}):fin89(s.cash)<tot?T.why.money:'';
+ }catch(e){return '';}
+}
 function stuck89(x){return !!(x&&fin89(x.n)>=cfg27589.quarrel.repeat-1&&x.how==='deal');}
 if(B27589.quarrelMonth86)quarrelMonth86=function(...a){
  try{
@@ -243,10 +281,19 @@ if(B27589.quarrelMenu86)quarrelMenu86=function(q,P,...a){
  const old=show;
  show=function(title,text,opts,...r){
   show=old;
-  const add={label:T27589.therapyBtn,hint:T27589.therapyHint,fn:()=>{
+  const why=therapyWhy89();
+  const mark=()=>{try{const th=q86(P).th;th[q.topic]={n:fin89(x.n)+1,t:t89(),k:x.k||'',how:'therapy'};}catch(e){}};
+  const add={label:T27589.therapyBtn,hint:why||T27589.therapyHint,disabled:!!why,why:why||undefined,fn:()=>{
    if(s.pending[0]===q)s.pending.shift();
-   try{const th=q86(P).th;th[q.topic]={n:fin89(x.n)+1,t:t89(),k:x.k||'',how:'therapy'};}catch(e){}
-   return therapyMenu85(P);
+   // Нить ссоры закрывается, только когда в окне психолога нажали «Записаться вдвоём» (согласие и деньги — там).
+   const o2=show;
+   show=function(t2,x2,opts2,...r2){
+    show=o2;
+    const btn=typeof TX85==='object'?TX85.therapy?.btn:null;
+    const l2=(Array.isArray(opts2)?opts2:[]).map(o=>o&&o.label===btn&&typeof o.fn==='function'&&!o.disabled?{...o,fn:(...z)=>{const r=o.fn(...z);mark();return r;}}:o);
+    return o2.call(this,t2,x2,l2,...r2);
+   };
+   try{return therapyMenu85(P);}finally{show=o2;}
   }};
   const list=Array.isArray(opts)?opts.slice():[];
   list.splice(Math.min(1,list.length),0,add);

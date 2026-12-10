@@ -184,6 +184,11 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         try { setDatingFilters86('f', 40, 55); } finally { romanceSearch18 = keep; }
         out.set = { ...r.filters86 }; out.after = datingFilters86();
         if ($('#modal').open) closeModal();
+        // «Сохранить» значение, похожее на умолчание (±5 лет): подпись после перерисовки — сохранённое
+        let label = null; const old = show; show = function (t, x, o, ...rr) { label = (o || []).map(z => z.label).find(l => /^Фильтры/.test(l)) || label; return old.call(this, t, x, o, ...rr); };
+        try { setDatingFilters86('any', 50, 60); } finally { show = old; }
+        out.label = label; out.read5060 = datingFilters86();
+        if ($('#modal').open) closeModal();
         return out;
       });
       if (r6.error) check(false, '6. сценарий', r6);
@@ -192,6 +197,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(r6.manual.min === 30 && r6.manual.max === 50, '6. своё значение (30–50) — как было', r6.manual);
         check(r6.none.min === 55 && r6.pure2, '6. без сохранённого фильтра умолчание не пишется в сохранение', r6);
         check(r6.set.set89 === 1 && r6.after.gender === 'f' && r6.after.min === 40, '6. «Сохранить» — своё значение с отметкой set89', r6);
+        check(/50–60/.test(r6.label || '') && r6.read5060.min === 50, '6. «Сохранить» 50–60 (похоже на умолчание) — подпись и фильтр сохранённые, перерисовка после отметки', { label: r6.label, read: r6.read5060 });
       }
 
       // 7. Брат и сестра наследуют
@@ -233,7 +239,16 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
           quarrelMenu86(q, P);
           out.labels = __labels(); out.win = __modal();
           out.click = __click(/^Пойти к семейному психологу$/);
-          out.after = __modal().slice(0, 300); out.th = P.q27586.th.money;
+          out.after = __modal().slice(0, 300); out.thMid = P.q27586.th.money.how;
+          s.cash = Math.max(s.cash, therapyFee85() * 12); out.book = __click(new RegExp('^' + TX85.therapy.btn + '$'));
+          out.th = P.q27586.th.money;
+          // терапия уже идёт — кнопка серая с причиной
+          __close(); P.q27586.th.money = { n: 3, t: t - 7, k: 'often:0', how: 'deal' }; st85().th = { pid: P.id, t0: t, until: t + 3, fee: 1 };
+          const q2 = { type: 'quarrel27586', id: P.id, topic: 'money', t }; s.pending = [q2];
+          quarrelMenu86(q2, P);
+          const b = [...document.querySelectorAll('#modal button')].find(b => /Пойти к семейному психологу/.test(b.textContent));
+          out.greyDis = !!b && b.disabled; out.greyTxt = b ? b.textContent + ' ' + (b.title || '') + ' ' + (b.parentElement?.textContent || '') : '';
+          st85().th = null;
         } finally { currentPartner = cp; }
         __close();
         return out;
@@ -243,7 +258,8 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(r8.hi === 45, '8. ссора без свежего роста — от напряжения 45 (cfg27589.quarrel.hi)', r8.hi);
         check(r8.recent === 0 && r8.old === 1, '8. четвёртая ссора о том же после «Договориться» — не раньше 12 мес.', r8);
         check(r8.labels.includes('Пойти к семейному психологу') && /не держатся/.test(r8.win), '8. в N-й ссоре о том же — «Пойти к семейному психологу»', r8.labels);
-        check(r8.click && /психолог/i.test(r8.after) && r8.th.how === 'therapy', '8. кнопка открывает окно психолога 275.85, нить ссоры отмечена', r8);
+        check(r8.click && /психолог/i.test(r8.after) && r8.thMid === 'deal' && r8.book && r8.th.how === 'therapy', '8. кнопка открывает окно психолога 275.85; нить ссоры отмечена только после «Записаться вдвоём»', r8);
+        check(r8.greyDis && /уже ходите/.test(r8.greyTxt), '8. терапия уже идёт — «Пойти к семейному психологу» серая с причиной', r8.greyTxt);
       }
 
       // 9. Допуск в другой стране — по её ценам
@@ -322,6 +338,25 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
           const keep = B27589.facts309; B27589.facts309 = () => [];
           try { out.fact = (facts309({ H: s }) || []).find(f => f.k === 'poly27588')?.text || ''; } finally { B27589.facts309 = keep; }
         }
+        // 5. четыре жены, одновременно — только по две: «на двух одновременно — и не раз»
+        {
+          const mk = n => { const p = __person('Бывший партнер', 50, 60, 'f'); p.name = n; p.married = false; return p; };
+          const A = mk('Анна'), Bb = mk('Белла'), C = mk('Вера'), Dd = mk('Галя');
+          A.wife27588 = { n: 1, t: t - 1000, end: t - 850 }; Bb.wife27588 = { n: 2, t: t - 900, end: t - 650 }; C.wife27588 = { n: 3, t: t - 700, end: t - 450 }; Dd.wife27588 = { n: 4, t: t - 500, end: t - 300 };
+          const H = { people: [A, Bb, C, Dd] };
+          if (typeof B27589 === 'object' && B27589.facts309) { const keep = B27589.facts309; B27589.facts309 = () => []; try { out.fact4 = (facts309({ H }) || []).find(f => f.k === 'poly27588')?.text || ''; } finally { B27589.facts309 = keep; } }
+        }
+        // 2 (по проверке). Развод с женой, которая жила отдельно: дети остаются у неё
+        {
+          const kr2 = react88; react88 = () => 'stay';
+          const W3 = __person('Знакомый', 70, 31, 'f'); const K3 = __kid(5, 'f', W3); K3.bio27.parents = ['player', W3.id];
+          s.div27581.c[W3.id] = { st: 'done', w: W3.id, kids: [K3.id], t: t - 60, how: 'deal', n: 0 };
+          try { marry27588(W3); } finally { react88 = kr2; }
+          out.divMarried = with27581(K3)?.id === W3.id;
+          try { endPair27579(W3, 'partner'); } catch (e) { out.e3 = String(e); }
+          out.divAfter = with27581(K3)?.id === W3.id; out.divCase = JSON.stringify(s.div27581.c[W3.id]);
+        }
+        out.key = typeof personKey277 !== 'undefined' && personKey277.test('Содержание не выплачено · Нур');
         // 3. содержание: денег нет
         s.cash = 0; if (s.poly27588) s.poly27588.paid = -1;
         rel(W2, {}); /* первый rel приводит inner к модели отношений */ const strain0 = W2.inner.strain, stop = __rand();
@@ -341,10 +376,13 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
         check(r.kid, '4. ребёнок жены, которая живёт отдельно, — у мамы', r);
         check(r.kidHome, '4. жена переехала к вам — ребёнок с вами', r);
         check(r.ok, '5. второй брак прошёл', r);
-        check(/тоже ваши жёны/.test(r.rec), '5. «… — тоже ваши жёны», когда прежних жён две', r.rec);
+        check(/ и [^,.]* — тоже ваши жёны/.test(r.rec) && !/, [^—]* — тоже/.test(r.rec), '5. «А и Б — тоже ваши жёны», когда прежних жён две', r.rec);
         check(r.w1.end == null && Array.isArray(r.w1.h) && r.w1.h.length === 1 && r.cp, '5. снова жена: устаревший конец снят, прежний период — в истории, она — «главная»', r.w1);
         check(r.side, '5. признанный ребёнок третьей жены (живёт отдельно) — у мамы', r);
         check(/на трёх женщинах одновременно/.test(r.fact || '') && / и /.test(r.fact || ''), '5. финал 309: три жены одновременно, по истории браков', r.fact);
+        check(/на двух женщинах одновременно — и не раз: Анна, Белла, Вера и Галя/.test(r.fact4 || ''), '5. четыре жены, одновременно — по две: «на двух одновременно — и не раз»', r.fact4);
+        check(r.divMarried && r.divAfter, '4. развод со второй женой, которая жила отдельно, — дети остаются у неё (дело 275.81 открыто с «жили у мамы»)', { m: r.divMarried, a: r.divAfter, c: r.divCase, e: r.e3 });
+        check(r.key, '3. «Содержание не выплачено · Имя» — ключ по жене (personKey277)', r.key);
         check(r.lines >= 1, '3. есть строка «Содержание · Имя»', r.lines);
         check(r.owed > 0 && r.dStrain > 0 && r.owedRec, '3. денег не хватило — недоплата копится, напряжение, запись', r);
         check(r.cls === 'answer', '3. запись — класс «ответ» (director277-data.js)', r.cls);
