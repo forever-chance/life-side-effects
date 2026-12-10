@@ -158,7 +158,9 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       P.inner.strain = 78;
       // Измена: связь на стороне раскрылась (relationships.js) — напряжение +30 с причиной «измена».
       const f = s.familyLife; f.sideDiscoveries63 = [{ partnerId: P.id, otherId: 'x27547', due: s.clock.ticks }];
-      resolveAffairConsequences63(f);
+      // 275.85: раскрытие — reveal85 (fixes27585.js), прежний «через 3 месяца» выключен; признание — без ухода сразу.
+      if (typeof reveal85 === 'function') { const X = person('Знакомый', 30, P.gender === 'f' ? 'm' : 'f', s.country); s.people.push(X); st85().fl.push({ id: X.id, t: s.clock.ticks, k: 'ons', pid: P.id, n: 1 }); reveal85(P, 'confess'); s.pending = s.pending.filter(q => q.type !== 'reveal27585'); }
+      else resolveAffairConsequences63(f);
       out.affairSum = (sums27547(P).affair || 0);
       out.main = mainWhy27547(P);
       out.pregAffair = initiativeWhy68(P, 'divorce');
@@ -178,7 +180,7 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
     });
     check(!!r2.preg && !!r2.pregKids, '2. беременность общим ребёнком: ни развода (напряжение 78), ни ещё ребёнка', [r2.preg, r2.pregKids]);
     check(r2.preg88 === '', '2. беременность, напряжение 88 — развод возможен', r2.preg88);
-    check(r2.affairSum >= 30 && r2.main === 'affair' && r2.pregAffair === '', '2. беременность, измена за год — развод возможен; главная причина — измена', [r2.affairSum, r2.main, r2.pregAffair]);
+    check(r2.affairSum >= 10 /* 275.85: удар раскрытия по обстоятельствам, признание ×0,6 */ && r2.main === 'affair' && r2.pregAffair === '', '2. беременность, измена за год — развод возможен; главная причина — измена', [r2.affairSum, r2.main, r2.pregAffair]);
     check(r2.q && r2.qWhy === 'affair' && r2.qPause === 'expecting' && /Вы ждёте ребёнка — и всё-таки/.test(r2.menu || '') && /связь|верю/.test(r2.menu || ''), '2. окно: реплика об измене и «Вы ждёте ребёнка — и всё-таки …»', [r2.qWhy, r2.qPause, r2.menu]);
     check(!!r2.infant && r2.infant90 === '' && /Малышу ещё нет года/.test(r2.menu2 || ''), '2. малышу нет года: развода нет при 78, при 90 — есть, и в окне это сказано', [r2.infant, r2.infant90, r2.menu2]);
     check(r2.after === '', '2. малышу больше года — правило снято (порог дальше — по детям)', r2.after);

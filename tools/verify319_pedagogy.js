@@ -85,7 +85,7 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
     const ORD = require('./order_check'), order = ORD.scripts(html);
     const d = order.indexOf('pedagogy319-data.js'), g = order.indexOf('pedagogy319.js'), f = order.indexOf('forks306.js');
     check(BASE || d > order.indexOf('skills318.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. pedagogy319-data.js и pedagogy319.js — после skills318*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-    check(BASE || /pedagogy319-data\.js\?v=319/.test(html) && /pedagogy319\.js\?v=319/.test(html) && /director277-data\.js\?v=317\.(49|[5-9]\d)/.test(html), '0. ?v=319, director277-data ?v=317.49+');
+    check(BASE || /pedagogy319-data\.js\?v=319/.test(html) && /pedagogy319\.js\?v=319/.test(html) && /director277-data\.js\?v=317\.(49|[5-9]\d)/.test(html) /* 275.85: и более новые */, '0. ?v=319, director277-data ?v=317.49');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('pedagogy319.js') && assets.includes('pedagogy319-data.js') && /life-offline-317\.(49|[5-9]\d)|life-offline-31[89]/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файлы в списке, кэш поднят');
     check(BASE || /'pedagogy319-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit видит данные (LIVE_DATA)');
