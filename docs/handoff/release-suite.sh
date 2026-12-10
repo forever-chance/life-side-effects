@@ -169,6 +169,9 @@ run verify278_where env INF=off node tools/verify278_where.js
 # 278.1: отъезды, возвращения, переезд родителей — с индексом и INF=off.
 run verify2781_returns.inf node tools/verify2781_returns.js
 run verify2781_returns env INF=off node tools/verify2781_returns.js
+# 323: зеркальность — симметрия глаголов — с индексом и INF=off.
+run verify323_mirror.inf node tools/verify323_mirror.js
+run verify323_mirror env INF=off node tools/verify323_mirror.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

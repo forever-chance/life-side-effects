@@ -113,8 +113,9 @@ async function main() {
         // Правильный путь: партнёр переезжает следом; ребёнок, который живёт с бывшим партнёром, остаётся с ним.
         const ex = __adult('Бывший партнер', 46, third, 50, 'm');
         const exKid = __kid(12, ['player', ex.id], third);
-        const R = Math.random; Math.random = () => 0.01;
-        let ok; try { ok = inviteFollow61(p.id, s.country, residenceCity()); } finally { Math.random = R; }
+        // 323: согласие — число на кнопке (h2752 по человеку и месяцу), а не Math.random: «согласен» — оба в ноль.
+        const R = Math.random, H = typeof h2752 === 'function' ? h2752 : null; Math.random = () => 0.01; if (H) h2752 = k => String(k).startsWith('323|follow|') ? 0.01 : H(k);
+        let ok; try { out.followWhy = followWhy61(p, familyDestination61()); ok = inviteFollow61(p.id, s.country, residenceCity()); } finally { Math.random = R; if (H) h2752 = H; }
         const t = s.clock.tasks.find(t => t.kind === 'inviteMove' && t.personId === p.id);
         if (t) { t.progress = t.duration; finishTask(t); }
         out.followed = { ok, city: residenceCity(), partner: p.city18, cohabit: p.cohabit, exKid: exKid.city18, kids: kids.map(k => childLocal55(k)) };
