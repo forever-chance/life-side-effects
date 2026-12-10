@@ -221,6 +221,9 @@ async function page(browser, { seed = 27547, country = 'de', age = '18', gender 
       const pair0 = { married: P.married, divorced: P.divorced, cohabit: P.cohabit, occ: s.housing.occupant, mode: s.housing.mode, ag: s.family54?.agreements?.[P.id] };
       try { annualLife(); } finally { log = L; s.age = a0; }
       out.leave = logs.find(x => x[0] === P.name + ' уходит');
+      // 275.86: вместо факта «… уходит» — окно «… хочет уйти» с той же репликой (fixes27586.js).
+      const q86 = !out.leave && (s.pending || []).find(q => q.type === 'stay27586');
+      if (q86) { s.pending = [q86]; resolvePending(); out.leave = [document.querySelector('#modal h2')?.textContent || '', document.querySelector('#modal')?.innerText || '']; __close(); }
       out.role = P.role;
       P.role = 'Партнер'; P.inner.strain = 20; P.inner.trust = 70;
       P.married = pair0.married; P.divorced = pair0.divorced; P.cohabit = pair0.cohabit; s.housing.occupant = pair0.occ; s.housing.mode = pair0.mode; if (pair0.ag && s.family54) s.family54.agreements[P.id] = pair0.ag;

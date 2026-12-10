@@ -132,7 +132,10 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       const Q = mk(40); Q.cohabit = true; s.housing.mode = 'host'; s.housing.occupant = Q.id;
       Q.inner.strain = 90; Q.inner.trust = 10; s.lastAnnual = s.year - 1;
       try { annualLife(); } catch (e) { out.err2 = String(e); }
-      if ($('#modal').open) closeModal(); s.pending = [];
+      if ($('#modal').open) closeModal();
+      // 275.86: вместо факта «… уходит» — окно «… хочет уйти» (fixes27586.js); «Отпустить» — тот же конец пары.
+      { const q86 = (s.pending || []).find(q => q.type === 'stay27586'); if (q86) { s.pending = [q86]; resolvePending(); __click(/^Отпустить$/); if ($('#modal').open) closeModal(); } }
+      s.pending = [];
       out.p2 = { role: Q.role, occ: s.housing.occupant, mode: s.housing.mode, cohabit: !!Q.cohabit };
       out.rec2 = recOf(Q.name + ' уходит')?.text || null;
       // 3. Ревность посреди месяца.
