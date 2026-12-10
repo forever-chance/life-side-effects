@@ -103,7 +103,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27581.js') && off.includes('fixes27581-data.js') && JSON.stringify(off) === raw.trim(), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(4[3-9]|[5-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.43 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.4[3-9]/.test(INDEX0), '0. ?v director277-data — 317.43 или новее');
+      check(BASE || /director277-data\.js\?v=317\.(4[3-9]|[5-9]\d)/.test(INDEX0), '0. ?v director277-data — 317.43 или новее');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27581-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27581-data\.js'/.test(ta), '0. fixes27581-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27581.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

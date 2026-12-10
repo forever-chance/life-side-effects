@@ -24,7 +24,8 @@
 const B27585={};
 for(const k of ['finishTask','pregnancyChance','autonomousMonth','initiativeWhy68','queueOnce','personDetail','childOverview55',
  'transformLife274','decisionItems24','decisionRecord24','decisionActive24','openDecision24','dismissKind59','topic270',
- 'candidateList2771','still2771','acts2771','proposeSideRelationship63','sideRelationshipMenu63','casualMenu','settings277'])
+ 'candidateList2771','still2771','acts2771','proposeSideRelationship63','sideRelationshipMenu63','casualMenu','settings277',
+ 'compatible','romanceEligible18','acceptSideRelationship63','with27581'])
  B27585[k]=typeof window[k]==='function'?window[k]:null;
 const C27585=cfg27585,TX85=T27585;
 function t85(){return s?.clock?.ticks??0;}
@@ -91,7 +92,7 @@ function st85(){
  if(!st.sus||typeof st.sus!=='object')st.sus={};
  return st;
 }
-function st85r(){return s?.secret27585||EMPTY85;}
+function st85r(){const x=s?.secret27585;return x&&Array.isArray(x.fl)&&Array.isArray(x.ult)&&Array.isArray(x.kb)&&Array.isArray(x.test)&&Array.isArray(x.past)?x:{...EMPTY85,...(x||{}),fl:x?.fl||[],ult:x?.ult||[],kb:x?.kb||[],test:x?.test||[],past:x?.past||[],sus:x?.sus||{}};}
 function seq85(){const st=st85();st.seq=(st.seq||0)+1;return st.seq;}
 
 // ---------- Договорённость ----------
@@ -242,7 +243,7 @@ function reveal85(P,how,only=null){
  if(!items.length&&how!=='child')return null;
  const t=t85(),key=P.id+'|'+t+'|'+(P.know27585?.n||0);
  for(const x of items){if(x.l)x.l.k27585=1;if(x.f)x.f.kn=1;}
- const ids=[...new Set(items.map(x=>x.id))];
+ const ids=[...new Set([...items.map(x=>x.id),...(how==='child'&&only?only.filter(id=>person85(id)):[])])]; // 275.85 по проверке: ребёнок от уже известной связи
  const hit=hit85(P,items,how);
  rel85(P,{trust:-hit.trust,strain:hit.strain},'affair');
  try{remember(P,'стало известно о связи на стороне');}catch(e){}
@@ -262,14 +263,14 @@ function reveal85(P,how,only=null){
  return {react};
 }
 // Партнёр уходит.
-function leave85(P,how,q){
+function leave85(P,how,q,noRec=false){
  if(!P)return;
  let pl=null;
  try{pl=typeof endPair27579==='function'?endPair27579(P,how):null;}catch(e){console.error(e);}
  if(!pl){P.role='Бывший партнер';P.cohabit=false;if(P.married){P.married=false;P.divorced=true;}}
  try{if((pl?.wed)&&typeof queueOnce==='function'&&typeof pendingLabels24==='object'&&pendingLabels24.divorceName271)queueOnce({type:'divorceName271',id:P.id});}catch(e){}
  try{remember(P,'расстались после того, как всё открылось');}catch(e){}
- rec85(TX85.reveal.rec.leave,{N:P,Q:q||''},'Отношения',true);
+ if(!noRec)rec85(q?TX85.reveal.rec.leave:TX85.reveal.rec.leave2,{N:P,Q:q||''},'Отношения',true);
  for(const u of st85().ult)if(u.pid===P.id&&['open','yes','bluff'].includes(u.st))u.st='over';
 }
 function endLinks85(ids){
@@ -295,12 +296,12 @@ function openWin27585(q){
  const P=person85(q.id);
  try{
   switch(q.type){
-   case 'sus27585':return P&&partner85()?.id===P.id?susMenu85(q,P):skip85();
+   case 'sus27585':return P&&partner85()?.id===P.id&&(q.fake||secrets85(P).length)?susMenu85(q,P):skip85();
    case 'reveal27585':return P&&partner85()?.id===P.id?revealMenu85(q,P):skip85();
    case 'heard27585':return P&&partner85()?.id===P.id?heardMenu85(q,P):skip85();
    case 'ult27585':{const u=st85r().ult.find(x=>x.id===q.uid);return u&&u.st==='open'&&P?.alive?ultMenu85(q,u):skip85();}
    case 'lover27585':return P?.alive&&sideRelationship63(P.id)?loverMenu85(q,P):skip85();
-   case 'free27585':return P?.alive&&sideRelationship63(P.id)&&partner85()?.id!==P.id?freeMenu85(q,P):skip85();
+   case 'free27585':return P?.alive&&sideRelationship63(P.id)&&!partner85()?freeMenu85(q,P):skip85();
    case 'preg27585':return P?pregMenu85(q,P):skip85();
    case 'past27585':return P?pastMenu85(q,P):skip85();
    case 'test27585':return P?testResult85(q,P):skip85();
@@ -417,7 +418,8 @@ function ultOpen85(P){return st85r().ult.find(u=>u.pid===P?.id&&['open','yes','b
 function makeUlt85(P,kind,o={}){
  const st=st85(),t=t85(),U=C27585.ult;
  if(ultOpen85(P))return null;
- const m=o.months??(U.months[0]+Math.floor(h85('um|'+P.id+'|'+t)*(U.months[1]-U.months[0]+1)));
+ let m=o.months??(U.months[0]+Math.floor(h85('um|'+P.id+'|'+t)*(U.months[1]-U.months[0]+1)));
+ if(kind==='work'){let ans=1;try{ans=fin85(jobs299?.[s.country]?.flex?.ans)||1;}catch(e){}m=Math.max(m,ans+1);} // ответ руководителя 302 — до срока
  const u={id:'u'+t+'-'+seq85(),from:o.from||'partner',pid:P.id,kind,k:o.k||null,t,until:t+m,st:'open',g:o.g||null,f:o.f||null};
  st.ult.push(u);
  P.ult27585=t;
@@ -453,7 +455,7 @@ function marry85(P){
 function ultMenu85(q,u,fromItem=false){
  const P=person85(u.pid),T=TX85.ult,K=person85(u.k),U=C27585.ult;
  if(!P)return q?skip85():null;
- const fail=String(Math.round(U.leave.fail*100)),no=String(Math.round(U.leave.no*100)),seen=String(Math.round(U.bluffSeen*100));
+ const fail=String(Math.round(U.leave.fail*100)),no=String(Math.round(U.leave.no*100)),seen=String(Math.round(U.leave.bluff*100));
  const S=ultNeed85(u),T0=until85(u.until);
  const text=[u.Q,tx85(T.needLine,{S}),tx85(T.term,{T:T0}),tx85(T.risk,{N:P,Y:fail})].filter(Boolean).join('\n');
  const set=st0=>{u.st=st0;u.at=t85();};
@@ -563,7 +565,8 @@ function sideClean85(quiet=false){
    if(!quiet)rec85(TX85.lover.free.rec.auto,{N:q});
    continue;
   }
-  if(!P||l.partnerId!==P.id){
+  if(P&&l.partnerId!==P.id)continue; // 275.85 по проверке: у вас уже новый партнёр — прежняя связь снимается тихо
+  if(!P){
    if(quiet)continue;
    if(!l.free27585){l.free27585=t85();if(!s.pending.some(x=>x.type==='free27585'&&x.id===q.id))s.pending.push({type:'free27585',id:q.id,t:t85()});}
   }
@@ -627,7 +630,7 @@ function heard85(P,how){
  const a=P.aff27585;if(!a||a.known===2)return;
  a.known=2;a.kt=t85();
  st85().sus[P.id]=0;
- rel85(P,{trust:-12,strain:15},'affair');
+ rel85(P,{trust:-12,strain:15},'other'); // 275.85 по проверке: его измена — не ваша «та связь» (причина 275.47 'affair' — о вас)
  s.mood=Math.max(0,fin85(s.mood)-6);
  const T=TX85.theirs.truth,live=t85()<a.end;
  const who=tx85(T.who,{N:P,B:tx85(TX85.theirs.where[a.where]||'',{N:P})});
@@ -644,7 +647,7 @@ function heardMenu85(q,P,fromItem=false){
  const ow=openWhy85(P),sp=split85(openOdds85(P),C27585.open.wait),fee=therapyFee85();
  const think=()=>{const st=st85();st.think={pid:P.id,until:t85()+2,t:t85()};rec85(T.rec.think,{N:P,T:until85(t85()+2)});save();};
  const opts=[
-  {label:T.btn.leave,hint:T.hint.leave,fn:()=>{st85().think=null;leave85(P,'player','');rec85(T.rec.leave,{N:P});save();}},
+  {label:T.btn.leave,hint:T.hint.leave,fn:()=>{st85().think=null;leave85(P,'player','',true);rec85(T.rec.leave,{N:P});save();}},
   ...(st85r().think?.pid===P.id?[]:[{label:T.btn.think,hint:tx85(T.hint.think,{T:until85(t85()+2)}),fn:think}]),
   ...(live?[{label:T.btn.cond,hint:T.hint.cond,fn:()=>{st85().think=null;myUlt85(P,'affair');}}]:[]),
   {label:T.btn.therapy,hint:tx85(T.hint.therapy,{M:money85(fee)}),fn:()=>{st85().think=null;therapyMenu85(P);}},
@@ -802,8 +805,9 @@ function pregRoll85(p,kind){
 }
 function pregnant85(p,kind){
  const t=t85(),key=p.id+'|'+t,P=partner85();
+ // 275.85 по проверке: близость со своим партнёром — прежняя беременность пары, не «на стороне» (у обоих полов).
+ if(P&&P.id===p.id){if(!s.familyLife?.birth&&!s.flags?.childPending)queueOnce({type:'unexpectedPregnancy',id:p.id});return;}
  if(s.gender==='f'){
-  if(P&&P.id===p.id){queueOnce({type:'unexpectedPregnancy',id:p.id});return;}
   const two=!!(P&&P.gender!==s.gender&&P.country===s.country&&(!P.city18||typeof residenceCity!=='function'||P.city18===residenceCity()));
   const blood=two&&h85('pb|'+key)>=C27585.preg.loverShare?P.id:p.id;
   s.pending.push({type:'preg27585',id:p.id,side:'f',kind,t,two,blood,pid:P?.id||null});
@@ -835,12 +839,17 @@ function pregMenu85(q,p){
  const T=TX85.preg.told,key=p.id+'|'+q.t;
  const Q0=tx85(pick85(T.q,'tq|'+key),{N:p});
  const P=person85(q.pid);
- const told=()=>{if(!q.told){q.told=1;rec85(TX85.preg.rec.told,{N:p,Q:Q0},'Семья',true);if(P&&partner85()?.id===P.id&&!open85(P)){const f=st85r().fl.find(x=>x.id===p.id&&x.pid===P.id);if(f)f.kn=0;reveal85(P,'child',[p.id]);}}};
+ const told=(rv=true)=>{if(!q.told){q.told=1;rec85(TX85.preg.rec.told,{N:p,Q:Q0},'Семья',true);if(P&&partner85()?.id===P.id&&!open85(P)){const f=st85r().fl.find(x=>x.id===p.id&&x.pid===P.id);if(rv){if(f)f.kn=0;reveal85(P,'child',[p.id]);}}}};
  if(q.dec==='unsure'){
   const say=(k,shift)=>({label:tx85(T.say[k],{}),fn:()=>{
-   told();
    const keep=h85('pk2|'+key)<keepOdds85(p,shift);
-   if(keep){rec85(TX85.preg.rec.decided,{N:p,Q:tx85(pick85(T.after[k],'pa|'+key),{N:p})});setTimeout(()=>planMenu85(p,q.t),0);}
+   told(keep);
+   if(keep){
+    rec85(TX85.preg.rec.decided,{N:p,Q:tx85(pick85(T.after[k],'pa|'+key),{N:p})});
+    // Выбор — окном из очереди: закрыли без ответа — окно вернётся, ребёнок не потеряется.
+    s.pending.unshift({type:'preg27585',id:p.id,side:'m',kind:q.kind,t:q.t,dec:'keep',pid:q.pid,told:1,said:1});
+    openNext85();
+   }
    else rec85(TX85.preg.rec.decided,{N:p,Q:tx85(pick85(T.notKeep,'pn|'+key),{N:p})});
    save();
   }});
@@ -848,17 +857,18 @@ function pregMenu85(q,p){
  }
  if(q.dec==='no'){
   const Q=tx85(pick85(T.notKeep,'pn|'+key),{N:p});
-  return show(tx85(T.title,{N:p}),Q0+'\n'+Q,wrapQ85(q,[{label:T.ok,fn:()=>{told();rec85(TX85.preg.rec.decided,{N:p,Q});save();}}]));
+  return show(tx85(T.title,{N:p}),Q0+'\n'+Q,wrapQ85(q,[{label:T.ok,fn:()=>{told(false);rec85(TX85.preg.rec.decided,{N:p,Q});save();}}]));
  }
- const Q=tx85(pick85(T.keep,'pkq|'+key),{N:p});
- return show(tx85(T.title,{N:p}),Q0+'\n'+Q,wrapQ85(q,[{label:T.ok,fn:()=>{told();save();setTimeout(()=>planMenu85(p,q.t),0);}}]));
+ const Q=q.said?'':tx85(pick85(T.keep,'pkq|'+key),{N:p});
+ return planMenu85(p,q.t,q,[q.said?'':Q0,Q].filter(Boolean).join('\n'),()=>told());
 }
-function planMenu85(p,t0){
+function planMenu85(p,t0,q=null,head='',onPick=null){
  const T=TX85.preg.plan,A=TX85.preg.ans,R=TX85.preg.rec,key=p.id+'|'+t0,due=t0+9,am=alimHint85();
  const P=partner85();
  const court=r485(C27585.preg.court.go*(pat85(p.country).kid?1:0));
  const fee=testFee85(pat85(p.country).priv==='ban');
  const set=(plan,Qs,recKey,extra={})=>{
+  if(onPick)onPick();
   const st=st85();
   if(!st.kb.some(b=>b.mother===p.id&&b.t0===t0))st.kb.push({mother:p.id,t0,due,plan,g:h85('kg|'+key)<.5?'m':'f',...extra});
   const Q=tx85(pick85(Qs,'pq|'+key+'|'+plan),{N:p});
@@ -868,14 +878,15 @@ function planMenu85(p,t0){
   save();
   ok85(tx85(TX85.preg.told.title,{N:p}),Q);
  };
- const text=tx85(T.text,{T:until85(due+1)})+(P&&P.id!==p.id&&!open85(P)?'\n'+tx85(T.partner,{P}):'');
- show(tx85(TX85.preg.told.title,{N:p}),text,[
+ const text=[head,tx85(T.text,{T:until85(due+1)})+(P&&P.id!==p.id&&!open85(P)?'\n'+tx85(T.partner,{P}):'')].filter(Boolean).join('\n');
+ const opts=[
   {label:T.co,hint:tx85(T.coHint,{M:money85(am)}),fn:()=>set('co',A.co,'co')},
   {label:T.money,hint:tx85(T.moneyHint,{M:money85(am)}),fn:()=>set('money',A.money,'money')},
   {label:T.test,disabled:fin85(s.cash)<fee,why:fin85(s.cash)<fee?TX85.why.money:undefined,hint:tx85(T.testHint,{M:money85(fee),Z:months85(C27585.test.months)}),fn:()=>{
    if(!spend231(fee,'test27585'))return;set('test',A.test,'test');}},
   {label:T.deny,hint:tx85(T.denyHint,{N:p,Y:String(Math.round(court*100))}),fn:()=>set('deny',A.deny,'deny',{court:h85('kc|'+key)<court})}
- ]);
+ ];
+ return show(tx85(TX85.preg.told.title,{N:p}),text,q?wrapQ85(q,opts):opts);
 }
 // Ребёнок рождается у мамы. Человек заводится, только если вы признаны отцом (co, money, тест или суд).
 function makeKid85(mom,b,recognized){
@@ -897,7 +908,10 @@ function caseFor85(mom,k){
  if(!k||(k.age??0)>=18)return;
  s.div27581??={c:{}};
  const C=s.div27581.c,c=C[mom.id];
- if(c){if(!c.kids.includes(k.id))c.kids.push(k.id);if(c.st!=='done'){c.st='done';c.w=mom.id;c.how='deal';c.done=t85();}return;}
+ // У мамы уже есть дело 275.81, где дети живут с вами или ещё решается, — новорождённый в него не входит (иначе
+ // переехал бы к вам): живёт у мамы отдельно (обёртка with27581), без алиментов по этому делу.
+ if(c&&(c.st!=='done'||c.w==='player')){k.side27585.own=1;return;}
+ if(c){if(!c.kids.includes(k.id))c.kids.push(k.id);return;}
  C[mom.id]={t:t85(),st:'done',kids:[k.id],n:0,w:mom.id,how:'deal',done:t85(),side27585:1};
 }
 function recognize85(k,mom){
@@ -1004,7 +1018,7 @@ function upMenu85(q,p){
 // После рождения (relationships.js autonomousMonth): кровь и отец вне пары.
 function birthMark85(b0,n0){
  if(!b0||s.familyLife?.birth===b0)return;
- const k=(s.people||[]).slice(n0).find(x=>x&&x.birth49&&x.age===0);
+ const k=(s.people||[]).slice(n0).find(x=>x&&x.birth49&&x.age===0&&(x.birth49.parents||[]).includes('player'));
  if(!k)return;
  if(b0.blood27585&&b0.blood27585!==b0.parentId)k.blood27585=b0.blood27585;
  if(b0.fa27585==='money'){
@@ -1157,8 +1171,9 @@ function migrate85(){
   f.affair=null;
  }
  if(Array.isArray(f?.sideDiscoveries63)){
-  if(P&&f.sideDiscoveries63.some(x=>x.partnerId===P.id))P.sus27585={v:15};
-  f.sideDiscoveries63=[];
+  // «Раскрыть через 3 месяца» (тайные отношения) — в подозрение; записи со сроком сейчас (сцена 277.2) разберёт discoveries85.
+  if(P&&f.sideDiscoveries63.some(x=>x.partnerId===P.id&&x.due>t))P.sus27585={v:15};
+  f.sideDiscoveries63=f.sideDiscoveries63.filter(x=>x&&x.due<=t);
  }
  let list=[];try{list=savedSideRelationships63(f);}catch(e){}
  const keep=[];
@@ -1241,9 +1256,19 @@ function sideMonthPreg85(){
  let list=[];try{list=activeSideRelationships63();}catch(e){}
  for(const l of list){const q=person85(l.otherId);if(q&&q.alive&&q.gender!==s.gender&&q.country===s.country)pregRoll85(q,'side');}
 }
+// Запись «раскрыть» со сроком (сцена ревнивого партнёра 277.2 кладёт её в sideDiscoveries63) — раскрытие сейчас;
+// записи «через 3 месяца» от acceptSideRelationship63 больше не нужны.
+function discoveries85(){
+ const f=s.familyLife,L=f?.sideDiscoveries63;if(!Array.isArray(L)||!L.length)return;
+ f.sideDiscoveries63=[];
+ const t=t85(),P=partner85(),ids=[];
+ for(const x of L)if(x&&x.due<=t&&P&&x.partnerId===P.id&&x.otherId)ids.push(x.otherId);
+ if(ids.length)reveal85(P,'caught',ids);
+}
 function month85(){
  if(!s||s.dead)return;
  migrate85();
+ discoveries85();
  sideClean85();
  ultCheck85();
  kbMonth85();testMonth85();pastMonth85();therapyMonth85();
@@ -1488,9 +1513,30 @@ if(B27585.transformLife274)transformLife274=function(F,O,...rest){
  const out=B27585.transformLife274.call(this,F,O,...rest);
  try{
   if(F&&F!==O){
+   const mode=O?.secret27585?.mode;
    delete F.secret27585;
+   if(mode&&mode!=='life')F.secret27585={mode}; // настройка «Тайное у партнёра» переходит, как темп
    for(const p of F.people||[])if(p)for(const k of ['know27585','sus27585','aff27585','pact27585','grudge27585','ult27585','open27585','weak27585'])if(p[k]!=null)delete p[k];
   }
  }catch(e){console.error(e);}
  return out;
+};
+
+// ---------- По проверке ----------
+// Непризнанный ребёнок (из прошлого, до теста) — не романтический кандидат.
+if(B27585.compatible)compatible=function(p,...a){if(p?.blood27585==='player'||p?.side27585&&p.side27585.mom)return false;return B27585.compatible.call(this,p,...a);};
+if(B27585.romanceEligible18)romanceEligible18=function(p,...a){if(p?.blood27585==='player'||p?.side27585&&p.side27585.mom)return false;return B27585.romanceEligible18.call(this,p,...a);};
+// Тайные отношения: прежняя запись «раскрыть через 3 месяца» не ставится.
+if(B27585.acceptSideRelationship63)acceptSideRelationship63=function(id,partnerId,...a){
+ const out=B27585.acceptSideRelationship63.call(this,id,partnerId,...a);
+ try{const f=s.familyLife;if(Array.isArray(f?.sideDiscoveries63))f.sideDiscoveries63=f.sideDiscoveries63.filter(x=>!(x.partnerId===partnerId&&x.otherId===id&&x.due>t85()));}catch(e){}
+ return out;
+};
+// Новорождённый, которому не нашлось места в деле 275.81 мамы, живёт у мамы.
+if(B27585.with27581)with27581=function(p,...a){
+ const w=B27585.with27581.call(this,p,...a);
+ if(w||!p?.side27585?.own||(p.age??0)>=18)return w;
+ const M=person85(p.side27585.mom);
+ if(!M||M.alive===false||partner85()?.id===M.id)return w;
+ return M;
 };

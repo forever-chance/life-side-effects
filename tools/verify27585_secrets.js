@@ -122,7 +122,7 @@ const mkPrelude = () => {
       const order = ORD.scripts(INDEX0);
       const d = order.indexOf('fixes27585-data.js'), j = order.indexOf('fixes27585.js'), k = order.indexOf('forks306.js'), sk = order.indexOf('skills318.js');
       const w = order.indexOf('fixes27585-win.js'), g = order.indexOf('gate277b.js');
-      check(BASE || d > sk && j === d + 1 && k > j && ORD.tail(order, j, k), '0. fixes27585-data.js и fixes27585.js — после skills318*.js, перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
+      check(BASE || d > sk && j === d + 1 && k > j && ORD.tail(order, j, k), '0. fixes27585-data.js и fixes27585.js — после pedagogy319*.js, перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       check(BASE || w > 0 && w < g && w > order.indexOf('fixes27571-win.js'), '0. fixes27585-win.js — до gate277b.js', { w, g });
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || ['fixes27585.js', 'fixes27585-data.js', 'fixes27585-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
@@ -476,6 +476,126 @@ const mkPrelude = () => {
         check(!r.bad.length, '14. NaN и бесконечности — нет', r.bad);
       }
       check(!errors.length, 'героиня: ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- По проверке Опус xhigh: п. 1–9 и мелочи ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'm', seed: 27587 });
+      await pg.evaluate(mkPrelude);
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 34 });
+        s.orientation = 'hetero';
+        s.people.filter(p => p.role === 'Партнер').forEach(p => p.alive = false);
+        ensureRelations(); s.familyLife.contraception = false;
+        const P = mk('Партнер', 70, { trust: 60, strain: 10, aff: 70 }); P.partnerSince = s.year - 3; P.cohabit = true;
+        // 1. Своя партнёрша — прежняя беременность пары, не «на стороне»; при идущей беременности — ничего.
+        s.pending = []; pregnant85(P, 'benefits');
+        out.p1 = { q: s.pending.map(q => q.type), kb: (s.secret27585?.kb || []).length, past: (s.secret27585?.past || []).length };
+        s.pending = []; s.familyLife.birth = { parentId: P.id, method: 'birth', due: s.clock.ticks + 5 }; pregnant85(P, 'benefits');
+        out.p1.busy = s.pending.length; s.familyLife.birth = null; s.pending = [];
+        // 2. Непризнанный ребёнок — не романтический кандидат.
+        const K = mk('Знакомство', 50, { age: 25 }); K.blood27585 = 'player'; K.side27585 = { mom: P.id, t: s.clock.ticks, past: 1 };
+        out.p2 = { comp: compatible(K), elig: typeof romanceEligible18 === 'function' ? romanceEligible18(K) : false, cand: affairCandidates54().some(x => x.id === K.id) };
+        // 3. Сцена ревнивого партнёра (запись со сроком сейчас) — раскрытие; тайные отношения не ставят «через 3 месяца».
+        const Z = mk('Знакомый', 60); side(P, Z);
+        s.familyLife.sideDiscoveries63 = [{ partnerId: P.id, otherId: Z.id, due: s.clock.ticks }];
+        mon();
+        out.p3 = { know: !!P.know27585, rec: s.log.some(e => e.title === 'Секрет перестал быть секретом · ' + P.name) };
+        const Z2 = mk('Знакомый', 65, { aff: 70 }); Z2.romance18 = { dates: 3, mutual: true, after: 0 }; Z2.relationshipBridge63 = true;
+        let acc = null; try { acc = acceptSideRelationship63(Z2.id, P.id); } catch (e) { out.e3 = String(e); }
+        out.p3.acc = acc; out.p3.disc = (s.familyLife.sideDiscoveries63 || []).filter(x => x.otherId === Z2.id).length;
+        saveSideRelationships63([]); P.know27585 = null; s.secret27585.ult = []; s.pending = [];
+        // 4. Измена партнёра — не ваша «та связь».
+        P.why27547 = []; P.aff27585 = { t0: s.clock.ticks - 1, end: s.clock.ticks + 3, kind: 'long', where: 'gym', known: 0 };
+        heard85(P, 'confess'); s.pending = [];
+        out.p4 = { affair: typeof sums27547 === 'function' ? (sums27547(P).affair || 0) : 0 };
+        delete P.aff27585;
+        // 5. «Пообещать — и посмотреть»: число на кнопке = исход в срок.
+        const Zb = mk('Знакомый', 60); side(P, Zb);
+        const u5 = makeUlt85(P, 'affair', { k: Zb.id, quiet: true }); const q5 = s.pending.find(q => q.type === 'ult27585');
+        s.pending = [q5]; resolvePending(); out.p5 = { hint: btnText(/^Пообещать — и посмотреть$/)?.t || '', pr: Math.round(cfg27585.ult.leave.bluff * 100) };
+        __click(/^Пообещать — и посмотреть$/); __close();
+        const r5 = H85('uf|' + u5.id);
+        for (let i = 0; i < 3; i++) mon();
+        out.p5.res = { r5, left: P.role !== 'Партнер', st: u5.st };
+        // Вернуть партнёра для следующих проверок.
+        if (P.role !== 'Партнер') { P.role = 'Партнер'; P.pair27579 = null; } saveSideRelationships63([]); P.know27585 = null; s.secret27585.ult = [];
+        // 6. Отметка новорождённому — только ребёнку героя.
+        const b0 = { parentId: P.id, method: 'birth', due: s.clock.ticks, blood27585: 'zzz' };
+        s.familyLife.birth = null;
+        let n0 = s.people.length; const nep = __person('Ребенок', 0, 'f'); nep.birth49 = { method: 'birth', parents: ['aaa', 'bbb'] };
+        birthMark85(b0, n0); out.p6 = { nep: nep.blood27585 || null };
+        n0 = s.people.length; const own = __kid(0, 'm', P); birthMark85(b0, n0); out.p6.own = own.blood27585 || null;
+        // 8. Связь прежней пары при новом партнёре — снимается тихо, без окна.
+        const Q8 = mk('Знакомый', 60);
+        saveSideRelationships63([{ partnerId: 'old-ex', otherId: Q8.id, startedTick: s.clock.ticks - 5, discovered: false }]);
+        const g8 = mon();
+        out.p8 = { side: !!sideRelationship63(Q8.id), q: g8.filter(x => x.startsWith('free27585')).length };
+        saveSideRelationships63([{ partnerId: 'old-ex', otherId: Q8.id, startedTick: s.clock.ticks - 5, discovered: false }]);
+        openQ({ type: 'free27585', id: Q8.id, t: s.clock.ticks }); out.p8.win = document.querySelector('#modal')?.open ? win().title : ''; __close();
+        saveSideRelationships63([]);
+        // 9. Ребёнок от уже известной связи — имя в окне есть.
+        const W9 = mk('Знакомый', 60, { age: 28 }); st85().fl.push({ id: W9.id, t: s.clock.ticks, k: 'ons', pid: P.id, n: 1, kn: 1 });
+        reveal85(P, 'child', [W9.id]);
+        const rq = s.pending.find(q => q.type === 'reveal27585');
+        out.p9 = { rec: s.log.find(e => e.title === 'Секрет перестал быть секретом · ' + P.name)?.text || '', q: rq ? rq.Q + ' ' + rq.H : 'ушла сразу', name: W9.name, ids: (P.know27585?.ids || []).includes(W9.id) };
+        s.pending = []; P.know27585 = null;
+        if (P.role !== 'Партнер') { P.role = 'Партнер'; P.pair27579 = null; P.married = false; }
+        // Мелочи: отказ рожать — без раскрытия партнёру; выбор — окном из очереди.
+        const W10 = mk('Знакомый', 60, { age: 29 }); st85().fl.push({ id: W10.id, t: s.clock.ticks, k: 'ons', pid: P.id, n: 1 });
+        openQ({ type: 'preg27585', id: W10.id, side: 'm', kind: 'ons', t: s.clock.ticks, dec: 'no', pid: P.id });
+        __click(/^Понятно$/); __close();
+        out.m1 = { know: !!P.know27585 };
+        const W11 = mk('Знакомый', 60, { age: 29 });
+        const q11 = { type: 'preg27585', id: W11.id, side: 'm', kind: 'ons', t: s.clock.ticks, dec: 'keep', pid: null };
+        openQ(q11); out.m2 = { labels: __labels() };
+        if ($('#modal').open) closeModal();
+        out.m2.stays = s.pending[0] === q11;
+        s.pending = [];
+        // «Уйти» в окне «Правда» — одна запись «Расставание».
+        P.aff27585 = { t0: s.clock.ticks - 1, end: s.clock.ticks + 3, kind: 'long', where: 'work', known: 0 };
+        heard85(P, 'gossip'); const qh = s.pending.find(q => q.type === 'heard27585'); s.pending = [qh]; resolvePending();
+        const nl = s.log.length; __click(/^Уйти$/); __close();
+        out.m3 = { n: s.log.slice(0, s.log.length - nl).filter(e => /^Расставание · /.test(e.title)).length, texts: s.log.slice(0, 2).map(e => e.text) };
+        // Ультиматум «работа» — срок не короче ответа руководителя 302.
+        const P2 = mk('Партнер', 70); P2.partnerSince = s.year - 4;
+        const u12 = makeUlt85(P2, 'work', { g: 40 }); s.pending = [];
+        out.m4 = { m: u12 ? u12.until - s.clock.ticks : null, ans: (typeof jobs299 === 'object' && jobs299[s.country]?.flex?.ans) || 1 };
+        // Дело 275.81 мамы, где дети живут с вами, — новорождённый отдельно, у мамы.
+        const M = mk('Бывший партнер', 50, { age: 30 }); const k0 = __kid(5, 'f', M);
+        s.div27581 = { c: { [M.id]: { t: s.clock.ticks, st: 'done', kids: [k0.id], n: 0, w: 'player', how: 'deal', done: s.clock.ticks } } };
+        st85().kb.push({ mother: M.id, t0: s.clock.ticks - 9, due: s.clock.ticks, plan: 'money', g: 'm' });
+        mon();
+        const nb = s.people.find(p => p.side27585 && p.side27585.mom === M.id && p.age === 0);
+        out.m5 = nb ? { own: !!nb.side27585.own, w: with27581(nb)?.id === M.id, k0: with27581(k0) == null, kids: s.div27581.c[M.id].kids.length } : null;
+        // Отложенный «Вопрос» после раскрытия — не приходит.
+        openQ({ type: 'sus27585', id: P2.id, t: s.clock.ticks });
+        out.m6 = { open: !!document.querySelector('#modal')?.open && /^Вопрос · /.test(document.querySelector('#modal h2')?.textContent || '') }; __close();
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, 'по проверке: выполнение', r.error);
+      else {
+        check(BASE || r.p1.q.includes('unexpectedPregnancy') && !r.p1.q.includes('preg27585') && r.p1.kb === 0 && r.p1.past === 0 && r.p1.busy === 0, 'п.1 близость со своей партнёршей — беременность пары, не «на стороне»; при идущей — ничего', r.p1);
+        check(BASE || !r.p2.comp && !r.p2.elig && !r.p2.cand, 'п.2 непризнанный ребёнок — не романтический кандидат', r.p2);
+        check(BASE || r.p3.know && r.p3.rec && r.p3.disc === 0, 'п.3 сцена ревнивого партнёра — раскрытие; тайные отношения без «через 3 месяца»', r.p3);
+        check(BASE || r.p4.affair === 0, 'п.4 измена партнёра — не причина «ваша связь» (275.47)', r.p4);
+        check(BASE || r.p5.hint.includes(r.p5.pr + '%') && (r.p5.res.r5 < r.p5.pr / 100) === r.p5.res.left, 'п.5 «Пообещать — и посмотреть»: число на кнопке = исход', r.p5);
+        check(BASE || r.p6.nep == null && r.p6.own === 'zzz', 'п.6 отметка крови — только ребёнку героя', r.p6);
+        check(BASE || /O\?\.secret27585\?\.mode/.test(fs.readFileSync(path.join(ROOT, 'fixes27585.js'), 'utf8')), 'п.7 продолжение 274 переносит настройку «Тайное у партнёра»');
+        check(BASE || !r.p8.side && r.p8.q === 0 && !r.p8.win, 'п.8 связь прежней пары при новом партнёре — снимается тихо, окна нет', r.p8);
+        check(BASE || r.p9.ids && !/или\s*,|, или я/.test(r.p9.rec.replace(r.p9.name, 'X')) && !/«[^»]*или\s+,/.test(r.p9.rec + r.p9.q), 'п.9 ребёнок от уже известной связи — человек в списке раскрытия, реплика без пустого имени', r.p9);
+        check(BASE || !r.m1.know, 'мелочь: отказалась рожать — партнёр не узнаёт', r.m1);
+        check(BASE || r.m2.labels.includes('Помогать деньгами, жить отдельно') && r.m2.stays, 'мелочь: выбор — в окне из очереди, закрытие его не теряет', r.m2);
+        check(BASE || r.m3.n === 1 && r.m3.texts.every(t => !/:\s{2}/.test(t)), 'мелочь: «Уйти» — одна запись «Расставание», без пустой реплики', r.m3);
+        check(BASE || r.m4.m >= r.m4.ans + 1, 'мелочь: срок ультиматума «работа» не короче ответа руководителя 302', r.m4);
+        check(BASE || r.m5 && r.m5.own && r.m5.w && r.m5.k0 && r.m5.kids === 1, 'мелочь: дело мамы, где дети с вами, — новорождённый отдельно, у мамы', r.m5);
+        check(BASE || !r.m6.open, 'мелочь: отложенный «Вопрос» без тайн не приходит', r.m6);
+        check(!r.bad.length, '14. NaN и бесконечности — нет', r.bad);
+      }
+      check(!errors.length, 'по проверке: ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } finally {
