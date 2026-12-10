@@ -330,8 +330,7 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
       if (typeof view318 !== 'function') return { none: true };
       __job('sysadmin'); __month(12); sync318(null);
       const x = path16(), o = view318();
-      const best = specsOfField318('computing').sort((a, b) => best318(o, b).v - best318(o, a).v)[0];
-      const prof = professions16.find(p => profSpec318(p.id) === best && p.field === 'computing');
+      const prof = professions16.filter(p => p.field === 'computing').sort((a, b) => profLevel318(b.id) - profLevel318(a.id))[0], best = profSpec318(prof.id);
       const lv = profLevel318(prof.id), mirror = x.experience.skills.computing;
       const need = Math.floor(lv);
       const oldOk = !(B318.jobEligibility16(__vac(prof.id, { minSkill23: need })).why || []).some(w => /^Профессиональная подготовка/.test(w));
@@ -442,6 +441,27 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     check(!a8.none && !a8.job, '12.8 без права работать подсказка работы не забирает прибавку направления', a8);
     check(!a8.none && !!a8.subj && (a8.lowCfg ? a8.low === a8.lowCfg[1] : a8.low === null), '12.8 «Куда можно»: у учителя — предмет, у мест «почти без языка» (310) — их уровень языка', a8);
     check(!a8.none && a8.back === 'Куда можно с вашим опытом' && a8.opened === false, '12.8 «назад» у шагов «Куда можно» — в «Куда можно»; завершённая жизнь — без реестра', a8);
+    // 12.9 перепроверка: копия профиля у должности, где навык — не профиль (UX-дизайнер); практика при прежнем навыке
+    // направления; общий выпуск «Исследователя» — не перенос 0,6
+    const a9 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      const x = path16(); s.job = null; s.skill = 34;
+      x.experience.jobs.ux = 80; sync318(null); // пол профиля ×0,6 — 48
+      const st = specialtyState46().skills, copy = st.finearts, p0 = profileScore46('finearts'), own0 = own318(view318(), 'finearts');
+      st.finearts = Math.min(100, Math.max(st.finearts || 0, profileScore46('finearts')) + 10); sync318(null);
+      const p1 = profileScore46('finearts'), own1 = own318(view318(), 'finearts');
+      // старое сохранение: «Литература» в направлении 60 при общей 40 — практика «Филология» обещает +8 и даёт +8
+      const keep = JSON.stringify(s.path16.skills318); s.skill = 40; x.experience.skills.media = 60;
+      delete s.path16.skills318; memo318 = null; open318();
+      const q = practiceQuote318('philology', 'media'), now0 = level318('philology', 'media');
+      const o = sync318(null, o => practiceApply318(o, 'philology', 'media')), now1 = level318('philology', 'media');
+      s.path16.skills318 = JSON.parse(keep); memo318 = null;
+      const w = (nb318('mecheng').find(([j]) => j === 'genmed') || [null, 0])[1], w2 = (nb318('natsci').find(([j]) => j === 'cs') || [null, 0])[1];
+      return { copy, p0, p1, own: own1 - own0, q: q.after, now0, now1, w, w2 };
+    });
+    check(!a9.none && Math.abs(a9.copy - a9.p0) < .01 && Math.abs(a9.own - 3.5) < .01 && a9.p1 >= a9.p0 - 1e-9, '12.9 копия профиля заводится и у UX-дизайнера (пол по должности 48): «max(копия, профиль) + 10» — свой навык ровно +3,5, пол в него не вбирается', a9);
+    check(!a9.none && Math.abs(a9.q - a9.now0 - 8) < .01 && Math.abs(a9.now1 - a9.q) < .01, '12.9 старое сохранение: практика при прежнем навыке направления обещает +8 и даёт +8', a9);
+    check(!a9.none && a9.w < .6 && a9.w2 < .6, '12.9 общий выпуск «Исследователя» не даёт переноса 0,6 (врач → инженер, информатик → естественник)', a9);
     check(errors.length === 0, 'ошибок на странице нет (по проверке)', errors.slice(0, 3));
     await ctx.close();
   }
@@ -452,8 +472,9 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     await born(pg, cc, '18', 3187);
     const a = await ev(pg, (kind) => {
       if (typeof view318 !== 'function') return { none: true };
+      __job('developer'); __month(1);
       const x = path16(); s.skill = 42;
-      x.experience.skills = { computing: 58, business: 47, trade: 39, care: 30 };
+      x.experience.skills = { computing: 70, business: 47, trade: 39, care: 30 };
       x.experience.jobs = { developer: 40, accountant: 12 };
       if (kind === 'creative') { x.experience.skills.media = 48; x.experience.skills.arts = 45; specialtyState46().skills.literature = 55; specialtyState46().skills.finearts = 30; x.experience.jobs.copy = 24; }
       delete x.skills318; memo318 = null;
@@ -465,11 +486,19 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
       lifeOpened27569();
       const diff = [], opened = [], closed = [];
       for (const p of ps) { const r = jobEligibility16(fakeVac318(p)), b = before[p.id]; const d = r.probability - b.pr; if (Math.abs(d) > .02) diff.push(p.id + ':' + (d * 100).toFixed(1)); if (r.why.length < b.why) opened.push(p.id); if (r.why.length > b.why) closed.push(p.id); }
-      return { diff, opened, closed };
+      // Через месяц работы разработчиком (п. 3 проверки): прежний навык направления «Информатика» (70 − 42) не становится
+      // своим навыком и не уходит переносом в чужие направления.
+      const lv = id => profLevel318(id), L0 = { dev: lv('developer'), eng: lv('engineer'), art: lv('artist'), an: lv('analyst') };
+      __month(1); s.skill = 42; sync318(null);
+      const L1 = { dev: lv('developer'), eng: lv('engineer'), art: lv('artist'), an: lv('analyst') }, swe = own318(view318(), 'swe');
+      const diff2 = [];
+      for (const p of ps) { const r = jobEligibility16(fakeVac318(p)), b = before[p.id]; const d = r.probability - b.pr; if (Math.abs(d) > .02) diff2.push(p.id + ':' + (d * 100).toFixed(1)); }
+      return { diff, opened, closed, diff2, L0, L1, swe };
     }, kind);
     // Честно открывается: навык «Уход и здоровье» 30 застыл ниже общей подготовки 42 («Перекос подготовки по сферам») —
     // теперь там общая подготовка: профессии направления «Уход и здоровье» получают +12 к навыку.
     const careRe = /^(nurse|careworker|socialworker|pharmacyassistant|nanny54):/;
+    check(!a.none && Math.abs(a.L1.dev - a.L0.dev - .2) < .05 && Math.abs(a.L1.eng - a.L0.eng) < .05 && Math.abs(a.L1.art - a.L0.art) < .05 && Math.abs(a.L1.an - a.L0.an) < .05 && a.swe < 1 && JSON.stringify(a.diff2) === JSON.stringify(a.diff), '13. через месяц после открытия (' + kind + '): разработчик +0,2, инженер, художник, аналитик — как были; прежний навык направления не стал своим', a);
     if (kind === 'plain') check(!a.none && a.diff.every(x => careRe.test(x)) && a.closed.length === 0 && a.opened.every(x => careRe.test(x + ':')), '13. открытие старого сохранения (навыки направлений, работа): шанс отклика сдвинулся больше чем на 2 п. п. только там, где прежний навык направления застыл ниже общей подготовки; допуск не закрылся', a);
     else {
       // Честно открывается: профиль «Литературоведение» 55 теперь — навык «Филология» (× 0,35 ≈ 19 сверх общей подготовки)

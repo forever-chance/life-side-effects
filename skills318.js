@@ -96,7 +96,8 @@ function nb318(id){
    for(const j of ids){
     if(i===j)continue;
     let w=0;
-    if([...grads[i]].some(p=>grads[j].has(p)))w=Math.max(w,C.shared);
+    /* по проверке: исследователь и преподаватель вуза выходят из многих специальностей — это не общий выпуск */
+    if([...grads[i]].some(p=>grads[j].has(p)&&!skills318Cfg.academic.includes(p)))w=Math.max(w,C.shared);
     if([...adj[i]].some(p=>grads[j].has(p))||[...adj[j]].some(p=>grads[i].has(p)))w=Math.max(w,C.adj);
     if(S[i].f===S[j].f)w=Math.max(w,C.field);
     else if(rel(S[i].f,S[j].f))w=Math.max(w,C.related);
@@ -179,7 +180,12 @@ function pending318(o){
 function gain318(o,id,kind,d,pf,absorb){
  if(!(d>0))return;
  const e=ent318(o,id),T=T318();
- if(absorb){const P=parts318(o,id,pf),base=Math.max(own318(o,id),P.eff-P.add),lift=base-own318(o,id);if(lift>1e-9){if(kind==='p')e.p=r1_318(e.p+lift);else e.a=r1_318(e.a+lift);}}
+ if(absorb){
+  const P=parts318(o,id,pf),own=own318(o,id),lift=P.best-own;
+  // поверх переноса соседних; прежний навык направления больше — прибавка идёт в него (L), свой навык не раздувается
+  if(P.leg-P.add>Math.max(own,P.best)+d){const f=P.leg>0?(pf||spec318(id)?.f):null,q=f&&o.fl[f];if(q&&q.L>0){q.L=r1_318(Math.min(100,q.L+d));q.Lk=Math.max(fin318(q.Lk),q.L);q.t=T;return;}}
+  if(lift>1e-9){if(kind==='p')e.p=r1_318(e.p+lift);else e.a=r1_318(e.a+lift);}
+ }
  const room=Math.max(0,100-fin318(e.p)-fin318(e.a));d=Math.min(d,room);
  if(kind==='p'){e.p=r1_318(e.p+d);e.pp=Math.max(fin318(e.pp),e.p);e.tp=T;}
  else{e.a=r1_318(e.a+d);e.pa=Math.max(fin318(e.pa),e.a);e.t=T;}
@@ -320,7 +326,7 @@ function mirror318(o){
  const st=x.specialty46;
  if(st&&st.skills&&typeof trackNames46!=='undefined')for(const track of Object.keys(trackNames46)){
   const sp=trackSpec318(track);if(!sp)continue;
-  const has=Object.prototype.hasOwnProperty.call(st.skills,track)||own318(o,sp)>0;
+  const has=Object.prototype.hasOwnProperty.call(st.skills,track)||own318(o,sp)>0||trackScoreIn318(o,track)>0;
   if(!has)continue;
   const v=r1_318(trackScoreIn318(o,track));st.skills[track]=v;o.m.tr[track]=v;
  }
@@ -361,12 +367,14 @@ function practiceApply318(o,id,pf,gain){
   const base=Math.max(own318(o,id),trackBest318(o,id));
   e.a=r1_318(Math.max(fin318(e.a),base+Math.min(gain,C.gainTrack*K318())-fin318(e.p)));
  }else{
-  const base=Math.max(own318(o,id),P.eff-P.add);
+  // база — свой навык или перенос; прежний навык направления в свой не превращается (иначе он ушёл бы переносом в чужие
+  // направления) — если он больше, остаток практики поднимает его (ниже, flGain318)
+  const base=Math.max(own318(o,id),P.best);
   e.a=r1_318(Math.max(fin318(e.a),base+gain-fin318(e.p)));
  }
  e.pa=Math.max(fin318(e.pa),e.a);e.t=T318();
  const now=parts318(o,id,pf).eff;
- if(now<target-1e-9){const f=spec318(id)?.f||pf;const q=o.fl[f]??={g:0,pk:0,L:0,Lk:0,t:T318()};q.g=r1_318(fin318(q.g)+target-now);q.pk=Math.max(fin318(q.pk),q.g);q.t=T318();}
+ if(now<target-1e-9)flGain318(o,spec318(id)?.f||pf,target-now);
 }
 function refreshApply318(o,id,pf){
  const e=o.k[id],sp=spec318(id),T=T318();

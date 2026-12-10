@@ -53,6 +53,9 @@ const skills318Cfg={
  refresh:{months:2,hours:4,fee:.03,age:18},
  age:{idle:24,a:.01,floorA:.5,idleP:36,p:.005,floorP:.7},
  work:.2,
+ // academic — профессии, которые выпускают многие специальности (исследователь, преподаватель вуза): общий выпуск через них
+ //  переносом 0,6 не считается (врач не даёт инженеру 60%).
+ academic:['researcher','lecturer','researchassistant'],
  where:{max:12}
 };
 
