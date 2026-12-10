@@ -163,6 +163,9 @@ run verify321_paths env INF=off node tools/verify321_paths.js
 # 322: «Работа после учёбы и виза выпускника» — с индексом и INF=off.
 run verify322_grad.inf node tools/verify322_grad.js
 run verify322_grad env INF=off node tools/verify322_grad.js
+# 278: где сейчас люди — с индексом и INF=off.
+run verify278_where.inf node tools/verify278_where.js
+run verify278_where env INF=off node tools/verify278_where.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
