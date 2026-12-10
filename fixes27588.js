@@ -460,7 +460,11 @@ if(B27588.forcedRows27582)forcedRows27582=function(...a){
 };
 // Своя свадьба второй жены не затирает незавершённую свадьбу первой: ждёт в s.poly27588.wq и начинается, когда та
 // закончится (проведена, отказались, срок вышел).
-function wedBusy88(pid){const W=s?.wed27580;return !!(W&&W.pid!==pid&&(W.st==='paid'||W.st==='open'&&t88()<W.until));}
+function wedBusy88(pid){
+ const W=s?.wed27580;if(!W||W.pid===pid||!(W.st==='paid'||W.st==='open'&&t88()<W.until))return false;
+ // Ждём только свадьбу жены, с которой брак продолжается; прежняя (развелись, умерла) не держит.
+ const P=person88(W.pid);return !!(P&&P.alive!==false&&P.married&&P.role==='Партнер');
+}
 if(B27588.married27580)married27580=function(P,...a){
  if(P&&wedBusy88(P.id)){const q=(st88().wq??=[]);if(!q.includes(P.id))q.push(P.id);return;}
  return B27588.married27580.call(this,P,...a);
