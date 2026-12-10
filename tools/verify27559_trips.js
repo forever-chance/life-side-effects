@@ -14,6 +14,7 @@
 // Игра раздаётся с диска, сервер не нужен:  node tools/verify27559_trips.js   (BASE=1 — без fixes27559.js)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); // 278: детерминизм — без него раздел 3 мигал и на main
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -33,6 +34,7 @@ async function page(browser) {
     const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="fixes27559\.js[^"]*"><\/script>/, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -46,7 +48,7 @@ async function page(browser) {
       s = null; intro();
       const set = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
       set('country', country); set('startAge', startAge); set('gender', 'f'); set('familyOrigin17', 'local'); set('familyHousehold131', 'two');
-      start();
+      if (window.__detBirth) __detBirth(); start(); if (window.__detAfter) __detAfter();
       try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
       __calm(); s.namesake270 = { on: false, at: 0, done: true };
     };
@@ -55,6 +57,7 @@ async function page(browser) {
       __born(); s.age = 30; s.cash = 5e6; s.job = null; activateHome(); moveHome('rent', cities[s.country][0], 'center');
       for (const q of parents17()) q.city18 = cities[s.country][3];
       if (s.incidents56) s.incidents56.injury = null; s.illness = null; s.trips272 = undefined; __calm();
+      /* 278: происшествия (incidents56 «Рекс пропал») в этих проверках только мешают — пул пуст */ if (typeof incidentPool56 === 'function') incidentPool56 = () => [];
     };
     window.__opts = () => [...document.querySelectorAll('#modal button')].map(b => (b.disabled ? '[x] ' : '') + b.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
     window.__need = () => [...document.querySelectorAll('#modal .need273 .fix273, #modal .ready272 .ready272-item')].map(e => e.textContent.replace(/\s+/g, ' ').trim());

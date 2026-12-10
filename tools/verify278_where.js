@@ -228,14 +228,64 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
           const t2 = { id: 'trip-o', ...d, home: s.country, homeCity: residenceCity(), status: 'approved', departure: s.clock.ticks, created: s.clock.ticks, fee: 0, leaveNeed: 0 };
           const job0 = s.job; s.job = null;
           try { out.sit.dep = travelDepartureWhy52(t2); } finally { s.job = job0; }
+          // Та же поездка уже записана (O — «с вами в поездке»): передержку раньше поездки всё равно видно.
+          travel52().trips.push(t2); s.job = null;
+          try { out.sit.depIn = travelDepartureWhy52(t2); } finally { s.job = job0; travel52().trips.splice(travel52().trips.indexOf(t2), 1); }
           // После возвращения — снова дома.
           out.sit.after = __W(O, q.end)?.at;
           // Присмотр за вашим питомцем на время поездки и хозяин визита.
           out.sit.helper = petHelpers57({ departure: s.clock.ticks + 1, country: s.country, city: d.city }).some(p => p.id === O.id);
           out.sit.visit = typeof visitHostWhy62 === 'function' ? visitHostWhy62({ visit62: O.id, country: s.country, city: residenceCity(), departure: s.clock.ticks + 1 }) : '';
         }
-        // 4. Языковая программа.
+        // 11. Находки проверки: журнал уступает назначенному, встреча и приглашение в поездку смотрят вперёд,
+        //     месяц в тексте внутри хода месяца, круги не заводят новых людей, родители — без больницы журнала.
         O.alive = false;
+        {
+          const T = s.clock.ticks, st = s.where278 || (s.where278 = { v: 1, t: T, list: [], done: {}, loc: {} });
+          // A. Уезжает в следующем месяце: встреча — серая сразу (а не тихо отменяется потом).
+          const A1 = __mk('Друг', 75); st.done[A1.id] = T + 6;
+          st.list.push({ id: A1.id, k: 'vac', a: T + 1, b: T + 2, cc: 'pt', city: 'Лиссабон' });
+          out.f1 = { why: meetingWhy53(A1, 'cinema') };
+          // Встреча уже назначена — свой отъезд уступает: задача идёт, без тихой отмены.
+          const A2 = __mk('Друг', 75); st.done[A2.id] = T + 6;
+          const tk = task16('meeting53', 'Сходить в кино · ' + A2.name, 1, { person53: A2.id, meeting53: 'cinema', home53: s.country, city53: residenceCity(), partner53: false, startCostRatio: 0 }, 2);
+          st.list.push({ id: A2.id, k: 'vac', a: T + 1, b: T + 2, cc: 'pt', city: 'Лиссабон' });
+          out.f1.at = __W(A2, T + 1)?.at; out.f1.valid = typeof meetingValid53 === 'function' && tk ? meetingValid53(tk) : null;
+          if (tk) archiveTask05(tk, 'cancelled');
+          // B. Позвать в поездку тот, кто сам уезжает в месяц отъезда, не зовёт.
+          familyTravel53().lastOffer = -100; familyTravel53().invitations.forEach(x => { if (x.status === 'offered') x.status = 'expired'; });
+          const Xh = __mk('Друг', 85); Xh.inner.trust = 90; Xh.privateCash = c().cost * 50; st.done[Xh.id] = T + 6;
+          st.list.push({ id: Xh.id, k: 'vac', a: T + 1, b: T + 2, cc: 'pt', city: 'Лиссабон' });
+          const qx = offerTravel53(Xh, 'gift'); out.f2 = !!qx;
+          if (qx) qx.status = 'expired';
+          // C. Месяц в тексте внутри хода месяца (тик новый, месяц прежний — как inMonth307).
+          const Mh = __mk('Друг', 70); Mh.parentHealth143 = { status: 'active', careUnavailableUntil: T + 2, due: T + 2 };
+          const B8 = (p, x) => typeof busy278 === 'function' ? busy278(p, x) : '', outside = B8(Mh);
+          s.clock.ticks++; const m0 = typeof mark307 !== 'undefined' ? mark307 : undefined;
+          try { mark307 = { t: s.clock.ticks, m: s.clock.month, y: s.year }; out.f3 = { inside: B8(Mh, T), outside }; } catch (e) { out.f3 = { err: String(e) }; }
+          finally { try { mark307 = m0; } catch (e) {} s.clock.ticks--; }
+          Mh.alive = false;
+          for (const p of [A1, A2, Xh]) p.alive = false;
+          // D. Круг коллег, где все в отъезде: новый человек не заводится.
+          if (typeof circleScopes48 === 'function' && typeof circleInvite48 === 'function') {
+            const sc = circleScopes48().find(x => x.active);
+            if (sc) {
+              const rec = circleRecord48(sc), Cg = __mk('Знакомый', 50);
+              rec.roster = [Cg.id]; rec.lastInvite = -100; rec.lastNew = -100;
+              circles48().invitations.forEach(x => { if (['offered', 'active'].includes(x.status)) x.status = 'expired'; });
+              st.list.push({ id: Cg.id, k: 'vac', a: T, b: T + 2, cc: 'pt', city: 'Лиссабон' });
+              const n0 = s.people.length, rd = __rand();
+              const qc = circleInvite48(sc);
+              out.f4 = { q: !!qc, born: s.people.length - n0, rand: rd() };
+              Cg.alive = false;
+            }
+          }
+          // E. Родители героя: в журнале нет больниц (у них своя parentHealth143).
+          const Mo = __mk('Мать', 70, { age: 80 });
+          out.f5 = typeof odds278 === 'function' ? odds278(Mo, T + 1, false).find(x => x[0] === 'hosp')[1] : null;
+          Mo.alive = false;
+        }
+        // 4. Языковая программа.
         const friends = [__mk('Друг', 85), __mk('Друг', 80), __mk('Друг', 78)];
         const sis = __mk('Сестра', 70);
         s.job = null; if (path16().study) path16().study = null;
@@ -300,6 +350,14 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
         check(!S.social && !S.occ && !S.cat && S.rom === false && (S.cinema || []).some(x => /в отъезде/.test(x)), '3. хозяин передержки не зовёт гулять, не устраивает праздник, не идёт в кино', S);
         check(S.after === 'home', '3. к концу передержки хозяин дома', S.after);
         check((S.travel || []).some(x => /в отъезде — .+; поехать сможет с /.test(x)) && /в отъезде/.test(S.dep || ''), '6. попутчик занят в свои даты: причина и «сможет с …»; при отъезде поездка не идёт', { t: S.travel, d: S.dep });
+        check(/в отъезде/.test(S.depIn || ''), '3. попутчик на передержке: и в записанной поездке с вами его отъезд виден (передержка раньше «поездки с вами»)', S.depIn);
+        const F1 = r.f1 || {};
+        check((F1.why || []).some(x => /вернётся в /.test(x)), '11. уезжает в следующем месяце — встреча серая сразу, а не тихо отменяется', F1);
+        check(F1.at === 'home' && F1.valid === true, '11. встреча уже назначена — свой отъезд из журнала уступает, задача не отменяется', F1);
+        check(r.f2 === false, '11. сам уезжает в месяц отъезда — в поездку не зовёт (hostEligible53 на два месяца вперёд)', r.f2);
+        check(r.f3 && r.f3.inside && r.f3.outside && r.f3.inside === r.f3.outside, '11. внутри хода месяца (тик новый, месяц прежний) месяц в тексте тот же', r.f3);
+        check(!r.f4 || r.f4.born === 0 && r.f4.rand === 0, '11. круг коллег, где все в отъезде, — новый человек не заводится, Math.random не тратится', r.f4);
+        check(r.f5 === 0, '11. родители героя — без больницы журнала', r.f5);
         check(S.helper === false && /в отъезде/.test(S.visit || ''), '7. присмотр за питомцем и хозяин визита смотрят where278 («мёртвые отметки»)', { h: S.helper, v: S.visit });
         const L = r.lang || {};
         note(`было → стало (P1-4): за 6 мес. языковой программы приглашений social49 — ${L.inv}, «Друг расстроился» — ${L.sad}, свидание дома — ${JSON.stringify(L.date)}`);

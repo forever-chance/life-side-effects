@@ -28,8 +28,9 @@ function pick278(list, k) { return list?.length ? list[Math.floor(h278(k) * list
 // Календарь тика. Внутри хода месяца (autonomousMonth) тик уже новый, а s.clock.month ещё прежний (как в 307):
 // обёртка ставит phase278 = 1, и месяц тика считается тем, что будет на экране после хода.
 let phase278 = 0;
+function phaseNow278() { let m = phase278; try { if (!m && typeof inMonth307 === 'function' && inMonth307()) m = 1; } catch (e) {} return m; }
 function cal278(t) {
- const n = (s.year || 0) * 12 + (s.clock?.month || 0) + t - now278() + phase278;
+ const n = (s.year || 0) * 12 + (s.clock?.month || 0) + t - now278() + phaseNow278();
  return { year: Math.floor(n / 12), month: ((n % 12) + 12) % 12 };
 }
 function mname278(t, forms) {
@@ -99,16 +100,19 @@ function raw278(p, t) {
  if (cm) return { at: 'camp', until: cm.b, why: 'camp' };
  const aw = p.teen289?.away;
  if (aw && aw.long && t < aw.until) return { at: 'away289', until: aw.until, why: 'childhood289', gid: aw.at === 'grandma' ? aw.gid : null };
+ // Передержка и свой отъезд из журнала — раньше поездки с вами: попутчик, который сам уезжает, занят (partyBusy278).
+ const st = sit278(p, t);
+ if (st) return { at: 'trip', kind: 'sit', until: st.b, cc: st.cc, city: st.city, why: 'pets38' };
+ // Журнал уступает уже назначенному с вами (встреча, приглашение, поездка вместе, передержка, каталог):
+ // человек, с которым договорились, свой отпуск на эти месяцы не ставит и не уезжает посреди договорённости.
+ const e = entry278(p.id, t);
+ if (e && !committed278(p, e.a, e.b)) return e.k === 'hosp' ? { at: 'hospital', kind: 'hosp', until: e.b, why: 'where278' } : { at: 'trip', kind: e.k, until: e.b, cc: e.cc, city: e.city, why: 'where278' };
  for (const tr of s.travel52?.trips || []) {
   if (!heroTripAt278(tr, t)) continue;
   let ids = [];
   try { ids = partyIds53(tr); } catch (e) { ids = [tr.companion].filter(Boolean); }
   if (ids.includes(p.id)) return { at: 'trip', withHero: tr.id, until: t + 1, cc: tr.country, city: tr.city, why: 'travel52' };
  }
- const st = sit278(p, t);
- if (st) return { at: 'trip', kind: 'sit', until: st.b, cc: st.cc, city: st.city, why: 'pets38' };
- const e = entry278(p.id, t);
- if (e) return e.k === 'hosp' ? { at: 'hospital', kind: 'hosp', until: e.b, why: 'where278' } : { at: 'trip', kind: e.k, until: e.b, cc: e.cc, city: e.city, why: 'where278' };
  if (far278(p)) {
   const mv = moved278(p.id, t);
   return mv ? { at: 'moved', until: mv.b, cc: p.country, city: p.city18, why: 'moved' } : { at: 'far', until: null, cc: p.country, city: p.city18, why: 'far' };
@@ -201,14 +205,24 @@ function circle278() {
  const out = [], city = city278();
  for (const p of s.people || []) {
   if (!p || p.alive === false || p.id === 'player' || !(p.age >= 18) || p.country !== s.country || p.city18 && p.city18 !== city) continue;
-  if (lives278(p)) continue;
-  let kin = false;
-  try { kin = typeof relative2757 === 'function' && !!relative2757(p); } catch (e) {}
-  if (!(kin || ['Друг', 'Партнер'].includes(p.role) || (p.bond || 0) >= C278.bond)) continue;
-  try { if (typeof archived27527 === 'function' && archived27527(p)) continue; } catch (e) {}
+  // Дешёвое — первым: роль и близость, потом родство, архив 275.27, и последним — живёт ли с вами.
+  if (!(['Друг', 'Партнер'].includes(p.role) || (p.bond || 0) >= C278.bond)) {
+   let kin = false;
+   try { kin = typeof relative2757 === 'function' && !!relative2757(p); } catch (e) {}
+   if (!kin) continue;
+  }
   out.push(p);
  }
- return out.sort((a, b) => (b.bond || 0) - (a.bond || 0) || String(a.id).localeCompare(String(b.id))).slice(0, C278.circle);
+ // Архив 275.27 и «живёт с вами» — дорогие: проверяем по порядку близости, пока круг не наберётся.
+ out.sort((a, b) => (b.bond || 0) - (a.bond || 0) || String(a.id).localeCompare(String(b.id)));
+ const res = [];
+ for (const p of out) {
+  if (res.length >= C278.circle) break;
+  try { if (typeof archived27527 === 'function' && archived27527(p)) continue; } catch (e) {}
+  if (lives278(p)) continue;
+  res.push(p);
+ }
+ return res;
 }
 function work278(p) {
  if (!(p.age >= 18) || p.age >= C278.retireAge) return false;
@@ -234,7 +248,9 @@ function odds278(p, u, kids) {
  let vac = work ? C278.vac : C278.vacRet;
  if (kids || study278(p)) vac = H.school.includes(m) ? vac / H.school.length : 0;
  else vac = H.peak.includes(m) ? vac * C278.peakShare / H.peak.length : vac * (1 - C278.peakShare) / (12 - H.peak.length);
- return [['hosp', hospRate278(p.age || 0) / 12], ['vac', vac], ['biz', work && p.age >= 22 && p.age < 65 ? C278.biz / 12 : 0], ['kin', C278.kin / 12], ['long', kids ? 0 : C278.long / 12]];
+ // Родители героя в больницу журнала не ложатся: у них своя parentHealth143 и окна 311.
+ const parent = ['Мать', 'Отец'].includes(p.role);
+ return [['hosp', parent ? 0 : hospRate278(p.age || 0) / 12], ['vac', vac], ['biz', work && p.age >= 22 && p.age < 65 ? C278.biz / 12 : 0], ['kin', C278.kin / 12], ['long', kids ? 0 : C278.long / 12]];
 }
 function dest278(p, k, u) {
  const own = p.country || s.country, key = p.id + '|' + u;
@@ -350,7 +366,8 @@ const awaySoc278 = ['Сейчас под стражей', 'Сейчас в бо�
 if (B278.meetingWhy53) meetingWhy53 = function (p, kind, ...a) {
  const why = B278.meetingWhy53.call(this, p, kind, ...a);
  if (!Array.isArray(why) || !p || !s || s.dead) return why;
- const add = [], h = heroBlock278(), b = p.alive !== false ? busy278(p) : '';
+ // Встреча идёт в следующем месяце: человек, который уезжает (или ложится в больницу) в следующем, — тоже занят.
+ const add = [], h = heroBlock278(), b = p.alive !== false ? busy278(p) || busy278(p, now278() + 1) : '';
  if (h) add.push(h);
  if (b) add.push(b);
  if (!add.length) return why;
@@ -397,19 +414,37 @@ if (B278.catalogFriend245) catalogFriend245 = function (p, ...a) {
 // Коллеги и однокурсники (circles48): кто в отъезде, не зовёт поговорить или в проект (на время выбора он «не на месте»).
 if (B278.circleInvite48) circleInvite48 = function (...a) {
  if (s && heroAway278()) return null;
- const L = living;
+ // На время выбора нового коллегу не заводить: circleEncounter48 молчит, circleMember48 — только из тех, кто на месте.
+ const L = living, E = typeof circleEncounter48 === 'function' ? circleEncounter48 : null, M = typeof circleMember48 === 'function' ? circleMember48 : null;
  living = function (id) { const p = L(id); return p && busy278(p) ? undefined : p; };
- try { return B278.circleInvite48.apply(this, a); } finally { living = L; }
+ if (E) circleEncounter48 = function () { return null; };
+ if (M) circleMember48 = function (sc, mentor = false) {
+  const rec = circleRecord48(sc), members = rec.roster.map(id => living(id)).filter(Boolean);
+  if (mentor) return members.find(p => p.contexts48?.[sc.key] === 'mentor') || members.find(p => p.age >= s.age + 5) || null;
+  return members[rec.meetings % Math.max(1, members.length)] || null;
+ };
+ try { return B278.circleInvite48.apply(this, a); } finally { living = L; if (E) circleEncounter48 = E; if (M) circleMember48 = M; }
 };
 if (B278.circleAvailable48) circleAvailable48 = function (q, ...a) {
  return B278.circleAvailable48.call(this, q, ...a) && !busy278(q && living(q.person));
 };
 // Позвать в поездку (family-travel53): хозяин в отъезде не зовёт, вы далеко — тоже.
-if (B278.hostEligible53) hostEligible53 = function (p, ...a) { return B278.hostEligible53.call(this, p, ...a) && !busy278(p); };
+// Хозяин поездки: не зовёт, если сам занят сейчас или в ближайшие два месяца (месяц отъезда приглашения).
+if (B278.hostEligible53) hostEligible53 = function (p, ...a) { return B278.hostEligible53.call(this, p, ...a) && !busy278(p) && !busy278(p, now278() + 1) && !busy278(p, now278() + 2); };
 if (B278.offerTravel53) offerTravel53 = function (...a) { if (s && heroAway278()) return null; return B278.offerTravel53.apply(this, a); };
 // Присмотр за питомцем: хозяин, который сам в отъезде или в больнице, не просит.
+// Хозяин, у которого с вами уже назначена поездка, тоже не просит.
+function tripWith278(id) {
+ for (const tr of s.travel52?.trips || []) {
+  if (!['planned', 'requested', 'approved', 'away'].includes(tr.status)) continue;
+  let ids = [];
+  try { ids = partyIds53(tr); } catch (e) { ids = [tr.companion].filter(Boolean); }
+  if (ids.includes(id)) return true;
+ }
+ return false;
+}
 if (B278.makeSittingOffer38) makeSittingOffer38 = function (owner, ...a) {
- if (owner && busy278(owner)) return null;
+ if (owner && (busy278(owner) || tripWith278(owner.id))) return null;
  return B278.makeSittingOffer38.call(this, owner, ...a);
 };
 // Местные события, заметки и каталог: молчат только в месяц поездки и на языковой программе.
