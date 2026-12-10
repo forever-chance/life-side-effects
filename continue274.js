@@ -1007,8 +1007,10 @@ function startContinueStudy274(tr,canMove=false){
   const old=prog16(tr.program),city=residenceCity();
   if(!old||typeof studyStart16!=='function'||typeof programs16==='undefined')return false;
   const here=q=>q.country===s.country&&q.city===city;
+  /* 320: сначала программа на том же языке обучения (копия «· на английском» — только если другой нет) */
+  const rank320=q=>(q.language===old.language?0:2)+(q.subject26===old.subject26?0:1);
   let p=here(old)?old:programs16.filter(q=>here(q)&&q.field===old.field&&q.level===old.level)
-   .sort((a,b)=>(a.subject26===old.subject26?0:1)-(b.subject26===old.subject26?0:1))[0];
+   .sort((a,b)=>rank320(a)-rank320(b))[0];
   if(!p&&canMove&&old.country===s.country&&cities[s.country]?.includes(old.city)){
    p=old;
    delete s.housing.listing41;delete s.housing.display59;
@@ -1018,7 +1020,8 @@ function startContinueStudy274(tr,canMove=false){
   const x=path16();
   // Человек уже учился на этой программе: язык обучения у него на нужном уровне.
   x.languages??={};
-  const need=[[p.language,p.minLanguage],[typeof teachingSubjects26!=='undefined'?teachingSubjects26[p.subject26]?.language:null,4]];
+  /* 320: язык даётся, только если человек учился на нём (программа на другом языке — по его уровню, как при поступлении) */
+  const need=[[p.language===old.language?p.language:null,p.minLanguage],[typeof teachingSubjects26!=='undefined'?teachingSubjects26[p.subject26]?.language:null,4]];
   for(const [lang,level] of need)if(lang&&Number.isFinite(level))x.languages[lang]=Math.max(x.languages[lang]||0,level);
   const a={id:'continue274-study',program:p.id,status:'accepted',probability:1,roll:0,submitted:s.clock.ticks,accepted:s.clock.ticks,scholarship:null};
   x.applications.push(a);

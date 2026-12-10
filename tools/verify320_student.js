@@ -86,7 +86,7 @@ async function born(pg, country = 'ru', age = '18', seed = 320) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const ORD = require('./order_check'), order = ORD.scripts(html);
     const d = order.indexOf('student320-data.js'), g = order.indexOf('student320.js'), f = order.indexOf('forks306.js');
-    check(BASE || d > order.indexOf('pedagogy319.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. student320-data.js и student320.js — после pedagogy319*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
+    check(BASE || d > order.indexOf('pedagogy319.js') && d > order.indexOf('fixes27585.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. student320-data.js и student320.js — после pedagogy319*.js и fixes27585*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
     check(BASE || /student320-data\.js\?v=320/.test(html) && /student320\.js\?v=320/.test(html) && /director277-data\.js\?v=317\.5\d/.test(html), '0. ?v=320, director277-data ?v=317.5x');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('student320.js') && assets.includes('student320-data.js') && /life-offline-317\.(5\d|[6-9]\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файлы в списке, кэш поднят');
@@ -184,6 +184,22 @@ async function born(pg, country = 'ru', age = '18', seed = 320) {
       return { g0, hard: g1, normal: s.school.grades };
     });
     check(Math.abs(r4b.hard - r4b.normal - 3) < .01 || r4b.hard === 100, '4. усердно — за четверть +3 к оценкам', r4b);
+    const r4c = await ev(pg, () => {
+      const seen = [], g = gate276; gate276 = it => { seen.push(it.hours); return true; };
+      try { setMode320('easy'); setMode320('normal'); setMode320('hard'); setMode320('easy'); } finally { gate276 = g; }
+      setMode320('normal');
+      return { seen };
+    });
+    check(JSON.stringify(r4c.seen) === '[4,4]', '4. окно недели — по разнице часов: спустя рукава → как обычно +4, → усердно +4', r4c);
+    const r3b = await ev(pg, () => {
+      const list = helpers320(); if (!list.length) return { none: true };
+      const p = list[0].p, J = window.jailed303; window.jailed303 = q => q === p;
+      let out; try { out = helpers320().some(x => x.p === p); } finally { window.jailed303 = J; }
+      const c = p.city18; p.city18 = 'Нигде-320'; const P = window.personCity62; window.personCity62 = q => q === p ? 'Нигде-320' : P(q);
+      let far; try { far = helpers320().some(x => x.p === p); } finally { window.personCity62 = P; p.city18 = c; }
+      return { out, far };
+    });
+    check(!r3b.none && r3b.out === false && r3b.far === false, '3. помощь с уроками — не от того, кто под стражей, и не из другого города', r3b);
 
     // 5. Выпускные и поступление
     const r5 = await ev(pg, () => {
@@ -278,6 +294,24 @@ async function born(pg, country = 'ru', age = '18', seed = 320) {
     });
     check(!r6c.why && r6c.ok && r6c.rec?.length === 1, '6. стажировка — дело 10 ч/нед. и запись «Стажировка завершена · работодатель»', r6c);
     check(!r6c.why && r6c.app && r6c.app?.status === 'offered' && r6c.app?.exp >= r6c.app?.now + r6c.app?.left + 2 && /предлагают место после диплома/.test(r6c.rec?.[0] || ''), '6. стажировка — предложение места после диплома (отклик «offered» до выпуска + 3 мес.)', r6c);
+    const r6d = await ev(pg, () => {
+      const x = path16(), a = x.jobApplications.find(q => q.intern320);
+      if (!a) return { none: true };
+      const exp = a.vacancy.experience45 || 0, sid = a.study320 === x.study?.id;
+      let msg = ''; const T0 = toast; toast = m => { msg = String(m); };
+      try { acceptJob16(a.id); } finally { toast = T0; }
+      a.expires = s.clock.ticks + 1; __month(2);
+      const rec = s.log.find(e => /^Стажировка завершена/.test(e.title || ''));
+      return { exp, sid, msg, status: a.status, expires: a.expires, now: s.clock.ticks };
+    });
+    check(!r6d.none && r6d.exp === 0 && r6d.sid && /Сначала диплом/.test(r6d.msg) && r6d.status === 'offered' && r6d.expires >= r6d.now + 3, '6. место стажировки — без требования стажа; пока идёт учёба, предложение не принять и оно не истекает', r6d);
+    const r6e = await ev(pg, () => {
+      const x = path16(), st = { x, t: x.study, p: prog16(x.study.program) };
+      const list = market297(st.p.field, 'near').filter(v => v.country === s.country && !v.campus31);
+      const v = internVac320(st);
+      return { n: list.length, withExp: list.filter(v => v.experience45 > 0).length, pick: v && { exp: v.experience45 || 0, pass: gradPass320(v, st) } };
+    });
+    check(r6e.pick && r6e.pick.exp === 0 && r6e.pick.pass, '6. место стажировки — то, куда выпускник этой программы пройдёт (jobEligibility16 с дипломом программы)', r6e);
     check(!r6c.why && (r6c.lv === null || r6c.lv >= r6c.after - .5 && r6c.lv <= r6c.after + 2) && r6c.after > r6c.now, '6. навык профессии после стажировки — не меньше «станет около» на кнопке (сверху — рост от самой учёбы за эти месяцы)', r6c);
     // 7. Пропуск недели
     const r7 = await ev(pg, () => {

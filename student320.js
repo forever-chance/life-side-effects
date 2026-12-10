@@ -144,7 +144,15 @@ function helpKind320(p){
  if(r==='Друг')return Math.abs(f320(p.age)-f320(s.age))<=3?'friend':null;
  return null;
 }
-function nearMe320(p){try{return p.country===s.country&&(!p.city18||p.city18===residenceCity());}catch(e){return p.country===s.country;}}
+// По проверке: «рядом» — только человек, чей город известен и совпадает с вашим; под стражей (custody145) — не помощник.
+function nearMe320(p){
+ try{
+  if(!p||p.country!==s.country)return false;
+  if(typeof jailed303==='function'&&jailed303(p))return false;
+  const c=(typeof personCity62==='function'?personCity62(p):'')||p.city18||'';
+  return !!c&&c===residenceCity();
+ }catch(e){return false;}
+}
 function helpChance320(p,kind){
  const H=student320Cfg.help,i=p.inner||{};
  return Math.max(H.lo,Math.min(H.hi,(H.base[kind]||.5)+(f320(i.trust??50)-50)*H.trust-f320(i.strain)*H.strain));
@@ -207,10 +215,13 @@ function modeMenu320(){
   ...['hard','normal','easy'].map(m=>({label:(m===now?'✓ ':'')+M[m].replace(/^./,c=>c.toUpperCase()),hint:Hn[m],disabled:m===now,fn:()=>setMode320(m)})),
   {label:'Назад',fn:()=>{}}]);
 }
+function modeHours320(m){const H=student320Cfg.mode.hours;return m==='hard'?H:m==='easy'?-H:0;}
 function setMode320(m){
  if(!heroSchool320()||modeOf320()===m)return false;
  const go=()=>{if(m==='normal')delete s.school.mode320;else s.school.mode320=m;};
- if(m==='hard'&&typeof gate276==='function'&&!gate276({label:student320T.modeLabelHard,hours:student320Cfg.mode.hours,area:'study',go,back:modeMenu320}))return false;
+ // по проверке: окно недели — по разнице часов (спустя рукава → как обычно — тоже +4, → усердно — +8)
+ const d=modeHours320(m)-modeHours320(modeOf320());
+ if(d>0&&typeof gate276==='function'&&!gate276({label:m==='hard'?student320T.modeLabelHard:student320T.modeLabelNormal,hours:d,area:'study',go,back:modeMenu320}))return false;
  go();save();render();return true;
 }
 function examWhy320(){
@@ -299,13 +310,32 @@ function consultQuote320(){
 }
 // Место стажировки: вакансия направления в вашем городе (рынок 297 — без записи), лучше — профессии, которую выпускает
 // специальность программы.
+// По проверке: только место, куда выпускник этой программы пройдёт — без требования стажа (experience45, стажировка
+// стажа не даёт), учителю — предмет программы; проверка — jobEligibility16 с дипломом этой программы на время вызова
+// (без броска; допуск по стране — отдельный шаг после диплома, его здесь не требуем).
+function gradDip320(st){
+ const a=(st.x.applications||[]).find(q=>q.id===st.t.application)||{},p=st.p;
+ return {id:'dip320-probe',field:p.field,level:p.level,subject26:p.subject26||null,track45:p.track45||null,program46:p.id,
+  profileSchema46:1,title:'',university:'',country:p.country,year:s.year,grade:f320(st.t.grades),quality:p.quality,employment:p.employment,
+  v295:st.t.v295??a.v295,spec295:st.t.spec295??a.spec295,occ295:st.t.occ295??a.occ295,v305:a.v305};
+}
+function gradPass320(v,st){
+ const x=st.x,keep=x.diplomas,ds=[...(keep||[]),gradDip320(st)];
+ x.diplomas=ds;
+ try{const r=jobEligibility16(v);return !(r?.why||[]).some(w=>!/допуск/i.test(String(w)));}
+ catch(e){return false;}
+ finally{x.diplomas=keep;}
+}
 function internVac320(st){
  if(typeof market297!=='function')return null;
  let list=[];try{list=market297(st.p.field,'near')||[];}catch(e){list=[];}
- list=list.filter(v=>v&&v.country===s.country&&!v.campus31);
+ list=list.filter(v=>v&&v.country===s.country&&!v.campus31&&!(v.experience45>0));
  if(!list.length)return null;
+ const sub=st.p.subject26&&typeof teachingSubjects26!=='undefined'?teachingSubjects26[st.p.subject26]:null;
+ if(sub)list=list.map(v=>v.profession==='teacher'?{...v,subject26:st.p.subject26,title:sub.title}:v);
  let ids=[];try{const sp=typeof studyNow318==='function'?studyNow318(st.x)?.spec:null;ids=sp&&typeof graduates290==='function'?graduates290(sp).map(p=>p.id):[];}catch(e){ids=[];}
- return list.find(v=>ids.includes(v.profession))||list[0];
+ const order=[...list.filter(v=>ids.includes(v.profession)),...list.filter(v=>!ids.includes(v.profession))];
+ return order.find(v=>gradPass320(v,st))||null;
 }
 function internSpec320(v,st){
  try{const sp=typeof profSpec318==='function'?profSpec318(v.profession):null;if(sp)return sp;}catch(e){}
@@ -341,7 +371,7 @@ function startStudy320(kind){
  if(q.why){toast(q.why);return false;}
  const T=student320T,label=kind==='sess'?fill320(T.sessLabel,{P:st.name}):kind==='consult'?fill320(T.consultLabel,{P:st.name}):fill320(T.internLabel,{E:q.E});
  const payload={study320:st.t.id};
- if(kind==='intern'){payload.intern320={v:JSON.parse(JSON.stringify(q.v)),spec:q.spec||null,pf:st.p.field,E:q.E};}
+ if(kind==='intern'){payload.intern320={v:JSON.parse(JSON.stringify(q.v)),spec:q.spec||null,pf:st.p.field,E:q.E,odds:q.odds};}
  const k=kind==='sess'?'sess320':kind==='consult'?'consult320':'intern320';
  const go=()=>{if(live320(k))return;task16(k,label,q.months,payload,q.hours);};
  if(typeof gate276==='function'&&!gate276({label,hours:q.hours,area:'study',go,back:B320.studentActivitiesMenu252||(()=>{})}))return false;
@@ -368,6 +398,34 @@ if(B320.studentActivitiesMenu252)studentActivitiesMenu252=function(...a){
  };
  try{return B320.studentActivitiesMenu252.apply(this,a);}finally{show=sh;}
 };
+
+// Предложение после стажировки ждёт выпуска: пока идёт та же учёба, срок не ближе keep месяцев (заочно, перегрузка,
+// академический отпуск — выпуск позже, чем «осталось месяцев»).
+function keepOffers320(st){
+ const K=student320Cfg.intern.keep,T=T320();
+ for(const a of st.x.jobApplications||[]){
+  if(!a||!a.intern320||a.status!=='offered'||a.study320!==st.t.id)continue;
+  const e=Math.max(f320(a.expires),T+K);a.expires=e;if(a.vacancy)a.vacancy.expires=e;
+ }
+}
+function wIdx320(cc){try{return typeof idx294==='function'?idx294(cc,'w'):null;}catch(e){return null;}}
+// Принять предложение после стажировки: сначала диплом (учёба ещё идёт); зарплата — по индексу зарплат на сегодня;
+// место в другом городе (вы переехали) — переездом, как предложение работы в другом городе.
+if(typeof acceptJob16==='function'){
+ const base320=acceptJob16;
+ acceptJob16=function(id,...rest){
+  try{
+   const x=s?.path16,a=x?.jobApplications?.find(q=>q.id===id);
+   if(a&&a.intern320&&a.status==='offered'){
+    if(x.study&&x.study.id===a.study320&&x.study.status!=='done'){toast(student320T.internWait);return;}
+    const v=a.vacancy,w=wIdx320(v.country);
+    if(Number.isFinite(w)&&Number.isFinite(v.w320)&&v.w320>0&&w!==v.w320){v.salary=Math.round(f320(v.salary)*w/v.w320);v.w320=w;}
+    if(v.format==='near'&&v.city!==residenceCity()){v.format='city';toast(fill320(student320T.internMove,{C:v.city}));}
+   }
+  }catch(e){console.error(e);}
+  return base320.call(this,id,...rest);
+ };
+}
 
 // ---------- итоги своих дел ----------
 const kinds320=new Set(['ctrl320','help320','exam320','sess320','consult320','intern320']);
@@ -430,7 +488,7 @@ function finish320(t){
  }
  if(t.kind==='intern320'){
   const I=t.intern320||{},v=I.v,spec=I.spec,f=I.pf||st.p.field;
-  const odds=internOdds320(st,spec),was=skillNow320(spec,f);
+  /* по проверке: шанс — тот, что был на кнопке (число = бросок) */const odds=Number.isFinite(I.odds)?I.odds:internOdds320(st,spec),was=skillNow320(spec,f);
   if(spec&&typeof sync318==='function'&&typeof sk318On!=='undefined'&&sk318On)sync318(null,o=>practiceApply318(o,spec,f,C.intern.gain));
   else{const ex=s.path16.experience;ex.skills[f]=Math.min(100,f320(ex.skills[f]??s.skill)+C.intern.gain);}
   const now2=skillNow320(spec,f);
@@ -440,8 +498,8 @@ function finish320(t){
   if(v&&h320('intern|'+t.id+'|'+st.t.id)<odds){
    const left=Math.max(0,Math.ceil(f320(st.p.months)-f320(st.t.progress)));
    const exp=now+Math.min(C.intern.maxWait,Math.max(left,1)+C.intern.keep);
-   const vac={...v,source:fill320(T.internSource,{E:I.E||v.title}),expires:exp};
-   s.path16.jobApplications.push({id:id16('intern320'),vacancy:vac,status:'offered',probability:1,interviewRoll:0,expires:exp,intern320:1});
+   const vac={...v,source:fill320(T.internSource,{E:I.E||v.title}),expires:exp,w320:wIdx320(v.country)};
+   s.path16.jobApplications.push({id:id16('intern320'),vacancy:vac,status:'offered',probability:1,interviewRoll:0,expires:exp,intern320:1,study320:st.t.id});
    tail=fill320(T.internOffer,{J:v.title,S:money(v.salary)+'/год',D:(typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(exp,monthOf273):'срока')});
   }
   archiveTask05(t,'completed');
@@ -469,7 +527,9 @@ monthPath16=function(...a){
   const ran=typeof development22!=='function'||x.lastAdvance22!==before;
   if(ran&&missed&&t.skipWeek78===undefined){s.clock.fatigue=cl320(f320(s.clock.fatigue)-C.skip.fatigue);s.mood=cl320(f320(s.mood)+C.skip.mood);}
   const st=study320();
-  if(ran&&st&&st.t===t&&st.t.status!=='paused'&&!st.t.blocked&&T%6===0){
+  if(ran&&st)keepOffers320(st);
+  const jail=typeof courtCustody94==='function'&&courtCustody94();
+  if(ran&&st&&st.t===t&&st.t.status!=='paused'&&!st.t.blocked&&!jail&&T%6===0){
    const T2=student320T,prep=st.t.sess320!==undefined&&T-f320(st.t.sess320)<=6;
    if(prep){delete st.t.sess320;own320(()=>log(fill320(T2.sessTitle,{P:st.name}),fill320(T2.sessText,{X:r320(st.t.grades)}),'Учёба'));}
    else if(f320(st.t.grades)<40)log(fill320(T2.sessFailTitle,{P:st.name}),fill320(T2.sessFailText,{X:r320(st.t.grades)}),'Учёба');
