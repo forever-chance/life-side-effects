@@ -139,6 +139,8 @@ run verify27582_will.inf node tools/verify27582_will.js
 run verify27583_sverka.inf node tools/verify27583_sverka.js
 # 275.84: «Отношения I: свидания и бывшие» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27584_dates.inf node tools/verify27584_dates.js
+# 275.85: «Тайное и последствия» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27585_secrets.inf node tools/verify27585_secrets.js
 # 318: «Навыки профессий» — с индексом и INF=off.
 run verify318_skills.inf node tools/verify318_skills.js
 run verify318_skills env INF=off node tools/verify318_skills.js
