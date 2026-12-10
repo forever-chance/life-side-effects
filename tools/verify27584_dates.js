@@ -271,6 +271,25 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         }
         out.live = live;
+        // п.5: бывший в другом городе — серая с причиной; «да» снимает сертификат партнёрства 275.80.
+        for (const q of s.people) if (q.role === 'Партнер') q.role = 'Бывший партнер';
+        const EF = mk('Бывший партнер', 60, { trust: 80, strain: 5, aff: 65 }); EF.pair27579 = { t: s.clock.ticks - 20, how: 'life', wed: 0, home: '' }; EF.city18 = '__другой';
+        reconcile(EF.id); out.far = { dis: !!btn(/^Предложить попробовать снова$/)?.disabled, hint: btn(/^Предложить попробовать снова$/)?.textContent || '' }; __close();
+        out.cert = null;
+        for (let i = 0; i < 40 && out.cert == null; i++) {
+          s.clock.ticks++;
+          const EC = mk('Бывший партнер', 60, { trust: 85, strain: 0, aff: 75 }); EC.pair27579 = { t: s.clock.ticks - 20, how: 'life', wed: 0, home: '', fr: 'yes' }; EC.cert27580 = { t: 1 };
+          try { askBack27584(EC.id); } catch (e) { out.certErr = String(e); break; } __close();
+          if (EC.role === 'Партнер') { out.cert = !EC.cert27580; EC.role = 'Бывший партнер'; }
+          EC.alive = false;
+        }
+        // п.3: продолжение 274 снимает ответы прежнего героя (no27584, rom27584).
+        if (typeof B27584 === 'object' && B27584.transformLife274) {
+          const keep = B27584.transformLife274; B27584.transformLife274 = () => null;
+          const F = { people: [{ id: 'a', no27584: { until: 999 }, rom27584: { back: { ans: 'no', until: 999 } } }, { id: 'b' }] };
+          try { transformLife274(F, {}); } finally { B27584.transformLife274 = keep; }
+          out.cont = !F.people[0].no27584 && !F.people[0].rom27584;
+        } else out.cont = false;
         out.bad = __bad();
         return out;
       });
@@ -284,7 +303,7 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
         check(r.y1.partner && r.y1.q === 0 && !r.y1.rec, '2. при живом партнёре — ни окна, ни записи', r.y1);
         check(r.v6.st === 'completed' && r.v6.lv === r.v6.y, '6. законченная встреча — визит: lastVisit = год', { v: r.v6, e: r.err6 });
         const sp = r.sideOdds ? Math.round(r.sideOdds.yes * 100) : -1;
-        check(r.sideClick0 && /^Тайные отношения · /.test(r.sideWin.title) && r.sideWin.hint.includes('«Да» — ' + sp + '%') && /знает, что у вас есть партн/.test(r.sideWin.text), '8. «Тайные отношения»: три числа на кнопке, «знает, что у вас есть партнёр»', { w: r.sideWin, sp, l: r.side0 });
+        check(r.sideClick0 && /^Тайные отношения · /.test(r.sideWin.title) && r.sideWin.hint.includes('«Да» — ' + sp + '%') && /знает, что у вас есть партн/.test(r.sideWin.text) && /«нет» — \d+%/.test(r.sideWin.hint) && !/друзьями/.test(r.sideWin.hint), '8. «Тайные отношения»: три числа на кнопке («да» / «не торопиться» / «нет», не «друзьями»), «знает, что у вас есть партнёр»', { w: r.sideWin, sp, l: r.side0 });
         check(!r.sideWin0.length, '10. окно «Тайные отношения» ничего не пишет', r.sideWin0);
         check(r.sideOdds && Math.abs(r.sideOdds.yes - Math.max(.08, r.sideP316 - .12)) < 1e-6 && r.sideW, '8. шанс — 316 минус «есть партнёр»; расчёт ничего не пишет', { o: r.sideOdds?.yes, p: r.sideP316, w: r.sideW });
         if (r.sideOdds) {
@@ -304,6 +323,9 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
         check(!r.errMany && r.many.every(x => x.e1 === x.g1 && x.e2 === x.g2 && x.n === 0 && x.why1 && x.why2), '8–9. разные люди: исход тайных отношений и второй попытки = бросок, после отказа — серая с датой', { m: r.many, e: r.errMany });
         note('тайные: ' + r.many.map(x => x.g1).join(', ') + ' · бывшие: ' + r.many.map(x => x.g2).join(', '));
         check(r.hard != null && r.backOdds && r.hard < r.backOdds.yes - .2, '9. после измены и через месяц — «да» намного ниже', { hard: r.hard, base: r.backOdds?.yes });
+        check(r.far.dis && /живёт в другом городе/.test(r.far.hint), '9. бывший в другом городе — серая с причиной', r.far);
+        check(r.cert === true, '9. «да» снимает сертификат партнёрства прежней пары', { c: r.cert, e: r.certErr });
+        check(r.cont, '9. продолжение 274: no27584 и rom27584 у людей снимаются');
         check(r.taken.dis && /в отношениях/.test(r.taken.hint), '9. бывший в новых отношениях — серая с причиной', r.taken);
         check(!!r.e0 && r.e0q.q === 0 && !r.e0q.rec, '3. бывший с доверием 0 и напряжением 100 не зовёт: ни инициативы, ни окна, ни записи', { e0: r.e0, q: r.e0q });
         check(r.e1 === '' && r.e1odds >= .3, '3. бывший, который сам согласился бы, — может позвать', { e1: r.e1, o: r.e1odds });
@@ -313,6 +335,47 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
         check(!r.bad.length, '10. NaN и бесконечности в сохранении — нет', r.bad);
       }
       check(!errors.length, 'взрослые: ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 1. Окно romance, отложенное шлюзом 277b, возвращается в месяце за свежим обычным окном ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = { win: [] };
+        __adult({ age: 30 }); s.orientation = 'hetero';
+        for (const p of s.people) if (p.role === 'Партнер') p.alive = false;
+        const mk = () => { const p = __person('Друг', 60, 31, 'm'); p.orientation = 'hetero'; p.city18 = residenceCity(); ensureRelations(); return p; };
+        const run = (X, rest) => {
+          for (const q of s.people) if (q !== X && q.alive) q.rejected = true; // других приглашений в этот месяц нет
+          const g = gate277(); s.pending = []; if ($('#modal').open) closeModal();
+          g.held = [{ q: { type: 'romance', id: X.id }, c: 'important', t: s.clock.ticks - 1 }];
+          const AM = autonomousMonth;
+          autonomousMonth = function (...a) { const o = AM.apply(this, a); s.pending.unshift({ type: 'habit78', kind: 'smoke', context: 'work' }); return o; };
+          try { advanceMonth(); } catch (e) { out.err = String(e); } finally { autonomousMonth = AM; }
+          const seen = [];
+          for (let k = 0; k < 6 && $('#modal').open; k++) {
+            const L = __labels(); seen.push(document.querySelector('#modal h2')?.textContent || '');
+            if (L.includes('Оставить общение дружеским')) __click(/^Оставить общение дружеским$/);
+            else { const b = [...document.querySelectorAll('#modal .options button:not([disabled])')][0]; if (b) b.click(); else break; }
+          }
+          s.pending = []; if ($('#modal').open) closeModal();
+          for (const q of s.people) if (q !== X && q.rejected === true && !rest.includes(q)) q.rejected = false;
+          return seen;
+        };
+        const X = mk(), keep = s.people.filter(q => q.rejected);
+        out.w1 = run(X, keep).filter(t => t.includes(X.name)).length;
+        out.x = { rej: !!X.rejected, no: !!X.no27584 };
+        // Тот же человек ещё раз: вы недавно ответили — отложенное окно не приходит.
+        out.w2 = run(X, keep).filter(t => t.includes(X.name)).length;
+        return out;
+      });
+      if (r.error) check(false, '1. шлюз: страница', r.error);
+      else {
+        check(r.w1 === 1 && !r.x.rej && r.x.no && !r.err, '1. окно romance, отложенное шлюзом, — за свежим окном: «Оставить общение дружеским» — ваш ответ, не p.rejected', r);
+        check(r.w2 === 0, '1. после вашего ответа отложенное шлюзом окно этого человека не приходит', r);
+      }
+      check(!errors.length, '1. шлюз: ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
 
@@ -359,9 +422,10 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
           __close();
           const exp = !o ? '?' : R < o.yes ? 'yes' : R < o.yes + (1 - o.yes) * o.wait ? 'wait' : 'friends';
           const got = U.role === 'Партнер' ? 'yes' : U.rom316?.pair?.ans || 'none';
+          if (got === 'friends') res.fr = (res.fr || []).concat([!U.teen54?.mutual && (U.teen54?.dates || 0) === 0]);
           res.push({ exp, got, hint: hint.includes('«Да» — ' + Math.round((o?.yes || 0) * 100) + '%'), nr, why: got !== 'yes' ? relationshipReasons63(U).filter(w => /не торопиться|остаться друзьями/.test(w)).length : 1 });
         }
-        out.pair = res;
+        out.pair = res; out.pairFr = res.fr || [];
         // 4. Прайд у подростка: новые знакомые — подростки.
         __grow(15);
         const ages = [], made = [];
@@ -388,6 +452,7 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
         check(r.plan && r.rom && r.rom.ok === (r.rom.roll < r.rom.pr) && r.roll54 === (r.rom.ok ? 0 : 1) && r.rand === 0, '7. бросок при планировании — h2752, Math.random не тратится', { p: r.plan, rom: r.rom, r54: r.roll54, rand: r.rand });
         check(r.rom && r.mutual === r.rom.ok, '7. итог свидания = бросок', { m: r.mutual, rom: r.rom, e: r.err7 });
         check(r.pair.every(x => x.exp === x.got && x.hint && x.nr === 0 && x.why > 0), '7. «Предложить встречаться» у подростков — три ответа 316, исход = бросок, число на кнопке', r.pair);
+        check(r.pairFr.length > 0 && r.pairFr.every(Boolean), '7. подросток: «останемся друзьями» снимает подростковую симпатию (mutual, dates)', r.pairFr);
         note('ответы подростков: ' + r.pair.map(x => x.got).join(', '));
         check(r.ages.length >= 3 && r.ages.every(a => a >= 15 && a <= 17) && r.madeAges.every(a => a < 18), '4. прайд у подростка: новые знакомые создаются подростками (15–17)', { a: r.ages, m: r.madeAges, e: r.err4 });
         check(!r.bad.length, '10. NaN и бесконечности — нет', r.bad);

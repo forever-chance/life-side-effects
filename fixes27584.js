@@ -31,7 +31,7 @@
 const B27584={};
 for(const k of ['queueOnce','log','resolvePending','autonomousMonth','initiativeWhy68','respondInitiative68','finishTask','finishDate18',
  'task16','planTeenDate54','teenDateMenu54','proposeTeenPair54','relationshipReasons63','teenWhy68','proposeSideRelationship63',
- 'sideRelationshipReasons63','reconcile'])B27584[k]=typeof window[k]==='function'?window[k]:null;
+ 'sideRelationshipReasons63','reconcile','pendingValid05','transformLife274'])B27584[k]=typeof window[k]==='function'?window[k]:null;
 const C27584=cfg27584,TX27584=T27584;
 let note27584=null,month27584=0,skip27584=0;
 function t27584(){return s?.clock?.ticks??0;}
@@ -102,6 +102,8 @@ function backPause27584(p){const st=p?.rom27584?.back;return st&&(st.ans==='wait
 // Причина, по которой попытку сойтись сейчас не предложить (без проверки «у вас уже есть партнёр» — её ставит окно).
 function backBlock27584(p){
  if(!p?.alive||s.dead)return 'Сейчас недоступно';
+ if(s.age<18||!(p.age>=18))return TX27584.why.age;
+ if(p.country!==s.country||p.city18&&typeof residenceCity==='function'&&p.city18!==residenceCity())return g27584(p,fill27584(TX27584.why.far,{N:p.name}));
  if(taken27584(p))return g27584(p,fill27584(TX27584.why.taken,{N:p.name}));
  const st=backPause27584(p);
  if(st)return g27584(p,fill27584(TX27584.why[st.ans],{N:p.name,D:since27584(st.until)}));
@@ -179,24 +181,37 @@ function withShow27584(match,edit,fn){
  };
  try{return fn();}finally{show=old;}
 }
+// Не придёт окно romance от того, кто сейчас звать не стал бы (ваш недавний ответ, бывший): так и для отложенного
+// шлюзом 277b (heldValid277 смотрит pendingValid05), и для очереди.
+function stale27584(q){
+ if(q?.type!=='romance')return false;
+ const p=living(q.id);
+ return !!(p&&(declined27584(p)||isEx27584(p)&&!exCall27584(p)));
+}
+if(B27584.pendingValid05)pendingValid05=function(q,...a){
+ try{if(stale27584(q))return false;}catch(e){}
+ return B27584.pendingValid05.call(this,q,...a);
+};
 if(B27584.resolvePending)resolvePending=function(...a){
  const q=s?.pending?.[0];
- if(q?.type!=='romance')return B27584.resolvePending.apply(this,a);
- const p=living(q.id);
- // Окно, которое пришло бы от того, кто сейчас звать не стал бы (ваш недавний ответ, бывший), тихо уходит.
- if(p&&(declined27584(p)||isEx27584(p)&&!exCall27584(p))){s.pending.shift();return resolvePending(...a);}
- if(!p)return B27584.resolvePending.apply(this,a);
+ if(stale27584(q)){s.pending.shift();return resolvePending(...a);}
+ if(!s||!Array.isArray(s.pending)||!s.pending.length)return B27584.resolvePending.apply(this,a);
  const LBL='Оставить общение дружеским';
- return withShow27584((t,opts)=>opts.some(o=>o&&o.label===LBL),(t,text,opts)=>({text,opts:opts.map(o=>{
-  if(!o||o.label!==LBL||typeof o.fn!=='function')return o;
-  const fn=o.fn;
-  return {...o,hint:g27584(p,fill27584(TX27584.declineHint,{N:p.name})),fn:(...x)=>{
-   const r0=!!p.rejected;
-   const out=fn(...x);
-   try{p.rejected=r0;decline27584(p);}catch(e){console.error(e);}
-   return out;
-  }};
- })}),()=>B27584.resolvePending.apply(this,a));
+ // Человека — в момент показа: окно romance, отложенное шлюзом, приходит за другим окном в том же вызове.
+ return withShow27584((t,opts)=>opts.some(o=>o&&o.label===LBL),(t,text,opts)=>{
+  const q1=s.pending[0],p=q1?.type==='romance'?living(q1.id):null;
+  if(!p)return null;
+  return {text,opts:opts.map(o=>{
+   if(!o||o.label!==LBL||typeof o.fn!=='function')return o;
+   const fn=o.fn;
+   return {...o,hint:g27584(p,fill27584(TX27584.declineHint,{N:p.name})),fn:(...x)=>{
+    const r0=!!p.rejected;
+    const out=fn(...x);
+    try{p.rejected=r0;decline27584(p);}catch(e){console.error(e);}
+    return out;
+   }};
+  })};
+ },()=>B27584.resolvePending.apply(this,a));
 };
 // Отказ человека после знакомства из поиска («Остаться знакомыми») — на 24 мес., как «останемся друзьями» 316.
 if(B27584.finishDate18)finishDate18=function(t,...a){
@@ -300,7 +315,12 @@ if(B27584.proposeTeenPair54)proposeTeenPair54=function(id,...a){
  const p=living(id);
  if(!p||!(typeof teenEligible54==='function'&&teenEligible54(p))||partner27584()||!p.teen54?.mutual||(p.teen54.dates||0)<2)return B27584.proposeTeenPair54.call(this,id,...a);
  // Три ответа 316; «да» — прежний путь (acceptRelationship63 → сюда же, мимо броска).
- skip27584++;try{return askPair316(id);}finally{skip27584--;}
+ const t0=t27584();
+ let out;
+ skip27584++;try{out=askPair316(id);}finally{skip27584--;}
+ // «Останемся друзьями»: подростковая симпатия тоже сходит (askPair316 обнуляет только romance18).
+ try{const st=p.rom316?.pair;if(st&&st.ans==='friends'&&st.t===t0&&p.teen54){p.teen54.mutual=false;p.teen54.dates=0;}}catch(e){console.error(e);}
+ return out;
 };
 const teenDateLabels27584=['Позвать погулять','Сходить в кино','Заниматься вместе'];
 function patch27584(re,labels,tail){
@@ -366,7 +386,7 @@ if(B27584.proposeSideRelationship63)proposeSideRelationship63=function(id,...a){
  return withShow27584(t=>/^Тайные отношения · /.test(t),(t,text,opts)=>{
   const o=sideOdds27584(p),fx=typeof factors316==='function'?factors316(p,o.f):'';
   const side=g27584(p,fill27584(TX27584.sideFactor,{N:p.name}))+'.';
-  return {text:(text||'')+'\n'+[side,fx].filter(Boolean).join(' '),opts:opts.map(o2=>o2&&o2.label==='Начать тайные отношения'?{...o2,hint:oddsLine316('pair',o),fn:()=>askSide27584(id,partnerId)}:o2)};
+  return {text:(text||'')+'\n'+[side,fx].filter(Boolean).join(' '),opts:opts.map(o2=>o2&&o2.label==='Начать тайные отношения'?{...o2,hint:fill27584(TX27584.sideOdds,split27584(o)),fn:()=>askSide27584(id,partnerId)}:o2)};
  },()=>B27584.proposeSideRelationship63.call(this,id,...a));
 };
 
@@ -395,6 +415,7 @@ function askBack27584(id){
   if(p.rom316?.pair)delete p.rom316.pair;
   p.rom27584.back={ans:'yes',t,n:n+1,pr:o.yes,prev};
   if(p.pair27579)delete p.pair27579;
+  if(p.cert27580)delete p.cert27580;
   try{const R=typeof romanceState18==='function'?romanceState18():null;if(R){R.search=false;R.pool=[];}}catch(e){}
   try{rel(p,{affection:5});}catch(e){}
   try{remember(p,'решили попробовать отношения снова');}catch(e){}
@@ -431,4 +452,11 @@ if(B27584.reconcile)reconcile=function(id,...a){
  const p=living(id);
  if(!p||!isEx27584(p)||partner27584()||typeof answer316!=='function')return B27584.reconcile.call(this,id,...a);
  return backMenu27584(id);
+};
+
+// ---------- Продолжение 274: ответы прежнего героя новому не переходят (как rom316) ----------
+if(B27584.transformLife274)transformLife274=function(F,O,...rest){
+ const out=B27584.transformLife274.call(this,F,O,...rest);
+ try{if(F&&F!==O)for(const p of F.people||[])if(p){if(p.no27584)delete p.no27584;if(p.rom27584)delete p.rom27584;}}catch(e){console.error(e);}
+ return out;
 };
