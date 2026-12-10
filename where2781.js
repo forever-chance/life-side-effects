@@ -1,0 +1,442 @@
+// 278.1 «Отъезды, возвращения, переезд родителей» (where2781-data.js — числа и слова; окна очереди — where2781-win.js).
+// 1. Возвращения людей из журнала 278 (s.where278): человек вашего круга, который правда был в отъезде или в больнице
+//    (where278 на месяц отъезда), вернулся — через точку w278Return короткая запись «Вернулась · Нина» («Нина вернулась из
+//    отпуска — Лиссабон»): только близкие (родня, партнёр, друзья и знакомые от близости bond), не каждое возвращение
+//    (chance), не чаще раза в gap месяцев на человека и gapAll вообще (сверх лимита зарисовок 277), иногда с привезённым —
+//    текстом, без денег. Мысль 277.1 «позвать» (источник back2781) — о том, с кем вы виделись за полгода до отъезда, в
+//    месяце возвращения и следующем, пока с ним ничего не назначено.
+// 2а. Языковая программа героя-родителя: ребёнка 6–17, который живёт с вами, спрашивают заранее — окно «Пока вас не
+//    будет · Имя» (после заявки и из «Курсы в стране языка»): остаться дома или пожить у родных в вашем городе; что
+//    хочет ребёнок — по возрасту и чертам (h2752); согласие родных — тот же kidsAnswer27577, что в 275.77; ребёнку
+//    младше 12 у родных — это и есть «с кем останутся дети» 275.77 (setKids27577), а «дома» без взрослого — серая с
+//    кнопкой в окно 275.77. Пока вы на программе, where278 ребёнка — «живёт у бабушки — Мина»; при возвращении —
+//    дописка к записи о возвращении и отношения.
+// 2б. Переезд семьи героя-ребёнка (275.29, beginFamilyMove17): с 10 лет, если в вашем городе есть родные, — окно
+//    «Семья переезжает · Страна»: поехать с семьёй или попроситься остаться у бабушки, дедушки, тёти, дяди, взрослого
+//    брата или сестры; ответ родителя — шанс на кнопке (тип родителя 289, напряжение, близость, возраст; h2752 = исход).
+//    Отпустили — в день переезда семья уезжает, а вы остаётесь у родных (placeChild140 'relative', reason 'stay2781').
+// Деньги не трогаются; отрисовка не пишет; случайные числа игры не тратятся; людям новых полей нет.
+
+const B2781 = {};
+for (const k of ['autonomousMonth', 'where278', 'w278Return', 'languageStayMonth53', 'cancelLanguageStay53', 'languageStayMenu53', 'applyLanguageStay53',
+ 'beginFamilyMove', 'completeFamilyMove17', 'candidateList2771', 'still2771', 'acts2771', 'transformLife274'])
+ B2781[k] = typeof window[k] === 'function' ? window[k] : null;
+const C2781 = where2781Cfg, T2781 = where2781T;
+
+function t2781() { return s?.clock?.ticks ?? 0; }
+function h2781(k) { return typeof h2752 === 'function' ? h2752('2781|' + k) : .5; }
+function pick2781(list, k) { return Array.isArray(list) && list.length ? list[Math.floor(h2781(k) * list.length) % list.length] : (list || ''); }
+function fin2781(v, d = 0) { v = Number(v); return Number.isFinite(v) ? v : d; }
+// {N} {G} {P} — имена (именительный), {C} {M} {W} {X} {Rg} {Rn} — подстановки; {м|ж} — по {N}, <м|ж> — по {G}/{P}, [м|ж] — герой.
+function fill2781(text, o = {}) {
+ const nm = x => x && typeof x === 'object' ? x.name || '' : x || '';
+ const gN = o.N && typeof o.N === 'object' ? o.N.gender : null, g2 = (o.G && typeof o.G === 'object' ? o.G : o.P && typeof o.P === 'object' ? o.P : null)?.gender;
+ return String(text || '')
+  .replace(/\{N\}/g, nm(o.N)).replace(/\{G\}/g, nm(o.G)).replace(/\{P\}/g, nm(o.P)).replace(/\{C\}/g, o.C ?? '').replace(/\{M\}/g, o.M ?? '')
+  .replace(/\{W\}/g, o.W ?? '').replace(/\{X\}/g, o.X ?? '').replace(/\{Rg\}/g, o.Rg ?? '').replace(/\{Rn\}/g, o.Rn ?? '')
+  .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => gN === 'f' ? b : a)
+  .replace(/<([^<>|]*)\|([^<>|]*)>/g, (m, a, b) => g2 === 'f' ? b : a)
+  .replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g, (m, a, b) => s?.gender === 'f' ? b : a);
+}
+function pct2781(x) { return Math.round(Math.max(0, Math.min(1, x)) * 100) + '%'; }
+function rd2781() { return s?.where2781 || {}; }
+function st2781() {
+ const st = s.where2781 ??= { v: 1 };
+ st.away ??= {}; st.told ??= {}; st.back ??= {}; st.kids ??= {}; st.asked ??= {};
+ return st;
+}
+function calm2781(fn) { return typeof calm282 === 'function' ? calm282(fn) : fn(); }
+function rel2781(p, d) { try { if (p && typeof rel === 'function') calm2781(() => rel(p, d)); } catch (e) { console.error(e); } }
+function rec2781(title, text, tag) {
+ const head = s.log?.[0];
+ log(title, text, tag);
+ return s.log?.[0] !== head && s.log?.[0]?.title === title;
+}
+function kin2781(p) { try { return typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role); } catch (e) { return false; } }
+
+// ======================= 1. Возвращения =======================
+function close2781(p) {
+ if (!p || p.alive === false) return false;
+ if (p.role === 'Партнер' || kin2781(p)) return true;
+ return fin2781(p.bond) >= C2781.bond;
+}
+// Виделись ли вы с человеком за полгода до его отъезда (иначе его отсутствие было незаметно — «позвать» не к чему).
+function seen2781(p, a) {
+ try { return typeof contactTick27527 === 'function' ? contactTick27527(p) >= a - C2781.seen : true; } catch (e) { return true; }
+}
+// Месяц: кто сейчас правда в отъезде по журналу (как его видит where278) и кто вернулся.
+function track2781() {
+ if (!s || s.dead || !Array.isArray(s.people)) return;
+ const st = st2781(), T = t2781();
+ for (const e of s.where278?.list || []) {
+  if (!e || e.k === 'mv' || !(e.a <= T && T < e.b)) continue;
+  const p = living(e.id);
+  if (!p) continue;
+  const w = where278(p, T);
+  if (w && w.why === 'where278') st.away[e.id] = { k: e.k, a: e.a, b: e.b, cc: e.cc, city: e.city };
+ }
+ for (const id of Object.keys(st.away)) {
+  const a = st.away[id];
+  if (T < a.b) continue;
+  delete st.away[id];
+  const p = living(id);
+  if (!p || T - a.b > 1) continue;
+  const w = where278(p, T);
+  if (!w || w.at !== 'home') continue;
+  try { w278Return({ p, id, k: a.k, a: a.a, b: a.b, cc: a.cc, city: a.city }); } catch (e) { console.error(e); }
+ }
+ for (const id of Object.keys(st.back)) if (T - st.back[id].t > C2781.call + 1 || !living(id)) delete st.back[id];
+}
+// 278: точка возвращения. Запись — только близким, не каждая, иногда с привезённым; мысль «позвать».
+w278Return = function (e) {
+ const p = e?.p;
+ if (!p || !s || s.dead || !close2781(p)) return null;
+ const st = st2781(), T = t2781(), key = p.id + '|' + T;
+ let away = '';
+ try { away = typeof heroAway278 === 'function' ? heroAway278() : ''; } catch (er) {}
+ if (s.age >= 14 && !away && seen2781(p, e.a)) st.back[p.id] = { t: T, k: e.k, cc: e.cc, city: e.city };
+ if (T - fin2781(st.told[p.id], -9999) < C2781.gap || T - fin2781(st.last, -9999) < C2781.gapAll) return null;
+ if (h2781('rec|' + key) >= C2781.chance) return null;
+ const C = e.city || countries[e.cc]?.name || '', B = T2781.back;
+ let text = fill2781(pick2781(B[e.k] || B.vac, 'b|' + key), { N: p, C });
+ if (e.k !== 'hosp') {
+  const giftOk = !away && (kin2781(p) || p.role === 'Партнер' || fin2781(p.bond) >= C2781.giftBond) && h2781('g|' + key) < C2781.gift;
+  if (giftOk) text += ' ' + fill2781(pick2781(e.k === 'biz' ? T2781.gift.biz : T2781.gift.trip, 'gi|' + key), { N: p });
+  else if (e.k !== 'biz' && h2781('t|' + key) < .5) text += ' ' + fill2781(pick2781(T2781.tale, 'ta|' + key), { N: p });
+ }
+ const title = fill2781(e.k === 'hosp' ? T2781.title.hosp : T2781.title.trip, { N: p });
+ const ok = rec2781(title, text, 'Общение');
+ if (ok) { st.told[p.id] = T; st.last = T; }
+ return ok ? s.log[0] : null;
+};
+
+// Мысль 277.1 «позвать» — источник back2781.
+function backOk2781(id) {
+ const b = rd2781().back?.[id], p = b && living(id), T = t2781();
+ if (!b || !p || T - b.t > C2781.call || s.age < 14) return null;
+ try { if (typeof heroAway278 === 'function' && heroAway278()) return null; } catch (e) {}
+ try { if (typeof busy278 === 'function' && busy278(p)) return null; } catch (e) {}
+ try { if (typeof far278 === 'function' && far278(p)) return null; } catch (e) {}
+ try { if (typeof committed278 === 'function' && committed278(p, T, T + 2)) return null; } catch (e) {}
+ return { b, p };
+}
+function thoughtCands2781() {
+ const out = [];
+ for (const id of Object.keys(rd2781().back || {})) {
+  const x = backOk2781(id);
+  if (!x) continue;
+  const { b, p } = x;
+  out.push({ src: 'back2781', key: 'back2781:' + id, w: 1.2,
+   make: () => ({ text: fill2781(b.k === 'hosp' ? T2781.think.hosp : T2781.think.trip, { N: p, C: b.city || countries[b.cc]?.name || '' }), pid: p.id }) });
+ }
+ return out;
+}
+if (B2781.candidateList2771) candidateList2771 = function (...a) {
+ const out = B2781.candidateList2771.apply(this, a);
+ try { if (Array.isArray(out) && s && !s.dead && s.where2781 && typeof meetingsMenu53 === 'function') out.push(...thoughtCands2781()); } catch (e) { console.error(e); }
+ return out;
+};
+if (B2781.still2771) still2771 = function (cur, ...a) {
+ if (cur?.src !== 'back2781') return B2781.still2771.call(this, cur, ...a);
+ return !!backOk2781(cur.pid);
+};
+if (B2781.acts2771) acts2771 = function (cur, ...a) {
+ if (cur?.src !== 'back2781') return B2781.acts2771.call(this, cur, ...a);
+ const p = cur.pid != null && living(cur.pid);
+ return p && typeof meetingsMenu53 === 'function' ? [{ label: fill2781(T2781.call, { N: p }), fn: () => meetingsMenu53(p.id) }] : [];
+};
+
+// ======================= 2а. Языковая программа: ребёнок 6–17 =======================
+function langTrip2781() { try { return typeof langStayOf27577 === 'function' ? langStayOf27577() : null; } catch (e) { return null; } }
+function kidHome2781(p) {
+ if (!p || p.alive === false || !(p.age >= C2781.kids.min && p.age <= C2781.kids.max)) return false;
+ if (!(typeof ownChild53 === 'function' ? ownChild53(p) : p.role === 'Ребенок')) return false;
+ if (typeof childLocal55 === 'function' && !childLocal55(p)) return false;
+ try { if (typeof awayLong289 === 'function' && awayLong289(p)) return false; } catch (e) {}
+ return !(s.family54?.camps || []).some(c => c.child === p.id && c.status === 'away' && c.ends > t2781());
+}
+function kids2781() { return !s || s.dead || s.age < 18 ? [] : (s.people || []).filter(kidHome2781); }
+// Кто из родных в вашем городе может взять ребёнка к себе, пока вас нет.
+function rels2781(kid) {
+ const city = typeof residenceCity === 'function' ? residenceCity() : s.housing?.city;
+ return (s.people || []).filter(p => p && p.alive !== false && p.id !== kid.id && p.age >= 21 && p.age < 80 && p.role !== 'Партнер' && kin2781(p) &&
+  p.country === s.country && (p.city18 || city) === city && !(typeof lives278 === 'function' && lives278(p)) &&
+  fin2781(p.inner?.trust ?? p.bond) >= 40 && !(fin2781(p.aging58?.need) > 0) && !(typeof busy278 === 'function' && busy278(p)) &&
+  !(typeof ownChild53 === 'function' && ownChild53(p) && p.age < 18))
+  .sort((a, b) => fin2781(b.bond) - fin2781(a.bond) || String(a.id).localeCompare(String(b.id))).slice(0, C2781.kids.rels);
+}
+// Кем человек приходится ребёнку («бабушка», «тётя»); не вышло — «родные».
+function kidRole2781(kid, G) {
+ let label = '';
+ try { if (typeof kinRelation274 === 'function' && typeof kinGraph2757 === 'function') { const r = kinRelation274(kinGraph2757(), kid.id, G.id); label = r?.label || r?.role || ''; } } catch (e) { label = ''; }
+ if (!label || /^(Вы|Родственни|Партн)/.test(label)) return { Rg: 'родных', Rn: 'родные' };
+ let g = '';
+ try { g = typeof kinGenitive2757 === 'function' ? kinGenitive2757(label) : ''; } catch (e) { g = ''; }
+ return { Rg: g || 'родных', Rn: label.toLowerCase() };
+}
+function wish2781(kid, rels, tid) {
+ if (!rels.length) return 'home';
+ const W = C2781.wish, ids = kid.character43?.ids || [];
+ const home = W.home + (kid.age >= 13 ? W.teen : 0) + (ids.some(i => where2781Traits.home.includes(i)) ? W.homeTrait : 0);
+ const rel = W.rel + (kid.age < 10 ? W.young : 0) + (ids.some(i => where2781Traits.rel.includes(i)) ? W.relTrait : 0);
+ return h2781('wish|' + kid.id + '|' + tid) * (home + rel) < home ? 'home' : 'rel';
+}
+function cover2781(tr) { try { return typeof langKidsCover27577 === 'function' ? langKidsCover27577(fin2781(tr?.months, 1), tr) : null; } catch (e) { return null; } }
+function homeAdult2781() { try { return typeof homeAdult27577 === 'function' ? homeAdult27577() : null; } catch (e) { return null; } }
+function nowText2781(kid, plan) {
+ const K = T2781.kid;
+ if (!plan) return K.nowNone;
+ if (plan.how === 'rel') { const G = living(plan.gid); return G ? fill2781(K.nowRel, { G, ...kidRole2781(kid, G) }) : K.nowNone; }
+ return K.nowHome;
+}
+// Окно «Пока вас не будет · Имя» (из очереди или из «Курсы в стране языка»). q — окно очереди (или null).
+function kidMenu2781(kidId, back, q) {
+ const kid = living(kidId), tr = langTrip2781(), K = T2781.kid;
+ if (!kid || !tr || !['visa', 'ready'].includes(tr.status) || !kidHome2781(kid)) { if (typeof back === 'function') return back(); return; }
+ const months = fin2781(tr.months, 1), C = countries[tr.country]?.name || '', rels = rels2781(kid), T = t2781();
+ const wish = wish2781(kid, rels, tr.id), G0 = rels[0], plan = rd2781().kids?.[kid.id];
+ const cur = plan && plan.tid === tr.id ? plan : null;
+ const lines = [fill2781(K.text, { N: kid, C, M: months })];
+ if (wish === 'rel' && G0) lines.push(kid.name + ': ' + fill2781(pick2781(K.wishRel, 'wr|' + kid.id + '|' + tr.id), { N: kid, G: G0, ...kidRole2781(kid, G0) }));
+ else if (rels.length) lines.push(kid.name + ': ' + fill2781(pick2781(K.wishHome, 'wh|' + kid.id + '|' + tr.id), { N: kid }));
+ else lines.push(fill2781(K.wishNone, { N: kid }));
+ if (cur) lines.push(fill2781(K.now, { W: nowText2781(kid, cur) }));
+ const set = (how, G) => {
+  const st = st2781();
+  st.kids[kid.id] = { tid: tr.id, how, gid: G ? G.id : null, wish, t: T };
+  if (typeof save === 'function') save();
+ };
+ const opts = [];
+ const adult = homeAdult2781(), cov = cover2781(tr);
+ const young = kid.age < 12, homeWhy = young && !adult && !cov ? K.homeWhy : '';
+ const homeHint = adult ? fill2781(K.homeWith, { G: adult }) : cov?.who === 'nanny' ? K.homeNanny : cov ? K.homeSet : fill2781(K.homeAlone, { N: kid });
+ opts.push({ label: K.home, hint: homeWhy || homeHint, disabled: !!homeWhy, why: homeWhy, fn: () => { set('home', null); if (typeof back === 'function') back(); } });
+ if (homeWhy && typeof kidsLangMenu27577 === 'function') opts.push({ label: K.cover, fn: () => kidsLangMenu27577(() => kidMenu2781(kid.id, back, null)) });
+ for (const G of rels) {
+  let a = { ok: true, why: '' };
+  try { if (typeof kidsAnswer27577 === 'function') a = kidsAnswer27577(G, months); } catch (e) {}
+  const R = kidRole2781(kid, G), no = a.ok ? '' : fill2781(K.relNo, { W: a.why || '' });
+  opts.push({ label: fill2781(K.rel, { G, ...R }), hint: no || K.relYes, disabled: !a.ok, why: no, fn: () => {
+   set('rel', G);
+   // Ребёнок младше 12 у родных — это и есть «с кем останутся дети» 275.77 (если дома взрослого нет и не договорено).
+   try { if (young && !homeAdult2781() && !cover2781(tr) && typeof setKids27577 === 'function') setKids27577({ who: G.id, max: months, t: T }); } catch (e) { console.error(e); }
+   if (typeof back === 'function') back();
+  } });
+ }
+ if (q) opts.push({ label: K.later, fn: () => { if (typeof back === 'function') back(); } });
+ else if (typeof back === 'function') opts.push({ label: 'Назад', fn: back });
+ const wrapped = q ? opts.map(o => o && typeof o.fn === 'function' && !o.disabled ? { ...o, fn: (...x) => { if (s.pending[0] === q) s.pending.shift(); return o.fn(...x); } } : o) : opts;
+ return show(fill2781(K.title, { N: kid }), lines.join('\n'), wrapped);
+}
+// Месяц: после заявки на программу — спросить каждого ребёнка 6–17 (окно очереди kid2781), если ещё не решено.
+function kidsMonth2781() {
+ const st = st2781(), tr = langTrip2781(), T = t2781();
+ const live = new Set((s.languageStays53?.trips || []).filter(x => ['visa', 'ready', 'away'].includes(x.status)).map(x => x.id));
+ for (const id of Object.keys(st.kids)) if (!live.has(st.kids[id].tid)) delete st.kids[id];
+ for (const k of Object.keys(st.asked)) if (!live.has(k.split(':')[0])) delete st.asked[k];
+ if (!tr || !['visa', 'ready'].includes(tr.status) || s.age < 18) return;
+ for (const kid of kids2781()) {
+  const key = tr.id + ':' + kid.id;
+  if (st.asked[key] != null || st.kids[kid.id]?.tid === tr.id) continue;
+  st.asked[key] = T;
+  if (!s.pending.some(q => q && q.type === 'kid2781' && q.personId === kid.id)) s.pending.push({ type: 'kid2781', personId: kid.id, tripId: tr.id, t: T });
+ }
+}
+// Где ребёнок, пока вы на программе: у родных (where278 — «живёт у бабушки — Мина, пока вы на программе»).
+function relNow2781(p, t) {
+ const plan = s?.where2781?.kids?.[p.id];
+ if (!plan || plan.how !== 'rel') return null;
+ const tr = (s.languageStays53?.trips || []).find(x => x && x.id === plan.tid && x.status === 'away' && x.departed != null && x.departed <= t && t < x.ends);
+ const G = tr && living(plan.gid);
+ if (!G) return null;
+ return { at: 'rel2781', until: tr.ends, why: 'where2781', gid: G.id, cc: G.country, city: G.city18 || '', text: fill2781(T2781.kid.where, { N: p, G, ...kidRole2781(p, G) }) };
+}
+if (B2781.where278) where278 = function (p, tick, ...a) {
+ const w = B2781.where278.call(this, p, tick, ...a);
+ try { if (w && w.at === 'home' && p && p.id !== 'player' && s?.where2781?.kids?.[p.id]) { const x = relNow2781(p, tick == null ? t2781() : tick); if (x) return x; } } catch (e) { console.error(e); }
+ return w;
+};
+// Возвращение с программы: дописка к записи о возвращении и отношения.
+function langBack2781(tr, head) {
+ const st = s.where2781;
+ if (!st?.kids) return;
+ const K = T2781.kid, out = [];
+ for (const id of Object.keys(st.kids)) {
+  const plan = st.kids[id];
+  if (plan.tid !== tr.id) continue;
+  delete st.kids[id];
+  const kid = living(id);
+  if (!kid) continue;
+  if (plan.how === 'rel') {
+   const G = living(plan.gid);
+   if (G) { out.push(fill2781(K.backRel, { N: kid, G, ...kidRole2781(kid, G) })); rel2781(G, { affection: 2, trust: 1 }); }
+   if (plan.wish === 'rel') { out.push(fill2781(K.backOk, { N: kid })); rel2781(kid, { trust: 1 }); }
+   else { out.push(fill2781(K.backHome, { N: kid })); rel2781(kid, { strain: 2 }); }
+  } else if (plan.wish === 'rel') { out.push(fill2781(K.backWanted, { N: kid })); rel2781(kid, { strain: 1 }); }
+ }
+ if (!out.length) return;
+ for (const e of (s.log || []).slice(0, 8)) {
+  if (e === head) break;
+  if (e && /^(Возвращение с языковых курсов|Языковая программа завершена)$/.test(String(e.title || ''))) { e.text = String(e.text || '').replace(/\s*$/, '') + out.join(''); return; }
+ }
+}
+if (B2781.languageStayMonth53) languageStayMonth53 = function (...a) {
+ const tr = (s?.languageStays53?.trips || []).find(x => x && x.status === 'away'), head = s?.log?.[0];
+ const r = B2781.languageStayMonth53.apply(this, a);
+ try { if (tr && tr.status === 'returned' && tr.ended === t2781()) langBack2781(tr, head); } catch (e) { console.error(e); }
+ return r;
+};
+if (B2781.cancelLanguageStay53) cancelLanguageStay53 = function (id, ...a) {
+ const tr = (s?.languageStays53?.trips || []).find(x => x && x.id === id), was = tr?.status, head = s?.log?.[0];
+ const r = B2781.cancelLanguageStay53.call(this, id, ...a);
+ try { if (r && tr && was === 'away' && tr.status === 'returned') langBack2781(tr, head); } catch (e) { console.error(e); }
+ return r;
+};
+// «Курсы в стране языка»: у каждого ребёнка 6–17 — «Пока вас не будет · Имя · …», пока программа впереди.
+if (B2781.languageStayMenu53) languageStayMenu53 = function (...args) {
+ if (!s || s.dead || s.age < 18) return B2781.languageStayMenu53.apply(this, args);
+ const old = show; let done = false;
+ show = function (title, text, opts = [], ...more) {
+  if (!done && title === 'Курсы в стране языка') {
+   done = true; show = old;
+   try {
+    const tr = langTrip2781();
+    if (tr && ['visa', 'ready'].includes(tr.status)) {
+     const add = kids2781().map(k => { const plan = rd2781().kids?.[k.id]; return { label: fill2781(T2781.kid.opt, { N: k, W: nowText2781(k, plan && plan.tid === tr.id ? plan : null) }), fn: () => kidMenu2781(k.id, () => languageStayMenu53(), null) }; });
+     opts = [...(opts || []), ...add];
+    }
+   } catch (e) { console.error(e); }
+  }
+  return old.call(this, title, text, opts, ...more);
+ };
+ try { return B2781.languageStayMenu53.apply(this, args); } finally { if (!done) show = old; }
+};
+
+// ======================= 2б. Переезд семьи героя-ребёнка =======================
+function heroCity2781() { try { return typeof city278 === 'function' ? city278() : s.housing?.city; } catch (e) { return s.housing?.city; } }
+function stayRels2781(m) {
+ if (!m || !s || s.dead) return [];
+ const city = heroCity2781(), group = new Set(m.participants || []);
+ return (s.people || []).filter(p => p && p.alive !== false && !group.has(p.id) && p.age >= 21 && p.age < 80 && !['Мать', 'Отец', 'Партнер'].includes(p.role) && kin2781(p) &&
+  p.country === m.from && (p.city18 || city) === city && fin2781(p.inner?.trust ?? p.bond) >= 40 &&
+  (typeof availableCareAdult144 !== 'function' || availableCareAdult144(p)) && !(typeof busy278 === 'function' && busy278(p)))
+  .sort((a, b) => fin2781(b.bond) - fin2781(a.bond) || String(a.id).localeCompare(String(b.id))).slice(0, 3);
+}
+function heroRole2781(G) {
+ let label = '';
+ try { label = typeof kinLabel2757 === 'function' ? kinLabel2757(G) : G.role; } catch (e) { label = G.role || ''; }
+ if (!label || /^(Родственни|Партн)/.test(label)) return { Rg: 'родных', Rn: 'родные', label: '' };
+ let g = '';
+ try { g = typeof kinGenitive2757 === 'function' ? kinGenitive2757(label) : ''; } catch (e) { g = ''; }
+ return { Rg: g || 'родных', Rn: label.toLowerCase(), label };
+}
+// Шанс, что родитель отпустит: кто родные, близость, возраст, тип родителя (289), напряжение.
+function stayOdds2781(P, G) {
+ const S = C2781.stay, l = heroRole2781(G).label.toLowerCase();
+ let x = /бабушк|дедушк/.test(l) ? S.grand : /тётя|тетя|дядя/.test(l) ? S.aunt : /брат|сестр/.test(l) ? S.sib : S.other;
+ x += (fin2781(G.bond, 50) - 50) * S.bond + (s.age >= 14 ? S.teen : 0);
+ try { if (P && typeof parentType289 === 'function') x += S.type[parentType289(P)] || 0; } catch (e) {}
+ x += fin2781(P?.tension289) * S.tension;
+ return Math.max(S.lo, Math.min(S.hi, x));
+}
+function heroHome2781(m) {
+ const h = s.housing || {};
+ return s.age < 18 && s.country === m.from && h.mode === 'parents' && (m.participants || []).includes(h.occupant);
+}
+if (B2781.beginFamilyMove) beginFamilyMove = function (parent, country, ...a) {
+ const before = s?.family17?.familyMove?.id;
+ const out = B2781.beginFamilyMove.call(this, parent, country, ...a);
+ try {
+  const m = s?.family17?.familyMove;
+  if (m && m.id !== before && !s.dead && s.age >= C2781.stay.min && heroHome2781(m) && stayRels2781(m).length) {
+   const st = st2781();
+   st.mv = { id: m.id, pid: m.parentId, t: t2781() };
+   if (!s.pending.some(q => q && q.type === 'move2781')) s.pending.push({ type: 'move2781', personId: m.parentId, moveId: m.id, t: t2781() });
+  }
+ } catch (e) { console.error(e); }
+ return out;
+};
+// Окно «Семья переезжает · Страна».
+function moveMenu2781(q) {
+ const m = s.family17?.familyMove, st = s.where2781, P = living(q.personId);
+ const rels = m && m.id === q.moveId ? stayRels2781(m) : [];
+ if (!m || m.id !== q.moveId || !P || s.dead || s.age >= 18 || !heroHome2781(m) || !rels.length || st?.mv?.id !== m.id || st.mv.ans) return false;
+ const M = T2781.mv, C = countries[m.country]?.name || '', T = t2781();
+ const opts = [{ label: M.go, hint: M.goHint, fn: () => { st2781().mv = { id: m.id, pid: P.id, ans: 'go', t: T }; if (typeof save === 'function') save(); } }];
+ for (const G of rels) {
+  const R = heroRole2781(G), x = stayOdds2781(P, G);
+  opts.push({ label: fill2781(M.stay, { G, ...R }), hint: fill2781(M.stayHint, { P, X: pct2781(x) }), fn: () => {
+   const ok = h2781('mv|' + m.id + '|' + G.id) < x;
+   st2781().mv = { id: m.id, pid: P.id, gid: G.id, ans: ok ? 'yes' : 'no', ok, t: T };
+   if (ok) { rec2781(fill2781(M.yesTitle, { G }), fill2781(M.yesText, { P, G, C, ...R }), 'Семья'); rel2781(G, { affection: 2 }); }
+   else { rec2781(fill2781(M.noTitle, { P }), fill2781(M.noText, { P, C }), 'Семья'); rel2781(P, { strain: 2 }); }
+   if (typeof save === 'function') save();
+  } });
+ }
+ const wrapped = opts.map(o => ({ ...o, fn: (...x) => { if (s.pending[0] === q) s.pending.shift(); return o.fn(...x); } }));
+ show(fill2781(M.title, { C }), fill2781(M.text, { P, C }) + '\n' + M.ask, wrapped);
+ return true;
+}
+// День переезда: отпустили — семья уезжает, а вы остаётесь у родных (placeChild140 'relative', 'stay2781').
+if (B2781.completeFamilyMove17) completeFamilyMove17 = function (t, ...a) {
+ const st = s?.where2781, plan = st?.mv, m = s?.family17?.familyMove;
+ if (!plan || !m || plan.id !== m.id || t?.moveId !== m.id) return B2781.completeFamilyMove17.call(this, t, ...a);
+ const G = plan.ok ? living(plan.gid) : null, M = T2781.mv, C = countries[m.country]?.name || '';
+ const keep = G && s.age < 18 && s.country === m.from && G.country === s.country && (G.city18 || heroCity2781()) === heroCity2781() &&
+  (typeof availableCareAdult144 !== 'function' || availableCareAdult144(G));
+ if (!keep) {
+  st.mv = null;
+  const out = B2781.completeFamilyMove17.call(this, t, ...a);
+  try { if (plan.ok && s.country === m.country) rec2781(M.offTitle, fill2781(M.offText, { G: living(plan.gid) || { name: '' }, C }), 'Семья'); } catch (e) { console.error(e); }
+  return out;
+ }
+ let skipped = false;
+ const R = base17.relocateWithFamily, HD = housingDeal17, L = log;
+ base17.relocateWithFamily = function () { skipped = true; };
+ housingDeal17 = function () { return null; };
+ log = function (title, ...r) { if (skipped && title === 'Семья переехала') return; return L.call(this, title, ...r); };
+ let out;
+ try { out = B2781.completeFamilyMove17.call(this, t, ...a); }
+ finally { base17.relocateWithFamily = R; housingDeal17 = HD; log = L; }
+ st.mv = null;
+ if (skipped) {
+  try {
+   const P = living(m.parentId);
+   placeChild140(G, m.parentId, 'relative', 'stay2781');
+   rec2781(M.leftTitle, fill2781(M.leftText, { P, G, C, ...heroRole2781(G) }), 'Семья');
+  } catch (e) { console.error(e); }
+ }
+ return out;
+};
+
+// ======================= Месяц, продолжение =======================
+if (B2781.autonomousMonth) autonomousMonth = function (...a) {
+ const r = B2781.autonomousMonth.apply(this, a);
+ try { if (s && !s.dead) { track2781(); kidsMonth2781(); } } catch (e) { console.error(e); }
+ return r;
+};
+// Продолжение 274: возвращения, планы и вопросы прежнего героя не переходят.
+if (B2781.transformLife274) transformLife274 = function (F, O, ...rest) {
+ try { return B2781.transformLife274.call(this, F, O, ...rest); }
+ finally { try { if (F && F !== O && F.where2781) delete F.where2781; } catch (e) { console.error(e); } }
+};
+// Окна очереди (where2781-win.js зовёт это): устаревшее не приходит.
+function openWin2781(q) {
+ if (!s || s.dead) return skip2781();
+ try {
+  if (q.type === 'kid2781') {
+   const tr = langTrip2781(), kid = living(q.personId);
+   if (tr && tr.id === q.tripId && ['visa', 'ready'].includes(tr.status) && kid && kidHome2781(kid) && rd2781().kids?.[kid.id]?.tid !== tr.id)
+    return kidMenu2781(kid.id, null, q);
+  }
+  if (q.type === 'move2781' && moveMenu2781(q)) return;
+ } catch (e) { console.error(e); }
+ return skip2781();
+}
+function skip2781() {
+ s.pending.shift(); if (typeof save === 'function') save();
+ if (s.pending.length) return resolvePending();
+ if (!$('#modal').open && typeof settleChoice === 'function') { window.__gateRestore277 = 1; try { settleChoice(); } finally { window.__gateRestore277 = 0; } return; }
+ if (typeof render === 'function') render();
+}
+window.openWin2781 = openWin2781;

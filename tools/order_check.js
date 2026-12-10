@@ -10,7 +10,7 @@
 //   ORD.bad(order, i, end)       → что недопустимо (для сообщения)
 const LAST = new Set(['storage304.js', 'forks306.js']);
 // Сборки, которые вышли позже своего номера (параллельные и отложенные): номер по времени выхода.
-const LATE = { jobs299: 300, pensions2831: 296, districts288: 293, emigr310: 313, biz312: 314, romance316: 317, childhood289: 292, pets291: 292, mortality2581: 317 /* 275.77: точечная 258.1 — поздний файл */, where278: 323 /* 278: вышла после 322 */ };
+const LATE = { jobs299: 300, pensions2831: 296, districts288: 293, emigr310: 313, biz312: 314, romance316: 317, childhood289: 292, pets291: 292, mortality2581: 317 /* 275.77: точечная 258.1 — поздний файл */, where278: 323 /* 278: вышла после 322 */, where2781: 323 /* 278.1: вышла после 278 */ };
 function scripts(html){ return [...String(html).matchAll(/<script src="([^"?]+)/g)].map(m => m[1]); }
 function major(name){
   const stem = String(name).replace(/\.js$/, '').replace(/-(data|win|hints|freq-data|freq|circle-data)$/, '');
