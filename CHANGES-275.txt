@@ -3,9 +3,9 @@
 ходы», «Отговорить от расставания» — P2; «Ссора «Мы вообще видимся?» недостижима» — P3).
 
 Новые файлы fixes27586-data.js (числа cfg27586, черты quarrels27586Traits, тексты T27586 — в LIVE_DATA и MARKUP_FILES
-text_audit) и fixes27586.js — сразу после fixes27585*.js, последними перед forks306.js, ?v=275.86; fixes27586-win.js —
+text_audit) и fixes27586.js — после fixes27585*.js и student320*.js, последними перед forks306.js, ?v=275.86; fixes27586-win.js —
 после fixes27585-win.js, до gate277b.js (открывает окна очереди quarrel27586 и stay27586). Классы окон и записей,
-частота quarrel27586 — строками в director277-data.js (?v=317.52). Кэш life-offline-317.52. Тексты для владелицы —
+частота quarrel27586 — строками в director277-data.js (?v=317.54). Кэш life-offline-317.54. Тексты для владелицы —
 docs/plans/quarrels/texts-quarrels.md (собирает DOCS=1 node tools/verify27586_quarrels.js; правятся в data-файле без
 кода). Тест tools/verify27586_quarrels.js (с индексом и INF=off; BASE=1 — без файлов). Старые файлы не правлены.
 
