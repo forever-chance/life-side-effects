@@ -171,6 +171,17 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
         gradMenu322(); out.endRows = __rows(); out.endBtns = [...document.querySelectorAll('#modal button')].map(b => b.childNodes[0]?.textContent?.trim()); __close();
         // семейное основание при действующей визе: право работать держится до решения
         const st2 = __rand(); const S1 = SNAP(); gradMenu322(); __close(); out.n2 = st2(); out.same2 = SNAP() === S1;
+        // monthlyBudget на границе визы: дорога — как в следующем месяце (fixes2756 смотрел на нынешний)
+        const mbd = () => { const b = monthlyBudget(), f = forecast27514(1)[0]; return Math.round(b.cost - f.out); };
+        while (s.clock.ticks < gp.expires - 2) __month();
+        out.mb0 = mbd(); __month(); out.mb1 = mbd();
+        out.road = Math.round(transport16({ ...s.job, country: s.job.workplace.country, city: s.job.workplace.city, area: s.job.workplace.area }));
+        // семья: родитель-якорь платит сам — кнопки «· помогает» нет
+        gradMenu322(); out.helpBtns = [...document.querySelectorAll('#modal button')].map(b => b.childNodes[0]?.textContent?.trim()).filter(b => /помогает/.test(b)); __close();
+        // деньги близкого: не вышло — возвращается только своё
+        { const f = ensureFamily17(); f.ledger.push({ key: 'other-test', tick: s.clock.ticks, parts: [] }); const n0 = f.ledger.length, c0 = h.privateCash, cash0 = s.cash;
+          const ok = viaHelper322(h, 100, 'grad322h:test', () => false); out.via = { ok, back: Math.abs(h.privateCash - c0) < 1e-6, cash: Math.abs(s.cash - cash0) < 1e-6, n: f.ledger.length === n0, other: f.ledger.some(e => e.key === 'other-test') };
+          const ok2 = viaHelper322(h, 100, 'grad322h:test2', () => { spend231(100, 'test'); return true; }); out.via2 = { ok2, paid: Math.round((c0 - h.privateCash) / fxRate86(s.country, h.country)), cash: Math.abs(s.cash - cash0) < 1e-6 }; h.privateCash = c0; f.ledger = f.ledger.filter(e => !/test/.test(e.key)); }
         out.fam = applyPermit16('family', h.id, s.country);
         const L2 = s.log[0];
         while (s.clock.ticks < gp.expires + 1) __month();
@@ -204,6 +215,9 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
         check(r.fcNote && r.fcNote.includes(r.gpEnd), '1. прогноз: «конец права работать» в месяц конца визы', { notes: r.fcNote, end: r.gpEnd, err: r.fcErr });
         check((r.endBtns || []).some(b => /^Семейное основание · /.test(b)) && (r.endBtns || []).some(b => /^Разрешение по этой работе/.test(b)) && (r.endBtns || []).includes('Кризис и возвращение'), '1. окно в конце визы: по этой работе, семейное основание, выезд', r.endBtns);
         check(r.n2 === 0 && r.same2, '1. окно в конце визы не пишет', { n: r.n2, same: r.same2 });
+        note('monthlyBudget − прогноз: до границы ' + r.mb0 + ', на границе ' + r.mb1 + ', дорога ' + r.road);
+        check(r.mb0 === 0 && r.mb1 === 0, '1. monthlyBudget в последний месяц визы — как прогноз следующего месяца (дорога снята, как спишет месяц)', { mb0: r.mb0, mb1: r.mb1, road: r.road });
+        check(r.via && r.via.ok === false && r.via.back && r.via.cash && r.via.n && r.via.other && r.via2 && r.via2.ok2 && r.via2.paid === 100 && r.via2.cash, '1. деньги близкого: не вышло — назад только своё (чужие записи журнала целы); вышло — заплатил ровно цену', [r.via, r.via2]);
         check(r.fam === true && r.afterEnd.w && !r.afterEnd.wr && !r.afterEnd.proc, '1. семейное основание подано при визе — право работать держится до решения, миграционного дела нет', r.afterEnd);
         check(r.later.fam && r.later.w && r.later.job && r.later.c === 'uk', '1. семейное разрешение одобрено — работа и жизнь в стране продолжаются', r.later);
         check(!(r.nan || []).length, '1. без NaN', r.nan);
@@ -317,6 +331,76 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
       }
       check(!errors.length, '5. ошибок страницы нет', errors);
       await ctx.close();
+    }
+
+    // ---------- 6. Находки проверки: академ, возраст, Корея, поздняя подача в Канаде, отъезд ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'eg', seed: 3226 });
+      const r = await ev(pg, () => {
+        const out = {};
+        if (typeof gradMenu322 !== 'function') return { none: true };
+        const x = path16();
+        const reset = () => { s.job = null; s.workHours = null; x.study = null; x.permits = x.permits.filter(p => p.basis !== 'study' && p.basis !== 'graduate322'); x.permitApplications = x.permitApplications.filter(a => a.status !== 'submitted'); s.age = 23; };
+        // 6а. академический отпуск после подачи — заявка закрыта с записью, «жить можно» не держится
+        __student('uk', 'bachelor', 'business', 2, false); apply322();
+        const app = x.permitApplications.find(a => a.kind === 'graduate322' && a.status === 'submitted');
+        x.study.status = 'paused';
+        out.srcPaused = permitSource16('graduate322', app.source, 'uk');
+        const L = s.log[0]; __month();
+        out.pause = { st: app.status, rec: __news(L).filter(e => e.title === 'Заявка на визу выпускника отозвана').map(e => e.text) };
+        out.docs = (typeof status16 !== 'undefined' && status16[app.status]) || app.status;
+        // 6б. Австралия, 40 лет — визы нет по возрасту: пункт и окно «После диплома»
+        reset(); __student('au', 'bachelor', 'business', 2, false); s.age = 40;
+        out.au = { cs: case322() && case322().months, ageOut: case322() && case322().ageOut };
+        gradMenu322(); out.au.h2 = $('#modal h2')?.textContent; out.au.text = $('#modal')?.textContent || ''; out.au.btns = [...document.querySelectorAll('#modal button')].map(b => b.childNodes[0]?.textContent?.trim()); __close();
+        // 6в. Корея: подработка 30 ч, D-10 разрешает 20 — неделя до потолка, запись; прогноз = факт
+        reset(); __student('kr', 'bachelor', 'business', 3, false);
+        const tmp = { country: 'kr', basis: 'work', work: true, workHours: 80, expires: s.clock.ticks + 1, source: 'tmp' }; x.permits.push(tmp);
+        Object.assign(x.view, { country: 'kr', field: 'service', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16();
+        const v = { ...x.vacancies.find(v => !v.trainee305), hours28: 30 };
+        const ja = { id: id16('jobapp'), vacancy: v, status: 'accepted', probability: 1, roll: 0, interviewRoll: 0, expires: s.clock.ticks + 3 }; x.jobApplications.push(ja);
+        { const g = gate276; gate276 = () => true; const t0 = toast; toast = () => {}; try { startJob16(ja.id); } finally { gate276 = g; toast = t0; } }
+        x.permits = x.permits.filter(p => p !== tmp);
+        const sp = x.permits.find(p => p.basis === 'study' && p.country === 'kr'); if (sp && s.job) sp.workAuth31 = { id: 't', profession: s.job.professionId, expires: s.clock.ticks + 100 };
+        out.kr = { job: !!s.job, h: s.workHours, w0: permission16('kr', 'work') };
+        __month(); apply322();
+        const appK = x.permitApplications.find(a => a.kind === 'graduate322' && a.status === 'submitted' && a.country === 'kr');
+        if (appK) appK.roll = 0; // одобрено
+        out.krFc = [1, 2, 3, 4].map(k => ({ t: s.clock.ticks + k, own: Math.round(at27514(k, () => own27514())), w: at27514(k, () => permission16('kr', 'work')) }));
+        __fact.length = 0; const LK = s.log[0];
+        for (let i = 0; i < 4; i++) __month();
+        out.krFact = __fact.slice(0, 4);
+        out.kr.after = { h: s.workHours, w: permission16('kr', 'work'), rec: __news(LK).filter(e => e.title === 'Рабочая неделя по визе выпускника').map(e => e.text) };
+        // 6г. Канада: подача после диплома, учебный статус кончается, пока ждут решения — без «Разрешение истекло», работать можно
+        reset(); __student('ca', 'bachelor', 'business', 1, false);
+        const spC = x.permits.find(p => p.basis === 'study' && p.country === 'ca');
+        __month(); __month(); spC.expires = s.clock.ticks + 1; apply322();
+        const LC = s.log[0]; __month(); __month();
+        out.ca = { recs: __news(LC).map(e => e.title), reside: rights31('ca').reside, hours: rights31('ca').hours, pend: x.permitApplications.some(a => a.kind === 'graduate322' && a.country === 'ca' && a.status === 'submitted') };
+        out.caRec = (s.log.find(e => e.title === 'Виза выпускника · документы поданы') || {}).text || '';
+        // 6д. виза кончилась, а вы уже уехали — без «начнётся миграционное дело»
+        x.permits.push({ country: 'de', basis: 'graduate322', source: 'z', work: true, study: false, workHours: 80, expires: s.clock.ticks });
+        expire322(); out.away = (s.log.find(e => e.title === 'Виза выпускника закончилась') || {}).text;
+        return out;
+      });
+      if (r.none) check(BASE, '6. окна нет (BASE)');
+      else if (r.error) check(false, '6. сценарий', r.error);
+      else {
+        check(r.srcPaused === false && r.pause.st === 'cancelled' && r.pause.rec.length === 1 && r.docs === 'Отменено', '6. академ после подачи: заявка закрыта («Отменено», запись), основания жить она не держит', r);
+        check(r.au.cs === 0 && r.au.ageOut && /После диплома/.test(r.au.h2 || '') && /до 35 лет/.test(r.au.text) && r.au.btns.includes('Кризис и возвращение'), '6. Австралия после 35: «визы нет по возрасту», окно с выездом и основаниями', r.au);
+        check(r.kr.job && r.kr.h === 30 && r.kr.w0 && r.kr.after.h === 20 && r.kr.after.w && r.kr.after.rec.length === 1, '6. Корея: 30 ч, D-10 даёт 20 — неделя до 20 ч, запись, работа идёт', r.kr);
+        note('Корея — прогноз: ' + JSON.stringify(r.krFc) + '\n     факт:    ' + JSON.stringify(r.krFact));
+        check(JSON.stringify(r.krFc) === JSON.stringify(r.krFact), '6. Корея: прогноз = факт через решение (доход по 20 ч)', { fc: r.krFc, fact: r.krFact });
+        check(r.ca.pend && r.ca.reside && r.ca.hours >= 40 && !r.ca.recs.includes('Разрешение истекло'), '6. Канада: учебный статус кончился, пока ждут решения — права держатся, без «Разрешение истекло»', r.ca);
+        check(!/или раньше/.test(r.caRec) && /решение/.test(r.caRec), '6. запись о подаче — без «или раньше»', r.caRec);
+        check(r.away && !/миграционное дело/.test(r.away), '6. виза кончилась после отъезда — без «миграционного дела»', r.away);
+      }
+      check(!errors.length, '6. ошибок страницы нет', errors);
+      await ctx.close();
+    }
+    {
+      const i70 = fs.readFileSync(path.join(ROOT, 'interface70.js'), 'utf8'), t16 = fs.readFileSync(path.join(ROOT, 'trajectory-ui16.js'), 'utf8');
+      check(BASE || /graduate322:'Виза выпускника'/.test(i70) && /'graduate322'\?'Виза выпускника'/.test(t16), '6. «Документы» и «Документы и переезд» подписывают основание «Виза выпускника»');
     }
   } finally { await browser.close(); }
   console.log((fail ? 'FAIL' : 'OK') + ' · ' + pass + ' ok, ' + fail + ' fail');

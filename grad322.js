@@ -99,6 +99,13 @@ function done322(src){
  if(fc322&&fc322.app===src&&Number.isFinite(fc322.end))return fc322.end;
  return Infinity;
 }
+// Учёба, по которой подана заявка, идёт или закончена (в прогнозе — закончится); на паузе или прекращена — нет.
+function srcLive322(src){
+ const x=s.path16;if(!x)return false;
+ const a=(x.applications||[]).find(a=>a&&a.id===src);if(!a)return false;
+ if(a.status==='completed'||fc322&&fc322.app===src)return true;
+ return ['accepted','enrolled'].includes(a.status)&&!!x.study&&x.study.application===src&&x.study.status!=='paused';
+}
 function case322(){
  if(!ok322())return null;
  const cc=s.country,x=s.path16;
@@ -115,7 +122,8 @@ function case322(){
    phase='study';end=typeof studyEnd27514==='function'?studyEnd27514():null;if(end==null)continue;
   }else continue;
   const app=(x.permitApplications||[]).filter(q=>q&&q.kind===gradBasis322&&q.source===a.id).at(-1)||null;
-  return {cc,permit:p,a,prog,phase,end,app,rule:rule322(cc),months:months322(cc,prog)};
+  const rule=rule322(cc),ageOut=!!(rule&&rule.maxAge&&s.age>rule.maxAge);
+  return {cc,permit:p,a,prog,phase,end,app,rule,ageOut,months:ageOut?0:months322(cc,prog)};
  }
  return null;
 }
@@ -140,9 +148,7 @@ function applyWhy322(cs,fee,helper){
  if(cs.app&&cs.app.status==='submitted')return 'Заявка уже рассматривается';
  if(cs.app&&cs.app.status==='approved')return 'Виза выпускника уже есть';
  if(cs.app&&cs.app.status==='rejected')return 'По этому диплому уже отказали';
- if(cs.app&&cs.app.status==='withdrawn')return 'Заявка по этому диплому закрыта';
- if(cs.rule.maxAge&&s.age>cs.rule.maxAge)return 'Подают до '+cs.rule.maxAge+' лет';
- if(cs.phase==='study'&&cs.end-s.clock.ticks>graduate322Cfg.pre)return 'Подать можно '+(typeof sinceMonth273==='function'?low322(sinceMonth273(cs.end-graduate322Cfg.pre)):'позже');
+  if(cs.phase==='study'&&cs.end-s.clock.ticks>graduate322Cfg.pre)return 'Подать можно '+(typeof sinceMonth273==='function'?low322(sinceMonth273(cs.end-graduate322Cfg.pre)):'позже');
  if(pendingAny322(cs.cc))return 'Другая заявка уже рассматривается';
  if(helper){if(parentAvailable17(helper)+1e-6<fee)return helper.name+': не хватает денег';}
  else if(expenseAvailable231()+1e-6<fee)return 'Не хватает '+money(fee);
@@ -160,12 +166,14 @@ function given322(p){return typeof given27536==='function'?given27536(p):String(
 // Деньги близкого на оформление: на время одной подачи; не вышло — всё как было.
 function viaHelper322(p,fee,key,fn){
  if(!p)return fn();
- const f=ensureFamily17(),n=f.ledger.length,cash0=p.privateCash;
+ const f=ensureFamily17();
+ if(f.ledger.some(e=>e.key===key))return false;
  if(!transaction17({key,purpose:'Документы: помощь близкого',participants:['player',p.id],parts:[{payer:p.id,amount:fee}]}))return false;
  s.cash+=fee;const c1=s.cash;
  let ok=false;
- // Не вышло — или оформление оплатил кто-то другой (родителя relocation68 списывает сам): деньги близкого — назад.
- try{ok=fn();}finally{if(!ok||s.cash>c1-fee/2){s.cash-=fee;p.privateCash=cash0;f.ledger.length=Math.min(f.ledger.length,n);}}
+ // Не вышло — или оформление оплатил кто-то другой: возвращается только своё (деньги близкого и своя запись журнала),
+ // чужие списания (родителя relocation68 списывает сам, ключ permit-fee68) остаются.
+ try{ok=fn();}finally{if(!ok||s.cash>c1-fee/2){s.cash-=fee;p.privateCash=(p.privateCash||0)+fee*fxRate86(s.country,p.country);const i=f.ledger.findIndex(e=>e.key===key);if(i>=0)f.ledger.splice(i,1);}}
  return ok;
 }
 
@@ -183,7 +191,7 @@ function apply322(helperId=null){
   status:'submitted',started68:s.clock.ticks,due:s.clock.ticks+q.g.wait,
   g:{months:q.months,hours:q.g.hours,field:q.g.field,bridge:q.g.bridge,lv:cs.prog.level,name:q.g.name,fee:q.fee,by:helper?helper.id:null}};
  x.permitApplications.push(app);
- log(grad322T.recApply,T322('recApplyT',{V:cap322(q.g.name),D:cs.phase==='done'&&q.decide===s.clock.ticks+q.g.wait?inT322(q.decide)+' или раньше':inT322(q.decide),B:q.g.bridge?cap322(grad322T.bridgeYes)+'.':cap322(grad322T.bridgeNo)+'.'})+(helper?' Оформление оплатил'+(helper.gender==='f'?'а':'')+' '+given322(helper)+'.':''),'Документы',true);
+ log(grad322T.recApply,T322('recApplyT',{V:cap322(q.g.name),D:inT322(q.decide),B:q.g.bridge?cap322(grad322T.bridgeYes)+'.':cap322(grad322T.bridgeNo)+'.'})+(helper?' Оформление оплатил'+(helper.gender==='f'?'а':'')+' '+given322(helper)+'.':''),'Документы',true);
  save();
  return true;
 }
@@ -191,10 +199,14 @@ function cap322(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);}
 function mine322(){const st=s.grad322??={v:322,m:null,told:{}};st.told??={};return st;}
 // Начало месяца прежней monthPath16: виза выпускника кончилась — своя запись вместо «Разрешение истекло».
 function expire322(){
- for(const p of s.path16.permits||[]){
-  if(p.basis!==gradBasis322||p.notified||!Number.isFinite(p.expires)||p.expires>s.clock.ticks)continue;
+ const x=s.path16;
+ for(const p of x.permits||[]){
+  if(p.notified||!Number.isFinite(p.expires)||p.expires>s.clock.ticks)continue;
+  // Учебный статус кончился, а заявка на визу выпускника ждёт решения: право держит она — без «Разрешение истекло».
+  if(studyPermit31(p)){if((x.permitApplications||[]).some(q=>q&&q.kind===gradBasis322&&q.status==='submitted'&&q.country===p.country&&srcLive322(q.source)))p.notified=true;continue;}
+  if(p.basis!==gradBasis322)continue;
   p.notified=true;
-  log(grad322T.recEnd,T322('recEndT',{C:countries[p.country]?.name||p.country}),'Документы',true);
+  log(grad322T.recEnd,T322(s.country===p.country?'recEndT':'recEndAwayT',{C:countries[p.country]?.name||p.country}),'Документы',true);
  }
 }
 // После прежней monthPath16 (диплом уже выдан): решение по заявкам, предложения помощи.
@@ -203,9 +215,9 @@ function decide322(){
  for(const q of x.permitApplications||[]){
   if(!q||q.kind!==gradBasis322||q.status!=='submitted'||!q.g)continue;
   const a=(x.applications||[]).find(a=>a&&a.id===q.source);
-  if(s.country!==q.country||!a||['cancelled','withdrawn','rejected','expired'].includes(a.status)){
-   q.status='withdrawn';q.closed322=s.clock.ticks;
-   if(s.country!==q.country)log(grad322T.recGone,grad322T.recGoneT,'Документы',true);
+  if(s.country!==q.country||!srcLive322(q.source)){
+   q.status='cancelled';q.closed322=s.clock.ticks;
+   log(grad322T.recGone,s.country!==q.country?grad322T.recGoneT:grad322T.recStopT,'Документы',true);
    continue;
   }
   if(a.status!=='completed'||s.clock.ticks<q.due)continue;
@@ -216,6 +228,7 @@ function decide322(){
    for(const p of x.permits||[])if(studyPermit31(p)&&p.country===q.country&&p.source===q.source)p.notified=true;/* «Разрешение истекло» у учебного статуса — уже не о праве работать */
    x.permits.push({country:q.country,basis:gradBasis322,source:q.id,work:q.g.hours>0,study:false,workHours:q.g.hours,field322:q.g.field||null,expires:exp,grad322:{lv:q.g.lv,name:q.g.name}});
    log(grad322T.recOk,T322('recOkT',{V:cap322(q.g.name),W:workWord322(q.g),U:untilT322(exp-1)}),'Документы',true);
+   capHours322(q);
   }else{
    q.status='rejected';
    const sp=(x.permits||[]).filter(p=>studyPermit31(p)&&validPermit31(p,q.country)).sort((a,b)=>b.expires-a.expires)[0];
@@ -223,6 +236,25 @@ function decide322(){
   }
  }
  offerHelp322();
+}
+// Виза разрешает меньше часов, чем у вас на работе (Япония, Корея): неделя — до потолка визы, доход — по часам.
+// Та же поправка в прогнозе — обёртка own27514 (capAt322).
+function capOf322(cc){
+ const j=s.job;if(!j||j.workplace&&j.workplace.country&&j.workplace.country!==cc||s.country!==cc)return null;
+ const x=s.path16,t=s.clock.ticks;
+ for(const q of x.permitApplications||[]){
+  if(!q||q.kind!==gradBasis322||q.country!==cc||q.status!=='submitted'||!q.g||!(q.g.hours>0)||!srcLive322(q.source))continue;
+  const D=Math.max(q.due,done322(q.source));
+  if(t>D&&q.roll<q.probability&&t<D+1+q.g.months)return q.g.hours;
+ }
+ return null;
+}
+function capHours322(q){
+ const j=s.job,h=q.g.hours;if(!j||!(h>0)||s.country!==q.country)return;
+ const full=typeof jobFull276==='function'?jobFull276():40,cur=s.workHours||full;
+ if(cur<=h)return;
+ j.salary*=h/cur;s.workHours=j.hours28=h;j.fraction28=h/full;s.hoursJob=j.title;
+ log(grad322T.recHours,T322('recHoursT',{V:cap322(q.g.name),H:h,W:cur,M:money(j.salary)}),'Работа',true);
 }
 // Близкий сам предлагает помочь — один раз на случай (виза кончается или нечем оплатить подачу).
 function offerHelp322(){
@@ -257,6 +289,7 @@ function gradAt322(cc,v){
  for(const q of x.permitApplications||[]){
   if(!q||q.country!==cc||q.status!=='submitted')continue;
   if(q.kind===gradBasis322&&q.g){
+   if(!srcLive322(q.source))continue;
    const done=done322(q.source),D=Math.max(q.due,done);
    if(t<=D){put(q.g.bridge&&t>done?hoursOf322(q.g,v):0,true,D+1,q.id);continue;}
    // Решение уже было бы (прогноз): тот же бросок.
@@ -300,7 +333,7 @@ if(on322&&B322.permitSource16)permitSource16=function(kind,id,country,...rest){
  if(kind===gradBasis322){
   if(!ok322()||s.country!==country||citizenRight31(country))return false;
   const a=(s.path16.applications||[]).find(a=>a&&a.id===id);
-  return !!a&&['accepted','enrolled','completed'].includes(a.status)&&prog16(a.program)?.country===country;
+  return !!a&&srcLive322(id)&&prog16(a.program)?.country===country;
  }
  return B322.permitSource16.call(this,kind,id,country,...rest);
 };
@@ -324,6 +357,46 @@ if(on322&&B322.workCause2756)workCause2756=function(...a){
  return r;
 };
 
+if(on322&&typeof own27514==='function'){
+ const own0=own27514;
+ own27514=function(...a){
+  const h=ok322()?capOf322(s.country):null;
+  if(!h)return own0.apply(this,a);
+  const j=s.job,full=typeof jobFull276==='function'?jobFull276():40,cur=s.workHours||full;
+  if(cur<=h)return own0.apply(this,a);
+  const sal=j.salary,wh=s.workHours,h28=j.hours28;
+  try{j.salary=sal*h/cur;s.workHours=j.hours28=h;return own0.apply(this,a);}finally{j.salary=sal;s.workHours=wh;j.hours28=h28;}
+ };
+}
+if(on322&&typeof permission16==='function'){
+ const perm0=permission16;
+ permission16=function(country,kind,...a){
+  if(kind!=='work'||!ok322()||!s.job)return perm0.call(this,country,kind,...a);
+  const h=capOf322(country),cur=s.workHours||(typeof jobFull276==='function'?jobFull276():40);
+  if(!h||cur<=h)return perm0.call(this,country,kind,...a);
+  const wh=s.workHours;
+  try{s.workHours=h;return perm0.call(this,country,kind,...a);}finally{s.workHours=wh;}
+ };
+}
+// monthlyBudget — следующий месяц: fixes2756 убирает дорогу, если права нет сейчас; право кончается или возвращается
+// на границе месяца (конец визы, решение) — дорога как в следующем месяце.
+if(on322&&typeof monthlyBudget==='function'&&typeof workRightLost2756==='function'){
+ const mb0=monthlyBudget;
+ monthlyBudget=function(...a){
+  const b=mb0.apply(this,a);
+  try{
+   if(b&&ok322()&&s.job?.professionId&&s.job.workplace&&!citizenRight31(s.country)){
+    const now=workRightLost2756(),next=at27514(1,()=>workRightLost2756());
+    if(now!==next){
+     const t=transport16({...s.job,country:s.job.workplace.country,city:s.job.workplace.city,area:s.job.workplace.area});
+     if(Number.isFinite(t)&&t>0){const d=next?-t:t;b.cost+=d;b.free-=d;}
+    }
+   }
+  }catch(e){console.error(e);}
+  return b;
+ };
+}
+
 // ---------- «Ожидают ответа» (только чтение) ----------
 function otherBasis322(cc,until){
  // Другое основание держит дольше (рабочее, семейное, ПМЖ) — пункт не нужен.
@@ -341,7 +414,6 @@ function item322(){
  const q=quote322(cs);
  if(q&&!cs.app){
   if(cs.phase==='study'&&cs.end-s.clock.ticks>graduate322Cfg.pre)return null;
-  if(cs.rule.maxAge&&s.age>cs.rule.maxAge)return null;
   return {ref:{kind:'grad322',id:'apply'},q:{expires:cs.permit.expires,until:cs.permit.expires},title:grad322T.itemApply,
    note:(cs.phase==='study'?'учёба '+untilT322(cs.end)+' · ':'подать — '+untilT322(cs.permit.expires-1)+' · ')+cap322(span322(q.months))+' · '+money(q.fee),expires:cs.permit.expires};
  }
@@ -407,7 +479,9 @@ function afterOpts322(cc,again){
   const block=why&&!mineWhy?why:'';
   out.push({label,hint:money(fee)+' · '+hint,disabled:!!why,why,fn:()=>{if(!applyPermit16(kind,id,cc))toast(why||'Подать не получилось.');save();again();}});
   // С помощью близкого — когда мешают только деньги (или чтобы не тратить свои).
-  const h=helpers.find(p=>p.id!==id||kind==='family');
+  // Родителя-якоря relocation68 и так списывает сам — «помогает» не показываем.
+  const parentPays=kind==='family'&&typeof parents17==='function'&&parents17().some(p=>p.id===id)&&parentAvailable17(s.people.find(p=>p.id===id))+1e-6>=fee;
+  const h=parentPays?null:helpers.find(p=>p.id!==id||kind==='family');
   if(h&&!block)out.push({label:label+' · помогает '+given322(h),hint:'оформление оплатит '+given322(h),fn:()=>{if(!viaHelper322(h,fee,'grad322h:'+kind+':'+id+':'+s.clock.ticks,()=>applyPermit16(kind,id,cc)))toast('Подать не получилось.');save();again();}});
  };
  if(offer)add('work',offer.id,src?'Разрешение по этой работе':'Разрешение по офферу','3 мес.; решает, есть ли работа на момент решения');
@@ -468,7 +542,7 @@ function gradMenu322(){
    // Визы нет, не по этой ступени или отказали.
    title=grad322T.titleNone;
    const none=graduate322None[cc];
-   const X=!r?(none?none[1]:'отдельного права нет'):cs.app?'по этому диплому в визе отказали':'после этой ступени визы выпускника нет';
+   const X=!r?(none?none[1]:'отдельного права нет'):cs.ageOut?T322('ageOut',{A:r.maxAge}):cs.app&&cs.app.status==='rejected'?'по этому диплому в визе отказали':'после этой ступени визы выпускника нет';
    text=T322('leadNone',{IN:W,X,U:untilT322(cs.permit.expires-1)});
    rows.push({label:'Учебный статус',value:untilT322(cs.permit.expires-1),note:cs.phase==='study'?'после диплома работать по нему нельзя':'работать по нему нельзя'});
    rows.push({label:'Если уехать',value:'до срока — без запрета на въезд',note:leaveRow322(cc)});
@@ -535,5 +609,5 @@ if(on322&&B322.forecast27514)forecast27514=function(...a){
 };
 
 // ---------- записи ----------
-const titles322=new Set([grad322T.recOk,grad322T.recNo,grad322T.recEnd]);
+const titles322=new Set([grad322T.recOk,grad322T.recNo,grad322T.recEnd,grad322T.recHours]);
 if(on322&&B322.mustFree277)mustFree277=function(title,...args){return titles322.has(String(title))||B322.mustFree277.call(this,title,...args);};
