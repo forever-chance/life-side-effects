@@ -14,6 +14,7 @@
 //     не хочет — уговор 275.86 (число = исход).
 //  5. Герой-ребёнок: «Попроситься к другу», «Попроситься в лагерь», секция через ответ родителя — число = исход.
 //  6. Отрисовка и окна не пишут, случайные числа игры не тратятся, NaN нет.
+//  7. Находки проверки 323 (Опус xhigh): причины детей явно, обходы проверки съезда, гости и сбор партнёра, мелочи.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -320,6 +321,151 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         check(!r.bad.length, '6. NaN нет (ребёнок)', r.bad);
       }
       check(!errors.length, '6. ошибок страницы нет (ребёнок)', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 7. Находки проверки 323 ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', seed: 3237 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(32);
+        const P = __partner({ g: 'm' });
+        const other = cities[s.country].find(c => c !== residenceCity());
+        // п.1: причины детей — явно, «не хочет» не стирает остальные.
+        P.childrenWish = 'no'; P.childConsent = false; P.city18 = other; P.inner.strain = 75;
+        out.k1 = kidsWhy323(P);
+        P.city18 = residenceCity();
+        out.k2 = kidsWhy323(P);
+        P.inner.strain = 10;
+        const a0 = s.age, g0 = s.gender; s.age = 56; s.gender = 'f'; out.k3 = kidsWhy323(P); s.age = a0; s.gender = g0;
+        P.childrenWish = 'yes';
+        const kid = __person('Ребенок', 70, 0, 'f'); kid.age = 0; try { familyState27(); } catch (e) {}
+        kid.bio27 ??= {}; kid.bio27.parents = ['player', P.id]; kid.birth49 = { parents: ['player', P.id], tick: s.clock.ticks - 2 };
+        out.k4 = kidsWhy323(P);
+        kid.alive = false; kid.role = 'Умерший';
+        out.k5 = kidsWhy323(P);
+        // п.2: «Предложить переезд к себе» (inviteAbroadMenu) — партнёру та же проверка; жильё у родителей — серая.
+        const cc2 = Object.keys(countries).find(c => c !== s.country && cities[c]);
+        P.country = cc2; P.city18 = cities[cc2][0]; P.inner.trust = 80; P.inner.affection = 80; P.inviteAfter = 0;
+        const H = JSON.parse(JSON.stringify(s.housing));
+        const M = __person('Мать', 70, 60, 'f');
+        Object.assign(s.housing, { mode: 'parents', occupant: M.id, propertyId: null });
+        const ab = __cap(() => inviteAbroadMenu());
+        out.abroad = (ab?.o || []).find(o => o.label.startsWith(P.name + ' · ')) || null;
+        // Старое приглашение engine05 (inviteMove без far323/follow61) к концу — жить вместе негде: переезд не состоялся.
+        s.clock.tasks.push({ id: 'invite-' + P.id, kind: 'inviteMove', personId: P.id, country: s.country, duration: 3, progress: 3, hours: 2, state: 'running', label: 'Переезд: ' + P.name });
+        const t5 = s.clock.tasks.at(-1); __room(); finishTask(t5);
+        out.engine = { state: t5.state, occ: s.housing.occupant === M.id, cohabit: !!P.cohabit, rec: s.log[0]?.title };
+        Object.assign(s.housing, H);
+        // d.planned: доверие и напряжение проверяются (жильё — при приезде).
+        P.country = s.country; P.city18 = other; P.inner.trust = 40;
+        out.planned = followWhy61(P, { country: s.country, city: residenceCity(), planned: true });
+        P.inner.trust = 80;
+        // Вторая жена (275.88): «Пригласить к себе» — та же проверка.
+        const W2 = __person('Партнер', 80, 30, 'f'); W2.married = true; W2.wife27588 = { n: 2 };
+        P.married = true; P.wife27588 = { n: 1 };
+        const occ0 = s.housing.occupant;
+        out.wife = { here: familyInviteHere270(W2.id), same: s.housing.occupant === occ0, opt: ((__cap(() => familyHouseholdPerson270(W2.id))?.o) || []).find(o => /^Пригласить/.test(o.label)) || null };
+        W2.alive = false; W2.role = 'Бывший партнер'; P.married = false; delete P.wife27588;
+        // п.6: партнёр издалека без денег — не предлагает; с деньгами — сбор вернётся при отмене.
+        P.privateCash = 0;
+        out.farMoney = initiativeWhy68(P, 'cohabit');
+        P.privateCash = c().cost * 3;
+        const z = initiatives68(); z.offers = []; z.cooldowns = {};
+        const q = offerInitiative68(P, 'cohabit'); const pc0 = P.privateCash;
+        if (q) respondInitiative68(q.id, true);
+        const ft = s.clock.tasks.find(t => t.kind === 'inviteMove' && t.far323 && t.state !== 'cancelled');
+        out.fee = { q: !!q, took: Math.round(pc0 - P.privateCash), task: !!ft };
+        if (ft) cancelTask(ft.id);
+        out.fee.back = Math.round(P.privateCash - pc0);
+        // п.6: гость — дорогу без вашей оплаты платит сам; герой переехал к родителям до приезда — не состоялось, деньги назад.
+        const F = __person('Друг', 90, 33, 'f'); F.city18 = other; F.inner.trust = 90; F.privateCash = c().cost;
+        const g0x = F.privateCash, cash0 = s.cash, T0 = s.clock.ticks;
+        let yes = null; for (let i = 0; i < 60 && yes == null; i++) if (h2752('323|guest|' + F.id + '|' + (T0 + i) + '|0') < guestOdds323(F, false)) yes = T0 + i;
+        s.clock.ticks = yes;
+        // окно недели «Отказаться» — номер попытки не растёт
+        const G0 = gate276; gate276 = () => false; guestAsk323(F.id, false); gate276 = G0;
+        out.gateN = s.mirror323?.guest?.[F.id]?.n ?? 0;
+        guestAsk323(F.id, false);
+        const gt = s.clock.tasks.find(t => t.kind === 'guest323');
+        out.gfare = { paidGuest: Math.round(g0x - F.privateCash), fare: Math.round(guestFare323(F)), heroPaid: Math.round(cash0 - s.cash), hosp: hosp323() };
+        Object.assign(s.housing, { mode: 'parents', occupant: M.id });
+        if (gt) { gt.progress = gt.duration; __room(); finishTask(gt); }
+        out.gHome = { state: gt?.state, rec: s.log[0]?.title, heroBack: Math.round(s.cash - cash0), guestBack: Math.round(F.privateCash - g0x) };
+        Object.assign(s.housing, H); s.clock.ticks = T0;
+        // п.7: «Позвать и оплатить дорогу» серая — с причиной.
+        const cashK = s.cash; s.cash = hosp323() + 1;
+        delete s.mirror323.guest[F.id];
+        out.payOpt = ((__cap(() => guestMenu323(F.id))?.o) || [])[1] || null;
+        s.cash = cashK;
+        // п.7: тексты из data, «в другой стране».
+        P.country = cc2; P.city18 = cities[cc2][0]; P.cohabit = false;
+        out.farAbroad = can323('cohabit', 'player', P);
+        P.country = s.country; P.city18 = residenceCity();
+        s.family54.retry[P.id + ':cohabit'] = s.clock.ticks + 2;
+        out.retry = can323('cohabit', 'player', P);
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, '7. сценарий находок (взрослый)', r.error);
+      else {
+        check(r.k1 === 'Вы живёте в разных городах', '7.1 не хочет детей и живёт в другом городе — причина «разные города» (не уговор)', r.k1);
+        check(r.k2 === 'Сейчас не до этого', '7.1 напряжение 75 — причина и при «не хочет»', r.k2);
+        check(r.k3 === 'Поздно для ещё одного ребёнка', '7.1 героине 56 — «поздно»', r.k3);
+        check(r.k4 === 'Младшему ещё нет года', '7.1 младшему нет года — серая, хоть и «хочет»', r.k4);
+        check(r.k5 === '', '7.1 без причин — можно', r.k5);
+        check(r.abroad && r.abroad.disabled && /своё или съёмное/.test(r.abroad.why), '7.2 «Предложить переезд к себе»: партнёр — та же проверка (у родителей — серая)', r.abroad);
+        check(r.engine.state === 'cancelled' && r.engine.occ && !r.engine.cohabit && /^Переезд не состоялся · /.test(r.engine.rec || ''), '7.2 старое приглашение к концу: жить негде — переезд не состоялся, мама не вытеснена', r.engine);
+        check(/Доверие 40/.test(r.planned), '7.2 при вашем запланированном переезде доверие всё равно проверяется', r.planned);
+        check(r.wife.here === false && r.wife.same && r.wife.opt && r.wife.opt.disabled && /первой женой/.test(r.wife.opt.why), '7.2 вторая жена: «Пригласить к себе» — серая, общий дом только с первой', r.wife);
+        check(/не на что переехать/.test(r.farMoney), '7.6 партнёр издалека без денег — не предлагает', r.farMoney);
+        check(r.fee.task && r.fee.took > 0 && r.fee.back === 0, '7.6 сбор партнёра: взят при согласии и возвращён при отмене', r.fee);
+        check(r.gateN === 0, '7.7 «Отказаться» в окне недели — номер попытки не растёт (ответ не перебрасывается)', r.gateN);
+        check(r.gfare.paidGuest === r.gfare.fare && r.gfare.heroPaid === r.gfare.hosp, '7.6 дорогу без вашей оплаты гость платит сам', r.gfare);
+        check(r.gHome.state === 'cancelled' && /^Гости не приехали · /.test(r.gHome.rec || '') && r.gHome.heroBack === 0 && r.gHome.guestBack === 0, '7.6 вы у родителей к приезду — гости не состоялись, деньги вернулись обоим', r.gHome);
+        check(r.payOpt && r.payOpt.disabled && /Не хватает денег/.test(r.payOpt.why), '7.7 «Позвать и оплатить дорогу» серая с причиной', r.payOpt);
+        check(/другой стране/.test(r.farAbroad), '7.7 партнёр за границей — «в другой стране»', r.farAbroad);
+        check(/^Снова заговорить о быте — с /.test(r.retry), '7.7 повтор разговора — текст из data', r.retry);
+        check(!r.bad.length, '7. NaN нет', r.bad);
+      }
+      check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', seed: 3238 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __kid(10);
+        const fr = __person('Друг', 70, 10, 'm');
+        // п.3: просьба к другу не глушит конкурсы и ночёвки 67.
+        const z = childhood67(); z.offers = [];
+        friendAsk323(fr.id);
+        out.contest = !!offerChildEvent67('contest', 'player');
+        out.asks = childhood67().offers.filter(q => q.ask323).length;
+        // п.4: секция, в которую уже ходите, — без просьбы.
+        const type = Object.entries(clubsCatalog19).find(([id, cfg]) => !cfg.language53 && clubAge23(id) && (cfg.minAge ?? 18) <= 10)?.[0];
+        joinClub19(type); if ($('#modal').open) closeModal();
+        const sec = __cap(() => sectionGroup67(6, 12));
+        out.secOpt = (sec?.o || []).find(o => o.label === clubsCatalog19[type].name) || null;
+        // п.5: после отказа в лагерь решение родителей 307 ждёт.
+        st323().camp = s.clock.ticks + 6;
+        let called = 0; const H0 = B323.heroDecide307; B323.heroDecide307 = () => { called++; };
+        heroDecide307(st307(), s.clock.ticks); B323.heroDecide307 = H0;
+        out.decide = called;
+        st323().camp = 0;
+        // п.7: в подсказках — роль родителя.
+        out.fm = ((__cap(() => friendMenu323())?.o) || []).map(o => o.hint);
+        out.cm = ((__cap(() => campMenu323())?.o) || []).map(o => o.hint);
+        return out;
+      });
+      if (r.error) check(false, '7. сценарий находок (ребёнок)', r.error);
+      else {
+        check(r.contest && r.asks >= 1, '7.3 просьба к другу не сдвигает паузу конкурсов 67', r);
+        check(r.secOpt && !/согласится/.test(r.secOpt.hint), '7.4 секция, в которую уже ходите, — без просьбы к родителю', r.secOpt);
+        check(r.decide === 0, '7.5 после отказа в лагерь родители в тот же сезон сами не отправляют', r.decide);
+        check(r.fm.concat(r.cm).some(h => /^(Мама|Папа) отпустит|(мама|папа) согласится/.test(h)) && !r.fm.concat(r.cm).some(h => /^[А-ЯЁ][а-яё]+ [А-ЯЁ][а-яё]+ (отпустит|согласится)/.test(h)), '7.7 в подсказках — роль родителя, а не имя', [r.fm, r.cm]);
+      }
+      check(!errors.length, '7. ошибок страницы нет (ребёнок)', errors.slice(0, 3));
       await ctx.close();
     }
   } finally {
