@@ -34,7 +34,7 @@ const B27588={};
 for(const k of ['currentPartner','autonomousMonth','personDetail','meetingWhy53','planMeeting53','finishTask',
  'acceptSideRelationship63','proposeSideRelationship63','log','secrets85','discoveries85','openMonth85','cheatMonth85',
  'pactMenu85','kinLabel2757','heirs58','forcedRows27582','wedOpen27580','facts309','transformLife274','monthlyBudget',
- 'monthlyFinance','lines27514'])
+ 'monthlyFinance','lines27514','together27581','breakup','meetingsMenu53','married27580','partner309'])
  B27588[k]=typeof window[k]==='function'?window[k]:null;
 const C88=cfg27588,T88=T27588;
 function t88(){return s?.clock?.ticks??0;}
@@ -119,6 +119,7 @@ function lawWhy88(){
  if(s.gender==='f')return T88.poly.law.female;
  const L=poly27588();
  if(L.need==='no')return tx88(T88.poly.law.no,{W:where88()});
+ if(wives88().some(w=>w.gender!=='f'))return T88.poly.law.spouse;
  if(L.who==='muslim'&&!muslim88())return tx88(T88.poly.law.muslim,{W:where88()});
  return '';
 }
@@ -179,15 +180,17 @@ function bump88(kind,id){const st=st88();(st.n??={})[kind+':'+id]=att88(kind,id)
 
 // ---------- currentPartner: старшая по номеру жена ----------
 let cp88=null;
+// Жена в браке и не ушедшая: после развода с первой «главной» становится та, с кем брак продолжается.
+function liveWife88(p){return !!(p&&p.alive&&p.role==='Партнер'&&p.married&&p.wife27588&&p.wife27588.end==null);}
 if(B27588.currentPartner)currentPartner=function(...a){
  if(cp88&&cp88.alive!==false&&cp88.role==='Партнер')return cp88;
  const b=B27588.currentPartner.apply(this,a);
- if(!b||!b.wife27588||fin88(b.wife27588.n)<=1)return b;
- let best=b;
- for(const p of s.people||[])if(p&&p.alive&&p.role==='Партнер'&&p.wife27588&&fin88(p.wife27588.n||1)<fin88(best.wife27588.n||1))best=p;
- return best;
+ if(!b||!b.wife27588)return b;
+ let best=liveWife88(b)?b:null;
+ for(const p of s.people||[])if(liveWife88(p)&&(!best||fin88(p.wife27588.n||1)<fin88(best.wife27588.n||1)))best=p;
+ return best||b;
 };
-function main88(){cp88=null;try{return currentPartner();}catch(e){return null;}}
+function main88(){const prev=cp88;cp88=null;try{return currentPartner();}catch(e){return null;}finally{cp88=prev;}}
 // Жена, которая сейчас не «главная»: с ней встречи и близость — как с партнёром.
 function coWife88(p){
  if(!p||p.role!=='Партнер'||!p.married||!p.wife27588||p.alive===false)return false;
@@ -197,11 +200,31 @@ function coWife88(p){
 function asPartner88(p,fn){const prev=cp88;cp88=p;try{return fn();}finally{cp88=prev;}}
 if(B27588.meetingWhy53)meetingWhy53=function(p,...a){return coWife88(p)?asPartner88(p,()=>B27588.meetingWhy53.call(this,p,...a)):B27588.meetingWhy53.call(this,p,...a);};
 if(B27588.planMeeting53)planMeeting53=function(id,...a){const p=person88(id);return coWife88(p)?asPartner88(p,()=>B27588.planMeeting53.call(this,id,...a)):B27588.planMeeting53.call(this,id,...a);};
+// Окно, в котором кнопки сработают позже: и окно, и нажатия видят жену партнёром.
+function asPartnerWin88(p,fn){
+ return withShow88(()=>true,(t,text,opts)=>({text,opts:opts.map(o=>o&&typeof o.fn==='function'?{...o,fn:(...x)=>asPartner88(p,()=>o.fn(...x))}:o)}),()=>asPartner88(p,fn));
+}
+if(B27588.breakup)breakup=function(id,...a){const p=person88(id);return coWife88(p)?asPartnerWin88(p,()=>B27588.breakup.call(this,id,...a)):B27588.breakup.call(this,id,...a);};
+if(B27588.meetingsMenu53)meetingsMenu53=function(id,...a){const p=person88(id);return coWife88(p)?asPartnerWin88(p,()=>B27588.meetingsMenu53.call(this,id,...a)):B27588.meetingsMenu53.call(this,id,...a);};
 if(B27588.finishTask)finishTask=function(t,...a){
  const p=t&&t.kind==='meeting53'?person88(t.person53):null;
  return coWife88(p)?asPartner88(p,()=>B27588.finishTask.call(this,t,...a)):B27588.finishTask.call(this,t,...a);
 };
 
+// «Разговор · Имя» со второй женой: «Предложить жить вместе» и «Обсудить раздельное жилье» решают быт с первой
+// (requestHousehold54 — по currentPartner): серые с причиной. Постоянная обёртка show по заголовку (как 273.10).
+{
+ const showBase88=show;
+ show=function(title,text,opts,...rest){
+  try{
+   if(s&&!s.dead&&Array.isArray(opts)&&typeof title==='string'&&title.startsWith('Разговор · ')&&!cp88){
+    const nm=title.slice('Разговор · '.length),p=(s.people||[]).find(x=>x&&x.name===nm&&coWife88(x));
+    if(p)opts=opts.map(o=>o&&['Предложить жить вместе','Обсудить раздельное жилье'].includes(String(o.label||'').trim())?{...o,disabled:true,why:T88.poly.cohabitWhy,hint:T88.poly.cohabitWhy}:o);
+   }
+  }catch(e){console.error(e);}
+  return showBase88.call(this,title,text,opts,...rest);
+ };
+}
 // ---------- Окно «Второй брак · Имя» ----------
 function polyMenu27588(id){
  const p=person88(id);if(!p||!cand88(p))return;
@@ -270,8 +293,9 @@ function askConsent88(w,p){
 function court88(p){
  const fee=courtFee88();
  if(!(fin88(s.cash)>=fee))return false;
- if(typeof spend231==='function'){if(!spend231(fee,'Суд'))return false;}else s.cash-=fee;
+ // Шанс — тот, что на кнопке: до списания пошлины.
  const t=t88(),y=courtOdds88(),n=att88('court',p.id),r=h88('court|'+p.id+'|'+n);
+ if(typeof spend231==='function'){if(!spend231(fee,'Суд'))return false;}else s.cash-=fee;
  bump88('court',p.id);
  const st=st88();
  if(r<y){st.court={ok:1,t,until:t+C88.poly.court.valid,pid:p.id};rec88(T88.poly.recCourtYes,{N:p,M:until88(st.court.until)},'Семья');}
@@ -313,7 +337,12 @@ function marry88(p,Q){
   n=Math.max(n,fin88(w.wife27588.n));
  }
  p.role='Партнер';p.married=true;p.partnerSince=s.year;p.cohabit=false;
- delete p.rejected;
+ delete p.rejected;p.divorced=false;delete p.pair27579;
+ // Ваш ребёнок от неё: дело 275.81 о детях и алименты закрываются — теперь это ваша семья (содержание — ниже).
+ try{
+  const c=s.div27581?.c?.[p.id];if(c&&c.st!=='over'){c.st='over';c.over27588=t;}
+  for(const k of s.people||[])if(k?.side27585?.mom===p.id&&k.side27585.own)delete k.side27585.own;
+ }catch(e){console.error(e);}
  p.wife27588={n:n+1,t,cc:s.country,need:L.need,who:L.who};
  // Строка — последней: все «.find(роль Партнер)» видят первую жену.
  const i=s.people.indexOf(p);if(i>=0&&i<s.people.length-1){s.people.splice(i,1);s.people.push(p);}
@@ -404,6 +433,12 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  return out;
 };
 
+// Жена в браке — «вместе»: алиментов 275.81 ей и от неё нет (её содержание — строка выше).
+if(B27588.together27581)together27581=function(id,...a){
+ if(B27588.together27581.call(this,id,...a))return true;
+ try{return wives88().some(w=>w.id===id);}catch(e){return false;}
+};
+
 // ---------- Наследство: доля супруга — поровну между жёнами ----------
 let noSplit88=false;
 function spouseSplit88(rows,key){
@@ -422,6 +457,29 @@ if(B27588.forcedRows27582)forcedRows27582=function(...a){
  noSplit88=true;let rows;
  try{rows=B27588.forcedRows27582.apply(this,a);}finally{noSplit88=false;}
  try{return spouseSplit88(rows,'req');}catch(e){console.error(e);return rows;}
+};
+// Своя свадьба второй жены не затирает незавершённую свадьбу первой: ждёт в s.poly27588.wq и начинается, когда та
+// закончится (проведена, отказались, срок вышел).
+function wedBusy88(pid){const W=s?.wed27580;return !!(W&&W.pid!==pid&&(W.st==='paid'||W.st==='open'&&t88()<W.until));}
+if(B27588.married27580)married27580=function(P,...a){
+ if(P&&wedBusy88(P.id)){const q=(st88().wq??=[]);if(!q.includes(P.id))q.push(P.id);return;}
+ return B27588.married27580.call(this,P,...a);
+};
+function wedQueue88(){
+ const q=rd88().wq;if(!Array.isArray(q)||!q.length)return;
+ const next=q.find(id=>liveWife88(person88(id)));
+ if(!next){delete st88().wq;return;}
+ if(wedBusy88(next))return;
+ st88().wq=q.filter(id=>id!==next);
+ try{married27580(person88(next));}catch(e){console.error(e);}
+}
+// Финал 309: партнёр «до конца» — старшая живая жена в браке.
+if(B27588.partner309)partner309=function(list,...a){
+ try{
+  const W=(list||[]).filter(p=>p&&p.wife27588&&p.wife27588.end==null&&p.married&&p.alive!==false&&p.role==='Партнер');
+  if(W.length)return W.sort((x,y)=>fin88(x.wife27588.n)-fin88(y.wife27588.n))[0];
+ }catch(e){}
+ return B27588.partner309.call(this,list,...a);
 };
 // Своя свадьба 275.80 — и для жены, которая не «главная».
 if(B27588.wedOpen27580)wedOpen27580=function(...a){
@@ -543,7 +601,7 @@ function metaEnd88(P,quiet){
  if(!quiet&&K)rec88(T88.open.metaEnd,{N:P,K},'Отношения');
 }
 function metaWord88(K){
- const P=person88(K?.meta27588?.of);if(!P||K.meta27588.end!=null)return '';
+ const P=person88(K?.meta27588?.of);if(!P||K.meta27588.end!=null||P.alive===false||P.role!=='Партнер')return '';
  const O=T88.open.metaOf;
  return T88.open.metaLabel[K.gender==='f'?'f':'m']+' '+(P.married?(P.gender==='f'?O.wife:O.husband):(P.gender==='f'?O.pf:O.pm));
 }
@@ -716,9 +774,15 @@ function wivesMonth88(){
 function month88(){
  if(!s||s.dead)return;
  if(s.people?.some(p=>p?.wife27588))wivesMonth88();
+ wedQueue88();
+ // Отношения партнёра кончаются вместе с вашей парой.
+ for(const p of s.people||[]){const m=p?.meta27588;if(m&&m.end==null&&m.id){const K=person88(m.id),P=p;if(P.alive===false||P.role!=='Партнер'||!K||K.alive===false)metaEnd88(P,true);}}
  if(s.age<18)return;
  const P=main88();
- if(P&&P.alive!==false&&P.role==='Партнер')famMonth88(P);
+ if(P&&P.alive!==false&&P.role==='Партнер'){
+  famMonth88(P);
+  if(open88(P)){const st=st88();(st.om??={})[P.id]=fin88(st.om[P.id])+1;}
+ }
 }
 if(B27588.autonomousMonth)autonomousMonth=function(...a){
  const out=B27588.autonomousMonth.apply(this,a);
@@ -759,9 +823,8 @@ if(B27588.facts309)facts309=function(L,...rest){
    const W=(H.people||[]).filter(p=>p?.wife27588).sort((a,b)=>fin88(a.wife27588.n)-fin88(b.wife27588.n));
    const both=W.filter((w,i)=>W.some((v,j)=>j!==i&&Math.max(fin88(w.wife27588.t),fin88(v.wife27588.t))<Math.min(w.wife27588.end??Infinity,v.wife27588.end??Infinity)));
    if(both.length>=2)out.push(mk('poly27588',tx88(T88.poly.fact,{A:names88(both)}),1.6));
-   const end=fin88(H.clock?.ticks);
-   const O=(H.people||[]).filter(p=>p?.pact27585?.k==='open'&&Number.isFinite(p.pact27585.t));
-   const m=O.reduce((n,p)=>Math.max(n,end-p.pact27585.t),0);
+   // Месяцы открытых отношений — накоплены в месяце (пока пара жива и договорённость открыта), по каждому партнёру.
+   const m=Object.values(H.poly27588?.om||{}).reduce((n,v)=>Math.max(n,fin88(v)),0);
    if(m>=12){const y=Math.round(m/12);out.push(mk('open27588',tx88(T88.poly.factOpen,{X:typeof years==='function'?years(y):y+' лет'}),1+Math.min(1,y/10)));}
    out.sort((a,b)=>b.score-a.score||String(a.k).localeCompare(String(b.k)));
   }

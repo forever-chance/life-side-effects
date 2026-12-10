@@ -315,13 +315,14 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         __close();
         // согласие есть — дальше суд
         s.poly27588.cons[W.id] = { ans: 'yes', t: s.clock.ticks, until: s.clock.ticks + 24, for: K.id };
-        s.cash = c().cost * 5;
+        // денег — полгода содержания и половина пошлины: после пошлины шанс был бы ниже (на кнопке — до неё)
+        s.cash = Math.round(c().cost / 12 * cfg27588.poly.maint) * cfg27588.poly.court.cash + Math.round(c().cost * cfg27588.poly.court.fee / 2);
         polyMenu27588(K.id);
         out.court2 = __btn(/^Подать в суд · /);
         out.ask2 = __btn(/^Сделать предложение · /);
         const cash0 = s.cash, pcr = meta27588.court(), rcr = h2752('27588|court|' + K.id + '|0');
         const r2 = __rand(); __click(/^Подать в суд · /); out.rand2 = r2();
-        out.court = { pcr, rcr, ok: s.poly27588.court?.ok, paid: Math.round(cash0 - s.cash) };
+        out.court = { pcr, rcr, ok: s.poly27588.court?.ok, paid: Math.round(cash0 - s.cash), after: meta27588.court(), btn: out.court2 };
         out.fee = Math.round(c().cost * cfg27588.poly.court.fee);
         __close();
         out.bad = __bad();
@@ -336,6 +337,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         check(r.cons.ans === (r.cons.rc < r.cons.pc ? 'yes' : 'no'), '6. согласие: исход = бросок', r.cons);
         check(r.court2 && !r.court2.d && r.ask2 && r.ask2.d, '6. согласие есть — суд доступен, предложение ждёт суда', { c: r.court2, a: r.ask2 });
         check(!!r.court.ok === (r.court.rcr < r.court.pcr) && r.court.paid === r.fee, '6. суд: пошлина списана, исход = бросок', { c: r.court, f: r.fee });
+        check(r.court.after < r.court.pcr && r.court2.t.includes('суд разрешит — ' + Math.round(r.court.pcr * 100) + '%'), '6. шанс суда — до пошлины: на кнопке то, что бросают', r.court);
         check(r.rand1 === 0 && r.rand2 === 0, '8. согласие и суд не тратят случайных чисел игры', { a: r.rand1, b: r.rand2 });
         check(r.bad.length === 0, '8. NaN нет (6)', r.bad);
       }
@@ -367,6 +369,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         { const lg0 = s.log[0]; for (let i = 0; i < 4; i++) mon(); for (const e of s.log) { if (e === lg0) break; titles.push(e.title); } }
         out.know = !!P.know27585; out.strainJ = Math.round((P.inner.strain - st0) * 10) / 10; out.titles = titles;
         out.link = !!sideRelationship63(L.id);
+        out.om = s.poly27588?.om?.[P.id] || 0;
         // Независимый — почти без ревности
         if (window.meta27588) {
           out.revJ = meta27588.review(P);
@@ -412,6 +415,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         const t2 = [];
         __room(); const lg0 = s.log[0]; mon(); for (const e of s.log) { if (e === lg0) break; t2.push(e.title + ' | ' + e.text); }
         out.heroJ = t2;
+        { const r0 = P.role; P.role = 'Бывший партнер'; out.metaGone = kinLabel2757(K); P.role = r0; }
         meta27588.end(P);
         out.metaEnd = { of: meta27588.of(P), role: K?.role };
         render(); const A = SNAP(); render(); out.render = SNAP() === A;
@@ -438,6 +442,8 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
           check(!/^Пересмотреть договорённость/.test(r.stale || ''), '7. устаревшее окно пересмотра не приходит', r.stale);
           check(r.l2 && r.close.pact === 'mono' && !r.close.link && r.close.rec.some(t => /^Отношения вне пары закончились · /.test(t)), '7. «Вернуться к верности» заканчивает отношения вне пары', r.close);
           check(r.meta && r.meta.role === 'Партнёр близкого' && /^Партнёр(ша)? вашей партнёрши$/.test(r.meta.label) && /^Открыто · /.test(r.meta.rec) && r.meta.of && r.metaBtn, '7. свои отношения партнёра: человек с подписью, кнопка в карточке партнёра', { m: r.meta, b: r.metaBtn });
+          check(r.om >= 4, '7. месяцы открытых отношений копятся в месяце (финал 309)', r.om);
+          check(!/вашей партнёрши/.test(r.metaGone || ''), '7. пара кончилась — подпись «партнёр вашей партнёрши» снимается', r.metaGone);
           check(r.heroJ.some(t => /^Ревность · .*проводит вечер не дома/.test(t)), '7. ваша ревность (Ревнивый) — запись', r.heroJ);
           check(!r.metaEnd.of && r.metaEnd.role === 'Знакомый', '7. отношения партнёра закончились', r.metaEnd);
           check(r.render, '8. отрисовка не пишет (7)');
@@ -445,6 +451,76 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         check(r.bad.length === 0, '8. NaN нет (7)', r.bad);
       }
       check(errors.length === 0, 'ошибок страницы нет (7)', errors.slice(0, 5));
+      await pg.context().close();
+    }
+
+    // ---------- 9. По проверке: стыки второго брака ----------
+    if (!BASE) {
+      const { pg, errors } = await page(browser, { country: 'eg', seed: 275884 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 40 });
+        s.orientation = 'hetero';
+        for (const q of s.people) if (q.role === 'Партнер') q.alive = false;
+        const W = mk('Партнер', 70, { trust: 85, aff: 80, strain: 0, g: 'f', age: 38 }); W.married = true; W.partnerSince = s.year - 6; W.cohabit = true;
+        const K = mk('Друг', 75, { trust: 85, aff: 95, strain: 0, g: 'f', age: 30 }); K.inner.desire = 95;
+        // ваш ребёнок от неё, дело 275.81: живёт у мамы, алименты
+        const kid = mk('Ребенок', 40, { age: 4, g: 'm' }); kid.birth49 = { method: 'birth', parents: ['player', K.id] }; kid.bio27 = { parents: ['player', K.id] }; kid.side27585 = { mom: K.id, t: s.clock.ticks - 40, own: 1 };
+        s.div27581 = { c: { [K.id]: { t: s.clock.ticks - 40, st: 'done', kids: [kid.id], n: 0, w: K.id, how: 'deal', done: s.clock.ticks - 40, side27585: 1, cc: s.country } } };
+        ensureRelations();
+        const lines = () => (lines27514().out || []).filter(x => /^(alim27581|poly27588)/.test(x.id)).map(x => x.id.replace(/:.*/, ''));
+        out.l0 = lines();
+        // свадьба первой жены оплачена, ещё не прошла
+        s.wed27580 = { pid: W.id, t: s.clock.ticks, until: s.clock.ticks + 12, st: 'paid', fmt: 'sign', guests: [], amt: 1, paid: s.clock.ticks, at: s.clock.ticks + 1 };
+        const R = Math.random; Math.random = () => 0.99; try { marry27588(K, ''); } finally { Math.random = R; }
+        __close();
+        if (W.role !== 'Партнер') { W.role = 'Партнер'; W.married = true; W.divorced = false; W.cohabit = true; delete W.wife27588.end; }
+        K.cohabit = false;
+        out.case = s.div27581.c[K.id].st; out.own = !!kid.side27585.own; out.l1 = lines();
+        out.wed1 = { pid: s.wed27580.pid === W.id, st: s.wed27580.st, q: (s.poly27588.wq || []).includes(K.id) };
+        mon();
+        out.wed2 = { pid: s.wed27580.pid === K.id, st: s.wed27580.st };
+        // финал: партнёр до конца — первая жена
+        { const H = JSON.parse(JSON.stringify(s)); out.p309 = partner309(H.people.filter(p => p?.role === 'Партнер'))?.id === W.id; }
+        // «Разговор · вторая жена»: совместный быт — серый
+        __close(); talk(K.id); __click(/^Обсудить планы и границы сейчас/);
+        out.talk = { title: win().title, b: __btn(/^Предложить жить вместе/) };
+        __close();
+        // встречи вдвоём: окно видит её партнёром
+        __close(); meetingsMenu53(K.id); out.meetTitle = win().title; __close();
+        // мужчина в браке с мужчиной — закон
+        const g0 = W.gender; W.gender = 'm'; out.male = meta27588.law(); W.gender = g0;
+        // «Расстаться» со второй женой — окно 275.79 и конец пары
+        breakup(K.id); out.bw = win();
+        __click(/^Расстаться$/); __close();
+        out.br = { role: K.role, married: K.married, divorced: K.divorced, pair: !!K.pair27579 };
+        mon();
+        out.br2 = { end: K.wife27588?.end != null, cp: currentPartner()?.id === W.id, wives: meta27588.wives().length };
+        // развод с первой при живой второй — «главной» становится та, с кем брак
+        const J = mk('Друг', 75, { trust: 85, aff: 95, strain: 0, g: 'f', age: 31 });
+        Math.random = () => 0.99; try { marry27588(J, ''); } finally { Math.random = R; }
+        __close();
+        if (W.role !== 'Партнер') { W.role = 'Партнер'; W.married = true; W.divorced = false; W.cohabit = true; delete W.wife27588.end; }
+        W.married = false; W.divorced = true;
+        out.div = currentPartner()?.id === J.id;
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, 'сценарий 9 без ошибок', r.error);
+      else {
+        note('9. ' + JSON.stringify(r));
+        check(r.l0.includes('alim27581') && r.case === 'over' && !r.own && !r.l1.includes('alim27581') && r.l1.includes('poly27588'), '9. брак с мамой вашего ребёнка: дело 275.81 закрыто, алиментов нет — только содержание', r);
+        check(r.wed1.pid && r.wed1.st === 'paid' && r.wed1.q, '9. оплаченная свадьба первой жены не затирается — свадьба второй ждёт', r.wed1);
+        check(r.wed2.pid && r.wed2.st === 'open', '9. первая свадьба прошла — открылась свадьба второй жены', r.wed2);
+        check(r.p309, '9. финал 309: «партнёр до конца» — первая жена');
+        check(r.talk.b && r.talk.b.d && /первой женой/.test(r.talk.b.t), '9. «Разговор · вторая жена»: «Предложить жить вместе» серая с причиной', r.talk);
+        check(/^Встречи · /.test(r.meetTitle || ''), '9. встречи со второй женой открываются', r.meetTitle);
+        check(/женаты на женщине/.test(r.male), '9. брак с мужчиной — второй брак по закону о жёнах невозможен', r.male);
+        check(r.br.role === 'Бывший партнер' && !r.br.married && r.br.divorced && r.br.pair && r.br2.end && r.br2.cp && r.br2.wives === 1, '9. «Расстаться» со второй женой — расставание 275.79, брак расторгнут', { a: r.br, b: r.br2, w: r.bw && r.bw.title });
+        check(r.div, '9. развод с первой — «главная» та, с кем брак продолжается');
+        check(r.bad.length === 0, '8. NaN нет (9)', r.bad);
+      }
+      check(errors.length === 0, 'ошибок страницы нет (9)', errors.slice(0, 5));
       await pg.context().close();
     }
   } finally {
