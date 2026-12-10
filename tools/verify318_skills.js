@@ -344,6 +344,144 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     await ctx.close();
   }
 
+  // ---------- 12. По проверке ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { seed: 3186 });
+    await born(pg, 'de', '18', 3186);
+    // 12.1 обучение у работодателя (careerTraining18) — навыку профессии, а не направлению целиком
+    const a1 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      __job('developer'); __month(2); s.skill = 34; sync318(null);
+      const t = { kind: 'careerTraining18', field: 'computing' };
+      const h = taskHints318(t), x = path16(), o0 = JSON.parse(JSON.stringify(view318()));
+      x.experience.skills.computing += 8; // как career18.js при окончании обучения
+      sync318(h);
+      const o = view318();
+      return { h, swe: own318(o, 'swe') - own318(o0, 'swe'), add: addOf318(o, 'computing') - addOf318(o0, 'computing'), gate: profLevel318('developer') - (34 + parts318(o0, 'swe', 'computing').eff) };
+    });
+    check(!a1.none && a1.h?.f?.computing?.[0]?.spec === 'swe' && Math.abs(a1.swe - 8) < .01 && Math.abs(a1.add) < 1e-9 && Math.abs(a1.gate - 8) < .01, '12.1 обучение у работодателя (careerTraining18): +8 — навыку «Программная инженерия», не направлению', a1);
+    // 12.2 работа держит подготовку своего навыка и профилей своей должности
+    const a2 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      const st = s.path16.skills318, e = st.k.swe; e.p = 10; e.pp = 10; e.tp = s.clock.ticks - 60; sync318(null);
+      __month(30); s.skill = 34; sync318(null);
+      const e2 = s.path16.skills318.k.swe, R = refreshQuote318('swe', 'computing');
+      return { p: e2.p, tp: e2.tp, ticks: s.clock.ticks, why: R.why, lost: R.lost };
+    });
+    check(!a2.none && Math.abs(a2.p - 10) < 1e-6 && a2.tp >= a2.ticks - 1 && a2.why === 'Навык не ослаб — обновлять нечего', '12.2 работа по навыку держит и подготовку: не стареет, курс-обновление не предлагают', a2);
+    // 12.3 копия профиля — профиль целиком: «max(копия, профиль) + x» даёт ровно +x
+    const a3 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      const x = path16(); s.job = null; specialtyState46(); sync318(null);
+      const p0 = profileScore46('finearts'); const st = specialtyState46().skills;
+      st.finearts = Math.min(100, Math.max(st.finearts || 0, profileScore46('finearts')) + 10); // как прежняя профильная практика
+      const seen = profileScore46('finearts'); sync318(null);
+      const after = profileScore46('finearts'), copy = specialtyState46().skills.finearts, own = own318(view318(), 'finearts');
+      return { p0, seen, after, copy, own };
+    });
+    check(!a3.none && Math.abs(a3.seen - a3.p0 - 10) < .01 && Math.abs(a3.after - a3.p0 - 10) < .01 && Math.abs(a3.copy - a3.after) < .01 && Math.abs(a3.own - 3.5) < .01, '12.3 прежняя профильная практика (+10 профиля): профиль ровно +10, свой навык +3,5, копия = профиль', a3);
+    // 12.4 учёба по профилю: прибавка месяца окончания — подготовке, профиль — только от профилей
+    const a4 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      const x = path16(), p = programs16.find(q => q.track45 === 'literature' && q.level === 'bachelor');
+      if (!p) return { noProg: true };
+      const a = { id: 'app-318-lit', program: p.id, status: 'enrolled' }; x.applications.push(a);
+      x.study = { id: 'study-318-lit', program: p.id, application: a.id, progress: 0, status: 'active', grades: 70, payer: 'loan' };
+      const H = monthHints318().hints;
+      x.study = null; // месяц окончания: учёбы уже нет, а прибавка профиля пришла в этом месяце
+      const o0 = JSON.parse(JSON.stringify(view318()));
+      specialtyState46().skills.literature = (specialtyState46().skills.literature || 0) + 12;
+      sync318(H);
+      const e = view318().k.philology || {}, e0 = o0.k.philology || { p: 0, a: 0 };
+      x.applications = x.applications.filter(q => q.id !== a.id);
+      // перенос в профиль — только от профилей: UX-дизайнер с навыком «Графический дизайн» 24 — «Изобразительное искусство» по-прежнему 0
+      const o = view318(), saved = JSON.stringify(s.path16.skills318.k.graphic || null);
+      const fine0 = trackScoreIn318(view318(), 'finearts'), cine0 = trackScoreIn318(view318(), 'cinema');
+      s.path16.skills318.k.graphic = { p: 0, a: 24, pp: 0, pa: 24, t: s.clock.ticks, tp: s.clock.ticks }; memo318 = null;
+      const fine = trackScoreIn318(view318(), 'finearts'), cine = trackScoreIn318(view318(), 'cinema');
+      if (saved === 'null') delete s.path16.skills318.k.graphic; else s.path16.skills318.k.graphic = JSON.parse(saved); memo318 = null;
+      return { tr: H.tr.literature, dp: e.p - e0.p, da: (e.a || 0) - (e0.a || 0), fine: fine - fine0, cine: cine - cine0 };
+    });
+    check(!a4.none && !a4.noProg && a4.tr === 'p' && Math.abs(a4.dp - 4.2) < .01 && Math.abs(a4.da) < 1e-9, '12.4 месяц окончания профильной учёбы: прибавка профиля (+12) — подготовке (+4,2), не прикладному', a4);
+    check(!a4.none && a4.fine === 0 && a4.cine === 0, '12.5 профиль творческого направления берёт перенос только от профилей: «Графический дизайн» 24 не даёт профиль «Изобразительное искусство» и «Кино»', a4);
+    // 12.6 практика: допуск +8 как прежняя практика направления; у навыка с профилем — профиль +9
+    const a6 = await ev(pg, () => {
+      if (typeof view318 !== 'function') return { none: true };
+      s.skill = 34; sync318(null);
+      const o0 = JSON.parse(JSON.stringify(view318()));
+      const g0 = levelIn318(o0, 'philology', 'media'), pr0 = trackScoreIn318(o0, 'literature');
+      const o = JSON.parse(JSON.stringify(o0)); practiceApply318(o, 'philology', 'media');
+      const g1 = levelIn318(o, 'philology', 'media'), pr1 = trackScoreIn318(o, 'literature');
+      const q = practiceQuote318('philology', 'media');
+      const n0 = levelIn318(o0, 'accounting', 'business'), o2 = JSON.parse(JSON.stringify(o0)); practiceApply318(o2, 'accounting', 'business');
+      // практика студента (pathSkill) на профильной программе — так же
+      const x = path16(), p = programs16.find(q => q.track45 === 'literature' && q.level === 'bachelor'), a = { id: 'app-318-lit2', program: p.id, status: 'enrolled' }; x.applications.push(a);
+      x.study = { id: 'study-318-lit2', program: p.id, application: a.id, progress: 0, status: 'active', grades: 70, payer: 'loan' };
+      const h = taskHints318({ kind: 'pathSkill', field: 'media' });
+      x.experience.skills.media = (x.experience.skills.media || s.skill) + 8; sync318(h);
+      const g2 = level318('philology', 'media'), pr2 = profileScore46('literature');
+      x.study = null; x.applications = x.applications.filter(q => q.id !== a.id);
+      return { dg: g1 - g0, dpr: pr1 - pr0, after: q.after - g0, hint: q.gain, dn: levelIn318(o2, 'accounting', 'business') - n0, hk: h?.f?.media?.[0]?.kind, dg2: g2 - g0, dpr2: pr2 - pr0, num: num318(3.5) };
+    });
+    check(!a6.none && Math.abs(a6.dg - 8) < .01 && Math.abs(a6.dpr - 9) < .01 && Math.abs(a6.after - 8) < .01, '12.6 «Практика · Филология»: допуск +8 (как прежняя практика направления), профиль «Литературоведение» +9', a6);
+    check(!a6.none && Math.abs(a6.dn - 8) < .01, '12.6 «Практика · Бухгалтерия» (без профиля): допуск +8', a6);
+    check(!a6.none && a6.hk === 'practice' && Math.abs(a6.dg2 - 8) < .01 && Math.abs(a6.dpr2 - 9) < .01, '12.6 практика студента на литературной программе (pathSkill): допуск +8, профиль +9 — не +22,9', a6);
+    check(!a6.none && a6.num === '3,5', '12.7 числа на экране — с запятой (3,5)', a6.num);
+    // 12.8 без права работать прибавку работы не ждём (учёба своё не теряет); «Куда можно»; s.dead
+    const a8 = await ev(pg, async () => {
+      if (typeof view318 !== 'function') return { none: true };
+      __job('developer');
+      const keep = window.workRightLost2756; window.workRightLost2756 = () => true;
+      const h = monthHints318().hints; window.workRightLost2756 = keep;
+      const t = fakeVac318(profession16('teacher')), w = fakeVac318(profession16('warehouse'));
+      jobDetails16('where318-teacher'); await new Promise(r => setTimeout(r, 5));
+      const back = document.querySelector('#modal h2')?.textContent || ''; if ($('#modal').open) closeModal();
+      const dead = s.dead, sk = s.path16.skills318; s.dead = true; delete s.path16.skills318; open318(); const opened = !!s.path16.skills318; s.dead = dead; s.path16.skills318 = sk; memo318 = null;
+      return { job: !!h.f.computing, subj: t.subject26, tr305: 'trainee305' in t || true, low: w.lang310 ?? null, lowCfg: typeof cdata310 === 'function' ? cdata310('de').low || null : null, back, opened };
+    });
+    check(!a8.none && !a8.job, '12.8 без права работать подсказка работы не забирает прибавку направления', a8);
+    check(!a8.none && !!a8.subj && (a8.lowCfg ? a8.low === a8.lowCfg[1] : a8.low === null), '12.8 «Куда можно»: у учителя — предмет, у мест «почти без языка» (310) — их уровень языка', a8);
+    check(!a8.none && a8.back === 'Куда можно с вашим опытом' && a8.opened === false, '12.8 «назад» у шагов «Куда можно» — в «Куда можно»; завершённая жизнь — без реестра', a8);
+    check(errors.length === 0, 'ошибок на странице нет (по проверке)', errors.slice(0, 3));
+    await ctx.close();
+  }
+
+  // ---------- 13. Открытие старого сохранения: допуск и шанс отклика не прыгают ----------
+  for (const [cc, kind] of [['ru', 'plain'], ['es', 'creative']]) {
+    const { pg, ctx, errors } = await page(browser, { seed: 3187 });
+    await born(pg, cc, '18', 3187);
+    const a = await ev(pg, (kind) => {
+      if (typeof view318 !== 'function') return { none: true };
+      const x = path16(); s.skill = 42;
+      x.experience.skills = { computing: 58, business: 47, trade: 39, care: 30 };
+      x.experience.jobs = { developer: 40, accountant: 12 };
+      if (kind === 'creative') { x.experience.skills.media = 48; x.experience.skills.arts = 45; specialtyState46().skills.literature = 55; specialtyState46().skills.finearts = 30; x.experience.jobs.copy = 24; }
+      delete x.skills318; memo318 = null;
+      const ps = professions16.filter(p => !(typeof aliasOf290 === 'function' && aliasOf290(p.id)));
+      // до 318: прежняя цепочка без подмены и прежний профиль
+      const keepP = profileScore46; profileScore46 = B318.profileScore46;
+      const before = {};
+      try { for (const p of ps) { const r = B318.jobEligibility16(fakeVac318(p)); before[p.id] = { why: r.why.length, pr: r.probability }; } } finally { profileScore46 = keepP; }
+      lifeOpened27569();
+      const diff = [], opened = [], closed = [];
+      for (const p of ps) { const r = jobEligibility16(fakeVac318(p)), b = before[p.id]; const d = r.probability - b.pr; if (Math.abs(d) > .02) diff.push(p.id + ':' + (d * 100).toFixed(1)); if (r.why.length < b.why) opened.push(p.id); if (r.why.length > b.why) closed.push(p.id); }
+      return { diff, opened, closed };
+    }, kind);
+    // Честно открывается: навык «Уход и здоровье» 30 застыл ниже общей подготовки 42 («Перекос подготовки по сферам») —
+    // теперь там общая подготовка: профессии направления «Уход и здоровье» получают +12 к навыку.
+    const careRe = /^(nurse|careworker|socialworker|pharmacyassistant|nanny54):/;
+    if (kind === 'plain') check(!a.none && a.diff.every(x => careRe.test(x)) && a.closed.length === 0 && a.opened.every(x => careRe.test(x + ':')), '13. открытие старого сохранения (навыки направлений, работа): шанс отклика сдвинулся больше чем на 2 п. п. только там, где прежний навык направления застыл ниже общей подготовки; допуск не закрылся', a);
+    else {
+      // Честно открывается: профиль «Литературоведение» 55 теперь — навык «Филология» (× 0,35 ≈ 19 сверх общей подготовки)
+      // и перенос 0,4 соседним специальностям медиа; остальные направления — как были.
+      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist):/.test(x));
+      check(ok, '13. старое сохранение с творческим профилем: сдвиг шанса — только у профессий медиа и профиля «Изобразительное искусство» (профиль теперь в навыке), допуск не закрывается', a);
+      console.log('     сдвиг у творческого героя:', JSON.stringify(a.diff), 'открылись:', JSON.stringify(a.opened));
+    }
+    check(errors.length === 0, 'ошибок на странице нет (13, ' + kind + ')', errors.slice(0, 3));
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('\n' + pass + ' ok, ' + fail + ' FAIL');
   process.exit(fail ? 1 : 0);

@@ -41,6 +41,8 @@ function T318(){return s?.clock?.ticks||0;}
 function fill318(t,o={}){return String(t||'').replace(/\{([A-Z])\}/g,(_,k)=>o[k]!==undefined?o[k]:'');}
 function r1_318(v){return Math.round(fin318(v)*1000)/1000;}
 function n318(v){return Math.floor(fin318(v)+1e-9);}
+// Число на экране — с запятой: 3,5, а не 3.5.
+function num318(v){v=fin318(v);return Math.abs(v-Math.round(v))<.05?String(Math.round(v)):v.toFixed(1).replace('.',',');}
 function G318(){return fin318(s?.skill);}
 function spec318(id){return sk318On?prof290Data.specs[id]||null:null;}
 function specName318(id){return id==='ped'?skills318T.ped:spec318(id)?.n||String(id||'');}
@@ -128,14 +130,16 @@ function jobNow318(){
  if(!p)return null;
  return {p,field:p.field,spec:profSpec318(p.id)};
 }
-// Реестр из прежних чисел (чисто: ничего не пишет). Опыт направления — сверх общей подготовки; профиль — своё.
+// Реестр из прежних чисел (чисто: ничего не пишет). Прежний навык направления сверх общей подготовки — «опыт направления»
+// fl[f].L: держит навык любой профессии направления не ниже прежнего (берётся наибольшее, не складывается — при
+// открытии старого сохранения допуск и шанс не меняются); профиль — свой навык профиля (× 0,35).
 function migrate318(){
  const x=s.path16,G=G318(),T=T318();
  const o={v:1,k:{},fl:{},m:{f:{},tr:{},ped:null},t0:T,rev:0};
  for(const f of oldFKeys318(x)){
   const L=oldF318(x,f);if(!Number.isFinite(L))continue;
   o.m.f[f]=L;
-  const g=Math.max(0,L-G);if(g>0)o.fl[f]={g,pk:g,t:T};
+  const g=Math.max(0,L-G);if(g>0)o.fl[f]={g:0,pk:0,L:g,Lk:g,t:T};
  }
  const tr=x.specialty46?.skills||{},st=studyNow318(x);
  for(const [track,V] of Object.entries(tr)){
@@ -170,21 +174,25 @@ function pending318(o){
  if(Number.isFinite(ped)){const d=ped-fin318(o.m.ped);if(Math.abs(d)>1e-9)out.push({src:'ped',key:'ped',d,L:ped});}
  return out;
 }
-function gain318(o,id,kind,d){
+// Прибавка своему навыку. absorb — работа и учёба: прибавка ложится поверх того, что навык уже даёт (перенос соседних,
+// опыт направления), иначе первые месяцы новой работы в знакомом направлении были бы незаметны.
+function gain318(o,id,kind,d,pf,absorb){
  if(!(d>0))return;
  const e=ent318(o,id),T=T318();
+ if(absorb){const P=parts318(o,id,pf),base=Math.max(own318(o,id),P.eff-P.add),lift=base-own318(o,id);if(lift>1e-9){if(kind==='p')e.p=r1_318(e.p+lift);else e.a=r1_318(e.a+lift);}}
  const room=Math.max(0,100-fin318(e.p)-fin318(e.a));d=Math.min(d,room);
  if(kind==='p'){e.p=r1_318(e.p+d);e.pp=Math.max(fin318(e.pp),e.p);e.tp=T;}
  else{e.a=r1_318(e.a+d);e.pa=Math.max(fin318(e.pa),e.a);e.t=T;}
 }
+// Прибавка направлению в целом (прежний код без подсказки): складывается со своим навыком и поднимает и прежний опыт.
 function flGain318(o,f,d){
  if(!f)return;
- const q=o.fl[f]??={g:0,pk:0,t:T318()};
- if(d>0){q.g=r1_318(Math.min(100,q.g+d));q.pk=Math.max(fin318(q.pk),q.g);q.t=T318();}
- else q.g=r1_318(Math.max(0,q.g+d));
+ const q=o.fl[f]??={g:0,pk:0,L:0,Lk:0,t:T318()};
+ if(d>0){q.g=r1_318(Math.min(100,fin318(q.g)+d));q.pk=Math.max(fin318(q.pk),q.g);if(q.L>0){q.L=r1_318(Math.min(100,q.L+d));q.Lk=Math.max(fin318(q.Lk),q.L);}q.t=T318();}
+ else{const a=Math.min(fin318(q.g),-d);q.g=r1_318(fin318(q.g)-a);if(q.L>0)q.L=r1_318(Math.max(0,q.L+d));}
 }
-// hints: {f:{[направление]:[{spec, kind, max?, drop?}]}, tr:{[профиль]:kind}} — куда отнести прибавку; остальное —
-// опыт направления (прежнее «навык сферы» — на всё направление, как раньше).
+// hints: {f:{[направление]:[{spec, kind 'a'|'p'|'practice', max?, drop?, pf?}]}, tr:{[профиль]:'p'|'a'|'drop'}} — куда
+// отнести прибавку; без подсказки — направлению в целом (прежнее «навык сферы»).
 function apply318(o,dl,hints){
  if(dl.src==='f'){
   const f=dl.key;
@@ -198,18 +206,21 @@ function apply318(o,dl,hints){
    if(!(d>1e-12))break;
    const take=Number.isFinite(h.max)?Math.min(d,h.max):d;
    if(h.drop){d-=take;continue;}
-   if(h.spec)gain318(o,h.spec,h.kind||'a',take);else flGain318(o,f,take);
+   if(h.kind==='practice'&&h.spec)practiceApply318(o,h.spec,h.pf||f,take);
+   else if(h.spec)gain318(o,h.spec,h.kind||'a',take,h.pf||f,true);
+   else flGain318(o,f,take);
    d-=take;
   }
   if(Math.abs(d)>1e-12)flGain318(o,f,d);
   return;
  }
  if(dl.src==='tr'){
+  // Профиль: прежний код пишет «max(копия, профиль) + x», копия равна профилю — разница ровно x (× 0,35 в навык).
   const sp=trackSpec318(dl.key);if(!sp)return;
   if(dl.d>0){
    const st=studyNow318(s.path16);
    const kind=hints?.tr?.[dl.key]||(st?.track===dl.key?'p':'a');
-   if(kind!=='drop')gain318(o,sp,kind,dl.d*K318());
+   if(kind!=='drop')gain318(o,sp,kind,dl.d*K318(),null,false);
   }else{
    const e=ent318(o,sp);let d=-dl.d*K318();
    const a=Math.min(fin318(e.a),d);e.a=r1_318(e.a-a);d-=a;e.p=r1_318(Math.max(0,fin318(e.p)-d));
@@ -254,12 +265,19 @@ function best318(o,id){
  for(const [j,w] of nb318(id)){const t=own318(o,j)*w;if(t>v+1e-9){v=t;from=j;}}
  return {v,from};
 }
-function flOf318(o,f){return f?fin318(o?.fl?.[f]?.g):0;}
+function addOf318(o,f){return f?fin318(o?.fl?.[f]?.g):0;}
+function legOf318(o,f){return f?fin318(o?.fl?.[f]?.L):0;}
+function flOf318(o,f){return Math.max(addOf318(o,f),legOf318(o,f));}
+// Навык (сверх общей подготовки) = наибольшее из «своё или перенос + прибавки направлению» и прежнего навыка направления.
 function parts318(o,id,pf){
- const b=best318(o,id),sp=spec318(id);
- const f1=flOf318(o,sp?.f),f2=pf&&pf!==sp?.f?flOf318(o,pf):0;
- const fl=Math.max(f1,f2),flField=f2>f1?pf:sp?.f;
- return {own:own318(o,id),best:b.v,from:b.from,fl,flField,eff:b.v+fl,G:G318()};
+ // Прежний навык направления — по направлению профессии (как его читал прежний допуск), без профессии — по направлению навыка.
+ const b=best318(o,id),sp=spec318(id),fs=[...new Set([sp?.f,pf].filter(Boolean))],ls=pf?[pf]:[sp?.f].filter(Boolean);
+ let add=0,leg=0,addF=null,legF=null;
+ for(const f of fs){const a=addOf318(o,f);if(a>add){add=a;addF=f;}}
+ for(const f of ls){const l=legOf318(o,f);if(l>leg){leg=l;legF=f;}}
+ const eff=Math.max(b.v+add,leg);
+ const flField=b.v+add>=leg?(addF||sp?.f):(legF||sp?.f);
+ return {own:own318(o,id),best:b.v,from:b.from,add,leg,fl:Math.max(0,eff-b.v),flField,eff,G:G318()};
 }
 function levelIn318(o,id,pf){
  if(id==='ped')return Math.min(100,own318(o,'ped'));
@@ -274,18 +292,24 @@ function profLevel318(pid){
 }
 function fieldLevelIn318(o,f){
  let best=0;for(const id of fieldSpecs318(f))best=Math.max(best,best318(o,id).v);
- return Math.min(100,G318()+best+flOf318(o,f));
+ return Math.min(100,G318()+Math.max(best+addOf318(o,f),legOf318(o,f)));
 }
-// Профиль творческого направления (прежний profileScore46): своё и перенос, без общей подготовки; опыт по должностям
-// профиля (roleProfiles46) — как раньше.
+// Профиль творческого направления (прежний profileScore46): своё и перенос только от других профилей, без общей
+// подготовки; опыт по должностям профиля (roleProfiles46) — как раньше.
+function trackBest318(o,sp){
+ let v=own318(o,sp);
+ for(const [j,w] of nb318(sp))if(specTrack318(j)){const t=own318(o,j)*w;if(t>v)v=t;}
+ return v;
+}
 function trackScoreIn318(o,track){
- const sp=trackSpec318(track),v=sp?best318(o,sp).v/K318():0;
+ const sp=trackSpec318(track),v=sp?trackBest318(o,sp)/K318():0;
  let work=0;
  if(typeof roleProfiles46!=='undefined'){const exp=s.path16?.experience?.jobs||{};for(const [role,rule] of Object.entries(roleProfiles46))if(rule.tracks.includes(track))work+=Math.max(0,exp[role]||0)/rule.tracks.length;}
  return Math.min(100,Math.max(v,Math.min(60,work*.6)));
 }
-// Копии в прежних числах: направление — лучший навык направления (с общей подготовкой), профиль — своё, мастерство — своё.
-// Новых ключей не заводит там, где навыка нет.
+// Копии в прежних числах: направление — лучший навык направления (с общей подготовкой), профиль — профиль целиком (как его
+// видит profileScore46: «max(копия, профиль) + x» даёт ровно +x), мастерство — своё. Новых ключей не заводит там, где
+// навыка нет.
 function mirror318(o){
  const x=s.path16,sk=x.experience?.skills;
  if(sk)for(const f of Object.keys(fields16)){
@@ -298,7 +322,7 @@ function mirror318(o){
   const sp=trackSpec318(track);if(!sp)continue;
   const has=Object.prototype.hasOwnProperty.call(st.skills,track)||own318(o,sp)>0;
   if(!has)continue;
-  const v=r1_318(Math.min(100,own318(o,sp)/K318()));st.skills[track]=v;o.m.tr[track]=v;
+  const v=r1_318(trackScoreIn318(o,track));st.skills[track]=v;o.m.tr[track]=v;
  }
  const m=s.creative47?.mentoring194;
  if(m&&Number.isFinite(m.pedagogy)){m.pedagogy=r1_318(own318(o,'ped'));o.m.ped=m.pedagogy;}
@@ -312,40 +336,54 @@ function age318(o){
   if(e.a>0&&T-fin318(e.t??o.t0)>C.idle){const fl=fin318(e.pa)*C.floorA;if(e.a>fl)e.a=r1_318(Math.max(fl,e.a*(1-C.a)));}
   if(e.p>0&&T-fin318(e.tp??o.t0)>C.idleP){const fl=fin318(e.pp)*C.floorP;if(e.p>fl)e.p=r1_318(Math.max(fl,e.p*(1-C.p)));}
  }
- for(const q of Object.values(o.fl))if(q.g>0&&T-fin318(q.t??o.t0)>C.idle){const fl=fin318(q.pk)*C.floorA;if(q.g>fl)q.g=r1_318(Math.max(fl,q.g*(1-C.a)));}
+ for(const q of Object.values(o.fl))if(T-fin318(q.t??o.t0)>C.idle){
+  if(q.g>0){const fl=fin318(q.pk)*C.floorA;if(q.g>fl)q.g=r1_318(Math.max(fl,q.g*(1-C.a)));}
+  if(q.L>0){const fl=fin318(q.Lk)*C.floorA;if(q.L>fl)q.L=r1_318(Math.max(fl,q.L*(1-C.a)));}
+ }
 }
-// Сколько ослаб: наибольшее минус нынешнее (свой навык и опыт направления).
+// Сколько ослаб: наибольшее минус нынешнее (свой навык и направление).
 function lost318(o,id,pf){
- const e=o.k[id],sp=spec318(id),f=pf||sp?.f;
+ const e=o.k[id],sp=spec318(id);
  let lost=0;
  if(e)lost+=Math.max(0,fin318(e.pa)-fin318(e.a))+Math.max(0,fin318(e.pp)-fin318(e.p));
- const q=o.fl[f];if(q)lost+=Math.max(0,fin318(q.pk)-fin318(q.g));
- return lost;
+ let fl=0;for(const f of new Set([sp?.f,pf].filter(Boolean))){const q=o.fl[f];if(q)fl=Math.max(fl,Math.max(0,fin318(q.pk)-fin318(q.g))+Math.max(0,fin318(q.Lk)-fin318(q.L)));}
+ return lost+fl;
 }
 function idle318(o,id){const e=o.k[id];return e&&(e.a>0||e.p>0)?T318()-Math.max(fin318(e.t),fin318(e.tp)):0;}
 
 // ---------- практика и курс-обновление (одни функции для карточки и итога) ----------
-function practiceApply318(o,id){
- const e=ent318(o,id),b=best318(o,id).v,own=own318(o,id);
- const base=Math.max(own,b),want=Math.min(100,base+practiceGain318(id));
- e.a=r1_318(Math.max(fin318(e.a),want-fin318(e.p)));e.pa=Math.max(fin318(e.pa),e.a);e.t=T318();
+// Практика: навык профессии +gain (как прежняя практика направления: +8). У навыка с творческим профилем профиль растёт на
+// gainTrack (как прежняя профильная практика), остальное — направлению в целом.
+function practiceApply318(o,id,pf,gain){
+ const C=skills318Cfg.practice;gain=Number.isFinite(gain)?gain:C.gain;
+ const e=ent318(o,id),P=parts318(o,id,pf),target=P.eff+gain;
+ if(specTrack318(id)){
+  const base=Math.max(own318(o,id),trackBest318(o,id));
+  e.a=r1_318(Math.max(fin318(e.a),base+Math.min(gain,C.gainTrack*K318())-fin318(e.p)));
+ }else{
+  const base=Math.max(own318(o,id),P.eff-P.add);
+  e.a=r1_318(Math.max(fin318(e.a),base+gain-fin318(e.p)));
+ }
+ e.pa=Math.max(fin318(e.pa),e.a);e.t=T318();
+ const now=parts318(o,id,pf).eff;
+ if(now<target-1e-9){const f=spec318(id)?.f||pf;const q=o.fl[f]??={g:0,pk:0,L:0,Lk:0,t:T318()};q.g=r1_318(fin318(q.g)+target-now);q.pk=Math.max(fin318(q.pk),q.g);q.t=T318();}
 }
 function refreshApply318(o,id,pf){
  const e=o.k[id],sp=spec318(id),T=T318();
  if(e){e.a=Math.max(fin318(e.a),fin318(e.pa));e.p=Math.max(fin318(e.p),fin318(e.pp));e.t=T;e.tp=T;}
- for(const f of new Set([sp?.f,pf].filter(Boolean))){const q=o.fl[f];if(q){q.g=Math.max(fin318(q.g),fin318(q.pk));q.t=T;}}
+ for(const f of new Set([sp?.f,pf].filter(Boolean))){const q=o.fl[f];if(q){q.g=Math.max(fin318(q.g),fin318(q.pk));q.L=Math.max(fin318(q.L),fin318(q.Lk));q.t=T;}}
 }
 function after318(id,pf,fn){
  const o=JSON.parse(JSON.stringify(view318()||{k:{},fl:{},m:{f:{},tr:{}}}));
  fn(o,id,pf);
  return levelIn318(o,id,pf);
 }
-function practiceGain318(id){const C=skills318Cfg.practice;return specTrack318(id)?C.gainTrack:C.gain;}
+function practiceGain318(){return skills318Cfg.practice.gain;}
 function practiceTask318(id){return (s.clock.tasks||[]).find(t=>t.kind==='practice318'&&t.spec318===id&&!['completed','cancelled'].includes(t.state))||null;}
 function refreshTask318(id){return (s.clock.tasks||[]).find(t=>t.kind==='refresh318'&&t.spec318===id&&!['completed','cancelled'].includes(t.state))||null;}
 function practiceQuote318(id,pf){
  const C=skills318Cfg.practice,now=level318(id,pf);
- const q={id,pf,months:C.months,hours:C.hours,gain:practiceGain318(id),now,after:after318(id,pf,practiceApply318),live:practiceTask318(id)};
+ const q={id,pf,months:C.months,hours:C.hours,gain:practiceGain318(),now,after:after318(id,pf,practiceApply318),live:practiceTask318(id)};
  q.why=s.age<C.age?fill318(skills318T.young,{X:C.age}):q.live?skills318T.busy:s.dead?skills318T.busy:'';
  return q;
 }
@@ -387,13 +425,15 @@ try{if(typeof prepaid27573!=='undefined'&&!prepaid27573.refresh318)prepaid27573.
 // ---------- ход месяца и дела ----------
 function monthHints318(){
  const x=s.path16,job=jobNow318(),st=studyNow318(x),hints={f:{},tr:{}};
- if(job&&job.spec){
+ // Прибавку работы прежний код пишет, только когда есть право работать (trajectory16, 275.6) — иначе подсказка не нужна.
+ let canWork=true;try{canWork=(typeof permission16!=='function'||permission16(s.country,'work'))&&!(typeof workRightLost2756==='function'&&workRightLost2756());}catch(e){canWork=true;}
+ if(job&&job.spec&&canWork){
   let wf=1;try{wf=typeof workFraction28==='function'?workFraction28():1;}catch(e){wf=1;}
   (hints.f[job.field]??=[]).push({spec:job.spec,kind:'a',max:skills318Cfg.work*wf+1e-9});
  }
  if(st){
   // профильная программа растит профиль сама (specializations46) — прибавку направления от неё не считаем второй раз
-  if(st.track&&trackSpec318(st.track))(hints.f[st.field]??=[]).push({drop:true});
+  if(st.track&&trackSpec318(st.track)){(hints.f[st.field]??=[]).push({drop:true});hints.tr[st.track]='p';}
   else if(st.spec)(hints.f[st.field]??=[]).push({spec:st.spec,kind:'p'});
  }
  // Работа по профилю: прежний код растит и направление, и профиль — в навык профессии идёт одна прибавка (направления).
@@ -411,7 +451,9 @@ monthPath16=function(...a){
   sync318(pre?.hints||null,o=>{
    if(!ran)return;
    const T=T318();
-   if(pre?.job?.spec){const e=ent318(o,pre.job.spec);e.t=T;}
+   // Работа держит навык своей профессии целиком (и подготовку) и профили своей должности.
+   if(pre?.job?.spec){const e=ent318(o,pre.job.spec);e.t=T;e.tp=T;}
+   if(pre?.job&&typeof roleProfiles46!=='undefined'&&roleProfiles46[pre.job.p.id])for(const tr of roleProfiles46[pre.job.p.id].tracks){const sp=trackSpec318(tr);if(sp&&o.k[sp]){o.k[sp].t=T;o.k[sp].tp=T;}}
    if(pre?.job)for(const f of new Set([pre.job.field,spec318(pre.job.spec)?.f].filter(Boolean)))if(o.fl[f])o.fl[f].t=T;
    if(pre?.st?.spec){const e=ent318(o,pre.st.spec);e.tp=T;}
    if(pre?.st?.field&&o.fl[pre.st.field])o.fl[pre.st.field].t=T;
@@ -434,8 +476,8 @@ function taskHints318(t){
  const job=jobNow318(),st=studyNow318(s.path16);
  let spec=null;
  if(t.kind==='pathSkill')spec=st?.field===f&&st.spec?st.spec:job?.field===f?job.spec:null;
- else if(t.kind==='training')spec=job?.field===f?job.spec:null;
- return spec?{f:{[f]:[{spec,kind:'a'}]}}:null;
+ else if(t.kind==='careerTraining18')spec=job?.field===f?job.spec:null;
+ return spec?{f:{[f]:[{spec,kind:'practice',pf:f}]}}:null;
 }
 finishTask=function(t,...rest){
  if(!sk318On||!s?.path16)return B318.finishTask.call(this,t,...rest);
@@ -444,7 +486,7 @@ finishTask=function(t,...rest){
   const id=t.spec318,pf=t.pf318||null;
   try{sync318(null);}catch(e){console.error(e);}
   const was=level318(id,pf);
-  sync318(null,o=>t.kind==='practice318'?practiceApply318(o,id):refreshApply318(o,id,pf));
+  sync318(null,o=>t.kind==='practice318'?practiceApply318(o,id,pf):refreshApply318(o,id,pf));
   const now=level318(id,pf);
   archiveTask05(t,'completed');
   const T=skills318T,N=specName318(id);
@@ -491,7 +533,7 @@ function need318(pid,need,back){
  if(!R.why&&R.after>=need&&R.after>P.after-.5)
   return {text,short,fix:{label:fill318(T.refresh,{N}),hint:fill318(T.refreshHint,{M:R.months,H:R.hours,C:money(R.fee),Y:n318(R.after)}),fn:()=>startRefresh318(sp,p?.field,back)}};
  if(P.why)return {text,short,when:P.why};
- const hint=fill318(T.practiceHint,{M:P.months,H:P.hours,X:P.gain,Y:n318(P.after)})+(P.after+1e-9<need?' · '+fill318(T.reqMore,{X:n318(P.after)}):'');
+ const hint=fill318(T.practiceHint,{M:P.months,H:P.hours,X:num318(P.gain),Y:n318(P.after)})+(P.after+1e-9<need?' · '+fill318(T.reqMore,{X:n318(P.after)}):'');
  return {text,short,fix:{label:fill318(T.practice,{N}),hint,fn:()=>startPractice318(sp,p?.field,back)}};
 }
 if(B318.jobNeed273)jobNeed273=function(w,v,p,...rest){
@@ -584,7 +626,7 @@ function skillCard318(id,pf){
  if(Pq.live)need.push({text:fill318(T.practice,{N}),when:answerIn273(taskLeft273(Pq.live),T.practiceRun,T.practiceStop)});
  if(R.live)need.push({text:fill318(T.refresh,{N}),when:answerIn273(taskLeft273(R.live),T.refreshRun,T.practiceStop)});
  const opts=[
-  {label:fill318(T.practice,{N}),hint:Pq.why||fill318(T.practiceHint,{M:Pq.months,H:Pq.hours,X:Pq.gain,Y:n318(Pq.after)}),disabled:!!Pq.why,why:Pq.why,fn:()=>startPractice318(id,pf)},
+  {label:fill318(T.practice,{N}),hint:Pq.why||fill318(T.practiceHint,{M:Pq.months,H:Pq.hours,X:num318(Pq.gain),Y:n318(Pq.after)}),disabled:!!Pq.why,why:Pq.why,fn:()=>startPractice318(id,pf)},
   {label:fill318(T.refresh,{N}),hint:R.why||fill318(T.refreshHint,{M:R.months,H:R.hours,C:money(R.fee),Y:n318(R.after)}),disabled:!!R.why,why:R.why,hidden:R.lost<.5&&!R.live,fn:()=>startRefresh318(id,pf)}
  ];
  const track=specTrack318(id);
@@ -602,8 +644,18 @@ function fakeVac318(p){
  const v={id:'where318-'+p.id,profession:p.id,title:p.title,country:cc,city,format:'near',language:(country16[cc]||[])[0],
   allowedCountries:[cc],salary:0,hours28:40,source:''};
  try{if(typeof stampVacancy46==='function')stampVacancy46(v);}catch(e){}
+ // Учителю — предмет, по которому есть квалификация (иначе — как у вакансии, по номеру).
+ try{if(p.id==='teacher'&&typeof teachingSubjects26!=='undefined'){const q=Object.keys(teachingSubjects26).find(k=>typeof teachingQualified26==='function'&&teachingQualified26(k));if(q){v.subject26=q;v.title=teachingSubjects26[q].title||v.title;}else if(typeof teacherVacancy26==='function')teacherVacancy26(v);}}catch(e){}
+ // Места «почти без языка» и на английском (310) бывают — «куда можно» смотрит на такое место, если оно есть в стране.
+ try{if(typeof emigr310Cfg!=='undefined'&&typeof cdata310==='function'){const d=cdata310(cc);
+  if(d.low&&emigr310Cfg.lowProfs.includes(p.id))v.lang310=d.low[1];
+  if(d.en&&v.language!=='en'&&emigr310Cfg.enProfs.includes(p.id))v.en310=1;v.mark310=1;}}catch(e){}
+ // Место стажёра (305): если профессии нужен срок ординатуры или стажировки — вакансия для того, кому он нужен.
+ try{if(typeof mark305==='function')mark305(v);}catch(e){}
  return v;
 }
+// Кнопка «назад» у шагов «Куда можно» (jobNeed273 возвращает к вакансии) — назад в «Куда можно».
+if(typeof jobDetails16==='function'){const base=jobDetails16;jobDetails16=function(id,...rest){if(String(id||'').startsWith('where318-'))return whereCan318();return base.call(this,id,...rest);};}
 function where318(){
  const out={now:[],one:[],more:0};
  if(!s?.path16||s.age<16)return out;
@@ -642,7 +694,7 @@ function whereCan318(){
 // ---------- открытие жизни ----------
 // Старое сохранение: реестр из прежних чисел, ничего не меняя (копии переписывает первая сверка). Новая жизнь — первый месяц.
 function open318(){
- if(!sk318On||typeof s==='undefined'||!s||!s.path16||s.path16.skills318)return;
+ if(!sk318On||typeof s==='undefined'||!s||s.dead||!s.path16||s.path16.skills318)return;
  try{if(typeof ensureSpecialties46==='function'&&s.path16.experience)ensureSpecialties46();}catch(e){console.error(e);}
  s.path16.skills318=migrate318();memo318=null;
 }
