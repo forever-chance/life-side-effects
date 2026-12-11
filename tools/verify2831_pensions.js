@@ -198,7 +198,7 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
       }
       // Австралия: новая работа после 67 при малом стаже и малых деньгах — Age Pension уменьшена из-за заработка.
       __country('au');
-      __adult({ ageM: 67 * 12 + 4, job: false, cashK: .25, rec: { au: { m: 120, p: 120, x: 60 } } }); __month();
+      __adult({ ageM: Math.max(67 * 12, __before('au', 0)) + 4 /* 333: возраст страны — из функции (новости могут его сдвинуть) */, job: false, cashK: .25, rec: { au: { m: 120, p: 120, x: 60 } } }); __month();
       const ret = !!s.pension283.ret, full = pensionCalc283().amount;
       __newJob(.4); s.cash = c().cost * .25;
       const c0 = pensionCalc283(), W = wage283('au') / 12, base = Math.max(c0.floor, c0.base || 0);

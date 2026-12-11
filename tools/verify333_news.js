@@ -194,6 +194,42 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         genCache333 = { k: null, m: {} };
         return out;
       });
+      const m2 = await ev(pg, () => {
+        const out = {}, keep = s.inf294.seed, CC = Object.keys(countries);
+        // восстановление — только после рецессии; праздники страны не повторяются
+        let recBad = 0, holBad = 0;
+        for (let i = 0; i < 8; i++) { s.inf294.seed = keep + '|h' + i; shockCache333 = { k: null, m: {} };
+          for (const cc of CC) { const L = shocks333(cc); for (const e of L.filter(e => e.kind === 'recovery')) if (!L.some(x => x.kind === 'recession' && x.ay === e.ay - 1)) recBad++;
+            const H = gen333(cc).filter(e => e.kind === 'holiday').map(e => e.v); if (new Set(H).size !== H.length) holBad++; } }
+        s.inf294.seed = keep; shockCache333 = { k: null, m: {} }; genCache333 = { k: null, m: {} };
+        out.recBad = recBad; out.holBad = holBad;
+        // «Путь к гражданству» 332: Корея разрешила двойное — строка о прежнем гражданстве не спорит
+        const f = __find('dual', ['kr']);
+        if (f) { const ky = s.year; s.year = f.e.ey + 1; out.cit = migr332Cit.kr.dual; out.rule = citizenshipRules231.kr.dual; s.year = ky; s.inf294.seed = keep; genCache333 = { k: null, m: {} }; }
+        out.citNow = migr332Cit.kr.dual;
+        return out;
+      });
+      check(!m2.error && m2.recBad === 0 && m2.holBad === 0, '4. «Экономика снова растёт» — только после рецессии; праздник страны не повторяется', m2);
+      check(m2.rule === true && /можно оставить/.test(m2.cit || '') && !/можно оставить/.test(m2.citNow || ''), '4. «Путь к гражданству» 332: после новости о двойном гражданстве строка о прежнем — по закону года', m2);
+      // Прогноз = факт, когда новость двигает пенсионный возраст внутри окна прогноза (конец работы — по году дня рождения).
+      {
+        const { pg: p2, ctx: c2 } = await page(browser, { country: 'de', seed: 41 });
+        const rr = await ev(p2, () => {
+          if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+          const keep = s.inf294.seed; let f = null;
+          for (let i = 0; i < 600 && !f; i++) { s.inf294.seed = keep + '|r' + i; genCache333 = { k: null, m: {} }; const e = gen333('de').find(e => e.kind === 'retire' && e.v > 0 && e.ey <= 2080); if (e) f = e; }
+          if (!f) return { none: 1 };
+          const old = retireAge283('de', f.ey - 1, s.gender);
+          s.year = f.ey - 1; s.clock.month = 8; s.birthMonth = 11;
+          __adult(Math.floor(old) - 1); s.birthYear = s.year - s.age; __job();
+          const F = forecast27514(6), fact = [];
+          const rand = Math.random; Math.random = () => .1 + .89 * rand();
+          try { for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); } } finally { Math.random = rand; }
+          return { d: F.map((x, i) => Math.round(x.cash) - fact[i]) };
+        });
+        check(!rr.error && !rr.none && rr.d.every(x => Math.abs(x) <= 2), '4. прогноз = факт, когда пенсионный возраст повышают внутри окна прогноза', rr);
+        await c2.close();
+      }
       if (m.error) check(false, '4: ошибка', m.error);
       else {
         const L = (k, lab, ok) => { const x = m[k]; check(x && !x.none && ok(x), '4. ' + lab, x); };
@@ -224,7 +260,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         const f = __find('marry', ['pl', 'jp', 'it']); if (!f) return { none: 1 };
         const e = f.e, ky = s.year;
         s.year = e.ey + 1; setMode333('life'); out.kept = law27580(e.cc, e.ey + 1) === e.v; out.runs = JSON.stringify(s.news333.runs);
-        out.after = gen333(e.cc).every(x => x.ey <= e.ey + 1);
+        out.after = gen333(e.cc).every(x => x.ay <= e.ey + 1);
         s.year = ky; s.news333.runs = []; genCache333 = { k: null, m: {} }; out.lifeOnly = Object.keys(countries).every(cc => !gen333(cc).length);
         out.plLaw = law27580('pl', 2090) === 'none' && retireAge283('kr', 2100, 'm') === (typeof pensionTable283 !== 'undefined' ? (() => { let a = pensionTable283.kr.age[0]; for (const st of pensionTable283.kr.age) if (st[0] <= 2100) a = st; return a[1]; })() : 0);
         out.menu = __cap(() => futureMenu333(), /Будущее/);
@@ -234,6 +270,22 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         return out;
       });
       check(!lf.error && !lf.none && lf.kept && lf.after, '3. «как в жизни»: случившееся остаётся, новое по зерну — нет', lf);
+      // Переключение в год Y не меняет объявленного и действующего: все зёрна, страны и годы (проба p2 проверки 333).
+      const tg = await ev(pg, () => {
+        const keep = s.inf294.seed, out = { n: 0, bad: 0, samples: [] }, yk = s.year;
+        const lawsAt = (cc, Y) => JSON.stringify([law27580(cc, Y), law27519(cc, Y)?.adoptPair, law27519(cc, Y)?.donorF, poly27588(cc, Y)?.need, embryoMax287(cc, Y), lawTeen289(cc, Y)?.tob, retireAge283(cc, Y, 'm'), citizenshipRules231[cc]?.dual, norm331(cc, 'draft', Y), norm331(cc, 'who', Y), norm331(cc, 'work.h', Y), norm331(cc, 'fam.press', Y)]);
+        for (let i = 0; i < 12; i++) { s.inf294.seed = keep + '|t' + i;
+          for (const Y of [2031, 2036, 2044, 2052, 2063]) {
+            s.year = Y; s.news333.runs = [[news333Cfg.fut, 9999]]; genCache333 = { k: null, m: {} };
+            const A = {}; for (const cc of Object.keys(countries)) A[cc] = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y);
+            setMode333('life');
+            for (const cc of Object.keys(countries)) { out.n++; const b = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y); if (b !== A[cc]) { out.bad++; if (out.samples.length < 3) out.samples.push(cc + ' ' + Y); } }
+            s.news333.mode = 'rand';
+          } }
+        s.inf294.seed = keep; s.year = yk; s.news333.runs = [[news333Cfg.fut, 9999]]; s.news333.mode = 'rand'; genCache333 = { k: null, m: {} };
+        return out;
+      });
+      check(!tg.error && tg.n === 12 * 5 * 25 && tg.bad === 0, '3. «как в жизни» в год Y: объявленное и действующее не меняется (12 зёрен × 25 стран × 5 лет)', tg);
       check(lf.lifeOnly && lf.plLaw, '3. «как в жизни» с начала: новостей по зерну нет, законы после 2026 стоят (Польша, пенсия Кореи)', lf);
       check(lf.menu?.o?.length === 2 && lf.set?.o?.some(o => /^Будущее · /.test(o.label)), '3. «Помощь» → «Настройки» → «Будущее · …»: два варианта', lf.set?.o?.map(o => o.label));
 
@@ -257,10 +309,16 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         const s0 = SNAP(); out.win = __cap(() => newsMenu333(), /Новости страны/); out.winRows = out.win?.x?.split('\n').length; out.pure = SNAP() === s0;
         out.cc331 = __cap(() => countryMenu331('kr'), /Как здесь принято/); out.pure331 = SNAP() === s0;
         out.find = actionCatalog24().some(a => a.id === 'news333');
+        out.heads = __cap(() => newsMenu333('de'), /Новости страны/)?.x || '';
+        // пропущенные месяцы (откат) — без пачки записей
+        { const nA = nowYM333() + 2, nB = nowYM333() - 10; real333 = cc => cc === 'kr' ? [...keepR(cc), { id: 'test4', src: 'real', cc, kind: 'holiday', v: 'День после отката', ay: Math.floor(nA / 12), am: nA % 12, ey: 2099, em: 0, c: 'C' }, { id: 'test5', src: 'real', cc, kind: 'holiday', v: 'День пропущенный', ay: Math.floor(nB / 12), am: nB % 12, ey: 2099, em: 0, c: 'C' }] : keepR(cc);
+          s.news333.lym = nowYM333() - 30; const n2 = s.log.length; for (let i = 0; i < 4; i++) __month(); out.gap = s.log.slice(0, s.log.length - n2).filter(e => e.tag === 'Новости').map(e => e.text); real333 = keepR; }
         return { ...out, win: out.win?.t, cc331: out.cc331?.o?.map(o => o.label) };
       });
       check(!rc.error && rc.got?.length === 1 && /Новый праздник/.test(rc.got[0]) && /День проверки/.test(rc.got[0]), '5. новость своей страны — одна запись «Истории» (тег «Новости»); метро чужого города — без записи', rc);
       check(rc.kid === 0, '5. ребёнку до 12 — без записи', rc.kid);
+      check(/Было: \d+ новост/.test(rc.heads), '5. в окне «Новости страны» — заголовки разделов («Было: N новостей»)', rc.heads);
+      check(Array.isArray(rc.gap) && rc.gap.length === 1 && /День после отката/.test(rc.gap[0]), '5. пропущенные месяцы (откат на прежнюю сборку) — без записей задним числом, дальше — как обычно', rc.gap);
       check(rc.pure && rc.pure331 && rc.win === 'Новости страны' && rc.cc331?.includes('Новости страны') && rc.find, '5. окно «Новости страны» — из «Найти действие» и «Как здесь принято»; отрисовка не пишет', rc);
 
       // --- 9. месяцы без NaN, отрисовка не пишет ---
@@ -320,6 +378,58 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
       check(!sv.error && sv.serve && sv.leave === true && sv.pay > 0 && sv.sched === 50 && sv.week && sv.hero === 'service' && /служба/.test(sv.jobH) && sv.line, '6. служба: работа на паузе (отпуск 302), неделя — служба, «на службе», довольствие строкой «Финансов»', sv);
       check(diffs.length === 6 && diffs.every(x => Math.abs(x) <= 2), '6. прогноз = факт через начало службы (зарплата → довольствие)', { diffs, fc: sv.fc, fact: sv.fact });
       check(/served/.test(sv.done || '') && sv.leaveAfter === false && sv.recs2?.includes('Служба окончена') && sv.recs2?.includes('Служба началась'), '6. служба кончается: запись, работа снова идёт', sv);
+      check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // работа после повестки, отклики и поиск на службе, учёба, перепроверка в t0, отъезд со службы
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'kr', age: '17' });
+      const o = await ev(pg, () => {
+        const out = {};
+        if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+        news333Draft.kr.sel = 1;
+        const fresh = () => { s.news333.dr = {}; s.news333.mt = null; s.pending = []; delete s.hours302; s.job = null; };
+        __adult(18); s.news333.young = true; fresh();
+        // 1) работа найдена ПОСЛЕ повестки (s.hours302 не было) — на службе зарплаты нет, неделя без работы
+        __room(); advanceMonth(); s.pending = []; __close();
+        out.idlePlan = idleNow305(path16());
+        __job(); out.z0 = !!s.hours302; s.cash = c().cost * 3;
+        const F = forecast27514(5), fact = [], rows = [];
+        const rand = Math.random; Math.random = () => .1 + .89 * rand();
+        try { for (let k = 0; k < 5; k++) { const L = at27514(1, lines27514); rows.push({ own: Math.round(L.inc.find(l => l.id === 'own')?.v || 0), svc: !!svc333(s.clock.ticks + 1) }); __month(); fact.push(Math.round(s.cash)); } } finally { Math.random = rand; }
+        out.rows = rows; out.d = F.map((f, i) => Math.round(f.cash) - fact[i]);
+        out.serve = !!s.news333.dr.serve; out.week = (() => { const q = schedule23(); return { work: q.work, draft: q.draft333 }; })();
+        // 2) на службе: отклик серый с причиной, «первую работу» сами не ищут, своё дело не «на месте»
+        s.job = null;
+        const v = (path16().vacancies || [])[0] || { id: 'v', title: 'x', profession: 'courier', country: 'kr', city: residenceCity(), salary: 1, format: 'office' };
+        out.why = (jobEligibility16(v).why || []).join('; ');
+        out.idle = idleNow305(path16()); out.bp = typeof businessPresent263 === 'function' ? businessPresent263({ mode263: 'self' }) : false;
+        // 3) учёба, начатая на службе, — на паузе; конец службы снимает паузу без окна
+        const P = (typeof programs16 !== 'undefined' ? programs16 : []).find(p => p && p.country === 'kr') || null;
+        path16().study = { id: 'st333', program: P ? P.id : 'x', status: 'active', progress: 1, payer: 'self' }; __month();
+        out.studyPaused = path16().study?.status;
+        const S = s.news333.dr.serve; if (S) { s.clock.ticks = S.t0 + S.m - 1; } __month(); out.studyAfter = path16().study?.status; out.modal = $('#modal').open; out.done = JSON.stringify(s.news333.dr.done);
+        path16().study = null;
+        // 4) studying333 видит принятую заявку
+        path16().applications = [{ id: 'a333', status: 'accepted' }]; out.acc = studying333(); path16().applications = [];
+        // 5) в t0 призыв отменили — службы нет
+        s.news333.dr = {}; s.news333.mt = null; __room(); advanceMonth(); s.pending = []; __close();
+        const P2 = s.news333.dr.plan; const keepN = norm331; norm331 = (cc, k, y, ...r) => k === 'draft' ? 0 : keepN(cc, k, y, ...r);
+        out.payOff = pay333(P2.t0); for (let i = 0; i < 4; i++) __month(); norm331 = keepN;
+        out.off = { serve: !!s.news333.dr.serve, rec: s.log.some(e => e.title === 'Повестку отозвали') };
+        // 6) уехали за границу на службе — служба и довольствие прерваны
+        s.news333.dr = {}; s.news333.mt = null; __room(); advanceMonth(); s.pending = []; __close(); for (let i = 0; i < 4; i++) __month();
+        out.wasServe = !!s.news333.dr.serve; s.country = 'jp'; out.payAbroad = pay333(s.clock.ticks + 1); __month();
+        out.left = { serve: !!s.news333.dr.serve, done: JSON.stringify(s.news333.dr.done), rec: s.log.some(e => e.title === 'Служба прервана') }; s.country = 'kr';
+        return out;
+      });
+      check(!o.error && o.z0 === false && o.serve && o.week.work === 0 && o.week.draft === 50 && o.rows.filter(r => r.svc).every(r => r.own === 0) && o.rows.some(r => r.svc), '6. работа, найденная после повестки, на службе — на паузе: зарплаты нет (строка own = 0), в неделе только служба', o);
+      check(o.d && o.d.every(x => Math.abs(x) <= 2), '6. прогноз = факт: работа после повестки и начало службы', o.d);
+      check(o.idlePlan === false && o.idle === false && /на службе/.test(o.why) && o.bp === false, '6. на службе: отклик серый («Вы на службе до …»), первую работу сами не ищут, своё дело — не на месте', o);
+      check(o.studyPaused === 'paused' && o.studyAfter === 'active' && !o.modal && /served/.test(o.done || ''), '6. учёба, начатая на службе, — на паузе; конец службы снимает паузу без окна', o);
+      check(o.acc === true, '6. отсрочка видит принятую заявку на учёбу');
+      check(o.payOff === 0 && o.off && !o.off.serve && o.off.rec, '6. призыв отменили до начала службы — службы нет, довольствия в прогнозе нет', o);
+      check(o.wasServe && o.payAbroad === 0 && o.left && !o.left.serve && /left/.test(o.left.done) && o.left.rec, '6. уехали из страны на службе — служба и довольствие прерваны', o);
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -384,20 +494,29 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         const out = {}; __adult(30);
         const from = s.country; s.country = 'cn'; s.housing.country = 'cn'; s.housing.city = countries.cn.city;
         path16().residenceHistory.push({ country: 'cn', from: s.clock.ticks, basis: 'Переезд' }); try { recordResidence231(from); } catch (e) {}
+        path16().permits.push({ country: 'cn', basis: 'work', work: true, study: true, expires: s.clock.ticks + 600 });
         __room(); advanceMonth();
         out.q = s.pending.some(q => q.type === 'cn333'); out.item = decisionItems24().some(i => i.ref?.kind === 'cn333');
         const w = __cap(() => openDecision24('cn333', 'x'), /Гражданство Китая/); out.w = w?.o?.map(o => o.label);
         const res = w?.o?.find(o => /вид[уе] на жительство/.test(o.label)); if (res) res.fn(); __close();
-        out.reason = naturalizationQuote45().reasons.some(r => /виду на жительство/.test(r));
+        out.reason = naturalizationQuote45().reasons.some(r => /вид на жительство/.test(r));
         const w2 = __cap(() => { const a = actionCatalog24().find(a => a.id === 'cn333'); a && a.fn(); }, /Гражданство Китая/);
         const cit = w2?.o?.find(o => /Готовиться/.test(o.label)); if (cit) cit.fn(); __close();
-        out.reason2 = naturalizationQuote45().reasons.some(r => /виду на жительство/.test(r));
+        out.reason2 = naturalizationQuote45().reasons.some(r => /вид на жительство/.test(r));
         out.recs = s.log.filter(e => /^Китай:/.test(e.title)).map(e => e.title);
         __month(); __month(); out.again = s.pending.some(q => q.type === 'cn333');
+        out.noDecided = s.log.filter(e => /^Китай:/.test(e.title)).every(e => !/Вы решили/.test(e.text));
+        // без ответа — «готовиться» (ничего не закрыто)
+        s.news333.cn = null; s.pending = []; path16().residenceHistory.push({ country: 'cn', from: s.clock.ticks + 1, basis: 'Переезд' });
+        for (let i = 0; i < 5; i++) __month(); out.late = s.news333.cn && s.news333.cn.pick; out.lateReason = naturalizationQuote45().reasons.some(r => /вид на жительство/.test(r));
+        // старое сохранение: уже живёте в Китае — без окна
+        delete s.news333; ensure333('open'); out.old = JSON.stringify(s.news333.cn); out.where = s.country; __month(); out.oldQ = s.pending.some(q => q.type === 'cn333');
         return out;
       });
       check(!o.error && o.q && o.item && o.w?.length >= 2, '7. Китай: при переезде — окно «Гражданство Китая» и пункт «Ожидают ответа»', o);
       check(o.reason && !o.reason2 && o.recs?.length === 2 && !o.again, '7. «Жить по виду на жительство» закрывает натурализацию, «Готовиться к гражданству» — нет; решить заново — «Найти действие»', o);
+      check(o.noDecided && o.late === 'cit' && !o.lateReason, '7. без ответа — «готовиться» (натурализация не закрыта); в записях нет «Вы решили»', o);
+      check(/"pick":"cit"/.test(o.old || '') && !o.oldQ, '7. старое сохранение: герой уже живёт в Китае — выбор без окна', o);
       check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }

@@ -11,6 +11,7 @@
 //   TRAITS=off — 277.2: «Характер: только подписи» (черты и предпочтения ни на что не влияют, сцен от черт нет);
 //   TRAITS=trait-45,trait-31 — у каждого героя ровно эти черты; без TRAITS — по зерну, как в игре.
 //   AUTO325=off|some|much — 325 «Самостоятельность» в новой жизни (под webdriver по умолчанию «нет», как у тестов).
+//   NEWS333=rand|life — 333 «Будущее» (под webdriver по умолчанию «как в жизни» и тихо, как у тестов).
 //
 // Как считается (на самом внешнем слое, поверх игры):
 //   запись «Истории» — вызов log(), после которого в s.log появилась запись; класс — recordClass277 по заголовку,
@@ -144,6 +145,7 @@ async function life(browser, idx) {
     let t = 1764000000000; Date.now = () => t++; const si = window.setInterval; window.setInterval = (f, ms, ...q) => ms === 250 ? 0 : si(f, ms, ...q); }, (+SEED * 7919 + idx * 104729) >>> 0);
   if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
   if (AUTO325) await ctx.addInitScript(v => { window.__auto325Def = v; }, AUTO325);
+  if (process.env.NEWS333) await ctx.addInitScript(v => { window.__news333Def = v; }, process.env.NEWS333); /* 333: NEWS333=rand|life */
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));

@@ -29,7 +29,7 @@ for(const k of ['law27580','law27519','poly27588','embryoMax287','lawTeen289','r
  'leaveNow302','leaveAt302','heroAt278','heroBlock278','heroAway278','jobHours27516','start','loadCharacter',
  'transformLife274','settings277','actionCatalog24','decisionItems24','decisionRecord24','decisionActive24','openDecision24',
  'dismissKind59','topic270','mustFree277','commuteFor16','layoffRisk231','housingQuote97','naturalizationQuote45',
- 'countryMenu331','countryRows331'])B333[k]=typeof globalThis[k]==='function'?globalThis[k]:null;
+ 'countryMenu331','countryRows331','at27514','idleNow305','jobEligibility16','backgroundJobSearch78','businessPresent263','startJob16','acceptJob16'])B333[k]=typeof globalThis[k]==='function'?globalThis[k]:null;
 const C333=news333Cfg,T333=news333T;
 
 // ---------- Помощники ----------
@@ -69,9 +69,10 @@ function ensure333(kind){
  if(st333r())return s.news333;
  const mode=defMode333(),y=fin333(s.year,2026);
  const st={v:333,mode,runs:runsFor333(mode,kind==='new'?C333.fut:y+1),pin:kind==='new'?null:y,lym:nowYM333(),lcc:s.country,
-  young:fin333(s.age)<C333.draft.age,quiet:wd333()&&!window.__news333Def?1:0,dr:{},cn:null,nv:null};
+  young:fin333(s.age)<C333.draft.age,quiet:wd333()&&!window.__news333Def?1:0,dr:{},cn:null};
  s.news333=st;
- st.nv=norms0_333();
+ // Уже живёте в Китае не гражданином (старое сохранение) — выбор задним числом не спрашиваем: «готовиться» (ничего не закрыто).
+ if(kind!=='new')cnSilent333(st);
  return st;
 }
 function st333(){return ensure333('open');}
@@ -171,16 +172,17 @@ function make333(kind,cc,sl,st,seed){
   if(kind==='metro')return ev(true,A+lag(C333.lag.metro),{city});
   return ev(true,A,{city});
  }
- if(kind==='holiday')return ev(news333Holidays[Math.floor(u('h')*news333Holidays.length)%news333Holidays.length],A);
+ if(kind==='holiday'){const free=news333Holidays.filter(h=>!(st.hol||[]).includes(h));if(!free.length)return null;return ev(free[Math.floor(u('h')*free.length)%free.length],A);}
  return ev(true,A);
 }
 function apply333(ev,st){
  const k=ev.kind,v=ev.v;
  if(k==='marry')st.marry=v;else if(k==='adopt')st.adopt=true;else if(k==='donor')st.donor=true;else if(k==='poly')st.poly=v;
  else if(k==='ivf')st.emb=v;else if(k==='tob')st.tob=v;else if(k==='retire')st.rd=fin333(st.rd)+v;else if(k==='dual')st.dual=true;
+ else if(k==='holiday')(st.hol??=[]).push(v);
  else if(k==='week')st.h=v;else if(k==='draftBack')st.draft=v.m;else if(k==='draftEnd')st.draft=0;else if(k==='draftWomen')st.who='all';
 }
-function inRuns333(ev,runs){return runs.some(([a,b])=>ev.ay>=a&&ev.ey<=b);}
+function inRuns333(ev,runs){return runs.some(([a,b])=>ev.ay>=a&&ev.ay<=b);} // по году объявления: объявленное остаётся при любом переключении
 function build333(cc,runs){
  const out=[];if(!runs.length||!countries[cc])return out;
  const slots=[],P=C333.perDecade;
@@ -233,7 +235,7 @@ function shocks333(cc){
     let pi=null;
     if(kind==='deval'){try{const S=rawSer294(null,cc);pi=Math.round(S.pi[yi294(x.y)]);}catch(e){pi=null;}}
     out.push({id:'x|'+cc+'|'+kind+'|'+x.y,src:'shock',cc,kind,v:pi,ay:x.y,am:kind==='deval'?1:2,ey:x.y,em:kind==='deval'?1:2,c:'B',heavy:true});
-    if(!ys.has(x.y+1))out.push({id:'x|'+cc+'|recovery|'+(x.y+1),src:'shock',cc,kind:'recovery',v:true,ay:x.y+1,am:4,ey:x.y+1,em:4,c:'B'});
+    if(kind==='recession'&&!ys.has(x.y+1))out.push({id:'x|'+cc+'|recovery|'+(x.y+1),src:'shock',cc,kind:'recovery',v:true,ay:x.y+1,am:4,ey:x.y+1,em:4,c:'B'});
    }
   }
  }catch(e){console.error(e);}
@@ -326,11 +328,11 @@ try{
 // ---------- Нормы тянут людей (277.2) ----------
 const axes333=()=>typeof normAxes2772!=='undefined'?normAxes2772:['work','family','faith','roles','eco','habits'];
 function norm333(cc,ax,y){return typeof norm2772==='function'?fin333(norm2772(cc,ax,y)):0;}
-function norms0_333(){const o={};for(const a of axes333())o[a]=norm333(s.country,a,s.year);return o;}
-// Норма, по которой живёт человек: своего поколения (как было, когда ему было 20); у героя — то, что он перенял.
+// Норма, по которой живёт человек: своего поколения (как было, когда ему было 20). Герой — по нынешней норме (своего
+// дрейфа у героя нет: его тягу к нормам игра пока не читает).
 function personNorm333(p,ax){
  if(!p||!s)return 0;
- if(p===s||p.id==='player'){const nv=st333r()?.nv;return nv&&Number.isFinite(nv[ax])?nv[ax]:norm333(s.country,ax,s.year);}
+ if(p===s||p.id==='player')return norm333(s.country,ax,s.year);
  const cc=p.country||s.country,y=Math.min(fin333(s.year),fin333(s.year)-fin333(p.age)+20);
  return norm333(cc,ax,y);
 }
@@ -343,13 +345,6 @@ if(B333.normPull2772)normPull2772=function(p,ax,...a){
   return Math.abs(d)<.005?v:clamp333(fin333(v)+C333.norm.k*d,-1,1);
  }catch(e){return v;}
 };
-function normMonth333(st){
- if(!st.nv)st.nv=norms0_333();
- const k=Math.min(1,(typeof normDriftOf2772==='function'?fin333(normDriftOf2772(s),1):1)/C333.norm.drift);
- for(const a of axes333()){const t=norm333(s.country,a,s.year),v=fin333(st.nv[a],t);st.nv[a]=Math.round((v+(t-v)*k)*1000)/1000;}
- if(s.norms2772&&typeof s.norms2772==='object'){s.norms2772.drift??={};for(const a of axes333())s.norms2772.drift[a]=st.nv[a];}
-}
-
 // ---------- Город: метро, завод, Олимпиада, туристы ----------
 function cityEvents333(cc,city,kinds){return gen333(cc).filter(e=>e.city===city&&kinds.includes(e.kind));}
 function curYM333(){return s?.clock?fin333(s.year)*12+fin333(s.clock.month):0;}
@@ -450,6 +445,7 @@ function newsMonth333(st){
  if(now<=from)return;
  st.lym=now;
  if(quiet333()||fin333(s.age)<C333.kidAge||s.dead)return;
+ if(now-from>C333.gap)return; // пропущенные месяцы (откат на прежнюю сборку) — тихо, без пачки записей
  const city=typeof residenceCity==='function'?residenceCity():'';
  for(const e of all333(s.country)){
   const a=e.ay*12+e.am;if(a<=from||a>now)continue;
@@ -469,7 +465,6 @@ function month333(){
  const T=s.clock.ticks;
  if(st.mt===T)return;st.mt=T;
  newsMonth333(st);
- normMonth333(st);
  if(!st.quiet){draftMonth333(st,T);cnMonth333(st,T);}
 }
 advanceMonth=function(...args){
@@ -484,44 +479,76 @@ function draftInfo333(cc=s.country,y=s.year){
  const back=lastGen333(cc,['draftBack'],y);
  return {m,who,sel:back?back.v.sel:fin333(D.sel,.2),pay:fin333(D.pay,.2),max:fin333(step333(D.max,y),25),buy:fin333(D.buy),part:fin333(D.part)};
 }
+// Призывают ли этого героя в стране cc по закону года (служба есть, пол, гражданство).
+function drLaw333(cc=s.country){
+ const d=draftInfo333(cc);
+ return d.m>0&&(d.who==='all'||s.gender==='m')&&citizen333(cc);
+}
 function drEligible333(){
  if(!s||s.dead||fin333(s.age)<C333.draft.age)return false;
- const d=draftInfo333();
- if(!(d.m>0)||d.who!=='all'&&s.gender!=='m'||!citizen333()||fin333(s.age)>d.max)return false;
- return true;
+ return drLaw333()&&fin333(s.age)<=draftInfo333().max;
 }
 function studying333(){
- try{const t=typeof path16==='function'?path16().study:null;if(t&&t.status!=='paused')return true;}catch(e){}
+ try{
+  const x=typeof path16==='function'?path16():null,t=x?.study;
+  if(t&&t.status!=='paused')return true;
+  if((x?.applications||[]).some(a=>a&&['offered','accepted','enrolled'].includes(a.status)))return true; // учёба принята, ещё не началась
+ }catch(e){}
  return !!(s.studyTrack&&!s.studyTrack.userPaused);
 }
-// Служба на тике t: идёт (serve) или назначена и начнётся (plan) — та же функция для месяца, строк и прогноза.
+// Служба на тике t: идёт (serve) или назначена и начнётся (plan) — та же функция для месяца, строк и прогноза. План
+// действует, если к его началу вы в стране и призыв по закону есть; служба — пока вы в стране.
 function svc333(t){
  const dr=st333r()?.dr;if(!dr)return null;
  const S=dr.serve||dr.plan;if(!S)return null;
  if(t<S.t0||t>=S.t0+S.m)return null;
- if(!dr.serve&&(S.cc!==s.country||!citizen333(S.cc)))return null; // за границей служба не начнётся
+ if(S.cc!==s.country)return null;
+ if(!dr.serve&&!drLaw333(S.cc))return null;
  return S;
 }
 function full333svc(t){const S=svc333(t);return S&&!S.part?S:null;}
+// Идёт служба сейчас (не по выходным): отклики, поиск, своё дело — не на месте.
+function svcNow333(){try{return !!full333svc(fin333(s?.clock?.ticks));}catch(e){return false;}}
+function svcWhy333(){const S=full333svc(fin333(s?.clock?.ticks));return S?fill333(T333.dr.why,{D:ymLabel333(tickYM333(S.t0+S.m),'since')}):'';}
 function pay333(t){const S=svc333(t);if(!S||!(S.pay>0)||S.part)return 0;try{return fin333(c().cost)/12*S.pay;}catch(e){return 0;}}
+// Учёба на паузе — прямо, как pauseStudy16 без окна подтверждения (crisis29) и без счёта tuition44 посреди месяца.
+function studyHold333(on){
+ try{
+  const t=path16().study;if(!t)return false;
+  if(on&&t.status==='paused'||!on&&(t.status!=='paused'||!t.draft333))return false;
+  t.status=on?'paused':'active';
+  if(on)t.draft333=1;else delete t.draft333;
+  for(const q of s.clock.tasks.filter(q=>q.kind==='pathResearch'&&q.studyId===t.id)){
+   if(on&&q.state!=='paused'){q.studyPause=true;q.state='paused';}else if(!on&&q.studyPause){q.studyPause=false;q.state='running';}
+  }
+  return true;
+ }catch(e){console.error(e);return false;}
+}
+// Работа на службе — как отпуск за свой счёт 302: его пути проверяют s.hours302, заводим заранее.
+function hold302_333(){try{const dr=st333r()?.dr;if(s.job&&dr&&(dr.plan||dr.serve)&&!s.hours302&&typeof st302==='function')st302();}catch(e){}}
 function draftMonth333(st,T){
  const dr=st.dr??={};
  if(!st.young)return;
  const C=C333.draft;
+ hold302_333();
  if(dr.serve){
-  if(T>=dr.serve.t0+dr.serve.m)endSvc333(st,T);
+  const S=dr.serve;
+  if(s.country!==S.cc){ // уехали из страны — служба прервана, довольствия нет
+   studyHold333(false);dr.serve=null;dr.done={how:'left',t:T,cc:S.cc};rec333(T333.dr.rec.left);return;
+  }
+  if(T>=S.t0+S.m){endSvc333(st,T);return;}
+  if(!S.part&&studyHold333(true))S.study=1; // учёба, начатая на службе, — тоже на паузе
   return;
  }
  if(dr.plan){
   const P=dr.plan;
   if(T<P.t0)return;
-  if(P.cc!==s.country||!citizen333(P.cc)){
-   dr.plan=null;dr.away=T;rec333(T333.dr.rec.abroad);dropQ333('draft333');return;
-  }
-  dr.serve={...P};dr.plan=null;dropQ333('draft333');
-  if(!P.part){
-   try{const t=path16().study;if(t&&t.status!=='paused'&&typeof pauseStudy16==='function'){pauseStudy16();dr.serve.study=1;}}catch(e){console.error(e);}
-  }
+  dropQ333('draft333');dr.plan=null;
+  if(P.cc!==s.country||!citizen333(P.cc)){dr.away=T;rec333(T333.dr.rec.abroad);return;}
+  if(!drLaw333(P.cc)){rec333(T333.dr.rec.off);return;} // призыв отменили, пока ждали
+  if(T>=P.t0+P.m){dr.done={how:'served',t:T,cc:P.cc,m:P.m,late:1};return;} // пропущено (откат) — без пары записей подряд
+  dr.serve={...P};
+  if(!P.part&&studyHold333(true))dr.serve.study=1;
   rec333(P.part?T333.dr.rec.startPart:T333.dr.rec.start,{M:P.m});
   return;
  }
@@ -534,12 +561,12 @@ function draftMonth333(st,T){
  if(U333('sel',cc,n,s.year)>=d.sel){(dr.free??=[]).push(cc);rec333(T333.dr.rec.sel);return;}
  dr.n=n;
  dr.plan={k:n,t0:T+C.ask+1,m:d.m,cc,pay:d.pay,part:d.part,buy:d.buy,ask:T,until:T+C.ask};
- if(s.job&&typeof st302==='function')try{st302();}catch(e){}
+ hold302_333();
  if(!s.pending.some(q=>q?.type==='draft333'&&q.k===n))s.pending.push({type:'draft333',k:n,since:T});
 }
 function endSvc333(st,T){
  const dr=st.dr,S=dr.serve;
- if(S.study){try{const t=path16().study;if(t&&t.status==='paused'&&typeof pauseStudy16==='function')pauseStudy16();}catch(e){console.error(e);}}
+ if(S.study)studyHold333(false);
  dr.serve=null;dr.done={how:'served',t:T,cc:S.cc,m:S.m};
  rec333(T333.dr.rec.end);
  if(typeof s.mood==='number')s.mood=Math.max(0,Math.min(100,s.mood+2));
@@ -549,12 +576,29 @@ function dropQ333(type){const i=(s.pending||[]).findIndex(q=>q?.type===type);if(
 // Работа — как отпуск за свой счёт 302: место держат, зарплаты, дороги и больничного нет (все пути 302).
 if(B333.leaveNow302)leaveNow302=function(t,...a){try{if(s?.job&&full333svc(t))return true;}catch(e){}return B333.leaveNow302.call(this,t,...a);};
 if(B333.leaveAt302)leaveAt302=function(t,...a){try{if(s?.job&&full333svc(t))return true;}catch(e){}return B333.leaveAt302.call(this,t,...a);};
+// Работа взята мимо startJob16 и s.hours302 ещё нет (заведёт ближайший месяц) — строка и прогноз всё равно без зарплаты
+// на службе, как сделает отпуск 302 (own27514 × payMul302).
+if(typeof own27514==='function'){const b=own27514;own27514=function(...a){const v=b.apply(this,a);try{if(v>0&&s&&s.age>=18&&s.job&&!s.hours302&&full333svc(s.clock.ticks))return 0;}catch(e){}return v;};}
+for(const k of ['startJob16','acceptJob16'])if(B333[k])globalThis[k]=function(...a){const r=B333[k].apply(this,a);hold302_333();return r;};
+// На службе не ищут работу и не стоят за прилавком своего дела.
+if(B333.idleNow305)idleNow305=function(...a){/* повестка или служба — «первую работу» сами не ищем */try{if(svcNow333()||st333r()?.dr?.plan)return false;}catch(e){}return B333.idleNow305.apply(this,a);};
+if(B333.backgroundJobSearch78)backgroundJobSearch78=function(...a){try{if(svcNow333())return;}catch(e){}return B333.backgroundJobSearch78.apply(this,a);};
+if(B333.businessPresent263)businessPresent263=function(...a){try{if(svcNow333())return false;}catch(e){}return B333.businessPresent263.apply(this,a);};
+if(B333.jobEligibility16)jobEligibility16=function(...a){
+ const r=B333.jobEligibility16.apply(this,a);
+ try{if(r&&Array.isArray(r.why)&&svcNow333()){const w=svcWhy333();if(!r.why.includes(w))r.why.push(w);}}catch(e){}
+ return r;
+};
 function shown333(){return typeof shownTick284==='function'?shownTick284():fin333(s?.clock?.ticks)+1;}
 if(B333.schedule23)schedule23=function(...a){
  const q=B333.schedule23.apply(this,a);
  try{
   const S=s&&!s.dead?svc333(shown333()):null;
-  if(q&&S){const h=S.part?S.part:C333.draft.hours;q.draft333=h;if(Number.isFinite(q.total))q.total+=h;}
+  if(q&&S){
+   const h=S.part?S.part:C333.draft.hours;
+   if(!S.part&&s.job&&!q.leave302){const cut=fin333(q.work)+fin333(q.road)+fin333(q.resp27524);q.work=0;q.road=0;if(q.resp27524)q.resp27524=0;if(Number.isFinite(q.total))q.total-=cut;}
+   q.draft333=h;if(Number.isFinite(q.total))q.total+=h;
+  }
  }catch(e){console.error(e);}
  return q;
 };
@@ -571,7 +615,7 @@ if(B333.week276)week276=function(...a){
  }catch(e){console.error(e);}
  return w;
 };
-function svcText333(S){return fill333(T333.dr.hours,{D:ymLabel333(tickYM333(S.t0+S.m-1),'nom')});}
+function svcText333(S){return fill333(T333.dr.hours,{D:ymLabel333(tickYM333(S.t0+S.m),'since')});}
 if(B333.heroAt278)heroAt278=function(tick,...a){
  try{const t=tick==null?(typeof now278==='function'?now278():s?.clock?.ticks):tick;const S=s&&!s.dead?full333svc(t):null;if(S&&(st333r()?.dr?.serve))return {at:'service',until:S.t0+S.m,text:svcText333(S)};}catch(e){}
  return B333.heroAt278.call(this,tick,...a);
@@ -581,6 +625,7 @@ if(B333.heroAway278)heroAway278=function(tick,...a){const h=heroAt278(tick);retu
 if(B333.jobHours27516)jobHours27516=function(...a){try{const S=s?.job?full333svc(shown333()):null;if(S)return svcText333(S);}catch(e){}return B333.jobHours27516.apply(this,a);};
 // Деньги: довольствие — строка «Финансов», monthlyBudget и зачисление после месяца (одна pay333 на тике).
 monthlyFinance=function(...args){
+ hold302_333(); // работа, найденная после повестки, — тоже на паузе с первого месяца службы
  const out=B333.monthlyFinance.apply(this,args);
  try{
   const dr=st333r()?.dr,t=s?.clock?.ticks;
@@ -608,16 +653,44 @@ if(B333.forecast27514)forecast27514=function(n=6,...rest){
  }catch(e){console.error(e);}
  return out;
 };
+// Прогноз: работа кончается по возрасту в день рождения (game.js: возраст = workEndAge283 года этого дня рождения). Прежний
+// at27514 сверяет возраст с законом года последнего месяца окна — если закон сдвинул возраст внутри окна (новость о
+// пенсии), прогноз возвращал работу. Здесь — по году каждого дня рождения в окне.
+if(B333.at27514)at27514=function(k,fn,...rest){
+ try{
+  if(s&&s.job&&s.clock&&k>1&&typeof workEndAge283==='function'){
+   const x=s.clock,m0=x.month,y0=s.year,bm=s.birthMonth??0,a0=s.age;let age=a0,cut=false;
+   for(let j=1;j<k;j++)if((m0+j)%12===bm){
+    const was=age;age++;
+    const ky=s.year,ka=s.age;s.year=y0+Math.floor((m0+j)/12);s.age=age;let end;
+    try{end=workEndAge283();}finally{s.year=ky;s.age=ka;}
+    if(!cut&&Number.isInteger(end)&&was<end&&age>=end)cut=true;
+   }
+   if(cut){
+    // прежний at27514 и сам снимет работу (закон года окна тот же) — не вмешиваемся
+    let endK=null;const ky=s.year,ka=s.age;s.year=y0+Math.floor((m0+k-1)/12);s.age=age;
+    try{endK=workEndAge283();}finally{s.year=ky;s.age=ka;}
+    if(a0<endK&&age>=endK)return B333.at27514.call(this,k,fn,...rest);
+    const job=s.job,last=s.flags.lastSalary;s.flags.lastSalary=job.salary;s.job=null;
+    try{return B333.at27514.call(this,k,fn,...rest);}finally{s.job=job;s.flags.lastSalary=last;}
+   }
+  }
+ }catch(e){console.error(e);}
+ return B333.at27514.call(this,k,fn,...rest);
+};
 
 // ---------- Китай: гражданство или вид на жительство ----------
 function cnKey333(){
  try{const h=(path16().residenceHistory||[]).filter(x=>x.country==='cn').at(-1);return h?fin333(h.from):0;}catch(e){return 0;}
 }
+function cnFits333(){return s&&s.country==='cn'&&fin333(s.age)>=18&&!citizen333('cn')&&(s.citizenships||[]).length>0;}
+// Уже живёте в Китае не гражданином при открытии старого сохранения или при продолжении — без окна, «готовиться».
+function cnSilent333(st){try{if(cnFits333())st.cn={k:cnKey333(),ask:fin333(s.clock.ticks),until:fin333(s.clock.ticks),pick:'cit',silent:1};}catch(e){}}
 function cnMonth333(st,T){
- if(s.country!=='cn'||fin333(s.age)<18||citizen333('cn')||!(s.citizenships||[]).length)return;
+ if(!cnFits333())return;
  const k=cnKey333();
  if(st.cn&&st.cn.k===k){
-  if(st.cn.pick==null&&T>=st.cn.until){st.cn.pick='res';st.cn.late=1;dropQ333('cn333');cnRec333('res');}
+  if(st.cn.pick==null&&T>=st.cn.until){st.cn.pick='cit';st.cn.late=1;dropQ333('cn333');} // без ответа — ничего не закрыто
   return;
  }
  st.cn={k,ask:T,until:T+C333.cn.ask,pick:null};
@@ -626,15 +699,24 @@ function cnMonth333(st,T){
 function cnRec333(pick){const p=T333.cn.rec[pick];if(p)log(fill333(p[0]),fill333(p[1]),'Гражданство',true);}
 function cnPick333(pick){
  const st=st333r();if(!st?.cn)return;
- st.cn.pick=pick;st.cn.t=s.clock.ticks;dropQ333('cn333');
- cnRec333(pick);save();
+ const was=st.cn.pick;
+ st.cn.pick=pick;st.cn.t=s.clock.ticks;delete st.cn.silent;dropQ333('cn333');
+ if(was!==pick)cnRec333(pick);
+ save();
+}
+// Сколько ещё жить в Китае до заявления: срок 231 минус прожитое (учёт 231, иначе история проживания).
+function cnLeft333(){
+ const need=typeof citizenshipRules231==='object'?fin333(citizenshipRules231.cn?.months,120):120;
+ let lived=0;
+ try{lived=typeof livedHere332==='function'?fin333(livedHere332('cn')):Math.max(0,fin333(s.clock.ticks)-cnKey333());}catch(e){lived=0;}
+ return Math.max(0,need-lived);
 }
 function cnWin333(){
  const st=st333r(),P=st?.cn;if(!P)return null;
- const N=typeof citizenshipRules231==='object'?Math.round(fin333(citizenshipRules231.cn?.months,120)/12):10;
+ const left=cnLeft333(),Y=Math.ceil(left/12);
  const D=ymLabel333(tickYM333(P.until),'since'),K=T333.cn;
- const ny=typeof years==='function'?years(N):N+' лет';
- const opts=[{label:K.cit,hint:fill333(K.hCit,{N:ny}),fn:()=>cnPick333('cit')},{label:K.res,hint:K.hRes,fn:()=>cnPick333('res')}];
+ const N=left<=0?K.now:typeof years==='function'?'через '+years(Y):'через '+Y+' лет';
+ const opts=[{label:K.cit,hint:fill333(K.hCit,{N}),fn:()=>cnPick333('cit')},{label:K.res,hint:K.hRes,fn:()=>cnPick333('res')}];
  if(P.pick==null)opts.push({label:K.later,hint:fill333(K.hLater,{D}),fn:()=>{}});
  const card={kind:'cn333',area:'Гражданство',title:K.title,h2:'hide',build:()=>({rows:[],need:[],more:[],main:[K.cit,K.res],settings:[],foot:[],text:false,sub:K.text})};
  return {title:K.title,text:K.text,opts,card};
@@ -644,7 +726,15 @@ if(B333.naturalizationQuote45)naturalizationQuote45=function(...a){
  try{if(q&&q.country==='cn'&&st333r()?.cn?.pick==='res'&&Array.isArray(q.reasons)&&!q.reasons.includes(T333.cn.why))q.reasons.push(T333.cn.why);}catch(e){}
  return q;
 };
-
+// «Путь к гражданству» 332 и окно «Гражданства»: строка о прежнем гражданстве — по закону этого года (геттер), а не текст
+// таблицы 332, если новость его поменяла.
+try{
+ if(typeof migr332Cit==='object')for(const cc of Object.keys(migr332Cit)){
+  const I=migr332Cit[cc];if(!I||Object.getOwnPropertyDescriptor(I,'dual')?.get)continue;
+  let txt=I.dual;
+  Object.defineProperty(I,'dual',{get(){try{if(s&&dualOrig333[cc]!=null){const now=!!dual333(cc,s.year);if(now!==dualOrig333[cc])return now?T333.dualYes:T333.dualNo;}}catch(e){}return txt;},set(v){txt=v;},enumerable:true,configurable:true});
+ }
+}catch(e){console.error(e);}
 // ---------- Окна очереди (открывает news333-win.js) ----------
 function show333(v){
  if(typeof nextCard273!=='undefined'&&v.card){nextCard273=v.card;try{return show(v.title,v.text,v.opts);}finally{nextCard273=null;}}
@@ -756,9 +846,10 @@ function newsMenu333(cc){
  cc=cc&&countries[cc]?cc:s.country;
  const W=T333.win,{ann,was}=newsRows333(cc),rows=[],more=[];
  const row=(e,soon)=>{const [t,x]=full333(e);return {label:soon?fill333(W.from,{D:ymLabel333(e.ey*12+e.em,'since')}):ymLabel333(e.ey*12+e.em,'nom'),value:t,note:x};};
- if(ann.length)rows.push({label:W.ann,value:''},...ann.map(e=>row(e,true)));
+ const cnt=n=>{const t=n%10,h=n%100;return n+' '+(t===1&&h!==11?'новость':t>=2&&t<=4&&(h<12||h>14)?'новости':'новостей');};
+ if(ann.length)rows.push({label:W.ann,value:cnt(ann.length)},...ann.map(e=>row(e,true)));
  const shown=was.slice(0,12);
- if(shown.length)rows.push({label:W.was,value:''},...shown.map(e=>row(e,false)));
+ if(shown.length)rows.push({label:W.was,value:cnt(was.length)},...shown.map(e=>row(e,false)));
  if(!ann.length&&!shown.length)rows.push({label:'',value:W.none});
  if(was.length>12)more.push({title:W.more,text:was.slice(12).map(e=>{const [t]=full333(e);return ymLabel333(e.ey*12+e.em,'nom')+' — '+t;}).join('\n')});
  const st=st333r(),mode=st?st.mode:defMode333();
@@ -847,8 +938,9 @@ if(B333.transformLife274)transformLife274=function(F,O,...rest){
   const src=O?.news333;
   if(F&&src&&src.v===333){
    const n=JSON.parse(JSON.stringify(src));
-   n.dr={};n.cn=null;n.mt=null;n.young=fin333(F.age)<C333.draft.age;n.lcc=null;n.nv=null;
+   n.dr={};n.cn=null;n.mt=null;n.young=fin333(F.age)<C333.draft.age;n.lcc=null;delete n.nv;
    F.news333=n;
+   if(F===s)cnSilent333(n); // наследник уже живёт в Китае — без окна
   }
  }catch(e){console.error(e);}
  return out;
