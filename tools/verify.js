@@ -189,7 +189,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     });
     check('привычки: отказ при зависимости даёт ломку (первый из двух месяцев уже засчитан)', wd.withdrawal === 1 && wd.log && wd.mood === 67, wd);
     const cr = await pg.evaluate(() => {
-      s.pending = []; s.mood = 30; const h = habits78().smoke;
+      s.pending = []; s.mood = 30; s.habitBent2772 = { smoke: null, drink: null }; /* 281.1: без склонности 277.2 */ const h = habits78().smoke;
       const rnd = Math.random; Math.random = () => 0; try { habitMonth261({ smoke: 5, drink: 0 }); } finally { Math.random = rnd; }
       return s.pending.map(q => q.type + ':' + q.kind);
     });

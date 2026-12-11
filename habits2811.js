@@ -78,10 +78,18 @@ function bent2811(p,kind){
  try{return habitBent2772(p)?.[kind]||null;}catch(e){return null;}
 }
 // Сила после ещё одного эпизода (не регулярного): то, что поставит useHabit78 с этой сборкой.
+// Окно повтора «склонного» после эпизода в месяц u: до первого месяца u+k (k = 4…6), кратного 3, минус 1 — в тот месяц
+// habits78 снимает единицу силы (так же считает untilTick2739), но не меньше прежних 4 мес.
+function proneWin2811(u){let k=4;while(k<C2811.bent.prone.window&&(u+k)%3!==0)k++;return Math.max(4,k-1);}
+function proneUntil2811(u){let k=4;while(k<C2811.bent.prone.window&&(u+k)%3!==0)k++;return u+k-1;}
+function rep2811(kind,h,t){
+ const u=h?.used,gap=u!=null?t-u:Infinity;
+ if(gap<=4)return true;
+ return bent2811(s,kind)==='prone'&&gap<=proneWin2811(u);
+}
 function next2811(kind,h,t){
- const st=h?.strength||0,u=h?.used,gap=u!=null?t-u:Infinity,b=bent2811(s,kind),B=C2811.bent;
- let rep=gap<=4;
- if(b==='prone'&&gap<=B.prone.window)rep=true;
+ const st=h?.strength||0,b=bent2811(s,kind),B=C2811.bent;
+ const rep=rep2811(kind,h,t);
  if(!rep)return 1;
  if(b==='resist'&&st>=1&&h2811('stick|'+kind+'|'+t)>=B.resist.stick)return st;
  if(b==='prone'&&st>=1&&st<3)return Math.min(3,st+B.prone.step);
@@ -90,16 +98,21 @@ function next2811(kind,h,t){
 useHabit78=function(kind,...a){
  const h=s&&typeof habits78==='function'?habits78()[kind]:null,t=t2811();
  if(!h||s.age<18||s.dead||h.used===t||(h.strength>=3&&!h.mode)||!bent2811(s,kind))return B2811.useHabit78.call(this,kind,...a);
- const st0=h.strength||0,u0=h.used,target=next2811(kind,h,t),plain=u0!=null&&t-u0<=4?Math.min(6,st0+1):1;
- let pre=null;
- // Прежняя функция ставит «повтор +1»: подставить силу на единицу ниже нужной и «прошлый раз — месяц назад».
- if(target!==plain&&target>=1){pre={strength:h.strength,used:h.used};h.strength=target-1;h.used=t-1;}
+ const st0=h.strength||0,u0=h.used,rep=rep2811(kind,h,t),target=next2811(kind,h,t),plain=u0!=null&&t-u0<=4?Math.min(6,st0+1):1;
+ let pre=null,post=null;
+ // Прежняя функция ставит «повтор +1». Сила от 3 («Сокращение», «Пауза») и не прицепилось — цена эпизода по прежней
+ // силе, сила возвращается после (post); иначе — подставить силу на единицу ниже нужной и «прошлый раз — месяц назад».
+ if(target!==plain&&target>=1){
+  if(st0>=3&&target===st0)post=st0;
+  else{pre={strength:h.strength,used:h.used};h.strength=target-1;h.used=t-1;}
+ }
  const ok=B2811.useHabit78.call(this,kind,...a);
  if(!ok&&pre){h.strength=pre.strength;h.used=pre.used;}
+ if(ok&&post!=null)h.strength=post;
  if(ok){
   try{
    const z=st2811(),b=bent2811(s,kind);
-   if(b==='resist'&&st0>=1&&target===st0&&!z.told['resist:'+kind]){z.told['resist:'+kind]=t;log(T2811.resist.title[kind],T2811.resist.text[kind],'Привычки');}
+   if(b==='resist'&&rep&&st0>=1&&target===st0&&!z.told['resist:'+kind]){z.told['resist:'+kind]=t;log(T2811.resist.title[kind],T2811.resist.text[kind],'Привычки');}
    if(b==='prone'&&target>=3&&st0<2&&!z.told['prone:'+kind]){z.told['prone:'+kind]=t;log(T2811.prone.title[kind],T2811.prone.text[kind],'Привычки');}
   }catch(e){console.error(e);}
  }
@@ -110,11 +123,25 @@ if(B2811.habitPlan2739)habitPlan2739=function(kind,...a){
  try{
   if(P&&!P.recurring&&!P.used&&bent2811(s,kind)){
    P.next=next2811(kind,P.h,P.t);
-   if(bent2811(s,kind)==='prone')P.until=P.t+C2811.bent.prone.window;
+   if(bent2811(s,kind)==='prone')P.until=proneUntil2811(P.t);
   }
  }catch(e){console.error(e);}
  return P;
 };
+// Подсказка «склонного»: привычка со второго раза.
+if(typeof habitHint2739==='function'){
+ const hb=habitHint2739;
+ habitHint2739=function(kind,...a){
+  try{
+   if(bent2811(s,kind)==='prone'&&typeof habitPlan2739==='function'&&typeof fill2739==='function'){
+    const P=habitPlan2739(kind);
+    if(P&&!P.used&&!P.recurring&&!P.mode&&P.next<3)
+     return fill2739(T2811.prone.hint,{cost:money(P.cost),mood:P.mood,reg:money(P.reg),until:typeof until2739==='function'?until2739(P.until):''});
+   }
+  }catch(e){console.error(e);}
+  return hb.call(this,kind,...a);
+ };
+}
 function relMul2811(kind){
  let m=1;const b=bent2811(s,kind),B=C2811.bent;
  if(b==='prone')m*=B.prone.relapse;else if(b==='resist')m*=B.resist.relapse;
@@ -156,7 +183,9 @@ if(B2811.autoHabit2771)autoHabit2771=function(why,...a){
 // ---------- 2. Привычки партнёра ----------
 function partnerOf2811(){
  const P=typeof currentPartner==='function'?currentPartner():null;
- return P&&P.alive!==false&&P.age>=18&&P.cohabit&&(P.country||s.country)===s.country?P:null;
+ if(!P||P.alive===false||!(P.age>=18))return null;
+ if(typeof livesWith75==='function'){try{return livesWith75(P)?P:null;}catch(e){}}
+ return P.cohabit&&(P.country||s.country)===s.country?P:null;
 }
 // Курит / много пьёт ли человек (по стране, полу, склонности; бросил по вашей просьбе — нет). Только чтение.
 function npcHabit2811(P,kind){
@@ -177,27 +206,60 @@ function passive2811(){
  if(!P||!npcHabit2811(P,'smoke'))return 0;
  return C2811.partner.passive*(P.cut2811?.smoke!=null?.5:1);
 }
-healthCeiling259=function(...a){
- const v=B2811.healthCeiling259.apply(this,a);
- try{const p=passive2811();if(p>0&&Number.isFinite(v))return Math.max(5,Math.round(v-p));}catch(e){console.error(e);}
- return v;
-};
-function partnerMonth2811(z,t){
+// Пассивное курение — в общей сумме habitPenalty261 (healthCeiling259 261 вычитает её до округления).
+if(typeof habitPenalty261==='function'){
+ const hp=habitPenalty261;
+ habitPenalty261=function(...a){
+  const out=hp.apply(this,a);
+  try{const p=passive2811();if(p>0&&out&&Number.isFinite(out.total)){out.passive2811=p;out.total+=p;}}catch(e){console.error(e);}
+  return out;
+ };
+}
+// Давление 281.1 на отношения: раз в квартал, по источнику (key) — не больше cap напряжения и aCap тепла сверх
+// прежнего; источник пропал — отдаётся назад (back за квартал). z.rel[id][key] = {s, a} — сколько уже добавлено.
+function press2811(z,P,key,on,d,cause){
+ if(!P||P.alive===false)return;
+ const X=C2811.press,r=(z.rel??={})[P.id]??={},a=r[key]??={s:0,a:0};
+ if(t2811()%3!==0)return;
+ if(on){
+  const ds=Math.max(0,Math.min(fin2811(d.strain)*3,(d.cap??X.cap)-a.s)),da=Math.max(0,Math.min(fin2811(d.affection)*3,(d.aCap??X.aCap)-a.a));
+  if(ds<=0&&da<=0)return;
+  a.s+=ds;a.a+=da;
+  const dl={};if(ds>0)dl.strain=ds;if(da>0)dl.affection=-da;
+  rel2811(P,dl,cause);
+ }else if(a.s>0||a.a>0){
+  const ds=Math.min(a.s,X.back),da=Math.min(a.a,X.backA);
+  a.s-=ds;a.a-=da;
+  calm2811(()=>rel(P,{strain:-ds,affection:da}));
+  if(a.s<=0&&a.a<=0)delete r[key];
+ }
+}
+// Источники, которых сейчас нет, отдают назад (у всех, у кого что-то копилось).
+function pressIdle2811(z,live){
+ for(const [id,r] of Object.entries(z.rel||{})){
+  const P=(s.people||[]).find(p=>p.id===id);
+  if(!P||P.alive===false){delete z.rel[id];continue;}
+  for(const key of Object.keys(r))if(!live.has(id+'|'+key))press2811(z,P,key,false);
+ }
+}
+function partnerMonth2811(z,t,live){
  const P=partnerOf2811();if(!P)return;
- const C=C2811.partner;
+ const C=C2811.partner;let rate=0;
  for(const kind of ['smoke','drink']){
   if(!npcHabit2811(P,kind))continue;
   if(regular2811(kind))continue;
   const cut=P.cut2811?.[kind]!=null?.5:1;
-  rel2811(P,{strain:C.strain*cut},'home');
+  rate=Math.max(rate,C.strain*cut);
   const last=z.sk??-99;
   if(t-last>=C.sketchGap&&h2811('sk|'+kind+'|'+P.id+'|'+t)<C.sketch*cut){
    const L=T2811.partner;
    if(logged2811(()=>log(fill2811(kind==='smoke'?L.sketchTitle:L.drinkTitle,{N:P},P),fill2811(pick2811(kind==='smoke'?L.smokeSketch:L.drinkSketch,'skt|'+P.id+'|'+t),{N:P},P),'Привычки')))z.sk=t;
   }
  }
+ // Курит и пьёт — один источник с одним потолком.
+ if(rate>0){live.add(P.id+'|phab');press2811(z,P,'phab',true,{strain:rate,cap:C.cap},'home');}
  // Партнёр не курит, а вы — да: напряжение «привычка» (275.47), разговор — прежний concern261.
- for(const kind of ['smoke','drink'])if(regular2811(kind)&&!npcHabit2811(P,kind))rel2811(P,{strain:C.heroStrain},'habit');
+ if(['smoke','drink'].some(kind=>regular2811(kind)&&!npcHabit2811(P,kind))){live.add(P.id+'|hhab');press2811(z,P,'hhab',true,{strain:C.heroStrain,cap:C.heroCap},'habit');}
 }
 function askQuote2811(P,kind){
  if(typeof persuade27586!=='function')return null;
@@ -251,14 +313,15 @@ function betEpisode2811(z,t){
  else if(!z.told.bet){z.told.bet=t;log(B.ep,fill2811(B.epText,{M:money(amt)}),'Привычки');}
  return true;
 }
-function betMonth2811(z,t){
+function betMonth2811(z,t,live){
  const b=z.bet,C=C2811.bet,B=T2811.bet;
  const why=typeof hard2771==='function'?hard2771():[];
  if(betRegular2811()){
   if(b.paid===t){
    b.years=fin2811(b.years)+1/12;
+   b.strength=Math.min(6,(b.strength||3)+1);
    s.mood=clamp(s.mood+C.mood);
-   const P=partnerOf2811();if(P)rel2811(P,{strain:C.strain},'money');
+   const P=partnerOf2811();if(P){live.add(P.id+'|bet');press2811(z,P,'bet',true,{strain:C.strain,cap:C.cap},'money');}
    if(t-(z.win??-99)>=12&&h2811('win|'+t)<C.win){if(logged2811(()=>log(B.win,B.winText,'Привычки')))z.win=t;s.mood=clamp(s.mood+3);}
   }
   return;
@@ -271,7 +334,9 @@ function betMonth2811(z,t){
  if(b.mode&&b.strength>=4&&why.length&&h2811('slip|'+t)<C.relapse*(psyOn2811()?.8:1)){delete b.mode;b.wd=0;log(B.slip,B.slipText,'Привычки');return;}
  // Эпизод в тяжёлый период.
  if(!b.mode&&why.length&&b.used!==t){
-  let p=C.start*why.length;
+  // Привязано к «привычке самой» 277.1: тесты, которые её выключают (thought277.auto.base = 0), выключают и ставки.
+  const ab=typeof thought277==='object'&&thought277?.auto?fin2811(thought277.auto.base)/.05:1;
+  let p=C.start*why.length*ab;
   if((b.strength||0)>0||b.used!=null&&t-b.used<=24)p*=2.5;
   const bb=betBent2811();if(bb)p*=C2811.bent[bb].auto;
   p=Math.min(C.cap,p);
@@ -349,20 +414,22 @@ function overNow2811(){
  return short||fin2811(s.workHours)>=C2811.burn.over.hours;
 }
 function leaveNow2811(t){try{return typeof leaveNow302==='function'&&leaveNow302(t);}catch(e){return false;}}
+// Счёт не выше порога + top; пока выгорание — не копится. Выход — calm месяцев без перегрузки подряд (3–6 по зерну
+// выгорания; в отпуске или у психолога месяц засчитывается за два), счёт тогда — до endAt.
 function burnMonth2811(z,t){
- const B=C2811.burn,u=z.burn;
- const over=overNow2811()&&fin2811(s.clock.fatigue)>=B.over.fatigue;
- if(over&&!leaveNow2811(t))u.sc=fin2811(u.sc)+B.up;
- else u.sc=Math.max(0,fin2811(u.sc)-(working2811()?B.decay:B.idle));
- if(leaveNow2811(t)||psyOn2811())u.sc=Math.max(0,u.sc-B.help);
+ const B=C2811.burn,u=z.burn,th=burnTh2811(),help=leaveNow2811(t)||psyOn2811();
+ const over=overNow2811()&&fin2811(s.clock.fatigue)>=B.over.fatigue&&!leaveNow2811(t);
+ if(over&&!u.on)u.sc=Math.min(th+B.top,fin2811(u.sc)+B.up);
+ else if(!over)u.sc=Math.max(0,fin2811(u.sc)-(working2811()?B.decay:B.idle)-(help?B.help:0));
  u.sc=+u.sc.toFixed(3);
- if(!u.on&&u.sc>=burnTh2811()){
-  u.on={t0:t};u.n=(u.n||0)+1;
+ if(!u.on&&u.sc>=th){
+  u.on={t0:t,calm:0,need:B.calm[0]+Math.floor(h2811('calm|'+t)*(B.calm[1]-B.calm[0]+1))};u.n=(u.n||0)+1;
   s.mood=clamp(s.mood-3);
   log(T2811.burn.title,fill2811(T2811.burn.text),'Здоровье');
  }else if(u.on){
-  if(s.job&&typeof company18==='function')calm2811(()=>{const c=company18();if(c&&Number.isFinite(c.performance))c.performance=clamp(c.performance-B.perf);});
-  if(u.sc<=B.endAt&&t-u.on.t0>=B.minMonths){u.on=null;u.last=t;log(T2811.burn.end,T2811.burn.endText,'Здоровье');}
+  u.on.calm=over?0:fin2811(u.on.calm)+(help?2:1);
+  if(s.job&&typeof company18==='function')calm2811(()=>{const c=company18();if(c&&Number.isFinite(c.performance)&&c.performance>B.perfFloor)c.performance=Math.max(B.perfFloor,clamp(c.performance-B.perf));});
+  if(u.on.calm>=(u.on.need||B.calm[0])&&t-u.on.t0>=B.minMonths){u.on=null;u.last=t;u.sc=Math.min(u.sc,B.endAt);log(T2811.burn.end,T2811.burn.endText,'Здоровье');}
  }
 }
 function psyFee2811(){return Math.max(1,Math.round(fin2811(c().cost)*C2811.psy.fee));}
@@ -380,7 +447,6 @@ function startPsy2811(back){
   if(psyOn2811())return;
   if(!spend231(tot,B.psyPay))return;
   task16('psy2811',B.psyTask,C2811.psy.months,{fee2811:tot},C2811.psy.hours);
-  log(B.psyStart,B.psyStartText,'Здоровье');
  };
  if(typeof gate276==='function'&&!gate276({label:B.psyTask,hours:C2811.psy.hours,area:'plans',go,back:back||burnMenu2811}))return false;
  go();save();render();
@@ -425,6 +491,7 @@ function hourly2811(){
  const j=s?.job;if(!j||j.suspended28||!(fin2811(j.salary)>0))return 0;
  return j.salary/(fin2811(s.workHours)||40);
 }
+function jobKey2811(){const j=s?.job;return j?[j.company||j.employer||'',j.title||'',j.profession||''].join('|'):'';}
 function ownSnap2811(){
  const homes=(s.properties||[]).filter(x=>x&&!x.share274&&!x.inherited58&&!x.inherited).map(x=>String(x.id||''));
  const cars=(s.transport56?.vehicles||[]).filter(v=>v&&v.status==='owned'&&v.owner==='player'&&!v.gift).map(v=>String(v.id||''));
@@ -439,11 +506,11 @@ function joyMonth2811(z,t,first){
  const r=hourly2811(),cc=s.country,o=z.sal;
  if(!first&&r>0&&o&&o.cc===cc&&o.r>0){
   const q=r/o.r;
-  if((s.job?.idx294?.t??null)!==(o.it??null)){}
+  if(o.job===jobKey2811()&&(s.job?.idx294?.t??null)!==(o.it??null)){}
   else if(q>=J.min)joyAdd2811(z,Math.min(J.max,Math.round(J.k*Math.log(q))),J.fade);
   else if(q<=1/J.min)joyAdd2811(z,Math.max(-J.max,Math.round(J.k*Math.log(q))),J.loss);
  }
- z.sal=r>0?{cc,r,it:s.job?.idx294?.t??null}:null;
+ z.sal=r>0?{cc,r,it:s.job?.idx294?.t??null,job:jobKey2811()}:null;
  const own=ownSnap2811();
  if(!first&&z.own){
   if(own.h.some(id=>!z.own.h.includes(id)))joyAdd2811(z,J.home,J.fade);
@@ -488,19 +555,26 @@ moodBase27545=function(...a){
 };
 
 // ---------- 7. Переработка ----------
-function overMonth2811(z,t){
- const C=C2811.over;
- const busy=working2811()&&(fin2811(s.workHours)>=C.hours||(()=>{try{const st=timeState276();return fin2811(st.strain)>0&&(st.strainCool||0)===0;}catch(e){return false;}})());
- z.ow=busy?(z.ow||0)+1:0;
+// Доля переработки: часы работы сверх over.hours (до +share.hours — 1) или нехватка недели 276 (до share.miss ч — 1).
+function overShare2811(){
+ const C=C2811.over;let w=0;
+ if(s.job&&!s.job.suspended28)w=Math.max(w,Math.min(1,(fin2811(s.workHours)-C.hours+1)/C.share.hours));
+ if(working2811()){try{const st=timeState276(),m=typeof monthNow276==='function'?monthNow276():null;
+  if(fin2811(st.strain)>0&&(st.strainCool||0)===0)w=Math.max(w,Math.min(1,Math.max(.1,fin2811(m?.missing)/C.share.miss)));}catch(e){}}
+ return Math.max(0,w);
+}
+function overMonth2811(z,t,live){
+ const C=C2811.over,w=overShare2811();
+ z.ow=w>0?(z.ow||0)+1:0;
  if(z.ow<C.months)return;
  const P=partnerOf2811();
  if(P){
-  rel2811(P,{affection:-C.affection,strain:C.strain},'work');
+  live.add(P.id+'|over');press2811(z,P,'over',true,{affection:C.affection*w,strain:C.strain*w,cap:C.cap,aCap:C.aCap},'work');
   if(t-(z.os??-99)>=C.gap&&h2811('ow|'+P.id+'|'+t)<C.sketch){
    if(logged2811(()=>log(fill2811(T2811.over.title,{N:P},P),fill2811(pick2811(T2811.over.text,'owt|'+t),{N:P},P),'Семья')))z.os=t;
   }
  }
- try{if(typeof children54==='function')calm2811(()=>{for(const k of children54())if(!k.city18||k.city18===residenceCity())rel(k,{affection:-C.kids});});}catch(e){console.error(e);}
+ try{if(typeof children54==='function')for(const k of calm2811(()=>children54()))if(!k.city18||k.city18===residenceCity()){live.add(k.id+'|over');press2811(z,k,'over',true,{affection:C.kids*w,strain:0,aCap:C.kidsCap});}}catch(e){console.error(e);}
 }
 
 // ---------- Мысли 277.1 ----------
@@ -556,6 +630,11 @@ if(B2811.actionCatalog24)actionCatalog24=function(...a){
  return list;
 };
 
+// «Психолог · начало» — когда встречи начались (дело пошло), а не при оплате.
+function psyStart2811(z){
+ const task=(s.clock.tasks||[]).find(x=>x&&x.kind==='psy2811'&&!['completed','cancelled','planned','paused'].includes(x.state));
+ if(task&&!task.told2811){task.told2811=1;log(T2811.burn.psyStart,T2811.burn.psyStartText,'Здоровье');}
+}
 // ---------- Месяц ----------
 function month2811(){
  if(!s||s.dead||!s.clock)return;
@@ -565,10 +644,13 @@ function month2811(){
  joyMonth2811(z,t,first);
  if(s.age<18)return;
  if(!first){
-  partnerMonth2811(z,t);
-  betMonth2811(z,t);
+  const live=new Set();
+  partnerMonth2811(z,t,live);
+  betMonth2811(z,t,live);
   burnMonth2811(z,t);
-  overMonth2811(z,t);
+  overMonth2811(z,t,live);
+  pressIdle2811(z,live);
+  psyStart2811(z);
  }
 }
 autonomousMonth=function(...a){
@@ -576,9 +658,17 @@ autonomousMonth=function(...a){
  try{month2811();}catch(e){console.error(e);}
  return out;
 };
-// Продолжение жизни: всё заново.
-if(B2811.transformLife274)transformLife274=function(F,O,...rest){
- const out=B2811.transformLife274.call(this,F,O,...rest);
- try{if(F&&F!==O&&F.habits2811)delete F.habits2811;}catch(e){console.error(e);}
+// Продолжение жизни: всё заново; за курящего или пьющего человека новый герой получает привычку умеренной силы.
+if(B2811.transformLife274)transformLife274=function(F,O,R,...rest){
+ let had=null;
+ try{if(R&&R.age>=18)had=['smoke','drink'].filter(k=>npcHabit2811(R,k));}catch(e){had=null;}
+ const out=B2811.transformLife274.call(this,F,O,R,...rest);
+ try{
+  if(F&&F!==O&&F.habits2811)delete F.habits2811;
+  if(F&&F!==O&&had&&had.length){
+   const H=F.habits78??={smoke:{strength:0},drink:{strength:0}},tk=F.clock?.ticks??0;
+   for(const k of had){H[k]??={strength:0};if((H[k].strength||0)<C2811.heir.strength){H[k].strength=C2811.heir.strength;H[k].used=tk;}}
+  }
+ }catch(e){console.error(e);}
  return out;
 };
