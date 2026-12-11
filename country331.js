@@ -39,7 +39,7 @@ const B331={autonomousMonth,log,transformLife274:typeof transformLife274==='func
  decisionActive24:typeof decisionActive24==='function'?decisionActive24:null,
  openDecision24:typeof openDecision24==='function'?openDecision24:null,
  dismissKind59:typeof dismissKind59==='function'?dismissKind59:null,
- topic270:typeof topic270==='function'?topic270:null,
+ topic270:typeof topic270==='function'?topic270:null,homeCost:typeof homeCost==='function'?homeCost:null,
  mustFree277:typeof mustFree277==='function'?mustFree277:null};
 const C331=country331Cfg,T331=country331T;
 
@@ -94,15 +94,25 @@ function rec331(title,text,tag='Жилье',major=true){return log(title,text,ta
 
 // ---------- Бедствия ----------
 const kinds331=['fire','flood','quake','storm','wild'];
-function areaMul331(kind){
- const a=typeof area288==='function'&&typeof homeArea288==='function'?area288(homeArea288()):null;
- if(!a)return 1;
+// Район 288 дома (homeArea288 уже отдаёт запись района, не id). Лесной пожар — только за городом: городок, деревня,
+// зелёный пригород и дальняя окраина (у прежнего «пригорода» без района — да, у «центра» — нет).
+function homeArea331(){
+ if(typeof homeArea288!=='function')return null;
+ const a=homeArea288();
+ return typeof a==='string'&&typeof area288==='function'?area288(a):a&&typeof a==='object'?a:null;
+}
+function areaMul331(kind,a=homeArea331()){
  const A=C331.dis.area;
+ if(kind==='wild'){
+  if(!a)return s?.housing?.area==='center'?0:1;
+  if(a.kind==='district'&&!A.wildIn.includes(a.type))return 0;
+ }
+ if(!a)return 1;
  return fin331((A[a.type]||A[a.kind]||{})[kind],1);
 }
-function rates331(cc){
- const out={};
- for(const k of kinds331)out[k]=Math.max(0,fin331(norm331(cc,'risk.'+k)))*areaMul331(k)/1000/12*fin331(C331.dis.rate,1);
+function rates331(cc,a){
+ const out={};if(a===undefined)a=homeArea331();
+ for(const k of kinds331)out[k]=Math.max(0,fin331(norm331(cc,'risk.'+k)))*areaMul331(k,a)/1000/12*fin331(C331.dis.rate,1);
  return out;
 }
 function homeKind331(){
@@ -112,6 +122,8 @@ function homeKind331(){
  if(h.mode==='rent'&&!(h.listing41?.dorm68))return 'rent';
  return 'other';
 }
+// Адрес героя: сменился — значит, переехали.
+function homeKey331(){const h=s.housing||{};return [h.mode,h.city,h.listing41?.id||'',h.propertyId||''].join('|');} // без lease40: договор пересоздаётся и без переезда
 function relHere331(){
  const city=typeof residenceCity==='function'?residenceCity():'',mate=typeof currentPartner==='function'?currentPartner():null;
  return (s.people||[]).find(p=>p&&p.alive!==false&&p.id!==mate?.id&&p.age>=18&&p.country===s.country
@@ -128,13 +140,16 @@ function disPlan331(t){
  for(const k of kinds331){r-=R[k];if(R[k]>0)kind=k;if(r<0)break;}
  const S=C331.dis.sev,x=h331('sev|'+t);
  const sev=x<S.p[0]?0:x<S.p[0]+S.p[1]?1:2;
- const mode=homeKind331();
- const plan={t,kind,sev,mode,cc,city:typeof residenceCity==='function'?residenceCity():''};
+ const mode=homeKind331(),h=s.housing||{};
+ const plan={t,kind,sev,mode,cc,city:typeof residenceCity==='function'?residenceCity():'',home:homeKey331(),hm:h.mode||''};
  if(mode==='own'||mode==='rent'){
-  const prop=mode==='own'?(s.properties||[]).find(p=>p.id===s.housing.propertyId):null;
-  const val=prop&&typeof propertyValue==='function'?fin331(propertyValue(prop)):0;
-  const dmg=Math.round(mode==='own'?val*S.own[sev]:fin331(c().cost)*S.rent[sev]);
-  const key=prop?'p'+prop.id:'r'+(s.housing.lease40||s.housing.listing41?.id||'');
+  const prop=mode==='own'?(s.properties||[]).find(p=>p.id===h.propertyId):null;
+  // Доля 274 (share274): propertyValue — цена всего дома, ущерб — по доле.
+  const sh=prop&&Number.isFinite(prop.share274)&&prop.share274>0&&prop.share274<1?prop.share274:1;
+  const val=prop&&typeof propertyValue==='function'?fin331(propertyValue(prop))*sh:0;
+  const frac=mode==='own'?S.own[sev]:0;
+  const dmg=Math.round(mode==='own'?val*frac:fin331(c().cost)*S.rent[sev]);
+  const key=prop?'p'+prop.id:'r'+(h.lease40||h.listing41?.id||'');
   const I=country331[cc]?.ins||[0,0],C=country331[cc]?.cat||[0,0];
   const ins=h331('ins|'+key)<I[mode==='own'?0:1];
   const ok=ins&&(kind==='quake'?h331('catq|'+key)<C[0]:kind==='flood'?h331('catf|'+key)<C[1]:true);
@@ -142,7 +157,7 @@ function disPlan331(t){
   const months=sev===2?S.out[0]+Math.floor(h331('out|'+t)*(S.out[1]-S.out[0]+1)):0;
   const rel=months?relHere331():null;
   const temp=months&&!rel?Math.round(months*rentM331()):0;
-  Object.assign(plan,{prop:prop?.id??null,val,dmg,ins,ok,cover,months,rel:rel?.id??null,temp,cost:Math.max(0,dmg-cover)});
+  Object.assign(plan,{prop:prop?.id??null,val,frac,dmg,ins,ok,cover,months,rel:rel?.id??null,temp,cost:Math.max(0,dmg-cover)});
  }
  return plan;
 }
@@ -153,13 +168,17 @@ function disChance331(t){
  return p;
 }
 function disText331(P){
- const what=pick331(T331.what[P.kind]?.[P.sev]?[T331.what[P.kind][P.sev]]:T331.what.fire,'what|'+P.t);
- let x=what;
+ let x=pick331(T331.what[P.kind]?.[P.sev]?[T331.what[P.kind][P.sev]]:T331.what.fire,'what|'+P.t);
  if(P.mode==='own'||P.mode==='rent'){
   x+=' '+(P.cover>0?fill331(T331.cover,{K:money(P.cover)}):P.ins?T331.coverPart:T331.coverNo);
   if(P.months)x+=' '+fill331(T331.out,{M:P.months});
- }else x+=' '+T331.rec.tOther;
+ }else x+=' '+(T331.rec.other[P.hm]||T331.rec.other.host);
  return x;
+}
+// Съёмщик: пока жить нельзя, аренда за эти месяцы не берётся (homeCost на тиках from…to по тому же договору).
+function outNow331(t=t331()){
+ const o=s?.country331?.out;
+ return !!o&&t>=o.from&&t<=o.to&&s.housing?.mode==='rent'&&homeKey331()===o.home;
 }
 function disMonth331(st,t){
  const p=disChance331(t);
@@ -168,14 +187,22 @@ function disMonth331(st,t){
  st.last=t;st.n=(st.n||0)+1;P.n=st.n;
  rec331(T331.title[P.kind],disText331(P));
  mood331(C331.dis.sev.mood[P.sev]);
+ if(P.mode==='rent'&&P.months)st.out={from:t+1,to:t+P.months,home:P.home};
  if((P.mode==='own'||P.mode==='rent')&&s.age>=18){
   P.until=t+C331.dis.term;st.dis=P;
   if(!s.pending.some(q=>q?.type==='dis331'&&q.n===P.n))s.pending.push({type:'dis331',n:P.n,since:t});
  }else st.hist.push({t,kind:P.kind,sev:P.sev,mode:P.mode,pick:'other'});
 }
+// Без ответа до срока — разрешённый вариант: своё — тяжёлое в рассрочку, иначе как есть; съёмное — обойтись
+// (тяжёлое без родных — временное жильё в рассрочку).
 function disExpire331(st,t){
  const P=st.dis;if(!P||t<P.until)return;
- apply331(P,P.mode==='own'?'keep':'make',true);
+ apply331(P,P.mode==='own'?(P.sev===2?'parts':'keep'):'make',true);
+}
+// Переехали, пока окно ждёт (объявления, любой путь) — бедствие закрывается записью о переезде.
+function moved331(){
+ const st=s?.country331,P=st?.dis;if(!P||s.dead)return;
+ if(homeKey331()!==P.home)apply331(P,'moved');
 }
 // Варианты окна (числа — те, что спишет apply331).
 function disOpts331(P){
@@ -187,21 +214,21 @@ function disOpts331(P){
   const short=cash+1e-6<N;
   out.push({label:fill331(O.now,{K:money(N)}),hint:O.hNow,disabled:short,why:short?O.noCash:undefined,fn:()=>apply331(P,'now')});
   if(N>0)out.push({label:fill331(O.parts,{K:money(mon)}),hint:fill331(O.hParts,{M,K:money(mon)}),fn:()=>apply331(P,'parts')});
-  const loss=Math.round(P.dmg*C331.dis.keep);
-  out.push({label:O.keep,hint:fill331(O.hKeep,{K:money(loss)}),disabled:severe,why:severe?fill331(T331.out,{M:P.months}):undefined,fn:()=>apply331(P,'keep')});
+  const loss=Math.round(P.val*P.frac);
+  out.push({label:O.keep,hint:fill331(P.cover>0?O.hKeepIns:O.hKeep,{K:money(loss),I:money(P.cover)}),disabled:severe,why:severe?O.noKeep:undefined,fn:()=>apply331(P,'keep')});
  }else{
   const N=P.cost+P.temp,short=cash+1e-6<N;
-  out.push({label:fill331(O.buy,{K:money(N)}),hint:O.hBuy,disabled:short,why:short?O.noCash:undefined,fn:()=>apply331(P,'buy')});
+  out.push({label:fill331(O.buy,{K:money(N)}),hint:O.hBuy,disabled:short,why:short?O.noCashRent:undefined,fn:()=>apply331(P,'buy')});
   const noRel=severe&&!relP;
   out.push({label:severe?O.stay:O.make,hint:severe?O.hStay:O.hMake,disabled:noRel,why:noRel?O.noRel:undefined,fn:()=>apply331(P,'make')});
   out.push({label:O.moveOut,hint:O.hMove,fn:()=>apply331(P,'move')});
  }
  return out;
 }
-function bill331(amount){
+function bill331(amount,title){
  const N=C331.dis.months,T=s.clock.ticks,amt=Math.round(amount);
  if(!(amt>0))return null;
- const d={id:id16('bill32'),type:'bill32',billKind32:'disaster331',creditor32:T331.rec.parts,country:s.country,
+ const d={id:id16('bill32'),type:'bill32',billKind32:'disaster331',creditor32:title||T331.rec.parts,country:s.country,
   balance:amt,principal:amt,rate:0,payment:0,paid:0,missed:0,started:T,due:T,history32:[{tick:T,due:amt,paid:0,added:amt}]};
  d.repayment35={id:id16('plan331'),status:'active',remaining:amt,monthly:amt/N,next:T+1,expectedEnd:T+N,missed:0,history:[]};
  d.status32='scheduled';
@@ -212,37 +239,56 @@ function apply331(P,how,late){
  const st=st331();
  if(!st.dis||st.dis.n!==P.n)return;
  const R=T331.rec,N=P.cost+P.temp,M=C331.dis.months;
- const temp=P.months?fill331(R.tTemp,{W:P.temp?R.wRent:R.wRel}):'';
+ const where=P.rel!=null?R.wRel:R.wRent;
+ const temp=P.months?fill331(R.tTemp,{W:where}):'';
+ const close=()=>{
+  st.dis=null;
+  st.hist.push({t:t331(),kind:P.kind,sev:P.sev,mode:P.mode,pick:how,late:!!late});
+  st.hist=st.hist.slice(-20);
+  const i=s.pending.findIndex(q=>q?.type==='dis331'&&q.n===P.n);if(i>=0)s.pending.splice(i,1);
+ };
+ // «Переехать насовсем»: объявления; запись — когда правда переехали (moved331), до срока пункт остаётся.
+ if(how==='move'){
+  P.moveWait=true;
+  const i=s.pending.findIndex(q=>q?.type==='dis331'&&q.n===P.n);if(i>=0)s.pending.splice(i,1);
+  save();
+  if(typeof housingSearch41==='function')return housingSearch41('rent');
+  return;
+ }
  let title='',text='';
  if(how==='now'){spend231(N,R.now);title=R.now;text=fill331(R.tNow,{K:money(N)})+temp;}
- else if(how==='parts'){bill331(N);title=R.parts;text=fill331(R.tParts,{M,K:money(Math.ceil(N/M))})+temp;}
- else if(how==='keep'){
+ else if(how==='parts'){bill331(N);title=R.parts;text=(late?R.tLate2:'')+fill331(R.tParts,{M,K:money(Math.ceil(N/M))})+temp;}
+ else if(how==='keep'||how==='moved'&&P.mode==='own'){
   const p=(s.properties||[]).find(p=>p.id===P.prop);
-  if(p&&P.val>0&&Number.isFinite(p.price))p.price=Math.round(p.price*(1-Math.min(.9,P.dmg*C331.dis.keep/P.val)));
-  title=R.keep;text=late?R.tLate:R.tKeep;mood331(-2);
+  if(p&&P.frac>0&&Number.isFinite(p.price))p.price=Math.round(p.price*(1-Math.min(.9,P.frac*C331.dis.keep)));
+  if(P.cover>0){s.cash=fin331(s.cash)+P.cover;if(s.clock)s.clock.income=fin331(s.clock.income)+P.cover;}
+  title=how==='moved'?R.move:R.keep;
+  text=how==='moved'?R.tMoved:(late?R.tLate:R.tKeep)+(P.cover>0?' '+fill331(R.tIns,{K:money(P.cover)}):'');
+  if(how==='keep')mood331(-2);
  }
  else if(how==='buy'){spend231(N,R.buy);title=R.buy;text=fill331(R.tBuy,{K:money(N)})+temp;}
- else if(how==='make'){title=R.make;text=(late?R.tLate:R.tMake)+(P.months?fill331(R.tTemp,{W:R.wRel}):'');mood331(-2);}
- else if(how==='move'){title=R.move;text=R.tMove;}
- st.dis=null;
- st.hist.push({t:t331(),kind:P.kind,sev:P.sev,mode:P.mode,pick:how,late:!!late});
- st.hist=st.hist.slice(-20);
- const i=s.pending.findIndex(q=>q?.type==='dis331'&&q.n===P.n);if(i>=0)s.pending.splice(i,1);
+ else if(how==='make'){
+  title=R.make;text=late?R.tLate:R.tMake;
+  if(P.months){if(P.rel==null&&P.temp>0){bill331(P.temp,R.tempBill);text+=fill331(R.tTempBill,{M,K:money(Math.ceil(P.temp/M))});}else text+=temp;}
+  mood331(-2);
+ }
+ else if(how==='moved'){title=R.move;text=R.tMoved;}
+ close();
  rec331(title,text,'Жилье',false);
- if(how==='move'&&!late&&typeof housingSearch41==='function'){save();return housingSearch41('rent');}
 }
 function disWin331(P){
  const opts=disOpts331(P),Cd=T331.card;
  const text=disText331(P);
+ const D=typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(P.until,monthOf273):'';
  const card={kind:'dis331',area:Cd.area,title:T331.title[P.kind],h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[],settings:[],foot:[],text:false,sub:text};
   c.rows.push({label:Cd.dmg,value:money(P.dmg)});
   c.rows.push({label:Cd.cover,value:P.cover>0?money(P.cover):P.ins?T331.coverPart:T331.coverNo});
-  if(P.months)c.rows.push({label:Cd.out,value:P.temp?fill331(Cd.inRent,{K:money(P.temp)}):Cd.inBy});
-  c.rows.push({label:'',value:fill331(Cd.hint,{D:typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(P.until,monthOf273):''})});
+  if(P.months)c.rows.push({label:Cd.out,value:(P.rel!=null?Cd.inBy:fill331(Cd.inRent,{K:money(P.temp)}))+(P.mode==='rent'?' · '+Cd.noRent:'')});
+  c.rows.push({label:'',value:fill331(P.sev===2&&P.mode==='own'?Cd.hintParts:Cd.hint,{D})});
   return c;
  }};
- return {title:T331.title[P.kind],text,opts,card};
+ return {title:T331.title[P.kind],text,opts:[...opts,{label:T331.opt.later,hint:fill331(T331.opt.hLater,{D}),fn:()=>{}}],card};
 }
 function show331(v){
  if(typeof nextCard273!=='undefined'){nextCard273=v.card;try{return show(v.title,v.text,v.opts);}finally{nextCard273=null;}}
@@ -256,13 +302,13 @@ function openWin331(q){
   render();
  };
  const P=s?.country331?.dis;
- if(!s||s.dead||!P||P.n!==q.n)return skip();
+ if(!s||s.dead||!P||P.n!==q.n||P.moveWait)return skip();
  const v=disWin331(P);
  const opts=v.opts.map(o=>({...o,fn:()=>{if(s.pending[0]===q)s.pending.shift();try{return o.fn?.();}catch(e){console.error(e);}}}));
  return show331({...v,opts});
 }
 function disMenu331(){const P=s?.country331?.dis;if(P)return show331(disWin331(P));}
-// Пункт «Ожидают ответа».
+// Пункт «Ожидают ответа» — до срока (и после «Переехать насовсем», пока не переехали).
 function items331(){
  const P=s?.country331?.dis;if(!s||s.dead||!P)return [];
  const D=typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(P.until,monthOf273):'';
@@ -270,13 +316,24 @@ function items331(){
 }
 if(B331.decisionItems24)decisionItems24=function(...a){
  const list=B331.decisionItems24.apply(this,a);
- try{const add=items331();if(!Array.isArray(list)||!add.length)return list;return [...add,...list];}catch(e){console.error(e);return list;}
+ try{const add=items331();if(!Array.isArray(list)||!add.length)return list;return typeof merge27571==='function'?merge27571(list,add):[...list,...add];}catch(e){console.error(e);return list;}
 };
 if(B331.decisionRecord24)decisionRecord24=function(ref,...a){return ref?.kind==='dis331'?{status:'offered'}:B331.decisionRecord24.call(this,ref,...a);};
 if(B331.decisionActive24)decisionActive24=function(ref,...a){return ref?.kind==='dis331'?items331().some(i=>i.ref.id===ref.id):B331.decisionActive24.call(this,ref,...a);};
 if(B331.openDecision24)openDecision24=function(kind,id,...a){return kind==='dis331'?disMenu331():B331.openDecision24.call(this,kind,id,...a);};
 if(B331.dismissKind59)dismissKind59=function(ref,...a){return ref?.kind==='dis331'?(decisionActive24(ref)?'snooze':null):B331.dismissKind59.call(this,ref,...a);};
 if(B331.topic270)topic270=function(ref,q,...a){return ref?.kind==='dis331'?'dis331':B331.topic270.call(this,ref,q,...a);};
+// Аренда за месяцы «жить нельзя» не берётся: та же функция для месяца, строк «Финансов», прогноза и monthlyBudget.
+if(B331.homeCost)homeCost=function(...a){
+ try{if(outNow331())return 0;}catch(e){}
+ return B331.homeCost.apply(this,a);
+};
+// Переезд любым путём, пока окно ждёт, — закрывает бедствие.
+for(const k of ['rentHouse41','moveHome','mortgageBuy43','finishMove16']){
+ if(typeof window[k]!=='function'&&typeof globalThis[k]!=='function')continue;
+ const f=globalThis[k];
+ globalThis[k]=function(...a){const r=f.apply(this,a);try{moved331();}catch(e){console.error(e);}return r;};
+}
 const must331=new Set(Object.values(T331.title));
 if(B331.mustFree277)mustFree277=function(title,...a){return must331.has(String(title))||B331.mustFree277.call(this,title,...a);};
 
@@ -287,6 +344,7 @@ function month331(){
  if(st.mt===t)return;
  st.mt=t;
  if(st.t0==null){st.t0=t;return;} // мягкий вход: только снимок
+ moved331();
  disExpire331(st,t);
  disMonth331(st,t);
 }
@@ -324,11 +382,17 @@ function pressW331(P){
  const pull=typeof normPull2772==='function'?fin331(normPull2772(P,'family')):0;
  return Math.max(.1,press*(1+pull));
 }
+// Последний отдых: поездка (tripEnd2771) или «Отпуск дома» (travel86 stayHome86 — tripEnd2771 его не считает).
+function rest331(){
+ let e=typeof tripEnd2771==='function'?tripEnd2771():-1;
+ for(const x of s?.travel52?.trips||[])if(x&&x.stayHome86&&['completed','interrupted'].includes(x.status)&&Number.isFinite(x.closed))e=Math.max(e,x.closed);
+ return e;
+}
 function vacKind331(){
  if(!s.job||s.age<18)return null;
  if(typeof travelActive52==='function'&&travelActive52())return null;
  const t=t331(),vac=fin331(norm331(s.country,'work.vac')),V=C331.vac;
- const end=typeof tripEnd2771==='function'?tripEnd2771():-1;
+ const end=rest331();
  const away=t-(end>=0?end:fin331(s.country331?.t0,t)-12);
  const worked=fin331(s.job.tenure)*12; // стаж на месте — целые годы (game.js)
  if(vac>=V.min&&away>=V.mo&&worked>=V.mo)return 'vac';
@@ -418,7 +482,7 @@ if(B331.careerChance18)careerChance18=function(kind,...a){
  try{
   if(kind==='promotion'&&e&&Number.isFinite(e.probability)){
    const m=promoMul331();
-   if(m!==1){e.probability=Math.max(0,Math.min(.95,e.probability*m));if(typeof e.factors==='string')e.factors+=m<1?', неполная ставка там, где принято сидеть допоздна':', вы работаете дольше нормы';}
+   if(m!==1){e.probability=Math.max(0,Math.min(.95,e.probability*m));if(typeof e.factors==='string')e.factors+=m<1?(fin331(norm331(s.country,'work.ot'))>=.5?', неполная ставка там, где принято сидеть допоздна':', неполная ставка'):', вы работаете дольше нормы';}
   }
  }catch(err){console.error(err);}
  return e;
@@ -439,7 +503,7 @@ function countryRows331(cc){
  const mu=norm331(cc,'fam.multi',y);if(mu!=null)rows.push({label:K.multi,value:K.multiV[mu?1:0]});
  rows.push({label:K.press,value:K.pressV[lvl331(norm331(cc,'fam.press',y),4)]});
  rows.push({label:K.div,value:K.divV[lvl331(norm331(cc,'fam.div',y),4)]});
- const dr=fin331(norm331(cc,'draft',y));rows.push({label:K.draft,value:dr>0?fill331(K.draftV,{M:dr}):K.draftNo,note:P.how||''});
+ const dr=fin331(norm331(cc,'draft',y));rows.push({label:K.draft,value:dr>0?fill331(K.draftV,{M:dr,W:K.draftWho[norm331(cc,'who',y)]||K.draftWho.m}):K.draftNo,note:step331(P.how,y)||''});
  const ex=typeof student320Exam!=='undefined'&&student320Exam[cc];if(ex)rows.push({label:K.exam,value:ex[0]});
  const al=norm331(cc,'hab.alc',y),ci=norm331(cc,'hab.cig',y);if(al!=null)rows.push({label:K.smoke,value:fill331(K.smokeV,{A:Math.round(al*100),C:Math.round(ci*100)})});
  const R=kinds331.map(k=>[k,fin331(norm331(cc,'risk.'+k,y))]).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>=1);

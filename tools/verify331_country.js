@@ -109,7 +109,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
       check(BASE || ['country331.js', 'country331-data.js', 'country331-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
       check(BASE || /life-offline-317\.(7[8-9]|[8-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.78 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /pendingClass277\.dis331='must'/.test(dd) && /noticeClass277\.dis331='ordinary'/.test(dd) && /thought277\.own\.press331=12/.test(dd) && /director277-data\.js\?v=317\.(7[8-9]|[8-9]\d)/.test(INDEX0), '0. director277-data.js: окно, пункт, мысли 331; ?v= поднят');
+      check(BASE || /pendingClass277\.dis331='answer'/.test(dd) && /noticeClass277\.dis331='ordinary'/.test(dd) && /thought277\.own\.press331=12/.test(dd) && /director277-data\.js\?v=317\.(7[8-9]|[8-9]\d)/.test(INDEX0), '0. director277-data.js: окно, пункт, мысли 331; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'country331-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'country331-data\.js'/.test(ta), '0. country331-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('country331.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -189,7 +189,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
         st.mt = null; st.last = -999; s.clock.ticks++; month331(); const P4 = st.dis;
         out.severe = P4 && { months: P4.months, temp: P4.temp, opts: disOpts331(P4).map(o => ({ label: o.label, disabled: !!o.disabled })) };
         // срок вышел — «как есть»
-        if (P4) { s.clock.ticks = P4.until; st.mt = null; st.last = s.clock.ticks; month331(); out.expired = !st.dis && /отложен|Обходитесь/.test(s.log[0]?.title || ''); }
+        if (P4) { s.clock.ticks = P4.until; st.mt = null; st.last = s.clock.ticks; month331(); out.expired = !st.dis && (mode === 'own' ? /рассрочку/.test(s.log[0]?.title || '') : /Обходитесь/.test(s.log[0]?.title || '') && /временном жилье/.test(s.log[0]?.text || '')); out.expT = s.log[0]?.title + ' / ' + s.log[0]?.text; }
         out.bad = __bad();
         return out;
       }, mode);
@@ -208,7 +208,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
           check(/Обходитесь/.test(r.make || ''), '2. rent: «Обойтись» — запись', r.make);
           check(r.severe && r.severe.opts[1].disabled && /Переехать/.test(r.severe.opts[2].label), '2. rent: тяжёлое без родных — «Пожить у родных» серая, «Переехать насовсем» есть', r.severe);
         }
-        check(r.expired, '2. ' + mode + ': без ответа до срока — как есть', r.expired);
+        check(r.expired, '2. ' + mode + (mode === 'own' ? ': тяжёлое без ответа до срока — ремонт в рассрочку (не серая «как есть»)' : ': тяжёлое без ответа, родных нет — обойтись, временное жильё в рассрочку (не «у родных»)'), r.expT);
         check(!r.bad.length, '2. ' + mode + ': NaN нет', r.bad);
       }
       check(!errors.length, '2. ошибок страницы нет (' + mode + ')', errors.slice(0, 3));
@@ -310,6 +310,108 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
       else check(r.a < .85 && r.b > 1.05, '4. Япония: неполная ставка — шанс повышения ниже, сверх нормы — выше', r);
       check(!errors.length, '4. ошибок страницы нет (jp)', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    // ---------- 6. После проверки (Опус xhigh) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'th' });
+      const r = await ev(pg, () => {
+        if (typeof areaMul331 !== 'function') return { none: true };
+        const out = {};
+        // P2-1: район 288
+        out.ha = (() => { __adult(30); const a = homeArea331(); return a && typeof a === 'object' ? a.kind : null; })();
+        out.mul = [areaMul331('flood', { kind: 'district', type: 'wf' }), areaMul331('wild', { kind: 'village', type: 'village' }), areaMul331('fire', { kind: 'district', type: 'hist' }), areaMul331('wild', { kind: 'district', type: 'sleep' }), areaMul331('wild', { kind: 'district', type: 'gsub' })];
+        const sum = a => { const R = rates331('th', a); let p = 0; for (const k of kinds331) p += R[k]; return p * 12000; };
+        out.thWf = sum({ kind: 'district', type: 'wf' }); out.thSleep = sum({ kind: 'district', type: 'sleep' });
+        out.real = homeArea331() ? rates331('th').flood > 0 : false;
+        // P2-2: съёмщик, тяжёлое, родных нет — аренда за месяцы «жить нельзя» не берётся (homeCost, прогноз)
+        s.people = s.people.filter(p => !(typeof kinTree27590 === 'function' ? kinTree27590(p) : relative2757(p)));
+        const st = st331(); st.t0 = s.clock.ticks - 100; st.last = -999; st.mt = null; st.dis = null;
+        country331Cfg.dis.rate = 1e7; country331Cfg.dis.sev.p = [0, 0, 1];
+        s.pending = []; const hc0 = homeCost(); month331(); const P = st.dis;
+        out.P = P && { months: P.months, rel: P.rel, temp: P.temp, text: disText331(P) };
+        out.rent = P && [hc0 > 0, at27514(1, () => homeCost()), at27514(P.months, () => homeCost()), at27514(P.months + 1, () => homeCost()) > 0];
+        out.twice = P ? (disText331(P).match(/Жить там сейчас нельзя/g) || []).length : -1;
+        // окно: «Решить позже», «Купить вещи заново» без «есть рассрочка», «Пожить у родных» серая
+        const q = s.pending.find(x => x.type === 'dis331'); s.pending = [q];
+        const got = __cap(() => resolvePending());
+        out.later = !!got && got.o.some(o => o.label === 'Решить позже');
+        out.buyWhy = P ? disOpts331(P)[0] : null; out.buyWhy = out.buyWhy && { why: out.buyWhy.why || '', d: out.buyWhy.disabled };
+        s.cash = 0; out.buyWhy0 = P ? disOpts331(P)[0].why || '' : '';
+        // «Переехать насовсем» — запись после переезда, до того пункт висит
+        if (P) {
+          s.pending = []; disOpts331(P)[2].fn(); if ($('#modal').open) closeModal();
+          out.waitItem = !!st.dis && decisionItems24().some(i => i.ref?.kind === 'dis331'); out.noRecYet = !/Переезд после бедствия/.test(s.log[0]?.title || '');
+          s.housing.listing41 = { ...(s.housing.listing41 || {}), id: 'moved331' }; moved331();
+          out.movedRec = !st.dis && s.log[0]?.title === 'Переезд после бедствия';
+        }
+        out.cls = pendingClass277.dis331;
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error || r.none) check(false, '6. после проверки', r.error || 'нет');
+      else {
+        check(r.mul[0] === 2.5 && r.mul[1] === 3 && r.mul[2] === 1.2 && r.mul[3] === 0 && r.mul[4] === 1 && r.ha, '6. P2-1 район 288 влияет: набережная — затопление ×2,5, деревня — лесной пожар ×3, исторический центр — пожар ×1,2; в городском районе лесного пожара нет', [r.mul, r.ha]);
+        check(r.thWf > 10 && r.thWf < 14 && r.thSleep < r.thWf && r.real, '6. P2-1 Таиланд: набережная ≈' + (r.thWf || 0).toFixed(1) + '‰ в год, спальный район ≈' + (r.thSleep || 0).toFixed(1) + '‰', [r.thWf, r.thSleep]);
+        check(r.P && r.P.rel == null && r.P.temp > 0 && r.rent && r.rent[0] && r.rent[1] === 0 && r.rent[2] === 0 && r.rent[3], '6. P2-2 съёмщик: аренда за месяцы «жить нельзя» не берётся — homeCost и прогноз (at27514) — 0, потом снова', [r.P, r.rent]);
+        check(r.twice === 1, '6. P3-4 «Жить там сейчас нельзя» в тексте окна — один раз', r.P?.text);
+        check(r.later && r.cls === 'answer', '6. P3-1 окно — класс «ответ», есть «Решить позже»', [r.later, r.cls]);
+        check(r.buyWhy0 === 'Не хватает денег', '6. P3-3 съёмщику «Купить вещи заново» серая без «есть рассрочка»', r.buyWhy0);
+        check(r.waitItem && r.noRecYet && r.movedRec, '6. P2-2 «Переехать насовсем»: пункт висит, запись — когда правда переехали', [r.waitItem, r.noRecYet, r.movedRec]);
+        check(!r.bad.length, '6. NaN нет', r.bad);
+      }
+      check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru' });
+      const r = await ev(pg, () => {
+        if (typeof month331 !== 'function') return { none: true };
+        const out = {};
+        __adult(35);
+        const p = { id: 'p331', type: 'apartment', price: 300000, country: s.country, city: residenceCity(), rented: false };
+        s.properties = [p]; Object.assign(s.housing, { mode: 'own', propertyId: 'p331', active: true });
+        const st = st331(); st.t0 = s.clock.ticks - 100; st.last = -999; st.mt = null;
+        country331Cfg.dis.rate = 1e7; country331Cfg.dis.sev.p = [0, 1, 0];
+        // P3-11: застрахованный «как есть» — выплата на счёт, цена ниже по ущербу
+        country331.ru.ins = [1, 1]; country331.ru.cat = [1, 1];
+        month331(); const P = st.dis; const c0 = s.cash, pr0 = p.price;
+        if (P) { disOpts331(P)[2].fn(); out.keep = { cover: P.cover, got: Math.round(s.cash - c0), fall: Math.round((1 - p.price / pr0) * 1000) / 1000, frac: P.frac, rec: s.log[0]?.text }; }
+        // P3-13: доля 274 — ущерб по доле
+        p.share274 = .5; st.mt = null; st.last = -999; s.clock.ticks++; month331(); const P2 = st.dis;
+        out.share = P2 && { dmg: P2.dmg, full: Math.round(propertyValue(p) * P2.frac) };
+        if (P2) disOpts331(P2)[1].fn();
+        // P3-12: служба — кого и шаг по году
+        out.how = [step331(country331.ru.how, 2020), step331(country331.ru.how, 2025)];
+        const got = __cap(() => countryMenu331('ru')); out.draftRow = (got?.x || '').split('\n').find(l => /^Служба/.test(l));
+        // P3-5: ребёнку у родителей — «Чинить будут родители»
+        out.kidText = disText331({ t: 1, kind: 'fire', sev: 0, mode: 'other', hm: 'parents' });
+        // P3-8: «Отпуск дома» засчитывается
+        s.job.tenure = 2; s.country = 'de'; const v0 = vacKind331();
+        (s.travel52 ??= { trips: [] }).trips = s.travel52.trips || []; s.travel52.trips.push({ stayHome86: true, status: 'completed', closed: s.clock.ticks - 1 });
+        out.vac = [v0, vacKind331()]; s.country = 'ru';
+        // P3-7: подпись про «сидеть допоздна» — только где переработки норма
+        s.workHours = 15; s.country = 'nl'; let e = careerChance18('promotion'); out.f = e?.factors || ''; s.country = 'ru';
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error || r.none) check(false, '6. после проверки (ru)', r.error || 'нет');
+      else {
+        check(r.keep && r.keep.cover > 0 && r.keep.got === r.keep.cover && Math.abs(r.keep.fall - r.keep.frac) < .002 && /Страховка выплатила/.test(r.keep.rec || ''), '6. P3-11 застрахованный «как есть»: выплата на счёт, цена ниже по ущербу', r.keep);
+        check(r.share && Math.abs(r.share.dmg - r.share.full / 2) <= 1, '6. P3-13 доля 274 — ущерб по доле', r.share);
+        check(/18–27/.test(r.how[0]) && /18–30/.test(r.how[1]) && /мужчины/.test(r.draftRow || ''), '6. P3-12 служба: кого призывают, Россия — 18–27 до 2024, потом 18–30', [r.how, r.draftRow]);
+        check(/родители/.test(r.kidText) && !/хозяева/.test(r.kidText), '6. P3-5 у родителей — «Чинить будут родители»', r.kidText);
+        check(r.vac[0] === 'vac' && r.vac[1] === null, '6. P3-8 «Отпуск дома» снимает мысль об отпуске', r.vac);
+        check(!/допоздна/.test(r.f), '6. P3-7 Нидерланды: неполная ставка без «сидеть допоздна»', r.f);
+        check(!r.bad.length, '6. NaN нет (ru)', r.bad);
+      }
+      check(!errors.length, '6. ошибок страницы нет (ru)', errors.slice(0, 3));
+      await ctx.close();
+    }
+    {
+      const src = BASE ? '' : D('country331.js');
+      check(BASE || /merge27571\(list,add\)/.test(src), '6. P3-9 пункт бедствия — в общий порядок по сроку (merge27571)');
+      check(BASE || !/нормы 277\.2[^.\n]*меняют/.test(D('CHANGES-331.txt')) && /следующ/.test(D('CHANGES-331.txt')), '6. P3-10 CHANGES не обещает, что norm2772 уже меняет жизнь');
     }
   } finally {
     await browser.close();
