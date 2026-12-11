@@ -29,6 +29,7 @@ let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 600) }));
 
+const det = require('./det27567.js');
 async function open(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
@@ -38,6 +39,9 @@ async function open(browser) {
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: BASE && rel === 'index.html' ? fs.readFileSync(f, 'utf8').replace(TAGS, '') : rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  // 326.1: зерно жизни — из Date.now при «Родиться»; события книг (h326 → h2752) зависят от него (хит за 10 лет без перевода
+  // при части зёрен — тест мигал под нагрузкой). Заготовка детерминизма det27567: зерно закреплено (DET_AT=… — другое зерно).
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(e.message));
   await pg.goto('http://game.local/index.html');
@@ -49,7 +53,9 @@ async function life(pg, country) {
     if (!document.querySelector('#country')) intro();
     const e = document.getElementById('country'); e.value = c; e.dispatchEvent(new Event('change', { bubbles: true }));
   }, country);
+  await det.beforeBirth(pg, process.env.DET_AT ? { at: +process.env.DET_AT } : {});
   await pg.click('text=Родиться'); await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
+  await det.afterBirth(pg);
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal(); s.pending = [];
@@ -71,7 +77,6 @@ async function life(pg, country) {
 
 // После проверки 326: настоящий ход месяца (advanceMonth и rollYear), детерминизм det27567, «привычка сама» выключена.
 async function real(browser) {
-  const det = require('./det27567.js');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
   await ctx.route('**/*', r => {
@@ -313,7 +318,10 @@ async function real(browser) {
   const r5 = await ev(pg, () => {
     T.writer(); s.creative27.projects = []; const out = {};
     s.reputation262 = { literature: { value: 2.4, last: s.clock.ticks, awards: {} } };
-    const p = T.publish(T.ready('Хит', 85), .97, .95), fp = books326Cfg.film.p;
+    // 326.1: шансы издания и перевода — в месяц и малы (перевод ≈ раз в 8 лет у хита), «хит за 10 лет получит перевод» по зерну выпадало
+    // не всегда (тест мигал); проверяется механика, поэтому, как у экранизации, шансы на время цикла подняты (в месяц ≤ 1 события).
+    const p = T.publish(T.ready('Хит', 85), .97, .95), fp = books326Cfg.film.p, pp = books326Cfg.ed.paper.p, tp = books326Cfg.tr.p;
+    books326Cfg.ed.paper.p = .5; books326Cfg.tr.p = .3;
     out.aud = p.audience; out.crit = p.critics;
     let rnd = 0, film = null;
     for (let k = 0; k < 130; k++) {
@@ -325,7 +333,7 @@ async function real(browser) {
         const c0 = s.cash, t0 = tax266().creative; filmAnswer326(p.id, true); film.paid = s.cash - c0; film.tax = tax266().creative - t0; film.st = p.film326.st; T.close();
       }
     }
-    books326Cfg.film.p = fp; out.rnd = rnd; out.film = film; out.segs = (p.seg326 || []).map(g => g.k + (g.lang ? ':' + g.lang : ''));
+    books326Cfg.film.p = fp; books326Cfg.ed.paper.p = pp; books326Cfg.tr.p = tp; out.rnd = rnd; out.film = film; out.segs = (p.seg326 || []).map(g => g.k + (g.lang ? ':' + g.lang : ''));
     out.recs = s.log.filter(e => /^(Допечатка|Новое издание|Перевод|Права на экранизацию|Опцион|Фильм по книге) · /.test(e.title)).map(e => e.title + ' — ' + e.text);
     out.fate = fateLine326(p);
     out.err = window.__errors326 || [];
