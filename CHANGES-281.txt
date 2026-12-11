@@ -1,6 +1,6 @@
 Сборка 281 «Болезнь с предупреждением» (бэклог п. 36, M · xhigh; ROADMAP «Здоровье и финал», п. 1 и 4)
 
-Файлы: illness281-data.js (болезни, страны, числа, тексты), illness281.js — после stage328.js, последними перед
+Файлы: illness281-data.js (болезни, страны, числа, тексты), illness281.js — после biz329.js, последними перед
 fixes27590*.js и forks306.js; illness281-win.js — после cinema327-win.js, до gate277b.js (окно очереди dx281);
 строки записей, окна, пункта и мысли — блоком в конце director277-data.js (?v=317.73); кэш life-offline-317.73;
 order_check.js — LATE.illness281 = 329; text_audit.py — illness281-data.js в LIVE_DATA и MARKUP_FILES.
