@@ -14,6 +14,7 @@ SEED = int(sys.argv[6]) if len(sys.argv) > 6 else 1
 async def one_life(browser, idx, cfg, out):
     ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
     await ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+    if __import__("os").environ.get("NEWS333"): await ctx.add_init_script("window.__news333Def=" + json.dumps(__import__("os").environ["NEWS333"]) + ";")  # 333: NEWS333=rand|life
     pg = await ctx.new_page()
     perr, cerr = [], []
     trail = []
