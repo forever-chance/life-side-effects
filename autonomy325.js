@@ -1,0 +1,275 @@
+'use strict';
+// 325 «Самостоятельность» (бэклог п. 26; просьба владелицы №6, решения 25.11; остаток 277.2). План —
+// docs/plans/autonomy/plan-325.md, числа и слова — autonomy325-data.js.
+//
+// Герой без работы не сидит без дела: сам берётся за увлечение (дело hobby из прежнего меню, без денег), соглашается на
+// приглашение друга (social49), на которое вы месяц не ответили, знакомится на занятиях. На «заметно» — чаще, и при
+// работе, если вечера свободны; прибавку зарплаты без новых часов принимает сам. Настройка — «Помощь» → «Настройки» →
+// «Самостоятельность · нет / немного / заметно»: новая жизнь — «немного», старое сохранение — «нет».
+//
+// Правила:
+//  • сам герой только соглашается — не отказывается, окон не открывает, время не останавливает;
+//  • на «немного» денег не тратит (вечер с увлечением бесплатный, приглашения — только без расходов);
+//  • броски — h2752; итог вечера и новый человек — под своим генератором calm325 (случайные числа игры не тратятся);
+//  • состояние s.auto325 заводят только месяц, кнопка настройки, новая жизнь и продолжение; отрисовка его не пишет.
+const B325={};
+for(const k of ['autonomousMonth','finishTask','start','transformLife274','settings277'])
+ B325[k]=typeof window[k]==='function'?window[k]:null;
+const C325=auto325Cfg,T325=auto325T;
+
+// ---------- помощники ----------
+function h325(k){return typeof h2752==='function'?h2752('325|'+k):.5;}
+function tick325(){return s?.clock?.ticks??0;}
+function calm325(key,fn){
+ const keep=Math.random;let a=(Math.floor(h325('calm|'+key)*4294967296)^0x325)>>>0;
+ Math.random=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+ try{return fn();}finally{Math.random=keep;}
+}
+// [м|ж] — по полу героя, {м|ж} — по полу человека p, потом {X}.
+function fill325(t,o={},p=null){
+ const hf=s?.gender==='f',pf=p?.gender==='f';
+ return String(t??'').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,(m,a,b)=>hf?b:a)
+  .replace(/\{([^{}|]*)\|([^{}]*)\}/g,(m,a,b)=>pf?b:a)
+  .replace(/\{([A-Za-z])\}/g,(m,k)=>o[k]??'');
+}
+function trait325(key){try{return typeof trait2772==='function'?trait2772(s,key):1;}catch(e){return 1;}}
+// Уровень — только чтение: нет состояния — «нет» (старое сохранение). Тест может задать уровень под webdriver.
+function lvl325(){
+ if(!s)return 'off';
+ try{if(navigator.webdriver&&window.__auto325Lvl&&C325.levels.includes(window.__auto325Lvl))return window.__auto325Lvl;}catch(e){}
+ const v=s.auto325?.lvl;
+ return C325.levels.includes(v)?v:'off';
+}
+// Состояние: только месяц, кнопка, новая жизнь, продолжение.
+function st325(){
+ const st=s.auto325??={v:325,lvl:'off',t0:tick325()};
+ if(!C325.levels.includes(st.lvl))st.lvl='off';
+ st.y??=null;
+ return st;
+}
+function year325(st){if(!st.y||st.y.a!==s.age)st.y={a:s.age,h:0,i:0,m:0,r:0};return st.y;}
+
+// ---------- кто сейчас «без дела» ----------
+// Без работы: 18+, нет работы, своего дела, учёбы и регулярных гонораров (пенсионер — тоже).
+function idle325(){
+ if(!s||s.dead||s.age<C325.idle.age||s.job)return false;
+ try{if(typeof path16==='function'&&path16().study)return false;}catch(e){return false;}
+ try{if(typeof owner283==='function'&&owner283())return false;}catch(e){}
+ try{if(typeof irrWork299==='function'&&irrWork299())return false;}catch(e){}
+ return true;
+}
+// Дома и в силах: не в отъезде, не под стражей, не болеете, не вымотаны.
+function home325(){
+ if(!s||s.dead)return false;
+ try{if(typeof heroAt278==='function'&&heroAt278().at!=='home')return false;}catch(e){}
+ try{if(typeof courtCustody94==='function'&&courtCustody94())return false;}catch(e){}
+ if(s.illness)return false;
+ if((s.clock?.fatigue||0)>=C325.idle.fatigue)return false;
+ return true;
+}
+// 'idle' — без работы, 'work' — работаете («заметно»), null — сейчас не до того.
+function mode325(lv){
+ if(lv==='off'||!home325())return null;
+ if(idle325())return 'idle';
+ if(lv==='much'&&s.job&&s.age>=C325.idle.age)return 'work';
+ return null;
+}
+function free325(){try{return Math.max(0,capacity()-totalHours());}catch(e){return 0;}}
+function retired325(){try{return typeof retired283==='function'&&!!retired283();}catch(e){return false;}}
+
+// ---------- 1. Свободный вечер с увлечением ----------
+function pickHobby325(lv,t){
+ const all=Object.keys(typeof hobbies==='object'?hobbies:{});
+ if(!all.length)return null;
+ const have=Object.entries(s.hobbies||{}).filter(([k,v])=>v&&all.includes(k));
+ const fresh=all.filter(k=>!s.hobbies?.[k]);
+ const tryNew=fresh.length&&(!have.length||h325('new|'+t)<C325.hobby.newTry[lv==='much'?'much':'some']*trait325('auto.hobby'));
+ if(tryNew)return fresh[Math.floor(h325('pick|'+t)*fresh.length)%fresh.length];
+ if(!have.length)return null;
+ // Любимое чаще: вес — интерес сверх 40.
+ const w=have.map(([k,v])=>[k,Math.max(5,(+v.interest||50)-40)]),sum=w.reduce((n,x)=>n+x[1],0);
+ let r=h325('w|'+t)*sum;
+ for(const [k,x] of w){r-=x;if(r<0)return k;}
+ return w.at(-1)[0];
+}
+function hobby325(st,lv,mode){
+ if(typeof hobbies!=='object'||!s.clock)return false;
+ if((s.clock.tasks||[]).some(x=>x&&x.kind==='hobby'&&!['completed','cancelled'].includes(x.state)))return false;
+ if(free325()<2+(mode==='work'?C325.hobby.workFree:C325.hobby.free))return false;
+ const t=tick325();
+ const base=mode==='work'?C325.hobby.work:C325.hobby[lv==='much'?'much':'some'];
+ const p=Math.min(C325.hobby.cap,base*trait325('auto.hobby')*trait325('auto.idle'));
+ if(!(h325('hob|'+t)<p))return false;
+ const id=pickHobby325(lv,t);if(!id||!hobbies[id])return false;
+ const acts=hobbies[id].slice(1),a=acts[Math.floor(h325('act|'+t)*acts.length)%acts.length]||hobbies[id][0];
+ s.clock.tasks.push({startCostRatio:0,id:'hobby325-'+t,kind:'hobby',hobby:id,label:fill325(T325.task,{A:a}),act325:a,duration:1,progress:0,hours:2,auto325:{t,mode,ret:retired325()}});
+ return true;
+}
+// Итог вечера: прежний finishTask (настроение, усталость, занятие +1) — под calm325; новое увлечение — интерес по
+// зерну до прежней функции (иначе она бросила бы rnd), потом запись и, может быть, знакомство.
+function finishHobby325(t,run){
+ if(typeof everydayState==='function')everydayState();
+ s.hobbies??={};
+ const id=t.hobby,isNew=!s.hobbies[id];
+ if(isNew){const [lo,hi]=C325.hobby.interest;s.hobbies[id]={interest:Math.round(lo+h325('int|'+id+'|'+t.id)*(hi-lo)),sessions:0};}
+ const n0=s.hobbies[id].sessions||0;
+ const out=calm325('fin|'+t.id,run);
+ const h=s.hobbies[id];
+ if(!h||(h.sessions||0)<=n0)return out; // вечер не состоялся
+ const st=st325(),y=year325(st);y.h++;
+ const name=hobbies[id]?.[0]||'',A=t.act325||t.label;
+ if(isNew){
+  const kind=t.auto325?.mode==='work'?'work':t.auto325?.ret?'ret':'idle',list=T325.newText[kind]||T325.newText.idle;
+  const lead=list[Math.floor(h325('nt|'+t.id)*list.length)%list.length];
+  log(fill325(T325.newTitle,{H:name}),fill325(lead,{A})+(h.interest>65?T325.newWarm:T325.newCold),'Хобби');
+ }
+ try{meet325(st,id,t.auto325?.mode||'idle');}catch(e){console.error(e);}
+ return out;
+}
+
+// ---------- 2. Приглашение друга, на которое вы не ответили ----------
+function invite325(st,lv,mode){
+ if(typeof social49!=='function'||typeof socialRespond49!=='function'||typeof socialAvailable49!=='function')return false;
+ if(free325()<(mode==='work'?C325.invite.workFree:C325.invite.free))return false;
+ const t=tick325(),hide=s.director277?.g?.hide||{};
+ const list=(s.social49?.invitations||[]).filter(q=>q&&q.status==='offered'&&q.expires>t&&t-(q.created??t)>=C325.invite.waited&&
+  hide['social49:'+q.id]==null&&(lv==='much'||!(q.feeRatio>0)));
+ for(const q of list){
+  if(!socialAvailable49(q))continue;
+  const p=Math.min(C325.invite.cap,C325.invite[lv==='much'?'much':'some']*trait325('auto.out')*trait325('auto.home')*(mode==='work'?C325.invite.work:1));
+  if(!(h325('inv|'+q.id)<p))continue;
+  const fee=q.feeRatio>0?countries[q.country||s.country].cost*q.feeRatio:0;
+  if(fee>0&&typeof canPay23==='function'&&!canPay23(fee))continue;
+  if(!socialRespond49(q.id,true)||q.status!=='active')continue;
+  q.auto325=t;year325(st).i++;
+  const host=living(q.host),K=(typeof socialKinds49==='object'&&socialKinds49[q.kind])||'';
+  if(host)log(fill325(T325.invTitle,{N:host.name},host),fill325(T325.invText[q.kind]||T325.invText.walk,{N:host.name,K},host),'Общение');
+  return true;
+ }
+ return false;
+}
+
+// ---------- 3. Знакомство на занятиях ----------
+function meet325(st,id,mode){
+ const lv=lvl325(),t=tick325();
+ if(lv==='off'||mode==='work'&&lv!=='much')return false;
+ if(t-(st.met??-999)<C325.meet.gap)return false;
+ const pr=Math.min(C325.meet.cap,C325.meet[lv==='much'?'much':'some']*trait325('auto.out')*trait325('auto.home'));
+ if(!(h325('meet|'+t)<pr))return false;
+ // Знакомых и друзей в стране немного (архив 275.27 не считается) — счёт только тогда, когда шанс выпал.
+ let n=0;
+ for(const p of s.people||[]){
+  if(!p||!p.alive||!['Друг','Знакомый','Знакомство'].includes(p.role)||p.country!==s.country)continue;
+  try{if(typeof archived27527==='function'&&archived27527(p))continue;}catch(e){}
+  if(++n>=C325.meet.few)return false;
+ }
+ const [a0,a1]=C325.meet.age,age=Math.max(18,s.age+Math.round(a0+h325('age|'+t)*(a1-a0)));
+ const name=hobbies[id]?.[0]||'';
+ const p=calm325('person|'+t,()=>{
+  const p=person('Знакомство',age);s.people.push(p);
+  try{enrichPerson(p);}catch(e){console.error(e);}
+  p.role='Знакомство';p.met325={h:id,t};
+  try{remember(p,fill325(T325.meetMemory,{h:name.toLowerCase()}));}catch(e){}
+  return p;
+ });
+ if(!p)return false;
+ st.met=t;year325(st).m++;
+ log(fill325(T325.meetTitle,{N:p.name},p),fill325(T325.meetText,{H:name,N:p.name},p),'Общение');
+ return true;
+}
+
+// ---------- 4. «Заметно»: прибавка без новых часов ----------
+function raise325(st){
+ const j=s.job,c=j?.company18;
+ if(!j||!c||typeof acceptCareer18!=='function')return false;
+ const t=tick325();
+ const o=(c.offers||[]).find(o=>o&&o.kind==='salary'&&o.status==='offered'&&o.expires>=t&&t-(o.expires-6)>=C325.raise.waited&&
+  o.employerId===c.id&&o.oldTitle===j.title&&o.oldSalary===j.salary&&o.oldGrade===c.grade&&o.salary>o.oldSalary&&o.title===j.title);
+ if(!o)return false;
+ try{if(typeof permission16==='function'&&!permission16(s.country,'work'))return false;}catch(e){return false;}
+ try{if(typeof workRightLost2756==='function'&&workRightLost2756())return false;}catch(e){}
+ const R=render,L=log;
+ render=function(){};
+ log=function(title,text,...rest){
+  if(String(title)==='Новые условия вступили в силу')return L.call(this,title,fill325(T325.raise)+' '+text,...rest);
+  return L.call(this,title,text,...rest);
+ };
+ try{acceptCareer18(o.id);}finally{render=R;log=L;}
+ if(o.status!=='accepted')return false;
+ o.auto325=t;year325(st).r++;
+ return true;
+}
+
+// ---------- месяц ----------
+function month325(){
+ if(!s||s.dead||!s.clock)return;
+ const st=st325(),t=tick325();
+ if(st.mt===t)return;
+ st.mt=t;year325(st);
+ const lv=lvl325();
+ if(lv==='off'||s.age<C325.idle.age)return;
+ if(lv==='much')raise325(st);
+ const mode=mode325(lv);
+ if(!mode)return;
+ invite325(st,lv,mode);
+ hobby325(st,lv,mode);
+}
+if(B325.autonomousMonth)autonomousMonth=function(...a){
+ const out=B325.autonomousMonth.apply(this,a);
+ try{month325();}catch(e){window.__err325=String(e&&e.stack||e);console.error(e);}
+ return out;
+};
+if(B325.finishTask)finishTask=function(t,...a){
+ if(!t||t.kind!=='hobby'||!t.auto325||!s||s.dead)return B325.finishTask.call(this,t,...a);
+ try{return finishHobby325(t,()=>B325.finishTask.call(this,t,...a));}
+ catch(e){console.error(e);}
+};
+
+// ---------- новая жизнь и продолжение ----------
+if(B325.start)start=function(...a){
+ const out=B325.start.apply(this,a);
+ try{if(s&&!s.dead)s.auto325={v:325,lvl:C325.def,t0:tick325()};}catch(e){console.error(e);}
+ return out;
+};
+// Продолжение 274: настройка игрока переходит (старая жизнь без неё — «нет»), счёт за год — заново.
+if(B325.transformLife274)transformLife274=function(F,O,...rest){
+ const out=B325.transformLife274.call(this,F,O,...rest);
+ try{if(F&&typeof F==='object'){const v=O?.auto325?.lvl;F.auto325={v:325,lvl:C325.levels.includes(v)?v:'off',t0:F.clock?.ticks??0};}}catch(e){console.error(e);}
+ return out;
+};
+
+// ---------- черты: ключи trait2772 ----------
+if(typeof traitKeys2772==='object'&&typeof traitFx2772==='object'){
+ for(const [k,v] of Object.entries(auto325Traits)){
+  traitKeys2772[k]??={type:v.type,lim:v.lim};
+  for(const [id,x] of Object.entries(v.fx))(traitFx2772[id]??={})[k]=x;
+ }
+}
+
+// ---------- «Помощь» → «Настройки» ----------
+function yearLine325(){
+ const y=s?.auto325?.y;
+ if(!y||y.a!==s.age)return fill325(T325.yearNone);
+ const parts=['h','i','m','r'].filter(k=>y[k]>0).map(k=>fill325(T325.yearParts[k],{X:y[k]}));
+ return parts.length?fill325(T325.year,{X:parts.join(', ')}):fill325(T325.yearNone);
+}
+function autoMenu325(){
+ if(!s)return;
+ const cur=lvl325();
+ const text=fill325(T325.text)+'\n'+(cur==='off'?fill325(T325.off):yearLine325());
+ show(T325.title,text,C325.levels.map(k=>({label:(cur===k?'✓ ':'')+T325.opts[k][0],hint:fill325(T325.opts[k][1]),
+  fn:()=>{const st=st325();st.lvl=k;save();setTimeout(settings277,0);}})));
+}
+if(B325.settings277)settings277=function(...a){
+ const sh=show;
+ show=function(title,text,opts,...rest){
+  if(title==='Настройки'&&Array.isArray(opts)&&s){
+   const i=opts.findIndex(o=>o?.label==='Закрыть'),o={label:fill325(T325.row,{X:T325.names[lvl325()]}),fn:()=>setTimeout(autoMenu325,0)};
+   opts=i>=0?[...opts.slice(0,i),o,...opts.slice(i)]:[...opts,o];
+  }
+  return sh.call(this,title,text,opts,...rest);
+ };
+ try{return B325.settings277.apply(this,a);}finally{show=sh;}
+};
+// «Найти действие» → «Настройки»: и по слову «самостоятельность».
+try{if(typeof searchWords27536==='object'&&searchWords27536.settings27536&&!/самостоятельн/.test(searchWords27536.settings27536))searchWords27536.settings27536+=' самостоятельность свободное время';}catch(e){}
