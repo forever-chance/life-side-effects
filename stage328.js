@@ -51,7 +51,10 @@ function qt328(t){return '«'+String(t??'').replace(/«/g,'„').replace(/»/g,'
 function pc328(p){return fill328(T328.pct,{P:Math.round(cl328(p,0,1)*100)});}
 function cap328(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);}
 function st328(){return s.stage328??={v:328};}
-function until328(tick){return typeof untilMonth273==='function'?untilMonth273(tick):'в ближайшие месяцы';}
+// Внутри хода месяца тик уже новый, а s.clock.month прежний (как phase278/inMonth307): дата записи — +1 месяц.
+function ph328(){try{if(typeof phaseNow278==='function'&&phaseNow278())return 1;if(typeof inMonth307==='function'&&inMonth307())return 1;}catch(e){}return 0;}
+function until328(tick){return typeof untilMonth273==='function'?untilMonth273(tick+ph328()):'в ближайшие месяцы';}
+function inMonth328(tick){return typeof inMonth273==='function'?inMonth273(tick+ph328()):'';}
 // Подменяет Math.random на одно число для одного вызова (как once323): прежний бросок не тратит случайные числа игры.
 function once328(v,fn){
  const R=Math.random;let used=false;
@@ -149,7 +152,9 @@ function otherShare328(plan){
 function castInfo328(o){
  if(o?.track!=='theatre'||o.kind!=='casting')return null;
  const plan=planOf328(o,null);if(!plan?.role)return null;
- return {role:plan.role,o:otherShare328(plan)};
+ // Другой роли для вас в пьесе нет — утверждают только на эту (доля 0): число на кнопке = исход.
+ const other=otherRole328(o,plan);
+ return {role:plan.role,o:other?otherShare328(plan):0};
 }
 if(B328.applyCreative47)applyCreative47=function(id,...r){
  const x=typeof creative47==='function'?creative47():null,o=x?.offers?.find(o=>o.id===id);
@@ -162,6 +167,7 @@ if(B328.applyCreative47)applyCreative47=function(id,...r){
   if(!a)return;
   a.v328=1;a.roll=roll;
   if(info)a.cast328={role:info.role,o:+info.o.toFixed(3)};
+  if(agentHere328())a.ag328=agent328().pct;
  });
  return out;
 };
@@ -171,6 +177,18 @@ function otherRole328(o,plan){
  const ok=r=>r!==plan.role&&(o.st328?.exp||fits328(r,plan.play,g));
  const below=roles.filter((r,j)=>j>i&&ok(r)),any=roles.filter(ok);
  return pick328(below.length?below:any,'other|'+o.id);
+}
+// Агент, при котором подана заявка или пришло предложение: комиссия — его, даже если с ним уже расстались.
+function agentFor328(a){
+ if(!a||!stageTrack328(a.offer?.track))return 0;
+ if(fin328(a.ag328)>0)return fin328(a.ag328);
+ const g=agent328();
+ return g&&a.offer?.country===g.cc&&fin328(a.tick,-1)>=fin328(g.t0)?fin328(g.pct):0;
+}
+// Предложения, пришедшие сами (327, 191, 193, 50) при агенте, — помечаются в месяц и после дела.
+function markAgent328(){
+ const g=agent328();if(!g||!s.creative47)return;
+ for(const a of creative47().applications)if(!('ag328' in a)&&stageTrack328(a.offer?.track)&&fin328(a.tick,-1)>=fin328(g.t0)&&a.offer?.country===g.cc)a.ag328=g.pct;
 }
 function castRecord328(a,kind,want,plan,e){
  const o=a.offer,Q=qt328(plan?.title||o.title),A=plan?.author?' ('+plan.author+')':'';
@@ -190,8 +208,8 @@ function cut328(a,amount){
 }
 if(B328.acceptCreative47)acceptCreative47=function(id,...r){
  const a=s?.creative47?creative47().applications.find(a=>a.id===id):null;
- const mark=!!a&&a.status==='offered'&&!a.agent328&&stageTrack328(a.offer?.track)&&agentHere328();
- if(mark)a.agent328=agent328().pct;
+ const pct=a&&a.status==='offered'&&!a.agent328?agentFor328(a):0,mark=pct>0;
+ if(mark)a.agent328=pct;
  const adv0=a?.adv327;
  const {out,added}=fresh328(()=>B328.acceptCreative47.call(this,id,...r));
  safe328(()=>{
@@ -243,6 +261,7 @@ finishTask=function(t,...r){
   const e=c&&added.find(e=>e.title==='Работа добавлена в портфолио');
   if(e)e.text+=fill328(T328.agentCut,{M:money(c)});
  });
+ if(t?.kind==='creativeWork47')safe328(markAgent328);
  return out;
 };
 cancelTask=function(id,...r){
@@ -250,7 +269,14 @@ cancelTask=function(id,...r){
  if(t?.kind==='direct328'&&!['completed','cancelled'].includes(t.state))safe328(()=>{
   const x=dirShow328(t);if(x)delete x.dir328;
  });
- return B328.cancelTask.call(this,id,...r);
+ const a=t?.kind==='creativeWork47'&&s.creative47?creative47().applications.find(a=>a.id===t.application47):null;
+ const {out,added}=fresh328(()=>B328.cancelTask.call(this,id,...r));
+ // Аванс 327 вернули студии, комиссия агенту с него остаётся — так и сказано в записи.
+ if(a&&fin328(a.agentCut328)>0)safe328(()=>{
+  const e=added.find(e=>/^Аванс возвращён · /.test(e.title));
+  if(e&&!e.text.includes(T328.agentKeep.slice(0,12)))e.text+=fill328(T328.agentKeep,{M:money(a.agentCut328)});
+ });
+ return out;
 };
 
 // ---------- подборка: кризис и агент ----------
@@ -287,6 +313,26 @@ if(B328.creativeMarket47)creativeMarket47=function(track,...r){
  return x.offers.filter(o=>!track||o.track===track);
 };
 
+// Кризис и предложения, которые приходят сами (постоянный заказчик 50, кино 191, смежный проект 193): гонорар ниже.
+// Полный метр 327 уже дешевле через fee327 — его не трогаем второй раз.
+for(const k of ['clientInvitation50','cinemaInvitation191','creativeBridge193']){
+ const base=typeof window[k]==='function'?window[k]:null;if(!base)continue;
+ window[k]=function(...r){
+  const x=s?.creative47?creative47():null,n=x?x.applications.length:0;
+  const out=base.apply(this,r);
+  safe328(()=>{
+   if(!x)return;
+   for(const a of x.applications.slice(n)){
+    const o=a.offer;
+    if(!o||o.v327||o.crisis328||!stageTrack328(o.track)||!crisisNow328(o.country))continue;
+    o.fee=Math.round(fin328(o.fee)*C328.crisis.fee);o.crisis328=1;
+   }
+   markAgent328();
+  });
+  return out;
+ };
+}
+
 // ---------- карточка предложения ----------
 if(B328.offerMenu47)offerMenu47=function(id,application=false,...rest){
  const x=s?.creative47?creative47():null,a=application?x?.applications.find(a=>a.id===id):null,o=a?.offer||x?.offers?.find(o=>o.id===id);
@@ -307,7 +353,7 @@ if(B328.offerMenu47)offerMenu47=function(id,application=false,...rest){
        const g=o.st328.cross,note=g?fill328(T328.crossNote,{W:T328.who[g],Y:T328.whoAcc[heroG328()]||''}):'';
        cd.rows.push({label:T328.expRow,value:expText328(o),...(note?{note}:{})});
       }
-      const pct=a?.agent328||(!a||a.status==='offered')&&agentHere328()&&agent328().pct;
+      const pct=a?(a.agent328||(a.status==='offered'?agentFor328(a):0)):agentHere328()&&agent328().pct;
       if(pct>0)cd.rows.push({label:T328.agentRow,value:fill328(T328.agentRowVal,{P:pc328(pct),M:money(Math.round(fin328(o.fee)*pct))})});
       if(cd.chance&&crisis)cd.chance.note=T328.crisisNote;
      });
@@ -316,7 +362,7 @@ if(B328.offerMenu47)offerMenu47=function(id,application=false,...rest){
    }
    if(Array.isArray(opts)&&!a&&q&&!q.why.length)opts=opts.map(z=>{
     if(!/^(Подать заявку|Записаться на пробы) · /.test(String(z?.label||''))||z.disabled)return z;
-    const p=q.probability,hint=info?fill328(T328.hintApply,{P:pc328(p),R:info.role,A:pc328(p*(1-info.o)),B:pc328(p*info.o)}):fill328(T328.hintApplyPlain,{P:pc328(p)});
+    const p=q.probability,hint=info&&info.o>0?fill328(T328.hintApply,{P:pc328(p),R:info.role,A:pc328(p*(1-info.o)),B:pc328(p*info.o)}):fill328(T328.hintApplyPlain,{P:pc328(p)});
     return {...z,hint:hint+(o.agent328?' · '+T328.agentBrief:'')};
    });
   });
@@ -326,40 +372,71 @@ if(B328.offerMenu47)offerMenu47=function(id,application=false,...rest){
 };
 
 // ---------- 3. студия ----------
-function studioAdult328(w){const id=String(w?.id||'');return /^P/.test(id);}
+// Взрослая пьеса каталога (P…): не детская сказка и не детская пьеса с ролями 272.2 (P0329 «Питер Пэн»), не детский
+// клуб (до 18 лет) и не герой младше 12.
+function studioAdult328(w,m){
+ const id=String(w?.id||'');
+ if(!/^P/.test(id)||(typeof roleSex2722!=='undefined'&&roleSex2722[id]))return false;
+ if(s.age<12||fin328(clubsCatalog19?.[m?.type]?.maxAge,120)<18)return false;
+ return true;
+}
+function studioExp328(m,w,started){return studioAdult328(w,m)&&h328('sexp|'+m.id+'|'+started)<C328.exp.share;}
+// Классическая взрослая постановка 328, где для вас есть роли вашего пола: роли другого пола не дают.
+function studioClassic328(m,w,p){
+ const g=heroG328();
+ return !!p?.v328&&!p.exp328&&studioAdult328(w,m)&&!!g&&(w.roles||[]).some(r=>fits328(r,w.id,g));
+}
 function studioOdds328(m,w,role){
  const C=C328.studio,i=(w?.roles||[]).indexOf(role);
  let p=i===0?C.lead:i>0&&i<3?C.main:C.rest;
  const hob=clubsCatalog19?.[m?.type]?.hobby||'theatre',sk=fin328(s.hobbies?.[hob]?.skill);
  p+=(sk-30)*C.skill;
- if(!studioAdult328(w)||s.age<12)p+=C.kids;
+ if(!studioAdult328(w,m))p+=C.kids;
  return cl328(p,C.lo,C.hi);
 }
-function studioWhy328(p,w,role){
- if(!p?.v328||p.exp328||!studioAdult328(w))return '';
- const g=heroG328();if(!g||fits328(role,w.id,g)||!(w.roles||[]).some(r=>fits328(r,w.id,g)))return '';
- const x=sexOf328(role,w.id);
- return fill328(T328.studioWhyClassic,{W:T328.who[x]||''});
+function studioWhy328(m,p,w,role){
+ if(!studioClassic328(m,w,p))return '';
+ const g=heroG328();if(fits328(role,w.id,g))return '';
+ return fill328(T328.studioWhyClassic,{W:T328.who[sexOf328(role,w.id)]||''});
 }
+// Отказали в просьбе: педагог даёт роль вашего пола или общую (в экспериментальной — любую), если такая есть.
 function studioOther328(m,w,p,want){
- const g=heroG328(),roles=(w.roles||[]).filter(r=>r!==want&&(!studioAdult328(w)||p.exp328||!p.v328||fits328(r,w.id,g)));
- return pick328(roles.length?roles:(w.roles||[]).filter(r=>r!==want),'sother|'+m.id+'|'+p.started)||null;
+ const g=heroG328(),rest=(w.roles||[]).filter(r=>r!==want);
+ const pref=rest.filter(r=>p.exp328&&studioAdult328(w,m)||!g||fits328(r,w.id,g));
+ return pick328(pref.length?pref:rest,'sother|'+m.id+'|'+p.started)||null;
 }
 if(B328.playMonth2722)playMonth2722=function(m,...r){
  const p0=m?.program245||null,k0=p0?.progress,w0=p0?safe328(()=>clubWork245(m)):null,T=s.clock.ticks;
  if(p0&&k0===1&&w0)safe328(()=>{
   const want=p0.want328;
   if(!want||p0.role!==want.role)return;
+  p0.want328=null;
   if(fin328(want.roll)<fin328(want.p)){p0.got328=1;return;}
   const other=studioOther328(m,w0,p0,want.role);
   if(other){p0.role=other;p0.roleAuto2722=true;p0.deny328=want.role;}
  });
+ // Педагог сам даёт роль (режим «авто» при создании, никто не выбрал при распределении): в классической взрослой
+ // постановке — вашего пола. Один pick, как у autoRole2722 (счёт Math.random прежний).
+ const ar0=typeof autoRole2722==='function'?autoRole2722:null;
+ if(ar0)autoRole2722=function(w,...rr){
+  const classic=safe328(()=>{
+   if(!studioAdult328(w,m))return false;
+   const g=heroG328();if(!g||!(w.roles||[]).some(x=>fits328(x,w.id,g)))return false;
+   const p=m.program245;
+   return p&&p.work===w.id?!!p.v328&&!p.exp328:!studioExp328(m,w,T);
+  },false);
+  if(!classic)return ar0.call(this,w,...rr);
+  const g=heroG328(),roles=w.roles||[],fit=roles.filter(x=>fits328(x,w.id,g));
+  return pick(fit.length?fit:roles);
+ };
  const prem=window.__premiere2722;
- const {out,added}=fresh328(()=>B328.playMonth2722.call(this,m,...r));
+ let res;
+ try{res=fresh328(()=>B328.playMonth2722.call(this,m,...r));}finally{if(ar0)autoRole2722=ar0;}
+ const {out,added}=res;
  safe328(()=>{
   const p=m.program245;
   // Новая постановка: метка 328 и классическая/экспериментальная.
-  if(p&&p!==p0&&!p.v328&&p.started===T){p.v328=1;const w=clubWork245(m);p.exp328=studioAdult328(w)&&h328('sexp|'+m.id+'|'+p.started)<C328.exp.share?1:0;}
+  if(p&&p!==p0&&!p.v328&&p.started===T){p.v328=1;const w=clubWork245(m);p.exp328=studioExp328(m,w,p.started)?1:0;}
   if(p0&&k0===1&&w0){
    const e=added.find(e=>e.title==='Роль · «'+w0.title+'»');
    if(e&&p0.deny328)e.text+=fill328(T328.studioDeny,{R:p0.deny328});
@@ -392,7 +469,11 @@ if(B328.seasonLines2722)seasonLines2722=function(m,inMenu=false,...r){
    const i=out.findIndex(l=>/^Ваша роль: /.test(l));
    if(i>=0)out[i]=fill328(T328.studioWant,{R:p.want328.role,P:pc328(p.want328.p)});
   }
-  if(p.v328&&studioAdult328(w)){const i=out.findIndex(l=>/^Этап: /.test(l));out.splice(i>=0?i+1:out.length,0,fill328(T328.studioLine,{E:p.exp328?T328.exp:T328.classic}));}
+  if(p.v328&&studioAdult328(w,m)){
+   const E=p.exp328?T328.exp:T328.classic,j=out.findIndex(l=>/^Постановка: /.test(l));
+   if(j>=0)out[j]+=fill328(T328.studioLineAdd,{E});
+   else{const i=out.findIndex(l=>/^Этап: /.test(l));out.splice(i>=0?i+1:out.length,0,fill328(T328.studioLine,{E}));}
+  }
   return out;
  },lines);
 };
@@ -405,8 +486,8 @@ if(B328.clubRoles245)clubRoles245=function(id,...r){
   safe328(()=>{
    if(!Array.isArray(opts))return;
    opts=opts.map(z=>{
-    const role=z?.label;if(!w.roles.includes(role)||role===p.role&&!p.want328)return z;
-    const why=studioWhy328(p,w,role)||(p.progress>=2&&p.ask328?T328.studioAsked:'');
+    const role=z?.label;if(!w.roles.includes(role)||role===p.role&&(!p.want328||p.progress>=2))return z;
+    const why=studioWhy328(m,p,w,role)||(p.progress>=2&&p.ask328?T328.studioAsked:'');
     if(why)return {...z,disabled:true,why};
     const odds=studioOdds328(m,w,role),fn0=z.fn;
     return {...z,hint:fill328(T328.studioHint,{P:pc328(odds)}),fn:()=>{
@@ -479,6 +560,8 @@ function staffPremiere328(tr,c){
    if(typeof workMeta60!=='function')return;
    const prev=taskNow2752;taskNow2752={id:w.id,plan2752:plan};
    try{workMeta60(w);}finally{taskNow2752=prev;}
+   // В портфолио — роль в труппе, а не «своя работа»: формат и срок постановки.
+   if(w.details60){w.details60.format=fill328(T328.staffFormat,{E:s.job?.employer||'Театр'});w.details60.duration=6;}
   });
   if(typeof plan313==='function')w.rev313=plan313(w.id,s.clock.ticks,'theatre');
   c.work=w.id;
@@ -499,7 +582,7 @@ function staffMonth328(){
  c.last=T;c.k++;
  const Q=qt328(c.title),A=c.author?' ('+c.author+')':'';
  if(c.k===1){
-  log(fill328(T328.staffNewTitle,{Q}),fill328(T328.staffNew,{E,Q,A,X:c.exp?T328.staffExp:'',M:typeof inMonth273==='function'?inMonth273(T+5):''}),'Творчество');
+  log(fill328(T328.staffNewTitle,{Q}),fill328(T328.staffNew,{E,Q,A,X:c.exp?T328.staffExp:'',M:inMonth328(T+5)}),'Творчество');
  }else if(c.k===2){
   distribute328(tr,c);
   const size=T328.size[staffSize328(playById328(c.id),c.role)];
@@ -692,17 +775,25 @@ if(B328.playMenu286)playMenu286=function(id,pid,...r){
  try{return B328.playMenu286.call(this,id,pid,...r);}finally{show=showBase;}
 };
 function own328(b){return typeof theatre286==='function'&&theatre286(b);}
+// Ставите вы — режиссёр труппы 317 этот спектакль не ставит: его прибавку (castMult317/castRev317) снимаем.
+function staffDir328(b){
+ return safe328(()=>typeof members317==='function'&&typeof live317==='function'&&members317(b).some(m=>m.r==='director'&&live317(m)),false);
+}
 if(B328.appeal286)appeal286=function(b,x,...a){
  const v=B328.appeal286.call(this,b,x,...a);
  if(!x||!own328(b))return v;
- return safe328(()=>{let k=1;if(x.dir328)k*=dirFx328(fin328(x.dir328.s)).app;if(x.exp328)k*=C328.exp.app;return v*k;},v);
+ return safe328(()=>{
+  let k=1;
+  if(x.dir328){k*=dirFx328(fin328(x.dir328.s)).app;if(staffDir328(b))k/=fin328(troupe317Cfg?.director?.app,1)||1;}
+  if(x.exp328)k*=C328.exp.app;return v*k;
+ },v);
 };
 if(B328.score2861)score2861=function(b,x,...a){
  const v=B328.score2861.call(this,b,x,...a);
  if(!x||!own328(b))return v;
  return safe328(()=>{
   let d=0;
-  if(x.dir328)d+=dirFx328(fin328(x.dir328.s)).rev;
+  if(x.dir328){d+=dirFx328(fin328(x.dir328.s)).rev;if(staffDir328(b))d-=fin328(troupe317Cfg?.director?.rev);}
   if(x.exp328)d+=(h328('exprev|'+b.id+'|'+x.id+'|'+x.prem)-.5)*C328.exp.rev;
   return v+d;
  },v);
@@ -723,7 +814,14 @@ if(B328.roleSex317)roleSex317=function(x,role,...a){
 // ---------- месяц, меню, поиск ----------
 autonomousMonth=function(...r){
  const out=B328.autonomousMonth.apply(this,r);
- if(s&&!s.dead)safe328(()=>{crisisMonth328();staffMonth328();dirMonth328();});
+ if(s&&!s.dead)safe328(()=>{
+  crisisMonth328();markAgent328();
+  // Итоги сезона труппы — итог вашей работы (ownContext277): без «раз в полгода», в пределах 12 за год.
+  const cx=typeof ctx277!=='undefined'&&Array.isArray(ctx277)?ctx277:null;
+  if(cx)cx.push('staffMonth328');
+  try{staffMonth328();}finally{if(cx)cx.pop();}
+  dirMonth328();
+ });
  return out;
 };
 if(B328.creativeTrackMenu47)creativeTrackMenu47=function(track,...rest){

@@ -87,7 +87,10 @@ const kind = t => t.replace(/^.*: своя жизнь$/, 'X: своя жизнь
     let joinedAt = null;
     const club = () => clubState19().memberships.find(m => m.status === 'active' && clubKind245(m) === 'play');
     while (!s.dead && s.age < 11 && out.months < 160) {
+      // 328: премьера — той же постановки (по её ключу), а не первой с тем же названием: пьеса может повториться.
+      const m0 = joinedAt === null ? null : club(), key0 = m0?.program245 ? m0.id + ':' + m0.program245.started : null, head0 = s.log[0];
       try { __month(); } catch (e) { out.errs.push(String(e && e.stack || e).slice(0, 300)); }
+      if (key0) { const r0 = out.productions.find(x => x.key === key0), i0 = s.log.indexOf(head0), fresh = i0 < 0 ? [] : s.log.slice(0, i0); const pe = r0 && fresh.find(e => e.title === 'Премьера · «' + r0.title + '»'); if (pe) r0.prem = pe.text; }
       out.months++;
       if (s.age >= 8 && joinedAt === null) { joinedAt = s.clock.ticks; out.logBefore = s.log.length; joinClub19('puppets67'); if ($('#modal').open) closeModal(); joinClub19('kidsBook23'); if ($('#modal').open) closeModal(); out.city = residenceCity(); }
       if (joinedAt === null) continue;
@@ -126,10 +129,10 @@ const kind = t => t.replace(/^.*: своя жизнь$/, 'X: своя жизнь
   check(P.filter(x => x.offerMonths === 1).length >= 3, 'студия: роль всё же предлагают (раз в постановку)', P.filter(x => x.offerMonths === 1).length + ' из ' + P.length);
   check(P.every(x => x.offerTitles.every(t => t.includes('«' + x.title + '»'))), 'студия: в «Ожидают ответа» — название пьесы', [...new Set(P.flatMap(x => x.offerTitles))].slice(0, 3).join(' | '));
   const feedSince = child.log.slice(0, child.log.length - child.logBefore);
-  const done = P.filter(x => feedSince.some(e => e.t === 'Премьера · «' + x.title + '»'));
+  const done = P.filter(x => x.prem); /* 328: премьера своей постановки — по её ключу (пьеса может повториться, постановка — прерваться переходом в другой клуб) */
   check(P.every(x => feedSince.some(e => e.t === 'Читка · «' + x.title + '»' && e.x.includes(x.title))), 'лента: у каждой постановки запись «Читка · «…»» с названием и сюжетом');
   check(P.filter(x => x.lastProgress >= 2 || done.includes(x)).every(x => feedSince.some(e => e.t === 'Роль · «' + x.title + '»' && /роль|роли/i.test(e.x))), 'лента: распределение ролей — запись «Роль · «…»»');
-  check(done.length >= 4 && done.every(x => feedSince.some(e => e.t === 'Премьера · «' + x.title + '»' && (!x.role || e.x.includes(x.role)))), 'лента: премьера с названием и вашей ролью', done.length + ' премьер');
+  check(done.length >= 4 && done.every(x => (x.prem || '').includes('«' + x.title + '»') && (!x.role || x.prem.includes(x.role))), 'лента: премьера с названием и вашей ролью (той же постановки)', done.length + ' премьер');
   check(!feedSince.some(e => /^(Репетиция|Разбор сцен|Показ|Новая постановка)/.test(e.t)), 'лента: репетиции не отдельными записями');
   check(!feedSince.some(e => e.tag === 'Будни'), 'лента: строки «Будни» нет (275.5) — репетиции в ленту не идут', (feedSince.find(e => e.tag === 'Будни') || {}).x || '');
   const card = child.cards.find(c => /Этап: репетиции/.test(c)) || child.cards[0] || '';
