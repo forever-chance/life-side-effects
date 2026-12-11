@@ -25,6 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const INDEX0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
+const fate334Cfg_floor = .25; // fate334Cfg.quiet.floor
 const INDEX = BASE ? INDEX0.replace(/<script src="fate334(-data|-win)?\.js[^"]*"><\/script>/g, '') : INDEX0;
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // DOCS=1 — собрать docs/plans/fate/texts-334.md из fate334-data.js и выйти.
@@ -179,7 +180,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(r && r.n === 2 && r.full, '2. два крупных за десять лет — потолок полон', r);
       check(r && r.dis0 === 0 && r.shock0 === 0 && r.shockBase > 0, '2. при полном потолке бедствие 331 и удар по делу 312 не случаются (шанс 0, бросок тот же)', r);
       check(r && r.ownFull === 0 && r.ownFree === 1 && r.dis1, '2. свой удар при полном потолке — нет, после — есть; шанс 331 — прежний', r);
-      check(r && ['left', 'death', 'ill', 'inj'].every(k => r.all.includes(k)) && r.all.filter(x => x === 'left').length === 1 && r.all.filter(x => x === 'inj').length === 1, '2. ушёл партнёр (не вы), смерть ребёнка, диагноз 281, перелом 315 — крупные; ваш уход и растяжение — нет', r);
+      check(r && r.all && ['left', 'death', 'ill', 'inj'].every(k => r.all.includes(k)) && r.all.filter(x => x === 'left').length === 1 && r.all.filter(x => x === 'inj').length === 1, '2. ушёл партнёр (не вы), смерть ребёнка, диагноз 281, перелом 315 — крупные; ваш уход и растяжение — нет', r);
       await ctx.close();
     }
 
@@ -198,6 +199,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         s.habits78.drink.strength = 0; s.habits78.smoke.strength = 0; s.clock.fatigue = 10; s.cash = c().cost; s.habits2811.burn.on = false;
         const g = s.director277.g; g.fate = 'low'; out.yLow = ownYear334(t, []); g.fate = 'normal';
         out.yQuiet = ownYear334(t + 22 * 12, []);
+        const keepB = fate334Cfg.base; fate334Cfg.base = [.001, .001]; out.yFloor = ownYear334(t + 25 * 12, []); out.yFloor0 = ownYear334(t, []); fate334Cfg.base = keepB;
         const ex = [1, 2, 3].map(i => ({ t: t - i * 10, key: 'x' + i, g: 'work', src: 'job', own: false }));
         out.yFill = ownYear334(t, ex);
         return out;
@@ -206,6 +208,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(r && r.st0 >= .5 && r.st0 <= 2 && r.stHi > r.st0 && r.stHi <= 2, '3. состояние ×0,5…×2: привычки, выгорание, усталость, бедность — выше, но не дальше ×2', r);
       check(r && Math.abs(r.yLow / r.y0 - .6) < 1e-6, '3. «Удары судьбы · пониже» — ×0,6', r);
       check(r && r.yQuiet > r.y0 * 1.5, '3. давно ничего не случалось — шанс выше', r);
+      check(r && r.yFloor0 < .01 && Math.abs(r.yFloor - fate334Cfg_floor) < 1e-9, '3. двадцать с лишним лет без удара — не ниже 25% в год даже у самой спокойной жизни', r);
       check(r && r.yFill < r.y0 * .5, '3. прежние удары уже набрали шанс — свой меньше (добор)', r);
       await ctx.close();
     }
@@ -321,7 +324,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       });
       check(r && r.arc && r.arc.src === 'job' && r.arc.g === 'work' && r.arc.steps >= 2 && r.arc.steps <= 4 && r.arc.len >= 6 && r.arc.len <= 24, '5. прежний удар (сокращение) открывает арку: 2–4 шага, 6–24 месяца', r && r.arc);
       check(r && r.steps === (r.arc && r.arc.steps), '5. шаги приходят окнами через очередь', r);
-      check(r && r.asks.length && r.asks.every(a => a.pct === a.pr && a.want === a.got && a.money), '5. «Попросить помощи · Имя · N%» — шанс на кнопке = исход, деньги — из кошелька близкого', r && r.asks);
+      check(r && r.asks && r.asks.length && r.asks.every(a => a.pct === a.pr && a.want === a.got && a.money), '5. «Попросить помощи · Имя · N%» — шанс на кнопке = исход, деньги — из кошелька близкого', r && r.asks);
       check(r && r.end && r.done === 1, '5. итог арки — запись «Тот год, когда …»', r && [r.end, r.endText]);
       check(r && r.absentStrain > 0 && r.absentMem, '5. близкий в городе, который не появился, — напряжение и строка памяти', r);
       check(r && r.pair && r.helperMark, '5. партнёр, с которым это пережили, — ближе; кто помог — отметка', r);

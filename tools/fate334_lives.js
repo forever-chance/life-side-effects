@@ -59,10 +59,11 @@ async function life(browser, i, off) {
   await pg.evaluate(HARNESS);
   await pg.evaluate(tracker);
   let st = { age: 0, dead: false };
-  const t0 = Date.now();
+  const t0 = Date.now(), issues = [];
   for (let k = 0; k < 4000 && !st.dead && st.age < MAX && Date.now() - t0 < 2400e3; k++) {
     st = await pg.evaluate(`__H.run(12,${ACT})`);
-    await pg.evaluate(() => { __H.dump(); });
+    const d = await pg.evaluate(() => __H.dump().issues.filter(x => ['exception', 'nonfinite', 'range', 'pending-after-death'].includes(x.kind)).map(x => x.kind + ': ' + String(x.detail).slice(0, 160)));
+    for (const x of d) if (issues.length < 5) issues.push(x);
   }
   const res = await pg.evaluate(() => {
     const a = adultT334(), list = majors334().filter(x => x.t >= a).map(x => ({ age: 18 + Math.floor((x.t - a) / 12), src: x.src, own: !!x.own }));
@@ -71,7 +72,7 @@ async function life(browser, i, off) {
       helped: (z.done || []).reduce((n, d) => n + (d.help || []).length, 0), absent: (z.done || []).reduce((n, d) => n + (d.absent || []).length, 0) };
   });
   await ctx.close();
-  return { i, cc, off, ...res, errors: errors.slice(0, 5), end: st };
+  return { i, cc, off, ...res, errors: [...errors.slice(0, 5), ...issues], end: st };
 }
 
 function gaps(r, MAXA) {

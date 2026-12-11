@@ -12,7 +12,7 @@
 //    потолке шанс 0. Болезнь 281, травмы 315, сокращения и смерть не трогаются (калибровка смертности и прежние шансы).
 //  • Свой шанс в год: база жизни (3–6% по зерну) × состояние (×0,5…×2: привычки, опасная работа, район, выгорание,
 //    усталость, возраст, денег меньше месяца, черты 'death.external') × «добор» (чужие удары за окно уже набрали базу —
-//    остаётся доля fill) × «давно ничего» (с 12 лет без удара — до ×3 к 22 годам) × «Удары судьбы · пониже» (fate277).
+//    остаётся доля fill) × «давно ничего» (с 10 лет без удара — до ×3 к 20 годам и не ниже 25% в год) × «Удары судьбы · пониже» (fate277).
 //    Не в первые полгода после снимка, не чаще раза в два года, не пока идёт арка или ждёт окно.
 //  • Свои удары первой пачки: тяжёлая болезнь родителя (parentHealth143 + прежнее уведомление parentHealthNews143),
 //    банкротство работодателя (сокращение прежним путём — запись с отметкой bankrupt334: поиск 305, пособие 283 сами),
@@ -174,10 +174,10 @@ function ownYear334(t=t334(),list=majors334()){
  const fill=Math.max(C334.fill,1-ex/W/b);
  let last=a;for(const x of list)if(x.t<=t&&x.t>last)last=x.t;
  const z=s.fate334;if(Number.isFinite(z?.t0))last=Math.max(last,z.t0); // тишину считаем не раньше снимка (старое сохранение, жизнь не с рождения)
- const yrs=(t-last)/12;
- const quiet=yrs<=Q.from?1:Math.min(Q.max,1+(yrs-Q.from)/(Q.full-Q.from)*(Q.max-1));
+ const yrs=(t-last)/12,ramp=yrs<=Q.from?0:Math.min(1,(yrs-Q.from)/(Q.full-Q.from));
+ const quiet=1+ramp*(Q.max-1);
  const f=typeof freq277==='function'?fin334(freq277('fate334'),1):1;
- return Math.min(.5,b*state334()*fill*quiet*f);
+ return Math.min(.5,Math.max(b*state334()*fill*quiet,Q.floor*ramp)*f);
 }
 function ownMonthP334(t,list){const y=ownYear334(t,list);return 1-Math.pow(1-y,1/12);}
 
