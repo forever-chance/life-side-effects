@@ -349,7 +349,7 @@ async function helpers(pg) {
       // совместимость
       const a1 = __person('Партнер', 60, 30); a1.want = 'roots'; a1.values2772 = []; s.values2772 = ['family']; __set(a1, ['trait-12']); __set(s, ['trait-11']);
       out.fit = pairFit2772(s, a1); a1.role = 'Друг';
-      out.norm = norm2772('ru', 'family', 2030); __set(s, ['trait-37']); out.pull = normPull2772(s, 'family');
+      out.norm = norm2772('ru', 'family', 2030); /* 331: нормы из профиля страны */ out.n331 = typeof norm331 === 'function' ? norm331('ru', 'axis.family', 2030) : 0; __set(s, ['trait-37']); out.pull = normPull2772(s, 'family');
       out.bent = habitBent2772(s); out.bentKeys = Object.keys(out.bent).join(',');
       return out;
     });
@@ -357,7 +357,7 @@ async function helpers(pg) {
     check(b.mom !== false, 'родня: черты видны сразу', b);
     check(Array.isArray(b.hv) && b.hv.length >= 1 && b.hv.length <= 2 && b.pv?.[0] === 'family', 'ценности: у героя 1–2, у человека первая — его желание (не второе поле)', b);
     check(b.fit?.strain === 0 && b.fit.same.length === 1 && b.fit.opposed.length === 1, 'pairFit2772: общая ценность −1, противоположные черты +1 — только напряжение', b.fit);
-    check(b.norm === 0 && b.pull > 0 && b.bentKeys === 'smoke,drink', 'нормы страны — заготовки (norm2772 → 0, normPull2772 по чертам); склонность к привычкам — поле', b);
+    check((b.norm === (b.n331 ?? 0)) && b.pull > 0 && b.bentKeys === 'smoke,drink', 'нормы страны (norm2772 → профиль 331 или 0, normPull2772 по чертам); склонность к привычкам — поле', b);
 
     // Питомцы: любимое животное дома — +2, партнёр «не хочет животных» — напряжение +3; горе сильнее
     const c = await ev(pg, () => {
