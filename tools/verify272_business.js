@@ -46,6 +46,7 @@ async function open(browser, { plain = false, no286 = false } = {}) {
     let body = rel === 'offline-game.js' ? '' : rel === 'index.html' && (BASE || plain) ? INDEX.replace(/<script src="business272(-data)?\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     if (rel === 'index.html' && (no286 || BASE || plain)) body = String(body).replace(/<script src="business2861?(-data)?\.js[^"]*"><\/script>/g, ''); /* 286.1: и business2861*.js — они стоят на 286 */
     if (rel === 'index.html' && (no286 || plain)) body = String(body).replace(/<script src="biz312(-data)?\.js[^"]*"><\/script>/g, ''); /* 312: удары и сила страны — поверх 272; сравнение «месяц в месяц как без 272» — без них на обеих страницах */
+    if (rel === 'index.html' && (no286 || plain)) body = String(body).replace(/<script src="biz329(-data)?\.js[^"]*"><\/script>/g, ''); /* 329: гостиница и кемпинг (выработка, мощность) — поверх 272; сравнение «месяц в месяц как без 272» — без них на обеих страницах */
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
