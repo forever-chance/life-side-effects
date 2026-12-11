@@ -29,16 +29,21 @@ function h2781(k) { return typeof h2752 === 'function' ? h2752('2781|' + k) : .5
 function pick2781(list, k) { return Array.isArray(list) && list.length ? list[Math.floor(h2781(k) * list.length) % list.length] : (list || ''); }
 function fin2781(v, d = 0) { v = Number(v); return Number.isFinite(v) ? v : d; }
 // {N} {G} {P} — имена (именительный), {C} {M} {W} {X} {Rg} {Rn} — подстановки; {м|ж} — по {N}, <м|ж> — по {P} (нет — по {G}), [м|ж] — герой.
+// 275.90: {P} — родитель ролью («Мама», как {P} 323 и {R} 298/300), {p} — то же со строчной посреди фразы.
+const roles2781 = { 'Мать': 'Мама', 'Отец': 'Папа' };
+function role2781(P) { return P && typeof P === 'object' ? roles2781[P.role] || P.name || '' : P || ''; }
 function fill2781(text, o = {}) {
  const nm = x => x && typeof x === 'object' ? x.name || '' : x || '';
  const gN = o.N && typeof o.N === 'object' ? o.N.gender : null, g2 = (o.P && typeof o.P === 'object' ? o.P : o.G && typeof o.G === 'object' ? o.G : null)?.gender; /* 278.1: <м|ж> — {P}, без него — {G} */
  return String(text || '')
-  .replace(/\{N\}/g, nm(o.N)).replace(/\{G\}/g, nm(o.G)).replace(/\{P\}/g, nm(o.P)).replace(/\{C\}/g, o.C ?? '').replace(/\{M\}/g, o.M ?? '')
+  .replace(/\{N\}/g, nm(o.N)).replace(/\{G\}/g, nm(o.G)).replace(/\{P\}/g, role2781(o.P)).replace(/\{p\}/g, () => { const r = role2781(o.P); return roles2781[o.P?.role] ? r.toLowerCase() : r; }).replace(/\{C\}/g, o.C ?? '').replace(/\{M\}/g, o.M ?? '')
   .replace(/\{W\}/g, o.W ?? '').replace(/\{X\}/g, o.X ?? '').replace(/\{Rg\}/g, o.Rg ?? '').replace(/\{Rn\}/g, o.Rn ?? '')
   .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => gN === 'f' ? b : a)
   .replace(/<([^<>|]*)\|([^<>|]*)>/g, (m, a, b) => g2 === 'f' ? b : a)
   .replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g, (m, a, b) => s?.gender === 'f' ? b : a);
 }
+// 275.90: страна посреди фразы — «переезжает в Германию», а не «переезжает — Германия».
+function into2781(cc) { try { return typeof intoCountry27536 === 'function' ? intoCountry27536(cc) : 'в ' + (countries[cc]?.name || ''); } catch (e) { return countries[cc]?.name || ''; } }
 function pct2781(x) { return Math.round(Math.max(0, Math.min(1, x)) * 100) + '%'; }
 function rd2781() { return s?.where2781 || {}; }
 function st2781() {
@@ -53,7 +58,8 @@ function rec2781(title, text, tag) {
  log(title, text, tag);
  return s.log?.[0] !== head && s.log?.[0]?.title === title;
 }
-function kin2781(p) { try { return typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role); } catch (e) { return false; } }
+// 275.90: родня — только по древу (kinTree27590): партнёры друзей и знакомых («Партнёр близкого») — по близости.
+function kin2781(p) { try { if (typeof kinTree27590 === 'function') return kinTree27590(p); return typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role); } catch (e) { return false; } }
 
 // ======================= 1. Возвращения =======================
 function close2781(p) {
@@ -97,17 +103,18 @@ w278Return = function (e) {
  try { away = typeof heroAway278 === 'function' ? heroAway278() : ''; } catch (er) {}
  if (s.age >= 14 && !away && seen2781(p, e.a)) st.back[p.id] = { t: T, k: e.k, cc: e.cc, city: e.city };
  if (T - fin2781(st.told[p.id], -9999) < C2781.gap || T - fin2781(st.last, -9999) < C2781.gapAll) return null;
+ if (fin2781(st.n?.[p.id]) >= C2781.max) return null; // 275.90: не больше max записей о возвращениях одного человека
  if (h2781('rec|' + key) >= C2781.chance) return null;
  const C = e.city || countries[e.cc]?.name || '', B = T2781.back;
  let text = fill2781(pick2781(B[e.k] || B.vac, 'b|' + key), { N: p, C });
  if (e.k !== 'hosp') {
   const giftOk = !away && (kin2781(p) || p.role === 'Партнер' || fin2781(p.bond) >= C2781.giftBond) && h2781('g|' + key) < C2781.gift;
   if (giftOk) text += ' ' + fill2781(pick2781(e.k === 'biz' ? T2781.gift.biz : T2781.gift.trip, 'gi|' + key), { N: p });
-  else if (e.k !== 'biz' && h2781('t|' + key) < .5) text += ' ' + fill2781(pick2781(T2781.tale, 'ta|' + key), { N: p });
+  else if (!away && e.k !== 'biz' && h2781('t|' + key) < .5) text += ' ' + fill2781(pick2781(T2781.tale, 'ta|' + key), { N: p }); // 275.90: вы далеко — и рассказ не при вас
  }
  const title = fill2781(e.k === 'hosp' ? T2781.title.hosp : T2781.title.trip, { N: p });
  const ok = rec2781(title, text, 'Общение');
- if (ok) { st.told[p.id] = T; st.last = T; }
+ if (ok) { st.told[p.id] = T; st.last = T; (st.n ??= {})[p.id] = fin2781(st.n[p.id]) + 1; }
  return ok ? s.log[0] : null;
 };
 
@@ -197,13 +204,13 @@ function nowText2781(kid, plan) {
 function kidMenu2781(kidId, back, q) {
  const kid = living(kidId), tr = langTrip2781(), K = T2781.kid;
  if (!kid || !open2781(tr) || !kidHome2781(kid)) { if (typeof back === 'function') return back(); return; }
- const months = fin2781(tr.months, 1), C = countries[tr.country]?.name || '', rels = rels2781(kid), T = t2781();
+ const months = fin2781(tr.months, 1), C = into2781(tr.country), rels = rels2781(kid), T = t2781(), kn = given2781(kid); /* 275.90: свой ребёнок — личным именем */
  const wish = wish2781(kid, rels, tr.id), G0 = rels[0], plan = rd2781().kids?.[kid.id];
  const cur = plan && plan.tid === tr.id ? plan : null;
- const lines = [fill2781(K.text, { N: kid, C, M: months })];
- if (wish === 'rel' && G0) lines.push(kid.name + ': ' + fill2781(pick2781(K.wishRel, 'wr|' + kid.id + '|' + tr.id), { N: kid, G: G0, ...kidRole2781(kid, G0) }));
- else if (rels.length) lines.push(kid.name + ': ' + fill2781(pick2781(K.wishHome, 'wh|' + kid.id + '|' + tr.id), { N: kid }));
- else lines.push(fill2781(K.wishNone, { N: kid }));
+ const lines = [fill2781(K.text, { N: kn, C, M: months })];
+ if (wish === 'rel' && G0) lines.push(kn.name + ': ' + fill2781(pick2781(K.wishRel, 'wr|' + kid.id + '|' + tr.id), { N: kn, G: G0, ...kidRole2781(kid, G0) }));
+ else if (rels.length) lines.push(kn.name + ': ' + fill2781(pick2781(K.wishHome, 'wh|' + kid.id + '|' + tr.id), { N: kn }));
+ else lines.push(fill2781(K.wishNone, { N: kn }));
  if (cur) lines.push(fill2781(K.now, { W: nowText2781(kid, cur) }));
  const set = (how, G) => {
   const st = st2781();
@@ -215,7 +222,9 @@ function kidMenu2781(kidId, back, q) {
  const opts = [];
  const adult = homeAdult2781(), cov = cover2781(tr);
  const young = kid.age < 12, homeWhy = young && !adult && !cov ? K.homeWhy : '';
- const homeHint = adult ? fill2781(K.homeWith, { G: adult }) : cov?.who === 'nanny' ? K.homeNanny : cov ? K.homeSet : fill2781(K.homeAlone, { N: kid });
+ // 275.90: «с тем, кто останется с детьми» — только если этот человек правда живёт с вами; уехал к бабушке младший — «взрослых дома не будет».
+ const covHome = cov?.p && typeof lives278 === 'function' && lives278(cov.p) ? cov.p : null;
+ const homeHint = adult ? fill2781(K.homeWith, { G: adult }) : cov?.who === 'nanny' ? K.homeNanny : covHome ? fill2781(K.homeWith, { G: covHome }) : fill2781(K.homeAlone, { N: kn });
  opts.push({ label: K.home, hint: homeWhy || homeHint, disabled: !!homeWhy, why: homeWhy, fn: () => { set('home', null); if (typeof back === 'function') back(); } });
  if (homeWhy && typeof kidsLangMenu27577 === 'function') opts.push({ label: K.cover, fn: () => kidsLangMenu27577(() => kidMenu2781(kid.id, back, null)) });
  for (const G of rels) {
@@ -230,7 +239,7 @@ function kidMenu2781(kidId, back, q) {
    try {
     if (!homeAdult2781() && !under12Home2781(tr).length && typeof setKids27577 === 'function') {
      setKids27577({ who: G.id, max: months, t: T });
-     if (tr.status === 'away') tr.kids27577 = { who: G.id }; // уехали в этом месяце: няня — уже не с этого месяца
+     if (tr.status === 'away') { tr.kids27577 = { who: G.id }; nannyBack2781(tr); } // уехали в этом месяце: няня этого месяца уже оплачена — 275.90: возвращается
     }
    } catch (e) { console.error(e); }
    if (typeof back === 'function') back();
@@ -239,7 +248,24 @@ function kidMenu2781(kidId, back, q) {
  if (q) opts.push({ label: K.later, fn: () => { if (typeof back === 'function') back(); } });
  else if (typeof back === 'function') opts.push({ label: 'Назад', fn: back });
  const wrapped = q ? opts.map(o => o && typeof o.fn === 'function' && !o.disabled ? { ...o, fn: (...x) => { if (s.pending[0] === q) s.pending.shift(); return o.fn(...x); } } : o) : opts;
- return show(fill2781(K.title, { N: kid }), lines.join('\n'), wrapped);
+ return show(fill2781(K.title, { N: kn }), lines.join('\n'), wrapped);
+}
+// 275.90: решили «к бабушке» в месяц отъезда, а няню этого месяца 275.77 уже оплатил — та же строка журнала возвращается
+// (как возврат 275.73): деньги — тому, кто платил, по курсу страны платежа; запись журнала уходит.
+function nannyBack2781(tr) {
+ const T = t2781(), f = s.family17;
+ if (!tr || tr.nanny27577 !== T || tr.nannyBack2781 === T || !f || !Array.isArray(f.ledger)) return;
+ const key = 'expense23:' + tr.id + ':nanny:' + T, e = f.ledger.find(x => x && x.key === key);
+ if (!e) return;
+ for (const a of e.parts || []) {
+  const amt = fin2781(a.amount); if (!(amt > 0)) continue;
+  const fx = (from, to) => from && to && from !== to && typeof fxRate86 === 'function' ? fin2781(fxRate86(from, to), 1) : 1;
+  const p = a.payer !== 'player' ? living(a.payer) : null;
+  if (p) p.privateCash = fin2781(p.privateCash) + amt * fx(e.country, p.country);
+  else s.cash = fin2781(s.cash) + amt * fx(e.country, s.country);
+ }
+ f.ledger = f.ledger.filter(x => x !== e);
+ tr.nannyBack2781 = T;
 }
 // Младше 12, кто остаётся дома на время программы (без плана «у родных»).
 function under12Home2781(tr) {
@@ -365,8 +391,10 @@ if (B2781.languageStayMenu53) languageStayMenu53 = function (...args) {
    try {
     const tr = langTrip2781();
     if (tr && ['visa', 'ready'].includes(tr.status)) {
-     const add = kids2781().map(k => { const plan = rd2781().kids?.[k.id]; return { label: fill2781(T2781.kid.opt, { N: k, W: nowText2781(k, plan && plan.tid === tr.id ? plan : null) }), fn: () => kidMenu2781(k.id, () => languageStayMenu53(), null) }; });
-     opts = [...(opts || []), ...add];
+     const add = kids2781().map(k => { const plan = rd2781().kids?.[k.id]; return { label: fill2781(T2781.kid.opt, { N: given2781(k), W: nowText2781(k, plan && plan.tid === tr.id ? plan : null) }), fn: () => kidMenu2781(k.id, () => languageStayMenu53(), null) }; });
+     // 275.90: сразу под строкой этой программы («Франция · 3 мес.»), а не после двух десятков стран.
+     const row = (countries[tr.country]?.name || '') + ' · ' + tr.months + ' мес.', i = (opts || []).findIndex(o => String(o?.label || '') === row);
+     opts = i >= 0 ? [...opts.slice(0, i + 1), ...add, ...opts.slice(i + 1)] : [...(opts || []), ...add];
     }
    } catch (e) { console.error(e); }
   }
@@ -424,7 +452,7 @@ function moveMenu2781(q) {
  const m = s.family17?.familyMove, st = s.where2781, P = living(q.personId);
  const rels = m && m.id === q.moveId ? stayRels2781(m) : [];
  if (!m || m.id !== q.moveId || !P || s.dead || s.age >= 18 || !heroHome2781(m) || !rels.length || st?.mv?.id !== m.id || st.mv.ans) return false;
- const M = T2781.mv, C = countries[m.country]?.name || '', T = t2781();
+ const M = T2781.mv, Cn = countries[m.country]?.name || '', C = into2781(m.country), T = t2781();
  const opts = [{ label: M.go, hint: M.goHint, fn: () => { st2781().mv = { id: m.id, pid: P.id, ans: 'go', t: T }; if (typeof save === 'function') save(); } }];
  for (const G of rels) {
   const R = heroRole2781(G), x = stayOdds2781(P, G);
@@ -437,14 +465,14 @@ function moveMenu2781(q) {
   } });
  }
  const wrapped = opts.map(o => ({ ...o, fn: (...x) => { if (s.pending[0] === q) s.pending.shift(); return o.fn(...x); } }));
- show(fill2781(M.title, { C }), fill2781(M.text, { P, C }) + '\n' + M.ask, wrapped);
+ show(fill2781(M.title, { C: Cn }), fill2781(M.text, { P, C }) + '\n' + M.ask, wrapped);
  return true;
 }
 // День переезда: отпустили — семья уезжает, а вы остаётесь у родных (placeChild140 'relative', 'stay2781').
 if (B2781.completeFamilyMove17) completeFamilyMove17 = function (t, ...a) {
  const st = s?.where2781, plan = st?.mv, m = s?.family17?.familyMove;
  if (!plan || !m || plan.id !== m.id || t?.moveId !== m.id) return B2781.completeFamilyMove17.call(this, t, ...a);
- const G = plan.ok ? living(plan.gid) : null, M = T2781.mv, C = countries[m.country]?.name || '';
+ const G = plan.ok ? living(plan.gid) : null, M = T2781.mv, C = into2781(m.country);
  const keep = G && s.age < 18 && s.country === m.from && G.country === s.country && (G.city18 || heroCity2781()) === heroCity2781() &&
   (typeof availableCareAdult144 !== 'function' || availableCareAdult144(G));
  if (!keep) {
@@ -510,7 +538,7 @@ if (B2781.transferCare137) transferCare137 = function (dead, reason = 'loss', ..
    relocateWithFamily(P.country, P.id, 0);
    if (s.housing?.occupant === P.id && s.country === P.country) {
     if (s.family17?.care136?.reason === 'stay2781') placeChild140(P, dead.id, 'parent', 'reunion2781');
-    rec2781(M.backTitle, fill2781(reason === 'loss' ? M.backText : M.backIll, { P, C: countries[P.country]?.name || '', Rg: R0.Rg, Rn: R0.Rn }), 'Семья');
+    rec2781(M.backTitle, fill2781(reason === 'loss' ? M.backText : M.backIll, { P, C: into2781(P.country), Rg: R0.Rg, Rn: R0.Rn }), 'Семья');
     return;
    }
   }

@@ -484,7 +484,7 @@ const PREP = () => {
         son.country = s.country; son.city18 = residenceCity(); s.health = 40;
         const B = busy278; busy278 = () => 'в отпуске';
         __only('old'); out.oldBusy = __m324(); mirror324Cfg.call.chance = 1; st.old.call = {}; const n0 = s.log.length; st.mt = null; s.clock.ticks++; month324(); out.callBusy = s.log.slice(0, s.log.length - n0).some(x => /^По воскресеньям/.test(x.title));
-        son.contactTick05 = -999; son.since27527 = -999; out.quietBusy = thoughtCands324().some(x => x.src === 'old324');
+        son.contactTick05 = -999; son.since27527 = -999; son.return27527 = -999; if (son.social17) son.social17.last = -999; /* 275.90: звонки выше — связь (touchContact27527) */ out.quietBusy = thoughtCands324().some(x => x.src === 'old324');
         busy278 = B; out.quietFree = thoughtCands324().some(x => x.src === 'old324');
         return out;
       }));

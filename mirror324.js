@@ -52,6 +52,8 @@ function sketchOk324() { try { return typeof sketchOpen277 !== 'function' || ske
 function jailed324(p) { try { return !!p && typeof custodyActive145 === 'function' && !!custodyActive145(p); } catch (e) { return false; } }
 // 324 по проверке: человек в отъезде, больнице, под стражей (where278) — его не зовём и о нём не пишем.
 function away324(p, t = t324()) { try { return typeof busy278 === 'function' && !!busy278(p, t); } catch (e) { return false; } }
+// 275.90: связь с ребёнком (зарисовка, ответ в окне «Забота») — та же отметка, что у встречи и звонка (contactTick27527).
+function touch324(p) { try { if (p && typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {} }
 function contact324(p) { try { return typeof contactTick27527 === 'function' ? contactTick27527(p) : t324(); } catch (e) { return t324(); } }
 // Запись «Истории»: true — попала (метки ставим только тогда).
 function rec324(title, text, tag) {
@@ -165,6 +167,7 @@ function quitClub324() {
 // Подходит ли вид окна сейчас (только чтение): месяц ставит окно, показ — проверяет его заново.
 function kidFit324(kind, P, q = null) {
  const K = C324.kid[kind]; if (!K || !P || !heroKid324(K.age[0], K.age[1])) return null;
+ if (away324(P)) return null; // 275.90: родитель в отъезде, больнице, под стражей (where278) — сейчас не решает
  if (s.child289?.run && !s.child289.run.done) return null;
  switch (kind) {
   case 'club': {
@@ -236,7 +239,7 @@ function callMonth324(st, t) {
   if (t - (st.old.call[p.id] ?? -999) < K.gap || h324('call|' + p.id + '|' + t) >= K.chance * freq324()) continue;
   // 324 по проверке: «заехал без повода» — только ребёнок в вашем городе; далёкий — звонок и фотографии.
   const list = local324(p) ? T324.old.call : T324.old.callFar;
-  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(list, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) st.old.call[p.id] = t;
+  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(list, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) { st.old.call[p.id] = t; touch324(p); } // 275.90: звонок — это связь (мысль «давно не звонил» её видит)
   return;
  }
 }
@@ -312,6 +315,7 @@ function startTutor324(P, subj, pre, back) {
  go(); save(); render(); return true;
 }
 function helpParent324(P) {
+ if (away324(P)) return false; // 275.90: в отъезде или в больнице — не поможет
  const H = typeof student320Cfg === 'object' ? student320Cfg.help : { months: 2, hours: 3 }, T = T324.tutor;
  const label = typeof fill320 === 'function' && typeof student320T === 'object' ? fill320(student320T.helpLabel, { N: P.name }) : T.dealTitle;
  const go = () => {
@@ -359,7 +363,7 @@ function winKid324(q) {
    const opts = [
     opt324(T.ok, fill324(T.okHint, { H: cfg.hours }), () => leave(fill324(T.okPre, { N: P }))),
     opt324(T.keep, fill324(T.keepHint, o), () => {
-     if (roll324(q, 'keep') < give) rec324(fill324(T.keepTitle, { K: name }), fill324(pick324(T.keepText, 'qk|' + q.t), { N: P }), 'Детство');
+     if (roll324(q, 'keep') < give) rec324(fill324(T.keepTitle, { K: name }), fill324(pick324(T.keepText[fit.why] || T.keepText.grades, 'qk|' + q.t), { N: P }), 'Детство'); /* 275.90: реплика — по причине */
      else { rel324(P, { strain: K.strain.forced }); leave(fill324(T.lostPre, { N: P })); }
     }),
     opt324(T.pause, T.pauseHint, () => { rel324(P, { strain: K.strain.deal }); lead324(() => changeClub19(id, 'paused'), /^Клуб на паузе/, fill324(T.pausePre, { N: P })); })];
@@ -374,7 +378,7 @@ function winKid324(q) {
      if (roll324(q, 'no') < give) { rec324(T.noTitle, fill324(pick324(T.noText, 'tn|' + q.t), { N: P }), 'Детство'); rel324(P, { strain: K.strain.push }); }
      else { rel324(P, { strain: K.strain.forced }); startTutor324(P, fit.subj, T.forcedPre); }
     })];
-   const helpBusy = typeof live320 === 'function' && live320('help320', x => !x.student320);
+   const helpBusy = typeof live320 === 'function' && live320('help320', x => !x.student320) || away324(P); /* 275.90 */
    if (!helpBusy) opts.push(opt324(fill324(T.deal, { N: P }), fill324(T.dealHint, { N: P, H, X: pct324(deal) }), () => {
     if (roll324(q, 'deal') < deal) helpParent324(P);
     else { rel324(P, { strain: K.strain.push }); startTutor324(P, fit.subj, T.forcedPre); }
@@ -409,17 +413,19 @@ function winOld324(q) {
   opt324(T.yes, T.yesHint, () => {
    rel324(p, { affection: K.aff, trust: K.tr }); mood324(K.mood);
    try { if (typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {}
-   rec324(fill324(T.yesTitle, o), fill324(pick324(T.yesText, 'oy|' + q.t), o), 'Семья');
+   rec324(fill324(T.yesTitle, o), fill324(pick324(!local324(p) && T.yesTextFar ? T.yesTextFar : T.yesText, 'oy|' + q.t), o), 'Семья');
   }),
-  opt324(fill324(T.no), T.noHint, () => { rel324(p, { strain: 2 }); mood324(K.proud); rec324(fill324(T.noTitle, o), fill324(pick324(T.noText, 'on|' + q.t), o), 'Семья'); }),
+  opt324(fill324(T.no), T.noHint, () => { rel324(p, { strain: 2 }); mood324(K.proud); touch324(p); rec324(fill324(T.noTitle, o), fill324(pick324(!local324(p) && T.noTextFar ? T.noTextFar : T.noText, 'on|' + q.t), o), 'Семья'); }),
   opt324(T.more, fill324(T.moreHint, { N: p, X: pct324(more) }), () => {
    const ok = h324('more|' + p.id + '|' + q.t) < more;
    if (ok) { rel324(p, { affection: 2 }); try { if (typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {} }
-   else mood324(-1);
+   else { mood324(-1); touch324(p); } // 275.90: разговор был — связь
    rec324(fill324(T.moreTitle, o), fill324(pick324(ok ? T.moreYes : T.moreNo, 'om|' + q.t), o), 'Семья');
   })];
  shown324(q);
- return { title: fill324(T.title, o), text: fill324(T.text[q.kind] || T.text.weak, o), opts };
+ // 275.90: ребёнок в другом городе — без «приехал без предупреждения» и «заезжает по субботам».
+ const far = !local324(p), tk = far && T.textFar?.[q.kind] ? T.textFar[q.kind] : T.text[q.kind] || T.text.weak;
+ return { title: fill324(T.title, o), text: fill324(Array.isArray(tk) ? pick324(tk, 'ot|' + p.id + '|' + q.t) : tk, o), opts }; // 275.90: у «слабости» несколько вариантов
 }
 const win324 = { kid324: winKid324, old324: winOld324 };
 // Карточка 273: текст — подписью сверху, все варианты — главными кнопками.

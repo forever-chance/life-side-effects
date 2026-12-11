@@ -177,7 +177,7 @@ async function life(browser, idx) {
     res.summaries = await pg.evaluate(() => s.log.filter(e => e.title === 'Итоги прожитого года').slice(0, 60).map(e => ({ age: e.age, text: e.text })));
     res.ending = await pg.evaluate(() => s.dead ? String(s.ending || '').slice(0, 400) : null);
     res.gate = await pg.evaluate(() => { const g = s.director277?.g, t = s.clock?.ticks ?? 0; return g ? { st: g.st, tr: window.__gate277 || [], stuck: (g.held || []).filter(h => t - h.t > (h.c === 'answer' ? 2 : 3)).map(h => h.q?.type), left: (g.held || []).length } : null; });
-    res.issues = await pg.evaluate(() => (__H.issues || []).filter(i => /NaN|error|nonfinite/i /* 275.75: и нечисловые поля (275.73) */.test(i.kind)).slice(0, 10).map(i => i.kind + ': ' + String(i.detail).slice(0, 160)));
+    res.issues = await pg.evaluate(() => (__H.issues || []).filter(i => /NaN|error|nonfinite|pending-drop/i /* 275.75: и нечисловые поля (275.73) */.test(i.kind)).slice(0, 10).map(i => i.kind + ': ' + String(i.detail).slice(0, 160)));
   } catch (e) { res.fatal = String(e.stack || e).slice(0, 800); }
   res.errors = errors.slice(0, 10);
   res.secs = Math.round((Date.now() - t0) / 1000);

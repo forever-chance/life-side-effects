@@ -316,7 +316,7 @@ async function page(browser, { country = 'es', seed = 2781, age = '18', gender =
         out.after = snap(); out.cc0 = cc0;
         out.parents = s.people.filter(p => ['Мать', 'Отец'].includes(p.role) && p.alive).map(p => p.country);
         out.left = (s.log.find(e => e.title === 'Семья уехала') || {}).text || '';
-        out.off = (s.log.find(e => e.title === 'Переезд без вас не вышел') || {}).text || '';
+        out.off = (s.log.find(e => e.title === 'Остаться не вышло' || e.title === 'Переезд без вас не вышел') || {}).text || ''; // 275.90: «Остаться не вышло»
         out.Pf = P.gender;
         out.cls = typeof recordClass277 === 'function' ? recordClass277('Семья уехала', 'Семья', false, []) : null;
         out.must = typeof familyMust277 !== 'undefined' && familyMust277.test('Семья уехала');
@@ -347,7 +347,7 @@ async function page(browser, { country = 'es', seed = 2781, age = '18', gender =
         check(r.cls === 'must' && r.must, tag + ': «Семья уехала» — обязательная (смена опекуна)', [r.cls, r.must]);
         check(!r.gp10, tag + ': 300 не повторяет «Вы живёте у бабушки» следом');
       }
-      if (sc === 'no') check(r.after.cc === 'de' && r.recAsk.some(x => /^Едете с семьёй · /.test(x)), tag + ': не отпустили — едете с семьёй', [r.after, r.recAsk]);
+      if (sc === 'no') check(r.after.cc === 'de' && r.recAsk.some(x => /^Едете с семьёй( · |$)/.test(x)) /* 275.90: без имени */, tag + ': не отпустили — едете с семьёй', [r.after, r.recAsk]);
       if (sc === 'die') check(r.end.cc === 'de' && r.end.care === 'parent/reunion2781' && !r.hist.some(h => /^(foster|residential)/.test(h)) && r.recs.filter(x => /^Обратно к семье/.test(x)).length === 1, tag + ': бабушка умерла — к родителям за границу, не в приёмную семью, одна запись', [r.end, r.hist]);
       if (sc === 'sick') check(r.end.cc === r.cc0 && r.end.occ === 'Тетя' && r.end.care === 'relative/stay2781' && r.recs.some(x => /^Поживёте у родных · /.test(x)), tag + ': бабушка в больнице — к тёте в своём городе', [r.end, r.recs]);
       if (sc === 'off') check(r.after.cc === 'de' && /^Остаться у бабушки не получилось/.test(r.off), tag + ': бабушки уже нет — едете с семьёй, запись без пустого имени', [r.after, r.off]);

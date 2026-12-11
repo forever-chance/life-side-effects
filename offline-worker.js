@@ -5,11 +5,14 @@ const offlineCache = 'life-offline-317.68';
 // (офлайн-кэш старше 304) видела жизни в новом хранилище: в её index.html он подставляется первым скриптом.
 const storeCache304 = 'life-store304-boot';
 const storeBoot304 = 'storage304-boot.js';
+// 275.90: защита очереди окон (окно нового вида, которое прежняя сборка не умеет открыть, снимается, а не останавливает
+// жизнь) — тоже кладётся при установке и подставляется в index.html прежних сборок из офлайн-кэша перед bootstrap61.js.
+const guard27590 = 'fixes27590-q.js';
 const root = self.registration.scope;
 const local = path => new URL(path, root).href;
 
 self.addEventListener('install', event => event.waitUntil(
- caches.open(storeCache304).then(cache => cache.add(new Request(local(storeBoot304), {cache:'reload'}))).catch(() => {}).then(() => self.skipWaiting())
+ caches.open(storeCache304).then(cache => Promise.all([storeBoot304, guard27590].map(f => cache.add(new Request(local(f), {cache:'reload'})).catch(() => {})))).catch(() => {}).then(() => self.skipWaiting())
 ));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
@@ -46,6 +49,14 @@ function inject304(html) {
  return html.slice(0, at) + '<script src="' + storeBoot304 + '?v=304"></script>' + html.slice(at);
 }
 
+// 275.90: index.html сборки до 275.90 — защита очереди окон последней обёрткой перед bootstrap61.js.
+function inject27590(html) {
+ if (typeof html !== 'string' || html.includes(guard27590)) return html;
+ const at = html.indexOf('<script src="bootstrap61.js');
+ if (at < 0) return html;
+ return html.slice(0, at) + '<script src="' + guard27590 + '?v=275.90"></script>' + html.slice(at);
+}
+
 self.addEventListener('fetch', event => {
  const request = event.request;
  if (request.method !== 'GET' || !request.url.startsWith(root)) return;
@@ -60,13 +71,14 @@ self.addEventListener('fetch', event => {
    if (!saved) continue;
    if (request.mode === 'navigate') {
     const html = await saved.clone().text();
-    const fixed = inject304(html);
+    const fixed = inject27590(inject304(html));
     if (fixed !== html) { const headers = new Headers(saved.headers); headers.delete('content-length'); return new Response(fixed, {status: saved.status, statusText: saved.statusText, headers}); }
    }
    return saved;
   }
-  if (new URL(request.url).pathname.endsWith('/' + storeBoot304)) {
-   const boot = await (await caches.open(storeCache304)).match(local(storeBoot304));
+  for (const f of [storeBoot304, guard27590]) {
+   if (!new URL(request.url).pathname.endsWith('/' + f)) continue;
+   const boot = await (await caches.open(storeCache304)).match(local(f));
    if (boot) return boot;
   }
   throw error;

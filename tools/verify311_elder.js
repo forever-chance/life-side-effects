@@ -26,6 +26,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await require('./det27567.js').install(ctx); // 275.90: зерно жизни не зависит от нагрузки машины (сверка №13)
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -44,6 +45,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__now0) window.__now0();
     Math.random = seeded269(seed);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -157,7 +159,9 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         const x = __elder({ cc: 'nl', tie: 'warm', pAge: 84, health: 60 }), M = living(x.M);
         __month311(); const q0 = __q311[0]; if (q0) __open({ ...q0 }); __close();
         out.again = [];
-        for (let i = 0; i < 14; i++) out.again.push(...__month311());
+        // 275.90: за 14 месяцев мама 84 лет не должна умереть (иначе окно «конец», а не повтор просьбы) — смертность людей на время повтора выключена.
+        const MA = mortalityAnnual54; mortalityAnnual54 = () => 0;
+        try { for (let i = 0; i < 14; i++) out.again.push(...__month311()); } finally { mortalityAnnual54 = MA; }
         M.bio27.health = 10; M.age = 95; updateAging58(M); M.aging58.lastRequest = -99;
         out.worse = __month311(); out.need = M.aging58.need;
         return out;
