@@ -43,15 +43,15 @@ const rollYearBase266=rollYear;
 rollYear=function(...args){
  const out=rollYearBase266.apply(this,args);
  if(!s||s.dead)return out;
- const t=tax266(),base=t.business+t.creative+t.rent,rate=taxRate266();
+ const t=tax266(),base=Math.max(0,t.business+t.creative+t.rent-(t.free330||0)),rate=taxRate266(); /* 330: выплаты из дела без налога, пока вложенное не вернулось (t.free330) */
  const due=Math.round(base*rate+t.arrears*1.1);
- if(due<=0){t.business=t.creative=t.rent=0;return out;}
+ if(due<=0){t.business=t.creative=t.rent=0;t.free330=0;return out;}
  const paid=payExpense23(due,'Налог за год','tax266:'+s.year)?due:0;
  const parts=[t.business&&'своё дело',t.creative&&'гонорары',t.rent&&'сдача жилья'].filter(Boolean);
  const line=paid?` Налог ${Math.round(rate*100)}% с дохода (${parts.join(', ')})${t.arrears?' и прошлогодняя недоимка с пеней':''}: ${money(due)}.`
   :` Налог ${money(due)} заплатить не из чего — он перейдёт на следующий год с пеней 10%.`;
  t.arrears=paid?0:due;
- t.business=t.creative=t.rent=0;
+ t.business=t.creative=t.rent=0;t.free330=0;
  const entry=s.log.find(e=>e.title==='Итоги прожитого года'&&e.year===s.year);
  if(entry)entry.text+=line;else log('Налоги',line.trim(),'Деньги');
  return out;

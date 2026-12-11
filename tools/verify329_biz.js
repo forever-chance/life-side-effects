@@ -134,7 +134,7 @@ async function life(pg, country) {
     try {
       n1 = T.countRandom(() => { s.clock.ticks++; calc329 = { T: s.clock.ticks, M: s.clock.month }; try { B329.month(b); } finally { calc329 = null; } });
       h1 = { ...b.history.at(-1) }; T.restore(b, z);
-      n2 = T.countRandom(() => { s.clock.ticks++; enterpriseLocationMonth168(b); });
+      n2 = T.countRandom(() => { s.clock.ticks++; (typeof B330 !== 'undefined' ? B330.month : enterpriseLocationMonth168)(b); }); /* 330: месяц 329 без постоянных клиентов 330 */
       h2 = { ...b.history.at(-1) };
     } finally { un(); T.restore(b, z); }
     const m = mult329(b, s.clock.ticks + 1, s.clock.month);

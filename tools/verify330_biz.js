@@ -149,11 +149,11 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     if (typeof pass330 !== 'function') return { none: true };
     s.enterprise152 = null; s.otherEnterprises168 = [];
     const b = T.open('shop', 'flowers', 1); T.monthG(b, 3);
-    const keep = biz330Events.map(e => e.p);
-    biz330Events.forEach(e => { e.p = 1; });
+    const keep = biz330Events.map(e => e.p), rate = biz330Cfg.rate;
+    biz330Events.forEach(e => { e.p = 1; }); biz330Cfg.rate = 1e9;
     let q = null, n0 = 0;
     try { n0 = T.countRandom(() => { s.clock.ticks++; pass330(); s.clock.ticks--; }); q = b.cases254.cases.find(c => /^E33/.test(c.event)); }
-    finally { biz330Events.forEach((e, i) => { e.p = keep[i]; }); }
+    finally { biz330Events.forEach((e, i) => { e.p = keep[i]; }); biz330Cfg.rate = rate; }
     if (!q) return { n0, noCase: true };
     const item = decisionItems24().find(i => i.ref?.kind === 'business254' && i.ref.id === q.id);
     businessOpen254(q.id); const btn = T.buttons(), txt = T.text(); T.close();
@@ -230,8 +230,8 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     return { gone: gone?.text || '', left: !b.clients154.includes(p.id), leaveMod, rec: !!rec, reg: h.reg330, prem: prem?.text || '', btn, card: card.slice(0, 500), logs: T.logs(6) };
   });
   check('свой человек: запись «Свой человек · Вера», спрос дела выше (h.reg330)', !RG.none && RG.rec && RG.reg > 1, RG);
-  check('карточка дела: «Постоянный зритель · Вера» ведёт в карточку постоянного зрителя', !RG.none && RG.btn.some(x => /^Постоянный зритель · Вера/.test(x)) && /Что даёт/.test(RG.card) && /Любит/.test(RG.card), RG);
-  check('премьера своего театра: в зале — постоянные зрители', !RG.none && /постоянные зрители: .*Вера/.test(RG.prem), RG.prem);
+  check('карточка дела: «Постоянная зрительница · Вера» ведёт в карточку постоянного зрителя', !RG.none && RG.btn.some(x => /^Постоянная зрительница · Вера/.test(x)) && /Что даёт/.test(RG.card) && /Любит/.test(RG.card), RG);
+  check('премьера своего театра: в зале — постоянные зрители', !RG.none && /(постоянные зрители: .*Вера|постоянная зрительница Вера)/.test(RG.prem), RG.prem);
   check('доверие упало — «Больше не приходит», уходит из списка, спрос ниже на 3 месяца', !RG.none && RG.left && /рассказывает знакомым/.test(RG.gone) && RG.leaveMod, RG);
 
   // ---------- 5. закрытие с цифрами, помещение, совладелец ----------
@@ -299,12 +299,123 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     s.enterprise152 = null; s.otherEnterprises168 = [];
     const b = T.open('services', 'repair', 0); T.monthG(b, 3);
     const cap = bzCapital27512(b);
-    const t0 = tax266().business; b.cash = 1e6; selectEnterprise168(b.id); drawEnterprise152(b.id); const d1 = tax266().business - t0;
+    const t0 = tax266().business, f0 = tax266().free330 || 0; b.cash = 1e6; selectEnterprise168(b.id); drawEnterprise152(b.id); const g1 = tax266().business - t0, d1 = g1 - ((tax266().free330 || 0) - f0);
     const old = T.open('services', 'repair', 0); delete old.v330; T.monthG(old, 3);
     const t1 = tax266().business; old.cash = 1e6; selectEnterprise168(old.id); drawEnterprise152(old.id); const d2 = tax266().business - t1;
-    return { v330: b.v330, cap, d1, d2 };
+    return { v330: b.v330, cap, d1, d2, g1 };
   });
   check('вклад владельца: в деле с 330 выплата себе без налога, пока вложенное не вернулось; в старом — как было', !TX.none && TX.v330 === 330 && TX.d2 > 0 && TX.d1 < TX.d2 - 1, TX);
+  check('П13. без налога — строкой t.free330: доход дела для образа жизни 282 и стажа 283 (t.business) — целиком', !TX.none && Math.abs(TX.g1 - TX.d2) < TX.d2 * .01 && TX.d1 < TX.g1 - 1, TX);
+
+  // ---------- П. После проверки ----------
+  const P = await ev(pg, () => {
+    if (typeof pass330 !== 'function') return { none: true };
+    const out = {};
+    // П2. Свой слот: дело 330 в работе не меняет кубики прежнего месяца 254.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const b = T.open('shop', 'flowers', 1); T.monthG(b, 3);
+    const e4 = biz330Events.find(x => x.id === 'E33004');
+    const q = offer330(b, e4, {}); businessCommit254(q.id, 0); T.close();
+    const z = JSON.stringify(b.cases254), t0 = s.clock.ticks, run = (withMine) => {
+      b.cases254 = JSON.parse(z); if (!withMine) b.cases254.cases = b.cases254.cases.filter(c => !/^E33/.test(c.event));
+      delete b.e330; s.clock.ticks = t0;
+      let a = 777; const r = Math.random; Math.random = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+      let n = 0; const seq = [];
+      try { for (let m = 0; m < 6; m++) { s.clock.ticks++; const keep = biz330Events.map(e => e.p); biz330Events.forEach(e => { e.p = 0; }); try { n += T.countRandom(() => businessMonth254()); } finally { biz330Events.forEach((e, i) => { e.p = keep[i]; }); } seq.push(b.cases254.cases.filter(c => !/^E33/.test(c.event)).map(c => c.event + ':' + c.status).join(',')); } }
+      finally { Math.random = r; }
+      return { n, seq: seq.join('|') };
+    };
+    const A = run(true), B = run(false);
+    out.slot = { A: A.n, B: B.n, same: A.seq === B.seq };
+    b.cases254 = JSON.parse(z); s.clock.ticks = t0;
+    // П2. Частота: сумма шансов 330 ≤ половины суммы шансов 254 у каждого вида.
+    out.rate = [];
+    for (const v of businessCatalog253.concat(Object.keys(enterpriseSpecialties153.shop).map(id => ({ id, type: 'shop' })), Object.keys(enterpriseSpecialties153.services).map(id => ({ id, type: 'services' })), Object.keys(enterpriseSpecialties153.studio).map(id => ({ id, type: 'studio' })))) {
+      const bb = { specialty: v.id, type: v.type }, k = bzKind272(bb);
+      const base = businessEvents254.filter(e => !e.businesses.length || e.businesses.includes(v.id)).reduce((n, e) => n + e.p, 0);
+      const mine = biz330Events.filter(e => e.kinds.includes(k)).reduce((n, e) => n + e.p, 0) * scale330(bb);
+      if (mine > base * .5 + 1e-9) out.rate.push(v.id + ':' + k + ':' + mine.toFixed(4) + '/' + base.toFixed(4) + ':' + scale330(bb));
+    }
+    // П3. Жалоба без ответа: доверие постоянных ниже в следующем месяце.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const f = T.open('food253', null, 1); T.monthG(f, 3);
+    const c = T.client(f, 75, 'Ада'); T.monthG(f, 1);
+    const q3 = offer330(f, biz330Events.find(x => x.id === 'E33011'), {});
+    const i3 = q3 ? businessIndex254[q3.event].choices.findIndex((x, i) => businessPlan254(f, q3, i)?.op === 'ignore') : -1;
+    const tr0 = c.inner.trust; if (q3) { businessCommit254(q3.id, i3); T.close(); } T.monthG(f, 1);
+    out.ign = { q: !!q3, tr0, tr1: c.inner.trust };
+    // П4. Неудача без «Счёт ждёт» — счёта нет; с ним — есть.
+    const rec = (id) => { s.enterprise152 = null; s.otherEnterprises168 = []; const bb = T.open('studio', 'design', 1); T.monthG(bb, 3); const qq = offer330(bb, biz330Events.find(x => x.id === id), {}); if (!qq) return null; businessCommit254(qq.id, 0); T.close(); s.clock.ticks = qq.due; businessApply254(bb, qq, false); return bb.cases254.receivables.some(r => r.id === qq.id + ':invoice'); };
+    out.inv = { e33007: rec('E33007') };
+    { s.enterprise152 = null; s.otherEnterprises168 = []; const bb = T.open('shop', 'flowers', 1); T.monthG(bb, 3); const qq = offer330(bb, biz330Events.find(x => x.id === 'E33100'), {}); if (qq) { businessCommit254(qq.id, 0); T.close(); s.clock.ticks = qq.due; businessApply254(bb, qq, false); out.inv.e33100 = bb.cases254.receivables.some(r => r.id === qq.id + ':invoice'); } }
+    // П5. Продажа с долгом и своим помещением: долг до цены — покупателю, помещение — сверху.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const d = T.open('services', 'repair', 0); T.monthG(d, 3); d.ownPremises266 = true;
+    const price = bzSalePrice272(d), prem = premisesPrice266(d); d.cash = -Math.round(price * .5);
+    const q5 = closeQuote330(d, true), c5 = s.cash; bzSell272(d.id);
+    out.sale = { got: s.cash - c5, exp: q5.you, want: (Math.max(0, -Math.round(price * .5) + price) + prem) * fxRate86(d.country), debt: q5.debt };
+    // П6. Закрытие по сроку, помещение покрыло долг — след 312 «по сроку».
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const g = T.open('services', 'repair', 0); T.monthG(g, 3); g.ownPremises266 = true; g.cash = -Math.round(premisesPrice266(g) * .3); g.final272 = { at: s.clock.ticks - 3, until: s.clock.ticks };
+    bzCloseDebt272(g);
+    out.forced = { status: g.status, how: g.close312?.how, rec: (s.log.find(e => e.title === 'Своё дело закрыто') || {}).text || '' };
+    // П9. «Перенести премьеру» после премьеры — серая; «следующая» — не возвращённый хит.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const th = T.theatre(); T.worker(th, 0); T.monthG(th, 2);
+    const st = rep286State(th), tt = s.clock.ticks; st.shows[0].prem = tt + 1;
+    const q9 = offer330(th, biz330Events.find(x => x.id === 'E33301'), need330(th, biz330Events.find(x => x.id === 'E33301'), tt));
+    st.shows[0].prem = tt;
+    out.post = q9 ? why330(th, q9, 1) : 'нет дела';
+    st.shows.forEach(x => { x.back2861 = tt; x.prem = tt + 1; });
+    out.nextBack = need330(th, biz330Events.find(x => x.id === 'E33301'), tt);
+    // П10. Управляющий: вариант со спадом спроса из fx — не нейтральный; «Сыграть роль самим» при управляющем — серая.
+    const p10 = q9 ? businessPlan254(th, q9, 1) : null;
+    th.mode263 = 'manager';
+    out.mgr = { neutral: p10 ? managerNeutral277c(p10) : null, self: q9 ? why330(th, q9, 2) : '' };
+    th.mode263 = 'self';
+    // П11. Тендер: свой текст; подпись в общем указателе не меняется.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const ten = T.theatre(); T.monthG(ten, 2);
+    const q11 = offer330(ten, biz330Events.find(x => x.id === 'E33304'), {});
+    if (q11) { businessOpen254(q11.id); out.ten = { btn: T.buttons(), txt: T.text().slice(0, 300), label: businessIndex254.E33304.choices[0].label, grant: biz330Cfg.grant.has(ten.country) }; T.close(); }
+    // П12. Людей больше предела — предупреждение, никого не увольняют.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const o = T.open('services', 'repair', 5); o.space157 = 'compact'; T.monthG(o, 1);
+    enterpriseMenu152(); out.over = { txt: /Людей больше, чем помещается: 5 из 3/.test(T.text()), n: enterpriseStaff155(o).length, hire: hireEnterprise155(o.id) }; T.close();
+    // П14. Ушедшего «своего» заменяет новый человек: у дела столько же клиентов.
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const r = T.open('shop', 'flowers', 0); T.monthG(r, 2); const a1 = T.client(r, 80, 'Ян'); T.client(r, 50, 'Ия'); T.monthG(r, 1);
+    const n0 = r.clients154.length; a1.inner.trust = 20;
+    const nr = T.countRandom(() => T.monthG(r, 1));
+    out.repl = { n0, n1: r.clients154.length, gone: !r.clients154.includes(a1.id) };
+    return out;
+  });
+  check('П2. свой слот: дело 330 в работе не меняет кубики прежнего месяца 254 (тот же счёт и те же дела)', !P.none && P.slot.A === P.slot.B && P.slot.same, P.slot);
+  check('П2. частота: шансы событий 330 у каждого вида — не больше половины шансов его событий 254', !P.none && !P.rate.length, P.rate);
+  check('П3. «Не обращать внимания» на жалобу — доверие постоянных ниже в следующем месяце', !P.none && P.ign.q && P.ign.tr1 < P.ign.tr0, P.ign);
+  check('П4. неудача без «Счёт ждёт» — счёта к оплате нет, с ним — есть', !P.none && P.inv.e33007 === true && P.inv.e33100 === false, P.inv);
+  check('П5. продажа с долгом и помещением: max(0, касса + цена) + помещение, как в окне', !P.none && Math.abs(P.sale.got - P.sale.exp) < 1 && Math.abs(P.sale.got - P.sale.want) < 1, P.sale);
+  check('П6. закрытие по сроку, помещение покрыло долг — след 312 «по сроку», в записи — срок предупреждения', !P.none && P.forced.status === 'closed' && P.forced.how === 'forced' && /Срок предупреждения вышел/.test(P.forced.rec), P.forced);
+  check('П9. «Перенести премьеру» после премьеры — серая; возвращённый хит — не «премьера»', !P.none && P.post === 'Премьера уже прошла' && P.nextBack === null, [P.post, P.nextBack]);
+  check('П10. управляющий: вариант со спадом спроса — не нейтральный; «Сыграть роль самим» — не при управляющем', !P.none && P.mgr.neutral === false && P.mgr.self === 'Дело ведёт управляющий', P.mgr);
+  check('П11. грант: в стране без дотаций — тендер своим текстом; подпись в общем указателе не меняется', !P.none && P.ten && P.ten.label === 'Подать заявку' && (P.ten.grant ? P.ten.btn.some(x => /^Подать заявку/.test(x)) : P.ten.btn.some(x => /^Участвовать в тендере/.test(x)) && /тендер/.test(P.ten.txt)), P.ten);
+  check('П12. людей больше предела: предупреждение в карточке, никого не уволили, нанять нельзя', !P.none && P.over.txt && P.over.n === 5 && P.over.hire === false, P.over);
+  check('П14. ушедшего «своего человека» заменил новый: клиентов столько же', !P.none && P.repl.gone && P.repl.n1 === P.repl.n0, P.repl);
+  // П8. Месяц хода: события по сезону — по месяцу, который будет на экране после хода.
+  const M8 = await ev(pg, () => {
+    if (typeof month330 !== 'function') return { none: true };
+    const bm = businessMonth254; let seen = null;
+    businessMonth254 = function (...a) { seen = month330(); return bm.apply(this, a); };
+    s.pending = []; T.close();
+    try { advanceMonth(); } finally { businessMonth254 = bm; }
+    T.close(); s.pending = [];
+    return { seen, after: s.clock.month };
+  });
+  check('П8. сезон событий — месяц после хода, а не прежний', !M8.none && M8.seen === M8.after, M8);
+  { const dtxt = fs.readFileSync(path.join(ROOT, 'biz330-data.js'), 'utf8');
+    check('П11. тексты: «Посреди спектакля {T}», «О спектакле {T}», «со спектаклем {T}», «пьесы {T}»', /Посреди спектакля \{T\}/.test(dtxt) && /О спектакле \{T\}/.test(dtxt) && /со спектаклем \{T\}/.test(dtxt) && /автора пьесы \{T\}/.test(dtxt));
+    const g = dtxt.split('\n').filter(l => /'dispute',0,0,/.test(l));
+    check('П11. «требовать оплату» (dispute) — с деньгами, если итог о них говорит', !g.some(l => /(оплатил|заплатил)/.test(l)), g); }
 
   // ---------- 7б. месяц дела тратит столько же случайных чисел, сколько без 330 ----------
   const RN = await ev(pg, () => {
@@ -328,16 +439,74 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     if (typeof regMenu330 !== 'function') return { none: true };
     s.enterprise152 = null; s.otherEnterprises168 = [];
     const b = T.open('shop', 'flowers', 1); T.monthG(b, 4); T.client(b, 80, 'Лев');
-    T.monthG(b, 1); T.close(); render();
+    T.monthG(b, 1); T.close(); if (s.clock) s.clock.choiceActive = false; render();
     const a = JSON.stringify(s);
     const n = T.countRandom(() => { render(); enterpriseMenu152(); T.close(); regMenu330(b.id, 'c330-' + b.id + '-Лев'); T.close(); bzWarnMenu272(b); T.close(); bzSellMenu272(b); T.close(); closeQuote330(b); decisionItems24(); render(); });
     const z = JSON.stringify(s);
+    if (a !== z) { const A = JSON.parse(a), Z = JSON.parse(z), d = []; const walk = (x, y, p) => { if (d.length > 8) return; if (JSON.stringify(x) === JSON.stringify(y)) return; if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); } else d.push(p + ': ' + JSON.stringify(x)?.slice(0, 60) + ' → ' + JSON.stringify(y)?.slice(0, 60)); }; walk(A, Z, 's'); window.__diff330 = d; }
     let nan = false;
     for (let i = 0; i < 24; i++) { s.clock.ticks++; autonomousMonth(); s.clock.ticks--; T.monthG(b, 1); s.pending = []; if (!Number.isFinite(b.cash) || b.history.some(h => !Number.isFinite(h.sales) || !Number.isFinite(h.costs))) nan = true; if (b.status !== 'active') break; }
-    return { same: a === z, n, nan };
+    return { same: a === z, n, nan, diff: window.__diff330 };
   });
   check('отрисовка, карточка и окна 330 ничего не пишут и не тратят случайных чисел', !R.none && R.same && R.n === 0, R);
   check('24 месяца с событиями и постоянными клиентами — без NaN', !R.none && !R.nan, R);
+
+  // ---------- П1. Откат на прежнюю сборку (origin/main) с делами 330 в сохранении ----------
+  // Прежняя сборка из офлайн-кэша получает от сервис-воркера новейший fixes27590-q.js (кэш установки): здесь — та же
+  // подмена. OLD_REF — прежняя сборка (по умолчанию origin/main); SKIP_OLD=1 — без этого раздела.
+  if (!BASE && !process.env.SKIP_OLD) {
+    const SAVE = await ev(pg, () => {
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const f = T.open('shop', 'flowers', 1); T.monthG(f, 3);
+      const q1 = offer330(f, biz330Events.find(x => x.id === 'E33004'), {}); businessCommit254(q1.id, 0); T.close();
+      const th = T.theatre(); T.worker(th, 0); T.monthG(th, 2);
+      const q2 = offer330(th, biz330Events.find(x => x.id === 'E33309'), {}); T.close();
+      s.pending = []; if (s.clock) { s.clock.choiceActive = false; s.clock.running = false; }
+      return { json: JSON.stringify(s), st: [q1.status, q2 && q2.status], month: s.clock.month, ticks: s.clock.ticks, ids: [f.id, th.id] };
+    });
+    const { execSync } = require('child_process');
+    const OLD = path.join(require('os').tmpdir(), 'v330old-' + process.pid);
+    let oldOk = true;
+    try { fs.mkdirSync(OLD, { recursive: true }); execSync('git archive ' + (process.env.OLD_REF || 'origin/main') + ' | tar -x -C ' + OLD, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { oldOk = false; }
+    check('П1. прежняя сборка для отката — git archive ' + (process.env.OLD_REF || 'origin/main'), oldOk);
+    if (oldOk) {
+      const octx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await det.install(octx, { seed: 330 });
+      await octx.route('**/*', r => {
+        const u = new URL(r.request().url());
+        if (u.hostname !== 'game.local') return r.abort();
+        const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+        const fsrc = rel === 'fixes27590-q.js' ? path.join(ROOT, rel) : path.join(OLD, rel);
+        if (!fs.existsSync(fsrc)) return r.fulfill({ status: 404, body: '' });
+        r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(fsrc), headers: { 'content-type': TYPES[path.extname(fsrc)] || 'application/octet-stream' } });
+      });
+      const opg = await octx.newPage();
+      const oerr = [];
+      opg.on('pageerror', e => oerr.push(String(e.message)));
+      opg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) oerr.push('console: ' + m.text()); });
+      await opg.goto('http://game.local/index.html');
+      await opg.waitForFunction("typeof start==='function'&&(document.querySelector('#country')||(typeof s!=='undefined'&&s&&s.clock))");
+      await life(opg, 'de');
+      const R1 = await ev(opg, ([json, ids]) => {
+        s = JSON.parse(json); s.pending = [];
+        const m0 = s.clock.month, t0 = s.clock.ticks, out = { old330: typeof biz330Events !== 'undefined' };
+        render();
+        out.items = decisionItems24().filter(i => i.ref?.kind === 'business254').map(i => i.title);
+        for (const id of ids) { selectEnterprise168(id); enterpriseMenu152(); if ($('#modal').open) closeModal(); businessJournal254(id); out.journal = (out.journal || 0) + document.querySelectorAll('#modal button').length; if ($('#modal').open) closeModal(); }
+        for (let i = 0; i < 3; i++) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.choiceActive = false; advanceMonth(); if ($('#modal').open) closeModal(); s.pending = []; }
+        render();
+        const cs = ownedEnterprises168().flatMap(b => b.cases254?.cases || []).filter(q => /^E33/.test(q.event));
+        out.after = cs.map(q => q.event + ':' + q.status);
+        out.month = ((m0 + 3) % 12) === s.clock.month; out.ticks = s.clock.ticks - t0;
+        out.paid = ownedEnterprises168().some(b => (b.cases254?.ledger || []).some(r => /E33/.test(String(r.case || '')) && r.note === 'Оплата по делу'));
+        return out;
+      }, [SAVE.json, SAVE.ids]);
+      check('П1. откат: прежняя сборка с делами 330 — отрисовка, «Ожидают ответа», «Дела предприятия», 3 месяца без ошибок', !R1.error && !R1.old330 && !oerr.length, { R1, oerr: oerr.slice(0, 4) });
+      check('П1. откат: календарь верный (+3 месяца), дела 330 закрыты без денег', !R1.error && R1.month && R1.ticks === 3 && R1.after.length === 2 && R1.after.every(x => /cancelled|expired/.test(x)) && !R1.paid, { R1, save: SAVE.st });
+      await octx.close();
+    }
+    try { fs.rmSync(OLD, { recursive: true, force: true }); } catch (e) {}
+  }
 
   errorsAll.push(...errors);
   await ctx.close();

@@ -93,7 +93,7 @@ function need330(b,e,t=s.clock.ticks){
  if(n==='staff')return (typeof enterpriseStaff155==='function'?enterpriseStaff155(b):[]).length?{}:null;
  if(n==='present')return typeof businessPresent263==='function'&&businessPresent263(b)?{}:null;
  if(n==='show'){const x=shows.filter(x=>x.prem<=t)[Math.floor(h330(b.id+'|show|'+t)*99)%Math.max(1,shows.filter(x=>x.prem<=t).length)];return x?{T:title330(x),show:x.id}:null;}
- if(n==='next'){const x=shows.find(x=>x.prem>t&&x.prem-t<=1);const a=actor330(b);return x&&a?{T:title330(x),N:a.name,g:a.gender,show:x.id,pid:a.id}:null;}
+ if(n==='next'){const x=shows.find(x=>x.prem>t&&x.prem-t<=1&&!x.back2861);const a=actor330(b);return x&&a?{T:title330(x),N:a.name,g:a.gender,show:x.id,pid:a.id}:null;}
  if(n==='modern'){const x=shows.find(x=>x.prem<=t&&play330(x).era!=='c'&&!play330(x).kids);return x?{T:title330(x),show:x.id}:null;}
  if(n==='recent'){const x=shows.find(x=>x.prem<=t&&t-x.prem<=3&&!play330(x).kids&&play330(x).genre!=='c');
   return x?{T:title330(x),show:x.id,S:biz330Cfg.strict.has(b.country)?biz330T.scandal.strict:biz330T.scandal.soft}:null;}
@@ -101,46 +101,72 @@ function need330(b,e,t=s.clock.ticks){
  if(n==='regular'){const p=regs330(b)[0];return p?{N:p.name,g:p.gender,pid:p.id}:null;}
  return {};
 }
-function text330(e,ctx){return fill330(e.text,ctx||{},ctx?.g);}
+function tender330(b,e){return e?.id==='E33304'&&!biz330Cfg.grant.has(b.country);}
+function text330(e,ctx,b){return fill330(b&&tender330(b,e)&&e.alt?e.alt.text:e.text,ctx||{},ctx?.g);}
 
 // ---------- план варианта ----------
 function tpl330(b,q,index){
  const e=ev330[q.event],c=e?.ch[index];if(!c)return null;
  const fx=c[7]||{};
- let label=c[0],rev=c[4],dp=fx.dp||0;
- if(e.id==='E33304'&&!biz330Cfg.grant.has(b.country)&&index===0){label=biz330T.tender;rev=1;dp-=.1;}
+ let label=c[0],rev=c[4],dp=fx.dp||0,ok=c[5],fail=c[6];
+ if(tender330(b,e)&&index===0){label=biz330T.tender;rev=1;dp-=.1;if(e.alt){ok=e.alt.ok;fail=e.alt.fail;}}
  if(e.id==='E33306'&&index===0&&biz330Cfg.strict.has(b.country))dp-=.08;
- return {label,op:c[2],cost:c[3],rev,ok:c[5],fail:c[6],fx,dp};
+ return {label,op:c[2],cost:c[3],rev,ok,fail,fx,dp};
 }
+// Спад спроса или цены после итога (fx) — управляющий такой вариант нейтральным не считает.
+function bad330(fx){return [fx.ok,fx.fail].some(r=>r&&((r.d&&r.d<1)||(r.p&&r.p<1)));}
 if(B330.plan254)businessPlan254=function(b,q,index,...a){
  if(!q||!mine330(q.event))return B330.plan254.call(this,b,q,index,...a);
  const t=tpl330(b,q,index);if(!t)return null;
  const plan={op:t.op,cost:Math.round(t.cost*q.unit),revenue:Math.round(t.rev*q.unit),success:t.ok,failure:t.fail,
-  p:ev330[q.event].ch[index][1],months:t.op==='contract'?2:1,v330:true};
+  p:ev330[q.event].ch[index][1],months:t.op==='contract'?2:1,v330:true,i330:index,bad330:bad330(t.fx)};
  if(plan.op==='refund'){plan.cost=q.salesBacking;plan.revenue=0;}
  if(plan.op==='return')plan.revenue=q.costBacking;
  try{if(typeof rolled329!=='undefined'&&rolled329.has(plan.op)&&q.status!=='scheduled'&&typeof chance329==='function')plan.p=chance329(b,q,index,plan).p;}catch(e){console.error(e);}
  if(t.dp)plan.p=Math.max(.05,Math.min(.95,plan.p+t.dp));
  return plan;
 };
-// Вариант с условием (нужны люди, вы на месте) — серый с причиной.
+// Вариант с условием — серый с причиной (её видят окно 254, подтверждение и управляющий 277c: businessWhy254).
+function mgr330(b){return typeof managerOn277c==='function'&&managerOn277c(b);}
 function why330(b,q,index){
  const e=ev330[q.event],fx=e?.ch[index]?.[7]||{};
  if(fx.need==='staff'&&!(typeof enterpriseStaff155==='function'&&enterpriseStaff155(b).length))return 'Нужны сотрудники';
+ if(fx.need==='present'&&mgr330(b))return 'Дело ведёт управляющий';
  if(fx.need==='present'&&!(typeof businessPresent263==='function'&&businessPresent263(b)))return 'Вас нет на месте';
+ if(fx.post){const x=rep330(b)?.shows?.find(x=>x.id===q.v330?.show);if(!x||!(x.prem>s.clock.ticks))return 'Премьера уже прошла';}
  return '';
+}
+if(typeof businessWhy254==='function'){
+ const base=businessWhy254;
+ businessWhy254=function(b,q,plan,...a){
+  if(plan?.v330&&q&&mine330(q.event)){const w=why330(b,q,plan.i330);if(w)return w;}
+  return base.call(this,b,q,plan,...a);
+ };
+}
+if(typeof managerNeutral277c==='function'){
+ const base=managerNeutral277c;
+ managerNeutral277c=function(p,...a){return p?.v330&&p.bad330?false:base.call(this,p,...a);};
 }
 
 // ---------- предложить событие ----------
+// Месяц хода: внутри хода месяца тик уже новый, а s.clock.month ещё прежний (phaseNow278, как в 278 и 307).
+function month330(){return ((s.clock.month??0)+(typeof phaseNow278==='function'?phaseNow278():0))%12;}
+// Частота: сумма шансов событий 330 у дела — не больше rate × сумма шансов его событий 254.
+function scale330(b){
+ const k=kind330(b);
+ const base=(typeof businessEvents254!=='undefined'?businessEvents254:[]).filter(e=>!e.businesses.length||e.businesses.includes(b.specialty)).reduce((n,e)=>n+(e.p||0),0);
+ const mine=biz330Events.filter(e=>e.kinds.includes(k)).reduce((n,e)=>n+e.p,0);
+ return mine>0?Math.min(1,biz330Cfg.rate*base/mine):1;
+}
 function eligible330(b,e,t){
  if(!e.kinds.includes(kind330(b)))return null;
  const st=b.cases254;if((t-(st?.cooldowns?.[e.id]??-1000))<e.cd)return null;
- if(e.mo){const m=((s.clock.month??0)+(biz330Cfg.south.has(b.country)?6:0))%12;if(!e.mo.includes(m))return null;}
+ if(e.mo){const m=(month330()+(biz330Cfg.south.has(b.country)?6:0))%12;if(!e.mo.includes(m))return null;}
  return need330(b,e,t);
 }
 function offer330(b,e,ctx){
  const idx=businessIndex254[e.id],keep=idx.text,tick=s.clock.ticks;
- idx.text=text330(e,ctx);
+ idx.text=text330(e,ctx,b);
  try{
   return calm330('offer|'+b.id+'|'+e.id+'|'+tick,()=>{
    const q=businessOffer254(b,e.id);
@@ -158,17 +184,41 @@ function pass330(){
   const mark=b.e330??={};if(mark.t===tick)continue;mark.t=tick;
   const cands=biz330Events.map(e=>[e,eligible330(b,e,tick)]).filter(x=>x[1]);
   if(!cands.length)continue;
-  const off=Math.floor(h330(b.id+'|rot|'+tick)*cands.length)%cands.length;
+  const off=Math.floor(h330(b.id+'|rot|'+tick)*cands.length)%cands.length,k=scale330(b);
   for(const [e,ctx] of cands.slice(off).concat(cands.slice(0,off))){
    const src=typeof managerSource277c==='function'?managerSource277c(b,businessIndex254[e.id]):'business254';
    const f=typeof freq277==='function'?freq277(src,businessIndex254[e.id]):1;
-   if(h330(b.id+'|'+e.id+'|'+tick)<e.p*f&&offer330(b,e,ctx))return;
+   if(h330(b.id+'|'+e.id+'|'+tick)<e.p*k*f&&offer330(b,e,ctx))return;
   }
  }
 }
+// Свой слот: на время прежнего месяца 254 дела 330 спрятаны — прежний месяц видит ту же «занятость» и бросает те же
+// кубики, что без 330. Свои дела (срок ответа, итог в срок) — здесь же, своим генератором.
+function cases330(b,mine){
+ const tick=s.clock.ticks;
+ for(const q of mine){
+  if(['offered','proposal','saleProposal','scheduled'].includes(q.status)&&!businessValid254(b,q)){businessCancel254(b,q);continue;}
+  if(['offered','proposal','saleProposal'].includes(q.status)&&tick>=q.expires){q.status='expired';q.entity.status='expired';}
+  if(q.status==='scheduled'&&q.due<=tick)calm330('apply|'+q.id,()=>businessApply254(b,q,q.roll<q.plan.p));
+ }
+}
 if(B330.bm254)businessMonth254=function(...a){
- const out=B330.bm254.apply(this,a);
- try{if(s&&!s.dead)pass330();}catch(e){console.error(e);}
+ const hid=[];
+ try{
+  for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[])){
+   const all=b.cases254?.cases;if(!Array.isArray(all)||!all.some(q=>mine330(q.event)))continue;
+   hid.push([b,all]);b.cases254.cases=all.filter(q=>!mine330(q.event));
+  }
+ }catch(e){console.error(e);}
+ let out;
+ try{out=B330.bm254.apply(this,a);}
+ finally{
+  for(const [b,all] of hid){const now=b.cases254.cases;b.cases254.cases=all.concat(now.filter(q=>!all.includes(q)));}
+ }
+ try{
+  if(s&&!s.dead)for(const [b,all] of hid){const mark=b.e330??={};if(mark.c===s.clock.ticks)continue;mark.c=s.clock.ticks;cases330(b,all.filter(q=>mine330(q.event)));}
+  if(s&&!s.dead)pass330();
+ }catch(e){console.error(e);}
  return out;
 };
 // Ответ на своё событие — бросок своим генератором (тот же, что увидит итог): число на кнопке = исход.
@@ -178,32 +228,36 @@ if(B330.commit254)businessCommit254=function(id,index,...a){
  if(why330(f.b,f.q,index))return false;
  return calm330('roll|'+id+'|'+index,()=>B330.commit254.call(this,id,index,...a));
 };
-// Итог: сверх прежнего — спрос и цена на несколько месяцев, перенос премьеры.
+// Итог: сверх прежнего — спрос и цена на несколько месяцев, перенос премьеры; счёт к оплате — только там, где текст
+// итога о нём говорит (fx.inv).
 if(B330.apply254)businessApply254=function(b,q,success,...a){
  const out=B330.apply254.call(this,b,q,success,...a);
  try{
   if(out&&b&&q&&mine330(q.event)&&q.status==='resolved'&&q.choiceIndex!=null){
-   const fx=ev330[q.event].ch[q.choiceIndex]?.[7]||{},r=success?fx.ok:fx.fail,tick=s.clock.ticks;
-   if(r&&(r.d||r.p)){const st=businessState254(b),m={case:q.id+':330',until:tick+(r.m||1)};if(r.d)m.demand=r.d;if(r.p)m.price=r.p;st.modifiers.push(m);}
+   const fx=ev330[q.event].ch[q.choiceIndex]?.[7]||{},r=success?fx.ok:fx.fail,tick=s.clock.ticks,st=businessState254(b);
+   if(!success&&!fx.inv&&Array.isArray(st.receivables))st.receivables=st.receivables.filter(x=>x.id!==q.id+':invoice');
+   if(r&&(r.d||r.p)){const m={case:q.id+':330',until:tick+(r.m||1)};if(r.d)m.demand=r.d;if(r.p)m.price=r.p;st.modifiers.push(m);}
    if(fx.post&&q.v330?.show){const x=rep330(b)?.shows?.find(x=>x.id===q.v330.show);if(x&&x.prem>tick){x.prem++;x.post330=tick;}}
   }
  }catch(e){console.error(e);}
  return out;
 };
-// Окно события: текст с именами и спектаклем (как пришло), подпись варианта по стране, серые варианты с причиной.
+// Окно события: текст с именами и спектаклем (как пришло), подпись варианта по стране — на один показ (и на нажатие).
 if(B330.open254)businessOpen254=function(id,...a){
  const f=typeof businessCase254==='function'?businessCase254(id):null;
  if(!f||!mine330(f.q.event))return B330.open254.call(this,id,...a);
- const {b,q}=f,idx=businessIndex254[q.event],keep=idx.text;
- idx.text=q.v330?.t||keep;
- idx.choices.forEach((c,i)=>{const t=tpl330(b,q,i);if(t)c.label=t.label;});
+ const {b,q}=f,idx=businessIndex254[q.event],keep=idx.text,labels=idx.choices.map(c=>c.label);
+ const mine=idx.choices.map((c,i)=>tpl330(b,q,i)?.label||c.label);
+ const put=()=>{idx.text=q.v330?.t||keep;idx.choices.forEach((c,i)=>{c.label=mine[i];});};
+ const back=()=>{idx.text=keep;idx.choices.forEach((c,i)=>{c.label=labels[i];});};
  const showBase=show;
  show=function(title,text,opts=[],...rest){
   show=showBase;
-  const out=(opts||[]).map((o,i)=>{const w=o?why330(b,q,i):'';return w?{...o,disabled:true,why:w,hint:w}:o;});
+  const out=(opts||[]).map(o=>o&&typeof o.fn==='function'?{...o,fn:(...x)=>{put();try{return o.fn(...x);}finally{back();}}}:o);
   return showBase.call(this,title,text,out,...rest);
  };
- try{return B330.open254.call(this,id,...a);}finally{show=showBase;idx.text=keep;}
+ put();
+ try{return B330.open254.call(this,id,...a);}finally{show=showBase;back();}
 };
 
 // ---------- постоянные клиенты ----------
@@ -219,7 +273,10 @@ function regState330(b){return b.reg330&&typeof b.reg330==='object'?b.reg330:nul
 function regMonth330(b,T,first){
  const C=biz330Cfg.reg,st=b.reg330??={v:1,t:T,m:{}};st.m??={};
  const h=b.history?.at(-1),slow=h&&h.tick===T&&h.capacity263>0&&h.demand263>h.capacity263*C.slow;
- const ignored=(b.cases254?.cases||[]).some(q=>q.status==='resolved'&&q.finished===T&&q.plan?.op==='ignore');
+ // Жалоба без ответа: «Не обращать внимания» ставят между месяцами (тик прошлого месяца) — разбор в ближайшем месяце,
+ // метка на самом деле (q.ign330), чтобы один ответ не задел дважды.
+ let ignored=false;
+ for(const q of b.cases254?.cases||[])if(q.status==='resolved'&&q.plan?.op==='ignore'&&q.ign330==null){q.ign330=T;if(!first&&(q.finished??T)>=T-1)ignored=true;}
  for(const id of [...(b.clients154||[])]){
   const p=typeof living==='function'?living(id):null;if(!p||p.alive===false)continue;
   const m=st.m[id]??={t0:T,n:0};
@@ -234,7 +291,10 @@ function regMonth330(b,T,first){
    if(m.reg==null){m.reg=T;if(!first)log(fill330(biz330T.regTitle,{N:p.name}),fill330(biz330T.regText[kind330(b)==='theatre'?'theatre':'other'],{T:b.title,N:p.name}),'Своё дело');}
    if(!first&&h330(b.id+'|bring|'+id+'|'+T)<C.bring)m.n=(m.n||0)+1;
   }else if(m.reg!=null&&tr<C.leave&&!first){
-   b.clients154=b.clients154.filter(x=>x!==id);delete st.m[id];
+   // Место ушедшего занимает новый человек — своим генератором: у дела столько же клиентов, рассказы 154 бросают те же
+   // кубики, что без 330.
+   const i=b.clients154.indexOf(id);delete st.m[id];
+   calm330('newc|'+b.id+'|'+id+'|'+T,()=>{const c=person('Клиент',rnd(22,65),undefined,b.country,b.city);c.city18=b.city;s.people.push(c);b.clients154.splice(i,1,c.id);st.m[c.id]={t0:T,n:0};});
    const cs=businessState254(b);cs.modifiers.push({case:'biz330leave',until:T+C.leaveM,demand:C.leaveD});
    log(fill330(biz330T.leaveTitle,{N:p.name}),fill330(biz330T.leaveText,{T:b.title,N:p.name},p.gender),'Своё дело');
   }
@@ -255,20 +315,23 @@ enterpriseLocationMonth168=function(b,...a){
 };
 // Премьера своего театра: постоянные зрители в зале.
 if(B330.prem)premieres286=function(b,st,tick,...a){
- const names=regs330(b).map(p=>p.name);
+ const ppl=regs330(b),names=ppl.map(p=>p.name);
  if(!names.length)return B330.prem.call(this,b,st,tick,...a);
+ const line=names.length===1?fill330(biz330T.premiere1,{L:names[0]},ppl[0].gender):fill330(biz330T.premiere,{L:names.join(', ')});
  const lg=log;
  log=function(title,text,...r){
-  if(String(title).startsWith('Премьера спектакля · '))text=String(text)+fill330(biz330T.premiere,{L:names.join(', ')});
+  if(String(title).startsWith('Премьера спектакля · '))text=String(text)+line;
   return lg.call(this,title,text,...r);
  };
  try{return B330.prem.call(this,b,st,tick,...a);}finally{log=lg;}
 };
-const regNouns330=new Set(['Зритель','Гость','Покупатель','Клиент','Заказчик','Автор']);
+// Подпись по полу человека: «Постоянный зритель · Лев», «Постоянная зрительница · Вера».
+const regNouns330={'Зритель':['зритель','зрительница'],'Гость':['гость','гостья'],'Покупатель':['покупатель','покупательница'],
+ 'Клиент':['клиент','клиентка'],'Заказчик':['заказчик','заказчица'],'Автор':['автор','автор']};
 function regTitle330(b,p){
  const role=(typeof bzProfile272==='function'?bzProfile272(b).role:null)||'Клиент';
- const reg=(p.inner?.trust??0)>=biz330Cfg.reg.reg;
- return (reg&&regNouns330.has(role)?'Постоянный '+role.toLowerCase():role)+' · '+p.name;
+ const reg=(p.inner?.trust??0)>=biz330Cfg.reg.reg,f=p.gender==='f',w=regNouns330[role];
+ return (reg&&w?(f&&role!=='Автор'?'Постоянная ':'Постоянный ')+w[f?1:0]:role)+' · '+p.name;
 }
 function regLikes330(b,p){
  const k=kind330(b);
@@ -316,11 +379,13 @@ function prem330(b){return b?.ownPremises266&&typeof premisesPrice266==='functio
 // Что даст закрытие (sell — продажа покупателю по оценке 272): деньги в валюте дела, вам — в вашей.
 function closeQuote330(b,sell=false){
  const share=b.partner158?.share??0,prem=prem330(b),price=sell&&typeof bzSalePrice272==='function'?bzSalePrice272(b):0;
- const cash=Number(b.cash)||0,total=cash+prem+price,payout=Math.max(0,total);
+ // Закрыть самому: помещение сначала покрывает минус кассы. Продать: долг до цены уходит покупателю (272: касса →
+ // max(0, касса + цена), непокрытое — ваш счёт 312), помещение — сверху.
+ const cash=Number(b.cash)||0,total=sell?Math.max(0,cash+price)+prem:cash+prem,payout=Math.max(0,total);
  const partner=Math.floor(payout*share),you=(payout-partner)*fxRate86(b.country);
  const free=Math.min(you,(capPure330(b)+prem)*fxRate86(b.country));
  const tax=Math.max(0,you-free)*(typeof taxRate266==='function'?taxRate266(s.country):.25);
- const debt=total<0?-total:0;
+ const debt=sell?Math.max(0,-(cash+price)):total<0?-total:0;
  return {cash,prem,price,payout,partner,you,tax,debt,share};
 }
 function closeLines330(b,sell=false){
@@ -369,7 +434,7 @@ if(B330.sellMenu)bzSellMenu272=function(b,...a){
   if(title==='Продать дело'){
    text='Покупатель готов забрать «'+b.title+'» как есть'+(b.cash<0?', вместе с долгами,':'')+' и заплатить '+money330(b,q.price)+'.'+
     (q.prem?fill330(biz330T.saleWithPrem,{X:money330(b,q.prem)}):'')+'\n'+closeLines330(b,true).join(' ');
-   return withPrem330(b,()=>sb.call(this,title,text,...r));
+   return sb.call(this,title,text,...r);
   }
   return sb.call(this,title,text,...r);
  };
@@ -387,7 +452,7 @@ if(B330.warnMenu)bzWarnMenu272=function(b,...a){
     return o;
    });
   }catch(e){console.error(e);}
-  return withPrem330(b,()=>sb.call(this,title,text,opts,...r));
+  return sb.call(this,title,text,opts,...r);
  };
  try{return B330.warnMenu.call(this,b,...a);}finally{show=sb;}
 };
@@ -400,34 +465,29 @@ closeEnterprise152=function(id,...a){
  closing330={id,prem:p||(prev&&prev.id===id?prev.prem:0)};
  const lg=log;
  if(p)log=function(title,text,...r){
-  if((title==='Своё дело закрыто'||title==='Своё дело продано')&&String(text).startsWith(b.title))text=String(text).replace(/\.?$/,'.')+' Своё помещение продано за '+money330(b,p)+'.';
+  if((title==='Своё дело закрыто'||title==='Своё дело продано')&&String(text).startsWith(b.title))text=String(text).replace(/\.?$/,'.')+(sell330===b.id?'':forced330===b.id?' '+fill330(biz330T.forced,{X:money330(b,p)}):' Своё помещение продано за '+money330(b,p)+'.');
   return lg.call(this,title,text,...r);
  };
  let ok=false;
  try{ok=B330.close.call(this,id,...a);}
  finally{log=lg;closing330=prev;if(!ok&&p&&b.status==='active'){b.cash-=p;b.ownPremises266=true;}}
- if(ok&&p)b.prem330={price:p,tick:s.clock.ticks};
+ if(ok&&p)b.prem330={price:p,tick:s.clock.ticks,sold:sell330===b.id,forced:forced330===b.id};
  return ok;
 };
 if(B330.capital)bzCapital27512=function(b,...a){
  const v=B330.capital.call(this,b,...a);
  return v+(closing330&&b&&closing330.id===b.id?closing330.prem||0:0);
 };
+// Продажа: помещение остаётся своим до раздела — его добавляет закрытие (closeEnterprise152) поверх max(0, касса + цена).
+let sell330=null,forced330=null;
 if(B330.sell)bzSell272=function(id,...a){
- const b=typeof bzById272==='function'?bzById272(id):null,p=prem330(b);
- if(!b||!p)return B330.sell.call(this,id,...a);
- b.cash+=p;b.ownPremises266=false;
- let ok=false;
- const prev=closing330;closing330={id:b.id,prem:p};
- const lg=log;
- log=function(title,text,...r){
+ const b=typeof bzById272==='function'?bzById272(id):null,p=prem330(b),prev=sell330,lg=log;
+ sell330=id;
+ if(p)log=function(title,text,...r){
   if(title==='Своё дело продано'&&String(text).startsWith(b.title))text=String(text).replace(/\.?$/,'.')+' Своё помещение покупатель взял вместе с делом — '+money330(b,p)+'.';
   return lg.call(this,title,text,...r);
  };
- try{ok=B330.sell.call(this,id,...a);}
- finally{log=lg;closing330=prev;if(!ok&&b.status==='active'){b.cash-=p;b.ownPremises266=true;}}
- if(ok)b.prem330={price:p,tick:s.clock.ticks,sold:true};
- return ok;
+ try{return B330.sell.call(this,id,...a);}finally{sell330=prev;log=lg;}
 };
 // Закрытие по сроку (долг): помещение сначала гасит долг; покрыло — дело закрывается как обычно, с разделом остатка.
 if(B330.closeDebt)bzCloseDebt272=function(b,...a){
@@ -439,11 +499,19 @@ if(B330.closeDebt)bzCloseDebt272=function(b,...a){
   log=function(title,text,...r){if(title==='Своё дело закрыто'&&String(text).startsWith(b.title))text=String(text).replace(/\.?$/,'.')+' Своё помещение продано за '+money330(b,p)+' — это ушло в долг.';return lg.call(this,title,text,...r);};
   try{return B330.closeDebt.call(this,b,...a);}finally{log=lg;}
  }
- const cur=s.enterprise152;
+ // Помещение покрыло долг: закрытие с разделом остатка, но по сроку — как у 312: причина в записи, след 'forced'
+ // (настроение, фоновый поиск работы 305), а не «закрыли сами».
+ const cur=s.enterprise152,c=typeof cause312==='function'?cause312(b):null,lg=log,prevF=forced330;
  if(typeof selectEnterprise168==='function')selectEnterprise168(b.id);
+ if(typeof trace312==='function')trace312(b,'forced',0);
+ if(c)b.close312cause=c.kind;
+ log=function(title,text,...r){if(title==='Своё дело закрыто'&&String(text).startsWith(b.title)&&c)text=String(text).replace(/\.?$/,'.')+' '+(typeof bzText272==='function'?bzText272(b,c.text):c.text);return lg.call(this,title,text,...r);};
+ forced330=b.id;
  let ok=false;
- try{ok=closeEnterprise152(b.id);}finally{if(cur&&cur!==b&&cur.status==='active'&&typeof selectEnterprise168==='function')selectEnterprise168(cur.id);}
+ try{ok=closeEnterprise152(b.id);}
+ finally{log=lg;forced330=prevF;if(cur&&cur!==b&&cur.status==='active'&&typeof selectEnterprise168==='function')selectEnterprise168(cur.id);}
  if(ok){delete b.final272;delete b.loss272;}
+ else{delete b.close312;delete b.close312cause;}
  return ok;
 };
 
@@ -453,7 +521,9 @@ distributeEnterprise158=function(b,...a){
  try{
   if(s&&!s.dead&&b&&b.v330&&!closing330&&Number.isFinite(out)&&out>0&&B330.capital){
    const fx=fxRate86(b.country),free=Math.min(out,B330.capital(b)*fx);
-   if(free>0){const t=tax266();t.business=Math.max(0,t.business-free);b.capitalBack27512=(b.capitalBack27512||0)+free/fx;}
+   // Без налога — отдельной строкой t.free330 (база налога 266 её вычитает): t.business остаётся доходом для образа
+   // жизни 282 и стажа 283.
+   if(free>0){const t=tax266();t.free330=(t.free330||0)+free;b.capitalBack27512=(b.capitalBack27512||0)+free/fx;}
   }
  }catch(e){console.error(e);}
  return out;
@@ -464,12 +534,6 @@ startEnterprise152=function(...args){
  try{const b=s?.enterprise152;if(ok&&b&&!had.has(b.id))b.v330=biz330Cfg.tax.since;}catch(e){console.error(e);}
  return ok;
 };
-function capLine330(b){
- const cap=capPure330(b);
- const all=Math.max(cap,(Number.isFinite(b.capital27512)?b.capital27512:cap)+(b.cases254?.ledger||[]).filter(r=>r?.note==='Вклад владельца'&&r.amount>0).reduce((n,r)=>n+r.amount,0));
- return b.v330?fill330(biz330T.capLine,{X:money330(b,all),Y:money330(b,cap)}):fill330(biz330T.capLineOld,{X:money330(b,all)});
-}
-
 // ---------- карточка дела ----------
 if(B330.cardOpts)bzCardOpts272=function(b,opts,...rest){
  const out=B330.cardOpts.call(this,b,opts,...rest);
@@ -493,7 +557,14 @@ enterpriseMenu152=function(...args){
  const sb=show;
  show=function(title,text,...r){
   show=sb;
-  try{if(typeof text==='string')text=text.replace(/Команда: (\d+)\/3\./,(m,n)=>fill330(biz330T.team,{N:n,M:staffLimit330(b)})+'.');}catch(e){}
+  try{
+   if(typeof text==='string'){
+    text=text.replace(/Команда: (\d+)\/3\./,(m,n)=>fill330(biz330T.team,{N:n,M:staffLimit330(b)})+'.');
+    // Людей больше предела (переехали в помещение меньше, закрыли вторую точку): никого не увольняем, новых не нанять.
+    const n=enterpriseStaff155(b).length,lim=staffLimit330(b);
+    if(n>lim)text+='\n'+fill330(biz330T.over,{N:n,M:lim});
+   }
+  }catch(e){}
   return sb.call(this,title,text,...r);
  };
  try{return B330.menu.apply(this,args);}finally{show=sb;}
