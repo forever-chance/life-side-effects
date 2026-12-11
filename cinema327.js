@@ -484,7 +484,7 @@ cancelTask=function(id,...rest){
 if(B327.cinemaInvitation191)cinemaInvitation191=function(work,...rest){
  const x=s?.creative47?creative47():null,n=x?x.applications.length:0;
  const out=B327.cinemaInvitation191.call(this,work,...rest);
- if(x)for(const a of x.applications.slice(n))safe327(()=>{const o=a.offer;if(o?.track==='cinema'&&fin327(o.level184)>=3&&!o.v327&&!/сериал/i.test(o.title||''))makeFull327(o,{from:'work'}); /* эпизод сериала — не полный метр */});
+ if(x)for(const a of x.applications.slice(n))safe327(()=>{const o=a.offer;if(o?.track==='cinema'&&fin327(o.level184)>=3&&!o.v327&&!/Сериал · эпизод/.test(o.title||''))makeFull327(o,{from:'work'}); /* эпизод сериала — не полный метр */});
  return out;
 };
 autonomousMonth=function(...args){
