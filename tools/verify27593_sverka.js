@@ -21,7 +21,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 800) }));
 
-async function page(browser, { country = 'de', gender = 'f', origin = null, mobile = true } = {}) {
+async function page(browser, { country = 'de', gender = 'f', origin = null, mobile = true, keepSave = false } = {}) {
   const ctx = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
   await det.install(ctx, { seed: 27593 });
@@ -45,11 +45,11 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
   await det.afterBirth(pg);
-  await pg.evaluate(() => {
+  await pg.evaluate(keepSave => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
-    window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (!keepSave) { window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {}; } // продолжение 274 читает записанную жизнь
     window.__close = () => { let g = 0; while ($('#modal').open && g++ < 5) closeModal(); s.pending = []; };
     window.__month = n => { for (let i = 0; i < (n || 1) && !s.dead; i++) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) {} } } s.pending = []; if ($('#modal').open) closeModal(); };
     window.__adult = (age = 35) => {
@@ -59,7 +59,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
     };
     window.__cap = (fn, re) => { const old = show; let got = null; show = function (t, x, o, ...m) { if (!got && (!re || re.test(String(t)))) got = { t, x, o: (o || []).map(z => ({ label: z.label, hint: z.hint || '', disabled: !!z.disabled, why: z.why || '' })) }; return old.call(this, t, x, o, ...m); }; try { fn(); } catch (e) { got = { error: String(e.message || e) }; } finally { show = old; } return got; };
     window.__rent = () => { if (s.housing?.mode !== 'rent') { try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); } return s.housing?.mode; };
-  });
+  }, keepSave);
   return { pg, ctx, errors };
 }
 
@@ -80,7 +80,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(/275\.93/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.93.txt')), '0. CLAUDE.md и CHANGES-275.93.txt');
       for (const f of ['habits2811-data.js', 'country331-data.js', 'migr332-data.js', 'migr332.js'])
-        check(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '\\?v=275\\.93"').test(INDEX0), '0. ?v=275.93 у ' + f);
+        check(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '\\?v=275\\.93(\\.\\d+)?"').test(INDEX0), '0. ?v=275.93 у ' + f);
       const m2 = D('migr332-data.js'), c3 = D('country331-data.js');
       check(!/в игре|проверяет игра/.test(m2.replace(/^\/\/.*$/gm, '')) && /langNone/.test(m2) && /гражданство \{G\}, как у родителей/.test(m2), '8. тексты 332: без «игры», без «A0», порядок слов у Бразилии', '');
       const think = m2.match(/think:\{[\s\S]*?lang:/)[0];
@@ -109,7 +109,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
           const vis = () => {
             const d = $('#modal'); if (!d.open) return { open: false };
             const btns = [...d.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !b.closest('details:not([open])'); });
-            const main = [...d.querySelectorAll('.main273 button')].map(b => ({ t: b.textContent.trim(), v: b.getBoundingClientRect().height > 0 && !b.closest('details:not([open])') }));
+            const main = [...d.querySelectorAll('.main273 button')].map(b => ({ t: b.textContent.trim(), v: b.getBoundingClientRect().height > 0 && !b.closest('details:not([open])'), d: !!b.disabled }));
             return { open: true, main, vis: btns.map(b => b.textContent.trim()).filter(Boolean), txt: d.textContent.replace(/\s+/g, ' ').slice(0, 900) };
           };
           const run = (P, key) => { P.n = (st.n || 0) + 1; st.n = P.n; P.until = s.clock.ticks + 3; st.dis = P; disMenu331(); out[key] = vis(); __close(); st.dis = null; };
@@ -123,6 +123,12 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
           const r2 = find('rent', 2);
           if (r2) { r2.rel = null; if (!r2.temp) r2.temp = Math.round(r2.months * rentM331()); out.rentLabel = disOpts331(r2)[0].label; run(r2, 'rent2'); }
           const r0 = find('rent', 0); if (r0) run(r0, 'rent0');
+          // Тяжёлое, родных нет, денег мало: главные — рабочие варианты (не серые).
+          const r3 = find('rent', 2); if (r3) { r3.rel = null; if (!r3.temp) r3.temp = Math.round(r3.months * rentM331()); const c0 = s.cash; s.cash = 10; run(r3, 'rentPoor'); s.cash = c0; }
+          // Страховка «как есть» в месяц срока — только в прогнозе на полгода, не в «Финансах» месяца.
+          s.properties = [...(s.properties || []), { id: 'pi93', price: c().cost * 30, country: s.country, city: residenceCity(), area: 'suburb', type: 'apartment', size: 60 }]; Object.assign(s.housing, { active: true, mode: 'own', propertyId: 'pi93' });
+          const o3 = find('own', 1); if (o3) { if (!(o3.cover > 0)) { o3.ins = true; o3.ok = true; o3.cover = Math.round(o3.dmg * .9); } o3.n = 99; o3.until = s.clock.ticks + 1; st.dis = o3;
+            out.ins = { fin: at27514(1, lines27514).inc.some(l => l.id === 'disIns27593'), fc: forecast27514(2)[0] && null, fcInc: (() => { let seen = false; const lb = lines27514; window.lines27514 = function (...a) { const L = lb.apply(this, a); if (L && L.inc && L.inc.some(l => l.id === 'disIns27593')) seen = true; return L; }; try { forecast27514(2); } finally { window.lines27514 = lb; } return seen; })() }; st.dis = null; }
           return out;
         });
         const tag = mobile ? ' (телефон)' : ' (широкий экран)';
@@ -130,6 +136,8 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
           const w = R && R[k];
           check(!!w && w.open && w.main.length >= 1 && w.main.length <= 2 && w.main.every(b => b.v), '1. P1 окно бедствия ' + k + ': 1–2 главные кнопки видны на первом экране' + tag, w || R);
         }
+        check(!!R.rentPoor && R.rentPoor.main.length >= 1 && R.rentPoor.main.every(b => b.v && !b.d), '1. съёмщик, тяжёлое, родных нет, денег мало: главные — рабочие (не серые)' + tag, R.rentPoor);
+        check(!!R.ins && R.ins.fin === false && R.ins.fcInc === true, '2. страховка «как есть» — в прогнозе, но не в «Финансах» месяца' + tag, R.ins);
         check(!!R.own1 && R.own1.main[0] && /^Отремонтировать сразу/.test(R.own1.main[0].t), '1. своё жильё: первая главная — «Отремонтировать сразу»' + tag, R.own1);
         check(!!R.rent2 && /^Вещи и временное жильё · /.test(R.rentLabel) && R.rent2.main.some(b => /^Вещи и временное жильё/.test(b.t)), '8. съёмщик с временным жильём: «Вещи и временное жильё · N»' + tag, [R.rentLabel, R.rent2 && R.rent2.main]);
         check(!!R.rent2 && /Без ответа — временное жильё в рассрочку/.test(R.rent2.txt), '8. срок окна говорит, что будет без ответа (временное жильё в рассрочку)' + tag, R.rent2 && R.rent2.txt);
@@ -184,18 +192,18 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       }
       // Продолжение 274: наследник по тому же адресу — «жить нельзя» остаётся.
       {
-        const { pg, ctx, errors } = await page(browser, { country: 'de' });
+        const { pg, ctx, errors } = await page(browser, { country: 'de', keepSave: true });
         const R = await ev(pg, () => {
           if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
           __adult(30); __rent(); s.cash = c().cost * 3;
           const P = person('Партнер', 29, 'm', s.country); P.role = 'Партнер'; P.cohabit = true; P.city18 = residenceCity(); s.people.push(P); familyState27();
           const st = st331(), T = s.clock.ticks; st.t0 = T - 100; st.out = { from: T + 1, to: T + 3, home: homeKey331() };
-          const die = () => { s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); estateObserve58(); render(); };
+          const die = () => { s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); estateObserve58(); save(); if (typeof flushSave264 === 'function') flushSave264(); render(); };
           die(); if (typeof continueCache274 !== 'undefined') continueCache274 = null;
           const ok = continueAs274(P.id); __close();
           return { ok, out: s.country331 && s.country331.out, key: homeKey331(), mode: s.housing && s.housing.mode, now: typeof outNow331 === 'function' && s.country331 ? outNow331(s.clock.ticks + 1) : null };
         });
-        check(R && R.out && R.out.to >= 0, '2. продолжение 274: «жить нельзя» переходит к наследнику (outNow331 сверит адрес)', R);
+        check(R && R.ok && R.out && R.out.to >= 0, '2. продолжение 274: «жить нельзя» переходит к наследнику (outNow331 сверит адрес)', R);
         check(R && (R.mode !== 'rent' || R.key !== R.out?.home || R.now === true), '2. наследник по тому же адресу — аренду за эти месяцы не берут', R);
         check(!errors.length, '2. продолжение: без ошибок', errors);
         await ctx.close();
@@ -247,7 +255,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
         // Давно в другой стране — договор расторгается в первом же месяце.
         x.residenceHistory.push({ country: 'fr', from: s.clock.ticks - 60 }, { country: s.country, from: s.clock.ticks - 40 });
         const A = mk(1); __month(1);
-        out.old = { gone: !s.clock.tasks.includes(A.t), app: A.a.status, rec: s.log.filter(e => e.title === 'Договор расторгнут').length };
+        out.old = { gone: !s.clock.tasks.includes(A.t), app: A.a.status, ended: A.a.ended93 != null, st: statusNames47[A.a.status], rec: s.log.filter(e => e.title === 'Договор расторгнут').length, text: (s.log.find(e => e.title === 'Договор расторгнут') || {}).text };
         // Только что переехали — ждёт три месяца.
         x.residenceHistory.push({ country: 'fr', from: s.clock.ticks - 1 }, { country: s.country, from: s.clock.ticks });
         const B = mk(2); const seen = [];
@@ -255,8 +263,8 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
         out.fresh = { seen, app: B.a.status };
         return out;
       });
-      check(R && R.old && R.old.gone && R.old.app === 'ended' && R.old.rec === 1, '4. договор, который давно стоит из-за переезда, — расторгнут в первом месяце, запись «Договор расторгнут»', R);
-      check(R && R.fresh && R.fresh.seen[0] && R.fresh.seen[1] && !R.fresh.seen[3] && R.fresh.app === 'ended', '4. после переезда договор ждёт около трёх месяцев, потом расторгается', R);
+      check(R && R.old && R.old.gone && R.old.app === 'cancelled' && R.old.ended && R.old.rec === 1 && R.old.st && !/undefined/.test(R.old.st), '4. договор, который давно стоит из-за переезда, — расторгнут в первом месяце, запись «Договор расторгнут», заявка «Отменено» с отметкой (откат не видит undefined)', R);
+      check(R && R.fresh && R.fresh.seen[0] && R.fresh.seen[1] && !R.fresh.seen[3] && R.fresh.app === 'cancelled', '4. после переезда договор ждёт около трёх месяцев, потом расторгается', R);
       check(!errors.length, '4. без ошибок', errors);
       await ctx.close();
     }
@@ -373,12 +381,6 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
           const z = st2811(); (s.fix27593 = s.fix27593 || {}).din = 5; z.ow = 10; z.os = -99; const n0 = s.log.filter(e => /^Ужин без вас/.test(e.title)).length;
           const kp = h2811; window.h2811 = () => 0; try { s.workHours = 60; overMonth2811(z, s.clock.ticks, new Set()); } finally { window.h2811 = kp; }
           out.dinner = s.log.filter(e => /^Ужин без вас/.test(e.title)).length - n0;
-          // Предложения руководителя: два подряд без ответа — новое не раньше чем через 36 мес.
-          window.layoffRisk231 = () => 0;
-          const co = company18(); co.offers = co.offers || []; const T = s.clock.ticks;
-          co.offers.push({ id: 'x1', kind: 'salary', status: 'offered', expires: T - 20 }, { id: 'x2', kind: 'salary', status: 'offered', expires: T - 2 });
-          co.lastInitiative = T - 14; careerIncident18(); out.offer14 = co.lastInitiative === T ? 1 : 0;
-          co.lastInitiative = T - 40; careerIncident18(); out.offer40 = co.lastInitiative === T ? 1 : 0; /* 299: само предложение — с шансом; проверяем, что руководитель взялся (lastInitiative) */
           // Натурализация: двойное гражданство.
           const me = { citizenships: ['ru', 'jp'] }; naturalize231(me, 'de', false); out.natDe = me.citizenships.slice().sort();
           const me2 = { citizenships: ['ru', 'jp'] }; naturalize231(me2, 'es', false); out.natEs = me2.citizenships.slice();
@@ -393,12 +395,30 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
         });
         check(R && R.ep != null && R.due0 === 'smoke' && R.due1 === null && R.due2 === 'smoke', '8. «Мдаа… это уже привычка» — раз за эпизод (новый эпизод — снова)', R);
         check(R && R.dinner === 0, '8. «Ужин без вас» — не больше 5 за жизнь', R);
-        check(R && R.offer14 === 0 && R.offer40 === 1, '8. два предложения без ответа — следующее через 36 мес., не через 12', R);
         check(R && JSON.stringify(R.natDe) === JSON.stringify(['de', 'ru']) && JSON.stringify(R.natEs) === JSON.stringify(['es']) && JSON.stringify(R.natKeep) === JSON.stringify(['de', 'fr', 'ru']), '8. натурализация: прекращается только гражданство стран без двойного (новая страна без двойного — все)', R);
-        check(R && Array.isArray(R.pathDual) && R.pathDual[0] === 'от части придётся отказаться' && /Японии — придётся отказаться; гражданство России — сохранится/.test(R.pathDual[1]), '8. «Путь к гражданству»: от какого гражданства придётся отказаться, какое сохранится', R && R.pathDual);
+        check(R && Array.isArray(R.pathDual) && R.pathDual[0] === 'от одного придётся отказаться' && /от гражданства Японии придётся отказаться; гражданство России — сохранится/.test(R.pathDual[1]), '8. «Путь к гражданству»: от какого гражданства придётся отказаться, какое сохранится', R && R.pathDual);
         check(R && R.q && R.q.replace === false && JSON.stringify(R.q.drop) === '["jp"]' && /Гражданство Японии прекратится/.test(R.natText || ''), '8. окно гражданства говорит, какое гражданство прекратится', R && [R.q, (R.natText || '').slice(0, 400)]);
         check(R && R.facts && R.facts.includes('smoke93') && R.facts.includes('burn93') && R.titles.some(t => /с сигаретой|на износ/.test(t)), '8. финал 309: факт и титул о долгом курении и выгорании', R && [R.facts, R.titles, R.finErr]);
         check(!errors.length, '8. без ошибок', errors);
+        await ctx.close();
+      }
+      // Предложения руководителя без ответа: настоящий careerOffer18 и месяцы (career18 переводит просроченные в 'expired').
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'tr' });
+        const R = await ev(pg, () => {
+          __adult(30); s.cash = c().cost * 5; window.layoffRisk231 = () => 0;
+          const c0 = company18(); c0.performance = 80;
+          const seen = new Set(), ev = [];
+          for (let i = 0; i < 150 && !s.dead; i++) {
+            __month(1); const cy = s.job && s.job.company18; if (!cy) continue;
+            for (const o of cy.offers || []) if (!seen.has(o.id) && (o.kind === 'salary' || o.kind === 'promotion')) { seen.add(o.id); ev.push([cy.id, s.clock.ticks]); }
+          }
+          return { ev, st: ((s.job && s.job.company18 && s.job.company18.offers) || []).map(o => o.status) };
+        });
+        const gaps = [];let bad = null;
+        for (let i = 1; i < (R.ev || []).length; i++) { if (R.ev[i][0] !== R.ev[i - 1][0]) continue; const run = R.ev.slice(0, i).filter(e => e[0] === R.ev[i][0]).length; const g = R.ev[i][1] - R.ev[i - 1][1]; gaps.push([run, g]); if (g < 12 * (1 + run) - 1) bad = [run, g]; }
+        check(R && Array.isArray(R.ev) && R.ev.length >= 2 && R.ev.length <= 4 && !bad && gaps.length >= 1, '8. предложения руководителя без ответа (настоящие месяцы): каждое следующее — позже (12 × (1 + без ответа)), не больше трёх подряд', { ev: R.ev, gaps, bad, st: R.st });
+        check(!errors.length, '8. предложения руководителя: без ошибок', errors);
         await ctx.close();
       }
       // «Близкие дома» 332: не тот, кто под стражей или в отъезде.

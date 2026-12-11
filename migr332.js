@@ -192,7 +192,7 @@ function pathRows332(d){
  if(d.I.exam)rows.push({label:T.exam,value:d.I.exam,note:T.examNote});
  if(d.I.inc)rows.push({label:T.inc,value:d.I.inc});
  const old=cits332().filter(k=>k!==d.cc),drop=d.replace?old:old.filter(k=>!rules332(k).dual),keep=old.filter(k=>!drop.includes(k)); /* 275.93 */
- if(old.length)rows.push({label:T.dual,value:!drop.length?T.keep:!keep.length?T.drop:T.dropSome,note:(drop.length&&keep.length?fill332(T.dropOf,{G:'гражданство '+drop.map(gen332).join(', ')})+'; '+fill332(T.keepOf,{G:'гражданство '+keep.map(gen332).join(', ')}):'гражданство '+old.map(gen332).join(', '))+' · '+(d.I.dual||'')});
+ if(old.length)rows.push({label:T.dual,value:!drop.length?T.keep:!keep.length?T.drop:drop.length>1?T.dropSomeMany:T.dropSome,note:(drop.length&&keep.length?fill332(T.dropOf,{G:'гражданства '+drop.map(gen332).join(', ')})+'; '+fill332(T.keepOf,{G:'гражданство '+keep.map(gen332).join(', ')}):'гражданство '+old.map(gen332).join(', '))+' · '+(d.I.dual||'')});
  rows.push({label:T.gives,value:gives332(d.cc).join(', ')});
  return rows;
 }

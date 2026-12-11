@@ -77,7 +77,10 @@ if(B27593.disWin331)disWin331=function(P,...a){
   const b=v?.card?.build;if(typeof b!=='function')return v;
   const later=T331.opt.later;
   // Подписи — как их сравнивает карточка 273 (пробелы, в том числе неразрывные в суммах, — одним пробелом).
-  const main=(v.opts||[]).filter(o=>o&&o.label!==later&&!o.hidden).slice(0,2).map(o=>String(o.label).replace(/\s+/g,' ').trim());
+  const norm=o=>String(o.label).replace(/\s+/g,' ').trim();
+  // Главные — первые два рабочих варианта (серые — ниже, с причиной); рабочих нет — «Решить позже».
+  let main=(v.opts||[]).filter(o=>o&&o.label!==later&&!o.hidden&&!o.disabled).slice(0,2).map(norm);
+  if(!main.length)main=[norm({label:later})];
   const D=typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(P.until,monthOf273):'';
   const hint=dueHint93(P,D);
   v.card.build=function(...r){
@@ -145,7 +148,7 @@ function disLine93(L,kind){
   const d=disDue93();if(!d)return L;
   const t=t93(),M=fin93(C331.dis.months,12);
   if(kind==='out'&&d.bill>0&&t>d.P.until&&t<=d.P.until+M&&Array.isArray(L.out))L.out.push({id:'dis27593',label:T93.dis.fcBill,v:d.bill/M});
-  if(kind==='inc'&&d.cover>0&&t===d.P.until&&Array.isArray(L.inc))L.inc.push({id:'disIns27593',label:T93.dis.fcIns,v:d.cover,once:1});
+  if(kind==='inc'&&fc93&&d.cover>0&&t===d.P.until&&Array.isArray(L.inc))L.inc.push({id:'disIns27593',label:T93.dis.fcIns,v:d.cover,once:1});
  }catch(e){console.error(e);}
  return L;
 }
@@ -173,6 +176,12 @@ if(typeof depMonth294==='function'){
  };
 }
 if(B27593.lines27514)lines27514=function(...a){return disLine93(B27593.lines27514.apply(this,a),'inc');};
+// Страховка «как есть» — только в прогнозе на полгода (в «Финансах» месяца её нет: окно ещё можно ответить иначе).
+let fc93=0;
+if(typeof forecast27514==='function'){
+ const fb=forecast27514;
+ forecast27514=function(...a){fc93++;try{return fb.apply(this,a);}finally{fc93--;}};
+}
 // Продолжение 274: «жить нельзя» прежнего героя остаётся — outNow331 сверит адрес наследника сам.
 if(B27593.transformLife274)transformLife274=function(F,O,...rest){
  const o=ok93(()=>O&&O.country331?{out:O.country331.out?{...O.country331.out}:null,last:O.country331.last}:null,null);
@@ -247,7 +256,7 @@ if(typeof overMonth2811==='function'){
 
 // ---------- 6. Курящий партнёр — своя причина ----------
 if(B27593.rel2811)rel2811=function(p,d,cause,...r){
- if(cause==='home'&&p)try{cause=npcHabit2811(p,'smoke')?'smoke':npcHabit2811(p,'drink')?'drink':cause;}catch(e){}
+ if(cause==='home'&&p)try{cause=ask93kind?(ask93kind==='drink'?'drink':'smoke'):npcHabit2811(p,'smoke')?'smoke':npcHabit2811(p,'drink')?'drink':cause;}catch(e){}
  return B27593.rel2811.call(this,p,d,cause,...r);
 };
 try{
@@ -256,6 +265,19 @@ try{
  if(typeof cfg27584==='object'&&cfg27584?.back?.cause){cfg27584.back.cause.smoke??=-.05;cfg27584.back.cause.drink??=-.05;}
 }catch(e){console.error(e);}
 
+// «Попросить пить меньше · Имя» — отказ записывается причиной 'drink' (вид — из окна, на время нажатия).
+let ask93kind=null;
+if(typeof askMenu2811==='function'){
+ const am=askMenu2811;
+ askMenu2811=function(P,kind,...a){
+  const sb=show;
+  show=function(title,text,opts,...r){show=sb;
+   const o2=Array.isArray(opts)?opts.map(o=>o&&typeof o.fn==='function'?{...o,fn:(...x)=>{const k0=ask93kind;ask93kind=kind;try{return o.fn(...x);}finally{ask93kind=k0;}}}:o):opts;
+   return sb.call(this,title,text,o2,...r);};
+  try{return am.call(this,P,kind,...a);}finally{if(show!==sb)show=sb;}
+ };
+ window.askMenu2811=askMenu2811;
+}
 // ---------- 8. «Попросить бросить»: повтор с датой ----------
 if(typeof askWhy2811==='function'){
  askWhy2811=function(P,kind){
@@ -345,11 +367,17 @@ if(B27593.homePeople332)homePeople332=function(...a){
 };
 
 // ---------- 8. Предложения руководителя без ответа ----------
+// Месяц career18 переводит просроченные в 'expired'; придержанные правом работать (held2756) и истёкшие с ним — не в счёт.
 function ignored93(c){
  const L=(c?.offers||[]).filter(o=>o&&(o.kind==='salary'||o.kind==='promotion'));
  let n=0;
- for(let i=L.length-1;i>=0;i--){const o=L[i];if(o.status==='offered'&&fin93(o.expires)<t93())n++;else break;}
+ for(let i=L.length-1;i>=0;i--){const o=L[i];if((o.status==='offered'||o.status==='expired')&&!o.held93&&fin93(o.expires)<t93())n++;else break;}
  return n;
+}
+function markHeld93(c){for(const o of c?.offers||[])if(o&&o.status==='held2756')o.held93=1;}
+if(typeof endJob2756==='function'){
+ const ej=endJob2756;
+ endJob2756=function(...a){try{if(s?.job&&typeof company18==='function')markHeld93(company18());}catch(e){}return ej.apply(this,a);};
 }
 if(B27593.careerIncident18)careerIncident18=function(...a){
  let c=null,keep=null;
@@ -416,7 +444,7 @@ if(B27593.facts309)facts309=function(L,...a){
   const F=H.fix27593||{},mk=(k,v,text,score)=>({k,v,score:Math.round(score*100)/100,text:typeof f309cap==='function'?f309cap(text):text});
   const pick=(list,key)=>typeof f309pick==='function'?f309pick(H,list,key):list[0];
   const yrs=n=>typeof f309yrs==='function'?f309yrs(n):n+' лет';
-  const sm=Math.round(fin93(F.sm)/12);
+  const sm=Math.round(Math.min(fin93(F.sm),Math.max(0,(fin93(H.age)-14)*12))/12);
   if(sm>=C93.finale.smoke){
    const h=H.habits78?.smoke,now=!!h&&h.strength>=3&&!h.mode;
    out.push(mk('smoke93',sm,fill93(pick(now?T93.facts.smoke:T93.facts.smokeQuit,'f93|smoke'),{N:yrs(sm)}),.8+Math.min(1.5,sm/25)));
@@ -430,6 +458,7 @@ if(B27593.facts309)facts309=function(L,...a){
 if(typeof finaleTitles309!=='undefined'&&Array.isArray(finaleTitles309))for(const t of T93.titles)if(!finaleTitles309.some(x=>x.t===t.t))finaleTitles309.push(t);
 
 // ---------- 4. Творческий договор, остановленный переездом ----------
+if(typeof statusNames47==='object'&&statusNames47&&!statusNames47.ended)statusNames47.ended=T93.contract.status; // заявки, расторгнутые до проверки 275.93
 // Начало нынешнего непрерывного проживания в стране (история проживания) — с этого месяца вы не в стране заказа.
 function arrivalTick93(){
  const h=s?.path16?.residenceHistory;if(!Array.isArray(h)||!h.length)return null;
@@ -444,11 +473,12 @@ function endContract93(task,t){
  try{if(task.v327&&typeof refund327==='function')back=fin93(refund327(task));}catch(e){back=0;}
  s.clock.tasks=s.clock.tasks.filter(q=>q!==task);
  if(typeof archiveTask05==='function')archiveTask05(task,'cancelled');else task.state='cancelled';
- if(a&&['active','submitted'].includes(a.status)){a.status='ended';a.ended93=t;}
+ if(a&&['active','submitted'].includes(a.status)){a.status='cancelled';a.ended93=t;} // откат видит обычное «Отменено»
  let tail='';
- if(back>0&&typeof payBack327==='function'){try{payBack327(back,task.offer47||a?.offer);if(a)a.advBack327=back;tail=fill93(T93.contract.back,{M:money(back)});}catch(e){console.error(e);}}
+ if(back>0&&typeof payBack327==='function'){try{const r=payBack327(back,task.offer47||a?.offer);if(a)a.advBack327=back;tail=fill93(T93.contract.back,{M:money(back)});
+  if(r&&fin93(r.debt)>0)tail+=fill93(T93.contract.debt,{M:money(r.debt),N:fin93(typeof C327!=='undefined'?C327.refundMonths:12,12)});}catch(e){console.error(e);}}
  const T=task.title47||task.offer47?.title||task.label||'';
- log(T93.contract.title,fill93(T93.contract.text,{T})+tail,'Работа');
+ log(T93.contract.title,fill93(T93.contract.text,{T,M:C93.contract.months})+tail,'Работа');
 }
 function contracts93(t){
  for(const task of [...(s.clock?.tasks||[])]){
@@ -467,12 +497,13 @@ function month93(){
  if(F.mt===t)return;
  F.mt=t;
  try{contracts93(t);}catch(e){console.error(e);}
+ try{if(s.job&&s.job.company18)markHeld93(s.job.company18);}catch(e){}
  // Эпизоды привычки (для «Мдаа…»), месяцы курения и выгорания (финал 309).
  const hs=s.habits78||{};
  F.hep??={};
  for(const k of ['smoke','drink']){const h=hs[k],reg=!!h&&h.strength>=3&&!h.mode;if(reg){if(F.hep[k]==null)F.hep[k]=t;}else delete F.hep[k];}
  const sm=hs.smoke,regS=!!sm&&sm.strength>=3&&!sm.mode;
- if(F.sm==null)F.sm=Math.round(fin93(sm?.years261)*12);else if(regS)F.sm++;
+ if(F.sm==null)F.sm=Math.min(Math.round(fin93(sm?.years261)*12),Math.max(0,(fin93(s.age)-14)*12));else if(regS)F.sm++; // старое сохранение: не дольше, чем с 14 лет
  const on=s.habits2811?.burn?.on;
  if(F.bm==null)F.bm=on?Math.max(0,t-fin93(on.t0,t)):0;else if(on)F.bm++;
  // Пол настроения в выгорании.
