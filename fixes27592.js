@@ -150,10 +150,6 @@ if(B27592.why330)why330=function(b,q,i,...a){
 // Своя постановка 328: премьеру перенесли (330) — дело репетиций идёт до новой даты.
 if(B27592.finishTask)finishTask=function(t,...a){
  try{
-  if(t?.kind==='direct328'&&typeof dirShow328==='function'&&!['completed','cancelled'].includes(t.state)){
-   const x=dirShow328(t),T=T92now();
-   if(x&&fin92(x.prem)>T&&Number.isFinite(t.start328)){t.duration=Math.max(fin92(t.duration),fin92(x.prem)-t.start328);return;}
-  }
  }catch(e){console.error(e);}
  let n=null;try{n=s?.creative47?.works?.length??null;}catch(e){}
  const out=B27592.finishTask.call(this,t,...a);
@@ -164,6 +160,21 @@ if(B27592.finishTask)finishTask=function(t,...a){
  });
  return out;
 };
+// Своя постановка 328: премьеру перенесли (330) — в начале месяца, до цикла дел (clock.js убирает законченное дело из
+// расписания раньше finishTask), дело репетиций продлевается до новой даты.
+function dirExtend92(){
+ if(typeof dirShow328!=='function'||!s?.clock)return;
+ for(const t of s.clock.tasks||[]){
+  if(t?.kind!=='direct328'||['completed','cancelled'].includes(t.state)||!Number.isFinite(t.start328))continue;
+  const x=dirShow328(t);if(!x)continue;
+  const need=fin92(x.prem)-t.start328;
+  if(need>fin92(t.duration))t.duration=need;
+ }
+}
+if(typeof monthlyFinance==='function'){
+ const mf=monthlyFinance;
+ monthlyFinance=function(...a){try{dirExtend92();}catch(e){console.error(e);}return mf.apply(this,a);};
+}
 // Больничный поверх идущего (281, травма 315): место держат от первого начала, а не от нового.
 if(B27592.startSick284)startSick284=function(...a){
  const prev=s?.health284?.sick,T=T92now();
@@ -186,56 +197,87 @@ if(B27592.decisionDeadline24)decisionDeadline24=function(q,...a){
  }catch(e){}
  return B27592.decisionDeadline24.call(this,q,...a);
 };
-// Закрытие по сроку: ничтожная недостача — списать; хватает личных денег — покрыть (дело работает дальше).
+// Закрытие по сроку: ничтожная недостача — списать; хватает личных денег — покрыть. Решается в начале месяца дела, до
+// проверки 272: месяц дела идёт обычно (выручка, расходы) со счётом 0. Ваша доля — как у долга 312 (за вычетом доли
+// совладельца); своё помещение гасит долг само (330) — тогда прежний путь.
 function debtFx92(b){return typeof fxRate86==='function'?fin92(fxRate86(b.country),1):1;}
-function debtPlan92(b,cash){
- const debt=Math.max(0,-fin92(b.cash)),need=debt*debtFx92(b);
+function share92(b){return typeof share312==='function'?share312(b):0;}
+function debtPlan92(b,cash,debt){
+ debt=debt??Math.max(0,-fin92(b.cash));
+ const need=debt*(1-share92(b))*debtFx92(b);
  if(!(debt>0))return null;
- if(need<C92.debt.tiny*month92())return 'tiny';
- if(fin92(cash)>=need)return 'cover';
+ if(need<C92.debt.tiny*month92())return {how:'tiny',need:0,debt};
+ if(fin92(cash)>=need)return {how:'cover',need:Math.round(need),debt};
  return null;
 }
-if(B27592.bzCloseDebt272)bzCloseDebt272=function(b,...a){
- try{
-  // Своё помещение гасит долг само (330: закрытие продаёт его, остаток — вам) — тогда прежний путь.
-  if(b&&b.status==='active'&&!s.dead&&!b.ownPremises266){
-   const how=debtPlan92(b,s.cash);
-   if(how){
-    const debt=Math.max(0,-fin92(b.cash)),need=Math.round(debt*debtFx92(b)),X=typeof bzMoney272==='function'?bzMoney272(b,debt):money(debt);
-    if(how==='cover'&&!(typeof payExpense23==='function'&&payExpense23(need,T92.debt.coverT,'debt27592:'+b.id+':'+T92now())))s.cash=fin92(s.cash)-need;
-    b.cash=0;delete b.final272;delete b.loss272;
-    log(how==='tiny'?T92.debt.tinyT:T92.debt.coverT,fill92(how==='tiny'?T92.debt.tiny:T92.debt.cover,{B:b.title,X}),'Работа');
-    if(typeof save==='function')save();
-    return;
+function coverDue92(b){return !!b&&b.status==='active'&&!b.ownPremises266&&!!b.final272&&s.clock.ticks>=b.final272.until&&fin92(b.cash)<0;}
+if(typeof enterpriseLocationMonth168==='function'){
+ const base=enterpriseLocationMonth168;
+ enterpriseLocationMonth168=function(b,...a){
+  try{
+   if(b&&s&&!s.dead&&b.last<s.clock.ticks&&coverDue92(b)){
+    const p=debtPlan92(b,s.cash);
+    if(p){
+     const X=typeof bzMoney272==='function'?bzMoney272(b,p.debt):money(p.debt);
+     if(p.how==='cover'&&!(typeof payExpense23==='function'&&payExpense23(p.need,T92.debt.coverT,'debt27592:'+b.id+':'+T92now())))s.cash=fin92(s.cash)-p.need;
+     b.cash=0;delete b.final272;delete b.loss272;
+     log(p.how==='tiny'?T92.debt.tinyT:T92.debt.coverT,fill92(p.how==='tiny'?T92.debt.tiny:T92.debt.cover,{B:b.title,X}),'Своё дело');
+    }
    }
-  }
- }catch(e){console.error(e);}
- return B27592.bzCloseDebt272.call(this,b,...a);
-};
-// Прогноз 312 знает то же: в месяц срока — одной строкой из личных денег (если хватает), ничтожное — без строки.
+  }catch(e){console.error(e);}
+  return base.call(this,b,...a);
+ };
+}
+// Прогноз 312 знает то же: в месяц срока при покрытии — одной строкой из ваших денег (недостача на начало месяца срока,
+// без расхода этого месяца — его дело тратит уже после покрытия), ничтожное — без строки, рассрочки дальше нет.
+function coverEst92(b,t){
+ const fin=b.final272,T0=b.history?.at(-1)?.tick??T92now(),hl=typeof bzH272==='function'?bzH272(b):null;
+ return Math.max(0,-fin92(b.cash)+fin92(hl?.burn)*Math.max(0,fin.until-T0-1));
+}
+function coverAt92(b,t,cash){
+ const fin=b.final272;if(!fin||b.status!=='active'||b.ownPremises266)return null;
+ const memo=fcDebt92?fcDebt92[b.id+'|'+fin.until]:undefined;
+ if(memo!==undefined)return memo;
+ if(t!==fin.until)return null;
+ const p=debtPlan92(b,cash,coverEst92(b,t))||{how:'debt'};
+ if(fcDebt92)fcDebt92[b.id+'|'+fin.until]=p;
+ return p;
+}
+function cash92(){return typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:s.cash;}
+function coverLines92(){
+ const out=[],t=T92now();
+ for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[])){
+  const p=coverAt92(b,t,cash92());
+  if(p&&p.how==='cover'&&t===b.final272?.until&&p.need>=.5)out.push({id:'bizdebt312:'+b.id,label:fill92(T92.debt.forecast,{B:b.title}),v:p.need});
+ }
+ return out;
+}
 if(B27592.forecastDebt312)forecastDebt312=function(...a){
  const out=B27592.forecastDebt312.apply(this,a);
  try{
-  const t=T92now(),N=typeof biz312Cfg==='object'?biz312Cfg.debtMonths:12,cash=typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:s.cash;
-  const res=[];
+  const t=T92now();
   for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[])){
-   const fin=b.final272;if(b.status!=='active'||!fin||b.ownPremises266)continue;
-   const T0=b.history?.at(-1)?.tick??t,hl=typeof bzH272==='function'?bzH272(b):null;
-   const est=Math.max(0,-b.cash+(hl?.burn||0)*Math.max(0,fin.until-T0))*(1-(typeof share312==='function'?share312(b):0));
-   if(!(est>.5))continue;
-   const need=est*debtFx92(b),key='bizdebt312:'+b.id;
-   const memo=fcDebt92?fcDebt92[b.id+'|'+fin.until]:null;
-   const how=memo??(t===fin.until?(need<C92.debt.tiny*month92()?'tiny':fin92(cash)>=need?'cover':'debt'):null);
-   if(fcDebt92&&t===fin.until&&memo==null)fcDebt92[b.id+'|'+fin.until]=how;
-   if(how==='tiny'||how==='cover'){
-    for(let i=out.length-1;i>=0;i--)if(out[i]?.id===key)out.splice(i,1);
-    if(how==='cover'&&t===fin.until)res.push({id:key,label:fill92(T92.debt.forecast,{B:b.title}),v:need});
-   }
+   const p=coverAt92(b,t,cash92());
+   if(p&&(p.how==='tiny'||p.how==='cover'))for(let i=out.length-1;i>=0;i--)if(out[i]?.id==='bizdebt312:'+b.id)out.splice(i,1);
   }
-  out.push(...res);
+  out.push(...coverLines92());
  }catch(e){console.error(e);}
  return out;
 };
+// monthlyBudget: ближайший месяц — та же строка покрытия.
+if(typeof monthlyBudget==='function'){
+ const mb=monthlyBudget;
+ monthlyBudget=function(...a){
+  const r=mb.apply(this,a);
+  try{
+   if(r&&typeof at27514==='function'&&s&&!s.dead){
+    const v=at27514(1,()=>coverLines92().reduce((n,x)=>n+x.v,0));
+    if(v>=.5){r.cost=fin92(r.cost)+v;if(Number.isFinite(r.free))r.free-=v;}
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
+}
 // Память на один прогноз: решение месяца срока переносится на следующие месяцы того же прогноза.
 let fcDebt92=null;
 if(typeof forecast27514==='function'){
@@ -325,11 +367,22 @@ if(B27592.makeFull327)makeFull327=function(o,...a){const out=B27592.makeFull327.
 for(const k of ['clientInvitation50','cinemaInvitation191','creativeBridge193']){
  const base=typeof window[k]==='function'?window[k]:null;if(!base)continue;
  window[k]=function(...r){
-  // После 60 лет зовут реже: доля по возрасту (h2752 по месяцу, без случайных чисел игры).
-  try{if(ageK92()<1&&h92('inv|'+k+'|'+T92now())>=ageK92())return null;}catch(e){}
-  const x=s?.creative47?creative47():null,n=x?x.applications.length:0;
+  const x=s?.creative47?creative47():null,n=x?x.applications.length:0,head=s?.log?.[0],pn=s?.pending?.length??0;
   const out=base.apply(this,r);
-  safe92(()=>{if(x)for(const a of x.applications.slice(n))if(a?.offer&&a.status==='offered')feeCap92(a.offer);});
+  safe92(()=>{
+   if(!x)return;
+   for(const a of x.applications.slice(n)){
+    if(!a?.offer||!C92.fee.tracks.includes(a.offer.track))continue;
+    // После 60 лет зовут реже (только сцена): приглашение, которое выпало, отпадает по h2752 — броски самой функции те же.
+    if(ageK92()<1&&h92('inv|'+k+'|'+a.id)>=ageK92()){
+     x.applications.splice(x.applications.indexOf(a),1);
+     if(head!==undefined)while(s.log.length&&s.log[0]!==head)s.log.shift();
+     if(Array.isArray(s.pending))for(let i=s.pending.length-1;i>=pn;i--)if(JSON.stringify(s.pending[i]).includes(a.id))s.pending.splice(i,1);
+     continue;
+    }
+    if(a.status==='offered')feeCap92(a.offer);
+   }
+  });
   return out;
  };
 }
@@ -512,14 +565,13 @@ if(B27592.log)log=function(title,text,tag='',major=false,...rest){
  }catch(e){}
  return out;
 };
-// «Гражданство · … · Можно начать процедуру»: не у того, кто родился в этой стране, и не дольше года.
+// «Гражданство · … · Можно начать процедуру»: не дольше года после того, как появился.
 if(B27592.adminItems45)adminItems45=function(...a){
  const list=B27592.adminItems45.apply(this,a);
  try{
   if(!Array.isArray(list))return list;
   return list.filter(q=>{
    if(q?.type!=='citizenship'||documents45?.().naturalization?.status==='processing')return true;
-   if(s.birthCountry===s.country)return false;
    const n=citizenshipState231(),need=naturalizationQuote45().required;
    return s.clock.ticks-n.since<need+C92.citizen.months;
   });

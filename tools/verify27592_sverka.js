@@ -178,10 +178,12 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
       const r = await ev(pg, () => {
         __adult(35); const T = s.clock.ticks, out = {};
         // Перенос премьеры 330 — дело своей постановки 328 идёт до новой даты.
-        const ds = dirShow328; dirShow328 = () => ({ prem: T + 3 });
-        const t = { id: 'tdir', kind: 'direct328', state: 'running', progress: 2, duration: 2, start328: T - 2 };
-        try { finishTask(t); } finally { dirShow328 = ds; }
-        out.dur = t.duration; out.state = t.state;
+        // (внутри advanceMonth: clock.js убирает законченное дело из расписания раньше finishTask)
+        const ds = dirShow328; dirShow328 = () => ({ prem: T + 4 });
+        const t = { id: 'tdir', kind: 'direct328', label: 'Своя постановка', state: 'running', progress: 1.9, duration: 2, hours: 1, start328: T - 1, biz328: 'x', show328: 'y', startedAtTick: T - 1 };
+        s.clock.tasks.push(t);
+        try { __close(); s.clock.running = false; advanceMonth(); __close(); } finally { dirShow328 = ds; }
+        out.dur = t.duration; out.state = t.state; out.inList = s.clock.tasks.includes(t); s.clock.tasks = s.clock.tasks.filter(x => x !== t);
         // Больничный поверх идущего: место держат от первого начала.
         s.health284 = null; st284();
         const a = startSick284('Перелом', 'тяжёлая', 10); const f0 = a?.first;
@@ -190,17 +192,32 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         out.dl = decisionDeadline24({ business: 'b', event: 'E0001', expires: T + 2 });
         return out;
       });
-      check(!BASE && !r.error && r.dur === 5 && r.state === 'running', '4.P3-1 премьеру перенесли — дело «своя постановка» продлено до новой даты', r);
+      check(!BASE && !r.error && r.dur === 5 && r.inList, '4.P3-1 премьеру перенесли — дело «своя постановка» продлено до новой даты (в ходе месяца)', r);
       check(!BASE && !r.error && r.first[0] != null && r.first[0] === r.first[1], '4.P3-6 больничный поверх идущего держит место от первого начала', r);
       check(!BASE && !r.error && /^Ответить до конца /.test(r.dl), '3.P3-12 событие дела: «Ответить до конца …», а не «в течение N мес.»', r);
     }
-    // ---------- 5. Длинные жизни: своё дело ----------
+    // ---------- 5. Длинные жизни: своё дело (внутри месяца) ----------
     {
       const r = await ev(pg, () => {
-        __adult(40); const T = s.clock.ticks, out = {};
-        const mk = cash => ({ id: 'bd' + cash, status: 'active', title: 'Ромашка', country: s.country, city: residenceCity(), cash, final272: { at: T - 2, until: T }, history: [], cases254: { cases: [] }, staff155: [] });
-        const b1 = mk(-1); bzCloseDebt272(b1); out.tiny = [b1.status, b1.cash, !!b1.final272, s.log[0]?.title];
-        s.cash = c().cost; const c0 = s.cash, b2 = mk(-Math.round(c().cost / 24)); bzCloseDebt272(b2); out.cover = [b2.status, b2.cash, Math.round(c0 - s.cash), Math.round(c().cost / 24 * fxRate86(s.country)), s.log[0]?.title];
+        __adult(40); const out = {};
+        s.job = null; s.skill = 60; s.illness = null;
+        const open = () => { s.cash = Math.max(s.cash, 1e7); const spec = Object.keys(enterpriseSpecialties153.services || {}).find(k => k !== 'school196') || null; if (!startEnterprise152('services', 'Проверка', spec, ownedEnterprises168().length > 0)) return null; const b = s.enterprise152; b.mode263 = 'self'; b.staff155 = []; b.fit263 = 1; s.pending = []; __close(); return b; };
+        const month = () => { __close(); s.clock.running = false; if (s.director277) s.director277.y = null; advanceMonth(); __close(); if (s.clock.yearDue) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } __close(); } };
+        const b = open(); if (!b) return { none: true };
+        for (let i = 0; i < 3; i++) month();
+        // Покрытие: срок — этот месяц, денег хватает.
+        const T = s.clock.ticks; b.cash = -Math.round(c().cost / 24 / fxRate86(b.country)); b.final272 = { at: T - 3, until: T + 1 };
+        s.cash = c().cost * 5;
+        const F = forecast27514(2); const mb = monthlyBudget();
+        out.fcLine = (F[0]?.out || []).some ? null : null;
+        const L = at27514(1, lines27514); out.line = (L.out || []).find(x => /из ваших денег/.test(x.label))?.v || 0;
+        const h0 = (b.history || []).length, c0 = s.cash;
+        month();
+        out.cov = { status: b.status, cash: b.cash, fin: !!b.final272, ran: (b.history || []).length > h0, rec: s.log.some(e => e.title === 'Долг дела закрыли сами'), need: Math.round((ensureFamily17().ledger.find(e => /^expense23:debt27592:/.test(e.key || ''))?.parts || []).reduce((n, p) => n + (p.amount || 0), 0)) };
+        out.cost = mb && mb.cost; out.fc = F.map(x => Math.round(x.cash));
+        // Ничтожный долг.
+        const T2 = s.clock.ticks; b.cash = -1; b.final272 = { at: T2 - 2, until: T2 + 1 }; month();
+        out.tiny = { status: b.status, fin: !!b.final272, rec: s.log.some(e => e.title === 'Долг дела списан') };
         // Деньги владельца: пункт «На счёте дела N», кнопка «Перевести себе».
         const b3 = { id: 'b3', status: 'active', title: 'Ромашка', country: s.country, city: residenceCity(), cash: c().cost * 10 };
         const ko = ownedEnterprises168, kr = reserve92; ownedEnterprises168 = () => [b3]; reserve92 = () => 0;
@@ -210,8 +227,9 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         out.item = it ? it.title : null; out.item2 = !!it2;
         return out;
       });
-      check(!BASE && !r.error && r.tiny[0] === 'active' && r.tiny[1] === 0 && !r.tiny[2] && r.tiny[3] === 'Долг дела списан', '5.P2-5 закрытие по сроку за ничтожный долг — нет: долг списан, дело работает', r);
-      check(!BASE && !r.error && r.cover[0] === 'active' && r.cover[1] === 0 && Math.abs(r.cover[2] - r.cover[3]) <= 1 && r.cover[4] === 'Долг дела закрыли сами', '5.P2-5 недостачу по сроку покрывают ваши деньги, если хватает (с записью)', r);
+      check(!BASE && !r.error && !r.none && r.cov.status === 'active' && !r.cov.fin && r.cov.ran && r.cov.rec, '5.P2-5 недостачу по сроку покрывают ваши деньги: месяц дела идёт, запись «Долг дела закрыли сами» в «Истории» (тег «Своё дело»)', r);
+      check(!BASE && !r.error && !r.none && Math.abs(r.line - r.cov.need) <= Math.max(2, r.cov.need * .02), '5.P2-5 прогноз и monthlyBudget видят покрытие: строка месяца срока — недостача без расхода этого месяца', r);
+      check(!BASE && !r.error && !r.none && r.tiny.status === 'active' && !r.tiny.fin && r.tiny.rec, '5.P2-5 ничтожный долг по сроку — списан, запись в «Истории»', r);
       check(!BASE && !r.error && /^На счёте дела /.test(r.item || '') && !r.item2, '5.P2-3 деньги на счёте дела, а у вас пусто — пункт «На счёте дела N»; деньги есть — пункта нет', r);
     }
     // ---------- 5. Гонорары и возраст ----------
@@ -228,6 +246,8 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
       });
       check(!BASE && !r.error && r.capOk && r.lit === 5, '5.P2-4 потолок ставки проекта театра/кино/музыки — к зарплате страны за те же часы (книги и прочее не трогает)', r);
       check(!BASE && !r.error && r.k76 <= .25 && r.n[1] < r.n[0], '5.P2-4 после 60 лет ролей и заказов сцены меньше', r);
+      const r2 = await ev(pg, () => ['clientInvitation50', 'cinemaInvitation191', 'creativeBridge193'].map(k => { const f = String(window[k]); return /C92\.fee\.tracks\.includes\(a\.offer\.track\)/.test(f) && /base\.apply\(this,r\)/.test(f) && !/return null;\}catch/.test(f); }));
+      check(!BASE && !r2.error && r2.every(Boolean), '5.P2-4 приглашения 50/191/193: спад только у сцены, сама функция зовётся всегда (её броски не пропадают)', r2);
     }
     // ---------- 5. Финал 309 ----------
     {
@@ -269,8 +289,9 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         // «стало трудно по хозяйству» — одному человеку не чаще раза в пять лет.
         const L0 = s.log.length; log('Зоя: стало трудно по хозяйству', 'Текст.', 'Семья'); log('Зоя: стало трудно по хозяйству', 'Текст.', 'Семья'); out.el = s.log.filter(e => e.title === 'Зоя: стало трудно по хозяйству').length;
         // Гражданство: у рождённого в стране — пункта нет.
-        s.citizenships = []; const n = citizenshipState231(); n.since = T - 2000; s.birthCountry = s.country;
-        out.cit = adminItems45().some(q => q.type === 'citizenship');
+        s.citizenships = []; const n = citizenshipState231(), need = naturalizationQuote45().required; s.birthCountry = s.country;
+        n.since = T - need - 2; out.citNew = adminItems45().some(q => q.type === 'citizenship');
+        n.since = T - need - 13; out.cit = adminItems45().some(q => q.type === 'citizenship');
         // Защита очереди 275.90: месяц прошёл — окно не снимается.
         s.pending = [{ type: 'zzNone92' }]; resolvePending(); s.clock.ticks++; await new Promise(r => setTimeout(r, 0));
         out.keep = s.pending.length === 1; s.clock.ticks = T; s.pending = [{ type: 'zzNone92' }]; resolvePending(); await new Promise(r => setTimeout(r, 0)); out.drop = s.pending.length === 0;
@@ -280,7 +301,7 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
       check(!BASE && !r.error && r.t1 && !/^Нога болит/.test(r.t1) && r.q2 === false, '5.P3-2 «Подвернули ногу»: свой текст и не чаще раза в два года', r);
       check(!BASE && !r.error && r.hob[0] && r.hob[1] && r.hob[0] !== r.hob[1], '5.P3-2 «Вечер с увлечением»: показанный текст не повторяется', r);
       check(!BASE && !r.error && r.el === 1, '5.P3-2 «Имя: стало трудно по хозяйству» — не каждый год одному человеку', r);
-      check(!BASE && !r.error && r.cit === false, '5.P3-4 «Гражданство · Можно начать процедуру» — не у того, кто родился в стране', r);
+      check(!BASE && !r.error && r.cit === false && r.citNew === true, '5.P3-4 «Гражданство · Можно начать процедуру» — показывается (и рождённому в стране негражданину), через год после появления уходит', r);
       check(!r.error && r.keep && r.drop, '5.P3-1 защита очереди: окно, которое шлюз вернёт позже (месяц прошёл), не снимается; незнакомое в том же месяце — снимается', r);
     }
     // ---------- 3. Экран ----------
