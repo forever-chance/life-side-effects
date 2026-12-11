@@ -328,7 +328,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         return out;
       });
       if (r.error) { check(false, '6. ' + cc + ': сценарий', r); await ctx.close(); continue; }
-      const want = { es: [.6, .9], us: [0, .15], de: [.3, .55] }[cc];
+      const want = { es: [.3, .5] /* 331.1: Испания с 2022 — 0,3 × «с улицы» 1,25 */, us: [0, .15], de: [.3, .55] }[cc];
       check(r.share >= want[0] && r.share <= want[1], '6. ' + cc + ': доля срочных у мест «с улицы» ' + Math.round(r.share * 100) + '%', r.share);
       note(cc + ': ' + r.outs.map(o => o.o + (o.ended ? '→конец' : '→' + o.type) + (o.search ? ' (поиск)' : '')).join(', '));
       check(r.outs.length && r.outs.every(o => o.o && (o.o === 'end') === o.ended && o.fcEnd === (o.o === 'end')), '6. ' + cc + ': решение работодателя — то, что видел прогноз (contractEnds27530)', r.outs);
