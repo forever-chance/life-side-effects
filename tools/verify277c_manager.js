@@ -71,7 +71,7 @@ async function helpers(pg) {
       // Открытые дела 254 — истекли, паузы событий сняты: следующее событие можно вызвать сразу.
       fresh: () => { for (const b of ownedEnterprises168()) { const st = businessState254(b); for (const c of st.cases) if (['offered', 'proposal', 'saleProposal', 'scheduled'].includes(c.status)) { c.status = 'expired'; c.entity.status = 'expired'; } st.cooldowns = {}; } },
       // Новых событий 254 нет (пауза у всех): месяцы двигают только уже начатые.
-      hush: b => { const st = businessState254(b); for (const e of businessEvents254) st.cooldowns[e.id] = s.clock.ticks + 24; },
+      hush: b => { const st = businessState254(b); for (const e of businessEvents254) st.cooldowns[e.id] = s.clock.ticks + 24; /* 330: и события вида */ for (const e of (typeof biz330Events !== 'undefined' ? biz330Events : [])) st.cooldowns[e.id] = s.clock.ticks + 24; },
       item: q => decisionItems24().some(i => i.ref?.kind === 'business254' && i.ref.id === q?.id),
       buttons: () => [...document.querySelectorAll('#modal .options button')].map(b => ({ label: b.childNodes[0]?.textContent?.trim() || b.textContent.trim(), hint: b.querySelector('small')?.textContent || '' })),
       seed: n => { let x = n >>> 0 || 1; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; },
@@ -271,6 +271,9 @@ async function born(pg, country = 'nl') {
       const b = T.open('trade253', 'BZ002', 'Лавка год', 1, 'manager');
       const keep = businessEvents254.map(e => e.p);
       for (const e of businessEvents254) e.p = managerKinds277c.has(e.kind) ? 0.5 : 0;
+      /* 330: события вида — так же: только те, что решает управляющий */
+      const E330 = typeof biz330Events !== 'undefined' ? biz330Events : [], keep330 = E330.map(e => e.p);
+      for (const e of E330) if (!managerKinds277c.has(e.kind)) e.p = 0;
       const out = { items: 0, stops: 0, windows: [], logs: [], errs: [] };
       const titles = new Set(businessEvents254.map(e => e.title).concat(['Решение по делу']));
       try {
@@ -287,6 +290,7 @@ async function born(pg, country = 'nl') {
         }
       } catch (e) { out.errs.push(String(e.stack || e).slice(0, 300)); }
       businessEvents254.forEach((e, i) => e.p = keep[i]);
+      E330.forEach((e, i) => { e.p = keep330[i]; });
       const st = businessState254(b);
       out.decided = st.cases.filter(c => c.manager277c).length;
       out.player = st.cases.filter(c => !c.manager277c).map(c => c.event + ':' + c.status);

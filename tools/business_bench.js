@@ -11,6 +11,7 @@
 // 286: REP286=auto — репертуар театра меняется сам (как у управляющего, business286.js); без него — владелец его не трогает.
 // 317: NO317=1 — без файлов труппы и программы кинотеатра (было); CIN317=auto — программа кинотеатра сама (как у управляющего).
 // 294.3: NO2943=1 — прежние уровни стран (без fixes2943*.js).
+// 330: NO330=1 — без файлов 330 (было). SEED=n — закреплённые случайные числа страницы (сравнение «до/после» без шума).
 // 329: NO329=1 — без файлов 329 (было); BIZ329=auto — ценник, ассортимент и поводы по прогнозу; CFG329 — поправки чисел.
 // 312: RESP=none — события 266 (конкурент, продажа помещения, уход сотрудника) без ответа: окно убирается, как «Ничего не
 // делать» (последствие по умолчанию уже наступило), и следующие события приходят; RESP=answer — отвечает разумно (реклама,
@@ -31,6 +32,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 async function bench(browser, country) {
   const ctx = await browser.newContext();
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
+  /* 330: SEED=n — Math.random страницы с закреплённым зерном: «до» и «после» на одних и тех же случайных числах */
+  if (process.env.SEED) await require('./det27567.js').install(ctx, { seed: +process.env.SEED });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -38,6 +41,7 @@ async function bench(browser, country) {
     if (process.env.NO312 && /^biz312/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 312: было */
     if (process.env.NO317 && /^troupe317/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 317: было */
     if (process.env.NO2943 && /^fixes2943/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 294.3: прежние уровни стран */
+    if (process.env.NO330 && /^biz330/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 330: было */
     if (process.env.NO329 && /^biz329/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } }); /* 329: было */
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -49,8 +53,10 @@ async function bench(browser, country) {
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(c => { for (const [k, v] of [['startAge', '18'], ['country', c]]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } }, country);
+  if (process.env.SEED) await require('./det27567.js').beforeBirth(pg, { seed: +process.env.SEED });
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
+  if (process.env.SEED) await require('./det27567.js').afterBirth(pg);
   if (!process.env.BASE && !(await pg.evaluate(() => typeof business263 !== 'undefined'))) await pg.addScriptTag({ path: path.join(ROOT, 'business263.js') });
   if (!process.env.BASE && !(await pg.evaluate(() => typeof businessSeason265 !== 'undefined'))) await pg.addScriptTag({ path: path.join(ROOT, 'business265.js') });
   if (!process.env.BASE && !(await pg.evaluate(() => typeof bzKind272 !== 'undefined')) && fs.existsSync(path.join(ROOT, 'business272.js')))
@@ -66,6 +72,8 @@ async function bench(browser, country) {
   if (process.env.CIN317) await pg.evaluate(v => { window.BENCH_CIN317 = v; }, process.env.CIN317);
   // 329: BIZ329=auto — владелец думает: раз в полгода ценник и ассортимент, лучшие по прогнозу, поводы — если окупаются;
   // CFG329='{"cap":{"lodging":1.35}}' — поправки biz329Cfg для калибровки; NO329=1 — без файлов 329 (было).
+  // 330: CFG330='{"reg":{"add":0,"addTheatre":0}}' — поправки biz330Cfg (без прибавки постоянных клиентов — те же числа, что без 330).
+  if (process.env.CFG330) await pg.evaluate(v => { if (typeof biz330Cfg !== 'undefined') for (const [k, o] of Object.entries(JSON.parse(v))) biz330Cfg[k] = typeof o === 'object' && !Array.isArray(o) ? { ...biz330Cfg[k], ...o } : o; }, process.env.CFG330);
   if (process.env.BIZ329) await pg.evaluate(v => { window.BENCH_329 = v; }, process.env.BIZ329);
   if (process.env.CFG329) await pg.evaluate(v => { if (typeof biz329Cfg !== 'undefined') for (const [k, o] of Object.entries(JSON.parse(v))) biz329Cfg[k] = typeof o === 'object' && !Array.isArray(o) ? { ...biz329Cfg[k], ...o } : o; }, process.env.CFG329);
   // 312: CFG312='{"rate":0}' — поправки biz312Cfg для калибровки; K312='{"us":1.2}' — k страны.

@@ -1,6 +1,6 @@
 'use strict';
 
-const offlineCache = 'life-offline-317.73';
+const offlineCache = 'life-offline-317.75';
 // 304: слой хранения отдельно от офлайн-кэша — кладётся при установке воркера, чтобы прежняя версия игры без интернета
 // (офлайн-кэш старше 304) видела жизни в новом хранилище: в её index.html он подставляется первым скриптом.
 const storeCache304 = 'life-store304-boot';
@@ -61,6 +61,8 @@ self.addEventListener('fetch', event => {
  const request = event.request;
  if (request.method !== 'GET' || !request.url.startsWith(root)) return;
  event.respondWith(fetch(request).catch(async error => {
+  // 330: защита (fixes27590-q.js) — новейшая из кэша установки и для сборок, у которых в офлайн-кэше своя, прежняя.
+  if (new URL(request.url).pathname.endsWith('/' + guard27590)) { const g = await (await caches.open(storeCache304)).match(local(guard27590)); if (g) return g; }
   const keys = [offlineCache,...(await caches.keys()).filter(key=>key.startsWith('life-offline-')&&key!==offlineCache).reverse()];
   for (const key of keys) {
    const cache = await caches.open(key);

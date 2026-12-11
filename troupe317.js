@@ -349,7 +349,7 @@ function knownPool317(b,r){
 // Почему сейчас нельзя нанять (пусто — можно): те же проверки, что hireEnterprise155.
 function hireWhy317(b,k=1){
  if(!b||b.status!=='active')return 'Театр закрыт';
- if((typeof enterpriseStaff155==='function'?enterpriseStaff155(b):[]).length>=enterpriseStaffLimit155)return 'В штате уже трое — больше в одном деле не бывает';
+ if((typeof enterpriseStaff155==='function'?enterpriseStaff155(b):[]).length>=(typeof staffLimit330==='function'?staffLimit330(b):enterpriseStaffLimit155))return typeof staffWhy330==='function'?staffWhy330(b):'В штате уже трое — больше в одном деле не бывает'; /* 330: по помещению */
  if(!playerHere317(b))return 'Нанимают на месте: вы не в городе театра';
  if(typeof travelActive52==='function'&&travelActive52())return 'Вы в поездке';
  if(typeof enterpriseBlock152==='function'&&enterpriseBlock152())return 'Сейчас вы не можете заниматься делом';
@@ -398,9 +398,9 @@ function roles317Of(b,id){
 function troupeMenu317(id){
  const b=typeof bzById272==='function'?bzById272(id):null;
  if(!b||!theatre317(b))return b?back317(b):undefined;
- const ms=members317(b),kids=kids317(b),why=hireWhy317(b),full=ms.length>=enterpriseStaffLimit155;
+ const ms=members317(b),kids=kids317(b),why=hireWhy317(b),full=ms.length>=(typeof staffLimit330==='function'?staffLimit330(b):enterpriseStaffLimit155); /* 330 */
  const plan=typeof bzPlan272==='function'?bzPlan272(b):null;
- const sub=b.title+': в штате '+ms.length+' из '+enterpriseStaffLimit155+(plan?' · смены закрыты на '+bzPct272(plan.covMain)+'%':'')+'.';
+ const sub=b.title+': в штате '+ms.length+' из '+(typeof staffLimit330==='function'?staffLimit330(b):enterpriseStaffLimit155)+(plan?' · смены закрыты на '+bzPct272(plan.covMain)+'%':'')+'.';
  const opts=[
   {label:'Набрать в труппу',hint:full?'':'кто нужен и где искать',disabled:full,why:full?hireWhy317(b):'',fn:()=>hireMenu317(id)},
   ...ms.map(m=>({label:m.p.name+' · '+word317(m.r,m.p.gender),hint:memberLine317(b,m),fn:()=>personDetail(m.p.id)})),
@@ -621,7 +621,7 @@ function troupeAfter317(b,h,tick){
    const m=riseOf317(b,x,r);
    x.fame317=tick;
    if(m&&st.m[m.p.id]){const e=st.m[m.p.id];e.f=Math.min(2,(e.f|0)+1);if(e.via==='old')e.via='rise';}
-   if(r.tone==='rave'&&ms.length<enterpriseStaffLimit155&&!st.walk&&h317(b.id+'|'+x.id+'|walk')<.5){
+   if(r.tone==='rave'&&ms.length<(typeof staffLimit330==='function'?staffLimit330(b):enterpriseStaffLimit155)/* 330 */&&!st.walk&&h317(b.id+'|'+x.id+'|walk')<.5){
     const key=b.id+'|walk|'+tick,f=fameRoll317(troupe317Cfg.odds.walk,h317(key+'|fame'));
     st.walk={p:newPerson317(b,'actor',f,key),f,tick,until:tick+troupe317Cfg.walk.months};
     const w=st.walk.p,d=typeof bzDate272==='function'?bzDate272(st.walk.until):null;
@@ -637,7 +637,7 @@ function troupeAfter317(b,h,tick){
  if(st.cand&&st.cand.tick<tick)delete st.cand;
  // Управляющий набирает замену ушедшему — по объявлению, роль, которой не хватает.
  const now=enterpriseStaff155(b);
- if(mgr317(b)&&now.length<(st.n0||0)&&now.length<enterpriseStaffLimit155){
+ if(mgr317(b)&&now.length<(st.n0||0)&&now.length<(typeof staffLimit330==='function'?staffLimit330(b):enterpriseStaffLimit155)/* 330 */){
   const r=troupe317Order.find(x=>!ms.some(m=>m.r===x))||'actor',k=payK317(r,0);
   const month=monthCosts317(b);
   if(month!=null&&b.cash>=Math.round(wage317(b)*(now.length+k)*2)){

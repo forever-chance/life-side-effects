@@ -38,3 +38,40 @@
   }
  };
 })();
+// 330: событие дела, которого сборка не знает (откат после 330: дело с id события 330 в b.cases254). Прежний код читает
+// businessIndex254[q.event].title (пункты «Ожидают ответа», отрисовка, «Дела предприятия») и падал. Незнакомый id —
+// общая запись «Событие дела» без вариантов; дело с таким id, которое ждёт ответа или в работе, в начале месяца тихо
+// закрывается (без денег и последствий).
+(function () {
+ 'use strict';
+ if (typeof window === 'undefined' || window.__q330 || typeof businessIndex254 === 'undefined' || !businessIndex254) return;
+ window.__q330 = 1;
+ var own = Object.prototype.hasOwnProperty;
+ function stub(id) { return { id: id, title: 'Событие дела', text: '', kind: 'unknown330', businesses: [], p: 0, cooldown: 0, choices: [], stub330: true }; }
+ function known(id) { return own.call(businessIndex254, id); }
+ try {
+  var proto = Object.getPrototypeOf(businessIndex254);
+  if (typeof Proxy === 'function') Object.setPrototypeOf(businessIndex254, new Proxy(proto || Object.prototype, {
+   get: function (target, key, recv) { if (typeof key === 'string' && /^E\d{4,}$/.test(key)) return stub(key); return Reflect.get(target, key, recv); }
+  }));
+ } catch (e) {}
+ function sweep() {
+  try {
+   if (typeof s === 'undefined' || !s || typeof ownedEnterprises168 !== 'function') return;
+   var list = ownedEnterprises168();
+   for (var i = 0; i < list.length; i++) {
+    var cs = list[i] && list[i].cases254 && list[i].cases254.cases;
+    if (!cs) continue;
+    for (var j = 0; j < cs.length; j++) {
+     var q = cs[j];
+     if (!q || known(q.event) || ['offered', 'proposal', 'saleProposal', 'scheduled'].indexOf(q.status) < 0) continue;
+     q.status = 'cancelled'; if (q.entity) q.entity.status = 'cancelled'; q.result = 'Дело закрыто без последствий.';
+    }
+   }
+  } catch (e) {}
+ }
+ if (typeof businessMonth254 === 'function') {
+  var bm = businessMonth254;
+  businessMonth254 = function () { sweep(); return bm.apply(this, arguments); };
+ }
+})();

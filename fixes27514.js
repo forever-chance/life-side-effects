@@ -294,7 +294,7 @@ function forecast27514(n=6){
   let tax=0;
   if((m0+k)%12===bm){
    const t=typeof tax266==='function'?tax266():null;
-   if(t){tax=Math.max(0,Math.round((t.business+t.creative+t.rent+rentTax)*taxRate266()+t.arrears*1.1));if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
+   if(t){tax=Math.max(0,Math.round(Math.max(0,t.business+t.creative+t.rent+rentTax-(t.free330||0))*taxRate266()+t.arrears*1.1));/* 330: без налога — t.free330 */if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
    let rolls=0;for(let j=1;j<=k;j++)if((m0+j)%12===bm)rolls++;
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
    {const end=typeof workEndAge283==='function'?workEndAge283():67;/* 283 */if(s.job&&s.age<end&&s.age+rolls===end)notes.push('пенсия');}
