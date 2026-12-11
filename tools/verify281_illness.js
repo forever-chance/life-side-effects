@@ -332,7 +332,7 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
       check(r.preg.dead === false && r.preg.age === 41 && r.preg.die === 12 && r.preg.after === true && r.preg.cause === r.preg.end, '12: рак внешней части при беременности — смерть на следующий день рождения', r.preg);
       check(r.gate.seen && r.gate.seen.hours === 4 && r.gate.st === 'dx', '13: выбор лечения — через «Неделя не сходится» (+4 ч)', r.gate);
       check(r.ceil[0] === r.ceil[1], '15: потолок здоровья до итога курса не выдаёт исход', r.ceil);
-      check(r.fork && /50%/.test(r.fork.what) && /40%/.test(r.fork.what) && /отступила/.test(r.fork.pick) && r.fork.alt.length === 2 && r.fork2 && /40|50/.test(r.fork2) && r.forkRec && r.forkRec.n != null, '14: развилка ill281 в финале — «что было бы» по шансу другого варианта', { f: r.fork, f2: r.fork2, rec: r.forkRec });
+      check(r.fork && /50%/.test(r.fork.what) && /40%/.test(r.fork.what) && /отступила/.test(r.fork.pick) && (r.fork.alt.length === 2 || r.fork.alt.length === 1 && /^Могли выбрать: .+; .+\.$/.test(r.fork.alt[0])) /* 275.92: отвергнутое одной строкой */ && r.fork2 && /40|50/.test(r.fork2) && r.forkRec && r.forkRec.n != null, '14: развилка ill281 в финале — «что было бы» по шансу другого варианта', { f: r.fork, f2: r.fork2, rec: r.forkRec });
     } else check(false, 'файлы 281 подключены (4)');
     check(!errors.length, 'страница без ошибок (4)', errors);
     await ctx.close();

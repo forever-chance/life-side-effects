@@ -194,7 +194,7 @@ async function life(pg, country) {
     const lv2 = level329(b), pr2 = pricing329(b, level329(b));
     return { card, dev, devText, price, priceText, hub, hubText, as, promo, lv1, key1, lv2, pr2 };
   });
-  check('карточка дела: «Ассортимент, цены и акции»', !P.none && P.card.some(x => /^Ассортимент, цены и акции/.test(x)), P.card);
+  check('карточка дела: «Ассортимент и акции»', !P.none && P.card.some(x => /^Ассортимент и акции/.test(x)), P.card);
   check('«Цены, реклама и оборудование»: «Ценники» с ценой в деньгах, без «Ниже рынка / Выше рынка»', !P.none && P.dev.some(x => /^Ценники .*\d/.test(x)) && !P.dev.some(x => /Ниже рынка|Выше рынка|Средние цены/.test(x)) && /Ценник: букет — /.test(P.devText), [P.dev, P.devText?.slice(0, 200)]);
   check('ценники: 8 уровней «Ценник · сумма», у других — прогноз «к прибыли»', !P.none && P.price.filter(x => /^Ценник · .*\d/.test(x)).length === 8 && P.price.some(x => /к прибыли|почти та же/.test(x)), P.price);
   check('хаб: ассортимент, ценники, акция; строки без undefined/NaN', !P.none && ['Что закупать', 'Ценники', 'Акция'].every(l => P.hub.some(x => x.startsWith(l))) && !/undefined|NaN/.test(P.hubText + P.hub.join('|') + P.as.join('|') + P.promo.join('|') + P.priceText), [P.hub, P.hubText?.slice(0, 300)]);
@@ -258,9 +258,9 @@ async function life(pg, country) {
     return { opts, cls, btn, txt, m0, m1, card, u: u1 / u0, c: m.c };
   });
   check('кухня: своя кухня страны первой, есть популярные и редкие', !K.none && K.cls[0] === 'home' && K.cls.includes('pop') && K.opts.length >= 4, K);
-  check('окно кухни: меню с ценами, подача, «Сами у плиты», «Оставить эту кухню»', !K.none && /Покупателей/.test(K.txt) && K.btn.some(x => /Экспериментальная подача/.test(x)) && K.btn.some(x => /Сами у плиты/.test(x)) && K.btn.some(x => /^Оставить эту кухню/.test(x)) && !/undefined|NaN/.test(K.txt), [K.btn, K.txt?.slice(0, 300)]);
+  check('окно кухни: меню с ценами, подача, «Встать к плите», «Оставить эту кухню»', !K.none && /Покупателей/.test(K.txt) && K.btn.some(x => /Экспериментальная подача/.test(x)) && K.btn.some(x => /Встать к плите/.test(x)) && K.btn.some(x => /^Оставить эту кухню/.test(x)) && !/undefined|NaN/.test(K.txt), [K.btn, K.txt?.slice(0, 300)]);
   check('кухня: без выбора — как раньше; редкая экспериментальная — чек выше', !K.none && K.m0.d === 1 && K.m0.p === 1 && K.m1.p > 1.1, K);
-  check('кафе: кнопка «Кухня, меню и цены»', !K.none && K.card.some(x => /^Кухня, меню и цены/.test(x)), K.card);
+  check('кафе: кнопка «Кухня, меню и акции»', !K.none && K.card.some(x => /^Кухня, меню и акции/.test(x)), K.card);
   check('гостиница: выработка ×1,2, мощность ×1,35', !K.none && Math.abs(K.u - 1.2) < 1e-6 && Math.abs(K.c - 1.35) < 1e-6, K);
 
   // ---------- 6. шанс событий 254 ----------

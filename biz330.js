@@ -432,7 +432,7 @@ if(B330.sellMenu)bzSellMenu272=function(b,...a){
  show=function(title,text,...r){
   show=sb;
   if(title==='Продать дело'){
-   text='Покупатель готов забрать «'+b.title+'» как есть'+(b.cash<0?', вместе с долгами,':'')+' и заплатить '+money330(b,q.price)+'.'+
+   text='Покупатель готов забрать дело «'+b.title /* 275.92 */+'» как есть'+(b.cash<0?', вместе с долгами,':'')+' и заплатить '+money330(b,q.price)+'.'+
     (q.prem?fill330(biz330T.saleWithPrem,{X:money330(b,q.prem)}):'')+'\n'+closeLines330(b,true).join(' ');
    return sb.call(this,title,text,...r);
   }

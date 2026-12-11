@@ -4,7 +4,7 @@
 //   STORE=off — прежнее хранилище (localStorage, режим 'ls'); INF=off — без индекса цен.
 //   FIXTURE=путь — снимок localStorage прежней сборки (JSON {ключ: значение}): жизни открываются, копия всех жизней с
 //   оглавлением, повторный импорт этой копии ничего не дублирует.
-//   OLD_REF=коммит — прежняя сборка для отката (по умолчанию origin/main; без git — раздел пропускается).
+//   OLD_REF=коммит — прежняя сборка для отката (по умолчанию 96e8c45 — 325, до 326; без git — раздел пропускается).
 // Игра раздаётся с диска, сервер не нужен.
 //  0. Порядок файлов, офлайн-список, кэш, префикс ранних копий в STORE304, без lookbehind.
 //  1. Ранние копии: по одной на игровой год, прореживание (5 последних лет и старше — по одной на пятилетку), в базе
@@ -28,7 +28,7 @@ const BASE = process.env.BASE === '1';
 const LS = process.env.STORE === 'off';
 const STRIP = html => html.replace(/<script src="fixes27574(-data)?\.js[^"]*"><\/script>/g, '');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify27574-'));
-const OLD_REF = process.env.OLD_REF || 'origin/main';
+const OLD_REF = process.env.OLD_REF || '96e8c45'; /* 275.92: закреплённая прежняя сборка (325, до 326) — origin/main сравнивал сборку саму с собой */
 const OLD_BOOT = (() => { try { return require('child_process').execSync(`git -C "${ROOT}" show ${OLD_REF}:storage304-boot.js`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } })();
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 400) : '')); };

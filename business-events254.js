@@ -233,7 +233,7 @@ autonomousMonth=function(){const result=businessBase254.month();businessMonth254
 enterpriseEvent153=function(b){return businessById253[b.specialty]?null:businessBase254.event(b);};
 decisionRecord24=function(ref){return ref?.kind==='business254'?businessCase254(ref.id)?.q:businessBase254.record(ref);};
 decisionActive24=function(ref){if(ref?.kind!=='business254')return businessBase254.active(ref);const found=businessCase254(ref.id);return !!found&&(businessActive254(found.b,found.q)||found.q.status==='saleProposal'&&businessValid254(found.b,found.q)&&s.clock.ticks<found.q.expires);};
-decisionItems24=function(){return [...businessBase254.items(),...ownedEnterprises168().flatMap(b=>(b.cases254?.cases||[]).filter(q=>decisionActive24({kind:'business254',id:q.id})).map(q=>({ref:{kind:'business254',id:q.id},q,title:businessIndex254[q.event].title,note:b.title,expires:q.expires})))];};
+decisionItems24=function(){return [...businessBase254.items(),...ownedEnterprises168().flatMap(b=>(b.cases254?.cases||[]).filter(q=>decisionActive24({kind:'business254',id:q.id})).map(q=>({ref:{kind:'business254',id:q.id},q,title:(businessIndex254[q.event]||{}).title||'Событие дела' /* 275.92: в режиме ls отрисовка до данных 330 */,note:b.title,expires:q.expires})))];};
 openDecision24=function(kind,id){return kind==='business254'?businessOpen254(id):businessBase254.open(kind,id);};
 
 closeEnterprise152=function(id){

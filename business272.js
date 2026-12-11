@@ -817,7 +817,7 @@ function bzCutMenu272(b){
 }
 function bzSellMenu272(b){
  const price=bzSalePrice272(b),net=Math.max(0,b.cash+price),share=b.partner158?.share??0;
- show('Продать дело','Покупатель готов забрать «'+b.title+'» как есть'+(b.cash<0?', вместе с долгами,':'')+' и заплатить '+bzMoney272(b,price)+
+ show('Продать дело','Покупатель готов забрать дело «'+b.title /* 275.92 */+'» как есть'+(b.cash<0?', вместе с долгами,':'')+' и заплатить '+bzMoney272(b,price)+
   '. Вам после расчёта — '+bzMoney272(b,net*(1-share))+(share?' (с учётом доли совладельца)':'')+'. Сотрудники переходят к новому владельцу.',[
   {label:'Продать',fn:()=>{if(!bzSell272(b.id))toast('Продать сейчас не получилось.');}},
   {label:'Назад',fn:()=>bzWarnMenu272(b)}]);

@@ -185,10 +185,11 @@ async function real(browser) {
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   if (process.env.DOCS === '1') {
     const vm = require('vm'), ctx = {}; vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'books326-data.js'), 'utf8') + ';this.T=books326T;this.C=books326Cfg;', ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'books326-data.js'), 'utf8') + ';this.T=books326T;this.C=books326Cfg;this.S=typeof books326Studios!==\'undefined\'?books326Studios:[];', ctx);
     const lines = ['# 326 «Книги» — тексты для владелицы', '', 'Собрано из books326-data.js (`DOCS=1 node tools/verify326_books.js`). {T} — название книги, {S} — студия, {M} — сумма, {L} — язык, {C} — «в Польше», {D} — дата.', ''];
     const walk = (o, key) => { if (typeof o === 'string') lines.push('- `' + key + '` — ' + o); else if (Array.isArray(o)) { if (o.every(x => typeof x === 'string') && o.length === 2) lines.push('- `' + key + '` — **' + o[0] + '** · ' + o[1]); else o.forEach((x, i) => walk(x, key + '.' + i)); } else for (const [k, v] of Object.entries(o)) walk(v, key ? key + '.' + k : k); };
     walk(ctx.T, '');
+    if (ctx.S && ctx.S.length) lines.push('', '## Студии (275.92: их видят игроки)', '', ...ctx.S.map(x => '- ' + x));
     fs.writeFileSync(path.join(ROOT, 'docs/plans/books/texts-326.md'), lines.join('\n') + '\n');
     console.log('docs/plans/books/texts-326.md — ' + lines.length + ' строк');
     if (process.argv.includes('--docs-only')) process.exit(0);
@@ -374,7 +375,7 @@ async function real(browser) {
     clubState19().memberships.push(m);
     clubProgramMonth245(m); // первый месяц: книга выбрана, чтение
     clubStanceMenu326('club326'); out.win = T.modal();
-    const lead = [...document.querySelectorAll('#modal button')].find(b => /вести разговор/.test(b.textContent)); lead?.click(); T.close();
+    const lead = [...document.querySelectorAll('#modal button')].find(b => /вести разговор/i.test(b.textContent)); lead?.click(); T.close();
     out.stance = m.club326;
     const mood0 = s.mood, n0 = T.logs(/^Вели обсуждение/).length;
     s.clock.ticks++; clubProgramMonth245(m);

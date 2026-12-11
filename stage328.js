@@ -764,7 +764,7 @@ if(B328.playMenu286)playMenu286=function(id,pid,...r){
      safe328(()=>{
       cd.main=[...(cd.main||[]),/^Поставить (самому|самой) · /];
       cd.settings=[...(cd.settings||[]),/^Экспериментальная постановка · /];
-      if(on)cd.rows=[...(cd.rows||[]),{label:T328.expRow,value:T328.expYes}];
+      if(on)cd.rows=[...(cd.rows||[]),{label:T328.expKind||T328.expRow,value:T328.expYes}]; /* 275.92: «Постановка» — уже строка цены */
      });
      return cd;
     };

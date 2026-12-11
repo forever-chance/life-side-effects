@@ -13,9 +13,15 @@
  var base = resolvePending, depth = 0;
  function modalOpen() { try { var d = document.getElementById('modal'); return !!(d && d.open); } catch (e) { return true; } }
  function later(f) { if (typeof queueMicrotask === 'function') queueMicrotask(f); else Promise.resolve().then(f); }
- function drop(q) {
+ function held(q) {
+  try { var g = s.director277 && s.director277.g, h = g && g.held; if (!h || !h.length) return false; for (var i = 0; i < h.length; i++) if (h[i] === q || h[i] && h[i].q === q) return true; } catch (e) {}
+  return false;
+ }
+ function drop(q, t0) {
   try {
    if (typeof s === 'undefined' || !s || s.dead || !Array.isArray(s.pending) || s.pending[0] !== q || modalOpen()) return;
+   // 275.92: за это время прошёл месяц (синхронный прогон: стенд, тест) или окно побывало у шлюза — его вернули, а не забыли.
+   if (s.clock && t0 != null && s.clock.ticks !== t0 || held(q)) return;
    console.warn('275.90: окно очереди «' + String(q && q.type) + '» не открылось — снято');
    try { if (navigator.webdriver) (window.__drop27590 = window.__drop27590 || []).push(String(q && q.type)); } catch (e) {}
    s.pending.shift();
@@ -27,14 +33,14 @@
   } catch (e) { console.error(e); }
  }
  resolvePending = function () {
-  var q = null, open0 = true;
-  try { q = typeof s !== 'undefined' && s && Array.isArray(s.pending) ? s.pending[0] || null : null; open0 = modalOpen(); } catch (e) { q = null; }
+  var q = null, open0 = true, t0 = null;
+  try { q = typeof s !== 'undefined' && s && Array.isArray(s.pending) ? s.pending[0] || null : null; open0 = modalOpen(); t0 = s && s.clock ? s.clock.ticks : null; } catch (e) { q = null; }
   depth++;
   try { return base.apply(this, arguments); }
   finally {
    depth--;
    // Только внешний вызов: вложенные (окно сняло устаревшее и позвало следующее) проверяет он же.
-   if (!depth && q && !open0) later(function () { drop(q); });
+   if (!depth && q && !open0) later(function () { drop(q, t0); });
   }
  };
 })();

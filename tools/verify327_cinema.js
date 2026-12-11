@@ -22,6 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1', INF = process.env.INF === 'off';
 const TAGS = /<script src="cinema327(-data)?\.js[^"]*"><\/script>/g;
+const det = require('./det27567.js');
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 600) }));
@@ -29,6 +30,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 async function open(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
+  await det.install(ctx); /* 275.92: зерно жизни — не от часов */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);
@@ -47,7 +49,9 @@ async function life(pg, country, gender) {
     const e = document.getElementById('country'); e.value = c; e.dispatchEvent(new Event('change', { bubbles: true }));
     const gs = document.getElementById('gender'); if (gs) { gs.value = g; gs.dispatchEvent(new Event('change', { bubbles: true })); }
   }, [country, gender]);
+  await det.beforeBirth(pg);
   await pg.click('text=Родиться'); await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
+  await det.afterBirth(pg);
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} if ($('#modal').open) closeModal(); s.pending = []; });
 }
 async function helpers(pg) {
@@ -69,7 +73,10 @@ async function helpers(pg) {
       logs(re) { return s.log.filter(e => re.test(e.title)); },
       rnd(fn) { const r0 = Math.random; let n = 0; Math.random = () => { n++; return r0(); }; let out; try { out = fn(); } finally { Math.random = r0; } return { n, out }; },
       // Приглашение в этом месяце наверняка: шанс на время вызова — 1.
-      invite() { const J = cinema327Cfg.invite, keep = [J.job, J.actor, J.repBase]; J.job = J.actor = J.repBase = 1; try { st327().next = 0; inviteMonth327(); } finally { [J.job, J.actor, J.repBase] = keep; } return creative47().applications.find(a => a.offer?.v327 && a.status === 'offered'); },
+      invite() { const J = cinema327Cfg.invite, keep = [J.job, J.actor, J.repBase]; J.job = J.actor = J.repBase = 1;
+        /* 275.92: кризис отрасли и агент 328 режут шанс — на время вызова без них (иначе тест мигал) */
+        const C8 = typeof stage328Cfg === 'object' ? stage328Cfg.crisis : null, r8 = C8 ? C8.rate : null, ag = s.stage328?.ag; if (C8) C8.rate = 0; if (s.stage328) delete s.stage328.ag;
+        try { st327().next = 0; inviteMonth327(); } finally { [J.job, J.actor, J.repBase] = keep; if (C8) C8.rate = r8; if (ag && s.stage328) s.stage328.ag = ag; } return creative47().applications.find(a => a.offer?.v327 && a.status === 'offered'); },
       script(q = 75, id = 'w327s') { const w = { id: id16(id), title: 'Окно на север', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'sample', country: s.country, specialty184: 'screenplay', story189: { id: null, title: 'Окно на север', synopsis: 'Двое встречаются в пустом городе.', genre: 'Драма', format: 'full' }, kind327: 'script' }; creative47().works.push(w); return w; },
       film(q = 80) { const w = { id: id16('w327f'), title: 'Тихий берег · Режиссура', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 3, v327: { lv: 3, role: 'direction' } }; creative47().works.push(w); return w; },
       snap() { const c = s.clock.choiceActive; s.clock.choiceActive = false; try { return JSON.stringify(s); } finally { s.clock.choiceActive = c; } }
