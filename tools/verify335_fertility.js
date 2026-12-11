@@ -13,6 +13,9 @@
 // 6. Старое сохранение: союз до 335 (targetChildren142, nextChild) — с первого месяца по новым правилам; уже родившиеся
 //    не переписываются. Продолжение 274 — s.fert335 заново.
 // 7. Отрисовка ничего не пишет; деньги героини (строки «Финансов») рождение у родни не трогает; ошибок страницы нет.
+// 8. После проверки (335.1): союз 335 — не брак (свадьбы родни 270 есть); родители героини и их пары — без пересчёта;
+//    роды пары 335 — под calm335; круг родни (шаги от героя ≤ 3, большая родня — только дети); решённое «нет» не
+//    переписывается; ожидание ребёнка выбранного человека при продолжении 274 — ожидание героя.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -203,6 +206,82 @@ async function page(browser, { country = 'de', gender = 'f', age = '18', seed = 
     });
     check(r7 && r7.same, '7. отрисовка ничего не пишет', r7);
     check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+    await ctx.close();
+  }
+
+  // ---------- 8. После проверки (335.1) ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f', seed: 91 });
+    const r = await pg.evaluate(() => {
+      if (typeof fert335Month !== 'function') return null;
+      const out = {}; s.cash = 1e6;
+      // 8а. Свадьбы родни: союз 335 — не брак, 270 планирует свадьбы.
+      const sis = [];
+      for (let i = 0; i < 30; i++) {
+        const p = __kin(i % 2 ? 'Сестра' : 'Брат', 24 + (i % 4), i % 2 ? 'f' : 'm'); p.orientation = 'hetero'; p.bond = 60;
+        const P = person('Партнёр близкого', p.age, p.gender === 'f' ? 'm' : 'f', s.country); P.orientation = 'hetero'; P.background55 = true; s.people.push(P); enrichPerson(P);
+        const a = adultState55(p); a.partner = P.id; a.pairedAt = s.clock.ticks; a.plan = null; adultState55(P).partner = p.id; p.unavailable18 = true;
+        sis.push([p, P]);
+      }
+      let unionNotMarried = 0;
+      for (let m = 0; m < 30; m++) {
+        __month();
+        for (const [p] of sis) { const u = s.family27.unions.find(u => u.f335u && u.status === 'together' && [u.a, u.b].includes(p.id)); if (u && !u.married270 && !p.npcMarried54) unionNotMarried++; }
+      }
+      const W = typeof socialFix270 === 'function' ? socialFix270().weddings : [];
+      out.unions = sis.filter(([p]) => s.family27.unions.some(u => u.f335u && [u.a, u.b].includes(p.id))).length;
+      out.weddings = sis.filter(([p, P]) => W.some(w => [w.host, w.partner].some(id => id === p.id || id === P.id))).length;
+      out.unionNotMarried = unionNotMarried;
+      // 8б. Родители героини: желание не пересчитывается (дети у них — план младших 274).
+      const par = s.people.filter(q => ['Мать', 'Отец'].includes(q.role) && q.alive);
+      for (const q of par) { q.childrenWish = 'no'; if (q.bio27) q.bio27.childrenWish = .22; delete q.f335w; }
+      const parSnap = JSON.stringify(par.map(q => [q.childrenWish, q.bio27?.childrenWish, q.prefs2772?.kids]));
+      s.fert335.last = -1; fert335Month(); __month();
+      out.parents = par.length; out.parentsKept = parSnap === JSON.stringify(par.map(q => [q.childrenWish, q.bio27?.childrenWish, q.prefs2772?.kids]));
+      // 8в. Роды пары 335 (прежний birthKin27 со всеми обёртками) случайных чисел игры не тратят.
+      const w2 = __kin('Сестра', 27, 'f'); const m2 = person('Партнёр близкого', 28, 'm', s.country); s.people.push(m2); enrichPerson(m2);
+      m2.bio27 = { parents: [], children: [], history: [], education: [], born: s.clock.ticks - 28 * 12, childrenWish: .8 }; w2.f335w = m2.f335w = 1;
+      adultState55(w2).partner = m2.id; adultState55(m2).partner = w2.id;
+      const u2 = { id: 'u-birth335', a: w2.id, b: m2.id, status: 'together', since: s.clock.ticks - 24, generation58: true, f335: { v: 1, t: 3, next: 1e9, tries: 0, since: 0 } };
+      s.family27.unions.push(u2); u2.due = s.clock.ticks + 1;
+      s.clock.ticks++; s.family27.last = s.clock.ticks - 1;
+      let calls = 0; const R = Math.random; Math.random = function () { calls++; return R(); };
+      const n0 = s.people.length; try { familyMonth27(); } catch (e) { out.birthErr = String(e); }
+      Math.random = R; s.clock.ticks--;
+      out.born = s.people.length - n0; out.birthCalls = calls;
+      // 8г. Круг родни: шаги от героини; дети племянников — вне круга; большая родня — только ваши дети.
+      const neph = __kin('Племянник', 20, 'm'); neph.bio27.parents = [w2.id]; w2.bio27.children.push(neph.id);
+      const gn = __kin('Потомок', 1, 'f'); gn.bio27.parents = [neph.id]; neph.bio27.children.push(gn.id);
+      const ring = fert335Ring();
+      out.steps = [ring.steps.get(w2.id), ring.steps.get(neph.id), ring.steps.get(gn.id)];
+      out.near = [fert335Near(w2, ring, true), fert335Near(neph, ring, true), fert335Near(gn, ring, true)];
+      const big = { ...ring, n: fert335Cfg.cap + 1 };
+      out.cap = [fert335Near(w2, big, true), fert335Near(w2, big, false)];
+      // 8д. Решённое игрой «нет» не переписывается на «да».
+      const w3 = __kin('Сестра', 29, 'f'), m3 = person('Партнёр близкого', 30, 'm', s.country); s.people.push(m3); enrichPerson(m3);
+      m3.bio27 = { parents: [], children: [], history: [], education: [], born: s.clock.ticks - 30 * 12, childrenWish: .8 };
+      w3.childrenWish = 'no'; w3.prefs2772 = { ...prefs2772(w3), kids: 0, kidsSince: s.clock.ticks - 3 }; w3.f335w = m3.f335w = 1; m3.childrenWish = 'yes';
+      const u3 = { id: 'u-dec335', a: w3.id, b: m3.id, status: 'together', since: s.clock.ticks - 6, generation58: true };
+      s.family27.unions.push(u3);
+      const f3 = fert335Plan(u3, fert335Managed(u3), s.clock.ticks);
+      out.decided = [f3.t, w3.childrenWish, prefs2772(w3).kids];
+      // 8е. Продолжение 274: ожидание ребёнка выбранного человека становится ожиданием героя.
+      u3.f335.t = 2; u3.due = s.clock.ticks + 5;
+      const F = { people: [JSON.parse(JSON.stringify(m3))], log: [{ title: 'История семьи продолжается', text: 'Начало.' }] };
+      fert335Carry(F, s, w3);
+      out.carry = F.familyLife && F.familyLife.birth ? [F.familyLife.birth.parentId === m3.id, F.familyLife.birth.due - s.clock.ticks, /ждёте ребёнка/.test(F.log[0].text)] : null;
+      return out;
+    });
+    if (r) {
+      check(r.unions > 5 && r.unionNotMarried > 0 && r.weddings >= 5, '8. союз 335 — не брак: свадьбы родни планируются (270)', r);
+      check(r.parents > 0 && r.parentsKept, '8. желание родителей героини не пересчитывается (их дети — план 274)', r);
+      check(r.born >= 1 && r.birthCalls === 0 && !r.birthErr, '8. роды пары 335 не тратят случайных чисел игры (calm335)', r);
+      check(r.steps.join() === '2,3,4' && r.near.join() === 'true,true,false', '8. круг: сестра 2, племянник 3, его ребёнок 4 — вне круга', r);
+      check(r.cap.join() === 'false,true', '8. живой родни больше cap — пары и дети только у ваших детей', r.cap);
+      check(r.decided[1] === 'no' && r.decided[2] === 0, '8. решённое игрой «нет» не переписывается на «да»', r.decided);
+      check(r.carry && r.carry[0] && r.carry[1] === 5 && r.carry[2], '8. продолжение 274: ожидание ребёнка переходит к герою, строка в «История семьи продолжается»', r.carry);
+    } else check(false, '8. после проверки — нет функций 335');
+    check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
     await ctx.close();
   }
 

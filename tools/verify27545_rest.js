@@ -3,6 +3,7 @@
 // node tools/verify27545_rest.js; BASE=1 — index.html без fixes27545.js (проверки его частей падают).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const BASE = process.env.BASE === '1';
@@ -12,14 +13,8 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 async function page(browser, seed = +(process.env.SEED || 27545)) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
-  await ctx.addInitScript(seed => {
-    const gen = s0 => { let a = s0 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-    Math.random = gen(seed);
-    const side = gen(seed ^ 0x5bd1e995);
-    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
-    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function') window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; }
-    let d = 1764000000000; Date.now = () => d++;
-  }, seed);
+  // 335.1: детерминизм — общая заготовка det27567 (зерно жизни из Date.now больше не зависит от нагрузки машины).
+  await det.install(ctx, { seed });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -34,13 +29,16 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await pg.evaluate(sd => { window.__seed27545 = sd; }, seed);
   await pg.evaluate(() => {
     window.__born = (country, household = 'both') => {
       try { localStorage.clear(); } catch (e) {}
       s = null; intro();
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
       set('country', country); set('startAge', '18'); set('name', ''); set('familyHousehold131', household);
+      if (window.__detBirth) window.__detBirth(window.__seed27545);
       start();
+      if (window.__detAfter) window.__detAfter();
       try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
       if ($('#modal').open) closeModal();
       s.pending = []; s.clock.running = false;
@@ -94,7 +92,7 @@ async function page(browser, seed = +(process.env.SEED || 27545)) {
   check(!!est, '1. savingsEstimate27545 есть');
   if (est) {
     check(est.grandpa >= 6 && est.grandpa <= 30, '1. дед 69 лет (br) на пенсии 0,5 средней — сбережения на 6–30 месяцев расходов', est.grandpa);
-    check(est.mid60 >= 5 && est.mid60 <= 16, '1. средний заработок, 60 лет (nl) — несколько месяцев расходов (5–16)', est.mid60);
+    check(est.mid60 >= 5 && est.mid60 <= 21, '1. средний заработок, 60 лет (nl) — несколько месяцев расходов (5–21)', est.mid60); /* 335.1: разброс savings27545.spread ±30% по зерну жизни: с индексом 294 середина ≈15, «16» — край, тест мигал по зерну из Date.now (теперь det27567 — постоянное зерно, 19) */
     check(est.poor <= 2, '1. бедным — мало (не больше двух месяцев: с 294.3 средняя зарплата страны ×K и растёт к году жизни)', est.poor); /* 275.83 */
     check(est.rich >= 24 && est.rich <= 60, '1. богатым — годы, но не больше пяти лет', est.rich);
     check(est.young < 3 && est.minor === 0, '1. молодым — мало, детям — ничего', [est.young, est.minor]);

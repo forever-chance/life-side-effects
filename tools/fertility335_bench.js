@@ -152,18 +152,18 @@ function summary(out) {
   const by = {};
   for (const r of out) (by[r.cc] ??= []).push(r);
   console.log('Люди, родившиеся в игре и дожившие до 45 (все, у кого есть bio27), и дети героини отдельно:');
-  console.log('страна | n | бездетных к 45 | детей к 45 | возраст 1-го | пара к 45 || дети героини: n | бездетных | детей | 1-й || в 70: детей | внуков | правнуков | кандидатов <50 (список 274 <50)');
+  console.log('страна | n | бездетных к 45 | детей к 45 | возраст 1-го (женщины / мужчины) | пара к 45 || дети героини: n | бездетных | детей | 1-й || в 70: детей | внуков | правнуков | кандидатов <50 (список 274 <50)');
   const tot = { all: [], hero: [], k70: [], g70: [], c70: [], l70: [] };
   for (const cc of Object.keys(by)) {
     const rs = by[cc], all = [], hero = [];
     for (const r of rs) for (const p of r.people || []) { if (p.age < 45) continue; if (p.inGame || true) all.push(p); if (p.kind === 'hero') hero.push(p); }
-    const a = stats(all.filter(p => p.inGame)), h = stats(hero);
+    const a = stats(all.filter(p => p.inGame)), h = stats(hero), aF = stats(all.filter(p => p.inGame && p.g === 'f')), aM = stats(all.filter(p => p.inGame && p.g === 'm'));
     const z = rs.map(r => r.at70).filter(Boolean), av = f => z.length ? z.reduce((n, x) => n + f(x), 0) / z.length : null;
     tot.all.push(...all.filter(p => p.inGame)); tot.hero.push(...hero); for (const x of z) { tot.k70.push(x.kids); tot.g70.push(x.grand); tot.c70.push(x.candU50); tot.l70.push(x.listU50 ?? 0); }
-    console.log([cc, a?.n ?? 0, pc(a?.less), f2(a?.mean), f1(a?.first), pc(a?.un), '|', h?.n ?? 0, pc(h?.less), f2(h?.mean), f1(h?.first), '|', f1(av(x => x.kids)), f1(av(x => x.grand)), f1(av(x => x.great)), f1(av(x => x.candU50)) + ' (' + f1(av(x => x.listU50 ?? 0)) + ')'].join(' '));
+    console.log([cc, a?.n ?? 0, pc(a?.less), f2(a?.mean), f1(a?.first) + ' (' + f1(aF?.first) + ' / ' + f1(aM?.first) + ')', pc(a?.un), '|', h?.n ?? 0, pc(h?.less), f2(h?.mean), f1(h?.first), '|', f1(av(x => x.kids)), f1(av(x => x.grand)), f1(av(x => x.great)), f1(av(x => x.candU50)) + ' (' + f1(av(x => x.listU50 ?? 0)) + ')'].join(' '));
   }
-  const a = stats(tot.all), h = stats(tot.hero), av = v => v.length ? v.reduce((x, y) => x + y, 0) / v.length : null;
-  console.log(['ВСЕ', a?.n ?? 0, pc(a?.less), f2(a?.mean), f1(a?.first), pc(a?.un), '|', h?.n ?? 0, pc(h?.less), f2(h?.mean), f1(h?.first), '|', f1(av(tot.k70)), f1(av(tot.g70)), '-', f1(av(tot.c70)) + ' (' + f1(av(tot.l70)) + ')'].join(' '));
+  const a = stats(tot.all), h = stats(tot.hero), aF = stats(tot.all.filter(p => p.g === 'f')), aM = stats(tot.all.filter(p => p.g === 'm')), av = v => v.length ? v.reduce((x, y) => x + y, 0) / v.length : null;
+  console.log(['ВСЕ', a?.n ?? 0, pc(a?.less), f2(a?.mean), f1(a?.first) + ' (' + f1(aF?.first) + ' / ' + f1(aM?.first) + ')', pc(a?.un), '|', h?.n ?? 0, pc(h?.less), f2(h?.mean), f1(h?.first), '|', f1(av(tot.k70)), f1(av(tot.g70)), '-', f1(av(tot.c70)) + ' (' + f1(av(tot.l70)) + ')'].join(' '));
   const errs = out.filter(r => r.err || (r.errors || []).length);
   if (errs.length) console.log('ошибки:', errs.map(r => r.cc + ': ' + (r.err || r.errors[0])).slice(0, 6).join(' | '));
 }

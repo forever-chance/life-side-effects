@@ -6,7 +6,12 @@
 // трёх новых планов в месяц на весь мир), так что многие оставались одни до 40. Отсюда «дочери 42, один наследник, бездетный».
 // Теперь:
 //  • пара: свободный взрослый родственник (bio27) начинает отношения с месячным шансом по возрасту и стране
-//    (fert335Cfg.pair × fert335Fit[cc].pm) — прежним путём adultSocial55, семья — прежним generationPairs58 через 24 мес.;
+//    (fert335Cfg.pair × fert335Fit[cc].pm) — прежним путём adultSocial55; семья (союз family27) — fert335Unite через
+//    fert335Cfg.union месяцев (4 там, где первый ребёнок раньше 24), не раньше max(18, first − 6) лет; союз — не брак:
+//    свадьба по-прежнему 270 (weddingEligible132), npcMarried54 не ставится;
+//  • только кровная родня героя не дальше трёх шагов (fert335Steps: дети, внуки, правнуки, братья и сёстры, племянники,
+//    двоюродные, тёти и дяди — да; их дети — нет), живой кровной родни больше fert335Cfg.cap — пары и дети только у ваших
+//    детей; после продолжения 274 шаги — от нового героя;
 //  • дети у пары мужчины и женщины: число детей пары решается один раз (u.f335.t) по стране — доля пар без детей z и
 //    сколько хотят остальные (1 + Пуассон(lam)); первый ребёнок — к желаемому возрасту матери (first страны ± firstSd),
 //    следующие через gap; удача зачатия по возрасту матери (ok); рождение — прежний birthKin27 (u.due), деньги — 308;
@@ -14,10 +19,10 @@
 //  • желание детей у взрослых 18–44, которое «нет» или «позже» досталось от прежней раздачи поровну, пересчитывается один
 //    раз (p.f335w) честно — долями kidsShare2772 страны, как у новых людей 277.2. Решённое игрой (разговор, дрейф 277.2,
 //    партнёр героя, бывший) не трогается.
-// Не тронуто: ваши собственные дети (их рождает ваш выбор), союз ваших родителей и бабушек с дедушками (план младших 274),
-// пары одного пола (усыновление прежнее), уже родившиеся люди и записанное. Числа пар подобраны tools/fertility335_fit.js
-// (fert335Fit), проверены стендом tools/fertility335_bench.js. Случайные числа игры не тратятся (h2752, calm335),
-// отрисовка ничего не пишет.
+// Не тронуто: ваши собственные дети (их рождает ваш выбор), ваши родители, бабушки и дедушки и их пары (план младших 274;
+// пересчёт желания их не касается — fert335Elder), пары одного пола (усыновление прежнее), уже родившиеся люди и
+// записанное. Числа пар подобраны tools/fertility335_fit.js (fert335Fit), проверены стендом tools/fertility335_bench.js.
+// Случайные числа игры не тратятся (h2752, calm335; роды пары 335 прежним birthKin27 — под calm335), отрисовка ничего не пишет.
 
 // ---------- Чистые функции (их же гоняет tools/fertility335_fit.js) ----------
 function fert335Row(cc){return (typeof fert335Country!=='undefined'&&fert335Country[cc])||{less:.15,cfr:1.8,first:28,ever:.88,c:'C'};}
@@ -27,7 +32,7 @@ function fert335Ok(age){return fert335Step(fert335Cfg.ok,age);}
 // Месячный шанс начать отношения у свободного взрослого: форма по возрасту относительно first страны × поправка страны.
 function fert335PairHaz(cc,age,pm,fit){
  const P=fert335Cfg.pair,F=fit||fert335Fitted(cc);if(age<P.minAge||age>=P.maxAge)return 0;
- const d=age-fert335Row(cc).first-(F.sh||0);let m=0;
+ const d=age-fert335Row(cc).first;let m=0;
  for(const [a,b,k] of P.shape)if(d>=a&&d<b)m=k;
  if(!m&&d>=P.shape[P.shape.length-1][1])m=P.shape[P.shape.length-1][2]*.5;
  return Math.min(.25,P.k*(pm??F.pm)*m);
@@ -46,6 +51,9 @@ function fert335FirstAge(cc,r1,r2,fit){
  return Math.max(18,Math.min(fert335Cfg.maxAge-.5,fert335Row(cc).first+(F.fa||0)+fert335Cfg.firstSd*Math.max(-2.5,Math.min(2.5,z))));
 }
 function fert335Gap(r){const [a,b]=fert335Cfg.gap;return Math.round(a+(b-a)*r);}
+// Через сколько месяцев пары появляется семья и с какого возраста: там, где первый ребёнок рано, — быстрее и раньше.
+function fert335UnionM(cc){const C=fert335Cfg;return fert335Row(cc).first<C.fastFirst?C.unionFast:C.union;}
+function fert335UnionAge(cc){return Math.max(fert335Cfg.unionAge,fert335Row(cc).first-fert335Cfg.unionBefore);}
 
 // ---------- Игра ----------
 function fert335Hash(key){return typeof h2752==='function'?h2752('335|'+key):.5;}
@@ -99,6 +107,34 @@ function fert335Draw(p){
 }
 function fert335Kin(p){return !!(p&&p.alive&&p.bio27&&(typeof kin27!=='function'||kin27(p)));}
 function fert335HeroSide(p){const P=typeof currentPartner==='function'?currentPartner():null;return !!(P&&P.id===p.id)||['Партнер','Бывший партнер'].includes(p.role);}
+// Ваши родители, бабушки, дедушки, опекун и их пары (союз или пара autonomy55) — их желание и дети не наши: младших ведёт план 274.
+function fert335Elder(p){
+ if(!p)return false;if(fert335Old.includes(p.role))return true;
+ for(const u of s.family27?.unions||[]){if(u.status!=='together'||(u.a!==p.id&&u.b!==p.id))continue;const o=s.people.find(q=>q.id===(u.a===p.id?u.b:u.a));if(o&&fert335Old.includes(o.role))return true;}
+ const P=typeof npcPartner55==='function'&&p.agency55?npcPartner55(p):null;
+ return !!(P&&fert335Old.includes(P.role));
+}
+// Шаги от героя по кровному родству (kinBlood274): потомки — поколения вниз, остальные — max(вниз + 1, вверх + 1):
+// брат и сестра 2, племянник, двоюродный, тётя 3; правнук 3; дети племянников и двоюродных, праправнуки — 4.
+function fert335StepOf(r){return !r?Infinity:r.u===0?r.d:Math.max(r.d+1,r.u+1);}
+// Круг на месяц: шаги живой кровной родни и сколько её. Без древа 274 — все в кругу (как до 335.1).
+function fert335Ring(){
+ const ring={steps:new Map(),n:0,ok:false};
+ if(!s||typeof kinGraph274!=='function'||typeof kinBlood274!=='function')return ring;
+ try{
+  const g=kinGraph274(s);
+  for(const p of s.people){if(!p||!p.alive)continue;const r=kinBlood274(g,'player',p.id);if(!r)continue;const k=fert335StepOf(r);ring.steps.set(p.id,k);if(k>0)ring.n++;}
+  ring.ok=true;
+ }catch(e){console.error(e);}
+ return ring;
+}
+// Наибольший шаг, на котором ещё заводятся пары и дети: 3, при большой живой родне — только ваши дети.
+function fert335Reach(ring){return ring.n>fert335Cfg.cap?fert335Cfg.capReach:fert335Cfg.reach;}
+function fert335Near(p,ring,cap){
+ if(!ring||!ring.ok)return true;
+ const k=ring.steps.get(p.id);
+ return k!=null&&k<=(cap?fert335Reach(ring):fert335Cfg.reach);
+}
 
 // Пересчёт желания один раз (p.f335w): «нет» и «позже» от прежней раздачи — честно по стране; «да» остаётся.
 function fert335Recount(p){
@@ -106,7 +142,7 @@ function fert335Recount(p){
  const [lo,hi]=fert335Cfg.recount;
  if(p.age<lo)return;
  p.f335w=1;
- if(p.age>hi||fert335HeroSide(p)||fert335Decided(p)||p.wishKnown)return;
+ if(p.age>hi||fert335HeroSide(p)||fert335Elder(p)||fert335Decided(p)||p.wishKnown)return;
  // bio27.childrenWish (Math.random, «не ниже 0,45») — та же ошибка: у тех, кто хочет детей, он не ниже 0,5.
  if(p.childrenWish!=='no'&&p.bio27&&(Number(p.bio27.childrenWish)||0)<.45)p.bio27.childrenWish=.5+.4*fert335Hash('bw|'+p.id);
  if(p.kidsNew2772)return; // с 277.2 новым людям желание уже выдано честно (kidsDraw2772)
@@ -116,7 +152,7 @@ function fert335Recount(p){
 }
 // «Позже» решается: с 30 лет, раз в год в свой месяц, с шансом late — доля «нет» и число, как 275.45.
 function fert335Later(p,t){
- if(p.childrenWish!=='later'||fert335HeroSide(p)||p.age<30||p.age>fert335Cfg.recount[1])return;
+ if(p.childrenWish!=='later'||fert335HeroSide(p)||fert335Elder(p)||p.age<30||p.age>fert335Cfg.recount[1])return;
  if(fert335Decided(p)&&typeof traitsOn2772==='function'&&traitsOn2772()&&typeof wantsOn2771==='function'&&wantsOn2771())return; // решает дрейф 275.45
  if(t%12!==Math.floor(fert335Hash('lm|'+p.id)*12)%12)return;
  if(fert335Hash('l|'+p.id+'|'+t)>=fert335Cfg.late)return;
@@ -135,8 +171,8 @@ function fert335PairOk(p){
  if((s.family27?.unions||[]).some(u=>u.status==='together'&&(u.a===p.id||u.b===p.id)))return false;
  return typeof adultSocial55==='function'&&typeof adultState55==='function';
 }
-function fert335Pair(p,t){
- if(!fert335PairOk(p))return false;
+function fert335Pair(p,t,ring){
+ if(!fert335PairOk(p)||!fert335Near(p,ring||fert335Ring(),true))return false;
  const cc=p.country||s.country;
  if(fert335Hash('p|'+p.id+'|'+t)>=fert335PairHaz(cc,p.age))return false;
  const a=adultState55(p),keepPlan=a.plan;
@@ -147,15 +183,16 @@ function fert335Pair(p,t){
 }
 // Семья у пары: как generationPairs58 (aging58), но раньше — через fert335Cfg.union месяцев и с unionAge лет (там 24 мес.
 // и 22 года: там, где детей рожают в 20–22, первый ребёнок иначе выходил на 3–4 года позже, чем в жизни).
-function fert335Unite(p,t){
- if(!fert335Kin(p)||fert335HeroSide(p)||fert335Old.includes(p.role)||typeof npcPartner55!=='function')return false;
- const a=adultState55(p),P=npcPartner55(p),C=fert335Cfg;
- if(!P||P.id==='player'||fert335HeroSide(P)||p.age<C.unionAge||P.age<C.unionAge||p.age>55||P.age>60||P.country!==p.country)return false;
- if(t-(a.pairedAt??t)<C.union)return false;
+function fert335Unite(p,t,ring){
+ if(!fert335Kin(p)||fert335HeroSide(p)||fert335Elder(p)||typeof npcPartner55!=='function'||!p.agency55)return false;
+ if(!fert335Near(p,ring||fert335Ring(),false))return false;
+ const a=adultState55(p),P=npcPartner55(p),cc=p.country||s.country,ua=fert335UnionAge(cc);
+ if(!P||P.id==='player'||fert335HeroSide(P)||fert335Old.includes(P.role)||p.age<ua||P.age<fert335Cfg.unionAge||p.age>55||P.age>60||P.country!==p.country)return false;
+ if(t-(a.pairedAt??t)<fert335UnionM(cc))return false;
  if((s.family27.unions||[]).some(u=>u.status==='together'&&[u.a,u.b].some(id=>id===p.id||id===P.id)))return false;
  P.bio27??={parents:[],children:[],history:[],education:[],study:null,job:adultState55(P).job,skill:35,ambition:.5,educationWish:.3,childrenWish:P.childrenWish==='no'?0:(typeof visualHash49==='function'?visualHash49(P.id+':family'):.5),last:t,born:t-P.age*12,health:90};
  s.family27.unions.push({id:'union335-'+p.id+'-'+P.id+'-'+t,a:p.id,b:P.id,status:'together',since:a.pairedAt??t,nextChild:t+12,generation58:true,f335u:1});
- p.npcMarried54=P.npcMarried54=true;
+ // 335.1: союз — не брак: npcMarried54 не ставим, иначе 270 (weddingEligible132) не видит пару, и свадеб родни нет.
  if(typeof ageNote58==='function')ageNote58(p,'Теперь живут одной семьёй: '+p.name+' и '+P.name+'.');
  return true;
 }
@@ -174,16 +211,22 @@ function fert335Plan(u,x,t){
  }else{
   const A=fert335FirstAge(cc,fert335Hash('a1|'+u.id),fert335Hash('a2|'+u.id));
   next=Math.round(mb+12*(A-.75));
-  if(next<t)next=t+Math.floor(fert335Hash('n0|'+u.id)*12); // уже позже желаемого — в ближайший год, не всем сразу
+  // Уже позже желаемого: у новой семьи — сразу, у давней (старое сохранение) — в ближайший год, не всем в один месяц.
+  if(next<t)next=t+(t-(u.since??t)>fert335UnionM(cc)+1?Math.floor(fert335Hash('n0|'+u.id)*12):0);
  }
  u.f335={v:1,t:T,next,tries:0,since:t};
- for(const p of [x.m,x.f])if(!fert335HeroSide(p)&&!(T===0&&fert335Decided(p)))fert335SetWish(p,T>0?Math.max(1,fert335Wish(p)||0):0);
+ // Решённое игрой (kidsSince) «нет» не переписывается на «да»; решённое «да» — на «нет» тоже.
+ for(const p of [x.m,x.f]){if(fert335HeroSide(p))continue;if(fert335Decided(p)&&(T>0?fert335Wish(p)===0:fert335Wish(p)!==0))continue;fert335SetWish(p,T>0?Math.max(1,fert335Wish(p)||0):0);}
  return u.f335;
 }
-function fert335Union(u,t){
+function fert335Union(u,t,ring){
  const x=fert335Managed(u);if(!x)return;
+ ring=ring||fert335Ring();
+ if(!fert335Near(x.m,ring,true)&&!fert335Near(x.f,ring,true))return; // дальняя родня: дети — не наши (и после 274)
  const f=fert335Plan(u,x,t);
  if(u.due||f.stop||t<f.next)return;
+ // Под стражей или в разных странах — в этот месяц не выйдет, план ждёт.
+ if(x.m.country!==x.f.country||typeof custodyActive145==='function'&&(custodyActive145(x.m)||custodyActive145(x.f)))return;
  const age=(t-fert335BornTick(x.m))/12,have=unionChildCount142(x.m,x.f);
  if(have>=f.t||age>=fert335Cfg.maxAge+1){f.stop=1;return;}
  if(fert335Hash('b|'+u.id+'|'+f.tries)<fert335Ok(age)){
@@ -199,9 +242,10 @@ function fert335Month(){
  const st=fert335State(),t=s.clock.ticks;
  if(st.last===t)return;st.last=t;
  fert335Newborns();
- for(const p of s.people.slice())if(fert335Kin(p)){fert335Recount(p);fert335Later(p,t);}
- for(const p of s.people.slice())if(fert335Kin(p)){if(!fert335Pair(p,t))fert335Unite(p,t);}
- for(const u of s.family27.unions.slice())fert335Union(u,t);
+ const ring=fert335Ring();
+ for(const p of s.people.slice())if(fert335Kin(p)&&fert335Near(p,ring,false)){fert335Recount(p);fert335Later(p,t);}
+ for(const p of s.people.slice())if(fert335Kin(p)){if(!fert335Pair(p,t,ring))fert335Unite(p,t,ring);}
+ for(const u of s.family27.unions.slice())fert335Union(u,t,ring);
 }
 
 // Ориентация. person() раздаёт её «гетеро / гетеро / би / гей» — у четверти людей пара только своего пола, у ещё четверти —
@@ -253,8 +297,36 @@ if(typeof familyMonth27==='function'){
   return out;
  };
 }
+// Роды пары 335 — прежний birthKin27 (person, имя, enrichPerson, 287, 308) под своим зерном: поток игры не сдвигается.
+if(typeof birthKin27==='function'){
+ const fert335BaseB={birthKin27};
+ birthKin27=function(u,...rest){
+  if(u&&u.f335)return calm335('birth|'+u.id+'|'+(s?.clock?.ticks??0),()=>fert335BaseB.birthKin27.call(this,u,...rest));
+  return fert335BaseB.birthKin27.call(this,u,...rest);
+ };
+}
 // Продолжение 274: решения пар (u.f335) едут с союзами, отметки людей (f335w) — с людьми; состояние — заново.
+// Ребёнок, которого ждал выбранный человек (u.due союза 335 с ним), не пропадает: союзы с новым героем продолжение
+// убирает (пара — в записи героя), поэтому ожидание становится вашим — s.familyLife.birth с тем же сроком, и строка
+// в «История семьи продолжается».
+function fert335Carry(F,O,R){
+ if(!F||!O||!R||!O.family27)return;
+ const t=O.clock?.ticks??0;
+ const u=(O.family27.unions||[]).find(u=>u.f335&&u.status==='together'&&(u.a===R.id||u.b===R.id)&&Number.isFinite(u.due)&&u.due>t);
+ if(!u)return;
+ const oid=u.a===R.id?u.b:u.a,P=(F.people||[]).find(p=>p.id===oid);
+ F.familyLife??={lastContact:t,contactIndex:0,contraception:true,birth:null,affair:null};
+ if(F.familyLife.birth)return;
+ F.familyLife.birth={parentId:oid,method:u.adopt?'adoption':'birth',due:u.due,from335:1};
+ const m=Math.max(1,u.due-t),who=P&&P.alive!==false?'Вы и '+P.name+' ждёте ':'Вы ждёте ';
+ const line=who+(u.adopt?'ребёнка из приёмной семьи':'ребёнка')+': срок — через '+m+' мес.';
+ const e=(F.log||[]).find(e=>e.title==='История семьи продолжается');
+ if(e)e.text=(e.text?e.text+' ':'')+line;
+}
 if(typeof transformLife274==='function'){
  const fert335Base274={transformLife274};
- transformLife274=function(F,...rest){try{return fert335Base274.transformLife274.call(this,F,...rest);}finally{try{if(F&&typeof F==='object')delete F.fert335;}catch(e){}}};
+ transformLife274=function(F,O,R,...rest){
+  try{const out=fert335Base274.transformLife274.call(this,F,O,R,...rest);try{fert335Carry(F,O,R);}catch(e){console.error(e);}return out;}
+  finally{try{if(F&&typeof F==='object')delete F.fert335;}catch(e){}}
+ };
 }

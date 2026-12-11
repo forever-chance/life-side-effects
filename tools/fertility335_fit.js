@@ -1,6 +1,6 @@
 // 335: подбор чисел пар (fert335Fit) по таблице стран fert335Country — без браузера, теми же чистыми функциями, что игра
 // (fertility335.js). Модель одной женщины: с 18 лет месячный шанс пары (fert335PairHaz × pm, плюс G0 — прежний путь
-// autonomy55, который в игре тоже есть), семья через fert335Cfg.union месяцев (не раньше 22 лет), решение пары
+// autonomy55, который в игре тоже есть), семья через fert335UnionM(cc) месяцев (не раньше fert335UnionAge(cc) лет), решение пары
 // (fert335Target), первый ребёнок к желаемому возрасту, удача по возрасту (fert335Ok), повтор, промежутки — как в игре.
 // Подбор: pm — доля с парой к 40 = ever; z — бездетных к 45 = less; lam — детей к 45 = cfr.
 //   node tools/fertility335_fit.js            — подобрать и записать в fertility335-data.js (между /*FIT335*/)
@@ -28,13 +28,13 @@ function sim(cc, fit, seed = 1) {
     for (let m = 18 * 12; m < 50 * 12; m++) if (x < cdf[m]) { pairAt = m; break; }
     if (pairAt != null && pairAt < 40 * 12) paired++;
     if (pairAt == null) { less++; continue; }
-    const u = Math.max(pairAt + C.union, C.unionAge * 12);
+    const u = Math.max(pairAt + ctx.fert335UnionM(cc), ctx.fert335UnionAge(cc) * 12);
     const T = ctx.fert335Target(cc, r(), r(), fit);
     let n = 0, first = null;
     if (T > 0) {
       const A = ctx.fert335FirstAge(cc, r(), r(), fit);
       let next = Math.round(12 * (A - 0.75));
-      if (next < u) next = u + Math.floor(r() * 12);
+      if (next < u) next = u; // новая семья: первый ребёнок сразу (разброс 0–12 мес. — только у давних союзов старого сохранения)
       let tries = 0;
       while (n < T) {
         const age = next / 12;
@@ -51,15 +51,14 @@ function sim(cc, fit, seed = 1) {
 }
 
 function solve(cc) {
-  const row = ctx.fert335Country[cc]; let fit = { pm: 1, z: 0.1, lam: 0.8, fa: 0, sh: 0 };
+  const row = ctx.fert335Country[cc]; let fit = { pm: 1, z: 0.1, lam: 0.8, fa: 0 };
   for (let it = 0; it < 3; it++) {
     { let lo = -8, hi = 3; for (let k = 0; k < 11; k++) { fit.fa = (lo + hi) / 2; const v = sim(cc, fit, 10).first; if (v < row.first) lo = fit.fa; else hi = fit.fa; } fit.fa = (lo + hi) / 2; }
-    if (fit.fa < -7.5) { let lo = -8, hi = 0; for (let k = 0; k < 11; k++) { fit.sh = (lo + hi) / 2; const v = sim(cc, fit, 10).first; if (v < row.first) lo = fit.sh; else hi = fit.sh; } fit.sh = (lo + hi) / 2; }
     let lo = 0.05, hi = 8; for (let k = 0; k < 14; k++) { fit.pm = (lo + hi) / 2; const e = sim(cc, fit, 11).ever; if (e < row.ever) lo = fit.pm; else hi = fit.pm; } fit.pm = (lo + hi) / 2;
     lo = 0; hi = 0.6; for (let k = 0; k < 11; k++) { fit.z = (lo + hi) / 2; const v = sim(cc, fit, 12).less; if (v < row.less) lo = fit.z; else hi = fit.z; } fit.z = (lo + hi) / 2;
     lo = 0; hi = 4; for (let k = 0; k < 11; k++) { fit.lam = (lo + hi) / 2; const v = sim(cc, fit, 13).cfr; if (v < row.cfr) lo = fit.lam; else hi = fit.lam; } fit.lam = (lo + hi) / 2;
   }
-  return { pm: +fit.pm.toFixed(3), z: +fit.z.toFixed(3), lam: +fit.lam.toFixed(3), fa: +fit.fa.toFixed(2), sh: +fit.sh.toFixed(2) };
+  return { pm: +fit.pm.toFixed(3), z: +fit.z.toFixed(3), lam: +fit.lam.toFixed(3), fa: +fit.fa.toFixed(2) };
 }
 
 const out = {};
@@ -67,10 +66,10 @@ for (const cc of Object.keys(ctx.fert335Country)) {
   const fit = CHECK ? (ctx.fert335Fit[cc] || { pm: 1, z: 0.1, lam: 0.8 }) : solve(cc);
   out[cc] = fit;
   const r = sim(cc, fit, 99), row = ctx.fert335Country[cc];
-  console.log(cc.padEnd(3), 'pm', fit.pm, 'fa', fit.fa, 'sh', fit.sh || 0, 'z', fit.z, 'lam', fit.lam, '| бездетных', (r.less * 100).toFixed(1) + '% (' + Math.round(row.less * 100) + ')', 'детей', r.cfr.toFixed(2) + ' (' + row.cfr + ')', '1-й', r.first.toFixed(1) + ' (' + row.first + ')', 'пара к 40', (r.ever * 100).toFixed(0) + '% (' + Math.round(row.ever * 100) + ')');
+  console.log(cc.padEnd(3), 'pm', fit.pm, 'fa', fit.fa, 'z', fit.z, 'lam', fit.lam, '| бездетных', (r.less * 100).toFixed(1) + '% (' + Math.round(row.less * 100) + ')', 'детей', r.cfr.toFixed(2) + ' (' + row.cfr + ')', '1-й', r.first.toFixed(1) + ' (' + row.first + ')', 'пара к 40', (r.ever * 100).toFixed(0) + '% (' + Math.round(row.ever * 100) + ')');
 }
 if (!CHECK) {
-  const line = '/*FIT335*/const fert335Fit={' + Object.entries(out).map(([k, v]) => k + ':{pm:' + v.pm + ',z:' + v.z + ',lam:' + v.lam + ',fa:' + v.fa + (v.sh ? ',sh:' + v.sh : '') + '}').join(',') + '};/*/FIT335*/';
+  const line = '/*FIT335*/const fert335Fit={' + Object.entries(out).map(([k, v]) => k + ':{pm:' + v.pm + ',z:' + v.z + ',lam:' + v.lam + ',fa:' + v.fa + '}').join(',') + '};/*/FIT335*/';
   fs.writeFileSync(DATA, src.replace(/\/\*FIT335\*\/[\s\S]*?\/\*\/FIT335\*\//, line));
   console.log('записано в fertility335-data.js');
 }
