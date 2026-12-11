@@ -10,6 +10,7 @@
 //   «обычно», «насыщенно»; по умолчанию normal), FATE=low — «Удары судьбы · пониже».
 //   TRAITS=off — 277.2: «Характер: только подписи» (черты и предпочтения ни на что не влияют, сцен от черт нет);
 //   TRAITS=trait-45,trait-31 — у каждого героя ровно эти черты; без TRAITS — по зерну, как в игре.
+//   AUTO325=off|some|much — 325 «Самостоятельность» в новой жизни (под webdriver по умолчанию «нет», как у тестов).
 //
 // Как считается (на самом внешнем слое, поверх игры):
 //   запись «Истории» — вызов log(), после которого в s.log появилась запись; класс — recordClass277 по заголовку,
@@ -25,6 +26,7 @@ const N = process.argv[2] || '3', MAX_AGE = process.argv[3] || process.env.AGE |
 const POLICY = process.env.POLICY || 'random', BASE = process.env.BASE === '1', PAR = +(process.env.PAR || 2);
 const NOGATE = BASE || process.env.NOGATE === '1', TEMPO = process.env.TEMPO || 'normal', FATE = process.env.FATE || 'normal';
 const TRAITS = process.env.TRAITS || '';
+const AUTO325 = process.env.AUTO325 || '';
 const COUNTRIES = (process.env.COUNTRIES || 'es,ru,br,tr,jp,de,no,nl,it').split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
@@ -141,10 +143,11 @@ async function life(browser, idx) {
   await ctx.addInitScript(seed => { let x = seed >>> 0 || 1; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     let t = 1764000000000; Date.now = () => t++; const si = window.setInterval; window.setInterval = (f, ms, ...q) => ms === 250 ? 0 : si(f, ms, ...q); }, (+SEED * 7919 + idx * 104729) >>> 0);
   if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
+  if (AUTO325) await ctx.addInitScript(v => { window.__auto325Def = v; }, AUTO325);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message || e).slice(0, 300)));
-  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE, nogate: NOGATE, tempo: TEMPO, fate: FATE, traits: TRAITS || null };
+  const t0 = Date.now(), res = { idx, cfg, seed: +SEED, policy: POLICY, base: BASE, nogate: NOGATE, tempo: TEMPO, fate: FATE, traits: TRAITS || null, auto325: AUTO325 || null };
   try {
     await pg.goto('http://game.local/index.html', { waitUntil: 'load' });
     await pg.waitForFunction("typeof start==='function' && document.querySelector('#country')");
