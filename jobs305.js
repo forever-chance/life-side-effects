@@ -24,7 +24,8 @@ function row305(cc){return jobs305[cc]||jobs305.de;}
 function fixedShare305(v){
  const T=row305(v.country),p=typeof profession16==='function'?profession16(v.profession):null;
  const k=!p?1:!p.required?jobs305Cfg.street:jobs305Cfg.diploma;
- return Math.min(.9,T.fixed[0]*k);
+ /* 331.1: доля по году (шаги fixed[2]); договор считается один раз при создании вакансии — заключённые не меняются */
+ return Math.min(.9,(typeof fixed305==='function'?fixed305(v.country,typeof s!=='undefined'&&s?s.year:NaN):T.fixed[0])*k);
 }
 if(jobs305On&&B305j.vacancyContract45)vacancyContract45=function(v,...rest){
  if(!v||v.contract45)return B305j.vacancyContract45.call(this,v,...rest);

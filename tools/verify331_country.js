@@ -10,6 +10,7 @@
 //  3. Нормы: давление «когда свадьба / дети» (in — есть, nl — нет), развод — напряжение родителей по стране, отпуск (de).
 //  4. Работа: входящие 297 × hop, повышение — неполная ставка там, где сидят допоздна.
 //  5. Карточка «Как здесь принято»; месяц, окна и отрисовка не тратят Math.random; NaN нет.
+//  7. 331.1: Испания — доля срочных по году (fixed305), Таиланд — каникулы март–май, 308 — Франция и Китай.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -412,6 +413,44 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
       const src = BASE ? '' : D('country331.js');
       check(BASE || /merge27571\(list,add\)/.test(src), '6. P3-9 пункт бедствия — в общий порядок по сроку (merge27571)');
       check(BASE || !/нормы 277\.2[^.\n]*меняют/.test(D('CHANGES-331.txt')) && /следующ/.test(D('CHANGES-331.txt')), '6. P3-10 CHANGES не обещает, что norm2772 уже меняет жизнь');
+    }
+
+    // ---------- 7. 331.1 «Таблицы стран: правки по сверке» ----------
+    {
+      const idx = D('index.html');
+      check(['jobs305-data.js', 'jobs305.js', 'camps307-data.js', 'wallets308-data.js', 'where278-data.js'].every(f => idx.includes(f + '?v=331.1')), '7. ?v=331.1 у правленых файлов');
+      check(/life-offline-317\.(8[2-9]|9\d)/.test(D('offline-worker.js')), '7. кэш поднят (life-offline-317.82 или новее)');
+      check(fs.existsSync(path.join(ROOT, 'CHANGES-331.1.txt')) && /331\.1/.test(D('CLAUDE.md')) && /331\.1/.test(D('docs/plans/countries/check-331.md')), '7. CHANGES-331.1.txt, CLAUDE.md и check-331.md');
+      const { pg, ctx, errors } = await page(browser, { country: 'es' });
+      const r = await ev(pg, () => {
+        if (typeof fixed305 !== 'function') return { none: true };
+        const out = {};
+        out.es = [fixed305('es', 2021), fixed305('es', 2022), fixed305('es', 2040)];
+        out.same = Object.keys(jobs305).filter(cc => cc !== 'es' && [2021, 2022, 2050].some(y => fixed305(cc, y) !== jobs305[cc].fixed[0]));
+        // доля новых договоров по году; уже заключённый договор не меняется
+        const vac = n => ({ id: 'v3311-' + n, country: 'es', profession: null });
+        const share = y => { s.year = y; let f = 0; for (let i = 0; i < 2000; i++) { const v = vac(y + '-' + i); vacancyContract45(v); if (v.contract45?.type === 'fixed') f++; } return f / 2000; };
+        const y0 = s.year; out.sh = [share(2021), share(2030)];
+        const keep = { id: 'v3311-keep', country: 'es', profession: null, contract45: { type: 'fixed', months: 12 } };
+        s.year = 2030; vacancyContract45(keep); out.keep = keep.contract45.type === 'fixed' && keep.contract45.months === 12; s.year = y0;
+        // Таиланд: летние смены — март–май; where278 — те же каникулы
+        out.th = [2, 3, 4].map(m => season307('th', m)?.key); out.thFeb = season307('th', 1); out.thSchool = where278Holidays.th.school.join(',');
+        out.de = [6, 7].map(m => season307('de', m)?.key);
+        // 308: Франция и Китай; средний взрослый (r = 2) откладывает ровно норму
+        out.w = { fr: wallets308Country.fr.save, cn: wallets308Country.cn.save, de: wallets308Country.de.save, frMid: saveShare308({ country: 'fr' }, 2), cnMid: saveShare308({ country: 'cn' }, 2), cnRich: saveShare308({ country: 'cn' }, 9) };
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error || r.none) check(false, '7. 331.1', r.error || 'нет fixed305');
+      else {
+        check(r.es[0] === .6 && r.es[1] === .3 && r.es[2] === .3 && !r.same.length, '7. jobs305: Испания 0,6 до 2022, 0,3 с 2022; другие страны без изменений', [r.es, r.same]);
+        check(r.sh[0] > .52 && r.sh[1] < .45 && r.sh[1] > .25 && r.keep, '7. доля срочных у вакансий Испании ' + Math.round(r.sh[0] * 100) + '% → ' + Math.round(r.sh[1] * 100) + '%; заключённый договор не меняется', r);
+        check(r.th.every(k => k === 'summer') && !r.thFeb && r.thSchool === '2,3,4' && r.de.every(k => k === 'summer'), '7. Таиланд: летние смены — март–май (и каникулы 278), Германия как была', [r.th, r.thFeb, r.thSchool, r.de]);
+        check(r.w.fr === .11 && r.w.cn === .27 && r.w.de === .1 && Math.abs(r.w.frMid - .11) < 1e-9 && Math.abs(r.w.cnMid - .27) < 1e-9 && r.w.cnRich === .45, '7. 308: Франция 0,11, Китай 0,27 (чистая норма), у богатых — не больше 45%', r.w);
+        check(!r.bad.length, '7. NaN нет', r.bad);
+      }
+      check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
     }
   } finally {
     await browser.close();

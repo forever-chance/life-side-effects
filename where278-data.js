@@ -44,7 +44,7 @@ const where278Holidays = {
  au: { school: [0, 11], peak: [0, 11], c: 'A' },
  tr: { school: [5, 6, 7], peak: [6, 7], c: 'B' },
  za: { school: [0, 11], peak: [0, 11], c: 'B' },
- th: { school: [3, 4], peak: [3], c: 'B' },
+ th: { school: [2, 3, 4], peak: [3], c: 'B' }, // 331.1: каникулы с середины марта (как camps307)
  no: { school: [5, 6, 7], peak: [6], c: 'A' },
  in: { school: [4, 5], peak: [4, 5], c: 'B' },
  id: { school: [5, 6], peak: [5, 6], c: 'C' },

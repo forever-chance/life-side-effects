@@ -4,12 +4,15 @@
 // входящие 297). Сравнивает долю безработных 45–54 с жизнью (u45 в jobs305-data.js); BASE=1 — как до 305
 // (2/3 договоров срочные на 12–24 мес., без продления, прежние сокращения, поиск включён).
 //   node tools/jobs305_bench.js [N=3000] [fit=0.6]     STREET=0.5 — доля мест «с улицы»; SEARCH=0 — без фонового поиска
+//   YEAR=2030 — год договоров (331.1: шаги доли fixed305 по году; YEAR=2021 — как до шага)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const N = +(process.argv[2] || 3000), FIT = +(process.argv[3] || .6), STREET = +(process.env.STREET || .5), BASE = process.env.BASE === '1';
 const ctx = vm.createContext({ console, Math });
 for (const f of ['jobs299-data.js', 'jobs299.js', 'jobs305-data.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, ''), ctx, { filename: f });
-const J = vm.runInContext('({jobs299,jobs299Cfg,odds299,jobs305,jobs305Cfg})', ctx);
+const J = vm.runInContext('({jobs299,jobs299Cfg,odds299,jobs305,jobs305Cfg,fixed305:typeof fixed305===\'function\'?fixed305:null})', ctx);
+const YEAR = +(process.env.YEAR || 2030);
+const fx305 = cc => J.fixed305 ? J.fixed305(cc, YEAR) : J.jobs305[cc].fixed[0];
 const CC = Object.keys(J.jobs305);
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const pc = x => (Math.round(x * 1000) / 10).toFixed(1);
@@ -23,7 +26,7 @@ function life(cc, r) {
     const size = ['small', 'medium', 'large'][Math.floor(r() * 3)];
     let fixed;
     if (BASE) fixed = r() < 2 / 3;
-    else fixed = r() < Math.min(.9, T.fixed[0] * (street ? D.street : stable ? D.diploma : 1));
+    else fixed = r() < Math.min(.9, fx305(cc) * (street ? D.street : stable ? D.diploma : 1));
     const months = r() < .5 ? 12 : 24;
     job = { size, fixed, until: fixed ? t + months : null, cum: fixed ? months : 0, decided: false };
     gap = 0; burn = 0; streak = 0; rejects = [];

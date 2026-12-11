@@ -47,7 +47,7 @@ const camps307Country={
  au:{conf:'Н',sm:[11,0],ex:{3:'d',6:'ds',9:'d'},k:'sport lang art science sea scout',d:1.2,st:1.3,ab:1,go:.2},
  tr:{conf:'Н',sm:[5,6,7],ex:{1:'ds'},k:'sport lang art science sea scout',d:.7,st:.9,ab:1,go:.15},
  za:{conf:'Н',sm:[11,0],ex:{3:'d',6:'ds'},k:'sport lang art science sea scout',d:.9,st:1,ab:1,go:.1},
- th:{conf:'Н',sm:[3,4],ex:{9:'ds'},k:'sport lang art science sea scout',d:.7,st:.8,ab:1,go:.1},
+ th:{conf:'Н',sm:[2,3,4], /* 331.1: летние каникулы — с середины марта до середины мая (учебный год кончается в марте) */ex:{9:'ds'},k:'sport lang art science sea scout',d:.7,st:.8,ab:1,go:.1},
  no:{conf:'Н',sm:[5,6],ex:{1:'ds',9:'d'},k:'sport lang art science sea scout',d:1,st:1,ab:1,go:.25},
  in:{conf:'Н',sm:[4,5],ex:{9:'d',11:'d'},k:'sport lang art science sea scout',d:.8,st:1,ab:1,go:.1},
  id:{conf:'Н',sm:[6],ex:{11:'d'},k:'sport lang art science sea scout',d:.7,st:.8,ab:1,go:.1},
