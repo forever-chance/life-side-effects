@@ -468,7 +468,9 @@ if(B326f.forecast27514)forecast27514=function(n=6,...rest){
  let due=0;
  if(bk!=null&&projects326().some(p=>p.status==='published'))safe326(()=>{
   let acc=0;for(let k=1;k<=bk;k++)acc+=fin326(at27514(k,royaltySum326));
-  due=Math.round(acc*(typeof taxRate266==='function'?fin326(taxRate266()):0));
+  const r=typeof taxRate266==='function'?fin326(taxRate266()):0;
+  /* 275.92: налог с будущих авторских — сверх базы на сегодня, с вычетом 327 (taxBase266) */
+  due=typeof taxBase266==='function'?Math.round((taxBase266(null,acc)-taxBase266(null,0))*r):Math.round(acc*r);
  });
  if(!(due>0))return B326f.forecast27514.call(this,n,...rest);
  tx326={T,bd:T+bk,due,done:false};
@@ -613,7 +615,7 @@ function stance326(m){return ['lead','skip'].includes(m?.club326)?m.club326:'go'
 function clubStanceMenu326(id){
  const m=(s.clubs19?.memberships||[]).find(m=>m.id===id);if(!m)return;
  const cur=stance326(m);
- show(T326.clubTitle,T326.clubText,['go','lead','skip'].map(k=>({label:(k===cur?'✓ ':'')+T326.clubW[k],hint:T326.clubWHint[k],fn:()=>{if(k==='go')delete m.club326;else m.club326=k;save();clubProgramMenu245(id);}})),
+ show(T326.clubTitle,T326.clubText,['go','lead','skip'].map(k=>({label:(k===cur?'✓ ':'')+T326.clubW[k].charAt(0).toUpperCase()+T326.clubW[k].slice(1) /* 275.92: кнопки с заглавной */,hint:T326.clubWHint[k],fn:()=>{if(k==='go')delete m.club326;else m.club326=k;save();clubProgramMenu245(id);}})),
   {title:clubsCatalog19[m.type]?.name||'',open:()=>clubProgramMenu245(id)});
 }
 if(B326.clubProgramMenu245)clubProgramMenu245=function(id,...a){

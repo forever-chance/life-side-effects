@@ -133,7 +133,7 @@ function clubProgramMenu245(id){
 function clubRoles245(id){
  const m=clubState19().memberships.find(m=>m.id===id),w=m&&clubWork245(m);if(!w?.roles?.length)return;
  const work=w.id;
- show('Роль · '+w.title,'Можно выбрать роль для работы на занятиях или участвовать в читке без закреплённой роли.',w.roles.map(role=>({label:role,fn:()=>{if(m.status!=='active'||!clubLocal19(m)||m.program245?.work!==work||m.program245.progress>=3)return;m.program245.role=role;save();clubProgramMenu245(id);}})).concat([{label:'Участвовать без закреплённой роли',fn:()=>{if(m.program245?.work!==work)return;m.program245.role=null;m.program245.roleDeclined=true;save();clubProgramMenu245(id);}}]),{title:w.title,open:()=>clubProgramMenu245(id)});
+ show('Роль · «'+w.title+'»' /* 275.92 */,'Можно выбрать роль для работы на занятиях или участвовать в читке без закреплённой роли.',w.roles.map(role=>({label:role,fn:()=>{if(m.status!=='active'||!clubLocal19(m)||m.program245?.work!==work||m.program245.progress>=3)return;m.program245.role=role;save();clubProgramMenu245(id);}})).concat([{label:'Участвовать без закреплённой роли',fn:()=>{if(m.program245?.work!==work)return;m.program245.role=null;m.program245.roleDeclined=true;save();clubProgramMenu245(id);}}]),{title:w.title,open:()=>clubProgramMenu245(id)});
 }
 function catalogMenu245(){
  show('Частота новых событий','Частота бытовых событий из нового каталога. Она не меняет риск тяжёлых событий или старые сюжетные линии.',['rare','normal','frequent'].map((mode,i)=>({label:(catalogState245().frequency===mode?'✓ ':'')+['Реже','Обычно','Чаще'][i],fn:()=>{catalogState245().frequency=mode;save();catalogMenu245();}})));

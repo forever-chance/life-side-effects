@@ -69,7 +69,7 @@ function taxLegacy27512(t){
   if(!t.country||!countries[t.country]){t.country=s.country;taxLegacy27512(t);}
   else if(t.country!==s.country){
    const r=fxRate86(t.country,s.country);
-   for(const k of ['business','creative','rent','arrears'])if(Number.isFinite(t[k]))t[k]*=r;
+   for(const k of ['business','creative','rent','arrears','free330','back327'])if(Number.isFinite(t[k]))t[k]*=r; /* 275.92: free330 и вычет 327 — тоже в валюте новой страны */
    t.country=s.country;
   }
   return t;

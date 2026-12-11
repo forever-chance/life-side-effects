@@ -22,6 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const BASE = process.env.BASE === '1', INF = process.env.INF === 'off';
 const TAGS = /<script src="cinema327(-data)?\.js[^"]*"><\/script>/g;
+const det = require('./det27567.js');
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 600) }));
@@ -29,6 +30,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 async function open(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
+  await det.install(ctx); /* 275.92: зерно жизни — не от часов */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);
@@ -47,7 +49,9 @@ async function life(pg, country, gender) {
     const e = document.getElementById('country'); e.value = c; e.dispatchEvent(new Event('change', { bubbles: true }));
     const gs = document.getElementById('gender'); if (gs) { gs.value = g; gs.dispatchEvent(new Event('change', { bubbles: true })); }
   }, [country, gender]);
+  await det.beforeBirth(pg);
   await pg.click('text=Родиться'); await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
+  await det.afterBirth(pg);
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} if ($('#modal').open) closeModal(); s.pending = []; });
 }
 async function helpers(pg) {
@@ -69,7 +73,10 @@ async function helpers(pg) {
       logs(re) { return s.log.filter(e => re.test(e.title)); },
       rnd(fn) { const r0 = Math.random; let n = 0; Math.random = () => { n++; return r0(); }; let out; try { out = fn(); } finally { Math.random = r0; } return { n, out }; },
       // Приглашение в этом месяце наверняка: шанс на время вызова — 1.
-      invite() { const J = cinema327Cfg.invite, keep = [J.job, J.actor, J.repBase]; J.job = J.actor = J.repBase = 1; try { st327().next = 0; inviteMonth327(); } finally { [J.job, J.actor, J.repBase] = keep; } return creative47().applications.find(a => a.offer?.v327 && a.status === 'offered'); },
+      invite() { const J = cinema327Cfg.invite, keep = [J.job, J.actor, J.repBase]; J.job = J.actor = J.repBase = 1;
+        /* 275.92: кризис отрасли и агент 328 режут шанс — на время вызова без них (иначе тест мигал) */
+        const C8 = typeof stage328Cfg === 'object' ? stage328Cfg.crisis : null, r8 = C8 ? C8.rate : null, ag = s.stage328?.ag; if (C8) C8.rate = 0; if (s.stage328) delete s.stage328.ag;
+        try { st327().next = 0; inviteMonth327(); } finally { [J.job, J.actor, J.repBase] = keep; if (C8) C8.rate = r8; if (ag && s.stage328) s.stage328.ag = ag; } return creative47().applications.find(a => a.offer?.v327 && a.status === 'offered'); },
       script(q = 75, id = 'w327s') { const w = { id: id16(id), title: 'Окно на север', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'sample', country: s.country, specialty184: 'screenplay', story189: { id: null, title: 'Окно на север', synopsis: 'Двое встречаются в пустом городе.', genre: 'Драма', format: 'full' }, kind327: 'script' }; creative47().works.push(w); return w; },
       film(q = 80) { const w = { id: id16('w327f'), title: 'Тихий берег · Режиссура', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 3, v327: { lv: 3, role: 'direction' } }; creative47().works.push(w); return w; },
       snap() { const c = s.clock.choiceActive; s.clock.choiceActive = false; try { return JSON.stringify(s); } finally { s.clock.choiceActive = c; } }
@@ -267,7 +274,7 @@ async function helpers(pg) {
       T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
       t.progress = 1; const rows = cancelRows27576(t).rows, row = rows.find(r => r.label === 'Аванс'), back = refund327(t);
       const cash0 = s.cash, tax0 = tax266().creative; cancelTask(t.id);
-      const out = { back, adv: a.adv327, row: row?.value, got: cash0 - s.cash, tax: tax0 - tax266().creative, rec: T.logs(/^Аванс возвращён · «/).length };
+      const out = { back, adv: a.adv327, row: row?.value, got: cash0 - s.cash, tax: (tax0 - tax266().creative) + (tax266().back327 || 0) /* 275.92: вычет — поле back327 */, rec: T.logs(/^Аванс возвращён · «/).length };
       T.adult('filmdirector'); const b = T.invite(); acceptCreative47(b.id); const u = s.clock.tasks.find(t => t.id === b.task);
       s.job = null; u.progress = u.v327.st[0].m; stagesMonth327(); const c1 = s.cash; const rows2 = cancelRows27576(u).rows; cancelTask(u.id);
       out.shootKeep = s.cash === c1 && /остаётся у вас/.test(rows2.find(r => r.label === 'Аванс')?.value || '');
@@ -377,10 +384,10 @@ async function helpers(pg) {
     // П13. Аванс вернуть нечем — остальное счётом студии в рассрочку; счёт не в минусе; налог — вычет и позже.
     const p13 = await ev(pg, () => {
       T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
-      t.progress = 1; s.cash = 100; tax266().creative = 0; const back = refund327(t); const row = cancelRows27576(t).rows.find(r => r.label === 'Аванс')?.value;
+      t.progress = 1; s.cash = 100; tax266().creative = 0; delete tax266().back327; const back = refund327(t); const row = cancelRows27576(t).rows.find(r => r.label === 'Аванс')?.value;
       const n0 = s.debts.length; cancelTask(t.id); const d = s.debts.slice(n0).find(d => d.billKind32 === 'cinema327');
-      const out = { back, row, cash: s.cash, debt: d?.balance, monthly: d?.repayment35?.monthly, cred: d?.creditor32, taxBack: s.cinema327.taxBack };
-      tax266().creative = back * 3; T.month(); out.tax = tax266().creative; out.taxBack2 = s.cinema327.taxBack; return out;
+      const out = { back, row, cash: s.cash, debt: d?.balance, monthly: d?.repayment35?.monthly, cred: d?.creditor32, taxBack: tax266().back327 || 0 };
+      tax266().creative = back * 3; T.month(); out.tax = typeof taxBase266 === 'function' ? taxBase266() - (tax266().business || 0) - (tax266().rent || 0) : tax266().creative; out.taxBack2 = s.cinema327.taxBack ?? 0; return out; /* 275.92: вычет — поле базы back327, creative не урезается */
     });
     check('П13. аванс больше, чем на счёте: со счёта — сколько есть, остальное — счёт студии на 12 мес., в «Что изменится» — честно', !p13.error && p13.cash === 0 && Math.abs(p13.debt - (p13.back - 100)) <= 1 && Math.abs(p13.monthly - p13.debt / 12) < 1 && /рассрочку/.test(p13.row || '') && /Киностудия/.test(p13.cred || ''), p13);
     check('П13. налог: чего в базе года нет — вычет из следующей базы', !p13.error && Math.abs(p13.taxBack - p13.back) <= 1 && p13.taxBack2 === 0 && Math.abs(p13.tax - (p13.back * 3 - p13.back)) <= 1, p13);

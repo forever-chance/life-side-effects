@@ -97,6 +97,7 @@ function docs() {
   for (const e of G.biz330Events) {
     out.push('### ' + e.title + ' (' + e.id + ')', '', 'Кому: ' + e.kinds.map(k => names[k] || k).join(', ') + '.', '', e.text, '');
     for (const c of e.ch) out.push('- **' + c[0] + '** — ' + (c[5] === c[6] ? c[5] : 'получилось: ' + c[5] + ' Не получилось: ' + c[6]));
+    if (e.alt) out.push('', 'Другой вариант текста (275.92: собирается и он): ' + (e.alt.text || ''), '- получилось: ' + (e.alt.ok || '') + ' Не получилось: ' + (e.alt.fail || ''));
     out.push('');
   }
   const T = G.biz330T, flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => typeof v === 'string' ? [[p + k, v]] : flat(v, p + k + '.'));
@@ -368,7 +369,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     out.post = q9 ? why330(th, q9, 1) : 'нет дела';
     st.shows.forEach(x => { x.back2861 = tt; x.prem = tt + 1; });
     out.nextBack = need330(th, biz330Events.find(x => x.id === 'E33301'), tt);
-    // П10. Управляющий: вариант со спадом спроса из fx — не нейтральный; «Сыграть роль самим» при управляющем — серая.
+    // П10. Управляющий: вариант со спадом спроса из fx — не нейтральный; «Сыграть роль самостоятельно» при управляющем — серая.
     const p10 = q9 ? businessPlan254(th, q9, 1) : null;
     th.mode263 = 'manager';
     out.mgr = { neutral: p10 ? managerNeutral277c(p10) : null, self: q9 ? why330(th, q9, 2) : '' };
@@ -397,7 +398,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
   check('П5. продажа с долгом и помещением: max(0, касса + цена) + помещение, как в окне', !P.none && Math.abs(P.sale.got - P.sale.exp) < 1 && Math.abs(P.sale.got - P.sale.want) < 1, P.sale);
   check('П6. закрытие по сроку, помещение покрыло долг — след 312 «по сроку», в записи — срок предупреждения', !P.none && P.forced.status === 'closed' && P.forced.how === 'forced' && /Срок предупреждения вышел/.test(P.forced.rec), P.forced);
   check('П9. «Перенести премьеру» после премьеры — серая; возвращённый хит — не «премьера»', !P.none && P.post === 'Премьера уже прошла' && P.nextBack === null, [P.post, P.nextBack]);
-  check('П10. управляющий: вариант со спадом спроса — не нейтральный; «Сыграть роль самим» — не при управляющем', !P.none && P.mgr.neutral === false && P.mgr.self === 'Дело ведёт управляющий', P.mgr);
+  check('П10. управляющий: вариант со спадом спроса — не нейтральный; «Сыграть роль самостоятельно» — не при управляющем', !P.none && P.mgr.neutral === false && P.mgr.self === 'Дело ведёт управляющий', P.mgr);
   check('П11. грант: в стране без дотаций — тендер своим текстом; подпись в общем указателе не меняется', !P.none && P.ten && P.ten.label === 'Подать заявку' && (P.ten.grant ? P.ten.btn.some(x => /^Подать заявку/.test(x)) : P.ten.btn.some(x => /^Участвовать в тендере/.test(x)) && /тендер/.test(P.ten.txt)), P.ten);
   check('П12. людей больше предела: предупреждение в карточке, никого не уволили, нанять нельзя', !P.none && P.over.txt && P.over.n === 5 && P.over.hire === false, P.over);
   check('П14. ушедшего «своего человека» заменил новый: клиентов столько же', !P.none && P.repl.gone && P.repl.n1 === P.repl.n0, P.repl);
@@ -413,7 +414,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
   });
   check('П8. сезон событий — месяц после хода, а не прежний', !M8.none && M8.seen === M8.after, M8);
   { const dtxt = fs.readFileSync(path.join(ROOT, 'biz330-data.js'), 'utf8');
-    check('П11. тексты: «Посреди спектакля {T}», «О спектакле {T}», «со спектаклем {T}», «пьесы {T}»', /Посреди спектакля \{T\}/.test(dtxt) && /О спектакле \{T\}/.test(dtxt) && /со спектаклем \{T\}/.test(dtxt) && /автора пьесы \{T\}/.test(dtxt));
+    check('П11. тексты: «Посреди спектакля {T}», «Вокруг спектакля {T}» (275.92), «со спектаклем {T}», «пьесы {T}»', /Посреди спектакля \{T\}/.test(dtxt) && /Вокруг спектакля \{T\}/.test(dtxt) && /со спектаклем \{T\}/.test(dtxt) && /автора пьесы \{T\}/.test(dtxt));
     const g = dtxt.split('\n').filter(l => /'dispute',0,0,/.test(l));
     check('П11. «требовать оплату» (dispute) — с деньгами, если итог о них говорит', !g.some(l => /(оплатил|заплатил)/.test(l)), g); }
 

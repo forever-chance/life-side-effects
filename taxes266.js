@@ -10,6 +10,9 @@ const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}
+// 275.92: база налога за год — одна функция (год, прогноз 27514, авторские 326). back327 — вычет: аванс 327, который
+// вернули студии, уменьшает гонорары (creative) этого года, остаток вычета — на следующий; free330 — выплаты из дела без налога.
+function taxBase266(t,addCreative=0,addRent=0){t=t||tax266();const cr=Math.max(0,(t.creative||0)+addCreative-Math.max(0,t.back327||0));return Math.max(0,(t.business||0)+cr+(t.rent||0)+addRent-(t.free330||0));}
 
 // Выплаты из своего дела.
 const distributeBase266=distributeEnterprise158;
@@ -43,15 +46,16 @@ const rollYearBase266=rollYear;
 rollYear=function(...args){
  const out=rollYearBase266.apply(this,args);
  if(!s||s.dead)return out;
- const t=tax266(),base=Math.max(0,t.business+t.creative+t.rent-(t.free330||0)),rate=taxRate266(); /* 330: выплаты из дела без налога, пока вложенное не вернулось (t.free330) */
+ const t=tax266(),base=taxBase266(t),rate=taxRate266(); /* 275.92: вычет 327 — t.back327 */ /* 330: выплаты из дела без налога, пока вложенное не вернулось (t.free330) */
  const due=Math.round(base*rate+t.arrears*1.1);
- if(due<=0){t.business=t.creative=t.rent=0;t.free330=0;return out;}
+ const back=Math.max(0,(t.back327||0)-Math.max(0,t.creative||0)); /* 275.92: неиспользованный вычет — на следующий год */
+ if(due<=0){t.business=t.creative=t.rent=0;t.free330=0;if(back>0)t.back327=back;else delete t.back327;return out;}
  const paid=payExpense23(due,'Налог за год','tax266:'+s.year)?due:0;
  const parts=[t.business&&'своё дело',t.creative&&'гонорары',t.rent&&'сдача жилья'].filter(Boolean);
  const line=paid?` Налог ${Math.round(rate*100)}% с дохода (${parts.join(', ')})${t.arrears?' и прошлогодняя недоимка с пеней':''}: ${money(due)}.`
   :` Налог ${money(due)} заплатить не из чего — он перейдёт на следующий год с пеней 10%.`;
  t.arrears=paid?0:due;
- t.business=t.creative=t.rent=0;t.free330=0;
+ t.business=t.creative=t.rent=0;t.free330=0;if(back>0)t.back327=back;else delete t.back327;
  const entry=s.log.find(e=>e.title==='Итоги прожитого года'&&e.year===s.year);
  if(entry)entry.text+=line;else log('Налоги',line.trim(),'Деньги');
  return out;

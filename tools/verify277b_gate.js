@@ -377,9 +377,11 @@ async function helpers(pg) {
       // свой счётчик g.evt. Здесь шлюз выключен: проверяем сам ход перемотки — месяцы идут, окно её останавливает.
       const S = step277; step277 = function () {};
       const b = autonomousMonth; autonomousMonth = function (...a) { const r = b.apply(this, a); if (s.clock.ticks === t0 + 4) s.pending.push({ type: 'zzImportant277', id: p.id, skip: 1 }); return r; };
+      // 275.92: окно незнакомого вида с 275.90 снимается (fixes27590-q.js) — у тестового окна своё открытие.
+      const RP = resolvePending; resolvePending = function (...a) { if (s.pending[0]?.type === 'zzImportant277' && !$('#modal').open) { show('Важное', 'Тестовое окно.', [{ label: 'Понятно', fn: () => {} }]); return; } return RP.apply(this, a); };
       skipToImportant277();
       for (let i = 0; i < 200 && skip277; i++) await new Promise(r => setTimeout(r, 30));
-      autonomousMonth = b; step277 = S;
+      autonomousMonth = b; step277 = S; resolvePending = RP;
       const out = { why1: typeof skipWhy277 !== 'undefined' ? skipWhy277 : null, months: s.clock.ticks - t0, pend: s.pending.some(q => q.skip === 1), other: s.pending.map(q => q.type), speed: s.clock.speed === speed, running: s.clock.running };
       // Счётчик важного сменился — перемотка встаёт на следующем шаге.
       s.pending = []; if ($('#modal').open) closeModal(); await new Promise(r => setTimeout(r, 120)); s.pending = []; if ($('#modal').open) closeModal(); __still();

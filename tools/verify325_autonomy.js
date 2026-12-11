@@ -194,6 +194,8 @@ const PREP = () => {
         s.people = s.people.filter(p => !['Друг', 'Знакомый', 'Знакомство'].includes(p.role));
         s.social49.invitations = [];
         __set({ hobby: 1, meet: 1 }); delete s.auto325.met;
+        /* 275.92: шанс 1 — и потолок 1: иначе вечер и знакомство зависели от h2752 месяца (потолки .9/.8) и тест падал на части зёрен */
+        const cap0 = [auto325Cfg.hobby.cap, auto325Cfg.meet.cap]; auto325Cfg.hobby.cap = 1; auto325Cfg.meet.cap = 1;
         __m325(); { const tk = s.clock.tasks.find(x => x.kind === 'hobby325'); if (tk) { tk.hobby = 'sport'; tk.act325 = 'Поплавать в бассейне'; } }
         const nP = s.people.length, logM = s.log.length; const R3 = __rand(); __finish(); out.meetRand = R3();
         const np = s.people.slice(nP);
@@ -203,7 +205,7 @@ const PREP = () => {
         __m325(); { const tk = s.clock.tasks.find(x => x.kind === 'hobby325'); if (tk) { tk.hobby = 'sport'; tk.act325 = 'Поплавать в бассейне'; } } const nP2 = s.people.length; __finish(); out.metAgain = s.people.length - nP2;
         // друзей много — нет
         delete s.auto325.met; for (let i = 0; i < 6; i++) __person('Друг', 60);
-        __m325(); { const tk = s.clock.tasks.find(x => x.kind === 'hobby325'); if (tk) { tk.hobby = 'sport'; tk.act325 = 'Поплавать в бассейне'; } } const nP3 = s.people.length; __finish(); out.metMany = s.people.length - nP3;
+        __m325(); { const tk = s.clock.tasks.find(x => x.kind === 'hobby325'); if (tk) { tk.hobby = 'sport'; tk.act325 = 'Поплавать в бассейне'; } } const nP3 = s.people.length; __finish(); out.metMany = s.people.length - nP3; [auto325Cfg.hobby.cap, auto325Cfg.meet.cap] = cap0;
         // --- 5. прибавка ---
         __work(); const c18 = company18(); c18.offers = [];
         const mk = () => { const j = s.job, c = company18(); const o = { id: id16('career-offer'), employerId: c.id, kind: 'salary', status: 'offered', expires: s.clock.ticks + 6, oldTitle: j.title, oldSalary: j.salary, oldGrade: c.grade, title: j.title, salary: Math.round(j.salary * 1.05), grade: c.grade, department: j.department || 'Основная команда' }; c.offers.push(o); return o; };

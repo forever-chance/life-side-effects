@@ -225,7 +225,10 @@ async function life(pg, country) {
     b.final272.until = s.clock.ticks + 1;
     x.search = false; delete x.searchView78; delete x.searchTouched305;
     const m0 = s.mood;
+    /* 275.92: хватает личных денег — недостачу по сроку покрывают они; здесь проверяется закрытие — денег на месяц нет */
+    const cash0 = s.cash; s.cash = 0;
     T.month(b, 1);
+    s.cash += cash0;
     const out = { status: b.status, mood1: m0 - s.mood, gapBefore, months, fc: { L1, L2, L3 }, search: !!x.search };
     const d = s.debts.find(d => d.billKind32 === 'business312');
     out.debt = d && { bal: d.balance, monthly: Math.round(d.repayment35.monthly), plan: d.repayment35.status, next: d.repayment35.next - s.clock.ticks, name: debtName27514(d) };

@@ -527,7 +527,7 @@ function card329(spec,fn){
  try{return fn();}finally{if(card)nextCard273=null;}
 }
 function back329(b){if(typeof selectEnterprise168==='function'&&s.enterprise152?.id!==b.id)selectEnterprise168(b.id);enterpriseMenu152();}
-function asNames329(b,set){return items329(b).filter(x=>(set||set329(b)).includes(x[0])).map(x=>x[1]).join(', ');}
+function asNames329(b,set){return items329(b).filter(x=>(set||set329(b)).includes(x[0])).map((x,i)=>i&&/^[А-ЯЁ][а-яё]/.test(x[1])?x[1].charAt(0).toLowerCase()+x[1].slice(1):x[1]).join(', ');} /* 275.92: внутри списка — со строчной */
 function nextOcc329(b){
  const T=s.clock.ticks;
  for(let k=1;k<=13;k++){const t=T+k,o=occAt329(b,t,monthAt329(t));if(o.length)return [o[0][0],o[0][1],t];}
@@ -595,7 +595,7 @@ function priceMenu329(id,from){
   ...(legacy?[{label:'Ценник · '+money329(b,tag329(b,legacy.price)),hint:fill329(biz329T.priceLegacy,{X:legacy.label.toLowerCase(),P:dpct329(legacy.price),D:dpct329(legacy.demand)}),disabled:true,why:biz329T.priceNow,fn:()=>{}}]:[]),
   ...biz329Cfg.levels.map(pl=>{const r=fc329(b,{pl}),now=lv!=null?pl===lv:!legacy&&Math.abs(pl-cur)<.001;
    const pd=pricing329(b,pl),pc=pricing329(b,lv);
-   return {label:'Ценник · '+money329(b,tag329(b,pl)),hint:(pl===1?'как у всех':dpct329(pl)+' к рынку')+' · покупателей '+dpct329(pd.demand/pc.demand)+(now?' · сейчас':' · '+fcText329(b,r)),
+   return {label:'Ценник · '+money329(b,tag329(b,pl)),hint:(pl===1?'как у всех':dpct329(pl)+' к рынку')+' · покупателей '+dpct329(pd.demand/pc.demand)+(now?'':' · '+fcText329(b,r)) /* 275.92: «сейчас» — в причине серой кнопки */,
     disabled:now||!!away,why:now?biz329T.priceNow:away,fn:()=>{if(!saveLevel329(id,pl))return toast(biz329T.none);back();}};}),
   {label:'Назад',fn:back}
  ];

@@ -480,7 +480,7 @@ function tieMonth303(st,t,queued){
   const P=far[0];
   if(P){
    const tie=tie303(P);
-   if(tie==='broken'){if(rec303('hol-03',{par:P}))R['hol-03']=t;}
+   if(tie==='broken'){if(ok('hol-03',36)&&(st.cnt['hol-03']||0)<K.maxHol&&rec303('hol-03',{par:P})){R['hol-03']=t;st.cnt['hol-03']=(st.cnt['hol-03']||0)+1;}} /* 275.92: как hol-01/02 — не каждый год */
    else if(tie==='warm'&&fin303(P.age)>=70&&(R['hol-01']??-99)>t-13&&sketchOk303()){if(rec303('hol-04',{par:P}))R['hol-04']=t;}
    else if(!queued&&(tie==='warm'||tie==='tense')&&ok(tie==='warm'?'hol-01':'hol-02',20)&&(st.cnt[tie==='warm'?'hol-01':'hol-02']||0)<K.maxHol&&h303('hol|'+t)<K.hol*freq303()){return queue303('tie303',tie==='warm'?'hol-01':'hol-02',t,{pid:P.id,personId:mate?.id});}
   }
