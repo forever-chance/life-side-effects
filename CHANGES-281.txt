@@ -156,3 +156,11 @@ verify304_storage 79/79, verify275_saves 74/74, verify273_card 216/216 (поря
 16. Калибровка — 24 траектории, не 30 (исправлено выше).
 Тест verify281_illness.js — раздел 4 (по пункту на каждое исправление): 52/52.
 
+Слияние с main (330): кэш life-offline-317.75, director277-data.js ?v=317.75, файлы 281 ?v=317.75; illness281*.js — после
+biz330.js; order_check.js — LATE.illness281 = 330; verify329_biz — версия main (кэш «не ниже 317.72»).
+Тесты после исправлений и слияния (по одному): verify281_illness 52/52 (с индексом и INF=off), verify2581_death 53/53 (оба),
+verify284_health 58/58, verify2753_illness 116/116, verify2758_fixes 164/164, verify309_finale 42/42, verify315_injury
+69/69 (LIVES=0), verify274_continue 126/126, verify27514_budget 37/37, verify302_hours 155/155, verify27563_sverka 82/82,
+verify304_storage 79/79, verify275_saves 74/74, verify273_card 216/216, verify27590_sverka 67/67, verify329_biz 56/56,
+verify330_biz 51/51 с OLD_REF=ff24dcc (по умолчанию OLD_REF=origin/main — а там 330 уже есть, раздел П1 «откат» падает
+и на main); text_audit — без новых находок относительно main; illness281_fit — см. п. 11.
