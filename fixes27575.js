@@ -718,7 +718,7 @@ if(B27575.bzHireOption272)bzHireOption272=function(b,...rest){
  try{
   if(o&&o.disabled&&!o.why){
    const staff=enterpriseStaff155(b),wage=enterpriseWage155(b),T=T75();
-   o.why=staff.length>=3?T.hireFull:T.hireCash(bzMoney272(b,wage*(staff.length+1)*2),bzMoney272(b,b.cash));
+   o.why=staff.length>=(typeof staffLimit330==='function'?staffLimit330(b):3)/* 330 */?(typeof staffWhy330==='function'?staffWhy330(b):T.hireFull):T.hireCash(bzMoney272(b,wage*(staff.length+1)*2),bzMoney272(b,b.cash));
   }
  }catch(e){}
  return o;
@@ -731,7 +731,7 @@ if(typeof enterpriseMenu152==='function'){
   if(!b||b.status!=='active')return base.apply(this,args);
   return patchShow75(()=>base.apply(this,args),opts=>opts.map(o=>{
    if(!o||!o.disabled||o.why||!/^Нанять сотрудника/.test(String(o.label||'')))return o;
-   try{const staff=enterpriseStaff155(b),wage=enterpriseWage155(b),T=T75();return {...o,why:staff.length>=3?T.hireFull:T.hireCash(bzMoney272(b,wage*(staff.length+1)*2),bzMoney272(b,b.cash))};}catch(e){return o;}
+   try{const staff=enterpriseStaff155(b),wage=enterpriseWage155(b),T=T75();return {...o,why:staff.length>=(typeof staffLimit330==='function'?staffLimit330(b):3)/* 330 */?(typeof staffWhy330==='function'?staffWhy330(b):T.hireFull):T.hireCash(bzMoney272(b,wage*(staff.length+1)*2),bzMoney272(b,b.cash))};}catch(e){return o;}
   }));
  };
 }

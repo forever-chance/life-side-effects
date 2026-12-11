@@ -388,8 +388,8 @@ function bzBranchMonth272(b,plan,h,modMult=plan.multMain){
 // ---------- 4. Расширение по виду ----------
 function bzHireOption272(b,back){
  const staff=enterpriseStaff155(b),wage=enterpriseWage155(b);
- return {label:'Нанять сотрудника',hint:bzMoney272(b,wage)+'/мес.'+(staff.length>=3?' · команда уже полная':''),
-  disabled:staff.length>=3||b.cash<wage*(staff.length+1)*2,fn:()=>{selectEnterprise168(b.id);if(!hireEnterprise155(b.id))toast('Проверьте резерв на две зарплаты и то, что вы в городе дела.');back();}};
+ return {label:'Нанять сотрудника',hint:bzMoney272(b,wage)+'/мес.'+(staff.length>=(typeof staffLimit330==='function'?staffLimit330(b):3)/* 330 */?' · команда уже полная':''),
+  disabled:staff.length>=(typeof staffLimit330==='function'?staffLimit330(b):3)||b.cash<wage*(staff.length+1)*2,fn:()=>{selectEnterprise168(b.id);if(!hireEnterprise155(b.id))toast('Проверьте резерв на две зарплаты и то, что вы в городе дела.');back();}};
 }
 branchMenu159=function(b){
  if(!b)return;
@@ -551,7 +551,7 @@ function bzLeaveAnswer272(b,p,r,pay,pr){
  const staff=enterpriseStaff155(b);
  show(p.name,ok?(f?'Согласилась':'Согласился')+' остаться за '+bzMoney272(b,pay)+' в месяц. Прибавка — с этого месяца.':
   'Всё равно уходит: надбавка не помогла. Через месяц '+p.name+' освободит место.',[
-  ...(ok?[]:[{label:'Нанять замену заранее',hint:bzMoney272(b,wage)+'/мес.',disabled:staff.length>=3||b.cash<wage*(staff.length+1)*2,
+  ...(ok?[]:[{label:'Нанять замену заранее',hint:bzMoney272(b,wage)+'/мес.',disabled:staff.length>=(typeof staffLimit330==='function'?staffLimit330(b):3)/* 330 */||b.cash<wage*(staff.length+1)*2,
    fn:()=>{selectEnterprise168(b.id);if(!hireEnterprise155(b.id))toast('Проверьте резерв на две зарплаты и то, что вы в городе дела.');next();}}]),
   {label:'Хорошо',fn:next}]);
 }

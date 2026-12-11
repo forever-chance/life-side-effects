@@ -223,7 +223,7 @@ function hireEnterprise155(id){
  if(business?.id!==id||business.status!=='active'||enterpriseBlock152()||
   business.country!==s.country||business.city!==residenceCity()||travelActive52())return false;
  const wage=enterpriseWage155(business),staff=enterpriseStaff155(business);
- if(staff.length>=enterpriseStaffLimit155)return false;
+ if(staff.length>=(typeof staffLimit330==='function'?staffLimit330(business):enterpriseStaffLimit155))return false; /* 330: сколько людей — по помещению */
  if(business.cash<wage*(staff.length+1)*2)return false;
  const worker=person('Сотрудник своего дела',rnd(20,60),undefined,business.country,business.city);
  worker.city18=business.city;
@@ -591,7 +591,7 @@ function enterpriseMenu152(){
     {label:business.partner158?'Совладелец · 25%':'Пригласить совладельца',fn:()=>enterprisePartnerMenu158(business)},
     {label:'Сменить помещение',fn:()=>enterprisePremisesMenu157(business)},
     {label:'Цены, реклама и оборудование',fn:()=>enterpriseDevelopmentMenu156(business)},
-    {label:'Нанять сотрудника',hint:amount(wage)+'/мес. · 8 ч/нед.',disabled:staff.length>=3||business.cash<wage*(staff.length+1)*2,fn:()=>{
+    {label:'Нанять сотрудника',hint:amount(wage)+'/мес. · 8 ч/нед.',disabled:staff.length>=(typeof staffLimit330==='function'?staffLimit330(business):3)/* 330 */||business.cash<wage*(staff.length+1)*2,fn:()=>{
      if(!hireEnterprise155(business.id))toast('Проверьте резерв и доступность дела.');
     }},
     ...staff.map(worker=>({label:'Сотрудник · '+worker.name,fn:()=>show(worker.name,'Работает 8 часов в неделю.',[
