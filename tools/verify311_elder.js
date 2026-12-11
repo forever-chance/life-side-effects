@@ -26,6 +26,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await require('./det27567.js').install(ctx); // 275.90: зерно жизни не зависит от нагрузки машины (сверка №13)
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -44,6 +45,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__now0) window.__now0();
     Math.random = seeded269(seed);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}

@@ -18,6 +18,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
+  await require('./det27567.js').install(ctx); // 275.90: зерно жизни не зависит от нагрузки машины (сверка №13)
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -36,6 +37,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', '');
+    if (window.__now0) window.__now0();
     Math.random = seeded269(seed);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -114,7 +116,8 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         // Пенсия по снимку: строка «Стаж» в «Пенсия и пособия» — нынешний стаж (с годами работы после назначения).
         const pc = pensionCalc283(), card = typeof pensionCard27544 === 'function' ? pensionCard27544() : null, row = card?.rows.find(x => x.label === 'Стаж');
         const stazh = { held: !!pc.held27563, months: pc.months, snapMonths: pc.rec27563Months, recM: st.rec.eg.m, row: row?.value, want: yearsWord283(st.rec.eg.m) };
-        // Прогноз = факт: три месяца пенсии.
+        // Прогноз = факт: три месяца пенсии. 275.90: «привычка сама» 277.1 — случайная трата вне прогноза (275.44).
+        try { thought277.auto.base = 0; } catch (e) {}
         const F = forecast27514(3).map(f => f.cash); const got = [];
         for (let i = 0; i < 3; i++) { __month(); got.push(s.cash); }
         return { P0, P1, I0, I1, x0, x1, snap: !!st.ret.rec27563, F, got, age: s.age, stazh };

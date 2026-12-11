@@ -32,6 +32,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await require('./det27567.js').install(ctx); // 275.90: зерно жизни не зависит от нагрузки машины (сверка №13)
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -50,6 +51,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__now0) window.__now0();
     Math.random = seeded269(seed);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -176,7 +178,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         // --- 3. гости ---
         const F = __person('Друг', 70, 33, 'f'); F.city18 = other; F.privateCash = c().cost; F.inner.trust = 70;
         out.dist = __cap(() => meetingsMenu53(F.id));
-        out.distOpt = (out.dist?.o || []).find(o => /^Позвать в гости · /.test(o.label)) || null;
+        out.distOpt = (out.dist?.o || []).find(o => /^Позвать (к себе )?в гости/.test(o.label)) || null;
         out.gm = __cap(() => guestMenu323(F.id));
         const near = __person('Друг', 70, 33, 'm');
         out.nearWhy = can323('guest', 'player', near);
@@ -201,12 +203,15 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         s.clock.ticks = T0;
         // --- 4. год подготовки ---
         Q.childrenWish = 'yes'; Q.childConsent = false;
+        // 275.90: желание партнёра — и в предпочтениях 277.2 (иначе оно выпадает по зерну жизни, тест мигал).
+        try { prefsOwn2772(Q).kids = kidsOf27547(Q).length + 1; } catch (e) {}
         out.prepSure = __cap(() => prepMenu65());
         out.kidsSame = [can323('children', Q, 'player'), can323('children', 'player', Q)];
         Q.noKids27561 = { tick: s.clock.ticks, by: 'player', n: 0, ok: 'accepted' };
         out.noKids = [initiativeWhy68(Q, 'children'), can323('children', 'player', Q)];
         delete Q.noKids27561;
         Q.childrenWish = 'no';
+        try { prefsOwn2772(Q).kids = 0; } catch (e) {}
         out.prepNo = __cap(() => prepMenu65());
         const pr = persuade27586(Q, 'kids323', { imp: mirror323Cfg.kids.imp + mirror323Cfg.kids.no, comp: mirror323Cfg.kids.comp });
         const R2 = __rand(); kidsAsk323(Q.id); out.kRand = R2();
@@ -240,7 +245,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         check(fo && /согласие \d+%/.test(fo.hint), '2. в «Быт и договорённости» — согласие числом', fo);
         const ab = (r.abroad54?.o || []).find(o => /^Переехать к партнёру · /.test(o.label));
         check(!!ab && !ab.disabled, '2. партнёр в другой стране — «Переехать к партнёру · Город»', r.abroad54?.o);
-        check(r.distOpt && !r.distOpt.disabled && /согласие \d+%/.test(r.distOpt.hint), '3. «Общение · Имя» — «Позвать в гости · Имя» с согласием', r.distOpt);
+        check(r.distOpt && !r.distOpt.disabled && /согласие \d+%/.test(r.distOpt.hint), '3. «Общение · Имя» — «Позвать к себе в гости» с согласием', r.distOpt);
         check(r.gm && r.gm.o.length >= 2 && /^Позвать и оплатить дорогу/.test(r.gm.o[1].label), '3. окно гостей: позвать или позвать и оплатить дорогу', r.gm?.o);
         check(/в вашем городе/.test(r.nearWhy), '3. человек в вашем городе — причина (позовите на встречу)', r.nearWhy);
         check(r.gNo.res === false && /^Не сможет приехать · /.test(r.gNo.rec || '') && /^Позвать снова можно с /.test(r.gNo.why), '3. отказ — запись и повтор через полгода (с датой)', r.gNo);
@@ -253,7 +258,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         check(r.kidsSame[0] === '' && r.kidsSame[1] === '', '4. одна проверка: обе стороны можно', r.kidsSame);
         check(r.noKids[0] && r.noKids[0] === r.noKids[1], '4. «больше детей не будет» — одна причина у инициативы и у вас', r.noKids);
         const pn = (r.prepNo?.o || []).find(o => o.label === 'Предложить год подготовки');
-        check(pn && /^да \d+% · подумать \d+% · нет \d+%$/.test(pn.hint), '4. не хочет детей — уговор числами', pn);
+        check(pn && /^согласится \d+% · попросит подумать \d+% · откажет \d+%$/.test(pn.hint), '4. не хочет детей — уговор числами', pn);
         check(r.kids.out === 'yes' ? r.kids.prep === 'preparing' && r.kids.wish === 'yes' : !!r.kids.mem && /^Разговор о ребёнке · /.test(r.kids.rec || ''), '4. исход уговора = числа на кнопке', r.kids);
         check(r.kRand === 0, '4. уговор не тратит Math.random', r.kRand);
         check(r.read && r.readRand === 0, '6. отрисовка и окна не пишут и не тратят случайных чисел', [r.read, r.readRand, r.readD]);
@@ -314,7 +319,8 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         check(!!so, '5. секции — «… согласится — N%» в подсказке', r.sec?.o);
         check(r.club.want === r.club.joined, '5. секция: ответ родителя = число (записались или нет)', r.club);
         check(r.club.joined || /^Просьба о секции · /.test(r.club.rec || ''), '5. отказ — запись «Просьба о секции · …»', r.club);
-        check(r.cRand === 0, '5. просьба о секции не тратит Math.random', r.cRand);
+        // 275.90: «да» записывает прежним joinClub19 (он сам заводит состав клуба и тратит свои Math.random, как своя запись кнопкой).
+        check(r.club.joined || r.cRand === 0, '5. отказ в просьбе о секции не тратит Math.random («да» — как своя запись, joinClub19)', r.cRand);
         check(r.camp.none ? false : r.camp.want === r.camp.plan && r.camp.rec === 'Просьба о лагере', '5. лагерь: ответ родителя = число, смена в планах семьи', r.camp);
         check(r.aRand === 0 || r.camp.none, '5. просьба о лагере не тратит Math.random', r.aRand);
         check(r.read && r.readRand === 0, '6. отрисовка и окна не пишут (ребёнок)', [r.read, r.readRand]);
@@ -410,7 +416,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
       if (r.error) check(false, '7. сценарий находок (взрослый)', r.error);
       else {
         check(r.k1 === 'Вы живёте в разных городах', '7.1 не хочет детей и живёт в другом городе — причина «разные города» (не уговор)', r.k1);
-        check(r.k2 === 'Сейчас не до этого', '7.1 напряжение 75 — причина и при «не хочет»', r.k2);
+        check(r.k2 === 'Между вами слишком много напряжения', '7.1 напряжение 75 — причина и при «не хочет»', r.k2);
         check(r.k3 === 'Поздно для ещё одного ребёнка', '7.1 героине 56 — «поздно»', r.k3);
         check(r.k4 === 'Младшему ещё нет года', '7.1 младшему нет года — серая, хоть и «хочет»', r.k4);
         check(r.k5 === '', '7.1 без причин — можно', r.k5);
@@ -418,7 +424,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         check(r.engine.state === 'cancelled' && r.engine.occ && !r.engine.cohabit && /^Переезд не состоялся · /.test(r.engine.rec || ''), '7.2 старое приглашение к концу: жить негде — переезд не состоялся, мама не вытеснена', r.engine);
         check(/Доверие 40/.test(r.planned), '7.2 при вашем запланированном переезде доверие всё равно проверяется', r.planned);
         check(r.wife.here === false && r.wife.same && r.wife.opt && r.wife.opt.disabled && /первой женой/.test(r.wife.opt.why), '7.2 вторая жена: «Пригласить к себе» — серая, общий дом только с первой', r.wife);
-        check(/не на что переехать/.test(r.farMoney), '7.6 партнёр издалека без денег — не предлагает', r.farMoney);
+        check(/не может оплатить переезд/.test(r.farMoney), '7.6 партнёр издалека без денег — не предлагает', r.farMoney);
         check(r.fee.task && r.fee.took > 0 && r.fee.back === 0, '7.6 сбор партнёра: взят при согласии и возвращён при отмене', r.fee);
         check(r.gateN === 0, '7.7 «Отказаться» в окне недели — номер попытки не растёт (ответ не перебрасывается)', r.gateN);
         check(r.gfare.paidGuest === r.gfare.fare && r.gfare.heroPaid === r.gfare.hosp, '7.6 дорогу без вашей оплаты гость платит сам', r.gfare);

@@ -129,7 +129,7 @@ function text278(p, w) {
   case 'away289': { const g = w.gid && s.people.find(x => x.id === w.gid); return fill278(w.gid ? (g?.gender === 'm' ? T.grandpa : T.grandma) : T.awayKid, p, o); }
   case 'trip': return fill278(w.withHero ? T.withHero : T[w.kind] || T.sit, p, o);
   case 'moved': return fill278(T.moved, p, o);
-  case 'far': return fill278(w.cc !== s.country ? T.farCountry : T.farCity, p, o);
+  case 'far': { /* 275.90: страна — с предлогом («живёт во Франции») */ let S = 'в другой стране'; try { if (w.cc !== s.country && typeof inCountry27536 === 'function' && countries[w.cc]) S = inCountry27536(w.cc) || S; } catch (e) {} return fill278(w.cc !== s.country ? T.farCountry : T.farCity, p, { ...o, S }); }
  }
  return '';
 }

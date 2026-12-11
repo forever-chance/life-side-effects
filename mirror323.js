@@ -154,7 +154,7 @@ function farAccept323(q, P) {
  const city = residenceCity();
  task16('inviteMove', 'Переезд · ' + P.name, C323.far.months, { personId: P.id, country: s.country, city, far323: 1, fee323: fee, feeCc323: P.country }, 0);
  if (typeof remember === 'function') remember(P, 'решили жить вместе: переезд к вам · ' + city);
- rec323(fill323(T323.coh.farTitle, { N: P }), fill323(T323.coh.farText, { N: P, C: city }), 'Отношения');
+ rec323(fill323(T323.coh.farTitle, { N: P }), fill323(T323.coh.farText, { N: P, C: city, M: C323.far.months }), 'Отношения');
  save(); render();
  return true;
 }
@@ -168,7 +168,7 @@ if (B323.respondInitiative68) respondInitiative68 = function (id, accept, ...r) 
 if (B323.initiativeMenu68) initiativeMenu68 = function (id, ...r) {
  const q = typeof initiatives68 === 'function' ? initiatives68().offers.find(x => x.id === id) : null, P = q && living(q.person);
  if (!q || !P || q.kind !== 'cohabit' || local323(P)) return B323.initiativeMenu68.call(this, id, ...r);
- return patchShow323(t => String(t).startsWith(P.name + ' '), (t, text) => ({ text: fill323(T323.coh.farOffer, { N: P, C: residenceCity() }) + '\n' + text }),
+ return patchShow323(t => String(t).startsWith(P.name + ' '), (t, text) => ({ text: fill323(T323.coh.farOffer, { N: P, C: residenceCity(), M: C323.far.months }) + '\n' + text }),
   () => B323.initiativeMenu68.call(this, id, ...r));
 };
 // Ваш ход в одном городе: проверка — та же, ответ — число на кнопке (h2752 вместо Math.random), итог — как у инициативы.
@@ -215,9 +215,12 @@ if (B323.familyHouseholdPerson270) familyHouseholdPerson270 = function (id, ...r
  }), () => B323.familyHouseholdPerson270.call(this, id, ...r));
 };
 // «Пригласить переехать к себе» (family61): для партнёра — та же проверка жилья и доверия; согласие — число на кнопке.
+// 275.90: «· нужно согласие» и сразу «· согласие N%» — повтор; число заменяет слова.
+function noAsk323(h) { return String(h || '').replace(/ · нужно согласие/, ''); }
 function followOdds323(p) { return cl323(.3 + fin323(p?.inner?.trust) * .004 + (p?.want === 'travel' ? .15 : p?.want === 'roots' ? -.2 : 0), .15, .95); }
 if (B323.followWhy61) followWhy61 = function (p, d, ...r) {
  const w = B323.followWhy61.call(this, p, d, ...r);
+ if (!w && p && s && !s.dead && otherWife323(p)) return wifeWhy323(); /* 275.90: вторая жена — общий дом только с первой */
  if (w || !p || !s || s.dead || currentPartner()?.id !== p.id) return w;
  // Вы готовите свой переезд (d.planned) — жильё смотрим не сейчас, а когда партнёр приедет (finishTask ниже).
  try { return cohabitWhy323(p, 'invite', { noHouse: !!d?.planned }); } catch (e) { return w; }
@@ -231,7 +234,7 @@ if (B323.familyMoveMenu61) familyMoveMenu61 = function (id = null, ...r) {
  if (!p || !s || s.dead) return B323.familyMoveMenu61.call(this, id, ...r);
  const label = 'Предложить переезд · ' + p.name;
  return patchShow323((t, o) => t === 'Переезд с семьёй' && (o || []).some(x => lab323(x) === label), (t, text, opts) => ({
-  opts: opts.map(o => lab323(o) !== label || o.disabled ? o : { ...o, hint: String(o.hint || '') + fill323(T323.follow.chance, { X: pct323(followOdds323(p)) }) })
+  opts: opts.map(o => lab323(o) !== label || o.disabled ? o : { ...o, hint: noAsk323(o.hint) + fill323(T323.follow.chance, { X: pct323(followOdds323(p)) }) })
  }), () => B323.familyMoveMenu61.call(this, id, ...r));
 };
 // «Предложить переезд к себе» (family-school: inviteAbroadMenu → engine05 sendMoveInvite05, свой бросок Math.random): нынешний
@@ -262,7 +265,7 @@ if (B323.householdMenu54) householdMenu54 = function (...args) {
    }
    if (l === 'Пригласить переехать к себе') {
     const why = followWhy61(P, familyDestination61());
-    return why ? { ...o, disabled: true, why, hint: why } : { ...o, hint: String(o.hint || 'Три месяца · нужно согласие') + fill323(T323.follow.chance, { X: pct323(followOdds323(P)) }) };
+    return why ? { ...o, disabled: true, why, hint: why } : { ...o, hint: noAsk323(o.hint || 'Три месяца') + fill323(T323.follow.chance, { X: pct323(followOdds323(P)) }) };
    }
    return o;
   });
@@ -337,11 +340,11 @@ function guestMenu323(id, back) {
  ];
  let place = '';
  try { place = typeof placeLine27543 === 'function' ? placeLine27543(p) : ''; } catch (e) { place = ''; }
- if (typeof nextCard273 !== 'undefined') nextCard273 = { kind: 'guest323', area: T.area, title: fill323(T.title, { N: p }), h2: 'hide', build: () => ({
+ if (typeof nextCard273 !== 'undefined') nextCard273 = { kind: 'guest323', area: T.area, title: fill323(T.title, { N: p }), h2: 'hide', build: () => ({ text: false, sub: fill323(T.intro, { N: p }) /* 275.90: вводный текст — наверху, а не за двумя раскрытиями */,
   rows: [{ label: T.rowWho, value: place || p.name }, { label: T.rowStay, value: fill323(T.rowStayV, { S: money(S) }) },
    { label: T.rowRoad, value: fill323(T.rowRoadV, { S: money(F), N: p }) }, { label: T.rowWeek, value: fill323(T.rowWeekV, { X: C323.guest.hours }) }],
   main: [lab323(opts[0]), lab323(opts[1])], foot: [T.back] }) };
- try { show(fill323(T.title, { N: p }), fill323(T.intro, { N: p }), opts); } finally { if (typeof nextCard273 !== 'undefined') nextCard273 = null; }
+ try { show(fill323(T.title, { N: p }), typeof nextCard273 !== 'undefined' ? '' : fill323(T.intro, { N: p }), opts); } finally { if (typeof nextCard273 !== 'undefined') nextCard273 = null; } /* 275.90: текст — подписью карточки */
 }
 // Ответ — число на кнопке (h2752 по человеку, месяцу и номеру попытки). Номер попытки растёт только с ответом «нет» или с
 // записанным делом: «Отказаться» в окне недели не перебрасывает ответ.
@@ -395,7 +398,7 @@ function guestFinish323(t) {
   guestRefund323(t, false);
   archiveTask05(t, 'cancelled');
   const who = p || (s.people || []).find(x => x.id === t.guest323);
-  if (who) rec323(fill323(T.offTitle, { N: who }), fill323(away && p && !busy ? T.offHome : T.off, { N: who, R: p ? T.offBusy : T.offGone }), 'Общение');
+  if (who) rec323(fill323(T.offTitle, { N: who }), fill323(!p ? T.offDead : away && !busy ? T.offHome : T.off, { N: who, R: T.offBusy }), 'Общение'); /* 275.90: умер — свой текст */
   return;
  }
  rel323(p, { affection: C323.guest.aff, trust: C323.guest.tr });
@@ -417,9 +420,12 @@ if (B323.distanceMenu27543) distanceMenu27543 = function (id, ...r) {
  if (!p || !s || s.dead || s.age < 18 || fin323(p.age) < 18) return B323.distanceMenu27543.call(this, id, ...r);
  return patchShow323((t, o) => Array.isArray(o) && String(t).endsWith(p.name), (t, text, opts) => {
   const why = guestWhy323(p);
-  const add = { label: fill323(T323.guest.btn, { N: p }), hint: why || fill323(T323.guest.hint, { X: pct323(guestOdds323(p, false)), S: money(hosp323()) }), disabled: !!why, why: why || undefined, fn: () => guestMenu323(id, () => distanceMenu27543(id)) };
+  // 275.90: окно и так о человеке — на кнопке без имени; вводный текст знает, что можно позвать к себе.
+  const add = { label: T323.guest.btnHere, hint: why || fill323(T323.guest.hint, { X: pct323(guestOdds323(p, false)), S: money(hosp323()) }), disabled: !!why, why: why || undefined, fn: () => guestMenu323(id, () => distanceMenu27543(id)) };
   const i = opts.findIndex(o => /^Обсудить, кто к кому|^Съехаться/.test(lab323(o)));
-  return { opts: i >= 0 ? [...opts.slice(0, i), add, ...opts.slice(i)] : [...opts, add] };
+  let tx = String(text || '');
+  if (!why) tx = /можно [^.\n]* или [^.\n]*\./.test(tx) ? tx.replace(/(можно [^.\n]*) или ([^.\n]*)\./, '$1, $2 ' + T323.guest.verbOr) : tx.replace(/(можно [^.\n]*)\./, '$1 ' + T323.guest.verbOr);
+  return { text: tx, opts: i >= 0 ? [...opts.slice(0, i), add, ...opts.slice(i)] : [...opts, add] };
  }, () => B323.distanceMenu27543.call(this, id, ...r));
 };
 
@@ -482,7 +488,9 @@ function kidsAsk323(id) {
  }
  const st = st323();
  st.kids[P.id] = { t: tk, until: tk + (r.out === 'comp' ? C323.kids.retryComp : C323.kids.retryNo) };
- rec323(fill323(r.out === 'comp' ? T.compTitle : T.noTitle, { N: P }), fill323(pick323(r.out === 'comp' ? T.comp : T.no, 'k|' + P.id + '|' + tk), { N: P }), 'Семья');
+ let more = false; /* 275.90: «ещё одного» — только если общие дети уже есть */
+ try { more = typeof kidsOf27547 === 'function' && kidsOf27547(P).length > 0; } catch (e) { more = false; }
+ rec323(fill323(r.out === 'comp' ? T.compTitle : T.noTitle, { N: P }), fill323(pick323(r.out === 'comp' ? T.comp : T.no[more ? 'more' : 'none'], 'k|' + P.id + '|' + tk), { N: P }), 'Семья');
  save();
  return false;
 }
@@ -507,11 +515,22 @@ function ptype323(P) { try { return typeof parentType289 === 'function' ? parent
 
 // --- секция ---
 function clubFee323(type) { return Math.round(fin323(c().cost) * fin323(clubsCatalog19[type]?.fee)); }
+// 275.90: дома «тяжело» (298, ступень 2+) и в этом году родители уже сказали «нет денег на взнос» — та же причина, что у 298.
+function poorNo323(type) {
+ try {
+  if (povStep323() < 2 || typeof paidClub298 !== 'function' || !paidClub298(type)) return '';
+  if (typeof fundValid298 === 'function' && fundValid298(type)) return '';
+  const a = s.child298?.clubAsk?.[type];
+  return a && t323() - fin323(a.t) < 12 && !['yes', 'fund'].includes(a.out) ? (typeof extra298 !== 'undefined' && extra298?.clubNoMoney) || T323.club.money : '';
+ } catch (e) { return ''; }
+}
 function clubWhy323(type) {
  const T = T323.club;
  if (ill323()) return T.ill;
  const S = clubFee323(type);
- if (typeof expenseAvailable231 === 'function' && expenseAvailable231() < S) return fill323(T.money, { S: money(S) });
+ if (typeof expenseAvailable231 === 'function' && expenseAvailable231() < S) return T.money;
+ const poor = poorNo323(type);
+ if (poor) return poor;
  const g = rd323().club?.[type];
  if (g && fin323(g.until) > t323()) return fill323(T.retry, { D: when323(g.until) });
  return '';
@@ -530,6 +549,8 @@ function clubAsk323(type) {
   save(); render(); return false;
  }
  if (typeof toast === 'function') toast(fill323(T323.club.yesToast, { P }));
+ // 275.90: родитель уже сказал «да» — окно 298 «Взнос до пятницы» второй раз не спрашивает (число на кнопке = исход).
+ try { if (povStep323() >= 2 && typeof paidClub298 === 'function' && paidClub298(type) && typeof clubOut298 === 'function') clubOut298(type, 'yes'); } catch (e) { console.error(e); }
  return joinClub19(type);
 }
 if (B323.sectionGroup67) sectionGroup67 = function (min, max, personId = null, ...r) {
@@ -546,7 +567,13 @@ if (B323.sectionGroup67) sectionGroup67 = function (min, max, personId = null, .
 };
 
 // --- к другу с ночёвкой (ответ — как у приглашения childhood67: родитель с наибольшей близостью, min(0,95; 0,4 + близость/160)) ---
-function sleepParent323() { try { return parents17().filter(childLocal55).sort((a, b) => fin323(b.bond) - fin323(a.bond))[0] || null; } catch (e) { return null; } }
+// 275.90: родитель, с которым живёте (homeParents298 — не под стражей), не в отъезде и не в больнице (where278).
+function sleepParent323() {
+ try {
+  const list = typeof homeParents298 === 'function' ? homeParents298() : parents17().filter(childLocal55);
+  return list.filter(p => !(typeof busy278 === 'function' && busy278(p))).sort((a, b) => fin323(b.bond) - fin323(a.bond))[0] || null;
+ } catch (e) { return null; }
+}
 function sleepOdds323(P) { return Math.min(.95, .4 + (P?.bond || 40) / 160); }
 function friends323() {
  return (s.people || []).filter(f => f && f.alive !== false && ['Друг', 'Знакомый', 'Знакомство'].includes(f.role) && f.age >= 6 && f.age < 18 &&
@@ -581,7 +608,10 @@ function friendAsk323(fid) {
  const q = { id: id16('child-event67'), kind: 'sleepover', person: 'player', friend: f.id, title: 'Ночёвка в гостях · ' + f.name, min: 7, max: 17,
   country: s.country, city: residenceCity(), created: tk, expires: tk + 3, status: 'offered', roll: h323('friend|' + fid + '|' + tk), ask323: 1 };
  z.offers.push(q); z.offers = z.offers.slice(-80);
- return respondChildEvent67(q.id, true);
+ // 275.90: отвечает тот же родитель, чей шанс на кнопке (sleepParent323: с кем живёте, не в отъезде) — число = исход.
+ const P17 = parents17;
+ parents17 = function () { return [P]; };
+ try { return respondChildEvent67(q.id, true); } finally { parents17 = P17; }
 }
 
 // --- в лагерь (деньги семьи — как у решения родителей heroDecide307) ---
@@ -589,6 +619,9 @@ function campWhy323(sh) {
  const T = T323.camp, K = C323.camp;
  if (typeof heroOk307 !== 'function' || !heroOk307()) return T.age;
  if (heroPlan307()) return T.planned;
+ // 275.90: после смены — следующая не раньше чем через camps307Cfg.gap месяцев (как у ребёнка героя-родителя, 307).
+ const last = s.camps307?.hero?.last, gap = typeof camps307Cfg === 'object' ? fin323(camps307Cfg.gap, 6) : 6;
+ if (last && Number.isFinite(last.t) && t323() - last.t < gap) return fill323(T.gap, { D: when323(last.t + gap) });
  const at = fin323(rd323().camp, -999);
  if (at > t323()) return fill323(T.retry, { D: when323(at) });
  const pov = povStep323();
@@ -683,7 +716,9 @@ if (B323.finishTask) finishTask = function (t, ...r) {
    const P = living(t.personId), T = T323.coh, partner = !!P && currentPartner()?.id === P.id;
    if (t.far323 && partner) { t.country = s.country; t.city = residenceCity(); }
    const arrives = s.country === t.country && (!t.follow61 || residenceCity() === t.city);
-   const stop = t.far323 && !partner ? T.offGone : (t.far323 || partner) && arrives && (!houseOk323() || occ323(P)) ? T.offHouse : '';
+   // 275.90: вторая жена (275.88) жильцом не въезжает; за время сборов отношения испортились — переезд не состоялся.
+   const wife = !!P && otherWife323(P), cool = (t.far323 || partner) && !!P && cooled323(P);
+   const stop = wife ? T.offWife : t.far323 && !partner ? T.offGone : cool ? T.offCool : (t.far323 || partner) && arrives && (!houseOk323() || occ323(P)) ? T.offHouse : '';
    if (stop) {
     archiveTask05(t, 'cancelled');
     farRefund323(t);
@@ -696,6 +731,12 @@ if (B323.finishTask) finishTask = function (t, ...r) {
  }
  return B323.finishTask.call(this, t, ...r);
 };
+// 275.90: к концу сборов — та же проверка доверия и напряжения, что при согласии (cohabitWhy323), и тайна 275.85.
+function cooled323(P) {
+ if (jailed323(P)) return true;
+ if (fin323(P.inner?.trust) < C323.cohabit.trust || fin323(P.inner?.strain) > C323.cohabit.strain) return true;
+ try { return typeof block85 === 'function' && !!block85(P); } catch (e) { return false; }
+}
 // Сбор партнёра за переезд издалека (far323) — вернуть ему, если переезд отменили или он не состоялся.
 function farRefund323(t) {
  if (!t || !t.far323 || !(fin323(t.fee323) > 0) || t.feeBack323) return;
@@ -708,7 +749,7 @@ function farRefund323(t) {
 if (B323.cancelTask) cancelTask = function (id, ...r) {
  const t = (s?.clock?.tasks || []).find(x => x.id === id);
  const out = B323.cancelTask.call(this, id, ...r);
- try { if (t && t.far323 && t.state === 'cancelled') farRefund323(t); if (t && t.kind === 'guest323' && t.state === 'cancelled') guestRefund323(t, true); } catch (e) { console.error(e); }
+ try { if (t && t.far323 && t.state === 'cancelled') farRefund323(t); if (t && t.kind === 'guest323' && t.state === 'cancelled' && !(fin323(t.progress) > 0) && t.startedAtTick == null) guestRefund323(t, true); /* 275.90: визит начался — гость уже приехал, дорогу не возвращаем */ } catch (e) { console.error(e); }
  return out;
 };
 // Продолжение 274: просьбы и повторы прежнего героя не переходят.

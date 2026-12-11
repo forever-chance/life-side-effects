@@ -1,0 +1,209 @@
+// 275.90 «Сверка №13» — находки проверяющих по сборкам 278, 278.1, 323, 324, 325 (одной точечной сборкой).
+// Точечно «275.90» — mirror323.js, mirror323-data.js, mirror324.js, mirror324-data.js, where2781.js, where2781-data.js,
+// where278.js, where278-data.js, autonomy325-data.js, director277-data.js, display269.js, offline-worker.js.
+// Здесь (номера — по отчётам: 1 — сохранения, 2 — деньги и время, 3 — экран, 4 — стыки):
+//  1.1 — окно очереди, которое никто не открыл, снимается: fixes27590-q.js (сервис-воркер подставляет его и прежним
+//        сборкам из офлайн-кэша);
+//  1.3 — продолжение 274 возвращает людям деньги незавершённых дел 323 (сбор за переезд издалека, дорога гостя);
+//  1.4 — отрисовка не пишет: «Общение · Имя» не двигает счётчик id (s.path16.serial), новая жизнь сразу получает
+//        состояние пенсии 283 и подростковых знакомств 54 (как при открытии), а не при первом показе «Планов»;
+//  2.2 — прогноз 27514 и monthlyBudget видят занятия в расписании, за которые платят при начале (кофе 325 и прочее):
+//        строка «Занятия по записи» в ближайший месяц — то, что спишет startTask05;
+//  3.8 — «Встречи · Имя» у человека в отъезде, больнице, под стражей: причина наверху, встречи — серые;
+//  3.9 — пустое «Подробнее» в карточке 273 не показывается;
+//  4.P2-1 — родитель под стражей не начинает переезд семьи; ребёнок, который живёт не с родителями (опека бабушки,
+//        приёмная семья, детский дом), с ними не уезжает;
+//  4.P3-1 — помощь с уроками 320: кто в отъезде или в больнице, не помогает; журнал 278 видит дела помощи и визитов;
+//  4.P3-4 — окна 298/300/303/311 ждут окон 278.1 (ребёнок перед программой, переезд семьи героя-ребёнка);
+//  4.P3-5 — родитель, которому нужен уход или который болеет, в отпуск и командировки журнала 278 не уезжает;
+//  4.P4 — прибавка 325 не принимается в месяц, когда работа кончается (договор, сокращение, травма, больничный).
+// Отрисовка не пишет, случайные числа игры не тратятся, прогноз = факт.
+'use strict';
+const B27590={};
+for(const k of ['transformLife274','start','at27514','lines27514','beginFamilyMove','completeFamilyMove17','nearMe320','committed278',
+ 'odds278','raiseOffer325','meetingsMenu53','adopt273','tripHint27543'])
+ B27590[k]=typeof window[k]==='function'?window[k]:null;
+function t90(){return s?.clock?.ticks??0;}
+function fin90(x,d=0){x=Number(x);return Number.isFinite(x)?x:d;}
+function fx90(a,b){try{return a&&b&&a!==b&&typeof fxRate86==='function'?fin90(fxRate86(a,b),1):1;}catch(e){return 1;}}
+// Подмена show на один вызов: окно по заголовку (как в 323, 278.1).
+function patchShow90(test,fn,run){
+ const old=show;let done=false;
+ show=function(title,text,opts,...more){
+  if(!done&&test(title,opts)){
+   done=true;show=old;
+   try{const r=fn(title,text,opts||[]);if(r){if(r.opts)opts=r.opts;if(r.text!=null)text=r.text;}}catch(e){console.error(e);}
+  }
+  return old.call(this,title,text,opts,...more);
+ };
+ try{return run();}finally{if(!done)show=old;}
+}
+
+// ---------- 1.3. Продолжение 274: деньги людей в незавершённых делах 323 ----------
+// Сбор за переезд издалека (far323: fee323 из денег партнёра) и дорога гостя (guest323: gfare323) возвращаются только
+// отменой или «не состоялся». Продолжение очищает дела нового героя — возвращаем людям прежнего мира (O — копия) до
+// того, как продолжение посчитает их деньги (наследник берёт свои сбережения из них же).
+function refund90(O){
+ const ppl=O?.people||[],find=id=>ppl.find(p=>p&&p.id===id&&p.alive!==false);
+ for(const t of O?.clock?.tasks||[]){
+  if(!t||['completed','cancelled'].includes(t.state))continue;
+  if(t.kind==='inviteMove'&&t.far323&&!t.feeBack323&&fin90(t.fee323)>0){
+   const p=find(t.personId);if(p){p.privateCash=fin90(p.privateCash)+fin90(t.fee323)*fx90(t.feeCc323,p.country);t.feeBack323=1;}
+  }
+  if(t.kind==='guest323'&&!t.back323&&fin90(t.gfare323)>0){
+   const p=find(t.guest323);if(p){p.privateCash=fin90(p.privateCash)+fin90(t.gfare323)*fx90(t.gcc323,p.country);t.back323=1;}
+  }
+ }
+}
+if(B27590.transformLife274)transformLife274=function(F,O,...rest){
+ try{if(F&&O&&F!==O)refund90(O);}catch(e){console.error(e);}
+ return B27590.transformLife274.call(this,F,O,...rest);
+};
+
+// ---------- 1.4. Отрисовка не пишет ----------
+// Новая жизнь — состояние пенсии 283 и подростковых знакомств 54 сразу (при открытии сохранения их заводят loadCharacter
+// и шаг открытия 275.69); раньше их заводил первый показ «Планов» (прогноз) и «Личной жизни» подростка.
+if(B27590.start)start=function(...a){
+ const out=B27590.start.apply(this,a);
+ try{if(s&&!s.dead&&s.clock){if(typeof st283==='function')st283();if(typeof teenState54==='function')teenState54();}}catch(e){console.error(e);}
+ return out;
+};
+// «Общение · Имя»: цена поездки в подсказке «Съездить в гости» считается по черновику — его id не должен двигать счётчик.
+if(B27590.tripHint27543)tripHint27543=function(...a){
+ const x=s?.path16,v=x?.serial;
+ try{return B27590.tripHint27543.apply(this,a);}
+ finally{try{if(x&&s?.path16===x&&v!==undefined)x.serial=v;}catch(e){}}
+};
+
+// ---------- 2.2. Прогноз: занятия по записи ----------
+// startTask05 списывает c().cost × startCostRatio, когда дело начинается, — в ближайшем месяце (все дела проходят через
+// него каждый месяц после денег). Строка — в месяц k = 1 (и вне прогноза: «Финансы», расчёт месяца — тот же месяц).
+let k90=0;
+if(B27590.at27514)at27514=function(k,fn,...rest){
+ const o=k90;k90=o+fin90(k);
+ try{return B27590.at27514.call(this,k,fn,...rest);}finally{k90=o;}
+};
+function startDue90(){
+ if(!s||s.dead||s.age<18||k90>1)return 0;
+ let v=0;
+ for(const t of s.clock?.tasks||[])if(t&&t.state==='planned'&&fin90(t.startCostRatio)>0)v+=fin90(c().cost)*fin90(t.startCostRatio);
+ return v;
+}
+if(B27590.lines27514)lines27514=function(...a){
+ const L=B27590.lines27514.apply(this,a);
+ try{
+  if(L&&!L.minor&&Array.isArray(L.out)){const v=startDue90();if(v>=.5)L.out.push({id:cfg27590.startRow.id,label:cfg27590.startRow.label,v,note:T27590.startNote});}
+ }catch(e){console.error(e);}
+ return L;
+};
+
+// ---------- 3.8. «Встречи · Имя»: человек в отъезде ----------
+const meetCats90=['Дружеские встречи','Свидания','Близость и время пары','Свидания и симпатия'];
+if(B27590.meetingsMenu53)meetingsMenu53=function(id,...rest){
+ const p=typeof living==='function'?living(id):null;
+ let b='';
+ try{
+  if(p&&s&&!s.dead&&typeof busy278==='function'&&!(typeof far27543==='function'&&far27543(p)))
+   b=busy278(p)||busy278(p,t90()+1)||'';
+ }catch(e){b='';}
+ if(!b)return B27590.meetingsMenu53.call(this,id,...rest);
+ return patchShow90(t=>String(t)==='Встречи · '+p.name,(t,text,opts)=>({
+  text:b+'\n'+(text||''),
+  opts:opts.map(o=>o&&meetCats90.includes(String(o.label||''))?{...o,disabled:true,why:b,hint:b}:o)
+ }),()=>B27590.meetingsMenu53.call(this,id,...rest));
+};
+
+// ---------- 3.9. Пустое «Подробнее» в карточке 273 ----------
+if(B27590.adopt273)adopt273=function(card,ctx,d,...rest){
+ const out=B27590.adopt273.call(this,card,ctx,d,...rest);
+ try{
+  const more=d&&d.querySelector('details.more273');
+  if(more){
+   const infos=more.querySelector('.infos273'),oh=more.querySelector('.others-h273'),all=more.querySelector('.all273');
+   more.hidden=!(infos&&infos.textContent.trim())&&(!oh||oh.hidden)&&(!all||all.hidden);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+
+// ---------- 4.P2-1. Переезд семьи: родитель под стражей, ребёнок не с родителями ----------
+function jail90(p){
+ try{if(typeof custodyActive145==='function'&&custodyActive145(p))return true;}catch(e){}
+ if(p?.custody145?.status==='serving')return true;
+ try{return typeof where278==='function'&&where278(p)?.at==='jail';}catch(e){return false;}
+}
+if(B27590.beginFamilyMove)beginFamilyMove=function(parent,country,...a){
+ if(parent&&s&&!s.dead&&jail90(parent))return;
+ const before=s?.family17?.familyMove?.id;
+ const out=B27590.beginFamilyMove.call(this,parent,country,...a);
+ // Второй родитель под стражей с семьёй не уезжает.
+ try{const m=s?.family17?.familyMove;if(m&&m.id!==before&&Array.isArray(m.participants))m.participants=m.participants.filter(id=>{const p=living(id);return !p||!jail90(p);});}catch(e){console.error(e);}
+ return out;
+};
+function withFamily90(m){const h=s.housing||{};return h.mode==='parents'&&(m.participants||[]).includes(h.occupant);}
+if(B27590.completeFamilyMove17)completeFamilyMove17=function(t,...a){
+ const m=s?.family17?.familyMove;
+ if(!m||!t||t.moveId!==m.id||!s||s.dead||s.age>=18||s.country!==m.from||withFamily90(m))return B27590.completeFamilyMove17.call(this,t,...a);
+ // Ребёнок живёт не с переезжающими родителями: семья уезжает без него (как «остаться у бабушки» 278.1).
+ let moved=false;
+ const R=typeof base17==='object'?base17.relocateWithFamily:null,HD=typeof housingDeal17==='function'?housingDeal17:null,L=log;
+ if(R)base17.relocateWithFamily=function(){moved=true;};
+ if(HD)housingDeal17=function(){return s.family17?.household??null;};
+ log=function(title,...r){if(moved&&title==='Семья переехала')return;return L.call(this,title,...r);};
+ let out;
+ try{out=B27590.completeFamilyMove17.call(this,t,...a);}
+ finally{if(R)base17.relocateWithFamily=R;if(HD)housingDeal17=HD;log=L;}
+ if(moved){
+  try{
+   const C=typeof intoCountry27536==='function'?intoCountry27536(m.country):countries[m.country]?.name||'';
+   log('Семья уехала',T27590.famStayText.replace('{C}',C),'Семья');
+  }catch(e){console.error(e);}
+ }
+ return out;
+};
+
+// ---------- 4.P3-1. Помощь с уроками: кто в отъезде, не помогает; журнал 278 видит дела ----------
+function away90(p){try{return !!p&&typeof busy278==='function'&&!!busy278(p);}catch(e){return false;}}
+if(B27590.nearMe320)nearMe320=function(p,...a){return B27590.nearMe320.call(this,p,...a)&&!away90(p);};
+if(B27590.committed278)committed278=function(p,a,b,...r){
+ if(B27590.committed278.call(this,p,a,b,...r))return true;
+ try{
+  const id=p?.id;if(!id)return false;
+  for(const t of s.clock?.tasks||[])if(t&&!['completed','cancelled','archived'].includes(t.state)&&(t.helper320===id||t.targetId===id))return true;
+ }catch(e){}
+ return false;
+};
+
+// ---------- 4.P3-4. Окна 298/300/303/311 ждут окон 278.1 ----------
+function waits90(){
+ const re=/^(kid|move)2781$/;
+ return !!s&&((s.pending||[]).some(q=>re.test(String(q?.type||'')))||(s.director277?.g?.held||[]).some(h=>re.test(String(h?.q?.type||''))));
+}
+for(const k of ['busy298','busy300','busy303','busy311']){
+ try{
+  const f=globalThis[k];if(typeof f!=='function')continue;
+  const w=function(...a){return f.apply(this,a)||waits90();};
+  if(k==='busy298')busy298=w;else if(k==='busy300')busy300=w;else if(k==='busy303')busy303=w;else busy311=w;
+ }catch(e){console.error(e);}
+}
+
+// ---------- 4.P3-5. Журнал 278: родитель, которому нужен уход ----------
+function careNeed90(p){
+ if(!p)return false;
+ if(fin90(p.aging58?.need)>0||p.parentHealth143?.status==='active')return true;
+ try{return typeof diagNeed27578==='function'&&fin90(diagNeed27578(p))>0;}catch(e){return false;}
+}
+if(B27590.odds278)odds278=function(p,u,kids,...r){
+ const out=B27590.odds278.call(this,p,u,kids,...r);
+ try{if(Array.isArray(out)&&careNeed90(p))return out.map(([k,v])=>cfg27590.careNoTrip.includes(k)?[k,0]:[k,v]);}catch(e){console.error(e);}
+ return out;
+};
+
+// ---------- 4.P4. Прибавка 325 и конец работы в том же месяце ----------
+// Внутри месяца (начало monthlyFinance) тик уже новый: работа кончается в этом месяце (срочный договор, сокращение 27573,
+// травма 315, больничный 284) — прибавку не принимаем. Прогноз тот же: в месяц конца работы зарплаты и так нет.
+if(B27590.raiseOffer325)raiseOffer325=function(...a){
+ const o=B27590.raiseOffer325.apply(this,a);
+ try{if(o&&typeof contractEnds27530==='function'&&contractEnds27530())return null;}catch(e){}
+ return o;
+};
