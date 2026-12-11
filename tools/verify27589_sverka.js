@@ -105,7 +105,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(off.includes('fixes27589.js') && off.includes('fixes27589-data.js') && JSON.stringify(off) === raw.trim(), '0. offline-assets.json: оба файла, одна строка');
       check(/life-offline-(317\.(59|[6-9]\d)|31[89]|3[2-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.59 или новее)');
-      check(/director277-data\.js\?v=317\.59/.test(INDEX0), '0. director277-data.js?v=317.59');
+      check(/director277-data\.js\?v=(317\.(59|[6-9]\d)|31[89]|3[2-9]\d)/.test(INDEX0), '0. director277-data.js?v=317.59');
       check(/LIVE_DATA = \{[^}]*'fixes27589-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27589-data.js — в LIVE_DATA text_audit');
       const src = D('fixes27589.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
