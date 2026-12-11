@@ -191,7 +191,7 @@ function disMonth331(st,t){
  if((P.mode==='own'||P.mode==='rent')&&s.age>=18){
   P.until=t+C331.dis.term;st.dis=P;
   if(!s.pending.some(q=>q?.type==='dis331'&&q.n===P.n))s.pending.push({type:'dis331',n:P.n,since:t});
- }else st.hist.push({t,kind:P.kind,sev:P.sev,mode:P.mode,pick:'other'});
+ }else st.hist.push({t,t0:t,kind:P.kind,sev:P.sev,mode:P.mode,pick:'other'}); // 334: t0
 }
 // Без ответа до срока — разрешённый вариант: своё — тяжёлое в рассрочку, иначе как есть; съёмное — обойтись
 // (тяжёлое без родных — временное жильё в рассрочку).
@@ -243,7 +243,7 @@ function apply331(P,how,late){
  const temp=P.months?fill331(R.tTemp,{W:where}):'';
  const close=()=>{
   st.dis=null;
-  st.hist.push({t:t331(),kind:P.kind,sev:P.sev,mode:P.mode,pick:how,late:!!late});
+  st.hist.push({t:t331(),t0:P.t,kind:P.kind,sev:P.sev,mode:P.mode,pick:how,late:!!late}); // 334: t0 — месяц бедствия (t — месяц ответа)
   st.hist=st.hist.slice(-20);
   const i=s.pending.findIndex(q=>q?.type==='dis331'&&q.n===P.n);if(i>=0)s.pending.splice(i,1);
  };
