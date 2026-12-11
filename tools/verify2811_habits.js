@@ -142,7 +142,7 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
         out.back = P.inner.strain - 10; delete P.quit2811; }
       // Обещал курить меньше — пассивное курение вполовину, до округления.
       P.cut2811 = { smoke: 1 }; out.cutPen = habitPenalty261().passive2811; delete P.cut2811;
-      out.why = (P.why27547 || []).some(r => r[1] === 'home');
+      out.why = (P.why27547 || []).some(r => r[1] === 'home' || r[1] === 'smoke'); /* 275.93: своя причина «smoke» (не «быт») */
       const cand = candidateList2771().filter(c => c.src === 'smoke2811');
       out.cand = cand.length;
       // Окно: числа = исход.
@@ -196,7 +196,7 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
       check(r.limit.every(([c, p, n, a]) => Math.abs(c - p) < .01 && n === a), '2. «устойчивый» на «Сокращении» с силой 3 — цена по прежней силе = подсказке', r.limit);
       check(r.draws === 0, '2. склонность не тратит случайных чисел', r.draws);
       check(r.npc && r.passive === 1 && r.ceil[0] === 1, '3. партнёр курит: пассивное курение — в сумме habitPenalty261 (потолок −1)', r);
-      check(r.strain[1] > r.strain[0] && r.why, '3. напряжение у некурящего — причина «быт» 275.47 (раз в квартал)', r);
+      check(r.strain[1] > r.strain[0] && r.why, '3. напряжение у некурящего — своя причина 275.47 (с 275.93 «smoke», раньше «быт»; раз в квартал)', r);
       check(r.cap10 > 0 && r.cap10 <= 20 + 1e-9 && r.back <= 1e-9, '3. потолок давления: 10 лет — не больше 20 сверх прежнего; бросил — уходит назад', [r.cap10, r.back]);
       check(r.cutPen === .5, '3. «обещал курить меньше» — пассивное вполовину, до округления', r.cutPen);
       check(r.cand >= 1, '3. мысль «Попросить бросить»', r.cand);

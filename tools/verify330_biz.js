@@ -386,7 +386,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     // П14. Ушедшего «своего» заменяет новый человек: у дела столько же клиентов.
     s.enterprise152 = null; s.otherEnterprises168 = [];
     const r = T.open('shop', 'flowers', 0); T.monthG(r, 2); const a1 = T.client(r, 80, 'Ян'); T.client(r, 50, 'Ия'); T.monthG(r, 1);
-    const n0 = r.clients154.length; a1.inner.trust = 20;
+    const n0 = r.clients154.length; a1.inner.trust = 20; r.lastStory154 = s.clock.ticks; /* 275.93: история 154 в этот месяц не приводит третьего клиента (шанс по Math.random — тест мигал) */
     const nr = T.countRandom(() => T.monthG(r, 1));
     out.repl = { n0, n1: r.clients154.length, gone: !r.clients154.includes(a1.id) };
     return out;

@@ -101,7 +101,7 @@ function citizenWhy332(){
   for(const cc of h.from||[])if(!(h.to||[]).includes(cc)&&!cits332().includes(cc)&&countries[cc]){
    // Чьё правило сработало (naturalize231): новая страна не допускает двух — она, иначе прежняя, которая не допускает.
    const nw=(h.to||[]).find(k=>!(h.from||[]).includes(k))||s.country;
-   const by=nw==='nl'||!rules332(nw).dual?nw:(h.from||[]).find(k=>!rules332(k).dual)||nw;
+   const by=nw==='nl'||!rules332(nw).dual?nw:!rules332(cc).dual?cc:(h.from||[]).find(k=>!rules332(k).dual)||nw; /* 275.93: прекратилось — правило этой страны */
    const why=migr332Cit[by]?.dual||'';
    out.push({cc,kind:'lost',how:H.lost,note:fill332(H.lostNote,{Y:year(h.tick),G:gen332(by)})+(why?' '+why.charAt(0).toUpperCase()+why.slice(1)+'.':'')});
   }
@@ -163,7 +163,7 @@ function pathData332(cc=s.country){
  const lived=livedHere332(cc),hasPmj=(x.permits||[]).some(p=>p.country===cc&&p.permanent);
  let pq=null;try{if(!citizen&&cc===s.country&&typeof settlementQuote124==='function')pq=settlementQuote124();}catch(e){pq=null;}
  const need=pq?pq.required:P.m;
- const replace=cc==='nl'||!R.dual||cits332().some(k=>!rules332(k).dual);
+ const replace=cc==='nl'||!R.dual; /* 275.93: двух не допускает новая страна — заменяются все; иначе — только гражданства стран, которые не допускают двух (fixes27593.js naturalize231) */
  return {cc,R,P,I,lang,lv:lang?lvl332(lang):0,citizen,lived,hasPmj,pq,pmjNeed:need,citNeed:R.months,replace};
 }
 function gives332(cc){
@@ -188,11 +188,11 @@ function pathRows332(d){
   note:fill332(T.pmjAfter,{M:durGen332(d.pmjNeed)})+(d.pq&&d.pq.fee?' · сбор '+money(d.pq.fee):'')+(d.P.lang?' · язык '+cefr332(d.P.lang):'')});
  const cLeft=Math.max(0,d.citNeed-d.lived);
  rows.push({label:T.cit,value:cLeft?fill332(T.citIn,{M:dur332(cLeft)}):T.citReady,note:fill332(T.citAfter,{M:durGen332(d.citNeed)})+(typeof c==='function'?' · сбор '+money(c().cost*.015):'')});
- if(d.lang)rows.push({label:T.lang,value:d.lv>=3?fill332(T.langOk,{L:langName332(d.lang),H:cefr332(d.lv)}):fill332(T.langNeed,{L:langName332(d.lang),H:cefr332(d.lv),N:cefr332(3)})});
+ if(d.lang)rows.push({label:T.lang,value:d.lv>=3?fill332(T.langOk,{L:langName332(d.lang),H:cefr332(d.lv)}):fill332(d.lv>0?T.langNeed:T.langNone,{L:langName332(d.lang),H:cefr332(d.lv),N:cefr332(3)})}); /* 275.93: без «A0» */
  if(d.I.exam)rows.push({label:T.exam,value:d.I.exam,note:T.examNote});
  if(d.I.inc)rows.push({label:T.inc,value:d.I.inc});
- const old=cits332().filter(k=>k!==d.cc).map(gen332);
- if(old.length)rows.push({label:T.dual,value:(d.replace?T.drop:T.keep),note:'гражданство '+old.join(', ')+' · '+(d.I.dual||'')});
+ const old=cits332().filter(k=>k!==d.cc),drop=d.replace?old:old.filter(k=>!rules332(k).dual),keep=old.filter(k=>!drop.includes(k)); /* 275.93 */
+ if(old.length)rows.push({label:T.dual,value:!drop.length?T.keep:!keep.length?T.drop:T.dropSome,note:(drop.length&&keep.length?fill332(T.dropOf,{G:'гражданство '+drop.map(gen332).join(', ')})+'; '+fill332(T.keepOf,{G:'гражданство '+keep.map(gen332).join(', ')}):'гражданство '+old.map(gen332).join(', '))+' · '+(d.I.dual||'')});
  rows.push({label:T.gives,value:gives332(d.cc).join(', ')});
  return rows;
 }

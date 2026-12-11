@@ -111,7 +111,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('parents303-win.js'), d = order.indexOf('parents303-data.js'), c = order.indexOf('parents303.js'), b = order.indexOf('bootstrap61.js');
     check(w > order.indexOf('childhood300-win.js') && w > order.indexOf('pets291-win.js') && w < order.indexOf('gate277b.js'), '0. parents303-win.js — после childhood300-win.js, до gate277b.js');
     check(d > order.indexOf('family301.js') && d > order.indexOf('childhood300.js') && d > order.indexOf('childhood298.js') && c === d + 1 && c < b && require('./order_check').tail(order, c, b) /* 275.75: общая проверка порядка */, '0. parents303-data.js и parents303.js — после family301.js, последними перед bootstrap61.js (за ними — только файлы 3xx)', order.slice(d - 1, b + 1));
-    check(/parents303\.js\?v=(303|275\.6[7-9])/.test(INDEX_RAW) && /parents303-data\.js\?v=(303|275\.6[7-9])/.test(INDEX_RAW) && /parents303-win\.js\?v=303/.test(INDEX_RAW) && /director277-data\.js\?v=(30[3-9]|3[1-9]\d|275\.6[7-9])/.test(INDEX_RAW), '0. ?v=303 у файлов сборки и director277-data.js');
+    check(/parents303\.js\?v=(303|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW) && /parents303-data\.js\?v=(303|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW) && /parents303-win\.js\?v=303/.test(INDEX_RAW) && /director277-data\.js\?v=(30[3-9]|3[1-9]\d|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW), '0. ?v=303 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['parents303.js', 'parents303-data.js', 'parents303-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
     check(/life-offline-(30[3-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-303 (или новее)');
@@ -367,12 +367,12 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       // ---------- 5. Мысли ----------
       const r5 = await ev(pg, () => {
         __noise(); const out = {};
-        __adult({ cc: 'nl', age: 28 });
+        __adult({ cc: 'nl', age: 36 }); /* 275.93: «на пятом десятке» — только в 34–39 лет */
         const cs = candidateList2771().filter(c => /303$/.test(c.src)); out.keys = cs.map(c => c.key);
         const c2 = cs.find(c => c.key === 'home303:th-02');
         if (c2) { const m = { ...c2.make(), src: c2.src, key: c2.key }; out.text = m.text; out.acts = acts2771(m).map(a => a.label); out.still = still2771(m); }
         __adult({ cc: 'nl', age: 28, ptraits: ['trait-21'], job: true, cash: 1e6 });
-        const c3 = candidateList2771().filter(c => /303$/.test(c.src)).find(c => c.key === 'home303:th-03');
+        const cs3 = candidateList2771().filter(c => /303$/.test(c.src)); out.keys3 = cs3.map(c => c.key); const c3 = cs3.find(c => c.key === 'home303:th-03');
         if (c3) { const m = { ...c3.make(), src: c3.src, key: c3.key }; out.text3 = m.text; out.acts3 = acts2771(m).map(a => a.label); }
         return out;
       });
