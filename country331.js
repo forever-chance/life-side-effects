@@ -164,7 +164,7 @@ function disText331(P){
 function disMonth331(st,t){
  const p=disChance331(t);
  if(!(p>0)||h331('roll|'+t)>=p)return;
- const P=disPlan331(t);if(!P)return;
+ const P=disPlan331(t);if(!P||!P.mode)return; // без жилья — нечему гореть
  st.last=t;st.n=(st.n||0)+1;P.n=st.n;
  rec331(T331.title[P.kind],disText331(P));
  mood331(C331.dis.sev.mood[P.sev]);
@@ -371,7 +371,9 @@ function still331(cur){
 }
 if(B331.candidateList2771)candidateList2771=function(...args){
  const out=B331.candidateList2771.apply(this,args);
- try{if(Array.isArray(out))out.push(...thoughtCands331().filter(c=>{try{return acts331({...c.make(),src:c.src,key:c.key}).length>0;}catch(e){return false;}}));}catch(e){console.error(e);}
+ // Кнопка есть всегда (родитель — «Поговорить», отпуск — «Поездки»); acts331 здесь не зовём: why2771 → actionCatalog24
+ // заводит состояние (students68) — подбор мыслей идёт и при отрисовке.
+ try{if(Array.isArray(out))out.push(...thoughtCands331());}catch(e){console.error(e);}
  return out;
 };
 if(B331.still2771)still2771=function(cur,...a){if(!srcs331.includes(cur?.src))return B331.still2771.call(this,cur,...a);try{return still331(cur);}catch(e){return true;}};
