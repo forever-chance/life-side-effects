@@ -287,7 +287,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
           __close(); resolveIncident56(q.id, 'public');
           out.inj = { nat: nat - t0, end: s.incidents56.injury ? s.incidents56.injury.ends - t0 : null, hint: hintEnd && hintEnd[1], want: inMonth273(s.incidents56.injury ? s.incidents56.injury.ends : 0) };
           // Ответа не было: «Помощь организована с задержкой» — тоже не дольше.
-          s.incidents56.injury = null; s.clock.ticks = t0 + 12; s.incidents56.lastEvent = -99;
+          s.incidents56.injury = null; s.clock.ticks = t0 + 12; s.incidents56.lastEvent = -99; if (s.fix27592) delete s.fix27592.ankle; // 275.92.1: «ногу» 275.92 — не чаще раза в два года; второе происшествие — нарочно
           const q2 = createIncident56('ankle');
           if (q2 && s.incidents56.injury) { const n2 = s.incidents56.injury.ends; s.clock.ticks = q2.expires + 1; incidentBegin56(); out.lateInj = { nat: n2, end: s.incidents56.injury ? s.incidents56.injury.ends : null }; }
         } else out.inj = 'n/a';
