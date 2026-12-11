@@ -108,7 +108,8 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       const ORD = require('./order_check');
       const order = ORD.scripts(INDEX0);
       const m = order.indexOf('migr332.js'), d = order.indexOf('fate334-data.js'), j = order.indexOf('fate334.js'), f90 = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > m && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k) && ORD.tail(order, m, d), '0. fate334-data.js и fate334.js — после migr332*.js, перед fixes27590*.js, fixes27591.js и forks306.js', order.slice(m - 1, k + 1));
+      const nw = order.indexOf('news333.js');
+      check(BASE || d > m && (nw < 0 || d > nw) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k) && ORD.tail(order, m, d), '0. fate334-data.js и fate334.js — после migr332*.js и news333*.js, перед fixes27590*.js, fixes27591.js и forks306.js', order.slice(m - 1, k + 1));
       const w = order.indexOf('fate334-win.js'), g = order.indexOf('gate277b.js');
       check(BASE || w > 0 && w < g, '0. fate334-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);

@@ -3,7 +3,8 @@
 // majors334 работает и считает прежние удары (281, 315, 331, 312, сокращения, уход партнёра, смерть партнёра/ребёнка).
 // Игрок — tools/harness.js (случайные действия, доля ACT). Игра раздаётся с диска, сервер не нужен.
 //   node tools/fate334_lives.js N [до возраста=60] [доля действий=0.08] [зерно=7] [параллельно=3]
-//   BASE=1 — только без 334; ONLY=1 — только с 334; CC=de,ru — страны по кругу; OUT=файл.json; SUMMARY=файл.json.
+//   BASE=1 — только без 334; ONLY=1 — только с 334; CC=de,ru — страны по кругу; OUT=файл.json; SUMMARY=файл.json;
+//   NEWS333=rand|life — «Будущее» новостей страны 333 (без него под webdriver — «как в жизни», тихо).
 // Что считает:
 //   • доля жизней хотя бы с одним крупным ударом до 60 (цель — от 60%);
 //   • самый длинный отрезок лет без крупного удара и без «плохого года» (цель — ни у кого нет 30 лет подряд);
@@ -38,6 +39,7 @@ async function life(browser, i, off) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const seed = SEED * 1000 + i;
   await ctx.addInitScript(([seed, on]) => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let now = 1.7e12 + seed * 9973000; Date.now = () => (now += 7); if (on) window.__fate334On = 1; }, [seed, !off]);
+  if (process.env.NEWS333) await ctx.addInitScript(v => { window.__news333Def = v; }, process.env.NEWS333); /* 333: NEWS333=rand|life — «Будущее» новостей страны */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
