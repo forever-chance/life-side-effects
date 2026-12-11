@@ -262,6 +262,23 @@ async function life(pg, country) {
   check('кухня: без выбора — как раньше; редкая экспериментальная — чек выше', !K.none && K.m0.d === 1 && K.m0.p === 1 && K.m1.p > 1.1, K);
   check('кафе: кнопка «Кухня, меню и акции»', !K.none && K.card.some(x => /^Кухня, меню и акции/.test(x)), K.card);
   check('гостиница: выработка ×1,2, мощность ×1,35', !K.none && Math.abs(K.u - 1.2) < 1e-6 && Math.abs(K.c - 1.35) < 1e-6, K);
+  // 329.1: кафе и ферма — мощность ×1,2 (выработка прежняя); остальные виды — без множителей.
+  const K1 = await ev(pg, () => {
+    if (typeof biz329Cfg === 'undefined') return { none: true };
+    const keys = Object.keys(bzKinds272).filter(k => !['mode', 'competitor'].includes(k));
+    const other = keys.filter(k => !['lodging', 'food', 'farm'].includes(k) && ((biz329Cfg.cap[k] || 1) !== 1 || (biz329Cfg.unit[k] || 1) !== 1));
+    s.enterprise152 = null; s.otherEnterprises168 = [];
+    const out = {};
+    for (const t of ['food253', 'farm253']) {
+      const b = T.open(t, null, 0); if (!b) { out[t] = null; continue; }
+      const u0 = (() => { const k = biz329Cfg.unit; biz329Cfg.unit = {}; const v = businessUnit263(b); biz329Cfg.unit = k; return v; })();
+      out[t] = { kind: kind329(b), c: mult329(b, s.clock.ticks + 1, s.clock.month).c, u: businessUnit263(b) / u0 };
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+    }
+    return { other, out };
+  });
+  check('329.1: кафе и ферма — мощность ×1,2, выработка ×1', !K1.none && ['food253', 'farm253'].every(t => K1.out[t] && Math.abs(K1.out[t].c - 1.2) < 1e-6 && Math.abs(K1.out[t].u - 1) < 1e-6) && K1.out.food253.kind === 'food' && K1.out.farm253.kind === 'farm', K1);
+  check('329.1: у остальных видов множителей 329 нет', !K1.none && K1.other.length === 0, K1.other);
 
   // ---------- 6. шанс событий 254 ----------
   const C = await ev(pg, () => {
