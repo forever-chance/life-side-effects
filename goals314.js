@@ -44,13 +44,13 @@ function priceIdx314(cc,ik){
 // обычных расходов страны).
 function nb314(t){return String(t).replace(/ (?=[^\s\d]+$)/,'\u00a0');}
 function reserveLine314(){
- let sum=0;try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle').reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
+ let sum=0;try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle'&&!l.once) /* 275.90: разовые строки («Занятия по записи») — не месяц расходов */.reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
  const floor=fin314(c().cost)/12*.5,L=goalLines314;
  return fill314(sum<floor?L.reserveFloor:L.reserveLine,{A:nb314(money(Math.max(sum,floor)))});
 }
 function monthCost314(){
  let sum=0;
- try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle').reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
+ try{sum=(lines27514().out||[]).filter(l=>l.id!=='lifestyle'&&!l.once) /* 275.90: разовые строки («Занятия по записи») — не месяц расходов */.reduce((n,l)=>n+fin314(l.v),0);}catch(e){}
  return Math.max(sum,fin314(c().cost)/12*.5);
 }
 // Сколько в месяц остаётся: «Приходит» − «Уходит» по строкам «Финансов» (вместе с образом жизни).

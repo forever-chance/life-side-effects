@@ -50,7 +50,8 @@ function refund90(O){
   if(t.kind==='inviteMove'&&t.far323&&!t.feeBack323&&fin90(t.fee323)>0){
    const p=find(t.personId);if(p){p.privateCash=fin90(p.privateCash)+fin90(t.fee323)*fx90(t.feeCc323,p.country);t.feeBack323=1;}
   }
-  if(t.kind==='guest323'&&!t.back323&&fin90(t.gfare323)>0){
+  // По проверке: дорогу гостю — только если визит не начался (как отмена 2.1).
+  if(t.kind==='guest323'&&!t.back323&&fin90(t.gfare323)>0&&!(fin90(t.progress)>0)&&t.startedAtTick==null){
    const p=find(t.guest323);if(p){p.privateCash=fin90(p.privateCash)+fin90(t.gfare323)*fx90(t.gcc323,p.country);t.back323=1;}
   }
  }
@@ -83,19 +84,54 @@ if(B27590.at27514)at27514=function(k,fn,...rest){
  const o=k90;k90=o+fin90(k);
  try{return B27590.at27514.call(this,k,fn,...rest);}finally{k90=o;}
 };
+// По проверке 275.90: дело, которое startTask05 не начнёт (встреча недоступна, участник изменился, вы под стражей), денег
+// не спишет — его строка не считается (те же проверки, что в обёртках startTask05); билет концерта 292 — доля
+// выбранного концерта (t.concert292.r), «решить на месте» — концерт, который выберет startTask05 (autoConcert292).
+function starts90(t){
+ const ok=f=>{try{return !!f();}catch(e){return true;}};
+ if(!ok(()=>!(typeof courtCustody94==='function'&&courtCustody94())))return false;
+ switch(t.kind){
+  case 'socialVisit49':return ok(()=>typeof socialTaskValid49!=='function'||socialTaskValid49(t).valid);
+  case 'meeting53':return ok(()=>typeof meetingValid53!=='function'||meetingValid53(t));
+  case 'circleTask48':return ok(()=>typeof circleTaskValid48!=='function'||circleTaskValid48(t).valid);
+  case 'childEvent67':return ok(()=>typeof taskValid67!=='function'||taskValid67(t));
+  case 'teenDate54':case 'teenMoment68':return ok(()=>typeof teenTaskValid54!=='function'||teenTaskValid54(t));
+  case 'settlingAction51':return ok(()=>typeof settlingTaskValid51!=='function'||settlingTaskValid51(t));
+  case 'creativeWork47':return ok(()=>!(t.offer47&&typeof creativeRights47==='function'&&creativeRights47(t.offer47,t.id).length));
+  case 'occasion54':return ok(()=>{const q=(s.events54?.invitations||[]).find(q=>q.id===t.occasion54);return q?.status==='active';});
+ }
+ if(t.studyActivity252)return ok(()=>typeof validStudyActivity252!=='function'||validStudyActivity252(t));
+ return true;
+}
+function ratio90(t){
+ let r=fin90(t.startCostRatio);
+ try{
+  if(t.concert292&&r>0){
+   if(t.concert292.a){if(fin90(t.concert292.r)>0)r=fin90(t.concert292.r);}
+   else if(typeof autoConcert292==='function'){const con=autoConcert292(t);if(con&&fin90(con.r)>0)r=fin90(con.r);}
+  }
+ }catch(e){}
+ return r;
+}
 function startDue90(){
  if(!s||s.dead||s.age<18||k90>1)return 0;
  let v=0;
- for(const t of s.clock?.tasks||[])if(t&&t.state==='planned'&&fin90(t.startCostRatio)>0)v+=fin90(c().cost)*fin90(t.startCostRatio);
+ for(const t of s.clock?.tasks||[])if(t&&t.state==='planned'&&fin90(t.startCostRatio)>0&&starts90(t))v+=fin90(c().cost)*ratio90(t);
  return v;
 }
-if(B27590.lines27514)lines27514=function(...a){
- const L=B27590.lines27514.apply(this,a);
+function row90(L){
  try{
-  if(L&&!L.minor&&Array.isArray(L.out)){const v=startDue90();if(v>=.5)L.out.push({id:cfg27590.startRow.id,label:cfg27590.startRow.label,v,note:T27590.startNote});}
+  if(L&&!L.minor&&Array.isArray(L.out)&&!L.out.some(x=>x&&x.id===cfg27590.startRow.id)){const v=startDue90();if(v>=.5)L.out.push({id:cfg27590.startRow.id,label:cfg27590.startRow.label,v,note:T27590.startNote,once:1});}
  }catch(e){console.error(e);}
  return L;
-};
+}
+// По проверке 275.90: строка — в основе строк образа жизни 282 (lifestyleBase282.lines27514, как 275.81/82/88): образ
+// жизни видит её как обязательную и в прогнозе, и в настоящем месяце; без 282 — обёрткой lines27514. once — разовая
+// (цель 314 «Накопить запас» её не умножает).
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.lines27514==='function'){
+ const b=lifestyleBase282.lines27514;
+ lifestyleBase282.lines27514=function(...a){return row90(b.apply(this,a));};
+}else if(B27590.lines27514)lines27514=function(...a){return row90(B27590.lines27514.apply(this,a));};
 
 // ---------- 3.8. «Встречи · Имя»: человек в отъезде ----------
 const meetCats90=['Дружеские встречи','Свидания','Близость и время пары','Свидания и симпатия'];
@@ -238,13 +274,14 @@ if(B27590.transformLife274)(function(){
    if(F&&F!==O){
     const b=R&&R.birthSurname271;
     if(b&&typeof b==='object'&&b.surname)F.birthSurname271=JSON.parse(JSON.stringify(b));else delete F.birthSurname271;
+    F.bs27590=1; // продолжение 275.90 и новее: фамилия при рождении уже взята у человека — шаг открытия её не трогает
    }
   }catch(e){console.error(e);}
   return out;
  };
 })();
 function birthFix27590(){
- if(typeof s==='undefined'||!s||!s.continuedFrom274||!s.birthSurname271||!s.birthSurname256)return;
+ if(typeof s==='undefined'||!s||!s.continuedFrom274||s.bs27590||!s.birthSurname271||!s.birthSurname256)return;
  if(s.birthSurname271.surname!==s.birthSurname256)delete s.birthSurname271;
 }
 try{

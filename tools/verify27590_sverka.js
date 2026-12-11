@@ -481,6 +481,89 @@ async function page(browser, { country = 'es', seed = 27590, gender = 'f' } = {}
       check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 6. После проверки (Опус xhigh) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 275908 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(36);
+        try { thought277.auto.base = 0; } catch (e) {}
+        const row = () => (lines27514().out.find(x => x.id === 'start27590') || {}).v || 0;
+        const mc0 = typeof monthCost314 === 'function' ? monthCost314() : 0;
+        // 6.1: концерт — билет выбранного концерта, а не доля по умолчанию.
+        const t1 = task16('x27590', 'Концерт · проверка', 1, { startCostRatio: .0012 }, 1);
+        t1.concert292 = { a: 'X1', cc: s.country, city: residenceCity(), ym: 0, sc: 'stadium', r: .0075 };
+        out.concert = { v: row(), want: c().cost * .0075 };
+        // 6.4: образ жизни видит строку; цель «Накопить запас» её не умножает.
+        out.life = typeof lifestyleBase282 === 'object' ? lifestyleBase282.lines27514().out.some(x => x.id === 'start27590') : null;
+        out.goal = typeof monthCost314 === 'function' ? [mc0, monthCost314()] : null;
+        t1.state = 'cancelled'; s.clock.tasks = s.clock.tasks.filter(x => x !== t1);
+        // 6.2: встреча, которую startTask05 не начнёт, — без строки.
+        const t2 = task16('socialVisit49', 'Кофе · проверка', 1, { startCostRatio: .002, socialInvite49: 'нет-такого' }, 1);
+        out.blocked = row();
+        s.clock.tasks = s.clock.tasks.filter(x => x !== t2);
+        // 6.4: прогноз = факт с образом жизни и занятием по записи.
+        const t3 = task16('x27590', 'Кофе · проверка', 1, { startCostRatio: .003 }, 1);
+        const F = forecast27514(2).map(f => f.cash); __month(); const g1 = s.cash; __month();
+        out.fc = { F, got: [g1, s.cash], started: t3.state !== 'planned' };
+        // 6.5: продолжение — дорога гостя, который уже в пути, не возвращается.
+        const O = JSON.parse(JSON.stringify(s)), G = O.people.find(p => p.alive !== false && p.id !== 'player');
+        G.privateCash = 1000;
+        O.clock.tasks = [{ id: 'g1', kind: 'guest323', state: 'running', progress: .5, startedAtTick: O.clock.ticks, guest323: G.id, gfare323: 120, gcc323: s.country }];
+        if (typeof refund90 === 'function') refund90(O);
+        out.started = G.privateCash;
+        // 6.3: продолжение 275.90 — фамилию при рождении шаг открытия не трогает.
+        const keep = { c: s.continuedFrom274, b6: s.birthSurname256, b1: s.birthSurname271, m: s.bs27590 };
+        s.continuedFrom274 = { id: 'life274-x' }; s.birthSurname256 = 'Петров'; s.birthSurname271 = { surname: 'Шмидт', parts: ['Шмидт'] }; s.bs27590 = 1;
+        if (typeof birthFix27590 === 'function') birthFix27590();
+        out.kept = s.birthSurname271?.surname || null;
+        Object.assign(s, { continuedFrom274: keep.c, birthSurname256: keep.b6, birthSurname271: keep.b1, bs27590: keep.m });
+        return out;
+      });
+      if (r.error) check(false, '6. сценарий', r.error);
+      else {
+        check(!BASE && Math.abs(r.concert.v - r.concert.want) < .01, '6.1 «Занятия по записи»: концерт — по билету выбранного концерта', r.concert);
+        check(!BASE && r.life === true && r.goal && Math.abs(r.goal[0] - r.goal[1]) < .01, '6.4 строку видит образ жизни 282, цель «Накопить запас» её не умножает', [r.life, r.goal]);
+        check(!BASE && r.blocked === 0, '6.2 встреча, которую не начнут (недоступна), — без строки', r.blocked);
+        check(!BASE && r.fc.started && r.fc.F.every((x, i) => Math.abs(x - r.fc.got[i]) < 1.5), '6.4 прогноз = факт с образом жизни и занятием по записи', r.fc);
+        check(!BASE && r.started === 1000, '6.5 продолжение: гостю, который уже в пути, дорогу не возвращают', r.started);
+        check(!BASE && r.kept === 'Шмидт', '6.3 продолжение 275.90: шаг открытия фамилию при рождении не трогает', r.kept);
+      }
+      check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 6.3. Настоящее продолжение: имя с фамилией введено при создании, продолжаем за отца ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 275909, gender: 'm' });
+      const r = await ev(pg, () => {
+        intro();
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+        set('country', 'ru'); set('startAge', '18'); set('gender', 'm'); set('name', 'Иван Петров');
+        Math.random = seeded269(91); start();
+        try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
+        __close(); s.clock.running = false;
+        const dad = parents17().find(p => p.role === 'Отец');
+        if (!dad) return { nodad: true };
+        dad.alive = true; dad.age = Math.min(dad.age, 55);
+        const want = dad.birthSurname271?.surname || dad.birthSurname256 || dad.surname;
+        const D = deathChance258; deathChance258 = () => 1;
+        try { for (let i = 0; i < 14 && !s.dead; i++) __month(); } finally { deathChance258 = D; }
+        if (!s.dead) return { alive: true };
+        const c = (continueCandidates274() || []).find(x => x.id === dad.id && !x.disabled);
+        if (!c) return { nocand: (continueCandidates274() || []).map(x => x.label) };
+        lifeStored274 = () => true; // save() в тесте заглушён — проверка записи продолжения не про это
+        const okc = continueAs274(dad.id); __close();
+        if (!okc || s.dead) return { nocont: true };
+        const b1 = s.birthSurname271?.surname || null;
+        s.birthSurname256 = 'Неверная'; // после ввода имени birthSurname256 бывает неверной — запись 275.90 всё равно цела
+        if (typeof birthFix27590 === 'function') birthFix27590();
+        return { want, sur: s.surname, b1, b2: s.birthSurname271?.surname || null, mark: s.bs27590, fn: typeof birthSurname271 === 'function' ? birthSurname271()?.surname : null };
+      });
+      if (r.error || r.nodad || r.alive || r.nocand || r.nocont) check(false, '6.3 сценарий продолжения за отца', r);
+      else check(!BASE && r.mark === 1 && r.b1 === r.b2 && r.fn === r.want, '6.3 продолжение за отца (имя с фамилией введено): фамилия при рождении — отца, шаг открытия её не стирает', r);
+      check(!errors.length, '6.3 без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log('\n' + pass + ' ok, ' + fail + ' fail');
   process.exit(fail ? 1 : 0);
