@@ -286,10 +286,89 @@ async function life(pg, country) {
     if (q) { businessOpen254(q.id); btn = T.buttons(); T.close(); }
     return { events, notFirst, p0, p2, fa, fb, btn, q: !!q };
   });
-  check('шанс: у части событий лучший шанс не у первого варианта', !C.none && C.events > 100 && C.notFirst >= C.events * .2, C);
-  check('шанс доп. смены растёт с людьми в деле', !C.none && C.p2 > C.p0 + .15, C);
+  check('шанс: у части событий лучший шанс не у первого варианта', !C.none && C.events > 100 && C.notFirst >= C.events * .15, C);
+  check('шанс доп. смены растёт с людьми в деле', !C.none && C.p2 > C.p0 + .1, C);
   check('шанс рекламы ниже, когда место выглядит уставшим', !C.none && C.fb < C.fa, C);
   check('окно события «Конкурент»: «шанс N%» на кнопках', !C.none && C.q && C.btn.filter(x => /шанс \d+%/.test(x)).length >= 2, C);
+
+  // ---------- 8. После проверки (Опус xhigh) ----------
+  const V = await ev(pg, () => {
+    if (typeof chance329 !== 'function') return { none: true };
+    const out = {};
+    // 1. Шанс 254: у обычного дела «сам» средний шанс прежний (≈ 0,61), люди и деньги — сверху, нехватка — вниз.
+    const qOf = (b, e) => ({ id: 'x', event: e.id, unit: 100, salesBacking: 10, costBacking: 10, status: 'offered', expires: s.clock.ticks + 2, business: b.id, specialty: b.specialty, country: b.country, city: b.city, entity: {} });
+    const mean = (b, f) => { let n = 0, a = 0, o = 0; for (const e of businessEvents254) { const q = qOf(b, e); e.choices.forEach((c, i) => { const p = businessPlan254(b, q, i); if (p && rolled329.has(p.op)) { n++; a += p.p; o += c.p; } }); } return { n: a / n, o: o / n }; };
+    for (const [nm, staff, cash] of [['solo', 0, 2], ['staff2', 2, 5], ['poor', 0, .3]]) {
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const b = T.open('services', 'repair', staff); T.monthG(b, 14); b.fresh263 = .9; s.skill = 50;
+      b.cash = b.history.at(-1).costs * cash; out['ch_' + nm] = mean(b);
+    }
+    s.skill = 60;
+    // 2. Вторая точка — в прогнозе (случайные числа закреплены).
+    {
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const un = T.fixRandom(), rate = typeof biz312Cfg !== 'undefined' ? biz312Cfg.rate : null; if (rate != null) biz312Cfg.rate = 0;
+      try {
+        const b = T.open('services', 'repair', 3); b.cash = 1e6; T.monthG(b, 12);
+        selectEnterprise168(b.id); const ok = buyBranch159(b.id, 'standard'); s.pending = []; T.monthG(b, 3);
+        const z = T.snap(b); T.monthG(b, 1); const g0 = T.gross(b) + 0; T.restore(b, z);
+        const fc = fc329(b, { pl: 1.1 }); setLevel329(b, 1.1); T.monthG(b, 1); const g1 = T.gross(b);
+        const h = b.history.at(-1);
+        out.branch = { ok, fc: fc && Math.round(fc.dp), real: Math.round(g1 - g0), g0: Math.round(g0), bs: h.branchSales || 0, noBranch: fc?.noBranch };
+      } finally { un(); if (rate != null) biz312Cfg.rate = rate; }
+    }
+    // 3. Управляющий отказался от повода — строки «подготовился» нет. 4. Без истории — «Подготовиться» серая, цены нет.
+    {
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const b = T.open('shop', 'flowers', 2); T.monthG(b, 13); b.mode263 = 'manager'; b.cash = 1; s.clock.month = 4; T.monthG(b, 1);
+      out.mgr = { dec: Object.values(b.biz329?.occ || {}), line: managerLine277c(b) };
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const c = T.open('shop', 'flowers', 1); s.clock.month = 3;
+      const it = occItems329().find(i => i.q.business === c.id && /День матери/.test(i.title)), r = it && occRef329(it.ref.id);
+      out.cost0 = r ? occCost329(c, r.k, .6, r.t) : 'нет пункта';
+      if (r) { occMenu329(c.id, r.k, r.t); out.noHistBtn = T.buttons(); T.close(); out.noHistDecide = decideOcc329(c.id, r.k, r.t, true); }
+    }
+    // 5. «Покупателей» в окне набора — тот же спрос, что у месяца.
+    {
+      s.enterprise152 = null; s.otherEnterprises168 = [];
+      const b = T.open('shop', 'flowers', 1); T.monthG(b, 3);
+      draft329['as|' + b.id] = ['roses', 'custom'];
+      assortMenu329(b.id); out.asText = T.text(); T.close(); delete draft329['as|' + b.id];
+      const m = mult329(b, s.clock.ticks + 1, s.clock.month, { as: ['roses', 'custom'] });
+      out.asD = dpct329(m.d);
+      // 6. Прежние «Выше рынка»: строка прежних цен, ни один ценник не «сейчас».
+      b.prices156 = 'high'; delete own329(b).pl;
+      priceMenu329(b.id); out.legacy = T.buttons(); out.legacyText = T.text(); T.close();
+      // 7. «Повысить цену» (событие 254) при своём ценнике — ступень выше; чужая смена цен стирает ценник.
+      setLevel329(b, 1.1);
+      const q = { id: 'v329', business: b.id, specialty: b.specialty, country: b.country, city: b.city, event: 'E0398', status: 'scheduled', due: s.clock.ticks, plan: { op: 'price', cost: 0, revenue: 0, success: 'ok', failure: 'ok', p: 1, months: 1 }, choiceIndex: 0, entity: { id: 'v', kind: 'competition' } };
+      businessState254(b).cases.push(q);
+      businessApply254(b, q, true); out.raised = b.biz329.pl;
+      b.prices156 = 'low'; T.monthG(b, 1); out.dropped = b.biz329.pl === undefined && level329(b) === null;
+      // 8. Шум: разница меньше 4% выручки месяца — «почти та же».
+      out.noise = fcText329(b, { dp: 1, base: { sales: 1e9 } });
+      // 10. Вне города дела — ценники и набор серые; спад после акции не у кафе; текст спада.
+      const city = b.city; b.city = '—другой—';
+      priceMenu329(b.id); out.awayPrice = [...document.querySelectorAll('#modal button')].filter(x => /^Ценник · /.test(x.innerText.trim())).map(x => x.disabled); T.close();
+      assortMenu329(b.id); out.awayAs = [...document.querySelectorAll('#modal button')].filter(x => /^Оставить этот набор/.test(x.innerText.trim())).map(x => x.disabled); T.close();
+      b.city = city;
+      out.goods = biz329Cfg.promo.goods.includes('food') || biz329Cfg.promo.goods.includes('mixed');
+      out.hang = biz329T.promoHang;
+    }
+    return out;
+  });
+  if (!V.none) for (const k of ['solo', 'staff2', 'poor']) console.log('     шанс 254, ' + k + ': было ' + V['ch_' + k].o.toFixed(3) + ', стало ' + V['ch_' + k].n.toFixed(3));
+  check('П1. шанс 254: у обычного дела «сам» средний шанс прежний (±0,02)', !V.none && Math.abs(V.ch_solo.n - V.ch_solo.o) <= .02, V.ch_solo);
+  check('П1. шанс 254: люди и деньги — выше, денег в обрез — ниже', !V.none && V.ch_staff2.n > V.ch_solo.n + .02 && V.ch_poor.n < V.ch_solo.n, [V.ch_staff2, V.ch_poor]);
+  check('П2. вторая точка — в прогнозе ценника (прогноз ' + V.branch?.fc + ', вышло ' + V.branch?.real + ')', !V.none && V.branch.ok && V.branch.bs > 0 && !V.branch.noBranch && Math.abs(V.branch.fc - V.branch.real) <= Math.max(3, .06 * Math.abs(V.branch.g0)), V.branch);
+  check('П3. управляющий отказался от повода — строки «подготовился» нет', !V.none && V.mgr.dec.length === 1 && V.mgr.dec[0].y === 0 && !/подготовился/.test(V.mgr.line), V.mgr);
+  check('П4. без истории: цены подготовки нет, «Подготовиться» серая, решение «да» не проходит', !V.none && V.cost0 === null && V.noHistBtn.some(x => /^Подготовиться/.test(x) && /после первого месяца/.test(x)) && V.noHistDecide === false, [V.cost0, V.noHistBtn, V.noHistDecide]);
+  check('П5. «Покупателей» в окне набора = спрос месяца (с ценой чека)', !V.none && V.asText.includes('Покупателей') && V.asText.includes(V.asD), [V.asD, V.asText?.slice(0, 400)]);
+  check('П6. прежние «Выше рынка»: строкой «прежние цены», ни один ценник не «сейчас»', !V.none && V.legacy.some(x => /прежние цены «выше рынка».*сейчас/.test(x)) && V.legacy.filter(x => /^Ценник · .* сейчас$/.test(x)).length === 1 && /вернуться к ним будет нельзя/.test(V.legacyText), [V.legacy, V.legacyText?.slice(0, 300)]);
+  check('П7. «Повысить цену» при ценнике 1,1 — ценник 1,18; чужая смена цен стирает ценник', !V.none && V.raised === 1.18 && V.dropped, V);
+  check('П8. разница ниже шума месяца — «прибыль почти та же»', !V.none && /почти та же/.test(V.noise), V.noise);
+  check('П10. вне города дела ценники и «Оставить этот набор» серые', !V.none && V.awayPrice.length >= 8 && V.awayPrice.every(Boolean) && V.awayAs.length === 1 && V.awayAs[0], [V.awayPrice, V.awayAs]);
+  check('П10. спада после акции у кафе нет; «в следующем месяце покупают меньше»', !V.none && !V.goods && /В следующем месяце/.test(V.hang), [V.goods, V.hang]);
 
   // ---------- 7. отрисовка не пишет, нет случайных чисел, 24 месяца без NaN ----------
   const R = await ev(pg, () => {

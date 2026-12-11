@@ -23,7 +23,7 @@
 
 const B329={
  month:enterpriseLocationMonth168,market:enterpriseMarket165,
- plan254:typeof businessPlan254==='function'?businessPlan254:null,open254:typeof businessOpen254==='function'?businessOpen254:null,
+ plan254:typeof businessPlan254==='function'?businessPlan254:null,apply254:typeof businessApply254==='function'?businessApply254:null,open254:typeof businessOpen254==='function'?businessOpen254:null,
  menu:enterpriseMenu152,dev:enterpriseDevelopmentMenu156,
  health:typeof bzHealth272==='function'?bzHealth272:null,
  items:decisionItems24,record:decisionRecord24,active:decisionActive24,openD:openDecision24,
@@ -97,6 +97,9 @@ function tag329(b,pl,id){
  const kit=kitMult329(b);
  return it[2]*W329(b)*(pl??nowLevel329(b))*(it[4]||1)*(kit.p||1);
 }
+// Цены сменили прежним путём (конкурент 266 «Снизить цены», событие 254) — свой ценник стирается: иначе он молча
+// вернулся бы, когда b.prices156 снова совпадёт с ключом, который ставил 329.
+function dropLevel329(b){const st=st329(b);if(st&&st.pl!=null&&st.pk!==priceKey329(b)){delete st.pl;delete st.pk;}}
 function setLevel329(b,pl){
  const st=own329(b);st.pl=pl;
  b.prices156=pl<.97?'low':pl>1.03?'high':'standard';st.pk=b.prices156;
@@ -141,7 +144,7 @@ function occSoon329(b){
  return out;
 }
 function occCost329(b,k,rel,t){
- const O=biz329Occ[k],f=fcBase329(b);if(!f)return 0;
+ const O=biz329Occ[k],f=fcBase329(b);if(!f)return null; // 329 (после проверки): без истории цену не назвать — пункт без «Подготовиться»
  const m=monthAt329(t),e=fcScenario329(b,f,t,m,{occ:{[k]:0}});
  return Math.max(1,Math.round(e.sales*(O.sale?biz329Cfg.occ.saleCost:biz329Cfg.occ.cost*rel)));
 }
@@ -218,6 +221,8 @@ function mult329(b,t,m,over={}){
  }
  return {d,p,v,c,pr};
 }
+// Покупателей у набора или кухни — как в mult329: вес позиций и цена чека (эластичность × asE).
+function dOf329(b,m){return m.d*(m.p!==1?Math.pow(m.p,-(K329(b)?.e??1.5)*biz329Cfg.asE):1);}
 function unit329(m){return m.d===1&&m.p===1&&m.v===1&&m.c===1&&!m.pr;}
 
 // ---------- месяц дела ----------
@@ -238,7 +243,7 @@ enterpriseLocationMonth168=function(b,...a){
  try{return month329(b,T,M,a);}finally{calc329=prevCalc;}
 };
 function month329(b,T,M,a){
- try{auto329(b,T,M);}catch(e){console.error(e);}
+ try{dropLevel329(b);auto329(b,T,M);}catch(e){console.error(e);}
  try{if(typeof businessUnit263==='function')businessUnit263(b);}catch(e){}
  let m;try{m=mult329(b,T,M);}catch(e){console.error(e);m={d:1,p:1,v:1,c:1,pr:null};}
  const key=priceKey329(b),oldPrice=enterprisePrices156[key];
@@ -271,28 +276,44 @@ if(B329.health)bzHealth272=function(hist,...a){
 };
 
 // ---------- прогноз ----------
-// По последним трём месяцам: спрос без множителей 329 и сезона, мощность без 329, цена сверх ценника и 329.
+// По последним трём месяцам: спрос без множителей 329 и сезона, мощность без 329, цена сверх ценника и 329. Вторая точка
+// 272 (bzBranchMonth272: спрос — от спроса первой точки, та же цена и доля расходов) — так же по её строке в истории
+// (h.branch272); у «серии / команды» (unit272) мощность не зависит от помещения — без множителя мощности 329.
 function fcBase329(b){
  const hs=(b.history||[]).filter(h=>Number.isFinite(h?.demand263)&&Number.isFinite(h?.capacity263)&&h.capacity263>0&&h.sales>0).slice(-3);
  if(!hs.length)return null;
  const UW=(typeof businessUnit263==='function'?businessUnit263(b):2.2)*W329(b);
- let D=0,C=0,P=0;
- const tab=pricing329(b,null);
+ let D=0,C=0,P=0,bD=0,bC=0,bP=0,bn=0,old=false;
+ const tab=pricing329(b,null),unit=!!b.branch159?.unit272;
  for(const h of hs){
   const q=h.p329||{},dd=q.d||1,cc=q.c||1,pp=q.p||1,pt=q.pt||tab.price,pd=q.pd||tab.demand;
   const sm=q.s||season329(b,monthAt329(h.tick));
+  const bs=h.branch272?(h.branchSales||0):0;
+  if(!h.branch272&&h.branchSales>0)old=true;
   const primary=Math.max(0,(h.sales||0)-(h.branchSales||0)-(h.books272||0));
   const served=Math.min(h.demand263,h.capacity263);
   D+=h.demand263/(dd*pd*sm);C+=h.capacity263/cc;
   P+=served>0?primary/(UW*served*pp*pt):1;
+  if(b.branch159&&h.branch272){
+   const x=h.branch272,sv=Math.min(x.demand,x.capacity);
+   bD+=x.demand/(dd*pd*sm);bC+=unit?x.capacity:x.capacity/cc;bP+=sv>0?bs/(UW*sv*pp*pt):0;bn++;
+  }
  }
  const n=hs.length,mk=B329.market.call(null,b);
- return {D:D/n,C:C/n,P:P/n,UW,v:mk?.variable??.3};
+ const br=b.branch159&&bn?{D:bD/bn,C:bC/bn,P:bP/bn,unit}:null;
+ return {D:D/n,C:C/n,P:P/n,UW,v:mk?.variable??.3,br,noBranch:!!b.branch159&&!br||old};
+}
+// Ожидание min(спрос × U, мощность) при разбросе спроса месяца U ~ U(0,85; 1,15) (business263: .85 + random·.3):
+// у дела на границе мощности наценка то срезает клиентов, то нет — прогноз берёт среднее, а не середину.
+function emin329(D,C){
+ const lo=.85,hi=1.15;if(!(D>0))return 0;if(D*hi<=C)return D;if(D*lo>=C)return C;
+ const u=C/D;return (D*(u*u-lo*lo)/2+C*(hi-u))/(hi-lo);
 }
 function fcScenario329(b,f,t,m,over){
- const x=mult329(b,t,m,over),pr=x.pr||pricing329(b,null);
- const D=f.D*season329(b,m)*x.d*pr.demand,C=f.C*x.c;
- const sales=f.UW*Math.min(D,C)*f.P*x.p*pr.price;
+ const x=mult329(b,t,m,over),pr=x.pr||pricing329(b,null),sm=season329(b,m);
+ const D=f.D*sm*x.d*pr.demand,C=f.C*x.c;
+ let sales=f.UW*emin329(D,C)*f.P*x.p*pr.price;
+ if(f.br){const g=f.br;sales+=f.UW*emin329(g.D*sm*x.d*pr.demand,g.unit?g.C:g.C*x.c)*g.P*x.p*pr.price;}
  return {sales,gross:sales*(1-Math.min(.95,f.v*x.v)),D,C};
 }
 // Разница прибыли месяца t (и спада после акции) между нынешним и over; cost — разовая трата.
@@ -307,12 +328,15 @@ function fc329(b,over,t,m,cost=0){
   const a2=fcScenario329(b,f,t+1,(m+1)%12,{}),z2=fcScenario329(b,f,t+1,(m+1)%12,over);
   dp+=z2.gross-a2.gross;ds+=z2.sales-a2.sales;
  }
- return {dp:dp-cost,ds,base:a,alt:z,cost};
+ return {dp:dp-cost,ds,base:a,alt:z,cost,noBranch:f.noBranch};
 }
+// Месяц к месяцу выручка дела колеблется (±15% спроса, события 153/254/266): прогноз — ожидание. Разница меньше этого
+// шума (noise доли ожидаемой выручки месяца) — «почти та же», числом её не показываем.
 function fcText329(b,r){
  if(!r)return biz329T.noHist;
- if(Math.abs(r.dp)<Math.max(1,W329(b)*.01))return biz329T.fcSame;
- return fill329(biz329T.fc,{X:sign329(b,r.dp)});
+ const tail=r.noBranch?biz329T.fcNoBranch:'';
+ if(Math.abs(r.dp)<Math.max(1,W329(b)*.01,biz329Cfg.noise*(r.base?.sales||0)))return biz329T.fcSame+tail;
+ return fill329(biz329T.fc,{X:sign329(b,r.dp)})+tail;
 }
 
 // ---------- решения ----------
@@ -351,12 +375,12 @@ function decideOcc329(id,k,t,yes,by){
  for(const key of Object.keys(st.occ))if(+key.split('|')[1]<s.clock.ticks-12)delete st.occ[key];
  if(yes){
   const cost=occCost329(b,k,o[1],t);
-  if(!(b.cash>=cost))return false;
+  if(!(cost>0)||!(b.cash>=cost))return false;
   b.cash-=cost;st.due=(st.due||0)+cost;
   st.occ[occKey329(k,t)]={y:1,cost,by:by||'player'};
   if(by!=='manager'&&by!=='bench')rec329(b,'occ',fill329(biz329T.occDone,{N:biz329Occ[k].n})+' · '+money329(b,cost)+'.');
  }else st.occ[occKey329(k,t)]={y:0,by:by||'player'};
- if(by==='manager')st.mgr={t:s.clock.ticks,k};
+ if(by==='manager'&&yes)st.mgr={t:s.clock.ticks,k};
  if(!by)try{save();render();}catch(e){}
  return true;
 }
@@ -380,7 +404,7 @@ function auto329(b,T,M){
  // Повод этого месяца: подготовиться, если прогноз в плюсе и на счёте хватает ещё и на месяц расходов.
  for(const [k,rel,t] of occAt329(b,T,M)){
   if(occDec329(b,k,t))continue;
-  const cost=occCost329(b,k,rel,t),r=fc329(b,{occ:{[k]:1}},t,M,cost);
+  const cost=occCost329(b,k,rel,t),r=cost>0?fc329(b,{occ:{[k]:1}},t,M,cost):null;
   const yes=!!r&&r.dp>0&&b.cash>=cost+monthCosts329(b);
   decideOcc329(b.id,k,t,yes,mgr?'manager':'bench');
  }
@@ -401,16 +425,30 @@ function auto329(b,T,M){
 }
 if(B329.mgrLine)managerLine277c=function(b,...a){
  let line=B329.mgrLine.call(this,b,...a)||'';
- try{const m=st329(b)?.mgr;if(m&&s.clock.ticks-m.t<=3&&biz329Occ[m.k])line+=fill329(biz329T.mgr,{N:biz329Occ[m.k].n});}catch(e){}
+ try{const m=st329(b)?.mgr,d=m&&Object.entries(st329(b).occ||{}).find(([key,v])=>key.split('|')[0]===m.k&&v.by==='manager'&&v.y);if(m&&d&&s.clock.ticks-m.t<=3&&biz329Occ[m.k])line+=fill329(biz329T.mgr,{N:biz329Occ[m.k].n});}catch(e){}
  return line;
 };
 
 // ---------- шанс в событиях дела 254 ----------
-const rolled329=new Set(Object.keys(biz329Cfg.chance.op));
+const rolled329=new Set(biz329Cfg.chance.ops);
+// Основа шанса по действию — из самого каталога (средний шанс вариантов с этим действием), притянутая к среднему по
+// всему каталогу (shrink): общий уровень событий тот же, что до 329 (≈ 0,6), а разница между вариантами — от положения
+// дела. Поправки отсчитываются от обычного дела «сам» (без сотрудников, запас на два месяца, свежесть 0,9, навык 50,
+// доверие 50, дело старше года): у него шанс в среднем прежний, люди, деньги и опыт — сверху, нехватка — вниз.
+let base329=null;
+function opBase329(op){
+ if(!base329){
+  base329={};const all=[],by={};
+  try{for(const e of businessEvents254)e.choices.forEach((c,i)=>{const t=businessPlans254[e.kind]?.[i];if(!t)return;all.push(c.p);(by[t[0]]??=[]).push(c.p);});}catch(e){}
+  const m=all.length?all.reduce((a,x)=>a+x,0)/all.length:.6;base329._all=m;
+  for(const [k,a] of Object.entries(by))base329[k]=m+biz329Cfg.chance.shrink*(a.reduce((x,y)=>x+y,0)/a.length-m);
+ }
+ return base329[op]??base329._all;
+}
 function chance329(b,q,index,plan){
  const C=biz329Cfg.chance,e=typeof businessIndex254!=='undefined'?businessIndex254[q.event]:null;
  const op=plan.op,F=biz329T.f,plus=[],minus=[];
- let p=C.op[op]??.45;
+ let p=opBase329(op);
  const add=(x,good,bad)=>{if(!x)return;p+=x;if(x>=.03&&good)plus.push(good);if(x<=-.03&&bad)minus.push(bad);};
  const staff=typeof enterpriseStaff155==='function'?enterpriseStaff155(b).length:0,h=b.history?.at(-1);
  const cov=h?.cover272??1,fresh=b.fresh263??1,sk=((s.skill??50)-50)/50,fit=b.fit263??1;
@@ -418,20 +456,20 @@ function chance329(b,q,index,plan){
  const slack=h&&h.capacity263>0?h.demand263<h.capacity263*.9:false,busy=h&&h.capacity263>0?h.demand263>h.capacity263*1.1:false;
  const cust=q.customer&&typeof living==='function'?living(q.customer):null,tr=cust?.inner?.trust;
  const trust=x=>{if(tr==null)return;const v=(tr-50)/50*x;add(v,F.trust,F.distrust);};
- const cash=(hi,lo)=>{if(rw>=2)add(hi,F.cash);else if(rw<.7)add(-lo,null,F.nocash);};
+ const cash=(hi,lo)=>{if(rw>=4)add(hi,F.cash);else if(rw<.7)add(-lo,null,F.nocash);};
  const skill=x=>add(sk*x,F.skill,F.noskill);
  switch(op){
-  case 'advertise':add((fresh-.85)*.6,F.fresh,F.tired);add((fit-1)*.15,F.fit,F.nofit);if((b.adUntil156??0)>s.clock.ticks)add(-.1,null,F.ads);if(slack)add(.06,F.slack);if(busy)add(-.06,null,F.busy);break;
-  case 'improve':skill(.12);if(staff)add(.06,F.staff);if(b.equipment156)add(.06,F.equip);break;
-  case 'shift':add(.12*Math.min(staff,3),F.staff);if(!staff)add(-.15,null,F.nostaff);if(cov<1)add(-.15,null,F.cover);break;
-  case 'contract':skill(.1);if(staff)add(.06*Math.min(staff,2),F.staff);cash(.05,.08);if(index>0)p+=.06;if(busy)add(-.05,null,F.busy);break;
-  case 'repair':skill(.08);if(b.equipment156)add(.08,F.equip);if(staff)add(.04,F.staff);break;
-  case 'protect':case 'supplier':cash(.1,.08);if(staff)add(.04,F.staff);if(index>0)p-=.04;break;
-  case 'documents':skill(.05);add(age>24?.1:0,F.old);break;
-  case 'discount':if(slack)add(.15,F.slack);if(busy)add(-.05,null,F.busy);break;
-  case 'return':add(age>24?.08:age<6?-.06:0,F.old,F.young);break;
+  case 'advertise':add((fresh-.9)*.5,F.fresh,F.tired);add((fit-1)*.15,F.fit,F.nofit);if((b.adUntil156??0)>s.clock.ticks)add(-.08,null,F.ads);if(slack)add(.05,F.slack);break;
+  case 'improve':skill(.1);if(staff)add(.05,F.staff);if(b.equipment156)add(.05,F.equip);break;
+  case 'shift':add(.06*Math.min(staff,3),F.staff);if(cov<1)add(-.1,null,F.cover);break;
+  case 'contract':skill(.08);if(staff)add(.04*Math.min(staff,2),F.staff);cash(.04,.06);if(index>0)p+=.04;break;
+  case 'repair':skill(.08);if(b.equipment156)add(.06,F.equip);if(staff)add(.03,F.staff);break;
+  case 'protect':case 'supplier':cash(.06,.06);if(staff)add(.03,F.staff);if(index>0)p-=.03;break;
+  case 'documents':skill(.05);add(age>24?.06:0,F.old);break;
+  case 'discount':if(slack)add(.1,F.slack);if(busy)add(-.05,null,F.busy);break;
+  case 'return':add(age>24?.05:age<6?-.05:0,F.old,F.young);break;
   case 'loyalty':trust(.15);add((fit-1)*.15,F.fit,F.nofit);break;
-  case 'claim':case 'report':case 'dispute':skill(.06);add(age>24?.04:0,F.old);break;
+  case 'claim':case 'report':case 'dispute':skill(.06);add(age>24?.03:0,F.old);break;
   default:trust(.2);
  }
  // Число из каталога — лёгкая поправка вокруг среднего по событию; плюс разброс по жизни и событию.
@@ -444,6 +482,17 @@ if(B329.plan254)businessPlan254=function(b,q,index,...a){
  const plan=B329.plan254.call(this,b,q,index,...a);
  try{if(plan&&b&&q&&rolled329.has(plan.op)&&q.status!=='scheduled')plan.p=chance329(b,q,index,plan).p;}catch(e){console.error(e);}
  return plan;
+};
+// Ответ события 254 «Повысить цену» при своём ценнике: ценник на ступень выше (таблица 156 ставила бы «Выше рынка»,
+// а при ценнике уже выше рынка ничего бы не менялось, хотя запись — «Новые цены применены»).
+if(B329.apply254)businessApply254=function(b,q,success,...a){
+ const st=st329(b),pl=st?.pl!=null&&st.pk===priceKey329(b)?st.pl:null;
+ const out=B329.apply254.call(this,b,q,success,...a);
+ try{
+  if(out&&b&&pl!=null&&success&&q?.plan?.op==='price'){const L=biz329Cfg.levels,up=L.find(x=>x>pl+1e-9);setLevel329(b,up??pl);}
+  else if(b)dropLevel329(b);
+ }catch(e){console.error(e);}
+ return out;
 };
 function chanceLine329(b,q,index,plan){
  const c=chance329(b,q,index,plan);
@@ -513,23 +562,23 @@ function shopMenu329(id){
 // Ассортимент: черновик — память страницы.
 function assortMenu329(id){
  const b=byId329(id);if(!b||!hasAssort329(b))return b?shopMenu329(id):undefined;
- const k=K329(b),key='as|'+id,cur=set329(b);
+ const k=K329(b),key='as|'+id,cur=set329(b),away=local329(b)?'':biz329T.away;
  const set=draft329[key]=Array.isArray(draft329[key])?draft329[key]:cur.slice();
  const r=fc329(b,{as:set});
  const opts=[
   ...k.items.map(x=>{const on=set.includes(x[0]);
-   const blocked=!on&&set.length>=biz329Cfg.max?biz329T.asMax:on&&set.length<=1?biz329T.asMin:'';
+   const blocked=away||(!on&&set.length>=biz329Cfg.max?biz329T.asMax:on&&set.length<=1?biz329T.asMin:'');
    return {label:(on?'✓ ':'')+x[1],hint:money329(b,x[2]*W329(b)*nowLevel329(b)*x[4]*kitMult329(b).p)+' · '+(on?'в наборе':'добавить'),disabled:!!blocked,why:blocked,
     fn:()=>{const i=set.indexOf(x[0]);if(i>=0)set.splice(i,1);else set.push(x[0]);assortMenu329(id);}};}),
-  {label:biz329T.asSave,hint:biz329T.asSaveHint+' · '+fcText329(b,r),fn:()=>{if(!saveAssort329(id,set))return toast(biz329T.none);delete draft329[key];shopMenu329(id);}},
-  {label:biz329T.asDefault,hint:asNames329(b,defSet329(b)),fn:()=>{draft329[key]=defSet329(b).slice();assortMenu329(id);}},
+  {label:biz329T.asSave,hint:biz329T.asSaveHint+' · '+fcText329(b,r),disabled:!!away,why:away,fn:()=>{if(!saveAssort329(id,set))return toast(biz329T.none);delete draft329[key];shopMenu329(id);}},
+  {label:biz329T.asDefault,hint:asNames329(b,defSet329(b)),disabled:!!away,why:away,fn:()=>{draft329[key]=defSet329(b).slice();assortMenu329(id);}},
   {label:'Назад',fn:()=>{delete draft329[key];shopMenu329(id);}}
  ];
  return card329({kind:'assort329',area:'Своё дело',title:k.lbl,h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[biz329T.asSave],settings:k.items.map(x=>new RegExp('^(✓ )?'+x[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')),settingsTitle:k.lbl,foot:[biz329T.asDefault,'Назад'],text:false,sub:biz329T.asIntro};
   const a=asMult329(b,set);
   c.rows.push({label:'Сейчас в наборе',value:asNames329(b,set)||'—'});
-  c.rows.push({label:'Покупателей',value:dpct329(a.d),note:'к прежнему набору'});
+  c.rows.push({label:'Покупателей',value:dpct329(dOf329(b,a)),note:'к прежнему набору'});
   c.rows.push({label:'Средний чек',value:dpct329(a.p)});
   c.rows.push({label:'Закупка и списания',value:dpct329(a.v)});
   c.rows.push({label:'Прогноз',value:r?fcText329(b,r):biz329T.noHist});
@@ -538,19 +587,22 @@ function assortMenu329(id){
 }
 function priceMenu329(id,from){
  const b=byId329(id);if(!b)return;
- const k=K329(b),tag=k?.tag||'покупка',cur=nowLevel329(b),lv=level329(b);
+ const k=K329(b),tag=k?.tag||'покупка',cur=nowLevel329(b),lv=level329(b),away=local329(b)?'':biz329T.away;
+ // Прежние цены «Выше / Ниже рынка» (таблица 156: своя доля спроса) — отдельной строкой «сейчас»; ценники 329 их заменяют.
+ const legacy=lv==null&&priceKey329(b)!=='standard'?enterprisePrices156[priceKey329(b)]:null;
  const back=()=>from==='dev'?enterpriseDevelopmentMenu156(b):shopMenu329(id);
  const opts=[
-  ...biz329Cfg.levels.map(pl=>{const r=fc329(b,{pl}),now=lv!=null?pl===lv:Math.abs(pl-cur)<.001;
+  ...(legacy?[{label:'Ценник · '+money329(b,tag329(b,legacy.price)),hint:fill329(biz329T.priceLegacy,{X:legacy.label.toLowerCase(),P:dpct329(legacy.price),D:dpct329(legacy.demand)}),disabled:true,why:biz329T.priceNow,fn:()=>{}}]:[]),
+  ...biz329Cfg.levels.map(pl=>{const r=fc329(b,{pl}),now=lv!=null?pl===lv:!legacy&&Math.abs(pl-cur)<.001;
    const pd=pricing329(b,pl),pc=pricing329(b,lv);
    return {label:'Ценник · '+money329(b,tag329(b,pl)),hint:(pl===1?'как у всех':dpct329(pl)+' к рынку')+' · покупателей '+dpct329(pd.demand/pc.demand)+(now?' · сейчас':' · '+fcText329(b,r)),
-    disabled:now,why:now?'Это ваш ценник сейчас':'',fn:()=>{if(!saveLevel329(id,pl))return toast(biz329T.none);back();}};}),
+    disabled:now||!!away,why:now?biz329T.priceNow:away,fn:()=>{if(!saveLevel329(id,pl))return toast(biz329T.none);back();}};}),
   {label:'Назад',fn:back}
  ];
  const sub=fill329(biz329T.priceIntro,{X:tag});
  return card329({kind:'price329',area:'Своё дело',title:'Ценники',h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[],settings:[/^Ценник · /],settingsTitle:'Цена',foot:['Назад'],text:false,sub};
-  c.rows.push({label:'Сейчас',value:cap329(tag)+' — '+money329(b,tag329(b)),note:lv==null&&cur!==1?fill329(biz329T.priceOld,{X:(enterprisePrices156[priceKey329(b)]?.label||'').toLowerCase()}):''});
+  c.rows.push({label:'Сейчас',value:cap329(tag)+' — '+money329(b,tag329(b)),note:legacy?fill329(biz329T.priceOld,{X:legacy.label.toLowerCase()}):''});
   for(const x of items329(b).filter(x=>set329(b).includes(x[0])).slice(0,3))if(items329(b).length>1)c.rows.push({label:x[1],value:money329(b,x[2]*W329(b)*cur*x[4]*kitMult329(b).p)});
   return c;
  }},()=>show('Ценники',sub,opts));
@@ -575,16 +627,17 @@ function occMenu329(id,k,t){
  const b=byId329(id);if(!b)return;
  const O=biz329Occ[k],o=occAt329(b,t,monthAt329(t)).find(x=>x[0]===k),dec=occDec329(b,k,t);
  if(!O||!o||t<=s.clock.ticks)return toast('Этот повод уже прошёл.');
- const cost=occCost329(b,k,o[1],t),r=fc329(b,{occ:{[k]:1}},t,monthAt329(t),cost),why=local329(b)?(b.cash>=cost?'':'На счёте дела '+money329(b,Math.max(0,b.cash))+', подготовка стоит '+money329(b,cost)):biz329T.none;
- const yes=O.sale?biz329T.occYesSale:fill329(biz329T.occYes,{X:money329(b,cost)}),no=O.sale?biz329T.occNoSale:biz329T.occNo;
+ const cost=occCost329(b,k,o[1],t),r=cost>0?fc329(b,{occ:{[k]:1}},t,monthAt329(t),cost):null;
+ const why=!local329(b)?biz329T.away:!(cost>0)?biz329T.noHist:b.cash>=cost?'':'На счёте дела '+money329(b,Math.max(0,b.cash))+', подготовка стоит '+money329(b,cost);
+ const yes=O.sale?biz329T.occYesSale:cost>0?fill329(biz329T.occYes,{X:money329(b,cost)}):biz329T.occYesNo,no=O.sale?biz329T.occNoSale:biz329T.occNo;
  const sub=fill329(O.sale?biz329T.occSale:biz329T.occIntro,{N:O.n,M:in329(monthAt329(t)),X:pct329(1-biz329Cfg.occ.price)});
  const opts=[
-  {label:yes,hint:(O.sale?money329(b,cost)+' на рекламу · ':'со счёта дела сразу · ')+fcText329(b,r),disabled:!!dec||!!why,why:dec?'Вы уже решили':why,fn:()=>{if(!decideOcc329(id,k,t,true))return toast(why||biz329T.none);shopMenu329(id);}},
-  {label:no,hint:'выручка как обычно',disabled:!!dec,why:dec?'Вы уже решили':'',fn:()=>{decideOcc329(id,k,t,false);shopMenu329(id);}},
+  {label:yes,hint:cost>0?(O.sale?money329(b,cost)+' на рекламу · ':'со счёта дела сразу · ')+fcText329(b,r):biz329T.noHist,disabled:!!dec||!!why,why:dec?'Вы уже решили':why,fn:()=>{if(!decideOcc329(id,k,t,true))return toast(why||biz329T.none);shopMenu329(id);}},
+  {label:no,hint:'выручка как обычно',disabled:!!dec||!local329(b),why:dec?'Вы уже решили':local329(b)?'':biz329T.away,fn:()=>{decideOcc329(id,k,t,false);shopMenu329(id);}},
   {label:'Назад',fn:()=>shopMenu329(id)}
  ];
  return card329({kind:'occ329',area:'Своё дело',title:O.n,h2:'hide',build:()=>{
-  const c={rows:[],need:[],more:[],main:[O.sale?yes:/^Подготовиться · /,no],foot:['Назад'],text:false,sub};
+  const c={rows:[],need:[],more:[],main:[O.sale||!(cost>0)?yes:/^Подготовиться · /,no],foot:['Назад'],text:false,sub};
   c.rows.push({label:'Когда',value:cap329(in329(monthAt329(t)))});
   if(r)c.rows.push({label:'Прогноз',value:fcText329(b,r),note:'с учётом '+(O.sale?'скидки и рекламы':'затрат на подготовку')});
   if(dec)c.rows.push({label:'Решено',value:dec.y?'готовитесь':'не готовитесь'});
@@ -598,12 +651,12 @@ function kitchenMenu329(id){
  const kit=draft329[key]=draft329[key]||{c:cur?.c||list[0],st:cur?.st||'trad',chef:!!cur?.chef};
  const r=fc329(b,{kit});
  const word={home:biz329T.kitHome,pop:biz329T.kitPop,rare:biz329T.kitRare};
- const chefWhy=chefOk329(b)?'':biz329T.kitChefNeed;
+ const away=local329(b)?'':biz329T.away,chefWhy=away||(chefOk329(b)?'':biz329T.kitChefNeed);
  const opts=[
-  ...list.map(c=>({label:(kit.c===c?'✓ ':'')+cuisName329(c),hint:word[cuisClass329(b,c)]+' · покупателей '+dpct329(kitMult329(b,{c,st:'trad'}).d),fn:()=>{kit.c=c;kitchenMenu329(id);}})),
+  ...list.map(c=>({label:(kit.c===c?'✓ ':'')+cuisName329(c),hint:word[cuisClass329(b,c)]+' · покупателей '+dpct329(dOf329(b,kitMult329(b,{c,st:'trad'}))),fn:()=>{kit.c=c;kitchenMenu329(id);}})),
   {label:(kit.st==='exp'?'✓ ':'')+biz329T.kitExp,hint:'дороже · не всем по вкусу',fn:()=>{kit.st=kit.st==='exp'?'trad':'exp';kitchenMenu329(id);}},
   {label:(kit.chef?'✓ ':'')+biz329T.kitChef,hint:'«Поварское дело»: '+Math.round(cookLevel329()),disabled:!!chefWhy,why:chefWhy,fn:()=>{kit.chef=!kit.chef;kitchenMenu329(id);}},
-  {label:'Оставить эту кухню',hint:'со следующего месяца · '+fcText329(b,r),fn:()=>{if(!saveKit329(id,kit))return toast(biz329T.none);delete draft329[key];shopMenu329(id);}},
+  {label:'Оставить эту кухню',hint:'со следующего месяца · '+fcText329(b,r),disabled:!!away,why:away,fn:()=>{if(!saveKit329(id,kit))return toast(biz329T.none);delete draft329[key];shopMenu329(id);}},
   {label:'Назад',fn:()=>{delete draft329[key];shopMenu329(id);}}
  ];
  return card329({kind:'kitchen329',area:'Своё дело',title:'Кухня',h2:'hide',build:()=>{
@@ -612,7 +665,7 @@ function kitchenMenu329(id){
   const m=kitMult329(b,kit),lvl=nowLevel329(b);
   c.rows.push({label:'Кухня',value:cuisName329(kit.c),note:word[cuisClass329(b,kit.c)]+' · '+(kit.st==='exp'?'экспериментальная подача':'традиционная подача')});
   for(const d of menu329(b,kit.c))c.rows.push({label:d[1],value:money329(b,(.003+.0015*(+d[3]||2))*W329(b)*lvl*m.p),note:d[2]});
-  c.rows.push({label:'Покупателей',value:dpct329(m.d)});
+  c.rows.push({label:'Покупателей',value:dpct329(dOf329(b,m))});
   c.rows.push({label:'Средний чек',value:dpct329(m.p)});
   c.rows.push({label:'Прогноз',value:r?fcText329(b,r):biz329T.noHist});
   return c;
@@ -645,7 +698,8 @@ enterpriseDevelopmentMenu156=function(b,...args){
    const k=K329(b),tag=k?.tag||'покупка';
    const i=(opts||[]).findIndex(x=>labels.includes(x?.label));
    opts=(opts||[]).filter(x=>!labels.includes(x?.label));
-   opts.splice(Math.max(0,i),0,{label:'Ценники',hint:cap329(tag)+' — '+money329(b,tag329(b)),fn:()=>priceMenu329(b.id,'dev')});
+   const away=local329(b)?'':biz329T.away;
+   opts.splice(Math.max(0,i),0,{label:'Ценники',hint:cap329(tag)+' — '+money329(b,tag329(b)),disabled:!!away,why:away,fn:()=>priceMenu329(b.id,'dev')});
    text=String(text||'').replace(/^Текущие цены: [^.]*\./,'Ценник: '+tag+' — '+money329(b,tag329(b))+'.');
   }catch(e){console.error(e);}
   return showBase.call(this,title,text,opts,...rest);
@@ -661,7 +715,7 @@ function occItems329(){
   if(!local329(b)||(typeof managerOn277c==='function'&&managerOn277c(b)))continue;
   for(const [k,rel,t] of occSoon329(b)){
    if(occDec329(b,k,t))continue;
-   const it={ref:{kind:'occ329',id:b.id+'~'+k+'~'+t},q:{business:b.id,status:'offered'},title:fill329(biz329T.occItem,{N:biz329Occ[k].n,T:b.title}),note:fill329(biz329T.occNote,{M:cap329(in329(monthAt329(t)))}),expires:t};
+   const it={ref:{kind:'occ329',id:b.id+'~'+k+'~'+t},q:{business:b.id,status:'offered'},title:fill329(biz329T.occItem,{N:biz329Occ[k].n,T:b.title}),note:fill329(biz329Occ[k].sale?biz329T.occNoteSale:t===s.clock.ticks+1?biz329T.occNoteNow:biz329T.occNote,{M:cap329(in329(monthAt329(t)))}),expires:t};
    if(typeof snoozed270==='function'&&snoozed270(it.ref,it.q))continue;
    out.push(it);void rel;
   }
