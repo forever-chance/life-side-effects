@@ -262,7 +262,7 @@ const PREP = () => {
         check(r.offer && r.raiseSome === 'offered', '5. на «немного» прибавка ждёт вашего ответа', r.raiseSome);
         check(r.raiseFirst === 'offered' && r.raiseMuch === 'accepted' && r.salary[1] === r.salary[2] && r.salary[1] > r.salary[0] && r.hours[0] === r.hours[1] && r.raiseLog.some(t => /^Прибавка · .*: Руководитель предложил прибавку: .* часы те же\. Вы согласились сами/.test(t)) && !r.raiseLog.some(t => /^Новые условия/.test(t)), '5. «заметно»: через месяц прибавка принята сама в начале месяца, часы те же, своя запись «Прибавка · …» (прежней нет)', [r.raiseFirst, r.raiseMuch, r.salary, r.hours, r.raiseLog]);
         check(r.promo === 'offered', '5. повышение в должности — не само', r.promo);
-        check(r.year && r.year.h >= 2 && r.year.i >= 1 && r.year.m === 1 && r.year.r === 1 && /В этом году вы сами: /.test(r.yearText || ''), '5. счёт за год и строка в окне', [r.year, r.yearText]);
+        check(r.year && r.year.h >= 2 && r.year.i >= 1 && r.year.m === 1 && r.year.r === 1 && /(В этом году вы сами|Сами за этот год): /.test(r.yearText || '') /* 275.90 */, '5. счёт за год и строка в окне', [r.year, r.yearText]);
         check(r.keys.every(k => k === 'mul') && Object.values(r.signs).every(v => v.length === 1), '6. ключи auto.* в trait2772, у каждого один знак', [r.keys, r.signs]);
         check(r.homebody < 1 && r.social > 1 && r.offTrait === 1, '6. домосед реже, общительный чаще; «только подписи» — без поправки', [r.homebody, r.social, r.offTrait]);
         check(!r.bad.length, '8. NaN нет', r.bad);
