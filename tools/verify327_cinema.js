@@ -274,7 +274,7 @@ async function helpers(pg) {
       T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
       t.progress = 1; const rows = cancelRows27576(t).rows, row = rows.find(r => r.label === 'Аванс'), back = refund327(t);
       const cash0 = s.cash, tax0 = tax266().creative; cancelTask(t.id);
-      const out = { back, adv: a.adv327, row: row?.value, got: cash0 - s.cash, tax: tax0 - tax266().creative, rec: T.logs(/^Аванс возвращён · «/).length };
+      const out = { back, adv: a.adv327, row: row?.value, got: cash0 - s.cash, tax: (tax0 - tax266().creative) + (tax266().back327 || 0) /* 275.92: вычет — поле back327 */, rec: T.logs(/^Аванс возвращён · «/).length };
       T.adult('filmdirector'); const b = T.invite(); acceptCreative47(b.id); const u = s.clock.tasks.find(t => t.id === b.task);
       s.job = null; u.progress = u.v327.st[0].m; stagesMonth327(); const c1 = s.cash; const rows2 = cancelRows27576(u).rows; cancelTask(u.id);
       out.shootKeep = s.cash === c1 && /остаётся у вас/.test(rows2.find(r => r.label === 'Аванс')?.value || '');
@@ -384,10 +384,10 @@ async function helpers(pg) {
     // П13. Аванс вернуть нечем — остальное счётом студии в рассрочку; счёт не в минусе; налог — вычет и позже.
     const p13 = await ev(pg, () => {
       T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
-      t.progress = 1; s.cash = 100; tax266().creative = 0; const back = refund327(t); const row = cancelRows27576(t).rows.find(r => r.label === 'Аванс')?.value;
+      t.progress = 1; s.cash = 100; tax266().creative = 0; delete tax266().back327; const back = refund327(t); const row = cancelRows27576(t).rows.find(r => r.label === 'Аванс')?.value;
       const n0 = s.debts.length; cancelTask(t.id); const d = s.debts.slice(n0).find(d => d.billKind32 === 'cinema327');
-      const out = { back, row, cash: s.cash, debt: d?.balance, monthly: d?.repayment35?.monthly, cred: d?.creditor32, taxBack: s.cinema327.taxBack };
-      tax266().creative = back * 3; T.month(); out.tax = tax266().creative; out.taxBack2 = s.cinema327.taxBack; return out;
+      const out = { back, row, cash: s.cash, debt: d?.balance, monthly: d?.repayment35?.monthly, cred: d?.creditor32, taxBack: tax266().back327 || 0 };
+      tax266().creative = back * 3; T.month(); out.tax = typeof taxBase266 === 'function' ? taxBase266() - (tax266().business || 0) - (tax266().rent || 0) : tax266().creative; out.taxBack2 = s.cinema327.taxBack ?? 0; return out; /* 275.92: вычет — поле базы back327, creative не урезается */
     });
     check('П13. аванс больше, чем на счёте: со счёта — сколько есть, остальное — счёт студии на 12 мес., в «Что изменится» — честно', !p13.error && p13.cash === 0 && Math.abs(p13.debt - (p13.back - 100)) <= 1 && Math.abs(p13.monthly - p13.debt / 12) < 1 && /рассрочку/.test(p13.row || '') && /Киностудия/.test(p13.cred || ''), p13);
     check('П13. налог: чего в базе года нет — вычет из следующей базы', !p13.error && Math.abs(p13.taxBack - p13.back) <= 1 && p13.taxBack2 === 0 && Math.abs(p13.tax - (p13.back * 3 - p13.back)) <= 1, p13);
