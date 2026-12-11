@@ -70,10 +70,31 @@ async function page(browser, { country = 'de', seed = 332, gender = 'f', mode = 
     window.__rand = () => { let n = 0; const R = Math.random; Math.random = () => { n++; return R(); }; return () => { Math.random = R; return n; }; };
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     // Переезд в страну cc «как будто сейчас»: страна, город, история проживания (тот же путь, что recordResidence231).
-    window.__moveTo = cc => { const from = s.country; s.country = cc; try { s.housing.country = cc; s.housing.city = countries[cc].city; } catch (e) {} for (const p of s.people) if (p.role === 'Партнер') p.country = cc; path16().residenceHistory.push({ country: cc, from: s.clock.ticks, basis: 'Переезд' }); try { recordResidence231(from); } catch (e) {} };
+    window.__moveTo = cc => { const from = s.country; s.country = cc; try { s.housing.country = cc; s.housing.city = countries[cc].city; } catch (e) {} for (const p of s.people) if (p.role === 'Партнер') p.country = cc; path16().residenceHistory.push({ country: cc, from: s.clock.ticks, basis: 'Переезд' }); try { recordResidence231(from); } catch (e) {} if (window.__permit) path16().permits.push({ country: cc, basis: 'work', work: true, study: true, expires: s.clock.ticks + 600 }); };
   });
   return { pg, ctx, errors };
 }
+
+const R8 = () => {
+        const out = {};
+        try { for (let i = 0; i < 14; i++) __month(); } catch (e) { out.err = String(e && e.stack || e).slice(0, 400); }
+        out.bad = __bad();
+        // продолжение: человек, родившийся в США
+        const R = s.people.find(p => p.alive && p.id !== 'player' && p.age >= 18);
+        if (R && typeof transformLife274 === 'function') {
+          const F = JSON.parse(JSON.stringify(s)); delete F.migr332;
+          const kb = R.birthCountry, kc = R.citizenships; R.birthCountry = 'us'; R.citizenships = ['de'];
+          try { transformLife274(F, s, R); } catch (e) { out.tErr = String(e).slice(0, 200); }
+          R.birthCountry = kb; R.citizenships = kc;
+          out.heir = { st: F.migr332, cits: F.citizenships };
+          const F2 = JSON.parse(JSON.stringify(s)); delete F2.migr332;
+          const kh = R.citizenshipHistory231; R.birthCountry = 'us'; R.citizenships = ['jp']; R.citizenshipHistory231 = [{ tick: 0, from: ['us'], to: ['jp'] }];
+          try { transformLife274(F2, s, R); } catch (e) { out.tErr = String(e).slice(0, 200); }
+          R.birthCountry = kb; R.citizenships = kc; R.citizenshipHistory231 = kh;
+          out.heir2 = F2.citizenships;
+        }
+        return out;
+      };
 
 (async () => {
   const browser = await chromium.launch();
@@ -191,60 +212,124 @@ async function page(browser, { country = 'de', seed = 332, gender = 'f', mode = 
         check(!r3.pathWrites && r3.pathRand === 0, '5. окно пути не пишет и не бросает', r3.pathWrites);
         check(BASE || r3.path2 && /Что даёт/.test((r3.path2.rows || []).join()) && !/Шкала/.test((r3.path2.rows || []).join()), '5. гражданину — только «что даёт»', r3.path2);
       }
-      // --- 6, 7. адаптация ---
+      // --- 8. месяцы и продолжение ---
+      const r8 = await ev(pg, R8);
+      check(!r8.error && !r8.err, '8. 14 месяцев без ошибок', r8.err || r8.error || '');
+      check(!(r8.bad || []).length, '8. NaN нет', r8.bad);
+      check(BASE || r8.heir && r8.heir.st?.heir && r8.heir.cits.includes('us'), '8. продолжение 274: состояние заново, гражданство по месту рождения', r8.heir || r8.tErr);
+      check(BASE || r8.heir2 && !r8.heir2.includes('us'), '8. продолжение 274: гражданство, от которого человек отказался, не возвращается', r8.heir2);
+      check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 6, 7. адаптация: чистая жизнь в России, переезд в Испанию (всё — внутри advanceMonth) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', mode: 'local', seed: 3326 });
       const r6 = await ev(pg, () => {
         const out = {};
-        // Испания — чужая: шок. Партнёра нет — шанс полный.
-        s.people = s.people.filter(p => p.role !== 'Партнер');
-        __moveTo('es'); const t0 = s.clock.ticks;
-        // мама осталась дома (Япония — прежняя страна), давно без связи
-        const mom = s.people.find(p => p.role === 'Мать'); if (mom) { mom.alive = true; mom.country = 'jp'; mom.city18 = countries.jp.city; mom.contactTick05 = -100; if (mom.social17) mom.social17.last = -100; mom.personalLast27527 = -100; mom.lastVisit = s.year - 3; }
-        const R = __rand(); const moods = [], logs = [];
-        s.mood = 60;
-        for (let m = 1; m <= 12; m++) { s.clock.ticks = t0 + m; const n0 = s.log.length; __room(); month332(); moods.push(s.mood); logs.push(...s.log.slice(0, s.log.length - n0).map(e => m + ':' + e.title)); }
-        out.rand = R(); out.moods = moods; out.logs = logs;
-        // мысли: шок и дом
-        s.clock.ticks = t0 + 4;
-        out.momDbg = mom && { c: mom.country, hc: homeCountry332(), tick: contactTick27527(mom), now: s.clock.ticks, arch: typeof archived27527 === 'function' && archived27527(mom), kin: kinTree27590(mom), lv: mom.lastVisit, age: mom.age, alive: mom.alive };
-        const cands = thoughtCands332();
-        out.cands = cands.map(c => c.src); out.acts = cands.map(c => acts332({ ...c.make(), src: c.src, key: c.key }).map(o => o.label));
-        // родная страна: шок не бывает
-        out.homeShock = (() => { const keepB = s.birthCountry; s.birthCountry = 'es'; const a = shockNow332(); s.birthCountry = keepB; return a; })();
-        // старое сохранение: переезд до первого месяца с 332 — ничего
-        s.migr332.base = t0 + 1; s.clock.ticks = t0 + 3; const n1 = s.log.length, m0 = s.mood; month332(); out.oldSave = { logs: s.log.length - n1, mood: s.mood - m0 };
+        window.__permit = 1; s.people = s.people.filter(p => p.role !== 'Партнер');
+        s.age = 30; s.birthYear = s.year - 30;
+        // Счётчик Math.random только внутри month332 (обёртка autonomousMonth зовёт глобальное имя).
+        let rn = 0; const M0 = month332; window.month332 = function () { const R = Math.random; Math.random = () => { rn++; return R(); }; try { return M0.apply(this, arguments); } finally { Math.random = R; } };
+        __moveTo('es'); const t0 = s.clock.ticks, key = 'es:' + t0;
+        const mom = s.people.find(p => p.role === 'Мать');
+        const quiet = () => { if (mom) { mom.alive = true; mom.country = 'ru'; mom.city18 = countries.ru.city; mom.contactTick05 = -100; if (mom.social17) mom.social17.last = -100; mom.personalLast27527 = -100; mom.lastVisit = s.year - 3; } };
+        const logs = [];
+        for (let m = 1; m <= 14; m++) {
+          quiet(); const n0 = s.log.length; __month();
+          logs.push(...s.log.slice(0, s.log.length - n0).filter(e => /^(Первые месяцы|Свои места) · /.test(e.title)).map(e => m + ':' + e.title));
+          if (m === 4) { out.cands = candidateList2771().filter(c => ['shock332', 'home332'].includes(c.src)).map(c => ({ src: c.src, key: c.key, who: (() => { const m = c.make(); const p = s.people.find(x => x.id === m.pid); return p ? given27536(p) : null; })(), acts: acts2771({ ...c.make(), src: c.src, key: c.key }).map(o => o.label) })); }
+        }
+        out.rand = rn; out.logs = logs; out.sh = Object.keys(s.migr332.sh || {}).filter(k => k.startsWith(key + ':')).map(k => +k.split(':').pop());
+        out.given = mom ? given27536(mom) : null;
+        // без связи 3 месяца — ещё не повод (6–12)
+        if (mom) { mom.contactTick05 = s.clock.ticks - 3; if (mom.social17) mom.social17.last = s.clock.ticks - 3; out.recent = homePeople332().some(p => p.id === mom.id); }
+        // Шлюз зарисовок занят в месяц записи — запись приходит в следующем (повтор), done — только когда она в «Истории».
+        __moveTo('it'); const t1 = s.clock.ticks; const logs2 = [];
+        for (let m = 1; m <= 7; m++) {
+          __close(); s.clock.running = false; __room();
+          if (m === 3) { const T = s.clock.ticks + 1; s.director277.sk = [T, T]; }
+          const n0 = s.log.length; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); if (s.clock.yearDue) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; }
+          logs2.push(...s.log.slice(0, s.log.length - n0).filter(e => /^Первые месяцы · /.test(e.title)).map(e => m + ':' + e.title));
+          if (m === 3) out.doneAt3 = !!s.migr332.done['it:' + t1 + ':first'];
+          (out.dbg ??= []).push(m + ':' + (shockNow332()?.m) + ':' + sketchOpen277() + ':' + s.age + ':' + JSON.stringify(arrival332()));
+        }
+        out.logs2 = logs2;
+        // Возвращение туда, где жили 30 мес., — шока нет; язык от B2 — нет.
+        __moveTo('pl'); const tp = s.clock.ticks; s.clock.ticks += 30; __moveTo('it'); s.clock.ticks += 30; __moveTo('pl');
+        out.back = shockNow332(); s.clock.ticks += 1; 
+        __moveTo('no'); path16().languages.no = 4; out.fluent = shockNow332(); path16().languages.no = 0; out.notFluent = !!shockNow332();
+        // родная страна
+        out.homeShock = (() => { const keepB = s.birthCountry; s.birthCountry = 'no'; const a = shockNow332(); s.birthCountry = keepB; return a; })();
+        // старое сохранение: состояния нет, переезд был раньше — первый месяц заводит снимок, шока нет
+        __moveTo('fr'); s.clock.ticks += 2; delete s.migr332; const nl0 = s.log.length;
+        for (let m = 0; m < 3; m++) __month();
+        out.oldSave = { base: s.migr332?.base, sh: Object.keys(s.migr332?.sh || {}).length, logs: s.log.slice(0, s.log.length - nl0).filter(e => /^(Первые месяцы|Свои места)/.test(e.title)).length };
+        window.month332 = M0;
         return out;
       });
       check(!r6.error, '6–7. прогон без ошибок', r6.error || '');
       if (!r6.error) {
-        note('настроение по месяцам: ' + r6.moods.join(' ') + ' · записи: ' + r6.logs.join(', '));
-        check(BASE || r6.moods[5] < 60 && r6.moods[1] === 60, '6. шок: настроение падает в 3–6 месяцы, не раньше', r6.moods);
-        check(BASE || r6.logs.some(x => /^3:Первые месяцы · Испания/.test(x)) && r6.logs.some(x => /^11:Свои места · Испания/.test(x)), '6. «Первые месяцы · Испания» (3-й месяц) и «Свои места» (11-й)', r6.logs);
-        check(r6.rand === 0, '6. шок и записи не тратят Math.random', r6.rand);
+        note('шок в месяцы: ' + r6.sh.join(' ') + ' · записи: ' + r6.logs.join(', ') + ' · с занятым шлюзом: ' + r6.logs2.join(', '));
+        check(BASE || r6.sh.length >= 1 && r6.sh.every(m => m >= 3 && m <= 6), '6. шок (внутри месяца): настроение −1 только в 3–6 месяцы', r6.sh);
+        check(BASE || r6.logs.some(x => /^[3-6]:Первые месяцы · Испания/.test(x)) && r6.logs.some(x => /^1[1-4]:Свои места · Испания/.test(x)), '6. «Первые месяцы · Испания» и «Свои места» попадают в «Историю»', r6.logs);
+        check(BASE || r6.doneAt3 === false && r6.logs2.some(x => /^[4-6]:Первые месяцы · Италия/.test(x)), '6. шлюз зарисовок занят — запись не отмечена и приходит в одном из следующих месяцев', [r6.doneAt3, r6.logs2, r6.dbg]);
+        check(r6.rand === 0, '6. месяц 332 не тратит Math.random', r6.rand);
+        check(BASE || !r6.back && !r6.fluent && r6.notFluent, '6. возвращение (жили от 24 мес.) и язык от B2 — без шока', [r6.back, r6.fluent, r6.notFluent]);
         check(BASE || !r6.homeShock, '6. в стране рождения шока нет');
-        check(BASE || r6.oldSave.logs === 0 && r6.oldSave.mood === 0, '6. переезд до 332 (старое сохранение) — без шока задним числом', r6.oldSave);
-        check(BASE || r6.cands.includes('shock332') && r6.cands.includes('home332'), '7. мысли: чужая страна и близкие дома', [r6.cands, r6.momDbg]);
-        check(BASE || r6.acts.flat().some(x => /^Созвониться · /.test(x)) && r6.acts.flat().some(x => /^Написать · /.test(x)) && r6.acts.flat().includes('Языки'), '7. кнопки мыслей: «Созвониться», «Написать», «Языки»', r6.acts);
+        check(BASE || r6.oldSave.sh === 0 && r6.oldSave.logs === 0 && Number.isFinite(r6.oldSave.base), '6. старое сохранение — снимок, без шока задним числом', r6.oldSave);
+        const home = (r6.cands || []).find(c => c.src === 'home332'), shock = (r6.cands || []).find(c => c.src === 'shock332');
+        check(BASE || home && home.key === 'home332:ru' && shock, '7. мысли (список 277.1): чужая страна и близкие дома, ключ — по стране', r6.cands);
+        check(BASE || home && home.who && home.acts.includes('Созвониться · ' + home.who) && home.acts.includes('Написать · ' + home.who) && !/ /.test(home.who) && shock.acts.includes('Языки'), '7. кнопки — личное имя: «Созвониться · Имя», «Написать · Имя»; «Языки»', [r6.cands, r6.given]);
+        check(BASE || r6.recent === false, '7. без связи меньше 6 месяцев — мысли о человеке нет', r6.recent);
       }
-      // --- 8. месяцы и продолжение ---
-      const r8 = await ev(pg, () => {
+      check(!errors.length, 'ошибок страницы нет (адаптация)', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- После проверки: пин ПМЖ, строки пути, причина утраты, тексты ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', mode: 'local', seed: 3327, gender: 'f' });
+      const r = await ev(pg, () => {
         const out = {};
-        try { for (let i = 0; i < 14; i++) __month(); } catch (e) { out.err = String(e && e.stack || e).slice(0, 400); }
-        out.bad = __bad();
-        // продолжение: человек, родившийся в США
-        const R = s.people.find(p => p.alive && p.id !== 'player' && p.age >= 18);
-        if (R && typeof transformLife274 === 'function') {
-          const F = JSON.parse(JSON.stringify(s)); delete F.migr332;
-          const kb = R.birthCountry, kc = R.citizenships; R.birthCountry = 'us'; R.citizenships = ['de'];
-          try { transformLife274(F, s, R); } catch (e) { out.tErr = String(e).slice(0, 200); }
-          R.birthCountry = kb; R.citizenships = kc;
-          out.heir = { st: F.migr332, cits: F.citizenships };
-        }
+        s.age = 30; s.birthYear = s.year - 30; window.__permit = 1;
+        // Рождённой здесь: «Живёте в стране — с рождения»
+        try { render(); } catch (e) {}
+        const kc0 = s.citizenships; s.citizenships = ['rs'];
+        const p0 = __cap(() => citizenPath332(), /Путь к гражданству/);
+        out.born = p0 && p0.rows; s.citizenships = kc0;
+        // Пин: старое сохранение в Турции, по прежнему правилу (5 лет) ПМЖ уже можно, по новому (8 лет) — нет.
+        __moveTo('tr'); s.clock.ticks += 70; s.family17.citizenship231.since = s.clock.ticks - 70; s.cash = c().cost * 3;
+        const keep = s.migr332; delete s.migr332;
+        out.pre = settlementQuote124().reasons;
+        __month(); out.pin = s.migr332?.pin; out.pinned = settlementQuote124().reasons;
+        s.migr332.pin = {}; out.unpinned = settlementQuote124().reasons;
+        // Путь: ПМЖ — не «можно оформлять», пока кнопка серая
+        const p1 = __cap(() => citizenPath332(), /Путь к гражданству/);
+        out.pathPmj = (p1?.rows || []).find(r => /^Постоянное/.test(r));
+        out.lead = p1?.x;
+        // Причина утраты: была гражданкой Японии, натурализовалась в Германии (допускает двух) — сработало правило Японии.
+        s.citizenships = ['jp']; s.citizenshipHistory231 = [];
+        __moveTo('de'); naturalize231(s, 'de', false);
+        out.lost = citizenWhy332().filter(x => x.kind === 'lost').map(x => x.note);
+        // Тексты рода: мама — гражданка
+        const mom = s.people.find(p => p.role === 'Мать');
+        out.cit = mom ? fill332(migr332T.born.citOld, { G: 'Сербии' }, mom) + ' / ' + fill332(migr332T.how.marryNote, { N: 'Анна' }, mom) : '';
+        out.reg = firstPeriod332(12) + ' / ' + firstPeriod332(276) + ' / ' + durGen332(36) + ' / ' + durGen332(12);
+        out.yp = yearPhrases277.map(([re, f]) => { const m = 'Первые месяцы · Испания'.match(re); return m ? f(m) : null; }).filter(Boolean);
         return out;
       });
-      check(!r8.error && !r8.err, '8. 14 месяцев без ошибок', r8.err || r8.error || '');
-      check(!(r8.bad || []).length, '8. NaN нет', r8.bad);
-      check(BASE || r8.heir && r8.heir.st?.heir && r8.heir.cits.includes('us'), '8. продолжение 274: состояние заново, гражданство по месту рождения', r8.heir || r8.tErr);
-      check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
+      check(!r.error, 'П. прогон без ошибок', r.error || '');
+      if (!r.error) {
+        check(BASE || (r.born || []).some(x => /Живёте в странес рождения/.test(x)), 'П. рождённой в стране негражданке — «Живёте в стране: с рождения», не «0 мес.»', r.born);
+        check(BASE || !r.pre.length && r.pin && r.pin.tr && !r.pinned.length && r.unpinned.some(x => /ещё/.test(x)), 'П. старое сохранение: по прежнему правилу ПМЖ уже можно — пин, остальным новое правило', r);
+        check(BASE || r.pathPmj && !/можно оформлять/.test(r.pathPmj), 'П. путь: «можно оформлять» — только когда кнопка ПМЖ не серая', r.pathPmj);
+        check(BASE || /гражданкой/.test(r.lead || ''), 'П. героине — «стать гражданкой»', r.lead);
+        check(BASE || r.lost.length && r.lost.every(x => /по правилам Японии/.test(x)), 'П. причина утраты — страна, чьё правило сработало (Япония)', r.lost);
+        check(BASE || !/гражданинка/.test(r.cit) && /гражданка/.test(r.cit) && /семейное разрешение/.test(r.cit), 'П. «гражданка», брак — основание на семейное разрешение', r.cit);
+        check(BASE || r.reg === 'в первый год / в первые 23 года / 3 лет / 1 года', 'П. «в первый год», «после 3 лет»', r.reg);
+        check(BASE || r.yp.some(x => /^Первые месяцы в Испании/.test(x)), 'П. итоги года — «в Испании»', r.yp);
+      }
+      check(!errors.length, 'ошибок страницы нет (после проверки)', errors.slice(0, 3));
       await ctx.close();
     }
 
@@ -259,6 +344,7 @@ async function page(browser, { country = 'de', seed = 332, gender = 'f', mode = 
         const sel = document.getElementById('familyOrigin17'), cs = document.getElementById('country'), h = () => document.getElementById('familyOriginHint332')?.textContent || '';
         sel.value = 'migrant'; cs.value = 'us'; sel.dispatchEvent(new Event('change')); out.hUs = h();
         cs.value = 'de'; cs.dispatchEvent(new Event('change')); out.hDe = h();
+        cs.value = 'br'; sel.value = 'migrant'; cs.dispatchEvent(new Event('change')); out.hBr = h();
         sel.value = 'local'; sel.dispatchEvent(new Event('change')); out.hLocal = h();
         return out;
       });
@@ -267,6 +353,7 @@ async function page(browser, { country = 'de', seed = 332, gender = 'f', mode = 
         check(BASE || r.cits.includes('us') && r.why.includes('soil:us') && r.why.some(x => /^descent:/.test(x)), '3. мигранты в США: «по месту рождения» и «от родителей»', r);
         check(BASE || /приехал[а]? из /.test(r.born), '3. «Семья, в которой вы родились» — откуда приехали родители', r.born);
         check(BASE || /место рождения/.test(r.hUs) && /В США|в США/.test(r.hUs) && /позже/.test(r.hDe) && /по рождению/.test(r.hLocal), '4. подпись режима меняется с режимом и страной', [r.hUs, r.hDe, r.hLocal]);
+        check(BASE || /зарегистрировать/.test(r.hBr) && !/сразу два/.test(r.hBr), 'П. Бразилия (родители из Японии): не «сразу два» — гражданство родителей регистрируют', r.hBr);
       }
       check(!errors.length, 'ошибок страницы нет (США)', errors.slice(0, 3));
       await ctx.close();

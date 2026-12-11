@@ -42,6 +42,20 @@ function dur332(m){
  if(!y)return r+' мес.';
  return typeof years==='function'?years(y)+(r?' '+r+' мес.':''):y+' г.'+(r?' '+r+' мес.':'');
 }
+// «после 3 лет», «после 1 года», «после 8 мес.»
+function durGen332(m){
+ m=Math.max(0,Math.round(m||0));const y=Math.floor(m/12),r=m%12;
+ const yw=n=>n+(n%10===1&&n%100!==11?' года':' лет');
+ if(!y)return r+' мес.';
+ return yw(y)+(r?' '+r+' мес.':'');
+}
+// «в первый год», «в первые 23 года», «в первые 3 мес.»
+function firstPeriod332(m){
+ m=Math.max(0,Math.round(m||0));
+ if(m%12||!m)return 'в первые '+m+' мес.';
+ const y=m/12;if(y===1)return 'в первый год';
+ return 'в первые '+(typeof years==='function'?years(y):y+' лет');
+}
 function lvl332(lang){return Math.min(6,Math.floor(s?.path16?.languages?.[lang]||0));}
 function cefr332(n){return typeof cefr16!=='undefined'&&cefr16[n]||String(n);}
 function langOf332(cc){return typeof country16!=='undefined'&&country16[cc]?.[0]||null;}
@@ -85,15 +99,18 @@ function citizenWhy332(){
  // Прежнее: прекратилось при натурализации (страна не допускает двух гражданств).
  for(const h of hist){
   for(const cc of h.from||[])if(!(h.to||[]).includes(cc)&&!cits332().includes(cc)&&countries[cc]){
-   const by=(h.to||[]).find(k=>!(h.from||[]).includes(k))||s.country;
-   out.push({cc,kind:'lost',how:H.lost,note:fill332(H.lostNote,{Y:year(h.tick),W:cname332(by)})});
+   // Чьё правило сработало (naturalize231): новая страна не допускает двух — она, иначе прежняя, которая не допускает.
+   const nw=(h.to||[]).find(k=>!(h.from||[]).includes(k))||s.country;
+   const by=nw==='nl'||!rules332(nw).dual?nw:(h.from||[]).find(k=>!rules332(k).dual)||nw;
+   const why=migr332Cit[by]?.dual||'';
+   out.push({cc,kind:'lost',how:H.lost,note:fill332(H.lostNote,{Y:year(h.tick),G:gen332(by)})+(why?' '+why.charAt(0).toUpperCase()+why.slice(1)+'.':'')});
   }
  }
  // Не оформлено: право зарегистрировать гражданство по происхождению, которым не воспользовались.
  for(const [cc,c] of Object.entries(cl)){
   if(c?.basis!=='registration'||cits332().includes(cc)||!countries[cc])continue;
   const open=typeof birthRegistrationAvailable167==='function'&&birthRegistrationAvailable167(c);
-  if(!open)out.push({cc,kind:'reg',how:H.reg,note:fill332(H.regNote,{M:dur332(c.limitMonths??23*12)})});
+  if(!open)out.push({cc,kind:'reg',how:H.reg,note:fill332(H.regNote,{M:firstPeriod332(c.limitMonths??23*12)})});
  }
  // Брак: супруг — гражданин страны, где живёте, а вы — нет.
  const P=ppl.find(p=>p.alive!==false&&p.married&&p.role==='Партнер');
@@ -128,6 +145,7 @@ function citizenMenu332(){
 // ---------- 2. Путь к гражданству ----------
 // Сколько месяцев вы живёте в стране: учёт семейного оформления 231, иначе история проживания. Только чтение.
 function livedHere332(cc=s.country){
+ if(cc===s.birthCountry&&!arrival332())return Math.max(0,Math.round((s.age||0)*12));
  const n=s.family17?.citizenship231;
  if(n&&n.country===cc&&Number.isFinite(n.since))return Math.max(0,tick332()-n.since);
  const a=arrival332();
@@ -154,6 +172,7 @@ function gives332(cc){
  if(I.pass)out.push(T332.passport);
  return out;
 }
+function lowerFirst332(x){x=String(x||'');return x.charAt(0).toLocaleLowerCase('ru')+x.slice(1);}
 function pathRows332(d){
  const rows=[],T=T332,C=cname332(d.cc);
  if(d.citizen){
@@ -162,13 +181,13 @@ function pathRows332(d){
  }
  const total=Math.max(d.citNeed,d.pmjNeed,1);
  rows.push({label:T.scale,value:bar332(d.lived,total,d.pmjNeed),note:T.here+': '+dur332(d.lived)+' · '+T.pmj.toLocaleLowerCase('ru')+' — '+dur332(d.pmjNeed)+' · '+T.cit.toLocaleLowerCase('ru')+' — '+dur332(d.citNeed)});
- rows.push({label:T.lived,value:dur332(d.lived)});
+ rows.push({label:T.lived,value:d.cc===s.birthCountry&&!arrival332()?T.sinceBirth:dur332(d.lived)});
  const pLeft=Math.max(0,d.pmjNeed-d.lived);
  const basis=!d.pq||!d.pq.reasons.some(r=>/^Нужно действующее разрешение/.test(r));
- rows.push({label:T.pmj,value:d.hasPmj?T.pmjHave:!basis?T.pmjNeed:pLeft?fill332(T.pmjIn,{M:dur332(pLeft)}):T.pmjReady,
-  note:fill332(T.pmjAfter,{M:dur332(d.pmjNeed)})+(d.pq&&d.pq.fee?' · сбор '+money(d.pq.fee):'')+(d.P.lang?' · язык '+cefr332(d.P.lang):'')});
+ rows.push({label:T.pmj,value:d.hasPmj?T.pmjHave:!basis?T.pmjNeed:pLeft?fill332(T.pmjIn,{M:dur332(pLeft)}):d.pq&&d.pq.reasons.length?lowerFirst332(d.pq.reasons[0]):T.pmjReady,
+  note:fill332(T.pmjAfter,{M:durGen332(d.pmjNeed)})+(d.pq&&d.pq.fee?' · сбор '+money(d.pq.fee):'')+(d.P.lang?' · язык '+cefr332(d.P.lang):'')});
  const cLeft=Math.max(0,d.citNeed-d.lived);
- rows.push({label:T.cit,value:cLeft?fill332(T.citIn,{M:dur332(cLeft)}):T.citReady,note:fill332(T.citAfter,{M:dur332(d.citNeed)})+(typeof c==='function'?' · сбор '+money(c().cost*.015):'')});
+ rows.push({label:T.cit,value:cLeft?fill332(T.citIn,{M:dur332(cLeft)}):T.citReady,note:fill332(T.citAfter,{M:durGen332(d.citNeed)})+(typeof c==='function'?' · сбор '+money(c().cost*.015):'')});
  if(d.lang)rows.push({label:T.lang,value:d.lv>=3?fill332(T.langOk,{L:langName332(d.lang),H:cefr332(d.lv)}):fill332(T.langNeed,{L:langName332(d.lang),H:cefr332(d.lv),N:cefr332(3)})});
  if(d.I.exam)rows.push({label:T.exam,value:d.I.exam,note:T.examNote});
  if(d.I.inc)rows.push({label:T.inc,value:d.I.inc});
@@ -183,7 +202,7 @@ function citizenPath332(){
  if(!d.citizen&&typeof naturalizationMenu45==='function')opts.push({label:T332.btnCit,fn:naturalizationMenu45});
  if(!d.citizen&&typeof openPath16==='function')opts.push({label:T332.btnLang,fn:()=>openPath16('languages')});
  opts.push({label:T332.close,fn:()=>{}});
- const lead=d.citizen?(s.gender==='f'?T332.citizenLeadF:T332.citizenLead):fill332(T332.pathLead,{C:gen332(cc)});
+ const lead=d.citizen?(s.gender==='f'?T332.citizenLeadF:T332.citizenLead):fill332(T332.pathLead,{C:gen332(cc)},null);
  const howText=fill332(T332.howText,{C:(d.I.c||'C')+'/'+(d.P.c||'C'),S:d.P.src})+(d.P.old?' '+T332.pmjOld:'');
  if(typeof nextCard273!=='undefined')nextCard273={kind:'citizen332',area:'Документы',title:T332.pathTitle,h2:'hide',build:()=>({
   text:false,sub:cname332(cc),rows,main:[opts[0].label],
@@ -199,6 +218,9 @@ if(B332.settlementQuote124)settlementQuote124=function(...a){
  try{
   const P=migr332Pmj[q.country];
   if(!P||P.old)return q;
+  // Старое сохранение (пин, как 275.37): у кого при первом открытии по прежнему правилу ПМЖ уже было можно — прежнее.
+  // До первого месяца с 332 (состояния ещё нет) — так же, если по прежнему правилу можно.
+  if(s.migr332?.pin?.[q.country]||!s.migr332&&!q.reasons.length)return q;
   const reasons=q.reasons.filter(r=>!/^До минимального срока/.test(r));
   if(q.months<P.m&&!reasons.some(r=>/уже есть/.test(r)))reasons.push('До минимального срока ещё '+(P.m-q.months)+' мес.');
   const lang=langOf332(q.country);
@@ -264,7 +286,14 @@ if(B332.dossierBirthStory87)dossierBirthStory87=function(b,...a){
 function modeText332(){
  const mode=document.getElementById('familyOrigin17')?.value||'random',cc=document.getElementById('country')?.value||'';
  const soil=['us','ca','br','mx'].includes(cc);
- if(mode==='migrant'&&soil)return fill332(T332.mode.migrantSoil,{W:typeof inCountry27536==='function'?inCountry27536(cc):'в '+cname332(cc)});
+ const W=typeof inCountry27536==='function'?inCountry27536(cc):'в '+cname332(cc);
+ if(mode==='migrant'&&soil){
+  // Гражданство родителей бывает только регистрацией (Бразилия — родители из Японии): правило рождения 166 само скажет.
+  let reg=false;const o=typeof migrantOrigins17!=='undefined'?migrantOrigins17[cc]:null;
+  try{if(o&&typeof birthCitizenshipClaims166==='function'){const ps=[{id:'m332',citizenships:[o],country:cc,birthCountry:o,permanentResident:false,residenceYears:2},{id:'f332',citizenships:[o],country:cc,birthCountry:o,permanentResident:false,residenceYears:2}];reg=birthCitizenshipClaims166(cc,ps,2022,0)?.[o]?.basis==='registration';}}catch(e){reg=false;}
+  if(reg)return fill332(T332.mode.migrantSoilReg,{W:W.charAt(0).toUpperCase()+W.slice(1),G:gen332(o)});
+  return fill332(T332.mode.migrantSoil,{W});
+ }
  return T332.mode[mode]||T332.mode.random;
 }
 function modeHint332(){
@@ -316,9 +345,23 @@ function near332(){
  if(P&&P.alive!==false&&P.country===s.country)return true;
  return s.age<18&&(s.people||[]).some(p=>p.alive!==false&&['Мать','Отец'].includes(p.role)&&p.country===s.country);
 }
+// Сколько месяцев герой уже жил в стране до нынешнего приезда (по истории проживания).
+function livedBefore332(cc,t0){
+ const h=s?.path16?.residenceHistory;if(!Array.isArray(h))return 0;
+ let n=0;
+ for(let j=0;j<h.length;j++){
+  const a=h[j];if(!a||a.country!==cc||!Number.isFinite(a.from)||a.from>=t0)continue;
+  // Конец отрезка — следующая запись истории (переезды в тот же месяц дают нулевой отрезок).
+  const nx=h[j+1],end=nx&&Number.isFinite(nx.from)?nx.from:t0;
+  n+=Math.max(0,Math.min(t0,end)-a.from);
+ }
+ return n;
+}
 function shockNow332(){
  const st=s?.migr332,a=arrival332();
  if(!st||!a||a.t<st.base||s.age<C332.shock.age||!foreign332(a.cc))return null;
+ // Возвращение туда, где уже жили (от 24 мес.), или язык от B2 — шока нет.
+ if(livedBefore332(a.cc,a.t)>=C332.shock.lived||lvl332(langOf332(a.cc))>=C332.shock.fluent)return null;
  return {...a,m:tick332()-a.t};
 }
 function log332(...a){
@@ -328,9 +371,20 @@ function log332(...a){
 }
 function st332(){
  if(!s)return null;
- if(!s.migr332||typeof s.migr332!=='object')s.migr332={v:332,base:tick332(),done:{},sh:{}};
+ if(!s.migr332||typeof s.migr332!=='object'){
+  // Старое сохранение: снимок; пин прежнего правила ПМЖ, если по нему уже можно.
+  const pin={};
+  try{const P=migr332Pmj[s.country];if(P&&!P.old&&B332.settlementQuote124){const q=B332.settlementQuote124();if(q&&!q.reasons.length)pin[s.country]=1;}}catch(e){}
+  s.migr332={v:332,base:tick332(),done:{},sh:{},pin};
+ }
  s.migr332.done??={};s.migr332.sh??={};
  return s.migr332;
+}
+// Зарисовка — только если шлюз 277 её пустит; done — только если запись попала в «Историю».
+function rec332(title,text){
+ if(typeof sketchOpen277==='function'&&!sketchOpen277())return false;
+ log332(title,text,'Переезд',false);
+ return s.log?.[0]?.title===title;
 }
 function month332(){
  if(!s||s.dead)return;
@@ -341,19 +395,20 @@ function month332(){
   const p=K.p*(lv>=3?K.lang:1)*(near332()?K.near:1);
   if(h332('shock|'+key+'|'+a.m)<p){st.sh[key+':'+a.m]=1;s.mood=clamp((s.mood??50)-1);}
  }
- if(a.m===K.rec&&!st.done[key+':first']&&s.age>=K.recAge){
-  st.done[key+':first']=1;
-  log332(fill332(pick332(T332.rec.first,'rt|'+key),{C}),fill332(pick332(T332.rec.firstText,'rx|'+key)),'Переезд',false);
+ // Записи — в свой месяц или в следующие K.retry, если шлюз зарисовок занят.
+ if(a.m>=K.rec&&a.m<=K.rec+K.retry&&!st.done[key+':first']&&s.age>=K.recAge){
+  if(rec332(fill332(pick332(T332.rec.first,'rt|'+key),{C}),fill332(pick332(T332.rec.firstText,'rx|'+key))))st.done[key+':first']=1;
  }
- if(a.m===K.end&&!st.done[key+':end']){
-  st.done[key+':end']=1;s.mood=clamp((s.mood??50)+1);
-  if(s.age>=K.recAge)log332(fill332(pick332(T332.rec.end,'et|'+key),{C}),fill332(pick332(T332.rec.endText,'ex|'+key)),'Переезд',false);
+ if(a.m>=K.end&&a.m<=K.end+K.retry&&!st.done[key+':end']){
+  // Настроение +1 — вместе с записью (ребёнку записи нет — только настроение).
+  if(s.age<K.recAge){if(a.m===K.end){st.done[key+':end']=1;s.mood=clamp((s.mood??50)+1);}}
+  else if(rec332(fill332(pick332(T332.rec.end,'et|'+key),{C}),fill332(pick332(T332.rec.endText,'ex|'+key)))){st.done[key+':end']=1;s.mood=clamp((s.mood??50)+1);}
  }
 }
+// До остального месяца: иначе место зарисовки (одна в месяц) почти всегда занимал другой источник.
 if(B332.autonomousMonth)autonomousMonth=function(...a){
- const r=B332.autonomousMonth.apply(this,a);
  try{month332();}catch(e){console.error(e);}
- return r;
+ return B332.autonomousMonth.apply(this,a);
 };
 if(B332.start)start=function(...a){
  const r=B332.start.apply(this,a);
@@ -367,17 +422,30 @@ if(B332.transformLife274)transformLife274=function(F,O,R,...rest){
   if(F&&F!==O){
    F.migr332={v:332,base:F.clock?.ticks??0,done:{},sh:{},heir:1};
    if(!Array.isArray(F.citizenships)||!F.citizenships.length)F.citizenships=[F.birthCountry||F.country].filter(Boolean);
-   if(['us','ca','br','mx'].includes(F.birthCountry)&&!F.citizenships.includes(F.birthCountry))F.citizenships.push(F.birthCountry);
+   // Гражданство по месту рождения — если от него не отказывались (история натурализации человека).
+   const bc=F.birthCountry,gave=(R?.citizenshipHistory231||F.citizenshipHistory231||[]).some(h=>(h.from||[]).includes(bc)&&!(h.to||[]).includes(bc));
+   if(['us','ca','br','mx'].includes(bc)&&!gave&&!F.citizenships.includes(bc))F.citizenships.push(bc);
   }
  }catch(e){console.error(e);}
  return out;
 };
 
 // Близкие, которые остались дома: в стране, откуда вы приехали (или страны рождения), давно без связи.
+// Только у тех, кто приехал сам с 12 лет, и первые 10 лет после приезда.
 function homeCountry332(){
- const a=arrival332();
- if(a&&a.from)return a.from;
- return s.birthCountry&&s.birthCountry!==s.country?s.birthCountry:null;
+ const a=arrival332(),K=C332.home;
+ if(!a||!a.from)return null;
+ const m=tick332()-a.t,at=(s.age||0)-m/12;
+ if(at<K.arrive||m>K.years*12)return null;
+ return a.from;
+}
+// Кто считается «оставшимися дома»: родители, братья и сёстры, свои дети, друзья от bond, свойственники от inlaw.
+function homeKin332(p){
+ if(['Мать','Отец','Брат','Сестра'].includes(p.role))return true;
+ try{if(typeof ownChild53==='function'&&ownChild53(p))return true;}catch(e){}
+ if(p.role==='Друг')return (p.bond||0)>=C332.home.bond;
+ let rel=null;try{rel=typeof kinRelation2757==='function'?kinRelation2757(p):null;}catch(e){}
+ return !!rel&&rel.kind==='inlaw'&&(p.bond||0)>=C332.home.inlaw;
 }
 function homePeople332(){
  const hc=homeCountry332();if(!hc)return [];
@@ -385,12 +453,13 @@ function homePeople332(){
  return (s.people||[]).filter(p=>{
   if(!p||p.id==='player'||p.alive===false||p.country!==hc||p.country===s.country||(p.age??0)<10)return false;
   try{if(typeof archived27527==='function'&&archived27527(p))return false;}catch(e){}
-  const kin=typeof kinTree27590==='function'?kinTree27590(p):['Мать','Отец','Брат','Сестра'].includes(p.role);
-  if(!kin&&!(p.role==='Друг'&&(p.bond||0)>=K.bond))return false;
+  if(!homeKin332(p))return false;
   const last=typeof contactTick27527==='function'?contactTick27527(p):-Infinity;
-  return t-last>=K.silent;
+  const silent=K.silent[0]+Math.floor(h332('sil|'+p.id)*(K.silent[1]-K.silent[0]+1));
+  return t-last>=silent;
  });
 }
+function name332(p){try{return typeof given27536==='function'&&given27536(p)||p.name;}catch(e){return p.name;}}
 const srcs332=['shock332','home332'];
 function thoughtCands332(){
  const out=[];
@@ -402,7 +471,8 @@ function thoughtCands332(){
   const ps=homePeople332();
   if(ps.length){
    const p=pick332(ps,'hp|'+t);
-   out.push({src:'home332',key:'home332:'+p.id,w:1,make:()=>({text:fill332(pick332(T332.think.home,'ht|'+p.id+'|'+t),{N:p.name},p),pid:p.id,sub:'home',t332:t})});
+   // Ключ — по стране: тема одна, удвоение пропусков 275.36 гасит её целиком.
+   out.push({src:'home332',key:'home332:'+homeCountry332(),w:1,make:()=>({text:fill332(pick332(T332.think.home,'ht|'+p.id+'|'+t),{N:name332(p)},p),pid:p.id,sub:'home',t332:t})});
   }
  }
  return out;
@@ -414,10 +484,10 @@ function acts332(cur){
   if(cur.sub==='shock'){
    if(typeof openPath16==='function')out.push({label:T.lang,fn:()=>openPath16('languages')});
    const q=homePeople332()[0];
-   if(q&&typeof call27543==='function'&&!(typeof talkBusy27543==='function'&&talkBusy27543(q)))out.push({label:fill332(T.call,{N:q.name}),fn:()=>call27543(q.id)});
+   if(q&&typeof call27543==='function'&&!(typeof talkBusy27543==='function'&&talkBusy27543(q)))out.push({label:fill332(T.call,{N:name332(q)}),fn:()=>call27543(q.id)});
   }else if(cur.sub==='home'&&p&&p.alive!==false){
-   if(typeof call27543==='function'&&!(typeof talkBusy27543==='function'&&talkBusy27543(p)))out.push({label:fill332(T.call,{N:p.name}),fn:()=>call27543(p.id)});
-   if(typeof write27543==='function'&&(typeof canWrite27543!=='function'||canWrite27543(p))&&!(typeof wroteNow27543==='function'&&wroteNow27543(p)))out.push({label:fill332(T.write,{N:p.name}),fn:()=>write27543(p.id)});
+   if(typeof call27543==='function'&&!(typeof talkBusy27543==='function'&&talkBusy27543(p)))out.push({label:fill332(T.call,{N:name332(p)}),fn:()=>call27543(p.id)});
+   if(typeof write27543==='function'&&(typeof canWrite27543!=='function'||canWrite27543(p))&&!(typeof wroteNow27543==='function'&&wroteNow27543(p)))out.push({label:fill332(T.write,{N:name332(p)}),fn:()=>write27543(p.id)});
   }
  }catch(e){console.error(e);}
  return out;
