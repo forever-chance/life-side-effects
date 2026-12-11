@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const INDEX0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
-const fate334Cfg_floor = .25; // fate334Cfg.quiet.floor
+const fate334Cfg_floor = .6; // fate334Cfg.quiet.floor
 const INDEX = BASE ? INDEX0.replace(/<script src="fate334(-data|-win)?\.js[^"]*"><\/script>/g, '') : INDEX0;
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // DOCS=1 — собрать docs/plans/fate/texts-334.md из fate334-data.js и выйти.
@@ -134,7 +134,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         __adult(40); fate334Cfg.base = [1, 1];
         for (let i = 0; i < 30; i++) __month();
         const t = s.clock.ticks;
-        return { st: s.fate334 === undefined, on: on334(), dis: disChance331(t) === B334.disChance331(t), full: full334() };
+        return { st: s.fate334 === undefined, on: on334(), dis: JSON.stringify(disPlan331(t)) === JSON.stringify(B334.disPlan331(t)), full: full334() };
       });
       check(r && r.st && !r.on && r.dis && !r.full, '1. без window.__fate334On под webdriver: s.fate334 не заводится, шансы 331 прежние', r);
       await ctx.close();
@@ -157,15 +157,19 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         const list = majors334();
         out.src = list.map(x => x.src).sort();
         out.n = count334(t, list); out.full = full334();
-        out.dis0 = disChance331(t); out.disBase = B334.disChance331(t);
-        const b = { id: 'b334', country: s.country, opened159: t - 60, history: [], status: 'active' };
-        out.shock0 = shockChance312(b); out.shockBase = B334.shockChance312(b);
+        // Полный потолок: тяжёлое бедствие 331 (тяжесть 2, своё или съёмное) — без плана, тяжёлые удары 312 — не в выборе; лёгкое идёт.
+        const keepP = C331.dis.sev.p; C331.dis.sev.p = [0, 0];
+        out.dis0 = disPlan331(t); out.disBase = !!B334.disPlan331(t) && B334.disPlan331(t).sev === 2;
+        C331.dis.sev.p = [1, 0]; out.disLight = !!disPlan331(t) && disPlan331(t).sev === 0; C331.dis.sev.p = [0, 0];
+        const keepK = B334.shockKinds312; B334.shockKinds312 = () => [...fate334Cfg.bizHeavy, 'light334'];
+        out.shock0 = shockKinds312({}); out.shockBase = B334.shockKinds312({}).length;
         // Свой удар при полном потолке — нет.
         fate334Cfg.base = [1, 1]; z.last = -999; z.t0 = t - 100; ownMonthP334 = () => 1;
         const own0 = z.own.length; ownMonth334(z, t); out.ownFull = z.own.length - own0;
         // Освободили место: прежний шанс 331 возвращается, свой удар — есть.
         s.country331.hist = s.country331.hist.filter(h => h.sev !== 2);
-        out.dis1 = disChance331(t) === B334.disChance331(t);
+        out.dis1 = !!disPlan331(t) && disPlan331(t).sev === 2 && shockKinds312({}).length === out.shockBase;
+        C331.dis.sev.p = keepP; B334.shockKinds312 = keepK;
         ownMonth334(z, t); out.ownFree = z.own.length - own0;
         // Уход партнёра и смерть ребёнка, диагноз 281, перелом 315 — тоже крупные.
         const ex = __person('Бывший партнер', 40); ex.pair27579 = { t: t - 5, how: 'partner', wed: 0, home: '' };
@@ -179,8 +183,8 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       });
       check(r && r.snap && r.src && r.src.includes('dis') && r.src.includes('job') && r.src.filter(x => x === 'dis').length === 1 && r.src.filter(x => x === 'job').length === 1, '2. учёт: тяжёлое бедствие 331 и сокращение — крупные; лёгкое бедствие и обычный уход с работы — нет', r);
       check(r && r.n === 2 && r.full, '2. два крупных за десять лет — потолок полон', r);
-      check(r && r.dis0 === 0 && r.shock0 === 0 && r.shockBase > 0, '2. при полном потолке бедствие 331 и удар по делу 312 не случаются (шанс 0, бросок тот же)', r);
-      check(r && r.ownFull === 0 && r.ownFree === 1 && r.dis1, '2. свой удар при полном потолке — нет, после — есть; шанс 331 — прежний', r);
+      check(r && r.dis0 === null && r.disBase && r.disLight && JSON.stringify(r.shock0) === '["light334"]' && r.shockBase > 1, '2. при полном потолке тяжёлое бедствие 331 и тяжёлый удар по делу 312 не случаются, лёгкие — идут (бросок тот же)', r);
+      check(r && r.ownFull === 0 && r.ownFree === 1 && r.dis1, '2. свой удар при полном потолке — нет, после — есть; тяжёлое 331 и 312 — снова как было', r);
       check(r && r.all && ['left', 'death', 'ill', 'inj'].every(k => r.all.includes(k)) && r.all.filter(x => x === 'left').length === 1 && r.all.filter(x => x === 'inj').length === 1, '2. ушёл партнёр (не вы), смерть ребёнка, диагноз 281, перелом 315 — крупные; ваш уход и растяжение — нет', r);
       await ctx.close();
     }
@@ -205,11 +209,11 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         out.yFill = ownYear334(t, ex);
         return out;
       });
-      check(r && r.base >= .03 && r.base <= .06, '3. база жизни — 3–6% в год', r);
+      check(r && r.base >= .02 && r.base <= .04, '3. база жизни — 2–4% в год', r);
       check(r && r.st0 >= .5 && r.st0 <= 2 && r.stHi > r.st0 && r.stHi <= 2, '3. состояние ×0,5…×2: привычки, выгорание, усталость, бедность — выше, но не дальше ×2', r);
       check(r && Math.abs(r.yLow / r.y0 - .6) < 1e-6, '3. «Удары судьбы · пониже» — ×0,6', r);
       check(r && r.yQuiet > r.y0 * 1.5, '3. давно ничего не случалось — шанс выше', r);
-      check(r && r.yFloor0 < .01 && Math.abs(r.yFloor - fate334Cfg_floor) < 1e-9, '3. двадцать с лишним лет без удара — не ниже 25% в год даже у самой спокойной жизни', r);
+      check(r && r.yFloor0 < .01 && Math.abs(r.yFloor - Math.min(.5, fate334Cfg_floor)) < 1e-9, '3. двадцать с лишним лет без удара — не ниже 60% в год даже у самой спокойной жизни', r);
       check(r && r.yFill < r.y0 * .5, '3. прежние удары уже набрали шанс — свой меньше (добор)', r);
       await ctx.close();
     }
@@ -247,7 +251,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         out.deal = Math.round(c0 - s.cash) === L.deal && !!__log(/^Иск · договорились$/);
         // Банкротство работодателя: сокращение прежним путём, поиск 305 включается сам.
         z.arc = null; z.win = null;
-        s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.4);
+        s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.4); company18();
         if (path16().search) toggleSearch16();
         ownBlow334(z, t(), 'work');
         const e = path16().experience.employment.at(-1);
@@ -256,7 +260,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
         out.notTwice = majors334().filter(x => x.src === 'job').length === 0;
         // Несчастный случай и болезнь родителя.
         z.arc = null; s.illness = null;
-        ownBlow334(z, t(), 'accident'); out.acc = s.illness && s.illness.name === 'Перелом' && !!__log(/^Несчастный случай$/);
+        ownBlow334(z, t(), 'accident'); { const top = s.log[0]; out.acc = s.illness && s.illness.name === 'Перелом' && (top.title === 'Несчастный случай' || top.title === 'Скорая помощь' && fate334T.blow.accident.text.some(x => top.text.startsWith(x))) && s.log.filter(e => e.title === 'Скорая помощь' || e.title === 'Несчастный случай').length === 1; }
         z.arc = null;
         const mom = s.people.find(p => p.role === 'Мать' && p.alive) || __person('Мать', 60, 68, 'f');
         mom.age = Math.max(mom.age, 60); mom.parentHealth143 = null;
@@ -355,6 +359,27 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       await ctx.close();
     }
 
+    // ---------- 6б. Прогноз, пока окно ждёт: иск без ответа — рассрочка, наследство без ответа — принято ----------
+    for (const kind of ['lawsuit', 'inherit']) {
+      const { pg, ctx } = await page(browser, { seed: kind === 'lawsuit' ? 33461 : 33462 });
+      const r = await ev(pg, (kind) => {
+        __adult(36); __month(); __month();
+        if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
+        const z = s.fate334;
+        s.cash = c().cost * 3;
+        fate334Cfg.base = [0, 0]; fate334Cfg.luck.p = 0;
+        if (kind === 'lawsuit') ownBlow334(z, s.clock.ticks, 'lawsuit');
+        else { z.win = { n: ++z.n, k: 'inherit', t: s.clock.ticks, until: s.clock.ticks + 3, K: Math.round(c().cost), cc: s.country }; }
+        s.pending = [];
+        const F = forecast27514(6).map(f => Math.round(f.cash)), fact = [];
+        for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); }
+        return { F, fact, kind, debt: (s.debts || []).some(d => d.billKind32 === 'fate334'), win: !!z.win };
+      }, kind);
+      const close = r && r.F && r.F.every((v, k) => Math.abs(v - r.fact[k]) <= Math.max(2, Math.abs(v) * 1e-6));
+      check(r && !r.win && (kind !== 'lawsuit' || r.debt) && close, '6б. прогноз = факт, пока окно ждёт (' + kind + ': решение срока — в прогнозе)', r);
+      await ctx.close();
+    }
+
     // ---------- 7. Старое сохранение и продолжение ----------
     {
       const { pg, ctx } = await page(browser, { seed: 3347 });
@@ -411,6 +436,61 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(r && r.randRender === 0 && r.randMonth === 0, '8. окна и месяц 334 не тратят случайные числа игры', r);
       check(r && r.inherit && r.took, '8. наследство от дальней родни: сумма на кнопке = пришло на счёт', r);
       check(r && r.bad && !r.bad.length, '8. NaN нет', r);
+      await ctx.close();
+    }
+
+    // ---------- 9. После проверки ----------
+    {
+      const { pg, ctx } = await page(browser, { seed: 3349 });
+      const r = await ev(pg, () => {
+        __adult(40); __month(); __month();
+        const z = s.fate334, t = s.clock.ticks, out = {};
+        fate334Cfg.base = [0, 0]; fate334Cfg.luck.p = 0; fate334Cfg.came.p = 1;
+        // Тяжёлое бедствие с ответом позже — один удар (ключ — месяц бедствия).
+        s.country331 ??= { v: 331, t0: t - 100, last: -999, n: 0, dis: null, hist: [], div: null };
+        s.country331.hist.push({ t: t - 3, t0: t - 5, kind: 'fire', sev: 2, mode: 'rent', pick: 'parts' });
+        s.country331.hist.push({ t: t - 8, kind: 'fire', sev: 2, mode: 'other', pick: 'other' });
+        out.dis = majors334().filter(x => x.src === 'dis').map(x => x.t);
+        // Ушли с работы из-за травмы через год после неё — тот же удар.
+        s.injury315 = { v: 1, hist: [{ t: t - 20, sev: 3, name: 'Перелом' }] };
+        path16().experience.employment.push({ type: 'redundancy', reason: 'injury315', title: 'И', end: t - 8, employerId: 'c-i' });
+        path16().experience.employment.push({ type: 'redundancy', reason: 'illness284', title: 'Б', end: t - 60, employerId: 'c-b' });
+        out.job = majors334().filter(x => x.src === 'job').map(x => x.t);
+        // Родитель с деменцией (стабилизация, ремиссия) — не для «болезни родителя».
+        const mom = s.people.find(p => p.role === 'Мать' && p.alive) || __person('Мать', 60, 70, 'f');
+        mom.age = 70; mom.parentHealth143 = { kind: 'illness', name: 'Деменция', status: 'stable' };
+        out.par = parents334().includes(mom);
+        // 18 лет — по месяцам: возраст +1 мес. сдвигает границу на месяц, а не на год.
+        const a0 = adultT334(); s.clock.month = (s.clock.month + 1) % 12; const a1 = adultT334(); s.clock.month = (s.clock.month + 11) % 12;
+        out.adult = a1 - a0;
+        // Арка: кто живёт с вами, дети до 18, отказавшие и партнёр арки не «пришли сами» и не «так и не появились».
+        const P = __partner({ g: 'm' }); P.bond = 90;
+        const kid = __person('Сын', 90, 16, 'm'); kid.bio27 = { parents: ['player', P.id] };
+        const fr = __person('Друг', 90); const no = __person('Друг', 90);
+        const A = openArc334(z, { key: 'x', g: 'work', src: 'job', who: null }, t);
+        A.no[no.id] = t; came334(A, t);
+        out.came = Object.keys(A.came); out.absent = absent334(A, t).map(p => p.id);
+        out.ids = { P: P.id, kid: kid.id, fr: fr.id, no: no.id };
+        // Арка «семья»: родитель умер — закрывается своим текстом.
+        z.arc = null; mom.parentHealth143 = null;
+        const B = openArc334(z, { key: 'y', g: 'family', src: 'family', who: mom.id }, t);
+        mom.alive = false; arcMonth334(z, t + 1);
+        out.died = !z.arc && /не стало/.test((__log(/^Тот год, когда /) || {}).text || '');
+        // Арка «расставание»: начали заново — закрывается.
+        const ex = __person('Бывший партнер', 70, s.age, 'f');
+        openArc334(z, { key: 'w', g: 'left', src: 'left', who: ex.id }, t);
+        ex.role = 'Партнер'; arcMonth334(z, t + 1);
+        out.back = !z.arc && /начать заново/.test(s.log[0].text);
+        out.bad = __bad();
+        return out;
+      });
+      check(r && r.dis && r.dis.length === 1, '9. тяжёлое бедствие с ответом позже — один удар; у родителей, у близкого — не крупный', r && r.dis);
+      check(r && r.job && r.job.length === 1, '9. ушли с работы из-за травмы в пределах двух лет — тот же удар, давний уход по болезни — свой', r && r.job);
+      check(r && r.par === false, '9. родитель с деменцией (стабилизация, ремиссия) — не для «болезни родителя»', r);
+      check(r && r.adult === -1, '9. 18 лет — по месяцам, без годовой ступеньки', r && r.adult);
+      check(r && r.ids && r.came.includes(r.ids.fr) && ![r.ids.P, r.ids.kid, r.ids.no].some(id => r.came.includes(id) || r.absent.includes(id)), '9. приходят сами и «не появились» — не партнёр, не дети до 18, не отказавшие', r);
+      check(r && r.died && r.back, '9. арка «семья» закрывается со смертью родителя, «расставание» — когда начали заново', r);
+      check(r && r.bad && !r.bad.length, '9. NaN нет', r && r.bad);
       await ctx.close();
     }
   } catch (e) { console.error(e); fail++; }

@@ -38,8 +38,10 @@
 const B334={autonomousMonth,
  transformLife274:typeof transformLife274==='function'?transformLife274:null,
  facts309:typeof facts309==='function'?facts309:null,
- disChance331:typeof disChance331==='function'?disChance331:null,
- shockChance312:typeof shockChance312==='function'?shockChance312:null,
+ disPlan331:typeof disPlan331==='function'?disPlan331:null,
+ shockKinds312:typeof shockKinds312==='function'?shockKinds312:null,
+ startShock312:typeof startShock312==='function'?startShock312:null,
+ lines27514:typeof lines27514==='function'?lines27514:null,
  mustFree277:typeof mustFree277==='function'?mustFree277:null};
 const C334=fate334Cfg,T334=fate334T;
 
@@ -81,9 +83,26 @@ function fill334(str,o={},pg){
   .replace(/\{([A-Za-z])\}/g,(m,k)=>o[k]!=null?o[k]:m);
 }
 function pick334(list,k){return Array.isArray(list)?list[Math.floor(h334(k)*list.length)%list.length]:list;}
+// Свои машина и велосипед (только чтение transport56).
+function hasVeh334(kind){return (s.transport56?.vehicles||[]).some(v=>v&&v.owner==='player'&&v.status==='owned'&&(kind==='bike'?v.kind==='bike':v.kind!=='bike'));}
+// Вариант текста, которому нужно то, что у героя есть ('car' / 'bike'), — только если есть.
+function pickNeed334(list,need,k){
+ if(!Array.isArray(list)||!Array.isArray(need))return pick334(list,k);
+ const ok=list.filter((x,i)=>!need[i]||hasVeh334(need[i]));
+ return pick334(ok.length?ok:list,k);
+}
 function money334(n){return typeof money==='function'?money(n):String(Math.round(n));}
 function monthCost334(){try{return Math.max(1,fin334(c().cost)/12);}catch(e){return 1;}}
-function adultT334(S=s){return t334(S)-Math.max(0,fin334(S?.age)-C334.adult)*12;}
+// Тик, когда герою исполнилось 18, — по месяцам (возраст и месяц рождения), без годовой ступеньки. Внутри хода месяца тик
+// уже новый, а месяц прежний (phaseNow278); пока день рождения ждёт окна (yearDue), возраст ещё прежний.
+function ageM334(S=s){
+ const bm=fin334(S?.birthMonth),m=fin334(S?.clock?.month);
+ let k=(m-bm+12)%12;
+ try{if(S===s&&typeof phaseNow278==='function'&&phaseNow278())k+=1;}catch(e){}
+ if(k===0&&S?.clock?.yearDue)k=12;
+ return fin334(S?.age)*12+k;
+}
+function adultT334(S=s){return t334(S)-Math.max(0,ageM334(S)-C334.adult*12);}
 function person334(id){return id==null?null:(s.people||[]).find(p=>p&&p.id===id)||null;}
 function kin334(p){
  try{if(typeof kinTree27590==='function')return kinTree27590(p);}catch(e){}
@@ -119,17 +138,25 @@ function majors334(S=s){
  // 315: тяжёлая травма (перелом); свой несчастный случай уже учтён своим журналом.
  for(const h of S.injury315?.hist||[])if(h&&fin334(h.sev)>=3&&!ownAt.has('accident|'+h.t))add('inj:'+h.t,h.t,'health','inj');
  // 331: тяжёлое бедствие.
- const C=S.country331;
- for(const h of C?.hist||[])if(h&&h.sev===2)add('dis:'+h.t,h.t,'home','dis');
- if(C?.dis&&C.dis.sev===2)add('dis:'+C.dis.t,C.dis.t,'home','dis');
+ // Ключ — месяц бедствия (t0; ответ бывает позже — t). Живёте у родителей, у близкого, в общежитии — дом не ваш, удар не крупный.
+ const C=S.country331,homeMode=h=>h&&(h.mode==='own'||h.mode==='rent');
+ for(const h of C?.hist||[])if(h&&h.sev===2&&homeMode(h)){const t0=h.t0??h.t;add('dis:'+t0,t0,'home','dis');}
+ if(C?.dis&&C.dis.sev===2&&homeMode(C.dis))add('dis:'+C.dis.t,C.dis.t,'home','dis');
  // Работа: сокращение и уход не по своей воле; закрытие дела по сроку 312.
  for(const e of S.path16?.experience?.employment||[]){
   if(!e||!Number.isFinite(e.end))continue;
   if(e.bankrupt334)continue; // свой удар — в своём журнале
   if(e.type==='closedBiz'){if(e.how==='forced')add('biz:'+e.end+':'+(e.business312??e.biz??''),e.end,'work','biz');continue;}
-  if(e.type==='redundancy'||C334.lost.includes(e.reason))add('job:'+e.end+':'+(e.employerId??e.title??''),e.end,'work','job');
+  if(e.type==='redundancy'&&!C334.lost.includes(e.reason)){add('job:'+e.end+':'+(e.employerId??e.title??''),e.end,'work','job');continue;}
+  // Ушли с работы из-за болезни или травмы: если её уже учли (диагноз, травма, свой несчастный случай не дальше same мес.
+  // до ухода), — это тот же удар, не второй.
+  if(C334.lost.includes(e.reason)){
+   const same=[...out.values()].some(x=>x.g==='health'&&x.t<=e.end&&e.end-x.t<=C334.same);
+   if(!same)add('job:'+e.end+':'+(e.employerId??e.title??''),e.end,'work','job');
+  }
  }
- // Долгий удар по делу 312.
+ // Долгий удар по делу 312: свой след тяжёлых (startShock312 — его перекрывает следующий, лёгкий) и нынешний.
+ for(const x of S.fate334?.bh||[])if(x&&Number.isFinite(x.t))add('shock:'+x.id,x.t,'work','shock');
  for(const b of [S.enterprise152,...(S.otherEnterprises168||[])]){
   const x=b?.shock312;
   if(x&&C334.bizHeavy.includes(x.kind)&&Number.isFinite(x.t))add('shock:'+x.id,x.t,'work','shock');
@@ -243,12 +270,20 @@ function dropArcQ334(n){
  s.pending=(s.pending||[]).filter(q=>!(q?.type==='arc334'&&q.n===n));
  const g=s.director277?.g;if(g?.held)g.held=g.held.filter(h=>!(h?.q?.type==='arc334'&&h.q.n===n));
 }
+// Кто не годится в «пришёл сам» и «так и не появился»: партнёр арки (о нём — своя строка), кто живёт с вами, дети до 18,
+// кто уже отказал, кому самим нужен уход (болезнь родителя 143, помощь в быту aging58 от 5 ч).
+function aside334(p,A){
+ if(!p||p.id===A.p0||p.id===A.who||fin334(p.age)<18||A.no[p.id]!=null)return true;
+ if(p.cohabit||s.housing?.occupant===p.id)return true;
+ if(p.parentHealth143?.status==='active'||fin334(p.aging58?.need)>=5)return true;
+ return false;
+}
 // Близкие, которые приходят сами (ваш город, близость от came.bond).
 function came334(A,t){
  const got=[];
  calm334('came|'+A.n+'|'+A.i,()=>{
   for(const p of closeHere334(A.who)){
-   if(fin334(p.bond)<C334.came.bond||A.help[p.id]||A.came[p.id]!=null||A.no[p.id])continue;
+   if(fin334(p.bond)<C334.came.bond||A.help[p.id]||A.came[p.id]!=null||aside334(p,A))continue;
    if(typeof busy278==='function'&&busy278(p,t))continue;
    if(h334('came|'+A.n+'|'+A.i+'|'+p.id)<C334.came.p){A.came[p.id]=t;got.push(p.id);try{rel(p,C334.bond.came);}catch(e){}}
   }
@@ -257,6 +292,9 @@ function came334(A,t){
 }
 function arcMonth334(z,t){
  const A=z.arc;if(!A)return;
+ const W=person334(A.who);
+ if(A.g==='family'&&W&&W.alive===false){endArc334(z,A,t,'died');return;}
+ if(A.g==='left'&&W&&W.alive!==false&&W.role==='Партнер'){endArc334(z,A,t,'back');return;}
  if(A.wait){
   const inQ=(s.pending||[]).some(q=>q?.type==='arc334'&&q.n===A.n)||heldArc334(A.n);
   if(inQ&&t-A.wait<C334.arc.more)return;
@@ -275,14 +313,16 @@ function arcMonth334(z,t){
 // Кто мог помочь, но так и не появился: близкий в вашем городе, не в отъезде.
 function absent334(A,t){
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p.id!==A.who&&fin334(p.age)>=16&&fin334(p.bond)>=C334.absent.bond
-  &&(p.role==='Партнер'||p.role==='Друг'||kin334(p))&&here334(p)&&!A.help[p.id]&&A.came[p.id]==null
+  &&(p.role==='Партнер'||p.role==='Друг'||kin334(p))&&here334(p)&&!A.help[p.id]&&A.came[p.id]==null&&!aside334(p,A)
   &&!(typeof busy278==='function'&&busy278(p,t))).slice(0,2);
 }
-function endArc334(z,A,t){
+// how: 'died' — родитель арки «семья» умер; 'back' — с ушедшим партнёром начали заново (275.84).
+function endArc334(z,A,t,how){
  const B=C334.bond,E=T334.arc.end;
- const helpers=[...new Set([...Object.keys(A.help),...Object.keys(A.came)])].map(person334).filter(p=>p&&p.alive!==false);
- const absent=absent334(A,t);
- const P=A.p0!=null?person334(A.p0):null,pair=!!P&&P.alive!==false&&P.role==='Партнер';
+ dropArcQ334(A.n);
+ const helpers=[...new Set([...Object.keys(A.help),...Object.keys(A.came)])].map(person334).filter(p=>p&&p.alive!==false&&p.id!==A.who);
+ const absent=how==='back'?[]:absent334(A,t);
+ const P=A.p0!=null?person334(A.p0):null,pair=!!P&&P.alive!==false&&P.role==='Партнер'&&A.no[P.id]==null;
  const W=A.what;
  calm334('end|'+A.n,()=>{
   for(const p of helpers){
@@ -300,11 +340,14 @@ function endArc334(z,A,t){
  });
  mood334(C334.mood.end);
  const others=helpers.filter(p=>!pair||p!==P);
- let x=others.length?fill334(E.helped,{X:others.map(name334).join(', ')}):pair?'':E.alone;
+ const W0=person334(A.who);
+ let x=how==='died'?fill334(E.died,{},W0&&parent334(W0)==='мама'?'f':'m'):how==='back'?fill334(E.back,{N:name334(W0)},W0?.gender):'';
+ const body=others.length?fill334(E.helped,{X:others.map(name334).join(', ')}):pair||how==='back'?'':E.alone;
+ if(body)x+=(x?' ':'')+body;
  if(pair)x+=(x?' ':'')+fill334(E.pair,{N:name334(P)},P.gender);
  for(const p of absent)x+=' '+fill334(E.absent,{N:name334(p)},p.gender);
  rec334(fill334(E.title,{W}),x,'Семья',true);
- z.done.push({n:A.n,t0:A.t0,t,g:A.g,src:A.src,what:W,help:helpers.map(name334),absent:absent.map(name334),pair:pair?name334(P):null});
+ z.done.push({n:A.n,t0:A.t0,t,g:A.g,src:A.src,what:W,how:how||null,help:helpers.map(name334),absent:absent.map(name334),pair:pair?name334(P):null});
  z.done=z.done.slice(-20);
  z.arc=null;
 }
@@ -359,6 +402,10 @@ function act334(A){
  const X=T334.arc.act;
  if(A.g==='work'&&!s.job&&typeof openPath16==='function')
   return {label:X.work,hint:X.hWork,fn:()=>{try{if(!s.path16?.search&&typeof toggleSearch16==='function')toggleSearch16();}catch(e){}A.picks.push('work');openPath16('jobs');}};
+ if(A.g==='family'&&typeof meetingsMenu53==='function'){
+  const p=person334(A.who);
+  if(p&&p.alive!==false)return {label:fill334(X.visit,{p:parent334(p)}),hint:X.hVisit,fn:()=>{A.picks.push('visit');meetingsMenu53(p.id);}};
+ }
  if(['health','loss','left','family'].includes(A.g)&&typeof startPsy2811==='function'&&s.age>=16){
   const why=typeof psyWhy2811==='function'?psyWhy2811():'';
   return {label:X.psy,hint:why||X.hPsy,disabled:!!why,why:why||undefined,fn:()=>{A.picks.push('psy');startPsy2811();}};
@@ -375,6 +422,8 @@ function arcWin334(A,i){
  const vars={N:name334(P),P:P?parent334(P,true):'',p:P?parent334(P):''};
  const title=fill334(R.title[A.g]||R.title.work,vars,pg);
  let text=fill334((R.step[A.g]||R.step.work)[ix],vars,pg);
+ // «{P} в больнице» — только когда родитель правда в больнице (parentHealth143.careUnavailableUntil).
+ if(A.g==='family'&&ix===0&&!(fin334(P?.parentHealth143?.careUnavailableUntil,-1)>=t334()))text=fill334(R.familyHome,vars,pg);
  if(i===0&&A.why?.length)text+=' '+fill334(R.prep,{X:A.why.join(', ')});
  if(A.more&&i>0)text+=' '+R.more;
  for(const id of A.cameBy?.[i]||[]){const p=person334(id);if(p)text+=' '+fill334(R.came,{N:name334(p)},p.gender);}
@@ -392,7 +441,7 @@ function arcWin334(A,i){
 // ---------- 5. Свои удары ----------
 function parents334(){
  return (s.people||[]).filter(p=>p&&p.alive!==false&&['Мать','Отец'].includes(p.role)&&fin334(p.age)>=45
-  &&p.parentHealth143?.status!=='active'&&!(typeof jailed303==='function'&&jailed303(p)));
+  &&!p.parentHealth143?.kind&&!(typeof jailed303==='function'&&jailed303(p))); // деменция, стабилизация, ремиссия — не затирать
 }
 function canWork334(){
  if(!s.job||s.job.trainee305)return false;
@@ -403,7 +452,7 @@ function cats334(){
  const W=C334.cats,out=[];
  const par=parents334();
  if(par.length)out.push(['family',W.family*(par.some(p=>p.age>=65)?1.5:1)]);
- if(canWork334())out.push(['work',W.work]);
+ if(canWork334()&&s.job.company18)out.push(['work',W.work]); // банкротство — только сохранённой компании
  if(fin334(s.cash)>=C334.fraud.min*monthCost334())out.push(['fraud',W.fraud]);
  out.push(['lawsuit',W.lawsuit]);
  if(!s.illness&&!s.incidents56?.injury)out.push(['accident',W.accident]);
@@ -427,7 +476,7 @@ function ownBlow334(z,t,cat){
   try{if(typeof parentHealthNews143==='function')parentHealthNews143(p,'Поставили диагноз',name+'.');}catch(e){console.error(e);}
   who=p.id;
  }else if(cat==='work'){
-  const co=typeof company18==='function'?company18():null;if(!co)return false;
+  const co=s.job?.company18;if(!co)return false; // company18() заводит компанию и тратит Math.random — только сохранённая
   const job=s.job;
   co.history=co.history||[];co.history.push({tick:t,type:'redundancy',title:job.title,salary:job.salary,bankrupt334:true});
   co.bankrupt334=t;
@@ -449,7 +498,7 @@ function ownBlow334(z,t,cat){
   const W=C334.lawsuit,mc=monthCost334(),ins=insured334('money');
   const A=Math.round(mc*lerp334(W.months,h334('lm|'+t))*m);
   const pw=Math.round(clamp334(lerp334(W.win,h334('lw|'+t))+(ins?.1:0),.05,.95)*100)/100;
-  rec334(B.lawsuit.title,blowText334(fill334(pick334(B.lawsuit.text,'lt|'+t),{K:money334(A)}),pr),'Деньги',true);
+  rec334(B.lawsuit.title,blowText334(fill334(pickNeed334(B.lawsuit.text,B.lawsuit.need,'lt|'+t),{K:money334(A)}),pr),'Деньги',true);
   z.win={n:++z.n,k:'lawsuit',t,until:t+W.term,A,deal:Math.round(A*W.deal),fee:ins?0:Math.round(fin334(c().cost)*W.fee),pw,ins,lose:Math.round(A*W.lose)};
  }else if(cat==='accident'){
   if(s.illness)return false;
@@ -457,8 +506,12 @@ function ownBlow334(z,t,cat){
   const a={name:'Перелом',severity:row[3],left:row[4],recovery23:row[5],treated:false,fate334:t};
   s.illness=a;s.lastIllnessTick=t;
   s.health=clamp334(fin334(s.health,70)-Math.round(lerp334(C334.accident.health,m)),0,100);
+  const how=blowText334(pickNeed334(B.accident.text,B.accident.need,'at|'+t),pr),before=s.log?.[0];
   try{if(typeof illStart284==='function'&&typeof tab284==='function'&&tab284(s.country))illStart284(a);}catch(e){console.error(e);}
-  rec334(B.accident.title,blowText334(pick334(B.accident.text,'at|'+t),pr),'Здоровье',true);
+  // Одна запись: скорая 284 этого месяца начинается с того, как случилось (как 315).
+  const top=s.log?.[0];
+  if(top&&top!==before&&top.title==='Скорая помощь')top.text=how+' '+String(top.text).replace(/^Перелом\.\s*/,'');
+  else rec334(B.accident.title,how,'Здоровье',true);
  }else return false;
  z.own.push({n:++z.n,t,k:cat,g,who,m});z.own=z.own.slice(-30);
  z.last=t;
@@ -492,6 +545,11 @@ function bill334(amount,title){
  s.debts=s.debts||[];s.debts.push(d);
  return d;
 }
+// Наследство — в валюте страны, где пришло; после переезда — по курсу.
+function inheritK334(W){
+ const fx=W.cc&&W.cc!==s.country&&typeof fxRate86==='function'?fin334(fxRate86(W.cc,s.country),1):1;
+ return Math.round(fin334(W.K)*fx);
+}
 function winOpts334(W){
  const out=[],cash=fin334(s.cash);
  if(W.k==='fraud'){
@@ -507,7 +565,7 @@ function winOpts334(W){
    disabled:short,why:short?F.noFee:undefined,fn:()=>apply334(W,'court')});
  }else if(W.k==='inherit'){
   const F=T334.luck.inherit;
-  out.push({label:fill334(F.take,{K:money334(W.K)}),hint:F.hTake,fn:()=>apply334(W,'take')});
+  out.push({label:fill334(F.take,{K:money334(inheritK334(W))}),hint:F.hTake,fn:()=>apply334(W,'take')});
   out.push({label:F.give,hint:F.hGive,fn:()=>apply334(W,'give')});
  }
  return out;
@@ -542,7 +600,7 @@ function apply334(W,how,late){
  }else if(W.k==='inherit'){
   const F=T334.luck.inherit;
   if(how==='give'){mood334(1);rec334(F.rec.give,F.tGive,'Деньги',false);}
-  else{s.cash=fin334(s.cash)+W.K;if(s.clock)s.clock.income=fin334(s.clock.income)+W.K;mood334(3);rec334(F.rec.take,fill334(F.tTake,{K:money334(W.K)}),'Деньги',false);}
+  else{const K=inheritK334(W);s.cash=fin334(s.cash)+K;if(s.clock)s.clock.income=fin334(s.clock.income)+K;mood334(3);rec334(F.rec.take,fill334(F.tTake,{K:money334(K)}),'Деньги',false);}
  }
  if(!late){try{save();}catch(e){}}
 }
@@ -562,7 +620,7 @@ function luckMonth334(z,t){
  const T=T334.luck;
  if(k==='inherit'){
   const K=Math.round(fin334(c().cost)*lerp334(L.inherit,h334('li|'+t)));
-  z.win={n:++z.n,k:'inherit',t,until:t+L.term,K};
+  z.win={n:++z.n,k:'inherit',t,until:t+L.term,K,cc:s.country};
   s.pending.push({type:'fate334',n:z.win.n,since:t});
  }else if(k==='meet'){
   const age=Math.max(18,fin334(s.age)+Math.round(-6+h334('la|'+t)*12));
@@ -643,9 +701,58 @@ autonomousMonth=function(...args){
  return out;
 };
 
-// ---------- 9. Потолок для чужих источников: бедствия 331 и удары по делу 312 ----------
-if(B334.disChance331)disChance331=function(t,...a){try{if(full334(t))return 0;}catch(e){}return B334.disChance331.call(this,t,...a);};
-if(B334.shockChance312)shockChance312=function(b,...a){try{if(full334())return 0;}catch(e){}return B334.shockChance312.call(this,b,...a);};
+// ---------- 9. Потолок для чужих источников: тяжёлые бедствия 331 и тяжёлые удары по делу 312 ----------
+// Бросок тот же; при полном потолке тяжёлое не случается (бедствие — нет плана, дело — тяжёлых видов нет в выборе),
+// лёгкое идёт как раньше.
+if(B334.disPlan331)disPlan331=function(t,...a){
+ const P=B334.disPlan331.call(this,t,...a);
+ try{if(P&&P.sev===2&&(P.mode==='own'||P.mode==='rent')&&full334(t))return null;}catch(e){}
+ return P;
+};
+if(B334.shockKinds312)shockKinds312=function(b,...a){
+ const out=B334.shockKinds312.call(this,b,...a);
+ try{if(Array.isArray(out)&&full334())return out.filter(k=>!C334.bizHeavy.includes(k));}catch(e){}
+ return out;
+};
+// Свой след тяжёлых ударов по делу: b.shock312 перекрывает следующий удар, лёгкий тоже.
+if(B334.startShock312)startShock312=function(b,kind,...a){
+ const x=B334.startShock312.call(this,b,kind,...a);
+ try{
+  if(x&&C334.bizHeavy.includes(x.kind)&&on334()){const z=st334();z.bh??=[];if(!z.bh.some(y=>y.id===x.id))z.bh.push({id:x.id,t:x.t});z.bh=z.bh.slice(-12);}
+ }catch(e){console.error(e);}
+ return x;
+};
+
+// ---------- 9а. Прогноз: что решит срок окна, пока оно ждёт (правило 275.93) ----------
+// Иск без ответа — заочное решение: рассрочка с месяца после срока; наследство без ответа — принято в месяц срока.
+function due334(){
+ const W=s?.fate334?.win;if(!W||s.dead||!on334()||!Number.isFinite(W.until))return null;
+ return W;
+}
+function fcBase334(){return typeof base93!=='undefined'?base93:null;}
+function fcOn334(){return typeof fc93!=='undefined'?fc93:0;}
+function line334(L,kind){
+ try{
+  if(!L||L.minor||fcBase334()==null)return L; // только прогноз: на экране месяца срок ещё не наступил
+  const W=due334();if(!W)return L;
+  const t=t334(),N=C334.lawsuit.parts;
+  if(kind==='out'&&W.k==='lawsuit'&&t>W.until&&t<=W.until+N&&Array.isArray(L.out))L.out.push({id:'fate334',label:T334.lawsuit.fcBill,v:fin334(W.lose)/N});
+  if(kind==='inc'&&fcOn334()&&W.k==='inherit'&&t===W.until&&Array.isArray(L.inc))L.inc.push({id:'fate334i',label:T334.luck.inherit.fc,v:inheritK334(W),once:1});
+ }catch(e){console.error(e);}
+ return L;
+}
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.lines27514==='function'){
+ const lb=lifestyleBase282.lines27514;
+ lifestyleBase282.lines27514=function(...a){return line334(lb.apply(this,a),'out');};
+}
+if(typeof depMonth294==='function'){
+ const dm=depMonth294;
+ depMonth294=function(L,...a){
+  if(L&&Array.isArray(L.out)&&L.out.some(l=>l&&l.id==='fate334'))L={...L,out:L.out.filter(l=>!l||l.id!=='fate334')};
+  return dm.call(this,L,...a);
+ };
+}
+if(B334.lines27514)lines27514=function(...a){return line334(B334.lines27514.apply(this,a),'inc');};
 
 // ---------- 10. Записи: удары — мимо «6 за 10 лет» ----------
 const must334=new Set([T334.blow.bankrupt.title,T334.blow.fraud.title,T334.blow.lawsuit.title,T334.blow.accident.title]);

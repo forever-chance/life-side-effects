@@ -5,6 +5,7 @@
 //   node tools/fate334_lives.js N [до возраста=60] [доля действий=0.08] [зерно=7] [параллельно=3]
 //   BASE=1 — только без 334; ONLY=1 — только с 334; CC=de,ru — страны по кругу; OUT=файл.json; SUMMARY=файл.json;
 //   NEWS333=rand|life — «Будущее» новостей страны 333 (без него под webdriver — «как в жизни», тихо).
+//   CFG334='{"base":[.02,.04],"quiet":{"from":18,"full":25,"max":1,"floor":.6}}' — поправки fate334Cfg (верхний уровень целиком) для подбора частоты.
 // Что считает:
 //   • доля жизней хотя бы с одним крупным ударом до 60 (цель — от 60%);
 //   • самый длинный отрезок лет без крупного удара и без «плохого года» (цель — ни у кого нет 30 лет подряд);
@@ -58,6 +59,8 @@ async function life(browser, i, off) {
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} });
+  // CFG334='{"base":[…],"quiet":{…}}' — поправки fate334Cfg (верхний уровень, значение целиком) для подбора частоты.
+  if (process.env.CFG334) await pg.evaluate(c => { const o = JSON.parse(c); for (const [k, v] of Object.entries(o)) fate334Cfg[k] = v; }, process.env.CFG334);
   await pg.evaluate(HARNESS);
   await pg.evaluate(tracker);
   let st = { age: 0, dead: false };
