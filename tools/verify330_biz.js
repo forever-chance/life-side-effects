@@ -453,7 +453,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
 
   // ---------- П1. Откат на прежнюю сборку (origin/main) с делами 330 в сохранении ----------
   // Прежняя сборка из офлайн-кэша получает от сервис-воркера новейший fixes27590-q.js (кэш установки): здесь — та же
-  // подмена. OLD_REF — прежняя сборка (по умолчанию origin/main); SKIP_OLD=1 — без этого раздела.
+  // подмена. OLD_REF — прежняя сборка (по умолчанию ff24dcc — последняя сборка до 330); SKIP_OLD=1 — без этого раздела.
   if (!BASE && !process.env.SKIP_OLD) {
     const SAVE = await ev(pg, () => {
       s.enterprise152 = null; s.otherEnterprises168 = [];
@@ -467,8 +467,8 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     const { execSync } = require('child_process');
     const OLD = path.join(require('os').tmpdir(), 'v330old-' + process.pid);
     let oldOk = true;
-    try { fs.mkdirSync(OLD, { recursive: true }); execSync('git archive ' + (process.env.OLD_REF || 'origin/main') + ' | tar -x -C ' + OLD, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { oldOk = false; }
-    check('П1. прежняя сборка для отката — git archive ' + (process.env.OLD_REF || 'origin/main'), oldOk);
+    try { fs.mkdirSync(OLD, { recursive: true }); execSync('git archive ' + (process.env.OLD_REF || 'ff24dcc') + ' | tar -x -C ' + OLD, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { oldOk = false; }
+    check('П1. прежняя сборка для отката — git archive ' + (process.env.OLD_REF || 'ff24dcc'), oldOk);
     if (oldOk) {
       const octx = await browser.newContext({ viewport: { width: 390, height: 844 } });
       await det.install(octx, { seed: 330 });
