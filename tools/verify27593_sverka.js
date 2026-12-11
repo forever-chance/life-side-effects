@@ -71,7 +71,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
     if (on(0)) {
       const order = ORD.scripts(INDEX0);
       const m = order.indexOf('migr332.js'), d = order.indexOf('fixes27593-data.js'), j = order.indexOf('fixes27593.js'), q = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-      check(d === m + 1 && j === d + 1 && q === j + 1 && k > q, '0. fixes27593-data.js, fixes27593.js — после migr332.js, сразу перед fixes27590*.js, fixes27591.js и forks306.js', order.slice(m, k + 1));
+      check(d > m && j === d + 1 && q > j && k > q && ORD.tail(order, m, q) /* 333: между migr332 и fixes27590 — и news333*.js (order_check) */, '0. fixes27593-data.js, fixes27593.js — после migr332.js, перед fixes27590*.js, fixes27591.js и forks306.js', order.slice(m, k + 1));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(['fixes27593-data.js', 'fixes27593.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
       check(/life-offline-317\.(8[4-9]|9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.84 или новее)');
