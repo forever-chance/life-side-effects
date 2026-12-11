@@ -141,7 +141,8 @@ function cure281(id,age,cc=s?.country){
  const [a,b]=D.cure,base=age<=50?a:age>=85?b:a+(b-a)*(age-50)/35;
  return Math.max(0,Math.min(.95,base*(illness281Country[cc]??.85)));
 }
-function k281(age){return h281('k|'+age)<interp281(C281.k2,age)?2:1;}
+function k2share281(age){const K=C281.k2;return Array.isArray(K)?interp281(K,age):age<K.age?K.young:K.old;} /* 281 после проверки: ступень, а не прямая */
+function k281(age){return h281('k|'+age)<k2share281(age)?2:1;}
 // Сглаженное здоровье через k лет: здоровье держится у потолка, потолок опускается с возрастом (health259).
 function trendEst281(age,trend,k){
  if(typeof ageCeiling259!=='function'||!Number.isFinite(trend))return trend;
@@ -158,9 +159,19 @@ function eFast281(age){
 // ---------- Бросок года ----------
 let roll281=null; // память страницы: идёт бросок mortality258 этого дня рождения
 function scheme281(age,trend){
- const z=rs281(),P=z?.plan;
+ const z=rs281();
+ stale281(age);
+ const P=z?.plan;
  if(P&&live281(P)){
-  if(age>=P.age)return {force:true,P:1,lh:P.comp==='ext'?0:1,le:P.comp==='ext'?1:0};
+  if(age>=P.age){
+   // 281 после проверки: рак из внешней части 258.1 (comp 'ext') не убивает, пока героиня вынашивает ребёнка и в месяц
+   // рождения (guard2581) — смерть переносится на следующий день рождения (как внешняя часть 258.1, которая тогда молчит).
+   if(P.comp==='ext'&&typeof guard2581==='function'&&guard2581()){
+    P.age++;P.die+=12;if(P.st==='pal')P.end=P.die;P.post281=(P.post281||0)+1;
+    return {pend:true,P:0,lh:0,le:0};
+   }
+   return {force:true,P:1,lh:P.comp==='ext'?0:1,le:P.comp==='ext'?1:0};
+  }
   const ef=eFast281(age);return {pend:true,P:Math.min(.9,ef),lh:0,le:ef};
  }
  if(age<C281.from||s.illness?.name&&s.illness.severity==='тяжёлая')return null;
@@ -174,6 +185,20 @@ function scheme281(age,trend){
  const ph=Math.min(C281.cap,h/(1-ch)),pe=de?Math.min(C281.cap,es/(1-ce)):0;
  const Pt=Math.min(C281.cap,1-(1-ph)*(1-pe)*(1-ef));
  return {P:Pt,lh:ph,le:ef+pe,k,A2,dh,de,ch,ce,ph,pe,ef,te};
+}
+// 281 после проверки: план, переживший свой день рождения (откат на прежнюю сборку, тест, подменивший смерть), — устаревший:
+// снимается без смерти (hist out 'stale'), бросок года — как обычно. У «ждёт диагноза» и «выбирает лечение» срок — сам день смерти.
+function isStale281(P,t=s?.clock?.ticks,age){
+ if(!P||!live281(P))return false;
+ if(Number.isFinite(age)&&age>P.age)return true;
+ return t>P.die||(['wait','dx'].includes(P.st)&&t>=P.die);
+}
+function stale281(age){
+ const z=rs281(),P=z?.plan;if(!isStale281(P,s.clock.ticks,age))return false;
+ z.hist.push({id:P.id,t0:P.dxT??P.dx,t:s.clock.ticks,out:'stale',how:P.how||null});z.hist=z.hist.slice(-12);
+ z.plan=null;
+ const i=(s.pending||[]).findIndex(q=>q?.type==='dx281'&&q.n===P.n);if(i>=0)s.pending.splice(i,1);
+ return true;
 }
 deathChance258=function(age,trend){
  const R=roll281;
@@ -247,8 +272,15 @@ function quote281(P,how){
    else{pay=Q.ins.pay;ded=Q.ins.ded;mode=Q.cov.by==='none'?'public':'insurance';}
   }
  }catch(e){console.error(e);}
- return {pay:fin281(pay),ded:fin281(ded),mode,minor,Q,private:!!Q?.cov?.private};
+ const r={pay:fin281(pay),ded:fin281(ded),mode,minor,Q,private:!!Q?.cov?.private};
+ // 281 после проверки: частная страховка — «по страховке» и есть частная клиника (шанс клиники, оплата по share284).
+ if(r.private&&how!=='clinic'&&how!=='pal')r.mode='private';
+ // Ребёнок: родителям нечем заплатить — бесплатная помощь (как 284), шанс обычного лечения.
+ r.free=minor&&how!=='clinic'&&r.pay>=.5&&!(typeof canPay23==='function'&&canPay23(r.pay));
+ if(r.free){r.mode='minorFree';r.pay=0;r.ded=0;}
+ return r;
 }
+function effHow281(how,q){return how==='insurance'&&q?.private?'clinic':how;}
 function chance281(P,how){
  if(how==='pal')return 0;
  const D=dis281(P.id);if(!D||D.kind==='frail')return 0;
@@ -274,7 +306,7 @@ function choose281(how,auto=false){
  const frail=D.kind==='frail',pal=how==='pal'||frail;
  const q=quote281(P,pal?'pal':how);
  if(!auto&&canChoose281(P,how,q))return false;
- const pr=chance281(P,pal?'pal':how);
+ const pr=chance281(P,pal?'pal':effHow281(how,q));
  P.how=pal?(frail&&how!=='pal'?'frail':'pal'):how;P.chT=t;P.pr=+pr.toFixed(4);
  P.win=pr>0&&h281('cure|'+P.n+'|'+P.t0)<pr;
  const months=pal?Math.max(1,Math.min(6,P.die-t-1)):Math.max(1,Math.min(D.months||1,P.die-t-1));
@@ -285,26 +317,39 @@ function choose281(how,auto=false){
   if(q.minor){
    const ok=typeof payExpense23==='function'&&payExpense23(q.pay,'Лечение: '+D.name,'ill281:'+P.n+':'+how);
    if(ok&&typeof useDed284==='function')useDed284(q.pay,q.ded);
-   mtext=ok?fill281(T281.money.parents,{sum:money(q.pay)}):T281.money.free;
+   mtext=ok?fill281(T281.money.parents,{sum:money(q.pay)}):T281.money.minorFree;
   }else if(typeof addBill284==='function'){
    const parts=Math.max(1,Math.min(months,6)),part=q.pay/parts;
    for(let i=0;i<parts;i++){const b=addBill284(part,D.name,i?0:q.ded);if(b){b.due=t+1+i;b.ill281=P.n;}}
    mtext=fill281(T281.money.bill,{sum:money(q.pay)});
   }
- }else mtext=T281.money.free;
+ }else mtext=T281.money[q.mode]||T281.money.free;
  try{if(s.age>=18&&typeof startSick284==='function')calm282(()=>startSick284(pal?'Паллиативный уход':D.name,'средняя',months));}catch(e){console.error(e);}
  s.mood=clamp(s.mood+(pal?0:-1));
  const title=fill281(pal?T281.titles.pal:auto?T281.titles.auto:T281.titles.start,{D:D.name});
  let text;
  if(pal)text=frail?T281.frailRec:T281.pal;
- else text=(auto?T281.auto+' ':'')+fill281(T281.start[q.mode]||T281.start.insurance,{months:spanM281(months),pct:pct281(pr)});
+ else{
+  const sm=how==='clinic'?'clinic':q.mode;
+  text=(auto?(T281.auto[sm]||T281.auto.insurance)+' ':'')+fill281(T281.start[sm]||T281.start.insurance,{months:spanM281(months),pct:pct281(pr),chance:T281.card.chanceWord[D.kind]||'шанс'});
+ }
  rec281(title,text+(pal?'':mtext),true);
- try{if(typeof put306==='function')put306('ill281',{k:'ill281|'+P.n+'|'+P.t0,pick:{how:P.how,id:P.id,pr:P.pr},alt:alts281(P,how).map(a=>({how:a.how,pr:a.pr})),by:auto?'life':'player',w:3});}catch(e){console.error(e);}
+ try{if(typeof put306==='function')put306('ill281',{k:'ill281|'+P.n+'|'+P.t0,pick:{how:P.how,id:P.id,pr:P.pr,n:P.n},alt:alts281(P,how,q).map(a=>({how:a.how,pr:a.pr})),by:auto?'life':'player',w:3});}catch(e){console.error(e);}
  save();
  return true;
 }
-function alts281(P,how){
- return ['insurance','clinic','pal'].filter(h=>h!==how&&!(h==='clinic'&&dis281(P.id)?.kind==='frail')).map(h=>({how:h,pr:chance281(P,h==='insurance'?'std':h)}));
+function alts281(P,how,q){
+ const priv=!!q?.private;
+ return ['insurance','clinic','pal'].filter(h=>h!==how&&!(h==='clinic'&&(priv||dis281(P.id)?.kind==='frail'))).map(h=>({how:h,pr:chance281(P,h==='insurance'?(priv?'clinic':'std'):h)}));
+}
+// Кнопка окна: лечение и уход занимают часы недели — решение игрока проходит окно «Неделя не сходится» (gate276).
+// Автозапуск без ответа и хроника (+1 ч) — не решение, без окна.
+function pick281(how){
+ const P=rs281()?.plan;if(!P||P.st!=='dx'||s.dead)return false;
+ const D=dis281(P.id),pal=how==='pal'||D?.kind==='frail',h=pal?C281.hours.pal:C281.hours.treat;
+ const go=()=>choose281(how);
+ if(typeof gate276==='function'&&!gate276({label:fill281(pal?T281.titles.pal:T281.titles.start,{D:D.name}),hours:h,area:'health',go,back:()=>illMenu281()}))return false;
+ return go();
 }
 function spanM281(n){return typeof span273==='function'?span273(n):n+' мес.';}
 
@@ -342,7 +387,7 @@ function outcome281(P){
   const chronic=['organ','vessel'].includes(D.kind);
   P.st=chronic?'chronic':D.kind==='tb'?'cured':'remit';P.outT=t;
   s.mood=clamp(s.mood+(chronic?C281.mood.chronic:C281.mood.remit));
-  if(chronic)z.chronic.push({id:P.id,t});
+  if(chronic){const c=z.chronic.find(c=>c.id===P.id);if(c)c.t=t;else z.chronic.push({id:P.id,t});} /* 281 после проверки: та же болезнь — одна запись */
   rec281(fill281(chronic?T281.titles.chronic:D.kind==='tb'?T281.titles.cured:T281.titles.remit,{D:D.name}),chronic?T281.chronic:(T281.remit[D.kind]||T281.remit.cancer),true);
   z.hist.push({id:P.id,t0:P.dxT,t,out:P.st,how:P.how});z.hist=z.hist.slice(-12);
   z.plan=null;
@@ -355,8 +400,9 @@ function outcome281(P){
  }
 }
 function month281(){
- const z=rs281(),P=z?.plan;if(!P||s.dead)return;
- const t=s.clock.ticks;
+ const z=rs281();if(!z?.plan||s.dead)return;
+ if(stale281(s.age))return;
+ const P=z.plan,t=s.clock.ticks;
  if(P.st==='wait'&&t>=P.dx&&t<P.die)diagnose281(P);
  else if(P.st==='dx'&&t>=fin281(P.dxT)+C281.choose)choose281('insurance',true);
  else if(P.st==='treat'&&t>=P.end)outcome281(P);
@@ -372,12 +418,12 @@ autonomousMonth=function(...args){
 // ---------- Потолок здоровья, часы недели ----------
 function drop281(t=s?.clock?.ticks){
  const P=rs281()?.plan;let d=0;
+ // 281 после проверки: до итога курса потолок у всех исходов один (иначе он выдаёт исход заранее); расходятся — после.
  if(P&&['dx','treat','pal'].includes(P.st)){
-  if(P.st==='treat'&&P.win)d=C281.ceil.win;
-  else if(P.st==='dx'||P.st==='treat')d=C281.ceil.treat;
-  if(!P.win||P.st==='pal'){const a=fin281(P.dxT??P.dx),span=Math.max(1,P.die-a);d=Math.max(d,C281.ceil.treat+(C281.ceil.end-C281.ceil.treat)*Math.max(0,Math.min(1,(t-a)/span)));}
+  d=C281.ceil.treat;
+  if(P.st==='pal'){const a=fin281(P.dxT??P.dx),span=Math.max(1,P.die-a);d=Math.max(d,C281.ceil.treat+(C281.ceil.end-C281.ceil.treat)*Math.max(0,Math.min(1,(t-a)/span)));}
  }
- const ch=(rs281()?.chronic||[]).length;
+ const ch=new Set((rs281()?.chronic||[]).map(c=>c.id)).size;
  return d+Math.min(2,ch)*C281.ceil.chronic;
 }
 healthCeiling259=function(...args){
@@ -404,8 +450,9 @@ function maint281(t=s?.clock?.ticks){
  const z=rs281();if(!z||s.dead||s.age<18||!z.chronic.length)return [];
  if(typeof price284!=='function'||typeof cover284!=='function'||!tab284(s.country))return [];
  const cov=cover284(),out=[];
+ const seen=new Set();
  for(const c of z.chronic){
-  if(!(c.t<t))continue;
+  if(!(c.t<t)||seen.has(c.id))continue;seen.add(c.id);
   const D=dis281(c.id);if(!D)continue;
   const P=price284(C281.maint);
   const pay=cov.private?0:cov.by==='none'?(cov.cc==='us'?P:P*.3):P*fin281(cov.copay);
@@ -453,6 +500,7 @@ function flareMul281(kind){
  const F=C281.flare;let m=F.base;
  const fat=fin281(s?.clock?.fatigue);
  for(const [lim,k] of F.tired)if(fat>=lim){m*=k;break;}
+ if(F.baseTired&&fat>F.baseTired[0])m/=F.baseTired[1]; /* база уже ×1,5 выше 75 — не второй раз */
  const st=Math.min(F.strainMax,fin281(+s?.time276?.strain));m*=1+F.strain*st;
  const cap=typeof healthCeiling259==='function'?healthCeiling259():100,gap=Math.max(0,cap-fin281(s?.health));m*=1+F.gap*Math.min(20,gap);
  const fit=fin281(s?.health259?.fitness);
@@ -483,6 +531,10 @@ if(B281.flareRisk315)flareRisk315=function(...a){
  try{return Math.min(C281.flare.max,v*flareMul281('body'));}catch(e){return v;}
 };
 let flare281=null;
+if(typeof chronicFlare315==='function'){
+ const b=chronicFlare315;
+ chronicFlare315=function(...a){const prev=flare281;flare281='315';try{return b.apply(this,a);}finally{flare281=prev;}};
+}
 if(B281.chronicMonth25)chronicMonth25=function(...a){
  flare281=1;
  try{return B281.chronicMonth25.apply(this,a);}finally{flare281=null;}
@@ -497,6 +549,9 @@ log=function(title,text,tag='',major=false,...rest){
    const q=(s?.health25?.conditions||[]).find(q=>text.startsWith(chronicCatalog25[q.id]?.name||'\u0000'));
    const why=q?flareWhy281(q.id):'';
    if(why)text=text.replace(/\s*$/,'')+why;
+  }else if(flare281==='315'&&typeof injury315T==='object'&&title===injury315T.titles?.flare&&typeof text==='string'){
+   const why=flareWhy281('body');
+   if(why)text=text.replace(/\s*$/,'')+why;
   }
  }catch(e){}
  return B281.log.call(this,title,text,tag,major,...rest);
@@ -509,19 +564,21 @@ function win281(P){
  const D=dis281(P.id);if(!D)return null;
  const t=s.clock.ticks,frail=D.kind==='frail',left=Math.max(1,P.die-t),opts=[],T=T281.card,L=T281.labels;
  const q=quote281(P,'std'),cq=quote281(P,'clinic'),months=Math.max(1,Math.min(D.months||1,left-1));
- const payTxt=x=>x.pay<.5?T.pay.free:x.minor?fill281(T.pay.parents,{sum:money(x.pay)}):fill281(T.pay.pay,{sum:money(x.pay)})+(fin281(s.cash)+1e-6<x.pay?' · '+T.pay.debt:'');
- const pr=chance281(P,'std'),prc=chance281(P,'clinic');
+ const parts=Math.max(1,Math.min(months,6));
+ const debt=x=>fin281(s.cash)+1e-6<x.pay/parts?' · '+T.pay.debt:fin281(s.cash)+1e-6<x.pay?' · '+T.pay.debtLater:'';
+ const payTxt=x=>x.free?T.pay.minorFree:x.pay<.5?(x.mode==='private'?T.pay.private:T.pay.free):x.minor?fill281(T.pay.parents,{sum:money(x.pay)}):fill281(T.pay.pay,{sum:money(x.pay)})+debt(x);
+ const pr=chance281(P,effHow281('insurance',q)),prc=chance281(P,'clinic');
  if(frail){
-  opts.push({label:L.frailStd,hint:T.frailStd+' · '+payTxt(quote281(P,'pal')),fn:()=>choose281('frail')});
+  opts.push({label:L.frailStd,hint:T.frailStd+' · '+payTxt(quote281(P,'pal')),fn:()=>pick281('frail')});
  }else{
-  const lab=q.mode==='public'?L.public:q.mode==='self'?fill281(L.self,{sum:money(q.pay)}):L.insurance;
-  opts.push({label:lab,hint:fill281(T.treatLine,{chance:T.chanceWord[D.kind],pct:pct281(pr),pay:payTxt(q),months:spanM281(months),h:C281.hours.treat}),fn:()=>choose281('insurance')});
+  const lab=q.mode==='public'?L.public:q.mode==='self'?fill281(L.self,{sum:money(q.pay)}):q.mode==='private'?L.private:q.mode==='minorFree'?L.minorFree:L.insurance;
+  opts.push({label:lab,hint:fill281(T.treatLine,{chance:T.chanceWord[D.kind],pct:pct281(pr),pay:payTxt(q),months:spanM281(months),h:C281.hours.treat}),fn:()=>pick281('insurance')});
   if(!q.private){
    const why=canChoose281(P,'clinic',cq);
-   opts.push({label:fill281(L.clinic,{sum:money(cq.pay)}),hint:fill281(T.treatLine,{chance:T.chanceWord[D.kind],pct:pct281(prc),pay:payTxt(cq),months:spanM281(months),h:C281.hours.treat})+' · '+T.paidHint,disabled:!!why,why,fn:()=>choose281('clinic')});
+   opts.push({label:fill281(L.clinic,{sum:money(cq.pay)}),hint:fill281(T.treatLine,{chance:T.chanceWord[D.kind],pct:pct281(prc),pay:payTxt(cq),months:spanM281(months),h:C281.hours.treat})+' · '+T.paidHint,disabled:!!why,why,fn:()=>pick281('clinic')});
   }
  }
- if(palOk281(P))opts.push({label:L.pal,hint:T.palHint,fn:()=>choose281('pal')});
+ if(palOk281(P))opts.push({label:L.pal,hint:T.palHint,fn:()=>pick281('pal')});
  const text=fill281(T281.dx[D.kind]||T281.dx.cancer,{d:lc281(D.name),stage:''}).trim();
  const card={kind:'ill281',area:T.area,title:D.name,h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:[/^Лечение · /,/^Платная клиника · /,/^Только облегчить$/,/^Наблюдение и поддержка$/],settings:[],foot:[],text:false,sub:text};
@@ -621,6 +678,39 @@ if(B281.candidateList2771)candidateList2771=function(...args){
 };
 if(B281.still2771)still2771=function(cur,...a){return cur?.src==='signs281'?signsOn281()&&rs281()?.plan?.n===cur.n:B281.still2771.call(this,cur,...a);};
 if(B281.acts2771)acts2771=function(cur,...a){return cur?.src==='signs281'?(signsOn281()?[{label:T281.signs.btn,fn:()=>early281()}]:[]):B281.acts2771.call(this,cur,...a);};
+
+// ---------- Финал 309: развилка «как лечиться» (журнал 306, вид ill281) ----------
+// «Что было бы» — шанс другого варианта лечения той же болезни в тот же день (он записан в журнале при выборе), итог —
+// по истории болезни завершённой жизни (H.ill281). Только чтение.
+const B281f={forkView309:typeof forkView309==='function'?forkView309:null};
+function forkOut281(H,r){
+ const z=H?.ill281,n=r.pick?.n,id=r.pick?.id;if(!z)return '';
+ const h=(z.hist||[]).find(x=>x.id===id&&x.t>=r.t&&x.out!=='stale');
+ if(h)return T281.fork.out[h.out]||'';
+ const P=z.plan;if(P&&(n==null||P.n===n)&&P.id===id&&(P.failT||P.st==='dead'&&P.how!=='pal'&&P.how!=='frail'))return T281.fork.out.fail;
+ return '';
+}
+if(B281f.forkView309)forkView309=function(L,r,...a){
+ if(r?.kind!=='ill281')return B281f.forkView309.call(this,L,r,...a);
+ try{
+  const age=r.a??L.ageAt(r.t);if(!(age>=16))return null;
+  const D=dis281(r.pick?.id);if(!D||D.kind==='frail')return null;
+  const how=r.pick.how,F=T281.fork,cw=T281.card.chanceWord[D.kind]||'шанс',pr0=+r.pick.pr||0;
+  const alts=(r.alt||[]).filter(x=>x&&F.alt[x.how]);
+  if(!alts.length)return null;
+  const head=typeof f309fill==='function'?f309fill(finaleForkTexts309.head,{Y:r.y??L.yearAt(r.t),A:typeof f309yrs==='function'?f309yrs(age):age}):'';
+  const kind=how==='pal'?'pal':r.by==='life'?'auto':how==='clinic'?'clinic':'insurance';
+  const pick=fill281(F.pick[kind],{d:lc281(D.name),chance:cw,pct:pct281(pr0)})+(how==='pal'?'':forkOut281(L.H,r));
+  const v={head,pick,alt:alts.map(x=>fill281(F.alt[x.how],{pct:pct281(+x.pr||0)})),what:'',label:typeof finaleUi309==='object'?finaleUi309.whatIf:'',who:null,r:!!r.r,money:false};
+  const best=alts.filter(x=>x.how!=='pal').sort((x,y)=>(+y.pr||0)-(+x.pr||0))[0];
+  if(how==='pal'){if(!best||!(best.pr>0))return null;v.what=fill281(F.what.treat,{chance:cw,pct:pct281(best.pr)});}
+  else{
+   const o=best&&Math.abs((+best.pr||0)-pr0)>=.01?best:null;if(!o)return null;
+   v.what=fill281(o.pr>pr0?F.what.more:F.what.less,{A:fill281(F.alt[o.how],{pct:''}).replace(/\s*—\s*$/,''),chance:cw,pct:pct281(o.pr),pct0:pct281(pr0)});
+  }
+  return v;
+ }catch(e){console.error(e);return null;}
+};
 
 // ---------- Продолжение 274: болезнь прежнего героя не переходит ----------
 if(B281.transformLife274)transformLife274=function(F,...a){

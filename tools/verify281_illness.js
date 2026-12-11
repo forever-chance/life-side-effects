@@ -239,6 +239,104 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
     check(!errors.length, 'страница без ошибок (3)', errors);
     await ctx.close();
   }
+  // ---------- 4. После проверки: устаревший план, частная страховка, ребёнок без денег, тексты, обострения, развилка ----------
+  {
+    const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f', age: '18', seed: 2814 });
+    const r = await pg.evaluate(() => {
+      const out = {};
+      if (typeof scheme281 !== 'function') return out;
+      const fresh = () => { s.ill281 = { v: 1, plan: null, hist: [], chronic: [], n: 0 }; return s.ill281; };
+      const mk = (id, extra = {}) => { const z = fresh(); z.plan = { n: ++z.n, id, comp: 'health', age: s.age + 1, k: 1, t0: s.clock.ticks - 6, die: s.clock.ticks + 6, dx: s.clock.ticks, L: 6, c: cure281(id, s.age + 1), st: 'wait', ...extra }; return z.plan; };
+      const realQ = quote284;
+      const stubQ = X => { quote284 = prof => { const q = realQ(prof); return { ...q, cov: { ...q.cov, private: !!X.private, by: X.by ?? q.cov.by }, ins: { ...q.ins, pay: X.pay ?? q.ins.pay, ded: 0 }, usNone: false }; }; };
+      const winOf = P => { const v = win281(P); return { labels: v.opts.map(o => o.label), hints: v.opts.map(o => o.hint || ''), v }; };
+      // 1. Откат: план пережил свой день рождения — снимается, бросок как обычно.
+      s.age = 60; s.health = 70; s.healthTrend258 = 70; s.illness = null; s.mort2581 = { t0: -1e9 }; s.dead = false;
+      { const z = fresh(); z.plan = { n: 1, id: 'lung', comp: 'health', age: 59, k: 1, t0: s.clock.ticks - 19, die: s.clock.ticks - 7, dx: s.clock.ticks - 15, L: 8, c: .3, st: 'wait' };
+        const keep = Math.random; Math.random = () => .999999; s.age = 59;
+        try { __year(); } finally { Math.random = keep; }
+        out.stale = { dead: s.dead, age: s.age, plan: s.ill281.plan, hist: s.ill281.hist.map(h => h.out) }; }
+      { const P = mk('colon', { st: 'treat', die: s.clock.ticks - 1, end: s.clock.ticks - 3, dxT: s.clock.ticks - 6 }); month281(); out.staleMonth = { plan: s.ill281.plan, hist: s.ill281.hist.map(h => h.out) }; }
+      s.age = 55;
+      // 2. Частная страховка: клиники нет, «по страховке» — шанс клиники, бесплатно.
+      { const P = mk('colon'); diagnose281(P); s.pending = []; stubQ({ private: true, pay: 0 });
+        try { const w = winOf(P); out.priv = { labels: w.labels, hint: w.hints[0], clinic: chance281(P, 'clinic'), std: chance281(P, 'std') };
+          choose281('insurance'); out.priv.pr = P.pr; out.priv.rec = s.log[0]?.text || ''; } finally { quote284 = realQ; } }
+      // 3, 5. Ребёнок, у родителей нет денег: «бесплатная помощь», исход — обычный шанс; автозапуск — текст по виду оплаты.
+      s.age = 17;
+      { const P = mk('blood'); diagnose281(P); s.pending = []; stubQ({ pay: 5000 }); const cp = canPay23; canPay23 = () => false;
+        try { const w = winOf(P); out.minor = { labels: w.labels, hint: w.hints[0], q: quote281(P, 'std') };
+          s.clock.ticks += 2; month281(); out.minor.pr = P.pr; out.minor.std = chance281(P, 'std'); out.minor.rec = s.log[0]?.text || ''; out.minor.title = s.log[0]?.title || ''; }
+        finally { quote284 = realQ; canPay23 = cp; } }
+      s.age = 55;
+      // 4, 6. Повторная стабилизация той же болезни — одна запись; текст шанса у сердца — «стабилизировать».
+      { let P = mk('heart'); diagnose281(P); s.pending = []; choose281('insurance'); out.heartText = s.log[0]?.text || ''; P.win = true; s.clock.ticks = P.end; month281();
+        const keep = s.ill281.chronic; const z = s.ill281; z.plan = { n: ++z.n, id: 'heart', comp: 'health', age: s.age + 1, k: 1, t0: s.clock.ticks - 6, die: s.clock.ticks + 6, dx: s.clock.ticks, L: 6, c: .5, st: 'wait' };
+        P = z.plan; diagnose281(P); s.pending = []; choose281('insurance'); P.win = true; s.clock.ticks = P.end; month281();
+        out.chronic2 = { n: s.ill281.chronic.length, drop: drop281() }; }
+      // 7. «Как считается» — без пересказа механики.
+      out.how = illness281T.card.howText;
+      // 8. Долг: денег нет на первый счёт / хватает на первый, но не на весь курс.
+      { const P = mk('colon'); diagnose281(P); s.pending = []; stubQ({ pay: 12000 }); const cash = s.cash;
+        try { s.cash = 0; const a = winOf(P).hints[0]; s.cash = 6000; const b = winOf(P).hints[0]; s.cash = 1e7; const c = winOf(P).hints[0]; out.debt = { a, b, c }; } finally { quote284 = realQ; s.cash = cash; } }
+      // 9. Обострения: средний множитель ≈ 1, усталость не дважды.
+      { s.age = 40; s.health = healthCeiling259(); s.mood = 60; s.time276 = { ...(s.time276 || {}), strain: 0 }; s.health259 = { ...(s.health259 || {}), fitness: 45 };
+        s.clock.fatigue = 50; const mid = flareMul281('migraine');
+        const q = { id: 'migraine' }; const r50 = chronicRisk25(q); s.clock.fatigue = 85; const r85 = chronicRisk25(q);
+        out.flareN = { mid, ratio: r85 / r50, base: illness281Cfg.flare.base }; s.clock.fatigue = 20; }
+      // 10. Старая травма 315: «почему» в записи.
+      if (typeof chronicFlare315 === 'function') {
+        const fr = flareRisk315; flareRisk315 = () => 1; s.clock.fatigue = 85;
+        const st = { chronic: { part: 'knee', fl: 0, last: -100, ep: 0 } };
+        try { chronicFlare315(st, s.clock.ticks + 500); } finally { flareRisk315 = fr; s.clock.fatigue = 20; }
+        out.inj = (s.log.find(e => e.title === injury315T.titles.flare) || {}).text || '';
+      }
+      // 11. Доля планов на два года — ступень.
+      out.k2 = [k2share281(30), k2share281(39), k2share281(40), k2share281(70)];
+      // 12. Рак внешней части при беременности — смерть переносится на следующий день рождения.
+      { s.age = 40; s.mort2581 = { t0: -1e9 }; s.dead = false; const z = fresh();
+        z.plan = { n: 1, id: 'breast', comp: 'ext', age: 40, k: 1, t0: s.clock.ticks - 12, die: s.clock.ticks, dx: s.clock.ticks - 6, L: 6, c: .5, st: 'pal', end: s.clock.ticks, dxT: s.clock.ticks - 6, how: 'pal' };
+        const fl = s.familyLife; s.familyLife = { ...(s.familyLife || {}), birth: { method: 'birth' } };
+        let a; const keep = Math.random; Math.random = () => 0;
+        try { a = mortality258(); } finally { Math.random = keep; }
+        out.preg = { dead: a, age: z.plan?.age, die: z.plan?.die - s.clock.ticks, end: illness281List.breast.end };
+        s.familyLife = fl; s.clock.ticks += 12; s.age = 41; Math.random = () => .5;
+        try { out.preg.after = mortality258(); out.preg.cause = s.deathCause2758; } finally { Math.random = keep; s.dead = false; delete s.deathCause2758; } }
+      // 13. Кнопка лечения — через окно «Неделя не сходится».
+      { s.age = 55; const P = mk('colon'); diagnose281(P); s.pending = []; const g = gate276; let seen = null; gate276 = it => { seen = { label: it.label, hours: it.hours }; return false; };
+        try { pick281('insurance'); } finally { gate276 = g; } out.gate = { seen, st: P.st }; }
+      // 15. До итога курса потолок одинаков у всех исходов.
+      { const P = mk('colon'); diagnose281(P); s.pending = []; choose281('insurance'); P.win = true; const a = drop281(); P.win = false; const b = drop281(); out.ceil = [a, b]; }
+      // 14. Развилка в финале 309: «что было бы» — шанс другого варианта.
+      { const r = { kind: 'ill281', t: 100, a: 60, y: 2060, pick: { how: 'insurance', id: 'colon', pr: .4, n: 1 }, alt: [{ how: 'clinic', pr: .5 }, { how: 'pal', pr: 0 }], by: 'player', w: 3 };
+        const L = { H: { ill281: { hist: [{ id: 'colon', t: 110, out: 'remit' }] } }, ageAt: () => 60, yearAt: () => 2060 };
+        const v = forkView309(L, r); out.fork = v ? { pick: v.pick, alt: v.alt, what: v.what, head: v.head } : null;
+        const r2 = { ...r, pick: { ...r.pick, how: 'pal', pr: 0 }, alt: [{ how: 'insurance', pr: .4 }, { how: 'clinic', pr: .5 }] };
+        const v2 = forkView309({ ...L, H: {} }, r2); out.fork2 = v2 ? v2.what : null;
+        const P = mk('colon'); diagnose281(P); s.pending = []; choose281('insurance'); out.forkRec = (s.forks306?.list || []).find(x => x.kind === 'ill281')?.pick || null; }
+      return out;
+    });
+    if (r.stale) {
+      check(!r.stale.dead && r.stale.plan === null && r.stale.hist.includes('stale'), '1: план пережил свой день рождения (откат) — снят, смерти без диагноза нет', r.stale);
+      check(r.staleMonth.plan === null && r.staleMonth.hist.includes('stale'), '1: месяц тоже снимает устаревший план', r.staleMonth);
+      check(!r.priv.labels.some(l => /^Платная клиника/.test(l)) && /частная клиника/.test(r.priv.labels[0]) && r.priv.hint.includes(Math.round(r.priv.clinic * 100) + '%') && Math.abs(r.priv.pr - r.priv.clinic) < 1e-4 && r.priv.clinic > r.priv.std, '2: частная страховка — «по страховке» с шансом клиники', r.priv);
+      check(/бесплатная помощь/.test(r.minor.labels[0]) && /бесплатная помощь/.test(r.minor.hint) && !/родители заплатят/.test(r.minor.hint) && r.minor.q.free && Math.abs(r.minor.pr - r.minor.std) < 1e-4, '3: ребёнок без денег у родителей — честно «бесплатная помощь», шанс обычный', r.minor);
+      check(/^Лечение началось · /.test(r.minor.title) && /бесплатно/.test(r.minor.rec) && !/по страховке/.test(r.minor.rec), '5: автозапуск — текст по виду оплаты', r.minor.rec);
+      check(r.chronic2.n === 1 && r.chronic2.drop === 1, '4: повторная стабилизация той же болезни — одна запись, потолок −1', r.chronic2);
+      check(/стабилизировать/.test(r.heartText) && !/отступит/.test(r.heartText), '6: у сердца — «шанс стабилизировать»', r.heartText);
+      check(!/число на кнопке/.test(r.how), '7: «Как считается» — без «число на кнопке — то, что будет»', r.how);
+      check(/на первый счёт/.test(r.debt.a) && /если в какой-то месяц/.test(r.debt.b) && !/долг/.test(r.debt.c), '8: долг больнице — только когда правда не хватит', r.debt);
+      check(Math.abs(r.flareN.mid - 1) < .01 && Math.abs(r.flareN.ratio - 1.5) < .01, '9: обострения — множитель в обычном месяце 1, усталость 85 — ×1,5 итогом (не ×2,25)', r.flareN);
+      check(r.inj === undefined || /усталость/.test(r.inj), '10: старая травма 315 — «почему» в записи', r.inj);
+      check(JSON.stringify(r.k2) === JSON.stringify([.15, .15, .35, .35]), '11: доля планов на два года — ступень 15% / 35%', r.k2);
+      check(r.preg.dead === false && r.preg.age === 41 && r.preg.die === 12 && r.preg.after === true && r.preg.cause === r.preg.end, '12: рак внешней части при беременности — смерть на следующий день рождения', r.preg);
+      check(r.gate.seen && r.gate.seen.hours === 4 && r.gate.st === 'dx', '13: выбор лечения — через «Неделя не сходится» (+4 ч)', r.gate);
+      check(r.ceil[0] === r.ceil[1], '15: потолок здоровья до итога курса не выдаёт исход', r.ceil);
+      check(r.fork && /50%/.test(r.fork.what) && /40%/.test(r.fork.what) && /отступила/.test(r.fork.pick) && r.fork.alt.length === 2 && r.fork2 && /40|50/.test(r.fork2) && r.forkRec && r.forkRec.n != null, '14: развилка ill281 в финале — «что было бы» по шансу другого варианта', { f: r.fork, f2: r.fork2, rec: r.forkRec });
+    } else check(false, 'файлы 281 подключены (4)');
+    check(!errors.length, 'страница без ошибок (4)', errors);
+    await ctx.close();
+  }
   await browser.close();
   console.log(`\n${pass} ok, ${fail} fail`);
   process.exit(fail ? 1 : 0);

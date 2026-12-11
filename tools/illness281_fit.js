@@ -97,7 +97,7 @@ function stats(cc, g, list) {
         // свободные
         const e = sb.extChance2581(a), conv = a >= C.extFrom, ef = conv ? e * (1 - sb.slow281(a)) : e;
         if (a < C.from) { die(a, F * ef); F *= 1 - ef; continue; }
-        const q2 = sb.interp281(C.k2, a), ws = [[1, 1 - q2], [2, q2]];
+        const q2 = sb.k2share281(a), ws = [[1, 1 - q2], [2, q2]];
         let Fn = 0;
         for (const [k, wk] of ws) {
           const A2 = a + k;
