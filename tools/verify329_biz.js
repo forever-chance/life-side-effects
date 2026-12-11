@@ -100,7 +100,7 @@ async function life(pg, country) {
     check('biz329-data.js, biz329.js — после stage328.js, перед fixes27590-q.js и forks306.js', d > c && c > 0 && f === d + 1 && q > f && k > f && ORD.tail(order, f, k), [d, f, c, q, k, ORD.bad(order, f, k)]);
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
     check('офлайн: оба файла в offline-assets.json (одна строка, по алфавиту)', off.includes('biz329.js') && off.includes('biz329-data.js') && !raw.includes('\n') && JSON.stringify(off) === JSON.stringify([...off].sort()));
-    check('кэш офлайн-версии — life-offline-317.72, director277-data.js ?v=317.72', /life-offline-317\.72/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')) && /director277-data\.js\?v=317\.72/.test(INDEX));
+    check('кэш офлайн-версии — life-offline-317.72 и новее, director277-data.js ?v=317.72 и новее', /life-offline-317\.(7[2-9]|[89]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')) && /director277-data\.js\?v=317\.(7[2-9]|[89]\d)/.test(INDEX)); /* 281: следующие сборки поднимают кэш */
     const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check('director277-data.js: записи 329 — ответ, пункт occ329 — обычный', /Подготовка к поводу\|Новая кухня\) · \//.test(dir) && /noticeClass277\.occ329='ordinary'/.test(dir));
     const audit = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');

@@ -106,4 +106,4 @@ docs/plans/health/plan-281.md, тексты — docs/plans/health/texts-281.md.
 verify284_health 58/58, verify2753_illness 116/116, verify315_injury 69/69 (с индексом и INF=off, LIVES=0),
 verify309_finale 42/42, verify274_continue 126/126, verify27514_budget 37/37, verify27563_sverka 82/82,
 verify304_storage 79/79, verify275_saves 74/74, verify273_card 216/216 (порядок файлов: illness281 добавлен в список
-поздних), verify27590_sverka 67/67, verify2758_fixes 164/164.
+поздних), verify27590_sverka 67/67, verify2758_fixes 164/164; после слияния с 329 — verify329_biz 56/56 (проверка кэша — «317.72 и новее»), verify328_stage 74/74.
