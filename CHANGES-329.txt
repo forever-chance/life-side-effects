@@ -2,7 +2,7 @@
 =====================================================================================================
 
 Файлы: biz329-data.js (ассортимент 24 профилей, поводы 25 стран, числа, тексты), biz329.js (механика, окна) — после
-cinema327.js, перед fixes27590*.js, fixes27591.js и forks306.js; строки в конце director277-data.js (?v=317.72); кэш
+stage328.js, перед fixes27590*.js, fixes27591.js и forks306.js; строки в конце director277-data.js (?v=317.72); кэш
 life-offline-317.72; тест tools/verify329_biz.js; стенд tools/business_bench.js — BIZ329=auto, NO329=1, CFG329;
 план — docs/plans/business/plan-329.md, тексты — docs/plans/business/texts-329.md.
 

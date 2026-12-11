@@ -1,6 +1,6 @@
 'use strict';
 // Сборка 329 «Своё дело: ассортимент, ценники, акции» (план — docs/plans/business/plan-329.md, тексты —
-// docs/plans/business/texts-329.md; числа и слова — biz329-data.js). Подключается после cinema327.js, последними перед
+// docs/plans/business/texts-329.md; числа и слова — biz329-data.js). Подключается после stage328.js, последними перед
 // fixes27590*.js, fixes27591.js и forks306.js: все обёртки внешние.
 //
 // Что делает:
@@ -200,8 +200,9 @@ function mult329(b,t,m,over={}){
  const a=asMult329(b,'as' in over?over.as:undefined);
  const kt=kitMult329(b,'kit' in over?over.kit:undefined);
  let d=a.d*kt.d,p=a.p*kt.p,v=a.v*kt.v,c=biz329Cfg.cap[kind]||1;
- // Чек дороже из-за набора или кухни — тоже цена: часть людей уходит (доля asE эластичности).
- if(p!==1)d*=Math.pow(elastic329(b,p),biz329Cfg.asE);
+ // Чек дороже или дешевле из-за набора или кухни — тоже цена: часть людей уходит или приходит (эластичность × asE,
+ // без надбавки up: это другой товар, а не тот же дороже, чем у соседей).
+ if(p!==1)d*=Math.pow(p,-(K329(b)?.e??1.5)*biz329Cfg.asE);
  const pl='pl' in over?over.pl:level329(b),pr=pl!=null?pricing329(b,pl):null;
  const e=K329(b)?.e??1.5;
  let pro=promoAt329(b,t);
@@ -583,7 +584,7 @@ function occMenu329(id,k,t){
   {label:'Назад',fn:()=>shopMenu329(id)}
  ];
  return card329({kind:'occ329',area:'Своё дело',title:O.n,h2:'hide',build:()=>{
-  const c={rows:[],need:[],more:[],main:[yes,no],foot:['Назад'],text:false,sub};
+  const c={rows:[],need:[],more:[],main:[O.sale?yes:/^Подготовиться · /,no],foot:['Назад'],text:false,sub};
   c.rows.push({label:'Когда',value:cap329(in329(monthAt329(t)))});
   if(r)c.rows.push({label:'Прогноз',value:fcText329(b,r),note:'с учётом '+(O.sale?'скидки и рекламы':'затрат на подготовку')});
   if(dec)c.rows.push({label:'Решено',value:dec.y?'готовитесь':'не готовитесь'});

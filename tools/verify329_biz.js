@@ -96,8 +96,8 @@ async function life(pg, country) {
   // ---------- 0. порядок, офлайн, данные ----------
   {
     const order = ORD.scripts(INDEX);
-    const d = order.indexOf('biz329-data.js'), f = order.indexOf('biz329.js'), k = order.indexOf('forks306.js'), c = order.indexOf('cinema327.js'), q = order.indexOf('fixes27590-q.js');
-    check('biz329-data.js, biz329.js — после cinema327.js, перед fixes27590-q.js и forks306.js', d > c && c > 0 && f === d + 1 && q > f && k > f && ORD.tail(order, f, k), [d, f, c, q, k, ORD.bad(order, f, k)]);
+    const d = order.indexOf('biz329-data.js'), f = order.indexOf('biz329.js'), k = order.indexOf('forks306.js'), c = order.indexOf('stage328.js'), q = order.indexOf('fixes27590-q.js');
+    check('biz329-data.js, biz329.js — после stage328.js, перед fixes27590-q.js и forks306.js', d > c && c > 0 && f === d + 1 && q > f && k > f && ORD.tail(order, f, k), [d, f, c, q, k, ORD.bad(order, f, k)]);
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
     check('офлайн: оба файла в offline-assets.json (одна строка, по алфавиту)', off.includes('biz329.js') && off.includes('biz329-data.js') && !raw.includes('\n') && JSON.stringify(off) === JSON.stringify([...off].sort()));
     check('кэш офлайн-версии — life-offline-317.72, director277-data.js ?v=317.72', /life-offline-317\.72/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')) && /director277-data\.js\?v=317\.72/.test(INDEX));
@@ -120,7 +120,7 @@ async function life(pg, country) {
   check('24 профиля bzKinds272 — все в biz329Kinds', !D.none && D.n >= 24 && !D.miss.length, D);
   check('ассортимент: 4–5 позиций, 2–3 по умолчанию; числа положительные', !D.none && !D.bad.length && !D.nan.length, D);
   check('поводы: 25 стран, ключи поводов есть в biz329Occ', !D.none && !D.cc.length && !D.occ.length, D);
-  check('Ураза-байрам сдвигается к началу года (апрель 2024 → март 2025 → …)', !D.none && D.eid[0] === 3 && D.eid[1] === 2 && D.eid[3] < D.eid[0], D.eid);
+  check('Ураза-байрам сдвигается на 11 дней в год: апрель 2024, март 2025, февраль 2030, октябрь 2040', !D.none && D.eid.join() === '3,2,1,9', D.eid);
 
   // ---------- 1. без выбора — как раньше; случайные числа месяца те же ----------
   const A = await ev(pg, () => {
@@ -149,7 +149,9 @@ async function life(pg, country) {
     const out = {};
     const run = (label, setup, overFn, months = 1, kind = ['shop', 'flowers', 1]) => {
       s.enterprise152 = null; s.otherEnterprises168 = [];
-      const un = T.fixRandom();
+      // удары 312 (h2752 по тику) в прогнозе не видны — на время проверки их нет
+      const un = T.fixRandom(), rate = typeof biz312Cfg !== 'undefined' ? biz312Cfg.rate : null;
+      if (rate != null) biz312Cfg.rate = 0;
       try {
         const b = T.open(...kind); b.cash = 1e6; T.monthG(b, 14);
         const z = T.snap(b);
@@ -159,7 +161,7 @@ async function life(pg, country) {
         setup(b);
         let g1 = 0; for (let i = 0; i < months; i++) { T.monthG(b, 1); g1 += T.gross(b); }
         out[label] = { fc: fc && Math.round(fc.dp), real: Math.round(g1 - g0), g0: Math.round(g0) };
-      } finally { un(); }
+      } finally { un(); if (rate != null) biz312Cfg.rate = rate; }
     };
     run('цена +10%', b => setLevel329(b, 1.1), () => ({ pl: 1.1 }));
     run('цена −15%', b => setLevel329(b, .85), () => ({ pl: .85 }));
@@ -194,7 +196,7 @@ async function life(pg, country) {
   check('«Цены, реклама и оборудование»: «Ценники» с ценой в деньгах, без «Ниже рынка / Выше рынка»', !P.none && P.dev.some(x => /^Ценники .*\d/.test(x)) && !P.dev.some(x => /Ниже рынка|Выше рынка|Средние цены/.test(x)) && /Ценник: букет — /.test(P.devText), [P.dev, P.devText.slice(0, 200)]);
   check('ценники: 8 уровней «Ценник · сумма», у других — прогноз «к прибыли»', !P.none && P.price.filter(x => /^Ценник · .*\d/.test(x)).length === 8 && P.price.some(x => /к прибыли|почти та же/.test(x)), P.price);
   check('хаб: ассортимент, ценники, акция; строки без undefined/NaN', !P.none && ['Что закупать', 'Ценники', 'Акция'].every(l => P.hub.some(x => x.startsWith(l))) && !/undefined|NaN/.test(P.hubText + P.hub.join('|') + P.as.join('|') + P.promo.join('|') + P.priceText), [P.hub, P.hubText.slice(0, 300)]);
-  check('ассортимент цветочной: 5 позиций, «Оставить этот набор»', !P.none && P.as.filter(x => /Розы|Сезонные цветы|Комнатные растения|Букеты на заказ|Сухоцветы/.test(x)).length === 5 && P.as.some(x => /^Оставить этот набор/.test(x)), P.as);
+  check('ассортимент цветочной: 5 позиций, «Оставить этот набор»', !P.none && P.as.filter(x => /^(✓ )?(Розы|Сезонные цветы|Комнатные растения|Букеты на заказ|Сухоцветы)/.test(x)).length === 5 && P.as.some(x => /^Оставить этот набор/.test(x)), P.as);
   check('акция: три скидки с прогнозом', !P.none && P.promo.filter(x => /^Скидка \d+% на месяц/.test(x)).length === 3, P.promo);
   check('ценник 1,1 → b.prices156 «high», свой уровень действует', !P.none && P.lv1 === 1.1 && P.key1 === 'high', P);
   check('конкурент сменил b.prices156 на «low» — прежняя таблица (0,9 цены, 1,18 спроса)', !P.none && P.lv2 === null && P.pr2.price === .9 && P.pr2.demand === 1.18, P);
