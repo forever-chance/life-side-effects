@@ -21,7 +21,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 async function page(browser, { country = 'de', gender = 'f' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
-  await det.install(ctx);
+  await det.install(ctx, { seed: 27592 }); // 275.92.1: Math.random по зерну — ядро 263 и события дела иначе мигали
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -38,7 +38,7 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
   await pg.evaluate(([country, gender]) => {
     for (const [k, v] of [['startAge', '18'], ['country', country], ['gender', gender]]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }
   }, [country, gender]);
-  await det.beforeBirth(pg);
+  await det.beforeBirth(pg, { seed: 27592 });
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&!document.querySelector('#country')");
   await det.afterBirth(pg);
@@ -206,18 +206,18 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         const b = open(); if (!b) return { none: true };
         for (let i = 0; i < 3; i++) month();
         // Покрытие: срок — этот месяц, денег хватает.
-        const T = s.clock.ticks; b.cash = -Math.round(c().cost / 24 / fxRate86(b.country)); b.final272 = { at: T - 3, until: T + 1 };
+        const T = s.clock.ticks; b.cash = -Math.round(c().cost / 24 / fxRate86(b.country)); const F0 = b.final272 = { at: T - 3, until: T + 1 };
         s.cash = c().cost * 5;
         const F = forecast27514(2); const mb = monthlyBudget();
         out.fcLine = (F[0]?.out || []).some ? null : null;
         const L = at27514(1, lines27514); out.line = (L.out || []).find(x => /из ваших денег/.test(x.label))?.v || 0;
         const h0 = (b.history || []).length, c0 = s.cash;
         month();
-        out.cov = { status: b.status, cash: b.cash, fin: !!b.final272, ran: (b.history || []).length > h0, rec: s.log.some(e => e.title === 'Долг дела закрыли сами'), need: Math.round((ensureFamily17().ledger.find(e => /^expense23:debt27592:/.test(e.key || ''))?.parts || []).reduce((n, p) => n + (p.amount || 0), 0)) };
+        out.cov = { status: b.status, cash: b.cash, fin: b.final272 === F0, ran: (b.history || []).length > h0, rec: s.log.some(e => e.title === 'Долг дела закрыли сами'), need: Math.round((ensureFamily17().ledger.find(e => /^expense23:debt27592:/.test(e.key || ''))?.parts || []).reduce((n, p) => n + (p.amount || 0), 0)) };
         out.cost = mb && mb.cost; out.fc = F.map(x => Math.round(x.cash));
         // Ничтожный долг.
-        const T2 = s.clock.ticks; b.cash = -1; b.final272 = { at: T2 - 2, until: T2 + 1 }; month();
-        out.tiny = { status: b.status, fin: !!b.final272, rec: s.log.some(e => e.title === 'Долг дела списан') };
+        const T2 = s.clock.ticks; b.cash = -1; const F2 = b.final272 = { at: T2 - 2, until: T2 + 1 }; month();
+        out.tiny = { status: b.status, fin: b.final272 === F2, rec: s.log.some(e => e.title === 'Долг дела списан') };
         // Деньги владельца: пункт «На счёте дела N», кнопка «Перевести себе».
         const b3 = { id: 'b3', status: 'active', title: 'Ромашка', country: s.country, city: residenceCity(), cash: c().cost * 10 };
         const ko = ownedEnterprises168, kr = reserve92; ownedEnterprises168 = () => [b3]; reserve92 = () => 0;
@@ -282,6 +282,11 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         const q1 = createIncident56('ankle'); out.t1 = q1?.text || null;
         if (q1) q1.status = 'answered'; z.lastEvent = -999; z.injury = null;
         const q2 = createIncident56('ankle'); out.q2 = !!q2;
+        // 275.92.1: через два года нога снова может подвернуться; без ответа «Помощь организована с задержкой» — не дольше, чем без помощи (273.9).
+        z.lastEvent = -999; z.injury = null; s.clock.ticks = T + 25;
+        const q3 = createIncident56('ankle'); out.q3 = !!q3;
+        if (q3 && z.injury) { const nat = z.injury.ends; s.clock.ticks = q3.expires + 1; incidentBegin56(); out.late = { nat, end: z.injury ? z.injury.ends : null, st: q3.status }; }
+        z.injury = null; z.events = []; s.clock.ticks = T;
         // «Вечер с увлечением»: показанный текст не повторяется.
         s.hobbies = { art: { sessions: 5 } }; const n1 = hobbyNote2739(T);
         (s.fix27592 ??= {}).hob = [hk92(n1.text)]; const n2 = hobbyNote2739(T);
@@ -299,6 +304,7 @@ async function page(browser, { country = 'de', gender = 'f' } = {}) {
         return out;
       });
       check(!BASE && !r.error && r.t1 && !/^Нога болит/.test(r.t1) && r.q2 === false, '5.P3-2 «Подвернули ногу»: свой текст и не чаще раза в два года', r);
+      check(!r.error && r.q3 && r.late && r.late.end != null && r.late.end <= r.late.nat, '5.P3-2 нога через два года — снова; без ответа «Помощь организована с задержкой» не дольше, чем без помощи (273.9)', r);
       check(!BASE && !r.error && r.hob[0] && r.hob[1] && r.hob[0] !== r.hob[1], '5.P3-2 «Вечер с увлечением»: показанный текст не повторяется', r);
       check(!BASE && !r.error && r.el === 1, '5.P3-2 «Имя: стало трудно по хозяйству» — не каждый год одному человеку', r);
       check(!BASE && !r.error && r.cit === false && r.citNew === true, '5.P3-4 «Гражданство · Можно начать процедуру» — показывается (и рождённому в стране негражданину), через год после появления уходит', r);

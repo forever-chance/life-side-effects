@@ -102,7 +102,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
       const ORD = require('./order_check');
       const order = ORD.scripts(INDEX0);
       const f = order.indexOf('fixes27592.js'), d = order.indexOf('country331-data.js'), j = order.indexOf('country331.js'), k = order.indexOf('forks306.js');
-      check(BASE || d === f + 1 && j === d + 1 && k > j && ORD.tail(order, j, k), '0. country331-data.js и country331.js — сразу после fixes27592.js, перед fixes27590*.js и forks306.js', order.slice(f - 1, k + 1));
+      check(BASE || d > f && j === d + 1 && k > j && ORD.tail(order, j, k) && ORD.tail(order, f, d), '0. country331-data.js и country331.js — после fixes27592.js (и habits2811*.js), перед fixes27590*.js и forks306.js', order.slice(f - 1, k + 1));
       const w = order.indexOf('country331-win.js'), g = order.indexOf('gate277b.js');
       check(BASE || w > 0 && w < g, '0. country331-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);

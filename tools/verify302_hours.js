@@ -90,7 +90,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('hours302-data.js') && off.includes('hours302.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
       const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-      check(BASE || /hours302/.test(md) && /Текущая сборка — (30[2-9]|3[1-9]\d)/.test(md) /* 303: шапка — 302 или новее */ && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
+      check(BASE || /hours302/.test(md) && /Текущая сборка — (30[2-9]|3[1-9]\d|2\d\d\.\d)/.test(md) /* 303: шапка — 302 или новее; 281.1: точечные сборки с меньшим номером */ && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
       check(BASE || /life-offline-(30[2-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-302 или новее)');
       check(BASE || /'hours302-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. hours302-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'hours302.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');

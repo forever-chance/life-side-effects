@@ -91,7 +91,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
       const { pg, ctx, errors } = await page(browser);
       const r = await ev(pg, () => {
         __grow(30); s.cash = c().cost * 3; __close();
-        const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
+        s.habitBent2772 = { smoke: null, drink: null }; /* 281.1: правила без склонности 277.2 (её — verify2811_habits) */ const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
         const out = {};
         const open = () => { __close(); s.pending = [{ type: 'habit78', kind: 'smoke', context: 'work' }]; return __rand(() => resolvePending()).calls; };
         out.rand = open();
@@ -159,7 +159,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
       const r = await ev(pg, () => {
         __grow(30); s.cash = c().cost * 3; __close();
         const out = {};
-        const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
+        s.habitBent2772 = { smoke: null, drink: null }; /* 281.1: правила без склонности 277.2 (её — verify2811_habits) */ const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
         const acts = acts2771({ src: 'tempt', kind: 'smoke', key: 'x' });
         out.tempt = acts.map(a => [a.label, a.hint]);
         // Привычка сошла на нет, а «Сокращение» осталось.
@@ -287,7 +287,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
           __close(); resolveIncident56(q.id, 'public');
           out.inj = { nat: nat - t0, end: s.incidents56.injury ? s.incidents56.injury.ends - t0 : null, hint: hintEnd && hintEnd[1], want: inMonth273(s.incidents56.injury ? s.incidents56.injury.ends : 0) };
           // Ответа не было: «Помощь организована с задержкой» — тоже не дольше.
-          s.incidents56.injury = null; s.clock.ticks = t0 + 12; s.incidents56.lastEvent = -99;
+          s.incidents56.injury = null; s.clock.ticks = t0 + 12; s.incidents56.lastEvent = -99; if (s.fix27592) delete s.fix27592.ankle; // 275.92.1: «ногу» 275.92 — не чаще раза в два года; второе происшествие — нарочно
           const q2 = createIncident56('ankle');
           if (q2 && s.incidents56.injury) { const n2 = s.incidents56.injury.ends; s.clock.ticks = q2.expires + 1; incidentBegin56(); out.lateInj = { nat: n2, end: s.incidents56.injury ? s.incidents56.injury.ends : null }; }
         } else out.inj = 'n/a';
