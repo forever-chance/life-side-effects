@@ -247,11 +247,15 @@ function stagesMonth327(){
   const V=t.v327,st=V.st;
   if(t.blocked47){if(fin327(t.hours)>0){V.held=t.hours;t.hours=0;}continue;}
   if(V.held!=null&&!V.wait){t.hours=V.held;delete V.held;}
+  if(V.wait&&t.state!=='paused'){ // этап начат не из окна (например, «Продолжить» в расписании)
+   const w=V.wait,was=V.i;V.i=w.i;delete V.wait;t.hours=st[V.i].h;stageLog327(t,V.i,was);continue;
+  }
   if(V.wait){
    if(T>=fin327(V.wait.until)){
-    const Q=taskQ327(t);quiet327=true;let back=0;
+    const Q=taskQ327(t);quiet327=true;lastBack327=null;let back=0;
     try{back=refund327(t);cancelTask(t.id);}finally{quiet327=false;}
-    log(fill327(T327.waitLostTitle,{Q}),fill327(T327.waitLostText,{Q,B:back>0?fill327(T327.refundTail,{M:money(back)}):''}),'Творчество');
+    const dbt=back>0&&lastBack327?.debt>0?fill327(T327.refundDebt,{M:money(lastBack327.debt),N:C327.refundMonths}):'';
+    log(fill327(T327.waitLostTitle,{Q}),fill327(T327.waitLostText,{Q,B:back>0?fill327(T327.refundTail,{M:money(back)})+dbt:''}),'Творчество');
    }
    continue;
   }
@@ -279,6 +283,18 @@ function startStage327(id){
  if(typeof gate276==='function'&&!gate276({label:fill327(T327.waitGo,{S:T327.stage[x.k],H:x.h}),hours:x.h,area:'plans',go}))return false;
  return go();
 }
+// «Продолжить» в расписании у проекта, где группа ждёт новый этап, — то же, что «Начать» в окне (через неделю 276).
+if(typeof pauseTask05==='function'){
+ const pauseBase327=pauseTask05;
+ pauseTask05=function(id,...rest){
+  if(waitTask327(id))return startStage327(id);
+  return pauseBase327.call(this,id,...rest);
+ };
+}
+function taxBackMonth327(){
+ const st=s.cinema327;if(!(fin327(st?.taxBack)>0)||typeof tax266!=='function')return;
+ const b=fin327(tax266().creative),cut=Math.min(b,st.taxBack);if(cut>0){tax266().creative=b-cut;st.taxBack-=cut;}
+}
 function cancelAsk327(id){return typeof cancelAsk27576==='function'?cancelAsk27576(id,()=>cancelTask(id)):cancelTask(id);}
 // Отмена до съёмок: аванс возвращается за вычетом доли сделанного; со съёмок — остаётся у вас.
 function refund327(t){
@@ -287,7 +303,25 @@ function refund327(t){
  if(V.i>=1)return 0;
  return Math.max(0,Math.round(fin327(a.adv327)*(1-fin327(t.progress)/Math.max(1,fin327(t.duration)))));
 }
-let quiet327=false;
+let quiet327=false,lastBack327=null;
+// Вернуть аванс: со счёта — сколько есть, остальное — счёт студии в рассрочку (bill32 + repayment35, как долг дела 312:
+// «Долги», прогноз и списание — прежние). Из базы налога 266 — вся сумма; чего в базе этого года нет — вычет позже (taxBack).
+function refundSplit327(back){const cash=Math.max(0,Math.floor(fin327(s.cash)));const now=Math.min(back,cash);return {now,debt:Math.max(0,back-now)};}
+function payBack327(back,o){
+ const r=refundSplit327(back);
+ s.cash=fin327(s.cash)-r.now;
+ if(r.debt>0){
+  const N=C327.refundMonths,T=s.clock.ticks,amt=Math.round(r.debt);
+  const d={id:id16('bill32'),type:'bill32',billKind32:'cinema327',creditor32:fill327(T327.creditor,{S:o?.v327?.studio||''}),country:o?.country||s.country,
+   balance:amt,principal:amt,rate:0,payment:0,paid:0,missed:0,started:T,due:T,history32:[{tick:T,due:amt,paid:0,added:amt}]};
+  d.repayment35={id:id16('plan327'),status:'active',remaining:amt,monthly:amt/N,next:T+1,expectedEnd:T+N,missed:0,history:[]};
+  d.status32='scheduled';s.debts.push(d);
+ }
+ try{
+  if(typeof tax266==='function'){const b=fin327(tax266().creative),cut=Math.min(b,back);tax266().creative=b-cut;if(back>cut)st327().taxBack=fin327(st327().taxBack)+back-cut;}
+ }catch(e){}
+ return r;
+}
 
 // ---------- своё кино ----------
 function script327(w){
@@ -397,7 +431,7 @@ function launch327(w){
   language:2,skill:0,samples:0,quality:0,created:T,expires:T+C327.invite.until,project269:story,sourceWork191:w.id};
  makeFull327(of,{from:'own',own:w.id});
  const a={id:id16('creativeApp47'),offer:of,status:'offered',tick:T,until:T+C327.invite.until};
- creative47().applications.push(a);
+ creative47().applications.push(a);queue327('inv',a.id);
  o.st='prod';o.app=a.id;o.launched=T;
  log(fill327(T327.launchTitle,{Q:qt327(story.title)}),fill327(T327.launchText,{S:o.studio,M:money(o.opt?.rights),R:T327.role.screenplay}),'Творчество',true);
 }
@@ -596,9 +630,8 @@ cancelTask=function(id,...rest){
   const back=refund327(t),a=app327(t.application47),Q=taskQ327(t);
   const out=B327.cancelTask.call(this,id,...rest);
   if(back>0&&a&&!s.clock.tasks.includes(t))safe327(()=>{
-   s.cash=fin327(s.cash)-back;a.advBack327=back;
-   try{if(typeof tax266==='function')tax266().creative=Math.max(0,fin327(tax266().creative)-back);}catch(e){}
-   if(!quiet327)log(fill327(T327.refundTitle,{Q}),fill327(T327.refundText,{Q,M:money(back)}),'Творчество');
+   const r=payBack327(back,t.offer47||a.offer);a.advBack327=back;lastBack327=r;
+   if(!quiet327)log(fill327(T327.refundTitle,{Q}),fill327(T327.refundText,{Q,M:money(back)})+(r.debt>0?fill327(T327.refundDebt,{M:money(r.debt),N:C327.refundMonths}):''),'Творчество');
    save();
   });
   return out;
@@ -621,7 +654,8 @@ if(typeof cancelRows27576==='function'){
    if(t?.kind!=='creativeWork47'||!t.v327||!Array.isArray(out?.rows))return;
    const a=app327(t.application47);if(!a?.adv327||a.advBack327!=null)return;
    const back=refund327(t);
-   out.rows.push({label:T327.refundRow,value:back>0?fill327(T327.refundBack,{M:money(back)}):T327.refundKeep});
+   const r=refundSplit327(back);
+   out.rows.push({label:T327.refundRow,value:back>0?fill327(T327.refundBack,{M:money(back)})+(r.debt>0?fill327(T327.refundBackDebt,{C:money(r.now),M:money(r.debt),N:C327.refundMonths}):''):T327.refundKeep});
   });
   return out;
  };
@@ -648,12 +682,12 @@ if(B327.cinemaInvitation191)cinemaInvitation191=function(work,...rest){
   x.applications=x.applications.filter(a=>!add.includes(a));
   s.log=s.log.filter(e=>!(e.title==='Приглашение в новый проект'&&!old.has(e)));
  });
- if(x)for(const a of x.applications.slice(n))safe327(()=>{const o=a.offer;if(o?.track==='cinema'&&fin327(o.level184)>=3&&!o.v327&&!/Сериал · эпизод/.test(o.title||''))makeFull327(o,{from:'work'}); /* эпизод сериала — не полный метр */});
+ if(x)for(const a of x.applications.slice(n))safe327(()=>{const o=a.offer;if(o?.track==='cinema'&&fin327(o.level184)>=3&&!o.v327&&!/Сериал · эпизод/.test(o.title||'')&&!busy){makeFull327(o,{from:'work'});queue327('inv',a.id);} /* эпизод сериала — не полный метр */});
  return out;
 };
 autonomousMonth=function(...args){
  const out=B327.autonomousMonth.apply(this,args);
- if(s&&!s.dead&&s.age>=16&&typeof creative47==='function')safe327(()=>{stagesMonth327();ownMonth327();inviteMonth327();});
+ if(s&&!s.dead&&s.age>=16&&typeof creative47==='function')safe327(()=>{stagesMonth327();ownMonth327();inviteMonth327();taxBackMonth327();});
  return out;
 };
 // Окно предложения: раздел «Полный метр», пробы и «Попросить режиссуру».
@@ -739,14 +773,14 @@ workDetail60=function(id,...rest){
 // ---------- окна через шлюз (правило 275.71) и «Ожидают ответа» ----------
 // Предложение с ответом приходит окном (cinema327-win.js открывает openWin327, шлюз 277b решает, когда) и висит пунктом.
 function queue327(k,id){
- if(!Array.isArray(s?.pending)||s.pending.some(q=>q?.type==='cinema327'&&q.k===k&&q.id===id))return;
- s.pending.push({type:'cinema327',k,id});
+ if(!Array.isArray(s?.pending)||s.pending.some(q=>q?.type==='cinema327'&&q.k===k&&q.ref327===id))return;
+ s.pending.push({type:'cinema327',k,ref327:id}); /* не id: pendingValid05 читает q.id как человека */
 }
 function live327(q){
  if(!q||s.dead)return false;const T=s.clock.ticks;
- if(q.k==='inv'){const a=app327(q.id);return a?.status==='offered'&&T<fin327(a.until);}
- if(q.k==='stage')return !!waitTask327(q.id);
- const w=work327(q.id);if(!w)return false;
+ if(q.k==='inv'){const a=app327(q.ref327);return a?.status==='offered'&&T<fin327(a.until);}
+ if(q.k==='stage')return !!waitTask327(q.ref327);
+ const w=work327(q.ref327);if(!w)return false;
  if(q.k==='show')return w.fest327?.st==='offer'&&T<fin327(w.fest327.until);
  const o=w.own327;return !!o&&o.st===(q.k==='opt'?'optOffer':'rewOffer')&&T<fin327(o.until);
 }
@@ -766,13 +800,21 @@ function openWin327(q){
   return showBase.call(this,title,text,opts,...rest);
  };
  try{
-  if(q.k==='inv')return offerMenu47(q.id,true);
-  if(q.k==='stage')return waitMenu327(q.id);
-  if(q.k==='show')return showMenu327(q.id);
-  return q.k==='opt'?optMenu327(q.id):rewMenu327(q.id);
+  if(q.k==='inv')return offerMenu47(q.ref327,true);
+  if(q.k==='stage')return waitMenu327(q.ref327);
+  if(q.k==='show')return showMenu327(q.ref327);
+  return q.k==='opt'?optMenu327(q.ref327):rewMenu327(q.ref327);
  }finally{show=showBase;}
 }
 if(typeof pendingLabels24!=='undefined')pendingLabels24.cinema327='Кино';
+// Очередь (cleanPending05, шлюз 277b) держит окно, пока вопрос живой; старое окно с q.id (до «после проверки») — по нему же.
+if(typeof pendingValid05==='function'){
+ const validBase327=pendingValid05;
+ pendingValid05=function(q,...rest){
+  if(q?.type==='cinema327'){if(q.ref327==null&&q.id!=null){q.ref327=q.id;delete q.id;}return live327(q);}
+  return validBase327.call(this,q,...rest);
+ };
+}
 // ---------- «Ожидают ответа»: опцион, правки, съёмки ждут, фестивальный показ ----------
 function items327(){
  const out=[];if(!s||s.dead||!s.creative47)return out;

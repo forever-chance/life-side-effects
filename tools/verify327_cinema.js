@@ -310,7 +310,7 @@ async function helpers(pg) {
     check('П3. «Начать» — часы съёмок и запись; без ответа — «Съёмки без вас» и аванс студии', !p3.error && p3.go && p3.lost, p3);
     // П5–П7. Окно через шлюз, запись договора, названия уровней, заказчик — киностудия.
     const p5 = await ev(pg, () => {
-      T.adult('filmdirector'); s.pending = []; const a = T.invite(); const q = s.pending.find(q => q.type === 'cinema327' && q.k === 'inv' && q.id === a.id);
+      T.adult('filmdirector'); s.pending = []; const a = T.invite(); const q = s.pending.find(q => q.type === 'cinema327' && q.k === 'inv' && q.ref327 === a.id);
       const dup = decisionItems24().some(i => i.ref?.kind === 'pending' && i.q?.type === 'cinema327');
       s.pending = [q]; openWin327(q); const m = T.modal(); T.close();
       offerMenu47(a.id, true); const card = T.modal(); T.close();
@@ -318,7 +318,7 @@ async function helpers(pg) {
       return { q: !!q, cls: pendingClass277.cinema327, dup, win: /полный метр/i.test(m.title) && m.buttons.includes('Ответить позже'), rec: e?.text, client: /Киностудия «/.test(card.html), lv4: lvName327(4), title: a.offer.title };
     });
     check('П5. приглашение — окно в очереди (ответ, шлюз), в списке одной строкой, «Ответить позже»', !p5.error && p5.q && p5.cls === 'answer' && !p5.dup && p5.win, p5);
-    check('П6. «Творческий договор принят» — аванс выплачен, часы по этапам', !p5.error && /Аванс .* выплачен/.test(p5.rec || '') && /Подготовка — \d+ мес\., \d+ ч\/нед\./.test(p5.rec || '') && !/после завершения/.test(p5.rec || ''), p5);
+    check('П6. «Творческий договор принят» — аванс выплачен, часы по этапам', !p5.error && /Аванс .* выплачен/.test(p5.rec || '') && /Подготовка — \d+ мес\., \d+ ч\/нед\./.test(p5.rec || '') && !/после завершения|\.\./.test(p5.rec || ''), p5);
     check('П7, П10. уровни — «… полный метр» (не «Сериал или студийный фильм»), заказчик — киностудия', !p5.error && p5.lv4 === 'Студийный полный метр' && /полный метр$/.test(p5.title) && p5.client, p5);
     const p7 = await ev(pg, () => {
       T.adult(); const w = { id: id16('w191'), title: 'Работа', track: 'cinema', quality: 90, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 2 };
@@ -350,6 +350,40 @@ async function helpers(pg) {
       const c = cand327(); return { c0, c1: c.chance, work: c.work?.id === w.id };
     });
     check('П10. отбор на кинофестиваль — шанс приглашения выше, «Продюсер видел» этот фильм', !p10.error && p10.c1 > p10.c0 && p10.work, p10);
+
+    // ===== Повторная проверка =====
+    // П11. «Продолжить» в расписании у этапа, который ждёт неделю, — как «Начать»; начатый не из окна — не «Съёмки без вас».
+    const p11 = await ev(pg, () => {
+      T.adult('filmdirector'); s.workHours = 40; const a = T.invite(); forceRun276(() => acceptCreative47(a.id)); const t = s.clock.tasks.find(t => t.id === a.task);
+      t.state = 'running'; const fill = task16('rest', 'Заполнить неделю', 6, {}, 30); t.progress = t.v327.st[0].m; stagesMonth327();
+      const out = { wait: !!t.v327.wait }; const r0 = T.logs(/^Съёмки начались/).length;
+      forceRun276(() => pauseTask05(t.id)); out.go = t.state !== 'paused' && !t.v327.wait && t.hours === t.v327.st[1].h && T.logs(/^Съёмки начались/).length === r0 + 1;
+      // старый путь: задача снова идёт, а отметка ожидания осталась — месяц считает этап начатым
+      t.v327.i = 0; t.v327.wait = { i: 1, until: s.clock.ticks + 2, st0: 'running' }; t.state = 'running';
+      s.clock.ticks += 3; stagesMonth327(); out.kept = s.clock.tasks.includes(t) && !t.v327.wait && t.v327.i === 1 && !T.logs(/^Съёмки без вас · «/).some(e => e.text.includes(taskQ327(t)));
+      s.clock.tasks = s.clock.tasks.filter(x => x !== fill); return out;
+    });
+    check('П11. «Продолжить» в расписании — через «Начать» (часы съёмок, запись); начатый этап не теряется через 2 мес.', !p11.error && p11.wait && p11.go && p11.kept, p11);
+    // П12. Окно 327 в очереди не выбрасывается (cleanPending05, pendingValid05): поле ref327, не id.
+    const p12 = await ev(pg, () => {
+      T.adult('filmdirector'); s.pending = []; const a = T.invite(); const q = s.pending.find(q => q.type === 'cinema327');
+      s.pending = [{ type: 'npcMove', id: 'нет-такого' }, q]; cleanPending05();
+      const kept = s.pending.includes(q) && s.pending.length === 1, valid = pendingValid05(q);
+      const old = { type: 'cinema327', k: 'inv', id: a.id }; const oldOk = pendingValid05(old) && old.ref327 === a.id && old.id === undefined;
+      a.status = 'declined'; const gone = !pendingValid05(q); s.pending = [];
+      return { field: q && q.id === undefined && q.ref327 === a.id, kept, valid, oldOk, gone };
+    });
+    check('П12. окно 327: поле ref327, cleanPending05 его держит, старое окно с id — подхватывается, ответили — уходит', !p12.error && p12.field && p12.kept && p12.valid && p12.oldOk && p12.gone, p12);
+    // П13. Аванс вернуть нечем — остальное счётом студии в рассрочку; счёт не в минусе; налог — вычет и позже.
+    const p13 = await ev(pg, () => {
+      T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
+      t.progress = 1; s.cash = 100; tax266().creative = 0; const back = refund327(t); const row = cancelRows27576(t).rows.find(r => r.label === 'Аванс')?.value;
+      const n0 = s.debts.length; cancelTask(t.id); const d = s.debts.slice(n0).find(d => d.billKind32 === 'cinema327');
+      const out = { back, row, cash: s.cash, debt: d?.balance, monthly: d?.repayment35?.monthly, cred: d?.creditor32, taxBack: s.cinema327.taxBack };
+      tax266().creative = back * 3; T.month(); out.tax = tax266().creative; out.taxBack2 = s.cinema327.taxBack; return out;
+    });
+    check('П13. аванс больше, чем на счёте: со счёта — сколько есть, остальное — счёт студии на 12 мес., в «Что изменится» — честно', !p13.error && p13.cash === 0 && Math.abs(p13.debt - (p13.back - 100)) <= 1 && Math.abs(p13.monthly - p13.debt / 12) < 1 && /рассрочку/.test(p13.row || '') && /Киностудия/.test(p13.cred || ''), p13);
+    check('П13. налог: чего в базе года нет — вычет из следующей базы', !p13.error && Math.abs(p13.taxBack - p13.back) <= 1 && p13.taxBack2 === 0 && Math.abs(p13.tax - (p13.back * 3 - p13.back)) <= 1, p13);
     check('ошибок страницы нет', errors.length === 0 && !(await pg.evaluate(() => (window.__errors327 || []).length)), errors.slice(0, 3));
     await ctx.close();
   }
