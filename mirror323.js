@@ -283,7 +283,7 @@ if (B323.householdMenu54) householdMenu54 = function (...args) {
 
 // ======================= 3. Позвать в гости =======================
 function far323(p) { try { return typeof far27543 === 'function' ? far27543(p) : p.country !== s.country || !!p.city18 && p.city18 !== residenceCity(); } catch (e) { return false; } }
-function kin323(p) { try { return p?.role === 'Партнер' || (typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role)); } catch (e) { return false; } }
+function kin323(p) { try { if (typeof kinTree27590 === 'function') return p?.role === 'Партнер' || kinTree27590(p); /* 275.90: родня — по древу */ return p?.role === 'Партнер' || (typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role)); } catch (e) { return false; } }
 function guestTask323(id) { return (s?.clock?.tasks || []).find(t => t.kind === 'guest323' && (!id || t.guest323 === id) && !['completed', 'cancelled'].includes(t.state)) || null; }
 function hosp323() { return Math.round(fin323(c().cost) * C323.guest.hosp); }
 // Дорога туда и обратно — как билет переезда moveQuote68 (relocation68.js), только из страны человека к вам.
@@ -313,6 +313,9 @@ function guestWhy323(p) {
 function heroHomeWhy323() {
  try { const a = typeof heroAway278 === 'function' ? heroAway278() : ''; if (a) return a; } catch (e) {}
  if (!houseOk323()) return T323.guest.house;
+ // 275.90: подано уведомление о выезде (275.76), и выезд — до конца визита: принять гостя будет негде.
+ const L = s.lease27576;
+ if (L && Number.isFinite(L.at) && L.at <= t323() + C323.guest.months + 1) return fill323(T323.guest.leaving, { D: when323(L.at) });
  return '';
 }
 // Дорогу без вашей оплаты гость платит сам — из своих денег (в его валюте).
@@ -398,7 +401,10 @@ function guestFinish323(t) {
   guestRefund323(t, false);
   archiveTask05(t, 'cancelled');
   const who = p || (s.people || []).find(x => x.id === t.guest323);
-  if (who) rec323(fill323(T.offTitle, { N: who }), fill323(!p ? T.offDead : away && !busy ? T.offHome : T.off, { N: who, R: T.offBusy }), 'Общение'); /* 275.90: умер — свой текст */
+  // 275.90: умер — свой текст; «не дома» — названной причиной (в отъезде или жилья нет), а не «или».
+  let homeWhy = T.offHome;
+  try { homeWhy = typeof heroAway278 === 'function' && heroAway278() ? T.offAway : T.offNoHome; } catch (e) {}
+  if (who) rec323(fill323(T.offTitle, { N: who }), fill323(!p ? T.offDead : away && !busy ? homeWhy : T.off, { N: who, R: T.offBusy }), 'Общение');
   return;
  }
  rel323(p, { affection: C323.guest.aff, trust: C323.guest.tr });
@@ -407,7 +413,9 @@ function guestFinish323(t) {
  if (typeof remember === 'function') remember(p, (p.gender === 'f' ? 'приезжала' : 'приезжал') + ' к вам в гости · ' + residenceCity());
  s.mood = clamp(fin323(s.mood) + C323.guest.mood);
  archiveTask05(t, 'completed');
- rec323(fill323(T.doneTitle, { N: p }), fill323(pick323(T.done[guestKind323(p)], 'done|' + p.id + '|' + t323()), { N: p }), 'Общение');
+ // 275.90: вы болеете — гость всё равно приехал, но неделя другая.
+ const doneList = s.illness && T.doneIll ? T.doneIll : T.done[guestKind323(p)];
+ rec323(fill323(T.doneTitle, { N: p }), fill323(pick323(doneList, 'done|' + p.id + '|' + t323()), { N: p }), 'Общение');
 }
 // Человек, которого вы ждёте в гости, свой отпуск на эти месяцы не ставит (журнал 278 уступает назначенному).
 if (B323.committed278) committed278 = function (p, a, b, ...r) {

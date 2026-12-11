@@ -112,7 +112,7 @@ const PREP = () => {
       check(BASE || /life-offline-317\.(6[4-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.64 или новее)');
       check(BASE || /director277-data\.js\?v=317\.(6[4-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.64 или новее');
       const dd = D('director277-data.js');
-      check(BASE || ["['routine',{fn:'auto325',re:/^Свободный вечер · /}]", "['ordinary',{fn:'auto325',re:/^(Новое увлечение|Новое знакомство) · /}]", "['sketch',{fn:'auto325',re:/^Согласились · /}]", "['must',{fn:'auto325',re:/^Прибавка · /}]"].every(x => dd.includes(x)), '0. director277-data.js: классы записей 325 — только у своих записей (источник auto325)');
+      check(BASE || ["['routine',{fn:'auto325',re:/^Свободный вечер · /}]", "['ordinary',{fn:'auto325',re:/^(Новое увлечение|Новое знакомство|Знакомство на занятиях) · /}]" /* 275.90 */, "['sketch',{fn:'auto325',re:/^Согласились · /}]", "['must',{fn:'auto325',re:/^Прибавка · /}]"].every(x => dd.includes(x)), '0. director277-data.js: классы записей 325 — только у своих записей (источник auto325)');
       check(BASE || !/Появился новый знакомый/.test(dd), '0. мёртвой фразы итогов года для «Новое знакомство» нет (её ловит прежняя)');
       const dt = D('autonomy325-data.js');
       check(BASE || !/вы \[|Вы \[/.test(dt) && !/\[сам\|сама\]/.test(dt), '0. при «вы» глагол во множественном («вы взялись», «вы сами») — без разметки рода героя');
@@ -256,7 +256,7 @@ const PREP = () => {
         check(r.q && r.sameMonth === 'offered' && r.nextMonth === 'active' && r.invTask && r.invLog.some(t => /^Согласились · /.test(t)), '3. приглашение: в первый месяц ждёт, через месяц — «Согласились · Имя», дело встречи', r);
         check(r.hidden === 'offered', '3. спрятанное шлюзом — не трогается', r.hidden);
         check(r.coffeeFee > 0 && r.coffeeSome === 'offered' && r.coffeeMuch === 'active', '3. кофе (с расходами) — только на «заметно»', [r.coffeeFee, r.coffeeSome, r.coffeeMuch]);
-        check(r.met.length === 1 && r.met[0].role === 'Знакомство' && r.met[0].met && r.met[0].country && r.met[0].mem > 0 && r.metLog.some(t => /^Новое знакомство · /.test(t)), '4. знакомство на занятиях — человек, память, запись', [r.met, r.metLog]);
+        check(r.met.length === 1 && r.met[0].role === 'Знакомство' && r.met[0].met && r.met[0].country && r.met[0].mem > 0 && r.metLog.some(t => /^(Новое знакомство|Знакомство на занятиях) · /.test(t)), '4. знакомство на занятиях — человек, память, запись', [r.met, r.metLog]);
         check(r.meetRand === 0 && r.finRand === 0 && r.monthRand === 0, '4. вечер, знакомство и месяц не тратят Math.random игры', [r.monthRand, r.finRand, r.meetRand]);
         check(r.metAgain === 0 && r.metMany === 0, '4. знакомство — не чаще раза в год и не при шести друзьях', [r.metAgain, r.metMany]);
         check(r.offer && r.raiseSome === 'offered', '5. на «немного» прибавка ждёт вашего ответа', r.raiseSome);
@@ -347,7 +347,7 @@ const PREP = () => {
         c.offers = [];
         // 10.5 прежние «Новое знакомство · Имя» (social17, clubs19) — своего класса; 325 — только с источником auto325
         out.clsOld = recordClass277('Новое знакомство · Нина', 'Общение', true, [], null);
-        out.clsOwn = recordClass277('Новое знакомство · Нина', 'Общение', false, ['auto325'], null);
+        out.clsOwn = recordClass277('Знакомство на занятиях · Нина', 'Общение', false, ['auto325'], null); // 275.90: свой заголовок
         out.clsRaise = recordClass277('Прибавка · Бариста', 'Карьера', false, ['auto325'], null);
         // 10.7 травма и обострение старой травмы — «не дома»
         s.job = null; s.auto325.lvl = 'some'; s.clock.tasks = []; s.clock.fatigue = 10; s.illness = null;
@@ -407,7 +407,7 @@ const PREP = () => {
           const n0 = s.log.length; __month();
           const add = s.log.slice(0, s.log.length - n0).map(e => e.title);
           newH += add.filter(t => /^Новое увлечение/.test(t)).length;
-          met += add.filter(t => /^Новое знакомство/.test(t)).length;
+          met += add.filter(t => /^(Новое знакомство|Знакомство на занятиях)/.test(t)).length;
         }
         const y = s.auto325?.y;
         return { hobbies: Object.fromEntries(Object.entries(s.hobbies || {}).map(([k, v]) => [k, v.sessions])), newH, met, people: s.people.filter(p => p.met325).length, acc: (s.social49?.invitations || []).filter(q => q.auto325 != null).length, err: window.__err325 || null, dead: s.dead };

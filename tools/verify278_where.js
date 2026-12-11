@@ -331,7 +331,7 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
         check(!r.jailHost && !r.jailCat, '1. под стражей: не зовёт на прогулку (social49) и не попадает в каталог с другом', { h: r.jailHost, c: r.jailCat });
         const w = r.w;
         check(w.home === 'home' && w.jail?.at === 'jail' && w.jail.until > 0 && /под стражей/.test(w.jail.text) && w.hosp?.at === 'hospital' && /больнице, выпишут/.test(w.hosp.text)
-          && w.camp?.at === 'camp' && /в лагере, вернётся/.test(w.camp.text) && w.g289?.at === 'away289' && /у бабушки/.test(w.g289.text) && w.far?.at === 'far' && /в другой стране/.test(w.far.text) && w.dead === 'dead',
+          && w.camp?.at === 'camp' && /в лагере, вернётся/.test(w.camp.text) && w.g289?.at === 'away289' && /у бабушки/.test(w.g289.text) && w.far?.at === 'far' && /живёт во Франции|в другой стране/.test(w.far.text) /* 275.90: страна с предлогом */ && w.dead === 'dead',
           '1. where278: дома / под стражей / в больнице / в лагере / у бабушки / далеко / умер — с причиной и сроком', w);
         check(w.withHero?.at === 'trip' && w.withHero.withHero === 'trip-x' && /с вами в поездке/.test(w.withHero.text) && w.beforeHero === 'home', '1. поездка с вами — в месяц отъезда, до него — дома', { a: w.withHero, b: w.beforeHero });
         check(r.read && r.rand1 === 0, '1. where278 только читает: s не меняется, Math.random не тратится', { d: r.readD, n: r.rand1 });

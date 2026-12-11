@@ -159,7 +159,9 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         const x = __elder({ cc: 'nl', tie: 'warm', pAge: 84, health: 60 }), M = living(x.M);
         __month311(); const q0 = __q311[0]; if (q0) __open({ ...q0 }); __close();
         out.again = [];
-        for (let i = 0; i < 14; i++) out.again.push(...__month311());
+        // 275.90: за 14 месяцев мама 84 лет не должна умереть (иначе окно «конец», а не повтор просьбы) — смертность людей на время повтора выключена.
+        const MA = mortalityAnnual54; mortalityAnnual54 = () => 0;
+        try { for (let i = 0; i < 14; i++) out.again.push(...__month311()); } finally { mortalityAnnual54 = MA; }
         M.bio27.health = 10; M.age = 95; updateAging58(M); M.aging58.lastRequest = -99;
         out.worse = __month311(); out.need = M.aging58.need;
         return out;

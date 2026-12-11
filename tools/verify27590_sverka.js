@@ -431,6 +431,56 @@ async function page(browser, { country = 'es', seed = 27590, gender = 'f' } = {}
       check(!errors.length, '4. ребёнок: без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 5. Длинные жизни (пятый отчёт) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 275907 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(40);
+        // 5.1: партнёр подруги — не родня; мама — родня; о малознакомом партнёре подруги возвращение не пишется.
+        const Fr = __person('Друг', 70, 40, 'f'), Pf = __person('Партнер близкого', 20, 41, 'm'), Mo = __person('Мать', 70, 68, 'f');
+        try { (Fr.agency55 ??= {}).partner = Pf.id; } catch (e) {}
+        out.kin = { pf: typeof kinTree27590 === 'function' ? kinTree27590(Pf) : null, mo: typeof kinTree27590 === 'function' ? kinTree27590(Mo) : null, close: close2781(Pf) };
+        // 5.2: продолженная жизнь с чужой «фамилией при рождении» — при открытии запись снимается.
+        const keep = { c: s.continuedFrom274, b6: s.birthSurname256, b1: s.birthSurname271 };
+        s.continuedFrom274 = { id: 'life274-x' }; s.birthSurname256 = 'Шмидт'; s.birthSurname271 = { surname: 'Грей', parts: ['Грей'] };
+        if (typeof birthFix27590 === 'function') birthFix27590();
+        out.birth = s.birthSurname271 ? s.birthSurname271.surname : null;
+        Object.assign(s, { continuedFrom274: keep.c, birthSurname256: keep.b6, birthSurname271: keep.b1 });
+        // 5.4/5.5: классы и лимит.
+        out.cls = recordClass277('Созвон · Нина', 'Общение', false, ['auto27590soc'], null);
+        out.free = [free277('Гости · Нина', 'Общение'), free277('Гости не приехали · Нина', 'Общение')];
+        // 5.6: уведомление о выезде — гостя не позвать.
+        s.lease27576 = { at: s.clock.ticks + 1 };
+        out.lease = heroHomeWhy323();
+        delete s.lease27576;
+        // 5.9: пропущенная мечта — без удвоения.
+        s.thoughts2771 ??= {}; s.thoughts2771.own ??= {}; s.thoughts2771.own['dream324:any'] = s.clock.ticks;
+        ignored27536({ src: 'dream324', key: 'dream324:any', t: s.clock.ticks });
+        out.dream = s.thoughts2771.ign27536?.['dream324:any'] ?? 0;
+        // 5.2 (324): звонок ребёнка — это связь.
+        const K = __person('Ребенок', 70, 40, 'm');
+        const c0 = typeof contactTick27527 === 'function' ? contactTick27527(K) : null;
+        s.clock.ticks += 30; touch324(K);
+        out.touch = [c0, typeof contactTick27527 === 'function' ? contactTick27527(K) : null, s.clock.ticks];
+        s.clock.ticks -= 30;
+        out.txt = { more: mirror324T.old.moreNo.join(' '), meet: auto325T.meetText, far: Array.isArray(mirror324T.old.textFar.weak) && mirror324T.old.textFar.weak.length > 1 && Array.isArray(mirror324T.old.text.weak) && mirror324T.old.text.weak.length > 1, sleep: typeof T27590 !== 'undefined' ? (T27590.sleep || []).length : 0 };
+        return out;
+      });
+      if (r.error) check(false, '5. сценарий', r.error);
+      else {
+        check(!BASE && r.kin.pf === false && r.kin.mo === true && r.kin.close === false, '5.1 родня — по древу: партнёр подруги не родня (и о его возвращении не пишут), мама — родня', r.kin);
+        check(!BASE && r.birth === null, '5.2 продолжение: чужая «фамилия при рождении» снимается при открытии', r.birth);
+        check(!BASE && r.cls === 'routine', '5.4 итог встречи, на которую 325 согласилось само, — рутина', r.cls);
+        check(!BASE && r.free.every(Boolean), '5.5 «Гости · Имя» и «Гости не приехали» — мимо лимита 12 в год', r.free);
+        check(/съезжаете/.test(r.lease || ''), '5.6 уведомление о выезде — гостя не позвать', r.lease);
+        check(!BASE && !r.dream, '5.9 пропущенная мечта близкого не удваивает срок', r.dream);
+        check(r.touch[1] === r.touch[2], '5.2 (324) звонок и ответ ребёнка в «Заботе» — связь (contactTick27527)', r.touch);
+        check(!/отвёла/.test(r.txt.more) && /\{отвёл\|отвела\}/.test(r.txt.more) && !/^\{H\} сводит/.test(r.txt.meet) && r.txt.far && (BASE || r.txt.sleep >= 4), '5.7/5.8 тексты: «отвела», «Занятия сводят людей», «Забота» — несколько вариантов и свой у далёкого ребёнка, ночёвка — несколько итогов', r.txt);
+      }
+      check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log('\n' + pass + ' ok, ' + fail + ' fail');
   process.exit(fail ? 1 : 0);

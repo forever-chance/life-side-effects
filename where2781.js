@@ -58,7 +58,8 @@ function rec2781(title, text, tag) {
  log(title, text, tag);
  return s.log?.[0] !== head && s.log?.[0]?.title === title;
 }
-function kin2781(p) { try { return typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role); } catch (e) { return false; } }
+// 275.90: родня — только по древу (kinTree27590): партнёры друзей и знакомых («Партнёр близкого») — по близости.
+function kin2781(p) { try { if (typeof kinTree27590 === 'function') return kinTree27590(p); return typeof relative2757 === 'function' ? !!relative2757(p) : ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p?.role); } catch (e) { return false; } }
 
 // ======================= 1. Возвращения =======================
 function close2781(p) {
@@ -109,7 +110,7 @@ w278Return = function (e) {
  if (e.k !== 'hosp') {
   const giftOk = !away && (kin2781(p) || p.role === 'Партнер' || fin2781(p.bond) >= C2781.giftBond) && h2781('g|' + key) < C2781.gift;
   if (giftOk) text += ' ' + fill2781(pick2781(e.k === 'biz' ? T2781.gift.biz : T2781.gift.trip, 'gi|' + key), { N: p });
-  else if (e.k !== 'biz' && h2781('t|' + key) < .5) text += ' ' + fill2781(pick2781(T2781.tale, 'ta|' + key), { N: p });
+  else if (!away && e.k !== 'biz' && h2781('t|' + key) < .5) text += ' ' + fill2781(pick2781(T2781.tale, 'ta|' + key), { N: p }); // 275.90: вы далеко — и рассказ не при вас
  }
  const title = fill2781(e.k === 'hosp' ? T2781.title.hosp : T2781.title.trip, { N: p });
  const ok = rec2781(title, text, 'Общение');

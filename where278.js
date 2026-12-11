@@ -208,7 +208,7 @@ function circle278() {
   // Дешёвое — первым: роль и близость, потом родство, архив 275.27, и последним — живёт ли с вами.
   if (!(['Друг', 'Партнер'].includes(p.role) || (p.bond || 0) >= C278.bond)) {
    let kin = false;
-   try { kin = typeof relative2757 === 'function' && !!relative2757(p); } catch (e) {}
+   try { kin = typeof kinTree27590 === 'function' ? kinTree27590(p) : typeof relative2757 === 'function' && !!relative2757(p); } catch (e) {} // 275.90: родня — по древу
    if (!kin) continue;
   }
   out.push(p);

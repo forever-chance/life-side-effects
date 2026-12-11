@@ -52,6 +52,8 @@ function sketchOk324() { try { return typeof sketchOpen277 !== 'function' || ske
 function jailed324(p) { try { return !!p && typeof custodyActive145 === 'function' && !!custodyActive145(p); } catch (e) { return false; } }
 // 324 по проверке: человек в отъезде, больнице, под стражей (where278) — его не зовём и о нём не пишем.
 function away324(p, t = t324()) { try { return typeof busy278 === 'function' && !!busy278(p, t); } catch (e) { return false; } }
+// 275.90: связь с ребёнком (зарисовка, ответ в окне «Забота») — та же отметка, что у встречи и звонка (contactTick27527).
+function touch324(p) { try { if (p && typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {} }
 function contact324(p) { try { return typeof contactTick27527 === 'function' ? contactTick27527(p) : t324(); } catch (e) { return t324(); } }
 // Запись «Истории»: true — попала (метки ставим только тогда).
 function rec324(title, text, tag) {
@@ -237,7 +239,7 @@ function callMonth324(st, t) {
   if (t - (st.old.call[p.id] ?? -999) < K.gap || h324('call|' + p.id + '|' + t) >= K.chance * freq324()) continue;
   // 324 по проверке: «заехал без повода» — только ребёнок в вашем городе; далёкий — звонок и фотографии.
   const list = local324(p) ? T324.old.call : T324.old.callFar;
-  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(list, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) st.old.call[p.id] = t;
+  if (rec324(fill324(T324.old.callTitle, { N: p }), fill324(pick324(list, 'callT|' + p.id + '|' + t), { N: p }), 'Семья')) { st.old.call[p.id] = t; touch324(p); } // 275.90: звонок — это связь (мысль «давно не звонил» её видит)
   return;
  }
 }
@@ -413,17 +415,17 @@ function winOld324(q) {
    try { if (typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {}
    rec324(fill324(T.yesTitle, o), fill324(pick324(!local324(p) && T.yesTextFar ? T.yesTextFar : T.yesText, 'oy|' + q.t), o), 'Семья');
   }),
-  opt324(fill324(T.no), T.noHint, () => { rel324(p, { strain: 2 }); mood324(K.proud); rec324(fill324(T.noTitle, o), fill324(pick324(T.noText, 'on|' + q.t), o), 'Семья'); }),
+  opt324(fill324(T.no), T.noHint, () => { rel324(p, { strain: 2 }); mood324(K.proud); touch324(p); rec324(fill324(T.noTitle, o), fill324(pick324(!local324(p) && T.noTextFar ? T.noTextFar : T.noText, 'on|' + q.t), o), 'Семья'); }),
   opt324(T.more, fill324(T.moreHint, { N: p, X: pct324(more) }), () => {
    const ok = h324('more|' + p.id + '|' + q.t) < more;
    if (ok) { rel324(p, { affection: 2 }); try { if (typeof touchContact27527 === 'function') touchContact27527(p, true); } catch (e) {} }
-   else mood324(-1);
+   else { mood324(-1); touch324(p); } // 275.90: разговор был — связь
    rec324(fill324(T.moreTitle, o), fill324(pick324(ok ? T.moreYes : T.moreNo, 'om|' + q.t), o), 'Семья');
   })];
  shown324(q);
  // 275.90: ребёнок в другом городе — без «приехал без предупреждения» и «заезжает по субботам».
  const far = !local324(p), tk = far && T.textFar?.[q.kind] ? T.textFar[q.kind] : T.text[q.kind] || T.text.weak;
- return { title: fill324(T.title, o), text: fill324(tk, o), opts };
+ return { title: fill324(T.title, o), text: fill324(Array.isArray(tk) ? pick324(tk, 'ot|' + p.id + '|' + q.t) : tk, o), opts }; // 275.90: у «слабости» несколько вариантов
 }
 const win324 = { kid324: winKid324, old324: winOld324 };
 // Карточка 273: текст — подписью сверху, все варианты — главными кнопками.

@@ -207,3 +207,94 @@ if(B27590.raiseOffer325)raiseOffer325=function(...a){
  try{if(o&&typeof contractEnds27530==='function'&&contractEnds27530())return null;}catch(e){}
  return o;
 };
+
+// ======================= Пятый отчёт (длинные жизни до 80) =======================
+// 5.1. Родня в 278, 278.1 и 323 — только по древу. relative2757 считает роднёй любого «Партнёра близкого» (партнёров
+// друзей и знакомых) и всякого женатого: «Вернулся · Имя» с подарком писалось о малознакомых людях (25% зарисовок),
+// журнал 278 брал их в круг, гость 323 получал «родственные» тексты и прибавку к шансу. Здесь: роли кровной родни и
+// своей семьи — как раньше; «Партнёр близкого» и прочие — только если древо называет его роднёй (партнёр сестры — да,
+// партнёр подруги — нет); остальные — по своему порогу близости.
+// Кровная родня и своя семья — kinRoles27 (family27.js); ещё тётя, дядя (хранимое «Тетя» — без ё) и ваш партнёр.
+const kinRoles90=new Set(['Тётя','Дядя','Партнер','Приёмный опекун']);
+function kinTree27590(p){
+ if(!p||p.id==='player'||p.alive===false)return false;
+ try{if(typeof NOTKIN2757!=='undefined'&&NOTKIN2757.has(p.role))return false;}catch(e){}
+ if(kinRoles90.has(String(p.role).replace(/^Тет/,'Тёт'))||typeof kinRoles27!=='undefined'&&Array.isArray(kinRoles27)&&kinRoles27.includes(p.role))return true;
+ let rel=null;
+ try{rel=typeof kinRelation2757==='function'?kinRelation2757(p):null;}catch(e){rel=null;}
+ return !!rel&&rel.kind!=='self'&&!(rel.kind==='partner'&&rel.status==='former');
+}
+
+// 5.2. 274: «фамилия при рождении» нового героя — от заготовки start(), а не его (развод: «Вернуть фамилию при рождении ·
+// Грей»; финал 309 — чужая фамилия). Продолжение берёт её у выбранного человека (p.birthSurname271), иначе снимает —
+// birthSurname271() найдёт её сама (birthSurname256, родители). Старые продолжения — при открытии (шаг open27569):
+// продолженная жизнь, у которой записанная фамилия при рождении не совпадает с birthSurname256 (её продолжение
+// переносило верно), — запись снимается.
+if(B27590.transformLife274)(function(){
+ const tl=transformLife274;
+ transformLife274=function(F,O,R,...rest){
+  const out=tl.call(this,F,O,R,...rest);
+  try{
+   if(F&&F!==O){
+    const b=R&&R.birthSurname271;
+    if(b&&typeof b==='object'&&b.surname)F.birthSurname271=JSON.parse(JSON.stringify(b));else delete F.birthSurname271;
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
+})();
+function birthFix27590(){
+ if(typeof s==='undefined'||!s||!s.continuedFrom274||!s.birthSurname271||!s.birthSurname256)return;
+ if(s.birthSurname271.surname!==s.birthSurname256)delete s.birthSurname271;
+}
+try{
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
+  const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');
+  open27569.splice(i<0?open27569.length:i,0,['fixes27590.js',()=>birthFix27590()]);
+ }
+}catch(e){console.error(e);}
+try{if(typeof s!=='undefined'&&s&&s.clock)birthFix27590();}catch(e){console.error(e);}
+
+// 5.4. 325: приглашение, принятое самим героем (q.auto325), — итог встречи («Созвон · Имя — Удалось провести время
+// вместе») рутиной: запись «Согласились · Имя» уже есть; иначе итог «ответом» шёл мимо «раз в полгода» (14 раз за жизнь).
+// 5.8. Итог ночёвки у друга (childhood67) — не один и тот же текст.
+const B90b={finishTask:typeof finishTask==='function'?finishTask:null};
+try{if(typeof recordRules277!=='undefined'&&Array.isArray(recordRules277))recordRules277.unshift(['routine',{fn:'auto27590soc'}]);}catch(e){}
+if(B90b.finishTask)finishTask=function(t,...rest){
+ let q=null,sleep=null;
+ try{
+  if(t&&t.kind==='socialVisit49'&&t.socialInvite49)q=(s.social49?.invitations||[]).find(x=>x&&x.id===t.socialInvite49&&x.auto325!=null)||null;
+  if(t&&t.kind==='childEvent67'&&t.event67)sleep=(s.childhood67?.offers||[]).find(x=>x&&x.id===t.event67&&x.kind==='sleepover')||null;
+ }catch(e){q=null;sleep=null;}
+ if(!q&&!sleep)return B90b.finishTask.call(this,t,...rest);
+ const L=log,head=s.log?.[0],on=typeof ctx277!=='undefined'&&Array.isArray(ctx277);
+ if(q)log=function(title,...r){
+  if(String(title)!==String(q.title)||!on)return L.call(this,title,...r);
+  ctx277.push('auto27590soc');
+  try{return L.call(this,title,...r);}finally{const i=ctx277.lastIndexOf('auto27590soc');if(i>=0)ctx277.splice(i,1);}
+ };
+ let out;
+ try{out=B90b.finishTask.call(this,t,...rest);}finally{log=L;}
+ try{
+  const e=s.log?.[0];
+  if(sleep&&e&&e!==head&&/^Настолки затянулись/.test(String(e.text||''))){
+   const list=T27590.sleep,f=living(sleep.friend);
+   const k=typeof h2752==='function'?h2752('27590|sleep|'+sleep.id):0;
+   e.text=String(list[Math.floor(k*list.length)%list.length]).replace(/\{N\}/g,f?.name||'').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>f?.gender==='f'?b:a);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+
+// 5.5. 323: приезд гостей и «не приехали» — прямой итог оплаченного: пишется всегда (лимит 12 записей в год его терял).
+if(typeof free277==='function'){
+ const fr=free277;
+ free277=function(title,tag,...r){return /^(Гости|Гости не приехали) · /.test(String(title))||fr.call(this,title,tag,...r);};
+}
+
+// 5.9. Мечты близких (dream324): один общий ключ на всех — пропуск удваивал срок для всех сразу (мечты — раз в 12 лет).
+// Удвоение 275.36 к ним не применяется: следующая мечта — через обычный срок thought277.own.dream324.
+if(typeof ignored27536==='function'){
+ const ig=ignored27536;
+ ignored27536=function(cur,...r){if(cur&&cur.src==='dream324')return;return ig.call(this,cur,...r);};
+}
