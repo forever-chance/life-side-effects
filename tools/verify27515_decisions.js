@@ -161,7 +161,7 @@ async function life(pg, country = 'ru', age = 30) {
       const changed = [...now].filter(([id, [a]]) => was.get(id).minAge !== a).map(([id, [a]]) => id + ':' + was.get(id).minAge + '→' + a).sort();
       check(changed.join() === ['B0843:6→12', 'B0903:6→12', ...ADULT.map(i => i + ':14→16')].sort().join(), '3: из 487 книг меняются ровно десять: две до 12, восемь до 16', changed);
       const gone = orig.books.filter(b => !now.has(b.id)).map(b => b.id).sort();
-      check(gone.join() === 'B1038,B1221' && r.all.length === 485, '4: из каталога исчезли только B1038 и B1221 (485 книг)', [gone, r.all.length]);
+      check(gone.join() === 'B1038,B1056,B1161,B1219,B1221' && r.all.length === 482, '4: из каталога исчезли B1038 и B1221 (275.15) и B1056, B1161, B1219 (275.91) — 482 книги', [gone, r.all.length]);
       check(bk.B1221 === null && bk.B1038 === null && bk.B1240 && bk.B0483, '4: основные произведения на месте — B1240 и B0483');
     } else {
       check(bk.B0843[0] === 6 && bk.B1221 !== null, '3 (BASE): без файла B0843 с 6, дубль B1221 в каталоге', bk);
