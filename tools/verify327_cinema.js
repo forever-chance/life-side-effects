@@ -59,7 +59,7 @@ async function helpers(pg) {
         s.job = job ? { professionId: job, title: job, salary: 1000, hours28: 40 } : null; s.workHours = job ? 40 : 0;
         const sp = specialtyState46(); for (const k of Object.keys(formats47)) sp.skills[k] = 80;
         creative47().applications.length = 0; creative47().works.length = 0;
-        s.clock.tasks = s.clock.tasks.filter(t => !['creativeWork47', 'creativeReview47', 'probe327', 'pitch327', 'rew327', 'fest327', 'showcase198'].includes(t.kind));
+        s.clock.tasks = s.clock.tasks.filter(t => !['creativeWork47', 'creativeReview47', 'probe327', 'pitch327', 'rew327', 'fest327', 'showcase198', 'festShow327'].includes(t.kind) && t.label !== 'Заполнить неделю');
         if (s.cinema327) s.cinema327.next = 0;
       },
       modal() { return { title: $('#modal h2')?.textContent || '', all: $('#modal').innerText.replace(/\s+/g, ' '), html: $('#modal').textContent.replace(/\s+/g, ' '), buttons: [...document.querySelectorAll('#modal button')].map(b => b.textContent.replace(/\s+/g, ' ').trim()) }; },
@@ -72,7 +72,7 @@ async function helpers(pg) {
       invite() { const J = cinema327Cfg.invite, keep = [J.job, J.actor, J.repBase]; J.job = J.actor = J.repBase = 1; try { st327().next = 0; inviteMonth327(); } finally { [J.job, J.actor, J.repBase] = keep; } return creative47().applications.find(a => a.offer?.v327 && a.status === 'offered'); },
       script(q = 75, id = 'w327s') { const w = { id: id16(id), title: 'Окно на север', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'sample', country: s.country, specialty184: 'screenplay', story189: { id: null, title: 'Окно на север', synopsis: 'Двое встречаются в пустом городе.', genre: 'Драма', format: 'full' }, kind327: 'script' }; creative47().works.push(w); return w; },
       film(q = 80) { const w = { id: id16('w327f'), title: 'Тихий берег · Режиссура', track: 'cinema', quality: q, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 3, v327: { lv: 3, role: 'direction' } }; creative47().works.push(w); return w; },
-      snap() { return JSON.stringify(s); }
+      snap() { const c = s.clock.choiceActive; s.clock.choiceActive = false; try { return JSON.stringify(s); } finally { s.clock.choiceActive = c; } }
     };
   });
 }
@@ -82,8 +82,10 @@ async function helpers(pg) {
   if (!BASE) {
     const ORD = require('./order_check'), order = ORD.scripts(idx), i = order.indexOf('cinema327.js');
     check('0. подключение: data перед кодом, после autonomy325, последними перед forks306', order.indexOf('cinema327-data.js') === i - 1 && order.indexOf('autonomy325.js') < i && ORD.tail(order, i, order.indexOf('forks306.js')), ORD.bad(order, i, order.indexOf('forks306.js')));
+    const wi = order.indexOf('cinema327-win.js');
+    check('0. окно очереди: cinema327-win.js до gate277b.js', wi > 0 && wi < order.indexOf('gate277b.js'), wi);
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check('0. офлайн: файлы в offline-assets.json, кэш 317.67', assets.includes('cinema327.js') && assets.includes('cinema327-data.js') && /life-offline-317\.(6[7-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
+    check('0. офлайн: файлы в offline-assets.json (по алфавиту), кэш поднят', JSON.stringify(assets) === JSON.stringify([...assets].sort()) && assets.includes('cinema327-win.js') && assets.includes('cinema327.js') && assets.includes('cinema327-data.js') && /life-offline-317\.(6[7-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
     check('0. text_audit видит данные (LIVE_DATA, разметка)', (fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8').match(/'cinema327-data\.js'/g) || []).length >= 2);
   }
   const browser = await chromium.launch();
@@ -138,7 +140,7 @@ async function helpers(pg) {
     const r3 = await ev(pg, () => {
       const t = T.task('creativeWork47', t => t.v327); if (!t) return { none: true };
       const st = t.v327.st, a = creative47().applications.find(a => a.id === t.application47), out = {};
-      t.progress = st[0].m; const R1 = T.rnd(() => { stagesMonth327(); ownMonth327(); inviteMonth327(); }); T.month(); out.shootH = t.hours === st[1].h; out.shootRec = T.logs(/^Съёмки начались · «/).length;
+      s.job = null; s.workHours = 0; t.progress = st[0].m; const R1 = T.rnd(() => { stagesMonth327(); ownMonth327(); inviteMonth327(); }); T.month(); out.shootH = t.hours === st[1].h; out.shootRec = T.logs(/^Съёмки начались · «/).length;
       t.progress = st[0].m + st[1].m; T.month(); out.postH = t.hours === st[2].h; out.postRec = T.logs(/^Съёмки закончены · «/).length;
       const tax0 = tax266().creative, cash0 = s.cash; T.finish(t);
       const w = creative47().works.find(w => w.id === t.id);
@@ -229,11 +231,12 @@ async function helpers(pg) {
       T.adult(); const w = T.film(80); workDetail60(w.id); const m = T.modal(); T.close();
       const F = festOdds327(w), lab = m.buttons.find(b => /^Отправить на кинофестиваль · отбор/.test(b)), old = m.buttons.some(b => /^Подать на отбор · /.test(b));
       const n0 = (s.life61?.notices || []).length; fest327(w.id); const t = T.task('fest327'); if (!t) return { lab, none: true };
-      const r = t.roll327, want = r < F.win ? 'winner' : r < F.sel ? 'selected' : 'rejected'; T.finish(t);
-      return { lab: !!lab && lab.includes(Math.round(F.sel * 100) + '%'), old, st: w.showcase198?.status, want, rec: T.logs(/^Кинофестиваль · «/).length, pub: (s.life61?.notices || []).slice(n0).some(q => q.type === 'public' && q.sourceTask === w.id) };
+      const r = t.roll327, want = r < F.win ? 'winner' : r < F.sel ? 'selected' : 'rejected'; const run = s.clock.running = true; T.finish(t);
+      return { lab: !!lab && lab.includes(Math.round(F.sel * 100) + '%'), old, st: w.showcase198?.status, want, rec: T.logs(/^Кинофестиваль · «/).length,
+        pub: decisionItems24().some(i => i.ref?.kind === 'cinema327' && i.ref.id === 'show|' + w.id), n61: (s.life61?.notices || []).length - n0, running: s.clock.running };
     });
     check('8. фестиваль: число на кнопке, прежний отбор 198 у полного метра скрыт', !r8.error && r8.lab && !r8.old, r8);
-    check('8. исход — по броску, запись; в программе — пункт показа publicity61', !r8.error && r8.st === r8.want && r8.rec === 1 && (r8.want === 'rejected' ? !r8.pub : r8.pub), r8);
+    check('8. исход — по броску, запись; в программе — свой пункт «Фестивальный показ», без notice61 и остановки времени', !r8.error && r8.st === r8.want && r8.rec === 1 && (r8.want === 'rejected' ? !r8.pub : r8.pub) && r8.n61 === 0 && r8.running === true, r8);
 
     // 9. Виды работ для портфолио.
     const r9 = await ev(pg, () => {
@@ -257,6 +260,96 @@ async function helpers(pg) {
     });
     check('10. старое предложение без этапов — как было (срок, часы, без аванса)', !r10.error && !r10.v && r10.d === 4 && r10.h === 7 && r10.paid === 0, r10);
 
+
+    // ===== После проверки =====
+    // П1. Уход до съёмок — аванс возвращается (строка в «Что изменится»); со съёмок — остаётся.
+    const p1 = await ev(pg, () => {
+      T.adult('filmdirector'); const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
+      t.progress = 1; const rows = cancelRows27576(t).rows, row = rows.find(r => r.label === 'Аванс'), back = refund327(t);
+      const cash0 = s.cash, tax0 = tax266().creative; cancelTask(t.id);
+      const out = { back, adv: a.adv327, row: row?.value, got: cash0 - s.cash, tax: tax0 - tax266().creative, rec: T.logs(/^Аванс возвращён · «/).length };
+      T.adult('filmdirector'); const b = T.invite(); acceptCreative47(b.id); const u = s.clock.tasks.find(t => t.id === b.task);
+      s.job = null; u.progress = u.v327.st[0].m; stagesMonth327(); const c1 = s.cash; const rows2 = cancelRows27576(u).rows; cancelTask(u.id);
+      out.shootKeep = s.cash === c1 && /остаётся у вас/.test(rows2.find(r => r.label === 'Аванс')?.value || '');
+      return out;
+    });
+    check('П1. уход до съёмок: аванс за вычетом доли сделанного — студии (и из базы налога), строка «Аванс» в «Что изменится»', !p1.error && p1.back === Math.round(p1.adv * (1 - 1 / 9)) && Math.abs(p1.got - p1.back) < 1 && Math.abs(p1.tax - p1.back) < 1 && /вернёте/.test(p1.row || '') && p1.rec === 1, p1);
+    check('П1. со съёмок — аванс остаётся у вас', !p1.error && p1.shootKeep, p1);
+    // П2. Два полных метра и работа — право работать по средним часам; приглашение 191 при своём полном метре не приходит.
+    const p2 = await ev(pg, () => {
+      T.adult('filmdirector'); s.workHours = 40;
+      const mk = () => { const a = T.invite(); a.offer.v327.probe = false; acceptCreative47(a.id); s.cinema327.next = 0; return s.clock.tasks.find(t => t.id === a.task); };
+      window.__hours302Now = true; const t1 = mk(); s.clock.tasks.filter(t => t.kind === 'creativeWork47' && t.v327).forEach(t => { t.state = 'running'; });
+      // второй — в обход «одного за раз», напрямую
+      const o = { ...t1.offer47, id: id16('x327') }; const a2 = { id: id16('creativeApp47'), offer: o, status: 'offered', tick: s.clock.ticks, until: s.clock.ticks + 3 }; creative47().applications.push(a2);
+      forceRun276(() => acceptCreative47(a2.id)); const t2 = s.clock.tasks.find(t => t.id === a2.task);
+      t1.hours = 36; t2.hours = 36; const w1 = creativeRights47(t1.offer47, t1.id), w2 = creativeRights47(t2.offer47, t2.id), h = [t1.hours, t2.hours];
+      const w = { id: id16('w191'), title: 'Работа', track: 'cinema', quality: 90, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 2 };
+      for (let i = 0; i < 4; i++) creative47().works.push({ ...w, id: id16('w191') });
+      creative47().nextCinema191 = 0; const n = creative47().applications.length, l0 = T.logs(/^Приглашение в новый проект/).length; const r0 = Math.random; Math.random = () => .001;
+      try { cinemaInvitation191(w); } finally { Math.random = r0; }
+      return { w1, w2, h, t2: !!t2, add: creative47().applications.length - n, rec: T.logs(/^Приглашение в новый проект/).length - l0 };
+    });
+    check('П2. два полных метра и работа: право работать — по средним часам, не блокирует; часы этапа не трогаются', !p2.error && p2.t2 && !p2.w1.length && !p2.w2.length && p2.h[0] === 36 && p2.h[1] === 36, p2);
+    check('П2. свой полный метр идёт — приглашение 191 в полный метр не приходит (и без записи)', !p2.error && p2.add === 0 && p2.rec === 0, p2);
+    // П3. На съёмках неделя не сходится — пауза, пункт, окно; «Начать» через «Неделю»; не ответили — «Съёмки без вас».
+    const p3 = await ev(pg, () => {
+      T.adult('filmdirector'); s.workHours = 40; s.clock.fatigue = 0; const a = T.invite(); acceptCreative47(a.id); const t = s.clock.tasks.find(t => t.id === a.task);
+      t.state = 'running'; const fill = task16('rest', 'Заполнить неделю', 6, {}, 30); t.progress = t.v327.st[0].m; s.pending = []; const r0 = T.logs(/^Съёмки начались/).length; stagesMonth327();
+      const out = { wait: !!t.v327.wait, paused: t.state === 'paused', item: decisionItems24().some(i => i.ref?.id === 'stage|' + t.id), q: s.pending.some(q => q.type === 'cinema327' && q.k === 'stage'), noRec: T.logs(/^Съёмки начались/).length === r0 };
+      forceRun276(() => startStage327(t.id)); out.go = t.state !== 'paused' && !t.v327.wait && t.hours === t.v327.st[1].h && T.logs(/^Съёмки начались/).length === r0 + 1;
+      // вторая — без ответа
+      s.clock.tasks = s.clock.tasks.filter(x => x !== t); T.adult('filmdirector'); s.workHours = 40; task16('rest', 'Заполнить неделю', 6, {}, 30);
+      const b = T.invite(); forceRun276(() => acceptCreative47(b.id)); const u = s.clock.tasks.find(x => x.id === b.task); u.state = 'running'; u.progress = u.v327.st[0].m; stagesMonth327();
+      const c0 = s.cash; s.clock.ticks += cinema327Cfg.stageWait; stagesMonth327();
+      out.lost = !s.clock.tasks.includes(u) && T.logs(/^Съёмки без вас · «/).length === 1 && c0 - s.cash === b.advBack327 && b.advBack327 > 0;
+      s.clock.tasks = s.clock.tasks.filter(x => x !== fill && x.label !== 'Заполнить неделю');
+      return out;
+    });
+    check('П3. неделя на съёмках не сходится: пауза, пункт и окно в очереди, без записи «Съёмки начались»', !p3.error && p3.wait && p3.paused && p3.item && p3.q && p3.noRec, p3);
+    check('П3. «Начать» — часы съёмок и запись; без ответа — «Съёмки без вас» и аванс студии', !p3.error && p3.go && p3.lost, p3);
+    // П5–П7. Окно через шлюз, запись договора, названия уровней, заказчик — киностудия.
+    const p5 = await ev(pg, () => {
+      T.adult('filmdirector'); s.pending = []; const a = T.invite(); const q = s.pending.find(q => q.type === 'cinema327' && q.k === 'inv' && q.id === a.id);
+      const dup = decisionItems24().some(i => i.ref?.kind === 'pending' && i.q?.type === 'cinema327');
+      s.pending = [q]; openWin327(q); const m = T.modal(); T.close();
+      offerMenu47(a.id, true); const card = T.modal(); T.close();
+      acceptCreative47(a.id); const e = T.logs(/^Творческий договор принят$/)[0];
+      return { q: !!q, cls: pendingClass277.cinema327, dup, win: /полный метр/i.test(m.title) && m.buttons.includes('Ответить позже'), rec: e?.text, client: /Киностудия «/.test(card.html), lv4: lvName327(4), title: a.offer.title };
+    });
+    check('П5. приглашение — окно в очереди (ответ, шлюз), в списке одной строкой, «Ответить позже»', !p5.error && p5.q && p5.cls === 'answer' && !p5.dup && p5.win, p5);
+    check('П6. «Творческий договор принят» — аванс выплачен, часы по этапам', !p5.error && /Аванс .* выплачен/.test(p5.rec || '') && /Подготовка — \d+ мес\., \d+ ч\/нед\./.test(p5.rec || '') && !/после завершения/.test(p5.rec || ''), p5);
+    check('П7, П10. уровни — «… полный метр» (не «Сериал или студийный фильм»), заказчик — киностудия', !p5.error && p5.lv4 === 'Студийный полный метр' && /полный метр$/.test(p5.title) && p5.client, p5);
+    const p7 = await ev(pg, () => {
+      T.adult(); const w = { id: id16('w191'), title: 'Работа', track: 'cinema', quality: 90, tick: s.clock.ticks, kind: 'paid', country: s.country, specialty184: 'direction', level184: 2 };
+      for (let i = 0; i < 4; i++) creative47().works.push({ ...w, id: id16('w191') }); creative47().works.push(w);
+      creative47().nextCinema191 = 0; const r0 = Math.random; Math.random = () => .001; try { cinemaInvitation191(w); } finally { Math.random = r0; }
+      const a = creative47().applications.at(-1); return { title: a?.offer.title, rec: T.logs(/^Приглашение в новый проект/)[0]?.text, scales: [...cinemaScales191] };
+    });
+    check('П7. приглашение 191 уровня 4 — «Студийный полный метр» в названии и записи, таблица 191 не испорчена', !p7.error && /Студийный полный метр/.test(p7.title || '') && !/сериал/i.test(p7.rec || '') && p7.scales[4] === 'Сериал или студийный фильм', p7);
+    // П8. Сюжет — не из будущих премьер; id не пишется, если приглашения нет.
+    const p8 = await ev(pg, () => {
+      T.adult('filmdirector'); films269(); const plan = futureOrder269(), L = filmStories269.length, ahead = Math.min(L, futureSlot269(filmNow269() + 60)), fut = new Set();
+      for (let n = 0; n < ahead; n++) fut.add(filmStories269[plan.order[n % L]][0]);
+      let bad = 0; for (let k = 0; k < 40; k++) { const st = storyFull327('t' + k); if (fut.has(st.id)) bad++; }
+      const n0 = (s.films269.projects || []).length; const keep = s.country; s.age = 10; T.invite(); s.age = 32;
+      return { bad, ahead, write: (s.films269.projects || []).length - n0, minAge: cinema327Cfg.invite.minAge };
+    });
+    check('П8. сюжеты — не из будущих вымышленных премьер; без приглашения id не пишется; minAge в настройках', !p8.error && p8.bad === 0 && p8.write === 0 && p8.minAge === 18, p8);
+    // П9. Остановленный проект (переезд) часов не держит и приглашений не держит.
+    const p9 = await ev(pg, () => {
+      T.adult(); const a = T.invite() || null; if (!a) { T.adult('filmdirector'); }
+      const b = a || T.invite(); forceRun276(() => acceptCreative47(b.id)); const t = s.clock.tasks.find(t => t.id === b.task);
+      t.blocked47 = 'Нужно находиться в стране заказа'; stagesMonth327(); const out = { h: t.hours, live: liveInvite327() };
+      t.blocked47 = ''; stagesMonth327(); out.back = t.hours === t.v327.st[t.v327.i].h; return out;
+    });
+    check('П9. остановленный проект: часы 0 и приглашения не держит; снова идёт — часы этапа', !p9.error && p9.h === 0 && !p9.live && p9.back, p9);
+    // П10. Отбор на фестиваль — продюсеры видели фильм: шанс приглашения выше.
+    const p10 = await ev(pg, () => {
+      T.adult('filmdirector'); const c0 = cand327().chance; const w = T.film(80); w.tick = s.clock.ticks - 30; w.showcase198 = { status: 'selected', event: 'Кинофестиваль', tick: s.clock.ticks, v327: 1 };
+      const c = cand327(); return { c0, c1: c.chance, work: c.work?.id === w.id };
+    });
+    check('П10. отбор на кинофестиваль — шанс приглашения выше, «Продюсер видел» этот фильм', !p10.error && p10.c1 > p10.c0 && p10.work, p10);
     check('ошибок страницы нет', errors.length === 0 && !(await pg.evaluate(() => (window.__errors327 || []).length)), errors.slice(0, 3));
     await ctx.close();
   }
