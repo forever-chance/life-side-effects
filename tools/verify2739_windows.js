@@ -91,7 +91,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
       const { pg, ctx, errors } = await page(browser);
       const r = await ev(pg, () => {
         __grow(30); s.cash = c().cost * 3; __close();
-        const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
+        s.habitBent2772 = { smoke: null, drink: null }; /* 281.1: правила без склонности 277.2 (её — verify2811_habits) */ const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
         const out = {};
         const open = () => { __close(); s.pending = [{ type: 'habit78', kind: 'smoke', context: 'work' }]; return __rand(() => resolvePending()).calls; };
         out.rand = open();
@@ -159,7 +159,7 @@ async function page(browser, { seed = 27390, country = 'de', age = '18', gender 
       const r = await ev(pg, () => {
         __grow(30); s.cash = c().cost * 3; __close();
         const out = {};
-        const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
+        s.habitBent2772 = { smoke: null, drink: null }; /* 281.1: правила без склонности 277.2 (её — verify2811_habits) */ const h = habits78().smoke; h.strength = 0; delete h.used; delete h.mode;
         const acts = acts2771({ src: 'tempt', kind: 'smoke', key: 'x' });
         out.tempt = acts.map(a => [a.label, a.hint]);
         // Привычка сошла на нет, а «Сокращение» осталось.

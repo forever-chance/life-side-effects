@@ -111,7 +111,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       travel2758 = () => 'walk'; m.walk = mult2581(); travel2758 = () => 'car'; m.car = mult2581(); travel2758 = () => 'bike'; m.bike = mult2581();
       travel2758 = () => 'walk';
       const hb = habits78(); hb.drink.strength = 6; m.drink = mult2581() / m.walk; hb.drink.strength = 0;
-      hb.smoke.strength = 6; s.age = 30; m.smoke30 = mult2581() / m.walk; s.age = 40; m.smoke40 = mult2581() / m.walk; hb.smoke.strength = 0;
+      hb.smoke.strength = 6; s.age = 25; m.smoke30 = mult2581() / m.walk; /* 281.1: курение — с 30 лет (было 35) */ s.age = 40; m.smoke40 = mult2581() / m.walk; hb.smoke.strength = 0;
       const jid = mortality2581Jobs.find(id => professions16.some(p => p.id === id)) || 'welder';
       s.job = { professionId: jid, title: 'x' }; m.job = mult2581() / m.walk; m.jid = jid; s.job = null;
       const keepIds = s.character43?.ids; s.character43 ??= {}; s.traits2772 ??= {}; const on = s.traits2772.on; s.traits2772.on = true;
@@ -171,7 +171,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       const m = r.m;
       check(m.car > m.walk && m.bike > m.walk, 'за рулём и на велосипеде — чаще, чем пешком', m);
       check(Math.abs(m.drink - 1.6) < .01, 'выпивка 6 — ×1,6', m);
-      check(Math.abs(m.smoke30 - 1) < 1e-9 && m.smoke40 > 1.25, 'курение — только с 35 лет', m);
+      check(Math.abs(m.smoke30 - 1) < 1e-9 && m.smoke40 > 1.25, 'курение — только с 30 лет (281.1)', m);
       check(m.job >= 1.29, 'опасная работа (' + m.jid + ') — ×1,3', m);
       check(Math.abs(m.cautious - .8) < .01 && Math.abs(m.adventure - 1.25) < .01, 'черты: «Осторожный» ×0,8, «Авантюрный» ×1,25', m);
       check(m.max === 2, 'итог поправок не больше ×2', m);
