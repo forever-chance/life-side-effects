@@ -172,6 +172,9 @@ run verify2781_returns env INF=off node tools/verify2781_returns.js
 # 323: зеркальность — симметрия глаголов — с индексом и INF=off.
 run verify323_mirror.inf node tools/verify323_mirror.js
 run verify323_mirror env INF=off node tools/verify323_mirror.js
+# 281: болезнь с предупреждением — с индексом и INF=off.
+run verify281_illness.inf node tools/verify281_illness.js
+run verify281_illness env INF=off node tools/verify281_illness.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
