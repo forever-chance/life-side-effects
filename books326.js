@@ -45,12 +45,14 @@ function int326(n){return Math.round(n).toLocaleString('ru-RU');}
 
 // ---------- репутация: одна, 262 ----------
 function repV326(){return fin326(s?.reputation262?.literature?.value)||1;}
-function rep27View326(){return Math.round(cl326((repV326()-1)/2*100)*10)/10;}
+// После проверки 326: старые очки своей репутации книг (s.books326.old) в 262 не переходят — иначе у старого сохранения
+// гонорары литературных заказов подскакивали на 40–50%; они остаются полом для книг (шанс издателя, аудитория).
+function rep27View326(){return Math.round(Math.max(cl326((repV326()-1)/2*100),fin326(s?.books326?.old))*10)/10;}
 if(B326.workCount262)workCount262=function(track,...a){
  const n=B326.workCount262.call(this,track,...a);
  if(track!=='literature')return n;
- // Вышедшая книга — работа, как заказ (рукопись в портфолио — по-прежнему 0,5).
- const pub=new Set(projects326().filter(p=>p.status==='published').map(p=>p.id));
+ // Вышедшая после 326 книга — работа, как заказ (рукопись и книги до 326 — по-прежнему 0,5: без скачка гонораров).
+ const pub=new Set(projects326().filter(p=>p.status==='published'&&p.contract?.v326).map(p=>p.id));
  return n+(s.creative47?.works||[]).filter(w=>w.kind==='book'&&pub.has(w.source)).length*.5;
 };
 
@@ -128,7 +130,9 @@ function fate326Of(p){
 }
 function onPublish326(p,T){
  if(!p.contract||p.contract.v326)return;
- p.contract.total=total326(p);p.contract.v326=1;
+ // Своё издательство (272.1): выручка — у дела, его экономика посчитана стендом дела по прежней формуле — её и оставляем.
+ if(!p.house272)p.contract.total=total326(p);
+ p.contract.v326=1;
  p.fate326=fate326Of(p);
  const a=fin326(p.audience),L=C326.tail;
  if(a>=L.aud&&!p.house272){
@@ -142,11 +146,11 @@ function migrate326(x){
  const st=state326();
  if(st.mig)return;
  st.mig=s.clock.ticks;
- // Старые очки своей репутации книг — один раз в 262 (0–100 → 1–3), не ниже того, что уже есть.
+ // Старые очки своей репутации книг — пол для книг (rep27View326), 262 не трогается.
  const old=fin326(x.reputation);
- if(old>0&&typeof reputation262==='function'){const R=reputation262('literature');R.value=Math.min(3,Math.max(R.value,1+old/50));}
- // Вышедшие книги — снимок судьбы (договор прежний).
- for(const p of x.projects||[])if(p.status==='published'&&p.contract&&!p.fate326){p.fate326=fate326Of(p);p.fate326.old=1;}
+ if(old>0)st.old=Math.round(old*10)/10;
+ // Вышедшие книги — снимок судьбы (договор прежний); тираж, который уже разошёлся, — без записи «Допечатка».
+ for(const p of x.projects||[])if(p.status==='published'&&p.contract&&!p.fate326){p.fate326=fate326Of(p);p.fate326.old=1;if(p.fate326.run>0&&sold326(p)>=p.fate326.run)p.fate326.re=s.clock.ticks;}
 }
 
 // ---------- события книги ----------
@@ -196,13 +200,15 @@ function eventsBook326(p,T){
  // Экранизация: предложение — пункт «Ожидают ответа».
  const F=C326.film;
  if(!p.film326&&(a>=F.aud||cr>=F.crit&&a>=F.aud2)&&age>=F.from&&age<=F.to&&h326('film|'+key)<F.p*(.5+S)){
-  const W=W326(s.country),fee=Math.round(W*(F.option[0]+(F.option[1]-F.option[0])*S));
+  const cc0=p.contract.country||s.country,W=W326(cc0),fee=Math.round(W*(F.option[0]+(F.option[1]-F.option[0])*S));
   p.film326={st:'offer',t:T,until:T+F.item,studio:books326Studios[Math.floor(h326('studio|'+p.id)*books326Studios.length)%books326Studios.length],
-   fee,cc:s.country,made:h326('made|'+p.id)<F.made[0]+(F.made[1]-F.made[0])*S};
+   fee,cc:cc0,made:h326('made|'+p.id)<F.made[0]+(F.made[1]-F.made[0])*S};
+  // Предложение с ответом — окном через шлюз 277b (правило 275.71) и пунктом «Ожидают ответа» до срока.
+  if(Array.isArray(s.pending)&&!s.pending.some(q=>q?.type==='film326'&&q.book===p.id))s.pending.push({type:'film326',book:p.id});
  }
  // Экранизация: срок опциона.
  const fm=p.film326;
- if(fm?.st==='offer'&&T>=fm.until)fm.st='expired';
+ if(fm?.st==='offer'&&T>=fm.until){fm.st='expired';log326(T326.recExpired[0],T326.recExpired[1],{T:p.title,S:fm.studio});}
  if(fm?.st==='option'&&T>=fm.until){
   const fee=fin326(fm.fee)*fx326(fm.cc);
   if(fm.made){fm.st='film';fm.ft=T;const got=pay326(p,fee*F.rest);
@@ -281,6 +287,13 @@ function setPri326(id,h){
  }
  go();bookMenu27(id);return true;
 }
+// «Вернуться к рукописи» (пауза → в работе): часы рукописи снова в неделе — через «Неделя не сходится».
+function resume326(id){
+ const p=book326(id);if(!p||p.status!=='paused')return false;
+ const go=()=>{if(p.status!=='paused')return;p.status='active';save();};
+ if(typeof gate276==='function'&&!gate276({label:fill326(T326.priGate,{T:p.title}),hours:p.hours,area:'plans',go,after:()=>bookMenu27(id)}))return false;
+ go();bookMenu27(id);return true;
+}
 function archive326(id){
  const p=book326(id);if(!p||!['active','paused','ready','rejected'].includes(p.status))return false;
  p.arch326={from:p.status,t:s.clock.ticks};
@@ -341,7 +354,7 @@ function fateParts326(p){
  if(houseLive326(p)){try{out.push(fill326(T326.house,{B:bzById272(p.house272).title}));}catch(e){}}
  const n=sold326(p);
  if(p.fate326)out.push(n>=100?fill326(T326.sold,{N:int326(nice326(n))}):T326.soldFew);
- const rv=revWords326(p);if(rv)out.push(rv);
+ const rv=revWords326(p);if(rv)out.push(rv.charAt(0).toLowerCase()+rv.slice(1));
  if(p.fate326?.re)out.push(T326.reprint);
  for(const g of p.seg326||[])if(T326.eds[g.k]&&T>=g.t0-1)out.push(T326.eds[g.k]);
  const L=trLangs326(p);if(L.length)out.push(fill326(T326.trs,{L:L.join(', ')}));
@@ -384,6 +397,8 @@ bookMenu27=function(id,...a){
    if(Array.isArray(sec))sec.splice(sec.length?1:0,0,fateSection326(p));
    const j=opts.findIndex(o=>/^Приоритет: /.test(o?.label||''));
    if(j>=0)opts.splice(j,1,...priOpts326(p));
+   const back0=opts.findIndex(o=>o?.label==='Вернуться к рукописи');
+   if(back0>=0)opts[back0]={...opts[back0],fn:()=>resume326(id)};
    const k=opts.findIndex(o=>o?.label==='Убрать в архив');
    const arch={label:T326.archive,hint:T326.archiveHint,fn:()=>archive326(id)};
    if(k>=0)opts[k]=arch;
@@ -439,6 +454,63 @@ if(B326.lines27514)lines27514=function(...args){
  return L;
 };
 function royaltySum326(){return royalties326().reduce((n,r)=>n+r.v,0);}
+// ---------- прогноз: налог 266 с авторских и «нерегулярное» образа жизни 282 (после проверки 326) ----------
+// Налог за год в день рождения считает и авторские, которые придут до него (fixes27514 видит только базу на сегодня):
+// due — с месяцев прогноза до месяца дня рождения включительно; строка дня рождения и остаток дальше — без него
+// (до урезания образа жизни 282: обёртка на lifestyleBase282.forecast27514, как налог с процентов 294).
+let tx326=null;
+const B326f={forecast27514:typeof forecast27514==='function'?forecast27514:null,at27514:typeof at27514==='function'?at27514:null,
+ amountAt282:typeof amountAt282==='function'?amountAt282:null};
+if(B326f.forecast27514)forecast27514=function(n=6,...rest){
+ if(!s||s.dead||tx326||!s.clock)return B326f.forecast27514.call(this,n,...rest);
+ const T=s.clock.ticks,m0=s.clock.month,bm=s.birthMonth??0;let bk=null;
+ for(let k=1;k<=n;k++)if((m0+k)%12===bm){bk=k;break;}
+ let due=0;
+ if(bk!=null&&projects326().some(p=>p.status==='published'))safe326(()=>{
+  let acc=0;for(let k=1;k<=bk;k++)acc+=fin326(at27514(k,royaltySum326));
+  due=Math.round(acc*(typeof taxRate266==='function'?fin326(taxRate266()):0));
+ });
+ if(!(due>0))return B326f.forecast27514.call(this,n,...rest);
+ tx326={T,bd:T+bk,due,done:false};
+ try{return B326f.forecast27514.call(this,n,...rest);}finally{tx326=null;}
+};
+if(B326f.at27514)at27514=function(k,fn,...rest){
+ if(tx326&&s?.clock&&Number.isFinite(rest[0])&&tx326.T+k>tx326.bd){rest=rest.slice();rest[0]-=tx326.due;}
+ return B326f.at27514.call(this,k,fn,...rest);
+};
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.forecast27514==='function'){
+ const inner=lifestyleBase282.forecast27514;
+ lifestyleBase282.forecast27514=function(...args){
+  const out=inner.apply(this,args);
+  safe326(()=>{
+   if(!tx326||tx326.done||!Array.isArray(out))return;
+   tx326.done=true;let shift=0;
+   for(const row of out){
+    if(row.tick===tx326.bd){
+     shift=tx326.due;row.tax=fin326(row.tax)+shift;row.tax326=shift;
+     const i=row.notes.findIndex(x=>/^налог за год /.test(x));
+     if(i>=0)row.notes[i]='налог за год '+money(row.tax);else row.notes.push('налог за год '+money(row.tax));
+    }
+    row.cash-=shift;
+   }
+  });
+  return out;
+ };
+}
+// Образ жизни 282 в прогнозе: «нерегулярное» месяца t прибавляет авторские месяца t−1 (в жизни они приходят после списания
+// образа жизни своего месяца и попадают в его «нерегулярное» следующим месяцем).
+if(B326f.amountAt282)amountAt282=function(L,level,...a){
+ try{
+  if(typeof fc282!=='undefined'&&fc282&&!level&&s?.clock){
+   const t=s.clock.ticks;
+   if(t===fc282.tick+1&&t>fc282.T0+1&&fc282.add326!==t){
+    fc282.add326=t;let v=0;for(const p of projects326())v+=royaltyAt326(p,t-1);
+    fc282.add=fin326(fc282.add)+v;
+   }
+  }
+ }catch(e){console.error(e);}
+ return B326f.amountAt282.call(this,L,level,...a);
+};
 if(B326.monthlyBudget)monthlyBudget=function(...args){
  const b=B326.monthlyBudget.apply(this,args);
  safe326(()=>{
@@ -462,14 +534,20 @@ function items326(){
  return out;
 }
 decisionItems24=function(...a){
- const list=B326.decisionItems24.apply(this,a);
+ let list=B326.decisionItems24.apply(this,a);
  try{
+  // Окно в очереди — тот же вопрос, что и пункт: в списке одной строкой.
+  if(Array.isArray(list))list=list.filter(i=>!(i?.ref?.kind==='pending'&&i.q?.type==='film326'));
   const add=items326();if(!Array.isArray(list)||!add.length)return list;
   const i=list.findIndex(x=>x?.ref?.kind==='thought2771');
   return i>=0?[...list.slice(0,i),...add,...list.slice(i)]:[...list,...add];
  }catch(e){console.error(e);return list;}
 };
-decisionRecord24=function(ref,...a){return ref?.kind==='film326'?{book:ref.id,status:'offered'}:B326.decisionRecord24.call(this,ref,...a);};
+decisionRecord24=function(ref,...a){
+ if(ref?.kind!=='film326')return B326.decisionRecord24.call(this,ref,...a);
+ // Срок — чтобы «×» вернул пункт за месяц до него (notices270 snoozeUntil270), а не спрятал на три месяца.
+ const fm=book326(ref.id)?.film326;return {book:ref.id,status:'offered',expires:fm?.until??null};
+};
 decisionActive24=function(ref,...a){return ref?.kind==='film326'?items326().some(i=>i.ref.id===ref.id):B326.decisionActive24.call(this,ref,...a);};
 openDecision24=function(kind,id,...a){return kind==='film326'?filmMenu326(id):B326.openDecision24.call(this,kind,id,...a);};
 if(B326.dismissKind59)dismissKind59=function(ref,...a){return ref?.kind==='film326'?(decisionActive24(ref)?'snooze':null):B326.dismissKind59.call(this,ref,...a);};
@@ -483,6 +561,25 @@ function filmMenu326(id){
   {label:T326.filmNo,hint:T326.filmNoHint,fn:()=>filmAnswer326(id,false)},
   {label:T326.filmLater,hint:fill326(T326.filmLaterHint,{D:when326(fm.until-1,'until')}),fn:()=>{}}]);
 }
+// Окно из очереди (books326-win.js). Устарело (ответили пунктом, срок вышел, «×») — не приходит.
+function skip326(){
+ s.pending.shift();if(typeof save==='function')save();
+ if(s.pending.length)return resolvePending();
+ if(!$('#modal').open&&typeof settleChoice==='function'){window.__gateRestore277=1;try{settleChoice();}finally{window.__gateRestore277=0;}return;}
+ if(typeof render==='function')render();
+}
+function openWin326(q){
+ const p=book326(q?.book),fm=p?.film326;
+ if(!s||s.dead||!p||fm?.st!=='offer'||s.clock.ticks>=fm.until||(typeof snoozed270==='function'&&snoozed270({kind:'film326',id:p.id},{expires:fm.until})))return skip326();
+ const showBase=show;
+ show=function(title,text,opts=[],...rest){
+  show=showBase;
+  opts=(opts||[]).map(x=>({...x,fn:()=>{if(s.pending[0]!==q)return;s.pending.shift();try{x.fn();}catch(e){console.error(e);}}}));
+  return showBase.call(this,title,text,opts,...rest);
+ };
+ try{return filmMenu326(p.id);}finally{show=showBase;}
+}
+if(typeof pendingLabels24!=='undefined')pendingLabels24.film326='Права на экранизацию';
 function filmAnswer326(id,yes){
  const p=book326(id),fm=p?.film326,T=s.clock.ticks;
  if(!p||fm?.st!=='offer'||T>=fm.until)return false;

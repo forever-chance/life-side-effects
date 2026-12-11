@@ -69,6 +69,113 @@ async function life(pg, country) {
   });
 }
 
+// После проверки 326: настоящий ход месяца (advanceMonth и rollYear), детерминизм det27567, «привычка сама» выключена.
+async function real(browser) {
+  const det = require('./det27567.js');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
+  await ctx.route('**/*', r => {
+    const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
+  });
+  await det.install(ctx);
+  const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto('http://game.local/index.html');
+  await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  const ok = await ev(pg, () => {
+    try { localStorage.clear(); } catch (e) {}
+    s = null; intro();
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+    set('country', 'de'); set('startAge', '18'); set('gender', 'f'); set('name', '');
+    Math.random = seeded269(326); if (window.__detBirth) __detBirth();
+    start(); if (window.__detAfter) __detAfter();
+    try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
+    if ($('#modal').open) closeModal();
+    s.pending = []; s.clock.running = false;
+    window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+    if (typeof beginBlock61 === 'function') beginBlock61 = () => {};
+    window.R = {
+      close() { if ($('#modal').open) closeModal(); s.pending = []; },
+      room() { const g = s.director277?.g; if (g) { g.w = 9; g.mi = 0; g.imp = []; g.calm = -1; } if (s.director277) s.director277.y = null; },
+      month(keepQueue = false) {
+        if ($('#modal').open) closeModal(); if (!keepQueue) s.pending = []; s.clock.running = false; s.illness = null; R.room(); advanceMonth(); if (!keepQueue) s.pending = []; if ($('#modal').open) closeModal();
+        if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
+      },
+      calm() { const r = Math.random; Math.random = () => .1 + .89 * r(); return () => { Math.random = r; }; },
+      adult() {
+        const d = 34 - s.age; s.age = 34; s.birthYear = s.year - 34; s.health = 90; s.clock.fatigue = 10; for (const p of s.people) p.age += d; ensureRelations();
+        s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.5); s.cash = c().cost * 6;
+        try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {}
+        R.close(); s.cash = c().cost * 30; s.pending = []; s.clock.running = false; s.illness = null; s.workHours = 40; s.hoursJob = s.job.title;
+        const co = company18(); co.months = 24; co.performance = 65; co.finance = 70; co.size = 'medium'; if (s.character43) s.character43.ids = [];
+        path16().experience.skills.media = 60; s.mood = 60;
+      }
+    };
+    return true;
+  });
+  check('10. настоящий ход месяца: жизнь открыта', ok === true, ok);
+
+  // 10. Прогноз = факт 6 месяцев: договор кончается, хвост и новое издание начинаются; образ жизни 282 и остаток.
+  const r10 = await ev(pg, () => {
+    R.adult(); const C = books326Cfg, keep = [C.ed.paper.p, C.ed.anniv.p, C.tr.p, C.film.p]; C.ed.paper.p = 0; C.ed.anniv.p = 0; C.tr.p = 0; C.film.p = 0;
+    try {
+      const p = createBook27('Прогноз', 'Роман', 6); p.progress = p.scale; p.status = 'ready'; p.quality = 70;
+      submitBook27(p.id, false); p.roll = 0; p.marketRoll = .95; p.criticsRoll = .9; p.due = s.clock.ticks + 1;
+      R.month();
+      const T = s.clock.ticks; p.paidMonths = 21; p.released = T - 21;
+      const tail = p.seg326.find(g => g.k === 'tail'); tail.t0 = T + 4; tail.last = T + 3;
+      p.seg326.push({ k: 'paper', t0: T + 2, m: 3, total: 3000, cc: p.contract.country, paid: 0, last: T + 1 });
+      const F = forecast27514(6), fl = [];
+      for (let k = 1; k <= 6; k++) fl.push(at27514(k, () => lines27514().inc.filter(l => /^book326:/.test(l.id)).reduce((n, l) => n + l.v, 0)));
+      const fact = [], cash = [], life = [], undo = R.calm();
+      try { for (let k = 0; k < 6; k++) { const i0 = p.income; R.month(); fact.push(p.income - i0); cash.push(s.cash); life.push(s.lifestyle282?.paid || 0); } } finally { undo(); }
+      const r = x => Math.round(x * 100) / 100;
+      return { st: p.status, fl: fl.map(r), fact: fact.map(r), Fcash: F.map(f => Math.round(f.cash)), cash: cash.map(Math.round), Flife: F.map(f => Math.round(f.lifestyle282 || 0)), life: life.map(Math.round) };
+    } finally { [C.ed.paper.p, C.ed.anniv.p, C.tr.p, C.film.p] = keep; }
+  });
+  check('10. прогноз = факт 6 мес.: строка «Авторские» по месяцам (договор, хвост, издание)', !r10.error && r10.st === 'published' && r10.fl.every((v, i) => Math.abs(v - r10.fact[i]) < .01) && r10.fl.some(v => v > 0), r10);
+  check('10. прогноз = факт 6 мес.: образ жизни 282 и остаток на счёте', !r10.error && r10.Flife.every((v, i) => Math.abs(v - r10.life[i]) <= 1) && r10.Fcash.every((v, i) => Math.abs(v - r10.cash[i]) <= 2), r10);
+
+  // 11. Налог 266 с авторских в день рождения — в прогнозе.
+  const r11 = await ev(pg, () => {
+    const p = s.creative27.projects.find(p => p.title === 'Прогноз');
+    p.seg326 = [{ k: 'paper', t0: s.clock.ticks + 1, m: 12, total: 12 * 5000, cc: s.country, paid: 0, last: s.clock.ticks }];
+    s.birthMonth = (s.clock.month + 3) % 12;
+    const t = tax266(); t.creative = 0; t.business = 0; t.rent = 0; t.arrears = 0;
+    const F = forecast27514(6);
+    let actual = null; const rb = rollYear;
+    rollYear = function (...a) { const t = tax266(); actual = Math.round((t.business + t.creative + t.rent) * taxRate266() + t.arrears * 1.1); return rb.apply(this, a); };
+    try { for (let k = 0; k < 4; k++) R.month(); } finally { rollYear = rb; }
+    return { F: F.map(f => f.tax326 || 0), actual };
+  });
+  check('11. налог с авторских в день рождения: прогноз = факт', !r11.error && r11.actual > 0 && Math.abs(r11.F[2] - r11.actual) <= 1 && r11.F.filter(v => v > 0).length === 1, r11);
+
+  // 12. Экранизация: окно через шлюз (очередь film326), «×» возвращает пункт до срока, сгоревшее — запись и строка судьбы.
+  const r12 = await ev(pg, () => {
+    const p = s.creative27.projects.find(p => p.title === 'Прогноз'), C = books326Cfg, fp = C.film.p, out = {};
+    p.audience = 90; p.critics = 85; p.film326 = null; p.released = s.clock.ticks - 12;
+    C.film.p = 1; try { eventsBook326(p, s.clock.ticks); } finally { C.film.p = fp; }
+    out.queue = s.pending.filter(q => q.type === 'film326').length;
+    out.cls = pendingClass277.film326;
+    out.items = decisionItems24().filter(i => i.ref?.kind === 'film326' || i.q?.type === 'film326').length;
+    resolvePending(); out.win = $('#modal').innerText.replace(/\s+/g, ' ').slice(0, 300); out.left = s.pending.length;
+    [...document.querySelectorAll('#modal button')].find(b => /^Подумать/.test(b.textContent))?.click(); R.close();
+    quickDismiss59('film326', p.id);
+    out.vis = [];
+    for (let k = 0; k < 4; k++) { out.vis.push(decisionItems24().some(i => i.ref.kind === 'film326')); R.month(); }
+    out.st = p.film326.st; out.rec = s.log.filter(e => /^Права на экранизацию · /.test(e.title)).map(e => e.text);
+    out.fate = fateLine326(p);
+    return out;
+  });
+  check('12. экранизация: окно в очереди (ответ), в «Ожидают ответа» — одна строка; окно открывается', !r12.error && r12.queue === 1 && r12.cls === 'answer' && r12.items === 1 && /Продать опцион/.test(r12.win), r12);
+  check('12. «×» возвращает пункт до срока; не ответили — «не дождалась ответа» (запись и строка судьбы)', !r12.error && r12.vis[0] === false && r12.vis.includes(true) && r12.st === 'expired' && r12.rec.some(t => /не дождалась ответа/.test(t)) && /студия не дождалась ответа/.test(r12.fate), r12);
+  check('12. ошибок на странице нет', errors.length === 0, errors.slice(0, 5));
+  await ctx.close();
+}
+
 (async () => {
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   if (process.env.DOCS === '1') {
@@ -84,8 +191,10 @@ async function life(pg, country) {
   if (!BASE) {
     const order = ORD.scripts(idx), i = order.indexOf('books326.js'), d = order.indexOf('books326-data.js'), a = order.indexOf('autonomy325.js'), f = order.indexOf('forks306.js'), b = order.indexOf('bootstrap61.js');
     check('0. подключение: books326-data.js, books326.js — после autonomy325, перед forks306/bootstrap61', a >= 0 && d > a && i === d + 1 && f > i && ORD.tail(order, i, b), { a, d, i, f, bad: ORD.bad(order, i, b) });
+    const w = order.indexOf('books326-win.js'), m = order.indexOf('mirror324-win.js'), g = order.indexOf('gate277b.js');
+    check('0. books326-win.js — после mirror324-win.js, до gate277b.js', m >= 0 && w > m && g > w, { m, w, g });
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check('0. офлайн: файлы в offline-assets.json, кэш поднят', assets.includes('books326.js') && assets.includes('books326-data.js') && /life-offline-317\.(6[6-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
+    check('0. офлайн: файлы в offline-assets.json, кэш поднят', assets.includes('books326.js') && assets.includes('books326-data.js') && assets.includes('books326-win.js') && JSON.stringify(assets) === JSON.stringify(assets.slice().sort()) && /life-offline-317\.(6[6-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
     check('0. text_audit видит данные (LIVE_DATA)', /'books326-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')));
   }
   const browser = await chromium.launch();
@@ -275,13 +384,46 @@ async function life(pg, country) {
     const p = T.ready('Старая', 60); p.status = 'published'; p.released = s.clock.ticks - 5; p.critics = 50; p.audience = 40;
     p.contract = { months: 24, total: 1234, country: s.country }; p.paidMonths = 5; p.payments = [];
     T.bookMonth(1);
-    out.rep = s.reputation262.literature?.value; out.total = p.contract.total; out.fate = !!p.fate326; out.mig = !!s.books326?.mig;
+    out.rep = s.reputation262.literature?.value ?? 1; out.view = s.creative27.reputation; out.total = p.contract.total; out.fate = !!p.fate326; out.mig = !!s.books326?.mig;
+    // Давно вышедшая старая книга, тираж которой уже разошёлся: снимок без записи «Допечатка».
+    delete s.books326; const q = T.ready('Давняя', 60); q.status = 'published'; q.released = s.clock.ticks - 60; q.critics = 70; q.audience = 85; q.route = 'publisher';
+    q.contract = { months: 24, total: Math.round(c().wage * .3), country: s.country }; q.paidMonths = 24; q.payments = [];
+    const n0 = T.logs(/^Допечатка/).length; T.bookMonth(1); out.reprint = T.logs(/^Допечатка/).length - n0; out.re = q.fate326?.re;
     return out;
   });
-  check('8. старое сохранение: очки репутации книг — в 262 (20 → 1,4), договор прежний, снимок судьбы', !r8.error && Math.abs(r8.rep - 1.4) < 1e-9 && r8.total === 1234 && r8.fate && r8.mig, r8);
+  check('8. старое сохранение: 262 не растёт (гонорары заказов без скачка), очки — пол для книг (20), договор прежний, снимок судьбы', !r8.error && r8.rep === 1 && r8.view === 20 && r8.total === 1234 && r8.fate && r8.mig, r8);
+  check('8. давняя старая книга с разошедшимся тиражом: без ложной «Допечатки» в первый месяц', !r8.error && r8.reprint === 0 && r8.re > 0, r8);
+
+  // 13. После проверки: опцион — по стране договора; своё издательство — прежняя формула; «Вернуться к рукописи» — через
+  // неделю; отзывы в строке судьбы — со строчной; старая книга — 0,5 работы.
+  const r13 = await ev(pg, () => {
+    T.writer(); const out = {};
+    const p = T.publish(T.ready('Москва', 80), .97, .95); p.contract.country = 'ru';
+    const fp = books326Cfg.film.p; books326Cfg.film.p = 1; p.film326 = null; p.released = s.clock.ticks - 12;
+    try { eventsBook326(p, s.clock.ticks); } finally { books326Cfg.film.p = fp; } s.pending = [];
+    out.cc = p.film326?.cc; out.fee = p.film326?.fee; out.Wru = countries.ru.wage;
+    const h = T.ready('Своё', 60); h.house272 = 'fake'; h.status = 'published'; h.released = s.clock.ticks; h.audience = 80; h.contract = { months: 24, total: 777, country: s.country };
+    onPublish326(h, s.clock.ticks); out.house = h.contract.total; out.houseV = h.contract.v326;
+    const q = T.book('Пауза'); q.status = 'paused'; const keep = gate276; let asked = null; gate276 = item => { asked = item; return false; };
+    try { bookMenu27(q.id); [...document.querySelectorAll('#modal button')].find(b => b.textContent.startsWith('Вернуться к рукописи'))?.click(); } finally { gate276 = keep; }
+    T.close(); out.asked = asked && asked.hours; out.qst = q.status;
+    p.rev313 = { v: 313, done: true, n: 2, c: 'rave', a: 'mixed', tone: 'rave', nk: 'novel', items: [{ k: 'c', who: 'Критик', q: 'Хорошо' }] };
+    out.fate = fateLine326(p);
+    const old = T.ready('Старая книга', 60); old.status = 'published'; old.released = s.clock.ticks - 3; old.contract = { months: 24, total: 500, country: s.country }; old.paidMonths = 3; old.payments = [];
+    creative47(); out.wc = workCount262('literature') - B326.workCount262('literature');
+    out.newPub = s.creative27.projects.filter(x => x.status === 'published' && x.contract?.v326).length;
+    return out;
+  });
+  check('13. опцион на экранизацию — в валюте и по зарплате страны договора', !r13.error && r13.cc === 'ru' && r13.fee >= r13.Wru * .05 && r13.fee <= r13.Wru * .21, r13);
+  check('13. своё издательство: договор по прежней формуле', !r13.error && r13.house === 777 && r13.houseV === 1, r13);
+  check('13. «Вернуться к рукописи» — через «Неделя не сходится» (часы рукописи)', !r13.error && r13.asked === 4 && r13.qst === 'paused', r13);
+  check('13. отзывы в строке судьбы — со строчной', !r13.error && !/· Отзыв/.test(r13.fate) && /· отзыв/.test(r13.fate), r13.fate);
+  check('13. книга до 326 — 0,5 работы в кривой 262, после — 1', !r13.error && Math.abs(r13.wc - .5 * r13.newPub) < 1e-9, r13);
 
   check('9. ошибок на странице нет', errors.length === 0, errors.slice(0, 5));
-  await ctx.close(); await browser.close();
+  await ctx.close();
+  await real(browser);
+  await browser.close();
   console.log(`\n${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
 })();
