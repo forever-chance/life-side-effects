@@ -36,7 +36,7 @@ selfSt farm      28%  0.82      25%  1.18            47%  0.41      42%  0.93
 
 Другие виды: множителей 329 у них нет (проверка «329.1: у остальных видов множителей 329 нет»), их расчёт не изменился.
 
-Тесты: verify329_biz (60), verify330_biz, verify272_business, verify312_biz, verify277c_manager, verify27514_budget,
+Тесты: verify329_biz (58), verify330_biz, verify272_business, verify312_biz, verify277c_manager, verify27514_budget,
 verify273_card — зелёные.
 
 Сознательно не тронуто
