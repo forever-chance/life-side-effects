@@ -314,7 +314,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
         return { old, legacy: M.care338?.legacy, fee: M.aging58.care?.fee, need: updateAging58(M).need, gross: M.aging58.gross338, init: s.elder338?.init != null };
       });
       ck(() => Math.abs(r8.old.fee - r8.old.formula) < 1e-6, '8. под webdriver без флага — прежняя цена (тесты прежних сборок)', r8.old);
-      ck(() => r8.init && r8.legacy === 1 && Math.abs(r8.fee - r8.old.fee) < 1e-6 && r8.need === r8.gross, '8. старое сохранение: снимок, действующая договорённость — прежняя сумма, слои выключены', r8);
+      ck(() => r8.init && typeof r8.legacy === 'string' && r8.legacy.startsWith('servicePlayer|') && Math.abs(r8.fee - r8.old.fee) < 1e-6 && r8.need === r8.gross, '8. старое сохранение: снимок, действующая договорённость — прежняя сумма, слои выключены', r8);
 
       // ---------- 9. Случайные числа и отрисовка ----------
       const r9 = await ev(pg, () => {
@@ -367,6 +367,136 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
       ck(() => r13.via && r13.need > 0, '13. родитель партнёра — по древу (свёкор, свекровь, тесть, тёща)', r13);
       ck(() => /^Просьба/.test(r13.win.title) && r13.win.labels.length === 4 && !r13.win.bad, '13. окно «Просьба · Имя»: четыре варианта, текст без разметки', r13.win);
       ck(() => r13.mode === 'servicePlayer' && r13.split[0] === .5, '13. «Помощница пополам» — половина на партнёре', r13);
+
+      // ---------- 14. По проверке ----------
+      const r14 = await ev(pg, () => {
+        const out = {};
+        Math.random = __calm(seeded269(14));
+        // п.2: старое сохранение без ручного init — пометка снимается, когда договорённость сменилась.
+        {
+          const x = __elder({ cc: 'de', age: 50, pAge: 84, health: 35, dad: true, tie: 'warm', cash: 1e6 }); delete s.elder338;
+          const M = living(x.M), F = living(x.F); __union(M.id, F.id); F.age = 70; F.bio27.health = 90;
+          setElderCare58(M.id, 'servicePlayer');
+          __month(); F.city18 = M.city18; F.country = M.country;
+          const a1 = updateAging58(M); out.legacy = { on: legacyOn338(M), need: a1.need, gross: a1.gross338 };
+          setElderCare58(M.id, 'self');
+          const a2 = updateAging58(M); out.legacy.after = { on: legacyOn338(M), need: a2.need, gross: a2.gross338 };
+          __month(); out.legacy.cleared = !M.care338?.legacy;
+        }
+        // п.6, 15: второй родитель закрыл остаток — договорённость снимается со своей записью, просьба закрыта.
+        {
+          const x = __e338({ cc: 'de', age: 50, pAge: 84, health: 35, dad: true, tie: 'warm', cash: 1e6 });
+          const M = living(x.M), F = living(x.F); __union(M.id, F.id); F.age = 70; F.bio27.health = 90; F.city18 = 'Далеко'; 
+          updateAging58(M); setElderCare58(M.id, 'servicePlayer'); const rid = __req(M.id);
+          F.city18 = M.city18; __month();
+          out.took = { care: M.aging58.care, log: s.log.slice(0, 8).map(e => e.title).filter(t => /Уход берёт|справляется|Помощь больше/.test(t)), req: generations58().requests.find(q => q.id === rid)?.status };
+          elderMenu58(M.id); out.took.menu = $('#modal').innerText.includes('уход ведут'); __close();
+        }
+        // п.4: у знакомых слоя «второй родитель» нет.
+        {
+          __e338({ cc: 'de', age: 50, pAge: 70, health: 90, tie: 'warm', cash: 1e6 });
+          const A = __person('Знакомый', 50, 84, 'f'), B = __person('Знакомый', 50, 72, 'm'); A.bio27 = { health: 35, parents: [], children: [] }; B.bio27 = { health: 90, parents: [], children: [] }; __union(A.id, B.id);
+          out.stranger = updateAging58(A).sp338;
+        }
+        // п.3: «Помощница пополам» — хватает денег на половину, но не на всю.
+        {
+          __e338({ cc: 'de', age: 50, pAge: 70, health: 90, tie: 'warm', cash: 1e6 });
+          s.people = s.people.filter(p => p.role !== 'Партнер');
+          const P = __person('Партнер', 70, 50, 'm'); P.cohabit = true; P.married = true; P.country = s.country; P.city18 = residenceCity(); P.privateCash = c().cost * 3;
+          const L = __person('Родственник', 50, 86, 'f'); L.country = s.country; L.city18 = residenceCity(); L.bio27 = { health: 35, parents: [], children: [] }; P.bio27 = Object.assign(P.bio27 || {}, { parents: [L.id], children: P.bio27?.children || [] });
+          const full = localAmount16(careHome338(L, updateAging58(L).need), L.country); s.cash = full * .7;
+          const rid = __req(L.id);
+          const w = __open({ type: 'el338', kind: 'inlaw', n: L.id, k: P.id, req: rid });
+          const half = w.labels.find(l => /^Помощница пополам/.test(l)), b = __btns().find(x => x.l === half);
+          __click(half); __close();
+          const cc0 = L.aging58.care; out.half = { dis: b?.d, mode: cc0?.mode, fee: cc0 ? localAmount16(cc0.fee, L.country) : null, full, split: (cc0?.split338 || []).length };
+          // п.12: «Нанять помощника · X» в «Возраст и помощь» — ваша часть.
+          elderMenu58(L.id); out.half.label = __labels().find(l => /^Нанять помощника/.test(l)) || ''; __close();
+          out.half.want = money(localAmount16(heroFee338(L, L.aging58.need), L.country));
+          // п.15: «Сказать, что не можете» закрывает просьбу.
+          const L2 = __person('Родственник', 50, 86, 'm'); L2.country = s.country; L2.city18 = residenceCity(); L2.bio27 = { health: 35, parents: [], children: [] }; P.bio27.parents.push(L2.id);
+          const rid2 = __req(L2.id); const w2 = __open({ type: 'el338', kind: 'inlaw', n: L2.id, k: P.id, req: rid2 });
+          __click(w2.labels.find(l => /^Сказать/.test(l))); __close();
+          out.half.no = generations58().requests.find(q => q.id === rid2)?.status;
+          // п.14: партнёру, с которым живёте, — без места с уходом.
+          out.partnerPlace = placeWhy338(P);
+          // п.10: прогноз = факт, когда партнёр скидывается.
+          if (typeof thought277 !== 'undefined') thought277.auto.base = 0;
+          s.cash = c().cost * 3; __month();
+          const F = forecast27514(4).map(f => f.cash), got = [];
+          for (let i = 0; i < 4; i++) { __month(); got.push(s.cash); }
+          out.fc = { F: F.map(Math.round), got: got.map(Math.round) };
+        }
+        // п.7: где мест почти нет (311 place:0) — серая со своей причиной.
+        { const x = __e338({ cc: 'in', age: 50, pAge: 86, health: 30, tie: 'warm', cash: 1e9 }); out.inPlace = placeWhy338(living(x.M)); }
+        // п.8, 13: тексты без «с с», без src исследования, причина передышки своими словами.
+        out.txt = [T338.circle.shiftNo, T338.circle.moneyNo].map(x => fill338(x, { X: sinceMonth273(s.clock.ticks + 6) }));
+        { const x = __e338({ cc: 'de', age: 50, pAge: 86, health: 30, tie: 'warm', cash: 1e6 }); const rows = circleRows338(living(x.M)); out.state = rows.find(r => r.label === 'Государство'); }
+        out.respiteWhy = T338.circle.respiteNoMoney;
+        // п.11: занятость окон — взаимно с 324 и 278.1.
+        s.pending = [{ type: 'el338', kind: 'tired', t: 0 }]; out.busy324 = typeof busy324 === 'function' ? busy324() : null;
+        s.pending = [{ type: 'kid2781', t: 0 }]; out.busy338 = busy338(); s.pending = [];
+        // п.9: второй родитель уехал — «устал» снимается.
+        {
+          const x = __e338({ cc: 'de', age: 50, pAge: 84, health: 35, dad: true, tie: 'warm', cash: 1e6 });
+          const M = living(x.M), F = living(x.F); __union(M.id, F.id); F.age = 70; F.bio27.health = 90;
+          s.elder338.sp[M.id] = { sid: F.id, m: 20, tired: s.clock.ticks - 1, t0: 0 };
+          F.city18 = 'Далеко'; s.elder338.mt = null; updateAging58(M); month338();
+          out.tiredGone = !s.elder338.sp[M.id];
+        }
+        // п.5: тяжёлая болезнь партнёра — в счёте ударов 334; при полном потолке — только лёгкие.
+        {
+          __e338({ cc: 'de', age: 60, pAge: 85, health: 90, tie: 'warm', cash: 1e6 });
+          s.people = s.people.filter(p => p.role !== 'Партнер');
+          const P = __person('Партнер', 70, 70, 'm'); P.cohabit = true; P.married = true; P.country = s.country; P.city18 = residenceCity();
+          P.ill338 = { name: 'Инсульт', need: 5, stable: 2, end: 'stable', t0: s.clock.ticks, due: s.clock.ticks + 6, st: 'active', heavy: 1 };
+          out.major = typeof majors334 === 'function' ? majors334().some(x => x.key === 'pill:' + P.id + ':' + P.ill338.t0) : null;
+          delete P.ill338;
+          const keepF = window.full334, keepR = elder338Cfg.partner.rates; window.full334 = () => true; elder338Cfg.partner.rates = [[200, 1]];
+          const got = [];
+          for (let i = 0; i < 40 && got.length < 3; i++) { s.elder338.last = -99; s.elder338.mt = null; s.clock.ticks++; month338(); if (P.ill338) { got.push(P.ill338.name); delete P.ill338; } }
+          window.full334 = keepF; elder338Cfg.partner.rates = keepR;
+          out.light = got;
+        }
+        return out;
+      });
+      if (r14.error) console.log('r14 error', r14.error);
+      ck(() => r14.legacy.on && r14.legacy.need === r14.legacy.gross && !r14.legacy.after.on && r14.legacy.after.need < r14.legacy.after.gross && r14.legacy.cleared, '14 п.2. старое сохранение: пометка держит слои, пока жива та договорённость; новая — слои действуют, пометка снята', r14.legacy);
+      ck(() => !r14.took.care && r14.took.log.some(t => /^Уход берёт на себя/.test(t)) && !r14.took.log.some(t => /справляется|Помощь больше/.test(t)) && r14.took.req === 'answered' && r14.took.menu, '14 п.6, 15. остаток закрыл второй родитель: своя запись, просьба закрыта, в «Возраст и помощь» — кто ведёт', r14.took);
+      ck(() => r14.stranger === 0, '14 п.4. у знакомых второй родитель не считается', r14.stranger);
+      ck(() => !r14.half.dis && r14.half.mode === 'servicePlayer' && Math.abs(r14.half.fee - r14.half.full * .5) < 1 && r14.half.split === 1, '14 п.3. «Помощница пополам» — хватает на половину, ваша часть — половина', r14.half);
+      ck(() => r14.half.label.includes(r14.half.want), '14 п.12. «Нанять помощника · X» — ваша часть при складчине', r14.half);
+      ck(() => r14.half.no === 'answered', '14 п.15. «Сказать, что не можете» закрывает просьбу', r14.half.no);
+      ck(() => !!r14.partnerPlace, '14 п.14. партнёру, с которым живёте, место с уходом — серая', r14.partnerPlace);
+      ck(() => r14.fc.F.every((f, i) => Math.abs(f - r14.fc.got[i]) < 2), '14 п.10. прогноз = факт, когда партнёр скидывается на помощницу', r14.fc);
+      ck(() => /не принято/.test(r14.inPlace), '14 п.7. Индия — мест почти нет, серая со своей причиной', r14.inPlace);
+      ck(() => r14.txt.every(x => !/ с с /.test(x)) && r14.state && !r14.state.note && /семье|оплачивает/.test(r14.state.value) && !/первый месяц/.test(r14.respiteWhy), '14 п.8, 13. тексты: без «с с», без справки исследования, причина передышки', { txt: r14.txt, state: r14.state });
+      ck(() => r14.busy324 === true && r14.busy338 === true, '14 п.11. окна 338, 324 и 278.1 ждут друг друга', r14);
+      ck(() => r14.tiredGone, '14 п.9. второй родитель уехал — «устал» снимается', r14.tiredGone);
+      ck(() => r14.major === true && r14.light.length >= 2 && r14.light.every(n => !['Инсульт', 'Онкологическое заболевание', 'Деменция'].includes(n)), '14 п.5. тяжёлая болезнь партнёра — в счёте ударов 334; при полном потолке — только лёгкие', r14);
+
+      // ---------- 15. Стенд: как часто приходит «… устал» ----------
+      const r15 = await ev(pg, () => {
+        const res = { fam: 0, tired: 0, win: 0 };
+        for (let f = 0; f < 6; f++) {
+          Math.random = __calm(seeded269(150 + f));
+          const x = __e338({ cc: ['de', 'ru', 'it', 'us', 'jp', 'pl'][f], age: 48, pAge: 80 + f, health: 38 + f * 2, dad: true, tie: 'warm', job: true, cash: c().cost * 3 });
+          const M = living(x.M), F = living(x.F); __union(M.id, F.id); F.age = 72 + f; F.bio27.health = 80;
+          res.fam++; let got = 0;
+          for (let i = 0; i < 120 && !s.dead && M.alive; i++) {
+            F.country = M.country; F.city18 = M.city18;
+            __close(); s.clock.running = false; s.illness = null; __room(); advanceMonth();
+            const q = [...(s.pending || []), ...((s.director277?.g?.held || []).map(h => h.q)), ...(s.elder338.want || [])].filter(q => q?.type === 'el338' || q?.kind === 'tired');
+            if (q.some(q => q.kind === 'tired')) got = 1;
+            s.pending = []; if (s.director277?.g) s.director277.g.held = []; __close(); __year();
+          }
+          if (s.elder338.sp?.[M.id]?.tired || got) res.tired++;
+          res.win += got;
+        }
+        return res;
+      });
+      ck(() => r15.win >= 2, '15. стенд: «… устал» приходит в части семей, где второй родитель ухаживает (10 лет)', r15);
+      note('15. семей ' + r15.fam + ', устал ' + r15.tired + ', окно ' + r15.win);
 
       // ---------- 12. Прогон: 15 лет с родителями ----------
       const r12 = await ev(pg, () => {
