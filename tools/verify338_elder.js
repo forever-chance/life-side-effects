@@ -466,7 +466,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
       ck(() => r14.stranger === 0, '14 п.4. у знакомых второй родитель не считается', r14.stranger);
       ck(() => !r14.half.dis && r14.half.mode === 'servicePlayer' && Math.abs(r14.half.fee - r14.half.full * .5) < 1 && r14.half.split === 1, '14 п.3. «Помощница пополам» — хватает на половину, ваша часть — половина', r14.half);
       ck(() => r14.half.label.includes(r14.half.want), '14 п.12. «Нанять помощника · X» — ваша часть при складчине', r14.half);
-      ck(() => r14.half.no === 'answered', '14 п.15. «Сказать, что не можете» закрывает просьбу', r14.half.no);
+      ck(() => r14.half.no === 'answered', '14 п.15. «Сказать, что не можете» закрывает просьбу', r14.half?.no);
       ck(() => !!r14.partnerPlace, '14 п.14. партнёру, с которым живёте, место с уходом — серая', r14.partnerPlace);
       ck(() => r14.fc.F.every((f, i) => Math.abs(f - r14.fc.got[i]) < 2), '14 п.10. прогноз = факт, когда партнёр скидывается на помощницу', r14.fc);
       ck(() => /не принято/.test(r14.inPlace), '14 п.7. Индия — мест почти нет, серая со своей причиной', r14.inPlace);
