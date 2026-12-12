@@ -6,6 +6,7 @@
 // продолжение →».
 // QUICK=1 — меньше рождений и жизней.
 // CONTINUE274=путь — проверить другую версию continue274.js (например, до исправлений), без правки index.html.
+// KIN339=1 — с родней 339 (window.__kin339On): зять в выборе, «Брат жены», опека у родни по древу (275.95).
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -23,10 +24,12 @@ let skipped304 = 0;
 const sim304 = label => { if (!DB304 || !SIM304.some(r => r.test(label))) return false; skipped304++; console.log('skip ' + label + ' — имитация localStorage, проверяется с STORE=off'); return true; };
 const check = (ok, label, extra = '') => { if (sim304(label)) return; ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra ? ' — ' + extra : '')); };
 
+const K339 = process.env.KIN339 === '1';
 async function page(browser, opts = {}) {
   const ctx = await browser.newContext(opts);
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || ''); /* 294: INF=off — без индекса цен и вклада */
   await ctx.addInitScript(v => { if (v === 'off') window.__store304Off = true; }, process.env.STORE || ''); /* 304: STORE=off — сохранения в localStorage, как до 304 */
+  if (K339) await ctx.addInitScript(() => { window.__kin339On = 1; }); /* 275.95: KIN339=1 — с родней 339 (продолжение за зятя, «Брат жены», опека у тёти) */
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -346,7 +349,8 @@ function buildFamily(o = {}) {
   check(['Внучка', 'Внук'].includes(labelOf(ids.g1)) && labelOf(ids.niece) === 'Племянница' && labelOf(ids.brother) === 'Брат' && ['Дочь', 'Сын'].includes(labelOf(ids.kid1)),
     'в выборе внуки, дети, брат и племянница — с родством', [labelOf(ids.g1), labelOf(ids.niece), labelOf(ids.brother), labelOf(ids.kid1)].join(', '));
   check(['Жена', 'Муж'].includes(labelOf(ids.spouse)), 'в выборе супруг или супруга', labelOf(ids.spouse) || 'нет');
-  check(!cands.some(c => c.id === ids.inlaw), 'зять (партнёр ребёнка) не предлагается');
+  if (K339) check(cands.some(c => c.id === ids.inlaw), 'с 339: зять (партнёр ребёнка) предлагается'); // 275.95: inlawCands339
+  else check(!cands.some(c => c.id === ids.inlaw), 'зять (партнёр ребёнка) не предлагается');
   check(cands.find(c => c.id === ids.kid1)?.inh?.includes('%') && cands.find(c => c.id === ids.niece)?.inh?.includes('не входит'), 'у каждого — доля наследства или «не входит в круг наследников»',
     cands.find(c => c.id === ids.kid1)?.inh + ' / ' + cands.find(c => c.id === ids.niece)?.inh);
   check(cands.find(c => c.id === ids.g1)?.minor?.includes('Живёт у'), 'у несовершеннолетней внучки указано, с кем живёт', cands.find(c => c.id === ids.g1)?.minor);
@@ -503,7 +507,7 @@ function buildFamily(o = {}) {
   }, fam5);
   check(asW.ok && asW.dead?.role === 'Партнер' && asW.dead?.married && !asW.partner, 'вдова или вдовец: умерший — супруг, нынешнего партнёра нет', JSON.stringify(asW.dead));
   check(asW.kid1?.role === 'Ребенок' && asW.g1?.role === 'Внучка', 'общие дети — «Ребенок», внуки — внуки', JSON.stringify([asW.kid1, asW.g1]));
-  check(asW.brother?.role === 'Родственник' && /Родня (мужа|жены)/.test(asW.brother?.label || ''), 'брат умершего — родня супруга', JSON.stringify(asW.brother));
+  check(asW.brother?.role === 'Родственник' && (K339 ? /^Брат (мужа|жены)$/ : /Родня (мужа|жены)/).test(asW.brother?.label || ''), 'брат умершего — родня супруга' + (K339 ? ' («Брат жены», 339)' : ''), JSON.stringify(asW.brother));
   check(asW.tree && !asW.bad.length && errors.length === before6, 'вдова или вдовец: древо и год без ошибок', errors.slice(before6, before6 + 3).join(' | '));
 
   const advance = n => { for (let i = 0; i < n; i++) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false; advanceMonth(); } };
@@ -698,9 +702,14 @@ function buildFamily(o = {}) {
     advance(12);
     return { g1: g1?.minor?.text || '', g3: g3?.minor?.text || '', g3kind: g3?.minor?.kind || '', ok, kind: care?.kind, hostRole: host?.role, mode, bad: __bad() };`), fam8);
   check(asF.g1.includes('Живёт у папы'), 'мама, которая собирается переезжать, опеку не берёт — внучка живёт у папы', asF.g1);
+  if (K339) { // 275.95: с 339 опеку берёт родня по древу (minorHome274 → тётя, дядя, взрослый двоюродный), как у ребёнка-игрока
+    check(asF.g3kind === 'relative' || asF.g3kind === 'foster', 'с 339: ребёнок без родителей — у родни по древу или в приёмной семье', asF.g3);
+    check(asF.ok && (['relative', 'foster', 'residential'].includes(asF.kind)) && asF.mode === 'host', 'с 339: опека — у родни или приёмная семья, жильё — у опекуна', JSON.stringify([asF.kind, asF.hostRole, asF.mode]));
+  } else {
   check(asF.g3kind === 'foster' && !/тёт|дяд/i.test(asF.g3), 'тётя и дядя опеку автоматически не берут — как у ребёнка-игрока', asF.g3);
   check(asF.ok && ['foster', 'residential'].includes(asF.kind) && ['Приёмный опекун', 'Воспитатель детского дома'].includes(asF.hostRole) && asF.mode === 'host',
     'без родителей, бабушек, дедушек и взрослых братьев и сестёр — приёмная семья или детский дом', JSON.stringify([asF.kind, asF.hostRole, asF.mode]));
+  }
   check(!asF.bad.length && errors.length === before9, 'опека: год без ошибок', errors.slice(before9, before9 + 3).join(' | '));
 
   // 3и. Продолжение за мать умершего: отец — её муж (союз родителей), наследник по закону, как до перехода.
