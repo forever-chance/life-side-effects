@@ -348,6 +348,26 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
       const src11 = fs.readFileSync(path.join(ROOT, 'elder338.js'), 'utf8');
       ck(() => /transformLife274=function\(F[\s\S]{0,200}finally\{try\{if\(F\)delete F\.elder338/.test(src11), '11. продолжение 274 снимает s.elder338 (обёртка transformLife274)');
 
+      // ---------- 13. Просьба партнёра о его родителе ----------
+      const r13 = await ev(pg, () => {
+        Math.random = __calm(seeded269(13));
+        __e338({ cc: 'de', age: 50, pAge: 70, health: 90, tie: 'warm', cash: 1e6 });
+        s.people = s.people.filter(p => p.role !== 'Партнер');
+        const P = __person('Партнер', 70, 50, 'm'); P.cohabit = true; P.married = true; P.country = s.country; P.city18 = residenceCity();
+        const L = __person('Родственник', 50, 86, 'f'); L.country = s.country; L.city18 = residenceCity(); L.bio27 = { health: 35 }; P.bio27 = Object.assign(P.bio27 || {}, { parents: [L.id] });
+        const via = inlaw338(L);
+        const out = { via: via?.id === P.id, need: updateAging58(L).need };
+        const w = __open({ type: 'el338', kind: 'inlaw', n: L.id, k: P.id, req: __req(L.id) });
+        out.win = { title: w.title, labels: w.labels, bad: __bad(w.text) };
+        const half = w.labels.find(l => /^Помощница пополам/.test(l));
+        __click(half); __close();
+        const c = L.aging58.care; out.mode = c?.mode; out.split = (c?.split338 || []).map(x => x.id === P.id && x.share);
+        return out;
+      });
+      ck(() => r13.via && r13.need > 0, '13. родитель партнёра — по древу (свёкор, свекровь, тесть, тёща)', r13);
+      ck(() => /^Просьба/.test(r13.win.title) && r13.win.labels.length === 4 && !r13.win.bad, '13. окно «Просьба · Имя»: четыре варианта, текст без разметки', r13.win);
+      ck(() => r13.mode === 'servicePlayer' && r13.split[0] === .5, '13. «Помощница пополам» — половина на партнёре', r13);
+
       // ---------- 12. Прогон: 15 лет с родителями ----------
       const r12 = await ev(pg, () => {
         Math.random = __calm(seeded269(12));

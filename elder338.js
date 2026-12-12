@@ -61,12 +61,14 @@ function forms338(p){
 // [м|ж] — герой; <м|ж> — o.p ({N}); {м|ж} — o.k ({K}).
 function fill338(text,o={}){
  const p=o.p||null,k=o.k||null,F=forms338(p);
- const tok={N:o.N??nm338(p),K:o.K??nm338(k),X:o.X??'',Y:o.Y??'',H:o.H??'',R:F.R,r:F.r,G:F.G,D:F.D,A:F.A,T:F.T};
+ // Родителя героя зовём «мама», «папа» (в начале фразы — с заглавной: {N}/{K}, посреди — {n}/{k}), остальных — по имени.
+ const who=(x,big)=>{const c=x&&cases338[x.role];return c?(big?c.R:c.r):nm338(x);};
+ const tok={N:o.N??who(p,true),n:o.N??who(p,false),K:o.K??who(k,true),k:o.K??who(k,false),X:o.X??'',Y:o.Y??'',H:o.H??'',R:F.R,r:F.r,G:F.G,D:F.D,A:F.A,T:F.T};
  return String(text??'')
   .replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,m,f)=>she338()?f:m)
   .replace(/<([^|>]*)\|([^>]*)>/g,(_,m,f)=>p?.gender==='f'?f:m)
   .replace(/\{([^{}|]*)\|([^{}]*)\}/g,(_,m,f)=>k?.gender==='f'?f:m)
-  .replace(/\{(N|K|X|Y|H|R|r|G|D|A|T)\}/g,(_,x)=>tok[x]??'');
+  .replace(/\{(N|n|K|k|X|Y|H|R|r|G|D|A|T)\}/g,(_,x)=>tok[x]??'');
 }
 // Запись «Истории»: true — запись попала (метки ставим только тогда).
 function rec338(key,o={}){
@@ -117,7 +119,7 @@ function heavy338(p){
  return t0!=null&&fin338(p.age)>=K.age&&tick338()-t0>=K.months?K.need:0;
 }
 function ill338(p){
- const I=p?.ill338;if(!I||!p.alive)return 0;
+ const I=p?.ill338;if(!I||!p.alive||p.role!=='Партнер')return 0; // расстались — уход за бывшим не на вас
  if(I.st==='active'){
   if(I.end!=='forever'&&Number.isFinite(I.due)&&I.due<=tick338())return I.end==='stable'?fin338(I.stable):0;
   return fin338(I.need);
@@ -642,13 +644,13 @@ function winInlaw338(q){
  };
  const partnerDo=()=>{
   P.care338??={};P.care338.kin=(P.care338.kin||[]).filter(x=>x.id!==K.id);
-  if(sameCity338(P,K)){P.care338.kin.push({id:K.id,h:net,t:tick338()});rec338('inlawPartner',{p:P,k:K});}
+  P.care338.kin.push({id:K.id,h:net,t:tick338()});rec338('inlawPartner',{p:P,k:K});
   rel338(K,{strain:2});
  };
  return {title:fill338(S.title,o),text:fill338(S.text,o),opts:[
   selfOpt338(P,fill338(S.opts.self,{H:net})),
   opt338(fill338(S.opts.half,{X:money(half)}),halfDo,{disabled:short,why:T338.sc.why.money}),
-  opt338(fill338(S.opts.partner,{k:K}),partnerDo),
+  opt338(fill338(S.opts.partner,{k:K}),partnerDo,{disabled:!sameCity338(P,K),why:T338.sc.why.far}),
   opt338(S.opts.no,()=>{rec338('inlawNo',{p:P,k:K});try{if(typeof withCause27547==='function')withCause27547('home',()=>rel338(K,{strain:4}),this,[]);else rel338(K,{strain:4});}catch(e){rel338(K,{strain:4});}})]};
 }
 function winHeavy338(q){
