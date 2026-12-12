@@ -52,7 +52,7 @@
   {"id": "psychology", "name": "Психология", "field": "care", "levels": "BMP", "grads": [["psychologist", "вуз"], ["clinpsych", "вуз + допуск"]]},
   {"id": "socialwork", "name": "Социальная работа", "field": "care", "levels": "BM", "grads": [["socialworker", "вуз"], ["careworker", "с улицы"]]},
   {"id": "pharmtech", "name": "Фармацевтический техник", "field": "care", "levels": "KC", "grads": [["pharmacyassistant", "курс в США и Великобритании, колледж в Германии и России"]]},
-  {"id": "dentaltech", "name": "Зубной техник", "field": "care", "levels": "C", "grads": [["dentaltech", "колледж"]]},
+  {"id": "dentaltech", "name": "Зубной техник", "field": "care", "levels": "CB", "grads": [["dentaltech", "колледж или бакалавриат"]]},
   {"id": "vettech", "name": "Ветеринарный техник", "field": "care", "levels": "C", "grads": [["vetassistant", "с улицы, колледж поднимает шанс"]]},
   {"id": "imaging", "name": "Медицинская визуализация", "field": "care", "levels": "CB", "grads": [["radiographer", "колледж + допуск"]]},
   {"id": "caregiving", "name": "Уход за больными", "field": "care", "levels": "K", "grads": [["careworker", "курс или с улицы"], ["orderly", "с улицы"]]},

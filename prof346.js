@@ -10,6 +10,8 @@
 //   как в 295. У всех license:false — допуск даёт путь входа «+ допуск» 295 (E.lic), как у сварщика и воспитателя.
 // • Пути, экзамены, ординатура, служба, навыки, практика, тело — данными в словарях 290/295, prof305-data.js,
 //   prof321-data.js, skills318-data.js, practice343-data.js, injury315-data.js. Здесь — то, что без кода не встанет:
+//   – где в стране ни одно заведение не учит нужной специальности (колледжей в данных 279.1 почти нет), её дают
+//     заведения с базовой программой направления (обёртка uniSpecialties290);
 //   – старый диплом (без v295) для новой профессии — базовая программа направления (план 279, раздел 4): медицина —
 //     «Лечебное дело» (врач и узкие врачи после ординатуры), уход — «Сестринское дело» (санитар); к стоматологу,
 //     фармацевту, ветеринару и прочим он не ведёт (обёртки route295 и opensAt310). Права старых дипломов на прежние
@@ -27,7 +29,7 @@ const prof346On=typeof prof346Profs!=='undefined'&&typeof professions16!=='undef
 const new346=new Set(prof346On?prof346Profs.map(r=>r[0]):[]);
 const spec346=new Set(typeof prof346Specialists!=='undefined'?prof346Specialists:[]);
 const B346={};
-for(const k of ['route295','opensAt310','dipNeed310','need305','pre305','residNote305','jobDetailData20','employerFor271',
+for(const k of ['uniSpecialties290','route295','opensAt310','dipNeed310','need305','pre305','residNote305','jobDetailData20','employerFor271',
  'adultJobEligible55','npcEligible27'])B346[k]=typeof window[k]==='function'?window[k]:null;
 
 // ---------- профессии ----------
@@ -75,9 +77,40 @@ if(prof346On&&B346.employerFor271)employerFor271=function(country,city,professio
  return B346.employerFor271.call(this,country,city,professionId,seed);
 };
 
-// ---------- старый диплом — базовая программа направления ----------
 const baseSpec346={};
 if(prof346On&&typeof prof290Data!=='undefined')for(const [id,sp] of Object.entries(prof290Data.specs||{}))if(sp.base&&!baseSpec346[sp.f])baseSpec346[sp.f]=id;
+
+// ---------- где учиться: дыры в данных заведений ----------
+// Данные заведений 279.1 — университеты; колледжей в них почти нет. Где в стране ни одно заведение не учит нужной
+// специальности (акушерство, скорая помощь, зубной техник, медицинская визуализация — в большинстве стран; фармация,
+// ветеринария, общественное здоровье, психология — в некоторых), её дают заведения с базовой программой направления
+// (медицина — «Лечебное дело», уход — «Сестринское дело») на своих ступенях. Только для специальностей новых профессий;
+// «Педиатрия» — нет (отдельный факультет только в России).
+const fill346=['dentistry','pharmacy','vet','publichealth','midwifery','paramedic','physio','psychology','dentaltech','imaging'];
+const uni346=new Map(),has346=new Map();
+function uniOf346(id){
+ if(!uni346.size&&typeof universities16!=='undefined')for(const u of universities16)uni346.set(u.id,u);
+ return uni346.get(id)||null;
+}
+function hasSpec346(cc,sp){
+ const k=cc+'|'+sp;
+ if(!has346.has(k)){
+  const f=prof290Data.specs[sp]?.f;
+  has346.set(k,typeof universities16!=='undefined'&&universities16.some(u=>u.country===cc&&!u.retired2791&&B346.uniSpecialties290(u.id,f).includes(sp)));
+ }
+ return has346.get(k);
+}
+if(prof346On&&B346.uniSpecialties290)uniSpecialties290=function(uniId,field,...rest){
+ const list=B346.uniSpecialties290.call(this,uniId,field,...rest);
+ try{
+  const base=baseSpec346[field];if(!base||!list.includes(base))return list;
+  const u=uniOf346(uniId);if(!u||u.retired2791)return list;
+  const add=fill346.filter(sp=>prof290Data.specs[sp]?.f===field&&!list.includes(sp)&&!hasSpec346(u.country,sp));
+  return add.length?list.concat(add):list;
+ }catch(e){console.error(e);return list;}
+};
+
+// ---------- старый диплом — базовая программа направления ----------
 function baseOpens346(p){
  const sp=typeof spec290==='function'?spec290(baseSpec346[p.field]):null;
  if(!sp)return false;

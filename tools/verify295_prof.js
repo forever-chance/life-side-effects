@@ -30,6 +30,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 const note = t => console.log('     ' + t);
+// 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
+const NEW346 = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'prof346-data.js'), 'utf8'); return new Set([...t.matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 async function openGame(browser, { no295 = false, seed = 2950 } = {}) {
@@ -101,7 +103,7 @@ function helpers() {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('prof295-data.js'), j = order.indexOf('prof295.js'), boot = order.indexOf('bootstrap61.js');
       check(d >= 0 && j === d + 1 && require('./order_check').tail(order, j, boot) /* 275.75: общая проверка порядка */ /* 275.60: за ними — только точечные 2756x+ */ && order.indexOf('inflation294.js') < d && order.indexOf('prof290.js') < d, 'index.html: prof295-data.js и prof295.js последними перед bootstrap61.js (после inflation294.js и prof290.js)', order.slice(Math.max(0, d - 3), j + 2));
-      check(/prof295-data\.js\?v=295"/.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
+      check(/prof295-data\.js\?v=(295|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof295-data.js', 'prof295.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту');
       check(/'life-offline-(29[5-9]|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш 295 или новее');
@@ -149,7 +151,7 @@ function helpers() {
       // при homeDiplomaLicense295 старый диплом колледжа своей страны даёт медсестре допуск сам (колледж — путь в ru us jp de)
       const d = G.diff(before, oldHeroes), loosen = new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(homeLic ? ['nurse'] : [])]);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
-      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0])).map(x => k + ':' + x));
+      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0]) && !NEW346.has(x.split('/')[0])).map(x => k + ':' + x));
       check(!closed.length, 'старые дипломы и без диплома: по сравнению с docs/prof290/gates-before.json ни одна профессия не закрылась ни в одной стране', closed.slice(0, 4));
       check(!other.length, 'открылись только смягчения 295: автомеханик, повар, пекарь с улицы (где так по стране), госслужба — бакалавр любого направления' + (homeLic ? ', медсестра колледжа своей страны (ru us jp de)' : ''), other.slice(0, 6));
       if (homeLic) check(other.length === 0 && Object.entries(d).some(([, v]) => v.opened.some(x => /^nurse\/(ru|us|jp|de)$/.test(x))) && Object.entries(d).every(([, v]) => v.opened.filter(x => /^nurse\//.test(x)).every(x => /^nurse\/(ru|us|jp|de)$/.test(x))), 'медсестра со старым дипломом колледжа — только в России, США, Японии, Германии');
