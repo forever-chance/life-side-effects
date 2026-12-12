@@ -178,11 +178,11 @@ if(B340.offerOccasion54)offerOccasion54=function(host=null,kind=null,paid=null,d
  if(host&&blockedP340(host.id))return null;
  if(kind&&blockedK340(kind))return null;
  // Вид, на который не зовут, — без подписи на время вызова: прежний выбор вида (pick) тот же, приглашение не создаётся.
- const hid={};
- for(const k of Object.keys(st340r()?.no?.k||{}))if(k!=='funeral'&&occasionNames54[k]){hid[k]=occasionNames54[k];delete occasionNames54[k];}
+ const keep=Object.entries(occasionNames54),hid=Object.keys(st340r()?.no?.k||{}).filter(k=>k!=='funeral'&&occasionNames54[k]);
+ for(const k of hid)delete occasionNames54[k];
  offering340++;
  try{return B340.offerOccasion54.call(this,host,kind,paid,deceased,...rest);}
- finally{offering340--;Object.assign(occasionNames54,hid);}
+ finally{offering340--;if(hid.length){for(const k of Object.keys(occasionNames54))delete occasionNames54[k];for(const [k,v] of keep)occasionNames54[k]=v;}}
 };
 function noCall340(q,how){
  const z=st340(),T=t340();
@@ -381,7 +381,7 @@ function weddingEv340(host,partner,q,L0){
  if(!e)return;
  e.h=T;e.g=guests340(e,T);e.x=extraN340(e);
  let esc=null;
- if(q)e.hero=heroOf340(q)||'no';
+ if(q){e.hero=heroOf340(q)||'no';if(e.hero==='expired'&&!q.dec340)expired340(q);}
  else if(minor340(e)&&kidCan340(e)&&s.age>=C340.kidMin&&(esc=escort340(T))){e.hero='child';e.esc=esc.id;}
  else e.hero=s.age<C340.kidMin?'small':'no';
  // Запись 270 о свадьбе — та, что появилась за вызов.
@@ -403,7 +403,7 @@ function heroOf340(q){
   if(['cancelled','declined','interrupted'].includes(tr.status))return 'cancelled';
   return null;
  }
- if(q.status==='declined')return q.condolence27523?'support':q.why340?'excused':'declined';
+ if(q.status==='declined')return q.condolence27523?'support':q.why340||q.noTrip27523?'excused':'declined'; /* noTrip27523: «поехать не получится» — уважительно */
  if(q.status==='expired')return 'expired';
  if(q.status==='cancelled')return 'cancelled';
  return null;
@@ -452,7 +452,7 @@ function jubEv340(p,T){
  const e=addEv340({k:'jub',who:p.id,host:p.id,age:p.age,t0:T,cc,city,tier:tier340(p),inv:null});
  if(!e)return;
  // Приглашение — прежним путём (день рождения), если можно звать; иначе юбилей пройдёт без вас.
- if(s.age>=15&&!s.dead){
+ if(s.age>=15&&!s.dead&&!busy340(p,T)){
   const z=events54(),last=z.lastOffer,L1=s.log?.[0];
   let q=null;
   jubHost340=p;
@@ -569,7 +569,7 @@ function evYou340(e){
 function evHint340(e){return [date340(e.h??e.t0),e.city,evYou340(e)].filter(Boolean).join(' · ');}
 function greetWho340(e){return living(e.k==='jub'?e.who:e.host)||null;}
 function greetOk340(e){
- if(!e||e.h==null||e.gr||!['no','expired','declined','excused','cancelled','small'].includes(e.hero))return false;
+ if(!e||e.h==null||e.gr||!['no','expired','declined','excused','cancelled'].includes(e.hero))return false;
  if(!['funeral','jub','wedding','birth'].includes(e.k))return false;
  if(t340()-e.h>C340.greet.months)return false;
  const p=greetWho340(e);return !!p&&p.id!=='player';
