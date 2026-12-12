@@ -563,7 +563,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
         divMenu27581(P.id); __click(/^Дети живут у папы/);
         out.sch = s.div27581.c[P.id].sch341;
         out.gateOpen = false;
-        return new Promise(res => setTimeout(() => {
+        return new Promise(res => setTimeout(() => { try {
           out.gateOpen = /Неделя не сходится/.test(__modal()); __close();
           // Ход месяца: «как есть» при полной неделе — тоже «каникулы и праздники».
           const Q = __pair(); const b = __kid(7, 'm', Q); __split(Q);
@@ -582,7 +582,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
           window.heroAt278 = () => ({ at: 'lang' }); visitsMonth341(); out.lang = (cp.missN341 || 0) - m0;
           window.heroAt278 = keep;
           res(out);
-        }, 30));
+        } catch (e) { res({ error: String(e.message || e) }); } }, 30));
       });
       if (r.error) check(false, '9. сценарий', r);
       else {
