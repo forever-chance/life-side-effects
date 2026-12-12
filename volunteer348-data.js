@@ -147,7 +147,7 @@ const vol348T={
  rowWhat:'Что делать',rowHours:'Часы',rowHoursV:'{H} ч/нед.',rowAcc:'Отбор',rowAccV:'возьмут — {X}%',
  btnStart:'Начать · {H} ч/нед.',btnApply:'Подать заявку · возьмут {X}%',btnHours:'{H} ч/нед.',btnBack:'Назад',btnDone:'Готово',
  btnStop:'Закончить',btnStopHint:'часы освободятся',
- btnDonate:'Сдать кровь',btnDonateHint:'{X}',btnAuto:'Сдавать регулярно',btnAutoOff:'Сдавать, когда решу [сам|сама]',
+ btnDonate:'Сдать кровь',btnDonateHint:'около часа · следующая — через {M} мес.',btnAuto:'Сдавать регулярно',btnAutoOff:'Сдавать, когда решу [сам|сама]',
  autoHint:'раз в {M} мес., пока можно',
  whyDonAge:'Сдавать кровь — с {A} до {B} лет',whyDonGap:'Следующая сдача — {D}',whyDonHealth:'Сейчас нельзя: здоровье',
  whyDonBaby:'Сейчас нельзя: беременность',

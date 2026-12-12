@@ -170,7 +170,7 @@ function card348(title,sub,rows,opts,main,foot,settings){
 }
 function volMenu348(){
  if(!s||s.dead)return;
- const T=T348,z=z348(),c=z?.cur,rows=[],opts=[],main=[];
+ const T=T348,z=z348(),c=z?.cur,rows=[],opts=[],main=[],foot=[],settings=[];
  if(c){
   const K=K348[c.k];
   rows.push({label:T.rowNow,value:fill348(T.rowNowV,{K:kname348(c.k),H:c.h})});
@@ -180,9 +180,10 @@ function volMenu348(){
   if(c.tired!=null)rows.push({label:T.rowTired,value:T.rowTiredV});
   for(const h of C348.hours){
    const l=fill348(T.btnHours,{H:h}),over=h>maxH348()?fill348(T.whyHours,{H:maxH348()}):'';
-   opts.push({label:l,hint:h===c.h?'выбрано':'',disabled:!!over,why:over,fn:()=>setHours348(h)});
+   opts.push({label:l,hint:h===c.h?'выбрано':'',disabled:!!over,why:over,fn:()=>setHours348(h)});settings.push(l);
   }
   opts.push({label:T.btnStop,hint:T.btnStopHint,fn:()=>{stop348('stop');try{save();}catch(e){}volMenu348();}});
+  foot.push(T.btnStop);
  }else{
   if(s.age<C348.age)rows.push({label:T.rowWhat,value:T.introYoung});
   for(const k of vol348Order){
@@ -199,7 +200,8 @@ function volMenu348(){
  rows.push({label:T.rowDon,value:dn>0?fill348(T.rowDonV,{N:pl348(dn,T.times)}):T.rowDonNone,note:B.note});
  if(s.age>=B.age[0]){
   const dw=donWhy348();
-  opts.push({label:T.btnDonate,hint:dw?'':fill348(T.btnDonateHint,{X:B.note}),disabled:!!dw,why:dw,fn:()=>{donate348(false);try{save();}catch(e){}volMenu348();}});
+  opts.push({label:T.btnDonate,hint:dw?'':fill348(T.btnDonateHint,{M:donGap348()}),disabled:!!dw,why:dw,fn:()=>{donate348(false);try{save();}catch(e){}volMenu348();}});
+  if(!dw)main.push(T.btnDonate);
   const auto=!!z?.don?.auto,gap=donGap348();
   opts.push({label:auto?T.btnAutoOff:fill348(T.btnAuto),hint:auto?'':fill348(T.autoHint,{M:gap}),fn:()=>{st348().don.auto=!auto;try{save();}catch(e){}volMenu348();}});
  }
@@ -209,7 +211,11 @@ function volMenu348(){
   opts.push({label:T.btnReg,hint:rw?'':T.regHint,disabled:!!rw,why:rw,fn:()=>{join348();try{save();}catch(e){}volMenu348();}});
  }
  opts.push({label:T.btnDone,fn:close348});
- card348(T.title,c?'':T.intro,rows,opts,main,[T.btnDone]);
+ foot.push(T.btnDone);
+ if(c)return card348(T.title,'',rows,opts,main,foot,settings);
+ // Выбор вида — обычным списком (в карточке десять видов ушли бы в «Подробнее»).
+ const text=[T.intro,...rows.map(r=>r.label+': '+String(r.value).charAt(0).toLowerCase()+String(r.value).slice(1)+(r.note?'. '+r.note:'.'))].join('\n');
+ show(T.title,text,opts);
 }
 window.volMenu348=volMenu348;
 function setDraft348(k,h){draftFor348(k).h=h;startMenu348(k);}
