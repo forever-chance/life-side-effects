@@ -109,7 +109,7 @@ function pfNeed339(){
 }
 function pfCity339(P,cc){
  const list=cities[cc]||[],row=row339(cc);
- if(P.country===cc&&P.city18&&list.includes(P.city18)&&Math.random()<row.near)return P.city18;
+ if(P.country===cc&&P.city18&&list.includes(P.city18)&&rnd(0,999)<row.near*1000)return P.city18;
  const other=list.filter(x=>x!==P.city18);
  return pick(other.length?other:list.length?list:[P.city18||residenceCity()]);
 }
@@ -127,7 +127,7 @@ function pf339(P){
     try{if(typeof assignFamilyName166==='function'){const f=()=>assignFamilyName166(p,cc,P.origins?.[0]);typeof withYear271fSafe2742==='function'?withYear271fSafe2742(p.birthYear,f):f();}}catch(e){}
     p.origins=[...(P.origins||[])];p.citizenships=[cc];
     enrichPerson(p);
-    p.privateCash=Math.round(countries[cc].cost*(C.cash[0]+Math.random()*(C.cash[1]-C.cash[0])));
+    p.privateCash=Math.round(countries[cc].cost*(C.cash[0]+rnd(0,1000)/1000*(C.cash[1]-C.cash[0])));
     s.people.push(p);made.push(p);return p;
    };
    const father=mk('m',fAt),mother=mk('f',mAt);
@@ -149,11 +149,11 @@ function pf339(P){
    const N=Math.min(C.sibMax,Math.max(0,(typeof familySizeRoll274==='function'?familySizeRoll274(cc,Number.isFinite(P.birthYear)?P.birthYear:s.year-P.age):2)-1));
    const sibs=[];
    for(let i=0;i<N;i++){
-    const age=Math.max(0,P.age+(Math.random()<.5?-1:1)*rnd(1,8));
+    const age=Math.max(0,P.age+(rnd(0,1)?-1:1)*rnd(1,8));
     if(mother.age-age<18||mother.age-age>44)continue;
-    const p=makeSibling274([mother,father],age,pick(['f','m']),{country:cc,city:Math.random()<.6?home:pfCity339(P,cc)});
+    const p=makeSibling274([mother,father],age,pick(['f','m']),{country:cc,city:rnd(0,9)<6?home:pfCity339(P,cc)});
     made.push(p);sibs.push(p);
-    p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+Math.random()*.5)):0;
+    p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+rnd(0,1000)/2000)):0;
    }
    const mDeath=kinDeathAge2742(mAt,mother.age),fDeath=kinDeathAge2742(fAt,father.age);
    if(mDeath!==null)kinDie2742(mother,mDeath,mother.age);
@@ -228,7 +228,7 @@ function aunts339(){
     const mom=gps.find(q=>q.gender==='f'),momBY=mom?(Number.isFinite(mom.birthYear)?mom.birthYear:(mom.alive!==false?s.year-mom.age:null)):null;
     const row=row339(cc);
     for(let i=0;i<n;i++){
-     const age=X.age+(Math.random()<.5?-1:1)*rnd(1,C339.aunts.gap);
+     const age=X.age+(rnd(0,1)?-1:1)*rnd(1,C339.aunts.gap);
      if(age<0)continue;
      if(momBY!=null){const at=(s.year-age)-momBY;if(at<18||at>44)continue;}
      const city=kinCity2742(cc,residenceCity(),.25+row.aunt*.4,X.city18||null);
@@ -237,7 +237,7 @@ function aunts339(){
      const dies=kinDeathAge2742(0,age);
      if(dies!==null){kinDie2742(p,dies,age);continue;}
      kinRetire2742(p);
-     p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+Math.random()*.5)):0;
+     p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+rnd(0,1000)/2000)):0;
      kinCouple2742(p,x=>{if(x&&!made.includes(x))made.push(x);return x;},unions);
     }
    }
