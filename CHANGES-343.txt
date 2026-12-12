@@ -69,5 +69,8 @@ life-offline-317.102. Тест — tools/verify343_practice.js (с индекс�
 - Мысль 277.1 «может, работать на себя?» и сцены (клиент не заплатил, сложный клиент).
 - Онлайн-практика при переезде за границу (как удалёнка 336) — пока заново.
 
-Тесты
-- verify343_practice.js — с индексом и INF=off (см. итог ниже), BASE=1 — падает.
+Тесты (после слияния с main 342, по одному)
+- verify343_practice.js — 50 ok с индексом и 50 ok с INF=off; BASE=1 — 30 FAIL (как и должно).
+- verify27514_budget 37 ok, verify282_lifestyle 47 ok (до слияния с 342), verify283_pensions 52 ok, verify276_time 142 ok,
+  verify299_jobs 106 ok, verify319_pedagogy 44 ok, verify337_career 48 ok, verify273_card 216 ok; text_audit — без
+  новых находок. Отдельного verify266 нет (налог проверен разделом 4 verify343).
