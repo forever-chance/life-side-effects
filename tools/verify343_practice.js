@@ -266,15 +266,18 @@ async function page(browser, { country = 'de', seed = 343, gender = 'f', on = tr
         __start('dogwalker38', 20);
         const exp0 = x.experience.jobs?.dogwalker38 || 0, sk0 = profLevel318('dogwalker38');
         for (let i = 0; i < 6; i++) __month();
+        s.practice343.cur.n = cap343(s.practice343.cur);
         out.own = owner283(); out.gap = gapMonths299(); out.irr = irrNow283() - irr0; out.sum = s.practice343.cur.sum;
         out.exp = (x.experience.jobs?.dogwalker38 || 0) - exp0; out.sk = profLevel318('dogwalker38') - sk0;
         out.stage = (s.pension283?.rec?.[s.country]?.m || 0);
         // Меньше 15 ч — подработка, а не занятость.
         s.practice343.cur.h = 10; out.own10 = owner283(); s.practice343.cur.h = 20;
+        const n0 = s.practice343.cur.n; s.practice343.cur.n = 0; out.own0c = owner283(); s.practice343.cur.n = n0;
         // Болезнь — половина; поездка — клиенты ждут.
         const T1 = s.clock.ticks + 1, v = amt343(T1);
         s.illness = { name: 'Грипп', severity: 'лёгкая', left: 2, treated: false }; out.sick = amt343(T1) / v; s.illness = null;
-        const hk = heroAt278; heroAt278 = () => ({ at: 'trip' }); out.trip = amt343(T1); heroAt278 = hk;
+        const hk = heroAt278; heroAt278 = () => ({ at: 'trip' }); out.trip = amt343(T1) / v; heroAt278 = hk;
+        heroAt278 = () => ({ at: 'lang' }); out.lang = amt343(T1); heroAt278 = hk;
         // Закрыть: перерыв — от конца практики.
         practiceMenu343(); out.closeBtn = __click(/^Закрыть практику$/); out.closeYes = __click(/^Закрыть практику$/);
         if ($('#modal').open) closeModal();
@@ -283,12 +286,12 @@ async function page(browser, { country = 'de', seed = 343, gender = 'f', on = tr
         out.gapAfter = gapMonths299();
         return out;
       });
-      check(!BASE && r && r.own0 === false && r.own && r.own10 === false, '5. от 15 ч — занятость (owner283), 10 ч — подработка', r && [r.own0, r.own, r.own10]);
+      check(!BASE && r && r.own0 === false && r.own && r.own10 === false && r.own0c === false, '5. от 15 ч с клиентами — занятость (owner283); 10 ч или без клиентов — нет', r && [r.own0, r.own, r.own10, r.own0c]);
       check(!BASE && r && r.gap0 >= 20 && r.gap === 0 && r.gapAfter === 3, '5. перерыв 299: пока практика — 0, после закрытия — от её конца', r && [r.gap0, r.gap, r.gapAfter]);
       check(!BASE && r && r.sum > 0 && Math.abs(r.irr - r.sum) < 1e-6 && r.stage > 0, '5. стаж 283: доход практики в «нерегулярном», месяцы стажа идут', r && [r.irr, r.sum, r.stage]);
       check(!BASE && r && r.exp > 0 && r.sk > 0, '5. стаж в профессии и навык 318 растут', r && [r.exp, r.sk]);
-      check(!BASE && r && Math.abs(r.sick - .5) < 1e-6 && r.trip === 0, '5. болезнь — половина месяца, поездка — клиенты ждут (без больничного и отпуска)', r && [r.sick, r.trip]);
-      check(!BASE && r && r.closeBtn && r.closeYes && r.cur === null && /Вы закрыли практику/.test(r.rec), '5. «Закрыть практику» — подтверждение, запись', r && [r.closeBtn, r.closeYes, r.rec]);
+      check(!BASE && r && Math.abs(r.sick - .5) < 1e-6 && Math.abs(r.trip - (1 - 7 / 30)) < 1e-6 && r.lang === 0, '5. болезнь — половина месяца, поездка — долей дней (неделя — минус 7/30), языковая программа — ноль', r && [r.sick, r.trip, r.lang]);
+      check(!BASE && r && r.closeBtn && r.closeYes && r.cur === null && /Вы закрыли практику после \d+ (мес\.|года|лет)/.test(r.rec), '5. «Закрыть практику» — подтверждение, запись', r && [r.closeBtn, r.closeYes, r.rec]);
       check(errors.length === 0, '5. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -376,6 +379,138 @@ async function page(browser, { country = 'de', seed = 343, gender = 'f', on = tr
       check(!BASE && r && r.bad && r.bad.length === 0, '8. NaN нет', r && r.bad);
       check(errors.length === 0, '8. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    // ---------- 9. По проверке xhigh ----------
+    if (want(9)) {
+      // 9.1 Налог с практики после переезда — по курсу; сирота после отката не облагается.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 3491, country: 'ru' });
+        const r = await ev(pg, () => {
+          __adult(30); if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
+          s.birthMonth = (s.clock.month + 9) % 12;
+          __start('tutor', 30, 'mid', true); for (let i = 0; i < 6; i++) { const q = __person('Друг', 60, 30); q.city18 = residenceCity(); }
+          for (let i = 0; i < 5; i++) __month();
+          const out = {}; const t = tax266(); out.rub = t.practice343; out.cc = t.p343c;
+          s.citizenships = [...(s.citizenships || []), 'de']; relocateWithFamily('de', null, 0); __close();
+          out.now = s.country; out.fx = fxRate86('ru', 'de');
+          out.base = taxBase266(tax266()) - B343.taxBase266.call(null, tax266());
+          out.expect = out.rub * out.fx * rate343('de') / taxRate266('de');
+          // Сирота: поле пережило день рождения (откат) — не облагается и сбрасывается при зачислении.
+          const t2 = tax266(); t2.p343t0 = s.clock.ticks - 20; out.orphanBase = taxBase266(t2) - B343.taxBase266.call(null, t2);
+          return out;
+        });
+        check(!BASE && r && r.cc === 'ru' && r.now === 'de' && r.rub > 0 && Math.abs(r.base - r.expect) < 1e-6, '9.1 налог с практики после переезда в другую страну — по курсу (рубли не облагаются как евро)', r);
+        check(!BASE && r && r.orphanBase === 0, '9.1 поле, пережившее день рождения (откат и возврат), не облагается', r && r.orphanBase);
+        check(errors.length === 0, '9.1 ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      // 9.2 Прогноз: налог с практики при нескольких проходах fixes27569; тот же механизм у авторских 326.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4311, country: 'de' });
+        const r = await ev(pg, () => {
+          __adult(30, true); if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
+          __start('tutor', 10, 'mid', true); for (let i = 0; i < 6; i++) { const q = __person('Друг', 60, 30); q.city18 = residenceCity(); }
+          for (let i = 0; i < 8; i++) __month();
+          s.birthMonth = (s.clock.month + 3) % 12; s.cash = c().cost * .15;
+          const out = {}; const p0 = fc27569.passes; const fc = forecast27514(6); out.passes = fc27569.passes - p0;
+          out.row = fc.find(x => x.tax343 > 0) || null; out.bdTax343 = fc[2].tax343 || 0;
+          out.pred = fc.map(x => Math.round(x.cash));
+          out.got = []; for (let k = 1; k <= 6; k++) { s.illness = null; __month(); out.got.push(Math.round(s.cash)); }
+          // Механизм 326: та же обёртка над lifestyleBase282.forecast27514 — каждая таблица прохода получает налог.
+          const keep = lifestyleBase282.forecast27514;
+          if (typeof tx326 !== 'undefined') {
+            tx326 = { T: s.clock.ticks, bd: s.clock.ticks + 2, due: 1000, done: new WeakSet() };
+            const tbl = () => [1, 2, 3].map(k => ({ k, tick: s.clock.ticks + k, tax: 0, cash: 0, notes: [] }));
+            const A = lifestyleBase282.forecast27514(3), B = lifestyleBase282.forecast27514(3);
+            out.t326 = [A.find(x => x.tick === s.clock.ticks + 2)?.tax326 || 0, B.find(x => x.tick === s.clock.ticks + 2)?.tax326 || 0];
+            tx326 = null; void tbl; void keep;
+          }
+          return out;
+        });
+        check(!BASE && r && r.passes >= 2 && r.bdTax343 > 0, '9.2 прогноз в несколько проходов (fixes27569) не теряет налог с практики в день рождения', r && [r.passes, r.bdTax343]);
+        check(!BASE && r && r.pred && r.pred.slice(0, 4).every((v, i) => Math.abs(v - r.got[i]) <= 2), '9.2 остаток прогноза через день рождения = факт', r && [r.pred, r.got]);
+        check(!BASE && r && r.t326 && r.t326[0] === 1000 && r.t326[1] === 1000, '9.2 налог с авторских 326 — в каждой таблице прохода прогноза (прежняя ошибка того же вида)', r && r.t326);
+        check(errors.length === 0, '9.2 ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      // 9.3–9.5 Прогноз = факт: переезд в другой город, травма, короткая поездка; стража — по тику шага.
+      for (const MODE of ['city', 'inj', 'trip', 'jail']) {
+        const { pg, ctx, errors } = await page(browser, { seed: 4303, country: 'de' });
+        const r = await ev(pg, (MODE) => {
+          __adult(30); if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
+          const pid = MODE === 'inj' ? 'cleaner' : 'dogwalker38';
+          __start(pid, 30, 'mid', true); for (let i = 0; i < 6; i++) { const q = __person('Друг', 60, 30); q.city18 = residenceCity(); }
+          for (let i = 0; i < 8; i++) __month();
+          s.cash += c().cost;
+          const T = s.clock.ticks, out = { n0: s.practice343.cur.n };
+          if (MODE === 'city') { s.housing.city = (cities.de || []).find(k => k !== residenceCity()); }
+          if (MODE === 'inj') { const z = incidents56(); z.injury = { id: 'x', kind: 'ankle', status: 'recovering', ends: T + 2 }; }
+          if (MODE === 'trip') travel52().trips.push({ id: 'trip343', country: s.country, city: cities[s.country].filter(c => c !== residenceCity())[0], days: 3, comfort: 'standard', companion: null, home: s.country, homeCity: residenceCity(), fee: 0, total53: 0, created: T, departure: T + 1, review: T + 1, status: 'planned', hours: 0, leaveNeed: 0 });
+          if (MODE === 'jail') { const J = s.justice91 || (s.justice91 = {}); (J.cases94 || (J.cases94 = [])).push({ id: 'j343', sentence: { kind: 'custody', starts: T + 2, ends: T + 4 } }); }
+          out.pred = []; for (let k = 1; k <= 6; k++) out.pred.push(at27514(k, () => amt343(s.clock.ticks)));
+          out.got = []; out.rep = [];
+          for (let k = 1; k <= 6; k++) { s.illness = null; __month(); out.got.push(s.practice343.cur.got?.v || 0); out.rep.push(s.practice343.cur.rep); }
+          return out;
+        }, MODE);
+        const ok = r && r.pred && r.pred.every((v, i) => Math.abs(v - r.got[i]) < 1e-6);
+        const extra = MODE === 'city' ? r && r.got[0] === 0 && r.got[2] > 0 : MODE === 'trip' ? r && r.got[0] > 0 : MODE === 'jail' ? r && r.got[1] === 0 && r.got[2] === 0 && r.got[4] > 0 : r && r.got[1] > r.got[0];
+        check(!BASE && ok && extra, '9.' + { city: 3, inj: 5, trip: 4, jail: 4 }[MODE] + ' прогноз = факт: ' + { city: 'переезд в другой город (офлайн-клиенты остались, на новом месте — заново)', inj: 'травма до срока', trip: 'поездка на 3 дня — долей дней, шаг клиентов тот же', jail: 'стража — по тику шага' }[MODE], r && r.pred ? [r.pred.map(Math.round), r.got.map(Math.round)] : r);
+        check(errors.length === 0, '9.' + MODE + ' ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      // 9.6 Учебное разрешение и разрешение на меньше часов; 9.7 соцпомощь; P3: перерыв после закрытия, текст, 277.1,
+      // «Неделя не сходится», «Обязательства», банк, пособие.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4306, country: 'de' });
+        const r = await ev(pg, () => {
+          __adult(30); if (typeof thought277 !== 'undefined' && thought277.auto) thought277.auto.base = 0;
+          const out = {};
+          __start('tutor', 40, 'mid', true); for (let i = 0; i < 6; i++) { const q = __person('Друг', 60, 30); q.city18 = residenceCity(); }
+          for (let i = 0; i < 14; i++) __month();
+          const T1 = s.clock.ticks + 1, c = s.practice343.cur;
+          const rt = rights31;
+          rights31 = () => ({ reside: true, study: true, hours: 20, permit: { basis: 'study', study: true, country: 'de' }, reason: [] });
+          const sp = studyPermit31; studyPermit31 = p => p && p.basis === 'study';
+          out.study = [right343('de'), amt343(T1), owner283()];
+          rights31 = () => ({ reside: true, study: false, hours: 20, permit: { basis: 'work', work: true, workHours: 20, country: 'de' }, reason: [] });
+          out.p20 = [amt343(T1), right343('de', 20)];
+          const w = __cap(() => practiceMenu343(), /Своя практика/); out.h40 = w && w.o.find(o => o.label === 'Часы · 40 ч/нед.');
+          rights31 = rt; studyPermit31 = sp;
+          // 277.1: практика-занятость — не «без работы».
+          c.n = cap343(c); const st = s.thoughts2771 || {}; st.jobless = 5; track2771(st, s.clock.ticks); out.jobless = st.jobless;
+          // «Неделя не сходится» / «Нагрузка».
+          const L = week276(); const lo = lightenOptions276(L, () => {}); out.light = lo.filter(o => /^Своя практика: /.test(o.label)).map(o => [o.label, o.hint]);
+          const before = c.h; lo.find(o => o.label === 'Своя практика: 30 ч/нед.')?.fn(); out.hAfter = s.practice343.cur.h; s.practice343.cur.h = before;
+          // «Обязательства» 275.76.
+          out.commit = (items27576() || []).find(x => x.key === 'practice343');
+          // Банк — среднее за год.
+          const inc = mortgageIncome2759(); out.bank = inc.parts.find(x => x.key === 'practice343'); out.avg = avg343();
+          quiet282++; try { out.quietB = monthlyBudget().practice343; } finally { quiet282--; }
+          // Пособие: потеряли работу при практике-занятости — заявка не «навсегда business».
+          const stp = st283(); stp.job = { sal: 30000, cc: 'de', tick: s.clock.ticks - 1, title: 'X', until: null };
+          const cl = makeClaim283(stp); out.claim = [cl.no, cl.p343];
+          // Соцпомощь: доход практики вычитается.
+          const keepB = B343.ben283; B343.ben283 = () => ({ pension: 0, ub: 0, assist: 1000, widow: 0, own: 1000, claim: null, calc: null });
+          out.assist = [ben283().assist, amt343(s.clock.ticks)]; B343.ben283 = keepB;
+          // Перерыв после закрытия — от конца сразу.
+          const x = path16(); x.experience.employment = [{ title: 'Продавец', profession: 'retail', end: s.clock.ticks - 40, months: 30 }];
+          close343(); if ($('#modal').open) closeModal(); out.closeText = __log(/^Практика закрыта/)?.text;
+          out.gaps = []; for (let i = 0; i < 3; i++) { __month(); out.gaps.push(gapMonths299()); }
+          return out;
+        });
+        check(!BASE && r && r.study && r.study[0] === false && r.study[1] === 0 && r.study[2] === false, '9.6 учебное разрешение — права на практику нет: дохода нет, не занятость', r && r.study);
+        check(!BASE && r && r.p20 && r.p20[0] === 0 && r.p20[1] === true && r.h40 && r.h40.disabled && /не больше 20 ч/.test(r.h40.why), '9.6 разрешение на 20 ч и практика 40 ч — нет права; «Часы · 40» — серая с причиной', r && [r.p20, r.h40]);
+        check(!BASE && r && r.assist && Math.abs(r.assist[0] - Math.max(0, 1000 - r.assist[1])) < 1e-6 && r.assist[1] > 0, '9.7 социальная помощь 283 — за вычетом дохода практики того же месяца', r && r.assist);
+        check(!BASE && r && r.gaps && r.gaps[0] === 1 && r.gaps[2] === 3 && /после \d+ (года|лет|мес\.)/.test(r.closeText || ''), '9.P3 перерыв после закрытия — от конца практики сразу; «после N лет»', r && [r.gaps, r.closeText]);
+        check(!BASE && r && r.jobless === null, '9.P3 277.1: практика-занятость — не «без работы»', r && r.jobless);
+        check(!BASE && r && r.light && r.light.length >= 1 && r.hAfter === 30, '9.P3 «Неделя не сходится»: «Своя практика: N ч/нед.» уменьшает часы', r && [r.light, r.hAfter]);
+        check(!BASE && r && r.commit && r.commit.hours > 0 && r.commit.exit && r.commit.exit.label === 'Закрыть практику', '9.P3 «Обязательства» 275.76: строка практики с выходом', r && r.commit);
+        check(!BASE && r && r.bank && Math.abs(r.bank.amount - r.avg) < 1e-6 && r.avg > 0 && Math.abs(r.quietB - r.avg) < 1e-6, '9.P3 банк и «по карману» — средний доход практики за год', r && [r.bank, r.avg, r.quietB]);
+        check(!BASE && r && r.claim && r.claim[0] !== 'business' && r.claim[1] === 1, '9.P3 потеря работы при практике — пособие не закрыто навсегда', r && r.claim);
+        check(errors.length === 0, '9.6 ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
     }
   } catch (e) { console.error(e); fail++; }
   finally { await browser.close(); }

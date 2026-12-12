@@ -20,7 +20,8 @@
 // продолжение 274 — практика не переходит. Под navigator.webdriver без window.__prac343On всё выключено.
 const B343={};
 for(const k of ['autonomousMonth','monthlyBudget','transformLife274','actionCatalog24','workOverview58','schedule23','week276',
- 'owner283','irrNow283','gapMonths299','taxBase266','rollYear','month282','forecast27514','at27514','monthlyFinance'])
+ 'owner283','irrNow283','gapMonths299','taxBase266','rollYear','month282','forecast27514','at27514','monthlyFinance',
+ 'ben283','makeClaim283','track2771','lightenOptions276','items27576','mortgageIncome2759'])
  B343[k]=typeof window[k]==='function'?window[k]:null;
 const C343=practice343Cfg,P343=practice343Profs,T343=practice343T;
 
@@ -45,6 +46,12 @@ function mon343(t,kind){
  }catch(e){}
  return '';
 }
+// «после 2 лет», «после 1 года», «после 5 мес.»
+function spanGen343(m){
+ m=Math.max(1,Math.round(fin343(m)));
+ if(m<12||m%12)return m<12?m+' мес.':Math.floor(m/12)+(Math.floor(m/12)%10===1&&Math.floor(m/12)%100!==11?' года':' лет')+(m%12?' и '+(m%12)+' мес.':'');
+ const y=m/12;return y+(y%10===1&&y%100!==11?' года':' лет');
+}
 function span343(m){m=Math.max(1,Math.round(fin343(m)));return typeof span273==='function'?span273(m):m+' мес.';}
 function city343(){try{return typeof residenceCity==='function'?residenceCity():s.housing?.city||'';}catch(e){return '';}}
 function z343(){return s?.practice343||null;}
@@ -65,28 +72,55 @@ function calMonth343(c,t){return ((fin343(c.mA)+t-fin343(c.tA))%12+12)%12;}
 function season343(c,t){return fin343(P343[c.pid]?.s?.[monthOf343(c,t)],1);}
 
 // Право работать на себя: гражданство или разрешение, которое даёт работу (не учёба и не виза удалённой работы 336).
-function right343(cc=s?.country){
+// Право работать на себя: гражданство или разрешение, которое даёт работу (не учебное — студенческий маршрут
+// самозанятость не допускает, как workCheck28; не виза удалённой работы 336), и часы практики не больше, чем разрешено.
+// t — тик (прогноз: проверка на тике шага, а не на сдвинутом тике at27514).
+function atTick343(t,fn){
+ const x=s?.clock;if(!x||!Number.isFinite(t)||t===x.ticks)return fn();
+ const T=x.ticks;x.ticks=t;try{return fn();}finally{x.ticks=T;}
+}
+function right343(cc=s?.country,h=null,t=null){
  try{
-  if(typeof rights31!=='function')return typeof permission16!=='function'||permission16(cc,'work');
-  const r=rights31(cc);
-  if(r?.citizen)return true;
-  if(!r?.reside||!(r.hours>0))return false;
-  const p=r.permit;
-  if(!p||p.basis==='nomad336')return false;
-  return true;
+  return atTick343(t,()=>{
+   if(typeof rights31!=='function')return typeof permission16!=='function'||permission16(cc,'work');
+   const r=rights31(cc);
+   if(r?.citizen)return true;
+   if(!r?.reside||!(r.hours>0))return false;
+   const p=r.permit;
+   if(!p||p.basis==='nomad336')return false;
+   if(typeof studyPermit31==='function'&&studyPermit31(p))return false;
+   if(Number.isFinite(h)&&h>r.hours)return false;
+   return true;
+  });
  }catch(e){return false;}
 }
-// Дома ли вы на тике t: поездка, языковая программа, лагерь, служба, стража.
+function rightHours343(cc=s?.country){
+ try{if(typeof rights31!=='function')return 80;const r=rights31(cc);return r?.citizen?80:fin343(r?.hours);}catch(e){return 0;}
+}
+// Под стражей на тике t (court94 смотрит только на сегодняшний тик).
+function custody343(t){
+ try{return (s.justice91?.cases94||[]).some(q=>q?.sentence?.kind==='custody'&&q.sentence.starts<=t&&t<q.sentence.ends);}catch(e){return false;}
+}
+// Дома ли вы в месяц тика t (доля месяца с клиентами): поездка — долей дней (онлайн — половина пропадает), языковая
+// программа — онлайн половина, офлайн ноль; служба 333 и стража — ноль.
 function away343(c,t){
+ if(custody343(t))return 0;
  let at='home';try{if(typeof heroAt278==='function')at=heroAt278(t)?.at||'home';}catch(e){}
  if(at==='home')return 1;
- if(online343(c)&&['trip','lang'].includes(at))return C343.away.online;
+ if(at==='trip'){
+  let d=7;try{const tr=(s.travel52?.trips||[]).find(x=>typeof heroTripAt278==='function'&&heroTripAt278(x,t));if(tr&&Number.isFinite(tr.days))d=tr.days;}catch(e){}
+  const f=clamp343(d/30,0,1);
+  return 1-f*(online343(c)?1-C343.away.online:1-C343.away.off);
+ }
+ if(online343(c)&&at==='lang')return C343.away.online;
  return C343.away.off;
 }
+// Болезнь (s.illness.left — месяцев, считая с последнего шага настоящей практики) и травма (до injury.ends).
 function sick343(c,t){
- const il=s.illness;let k=1;
- if(il&&fin343(il.left,1)>=t-c.t)k*=1-C343.sick;
- if(P343[c.pid]?.phys&&s.incidents56?.injury)k*=1-C343.sick;
+ const il=s.illness,base=fin343(cur343()?.t,c.t);let k=1;
+ if(il&&fin343(il.left,1)>=t-base)k*=1-C343.sick;
+ const inj=s.incidents56?.injury;
+ if(P343[c.pid]?.phys&&inj&&(Number.isFinite(inj.ends)?t<inj.ends:t<=t343()+1))k*=1-C343.sick;
  return k;
 }
 // Зарплата по найму в вашем городе (в год), как вилка 275.24.
@@ -99,7 +133,7 @@ function place343(c){
  if(!c)return 'none';
  if(c.cc!==s.country)return 'moved';
  if(c.city!==city343()&&!online343(c))return 'moved';
- if(!right343(s.country))return 'noright';
+ if(!right343(s.country,c.h))return 'noright';
  return 'ok';
 }
 
@@ -120,9 +154,9 @@ function income343(c,t){
  return Number.isFinite(v)&&v>=.5?v:0;
 }
 // Шаг клиентов за месяц, прожитый на тике t (конец месяца). real — настоящий ход (иначе — прогноз на копии).
-function step343(c,t){
+function step343(c,t,aw){
  const D=P343[c.pid];if(!D)return c;
- const pk=priceK343(c),mon=monthOf343(c,t),right=right343(s.country),here=away343(c,t);
+ const pk=priceK343(c),mon=monthOf343(c,t),right=right343(s.country,c.h,t),here=Number.isFinite(aw)?aw:away343(c,t);
  if(D.plat==='only'){
   if(right&&here>0)c.rep=clamp343(c.rep+C343.rep.up*.5,0,100);
   c.t=t;if(right&&here>0)c.m=fin343(c.m)+1;return c;
@@ -130,7 +164,7 @@ function step343(c,t){
  let n=fin343(c.n);
  let ch=(fin343(D.churn)+fin343(D.sc?.[mon]))*pk.churn*(c.rep<25?1.3:1);
  if(!right)ch=Math.max(ch,C343.noRight);
- if(here<1)ch*=1.5;
+ if(here<1)ch*=1+.5*(1-here);
  const L=Math.min(n,Math.floor(n*Math.min(1,ch)+h343('L|'+c.pid+'|'+c.t0+'|'+t)));
  n-=L;
  const cap=cap343(c);
@@ -139,7 +173,7 @@ function step343(c,t){
   const repK=.6+c.rep/60,find=c.price==='high'&&c.rep<pk.rep?pk.low:pk.find;
   lam=Math.max(C343.minFind,cap*fin343(D.fr))*fin343(D.sf?.[mon],1)*repK*find*(c.plat?C343.platFind:1)+n*C343.wom*c.rep/50;
   if(c.boost&&t>c.boost.t&&t<=c.boost.until)lam+=fin343(c.boost.k)/C343.boost.months;
-  if(here<1)lam*=.3;
+  if(here<1)lam*=1-.7*(1-here);
  }
  const k=Math.floor(lam+h343('K|'+c.pid+'|'+c.t0+'|'+t));
  n=Math.min(cap+C343.wait,n+k);
@@ -150,9 +184,24 @@ function step343(c,t){
 }
 function copy343(c){return JSON.parse(JSON.stringify(c));}
 // Состояние на месяц тика t: прогон шагов с последнего настоящего (прогноз).
+// Переезд: офлайн-клиенты остаются в прежнем городе, онлайн — с вами по стране; другая страна — заново. Месяц (month343)
+// и прогон прогноза (sim343) — одна функция. Возвращает, что случилось ('cc', 'city', 'online' или '').
+function moveReset343(c){
+ if(c.cc!==s.country){
+  try{if(Number.isFinite(c.sum)&&typeof fxRate86==='function')c.sum*=fin343(fxRate86(c.cc,s.country),1);}catch(e){}
+  c.cc=s.country;c.city=city343();c.n=0;c.rep=Math.round(c.rep*C343.move.repCc*10)/10;
+  return 'cc';
+ }
+ if(c.city!==city343()){
+  c.city=city343();
+  if(online343(c))return 'online';
+  c.n=0;c.rep=Math.round(c.rep*C343.move.rep*10)/10;return 'city';
+ }
+ return '';
+}
 function sim343(c,t){
  const x=copy343(c);
- for(let tau=x.t+1;tau<t;tau++)step343(x,tau);
+ for(let tau=x.t+1;tau<t;tau++){if(tau===x.t+1)moveReset343(x);step343(x,tau);}
  return x;
 }
 // Доход, который придёт в месяц тика t: строка, прогноз, monthlyBudget, зачисление.
@@ -186,7 +235,7 @@ function mk343(pid,h,price,plat,T=t343()){
  return c;
 }
 // Можно ли начать: та же проверка, что вакансия этой профессии в вашем городе (318 «Куда можно»).
-function why343(pid){
+function why343(pid,h=null){
  if(!s||s.dead)return T343.whyDead;
  if(s.age<C343.age)return T343.why18;
  if(cur343())return T343.whyBusy;
@@ -194,11 +243,13 @@ function why343(pid){
  try{
   if(typeof jobEligibility16==='function'&&typeof fakeVac318==='function'){
    const r=jobEligibility16(fakeVac318(p));
-   const why=(r?.why||[]).filter(w=>!/^Работодатель не нанимает/.test(w));
+   // Часы вакансии (40) не в счёт: практика — на ваших часах; право и лимит часов проверяет right343.
+   const why=(r?.why||[]).filter(w=>!/^Работодатель не нанимает/.test(w)&&!/^Для этой вакансии разрешено/.test(w));
    if(why.length)return why[0];
   }
  }catch(e){}
  if(!right343(s.country))return T343.rec.right;
+ if(Number.isFinite(h)&&!right343(s.country,h))return fill343(T343.whyHours,{H:Math.floor(rightHours343(s.country))});
  return '';
 }
 let draft343=null;
@@ -207,7 +258,7 @@ function draftFor343(pid){
  return draft343;
 }
 function start343(pid){
- const d=draftFor343(pid),why=why343(pid);if(why)return false;
+ const d=draftFor343(pid),why=why343(pid,d.h);if(why)return false;
  const z=st343(),c=mk343(pid,d.h,d.price,d.plat);
  z.cur=c;
  const R=row343(s.country);
@@ -216,7 +267,7 @@ function start343(pid){
  return true;
 }
 function startGo343(pid){
- const d=draftFor343(pid);
+ const d=draftFor343(pid);if(why343(pid,d.h))return;
  const go=()=>{if(start343(pid)){try{save();}catch(e){}practiceMenu343();}};
  if(typeof gate276==='function'&&!gate276({label:fill343(T343.weekLabel,{P:title343(pid)}),hours:d.h,area:'work',go}))return;
  go();
@@ -246,9 +297,9 @@ function boost343(){
 function close343(){
  const z=z343(),c=cur343();if(!z||!c)return;
  const T=t343(),earned=fin343(c.sum);
- z.past=(z.past||[]).concat([{pid:c.pid,t0:c.t0,end:T,m:fin343(c.m),sum:earned}]).slice(-12);
+ z.past=(z.past||[]).concat([{pid:c.pid,t0:c.t0,end:T,m:fin343(c.m),sum:earned,cc:c.cc}]).slice(-12);
  z.end=T;z.cur=null;
- log343(fill343(T343.rec.closeT,{P:title343(c.pid)}),fill343(T343.rec.close,{M:span343(Math.max(1,T-c.t0)),X:money343(earned)}));
+ log343(fill343(T343.rec.closeT,{P:title343(c.pid)}),fill343(T343.rec.close,{M:spanGen343(Math.max(1,T-c.t0)),X:money343(earned)}));
  try{save();}catch(e){}
 }
 function closeAsk343(){
@@ -308,7 +359,7 @@ function practiceMenu343(){
 }
 function setDraft343(pid,k,v){const d=draftFor343(pid);d[k]=v;startMenu343(pid);}
 function startMenu343(pid){
- const d=draftFor343(pid),T=T343,R=row343(s.country),D=P343[pid],why=why343(pid);
+ const d=draftFor343(pid),T=T343,R=row343(s.country),D=P343[pid],why=why343(pid,d.h),lim=rightHours343(s.country);
  const c=mk343(pid,d.h,d.price,d.plat),rows=[],opts=[],settings=[];
  rows.push({label:T.rowWhat,value:prof343(pid)?.title||title343(pid)});
  if(!platOnly343(pid)){
@@ -323,7 +374,7 @@ function startMenu343(pid){
  rows.push({label:T.rowSick,value:T.rowSickV});
  const main=fill343(T.btnStart,{H:d.h});
  opts.push({label:main,disabled:!!why,why,fn:()=>startGo343(pid)});
- for(const h of C343.hours){const l=fill343(T.btnHours,{H:h});opts.push({label:l,hint:h===d.h?'выбрано':'',fn:()=>setDraft343(pid,'h',h)});settings.push(l);}
+ for(const h of C343.hours){const l=fill343(T.btnHours,{H:h}),over=h>lim?fill343(T.whyHours,{H:Math.floor(lim)}):'';opts.push({label:l,hint:h===d.h?'выбрано':'',disabled:!!over,why:over,fn:()=>setDraft343(pid,'h',h)});settings.push(l);}
  if(!platOnly343(pid)){
   for(const p of ['low','mid','high']){const l=T.btnPrice[p];opts.push({label:l,hint:(p===d.price?'выбрано · ':'')+T.priceHint[p],fn:()=>setDraft343(pid,'price',p)});settings.push(l);}
   const lp=d.plat?T.btnPlatOff:fill343(T.btnPlat,{X:Math.round(C343.platCut*100)+'%'});
@@ -360,7 +411,8 @@ function activeMenu343(c){
   const l=fill343(T.btnHours,{H:h});
   let hint=h===c.h?'выбрано':'';
   if(h!==c.h){const x=copy343(c);x.h=h;hint='в следующем месяце около '+money343(income343(x,T1));}
-  opts.push({label:l,hint,fn:()=>setHours343(h)});settings.push(l);
+  const over=h>rightHours343(s.country)?fill343(T.whyHours,{H:Math.floor(rightHours343(s.country))}):'';
+  opts.push({label:l,hint,disabled:!!over,why:over,fn:()=>setHours343(h)});settings.push(l);
  }
  if(!platOnly343(c.pid)){
   for(const p of ['low','mid','high']){const l=T.btnPrice[p];opts.push({label:l,hint:(p===c.price?'выбрано · ':'')+T.priceHint[p],fn:()=>setPrice343(p)});settings.push(l);}
@@ -391,11 +443,15 @@ function credit343(){
  const c=cur343();if(!c||s.age<C343.age)return 0;
  const T=t343();if(c.got&&c.got.t===T)return 0;
  const v=amt343(T);
- c.got={t:T,v};
+ // «Дома ли» месяца — один раз, при зачислении: шаг клиентов в конце месяца берёт его же (поездка к тому времени уже
+ // закрыта — как в прогнозе).
+ let aw=1;try{aw=away343(c,T);}catch(e){}
+ c.got={t:T,v,aw};
+ const h12=Array.isArray(c.h12)?c.h12:[];h12.push(Math.round(fin343(v)*100)/100);c.h12=h12.slice(-12);
  if(!(v>0))return 0;
  s.cash+=v;s.clock.income=fin343(s.clock.income)+v;
  const z=st343();z.tot=fin343(z.tot)+v;c.sum=fin343(c.sum)+v;
- try{if(typeof tax266==='function'){const t=tax266();t.practice343=fin343(t.practice343)+v;}}catch(e){console.error(e);}
+ try{if(typeof tax266==='function')taxAdd343(tax266(),v,T);}catch(e){console.error(e);}
  return v;
 }
 function finance343(base,self,args){
@@ -438,22 +494,16 @@ function month343(){
  const z=z343(),c=z?.cur;if(!c)return;
  const T=t343();if(c.t>=T)return;
  const D=P343[c.pid],P=title343(c.pid);
- // Переезд: офлайн-клиенты остаются там, онлайн — с вами по стране; другая страна — заново.
- if(c.cc!==s.country){
-  c.cc=s.country;c.city=city343();c.n=0;c.rep=Math.round(c.rep*C343.move.repCc*10)/10;c.tA=T+1;c.mA=fin343(s.clock.month)+1;c.mA%=12;
-  log343(fill343(T343.rec.movedT,{P}),T343.rec.movedCc);
- }else if(c.city!==city343()){
-  if(online343(c))log343(fill343(T343.rec.movedT,{P}),T343.rec.movedOn);
-  else{c.n=0;c.rep=Math.round(c.rep*C343.move.rep*10)/10;log343(fill343(T343.rec.movedT,{P}),T343.rec.moved);}
-  c.city=city343();
- }
- const right=right343(s.country);
+ // Переезд: офлайн-клиенты остаются там, онлайн — с вами по стране; другая страна — заново (как в прогнозе).
+ const mv=moveReset343(c);
+ if(mv)log343(fill343(T343.rec.movedT,{P}),mv==='cc'?T343.rec.movedCc:mv==='online'?T343.rec.movedOn:T343.rec.moved);
+ const right=right343(s.country,c.h);
  if(!right&&!c.told.right){c.told.right=T;log343(T343.rec.rightT,T343.rec.right);}
  if(right&&c.told.right)delete c.told.right;
  const v=c.got&&c.got.t===T?fin343(c.got.v):0;
  grow343(c,v);
  const before=fin343(c.n),cap=cap343(c);
- step343(c,T);
+ step343(c,T,c.got&&c.got.t===T?c.got.aw:undefined);
  // Записи.
  if(D&&D.plat!=='only'){
   if(!c.told.first&&Math.min(c.n,cap)>0&&v>=0){c.told.first=T;log343(fill343(T343.rec.firstT,{P}),pick343(T343.rec.first,'first|'+c.t0));}
@@ -475,6 +525,11 @@ if(B343.autonomousMonth)autonomousMonth=function(...args){
 };
 
 // ---------- строки «Финансов», monthlyBudget, образ жизни 282 ----------
+// Средний доход практики за последние 12 месяцев (месяцев меньше — всё равно делим на 12: банку нужен год истории).
+function avg343(){
+ const c=cur343();if(!c||!on343()||place343(c)!=='ok')return 0;
+ return (Array.isArray(c.h12)?c.h12:[]).reduce((n,v)=>n+fin343(v),0)/12;
+}
 function line343(L){
  try{
   if(!L||L.minor||!on343())return L;
@@ -494,8 +549,11 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 if(B343.monthlyBudget)monthlyBudget=function(...args){
  const b=B343.monthlyBudget.apply(this,args);
  try{
-  if(b&&s&&!s.dead&&s.age>=C343.age&&cur343()&&typeof at27514==='function'&&!(typeof quiet282!=='undefined'&&quiet282>0)){
-   const v=at27514(1,()=>amt343(t343()));
+  if(b&&s&&!s.dead&&s.age>=C343.age&&cur343()&&typeof at27514==='function'){
+   // Банк, «по карману», «Погасить с резервом» (quiet282) — среднее за последние 12 месяцев практики (честно: сколько
+   // приносила), остальное — доход ближайшего месяца.
+   const quiet=typeof quiet282!=='undefined'&&quiet282>0;
+   const v=quiet?avg343():at27514(1,()=>amt343(t343()));
    if(v>=.5){b.income=fin343(b.income)+v;b.free=fin343(b.free)+v;b.practice343=v;}
   }
  }catch(e){console.error(e);}
@@ -515,22 +573,39 @@ if(B343.month282)month282=function(L,...rest){
 };
 
 // ---------- налог 266 ----------
+// Доход практики за налоговый год — в tax266().practice343 со своей страной (p343c) и тиком первого зачисления года
+// (p343t0). Переехали — пересчёт по курсу (как business/creative в fixes27512). Поле, которое пережило день рождения
+// без обнуления (откат на сборку до 343 и обратно: прежний rollYear его не знает), — сирота: прежний год уже закрыт,
+// задним числом и в чужой валюте его не облагаем.
+const taxYear343=14;
+function taxOrphan343(t,T=t343()){return fin343(t?.practice343)>0&&Number.isFinite(t.p343t0)&&T-t.p343t0>=taxYear343;}
+function taxAmt343(t){
+ if(!t||!(fin343(t.practice343)>0)||taxOrphan343(t))return 0;
+ let r=1;try{if(t.p343c&&t.p343c!==s.country&&typeof fxRate86==='function')r=fin343(fxRate86(t.p343c,s.country),1);}catch(e){}
+ return t.practice343*r;
+}
+function taxAdd343(t,v,T){
+ if(taxOrphan343(t,T)){t.practice343=0;delete t.p343t0;}
+ if(fin343(t.practice343)>0&&t.p343c&&t.p343c!==s.country){t.practice343=taxAmt343(t);}
+ if(!(fin343(t.practice343)>0))t.p343t0=T;
+ t.practice343=fin343(t.practice343)+v;t.p343c=s.country;
+}
 // База: доход практики × ставка практики / ставка страны — налог за год тот же, в день рождения.
 if(B343.taxBase266)taxBase266=function(t,...rest){
  const base=B343.taxBase266.call(this,t,...rest);
  try{
-  const x=t||(typeof tax266==='function'?tax266():null),p=fin343(x?.practice343);
+  const x=t||(typeof tax266==='function'?tax266():null),p=taxAmt343(x);
   if(p>0){const r=typeof taxRate266==='function'?fin343(taxRate266(),.25):.25;return base+(r>0?p*rate343()/r:0);}
  }catch(e){console.error(e);}
  return base;
 };
 if(B343.rollYear)rollYear=function(...args){
  let p=0,y=null;
- try{if(s&&!s.dead&&typeof tax266==='function'){p=fin343(tax266().practice343);y=s.year;}}catch(e){}
+ try{if(s&&!s.dead&&typeof tax266==='function'){p=taxAmt343(tax266());y=s.year;}}catch(e){}
  const out=B343.rollYear.apply(this,args);
  try{
+  if(s&&typeof tax266==='function'&&('practice343' in (s.tax266||{}))){const t=tax266();delete t.practice343;delete t.p343c;delete t.p343t0;}
   if(p>0&&s){
-   const t=tax266();delete t.practice343;
    const pct=Math.round(rate343()*1000)/10,cr=typeof taxRate266==='function'?Math.round(taxRate266()*100):null;
    const fix=txt=>String(txt).replace(/Налог (\d+)% с дохода \(([^)]*)\)/,(m,n,parts)=>'Налог с дохода ('+[parts?parts+' — '+n+'%':null,fill343(T343.taxLine,{R:pct})].filter(Boolean).join(', ')+')');
    for(const e of (s.log||[]).slice(0,12)){
@@ -552,7 +627,7 @@ if(B343.forecast27514)forecast27514=function(n=6,...rest){
   try{let acc=0;for(let k=1;k<=bk;k++)acc+=fin343(at27514(k,()=>amt343(t343())));due=Math.round(acc*rate343());}catch(e){console.error(e);due=0;}
  }
  if(!(due>0))return B343.forecast27514.call(this,n,...rest);
- tx343={T,bd:T+bk,due,done:false};
+ tx343={T,bd:T+bk,due,done:new WeakSet()};
  try{return B343.forecast27514.call(this,n,...rest);}finally{tx343=null;}
 };
 if(B343.at27514)at27514=function(k,fn,...rest){
@@ -564,8 +639,9 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  lifestyleBase282.forecast27514=function(...args){
   const out=inner.apply(this,args);
   try{
-   if(!tx343||tx343.done||!Array.isArray(out))return out;
-   tx343.done=true;let shift=0;
+   // Каждый проход прогноза (fixes27569 считает его до 4 раз) — новая таблица: сдвиг ставится в каждую, но в одну — один раз.
+   if(!tx343||!Array.isArray(out)||tx343.done.has(out))return out;
+   tx343.done.add(out);let shift=0;
    for(const row of out){
     if(row.tick===tx343.bd){
      shift=tx343.due;row.tax=fin343(row.tax)+shift;row.tax343=shift;
@@ -580,9 +656,16 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 }
 
 // ---------- стаж 283, занятость, перерыв 299/337 ----------
+// Часы с клиентами в неделю (по факту, а не по объявленным часам): занятость 283/284 — от main.
+function clientHours343(c){
+ const D=P343[c?.pid];if(!D)return 0;
+ if(D.plat==='only')return fin343(c.h);
+ return Math.min(fin343(c.n),cap343(c))*D.uh/Math.max(.01,D.bill);
+}
+let ign343=0;
 function main343(){
  const c=cur343();
- return !!c&&on343()&&c.h>=C343.main&&place343(c)==='ok';
+ return !ign343&&!!c&&on343()&&place343(c)==='ok'&&clientHours343(c)>=C343.main-1e-9;
 }
 if(B343.owner283)owner283=function(...a){
  try{if(B343.owner283.apply(this,a))return true;}catch(e){}
@@ -597,9 +680,15 @@ if(B343.gapMonths299)gapMonths299=function(...a){
  try{
   if(!on343()||!s?.practice343)return g;
   const c=cur343();
-  if(c&&place343(c)==='ok'&&(c.h>=C343.main||Math.min(fin343(c.n),cap343(c))>0||platOnly343(c.pid)))return 0;
+  if(c&&place343(c)==='ok'&&(Math.min(fin343(c.n),cap343(c))>0||platOnly343(c.pid)))return 0;
+  // Практика закрыта: перерыв — от её конца сразу (скользящее среднее дохода практики в irrWork299 перерыв не прячет).
   const end=s.practice343.end;
-  if(Number.isFinite(end))return Math.max(0,Math.min(g,t343()-end));
+  if(!c&&Number.isFinite(end)){
+   let g2=g;
+   if(g===0&&typeof irrWork299==='function'){const k=irrWork299;try{irrWork299=()=>false;g2=B343.gapMonths299.apply(this,a);}finally{irrWork299=k;}}
+   if(g2>0)return Math.max(0,Math.min(g2,t343()-end));
+   return g2;
+  }
  }catch(e){console.error(e);}
  return g;
 };
@@ -657,4 +746,72 @@ if(B343.transformLife274)transformLife274=function(F,O,...rest){
  const out=B343.transformLife274.call(this,F,O,...rest);
  try{if(F&&F!==O)delete F.practice343;}catch(e){console.error(e);}
  return out;
+};
+
+// ---------- по проверке: соцпомощь, пособие, «без работы» 277.1, неделя, обязательства, банк ----------
+// Социальная помощь 283 доплачивает до уровня — доход практики того же месяца (тот же тик) вычитается, как сдача жилья.
+if(B343.ben283)ben283=function(...a){
+ const z=B343.ben283.apply(this,a);
+ try{
+  if(z&&z.assist>0&&on343()&&cur343()){
+   const v=amt343(t343());
+   if(v>0){z.assist=Math.max(0,z.assist-v);if(z.assist<.5)z.assist=0;z.own=fin343(z.pension)+fin343(z.ub)+z.assist;}
+  }
+ }catch(e){console.error(e);}
+ return z;
+};
+// Пособие при потере работы: практика не закрывает его навсегда (c.no='business') — пока она занятость, ben283 его не
+// платит (owner283), перестала быть занятостью — платит до конца срока.
+if(B343.makeClaim283)makeClaim283=function(...a){
+ if(!main343())return B343.makeClaim283.apply(this,a);
+ let own=false;try{ign343++;own=typeof owner283==='function'&&owner283();}finally{ign343--;}
+ if(own)return B343.makeClaim283.apply(this,a);
+ ign343++;
+ try{const c=B343.makeClaim283.apply(this,a);if(c)c.p343=1;return c;}finally{ign343--;}
+};
+// 277.1: практика-занятость — не «без работы» (тяжёлый период, мысль «уже N лет без работы»).
+if(B343.track2771)track2771=function(st,...a){
+ const out=B343.track2771.call(this,st,...a);
+ try{if(st&&main343())st.jobless=null;}catch(e){console.error(e);}
+ return out;
+};
+// «Неделя не сходится» и «Нагрузка»: меньше часов практики.
+if(B343.lightenOptions276)lightenOptions276=function(L,back,...rest){
+ const out=B343.lightenOptions276.call(this,L,back,...rest);
+ try{
+  const c=cur343(),line=c&&(L?.lines||[]).find(l=>l.key==='practice343');
+  if(line&&Array.isArray(out)){
+   const T1=t343()+1,add=[];
+   for(const h of C343.hours.filter(h=>h<c.h).slice(-2).reverse()){
+    const x=copy343(c);x.h=h;
+    add.push({label:fill343(T343.lightLabel,{H:h}),hint:fill343(T343.lightHint,{H:c.h-h,X:money343(income343(x,T1))}),
+     fn:()=>{const y=cur343();if(y){y.h=h;try{save();}catch(e){}}if(typeof back==='function')back();}});
+   }
+   const i=out.findIndex(o=>/^Учёба/.test(o.label||''));
+   out.splice(i<0?0:i,0,...add);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// «Обязательства» 275.76: строка практики.
+if(B343.items27576)items27576=function(...a){
+ const out=B343.items27576.apply(this,a);
+ try{
+  const c=cur343();
+  if(c&&Array.isArray(out)&&on343()){
+   const h=hours343(),v=at27514(1,()=>amt343(t343()));
+   const parts=[h>=.05&&typeof commit27576T!=='undefined'?commit27576T.hours.replace('{H}',String(Math.round(h))):'',v>=.5&&typeof commit27576T!=='undefined'?commit27576T.plus.replace('{M}',money343(v)):''].filter(Boolean);
+   const it={key:'practice343',label:fill343(T343.lineLabel,{P:title343(c.pid)}),hours:h,inc:v,out:0,gives:T343.commitGives,lost:[T343.commitLost],
+    exit:{label:T343.commitExit,fn:closeAsk343},parts};
+   it.hint=[...parts,'выход: '+T343.commitExit.toLowerCase()].join(' · ');
+   const i=out.findIndex(x=>x.key==='work');out.splice(i<0?0:i+1,0,it);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// Банк (ипотека, рассрочка машины): доход практики — средний за последние 12 месяцев.
+if(B343.mortgageIncome2759)mortgageIncome2759=function(...a){
+ const r=B343.mortgageIncome2759.apply(this,a);
+ try{const v=avg343();if(r&&v>=.5){r.parts.push({key:'practice343',label:T343.bankLabel,amount:v});r.total=fin343(r.total)+v;}}catch(e){console.error(e);}
+ return r;
 };

@@ -473,7 +473,7 @@ if(B326f.forecast27514)forecast27514=function(n=6,...rest){
   due=typeof taxBase266==='function'?Math.round((taxBase266(null,acc)-taxBase266(null,0))*r):Math.round(acc*r);
  });
  if(!(due>0))return B326f.forecast27514.call(this,n,...rest);
- tx326={T,bd:T+bk,due,done:false};
+ tx326={T,bd:T+bk,due,done:new WeakSet()}; /* 343: каждый проход fixes27569 — своя таблица */
  try{return B326f.forecast27514.call(this,n,...rest);}finally{tx326=null;}
 };
 if(B326f.at27514)at27514=function(k,fn,...rest){
@@ -485,8 +485,8 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  lifestyleBase282.forecast27514=function(...args){
   const out=inner.apply(this,args);
   safe326(()=>{
-   if(!tx326||tx326.done||!Array.isArray(out))return;
-   tx326.done=true;let shift=0;
+   if(!tx326||!Array.isArray(out)||tx326.done.has(out))return; /* 343: в каждую таблицу прохода — один раз (было: только в первую) */
+   tx326.done.add(out);let shift=0;
    for(const row of out){
     if(row.tick===tx326.bd){
      shift=tx326.due;row.tax=fin326(row.tax)+shift;row.tax326=shift;
