@@ -314,13 +314,12 @@ if(B27596.main343)main343=function(){
  const c=cur343();
  if(ign343||!c||!on343())return false;
  const t=t343();
- let x=c;
  if(t>c.t+1){
-  const key=t+'|'+c.t+'|'+c.n+'|'+c.h+'|'+c.rep+'|'+c.price+'|'+(c.plat?1:0)+'|'+s.country+'|'+(typeof city343==='function'?city343():'');
+  const key=[t,c.pid,c.t0,c.t,c.n,c.h,c.rep,c.price,c.plat?1:0,c.boost?.t??'',c.boost?.until??'',s.country,typeof city343==='function'?city343():''].join('|');
   if(!main96.has(key)){if(main96.size>400)main96.clear();let v=false;try{const y=sim343(c,t);v=place343(y)==='ok'&&clientHours343(y)>=C343.main-1e-9;}catch(e){v=false;}main96.set(key,v);}
   return main96.get(key);
  }
- return place343(x)==='ok'&&clientHours343(x)>=C343.main-1e-9;
+ return place343(c)==='ok'&&clientHours343(c)>=C343.main-1e-9;
 };
 // С возрастом своя практика приносит меньше (меньше сил и клиентов): физическая работа — раньше.
 function ageK96(c){
