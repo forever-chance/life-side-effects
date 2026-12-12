@@ -131,7 +131,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
       check(!BASE && src && !/Math\.random\(\)/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
       const data = BASE ? '' : fs.readFileSync(path.join(ROOT, 'divorce341-data.js'), 'utf8');
       const all = re => CCS.every(cc => new RegExp('\\n ' + cc + ':\\{' + re).test(data));
-      check(!BASE && all("sh:[.\\d]+,kid:[.\\d]+,c:'[ABC]'") && all("min:[.\\d]+,adv:[.\\d]+,ban:[01],c:'[ABC]'") && all("sp:\\[[.\\d]+,[.\\d]+\\],ch:\\[[.\\d]+,[.\\d]+\\],sib:\\[[.\\d]+,[.\\d]+\\],ot:\\[[.\\d]+,[.\\d]+\\],c:'[ABC]'"), '0. три таблицы — все 25 стран с уверенностью');
+      check(!BASE && all("sh:[.\\d]+,kid:[.\\d]+,c:'[ABC]'") && all("min:[.\\d]+,(minW:[.\\d]+,)?adv:[.\\d]+,ban:[01],c:'[ABC]'") && all("sp:\\[[.\\d]+,[.\\d]+\\],ch:\\[[.\\d]+,[.\\d]+\\],sib:\\[[.\\d]+,[.\\d]+\\],ot:\\[[.\\d]+,[.\\d]+\\],c:'[ABC]'"), '0. три таблицы — все 25 стран с уверенностью');
       const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(!BASE && /Раздел жилья\|Взыскание алиментов/.test(dir) && /noticeClass277\.prop341/.test(dir), '0. классы записей и пункта — строками в director277-data.js');
       check(!BASE && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-341.txt')) && /divorce341/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. CLAUDE.md, CHANGES-341.txt, order_check');
@@ -281,7 +281,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
         // Без дохода — минимум по закону.
         s.job = null; s.workHours = 0;
         const L = at27514(1, lines27514); out.line = (L.out || []).find(l => l.id === 'alim27581:' + P.id)?.v || 0;
-        out.min = Math.round(.35 * 2 * at27514(1, () => c().cost / 12));
+        out.min = Math.round(share27581(2) * at27514(1, () => countries[s.country].wage / 12)); /* по проверке: СК РФ ст. 113 — треть средней зарплаты на двоих */
         const w = {}; __money6(w); out.w = w;
         // Долг — три месяца алиментов (как после трёх месяцев без денег): в месяц — взыскание и запрет выезда.
         { const z = alimCase27581(P.id, cs); cs.owed = cs.owed341 = Math.round(z.out * 3.5); }
@@ -304,7 +304,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
       });
       if (r.error) check(false, '3. сценарий', r);
       else {
-        check(Math.abs(r.line - r.min) <= 1, '3. без дохода — минимум по закону (Россия): ' + Math.round(r.line) + ' ≈ ' + r.min, r);
+        check(Math.abs(r.line - r.min) <= 1, '3. без дохода — минимум по закону (Россия, треть средней зарплаты на двоих): ' + Math.round(r.line) + ' ≈ ' + r.min, r);
         check(okDiff(r.w), '3. прогноз = факт с минимальными алиментами (' + diffs(r.w).join(', ') + ')', r.w);
         check(r.owed > 0 && r.enf && /Его будут удерживать/.test(r.enfRec) && r.ban && r.why.some(x => /Долг по алиментам/.test(x)), '3. долг от трёх месяцев — взыскание по графику, запись, выезд за границу закрыт', { owed: r.owed, enf: r.enf, rec: r.enfRec, why: r.why });
         check(okDiff(r.w2) && r.enfLine !== undefined, '3. прогноз = факт со взысканием (' + diffs(r.w2).join(', ') + ')', r.w2);
@@ -430,6 +430,196 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
         check(!r.bad.length, '5. NaN нет', r.bad);
       }
       check(!errors.length, '5. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 6. По проверке: долг после закрытия дела (P1-1), перенос при повторном расставании ----------
+    if (run(6)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', gender: 'm', seed: 3416 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 40, cashK: 3 }); __month();
+        const P = __pair(); const a = __kid(17, 'f', P);
+        __split(P);
+        divMenu27581(P.id); __click(/^Дети живут у мамы/); __close();
+        const cs = s.div27581.c[P.id];
+        { const z = alimCase27581(P.id, cs); cs.owed = cs.owed341 = Math.round(z.out * 3.5); }
+        __month();
+        out.enf0 = !!cs.enf341;
+        a.age = 18; __month();
+        out.st = cs.st; out.enf1 = !!cs.enf341; const o1 = cs.owed341;
+        s.cash = c().cost * 30; __month();
+        out.paidAfterOver = o1 - (cs.owed341 || 0);
+        out.ban = banNow341();
+        out.card = !!kidsCase341(P.id);
+        kidsMenu341(P.id); out.labels = __labels(); __click(/^Погасить долг/); __close();
+        out.banAfter = banNow341();
+        out.find = actionCatalog24().some(x => x.id === 'kids341');
+        // Перенос при повторном расставании.
+        const Q = __pair(); const b = __kid(6, 'm', Q); __split(Q);
+        divMenu27581(Q.id); __click(/^Дети живут у мамы/); __close();
+        const cq = s.div27581.c[Q.id]; cq.owed = cq.owed341 = 1000; cq.enf341 = { left: 1000, per: 100, t0: s.clock.ticks + 1 };
+        Q.role = 'Партнер'; Q.cohabit = true; s.housing.occupant = Q.id;
+        __split(Q);
+        const cq2 = s.div27581.c[Q.id];
+        out.carry = { owed341: cq2.owed341, enf: !!cq2.enf341, other: cq2 !== cq };
+        out.lang = (languageStayWhy53('fr', 3) || []).some(x => /Долг по алиментам/.test(x));
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, '6. сценарий', r);
+      else {
+        check(r.enf0 && r.st === 'over' && r.enf1 && r.paidAfterOver > 0, '6. ребёнку 18, дело закрыто — взыскание долга продолжается', r);
+        check(r.ban && r.card && r.labels.some(l => /^Погасить долг/.test(l)) && !r.banAfter, '6. после закрытия дела — окно «Дети и алименты» с «Погасить долг»; погасили — выезд открыт', r);
+        check(r.carry.other && r.carry.owed341 === 1000 && r.carry.enf, '6. повторное расставание — долг 341 и взыскание переходят в новое дело', r.carry);
+        check(r.lang, '6. запрет выезда — и на языковую программу', r.lang);
+        check(!r.bad.length, '6. NaN нет', r.bad);
+      }
+      check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 7. По проверке: аванс при бедном втором родителе (P1-2) ----------
+    if (run(7)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f', seed: 3417 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 34, cashK: 6 }); __month();
+        const P = __pair(); const a = __kid(5, 'f', P), b = __kid(8, 'm', P);
+        __split(P);
+        divMenu27581(P.id); s.div27581.c[P.id].refused = 0; finish27581(P.id, 'player', 'deal'); __close();
+        const cs = s.div27581.c[P.id];
+        P.occupation = 'Продавец'; if (P.agency55) { P.agency55.job = { title: 'Продавец', incomeRatio: .3 }; P.agency55.plan = null; P.agency55.nextReview = s.clock.ticks + 999; }
+        cs.inc0 = .2 * 2 * c().cost / 12 / 2 / share27581(2) / fxRate86(P.country); cs.w0 = idxW27581(P.country); cs.cc = P.country;
+        const z0 = alimCase27581(P.id, cs);
+        out.due = Math.round(z0.due); out.A = Math.round(.2 * 2 * c().cost / 12);
+        P.privateCash = z0.due * 1.4 / fxRate86(P.country);
+        const L = at27514(1, lines27514); out.line = Math.round((L.inc || []).find(l => l.id === 'adv341')?.v || 0);
+        const ex0 = cs.exOwed || 0, cash0 = s.cash, inc0 = s.clock.income;
+        const w = {}; __money6(w); out.w = w;
+        out.exOwed = Math.round((cs.exOwed || 0) - ex0);
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, '7. сценарий', r);
+      else {
+        check(r.due > 0 && r.due < r.A && r.line > 0, '7. второй родитель платит меньше аванса, кошелёк — меньше двух месяцев алиментов: строка аванса ' + r.line, r);
+        check(okDiff(r.w), '7. прогноз = факт с авансом при бедном втором родителе (' + diffs(r.w).join(', ') + ')', r.w);
+        check(r.exOwed <= 1, '7. недоплату, покрытую авансом, повторно не взыскивают (долг второго родителя ' + r.exOwed + ')', r);
+        check(!r.bad.length, '7. NaN нет', r.bad);
+      }
+      check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 8. По проверке: раздел без брака в момент расставания (P2-1), смерть до раздела и смерть героя ----------
+    if (run(8)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f', seed: 3418 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 34, cashK: 30 }); __month();
+        // Инициатива развода: брак снят раньше конца пары.
+        const P = __pair(); __home(); __month();
+        P.married = false; P.divorced = true; endPair27579(P, 'life');
+        out.init = s.div341.p?.[P.id]?.st || null;
+        // «Развестись»: брак снят, пара осталась — раздел в ближайший месяц.
+        const Q = __pair(); __home(); __month();
+        Q.married = false; Q.divorced = true; __month();
+        out.divorce = s.div341.p?.[Q.id]?.st || null;
+        // Второй родитель умер до раздела — раздел снимается с записью.
+        Q.alive = false; __month();
+        out.dead = { st: s.div341.p[Q.id].st, rec: /раздел жилья не состоялся/.test(__rec('Раздел жилья · ' + Q.name)) };
+        // Герой умер с рассрочкой суда: бывшему — часть из наследства.
+        propCourt341(P.id, false); __close();
+        const d = s.debts.find(d => d.billKind32 === 'divorce341' && d.ex341 === P.id);
+        out.bill = !!d;
+        s.cash = c().cost * 200;
+        const pc0 = P.privateCash;
+        s.dead = true; s.ending = 'x'; estateObserve58();
+        out.exGot = Math.round(P.privateCash - pc0); out.bal = Math.round(d?.estate58?.balance || 0);
+        return out;
+      });
+      if (r.error) check(false, '8. сценарий', r);
+      else {
+        check(r.init === 'open', '8. инициатива развода (брак снят раньше) — раздел жилья есть', r);
+        check(r.divorce === 'open', '8. «Развестись» при живой паре — раздел в ближайший месяц', r);
+        check(r.dead.st === 'over' && r.dead.rec, '8. второй родитель умер до раздела — раздел снят, запись', r.dead);
+        check(r.bill && r.exGot > 0 && Math.abs(r.exGot - r.bal * (r.bal ? 1 : 0)) <= Math.max(2, r.bal * .2), '8. герой умер с рассрочкой — бывшему его часть из наследства (' + r.exGot + ' из ' + r.bal + ')', r);
+      }
+      check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 9. По проверке: график по нажатию — через «Неделя не сходится» (P2-2), «Нагрузка», уважительный отъезд ----------
+    if (run(9)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f', seed: 3419 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 34 }); __month();
+        const big = () => s.clock.tasks.push({ id: 'big341', kind: 'project', label: 'Большой проект', hours: 80, state: 'active', months: 6, progress: 0 });
+        // Неделя полная, нажатие «Дети живут у папы» — «каникулы и праздники» и окно «Неделя не сходится».
+        const P = __pair(); const a = __kid(6, 'f', P); __split(P);
+        big();
+        divMenu27581(P.id); __click(/^Дети живут у папы/);
+        out.sch = s.div27581.c[P.id].sch341;
+        out.gateOpen = false;
+        return new Promise(res => setTimeout(() => {
+          out.gateOpen = /Неделя не сходится/.test(__modal()); __close();
+          // Ход месяца: «как есть» при полной неделе — тоже «каникулы и праздники».
+          const Q = __pair(); const b = __kid(7, 'm', Q); __split(Q);
+          const cq = s.div27581.c[Q.id]; cq.prev = Q.id; finish27581(Q.id, Q.id, 'auto');
+          out.auto = cq.sch341;
+          s.clock.tasks = s.clock.tasks.filter(t => t.id !== 'big341');
+          // Свободная неделя — «каждые вторые выходные» и кнопка «реже» в «Нагрузке».
+          chooseSched341(P.id, 'alt'); __close();
+          out.alt = s.div27581.c[P.id].sch341;
+          const ops = lightenOptions276(week276(), () => {}, false, {});
+          out.lighten = ops.some(o => /^Встречи с детьми реже/.test(o.label));
+          out.rec = __rec('Встречи с детьми · ' + P.name);
+          // Уважительно: служба, лечение, командировка — без пропуска; языковая программа — пропуск.
+          const keep = window.heroAt278, cp = s.div27581.c[P.id];
+          window.heroAt278 = () => ({ at: 'service' }); const m0 = cp.missN341 || 0; visitsMonth341(); out.service = (cp.missN341 || 0) - m0;
+          window.heroAt278 = () => ({ at: 'lang' }); visitsMonth341(); out.lang = (cp.missN341 || 0) - m0;
+          window.heroAt278 = keep;
+          res(out);
+        }, 30));
+      });
+      if (r.error) check(false, '9. сценарий', r);
+      else {
+        check(r.sch === 'hol' && r.gateOpen, '9. своё решение при полной неделе — «каникулы и праздники» и окно «Неделя не сходится»', r);
+        check(r.auto === 'hol', '9. в ходе месяца неделя не вмещает — «каникулы и праздники»', r.auto);
+        check(r.alt === 'alt' && r.lighten, '9. в «Нагрузке» — «Встречи с детьми реже»', r);
+        check(/по выходным через одни/.test(r.rec), '9. запись графика — в правильном падеже', r.rec);
+        check(r.service === 0 && r.lang === 1, '9. служба — без пропуска, языковая программа — пропуск', r);
+      }
+      check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 10. По проверке: авторские наследнику до 18 ----------
+    if (run(10)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'fr', gender: 'm', seed: 3420 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 45, cashK: 2 }); __month();
+        for (const p of s.people) if (p.role === 'Партнер' || ['Мать', 'Отец'].includes(p.role)) p.alive = false;
+        const kid = __kid(12, 'f', null); familyState27(); kid.bio27 = kid.bio27 || {}; kid.bio27.parents = ['player'];
+        const cr = creative27(), T = s.clock.ticks; cr.last = T;
+        cr.projects.push({ id: 'book341m', title: 'Сад', status: 'published', released: T - 12, route: 'pub', audience: 60, critics: 60, contract: { total: 60000, months: 60, country: 'fr' }, paidMonths: 12, payments: [] });
+        s.dead = true; s.ending = 'x'; log('Последняя запись', s.ending, 'Конец', true); estateObserve58();
+        window.save = __save0; if (__flush0) window.flushSave264 = __flush0;
+        out.ok = continueAs274(kid.id);
+        window.save = function () { return true; }; if (__flush0) window.flushSave264 = function () {};
+        __close(); s.pending = []; s.clock.running = false;
+        out.age = s.age;
+        __month();
+        const L = at27514(1, lines27514); out.line = (L.inc || []).find(l => /^roy341:/.test(l.id))?.v || 0;
+        const c0 = s.cash; out.fc = Math.round(forecast27514(1)[0]?.cash || 0); __month(); out.fact = Math.round(s.cash); out.got = Math.round(s.cash - c0);
+        return out;
+      });
+      if (r.error) check(false, '10. сценарий', r);
+      else check(r.ok && r.age < 18 && r.line > 0 && r.got >= r.line - 2, '10. наследнику до 18 авторские приходят на его счёт (строка ' + Math.round(r.line) + ', пришло ' + r.got + ')', r);
+      check(!errors.length, '10. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } finally {

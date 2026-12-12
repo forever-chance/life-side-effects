@@ -92,15 +92,36 @@ function newProp341(P){
  if(amt<.5){z.p[P.id]={t:t341(),st:'done',how:'none',amt:0,cc:s.country};rec341(fill341(T341.propRec,P),fill341(T341.propRecNone,P));return;}
  z.p[P.id]={t:t341(),st:'open',amt,cc:s.country,sh:L.sh,val:Math.round(val),debt:Math.round(val-eq),ids:items.map(p=>p.id),n:0};
 }
+// Раздел — по метке жилья (был в браке с P, когда жильё появилось), а не по браку в момент вызова: инициатива
+// «… хочет обсудить развод» и «Развестись» снимают брак раньше (по проверке 341, P2-1).
+// Долг по алиментам 341 и взыскание переходят в новое дело при повторном расставании (newCase27581 их не знает).
 if(B341.endPair27579)endPair27579=function(P,...a){
- try{if(on341()&&st341r()?.t0!=null)mark341(false);}catch(e){console.error(e);}
+ let keep=null,old=null;
+ try{
+  if(on341()&&st341r()?.t0!=null)mark341(false);
+  old=s?.div27581?.c?.[P?.id]||null;
+  if(old&&(old.owed341||old.enf341))keep={owed341:old.owed341,enf341:old.enf341,enfTot341:old.enfTot341};
+ }catch(e){console.error(e);}
  const pl=B341.endPair27579.call(this,P,...a);
- try{if(pl&&pl.wed)newProp341(P);}catch(e){console.error(e);}
+ try{
+  if(pl)newProp341(P);
+  const nw=s?.div27581?.c?.[P?.id];
+  if(keep&&nw&&nw!==old)for(const k of Object.keys(keep))if(keep[k]!=null)nw[k]=keep[k];
+ }catch(e){console.error(e);}
  return pl;
 };
+// «Развестись» (брак снят, пара осталась) — раздел в ближайший месяц; жильё умершего супруга — не делится.
+function divorceCheck341(){
+ const ids=new Set((s.properties||[]).map(p=>p?.w341).filter(Boolean));
+ for(const id of ids){
+  const P=who341(id);
+  if(!P||P.alive===false){for(const p of s.properties||[])if(p?.w341===id)p.w341=0;continue;}
+  if(!P.married)newProp341(P);
+ }
+}
 function propOpen341(id){
  const z=st341r()?.p?.[id];if(!z||z.st!=='open'||!on341())return null;
- const E=who341(id);if(!E||E.alive===false||together341(id))return null;
+ const E=who341(id);if(!E||E.alive===false||together341(id)&&E.married)return null; // «Развестись» — пара осталась, раздел идёт
  return {E,z};
 }
 function amtNow341(z){return Math.round(fin341(z.amt)*(z.cc&&z.cc!==s.country?fxTo341(z.cc):1));}
@@ -128,7 +149,7 @@ function bill341(amount,months,E,title,kind){
  (s.debts??=[]).push(d);
  return d;
 }
-function payEx341(E,amount){if(E&&amount>0)E.privateCash=fin341(E.privateCash)+amount/fxTo341(E.country);}
+function payEx341(E,amount){if(E&&E.alive!==false&&amount>0)E.privateCash=fin341(E.privateCash)+amount/fxTo341(E.country);}
 function propDone341(id,how,text){
  const o=st341r()?.p?.[id];if(!o)return;
  o.st='done';o.how=how;o.done=t341();
@@ -230,7 +251,8 @@ function propMonth341(){
  for(const id of Object.keys(Z)){
   const z=Z[id];if(z.st!=='open')continue;
   const E=who341(id);
-  if(!E||E.alive===false||together341(id)){z.st='over';continue;}
+  if(E&&E.alive===false){z.st='over';z.how='dead';rec341(fill341(T341.propRec,E),fill341(T341.propRecDead,E));continue;}
+  if(!E||together341(id)&&E.married){z.st='over';continue;}
   if(t341()>=z.t+C341.prop.wait)propCourt341(id,true);
  }
 }
@@ -280,10 +302,23 @@ if(B341.week276)week276=function(...a){
  }catch(e){console.error(e);}
  return w;
 };
+// Где герой в месяц встречи: 'away' — пропуск по своей вине (поездка, языковая программа, лагерь, под стражей),
+// 'ok' — уважительно, без встречи и без штрафа (командировка, служба 333, лечение 281), '' — дома (отпуск дома — тоже).
 function heroAway341(){
- try{if(typeof courtCustody94==='function'&&courtCustody94())return true;}catch(e){}
- try{if(typeof heroAt278==='function'){const h=heroAt278(t341());if(h&&h.at&&h.at!=='home')return true;}}catch(e){}
- return false;
+ try{if(typeof courtCustody94==='function'&&courtCustody94())return 'away';}catch(e){}
+ try{
+  if(typeof heroAt278==='function'){
+   const t=t341(),h=heroAt278(t);if(!h||!h.at||h.at==='home')return '';
+   if(['service','hospital'].includes(h.at))return 'ok';
+   if(h.at==='trip'){
+    const tr=(s.travel52?.trips||[]).find(x=>typeof heroTripAt278==='function'&&heroTripAt278(x,t));
+    if(tr?.stayHome86)return '';
+    if(tr?.business54)return 'ok';
+   }
+   return 'away';
+  }
+ }catch(e){}
+ return '';
 }
 function visitsMonth341(){
  const C=cases341();if(!C||s.age<18)return;
@@ -294,7 +329,9 @@ function visitsMonth341(){
   const old=kids.filter(x=>(x.age??0)>=4);
   let miss='';
   if(H>0){
-   if(heroAway341())miss='away';
+   const aw=heroAway341();
+   if(aw==='ok')continue;
+   if(aw)miss='away';
    else{if(!L)L=week276();if(-fin341(L.free)>H*C341.miss.share)miss='week';}
   }
   if(miss){
@@ -313,7 +350,7 @@ function visitsMonth341(){
 function setSched341(id,k){
  const c=cases341()?.[id],E=who341(id);if(!c||!E)return;
  c.sch341=k;c.t341=t341();
- rec341(fill341(T341.schedRec,E),fill341(T341.schedRecText,E,{X:T341.sched[k]}));
+ rec341(fill341(T341.schedRec,E),fill341(T341.schedRecText,E,{X:T341.schedIn[k]}));
 }
 function chooseSched341(id,k){
  const c=cases341()?.[id],v=c&&visitCase341(id,c);if(!v)return;
@@ -322,13 +359,33 @@ function chooseSched341(id,k){
   if(k==='week'&&c.sch341!=='week'){
    const p=Math.min(.95,(typeof agreeChance27581==='function'?agreeChance27581(E):.5)+C341.weekAgree);
    const ok=h341('week|'+id+'|'+t341()+'|'+(c.wN341||0))<p;c.wN341=(c.wN341||0)+1;
-   if(!ok){rec341(fill341(T.schedRec,E),fill341(T.schedRecNo,E,{X:T.sched[c.sch341]||T.schedOld}));return;}
+   if(!ok){rec341(fill341(T.schedRec,E),fill341(T.schedRecNo,E,{X:T.schedIn[c.sch341]||T.schedInOld}));return;}
   }
   setSched341(id,k);
  };
  if(H1>H0&&typeof gate276==='function'&&!gate276({label:T.weekLine+' · '+T.sched[k],hours:H1-H0,area:'family',go,back:()=>kidsMenu341(id)}))return;
  go();save();try{render();}catch(e){}
  kidsMenu341(id);
+}
+function fits341(h){
+ try{if(typeof gateNumbers276==='function'&&typeof week276==='function')return !!gateNumbers276(week276(),{hours:h}).fits;}catch(e){}
+ return true;
+}
+// «Нагрузка» и «Неделя не сходится»: встречи реже — «каникулы и праздники».
+if(typeof lightenOptions276==='function'){
+ const lo=lightenOptions276;
+ lightenOptions276=function(L,back,...a){
+  const out=lo.call(this,L,back,...a);
+  try{
+   const C=Array.isArray(out)&&on341()?cases341():null;
+   if(C)for(const id of Object.keys(C)){
+    const c=C[id],v=visitCase341(id,c);if(!v||!c.sch341)continue;
+    const H=hoursOf341(c,v.E),H0=fin341(C341.sched.hol.h);if(!(H>H0))continue;
+    out.push({label:fill341(T341.lighten,v.E),hint:fill341(T341.lightenHint,v.E,{H:String(Math.round(H-H0))}),fn:()=>{setSched341(id,'hol');if(typeof back==='function')back();}});
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
 }
 // Дело решено после 341: график по умолчанию — по расстоянию.
 if(B341.finish27581)finish27581=function(id,w,how,...a){
@@ -337,13 +394,27 @@ if(B341.finish27581)finish27581=function(id,w,how,...a){
   const c=cases341()?.[id];
   if(on341()&&st341r()?.t0!=null&&c&&c.st==='done'&&!c.v341){
    c.v341=1;
-   if(c.w&&c.w!=='player'){const E=who341(id);c.sch341=E&&sameCity341(E)?'alt':'hol';c.t341=t341();}
+   if(c.w&&c.w!=='player'){
+    const E=who341(id),k=E&&sameCity341(E)?'alt':'hol',H=fin341(C341.sched[k].h),H0=fin341(C341.sched.hol.h);
+    c.sch341='hol';c.t341=t341();
+    if(k!=='hol'){
+     // Своё решение — через «Неделя не сходится»; в ходе месяца — «каникулы и праздники», если неделя не вмещает.
+     if(how==='auto'){if(fits341(H))c.sch341=k;}
+     else if(typeof gate276!=='function'||gate276({label:T341.weekLine+' · '+T341.sched[k],hours:H-H0,area:'family',go:()=>{c.sch341=k;c.t341=t341();}}))c.sch341=k;
+    }
+   }
   }
  }catch(e){console.error(e);}
  return out;
 };
 
 // ---------- 3. Алименты II ----------
+// Минимум: доля месячных расходов на ребёнка (min) или, как в России, доля алиментов от средней зарплаты (minW).
+function minOf341(n,L=lawA341(),u=unit341()){
+ let m=fin341(L.min)*n*u;
+ if(L.minW>0&&typeof share27581==='function')m=Math.max(m,L.minW*share27581(n)*fin341(countries[s.country]?.wage)/12);
+ return m;
+}
 // Взыскание своего долга: по графику, сколько осталось на тике t (прогноз = факт при полной оплате).
 function enfAt341(c,t){
  const e=c?.enf341;if(!e||t<e.t0)return 0;
@@ -353,7 +424,10 @@ function enfAt341(c,t){
 if(B341.alimCase27581)alimCase27581=function(id,c,...a){
  const z=B341.alimCase27581.call(this,id,c,...a);
  try{
-  if(!z||!on341()||!c||!z.E||!(z.n>0))return z;
+  if(!z||!on341()||!c)return z;
+  // Взыскание своего долга — и после закрытия дела (детям 18, брак 275.88): по проверке 341, P1-1.
+  const e=enfAt341(c,t341());if(e>=.5){z.enf341=e;if(!z.E)z.E=who341(id)||{id,name:''};}
+  if(!z.E||z.E.alive===false||!(z.n>0))return z;
   // Открытое дело после срока: прогноз считает так, как решит месяц (pseudo27581), — решённое после снимка.
   let w=c.w,v=c.v341;
   if(c.st==='open'){
@@ -362,23 +436,23 @@ if(B341.alimCase27581)alimCase27581=function(id,c,...a){
   }else if(c.st!=='done')return z;
   const L=lawA341(),u=unit341();
   if(w!=='player'){
-   if(v&&L.min>0){const m=L.min*z.n*u;if(m>z.out){z.out=m;z.min341=m;}}
+   if(v&&(L.min>0||L.minW>0)){const m=minOf341(z.n,L,u);if(m>z.out){z.out=m;z.min341=m;}}
   }else{
-   const t0=st341r()?.t0;
+   // Снимок ставит первый месяц; прогноз до него (старое сохранение) знает, что снимок будет в ближайший месяц.
+   let t0=st341r()?.t0;if(t0==null&&typeof base93!=='undefined'&&base93!=null)t0=base93+1;
    if(L.adv>0&&t0!=null&&t341()>t0){const adv=Math.max(0,L.adv*z.n*u-fin341(z.in));if(adv>=.5)z.adv341=adv;}
   }
-  const e=enfAt341(c,t341());if(e>=.5)z.enf341=e;
  }catch(e){console.error(e);}
  return z;
 };
 function each341(fn){
  const C=cases341();if(!C||!on341()||s.age<18)return;
- for(const id of Object.keys(C)){const c=C[id];if(c?.st!=='done'&&c?.st!=='open')continue;let z=null;try{z=alimCase27581(id,c);}catch(e){z=null;}if(z)fn(id,c,z);}
+ for(const id of Object.keys(C)){const c=C[id];if(!c)continue;let z=null;try{z=alimCase27581(id,c);}catch(e){z=null;}if(z)fn(id,c,z);}
 }
 function lines341(L){
  try{
-  if(L&&!L.minor&&on341()){
-   each341((id,c,z)=>{
+  if(L&&on341()){
+   if(!L.minor)each341((id,c,z)=>{
     if(z.adv341>=.5)L.inc.push({id:'adv341',pid:id,label:T341.lineAdv,v:z.adv341,note:fill341(T341.lineAdvNote,z.E)});
     if(z.enf341>=.5)L.out.push({id:'enf341:'+id,label:fill341(T341.lineEnf,z.E),v:z.enf341,note:fill341(T341.lineEnfNote,z.E,{S:money341(fin341(c.enf341?.left)-fin341(c.enf341?.per)*Math.max(0,t341()-fin341(c.enf341?.t0)))})});
    });
@@ -410,19 +484,23 @@ if(B341.monthlyBudget)monthlyBudget=function(...a){
  return b;
 };
 // Списание и зачисление — сразу после месяца, в той же цепочке, что алименты 275.81 (до образа жизни 282).
-function charge341(before){
+// pre — до списания 275.81: долг, долг второго родителя и аванс (по кошельку второго родителя до его платежа — как
+// строка и прогноз; по проверке 341, P1-2).
+function charge341(pre){
  const C=cases341(),t=t341(),z0=st341r();
  if(C)for(const id of Object.keys(C)){
-  const c=C[id];if(!c)continue;
-  const d=fin341(c.owed)-fin341(before.get(id));
+  const c=C[id],x=pre.get(id);if(!c||!x)continue;
+  const d=fin341(c.owed)-x.owed;
   if(d>=.5&&z0?.t0!=null){c.owed341=fin341(c.owed341)+d;if(c.enf341)c.enf341.left=fin341(c.enf341.left)+d;}
  }
  each341((id,c,z)=>{
-  const E=z.E;
-  if(z.adv341>=.5&&c.advPaid341!==t){
+  const E=z.E,x=pre.get(id),adv=x?x.adv:0;
+  if(adv>=.5&&c.advPaid341!==t){
    c.advPaid341=t;
-   s.cash+=z.adv341;s.clock.income=fin341(s.clock.income)+z.adv341;s.clock.receiptFinance=fin341(s.clock.receiptFinance)+z.adv341;
-   if(!c.advRec341){c.advRec341=t;rec341(T341.advRec,fill341(T341.advRecText,E,{S:money341(z.adv341)}));}
+   s.cash+=adv;s.clock.income=fin341(s.clock.income)+adv;s.clock.receiptFinance=fin341(s.clock.receiptFinance)+adv;
+   // Недоплату второго родителя, которую покрыл аванс, взыскивает уже государство — не вы.
+   const dx=fin341(c.exOwed)-fin341(x.ex);if(dx>0)c.exOwed=Math.max(0,fin341(c.exOwed)-Math.min(dx,adv));
+   if(!c.advRec341){c.advRec341=t;rec341(T341.advRec,fill341(T341.advRecText,E,{S:money341(adv)}));}
   }
   if(z.enf341>=.5&&c.enfPaid341!==t){
    c.enfPaid341=t;
@@ -430,13 +508,15 @@ function charge341(before){
    if(pay>0){
     s.cash-=pay;s.clock.spent=fin341(s.clock.spent)+pay;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=pay;
     payEx341(E,pay);
-    c.owed=Math.max(0,fin341(c.owed)-pay);c.owed341=Math.max(0,fin341(c.owed341)-pay);
+    c.owed=Math.max(0,fin341(c.owed)-pay);c.owed341=Math.max(0,fin341(c.owed341)-pay);c.enfTot341=fin341(c.enfTot341)+pay;
    }
    const e=c.enf341;e.left=Math.max(0,fin341(e.left)-pay);e.t0=t+1;
-   if(e.left<.5||fin341(c.owed341)<.5){delete c.enf341;c.owed341=0;rec341(fill341(T341.payRec,E),fill341(T341.payRecText,E,{S:money341(pay)}));}
+   if(e.left<.5||fin341(c.owed341)<.5){const tot=fin341(c.enfTot341);delete c.enf341;delete c.enfTot341;c.owed341=0;rec341(fill341(T341.payRec,E),fill341(T341.payRecText,E,{S:money341(tot)}));}
   }
-  // Долг вырос до трёх месяцев алиментов — взыскание по графику.
-  if(!c.enf341&&c.w!=='player'&&z.out>=.5&&fin341(c.owed341)>=C341.enf.start*z.out){
+  // Долг вырос до трёх месяцев алиментов — взыскание по графику; алиментов больше нет (детям 18, дело закрыто), а долг
+  // остался — взыскание сразу.
+  const due=c.st==='done'&&c.w!=='player'?fin341(z.out):0;
+  if(!c.enf341&&fin341(c.owed341)>=.5&&(due<.5||fin341(c.owed341)>=C341.enf.start*due)){
    const left=fin341(c.owed341);
    c.enf341={left,per:left/C341.enf.months,t0:t+1};
    rec341(fill341(T341.enfRec,E),fill341(T341.enfRecText,E,{S:money341(left),P:money341(left/C341.enf.months)})+(lawA341().ban?T341.enfRecBan:''),true);
@@ -447,10 +527,14 @@ function charge341(before){
 if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function'){
  const b=lifestyleBase282.monthlyFinance;
  lifestyleBase282.monthlyFinance=function(...a){
-  const before=new Map();
-  try{const C=on341()?cases341():null;if(C)for(const id of Object.keys(C))before.set(id,fin341(C[id]?.owed));}catch(e){}
+  const pre=new Map();
+  try{
+   const C=on341()?cases341():null;
+   if(C){for(const id of Object.keys(C))pre.set(id,{owed:fin341(C[id]?.owed),ex:fin341(C[id]?.exOwed),adv:0});
+    each341((id,c,z)=>{const x=pre.get(id);if(x)x.adv=fin341(z.adv341);});}
+  }catch(e){console.error(e);}
   const out=b.apply(this,a);
-  try{if(on341())charge341(before);}catch(e){console.error(e);}
+  try{if(on341())charge341(pre);}catch(e){console.error(e);}
   return out;
  };
 }
@@ -458,6 +542,28 @@ function banNow341(){
  if(!on341()||!lawA341().ban)return false;
  const C=cases341();if(!C)return false;
  return Object.keys(C).some(id=>fin341(C[id]?.owed341)>=1);
+}
+function banOthers341(id){const C=cases341();return !!C&&Object.keys(C).some(x=>x!==id&&fin341(C[x]?.owed341)>=1);}
+function banToast341(){if(typeof toast==='function')toast(T341.banWhy);return false;}
+// Запрет выезда — и на языковую программу, командировку за границу, переезд в другую страну.
+if(typeof languageStayWhy53==='function'){
+ const b=languageStayWhy53;
+ languageStayWhy53=function(...a){const why=b.apply(this,a);try{if(Array.isArray(why)&&banNow341()&&!why.includes(T341.banWhy))why.push(T341.banWhy);}catch(e){}return why;};
+}
+if(typeof respondBusiness54==='function'){
+ const b=respondBusiness54;
+ respondBusiness54=function(id,accept,...a){
+  try{if(accept&&banNow341()){const q=events54().business.find(q=>q.id===id);if(q&&q.country&&q.country!==s.country)return banToast341();}}catch(e){}
+  return b.call(this,id,accept,...a);
+ };
+}
+for(const k of ['queueMove68','moveConfirm68']){
+ if(typeof window[k]!=='function')continue;
+ const b=window[k];
+ window[k]=function(kind,id,...a){
+  try{if(banNow341()){const d=typeof moveTarget68==='function'?moveTarget68(kind,id):null;if(d&&d.country&&d.country!==s.country)return banToast341();}}catch(e){}
+  return b.call(this,kind,id,...a);
+ };
 }
 if(B341.travelWhy52)travelWhy52=function(d,...a){
  const why=B341.travelWhy52.call(this,d,...a);
@@ -501,7 +607,7 @@ function collect341(id){
  E.privateCash=Math.max(0,fin341(E.privateCash)-get/fxTo341(E.country));
  s.cash+=get;s.clock.income=fin341(s.clock.income)+get;
  c.exOwed=Math.max(0,fin341(c.exOwed)-get);c.coll341=t341();
- rec341(fill341(T341.collectRec,E),fill341(T341.collectRecText,E,{S:money341(get)}));
+ rec341(fill341(T341.collectRec,E),fill341(fin341(c.exOwed)>=.5?T341.collectRecPart:T341.collectRecText,E,{S:money341(get),R:money341(c.exOwed)}));
  save();try{render();}catch(e){}
  kidsMenu341(id);
 }
@@ -511,7 +617,7 @@ function payOwed341(id){
  if(fin341(s.cash)+.001<owed){if(typeof toast==='function')toast(fill341(T341.payOwedWhy,E,{S:money341(owed-Math.max(0,fin341(s.cash)))}));return;}
  s.cash-=owed;s.clock.spent=fin341(s.clock.spent)+owed;
  payEx341(E.alive===false?null:E,owed);
- c.owed=0;c.owed341=0;delete c.enf341;
+ c.owed=0;c.owed341=0;delete c.enf341;delete c.enfTot341;
  rec341(fill341(T341.payRec,E),fill341(T341.payRecText,E,{S:money341(owed)}));
  save();try{render();}catch(e){}
  kidsMenu341(id);
@@ -519,8 +625,8 @@ function payOwed341(id){
 // Окно «Дети и алименты · Имя».
 function kidsCase341(id){
  const c=cases341()?.[id],E=who341(id);
- if(!on341()||s.age<18||!c||c.st!=='done'||!E)return null;
- const kids=typeof kidsOfCase27581==='function'?kidsOfCase27581(c):[];
+ if(!on341()||s.age<18||!c||!E)return null;
+ const kids=c.st==='done'&&typeof kidsOfCase27581==='function'?kidsOfCase27581(c):[];
  if(!kids.length&&!(fin341(c.owed)>=.5)&&!(fin341(c.exOwed)>=.5))return null;
  return {c,E,kids};
 }
@@ -540,7 +646,7 @@ function kidsMenu341(id){
  const cq=collectQuote341(id);
  if(cq){const l=fill341(T.collect,E,{S:money341(cq.get)});opts.push({label:l,hint:cq.why||fill341(T.collectHint,E,{F:money341(cq.fee)}),disabled:!!cq.why,why:cq.why,fn:()=>collect341(id)});if(!cq.why)main.push(l);}
  const owed=fin341(c.owed);
- if(owed>=.5){const l=fill341(T.payOwed,E,{S:money341(owed)}),short=Math.max(0,owed-Math.max(0,fin341(s.cash)));const why=short>.5?fill341(T.payOwedWhy,E,{S:money341(short)}):'';opts.push({label:l,hint:why||(banNow341()?T.payOwedHint:''),disabled:!!why,why,fn:()=>payOwed341(id)});if(!why)main.push(l);}
+ if(owed>=.5){const l=fill341(T.payOwed,E,{S:money341(owed)}),short=Math.max(0,owed-Math.max(0,fin341(s.cash)));const why=short>.5?fill341(T.payOwedWhy,E,{S:money341(short)}):'';opts.push({label:l,hint:why||(banNow341()&&!banOthers341(id)?T.payOwedHint:''),disabled:!!why,why,fn:()=>payOwed341(id)});if(!why)main.push(l);}
  opts.push({label:T.close,fn:()=>{}});
  if(typeof nextCard273!=='undefined')nextCard273={kind:'kids341',area:'Семья',build:()=>{
   const card={rows:[],need:[],more:[],main:main.slice(0,2),foot:[T.close]};
@@ -664,6 +770,20 @@ if(B341.claimEstate58)claimEstate58=function(q,h,...a){
  }catch(e){console.error(e);}
  return ok;
 };
+// Герой умер с рассрочкой по разделу жилья: дело о наследстве гасит долги (settleEstateDebts58), бывшему — его часть
+// погашенного (по проверке 341).
+if(typeof settleEstateDebts58==='function'){
+ const b=settleEstateDebts58;
+ settleEstateDebts58=function(q,...a){
+  const bills=q&&!q.debtsSettled&&q.person==='player'&&lab341()?(s.debts||[]).filter(d=>d?.billKind32==='divorce341'&&d.ex341&&fin341(d.balance)>0).map(d=>({d,bal:fin341(d.balance)})):[];
+  const out=b.call(this,q,...a);
+  try{
+   const tot=fin341(q?.debtTotal),k=tot>0?Math.min(1,fin341(q.debtPaid)/tot):0;
+   for(const x of bills){const E=who341(x.d.ex341);if(E&&E.alive!==false&&k>0)E.privateCash=fin341(E.privateCash)+x.bal*k*fin341(x.d.share341,1)*(typeof fxRate86==='function'?fin341(fxRate86(x.d.country||q.country,E.country),1):1);}
+  }catch(e){console.error(e);}
+  return out;
+ };
+}
 // Перед «Принять свою долю» — сколько налога.
 function taxPreview341(q){
  const h=q?.heirs?.find(h=>h.person==='player');if(!q?.v341||!h)return null;
@@ -705,7 +825,7 @@ function royRows341(O,R){
 function royRate341(){try{return typeof taxRate266==='function'?fin341(taxRate266()):0;}catch(e){return 0;}}
 // Строки на тике t: книга — одна строка (договор и издания вместе), за вычетом налога страны.
 function royAt341(t){
- const R=st341r()?.roy;if(!R||!R.length||!on341()||s.age<18)return [];
+ const R=st341r()?.roy;if(!R||!R.length||!on341())return [];
  const rate=royRate341(),by=new Map();
  for(const r of R){
   if(t<r.from||t>=r.from+r.n)continue;
@@ -747,7 +867,7 @@ if(B341.autonomousMonth)autonomousMonth=function(...a){
  try{
   if(on341()){
    const first=init341();
-   if(!first)mark341(false);
+   if(!first){mark341(false);divorceCheck341();}
    const z=st341();
    if(z.note){rec341(T341.royLine.replace(' · {T}',''),z.note);delete z.note;}
    propMonth341();
