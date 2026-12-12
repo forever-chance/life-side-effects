@@ -152,7 +152,7 @@ if (B344.bankMenu) bankMenu = function (...a) {
  show('Выбрать кредит', 'Фиксированный платеж. Для одобрения нужен доход и запас после обязательных расходов. После трех пропусков новые кредиты временно недоступны.' + note,
   [.1, .25, .5].flatMap(part => [12, 24].map(months => {
    const amount = Math.round(c().cost * part), payment = installment(amount, rate, months);
-   return { label: money(amount) + ' на ' + months + ' мес.', hint: `${Math.round(rate * 100)}% · платеж ${money(payment)} · всего ${money(payment * months)} · переплата ${money(payment * months - amount)}`, fn: () => bankDetails(amount, rate, months) };
+   return { label: money(amount) + ' на ' + months + ' мес.', hint: `${typeof pct349 === 'function' ? pct349(rate) : Math.round(rate * 100)}% · платеж ${money(payment)} · всего ${money(payment * months)} · переплата ${money(payment * months - amount)}`, fn: () => bankDetails(amount, rate, months) };
   })));
 };
 if (B344.canBank) canBank = function (...a) {

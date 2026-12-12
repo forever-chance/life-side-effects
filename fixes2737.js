@@ -693,7 +693,7 @@ function purchaseBuild2737(q,ctx){
  const cls=classLabel2737(f),card={rows:[],need:[],more:[],main:['Купить целиком','Купить в кредит'],settings:[],foot:['Назад к каталогу'],text:false};
  card.sub=fill2737(B.sub,{K:cap2737(cls),Y:s.year-q.age,W:q.used?B.usedOne:B.newOne});
  card.rows.push({label:B.rowGet,value:fill2737(B.getVal,{N:m.name,C:q.condition}),note:car?'мест: '+m.seats:''});
- card.rows.push({label:B.rowPrice,value:fill2737(B.priceCash,{X:money(q.price)}),note:fill2737(B.priceLoan,{A:money(q.price*.2),P:money(payment),T:term})+' · '+fill2737(B.priceLoanNote,{R:Math.round(rate*100),X:money(q.price*.2+payment*term)})});
+ card.rows.push({label:B.rowPrice,value:fill2737(B.priceCash,{X:money(q.price)}),note:fill2737(B.priceLoan,{A:money(q.price*.2),P:money(payment),T:term})+' · '+fill2737(B.priceLoanNote,{R:/* 349 */typeof pct349==='function'?pct349(rate):Math.round(rate*100),X:money(q.price*.2+payment*term)})});
  card.rows.push({label:B.rowMonth,value:fill2737(B.monthVal,{X:money(cost.fixed)}),note:car?fill2737(T2737.card.monthIns,{X:money(parts2737(f).ins)})+' · '+fill2737(T2737.card.monthPark,{X:money(cost.fixed-parts2737(f).ins)})+' · бензин — только если ездить на работу':'обслуживание',
   });
  card.rows.push({label:B.rowWorth,value:fill2737(B.worthVal,{X:money(vehicleValue56(f))}),note:fill2737(B.worthNote,{A:money(valueAt2737(f,12))})});

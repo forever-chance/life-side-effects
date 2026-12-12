@@ -8,6 +8,8 @@
 //   node tools/country_passport.js --json     — сырые данные
 //   node tools/country_passport.js --check    — выход 1, если у какой-то из 25 стран дыра без запасного варианта
 //                                               в «полной» таблице (у которой ≥ 20 стран); исключения — EXPECT ниже
+//                                               349: строка, пропавшая из полной таблицы (у 24 остальных она есть), при запасном
+//                                               варианте у читателя — в --check предупреждение, в --check --strict — дыра
 //
 // Что считается таблицей: объект, у которого ≥ 10 ключей — коды стран, или ≥ 4 кода и коды — не меньше половины ключей
 // (обход глобальных имён до глубины 4); объект с ключами «cc|город» и т. п. — по приставке; каталог — массив записей
@@ -392,7 +394,17 @@ function main(){
     // --check --strict: ещё шаблоны и запасной вариант в коде у таблиц «14 ранних» (для новой страны)
     const STRICT = ARGS.includes('--strict');
     const bad = holes.filter(h => h.type !== 'каталог' && h.cat !== 'разреженная' && !h.expect && (h.st === 'нет' || h.st === 'пусто' || (STRICT && (h.st === 'шаблон' || (h.st === 'запасной' && h.cat === '14 ранних')))));
-    for(const h of bad) console.log('ДЫРА', h.cc, h.path, '(' + h.file + ')', h.st);
+    // 349: пропавшая строка в полной таблице (у остальных 24 стран строка есть), даже если у читателя есть запасной вариант:
+    // в --check — предупреждение, в --strict — дыра.
+    const lost = [];
+    for(const r of rows){
+      if(r.type === 'каталог' || r.expect || r.cat !== 'полная') continue;
+      const miss = ALL.filter(cc => r.st[cc] !== 'есть');
+      if(miss.length === 1 && r.st[miss[0]] === 'запасной') lost.push({ cc: miss[0], path: r.path, file: r.file, st: 'пропала строка (запасной вариант)' });
+    }
+    for(const h of lost) console.log(STRICT ? 'ДЫРА' : 'ПРЕДУПРЕЖДЕНИЕ', h.cc, h.path, '(' + h.file + ')', h.st);
+    if(STRICT) bad.push(...lost.filter(h => !bad.some(b => b.cc === h.cc && b.path === h.path)));
+    for(const h of bad) if(!lost.includes(h)) console.log('ДЫРА', h.cc, h.path, '(' + h.file + ')', h.st);
     console.log(bad.length ? 'Паспорт: ' + bad.length + ' дыр без запасного варианта в полных таблицах.' : 'Паспорт: дыр без запасного в полных таблицах нет.');
     process.exit(bad.length ? 1 : 0);
   }

@@ -10,6 +10,8 @@ function step349(v, Y) {
  for (const [y, x] of v) if (y <= Y) r = x;
  return r;
 }
+// Ставка на экране: целая — «12», иначе с одним знаком после запятой — «8,5».
+function pct349(r) { const x = Math.round(Number(r) * 1000) / 10; return Number.isFinite(x) ? String(x).replace('.', ',') : '—'; }
 function lastStep349(v) { return Array.isArray(v) ? v[v.length - 1] : null; }
 // Ставка страны cc на год Y: kind 'cons' — потребкредит, 'car' — машина.
 function loanRate349(cc, kind = 'cons', Y) {
@@ -27,7 +29,13 @@ function loanRate349(cc, kind = 'cons', Y) {
   const spN = row.follow[kind] ?? row.follow.cons ?? .08, sp0 = last[1] - d0;
   const conv = (typeof inflation294Scenario === 'object' && Number.isFinite(inflation294Scenario.conv)) ? inflation294Scenario.conv : .85;
   const sp = spN + (sp0 - spN) * Math.pow(conv, Y - last[0]);
-  const r = Math.max(d + spN * .5, d + sp);
+  let r = Math.max(d + spN * .5, d + sp);
+  // Не ниже инфляции этого года и небольшой надбавки: dep294 берёт инфляцию прошлого года и в год скачка отстаёт.
+  const S = typeof ser294 === 'function' && typeof yi294 === 'function' ? ser294(state294(), cc) : null, pi = S ? S.pi[yi294(Y)] / 100 : NaN;
+  if (Number.isFinite(pi)) r = Math.max(r, pi + (row.follow.floor?.[kind] ?? .03));
+  // Первые годы после последнего шага — плавно: разница с последним шагом уходит долей ease в год.
+  const ease = Number.isFinite(row.follow.ease) ? row.follow.ease : 0;
+  if (ease > 0) r = r + (last[1] - r) * Math.pow(ease, Y - last[0]);
   return Number.isFinite(r) && r > 0 ? Math.round(r * 200) / 200 : last[1];
  } catch (e) { console.error(e); return last[1]; }
 }
@@ -75,7 +83,7 @@ if (B349.visaRequirement86) visaRequirement86 = function (person, d, ...a) {
 if (B349.visaValidity86) visaValidity86 = function (q, ...a) {
  const t = q && entry349[q.country];
  if (t && t.valid?.[q.kind] != null) return t.valid[q.kind];
- if (t && q.kind === 'voa') return 1;
+ if (t && q.kind === 'voa') return typeof entryVoaValid349 === 'number' ? entryVoaValid349 : 6;
  return B349.visaValidity86.call(this, q, ...a);
 };
 if (B349.visaWhy86) visaWhy86 = function (d, ...a) {
@@ -84,6 +92,29 @@ if (B349.visaWhy86) visaWhy86 = function (d, ...a) {
   const needs = visaNeeds86(d);
   return out.map((x, i) => needs[i]?.kind === 'voa' ? T349.voaWhy.replace('{N}', needs[i].name) : x);
  } catch (e) { console.error(e); return out; }
+};
+// Окно «Туристические документы»: вступление о сроках — по данным, виды документов — словами (было голое «voa», «evisa»).
+B349.visaMenu86 = typeof visaMenu86 === 'function' ? visaMenu86 : null;
+function entryIntro349(cc) {
+ const t = entry349[cc];
+ if (!t) return '';
+ const kinds = [...new Set([...t.rules.map(r => r[0]), t.def])].filter(k => k !== 'free');
+ const part = k => T349.introKind.replace('{K}', T349.kinds[k] || k).replace('{M}', k === 'voa' ? T349.introAtBorder : T349.introMonths.replace('{N}', t.lead?.[k] ?? (k === 'visa' ? 2 : 1)));
+ return kinds.length ? ' ' + T349.introHere.replace('{L}', kinds.map(part).join(', ')) : '';
+}
+if (B349.visaMenu86) visaMenu86 = function (d, ...a) {
+ const old = show; let done = false;
+ show = function (title, text, ...r) {
+  if (done) return old.call(this, title, text, ...r);
+  done = true; show = old;
+  try {
+   let x = String(text ?? '').replace(T349.introOld, T349.intro + entryIntro349(d?.country));
+   x = x.replace(/: (visa|eta|esta|keta|evisa|voa) · готовность/g, (m, k) => ': ' + (T349.kinds[k] || k) + ' · готовность');
+   text = x;
+  } catch (e) { console.error(e); }
+  return old.call(this, title, text, ...r);
+ };
+ try { return B349.visaMenu86.call(this, d, ...a); } finally { if (!done) show = old; }
 };
 // Виза по прилёте — один въезд (как электронная виза России и Мексики).
 if (B349.applyVisas86) applyVisas86 = function (...a) {

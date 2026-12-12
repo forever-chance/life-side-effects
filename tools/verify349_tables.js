@@ -7,6 +7,8 @@
 // 2. Въезд: матрица 25×25 меняется только в 8 столбцах (au tr za th in id eg ma); виза по прилёте — свой вид (срок 0, один въезд, своя строка);
 //    запланированная поездка в Таиланд с паспортом ЕС больше не ждёт визу, выданная прежняя виза по-прежнему годится.
 // 3. Велосипеды, заметки студентов, декрет учителя, происхождения — на странице.
+// 4–5. По проверке xhigh: виза по прилёте от 3 мес. (поездка, сдвинутая на месяц, состоялась), кнопка «Визы и документы», окно документов словами,
+//    ставка с одним знаком после запятой, Турция и Египет — не ниже инфляции года и без скачка 2025 → 2026.
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -14,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1', REF = process.env.REF || 'origin/main', INF = process.env.INF || '';
 const CHANGED = ['index.html', 'visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js',
-  'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js'];
+  'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js', 'trips272.js', 'fixes2737.js'];
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8'); } catch (e) { return null; } };
 const rd = f => BASE && CHANGED.includes(f) ? git(f) : (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : null);
 const INDEX = rd('index.html');
@@ -22,6 +24,8 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 1200) }));
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const loanRateY = r => r.carY;
+const pct349s = r => String(Math.round(r * 1000) / 10).replace('.', ',');
 const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
 const LATE = CC.slice(14), TARGETS = ['au', 'tr', 'za', 'th', 'in', 'id', 'eg', 'ma'];
 const OLD_CONS = { nl: .09, rs: .14, ru: .18, us: .16, br: .2, jp: .08, fr: .08, es: .1, de: .07, uk: .11, ca: .1, kr: .09, cn: .1, mx: .19 };
@@ -38,7 +42,7 @@ function data() {
   return c;
 }
 
-async function page(browser, { country = 'tr', seed = 349 } = {}) {
+async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, INF);
   await ctx.route('**/*', r => {
@@ -56,11 +60,11 @@ async function page(browser, { country = 'tr', seed = 349 } = {}) {
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-  await pg.evaluate(([country]) => {
+  await pg.evaluate(([country, age, bg]) => {
     try { localStorage.clear(); } catch (e) {}
     const set = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
-    set('country', country); set('startAge', '25'); set('gender', 'f'); set('background', 'mid');
-  }, [country]);
+    set('country', country); set('startAge', age); set('gender', 'f'); set('background', bg); set('familyOrigin17', 'local');
+  }, [country, age, bg]);
   await det.beforeBirth(pg, { seed });
   await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click());
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
@@ -97,7 +101,7 @@ async function page(browser, { country = 'tr', seed = 349 } = {}) {
   }
   const idx = INDEX || '';
   check(/fixes349-data\.js\?v=349[^]*fixes349\.js\?v=349[^]*fixes27590-data\.js/.test(idx) && /prof346\.js[^]*fixes349-data\.js/.test(idx), '0. index.html: fixes349 после prof346, перед fixes27590');
-  check(['visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js', 'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js']
+  check(['trips272.js', 'fixes2737.js', 'visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js', 'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js']
     .every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=349"').test(idx)), '0. index.html: ?v=349 у правленых файлов');
   const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
   check(!BASE && /"fixes349-data\.js"/.test(oa) && /"fixes349\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(109|1[1-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json одной строкой, кэш 317.109');
@@ -117,7 +121,7 @@ async function page(browser, { country = 'tr', seed = 349 } = {}) {
       const grab = fn => { const old = show; let got = null; show = function (t, text, opts) { got = { t, text, opts: (opts || []).map(o => ({ label: o.label, hint: o.hint, disabled: !!o.disabled })) }; }; try { fn(); } finally { show = old; } return got; };
       out.has = typeof loanRate349 === 'function';
       if (!out.has) return out;
-      out.cons = loanRate349('tr', 'cons'); out.car = loanRate349('tr', 'car'); out.consY = loanRate349('tr', 'cons', s.year);
+      out.cons = loanRate349('tr', 'cons'); out.car = loanRate349('tr', 'car'); out.carY = loanRate349('tr', 'car', s.year); out.consY = loanRate349('tr', 'cons', s.year);
       const m = grab(() => bankMenu());
       out.bankHint = m && m.opts[0] && m.opts[0].hint;
       out.vr = vehicleRate56();
@@ -140,8 +144,8 @@ async function page(browser, { country = 'tr', seed = 349 } = {}) {
     if (r.error) check(false, '1. сценарий кредитов', r.error);
     else if (!r.has) check(false, '1. loanRate349 есть на странице');
     else {
-      check(r.bankHint && r.bankHint.startsWith(Math.round(r.cons * 100) + '%') && r.cons === r.consY && r.cons !== .12, '1. «Выбрать кредит» в Турции — ставка страны и года (не прежние 12%)', { hint: r.bankHint, cons: r.cons, year: r.year });
-      check(Math.abs(r.vr - r.car) < 1e-9 && Math.abs(r.car - .12) > .03, '1. машина в кредит — ставка автокредита Турции', { vr: r.vr, car: r.car });
+      check(r.bankHint && r.bankHint.startsWith(pct349s(r.cons) + '%') && r.cons === r.consY && r.cons !== .12, '1. «Выбрать кредит» в Турции — ставка страны и года (не прежние 12%)', { hint: r.bankHint, cons: r.cons, year: r.year });
+      check(Math.abs(r.vr - r.car) < 1e-9 && r.car === loanRateY(r) && r.car !== .12, '1. машина в кредит — ставка автокредита Турции', { vr: r.vr, car: r.car });
       check(r.steps.y2021 === .2 && r.steps.y2024 === .62 && r.steps.y2025 === .55, '1. Турция: шаги по годам 2021–2025', r.steps);
       if (INF === 'off') check(r.steps.y2045 === .55 && r.steps.y2070 === .55, '1. INF=off: после 2025 — последний шаг (цены не растут — ставка не идёт за инфляцией)', r.steps);
       else check(r.steps.y2045 < .3 && r.steps.y2045 > .05 && r.steps.y2070 <= r.steps.y2045 + .02 && r.steps.car2045 < r.steps.y2045 && r.steps.eg2045 < .25 && r.steps.y2026 <= r.steps.y2025 && r.steps.y2026 > r.steps.y2045,
@@ -188,11 +192,87 @@ async function page(browser, { country = 'tr', seed = 349 } = {}) {
       const L = v.late;
       check(L['de>th'] === 'free' && L['us>in'] === 'evisa' && L['jp>in'] === 'voa' && L['us>eg'] === 'voa' && L['de>id'] === 'voa' && L['ru>au'] === 'visa' && L['us>au'] === 'eta' && L['cn>in'] === 'visa' && L['fr>ma'] === 'free',
         '2. главные пары: ЕС→Таиланд без визы, США→Индия e-Visa, Япония→Индия и ЕС→Бали по прилёте, Россия→Австралия виза, США→Австралия ETA', L);
-      check(v.id && v.id.kind === 'voa' && v.id.lead === 0 && v.id.fee === 30 && v.valid === 1, '2. виза по прилёте на Бали: оформление 0 мес., сбор 30, действует месяц', { id: v.id, valid: v.valid });
+      check(v.id && v.id.kind === 'voa' && v.id.lead === 0 && v.id.fee === 30 && v.valid >= 3, '2. виза по прилёте на Бали: оформление 0 мес., сбор 30, действует от 3 мес. (сдвиг поездки её не отменяет)', { id: v.id, valid: v.valid });
       check(v.whyID.length === 1 && /виза по прилёте/.test(v.whyID[0]) && !/undefined/.test(v.whyID[0]), '2. причина: «виза по прилёте — оформляется на границе»', v.whyID);
       check(/виза по прилёте/.test(v.hint) && !/voa/.test(v.hint), '2. подсказка кнопки документов — словами, без «voa»', v.hint);
       check(v.th === 0, '2. поездка в Таиланд с паспортом Германии: документы не нужны (прежде — виза)', v.th);
       check(eq(v.inTr0, ['visa']) && v.inTr1 === 0, '2. паспорт Индии в Турцию — виза; выданная прежде виза годится', { before: v.inTr0, after: v.inTr1 });
+    }
+
+    // ---------- 4. Проверка xhigh: поездка со сдвигом, кнопка причины, окно документов, ставка с запятой, пол инфляции ----------
+    const w = await ev(pg, () => {
+      const out = { errs: [] };
+      s.citizenships = ['de']; s.country = 'de'; s.cash = 1e7; s.job = null;
+      if (typeof residenceCity === 'function') { try { s.housing.city = s.housing.city || countries.de.city; } catch (e) {} }
+      const city = typeof travelGateways113 === 'object' && travelGateways113.id ? travelGateways113.id[0] : cities.id[0];
+      const dep = s.clock.ticks + 3, d = { country: 'id', city, days: 7, comfort: 'standard', departure86: dep };
+      // причина в «Чтобы поехать, не хватает» — с кнопкой «Визы и документы»
+      try { const why = visaWhy86(d)[0]; const f = tripFix272(why, { kind: 'draft', d }); out.fix = f ? f.label : 'нет кнопки: ' + why; } catch (e) { out.fix = 'ошибка ' + e.message; }
+      // окно «Туристические документы»: слова вместо кодов, вступление по данным
+      try { applyVisas86(d); } catch (e) { out.errs.push('apply ' + e.message); }
+      if ($('#modal').open) closeModal();
+      const old = show; let menu = null; show = function (t, text) { menu = String(text); }; try { visaMenu86(d); } finally { show = old; }
+      out.menu = menu;
+      out.doc = visaState86().documents.filter(q => q.country === 'id').map(q => ({ kind: q.kind, ready: q.ready - dep, expires: q.expires - dep, single: q.single }));
+      // ставка с одним знаком после запятой
+      out.pct = [pct349(.085), pct349(.12), pct349(.175), pct349(.1)];
+      s.country = 'au';
+      const grab = fn => { const o = show; let got = null; show = function (t, text, opts) { got = { text: String(text), opts: (opts || []).map(o => o.hint) }; }; try { fn(); } finally { show = o; } return got; };
+      { const keep = loan349.au.cons; loan349.au.cons = .085; try { out.auBank = grab(() => bankMenu()).opts[0]; } finally { loan349.au.cons = keep; } }
+      s.debts.push({ id: 'debt-349p', type: 'bank', country: 'au', balance: 100, principal: 100, rate: .085, payment: installment(100, .085, 12), term: 12, paid: 0, missed: 0, started: s.clock.ticks });
+
+      // пол инфляции: Турция и Египет — не ниже инфляции года, переход 2025 → 2026 плавный
+      out.floor = [];
+      const S = { tr: ser294(state294(), 'tr'), eg: ser294(state294(), 'eg') };
+      for (const cc of ['tr', 'eg']) for (let y = 2026; y <= 2080; y++) for (const k of ['cons', 'car']) {
+        const r = loanRate349(cc, k, y), pi = S[cc] ? S[cc].pi[yi294(y)] / 100 : -1;
+        if (state294() && !off294() && r + 1e-9 < pi) out.floor.push(cc + k + y + ': ' + r + ' < ' + pi.toFixed(3));
+      }
+      out.jump = ['tr', 'eg'].map(cc => [loanRate349(cc, 'cons', 2025), loanRate349(cc, 'cons', 2026), loanRate349(cc, 'car', 2025), loanRate349(cc, 'car', 2026)]);
+      return out;
+    });
+    if (w.error) check(false, '4. сценарий проверки xhigh', w.error);
+    else {
+      check(w.doc.length && w.doc.every(q => q.kind === 'voa' && q.single && q.expires - q.ready >= 3), '4. виза по прилёте: один въезд, срок от 3 мес.', w.doc);
+      check(/Визы и документы/.test(String(w.fix)), '4. «Чтобы поехать, не хватает»: у визы по прилёте — кнопка «Визы и документы»', w.fix);
+      check(/виза по прилёте · готовность/.test(w.menu) && !/: voa · /.test(w.menu) && /Сюда: [^\n]*виза по прилёте — на границе/.test(w.menu) && !/Электронные разрешения: 1 месяц, обычные визы: 2, США: 3/.test(w.menu), '4. окно документов: «виза по прилёте» словами, вступление о сроках по данным', String(w.menu).slice(0, 600));
+      check(eq(w.pct, ['8,5', '12', '17,5', '10']) && /^8,5% · платеж/.test(String(w.auBank)), '4. ставка — с одним знаком после запятой: кнопка кредита («8,5%»)', { pct: w.pct, bank: w.auBank });
+      const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+      check(!BASE && (src('individual.js').match(/pct349\(/g) || []).length === 2 && /pct349\(rate\)[^`]*% годовых/.test(src('vehicles56.js')) && /pct349\(rate\)/.test(src('fixes2737.js')) && /pct349\(rate\)/.test(src('money344.js')), '4. ставка с запятой — во всех местах показа (кредит обеих веток, список долгов, машина, карточка 273.7)');
+      if (INF !== 'off') check(!w.floor.length, '4. Турция и Египет: кредит не ниже инфляции года (2026–2080)', w.floor.slice(0, 8));
+      check(w.jump.every(([c5, c6, a5, a6]) => INF === 'off' ? c6 === c5 && a6 === a5 : c6 < c5 && c5 - c6 <= .15 && a5 - a6 <= .15), '4. переход 2025 → 2026 плавный (не больше 15 п. п.)', w.jump);
+    }
+
+    // ---------- 5. Поездка на Бали: сдвиг на месяц после «Оформить документы» ее не отменяет (проверка xhigh, P2-1) ----------
+    {
+      const P5 = await page(browser, { country: 'de', seed: 3495, bg: 'high', age: '18' });
+      const z = await ev(P5.pg, () => {
+        const out = { errs: [] };
+        s.cash = 1e7; s.job = null;
+        const city = typeof travelGateways113 === 'object' && travelGateways113.id ? travelGateways113.id[0] : cities.id[0];
+        const dep = s.clock.ticks + 3, d = { country: 'id', city, days: 7, comfort: 'standard', departure86: dep };
+        out.needs = visaNeeds86(d).map(q => q.kind);
+        try { applyVisas86(d); } catch (e) { out.errs.push('apply ' + e.message); }
+        if ($('#modal').open) closeModal();
+        out.whyBook = travelWhy52(d);
+        try { bookTravel52(d); } catch (e) { out.errs.push('book ' + e.message); }
+        if ($('#modal').open) closeModal();
+        const t = travel52().trips.find(t => t.country === 'id');
+        out.booked = !!t;
+        if (!t) return out;
+        if (t.journey57) t.journey57.accepted = true;
+        for (let i = 0; i < 6; i++) {
+          if (i === 2) t.departure += 1;
+          try { advanceMonth(); } catch (e) { out.errs.push('m' + i + ' ' + String(e.message).slice(0, 160)); }
+          s.pending = []; if ($('#modal').open) closeModal(); s.clock.running = false;
+        }
+        out.status = t.status;
+        return out;
+      });
+      if (z.error) check(false, '5. сценарий поездки', z.error);
+      else check(eq(z.needs, ['voa']) && z.booked && z.status === 'completed' && !z.errs.length, '5. поездка на Бали (паспорт Германии) со сдвигом на месяц после «Оформить документы» состоялась, не отменена', z);
+      check(!P5.errors.length, '5. ошибок страницы нет', P5.errors);
+      await P5.ctx.close();
     }
 
     // ---------- 3. Шаблоны поздних на странице ----------

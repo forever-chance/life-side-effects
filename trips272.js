@@ -228,7 +228,7 @@ function tripFix272(w,ctx){
  if(/^(Недостаточно накопленных дней отпуска|Не хватает дней отпуска)$/.test(w))return draft?fix('Отпуск',()=>tripLeaveMenu272(d)):fix('Перенести дату',()=>tripCalendar86(tripDraft57(t)));
  if(/^Отпуск за свой счёт (сейчас|больше) недоступен$/.test(w))return draft?fix('Оплачиваемый отпуск',()=>returnTravel86({...d,unpaid86:false})):null;
  if(/^Недостаточно времени для подготовки к выбранной дате$|в этот месяц смена в лагере$|^Вернуться к согласованию можно через /.test(w))return draft?fix('Выбрать дату',()=>tripCalendar86(d)):null;
- if(/: нужны .+ на оформление$|: документы ещё не готовы или истекли$/.test(w))return has('visaMenu86')?fix('Визы и документы',()=>visaMenu86(draft?d:tripDraft57(t))):null;
+ if(/: нужны .+ на оформление$|: документы ещё не готовы или истекли$|: виза по прилёте — /.test(w))/* 349: и виза по прилёте */return has('visaMenu86')?fix('Визы и документы',()=>visaMenu86(draft?d:tripDraft57(t))):null;
  if(w==='Попутчик сейчас недоступен')return draft&&!d.party53?fix('Попутчик',()=>travelEdit52(d,'companion')):draft?fix('Состав поездки',()=>partyMenu53(d)):null;
  if(w==='Сначала завершите или отмените текущую поездку'){const a=travelActive52();return a?fix('Текущая поездка · '+a.city,()=>travelTripMenu52(a.id)):null;}
  if(w==='Выберите другой город')return fix('Куда поехать',()=>travelMenu52());
