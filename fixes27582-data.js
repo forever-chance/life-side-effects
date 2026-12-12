@@ -26,7 +26,7 @@ const forced27582={
  tr:{d:.5,sp:1,pa:.25,c:'A'},
  za:{d:.5,minorOnly:true,c:'C'},
  th:{free:true,c:'B'},
- no:{d:2/3,c:'B'},
+ no:{d:2/3,c:'B'}, /* 275.94: потолок обязательной доли — 15 G на ребёнка (arveloven 2021, ≈ 1,9–2,0 млн NOK); доля 2/3 прежняя, потолок игра не считает */
  in:{free:true,c:'B'},
  id:{islam:true,c:'C'},
  eg:{islam:true,c:'A'},

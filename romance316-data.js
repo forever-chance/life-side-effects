@@ -14,7 +14,7 @@ const romance316Country={
  jp:{date:.9,pair:-.03,marry:.05,wed:[31,29.5],c:'В'},
  fr:{date:1.03,pair:0,marry:-.08,wed:[36,34],c:'С'},
  es:{date:1.05,pair:0,marry:-.05,wed:[37,35],c:'С'},
- de:{date:1,pair:0,marry:-.03,wed:[34.5,32],c:'В'},
+ de:{date:1,pair:0,marry:-.03,wed:[35,32.8],c:'В'},
  uk:{date:1.03,pair:0,marry:-.04,wed:[33.5,31.5],c:'С'},
  ca:{date:1.03,pair:0,marry:-.04,wed:[31,30],c:'Н'},
  kr:{date:.95,pair:-.02,marry:.05,wed:[34,31.5],c:'В'},
@@ -25,11 +25,11 @@ const romance316Country={
  tr:{date:.95,pair:.03,marry:.12,wed:[28,25.5],c:'В'},
  za:{date:1,pair:0,marry:0,wed:[33,30],c:'Н'},
  th:{date:1,pair:0,marry:.05,wed:[28,25],c:'Н'},
- no:{date:1.03,pair:0,marry:-.08,wed:[35.5,33],c:'В'},
+ no:{date:1.03,pair:0,marry:-.08,wed:[37,35],c:'В'},
  in:{date:.92,pair:.05,marry:.15,wed:[26,22],c:'С'},
  id:{date:.95,pair:.05,marry:.15,wed:[25,22],c:'С'},
- eg:{date:.9,pair:.05,marry:.15,wed:[28,23],c:'С'},
- ma:{date:.92,pair:.05,marry:.12,wed:[31,26],c:'С'},
+ eg:{date:.9,pair:.05,marry:.15,wed:[30.5,25],c:'С'},
+ ma:{date:.92,pair:.05,marry:.12,wed:[32.4,24.6],c:'С'},
  pl:{date:1,pair:0,marry:.04,wed:[30,28],c:'С'}
 };
 
