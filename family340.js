@@ -224,7 +224,8 @@ function withInv340(q,fn){
  show=function(title,text,opts,...rest){
   if(!once){once=true;
    try{
-    const line=invLine340(q);
+    let line=invLine340(q);
+    if(q.jub340)line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');
     if(line)text=String(text||'').replace(/\s*Отказ не портит отношения\.?/,'')+(text?' ':'')+line;
     if(Array.isArray(opts)){const add=invOpts340(q);if(add.length)opts=[...opts,...add];}
    }catch(e){console.error(e);}
@@ -248,11 +249,28 @@ if(B340.travelInviteMenu53)travelInviteMenu53=function(id,...rest){
  let opts=[];try{opts=invOpts340(q);}finally{q.status=st;}
  const old=show;let once=false;
  show=function(title,text,o,...r){
-  if(!once){once=true;try{const line=invLine340(q);if(line)text=String(text||'')+(text?' ':'')+line;if(Array.isArray(o)&&opts.length)o=[...o,...opts];}catch(e){console.error(e);}}
+  if(!once){once=true;try{let line=invLine340(q);if(q.jub340)line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');if(line)text=String(text||'')+(text?' ':'')+line;if(Array.isArray(o)&&opts.length)o=[...o,...opts];}catch(e){console.error(e);}}
   return old.call(this,title,text,o,...r);
  };
  try{return B340.travelInviteMenu53.call(this,id,...rest);}finally{show=old;}
 };
+
+// «Ожидают ответа»: у приглашения на юбилей — сколько лет.
+if(typeof decisionItems24==='function'){
+ const D=decisionItems24;
+ decisionItems24=function(...a){
+  const out=D.apply(this,a);
+  try{
+   if(on340()&&Array.isArray(out))for(const it of out){
+    const k=it?.ref?.kind;let o=null;
+    if(k==='occasion54')o=it.q||events54().invitations.find(x=>x.id===it.ref.id);
+    else if(k==='tripInvite53'&&it.q?.occasion54)o=events54().invitations.find(x=>x.id===it.q.occasion54);
+    if(o?.jub340)it.note=say340(T340.inv.jubNote,{A:years(o.jub340)})+(it.note?' · '+it.note:'');
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
+}
 
 // ---------- 1. События мира ----------
 function addEv340(e){
@@ -297,7 +315,10 @@ function teller340(ev){
  const cand=(ev.g||[]).map(pers340).filter(p=>p&&p.alive&&p.age>=12&&['family','kin','close'].includes(tier340(p)));
  cand.sort((a,b)=>fin340(b.bond)-fin340(a.bond));
  const host=living(ev.host);
- return cand[0]||(host&&host.id!==ev.who&&tier340(host)?host:null);
+ if(cand[0])return cand[0];
+ if(host&&host.id!==ev.who&&tier340(host))return host;
+ // Родители узнают о семейном первыми — расскажут они.
+ return (typeof parents17==='function'?parents17():[]).filter(p=>p.id!==ev.who&&p.age>=18&&!custody340(p)).sort((a,b)=>fin340(b.bond)-fin340(a.bond))[0]||null;
 }
 // Ребёнка берут со взрослым, с которым он живёт: хозяин жилья, опекун, родитель или бабушка в его городе.
 function escort340(T){
