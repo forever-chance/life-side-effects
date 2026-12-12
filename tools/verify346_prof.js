@@ -16,7 +16,9 @@
 //  4. Служба 321 и признание 310: стоматолог в ЮАР — место службы; диплом другой страны у «+ допуск» — экзамен, без 310.
 //  5. Навыки 318, лестница 275.24, работодатели 271, практика 343, тело 315, родня.
 //  6. Вакансии и работа: доска медицины и ухода, работа стоматологом — месяцы без NaN и ошибок; отрисовка не пишет,
-//     ворота и вакансии не тратят Math.random.
+//     ворота и вакансии не тратят Math.random; «Как стать» 321 у всех новых; карточка ординатора.
+//  7. Офлайн-откат: прежняя сборка (OLD_REF, по умолчанию 94e6f3e — 344) с новейшим fixes27590-q.js открывает сохранение
+//     с работой «Стоматолог»: отрисовка, командировка, 3 месяца без ошибок (SKIP_OLD=1 — без раздела).
 const fs = require('fs'), path = require('path');
 const { execSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -386,6 +388,61 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.pedTitle === 'Педиатр-ординатор' && r.potom && r.potom.includes('Педиатр — после экзамена'), '6. вакансия ординатора: «Потом — Педиатр — после экзамена»', [r.pedTitle, r.potom]);
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
+    }
+    // ---------- 7. Офлайн-откат: прежняя сборка с работой «Стоматолог» в сохранении ----------
+    // Прежняя сборка из офлайн-кэша получает от сервис-воркера новейший fixes27590-q.js (кэш установки) — та же подмена.
+    // OLD_REF — прежняя сборка (по умолчанию 94e6f3e — 344, последняя до 346); SKIP_OLD=1 — без раздела.
+    if (want(7) && !BASE && !process.env.SKIP_OLD) {
+      const { pg, ctx } = await page(browser, { seed: 3467, country: 'de' });
+      const SAVE = await ev(pg, () => {
+        __adult(32); const x = path16();
+        __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'dentistry', v305: 1 }); x.licenses.push('dentist:de');
+        x.view = { ...x.view, country: 'de', field: 'medicine', format: 'office' }; x.marketKey = null; makeVacancies16();
+        const v = x.vacancies.find(v => v.profession === 'dentist');
+        x.jobApplications.push({ id: 'a346', status: 'accepted', vacancy: v }); startJob16('a346');
+        __month(); s.pending = []; if (s.clock) { s.clock.choiceActive = false; s.clock.running = false; }
+        return { json: JSON.stringify(s), pid: s.job && s.job.professionId };
+      });
+      await ctx.close();
+      check(SAVE.pid === 'dentist', '7. сохранение: работа стоматологом', SAVE.pid);
+      const OLD = path.join(require('os').tmpdir(), 'v346old-' + process.pid), REF = process.env.OLD_REF || '94e6f3e';
+      let oldOk = true;
+      try { fs.mkdirSync(OLD, { recursive: true }); execSync('git archive ' + REF + ' | tar -x -C ' + OLD, { cwd: ROOT, stdio: 'ignore' }); } catch (e) { oldOk = false; }
+      check(oldOk, '7. прежняя сборка для отката — git archive ' + REF);
+      for (const withQ of oldOk ? [true] : []) {
+        const octx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await det.install(octx, { seed: 346 });
+        await octx.route('**/*', r => {
+          const u = new URL(r.request().url());
+          if (u.hostname !== 'game.local') return r.abort();
+          const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+          const fsrc = rel === 'fixes27590-q.js' && withQ ? path.join(ROOT, rel) : path.join(OLD, rel);
+          if (!fs.existsSync(fsrc)) return r.fulfill({ status: 404, body: '' });
+          r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(fsrc), headers: { 'content-type': TYPES[path.extname(fsrc)] || 'application/octet-stream' } });
+        });
+        const opg = await octx.newPage(), oerr = [];
+        opg.on('pageerror', e => oerr.push(String(e.message)));
+        await opg.goto('http://game.local/index.html');
+        await opg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+        const R1 = await ev(opg, json => {
+          try { localStorage.clear(); } catch (e) {}
+          s = null; intro(); start(); if ($('#modal').open) closeModal();
+          for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
+          window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+          s = JSON.parse(json); s.pending = [];
+          const out = { has: !!profession16('dentist'), field: profession16('dentist') && profession16('dentist').field, err: [] };
+          const t0 = s.clock.ticks;
+          try { render(); } catch (e) { out.err.push('render: ' + e.message); }
+          try { offerBusiness54(); } catch (e) { out.err.push('offerBusiness54: ' + e.message); }
+          try { if (typeof workOverview58 === 'function') workOverview58(); } catch (e) { out.err.push('work: ' + e.message); }
+          for (let i = 0; i < 3; i++) { s.pending = []; if ($('#modal').open) closeModal(); s.clock.choiceActive = false; try { advanceMonth(); } catch (e) { out.err.push('month: ' + e.message); } if ($('#modal').open) closeModal(); s.pending = []; }
+          out.ticks = s.clock.ticks - t0; out.job = s.job && s.job.professionId;
+          return out;
+        }, SAVE.json);
+        check(!R1.error && R1.has && R1.field === 'medicine' && !R1.err.length && !oerr.length && R1.ticks === 3 && R1.job === 'dentist', '7. откат: прежняя сборка с fixes27590-q.js знает стоматолога — отрисовка, командировка, 3 месяца без ошибок, работа на месте', { R1, oerr: oerr.slice(0, 3) });
+        await octx.close();
+      }
+      try { fs.rmSync(OLD, { recursive: true, force: true }); } catch (e) {}
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();
