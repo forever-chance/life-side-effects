@@ -60,6 +60,7 @@ function log347(...a){
  try{log(...a);}finally{if(on){const i=ctx277.lastIndexOf('circ347');if(i>=0)ctx277.splice(i,1);}}
  return s.log?.[0]!==before;
 }
+function lc347(x){x=String(x||'');return x.charAt(0).toLowerCase()+x.slice(1);}
 function q347(x){x=String(x||'');return /«/.test(x)?x:'«'+x+'»';}
 function given347(p){try{return typeof given27536==='function'?given27536(p):String(p?.name||'').split(' ')[0];}catch(e){return String(p?.name||'');}}
 function kin347(p){
@@ -231,7 +232,7 @@ function leave347(p,key,rec,why,sc){
  p.left347={key,t:T,why,title:rec.title,occ:why==='job'?String(p.occupation||''):''};
  for(const q of s.social48?.invitations||[])if(q.person===p.id&&q.scope===key&&q.status==='offered')q.status='interrupted';
  if(!noticed347(p))return;
- const L=T347.leave[why],o={N:p.name,W:q347(rec.title),O:why==='job'&&p.occupation?' — теперь '+String(p.occupation).toLowerCase():'',C:why==='moved'?(p.country!==sc.country?' — '+(countries[p.country]?.name||''):p.city18?' — '+p.city18:''):''};
+ const L=T347.leave[why],o={N:p.name,W:q347(rec.title),O:why==='job'&&p.occupation?' — теперь '+lc347(p.occupation):'',C:why==='moved'?(p.country!==sc.country?' — '+(countries[p.country]?.name||''):p.city18?' — '+p.city18:''):''};
  log347(say347(L.rec,o,{n:p.gender}),say347(L.text,o,{n:p.gender}),'Общение');
 }
 // Бывший коллега: был в круге работы, который у вас закрыт, или сам ушёл из него.

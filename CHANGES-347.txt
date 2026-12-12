@@ -90,4 +90,5 @@ offline-assets.json — оба файла. order_check: LATE.circles347 = 347. �
 -----
 verify347_circles (с индексом и INF=off): 40 ok; BASE=1 падает. Смежные по одному: 27527_friends (одна проверка
 мигает и на main — дружеские встречи через planMeeting53; при повторе 46/46), 27570_people, 277b_gate, 278_where,
-342_mirror, 325_autonomy, 2722_feed, 273_card, 274_continue, text_audit.
+342_mirror, 325_autonomy, 273_card (216/216), 274_continue (126 ok), text_audit (circles347 — без замечаний).
+2722_feed — 56/59, те же три проверки студии падают и на origin/main (повтор пьес, «Читка», «Роль») — не 347.
