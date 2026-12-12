@@ -262,7 +262,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         for (let i = 0; i < 400 && t0 == null; i++) { const t = s.clock.ticks + 1; s.pending = []; advanceMonth(); if (s.remote336.rto) t0 = t; else { if (s.clock.yearDue) transact('year', rollYear); if ($('#modal').open) closeModal(); } }
         out.t0 = t0; const R = s.remote336.rto;
         out.R = R ? { until: R.until, target: R.target, from: R.from } : null;
-        out.q = s.pending.some(q => q.type === 'rto336');
+        out.q = s.pending.some(q => q.type === 'rto336') || ($('#modal').open && /Вас просят вернуться в офис/.test($('#modal').textContent));
         if (!R) return out;
         if ($('#modal').open) closeModal();
         resolvePending(); out.title = $('#modal').querySelector('h2,h3')?.textContent || ''; out.btns = __btns().map(b => b.t);
