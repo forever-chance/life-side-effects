@@ -41,7 +41,7 @@ const B27596={};
 for(const k of ['advanceMonth','choose','relocateWithFamily','finishMove16','familyMoveWhy27569','propsOf341','transformLife274',
  'lentAt344','settleEstateDebts58','away343','main343','income343','hours343','visitHours341','askMonth344','decisionItems24',
  'serviceSched344','settleDebtService40','agree344','askCands344','month344','told340','guests340','jubEv340','offerOccasion54',
- 'resolve340','kin2781','rec338','queue338','visitCands342','workMeta60','kidsMenu341','practiceMenu343','goalsMenu296','facts309',
+ 'resolve340','rec338','queue338','visitCands342','workMeta60','kidsMenu341','practiceMenu343','goalsMenu296','facts309',
  'propMonth341','payDebt'])
  B27596[k]=typeof window[k]==='function'?window[k]:null;
 const C96=cfg27596,T96=T27596;
@@ -83,7 +83,7 @@ function fxCases96(){
   const C=s?.div27581?.c;if(!C||!s.country)return;
   for(const id of Object.keys(C)){
    const c=C[id];if(!c||typeof c!=='object')continue;
-   if(!c.oc96){c.oc96=s.country;continue;}
+   if(!c.oc96){const g=guessCc96(c);c.oc96=g||s.country;if(!g)continue;}
    if(c.oc96===s.country)continue;
    const k=fx96(c.oc96,s.country);
    for(const f of ['owed','owed341','exOwed','enfTot341'])if(Number.isFinite(c[f]))c[f]*=k;
@@ -91,6 +91,21 @@ function fxCases96(){
    c.oc96=s.country;
   }
  }catch(e){console.error(e);}
+}
+// Сохранение до 275.96, где переезд уже был: страна долга — по истории проживания (path16().residenceHistory), если
+// однозначно: на тике, с которого копится долг (начало взыскания, иначе дела), вы жили в одной стране, а после — ровно
+// один переезд, в нынешнюю. Иначе — нынешняя страна (как было).
+function guessCc96(c){
+ try{
+  const has=['owed','owed341','exOwed'].some(f=>fin96(c[f])>=.5)||fin96(c.enf341?.left)>=.5;if(!has)return null;
+  const h=s?.path16?.residenceHistory;if(!Array.isArray(h)||!h.length)return null;
+  const T0=c.enf341&&Number.isFinite(c.enf341.t0)?c.enf341.t0-1:Number.isFinite(c.t)?c.t:NaN;if(!Number.isFinite(T0))return null;
+  const rows=h.filter(r=>r&&r.country&&Number.isFinite(r.from)).sort((a,b)=>a.from-b.from);
+  let at=null;for(const r of rows)if(r.from<=T0)at=r.country;
+  if(!at||at===s.country)return null;
+  const seq=[at,...rows.filter(r=>r.from>T0).map(r=>r.country)].filter((x,i,a)=>i===0||x!==a[i-1]);
+  return seq.length===2&&seq[1]===s.country?at:null;
+ }catch(e){return null;}
 }
 function around96(name){
  const b=B27596[name];if(!b)return;
@@ -106,6 +121,24 @@ if(B27596.relocateWithFamily)relocateWithFamily=function(country,...a){
  fxCases96();
  try{return B27596.relocateWithFamily.call(this,country,...a);}finally{fxCases96();}
 };
+// Окно «Предложение: страна» / «Переехать: страна?» (chapter.js, game.js — q.type 'move') — переезд за границу должнику
+// серый с причиной (там s.country меняется прямо, мимо relocateWithFamily).
+if(typeof resolvePending==='function'){
+ const b=resolvePending;
+ resolvePending=function(...a){
+  const q=s?.pending?.[0];
+  if(!q||q.type!=='move'||!ban96(q.country))return b.apply(this,a);
+  const sh=show;
+  const mine=function(t,x,opts,...r){
+   show=sh;
+   const why=typeof T341!=='undefined'?T341.banWhy:'';
+   const o2=Array.isArray(opts)?opts.map(o=>o&&typeof o.label==='string'&&/^Переехать/.test(o.label)?{...o,disabled:true,why,hint:why}:o):opts;
+   return sh.call(this,t,x,o2,...r);
+  };
+  show=mine;
+  try{return b.apply(this,a);}finally{if(show===mine)show=sh;}
+ };
+}
 if(B27596.familyMoveWhy27569)familyMoveWhy27569=function(q,...a){
  const w=B27596.familyMoveWhy27569.call(this,q,...a);
  if(w)return w;
@@ -125,19 +158,21 @@ function unmark96(o,depth=0){
  for(const k of Object.keys(o)){const v=o[k];if(v&&typeof v==='object')unmark96(v,depth+1);}
 }
 if(B27596.transformLife274)transformLife274=function(F,O,R,...rest){
+ // 344: отложенный должником платёж (l.hold) возвращается в его кошелёк до переноса — s.money344 новой жизни нет; если
+ // должник — новый герой, деньги идут через его кошелёк (F.cash = privateCash, оценка 275.45 сверху — не вдвойне).
+ try{
+  if(F&&F!==O)for(const l of O?.money344?.lent||[]){
+   const v=fin96(l?.hold);if(l?.st!=='open'||!(v>0))continue;
+   const p=(O.people||[]).find(x=>x&&x.id===l.pid);
+   if(p&&p.alive!==false){p.privateCash=fin96(p.privateCash)+v*fx96(l.cc,p.country);l.hold=0;}
+  }
+ }catch(e){console.error(e);}
  const out=B27596.transformLife274.call(this,F,O,R,...rest);
  try{
   if(F&&F!==O){
    // Новый герой — новая пара: метки «куплено в браке» прежнего героя ему не принадлежат.
    for(const p of F.properties||[])if(p&&p.w341)p.w341=0;
    unmark96(F.estates58);
-   // 344: отложенный должником платёж (l.hold) возвращается ему — s.money344 новой жизни нет.
-   for(const l of O?.money344?.lent||[]){
-    const v=fin96(l?.hold);if(l?.st!=='open'||!(v>0))continue;
-    if(R&&l.pid===R.id){F.cash=fin96(F.cash)+v*fx96(l.cc,F.country);continue;}
-    const p=(F.people||[]).find(x=>x&&x.id===l.pid);
-    if(p&&p.alive!==false)p.privateCash=fin96(p.privateCash)+v*fx96(l.cc,p.country);
-   }
   }
  }catch(e){console.error(e);}
  return out;
@@ -230,8 +265,10 @@ if(B27596.serviceSched344)serviceSched344=function(){
 };
 // Согласится ли одолжить: ваша просрочка другому человеку — мешает (как просрочка ему самому, но слабее).
 function otherLate96(p){
- const T=t344();
- return (s.debts||[]).filter(d=>d&&d.type==='friend'&&d.personId!==p.id&&fin96(d.balance)>.01&&(d.missed>0||T>=fin96(d.due,Infinity))).length;
+ const T=t344(),who=new Set();
+ for(const e of s?.money344?.late||[])if(e&&e.k==='friend'&&e.pid&&e.pid!==p.id&&T-e.t<=C344.credit.keep)who.add(e.pid);
+ for(const d of s.debts||[])if(d&&d.type==='friend'&&d.personId&&d.personId!==p.id&&fin96(d.balance)>.01&&T>=fin96(d.due,Infinity))who.add(d.personId);
+ return who.size;
 }
 if(B27596.agree344)agree344=function(p,amount,...a){
  const o=B27596.agree344.call(this,p,amount,...a);
@@ -265,15 +302,23 @@ if(B27596.askMonth344)askMonth344=function(st,T,...a){
  try{const q=st?.req;if(q&&q.st==='open'&&(q.cc||s.country)!==s.country)q.st='gone';}catch(e){console.error(e);}
  return B27596.askMonth344.call(this,st,T,...a);
 };
-// «×» у «Просит в долг · Имя» убирает пункт (items344 дописывался после фильтра «×»).
-if(B27596.decisionItems24)decisionItems24=function(...a){
- const list=B27596.decisionItems24.apply(this,a);
- try{
-  if(Array.isArray(list)&&typeof snoozed270==='function'&&list.some(it=>it?.ref?.kind==='loan344'))
-   return list.filter(it=>!(it?.ref?.kind==='loan344'&&snoozed270(it.ref,it.q)));
- }catch(e){console.error(e);}
- return list;
-};
+// «×» у «Просит в долг · Имя» — тихий отказ: просьба снята, без записи и без напряжения (раньше «×» прятал пункт на три
+// месяца, просьба истекала через два — с обидой).
+if(typeof dismissKind59==='function'){
+ const b=dismissKind59;
+ dismissKind59=function(ref,...a){return ref?.kind==='loan344'?(decisionActive24(ref)?'decline':null):b.call(this,ref,...a);};
+}
+if(typeof quickDismiss59==='function'){
+ const b=quickDismiss59;
+ quickDismiss59=function(kind,id,...a){
+  if(kind!=='loan344')return b.call(this,kind,id,...a);
+  const q=s?.money344?.req;
+  if(!q||q.id!==id||q.st!=='open')return false;
+  q.st='quiet96';
+  try{save();render();}catch(e){}
+  return true;
+ };
+}
 // Кредитная история: общий промежуток для всех трёх записей и новый уровень должен продержаться hold месяцев подряд —
 // тогда о нём запись (сравнение — с уровнем, о котором уже рассказали, а не с прошлым месяцем).
 if(B27596.month344)month344=function(){
@@ -316,7 +361,7 @@ if(B27596.main343)main343=function(){
  const t=t343();
  if(t>c.t+1){
   const key=[t,c.pid,c.t0,c.t,c.n,c.h,c.rep,c.price,c.plat?1:0,c.boost?.t??'',c.boost?.until??'',s.country,typeof city343==='function'?city343():''].join('|');
-  if(!main96.has(key)){if(main96.size>400)main96.clear();let v=false;try{const y=sim343(c,t);v=place343(y)==='ok'&&clientHours343(y)>=C343.main-1e-9;}catch(e){v=false;}main96.set(key,v);}
+  if(!main96.has(key)){if(!main96.size)queueMicrotask(()=>main96.clear()); /* память — на одно вычисление (прогноз): клик между вычислениями её сбрасывает */let v=false;try{const y=sim343(c,t);v=place343(y)==='ok'&&clientHours343(y)>=C343.main-1e-9;}catch(e){v=false;}main96.set(key,v);}
   return main96.get(key);
  }
  return place343(c)==='ok'&&clientHours343(c)>=C343.main-1e-9;
@@ -427,6 +472,25 @@ if(B27596.goalsMenu296)goalsMenu296=function(...a){
  },()=>B27596.goalsMenu296.apply(this,a));
 };
 
+// Окно пожертвований 275.82 (после is273 рисуется карточкой): главные — разовая средняя сумма и ежемесячная (или
+// «Остановить»), фонд — в «Что поменять»; остальные суммы — в «Подробнее».
+if(typeof charityMenu27582==='function'){
+ const b=charityMenu27582;
+ charityMenu27582=function(...a){
+  const T=typeof T27582!=='undefined'?T27582:null;
+  if(!T)return b.apply(this,a);
+  const pre=String(T.cFund).split('{')[0],mon=String(T.cMonthly).split('{')[0],stop=String(T.cStop).split('{')[0];
+  return cardPatch96(t=>t===T.cTitle,(card,opts)=>{
+   const lab=opts.filter(o=>o&&!o.hidden&&typeof o.label==='string');
+   const f=lab.find(o=>o.label.startsWith(pre));
+   if(f)card.settings=[...(card.settings||[]),norm96(f.label)];
+   const m=lab.find(o=>!o.disabled&&o.label.startsWith(stop))||lab.find(o=>!o.disabled&&o.label.startsWith(mon));
+   card.main=(card.main||[]).map(norm96);
+   if(m&&card.main.length<2)card.main.push(norm96(m.label));
+  },()=>b.apply(this,a));
+ };
+}
+
 // ======================= 9. События семьи 340 =======================
 // Вы живёте с этим человеком (у родителей, у хозяина жилья, партнёр под одной крышей).
 function home96(p){
@@ -434,8 +498,13 @@ function home96(p){
  try{
   const h=s.housing;
   if(h&&h.occupant===p.id&&['parents','host'].includes(h.mode))return true;
-  // homeWith303 у героя «у родителей» — любой человек в городе (homeWith300): здесь — только родитель.
-  if(p.alive!==false&&['Мать','Отец','Отчим','Мачеха'].includes(p.role)&&typeof homeWith303==='function'&&homeWith303(p))return true;
+  // Второй родитель под той же крышей — супруг хозяина жилья (homeWith303 у героя «у родителей» смотрит город: так
+  // «вместе» и родитель, который живёт отдельно в том же городе).
+  if(h&&h.mode==='parents'&&h.active!==false&&h.occupant&&p.alive!==false&&typeof spouse58==='function'){
+   const sp=spouse58(h.occupant);
+   const sep=[s.family17?.separation132?.otherParentId,s.family17?.childhood131?.otherParentId];
+   if(sp===p.id&&!sep.includes(p.id))return true;
+  }
   if(p.role==='Партнер'&&p.alive!==false&&(p.cohabit||typeof livesWith75==='function'&&livesWith75(p)))return true;
  }catch(e){}
  return false;
@@ -498,10 +567,9 @@ if(B27596.guests340)guests340=function(ev,T,...a){
 };
 
 // ======================= 10–11. Возвращения 278.1, усталость 338, гости 342 =======================
-// «Вернулся / вернулась» — ближняя родня; дальняя (двоюродные, их пары, мужья племянниц) — только по близости.
-if(B27596.kin2781)kin2781=function(p){
- if(!p||p.alive===false)return false;
- if(p.role==='Партнер')return true;
+// «Вернулся / вернулась» (только записи 278.1, close2781) — ближняя родня; дальняя (двоюродные, их пары, мужья племянниц)
+// — только по близости. Общая проверка «родня» kin2781 (кто возьмёт ребёнка, у кого остаться) не сужается.
+function near2781_96(p){
  let r=null;try{r=typeof kinRelation2757==='function'?kinRelation2757(p):null;}catch(e){r=null;}
  if(r){
   if(r.kind==='blood')return r.u+r.d<=2;
@@ -509,7 +577,15 @@ if(B27596.kin2781)kin2781=function(p){
   return /^(Зять|Невестка|Отчим|Мачеха|Свекровь|Свёкор|Тёща|Тесть|Падчерица|Пасынок)$/.test(String(r.label||''));
  }
  return ['Мать','Отец','Брат','Сестра','Ребенок','Бабушка','Дедушка','Внук','Внучка'].includes(p.role);
-};
+}
+if(typeof close2781==='function'){
+ B27596.close2781=close2781;
+ close2781=function(p,...a){
+  if(!p||p.alive===false)return false;
+  if(p.role==='Партнер'||near2781_96(p))return true;
+  return fin96(p.bond)>=C2781.bond;
+ };
+}
 // «… устал(а)» о том же человеке — не чаще раза в пять лет (сама усталость и меньше часов — как были).
 function tiredOk96(p){
  const st=s?.fix27596?.tired?.[p?.id];
@@ -559,11 +635,12 @@ function fullFilm96(w){
  if(!w||w.track!=='cinema')return '';
  if(w.kind327==='script')return 'script';
  if(w.kind327)return '';
- if(w.v327)return 'full';
- if(w.story189?.format==='full')return 'full';
- if(/полнометраж/i.test(String(w.title||'')))return 'full';
- if(w.kind==='paid'&&fin96(w.level184)>=3)return 'full';
- return '';
+ if(/Сериал · эпизод|эпизод сериала/i.test(String(w.title||'')))return '';
+ const full=!!w.v327||w.story189?.format==='full'||/полнометраж|полный метр/i.test(String(w.title||''))||w.kind==='paid'&&fin96(w.level184)>=3;
+ if(!full)return '';
+ // Сценарий полного метра (и до 327: сценарист, формат full) — страницы.
+ if(w.specialty184==='screenplay'&&!w.v327)return 'script';
+ return 'full';
 }
 function filmExtent96(w){
  const k=fullFilm96(w);if(!k)return '';

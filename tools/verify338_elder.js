@@ -108,7 +108,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('elder338-win.js'), d = order.indexOf('elder338-data.js'), c = order.indexOf('elder338.js'), q = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
     check(w > order.indexOf('remote336-win.js') && w > order.indexOf('career337-win.js') && w > order.indexOf('elder311-win.js') && w < order.indexOf('gate277b.js'), '0. elder338-win.js — после remote336-win.js и career337-win.js, до gate277b.js');
     check(d > order.indexOf('remote336.js') && d > order.indexOf('career337.js') && c === d + 1 && c < q && q < k && ORD.tail(order, c, k), '0. elder338-data.js и elder338.js — после remote336.js, перед fixes27590*.js и forks306.js', order.slice(d - 1, q + 2));
-    check(/elder338\.js\?v=(338|27595)/.test(INDEX_RAW) && /elder338-data\.js\?v=338/.test(INDEX_RAW) && /elder338-win\.js\?v=338/.test(INDEX_RAW) && /director277-data\.js\?v=317\.(9[6-9]|1\d\d)/.test(INDEX_RAW), '0. ?v=338 у файлов сборки, director277-data.js ?v=317.96+');
+    check(/elder338\.js\?v=(338|27595)/.test(INDEX_RAW) && /elder338-data\.js\?v=(338|27596)/.test(INDEX_RAW) /* 275.96: тексты */ && /elder338-win\.js\?v=338/.test(INDEX_RAW) && /director277-data\.js\?v=317\.(9[6-9]|1\d\d)/.test(INDEX_RAW), '0. ?v=338 у файлов сборки, director277-data.js ?v=317.96+');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['elder338.js', 'elder338-data.js', 'elder338-win.js'].every(f => list.includes(f)) && !/\n./.test(assets.trim()), '0. offline-assets.json: три файла, одна строка');
     check(/life-offline-317\.(9[6-9]|1\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.96 (или новее)');
@@ -390,7 +390,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
           updateAging58(M); setElderCare58(M.id, 'servicePlayer'); const rid = __req(M.id);
           F.city18 = M.city18; __month();
           out.took = { care: M.aging58.care, log: s.log.slice(0, 8).map(e => e.title).filter(t => /Уход берёт|справляется|Помощь больше/.test(t)), req: generations58().requests.find(q => q.id === rid)?.status };
-          elderMenu58(M.id); out.took.menu = $('#modal').innerText.includes('уход ведут'); __close();
+          elderMenu58(M.id); out.took.menu = /уход ведут|уход на других/.test($('#modal').innerText); // 275.96: «уход на других» __close();
         }
         // п.4: у знакомых слоя «второй родитель» нет.
         {

@@ -181,9 +181,18 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
           out.banMoved = s.country !== was; out.banRet = r1;
           out.banWhy = familyMoveWhy27569({ country: other });
         }
+        // Старое сохранение: долг уже «переехал» без пересчёта — страна долга по истории проживания.
+        s.country = 'de'; s.housing.country = 'de';
+        const T = s.clock.ticks, old = { t: T - 10, st: 'done', w: P.id, owed: 1000, owed341: 1000, enf341: { left: 1000, per: 100, t0: T - 5 } };
+        s.div27581.c['old96'] = old;
+        const H = path16().residenceHistory; const H0 = H.slice(); H.length = 0; H.push({ country: 'tr', from: -100 }, { country: 'de', from: T - 1 });
+        fxCases96(); out.old = { cc: old.oc96, left: old.enf341.left, k: fxRate86('tr', 'de'), H: JSON.stringify(path16().residenceHistory), T, g: guessCc96({ ...old, oc96: undefined }) };
+        H.length = 0; H.push(...H0); delete s.div27581.c['old96'];
         out.bad = __bad();
         return out;
       });
+      check(!r.error && r.old && r.old.cc === 'de' && r.old.g === 'tr' && Math.abs(r.old.left - 1000 * r.old.k) < .01, '1. старое сохранение: страна долга по истории проживания — пересчёт по курсу', r.old);
+      check(BASE || /q\.type!=='move'\|\|!ban96\(q\.country\)/.test(D('fixes27596.js')), '1. окно «Предложение: страна» (q.type \'move\', legacy — очередь его сейчас не ставит) — «Переехать» должнику серая (по коду)');
       check(!r.error && r.enf0 > 0 && r.country === 'de' && Math.abs(r.enf1 - r.enf0 * r.fx) < 2, '1. взыскание алиментов после переезда tr→de — по курсу', r);
       check(!r.error && r.line > 0 && r.line < r.cost, '1. строка «Взыскание алиментов» после переезда — меньше месячных расходов страны', r);
       check(!r.error && (!r.banCc || r.banNow && !r.banMoved && r.banRet === false && /выезд|выехать/i.test(String(r.banWhy))), '1. запрет выезда должнику — и на переезд к семье (relocateWithFamily, окно «Поехать вслед за семьёй?»)', r);
@@ -352,14 +361,15 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         __adult({ age: 34, cashK: 2 }); __month();
         const P = __pair(); __kid(6, 'm', P); __month(); __split(P); __close();
         divMenu27581(P.id); __click(/^Дети живут у (папы|мамы)/); __close();
-        const c = s.div27581.c[P.id];
+        const cs8 = s.div27581.c[P.id];
         const mains = () => [...document.querySelectorAll('#modal .main273 button')].map(b => optLabel273(b));
         kidsMenu341(P.id); out.kidsNoDebt = mains(); __close();
-        c.owed = 150000; s.cash = 400000;
+        cs8.owed = 150000; s.cash = 400000;
         kidsMenu341(P.id); out.kidsDebt = mains(); __close();
         practiceMenu343(); out.prac = mains(); __close();
         goalsMenu296(); out.goals = mains(); __close();
         const g = __cap(() => seeMenu342()); out.see = g ? g.o.map(o => o.label) : null;
+        s.cash = c().cost * 10; charityMenu27582(); out.charity = mains(); out.charityAll = [...document.querySelectorAll('#modal button')].map(b => optLabel273(b)); __close();
         out.backBtn = typeof mirror342T.backBtn === 'string' && typeof mirror342T.back === 'object';
         return out;
       });
@@ -367,6 +377,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(!r.error && r.kidsDebt.some(l => /^Погасить долг · /.test(l)), '8. «Дети и алименты» с долгом: «Погасить долг · …» — главная', r);
       check(!r.error && r.kidsNoDebt.length > 0, '8. «Дети и алименты» без долга: на карточке есть главная кнопка', r);
       check(!r.error && r.prac.length > 0, '8. «Своя практика» без практики: главные — профессии', r);
+      check(!r.error && r.charity.length === 2 && r.charity.some(l => /^Каждый месяц|^Остановить/.test(l)) && r.charityAll.some(l => /^Фонд · /.test(l)), '8. пожертвования 275.82: главные — разово и каждый месяц, фонд на карточке', r && { m: r.charity, all: r.charityAll });
       check(!r.error && r.goals.some(l => /Чаще видеться/.test(l)), '8. «Цели»: «Поставить свою цель · Чаще видеться» — главная', r);
       check(!r.error && r.backBtn && (r.see || []).every(l => !/object Object/.test(l)) && (r.see || []).includes('Назад'), '8. 342: кнопка «Назад», а не «[object Object]»', r.see);
       await done(ctx, errors, 8);
@@ -382,15 +393,18 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const st = st344(), T = s.clock.ticks;
         st.req = { id: 'req344-v9', pid: p.id, amt: 100, n: 3, t: T, until: T + 2, st: 'open', cc: s.country };
         const a = decisionItems24().some(i => i.ref?.kind === 'loan344');
+        const s9 = p.inner.strain, n9 = s.log.length;
         quickDismiss59('loan344', 'req344-v9');
         const b = decisionItems24().some(i => i.ref?.kind === 'loan344');
+        const quiet = st.req.st !== 'open' && p.inner.strain === s9 && s.log.length === n9;
+        st.req = { id: 'req344-v9b', pid: p.id, amt: 100, n: 3, t: T, until: T + 2, st: 'open', cc: s.country };
         // Переезд: просьба истекает без напряжения.
         const s0 = p.inner.strain;
         st.req.cc = 'xx';
         askMonth344(st, T + 1);
-        return { a, b, st: st.req.st, dStrain: p.inner.strain - s0 };
+        return { a, b, quiet, st: st.req.st, dStrain: p.inner.strain - s0 };
       });
-      check(!r.error && r.a && !r.b, '9. «×» у «Просит в долг · Имя» убирает пункт', r);
+      check(!r.error && r.a && !r.b && r.quiet, '9. «×» у «Просит в долг · Имя» — тихий отказ: пункт ушёл, без напряжения и записи', r);
       check(!r.error && r.st !== 'open' && r.dStrain === 0, '9. просьба после переезда истекает без напряжения', r);
       await done(ctx, errors, 9);
     }
@@ -407,6 +421,8 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const n0 = events54().invitations.length;
         jubEv340(M, s.clock.ticks);
         out.inv = events54().invitations.length - n0;
+        const Fa = __person('Отец', 60, 62, 'm'); Fa.city18 = residenceCity();
+        out.dadHome = home96(Fa);
         __month(); __month();
         const e = s.fam340.ev.find(x => x.who === M.id && x.k === 'jub');
         out.hero = e && e.hero;
@@ -423,6 +439,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         out.aunt = aunt; out.sis = sis;
         return out;
       });
+      check(!r.error && r.dadHome === false, '10. папа, который живёт отдельно в том же городе, — не «живёте вместе»', r);
       check(!r.error && r.inv === 0 && r.hero !== 'no' && r.news === 0, '10. юбилей мамы, с которой живёте: без приглашения «в гости» и без новости «рассказали по телефону»', r);
       check(!r.error && r.aunt === 0 && r.sis <= 2, '10. «Как прошёл юбилей»: о тёте — нет, о сестре — не чаще раза в 4 года', r);
       await done(ctx, errors, 10);
@@ -454,6 +471,13 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         // Чужая просрочка мешает занять у другого.
         const Bp = __person('Друг', 70, 40, 'f'); Bp.inner.trust = 80; Bp.privateCash = c().cost * 20;
         const o = agree344(Bp, 100); out.other = o.parts.other96 || 0;
+        // По журналу за keep: давняя просрочка (старше 72 мес.) не мешает.
+        const keepL = st344().late.slice(); s.debts = s.debts.filter(d => d.id !== 'loanV11');
+        st344().late = [{ t: s.clock.ticks - 100, k: 'friend', cc: s.country, id: 'x', pid: A.id }];
+        out.otherOld = agree344(Bp, 100).parts.other96 || 0;
+        st344().late = [{ t: s.clock.ticks - 2, k: 'friend', cc: s.country, id: 'x', pid: A.id }];
+        out.otherNew = agree344(Bp, 100).parts.other96 || 0;
+        st344().late = keepL;
         // Кто просит в долг: сестра (не в closeCircle — шесть друзей впереди).
         for (let k = 0; k < 7; k++) { const f = __person('Друг', 90, 40, 'm'); f.inner.affection = 95; f.inner.trust = 30; }
         const S = __person('Сестра', 70, 30, 'f'); S.inner.trust = 70; S.privateCash = 0;
@@ -471,7 +495,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       });
       check(!r.error && r.credRecs <= 2, '11. кредитная история: уровень скачет туда-обратно — записей не больше двух за 4 года', r);
       check(!r.error && r.trustLoss <= 6 * 3 + .01, '11. просрочка близкому: доверие падает не больше чем за 6 пропусков', r);
-      check(!r.error && r.other < 0, '11. ваша просрочка другому человеку мешает занять', r);
+      check(!r.error && r.otherNew < 0 && !r.otherOld, '11. ваша просрочка другому человеку мешает занять (по журналу за 72 мес.)', r);
       check(!r.error && !r.inCircle && r.cand, '11. просить в долг может и сестра, которой нет в closeCircle', r);
       check(!r.error && r.dead.lost === 0 && (r.dead.bal === 0 || !r.dead.pid), '11. долг умершему — наследнику или закрыт, в кошелёк умершего не уходит', r);
       await done(ctx, errors, 11);
@@ -485,16 +509,20 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const x = creative47(), T = s.clock.ticks;
         const full = { id: 'wf96', track: 'cinema', kind: 'paid', title: 'Кинопроект', quality: 70, tick: T, v327: { lv: 3, role: 'director' } };
         const short = { id: 'ws96', track: 'cinema', kind: 'sample', kind327: 'short', title: 'Короткометражный фильм', quality: 60, tick: T };
-        x.works.push(full, short);
+        const ser = { id: 'wse96', track: 'cinema', kind: 'paid', title: 'Сериал · эпизод', quality: 60, tick: T, level184: 3 };
+        const scr = { id: 'wsc96', track: 'cinema', kind: 'sample', specialty184: 'screenplay', story189: { format: 'full', genre: 'драма' }, title: 'Сценарий', quality: 60, tick: T };
+        x.works.push(full, short, ser, scr);
+        const e1 = workMeta60(ser).extent, e2 = workMeta60(scr).extent;
         const a = workMeta60(full).extent, stored = full.details60.extent, b = workMeta60(short).extent;
         completedWorks60('cinema');
         const html = document.querySelector('#modal .completed-list60')?.textContent || '';
         __close();
-        return { a, stored, b, html: html.slice(0, 400) };
+        return { a, stored, b, e1, e2, html: html.slice(0, 400) };
       });
       const min = s => +(String(s).match(/^(\d+) мин\.$/) || [])[1];
       check(!r.error && min(r.a) >= 80 && min(r.a) <= 135, '12. полный метр — 80–135 мин.', r);
       check(!r.error && min(r.b) >= 3 && min(r.b) <= 20, '12. короткий метр — как было (3–20 мин.)', r);
+      check(!r.error && min(r.e1) <= 20 && /страниц$/.test(r.e2), '12. эпизод сериала — не полный метр; сценарий полного метра до 327 — страницы', r);
       check(!r.error && r.html.includes(r.a), '12. список законченных работ показывает хронометраж полного метра', r);
       await done(ctx, errors, 12);
     }
@@ -528,7 +556,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const out = {};
         __adult({ age: 40, cashK: 4 });
         const G = __person('Бабушка', 30, 70, 'f'), A = __person('Тетя', 30, 60, 'f');
-        out.g = close2781(G); out.a = close2781(A);
+        out.g = close2781(G); out.a = close2781(A); out.kin = kin2781(A);
         const P = __person('Мать', 60, 70, 'f'), Q = __person('Отец', 60, 72, 'm');
         out.t1 = rec338('tired', { p: P, k: Q }); s.clock.ticks += 12; out.t2 = rec338('tired', { p: P, k: Q });
         const V = __person('Друг', 80, 70, 'f'); V.inner.trust = 80; V.country = 'fr'; V.aging58 = { need: 5 };
@@ -536,6 +564,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         return out;
       });
       check(!r.error && r.g && !r.a, '14. 278.1: «Вернулась» — о бабушке, о далёкой тёте с низкой близостью — нет', r);
+      check(!r.error && r.kin, '14. 278.1: тётя — по-прежнему родня для «кто возьмёт ребёнка» (kin2781 не сужен)', r);
       check(!r.error && r.t1 && !r.t2, '14. 338: «… устал(а)» о том же человеке — не чаще раза в 5 лет', r);
       check(!r.error && !r.v, '14. 342: в гости не просится тот, кому нужна помощь в быту', r);
       await done(ctx, errors, 14);

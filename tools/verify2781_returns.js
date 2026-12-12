@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 2781, age = '18', gender =
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
       check(BASE || /where2781/.test(D('CLAUDE.md')) && /278\.1/.test(D('CHANGES-278.txt')) && /verify2781_returns/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt (278.1), release-suite.sh');
       const dd = D('director277-data.js');
-      check(BASE || /kid2781:'answer',move2781:'answer'/.test(dd) && /back2781:\d/.test(dd) && /personKey277=\/\^\(Вернулся\|Вернулась/.test(dd), '0. director277-data.js: окна kid2781/move2781 — ответ, мысль back2781, ключ записи по человеку');
+      check(BASE || /kid2781:'answer',move2781:'answer'/.test(dd) && /back2781:\d/.test(dd) && /personKey277=\/\^\([^)]*Вернулся\|Вернулась/.test(dd) /* 275.96: в начало списка ключей дописывали поздние сборки */, '0. director277-data.js: окна kid2781/move2781 — ответ, мысль back2781, ключ записи по человеку');
     }
 
     // ---------- 1, 2а, 3: взрослая героиня ----------
