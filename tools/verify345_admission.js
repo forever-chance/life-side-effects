@@ -305,6 +305,143 @@ async function page(browser, { country = 'de', seed = 345, gender = 'f', on = tr
       check(!BASE && !errors.length, '7. без ошибок', errors);
       await ctx.close();
     }
+
+    // ---------- 8. Иностранец: запас на визу и переезд, перенос на следующий набор, 17 лет ----------
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3458, country: 'ru' });
+      const r = await ev(pg, () => {
+        s.cash = 1e6; const x = path16();
+        const p = programs16.find(q => q.country === 'de' && q.level === 'bachelor' && !admission16(q).why.length);
+        if (!p) return { error: 'нет программы' };
+        const t0 = s.clock.ticks; apply16(p.id); const a = x.applications.find(q => q.program === p.id);
+        const lead = a.v345.T - t0, need = leadFor345(p);
+        a.roll = 0; __finishAdm(a); acceptStudy16(a.id);
+        // Виза подана — к концу срока место переносят, а не теряют.
+        x.permitApplications.push({ id: 'perm-t345', kind: 'study', source: a.id, country: 'de', status: 'submitted', probability: 1, roll: 0, started: s.clock.ticks });
+        const T0 = a.v345.T; s.clock.ticks = a.v345.end + 1; month345();
+        const post = { st: a.status, n: a.v345.post, T: a.v345.T - T0, rec: s.log[0]?.title || '' };
+        // Ничего не идёт — место пропадает.
+        x.permitApplications = []; s.clock.ticks = a.v345.end + 1; month345();
+        const gone = { st: a.status, rec: s.log[0]?.title || '' };
+        // Своя страна: готовы только сейчас — ещё месяц, потом место пропадает.
+        const q = __prog(); apply16(q.id); const b = x.applications.find(z => z.program === q.id); b.roll = 0; __finishAdm(b); acceptStudy16(b.id);
+        s.clock.ticks = b.v345.end + 1; delete b.v345.ready; b.v345.ready = undefined;
+        const save0 = b.v345.ready; b.v345.ready = null; delete b.v345.ready;
+        // «Готовность» впервые — в этом месяце.
+        month345(); const hold = b.status; s.clock.ticks++; month345(); const after = b.status;
+        return { lead, need, post, gone, hold, after, bad: __bad() };
+      });
+      check(!BASE && r && r.lead >= 7 && r.need >= 7, '8. иностранцу набор — с запасом на визу (3 мес.) и переезд', r && { l: r.lead, n: r.need });
+      check(!BASE && r && r.post && r.post.st === 'accepted' && r.post.n === 1 && r.post.T >= 1 && /^Учёба — со следующего набора · /.test(r.post.rec), '8. виза ещё идёт к концу срока — место на следующий набор, с записью', r && r.post);
+      check(!BASE && r && r.gone && r.gone.st === 'expired' && /^Учёба не началась · /.test(r.gone.rec), '8. ничего не идёт — место пропадает', r && r.gone);
+      check(!BASE && r && r.hold === 'accepted' && r.after === 'expired', '8. готовы только в этом месяце — ещё месяц, чтобы начать', r && { h: r.hold, a: r.after });
+      const r17 = await ev(pg, () => {
+        __born('ru', '17'); s.cash = 1e6; s.age = 17;
+        const p = programs16.find(q => q.country === 'de' && q.level === 'bachelor' && !admission16(q).why.length);
+        if (!p) return { error: 'нет программы', w: programs16.filter(q => q.country === 'de' && q.level === 'bachelor').slice(0, 3).map(q => admission16(q).why) };
+        const n = needs345(p), t0 = s.clock.ticks; apply16(p.id); const a = path16().applications.find(q => q.program === p.id);
+        const lead = a && a.v345.T - t0; a.roll = 0; __finishAdm(a); acceptStudy16(a.id); s.clock.ticks = a.v345.end + 1; month345();
+        return { to18: n.to18, lead, age: s.age, st: a.status, post: a.v345.post };
+      });
+      check(!BASE && r17 && r17.to18 > 0 && r17.lead >= r17.to18 + 3 + 1 + 1 && r17.st === 'accepted' && r17.post === 1, '8. 17 лет: набор — после 18 лет, визы и переезда; пока ждёт 18 — место переносят', r17);
+      check(!BASE && r && !r.bad.length && !errors.length, '8. без NaN и ошибок', { bad: r && r.bad, errors });
+      await ctx.close();
+    }
+
+    // ---------- 9. Заочно — только гражданину или не по учебной визе; условие о дипломе — с направлением ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3459, country: 'ru' });
+      const r = await ev(pg, () => {
+        s.cash = 1e6; const x = path16();
+        const p = programs16.find(q => q.country === 'de' && q.level === 'bachelor' && !admission16(q).why.length);
+        apply16(p.id); const a = x.applications.find(q => q.program === p.id); a.roll = 0; __finishAdm(a); acceptStudy16(a.id);
+        x.permits.push({ country: 'de', basis: 'study', source: a.id, work: true, study: true, workHours: 20, expires: s.clock.ticks + 48 });
+        const visa = partOk345(a), workVisa = permission16('de', 'work');
+        x.permits.push({ country: 'de', basis: 'work', work: true, study: true, expires: null });
+        const work = partOk345(a);
+        // Условие «диплом бакалавра»: идёт бакалавриат за 2 мес. до конца.
+        const ba = programs16.find(q => q.country === s.country && q.city === residenceCity() && q.level === 'bachelor' && !admission16(q).why.length);
+        const mOther = programs16.find(q => q.country === s.country && q.level === 'master' && q.field !== ba.field && !fields16[ba.field].related.includes(q.field));
+        const mSame = programs16.find(q => q.country === s.country && q.level === 'master' && q.field === ba.field && (q.track45 == null));
+        x.study = { id: 'study-t345', application: 'none', program: ba.id, progress: ba.months - 2, payer: 'self', status: 'active', research: 0, grades: 70, badTerms: 0 };
+        const cOther = mOther ? condOf345(mOther, admission16(mOther).why) : 'нет',
+          cSame = mSame ? condOf345(mSame, admission16(mSame).why) : 'нет';
+        x.study = null;
+        return { visa, workVisa, work, cOther, cSame, why: mSame && admission16(mSame).why };
+      });
+      check(!BASE && r && r.workVisa === true && r.visa && /визе/.test(r.visa) && r.work === '', '9. «Учиться заочно»: по учебной визе нельзя (хотя подработка разрешена), по рабочему разрешению — можно', r);
+      check(!BASE && r && r.cOther === null && Array.isArray(r.cSame) && r.cSame[0].k === 'dip', '9. условное зачисление в магистратуру — только если диплом идущего бакалавриата её открывает', r);
+      check(!BASE && !errors.length, '9. без ошибок', errors);
+      await ctx.close();
+    }
+
+    // ---------- 10. Стипендия: кредит, нужда, экран; принять новое — старое место не трогать ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 34510, country: 'fr' });
+      const r = await ev(pg, () => {
+        s.cash = 1e6; const x = path16(); const p = __prog();
+        apply16(p.id); const A = x.applications.find(z => z.program === p.id); A.roll = 0; __finishAdm(A); acceptStudy16(A.id);
+        scholarshipApply16(A.id); A.scholarship.roll = 0; A.scholarship.pm = Math.max(.01, A.scholarship.pm); A.scholarship.probability = Math.max(.5, A.scholarship.probability); __finishSc(A);
+        A.v345.T = s.clock.ticks + 1; A.v345.end = A.v345.T + 2; studyStart16(A.id, 'loan'); if ($('#modal').open) closeModal();
+        const t = x.study, loan = s.debts.find(d => d.pathStudy && d.studyId === t?.id);
+        const b0 = loan?.balance; t.grades = 40; t.progress = 6; s.clock.ticks = A.scholarship.rev345; month345();
+        const b1 = loan?.balance, rec = s.log[0]?.text || '', cov = A.scholarship.coverage;
+        const screen = { lost: status16.lost, dec: status16.declined, st: scholarState2733(A) };
+        // Нужда: «низкое» детство, но высокая зарплата сейчас — нужды нет; на обеспечении бедных родителей — есть.
+        s.background = 'low'; s.housing.mode = 'own'; s.job = { salary: c().cost * 5, title: 'x', professionId: 'cook16', workplace: { country: s.country, city: residenceCity() } };
+        const rich = needBg345();
+        s.background = 'high'; s.job = null; s.cash = 0; for (const q of parents17()) { q.finance17 = { ...(q.finance17 || {}), incomeRatio: .2 }; q.privateCash = 0; } s.housing.mode = 'parents';
+        const poor = needBg345();
+        return { b0, b1, rec, cov, screen, rich, poor, bad: __bad() };
+      });
+      check(!BASE && r && r.b0 >= 0 && r.b1 > r.b0 && /добавлен к нему/.test(r.rec), '10. стипендию не продлили при кредите на всю учёбу — остаток добавлен к кредиту, запись честная', r);
+      check(!BASE && r && r.screen.lost && r.screen.dec && /не продлили/.test(r.screen.st), '10. статусы «не продлили» и «вы отказались» — словами', r && r.screen);
+      check(!BASE && r && r.rich === 0 && r.poor === .15, '10. стипендия по нужде — по нынешним деньгам: богатый сейчас — без нужды, на обеспечении бедных родителей — нужда', r && { rich: r.rich, poor: r.poor });
+      const r2 = await ev(pg, () => {
+        __born(); s.cash = 1e6; const x = path16(); const p = __prog(), q = __prog('bachelor', z => z.id !== p.id);
+        apply16(p.id); const A = x.applications.find(z => z.program === p.id); A.roll = 0; __finishAdm(A); acceptStudy16(A.id);
+        delete A.v345; // заявка прежней сборки
+        apply16(q.id); const B = x.applications.find(z => z.program === q.id); B.roll = 0; __finishAdm(B); acceptStudy16(B.id);
+        return { a: A.status, b: B.status };
+      });
+      check(!BASE && r2 && r2.a === 'offered' && r2.b === 'accepted', '10. принять новое место — прежнее место старой заявки снова «предложено», как было', r2);
+      check(!BASE && r && !r.bad.length && !errors.length, '10. без NaN и ошибок', { bad: r && r.bad, errors });
+      await ctx.close();
+    }
+
+    // ---------- 11. Карточки: окончание от сезона, заочные цена и часы, черновик по жизни, «Начало» старой заявки ----------
+    if (want(11)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 34511, country: 'ru' });
+      const r = await ev(pg, () => {
+        s.cash = 1e6; const x = path16(); const p = __prog();
+        apply16(p.id); const a = x.applications.find(z => z.program === p.id); a.roll = 0; __finishAdm(a); acceptStudy16(a.id);
+        const T = a.v345.T, load = studyLoad273(p);
+        const c0 = offerBuild2733(a, p, { title: 'x', opts: [] }, null);
+        const end0 = c0.rows.find(q => q.label === 'Получите')?.note || '';
+        const want0 = md345(Math.max(T, s.clock.ticks) + load.months, monthOf273);
+        dpart345()[a.id] = true;
+        const c1 = offerBuild2733(a, p, { title: 'x', opts: [] }, null);
+        const price = c1.rows.find(q => q.label === 'Цена'), fee = tuition16(p, a);
+        const half = price && price.value.startsWith(money(fee / 2)) && /16 ч/.test(price.note || '');
+        const end1 = c1.rows.find(q => q.label === 'Получите')?.note || '';
+        const want1 = md345(Math.max(T, s.clock.ticks) + load.months * 2, monthOf273);
+        // Другая жизнь — черновик пуст.
+        const sid = s.saveId; s.saveId = 'other345'; const other = !!dpart345()[a.id]; s.saveId = sid;
+        // Старая поданная заявка — без строки «Начало».
+        const q = __prog('bachelor', z => z.id !== p.id); apply16(q.id); const b = x.applications.find(z => z.program === q.id); delete b.v345;
+        const cb = programBuild273(q, { title: 'x' });
+        const oldRow = cb.rows.some(z => z.label === 'Начало');
+        const data = adm345Country.de.vt + adm345Country.nl.vt + adm345Country.pl.vt;
+        return { end0, want0, end1, want1, half, price, other, oldRow, noPay: !/зарплат/.test(data) };
+      });
+      check(!BASE && r && r.end0.includes(r.want0) && r.end1.includes(r.want1) && /заочно/.test(r.end1), '11. «окончание не раньше» — от начала сезона, заочно — вдвое дольше', r);
+      check(!BASE && r && r.half, '11. заочно в окне места: цена в месяц и часы — вдвое меньше', r && r.price);
+      check(!BASE && r && r.other === false, '11. черновик «заочно» — только для открытой жизни', r);
+      check(!BASE && r && r.oldRow === false, '11. у старой поданной заявки — без даты сезона', r);
+      check(!BASE && r && r.noPay, '11. колледжи — без обещания зарплаты ученика', r);
+      check(!BASE && !errors.length, '11. без ошибок', errors);
+      await ctx.close();
+    }
   } finally {
     await browser.close();
     console.log(`\n${pass} ok, ${fail} FAIL`);
