@@ -108,9 +108,9 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
       check(BASE || w > 0 && w < g, '0. country331-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['country331.js', 'country331-data.js', 'country331-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(7[8-9]|[8-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.78 или новее)');
+      check(BASE || /life-offline-317\.(7[8-9]|[8-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.78 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /pendingClass277\.dis331='answer'/.test(dd) && /noticeClass277\.dis331='ordinary'/.test(dd) && /thought277\.own\.press331=12/.test(dd) && /director277-data\.js\?v=317\.(7[8-9]|[8-9]\d)/.test(INDEX0), '0. director277-data.js: окно, пункт, мысли 331; ?v= поднят');
+      check(BASE || /pendingClass277\.dis331='answer'/.test(dd) && /noticeClass277\.dis331='ordinary'/.test(dd) && /thought277\.own\.press331=12/.test(dd) && /director277-data\.js\?v=317\.(7[8-9]|[8-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js: окно, пункт, мысли 331; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'country331-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'country331-data\.js'/.test(ta), '0. country331-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('country331.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -419,7 +419,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
     {
       const idx = D('index.html');
       check(['jobs305-data.js', 'jobs305.js', 'camps307-data.js', 'wallets308-data.js', 'where278-data.js'].every(f => idx.includes(f + '?v=331.1')), '7. ?v=331.1 у правленых файлов');
-      check(/life-offline-317\.(8[2-9]|9\d)/.test(D('offline-worker.js')), '7. кэш поднят (life-offline-317.82 или новее)');
+      check(/life-offline-317\.(8[2-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '7. кэш поднят (life-offline-317.82 или новее)');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-331.1.txt')) && /331\.1/.test(D('CLAUDE.md')) && /331\.1/.test(D('docs/plans/countries/check-331.md')), '7. CHANGES-331.1.txt, CLAUDE.md и check-331.md');
       const { pg, ctx, errors } = await page(browser, { country: 'es' });
       const r = await ev(pg, () => {

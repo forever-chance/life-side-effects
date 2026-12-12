@@ -200,7 +200,7 @@ async function real(browser) {
     const w = order.indexOf('books326-win.js'), m = order.indexOf('mirror324-win.js'), g = order.indexOf('gate277b.js');
     check('0. books326-win.js — после mirror324-win.js, до gate277b.js', m >= 0 && w > m && g > w, { m, w, g });
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check('0. офлайн: файлы в offline-assets.json, кэш поднят', assets.includes('books326.js') && assets.includes('books326-data.js') && assets.includes('books326-win.js') && JSON.stringify(assets) === JSON.stringify(assets.slice().sort()) && /life-offline-317\.(6[6-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
+    check('0. офлайн: файлы в offline-assets.json, кэш поднят', assets.includes('books326.js') && assets.includes('books326-data.js') && assets.includes('books326-win.js') && JSON.stringify(assets) === JSON.stringify(assets.slice().sort()) && /life-offline-317\.(6[6-9]|[7-9]\d|1\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
     check('0. text_audit видит данные (LIVE_DATA)', /'books326-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')));
   }
   const browser = await chromium.launch();

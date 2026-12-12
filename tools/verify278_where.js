@@ -108,7 +108,7 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
       check(BASE || ORD.tail(order, order.indexOf('grad322.js'), k), '0. order_check: 278 вышла после 322 (LATE), тесты прежних сборок не падают');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || off.includes('where278.js') && off.includes('where278-data.js') && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(6\d|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.60 или новее)');
+      check(BASE || /life-offline-317\.(6\d|[7-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.60 или новее)');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'where278-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'where278-data\.js'/.test(ta), '0. where278-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('where278.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

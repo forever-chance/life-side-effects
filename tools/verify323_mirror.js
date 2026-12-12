@@ -109,8 +109,8 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
       check(BASE || d === w + 1 && j === d + 1 && k > j && ORD.tail(order, j, k), '0. mirror323-data.js и mirror323.js — сразу после where2781.js, последними перед forks306.js', order.slice(Math.max(0, w - 1), k + 2));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['mirror323.js', 'mirror323-data.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(6[2-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.62 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(6[2-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.62 или новее');
+      check(BASE || /life-offline-317\.(6[2-9]|[7-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.62 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(6[2-9]|[7-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.62 или новее');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'mirror323-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'mirror323-data\.js'/.test(ta), '0. mirror323-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('mirror323.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

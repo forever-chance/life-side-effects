@@ -123,8 +123,8 @@ async function page(browser, { country = 'de', seed = 27586, age = '18', gender 
       check(BASE || w > 0 && w < g && w > order.indexOf('fixes27585-win.js'), '0. fixes27586-win.js — до gate277b.js', { w, g });
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || ['fixes27586.js', 'fixes27586-data.js', 'fixes27586-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
-      check(BASE || /life-offline-(317\.(5[2-9]|[6-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.52 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(5[2-9]|[6-9]\d)/.test(INDEX0), '0. director277-data.js — ?v 317.52 или новее');
+      check(BASE || /life-offline-(317\.(5[2-9]|[6-9]\d|1\d\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.52 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(5[2-9]|[6-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js — ?v 317.52 или новее');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27586-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27586-data\.js'/.test(ta), '0. fixes27586-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['fixes27586.js', 'fixes27586-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

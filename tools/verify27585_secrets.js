@@ -126,8 +126,8 @@ const mkPrelude = () => {
       check(BASE || w > 0 && w < g && w > order.indexOf('fixes27571-win.js'), '0. fixes27585-win.js — до gate277b.js', { w, g });
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || ['fixes27585.js', 'fixes27585-data.js', 'fixes27585-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
-      check(BASE || /life-offline-(317\.(4[8-9]|[5-9]\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.48 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(4[8-9]|[5-9]\d)/.test(INDEX0), '0. director277-data.js — ?v 317.48 или новее');
+      check(BASE || /life-offline-(317\.(4[8-9]|[5-9]\d|1\d\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.48 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(4[8-9]|[5-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js — ?v 317.48 или новее');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27585-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27585-data\.js'/.test(ta), '0. fixes27585-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['fixes27585.js', 'fixes27585-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
