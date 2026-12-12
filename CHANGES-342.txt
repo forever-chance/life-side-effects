@@ -90,3 +90,10 @@
    mirror342Cfg.help.gap читается — второе предложение помощи не раньше чем через 6 мес. Записи «Интернат» и «Частная
    вместо интерната» больше не пишутся (их заменила «Смена школы»); «Остаётесь дома» осталась.
 Тесты под каждую находку — в verify342_mirror.js (П1–П7; окно недели — настоящий gate276).
+
+Слияние с main (341, 4b7b07c)
+-----------------------------
+mirror342-data.js и mirror342.js — сразу после divorce341.js; кэш life-offline-317.101, director277-data.js ?v=317.101.
+После слияния: verify342_mirror 62/62 (с индексом и INF=off), verify341_divorce 76/76, verify323_mirror 80/80,
+verify324_scenes 71/71, verify325_autonomy 59/59, verify27579_breakup 29/29, verify277b_gate 56/56,
+verify27514_budget 37/37.
