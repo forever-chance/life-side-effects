@@ -484,7 +484,7 @@ function lendMenu344(id) {
   { label: fill344(W.gift, { S: money344(q.amt) }), hint: w3 || fill344(W.giftHint, { X: R.gift.trust }), disabled: !!w3, why: w3, fn: () => lend344(id, 'gift') },
   { label: W.no, hint: fill344(W.noHint, { X: R.refuse.strain }), fn: () => lend344(id, 'no') }
  ];
- card344('loanReq344', fill344(W.title, { N: p }), fill344(pick344(W.text, 'rt|' + q.id), { N: p, S: money344(q.amt), X: money344(q.amt / q.n), D: when344(T + q.n) }), rows, opts, 'Деньги');
+ card344('loanReq344', fill344(W.title, { N: p }), fill344(pick344(W.text, 'rt|' + q.id), { N: p, S: money344(q.amt), X: money344(q.amt / q.n), D: when344(T + q.n) }), rows, opts, 'Деньги', 4);
 }
 
 // ======================= 3. Деньги и настроение =======================
@@ -610,10 +610,11 @@ if (B344.autonomousMonth) autonomousMonth = function (...a) {
 };
 
 // ======================= Окно «Кредитная история и займы» =======================
-function card344(kind, title, text, rows, opts, area) {
- const vis = (opts || []).filter(o => o && !o.hidden && o.label !== T344.card.back).map(o => o.label);
+function card344(kind, title, text, rows, opts, area, nMain = 3) {
+ // Подписи главных — с одним пробелом: windows273 сравнивает так (в суммах неразрывные пробелы).
+ const vis = (opts || []).filter(o => o && !o.hidden && !o.disabled && o.label !== T344.card.back).map(o => String(o.label).replace(/\s+/g, ' ').trim());
  if (typeof nextCard273 !== 'undefined') {
-  nextCard273 = { kind, area: area || 'Деньги', build: () => ({ rows: rows || [], need: [], more: [], main: vis.slice(0, 3), foot: (opts || []).some(o => o?.label === T344.card.back) ? [T344.card.back] : [], text: false, sub: text, mainSecondary: true, moreHint: '' }) };
+  nextCard273 = { kind, area: area || 'Деньги', build: () => ({ rows: rows || [], need: [], more: [], main: vis.slice(0, nMain), foot: (opts || []).some(o => o?.label === T344.card.back) ? [T344.card.back] : [], text: false, sub: text, mainSecondary: true, moreHint: '' }) };
   try { return show(title, '', opts); } finally { nextCard273 = null; }
  }
  return show(title, text, opts);

@@ -260,6 +260,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         st.req = { id: 'req344-test', pid: P.id, amt, n: 6, t: T, until: T + 2, st: 'open' };
         out.item = decisionItems24().some(i => i.ref?.kind === 'loan344');
         const m = __cap(() => lendMenu344('req344-test'));
+        lendMenu344('req344-test'); out.dump = document.querySelector('#modal')?.innerText || ''; __close();
         out.opts = m && m.o.map(o => ({ label: o.label, hint: o.hint, disabled: o.disabled }));
         const R = repay344(P, amt, 6);
         out.R = R;
@@ -278,6 +279,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         out.item2 = decisionItems24().some(i => i.ref?.kind === 'loan344');
         return out;
       });
+      if (process.env.DUMP) console.log(r4.dump);
       if (r4.error) check(false, '4. сценарий', r4);
       else {
         check(r4.w1 === r4.w2 && /доверия/.test(r4.w1) && /нет такой суммы/.test(r4.w3) && r4.w4 === '', '4. одна проверка: доверие одинаково держит обе стороны, деньги — у того, кто даёт', [r4.w1, r4.w2, r4.w3, r4.w4]);
@@ -314,7 +316,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       const r6 = await ev(pg, async () => {
         const out = {};
         let stop = __rand(); credit344('de'); moodMemo344 = null; moodMoney344(); lentDue344(); out.pure = stop();
-        render(); const a = SNAP(); render(); creditMenu344(); __close(); const b = SNAP(); out.same = a === b; if (a !== b) { const A = JSON.parse(a), B = JSON.parse(b); out.diff = Object.keys(B).filter(k => JSON.stringify(A[k]) !== JSON.stringify(B[k])); out.l = [JSON.stringify(A.log[0]).slice(0,200), JSON.stringify(B.log[0]).slice(0,200), JSON.stringify(A.ui05).slice(0,300), JSON.stringify(B.ui05).slice(0,300)]; }
+        render(); const a = SNAP(); render(); creditMenu344(); out.dump = document.querySelector('#modal')?.innerText || ''; __close(); const b = SNAP(); out.same = a === b; if (a !== b) { const A = JSON.parse(a), B = JSON.parse(b); out.diff = Object.keys(B).filter(k => JSON.stringify(A[k]) !== JSON.stringify(B[k])); out.l = [JSON.stringify(A.log[0]).slice(0,200), JSON.stringify(B.log[0]).slice(0,200), JSON.stringify(A.ui05).slice(0,300), JSON.stringify(B.ui05).slice(0,300)]; }
         stop = __rand(); st344().mt = -1; month344(); out.month = stop();
         __money344On = 0; out.off = { lv: level344('de'), item: decisionItems24().some(i => i.ref?.kind === 'loan344'), mood: moodBase27545() };
         window.__money344On = 1; moodMemo344 = null; out.on = moodBase27545();
@@ -323,6 +325,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       if (r6.error) check(false, '6. сценарий', r6);
       else {
         check(r6.pure === 0 && r6.month === 0, '6. расчёты и месяц не тратят Math.random', [r6.pure, r6.month]);
+        if (process.env.DUMP) console.log(r6.dump);
         check(r6.same, '6. отрисовка и окно не пишут', [r6.diff, r6.l]);
         check(r6.off.lv === 'none' && !r6.off.item, '6. под webdriver без флага — ничего', r6.off);
       }
