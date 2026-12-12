@@ -17,6 +17,9 @@
 //  5. Навыки 318, лестница 275.24, работодатели 271, практика 343, тело 315, родня.
 //  6. Вакансии и работа: доска медицины и ухода, работа стоматологом — месяцы без NaN и ошибок; отрисовка не пишет,
 //     ворота и вакансии не тратят Math.random; «Как стать» 321 у всех новых; карточка ординатора.
+//  8. Мир старого сохранения: сохранение без 346 открыто в обеих сборках — поток, деньги, работы людей совпадают до
+//     первой подмены на новую профессию (CC8, SEED8, PRE8, N8).
+//  9. Конец ординатуры новой профессии с допуском 'after' — самостоятельно только после экзамена.
 //  7. Офлайн-откат: прежняя сборка (OLD_REF, по умолчанию 94e6f3e — 344) с новейшим fixes27590-q.js открывает сохранение
 //     с работой «Стоматолог»: отрисовка, командировка, 3 месяца без ошибок (SKIP_OLD=1 — без раздела).
 const fs = require('fs'), path = require('path');
@@ -101,9 +104,9 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       const ORD = require('./order_check');
       const order = ORD.scripts(INDEX0);
       const d = order.indexOf('prof346-data.js'), j = order.indexOf('prof346.js'), f90 = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-      const prev = ['practice343.js', 'money344.js', 'prof305.js', 'prof321.js', 'skills318.js', 'emigr310.js', 'employers271.js', 'careers68.js', 'unis2791.js', 'fixes27524.js']
+      const prev = ['practice343.js', 'money344.js', 'admission345.js', 'fixes27596.js', 'prof305.js', 'prof321.js', 'skills318.js', 'emigr310.js', 'employers271.js', 'careers68.js', 'unis2791.js', 'fixes27524.js']
         .map(x => order.indexOf(x)).filter(i => i >= 0);
-      check(BASE || d > 0 && prev.length === 10 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. prof346-data.js и prof346.js — после 305/310/318/321/343/344 и файлов, что строят программы, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
+      check(BASE || d > 0 && prev.length === 12 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. prof346-data.js и prof346.js — после 305/310/318/321/343/344 и файлов, что строят программы, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['prof346.js', 'prof346-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку, без перевода строки');
       check(BASE || /life-offline-317\.(10[6-9]|1[1-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.106 или новее)');
@@ -150,16 +153,14 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       const base = b.ids.filter(id => !NEW.includes(id));
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 19 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-22));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 346 (новых программ и id нет)', [a.prog, b.prog]);
-      const C = await page(browser, { seed: 3461, index: strip(INDEX0).replace(/<script src="fixes27590-q\.js[^"]*"><\/script>/, '') });
+      const C = B;
       const ros = pg => ev(pg, () => { const o = {}; for (const cc of Object.keys(countries)) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });
       const ra = await ros(A.pg), rc = await ros(C.pg);
       const diff = Object.keys(rc).filter(k => ra[k] !== rc[k]);
       check(Object.keys(rc).length === 180 && !diff.length, '1. работодатели 271: набор организаций всех 180 городов — как без 346', diff.slice(0, 3));
-      await C.ctx.close();
-      const sh = await ev(B.pg, () => ({ n: professions16.length, dent: profession16('dentist') && profession16('dentist').field, last: professions16.slice(-19).map(p => p.id) }));
-      check(sh.dent === 'medicine' && JSON.stringify(sh.last) === JSON.stringify(NEW), '1. офлайн-откат: сборка без prof346*.js получает 19 профессий из fixes27590-q.js', sh);
-      const rb = await ev(B.pg, () => { __adult(30); const v = __vac('dentist'); makeVacancies16(); return { why: jobEligibility16(v).why.length > 0, err: null }; });
-      check(!rb.error && rb.why, '1. офлайн-откат: стоматолог там — обычная профессия, без ошибок', rb);
+      const sh = await ev(B.pg, () => ({ inList: professions16.filter(p => NEWS.includes(p.id)).length, dent: profession16('dentist') && profession16('dentist').field, all: NEWS.every(id => profession16(id) && profession16(id).title) }));
+      check(sh.dent === 'medicine' && sh.all && sh.inList === 0, '1. офлайн-откат: сборка без prof346*.js находит 19 профессий по id (fixes27590-q.js), в списке professions16 их нет — доска, люди и работодатели как были', sh);
+      check(JSON.stringify(b.ids) === JSON.stringify(base), '1. офлайн-откат: professions16 прежней сборки не меняется', b.ids.slice(-3));
       check(!A.errors.length && !B.errors.length, '1. без ошибок страницы', A.errors.concat(B.errors).slice(0, 3));
       await A.ctx.close(); await B.ctx.close();
     }
@@ -244,6 +245,15 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         const r4 = need305(profession16('pharmacist'), 'uk'); out.ph = r4 && { m: r4.m, lic: r4.lic };
         const v2 = __vac('pharmacist', 'uk'); mark305(v2); out.phV = v2.title;
         out.phNote = residNote305(v2.trainee305, profession16('pharmacist'), 'uk');
+        out.phText = residText305(v2.trainee305, profession16('pharmacist'), 'uk', 12);
+        // P3-2: «Педиатрия» — только где ей учат
+        s.country = 'de'; path16().diplomas = []; path16().licenses = [];
+        out.whyDe = __why('pediatrician', 'de'); out.whyRu = __why('pediatrician', 'ru');
+        // P3-1: «Как стать · Педиатр» в России с «Педиатрией» — без допуска врача и ординатуры
+        __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'pediatrics', v305: 1, country: 'ru' });
+        out.stRu = steps321('pediatrician', 'ru').list.map(q => q.k);
+        path16().diplomas = []; __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1, country: 'de' });
+        const st = steps321('pediatrician', 'de').list; out.stDe = st.map(q => q.k); out.stDeResid = (st.find(q => q.k === 'resid') || {}).note || '';
         return out;
       });
       check(!r.error && r.noDoc.some(w => /^Обязателен|^После диплома|^Сначала допуск врача/.test(w)), '3. педиатр без допуска врача — не сразу', r.noDoc);
@@ -255,6 +265,9 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.old === 60, '3. старый диплом от ординатуры новой профессии не освобождает', r.old);
       check(!r.error && r.oldSurg === null, '3. хирург со старым дипломом магистра — по-прежнему без ординатуры', r.oldSurg);
       check(!r.error && r.ph && r.ph.m === 12 && r.ph.lic === 'after' && r.phV === 'Фармацевт-стажёр' && /и экзамен$/.test(r.phNote), '3. фармацевт в Британии: год стажировки, потом экзамен', r);
+      check(!r.error && /с допуском место становится самостоятельным/.test(r.phText) && !/место станет обычным/.test(r.phText), '3. «Как это устроено»: после срока — экзамен, с допуском место самостоятельное', r.phText);
+      check(!r.error && r.whyDe.some(w => /Лечебное дело$/.test(w)) && !r.whyDe.some(w => /Педиатрия/.test(w)) && r.whyRu.some(w => /Лечебное дело или Педиатрия/.test(w)), '3. «Обязателен диплом»: «Педиатрия» — только в России, где ей учат', [r.whyDe, r.whyRu]);
+      check(!r.error && !r.stRu.includes('doclic') && !r.stRu.includes('resid') && r.stDe.includes('doclic') && r.stDe.includes('resid') && /потом — экзамен/.test(r.stDeResid), '3. «Как стать · Педиатр»: с «Педиатрией» в России — без допуска врача и ординатуры; в Германии — ординатура, потом экзамен', [r.stRu, r.stDe, r.stDeResid]);
       check(!errors.length, '3. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -318,9 +331,15 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         // тело 315
         out.heavy = injury315Profs.orderly && injury315Profs.orderly.k;
         // родня
-        const P = person('Друг', 35, 'f', s.country); P.bio27 = P.bio27 || {}; P.bio27.education = [{ field: 'medicine', level: 'bachelor' }]; P.bio27.skill = 90;
-        if (typeof adultQualifications55 === 'function') { const q = adultQualifications55; window.adultQualifications55 = () => [{ field: 'medicine', level: 'bachelor' }]; out.nSpec = adultJobEligible55(P, profession16('pediatrician')); out.nDent = adultJobEligible55(P, profession16('dentist')); window.adultQualifications55 = q; }
-        out.n27 = [npcEligible27(P, profession16('radiologist')), npcEligible27(P, profession16('pharmacist'))];
+        const P = person('Друг', 35, 'f', s.country); P.bio27 = P.bio27 || {}; P.bio27.skill = 90;
+        const gen = programs16.find(q => q.country === s.country && q.field === 'medicine' && q.level === 'bachelor' && typeof generic295 === 'function' && generic295(q));
+        P.bio27.education = [{ program: gen && gen.id, field: 'medicine', level: 'bachelor', year: s.year }];
+        out.pool = [adultJobEligible55(P, profession16('dentist')), adultJobEligible55(P, profession16('orderly')), npcEligible27(P, profession16('orderly')), npcEligible27(P, profession16('doctor')) === false ? 'doc-no' : 'doc-yes'];
+        out.fits = { orderly: npcFits346(P, profession16('orderly')), dentist: npcFits346(P, profession16('dentist')), ped: npcFits346(P, profession16('pediatrician')) };
+        // подмена: доля и только подходящие профессии
+        let n = 0, sw = 0; const got = {};
+        for (let t = 0; t < 4000; t++) { const job = { profession: 'retail', title: 'Продавец', incomeRatio: .7, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap346(P, job); s.clock.ticks = T0; n++; if (job.profession !== 'retail') { sw++; got[job.profession] = (got[job.profession] || 0) + 1; } }
+        out.swap = { share: sw / n, got };
         return out;
       }).catch(e => ({ error: String(e) }));
       check(!r.error && r.skills.length === 0, '5. навык 318 у каждой профессии игры', r.skills);
@@ -329,7 +348,9 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.emp.n === 180 * 19 && !r.emp.bad.length, '5. работодатели: новые профессии — в организациях города своей (или соседней) сферы, своё место — где оно есть', r.emp.bad.slice(0, 5));
       check(!r.error && r.prac && r.pracWhyNo && r.pracWhyYes === '', '5. своя практика 343: массажист — после курса', [r.pracWhyNo, r.pracWhyYes]);
       check(!r.error && r.heavy === 'heavy', '5. санитар — тяжёлая работа 315');
-      check(!r.error && r.nSpec === false && r.nDent === true && r.n27[0] === false && r.n27[1] === true, '5. родня: узкие врачи — нет, стоматолог и фармацевт — по диплому', r);
+      check(!r.error && r.pool[0] === false && r.pool[1] === false && r.pool[2] === false, '5. люди мира: новые профессии в пул выбора работы не попадают (прежние индекс и поток)', r.pool);
+      check(!r.error && r.fits.orderly === true && r.fits.dentist === false && r.fits.ped === false, '5. люди мира: новая профессия — только с дипломом нужной специальности или без диплома; узкие врачи — нет', r.fits);
+      check(!r.error && r.swap.share > .015 && r.swap.share < .05 && Object.keys(r.swap.got).every(id => ['orderly', 'vetassistant'].includes(id)), '5. люди мира: подмена на новую профессию — около 3% новых работ, только подходящие (у бакалавра «общей» медицины — санитар, ассистент ветеринара)', r.swap);
       check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -389,6 +410,75 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 9. Конец ординатуры новой профессии — только с допуском ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3469, country: 'de' });
+      const r = await ev(pg, () => {
+        __adult(30); const out = {}, x = path16();
+        __dip({ field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1 }); x.licenses.push('doctor:de');
+        x.view = { ...x.view, country: 'de', field: 'medicine', format: 'office' }; x.marketKey = null; makeVacancies16();
+        const v = x.vacancies.find(v => v.profession === 'pediatrician');
+        x.jobApplications.push({ id: 'a346p', status: 'accepted', vacancy: v }); startJob16('a346p');
+        const T = s.job && s.job.trainee305; out.T = T && { lic: T.lic, m: T.m };
+        if (!T) return out;
+        T.until = s.clock.ticks + 1;
+        out.due = due305(s.job, s.clock.ticks + 1);
+        const sal0 = s.job.salary;
+        __month(); __month();
+        out.after1 = { trainee: !!s.job.trainee305, title: s.job.title, sal: s.job.salary === sal0, log: s.log.slice(0, 8).map(e => e.title + ': ' + e.text).filter(t => /окончена|Самостоятельная/.test(t)) };
+        const q = licQuote295('pediatrician', 'de'); out.lq = q && { ready: q.ready, why: licNotReady295(q) };
+        x.licenses.push('pediatrician:de');
+        out.due2 = due305(s.job, s.clock.ticks + 1);
+        __month();
+        out.after2 = { trainee: !!s.job.trainee305, title: s.job.title, more: s.job.salary > sal0, log: s.log.slice(0, 8).map(e => e.title).filter(t => /окончена|Самостоятельная/.test(t)) };
+        // жизнь 321: узкий врач в Турции — служба только после экзамена
+        return out;
+      });
+      check(!r.error && r.T && r.T.lic === 'after', '9. педиатр-ординатор в Германии: экзамен — после срока', r.T);
+      check(!r.error && r.due === false && r.after1.trainee && r.after1.sal && r.after1.log.some(t => /можно с допуском/.test(t)), '9. срок прошёл, экзамена нет — место стажёра остаётся (прогноз due305 видит то же), запись «… можно с допуском»', r);
+      check(!r.error && r.lq && r.lq.ready, '9. после срока экзамен по специальности можно сдавать', r.lq);
+      check(!r.error && r.due2 === true && !r.after2.trainee && r.after2.title === 'Педиатр' && r.after2.more && r.after2.log.includes('Самостоятельная практика'), '9. допуск есть — место самостоятельное: «Педиатр», зарплата выше, запись «Самостоятельная практика»', r.after2);
+      check(!errors.length, '9. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 8. Мир старого сохранения: выбор работы людей — как без 346 ----------
+    // Сохранение сделано сборкой без prof346*.js и открыто в ней и в 346 с одним зерном: поток Math.random, деньги и
+    // работы людей совпадают помесячно — до первого месяца, где кто-то из людей получил новую профессию подменой.
+    if (want(8) && !BASE) {
+      const runs = {};
+      const MAINIDX = strip(INDEX0);
+      const CC = process.env.CC8 || 'de', SEED = +(process.env.SEED8 || 11), PRE = +(process.env.PRE8 || 120), N = +(process.env.N8 || 120);
+      let save;
+      {
+        const { pg, ctx } = await page(browser, { seed: SEED, country: CC, index: MAINIDX });
+        save = await ev(pg, n => { for (let i = 0; i < n; i++) { try { __month(); } catch (e) {} if (s.dead) break; } s.pending = []; return JSON.stringify(s); }, PRE);
+        await ctx.close();
+      }
+      for (const [name, idx] of [['main', MAINIDX], ['346', INDEX0]]) {
+        const { pg, ctx, errors } = await page(browser, { seed: SEED + 1, country: CC, index: idx });
+        runs[name] = await ev(pg, ([json, n, seed, NEWL]) => {
+          s = JSON.parse(json); s.pending = []; s.clock.running = false;
+          Math.random = __detGen(seed * 7919 + 13);
+          let cnt = 0; const R0 = Math.random; Math.random = function () { cnt++; return R0(); };
+          const NEWP = new Set(NEWL);
+          const jobs = () => s.people.filter(p => p.alive !== false).map(p => { const j = p.bio27?.job || p.agency55?.job; return j ? p.id + ':' + j.profession : null; }).filter(Boolean).sort();
+          const trace = [];
+          for (let i = 0; i < n; i++) { try { __month(); } catch (e) {} const J = jobs(); trace.push({ rnd: cnt, cash: Math.round(s.cash), jobs: J.join(','), nw: J.filter(x => NEWP.has(x.split(':')[1])).length }); if (s.dead) break; }
+          return { trace };
+        }, [save, N, SEED, NEW]);
+        runs[name].errors = errors.slice(0, 3);
+        await ctx.close();
+      }
+      const a = runs.main, b = runs['346'];
+      const firstNew = b && b.trace ? b.trace.findIndex(x => x.nw > 0) : -1, upto = firstNew < 0 ? Math.min(a.trace.length, b.trace.length) : firstNew;
+      let diverge = -1;
+      for (let i = 0; i < upto; i++) if (a.trace[i].rnd !== b.trace[i].rnd || a.trace[i].cash !== b.trace[i].cash || a.trace[i].jobs !== b.trace[i].jobs) { diverge = i; break; }
+      console.log('     мир ' + CC + ', зерно ' + SEED + ': первая новая профессия у людей — ' + (firstNew < 0 ? 'нет за ' + N + ' мес.' : 'месяц ' + (firstNew + 1)) + '; Math.random к концу ' + a.trace.at(-1).rnd + ' / ' + b.trace.at(-1).rnd);
+      check(a.trace && b.trace && upto > 12 && diverge < 0, '8. старое сохранение: поток Math.random, деньги и работы людей — как без 346, пока никто не получил новую профессию (' + upto + ' мес.)', diverge >= 0 ? { i: diverge, a: a.trace[diverge], b: b.trace[diverge] } : { upto });
+      check(!a.errors.length && !b.errors.length, '8. без ошибок страницы', a.errors.concat(b.errors));
+    }
+
     // ---------- 7. Офлайн-откат: прежняя сборка с работой «Стоматолог» в сохранении ----------
     // Прежняя сборка из офлайн-кэша получает от сервис-воркера новейший fixes27590-q.js (кэш установки) — та же подмена.
     // OLD_REF — прежняя сборка (по умолчанию 94e6f3e — 344, последняя до 346); SKIP_OLD=1 — без раздела.

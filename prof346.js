@@ -29,7 +29,7 @@ const prof346On=typeof prof346Profs!=='undefined'&&typeof professions16!=='undef
 const new346=new Set(prof346On?prof346Profs.map(r=>r[0]):[]);
 const spec346=new Set(typeof prof346Specialists!=='undefined'?prof346Specialists:[]);
 const B346={};
-for(const k of ['uniSpecialties290','route295','opensAt310','dipNeed310','need305','pre305','residNote305','jobDetailData20','employerFor271',
+for(const k of ['uniSpecialties290','entry295','needSpecs295','licOk305','residText305','steps321','workCard2732','finishAdultPlan55','familyMonth27','route295','opensAt310','dipNeed310','need305','pre305','residNote305','jobDetailData20','employerFor271',
  'adultJobEligible55','npcEligible27'])B346[k]=typeof window[k]==='function'?window[k]:null;
 
 // ---------- профессии ----------
@@ -166,15 +166,24 @@ if(prof346On&&B346.need305)need305=function(p,cc,...rest){
  }catch(e){console.error(e);}
  return n;
 };
-// Экзамен после ординатуры у новых профессий — путь «+ допуск» 295, а не p.license: строка карточки его называет.
+// Экзамен после ординатуры у новых профессий — путь «+ допуск» 295 (E.lic), а не p.license. Место стажёра становится
+// самостоятельным только с допуском (licOk305 — его зовут due305, convert305 и служба 321 по имени: прогноз видит
+// то же), тексты — как у хирурга (прежним функциям на вызов — копия профессии с license).
 function afterLic346(T,p,cc){
  if(!T||T.lic!=='after'||!p||!new346.has(p.id))return false;
  try{const E=entry295(p.id,cc);return !!(E&&E.lic);}catch(e){return false;}
 }
-if(prof346On&&B346.residNote305)residNote305=function(T,p,cc,...rest){
- const out=B346.residNote305.call(this,T,p,cc,...rest);
- return afterLic346(T,p,cc)&&!/ и экзамен$/.test(out)?out+' и экзамен':out;
+if(prof346On&&B346.licOk305)licOk305=function(j,T,...rest){
+ const ok=B346.licOk305.call(this,j,T,...rest);
+ try{
+  const p=j&&profession16(j.professionId),cc=T&&(T.cc||j.workplace?.country||s.country);
+  if(ok&&afterLic346(T,p,cc))return hasLic305(p.id,cc);
+ }catch(e){console.error(e);}
+ return ok;
 };
+const licP346=(T,p,cc)=>afterLic346(T,p,cc)?{...p,license:true}:p;
+if(prof346On&&B346.residNote305)residNote305=function(T,p,cc,...rest){return B346.residNote305.call(this,T,licP346(T,p,cc),cc,...rest);};
+if(prof346On&&B346.residText305)residText305=function(T,p,cc,...rest){return B346.residText305.call(this,T,licP346(T,p,cc),cc,...rest);};
 if(prof346On&&B346.jobDetailData20)jobDetailData20=function(v,...rest){
  const d=B346.jobDetailData20.call(this,v,...rest);
  try{
@@ -184,14 +193,112 @@ if(prof346On&&B346.jobDetailData20)jobDetailData20=function(v,...rest){
  }catch(e){console.error(e);}
  return d;
 };
+// «Моя работа»: строка ординатуры — как у хирурга: «для самостоятельной работы нужен допуск: …».
+if(prof346On&&B346.workCard2732)workCard2732=function(sec,...rest){
+ const out=B346.workCard2732.call(this,sec,...rest);
+ try{
+  const j=s?.job,T=j?.trainee305,p=T&&profession16(j.professionId),cc=T&&(T.cc||j.workplace?.country||s.country);
+  const line=sec&&afterLic346(T,p,cc)&&!hasLic305(p.id,cc)?sec.querySelector('.resid305'):null;
+  if(line)line.textContent=line.textContent.replace(/потом — «[^»]*»$/,'для самостоятельной работы нужен допуск: '+lowF305(licData295(p.id,cc).how));
+ }catch(e){console.error(e);}
+ return out;
+};
+// Прямой путь без ординатуры (педиатр в России с «Педиатрии»).
+function direct346ok(p,cc){
+ const sp=p&&direct346[p.id]?.[cc];
+ try{return !!sp&&(path16().diplomas||[]).some(d=>d&&typeof new295==='function'&&new295(d)&&sp.includes(d.spec295));}catch(e){return false;}
+}
+// «Как стать» 321: «потом — экзамен» у ординатуры новых профессий; прямой путь — без допуска врача и ординатуры.
+if(prof346On&&B346.steps321)steps321=function(pid,cc,...rest){
+ const out=B346.steps321.call(this,pid,cc,...rest);
+ try{
+  const p=out&&out.p;
+  if(p&&new346.has(p.id)&&Array.isArray(out.list)){
+   if(direct346ok(p,out.cc))out.list=out.list.filter(q=>q.k!=='doclic'&&q.k!=='resid');
+   const r=out.list.find(q=>q.k==='resid'),E=entry295(p.id,out.cc),raw=typeof rd305==='function'?rd305(p.id,out.cc):null;
+   if(r&&E&&E.lic&&raw&&raw.lic==='after'&&!/потом — экзамен/.test(r.note||''))r.note=[r.note,'потом — экзамен'].filter(Boolean).join(' · ');
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
 
-// ---------- родня ----------
-// Узкие врачи — через допуск врача и ординатуру: родня их не выбирает, как врача и хирурга.
+// ---------- «Обязателен диплом: … или …» — только специальности, которым учат в этой стране ----------
+// entry295 помечает путь новой профессии страной (cc346), needSpecs295 по ней отбрасывает специальности, которых в
+// стране нет («Педиатрия» — только в России). Если так не осталось ничего — прежний список.
+if(prof346On&&B346.entry295)entry295=function(pid,cc,...rest){
+ const E=B346.entry295.call(this,pid,cc,...rest);
+ if(E&&typeof E==='object'&&new346.has(pid)&&E.cc346!==cc)E.cc346=cc;
+ return E;
+};
+const offered346=new Map();
+function offeredIn346(cc,sp){
+ const k=cc+'|'+sp;
+ if(!offered346.has(k)){
+  const f=prof290Data.specs[sp]?.f;
+  offered346.set(k,typeof universities16!=='undefined'&&universities16.some(u=>u.country===cc&&!u.retired2791&&uniSpecialties290(u.id,f).includes(sp)));
+ }
+ return offered346.get(k);
+}
+if(prof346On&&B346.needSpecs295)needSpecs295=function(p,E,...rest){
+ const list=B346.needSpecs295.call(this,p,E,...rest);
+ try{
+  if(p&&new346.has(p.id)&&E&&E.cc346&&Array.isArray(list)){const f=list.filter(sp=>offeredIn346(E.cc346,sp));if(f.length)return f;}
+ }catch(e){console.error(e);}
+ return list;
+};
+
+// ---------- родня и люди мира ----------
+// Выбор работы людей (autonomy55: хеш × длина пула, family27: pick) идёт по прежнему пулу — новые профессии в пул не
+// попадают (те же индекс и поток Math.random, что до 346: мир старых жизней не дрейфует). Новую профессию человек
+// получает подменой только что выбранной работы: с долей prof346Cfg.npc.share (h2752 по человеку и месяцу), если для
+// неё у него есть диплом нужной специальности (учёба bio27 / agency55 — специальность программы) или диплом не нужен.
+// Узкие врачи — никогда.
 if(prof346On&&B346.adultJobEligible55)adultJobEligible55=function(p,j,...rest){
- if(j&&spec346.has(j.id))return false;
+ if(j&&new346.has(j.id))return false;
  return B346.adultJobEligible55.call(this,p,j,...rest);
 };
 if(prof346On&&B346.npcEligible27)npcEligible27=function(p,job,...rest){
- if(job&&spec346.has(job.id))return false;
+ if(job&&new346.has(job.id))return false;
  return B346.npcEligible27.call(this,p,job,...rest);
+};
+const ordN346={certificate:0,vocational:1,bachelor:2,master:3,phd:4};
+function npcFits346(P,q){
+ if(spec346.has(q.id))return false;
+ if(!q.required)return true;
+ let edu=[];try{edu=(typeof adultQualifications55==='function'?adultQualifications55(P):P.bio27?.education)||[];}catch(e){}
+ for(const e of edu){
+  if(!e||e.field!==q.field||(ordN346[e.level]??-1)<(ordN346[q.required]??9))continue;
+  let sp=null;try{sp=e.program&&typeof prog16==='function'?specialty290(prog16(e.program)):null;}catch(err){}
+  const S=sp&&spec290(sp);
+  if(S&&(S.g||[]).some(([g])=>g===q.id))return true;
+ }
+ return false;
+}
+function npcJob346(P){return P&&(P.bio27?.job||P.agency55?.job||null);}
+function npcSwap346(P,job){
+ if(!P||!job||!job.profession||new346.has(job.profession)||job.months!==0||typeof h2752!=='function')return;
+ const share=typeof prof346Cfg!=='undefined'?prof346Cfg.npc.share:0;
+ const key='346|npc|'+P.id+'|'+s.clock.ticks;
+ if(!(h2752(key)<share))return;
+ const cands=prof346Profs.map(r=>profession16(r[0])).filter(q=>q&&npcFits346(P,q));
+ if(!cands.length)return;
+ const q=cands[Math.floor(h2752(key+'|pick')*cands.length)%cands.length],old=job.title;
+ job.profession=q.id;job.title=q.title;job.incomeRatio=q.salary;
+ if(P.occupation===old)P.occupation=q.title;
+ const fix=h=>{if(!Array.isArray(h))return;for(let i=h.length-1;i>=0&&i>=h.length-3;i--){const e=h[i];if(e&&e.tick===s.clock.ticks&&typeof e.text==='string'&&e.text.startsWith('Новая работа: '+old)){e.text='Новая работа: '+q.title+e.text.slice(('Новая работа: '+old).length);break;}}};
+ fix(P.bio27?.history);try{if(typeof adultState55==='function')fix(adultState55(P).history);}catch(e){}
+}
+function npcSnap346(){const m=new Map();for(const P of s?.people||[])if(P&&P.alive!==false)m.set(P.id,npcJob346(P));return m;}
+function npcAfter346(m){for(const P of s?.people||[]){if(!P||P.alive===false)continue;const j=npcJob346(P);if(j&&j!==m.get(P.id)&&j.months===0)npcSwap346(P,j);}}
+if(prof346On&&B346.finishAdultPlan55)finishAdultPlan55=function(P,...rest){
+ const j0=npcJob346(P);
+ const out=B346.finishAdultPlan55.call(this,P,...rest);
+ try{const j=npcJob346(P);if(j&&j!==j0&&j.months===0)npcSwap346(P,j);}catch(e){console.error(e);}
+ return out;
+};
+if(prof346On&&B346.familyMonth27)familyMonth27=function(...args){
+ let m=null;try{m=npcSnap346();}catch(e){}
+ const out=B346.familyMonth27.apply(this,args);
+ try{if(m)npcAfter346(m);}catch(e){console.error(e);}
+ return out;
 };
