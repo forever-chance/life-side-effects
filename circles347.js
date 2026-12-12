@@ -551,10 +551,11 @@ if(B347.endPair27579)endPair27579=function(P,...rest){
  return out;
 };
 if(B347.finishTask)finishTask=function(t,...rest){
- const was=t?.state;
+ // Состояние читаем только у своих видов: чтение t.state до базы сдвигает контекст шлюза (verify277b).
+ const watch=!!t&&(t.kind==='conference197'||t.kind==='mentoring194'),was=watch?t.state:null;
  const out=B347.finishTask.call(this,t,...rest);
  try{
-  if(on347()&&t&&was!=='completed'&&t.state==='completed'){
+  if(watch&&on347()&&was!=='completed'&&t.state==='completed'){
    if(t.kind==='conference197')confMeet347(t);
    else if(t.kind==='mentoring194'&&t.role194==='learn')mentorMeet347(t);
   }
