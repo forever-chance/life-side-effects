@@ -109,10 +109,10 @@ const R8 = () => {
       check(BASE || d === after + 1 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. migr332-data.js и migr332.js — после habits2811/country331, перед fixes27590*.js и forks306.js', order.slice(Math.max(0, after - 1), f90 + 2));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['migr332.js', 'migr332-data.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
-      check(BASE || /life-offline-317\.(8[1-9]|9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.81 или новее)');
+      check(BASE || /life-offline-317\.(8[1-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.81 или новее)');
       const dd = D('director277-data.js');
       check(BASE || dd.includes("['sketch',{fn:'migr332',re:/^(Первые месяцы|Свои места) · /}]") && /shock332:\d+,home332:\d+/.test(dd), '0. director277-data.js: класс записей (источник migr332) и промежутки мыслей');
-      check(BASE || /director277-data\.js\?v=317\.(8[1-9]|9\d)/.test(INDEX0), '0. director277-data.js ?v=317.81 или новее');
+      check(BASE || /director277-data\.js\?v=317\.(8[1-9]|9\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.81 или новее');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'migr332-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'migr332-data\.js'/.test(ta), '0. migr332-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : (D('migr332.js') + D('migr332-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

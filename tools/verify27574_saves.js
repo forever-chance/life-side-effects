@@ -124,7 +124,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
     check(assets.includes('fixes27574.js') && assets.includes('fixes27574-data.js') && JSON.stringify(assets) === raw && [...assets].sort().join('\n') === assets.join('\n'), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const w = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');
-    check(/const offlineCache = 'life-offline-317\.(1[6-9]|[2-9]\d)';/.test(w) /* 275.75: и новее */, '0. кэш life-offline-317.16 и новее');
+    check(/const offlineCache = 'life-offline-317\.(1[6-9]|[2-9]\d|1\d\d)';/.test(w) /* 275.75: и новее */, '0. кэш life-offline-317.16 и новее');
     const boot = fs.readFileSync(path.join(ROOT, 'storage304-boot.js'), 'utf8');
     check(/prefixes:\[[^\]]*'life-point27574-'/.test(boot) && /bulky304/.test(boot), '0. префикс ранних копий — в STORE304, в аварийную копию не идут');
     const src = ['fixes27574.js', 'fixes27574-data.js'].map(x => fs.existsSync(path.join(ROOT, x)) ? fs.readFileSync(path.join(ROOT, x), 'utf8') : '').join('\n');

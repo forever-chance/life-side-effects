@@ -106,7 +106,7 @@ async function page(browser, { country = 'es', seed = 27573, age = '18', gender 
       check(BASE || d > order.indexOf('troupe317.js') && d > order.indexOf('injury315.js') && d > order.indexOf('biz312.js') && j === d + 1 && (k === j + 1 || require('./order_check').tail(order, j, k) /* 275.75: общая проверка порядка */ /* 273.8 */),'0. fixes27573-data.js и fixes27573.js — после troupe317.js, сразу перед forks306.js', order.slice(Math.max(0, d - 2), k + 2));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27573.js') && off.includes('fixes27573-data.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
-      check(BASE || /life-offline-(317\.([7-9]|\d\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.7 или новее)');
+      check(BASE || /life-offline-(317\.([7-9]|\d\d|1\d\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.7 или новее)');
       check(BASE || /'fixes27573-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes27573-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27573.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || /__nan27573/.test(fs.readFileSync(path.join(ROOT, 'tools/harness.js'), 'utf8')), '0. tools/harness.js читает счётчик починок __nan27573');

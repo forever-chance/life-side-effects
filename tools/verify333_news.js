@@ -91,10 +91,10 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
       check(BASE || /news333:\s*333/.test(D('tools/order_check.js')), '0. order_check: LATE.news333');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['news333.js', 'news333-data.js', 'news333-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
-      check(BASE || /life-offline-317\.(8[6-9]|9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.86 или новее)');
+      check(BASE || /life-offline-317\.(8[6-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.86 или новее)');
       const dd = D('director277-data.js');
       check(BASE || /\['must',\{g:'Новости'\}\]/.test(dd) && /pendingClass277\.draft333='answer'/.test(dd) && /pendingClass277\.cn333='answer'/.test(dd) && /noticeClass277\.draft333='ordinary'/.test(dd), '0. director277-data.js: классы записей, окон и пунктов');
-      check(BASE || /director277-data\.js\?v=317\.(8[5-9]|9\d)/.test(INDEX0), '0. director277-data.js ?v=317.85 или новее');
+      check(BASE || /director277-data\.js\?v=317\.(8[5-9]|9\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.85 или новее');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'news333-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'news333-data\.js'/.test(ta), '0. news333-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : (D('news333.js') + D('news333-data.js') + D('news333-win.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

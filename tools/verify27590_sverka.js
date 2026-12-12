@@ -93,7 +93,7 @@ async function page(browser, { country = 'es', seed = 27590, gender = 'f' } = {}
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(['fixes27590-data.js', 'fixes27590.js', 'fixes27590-q.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
       const sw = D('offline-worker.js');
-      check(/life-offline-317\.(6[5-9]|[7-9]\d)/.test(sw), '0. имя кэша поднято (life-offline-317.65 или новее)');
+      check(/life-offline-317\.(6[5-9]|[7-9]\d|1\d\d)/.test(sw), '0. имя кэша поднято (life-offline-317.65 или новее)');
       const ta = D('tools/text_audit.py');
       check(/LIVE_DATA = \{[^}]*'fixes27590-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27590-data\.js'/.test(ta), '0. fixes27590-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = ['fixes27590.js', 'fixes27590-q.js'].map(D).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

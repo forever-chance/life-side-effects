@@ -75,7 +75,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
   check(ORD.major('remote336.js') === 336, '1. order_check: LATE.remote336 = 336');
   const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
   check(['remote336.js', 'remote336-data.js', 'remote336-win.js'].every(f => assets.includes(f)), '1. офлайн: три файла в offline-assets.json');
-  check(/life-offline-317\.(89|9[0-9])/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '1. кэш life-offline-317.89');
+  check(/life-offline-317\.(89|9[0-9]|1\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '1. кэш life-offline-317.89');
   check(/remote336/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '1. text_audit: remote336-data.js в LIVE_DATA');
 
   const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });

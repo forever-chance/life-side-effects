@@ -74,7 +74,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       check(d > m && j === d + 1 && q > j && k > q && ORD.tail(order, m, q) /* 333: между migr332 и fixes27590 — и news333*.js (order_check) */, '0. fixes27593-data.js, fixes27593.js — после migr332.js, перед fixes27590*.js, fixes27591.js и forks306.js', order.slice(m, k + 1));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(['fixes27593-data.js', 'fixes27593.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
-      check(/life-offline-317\.(8[4-9]|9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.84 или новее)');
+      check(/life-offline-317\.(8[4-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.84 или новее)');
       check(/LIVE_DATA = \{[^}]*'fixes27593-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27593-data.js — в LIVE_DATA text_audit');
       const src = D('fixes27593.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
@@ -87,7 +87,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       check(!/[а-яё]'\s*[,\]]/.test(think.replace(/\{N\}/g, 'X')), '8. мысли 332 — с точкой в конце', think.slice(0, 400));
       check(/risk:'Беды с жильём'/.test(c3), '8. «Как здесь принято»: «Беды с жильём», а не «Природа»');
       check(!/Сила привычки −1 · раз в 3 мес\./.test(D('habits2811-data.js')), '8. «Ставки»: подсказка без пересказа механики');
-      check(/director277-data\.js\?v=317\.(8[4-9]|9\d)/.test(INDEX0), '0. director277-data.js ?v=317.84 или новее');
+      check(/director277-data\.js\?v=317\.(8[4-9]|9\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.84 или новее');
       check(/recordRules277\.unshift\(\['answer',\{g:'Работа',t:\['Договор расторгнут'\]\}\]\)/.test(D('director277-data.js')) && /noticeClass277\.burn27593='ordinary'/.test(D('director277-data.js')), '0. director277-data: «Договор расторгнут» — ответ, пункт выгорания — обычный');
     }
     // ---------- 9. Тесты прежних сборок, которые падали на main ----------

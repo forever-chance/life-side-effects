@@ -105,8 +105,8 @@ async function page(browser, { country = 'es', seed = 2781, age = '18', gender =
       check(BASE || ORD.tail(order, order.indexOf('where278.js'), k), '0. order_check: 278.1 вышла после 278 (LATE), тест 278 не падает');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['where2781.js', 'where2781-data.js', 'where2781-win.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(6[1-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.61 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(6[1-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.61 или новее');
+      check(BASE || /life-offline-317\.(6[1-9]|[7-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.61 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(6[1-9]|[7-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.61 или новее');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'where2781-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'where2781-data\.js'/.test(ta), '0. where2781-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['where2781.js', 'where2781-win.js'].map(D).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
