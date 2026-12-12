@@ -128,7 +128,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
   try {
     const { pg, ctx, errors } = await page(browser, { country: 'de', gender: 'f' });
     const have = await ev(pg, () => typeof month338 === 'function' && typeof openWin338 === 'function');
-    check(have === !BASE, '1. модуль загружен' + (BASE ? ' (BASE: нет)' : ''));
+    check(have === true, '1. модуль загружен' + (BASE ? ' (BASE: нет — проверки сборки падают)' : ''));
     await ev(pg, () => {
       window.__e338 = o => { const x = __elder(o); delete s.elder338; if (typeof st338 === 'function') { st338(); s.elder338.init = s.clock.ticks - 1; } return x; };
       // Родители вместе: союз в family27 (spouse58).
@@ -143,13 +143,13 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
         for (const k of cc) { P.country = k; rows[k] = [Math.round(careHome338(P, 8) / (countries[k].wage / 12) * 100), Math.round(carePlace338(P) / (countries[k].wage / 12) * 100), Math.round(countries[k].cost * .004 * 8 / (countries[k].wage / 12) * 100)]; }
         return { n: cc.length, bad, rows };
       });
-      if (!BASE) {
+      {
         check(r.n === 25 && !r.bad?.length, '1. elder338Country — все 25 стран, hr/st/pl/c/src', r.bad || r);
         note('1. помощница 8 ч/нед. · место · прежняя цена (в % средней месячной зарплаты): ' + JSON.stringify(r.rows));
         ck(() => r.rows.us[0] > r.rows.nl[0] * 4 && r.rows.us[1] > r.rows.jp[1] * 5, '1. в США помощница и место заметно дороже, чем в Нидерландах и Японии', r.rows);
       }
     }
-    if (!BASE) {
+    {
       // ---------- 2. Второй родитель ухаживает сам ----------
       const r2 = await ev(pg, () => {
         Math.random = __calm(seeded269(2));
