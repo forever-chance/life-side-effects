@@ -725,7 +725,7 @@ function creditMenu344() {
  if (!s) return;
  const C = T344.card, cr = credit344(s.country), T = t344(), rows = [];
  rows.push({ label: C.history, value: T344.levels[cr.level], note: T344.levelNote[cr.level] });
- rows.push({ label: C.seen, value: cr.n ? String(cr.n) : C.none, note: cr.last != null ? fill344(C.last, { D: when344(cr.last) }) : '' });
+ rows.push({ label: C.seen, value: cr.n ? String(cr.n) : C.none, note: cr.last != null ? fill344(C.last, { D: typeof month273 === 'function' ? month273(cr.last, {}) : when344(cr.last) }) : '' }); // 275.96: «последняя — июль 2042», не родительный
  if (cr.heal) rows.push({ label: C.heal, value: fill344(C.healWhen, { D: when344(cr.heal) }) });
  const what = [cr.level === 'bad' ? C.whatBad : cr.level === 'some' ? fill344(C.whatSome, { X: pp344(bankAdd344(s.country)), Y: pp344(mortAdd344(s.country)) }) : C.whatGood];
  if (rentExtra344(s.country)) what.push(C.rentBad);
