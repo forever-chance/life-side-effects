@@ -353,10 +353,16 @@ function enfAt341(c,t){
 if(B341.alimCase27581)alimCase27581=function(id,c,...a){
  const z=B341.alimCase27581.call(this,id,c,...a);
  try{
-  if(!z||!on341()||!c||c.st!=='done'||!z.E||!(z.n>0))return z;
+  if(!z||!on341()||!c||!z.E||!(z.n>0))return z;
+  // Открытое дело после срока: прогноз считает так, как решит месяц (pseudo27581), — решённое после снимка.
+  let w=c.w,v=c.v341;
+  if(c.st==='open'){
+   const d=typeof pseudo27581==='function'?pseudo27581(c,z.E):null;if(!d)return z;
+   w=d.w;v=st341r()?.t0!=null;
+  }else if(c.st!=='done')return z;
   const L=lawA341(),u=unit341();
-  if(c.w!=='player'){
-   if(c.v341&&L.min>0){const m=L.min*z.n*u;if(m>z.out){z.out=m;z.min341=m;}}
+  if(w!=='player'){
+   if(v&&L.min>0){const m=L.min*z.n*u;if(m>z.out){z.out=m;z.min341=m;}}
   }else{
    const t0=st341r()?.t0;
    if(L.adv>0&&t0!=null&&t341()>t0){const adv=Math.max(0,L.adv*z.n*u-fin341(z.in));if(adv>=.5)z.adv341=adv;}
@@ -367,7 +373,7 @@ if(B341.alimCase27581)alimCase27581=function(id,c,...a){
 };
 function each341(fn){
  const C=cases341();if(!C||!on341()||s.age<18)return;
- for(const id of Object.keys(C)){const c=C[id];if(c?.st!=='done')continue;let z=null;try{z=alimCase27581(id,c);}catch(e){z=null;}if(z)fn(id,c,z);}
+ for(const id of Object.keys(C)){const c=C[id];if(c?.st!=='done'&&c?.st!=='open')continue;let z=null;try{z=alimCase27581(id,c);}catch(e){z=null;}if(z)fn(id,c,z);}
 }
 function lines341(L){
  try{
