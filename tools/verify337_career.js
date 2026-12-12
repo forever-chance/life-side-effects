@@ -115,7 +115,7 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(BASE || ['career337.js', 'career337-data.js', 'career337-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
       check(BASE || /life-offline-317\.(9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.90 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || ['cv337', 'iv337', 'back337', 'lost337'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /thought277\.own\.gap337=/.test(dd) && /director277-data\.js\?v=(33[7-9]|3[4-9]\d)/.test(INDEX0), '0. director277-data.js: окна 337 — ответ, мысль gap337; ?v= поднят');
+      check(BASE || ['cv337', 'iv337', 'back337', 'lost337'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /thought277\.own\.gap337=/.test(dd) && /director277-data\.js\?v=317\.(9\d)/.test(INDEX0), '0. director277-data.js: окна 337 — ответ, мысль gap337; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'career337-data\.js'/.test(ta), '0. career337-data.js — в LIVE_DATA text_audit');
       check(BASE || /career337:\s*337/.test(D('tools/order_check.js')), '0. order_check: LATE.career337');
@@ -388,6 +388,29 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(!BASE && r && r.diff && r.diff.length === 0 && r.rnd === 0, '8. отрисовка, карточка и окна не пишут и не тратят Math.random', r);
       check(!BASE && r && r.rnd2 === 0, '8. месяц 337 случайных чисел игры не тратит', r);
       check(!BASE && r && r.bad && r.bad.length === 0, '8. NaN нет', r && r.bad);
+      await ctx.close();
+    }
+
+    // ---------- 9. Долгая жизнь: 20 лет с потерями работы, поиском и сценами ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3379 });
+      const r = await ev(pg, () => {
+        const out = { scenes: {}, offers: 0 };
+        __month(); __adult(30); path16().search = false;
+        const loseJob = reason => { const x = path16(); if (!s.job) return; x.experience.employment.push({ title: s.job.title, profession: s.job.professionId, end: s.clock.ticks, months: 24, ...(reason ? { reason } : { type: 'redundancy' }) }); s.job = null; x.search = true; x.searchView78 = { ...x.view }; };
+        for (let i = 0; i < 240 && !s.dead; i++) {
+          if (i === 24 || i === 130) loseJob(i === 24 ? 'quit' : null);
+          s.clock.running = false; __room(); advanceMonth();
+          for (let k = 0; k < 4 && s.pending.length; k++) { const q = s.pending[0]; if (/337$/.test(q.type || '')) out.scenes[q.type] = (out.scenes[q.type] || 0) + 1; try { resolvePending(); } catch (e) { out.err = String(e); } const b = document.querySelector('#modal .options button:not([disabled])'); if (b) b.click(); else if ($('#modal').open) closeModal(); }
+          if ($('#modal').open) closeModal();
+          if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
+          for (const a of path16().jobApplications || []) { if (a.status === 'interview') { try { interview16(a.id); } catch (e) {} } if (a.status === 'offered' && !s.job) { try { acceptJob16(a.id); startJob16(a.id); out.offers++; } catch (e) {} } }
+        }
+        out.err337 = window.__err337 || null; out.bad = __bad(); out.z = !!s.career337; out.last = !!(s.career337 && s.career337.last); out.dead = s.dead;
+        return out;
+      });
+      check(!BASE && r && !r.err && !r.err337 && r.bad && r.bad.length === 0 && r.z && errors.length === 0, '9. 20 лет с потерями работы: без ошибок и NaN', { r, errors: errors.slice(0, 3) });
+      console.log('     сцены: ' + JSON.stringify(r && r.scenes) + ' · выходов на работу: ' + (r && r.offers) + ' · след: ' + (r && r.last));
       await ctx.close();
     }
   } catch (e) { console.error(e); fail++; }

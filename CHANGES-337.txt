@@ -2,7 +2,7 @@
 
 Файлы: career337-data.js, career337.js (после fertility335.js — и файлов 336, когда они в main, — перед fixes27590*.js,
 fixes27591.js и forks306.js), career337-win.js (после fate334-win.js, до gate277b.js — открывает окна очереди cv337,
-iv337, back337, lost337). Точечно: director277-data.js (?v=337) — классы записей и окон, мысль gap337, фразы итогов года;
+iv337, back337, lost337). Точечно: director277-data.js (?v=317.90) — классы записей и окон, мысль gap337, фразы итогов года;
 tools/text_audit.py — career337-data.js в LIVE_DATA; tools/order_check.js — LATE.career337 = 337. Кэш офлайн —
 life-offline-317.90. Тест — tools/verify337_career.js (с индексом и INF=off; BASE=1 — без файлов, падает; det27567 с
 зерном; ONLY=0,…,8 — разделы).
