@@ -1,0 +1,142 @@
+'use strict';
+// Сборка 346 «Профессии, шаг 4 — медицина и уход» (первая пачка шага 4; план docs/plans/prof4/plan-346.md, данные —
+// prof346-data.js). 19 профессий словаря 290 с пометкой «позже»: узкие врачи (педиатр, акушер-гинеколог, анестезиолог,
+// психиатр, рентгенолог), стоматолог, фармацевт, ветеринарный врач, специалист общественного здравоохранения; санитар,
+// акушерка, фельдшер скорой помощи, физиотерапевт, массажист, психолог, клинический психолог, зубной техник, ассистент
+// ветеринара, рентгенолаборант.
+//
+// • Профессии встают в конец professions16 здесь — после всех файлов, которые при загрузке строят программы по
+//   professions16 (careers68, unis2791): programs16 не меняется, новых id программ нет. Специальность хранится полем,
+//   как в 295. У всех license:false — допуск даёт путь входа «+ допуск» 295 (E.lic), как у сварщика и воспитателя.
+// • Пути, экзамены, ординатура, служба, навыки, практика, тело — данными в словарях 290/295, prof305-data.js,
+//   prof321-data.js, skills318-data.js, practice343-data.js, injury315-data.js. Здесь — то, что без кода не встанет:
+//   – старый диплом (без v295) для новой профессии — базовая программа направления (план 279, раздел 4): медицина —
+//     «Лечебное дело» (врач и узкие врачи после ординатуры), уход — «Сестринское дело» (санитар); к стоматологу,
+//     фармацевту, ветеринару и прочим он не ведёт (обёртки route295 и opensAt310). Права старых дипломов на прежние
+//     профессии не тронуты: обёртки касаются только новых;
+//   – диплом другой страны у профессий «+ допуск» — экзамен на допуск в стране (как у врача), без признания 310;
+//   – педиатр в России с факультета «Педиатрия» — сразу после аккредитации, без ординатуры (обёртка need305);
+//   – узкие врачи — не для родни (как врач и хирург с допуском 275.6);
+//   – лестница 275.24, работодатели 271 (своё место и соседняя сфера: ветклиника — в медицине, аптека — в уходе);
+//   – «потом — … и экзамен» у ординатора без p.license.
+// Случайные числа игры не тратятся, отрисовка не пишет, в сохранение ничего нового не пишется.
+
+const prof346On=typeof prof346Profs!=='undefined'&&typeof professions16!=='undefined'&&typeof profession16==='function';
+const new346=new Set(prof346On?prof346Profs.map(r=>r[0]):[]);
+const spec346=new Set(typeof prof346Specialists!=='undefined'?prof346Specialists:[]);
+const B346={};
+for(const k of ['route295','opensAt310','dipNeed310','need305','residNote305','jobDetailData20','employerFor271',
+ 'adultJobEligible55','npcEligible27'])B346[k]=typeof window[k]==='function'?window[k]:null;
+
+// ---------- профессии ----------
+if(prof346On)for(const [id,title,field,required,salary,competition,remote,minSkill,language] of prof346Profs)
+ if(!profession16(id))professions16.push({id,title,field,required,salary,competition,remote,license:false,minSkill,language,
+  growth:competition>.6?1.8:1.4,experience45:0});
+
+// ---------- лестница и работодатели ----------
+if(prof346On){
+ if(typeof ladder27524==='object')for(const [id,l] of Object.entries(prof346Ladder))if(!ladder27524[id])ladder27524[id]=l;
+ if(typeof maxRank27524==='object')for(const [id,n] of Object.entries(prof346MaxRank))if(maxRank27524[id]==null)maxRank27524[id]=n;
+ if(typeof orgProfFit271==='object')for(const [id,f] of Object.entries(prof346Org)){
+  if(!orgProfFit271[id])orgProfFit271[id]=f;
+  if(typeof orgPrefsCache271!=='undefined')orgPrefsCache271.delete(id);
+ }
+}
+// Своё место ищется и в соседней сфере, если в своей его нет: ассистент ветеринара (уход) — в ветклинике (медицина),
+// фармацевт (медицина) — в аптеке (уход).
+if(prof346On&&B346.employerFor271)employerFor271=function(country,city,professionId,seed=professionId){
+ try{
+  const alt=prof346OrgAlt[professionId];
+  if(alt&&typeof orgRoster271==='function'){
+   const r=orgRoster271(country,city),p=profession16(professionId),q=p&&orgPrefs271(p);
+   if(r&&q&&q.own&&!(r.byField[p.field]||[]).some(t=>q.own.test(t.type)))
+    for(const f of alt){
+     const list=(r.byField[f]||[]).filter(t=>q.own.test(t.type));
+     if(list.length)return pickEmployer271(list,q,String(seed??''))?.name||null;
+    }
+  }
+ }catch(e){console.error(e);}
+ return B346.employerFor271.call(this,country,city,professionId,seed);
+};
+
+// ---------- старый диплом — базовая программа направления ----------
+const baseSpec346={};
+if(prof346On&&typeof prof290Data!=='undefined')for(const [id,sp] of Object.entries(prof290Data.specs||{}))if(sp.base&&!baseSpec346[sp.f])baseSpec346[sp.f]=id;
+function baseOpens346(p){
+ const sp=typeof spec290==='function'?spec290(baseSpec346[p.field]):null;
+ if(!sp)return false;
+ if((sp.g||[]).some(([g])=>g===p.id))return true;
+ return (sp.a||[]).includes(p.id)&&typeof courseDone295==='function'&&courseDone295(p.id);
+}
+function oldDip346(d,p){return !!d&&typeof new295==='function'&&!new295(d)&&d.field===p.field;}
+if(prof346On&&B346.route295)route295=function(p,cc,...rest){
+ if(!p||!new346.has(p.id)||!s||!s.path16)return B346.route295.call(this,p,cc,...rest);
+ const x=path16(),ds=x.diplomas||[];
+ if(!ds.some(d=>oldDip346(d,p)))return B346.route295.call(this,p,cc,...rest);
+ let R;
+ try{x.diplomas=ds.filter(d=>!oldDip346(d,p));R=B346.route295.call(this,p,cc,...rest);}
+ finally{x.diplomas=ds;}
+ try{
+  if(R&&R.path==='new'&&!R.ok&&R.E&&R.E.dip&&!R.E.any&&baseOpens346(p)){
+   const lv=ord295[R.E.dip]??9,d=ds.find(d=>oldDip346(d,p)&&(ord295[d.level]??-1)>=lv);
+   if(d)R={...R,ok:true,via:'diploma',diploma:d,base346:1};
+  }
+ }catch(e){console.error(e);}
+ return R;
+};
+// Признание 310: старый диплом новой профессии открывает так же — только как база направления.
+if(prof346On&&B346.opensAt310)opensAt310=function(d,p,cc,L,...rest){
+ try{
+  if(p&&new346.has(p.id)&&oldDip346(d,p)){
+   const E=typeof entry295==='function'?entry295(p.id,cc):null;
+   if(E){if(E.dip===null||!baseOpens346(p))return false;return L>=(ord295[E.dip]??9);}
+  }
+ }catch(e){console.error(e);}
+ return B346.opensAt310.call(this,d,p,cc,L,...rest);
+};
+// Диплом другой страны у профессий «+ допуск» — экзамен на допуск в стране (как у врача), без признания 310.
+if(prof346On&&B346.dipNeed310)dipNeed310=function(p,cc,...rest){
+ try{if(p&&new346.has(p.id)){const E=typeof entry295==='function'?entry295(p.id,cc):null;if(E&&E.lic)return null;}}catch(e){console.error(e);}
+ return B346.dipNeed310.call(this,p,cc,...rest);
+};
+
+// ---------- ординатура ----------
+// Педиатр в России: с факультета «Педиатрия» — сразу после аккредитации; с «Лечебного дела» — 2 года ординатуры.
+const direct346={pediatrician:{ru:['pediatrics']}};
+if(prof346On&&B346.need305)need305=function(p,cc,...rest){
+ const n=B346.need305.call(this,p,cc,...rest);
+ try{
+  const sp=n&&p&&direct346[p.id]?.[cc];
+  if(sp&&(path16().diplomas||[]).some(d=>d&&typeof new295==='function'&&new295(d)&&sp.includes(d.spec295)))return null;
+ }catch(e){console.error(e);}
+ return n;
+};
+// Экзамен после ординатуры у новых профессий — путь «+ допуск» 295, а не p.license: строка карточки его называет.
+function afterLic346(T,p,cc){
+ if(!T||T.lic!=='after'||!p||!new346.has(p.id))return false;
+ try{const E=entry295(p.id,cc);return !!(E&&E.lic);}catch(e){return false;}
+}
+if(prof346On&&B346.residNote305)residNote305=function(T,p,cc,...rest){
+ const out=B346.residNote305.call(this,T,p,cc,...rest);
+ return afterLic346(T,p,cc)&&!/ и экзамен$/.test(out)?out+' и экзамен':out;
+};
+if(prof346On&&B346.jobDetailData20)jobDetailData20=function(v,...rest){
+ const d=B346.jobDetailData20.call(this,v,...rest);
+ try{
+  const T=v&&v.trainee305,p=T&&profession16(v.profession);
+  if(afterLic346(T,p,v.country)&&d&&Array.isArray(d.sections))
+   for(const g of d.sections)for(const r of g.rows||[])if(r&&r.label==='Потом'&&r.value===p.title)r.value=p.title+' — после экзамена';
+ }catch(e){console.error(e);}
+ return d;
+};
+
+// ---------- родня ----------
+// Узкие врачи — через допуск врача и ординатуру: родня их не выбирает, как врача и хирурга.
+if(prof346On&&B346.adultJobEligible55)adultJobEligible55=function(p,j,...rest){
+ if(j&&spec346.has(j.id))return false;
+ return B346.adultJobEligible55.call(this,p,j,...rest);
+};
+if(prof346On&&B346.npcEligible27)npcEligible27=function(p,job,...rest){
+ if(job&&spec346.has(job.id))return false;
+ return B346.npcEligible27.call(this,p,job,...rest);
+};

@@ -27,7 +27,11 @@ const skills318Prof={
  setdesigner:'stagecraft',stageactor:'acting',dancer:'choreo',musician:'music',screenwriter:'film',cameraoperator:'film',
  filmdirector:'film',
  cook16:'cooking',barista:'restaurant',hotel:'hotel',retail:'trade',shiftManager:'trade',warehouse:'logistics',hair:'hairdressing',
- dogwalker38:'grooming',groomer38:'grooming',baker:'pastry',cleaner:'hotel',courier:'logistics'
+ dogwalker38:'grooming',groomer38:'grooming',baker:'pastry',cleaner:'hotel',courier:'logistics',
+ // 346: медицина и уход
+ pediatrician:'pediatrics',obgyn:'genmed',anesthesiologist:'genmed',psychiatrist:'genmed',radiologist:'genmed',dentist:'dentistry',
+ pharmacist:'pharmacy',vet:'vet',publichealth:'publichealth',orderly:'nursing',midwife:'midwifery',paramedic:'paramedic',physio:'physio',
+ masseur:'physio',psychologist:'psychology',clinpsych:'psychology',dentaltech:'dentaltech',vetassistant:'vettech',radiographer:'imaging'
 };
 
 // Числа.

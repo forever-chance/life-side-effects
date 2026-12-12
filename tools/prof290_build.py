@@ -7,7 +7,7 @@
 # (профессии плана, путь входа), country-paths.json (путь и сроки по странам с уверенностью В/С/Н), match.json (как
 # названия программ заведений 279.1 сводятся к специальностям), docs/plans/prof279/country.md (страновые профессии,
 # пометки A — основные 70, B — запас 31). Нынешние профессии игры сборщик читает из catalog16.js, careers45.js,
-# events54.js, pets38.js — профессии плана, которых там нет, помечаются «появится позже».
+# events54.js, pets38.js и prof346-data.js (346: пачки шага 4) — профессии плана, которых там нет, помечаются «появится позже».
 # Заведения и строки их программ — unis2791-data.js. Итог по заведению: направление → специальности (до 8: база
 # направления, совпавшие по названиям программ; там, где название попало в направление, — подготовка к рабочим
 # профессиям и минимум профильного вида). Это данные для шага 2: игра 290 программ по ним не строит (prof290.js
@@ -64,6 +64,10 @@ def game_professions():
         out.setdefault(g.group(1), (g.group(2), 'service', None))
     g = re.search(r"professions16\.push\(\{id:'(nanny54)',title:'([^']+)',field:'([a-z]+)'", rd('events54.js'))
     out.setdefault(g.group(1), (g.group(2), g.group(3), None))
+    # 346: пачки шага 4 — таблица prof346Profs (prof346.js добавляет её в конец professions16)
+    m = re.search(r'const prof346Profs=(\[[\s\S]*?\n\]);', rd('prof346-data.js'))
+    for g in row.finditer(m.group(1)):
+        out.setdefault(g.group(1), (g.group(2), g.group(3), None if g.group(4) == 'null' else g.group(4).strip("'")))
     return out
 
 

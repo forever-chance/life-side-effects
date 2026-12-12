@@ -81,3 +81,19 @@
   businessMonth254 = function () { sweep(); return bm.apply(this, arguments); };
  }
 })();
+
+// 346: профессии пачек шага 4, которых прежняя сборка не знает (работа «Стоматолог» из новой сборки в офлайн-копии
+// прежней): здесь они встают в её professions16 обычной работой своего направления, а не ломают месяц
+// (profession16(id).field). В новой сборке их уже добавил prof346.js — тогда ничего не делается.
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof professions16.push !== 'function') return;
+  var rows = [['pediatrician','Педиатр','medicine','bachelor',2,0.8,35,5],['obgyn','Акушер-гинеколог','medicine','bachelor',2.2,0.8,35,5],['anesthesiologist','Анестезиолог-реаниматолог','medicine','bachelor',2.4,0.8,35,5],['psychiatrist','Психиатр','medicine','bachelor',2,0.75,35,5],['radiologist','Рентгенолог','medicine','bachelor',2.3,0.8,35,5],['dentist','Стоматолог','medicine','bachelor',2,0.75,35,5],['pharmacist','Фармацевт','medicine','bachelor',1.5,0.55,35,4],['vet','Ветеринарный врач','medicine','bachelor',1.3,0.7,35,4],['publichealth','Специалист общественного здравоохранения','medicine','bachelor',1.25,0.6,35,4],['orderly','Санитар','care',null,0.75,0.2,15,3],['midwife','Акушерка','care','vocational',1.15,0.45,35,4],['paramedic','Фельдшер скорой помощи','care','vocational',1.1,0.45,35,4],['physio','Физиотерапевт','care','bachelor',1.1,0.5,35,4],['masseur','Массажист','care','vocational',0.85,0.4,30,3],['psychologist','Психолог','care','bachelor',1.05,0.65,35,5],['clinpsych','Клинический психолог','care','master',1.35,0.7,40,5],['dentaltech','Зубной техник','care','vocational',0.95,0.4,30,3],['vetassistant','Ассистент ветеринара','care',null,0.75,0.45,15,3],['radiographer','Рентгенолаборант','care','vocational',1.1,0.4,35,4]];
+  for (var i = 0; i < rows.length; i++) {
+   var r = rows[i], have = false;
+   for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === r[0]) { have = true; break; }
+   if (!have) professions16.push({ id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 });
+  }
+ } catch (e) {}
+})();
