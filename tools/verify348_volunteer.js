@@ -13,6 +13,7 @@
 //  7. Школьные часы (us): набрали — +2 к оценке при поступлении.
 //  8. Донорство, регистр, «Вы подошли»; пункт «Ищут волонтёров»; бедствие.
 //  9. Отрисовка и окна не пишут, месяц не тратит Math.random, NaN нет; первый месяц старого сохранения — только снимок.
+// 10. По проверке xhigh: «Устали» без качелей, здоровье 281 и роды, отбор без окна недели, тексты, бедствие, неделя, больница.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -316,6 +317,88 @@ async function page(browser, { country = 'de', seed = 348, gender = 'f', on = tr
       await ctx.close();
     }
 
+
+    // ---------- 10. По проверке xhigh ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'us', seed: 3486, gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = {};
+        // первый месяц: дело, начатое до первого хода, засчитывается
+        __adult(30); s.vol348 = null; start348('food', 4); __month(); out.first = s.vol348.cur.mo;
+        stop348('stop');
+        // P2-1: телефон доверия 6 ч при низкой усталости — «устали» не качается, записи не чаще раза в год
+        start348('hotline', 6); const seq = [];
+        for (let i = 0; i < 40; i++) { s.clock.fatigue = 20; __month(); seq.push(s.vol348.cur.tired != null ? 'T' : '-'); }
+        out.cycle = seq.join(''); out.tiredRecs = (s.log || []).filter(e => /^(Устали|Отпустило) · /.test(e.title)).length;
+        // снизили часы — отпускает
+        s.vol348.cur.h = 4; for (let i = 0; i < 8 && s.vol348.cur.tired != null; i++) { s.clock.fatigue = 20; __month(); } out.rest = s.vol348.cur.tired == null ? true : [s.vol348.cur.cool, s.clock.fatigue, s.vol348.cur.mo, s.illness && s.illness.name, heroAt278().at];
+        stop348('stop');
+        // P2-2: план 281 в паллиативе — донорство нельзя, месяц не засчитан
+        s.ill281 = { v: 1, plan: { st: 'pal', id: 'x', n: 1 }, hist: [], chronic: [], n: 1 };
+        out.palDon = donWhy348(); out.palCount = counted348(); out.palWhy = why348('food');
+        s.ill281.plan.st = 'dx'; out.dxDon = donWhy348();
+        s.ill281 = { v: 1, plan: null, hist: [], chronic: [{ id: 'y' }], n: 1 }; out.chrDon = donWhy348();
+        s.ill281 = null;
+        // после родов
+        st348().preg = s.clock.ticks - 2; out.postDon = donWhy348(); st348().preg = null;
+        // стража — своя причина
+        const kc = courtCustody94; courtCustody94 = () => true; out.jailDon = donWhy348(); courtCustody94 = kc;
+        // костный мозг: болезнь — «Согласиться» серая
+        join348(); s.vol348.bm = { t: s.clock.ticks, until: s.clock.ticks + 1, st: 'open' }; s.illness = { name: 'Грипп', left: 1 };
+        const mw = __cap(() => marrowMenu348(), /Вы подошли/); out.bmDis = mw && mw.o[0].disabled; marrowAnswer348(true); out.bmSt = s.vol348.bm.st; s.illness = null;
+        // P2-3: отказ предрешён — окно недели не открывается
+        s.workHours = 80; s.job = s.job || generateJob(); let n = 0;
+        while (n < 30) { s.vol348.rej = {}; s.vol348.rej['hotline#'] = n; if (!(accRoll348('hotline') < accChance348('hotline'))) break; n++; }
+        draftFor348('hotline').h = 10; const L0 = (s.log || []).length; startGo348('hotline');
+        out.gate = { recNo: !!__log(/^Не взяли · Телефон доверия$/), grew: (s.log || []).length > L0, cur: !!s.vol348.cur };
+        s.workHours = 40;
+        // тексты
+        st348().don.auto = true; const vm = __cap(() => volMenu348(), /Волонтёрство/); out.autoLbl = vm && vm.o.map(o => o.label).find(l => /Сдавать/.test(l)); st348().don.auto = false;
+        s.vol348.rej = {};
+        // своё бедствие: пожар в доме — нет; тяжёлое наводнение, ждущее окно 331 — да; в другой стране — нет
+        s.country331 = s.country331 || {}; s.country331.hist = [{ t0: s.clock.ticks, t: s.clock.ticks, kind: 'fire', sev: 2 }]; s.country331.dis = null;
+        const keepReg = region348; region348 = () => null;
+        out.fire = !!disNow348();
+        s.country331.hist = []; s.country331.dis = { t: s.clock.ticks, kind: 'flood', sev: 2 }; out.flood = disNow348();
+        s.country331.dis.sev = 1; out.light = !!disNow348(); s.country331.dis.sev = 2;
+        const sm = __cap(() => startMenu348('dis'), /После бедствия/); out.disRow = sm && sm.o ? null : null;
+        start348('dis', 4); const cm = (function () { const old = show; let rows = null; show = function (t, x, o, ...m) { return old.call(this, t, x, o, ...m); }; try { stop348('stop'); } finally { show = old; } return rows; })();
+        s.vol348.ccT = s.clock.ticks + 1; out.moved = !!disNow348(); s.vol348.ccT = null; s.country331.dis = null; region348 = keepReg;
+        // строка недели — не сжимаемая; подписи в «Неделя не сходится»
+        start348('food', 6); const line = (week276().lines || []).find(l => l.key === 'vol348'); out.always = line && line.always === true;
+        out.light = (lightenOptions276(week276(), () => {}) || []).map(o => o.label).filter(l => /Волонтёрство/.test(l));
+        // часы в отъезде — нет
+        const ka = heroAt278; heroAt278 = () => ({ at: 'lang', text: 'на программе' }); out.awayH = schedule23().vol348 || 0; heroAt278 = ka;
+        stop348('stop');
+        // больница: ушли из медицины — дело кончается
+        s.vol348.cur = { k: 'med', h: 4, t0: s.clock.ticks, cc: s.country, city: residenceCity(), mo: 0, tm: 0, cool: 0, tired: null, until: null, dk: null };
+        s.job = null; path16().study = null; __month(); out.med = [!!s.vol348.cur, __log(/^Волонтёрство закончено · Больница$/)?.text];
+        // подросток до 16 — смысл не прибавляется
+        __adult(14); s.vol348.cur = null; start348('food', 4); for (let i = 0; i < 3; i++) __month(); out.teenMean = s.age < 16 ? meaning348() : 'age ' + s.age;
+        // школьные часы — только для поступления в us/ca
+        s.vol348.sch.done = s.clock.ticks; out.bonusUs = schoolBonus348({ level: 'bachelor', country: 'us' }); out.bonusDe = schoolBonus348({ level: 'bachelor', country: 'de' });
+        out.bad = __bad();
+        return out;
+      });
+      if (r && r.error) console.log('ERR', r.error);
+      check(!BASE && r && r.first === 1, '10. дело, начатое до первого хода, засчитывается в первом месяце', r && r.first);
+      check(!BASE && r && /T{20,}$/.test(r.cycle || '') && r.tiredRecs <= 1, '10. P2-1 телефон доверия 6 ч: «устали» без качелей, записей не больше одной', r && [r.cycle, r.tiredRecs]);
+      check(!BASE && r && r.rest === true, '10. P2-1 снизили часы — отпустило', r && r.rest);
+      check(!BASE && r && r.palDon && r.palCount === false && r.palWhy && r.dxDon && r.chrDon, '10. P2-2 план 281 (паллиатив, диагноз, стабилизация) — донорство нельзя, месяц не засчитан', r && [r.palDon, r.palCount, r.palWhy, r.dxDon, r.chrDon]);
+      check(!BASE && r && /После родов/.test(r.postDon || '') && /под стражей/.test(r.jailDon || ''), '10. P2-2 после родов и под стражей — свои причины', r && [r.postDon, r.jailDon]);
+      check(!BASE && r && r.bmDis === true && r.bmSt === 'open', '10. P3 костный мозг при болезни — «Согласиться» серая', r && [r.bmDis, r.bmSt]);
+      check(!BASE && r && r.gate && r.gate.recNo && !r.gate.cur, '10. P2-3 отказ предрешён — сразу «Не взяли», без окна недели', r && r.gate);
+      check(!BASE && r && r.autoLbl && !/\[|\|/.test(r.autoLbl), '10. P3 «Сдавать, когда решу сама» — без сырой разметки', r && r.autoLbl);
+      check(!BASE && r && r.fire === false && r.flood && r.flood.own && r.moved === false, '10. P3 своё бедствие: пожар в доме — нет, наводнение из ждущего окна — да, после переезда — нет', r && [r.fire, r.flood, r.moved]);
+      check(!BASE && r && r.always && r.light && r.light.length >= 1 && r.light.every(l => /^«Волонтёрство»: /.test(l)), '10. P3 строка недели не сжимается; варианты — «Волонтёрство»: … (в «Освободить часы»)', r && [r.always, r.light]);
+      check(!BASE && r && r.awayH === 0, '10. P3 на программе часов волонтёрства в неделе нет', r && r.awayH);
+      check(!BASE && r && r.med && r.med[0] === false && /Без медицины/.test(r.med[1] || ''), '10. P3 ушли из медицины — помощь в больнице кончается', r && r.med);
+      check(!BASE && r && r.teenMean === 0, '10. P3 смысл до 16 лет — 0, как база 281.1', r && r.teenMean);
+      check(!BASE && r && r.bonusUs === true && r.bonusDe === false, '10. P3 школьные часы — только при поступлении в us/ca', r && [r.bonusUs, r.bonusDe]);
+      check(!BASE && r && r.bad && r.bad.length === 0, '10. NaN нет', r && r.bad);
+      check(errors.length === 0, '10. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
   } catch (e) { console.error(e); fail++; }
   finally { await browser.close(); }
   console.log('\nИтого: ' + pass + ' ok, ' + fail + ' FAIL');

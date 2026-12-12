@@ -108,12 +108,14 @@ function region348(cc,yi){
  return {k,t:yi*12+Math.floor(h348('regm|'+cc+'|'+yi)*12),cc,own:false};
 }
 // Где сейчас нужна помощь после бедствия: своё жильё (331) за own мес. или регион страны за months мес.
+function ownDis348(e){return !!e&&fin348(e.sev)>=C348.dis.sev&&!C348.dis.skip.includes(e.kind);}
 function disNow348(T=t348()){
  if(!s)return null;
- const H=s.country331?.hist||[];
+ const S=s.country331,since=fin348(z348()?.ccT,-1e9);
+ const H=[...(S?.hist||[]),...(S?.dis?[{t0:S.dis.t,kind:S.dis.kind,sev:S.dis.sev}]:[])];
  for(let i=H.length-1;i>=0;i--){
   const e=H[i],t0=fin348(e?.t0??e?.t,-1e9);
-  if(t0<=T&&T<t0+C348.dis.own)return {k:e.kind,t:t0,until:t0+C348.dis.own,own:true,key:'own|'+t0};
+  if(ownDis348(e)&&t0>=since&&t0<=T&&T<t0+C348.dis.own)return {k:e.kind,t:t0,until:t0+C348.dis.own,own:true,key:'own|'+t0};
  }
  const yi=Math.floor(T/12);
  for(const y of [yi,yi-1]){
@@ -142,7 +144,7 @@ function why348(k,h=C348.h0){
  const r=fin348(z?.rej?.[k],-1);if(r>t348())return fill348(T348.whyRetry,{D:since348(r)});
  if(jail348())return T348.whyJail;
  const aw=awayText348();if(aw)return fill348(T348.whyAway,{X:aw});
- if(s.illness)return T348.whyIll;
+ if(s.illness||sick348())return T348.whyIll;
  const m=maxH348();if(h>m)return fill348(T348.whyHours,{H:m});
  return '';
 }
@@ -203,7 +205,7 @@ function volMenu348(){
   opts.push({label:T.btnDonate,hint:dw?'':fill348(T.btnDonateHint,{M:donGap348()}),disabled:!!dw,why:dw,fn:()=>{donate348(false);try{save();}catch(e){}volMenu348();}});
   if(!dw)main.push(T.btnDonate);
   const auto=!!z?.don?.auto,gap=donGap348();
-  opts.push({label:auto?T.btnAutoOff:fill348(T.btnAuto),hint:auto?'':fill348(T.autoHint,{M:gap}),fn:()=>{st348().don.auto=!auto;try{save();}catch(e){}volMenu348();}});
+  opts.push({label:auto?fill348(T.btnAutoOff):fill348(T.btnAuto),hint:auto?'':fill348(T.autoHint,{M:gap}),fn:()=>{st348().don.auto=!auto;try{save();}catch(e){}volMenu348();}});
  }
  if(z?.reg)rows.push({label:T.rowReg,value:fill348(T.rowRegV,{D:since348(z.reg.t)})});
  else if(s.age>=C348.marrow.join[0]){
@@ -214,7 +216,7 @@ function volMenu348(){
  foot.push(T.btnDone);
  if(c)return card348(T.title,'',rows,opts,main,foot,settings);
  // Выбор вида — обычным списком (в карточке десять видов ушли бы в «Подробнее»).
- const text=[T.intro,...rows.map(r=>r.label+': '+String(r.value).charAt(0).toLowerCase()+String(r.value).slice(1)+(r.note?'. '+r.note:'.'))].join('\n');
+ const text=[T.intro,...rows.map(r=>{const v=String(r.value).charAt(0).toLowerCase()+String(r.value).slice(1),e=/[.!?…]$/.test(v)?'':'.';return r.label+': '+v+e+(r.note?' '+r.note:'');})].join('\n');
  show(T.title,text,opts);
 }
 window.volMenu348=volMenu348;
@@ -223,7 +225,7 @@ function startMenu348(k){
  if(!s||s.dead||!K348[k])return;
  const T=T348,K=K348[k],d=draftFor348(k),why=why348(k,d.h),rows=[],opts=[],settings=[];
  rows.push({label:T.rowWhat,value:T.kinds[k].d});
- if(K.need==='dis'){const D=disNow348();if(D)rows.push({label:T.rowNow,value:fill348(T.itemWhy.dis,{X:T.dis[D.k]||''})+' '+(D.own?T.disWhere.own:T.disWhere.reg)});}
+ if(K.need==='dis'){const D=disNow348();if(D)rows.push({label:T.rowNow,value:fill348(T.disNow,{X:T.dis[D.k]||'',W:D.own?T.disWhere.own:T.disWhere.reg})});}
  rows.push({label:T.rowGives,value:gives348(k)});
  rows.push({label:T.rowCosts,value:fill348(T.costs,{H:d.h})});
  const acc=K.acc?accChance348(k):null;
@@ -246,7 +248,9 @@ function startGo348(k){
   if(K348[k].acc&&!(accRoll348(k,T0)<accChance348(k))){reject348(k);try{save();}catch(e){}close348();return;}
   start348(k,h);try{save();}catch(e){}close348();
  };
- if(typeof gate276==='function'&&!gate276({label,hours:h,area:'plans',go}))return;
+ // Отказ предрешён (бросок известен) — окно «Неделя не сходится» не открывается.
+ const blocked=()=>!!why348(k,h)||!!K348[k].acc&&!(accRoll348(k,T0)<accChance348(k));
+ if(typeof gate276==='function'&&!gate276({label,hours:h,blocked,go}))return;
  go();
 }
 function reject348(k){
@@ -267,13 +271,13 @@ function stop348(why){
  z.past=(z.past||[]).concat([{k:c.k,t0:c.t0,end:T,mo:fin348(c.mo)}]).slice(-20);
  z.cur=null;
  const R=T348.rec,W=kwhere348(c.k);
- const text=why==='move'?R.stopMove:why==='dis'?R.stopDis:fin348(c.mo)>=2?fill348(R.stop,{M:span348(c.mo),W}):fill348(R.stopShort,{W});
+ const text=why==='move'?R.stopMove:why==='dis'?R.stopDis:why==='med'?R.stopMed:fin348(c.mo)>=2?fill348(R.stop,{M:span348(c.mo),W}):fill348(R.stopShort,{W});
  log348(fill348(R.stopT,{S:kshort348(c.k)}),text);
 }
 function setHours348(h){
  const c=cur348();if(!c||!(h>0)||h>maxH348())return;
  const go=()=>{const x=cur348();if(x)x.h=h;try{save();}catch(e){}volMenu348();};
- if(h>c.h&&typeof gate276==='function'&&!gate276({label:fill348(T348.weekLabel,{K:kshort348(c.k)})+' · '+h+' ч',hours:h-c.h,area:'plans',go}))return;
+ if(h>c.h&&typeof gate276==='function'&&!gate276({label:fill348(T348.weekLabel,{K:kshort348(c.k)})+' · '+h+' ч',hours:h-c.h,go}))return;
  go();
 }
 
@@ -283,9 +287,7 @@ function donWhy348(T=t348()){
  if(!s)return '';
  const B=blood348(),z=z348();
  if(s.age<B.age[0]||s.age>B.age[1])return fill348(T348.whyDonAge,{A:B.age[0],B:B.age[1]});
- try{if(typeof carrying2581==='function'&&carrying2581())return T348.whyDonBaby;}catch(e){}
- if(s.illness||fin348(s.health,100)<C348.don.health)return T348.whyDonHealth;
- if(jail348())return T348.whyDonHealth;
+ const hw=healthWhy348(T);if(hw)return hw;
  const aw=awayText348();if(aw)return fill348(T348.whyAway,{X:aw});
  const last=z?.don?.last;if(last!=null&&T<last+donGap348())return fill348(T348.whyDonGap,{D:since348(last+donGap348())});
  return '';
@@ -308,12 +310,14 @@ function join348(){
  z.reg={t:t348()};
  log348(T348.rec.regT,T348.rec.reg);
 }
+function marrowWhy348(){if(!s)return '';const hw=healthWhy348();if(hw)return hw;const aw=awayText348();return aw?fill348(T348.whyAway,{X:aw}):'';}
 function marrowMenu348(){
  const z=z348(),b=z?.bm,T=T348;if(!b||b.st!=='open'||t348()>b.until)return;
- show(T.marrowTitle,T.marrowText,[{label:T.marrowYes,hint:T.marrowYesHint,fn:()=>{marrowAnswer348(true);close348();}},{label:T.marrowNo,hint:T.marrowNoHint,fn:()=>{marrowAnswer348(false);close348();}}]);
+ const why=marrowWhy348();
+ show(T.marrowTitle,T.marrowText,[{label:T.marrowYes,hint:why?'':T.marrowYesHint,disabled:!!why,why,fn:()=>{marrowAnswer348(true);close348();}},{label:T.marrowNo,hint:T.marrowNoHint,fn:()=>{marrowAnswer348(false);close348();}}]);
 }
 function marrowAnswer348(yes){
- const z=z348(),b=z?.bm;if(!b||b.st!=='open')return;
+ const z=z348(),b=z?.bm;if(!b||b.st!=='open'||yes&&marrowWhy348())return;
  b.st=yes?'yes':'no';
  if(yes){z.bmn=fin348(z.bmn)+1;s.clock.fatigue=clamp348(fin348(s.clock.fatigue)+C348.marrow.fatigue,0,100);s.mood=clamp348(fin348(s.mood)+C348.marrow.mood,0,100);}
  log348(T348.rec.marrowT,yes?T348.rec.marrowYes:T348.rec.marrowNo);
@@ -321,8 +325,20 @@ function marrowAnswer348(yes){
 }
 
 // ---------- месяц ----------
+function sick348(){try{return typeof sickNow92==='function'?sickNow92():'';}catch(e){return '';}}
+// Нельзя сдавать кровь и костный мозг: живой план 281 (диагноз, лечение, облегчение, стабилизация), болезнь, здоровье,
+// беременность и год после родов, стража. Только чтение.
+function healthWhy348(T=t348()){
+ const P=s.ill281?.plan;
+ if(P&&['dx','treat','pal','chronic'].includes(P.st)||(s.ill281?.chronic||[]).length)return T348.whyDonHealth;
+ if(s.illness||fin348(s.health,100)<C348.don.health)return T348.whyDonHealth;
+ try{if(typeof carrying2581==='function'&&carrying2581())return T348.whyDonBaby;}catch(e){}
+ const pg=z348()?.preg;if(pg!=null&&T<pg+C348.don.post)return fill348(T348.whyDonPost,{D:since348(pg+C348.don.post)});
+ if(jail348())return T348.whyJail;
+ return '';
+}
 function counted348(){
- if(!s||s.dead||s.illness||jail348())return false;
+ if(!s||s.dead||s.illness||jail348()||sick348())return false;
  return at348().at==='home';
 }
 function addRun348(z,T){
@@ -352,16 +368,25 @@ function gains348(z,c){
  // Язык 310: язык страны, если он вам не родной.
  if(K.lang&&langLearn348()&&typeof grow310==='function'){try{grow310(path16().languages,local310(),C348.lang.rate*f,C348.lang.cap);}catch(e){console.error(e);}}
 }
+// Запись не чаще раза в год на вид записи (состояние меняется всё равно).
+function rec348(key,title,text){
+ const z=z348(),T=t348();z.rt??={};
+ if(T-fin348(z.rt[key],-999)<C348.tire.rec)return false;
+ if(log348(title,text)){z.rt[key]=T;return true;}
+ return false;
+}
 function tire348(c){
  const K=K348[c.k],need=C348.tire.months[K.heavy]||0;if(!need)return;
  const fat=fin348(s.clock?.fatigue);
  if(c.tired==null){
   const hard=fat>=C348.tire.fatigue||K.heavy>=2&&c.h>=C348.tire.hard;
   c.tm=hard?fin348(c.tm)+1:Math.max(0,fin348(c.tm)-C348.tire.down);
-  if(c.tm>=need){c.tired=t348();c.cool=0;log348(fill348(T348.rec.tiredT,{S:kshort348(c.k)}),T348.rec.tired);}
+  if(c.tm>=need){c.tired=t348();c.cool=0;rec348('tr',fill348(T348.rec.tiredT,{S:kshort348(c.k)}),T348.rec.tired);}
  }else{
-  c.cool=fat<C348.tire.coolFat?fin348(c.cool)+1:0;
-  if(c.cool>=C348.tire.cool){c.tired=null;c.tm=0;c.cool=0;log348(fill348(T348.rec.restT,{S:kshort348(c.k)}),T348.rec.rest);}
+  // Отпускает только спокойный месяц: и усталость ниже coolFat, и нагрузка не тяжёлая.
+  const calm=fat<C348.tire.coolFat&&!(K.heavy>=2&&c.h>=C348.tire.hard);
+  c.cool=calm?fin348(c.cool)+1:0;
+  if(c.cool>=C348.tire.cool){c.tired=null;c.tm=0;c.cool=0;rec348('rs',fill348(T348.rec.restT,{S:kshort348(c.k)}),T348.rec.rest);}
  }
 }
 function known348(){
@@ -445,11 +470,17 @@ function month348(){
  const z=st348(),T=t348();
  if(z.mt===T)return;
  z.mt=T;
- if(z.init==null){z.init=T;return;} // первый месяц (старое сохранение, новая жизнь) — только снимок
+ // Первый месяц (старое сохранение, новая жизнь) — только снимок; дело, начатое до первого хода, засчитывается.
+ const first=z.init==null;
+ if(first){z.init=T;z.cc=s.country;}
+ else if(z.cc!==s.country){z.cc=s.country;z.ccT=T;}
+ try{if(typeof carrying2581==='function'&&carrying2581())z.preg=T;}catch(e){}
+ if(first&&!z.cur)return;
  const c=z.cur;
  if(c){
   if(c.cc!==s.country||c.city!==city348())stop348('move');
   else if(c.until!=null&&T>=c.until)stop348('dis');
+  else if(K348[c.k]?.need==='med'&&!medOk348())stop348('med');
   else if(counted348()){
    c.mo=fin348(c.mo)+1;z.mo=fin348(z.mo)+1;addRun348(z,T);
    try{gains348(z,c);}catch(e){console.error(e);}
@@ -459,6 +490,7 @@ function month348(){
    scene348(z,c,T);
   }
  }
+ if(first)return;
  if(z.don.auto&&!donWhy348(T))donate348(true);
  marrowMonth348(z,T);
  invite348(z,T);
@@ -472,7 +504,7 @@ if(B348.autonomousMonth)autonomousMonth=function(...args){
 // ---------- смысл 281.1 ----------
 // Прибавка к meaning2811 — только чтение: волонтёрство идёт и прошлый месяц засчитан.
 function meaning348(){
- const z=z348(),c=z?.cur;if(!c||!on348()||fin348(c.mo)<C348.meaning.from)return 0;
+ const z=z348(),c=z?.cur;if(!c||!on348()||!(s.age>=16)||fin348(c.mo)<C348.meaning.from)return 0;
  const last=z.runs?.[z.runs.length-1];if(!last||last[1]<t348()-1)return 0;
  if(c.tired!=null)return C348.meaning.tired;
  const M=C348.meaning;
@@ -492,9 +524,7 @@ if(B348.meaning2811)meaning2811=function(...a){
 function hours348(){
  const c=cur348();if(!c||!on348())return 0;
  if(jail348())return 0;
- const at=at348().at;
- if(['jail','service'].includes(at))return 0;
- return fin348(c.h);
+ return at348().at==='home'?fin348(c.h):0; // в поездке, на программе, на службе, в больнице — смен нет
 }
 if(B348.schedule23)schedule23=function(...args){
  const q=B348.schedule23.apply(this,args);
@@ -511,7 +541,7 @@ if(B348.week276){
     const i=L.lines.findIndex(l=>l.key==='other');
     if(i>=0){const o=L.lines[i];o.hours-=h;if(Math.abs(o.hours)<.05)L.lines.splice(i,1);}
     let at=L.lines.findIndex(l=>l.key==='practice343');if(at<0)at=L.lines.findIndex(l=>l.key==='resp27524');if(at<0)at=L.lines.findIndex(l=>l.key==='duties');if(at<0)at=L.lines.findIndex(l=>l.key==='work');
-    L.lines.splice(at+1,0,{key:'vol348',label:fill348(T348.weekLabel,{K:kshort348(c.k)}),hours:h,kind:'commitment',lighten:T348.weekLighten,area:'plans'});
+    L.lines.splice(at+1,0,{key:'vol348',label:fill348(T348.weekLabel,{K:kshort348(c.k)}),hours:h,kind:'commitment',lighten:T348.weekLighten,area:'plans',always:true});
    }
   }catch(e){console.error(e);}
   return L;
@@ -526,7 +556,7 @@ if(B348.lightenOptions276)lightenOptions276=function(L,back,...rest){
    const add=[];
    for(const h of C348.hours.filter(h=>h<c.h).slice(-1))add.push({label:fill348(T348.lightLabel,{H:h}),hint:fill348(T348.lightHint,{X:c.h-h}),
     fn:()=>{const y=cur348();if(y)y.h=h;try{save();}catch(e){}if(typeof back==='function')back();}});
-   add.push({label:fill348(T348.btnStop+' · '+kshort348(c.k)),hint:fill348(T348.lightHint,{X:c.h}),fn:()=>{stop348('stop');try{save();}catch(e){}if(typeof back==='function')back();}});
+   add.push({label:fill348(T348.lightStop),hint:fill348(T348.lightHint,{X:c.h}),fn:()=>{stop348('stop');try{save();}catch(e){}if(typeof back==='function')back();}});
    out.push(...add);
   }
  }catch(e){console.error(e);}
@@ -587,10 +617,24 @@ if(B348.oddsWhy299)oddsWhy299=function(o,...a){
 if(B348.admGrade320)admGrade320=function(p,...a){
  const r=B348.admGrade320.call(this,p,...a);
  try{
-  if(r&&p&&!['master','phd'].includes(p.level)&&on348()&&z348()?.sch?.done!=null)return {...r,g:Math.min(100,fin348(r.g)+C348.school.adm),vol348:C348.school.adm};
+  if(r&&schoolBonus348(p))return {...r,g:Math.min(100,fin348(r.g)+C348.school.adm),vol348:C348.school.adm};
  }catch(e){console.error(e);}
  return r;
 };
+// Школьные часы набраны — только первая ступень и только там, где школа их просит (us, ca).
+function schoolBonus348(p){
+ if(!p||['master','phd'].includes(p.level)||!on348()||z348()?.sch?.done==null)return false;
+ return fin348(vol348Country[p.country||s.country]?.sch)>0;
+}
+// В окне поступления — строка «почему» (как выпускные 320).
+if(typeof admission16==='function'){
+ const b=admission16;
+ admission16=function(p,...rest){
+  const r=b.call(this,p,...rest);
+  try{if(r&&typeof r==='object'&&schoolBonus348(p))r.factors=String(r.factors||'')+fill348(T348.admSchool,{X:C348.school.adm});}catch(e){}
+  return r;
+ };
+}
 
 // ---------- пункты «Ожидают ответа» ----------
 function items348(){
