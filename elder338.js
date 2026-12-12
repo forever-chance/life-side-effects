@@ -640,7 +640,7 @@ function winInlaw338(q){
  const S=T338.sc.inlaw,role=P.gender==='f'?'мамой':'папой',half=loc338(careHome338(P,net)*.5,P.country),short=cash338()<half;
  const o={p:P,k:K,X:role,H:net};
  const halfDo=()=>{
-  try{if(setElderCare58(P.id,'servicePlayer')){const c=splitCare338(P);if(c)applySplit338(c,[...(c.split338||[]),{id:K.id,share:.5,t:tick338(),miss:0}]);}}catch(e){console.error(e);}
+  try{setElderCare58(P.id,'servicePlayer');const c=splitCare338(P);if(c&&!(c.split338||[]).some(x=>x.id===K.id))applySplit338(c,[...(c.split338||[]),{id:K.id,share:.5,t:tick338(),miss:0}]);}catch(e){console.error(e);}
  };
  const partnerDo=()=>{
   P.care338??={};P.care338.kin=(P.care338.kin||[]).filter(x=>x.id!==K.id);

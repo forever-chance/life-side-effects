@@ -354,7 +354,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
         __e338({ cc: 'de', age: 50, pAge: 70, health: 90, tie: 'warm', cash: 1e6 });
         s.people = s.people.filter(p => p.role !== 'Партнер');
         const P = __person('Партнер', 70, 50, 'm'); P.cohabit = true; P.married = true; P.country = s.country; P.city18 = residenceCity();
-        const L = __person('Родственник', 50, 86, 'f'); L.country = s.country; L.city18 = residenceCity(); L.bio27 = { health: 35 }; P.bio27 = Object.assign(P.bio27 || {}, { parents: [L.id] });
+        const L = __person('Родственник', 50, 86, 'f'); L.country = s.country; L.city18 = residenceCity(); L.bio27 = { health: 35, parents: [], children: [] }; P.bio27 = Object.assign(P.bio27 || {}, { parents: [L.id], children: P.bio27?.children || [] });
         const via = inlaw338(L);
         const out = { via: via?.id === P.id, need: updateAging58(L).need };
         const w = __open({ type: 'el338', kind: 'inlaw', n: L.id, k: P.id, req: __req(L.id) });
