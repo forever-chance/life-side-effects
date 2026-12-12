@@ -1,8 +1,8 @@
 Сборка 339 «Родня и свойственники»
 
 Опора — docs/plans/research/elder-inlaws.md (часть 2 и идеи сцен 7–15), бэклог Д10, решение владелицы: продолжение 274
-и за зятя или невестку. План — docs/plans/kin/plan-339.md. Новые файлы: kin339-data.js, kin339.js (после career337.js,
-перед fixes27590*.js и forks306.js), kin339-win.js (после career337-win.js, до gate277b.js). Кэш life-offline-317.97,
+и за зятя или невестку. План — docs/plans/kin/plan-339.md. Новые файлы: kin339-data.js, kin339.js (после elder338.js,
+перед fixes27590*.js и forks306.js), kin339-win.js (после elder338-win.js, до gate277b.js). Кэш life-offline-317.97,
 director277-data.js ?v=317.97, LATE.kin339 = 339. Тест — tools/verify339_kin.js (с индексом и INF=off, BASE=1 — без
 файлов, ONLY=… — разделы 0–8).
 
