@@ -457,18 +457,18 @@ function askCands344() {
 function askAmt344(p) { const k = 1 + Math.floor(h344('am|' + p.id + '|' + Math.floor(t344() / 12)) * C344.loan.ask.max); return nice344(needOf344(p) * Math.min(C344.loan.ask.max, k)); }
 function askMonth344(st, T) {
  const R = C344.loan.ask;
- if (st.req?.st === 'open') { if (T > st.req.until) { st.req.st = 'expired'; const p = person344(st.req.pid); if (p) rel344(p, { strain: R.expire.strain }, 'money'); } return; }
+ if (st.req?.st === 'open') { if (T > st.req.until || (st.req.cc || s.country) !== s.country) { st.req.st = 'expired'; const p = person344(st.req.pid); if (p) rel344(p, { strain: R.expire.strain }, 'money'); } return; }
  if (T - st.lastAsk < R.gap) return;
  let f = 1; try { if (typeof freq277 === 'function') f = fin344(freq277('money344'), 1); } catch (e) { }
  if (h344('ask?|' + T) >= R.month * f) return;
  const list = askCands344(); if (!list.length) return;
  const p = list[Math.floor(h344('who|' + T) * list.length) % list.length], amt = askAmt344(p), n = amt > needOf344(p) * 1.5 ? 12 : 6;
- st.req = { id: 'req344-' + T + '-' + p.id, pid: p.id, amt, n, t: T, until: T + R.term, st: 'open' };
+ st.req = { id: 'req344-' + T + '-' + p.id, pid: p.id, amt, n, t: T, until: T + R.term, st: 'open', cc: s.country };
  st.lastAsk = T; st.asked[p.id] = T;
 }
-function reqOpen344() { const q = rd344()?.req; return on344() && q && q.st === 'open' && t344() <= q.until && person344(q.pid)?.alive !== false ? q : null; }
+function reqOpen344() { const q = rd344()?.req; return on344() && q && q.st === 'open' && t344() <= q.until && (q.cc || s.country) === s.country && person344(q.pid)?.alive !== false ? q : null; }
 function lendMenu344(id) {
- const q = reqOpen344(); if (!q || q.id !== id) return toast?.('Это уже не актуально.');
+ const q = reqOpen344(); if (!q || q.id !== id) return typeof toast === 'function' ? toast(T344.gone) : null;
  const p = person344(q.pid), T = t344(), W = T344.req, R = C344.loan.ask;
  const half = nice344(q.amt / 2), Rf = repay344(p, q.amt, q.n), Rh = repay344(p, half, q.n);
  const rows = [
@@ -536,9 +536,10 @@ if (B344.lines27514) lines27514 = function (...a) {
  return L;
 };
 let busy344 = 0;
-let taxMemo344 = null;
+let taxMemo344 = null, inMonth344 = 0;
+// Внутри хода месяца monthlyBudget — не «следующий месяц», а прогноз посреди расчёта трогать нельзя.
 function taxNext344() {
- if (busy344 || !s?.clock) return 0;
+ if (busy344 || inMonth344 || !s?.clock) return 0;
  if ((s.clock.month + 1) % 12 !== (s.birthMonth ?? 0)) return 0;
  const T = t344(), k = s.cash + '|' + (s.debts || []).length + '|' + (s.job?.salary ?? '');
  if (taxMemo344 && taxMemo344.s === s && taxMemo344.t === T && taxMemo344.k === k) return taxMemo344.v;
@@ -568,6 +569,11 @@ if (B344.monthlyBudget) monthlyBudget = function (...a) {
  } catch (e) { console.error(e); }
  return b;
 };
+for (const k of ['advanceMonth', 'rollYear']) {
+ const f = typeof window[k] === 'function' ? window[k] : null; if (!f) continue;
+ const w = function (...a) { inMonth344++; try { return f.apply(this, a); } finally { inMonth344--; } };
+ if (k === 'advanceMonth') advanceMonth = w; else rollYear = w;
+}
 if (B344.monthlyFinance) monthlyFinance = function (...a) {
  const out = B344.monthlyFinance.apply(this, a);
  try { if (on344() && adult344() && s.money344) lentMonth344(); } catch (e) { console.error(e); }
