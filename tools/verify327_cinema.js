@@ -92,7 +92,7 @@ async function helpers(pg) {
     const wi = order.indexOf('cinema327-win.js');
     check('0. окно очереди: cinema327-win.js до gate277b.js', wi > 0 && wi < order.indexOf('gate277b.js'), wi);
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-    check('0. офлайн: файлы в offline-assets.json (по алфавиту), кэш поднят', JSON.stringify(assets) === JSON.stringify([...assets].sort()) && assets.includes('cinema327-win.js') && assets.includes('cinema327.js') && assets.includes('cinema327-data.js') && /life-offline-317\.(6[7-9]|[7-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
+    check('0. офлайн: файлы в offline-assets.json (по алфавиту), кэш поднят', JSON.stringify(assets) === JSON.stringify([...assets].sort()) && assets.includes('cinema327-win.js') && assets.includes('cinema327.js') && assets.includes('cinema327-data.js') && /life-offline-317\.(6[7-9]|[7-9]\d|1\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')));
     check('0. text_audit видит данные (LIVE_DATA, разметка)', (fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8').match(/'cinema327-data\.js'/g) || []).length >= 2);
   }
   const browser = await chromium.launch();

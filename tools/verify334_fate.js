@@ -114,9 +114,9 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(BASE || w > 0 && w < g, '0. fate334-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fate334.js', 'fate334-data.js', 'fate334-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(8[7-9]|9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.87 или новее)');
+      check(BASE || /life-offline-317\.(8[7-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.87 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /pendingClass277\.arc334='answer'/.test(dd) && /pendingClass277\.fate334='answer'/.test(dd) && /freqTable277\.fate334=\{tempo:false,heavy:\(\)=>true\}/.test(dd) && /director277-data\.js\?v=317\.(8[7-9]|9\d)/.test(INDEX0), '0. director277-data.js: окна 334 — ответ, источник частоты fate334; ?v= поднят');
+      check(BASE || /pendingClass277\.arc334='answer'/.test(dd) && /pendingClass277\.fate334='answer'/.test(dd) && /freqTable277\.fate334=\{tempo:false,heavy:\(\)=>true\}/.test(dd) && /director277-data\.js\?v=317\.(8[7-9]|9\d|1\d\d)/.test(INDEX0), '0. director277-data.js: окна 334 — ответ, источник частоты fate334; ?v= поднят');
       check(BASE || !/heavyNow277=new Set\(\[[^\]]*(arc334|fate334)|heavyNow277\.add\('(arc334|fate334)/.test(dd), '0. окна арки — не heavyNow277 (без лишнего затишья)');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'fate334-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fate334-data\.js'/.test(ta), '0. fate334-data.js — в LIVE_DATA и MARKUP_FILES text_audit');

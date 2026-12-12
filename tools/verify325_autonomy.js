@@ -109,8 +109,8 @@ const PREP = () => {
       check(BASE || d === m4 + 1 && j === d + 1 && k > j && ORD.tail(order, j, k), '0. autonomy325-data.js и autonomy325.js — сразу после mirror324.js, последними перед forks306.js', order.slice(Math.max(0, m4 - 1), k + 2));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['autonomy325.js', 'autonomy325-data.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(6[4-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.64 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(6[4-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.64 или новее');
+      check(BASE || /life-offline-317\.(6[4-9]|[7-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.64 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(6[4-9]|[7-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.64 или новее');
       const dd = D('director277-data.js');
       check(BASE || ["['routine',{fn:'auto325',re:/^Свободный вечер · /}]", "['ordinary',{fn:'auto325',re:/^(Новое увлечение|Новое знакомство|Знакомство на занятиях) · /}]" /* 275.90 */, "['sketch',{fn:'auto325',re:/^Согласились · /}]", "['must',{fn:'auto325',re:/^Прибавка · /}]"].every(x => dd.includes(x)), '0. director277-data.js: классы записей 325 — только у своих записей (источник auto325)');
       check(BASE || !/Появился новый знакомый/.test(dd), '0. мёртвой фразы итогов года для «Новое знакомство» нет (её ловит прежняя)');

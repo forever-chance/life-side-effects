@@ -120,8 +120,8 @@ const PREP = () => {
       check(BASE || w === w1 + 1 && w < g, '0. mirror324-win.js — после where2781-win.js, до gate277b.js', order.slice(w1 - 1, g + 1));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['mirror324.js', 'mirror324-data.js', 'mirror324-win.js'].every(f => off.includes(f)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(6[3-9]|[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.63 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(6[3-9]|[7-9]\d)/.test(INDEX0), '0. director277-data.js ?v=317.63 или новее');
+      check(BASE || /life-offline-317\.(6[3-9]|[7-9]\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.63 или новее)');
+      check(BASE || /director277-data\.js\?v=317\.(6[3-9]|[7-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.63 или новее');
       const dd = D('director277-data.js');
       check(BASE || /kid324:'important',old324:'ordinary'/.test(dd) && /mirror324:\{tempo:true,quiet:true\}/.test(dd) && /hint324:24,old324:12,dream324:36/.test(dd), '0. director277-data.js: окна, частота, мысли 324');
       check(BASE || /personKey277=\/\^\([^\n]*\|Забота\|Без помощи\|Приезжать чаще\|По воскресеньям\) · /.test(dd), '0. director277-data.js: забота взрослого ребёнка — ключ по человеку');

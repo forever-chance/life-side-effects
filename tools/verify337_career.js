@@ -113,9 +113,9 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       check(BASE || w > 0 && w < g, '0. career337-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['career337.js', 'career337-data.js', 'career337-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(9\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.90 или новее)');
+      check(BASE || /life-offline-317\.(9\d|1\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.90 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || ['cv337', 'iv337', 'back337', 'lost337'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /thought277\.own\.gap337=/.test(dd) && /director277-data\.js\?v=317\.(9\d)/.test(INDEX0), '0. director277-data.js: окна 337 — ответ, мысль gap337; ?v= поднят');
+      check(BASE || ['cv337', 'iv337', 'back337', 'lost337'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /thought277\.own\.gap337=/.test(dd) && /director277-data\.js\?v=317\.(9\d|1\d\d)/.test(INDEX0), '0. director277-data.js: окна 337 — ответ, мысль gap337; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'career337-data\.js'/.test(ta), '0. career337-data.js — в LIVE_DATA text_audit');
       check(BASE || /career337:\s*337/.test(D('tools/order_check.js')), '0. order_check: LATE.career337');
