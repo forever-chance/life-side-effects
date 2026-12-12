@@ -497,7 +497,8 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     }, kind);
     // Честно открывается: навык «Уход и здоровье» 30 застыл ниже общей подготовки 42 («Перекос подготовки по сферам») —
     // теперь там общая подготовка: профессии направления «Уход и здоровье» получают +12 к навыку.
-    const careRe = /^(nurse|careworker|socialworker|pharmacyassistant|nanny54):/;
+    /* 346: новые профессии ухода — тот же застывший навык направления «Уход» */
+    const careRe = /^(nurse|careworker|socialworker|pharmacyassistant|nanny54|orderly|midwife|paramedic|physio|masseur|psychologist|clinpsych|dentaltech|vetassistant|radiographer):/;
     check(!a.none && Math.abs(a.L1.dev - a.L0.dev - .2) < .05 && Math.abs(a.L1.eng - a.L0.eng) < .05 && Math.abs(a.L1.art - a.L0.art) < .05 && Math.abs(a.L1.an - a.L0.an) < .05 && a.swe < 1 && JSON.stringify(a.diff2) === JSON.stringify(a.diff), '13. через месяц после открытия (' + kind + '): разработчик +0,2, инженер, художник, аналитик — как были; прежний навык направления не стал своим', a);
     if (kind === 'plain') check(!a.none && a.diff.every(x => careRe.test(x)) && a.closed.length === 0 && a.opened.every(x => careRe.test(x + ':')), '13. открытие старого сохранения (навыки направлений, работа): шанс отклика сдвинулся больше чем на 2 п. п. только там, где прежний навык направления застыл ниже общей подготовки; допуск не закрылся', a);
     else {

@@ -280,6 +280,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         x.marketKey = null; makeVacancies16(); out.stable = JSON.stringify([...new Set(x.vacancies.map(v => v.profession))]) === JSON.stringify(ps);
         Object.assign(x.view, { field: 'medicine' }); x.marketKey = null; makeVacancies16();
         out.med = [...new Set(x.vacancies.map(v => v.profession))].length;
+        out.medTotal = professions16.filter(p => p.field === 'medicine').length; /* 346: медицина — 11 профессий */
         return out;
       });
       if (r.error) check(false, '5. сценарий', r);
@@ -287,7 +288,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.same, '5. новая профессия в направлении не сдвигает зарплату соседних', r.diff);
         check(r.band, '5. зарплата вакансии — в вилке 275.24 начальной ступени (0,8…1,5)', r);
         check(r.arts.total > 12 && r.arts.n <= 12 && r.arts.own && r.stable, '5. доска «Искусство»: не больше 12 профессий за квартал (из ' + r.arts.total + '), нынешняя — всегда, выборка не меняется до нового квартала', r.arts);
-        check(r.med === 2, '5. маленькое направление — без выборки', r.med);
+        check(r.medTotal <= 12 && r.med === r.medTotal, '5. маленькое направление (до 12 профессий) — без выборки', [r.med, r.medTotal]);
         check(!errors.length, '5. без ошибок', errors.slice(0, 3));
       }
       await ctx.close();
