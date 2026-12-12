@@ -109,6 +109,7 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 if(B27597.arrears282)arrears282=function(...a){const P=s?.tax266?.plan97;if(P&&t97()<=P.to)return 0;return B27597.arrears282.apply(this,a);};
 // День рождения: налог за год и недоимка — сколько можно сейчас, остальное рассрочкой (зовёт taxes266.js).
 function taxYear27597(t,base,rate){
+ try{st97().tax??={t:t97(),fresh:1};}catch(e){} // новая система уже идёт — поправка старого сохранения не нужна
  const back=Math.max(0,(t.back327||0)-Math.max(0,t.creative||0));
  const parts=[t.business&&'своё дело',t.creative&&'гонорары',t.rent&&'сдача жилья'].filter(Boolean);
  const reset=()=>{t.business=t.creative=t.rent=0;t.free330=0;if(back>0)t.back327=back;else delete t.back327;};
