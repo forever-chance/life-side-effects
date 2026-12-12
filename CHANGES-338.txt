@@ -1,5 +1,5 @@
 338 «Забота о пожилых II» (бэклог Д12; план — docs/plans/elder/plan-338.md; опора — docs/plans/research/elder-inlaws.md, часть 1)
-Кэш life-offline-317.94, director277-data.js ?v=317.94. Файлы: elder338-data.js, elder338.js (после career337*.js, перед
+Кэш life-offline-317.96, director277-data.js ?v=317.96. Файлы: elder338-data.js, elder338.js (после career337*.js, перед
 fixes27590*.js и forks306.js), elder338-win.js (после career337-win.js, до gate277b.js). Тест: tools/verify338_elder.js.
 
 Что сделано
