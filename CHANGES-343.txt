@@ -1,6 +1,6 @@
 Сборка 343 «Своя практика вместо пятидневки» (просьба владелицы №66, бэклог Д4; план — docs/plans/practice/plan-343.md)
 
-Файлы: practice343-data.js, practice343.js (после mirror342*.js / divorce341*.js, перед fixes27590*.js и forks306.js).
+Файлы: practice343-data.js, practice343.js (после mirror342*.js, перед fixes27590*.js и forks306.js).
 Окон очереди нет. Точечно: director277-data.js (?v=317.102) — классы записей и фразы итогов года; tools/text_audit.py —
 practice343-data.js в LIVE_DATA и MARKUP_FILES; tools/order_check.js — LATE.practice343 = 343. Кэш офлайна —
 life-offline-317.102. Тест — tools/verify343_practice.js (с индексом и INF=off; BASE=1 — без файлов, падает; det27567 с
