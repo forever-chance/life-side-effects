@@ -85,7 +85,7 @@ function confOf333(c){return c==='A'||c==='h'?'A':c==='B'||c==='m'?'B':'C';}
 function real333(cc){
  if(realCache333[cc])return realCache333[cc];
  const out=[],F=C333.from,LAST=2026;
- const add=(kind,y,v,c,extra={})=>{if(y>=F&&y<=LAST)out.push({id:'d|'+cc+'|'+kind+'|'+y,src:'real',cc,kind,v,ay:y,am:0,ey:y,em:0,c:confOf333(c),...extra});};
+ const add=(kind,y,v,c,extra={})=>{if(y>=F&&y<=LAST)out.push({id:'d|'+cc+'|'+kind+'|'+y,src:'real',cc,kind,v,ay:y,am:0,ey:y,em:0,yo:1/* 275.95: месяц таблицы неизвестен — показывать только год */,c:confOf333(c),...extra});};
  try{for(const [y,v] of (typeof marriageLaw27580!=='undefined'&&marriageLaw27580[cc]?.s)||[])add('marry',y,v,marriageLaw27580[cc].c);}catch(e){}
  try{const P=polygamy27588?.[cc];for(const [y,v] of P?.s||[])if(T333.poly[v])add('poly',y,v,P.c);}catch(e){}
  try{const L=parentLaw27519?.[cc];
@@ -624,13 +624,22 @@ if(B333.heroBlock278)heroBlock278=function(tick,...a){const h=heroAt278(tick);re
 if(B333.heroAway278)heroAway278=function(tick,...a){const h=heroAt278(tick);return h&&h.at==='service'?h.text:B333.heroAway278.call(this,tick,...a);};
 if(B333.jobHours27516)jobHours27516=function(...a){try{const S=s?.job?full333svc(shown333()):null;if(S)return svcText333(S);}catch(e){}return B333.jobHours27516.apply(this,a);};
 // Деньги: довольствие — строка «Финансов», monthlyBudget и зачисление после месяца (одна pay333 на тике).
-monthlyFinance=function(...args){
- hold302_333(); // работа, найденная после повестки, — тоже на паузе с первого месяца службы
- const out=B333.monthlyFinance.apply(this,args);
+// 275.95: зачисление — в начале расчёта месяца (внутри lifestyleBase282.monthlyFinance, как пенсия 283.1): образ жизни 282
+// (charge282) и его предел видят довольствие, как прогноз. Без 282 — после месяца, как было.
+function credit333(){
  try{
   const dr=st333r()?.dr,t=s?.clock?.ticks;
   if(dr&&dr.paid!==t){const a=pay333(t);if(a>0){dr.paid=t;s.cash+=a;s.clock.income=fin333(s.clock.income)+a;s.clock.receiptFinance=fin333(s.clock.receiptFinance)+a;}}
  }catch(e){window.__err333=String(e&&e.stack||e);console.error(e);}
+}
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.monthlyFinance==='function'){
+ const b=lifestyleBase282.monthlyFinance;
+ lifestyleBase282.monthlyFinance=function(...a){credit333();return b.apply(this,a);};
+}
+monthlyFinance=function(...args){
+ hold302_333(); // работа, найденная после повестки, — тоже на паузе с первого месяца службы
+ const out=B333.monthlyFinance.apply(this,args);
+ credit333(); // без 282 (или если внутри не дошло) — dr.paid не даст зачислить дважды
  return out;
 };
 if(B333.lines27514)lines27514=function(...a){
@@ -767,7 +776,9 @@ function drWin333(){
   if(s.job)rows.push({label:Cd.job,value:Cd.jobV});
   if(st)rows.push({label:Cd.study,value:Cd.studyV});
  }
- const card={kind:'draft333',area:Cd.area,title:K.title,h2:'hide',build:()=>({rows,need:[],more:[],main:[opts[0].label],settings:[],foot:[],text:false,sub:text})};
+ // 275.95: вторая главная — рабочая «Заплатить вместо службы» (Турция) или «Отсрочка · учёба»; подписи — как optLabel273
+ const nm=l=>String(l).replace(/\s+/g,' ').trim(),alt=opts.slice(1).find(o=>!o.disabled&&(o.fn&&String(o.label).indexOf(K.away)<0)&&o.label!==K.later);
+ const card={kind:'draft333',area:Cd.area,title:K.title,h2:'hide',build:()=>({rows,need:[],more:[],main:[nm(opts[0].label),...(alt?[nm(alt.label)]:[])],settings:[],foot:[],text:false,sub:text})};
  return {title:K.title,text,opts,card};
 }
 function drPick333(how){
@@ -845,7 +856,7 @@ function newsMenu333(cc){
  if(!s)return;
  cc=cc&&countries[cc]?cc:s.country;
  const W=T333.win,{ann,was}=newsRows333(cc),rows=[],more=[];
- const row=(e,soon)=>{const [t,x]=full333(e);return {label:soon?fill333(W.from,{D:ymLabel333(e.ey*12+e.em,'since')}):ymLabel333(e.ey*12+e.em,'nom'),value:t,note:x};};
+ const row=(e,soon)=>{const [t,x]=full333(e);return {label:e.yo?String(e.ey):soon?fill333(W.from,{D:ymLabel333(e.ey*12+e.em,'since')}):ymLabel333(e.ey*12+e.em,'nom'),value:t,note:x};}; // 275.95: yo — только год
  const cnt=n=>{const t=n%10,h=n%100;return n+' '+(t===1&&h!==11?'новость':t>=2&&t<=4&&(h<12||h>14)?'новости':'новостей');};
  if(ann.length)rows.push({label:W.ann,value:cnt(ann.length)},...ann.map(e=>row(e,true)));
  const shown=was.slice(0,12);

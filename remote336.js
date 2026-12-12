@@ -212,7 +212,9 @@ function formatMenu336(){
  const j=job336();if(!j)return toast(T336.whyNoJob);
  const now=fmtNow336(j),sh=share336(emp336(j)),again=()=>formatMenu336();
  const rows=[],opts=[],main=[];
- rows.push({label:'Сейчас',value:cap336(fmtLabel336(now)),note:typeof jobFormatNow270==='function'?jobFormatNow270(j):''});
+ {const v=cap336(fmtLabel336(now));let n=typeof jobFormatNow270==='function'?String(jobFormatNow270(j)||''):'';
+  /* 275.95: «Офис · Офис · рядом с домом» — без повтора формата */if(n.toLowerCase().startsWith(v.toLowerCase()+' · '))n=n.slice(v.length+3);else if(n.toLowerCase()===v.toLowerCase())n='';
+  rows.push({label:'Сейчас',value:v,note:n});}
  rows.push({label:'Дорога',value:hrs336(roadH336(now))+' в неделю'});
  rows.push({label:cap336(in336(emp336(j))),value:'из дома хотя бы иногда около '+Math.round(sh.h*100)+'%',note:'полностью удалённо — около '+Math.round(sh.r*100)+'%'});
  rows.push({label:'Ваша работа',value:remote336Types.word[type336(j.professionId)]||''});
@@ -232,7 +234,7 @@ function formatMenu336(){
  card336('remote336',T336.menuTitle,text,opts,{rows,main},'Работа');
 }
 function card336(kind,title,text,opts,c,area){
- if(typeof nextCard273!=='undefined')nextCard273={kind,area:area||'Работа',title,build:()=>({rows:c.rows||[],need:c.need||[],more:c.more||[],main:c.main||[],text:false,...(c.status?{status:c.status}:{}),...(c.sub?{sub:c.sub}:{})})};
+ if(typeof nextCard273!=='undefined')nextCard273={kind,area:area||'Работа',title,h2:'hide',/* 275.95: заголовок один раз */build:()=>({rows:c.rows||[],need:c.need||[],more:c.more||[],main:c.main||[],text:false,...(c.status?{status:c.status}:{}),...(c.sub?{sub:c.sub}:{})})};
  try{show(title,text,opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 
@@ -565,7 +567,7 @@ function nvDecide336(a){
 }
 function nomadMenu336(cc){
  const r=nomad336[cc];if(!r)return;
- const again=()=>nomadMenu336(cc),R=nvRule336(cc),q=nvQuote336(cc),rows=[],opts=[],main=[],more=[];
+ const again=()=>nomadMenu336(cc),R=nvRule336(cc),q=nvQuote336(cc),rows=[],opts=[],main=[],more=[],need=[];
  let text;
  if(!R){
   text=fill336(T336.nvNone,{C:countries[cc].name,W:r.s.length?'программа появится в '+(r.s[0][0])+' году.':r.why});
@@ -581,6 +583,8 @@ function nomadMenu336(cc){
   if(q.why!==T336.nvWhy.has&&q.why!==T336.nvWhy.citizen){
    opts.push({label:L,hint:q.why||fill336(T336.nvApplyHint,{K:money(q.fee),Q:pct336(R.p),D:R.wait?inM336(q.decide):'сразу'}),disabled:!!q.why,why:q.why,fn:()=>{nvApply336(cc);again();}});
    if(!q.why)main.push(L);
+   // 275.95: нет согласия руководителя — кнопка-исправление «Спросить руководителя» (окно «Работать из другой страны»)
+   else if(q.why===T336.nvWhy.agree&&typeof abCard336==='function')need.push({text:q.why,fix:{label:'Спросить руководителя',hint:'согласие работать из этой страны',fn:()=>abCard336(cc)}});
   }
   more.push({title:'Как это устроено',text:T336.noLocal});
  }
@@ -588,7 +592,7 @@ function nomadMenu336(cc){
  more.push({title:'Налоги',text:remote336Tax.all+(remote336Tax[cc]?' '+remote336Tax[cc]:'')});
  if(job336()?.format==='remote')opts.push({label:'Назад',fn:()=>abCard336(cc)});
  opts.push({label:'Закрыть',fn:()=>{}});
- card336('nomad336',fill336(T336.nvTitle,{C:countries[cc].name}),text,opts,{rows,main,more,sub:R?R.prog:''},'Документы');
+ card336('nomad336',fill336(T336.nvTitle,{C:countries[cc].name}),text,opts,{rows,main,more,need,sub:R?R.prog:''},'Документы');
 }
 // Местная вакансия: разрешение кочевника не в счёт (маршрут документов — как у всех).
 if(B336.rights31)rights31=function(country,v=null,...a){

@@ -416,7 +416,10 @@ if (B278.circleInvite48) circleInvite48 = function (...a) {
  if (s && heroAway278()) return null;
  // На время выбора нового коллегу не заводить: circleEncounter48 молчит, circleMember48 — только из тех, кто на месте.
  const L = living, E = typeof circleEncounter48 === 'function' ? circleEncounter48 : null, M = typeof circleMember48 === 'function' ? circleMember48 : null;
- living = function (id) { const p = L(id); return p && busy278(p) ? undefined : p; };
+ // 275.95: хозяин вашего жилья (родитель, опекун) не «пропадает»: внутри выбора path16 → ensureHome сверяет жильца,
+ // и без него вы «снимали жильё» («Жилищная договоренность закончилась»).
+ const keep95 = s?.housing?.occupant || null;
+ living = function (id) { const p = L(id); return p && id !== keep95 && busy278(p) ? undefined : p; };
  if (E) circleEncounter48 = function () { return null; };
  if (M) circleMember48 = function (sc, mentor = false) {
   const rec = circleRecord48(sc), members = rec.roster.map(id => living(id)).filter(Boolean);

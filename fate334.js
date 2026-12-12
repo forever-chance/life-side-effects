@@ -82,6 +82,11 @@ function fill334(str,o={},pg){
   .replace(/<([^<>|]*)\|([^<>|]*)>/g,(m,a,b)=>pf?b:a)
   .replace(/\{([A-Za-z])\}/g,(m,k)=>o[k]!=null?o[k]:m);
 }
+// 275.95: имена списком — личные, а одинаковые личные (Лео и Лео) — полностью.
+function names95_334(list){
+ const g=(list||[]).map(name334),cnt={};for(const n of g)cnt[n]=(cnt[n]||0)+1;
+ return g.map((n,i)=>cnt[n]>1?String(list[i]?.name||n):n);
+}
 function pick334(list,k){return Array.isArray(list)?list[Math.floor(h334(k)*list.length)%list.length]:list;}
 // Свои машина и велосипед (только чтение transport56).
 function hasVeh334(kind){return (s.transport56?.vehicles||[]).some(v=>v&&v.owner==='player'&&v.status==='owned'&&(kind==='bike'?v.kind==='bike':v.kind!=='bike'));}
@@ -244,7 +249,7 @@ function prep334(g,skip){
 }
 
 // ---------- 4. Арки ----------
-const groupOf334={ill:'health',inj:'health',accident:'health',dis:'home',job:'work',biz:'work',shock:'work',bankrupt:'work',
+const groupOf334={ill:'health',inj:'health',accident:'health',dis:'home',job:'work',biz:'work',shock:'work',bankrupt:'work',work:'work'/* 275.95: банкротство (cat 'work') */,
  left:'left',death:'loss',family:'family',fraud:'money',lawsuit:'money'};
 const whatOf334={ill:'ill',inj:'health',accident:'accident',dis:'home',job:'work',biz:'biz',shock:'shock',bankrupt:'bankrupt',
  left:'left',death:'death',family:'family',fraud:'fraud',lawsuit:'lawsuit'};
@@ -342,12 +347,13 @@ function endArc334(z,A,t,how){
  const others=helpers.filter(p=>!pair||p!==P);
  const W0=person334(A.who);
  let x=how==='died'?fill334(E.died,{},W0&&parent334(W0)==='мама'?'f':'m'):how==='back'?fill334(E.back,{N:name334(W0)},W0?.gender):'';
- const body=others.length?fill334(E.helped,{X:others.map(name334).join(', ')}):pair||how==='back'?'':E.alone;
+ // 275.95: один человек — «Рядом был Анас.»; одинаковые личные имена — полностью
+ const body=others.length===1&&E.helped1?fill334(E.helped1,{X:names95_334(others)[0]},others[0].gender):others.length?fill334(E.helped,{X:names95_334(others).join(', ')}):pair||how==='back'?'':E.alone;
  if(body)x+=(x?' ':'')+body;
  if(pair)x+=(x?' ':'')+fill334(E.pair,{N:name334(P)},P.gender);
- for(const p of absent)x+=' '+fill334(E.absent,{N:name334(p)},p.gender);
+ {const an=names95_334(absent);absent.forEach((p,i)=>{x+=' '+fill334(E.absent,{N:an[i]},p.gender);});}
  rec334(fill334(E.title,{W}),x,'Семья',true);
- z.done.push({n:A.n,t0:A.t0,t,g:A.g,src:A.src,what:W,how:how||null,help:helpers.map(name334),absent:absent.map(name334),pair:pair?name334(P):null});
+ z.done.push({n:A.n,t0:A.t0,t,g:A.g,src:A.src,what:W,how:how||null,help:names95_334(helpers),absent:names95_334(absent),pair:pair?name334(P):null});
  z.done=z.done.slice(-20);
  z.arc=null;
 }
@@ -772,7 +778,7 @@ if(B334.facts309)facts309=function(L,...rest){
    const cap=x=>typeof f309cap==='function'?f309cap(x):x;
    const A=[...(z.done||[])].sort((a,b)=>(b.help?.length||0)-(a.help?.length||0)||a.t0-b.t0)[0];
    if(A)out.push({k:'arc334',v:1,score:1.2+.1*Math.min(3,A.help?.length||0),
-    text:cap(fill334(A.help?.length?T334.fact.arc:T334.fact.arcAlone,{W:A.what,X:(A.help||[]).join(', ')}))});
+    text:cap(fill334(A.help?.length===1&&T334.fact.arc1?T334.fact.arc1:A.help?.length?T334.fact.arc:T334.fact.arcAlone,{W:A.what,X:(A.help||[]).join(', ')}))});
    const L2=(z.luck||[]).find(x=>x.k==='inherit'||x.k==='ticket');
    if(L2)out.push({k:'luck334',v:1,score:.9,text:cap(fill334(T334.fact.luck,{X:L2.k==='inherit'?T334.luck.inherit.title.toLowerCase():T334.luck.ticket.title.toLowerCase()}))});
    out.sort((a,b)=>b.score-a.score||a.k.localeCompare(b.k));

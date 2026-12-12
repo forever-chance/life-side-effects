@@ -47,7 +47,9 @@ function row337(cc){return career337Country[cc]||{cl:'few',read:1,kid:1,cut:.2,r
 function yrs337(m){
  m=Math.max(0,Math.round(fin337(m)));
  if(m<12)return m+' мес.';
- const y=Math.round(m/12),pl=typeof plural273==='function'?plural273:(n,a,b,c)=>c;
+ // 275.95: 18 мес. — «полтора года», 30 — «2,5 года» (было Math.round: «2 года», «3 года»)
+ const y=Math.floor(m/12),r=m%12,pl=typeof plural273==='function'?plural273:(n,a,b,c)=>c;
+ if(r>=6&&y<5)return y===1?'полтора года':y+',5 года';
  return y+' '+pl(y,'год','года','лет');
 }
 function mon337(t,kind){
@@ -408,8 +410,8 @@ function gapMenu337(){
  if(typeof referralMenu==='function')opts.push({label:T.btnRef,hint:T.btnRefHint,fn:referralMenu});
  if(typeof whereCan318==='function')opts.push({label:T.btnWhere,hint:T.btnWhereHint,fn:whereCan318});
  if(typeof openPath16==='function')opts.push({label:T.btnJobs,fn:()=>{if(typeof closeModal==='function')closeModal();openPath16('jobs');}});
- opts.push({label:T.back,fn:()=>{if(typeof closeModal==='function')closeModal();}});
- if(typeof nextCard273!=='undefined')nextCard273={kind:'gap337',area:T.area,title:T.title,h2:'hide',build:()=>({rows,need:[],main,foot:[T.back]})};
+ opts.push({label:T.close,fn:()=>{if(typeof closeModal==='function')closeModal();}}); // 275.95: T.close (T.back — сцена)
+ if(typeof nextCard273!=='undefined')nextCard273={kind:'gap337',area:T.area,title:T.title,h2:'hide',build:()=>({rows,need:[],main,foot:[T.close]})};
  try{show(T.title,'',opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 window.gapMenu337=gapMenu337;
@@ -509,8 +511,10 @@ function scenes337(z,T){
  }
  // «Первое собеседование за …» — приглашение после перерыва от года.
  for(const a of x?.jobApplications||[]){
-  if(!s.job&&a&&a.status==='interview'&&a.v299&&a.g337&&a.g337.src==='gap'&&fin337(a.g337.m)>=C337.iv.minGap&&!a.ivQ&&!queued337('iv337')){
-   a.ivQ=1;s.pending.push({type:'iv337',app:a.id,since:T});break;
+  // 275.95: «Первое собеседование» — раз за перерыв (z.ivF — начало перерыва), а не на каждое приглашение
+  const gf=s.career337?.gm?.from??null;
+  if(!s.job&&a&&a.status==='interview'&&a.v299&&a.g337&&a.g337.src==='gap'&&fin337(a.g337.m)>=C337.iv.minGap&&!a.ivQ&&!(gf!=null&&z.ivF===gf)&&!queued337('iv337')){
+   a.ivQ=1;if(gf!=null)z.ivF=gf;s.pending.push({type:'iv337',app:a.id,since:T});break;
   }
  }
  // «Место ждёт, но не то» — декрет кончился, всего за три года не меньше months.
@@ -522,10 +526,12 @@ function scenes337(z,T){
    const end=l.status==='active'?fin337(l.ends,-99):fin337(l.ended,-99);
    if(!(end<=T&&T-end<=1))continue;
    l.b337=1;
-   if(leaveMonths337()>=C337.back.months&&h337('back|'+l.id)<row337(s.country).back&&!queued337('back337'))s.pending.push({type:'back337',leave:l.id,since:T});
+   if(leaveMonths337()>=C337.back.months&&h337('back|'+l.id)<row337(s.country).back&&!queued337('back337'))s.pending.push({type:'back337',leave:l.id,since:T,jk:jobKey337_95()}); // 275.95: та же работа
   }
  }
 }
+// 275.95: ключ нынешней работы — для «Место ждёт, но не то» (окно о той же работе).
+function jobKey337_95(){const j=s.job;return j?[j.employer||'',j.title||'',j.professionId||'',j.start??''].join('|'):'';}
 function skip337(q){
  if(s.pending[0]===q)s.pending.shift();
  save();
@@ -547,7 +553,9 @@ function ivChances337(a){
  const care=g.why==='child'||g.why==='care';
  const hon=(care?(I.honest[cl]??0)+I.honestCare:0)+(fin337(g.m)<=I.shortGap?I.honestShort:0);
  const sk=fresh?I.skills[1]:strong?I.skills[2]:I.skills[0];
- return {honest:cap(pi+hon),skills:cap(pi+sk),joke:cap(pi+(h337('joke|'+a.id)<.5?I.joke[1]:I.joke[0])),now:cap(pi),fresh};
+ const honest=cap(pi+hon);
+ // 275.95: «Отшутиться» — не выше «Рассказать честно» (CHANGES-337)
+ return {honest,skills:cap(pi+sk),joke:Math.min(cap(pi+(h337('joke|'+a.id)<.5?I.joke[1]:I.joke[0])),Math.max(I.lo,honest-.01)),now:cap(pi),fresh};
 }
 function openWin337(q){
  if(!s||s.dead||!on337())return skip337(q);
@@ -579,6 +587,8 @@ function openWin337(q){
  }
  if(q.type==='back337'){
   if(!s.job)return skip337(q);
+  // 275.95: окно устарело — декрет снова идёт (новый) или работа уже другая
+  try{const L=(family54().leaves||[]).find(l=>l&&l.id===q.leave);if(!L||typeof parentalLeave54==='function'&&parentalLeave54('player'))return skip337(q);if(q.jk&&q.jk!==jobKey337_95())return skip337(q);}catch(e){}
   const B=T.back;
   return show(B.title,B.text,[
    {label:B.agree,hint:B.agreeHint,fn:done337(q,()=>{log(B.rec,B.recText,'Работа');save();render();})},

@@ -239,6 +239,8 @@ function aunts339(){
   try{
    let cousinsLeft=C339.aunts.cousins;
    for(const X of pars){
+    // 275.95: прежний герой (продолжение 274) — его братья и сёстры решены его жизнью; задним числом не заводить.
+    if(X.died274||X.id===s.continuedFrom274?.id)continue;
     const gps=[...(g.parents.get(X.id)||[])].map(id=>g.people.get(id)).filter(p=>p&&p.id!=='player'&&p.bio27);
     if(!gps.length)continue;
     const ids=new Set(gps.map(q=>q.id));
@@ -630,8 +632,10 @@ function openWin339(q){
   const A=T339.news,o={N:p.name,l:lc339(L),L,M:tel.name,m:['Мать','Отец'].includes(tel.role)?T339.parentWord[tel.gender==='f'?'f':'m']:lc339(label339(tel,g)),Q:''},sx={...hg,n:p.gender,m:tel.gender};
   o.Q=say339(A[q.k]||A.baby,o,sx);
   const rec=t=>log(say339(A.rec,o,sx),say339(t,o,sx),'Семья');
-  shown339(q);return show(say339(A.title,o,sx),say339(A.text,o,sx),[
-   {label:A.calm,hint:say339(A.calmHint,o,sx),fn:done339(q,()=>{rel339(p,{trust:2},key);rec(A.recCalm);})},
+  // 275.95: о своей свадьбе «вы ещё никому не рассказывали» не пишем; подсказка «обрадуется» — только о радостном
+  const ch=typeof A.calmHint==='object'?(A.calmHint[q.k]||A.calmHint.baby):A.calmHint;
+  shown339(q);return show(say339(A.title,o,sx),say339(q.k==='wed'&&A.textWed?A.textWed:A.text,o,sx),[
+   {label:A.calm,hint:say339(ch,o,sx),fn:done339(q,()=>{rel339(p,{trust:2},key);rec(A.recCalm);})},
    {label:A.quiet,hint:say339(A.quietHint,o,sx),fn:done339(q,()=>{rel339(tel,{strain:2},key);(z.quiet??={})[tel.id]=T+C339.news.quiet;rec(A.recQuiet);})},
    {label:A.short,hint:say339(A.shortHint,o,sx),fn:done339(q,()=>{rel339(p,{strain:1},key);rec(A.recShort);})}
   ]);

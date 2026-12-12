@@ -954,5 +954,5 @@ cooldown277.push([/^(Праздничный стол$|Совет · |Выход�
 pendingClass277.hol339='ordinary';pendingClass277.adv339='ordinary';pendingClass277.aunt339='ordinary';pendingClass277.step339='ordinary';pendingClass277.news339='ordinary';
 Object.assign(windowCooldown277,{hol339:12,adv339:6,aunt339:6,step339:1,news339:3});
 freqTable277.kin339={tempo:true,quiet:true};
-yearPhrases277.push([/^Праздничный стол$/,()=>'Праздник встречали с роднёй.'],[/^Родня партнёра · /,()=>'Познакомились с семьёй партнёра.'],
+yearPhrases277.push([/^Праздничный стол$/,()=>'Праздник встречали с роднёй.'],[/^Родня партнёра · /,()=>'Узнали ближе семью партнёра.'/* 275.95: и у давней пары */],
  [/^(Совет · |Выходные у родни · |Новый человек · |Уже знают · )/,()=>'']);

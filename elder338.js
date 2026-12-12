@@ -431,7 +431,7 @@ function circleOpts338(P){
 }
 function circleMenu338(id){
  const P=living(id);if(!P||!on338())return;
- const C=T338.circle,rows=circleRows338(P),opts=circleOpts338(P),vis=opts.filter(o=>!o.hidden).map(o=>o.label);
+ const C=T338.circle,rows=circleRows338(P),opts=circleOpts338(P),vis=main95_338(opts,[C.back]); // 275.95: главные — только рабочие, подписи как optLabel273
  const title=fill338(C.title,{p:P});
  if(typeof nextCard273!=='undefined'){
   nextCard273={kind:'circle338',area:T338.area,build:()=>({rows,need:[],more:[],main:vis.slice(0,2),foot:[C.back],text:false,sub:C.text,mainSecondary:true,moreHint:''})};
@@ -739,9 +739,15 @@ function winHeavy338(q){
   opt338(S.opts.none,()=>{})]};
 }
 const win338={tired:winTired338,partner:winPartner338,inlaw:winInlaw338,heavy:winHeavy338};
+// 275.95: главные кнопки карточки — только рабочие (не серые, не «Назад»), подписи без неразрывных пробелов (как
+// optLabel273): иначе mainFound273 карточку не узнавал и окно шло без текста сцены.
+function main95_338(opts,skip){
+ const norm=l=>String(l??'').replace(/\s+/g,' ').trim(),sk=new Set((skip||[]).map(norm));
+ return (opts||[]).filter(o=>o&&!o.hidden&&!o.disabled&&typeof o.label==='string'&&!sk.has(norm(o.label))).map(o=>norm(o.label));
+}
 function show338(title,text,opts){
- const vis=(opts||[]).filter(o=>o&&!o.hidden).map(o=>o.label);
- if(typeof nextCard273!=='undefined'&&vis.length){
+ const vis=main95_338(opts);
+ if(typeof nextCard273!=='undefined'&&(opts||[]).some(o=>o&&!o.hidden)){
   nextCard273={kind:'el338',area:T338.area,build:()=>({rows:[],need:[],more:[],main:vis.slice(0,2),foot:[],text:false,sub:text,mainSecondary:true,moreHint:''})};
   try{return show(title,'',opts);}finally{nextCard273=null;}
  }
