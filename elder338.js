@@ -164,6 +164,8 @@ function shiftLoad338(q,except){
 function layers338(p,gross){
  const out={gross,sp:0,kin:0,net:gross};
  if(!on338()||!p||!(gross>0))return out;
+ // Мягкий вход: до снимка первого месяца (старое сохранение, новая жизнь) слоёв нет — как было.
+ if(st338r()?.init==null)return out;
  const c=p.aging58?.care;
  if(c&&c.place338&&c.status==='active')return out;
  if(p.care338?.legacy&&c)return out;
@@ -228,7 +230,7 @@ function kinOdds338(P,q){
  let p=K.base+(fin338(q.inner?.trust??50)-50)*K.trust+(fin338(q.bond??50)-50)*K.bond-fin338(q.inner?.strain)*K.strain;
  if(childOf338(P,q))p+=K.child;
  if(youngKids338(q))p-=K.kids;
- try{if(typeof adultJob55==='function'&&adultJob55(q))p-=K.job;}catch(e){}
+ if(q.bio27?.job||q.agency55?.job)p-=K.job; // только чтение: adultJob55 заводит agency55
  if((q.bio27?.health??90)<60)p-=K.weak;
  try{if(typeof elder311Country==='object'&&elder311Country[P.country]?.multi)p+=K.custom;}catch(e){}
  return Math.max(K.min,Math.min(K.max,p));
@@ -397,7 +399,6 @@ function circleOpts338(P){
 }
 function circleMenu338(id){
  const P=living(id);if(!P||!on338())return;
- try{updateAging58(P);}catch(e){}
  const C=T338.circle,rows=circleRows338(P),opts=circleOpts338(P),vis=opts.filter(o=>!o.hidden).map(o=>o.label);
  const title=fill338(C.title,{p:P});
  if(typeof nextCard273!=='undefined'){
@@ -445,10 +446,18 @@ for(const k of ['busy298','busy300','busy303','busy311']){
  }catch(e){console.error(e);}
 }
 function close338(P){return parent338(P)||!!inlaw338(P)||P?.role==='Партнер';}
+// Окно ставим, когда есть место (не ждёт другое окно сцен, прошла пауза); нет места — ждёт в z.want до полугода.
 function queue338(kind,t,extra){
  const z=st338();
- if(busy338()||t-z.last<elder338Cfg.sceneGap)return false;
+ z.want=(z.want||[]).filter(w=>!(w.kind===kind&&w.n===extra.n));
+ if(busy338()||t-z.last<elder338Cfg.sceneGap){z.want.push({kind,t,...extra});return false;}
  s.pending.push({type:'el338',kind,t,...extra});z.last=t;return true;
+}
+function wantMonth338(z,t){
+ z.want=(z.want||[]).filter(w=>t-w.t<=6);
+ if(!z.want.length||busy338()||t-z.last<elder338Cfg.sceneGap)return;
+ const w=z.want.shift(),{kind,...extra}=w;
+ s.pending.push({type:'el338',kind,...extra,t});z.last=t;
 }
 function month338(){
  if(!on338()||!s.clock)return;
@@ -476,6 +485,7 @@ function month338(){
  try{partnerMonth338(z,t);}catch(e){console.error(e);}
  try{inlawMonth338(z,t);}catch(e){console.error(e);}
  try{heavyMonth338(z,t);}catch(e){console.error(e);}
+ try{wantMonth338(z,t);}catch(e){console.error(e);}
 }
 // Второй родитель: здоровье понемногу уходит; полтора года тяжёлой нагрузки — устал (берёт меньше до передышки).
 function spouseMonth338(z,p,t){
@@ -486,6 +496,8 @@ function spouseMonth338(z,p,t){
  if(!w||w.sid!==q.id){w=z.sp[p.id]={sid:q.id,m:0,tired:0,t0:t};if(close338(p)&&p.role!=='Партнер')rec338('spouse',{p,k:q});}
  if(q.bio27&&Number.isFinite(q.bio27.health))q.bio27.health=Math.max(10,q.bio27.health-K.drain*sp);
  w.m=sp>=K.heavyH?w.m+1:Math.max(0,w.m-1);
+ // Год с лишним без тяжёлой нагрузки — отдохнул сам (снова берёт, сколько может).
+ if(w.tired&&w.m===0&&t-w.tired>=K.rest)w.tired=0;
  if(!w.tired&&w.m>=K.tireM){
   w.tired=t;
   rec338('tired',{p,k:q});
@@ -552,7 +564,7 @@ function inlawMonth338(z,t){
   const via=inlaw338(P);
   if(!via){z.req[r.id]=t;continue;}
   if(P.elder27561||!(netNow338(P)>0)){z.req[r.id]=t;continue;}
-  if(queue338('inlaw',t,{n:P.id,k:via.id,req:r.id}))z.req[r.id]=t;
+  queue338('inlaw',t,{n:P.id,k:via.id,req:r.id});z.req[r.id]=t;
   return;
  }
 }
@@ -678,7 +690,6 @@ function openWin338(q){
 
 // ---------- Продолжение 274 ----------
 if(B338.transformLife274)transformLife274=function(F,...rest){
- const out=B338.transformLife274.call(this,F,...rest);
- try{if(F)delete F.elder338;}catch(e){console.error(e);}
- return out;
+ try{return B338.transformLife274.call(this,F,...rest);}
+ finally{try{if(F)delete F.elder338;}catch(e){console.error(e);}}
 };
