@@ -118,7 +118,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
     if (run(0)) {
       const order = ORD.scripts(INDEX0);
       const d = order.indexOf('divorce341-data.js'), j = order.indexOf('divorce341.js'), k = order.indexOf('forks306.js'), q = order.indexOf('fixes27590.js');
-      check(!BASE && d > order.indexOf('kin339.js') && j === d + 1 && q > j && k > j && ORD.tail(order, j, k), '0. divorce341-data.js и divorce341.js — после kin339.js, перед fixes27590.js и forks306.js', order.slice(Math.max(0, d - 2), j + 3));
+      check(!BASE && d > order.indexOf('family340.js') && order.indexOf('family340.js') > 0 && j === d + 1 && q > j && k > j && ORD.tail(order, j, k), '0. divorce341-data.js и divorce341.js — после family340.js, перед fixes27590.js и forks306.js', order.slice(Math.max(0, d - 2), j + 3));
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(!BASE && off.includes('divorce341.js') && off.includes('divorce341-data.js') && JSON.stringify(off) === raw && !raw.endsWith('\n'), '0. offline-assets.json: оба файла, одна строка без перевода строки');
       const w = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').match(/life-offline-317\.(\d+)/);
