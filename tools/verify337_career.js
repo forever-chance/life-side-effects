@@ -413,6 +413,120 @@ async function page(browser, { country = 'de', seed = 334, gender = 'f', on = tr
       console.log('     сцены: ' + JSON.stringify(r && r.scenes) + ' · выходов на работу: ' + (r && r.offers) + ' · след: ' + (r && r.last));
       await ctx.close();
     }
+
+    // ---------- 10. Находки проверки ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 33710, gender: 'm' });
+      const r = await ev(pg, () => {
+        const out = {};
+        const hire = (p) => { const x = path16(), v = __vac(p); v.id = 'h' + s.clock.ticks + '-' + Math.random(); x.vacancies.push(v); const a = { id: 'app-' + v.id, vacancy: { ...v }, status: 'accepted', probability: 1 }; x.jobApplications.push(a); startJob16(a.id); return a; };
+        // (1) Новая жизнь: 4 мес. без работы, 36 мес. учёбы, работа в месяц выпуска — следа перерыва нет.
+        __month();
+        s.age = 20; s.birthYear = s.year - 20;
+        const x = path16(); s.job = null; x.diplomas = []; x.educationHistory = []; x.experience.employment = [{ title: 'X', end: s.clock.ticks, months: 3, reason: 'quit' }];
+        for (let i = 0; i < 4; i++) __month();
+        out.g4 = gapM337();
+        x.study = { status: 'paused', program: 'x337' };
+        for (let i = 0; i < 6; i++) __month();
+        out.gmStudy = s.career337.gm;
+        // подработка студента через startJob16 — без следа
+        const p = professions16.find(q => !q.license && profSpec318(q.id) && !(jobEligibility16(fakeVac318(q)).why || []).length) || professions16[0];
+        hire(p); out.lastStudentJob = s.career337.last; s.job = null; x.experience.employment = [];
+        for (let i = 0; i < 30; i++) __month();
+        x.study = null; x.educationHistory.push({ ended: s.clock.ticks, status: 'completed' });
+        hire(p); out.lastGrad = s.career337.last;
+        __month(); out.lastGrad2 = s.career337.last;
+        // запасной путь месяца: работа без startJob16 после учёбы — следа нет
+        s.job = null; x.experience.employment = [{ title: p.title, profession: p.id, end: s.clock.ticks, months: 1, reason: 'quit' }];
+        for (let i = 0; i < 5; i++) __month();
+        x.study = { status: 'paused', program: 'x337' }; __month(); x.study = null; x.educationHistory.push({ ended: s.clock.ticks, status: 'completed' });
+        s.job = { title: p.title, professionId: p.id, salary: 1000, tenure: 0 }; __month(); out.lastFallback = s.career337.last;
+        // (2) Работающий с недавним перерывом: без «Первого собеседования», тексты — «недавний перерыв».
+        __gap(26, 'redundancy', 36); s.career337.last = null; __month();
+        const p2 = professions16.find(q => q.id === path16().experience.employment.at(-1).profession);
+        const a1 = hire(p2); out.res = s.career337.last && s.career337.last.m;
+        for (let i = 0; i < 6; i++) __month();
+        const v2 = __vac(p2); v2.id = 'v2-337'; v2.employer = 'Другая'; path16().retry = {};
+        applyJob16(v2.id); const a2 = path16().jobApplications.at(-1);
+        out.src2 = a2.g337 && a2.g337.src; a2.status = 'interview'; s.pending = [];
+        __month(true);
+        out.iv2 = s.pending.some(q => q.type === 'iv337') || (s.director277?.g?.held || []).some(h => h.q?.type === 'iv337');
+        s.pending = [];
+        const card2 = vacancyBuild273(a2.vacancy, a2, { detail: [] }); out.note2 = ((card2.rows || []).find(q => q.label === career337T.cardCut) || {}).note || '';
+        a2.status = 'interviewing'; a2.interviewRoll = 0; const n0 = s.log[0];
+        finishTask({ id: 't2-337', kind: 'pathInterview', application: a2.id, state: 'active', progress: 1, duration: 1 });
+        out.rec2 = s.log[0] !== n0 ? s.log[0].text : '';
+        // (3) Ребёнок — тому, кто сидит с ним.
+        const kidCase = (gender, partner) => {
+          __gap(0, 'redundancy', 34); path16().experience.employment.at(-1).end = s.clock.ticks; s.gender = gender; s.career337.gm = null;
+          const kid = __person('Сын', 80, 1); kid.bio27 = { parents: ['player'] }; kid.parents = ['player'];
+          if (partner) __partner({ g: partner });
+          for (let i = 0; i < 12; i++) __month();
+          const w = eff337().why; s.people = s.people.filter(q => q !== kid && q.role !== 'Партнер'); return w;
+        };
+        out.kidMwithF = kidCase('m', 'f'); out.kidF = kidCase('f', 'm'); out.kidMalone = kidCase('m', null);
+        // (4) Нет права работать — программа серая, без «шанс».
+        __gap(20, 'quit', 33); __month();
+        const keepC = s.citizenships, keepCs = s.citizenship; s.citizenships = ['zz']; s.citizenship = 'zz'; path16().permits = [];
+        const q4 = retQuote337(); out.right = q4.why;
+        const c4 = __cap(() => gapMenu337(), /Перерыв в работе/);
+        out.btn4 = c4 && c4.o.find(o => /^Программа возвращения/.test(o.label));
+        s.citizenships = keepC; s.citizenship = keepCs;
+        // (5) Служба 333 — своя причина, почти без штрафа, без «Паузы в резюме».
+        __gap(0, null, 19); path16().experience.employment = []; s.career337.gm = null; s.career337.cvQ = null;
+        const keepSvc = window.svc333; window.svc333 = () => ({ t0: 0, m: 9999, cc: s.country });
+        for (let i = 0; i < 12; i++) __month();
+        window.svc333 = keepSvc; path16().search = true; path16().searchView78 = { ...path16().view }; s.pending = [];
+        for (let i = 0; i < 4; i++) __month(true);
+        const E5 = eff337(); out.svc = { why: E5.why, pen: E5.pen, cut: E5.cut, lost: pen337(E5.m, 'lost', s.country) };
+        out.cv5 = s.pending.some(q => q.type === 'cv337') || (s.director277?.g?.held || []).some(h => h.q?.type === 'cv337');
+        s.pending = [];
+        // (6) «Место ждёт, но не то» — по фактическому концу декрета (заменён давно — нет, только что — да).
+        __adult(33); s.pending = []; career337Country.de.back = 1;
+        const kid6 = __person('Дочь', 80, 1); kid6.bio27 = { parents: ['player'] };
+        const fam = family54(), T = s.clock.ticks;
+        fam.leaves.push({ id: 'old6', child: kid6.id, person: 'player', status: 'replaced', started: T - 30, ends: T + 1, ended: T - 16, employer: null });
+        __month(true); out.back6old = s.pending.some(q => q.type === 'back337' && q.leave === 'old6');
+        s.pending = [];
+        fam.leaves.push({ id: 'new6', child: kid6.id, person: 'player', status: 'replaced', started: s.clock.ticks - 13, ends: s.clock.ticks + 6, ended: s.clock.ticks, employer: null });
+        __month(true); out.back6new = s.pending.some(q => q.type === 'back337' && q.leave === 'new6') || (s.director277?.g?.held || []).some(h => h.q?.type === 'back337');
+        s.pending = [];
+        // (7) Экран: «идёт, ещё N мес.», кнопка без «шанс», «чему научились» — по курсу, абзац внутри блока поиска.
+        const p7 = __gap(20, 'quit', 33); __month();
+        task16('ret337', 'Программа возвращения · X', 3, { pid337: p7.id, conv337: .5, roll337: .9, kind337: 'state' }, 15);
+        { const keep = show; let rows = null; show = function () { rows = nextCard273 && nextCard273.build().rows; }; try { gapMenu337(); } finally { show = keep; } out.liveRow = JSON.stringify(rows); }
+        s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'ret337');
+        const v7 = __vac(p7); path16().retry = {}; path16().jobApplications = []; applyJob16(v7.id); const a7 = path16().jobApplications.at(-1);
+        a7.g337.m = 16; a7.g337.why = 'child';
+        const c7a = ivChances337(a7);
+        s.career337.fresh = s.clock.ticks; s.career337.gm.from = s.clock.ticks - 20;
+        const c7b = ivChances337(a7);
+        out.iv7 = { noCourse: [c7a.honest, c7a.skills], course: [c7b.honest, c7b.skills] };
+        path16().search = true; path16().searchView78 = { ...path16().view };
+        const html = searchBlock2732(); const d = document.createElement('div'); d.innerHTML = html;
+        out.inside = !!d.querySelector('.search2732 .gap337');
+        out.toastEmpty = 0; const ot = toast; toast = m => { if (!m) out.toastEmpty++; };
+        const keepVo = vacOdds299; vacOdds299 = () => null;
+        __gap(0, 'redundancy', 47); path16().experience.employment.at(-1).end = s.clock.ticks;
+        s.pending = [{ type: 'lost337', end: s.clock.ticks }];
+        const c8 = __cap(() => resolvePending(), /Новая работа/); out.lostX = c8 && c8.x;
+        vacOdds299 = keepVo;
+        s.pending = [{ type: 'lost337', end: s.clock.ticks }]; resolvePending(); path16().search = true; __click(/^Искать своё/);
+        toast = ot;
+        return out;
+      });
+      check(!BASE && r && r.g4 >= 3 && r.gmStudy === null && r.lastStudentJob === null && r.lastGrad === null && r.lastGrad2 === null && r.lastFallback === null, '10.1 учёба закрывает перерыв: ни подработка студента, ни работа после выпуска (и запасным путём месяца) следа не дают', r);
+      check(!BASE && r && r.res >= 26 && r.src2 === 'res' && !r.iv2 && /недавний перерыв/.test(r.note2) && /недавний перерыв/.test(r.rec2) && !/перерыв \d/.test(r.rec2), '10.2 работающему — без «Первого собеседования», в записи и на карточке — «недавний перерыв»', r && { res: r.res, src2: r.src2, iv2: r.iv2, note2: r.note2, rec2: r.rec2 });
+      check(!BASE && r && r.kidMwithF === 'lost' && r.kidF === 'child' && r.kidMalone === 'child', '10.3 «уход за ребёнком» — тому, кто сидит с ребёнком (не отцу при партнёрше дома)', r && [r.kidMwithF, r.kidF, r.kidMalone]);
+      check(!BASE && r && r.right === 'Нет права работать в этой стране' && r.btn4 && r.btn4.disabled && r.btn4.label === 'Программа возвращения', '10.4 нет права работать — программа серая с причиной, без «шанс N%»', r && { right: r.right, btn4: r.btn4 });
+      check(!BASE && r && r.svc.why === 'service' && r.svc.pen < r.svc.lost / 3 && r.svc.cut < .04 && !r.cv5, '10.5 после службы 333 — причина «служба», почти без штрафа, без «Паузы в резюме»', r && { svc: r.svc, cv5: r.cv5 });
+      check(!BASE && r && !r.back6old && r.back6new, '10.6 «Место ждёт, но не то» — по фактическому концу декрета', r && [r.back6old, r.back6new]);
+      check(!BASE && r && /идёт, ещё 3 мес\./.test(r.liveRow || '') && !/ {2}|· "/.test(r.liveRow || ''), '10.7 строка программы — «идёт, ещё 3 мес.», без двойных пробелов', r && r.liveRow && r.liveRow.slice(0, 600));
+      check(!BASE && r && r.iv7.noCourse[0] > r.iv7.noCourse[1] && r.iv7.course[1] > r.iv7.course[0], '10.7 «Первое собеседование»: без курса честно лучше, после курса — рассказать, чему научились', r && r.iv7);
+      check(!BASE && r && r.inside && r.toastEmpty === 0 && r.lostX && !/—%|\d+% откликов/.test(r.lostX), '10.7 абзац о перерыве — внутри блока поиска; пустых подсказок нет; без числа — другая фраза', r && { inside: r.inside, toastEmpty: r.toastEmpty, lostX: r.lostX });
+      check(!BASE && errors.length === 0, '10. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
   } catch (e) { console.error(e); fail++; }
   finally { await browser.close(); }
   console.log('\nИтого: ' + pass + ' ok, ' + fail + ' FAIL');

@@ -79,10 +79,22 @@ function arrival337(){
  return null;
 }
 // Что было в этом месяце (только чтение).
+// С ребёнком сидит тот, кто сидит: героиня, герой в декрете или герой, у которого дома нет партнёрши (один или с
+// партнёром-мужчиной). Иначе месяц мужчины — не «уход за ребёнком», а прежняя причина.
+function carer337(){
+ if(s.gender==='f')return true;
+ try{if(typeof parentalLeave54==='function'&&parentalLeave54('player'))return true;}catch(e){}
+ let P=null;try{P=typeof currentPartner==='function'?currentPartner():null;}catch(e){P=null;}
+ if(!P||P.alive===false)return true;
+ let home=!!P.cohabit;try{if(!home&&typeof livesWith75==='function')home=!!livesWith75(P);}catch(e){}
+ return !home||P.gender!=='f';
+}
+function service337(t){try{return typeof svc333==='function'&&!!svc333(t);}catch(e){return false;}}
 function monthWhy337(){
+ if(service337(t337()))return 'service';
  try{if(s.illness||(typeof sickNow92==='function'&&sickNow92()))return 'ill';}catch(e){}
  try{
-  if((s.people||[]).some(p=>p&&p.alive!==false&&fin337(p.age,99)<3&&typeof ownChild53==='function'&&ownChild53(p)&&(typeof childLocal55!=='function'||childLocal55(p))))return 'child';
+  if((s.people||[]).some(p=>p&&p.alive!==false&&fin337(p.age,99)<3&&typeof ownChild53==='function'&&ownChild53(p)&&(typeof childLocal55!=='function'||childLocal55(p)))&&carer337())return 'child';
  }catch(e){}
  try{if(typeof elderSelfHours58==='function'&&elderSelfHours58()>0)return 'care';}catch(e){}
  try{
@@ -136,7 +148,9 @@ function eff337(cc0){
  const z=s.career337,T=t337(),cc=cc0&&career337Country[cc0]?cc0:s.country,m=gapM337();
  const out={m,why:null,pen:0,cut:0,src:null,from:null,fresh:null,cv:null,res:null,cc};
  if(m>0){
-  const from=T-m,gm=z?.gm&&z.gm.from===from?z.gm:null;
+  // Перерыв, который ведёт месяц, — тот же, пока он не прервался (у ни разу не работавших gapMonths299 считает от
+  // 18 лет целыми годами, и «начало» сдвигается каждый месяц).
+  const gm=z?.gm||null,from=gm?gm.from:T-m;
   out.from=from;
   out.why=gm?whyOf337(gm,m):startWhy337(); // до первого месяца — только по хранимому (отрисовка не пишет)
   let pen=pen337(m,out.why,cc),cut=cut337(m,out.why,cc,s.age);
@@ -234,7 +248,7 @@ if(B337.finishTask)finishTask=function(t,...rest){
     const rec=s.log?.[0]!==n0?s.log[0]:null,g=a.g337;
     if(rec&&rec.title==='Предложение о работе'){
      const f=v=>money337(localAmount16(v,a.vacancy.country)/12);
-     rec.text=String(rec.text||'').replace(/\.?$/,'.')+fill337(T337.offerCut,{S:f(r.n),O:f(r.o),M:yrs337(g.m),W:T337.why[g.why]||''});
+     rec.text=String(rec.text||'').replace(/\.?$/,'.')+fill337(g.src==='res'?T337.offerCutRes:T337.offerCut,{S:f(r.n),O:f(r.o),M:yrs337(g.m),W:T337.why[g.why]||''});
     }
    }
   }
@@ -247,9 +261,10 @@ if(B337.startJob16)startJob16=function(id,...rest){
  const had=!!s.job;let E=null;try{if(!had)E=eff337();}catch(e){}
  const out=B337.startJob16.call(this,id,...rest);
  try{
-  if(!had&&s.job&&E&&E.m>0){
-   const z=st337();
-   z.last={m:E.m,why:E.why,cc:s.country,t0:t337(),pen:Math.round(E.pen*1000)/1000,cut:Math.round(E.cut*1000)/1000};
+  if(!had&&s.job&&s.career337){
+   const z=s.career337;
+   // След остаётся только от настоящего перерыва (учёба, своё дело, гонорары перерыв закрывают — E.m 0).
+   if(E&&E.m>0)z.last={m:E.m,why:E.why,cc:s.country,t0:t337(),pen:Math.round(E.pen*1000)/1000,cut:Math.round(E.cut*1000)/1000};
    z.gm=null;z.cv=null;
   }
  }catch(e){console.error(e);}
@@ -267,6 +282,11 @@ function lastProf337(){
  return null;
 }
 function retTask337(){return (s.clock?.tasks||[]).find(t=>t&&t.kind==='ret337'&&!['completed','cancelled'].includes(t.state))||null;}
+function canWork337(cc){
+ try{if(typeof permission16==='function'&&permission16(cc,'work'))return true;}catch(e){}
+ try{if(typeof rights31==='function'){const r=rights31(cc);return !!(r&&r.hours>0);}}catch(e){}
+ return typeof permission16!=='function';
+}
 function retQuote337(){
  const cc=s.country,R=row337(cc),C=C337.ret,W=T337.retWhy,T=t337(),z=s.career337;
  const q={kind:R.ret,months:C.months,hours:C.hours,acc:0,conv:R.conv,p:null,why:''};
@@ -274,6 +294,7 @@ function retQuote337(){
  if(!R.ret)q.why=W.none;
  else if(s.job)q.why=W.job;
  else if(fin337(s.age)<C.age[0]||fin337(s.age)>C.age[1])q.why=fill337(W.age,{A:C.age[0],B:C.age[1]});
+ else if(!canWork337(cc))q.why=W.right;
  else if(retTask337())q.why=W.live;
  else if(m<C.minGap)q.why=fill337(W.gap,{M:C.minGap});
  else if(!p)q.why=W.prof;
@@ -370,10 +391,10 @@ function gapMenu337(){
  }else rows.push({label:T.rowGap,value:T.rowGapNone});
  if(E.res&&(E.res.pen>.005||E.res.cut>.005))rows.push({label:T.rowRes,value:fill337(T.rowResV,{W:T.why[E.res.why]||'',X:pc337(E.res.pen),Y:pc337(E.res.cut),D:mon337(E.res.until,'in')})});
  const lt=retTask337();
- if(lt)rows.push({label:T.rowRet,value:fill337(T.rowRetLive,{D:typeof taskLeft273==='function'&&typeof answerIn273==='function'?answerIn273(taskLeft273(lt),'',''):''})});
+ if(lt)rows.push({label:T.rowRet,value:fill337(T.rowRetLive,{M:yrs337(Math.max(1,Math.ceil(fin337(lt.duration,1)-fin337(lt.progress,0))))})});
  const q=retQuote337();
  if(q.kind&&!s.job){
-  const lab=fill337(T.btnRet,{X:pc337(q.acc)});
+  const lab=q.why?T.btnRetNo:fill337(T.btnRet,{X:pc337(q.acc)});
   opts.push({label:lab,hint:q.why||fill337(T.btnRetHint,{M:q.months,H:q.hours,Y:pc337(q.conv)}),disabled:!!q.why,why:q.why,fn:applyRet337});
   if(!q.why)main.push(lab);
  }else if(!q.kind&&E.m>0)rows.push({label:T.rowRet,value:T.noRet});
@@ -400,16 +421,16 @@ if(B337.vacancyBuild273)vacancyBuild273=function(v,a,ctx,...rest){
   if(!card||!on337())return card;
   const T=T337,rows=card.rows||(card.rows=[]);
   if(a?.g337?.done&&a.g337.o>0){
-   rows.push({label:T.cardCutDone,value:fill337(T.cardCutDoneV,{X:pc337(1-a.vacancy.salary/a.g337.o),M:yrs337(a.g337.m)})});
+   rows.push({label:T.cardCutDone,value:fill337(a.g337.src==='res'?T.cardCutDoneRes:T.cardCutDoneV,{X:pc337(1-a.vacancy.salary/a.g337.o),M:yrs337(a.g337.m)})});
   }else if(!a&&v&&!v.trainee305&&!v.inbound297&&!v.ret337){
    const E=eff337(v.country);
    if(E&&E.cut>.005&&Number.isFinite(v.salary)){
     const W=T.why[E.why||E.res?.why]||'';
-    rows.splice(1,0,{label:T.cardCut,value:fill337(T.cardCutV,{S:money337(localAmount16(Math.round(v.salary*(1-Math.round(E.cut*1000)/1000)),v.country)/12)}),note:fill337(T.cardCutN,{X:pc337(E.cut),M:yrs337(E.m||E.res?.m||0),W})});
+    rows.splice(1,0,{label:T.cardCut,value:fill337(T.cardCutV,{S:money337(localAmount16(Math.round(v.salary*(1-Math.round(E.cut*1000)/1000)),v.country)/12)}),note:fill337(E.src==='res'?T.cardCutNRes:T.cardCutN,{X:pc337(E.cut),M:yrs337(E.m||E.res?.m||0),W})});
    }
    if(E&&(E.m>0||E.src)&&Array.isArray(card.more))card.more.push({title:T.more,text:readText337(E)});
   }else if(a?.g337&&a.status!=='employed'&&!a.g337.done&&a.g337.cut>.005){
-   rows.splice(1,0,{label:T.cardCut,value:fill337(T.cardCutV,{S:money337(localAmount16(Math.round(a.vacancy.salary*(1-a.g337.cut)),a.vacancy.country)/12)}),note:fill337(T.cardCutN,{X:pc337(a.g337.cut),M:yrs337(a.g337.m),W:T.why[a.g337.why]||''})});
+   rows.splice(1,0,{label:T.cardCut,value:fill337(T.cardCutV,{S:money337(localAmount16(Math.round(a.vacancy.salary*(1-a.g337.cut)),a.vacancy.country)/12)}),note:fill337(a.g337.src==='res'?T.cardCutNRes:T.cardCutN,{X:pc337(a.g337.cut),M:yrs337(a.g337.m),W:T.why[a.g337.why]||''})});
   }
  }catch(e){console.error(e);}
  return card;
@@ -422,7 +443,10 @@ if(B337.searchBlock2732)searchBlock2732=function(...args){
   if(E&&E.m>0&&(E.pen>.005||E.cut>.005)){
    const T=T337,esc0=typeof esc==='function'?esc:(x=>String(x));
    const line=fill337(T.searchLine,{M:yrs337(E.m),W:T.why[E.why]||'',X:pc337(E.pen),Y:E.cut>.005?fill337(T.searchWage,{X:pc337(E.cut)}):''});
-   html+='<p class="gap337">'+esc0(line)+' <button class="small chip2732" onclick="gapMenu337()">'+esc0(T.more2)+'</button></p>';
+   const add='<p class="gap337">'+esc0(line)+' <button class="small chip2732" onclick="gapMenu337()">'+esc0(T.more2)+'</button></p>';
+   // внутрь блока поиска, перед его закрывающим тегом
+   const i=html.lastIndexOf('</div>');
+   html=i>=0&&/^<div class="search2732"/.test(html)?html.slice(0,i)+add+html.slice(i):html+add;
   }
  }catch(e){console.error(e);}
  return html;
@@ -474,7 +498,7 @@ function scenes337(z,T){
  if(m>0){
   const E=eff337();
   // «Пауза в резюме» — один раз за перерыв.
-  if(E&&m>=C337.cv.minGap&&E.why!=='study'&&searching337()&&z.cvQ!==E.from&&!queued337('cv337')){
+  if(E&&m>=C337.cv.minGap&&E.why!=='study'&&E.why!=='service'&&searching337()&&z.cvQ!==E.from&&!queued337('cv337')){
    z.cvQ=E.from;s.pending.push({type:'cv337',from:E.from,since:T});
   }
   // «Новая работа в 47» — вынужденная потеря 45–55.
@@ -485,7 +509,7 @@ function scenes337(z,T){
  }
  // «Первое собеседование за …» — приглашение после перерыва от года.
  for(const a of x?.jobApplications||[]){
-  if(a&&a.status==='interview'&&a.v299&&a.g337&&fin337(a.g337.m)>=C337.iv.minGap&&!a.ivQ&&!queued337('iv337')){
+  if(!s.job&&a&&a.status==='interview'&&a.v299&&a.g337&&a.g337.src==='gap'&&fin337(a.g337.m)>=C337.iv.minGap&&!a.ivQ&&!queued337('iv337')){
    a.ivQ=1;s.pending.push({type:'iv337',app:a.id,since:T});break;
   }
  }
@@ -494,7 +518,8 @@ function scenes337(z,T){
   let fam=null;try{fam=family54();}catch(e){fam=null;}
   for(const l of fam?.leaves||[]){
    if(!l||l.person!=='player'||l.b337)continue;
-   const end=l.status==='ended'?fin337(l.ended,-99):fin337(l.ends,-99);
+   // Кончился по сроку — плановый конец; досрочно или заменён другим — когда на самом деле.
+   const end=l.status==='active'?fin337(l.ends,-99):fin337(l.ended,-99);
    if(!(end<=T&&T-end<=1))continue;
    l.b337=1;
    if(leaveMonths337()>=C337.back.months&&h337('back|'+l.id)<row337(s.country).back&&!queued337('back337'))s.pending.push({type:'back337',leave:l.id,since:T});
@@ -509,14 +534,20 @@ function skip337(q){
  render();
 }
 function done337(q,fn){return ()=>{if(s.pending[0]===q)s.pending.shift();try{return fn?.();}catch(e){console.error(e);}};}
+// «Честно» — выше при коротком перерыве и понятной причине (дети, уход); «чему научились» — если был курс после
+// перерыва, иначе слабее (рассказывать почти нечего).
 function ivChances337(a){
- const I=C337.iv,cl=row337(s.country).cl,pi=fin337(a.pi299,.5),cap=x=>clamp337(Math.min(.95,x),I.lo,I.hi);
- let ok=false;
- try{if(freshOn337((s.career337?.gm?.from)??-999)!=null)ok=true;
+ const I=C337.iv,cl=row337(s.country).cl,pi=fin337(a.pi299,.5),cap=x=>clamp337(Math.min(.95,x),I.lo,I.hi),g=a.g337||{};
+ let fresh=false,strong=false;
+ try{
+  const from=s.career337?.gm?.from;if(Number.isFinite(from)&&freshOn337(from)!=null)fresh=true;
   const p=profession16(a.vacancy?.profession);const lv=typeof profLevel318==='function'&&p?profLevel318(p.id):null;
-  if(lv!=null&&lv>=fin337(p.minSkill)+10)ok=true;}catch(e){}
- const hon=a.g337?.why==='child'||a.g337?.why==='care'?(I.honest[cl]??0):0;
- return {honest:cap(pi+hon),skills:cap(pi+(ok?I.skills[1]:I.skills[0])),joke:cap(pi+(h337('joke|'+a.id)<.5?I.joke[1]:I.joke[0])),now:cap(pi)};
+  if(lv!=null&&lv>=fin337(p.minSkill)+I.strong)strong=true;
+ }catch(e){}
+ const care=g.why==='child'||g.why==='care';
+ const hon=(care?(I.honest[cl]??0)+I.honestCare:0)+(fin337(g.m)<=I.shortGap?I.honestShort:0);
+ const sk=fresh?I.skills[1]:strong?I.skills[2]:I.skills[0];
+ return {honest:cap(pi+hon),skills:cap(pi+sk),joke:cap(pi+(h337('joke|'+a.id)<.5?I.joke[1]:I.joke[0])),now:cap(pi),fresh};
 }
 function openWin337(q){
  if(!s||s.dead||!on337())return skip337(q);
@@ -537,12 +568,12 @@ function openWin337(q){
  }
  if(q.type==='iv337'){
   const a=(x337()?.jobApplications||[]).find(y=>y.id===q.app);
-  if(!a||a.status!=='interview'||!a.v299||a.iv337)return skip337(q);
+  if(!a||a.status!=='interview'||!a.v299||a.iv337||s.job||a.g337?.src!=='gap')return skip337(q);
   const c=ivChances337(a),W=T.why[a.g337?.why]||'',M=yrs337(a.g337?.m||0);
   const pick=(k,v)=>done337(q,()=>{a.iv337=k;a.pi299=v;save();render();});
   return show(fill337(T.iv.title,{M}),fill337(T.iv.text,{P:(a.vacancy?.title||'')+(a.vacancy?.employer?' · '+a.vacancy.employer:''),M}),[
    {label:fill337(T.iv.honest,{X:pc337(c.honest)}),hint:fill337(T.iv.honestHint,{W:W?W.charAt(0).toUpperCase()+W.slice(1):''}),fn:pick('honest',c.honest)},
-   {label:fill337(T.iv.skills,{X:pc337(c.skills)}),hint:T.iv.skillsHint,fn:pick('skills',c.skills)},
+   {label:fill337(T.iv.skills,{X:pc337(c.skills)}),hint:c.fresh?T.iv.skillsHint:T.iv.skillsHintNo,fn:pick('skills',c.skills)},
    {label:fill337(T.iv.joke,{X:pc337(c.joke)}),hint:T.iv.jokeHint,fn:pick('joke',c.joke)}
   ]);
  }
@@ -562,11 +593,11 @@ function openWin337(q){
   const A=yrs337(fin337(s.age)*12);
   const sp=p&&typeof profSpec318==='function'?profSpec318(p.id):null;
   const opts=[];
-  if(p)opts.push({label:fill337(L.own,{P:p.title}),hint:L.ownHint,fn:done337(q,()=>{let ok=false;try{ok=typeof searchOn305==='function'&&searchOn305(p.id);}catch(e){}toast(ok||x337()?.search?fill337(L.searchOn,{P:p.title}):'');save();render();})});
+  if(p)opts.push({label:fill337(L.own,{P:p.title}),hint:L.ownHint,fn:done337(q,()=>{let ok=false;try{ok=typeof searchOn305==='function'&&searchOn305(p.id);}catch(e){}if(ok||x337()?.search)toast(fill337(L.searchOn,{P:p.title}));save();render();})});
   if(sp&&typeof skillCard318==='function')opts.push({label:fill337(L.refresh,{N:typeof specName318==='function'?specName318(sp):p.title}),hint:L.refreshHint,fn:done337(q,()=>skillCard318(sp,p.field))});
   if(typeof whereCan318==='function')opts.push({label:L.where,hint:L.whereHint,fn:done337(q,whereCan318)});
   opts.push({label:L.later,fn:done337(q,()=>{save();render();})});
-  return show(fill337(L.title,{A}),fill337(L.text,{A,X:Number.isFinite(pr)?pc337(pr):'—'}),opts);
+  return show(fill337(L.title,{A}),fill337(Number.isFinite(pr)?L.text:L.textNo,{A,X:Number.isFinite(pr)?pc337(pr):''}),opts);
  }
  return skip337(q);
 }
@@ -582,16 +613,17 @@ function month337(){
  if(z.t0==null){
   // Мягкий вход: снимок. Идущий перерыв — по нынешнему положению целиком, сцен задним числом нет.
   z.t0=T;
-  if(m>0){const w=monthWhy337();z.gm={from:T-m,n:{}};if(w)z.gm.n[w]=m;z.cvQ=T-m;}
+  if(m>0){const w=monthWhy337();z.gm={from:T-m,n:{},m};if(w)z.gm.n[w]=m;z.cvQ=T-m;}
   return;
  }
  if(m>0){
-  const from=T-m;
-  if(!z.gm||z.gm.from!==from)z.gm={from,n:{}};
+  if(!z.gm)z.gm={from:T-m,n:{}};
+  z.gm.m=m;
   const w=monthWhy337();if(w)z.gm.n[w]=(z.gm.n[w]||0)+1;
- }else if(s.job&&z.gm){
-  // Вышли на работу не через startJob16 — след перерыва всё равно запоминается.
-  const gm=z.gm,mm=Math.max(0,T-gm.from-1);
+ }else if(z.gm){
+  // Перерыв кончился. Вышли на работу не через startJob16 — след запоминается по длине, которую видел прошлый месяц;
+  // кончился учёбой, своим делом или гонорарами — следа нет.
+  const gm=z.gm,mm=s.job?fin337(gm.m,0):0;
   if(mm>0&&!(z.last&&z.last.t0>=gm.from)){
    const why=whyOf337(gm,mm);
    z.last={m:mm,why,cc:s.country,t0:T,pen:Math.round(pen337(mm,why,s.country)*1000)/1000,cut:Math.round(cut337(mm,why,s.country,s.age)*1000)/1000};

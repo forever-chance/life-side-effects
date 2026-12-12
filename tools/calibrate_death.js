@@ -127,6 +127,7 @@ async function life(browser, idx, cfg) {
   if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
   if (process.env.INF === 'off') await ctx.addInitScript(() => { window.__inf294Off = true; }); /* 294: INF=off — без индекса цен и вклада */
   if (process.env.NEWS333) await ctx.addInitScript(v => { window.__news333Def = v; }, process.env.NEWS333); /* 333: NEWS333=rand|life — «Будущее» (под webdriver по умолчанию — как в жизни, тихо) */
+  if (process.env.CAREER337 === 'on') await ctx.addInitScript(() => { window.__career337On = 1; }); /* 337: CAREER337=on|off — «Карьера после перерыва» (под webdriver по умолчанию выключена) */
   if (RNG) await ctx.addInitScript(seed => { let x = seed >>> 0 || 1; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     let t = 1764000000000; Date.now = () => t++; const si = window.setInterval; window.setInterval = (f, ms, ...r) => ms === 250 ? 0 : si(f, ms, ...r); }, (+SEED * 7919 + idx * 104729) >>> 0);
   const pg = await ctx.newPage();

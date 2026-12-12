@@ -3,6 +3,8 @@
 // Игра раздаётся с диска, сервер не нужен. Игрок — tools/harness.js (случайные действия) и тот же policy, что в
 // tools/prof295_lives.js: учится и ищет работу по подсказкам игры. Старт — в 18 лет (START=0 — с рождения).
 //   node tools/jobs305_lives.js N [до возраста=60] [доля действий=0.3] [зерно=7] [параллельно=2]
+//   337: CAREER337=on — включить «Карьеру после перерыва» (под webdriver по умолчанию выключена); CMP337=1 — пары
+//   «с 337 / без 337» на тех же зёрнах (305 в обеих), в сводке — медиана законченного поиска работы (мес.) по странам.
 //   BASE=1 — только без 305; ONLY=1 — только с 305; ENGAGED=1 — без работы игрок сам включает фоновый поиск; CC=nl,es — страны по кругу; OUT=файл.json — сырые данные.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -56,6 +58,8 @@ function policy(i) {
 async function life(browser, i, off) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const seed = SEED * 1000 + i;
+  const cmp = process.env.CMP337 === '1', on337 = cmp ? !off : process.env.CAREER337 === 'on';
+  if (on337) await ctx.addInitScript(() => { window.__career337On = 1; });
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let now = 1.7e12; Date.now = () => (now += 7); }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -65,7 +69,7 @@ async function life(browser, i, off) {
     if (/\.(webp|png|jpg|svg)$/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     let body = rel === 'offline-game.js' ? '' : fs.readFileSync(f);
-    if (off && rel === 'index.html') body = String(body).replace(/<script src="(prof305|jobs305)(-data)?\.js[^"]*"><\/script>/g, '');
+    if (off && !cmp && rel === 'index.html') body = String(body).replace(/<script src="(prof305|jobs305)(-data)?\.js[^"]*"><\/script>/g, '');
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage(), errors = [];
@@ -80,6 +84,20 @@ async function life(browser, i, off) {
   await pg.evaluate(HARNESS);
   await pg.evaluate(policy, i);
   if (process.env.ENGAGED === '1') await pg.evaluate(() => { window.__engaged305 = true; });
+  // 337: помесячный след для срока поиска (только чтение).
+  await pg.evaluate(() => {
+    window.__sp337 = [];
+    const am = advanceMonth;
+    advanceMonth = function (...a) {
+      const r = am.apply(this, a);
+      try {
+        const x = s.path16 || {};
+        let own = false, ret = false; try { own = typeof owner283 === 'function' && owner283(); ret = typeof retired283 === 'function' && retired283(); } catch (e) {}
+        window.__sp337.push([s.clock.ticks, s.age, s.job ? 1 : 0, x.study ? 1 : 0, own ? 1 : 0, ret ? 1 : 0, s.country]);
+      } catch (e) {}
+      return r;
+    };
+  });
   const years = {}; let st = { age: 0, dead: false }, nan = [];
   const t0 = Date.now();
   for (let k = 0; k < 4000 && !st.dead && st.age < MAX && Date.now() - t0 < 1500e3; k++) {
@@ -97,11 +115,33 @@ async function life(browser, i, off) {
     });
     years[y.age] = y; if (y.bad.length) nan.push(y.age + ':' + y.bad.join(','));
   }
+  const sp = await pg.evaluate(() => window.__sp337 || []).catch(() => []);
   await ctx.close();
-  return { i, cc, off, years, nan, errors: errors.slice(0, 5), end: st };
+  return { i, cc, off, years, nan, errors: errors.slice(0, 5), end: st, spells: spells337(sp) };
 }
 
+// Законченные периоды поиска: месяцы подряд без работы, учёбы, своего дела и пенсии с 18 до 67, кончились работой.
+function spells337(sp) {
+  const out = []; let n = 0, cc = null;
+  for (const [t, a, j, st, own, ret, c] of sp) {
+    const idle = !j && !st && !own && !ret && a >= 18 && a < 67;
+    if (idle) { n++; cc = c; continue; }
+    if (n && j) out.push([cc, n]);
+    n = 0;
+  }
+  return out;
+}
+function med337(a) { if (!a.length) return '—'; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }
+function summary337(out) {
+  if (process.env.CMP337 !== '1') return;
+  for (const b of [false, true]) {
+    const rs = out.filter(r => r.off === b && r.spells), all = [], by = {};
+    for (const r of rs) for (const [cc, n] of r.spells) { all.push(n); (by[cc] ??= []).push(n); }
+    console.log((b ? 'БЕЗ 337' : 'С 337  ') + ' · поиск работы, мес.: медиана ' + med337(all) + ' (n ' + all.length + ') · по странам: ' + Object.entries(by).map(([k, v]) => k + ' ' + med337(v) + '/' + v.length).join(', '));
+  }
+}
 function summary(out) {
+  summary337(out);
   const bands = [[18, 24], [25, 34], [35, 44], [45, 54], [55, 64]];
   for (const b of [true, false]) {
     const rs = out.filter(r => r.off === b && r.years); if (!rs.length) continue;
@@ -110,7 +150,7 @@ function summary(out) {
     const why = {};
     for (const r of rs) { const last = Object.values(r.years).at(-1) || {}; for (const e of last.ends || []) { const k = e.split('@')[0]; why[k] = (why[k] || 0) + 1; } }
     const fix = (() => { let n = 0, f = 0; for (const r of rs) for (const y of Object.values(r.years)) if (y.job) { n++; if (y.contract === 'fixed') f++; } return n ? Math.round(100 * f / n) + '%' : '—'; })();
-    console.log((b ? 'БЕЗ 305' : 'С 305  ') + ' · жизней ' + rs.length + ' · ' + row.join(' · ') + ' · срочных среди работающих ' + fix + ' · NaN ' + rs.reduce((n, r) => n + r.nan.length, 0) + ' · ошибок ' + rs.reduce((n, r) => n + r.errors.length, 0));
+    console.log((process.env.CMP337 === '1' ? (b ? 'БЕЗ 337' : 'С 337  ') : (b ? 'БЕЗ 305' : 'С 305  ')) + ' · жизней ' + rs.length + ' · ' + row.join(' · ') + ' · срочных среди работающих ' + fix + ' · NaN ' + rs.reduce((n, r) => n + r.nan.length, 0) + ' · ошибок ' + rs.reduce((n, r) => n + r.errors.length, 0));
     // Те, кто уже работал (с первой работы): «первая работа» — отдельная тема, договоры и сокращения — про потерю места.
     const row2 = bands.map(([lo, hi]) => { let n = 0, u = 0; for (const r of rs) { const ys = Object.values(r.years), f = ys.find(y => y.job); if (!f) continue; for (const y of ys) if (y.age >= Math.max(lo, f.age) && y.age <= hi && !y.study && !y.retired) { n++; if (!y.job && !y.own) u++; } } return lo + '–' + hi + ': ' + (n ? Math.round(100 * u / n) + '% (' + n + ')' : '—'); });
     console.log('   после первой работы: ' + row2.join(' · ') + ' · ни разу не работали: ' + rs.filter(r => !Object.values(r.years).some(y => y.job)).length);
