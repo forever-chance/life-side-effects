@@ -16,6 +16,8 @@
 //  7. Свадьба 270 без вас: в записи — гости; ребёнка взяли с собой.
 //  8. Окно «События близких» и событие — не пишут; «Позвонить и поздравить», подарок — цена на кнопке = списание.
 //  9. Старое сохранение — снимок; продолжение 274 снимает s.fam340; без NaN.
+// 10–11. По проверке xhigh: неответ — без обиды; звонок один раз; причина в окне; обида только с записью; «Назад»;
+//     подростки 15–17 — со взрослым; смерть родителя — сцена 300; провожатый; больной ребёнок; пропуск месяцев.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -389,6 +391,112 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
       });
       check(!BASE && r && r.snap && r.ev === 0, '9. старое сохранение: первый месяц — снимок, событий задним числом нет', r);
       check(!BASE && r && !r.bad.length && !r.err && !errors.length, '9. год с лишним после — без NaN и ошибок', { bad: r && r.bad, err: r && r.err, errors });
+      await ctx.close();
+    }
+
+    // ---------- 10. По проверке xhigh: неответ — без обиды; подростки; провожатый ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await open({ seed: 3410, country: 'ru' });
+      const r = await ev(pg, () => {
+        __adult(30); __month(); __month();
+        const out = {};
+        const mom = s.people.find(p => p.role === 'Мать') || __mk('Мать', 59, 'f');
+        mom.alive = true; mom.country = s.country; mom.city18 = residenceCity(); mom.age = 60; mom.bond = 70; mom.lifeEvents54 = {};
+        s.housing.mode = 'parents'; s.housing.occupant = mom.id;
+        const z = events54(); for (const x of z.invitations) if (x.status === 'offered') x.status = 'expired';
+        const lo = z.lastOffer;
+        s.fam340.ha = s.age - 1; const st0 = mom.inner.strain; __month();
+        const e = __ev('jub', mom.id);
+        out.inv = !!(e && e.inv); out.lastOffer = z.lastOffer === lo;
+        for (let i = 0; i < 4; i++) __month();
+        out.strain = mom.inner.strain - st0; out.notCame = s.log.slice(0, 40).some(x => /^Вы не пришли · /.test(x.title));
+        out.hero = __ev('jub', mom.id)?.hero;
+        // P3-1: отказ от свадьбы сестры со звонком — «позвонили» один раз.
+        const sis = __mk('Сестра', 27, 'f'); familyState27(); if (mom.bio27 && sis.bio27) { sis.bio27.parents = [mom.id]; mom.bio27.children.push(sis.id); }
+        s.housing.mode = 'rent'; s.housing.occupant = null;
+        for (const x of z.invitations) if (x.status === 'offered') x.status = 'expired'; z.lastOffer = -100;
+        sis.npcMarried54 = false; sis.age = 27;
+        const q = { id: 'occ-t10', host: sis.id, kind: 'wedding', country: s.country, city: residenceCity(), local: true, paid: true, status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 3, fee: 0, title: 'Свадьба · ' + sis.name };
+        z.invitations.push(q);
+        out.closest = fam340.closest(q);
+        occasionMenu54(q.id); out.text = document.querySelector('#modal')?.textContent || '';
+        const b = __btn(/поздравить по телефону/); if (b) b.click(); if ($('#modal').open) closeModal();
+        const rec = s.log.find(x => x.title === 'Вы не пришли · ' + sis.name);
+        out.rec = rec ? rec.text : null; out.calls = rec ? (rec.text.match(/позвонили/g) || []).length : -1;
+        // P3-2: в окне прошедшего приглашения строки причины нет; у ждущего — в настоящем времени.
+        occasionMenu54(q.id); out.after = document.querySelector('#modal')?.textContent || ''; closeModal();
+        const q2 = { ...q, id: 'occ-t10b', status: 'offered' }; z.invitations.push(q2);
+        s.illness = { name: 'Грипп', left: 2, severity: 1 };
+        occasionMenu54(q2.id); out.ill = document.querySelector('#modal')?.textContent || ''; closeModal(); s.illness = null;
+        // P3-10: запись об отказе не дошла — обиды нет.
+        const q3 = { ...q, id: 'occ-t10c', status: 'offered' }; z.invitations.push(q3);
+        const L = log, s0 = sis.inner.strain; window.log = function () {};
+        try { respondOccasion54(q3.id, false); } finally { window.log = L; }
+        out.blocked = sis.inner.strain - s0;
+        // P3-9: «Приглашения» — с «Назад»; счётчик «Кого не звать» без умерших.
+        s.fam340.no.p['nobody-dead'] = 1;
+        fam340.menu(); out.noHint = [...document.querySelectorAll('#modal button')].map(x => x.textContent).find(x => /Кого не звать/.test(x)) || '';
+        const ib = __btn(/^Приглашения/); if (ib) ib.click(); out.invBtns = __btns(); if ($('#modal').open) closeModal();
+        out.err = window.__err340 || null; out.bad = __bad();
+        return out;
+      });
+      check(!BASE && r && r.inv && r.lastOffer, '10. юбилей мамы: приглашение есть, обычные поводы не откладываются (lastOffer прежний)', r);
+      check(!BASE && r && r.hero === 'expired' && r.strain < 4 && !r.notCame, '10. не ответили на юбилей мамы, с которой живёте, — без обиды и без «Вы не пришли»', r && { s: r.strain, n: r.notCame, h: r.hero });
+      check(!BASE && r && r.closest && r.calls === 1 && /обиделась/.test(r.rec || ''), '10. отказ от свадьбы сестры со звонком: «позвонили» один раз, обида вдвое меньше', r && { c: r.calls, rec: r.rec });
+      check(!BASE && r && !/если откажетесь/.test(r.after) && /Вы болеете — если откажетесь/.test(r.ill), '10. причина в окне — в настоящем времени и только у ждущего приглашения', r && { a: r.after.slice(0, 200), i: r.ill.slice(0, 300) });
+      check(!BASE && r && r.blocked === 0, '10. запись «Вы не пришли» не дошла — обиды нет', r && r.blocked);
+      check(!BASE && r && r.invBtns && r.invBtns.includes('Назад') && /Зовут все/.test(r.noHint), '10. «Приглашения» — с «Назад»; в счётчике «Кого не звать» нет умерших', r && { b: r.invBtns, h: r.noHint });
+      check(!BASE && r && !r.err && !r.bad.length && !errors.length, '10. без ошибок', { err: r && r.err, errors });
+      await ctx.close();
+    }
+    if (want(11)) {
+      const { pg, ctx, errors } = await open({ seed: 3411, country: 'de', age: '0' });
+      const r = await ev(pg, () => {
+        __adult(16); __month(); __month();
+        const out = {};
+        const mom = s.people.find(p => p.role === 'Мать'), dad = s.people.find(p => p.role === 'Отец');
+        for (const p of [mom, dad].filter(Boolean)) { p.alive = true; p.country = s.country; p.city18 = residenceCity(); }
+        s.housing.mode = 'parents'; s.housing.occupant = (mom || dad).id;
+        // Подросток 16 лет: прощание с бабушкой в своём городе — без приглашения, «взяли с собой».
+        const g = __mk('Бабушка', 80, 'f');
+        __kill(g); __month();
+        out.inv = events54().invitations.some(q => q.deceased === g.id);
+        const e0 = __ev('funeral', g.id); out.esc0 = !!(e0 && e0.esc0);
+        // P3-6: провожатый закреплён — даже если сейчас его бы не нашлось.
+        for (const p of [mom, dad].filter(Boolean)) p.city18 = 'nowhere'; const occ = s.housing.occupant; s.housing.occupant = null;
+        __month();
+        s.housing.occupant = occ; for (const p of [mom, dad].filter(Boolean)) p.city18 = residenceCity();
+        const e = __ev('funeral', g.id); out.hero = e && e.hero;
+        out.rec = (s.log.slice(0, 12).find(x => x.title === 'Прощание · ' + g.name) || {}).text || null;
+        // Смерть мамы у 16-летнего: обиды отцу нет, записи 340 нет (прощание — сцена 300).
+        if (mom && dad) {
+          const st0 = dad.inner.strain;
+          __kill(mom); __month();
+          out.momInv = events54().invitations.some(q => q.deceased === mom.id);
+          __month(); __month();
+          out.momHero = __ev('funeral', mom.id)?.hero; out.dadStrain = dad.inner.strain - st0;
+          out.momRec = s.log.slice(0, 20).some(x => x.title === 'Прощание · ' + mom.name && /с собой/.test(x.text));
+          out.notCame = s.log.slice(0, 20).some(x => /^Вы не пришли · /.test(x.title));
+        }
+        // P3-3 и P3-7: юбиляр — не провожатый; больной ребёнок не едет.
+        const g2 = __mk('Бабушка', 70, 'f'); s.housing.occupant = g2.id;
+        s.fam340.ha = s.age - 1; __month();
+        const ej = __ev('jub', g2.id); out.jEsc = ej ? ej.esc0 || null : 'none'; out.jEscNot = !ej || ej.esc0 !== g2.id;
+        const g3 = __mk('Дедушка', 81, 'm'); __kill(g3); __month(); s.illness = { name: 'Грипп', left: 2, severity: 1 }; __month(); s.illness = null;
+        out.illHero = __ev('funeral', g3.id)?.hero;
+        // P3-8: пропуск месяцев — события закрываются без записей.
+        const g4 = __mk('Тетя', 50, 'f'); g4.bond = 80; __kill(g4); __month();
+        s.fam340.mt = s.clock.ticks - 6; const L0 = s.log[0]; __month();
+        const e4 = __ev('funeral', g4.id); out.gapHeld = e4 && e4.h != null; out.gapRec = s.log[0] !== L0 && s.log.slice(0, 6).some(x => x.title.includes(g4.name));
+        out.err = window.__err340 || null; out.bad = __bad();
+        return out;
+      });
+      check(!BASE && r && !r.inv && r.esc0 && r.hero === 'child' && /с собой/.test(r.rec || ''), '11. подросток 16 лет, прощание в своём городе: без приглашения, «взяли с собой»; провожатый закреплён', r);
+      check(!BASE && r && r.momInv === false && r.dadStrain === 0 && !r.notCame && !r.momRec, '11. смерть мамы у 16-летнего: ни приглашения, ни обиды, записи 340 нет (сцена 300)', r);
+      check(!BASE && r && r.jEscNot, '11. юбилей бабушки, у которой живёте: провожатый — не она', r && r.jEsc);
+      check(!BASE && r && r.illHero === 'no', '11. больного ребёнка на прощание не берут', r && r.illHero);
+      check(!BASE && r && r.gapHeld && !r.gapRec, '11. пропуск месяцев: старое событие закрыто без записей', r && { h: r.gapHeld, rec: r.gapRec });
+      check(!BASE && r && !r.err && !r.bad.length && !errors.length, '11. без ошибок', { err: r && r.err, errors });
       await ctx.close();
     }
   } catch (e) { console.error(e); fail++; }

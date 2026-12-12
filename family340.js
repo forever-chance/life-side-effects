@@ -98,16 +98,18 @@ function mark340(q,mode){
  if(!q||q.dec340!=null)return;
  q.why340=why340(q)||null;
  q.mode340=mode||null;
- const hard=closest340(q)&&!q.why340&&s.age>=16;
+ const hard=closest340(q)&&!q.why340&&s.age>=18; /* 340 по проверке: обида — только взрослому за явный отказ */
  q.sl340=hard?(mode==='gift'?0:mode==='call'?C340.slight.call:1):0;
 }
 function unmark340(q){if(q&&q.dec340==null){delete q.why340;delete q.mode340;delete q.sl340;}}
 // После отказа: обида и звонок или подарок.
-function after340(q){
+function after340(q,L0){
  if(!q||q.dec340!=null)return;
  const T=t340(),host=living(q.host);
  q.dec340=T;
  if(!host)return;
+ // Обида — только если вы о ней узнали: запись режиссёра «Вы не пришли · Имя» дошла до «Истории».
+ if(q.sl340>0&&!newLogs340(L0).some(x=>x.title==='Вы не пришли · '+host.name))q.sl340=0;
  if(q.sl340>0)slight340(host,kindOf340(q),q.sl340,q.id);
  if(q.mode340==='call'){rel340(host,{affection:C340.call.aff,trust:C340.call.trust},'call|'+q.id);touch340(host);}
  if(q.mode340==='gift'){rel340(host,{affection:C340.gift.aff,strain:-C340.gift.strain},'gift|'+q.id);touch340(host);}
@@ -128,7 +130,7 @@ if(typeof declineTexts277!=='undefined'){
   const g={n:p.gender,h:s.gender},o2={N:p.name,K:done340(o)};
   const tail=o.mode340==='call'?T340.dec.call:o.mode340==='gift'?T340.dec.gift:'';
   if(o.why340)return [say340(T340.dec.excused,{...o2,W:T340.why[o.why340]||''},g)+tail,say340(T340.dec.title,o2,g)];
-  if(o.sl340>0)return [r[0]+tail+say340(o.mode340==='call'?T340.dec.slightCall:T340.dec.slight,o2,g),r[1]];
+  if(o.sl340>0)return [r[0]+(o.mode340==='call'?'':tail)+say340(o.mode340==='call'?T340.dec.slightCall:T340.dec.slight,o2,g),r[1]];
   return tail?[r[0]+tail,r[1]]:r;
  };
  declineTexts277.occasion54=function(q,p,...rest){return dec340(q,p,D0.call(this,q,p,...rest));};
@@ -144,23 +146,23 @@ if(typeof declineTexts277!=='undefined'){
 let mode340=null;
 if(B340.respondOccasion54)respondOccasion54=function(id,accept,...rest){
  if(accept!==false||!on340())return B340.respondOccasion54.call(this,id,accept,...rest);
- const q=events54().invitations.find(x=>x.id===id),st=q?.status;
+ const q=events54().invitations.find(x=>x.id===id),st=q?.status,L0=s.log?.[0];
  if(q&&st==='offered')mark340(q,mode340);
  let ok;
  try{ok=B340.respondOccasion54.call(this,id,accept,...rest);}
  finally{if(!(ok&&q&&st==='offered'&&q.status==='declined'))unmark340(q);}
- if(ok&&q&&st==='offered'&&q.status==='declined')after340(q);
+ if(ok&&q&&st==='offered'&&q.status==='declined')after340(q,L0);
  return ok;
 };
 if(B340.respondTravel53)respondTravel53=function(id,accept,...rest){
  if(accept!==false||!on340())return B340.respondTravel53.call(this,id,accept,...rest);
  const inv=typeof invite53==='function'?invite53(id):null,st=inv?.status;
- const q=inv?.occasion54?events54().invitations.find(x=>x.id===inv.occasion54):null;
+ const q=inv?.occasion54?events54().invitations.find(x=>x.id===inv.occasion54):null,L0=s.log?.[0];
  if(q&&st==='offered')mark340(q,mode340);
  let ok;
  try{ok=B340.respondTravel53.call(this,id,accept,...rest);}
  finally{if(!(ok&&inv&&st==='offered'&&inv.status==='declined'))unmark340(q);}
- if(ok&&q&&st==='offered'&&inv.status==='declined')after340(q);
+ if(ok&&q&&st==='offered'&&inv.status==='declined')after340(q,L0);
  return ok;
 };
 
@@ -213,9 +215,9 @@ function invOpts340(q){
  return out;
 }
 function invLine340(q){
- const host=living(q.host);if(!host)return '';
+ const host=living(q.host);if(!host||q.status!=='offered')return '';
  const g={n:host.gender,h:s.gender},w=why340(q);
- if(w)return say340(T340.inv.whyLine,{N:host.name,W:T340.why[w]},g);
+ if(w)return say340(T340.inv.whyLine,{N:host.name,W:T340.whyHint[w]},g);
  if(closest340(q)&&s.age>=16)return say340(T340.inv.slightLine,{N:host.name},g);
  return '';
 }
@@ -225,7 +227,7 @@ function withInv340(q,fn){
   if(!once){once=true;
    try{
     let line=invLine340(q);
-    if(q.jub340)line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');
+    if(q.jub340&&q.status==='offered')line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');
     if(line)text=String(text||'').replace(/\s*Отказ не портит отношения\.?/,'')+(text?' ':'')+line;
     if(Array.isArray(opts)){const add=invOpts340(q);if(add.length)opts=[...opts,...add];}
    }catch(e){console.error(e);}
@@ -246,10 +248,10 @@ if(B340.travelInviteMenu53)travelInviteMenu53=function(id,...rest){
  if(!q||inv.status!=='offered')return B340.travelInviteMenu53.call(this,id,...rest);
  // Приглашение в поездку на повод: статус повода — по приглашению (events54 обновляет его в месяце).
  const st=q.status;q.status='offered';
- let opts=[];try{opts=invOpts340(q);}finally{q.status=st;}
+ let opts=[],line='';try{opts=invOpts340(q);line=invLine340(q);if(q.jub340)line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');}finally{q.status=st;}
  const old=show;let once=false;
  show=function(title,text,o,...r){
-  if(!once){once=true;try{let line=invLine340(q);if(q.jub340)line=say340(T340.inv.jubLine,{A:years(q.jub340)})+(line?' '+line:'');if(line)text=String(text||'')+(text?' ':'')+line;if(Array.isArray(o)&&opts.length)o=[...o,...opts];}catch(e){console.error(e);}}
+  if(!once){once=true;try{if(line)text=String(text||'')+(text?' ':'')+line;if(Array.isArray(o)&&opts.length)o=[...o,...opts];}catch(e){console.error(e);}}
   return old.call(this,title,text,o,...r);
  };
  try{return B340.travelInviteMenu53.call(this,id,...rest);}finally{show=old;}
@@ -306,7 +308,7 @@ function guestText340(ev){
  const names=(ev.g||[]).map(pers340).filter(Boolean).map(p=>p.name);
  const shown=names.slice(0,C340.named),more=names.length-shown.length+fin340(ev.x);
  if(!shown.length)return more>0?T340.fewPeople:'';
- const tail=more>0?say340(T340.more,{X:more,P:plural340(more)}):'';
+ const tail=more>C340.moreMax?T340.moreMany:more>0?say340(T340.more,{X:more,P:plural340(more)}):'';
  const parts=tail?[...shown,tail]:shown;
  return parts.length===1?parts[0]:parts.slice(0,-1).join(', ')+' и '+parts[parts.length-1];
 }
@@ -321,17 +323,24 @@ function teller340(ev){
  return (typeof parents17==='function'?parents17():[]).filter(p=>p.id!==ev.who&&p.age>=18&&!custody340(p)).sort((a,b)=>fin340(b.bond)-fin340(a.bond))[0]||null;
 }
 // Ребёнка берут со взрослым, с которым он живёт: хозяин жилья, опекун, родитель или бабушка в его городе.
-function escort340(T){
+function escort340(T,skip){
  const h=s.housing||{},care=s.family17?.care136;
  if(care?.kind==='residential')return null;
  const c=[],add=p=>{if(p&&p.alive&&fin340(p.age)>=18&&!c.includes(p))c.push(p);};
  add(living(h.occupant));add(living(care?.caregiverId));
  const city=typeof residenceCity==='function'?residenceCity():h.city;
  for(const p of s.people||[])if(p.alive&&['Мать','Отец','Бабушка','Дедушка'].includes(p.role)&&p.country===s.country&&p.city18===city)add(p);
- return c.find(p=>!custody340(p)&&!busy340(p,T))||null;
+ return c.find(p=>p.id!==skip&&!custody340(p)&&!busy340(p,T))||null;
 }
-function minor340(ev){return s.age<18&&(s.age<15||!here340(ev.cc,ev.city));}
-function kidCan340(ev){return ['family','kin'].includes(ev.tier)&&ev.cc===s.country&&!(typeof heroAway278==='function'&&heroAway278());}
+// Закреплённый при постановке провожатый, если он жив и не под стражей; иначе — тот, кто есть сейчас.
+function esc340(e,T){const p=living(e.esc0);return p&&p.id!==e.who&&!custody340(p)?p:escort340(T,e.who);}
+function minor340(ev){return s.age<18;} /* 340 по проверке: и 15–17 в своём городе — со взрослым, без приглашения */
+function kidCan340(ev){
+ if(!['family','kin'].includes(ev.tier)||ev.cc!==s.country||s.illness)return false;
+ try{if(typeof sickNow92==='function'&&sickNow92())return false;}catch(e){}
+ try{if(typeof heroAt278==='function'&&heroAt278().at!=='home')return false;}catch(e){}
+ return !(typeof heroAway278==='function'&&heroAway278());
+}
 
 // Прощание: смерть, которую разбирает mortalityMonth54.
 if(B340.mortalityMonth54)mortalityMonth54=function(...a){
@@ -348,7 +357,9 @@ function funeralEv340(dead){
  let host=inv?living(inv.host):null;
  if(!host&&typeof funeralHost27523==='function')try{host=funeralHost27523(dead,tier)?.host||null;}catch(e){host=null;}
  const e={k:'funeral',who:dead.id,host:host?.id||null,t0:T,cc,city,tier,inv:inv?.id||null};
- if(tier==='self'){e.h=T;e.hero='own';e.g=[];}
+ if(s.age<18&&!inv){const x=escort340(T,dead.id);if(x)e.esc0=x.id;}
+ // Прощание с партнёром: «вы были рядом» — если вы дома (не за границей, не под стражей), иначе — без вас.
+ if(tier==='self'){e.h=T;e.hero=(typeof heroAway278==='function'&&heroAway278())?'no':'own';e.g=[];}
  return addEv340(e);
 }
 // Прощание не в городе героя 15–17 лет, которого родня возьмёт с собой: без пункта «поехать не получится».
@@ -358,7 +369,7 @@ if(typeof createFuneral27523==='function'){
   try{
    if(on340()&&s.fam340?.t0!=null&&dead&&!dead.funeral27523&&s.age>=15&&s.age<18){
     const cc=dead.country||s.country,e={cc,city:city340(dead,cc),tier:tier340(dead)};
-    if(!here340(e.cc,e.city)&&kidCan340(e)&&escort340(t340())){dead.funeral27523=true;return null;}
+    if(kidCan340(e)&&escort340(t340(),dead.id)){dead.funeral27523=true;return null;}
    }
   }catch(err){console.error(err);}
   return B.call(this,dead,...r);
@@ -381,8 +392,8 @@ function weddingEv340(host,partner,q,L0){
  if(!e)return;
  e.h=T;e.g=guests340(e,T);e.x=extraN340(e);
  let esc=null;
- if(q){e.hero=heroOf340(q)||'no';if(e.hero==='expired'&&!q.dec340)expired340(q);}
- else if(minor340(e)&&kidCan340(e)&&s.age>=C340.kidMin&&(esc=escort340(T))){e.hero='child';e.esc=esc.id;}
+ if(q)e.hero=heroOf340(q)||'no';
+ else if(minor340(e)&&kidCan340(e)&&s.age>=C340.kidMin&&(esc=escort340(T,host.id))&&esc.id!==partner.id){e.hero='child';e.esc=esc.id;}
  else e.hero=s.age<C340.kidMin?'small':'no';
  // Запись 270 о свадьбе — та, что появилась за вызов.
  const rec=newLogs340(L0).find(x=>x.title==='Свадьба · '+host.name);
@@ -451,14 +462,15 @@ function jubEv340(p,T){
  const cc=p.country||s.country,city=city340(p,cc);
  const e=addEv340({k:'jub',who:p.id,host:p.id,age:p.age,t0:T,cc,city,tier:tier340(p),inv:null});
  if(!e)return;
+ if(s.age<18){const x=escort340(T,p.id);if(x)e.esc0=x.id;}
  // Приглашение — прежним путём (день рождения), если можно звать; иначе юбилей пройдёт без вас.
- if(s.age>=15&&!s.dead&&!busy340(p,T)){
+ if(s.age>=18&&!s.dead&&!busy340(p,T)){
   const z=events54(),last=z.lastOffer,L1=s.log?.[0];
   let q=null;
   jubHost340=p;
   try{z.lastOffer=-100;q=calm340('jub|'+e.id,()=>offerOccasion54(p,'birthday',h340('paid|'+e.id)<.5));}
   catch(err){console.error(err);}
-  finally{jubHost340=null;if(!q)z.lastOffer=last;}
+  finally{jubHost340=null;z.lastOffer=last;} /* 340 по проверке: юбилей обычные поводы не откладывает */
   if(q){
    q.jub340=p.age;e.inv=q.id;
    const rec=newLogs340(L1).find(x=>x.title===q.title);
@@ -478,7 +490,7 @@ if(B340.occasionHosts54){
 }
 
 // Разбор событий месяца: событие с приглашением ждёт ответа; без — проходит в следующий месяц.
-function resolve340(z,T){
+function resolve340(z,T,quiet){
  for(const e of z.ev){
   if(e.h!=null)continue;
   const q=e.inv?events54().invitations.find(x=>x.id===e.inv):null;
@@ -489,25 +501,21 @@ function resolve340(z,T){
    hero??='no';
   }else{
    if(T<e.t0+1)continue;
-   if(minor340(e)&&kidCan340(e)&&s.age>=C340.kidMin&&(esc=escort340(T)))hero='child';
+   if(minor340(e)&&kidCan340(e)&&s.age>=C340.kidMin&&(esc=esc340(e,T)))hero='child';
    else hero=s.age<C340.kidMin?'small':'no';
   }
   e.h=T;e.hero=hero;if(esc)e.esc=esc.id;
   e.g=guests340(e,T);e.x=extraN340(e);
-  if(hero==='expired'&&q&&!q.dec340)expired340(q);
-  try{told340(z,e,q,esc,T);}catch(err){console.error(err);}
+  if(!quiet&&T-e.t0<=C340.wait+2)try{told340(z,e,q,esc,T);}catch(err){console.error(err);}
  }
 }
-// Срок вышел без ответа: у самых близких без причины — как отказ без причины.
-function expired340(q){
- q.dec340=t340();
- if(s.age<16||!closest340(q))return;
- try{if(typeof hidden27530==='function'&&(hidden27530('occasion54',q.id)||q.travelInvite&&hidden27530('tripInvite53',q.travelInvite)))return;}catch(e){}
- const w=why340(q);if(w){q.why340=w;return;}
- const host=living(q.host);if(!host)return;
- q.sl340=1;slight340(host,kindOf340(q),1,q.id);
- const g={n:host.gender,h:s.gender},o={N:host.name,K:done340(q)};
- log340(say340(T340.dec.expiredTitle,o,g),say340(T340.dec.expired,o,g)+say340(T340.dec.slight,o,g),'Общение');
+// 340 по проверке: неответ (срок вышел) — без обиды и без записи (правило 275.30): пункт повода время не держит.
+function parentOf340(D){
+ if(!D||typeof kidScene300!=='function')return false;
+ const a=s.child300?.lost?.[D.id];
+ if(a)return !a.old;
+ const x=relFrom340(graph340(),'player',D.id);
+ return x?x.kind==='blood'&&x.u===1&&x.d===0:['Мать','Отец'].includes(D.role);
 }
 // Записи: ребёнок был там; новость, если вас не было.
 function told340(z,e,q,esc,T){
@@ -517,6 +525,8 @@ function told340(z,e,q,esc,T){
  if(e.hero==='child'){
   const E=pers340(e.esc);if(!E)return;
   const g={...gD,n:E.gender},o={E:E.name,D:D.name,G:G||T340.fewPeople,A:years(fin340(e.age))};
+  // Смерть родителя у героя-ребёнка: прощание показывает сцена 300 (ls-03) — своей записи нет.
+  if(e.k==='funeral'&&parentOf340(D))return;
   if(e.k==='funeral')log340('Прощание · '+D.name,say340(T340.kid.funeral,o,g));
   else if(e.k==='jub')log340(say340(T340.kid.jubTitle,o,g),say340(T340.kid.jub,o,g));
   return;
@@ -544,11 +554,13 @@ function month340(){
  if(!on340())return;
  const z=st340(),T=t340();
  if(z.mt===T)return;
+ // Пропуск больше двух месяцев (откат на прежнюю сборку): старые события закрываются без записей.
+ const gap=Number.isFinite(z.mt)&&T-z.mt>C340.gap;
  z.mt=T;
  if(z.t0==null){z.t0=T;z.ha=s.age;z.wd=wedSnap340();return;}
  if(z.ha!==s.age){z.ha=s.age;try{jubs340(z,T);}catch(e){console.error(e);}}
  try{divorces340(z,T);}catch(e){console.error(e);}
- resolve340(z,T);
+ resolve340(z,T,gap);
 }
 if(B340.autonomousMonth)autonomousMonth=function(...args){
  const out=B340.autonomousMonth.apply(this,args);
@@ -570,18 +582,27 @@ function evHint340(e){return [date340(e.h??e.t0),e.city,evYou340(e)].filter(Bool
 function greetWho340(e){return living(e.k==='jub'?e.who:e.host)||null;}
 function greetOk340(e){
  if(!e||e.h==null||e.gr||!['no','expired','declined','excused','cancelled'].includes(e.hero))return false;
- if(!['funeral','jub','wedding','birth'].includes(e.k))return false;
+ if(!['funeral','jub','wedding'].includes(e.k))return false;
  if(t340()-e.h>C340.greet.months)return false;
  const p=greetWho340(e);return !!p&&p.id!=='player';
 }
 function famMenu340(){
  const z=st340r(),evs=(z?.ev||[]).filter(e=>e.h!=null||e.inv).slice(-12).reverse();
  const off=events54().invitations.filter(q=>typeof occasionAvailable54==='function'&&occasionAvailable54(q)).length;
- const noN=Object.keys(z?.no?.p||{}).length+Object.keys(z?.no?.k||{}).length;
+ const noN=Object.keys(z?.no?.p||{}).filter(id=>living(id)).length+Object.keys(z?.no?.k||{}).filter(k=>T340.inv.kinds[k]).length;
  const opts=evs.map(e=>({label:evTitle340(e),hint:evHint340(e),fn:()=>evMenu340(e.id)}));
- opts.push({label:T340.menu.inv,hint:say340(T340.menu.invHint,{X:off}),fn:()=>B340.occasionsMenu54()});
+ opts.push({label:T340.menu.inv,hint:say340(T340.menu.invHint,{X:off}),fn:invBack340});
  opts.push({label:T340.menu.no,hint:noN?say340(T340.menu.noHint,{X:noN}):T340.menu.noNone,fn:noMenu340});
  show(T340.menu.title,evs.length?T340.menu.text:T340.menu.empty,opts);
+}
+// Прежний список приглашений — с «Назад» в «События близких».
+function invBack340(){
+ const old=show;let once=false;
+ show=function(title,text,opts,...rest){
+  if(!once){once=true;if(Array.isArray(opts))opts=[...opts,{label:T340.menu.back,fn:famMenu340}];}
+  return old.call(this,title,text,opts,...rest);
+ };
+ try{return B340.occasionsMenu54();}finally{show=old;}
 }
 function evMenu340(id){
  const z=st340r(),e=(z?.ev||[]).find(x=>x.id===id);if(!e)return famMenu340();
