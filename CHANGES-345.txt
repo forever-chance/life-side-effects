@@ -1,7 +1,7 @@
 Сборка 345 «Поступление и приёмный сезон»
 
 Бэклог Д20. План — docs/plans/admission/plan-345.md (что было, что берём, что откладываем, таблица 25 стран, решения по
-умолчанию). Новые файлы: admission345-data.js, admission345.js (после mirror342.js, перед fixes27590*.js и forks306.js).
+умолчанию). Новые файлы: admission345-data.js, admission345.js (после practice343.js, перед fixes27590*.js и forks306.js).
 Кэш life-offline-317.105, director277-data.js ?v=317.105, LATE.admission345 = 345. Тест — tools/verify345_admission.js
 (с индексом и INF=off, BASE=1 — без файлов, ONLY=… — разделы 0–7).
 
