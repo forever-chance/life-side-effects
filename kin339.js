@@ -363,7 +363,7 @@ if(B339.minorHome274)minorHome274=function(st,g,p,...rest){
    .sort((a,b)=>a.rel.d-b.rel.d||((a.q.city18||'')===(p.city18||'')?0:1)-((b.q.city18||'')===(p.city18||'')?0:1)||fin339(b.q.bond)-fin339(a.q.bond));
   const x=list[0];if(!x)return r;
   const t=kinTitle274(x.rel,x.q.gender,g);
-  return {id:x.q.id,kind:'relative',text:say339(T339.careHome,{G:roleGenitive268({role:t.role,gender:x.q.gender}),N:x.q.name})};
+  return {id:x.q.id,kind:'relative',text:say339(T339.careHome,{G:typeof kinGenitive2757==='function'?kinGenitive2757(t.label):roleGenitive268({role:t.role,gender:x.q.gender}),N:x.q.name})};
  }catch(e){console.error(e);return r;}
 };
 
