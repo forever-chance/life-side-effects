@@ -41,6 +41,11 @@ const remote336Types={
  fields:{computing:'it',business:'office',law:'office',media:'office',arts:'creative',science:'science',engineering:'eng',
   education:'edu',medicine:'none',care:'none',trade:'none',service:'none'},
  mul:{it:2.5,office:1.3,creative:1.5,science:.8,eng:.6,edu:.4,none:0},
+ // Работа на месте внутри «офисных» направлений: сцена, съёмка, архив, магазин, школа, лаборатория.
+ prof:{store:'none',logistics:'none',librarian:'none',bookshop:'none',archiveassistant:'none',archivist:'none',
+  camera:'none',cameraOperator:'none',cinematographer:'none',cameraoperator:'none',sound16:'none',photographer:'none',studioassistant:'none',
+  galleryassistant:'none',restorer:'none',stagehand:'none',lightingtech:'none',setdesigner:'none',stageactor:'none',dancer:'none',
+  musician:'none',filmdirector:'none',teacher:'none',kindergarten:'none',museumeducator:'none',lab:'none'},
  word:{it:'ИТ',office:'офисная работа',creative:'творческая работа',science:'наука',eng:'инженерия',edu:'преподавание',none:'работа на месте'}
 };
 
@@ -50,7 +55,8 @@ const remote336Cfg={
  // Просьба руководителю: база + доля страны × тип × k; результаты (perf − 60)/perf, стаж до stay, ступень, испытательный.
  ask:{hybrid:{base:.2,k:1.4},remote:{base:.08,k:2.5},perf:200,tenure:.02,stay:.1,rank:.03,fresh:.1,min:.05,max:.92,again:12},
  // Работать из другой страны: база + доля полностью удалённых страны работодателя × тип × k.
- abroad:{base:.15,k:2,eu:.1,perf:200,tenure:.02,stay:.1,min:.05,max:.85,again:12,keep:12,
+ abroad:{base:.15,k:2,eu:.1,perf:200,tenure:.02,stay:.1,min:.05,max:.85,again:12,keep:12,hold:6, // hold — переезд, поставленный при согласии, держит его ещё столько мес.
+ 
   geo:.4,geoK:.5,geoMin:.65},   // доля работодателей, которые пересчитывают зарплату по месту жизни; 1 − geoK·(1 − R), не ниже geoMin
  // «Вас просят вернуться в офис»: не раньше after мес. после смены формата, не чаще gap мес.; исключение — шанс.
  rto:{after:12,gap:36,term:2,perfLow:1.5,perfHigh:.7,it:.7,adult:18,
@@ -161,6 +167,8 @@ const remote336T={
  recAbNoT:['Руководитель отказывает: «Мы не можем оформить сотрудника за границей». Спросить снова можно через год.','Руководитель против: «Налоги, страховка, часовые пояса — нам это не нужно».'],
  recMoved:'Работа переехала с вами',
  recMovedT:'«{X}» — теперь удалённо {IN}. Зарплата — {K} в месяц.',
+ backKeep:'Удалённая работа «{X}» вернётся с вами',
+ visaEnded:'закончилась виза удалённой работы',
  recBack:'Снова дома с той же работой',
  recBackT:'«{X}» переехала вместе с вами обратно. Зарплата — {K} в месяц.',
  // Виза удалённой работы

@@ -59,6 +59,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
       s.job = { title: v.title, employer: v.employer, professionId: v.profession, salary: v.salary, tenure: 2, format, language: v.language, allowedCountries: [v.country], workplace: { country: v.country, city: v.city, area: v.area } };
       s.workHours = 40; s.jobSearch.enabled = false; return s.job;
     };
+    window.__agree = cc => { z336(); const t = s.clock.ticks; (s.remote336.abs ??= {})[cc] = { cc, t, until: t + 12, mul: geoMul336(cc), key: jobKey336() }; return s.remote336.abs[cc]; };
     window.__btns = () => [...$('#modal').querySelectorAll('button')].map(b => ({ t: b.textContent.trim(), d: b.disabled }));
     window.__spy = fn => { let n = 0; const R = Math.random; Math.random = function () { n++; return R(); }; try { fn(); } finally { Math.random = R; } return n; };
   });
@@ -154,8 +155,8 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         const t = s.clock.ticks, n = (s.remote336?.abN || 0) + 1, roll = h2752('336|ab|es|' + t + '|' + n);
         let yes; out.rand = __spy(() => { yes = abAsk336('es'); });
         out.yes = yes; out.expect = roll < out.p;
-        if (!yes) { s.remote336.abNo = {}; s.remote336.ab = { cc: 'es', t, until: t + 12, mul: geoMul336('es'), key: jobKey336() }; }
-        const mul = s.remote336.ab.mul;
+        if (!yes) { s.remote336.abNo = {}; __agree('es'); }
+        const mul = s.remote336.abs.es.mul;
         abCard336('es'); out.btns2 = __btns().map(b => b.t); closeModal();
         out.loss = moveLoss27578('nomad336', 'es~0', { country: 'es', city: cities.es[0] }).map(o => o.text);
         out.queued = queueMove68('nomad336', 'es~0', 'room');
@@ -166,7 +167,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         out.empRec = path16().experience.employment.filter(e => e.reason === 'relocation').length;
         out.rec = s.log.slice(0, 6).map(e => e.title);
         // без согласия — работа кончается, как раньше
-        s.remote336.ab = null;
+        s.remote336.abs = {};
         out.queued2 = queueMove68('nomad336', 'fr~0', 'room');
         const t2 = s.clock.tasks.find(t => t.kind === 'pathMove' && t.country === 'fr');
         if (t2) finishMove16(t2);
@@ -199,7 +200,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         out.why0 = nvQuote336('es').why;
         const t = s.clock.ticks;
         s.remote336 = s.remote336 || z336();
-        s.remote336.ab = { cc: 'es', t, until: t + 12, mul: geoMul336('es'), key: jobKey336() };
+        __agree('es');
         // порог дохода: зарплата ниже — причина
         const sal = s.job.salary; s.job.salary = 1000;
         out.whyLow = nvQuote336('es').why; s.job.salary = sal;
@@ -316,6 +317,157 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         check(r.same, '7. отрисовка и окна 336 ничего не пишут');
       }
       check(!errors.length, '7. ошибок нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 8. После проверки Опус xhigh ----------
+    // 8а. Валюта работы, уехавшей с вами: место работы — страна жительства, вилка 275.24 и «нынешняя» 297 — в её валюте;
+    //     обратно в страну работодателя — прежнее место и валюта.
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de' });
+      const r = await pg.evaluate(() => {
+        const out = {};
+        if (typeof keepRun336 !== 'function') return { none: 1 };
+        s.age = 30; __job('developer', 'remote'); s.citizenships = [...new Set([...(s.citizenships || []), s.country, 'jp'])];
+        out.sal0 = s.job.salary; out.top0 = band27524Of(s.job).max / s.job.salary;
+        __agree('jp'); const mul = s.remote336.abs.jp.mul;
+        queueMove68('nomad336', 'jp~0', 'room'); const tk = s.clock.tasks.find(t => t.kind === 'pathMove'); finishMove16(tk); tk.state = 'completed';
+        out.c = s.country; out.job = !!s.job;
+        if (!s.job) return out;
+        out.wp = s.job.workplace.country; out.emp = emp336(); out.sal = s.job.salary; out.exp = Math.round(out.sal0 * fxRate86('de', 'jp') * mul);
+        const b = band27524Of(s.job); out.band = { c: b.country, top: b.max / s.job.salary };
+        out.cur = curPay297(); out.atTop = atTop27524(s.job); out.over = over27524(s.job);
+        out.inb = []; for (let k = 1; k < 80 && out.inb.length < 3; k++) { const v = inboundBuild297(s.clock.ticks + k); if (v) out.inb.push(v.salary / s.job.salary); }
+        out.office = fmtWhy336('office');
+        // обратно в Германию — без нового согласия
+        queueMove68('nomad336', 'de~0', 'room'); const tk2 = s.clock.tasks.find(t => t.kind === 'pathMove' && t.country === 'de'); if (tk2) { finishMove16(tk2); tk2.state = 'completed'; }
+        out.back = s.job ? { c: s.country, wp: s.job.workplace.country, r: !!s.job.remote336, sal: s.job.salary } : null;
+        return out;
+      });
+      if (r.none) check(false, '8а. файлы 336 не загружены');
+      else {
+        check(r.c === 'jp' && r.job && r.wp === 'jp' && r.emp === 'de' && Math.abs(r.sal - r.exp) <= 2, '8а. работа в Японии: место — страна жительства, работодатель — Германия, зарплата в иенах', r);
+        check(r.band?.c === 'jp' && r.cur === r.sal && !r.over && r.band.top >= 1, '8а. вилка и «нынешняя» 297 — в иенах, без «выше вилки»', r);
+        check(r.inb.every(x => x > .5 && x < 2), '8а. входящее 297 — в разумных пределах от нынешней, а не ×100', r.inb);
+        check(r.office === 'Офис — в другой стране', '8а. «Вернуться в офис» — серая: офис в другой стране', r.office);
+        check(r.back && r.back.c === 'de' && r.back.wp === 'de' && !r.back.r && Math.abs(r.back.sal / r.sal0 - 1) < .02, '8а. обратно в страну работодателя: прежнее место, евро, пересчёт снят', { back: r.back, sal0: r.sal0 });
+      }
+      check(!errors.length, '8а. ошибок нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // 8б. Виза: местная работа — только через рабочее разрешение (жить можно); возвращение crisis29 в страну работодателя;
+    //     подписи визы; пункт «Разрешение · Страна» после постановки переезда; продление в Испании.
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'us' });
+      const r = await pg.evaluate(() => {
+        const out = {};
+        if (typeof noNomadWork336 !== 'function') return { none: 1 };
+        s.age = 30; __job('developer', 'remote'); __agree('es');
+        const x = path16(), t = s.clock.ticks;
+        x.permitApplications.push({ id: 'nomad336-t', kind: 'nomad336', source: 'es', country: 'es', status: 'approved', probability: .9, roll: .1, due: t, started: t });
+        x.permits.push({ id: 'nomad336p-x', country: 'es', basis: 'nomad336', source: 'es', work: true, workHours: 80, study: true, start: t, expires: t + 36, nomad336: 1 });
+        out.covered = permitCovered128('work', 'es');
+        out.item0 = decisionActive24({ kind: 'permit', id: 'nomad336-t' });
+        queueMove68('nomad336', 'es~0', 'room'); const tk = s.clock.tasks.find(t => t.kind === 'pathMove');
+        out.item1 = decisionActive24({ kind: 'permit', id: 'nomad336-t' });
+        finishMove16(tk); tk.state = 'completed';
+        out.c = s.country; out.job = s.job?.format;
+        Object.assign(x.view, { country: 'es', field: 'business', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16();
+        const v = x.vacancies[0], R31 = rights31('es', v);
+        out.local = { reside: R31.reside, hours: R31.hours, route: documentRoute45(v), why: jobEligibility16(v).why.join('; ') };
+        out.docs = /Виза удалённой работы/.test(mobilityView16()) && !/nomad336/.test(mobilityView16());
+        // продление в Испании: 36 из 60 — ещё 24
+        { const P = x.permits.find(p => p.id === 'nomad336p-x'); P.expires = s.clock.ticks + 2; P.start = P.expires - 36; }
+        const q = nvQuote336('es'); out.renew = { why: q.why, renew: q.renew, m: q.months };
+        // возвращение в страну гражданства = страну работодателя
+        x.permits.find(p => p.id === 'nomad336p-x').expires = s.clock.ticks;
+        out.cause = workCause2756().text;
+        requestReturn29('us'); out.retText = $('#modal').textContent;
+        const btn = [...$('#modal').querySelectorAll('button')].find(b => /Подтвердить|Организовать|Вернуться|Оформить/.test(b.textContent));
+        if (btn) btn.click(); if ($('#modal').open) closeModal();
+        const rt = s.clock.tasks.find(t => t.returnId); if (rt) finishTask(rt);
+        out.ret = { c: s.country, job: s.job ? s.job.format : null, wp: s.job?.workplace?.country };
+        return out;
+      });
+      if (r.none) check(false, '8б. файлы 336 не загружены');
+      else {
+        check(r.covered === false, '8б. рабочее разрешение не «покрыто» визой удалённой работы', r.covered);
+        check(r.item0 === true && r.item1 === false, '8б. пункт «Разрешение · Испания» уходит, когда переезд поставлен', r);
+        check(r.c === 'es' && r.job === 'remote' && r.local.reside && r.local.hours === 0 && !/основания проживания/.test(r.local.why), '8б. с визой жить можно, местная работа — через разрешение по офферу', r.local);
+        check(r.docs, '8б. «Документы»: «Виза удалённой работы», а не nomad336');
+        check(r.renew.renew && !r.renew.why && r.renew.m === 24, '8б. Испания: продление на оставшиеся 24 из 60 мес.', r.renew);
+        check(r.cause === 'закончилась виза удалённой работы', '8б. «Нет права работать»: причина словами', r.cause);
+        check(/вернётся с вами/.test(r.retText) && !/Работа за рубежом закончится/.test(r.retText), '8б. окно возвращения: работа вернётся с вами', r.retText.slice(0, 300));
+        check(r.ret.c === 'us' && r.ret.job === 'remote' && r.ret.wp === 'us', '8б. возвращение в страну гражданства (= работодателя) — работа с вами', r.ret);
+      }
+      check(!errors.length, '8б. ошибок нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // 8в. Переезд вслед за семьёй с питомцами: «Взять с собой» — работа с вами.
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'us' });
+      const r = await pg.evaluate(() => {
+        const out = {};
+        if (typeof keepRun336 !== 'function') return { none: 1 };
+        s.age = 30; __job('developer', 'remote'); __agree('es');
+        path16().permits.push({ id: 'nomad336p-p', country: 'es', basis: 'nomad336', source: 'es', work: true, workHours: 80, study: true, start: s.clock.ticks, expires: s.clock.ticks + 36, nomad336: 1 });
+        const p = makePet291({ kind: 'cat', key: 'x336' }); if (!s.pets.includes(p)) s.pets.push(p);
+        p.household183 = p.household183 || {}; Object.assign(p.household183, { owner: 'player', keeper: 'player', payer: 'player', country: s.country, city: residenceCity() });
+        relocateWithFamily('es', null, 0);
+        out.modal = $('#modal').open ? $('#modal').textContent.slice(0, 40) : null; out.btns = __btns();
+        const btn = [...$('#modal').querySelectorAll('button')].find(b => /^Взять с собой/.test(b.textContent.trim())); if (btn) btn.click();
+        out.c = s.country; out.job = s.job ? s.job.format : null;
+        return out;
+      });
+      if (r.none) check(false, '8в. файлы 336 не загружены');
+      else check(/Питомцы и переезд/.test(r.modal || '') && r.c === 'es' && r.job === 'remote', '8в. переезд с питомцами («Взять с собой») — работа уехала с вами', r);
+      check(!errors.length, '8в. ошибок нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // 8г. Тип по профессии, окно недели, мелочи.
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'nl' });
+      const r = await pg.evaluate(() => {
+        const out = {};
+        if (typeof type336 !== 'function') return { none: 1 };
+        s.age = 30;
+        out.onsite = ['dancer', 'stageactor', 'musician', 'stagehand', 'lightingtech', 'restorer', 'cameraOperator', 'librarian', 'store', 'logistics', 'kindergarten', 'teacher', 'lab', 'retail'].filter(id => fmtAllowed336(id, 'hybrid') || vacOk336({ id: 'x', format: 'hybrid', profession: id, country: 'nl' }));
+        out.office = ['developer', 'marketer', 'accountant', 'lecturer'].filter(id => !fmtAllowed336(id, 'hybrid'));
+        // медсестра: «Формат работы» в окне работодателя не показывается
+        __job('nurse', 'near', 'care'); out.nurse = employerOpts2732([], [], () => {}).some(o => /^Формат работы/.test(o.label));
+        // «Вернуться в офис» — через окно недели
+        __job('developer', 'remote'); let g = null; const G = gate276; gate276 = item => { g = item; return false; };
+        askFmt336('office'); gate276 = G; out.gate = g ? { h: g.hours > 0, area: g.area } : null; out.fmtAfterGate = s.job.format;
+        // год появления программы
+        const y = s.year; s.year = 2025; nomadMenu336('it'); out.itText = $('#modal').textContent; closeModal(); s.year = y;
+        // учебное разрешение на 20 ч — «Жить там» не скрывает визу
+        const x = path16(), t = s.clock.ticks; x.permits.push({ country: 'br', basis: 'study', work: true, workHours: 20, study: true, expires: t + 24 });
+        out.basisStudy = basis336('br'); abCard336('br'); out.visaBtn = __btns().some(b => /^Виза удалённой работы/.test(b.t)); closeModal();
+        // согласие не теряется при смене должности; согласия по странам не затирают друг друга
+        __agree('es'); s.job.title = s.job.title + ' (старший)'; out.keepTitle = !!abFor336(s.job, 'es');
+        __agree('it'); out.both = !!abFor336(s.job, 'es') && !!abFor336(s.job, 'it');
+        // переезд, поставленный в последний месяц согласия, держит его
+        s.remote336.abs.it.until = s.clock.ticks; out.queued = queueMove68('nomad336', 'it~0', 'room'); s.clock.ticks += 1; out.held = !!abFor336(s.job, 'it'); s.clock.ticks -= 1;
+        // ключи бросков — с тиком
+        const src = String(nvApply336) + String(rtoOpts336); out.keys = /'nv\|'\+cc\+'\|'\+n\+'\|'\+t/.test(src) && /'rk\|'\+R\.n\+'\|'\+R\.t/.test(src);
+        // заявка, поданная до первого месяца 336, решается в срок
+        s.remote336.t0 = null; s.remote336.mt = null;
+        x.permitApplications.push({ id: 'nomad336-pre', kind: 'nomad336', source: 'jp', country: 'jp', status: 'submitted', probability: 1, roll: 0, due: s.clock.ticks, started: s.clock.ticks, n336: { months: 6 } });
+        month336(); out.pre = x.permitApplications.find(a => a.id === 'nomad336-pre').status;
+        return out;
+      });
+      if (r.none) check(false, '8г. файлы 336 не загружены');
+      else {
+        check(!r.onsite.length && !r.office.length, '8г. гибрид — по профессии: сцена, съёмка, архив, магазин, школа, лаборатория — на месте', r);
+        check(r.nurse === false, '8г. медсестра: «Формат работы» в окне работодателя не показывается');
+        check(r.gate && r.gate.h && r.gate.area === 'work' && r.fmtAfterGate === 'remote', '8г. «Вернуться в офис» — через окно «Неделя не сходится»', r);
+        check(/появится в 2026 году/.test(r.itText), '8г. «программа появится в 2026 году»', r.itText.slice(0, 200));
+        check(r.basisStudy === 'nomad' && r.visaBtn, '8г. учебное разрешение на 20 ч: виза удалённой работы видна', r);
+        check(r.keepTitle && r.both, '8г. согласие: не теряется при новой должности, по странам — отдельно', r);
+        check(r.queued && r.held, '8г. переезд, поставленный при согласии, исполнится и после срока', r);
+        check(r.keys, '8г. ключи бросков визы и исключения — с тиком');
+        check(r.pre !== 'submitted', '8г. заявка до первого месяца 336 решается в срок', r.pre);
+      }
+      check(!errors.length, '8г. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }
     {
