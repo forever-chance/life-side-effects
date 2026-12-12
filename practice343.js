@@ -350,7 +350,7 @@ function practiceMenu343(){
  const list=Object.keys(P343).filter(pid=>prof343(pid)).map(pid=>({pid,why:why343(pid)}));
  list.sort((a,b)=>(a.why?1:0)-(b.why?1:0));
  for(const {pid,why} of list){
-  opts.push({label:title343(pid),hint:why?'':fill343(T.pickHint,{X:prof343(pid).title,Y:money343(fullIncome343(pid,40))}),disabled:!!why,why,fn:()=>startMenu343(pid)});
+  opts.push({label:title343(pid),hint:why?'':(String(prof343(pid).title).toLowerCase().slice(0,5)===String(title343(pid)).toLowerCase().slice(0,5)?fill343(T.pickHint,{X:'',Y:money343(fullIncome343(pid,40))}).replace(/^ · /,''):fill343(T.pickHint,{X:prof343(pid).title,Y:money343(fullIncome343(pid,40))}))/* 275.97: без «Репетитор · Репетитор» */,disabled:!!why,why,fn:()=>startMenu343(pid)});
  }
  opts.push({label:T.btnDone,fn:()=>{if(typeof closeModal==='function')closeModal();}});
  const sub=s.age<C343.age?T.introNo:T.introNone;

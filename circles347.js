@@ -60,7 +60,7 @@ function log347(...a){
  try{log(...a);}finally{if(on){const i=ctx277.lastIndexOf('circ347');if(i>=0)ctx277.splice(i,1);}}
  return s.log?.[0]!==before;
 }
-function lc347(x){x=String(x||'');return x.charAt(0).toLowerCase()+x.slice(1);}
+function lc347(x){x=String(x||'');return /^.[A-ZА-ЯЁ]/.test(x)?x:x.charAt(0).toLowerCase()+x.slice(1);} /* 275.97: «QA-тестировщик» — как есть */
 function q347(x){x=String(x||'');return /«/.test(x)?x:'«'+x+'»';}
 function given347(p){try{return typeof given27536==='function'?given27536(p):String(p?.name||'').split(' ')[0];}catch(e){return String(p?.name||'');}}
 function kin347(p){
@@ -635,7 +635,7 @@ if(B347.personSections42)personSections42=function(p,...rest){
   if(I)rows.push(fact20(C.via,say347(C.viaText,{I:I.name,H:howText347(p,I)})));
   const w=former347(p);
   if(w!==null&&w)rows.push(fact20(C.former,say347(C.formerText,{W:q347(w)})));
-  if(p.left347){const L=p.left347,o={W:q347(L.title),O:L.occ||'',C:p.city18?' — '+p.city18:''};rows.push(fact20(C.left,say347(C.leftText[L.why]||'',o,{n:p.gender})));}
+  if(p.left347){const L=p.left347,o={W:q347(L.title),O:L.occ||'',C:p.city18?' — '+p.city18:''};rows.push(fact20(say347(C.left,{},{n:p.gender})/* 275.97: по полу */,say347(C.leftText[L.why]||'',o,{n:p.gender})));}
   if(p.keep347)rows.push(fact20(C.keep,C.keepText));
   if(p.side347){const X=s.people.find(q=>q.id===p.side347.ex);if(X)rows.push(fact20(C.side,say347(C.sideText,{I:X.name},{n:p.gender})));}
   const kn=(p.knows347||[]).map(id=>s.people.find(q=>q.id===id)).filter(q=>q&&q.alive).map(q=>q.name);

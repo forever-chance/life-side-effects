@@ -47,6 +47,8 @@ rollYear=function(...args){
  const out=rollYearBase266.apply(this,args);
  if(!s||s.dead)return out;
  const t=tax266(),base=taxBase266(t),rate=taxRate266(); /* 275.92: вычет 327 — t.back327 */ /* 330: выплаты из дела без налога, пока вложенное не вернулось (t.free330) */
+ /* 275.97: недоимка — частичная оплата, пеня с потолком, рассрочка (fixes27597.js taxYear27597) */
+ if(typeof taxYear27597==='function'){const line=taxYear27597(t,base,rate);if(line){const e=s.log.find(e=>e.title==='Итоги прожитого года'&&e.year===s.year);if(e)e.text+=line;else log('Налоги',line.trim(),'Деньги');}return out;}
  const due=Math.round(base*rate+t.arrears*1.1);
  const back=Math.max(0,(t.back327||0)-Math.max(0,t.creative||0)); /* 275.92: неиспользованный вычет — на следующий год */
  if(due<=0){t.business=t.creative=t.rent=0;t.free330=0;if(back>0)t.back327=back;else delete t.back327;return out;}

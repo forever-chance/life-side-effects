@@ -83,7 +83,7 @@ function monthsText345(cc,lv){
 
 // ---------- условное зачисление ----------
 function condText345(c){
- return c.map(x=>x.k==='lang'?fill345(adm345T.condLang,{'язык':lang16[x.l]||x.l,'уровень':cefr16[x.need]||''}):fill345(adm345T.condDip,{'ступень':String(levels16[x.lv]||x.lv).toLowerCase()})).join(', ');
+ return c.map(x=>x.k==='lang'?fill345(adm345T.condLang,{'язык':String(lang16[x.l]||x.l).toLowerCase()/* 275.97 */,'уровень':cefr16[x.need]||''}):fill345(adm345T.condDip,{'ступень':String(levels16[x.lv]||x.lv).toLowerCase()})).join(', ');
 }
 function condOf345(p,why){
  if(!C345(p.country).cd&&!why.every(w=>w==='Нужен диплом бакалавра'||w==='Нужна профильная магистратура'))return null;
