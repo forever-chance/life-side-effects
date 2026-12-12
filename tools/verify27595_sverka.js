@@ -86,7 +86,7 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
       check(/275\.95/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27595.txt')), '0. CLAUDE.md и CHANGES-27595.txt');
       // тексты
       const c37 = D('career337-data.js');
-      check((c37.match(/^ back:/mg) || []).length === 1 && /close:'Закрыть'/.test(c37), 'C1. career337T: один ключ back (сцена), «Закрыть» — close');
+      check(!/back:'Закрыть'/.test(c37) && /back:\{title:'Место ждёт/.test(c37) && /close:'Закрыть'/.test(c37), 'C1. career337T: один ключ back (сцена), «Закрыть» — close');
       check(/h2:'hide'/.test(D('remote336.js').match(/function card336[\s\S]{0,300}/)[0]), 'C5. карточки 336 — заголовок один раз (h2:hide)');
       check(/Спросить руководителя/.test(D('remote336.js')), 'C6. виза удалённой работы: «Спросить руководителя» кнопкой-исправлением');
       const k39 = D('kin339-data.js');

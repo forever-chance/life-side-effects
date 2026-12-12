@@ -98,9 +98,12 @@ function ghost95(){
    for(const p of s.people){
     if(branch.has(p.id))continue;
     const par=p.bio27?.parents||[];
-    if(par.length&&par.some(id=>branch.has(id))&&par.every(id=>branch.has(id)||au.has(id)||!byId.has(id))){branch.add(p.id);grow=true;continue;}
-    // Партнёр из того же набора 339 (kinCouple2742).
-    if(au.has(p.id)&&(s.family27?.unions||[]).some(u=>[u.a,u.b].includes(p.id)&&(branch.has(u.a)||branch.has(u.b)))){branch.add(p.id);grow=true;}
+    // Дети (и рождённые потом — от пары с кем угодно): «призрак» — их родитель.
+    if(par.length&&par.some(id=>branch.has(id))){branch.add(p.id);grow=true;continue;}
+    // Партнёр: из того же набора 339 (kinCouple2742) или «Партнёр близкого», которого завели к человеку ветки потом.
+    const pal=au.has(p.id)||p.role==='Партнёр близкого'&&!(p.bio27?.parents||[]).length;
+    const tied=(s.family27?.unions||[]).some(u=>[u.a,u.b].includes(p.id)&&(branch.has(u.a)||branch.has(u.b)))||branch.has(p.agency55?.partner)||branch.has(p.marriage270?.spouse);
+    if(pal&&tied){branch.add(p.id);grow=true;}
    }
   }
   const ppl=[...branch].map(id=>byId.get(id)).filter(Boolean);
