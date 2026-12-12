@@ -16,8 +16,10 @@
 //     профессии не тронуты: обёртки касаются только новых;
 //   – диплом другой страны у профессий «+ допуск» — экзамен на допуск в стране (как у врача), без признания 310;
 //   – педиатр в России с факультета «Педиатрия» — сразу после аккредитации, без ординатуры (обёртка need305);
+//     старый диплом от ординатуры новой профессии не освобождает (pre305 — прежних правил у неё не было);
 //   – узкие врачи — не для родни (как врач и хирург с допуском 275.6);
-//   – лестница 275.24, работодатели 271 (своё место и соседняя сфера: ветклиника — в медицине, аптека — в уходе);
+//   – лестница 275.24, работодатели 271: набор организаций города — как до 346 (без новых профессий), в нём — своё
+//     место и соседняя сфера (ветклиника — в медицине, аптека — в уходе), иначе ближайшее;
 //   – «потом — … и экзамен» у ординатора без p.license.
 // Случайные числа игры не тратятся, отрисовка не пишет, в сохранение ничего нового не пишется.
 
@@ -25,7 +27,7 @@ const prof346On=typeof prof346Profs!=='undefined'&&typeof professions16!=='undef
 const new346=new Set(prof346On?prof346Profs.map(r=>r[0]):[]);
 const spec346=new Set(typeof prof346Specialists!=='undefined'?prof346Specialists:[]);
 const B346={};
-for(const k of ['route295','opensAt310','dipNeed310','need305','residNote305','jobDetailData20','employerFor271',
+for(const k of ['route295','opensAt310','dipNeed310','need305','pre305','residNote305','jobDetailData20','employerFor271',
  'adultJobEligible55','npcEligible27'])B346[k]=typeof window[k]==='function'?window[k]:null;
 
 // ---------- профессии ----------
@@ -41,6 +43,20 @@ if(prof346On){
   if(!orgProfFit271[id])orgProfFit271[id]=f;
   if(typeof orgPrefsCache271!=='undefined')orgPrefsCache271.delete(id);
  }
+}
+// Набор работодателей города (orgRoster271) считается без новых профессий — как до 346: иначе в каждом из 180 городов
+// сдвигаются типы и корни названий всех сфер (новые вакансии старых профессий получили бы другие организации).
+// Новые профессии работают в организациях этого набора: своё место — если оно там есть, иначе ближайшее.
+if(prof346On&&typeof orgRoster271==='function'){
+ const base=orgRoster271;
+ orgRoster271=function(country,city,...rest){
+  const P=professions16,n=P.length,k=prof346Profs.length;
+  if(typeof org271!=='undefined'&&org271.rosters&&org271.rosters.has(country+'|'+city)||n<k||!P.slice(n-k).every(p=>p&&new346.has(p.id)))
+   return base.call(this,country,city,...rest);
+  const tail=P.splice(n-k,k);
+  try{return base.call(this,country,city,...rest);}
+  finally{P.push(...tail);}
+ };
 }
 // Своё место ищется и в соседней сфере, если в своей его нет: ассистент ветеринара (уход) — в ветклинике (медицина),
 // фармацевт (медицина) — в аптеке (уход).
@@ -101,6 +117,12 @@ if(prof346On&&B346.dipNeed310)dipNeed310=function(p,cc,...rest){
 };
 
 // ---------- ординатура ----------
+// «Открывал по прежним правилам» (pre305 — освобождение от ординатуры у старых дипломов): у новых профессий прежних
+// правил не было, ординатура нужна и со старым дипломом (самостоятельно — только кто уже работает в профессии).
+if(prof346On&&B346.pre305)pre305=function(p,cc,...rest){
+ if(p&&new346.has(p.id))return null;
+ return B346.pre305.call(this,p,cc,...rest);
+};
 // Педиатр в России: с факультета «Педиатрия» — сразу после аккредитации; с «Лечебного дела» — 2 года ординатуры.
 const direct346={pediatrician:{ru:['pediatrics']}};
 if(prof346On&&B346.need305)need305=function(p,cc,...rest){
