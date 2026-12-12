@@ -436,18 +436,26 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
         const out = { farX: far95(X), farN: far95(N), farA: far95(A), farMom: far95(mom) };
         // Год полон: обязательное пишется, обычное — нет.
         const fill = () => { const y = year277(); y.n = 12; };
+        time277 = 1; // как в ходе месяца: запись не «прямой итог» кнопки
         const part = __person('Знакомый', 40, 'f', 10);
         fill(); const n0 = s.log.length; marrySoc270(X, part); out.wedX = s.log.length > n0;
+        const sis = __person('Сестра', 40, 'f', 70); sis.bio27 = { parents: [mom.id], children: [], history: [] }; mom.bio27.children.push(sis.id);
+        const part2 = __person('Знакомый', 41, 'm', 10);
+        fill(); const ns = s.log.length; marrySoc270(sis, part2); out.wedSis = s.log.length > ns;
         out.quietX = deathQuiet277(X);
         // «Имущество после утраты» — только наследнику.
         X.alive = false; fill(); const n1 = s.log.length; try { openEstate58(X.id); } catch (e) { out.e1 = String(e); } out.estX = s.log.slice(0, s.log.length - n1).some(e => e.title === 'Имущество после утраты');
         // «Долг за лечение» по той же болезни — раз в год.
         const d1 = decide277('must', 'Долг за лечение', false, 'Здоровье', 'Пневмония: счёт — 100'), d2 = decide277('must', 'Долг за лечение', false, 'Здоровье', 'Пневмония: счёт — 200');
         out.med = [d1, d2];
+        mom.alive = false; fill(); const n2 = s.log.length; try { openEstate58(mom.id); } catch (e) { out.e2 = String(e); } out.estMom = s.log.slice(0, s.log.length - n2).some(e => e.title === 'Имущество после утраты');
+        time277 = 0;
         return out;
       });
       check(R && R.farX && R.farN && !R.farMom, 'D5. двоюродный и его дети — «далеко», мама — нет', R);
       check(R && R.wedX === false, 'D5. свадьба двоюродного — обычная запись (в полный год не пишется)', R);
+      check(R && R.wedSis === true, 'D5. свадьба сестры — по-прежнему обязательная', R);
+      check(R && R.estMom === true, 'D5. «Имущество после утраты» мамы (вы наследник) — пишется', R);
       check(R && R.quietX === true, 'D5. смерть двоюродного с низкой близостью — без записи и без −12', R);
       check(R && R.estX === false, 'D5. «Имущество после утраты» — только если вы наследник', R);
       check(R && R.med && R.med[0] === true && R.med[1] === false, 'D мелкое: «Долг за лечение» по той же болезни — раз в год', R && R.med);
