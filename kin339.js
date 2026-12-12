@@ -16,7 +16,8 @@
 // Под navigator.webdriver без window.__kin339On всё выключено (тесты прежних сборок живут как раньше).
 const B339={};
 for(const k of ['kinRelation274','kinGenitive2757','continueCandidatesFresh274','minorHome274','transferCare137',
- 'reviewFosterCare140','autonomousMonth','transformLife274','actionCatalog24'])
+ 'reviewFosterCare140','autonomousMonth','transformLife274','actionCatalog24','birthKin27','decide277','mustFree277',
+ 'relative2757','kinLabel2757'])
  B339[k]=typeof window[k]==='function'?window[k]:null;
 const C339=kin339Cfg,T339=kin339T;
 
@@ -60,7 +61,7 @@ function freq339(){try{return typeof freq277==='function'?freq277('kin339'):1;}c
 function queued339(type){return (s.pending||[]).some(q=>q?.type===type)||(s.director277?.g?.held||[]).some(h=>h?.q?.type===type);}
 // Окно семейной сцены другой сборки уже в очереди или у шлюза — своё не ставим.
 function busy339(){
- const re=/(289|291|298|300|303|311|324|339)$/;
+ const re=/(289|291|298|300|303|311|324|334|338|2781|339)$/;
  return (s.pending||[]).some(q=>re.test(String(q?.type||'')))||(s.director277?.g?.held||[]).some(h=>re.test(String(h?.q?.type||'')));
 }
 function spouseWord339(P,married){const W=T339.spouse;return married?(P?.gender==='f'?W.f:W.m):(P?.gender==='f'?W.pf:W.pm);}
@@ -83,6 +84,8 @@ if(B339.kinRelation274)kinRelation274=function(g,root,x){
  try{
   if(!r||r.kind!=='spouseKin'||!lab339())return r;
   const P=g.people.get(r.via),X=g.people.get(x);if(!P||!X)return r;
+  // Бывший партнёр: aging58.lastSpouse58 держит связь «вдовство» и после развода — его родня вам больше не родня.
+  if(root==='player'&&P.alive!==false&&P.role==='Бывший партнер')return null;
   const b=kinBlood274(g,r.via,x);
   if(!b||b.u===1&&b.d===0||b.u===0&&b.d===1)return r;
   const link=g.partners.get(root)?.get(r.via);
@@ -117,7 +120,11 @@ function pf339(P){
  const z=st339(),T=t339(),made=[];
  z.pf??={};
  const cc=countries[P.birthCountry]?P.birthCountry:countries[P.country]?P.country:s.country;
- calm339('pf|'+P.id+'|'+T,()=>{
+ // Стиль имени (египетская цепочка) — по партнёру, а не по герою: parentLine2742 и имена детей смотрят egChain271(s).
+ const ec=typeof egChain271==='function'?egChain271:null,eo=typeof egOrigin271==='function'?egOrigin271:null;
+ if(ec)egChain271=function(x){return ec.call(this,x===s?P:x);};
+ if(eo)egOrigin271=function(x){return eo.call(this,x===s?P:x);};
+ try{calm339('pf|'+P.id+'|'+T,()=>{
   const C=C339.pf;
   try{
    const mAt=rnd(C.mAt[0],C.mAt[1]),fAt=Math.max(18,mAt+rnd(C.fGap[0],C.fGap[1]));
@@ -133,6 +140,7 @@ function pf339(P){
    const father=mk('m',fAt),mother=mk('f',mAt);
    try{
     const birth=heroBirthName2742({surnameParts256:P.surnameParts256,surname:P.surname,surnameJoiner256:P.surnameJoiner256},P);
+    // parentLine2742 смотрит стиль имени героя (egChain271(s), egOrigin271(s)); здесь «ребёнок» — партнёр.
     for(const p of [father,mother]){p.birthSurname256=p.surname;parentLine2742(p,birth,cc);}
     const rule=(typeof customDefault271!=='undefined'&&customDefault271[cc])||'father';
     if(typeof coupleName271==='function'&&!((rule==='es'||rule==='br')&&(birth.parts||[]).length>=2))coupleName271(mother,father,cc,true);
@@ -154,6 +162,7 @@ function pf339(P){
     const p=makeSibling274([mother,father],age,pick(['f','m']),{country:cc,city:rnd(0,9)<6?home:pfCity339(P,cc)});
     made.push(p);sibs.push(p);
     p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+rnd(0,1000)/2000)):0;
+    if(p.bio27)p.bio27.childrenWish=0;
    }
    const mDeath=kinDeathAge2742(mAt,mother.age),fDeath=kinDeathAge2742(fAt,father.age);
    if(mDeath!==null)kinDie2742(mother,mDeath,mother.age);
@@ -173,12 +182,14 @@ function pf339(P){
    z.pf[P.id]=[];
    console.error(e);
   }
- });
+ });}finally{if(ec)egChain271=ec;if(eo)egOrigin271=eo;}
  const alive=made.filter(p=>p.alive);
  if(made.length&&s.age>=18){
   const g=kinGraph274(s);
   const list=alive.length?alive.map(p=>lc339(label339(p,g))+' — '+p.name).join(', '):'';
-  const text=alive.length?say339(T339.pfText,{list}):T339.pfDead;
+  // Давно вместе (старое сохранение, десятилетия брака) — без «познакомились».
+  const long=Number.isFinite(P.partnerSince)&&s.year-P.partnerSince>C339.pf.longYears;
+  const text=alive.length?say339(long?T339.pfTextOld:T339.pfText,{list}):T339.pfDead;
   log(say339(T339.pfRec,{P:P.name}),text,'Семья');
  }
  return made;
@@ -208,6 +219,14 @@ function roles339(made,kind){
 }
 
 // ---------- 3. Тёти, дяди, двоюродные ----------
+// Год рождения человека: запись, иначе по возрасту живого, иначе год смерти минус возраст смерти.
+function by339(p){
+ if(!p)return null;
+ if(Number.isFinite(p.birthYear))return p.birthYear;
+ if(p.alive!==false&&Number.isFinite(p.age))return s.year-p.age;
+ if(Number.isFinite(p.died54?.year)&&Number.isFinite(p.died54?.age))return p.died54.year-p.died54.age;
+ return null;
+}
 function liveBlood339(){return (s.people||[]).filter(p=>p.alive&&p.bio27).length;}
 function aunts339(){
  const z=st339(),T=t339(),made=[],unions=[];
@@ -216,6 +235,7 @@ function aunts339(){
  const pars=[...(g.parents.get('player')||[])].map(id=>g.people.get(id)).filter(p=>p&&p.id!=='player'&&p.bio27);
  calm339('au|'+T+'|'+(s.saveId||''),()=>{
   try{
+   let cousinsLeft=C339.aunts.cousins;
    for(const X of pars){
     const gps=[...(g.parents.get(X.id)||[])].map(id=>g.people.get(id)).filter(p=>p&&p.id!=='player'&&p.bio27);
     if(!gps.length)continue;
@@ -223,22 +243,29 @@ function aunts339(){
     if((s.people||[]).some(p=>p!==X&&(p.bio27?.parents||[]).some(id=>ids.has(id))))continue;
     if(liveBlood339()>=C339.aunts.cap)break;
     const cc=countries[X.birthCountry]?X.birthCountry:countries[X.country]?X.country:s.country;
-    const by=Number.isFinite(X.birthYear)?X.birthYear:s.year-X.age;
-    const n=Math.min(C339.aunts.max,Math.max(0,familySizeRoll274(cc,by)-1));
-    const mom=gps.find(q=>q.gender==='f'),momBY=mom?(Number.isFinite(mom.birthYear)?mom.birthYear:(mom.alive!==false?s.year-mom.age:null)):null;
+    // Год рождения — не по возрасту умершего (он замирает на дне смерти): запись, иначе возраст живого, иначе год смерти.
+    const xBY=by339(X);
+    if(xBY==null)continue;
+    const n=Math.min(C339.aunts.max,Math.max(0,familySizeRoll274(cc,xBY)-1));
+    const mom=gps.find(q=>q.gender==='f'),momBY=(mom&&by339(mom))??xBY-26;
     const row=row339(cc);
     for(let i=0;i<n;i++){
-     const age=X.age+(rnd(0,1)?-1:1)*rnd(1,C339.aunts.gap);
+     const aBY=xBY+(rnd(0,1)?-1:1)*rnd(1,C339.aunts.gap),age=s.year-aBY;
      if(age<0)continue;
-     if(momBY!=null){const at=(s.year-age)-momBY;if(at<18||at>44)continue;}
+     const at=aBY-momBY;if(at<18||at>44)continue;
+     // Умершие до сегодняшнего дня не заводятся: в древе им места не нужно, а в сохранении — лишние записи.
+     if(kinDeathAge2742(0,age)!==null)continue;
      const city=kinCity2742(cc,residenceCity(),.25+row.aunt*.4,X.city18||null);
      const p=makeSibling274(gps,age,pick(['f','m']),{country:cc,city});
+     p.birthYear=aBY;
      made.push(p);
-     const dies=kinDeathAge2742(0,age);
-     if(dies!==null){kinDie2742(p,dies,age);continue;}
      kinRetire2742(p);
      p.privateCash=age>=18?Math.round(countries[cc].cost*(.15+rnd(0,1000)/2000)):0;
-     kinCouple2742(p,x=>{if(x&&!made.includes(x))made.push(x);return x;},unions);
+     // Двоюродных — не больше aunts.cousins на всех: размер семьи тёти урезается на время kinCouple2742.
+     const fr=familySizeRoll274,left=cousinsLeft;
+     familySizeRoll274=function(...a){return Math.min(fr.apply(this,a),left);};
+     try{if(left>0)kinCouple2742(p,x=>{if(x&&!made.includes(x))made.push(x);return x;},unions);}finally{familySizeRoll274=fr;}
+     cousinsLeft-=made.filter(q=>(q.bio27?.parents||[]).includes(p.id)).length;
     }
    }
    roles339(made,'au');
@@ -271,7 +298,7 @@ function carer339(dead,minBond,step){
    else if(rel.u===1&&rel.d===1)rank=2;
    else if(rel.u===2&&rel.d===1)rank=3;
    else if(rel.u===2&&rel.d===2&&p.age>=C339.care.cousinAge)rank=4;
-  }else if(step&&rel.kind==='inlaw'&&dead&&rel.via===dead.id&&(p.city18||'')===(city||'')&&fin339(p.bond)>=Math.max(minBond,25))rank=1;
+  }else if(step&&rel.kind==='inlaw'&&dead&&rel.via===dead.id&&(g.partners.get(p.id)?.get(dead.id)?.status||'former')!=='former'&&(p.city18||'')===(city||'')&&fin339(p.bond)>=Math.max(minBond,25))rank=1;
   if(rank==null)continue;
   out.push({p,rel,rank,label:rel.kind==='inlaw'?rel.label:label339(p,g)});
  }
@@ -289,10 +316,11 @@ function care339(dead,reason){
  if((s.people||[]).some(p=>p!==dead&&availableCareAdult144(p)&&p.bond>=40&&['Бабушка','Дедушка','Брат','Сестра'].includes(p.role)))return false;
  const k=carer339(dead,C339.care.loss,true);
  if(!k)return false;
- const has=typeof ensuring300!=='undefined',was=has?ensuring300:false;
+ const has=typeof ensuring300!=='undefined',was=has?ensuring300:false,from=s.housing?.city;
  if(has)ensuring300=true;
  try{placeChild140(k.p,dead.id,'relative','loss');}finally{if(has)ensuring300=was;}
- const note=say339(T339.careNote,{N:k.p.name,l:lc339(k.label)});
+ const city=s.housing?.city;
+ const note=say339(T339.careNote,{N:k.p.name,l:lc339(k.label)})+(from&&city&&from!==city?say339(T339.careCity,{C:city}):'');
  if(typeof notice61==='function')notice61('parentCare136',T339.careTitle,note,{personId:k.p.id});
  else log(T339.careTitle,note,'Семья',true);
  st339().care={id:k.p.id,t:t339(),how:'loss'};
@@ -410,65 +438,82 @@ function hearers339(teller){
   if(!p.alive||p===teller||!(p.age>=18)||p.country!==s.country&&!(p.bond>=55))continue;
   const r=relOf339(p,g);if(!r)continue;
   if(r.kind==='blood'&&r.u===2&&(r.d===1||r.d===2))out.push(p);
-  else if(r.kind==='spouseKin'&&r.u===1&&r.d===0)out.push(p);
+  // Родители партнёра: у 'spouseKin' нет u/d — родство считается от партнёра.
+  else if(r.kind==='spouseKin'){const b=kinBlood274(g,r.via,p.id);if(b&&b.u===1&&b.d===0)out.push(p);}
  }
  return out;
 }
+// С кем ребёнок живёт сейчас (хозяин жилья, опекун): к нему «в гости на выходные» не зовут.
+function homeIds339(){
+ const out=new Set();
+ if(s.housing?.occupant)out.add(s.housing.occupant);
+ const c=s.family17?.care136;if(c?.caregiverId)out.add(c.caregiverId);
+ return out;
+}
+function auntsFor339(){
+ const g=graph339(),home=homeIds339();
+ return (s.people||[]).filter(p=>p.alive&&p.age>=18&&p.country===s.country&&!home.has(p.id)&&fin339(p.bond)>=C339.aunt.bond&&!away339(p)&&(r=>r&&r.kind==='blood'&&r.u===2&&r.d===1)(relOf339(p,g)));
+}
+// Лимиты ставятся при показе (openWin339); окно, которое шлюз не пропустил, придёт в другой месяц.
 function scenes339(z,T){
  if(busy339()||T-fin339(z.last,-99)<C339.gap)return;
  const f=freq339(),cc=s.country,row=row339(cc),y=s.year;
- const push=q=>{s.pending.push({...q,since:T});z.last=T;};
+ const push=q=>{s.pending.push({...q,since:T});};
  // «Новый человек»: отчим или мачеха, которых вы ещё не видели.
  z.st??={};
  for(const {p,par} of steps339()){
   if(z.st[p.id]!==undefined)continue;
-  z.st[p.id]=T;
   // Родителя нет в живых — нового партнёра другого родителя показывает 300 («Новый человек», ls-10): без повтора.
-  if((s.people||[]).some(x=>['Мать','Отец'].includes(x.role)&&x.alive===false))continue;
-  if(s.age>=C339.step.age[0]&&s.age<=C339.step.age[1]&&!queued339('step339')){push({type:'step339',n:p.id,par:par.id});return;}
+  if((s.people||[]).some(x=>['Мать','Отец'].includes(x.role)&&x.alive===false)){z.st[p.id]=T;continue;}
+  if(s.age>C339.step.age[1]){z.st[p.id]=T;continue;}
+  // Младше 6 лет — только запись.
+  if(s.age<C339.step.age[0]){z.st[p.id]=T;stepNote339(p,par);continue;}
+  if(!queued339('step339')){push({type:'step339',n:p.id,par:par.id});return;}
  }
  // «Уже знают»: новость дошла до родни раньше вас.
  const N=z.news;
  if(N&&!N.done){
   if(T-N.t>C339.news.wait)N.done=true;
-  else if(T-N.t>=1&&h339('news|'+N.k+'|'+N.t)<C339.news.p*f){
-   N.done=true;
+  else if(T-N.t>=1&&h339('news|'+N.k+'|'+N.t)<C339.news.p*f&&!queued339('news339')){
    const tel=teller339(z),H=tel?hearers339(tel):[];
-   if(tel&&H.length&&!queued339('news339')){
+   if(tel&&H.length){
     const hp=H[Math.floor(h339('nh|'+N.t)*H.length)%H.length];
     push({type:'news339',n:hp.id,tel:tel.id,k:N.k,nt:N.t});return;
    }
   }
  }
  const P=partner339();
- // «Праздничный стол»: месяц главного праздника, живы и в стране родители с обеих сторон.
+ // «Праздничный стол»: месяц главного праздника, живы и в стране родители с обеих сторон; не чаще раза в hol.years лет.
  const hm=typeof holidayM303==='function'?holidayM303(cc,y):11;
- if(P&&s.age>=18&&s.clock.month===hm&&z.hol!==y&&!queued339('hol339')){
+ if(P&&s.age>=18&&s.clock.month===hm&&y-fin339(z.hol,-99)>=C339.hol.years&&!queued339('hol339')){
   const mine=myParents339().filter(inCountry339),theirs=inlawParents339(P).filter(inCountry339);
-  if(mine.length&&theirs.length&&h339('hol|'+y)<C339.hol.p*f){z.hol=y;push({type:'hol339',n:P.id,y});return;}
+  if(mine.length&&theirs.length&&h339('hol|'+y)<C339.hol.p*f){push({type:'hol339',n:P.id,y});return;}
  }
  // «Совет»: свекровь или тёща — при маленьком ребёнке или в первый год вместе.
  if(P&&s.age>=18&&!queued339('adv339')){
   const par=inlawParents339(P).filter(inCountry339).sort((a,b)=>(a.gender==='f'?0:1)-(b.gender==='f'?0:1))[0];
   const baby=ownKids339().some(k=>k.age<2&&(k.city18||'')===(s.housing?.city||''));
   const fresh=Number.isFinite(P.partnerSince)&&y-P.partnerSince<=1;
-  z.adv??={};
-  if(par&&(baby||fresh)&&T-fin339(z.adv[par.id],-999)>=C339.adv.gap){
+  if(par&&(baby||fresh)&&T-fin339(z.adv?.[par.id],-999)>=C339.adv.gap){
    const press=fin339(typeof norm331==='function'?norm331(cc,'fam.press',y):.5,.5);
-   if(h339('adv|'+par.id+'|'+T)<C339.adv.p*row.adv*(.6+press)*f){z.adv[par.id]=T;push({type:'adv339',n:par.id,pid:P.id,why:baby?'baby':'fresh'});return;}
+   if(h339('adv|'+par.id+'|'+T)<C339.adv.p*row.adv*(.6+press)*f){push({type:'adv339',n:par.id,pid:P.id,why:baby?'baby':'fresh'});return;}
   }
  }
- // «Выходные у родни»: тётя или дядя зовёт героя-ребёнка.
- if(s.age>=C339.aunt.age[0]&&s.age<=C339.aunt.age[1]&&T-fin339(z.au2,-999)>=C339.aunt.gap&&!queued339('aunt339')){
-  const g=graph339();
-  const list=(s.people||[]).filter(p=>p.alive&&p.age>=18&&p.country===s.country&&fin339(p.bond)>=C339.aunt.bond&&!away339(p)&&(r=>r&&r.kind==='blood'&&r.u===2&&r.d===1)(relOf339(p,g)));
+ // «Выходные у родни»: тётя или дядя зовёт героя-ребёнка; не больше aunt.max за детство.
+ if(s.age>=C339.aunt.age[0]&&s.age<=C339.aunt.age[1]&&fin339(z.auN)<C339.aunt.max&&T-fin339(z.au2,-999)>=C339.aunt.gap&&!queued339('aunt339')){
+  const list=auntsFor339();
   if(list.length&&h339('aunt|'+T)<C339.aunt.p*(.5+row.aunt)*f){
    const p=list[Math.floor(h339('auw|'+T)*list.length)%list.length];
-   z.au2=T;push({type:'aunt339',n:p.id});return;
+   push({type:'aunt339',n:p.id});return;
   }
  }
 }
+function stepNote339(p,par){
+ const A=T339.step,g=graph339(),o={N:p.name,L:label339(p,g),M:par.name,g:roleGenitive268({role:par.role,gender:par.gender})};
+ log(say339(A.rec,o),say339(A.recSmall,o,{h:s.gender,n:p.gender,m:par.gender}),'Семья');
+}
 function month339(){
+ lateWrap339();
  if(!on339())return;
  const z=st339(),T=t339();
  if(z.mt===T)return;
@@ -507,6 +552,18 @@ function talkOdds339(P,par){
  const [lo,hi]=C339.adv.talk,row=row339(s.country);
  return clamp339(.25+fin339(P?.inner?.trust,50)/100*.55-fin339(P?.inner?.strain,10)/100*.3-row.adv*.25,lo,hi);
 }
+// Вариант текста по счётчику показов: подряд один и тот же не идёт.
+function pickV339(v,n){if(!Array.isArray(v))return v;const i=Math.max(0,fin339(n));return v[i%v.length];}
+// Лимиты — при показе окна (окно, которое шлюз не пропустил, ничего не тратит).
+function shown339(q){
+ const z=st339(),T=t339();
+ z.last=T;
+ if(q.type==='hol339'){z.hol=s.year;z.holN=fin339(z.holN)+1;}
+ else if(q.type==='adv339'){(z.adv??={})[q.n]=T;}
+ else if(q.type==='aunt339'){z.au2=T;z.auN=fin339(z.auN)+1;}
+ else if(q.type==='step339'){(z.st??={})[q.n]=T;}
+ else if(q.type==='news339'){if(z.news&&z.news.t===q.nt)z.news.done=true;}
+}
 function openWin339(q){
  if(!s||s.dead||!on339())return skip339(q);
  const z=st339(),T=t339(),hg={h:s.gender};
@@ -518,9 +575,9 @@ function openWin339(q){
   if(!P||P.id!==q.n||s.year!==q.y)return skip339(q);
   const mine=myParents339().filter(inCountry339),theirs=inlawParents339(P,g).filter(inCountry339);
   if(!mine.length||!theirs.length)return skip339(q);
-  const H=T339.hol,o={H:kin339Holiday[s.country]||'Праздник',W:spouseWord339(P,!!P.married),P:P.name},sx={...hg,m:P.gender};
+  const H=T339.hol,o={H:kin339Holiday[s.country]||'Праздник',W:spouseWord339(P,!!P.married),P:P.name},sx={...hg,m:P.gender},hv=pickV339(H.text,z.holN);
   const rec=t=>log(H.rec,say339(t,o,sx),'Семья');
-  return show(H.title,say339(H.text,o,sx),[
+  shown339(q);return show(H.title,say339(hv,o,sx),[
    {label:H.mine,hint:say339(H.mineHint,o,sx),fn:done339(q,()=>{for(const x of mine)rel339(x,{affection:2,trust:1},key);for(const x of theirs)rel339(x,{strain:2},key);rel339(P,{strain:1},key);rec(H.recMine);})},
    {label:say339(H.theirs,o,sx),hint:say339(H.theirsHint,o,sx),fn:done339(q,()=>{for(const x of theirs)rel339(x,{affection:2,trust:2},key);for(const x of mine)rel339(x,{strain:1},key);rel339(P,{affection:1},key);rec(H.recTheirs);})},
    {label:H.split,hint:H.splitHint,fn:done339(q,()=>{for(const x of [...mine,...theirs])rel339(x,{affection:1},key);if(s.clock)s.clock.fatigue=clamp339(fin339(s.clock.fatigue)+8,0,100);rec(H.recSplit);})},
@@ -534,7 +591,7 @@ function openWin339(q){
   const o={N:p.name,L,P:P.name,X},sx={...hg,n:p.gender,m:P.gender};
   const text=say339(q.why==='baby'?A.baby:A.fresh,o,sx)+(row.adv>=.6?A.strong:'');
   const rec=t=>log(say339(A.rec,o,sx),say339(t,o,sx),'Семья');
-  return show(say339(A.title,o,sx),text,[
+  shown339(q);return show(say339(A.title,o,sx),text,[
    {label:A.agree,hint:say339(A.agreeHint,o,sx),fn:done339(q,()=>{rel339(p,{affection:2,trust:2},key);s.mood=clamp339(fin339(s.mood,50)-1,0,100);rec(A.recAgree);})},
    {label:A.own,hint:say339(A.ownHint,o,sx),fn:done339(q,()=>{rel339(p,{strain:1+Math.round(2*row.adv)},key);rec(A.recOwn);})},
    {label:say339(A.ask,o,sx),hint:say339(A.askHint,o,sx),fn:done339(q,()=>{
@@ -545,21 +602,21 @@ function openWin339(q){
   ]);
  }
  if(q.type==='aunt339'){
-  if(!(s.age<=C339.aunt.age[1]+1)||!inCountry339(p)||away339(p))return skip339(q);
+  if(!(s.age<=C339.aunt.age[1]+1)||!inCountry339(p)||away339(p)||homeIds339().has(p.id)||fin339(z.auN)>=C339.aunt.max)return skip339(q);
   const A=T339.aunt,o={N:p.name,L},sx={...hg,n:p.gender};
   const cousins=(s.people||[]).filter(c=>c.alive&&(c.bio27?.parents||[]).includes(p.id)&&Math.abs(fin339(c.age,99)-s.age)<=6);
-  return show(say339(A.title,o,sx),say339(A.text,o,sx)+(cousins.length?A.textCousin:''),[
-   {label:A.go,hint:A.goHint,fn:done339(q,()=>{rel339(p,{affection:4,trust:2},key);for(const c of cousins)rel339(c,{affection:2},key);s.mood=clamp339(fin339(s.mood,50)+2,0,100);try{remember(p,A.memory);}catch(e){}log(say339(A.rec,o,sx),say339(A.recGo,o,sx),'Семья');})},
+  shown339(q);return show(say339(A.title,o,sx),say339(pickV339(A.text,z.auN-1),o,sx)+(cousins.length?A.textCousin:''),[
+   {label:A.go,hint:A.goHint,fn:done339(q,()=>{rel339(p,{affection:4,trust:2},key);for(const c of cousins)rel339(c,{affection:2},key);s.mood=clamp339(fin339(s.mood,50)+2,0,100);try{remember(p,A.memory);}catch(e){}log(say339(A.rec,o,sx),say339(pickV339(A.recGo,z.auN-1),o,sx),'Семья');})},
    {label:A.stay,hint:A.stayHint,fn:done339(q,()=>{})}
   ]);
  }
  if(q.type==='step339'){
   const par=living(q.par);
-  if(!par||!steps339().some(x=>x.p.id===p.id))return skip339(q);
+  if(!par||s.age<C339.step.age[0]||!steps339().some(x=>x.p.id===p.id))return skip339(q);
   const A=T339.step,o={N:p.name,L,M:par.name,g:roleGenitive268({role:par.role,gender:par.gender})},sx={...hg,n:p.gender,m:par.gender};
   const home=s.housing?.mode==='parents'&&s.housing.occupant===par.id&&(p.city18||'')===(s.housing.city||'');
   const rec=t=>log(say339(A.rec,o,sx),say339(t,o,sx),'Семья');
-  return show(say339(A.title,o,sx),say339(A.text,o,sx)+(home?A.textHome:''),[
+  shown339(q);return show(say339(A.title,o,sx),say339(A.text,o,sx)+(home?A.textHome:''),[
    {label:A.accept,hint:say339(A.acceptHint,o,sx),fn:done339(q,()=>{rel339(p,{affection:4,trust:3},key);rel339(par,{affection:1},key);rec(A.recAccept);})},
    {label:A.far,hint:A.farHint,fn:done339(q,()=>{rel339(p,{strain:1},key);rec(A.recFar);})},
    {label:A.against,hint:A.againstHint,fn:done339(q,()=>{rel339(par,{strain:4},key);rel339(p,{strain:3},key);rec(A.recAgainst);})}
@@ -568,10 +625,10 @@ function openWin339(q){
  if(q.type==='news339'){
   const tel=living(q.tel);
   if(!tel)return skip339(q);
-  const A=T339.news,o={N:p.name,l:lc339(L),L,M:tel.name,m:lc339(label339(tel,g)),Q:''},sx={...hg,n:p.gender,m:tel.gender};
+  const A=T339.news,o={N:p.name,l:lc339(L),L,M:tel.name,m:['Мать','Отец'].includes(tel.role)?T339.parentWord[tel.gender==='f'?'f':'m']:lc339(label339(tel,g)),Q:''},sx={...hg,n:p.gender,m:tel.gender};
   o.Q=say339(A[q.k]||A.baby,o,sx);
   const rec=t=>log(say339(A.rec,o,sx),say339(t,o,sx),'Семья');
-  return show(say339(A.title,o,sx),say339(A.text,o,sx),[
+  shown339(q);return show(say339(A.title,o,sx),say339(A.text,o,sx),[
    {label:A.calm,hint:say339(A.calmHint,o,sx),fn:done339(q,()=>{rel339(p,{trust:2},key);rec(A.recCalm);})},
    {label:A.quiet,hint:say339(A.quietHint,o,sx),fn:done339(q,()=>{rel339(tel,{strain:2},key);(z.quiet??={})[tel.id]=T+C339.news.quiet;rec(A.recQuiet);})},
    {label:A.short,hint:say339(A.shortHint,o,sx),fn:done339(q,()=>{rel339(p,{strain:1},key);rec(A.recShort);})}
@@ -580,6 +637,108 @@ function openWin339(q){
  return skip339(q);
 }
 window.openWin339=openWin339;
+
+// ---------- 7б. Дальняя родня: роли, записи, бывшие свойственники ----------
+// birthKin27 даёт «Потомок» любому ребёнку пары, где нет родителя, брата или сестры героя: дети тёть, двоюродных, братьев и
+// сестёр партнёра попадали в «Детей и потомков». Не ваш потомок по древу — «Родственник» (подпись — по древу).
+if(B339.birthKin27)birthKin27=function(...a){
+ const n0=(s?.people||[]).length;
+ const out=B339.birthKin27.apply(this,a);
+ try{
+  if(lab339()&&s?.people&&s.people.length>n0){
+   const g=kinGraph274(s);
+   for(const p of s.people.slice(n0)){
+    if(p.role!=='Потомок')continue;
+    const r=kinRelation274(g,'player',p.id);
+    if(!(r&&r.kind==='blood'&&r.u===0))p.role='Родственник';
+   }
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// Дальше двух шагов по древу: двоюродные и дальше, их дети, родня партнёра кроме его родителей и детей, пары такой родни.
+function farRel339(r,g,id){
+ if(!r)return false;
+ if(r.kind==='blood')return r.u>=2&&r.d>=2||r.u>=3||r.u>=1&&r.d>=3;
+ if(r.kind==='spouseKin'){const b=kinBlood274(g,r.via,id);return !b||!(b.u===1&&b.d===0||b.u===0&&b.d===1);}
+ if(r.kind==='inlaw'){const v=kinBlood274(g,'player',r.via);return !!v&&(v.u>=2&&v.d>=1||v.u>=1&&v.d>=3);}
+ return false;
+}
+let farMemo339=null;
+function farNames339(){
+ const key=(s?.saveId||'')+'|'+t339()+'|'+(s?.people?.length||0);
+ if(farMemo339&&farMemo339.s===s&&farMemo339.key===key)return farMemo339;
+ const g=kinGraph274(s),far=[],near=[];
+ for(const p of s.people||[]){
+  if(!p.name)continue;
+  let r=null;try{r=kinRelation274(g,'player',p.id);}catch(e){r=null;}
+  if(!r)continue;
+  (farRel339(r,g,p.id)?far:near).push(String(p.name));
+ }
+ farMemo339={s,key,far,near};
+ return farMemo339;
+}
+// Запись о дальней родне: о ком она — по имени в заголовке (иначе — в начале текста).
+function farRecord339(title,text){
+ const M=farNames339();if(!M.far.length)return false;
+ const t=String(title||''),x=String(text||'').slice(0,80);
+ const inT=M.far.some(n=>t.includes(n)),nearT=M.near.some(n=>t.includes(n));
+ if(inT)return !nearT;
+ if(nearT)return false;
+ return M.far.some(n=>x.startsWith(n))&&!M.near.some(n=>x.startsWith(n));
+}
+const farRoutine339=/родил(ся|ась|ись)|появил(ся|ась) на свет| дома$|^(Новая пара|Одна семья)/;
+let farOn339=false;
+if(B339.decide277)decide277=function(cls,title,direct,tag,text,own,...rest){
+ try{
+  if(lab339()&&s?.kin339&&!direct&&['must','important','ordinary','answer'].includes(cls)&&farRecord339(title,text)){
+   if(farRoutine339.test(String(title)))return false;
+   if(cls==='must'||cls==='important')cls='ordinary';
+   farOn339=true;
+   try{return B339.decide277.call(this,cls,title,direct,tag,text,own,...rest);}finally{farOn339=false;}
+  }
+ }catch(e){console.error(e);}
+ return B339.decide277.call(this,cls,title,direct,tag,text,own,...rest);
+};
+if(B339.mustFree277)mustFree277=function(...a){if(farOn339)return false;return B339.mustFree277.apply(this,a);};
+// Бывшие свойственники: родня партнёра, с которым вы расстались, — не родня по древу (kinRelation274 даёт null), но роль у неё
+// «Родственник». Подпись — «Бывшая свекровь», «Родня бывшего мужа»; уход и «родственные» события — как не родне.
+function exOf339(p){
+ if(!p?.id||!s?.kin339?.pf)return null;
+ for(const [pid,ids] of Object.entries(s.kin339.pf))if(Array.isArray(ids)&&ids.includes(p.id)){
+  const P=(s.people||[]).find(x=>x.id===pid);
+  if(P&&(P.role==='Бывший партнер'||P.divorced))return P;
+ }
+ return null;
+}
+function exLabel339(p){
+ const P=exOf339(p);if(!P)return null;
+ const g=graph339(),r=relOf339(p,g);if(r)return null;
+ const b=kinBlood274(g,P.id,p.id),X=T339.ex,f=p.gender==='f',mar=!!P.divorced||!!P.married;
+ if(b&&b.u===1&&b.d===0)return P.gender==='m'?(f?X.svekrov:X.svekor):(f?X.tescha:X.test);
+ return X.kin+' '+(mar?(P.gender==='f'?X.wife:X.husb):(P.gender==='f'?X.pf:X.pm));
+}
+if(B339.kinLabel2757)kinLabel2757=function(p,...a){
+ try{if(lab339()&&p&&p.role==='Родственник'){const l=exLabel339(p);if(l)return l;}}catch(e){}
+ return B339.kinLabel2757.call(this,p,...a);
+};
+if(B339.relative2757)relative2757=function(p,...a){
+ try{if(lab339()&&p&&p.role==='Родственник'&&exLabel339(p))return false;}catch(e){}
+ return B339.relative2757.call(this,p,...a);
+};
+// kinTree27590 объявлен в fixes27590.js — после этого файла: обёртка ставится, когда все скрипты загружены.
+function lateWrap339(){
+ try{
+  if(typeof kinTree27590!=='function'||kinTree27590.k339)return;
+  const base=kinTree27590;
+  kinTree27590=function(p,...a){
+   try{if(lab339()&&p&&p.role==='Родственник'&&exLabel339(p))return false;}catch(e){}
+   return base.call(this,p,...a);
+  };
+  kinTree27590.k339=1;
+ }catch(e){console.error(e);}
+}
+try{document.addEventListener('DOMContentLoaded',lateWrap339);}catch(e){}
 
 // ---------- 8. Окно «Родня и свойственники», «Найти действие», продолжение ----------
 function kinGroups339(){

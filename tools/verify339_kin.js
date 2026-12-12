@@ -98,7 +98,7 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
       check(BASE || ['kin339.js', 'kin339-data.js', 'kin339-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
       check(BASE || /life-offline-317\.(9[7-9]|\d{3})/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.97 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || ['hol339', 'adv339', 'aunt339', 'step339', 'news339'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /freqTable277\.kin339=/.test(dd) && /director277-data\.js\?v=317\.(9[7-9]|\d{3})/.test(INDEX0), '0. director277-data.js: окна 339 — ответ, источник kin339; ?v= поднят');
+      check(BASE || ['hol339', 'adv339', 'aunt339', 'step339', 'news339'].every(t => new RegExp('pendingClass277\\.' + t + "='ordinary'").test(dd)) && /windowCooldown277,\{hol339:/.test(dd) && /freqTable277\.kin339=/.test(dd) && /director277-data\.js\?v=317\.(9[7-9]|\d{3})/.test(INDEX0), '0. director277-data.js: окна 339 — обычные, свои промежутки, источник kin339; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'kin339-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'kin339-data\.js'/.test(ta), '0. kin339-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /kin339:\s*339/.test(D('tools/order_check.js')), '0. order_check: LATE.kin339');
@@ -371,6 +371,120 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
       check(!BASE && r && r.pf === 1 && Object.keys(r.seen).length >= 2, '8. 5 лет жизни с партнёром: родня партнёра заведена, сцены 339 приходят сами (не меньше двух видов)', r && r.seen);
       check(!BASE && r && !r.bad.length && !r.err && !errors.length, '8. без NaN и ошибок', { bad: r && r.bad, err: r && r.err, errors });
       await ctx.close();
+    }
+    // ---------- 9. Находки проверки ----------
+    if (want(9)) {
+      // 9.1 Возраст тёть у пожилого героя: от года рождения родителя (не от возраста умершего), мать — 18–44.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 3399, country: 'in', gender: 'f' });
+        const r = await ev(pg, () => {
+          __adult(68);
+          // Родители умерли давно: возраст замер на дне смерти, года рождения нет.
+          for (const p of s.people) if (['Мать', 'Отец', 'Бабушка', 'Дедушка'].includes(p.role)) { const da = Math.max(40, p.age - 20); p.alive = false; p.died54 = { tick: s.clock.ticks - 240, year: s.year - 20, age: da }; p.age = da; delete p.birthYear; }
+          __month(); __month();
+          const g = kinGraph274(s), heroBY = s.year - s.age, rows = [];
+          for (const p of s.people) {
+            const rr = kinRelation274(g, 'player', p.id); if (!rr || rr.kind !== 'blood' || rr.u !== 2 || !(rr.d === 1 || rr.d === 2) || !(s.kin339.auIds || []).includes(p.id)) continue;
+            const par = [...(g.parents.get(p.id) || [])].map(id => g.people.get(id)).find(x => x && x.gender === 'f');
+            const pBY = par ? (par.birthYear ?? (par.alive !== false ? s.year - par.age : par.died54.year - par.died54.age)) : null;
+            rows.push({ d: rr.d, age: p.age, by: p.birthYear, ok: p.age === s.year - p.birthYear, mAt: pBY != null ? p.birthYear - pBY : null, alive: p.alive });
+          }
+          const aunts = rows.filter(x => x.d === 1), cous = rows.filter(x => x.d === 2);
+          const sides = {}; for (const id of s.kin339.auIds || []) { const p = s.people.find(x => x.id === id); const rr = kinRelation274(g, 'player', id); if (rr && rr.kind === 'blood' && rr.u === 2 && rr.d === 1) { const par = [...(g.parents.get(id) || [])][0]; sides[par] = (sides[par] || 0) + 1; } }
+          return { heroBY, aunts, cous, maxSide: Math.max(0, ...Object.values(sides)), err: window.__err339 || null };
+        });
+        check(!BASE && r && r.aunts.every(x => x.ok && x.mAt >= 18 && x.mAt <= 44 && x.by < r.heroBY - 8) && r.cous.every(x => x.by <= 2200 && x.age >= 0 && x.by > r.heroBY - 40) && r.maxSide <= 2, '9.1 тёти пожилой героини — по году рождения родителя: старше героини, мать 18–44, двоюродные не из будущего; не больше двух на сторону', r);
+        check(!errors.length, '9.1 без ошибок', errors);
+        await ctx.close();
+      }
+      const { pg, ctx, errors } = await page(browser, { seed: 3396, country: 'ru', gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(30); __month(); __month();
+        const g0 = kinGraph274(s);
+        const aunt = s.people.find(p => p.alive && p.age >= 20 && (rr => rr && rr.kind === 'blood' && rr.u === 2 && rr.d === 1)(kinRelation274(g0, 'player', p.id)));
+        // 9.2 Ребёнок тёти — «Родственник» (двоюродный), а не «Потомок».
+        if (aunt) {
+          const sp = person('Партнёр близкого', aunt.age, aunt.gender === 'f' ? 'm' : 'f', s.country); s.people.push(sp); enrichPerson(sp);
+          if (aunt.gender === 'f') aunt.age = 30;
+          const u = { id: 'u-t9', a: aunt.id, b: sp.id, status: 'together', since: s.clock.ticks - 30, married270: 1, due: s.clock.ticks };
+          s.family27.unions.push(u); familyState27(); aunt.bio27.childrenWish = 1; sp.bio27 ??= { parents: [], children: [], history: [], education: [], study: null, job: null, skill: 30, ambition: .5, educationWish: .5, childrenWish: 1, last: 0, born: 0, health: 90 };
+          const n0 = s.people.length; birthKin27(u);
+          const kids = s.people.slice(n0);
+          out.kid = kids.map(k => ({ role: k.role, lab: __lab(k) }));
+          // 9.6 Записи о дальней родне (двоюродные) — не обязательные: свадьба — обычная, рождение — рутина.
+          const far = kids[0], near = myParents339()[0];
+          if (far && near) {
+            const Y = year277(), n0 = Y.n; Y.n = 12;
+            out.must = { far: decide277('must', 'Свадьба · ' + far.name, false, 'Семья', '', false), near: decide277('must', 'Свадьба · ' + near.name, false, 'Семья', '', false) };
+            Y.n = 0; out.must.birth = decide277('must', far.name + ' родилась', false, 'Семья', '', false); out.must.birthNear = decide277('must', near.name + ' родилась', false, 'Семья', '', false);
+            Y.n = n0;
+          }
+        }
+        // 9.4 «Выходные у родни» — не к той, у кого живёте.
+        if (aunt) { aunt.country = s.country; aunt.bond = 60; const keep = s.housing.occupant; s.housing.occupant = aunt.id; s.age = 10; out.notHost = !auntsFor339().some(p => p.id === aunt.id); s.housing.occupant = keep; out.hostOff = auntsFor339().some(p => p.id === aunt.id); s.age = 30; }
+        // 9.3 «Уже знают» — родители партнёра слышат (через месяц, не прямым открытием).
+        const P = __partner('m'); __month();
+        const theirs = inlawParents339(P); for (const x of theirs) { x.country = s.country; x.alive = true; }
+        for (const p of s.people) { const rr = kinRelation274(kinGraph274(s), 'player', p.id); if (rr && rr.kind === 'blood' && rr.u === 2) p.alive = false; }
+        const mom = myParents339().find(p => p.gender === 'f') || myParents339()[0];
+        out.hear = mom ? hearers339(mom).map(p => __lab(p)) : [];
+        let got = null;
+        for (let k = 0; k < 8 && !got; k++) {
+          s.kin339.news = { k: 'baby', t: s.clock.ticks - 1 }; s.kin339.last = -99;
+          for (let i = 0; i < 3 && !got; i++) { __month(true); got = s.pending.find(q => q.type === 'news339') || (s.director277?.g?.held || []).map(h => h.q).find(q => q?.type === 'news339') || null; s.pending = []; if ($('#modal').open) closeModal(); s.kin339.news.t = s.clock.ticks - 1; }
+        }
+        out.newsTo = got ? __lab(s.people.find(p => p.id === got.n)) : null;
+        if (got && mom) { s.pending = [{ ...got, tel: mom.id }]; resolvePending(); out.newsText = document.querySelector('#modal')?.textContent || ''; if ($('#modal').open) closeModal(); s.pending = []; }
+        // 9.7 Лимиты — при показе: «Праздничный стол» не чаще раза в 3 года, «Выходные у родни» — не больше трёх.
+        s.kin339.last = -99; s.kin339.hol = s.year - 1; const hm = holidayM303(s.country, s.year);
+        const mBefore = s.clock.month; s.clock.month = hm;
+        const z = s.kin339; const pend0 = s.pending.length; scenes339(z, s.clock.ticks); out.holTooSoon = !s.pending.some(q => q.type === 'hol339'); s.pending = []; s.clock.month = mBefore;
+        s.age = 10; z.auN = 3; z.au2 = -999; z.last = -99; scenes339(z, s.clock.ticks); out.auntMax = !s.pending.some(q => q.type === 'aunt339'); s.pending = []; s.age = 30;
+        // Окно, поставленное в очередь, лимитов не тратит; показ — тратит.
+        z.last = -99; const before = JSON.stringify({ l: z.last, h: z.hol }); s.pending = [{ type: 'hol339', n: P.id, y: s.year, since: s.clock.ticks }];
+        out.pushNoMark = JSON.stringify({ l: z.last, h: z.hol }) === before;
+        resolvePending(); out.showMark = z.last === s.clock.ticks && z.hol === s.year; if ($('#modal').open) closeModal(); s.pending = [];
+        // 9.8 Отчим до 6 лет — только запись; бывшая свекровь; busy339 ждёт окон 334 и 278.1.
+        const L0 = s.log.length;
+        const st = person('Партнёр близкого', mom.age, 'm', s.country); s.people.push(st); enrichPerson(st);
+        for (const u of s.family27.unions) if ([u.a, u.b].includes(mom.id) && u.status === 'together') u.status = 'separated';
+        s.family27.unions.push({ id: 'u-st9', a: mom.id, b: st.id, status: 'together', since: s.clock.ticks, married270: s.clock.ticks });
+        s.age = 4; z.last = -99; scenes339(z, s.clock.ticks); s.age = 30;
+        out.small = { q: s.pending.some(q => q.type === 'step339'), rec: s.log.slice(0, s.log.length - L0).find(e => /^Новый человек · /.test(e.title))?.text || null };
+        s.pending = [{ type: 'arc334', n: 1 }]; out.busy334 = busy339(); s.pending = [{ type: 'kid2781' }]; out.busy2781 = busy339(); s.pending = [];
+        const inl = inlawParents339(P)[0];
+        P.role = 'Бывший партнер'; if (typeof endPair27579 === 'function') endPair27579(P, 'split'); P.role = 'Бывший партнер'; P.divorced = true; P.married = false; P.cohabit = false; if (P.aging58) delete P.aging58.lastSpouse58;
+        out.ex = inl ? { lab: __lab(inl), rel: relative2757(inl), tree: kinTree27590(inl) } : null;
+        out.jobText = kin339T.news.job; out.bad = __bad(); out.err = window.__err339 || null;
+        return out;
+      });
+      check(!BASE && r && r.kid && r.kid.length && r.kid.every(k => k.role === 'Родственник' && /Двоюродн/.test(k.lab)), '9.2 ребёнок тёти — «Родственник» с подписью «Двоюродная сестра/брат», а не «Потомок»', r && r.kid);
+      check(!BASE && r && r.must && r.must.far === false && r.must.near === true && r.must.birth === false && r.must.birthNear === true, '9.6 записи о дальней родне — не обязательные (свадьба двоюродной — в пределах лимита года, рождение — рутина)', r && r.must);
+      check(!BASE && r && r.notHost && r.hostOff, '9.4 «Выходные у родни» — не к той тёте, у которой вы живёте', r && { notHost: r.notHost, hostOff: r.hostOff });
+      check(!BASE && r && r.hear.some(l => ['Свекровь', 'Свёкор'].includes(l)) && ['Свекровь', 'Свёкор'].includes(r.newsTo) && /мама — /.test(r.newsText || ''), '9.3 «Уже знают»: родители партнёра слышат новость, окно ставит месяц; рассказала «мама — Имя»', r && { hear: r.hear, to: r.newsTo, t: (r.newsText || '').slice(0, 300) });
+      check(!BASE && r && r.holTooSoon && r.auntMax && r.pushNoMark && r.showMark, '9.7 лимиты при показе: праздник не чаще раза в 3 года, «Выходные у родни» не больше трёх, постановка в очередь лимитов не тратит', r && { h: r.holTooSoon, a: r.auntMax, p: r.pushNoMark, s: r.showMark });
+      check(!BASE && r && r.small && !r.small.q && r.small.rec, '9.8 новый партнёр мамы, когда вам 4 года, — только запись', r && r.small);
+      check(!BASE && r && r.busy334 && r.busy2781, '9.8 сцены 339 ждут окон 334 и 278.1', r && { a: r.busy334, b: r.busy2781 });
+      check(!BASE && r && r.ex && /^Бывш/.test(r.ex.lab) && r.ex.rel === false && r.ex.tree === false, '9.8 родня бывшего партнёра — «Бывшая свекровь», не родня для ухода и событий', r && r.ex);
+      check(!BASE && r && /Держись\.»$/.test(r.jobText), '9.8 «Держись.» — с точкой', r && r.jobText);
+      check(!BASE && r && !r.bad.length && !r.err && !errors.length, '9 без NaN и ошибок', { bad: r && r.bad, err: r && r.err, errors });
+      await ctx.close();
+      // 9.5 Египетский партнёр героини из России: стиль имени свёкра — по партнёру (цепочка), а не по героине.
+      {
+        const { pg: pg2, ctx: ctx2, errors: e2 } = await page(browser, { seed: 4141, country: 'ru', gender: 'f' });
+        const r5 = await ev(pg2, () => {
+          __adult(30); __month(); __month();
+          const P = person('Партнер', 31, 'm', 'eg'); P.city18 = residenceCity(); P.country = s.country; P.birthCountry = 'eg'; s.people.push(P); try { enrichPerson(P); } catch (e) {} P.role = 'Партнер'; P.alive = true; P.cohabit = true; P.married = true; P.partnerSince = s.year; P.bond = 75;
+          __month();
+          const made = (s.kin339.pf?.[P.id] || []).map(id => s.people.find(p => p.id === id)).filter(Boolean);
+          const dad = made.find(p => p.gender === 'm' && ['Свёкор'].includes(__lab(p)));
+          return { chain: P.nameStyle271 || null, parts: P.surnameParts256 || [P.surname], dad: dad ? { given: dad.givenName166, name: dad.name, style: dad.nameStyle271 || null } : null };
+        });
+        check(!BASE && r5 && r5.dad && (r5.chain !== 'chain' || r5.dad.given === r5.parts[0] && r5.dad.style === 'chain'), '9.5 египетский партнёр: свёкор назван по цепочке партнёра (его имя — второе в цепочке)', r5);
+        check(!e2.length, '9.5 без ошибок', e2);
+        await ctx2.close();
+      }
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();
