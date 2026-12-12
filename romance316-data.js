@@ -16,12 +16,12 @@ const romance316Country={
  es:{date:1.05,pair:0,marry:-.05,wed:[37,35],c:'С'},
  de:{date:1,pair:0,marry:-.03,wed:[35,32.8],c:'В'},
  uk:{date:1.03,pair:0,marry:-.04,wed:[33.5,31.5],c:'С'},
- ca:{date:1.03,pair:0,marry:-.04,wed:[31,30],c:'Н'},
+ ca:{date:1.03,pair:0,marry:-.04,wed:[32,30.5],c:'С'}, // 349: первый брак ≈ 32 (Justice Canada 2020), разрыв полов ≈ 1,5 года
  kr:{date:.95,pair:-.02,marry:.05,wed:[34,31.5],c:'В'},
  cn:{date:.97,pair:.02,marry:.08,wed:[29,28],c:'С'},
  mx:{date:1.05,pair:0,marry:.03,wed:[29,27],c:'С'},
  it:{date:1.03,pair:0,marry:-.03,wed:[35,33],c:'В'},
- au:{date:1.03,pair:0,marry:-.03,wed:[32,30.5],c:'В'},
+ au:{date:1.03,pair:0,marry:-.03,wed:[31.5,30],c:'В'}, // 349: AIFS 2024, первые браки — медиана 31,3 / 30,0
  tr:{date:.95,pair:.03,marry:.12,wed:[28,25.5],c:'В'},
  za:{date:1,pair:0,marry:0,wed:[33,30],c:'Н'},
  th:{date:1,pair:0,marry:.05,wed:[28,25],c:'Н'},

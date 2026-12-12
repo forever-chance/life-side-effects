@@ -175,6 +175,10 @@ run verify323_mirror env INF=off node tools/verify323_mirror.js
 # 281: болезнь с предупреждением — с индексом и INF=off.
 run verify281_illness.inf node tools/verify281_illness.js
 run verify281_illness env INF=off node tools/verify281_illness.js
+# 349: паспорт стран — дыра без запасного в полной страновой таблице роняет выпуск; «Таблицы стран II» — с индексом и INF=off.
+run passport node tools/country_passport.js --check
+run verify349_tables.inf node tools/verify349_tables.js
+run verify349_tables env INF=off node tools/verify349_tables.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

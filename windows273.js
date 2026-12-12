@@ -773,7 +773,7 @@ function tripMore273(ctx,kind,d,q){
  return more;
 }
 // Документы поездки в подсказке: «ESTA, оформление 1 мес.», а не «esta, 1 мес.».
-function docsHint273(h){const names={visa:'виза',eta:'ETA',esta:'ESTA',keta:'K-ETA',evisa:'электронная виза'};return String(h??'').replace(/: (visa|eta|esta|keta|evisa), (\d+) мес\./g,(m,k,n)=>': '+names[k]+', оформление '+n+' мес.');}
+function docsHint273(h){const names={visa:'виза',eta:'ETA',esta:'ESTA',keta:'K-ETA',evisa:'электронная виза'};return String(h??'').replace(/: (visa|eta|esta|keta|evisa|voa), (\d+) мес\./g,(m,k,n)=>k==='voa'/* 349 */?': '+(typeof T349==='object'?T349.voa+', '+T349.voaHint:'виза по прилёте'):': '+names[k]+', оформление '+n+' мес.');}
 // «Перенести дату поездки» ничего не делает, если rescheduleJourney57 откажет (journeys57) — кнопка серая с причиной.
 function rescheduleWhy273(t){
  try{
