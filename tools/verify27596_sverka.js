@@ -10,7 +10,8 @@
 // неразрывным пробелом), «Дети и алименты», «Своя практика», «Цели», «Назад» в 342; 9 — «×» у «Просит в долг»;
 // 10 — 340: юбилей того, с кем живёте, и новость о юбилее; 11 — 344: записи о кредитной истории, штраф за просрочку,
 // чужая просрочка, кто просит в долг, долг умершему; 12 — хронометраж полного метра; 13 — практика с возрастом и финал 309;
-// 14 — 278.1, 338, 342; 15 — после отката: взыскание 341 и отложенный платёж 344.
+// 14 — 278.1, 338, 342; 15 — после отката: взыскание 341 и отложенный платёж 344; 16 — 342: «уговоры» и «ещё
+// поговорить» достижимы.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -203,9 +204,17 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         payEx341 = function (X, amount, ...a) { if (X && X.id === E.id) spy.push(amount); return keep.call(this, X, amount, ...a); };
         try { __month(); __month(); } finally { payEx341 = keep; }
         const paid = bal0 - d.balance, sent = spy.reduce((a, b) => a + b, 0);
-        return { cc: s.country, paid, sent, fx: fxRate86('es', 'tr') };
+        // Раздел жилья: пара начала заново (275.84) — раздел снимается; «Развестись» с той же парой — раздел идёт.
+        const Z = (s.div341 ??= {}).p ??= {}, T = s.clock.ticks;
+        const X = __person('Партнер', 70, 42, 'm'), Y = __person('Партнер', 70, 43, 'm');
+        X.rom27584 = { back: { ans: 'yes', t: T, n: 1 } };
+        Z[X.id] = { t: T - 1, st: 'open', amt: 100, cc: s.country, sh: .5, val: 200, debt: 0, ids: [], n: 0 };
+        Z[Y.id] = { t: T - 1, st: 'open', amt: 100, cc: s.country, sh: .5, val: 200, debt: 0, ids: [], n: 0 };
+        propMonth341();
+        return { cc: s.country, paid, sent, fx: fxRate86('es', 'tr'), back: Z[X.id].st, div: Z[Y.id].st };
       });
       check(!r.error && r.paid > 0 && Math.abs(r.sent - r.paid * r.fx) <= Math.max(2, r.paid * r.fx * .01), '2. рассрочка раздела после переезда es→tr: бывшему — сумма в его деньгах', r);
+      check(!r.error && r.back === 'over' && r.div === 'open', '2. раздел жилья: пара начала заново — снят; «Развестись» без «начать заново» — идёт', r);
       await done(ctx, errors, 2);
     }
 
@@ -562,6 +571,31 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(!r.error && r.paid > 0, '15. после отката взыскание алиментов не застревает', r);
       check(!r.error && r.hold > 0 && r.got >= r.hold - .01, '15. после отката отложенный должником платёж приходит', r);
       await done(ctx, errors, 15);
+    }
+
+    // ---------- 16. 342: «уговоры» и «ещё поговорить» достижимы ----------
+    if (on(16)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 1616, country: 'de', gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 32, cashK: 6 }); __month();
+        const P = __person('Партнер', 75, 33, 'm'); P.partnerSince = s.year - 3; P.inner.trust = 80; P.inner.strain = 10; P.cohabit = false; P.married = false;
+        const z = initiatives68();
+        const q = { id: 'ini-v16', person: P.id, kind: 'cohabit', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 };
+        z.offers.push(q);
+        out.resp = respondInitiative68(q.id, false);
+        const b = s.mirror342?.back || {};
+        out.back = Object.values(b).some(e => e && e.pid === P.id && e.kind === 'cohabit' && e.at > s.clock.ticks);
+        const q2 = { id: 'ini-v16b', person: P.id, kind: 'breakup', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 };
+        P.inner.strain = 70; z.offers.push(q2);
+        const g = __cap(() => initiativeMenu68(q2.id));
+        const o = g && g.o.find(x => x.label === 'Предложить ещё поговорить');
+        out.talk = o ? { dis: o.disabled, hint: o.hint } : null;
+        return out;
+      });
+      check(!r.error && r.back, '16. 342: «Не сейчас» на «съехаться» — окно «уговоров» запланировано', r);
+      check(!r.error && r.talk && !r.talk.dis && /\d+%/.test(r.talk.hint || ''), '16. 342: «Предложить ещё поговорить» в разговоре о расставании — с числом', r);
+      await done(ctx, errors, 16);
     }
   } catch (e) { fail++; console.log('FAIL исключение: ' + (e.stack || e)); }
   finally { await browser.close(); }
