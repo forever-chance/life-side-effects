@@ -61,9 +61,9 @@ function rel342(p, d, cause) {
   calm342(() => cause && typeof withCause27547 === 'function' ? withCause27547(cause, go, this, []) : go());
  } catch (e) { console.error(e); }
 }
-function rec342(title, text, tag) {
+function rec342(title, text, tag, imp) {
  const head = s.log?.[0];
- try { log(title, text, tag); } catch (e) { console.error(e); }
+ try { if (imp) log(title, text, tag, true); else log(title, text, tag); } catch (e) { console.error(e); }
  return !!s.log?.length && s.log[0] !== head && s.log[0].title === title;
 }
 // Прежняя функция пишет свою запись — спереди дописываем, кто как ответил.
@@ -133,6 +133,20 @@ function kidOdds342(p, kind, o = {}) {
 function kidKey342(p, kind, what) { return p.id + ':' + kind + ':' + what; }
 function kidRetry342(p, kind, what) { const r = rd342()?.kid?.[kidKey342(p, kind, what)]; return r && fin342(r.until) > t342() ? r : null; }
 function enrolled342(p, type) { return (p?.child55?.clubs || []).some(m => m.type === type && m.status === 'active'); }
+// Запись в секцию бывает отложенной: ребёнку до 12 — сначала окно «Неделя не сходится» (kidRoadGate27526). Последствия
+// ответа ребёнка (обида «без спроса», близость, запись) — только когда запись правда прошла: сразу или по кнопке окна недели.
+function afterEnrol342(p, type, run, after) {
+ let done = false;
+ const fire = () => { if (done || !enrolled342(p, type)) return; done = true; try { after(); } catch (e) { console.error(e); } };
+ const G = typeof gate276 === 'function' ? gate276 : null;
+ if (G) gate276 = function (spec, ...r) {
+  gate276 = G;
+  if (spec && typeof spec.go === 'function') { const go0 = spec.go; spec = { ...spec, go: (...a) => { const out = go0(...a); fire(); return out; } }; }
+  return G.call(this, spec, ...r);
+ };
+ try { run(); } finally { if (G && gate276 !== G) gate276 = G; }
+ fire();
+}
 // Выбор секции ребёнку (run — прежнее действие кнопки: enrollChildClub61 + карточка ребёнка).
 function kidClub342(pid, type, run) {
  const p = living(pid), cfg = clubsCatalog19?.[type];
@@ -144,12 +158,10 @@ function kidClub342(pid, type, run) {
  const opts = [
   { label: fill342(T.ask, { N: p }), hint: why || fill342(alt ? T.askHint : T.askHintNo, { ...sp }), disabled: !!why, why: why || undefined, fn: () => {
    const st = st342(), key = kidKey342(p, 'club', type), n = fin342(st.kid[key]?.n), r = h342('kid|' + key + '|' + t342() + '|' + n);
-   if (r < od.yes) { rel342(p, { affection: C342.kid.fx.aff }); run(); if (enrolled342(p, type)) rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.yes, 'ky|' + key + '|' + t342()), { N: p, K }), 'Семья'); }
+   if (r < od.yes) afterEnrol342(p, type, run, () => { rel342(p, { affection: C342.kid.fx.aff }); rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.yes, 'ky|' + key + '|' + t342()), { N: p, K }), 'Семья'); });
    else if (r < od.yes + od.deal && alt) {
-    rel342(p, { affection: C342.kid.fx.aff });
-    if (typeof enrollChildClub61 === 'function') enrollChildClub61(pid, alt);
-    if (enrolled342(p, alt)) rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.deal, 'kd|' + key + '|' + t342()), { N: p, L }), 'Семья');
-    if (typeof childOverview55 === 'function') childOverview55(pid);
+    afterEnrol342(p, alt, () => { if (typeof enrollChildClub61 === 'function') enrollChildClub61(pid, alt); if (typeof childOverview55 === 'function' && !$('#modal').open) childOverview55(pid); },
+     () => { rel342(p, { affection: C342.kid.fx.aff }); rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.deal, 'kd|' + key + '|' + t342()), { N: p, L }), 'Семья'); });
    } else {
     st.kid[key] = { n: n + 1, until: t342() + C342.kid.retry };
     rel342(p, { strain: C342.kid.fx.no });
@@ -158,9 +170,7 @@ function kidClub342(pid, type, run) {
    }
   } },
   { label: T.force, hint: fill342(T.forceHint, { N: p }), fn: () => {
-   rel342(p, { strain: C342.kid.fx.forced });
-   run();
-   if (enrolled342(p, type)) rec342(fill342(T.forcedTitle, { N: p }), fill342(pick342(T.forced, 'kf|' + p.id + '|' + t342()), { N: p, K }), 'Семья');
+   afterEnrol342(p, type, run, () => { rel342(p, { strain: C342.kid.fx.forced }); rec342(fill342(T.forcedTitle, { N: p }), fill342(pick342(T.forced, 'kf|' + p.id + '|' + t342()), { N: p, K }), 'Семья'); });
   } },
   { label: T342.back, fn: back }
  ];
@@ -303,7 +313,8 @@ function winAsk342(q) {
    if (schoolWhy342(p, q.to)) return;
    const a = p.school; a.type = q.to; a.country = p.country; a.badTerms = 0; a.grades = clamp(fin342(a.grades, 65) + F.go.grades);
    rel342(p, { affection: F.go.aff });
-   rec342(title, fill342(pick342(T.goText, 'ag|' + p.id + '|' + q.t), { N: p, K: d.name }), tag);
+   const pay = fee > 0 ? ' Ежемесячная плата ' + money342(fee / 12) + '.' : '';
+   rec342('Смена школы', fill342(pick342(T.goText, 'ag|' + p.id + '|' + q.t), { N: p, K: d.name }) + pay, 'Образование', true);
   } },
   { label: T.talk, hint: T.talkHint, fn: () => {
    rel342(p, { trust: F.talk.tr });
@@ -334,24 +345,25 @@ function boardMonth342(st, t) {
 function give342(P) { try { if (typeof give324 === 'function') return give324(P); } catch (e) {} return .3; }
 function deal342(P) { try { if (typeof deal324 === 'function') return deal324(P); } catch (e) {} return .5; }
 function privOk342() { try { return typeof schoolAllowance === 'function' && fin342(c().cost) * fin342(schools.private.fee) <= schoolAllowance(); } catch (e) { return false; } }
-function setHeroSchool342(type, title, text) {
+// Смена школы героя — запись «Смена школы» (как schoolMenu: её читает лента «Образование» timeline88).
+function setHeroSchool342(type, text) {
  const a = s.school; if (!a) return;
  a.type = type; a.country = s.country; a.badTerms = 0;
- rec342(title, text, 'Детство');
+ rec342('Смена школы', text + ' ' + (schools[type]?.name || '') + '. Платит семья.', 'Образование', true);
 }
 function winBoard342(q) {
  const P = living(q.n); if (!P || heroParent342()?.id !== P.id || !boardFit342(P)) return null;
  const T = T342.board, tp = ptype342(P), give = r2_342(give342(P)), deal = r2_342(deal342(P)), o = { N: P, P };
  const strain = (typeof mirror324Cfg === 'object' ? mirror324Cfg.kid.strain : { push: 3, forced: 4, deal: -1 });
  const opts = [
-  { label: T.go, hint: T.goHint, fn: () => setHeroSchool342('boarding', T.goTitle, fill342(pick342(T.goText, 'bg|' + q.t), o)) },
+  { label: T.go, hint: T.goHint, fn: () => setHeroSchool342('boarding', fill342(pick342(T.goText, 'bg|' + q.t), o)) },
   { label: T.no, hint: fill342(T.noHint, { ...o, X: Math.round(give * 100) + '%' }), fn: () => {
    if (h342('board|no|' + q.t) < give) { rel342(P, { strain: strain.push }); rec342(T.stayTitle, fill342(pick342(T.stayText, 'bs|' + q.t), o), 'Детство'); }
-   else { rel342(P, { strain: strain.forced }); setHeroSchool342('boarding', T.goTitle, fill342(T.forcedPre, o) + fill342(pick342(T.goText, 'bg|' + q.t), o)); }
+   else { rel342(P, { strain: strain.forced }); setHeroSchool342('boarding', fill342(T.forcedPre, o) + fill342(pick342(T.goText, 'bg|' + q.t), o)); }
   } }];
  if (privOk342() && s.school.type !== 'private') opts.push({ label: T.deal, hint: fill342(T.dealHint, { ...o, X: Math.round(deal * 100) + '%' }), fn: () => {
-  if (h342('board|deal|' + q.t) < deal) { rel342(P, { strain: strain.deal }); setHeroSchool342('private', T.dealTitle, fill342(pick342(T.dealText, 'bd|' + q.t), o)); }
-  else { rel342(P, { strain: strain.push }); setHeroSchool342('boarding', T.goTitle, fill342(T.forcedPre, o) + fill342(pick342(T.goText, 'bg|' + q.t), o)); }
+  if (h342('board|deal|' + q.t) < deal) { rel342(P, { strain: strain.deal }); setHeroSchool342('private', fill342(pick342(T.dealText, 'bd|' + q.t), o)); }
+  else { rel342(P, { strain: strain.push }); setHeroSchool342('boarding', fill342(T.forcedPre, o) + fill342(pick342(T.goText, 'bg|' + q.t), o)); }
  } });
  return { title: T.title, text: fill342(T.text[tp] || T.text.strict, o), opts, shown: () => { st342().board++; } };
 }
@@ -413,10 +425,10 @@ function causeOf342(kind) { return kind === 'children' ? 'kids' : kind === 'coha
 function winBack342(q) {
  const P = living(q.n), key = backKey342(q.n, q.kind), e = st342().back[key];
  if (!P || !e || backWhy342(P, q.kind)) return null;
- const T = T342.back, X = calmOdds342(P), o = { N: P }, more = fin342(e.n) < C342.back.max; // «через год» — не бесконечно
+ const T = T342.back, X = calmOdds342(P), o = { N: P }, more = fin342(e.n) + 1 < C342.back.max; // «через год» — не бесконечно
  const opts = [
   { label: T.yes, hint: T.yesHint, fn: () => { delete st342().back[key]; accept342(P, q.kind); } },
-  { label: T.firm, hint: fill342(T.firmHint, { ...o, X: Math.round(X * 100) + '%' }), fn: () => {
+  { label: T.firm, hint: fill342(T.firmHint, { ...o, X: String(Math.round(X * 100)) }), fn: () => {
    const calm = h342('back|' + key + '|' + q.t) < X, st = st342();
    st.back[key] = { ...st.back[key], rest: t342() + C342.back.rest };
    if (!calm) rel342(P, { strain: C342.back.firm.strain, trust: C342.back.firm.trust }, causeOf342(q.kind));
@@ -459,7 +471,8 @@ if (B342.initiativeMenu68) initiativeMenu68 = function (id, ...r) {
   opts: opts.map(o => {
    if (o?.label !== 'Предложить ещё поговорить' || o.disabled) return o;
    const res = talkRes342(P, q); if (!res) return o;
-   return { ...o, hint: fill342(T342.talk.hint, split342(res.yes, res.comp)), fn: () => talk342(id) };
+   const again = res.again && typeof T27586 === 'object' && T27586.hint?.again ? ' · ' + T27586.hint.again : ''; // повтор раньше срока стоит доверия (как 275.86)
+   return { ...o, hint: fill342(T342.talk.hint, split342(res.yes, res.comp)) + again, fn: () => talk342(id) };
   })
  }), () => B342.initiativeMenu68.call(this, id, ...r));
 };
@@ -485,7 +498,7 @@ function giftOf342(p, goal) {
 }
 function refNow342() { try { return typeof referralPerson === 'function' && !!referralPerson(); } catch (e) { return false; } }
 function helpMonth342(st, t) {
- if (s.age < 18) return false;
+ if (s.age < 18 || t - fin342(st.helpT, -999) < C342.help.gap) return false;
  let goals = [];
  try { goals = typeof active296 === 'function' ? active296() : []; } catch (e) { goals = []; }
  for (const g of goals) {
@@ -521,7 +534,7 @@ function winHelp342(q) {
    try { if (typeof remember === 'function') remember(p, q.what === 'save' ? (p.gender === 'f' ? 'помогла' : 'помог') + ' деньгами с вашей целью' : (p.gender === 'f' ? 'передала' : 'передал') + ' ваше резюме своим знакомым'); } catch (e) {}
   } },
   { label: T.no, hint: fill342(T.noHint, o), fn: () => { rel342(p, { affection: 1 }); rec342(title, fill342(pick342(T.noText, 'hn|' + q.g), o), 'Цели'); } }];
- return { title: fill342(T.title, o), text: fill342(T.text[q.what], { ...o, S }), opts, shown: () => { st342().help[q.g] = t342(); } };
+ return { title: fill342(T.title, o), text: fill342(T.text[q.what], { ...o, S }), opts, shown: () => { const st = st342(); st.help[q.g] = t342(); st.helpT = t342(); } };
 }
 // Цель «Чаще видеться · Имя»: встречи (meeting53), разговоры и поездки (visit, talk), гости (guest323) за год.
 try {
@@ -531,6 +544,7 @@ try {
 function seePerson342(ctx) { return (s.people || []).find(p => p.id === ctx?.pid) || null; }
 function livesWith342(p) {
  if (!p) return false;
+ try { if (typeof livesWith75 === 'function' && livesWith75(p)) return true; } catch (e) {} // у родителей, у хозяина, партнёр рядом
  const h = s.housing || {};
  if (h.occupant === p.id && h.active !== false) return true;
  if (currentPartner()?.id === p.id && p.cohabit) return true;
@@ -614,6 +628,20 @@ if (B342.finishTask) finishTask = function (t, ...r) {
  return out;
 };
 
+// Ваша поездка к человеку (travel52 с visit62 — «Съездить в гости · Город») — тоже встреча: считается, когда поездка
+// закончилась (travelEndMonth52 ставит visitDone62).
+function seeCount342(pid) {
+ try { const g = typeof active296 === 'function' ? active296().find(x => x.key === 'see342:' + pid) : null; if (g && g.ctx) g.ctx.n = fin342(g.ctx.n) + 1; } catch (e) { console.error(e); }
+}
+const B342trip = typeof travelEndMonth52 === 'function' ? travelEndMonth52 : null;
+if (B342trip) travelEndMonth52 = function (...a) {
+ let before = null;
+ try { before = new Set((typeof travel52 === 'function' ? travel52().trips : []).filter(t => t && t.visit62 && t.visitDone62).map(t => t.id)); } catch (e) { before = null; }
+ const out = B342trip.apply(this, a);
+ try { if (before && s && !s.dead) for (const t of travel52().trips) if (t && t.visit62 && t.visitDone62 && t.status === 'completed' && !before.has(t.id)) seeCount342(t.visit62); } catch (e) { console.error(e); }
+ return out;
+};
+
 // ======================= 8. Человек сам просится в гости =======================
 function visitCands342(t) {
  if (s.age < 18 || typeof guestWhy323 !== 'function') return [];
@@ -634,6 +662,10 @@ function visitMonth342(st, t) {
  s.pending.push({ type: 'visit342', n: p.id, t });
  return true;
 }
+function visitBusy342(p) {
+ rec342(fill342(T342.visit.noTitle, { N: p }), fill342(pick342(T342.visit.busyText, 'vb|' + p.id + '|' + t342()), { N: p }), 'Общение');
+ try { save(); render(); } catch (e) {}
+}
 function visitGo342(p) {
  const C = C323.guest, S = hosp323(), label = 'Гости · ' + p.name, tk = t342();
  const go = () => {
@@ -645,7 +677,8 @@ function visitGo342(p) {
   const g = st323().guest; g[p.id] = { t: tk, n: fin342(g[p.id]?.n) + 1, until: 0 };
   rec342(fill342(T342.visit.yesTitle, { N: p }), fill342(pick342(T342.visit.yesText, 'vy|' + p.id + '|' + tk), { N: p }), 'Общение');
  };
- if (typeof gate276 === 'function' && !gate276({ label, hours: C.hours, area: 'plans', go, back: () => {} })) return false;
+ // Отказ в окне «Неделя не сходится» — тот же ответ «не сейчас», но по делу: без обиды (просьба уже потрачена — ответ дан).
+ if (typeof gate276 === 'function' && !gate276({ label, hours: C.hours, area: 'plans', go, back: () => visitBusy342(p) })) return false;
  go(); save(); render(); return true;
 }
 function winVisit342(q) {
@@ -695,7 +728,7 @@ function openWin342(q) {
  let v = null;
  try { st342(); v = win342[q.type]?.(q) || null; } catch (e) { window.__err342 = String(e && e.stack || e); console.error(e); v = null; }
  if (!v) return skip();
- try { v.shown?.(); st342().last = t342(); } catch (e) { console.error(e); }
+ try { if (q.shown342 == null) { q.shown342 = t342(); v.shown?.(); } st342().last = t342(); } /* лимиты — при первом показе: окно, закрытое «×» и открытое снова, попытку не тратит */ catch (e) { console.error(e); }
  const opts = v.opts.map(o => ({ ...o, fn: () => { if (s.pending[0] !== q) return; s.pending.shift(); try { o.fn?.(); } catch (e) { window.__err342 = String(e && e.stack || e); console.error(e); } } }));
  return show342(v.title, v.text, opts);
 }

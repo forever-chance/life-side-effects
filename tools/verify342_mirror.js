@@ -127,8 +127,9 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
     // ---------- 1–2, 5–8. Взрослый герой ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'es' });
-      const r = await ev(pg, () => {
+      const r = await ev(pg, async () => {
         const out = {};
+        const tick = () => new Promise(res => setTimeout(res, 40));
         if (typeof kidClub342 !== 'function') return { none: true };
         __adult(36);
         // --- 1. секция ---
@@ -162,6 +163,20 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         // Младше 7 — как раньше, без окна.
         const small = __child(6, 'm'); small.child55.interests = ['kidsArt23'];
         out.small = __cap(() => kidClub342(small.id, 'kidsSport23', () => {}), /^Секция · /);
+        // П.4 проверки: неделя не сходится (настоящий gate276) — обида и запись только когда запись в секцию прошла.
+        { const g0 = gate276; gate276 = window.__gate0; s.workHours = 80;
+          const k9 = __child(9, 'm'); k9.child55.interests = ['kidsArt23', 'kidsBook23', 'kidsSport23', 'kidsBoard23'];
+          const run9 = () => { enrollChildClub61(k9.id, 'kidsSport23'); };
+          const btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test(b.textContent.trim()));
+          let st9 = k9.inner.strain, L9 = s.log.length;
+          __cap(() => kidClub342(k9.id, 'kidsSport23', run9), /^Секция · /).o[1].fn(); await tick();
+          const open1 = $('#modal').open && !!btn(/^Отказаться/); btn(/^Отказаться/)?.click(); if ($('#modal').open) closeModal();
+          out.gate1 = { open1, enrolled: enrolled342(k9, 'kidsSport23'), dStrain: k9.inner.strain - st9, recs: s.log.length - L9 };
+          st9 = k9.inner.strain;
+          __cap(() => kidClub342(k9.id, 'kidsSport23', run9), /^Секция · /).o[1].fn(); await tick();
+          btn(/^Взять/)?.click(); if ($('#modal').open) closeModal();
+          out.gate2 = { enrolled: enrolled342(k9, 'kidsSport23'), dStrain: k9.inner.strain - st9, rec: s.log[0]?.title };
+          gate276 = g0; s.workHours = 40; }
         // --- 2. школа ---
         k.school.type = 'public'; s.cash = c().cost * 6;
         const sm = __cap(() => schoolMenu(k.id), /^Школа · /);
@@ -193,6 +208,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           // стоять на своём — число = исход
           const X = calmOdds342(P), calm = h2752('342|back|' + P.id + ':cohabit|' + qb.t) < X, st1 = P.inner.strain;
           v.shown(); v.opts[1].fn();
+          out.firmNoDeal = winBack342({ ...qb, t: qb.t }).opts.length; // после первого окна (n=1) — без «через год»
           out.firm = { calm, dStrain: P.inner.strain - st1, rest: s.mirror342.back[P.id + ':cohabit'].rest - s.clock.ticks, rec: s.log[0]?.title };
           // уступить — как согласие: живёте вместе
           const e2 = s.mirror342.back[P.id + ':cohabit']; e2.rest = 0; e2.at = s.clock.ticks; e2.n = 0;
@@ -213,6 +229,13 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           out.talk.push({ hint: opt?.hint, out: res?.out, role: Q.role, pause: Q.q27586?.stay?.how || null, rec: s.log[0]?.title });
           s.clock.ticks += 5;
         }
+        { const Q = __partner({ strain: 70, trust: 50 }); s.people = s.people.filter(p => p === Q || p.role !== 'Партнер');
+          const zz = initiatives68(); zz.offers = []; zz.cooldowns = {};
+          const q1 = { id: 'iniA1', person: Q.id, kind: 'breakup', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 }; zz.offers.push(q1);
+          const r1 = talkRes342(Q, q1); __cap(() => initiativeMenu68(q1.id)).o.find(o => o.label === 'Предложить ещё поговорить').fn();
+          if (r1.out !== 'no') { const q2 = { id: 'iniA2', person: Q.id, kind: 'breakup', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 }; zz.offers.push(q2); zz.cooldowns = {};
+            const r2 = talkRes342(Q, q2), h = __cap(() => initiativeMenu68(q2.id)).o.find(o => o.label === 'Предложить ещё поговорить').hint;
+            out.again = { again: r2.again, hint: h, word: T27586.hint.again }; } }
         // --- 7. помощь с целью ---
         s.people = s.people.filter(p => !['Партнер', 'Бывший партнер'].includes(p.role));
         const M = __person('Мать', 80, 62, 'f'); M.privateCash = c().cost * 20; M.inner.trust = 80;
@@ -227,6 +250,9 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           v.shown(); v.opts[0].fn();
           out.help = { amt, dCash: s.cash - c0, dMom: m0 - M.privateCash, rec: s.log[0]?.title, once: s.mirror342.help[goal.id] != null };
           const again = __m342(); out.helpAgain = again?.type || null;
+          const g2 = setGoal296('save:m12', 'save', { what: 'm12', name: 'Запас на год', amt: c().cost * 6, cc: s.country, ik: 'p', p0: typeof idx294 === 'function' ? idx294(s.country, 'p') : 1, cash0: 0 });
+          out.helpGap = (__m342()?.type || null); s.mirror342.helpT = s.clock.ticks - 7; out.helpAfter = (__m342()?.type || null);
+          s.goals296.list = s.goals296.list.filter(x => x !== g2); s.pending = [];
         }
         // рекомендация на цель «работа»
         const Fr = __person('Друг', 80, 36, 'm'); Fr.inner.trust = 80; Fr.occupation = 'Инженер'; Fr.agency55 ??= {}; Fr.agency55.job = { title: 'Инженер' };
@@ -245,11 +271,17 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         out.seePick = pick?.o.some(o => o.label === far.name);
         setSee342(far.id);
         const sg = active296().find(x => x.key === 'see342:' + far.id);
+        // поездка к человеку (travel52 с visit62) — встреча
+        travel52().trips.push({ id: 'trip342', visit62: far.id, status: 'completed', country: far.country, city: far.city18 });
+        travelEndMonth52(); out.seeTrip = sg?.ctx?.n; sg.ctx.n = 0;
+        // живёте вместе (у родителей — мама хозяйка) — цель недоступна
+        { const h0 = { ...s.housing }; Object.assign(s.housing, { mode: 'parents', occupant: M.id }); out.seeHome = why296('see342', { pid: M.id }); Object.assign(s.housing, h0); s.housing.mode = h0.mode; s.housing.occupant = h0.occupant; }
         out.seeGoal = sg && { name: name296(sg), goal: word296(sg.kind, sg.ctx, 'goal') };
         for (let i = 0; i < 4; i++) { const t = { id: 'tk' + i, kind: 'talk', targetId: far.id, state: 'active', progress: 9, duration: 1, hours: 1, label: 'Разговор' }; s.clock.tasks.push(t); finishTask(t); }
         out.seeN = sg?.ctx?.n;
         s.goals296.mt = null; goalsMonth296();
         out.seeDone = s.goals296.closed[0]?.key === 'see342:' + far.id && s.goals296.closed[0]?.status;
+        far.inner.trust = 10; // дальше в гости просится другая подруга
         out.seeRec = s.log.find(x => /^Цель достигнута · Чаще видеться/.test(x.title))?.title || null;
         // --- 8. просится в гости ---
         mirror342Cfg.visit.chance = 1;
@@ -263,6 +295,13 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           const t = s.clock.tasks.find(x => x.kind === 'guest323' && x.guest323 === gst.id);
           out.visit = { task: !!t, paid: Math.round(c0 - s.cash), hosp: hosp323(), rec: s.log[0]?.title };
         }
+        // П.5 проверки: «Принять», а неделя не сходится — «Отказаться» в окне недели: запись «Гости подождут», без дела и денег.
+        { mirror342Cfg.visit.chance = 1; s.clock.tasks = s.clock.tasks.filter(x => x.kind !== 'guest323'); s.mirror342.visit = {};
+          const q5 = __m342(); const g0 = gate276; gate276 = window.__gate0; s.workHours = 80;
+          if (q5) { const v = winVisit342(q5); const c0 = s.cash, L0 = s.log.length; v.opts[0].fn(); await tick();
+            const b = [...document.querySelectorAll('#modal button')].find(x => /^Отказаться/.test(x.textContent.trim())); b?.click(); if ($('#modal').open) closeModal();
+            out.visitBusy = { nrec: s.log.length - L0, task: s.clock.tasks.some(x => x.kind === 'guest323'), dCash: Math.round(c0 - s.cash), rec: s.log[0]?.title, text: s.log[0]?.text }; }
+          gate276 = g0; s.workHours = 40; }
         // Полный путь через очередь и шлюз: окно открывается.
         mirror342Cfg.visit.chance = 1; s.clock.tasks = s.clock.tasks.filter(x => x.kind !== 'guest323'); s.mirror342.visit = {};
         const q2 = __m342();
@@ -280,20 +319,28 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         check(r.trials.length === 8 && r.trials.every(x => x.want === x.got && x.n === 0) && new Set(r.trials.map(x => x.got)).size >= 2, '1. число на кнопке = исход (h2752), без Math.random', r.trials);
         check(r.force.joined && r.force.dStrain >= 3 && /^Записали без спроса · /.test(r.force.rec || ''), '1. «Записать без спроса» — записан, напряжение, запись', r.force);
         check(!r.small, '1. ребёнку до 7 лет — как раньше, без окна');
+        check(r.gate1?.open1 && !r.gate1.enrolled && r.gate1.dStrain <= 0 && r.gate1.recs === 0, 'П4. «Без спроса», «Отказаться» в окне недели — ни записи в секцию, ни обиды, ни записи', r.gate1);
+        check(r.gate2?.enrolled && r.gate2.dStrain >= 3 && /^Записали без спроса · /.test(r.gate2.rec || ''), 'П4. «Взять всё равно» в окне недели — записан, обида и запись после', r.gate2);
         check(!!r.school && /^Другая школа · /.test(r.school.t) && /согласится — \d+% · откажется — \d+%/.test(r.school.o[0].hint), '2. окно «Другая школа · Имя»', r.school);
         check(r.schoolTrials.every(x => x.want === x.got) && r.schoolTrials.filter(x => x.got).every(x => x.rec === 'Смена школы' && x.text.length > 10) && r.schoolTrials.filter(x => !x.got).every(x => /^Не хочет переходить · /.test(x.rec)), '2. школа: число = исход; «Смена школы» начинается с ответа ребёнка', r.schoolTrials);
         check(!r.cohWhy && r.backSet && r.backSet.at >= 3 && r.backSet.at <= 6, '5. после «Не сейчас» партнёр вернётся через 3–6 мес.', [r.cohWhy, r.backSet]);
         check(r.qb?.type === 'back342' && r.bopts?.length === 3 && /примет спокойно — \d+%/.test(r.bopts[1].hint), '5. окно back342: уступить, стоять на своём (число), через год', [r.qb, r.bopts]);
+        check(r.firmNoDeal === 2, 'П1. второе окно уговоров — без «вернуться через год»: не больше двух окон на вид', r.firmNoDeal);
         check(r.firm && (r.firm.calm ? r.firm.dStrain <= 0 : r.firm.dStrain > 0) && r.firm.rest === 24 && /^Уговоры · /.test(r.firm.rec), '5. «Стоять на своём»: число = исход, два года тишины', r.firm);
         check(r.yes?.cohabit && r.yes.occ, '5. «Уступить» — то же, что согласиться: живёте вместе', r.yes);
         check(r.talk.length === 14 && r.talk.every(x => /останется — \d+% · пауза — \d+% · уйдёт — \d+%/.test(x.hint || '') && (x.out === 'no' ? x.role === 'Бывший партнер' : x.role === 'Партнер' && (x.out === 'comp' ? x.pause === 'pause' : true))) && new Set(r.talk.map(x => x.out)).size >= 2, '6. «Предложить ещё поговорить» — числа на кнопке = исход (останется / пауза / уйдёт)', r.talk);
+        check(!r.again || (r.again.again ? r.again.hint.includes(r.again.word) : !r.again.hint.includes(r.again.word)), 'П7. повтор уговора раньше срока — подсказка «стоит доверия»', r.again);
         check(r.goal && r.qh?.type === 'help342' && r.qh.what === 'save' && r.qh.n, '7. цель «накопить»: мама предлагает помочь (окно help342)', [r.goal, r.qh]);
         check(r.help && r.help.amt > 0 && Math.round(r.help.dCash) === Math.round(r.help.amt) && Math.round(r.help.dMom) === Math.round(r.help.amt) && /^Помощь с целью · /.test(r.help.rec) && r.help.once && r.helpAgain !== 'help342', '7. «Принять» — деньги мамы на счёт, одно предложение на цель', [r.help, r.helpAgain]);
+        check(r.helpGap !== 'help342' && r.helpAfter === 'help342', 'П7. help.gap: второе предложение помощи — не раньше чем через 6 мес.', [r.helpGap, r.helpAfter]);
         check(r.gw && r.qw?.what === 'work' && r.ref?.ok && r.ref.id, '7. цель «работа»: близкий передаёт резюме (s.referral)', [r.gw, r.qw, r.ref]);
         check(r.seeBtn && r.seePick && r.seeGoal && /^Чаще видеться · /.test(r.seeGoal.name) && /0 из 4/.test(r.seeGoal.goal), '7. цель «Чаще видеться · Имя»: кнопка в «Цели», выбор человека', [r.seeBtn, r.seePick, r.seeGoal]);
+        check(r.seeTrip === 1, 'П6. поездка в гости к человеку (travel52) засчитывается в «Чаще видеться»', r.seeTrip);
+        check(r.seeHome === 'Вы и так живёте вместе', 'П6. с тем, с кем живёте (у родителей), цель недоступна', r.seeHome);
         check(r.seeN === 4 && r.seeDone === 'done' && !!r.seeRec, '7. разговоры считаются, цель достигнута', [r.seeN, r.seeDone, r.seeRec]);
         check(!r.gWhy && !r.gPay && r.qv?.type === 'visit342' && r.qv.me, '8. подруга издалека просится в гости (проверка guestWhy323)', [r.gWhy, r.gPay, r.qv]);
         check(r.visit?.task && r.visit.paid === Math.round(r.visit.hosp) && /^В гости приедет · /.test(r.visit.rec), '8. «Принять» — дело guest323, угощение сразу', r.visit);
+        check(r.visitBusy && !r.visitBusy.task && r.visitBusy.dCash === 0 && /^Гости подождут · /.test(r.visitBusy.rec || '') && /расписаны/.test(r.visitBusy.text || ''), 'П5. «Отказаться» в окне недели — «Гости подождут», без дела и денег', r.visitBusy);
         check(/хочет приехать в гости/.test(r.full || ''), '8. окно открывается через очередь и шлюз', r.full);
         check(r.monthRand === 0, '9. месяц 342 не тратит Math.random', r.monthRand);
         check(r.read && r.readRand === 0, '9. отрисовка не пишет и не тратит Math.random', [r.read, r.readRand]);
@@ -367,7 +414,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         check(r.retry?.disabled && /снова — с /i.test(r.retry.why || ''), '3. после отказа — снова не раньше полугода', r.retry);
         check(r.qb?.type === 'board342' && r.qb.me && r.bopts?.length === 3 && /уступит — около \d+%/.test(r.bopts[1].hint) && /согласится — около \d+%/.test(r.bopts[2].hint), '4. окно board342: поехать, не поеду (число), частная вместо интерната (число)', [r.qb, r.bopts]);
         check((r.btrials || []).length >= 4 && r.btrials.every(x => x.deal ? (x.want ? x.priv : x.board) : x.want === x.stay), '4. интернат: число на кнопке = исход', r.btrials);
-        check(r.go?.type === 'boarding' && r.go.rec === 'Интернат', '4. «Поехать» — интернат, запись', r.go);
+        check(r.go?.type === 'boarding' && r.go.rec === 'Смена школы', '4. «Поехать» — интернат, запись', r.go);
         check(r.homeOdds[1] === 'home', '3. из интерната домой — причина «home»', r.homeOdds);
         check(r.monthRand === 0 && r.read && r.readRand === 0, '9. месяц и отрисовка не тратят Math.random, отрисовка не пишет (ребёнок)', [r.monthRand, r.read, r.readRand]);
         check(!r.bad.length && !r.err, '9. NaN нет (ребёнок)', [r.bad, r.err]);
@@ -389,7 +436,9 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         const q = __m342(); out.q = q && { type: q.type, to: q.to, why: q.why, me: q.n === k.id };
         if (q) {
           const v = winAsk342(q); out.opts = v && v.opts.map(o => ({ label: o.label, hint: o.hint, disabled: !!o.disabled })); out.text = v?.text;
-          const g0 = k.school.grades; v.shown(); v.opts[0].fn();
+          s.pending = [q]; openWin342(q); if ($('#modal').open) closeModal(); openWin342(q); if ($('#modal').open) closeModal();
+          out.n1 = s.mirror342.ask[k.id]?.n; s.pending = [];
+          const g0 = k.school.grades; v.opts[0].fn();
           out.go = { type: k.school.type, dg: Math.round(k.school.grades - g0), rec: s.log[0]?.title };
           const again = __m342(); out.again = again?.type || null;
         }
@@ -407,7 +456,8 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
       else {
         check(r.q?.type === 'ask342' && r.q.to === 'public' && r.q.why === 'home' && r.q.me, '3. ребёнок в интернате просит домой (окно ask342)', r.q);
         check(r.opts?.length === 3 && /^Перевести · /.test(r.opts[0].label) && r.opts[1].label === 'Поговорить со школой' && r.opts[2].label === 'Отказать' && /Заберите меня домой/.test(r.text || ''), '3. три ответа героя-родителя', [r.opts, r.text]);
-        check(r.go?.type === 'public' && r.go.dg === -3 && /^Просьба о переводе · /.test(r.go.rec) && r.again !== 'ask342', '3. «Перевести» — новая школа, оценки −3, одна просьба', [r.go, r.again]);
+        check(r.n1 === 1, 'П7. лимит — при первом показе: окно, открытое дважды, тратит одну попытку', r.n1);
+        check(r.go?.type === 'public' && r.go.dg === -3 && r.go.rec === 'Смена школы' && r.again !== 'ask342', '3. «Перевести» — новая школа, оценки −3, одна просьба', [r.go, r.again]);
         check(r.off === 0 && !r.offWin && r.offType === 'public', '9. под webdriver без __mir342On — прежнее поведение', [r.off, r.offWin, r.offType]);
         check(!r.bad.length && !r.err, '9. NaN нет', [r.bad, r.err]);
       }
