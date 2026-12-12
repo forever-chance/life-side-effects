@@ -43,3 +43,11 @@ director277-data.js ?v=317.103, order_check.js LATE.money344 = 344, text_audit �
 - Под navigator.webdriver без window.__money344On всё новое выключено (обёртки отдают прежнее).
 
 Решения по умолчанию (владелице): см. plan-344.md, «Решения по умолчанию».
+
+Тесты
+- verify344_money: с индексом 42 ok, INF=off 42 ok; BASE=1 — 2 ok, 16 FAIL (как должно).
+- Смежные, по одному: 27514_budget 37/0, 27552_money 20/0, 27563_sverka 82/0, 282_lifestyle 47/0, 2759_purchases (INF=off)
+  129/0, 308_wallets 80/0, 2811_habits 43/0, 334_fate 52/0, 342_mirror 62/0 (в первом прогоне один мигнувший FAIL П4 — в
+  повторе и на origin/main проходит), 273_card 216/216, text_audit — без замечаний к money344.
+- main при сдаче — без 343 (practice343 ещё не влита): слияние не понадобилось; если 343 придёт раньше — money344*.js после
+  practice343*.js (тест раздела 0 это проверяет).
