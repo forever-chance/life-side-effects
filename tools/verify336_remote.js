@@ -75,7 +75,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
   check(ORD.major('remote336.js') === 336, '1. order_check: LATE.remote336 = 336');
   const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
   check(['remote336.js', 'remote336-data.js', 'remote336-win.js'].every(f => assets.includes(f)), '1. офлайн: три файла в offline-assets.json');
-  check(/life-offline-317\.89/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '1. кэш life-offline-317.89');
+  check(/life-offline-317\.(89|9[0-9])/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '1. кэш life-offline-317.89');
   check(/remote336/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '1. text_audit: remote336-data.js в LIVE_DATA');
 
   const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
@@ -328,7 +328,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         const out = {};
         if (typeof keepRun336 !== 'function') return { none: 1 };
         s.age = 30; __job('developer', 'remote'); s.citizenships = [...new Set([...(s.citizenships || []), s.country, 'jp'])];
-        out.sal0 = s.job.salary; out.top0 = band27524Of(s.job).max / s.job.salary;
+        out.sal0 = s.job.salary; out.top0 = band27524Of(s.job).max / s.job.salary; company18(); out.perkBefore = JSON.stringify(jobPerk284());
         __agree('jp'); const mul = s.remote336.abs.jp.mul;
         queueMove68('nomad336', 'jp~0', 'room'); const tk = s.clock.tasks.find(t => t.kind === 'pathMove'); finishMove16(tk); tk.state = 'completed';
         out.c = s.country; out.job = !!s.job;
@@ -338,8 +338,21 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         out.cur = curPay297(); out.atTop = atTop27524(s.job); out.over = over27524(s.job);
         out.inb = []; for (let k = 1; k < 80 && out.inb.length < 3; k++) { const v = inboundBuild297(s.clock.ticks + k); if (v) out.inb.push(v.salary / s.job.salary); }
         out.office = fmtWhy336('office');
+        // 336.2: читатели про работодателя видят его страну (Германию), а не страну жительства
+        const seen = {}; const rw = row305, sc = slotChance299;
+        row305 = cc => { seen.r305 = cc; return rw(cc); }; slotChance299 = (cc, ...a) => { seen.slot = cc; return sc(cc, ...a); };
+        const ct0 = s.job.contract45; s.job.contract45 = { type: 'fixed', started: s.clock.ticks - 6, until: s.clock.ticks + 6 };
+        try { outcome305(); } catch (e) {} s.job.contract45 = ct0; try { slotOpen299(); } catch (e) {}
+        row305 = rw; slotChance299 = sc;
+        out.seen = seen; out.cc302 = cc302(); out.perk = JSON.stringify(jobPerk284()); out.perk0 = out.perkBefore;
+        const ws = circleScopes48().find(k => k.kind === 'work'); out.circle = ws ? { c: ws.country, i: ws.international } : null;
+        const co = s.job.company18, L0 = jobs305.de.lay, L1 = jobs305.jp.lay;
+        jobs305.de.lay = 1; const a1 = layoffRisk231(co); jobs305.de.lay = 2; const a2 = layoffRisk231(co); jobs305.de.lay = L0; jobs305.jp.lay = L1;
+        out.lay = a1 > 0 ? a2 / a1 : null;
+        const name0 = co?.name; delete s.job.company18; out.coName = company18()?.name === name0;
         // обратно в Германию — без нового согласия
         queueMove68('nomad336', 'de~0', 'room'); const tk2 = s.clock.tasks.find(t => t.kind === 'pathMove' && t.country === 'de'); if (tk2) { finishMove16(tk2); tk2.state = 'completed'; }
+        out.recBack = s.log.slice(0, 4).map(e => e.text).join(' | ');
         out.back = s.job ? { c: s.country, wp: s.job.workplace.country, r: !!s.job.remote336, sal: s.job.salary } : null;
         return out;
       });
@@ -348,6 +361,10 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         check(r.c === 'jp' && r.job && r.wp === 'jp' && r.emp === 'de' && Math.abs(r.sal - r.exp) <= 2, '8а. работа в Японии: место — страна жительства, работодатель — Германия, зарплата в иенах', r);
         check(r.band?.c === 'jp' && r.cur === r.sal && !r.over && r.band.top >= 1, '8а. вилка и «нынешняя» 297 — в иенах, без «выше вилки»', r);
         check(r.inb.every(x => x > .5 && x < 2), '8а. входящее 297 — в разумных пределах от нынешней, а не ×100', r.inb);
+        check(r.seen.r305 === 'de' && r.seen.slot === 'de' && r.cc302 === 'de', '8а. 305, 299 и часы 302 — по стране работодателя', r.seen);
+        check(r.circle && r.circle.c === 'de' && r.circle.i === true, '8а. круг коллег — работодатель в Германии, международный', r.circle);
+        check(r.perk === r.perk0 && Math.abs(r.lay - 2) < 1e-9 && r.coName, '8а. ДМС не перебрасывается, сокращения — по Германии, название работодателя прежнее', r);
+        check(/Работа «/.test(r.recBack), '8а. «Работа «…» переехала вместе с вами обратно»', r.recBack);
         check(r.office === 'Офис — в другой стране', '8а. «Вернуться в офис» — серая: офис в другой стране', r.office);
         check(r.back && r.back.c === 'de' && r.back.wp === 'de' && !r.back.r && Math.abs(r.back.sal / r.sal0 - 1) < .02, '8а. обратно в страну работодателя: прежнее место, евро, пересчёт снят', { back: r.back, sal0: r.sal0 });
       }
@@ -385,7 +402,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         const btn = [...$('#modal').querySelectorAll('button')].find(b => /Подтвердить|Организовать|Вернуться|Оформить/.test(b.textContent));
         if (btn) btn.click(); if ($('#modal').open) closeModal();
         const rt = s.clock.tasks.find(t => t.returnId); if (rt) finishTask(rt);
-        out.ret = { c: s.country, job: s.job ? s.job.format : null, wp: s.job?.workplace?.country };
+        out.ret = { c: s.country, job: s.job ? s.job.format : null, wp: s.job?.workplace?.country, emp: path16().experience.employment.filter(e => ['relocation', 'Возвращение'].includes(e.reason)).length };
         return out;
       });
       if (r.none) check(false, '8б. файлы 336 не загружены');
@@ -397,7 +414,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         check(r.renew.renew && !r.renew.why && r.renew.m === 24, '8б. Испания: продление на оставшиеся 24 из 60 мес.', r.renew);
         check(r.cause === 'закончилась виза удалённой работы', '8б. «Нет права работать»: причина словами', r.cause);
         check(/вернётся с вами/.test(r.retText) && !/Работа за рубежом закончится/.test(r.retText), '8б. окно возвращения: работа вернётся с вами', r.retText.slice(0, 300));
-        check(r.ret.c === 'us' && r.ret.job === 'remote' && r.ret.wp === 'us', '8б. возвращение в страну гражданства (= работодателя) — работа с вами', r.ret);
+        check(r.ret.c === 'us' && r.ret.job === 'remote' && r.ret.wp === 'us' && r.ret.emp === 0, '8б. возвращение в страну гражданства (= работодателя) — работа с вами', r.ret);
       }
       check(!errors.length, '8б. ошибок нет', errors.slice(0, 3));
       await ctx.close();

@@ -36,6 +36,7 @@ for(const k of ['makeVacancies16','canAskFormat276','askFormat276','formatAsk276
  'actionCatalog24','rights31','startJob16','permitSource16','moveTarget68','finishMove16','relocateWithFamily','moveLoss27578',
  'mobilityPlan24','settlementQuote124','autonomousMonth','at27514','decisionItems24','decisionRecord24','decisionActive24',
  'queueMove68','finishReturn29','requestReturn29','permitCovered128','applyPermit16','workCause2756',
+ 'cc302','outcome305','layoffRisk231','jobPerk284','slotOpen299','circleScopes48','company18',
  'openDecision24','topic270','transformLife274','mustFree277'])
  B336[k]=typeof window[k]==='function'?window[k]:null;
 const C336=remote336Cfg,T336=remote336T;
@@ -400,7 +401,7 @@ function keepRun336(fn){
    const to=s.country,A=abFor336(j,to);
    if(A){
     const emp=emp336(j),old=fin336(j.remote336?.mul,1)||1,list=x.experience.employment;
-    for(let i=list.length-1;i>=n;i--)if(list[i]&&list[i].reason==='relocation'&&list[i].title===j.title){list.splice(i,1);break;}
+    for(let i=list.length-1;i>=n;i--)if(list[i]&&['relocation','Возвращение'].includes(list[i].reason)&&list[i].title===j.title){list.splice(i,1);break;} // 336.2: и возвращение crisis29
     scale336(j,fin336(fxRate86(from,to),1)*A.mul/old);
     j.format='remote';
     j.allowedCountries=[...new Set([...(Array.isArray(j.allowedCountries)?j.allowedCountries:[]),to])];
@@ -452,6 +453,27 @@ if(B336.queueMove68)queueMove68=function(...a){
   }
  }catch(e){console.error(e);}
  return ok;
+};
+// 336.2: место работы — страна жительства (валюта, вилка), но читателям про работодателя нужна его страна: круг коллег 48,
+// право на часы 302, договор и сокращения 305, ДМС 284, место выше 299, название работодателя 271 (company18 при заведении).
+// На время их вызова место работы — прежнее (j.remote336.wp).
+function empView336(j,fn){
+ if(!j||!j.remote336||!j.remote336.wp||!on336())return fn();
+ const keep=j.workplace;j.workplace={...j.remote336.wp};
+ try{return fn();}finally{j.workplace=keep;}
+}
+for(const k of ['cc302','outcome305','slotOpen299']){
+ const b=B336[k];if(!b)continue;
+ window[k]=function(j,...a){const J=j===undefined?s?.job:j;return empView336(J,()=>b.call(this,j,...a));};
+}
+for(const k of ['layoffRisk231','jobPerk284','circleScopes48']){
+ const b=B336[k];if(!b)continue;
+ window[k]=function(...a){return empView336(s?.job,()=>b.apply(this,a));};
+}
+if(B336.company18)company18=function(...a){
+ const j=s?.job;
+ if(j&&!j.company18&&j.remote336)return empView336(j,()=>B336.company18.apply(this,a));
+ return B336.company18.apply(this,a);
 };
 // «Что изменится» в окне переезда (27578): работа уедет с вами.
 if(B336.moveLoss27578)moveLoss27578=function(kind,id,d,...a){
