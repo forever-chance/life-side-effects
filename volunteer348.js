@@ -140,7 +140,7 @@ function why348(k,h=C348.h0){
  if(K.need==='med'&&!medOk348())return T348.whyMed;
  if(K.need==='dis'&&!disNow348())return T348.whyDis;
  const r=fin348(z?.rej?.[k],-1);if(r>t348())return fill348(T348.whyRetry,{D:since348(r)});
- if(jail348())return fill348(T348.whyAway,{X:T348.kinds[k]?.t||''}).replace(/: .*/,'');
+ if(jail348())return T348.whyJail;
  const aw=awayText348();if(aw)return fill348(T348.whyAway,{X:aw});
  if(s.illness)return T348.whyIll;
  const m=maxH348();if(h>m)return fill348(T348.whyHours,{H:m});
