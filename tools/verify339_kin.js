@@ -486,6 +486,55 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
         await ctx2.close();
       }
     }
+    // ---------- 10. Стык с 338 «Забота о пожилых II» ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3410, country: 'ru', gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(40); __month(); __month();
+        const P = __partner('m'); P.bio27 = { parents: [], children: [], history: [], education: [], study: null, job: null, skill: 30, ambition: .5, educationWish: .5, childrenWish: 0, last: 0, born: 0, health: 90 };
+        __month();
+        const ins = inlawParents339(P), inl = ins.find(p => p.gender === 'f') || ins[0];
+        // 11. Связь партнёра с родителями: bio27.parents (если bio27 был без родителей); childOf338 видит ребёнка.
+        out.parents = (P.bio27.parents || []).length;
+        out.childOf = typeof childOf338 === 'function' ? !!(inl && childOf338(inl, P)) : null;
+        // 9. Просьбы о помощи: тёте — нет, маме — да.
+        const g = kinGraph274(s);
+        const mom = myParents339().find(p => p.gender === 'f') || myParents339()[0];
+        let aunt = s.people.find(p => p.alive && (rr => rr && rr.kind === 'blood' && rr.u === 2 && rr.d === 1)(kinRelation274(g, 'player', p.id)));
+        if (!aunt && mom) { const gps = [...(g.parents.get(mom.id) || [])].map(id => s.people.find(p => p.id === id)).filter(Boolean); if (gps.length) { aunt = makeSibling274(gps, mom.age + 3, 'f', { country: s.country, city: residenceCity() }); aunt.role = 'Тетя'; } }
+        out.ok = { mom: askOk339(mom), inl: null, aunt: aunt ? askOk339(aunt) : null };
+        const asks = q => { if (!q) return null; q.alive = true; q.age = 88; q.country = s.country; q.city18 = residenceCity(); if (q.bio27) q.bio27.health = 25; q.bond = 60; const A = updateAging58(q); A.lastRequest = -99; if (A.care) A.care = null; const n0 = generations58().requests.length; elderCareMonth58(q); return { need: A.need, asked: generations58().requests.slice(n0).some(x => x.person === q.id) }; };
+        out.ok.inl = inl ? askOk339(inl) : null; out.auntAsk = asks(aunt);
+        // 12. Свёкры в больнице — без «Праздничного стола» и «Совета».
+        if (inl) {
+          for (const x of ins) { x.country = s.country; x.alive = true; x.age = 66; }
+          for (const x of myParents339()) { x.country = s.country; x.age = 68; }
+          const z = s.kin339; z.last = -99; z.hol = -99; const keepM = s.clock.month; s.clock.month = holidayM303(s.country, s.year);
+          for (const x of ins) x.parentHealth143 = { status: 'active', name: 'Перелом', careUnavailableUntil: s.clock.ticks + 3 };
+          P.partnerSince = s.year; s.pending = []; scenes339(z, s.clock.ticks);
+          out.frail = { hol: s.pending.some(q => q.type === 'hol339'), adv: s.pending.some(q => q.type === 'adv339') };
+          s.pending = []; for (const x of ins) delete x.parentHealth143; s.clock.month = keepM;
+        }
+        // 10. busy338 ↔ busy339.
+        s.pending = [{ type: 'hol339', n: P.id }]; out.b338 = typeof busy338 === 'function' ? busy338() : null;
+        s.pending = [{ type: 'el338', n: P.id }]; out.b339 = busy339(); s.pending = [];
+        // 8. Бывшие свёкры: ни просьб, ни «договориться с родственником · брат бывшего мужа».
+        const sib = s.people.find(p => (s.kin339.pf?.[P.id] || []).includes(p.id) && !ins.includes(p));
+        P.role = 'Бывший партнер'; if (typeof endPair27579 === 'function') endPair27579(P, 'split'); P.role = 'Бывший партнер'; P.divorced = true; P.married = false; P.cohabit = false;
+        out.exAsk = asks(inl);
+        if (sib && mom) { sib.alive = true; sib.age = 40; sib.country = s.country; sib.city18 = mom.city18; sib.inner.trust = 70; if (sib.bio27) sib.bio27.health = 90; if (sib.aging58) sib.aging58.need = 0; out.exHelp = elderHelpers58(mom).some(q => q.id === sib.id); out.exSib = __lab(sib); }
+        out.bad = __bad(); out.err = window.__err339 || null;
+        return out;
+      });
+      check(!BASE && r && r.parents === 2 && r.childOf === true, '10. партнёр — ребёнок своих родителей: bio27.parents прописан, childOf338 видит', r && { p: r.parents, c: r.childOf });
+      check(!BASE && r && r.ok.mom === true && r.ok.inl === true && r.ok.aunt === false && r.auntAsk && r.auntAsk.need > 0 && !r.auntAsk.asked, '10. просьбы о помощи в быту: маме и свекрови можно, тёте — нет (месяц ухода её не спрашивает)', r && { ok: r.ok, a: r.auntAsk });
+      check(!BASE && r && r.frail && !r.frail.hol && !r.frail.adv, '10. свёкры в больнице — без «Праздничного стола» и «Совета»', r && r.frail);
+      check(!BASE && r && r.b338 === true && r.b339 === true, '10. 338 и 339 ждут окон друг друга', r && { a: r.b338, b: r.b339 });
+      check(!BASE && r && r.exAsk && !r.exAsk.asked && r.exHelp === false, '10. бывшие свёкры: просьб нет, брат бывшего мужа не помощник', r && { ask: r.exAsk, help: r.exHelp, lab: r.exSib });
+      check(!BASE && r && !r.bad.length && !r.err && !errors.length, '10. без NaN и ошибок', { bad: r && r.bad, err: r && r.err, errors });
+      await ctx.close();
+    }
   } catch (e) { console.error(e); fail++; }
   await browser.close();
   console.log(`\n${pass} ok, ${fail} fail`);
