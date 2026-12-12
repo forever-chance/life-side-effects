@@ -96,9 +96,9 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
       check(BASE || w > 0 && w < g, '0. kin339-win.js — до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['kin339.js', 'kin339-data.js', 'kin339-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту, одна строка');
-      check(BASE || /life-offline-317\.(9[6-9]|\d{3})/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.96 или новее)');
+      check(BASE || /life-offline-317\.(9[7-9]|\d{3})/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.97 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || ['hol339', 'adv339', 'aunt339', 'step339', 'news339'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /freqTable277\.kin339=/.test(dd) && /director277-data\.js\?v=317\.(9[6-9]|\d{3})/.test(INDEX0), '0. director277-data.js: окна 339 — ответ, источник kin339; ?v= поднят');
+      check(BASE || ['hol339', 'adv339', 'aunt339', 'step339', 'news339'].every(t => new RegExp('pendingClass277\\.' + t + "='answer'").test(dd)) && /freqTable277\.kin339=/.test(dd) && /director277-data\.js\?v=317\.(9[7-9]|\d{3})/.test(INDEX0), '0. director277-data.js: окна 339 — ответ, источник kin339; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'kin339-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'kin339-data\.js'/.test(ta), '0. kin339-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /kin339:\s*339/.test(D('tools/order_check.js')), '0. order_check: LATE.kin339');
