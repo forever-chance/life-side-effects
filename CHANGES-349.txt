@@ -5,7 +5,7 @@
 бэклога 12.12. Паспорт стран (tools/country_passport.js) — частью сборки: у 11 поздних стран было 72 дыры, стало 0
 (`node tools/country_passport.js --check --strict` — у поздних ничего; осталось только «своих пьес нет у us fr uk» — пачка Д3).
 
-Новые файлы: fixes349-data.js (данные и тексты), fixes349.js (обёртки) — после prof346.js, перед fixes27590*.js и forks306.js.
+Новые файлы: fixes349-data.js (данные и тексты), fixes349.js (обёртки) — после circles347*.js, перед fixes27590*.js и forks306.js.
 Кэш офлайн-версии — life-offline-317.109. Тест — tools/verify349_tables.js (с индексом и INF=off; BASE=1 — index.html и
 правленые файлы из origin/main — падает: 15 проверок).
 
