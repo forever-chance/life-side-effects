@@ -106,8 +106,8 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
     const ORD = require('./order_check');
     const order = ORD.scripts(INDEX_RAW);
     const w = order.indexOf('elder338-win.js'), d = order.indexOf('elder338-data.js'), c = order.indexOf('elder338.js'), q = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-    check(w > order.indexOf('remote336-win.js') && w > order.indexOf('elder311-win.js') && w < order.indexOf('gate277b.js'), '0. elder338-win.js — после remote336-win.js, до gate277b.js');
-    check(d > order.indexOf('remote336.js') && c === d + 1 && c < q && q < k && ORD.tail(order, c, k), '0. elder338-data.js и elder338.js — после remote336.js, перед fixes27590*.js и forks306.js', order.slice(d - 1, q + 2));
+    check(w > order.indexOf('remote336-win.js') && w > order.indexOf('career337-win.js') && w > order.indexOf('elder311-win.js') && w < order.indexOf('gate277b.js'), '0. elder338-win.js — после remote336-win.js и career337-win.js, до gate277b.js');
+    check(d > order.indexOf('remote336.js') && d > order.indexOf('career337.js') && c === d + 1 && c < q && q < k && ORD.tail(order, c, k), '0. elder338-data.js и elder338.js — после remote336.js, перед fixes27590*.js и forks306.js', order.slice(d - 1, q + 2));
     check(/elder338\.js\?v=338/.test(INDEX_RAW) && /elder338-data\.js\?v=338/.test(INDEX_RAW) && /elder338-win\.js\?v=338/.test(INDEX_RAW) && /director277-data\.js\?v=317\.(9[4-9])/.test(INDEX_RAW), '0. ?v=338 у файлов сборки, director277-data.js ?v=317.94+');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['elder338.js', 'elder338-data.js', 'elder338-win.js'].every(f => list.includes(f)) && !/\n./.test(assets.trim()), '0. offline-assets.json: три файла, одна строка');

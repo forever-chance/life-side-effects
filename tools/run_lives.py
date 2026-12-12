@@ -15,6 +15,7 @@ async def one_life(browser, idx, cfg, out):
     ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
     await ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())
     if __import__("os").environ.get("NEWS333"): await ctx.add_init_script("window.__news333Def=" + json.dumps(__import__("os").environ["NEWS333"]) + ";")  # 333: NEWS333=rand|life
+    if __import__("os").environ.get("CAREER337") == "on": await ctx.add_init_script("window.__career337On=1;")  # 337: CAREER337=on|off — «Карьера после перерыва» (под webdriver по умолчанию выключена)
     pg = await ctx.new_page()
     perr, cerr = [], []
     trail = []
