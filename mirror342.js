@@ -107,9 +107,9 @@ for (const k of ['busy298', 'busy300', 'busy303', 'busy311', 'busy324', 'busy338
  } catch (e) { console.error(e); }
 }
 function show342(title, text, opts) {
- const vis = (opts || []).filter(o => o && !o.hidden && o.label !== T342.back).map(o => o.label);
+ const vis = (opts || []).filter(o => o && !o.hidden && o.label !== T342.backBtn) /* 275.96: backBtn */.map(o => o.label);
  if (typeof nextCard273 !== 'undefined' && vis.length) {
-  nextCard273 = { kind: 'mirror342', area: 'Семья', build: () => ({ rows: [], need: [], more: [], main: vis.slice(), foot: (opts || []).some(o => o?.label === T342.back) ? [T342.back] : [], text: false, sub: text, mainSecondary: true, moreHint: '' }) };
+  nextCard273 = { kind: 'mirror342', area: 'Семья', build: () => ({ rows: [], need: [], more: [], main: vis.slice(), foot: (opts || []).some(o => o?.label === T342.backBtn) ? [T342.backBtn] : [], text: false, sub: text, mainSecondary: true, moreHint: '' }) };
   try { return show(title, '', opts); } finally { nextCard273 = null; }
  }
  return show(title, text, opts);
@@ -172,7 +172,7 @@ function kidClub342(pid, type, run) {
   { label: T.force, hint: fill342(T.forceHint, { N: p }), fn: () => {
    afterEnrol342(p, type, run, () => { rel342(p, { strain: C342.kid.fx.forced }); rec342(fill342(T.forcedTitle, { N: p }), fill342(pick342(T.forced, 'kf|' + p.id + '|' + t342()), { N: p, K }), 'Семья'); });
   } },
-  { label: T342.back, fn: back }
+  { label: T342.backBtn, fn: back }
  ];
  const tx = fill342(alt ? T.clubText.other : T.clubText.no, { N: p, K, L });
  return show342(fill342(T.clubTitle, { N: p }), tx, opts);
@@ -196,7 +196,7 @@ function kidSchool342(pid, to, run) {
    }
   } },
   { label: T.forceSchool, hint: fill342(T.forceSchoolHint, { N: p }), fn: () => { rel342(p, { strain: C342.kid.fx.forced }); lead342(run, /^Смена школы$/, fill342(T.schoolForced, { N: p })); } },
-  { label: T342.back, fn: back }
+  { label: T342.backBtn, fn: back }
  ];
  return show342(fill342(T.schoolTitle, { N: p }), fill342(T.schoolText[to] || T.schoolText.private, { N: p }), opts);
 }
@@ -601,7 +601,7 @@ function seeMenu342() {
  const T = T342.see, list = seeCands342();
  const opts = list.map(p => { const w = why296('see342', { pid: p.id }); return { label: p.name, hint: w || (typeof kinLabel2757 === 'function' ? kinLabel2757(p) : p.role), disabled: !!w, why: w || undefined, fn: () => setSee342(p.id) }; });
  if (!opts.length) opts.push({ label: T.none, disabled: true });
- opts.push({ label: T342.back, fn: () => goalsMenu296() });
+ opts.push({ label: T342.backBtn, fn: () => goalsMenu296() });
  show(T.pickTitle, fill342(T.pickText, { X: String(C342.see.need) }), opts);
 }
 if (B342.goalsMenu296) goalsMenu296 = function (...a) {

@@ -20,6 +20,7 @@
 //   клуб до 18 лет — серый с причиной; до школы вузов наверху нет.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); /* 345: Date.now и пульс часов — по det27567 (зерно жизни не зависит от нагрузки) */
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -42,6 +43,7 @@ async function page(browser, { viewport = PHONE, base = BASE, raw = null, seed =
     const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && base ? INDEX.replace(/<script src="study2733\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -50,10 +52,11 @@ async function page(browser, { viewport = PHONE, base = BASE, raw = null, seed =
   if (raw) await pg.evaluate(raw => { importLives(JSON.parse(raw)); const ids = vaultIndex().ids; loadCharacter(ids[ids.length - 1]); }, raw);
   else {
     await pg.evaluate(() => { for (const [k, v] of [['startAge', '18'], ['country', 'ru']]) { const e = document.getElementById(k); if (!e) continue; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } });
-    await pg.evaluate(seed => { Math.random = seeded269(seed); [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click(); }, seed);
+    await pg.evaluate(seed => { if (window.__detBirth) __detBirth(null); Math.random = seeded269(seed); [...document.querySelectorAll('button')].find(b => /Родиться/.test(b.textContent)).click(); }, seed);
   }
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => {
+    if (window.__detAfter) __detAfter();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false; s.ui05.panel = 'center';

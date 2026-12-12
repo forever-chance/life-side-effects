@@ -244,7 +244,8 @@ function propMonth341(){
  for(const d of s.debts||[]){
   if(d?.billKind32!=='divorce341'||!d.ex341)continue;
   const prev=fin341(d.prev341,fin341(d.principal)),now=Math.max(0,fin341(d.balance)),paid=prev-now;
-  if(paid>0)payEx341(who341(d.ex341),paid*fin341(d.share341,1));
+  // 275.96: выплачено — в деньгах страны счёта; payEx341 ждёт деньги страны, где вы живёте (по сверке №17, B P2-4).
+  if(paid>0)payEx341(who341(d.ex341),paid*fin341(d.share341,1)*fxTo341(d.country||s.country));
   d.prev341=now;
  }
  const Z=st341r()?.p;if(!Z)return;
@@ -477,7 +478,8 @@ if(B341.monthlyBudget)monthlyBudget=function(...a){
  try{
   if(b&&on341()&&typeof at27514==='function'&&(cases341()||st341r()?.roy)){
    const v=at27514(1,sums341);
-   if(v.i>=.5){b.income=fin341(b.income)+v.i;if(Number.isFinite(b.free))b.free+=v.i;}
+   // 275.96: авторские и аванс по наследству банк не видит (как свои авторские 326 и вклад 294 — quiet282).
+   if(v.i>=.5&&!(typeof quiet282!=='undefined'&&quiet282>0)){b.income=fin341(b.income)+v.i;if(Number.isFinite(b.free))b.free+=v.i;}
    if(v.o>=.5){b.cost=fin341(b.cost)+v.o;if(Number.isFinite(b.free))b.free-=v.o;}
   }
  }catch(e){console.error(e);}

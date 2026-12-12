@@ -273,6 +273,10 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
         const out = {};
         const mom = s.people.find(p => p.role === 'Мать') || __mk('Мать', 59, 'f');
         mom.alive = true; mom.country = s.country; mom.city18 = residenceCity(); mom.age = 60; mom.bond = 70; mom.lifeEvents54 = {};
+        // 275.96: юбилей того, с кем живёте, — без приглашения и без новости (раздел 10); здесь вы живёте отдельно, новость
+        // о юбилее мамы — без шанса и промежутка 275.96 (cfg27596.jub).
+        if (s.housing.occupant === mom.id || s.housing.mode === 'parents') { s.housing.mode = 'rent'; s.housing.occupant = null; }
+        if (typeof cfg27596 !== 'undefined') { cfg27596.jub.p = 1; cfg27596.jub.gap = 0; }
         const z = events54(); for (const x of z.invitations) if (x.status === 'offered') x.status = 'expired';
         s.fam340.ha = s.age - 1;
         __month();
@@ -283,6 +287,7 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
         const e2 = __ev('jub', mom.id);
         out.hero = e2 && e2.hero;
         out.news = (s.log.slice(0, 30).find(x => x.title === 'Как прошёл юбилей · ' + mom.name) || {}).text || null;
+
         out.err = window.__err340 || null; out.bad = __bad();
         return out;
       });
@@ -440,8 +445,9 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
         out.err = window.__err340 || null; out.bad = __bad();
         return out;
       });
-      check(!BASE && r && r.inv && r.lastOffer, '10. юбилей мамы: приглашение есть, обычные поводы не откладываются (lastOffer прежний)', r);
-      check(!BASE && r && r.hero === 'expired' && r.strain < 4 && !r.notCame, '10. не ответили на юбилей мамы, с которой живёте, — без обиды и без «Вы не пришли»', r && { s: r.strain, n: r.notCame, h: r.hero });
+      // 275.96 (сверка №17, D P2-1): юбилей мамы, с которой живёте, — приглашения «в гости» нет, вы и так дома.
+      check(!BASE && r && !r.inv && r.lastOffer, '10. юбилей мамы, с которой живёте: приглашения нет (275.96), обычные поводы не откладываются (lastOffer прежний)', r);
+      check(!BASE && r && r.hero === 'home96' && r.strain < 4 && !r.notCame, '10. юбилей мамы, с которой живёте, — «вы живёте вместе», без обиды и без «Вы не пришли»', r && { s: r.strain, n: r.notCame, h: r.hero });
       check(!BASE && r && r.closest && r.calls === 1 && /обиделась/.test(r.rec || ''), '10. отказ от свадьбы сестры со звонком: «позвонили» один раз, обида вдвое меньше', r && { c: r.calls, rec: r.rec });
       check(!BASE && r && !/если откажетесь/.test(r.after) && /Вы болеете — если откажетесь/.test(r.ill), '10. причина в окне — в настоящем времени и только у ждущего приглашения', r && { a: r.after.slice(0, 200), i: r.ill.slice(0, 300) });
       check(!BASE && r && r.blocked === 0, '10. запись «Вы не пришли» не дошла — обиды нет', r && r.blocked);
