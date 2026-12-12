@@ -414,7 +414,7 @@ function compare(name, out) {
       const extra = n.labels.map(l => l.label).filter(l => !want.has(l));
       check(`${name} · hub: в меню тем — его темы и варианты окна зарплаты, других новых нет`, !extra.length, extra);
     } else {
-      const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !/^(Да, |Вернуться к предложению|Остаться на работе)/.test(l));
+      const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !/^(Да, |Вернуться к предложению|Остаться на работе|Формат работы · )/.test(l)); /* 336: «Формат работы · …» при включённой 336 */
       check(`${name} · ${k}: новых кнопок нет`, !extra.length, extra);
     }
     const state = b.labels.filter(l => { const m = n.labels.find(m => m.label === l.label); return m && m.disabled !== l.disabled; }).map(l => l.label);
@@ -433,7 +433,7 @@ function compare(name, out) {
     if (k === 'vacancies') continue; // список сверяется по вакансиям ниже
     const lost = b.labels.filter(l => !n.labels.some(m => m.label === l.label)).map(l => l.label);
     check(`${name} · панель ${k}: ни одна кнопка не потерялась`, !lost.length, { lost });
-    const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !(EXTRA[k] && EXTRA[k].test(l)));
+    const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !(EXTRA[k] && EXTRA[k].test(l)) && !/^Формат работы · /.test(l)); /* 336 */
     check(`${name} · панель ${k}: новые кнопки — только оговорённые`, !extra.length, extra);
   }
   for (const k of Object.keys(PANEL)) {

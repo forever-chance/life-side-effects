@@ -482,10 +482,12 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       await T.click(/^«Мастерская»: частично/); out.mode = s.enterprise152.mode263; out.back = T.title();
       loadMenu29(); await T.click(/^Чем жертвовать первым/); out.prTitle = T.title();
       await T.click(/^Сначала — работа/); out.order = timeState276().order?.slice(0, 2) || [];
-      Math.random = () => .99; loadMenu29(); await T.click(/^Попросить гибрид/); out.refusedFormat = s.job.format;
+      // 336: при включённой 336 исход просьбы — h2752 (h336), а не Math.random; ставим его тем же числом.
+      const H336 = typeof h336 === 'function' ? h336 : null, roll336 = v => { Math.random = () => v; if (H336) h336 = k => /^fmt\|/.test(k) ? v : H336(k); };
+      roll336(.99); loadMenu29(); await T.click(/^Попросить гибрид/); out.refusedFormat = s.job.format;
       loadMenu29(); out.again = T.buttons().find(b => /^Попросить гибрид/.test(b.label)); T.clean();
       timeState276().format = null;
-      Math.random = () => .01; loadMenu29(); await T.click(/^Попросить удалёнку/); out.format = s.job.format; out.road = week276().lines.find(l => l.key === 'work').road;
+      roll336(.01); loadMenu29(); await T.click(/^Попросить удалёнку/); if (H336) h336 = H336; out.format = s.job.format; out.road = week276().lines.find(l => l.key === 'work').road;
       out.formatLog = s.log.slice(0, 3).map(e => e.title + ': ' + e.text);
       return out;
     });
@@ -494,7 +496,7 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       check(['Работа · ', 'Своё дело · Мастерская · сам', 'Дети · уход', 'Планы', 'Чем жертвовать первым'].every(t => r.text.includes(t)), '5б. «Нагрузка»: все строки недели и порядок жертв', r.text.slice(0, 600));
       check(r.mode === 'partial' && r.back === 'Нагрузка и восстановление', '5б. режим дела меняется прямо из «Нагрузки»', r);
       check(r.prTitle === 'Чем жертвовать первым' && r.order[0] === 'work', '5б. «Чем жертвовать первым» меняет порядок', r.order);
-      check(r.refusedFormat !== 'hybrid' && r.again?.disabled && /через \d+ мес/.test(r.again.hint), '5б. отказ в гибриде: повторить можно через год', { f: r.refusedFormat, again: r.again });
+      check(r.refusedFormat !== 'hybrid' && r.again?.disabled && /через \d+ мес|снова — с /.test(r.again.hint) /* 336: дата повтора */, '5б. отказ в гибриде: повторить можно через год', { f: r.refusedFormat, again: r.again });
       check(r.format === 'remote' && r.road === 0, '5б. попросить удалёнку: формат меняется, дорога 0', { f: r.format, road: r.road, log: r.formatLog });
     }
     check(!errors.length, '5б. без ошибок страницы', errors.slice(0, 3));
