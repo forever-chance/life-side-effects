@@ -1,0 +1,519 @@
+// Паспорт страны (12.12): какие страновые таблицы игры у какой страны заполнены, где запасной вариант, где дыра.
+// Без браузера: файлы игры по порядку index.html грузятся в vm-контекст с заглушкой DOM (жизнь не начинается, s пуст).
+//
+//   node tools/country_passport.js            — сводка: таблиц, дыр у 11 поздних стран, список дыр по стране и по таблице
+//   CC=it node tools/country_passport.js      — паспорт одной страны: что заполнено, что нет, где лежит и из чего собирается
+//   CC=kz node tools/country_passport.js      — то же для новой страны (кода нет в игре): полный список того, что заполнить
+//   node tools/country_passport.js --md       — markdown-отчёт (всё вместе)
+//   node tools/country_passport.js --json     — сырые данные
+//   node tools/country_passport.js --check    — выход 1, если у какой-то из 25 стран дыра без запасного варианта
+//                                               в «полной» таблице (у которой ≥ 20 стран); исключения — EXPECT ниже
+//
+// Что считается таблицей: объект, у которого ≥ 10 ключей — коды стран, или ≥ 4 кода и коды — не меньше половины ключей
+// (обход глобальных имён до глубины 4); объект с ключами «cc|город» и т. п. — по приставке; каталог — массив записей
+// с полем country/cc/origin (код или русское название страны). Статус страны в таблице:
+//   есть        — ключ есть, значение не пустое;
+//   шаблон      — у всех 11 поздних стран одно и то же значение, а у первых 14 — разное (заглушка «одна строка на всех»);
+//   пусто       — ключ есть, значение пустое ([], {}, '', null);
+//   запасной    — ключа нет, но в таблице есть ключ по умолчанию (_ default other any *) или читатель в коде пишет
+//                 T[cc] || … / T[cc] ?? … (найдено поиском по исходникам — эвристика, проверяйте глазами);
+//   нет         — ключа нет и запасного не нашлось.
+// Плюс буквальные таблицы в коде ({nl:…, rs:…} внутри функций не-data файлов) и списки кодов стран в коде.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.resolve(__dirname, '..');
+const FIRST = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx'];
+const LATE = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const ALL = FIRST.concat(LATE), ALLSET = new Set(ALL);
+const ARGS = process.argv.slice(2);
+const MD = ARGS.includes('--md'), JSONOUT = ARGS.includes('--json'), CHECK = ARGS.includes('--check');
+const ONE = (process.env.CC || '').trim().toLowerCase();
+// Сознательные пропуски (законы, которых в стране нет, слои поздних стран и т. п.): таблица → почему.
+// --check их не считает. Дописывайте сюда только с причиной.
+const EXPECT = {
+  'expansion95': 'слой 11 поздних стран: первые 14 живут в countries / economy97',
+  'carMarkets95': 'слой 11 поздних стран',
+  'homeArt95': 'слой 11 поздних стран',
+  'surrCost27519': 'суррогатное материнство — немногие страны, остальным честный отказ',
+  'region27519': 'по умолчанию eu',
+  'uniNames271': 'ru не переименовывается (решение 271)',
+  'renamedUnis271': 'ru не переименовывается (решение 271)',
+  'parentLaw27519': 'jp — пустая строка сознательно: самый строгий вариант',
+  'theatres27528': 'у es и uk театры — прежние BZ023 / BZ038 каталога 253',
+  'cityNotes87': 'запасной в читателе: places190 → countryNotes87 (видно только в timeline88)',
+  'bigCities288': 'только большие агломерации',
+  'petCountry2772': 'поправки к общей доле животных: у кого строки нет — общая доля',
+  'resid305.lawyer': 'стажировка адвоката — только где она есть по закону',
+};
+// Таблицы, которые игра больше не читает для страны (их место заняла другая) — не дыры. Ключ: путь таблицы или «файл имя».
+const SUPERSEDED = {
+  'cityPoints57': 'расстояния считает residentialDistance173 по cityCoordinates173 (25 стран)',
+  'atlasCityPoints89': 'точки городов дописывает additionalCityPoints173 (25 стран)',
+  'travel86.js points': 'карту atlas86 заменила карта geography89 (atlasOpen89, координаты 173)',
+  'travel52.js daily': 'цену дня считает travelStay100 (25 стран)',
+  'institutionNames32': 'у поздних названия вузов — unis2791 и uniNames271',
+  'additionalResidenceCities': 'добавка городов к спискам первых 14, у поздних города заведены сразу',
+};
+const AMBIG = new Set(['no', 'in', 'id', 'it', 'ma', 'ca', 'de', 'es']);
+const FALLBACK_KEYS = ['_', 'default', 'other', 'any', '*', 'all', 'base', 'def', 'world'];
+
+// ---------- загрузка игры ----------
+function stub(){ const f = function(){ return P; }; const P = new Proxy(f, { get(t, k){ if(k === Symbol.toPrimitive) return () => ''; if(k === 'then') return undefined; if(k === 'length') return 0; return P; }, set(){ return true; }, apply(){ return P; }, construct(){ return P; }, has(){ return true; } }); return P; }
+function loadGame(){
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+  const ls = new Map();
+  const lsObj = { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k), key: i => [...ls.keys()][i] ?? null, get length(){ return ls.size; }, clear: () => ls.clear() };
+  const quiet = { log(){}, warn(){}, error(){}, info(){}, debug(){} };
+  const g = { console: quiet, setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){}, requestAnimationFrame: () => 0, queueMicrotask(){},
+    Math, Date, JSON, Promise, Intl, TextEncoder, TextDecoder, structuredClone, document: stub(), navigator: { userAgent: 'node', language: 'ru', storage: {} },
+    location: { href: 'http://x/', search: '', hash: '', reload(){} }, localStorage: lsObj, sessionStorage: lsObj, addEventListener(){}, removeEventListener(){},
+    matchMedia: () => ({ matches: false, addEventListener(){}, addListener(){} }), getComputedStyle: () => stub(), innerWidth: 1200, innerHeight: 800,
+    Image: function(){}, fetch: () => Promise.reject(new Error('offline')), performance: { now: () => 0 }, alert(){}, confirm: () => false, prompt: () => null,
+    CSS: { escape: x => x }, Event: function(){}, CustomEvent: function(){}, MutationObserver: function(){ this.observe = () => {}; this.disconnect = () => {}; },
+    ResizeObserver: function(){ this.observe = () => {}; this.disconnect = () => {}; }, HTMLElement: function(){}, Element: function(){}, Node: function(){},
+    history: { pushState(){}, replaceState(){} }, screen: { width: 1200, height: 800 },
+    atob: x => Buffer.from(x, 'base64').toString('binary'), btoa: x => Buffer.from(x, 'binary').toString('base64'), crypto: require('crypto').webcrypto };
+  g.window = g; g.self = g; g.globalThis = g;
+  const ctx = vm.createContext(g);
+  const errs = [], owner = new Map(), src = new Map();
+  for(const f of files){
+    let text; try { text = fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch(e){ errs.push([f, 'нет файла']); continue; }
+    src.set(f, text);
+    for(const m of text.matchAll(/(?:^|[;\n}{)]\s*)(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/g)) if(!owner.has(m[1])) owner.set(m[1], f);
+    try { vm.runInContext(text, ctx, { filename: f, timeout: 20000 }); } catch(e){ errs.push([f, String(e && e.message || e).slice(0, 140)]); }
+  }
+  return { ctx, files, errs, owner, src };
+}
+
+// ---------- поиск таблиц ----------
+function isEmpty(v){ if(v == null || v === '') return true; if(Array.isArray(v)) return v.length === 0; if(typeof v === 'object'){ try { return Object.keys(v).length === 0; } catch(e){ return false; } } return false; }
+function sig(v){ try { return JSON.stringify(v, (k, x) => typeof x === 'function' ? 'ƒ' : x); } catch(e){ return String(v); } }
+const SKIP_ROOTS = new Set(['s', 'window', 'globalThis', 'self', 'document', 'localStorage', 'sessionStorage', 'console', 'ctx']);
+function findTables(G){
+  const { ctx, owner } = G;
+  const ev = x => vm.runInContext(x, ctx);
+  const ru = {}; try { const C = ev('countries'); for(const cc of ALL) if(C[cc] && C[cc].name) ru[C[cc].name] = cc; } catch(e){}
+  const tables = [], catalogs = [], seen = new Set();
+  const city = {}; try { const CI = ev('cities'); for(const cc of ALL) for(const c of (CI[cc] || [])) if(!city[c]) city[c] = cc; } catch(e){}
+  const PREFIX = new RegExp('^(' + ALL.join('|') + ')[|:~\\-_.]');
+  function visit(v, p, d, root){
+    if(!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    let keys; try { keys = Object.keys(v); } catch(e){ return; }
+    if(Array.isArray(v)){
+      if(v.length >= 12 && v.length <= 200000){
+        const sample = v.slice(0, 400).filter(x => x && typeof x === 'object' && !Array.isArray(x));
+        for(const fld of ['country', 'cc', 'origin', 'countryCode']){
+          const vals = sample.map(x => { try { return x[fld]; } catch(e){ return undefined; } }).filter(x => typeof x === 'string');
+          const hit = new Set(vals.map(x => ALLSET.has(x) ? x : ru[x]).filter(Boolean));
+          if(hit.size >= 4){
+            const cnt = {}; for(const cc of ALL) cnt[cc] = 0;
+            for(const x of v){ if(!x || typeof x !== 'object') continue; let c; try { c = x[fld]; } catch(e){ continue; } c = ALLSET.has(c) ? c : ru[c]; if(c) cnt[c]++; }
+            catalogs.push({ path: p, root, field: fld, n: v.length, cnt });
+            return;
+          }
+        }
+      }
+      if(d < 3 && v.length <= 60) v.forEach((x, i) => visit(x, p + '[' + i + ']', d + 1, root));
+      return;
+    }
+    const cck = keys.filter(k => ALLSET.has(k));
+    if(cck.length >= 10 || (cck.length >= 4 && cck.length * 2 >= keys.length)){
+      tables.push({ path: p, root, obj: v, kind: 'cc', keys });
+      return;
+    }
+    if(keys.length >= 8){
+      const ck = keys.filter(k => city[k]);
+      if(ck.length >= 8 && ck.length * 2 >= keys.length){
+        const cnt = {}; for(const cc of ALL) cnt[cc] = 0;
+        for(const k of ck) cnt[city[k]]++;
+        if(Object.values(cnt).filter(Boolean).length >= 4){ catalogs.push({ path: p, root, field: 'ключ — город', n: keys.length, cnt }); return; }
+      }
+      const pk = keys.filter(k => PREFIX.test(k));
+      if(pk.length * 2 >= keys.length){
+        const cnt = {}; for(const cc of ALL) cnt[cc] = 0;
+        for(const k of pk) cnt[k.match(PREFIX)[1]]++;
+        if(Object.values(cnt).filter(Boolean).length >= 4){ catalogs.push({ path: p, root, field: 'ключ «cc|…»', n: keys.length, cnt }); return; }
+      }
+    }
+    if(d >= 4 || keys.length > 3000) return;
+    for(const k of keys){
+      let x; try { const desc = Object.getOwnPropertyDescriptor(v, k); if(desc && desc.get) continue; x = v[k]; } catch(e){ continue; }
+      if(x && typeof x === 'object') visit(x, p + (/^[A-Za-z_$][\w$]*$/.test(k) ? '.' + k : '[' + JSON.stringify(k) + ']'), d + 1, root);
+    }
+  }
+  const names = [...owner.keys()].filter(n => !SKIP_ROOTS.has(n));
+  for(const n of names){
+    let v; try { v = ev('typeof ' + n + "!=='undefined'?" + n + ':undefined'); } catch(e){ continue; }
+    if(v && typeof v === 'object') visit(v, n, 0, n);
+  }
+  return { tables, catalogs, ru };
+}
+
+// ---------- запасной вариант в коде ----------
+function codeFallback(G, t){
+  const segs = t.path.split(/\.|\[/).map(x => x.replace(/[\]"]/g, ''));
+  const last = segs[segs.length - 1];
+  if(!/^[A-Za-z_$][\w$]*$/.test(last)) return null;
+  const root = segs[0];
+  const re = new RegExp('\\b' + last.replace(/\$/g, '\\$') + '\\s*(?:\\?\\.)?\\[[^\\]\\n]{1,60}\\](?:\\s*(?:\\?\\.|\\.)\\s*[\\w$]+|\\s*\\?\\.\\[[^\\]\\n]{1,40}\\]|\\s*\\[[^\\]\\n]{1,40}\\])*\\s*(\\|\\||\\?\\?)\\s*([^;,\\n]{0,48})');
+  const re2 = new RegExp('\\b' + last.replace(/\$/g, '\\$') + '\\s*\\?\\.\\[');
+  for(const [f, text] of G.src){
+    if(text.indexOf(last) < 0 || text.indexOf(root) < 0) continue;
+    const m = text.match(re);
+    if(m) return f + ': …' + m[0].slice(0, 90).replace(/\s+/g, ' ');
+    if(re2.test(text)) return f + ': ' + last + '?.[…] (пусто, если страны нет)';
+  }
+  return null;
+}
+
+function classify(G, found){
+  const rows = [];
+  for(const t of found.tables){
+    const st = {}, obj = t.obj;
+    for(const cc of ALL){
+      let has = false, v; try { has = Object.prototype.hasOwnProperty.call(obj, cc); v = has ? obj[cc] : undefined; } catch(e){ has = false; }
+      st[cc] = has ? (isEmpty(v) ? 'пусто' : 'есть') : 'нет';
+    }
+    // шаблон: у поздних одно значение на всех, у первых 14 — разные
+    const lateHave = LATE.filter(cc => st[cc] === 'есть');
+    if(lateHave.length === LATE.length){
+      const ls = new Set(LATE.map(cc => sig(obj[cc])));
+      const fs14 = new Set(FIRST.filter(cc => st[cc] === 'есть').map(cc => sig(obj[cc])));
+      if(ls.size === 1 && fs14.size >= 3 && !fs14.has([...ls][0])) for(const cc of LATE) st[cc] = 'шаблон';
+    }
+    // повтор внутри значения: ['итальянское','итальянское'], когда у первых 14 элементы разные
+    {
+      const dupl = cc => { const v = obj[cc]; return Array.isArray(v) && v.length >= 2 && v.every(x => typeof x === 'string') && new Set(v).size === 1; };
+      const fOk = FIRST.filter(cc => st[cc] === 'есть' && Array.isArray(obj[cc]) && obj[cc].length >= 2 && !dupl(cc)).length;
+      if(fOk >= 10) for(const cc of ALL) if(st[cc] === 'есть' && dupl(cc)) st[cc] = 'шаблон';
+    }
+    if(!ALL.some(cc => st[cc] === 'шаблон')){
+      const lsig = {}; for(const cc of LATE) if(st[cc] === 'есть'){ const k = sig(obj[cc]); (lsig[k] = lsig[k] || []).push(cc); }
+      const fsig = new Set(FIRST.filter(cc => st[cc] === 'есть').map(cc => sig(obj[cc])));
+      if(fsig.size >= 10) for(const k in lsig) if(lsig[k].length >= 4 && !fsig.has(k)) for(const cc of lsig[k]) st[cc] = 'шаблон';
+    }
+    const fbKey = FALLBACK_KEYS.find(k => Object.prototype.hasOwnProperty.call(obj, k));
+    const missing = ALL.filter(cc => st[cc] === 'нет');
+    let fb = null;
+    if(fbKey) fb = 'ключ «' + fbKey + '» в таблице';
+    else if(missing.length) fb = codeFallback(G, t);
+    if(fb) for(const cc of missing) st[cc] = 'запасной';
+    const n = ALL.filter(cc => st[cc] === 'есть').length;
+    // уверенность значения, если таблица её хранит: A/В — высокая, B/С — средняя, C/Н — низкая
+    const conf = {};
+    for(const cc of ALL){ if(st[cc] !== 'есть') continue; const c = confOf(obj[cc]); if(c) conf[cc] = c; }
+    if(Object.keys(conf).length < 10) for(const k in conf) delete conf[k];
+    rows.push({ conf, type: 'таблица', path: t.path, file: G.owner.get(t.root) || '?', st, fb, n, expect: EXPECT[t.root] || EXPECT[t.path] || SUPERSEDED[t.path] || null, sup: !!SUPERSEDED[t.path], sample: shape(obj) });
+  }
+  for(const c of found.catalogs){
+    const st = {}; for(const cc of ALL) st[cc] = c.cnt[cc] > 0 ? 'есть' : 'нет';
+    const n = ALL.filter(cc => st[cc] === 'есть').length;
+    rows.push({ type: 'каталог', path: c.path + ' (' + c.field + ')', file: G.owner.get(c.root) || '?', st, cnt: c.cnt, fb: null, n, expect: EXPECT[c.root] || null, sample: c.n + ' записей' });
+  }
+  // пары «таблица + таблицаNone» (виза выпускника 322, служба 321): вместе покрывают страны
+  for(const r of rows.slice()){
+    const twin = rows.find(x => x !== r && x.path === r.path + 'None');
+    if(!twin) continue;
+    for(const cc of ALL) if(twin.st[cc] === 'есть' && r.st[cc] !== 'есть') r.st[cc] = 'есть';
+    r.path += ' + ' + twin.path; r.n = ALL.filter(cc => r.st[cc] === 'есть').length; r.fb = r.n === 25 ? null : r.fb;
+    rows.splice(rows.indexOf(twin), 1);
+  }
+  // категория: полная (≥ 20 стран), «14 ранних» (все первые 14 есть, у поздних нет), разреженная (по смыслу — список некоторых стран)
+  for(const r of rows){
+    const f14 = FIRST.every(cc => r.st[cc] === 'есть' || r.st[cc] === 'шаблон');
+    r.cat = r.n >= 20 ? 'полная' : (f14 ? '14 ранних' : 'разреженная');
+  }
+  rows.sort((a, b) => a.file.localeCompare(b.file) || a.path.localeCompare(b.path));
+  return rows;
+}
+function confOf(v){
+  const map = { A: 'высокая', 'В': 'высокая', B: 'средняя', 'С': 'средняя', C: 'низкая', 'Н': 'низкая' };
+  let c = null;
+  try {
+    if(Array.isArray(v)){ for(let i = v.length - 1; i >= 0; i--) if(typeof v[i] === 'string' && map[v[i]]){ c = v[i]; break; } }
+    else if(v && typeof v === 'object'){ c = typeof v.c === 'string' ? v.c : typeof v.conf === 'string' ? v.conf : null; }
+  } catch(e){}
+  return c && map[c] || null;
+}
+function shape(obj){
+  const cc = ['nl', 'ru', 'de', 'us'].find(k => obj && Object.prototype.hasOwnProperty.call(obj, k));
+  if(!cc) return '';
+  let v; try { v = obj[cc]; } catch(e){ return ''; }
+  if(Array.isArray(v)) return cc + ': массив [' + v.length + ']';
+  if(v && typeof v === 'object'){ const k = Object.keys(v); return cc + ': {' + k.slice(0, 8).join(', ') + (k.length > 8 ? ', …' : '') + '}'; }
+  return cc + ': ' + String(sig(v)).slice(0, 40);
+}
+
+// ---------- пробы: страновая логика в функциях ----------
+function runProbes(G){
+  const ev = x => vm.runInContext(x, G.ctx), rows = [], text = [];
+  // визы: цель, куда всем 24 паспортам «visa» — хвост функции, а не правило
+  try {
+    const st = {}, desc = [];
+    for(const tg of ALL){
+      const r = {}; for(const p of ALL){ if(p === tg) continue; let v; try { v = ev('visaRule86(' + JSON.stringify(p) + ',' + JSON.stringify(tg) + ",'public',new Date(Date.UTC(2026,5,1)))"); } catch(e){ v = 'ошибка'; } r[v] = (r[v] || 0) + 1; }
+      st[tg] = r.visa === ALL.length - 1 ? 'шаблон' : 'есть';
+      desc.push(tg + ' ' + Object.entries(r).map(([k, n]) => k + ':' + n).join('/'));
+    }
+    rows.push({ type: 'функция', path: 'visaRule86 (въезд в страну)', file: 'visas86.js', st, n: ALL.filter(cc => st[cc] === 'есть').length, cat: 'полная', expect: null, sample: '' });
+    text.push('visaRule86 — цели, куда всем паспортам «visa» (хвост функции): ' + ALL.filter(cc => st[cc] === 'шаблон').join(' ') + '. Вся матрица: ' + desc.join('; ') + '.');
+  } catch(e){ text.push('visaRule86: ' + e.message); }
+  // своё дело: видов из каталога 253 на страну
+  try {
+    const C = ev('countries'), bc = ev('businessCatalog253'), kinds = new Set(bc.map(b => b.type)), per = {};
+    for(const cc of ALL) per[cc] = new Set(bc.filter(b => b.country === C[cc].name || b.country === cc).map(b => b.type)).size;
+    text.push('businessCatalog253 — видов дела из каталога на страну (всего видов ' + kinds.size + ', плюс 3 исходных у всех): ' + ALL.map(cc => cc + ' ' + per[cc]).join(', ') + '.');
+  } catch(e){ text.push('businessCatalog253: ' + e.message); }
+  return { rows, text };
+}
+
+// ---------- код: буквальные таблицы и списки стран ----------
+function scanCode(G){
+  const CCRE = ALL.join('|');
+  const inline = [], lists = [], cmp = {}, perFile = {};
+  const keyRe = new RegExp('(?:^|[{,\\s])[\'"]?(' + CCRE + ')[\'"]?\\s*:', 'g');
+  const listRe = new RegExp('\\[\\s*([\'"](?:' + CCRE + ')[\'"](?:\\s*,\\s*[\'"](?:' + CCRE + ')[\'"]){2,})\\s*\\]', 'g');
+  const splitRe = new RegExp('[\'"]((?:' + CCRE + ')(?:[ ,|](?:' + CCRE + ')){4,})[\'"]', 'g');
+  const altRe = new RegExp('\\((?:\\?:)?((?:' + CCRE + ')(?:\\|(?:' + CCRE + ')){4,})\\)', 'g');
+  const cmpRe = new RegExp('[=!]==?\\s*[\'"](' + CCRE + ')[\'"]|[\'"](' + CCRE + ')[\'"]\\s*[=!]==?|case\\s+[\'"](' + CCRE + ')[\'"]', 'g');
+  for(const [f, text] of G.src){
+    const isData = /-data\.js$|-freq-data\.js$|data189\.js$|catalog\d*\.js$/.test(f);
+    const line = i => text.slice(0, i).split('\n').length;
+    if(!isData){
+      for(const m of text.matchAll(/\{[^{}]{20,6000}\}/g)){
+        const ks = new Set([...m[0].matchAll(keyRe)].map(x => x[1]));
+        if(ks.size >= 5){
+          const pre = text.slice(Math.max(0, m.index - 80), m.index).match(/([A-Za-z_$][\w$]*)\s*(?:=|:|\(|,)\s*(?:Object\.freeze\()?\s*$/);
+          inline.push({ file: f, line: line(m.index), n: ks.size, have: [...ks], miss: ALL.filter(cc => !ks.has(cc)), name: pre ? pre[1] : '', after: text.slice(m.index + m[0].length, m.index + m[0].length + 90), head: m[0].slice(0, 70).replace(/\s+/g, ' ') });
+        }
+      }
+    }
+    const add = (codes, i, how) => { const set = [...new Set(codes)]; lists.push({ file: f, line: line(i), n: set.length, how, data: isData, codes: set }); };
+    for(const m of text.matchAll(listRe)) add(m[1].match(new RegExp(CCRE, 'g')), m.index, 'массив');
+    for(const m of text.matchAll(splitRe)) add(m[1].split(/[ ,|]/), m.index, 'строка');
+    for(const m of text.matchAll(altRe)) add(m[1].split('|'), m.index, 'регулярка');
+    if(!isData) for(const m of text.matchAll(cmpRe)){
+      const cc = m[1] || m[2] || m[3];
+      const around = text.slice(Math.max(0, m.index - 36), m.index + m[0].length + 36);
+      // «no», «in», «id», «it» бывают и не странами (ответ «no», поле id): считаем только рядом со словом про страну
+      if(AMBIG.has(cc) && !/(cc|countr|passport|citizen|nation|origin|home|\.c\b|code|place|dest|target|where)/i.test(around)) continue;
+      cmp[cc] = (cmp[cc] || 0) + 1; perFile[f] = (perFile[f] || 0) + 1;
+    }
+  }
+  return { inline, lists, cmp, perFile };
+}
+
+// ---------- сборщики данных ----------
+const BUILDERS = [
+  ['tools/names271_build.py', 'names271-data.js', ['docs/names271']],
+  ['tools/names271_freq_build.py', 'names271-freq-data.js', ['docs/names271']],
+  ['tools/org271_merge.py → tools/org271_build.py', 'org271-data.js', ['docs/names271/roots285', 'docs/names271/org-roots.json']],
+  ['tools/unis2791_build.py', 'unis2791-data.js', ['(внешний all.json — в репозиторий не кладётся)']],
+  ['tools/meet277_build.py', 'meet277-data.js', ['docs/meet', 'docs/meet/src']],
+  ['tools/concerts292_build.py', 'concerts292-data.js', ['docs/plans/concerts']],
+  ['tools/stories271_build.py', 'stories271-data.js', ['docs/stories271']],
+  ['tools/films_csv.py', 'films269-data.js', ['docs/films.csv']],
+  ['tools/prof290_build.py', 'prof290-data.js', ['docs/prof290', 'docs/plans/prof279/country.md']],
+  ['tools/prof295_build.py', 'prof295-data.js', ['docs/prof295/rules.json']],
+  ['tools/districts288_build.js', 'districts288-data.js', ['docs/plans/districts']],
+  ['tools/fertility335_fit.js', 'fertility335-data.js', ['(подбор по fert335Country)']],
+];
+function srcCoverage(p){
+  const full = path.join(ROOT, p);
+  const out = {}; for(const cc of ALL) out[cc] = 0;
+  if(!fs.existsSync(full)) return null;
+  const files = fs.statSync(full).isDirectory() ? fs.readdirSync(full).filter(x => !/rejected/.test(x)).map(x => path.join(full, x)).filter(x => fs.statSync(x).isFile()) : [full];
+  for(const f of files){
+    const base = path.basename(f).replace(/\..*$/, '');
+    if(ALLSET.has(base)){ out[base] += 1000; continue; }
+    if(!/\.(json|csv|js|txt|md)$/.test(f)) continue;
+    const t = fs.readFileSync(f, 'utf8');
+    for(const cc of ALL){ const m = t.match(new RegExp('["\',\\s|]' + cc + '["\',\\s|:]', 'g')); if(m) out[cc] += m.length; }
+  }
+  return out;
+}
+function builders(rows){
+  return BUILDERS.map(([tool, out, srcs]) => {
+    const tabs = rows.filter(r => r.file === out);
+    const cov = {}; for(const s of srcs){ const c = srcCoverage(s); if(c) for(const cc of ALL) cov[cc] = (cov[cc] || 0) + c[cc]; }
+    const srcMiss = Object.keys(cov).length ? ALL.filter(cc => !cov[cc]) : null;
+    const tabMiss = {}; for(const r of tabs) for(const cc of ALL) if(r.st[cc] === 'нет' || r.st[cc] === 'пусто') (tabMiss[cc] = tabMiss[cc] || []).push(r.path);
+    return { tool, out, srcs, tables: tabs.length, srcMiss, tabMiss };
+  });
+}
+
+// ---------- вывод ----------
+const BAD = x => x === 'нет' || x === 'пусто' || x === 'шаблон';
+function summarize(rows){
+  const holes = []; // {cc, path, file, st, fb}
+  for(const r of rows) for(const cc of ALL) if(BAD(r.st[cc]) || r.st[cc] === 'запасной') holes.push({ cc, path: r.path, file: r.file, st: r.st[cc], fb: r.fb, full: r.n >= 20, cat: r.cat, expect: r.expect, type: r.type });
+  return holes;
+}
+function main(){
+  const t0 = Date.now();
+  const G = loadGame();
+  const found = findTables(G);
+  const rows = classify(G, found);
+  const code = scanCode(G);
+  const B = builders(rows);
+  const holes = summarize(rows);
+  const probes = runProbes(G);
+  for(const pr of probes.rows){ rows.push(pr); for(const cc of ALL) if(BAD(pr.st[cc])) holes.push({ cc, path: pr.path, file: pr.file, st: pr.st[cc], fb: null, full: true, cat: pr.cat, expect: null, type: pr.type }); }
+  const tabs = rows.filter(r => r.type === 'таблица'), cats = rows.filter(r => r.type === 'каталог');
+  // буквальная таблица в коде, которую потом дописали до 25 (expansion95, fixes257 и т. п.)
+  for(const x of code.inline){
+    const r = x.name && rows.find(r => r.path === x.name || r.path.endsWith('.' + x.name));
+    x.later = r ? r.n : null;
+    // буквальная таблица внутри функции (ставка кредита, координаты): своей строкой паспорта
+    if(x.later == null && x.n >= 10){
+      const st = {}; for(const cc of ALL) st[cc] = x.have.includes(cc) ? 'есть' : 'нет';
+      const fbm = x.after.match(/^\s*\)?\s*\[[^\]\n]{1,40}\]\s*(\|\||\?\?)\s*([^;,)\n]{0,30})/);
+      const fb = fbm ? x.file + ': {…}[…] ' + fbm[1] + ' ' + fbm[2] : null;
+      if(fb) for(const cc of ALL) if(st[cc] === 'нет') st[cc] = 'запасной';
+      const n = x.have.length, f14 = FIRST.every(cc => st[cc] === 'есть');
+      const sup = SUPERSEDED[x.file + ' ' + x.name] || null;
+      const row = { type: 'в коде', path: x.file + ':' + x.line + (x.name ? ' ' + x.name : ''), file: x.file, st, fb, n, expect: sup, sup: !!sup, sample: x.head, cat: n >= 20 ? 'полная' : f14 ? '14 ранних' : 'разреженная' };
+      rows.push(row);
+      for(const cc of ALL) if(BAD(st[cc]) || st[cc] === 'запасной') holes.push({ cc, path: row.path, file: row.file, st: st[cc], fb, full: n >= 20, cat: row.cat, expect: sup, type: row.type });
+    }
+  }
+  const main = h => h.cat !== 'разреженная' && !h.expect;
+  const lateHard = holes.filter(h => LATE.includes(h.cc) && BAD(h.st) && main(h));
+  const lateSoft = holes.filter(h => LATE.includes(h.cc) && h.st === 'запасной' && main(h));
+  const firstHard = holes.filter(h => FIRST.includes(h.cc) && BAD(h.st) && main(h));
+  const listsCode = code.lists.filter(l => !l.data);
+  const R = { nfiles: G.files.length, probes: probes.text, loadErrors: G.errs, tables: tabs.length, catalogs: cats.length, rows, holes, code, builders: B, lateHard, lateSoft, firstHard, ms: Date.now() - t0 };
+  if(JSONOUT){ console.log(JSON.stringify(R, (k, v) => k === 'obj' ? undefined : v, 1)); return; }
+  if(ONE) return passport(R, ONE, G);
+  if(CHECK){
+    // --check: дыра без запасного в полной таблице или «14 ранних» (каталоги — содержание, не считаются);
+    // --check --strict: ещё шаблоны и запасной вариант в коде у таблиц «14 ранних» (для новой страны)
+    const STRICT = ARGS.includes('--strict');
+    const bad = holes.filter(h => h.type !== 'каталог' && h.cat !== 'разреженная' && !h.expect && (h.st === 'нет' || h.st === 'пусто' || (STRICT && (h.st === 'шаблон' || (h.st === 'запасной' && h.cat === '14 ранних')))));
+    for(const h of bad) console.log('ДЫРА', h.cc, h.path, '(' + h.file + ')', h.st);
+    console.log(bad.length ? 'Паспорт: ' + bad.length + ' дыр без запасного варианта в полных таблицах.' : 'Паспорт: дыр без запасного в полных таблицах нет.');
+    process.exit(bad.length ? 1 : 0);
+  }
+  return MD ? report(R, true) : report(R, false);
+}
+
+function pct(n, d){ return d ? Math.round(n / d * 100) + '%' : '—'; }
+function report(R, md){
+  let prevTable = false;
+  const P = (...a) => { const line = a.join(' '); const tab = md && line.startsWith('|'); if(tab && !prevTable) console.log(''); if(md && !tab && prevTable) console.log(''); prevTable = tab; console.log(line); };
+  const h = (lvl, t) => { if(md){ console.log(''); prevTable = false; } P(md ? '#'.repeat(lvl) + ' ' + t + '\n' : '\n== ' + t + ' =='); };
+  h(1, 'Паспорт стран — сводка');
+  P((md ? '' : '') + 'Файлов игры загружено: ' + R.nfiles + ', ошибок загрузки: ' + R.loadErrors.length + (R.loadErrors.length ? ' (' + R.loadErrors.slice(0, 5).map(x => x.join(': ')).join('; ') + ')' : '') + '.');
+  P('Страновых таблиц (ключ — код страны): ' + R.tables + '; каталогов с полем страны: ' + R.catalogs + '.');
+  const full = R.rows.filter(r => r.n === 25).length;
+  P('Заполнены у всех 25: ' + full + ' из ' + R.rows.length + '.');
+  P('Дыры у 11 поздних стран: ' + R.lateHard.length + ' «нет / пусто / шаблон» и ещё ' + R.lateSoft.length + ' — тихо уходят в запасной вариант.');
+  P('Для сравнения у первых 14: ' + R.firstHard.length + ' «нет / пусто / шаблон».');
+  P('Категории: полных (≥ 20 стран) ' + R.rows.filter(r => r.cat === 'полная').length + ', «только 14 ранних» ' + R.rows.filter(r => r.cat === '14 ранних').length + ', разреженных (по смыслу — список некоторых стран) ' + R.rows.filter(r => r.cat === 'разреженная').length + '. Дыры считаются по первым двум.');
+  h(2, 'Дыры по поздним странам (полные таблицы и «14 ранних»)');
+  const byCc = {};
+  for(const x of R.lateHard.concat(R.lateSoft)) (byCc[x.cc] = byCc[x.cc] || []).push(x);
+  if(md) P('| Страна | нет / пусто | шаблон | запасной | Таблицы (нет / пусто; * — шаблон) |\n|---|---|---|---|---|');
+  for(const cc of LATE){
+    const L = byCc[cc] || [];
+    const a = L.filter(x => x.st === 'нет' || x.st === 'пусто'), b = L.filter(x => x.st === 'шаблон'), c = L.filter(x => x.st === 'запасной');
+    const names = a.concat(b).map(x => '`' + x.path.replace(/ \(.*\)$/, '') + (x.st === 'шаблон' ? '*' : '') + '`').join(', ');
+    if(md) P('| ' + cc + ' | ' + a.length + ' | ' + b.length + ' | ' + c.length + ' | ' + (names || '—') + ' |');
+    else P(cc.padEnd(3), 'нет/пусто ' + String(a.length).padStart(3), 'шаблон ' + String(b.length).padStart(2), 'запасной ' + String(c.length).padStart(3), '|', names.replace(/`/g, ''));
+  }
+  const tableLine = (r) => {
+    const miss = ALL.filter(cc => r.st[cc] === 'нет' || r.st[cc] === 'пусто');
+    const tpl = ALL.filter(cc => r.st[cc] === 'шаблон');
+    const fb = ALL.filter(cc => r.st[cc] === 'запасной');
+    const fbs = fb.length ? (fb.length === 25 - r.n - tpl.length ? 'все недостающие' : fb.join(' ')) + (r.fb ? ' — ' + r.fb.slice(0, 90) : '') : '';
+    if(md) return '| `' + r.path + '` | ' + r.file + ' | ' + r.n + ' | ' + (miss.join(' ') || '—') + ' | ' + (tpl.length ? 'у поздних' : '') + ' | ' + (fbs.replace(/\|/g, '\\|') || '—') + ' |';
+    return r.path.padEnd(48) + ' ' + r.file.padEnd(26) + ' ' + String(r.n).padStart(2) + ' нет: ' + (miss.join(' ') || '—') + (tpl.length ? ' [шаблон у поздних]' : '') + (fbs ? ' [запасной: ' + fbs + ']' : '');
+  };
+  for(const cat of ['полная', '14 ранних', 'разреженная']){
+    const inc = R.rows.filter(r => r.n < 25 && !r.expect && r.cat === cat || (cat === 'полная' && r.cat === 'полная' && ALL.some(cc => r.st[cc] === 'шаблон')));
+    const uniq = [...new Set(inc)];
+    h(2, (cat === 'полная' ? 'Почти полные таблицы (20–24 страны) и шаблоны' : cat === '14 ранних' ? 'Таблицы «только 14 ранних»' : 'Разреженные таблицы (по смыслу — не все страны; читатель берёт запасной)') + ': ' + uniq.length);
+    if(md) P('| Таблица | Файл | Стран | Нет | Шаблон | Запасной |\n|---|---|---|---|---|---|');
+    for(const r of uniq) P(tableLine(r));
+  }
+  h(2, 'Сознательные пропуски и заменённые таблицы (EXPECT, SUPERSEDED)');
+  for(const r of R.rows.filter(r => r.expect && r.n < 25)) P((md ? '- `' : '') + r.path + (md ? '`' : '') + ' — ' + r.n + ' стран: ' + (r.sup ? 'заменена — ' : '') + r.expect);
+  h(2, 'Каталоги: записей на страну (поздние; мин. у первых 14)');
+  if(md) P('| Каталог | Файл | ' + LATE.join(' | ') + ' | мин. у первых 14 |\n|---|---|' + LATE.map(() => '---').join('|') + '|---|');
+  for(const r of R.rows.filter(r => r.type === 'каталог')){
+    const mf = Math.min(...FIRST.map(cc => r.cnt[cc]));
+    if(md) P('| `' + r.path + '` | ' + r.file + ' | ' + LATE.map(cc => r.cnt[cc] ? r.cnt[cc] : '**0**').join(' | ') + ' | ' + mf + ' |');
+    else P(r.path.padEnd(44), LATE.map(cc => cc + ' ' + r.cnt[cc]).join(', '), '| мин. первых 14:', mf);
+  }
+  h(2, 'Уверенность данных (таблицы, которые её хранят)');
+  const confRows = R.rows.filter(r => r.conf && Object.keys(r.conf).length);
+  P('Таблиц с полем уверенности: ' + confRows.length + '. Сколько значений у страны высокой / средней / низкой уверенности:');
+  if(md) P('| Страна | высокая | средняя | низкая | доля низкой |\n|---|---|---|---|---|');
+  for(const cc of ALL){
+    const k = { 'высокая': 0, 'средняя': 0, 'низкая': 0 };
+    for(const r of confRows) if(r.conf[cc]) k[r.conf[cc]]++;
+    const sum = k['высокая'] + k['средняя'] + k['низкая'];
+    if(md) P('| ' + cc + ' | ' + k['высокая'] + ' | ' + k['средняя'] + ' | ' + k['низкая'] + ' | ' + pct(k['низкая'], sum) + ' |');
+    else P(cc.padEnd(3), 'высокая ' + k['высокая'], 'средняя ' + k['средняя'], 'низкая ' + k['низкая'], '(' + pct(k['низкая'], sum) + ')');
+  }
+  h(2, 'Пробы функций');
+  for(const pr of R.probes) P((md ? '- ' : '') + pr);
+  h(2, 'Буквальные таблицы в коде (не data-файлы), где не все 25');
+  const inl = R.code.inline.filter(x => x.n < 25);
+  P('Всего буквальных таблиц по странам в коде: ' + R.code.inline.length + ', из них неполных: ' + inl.length + ' (дописаны позже до 25: ' + inl.filter(x => x.later === 25).length + ').');
+  for(const x of inl.slice(0, 80)) P((md ? '- ' : '') + x.file + ':' + x.line + (x.name ? ' `' + x.name + '`' : '') + ' — ' + x.n + ' стран, нет: ' + (x.miss.length > 12 ? x.miss.length + ' (' + x.miss.slice(0, 11).join(' ') + ' …)' : x.miss.join(' ')) + (x.later === 25 ? ' — дописана позже до 25' : x.later ? ' — в игре ' + x.later : ''));
+  h(2, 'Списки кодов стран и сравнения с кодом в коде');
+  const lc = R.code.lists.filter(l => !l.data);
+  const byN = {}; for(const l of lc) byN[l.n] = (byN[l.n] || 0) + 1;
+  const groups = {}; for(const l of lc){ const k = [...l.codes].sort().join(' '); (groups[k] = groups[k] || []).push(l.file + ':' + l.line); }
+  const rep = Object.entries(groups).filter(([, L]) => L.length >= 2).sort((a, b) => b[1].length - a[1].length);
+  P('Списков кодов (массив, строка, регулярка) в коде: ' + lc.length + ' в ' + new Set(lc.map(l => l.file)).size + ' файлах; по длине: ' + Object.entries(byN).sort((a, b) => b[0] - a[0]).map(([n, k]) => n + '×' + k).join(', ') + '. В data-файлах: ' + R.code.lists.filter(l => l.data).length + '.');
+  P('Одни и те же группы стран, записанные в коде несколько раз: ' + rep.length + (rep.length ? '' : '.'));
+  for(const [k, L] of rep) P((md ? '- ' : '  ') + '[' + k + '] × ' + L.length + ': ' + L.join(', '));
+  const totalCmp = Object.values(R.code.cmp).reduce((a, b) => a + b, 0);
+  P('Сравнений вида cc===\'xx\' / case \'xx\': ' + totalCmp + ' в ' + Object.keys(R.code.perFile).length + ' файлах; по странам: ' + ALL.map(cc => cc + ' ' + (R.code.cmp[cc] || 0)).join(', ') + '.');
+  P('Больше всего сравнений: ' + Object.entries(R.code.perFile).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([f, n]) => f + ' ' + n).join(', ') + '.');
+  h(2, 'Сборщики данных');
+  for(const b of R.builders){
+    const tm = Object.entries(b.tabMiss).filter(([cc]) => ALLSET.has(cc));
+    P((md ? '- ' : '') + b.tool + ' → ' + b.out + ' (источник: ' + b.srcs.join(', ') + '; таблиц в выходе: ' + b.tables + ')' +
+      (b.srcMiss && b.srcMiss.length ? '; в источнике не упомянуты: ' + b.srcMiss.join(' ') : '') + (tm.length ? '; в выходе дыры: ' + tm.map(([cc, L]) => cc + '(' + L.length + ')').join(' ') : ''));
+  }
+  P('\n(' + R.ms + ' мс)');
+}
+
+function passport(R, cc, G){
+  const known = ALLSET.has(cc);
+  const P = (...a) => console.log(...a);
+  let name = cc; try { const C = vm.runInContext('countries', G.ctx); if(C[cc]) name = C[cc].name + ' (' + cc + ')'; } catch(e){}
+  P('Паспорт страны: ' + name + (known ? '' : ' — кода нет в игре: всё ниже нужно завести'));
+  const groups = { 'есть': [], 'шаблон': [], 'запасной': [], 'пусто': [], 'нет': [] };
+  for(const r of R.rows){
+    const st = known ? r.st[cc] : (r.fb || FALLBACK_KEYS.some(k => r.obj && Object.prototype.hasOwnProperty.call(r.obj, k)) ? 'запасной' : 'нет');
+    groups[st].push(r);
+  }
+  const total = R.rows.length;
+  P('Таблиц и каталогов: ' + total + ' · есть ' + groups['есть'].length + ' · шаблон ' + groups['шаблон'].length + ' · запасной ' + groups['запасной'].length + ' · пусто ' + groups['пусто'].length + ' · нет ' + groups['нет'].length);
+  for(const st of ['нет', 'пусто', 'шаблон', 'запасной']){
+    if(!groups[st].length) continue;
+    P('\n— ' + st + ' (' + groups[st].length + '):');
+    for(const r of groups[st]) P('  ' + r.path.padEnd(50) + ' ' + r.file.padEnd(28) + ' ' + (r.expect ? '[сознательно: ' + r.expect + '] ' : '') + (r.fb && st === 'запасной' ? '[' + r.fb.slice(0, 90) + '] ' : '') + (r.sample ? 'образец ' + r.sample : ''));
+  }
+  const inl = R.code.inline.filter(x => !known || x.miss.includes(cc));
+  P('\nБуквальные таблицы в коде без страны: ' + inl.length);
+  for(const x of inl.slice(0, 60)) P('  ' + x.file + ':' + x.line + ' (' + x.n + ' стран)');
+  const lists = R.code.lists.filter(l => !l.data && (!known || !l.codes.includes(cc)) && l.n >= 10);
+  P('\nСписки кодов в коде (≥10 стран), где страны нет: ' + lists.length);
+  for(const l of lists.slice(0, 60)) P('  ' + l.file + ':' + l.line + ' (' + l.how + ', ' + l.n + ')');
+  P('\nСборщики данных (что пересобрать):');
+  for(const b of R.builders){
+    const miss = b.srcMiss && (known ? b.srcMiss.includes(cc) : true);
+    P('  ' + b.tool + ' → ' + b.out + ' · источник ' + b.srcs.join(', ') + (miss ? ' · СТРАНЫ В ИСТОЧНИКЕ НЕТ' : '') + (known && b.tabMiss[cc] ? ' · в выходе дыры: ' + b.tabMiss[cc].join(', ') : ''));
+  }
+  if(known) P('\nСравнений с кодом «' + cc + '» в коде: ' + (R.code.cmp[cc] || 0));
+}
+
+if(require.main === module) main();
+module.exports = { loadGame, findTables, classify, scanCode, ALL, FIRST, LATE };
