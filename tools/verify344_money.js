@@ -105,7 +105,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       const cache = +((D('offline-worker.js').match(/life-offline-317\.(\d+)/) || [])[1] || 0), dv = +((INDEX0.match(/director277-data\.js\?v=317\.(\d+)/) || [])[1] || 0);
       check(!BASE && cache >= 103 && dv >= 103, '0. кэш и director277-data.js ?v — 317.103 или новее', [cache, dv]);
       const dd = D('director277-data.js');
-      check(!BASE && /noticeClass277\.loan344='ordinary'/.test(dd) && /freqTable277\.money344=\{tempo:true,quiet:true\}/.test(dd) && /\['answer',\{re:\/\^\(Заём\|Не одолжит/.test(dd) && /Кредитная история \(испорчена\|выправилась\)/.test(dd), '0. director277-data.js: пункт, частота, записи');
+      check(!BASE && /noticeClass277\.loan344='ordinary'/.test(dd) && /freqTable277\.money344=\{tempo:true,quiet:true\}/.test(dd) && /\['answer',\{re:\/\^\(Заём\|Не одолжит/.test(dd) && /Кредитная история \(испорчена\|выправилась\|выправляется\)/.test(dd) && /Долг списан/.test(dd), '0. director277-data.js: пункт, частота, записи');
       check(!BASE && /money344: 344/.test(D('tools/order_check.js')), '0. order_check.js: LATE.money344');
       const ta = D('tools/text_audit.py');
       check(!BASE && ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'money344-data\\.js'").test(ta)), '0. money344-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
@@ -142,7 +142,7 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         // затухание: через 4 года
         s.clock.ticks = T + 48; out.l4 = credit344('de').level; s.clock.ticks = T;
         // счета: неоплаченный бытовой счёт — событие с датой
-        s.debts.push({ id: 'bill-x', type: 'bill32', billKind32: 'utilities', creditor32: 'Бытовые счета · de', country: 'de', balance: 0, principal: 50, paid: 50, rate: 0, payment: 0, missed: 1, started: T - 2, due: T - 2, history32: [{ tick: T - 2, due: 100, paid: 50, added: 50 }] });
+        s.debts.push({ id: 'bill-x', type: 'bill32', billKind32: 'basics', creditor32: 'Бытовые счета · de', country: 'de', balance: 0, principal: 50, paid: 50, rate: 0, payment: 0, missed: 1, started: T - 2, due: T - 2, history32: [{ tick: T - 2, due: 100, paid: 50, added: 50 }] });
         out.billEv = events344('de').filter(e => e.k === 'bill').length;
         // 1б. старое сохранение: пропуски по кредиту в d.missed — до снимка считаются датой за год, снимок пишет их в журнал
         st.late = []; s.debts = s.debts.filter(d => d.id !== 'bill-x');
@@ -262,20 +262,21 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         const m = __cap(() => lendMenu344('req344-test'));
         lendMenu344('req344-test'); out.dump = document.querySelector('#modal')?.innerText || ''; __close();
         out.opts = m && m.o.map(o => ({ label: o.label, hint: o.hint, disabled: o.disabled }));
-        const R = repay344(P, amt, 6);
-        out.R = R;
+        const PF = planFor344(P, 'req344-test', amt, 6);
+        out.R = PF.show; out.pf = PF;
         lend344('req344-test', 'full');
         const l = st.lent.find(l => l.pid === P.id);
-        out.plan = l && l.plan; out.allOnes = l && /^1+$/.test(l.plan) && l.plan.length === 6; out.pred = h344('rp|' + (l && l.id)) < R;
+        out.plan = l && l.plan; out.allOnes = l && l.plan.slice(0, 6) === '111111'; out.pred = PF.show > 0 && h344('rp|req344-test') < PF.R; out.same = l && l.plan === PF.plan && l.R === PF.show;
         // строка «Возвращает долг» на месяц вперёд и monthlyBudget = то, что придёт
-        const line = at27514(1, () => (lines27514().inc || []).find(x => x.id === 'lent344:' + l.id));
+        const line = at27514(1, () => (lines27514().inc || []).find(x => x.id === 'lent344' && x.lid === l.id));
         out.line = line && line.v; out.mb = monthlyBudget().lent344;
-        out.exp = l.plan[0] === '1' ? l.pay : 0;
+        out.exp = l.hold; out.hold = l.hold; out.want = l.want;
         const cash0 = s.cash; const got0 = l.got;
         s.debts = s.debts.filter(d => !d.sched344);
         // лишнее в месяце убираем: проверяем только приход по плану
         lentMonth344.call(null); // тот же тик — ничего
         s.clock.ticks = T + 1; st.lm = -1; lentMonth344(); out.got = l.got - got0; out.dc = s.cash - cash0; s.clock.ticks = T;
+        out.offset = !(lifestyleBase282.lines27514().inc || []).some(x => x.id === 'lent344');
         out.item2 = decisionItems24().some(i => i.ref?.kind === 'loan344');
         return out;
       });
@@ -284,8 +285,9 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
       else {
         check(r4.w1 === r4.w2 && /доверия/.test(r4.w1) && /нет такой суммы/.test(r4.w3) && r4.w4 === '', '4. одна проверка: доверие одинаково держит обе стороны, деньги — у того, кто даёт', [r4.w1, r4.w2, r4.w3, r4.w4]);
         check(r4.cand === true && r4.item === true && !r4.item2, '4. просит тот, кому не хватает, — пункт «Ожидают ответа», после ответа уходит', [r4.cand, r4.item, r4.item2]);
-        check(r4.opts && r4.opts.length >= 4 && new RegExp('вернёт в срок около ' + Math.round(r4.R * 100) + '%').test(r4.opts[0].hint), '4. окно: одолжить, половину, подарить, отказать; «вернёт в срок около N%»', r4.opts);
-        check(r4.allOnes === r4.pred, '4. план возврата = «вернёт в срок» (h2752 против числа)', [r4.plan, r4.R, r4.pred]);
+        check(r4.opts && r4.opts.length >= 4 && (r4.R > 0 ? new RegExp('вернёт в срок около ' + Math.round(r4.R * 100) + '%').test(r4.opts[0].hint) : /вряд ли/.test(r4.opts[0].hint)), '4. окно: одолжить, половину, подарить, отказать; «вернёт в срок около N%»', r4.opts);
+        check(r4.allOnes === r4.pred && r4.same, '4. план возврата (готовность h2752 и модель кошелька) = «вернёт в срок» на кнопке', [r4.plan, r4.R, r4.pred, r4.same]);
+        check(r4.offset && r4.hold > 0 && r4.hold <= r4.want + 1e-9, '4. платёж ближайшего месяца отложен из кошелька (min(план, кошелёк)); образ жизни 282 возврат не тратит', [r4.offset, r4.hold, r4.want]);
         check(Math.abs((r4.line || 0) - r4.exp) < 1e-6 && Math.abs((r4.mb || 0) - r4.exp) < 1e-6 && Math.abs(r4.dc - r4.exp) < 1e-6, '4. строка «Возвращает долг» = monthlyBudget = приход месяца', [r4.line, r4.mb, r4.dc, r4.exp]);
       }
       // 5. Настроение и налог
@@ -329,17 +331,50 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         check(r6.same, '6. отрисовка и окно не пишут', [r6.diff, r6.l]);
         check(r6.off.lv === 'none' && !r6.off.item, '6. под webdriver без флага — ничего', r6.off);
       }
+      // 9. Прогноз = факт: возврат долга вам при пределе образа жизни 282 (проба 5 проверки).
+      const r9 = await ev(pg, async () => {
+        try { thought277.auto.base = 0; } catch (e) {}
+        const out = {}, T = s.clock.ticks, st = st344();
+        st.lent = []; st.req = null; st.lm = -1;
+        const P = __person('Друг', 70, 33, 'm'); P.inner.trust = 70; P.privateCash = c().cost * 5;
+        const amt = nice344(c().cost / 12 * 3);
+        const l = { id: 'L9', pid: P.id, cc: s.country, amt, n: 3, pay: amt / 3, t0: T - 1, plan: '111', R: .9, st: 'open', late: 0, got: 0, hold: 0, holdT: -1 };
+        st.lent.push(l); hold344(l, T + 1);
+        const tryCash = x => { s.cash = x; const f = forecast27514(1)[0]; return { shift: f.shift282 || 0, A: f.lifestyle282 || 0 }; };
+        let pick = null;
+        for (let k = 0; k <= 40; k++) { const x = c().cost / 12 * k * .25; const f = tryCash(x); if (f.A > 0 && f.shift > 0 && f.shift < f.A) { pick = x; break; } }
+        if (pick == null) pick = 0;
+        s.cash = pick; out.pick = pick;
+        const snap = JSON.stringify(s);
+        const runOne = withLoan => {
+          s = JSON.parse(snap); if (!withLoan) s.money344.lent = [];
+          moodMemo344 = null; taxMemo344 = null;
+          const f = forecast27514(1)[0], mb = monthlyBudget();
+          Math.random = seeded269(777);
+          if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false;
+          advanceMonth();
+          const L = s.money344.lent[0];
+          return { fc: Math.round(f.cash), fact: Math.round(s.cash), lent: Math.round(mb.lent344 || 0), dbg: L && [L.got, L.holdT, L.hold, s.clock.ticks, s.money344.lm, L.st], ls: [s.lifestyle282?.paid, s.lifestyle282?.amt], A: f.lifestyle282, sh: f.shift282 };
+        };
+        out.withLoan = runOne(true); out.noLoan = runOne(false);
+        return out;
+      });
+      if (process.env.DUMP) console.log(JSON.stringify(r9));
+      if (r9.error) check(false, '9. сценарий', r9);
+      else check(Math.abs(r9.withLoan.fc - r9.withLoan.fact) <= 1 && r9.withLoan.lent > 0 && Math.abs(r9.noLoan.fc - r9.noLoan.fact) <= 1, '9. прогноз = факт и с возвратом долга при пределе образа жизни 282', r9);
       check(!errors.length, '1–6. ошибок страницы нет', errors.slice(0, 3));
-      // 7. Три года: просьбы приходят, займы идут по плану, ошибок и NaN нет.
+      // 7. Три года займов: просьбы приходят, платежи — только из кошельков (денег из ниоткуда нет), ошибок и NaN нет.
       const r7 = await ev(pg, async () => {
         money344Cfg.loan.ask.month = .5; money344Cfg.loan.ask.gap = 6; money344Cfg.loan.ask.again = 12;
-        const F3 = []; for (let i = 0; i < 3; i++) { const p = __person('Друг', 70, 30 + i, i % 2 ? 'm' : 'f'); p.inner.trust = 70; p.privateCash = 0; F3.push(p); }
+        const F3 = []; for (let i = 0; i < 3; i++) { const p = __person('Друг', 70, 30 + i, i % 2 ? 'm' : 'f'); p.inner.trust = 75; p.privateCash = 0; if (i === 0 && p.agency55) p.agency55.job = null; F3.push(p); }
         s.cash = c().cost * 4;
+        let tally = 0; const H = hold344; const L0 = st344().lent.map(l => [l, l.got, l.hold || 0]);
+        hold344 = function (l, tick) { const p = person344(l.pid), w0 = p ? p.privateCash : 0; const out = H(l, tick); if (p) tally += (w0 - p.privateCash) * fx344(p.country, l.cc); return out; };
         const seen = { req: 0, lend: 0 }, errs = [];
         for (let i = 0; i < 36 && !s.dead; i++) {
           try {
+            for (const p of F3) { p.inner.trust = Math.max(p.inner.trust, 60); if (!st344().lent.some(l => l.pid === p.id && l.st === 'open')) p.privateCash = Math.min(p.privateCash, needOf344(p) * .5 / fx344(p.country)); } s.cash = Math.max(s.cash, c().cost * 2);
             if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; s.illness = null;
-            for (const p of F3) { p.privateCash = Math.min(p.privateCash, 1); p.inner.trust = Math.max(p.inner.trust, 60); } s.cash = Math.max(s.cash, c().cost * 2);
             advanceMonth();
             const q = reqOpen344();
             if (q) { seen.req++; if (lend344(q.id, i % 2 ? 'full' : 'half')) seen.lend++; }
@@ -347,14 +382,73 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
             s.pending = []; if ($('#modal').open) closeModal();
           } catch (e) { errs.push(String(e && e.message || e)); }
         }
-        const lent = st344().lent.map(l => ({ st: l.st, plan: l.plan, got: Math.round(l.got), amt: Math.round(l.amt) }));
-        return { seen, errs: errs.slice(0, 3), bad: __bad(), lent, recs: s.log.filter(e => /^(Дали в долг|Задерживает возврат|Долг вернули|Долг не вернули) · /.test(e.title)).length };
+        hold344 = H;
+        const L = st344().lent, base = new Map(L0.map(([l, g, h]) => [l, g + h])), got = L.reduce((n, l) => n + l.got, 0), hold = L.reduce((n, l) => n + (l.hold || 0), 0) - L.reduce((n, l) => n + (base.get(l) || 0), 0);
+        const lent = L.map(l => ({ st: l.st, plan: l.plan, got: Math.round(l.got), amt: Math.round(l.amt) }));
+        return { seen, errs: errs.slice(0, 3), bad: __bad(), lent, tally, got, hold, recs: s.log.filter(e => /^(Дали в долг|Задерживает возврат|Долг вернули|Долг не вернули) · /.test(e.title)).length };
       });
       if (r7.error) check(false, '7. сценарий', r7);
       else {
         check(r7.seen.req >= 2 && r7.seen.lend >= 1 && r7.recs >= 2, '7. за три года просьбы приходят, записи пишутся', [r7.seen, r7.recs]);
-        check(r7.lent.every(l => l.st !== 'done' || Math.abs(l.got - l.amt) <= 1), '7. вернувшие — вернули всю сумму', r7.lent);
+        check(Math.abs(r7.tally - r7.got - r7.hold) < 1 && r7.lent.every(l => l.got <= l.amt + 1) && r7.lent.every(l => l.st !== 'done' || Math.abs(l.got - l.amt) <= 1), '7. всё, что пришло, взято из кошельков (отложено = получено + ждёт), денег из ниоткуда нет', [r7.tally, r7.got, r7.hold, r7.lent]);
         check(!r7.errs.length && !r7.bad.length, '7. ошибок и NaN нет', [r7.errs, r7.bad]);
+      }
+      // 8. Находки проверки 344: каждое — с флагом.
+      const r8 = await ev(pg, async () => {
+        const out = {}, T = s.clock.ticks, st = st344();
+        st.late = []; s.debts = s.debts.filter(d => d.type !== 'bank' && !d.sched344);
+        // а) налог года и возвраты — не для банка (quiet282)
+        const m0 = s.clock.month; s.clock.month = (s.birthMonth + 11) % 12;
+        const tx = tax266(), bz = tx.business; tx.business += c().wage * 2; taxMemo344 = null;
+        out.taxOn = monthlyBudget().tax344 || 0;
+        quiet282++; try { const b = monthlyBudget(); out.taxQuiet = b.tax344 || 0; out.lentQuiet = b.lent344 || 0; } finally { quiet282--; }
+        tx.business = bz; s.clock.month = m0; taxMemo344 = null;
+        // б) ипотека: надбавка один раз — карточка = оформление
+        st.late.push({ t: T, k: 'bank', cc: 'de' });
+        const q = { id: 'L8', kind: 'flat', country: 'de', city: residenceCity(), area: s.housing.area, purchase: c().cost * 1.2, rent: c().cost / 40, status: 'available', expires: T + 5 };
+        s.job.salary = Math.round(c().wage * 6); s.cash = c().cost * 3;
+        const one = mortgageQuote43(q), best = mortgageBest2759(q), two = mortgageQuote43(q, best ? best.down : .2, best ? best.years : 20, best ? best.live : true);
+        out.mort = [one && one.rate, best ? best.x.rate : two && two.rate, two && two.rate, mortgageRates43.de];
+        st.late = [];
+        // в) родители: живёт отдельно — можно; живёте у неё — «деньги общие»
+        const M = __person('Мать', 80, 62, 'f'); M.inner.trust = 85; M.privateCash = c().cost * 3;
+        out.momApart = loanWhy344(M, 'player', 100);
+        const h0 = { ...s.housing }; Object.assign(s.housing, { mode: 'parents', occupant: M.id, active: true });
+        out.momHome = loanWhy344(M, 'player', 100); Object.assign(s.housing, h0); for (const k of Object.keys(s.housing)) if (!(k in h0)) delete s.housing[k];
+        // г) рассрочка по решению — не просрочка
+        const lv0 = credit344('de').level;
+        s.debts.push({ id: 'b331', type: 'bill32', billKind32: 'disaster331', creditor32: 'Ремонт', country: 'de', balance: 500, principal: 500, paid: 0, rate: 0, payment: 0, missed: 0, started: T, due: T, history32: [{ tick: T, due: 500, paid: 0, added: 500 }], repayment35: { status: 'active', monthly: 50, remaining: 500, next: T + 1, history: [], missed: 0 } });
+        out.r331 = [lv0, credit344('de').level, events344('de').length];
+        s.debts = s.debts.filter(d => d.id !== 'b331');
+        // д) старое сохранение: давно закрытый кредит — пропуски в его сроке
+        const keep = s.money344; delete s.money344;
+        s.debts.push({ id: 'b-ancient', type: 'bank', country: 'de', balance: 0, principal: 1000, paid: 1000, rate: .07, payment: 45, term: 24, missed: 4, started: T - 120 });
+        out.ancient = credit344('de').level;
+        s.debts = s.debts.filter(d => d.id !== 'b-ancient'); s.money344 = keep;
+        // е) прежнее окно аренды (moveQuote40) — та же надбавка к залогу
+        st.late = [{ t: T, k: 'bank', cc: 'de' }, { t: T, k: 'bank', cc: 'de' }, { t: T, k: 'bank', cc: 'de' }];
+        const mq = moveQuote40('rent', s.housing.area || 'center'); out.mq = mq.credit344 || 0;
+        // ж) запись «выправляется» при выходе из плохой
+        st.lv = 'bad'; st.cc = s.country; st.mt = -1; st.rt = {}; st.late = [{ t: T, k: 'bank', cc: 'de' }];
+        month344(); out.better = s.log.slice(0, 4).some(e => e.title === 'Кредитная история выправляется');
+        st.late = [];
+        // з) подсказка долга по графику
+        const F = __person('Друг', 70, 40, 'm'); F.inner.trust = 90; F.privateCash = c().cost * 5;
+        s.debts.push({ id: 'd-s', type: 'friend', personId: F.id, country: s.country, balance: 600, principal: 600, paid: 0, rate: 0, missed: 0, due: T + 6, started: T, sched344: { n: 6, pay: 100, next: T + 1, t0: T } });
+        const qd = debts27514(6).find(x => x.d.id === 'd-s'); out.hint = qd ? debtHint27514(qd) : '';
+        s.debts = s.debts.filter(d => d.id !== 'd-s');
+        return out;
+      });
+      if (r8.error) check(false, '8. сценарий', r8);
+      else {
+        check(r8.taxOn > 0 && !r8.taxQuiet && !r8.lentQuiet, '8а. налог года и возвраты долга в monthlyBudget — не для банка и «по карману» (quiet282)', [r8.taxOn, r8.taxQuiet, r8.lentQuiet]);
+        check(r8.mort[0] != null && Math.abs(r8.mort[0] - r8.mort[1]) < 1e-9 && Math.abs(r8.mort[0] - r8.mort[2]) < 1e-9 && r8.mort[0] > r8.mort[3], '8б. ипотека: надбавка истории один раз — карточка = вариант = оформление', r8.mort);
+        check(!/Живёте вместе/.test(r8.momApart) && /Живёте вместе/.test(r8.momHome), '8в. мама, которая живёт отдельно, может дать в долг; та, у которой живёте, — «деньги общие»', [r8.momApart, r8.momHome]);
+        check(r8.r331[0] === r8.r331[1] && r8.r331[2] === 0, '8г. рассрочка по решению (ремонт 331) — не просрочка', r8.r331);
+        check(r8.ancient !== 'bad' && r8.ancient !== 'some', '8д. давно закрытый кредит с пропусками — не свежая плохая история', r8.ancient);
+        check(r8.mq > 0, '8е. прежнее окно аренды — залог больше при плохой истории', r8.mq);
+        check(r8.better, '8ж. из плохой в «были просрочки» — запись «Кредитная история выправляется»', r8.better);
+        check(/^по .+\/мес\./.test(r8.hint), '8з. подсказка долга с графиком — «по N/мес.»', r8.hint);
       }
       await ctx.close();
     }

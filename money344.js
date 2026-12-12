@@ -79,15 +79,31 @@ function events344(cc) {
  const C = C344.credit, T = t344(), out = [], st = rd344();
  cc = cc || s.country;
  for (const e of st?.late || []) if (e.cc === cc && e.k !== 'friend') out.push({ t: e.t, w: C.w.bank, k: e.k });
- // До первого месяца с 344 (старое сохранение): пропуски кредитов, которые уже лежат в d.missed.
- if (st?.init == null) for (const d of s.debts || []) if (d.type === 'bank' && d.country === cc && d.missed > 0)
-  for (let i = 0; i < Math.min(d.missed, C.oldMax); i++) out.push({ t: T - C.oldAgo, w: C.w.bank, k: 'bank' });
+ // До первого месяца с 344 (старое сохранение): пропуски кредитов, которые уже лежат в d.missed (кроме тех, что журнал
+ // уже записал в этом месяце), — тем же снимком, что запишет месяц (old344).
+ if (st?.init == null) for (const e of old344(T)) if (e.cc === cc) out.push({ t: e.t, w: C.w.bank, k: 'bank' });
  for (const d of s.debts || []) {
   if (d.type !== 'bill32' || d.country !== cc) continue;
-  for (const h of d.history32 || []) if (fin344(h.added) > .01) out.push({ t: h.tick, w: C.w.bill, k: 'bill' });
+  // Неоплаченный счёт быта (жильё, бытовые, содержание) — просрочка; рассрочки, выбранные вами или назначенные решением
+  // (ремонт 331, развод 341, иск 334, аванс 327, долг дела 312, лечение 284), — график, а не просрочка: у них считаются
+  // только неполные платежи по графику.
+  if (C.billKinds.includes(d.billKind32)) for (const h of d.history32 || []) if (fin344(h.added) > .01) out.push({ t: h.tick, w: C.w.bill, k: 'bill' });
   for (const h of d.repayment35?.history || []) if (h.key && Number.isFinite(h.due) && fin344(h.paid) + .01 < h.due) out.push({ t: h.tick, w: C.w.bill, k: 'plan' });
  }
  return out.filter(e => Number.isFinite(e.t) && T - e.t >= 0 && T - e.t <= C.keep);
+}
+// Пропуски кредитов из старого сохранения: d.missed минус то, что журнал уже записал по этому долгу; дата — за oldAgo мес.
+// до первого месяца, но не позже конца кредита (started + term): у давно закрытого кредита пропуски — в его сроке.
+function old344(T) {
+ const C = C344.credit, st = rd344(), out = [];
+ for (const d of s.debts || []) {
+  if (d.type !== 'bank' || !(d.missed > 0)) continue;
+  const had = (st?.late || []).filter(e => e.id === d.id).length, n = Math.min(Math.max(0, d.missed - had), C.oldMax);
+  const end = Number.isFinite(d.started) && Number.isFinite(d.term) ? d.started + d.term : Infinity;
+  const at = Math.min(T - C.oldAgo, end);
+  for (let i = 0; i < n; i++) out.push({ t: at, k: 'bank', cc: d.country || s.country, id: d.id, old: 1 });
+ }
+ return out;
 }
 function decayPts344(ev, at) { const C = C344.credit; return ev.reduce((n, e) => at - e.t > C.keep ? n : n + e.w * Math.pow(.5, Math.max(0, at - e.t) / C.half), 0); }
 function overdueNow344(cc) {
@@ -159,12 +175,15 @@ if (B344.purchaseWhy56) purchaseWhy56 = function (q, credit, ...a) {
  return why;
 };
 // Ипотека: надбавка — через ставку страны на время расчёта (её же возьмёт mortgageBuy43 из котировки), плохая — отказ.
+let mortDepth344 = 0;
 if (B344.mortgageQuote43) mortgageQuote43 = function (q, ...a) {
- if (!on344() || !s || !q || typeof mortgageRates43 === 'undefined') return B344.mortgageQuote43.call(this, q, ...a);
+ // Вложенный вызов (fixes2759 с одним аргументом идёт через mortgageBest2759 сюда же) — надбавка уже в ставке.
+ if (mortDepth344 || !on344() || !s || !q || typeof mortgageRates43 === 'undefined') return B344.mortgageQuote43.call(this, q, ...a);
  const cc = q.country || s.country, add = mortAdd344(cc), had = Object.prototype.hasOwnProperty.call(mortgageRates43, cc), old = mortgageRates43[cc];
  if (add > 0) mortgageRates43[cc] = (old ?? .06) + add;
  let x;
- try { x = B344.mortgageQuote43.call(this, q, ...a); } finally { if (add > 0) { if (had) mortgageRates43[cc] = old; else delete mortgageRates43[cc]; } }
+ mortDepth344++;
+ try { x = B344.mortgageQuote43.call(this, q, ...a); } finally { mortDepth344--; if (add > 0) { if (had) mortgageRates43[cc] = old; else delete mortgageRates43[cc]; } }
  try {
   if (x && Array.isArray(x.reasons) && credit344(cc).level === 'bad') {
    x.reasons.push(T344.mortBad);
@@ -201,35 +220,39 @@ if (B344.settleDebtService40) settleDebtService40 = function (limit, ...a) {
  let out;
  try { out = B344.settleDebtService40.call(this, limit, ...a); } finally { sch.forEach((d, i) => { d.due = dues[i]; }); }
  if (!fresh) return out;
- // Свои графики: платёж месяца, недоплата — просрочка близкому.
- const prev = typeof debtAllowance40 !== 'undefined' ? debtAllowance40 : null;
- try {
-  if (typeof debtAllowance40 !== 'undefined' && limit != null) debtAllowance40 = Math.max(0, limit);
-  for (const d of sch) {
-   const due = schedDue344(d, T) * debtRatio(d);
-   if (!(due > 0)) continue;
-   const paid = fin344(payDebt(d, due, 'scheduled344'));
-   if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance -= paid;
-   d.sched344.next = T + 1;
-   if (paid + .01 < due) {
-    d.missed = (d.missed || 0) + 1;
-    const p = person344(d.personId);
-    if (p && p.alive !== false) rel344(p, { trust: C344.loan.heroLate.trust, strain: C344.loan.heroLate.strain }, 'money');
-    if (on344() && [1, 3, 6].includes(d.missed) && p) rec344(T344.rec.heroLate, { N: p, S: money344(due - paid) });
-   }
-  }
- } catch (e) { console.error(e); } finally { if (typeof debtAllowance40 !== 'undefined') debtAllowance40 = prev; }
  // Просрочки кредитов, ипотеки и займов — в журнал (пишет только месяц).
  try {
-  if (on344() && s.money344) {
+  if (on344() && adult344()) {
    const st = st344();
    for (const [d, m0] of before) if ((d.missed || 0) > m0 && d.type !== 'bill32')
-    st.late.push({ t: T, k: d.type === 'friend' ? 'friend' : 'bank', cc: d.country || s.country, ...(d.personId ? { pid: d.personId } : {}) });
+    for (let i = m0; i < d.missed; i++) st.late.push({ t: T, k: d.type === 'friend' ? 'friend' : 'bank', cc: d.country || s.country, id: d.id, ...(d.personId ? { pid: d.personId } : {}) });
    if (st.late.length > 200) st.late = st.late.slice(-200);
   }
  } catch (e) { console.error(e); }
  return out;
 };
+// Платёж графика 344 — внутри того же окна лимита «Долги», что прежние кредиты (financeBase40.serviceLoans40 зовётся из
+// settleDebtService40 при выставленном debtAllowance40): лимит не тратится дважды, платёж попадает в s.clock.spent.
+function serviceSched344() {
+ const T = t344();
+ for (const d of (typeof activeDebts === 'function' ? activeDebts() : []).filter(sched344)) {
+  const due = schedDue344(d, T) * debtRatio(d);
+  if (!(due > 0)) continue;
+  const paid = fin344(payDebt(d, due, 'scheduled344'));
+  if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance -= paid;
+  d.sched344.next = T + 1;
+  if (paid + .01 < due) {
+   d.missed = (d.missed || 0) + 1;
+   const p = person344(d.personId);
+   if (p && p.alive !== false) rel344(p, { trust: C344.loan.heroLate.trust, strain: C344.loan.heroLate.strain }, 'money');
+   if (on344() && [1, 3, 6].includes(d.missed) && p) rec344(T344.rec.heroLate, { N: p, S: money344(due - paid) });
+  }
+ }
+}
+if (typeof financeBase40 === 'object' && financeBase40 && typeof financeBase40.serviceLoans40 === 'function') {
+ const b = financeBase40.serviceLoans40;
+ financeBase40.serviceLoans40 = function (...a) { const out = b.apply(this, a); try { serviceSched344(); } catch (e) { console.error(e); } return out; };
+}
 if (B344.debtDue40) debtDue40 = function (d, ...a) {
  if (!sched344(d)) return B344.debtDue40.call(this, d, ...a);
  return schedDue344(d, t344()) * debtRatio(d);
@@ -265,7 +288,10 @@ function freeOf344(side) {
 // Живёте вместе (партнёр под одной крышей, родители, у которых живёте) — деньги общие, в долг не просят.
 function together344(p) {
  try {
-  if (typeof heroKeeper308 === 'function' && heroKeeper308(p)) return true;
+  const h = s.housing;
+  // Живёте у родителей — тот, у кого живёте (и второй родитель под той же крышей); родители, которые живут отдельно, — нет.
+  if (h?.active !== false && h?.mode === 'parents' && (h.occupant === p.id || typeof homeWith303 === 'function' && homeWith303(p))) return true;
+  if (h?.mode === 'host' && h.occupant === p.id) return true;
   const P = typeof currentPartner === 'function' ? currentPartner() : null;
   if (P && P.id === p.id && (P.cohabit || typeof livesWith75 === 'function' && livesWith75(P))) return true;
  } catch (e) { }
@@ -354,7 +380,7 @@ function ask344(pid, amt, n) {
 }
 
 // ---------- вам должны ----------
-// Вернёт ли вам в срок.
+// Вернёт ли вам в срок — готовность (без денег): заработок к расходам, доверие, доля платежа в его месяце, прошлые долги.
 function repay344(p, amt, n) {
  const R = C344.loan.repay;
  let I = 0, N = 1;
@@ -365,30 +391,79 @@ function repay344(p, amt, n) {
  const v = R.base + R.inc * cl344((r - .4) / 1, 0, 1) + R.trust * cl344((tr - 40) / 50, 0, 1) - R.size * cl344(payTheir / Math.max(I, N * .3), 0, 1) + good - bad;
  return Math.round(cl344(v, R.lo, R.hi) * 100) / 100;
 }
-// План возврата: '1' — платит в этот месяц, '0' — нет. В срок — n единиц подряд; иначе k в срок, дальше через раз
-// (по h2752), всего не дольше tail × n месяцев — потом долг «застрял».
-function plan344(id, R, n) {
- const C = C344.loan.repay;
- if (h344('rp|' + id) < R) return '1'.repeat(n);
- let out = '', ones = 0;
- const k = Math.floor(h344('rk|' + id) * n);
+// План возврата при выдаче: '1' — хочет и может отдать в этот месяц, '0' — нет. Готовность: в срок — все n месяцев
+// (h2752 < repay344), иначе k в срок, первая задержка, дальше через раз; деньги — модель его кошелька (wallet308 с его
+// заработком и расходами income308, сумма займа уже в кошельке, платёж держится до месяца): не хватит — '0'. Всего не
+// дольше tail × n месяцев. show — «вернёт в срок около N%»: готовность, если модель кошелька тянет все n платежей подряд, иначе 0.
+function planFor344(p, id, amt, n) {
+ const C = C344.loan.repay, R = repay344(p, amt, n), pay = amt / n, fxp = fx344(s.country, p.country);
+ const will = h344('rp|' + id) < R, k = Math.floor(h344('rk|' + id) * n);
+ let I = 0, N = 1; try { const x = income308(p); I = fin344(x.I); N = Math.max(1e-9, fin344(x.N, 1)); } catch (e) { }
+ let w = fin344(p.privateCash) + amt * fxp, out = '', ones = 0, afford = true;
  for (let j = 0; j < C.tail * n && ones < n; j++) {
-  const pay = j < k || j > k && h344('rj|' + id + '|' + j) < C.half; // j = k — первая задержка
-  out += pay ? '1' : '0'; if (pay) ones++;
+  const wants = will ? true : j < k || j > k && h344('rj|' + id + '|' + j) < C.half;
+  const v = Math.min(pay, amt - ones * pay) * fxp;
+  const can = w + 1e-6 >= v;
+  if (j < n && !can) afford = false;
+  const go = wants && can;
+  out += go ? '1' : '0';
+  if (go) { ones++; w -= v; }
+  const next = Math.min(pay, Math.max(0, amt - ones * pay)) * fxp;
+  try { w = calm344(() => wallet308(p, w, I, N, next)); } catch (e) { w = Math.max(0, w + I - N); }
  }
- return out;
+ return { R, plan: out, show: afford ? R : 0, afford };
 }
-// Сколько придёт на тике tick (в деньгах героя страны займа, потом — по курсу в страну, где вы сейчас).
+// Сколько придёт на тике tick (в деньгах страны займа, потом — по курсу в страну, где вы сейчас). Ближайший месяц
+// (holdT) — то, что человек уже отложил из кошелька в конце прошлого хода (l.hold); дальше — по плану.
+function idx344(l, tick) { return tick - (l.t0 + 1); }
 function lentAt344(l, tick) {
  if (!l || l.st !== 'open') return 0;
  const p = person344(l.pid); if (!p || p.alive === false) return 0;
- const i = tick - (l.t0 + 1);
- if (i < 0 || i >= l.plan.length || l.plan[i] !== '1') return 0;
- let ones = 0; for (let j = 0; j < i; j++) if (l.plan[j] === '1') ones++;
- const left = Math.max(0, l.amt - ones * l.pay);
- return Math.min(l.pay, left) * fx344(l.cc);
+ const h = fin344(l.holdT, -1);
+ if (tick < h) return 0;
+ if (tick === h) return fin344(l.hold) * fx344(l.cc);
+ let left = Math.max(0, l.amt - fin344(l.got) - fin344(l.hold)), v = 0;
+ for (let t = h + 1; t <= tick && left > .01; t++) {
+  const i = idx344(l, t);
+  v = i >= 0 && i < l.plan.length && l.plan[i] === '1' ? Math.min(l.pay, left) : 0;
+  left -= v;
+ }
+ return (h + 1 <= tick ? v : 0) * fx344(l.cc);
+}
+// Плановый платёж на тике tick (до того, что есть в кошельке), в деньгах страны займа.
+function plannedAt344(l, tick) {
+ const i = idx344(l, tick);
+ if (!l || l.st !== 'open' || i < 0 || i >= l.plan.length || l.plan[i] !== '1') return 0;
+ return Math.min(l.pay, Math.max(0, l.amt - fin344(l.got)));
 }
 function lentDue344() { if (!on344() || !adult344()) return 0; const T = t344(); return (rd344()?.lent || []).reduce((n, l) => n + lentAt344(l, T), 0); }
+// Отложить из кошелька на ближайший месяц: min(план, кошелёк). Не хватило — план сдвигается: ещё один месяц в конце.
+function hold344(l, tick) {
+ const p = person344(l.pid); if (!p || p.alive === false || l.st !== 'open') return;
+ const v = plannedAt344(l, tick), have = Math.max(0, fin344(p.privateCash)) * fx344(p.country, l.cc);
+ const h = Math.min(v, have);
+ l.hold = h; l.holdT = tick; l.want = v;
+ p.privateCash = Math.max(0, fin344(p.privateCash) - h * fx344(l.cc, p.country));
+ if (v - h > .01 && l.plan.length < C344.loan.repay.tail * l.n + l.n) l.plan += '1';
+}
+function holdAll344() {
+ const st = rd344(); if (!st || !on344()) return;
+ const T = t344();
+ for (const l of st.lent) if (l.st === 'open' && fin344(l.holdT, -1) <= T) hold344(l, T + 1);
+}
+// Кошелёк знает о долге: wallet308 не тратит то, что человек отдаст вам в ближайший месяц (как алименты 275.81).
+function owes344(p) {
+ const st = rd344(); if (!st || !p) return 0;
+ const T = t344();
+ return st.lent.reduce((n, l) => l.pid === p.id && l.st === 'open' ? n + plannedAt344(l, T + 1) * fx344(l.cc, p.country) : n, 0);
+}
+if (typeof wallet308 === 'function') {
+ const b = wallet308;
+ wallet308 = function (p, cash, I, need, more = 0, ...a) {
+  let x = 0; try { x = on344() ? owes344(p) : 0; } catch (e) { x = 0; }
+  return b.call(this, p, cash, I, need, fin344(more) + x, ...a);
+ };
+}
 function lend344(id, mode) {
  const st = st344(), q = st.req;
  if (!q || q.id !== id || q.st !== 'open' || !adult344()) return false;
@@ -400,36 +475,49 @@ function lend344(id, mode) {
  }
  const amt = mode === 'half' ? nice344(q.amt / 2) : q.amt;
  if (loanWhy344('player', p, amt)) return false;
+ const n = q.n, pay = amt / n, lid = q.id + (mode === 'half' ? 'h' : ''), P = mode === 'gift' ? null : planFor344(p, lid, amt, n);
  if (typeof spend231 === 'function' ? !spend231(amt, 'money344') : (s.cash -= amt, false)) return false;
  p.privateCash = fin344(p.privateCash) + amt * fx344(s.country, p.country);
  q.st = mode;
  if (mode === 'gift') { rel344(p, { trust: R.gift.trust, affection: R.gift.aff }); rec344(T344.rec.gift, { N: p, S: money344(amt) }, true); return true; }
- const n = q.n, pay = amt / n, lid = q.id + (mode === 'half' ? 'h' : ''), Rp = repay344(p, amt, n);
- st.lent.push({ id: lid, pid: p.id, cc: s.country, amt, n, pay, t0: T, plan: plan344(lid, Rp, n), R: Rp, st: 'open', late: 0, got: 0 });
+ const l = { id: lid, pid: p.id, cc: s.country, amt, n, pay, t0: T, plan: P.plan, R: P.show, st: 'open', late: 0, got: 0, hold: 0, holdT: -1 };
+ st.lent.push(l);
+ hold344(l, T + 1);
  rel344(p, { trust: R.lend.trust });
  rec344(T344.rec.lend, { N: p, S: money344(amt), X: money344(pay), D: when344(T + n) }, true);
  return true;
 }
-// Месяц: что пришло по плану (после месяца денег — как и в прогнозе: строка на тике месяца).
+// Месяц: приходит то, что отложено (внутри месяца денег, до образа жизни 282 — как в прогнозе).
 function lentMonth344() {
  const st = rd344(), T = t344();
  if (!st || st.lm === T) return; st.lm = T;
  for (const l of st.lent) {
   if (l.st !== 'open') continue;
   const p = person344(l.pid);
-  if (!p || p.alive === false) { l.st = 'dead'; continue; }
-  const i = T - (l.t0 + 1); if (i < 0) continue;
-  if (i >= l.plan.length) { l.st = 'stuck'; rel344(p, { strain: C344.loan.ask.stuck.strain, trust: C344.loan.ask.stuck.trust }, 'money'); rec344(T344.rec.stuck, { N: p, S: money344((l.amt - l.got) * fx344(l.cc)) }); continue; }
-  const v = lentAt344(l, T);
-  if (v > 0) {
-   s.cash += v; s.clock.income = fin344(s.clock.income) + v;
-   if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance += v;
-   p.privateCash = Math.max(0, fin344(p.privateCash) - v * fx344(s.country, p.country));
-   l.got += v / fx344(l.cc);
-   if (l.got >= l.amt - .01) { l.st = 'done'; rec344(T344.rec.done, { N: p, S: money344(l.amt * fx344(l.cc)) }); }
-  } else if (l.plan[i] === '0') {
-   l.late++; rel344(p, { strain: C344.loan.ask.late.strain }, 'money');
-   if (l.late === 1) rec344(T344.rec.late, { N: p });
+  if (!p || p.alive === false) {
+   l.st = 'dead';
+   const left = (l.amt - fin344(l.got)) * fx344(l.cc);
+   if (p && left >= 1) rec344(T344.rec.dead, { N: p, S: money344(left) });
+   continue;
+  }
+  if (fin344(l.holdT, -1) === T) {
+   const v = fin344(l.hold), want = fin344(l.want);
+   l.hold = 0;
+   if (v > 0) {
+    const x = v * fx344(l.cc);
+    s.cash += x; s.clock.income = fin344(s.clock.income) + x;
+    if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance += x;
+    l.got = fin344(l.got) + v;
+   }
+   if (want - v > .01 || !(want > 0) && idx344(l, T) >= 0 && idx344(l, T) < l.plan.length) {
+    l.late++; rel344(p, { strain: C344.loan.ask.late.strain }, 'money');
+    if (l.late === 1) rec344(T344.rec.late, { N: p });
+   }
+   if (l.got >= l.amt - .01) { l.st = 'done'; rec344(T344.rec.done, { N: p, S: money344(l.amt * fx344(l.cc)) }); continue; }
+  }
+  if (idx344(l, T) >= l.plan.length - 1 && !(plannedAt344(l, T + 1) > 0)) {
+   l.st = 'stuck'; rel344(p, { strain: C344.loan.ask.stuck.strain, trust: C344.loan.ask.stuck.trust }, 'money');
+   rec344(T344.rec.stuck, { N: p, S: money344((l.amt - l.got) * fx344(l.cc)) });
   }
  }
  if (st.lent.length > 60) st.lent = st.lent.filter((l, i) => l.st === 'open' || i >= st.lent.length - 40);
@@ -470,17 +558,19 @@ function reqOpen344() { const q = rd344()?.req; return on344() && q && q.st === 
 function lendMenu344(id) {
  const q = reqOpen344(); if (!q || q.id !== id) return typeof toast === 'function' ? toast(T344.gone) : null;
  const p = person344(q.pid), T = t344(), W = T344.req, R = C344.loan.ask;
- const half = nice344(q.amt / 2), Rf = repay344(p, q.amt, q.n), Rh = repay344(p, half, q.n);
+ const half = nice344(q.amt / 2), Rf = planFor344(p, q.id, q.amt, q.n).show, Rh = planFor344(p, q.id + 'h', half, q.n).show;
+ const sure = r => r >= .005 ? 'около ' + pct344(r) + '%' : T344.req.noWay;
+ const hintL = (a, r) => fill344(W.lendHint, { X: money344(a / q.n), M: q.n, Y: sure(r) });
  const rows = [
   { label: T344.rows.asks, value: money344(q.amt) },
   { label: T344.rows.back, value: money344(q.amt / q.n) + ' в месяц, ' + q.n + ' мес.' },
-  { label: T344.rows.sure, value: 'около ' + pct344(Rf) + '%' },
+  { label: T344.rows.sure, value: sure(Rf) },
   { label: T344.rows.cash, value: money344(s.cash) }
  ];
  const w1 = loanWhy344('player', p, q.amt), w2 = loanWhy344('player', p, half), w3 = fin344(s.cash) + .001 < q.amt ? T344.why.heroMoney : '';
  const opts = [
-  { label: fill344(W.lend, { S: money344(q.amt) }), hint: w1 || fill344(W.lendHint, { X: money344(q.amt / q.n), M: q.n, Y: pct344(Rf) }), disabled: !!w1, why: w1, fn: () => lend344(id, 'full') },
-  { label: fill344(W.lendHalf, { S: money344(half) }), hint: w2 || fill344(W.lendHint, { X: money344(half / q.n), M: q.n, Y: pct344(Rh) }), disabled: !!w2, why: w2, fn: () => lend344(id, 'half') },
+  { label: fill344(W.lend, { S: money344(q.amt) }), hint: w1 || hintL(q.amt, Rf), disabled: !!w1, why: w1, fn: () => lend344(id, 'full') },
+  { label: fill344(W.lendHalf, { S: money344(half) }), hint: w2 || hintL(half, Rh), disabled: !!w2, why: w2, fn: () => lend344(id, 'half') },
   { label: fill344(W.gift, { S: money344(q.amt) }), hint: w3 || fill344(W.giftHint, { X: R.gift.trust }), disabled: !!w3, why: w3, fn: () => lend344(id, 'gift') },
   { label: W.no, hint: fill344(W.noHint, { X: R.refuse.strain }), fn: () => lend344(id, 'no') }
  ];
@@ -522,19 +612,28 @@ if (B344.moodBase27545) moodBase27545 = function (...a) {
 };
 
 // ======================= 4. Прогноз и monthlyBudget =======================
-if (B344.lines27514) lines27514 = function (...a) {
- const L = B344.lines27514.apply(this, a);
+// Строка «Возвращает долг · Имя» — во внешней lines27514: возврат своих денег — не заработок и не «покрытие расходов»,
+// образ жизни 282 его не тратит (в его строках её нет); зачисление — внутри lifestyleBase282.monthlyFinance, до charge282,
+// поэтому запас сверх предела 282 видит возврат и в месяце, и в прогнозе (row.cash прогноза уже с этой строкой).
+function lentLines344(L) {
  try {
   if (!L || L.minor || !on344() || !adult344() || !Array.isArray(L.inc)) return L;
   const T = t344();
   for (const l of rd344()?.lent || []) {
    const v = lentAt344(l, T); if (!(v >= .5)) continue;
-   const p = person344(l.pid);
-   L.inc.push({ id: 'lent344:' + l.id, label: fill344(T344.line, { N: p }), v, note: '' });
+   L.inc.push({ id: 'lent344', lid: l.id, label: fill344(T344.line, { N: person344(l.pid) }), v, note: '' });
   }
  } catch (e) { console.error(e); }
  return L;
-};
+}
+const lsb344 = typeof lifestyleBase282 === 'object' && lifestyleBase282 && typeof lifestyleBase282.lines27514 === 'function' && typeof lifestyleBase282.monthlyFinance === 'function';
+if (B344.lines27514) lines27514 = function (...a) { return lentLines344(B344.lines27514.apply(this, a)); };
+if (lsb344) {
+ const bm = lifestyleBase282.monthlyFinance;
+ lifestyleBase282.monthlyFinance = function (...a) { const out = bm.apply(this, a); try { if (on344() && adult344() && s.money344) lentMonth344(); } catch (e) { console.error(e); } return out; };
+} else {
+ if (B344.monthlyFinance) monthlyFinance = function (...a) { const out = B344.monthlyFinance.apply(this, a); try { if (on344() && adult344() && s.money344) lentMonth344(); } catch (e) { console.error(e); } return out; };
+}
 let busy344 = 0;
 let taxMemo344 = null, inMonth344 = 0;
 // Внутри хода месяца monthlyBudget — не «следующий месяц», а прогноз посреди расчёта трогать нельзя.
@@ -562,23 +661,22 @@ if (B344.monthlyBudget) monthlyBudget = function (...a) {
    fix += exact - approx;
   }
   b.debt += fix; b.free -= fix;
-  const back = at27514(1, lentDue344);
-  b.income += back; b.free += back; b.lent344 = back;
-  const tax = taxNext344();
-  if (tax > 0) { b.cost += tax; b.free -= tax; b.tax344 = tax; }
+  // Возврат долга вам и налог года — нерегулярное: банк, ипотека, машина, «по карману» и «Погасить с резервом» (quiet282)
+  // их не видят, как вклад 294 и авторские 326.
+  if (!(typeof quiet282 !== 'undefined' && quiet282 > 0)) {
+   const back = at27514(1, lentDue344);
+   b.income += back; b.free += back; b.lent344 = back;
+   const tax = taxNext344();
+   if (tax > 0) { b.cost += tax; b.free -= tax; b.tax344 = tax; }
+  }
  } catch (e) { console.error(e); }
  return b;
 };
 for (const k of ['advanceMonth', 'rollYear']) {
  const f = typeof window[k] === 'function' ? window[k] : null; if (!f) continue;
- const w = function (...a) { inMonth344++; try { return f.apply(this, a); } finally { inMonth344--; } };
+ const w = function (...a) { let out; inMonth344++; try { out = f.apply(this, a); } finally { inMonth344--; } if (k === 'advanceMonth') try { if (adult344()) holdAll344(); } catch (e) { console.error(e); } return out; };
  if (k === 'advanceMonth') advanceMonth = w; else rollYear = w;
 }
-if (B344.monthlyFinance) monthlyFinance = function (...a) {
- const out = B344.monthlyFinance.apply(this, a);
- try { if (on344() && adult344() && s.money344) lentMonth344(); } catch (e) { console.error(e); }
- return out;
-};
 
 // ======================= Месяц =======================
 function month344() {
@@ -588,17 +686,19 @@ function month344() {
  if (st.mt === T) return; st.mt = T;
  if (st.init == null) {
   // Снимок: пропуски кредитов, которые уже есть, — датой за oldAgo мес.
-  const C = C344.credit;
-  for (const d of s.debts || []) if (d.type === 'bank' && d.missed > 0)
-   for (let i = 0; i < Math.min(d.missed, C.oldMax); i++) st.late.push({ t: T - C.oldAgo, k: 'bank', cc: d.country || s.country, old: 1 });
+  st.late.push(...old344(T));
   st.init = T; st.lv = s.age >= 18 ? credit344(s.country).level : null; st.cc = s.country;
   return;
  }
  if (s.age < 18) return;
  const lv = credit344(s.country).level;
+ // Хуже стало — «испорчена» (плохая); лучше — «выправилась»: из плохой в «были просрочки» (банк снова даёт, дороже) и из
+ // просрочек в хорошую. Не чаще раза в recGap мес. на каждую запись.
+ const R = { good: 0, some: 1, none: 0, bad: 2 }, gap = C344.credit.recGap;
+ st.rt ??= {};
  if (st.lv && st.lv !== lv && st.cc === s.country) {
-  if (lv === 'bad') rec344(T344.rec.bad, {}, true);
-  else if (st.lv === 'bad' && (lv === 'good' || lv === 'none')) rec344(T344.rec.good, {}, true);
+  const up = R[lv] < R[st.lv], key = lv === 'bad' ? 'bad' : up ? (lv === 'some' ? 'better' : 'good') : null;
+  if (key && T - fin344(st.rt[key], -999) >= gap && rec344(T344.rec[key], {}, true)) st.rt[key] = T;
  }
  st.lv = lv; st.cc = s.country;
  askMonth344(st, T);
@@ -664,8 +764,6 @@ if (B344.financeBuild2734) financeBuild2734 = function (ctx, ...rest) {
   const owed = (rd344()?.lent || []).filter(l => l.st === 'open').reduce((n, l) => n + (l.amt - l.got) * fx344(l.cc), 0);
   if (owed >= 1) add.push({ label: T344.card.owed, value: money344(owed) });
   card.rows.splice(at, 0, ...add);
-  const b = monthlyBudget();
-  if (b.tax344 >= 1) { const u = card.rows.find(r => r && r.label === 'Уходит'); if (u) u.note = (u.note ? u.note + ' · ' : '') + fill344(T344.taxNote, { S: money344(b.tax344) }); }
  } catch (e) { console.error(e); }
  return card;
 };
@@ -697,6 +795,56 @@ if (B344.actionCatalog24) actionCatalog24 = function (...a) {
  try { if (on344() && Array.isArray(list)) list.push({ id: 'credit344', group: 'Деньги', label: T344.card.title, keywords: T344.find, reason: s && s.age < 18 ? 'С 18 лет' : '', fn: creditMenu344 }); } catch (e) { console.error(e); }
  return list;
 };
+// Подсказки старых экранов для долга с графиком: «по N в месяц до …», а не «вернуть всё к сроку».
+if (typeof debtHint27514 === 'function') {
+ const b = debtHint27514;
+ debtHint27514 = function (q, ...a) {
+  try { if (q?.d && sched344(q.d)) return 'по ' + money344(q.d.sched344.pay * debtRatio(q.d)) + '/мес.' + (q.last ? ' · до ' + when344(q.last) : ''); } catch (e) { console.error(e); }
+  return b.call(this, q, ...a);
+ };
+}
+// Банк при повторной проверке: платёж графика вместо «остаток / месяцы до срока».
+if (typeof otherLoans2759 === 'function') {
+ const b = otherLoans2759;
+ otherLoans2759 = function (...a) {
+  let v = b.apply(this, a);
+  try {
+   const T = t344();
+   for (const d of (typeof activeDebts === 'function' ? activeDebts() : []).filter(sched344))
+    v += Math.min(fin344(d.sched344.pay), d.balance) * debtRatio(d) - d.balance * debtRatio(d) / Math.max(1, fin344(d.due) - T);
+  } catch (e) { console.error(e); }
+  return v;
+ };
+}
+// Прогноз денег родителя (parents303 repay303): долг ему по графику 344 приходит каждый месяц, а не целиком к сроку.
+function schedAt344(d, t) {
+ const g = d.sched344, n0 = fin344(g.next, Infinity);
+ if (t < n0 || d.started === t) return 0;
+ return Math.max(0, Math.min(fin344(g.pay), d.balance - (t - n0) * fin344(g.pay)));
+}
+if (typeof repay303 === 'function') {
+ const b = repay303;
+ repay303 = function (st, t, ...a) {
+  const p = st?.p, sch = p ? (s.debts || []).filter(d => sched344(d) && d.personId === p.id && d.balance > .01) : [], dues = sch.map(d => d.due);
+  sch.forEach(d => { d.due = Infinity; });
+  let v;
+  try { v = b.call(this, st, t, ...a); } finally { sch.forEach((d, i) => { d.due = dues[i]; }); }
+  try { for (const d of sch) v += schedAt344(d, t) * fx344(d.country, p.country); } catch (e) { console.error(e); }
+  return v;
+ };
+}
+// Аренда через прежнее окно (moveHome 'rent' / 'room'): та же надбавка к залогу, что у объявлений.
+if (typeof moveQuote40 === 'function') {
+ const b = moveQuote40;
+ moveQuote40 = function (mode, area, ...a) {
+  const x = b.call(this, mode, area, ...a);
+  try {
+   const k = (mode === 'rent' || mode === 'room') && x ? rentExtra344(s.country) : 0;
+   if (k > 0 && x.deposit > 0) { const add = x.deposit * k; x.deposit += add; x.needed = Math.max(0, fin344(x.moving) + x.deposit - fin344(x.refund)); x.credit344 = add; }
+  } catch (e) { console.error(e); }
+  return x;
+ };
+}
 if (B344.transformLife274) transformLife274 = function (F, O, ...r) {
  const out = B344.transformLife274.call(this, F, O, ...r);
  try { if (F && F !== O && F.money344) delete F.money344; } catch (e) { console.error(e); }
