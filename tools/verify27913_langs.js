@@ -545,8 +545,16 @@ const MAKE_SAVE = status => {
       if (!fs.existsSync(path.join(ROOT, 'prof295.js'))) return false;
       return da.length ? db.length > 0 : !db.length || street295.includes(pid295(now[0]));
     };
-    const sameAll295 = rows => rows.length === ref.jobsEs.length && rows.every((r, i) => same295(r, ref.jobsEs[i]));
-    check('работа в Барселоне, испаноязычная: те же вакансии, язык и причины, что в 279.1.2 (' + jobsEs.length + '; причины о дипломе — в формате 295)', jobsEs.length > 0 && sameAll295(jobsEs), jobsEs.map((r, i) => [r, ref.jobsEs[i]]).filter(([r, w]) => !same295(r, w)).slice(0, 3));
+    /* 346: профессии пачки шага 4 (prof346-data.js) в 279.1.2 не было — их строки не сверяются; в уходе теперь 15 профессий,
+       доска 305 показывает 12 за квартал — прежняя профессия ухода может выпасть из выборки. Сверка — по id вакансии. */
+    const NEW346 = (() => { try { return new Set([...fs.readFileSync(path.join(ROOT, 'prof346-data.js'), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+    const sameAll295 = rows => {
+      if (!NEW346.size) return rows.length === ref.jobsEs.length && rows.every((r, i) => same295(r, ref.jobsEs[i]));
+      const own = rows.filter(r => !NEW346.has(pid295(r[0]))), byId = new Map(ref.jobsEs.map(w => [w[0], w]));
+      const miss = ref.jobsEs.filter(w => !own.some(r => r[0] === w[0]));
+      return own.length > 0 && own.every(r => byId.has(r[0]) && same295(r, byId.get(r[0]))) && miss.every(w => /\|care\|/.test(w[0]));
+    };
+    check('работа в Барселоне, испаноязычная: те же вакансии, язык и причины, что в 279.1.2 (' + jobsEs.length + '; причины о дипломе — в формате 295)', jobsEs.length > 0 && sameAll295(jobsEs), jobsEs.map((r, i) => [r, ref.jobsEs.find(w => w[0] === r[0]) || ref.jobsEs[i]]).filter(([r, w]) => !NEW346.has(pid295(r[0])) && !same295(r, w)).slice(0, 3));
     const jobsCat = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN));
     check('работа в Барселоне: каталанский не нужен ни в одной вакансии (знаете ли вы его или нет — те же причины)', jobsCat.a.every(r => !['cat', 'glg', 'eus'].includes(r[3]) && !/Каталанский|Галисийский|Баскский/.test(r[4])) && JSON.stringify(jobsCat.a.map(r => r[4])) === JSON.stringify(jobsCat.b.map(r => r[4])) && sameAll295(jobsCat.a), [jobsCat.a.filter(r => /Каталанский/.test(r[4]) || ['cat', 'glg', 'eus'].includes(r[3])).slice(0, 3), jobsCat.a.filter((r, i) => r[4] !== jobsCat.b[i]?.[4]).slice(0, 2)]);
     const dossier = await pg.evaluate(() => [dossierPlace87('es', 'Барселона'), dossierPlace87('es', 'Валенсия'), dossierPlace87('es', 'Мадрид')].map(h => (/Основная языковая среда: [^<]*/.exec(h) || [''])[0]));

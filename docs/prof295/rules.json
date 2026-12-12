@@ -31,7 +31,8 @@
    "hair": {"months": 5, "hours": 8, "fee": 0.007},
    "careworker": {"months": 3, "hours": 5, "fee": 0.004},
    "paralegal": {"months": 4, "hours": 5, "fee": 0.006},
-   "pharmacyassistant": {"months": 5, "hours": 6, "fee": 0.006}
+   "pharmacyassistant": {"months": 5, "hours": 6, "fee": 0.006},
+   "masseur": {"months": 4, "hours": 8, "fee": 0.007}
   }
  },
  "license": {
@@ -45,7 +46,20 @@
    "welder": {"how": "аттестация сварщика", "fee": 0.006, "months": 1, "hours": 6, "chance": 0.85, "conf": "С"},
    "hair": {"how": "экзамен на лицензию парикмахера", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
    "kindergarten": {"how": "госквалификация воспитателя", "fee": 0.004, "months": 2, "chance": 0.9, "conf": "С"},
-   "civil": {"how": "экзамен на государственную службу", "fee": 0.003, "months": 6, "hours": 6, "chance": 0.3, "retry": 12, "conf": "Н"}
+   "civil": {"how": "экзамен на государственную службу", "fee": 0.003, "months": 6, "hours": 6, "chance": 0.3, "retry": 12, "conf": "Н"},
+   "pediatrician": {"how": "экзамен по специальности", "fee": 0.025, "chance": 0.85, "conf": "Н"},
+   "obgyn": {"how": "экзамен по специальности", "fee": 0.025, "chance": 0.85, "conf": "Н"},
+   "anesthesiologist": {"how": "экзамен по специальности", "fee": 0.025, "chance": 0.85, "conf": "Н"},
+   "psychiatrist": {"how": "экзамен по специальности", "fee": 0.025, "chance": 0.85, "conf": "Н"},
+   "radiologist": {"how": "экзамен по специальности", "fee": 0.025, "chance": 0.85, "conf": "Н"},
+   "dentist": {"how": "экзамен на допуск стоматолога", "fee": 0.02, "chance": 0.85, "conf": "С"},
+   "pharmacist": {"how": "экзамен на допуск фармацевта", "fee": 0.015, "chance": 0.85, "conf": "С"},
+   "vet": {"how": "экзамен на допуск ветеринарного врача", "fee": 0.015, "chance": 0.85, "conf": "С"},
+   "midwife": {"how": "регистрация акушерки", "fee": 0.008, "months": 2, "chance": 0.92, "conf": "Н"},
+   "paramedic": {"how": "экзамен на допуск фельдшера", "fee": 0.008, "months": 2, "chance": 0.85, "conf": "С"},
+   "physio": {"how": "регистрация физиотерапевта", "fee": 0.01, "months": 2, "chance": 0.9, "conf": "Н"},
+   "clinpsych": {"how": "допуск клинического психолога", "fee": 0.015, "chance": 0.85, "conf": "Н"},
+   "radiographer": {"how": "регистрация рентгенолаборанта", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"}
   },
   "countries": {
    "doctor": {
@@ -113,6 +127,117 @@
    "electrician16": {
     "us": {"chance": 0.5, "retry": 3, "conf": "С", "src": "TDLR Texas 2024; Cal. DIR 2022"},
     "jp": {"chance": 0.45, "retry": 6, "conf": "С", "src": "TAC: 第二種電気工事士, письменная 62%, практическая ~70%"}
+   },
+   "pediatrician": {
+    "ru": {"how": "аккредитация по специальности", "chance": 0.9, "conf": "С"},
+    "us": {"how": "экзамен совета по специальности", "fee": 0.04, "chance": 0.85, "retry": 12, "conf": "С"},
+    "uk": {"how": "экзамены королевской коллегии", "fee": 0.04, "chance": 0.7, "retry": 6, "conf": "С"},
+    "de": {"how": "экзамен на специалиста", "chance": 0.9, "conf": "С"}
+   },
+   "obgyn": {
+    "ru": {"how": "аккредитация по специальности", "chance": 0.9, "conf": "С"},
+    "us": {"how": "экзамен совета по специальности", "fee": 0.04, "chance": 0.85, "retry": 12, "conf": "С"},
+    "uk": {"how": "экзамены королевской коллегии", "fee": 0.04, "chance": 0.7, "retry": 6, "conf": "С"},
+    "de": {"how": "экзамен на специалиста", "chance": 0.9, "conf": "С"}
+   },
+   "anesthesiologist": {
+    "ru": {"how": "аккредитация по специальности", "chance": 0.9, "conf": "С"},
+    "us": {"how": "экзамен совета по специальности", "fee": 0.04, "chance": 0.85, "retry": 12, "conf": "С"},
+    "uk": {"how": "экзамены королевской коллегии", "fee": 0.04, "chance": 0.7, "retry": 6, "conf": "С"},
+    "de": {"how": "экзамен на специалиста", "chance": 0.9, "conf": "С"}
+   },
+   "psychiatrist": {
+    "ru": {"how": "аккредитация по специальности", "chance": 0.9, "conf": "С"},
+    "us": {"how": "экзамен совета по специальности", "fee": 0.04, "chance": 0.85, "retry": 12, "conf": "С"},
+    "uk": {"how": "экзамены королевской коллегии", "fee": 0.04, "chance": 0.7, "retry": 6, "conf": "С"},
+    "de": {"how": "экзамен на специалиста", "chance": 0.9, "conf": "С"}
+   },
+   "radiologist": {
+    "ru": {"how": "аккредитация по специальности", "chance": 0.9, "conf": "С"},
+    "us": {"how": "экзамен совета по специальности", "fee": 0.04, "chance": 0.85, "retry": 12, "conf": "С"},
+    "uk": {"how": "экзамены королевской коллегии", "fee": 0.04, "chance": 0.7, "retry": 6, "conf": "С"},
+    "de": {"how": "экзамен на специалиста", "chance": 0.9, "conf": "С"}
+   },
+   "dentist": {
+    "br": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "tr": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "it": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "in": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "ma": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "mx": {"how": "регистрация в стоматологическом совете", "months": 2, "chance": 0.97, "conf": "С"},
+    "uk": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "de": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "fr": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "es": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "nl": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "no": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "ru": {"how": "аккредитация", "chance": 0.9, "conf": "В"},
+    "us": {"how": "экзамены на лицензию стоматолога", "fee": 0.06, "chance": 0.85, "retry": 3, "conf": "С", "src": "INBDE и клинический экзамен штата"},
+    "jp": {"how": "государственный экзамен", "fee": 0.03, "chance": 0.65, "retry": 12, "conf": "С", "src": "МЗТ Японии: экзамен стоматологов сдают около 65%"},
+    "kr": {"how": "государственный экзамен", "fee": 0.03, "chance": 0.95, "retry": 12, "conf": "С"},
+    "pl": {"how": "государственный стоматологический экзамен", "chance": 0.8, "conf": "С"}
+   },
+   "pharmacist": {
+    "br": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "tr": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "it": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "in": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "ma": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "mx": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "de": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "fr": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "es": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "nl": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "no": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "ru": {"how": "аккредитация", "chance": 0.9, "conf": "В"},
+    "us": {"how": "экзамен NAPLEX и экзамен по фармацевтическому праву", "fee": 0.03, "chance": 0.8, "retry": 3, "conf": "С", "src": "NABP: NAPLEX с первой попытки сдают около 80%"},
+    "uk": {"how": "регистрационный экзамен GPhC", "chance": 0.75, "retry": 6, "conf": "С"},
+    "jp": {"how": "государственный экзамен", "fee": 0.02, "chance": 0.7, "retry": 12, "conf": "С", "src": "МЗТ Японии: экзамен фармацевтов сдают около 70%"},
+    "kr": {"how": "государственный экзамен", "fee": 0.02, "chance": 0.9, "retry": 12, "conf": "С"}
+   },
+   "vet": {
+    "br": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "tr": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "it": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "in": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "ma": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "mx": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "de": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "fr": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "es": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "nl": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "no": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "uk": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"},
+    "ru": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "Н"},
+    "us": {"how": "экзамен NAVLE", "fee": 0.04, "chance": 0.85, "retry": 6, "conf": "С"},
+    "jp": {"how": "государственный экзамен", "fee": 0.02, "chance": 0.8, "retry": 12, "conf": "С"},
+    "kr": {"how": "государственный экзамен", "fee": 0.02, "chance": 0.9, "retry": 12, "conf": "С"}
+   },
+   "midwife": {
+    "ru": {"how": "аккредитация", "chance": 0.9, "conf": "В"},
+    "uk": {"how": "регистрация в NMC", "months": 2, "chance": 0.97, "conf": "В"},
+    "nl": {"how": "регистрация BIG", "months": 2, "chance": 0.97, "conf": "С"}
+   },
+   "paramedic": {
+    "ru": {"how": "аккредитация", "chance": 0.9, "conf": "В"},
+    "us": {"how": "экзамен NREMT", "fee": 0.008, "chance": 0.7, "retry": 3, "conf": "С", "src": "NREMT: с первой попытки сдают около 70%"},
+    "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"}
+   },
+   "physio": {
+    "us": {"how": "экзамен NPTE", "fee": 0.03, "chance": 0.85, "retry": 6, "conf": "С"},
+    "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
+    "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.85, "retry": 12, "conf": "С"}
+   },
+   "clinpsych": {
+    "us": {"how": "экзамен EPPP", "fee": 0.04, "chance": 0.75, "retry": 6, "conf": "С"},
+    "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
+    "de": {"how": "государственный экзамен психотерапевта", "chance": 0.9, "conf": "С"},
+    "nl": {"how": "регистрация BIG", "months": 2, "chance": 0.97, "conf": "С"}
+   },
+   "radiographer": {
+    "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
+    "us": {"how": "экзамен ARRT", "fee": 0.01, "chance": 0.85, "retry": 6, "conf": "С"},
+    "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.8, "retry": 12, "conf": "С"}
    }
   }
  }

@@ -30,6 +30,8 @@ const BASE = process.env.BASE === '1';
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200) : '')); };
 const note = t => console.log('     ' + t);
+// 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
+const NEW346 = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'prof346-data.js'), 'utf8'); return new Set([...t.matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 function helpers() {
@@ -64,7 +66,7 @@ function helpers() {
       const after = ['unis2791.js', 'windows273.js', 'study2733.js', 'fixes2756.js', 'fixes27537.js', 'time276.js', 'gate277b.js', 'pensions283.js', 'prefs2772.js', 'fixes27544.js'].filter(f => order.includes(f));
       check(d >= 0 && j === d + 1 && j < order.indexOf('bootstrap61.js') && after.every(f => order.indexOf(f) < d), 'index.html: prof290-data.js сразу перед prof290.js, после ' + after.join(', ') + ', перед bootstrap61.js', order.slice(Math.max(0, d - 3), j + 3));
       /* 295: prof290-data.js пересобран (match.json byUni — магистратура библиотечного дела) — ?v=295 */
-      check(/prof290-data\.js\?v=29[05]"/.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.63)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
+      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof290-data.js', 'prof290.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту, без перевода строки');
       check(/'life-offline-(29\d|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш 290 или новее');
@@ -93,7 +95,9 @@ function helpers() {
       check(now.n === was.n && hash(now.list) === hash(was.list), 'programs16 — тот же, что в выпуске: ' + was.n + ' программ байт в байт и в том же порядке (программ специальностей нет)', { now: now.n, was: was.n });
       check(now.list.every(t => !/"spec290"|-s290-/.test(t)), 'ни одной программы «-s290-» и spec290');
       check(hash(now.retired) === hash(was.retired) && hash(now.alias) === hash(was.alias), 'программы прежних вузов (' + was.retired.length + ') и «своего города» 279.1.4 (' + was.alias.length + ') — те же');
-      check(JSON.stringify(now.profs) === JSON.stringify(was.profs), 'professions16: те же профессии в том же порядке (зарплаты вакансий от номера не сдвигаются)');
+      /* 346: новые профессии пачек шага 4 — только в конце */
+      const tail346 = now.profs.slice(was.profs.length);
+      check(JSON.stringify(now.profs.slice(0, was.profs.length)) === JSON.stringify(was.profs) && tail346.every(id => NEW346.has(id)), 'professions16: те же профессии в том же порядке (зарплаты вакансий от номера не сдвигаются); новые шага 4 — в конце');
       // пул учёбы близких (autonomy55: программы страны, сертификат/колледж/бакалавриат, без предметов учителя)
       const pool = pg => pg.evaluate(() => Object.keys(countries).map(cc => cc + ':' + programs16.filter(q => q.country === cc && ['certificate', 'vocational', 'bachelor'].includes(q.level) && !q.subject26).map(q => q.id).join(',')));
       const pn = await pool(o.pg), pw = await pool(B.pg);
@@ -186,7 +190,7 @@ function helpers() {
       /* 295 после проверки: при homeDiplomaLicense295 (диплом своей страны даёт допуск сам) — ещё медсестра с дипломом колледжа (ru us jp de) */
       const has295 = fs.existsSync(path.join(ROOT, 'prof295.js')), home295 = has295 && /"homeDiplomaLicense295":true/.test(fs.readFileSync(path.join(ROOT, 'prof295-data.js'), 'utf8'));
       const loosen295 = has295 ? new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(home295 ? ['nurse'] : [])]) : new Set();
-      const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]));
+      const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]) && !NEW346.has(k.split(':')[1].split('/')[0]));
       check(!closed.length, 'ни одна профессия не закрылась ни у одного героя ни в одной стране', closed.slice(0, 3));
       check(!other.length, 'открылось только по правкам A (преподаватель университета, исследователь, ассистент исследования, музейный педагог)', other.slice(0, 6));
       const open = (snap, hero, id) => { const h = snap.heroes[hero]; return h && (h.all.includes(id) ? 25 : (h.some[id] || []).length); };
@@ -198,8 +202,9 @@ function helpers() {
         const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
         /* 295: снимок «до» шага 2 — разница только в смягчениях 295, ничего не закрылось (verify295_prof.js) */
         const d295 = saved ? G.diff(saved, snapNow) : {};
-        const only295 = Object.values(d295).every(v => !v.closed.length && v.opened.every(x => loosen295.has(x.split('/')[0])));
-        const same = saved && (JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) || loosen295.size && only295) && JSON.stringify(saved.professions) === JSON.stringify(snapNow.professions);
+        const only295 = Object.values(d295).every(v => !v.closed.length && v.opened.every(x => loosen295.has(x.split('/')[0]) || NEW346.has(x.split('/')[0])));
+        const profsNow = (snapNow.professions || []).filter(x => !NEW346.has(typeof x === 'string' ? x : x && x.id));
+        const same = saved && (JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) || (loosen295.size || NEW346.size) && only295) && JSON.stringify(saved.professions) === JSON.stringify(profsNow);
         check(same, 'снимок ворот совпадает с docs/prof290/gates-before.json (снимок «до» шага 2)', saved ? Object.keys(G.diff(saved, snapNow)).slice(0, 5) : 'нет файла');
         if (process.env.WRITE_GATES === '1') { snapNow.build = '290'; fs.writeFileSync(file, G.toFile(snapNow)); note('записан ' + file); }
       }
