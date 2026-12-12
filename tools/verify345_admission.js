@@ -150,7 +150,7 @@ async function page(browser, { country = 'de', seed = 345, gender = 'f', on = tr
         // Конец срока: место пропадает.
         const B2 = q && path16().applications.find(z => z.program === q.id);
         let lapse = null;
-        if (B2) { s.clock.ticks = B2.v345.end + 1; month345(); lapse = { st: B2.status, rec: s.log[0]?.title || '' }; }
+        if (B2) { B2.v345.ready = s.clock.ticks; s.clock.ticks = B2.v345.end + 1; month345(); lapse = { st: B2.status, rec: s.log[0]?.title || '' }; }
         // В месяц T − 1 начать можно.
         s = JSON.parse(S0); s.cash = 1e6; apply16(p.id); const C = path16().applications.find(z => z.program === p.id); C.roll = 0; __finishAdm(C); acceptStudy16(C.id);
         C.v345.T = s.clock.ticks + 1; C.v345.end = C.v345.T + 2;
@@ -216,7 +216,7 @@ async function page(browser, { country = 'de', seed = 345, gender = 'f', on = tr
         const why = startWhy2733(a, p, 'self');
         studyStart16(a.id, 'self'); if ($('#modal').open) closeModal();
         const started = !!path16().study;
-        s.clock.ticks = a.v345.end + 1; month345();
+        a.v345.ready = s.clock.ticks; s.clock.ticks = a.v345.end + 1; month345();
         x.languages[p.language] = keep;
         return { plain, cond: c.cond345, why0: c.why, v: a?.v345?.cond, why, started, st: a.status, rec: s.log[0]?.text || '', T, own: x.native.includes(p.language) };
       });

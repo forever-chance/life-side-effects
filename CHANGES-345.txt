@@ -67,9 +67,11 @@
 - Под navigator.webdriver без window.__adm345On всё выключено — тесты прежних сборок живут как раньше.
 
 Тесты
-- verify345_admission.js — 37 ok (с индексом), разделы 1–7 с INF=off — 28 ok, BASE=1 — 28 FAIL.
-- Смежные (по одному): verify2733_study 84/84, verify273_card 216/216, verify27514_budget 37/37, verify276_time 142/142,
-  verify295_prof 74/74, verify305_prof 85/85, verify299_jobs 106/106, verify322_grad 55/55, verify27537_pins 21/21.
-- verify320_student 40/41 и verify27914_ids 40/41 — так же на origin/main (раздел 0 у 320 ждёт director ?v=317.5x;
-  27914 — id подготовки в Квебеке), не 345.
+- verify345_admission.js — 57 ok (с индексом), разделы 1–11 с INF=off — 48 ok, BASE=1 — 48 FAIL.
+- После проверки и слияния с 344 (по одному): verify2733_study 82/82 (теперь с det27567), verify276_time 142/142,
+  verify27514_budget 37/37 (один прогон из трёх — 36/37, «кредит за машину» в «Долгах», на main проходит, 345 выключен —
+  мигание под нагрузкой), verify322_grad 55/55, verify310_emigr 59/59, verify305_prof 85/85, verify299_jobs 106/106,
+  verify273_card 216/216.
+- До проверки: verify295_prof 74/74, verify27537_pins 21/21; verify320_student 40/41 и verify27914_ids 40/41 — так же
+  на origin/main.
 - text_audit: новых замечаний нет.
