@@ -76,6 +76,9 @@ function jailed347(p){try{return typeof custodyActive145==='function'&&!!custody
 function city347(){try{return residenceCity();}catch(e){return '';}}
 function partner347(){try{return typeof currentPartner==='function'?currentPartner():null;}catch(e){return null;}}
 function met347(p){return (p?.social17?.meetings||0)>0;}
+// Герой дома: не на языковой программе, не в поездке, не в лагере, не под стражей (where278).
+function home347(){try{return typeof heroAt278!=='function'||heroAt278(t347()).at==='home';}catch(e){return true;}}
+function lang347(){try{return level16(country16[s.country][0])>=2;}catch(e){return true;}}
 function since347(t){try{return typeof sinceMonth273==='function'?sinceMonth273(t):'';}catch(e){return '';}}
 function freq347(){try{return typeof freq277==='function'?freq277('circ347'):1;}catch(e){return 1;}}
 function pickW347(list,w,key){
@@ -105,7 +108,7 @@ function meetOk347(q){return !!q&&q.alive&&q.country===s.country&&!jailed347(q)&
 function own347(I){return (s.people||[]).filter(q=>q.via347===I.id).length;}
 // Новый человек сети: возраст вокруг знакомящего, его город, «как знает его» — по зерну.
 function newMember347(I,kind,key){
- const z=st347(),n=z.made=(z.made||0)+1,k=key+'|'+n,city=I.country===s.country&&I.city18&&cities[s.country]?.includes(I.city18)?I.city18:city347();
+ const z=st347(),n=z.made=(z.made||0)+1,k=key+'|'+n,city=city347();
  const base=s.age<18?s.age:fin347(I.age,s.age),age=Math.max(s.age<18?Math.max(6,s.age-2):18,Math.round(base+(h347(k+'|age')*2-1)*C347.intro.ageSd));
  const list=T347.how[kind]||T347.how.friend;
  return calm347(k,()=>{
@@ -117,17 +120,20 @@ function newMember347(I,kind,key){
  });
 }
 // Кого из сети встретить: ещё не знакомые — первыми; сеть меньше предела — новый человек; иначе знакомый из сети.
-function fromNet347(I,kind,key,noNew=false){
+function fromNet347(I,kind,key,noNew=false,force=false){
  const all=net347(I),net=all.filter(meetOk347),unmet=net.filter(q=>!met347(q));
  if(unmet.length)return {p:unmet[Math.floor(h347(key+'|u')*unmet.length)],fresh:true};
- if(!noNew&&own347(I)<(C347.intro.cap[kind]||3)&&h347(key+'|n')<C347.intro.newP)return {p:newMember347(I,kind,key),fresh:true};
+ if(!noNew&&own347(I)<(C347.intro.cap[kind]||3)&&(force||h347(key+'|n')<C347.intro.newP))return {p:newMember347(I,kind,key),fresh:true};
  if(net.length)return {p:net[Math.floor(h347(key+'|k')*net.length)],fresh:false};
  return null;
 }
 function howText347(p,I){
- const kind=p.net347||'friend',list=T347.how[kind]||T347.how.friend;
- const raw=list[fin347(p.how347,0)%list.length];
- return say347(raw,{},{n:p.gender,i:I?.gender});
+ const H=T347.how,g={n:p.gender,i:I?.gender};
+ const mate=I&&partnerOf347(I);
+ if(mate&&mate.id===p.id){const wed=!!(p.npcMarried54||I.npcMarried54||I.married&&p.married||(s.family27?.unions||[]).some(u=>u.status==='together'&&[u.a,u.b].includes(p.id)&&[u.a,u.b].includes(I.id)&&u.married));return say347(wed?H.wed:H.mate,{},g);}
+ const list=H[p.net347]||null;
+ if(!list||p.via347!==I?.id||!Number.isFinite(p.how347))return say347(H.none,{},g);
+ return say347(list[p.how347%list.length],{},g);
 }
 function meet347(p,source,I,manual){
  socialTouch17(p,source);
@@ -135,7 +141,7 @@ function meet347(p,source,I,manual){
  try{remember(p,I?I.name+(I.gender==='f'?' познакомила':' познакомил')+' вас':'познакомились через своих');}catch(e){}
 }
 function pickFriend347(key){
- const list=(s.people||[]).filter(p=>p.alive&&p.role==='Друг'&&p.country===s.country&&(p.bond||0)>=C347.intro.minBond&&!archived347(p)&&!jailed347(p));
+ const city=city347(),list=(s.people||[]).filter(p=>p.alive&&p.role==='Друг'&&p.country===s.country&&(!p.city18||p.city18===city)&&(p.bond||0)>=C347.intro.minBond&&!archived347(p)&&!jailed347(p));
  return pickW347(list,p=>Math.max(1,(p.bond||0)-40),key);
 }
 // «Друзья друзей» и «Круг партнёра» — через сеть знакомящего. Без знакомящего — как раньше (никого).
@@ -143,8 +149,9 @@ function intro347(source,manual){
  const f=socialState17(),T=t347();
  if(s.age<6||s.dead||f.lastEncounter===T)return;
  const kind=source==='Круг партнера'?'partner':'friend',I=kind==='partner'?partner347():pickFriend347('intro|'+T);
- if(!I||I.alive===false)return;
+ if(!I||I.alive===false||!home347())return;
  f.lastEncounter=T;f.attempts=(f.attempts||0)+(manual?1:0);
+ if(!lang347()){if(manual)log347(T347.intro.bar,T347.intro.barText,'Общение');return;}
  const got=fromNet347(I,kind,'enc|'+I.id+'|'+T);
  if(!got)return;
  const p=got.p,o={N:p.name,I:I.name,H:howText347(p,I)};
@@ -172,7 +179,7 @@ function single347(q){
 function matchCands347(p){
  const P=partner347(),gap=Math.max(C347.match.ageMin,Math.min(p.age,99)*C347.match.ageGap),city=p.city18||null;
  return (s.people||[]).filter(q=>q!==p&&q.age>=18&&ACQ347.concat('Партнёр близкого').includes(q.role)&&!(P&&q.id===P.id)
-  &&q.country===p.country&&(!city||!q.city18||q.city18===city)&&Math.abs(q.age-p.age)<=gap&&single347(q)&&!kin347(q)&&!jailed347(q)
+  &&q.country===p.country&&!!city&&q.city18===city&&!q.meta27588&&Math.abs(q.age-p.age)<=gap&&single347(q)&&!kin347(q)&&!jailed347(q)
   &&wants347(p,q)&&wants347(q,p)&&q.via347!==p.id&&p.via347!==q.id);
 }
 function near347(p){return kin347(p)||(p.role==='Друг'&&(p.bond||0)>=C347.match.near)||(p.bond||0)>=C347.match.near+10;}
@@ -187,7 +194,7 @@ function pair347(p,q){
  }
 }
 function social347(p,rest){
- if(!on347()||!p||kin347(p)||p.married||p.npcMarried54)return null;
+ if(!on347()||!p||kin347(p)||p.married||p.npcMarried54||p.meta27588)return null;
  const a=p.agency55;if(!a||a.partner&&living(a.partner))return null;
  if((s.family27?.unions||[]).some(u=>u.status==='together'&&[u.a,u.b].includes(p.id)))return null;
  const T=t347(),key='match|'+p.id+'|'+T;
@@ -201,12 +208,17 @@ function social347(p,rest){
 }
 
 // ---------- 3. Круг знает, что человек ушёл ----------
-function scopes347(){try{return typeof circleScopes48==='function'?circleScopes48():[];}catch(e){return [];}}
-function retireAt347(p){try{return typeof retireAge283==='function'?retireAge283(p.country,s.year,p.gender):C347.leave.retire;}catch(e){return C347.leave.retire;}}
+// Круги героя без заведения нового: работодателя (company18) в первый месяц новой работы заводит career18 со своими
+// случайными числами — пока его нет, круги не читаем (null: «этот месяц пропустить»).
+function scopes347(){
+ if(s.job&&!s.job.company18)return null;
+ try{return typeof circleScopes48==='function'?circleScopes48():[];}catch(e){return [];}
+}
 function noticed347(p){return (p.social17?.meetings||0)>=C347.leave.touch||(p.bond||0)>=C347.leave.bond;}
 function sync347(z){
  const x=s.social48;if(!x?.scopes)return;
- const cur=new Map(scopes347().filter(sc=>sc.active).map(sc=>[sc.key,sc]));
+ const all=scopes347();if(!all)return;
+ const cur=new Map(all.filter(sc=>sc.active).map(sc=>[sc.key,sc]));
  z.occ??={};
  for(const [key,rec] of Object.entries(x.scopes)){
   const sc=cur.get(key);if(!sc||!Array.isArray(rec.roster))continue;
@@ -217,9 +229,10 @@ function sync347(z){
    if(jailed347(p)){keep.push(id);continue;}
    const city=sc.city||(sc.country===s.country?city347():null);
    let why=null;
-   if(p.country!==sc.country||!sc.international&&city&&p.city18&&p.city18!==city)why='moved';
-   else if(sc.kind==='work'&&p.age>=retireAt347(p)&&!(p.contexts48?.[key]==='mentor'))why='retired';
-   else if(sc.kind==='work'&&String(p.occupation||'')!==z.occ[id]&&!String(p.occupation||'').includes(rec.title))why='job';
+   const occ=String(p.occupation||'');
+   // Курсы: у круга нет своего города — переезд не считается. Пенсия — когда её поставил aging58 (занятие), не по возрасту.
+   if(p.country!==sc.country||sc.kind!=='course'&&!sc.international&&city&&p.city18&&p.city18!==city)why='moved';
+   else if(sc.kind==='work'&&occ!==z.occ[id]&&!occ.includes(rec.title))why=/пенси/i.test(occ)?'retired':'job';
    if(!why){keep.push(id);continue;}
    leave347(p,key,rec,why,sc);
   }
@@ -240,8 +253,10 @@ function openKeys347(){try{return typeof ctx27527==='function'?ctx27527().open:n
 function former347(p){
  if(!p)return null;
  const open=openKeys347();
- if(p.left347&&/^work:/.test(p.left347.key))return p.left347.title||'';
- for(const [k,r] of Object.entries(p.contexts48||{}))if(/^work:/.test(k)&&!open.has(k))return s.social48?.scopes?.[k]?.title||'';
+ const sc=s?.social48?.scopes||{};
+ if(p.left347&&/^work:/.test(p.left347.key)&&sc[p.left347.key])return p.left347.title||'';
+ // Только круги работы самого героя (после продолжения 274 у нового героя свой s.social48 — круги умершего не в счёт).
+ for(const k of Object.keys(p.contexts48||{}))if(/^work:/.test(k)&&!open.has(k)&&sc[k])return sc[k].title||'';
  return null;
 }
 function colleagueNow347(p){
@@ -250,7 +265,7 @@ function colleagueNow347(p){
 }
 
 // ---------- 4. Прежние коллеги ----------
-function workKeys347(){return scopes347().filter(sc=>sc.kind==='work').map(sc=>sc.key);}
+function workKeys347(){const a=scopes347();return a?a.filter(sc=>sc.kind==='work').map(sc=>sc.key):null;}
 function formerItem347(z,key){
  const rec=s.social48?.scopes?.[key];if(!rec)return;
  const ids=(rec.roster||[]).map(id=>living(id)).filter(p=>p&&!p.left347&&(met347(p)||(p.bond||0)>=C347.leave.bond))
@@ -289,6 +304,7 @@ function items347(){
 }
 // Встреча с бывшими коллегами: раз в год (в среднем — former.meet), зарисовка.
 function formerMeet347(z,T){
+ if(!home347())return;
  const list=(s.people||[]).filter(p=>p.alive&&p.keep347&&p.country===s.country&&(!p.city18||p.city18===city347())&&!archived347(p)&&!jailed347(p)
   &&T-fin347(z.fm?.[p.id],-99)>=C347.former.gap&&T-fin347(p.keep347.t,T)>=6);
  for(const p of list){
@@ -303,7 +319,7 @@ function formerMeet347(z,T){
 
 // ---------- 5. Рекомендации и «Позвать знакомого» ----------
 function refRole347(p){
- const ctx=Object.values(p.contexts48||{}),f=p.gender==='f',R=T347.ref.role;
+ const own=s?.social48?.scopes||{},ctx=Object.entries(p.contexts48||{}).filter(([k])=>own[k]).map(([,v])=>v),f=p.gender==='f',R=T347.ref.role;
  if(ctx.includes('mentor'))return {k:'mentor',w:f?R.mentorF:R.mentor};
  if(colleagueNow347(p))return {k:'colleague',w:R.colleague};
  if(former347(p)!==null)return {k:'former',w:f?R.formerF:R.former};
@@ -341,7 +357,8 @@ function refOpt347(p,r){
 }
 // Своё дело: кого можно позвать.
 function hireCands347(b){
- const [a0,a1]=C347.hire.age,P=partner347(),staff=new Set(b.staff155||[]);
+ const [a0,a1]=C347.hire.age,P=partner347(),own=(typeof bzOwned272==='function'?bzOwned272():[]).concat(s.enterprise152||[]);
+ const staff=new Set(own.flatMap(x=>x?.staff155||[]));
  return (s.people||[]).filter(p=>p.alive&&p.age>=a0&&p.age<=a1&&p.country===b.country&&p.city18===b.city&&!staff.has(p.id)&&!(P&&p.id===P.id)
   &&!jailed347(p)&&(ACQ347.includes(p.role)||kin347(p)&&!['Ребенок','Внук','Внучка'].includes(p.role)||p.role==='Ребенок'&&p.age>=18)&&p.id!=='player')
   .sort((a,b)=>Number(jobless347(b))-Number(jobless347(a))||(b.bond||0)-(a.bond||0)||String(a.id).localeCompare(String(b.id)));
@@ -358,6 +375,19 @@ function hireWhy347(b){
  if(b.cash<wage*(staff.length+1)*2)return T347.hire.money;
  return '';
 }
+// Наём прежним путём (hireEnterprise155 со всеми обёртками: журнал 272, проверки, зарплата): вместо нового человека —
+// этот. person на один вызов отдаёт его, s.people.push его не дублирует, запись «Сотрудник принят» — своя (ниже).
+function hireVia347(b,p){
+ if(typeof hireEnterprise155!=='function')return false;
+ const keepP=person,keepLog=log,arr=s.people;let ok=false;
+ person=function(){person=keepP;return p;};
+ arr.push=function(...x){return Array.prototype.push.apply(this,x.filter(q=>!this.includes(q)));};
+ log=function(title,...r){if(title==='Сотрудник принят')return;return keepLog.call(this,title,...r);};
+ try{ok=calm347('hire|'+b.id+'|'+p.id,()=>!!hireEnterprise155(b.id));}
+ catch(e){console.error(e);ok=false;}
+ finally{person=keepP;log=keepLog;delete arr.push;}
+ return ok&&(b.staff155||[]).includes(p.id);
+}
 function hireMenu347(id){
  const b=s.enterprise152;if(!b||b.id!==id)return;
  const H=T347.hire,T=t347(),wage=enterpriseWage155(b),why=hireWhy347(b);
@@ -369,9 +399,9 @@ function hireMenu347(id){
    fn:()=>{
     if(hireWhy347(b)||!(typeof hireEnterprise155==='function'))return;
     const ok=h347('hire|'+b.id+'|'+p.id+'|'+n)<pr;p.hire347=n+1;
+    if(ok&&!hireVia347(b,p))return toast(hireWhy347(b)||T347.hire.closed);
     if(ok){
-     const staff=enterpriseStaff155(b);b.staff155=[...staff.map(q=>q.id),p.id];
-     p.occupation=say347(H.occ,{W:b.title});p.staff347=b.id;
+     p.staff347=b.id;
      log347(say347(H.yes,{N:p.name}),say347(H.yesText,{N:p.name,W:q347(b.title),M:money(wage)},{n:p.gender}),'Своё дело');
     }else{
      p.hireNo347=T+C347.hire.again;
@@ -388,15 +418,14 @@ window.hireMenu347=hireMenu347;
 
 // ---------- 6. Компания партнёра, общие друзья, конференции, «Познакомить своих» ----------
 function partnerCompany347(z,T){
- const P=partner347();if(!P||!P.alive||s.age<18||P.country!==s.country||(P.city18&&P.city18!==city347()))return;
+ const P=partner347();if(!home347()||!lang347()||!P||!P.alive||s.age<18||P.country!==s.country||(P.city18&&P.city18!==city347()))return;
  (z.ps??={})[P.id]??=T;
  if(z.pc?.[P.id]!=null||T-z.ps[P.id]<C347.pc.after)return;
  if(h347('pc|'+P.id+'|'+T)>=C347.pc.p*freq347())return;
  const got=[];
- for(let i=0;i<C347.pc.n;i++){const r=fromNet347(P,'partner','pc|'+P.id+'|'+T+'|'+i);if(r&&r.fresh&&!got.includes(r.p))got.push(r.p);}
+ for(let i=0;i<C347.pc.n;i++){const r=fromNet347(P,'partner','pc|'+P.id+'|'+T+'|'+i,false,true);if(r&&r.fresh&&!got.includes(r.p)){got.push(r.p);meet347(r.p,'Круг партнера',P,false);}}
  (z.pc??={})[P.id]=T;
  if(!got.length)return;
- for(const p of got)meet347(p,'Круг партнера',P,false);
  log347(say347(T347.pc.rec,{I:P.name}),say347(T347.pc.text,{I:P.name,L:got.map(p=>p.name).join(', ')}),'Общение');
 }
 function split347(P){
@@ -408,7 +437,7 @@ function split347(P){
  for(const q of ppl){
   const pr=(q.bond||0)>=S.bond?S.hi:S.lo;
   if(h347('split|'+P.id+'|'+q.id)<pr)keep.push(q);
-  else{drift.push(q);q.bond=cl347((q.bond||0)+S.drift.bond,0,100);rel347(q,{affection:S.drift.affection},'split|'+P.id);q.side347={ex:P.id,t:t347()};}
+  else{drift.push(q);rel347(q,S.drift,'split|'+P.id);q.side347={ex:P.id,t:t347()};} // rel пересчитывает близость и lastBond — без второго спада от enrichPerson
  }
  const parts=[];
  if(keep.length)parts.push(say347(T347.split.keep,{L:keep.map(q=>q.name).join(', ')}));
@@ -464,14 +493,17 @@ function introMenu347(aId){
 }
 window.introMenu347=introMenu347;
 
-// Дружба тает без контакта: раз в квартал −1 к близости и теплу после года тишины, не ниже fade.floor.
+// Дружба тает без контакта: между годом и тремя годами тишины (дальше — прежний спад social17) раз в квартал −1 к
+// близости, не ниже fade.floor. Тепло, доверие и напряжение подтягивает прежний enrichPerson (как любой сдвиг близости).
 function fade347(T){
  if(T%3!==0)return;
+ const F=C347.fade;
  for(const p of s.people||[]){
-  if(!p.alive||p.role!=='Друг'||kin347(p))continue;
-  if(T-contact347(p)<C347.fade.after)continue;
-  if((p.bond||0)>C347.fade.floor)p.bond=Math.max(C347.fade.floor,(p.bond||0)-1);
-  if(p.inner&&(p.inner.affection||0)>C347.fade.floor)p.inner.affection=Math.max(C347.fade.floor,p.inner.affection-1);
+  if(!p.alive||p.role!=='Друг'||kin347(p)||p.social17?.inactive)continue;
+  const quiet=T-contact347(p);
+  if(quiet<F.after||quiet>=F.until)continue;
+  if((p.bond||0)<=F.floor)continue;
+  calm347('fade|'+p.id+'|'+T,()=>{try{enrichPerson(p);p.bond=Math.max(F.floor,(p.bond||0)-1);enrichPerson(p);}catch(e){console.error(e);}});
  }
 }
 
@@ -488,13 +520,12 @@ function month347(){
  z.mt=T;
  if(z.t0==null){
   // Мягкий вход: снимок кругов и занятий; событий задним числом нет.
-  z.t0=T;z.ws=workKeys347();z.occ={};
+  z.t0=T;z.ws=workKeys347()||[];z.occ={};
   for(const rec of Object.values(s.social48?.scopes||{}))for(const id of rec.roster||[]){const p=living(id);if(p)z.occ[id]=String(p.occupation||'');}
   return;
  }
  const ws=workKeys347();
- for(const key of z.ws||[])if(!ws.includes(key)&&s.age>=16)formerItem347(z,key);
- z.ws=ws;
+ if(ws){for(const key of z.ws||[])if(!ws.includes(key)&&s.age>=16)formerItem347(z,key);z.ws=ws;}
  for(const it of z.items||[])if(it.st==='open'&&T>it.until){it.st='expired';const names=it.kept.map(id=>living(id)?.name).filter(Boolean);if(names.length)log347(say347(T347.former.rec,{W:q347(it.title)}),say347(T347.former.recText,{L:names.join(', ')}),'Общение');}
  fade347(T);
  try{partnerCompany347(z,T);}catch(e){console.error(e);}
@@ -674,12 +705,12 @@ function circlesMenu347(){
 window.circlesMenu347=circlesMenu347;
 if(B347.actionCatalog24)actionCatalog24=function(...a){
  const list=B347.actionCatalog24.apply(this,a);
- try{if(flag347()&&s)list.push({id:'circles347',group:'Люди',label:T347.menu.find,keywords:T347.menu.findKw,reason:'',fn:circlesMenu347});}catch(e){console.error(e);}
+ try{if(flag347()&&s&&s.age>=6)list.push({id:'circles347',group:'Люди',label:T347.menu.find,keywords:T347.menu.findKw,reason:'',fn:circlesMenu347});}catch(e){console.error(e);}
  return list;
 };
 if(B347.activitiesView)activitiesView=function(...a){
  const html=B347.activitiesView.apply(this,a);
- try{if(flag347()&&s&&!s.dead)return html+'<section class="activity-box"><h3>'+esc(T347.menu.title)+'</h3><button onclick="circlesMenu347()">'+esc(T347.menu.title)+'</button></section>';}catch(e){}
+ try{if(flag347()&&s&&!s.dead&&s.age>=6)return html+'<section class="activity-box"><h3>'+esc(T347.menu.title)+'</h3><button onclick="circlesMenu347()">'+esc(T347.menu.title)+'</button></section>';}catch(e){}
  return html;
 };
 

@@ -284,6 +284,125 @@ async function page(browser, { country = 'de', seed = 347, gender = 'f', flag = 
       await ctx.close();
     }
 
+
+    // ---------- 11. По проверке xhigh ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 3473 });
+      const r = await ev(pg, () => {
+        if (typeof intro347 !== 'function') return { none: true };
+        const out = {};
+        __adult(34);
+        // P2-1: партнёр подруги — «её муж/партнёр», а не «коллега»; без «как знает» — нейтрально.
+        const F = __friend(70, 'f');
+        const X = person('Партнёр близкого', 35, 'm', s.country); X.city18 = residenceCity(); s.people.push(X); enrichPerson(X); X.background55 = true; X.role = 'Партнёр близкого';
+        adultState55(F).partner = X.id; adultState55(X).partner = F.id;
+        const O = __person('Знакомый', 40, 33, 'm'); O.introducedBy19 = F.id;
+        const seen = {};
+        for (let i = 0; i < 6; i++) { s.clock.ticks++; const p = socialEncounter17('Друзья друзей', true); if (p) seen[p.id] = 1; }
+        out.mateRec = __recs(/^Знакомство через своих · /).filter(x => x.includes(X.name + ' — ')).map(x => x.split(' — ').slice(-1)[0]);
+        out.oldHow = howText347(O, F);
+        out.anyColleague = __recs(/^Знакомство через своих · /).filter(x => new RegExp(X.name + ' — (её|его) коллега').test(x)).length;
+        // P2-2: дружба тает — только близость −1, тепло подтягивается один раз, пол 45, после 36 мес. — прежний спад.
+        const Q = __friend(75, 'f'); Q.inner.affection = 75; Q.inner.trust = 75; Q.bond = 75; Q.lastBond = 75; Q.inner.strain = 10;
+        Q.social17.last = s.clock.ticks - 13; Q.contactTick05 = null; Q.personalLast27527 = null; Q.return27527 = null; Q.lastVisit = -10;
+        s.clock.ticks += (3 - s.clock.ticks % 3) % 3 || 3; fade347(s.clock.ticks); render();
+        out.fade1 = [Q.bond, Math.round(Q.inner.affection * 10) / 10];
+        for (let k = 0; k < 40; k++) { s.clock.ticks += 3; Q.social17.last = s.clock.ticks - 13; fade347(s.clock.ticks); render(); }
+        out.fadeFloor = [Q.bond, Math.round(Q.inner.affection)];
+        const Q2 = __friend(70, 'm'); Q2.social17.last = s.clock.ticks - 40; Q2.social17.inactive = true; Q2.contactTick05 = null; Q2.personalLast27527 = null; Q2.return27527 = null;
+        const b2 = Q2.bond; s.clock.ticks += 3; fade347(s.clock.ticks); out.fadeOld = [b2, Q2.bond];
+        // P3-3: общие друзья — один сдвиг через rel.
+        const P = __partner(); const q = __friend(55, 'f'); q.via347 = P.id; q.inner.affection = 55; q.inner.trust = 55; q.bond = 55; q.lastBond = 55; render();
+        const before = [q.inner.affection, q.inner.trust]; circ347Cfg.split.lo = 0; circ347Cfg.split.hi = 0; endPair27579(P, 'player'); render();
+        out.split = { before, after: [q.inner.affection, q.inner.trust], side: !!q.side347 };
+        // P3-4: чужие круги работы (умершего героя) — не «Бывший коллега», наставник умершего — не в рекомендациях.
+        const d1 = __person('Знакомый', 30, 40, 'm'); d1.contexts48 = { 'work:employer-dead-hero': 'colleague' };
+        const d2 = __person('Знакомый', 30, 50, 'm'); d2.contexts48 = { 'work:employer-dead-hero2': 'mentor' }; d2.inner.trust = 70;
+        out.deadLab = npcCard(d1).match(/<div class="eyebrow">([^<]*)</)?.[1] || '';
+        out.deadCats = circleCats27527(d1);
+        const g = __cap(() => referralMenu(), /^Попросить рекомендацию/);
+        out.deadRef = (g?.o || []).some(o => o.label.startsWith(d2.name));
+        // P3-5: компания партнёра — два разных человека.
+        const P2 = __partner(); const z = st347(); if (z.t0 == null) { z.mt = null; month347(); }
+        z.ps = { [P2.id]: s.clock.ticks - 20 }; delete z.pc; circ347Cfg.pc.p = 1; s.clock.ticks++; z.mt = null; month347();
+        const pc = __recs(/^Компания партнёра · /).filter(x => x.includes(P2.name))[0] || '';
+        out.pc = (pc.split(': ').slice(-1)[0] || '').replace(/\.$/, '').split(', ').length;
+        // P3-6: коллега старше пенсионного возраста — не «на пенсии», пока занятие не «Пенсия»; с «Пенсия» — «На пенсии».
+        circleScopes48().forEach(circleRecord48);
+        const sc = circleScopes48().find(x => x.kind === 'work' && x.active);
+        if (sc) {
+          const m = circleMember48(sc); m.age = 70; m.social17 = { meetings: 4, circles: [], last: s.clock.ticks }; m.bond = 60;
+          s.clock.ticks++; z.mt = null; pre347(); month347(); s.clock.ticks++; z.mt = null; pre347(); month347();
+          out.oldStays = s.social48.scopes[sc.key].roster.includes(m.id);
+          m.occupation = 'Пенсия'; s.clock.ticks++; z.mt = null; pre347(); month347();
+          out.retired = m.left347?.why || null;
+          out.retRec = __recs(/^На пенсии · /).some(x => !/теперь пенсия/.test(x));
+        }
+        // P3-7: первый месяц новой работы — company18 не заводится, Math.random не тратится.
+        const keepJob = s.job; s.job = generateJob(); delete s.job.company18; s.clock.ticks++; z.mt = null;
+        const stop = __rand(); pre347(); out.co = { draws: stop(), made: !!s.job.company18 };
+        s.job = keepJob;
+        // P3-8: круг курсов — без «Переехал».
+        const xc = s.social48 ??= { scopes: {}, invitations: [], history: [] };
+        s.studyTrack = { id: 'tr347', circleId48: 'cc347', grades: 60 };
+        const cs = circleScopes48().find(x => x.kind === 'course');
+        if (cs) {
+          const r2 = circleRecord48(cs); const cm = __person('Знакомый', 50, 30, 'f'); cm.city18 = cities[s.country].find(c => c !== residenceCity()); r2.roster.push(cm.id);
+          s.clock.ticks++; z.mt = null; pre347(); month347(); s.clock.ticks++; z.mt = null; pre347(); month347();
+          out.course = r2.roster.includes(cm.id) && !cm.left347;
+        } else out.course = 'noscope';
+        delete s.studyTrack;
+        // P3-11: пара без city18 — нет; «мета» 275.88 — не свободна.
+        const A = __person('Знакомый', 30, 30, 'f'), B = __person('Знакомый', 30, 31, 'm');
+        A.orientation = B.orientation = 'hetero'; A.unavailable18 = B.unavailable18 = false; delete B.city18;
+        const Mt = __person('Знакомый', 30, 30, 'm'); Mt.orientation = 'hetero'; Mt.unavailable18 = false; Mt.meta27588 = { of: 'x', t0: 0 };
+        adultState55(A); delete B.city18; out.cands = matchCands347(A).map(q => q.id).filter(id => id === B.id || id === Mt.id).map(id => id === B.id ? 'B:' + B.city18 : 'Mt').length; out.candsW = matchCands347(A).filter(q => q.id === B.id || q.id === Mt.id).map(q => q.id === B.id ? 'B:' + q.city18 : 'Mt:' + JSON.stringify(q.meta27588));
+        // P3-10: на языковой программе знакомств нет; языковой барьер — «Разговор без продолжения».
+        const T0 = s.clock.ticks; s.languageStays53 = { trips: [{ status: 'away', departed: T0, ends: T0 + 5, country: 'fr' }] };
+        const n0 = s.people.length; s.clock.ticks++; out.away = socialEncounter17('Друзья друзей', true) === undefined && s.people.length === n0;
+        s.languageStays53 = { trips: [] };
+        const L = level16; level16 = () => 1; s.clock.ticks++; socialEncounter17('Друзья друзей', true); level16 = L;
+        out.bar = s.log[0]?.title === 'Разговор без продолжения';
+        // P3-11: кнопка «Круги общения» — с 6 лет.
+        const age0 = s.age; s.age = 4; out.small = actionCatalog24().some(a => a.id === 'circles347') || /circlesMenu347/.test(activitiesView()); s.age = age0;
+        // P3-9: наём — через hireEnterprise155 (журнал 272), один человек — одно дело.
+        s.cash = Math.max(s.cash, 1e7);
+        const sp = Object.keys(enterpriseSpecialties153.services || {}).find(k => k !== 'school196' && (typeof enterpriseAvailable253 !== 'function' || enterpriseAvailable253(k))) || null;
+        let b = null; try { if (startEnterprise152('services', 'Проверка', sp, false)) { b = s.enterprise152; b.staff155 = []; b.cash = 1e6; b.mode263 = 'self'; } } catch (e) { out.bizErr = String(e); }
+        s.pending = []; __close();
+        if (b) {
+          const H = __person('Знакомый', 95, 30, 'm'); H.occupation = 'Без работы'; H.city18 = b.city; H.inner.trust = 95;
+          circ347Cfg.hire.min = .999; circ347Cfg.hire.max = .9999;
+          const n1 = s.people.length, stop2 = __rand();
+          const hm = __cap(() => hireMenu347(b.id), /^Позвать знакомого/); hm?.o.find(o => o.label.startsWith(H.name + ' · '))?.fn(); __close();
+          out.hire = { in: (b.staff155 || []).includes(H.id), log: (b.staffLog272 || []).some(x => x && (x.id === H.id || x.person === H.id) && /hired/.test(JSON.stringify(x))), dup: s.people.length - n1, draws: stop2(), rec: __recs(/^Сотрудник из знакомых · /).length, base: __recs(/^Сотрудник принят$/).length };
+          out.hireAgain = hireCands347(b).some(p => p.id === H.id);
+        }
+        out.bad = __bad(); out.err = window.__err347 || null;
+        return out;
+      });
+      if (r.error || r.none) check(false, '11. сценарий', r);
+      else {
+        check(r.mateRec.length >= 1 && r.mateRec.every(x => /^(её|его) (муж|партнёр)\.$/.test(x)) && !r.anyColleague, '11. P2-1: партнёр подруги — «её муж/партнёр», не «коллега»', r.mateRec);
+        check(/^(знакомый|знакомая) (её|его)$/.test(r.oldHow), '11. P2-1: человек без «как знает» — нейтрально', r.oldHow);
+        check(r.fade1[0] === 74 && r.fade1[1] === 74, '11. P2-2: тает — близость −1 и тепло −1, не вдвое', r.fade1);
+        check(r.fadeFloor[0] === 45 && r.fadeFloor[1] >= 44, '11. P2-2: пол 45 держится', r.fadeFloor);
+        check(r.fadeOld[0] === r.fadeOld[1], '11. P2-2: после трёх лет тишины — только прежний спад social17', r.fadeOld);
+        check(r.split.side && Math.round(r.split.before[0] - r.split.after[0]) === 8 && Math.round(r.split.before[1] - r.split.after[1]) === 3, '11. P3-3: общие друзья — один сдвиг через rel', r.split);
+        check(!/коллег/i.test(r.deadLab) && !r.deadCats.includes('Бывшие коллеги') && !r.deadRef, '11. P3-4: круги умершего героя — не «Бывший коллега», наставник — не в рекомендациях', [r.deadLab, r.deadCats, r.deadRef]);
+        check(r.pc === 2, '11. P3-5: компания партнёра — два человека', r.pc);
+        check(r.oldStays === true && r.retired === 'retired' && r.retRec, '11. P3-6: пенсия — по занятию «Пенсия», не по возрасту', [r.oldStays, r.retired, r.retRec]);
+        check(r.co.draws === 0 && !r.co.made, '11. P3-7: первый месяц новой работы — company18 не заводится, Math.random не тратится', r.co);
+        check(r.course === true, '11. P3-8: круг курсов — без «Переехал»', r.course);
+        check(r.cands === 0, '11. P3-11: пара без city18 и «мета» 275.88 — не кандидаты', r.candsW);
+        check(r.away && r.bar, '11. P3-10: на программе — без знакомств; языковой барьер', [r.away, r.bar]);
+        check(!r.small, '11. P3-11: «Круги общения» — с 6 лет', r.small);
+        check(r.hire && r.hire.in && r.hire.log && r.hire.dup === 0 && r.hire.draws === 0 && r.hire.rec === 1 && r.hire.base === 0 && !r.hireAgain, '11. P3-9: наём через hireEnterprise155 (журнал 272), без дубля, одна запись, второй раз не позвать', [r.hire, r.hireAgain, r.bizErr]);
+        check(!r.bad.length && !r.err, '11. NaN нет', [r.bad, r.err]);
+      }
+      check(!errors.length, '11. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
     // ---------- 10. Три года хода времени ----------
     {
       const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 3472 });
