@@ -16,6 +16,7 @@
 //  6. Сцены: «Новый человек» и «Уже знают» ставятся месяцем; пять окон открываются, кнопки меняют отношения и пишут
 //     запись; «поговорит с родителями» — шанс на кнопке = исход.
 //  7. Отрисовка и окно «Родня и свойственники» не пишут, NaN нет, «Найти действие».
+//  8. Старое сохранение — снимок (отчим, который уже был, — без окна); пять лет жизни — сцены приходят сами.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -192,16 +193,18 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
         m.alive = false; m.died54 = { tick: s.clock.ticks, year: s.year, age: m.age };
         transferCare137(m, 'loss');
         const c = ensureFamily17().care136;
-        const out = { kind: c?.kind, who: c?.caregiverId === aunt.id, occ: s.housing.occupant === aunt.id, mode: s.housing.mode };
+        const isAunt = id => { const q = s.people.find(p => p.id === id); const rr = q && kinRelation274(kinGraph274(s), 'player', q.id); return !!(rr && rr.kind === 'blood' && rr.u === 2 && rr.d === 1 && q.alive); };
+        const out = { kind: c?.kind, who: isAunt(c?.caregiverId), occ: s.housing.occupant === c?.caregiverId, mode: s.housing.mode, lab: __lab(s.people.find(p => p.id === c?.caregiverId) || {}) };
         // Пересмотр приёмной семьи: ребёнок в приёмной семье, тётя с близостью 50 — забирает.
         const guard = person('Приёмный опекун', 45, 'f', s.country); guard.city18 = residenceCity(); s.people.push(guard); enrichPerson(guard);
         placeChild140(guard, m.id, 'foster', 'loss');
-        aunt.bond = 50; ensureFamily17().care136.reviewed140 = s.clock.ticks - 7;
+        for (const p of s.people) if (isAunt(p.id)) { p.bond = 50; p.country = s.country; } ensureFamily17().care136.reviewed140 = s.clock.ticks - 7;
         const rv = reviewFosterCare140();
         const c2 = ensureFamily17().care136;
-        out.review = { r: rv, kind: c2?.kind, who: c2?.caregiverId === aunt.id };
+        out.review = { r: rv, kind: c2?.kind, who: isAunt(c2?.caregiverId) };
         // Продолжение за ребёнка: родителей нет, бабушек нет — тётя (minorHome274).
-        const fake = { id: 'k339', country: aunt.country, city18: aunt.city18 };
+        const sib = makeSibling274([m, f], 35, 'f', { country: s.country, city: residenceCity() }); sib.country = s.country;
+        const fake = { id: 'k339', country: s.country, city18: residenceCity() };
         const g2 = kinGraph274(s); g2.parents.set('k339', new Set(['player'])); g2.people.set('k339', fake);
         const hero = { ...s, people: s.people };
         out.minor = minorHome274(hero, g2, fake);
@@ -338,6 +341,35 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
       check(!BASE && r && r.same, '7. отрисовка, окно «Родня и свойственники» и подписи ничего не пишут', r && r.diff);
       check(!BASE && r && r.opts >= 2 && r.cat, '7. окно «Родня и свойственники» со списком; «Найти действие»', r);
       check(!errors.length, '7. без ошибок', errors);
+      await ctx.close();
+    }
+    // ---------- 8. Жизнь: старое сохранение — снимок, дальше сцены приходят сами ----------
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3398, country: 'tr', gender: 'f' });
+      const r = await ev(pg, () => {
+        __adult(27);
+        // «Старое сохранение»: у мамы уже есть новый партнёр — после снимка окна о нём нет.
+        const mom = s.people.find(p => p.role === 'Мать' && p.alive);
+        let st = null;
+        if (mom) { for (const u of s.family27.unions) if ([u.a, u.b].includes(mom.id) && u.status === 'together') u.status = 'separated'; st = person('Партнёр близкого', mom.age + 1, 'm', s.country); st.city18 = mom.city18; s.people.push(st); enrichPerson(st); s.family27.unions.push({ id: 'u-old', a: mom.id, b: st.id, status: 'together', since: s.clock.ticks - 30, married270: s.clock.ticks - 30 }); }
+        delete s.kin339;
+        __month(true);
+        const snapStep = !st || (s.kin339.st || {})[st.id] !== undefined && !s.pending.some(q => q.type === 'step339');
+        s.pending = [];
+        const P = __partner('m'); P.partnerSince = s.year;
+        const seen = {};
+        for (let i = 0; i < 60; i++) {
+          __month(true);
+          for (const q of s.pending) if (/339$/.test(q.type)) seen[q.type] = (seen[q.type] || 0) + 1;
+          for (const h of s.director277?.g?.held || []) if (/339$/.test(h.q?.type || '')) seen[h.q.type] = (seen[h.q.type] || 0) + 1;
+          s.pending = []; if (s.director277?.g) s.director277.g.held = []; if ($('#modal').open) closeModal();
+          if (i === 20) { const b = person('Ребенок', 0, 'f', s.country); b.role = 'Ребенок'; b.city18 = residenceCity(); s.people.push(b); }
+        }
+        return { snapStep, seen, bad: __bad(), err: window.__err339 || null, pf: Object.keys(s.kin339.pf || {}).length };
+      });
+      check(!BASE && r && r.snapStep, '8. старое сохранение: отчим, который уже был, отмечен снимком — окна нет', r);
+      check(!BASE && r && r.pf === 1 && Object.keys(r.seen).length >= 2, '8. 5 лет жизни с партнёром: родня партнёра заведена, сцены 339 приходят сами (не меньше двух видов)', r && r.seen);
+      check(!BASE && r && !r.bad.length && !r.err && !errors.length, '8. без NaN и ошибок', { bad: r && r.bad, err: r && r.err, errors });
       await ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
