@@ -193,6 +193,31 @@ function propCourt341(id,auto){
  if(auto)return;
  save();try{render();}catch(e){}
 }
+// Прогноз: пока пункт ждёт, срок решит суд — рассрочка с месяца после срока (правило 275.93, как иск 334).
+function propLine341(L){
+ try{
+  if(!L||L.minor||typeof base93==='undefined'||base93==null||!on341())return L;
+  const Z=st341r()?.p;if(!Z||!Array.isArray(L.out))return L;
+  const t=t341(),M=C341.prop.courtMonths;
+  for(const id of Object.keys(Z)){
+   const o=propOpen341(id);if(!o)continue;
+   const until=o.z.t+C341.prop.wait;
+   if(t>until&&t<=until+M)L.out.push({id:'prop341f',label:fill341(T341.propBill,o.E),v:(courtAmt341(o.z,o.E)+courtFee341())/M});
+  }
+ }catch(e){console.error(e);}
+ return L;
+}
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.lines27514==='function'){
+ const lb=lifestyleBase282.lines27514;
+ lifestyleBase282.lines27514=function(...a){return propLine341(lb.apply(this,a));};
+}
+if(typeof depMonth294==='function'){
+ const dm=depMonth294;
+ depMonth294=function(L,...a){
+  if(L&&Array.isArray(L.out)&&L.out.some(l=>l&&l.id==='prop341f'))L={...L,out:L.out.filter(l=>!l||l.id!=='prop341f')};
+  return dm.call(this,L,...a);
+ };
+}
 // Месяц: выплаченное по счетам — бывшему; суд по сроку.
 function propMonth341(){
  for(const d of s.debts||[]){
