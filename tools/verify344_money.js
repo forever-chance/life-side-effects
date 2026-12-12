@@ -429,8 +429,10 @@ async function page(browser, { country = 'es', seed = 344, gender = 'f', flag = 
         st.late = [{ t: T, k: 'bank', cc: 'de' }, { t: T, k: 'bank', cc: 'de' }, { t: T, k: 'bank', cc: 'de' }];
         const mq = moveQuote40('rent', s.housing.area || 'center'); out.mq = mq.credit344 || 0;
         // ж) запись «выправляется» при выходе из плохой
-        st.lv = 'bad'; st.cc = s.country; st.mt = -1; st.rt = {}; st.late = [{ t: T, k: 'bank', cc: 'de' }];
-        month344(); out.better = s.log.slice(0, 4).some(e => e.title === 'Кредитная история выправляется');
+        st.lv = 'bad'; st.lv96 = 'bad'; delete st.lvC96; st.cc = s.country; st.mt = -1; st.rt = {}; st.late = [{ t: T, k: 'bank', cc: 'de' }];
+        // 275.96: новый уровень держится три месяца подряд — тогда запись (гистерезис, сверка №17).
+        for (let i = 0; i < 3; i++) { st.mt = -1; month344(); }
+        out.better = s.log.slice(0, 4).some(e => e.title === 'Кредитная история выправляется');
         st.late = [];
         // з) подсказка долга по графику
         const F = __person('Друг', 70, 40, 'm'); F.inner.trust = 90; F.privateCash = c().cost * 5;
