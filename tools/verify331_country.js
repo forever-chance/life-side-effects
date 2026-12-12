@@ -418,7 +418,7 @@ const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','m
     // ---------- 7. 331.1 «Таблицы стран: правки по сверке» ----------
     {
       const idx = D('index.html');
-      check(['jobs305-data.js', 'jobs305.js', 'camps307-data.js', 'wallets308-data.js', 'where278-data.js'].every(f => idx.includes(f + '?v=331.1')), '7. ?v=331.1 у правленых файлов');
+      check(['jobs305-data.js', 'jobs305.js', 'camps307-data.js', 'wallets308-data.js', 'where278-data.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(331\\.1|27\\d{3}|3[3-9]\\d(\\.\\d+)?)"').test(idx)) /* 275.97: позже файлы правились — ?v новее */, '7. ?v=331.1 у правленых файлов');
       check(/life-offline-317\.(8[2-9]|9\d|1\d\d)/.test(D('offline-worker.js')), '7. кэш поднят (life-offline-317.82 или новее)');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-331.1.txt')) && /331\.1/.test(D('CLAUDE.md')) && /331\.1/.test(D('docs/plans/countries/check-331.md')), '7. CHANGES-331.1.txt, CLAUDE.md и check-331.md');
       const { pg, ctx, errors } = await page(browser, { country: 'es' });

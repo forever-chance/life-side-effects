@@ -5,8 +5,8 @@
 //
 //  Деньги.
 //   1. 266: недоимка по налогу больше не растёт без предела. Пеня — 10% в год от самой недоимки, не больше половины её
-//      (вся недоимка — не больше чем в полтора раза больше налога); в день рождения платится то, что есть сверх запаса на
-//      месяц, остальное — рассрочкой на год: строка «Недоимка по налогу» в «Финансах», прогноз, monthlyBudget, «Долги и
+//      (вся недоимка — не больше чем в полтора раза больше налога); в день рождения налог платится целиком, если есть он
+//      и запас на месяц, иначе весь — рассрочкой на год (месяц берёт, сколько есть): строка «Недоимка по налогу» в «Финансах», прогноз, monthlyBudget, «Долги и
 //      залоги». При смерти недоимка — долг наследства. Старое сохранение с недоимкой больше двух годовых расходов страны
 //      (сложный процент без предела) — недоимка урезается до двух годовых расходов при открытии, один раз.
 //   2. 333: прогноз знает, что служба ставит учёбу на паузу (плата, стипендия 345), и что после неё учёба снова идёт.
@@ -68,9 +68,14 @@ function pen97(t,A,tick){
  const pr=A*share97(t),pn=A-pr;
  return Math.max(0,Math.min(KT97.pen*pr,KT97.cap*pr-pn));
 }
+// Рассрочка, которую прогноз (forecast27514) начал в день рождения внутри окна: {from, to, m}. Читается только внутри
+// прогноза (at27514 с остатком — at27514Cash), в ходе месяца — никогда.
+var fcTax97=null;
 // Платёж рассрочки на тике расчёта (как строки lines27514): равными долями до конца рассрочки.
 function taxDue97(){
- const t=s?.tax266,P=t?.plan97;if(!P||!(fin97(t.arrears)>0)||s.dead)return 0;
+ const t=s?.tax266,P=t?.plan97;
+ if(fcTax97&&s&&!s.dead&&typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)){const T=t97();if(T>=fcTax97.from&&T<=fcTax97.to)return fcTax97.m;}
+ if(!P||!(fin97(t.arrears)>0)||s.dead)return 0;
  const T=t97();if(T<P.from||T>P.to||P.paid===T)return 0;
  const first=Math.max(P.from,fin97(P.last,P.from-1)+1),n=P.to-first+1;if(n<=0)return 0;
  let A=fin97(t.arrears);try{A=fin97(tax266().arrears);}catch(e){}
@@ -78,7 +83,7 @@ function taxDue97(){
 }
 function taxLine97(L){
  try{
-  if(L&&!L.minor){const v=taxDue97();if(v>=.5)L.out.push({id:'tax27597',label:T97.taxLine,v,note:fill97(T97.taxLineNote,{W:until97(s.tax266.plan97.to)})});}
+  if(L&&!L.minor){const v=taxDue97();if(v>=.5)L.out.push({id:'tax27597',label:T97.taxLine,v,note:fill97(T97.taxLineNote,{W:until97((fcTax97&&typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)&&t97()>=fcTax97.from&&t97()<=fcTax97.to?fcTax97:s.tax266.plan97).to)})});}
  }catch(e){console.error(e);}
  return L;
 }
@@ -111,9 +116,12 @@ function taxYear27597(t,base,rate){
  const due=Math.round(A+pen+N);
  if(due<=0){reset();t.arrears=0;delete t.plan97;delete t.arrP97;return '';}
  const pr=A*share97(t)+N;
- let pay;
+ // Хватает сверх запаса на месяц — всё сразу; нет — всё рассрочкой (платёж месяца берёт, сколько есть на счёте).
+ // Частичной оплаты в день рождения нет: её сумма зависела бы от копеек счёта после всего хода (налог с процентов 294,
+ // образ жизни 282 идут позже), и прогноз с ней не сходился бы.
+ let pay=0;
  if(s.age<18)pay=payExpense23(due,'Налог за год','tax266:'+s.year)?due:0;
- else{pay=Math.max(0,Math.min(due,Math.floor(fin97(s.cash)-reserve97())));if(pay>0&&!payExpense23(pay,'Налог за год','tax266:'+s.year))pay=0;}
+ else if(fin97(s.cash)-reserve97()>=due)pay=payExpense23(due,'Налог за год','tax266:'+s.year)?due:0;
  reset();
  const rem=due-pay;
  if(rem<.5){t.arrears=0;delete t.plan97;delete t.arrP97;
@@ -121,7 +129,7 @@ function taxYear27597(t,base,rate){
  t.arrears=rem;t.arrP97=Math.min(1,Math.max(.01,pr/due));
  t.plan97={from:T+1,to:T+KT97.months,last:T,y:s.year};
  const W=until97(T+KT97.months),D=money(rem/KT97.months);
- return pay>0?fill97(T97.taxPart,{X:money(due),Y:money(pay),M:money(rem),D,W}):fill97(T97.taxNone,{X:money(due),D,W});
+ return fill97(T97.taxNone,{X:money(due),D,W});
 }
 // Прогноз: день рождения после месяца k (зовёт forecast27514). cash — остаток к концу месяца k.
 function taxFc27597(t,rentTax,cash,k,T){
@@ -130,9 +138,8 @@ function taxFc27597(t,rentTax,cash,k,T){
  if(A>0&&t.plan97){for(let j=1;j<=k;j++)A-=fin97(at27514(j,taxDue97));A=Math.max(0,A);}
  const due=Math.round(A+pen97(t,A,T+k)+N);
  if(due<=0)return {pay:0,m:0,n:0};
- const pay=Math.max(0,Math.min(due,Math.floor(fin97(cash)-fin97(at27514(k,reserve97)))));
- const rem=due-pay;
- return rem<.5?{pay:due,m:0,n:0}:{pay,m:rem/KT97.months,n:KT97.months};
+ if(fin97(cash)-fin97(at27514(k+1,reserve97))>=due)return {pay:due,m:0,n:0};
+ return {pay:0,m:due/KT97.months,n:KT97.months};
 }
 if(B27597.monthlyBudget)monthlyBudget=function(...a){
  const b=B27597.monthlyBudget.apply(this,a);
@@ -221,22 +228,31 @@ if(B27597.studyHours276)studyHours276=function(p,part=false,...r){
 };
 
 // ---------- 3. Старые счета ----------
+// Отложили «×» или «Напомнить через три месяца» — пункт возвращается (так задумано в 270), но без новой записи, если
+// сумма та же; иначе (отказались, оплатили, пропустили) — та же сумма ждёт, пока не изменится (или again месяцев).
+function billsSame97(amount){
+ const m=st97().bills;
+ if(m)return m.cc===s.country&&t97()-fin97(m.t)<C97.bills.again&&Math.abs(amount-fin97(m.a))<=C97.bills.same*fin97(m.a);
+ const last=(life61().notices||[]).filter(q=>q&&q.type==='bills').at(-1);
+ return !!last&&String(last.note||last.text||'').includes(money(amount))&&t97()-fin97(last.created)<C97.bills.again;
+}
 if(B27597.checkBills61)checkBills61=function(...a){
+ let same=false;
  try{
   if(s&&!s.dead&&s.clock&&s.age>=18&&typeof life61==='function'&&typeof safeRepayment61==='function'){
    const z=life61();
    if(!(z.nextBills>s.clock.ticks)&&!(z.notices||[]).some(q=>q&&q.type==='bills'&&q.status==='offered')){
-    const amount=safeRepayment61(),m=st97().bills;
-    if(amount>0){
-     if(m&&m.cc===s.country&&t97()-fin97(m.t)<C97.bills.again&&Math.abs(amount-fin97(m.a))<=C97.bills.same*fin97(m.a))return null;
+    const amount=safeRepayment61();
+    if(amount>0&&billsSame97(amount)){
      const last=(z.notices||[]).filter(q=>q&&q.type==='bills').at(-1);
-     if(!m&&last&&String(last.note||last.text||'').includes(money(amount))&&t97()-fin97(last.created)<C97.bills.again){st97().bills={a:amount,cc:s.country,t:fin97(last.created)};return null;}
+     if(last?.status!=='later')return null;
+     same=true;
     }
    }
   }
  }catch(e){console.error(e);}
- const q=B27597.checkBills61.apply(this,a);
- try{if(q&&q.type==='bills'&&typeof safeRepayment61==='function')st97().bills={a:safeRepayment61(),cc:s.country,t:t97()};}catch(e){console.error(e);}
+ const q=same?withLog97(t=>t==='Можно начать закрывать старые счета',()=>B27597.checkBills61.apply(this,a)):B27597.checkBills61.apply(this,a);
+ try{if(q&&q.type==='bills'&&typeof safeRepayment61==='function'&&!same)st97().bills={a:safeRepayment61(),cc:s.country,t:t97()};}catch(e){console.error(e);}
  return q;
 };
 // «Погасить»: одна запись — сколько счетов закрыто, без пачки «Долг закрыт · Личный заем».

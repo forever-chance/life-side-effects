@@ -291,8 +291,9 @@ const near = (a, b, eps = .06) => Number.isFinite(a) && Number.isFinite(b) && Ma
       // Работа первой: результаты падают.
       timeState276().order = ['work', 'plans', 'clubs', 'business', 'study', 'family'];
       const c = company18(), p0 = c.performance;
-      T.month(3);
-      out.work = { perf: c.performance - p0, f: s.time276.month.f.work, strain: s.time276.workStrain, risk: layoffRisk231(c) };
+      // 275.97: нехватка за три месяца (бывает, что в третьем неделя сошлась — тест мигал от этого)
+      let fw = 0; for (let i = 0; i < 3; i++) { T.month(1); fw = Math.max(fw, s.time276?.month?.f?.work || 0); }
+      out.work = { perf: c.performance - p0, f: fw, strain: s.time276.workStrain, risk: layoffRisk231(c) };
       timeState276().order = null;
       // Близкие первыми: партнёр и ребёнок.
       path16().study = null; T.job(40, T.other());

@@ -38,6 +38,7 @@ async function page(browser, seed = 27527, opts = {}) {
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await require('./det27567.js').install(ctx); // 275.97: зерно жизни не от Date.now — тест больше не мигает
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errors.push(String(e.message)));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -48,8 +49,9 @@ async function page(browser, seed = 27527, opts = {}) {
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', String(age)); set('name', '');
+    if (window.__detBirth) __detBirth();
     Math.random = seeded269(seed);
-    start();
+    start(); if (window.__detAfter) __detAfter();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     { const a0 = s.age; s.age = age; s.year += age - a0; s.cash += 5 * c().cost; } s.pending = []; s.clock.running = false;

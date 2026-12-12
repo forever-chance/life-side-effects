@@ -470,6 +470,8 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
       // через расчёт месяца.
       const b = T.open('shop', 'grocery', 'Тихая гавань', 0);
       b.fit263 = .9; b.rentFactor159 = 1.6; b.cash = 60000 * (typeof idx294 === 'function' ? idx294(s.country, 'p') : 1); /* 294: запас — в деньгах года игры */
+      // 275.97: зерно закреплено, личных денег нет — иначе долг дела закрывали бы ваши деньги (275.92), и закрытие мигало.
+      T.seed(5151); const cash0 = s.cash; s.cash = 0;
       const seen = [];
       for (let m = 0; m < 40 && b.status === 'active'; m++) {
         T.month([b], 1);
@@ -482,7 +484,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
         if (b.loss272 && !out.card) { selectEnterprise168(b.id); enterpriseMenu152(); out.card = { red: !!document.querySelector('#modal p.bz-warn272'), text: document.querySelector('#modal p.bz-warn272')?.textContent || '', buttons: T.buttons().map(x => x.label) }; T.clean(); }
         s.pending = s.pending.filter(q => q.type !== 'bzFinal272');
       }
-      out.seen = seen;
+      out.seen = seen; s.cash = Math.max(cash0, 1e6);
       out.status = b.status;
       out.closeLog = s.log.find(e => e.title === 'Своё дело закрыто' && e.text.startsWith('Тихая гавань'))?.text || '';
       // Вложить деньги — угроза отступает.

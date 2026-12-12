@@ -40,6 +40,7 @@ async function page(browser, { country = 'de', seed = 347, gender = 'f', flag = 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await require('./det27567.js').install(ctx); // 275.97: зерно жизни не от Date.now — раздел 2 больше не мигает
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -49,8 +50,9 @@ async function page(browser, { country = 'de', seed = 347, gender = 'f', flag = 
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__detBirth) __detBirth();
     Math.random = seeded269(seed);
-    start();
+    start(); if (window.__detAfter) __detAfter();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
@@ -384,7 +386,7 @@ async function page(browser, { country = 'de', seed = 347, gender = 'f', flag = 
       if (r.error || r.none) check(false, '11. сценарий', r);
       else {
         check(r.mateRec.length >= 1 && r.mateRec.every(x => /^(её|его) (муж|партнёр)\.$/.test(x)) && !r.anyColleague, '11. P2-1: партнёр подруги — «её муж/партнёр», не «коллега»', r.mateRec);
-        check(/^(знакомый|знакомая) (её|его)$/.test(r.oldHow), '11. P2-1: человек без «как знает» — нейтрально', r.oldHow);
+        check(/^(её|его) (знакомый|знакомая)$/.test(r.oldHow), /* 275.97: «его знакомая», а не «знакомая его» */ '11. P2-1: человек без «как знает» — нейтрально', r.oldHow);
         check(r.fade1[0] === 74 && r.fade1[1] === 74, '11. P2-2: тает — близость −1 и тепло −1, не вдвое', r.fade1);
         check(r.fadeFloor[0] === 45 && r.fadeFloor[1] >= 44, '11. P2-2: пол 45 держится', r.fadeFloor);
         check(r.fadeOld[0] === r.fadeOld[1], '11. P2-2: после трёх лет тишины — только прежний спад social17', r.fadeOld);

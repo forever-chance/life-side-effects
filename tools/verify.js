@@ -247,7 +247,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       s.age = 30; s.cash = 1e8; s.illness = null;
       const ok = startEnterprise152('services', 'Тестовая мастерская', 'hair'); const b = s.enterprise152;
       // 276: часы своего дела — обязательство недели (week276), а не дело в расписании.
-      const W = c().wage / 12, task = () => s.clock.tasks.find(t => t.kind === 'business263' && t.business263 === b.id) || (typeof week276 === 'function' ? week276().lines.find(l => l.key === 'business:' + b.id) || null : null);
+      const W = (typeof businessW263 === 'function' ? businessW263(b) : c().wage / 12) /* 275.97: своё дело — без поправки K 294.3 */, task = () => s.clock.tasks.find(t => t.kind === 'business263' && t.business263 === b.id) || (typeof week276 === 'function' ? week276().lines.find(l => l.key === 'business:' + b.id) || null : null);
       const out = { ok, mode: b.mode263, fit: b.fit263, selfHours: task()?.hours, wage: enterpriseWage155(b), W };
       setBusinessMode263(b.id, 'partial'); out.partialHours = task()?.hours;
       setBusinessMode263(b.id, 'manager'); out.managerHours = task()?.hours;
@@ -486,7 +486,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       const a = x.applications.find(a => a.offer.sourceWork191 === 'v2');
       out.invite = a ? (a.offer.project269 ? 'ok' : 'без проекта') : 'нет приглашения';
       out.inviteLog = s.log.find(e => e.title === 'Приглашение в новый проект')?.text || '';
-      if (a) { offerMenu47(a.id, true); out.card = /Проект[\s\S]*Сюжет/.test($('#modal').innerText); closeModal(); }
+      if (a) { offerMenu47(a.id, true); out.card = /Проект[\s\S]*Сюжет/.test($('#modal').textContent); /* 275.97: «Проект» — в «Подробнее» карточки 273 (свёрнутое innerText не видит) */ closeModal(); }
       // Кинотеатр: отчёт раз в три месяца, перенос сеансов на хит поднимает спрос, поровну — множитель 1.
       s.cash = 1e8; const sp = businessCatalog253.find(b => b.name === 'Кинотеатр' && b.country === countries[s.country].name);
       startEnterprise152('culture253', 'Проверка 2', sp.id); const b = s.enterprise152; s.pending = [];
@@ -503,7 +503,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     check('кино: в меню «Сходить в кино» — афиша, выбранный фильм в записи', /Сходить в кино \| «/.test(more.poster) && more.chosen && more.meetLog.includes('«' + more.chosen + '»'), more);
     check('кино: в увлечении «Кино» можно сходить на фильм по выбору', more.hobbyCinema, more);
     check('кино: премьеры будущего без повторов названий и сюжетов', more.titles, more);
-    check('кино: приглашение в конкретный проект с сюжетом и разделом «Проект»', more.invite === 'ok' && /предлагают проект «[^»]+»/.test(more.inviteLog) && more.card, more);
+    check('кино: приглашение в конкретный проект с сюжетом и разделом «Проект»', more.invite === 'ok' && /предлагают проект «[^»]+»/.test(more.inviteLog) && more.card, { invite: more.invite, inviteLog: more.inviteLog, card: more.card });
     check('кинотеатр: отчёт по фильмам с прибылью и убытком раз в три месяца', more.report && /сеансов в неделю, зал заполнен на \d+%, (прибыль|убыток)/.test(more.reportText), more.reportText);
     check('кинотеатр: сеансы поровну не меняют спрос, перенос на хит — поднимает, без отчётов — снова поровну', more.even === 1 && more.boost > 1 && more.boost <= 1.15 && more.off === 1, more);
     check('подсказки: числа больше не вырезаются', /настроение \+5/.test(more.hint) && /доверие \+3/.test(more.hint), more.hint);

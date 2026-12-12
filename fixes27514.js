@@ -278,12 +278,13 @@ function forecast27514(n=6){
   try{return at27514(k,()=>{const L=lines27514(),st=partnerStep27514();if(st)pc=st.after;return L;},cash);}finally{pt.privateCash=keep;}
  };
  const base=month(1);
- let cash=s.cash,rentTax=0,tp97=null; /* 275.97: рассрочка недоимки, начатая в день рождения внутри прогноза */
+ let cash=s.cash,rentTax=0;
+ if(typeof taxFc27597==='function')fcTax97=null; /* 275.97: рассрочка недоимки, начатая в день рождения внутри прогноза (строка — taxDue97) */
  const kids0=s.people.filter(p=>p.alive&&p.role==='Ребенок'&&p.age<18);
  for(let k=1;k<=n;k++){
   const tick=T+k,notes=[];
   let L=base;if(k>1)try{L=month(k,cash);}catch(e){console.error(e);}
-  const debt=debts.reduce((m,q)=>m+(q.pays[k-1]||0),0)+(tp97&&tick>=tp97.from&&tick<=tp97.to?tp97.m:0); /* 275.97 */
+  const debt=debts.reduce((m,q)=>m+(q.pays[k-1]||0),0);
   const once=depositBack27514(tick,k===1);if(once>=1)notes.push('вернут залог '+money(once));
   for(const q of debts){if(q.last===tick&&q.pays[k-1]>0)notes.push(q.d.type==='friend'?q.name+' — вернуть '+money(q.pays[k-1]):'последний платёж: '+q.name.toLowerCase());
    else if(q.first===tick&&k>1&&(q.d.student||q.d.pathStudy))notes.push('начнутся выплаты учебного кредита '+money(q.pays[k-1]));}
@@ -294,7 +295,7 @@ function forecast27514(n=6){
   let tax=0;
   if((m0+k)%12===bm){
    const t=typeof tax266==='function'?tax266():null;
-   if(t&&typeof taxFc27597==='function'){const r=taxFc27597(t,rentTax,cash,k,T);tax=r.pay;if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}if(r.m>0){tp97={from:tick+1,to:tick+r.n,m:r.m};notes.push('недоимка — рассрочкой '+money(r.m)+'/мес.');}rentTax=0;} /* 275.97: частичная оплата, рассрочка */
+   if(t&&typeof taxFc27597==='function'){const r=taxFc27597(t,rentTax,cash,k,T);tax=r.pay;if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}if(r.m>0){fcTax97={from:tick+1,to:tick+r.n,m:r.m};notes.push('недоимка — рассрочкой '+money(r.m)+'/мес.');}rentTax=0;} /* 275.97: частичная оплата, рассрочка */
    else if(t){tax=Math.max(0,Math.round((typeof taxBase266==='function'?taxBase266(t,0,rentTax):Math.max(0,t.business+t.creative+t.rent+rentTax-(t.free330||0)))*taxRate266()+t.arrears*1.1)); /* 275.92: база — taxBase266 (вычет 327) *//* 330: без налога — t.free330 */if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
    let rolls=0;for(let j=1;j<=k;j++)if((m0+j)%12===bm)rolls++;
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
@@ -310,6 +311,7 @@ function forecast27514(n=6){
   out.push({k,tick,inc:sum27514(L.inc),out:sum27514(L.out)+debt,left,once,tax,cash,notes,study:L.out.find(l=>l.id==='study')?.v||0,
    leave:/декрет/.test(L.inc.find(l=>l.id==='own')?.label||''),rentout:L.inc.find(l=>l.id==='rentout')?.v||0,nanny:L.out.find(l=>l.id==='nanny')?.v||0});
  }
+ if(typeof taxFc27597==='function')fcTax97=null; /* 275.97 */
  return out;
 }
 
