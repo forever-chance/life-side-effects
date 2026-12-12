@@ -144,7 +144,7 @@ function kidClub342(pid, type, run) {
  const opts = [
   { label: fill342(T.ask, { N: p }), hint: why || fill342(alt ? T.askHint : T.askHintNo, { ...sp }), disabled: !!why, why: why || undefined, fn: () => {
    const st = st342(), key = kidKey342(p, 'club', type), n = fin342(st.kid[key]?.n), r = h342('kid|' + key + '|' + t342() + '|' + n);
-   if (r < od.yes) { rel342(p, { affection: C342.kid.fx.aff }); run(); if (enrolled342(p, type)) rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.yes, 'ky|' + key + '|' + t342()), { N: p }) + ' ' + K + '.', 'Семья'); }
+   if (r < od.yes) { rel342(p, { affection: C342.kid.fx.aff }); run(); if (enrolled342(p, type)) rec342(fill342(T.clubRecTitle, { N: p }), fill342(pick342(T.yes, 'ky|' + key + '|' + t342()), { N: p, K }), 'Семья'); }
    else if (r < od.yes + od.deal && alt) {
     rel342(p, { affection: C342.kid.fx.aff });
     if (typeof enrollChildClub61 === 'function') enrollChildClub61(pid, alt);
@@ -153,14 +153,14 @@ function kidClub342(pid, type, run) {
    } else {
     st.kid[key] = { n: n + 1, until: t342() + C342.kid.retry };
     rel342(p, { strain: C342.kid.fx.no });
-    rec342(fill342(T.noTitle, { N: p }), fill342(pick342(T.no, 'kn|' + key + '|' + t342()), { N: p }) + ' ' + K + '.', 'Семья');
+    rec342(fill342(T.noTitle, { N: p }), fill342(pick342(T.no, 'kn|' + key + '|' + t342()), { N: p, K }), 'Семья');
     save(); back();
    }
   } },
   { label: T.force, hint: fill342(T.forceHint, { N: p }), fn: () => {
    rel342(p, { strain: C342.kid.fx.forced });
    run();
-   if (enrolled342(p, type)) rec342(fill342(T.forcedTitle, { N: p }), fill342(pick342(T.forced, 'kf|' + p.id + '|' + t342()), { N: p }) + ' ' + K + '.', 'Семья');
+   if (enrolled342(p, type)) rec342(fill342(T.forcedTitle, { N: p }), fill342(pick342(T.forced, 'kf|' + p.id + '|' + t342()), { N: p, K }), 'Семья');
   } },
   { label: T342.back, fn: back }
  ];
@@ -303,7 +303,7 @@ function winAsk342(q) {
    if (schoolWhy342(p, q.to)) return;
    const a = p.school; a.type = q.to; a.country = p.country; a.badTerms = 0; a.grades = clamp(fin342(a.grades, 65) + F.go.grades);
    rel342(p, { affection: F.go.aff });
-   rec342(title, fill342(pick342(T.goText, 'ag|' + p.id + '|' + q.t), { N: p }) + ' ' + d.name + '.', tag);
+   rec342(title, fill342(pick342(T.goText, 'ag|' + p.id + '|' + q.t), { N: p, K: d.name }), tag);
   } },
   { label: T.talk, hint: T.talkHint, fn: () => {
    rel342(p, { trust: F.talk.tr });
@@ -413,7 +413,7 @@ function causeOf342(kind) { return kind === 'children' ? 'kids' : kind === 'coha
 function winBack342(q) {
  const P = living(q.n), key = backKey342(q.n, q.kind), e = st342().back[key];
  if (!P || !e || backWhy342(P, q.kind)) return null;
- const T = T342.back, X = calmOdds342(P), o = { N: P };
+ const T = T342.back, X = calmOdds342(P), o = { N: P }, more = fin342(e.n) < C342.back.max; // «через год» — не бесконечно
  const opts = [
   { label: T.yes, hint: T.yesHint, fn: () => { delete st342().back[key]; accept342(P, q.kind); } },
   { label: T.firm, hint: fill342(T.firmHint, { ...o, X: Math.round(X * 100) + '%' }), fn: () => {
@@ -421,11 +421,11 @@ function winBack342(q) {
    st.back[key] = { ...st.back[key], rest: t342() + C342.back.rest };
    if (!calm) rel342(P, { strain: C342.back.firm.strain, trust: C342.back.firm.trust }, causeOf342(q.kind));
    rec342(fill342(T.recTitle, o), fill342(pick342(calm ? T.calm : T.hurt, 'bf|' + key + '|' + q.t), o), 'Отношения');
-  } },
-  { label: T.deal, hint: fill342(T.dealHint, o), fn: () => {
-   const st = st342(); st.back[key] = { ...st.back[key], at: t342() + C342.back.promise, promise: 1 };
-   rec342(fill342(T.recTitle, o), fill342(pick342(T.dealText, 'bd|' + key + '|' + q.t), o), 'Отношения');
   } }];
+ if (more) opts.push({ label: T.deal, hint: fill342(T.dealHint, o), fn: () => {
+  const st = st342(); st.back[key] = { ...st.back[key], at: t342() + C342.back.promise, promise: 1 };
+  rec342(fill342(T.recTitle, o), fill342(pick342(T.dealText, 'bd|' + key + '|' + q.t), o), 'Отношения');
+ } });
  return { title: fill342(T.title[q.kind], o), text: fill342(pick342(T.text[q.kind], 'bt|' + key + '|' + q.t), o), opts,
   shown: () => { const st = st342(), x = st.back[key]; if (x) { x.n = fin342(x.n) + 1; delete x.at; } } };
 }
@@ -603,7 +603,7 @@ if (B342.goalsMenu296) goalsMenu296 = function (...a) {
 // Счёт встреч: дело закончилось с этим человеком.
 function seePid342(t) { return t?.kind === 'meeting53' ? t.person53 : (t?.kind === 'visit' || t?.kind === 'talk') ? t.targetId : t?.kind === 'guest323' ? t.guest323 : null; }
 if (B342.finishTask) finishTask = function (t, ...r) {
- const pid = seePid342(t), was = t?.state;
+ const pid = seePid342(t), was = pid ? t.state : null; // состояние читаем только у встреч: геттер чужого дела не трогаем
  const out = B342.finishTask.call(this, t, ...r);
  try {
   if (pid && was !== 'completed' && t.state === 'completed' && s && !s.dead && typeof active296 === 'function') {

@@ -201,7 +201,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         }
         // --- 6. «Предложить ещё поговорить» ---
         out.talk = [];
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 14; i++) {
           const Q = __partner({ strain: 70, trust: 50 }); s.people = s.people.filter(p => p === Q || p.role !== 'Партнер');
           const zz = initiatives68(); zz.offers = []; zz.cooldowns = {};
           const qq = { id: 'iniB' + i, person: Q.id, kind: 'breakup', status: 'offered', created: s.clock.ticks, expires: s.clock.ticks + 4 };
@@ -211,7 +211,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           const res = talkRes342(Q, qq);
           opt?.fn();
           out.talk.push({ hint: opt?.hint, out: res?.out, role: Q.role, pause: Q.q27586?.stay?.how || null, rec: s.log[0]?.title });
-          s.clock.ticks += 7;
+          s.clock.ticks += 5;
         }
         // --- 7. помощь с целью ---
         s.people = s.people.filter(p => !['Партнер', 'Бывший партнер'].includes(p.role));
@@ -286,7 +286,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         check(r.qb?.type === 'back342' && r.bopts?.length === 3 && /примет спокойно — \d+%/.test(r.bopts[1].hint), '5. окно back342: уступить, стоять на своём (число), через год', [r.qb, r.bopts]);
         check(r.firm && (r.firm.calm ? r.firm.dStrain <= 0 : r.firm.dStrain > 0) && r.firm.rest === 24 && /^Уговоры · /.test(r.firm.rec), '5. «Стоять на своём»: число = исход, два года тишины', r.firm);
         check(r.yes?.cohabit && r.yes.occ, '5. «Уступить» — то же, что согласиться: живёте вместе', r.yes);
-        check(r.talk.length === 6 && r.talk.every(x => /останется — \d+% · пауза — \d+% · уйдёт — \d+%/.test(x.hint || '') && (x.out === 'no' ? x.role === 'Бывший партнер' : x.role === 'Партнер' && (x.out === 'comp' ? x.pause === 'pause' : true))) && new Set(r.talk.map(x => x.out)).size >= 2, '6. «Предложить ещё поговорить» — числа на кнопке = исход (останется / пауза / уйдёт)', r.talk);
+        check(r.talk.length === 14 && r.talk.every(x => /останется — \d+% · пауза — \d+% · уйдёт — \d+%/.test(x.hint || '') && (x.out === 'no' ? x.role === 'Бывший партнер' : x.role === 'Партнер' && (x.out === 'comp' ? x.pause === 'pause' : true))) && new Set(r.talk.map(x => x.out)).size >= 2, '6. «Предложить ещё поговорить» — числа на кнопке = исход (останется / пауза / уйдёт)', r.talk);
         check(r.goal && r.qh?.type === 'help342' && r.qh.what === 'save' && r.qh.n, '7. цель «накопить»: мама предлагает помочь (окно help342)', [r.goal, r.qh]);
         check(r.help && r.help.amt > 0 && Math.round(r.help.dCash) === Math.round(r.help.amt) && Math.round(r.help.dMom) === Math.round(r.help.amt) && /^Помощь с целью · /.test(r.help.rec) && r.help.once && r.helpAgain !== 'help342', '7. «Принять» — деньги мамы на счёт, одно предложение на цель', [r.help, r.helpAgain]);
         check(r.gw && r.qw?.what === 'work' && r.ref?.ok && r.ref.id, '7. цель «работа»: близкий передаёт резюме (s.referral)', [r.gw, r.qw, r.ref]);
@@ -412,6 +412,41 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
         check(!r.bad.length && !r.err, '9. NaN нет', [r.bad, r.err]);
       }
       check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 10. Пять лет хода времени с новым: окна приходят, ошибок и NaN нет ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 3423 });
+      const r = await ev(pg, () => {
+        if (typeof month342 !== 'function') return { none: true };
+        __adult(40);
+        const k = __child(11, 'm'); k.school.type = 'boarding';
+        const P = __partner(); const M = __person('Мать', 80, 66, 'f'); M.privateCash = c().cost * 30;
+        const far = __person('Друг', 90, 40, 'f'); far.city18 = cities[s.country].find(c => c !== residenceCity()); far.privateCash = c().cost * 5;
+        setGoal296('save:m6', 'save', { what: 'm6', name: 'Запас на полгода', amt: c().cost * 3, cc: s.country, ik: 'p', p0: typeof idx294 === 'function' ? idx294(s.country, 'p') : 1, cash0: 0 });
+        for (const k2 of ['help', 'visit']) mirror342Cfg[k2].chance = .5; mirror342Cfg.move.ask.chance = .5;
+        const seen = {}, errs = [];
+        for (let i = 0; i < 60 && !s.dead; i++) {
+          try {
+            if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; s.illness = null;
+            advanceMonth();
+            for (let j = 0; j < 4 && s.pending.length; j++) {
+              const q = s.pending[0];
+              if (/342$/.test(q.type)) { seen[q.type] = (seen[q.type] || 0) + 1; resolvePending(); if ($('#modal').open) { const b = [...document.querySelectorAll('#modal button')].filter(x => !x.disabled); if (b.length) b[i % b.length].click(); } }
+              else s.pending.shift();
+              if ($('#modal').open) closeModal();
+            }
+            if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
+          } catch (e) { errs.push(String(e && e.message || e)); }
+        }
+        return { seen, errs: errs.slice(0, 3), bad: __bad(), err: window.__err342 || null, recs: s.log.filter(e => /^(Просьба о переводе|Помощь с целью|В гости приедет|Гости подождут) · /.test(e.title)).length };
+      });
+      if (r.error || r.none) check(false, '10. пять лет: сценарий', r);
+      else {
+        check(Object.keys(r.seen).length >= 2 && r.recs >= 1, '10. за пять лет окна 342 приходят и пишут записи', [r.seen, r.recs]);
+        check(!r.errs.length && !r.bad.length && !r.err, '10. ошибок и NaN нет', [r.errs, r.bad, r.err]);
+      }
+      check(!errors.length, '10. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } catch (e) { check(false, 'исключение', String(e && e.stack || e)); }
