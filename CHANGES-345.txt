@@ -74,4 +74,6 @@
   verify273_card 216/216.
 - До проверки: verify295_prof 74/74, verify27537_pins 21/21; verify320_student 40/41 и verify27914_ids 40/41 — так же
   на origin/main.
+- После слияния с 275.96: verify345 57/57, verify27596_sverka 72/72, verify2733_study 82/82, verify273_card 216/216,
+  verify27514_budget 37/37, verify274_continue 126 ok (2 пропущено — имитации localStorage).
 - text_audit: новых замечаний нет.
