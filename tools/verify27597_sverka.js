@@ -160,6 +160,9 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         // б) пеня с потолком: десять лет без денег и без нового налога
         t.arrears = 1000; t.arrP97 = 1; delete t.plan97; const cash0 = s.cash; s.cash = 0; const T0 = s.clock.ticks; const seq = [];
         for (let i = 0; i < 10; i++) { s.clock.ticks += 12; if (typeof taxYear27597 === 'function') taxYear27597(t, 0, .3); else { t.arrears = Math.round(t.arrears * 1.1); } seq.push(Math.round(t.arrears)); }
+        // абсолютный потолок: недоимка в пять годовых расходов (новое правило) — не больше двух
+        t.arrears = C * 5; t.arrP97 = 1; delete t.plan97; s.clock.ticks += 12; s.cash = 0;
+        out.capLine = taxYear27597(t, 0, .3); out.cap = t.arrears / C;
         s.clock.ticks = T0; s.cash = cash0; out.seq = seq;
         // в) день рождения через два месяца: налог больше, чем есть на счёте — часть сейчас, остальное рассрочкой; прогноз = факт
         for (let g = 0; g < 13 && (s.clock.month + 2) % 12 !== (s.birthMonth ?? 0); g++) __month();
@@ -181,6 +184,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       if (r.error) check(false, '1. недоимка', r.error);
       else {
         check(r.old.k > 1.99 && r.old.k < 2.01 && r.old.plan && r.old.was > 49, '1а. старое сохранение: недоимка в 50 годовых расходов — урезана до двух, рассрочка', r.old);
+        check(r.cap <= 2.001 && /Недоимка с пеней/.test(r.capLine) && !/Налог 30%/.test(r.capLine) && /списали/.test(r.capLine), '1б. потолок: недоимка не больше двух годовых расходов, текст без «Налог 30%», лишнее списано', { cap: r.cap, line: r.capLine });
         check(r.seq.every((v, i) => i === 0 || v >= r.seq[i - 1]) && r.seq.at(-1) <= 1501 && r.seq.at(-1) >= 1400, '1б. пеня: 10% в год, вся недоимка не больше полутора самого налога', r.seq);
         check(r.fc.F.every((v, i) => Math.abs(v - r.fc.fact[i]) <= 2), '1в. прогноз = факт через день рождения с рассрочкой', { F: r.fc.F, fact: r.fc.fact, notes: r.fc.notes, inc: r.fc.inc, out: r.fc.out, mb: r.fc.mb, L: r.dbgL });
         check(/рассрочка — по/.test(r.line), "1в. «Итоги прожитого года»: заплатить сразу не из чего — рассрочка", r.line);
@@ -222,11 +226,40 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         out.back = { st: t2.status, rec: !!__rec(/^Снова на учёбе · /) };
         // в) застывшая учёба не мешает новой программе
         t2.status = 'paused'; t2.leave29 = { started: s.clock.ticks, review: s.clock.ticks + 12 };
+        // г) старт, который не проходит (программа в другом городе), прежнюю не трогает
+        const home2 = s.housing.city, far = programs16.find(p => p.country === s.country && p.city !== home2 && p.level === 'bachelor' && !/-(en|fr|ar|hi|tr)$/.test(p.id));
+        if (far) {
+          apply16(far.id); const fa = path16().applications.find(q => q.program === far.id); fa.roll = 0;
+          const ft = s.clock.tasks.find(q => q.kind === 'pathAdmission' && q.application === fa.id); if (ft) { ft.state = 'running'; finishTask(ft); }
+          acceptStudy16(fa.id); __close();
+          out.farWhy = startWhy2733(fa, far, 'self');
+          studyStart16(fa.id, 'self'); __close();
+          out.keep = path16().study === t2 && t2.status === 'paused' && !__rec(/^Перевод · /);
+        }
         const C2 = __study(); if (!C2) return { ...out, error: 'нет третьей программы' };
         out.why = startWhy2733(C2.a, C2.p, 'self');
         studyStart16(C2.a.id, 'self'); __close();
         out.newStudy = path16().study?.application === C2.a.id;
-        out.startRec = s.log.filter(e => /^Отчисление · /.test(e.title)).length;
+        out.moveRec = __rec(/^Перевод · /)?.text || '';
+        out.hist = path16().educationHistory.at(-1)?.status;
+        // д) пауза без отметок (как после возвращения 29) — срок не сдвигается, через год с лишним — отчисление
+        const D = __study(); if (D) {
+          studyStart16(D.a.id, 'self'); __close();
+          const t3 = path16().study; t3.status = 'paused'; delete t3.leave29; delete t3.away97; s.housing.city = other;
+          __month(); const e1 = decisionItems24().find(i => i.ref.kind === 'study97')?.expires;
+          __month(); __month(); const e2 = decisionItems24().find(i => i.ref.kind === 'study97')?.expires;
+          out.ret = { e1, e2, fc: forecast27514(6).map(r => r.notes.join(';')).join('|') };
+          for (let i = 0; i < 14 && path16().study === t3; i++) __month();
+          out.ret.gone = path16().study !== t3;
+          s.housing.city = home;
+        }
+        // е) отчисление — строкой прогноза: учёба снята после даты, прогноз = факт
+        const E = __study(); if (E) {
+          studyStart16(E.a.id, 'self'); __close();
+          const t4 = path16().study; t4.status = 'paused'; t4.financePause44 = 'x97b'; t4.leave29 = { started: s.clock.ticks - 10, review: s.clock.ticks + 2 };
+          const fc = __fc(6);
+          out.exp = { F: fc.F, fact: fc.fact, notes: fc.notes, gone: path16().study !== t4 };
+        }
         return out;
       });
       if (r.error) check(false, '2. учёба', r.error);
@@ -235,7 +268,10 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         check(r.expelled && /Пройдено/.test(r.expelRec) && r.studying === false, '2а. через год без доплаты — отчисление записью, вы больше не студент', r);
         check(r.away && r.away.st === 'paused' && r.away.rec && r.away.studying === false, '2б. уехали из города программы — учёба на паузе, не «идёт»', r.away);
         check(r.back && r.back.st === 'active' && r.back.rec, '2б. вернулись — учёба снова идёт', r.back);
-        check(r.why !== 'Уже идёт другая программа' && r.newStudy && r.startRec >= 2, '2в. застывшая учёба не мешает новой: новая её закрывает', r);
+        check(r.why !== 'Уже идёт другая программа' && r.newStudy && /прежнюю закрыли/.test(r.moveRec) && r.hist === 'transfer', '2в. застывшая учёба не мешает новой: новая закрывает её переводом (с зачётом, где совпало)', r);
+        check(r.farWhy && r.farWhy !== 'Уже идёт другая программа' && r.keep, '2г. старт, который не проходит, прежнюю учёбу не трогает (и причина — настоящая)', { farWhy: r.farWhy, keep: r.keep });
+        check(r.exp && r.exp.gone && r.exp.notes.some(n => /отчисление/.test(n)) && r.exp.F.every((v, i) => Math.abs(v - r.exp.fact[i]) <= 2), '2е. отчисление — в прогнозе пометкой, прогноз = факт', r.exp);
+        check(r.ret && r.ret.e1 === r.ret.e2 && r.ret.gone, '2д. пауза после возвращения 29: срок не сдвигается, отчисление приходит', r.ret);
       }
       await done(ctx, errors, 2);
     }
@@ -318,7 +354,8 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         out.st1 = a.status; out.lapse = !!__rec(/^Место не дождалось ответа · /);
         // 345: виза одобрена, переезда нет — не «идёт»
         path16().permitApplications.push({ id: 'pa97', kind: 'study', source: a.id, country: s.country, status: 'approved' });
-        out.going = going345(a, p);
+        s.fix27597 = s.fix27597 || {}; delete s.fix27597.appr; out.goingNow = going345(a, p);
+        s.fix27597.appr = { pa97: s.clock.ticks - 1 }; out.going = going345(a, p);
         // 337 × 348: число отклика с волонтёрством
         const e0 = window.eff337, k0 = window.cvK348;
         window.eff337 = () => ({ m: 14, why: 'search', pen: .2, cut: .05, src: 'gap', from: s.clock.ticks - 14, fresh: null, cv: null, res: null, cc: s.country });
@@ -336,7 +373,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       else {
         check(r.before && !r.after, '5. «×» у «Вы подошли · регистр доноров» — пункт уходит до срока', r);
         check(r.st0 === 'offered' && r.st1 === 'expired' && r.lapse, '5. 345: «Место не дождалось ответа · Вуз» пишется', r);
-        check(r.going === false, '5. 345: виза одобрена, переезда нет — место не держат', r.going);
+        check(r.goingNow === true && r.going === false, '5. 345: виза одобрена в этом месяце — место держат; раньше, а переезда нет — не держат', r);
         check(/12%/.test(r.gap) && /Волонтёрство в перерыве/.test(r.gap), '5. 337 × 348: «Перерыв в работе» — число с волонтёрством и строка о нём', r.gap.slice(0, 400));
         check(Math.abs(r.hours - r.hours0 - .6) < .01, '5. 345: часы учёбы — с дорогой из городка', r);
       }

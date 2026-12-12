@@ -295,7 +295,7 @@ function forecast27514(n=6){
   let tax=0;
   if((m0+k)%12===bm){
    const t=typeof tax266==='function'?tax266():null;
-   if(t&&typeof taxFc27597==='function'){const r=taxFc27597(t,rentTax,cash,k,T);tax=r.pay;if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}if(r.m>0){fcTax97={from:tick+1,to:tick+r.n,m:r.m};notes.push('недоимка — рассрочкой '+money(r.m)+'/мес.');}rentTax=0;} /* 275.97: частичная оплата, рассрочка */
+   if(t&&typeof taxFc27597==='function'){const r=taxFc27597(t,rentTax,cash,k,T,cash-left-once);tax=r.pay;if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}if(r.m>0){fcTax97={from:tick+1,to:tick+r.n,m:r.m};notes.push('недоимка — рассрочкой '+money(r.m)+'/мес.');}rentTax=0;} /* 275.97: частичная оплата, рассрочка */
    else if(t){tax=Math.max(0,Math.round((typeof taxBase266==='function'?taxBase266(t,0,rentTax):Math.max(0,t.business+t.creative+t.rent+rentTax-(t.free330||0)))*taxRate266()+t.arrears*1.1)); /* 275.92: база — taxBase266 (вычет 327) *//* 330: без налога — t.free330 */if(tax>0){cash-=tax;notes.push('налог за год '+money(tax));}rentTax=0;}
    let rolls=0;for(let j=1;j<=k;j++)if((m0+j)%12===bm)rolls++;
    for(const p of kids0)if(p.age+rolls===18)notes.push(p.name+' — 18 лет');
