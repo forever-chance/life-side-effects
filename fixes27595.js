@@ -74,11 +74,12 @@ function given95(p){try{if(typeof given27536==='function')return given27536(p);}
 // партнёры из того же набора. Ветку не трогаем, если с кем-то из неё у героя что-то связано.
 function ghost95(){
  if(typeof s==='undefined'||!s||!Array.isArray(s.people)||!s.continuedFrom274||!s.kin339)return 0;
- const z=st95();if(z.ghost)return 0;
- z.ghost=1;
+ const z=st95();if(z.ghost2)return 0;
+ z.ghost=1;z.ghost2=1;
  const au=new Set(s.kin339.auIds||[]);if(!au.size)return 0;
  const dead=s.people.filter(p=>p&&(p.died274||p.id===s.continuedFrom274.id));
- const gp=new Set();for(const D of dead)for(const id of D.bio27?.parents||[])gp.add(id);
+ // Корни — дети родителей прежнего героя и (продолжение за внука) дети самого прежнего героя.
+ const gp=new Set();for(const D of dead){gp.add(D.id);for(const id of D.bio27?.parents||[])gp.add(id);}
  if(!gp.size)return 0;
  const byId=new Map(s.people.map(p=>[p.id,p]));
  const roots=s.people.filter(p=>au.has(p.id)&&!p.died274&&(p.bio27?.parents||[]).some(id=>gp.has(id)));
@@ -98,8 +99,8 @@ function ghost95(){
    for(const p of s.people){
     if(branch.has(p.id))continue;
     const par=p.bio27?.parents||[];
-    // Дети (и рождённые потом — от пары с кем угодно): «призрак» — их родитель.
-    if(par.length&&par.some(id=>branch.has(id))){branch.add(p.id);grow=true;continue;}
+    // Дети: все родители — из ветки (второй — партнёр из ветки или не записан).
+    if(par.length&&par.some(id=>branch.has(id))&&par.every(id=>branch.has(id)||!byId.has(id))){branch.add(p.id);grow=true;continue;}
     // Партнёр: из того же набора 339 (kinCouple2742) или «Партнёр близкого», которого завели к человеку ветки потом.
     const pal=au.has(p.id)||p.role==='Партнёр близкого'&&!(p.bio27?.parents||[]).length;
     const tied=(s.family27?.unions||[]).some(u=>[u.a,u.b].includes(p.id)&&(branch.has(u.a)||branch.has(u.b)))||branch.has(p.agency55?.partner)||branch.has(p.marriage270?.spouse);
@@ -108,6 +109,8 @@ function ghost95(){
   }
   const ppl=[...branch].map(id=>byId.get(id)).filter(Boolean);
   if(ppl.some(p=>protect.has(p.id)||p.role==='Партнер'||p.role==='Бывший партнер'||(p.memories||[]).length||p.married))continue;
+  // Ребёнок «призрака» от живого человека не из ветки — ветку не трогаем (не оставлять висячих родителей).
+  if(s.people.some(p=>!branch.has(p.id)&&(p.bio27?.parents||[]).some(id=>branch.has(id))))continue;
   s.people=s.people.filter(p=>!branch.has(p.id));
   for(const p of s.people){
    if(p.bio27?.children)p.bio27.children=p.bio27.children.filter(id=>!branch.has(id));
@@ -178,7 +181,10 @@ if(B27595.settleLiving32)settleLiving32=function(income,expense,...rest){
  // Ниже 275.83 (пол доли родителей) — на службе родители за быт не платят, вы — только за жильё.
  const base=typeof B27583h!=='undefined'&&B27583h?.settleLiving32?B27583h.settleLiving32:B27595.settleLiving32;
  const deal=typeof parentLiving17==='function'?parentLiving17():null,pa=parentAvailable17;
- if(deal)parentAvailable17=function(p,...q){return p&&p.id===deal.parentId?0:pa.call(this,p,...q);};
+ // Ноль — только на платёж за быт (первый вопрос о деньгах этого родителя в settleHousehold40); дальше в том же
+ // расчёте уход за питомцем (settleFamilyPetCare183), учёба (payTuition17) видят настоящие деньги (как 275.83).
+ let used95=false;
+ if(deal)parentAvailable17=function(p,...q){if(!used95&&p&&p.id===deal.parentId){used95=true;return 0;}return pa.call(this,p,...q);};
  try{return base.call(this,income,expZero95(),...rest);}finally{parentAvailable17=pa;}
 };
 let noSvc95=false;
@@ -195,7 +201,15 @@ if(B27595.monthlyBudget)monthlyBudget=function(...a){
   if(b&&s&&!s.dead&&typeof at27514==='function'&&B27595.household27514&&at27514(1,()=>svcHome95(s.clock.ticks))){
    const h=at27514(1,()=>B27595.household27514());
    const v=fin95(h?.food)+fin95(h?.bills);
-   if(v>0){b.cost=fin95(b.cost)-v;b.free=fin95(b.free)+v;b.svc95=v;}
+   if(v>0){
+    b.cost=fin95(b.cost)-v;b.free=fin95(b.free)+v;b.svc95=v;
+    // Образ жизни 282 — с казённым бытом, как месяц и прогноз (обязательных меньше — тратится больше).
+    if(b.lifestyle282!=null&&typeof next282==='function'&&typeof busy282!=='undefined'){
+     busy282++;let r;try{r=next282();}finally{busy282--;}
+     const A=fin95(r?.paid),d=A-fin95(b.lifestyle282);
+     if(d){b.cost+=d;b.free-=d;b.lifestyle282=A;}
+    }
+   }
   }
  }catch(e){console.error(e);}
  return b;
@@ -215,11 +229,21 @@ function tiredSim95(k){
  }
  return out;
 }
+// Чисто: s.elder338 не пишется — на время вызова st338r отдаёт копию, где второй родитель уже устал.
+// Вложенный at27514 считает от сдвинутых часов — он берёт картину внешнего.
+let tired95=0;
 if(B27595.at27514)at27514=function(k,fn,...rest){
+ if(tired95||typeof st338r!=='function')return B27595.at27514.call(this,k,fn,...rest);
  let sim=[];
- try{sim=tiredSim95(k);for(const [w,at] of sim)w.tired=at;}catch(e){sim=[];}
+ try{sim=tiredSim95(k);}catch(e){sim=[];}
+ if(!sim.length)return B27595.at27514.call(this,k,fn,...rest);
+ const z=s.elder338,sp={...z.sp};
+ for(const [w,at,p] of sim)sp[p.id]={...w,tired:at};
+ const view={...z,sp},orig=st338r;
+ st338r=function(){return s?.elder338===z?view:orig();};
+ tired95++;
  try{return B27595.at27514.call(this,k,fn,...rest);}
- finally{for(const [w] of sim)w.tired=0;}
+ finally{tired95--;st338r=orig;}
 };
 if(B27595.forecast27514)forecast27514=function(n=6,...rest){
  const out=B27595.forecast27514.call(this,n,...rest);
@@ -261,7 +285,17 @@ function lostWin95(){
  const drop=(type)=>{s.pending=(s.pending||[]).filter(q=>q?.type!==type);const g=s.director277?.g;if(g?.held)g.held=g.held.filter(h=>h?.q?.type!==type);};
  const has=type=>(s.pending||[]).some(q=>q?.type===type)||(s.director277?.g?.held||[]).some(h=>h?.q?.type===type);
  if(A&&A.g==='work'&&T-fin95(A.t0,-999)<=C95.lost.fresh&&has('lost337'))drop('lost337');
- if(has('cv337')&&q334_95()){drop('cv337');if(s.career337)s.career337.cvQ=null;}
+ // Пока арка 334 о работе идёт (или окно 334 ждёт) — «Пауза в резюме» и «Уже знают» о потере работы ждут её целиком;
+ // окна сами вернутся позже (cvQ снят, новость 339 не закрыта).
+ const arcWork=!!(A&&A.g==='work');
+ const dropCv=()=>{drop('cv337');if(s.career337)s.career337.cvQ=null;};
+ const dropNewsJob=()=>{s.pending=(s.pending||[]).filter(q=>!(q?.type==='news339'&&q.k==='job'));const g=s.director277?.g;if(g?.held)g.held=g.held.filter(h=>!(h?.q?.type==='news339'&&h.q.k==='job'));};
+ const hasNewsJob=()=>(s.pending||[]).some(q=>q?.type==='news339'&&q.k==='job')||(s.director277?.g?.held||[]).some(h=>h?.q?.type==='news339'&&h.q.k==='job');
+ if(has('cv337')&&(arcWork||q334_95()))dropCv();
+ if(hasNewsJob()&&(arcWork||q334_95()))dropNewsJob();
+ // Одна сцена о потере работы за месяц: «Без работы» (lost337) → «Уже знают» → «Пауза в резюме».
+ if(has('lost337')){if(hasNewsJob())dropNewsJob();if(has('cv337'))dropCv();}
+ if(hasNewsJob()&&has('cv337'))dropCv();
 }
 // B1 (журнал 278): отъезды хозяина вашего жилья (родитель, опекун) — снимаются: он живёт с вами.
 function hostTrips95(){
@@ -339,6 +373,17 @@ if(B27595.ownBlow334)ownBlow334=function(z,t,cat,...a){
  }catch(e){console.error(e);}
  return out;
 };
+// P2-4: копия вакансии фонового поиска (twinVacancy299) — не у банкрота.
+if(typeof twinVacancy299==='function'){
+ const tw95=twinVacancy299;
+ twinVacancy299=function(v,n,used=new Set(),...r){
+  try{
+   const L=s?.fix27595?.bk;
+   if(Array.isArray(L)&&L.length&&v){used=new Set(used);for(const b of L)if(b&&b.n&&(v.country||s.country)===b.cc&&(!b.city||!v.city||v.city===b.city))used.add(b.n);}
+  }catch(e){console.error(e);}
+  return tw95.call(this,v,n,used,...r);
+ };
+}
 function bankrupt95(v){
  const L=s?.fix27595?.bk;if(!Array.isArray(L)||!L.length||!v)return false;
  return L.some(b=>b&&b.n&&v.employer===b.n&&(v.country||s.country)===b.cc&&(!b.city||!v.city||v.city===b.city));

@@ -6,7 +6,8 @@
 // Разделы: 0 — подключение и тексты; 1 — «призраки» 339 после продолжения; 2 — бывший не «супруг»; 3 — 278 и хозяин жилья;
 // 4 — служба 333: прогноз = факт, быт казённый; 5 — 338 усталость в прогнозе; 6 — 337; 7 — 338 главные кнопки;
 // 8 — 334 арка; 9 — одна потеря работы; 10 — наследство ребёнка; 11 — 333 «Новости страны»; 12 — 334 удары;
-// 13 — дальняя родня в записях.
+// 13 — дальняя родня в записях; 14 — проверка xhigh (питомец на службе, банкрот, одна сцена о работе, «призраки»);
+// 15 — продолжение за внучку.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -124,7 +125,7 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
           g.bio27 = { parents: [...gps], children: [], history: [] };
           for (const id of gps) { const P = s.people.find(p => p.id === id); if (P?.bio27) P.bio27.children.push(g.id); }
           s.kin339 ??= {}; (s.kin339.auIds ??= []).push(g.id);
-          if (s.fix27595) delete s.fix27595.ghost;
+          if (s.fix27595) { delete s.fix27595.ghost; delete s.fix27595.ghost2; }
           const n = ghost95();
           removed = { n, gone: !s.people.some(p => p.id === g.id), kids: s.people.every(p => !(p.bio27?.children || []).includes(g.id)) };
         }
@@ -189,18 +190,18 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
 
     // ---------- 4. Служба 333: прогноз = факт, быт казённый ----------
     if (on(4)) {
-      for (const sc of ['parents', 'rent']) {
+      for (const sc of ['parents', 'rent', 'rent-job']) {
         const { pg, ctx, errors } = await page(browser, { country: 'ru', gender: 'm', flags: { __news333Def: 'life' } });
         const R = await ev(pg, sc => {
           if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
-          __adult(19); s.job = null; s.workHours = 0;
+          __adult(19); if (sc !== 'rent-job') { s.job = null; s.workHours = 0; }
           if (sc === 'parents') {
             const M = s.people.find(p => p.role === 'Мать' && p.alive) || __person('Мать', 45, 'f', 70);
             M.country = s.country; M.city18 = residenceCity(); M.privateCash = c().cost * 2;
             try { activateHome(); } catch (e) {}
             Object.assign(s.housing, { mode: 'parents', occupant: M.id, active: true, city: residenceCity(), country: s.country });
           } else { try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); }
-          s.cash = c().cost * .2;
+          s.cash = c().cost * (sc === 'rent-job' ? 1 : .2); // с работой — образ жизни 282 тратит заметно (P2-1)
           if (s.inf294) s.inf294.dep = false; // проценты по вкладу monthlyBudget не видит (294.1) — не мешают сравнению
           const st = st333(), T = s.clock.ticks;
           st.dr = { serve: { k: 'x', t0: T + 1, m: 6, cc: s.country, pay: .3, part: 0, until: T }, paid: null };
@@ -240,10 +241,15 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
         s.elder338 ??= {}; s.elder338.sp ??= {};
         const M = __person('Мать', 82, 'f'), F = __person('Отец', 84, 'm');
         M.aging58 = { sp338: 3 }; s.elder338.sp[M.id] = { sid: F.id, m: 17, tired: 0, t0: s.clock.ticks - 17 };
-        const a1 = at27514(1, () => s.elder338.sp[M.id].tired), a2 = at27514(2, () => s.elder338.sp[M.id].tired), after = s.elder338.sp[M.id].tired;
-        return { a1, a2, after };
+        // P3-4: s.elder338 не пишется — запись в tired ловит ловушка.
+        const w = s.elder338.sp[M.id]; let writes = 0, val = 0;
+        Object.defineProperty(w, 'tired', { get() { return val; }, set(v) { writes++; val = v; }, enumerable: true, configurable: true });
+        const rd = () => (typeof st338r === 'function' ? st338r() : s.elder338).sp[M.id].tired;
+        const a1 = at27514(1, rd), a2 = at27514(2, rd), after = rd();
+        return { a1, a2, after, writes };
       });
       check(R && !R.a1 && R.a2 && !R.after, 'B3. прогноз видит, что второй родитель устанет через месяц (тот же счётчик), состояние не меняется', R);
+      check(BASE || R && R.writes === 0, 'P3-4. прогноз усталости 338 не пишет в s.elder338', R);
       check(!errors.length, '5. без ошибок', errors);
       await ctx.close();
     }
@@ -421,6 +427,114 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
       check(R && Array.isArray(R.names) && R.names[0] === 'Лео Ван' && R.names[2] === 'Анна', 'D4. одинаковые личные имена — полностью', R && R.names);
       check(!errors.length, '12. без ошибок', errors);
       await ctx.close();
+    }
+
+    // ---------- 14. Проверка xhigh: питомец на службе, банкрот в фоновом поиске, одна сцена о работе, «призраки» ----------
+    if (on(14)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', gender: 'm', flags: { __news333Def: 'life', __kin339On: 1 } });
+      const R = await ev(pg, () => {
+        if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+        __adult(19); s.job = null; s.workHours = 0;
+        const out = {};
+        // P2-2: собака мамы на службе — уход оплачивает мама.
+        const M = s.people.find(p => p.role === 'Мать' && p.alive) || __person('Мать', 45, 'f', 70);
+        M.country = s.country; M.city18 = residenceCity(); M.privateCash = c().cost * 2;
+        try { activateHome(); } catch (e) {}
+        Object.assign(s.housing, { mode: 'parents', occupant: M.id, active: true, city: residenceCity(), country: s.country });
+        s.cash = c().cost;
+        const pet = makePet291({ key: 'x95', kind: 'dog', owner: M.id, keeper: M.id, payer: M.id, source: 'shop' });
+        const st = st333(), T = s.clock.ticks;
+        st.dr = { serve: { k: 'x', t0: T + 1, m: 3, cc: s.country, pay: .3, part: 0, until: T }, paid: null };
+        const pets = [];
+        for (let k = 0; k < 3; k++) { __month(1); const p = s.pets.find(x => x.id === pet.id); pets.push({ svc: svcHome95?.(s.clock.ticks), paid: Math.round(p?.care39?.paid || 0), due: Math.round(p?.care39?.due || 0), cond: Math.round(p?.care39?.condition || 0) }); }
+        out.pets = pets;
+        // P2-4: копия вакансии фонового поиска — не у банкрота.
+        const r = orgRoster271(s.country, residenceCity());
+        const fld = r && Object.keys(r.byField).find(k => new Set(r.byField[k].map(e => e.name)).size >= 2);
+        if (fld) {
+          const prof = professions16.find(p => p.field === fld);
+          const names = [...new Set(r.byField[fld].map(e => e.name))];
+          const v = { profession: prof.id, country: s.country, city: residenceCity(), employer: names[1], id: 'vx' };
+          s.fix27595 ??= {}; s.fix27595.bk = [{ n: names[0], cc: s.country, city: residenceCity(), t: s.clock.ticks }];
+          let hits = 0; const t0 = s.clock.ticks;
+          for (let k = 0; k < 40; k++) { s.clock.ticks = t0 + k; if (twinVacancy299(v, k % 3).employer === names[0]) hits++; }
+          s.clock.ticks = t0; s.fix27595.bk = [];
+          out.twin = { fld, hits };
+        }
+        // P3-1: пока арка 334 о работе идёт — «Пауза в резюме» и «Уже знают» о работе ждут; одна сцена о потере за месяц.
+        s.fate334 ??= {}; const A0 = s.fate334.arc;
+        s.fate334.arc = { n: 'a95', g: 'work', t0: s.clock.ticks - 3, until: s.clock.ticks + 6 };
+        s.career337 ??= {};
+        s.pending = [{ type: 'cv337', from: s.clock.ticks - 8, since: s.clock.ticks }, { type: 'news339', n: M.id, k: 'job', nt: s.clock.ticks - 2 }, { type: 'news339', n: M.id, k: 'baby', nt: s.clock.ticks - 2 }];
+        lostWin95();
+        out.arc = s.pending.map(q => q.type + (q.k ? ':' + q.k : ''));
+        s.fate334.arc = A0 || null;
+        s.pending = [{ type: 'lost337', end: s.clock.ticks - 1, since: s.clock.ticks }, { type: 'news339', n: M.id, k: 'job', nt: s.clock.ticks - 2 }, { type: 'cv337', from: s.clock.ticks - 8, since: s.clock.ticks }];
+        lostWin95();
+        out.one = s.pending.map(q => q.type + (q.k ? ':' + q.k : ''));
+        s.pending = [{ type: 'news339', n: M.id, k: 'job', nt: s.clock.ticks - 2 }, { type: 'cv337', from: s.clock.ticks - 8, since: s.clock.ticks }];
+        lostWin95();
+        out.two = s.pending.map(q => q.type + (q.k ? ':' + q.k : ''));
+        s.pending = [];
+        // P3-3: ребёнок «призрака» от живого человека не из ветки — ветка остаётся.
+        s.continuedFrom274 = { id: 'dead95' };
+        const B = p => (p.bio27 ??= { parents: [], children: [], history: [] });
+        const Dd = __person('Родственник', 70, 'f'); Dd.id = 'dead95'; Dd.alive = false; Dd.died274 = true; familyState27();
+        const gp = __person('Бабушка', 95, 'f'); gp.alive = false; familyState27(); B(Dd).parents = [gp.id]; B(gp).children = [Dd.id];
+        const g = __person('Родственник', 66, 'm'); familyState27(); B(g).parents = [gp.id]; B(gp).children.push(g.id);
+        const fr = __person('Друг', 64, 'f'); familyState27();
+        const kid = __person('Родственник', 30, 'f'); familyState27(); B(kid).parents = [g.id, fr.id]; B(g).children.push(kid.id); B(fr).children.push(kid.id);
+        s.kin339 ??= {}; s.kin339.auIds = [g.id];
+        s.fix27595 ??= {}; delete s.fix27595.ghost; delete s.fix27595.ghost2;
+        const n1 = ghost95();
+        out.keep = { n1, g: s.people.some(p => p.id === g.id), kid: s.people.some(p => p.id === kid.id) };
+        // Без «настоящего» второго родителя — ветка снимается вся (и дети призрака самого прежнего героя — P2-3).
+        B(kid).parents = [g.id]; B(fr).children = [];
+        const g2 = __person('Родственник', 40, 'm'); familyState27(); B(g2).parents = ['dead95']; B(Dd).children = [g2.id]; s.kin339.auIds.push(g2.id);
+        delete s.fix27595.ghost2;
+        const n2 = ghost95();
+        out.drop = { n2, g: s.people.some(p => p.id === g.id), kid: s.people.some(p => p.id === kid.id), g2: s.people.some(p => p.id === g2.id) };
+        return out;
+      });
+      if (R && R.error) console.log('14:', R.error);
+      check(BASE || R && R.pets && R.pets.every(x => x.svc && x.paid >= x.due && x.due > 0 && x.cond >= 99), 'P2-2. служба у мамы: уход за её собакой оплачен', R && R.pets);
+      check(BASE || R && R.twin && R.twin.hits === 0, 'P2-4. копия вакансии фонового поиска — не у банкрота', R && R.twin);
+      check(BASE || R && R.arc && !R.arc.includes('cv337') && !R.arc.includes('news339:job') && R.arc.includes('news339:baby'), 'P3-1. арка 334 о работе: «Пауза в резюме» и «Уже знают» о работе ждут', R && R.arc);
+      check(BASE || R && R.one && R.one.join() === 'lost337' && R.two && R.two.join() === 'news339:job', 'P3-1. одна сцена о потере работы за месяц', R && [R.one, R.two]);
+      check(BASE || R && R.keep && R.keep.g && R.keep.kid, 'P3-3. ребёнок «призрака» от живого человека — ветка не снимается', R && R.keep);
+      check(BASE || R && R.drop && !R.drop.g && !R.drop.kid && !R.drop.g2, 'P2-3. ghost95: «призраки» детей самого прежнего героя снимаются (новая метка)', R && R.drop);
+      check(!errors.length, '14. без ошибок', errors);
+      await ctx.close();
+    }
+
+    // ---------- 15. P2-3: продолжение за внучку — 339 не заводит умершей героине детей ----------
+    if (on(15)) {
+      for (const seed of [901, 902, 904]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'pl', flags: { __kin339On: 1 }, keepSave: true, seed });
+        const R = await ev(pg, async () => {
+          const N = 52; s.age += N; s.year += N; s.birthYear = s.year - s.age; s.clock.ticks += N * 12;
+          for (const p of s.people) { p.age += N; if (['Мать', 'Отец', 'Бабушка', 'Дедушка'].includes(p.role)) p.alive = false; }
+          const sib = s.people.filter(p => ['Брат', 'Сестра'].includes(p.role)).map(p => p.id);
+          s.people = s.people.filter(p => !sib.includes(p.id)); for (const p of s.people) if (p.bio27) p.bio27.children = p.bio27.children.filter(id => !sib.includes(id)); delete s.siblings274;
+          const sp = person('Партнер', s.age + 1, 'm', s.country); sp.city18 = residenceCity(); sp.married = true; sp.cohabit = true; sp.role = 'Партнер'; s.people.push(sp); try { enrichPerson(sp); } catch (e) {}
+          familyState27();
+          const k = person('Ребенок', 44, 'f', s.country); k.city18 = residenceCity(); s.people.push(k); familyState27(); k.bio27.parents = ['player', sp.id]; if (sp.bio27) sp.bio27.children.push(k.id); k.role = 'Ребенок';
+          const kp = person('Родственник', 46, 'm', s.country); kp.city18 = residenceCity(); s.people.push(kp); try { enrichPerson(kp); } catch (e) {} familyState27(); kp.role = 'Партнёр близкого'; kp.bio27.parents = [];
+          s.family27.unions.push({ id: 'u-k', a: k.id, b: kp.id, status: 'together', since: s.clock.ticks - 200, married270: s.clock.ticks - 200 });
+          const gc = person('Ребенок', 20, 'f', s.country); gc.city18 = residenceCity(); s.people.push(gc); familyState27(); gc.bio27.parents = [k.id, kp.id]; k.bio27.children.push(gc.id); kp.bio27.children.push(gc.id); gc.role = 'Внучка';
+          __month(2);
+          s.dead = true; s.ending = 'x'; log('Последняя запись', s.ending, 'Конец', true); try { estateObserve58(); } catch (e) {}
+          try { save(); } catch (e) {} if (typeof flushSave264 === 'function') flushSave264(); if (window.store304 && store304.idle) await store304.idle();
+          const ok = continueAs274(gc.id);
+          const Dd = s.people.find(p => p.id === s.continuedFrom274?.id);
+          const before = (Dd?.bio27?.children || []).slice();
+          __month(4);
+          return { ok, newKids: (Dd?.bio27?.children || []).filter(id => !before.includes(id)).length };
+        });
+        check(R && R.ok && R.newKids === 0, 'P2-3. продолжение за внучку (зерно ' + seed + '): у умершей героини нет новых детей', R);
+        check(!errors.length, '15. без ошибок (' + seed + ')', errors);
+        await ctx.close();
+      }
     }
 
     // ---------- 13. Дальняя родня в записях ----------

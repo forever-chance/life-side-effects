@@ -243,6 +243,8 @@ function aunts339(){
     if(X.died274||X.id===s.continuedFrom274?.id)continue;
     const gps=[...(g.parents.get(X.id)||[])].map(id=>g.people.get(id)).filter(p=>p&&p.id!=='player'&&p.bio27);
     if(!gps.length)continue;
+    // 275.95: родитель X — прежний герой (продолжение за внука): его детей не дописывать.
+    if(gps.some(q=>q.died274||q.id===s.continuedFrom274?.id))continue;
     const ids=new Set(gps.map(q=>q.id));
     if((s.people||[]).some(p=>p!==X&&(p.bio27?.parents||[]).some(id=>ids.has(id))))continue;
     if(liveBlood339()>=C339.aunts.cap)break;
