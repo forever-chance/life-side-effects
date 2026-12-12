@@ -368,15 +368,17 @@ if(B27596.visitHours341)visitHours341=function(...a){
  try{if(typeof heroAway341==='function'&&heroAway341())return 0;}catch(e){}
  return B27596.visitHours341.apply(this,a);
 };
-// Пара начала заново (275.84 «Начать заново», без брака): раздел жилья снимается — суд не назначит выплату нынешнему
-// партнёру.
+// Пара начала заново после раздела (275.84 «Начать заново»: p.rom27584.back «да» позже начала раздела): раздел жилья
+// снимается — суд не назначит выплату нынешнему партнёру. «Развестись» с той же парой (брак снят, пара осталась) — раздел
+// идёт, как в 341.
 if(B27596.propMonth341)propMonth341=function(...a){
  try{
   const Z=s?.div341?.p;
   if(Z)for(const id of Object.keys(Z)){
    const z=Z[id];if(!z||z.st!=='open')continue;
    const E=(s.people||[]).find(p=>p.id===id);
-   if(E&&E.alive!==false&&E.role==='Партнер'){z.st='over';z.how='back96';}
+   const b=E?.rom27584?.back;
+   if(E&&E.alive!==false&&E.role==='Партнер'&&b&&b.ans==='yes'&&fin96(b.t,-1)>=fin96(z.t)){z.st='over';z.how='back96';}
   }
  }catch(e){console.error(e);}
  return B27596.propMonth341.apply(this,a);
@@ -433,7 +435,8 @@ function home96(p){
  try{
   const h=s.housing;
   if(h&&h.occupant===p.id&&['parents','host'].includes(h.mode))return true;
-  if(p.alive!==false&&typeof homeWith303==='function'&&homeWith303(p))return true;
+  // homeWith303 у героя «у родителей» — любой человек в городе (homeWith300): здесь — только родитель.
+  if(p.alive!==false&&['Мать','Отец','Отчим','Мачеха'].includes(p.role)&&typeof homeWith303==='function'&&homeWith303(p))return true;
   if(p.role==='Партнер'&&p.alive!==false&&(p.cohabit||typeof livesWith75==='function'&&livesWith75(p)))return true;
  }catch(e){}
  return false;
