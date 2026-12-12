@@ -78,7 +78,7 @@ async function page(browser, { country = 'de', gender = 'f', flags = {}, keepSav
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27595-data.js', 'fixes27595.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n./.test(D('offline-assets.json').trim()), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
       check(/life-offline-317\.(9[8-9])/.test(D('offline-worker.js')), '0. кэш life-offline-317.98');
-      check(/director277-data\.js\?v=317\.98/.test(INDEX0), '0. director277-data.js ?v=317.98');
+      check(/director277-data\.js\?v=317\.(9[8-9]|\d{3})/.test(INDEX0), '0. director277-data.js ?v=317.98 или новее'); /* 340: и после следующих сборок */
       for (const x of ['fixes27595-data.js', 'fixes27595.js', 'kin339.js', 'kin339-data.js', 'career337.js', 'career337-data.js', 'elder338.js', 'remote336.js', 'news333.js', 'fate334.js', 'fate334-data.js', 'where278.js'])
         check(new RegExp('<script src="' + x.replace(/\./g, '\\.') + '\\?v=27595"').test(INDEX0), '0. ?v=27595 у ' + x);
       check(/'fixes27595-data\.js'/.test(D('tools/text_audit.py')), '0. fixes27595-data.js — в LIVE_DATA text_audit');
