@@ -364,7 +364,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         // «Как стать» 321 и карточки — у всех новых профессий в четырёх странах, без ошибок
         out.steps = []; out.stepErr = [];
         for (const id of NEWS) for (const cc of ['de', 'us', 'za', 'ru']) {
-          try { const st = steps321(id, cc); if (!st || !st.length) out.steps.push(id + '/' + cc); } catch (e) { out.stepErr.push(id + '/' + cc + ': ' + e.message); }
+          try { const st = steps321(id, cc); if (!st || !st.list || !st.list.length) out.steps.push(id + '/' + cc); } catch (e) { out.stepErr.push(id + '/' + cc + ': ' + e.message); }
         }
         try { pathMenu321('pediatrician', 'de'); out.menu = $('#modal').open; closeModal(); } catch (e) { out.stepErr.push('menu: ' + e.message); }
         // карточка ординатора: «потом — педиатр и экзамен», «Потом — Педиатр — после экзамена»
