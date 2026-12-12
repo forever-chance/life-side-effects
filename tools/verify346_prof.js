@@ -361,6 +361,19 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         out.after = s.job && { pid: s.job.professionId, sal: s.job.salary, cash: s.cash };
         out.nan = JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isFinite(v) ? 'NAN!' : v).includes('NAN!');
         out.exp = x.experience.jobs && x.experience.jobs.dentist;
+        // «Как стать» 321 и карточки — у всех новых профессий в четырёх странах, без ошибок
+        out.steps = []; out.stepErr = [];
+        for (const id of NEWS) for (const cc of ['de', 'us', 'za', 'ru']) {
+          try { const st = steps321(id, cc); if (!st || !st.length) out.steps.push(id + '/' + cc); } catch (e) { out.stepErr.push(id + '/' + cc + ': ' + e.message); }
+        }
+        try { pathMenu321('pediatrician', 'de'); out.menu = $('#modal').open; closeModal(); } catch (e) { out.stepErr.push('menu: ' + e.message); }
+        // карточка ординатора: «потом — педиатр и экзамен», «Потом — Педиатр — после экзамена»
+        x.diplomas = [{ id: 'd346g', field: 'medicine', level: 'bachelor', v295: 1, spec295: 'genmed', v305: 1, country: 'de', title: 'Диплом', year: s.year }]; x.licenses = ['doctor:de'];
+        x.view = { ...x.view, field: 'medicine' }; x.marketKey = null; makeVacancies16();
+        const vp = x.vacancies.find(v => v.profession === 'pediatrician');
+        out.pedTitle = vp && vp.title;
+        const dd = vp && jobDetailData20(vp);
+        out.potom = dd && dd.sections.flatMap(g => g.rows || []).filter(r => r.label === 'Потом').map(r => r.value);
         return out;
       });
       check(!r.error && NEW.filter(id => profession16Field(id) === 'medicine').every(id => r.med.includes(id)), '6. доска медицины — все 11 профессий', r.med);
@@ -369,6 +382,8 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.vWhy.length === 0 && r.job && r.job.pid === 'dentist', '6. работа стоматологом: диплом и допуск — вышли на работу', r);
       check(!r.error && r.renderSame, '6. отрисовка ничего не пишет');
       check(!r.error && r.after && r.after.pid === 'dentist' && Number.isFinite(r.after.sal) && !r.nan && r.exp >= 3, '6. месяцы работы стоматологом — без NaN, стаж в профессии растёт', r.after);
+      check(!r.error && !r.steps.length && !r.stepErr.length && r.menu, '6. «Как стать» 321 — шаги у всех новых профессий (de us za ru), окно открывается', [r.steps.slice(0, 5), r.stepErr.slice(0, 3)]);
+      check(!r.error && r.pedTitle === 'Педиатр-ординатор' && r.potom && r.potom.includes('Педиатр — после экзамена'), '6. вакансия ординатора: «Потом — Педиатр — после экзамена»', [r.pedTitle, r.potom]);
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
