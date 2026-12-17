@@ -229,7 +229,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         return out;
       });
       if (r2.error) check(false, '2б. продолжение за трейни', r2.error);
-      else check(r2.stage === 'trainee' && r2.trM >= 20 && r2.from === r2.T - 20 && r2.sign === r2.T - 20 && r2.ren > r2.T && (r2.ren - (r2.T - 20)) % 12 === 0 && Math.abs(r2.debt - r2.trM * r2.per) <= r2.per * .2 + 1, '2б. продолжение 274 за саму трейни: месяцы в зале и долг перенесены, контракт с прежнего начала', r2);
+      else check(r2.stage === 'trainee' && r2.trM === 20 && r2.from === r2.T - 20 && r2.sign === r2.T - 20 && r2.ren >= r2.T && (r2.ren - (r2.T - 20)) % 12 === 0 && Math.abs(r2.debt - r2.trM * r2.per) <= r2.per * .2 + 1, '2б. продолжение 274 за саму трейни: месяцы в зале и долг перенесены, контракт с прежнего начала', r2);
       // в) окна: остальные варианты — внизу; карточка агентства; «Уйти из трейни?» — подтверждение
       const r3 = await ev(pg, () => {
         const out = {}; __close(); s.age = 15; const z = __trainee('win');
@@ -329,11 +329,40 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         for (const p of (typeof minorExpenseAdults137 === 'function' ? minorExpenseAdults137() : parents17())) p.privateCash = countries[p.country].cost * 12;
         const mb = monthlyBudget(); out.mb = mb.gift18 || 0; const c0 = s.cash;
         const fc = forecast27514(1)[0];
+        { const b0 = typeof B27599 === 'object' ? B27599.monthlyBudget() : mb; out.inc = Math.abs((mb.income || 0) - (b0.income || 0)) + Math.abs((mb.free || 0) - (b0.free || 0)); }
+        try { financeMenu(); out.row = [...document.querySelectorAll('#modal .row273')].some(x => /^В ближайший месяц/.test(x.textContent) && /деньги к 18/.test(x.textContent)); } catch (e) { out.row = String(e); }
+        __close();
         __month(); out.got = s.gift18_27567?.give || 0; out.fcGift = fc.gift18 || 0;
         return out;
       });
       if (r2.error) check(false, '4. monthlyBudget', r2.error);
-      else check(r2.got > 0 && Math.abs(r2.mb - r2.got) <= 1 && Math.abs(r2.fcGift - r2.got) <= 1, '4. monthlyBudget: 18 на T+1 — деньги к 18 в нём', r2);
+      else check(r2.got > 0 && Math.abs(r2.mb - r2.got) <= 1 && Math.abs(r2.fcGift - r2.got) <= 1 && r2.inc === 0 && r2.row, '4. monthlyBudget: 18 на T+1 — поле gift18 (не доход и не «Остаётся»), в детской карточке — «В ближайший месяц»', r2);
+      await done(ctx, errors, 4);
+    }
+    // Обычные жизни, деньги взрослых не подменяются: прогноз = факт до месяца 18-летия включительно (дальше прогноз,
+    // сделанный в 17, не знает доли быта нового взрослого у родителей — договорённость заводит конец месяца 18-летия; не 275.99).
+    for (const [cc, bg, gm] of [['de', 'mid', false], ['us', 'high', false], ['ru', 'mid', true], ['ru', 'high', true], ['eg', 'mid', false], ['eg', 'high', false]]) {
+      if (!on(4)) break;
+      const { pg, ctx, errors } = await page(browser, { country: cc, seed: 9910 + cc.charCodeAt(0), age: '0', gender: 'm' });
+      const r = await ev(pg, ([bg, gm]) => {
+        const out = {};
+        const d = 17 - s.age; s.age = 17; s.birthYear = s.year - 17; for (const p of s.people) p.age += d; s.background = bg;
+        try { ensureRelations(); } catch (e) {}
+        if (gm) {
+          let G = s.people.find(p => p.alive && p.role === 'Бабушка');
+          if (!G) { G = __person('Бабушка', 70, 68, 'f'); }
+          G.bond = 70; G.city18 = residenceCity(); G.country = s.country;
+          if (bg === 'high') { G.bio27 = G.bio27 || {}; G.bio27.pension = .7; G.bio27.job = null; G.privateCash = countries[G.country].cost * .35; } // бабушка с пенсией и небольшим запасом: деньги к 18 — из того, что накопится за месяцы до дня рождения
+          placeChild140(G, parents17()[0]?.id, 'relative', 'longTerm'); out.guard = s.family17?.care136?.caregiverId === G.id && minorExpenseAdults137()[0] === G;
+        }
+        for (let i = 0; i < 2; i++) __month();
+        s.birthMonth = (s.clock.month + 3) % 12;
+        const fc = __fc(6);
+        out.fc = fc; out.g = s.gift18_27567; out.age = s.age;
+        return out;
+      }, [bg, gm]);
+      if (r.error) check(false, '4. ' + cc + ' ' + bg, r.error);
+      else check(r.age === 18 && (!gm || r.guard) && r.fc.F.slice(0, 3).every((v, i) => Math.abs(v - r.fc.fact[i]) <= 2) && (!(r.g?.give >= 1) || /деньги к 18 /.test(r.fc.notes[2])), '4. прогноз = факт до 18-летия включительно (месяц, после которого приходят деньги к 18) — ' + cc + ' ' + bg + (gm ? ', опекун — бабушка' : '') + ' (деньги взрослых идут своим ходом; деньги к 18: ' + Math.round(r.g?.give || 0) + ')', r);
       await done(ctx, errors, 4);
     }
     if (on(4)) {
@@ -343,16 +372,16 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const run = (offer) => {
           __born('us', 'f', '18'); __adult({ salary: 1.4, cashK: 4 }); for (let i = 0; i < 14; i++) __month();
           const x = path16(); x.jobApplications = x.jobApplications || [];
-          if (offer) x.jobApplications.push({ id: 'acc99', status: 'accepted', expires: s.clock.ticks + 6, vacancy: { ...(x.jobApplications[0]?.vacancy || {}), title: 'Тест', country: s.country, city: residenceCity(), salary: s.job.salary, format: 'office', profession: s.job.professionId } });
+          if (offer) { x.view.country = s.country; x.view.format = 'near'; makeVacancies16(); const v0 = x.vacancies.find(v => !jobEligibility16(v).why.length); const v = { ...v0 }; if (offer === 'far') v.country = Object.keys(countries).find(k => k !== s.country); x.jobApplications.push({ id: 'acc99', status: 'accepted', expires: s.clock.ticks + 6, vacancy: v }); }
           quitLater353(); __close(); const n0 = s.log.length;
           __month();
           return { job: !!s.job, recs: s.log.slice(0, s.log.length - n0 + 2).map(e => e.title).filter(t => /пособи/i.test(t)) };
         };
-        out.ctrl = run(false); out.offer = run(true);
+        out.ctrl = run(false); out.offer = run(true); out.far = run('far');
         return out;
       });
       if (r.error) check(false, '4. 283', r.error);
-      else check(r.ctrl.recs.includes('Без пособия по безработице') && !r.offer.recs.includes('Без пособия по безработице') && !r.offer.job, '4. 283: уходите на принятый оффер — без записи «Без пособия по безработице» (без оффера — запись есть)', r);
+      else check(r.ctrl.recs.includes('Без пособия по безработице') && !r.offer.recs.includes('Без пособия по безработице') && !r.offer.job && r.far.recs.includes('Без пособия по безработице'), '4. 283: уходите на принятый оффер — без записи «Без пособия по безработице» (без оффера и с оффером, на который не выйти, — запись есть)', r);
       await done(ctx, errors, 4);
     }
 

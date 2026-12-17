@@ -635,9 +635,9 @@ function carryInit354(z,t){
   /* 275.99: продолжение за саму трейни — контракт тот же: месяцы в зале, долг за них, подпись и годовщины — с прежнего начала */
   const t0=fin354(f.t0,t);
   if(t0<t){
-   const m=t-t0;z.trM=m;z.debt=Math.round(m*C354.money.tr*costY354(z.cc)/12*100)/100;
+   const m=Math.max(0,t-t0-1);z.trM=m;z.debt=Math.round(m*C354.money.tr*costY354(z.cc)/12*100)/100; /* месяц t добавит trainMonth354 в том же month354 */
    z.contract={kind:'trainee',from:t0};z.tr.sign=t0;
-   let ren=t0+12;while(ren<=t)ren+=12;z.tr.ren=ren;
+   let ren=t0+12;while(ren<t)ren+=12;z.tr.ren=ren; /* годовщина ровно в месяц t — её проверит ход */
   }
   return;
  }
