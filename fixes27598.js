@@ -13,6 +13,7 @@
 //     время останавливается, console.error с путём, тост игроку; под navigator.webdriver — счётчик
 //     window.__year27598 {n, err} (tools/harness.js считает его ошибкой). Исключение идёт дальше: прежние обёртки
 //     rollYear после базы на недоделанном годе не работают.
+//     Исключение в обёртке rollYear до базы (без s.age++) — тоже: yearDue снят, время стоит, возраст не тронут.
 //  2. Второй годовой пересчёт в тот же тик часов при висящем yearDue (возраст уже вырос в этом тике) — отказ:
 //     yearDue снимается, время стоит, ничего не пересчитывается (s.clock.y27598 — тик и возраст последнего дня рождения).
 //  Ветка «очередь не пуста» в nextYear (возвращается без s.age++) не тронута: туда ход часов не попадает — пульс
@@ -21,7 +22,7 @@
 
 const B27598={nextYear:timeBase.nextYear,rollYear:typeof rollYear==='function'?rollYear:null};
 const T27598={
- toast:'При смене года что-то пошло не так. Время остановлено, чтобы год не повторился. Если не трудно, скачайте копию жизни в «Персонажах» и пришлите её нам.'
+ toast:'Сбой при смене года — время остановлено. Скачайте «Копию всех жизней» в «Персонажах» и пришлите её разработчику.'
 };
 function web27598(){try{return !!(navigator&&navigator.webdriver);}catch(e){return false;}}
 function note27598(kind,e){
@@ -32,7 +33,10 @@ function note27598(kind,e){
 function stop27598(){
  if(!s||!s.clock)return;
  const x=s.clock;x.yearDue=false;x.running=false;x.resumeAfterChoice=false;
+ // как toggleClock: списки, которые сами возвращают ход (275.63, 275.67), и «До следующего важного» (277b) — сняты
+ delete x.stop27563;delete x.gone27567;
  try{if(typeof clockCarry!=='undefined')clockCarry=0;}catch(e){}
+ try{if(typeof skip277!=='undefined')skip277=null;}catch(e){}
 }
 function toast27598(){try{if(typeof toast==='function')toast(T27598.toast);}catch(e){}}
 
@@ -66,5 +70,10 @@ if(B27598.rollYear)rollYear=function(...a){
    return;
   }
  }
- return B27598.rollYear.apply(this,a);
+ // Исключение в обёртке rollYear до базы (без s.age++): если yearDue ещё висит — снять, иначе повтор каждые 250 мс.
+ try{return B27598.rollYear.apply(this,a);}
+ catch(e){
+  if(s&&s.clock&&s.clock.yearDue){stop27598();note27598('исключение в обёртке смены года (возраст '+s.age+')',e);toast27598();}
+  throw e;
+ }
 };

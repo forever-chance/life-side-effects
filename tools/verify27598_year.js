@@ -4,7 +4,9 @@
 //   BASE=1 — index.html без fixes27598.js: проверки нового поведения падают.
 // Разделы: 0 — подключение; 1 — обычный год (возраст, год, «Итоги прожитого года»); 2 — исключение после s.age++:
 // возраст растёт ровно на 1, yearDue снят, время стоит, 20 пульсов — ничего; 3 — день рождения, ждущий окна,
-// проживается после ответа; 4 — повтор в тот же месяц при висящем yearDue — отказ; 5 — регрессия виновника.
+// проживается после ответа; 4 — повтор в тот же месяц при висящем yearDue — отказ; 4б — исключение в обёртке
+// rollYear до базы (без s.age++): возраст прежний, yearDue снят, за 20 пульсов ничего; «До следующего важного» и
+// списки, которые сами возвращают ход, сняты.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -141,6 +143,29 @@ async function page(browser, { country = 'es', seed = 2798, gender = 'f' } = {})
         return { a0, a1: s.age, n0, n1: __years(), due: s.clock.yearDue, run: s.clock.running, t: s.clock.ticks - t0, th, W: window.__year27598 ? window.__year27598.n : 0 };
       });
       check(!r.error && r.a1 === r.a0 && r.n1 === r.n0 && r.due === false && r.run === false && r.W >= 1, '4. второй пересчёт года в тот же месяц — отказ: возраст прежний, yearDue снят, время стоит', r);
+    }
+    // ---------- 4б. Исключение в обёртке rollYear до базы ----------
+    {
+      const r = await ev(pg, () => {
+        window.__year27598 = null; __toEve();
+        __monthQ(); const due0 = s.clock.yearDue; __close();
+        // обёртка «перед базой» бросает: базу (и s.age++) не зовёт — как pension27512/irrPending282 без try
+        const P = pension27512; let calls = 0;
+        pension27512 = function () { calls++; throw new Error('test 275.98: обёртка до базы'); };
+        const a0 = s.age, n0 = __years();
+        s.clock.stop27563 = [{ kind: 'x', id: 'y' }]; s.clock.gone27567 = 1; try { skip277 = { evt: 'x', from: 0 }; } catch (e) {}
+        s.clock.running = true; const th = __pulses(1);
+        const due1 = s.clock.yearDue, run1 = s.clock.running, st = 'stop27563' in s.clock || 'gone27567' in s.clock; let sk = null; try { sk = skip277; } catch (e) {}
+        pension27512 = P; const RY = rollYear; let th2 = 0; rollYear = function (...a) { th2++; return RY.apply(this, a); };
+        s.clock.running = true; __pulses(20); rollYear = RY;
+        return { due0, a0, a1: s.age, n0, n1: __years(), due1, run1, st, sk, th, th2, calls, W: window.__year27598 ? window.__year27598.n : 0 };
+      });
+      check(!r.error && r.due0 && r.th === 1 && r.calls >= 1, '4б. обёртка rollYear до базы бросила (проверка задела)', r);
+      check(r.a1 === r.a0 && r.n1 === r.n0 && r.th2 === 0, '4б. возраст прежний, итогов нет, за 20 пульсов rollYear больше не зовётся', r);
+      check(r.due1 === false && r.run1 === false && !r.st && r.sk === null && r.W >= 1, '4б. yearDue снят, время стоит, stop27563/gone27567 и skip277 сняты, счётчик', r);
+      // ход дальше — обычный год
+      const r2 = await ev(pg, () => { window.__year27598 = null; const a0 = s.age; for (let i = 0; i < 13; i++) __month(); return { a0, a1: s.age, W: window.__year27598 }; });
+      check(!r2.error && r2.a1 >= r2.a0 + 1 && !r2.W, '4б. дальше годы идут обычным образом', r2);
     }
     check(!errors.filter(x => !/Failed to load resource|275\.98|test 275\.98/.test(x)).length, '2–4. без других ошибок страницы', errors.slice(0, 3));
     await ctx.close();
