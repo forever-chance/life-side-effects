@@ -38,6 +38,9 @@ window.__H = (function () {
     // 275.90: окно очереди, которое никто не открыл и защита fixes27590-q.js сняла, — ошибка сборки (вид окна без обработчика).
     const Q = window.__drop27590;
     if (Array.isArray(Q) && Q.length) for (const t of Q.splice(0)) issue('pending-drop', 'окно очереди не открылось: ' + t);
+    // 275.98: исключение при смене года или повторный пересчёт года в тот же месяц (fixes27598.js) — ошибка сборки.
+    const Y = window.__year27598;
+    if (Y && Array.isArray(Y.err) && Y.err.length) for (const t of Y.err.splice(0)) issue('year-roll', t.slice(0, 600));
     const expAge = s.year - s.birthYear;
     if (fin(expAge) && Math.abs(expAge - s.age) > 1) issue('age-drift', `age=${s.age} year-birthYear=${expAge}`);
     const ids = new Set();

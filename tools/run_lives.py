@@ -1,7 +1,7 @@
 import asyncio, json, random, sys, time
 from playwright.async_api import async_playwright
 
-URL = "http://localhost:8765/"
+URL = __import__("os").environ.get("URL", "http://localhost:8765/")  # 275.98: URL=… — своя копия игры
 HARNESS = open(__import__("os").path.join(__import__("os").path.dirname(__file__),"harness.js"), encoding="utf-8").read().replace("console.log(", "(()=>{})(")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "lives.jsonl"
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 4
@@ -15,6 +15,7 @@ async def one_life(browser, idx, cfg, out):
     ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
     await ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())
     if __import__("os").environ.get("NEWS333"): await ctx.add_init_script("window.__news333Def=" + json.dumps(__import__("os").environ["NEWS333"]) + ";")  # 333: NEWS333=rand|life
+    if __import__("os").environ.get("FLAGS"): await ctx.add_init_script(";".join("window." + f + "=" + ("1" if "=" not in f else "") for f in __import__("os").environ["FLAGS"].split(",") if f) + ";")  # 275.98: FLAGS=__fate334On,__kin339On,__auto325Def='some' — системы, выключенные под webdriver
     if __import__("os").environ.get("CAREER337") == "on": await ctx.add_init_script("window.__career337On=1;")  # 337: CAREER337=on|off — «Карьера после перерыва» (под webdriver по умолчанию выключена)
     pg = await ctx.new_page()
     perr, cerr = [], []
