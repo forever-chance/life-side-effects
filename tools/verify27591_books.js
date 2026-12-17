@@ -61,6 +61,8 @@ async function life(pg, country = 'ru', age = 30) {
     const r = await pg.evaluate(() => ({
       books: catalog245.books.map(b => [b.id, b.title, b.minAge]), plays: catalog245.plays.map(p => [p.id, p.title, p.minAge]),
     }));
+    // 355: книги B1263+ и пьесы P0621+ дописаны сборкой 355 (fixes355.js) — здесь считаем только то, что было в файле данных.
+    r.books = r.books.filter(b => +b[0].slice(1) <= 1262); r.plays = r.plays.filter(p => +p[0].slice(1) <= 620);
     const ids = new Set(r.books.map(b => b[0])), by = Object.fromEntries(r.books.map(b => [b[0], b]));
     if (!BASE) {
       check(Object.keys(DUP).every(d => !ids.has(d)) && Object.values(DUP).every(m => ids.has(m)), '1: дублей B1056, B1161, B1219 нет, B0785, B1160, B1240 на месте');

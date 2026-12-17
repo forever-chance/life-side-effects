@@ -157,11 +157,11 @@ async function life(pg, country = 'ru', age = 30) {
     if (!BASE) {
       check(bk.B0843 && bk.B0843[0] === 12 && bk.B0843[1] === true && bk.B0903 && bk.B0903[0] === 12 && bk.B0903[1] === true, '3: «Голодные игры» (B0843) и «Крабат» (B0903) — с 12 лет, детские', [bk.B0843, bk.B0903]);
       check(bk.B0097[0] === 16, '3: «Нана» — с 16', bk.B0097);
-      const was = new Map(orig.books.map(b => [b.id, b])), now = new Map(r.all.map(([id, a, c]) => [id, [a, c]]));
+      const was = new Map(orig.books.map(b => [b.id, b])), now = new Map(r.all.filter(([id]) => +id.slice(1) <= 1262 /* 355: B1263+ дописаны fixes355.js */).map(([id, a, c]) => [id, [a, c]]));
       const changed = [...now].filter(([id, [a]]) => was.get(id).minAge !== a).map(([id, [a]]) => id + ':' + was.get(id).minAge + '→' + a).sort();
       check(changed.join() === ['B0843:6→12', 'B0903:6→12', ...ADULT.map(i => i + ':14→16')].sort().join(), '3: из 487 книг меняются ровно десять: две до 12, восемь до 16', changed);
       const gone = orig.books.filter(b => !now.has(b.id)).map(b => b.id).sort();
-      check(gone.join() === 'B1038,B1056,B1161,B1219,B1221' && r.all.length === 482, '4: из каталога исчезли B1038 и B1221 (275.15) и B1056, B1161, B1219 (275.91) — 482 книги', [gone, r.all.length]);
+      check(gone.join() === 'B1038,B1056,B1161,B1219,B1221' && now.size === 482, '4: из каталога исчезли B1038 и B1221 (275.15) и B1056, B1161, B1219 (275.91) — 482 книги', [gone, r.all.length]);
       check(bk.B1221 === null && bk.B1038 === null && bk.B1240 && bk.B0483, '4: основные произведения на месте — B1240 и B0483');
     } else {
       check(bk.B0843[0] === 6 && bk.B1221 !== null, '3 (BASE): без файла B0843 с 6, дубль B1221 в каталоге', bk);

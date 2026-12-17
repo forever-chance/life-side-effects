@@ -193,6 +193,7 @@ run verify354_idol.inf node tools/verify354_idol.js
 run verify354_idol env INF=off node tools/verify354_idol.js
 # 275.99: «Сверка №19» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27599_sverka.inf node tools/verify27599_sverka.js
+run verify355_catalog env INF=off node tools/verify355_catalog.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
