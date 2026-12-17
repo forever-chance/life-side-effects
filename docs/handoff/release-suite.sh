@@ -179,6 +179,9 @@ run verify281_illness env INF=off node tools/verify281_illness.js
 run passport node tools/country_passport.js --check
 run verify349_tables.inf node tools/verify349_tables.js
 run verify349_tables env INF=off node tools/verify349_tables.js
+# 353: окна-карточки, отмена заявок, «Уволиться в конце месяца» — с индексом и INF=off.
+run verify353_windows.inf node tools/verify353_windows.js
+run verify353_windows env INF=off node tools/verify353_windows.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

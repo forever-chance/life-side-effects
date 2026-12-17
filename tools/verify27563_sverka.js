@@ -445,7 +445,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         // C8: возраст и помощь.
         const M = __person('Мать', 60, 84, 'f'); M.city18 = residenceCity(); M.country = s.country; if (M.bio27) M.bio27.health = 60;
         elderMenu58(M.id);
-        out.elder = { top: [...document.querySelectorAll('#modal > .detail20 .detail-row20 dt, #modal .detail20:not(details .detail20) dt')].map(e => e.textContent), more: document.querySelector('#modal details.more27563')?.textContent || '', labels: __labels(), h: innerHeight };
+        out.elder = { top: [...document.querySelectorAll('#modal > .detail20 .detail-row20 dt, #modal .detail20:not(details .detail20) dt, #modal .top273 dt')].map(e => e.textContent), more: (document.querySelector('#modal details.more27563') || document.querySelector('#modal details.more273'))?.textContent || '', /* 353: окно — карточка 273 */ labels: __labels(), h: innerHeight };
         __close();
         // C2: ё в списке профессий «Где учиться».
         trainingMenu68('welder', s.country);
