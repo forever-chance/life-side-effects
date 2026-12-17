@@ -37,7 +37,7 @@ const originCulture271={
  баскское:'es',каталонское:'es',португальское:'br'
 };
 // Род фамилии меняют только ru и pl; двойная фамилия — у испаноязычных и португальских семей.
-function originGender271(origin){const c=originCulture271[origin]||familyNameCountries166[origin];return ['ru','pl'].includes(c)?c:null;}
+function originGender271(origin){const c=originCulture271[origin]||familyNameCountries166[origin];return inGroup(c,'gendered')?c:null;/* 357: группа реестра */}
 function mergePools271(){
  const out={};
  for(const [cc,d] of Object.entries(names271.data.countries||{})){
@@ -48,7 +48,7 @@ function mergePools271(){
   const r=typeof expansion95==='object'&&expansion95[cc];
   const old=r?(Array.isArray(r.surnames)?r.surnames:[...(r.surnames?.m||[]),...(r.surnames?.f||[])]):(c.surnames||[]);
   // у ru и pl фамилии в пуле — мужская форма, женскую делает genderSurname256
-  const norm=n=>['ru','pl'].includes(cc)?genderSurname256(n,'m',cc):n;
+  const norm=n=>inGroup(cc,'gendered')?genderSurname256(n,'m',cc):n; /* 357: группа реестра */
   const sur=[...new Set([...(d.surnames||[]),...old.filter(n=>!dropS.has(n)).map(norm)])];
   c.surnames=sur;
   if(r){if(Array.isArray(r.surnames))r.surnames=[...sur];else r.surnames={f:sur.map(n=>genderSurname256(n,'f',cc)),m:[...sur]};}

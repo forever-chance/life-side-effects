@@ -19,7 +19,8 @@ DOCS = os.path.join(ROOT, 'docs', 'prof290')
 OUT = os.path.join(ROOT, 'prof290-data.js')
 MAPPING = os.path.join(DOCS, 'mapping.md')
 COUNTRY_MD = os.path.join(ROOT, 'docs', 'plans', 'prof279', 'country.md')
-CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl']
+__import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
+CC = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
 COUNTRY_NAMES = {'Нидерланды': 'nl', 'Сербия': 'rs', 'Россия': 'ru', 'США': 'us', 'Бразилия': 'br', 'Япония': 'jp', 'Франция': 'fr',
                  'Испания': 'es', 'Германия': 'de', 'Великобритания': 'uk', 'Канада': 'ca', 'Южная Корея': 'kr', 'Китай': 'cn',
                  'Мексика': 'mx', 'Италия': 'it', 'Австралия': 'au', 'Турция': 'tr', 'ЮАР': 'za', 'Таиланд': 'th', 'Норвегия': 'no',

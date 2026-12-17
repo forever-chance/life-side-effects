@@ -22,7 +22,7 @@ for (const f of files) {
   check(!txt.includes(OLD) && !txt.includes(uEsc(OLD)) && !txt.toLowerCase().includes(uEsc(OLD)), `${f}: нет «${OLD}»`);
 }
 const ORG = new Function(fs.readFileSync(path.join(ROOT, 'org271-data.js'), 'utf8') + ';return org271Data;')();
-const ALL = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 check(ALL.every(cc => ORG.countries[cc] && !ORG.countries[cc].roots.some(r => r[0] === OLD)), 'данные: ни в одной из 25 стран нет корня «' + OLD + '»');
 {
   const c = ORG.countries.ru, row = c.roots.find(r => r[0] === NEW);

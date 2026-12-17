@@ -39,7 +39,7 @@ mobilityView16=function(){const x=path16(),r=rights31(s.country),active=x.permit
  const processing=pending.map(a=>'<div class="document-permit70"><strong>'+esc(docCountry70(a.country))+'</strong><span>Документы рассматриваются</span></div>').join('');
  const familiar=new Set([s.birthCountry,...citizens,...x.residenceHistory.map(h=>h.country),
   ...(s.atlasHomes89||[]).map(h=>h.country),...(s.family17?.citizenship231?.history||[]).map(h=>h.country)]);
- const destinations=Object.keys(countries).filter(c=>s.age>=18&&c!==s.country&&permission16(c,'study'));
+ const destinations=liveCountries357(Object.keys(countries)).filter(c=>s.age>=18&&c!==s.country&&permission16(c,'study'));
  const buttons=(known)=>destinations.filter(c=>familiar.has(c)===known)
   .map(c=>button16((known?'Вернуться · ':'Переехать · ')+docCountry70(c),"move16('return','"+c+"')")+(typeof placeReference190==='function'?placeReference190(c,cities[c][0]):'')).join('');
  const back=buttons(true),newHomes=buttons(false);

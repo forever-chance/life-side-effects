@@ -20,7 +20,7 @@ function familyMoveWeights27529(from,parent){
  const home=new Set();
  for(const p of [parent,...s.people.filter(p=>p.alive&&['Мать','Отец'].includes(p.role)&&p.country===from)])if(p)for(const cc of [p.birthCountry,...(Array.isArray(p.citizenships)?p.citizenships:[])])if(cc&&cc!==from&&countries[cc])home.add(cc);
  const base=salaryEur27529(from);
- return Object.keys(countries).filter(cc=>cc!==from).map(cc=>{
+ return liveCountries357(Object.keys(countries)).filter(cc=>cc!==from) /* 357 */.map(cc=>{
   const r=salaryEur27529(cc)/base;
   let w=r>=1?.25:.1;
   if(home.has(cc))w+=6;

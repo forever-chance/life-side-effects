@@ -1,8 +1,8 @@
 'use strict';
 // Naming conventions are game defaults, not a civil-registration simulator.
-function genderSurname256(value,gender,country){return String(value||'').split('-').map(x=>{
- if(country==='ru'){if(gender==='m')return x.replace(/(ов|ев|ёв|ин)а$/u,'$1').replace(/ская$/u,'ский').replace(/цкая$/u,'цкий');return x.replace(/(ов|ев|ёв|ин)$/u,'$1а').replace(/ский$/u,'ская').replace(/цкий$/u,'цкая');}
- if(country==='pl')return gender==='m'?x.replace(/ская$/u,'ский').replace(/цкая$/u,'цкий'):x.replace(/ский$/u,'ская').replace(/цкий$/u,'цкая');return x;
+function genderSurname256(value,gender,country){const rule357=surnameRule357(country);/* 357: правило рода — из реестра (ru, pl; kz — как ru) */return String(value||'').split('-').map(x=>{
+ if(rule357==='ru'){if(gender==='m')return x.replace(/(ов|ев|ёв|ин)а$/u,'$1').replace(/ская$/u,'ский').replace(/цкая$/u,'цкий');return x.replace(/(ов|ев|ёв|ин)$/u,'$1а').replace(/ский$/u,'ская').replace(/цкий$/u,'цкая');}
+ if(rule357==='pl')return gender==='m'?x.replace(/ская$/u,'ский').replace(/цкая$/u,'цкий'):x.replace(/ский$/u,'ская').replace(/цкий$/u,'цкая');return x;
 }).join('-');}
 for(const [country,data] of Object.entries(extraNames256)){
  if(!countries[country])continue;
@@ -43,7 +43,7 @@ function identity256(p){
  if(p.naming256)return p;
  let given=p.givenName166,surname=p.surname;
  const text=String(p.name||'').trim();
- if(!given){const firsts=[...new Set(Object.values(countries).flatMap(c=>c.names[p.gender==='m'?1:0]))].sort((a,b)=>b.length-a.length);given=firsts.find(n=>text===n||text.startsWith(n+' '));if(!given&&inGroup(country,'cjk'))/* 356 */given=firsts.find(n=>text.endsWith(' '+n));}
+ if(!given){const firsts=[...new Set(Object.entries(countries).filter(([k])=>!countryHidden357(k)).map(([,c])=>c).flatMap(c=>c.names[p.gender==='m'?1:0]))].sort((a,b)=>b.length-a.length);given=firsts.find(n=>text===n||text.startsWith(n+' '));if(!given&&inGroup(country,'cjk'))/* 356 */given=firsts.find(n=>text.endsWith(' '+n));}
  if(!surname&&given){surname=text.startsWith(given+' ')?text.slice(given.length+1):text.endsWith(' '+given)?text.slice(0,-given.length-1):'';}
  // Preserve an unfamiliar existing full name rather than silently replacing it.
  if(!given){const split=text.indexOf(' ');given=split<0?text:text.slice(0,split);surname??=split<0?'':text.slice(split+1);}

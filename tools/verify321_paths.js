@@ -112,7 +112,7 @@ async function page(browser, { country = 'de', seed = 321, age = '18', gender = 
       if (!BASE) {
         const vm = require('vm'), c = vm.createContext({});
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'prof321-data.js'), 'utf8') + ';this.S=service321;this.N=service321None;this.A=residAbroad321;', c);
-        const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+        const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
         const okRow = r => Array.isArray(r) && r[0] > 0 && r[1] > 0 && r[1] <= 1 && ['all', 'local', 'foreign'].includes(r[2]) && /^[ВСН]$/.test(r[3]) && r[4];
         check(CC.every(cc => !!c.S[cc] !== !!c.N[cc]) && Object.keys(c.S).length + Object.keys(c.N).length === 25, '0. служба: все 25 стран — строкой со службой или «нет» с уверенностью');
         check(Object.values(c.S).every(t => Object.values(t.profs).every(okRow)) && Object.values(c.N).every(r => /^[ВСН]$/.test(r[0])), '0. строки службы полные (срок, доля, кому, уверенность, что это)');

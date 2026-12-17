@@ -19,7 +19,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 
 // Данные читаем независимо от кода игры.
 const ORG = new Function(fs.readFileSync(DATA, 'utf8') + ';return org271Data;')();
-const ALL = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 const OPTIONS = JSON.parse(fs.readFileSync(path.join(SRC, 'business-options.json'), 'utf8'));
 // 275.28: театр своего дела в 23 странах (docs/names271/theatre27528.json) — вариант после вариантов business-options.json.
 {

@@ -649,10 +649,11 @@ if(unis2791On){
 // второй язык (в Канаде — французский). Кому хватает языка страны — всё как раньше: вакансия на нём. Кому не хватает, а
 // второй язык знает лучше, — та же вакансия на втором: так её показывают список, окно вакансии, «Нужен для вакансий»,
 // отклик и работа (s.job.language), и по ней же внутренние вакансии. Удалённая работа — как раньше.
-const workCities27912={ca:['Монреаль','Квебек']},workAlt27912={ca:'fr'};
+// 357: '*' — во всех городах страны (Казахстан: казахский или русский; включится с данными страны — country16.kz, Д1).
+const workCities27912={ca:['Монреаль','Квебек'],kz:'*'},workAlt27912={ca:'fr',kz:'ru'};
 function cityWorkLanguages27912(country,city){
  const list=workCities27912[country];
- return list&&list.includes(city)&&typeof country16!=='undefined'&&country16[country]?[country16[country][0],workAlt27912[country]]:null;
+ return list&&(list==='*'||list.includes(city))&&typeof country16!=='undefined'&&country16[country]?[country16[country][0],workAlt27912[country]]:null;
 }
 function workLanguage27912(country,city,lang,need){
  const langs=cityWorkLanguages27912(country,city);

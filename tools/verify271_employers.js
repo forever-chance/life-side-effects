@@ -31,7 +31,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 
 // Данные читаем и здесь, независимо от employers271.js: проверка не должна верить коду, который проверяет.
 const ORG = new Function(fs.readFileSync(DATA, 'utf8') + ';return org271Data;')();
-const ALL = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 const fitsTags = (root, tags) => root[1].includes('any') || root[1].some(t => tags.includes(t));
 // 271.1: корень подходит к типу, если привязан к нему в данных (row[5] — номера в typeNames страны) или, как в 271, по тегам;
 // нумерованный тип — «Школа № 57» вместо «тип «корень»» (отдельный тест — verify2711_roots.js).

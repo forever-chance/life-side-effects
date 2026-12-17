@@ -102,7 +102,7 @@ async function page(browser, { country = 'de', seed = 345, gender = 'f', on = tr
       check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random=function/g, '')) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('admission345-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /admission345/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-345.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/admission/plan-345.md')), '0. CLAUDE.md, CHANGES-345.txt, plan-345.md');
       const rows = BASE ? null : eval(D('admission345-data.js').replace(/^'use strict';/, '') + ';({adm345Country})');
-      const ccs = 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl'.split(' ');
+      const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => { const r = rows.adm345Country[cc]; return r && ['i', 'v', 'wl', 'cd', 'part', 'sm', 'sn', 'vn', 'c', 'src'].every(q => r[q] !== undefined) && r.i.every(x => x >= 0 && x < 12) && r.v.every(x => x >= 0 && x < 12); }), '0. adm345Country — все 25 стран, месяцы 0–11, уверенность и источник');
     }
 

@@ -13,7 +13,7 @@ for(const [k,names] of Object.entries(extraSurnames))countries[k].surnames.push(
 function identitySurname(country,gender){
  const region = typeof expansion95 !== 'undefined' && expansion95[country];
  if (region) return pick(region.surnames[gender] || region.surnames);
- const n=pick(countries[country].surnames);return country==='ru'&&gender==='m'?n.replace(/а$/,''):n}
+ const n=pick(countries[country].surnames);return surnameRule357(country)==='ru'&&gender==='m'?n.replace(/а$/,''):n/* 357 */}
 let nameReservations=new Set(),namesLife=null;
 name=function(country,gender){if(namesLife!==s){namesLife=s;nameReservations=new Set()}const used=new Set([s?.name,...(s?.people||[]).map(p=>p.name),...nameReservations]);const firstNames=countries[country].names[gender==='m'?1:0], region=typeof expansion95!=='undefined'&&expansion95[country];
  const lastNames=region&&(region.surnames[gender]||region.surnames);

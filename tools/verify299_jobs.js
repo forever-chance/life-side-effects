@@ -102,7 +102,7 @@ function helpers() {
         require('vm').runInContext(fs.readFileSync(path.join(ROOT, 'jobs299-data.js'), 'utf8').replace(/^'use strict';/, ''), vmctx);
         require('vm').runInContext(fs.readFileSync(path.join(ROOT, 'jobs299.js'), 'utf8').replace(/^'use strict';/, ''), vmctx);
         const T = require('vm').runInContext('({jobs299,base299,halfMonth299,searchCurve299,seek299,jobsRow299,admit299})', vmctx);
-        const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+        const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
         const need = ['seek', 'apps', 'net', 'promo', 'raise', 'surv', 'uni', 'pt', 'flex', 'hunt'];
         const bad = CC.filter(cc => !T.jobs299[cc] || need.some(f => T.jobs299[cc][f] == null) || !(T.jobs299[cc].seek[0] > 0) || !/^[ВСН]$/.test(T.jobs299[cc].seek[1]));
         check(Object.keys(T.jobs299).length === 25 && !bad.length, '0. таблица jobs299 — все 25 стран, все поля', bad);

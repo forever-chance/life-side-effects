@@ -495,7 +495,7 @@ function clubWhy2733(type){
 // «с 18 лет, через 5 лет» — как в design.md 1.2.
 function ageWhen2733(age){const n=age-s.age;return 'с '+age+' '+plural273(age,'года','лет','лет')+(n>0?', через '+(n===1?'год':n+' '+plural273(n,'год','года','лет')):'');}
 // Курсы в стране языка — languageStayPrice53 и languageStayWhy53; +0,28 уровня за месяц на курсах (languageStayMonth53).
-function stayCountries2733(l){return Object.keys(countries).filter(c=>c!==s.country&&country16[c]?.[0]===l);}
+function stayCountries2733(l){return liveCountries357(Object.keys(countries)).filter(c=>c!==s.country&&country16[c]?.[0]===l);}
 function stayButton2733(l){
  const list=stayCountries2733(l);if(!list.length)return '';
  const why=languageStayWhy53(list[0],1).find(w=>!/^Не хватает/.test(w))||'';

@@ -26,7 +26,7 @@ function atlas86(){const {lived,visited}=atlasData86();show('Карта ваше
 travelMenu52=function(){const old=show;show=function(title,text,opts,...rest){return old(title,text,[{label:'Отпуск дома · просто отдохнуть',fn:stayHomeMenu86},{label:'Карта поездок и проживания',fn:atlas86},...opts],...rest);};try{return travelBase86.travelMenu52();}finally{show=old;}};
 function currencyConverter86(){
  const currencies=new Map();
- for(const [country,rate] of Object.entries(fxRates86)){
+ for(const [country,rate] of Object.entries(fxRates86).filter(([c])=>!countryHidden357(c))){ /* 357 */
   const code=country==='rs'?'EUR':economy97.countries[country]?.currency;
   if(code&&rate>0&&!currencies.has(code))currencies.set(code,country);
  }

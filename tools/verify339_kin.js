@@ -107,7 +107,7 @@ async function page(browser, { country = 'de', seed = 339, gender = 'f', on = tr
       check(BASE || /delete F\.kin339/.test(src), '0. продолжение 274 снимает s.kin339');
       check(BASE || /kin339/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-339.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/kin/plan-339.md')), '0. CLAUDE.md, CHANGES-339.txt, plan-339.md');
       const rows = BASE ? null : eval(D('kin339-data.js').replace(/^'use strict';/, '') + ';({kin339Country,kin339Holiday})');
-      const ccs = 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl'.split(' ');
+      const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => rows.kin339Country[cc] && ['live', 'side', 'see', 'adv', 'aunt', 'near', 'c', 'src'].every(k => rows.kin339Country[cc][k] !== undefined) && rows.kin339Holiday[cc]), '0. kin339Country и kin339Holiday — все 25 стран, у каждой уверенность и источник');
     }
 

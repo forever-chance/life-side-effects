@@ -93,7 +93,7 @@ async function page(browser, { country = 'de', seed = 331, gender = 'f' } = {}) 
 }
 
 
-const CCS = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'];
+const CCS = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 (async () => {
   const browser = await chromium.launch();
   console.log((BASE ? 'BASE: без country331*.js' : 'код: country331*.js') + (process.env.INF === 'off' ? ' · INF=off' : ' · с индексом'));

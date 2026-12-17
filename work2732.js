@@ -437,7 +437,7 @@ function searchSelect2732(key,entries,label,v){
   entries.map(([id,name])=>'<option value="'+attr2732(id)+'"'+(String(cur)===String(id)?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
 }
 const searchKeys2732=[
- ['country','Страна',()=>Object.entries(countries).map(([id,c])=>[id,c.name])],
+ ['country','Страна',()=>Object.entries(countries).filter(([id])=>!countryHidden357(id)/* 357 */).map(([id,c])=>[id,c.name])],
  ['field','Направление',()=>Object.entries(fields16).map(([id,f])=>[id,f.name])],
  ['format','Формат',()=>Object.entries(formats16)],
  ['salary270','Зарплата от',v=>typeof salaryStepAmount270==='function'?[['all','Любая'],...salarySteps270.map(k=>[String(k),money(salaryStepAmount270(k,v))+'/год'])]:null],

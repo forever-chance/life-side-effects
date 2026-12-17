@@ -67,7 +67,7 @@ async function page(browser, { country = 'kr', seed = 27594, inf = process.env.I
   console.log((BASE ? 'BASE: data-файлы из ' + REF : 'код: 275.94') + (process.env.INF === 'off' ? ' · INF=off' : ' · с индексом'));
   const c = load();
   // ---------- 0. Значения таблиц ----------
-  const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+  const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
   check(Object.values(c.G.tr.m).every(v => v === 12) && /год/.test(c.G.tr.src), '0. виза выпускника, Турция: 12 мес. по всем ступеням (6 — окно подачи)', c.G.tr);
   check(['bachelor', 'master', 'phd'].every(l => c.G.es.m[l] === 24) && c.G.es.work === 'none' && c.G.es.hours === 0, '0. виза выпускника, Испания: 24 мес., искать можно, работать — нет', c.G.es);
   check(['bachelor', 'master', 'phd'].every(l => c.G.kr.m[l] === 24), '0. виза выпускника, Корея: 24 мес.', c.G.kr.m);

@@ -2,6 +2,7 @@
 """Сборка 279.1: собирает unis2791-data.js — вузы и колледжи по городам всех 25 стран.
 
    python3 tools/unis2791_build.py путь/к/all.json [--out=путь] [--check]
+   python3 tools/unis2791_build.py --add=docs/countries/kz/unis.json [--out=путь] [--check]   (357: дописать страну)
 
 Источник — исследовательский файл (all.json, 25 стран, по заведению на запись). В репозиторий он не кладётся:
 в нём настоящие прототипы (real_name, real_name_en, source), а владелица решила, что в игре их не видно. В данные
@@ -18,6 +19,12 @@
 --languages — ещё и напечатать, где источник называет другой основной язык обучения, чем даёт игра (279.1.1).
 279.1.2: в Марокко, Индии, Египте, Турции, Нидерландах, Франции, Корее, Китае и Таиланде заведение, где источник называет
 основным не язык страны, учит на обоих: последнее поле строки — 'fr+ar', 'en+hi', 'ru+zh'… (BOTH_COUNTRIES ниже).
+357: --add=файл — дописать страну (или пересобрать уже дописанную) без all.json: файл в том же формате, что all.json
+(список {code, institutions}), лежит в репозитории (docs/countries/<cc>/unis.json, без настоящих названий). Прежние страны
+остаются в unis2791-data.js байт в байт (строки не пересобираются), новая — в конец, номера — по тем же правилам
+(есть в файле — прежний номер, новые — следующий свободный, пропавшее заведение — только с --allow-remove). Пустой
+список — файл не меняется ни на байт (verify357_kz). Язык страны новой страны — из реестра (countries-registry.js, meta.lang),
+название языка — из country357-data.js (langs357). Казахстан учит на двух языках, как Марокко: 'ru+kk', 'en+kk'.
 279.1.3: и в Испании — местный язык (каталанский, валенсийский как каталанский, галисийский, баскский; языки и их ключи
 читаются из langs27913.js) и испанский: 'cat+es', 'glg+es', 'eus+es'; Институт бизнеса Кастельяна — 'en+es'.
 """
@@ -97,7 +104,8 @@ LANG_STEMS = [('нидерландск', 'нидерландский'), ('сер
               ('боснийск', 'боснийский'), ('татарск', 'татарский'), ('каталанск', 'каталанский'), ('валенсийск', 'валенсийский'),
               ('галисийск', 'галисийский'), ('баскск', 'баскский'), ('африкаанс', 'африкаанс'), ('зулу', 'зулу'),
               ('тамильск', 'тамильский'), ('маратхи', 'маратхи'), ('каннада', 'каннада'), ('бенгальск', 'бенгальский'),
-              ('гуджарати', 'гуджарати'), ('телугу', 'телугу'), ('урду', 'урду'), ('амазигск', 'амазигский')]
+              ('гуджарати', 'гуджарати'), ('телугу', 'телугу'), ('урду', 'урду'), ('амазигск', 'амазигский'),
+              ('казахск', 'казахский')]  # 357
 # 279.1.3: другое название того же языка в источнике — валенсийский в игре каталанский.
 LANG_ALIAS = {'валенсийский': 'каталанский'}
 # «по-французски» — наречие, не язык обучения: перед основой не буква и не дефис.
@@ -118,6 +126,15 @@ def game_languages():
         lm = re.compile(r'"language":"(\w+)","languageName":"([^"]*)"').search(exp, at)
         country[cc] = lm.group(1)
         names[lm.group(1)] = lm.group(2)
+    # 357: страны реестра, которых ещё нет в catalog16 / expansion95 (заводятся: kz), — язык из meta реестра, название — langs357.
+    reg = open(os.path.join(ROOT, 'countries-registry.js'), encoding='utf8').read()
+    for cc, lang in re.findall(r"\n\s*(\w\w):\{lang:'(\w+)'", reg):
+        country.setdefault(cc, lang)
+    c357 = os.path.join(ROOT, 'country357-data.js')
+    if os.path.exists(c357):
+        m = re.search(r'const langs357 = \{(.*?)\n\};', open(c357, encoding='utf8').read(), re.S)
+        for k, n in re.findall(r"^\s*(\w+): \{ name: '([^']+)'", m.group(1) if m else '', re.M):
+            names.setdefault(k, n)
     loc = os.path.join(ROOT, 'langs27913.js')
     if os.path.exists(loc):
         m = re.search(r'const local27913=\{(.*?)\n\};', open(loc, encoding='utf8').read(), re.S)
@@ -171,8 +188,8 @@ def language_spec(cc, langs, country, names):
 # (LANG_COUNTRIES).
 # 279.1.3: Испания — местный язык, где источник его называет (и вторым: «испанский, баскский»), иначе — как всюду
 # (Институт бизнеса Кастельяна: английский).
-BOTH_COUNTRIES = ('ma', 'in', 'eg', 'tr', 'nl', 'fr', 'kr', 'cn', 'th', 'es')
-BOTH_ALSO = {'ma': ('fr',), 'es': ('cat', 'glg', 'eus')}
+BOTH_COUNTRIES = ('ma', 'in', 'eg', 'tr', 'nl', 'fr', 'kr', 'cn', 'th', 'es', 'kz')
+BOTH_ALSO = {'ma': ('fr',), 'es': ('cat', 'glg', 'eus'), 'kz': ('ru',)}  # 357: Казахстан — русский и вторым языком
 
 
 def both_spec(cc, langs, country, names):
@@ -364,66 +381,152 @@ def read_ids(path):
     return ids, data.get('next', {})
 
 
+def build_rows(c, old, nxt, country_lang, lang_names, stats, used):
+    """Строки заведений одной страны источника (формат all.json) и следующий свободный номер страны."""
+    cc = c['code']
+    rows = []
+    n = max([v for (k, _), v in old.items() if k == cc] + [nxt.get(cc, 1) - 1, 0])
+    for u in c['institutions']:
+        name = u['game_name'].strip()
+        if NAME_LATIN.search(name):
+            raise SystemExit('латиница в названии: ' + name)
+        key = (cc, name)
+        if key in used:
+            raise SystemExit('два заведения с одним названием: ' + name)
+        used.add(key)
+        if key in old:
+            num = old[key]
+        else:
+            n += 1
+            num = n
+        fields = [f for f in FIELDS if f in u['fields']]
+        bad = [f for f in u['fields'] if f not in FIELDS]
+        if bad or not fields:
+            raise SystemExit('направления: ' + name + ' ' + repr(u['fields']))
+        code = kind_code(u.get('kind'), name)
+        tier = tuition_tier(u.get('tuition_local'))
+        english = english_state(u.get('languages'))
+        stats['english'][english] = stats['english'].get(english, 0) + 1
+        progs = programs_line(u.get('programs') or [])
+        for p in u.get('programs') or []:
+            if clean_item(p) is None:
+                stats['dropped'].append(p)
+        for k in ('prestige', 'selectivity'):
+            if u[k] not in (1, 2, 3, 4, 5):
+                raise SystemExit(k + ': ' + name)
+        voc = 1 if code not in VOC_KINDS and VOC_INSIDE.search((u.get('kind') or '') + ' | ' + ' ; '.join(u.get('programs') or [])) else 0
+        row = [num, u['city'], name, code, 1 if u.get('public') else 0, ' '.join(fields), u['prestige'], u['selectivity'],
+               tier, 1 if u.get('foreigners') else 0, english, ', '.join(progs), voc]
+        spec = language_spec(cc, u.get('languages'), country_lang, lang_names)
+        if spec:
+            row.append(spec)
+            stats['language'][spec] = stats['language'].get(spec, 0) + 1
+        both = both_spec(cc, u.get('languages'), country_lang, lang_names)
+        if both:   # 279.1.2: поле после языка 279.1.1 (у этих стран его нет — пустая строка)
+            if spec:
+                raise SystemExit('и язык 279.1.1, и два языка 279.1.2: ' + name)
+            row += ['', both]
+            stats['both'][cc + ' ' + both] = stats['both'].get(cc + ' ' + both, 0) + 1
+        rows.append(row)
+        stats['kinds'][code] = stats['kinds'].get(code, 0) + 1
+        stats['tiers'][tier] = stats['tiers'].get(tier, 0) + 1
+    return rows, n + 1
+
+
+HEAD = ("'use strict';\n"
+        "// Сборка 279.1: вузы и колледжи по городам всех 25 стран. Сгенерировано tools/unis2791_build.py — руками не править,\n"
+        "// пересобрать скриптом (номера заведений сохраняются). Код — unis2791.js. Названия вымышленные, прототипов здесь нет.\n"
+        "// countries.cc — строки заведений: [номер, город, название, вид, государственное 1/0, направления, престиж 1–5,\n"
+        "//  отбор 1–5, плата 0–4 (0 бесплатно, 1 низкая, 2 средняя, 3 высокая, 4 очень высокая; .5 — между), есть набор\n"
+        "//  иностранцев 1/0 (0 — иностранцев мало), английский 0–3 (0 нет, 1 часть программ, 2 часть магистратур, 3 всё),\n"
+        "//  программы, есть своя профессиональная школа 1/0, язык обучения (279.1.1, есть не у всех): основной язык и через\n"
+        "//  «+» второй язык части программ — 'fr', 'fr+en', 'en+fr'; нет — язык страны и английский по полю выше;\n"
+        "//  два языка обучения (279.1.2, есть не у всех, поле перед ним тогда пустое): язык источника и язык страны —\n"
+        "//  'fr+ar', 'en+hi'…, у каждой программы есть такая же на обоих; 279.1.3 — и Испания: 'cat+es', 'glg+es', 'eus+es'].\n"
+        "//  id заведения — cc-nНОМЕР;\n"
+        "//  next — следующий свободный номер страны.\n")
+
+
+def serialize(nxt, countries):
+    """Текст unis2791-data.js: тот же вид при полной сборке и при дописывании страны (357)."""
+    body = 'const unis2791Data={"version":1,"next":' + json.dumps(nxt, ensure_ascii=False, separators=(',', ':')) + ',"countries":{\n'
+    body += ',\n'.join('"' + cc + '":[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + ']'
+                       for cc, rows in countries.items())
+    body += '}};\n'
+    return HEAD + body
+
+
+def read_data(path):
+    """357: нынешний unis2791-data.js целиком — {next, countries} (порядок ключей — как в файле)."""
+    text = open(path, encoding='utf8').read()
+    m = re.search(r'const unis2791Data=(\{.*\});\s*$', text, re.S)
+    if not m:
+        raise SystemExit('не разобрал ' + path)
+    return json.loads(m.group(1)), text
+
+
+def new_stats():
+    return {'kinds': {}, 'tiers': {}, 'english': {}, 'dropped': [], 'language': {}, 'both': {}}
+
+
+def add_main(add, out, flags):
+    """357: дописать страну из файла в репозитории — прежние страны байт в байт, новая в конец."""
+    src = json.load(open(add, encoding='utf8'))
+    data, text = read_data(OUT)
+    countries, nxt = data['countries'], data.get('next', {})
+    old = {}
+    for cc, rows in countries.items():
+        for r in rows:
+            old[(cc, r[2])] = r[0]
+    country_lang, lang_names = game_languages()
+    stats, used, gone = new_stats(), set(), []
+    for c in src:
+        cc = c['code']
+        if not re.fullmatch(r'[a-z]{2}', cc or ''):
+            raise SystemExit('код страны: ' + repr(cc))
+        if cc not in country_lang:
+            raise SystemExit('страны ' + cc + ' нет в реестре (countries-registry.js) — сначала код и meta')
+        if not c['institutions']:
+            raise SystemExit('у страны ' + cc + ' нет заведений')
+        rows, n = build_rows(c, old, nxt, country_lang, lang_names, stats, used)
+        gone += [k for k in old if k[0] == cc and k not in used]
+        print(('пересобрана' if cc in countries else 'дописана') + ' страна', cc, '— заведений', len(rows))
+        countries[cc] = rows
+        nxt[cc] = n
+    if gone and '--allow-remove' not in flags:
+        raise SystemExit('пропали заведения (в сохранениях могут быть ссылки): ' + '; '.join(k[0] + ' ' + k[1] for k in gone[:10]))
+    for x in stats['kinds']:
+        if x not in KINDS:
+            raise SystemExit('неизвестный вид ' + x)
+    print('видов', stats['kinds'], 'учат на двух языках:', dict(sorted(stats['both'].items())))
+    result = serialize(nxt, countries)
+    if not src and result != text:
+        raise SystemExit('пустое дописывание меняет файл — формат unis2791-data.js разошёлся со сборщиком')
+    if '--check' in flags:
+        print('без изменений' if result == text else 'файл изменится: ' + str(len(text)) + ' → ' + str(len(result)) + ' байт')
+        return
+    with open(out, 'w', encoding='utf8') as f:
+        f.write(result)
+    print('записано', out, os.path.getsize(out), 'байт')
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     flags = [a for a in sys.argv[1:] if a.startswith('--')]
+    out = next((f.split('=', 1)[1] for f in flags if f.startswith('--out=')), OUT)
+    add = next((f.split('=', 1)[1] for f in flags if f.startswith('--add=')), None)
+    if add:
+        return add_main(add, out, flags)
     if not args:
         raise SystemExit(__doc__)
-    out = next((f.split('=', 1)[1] for f in flags if f.startswith('--out=')), OUT)
     src = json.load(open(args[0], encoding='utf8'))
     old, nxt = read_ids(OUT)
     country_lang, lang_names = game_languages()
-    countries, used, stats = {}, set(), {'kinds': {}, 'tiers': {}, 'english': {}, 'dropped': [], 'language': {}, 'both': {}}
+    countries, used, stats = {}, set(), new_stats()
     for c in src:
-        cc = c['code']
-        rows = []
-        n = max([v for (k, _), v in old.items() if k == cc] + [nxt.get(cc, 1) - 1, 0])
-        for u in c['institutions']:
-            name = u['game_name'].strip()
-            if NAME_LATIN.search(name):
-                raise SystemExit('латиница в названии: ' + name)
-            key = (cc, name)
-            if key in used:
-                raise SystemExit('два заведения с одним названием: ' + name)
-            used.add(key)
-            if key in old:
-                num = old[key]
-            else:
-                n += 1
-                num = n
-            fields = [f for f in FIELDS if f in u['fields']]
-            bad = [f for f in u['fields'] if f not in FIELDS]
-            if bad or not fields:
-                raise SystemExit('направления: ' + name + ' ' + repr(u['fields']))
-            code = kind_code(u.get('kind'), name)
-            tier = tuition_tier(u.get('tuition_local'))
-            english = english_state(u.get('languages'))
-            stats['english'][english] = stats['english'].get(english, 0) + 1
-            progs = programs_line(u.get('programs') or [])
-            for p in u.get('programs') or []:
-                if clean_item(p) is None:
-                    stats['dropped'].append(p)
-            for k in ('prestige', 'selectivity'):
-                if u[k] not in (1, 2, 3, 4, 5):
-                    raise SystemExit(k + ': ' + name)
-            voc = 1 if code not in VOC_KINDS and VOC_INSIDE.search((u.get('kind') or '') + ' | ' + ' ; '.join(u.get('programs') or [])) else 0
-            row = [num, u['city'], name, code, 1 if u.get('public') else 0, ' '.join(fields), u['prestige'], u['selectivity'],
-                   tier, 1 if u.get('foreigners') else 0, english, ', '.join(progs), voc]
-            spec = language_spec(cc, u.get('languages'), country_lang, lang_names)
-            if spec:
-                row.append(spec)
-                stats['language'][spec] = stats['language'].get(spec, 0) + 1
-            both = both_spec(cc, u.get('languages'), country_lang, lang_names)
-            if both:   # 279.1.2: поле после языка 279.1.1 (у этих стран его нет — пустая строка)
-                if spec:
-                    raise SystemExit('и язык 279.1.1, и два языка 279.1.2: ' + name)
-                row += ['', both]
-                stats['both'][cc + ' ' + both] = stats['both'].get(cc + ' ' + both, 0) + 1
-            rows.append(row)
-            stats['kinds'][code] = stats['kinds'].get(code, 0) + 1
-            stats['tiers'][tier] = stats['tiers'].get(tier, 0) + 1
-        countries[cc] = rows
-        nxt[cc] = n + 1
+        rows, n = build_rows(c, old, nxt, country_lang, lang_names, stats, used)
+        countries[c['code']] = rows
+        nxt[c['code']] = n
     gone = [k for k in old if k not in used]
     if gone and '--allow-remove' not in flags:
         raise SystemExit('пропали заведения (в сохранениях могут быть ссылки): ' + '; '.join(k[0] + ' ' + k[1] for k in gone[:10]))
@@ -438,24 +541,8 @@ def main():
             raise SystemExit('неизвестный вид ' + x)
     if '--check' in flags:
         return
-    head = ("'use strict';\n"
-            "// Сборка 279.1: вузы и колледжи по городам всех 25 стран. Сгенерировано tools/unis2791_build.py — руками не править,\n"
-            "// пересобрать скриптом (номера заведений сохраняются). Код — unis2791.js. Названия вымышленные, прототипов здесь нет.\n"
-            "// countries.cc — строки заведений: [номер, город, название, вид, государственное 1/0, направления, престиж 1–5,\n"
-            "//  отбор 1–5, плата 0–4 (0 бесплатно, 1 низкая, 2 средняя, 3 высокая, 4 очень высокая; .5 — между), есть набор\n"
-            "//  иностранцев 1/0 (0 — иностранцев мало), английский 0–3 (0 нет, 1 часть программ, 2 часть магистратур, 3 всё),\n"
-            "//  программы, есть своя профессиональная школа 1/0, язык обучения (279.1.1, есть не у всех): основной язык и через\n"
-            "//  «+» второй язык части программ — 'fr', 'fr+en', 'en+fr'; нет — язык страны и английский по полю выше;\n"
-            "//  два языка обучения (279.1.2, есть не у всех, поле перед ним тогда пустое): язык источника и язык страны —\n"
-            "//  'fr+ar', 'en+hi'…, у каждой программы есть такая же на обоих; 279.1.3 — и Испания: 'cat+es', 'glg+es', 'eus+es'].\n"
-            "//  id заведения — cc-nНОМЕР;\n"
-            "//  next — следующий свободный номер страны.\n")
-    body = 'const unis2791Data={"version":1,"next":' + json.dumps(nxt, ensure_ascii=False, separators=(',', ':')) + ',"countries":{\n'
-    body += ',\n'.join('"' + cc + '":[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + ']'
-                       for cc, rows in countries.items())
-    body += '}};\n'
     with open(out, 'w', encoding='utf8') as f:
-        f.write(head + body)
+        f.write(serialize(nxt, countries))
     print('записано', out, os.path.getsize(out), 'байт')
 
 

@@ -102,7 +102,7 @@ async function born(pg, country = 'ru', age = '18', seed = 320) {
     check(BASE || rc && rc.cd.some(([re, n]) => n === 0 && re.test('Контрольная · Математика') && re.test('Стажировка завершена · Х')), '0. записи 320 — без «раз в полгода»');
     if (!BASE) {
       const data = {}; new Function('o', fs.readFileSync(path.join(ROOT, 'student320-data.js'), 'utf8') + ';o.E=student320Exam;o.F=student320Field;')(data);
-      const cc = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+      const cc = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(cc.every(c => Array.isArray(data.E[c]) && data.E[c][1] >= 0 && data.E[c][1] <= 11 && data.E[c][0]), '0. выпускные экзамены — у всех 25 стран (название, месяц)', cc.filter(c => !data.E[c]));
       check(['computing', 'engineering', 'medicine', 'care', 'business', 'law', 'education', 'science', 'arts', 'media', 'trade', 'service'].every(f => data.F[f]?.length), '0. профильные предметы — у всех 12 направлений');
     }

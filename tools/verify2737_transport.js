@@ -105,7 +105,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     check(/LIVE_DATA = \{[^}]*'fixes2737-data\.js'/.test(audit) && /MARKUP_FILES = \{[^}]*'fixes2737-data\.js'/.test(audit), '0. text_audit: fixes2737-data.js в LIVE_DATA и MARKUP_FILES');
     const dir = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
     check(/Транспорт при переезде/.test(dir) && /Поломка ремонтом|Транспорт при переезде/.test(dir), '0. director277-data.js: запись «Транспорт при переезде» — ответ');
-    check(/const import2737=\{/.test(data) && ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'].every(c => new RegExp('\\n ' + c + ':\\{mode:').test(data)), '0. правила ввоза — на всех 25 стран');
+    check(/const import2737=\{/.test(data) && require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */.every(c => new RegExp('\\n ' + c + ':\\{mode:').test(data)), '0. правила ввоза — на всех 25 стран');
   });
 
   // ---------- 1. Ремонт по классу ----------

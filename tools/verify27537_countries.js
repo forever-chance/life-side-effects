@@ -15,7 +15,7 @@ const INDEX = BASE ? INDEX_RAW.replace(/<script src="fixes27537-data\.js[^"]*"><
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 900) : '')); };
 
-const CC = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'];
+const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 const LATE = ['it','au','tr','za','th','no','in','id','eg','ma','pl'];
 const ACRONYMS = /\b(ITS|TAFE|TVET|MYO|ITI|D3|OFPPT)\b/g;
 

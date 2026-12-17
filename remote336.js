@@ -314,7 +314,7 @@ function abroadMenu336(){
  const j=job336();
  if(!j||j.format!=='remote')return toast(T336.whyRemoteJob);
  const opts=[];
- for(const cc of Object.keys(countries)){
+ for(const cc of liveCountries357(Object.keys(countries))){ // 357: без неготовых стран
   if(cc===s.country)continue;
   const b=basis336(cc),A=abFor336(j,cc);
   const parts=[T336.abRow[b]];

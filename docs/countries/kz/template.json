@@ -1,0 +1,8405 @@
+{
+ "_meta": {
+  "cc": "kz",
+  "made": "node tools/country_passport.js --template kz",
+  "rows": 337,
+  "how": "kz — значение для страны (null — ещё не заполнено); c — уверенность A/B/C (Н — не проверено); src — откуда; ru — образец строки России (или первой страны таблицы); build — Д1 / Д2 / позже; статус — что сейчас у страны в паспорте"
+ },
+ "rows": {
+  "adm345Country": {
+   "file": "admission345-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "i": [
+     8
+    ],
+    "v": [
+     8
+    ],
+    "wl": 1.3,
+    "cd": 0,
+    "part": 1,
+    "sm": 1.3,
+    "sn": 0.8,
+    "vn": "колледж (СПО)",
+    "vt": "среднее профессиональное образование после 9 или 11 класса",
+    "c": "A",
+    "src": "приём документов с 20 июня, учёба с 1 сентября; «вторая волна» зачисления; бюджетные места и академическая/социальная стипендия; заочная форма"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "atlasPaths89": {
+   "file": "atlas-world89.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 6812 знаков",
+    "head": "\"M717.5,25.8 720.0,25.0 720.0,26.3 717.8,26.4 717.5,25.8ZM458.2,75.2 457.3,76.4 455.4,76.7 453.4,78.8 455.2,80.7 455.0,82.0 457.2,84.4 457.2,84.4 456.0,85.2 455.6,85.7 454.7,85.6 453.4,84.3 452.8,84.3 451.6,83.8 450.9,83.0 449.1,82.6 447.9,82.9 447.5,82.5 444.8,81.6 441.8,81.2 440.2,80.9 439.9,81.1 437.4,79.4 435.1,78.7 433.4,77.5 434.8,77.2 436.5,75.5 435.3,74.7 438.3,73.9 438.2,73.5 436.4,73.8 4"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "КОД (инструмент): генерация пути в той же проекции"
+  },
+  "biz312Country": {
+   "file": "biz312-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "s1": 0.75,
+    "s3": 0.48,
+    "s5": 0.32,
+    "c": "Н",
+    "k": 1.94,
+    "src": "Росстат/ФНС, малые предприятия, оценка"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "biz329Dates": {
+   "file": "biz329-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "newyear": 11,
+    "valentine": 1,
+    "women8": 2,
+    "mother": 10,
+    "blackfriday": 10,
+    "backschool": 7
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "books326Lang": {
+   "file": "books326-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "ru",
+    "русский",
+    3
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "businessArt166": {
+   "file": "business-art166.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    [
+     "ru-15-01",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-02",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-03",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-04",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-05",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-06",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-07",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-08",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-09",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-10",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-11",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-12",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-13",
+     "street",
+     "shop"
+    ],
+    [
+     "ru-15-14",
+     "standard",
+     "services"
+    ],
+    [
+     "ru-15-15",
+     "street",
+     "shop"
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "businessCatalog253 (country)": {
+   "file": "business-catalog253.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 6,
+    "first": [
+     {
+      "id": "BZ014",
+      "country": "Россия",
+      "name": "Баня",
+      "type": "service253"
+     },
+     {
+      "id": "BZ015",
+      "country": "Россия",
+      "name": "Санаторий",
+      "type": "lodging253"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "businessMarket165": {
+   "file": "business-market165.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 5236 знаков",
+    "head": "{\"Москва\":{\"photo\":[[839,5245],[170,437],[107,384],[147,363],[0.08,0.23],[7059,46062],1.55],\"design\":[[480,3205],[170,437],[124,445],[89,249],[0.06,0.2],[3869,26601],1.55],\"publishing\":[[719,5828],[170,437],[107,384],[131,400],[0.3,0.6],[8007,62220],1.55],\"hair\":[[719,4953],[170,437],[98,353],[162,445],[0.08,0.21],[13593,76440],1.55],\"grooming\":[[719,4953],[170,437],[94,338],[178,483],[0.09,0.24],"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "без строки своё дело в kz, вероятно, падает (enterprise152 читает businessMarket165[b.country][city]) — поэтому Д1"
+  },
+  "theatres27528 (country)": {
+   "file": "business27528-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 23,
+   "status": "нет",
+   "fb": null,
+   "expect": "у es и uk театры — прежние BZ023 / BZ038 каталога 253",
+   "ru": {
+    "records": 1,
+    "first": [
+     {
+      "id": "BZ151",
+      "country": "Россия",
+      "name": "Театр в подвале",
+      "type": "culture253"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "playLangs286": {
+   "file": "business286-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 8,
+   "status": "запасной",
+   "fb": "business286.js: …playLangs286[b.country]||[]).includes(p.cc)",
+   "expect": null,
+   "ru": [
+    "uk",
+    "ca",
+    "au",
+    "za"
+   ],
+   "ruFrom": "us",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "reviewOutlets2861": {
+   "file": "business2861-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "запасной",
+   "fb": "ключ «default» в таблице",
+   "expect": null,
+   "ru": {
+    "paper": [
+     "«Вечерний перекрёсток»",
+     "«{city} сегодня»"
+    ],
+    "critic": [
+     "журнал «Партер»",
+     "еженедельник «Антракт и после»"
+    ],
+    "names": [
+     "Анна Веретенникова",
+     "Глеб Сазонов",
+     "Вера Тихомирова"
+    ],
+    "blog": [
+     "«Третий звонок»",
+     "«Лишний билетик»"
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "camps307Country": {
+   "file": "camps307-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "conf": "С",
+    "sm": [
+     5,
+     6,
+     7
+    ],
+    "ex": {
+     "0": "ds",
+     "2": "d",
+     "10": "d"
+    },
+    "k": "sport lang art science sea",
+    "d": 0.5,
+    "st": 1,
+    "ab": 1,
+    "go": 0.35
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "career337Country": {
+   "file": "career337-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "cl": "long",
+    "read": 0.95,
+    "kid": 0.9,
+    "cut": 0.18,
+    "ret": 0,
+    "acc": 0,
+    "conv": 0,
+    "back": 0.5,
+    "c": "C",
+    "src": "IZA DP 13928: штраф через занятость, не через ставку; Atlas 21%; место до 3 лет"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "country16": {
+   "file": "catalog16.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "ru",
+    48,
+    24,
+    48,
+    15,
+    "Колледж после 9 класса",
+    36
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "у поздних стран — строкой late27537 (catalog16.js)"
+  },
+  "lang16": {
+   "file": "catalog16.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "запасной",
+   "fb": "trajectory16.js: …lang16[language]||level16(language)>=6||s.clock.tasks.some(t=>t.ki",
+   "expect": null,
+   "ru": "Русский",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "при language:\"kk\" в expansion95 встанет сам; иначе — шим как af/zu (fixes27515)"
+  },
+  "late27537": {
+   "file": "catalog16.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "запасной",
+   "fb": "fixes27537.js: …late27537[p.country]||p.level==='certificate')return null",
+   "expect": null,
+   "ru": [
+    null,
+    36,
+    24,
+    36,
+    16,
+    "Высшая техническая школа (ITS)",
+    24
+   ],
+   "ruFrom": "it",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "universities16 (country)": {
+   "file": "catalog16.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 68,
+    "first": [
+     {
+      "id": "ru-u0",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "name": "Университет имени В. А. Обручева · Екатеринбург",
+      "fields": [
+       "science",
+       "computing",
+       "law",
+       "business"
+      ],
+      "prestige": 92,
+      "selectivity": 84,
+      "price": 1.3,
+      "load": 90,
+      "quality": 90,
+      "employment": 80,
+      "scholarships": 0.42,
+      "international": true,
+      "profile": 0,
+      "previousName32": "Национальный исследовательский университет «Горизонт» · Екатеринбург",
+      "retired2791": true
+     },
+     {
+      "id": "ru-u1",
+      "country": "ru",
+      "city": "Москва",
+      "name": "Политехнический университет Прикамья · Москва",
+      "fields": [
+       "engineering",
+       "computing",
+       "trade"
+      ],
+      "prestige": 84,
+      "selectivity": 73,
+      "price": 1,
+      "load": 86,
+      "quality": 89,
+      "employment": 88,
+      "scholarships": 0.28,
+      "international": false,
+      "profile": 1,
+      "previousName32": "Политехнический институт «Мост» · Москва",
+      "retired2791": true
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "catalog245.books (country)": {
+   "file": "catalog245-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 10,
+    "first": [
+     {
+      "id": "B0816",
+      "title": "Незнайка на Луне",
+      "author": "Николай Носов",
+      "summary": "Незнайка и Пончик попадают на Луну с капиталистическим устройством общества и пытаются вернуться домой.",
+      "country": "Россия",
+      "minAge": 6,
+      "children": true
+     },
+     {
+      "id": "B0817",
+      "title": "Приключения Незнайки и его друзей",
+      "author": "Николай Носов",
+      "summary": "Незнайка живёт в Цветочном городе коротышек и вместе с друзьями отправляется в путешествие на воздушном шаре.",
+      "country": "Россия",
+      "minAge": 6,
+      "children": true
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "catalog245.plays (country)": {
+   "file": "catalog245-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 6,
+    "first": [
+     {
+      "id": "P0100",
+      "title": "Дни Турбиных",
+      "author": "Михаил Булгаков",
+      "summary": "Во время Гражданской войны в Киеве семья Турбиных пытается пережить смену власти, распад привычного мира и опасные политические выборы.",
+      "country": "Россия",
+      "minAge": 14,
+      "roles": [
+       "Алексей Турбин",
+       "Елена Тальберг (урожд. Турбина)",
+       "Николка Турбин",
+       "Мышлаевский",
+       "Шервинский"
+      ]
+     },
+     {
+      "id": "P0601",
+      "title": "Мандат",
+      "author": "Николай Эрдман",
+      "summary": "В послереволюционной Москве семья Гулячкиных пытается приспособиться к новой власти. Павел обзаводится сомнительным «мандатом», и видимость политической благонадёжности превращается в фарс, угрожающий каждому участнику интриги.",
+      "country": "Россия",
+      "minAge": 14,
+      "roles": [
+       "Павел Сергеевич Гулячкин",
+       "Надежда Петровна",
+       "Варвара Сергеевна",
+       "Иван Иванович Широнкин",
+       "Настя"
+      ]
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "corners": {
+   "file": "chapter.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "кофейня «Смена»",
+    "столик под постоянно мигающей вывеской"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "helpServices289": {
+   "file": "childhood289-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "limited",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "teenBirth289": {
+   "file": "childhood289-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    [
+     1990,
+     56
+    ],
+    [
+     2000,
+     28
+    ],
+    [
+     2010,
+     25
+    ],
+    [
+     2022,
+     14
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "teenLaw289": {
+   "file": "childhood289-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "alc": [
+     [
+      1995,
+      18
+     ]
+    ],
+    "tob": [
+     [
+      2001,
+      18
+     ]
+    ],
+    "abort": [
+     [
+      1990,
+      "req12"
+     ]
+    ],
+    "minor": [
+     [
+      1990,
+      "self15"
+     ]
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "teenUse289": {
+   "file": "childhood289-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "alc": [
+     75,
+     85
+    ],
+    "cig": [
+     40,
+     50
+    ],
+    "sex": "eq"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "deposit298": {
+   "file": "childhood298-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "запасной",
+   "fb": "childhood298.js: …deposit298[cc]||0",
+   "expect": null,
+   "ru": 1,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "concert292Data.roots.country_lang": {
+   "file": "concerts292-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    [
+     "ru",
+     0.98
+    ],
+    [
+     "en",
+     0.02
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "concert292Data.roots.genre_extra": {
+   "file": "concerts292-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "estrada": 8,
+    "rock": 4
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "concert292Data.roots.groups": {
+   "file": "concerts292-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 12,
+   "status": "запасной",
+   "fb": "concerts292.js: …groups[lg] || R.groups.en",
+   "expect": null,
+   "ru": {
+    "gendered": 3,
+    "adj_after": 0,
+    "nouns": [
+     "Маяк:m",
+     "Электричка:f",
+     "Лето:n",
+     "Вокзал:m",
+     "Звезда:f",
+     "Ветер:m",
+     "Лодка:f",
+     "Окно:n",
+     "Дача:f",
+     "Трамвай:m",
+     "Сирень:f",
+     "Пластинка:f",
+     "Метель:f",
+     "Берег:m",
+     "Радио:n",
+     "Проводник:m"
+    ],
+    "adjs": [
+     "Тихий/Тихая/Тихое",
+     "Ночной/Ночная/Ночное",
+     "Летний/Летняя/Летнее",
+     "Северный/Северная/Северное",
+     "Дальний/Дальняя/Дальнее",
+     "Белый/Белая/Белое",
+     "Стеклянный/Стеклянная/Стеклянное",
+     "Медленный/Медленная/Медленное"
+    ],
+    "firsts": [
+     "Саша",
+     "Лёва",
+     "Ника",
+     "Тима",
+     "Алина",
+     "Даня",
+     "Соня",
+     "Макс"
+    ],
+    "lasts": [
+     "Мороз",
+     "Туман",
+     "Север",
+     "Июнь",
+     "Волна",
+     "Тень",
+     "Рассвет",
+     "Ветров"
+    ],
+    "ens": "Ансамбль «{noun}»",
+    "and": "и",
+    "dj": [
+     "{n} {d}",
+     "{first} {n}",
+     "{n}"
+    ],
+    "idol": [
+     "НОВА",
+     "ЛЮМЕН",
+     "ЭКЛИПС",
+     "ПРАЙМ",
+     "ЗЕРО",
+     "ОРБИТ"
+    ],
+    "roots": 40
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "concert292Data.tiers": {
+   "file": "concerts292-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Москва": "A",
+    "Санкт-Петербург": "A",
+    "Екатеринбург": "B",
+    "Казань": "B",
+    "Новосибирск": "B",
+    "Сочи": "C",
+    "Мурманск": "C"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "artists292 (cc)": {
+   "file": "concerts292.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 15,
+    "first": [
+     {
+      "id": "A0030",
+      "name": "Zivert",
+      "cc": "ru",
+      "origin": "",
+      "world": false,
+      "genre": "pop",
+      "start": 2018,
+      "last": 2043,
+      "scale": "arena",
+      "intl": false,
+      "real": true
+     },
+     {
+      "id": "A0031",
+      "name": "Клава Кока",
+      "cc": "ru",
+      "origin": "",
+      "world": false,
+      "genre": "pop",
+      "start": 2018,
+      "last": 2042,
+      "scale": "arena",
+      "intl": false,
+      "real": true
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "institutionNames32": {
+   "file": "content32.js",
+   "type": "таблица",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": "у поздних названия вузов — unis2791 и uniNames271",
+   "ru": [
+    "Университет имени В. А. Обручева",
+    "Политехнический университет Прикамья",
+    "Институт кино и искусств «Монтаж»",
+    "Медицинский университет имени Н. П. Семашко",
+    "Университет Верхней Волги",
+    "Высшая школа бизнеса «Меридиан»",
+    "Институт прикладных технологий «Урал»",
+    "Гуманитарная академия имени Л. С. Выготского",
+    "Технологический колледж «Мастер»",
+    "Открытый университет «Просвещение»"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "familyMean274": {
+   "file": "continue274.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 1.9,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "countryRegistry356.meta": {
+   "file": "countries-registry.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "lang": "ru",
+    "currency": "₽",
+    "region": "eu",
+    "nameStyle": "gendered",
+    "script": "cyrl",
+    "surname": "ru"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "lang зависит от решения №1 (kk или ru); nameStyle gendered — фамилии -ов/-ова как у ru"
+  },
+  "country331": {
+   "file": "country331-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "c": "B",
+    "src": "Росстат, ВЦИОМ; оценка по страхованию",
+    "work": {
+     "h": 40,
+     "ot": 0.4,
+     "vac": 24,
+     "hop": 1
+    },
+    "fam": {
+     "kids": 26,
+     "press": 0.5,
+     "div": [
+      [
+       1990,
+       0.35
+      ],
+      [
+       2005,
+       0.2
+      ]
+     ]
+    },
+    "ax": {
+     "faith": 0,
+     "roles": 0.4,
+     "eco": -0.2
+    },
+    "draft": [
+     [
+      1990,
+      24
+     ],
+     [
+      2008,
+      12
+     ]
+    ],
+    "who": "m",
+    "how": [
+     [
+      1990,
+      "срочная служба 18–27 лет"
+     ],
+     [
+      2024,
+      "срочная служба 18–30 лет"
+     ]
+    ],
+    "risk": {
+     "fire": 2,
+     "flood": 1,
+     "quake": 0.05,
+     "storm": 0.3,
+     "wild": 0.2
+    },
+    "ins": [
+     0.35,
+     0.1
+    ],
+    "cat": [
+     0.2,
+     0.2
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "quake — среднее по стране; в Алматы риск выше (район 288 / отдельной поправкой позже)"
+  },
+  "courtCountries94": {
+   "file": "court94.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    0.56,
+    3,
+    6
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "portraitGalleryOverlap237": {
+   "file": "creation36.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "rs",
+    "pl",
+    "de",
+    "no",
+    "ca"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "demography165": {
+   "file": "demography165.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "base": {
+     "русское": 81,
+     "татарское": 4,
+     "чеченское": 1,
+     "башкирское": 1,
+     "бурятское": 1,
+     "армянское": 1
+    },
+    "cities": {
+     "Казань": {
+      "татарское": 75
+     },
+     "Сочи": {
+      "армянское": 12
+     }
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "«немецкое» и «корейское» в names271Data.origins нет — немцам пул de (familyNameCountries166), корейцев (корё-сарам, 0,6%) — позже"
+  },
+  "districtCities288 (ключ — город)": {
+   "file": "districts288-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": "через docs/plans/districts + districts288_build.js"
+  },
+  "schoolSys288": {
+   "file": "districts288-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "adm": "Закреплённая территория: приоритет у живущих в районе (по регистрации/адресу). Гимназии и лицеи — испытания и конкурс (особенно 5, 10 классы); школы с уклоном — тесты. Метод «купить квартиру ради школы» известен.",
+    "priv": 0.02,
+    "pcost": [
+     0.4,
+     0.9
+    ],
+    "icost": [
+     1,
+     2.5
+    ],
+    "tutor": 3,
+    "note": "Репетиторы почти обязательны перед ОГЭ/ЕГЭ в престижных школах.",
+    "conf": "С; цены Н"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "smallPlaces288 (ключ — город)": {
+   "file": "districts288-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "bigCities288 (ключ — город)": {
+   "file": "districts288.js",
+   "type": "каталог",
+   "cat": "разреженная",
+   "n": 16,
+   "status": "нет",
+   "fb": null,
+   "expect": "только большие агломерации",
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "div341Alim": {
+   "file": "divorce341-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "min": 0,
+    "minW": 1,
+    "adv": 0,
+    "ban": 1,
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "div341Prop": {
+   "file": "divorce341-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "sh": 0.5,
+    "kid": 0.2,
+    "c": "A",
+    "src": "СК РФ ст. 34, 39 (п. 2 — отступление в интересах детей)"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "tax341": {
+   "file": "divorce341-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "sp": [
+     0,
+     0
+    ],
+    "ch": [
+     0,
+     0
+    ],
+    "sib": [
+     0,
+     0
+    ],
+    "ot": [
+     0,
+     0
+    ],
+    "c": "A",
+    "src": "отменён с 2006"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "cityNotes87 (ключ — город)": {
+   "file": "dossier87.js",
+   "type": "каталог",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": "запасной в читателе: places190 → countryNotes87 (видно только в timeline88)",
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "countryNotes87": {
+   "file": "dossier87.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Климат и повседневные условия заметно различаются между регионами. Наряду с университетами доступны колледжи; крупные города объединяют промышленность, услуги и административную работу.",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "economy97.countries": {
+   "file": "economy97.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "currency": "RUB",
+    "fx": 85.3004,
+    "fxProvisional": false,
+    "salary": 55450,
+    "cities": {
+     "Москва": [
+      94260,
+      60900,
+      296850
+     ],
+     "Санкт-Петербург": [
+      72080,
+      44950,
+      222630
+     ],
+     "Новосибирск": [
+      49350,
+      24940,
+      108840
+     ],
+     "Казань": [
+      52670,
+      29000,
+      129870
+     ],
+     "Екатеринбург": [
+      55450,
+      29580,
+      128630
+     ],
+     "Мурманск": [
+      59880,
+      32770,
+      127400
+     ],
+     "Сочи": [
+      57110,
+      42050,
+      191710
+     ]
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": ""
+  },
+  "elder311Country": {
+   "file": "elder311-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "multi": 0,
+    "place": 1,
+    "elder": 0,
+    "c": "Н"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "multi=1 — «Взять к себе» первой, «Найти место» серая"
+  },
+  "elder338Country": {
+   "file": "elder338-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "hr": 0.6,
+    "st": 0.05,
+    "pl": 0.4,
+    "c": "B",
+    "src": "Патронаж Москвы от 230 ₽/ч; пансионат 54–63 тыс. ₽; госинтернат — до 75% пенсии"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "emigr310Country": {
+   "file": "emigr310-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "low": [
+     0.5,
+     1,
+     "С"
+    ],
+    "en": [
+     0.1,
+     "С"
+    ],
+    "recog": {
+     "fee": 0.01,
+     "months": 4,
+     "chance": 0.8,
+     "c": "С",
+     "who": "Рособрнадзор"
+    },
+    "reg": {
+     "months": 6,
+     "fee": 0.02,
+     "chance": 0.7,
+     "c": "Н"
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "renamedUnis271 (country)": {
+   "file": "employers271.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 24,
+   "status": "нет",
+   "fb": null,
+   "expect": "ru не переименовывается (решение 271)",
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "uniNames271": {
+   "file": "employers271.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 24,
+   "status": "нет",
+   "fb": null,
+   "expect": "ru не переименовывается (решение 271)",
+   "ru": [
+    "Университет Ньивстад",
+    "Технический университет Ватердам",
+    "Академия изобразительного искусства и кино",
+    "Медицинский институт Велдховен",
+    "Университет на Сингеле",
+    "Бизнес-школа Нордхавен",
+    "Высшая профессиональная школа «Де Каде»",
+    "Академия Синт-Лауренс",
+    "Колледж Рейнпорт",
+    "Открытый университет Вестерланд"
+   ],
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "fullHours28": {
+   "file": "employment28.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 40,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "childPlacement143": {
+   "file": "events54.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    28,
+    26
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "carMarkets95": {
+   "file": "expansion95.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "нет",
+   "fb": null,
+   "expect": "слой 11 поздних стран",
+   "ru": [
+    "Fiat Panda",
+    "Fiat 500",
+    "Fiat Grande Punto",
+    "Lancia Ypsilon",
+    "Fiat Tipo",
+    "Jeep Avenger",
+    "Dacia Sandero",
+    "Alfa Romeo Tonale",
+    "Alfa Romeo Giulia",
+    "Ferrari Roma"
+   ],
+   "ruFrom": "it",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "expansion95": {
+   "file": "expansion95.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "запасной",
+   "fb": "expansion95.js: …expansion95[country]?.cities || {}).find(entry => entry.name === city)",
+   "expect": "слой 11 поздних стран: первые 14 живут в countries / economy97",
+   "ru": {
+    "_cut": "большое значение: 9309 знаков",
+    "head": "{\"givenNames\":{\"f\":[\"Джулия\",\"Кьяра\",\"Элена\",\"Мартина\",\"Франческа\"],\"m\":[\"Лоренцо\",\"Маттео\",\"Алессандро\",\"Лука\",\"Андреа\"]},\"surnames\":[\"Росси\",\"Моретти\",\"Романо\",\"Марино\",\"Риччи\",\"Конти\",\"Беллини\",\"Ферретти\",\"Ринальди\",\"Ломбарди\",\"Галло\",\"Манчини\",\"Руссо\",\"Эспозито\",\"Бьянки\",\"Коломбо\",\"Риццо\",\"Греко\",\"Коста\",\"Джордано\",\"Фонтана\",\"Карузо\",\"Мариани\",\"Феррара\",\"Санторо\",\"Леоне\",\"Лонго\",\"Джентиле\",\"Ма"
+   },
+   "ruFrom": "it",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "главный носитель: game.js countries/fxRates86, housing cities, catalog16 lang16/country16/universities16, family17 origins17/migrantOrigins17, chapter corners. Грузится рано — нужен для загрузочных кэшей"
+  },
+  "homeArt95 (country)": {
+   "file": "expansion95.js",
+   "type": "каталог",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "нет",
+   "fb": null,
+   "expect": "слой 11 поздних стран",
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "familyRates133": {
+   "file": "family17.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "singleBirth": 0.1,
+    "separationPerThousand": 20
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "migrantOrigins17": {
+   "file": "family17.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "rs",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "origins17": {
+   "file": "family17.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "русское",
+    "татарское",
+    "бурятское"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "citizenshipRules231": {
+   "file": "family231.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "months": 60,
+    "dual": true
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "familySize142": {
+   "file": "family27.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "low": [
+     20,
+     25.2,
+     35.5,
+     14.3,
+     5
+    ],
+    "middle": [
+     22.6,
+     26.3,
+     34.2,
+     12.7,
+     4.2
+    ],
+    "high": [
+     24.3,
+     26.9,
+     33.4,
+     11.8,
+     3.6
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "family301Country": {
+   "file": "family301-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "care": 0.03,
+    "school": 0.04,
+    "c": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "fert335Country": {
+   "file": "fertility335-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "less": 0.08,
+    "cfr": 1.65,
+    "first": 25,
+    "ever": 0.93,
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "пересчитать fert335Fit: node tools/fertility335_fit.js"
+  },
+  "filmCatalog269 (origin)": {
+   "file": "films269-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 24,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 15,
+    "first": [
+     {
+      "id": "F0279",
+      "title": "Сердце пармы",
+      "original": "Сердце пармы",
+      "director": "Антон Мегердичев",
+      "year": 2022,
+      "origin": "Россия",
+      "genre": "Исторический",
+      "minAge": 16,
+      "country": "Россия",
+      "summary": "Московский княжич Михаил правит в Перми Великой XV века и разрывается между долгом и любовью к ведьме-ламии."
+     },
+     {
+      "id": "F0308",
+      "title": "Чебурашка",
+      "original": "Чебурашка",
+      "director": "Дмитрий Дьяченко",
+      "year": 2023,
+      "origin": "Россия",
+      "genre": "Комедия",
+      "minAge": 6,
+      "country": "Россия",
+      "summary": "Пушистый зверёк, приплывший с апельсинами, поселяется у ворчливого старика-часовщика Геннадия."
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "finaleNorm309": {
+   "file": "finale309-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "life": [
+     66,
+     77
+    ],
+    "jobs": 6,
+    "c": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "childAllowance150": {
+   "file": "finance40.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.032,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "mortgageRates43": {
+   "file": "finance43.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.095,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "import2737": {
+   "file": "fixes2737-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "mode": "free",
+    "duty": 0.48,
+    "duty2": 0.48,
+    "union": "",
+    "c": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": "union eaeu в игре нет — у ru тоже \"\" → без кода duty2 не сработает"
+  },
+  "parentLaw27519": {
+   "file": "fixes27519.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 24,
+   "status": "нет",
+   "fb": null,
+   "expect": "jp — пустая строка сознательно: самый строгий вариант",
+   "ru": {
+    "surr": {
+     "mf": [
+      [
+       1995,
+       "commercial"
+      ]
+     ]
+    },
+    "adopt": {
+     "m": [
+      [
+       1900,
+       true
+      ]
+     ],
+     "f": [
+      [
+       1900,
+       true
+      ]
+     ]
+    },
+    "donor": {
+     "f": [
+      [
+       1993,
+       true
+      ]
+     ]
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "суррогатное для одинокой женщины — C"
+  },
+  "region27519": {
+   "file": "fixes27519.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 14,
+   "status": "запасной",
+   "fb": "fixes27519.js: …region27519[s.country]||'eu')!==(region27519[dest]||'eu')",
+   "expect": "по умолчанию eu",
+   "ru": "am",
+   "ruFrom": "us",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "surrCost27519": {
+   "file": "fixes27519.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "запасной",
+   "fb": "fixes27519.js: …surrCost27519[dest]||[120000",
+   "expect": "суррогатное материнство — немногие страны, остальным честный отказ",
+   "ru": [
+    35000,
+    4
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "where27519": {
+   "file": "fixes27519.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Россия",
+    "в России"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "locative27521": {
+   "file": "fixes27521.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "России",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "tastes27522[1].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.3,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[2].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": -0.1,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[20].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 9,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.2,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[27].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.1,
+   "ruFrom": "rs",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[28].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.3,
+   "ruFrom": "jp",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[3].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 12,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": -0.2,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[4].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.2,
+   "ruFrom": "br",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[5].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.2,
+   "ruFrom": "tr",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tastes27522[7].b": {
+   "file": "fixes27522-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 8,
+   "status": "запасной",
+   "fb": "fixes27522.js: …b?.[cc]||0)))}))",
+   "expect": null,
+   "ru": 0.3,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "eggLaw27562": {
+   "file": "fixes27562.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 18,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    [
+     1995,
+     52
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "leave27573": {
+   "file": "fixes27573-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Infinity",
+    "В"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "sv27575Cfg.pMax312": {
+   "file": "fixes27575-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "fixes27575.js: pMax312?.[…] (пусто, если страны нет)",
+   "expect": null,
+   "ru": 0.05,
+   "ruFrom": "in",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "leaseNotice27576": {
+   "file": "fixes27576-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    3,
+    "С",
+    "ГК, ст. 687: наниматель — за три месяца"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "marriageLaw27580": {
+   "file": "fixes27580-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "s": [],
+    "c": "A"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "wedCountry27580": {
+   "file": "fixes27580-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    1.2,
+    "B"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "alim27581": {
+   "file": "fixes27581-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "k": [
+     0.25,
+     0.333,
+     0.5
+    ],
+    "m": 0.9,
+    "c": "A"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "forced27582": {
+   "file": "fixes27582-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "d": 0.5,
+    "minorOnly": true,
+    "sp": 0.5,
+    "pa": 0.5,
+    "old": 60,
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "pat27585": {
+   "file": "fixes27585-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "priv": "ok",
+    "kid": true,
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "polygamy27588": {
+   "file": "fixes27588-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "s": [],
+    "c": "A",
+    "note": "закон признаёт один брак; «по обычаю» в отдельных регионах бывает, но в загсе — нет"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "carCountry2759": {
+   "file": "fixes2759-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    95,
+    0.7,
+    1.25
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "carNew2759[\"Toyota Corolla\"][1]": {
+   "file": "fixes2759-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 25000,
+   "ruFrom": "ca",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "tourPoints2759": {
+   "file": "fixes2759-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Байкал": [
+     51.85,
+     104.88
+    ],
+    "Алтай": [
+     51.96,
+     85.96
+    ],
+    "Красная Поляна": [
+     43.68,
+     40.2
+    ],
+    "Карелия": [
+     61.79,
+     34.35
+    ],
+    "Камчатка": [
+     53.02,
+     158.65,
+     {
+      "no": "noroad"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "inflation2943.rows": {
+   "file": "fixes2943-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "T": 0.55,
+    "c": "B",
+    "pi": 1,
+    "om": 0.82,
+    "K": 0.76,
+    "nu": 0.94
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "новую страну проще завести сразу без поправок (om=1, K=1), чем поправками, как ранние"
+  },
+  "entry349": {
+   "file": "fixes349-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 8,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "c": "B",
+    "src": "Home Affairs: eVisitor (651) — ЕС и Норвегия, ETA (601) — Великобритания, США, Канада, Япония, Корея; остальным — visitor visa (600)",
+    "rules": [
+     [
+      "eta",
+      [
+       "nl",
+       "fr",
+       "es",
+       "de",
+       "it",
+       "pl",
+       "no",
+       "uk",
+       "us",
+       "ca",
+       "jp",
+       "kr"
+      ]
+     ]
+    ],
+    "def": "visa",
+    "fee": {
+     "eta": 10,
+     "visa": 115
+    },
+    "lead": {
+     "visa": 1
+    },
+    "valid": {
+     "eta": 12,
+     "visa": 12
+    },
+    "unsure": []
+   },
+   "ruFrom": "au",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": "въезд В kz — данными; выезд С паспортом kz — код visas86 (решение Р2)"
+  },
+  "loan349": {
+   "file": "fixes349-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "cons": 0.18,
+    "car": 0.18,
+    "c": "C",
+    "src": "прежнее значение игры"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "bankRates344.kz встанет сам (геттер 349)"
+  },
+  "origins349": {
+   "file": "fixes349-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "итальянское",
+    "румынское",
+    "албанское"
+   ],
+   "ruFrom": "it",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "rights349": {
+   "file": "fixes349-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 16,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Студенты очной формы аккредитованного вуза работают в свободное от учёбы время без разрешения",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "T350.ms[\"Первый школьный год\"].cc": {
+   "file": "fixes350-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 10,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Первого сентября букет в руках чуть больше вас.",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "plays355 (country)": {
+   "file": "fixes355-data.js",
+   "type": "каталог",
+   "cat": "разреженная",
+   "n": 8,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "countries": {
+   "file": "game.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 4012 знаков",
+    "head": "{\"name\":\"Россия\",\"city\":\"Екатеринбург\",\"currency\":\"₽\",\"cost\":650000,\"wage\":1050000,\"move\":700000,\"tuition\":180000,\"openness\":0.2,\"context\":\"В модели доступны бюджетная учёба и помощь родственников. Международный переезд дорог, а открытость квир-отношений может сопровождаться давлением среды. Семьи различаются.\",\"names\":[[\"Вера\",\"Нина\",\"Алиса\",\"Анна\",\"Мария\",\"Екатерина\",\"Елизавета\",\"Софья\",\"Ольга\","
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "openness — ниже ru (0,2): закон о «пропаганде ЛГБТ» 2025; context не показывается"
+  },
+  "fxRates86": {
+   "file": "game.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 85.3004,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": ""
+  },
+  "toCountry27536": {
+   "file": "game.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "в Россию",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "additionalCityPoints173": {
+   "file": "geography89.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    [
+     82.92,
+     55.03
+    ],
+    [
+     33.08,
+     68.97
+    ],
+    [
+     39.72,
+     43.59
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "atlasCities89": {
+   "file": "geography89.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Екатеринбург": [
+     481.2,
+     54.31999999999999
+    ],
+    "Москва": [
+     435.24,
+     56.5
+    ],
+    "Казань": [
+     458.24,
+     56.42
+    ],
+    "Санкт-Петербург": [
+     420.62,
+     48.120000000000005
+    ],
+    "Новосибирск": [
+     525.84,
+     57.94
+    ],
+    "Мурманск": [
+     426.15999999999997,
+     30.060000000000002
+    ],
+    "Сочи": [
+     439.44,
+     80.82
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "atlasCityPoints89": {
+   "file": "geography89.js",
+   "type": "таблица",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "запасной",
+   "fb": "geography89.js: …atlasCityPoints89[country]||[])",
+   "expect": "точки городов дописывает additionalCityPoints173 (25 стран)",
+   "ru": [
+    [
+     60.6,
+     56.84
+    ],
+    [
+     37.62,
+     55.75
+    ],
+    [
+     49.12,
+     55.79
+    ],
+    [
+     30.31,
+     59.94
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "cityCoordinates173": {
+   "file": "geography89.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Екатеринбург": [
+     60.6,
+     56.84
+    ],
+    "Москва": [
+     37.62,
+     55.75
+    ],
+    "Казань": [
+     49.12,
+     55.79
+    ],
+    "Санкт-Петербург": [
+     30.31,
+     59.94
+    ],
+    "Новосибирск": [
+     82.92,
+     55.03
+    ],
+    "Мурманск": [
+     33.08,
+     68.97
+    ],
+    "Сочи": [
+     39.72,
+     43.59
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "graduate322 + graduate322None": {
+   "file": "grad322-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "m": {
+     "bachelor": 12,
+     "master": 12,
+     "phd": 12
+    },
+    "work": "any",
+    "hours": 80,
+    "fee": 0.008,
+    "wait": 2,
+    "chance": 0.95,
+    "bridge": 1,
+    "c": "A",
+    "name": "zoekjaar",
+    "src": "год поиска работы (zoekjaar): любая работа без разрешения работодателя"
+   },
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "habits2811Country": {
+   "file": "habits2811-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "smoke": [
+     0.4,
+     0.12
+    ],
+    "drink": [
+     0.18,
+     0.05
+    ],
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "healthTable284": {
+   "file": "health284-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "ins": {
+     "model": "social",
+     "mandatory": true,
+     "employeePct": 0,
+     "employerPct": 5.1,
+     "premium": 0,
+     "deductible": 0,
+     "copay": 0,
+     "unemployedCovered": true,
+     "studentCovered": true,
+     "pensionerCovered": true,
+     "childCovered": true,
+     "waits": "moderate",
+     "waitWeeks": 3
+    },
+    "private": {
+     "typical": 0.15,
+     "cost": 0.1046
+    },
+    "care": {
+     "visit": 0.00376,
+     "dayHospital": 0.01202,
+     "surgery": 0.1353
+    },
+    "sick": {
+     "paidBy": "employer+fund",
+     "rate": 0.8,
+     "waitDays": 0,
+     "maxMonths": 15,
+     "thenDisability": true,
+     "culture": "normal",
+     "coverage": 0.85,
+     "selfEmployed": "voluntary",
+     "stages": [
+      {
+       "months": 15,
+       "rate": 0.8,
+       "by": "fund"
+      }
+     ]
+    },
+    "travel": {
+     "schengen": true,
+     "perDay": 0.00231
+    },
+    "conf": {
+     "ins": "В",
+     "private": "С",
+     "care": "С",
+     "sick": "В",
+     "travel": "В"
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "пособие с потолком — ступень в sick.stages; без ОСМС (самозанятые без взносов) — только ГОБМП: в 284 нужна ли «none»-ветка — проверить"
+  },
+  "houseCatalog41 (country)": {
+   "file": "house-catalog41.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 10,
+    "first": [
+     {
+      "id": "house-ru-01",
+      "country": "ru",
+      "number": 1,
+      "name": "Купеческий каменный дом с лепниной",
+      "years": [
+       1870,
+       1917
+      ],
+      "location": "исторический центр",
+      "kind": "house",
+      "floors": [
+       2,
+       3
+      ],
+      "area": [
+       100,
+       210
+      ],
+      "rooms": [
+       4,
+       8
+      ],
+      "bedrooms": [
+       2,
+       5
+      ],
+      "purchase": [
+       11688000,
+       105840000
+      ],
+      "rent": [
+       46000,
+       441000
+      ],
+      "roomRent": [
+       15000,
+       64000
+      ],
+      "note": "Сохранность и охранный статус; возможен раздел на квартиры.",
+      "image": "assets/houses/ru_01.webp",
+      "areas": [
+       "center"
+      ]
+     },
+     {
+      "id": "house-ru-02",
+      "country": "ru",
+      "number": 2,
+      "name": "Краснокирпичный дореволюционный дом",
+      "years": [
+       1880,
+       1917
+      ],
+      "location": "исторический центр",
+      "kind": "house",
+      "floors": [
+       2,
+       2
+      ],
+      "area": [
+       85,
+       185
+      ],
+      "rooms": [
+       4,
+       8
+      ],
+      "bedrooms": [
+       2,
+       5
+      ],
+      "purchase": [
+       8742000,
+       82051000
+      ],
+      "rent": [
+       34000,
+       342000
+      ],
+      "roomRent": [
+       14000,
+       56000
+      ],
+      "note": "В крупном городе часто многоквартирный.",
+      "image": "assets/houses/ru_02.webp",
+      "areas": [
+       "center"
+      ]
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "БЛОКЕР: housePool41 без записей страны не даёт ни одного объявления — аренда и покупка в kz невозможны"
+  },
+  "additionalResidenceCities": {
+   "file": "housing.js",
+   "type": "таблица",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": "добавка городов к спискам первых 14, у поздних города заведены сразу",
+   "ru": [
+    "Новосибирск",
+    "Мурманск",
+    "Сочи"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "cities": {
+   "file": "housing.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Екатеринбург",
+    "Москва",
+    "Казань",
+    "Санкт-Петербург",
+    "Новосибирск",
+    "Мурманск",
+    "Сочи"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "через expansion95.kz.cities; Усть-Каменогорск — русское название (Өскемен — localName)"
+  },
+  "idol354Country": {
+   "file": "idol354-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "path": "no"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д2",
+   "note": ""
+  },
+  "illness281Country": {
+   "file": "illness281-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.85,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "illness281List.liver.cc": {
+   "file": "illness281-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "запасной",
+   "fb": "illness281.js: …cc?.[s.country]??(illness281Rare[id]??1)",
+   "expect": null,
+   "ru": 1.5,
+   "ruFrom": "kr",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "illness281List.stomach.cc": {
+   "file": "illness281-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "illness281.js: …cc?.[s.country]??(illness281Rare[id]??1)",
+   "expect": null,
+   "ru": 1.5,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "illness281List.tb.cc": {
+   "file": "illness281-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 13,
+   "status": "запасной",
+   "fb": "illness281.js: …cc?.[s.country]??(illness281Rare[id]??1)",
+   "expect": null,
+   "ru": 1.2,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "extraNames": {
+   "file": "individual.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Анна,Мария,Екатерина,Елизавета,Софья,Ольга,Ирина,Татьяна,Наталья,Юлия,Полина,Ксения,Евгения,Варвара,Валерия,Алена,Диана,Марина,Людмила,Лидия,Зоя,Галина,Яна,Оксана,Надежда",
+    "Алексей,Дмитрий,Сергей,Андрей,Павел,Роман,Денис,Владимир,Виктор,Максим,Глеб,Егор,Тимофей,Федор,Лев,Борис,Григорий,Василий,Вадим,Степан,Ярослав,Виталий,Константин,Даниил,Никита"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "extraSurnames": {
+   "file": "individual.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Соколова",
+    "Кузнецова",
+    "Новикова",
+    "Федорова",
+    "Михайлова",
+    "Орлова",
+    "Павлова",
+    "Белова",
+    "Тарасова",
+    "Зайцева"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "inflation294Data": {
+   "file": "inflation294-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "conf": "С/В/С",
+    "y": {
+     "2022": [
+      13.7,
+      71.92,
+      14
+     ],
+     "2023": [
+      5.9,
+      92.02,
+      14.5
+     ],
+     "2024": [
+      8.4,
+      99.9,
+      17
+     ],
+     "2025": [
+      8.5,
+      94.35,
+      13.5
+     ]
+    },
+    "mu": 5.4,
+    "sd": 2.4,
+    "wr": 2.5,
+    "g": "em",
+    "dep": [
+     [
+      2020,
+      4
+     ],
+     [
+      2021,
+      4.5
+     ],
+     [
+      2022,
+      6.5
+     ],
+     [
+      2023,
+      8.5
+     ],
+     [
+      2024,
+      16
+     ],
+     [
+      2025,
+      16
+     ]
+    ],
+    "spread": 2.5,
+    "pen": {
+     "k": "lin",
+     "c": 1,
+     "w": 0,
+     "m": [
+      1
+     ],
+     "conf": "С"
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "2025 — сверить годовыми итогами БНС"
+  },
+  "inflation294RentCap": {
+   "file": "inflation294-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "inflation294.js: …inflation294RentCap[cc]??Infinity",
+   "expect": null,
+   "ru": 0.055,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "carDeflate294": {
+   "file": "inflation294.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "inflation294.js: …carDeflate294[country]||1:1)",
+   "expect": null,
+   "ru": 1.0087142857142857,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "countryBase294": {
+   "file": "inflation294.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "cost": 650000,
+    "move": 700000,
+    "wage": 1050000,
+    "tuition": 180000
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "ecoBase294": {
+   "file": "inflation294.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "salary": 55450,
+    "fx": 85.3004
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "fxBase294": {
+   "file": "inflation294.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 85.3004,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "jobs299": {
+   "file": "jobs299-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "seek": [
+     4,
+     "С"
+    ],
+    "apps": [
+     20,
+     50
+    ],
+    "net": [
+     0.45,
+     0.6
+    ],
+    "promo": [
+     0.06,
+     0.09
+    ],
+    "raise": [
+     6,
+     9
+    ],
+    "surv": [
+     0.7,
+     0.45,
+     0.35
+    ],
+    "uni": {
+     "broad": 0.8,
+     "top": 0.12,
+     "exam": true,
+     "retry": false
+    },
+    "pt": 0.06,
+    "flex": {
+     "right": "law",
+     "since": 0,
+     "size": 0,
+     "ans": 1,
+     "ok": 0.7
+    },
+    "hunt": 0.6
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "jobs305": {
+   "file": "jobs305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "fixed": [
+     0.15,
+     "С"
+    ],
+    "end": {
+     "perm": 0.4,
+     "renew": 0.45,
+     "cap": 60
+    },
+    "lay": 1.05,
+    "u45": [
+     3.5,
+     "С"
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "cityPoints57": {
+   "file": "journeys57.js",
+   "type": "таблица",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": "расстояния считает residentialDistance173 по cityCoordinates173 (25 стран)",
+   "ru": [
+    [
+     56.8,
+     60.6
+    ],
+    [
+     55.75,
+     37.6
+    ],
+    [
+     55.8,
+     49.1
+    ],
+    [
+     59.9,
+     30.3
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "justiceProfiles91": {
+   "file": "justice91.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    16,
+    0.72,
+    0.3
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "theftExposure112": {
+   "file": "justice91.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Москва": 1.2,
+    "Сочи": 1.15,
+    "Мурманск": 0.85
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "kin339Country": {
+   "file": "kin339-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "live": 0.2,
+    "side": 0,
+    "see": 18,
+    "adv": 0.45,
+    "aunt": 0.5,
+    "near": 0.5,
+    "c": "C",
+    "src": "Центральная и Восточная Европа (C)"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "kin339Holiday": {
+   "file": "kin339-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Новый год",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "streetNotes105": {
+   "file": "life-notes105.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Свет в окнах",
+    "На лестничной площадке снова горит лампа. Впервые за неделю видно, чей коврик лежит вверх ногами."
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "addedHolidays178": {
+   "file": "local-events99.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "День благодарения",
+    "Есть повод собраться за столом с близкими."
+   ],
+   "ruFrom": "us",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "localCalendar99": {
+   "file": "local-events99.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    12,
+    "Новогодняя ярмарка",
+    "В центре открылись ярмарка и праздничный каток."
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "localOutings100": {
+   "file": "local-events99.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    7,
+    "Летний вечер во дворе",
+    "Соседи вынесли столы во двор. Кто-то принёс чай, кто-то предлагает сыграть в настольную игру."
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "neighborhood104": {
+   "file": "local-incidents104.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "repair",
+    "Снег у подъезда",
+    "После снегопада у подъезда сугроб. Сосед пытается расчистить проход одной лопатой.",
+    "Помочь расчистить проход",
+    "Купить щётку и скребок",
+    [
+     12,
+     1,
+     2
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "dogSpotlight98": {
+   "file": "markets98.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "samoyed",
+    "husky"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "marketBaselines98": {
+   "file": "markets98.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    1203160,
+    55450
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "markets98 строит кэш при загрузке — строка в своём файле, не поздним файлом"
+  },
+  "meet277Data.country": {
+   "file": "meet277-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Россия|России|в России",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "meet277Data.cuisines": {
+   "file": "meet277-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Русская кухня",
+    "ru",
+    [
+     [
+      "ru-1",
+      "Борщ",
+      "свекольный суп с капустой, мясом и сметаной",
+      2,
+      "будни праздник",
+      "rs ru de pl"
+     ],
+     [
+      "ru-2",
+      "Пельмени",
+      "пресное тесто с мясным фаршем внутри, их лепят всей семьёй и варят в бульоне",
+      3,
+      "будни праздник",
+      "ru"
+     ],
+     [
+      "ru-3",
+      "Щи",
+      "суп из квашеной или свежей капусты",
+      2,
+      "будни",
+      "ru"
+     ],
+     [
+      "ru-4",
+      "Блины",
+      "тонкие жареные лепёшки из жидкого теста, с маслом, икрой, сметаной или вареньем",
+      2,
+      "к чаю праздник",
+      "ru"
+     ],
+     [
+      "ru-5",
+      "Оливье",
+      "салат из картофеля, колбасы, горошка и яиц с майонезом",
+      2,
+      "праздник",
+      "rs ru"
+     ],
+     [
+      "ru-6",
+      "Сельдь под шубой",
+      "слоёный салат из селёдки, свёклы, картофеля и яйца",
+      2,
+      "праздник",
+      "ru"
+     ],
+     [
+      "ru-7",
+      "Гречка с грибами",
+      "рассыпчатая гречка, жареный лук и грибы",
+      1,
+      "будни",
+      "ru"
+     ],
+     [
+      "ru-8",
+      "Сырники",
+      "румяные творожные оладьи со сметаной",
+      1,
+      "будни к чаю",
+      "ru pl"
+     ],
+     [
+      "ru-9",
+      "Окрошка",
+      "холодный летний суп на квасе или кефире",
+      2,
+      "летом",
+      "ru"
+     ],
+     [
+      "ru-10",
+      "Бефстроганов",
+      "тонкие ломтики говядины в сметанном соусе",
+      2,
+      "будни",
+      "ru de"
+     ],
+     [
+      "ru-11",
+      "Пирожки",
+      "печёные или жареные пирожки из дрожжевого теста с картошкой, капустой или повидлом",
+      3,
+      "к чаю праздник",
+      "ru"
+     ],
+     [
+      "ru-12",
+      "Голубцы",
+      "капустные листья с мясной начинкой, тушёные в соусе",
+      3,
+      "будни праздник",
+      "rs ru pl"
+     ],
+     [
+      "ru-13",
+      "Холодец",
+      "мясной студень с чесноком и хреном",
+      3,
+      "праздник",
+      "ru"
+     ],
+     [
+      "ru-14",
+      "Котлеты с пюре",
+      "сочные котлеты с картофельным пюре",
+      1,
+      "будни",
+      "ru"
+     ],
+     [
+      "ru-15",
+      "Уха",
+      "прозрачный рыбный суп с картошкой",
+      2,
+      "будни летом",
+      "ru"
+     ],
+     [
+      "ru-16",
+      "Винегрет",
+      "салат из свёклы, картофеля, моркови и квашеной капусты",
+      1,
+      "будни",
+      "ru"
+     ],
+     [
+      "ru-17",
+      "Шашлык",
+      "мясо на углях, мариновали с вечера",
+      2,
+      "летом",
+      "rs ru tr"
+     ],
+     [
+      "ru-18",
+      "Плов",
+      "рис с мясом и морковью в казане, пришёл из Средней Азии",
+      2,
+      "будни праздник",
+      "ru"
+     ],
+     [
+      "ru-19",
+      "Шарлотка",
+      "яблочный бисквитный пирог",
+      1,
+      "к чаю",
+      "ru"
+     ]
+    ]
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": "через docs/meet и meet277_build.py: ключ страны kz, кухня происхождения «казахское» → kk"
+  },
+  "meet277Data.masters": {
+   "file": "meet277-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Репин|Репина",
+    "Серов|Серова",
+    "Шишкин|Шишкина",
+    "Айвазовский|Айвазовского",
+    "Левитан|Левитана",
+    "Андрей Рублёв|Андрея Рублёва",
+    "Кандинский|Кандинского",
+    "Врубель|Врубеля",
+    "Малевич|Малевича"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "meet277Data.museums": {
+   "file": "meet277-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 9562 знаков",
+    "head": "{\"Екатеринбург\":[[\"ru0-r1\",1,\"Екатеринбургский музей изобразительных искусств\",\"искусство\",\"уральские художники и каслинское литьё\",\"живопись\",\"3:42 3:43 3:44 3:45 3:10 3:11 3:12 3:13 3:14 3:15 3:16 3:17 3:18\",\"\",[]],[\"ru0-r2\",1,\"Музей истории Екатеринбурга\",\"город\",\"заводской город от основания до наших дней\",\"промышленность\",\"3:202 3:204 3:234 3:235 3:236 3:206 3:207 3:208 3:209 3:210 3:211\",\"\","
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "migr332Cit": {
+   "file": "migr332-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "exam": "экзамен по русскому языку, истории и основам законов",
+    "inc": "законный источник дохода",
+    "dual": "прежнее гражданство можно оставить, но о нём нужно сообщить",
+    "pass": 0,
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "migr332Gen": {
+   "file": "migr332-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "России",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "migr332Pmj": {
+   "file": "migr332-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "m": 60,
+    "fee": 0.01,
+    "lang": 0,
+    "old": 1,
+    "c": "B",
+    "src": "Вид на жительство — в жизни можно раньше, после разрешения на временное проживание; экзамен по языку, истории и законам"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "money344Country": {
+   "file": "money344-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "rent": 0,
+    "prem": 1.2,
+    "c": "C",
+    "src": "бюро кредитных историй; арендодатели отчёт не смотрят"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "bankRates344": {
+   "file": "money344.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.18,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "mortality2581Country": {
+   "file": "mortality2581-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "m": 270,
+    "f": 100,
+    "k": 3.8,
+    "c": "A"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "сверить с WHO GHO 45q15"
+  },
+  "mortality2581Violent": {
+   "file": "mortality2581-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 1.3,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "extraNames256": {
+   "file": "names256-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "f": [
+     "Василиса",
+     "Таисия",
+     "Маргарита",
+     "Аглая",
+     "Серафима",
+     "Алла"
+    ],
+    "m": [
+     "Мирон",
+     "Платон",
+     "Арсений",
+     "Савелий",
+     "Всеволод",
+     "Аркадий"
+    ],
+    "surnames": [
+     "Тихонов",
+     "Беляев",
+     "Морозов",
+     "Зорин",
+     "Лебедев",
+     "Воробьёв"
+    ],
+    "org": [
+     "Береста",
+     "Северный двор",
+     "Тихая гавань"
+    ],
+    "pets": [
+     "Бублик",
+     "Шпрот",
+     "Плюшка",
+     "Клякса"
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "namingNotes256": {
+   "file": "names256.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Россия: фамилия одного родителя или двойная; окончания вроде Иванов / Иванова согласуются с полом персонажа.",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "names271Data.countries": {
+   "file": "names271-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 6265 знаков",
+    "head": "{\"f\":[\"Вера\",\"Нина\",\"Алиса\",\"Анна\",\"Мария\",\"Екатерина\",\"Елизавета\",\"Софья\",\"Ольга\",\"Ирина\",\"Татьяна\",\"Наталья\",\"Юлия\",\"Полина\",\"Ксения\",\"Евгения\",\"Варвара\",\"Валерия\",\"Алёна\",\"Диана\",\"Марина\",\"Людмила\",\"Лидия\",\"Зоя\",\"Галина\",\"Яна\",\"Оксана\",\"Надежда\",\"Василиса\",\"Таисия\",\"Маргарита\",\"Аглая\",\"Серафима\",\"Алла\",\"Дарья\",\"Александра\",\"Анастасия\",\"Елена\",\"Светлана\",\"Валентина\",\"Тамара\",\"Любовь\",\"Раиса\",\"Кл"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д1",
+   "note": "через tools/names271_build.py (docs/names271)"
+  },
+  "namesFreq271Data.countries": {
+   "file": "names271-freq-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 4300 знаков",
+    "head": "{\"f\":{\"3:mid\":\"Марина\",\"3:mid,modern\":\"Юлия\",\"3:mid,modern,new\":\"Екатерина\",\"3:modern,new\":\"Анна|Анастасия|Дарья|Виктория|Елизавета|Полина|Александра\",\"3:new\":\"Софья|Алиса|Ева\",\"3:old\":\"Валентина|Галина|Нина|Тамара\",\"3:old,mid\":\"Людмила|Татьяна|Надежда|Ольга|Наталья|Елена|Ирина|Светлана\",\"3:old,modern,new\":\"Мария\",\"2:mid\":\"Жанна\",\"2:mid,modern\":\"Алена|Алёна|Яна|Оксана|Кристина|Олеся\",\"2:mid,modern"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "customDefault271": {
+   "file": "names271.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 7,
+   "status": "запасной",
+   "fb": "names271.js: …customDefault271[country]||'father'",
+   "expect": null,
+   "ru": "br",
+   "ruFrom": "br",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "marryRates271": {
+   "file": "names271.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.75,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "names271.counts": {
+   "file": "names271.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "f": 97,
+    "m": 95,
+    "surnames": 192
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Draft": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "sel": 0.45,
+    "pay": 0.05,
+    "max": [
+     [
+      1990,
+      27
+     ],
+     [
+      2024,
+      30
+     ]
+    ],
+    "c": "B",
+    "src": "Минобороны: ~260 тыс. призывников в год при когорте ~650 тыс.; возраст 18–30 с 2024"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "news333Kinds.champion.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.6,
+   "ruFrom": "br",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.draftBack.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 12,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.35,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.draftEnd.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 10,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.05,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.dual.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.3,
+   "ruFrom": "jp",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.marry.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 13,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.05,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.retire.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 9,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.6,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.strike.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.7,
+   "ruFrom": "fr",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.tob.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 7,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.5,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.tourism.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 8,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.5,
+   "ruFrom": "jp",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.vote16.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 9,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.4,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Kinds.week.w": {
+   "file": "news333-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 7,
+   "status": "запасной",
+   "fb": "ключ «_» в таблице",
+   "expect": null,
+   "ru": 0.5,
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "news333Real (cc)": {
+   "file": "news333-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 2,
+    "first": [
+     {
+      "id": "ru-pen19",
+      "cc": "ru",
+      "y": 2019,
+      "m": 0,
+      "c": "A",
+      "t": "Пенсионный возраст повышают",
+      "x": "В России пенсионный возраст постепенно поднимают: мужчинам — до 65 лет, женщинам — до 60. Переход растянется до 2028 года.",
+      "a": [
+       2018,
+       9
+      ]
+     },
+     {
+      "id": "ru-draft24",
+      "cc": "ru",
+      "y": 2024,
+      "m": 0,
+      "c": "A",
+      "t": "Призывной возраст — до 30 лет",
+      "x": "В России на срочную службу теперь призывают с 18 до 30 лет."
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": "название столицы в cities — «Астана» на все годы (решение №6)"
+  },
+  "dualOrig333": {
+   "file": "news333.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": true,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "org271Data.countries": {
+   "file": "org271-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 34296 знаков",
+    "head": "{\"roots\":[[\"Фреш\",[\"food\",\"trade-shop\"],\"loan\",\"«свежий»: фруктовые лавки и продукты у дома; для продуктового заимствование звучит естественно\",1,[42,99,104],[9]],[\"Сити\",[\"trade-shop\",\"finance-law\"],\"loan\",\"\",1,[40,43,96,100,101],[]],[\"Удача\",[\"trade-shop\",\"food\"],\"local\",\"магазин у дома из девяностых, рядом с «Надеждой» и «Визитом»\",23,[42,99,103,104],[9]],[\"Радуга\",[\"trade-shop\",\"kids-education"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "holiday303": {
+   "file": "parents303-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 11,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "решение",
+   "build": "Д2",
+   "note": ""
+  },
+  "parents303Country": {
+   "file": "parents303-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "m": 25.5,
+    "f": 24,
+    "norm": "late",
+    "c": "Н"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "decree319": {
+   "file": "pedagogy319-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "запасной",
+   "fb": "ключ «default» в таблице",
+   "expect": null,
+   "ru": [
+    3,
+    1,
+    "В"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д2",
+   "note": ""
+  },
+  "pensionTable283": {
+   "file": "pensions283-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "age": [
+     [
+      1990,
+      60,
+      55
+     ],
+     [
+      2019,
+      60.5,
+      55.5
+     ],
+     [
+      2020,
+      61,
+      56
+     ],
+     [
+      2021,
+      61.5,
+      56.5
+     ],
+     [
+      2022,
+      62,
+      57
+     ],
+     [
+      2023,
+      62.5,
+      57.5
+     ],
+     [
+      2024,
+      63,
+      58
+     ],
+     [
+      2025,
+      63.5,
+      58.5
+     ],
+     [
+      2026,
+      64,
+      59
+     ],
+     [
+      2027,
+      64.5,
+      59.5
+     ],
+     [
+      2028,
+      65,
+      60
+     ]
+    ],
+    "early": {
+     "rel": 2,
+     "years": [
+      42,
+      37
+     ],
+     "cut": 0
+    },
+    "nrr": 0.4,
+    "nrrLow": 0.5,
+    "full": 40,
+    "need": 15,
+    "min": {
+     "v": 0.2,
+     "by": "all"
+    },
+    "eu": false,
+    "care": 18,
+    "ub": {
+     "rate": [
+      0.75,
+      0.6,
+      3
+     ],
+     "cap": 0.15,
+     "need": [
+      6,
+      12
+     ],
+     "dur": 6,
+     "quit": {
+      "wait": 0
+     }
+    },
+    "assist": 0.05,
+    "widow": {
+     "v": 0.5
+    }
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "ранний выход: только многодетные матери (5+) с 53 и вредные работы — в игре early:null; widow — в РК пособие по потере кормильца иждивенцам, а не вдовья пенсия"
+  },
+  "pensionWork2831": {
+   "file": "pensions2831-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "start": "age",
+    "work": "full",
+    "grow": true,
+    "c": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "petBreedPrices179.abyssinian_cat": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    107200,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.afghan_hound": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    187400,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.american_curl": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    119400,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.american_staffordshire_terrier": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    89800,
+    "rare"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.australian_shepherd": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    141200,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.basset_hound": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    106300,
+    "rare"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.birman": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    111500,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.border_collie": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    68000,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.burmese_cat": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    116800,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.cane_corso": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    138600,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.english_cocker_spaniel": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    78400,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.exotic_shorthair": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    99400,
+    "rare"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.golden_retriever": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    111500,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.ibizan_hound": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    109800,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.jack_russell_terrier": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    58400,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.laperm": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    111600,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.maltese": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    111500,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.norwegian_forest_cat": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    78400,
+    "rare"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.norwich_terrier": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    219600,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.pomeranian": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    138600,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.russian_blue": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    63600,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.shih_tzu": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    98500,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.siberian_cat": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    102800,
+    "common"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.somali_cat": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    124600,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.turkish_angora": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    80200,
+    "import_only"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "petBreedPrices179.yorkshire_terrier": {
+   "file": "pet-breeds179.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    82800,
+    "uncommon"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "streetAnimals79": {
+   "file": "pet-family79.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.12,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "petNamePools182 (ключ «cc|…»)": {
+   "file": "pet-names182.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "practice343Country": {
+   "file": "practice343-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "n": "самозанятый (налог на профессиональный доход)",
+    "r": 0.04,
+    "c": "A",
+    "src": "ФЗ-422: 4% с доходов от людей, 6% — от компаний"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "prof290Data.country (cc)": {
+   "file": "prof290-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 4,
+    "first": [
+     {
+      "cc": "ru",
+      "tier": "A",
+      "title": "Оператор добычи нефти и газа",
+      "entry": "college",
+      "program": "Эксплуатация нефтяных и газовых скважин",
+      "programLevel": "профессиональное образование",
+      "cities": [
+       "Екатеринбург",
+       "Казань",
+       "Новосибирск",
+       "Москва"
+      ],
+      "salaryTier": 4,
+      "salary": 1.5,
+      "hours": 42,
+      "hoursNote": "42 — вахта месяц через месяц, смены по 12 ч",
+      "note": "Месяц на промысле, месяц дома: деньги и северные надбавки большие, но семья и друзья видят вас полгода.",
+      "field": "trade"
+     },
+     {
+      "cc": "ru",
+      "tier": "A",
+      "title": "Рыбак тралового флота",
+      "entry": "college",
+      "program": "Промышленное рыболовство",
+      "programLevel": "профессиональное образование",
+      "cities": [
+       "Мурманск"
+      ],
+      "salaryTier": 4,
+      "salary": 1.4,
+      "hours": 60,
+      "hoursNote": "60 — рейс 3–5 месяцев, потом долгий отпуск",
+      "note": "Рейс на несколько месяцев: заработок — доля от улова, на берегу — длинный отпуск и все дела разом.",
+      "field": "trade"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.architect": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "В",
+    "steps": "допуска нет"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.archivist": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.baker": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "street",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.civil": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "С",
+    "steps": "бакалавр любого направления"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.clinpsych": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni_license",
+    "conf": "С",
+    "steps": "магистратура, практика под надзором, допуск"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.cook16": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "street",
+    "conf": "С",
+    "steps": "помощником"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.dentaltech": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "С",
+    "steps": "колледж или профессиональная школа"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.dentist": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni_license",
+    "conf": "С",
+    "steps": "5–6 лет после школы, экзамен или регистрация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.doctor": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "route": "school",
+    "age": 24,
+    "steps": "аккредитация",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.hair": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "course",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.judge": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "experience",
+    "conf": "В",
+    "minAge": 25
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.kindergarten": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.lawyer": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "route": "school",
+    "age": 24,
+    "steps": "бакалавриат, 2 г. стажа, экзамен в палате",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.librarian": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.masseur": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "В",
+    "steps": "медицинский массаж — после медицинского колледжа"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.mechanic16": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "street",
+    "conf": "В",
+    "steps": "учеником"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.midwife": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college_license",
+    "conf": "В",
+    "steps": "колледж, аккредитация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.notary": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "experience",
+    "conf": "В",
+    "minAge": 25
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.nurse": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college_license",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.paramedic": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college_license",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.pharmacist": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni_license",
+    "conf": "С",
+    "steps": "5 лет после школы, экзамен или регистрация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.pharmacyassistant": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.physio": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni_license",
+    "conf": "С",
+    "steps": "бакалавриат, регистрация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.plumber": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "street",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.psychologist": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "С",
+    "steps": "бакалавриат психологии"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.publichealth": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "С",
+    "steps": "бакалавриат или магистратура общественного здоровья"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.radiographer": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "college_license",
+    "conf": "С",
+    "steps": "колледж, регистрация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.realtor": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "street",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.stageactor": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "В",
+    "steps": "почти только с дипломом"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.surgeon": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "route": "school",
+    "age": 26,
+    "steps": "врач, ещё 2 г. ординатуры (учёба со стипендией)",
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.tailor": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "course",
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.teacher": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni",
+    "conf": "В",
+    "steps": "диплома хватает"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.vet": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "uni_license",
+    "conf": "С",
+    "steps": "5–6 лет после школы, экзамен или регистрация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.welder": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "entry": "course_license",
+    "conf": "С",
+    "steps": "курс и аттестация"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.uniLevels (ключ «cc|…»)": {
+   "file": "prof290-data.js",
+   "type": "каталог",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.unis (ключ «cc|…»)": {
+   "file": "prof290-data.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.anesthesiologist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация по специальности",
+    "chance": 0.9,
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.civil": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "экзамен на государственную службу",
+    "chance": 0.25,
+    "conf": "С"
+   },
+   "ruFrom": "jp",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.clinpsych": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "регистрация BIG",
+    "months": 2,
+    "chance": 0.97,
+    "conf": "С"
+   },
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.dentist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 17,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация",
+    "chance": 0.9,
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.doctor": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 19,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация",
+    "chance": 0.9,
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.lawyer": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 15,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "экзамен в адвокатской палате",
+    "chance": 0.65,
+    "conf": "Н"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.nurse": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "регистрация в реестре BIG",
+    "fee": 0.005,
+    "months": 2,
+    "chance": 1,
+    "retry": 6,
+    "conf": "С",
+    "src": "BIG-register, сбор 85 €"
+   },
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.obgyn": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация по специальности",
+    "chance": 0.9,
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.pediatrician": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация по специальности",
+    "chance": 0.9,
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.pharmacist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 16,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация",
+    "chance": 0.9,
+    "conf": "В"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.psychiatrist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация по специальности",
+    "chance": 0.9,
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.radiologist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "аккредитация по специальности",
+    "chance": 0.9,
+    "conf": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.vet": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 16,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "how": "регистрация",
+    "months": 2,
+    "chance": 0.97,
+    "conf": "Н"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "dip305.lawyer": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "bachelor",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "resid305.anesthesiologist": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "С",
+    "2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.clinpsych": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "job",
+    0.6,
+    "after",
+    "В",
+    "2 г. обучения на GZ-психолога (с зарплатой)"
+   ],
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.doctor": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 19,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    36,
+    "job",
+    0.65,
+    "before",
+    "В",
+    "регистрация, 3 г. ординатуры"
+   ],
+   "ruFrom": "nl",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.lawyer": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 20,
+   "status": "нет",
+   "fb": null,
+   "expect": "стажировка адвоката — только где она есть по закону",
+   "ru": [
+    24,
+    "job",
+    0.45,
+    "after",
+    "В",
+    "2 г. стажа, экзамен в палате"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.obgyn": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "С",
+    "2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.pediatrician": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "С",
+    "2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.psychiatrist": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "С",
+    "2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.radiologist": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "С",
+    "2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "resid305.surgeon": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    24,
+    "study",
+    0.16,
+    "after",
+    "В",
+    "врач, ещё 2 г. ординатуры (учёба со стипендией)"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "residTitles305.lawyer": {
+   "file": "prof305-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "Помощник адвоката",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "residAbroad321.conf": {
+   "file": "prof321-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 4,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "В",
+   "ruFrom": "us",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "service321 + service321None": {
+   "file": "prof321-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "profs": {
+     "doctor": [
+      36,
+      0.95,
+      "foreign",
+      "С",
+      "с дипломом другой страны — годы работы в районе, где не хватает врачей, после ординатуры; в Квебеке и Альберте такого обязательства у большинства нет"
+     ]
+    }
+   },
+   "ruFrom": "ca",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "places190 (ключ «cc|…»)": {
+   "file": "reference-data190.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 0,
+    "first": []
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "nomad336": {
+   "file": "remote336-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "s": [],
+    "c": "B",
+    "why": "Визы для удалённой работы нет: безвизовый въезд — 90 дней в году, дальше нужно другое основание."
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "remote336Country": {
+   "file": "remote336-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "h": 0.1,
+    "r": 0.03,
+    "rto": 0.08,
+    "c": "C",
+    "src": "ВШЭ: удалёнка вернулась к допандемийному уровню"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "remote336Tax": {
+   "file": "remote336-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 5,
+   "status": "запасной",
+   "fb": "ключ «all» в таблице",
+   "expect": null,
+   "ru": "Гражданин США платит налог в США, где бы ни жил.",
+   "ruFrom": "us",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "countryRights31": {
+   "file": "rights31.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "hours": 40,
+    "auth": false,
+    "leave": 2,
+    "notice": 3,
+    "departure": 2,
+    "reentry": 6,
+    "note": "Студенты очной формы аккредитованного вуза работают в свободное от учёбы время без разрешения"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "заменяет запись studyCaps (rights31.js) — строкой в таблице"
+  },
+  "romance316Country": {
+   "file": "romance316-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "date": 1,
+    "pair": 0,
+    "marry": 0.05,
+    "wed": [
+     28,
+     26
+    ],
+    "c": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "schoolLanguageCatalog73": {
+   "file": "school-languages73.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "en",
+    8,
+    [
+     "de",
+     "fr"
+    ],
+    12,
+    0.3
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "решение",
+   "build": "Д1",
+   "note": "если язык страны ru — [\"kk\",7,[\"en\"],7,1]"
+  },
+  "socialCountry175": {
+   "file": "social17.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    0.05,
+    "rs cn tr in"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "socialHubs175": {
+   "file": "social17.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Москва",
+    "Санкт-Петербург"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "storyNames271.pools": {
+   "file": "stories271.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "names": [
+     [
+      "Вера",
+      "Нина",
+      "Саша",
+      "Алиса",
+      "Даша",
+      "Анна",
+      "Мария",
+      "Екатерина",
+      "Елизавета",
+      "Софья",
+      "Ольга",
+      "Ирина",
+      "Татьяна",
+      "Наталья",
+      "Юлия",
+      "Полина",
+      "Ксения",
+      "Евгения",
+      "Варвара",
+      "Валерия",
+      "Алена",
+      "Диана",
+      "Марина",
+      "Людмила",
+      "Лидия",
+      "Зоя",
+      "Галина",
+      "Яна",
+      "Оксана",
+      "Надежда",
+      "Василиса",
+      "Таисия",
+      "Маргарита",
+      "Аглая",
+      "Серафима",
+      "Алла"
+     ],
+     [
+      "Илья",
+      "Антон",
+      "Миша",
+      "Артем",
+      "Кирилл",
+      "Алексей",
+      "Дмитрий",
+      "Сергей",
+      "Андрей",
+      "Павел",
+      "Роман",
+      "Денис",
+      "Владимир",
+      "Виктор",
+      "Максим",
+      "Глеб",
+      "Егор",
+      "Тимофей",
+      "Федор",
+      "Лев",
+      "Борис",
+      "Григорий",
+      "Василий",
+      "Вадим",
+      "Степан",
+      "Ярослав",
+      "Виталий",
+      "Константин",
+      "Даниил",
+      "Никита",
+      "Мирон",
+      "Платон",
+      "Арсений",
+      "Савелий",
+      "Всеволод",
+      "Аркадий"
+     ]
+    ],
+    "surnames": [
+     "Морозова",
+     "Волкова",
+     "Лебедева",
+     "Соколова",
+     "Кузнецова",
+     "Новикова",
+     "Федорова",
+     "Михайлова",
+     "Орлова",
+     "Павлова",
+     "Белова",
+     "Тарасова",
+     "Зайцева",
+     "Тихонов",
+     "Беляев",
+     "Морозов",
+     "Зорин",
+     "Лебедев",
+     "Воробьёв"
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "student320Exam": {
+   "file": "student320-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "запасной",
+   "fb": "ключ «default» в таблице",
+   "expect": null,
+   "ru": [
+    "ЕГЭ",
+    5,
+    "А"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "taxRates266": {
+   "file": "taxes266.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 0.2,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "шаг 2026 можно дать «Новостями страны» 333"
+  },
+  "tourDestinations102": {
+   "file": "tour-destinations102.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Байкал",
+    "Алтай",
+    "Красная Поляна",
+    "Карелия",
+    "Камчатка"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "climateCountry2772": {
+   "file": "traits2772-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "cold",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "petCountry2772": {
+   "file": "traits2772-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 20,
+   "status": "нет",
+   "fb": null,
+   "expect": "поправки к общей доле животных: у кого строки нет — общая доля",
+   "ru": {
+    "cat": 0.06
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "travelDailyLocal100": {
+   "file": "travel-budget100.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 3583,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "расчёт",
+   "build": "Д2",
+   "note": ""
+  },
+  "travelGateways113": {
+   "file": "travel-budget100.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Москва",
+    65
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "citySeasons105": {
+   "file": "travel-seasons105.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "Красная Поляна": "ski"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "travelRegions52": {
+   "file": "travel52.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "eu",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "embryoLaw287": {
+   "file": "twins287-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "max": [
+     [
+      1986,
+      3
+     ],
+     [
+      2012,
+      2
+     ]
+    ],
+    "c": "m",
+    "src": "приказ Минздрава 107н (2012) — не больше двух"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "twinRates287": {
+   "file": "twins287-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "запасной",
+   "fb": "ключ «default» в таблице",
+   "expect": null,
+   "ru": {
+    "r": 9.5,
+    "c": "l",
+    "src": "СССР/Россия 1970–80-х ≈ 9–10"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": ""
+  },
+  "unis2791Data.countries": {
+   "file": "unis2791-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "_cut": "большое значение: 15539 знаков",
+    "head": "[[1,\"Екатеринбург\",\"Исетский федеральный университет · Екатеринбург\",\"research\",1,\"computing engineering business science media\",4,4,1,1,2,\"металлургия и материаловедение, радиоэлектроника, программная инженерия, атомная энергетика, строительство, химия и физика, экономика и менеджмент, журналистика, международные отношения, лингвистика\",0],[2,\"Екатеринбург\",\"Екатеринбургский медицинский университ"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": "КОД: unis2791_build.py собирает файл целиком из внешнего all.json; нужна опция «дописать страну» из файла в репозитории. Без вузов kz-герой не учится в вузе дома (все universities16 — retired2791)"
+  },
+  "unis2791Data.next": {
+   "file": "unis2791-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": 59,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "aliasPrograms27914 (country)": {
+   "file": "unis2791.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 86,
+    "first": [
+     {
+      "id": "profession68-ru-n2-doctor",
+      "university": "ru-n2",
+      "field": "medicine",
+      "level": "bachelor",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "language": "ru",
+      "minLanguage": 4,
+      "months": 72,
+      "fee": 9750,
+      "selectivity": 77,
+      "hours": 9,
+      "difficulty": 94,
+      "quality": 76,
+      "employment": 90,
+      "prestige": 70,
+      "scholarships": 0.28,
+      "occupation68": "doctor",
+      "subjectLabel68": "Подготовка по профессии «Врач»",
+      "alias27914": "ru-n13"
+     },
+     {
+      "id": "profession68-ru-n24-doctor",
+      "university": "ru-n24",
+      "field": "medicine",
+      "level": "bachelor",
+      "country": "ru",
+      "city": "Казань",
+      "language": "ru",
+      "minLanguage": 4,
+      "months": 72,
+      "fee": 9750,
+      "selectivity": 77,
+      "hours": 9,
+      "difficulty": 92,
+      "quality": 84,
+      "employment": 82,
+      "prestige": 82,
+      "scholarships": 0.42,
+      "occupation68": "doctor",
+      "subjectLabel68": "Подготовка по профессии «Врач»",
+      "alias27914": "ru-n13"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "retiredPrograms2791 (country)": {
+   "file": "unis2791.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 241,
+    "first": [
+     {
+      "id": "ru-u0-science-bachelor",
+      "university": "ru-u0",
+      "field": "science",
+      "level": "bachelor",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "language": "en",
+      "minLanguage": 4,
+      "months": 48,
+      "fee": 19500,
+      "selectivity": 84,
+      "hours": 9,
+      "difficulty": 90,
+      "quality": 90,
+      "employment": 80,
+      "prestige": 92,
+      "scholarships": 0.42
+     },
+     {
+      "id": "ru-u0-science-master",
+      "university": "ru-u0",
+      "field": "science",
+      "level": "master",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "language": "en",
+      "minLanguage": 4,
+      "months": 24,
+      "fee": 19500,
+      "selectivity": 89,
+      "hours": 9,
+      "difficulty": 90,
+      "quality": 90,
+      "employment": 80,
+      "prestige": 92,
+      "scholarships": 0.42
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "unis2791 (country)": {
+   "file": "unis2791.js",
+   "type": "каталог",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "records": 58,
+    "first": [
+     {
+      "id": "ru-n1",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "name": "Исетский федеральный университет · Екатеринбург",
+      "fields": [
+       "computing",
+       "engineering",
+       "business",
+       "science",
+       "media"
+      ],
+      "prestige": 82,
+      "selectivity": 71,
+      "price": 0.5,
+      "load": 92,
+      "quality": 84,
+      "employment": 82,
+      "scholarships": 0.42,
+      "english2791": 2,
+      "international": false,
+      "kind2791": "research",
+      "public2791": true,
+      "stars2791": 4,
+      "select2791": 4,
+      "tier2791": 1,
+      "foreigners2791": true,
+      "levels2791": [
+       "bachelor",
+       "master",
+       "phd",
+       "certificate"
+      ],
+      "programs2791": "металлургия и материаловедение, радиоэлектроника, программная инженерия, атомная энергетика, строительство, химия и физика, экономика и менеджмент, журналистика, международные отношения, лингвистика"
+     },
+     {
+      "id": "ru-n2",
+      "country": "ru",
+      "city": "Екатеринбург",
+      "name": "Екатеринбургский медицинский университет",
+      "fields": [
+       "medicine",
+       "care",
+       "science"
+      ],
+      "prestige": 70,
+      "selectivity": 71,
+      "price": 0.5,
+      "load": 94,
+      "quality": 76,
+      "employment": 90,
+      "scholarships": 0.28,
+      "english2791": 1,
+      "international": false,
+      "kind2791": "medical",
+      "public2791": true,
+      "stars2791": 3,
+      "select2791": 4,
+      "tier2791": 1,
+      "foreigners2791": true,
+      "levels2791": [
+       "bachelor",
+       "master",
+       "phd",
+       "certificate"
+      ],
+      "programs2791": "лечебное дело, педиатрия, стоматология, медико-профилактическое дело, фармация, сестринское дело, клиническая психология, ординатура"
+     }
+    ]
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "bikePresets56": {
+   "file": "vehicle-catalog56.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "city",
+    "mtb",
+    "retro",
+    "folding"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "carRows56": {
+   "file": "vehicle-catalog56.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": [
+    "Lada 2107",
+    "Lada Granta",
+    "Haval Jolion",
+    "Geely Monjaro",
+    "Lada Niva"
+   ],
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д2",
+   "note": "модели должны быть в carNew2759"
+  },
+  "mobilityRules56": {
+   "file": "vehicle-catalog56.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "bike": 0.9,
+    "car": 0.67,
+    "parking": 0.009
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "vol348Blood": {
+   "file": "volunteer348-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "age": [
+     18,
+     65
+    ],
+    "gap": [
+     2,
+     3
+    ],
+    "honor": 40,
+    "note": "Без денег: компенсация на обед, день сдачи и следующий — выходные.",
+    "c": "B"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "ru",
+   "build": "Д1",
+   "note": ""
+  },
+  "vol348Country": {
+   "file": "volunteer348-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "sh": 0.19,
+    "cv": 0.15,
+    "sch": 0,
+    "c": "C",
+    "src": "CAF WGI, по памяти; «Добро.рф»"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "wallets308Country": {
+   "file": "wallets308-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "save": 0.07,
+    "pillow": 4,
+    "shock": 0.08,
+    "c": "С"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "where278Holidays": {
+   "file": "where278-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": {
+    "school": [
+     5,
+     6,
+     7
+    ],
+    "peak": [
+     6,
+     7
+    ],
+    "c": "A"
+   },
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "своё",
+   "build": "Д1",
+   "note": ""
+  },
+  "visaRule86 (въезд в страну)": {
+   "file": "visas86.js",
+   "type": "функция",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": null,
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "family231.js:13 months": {
+   "file": "family231.js",
+   "type": "в коде",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96}",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "rights31.js:22 studyCaps": {
+   "file": "rights31.js",
+   "type": "в коде",
+   "cat": "разреженная",
+   "n": 11,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{it:20,au:24,tr:16,za:20,th:0,no:20,in:0,id:0,eg:0,ma:0,pl:24}",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "travel52.js:23 daily": {
+   "file": "travel52.js",
+   "type": "в коде",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "запасной",
+   "fb": "travel52.js: {…}[…] || 90",
+   "expect": "цену дня считает travelStay100 (25 стран)",
+   "ru": "{nl:105,fr:100,de:90,es:75,uk:110,us:150,ca:115,jp:90,kr:75,cn:55,ru:4",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[2116,\"uncommon\"],\"fr\":[2860,\"rare\"],\"kr\":[4658000,\"import_only\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #2": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1522,\"rare\"],\"fr\":[1180,\"uncommon\"],\"kr\":[1923000,\"rare\"],\"cn\":",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #3": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[791,\"common\"],\"fr\":[940,\"common\"],\"kr\":[1449000,\"uncommon\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #4": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[894,\"common\"],\"fr\":[1070,\"common\"],\"kr\":[1665000,\"uncommon\"],\"c",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #5": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1290,\"uncommon\"],\"fr\":[1290,\"uncommon\"],\"kr\":[2261000,\"rare\"],\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #6": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1385,\"rare\"],\"fr\":[1160,\"uncommon\"],\"kr\":[2315000,\"import_only\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #7": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1892,\"uncommon\"],\"fr\":[2450,\"rare\"],\"kr\":[3994000,\"import_only\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #8": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[662,\"common\"],\"fr\":[810,\"common\"],\"kr\":[1246000,\"uncommon\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #9": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[980,\"rare\"],\"fr\":[1050,\"rare\"],\"kr\":[1706000,\"import_only\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #10": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1436,\"rare\"],\"fr\":[1550,\"rare\"],\"kr\":[2532000,\"import_only\"],\"c",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #11": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1101,\"uncommon\"],\"fr\":[1450,\"rare\"],\"kr\":[2356000,\"import_only\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #12": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[955,\"uncommon\"],\"fr\":[1030,\"uncommon\"],\"kr\":[1665000,\"rare\"],\"c",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #13": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[972,\"common\"],\"fr\":[1180,\"uncommon\"],\"kr\":[1923000,\"rare\"],\"cn\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #14": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1273,\"uncommon\"],\"fr\":[1630,\"rare\"],\"kr\":[2654000,\"import_only\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #15": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1204,\"uncommon\"],\"fr\":[1300,\"uncommon\"],\"kr\":[2112000,\"rare\"],\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #16": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[989,\"common\"],\"fr\":[1340,\"common\"],\"kr\":[2370000,\"uncommon\"],\"c",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #17": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1080,\"uncommon\"],\"fr\":[1460,\"uncommon\"],\"kr\":[2370000,\"uncommon",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #18": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1030,\"common\"],\"fr\":[1520,\"uncommon\"],\"kr\":[2478000,\"uncommon\"]",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #19": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[946,\"common\"],\"fr\":[1390,\"uncommon\"],\"kr\":[2275000,\"uncommon\"],",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #20": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[980,\"common\"],\"fr\":[1130,\"common\"],\"kr\":[1747000,\"uncommon\"],\"c",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #21": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1080,\"common\"],\"fr\":[1450,\"common\"],\"kr\":[2370000,\"common\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #22": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1330,\"common\"],\"fr\":[1800,\"common\"],\"kr\":[2938000,\"common\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #23": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[946,\"common\"],\"fr\":[1280,\"common\"],\"kr\":[2085000,\"common\"],\"cn\"",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #24": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1080,\"common\"],\"fr\":[1450,\"common\"],\"kr\":[2370000,\"common\"],\"cn",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #25": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1360,\"uncommon\"],\"fr\":[1690,\"common\"],\"kr\":[2992000,\"uncommon\"]",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "pet-breeds179.js:3 #26": {
+   "file": "pet-breeds179.js",
+   "type": "в коде",
+   "cat": "полная",
+   "n": 25,
+   "status": "нет",
+   "fb": null,
+   "expect": null,
+   "ru": "{\"uk\":[1450,\"uncommon\"],\"fr\":[1960,\"uncommon\"],\"kr\":[3196000,\"uncommon",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "travel86.js:25 points": {
+   "file": "travel86.js",
+   "type": "в коде",
+   "cat": "14 ранних",
+   "n": 14,
+   "status": "нет",
+   "fb": null,
+   "expect": "карту atlas86 заменила карта geography89 (atlasOpen89, координаты 173)",
+   "ru": "{nl:[5,52],fr:[2,46],es:[-4,40],de:[11,51],rs:[21,44],ru:[90,61],uk:[-",
+   "ruFrom": "ru",
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  }
+ }
+}

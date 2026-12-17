@@ -26,7 +26,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const loanRateY = r => r.carY;
 const pct349s = r => String(Math.round(r * 1000) / 10).replace('.', ',');
-const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
 const LATE = CC.slice(14), TARGETS = ['au', 'tr', 'za', 'th', 'in', 'id', 'eg', 'ma'];
 const OLD_CONS = { nl: .09, rs: .14, ru: .18, us: .16, br: .2, jp: .08, fr: .08, es: .1, de: .07, uk: .11, ca: .1, kr: .09, cn: .1, mx: .19 };
 const OLD_CAR = { nl: .09, rs: .14, ru: .18, us: .12, br: .2, jp: .07, fr: .08, es: .1, de: .07, uk: .1, ca: .09, kr: .09, cn: .09, mx: .18 };
@@ -102,7 +102,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
   const idx = INDEX || '';
   check(/fixes349-data\.js\?v=349[^]*fixes349\.js\?v=349[^]*fixes27590-data\.js/.test(idx) && /prof346\.js[^]*fixes349-data\.js/.test(idx), '0. index.html: fixes349 после prof346, перед fixes27590');
   check(['trips272.js', 'fixes2737.js', 'visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js', 'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js']
-    .every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(349|27[5-9]\\d\\d)"' /* 275.97: позже — ?v сборки сверки */).test(idx)), '0. index.html: ?v=349 у правленых файлов');
+    .every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(349|27[5-9]\\d\\d|3[5-9]\\d)"' /* 275.97: позже — ?v сборки сверки; 357: и сборок 35x */).test(idx)), '0. index.html: ?v=349 у правленых файлов');
   const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
   check(!BASE && /"fixes349-data\.js"/.test(oa) && /"fixes349\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(109|1[1-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json одной строкой, кэш 317.109');
   if (!BASE) {
@@ -158,7 +158,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
     // ---------- 2. Въезд ----------
     const v = await ev(pg, () => {
       const out = {};
-      const CC = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+      const CC = countriesOf() /* 357: реестр игры — готовые страны */;
       const T = ['au', 'tr', 'za', 'th', 'in', 'id', 'eg', 'ma'];
       const base = typeof B349 === 'object' && B349.visaRule86 ? B349.visaRule86 : visaRule86;
       const date = { year: 2030, month: 5 };

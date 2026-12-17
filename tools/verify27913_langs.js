@@ -68,7 +68,9 @@ async function open(browser, { old = false, raw = null, seed = 27913, age = '0',
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || state.old && NEW.includes(rel)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : state.old && OLD[rel] ? OLD[rel] : fs.readFileSync(f);
+    // 357: прежний index.html (до 356) — без реестра стран, а прочие файлы нынешние: реестр — первым скриптом
+    const oldHtml = x => /countries-registry\.js/.test(x) ? x : x.replace('<script src=', '<script src="countries-registry.js"></script><script src=');
+    const body = rel === 'offline-game.js' ? '' : state.old && OLD[rel] ? (rel === 'index.html' ? oldHtml(OLD[rel]) : OLD[rel]) : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();

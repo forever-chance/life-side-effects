@@ -574,7 +574,7 @@ function pathMenu321(pid,cc=null,back=null,backLabel=null){
  finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 function pathCountry321(pid,cc,back=null,backLabel=null){
- const list=Object.entries(countries).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'));
+ const list=Object.entries(countries).filter(([id])=>!countryHidden357(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'));
  show(prof321T.countryTitle,prof321T.countryText,[
   ...list.map(([id,c])=>({label:c.name,hint:id===cc?'сейчас':'',fn:()=>pathMenu321(pid,id,back,backLabel)})),
   {label:prof321T.back,fn:()=>pathMenu321(pid,cc,back,backLabel)}

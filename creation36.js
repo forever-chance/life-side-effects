@@ -44,7 +44,7 @@ const portraitGalleryOverlap237 = {
 const portraitGalleryCache237=new WeakMap();
 function creationPortraitCountries237(asset){
  if(portraitGalleryCache237.has(asset))return portraitGalleryCache237.get(asset);
- const supported=Object.keys(countries);
+ const supported=liveCountries357(Object.keys(countries)); /* 357 */
  const tags=Object.keys(asset.origins100||{});
  const id=asset.id.slice('portrait-'.length);
  const inherited=creationPortraitGroups219.filter(([,ids])=>ids.includes(id)).flatMap(([codes])=>codes);
@@ -75,7 +75,7 @@ function renderCreationPortraits36(){
 function creationPortraitMenu36(){
  if(!$('#creationPortrait36'))return;
  const gender=$('#gender')?.value;
- const countryOptions=Object.entries(countries).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'))
+ const countryOptions=Object.entries(countries).filter(([id])=>!countryHidden357(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ru'))
   .map(([id,country])=>`<option value="${id}">${esc(country.name)}</option>`).join('');
  show('Внешность нового персонажа','Показан взрослый облик. При старте с рождения появится детский вариант. Фильтры стран пересекаются. Один портрет может быть доступен в нескольких странах.',[
   {label:'Случайно по контексту семьи',fn:()=>selectCreationPortrait36(null)},{label:'Закрыть',fn:()=>{}}

@@ -103,7 +103,8 @@ function dishRow277m(r,key,c){return {id:r[0],name:r[1],what:r[2],diff:+r[3]||2,
 function dishById277m(id){
  const D=data277m();if(!D||!id)return null;
  if(!dishIndex277m){dishIndex277m=new Map();for(const [k,c] of Object.entries(D.cuisines))for(const r of c[2])dishIndex277m.set(r[0],[r,k,c]);}
- const x=dishIndex277m.get(id);return x?dishRow277m(...x):null;
+ /* 357: казахская кухня — ключ kz (был kk, как язык): блюда «kk-N» прежних сохранений — те же блюда «kz-N» */
+ const x=dishIndex277m.get(id)||(typeof id==='string'&&/^kk-\d+$/.test(id)?dishIndex277m.get('kz-'+id.slice(3)):null);return x?dishRow277m(...x):null;
 }
 // Кухни человека: по происхождению (для «коренное» — по стране рождения) и своя кухня страны рождения.
 function cuisinesOf277m(who){

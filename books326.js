@@ -159,7 +159,7 @@ function trMax326(p){let n=0;for(const [a,k] of C326.tr.max)if(fin326(p.audience
 function trPick326(p,T){
  const src=lang326(p.contract?.country||s.country)[0],done=new Set((p.seg326||[]).filter(g=>g.k==='tr').map(g=>g.lang));
  const langs=new Map();
- for(const [cc,[l,,w]] of Object.entries(books326Lang))if(l!==src&&!done.has(l)&&countries[cc])langs.set(l,(langs.get(l)||[]).concat([[cc,w]]));
+ for(const [cc,[l,,w]] of Object.entries(books326Lang))if(l!==src&&!done.has(l)&&countries[cc]&&!countryHidden357(cc)/* 357 */)langs.set(l,(langs.get(l)||[]).concat([[cc,w]]));
  const list=[...langs.entries()].map(([l,arr])=>({l,arr,w:arr[0][1]}));
  if(!list.length)return null;
  const sum=list.reduce((n,x)=>n+x.w,0);let r=h326('trl|'+p.id+'|'+T)*sum,pick=list[list.length-1];

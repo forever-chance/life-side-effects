@@ -47,7 +47,7 @@ function roundPay270(n){if(!(n>0))return 0;const step=Math.pow(10,Math.max(0,Mat
 // Страна вакансий — по тому же правилу, что в makeVacancies16 (trajectory16.js): «Офис · переезд за рубеж» при своей
 // стране в фильтре показывает вакансии первой другой страны.
 function vacancyCountry270(view=path16().view){
- const c=view?.format==='abroad'&&view.country===s.country?Object.keys(countries).find(k=>k!==s.country):view?.country;
+ const c=view?.format==='abroad'&&view.country===s.country?liveCountries357(Object.keys(countries)).find(k=>k!==s.country):view?.country;
  return countries[c]?c:s.country;
 }
 function salaryStepAmount270(k,view=path16().view){const c=vacancyCountry270(view);return roundPay270(localAmount16(countries[c].wage*k,c));}

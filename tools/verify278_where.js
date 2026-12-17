@@ -116,7 +116,7 @@ async function page(browser, { country = 'es', seed = 278, age = '18', gender = 
       check(BASE || /where278/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-278.txt')) && /verify278_where/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-278.txt, release-suite.sh');
       if (!BASE) {
         const data = D('where278-data.js');
-        const cc = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+        const cc = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
         const miss = cc.filter(c => !new RegExp('\\n ' + c + ': \\{ school: \\[[0-9, ]+\\], peak: \\[[0-9, ]+\\], c: \'[ABC]\' \\}').test(data));
         check(!miss.length, '0. каникулы и сезон отпусков — все 25 стран, с уверенностью', miss);
       } else check(false, '0. каникулы и сезон отпусков — все 25 стран (нет файла)');

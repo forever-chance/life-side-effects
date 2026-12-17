@@ -32,7 +32,7 @@ function givenPool270(p,country){
  // Имя могло прийти из пула происхождения (extendedFamilyNames167): берём тот пул, где оно есть.
  if(typeof extendedFamilyNames167==='object'&&given)
   for(const pool of Object.values(extendedFamilyNames167)){const names=String(pool?.[i]||'').split(' ').filter(Boolean);if(names.includes(given))return names;}
- for(const c of [country,...Object.keys(countries)]){const names=countries[c]?.names?.[i];if(names?.includes(given))return names;}
+ for(const c of [country,...liveCountries357(Object.keys(countries))]){const names=countries[c]?.names?.[i];if(names?.includes(given))return names;}
  return countries[country]?.names?.[i]||countries.nl.names[i];
 }
 function dedupeGiven270(p){

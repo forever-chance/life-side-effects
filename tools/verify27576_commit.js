@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 27576, age = '18', gender 
       check(BASE || /fixes27576/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.76/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27576_commit/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
       let table = null;
       try { const data = fs.readFileSync(path.join(ROOT, 'fixes27576-data.js'), 'utf8'); table = new Function(data + ';return leaseNotice27576;')(); } catch (e) { table = null; }
-      const cc = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+      const cc = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || table && cc.every(c => Array.isArray(table[c]) && [1, 2, 3].includes(table[c][0]) && /^[ВСН]$/.test(table[c][1])), '0. срок уведомления — на все 25 стран, 1–3 мес., с уверенностью', table && cc.filter(c => !table[c]));
     }
 

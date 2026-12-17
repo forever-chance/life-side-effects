@@ -66,7 +66,7 @@ function sitWin278(q) {
 }
 function sitDest278(q, p) {
  const abroad = h278('sitabr|' + q.id) < .4, own = p.country || s.country;
- const cc = abroad ? pick278(Object.keys(countries).filter(c => c !== own && cities[c]?.length), 'sitcc|' + q.id) || own : own;
+ const cc = abroad ? pick278(liveCountries357(Object.keys(countries)).filter(c => c !== own && cities[c]?.length), 'sitcc|' + q.id) || own : own;
  const list = (cities[cc] || []).filter(c => cc !== own || c !== p.city18);
  return { cc, city: pick278(list, 'sitcity|' + q.id) || countries[cc]?.name || '' };
 }
@@ -256,7 +256,7 @@ function dest278(p, k, u) {
  const own = p.country || s.country, key = p.id + '|' + u;
  if (k === 'hosp') return { cc: own, city: p.city18 || '' };
  const abroad = k === 'long' || k === 'vac' && h278('abr|' + key) < C278.abroad || k === 'biz' && h278('babr|' + key) < C278.bizAbroad;
- const cc = abroad ? pick278(Object.keys(countries).filter(c => c !== own && cities[c]?.length), 'cc|' + key) || own : own;
+ const cc = abroad ? pick278(liveCountries357(Object.keys(countries)).filter(c => c !== own && cities[c]?.length), 'cc|' + key) || own : own;
  const list = (cities[cc] || []).filter(c => cc !== own || c !== p.city18);
  return { cc, city: pick278(list, 'city|' + key) || countries[cc]?.name || '' };
 }

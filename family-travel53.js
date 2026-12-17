@@ -38,7 +38,7 @@ function hostEligible53(p){return adultTrip53(p)&&(p.bond||0)>=50&&(p.inner?.tru
 function inviteParty53(host){const ids=[host.id];if(host.role!=='Друг'){const partner=currentPartner();if(partner&&partner.id!==host.id&&adultTrip53(partner))ids.push(partner.id);for(const p of s.people)if(p.alive&&p.age<18&&(ownChild53(p)&&p.country===s.country||s.age<18&&['Брат','Сестра'].includes(p.role)&&p.bio27?.parents?.includes(host.id)))ids.push(p.id);if(['Мать','Отец'].includes(host.role)){const union=s.family27?.unions.find(u=>u.status==='together'&&[u.a,u.b].includes(host.id)),other=union&&living(union.a===host.id?union.b:union.a);if(other&&adultTrip53(other))ids.push(other.id);}}return [...new Set(ids)];}
 function invitationDraft173(host,pay,count){
  const domestic=cities[s.country].filter(city=>city!==residenceCity()).map(city=>({country:s.country,city}));
- const foreign=Object.keys(countries).filter(country=>country!==s.country).map(country=>({country,city:typeof travelGateways113==='object'?travelGateways113[country][0]:cities[country][0]}));
+ const foreign=liveCountries357(Object.keys(countries)).filter(country=>country!==s.country).map(country=>({country,city:typeof travelGateways113==='object'?travelGateways113[country][0]:cities[country][0]}));
  const rank=({country,city})=>(typeof publicFare113==='function'?publicFare113({country,city}):travelFare86(country,city))+characterHash43(host.id+':'+count+':'+city)%60;
  domestic.sort((a,b)=>rank(a)-rank(b));
  foreign.sort((a,b)=>rank(a)-rank(b));

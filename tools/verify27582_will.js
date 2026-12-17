@@ -109,7 +109,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27582.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
       const data = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27582-data.js'), 'utf8');
-      const ccs = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+      const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ccs.every(cc => new RegExp('\\n ' + cc + ':\\{[^}\\n]*c:\'[ABC]\'\\}').test(data)), '0. обязательная доля — все 25 стран с уверенностью');
       check(BASE || /fixes27582/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && /275\.82/.test(fs.readFileSync(path.join(ROOT, 'CHANGES-275.txt'), 'utf8')) && /verify27582_will/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-275.txt, release-suite.sh');
     }

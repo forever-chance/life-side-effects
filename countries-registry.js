@@ -1,20 +1,26 @@
 'use strict';
-/* 356 «Реестр стран»: коды 25 стран в принятом порядке и группы стран — в одном месте. Второй скрипт страницы
+/* 356 «Реестр стран»: коды стран в принятом порядке (357: и тех, что заводятся — kz) и группы стран — в одном месте. Второй скрипт страницы
    (сразу после storage304-boot.js): его читают все файлы игры. Значения групп — ровно те, что игра уже использовала
    в коде до 356 (не «как в жизни»); где копии одной «группы» в разных файлах расходились, это разные группы.
    Группы в коде — только через inGroup(cc, 'группа') и countriesOf('группа'); новый код страны — сначала сюда,
    дальше строки в страновые таблицы по чек-листу CC=xx node tools/country_passport.js. Инструменты читают этот же файл
    через tools/lib/countries.js. Только данные и чтение: состояние игры (s) не трогает, случайных чисел не тратит. */
 const countryRegistry356 = (function(){
- const order = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'];
+ /* 357: known — все коды, о которых знает игра, в принятом порядке; новая страна дописывается в конец с meta.ready:false
+    («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
+    поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
+    ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
-    игра не читает). verify356_registry сверяет lang, currency, region с таблицами игры. */
+    игра не читает). verify356_registry сверяет lang, currency, region с таблицами игры (у готовых стран).
+    357: surname — правило рода фамилии (genderSurname256): 'ru' — -ов/-ова, -ин/-ина, -ский/-ская; 'pl' — только
+    -ский/-ская; нет — фамилия одна для обоих полов. ready:false — страна ещё не готова (см. known выше). */
  const meta = {
   nl:{lang:'nl',currency:'€',region:'eu',nameStyle:'one',script:'latn'},
   rs:{lang:'sr',currency:'€',region:'eu',nameStyle:'one',script:'cyrl'},
-  ru:{lang:'ru',currency:'₽',region:'eu',nameStyle:'gendered',script:'cyrl'},
+  ru:{lang:'ru',currency:'₽',region:'eu',nameStyle:'gendered',script:'cyrl',surname:'ru'},
   us:{lang:'en',currency:'$',region:'na',nameStyle:'one',script:'latn'},
   br:{lang:'pt',currency:'R$',region:'sa',nameStyle:'two',script:'latn'},
   jp:{lang:'ja',currency:'¥',region:'asia',nameStyle:'cjk',script:'jpan'},
@@ -36,8 +42,12 @@ const countryRegistry356 = (function(){
   id:{lang:'id',currency:'Rp',region:'asia',nameStyle:'one',script:'latn'},
   eg:{lang:'ar',currency:'E£',region:'africa',nameStyle:'arab-chain',script:'arab'},
   ma:{lang:'ar',currency:'DH',region:'africa',nameStyle:'one',script:'arab'},
-  pl:{lang:'pl',currency:'zł',region:'eu',nameStyle:'gendered',script:'latn'}
+  pl:{lang:'pl',currency:'zł',region:'eu',nameStyle:'gendered',script:'latn',surname:'pl'},
+  /* 357 «Казахстан, К0»: казахский — язык страны, русский — второй язык работы во всех городах (lang357.js), фамилии
+     -ов/-ова по правилу ru. Данных страны ещё нет (Д1, Д2): ready:false. */
+  kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru',ready:false}
  };
+ const order = known.filter(function(cc){ return meta[cc].ready !== false; });
  /* Группы. Где была (rights31 freeMovement95, visas86 ukEuropeanEta106, health284 Шенген, travel52, family17,
     migr332, names256, names271, names271-freq, social255, fixes2755, fixes27522, meet277, childhood300) — см. CHANGES-356. */
  const lists = {
@@ -52,12 +62,16 @@ const countryRegistry356 = (function(){
   americas:['us','ca','br','mx'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
   birthSurname:['nl','es','mx','br']              /* фамилия по документам остаётся от рождения (names271) */
  };
+ /* Группы — по всем известным кодам (свойство страны не зависит от готовности): gendered — [ru pl kz]. */
  const groups = {};
- for (const g in lists) groups[g] = order.filter(cc => lists[g].indexOf(cc) >= 0);
- for (const st of ['cjk','two','arab-chain','gendered']) groups[st === 'two' ? 'twoSurnames' : st === 'arab-chain' ? 'arabChain' : st] = order.filter(cc => meta[cc].nameStyle === st);
+ for (const g in lists) groups[g] = known.filter(cc => lists[g].indexOf(cc) >= 0);
+ for (const st of ['cjk','two','arab-chain','gendered']) groups[st === 'two' ? 'twoSurnames' : st === 'arab-chain' ? 'arabChain' : st] = known.filter(cc => meta[cc].nameStyle === st);
+ groups.playable = order.slice();                                   /* 357: готовые страны */
+ groups.pending = known.filter(cc => meta[cc].ready === false);    /* 357: заводятся (данные ещё не готовы) */
  const sets = {};
  for (const g in groups) sets[g] = new Set(groups[g]);
- return { order, meta, groups, sets };
+ const knownSet = new Set(known);
+ return { order, known, meta, groups, sets, knownSet };
 })();
 /* 356: страна cc в группе g. Неизвестная группа — ошибка (опечатка не должна молча давать «нет»). */
 function inGroup(cc, g){
@@ -65,10 +79,34 @@ function inGroup(cc, g){
  if (!set) throw new Error('inGroup: нет группы стран «' + g + '»');
  return set.has(cc);
 }
-/* 356: коды группы в порядке реестра (копия: менять её можно, реестр не изменится). Без аргумента — все 25. */
+/* 356: коды группы в порядке реестра (копия: менять её можно, реестр не изменится). Без аргумента — все готовые (357). */
 function countriesOf(g){
  if (g == null) return countryRegistry356.order.slice();
  const list = countryRegistry356.groups[g];
  if (!list) throw new Error('countriesOf: нет группы стран «' + g + '»');
  return list.slice();
+}
+/* 357: готова ли страна для жизни (выбор страны, случайная страна, переезды, поездки, вакансии за границей).
+   Неизвестный код — нет. Под navigator.webdriver window.__countries357All = true открывает и неготовые (тест данных Д1). */
+function countryReady357(cc){
+ if (countryRegistry356.sets.playable.has(cc)) return true;
+ if (!countryRegistry356.knownSet.has(cc)) return false;
+ try { return !!(typeof window !== 'undefined' && window.__countries357All && typeof navigator !== 'undefined' && navigator.webdriver); } catch (e) { return false; }
+}
+/* 357: страна известна реестру, но ещё не готова (заводится) — её нет ни в одном выборе. Код, которого реестр не знает,
+   не прячется (поведение таблиц с посторонними ключами, например 'hr' у виз, прежнее). */
+function countryHidden357(cc){ return countryRegistry356.knownSet.has(cc) && !countryReady357(cc); }
+/* 357: список без неготовых стран, в его порядке (Object.keys(countries) и т. п.: у 25 стран порядок и поток случайных
+   чисел те же). Новый перебор стран для жизни — через неё или фильтр !countryHidden357(cc). */
+function liveCountries357(list){
+ const out = [];
+ if (list) for (let i = 0; i < list.length; i++) if (!countryHidden357(list[i])) out.push(list[i]);
+ return out;
+}
+/* 357: о стране знает реестр (готова или заводится). */
+function countryKnown357(cc){ return countryRegistry356.knownSet.has(cc); }
+/* 357: правило рода фамилии страны или культуры: 'ru', 'pl' или null (genderSurname256, names271, individual, social255). */
+function surnameRule357(cc){
+ const m = countryRegistry356.meta[cc];
+ return m && m.surname ? m.surname : null;
 }

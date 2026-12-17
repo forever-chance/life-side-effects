@@ -1,7 +1,7 @@
 // Проверки сборки 356 «Реестр стран» (countries-registry.js, tools/lib/countries.js): рефакторинг без изменения поведения.
 //   node tools/verify356_registry.js           — с индексом цен 294
 //   INF=off node tools/verify356_registry.js   — без индекса
-//   BASE=1 — index.html и правленые файлы из REF (по умолчанию origin/main): реестра нет, проверки 0–1 падают.
+//   BASE=1 — index.html и правленые файлы из REF (по умолчанию 1ba86927^ — сборка до 356; с 357 origin/main уже с реестром): реестра нет, проверки 0–1 падают.
 //   ONLY=0,1,2 — только эти разделы; MONTHS=48 — сколько месяцев жизней в разделе 2.
 // Разделы: 0 — подключение: второй скрипт страницы, offline-assets, кэш, ?v=356, порядок, нет lookbehind, Safari-синтаксис;
 // 1 — группы: у каждой заменённой копии в REF (разбор acorn) — тот же набор, что даёт реестр, inGroup === includes на всех
@@ -18,7 +18,7 @@ let acorn; try { acorn = require('acorn'); } catch (e) { acorn = require('/opt/n
 let walk; try { walk = require('acorn-walk'); } catch (e) { walk = require('/opt/node-tools/node_modules/acorn-walk'); }
 const C = require('./lib/countries');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'origin/main', INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || '1ba86927^' /* 357: сборка до 356 (origin/main уже с реестром) */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 48);
 // Правленые 356 файлы игры и сколько копий групп в каждом заменено (в REF — литералы, в 356 — inGroup / countriesOf).
@@ -32,7 +32,7 @@ const rd = f => (BASE && (f === 'index.html' || CHANGED[f] != null || f === 'cou
 const INDEX = rd('index.html'), OLDINDEX = git('index.html');
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
-const SET = new Set(C.ALL);
+const SET = new Set(C.ALL), KSET = new Set(C.KNOWN || C.ALL); // 357: группы — по всем кодам реестра (и тем, что заводятся)
 function arrays(src, file){
   const out = []; let ast;
   try { ast = acorn.parse(src, { ecmaVersion: 'latest', locations: true }); } catch (e) { return { err: e.message }; }
@@ -50,7 +50,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     check(order[0] === 'storage304-boot.js' && order[1] === 'countries-registry.js', '0. countries-registry.js — второй скрипт страницы, сразу после storage304-boot.js', order.slice(0, 3));
-    check(/countries-registry\.js\?v=356"/.test(INDEX || ''), '0. countries-registry.js?v=356');
+    check(/countries-registry\.js\?v=(35[6-9]|3[6-9]\d)"/.test(INDEX || ''), '0. countries-registry.js?v=356 или новее');
     check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)"').test(INDEX || '')), '0. ?v=356 у правленых файлов', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=35[6-9]"').test(INDEX || '')));
     const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), A = JSON.parse(oa);
     check(!BASE && A.includes('countries-registry.js') && !/\n$/.test(oa) && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/, /.test(oa), '0. offline-assets.json: реестр есть, одна строка, по алфавиту');
@@ -69,7 +69,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     // Реестр: 25 кодов в принятом порядке, 14 + 11, группы — подмножества, порядок групп — порядок реестра.
     check(C.ALL.join(' ') === 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl', '1. реестр: 25 кодов в принятом порядке');
     check(C.FIRST.join(' ') === C.ALL.slice(0, 14).join(' ') && C.LATE.join(' ') === C.ALL.slice(14).join(' '), '1. early14 / late11');
-    check(Object.values(C.groups).every(g => g.every(cc => SET.has(cc)) && g.join() === C.ALL.filter(cc => g.includes(cc)).join()), '1. группы — коды реестра в порядке реестра');
+    check(Object.values(C.groups).every(g => g.every(cc => KSET.has(cc)) && g.join() === (C.KNOWN || C.ALL).filter(cc => g.includes(cc)).join()), '1. группы — коды реестра в порядке реестра');
     let thr = 0; try { C.inGroup('nl', 'нетакой'); } catch (e) { thr++; } try { C.countriesOf('нетакой'); } catch (e) { thr++; }
     check(thr === 2, '1. неизвестная группа — ошибка, а не молчаливое «нет»');
     const cpy = C.countriesOf('eu'); cpy.push('xx');
@@ -120,7 +120,8 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
         const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
         const useOld = old || BASE;
         if (rel === 'index.html') return r.fulfill({ status: 200, body: useOld ? OLDINDEX : INDEX, headers: { 'content-type': 'text/html' } });
-        if (useOld && (CHANGED[rel] != null || rel === 'countries-registry.js')) { const k = 'old:' + rel; files[k] ??= git(rel) ?? ''; return r.fulfill({ status: files[k] ? 200 : 404, body: files[k], headers: { 'content-type': 'text/javascript' } }); }
+        // 357: прежняя игра — целиком из REF (иначе после 357 старый реестр встретил бы новые файлы)
+        if (useOld && /\.js$/.test(rel)) { const k = 'old:' + rel; if (!(k in files)) files[k] = git(rel); if (files[k] != null || BASE && (CHANGED[rel] != null || rel === 'countries-registry.js')) return r.fulfill({ status: files[k] ? 200 : 404, body: files[k] || '', headers: { 'content-type': 'text/javascript' } }); }
         const f = path.join(ROOT, rel);
         if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
         r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
@@ -154,7 +155,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
       if (on(1)) {
         // Таблицы игры, которые реестр повторяет справочно (lang, currency, region) — те же значения.
         const { pg, ctx, errors } = await page({ country: 'nl', age: '25' });
-        const t = await pg.evaluate(() => ({ cc: Object.keys(countryRegistry356.meta), m: countryRegistry356.meta,
+        const t = await pg.evaluate(() => ({ cc: countriesOf(), m: countryRegistry356.meta,
           lang: Object.fromEntries(countriesOf().map(cc => [cc, country16[cc][0]])), cur: Object.fromEntries(countriesOf().map(cc => [cc, countries[cc].currency])),
           reg: Object.fromEntries(countriesOf().map(cc => [cc, travelRegions52[cc]])), euro: inflation294Scenario.euro, fm: freeMovement95, eta: ukEuropeanEta106 }))
           .catch(e => ({ error: String(e.message) }));

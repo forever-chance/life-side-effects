@@ -133,7 +133,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       const sk = eval(D('skills318-data.js').replace(/^'use strict';/, '') + ';skills318Prof');
       check(BASE || NEW.every(id => sk[id] && P290.specs[sk[id]]), '0. skills318Prof: навык у каждой новой профессии', NEW.filter(id => !sk[id]));
       const p305 = eval(D('prof305-data.js').replace(/^'use strict';/, '') + ';({R:resid305,S:residStart305,T:residTitles305,W:residWords305})');
-      const ccs = 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl'.split(' ');
+      const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
       check(BASE || ['pediatrician', 'obgyn', 'anesthesiologist', 'psychiatrist', 'radiologist'].every(id => ccs.every(cc => Array.isArray(p305.R[id][cc]) && /^[ВСН]$/.test(p305.R[id][cc][4])) && p305.S[id] === 'doctor' && p305.T[id] && p305.W[id] === 'ординатура'),
         '0. resid305: узкие врачи — все 25 стран, допуск врача, названия');
       const p295 = eval(D('prof295-data.js').replace(/^'use strict';/, '') + ';prof295Data');

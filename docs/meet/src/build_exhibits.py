@@ -5,7 +5,8 @@ import json,os,random,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE)
 import topics_lib as TL
-C25='nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl'.split()
+__import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '../../..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
+C25 = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
 
 COUNTRY={ # им | род | «где»
 'nl':'Нидерланды|Нидерландов|в Нидерландах','rs':'Сербия|Сербии|в Сербии','ru':'Россия|России|в России',

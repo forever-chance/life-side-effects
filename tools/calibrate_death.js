@@ -184,7 +184,7 @@ async function life(browser, idx, cfg) {
 (async () => {
   const r = rng(+SEED);
   const pick = a => a[Math.floor(r() * a.length)];
-  const countries = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+  const countries = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
   const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
   for (let i = 0; i < +N; i++) {
     const cfg = { startAge: pick(['0', '18', '18']), country: pick(countries), gender: pick(['f', 'm']), background: pick(['low', 'mid', 'mid', 'high']) };
