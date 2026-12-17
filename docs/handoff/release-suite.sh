@@ -182,6 +182,17 @@ run verify349_tables env INF=off node tools/verify349_tables.js
 # 353: окна-карточки, отмена заявок, «Уволиться в конце месяца» — с индексом и INF=off.
 run verify353_windows.inf node tools/verify353_windows.js
 run verify353_windows env INF=off node tools/verify353_windows.js
+# 350 «Фон жизни», 351 «Что изменилось и почему», 352 «Продолжения событий», 354 «Айдол: Корея» — с индексом и INF=off.
+run verify350_background.inf node tools/verify350_background.js
+run verify350_background env INF=off node tools/verify350_background.js
+run verify351_changes.inf node tools/verify351_changes.js
+run verify351_changes env INF=off node tools/verify351_changes.js
+run verify352_followups.inf node tools/verify352_followups.js
+run verify352_followups env INF=off node tools/verify352_followups.js
+run verify354_idol.inf node tools/verify354_idol.js
+run verify354_idol env INF=off node tools/verify354_idol.js
+# 275.99: «Сверка №19» — с индексом (INF=off — в цикле verify27*_* выше).
+run verify27599_sverka.inf node tools/verify27599_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

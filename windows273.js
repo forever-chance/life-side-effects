@@ -52,7 +52,7 @@ function hours273(h){return '≈ '+Math.round(h)+' ч/нед.';}
 function num273(n){n=+n;return Number.isFinite(n)?(Math.abs(n-Math.round(n))<.05?String(Math.round(n)):n.toFixed(1).replace('.',',')):'';}
 function lower273(t){t=String(t||'');return t.charAt(0).toLowerCase()+t.slice(1);}
 function optLabel273(b){return [...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();}
-function is273(label,list){return (list||[]).some(x=>x instanceof RegExp?x.test(label):x===label||typeof x==='string'&&x.replace(/\s+/g,' ').trim()===label);} /* 275.96: подписи главных с неразрывным пробелом в суммах (341, 342) — сравнение с нормализованными пробелами */
+function is273(label,list){const e=s=>String(s).replace(/ё/g,'е').replace(/Ё/g,'Е'),le=e(label);return (list||[]).some(x=>x instanceof RegExp?x.test(label)||x.test(le):x===label||typeof x==='string'&&e(x.replace(/\s+/g,' ').trim())===le);} /* 275.99: подпись на экране — с ё (yoDisplay269: «своё пространство»), хранимая — без */ /* 275.96: подписи главных с неразрывным пробелом в суммах (341, 342) — сравнение с нормализованными пробелами */
 function moreOpen273(kind){try{return localStorage.getItem('more273:'+kind)==='1';}catch(e){return false;}}
 function moreToggle273(el){try{localStorage.setItem('more273:'+el.dataset.kind,el.open?'1':'0');}catch(e){}}
 function rows273(detail){return (detail?.sections||[]).flatMap(g=>(g.rows||[]).map(r=>({...r,section:g.title})));}

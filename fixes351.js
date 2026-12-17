@@ -110,7 +110,7 @@ function relWatch351(){
 function plan351(){
  const out={inc:[],out:[],debt:0,minor:false};
  try{
-  const L=calm351(()=>lines27514());
+  const L=calm351(()=>typeof at27514==='function'?at27514(1,lines27514):lines27514()); // 275.99: строки — на тике, который спишет месяц (T+1)
   if(L){out.minor=!!L.minor;
    for(const l of L.inc||[])if(fin351(l.v)>=.5)out.inc.push([l.label,fin351(l.v)]);
    for(const l of L.out||[])if(fin351(l.v)>=.5)out.out.push([l.label,fin351(l.v)]);}
@@ -248,7 +248,10 @@ function moneyRow351(M){
 function numRow351(label,P,unit=''){
  if(!P)return null;
  const top=(P.src||[]).filter(x=>Math.abs(x[1])>=.5).slice(0,2).map(x=>x[0].toLowerCase()+' '+sgn351(x[1])).join(', ');
- return {label,value:num351(P.a)+' → '+num351(P.b)+' · '+(Math.abs(P.d)<.05?T351.same:arrow351(P.d)+num351(P.d))+unit,note:top};
+ /* 275.99: значения и разница — с одной точностью: мелкий сдвиг — с десятыми («68,6 → 68,2 · ↓0,4»), остальное — целыми, разница — округлённых */
+ const one=Math.abs(P.d)<1,f=v=>one?String(Math.round(fin351(v)*10)/10).replace('.',','):String(Math.round(fin351(v)));
+ const d=one?Math.round(fin351(P.d)*10)/10:Math.round(fin351(P.b))-Math.round(fin351(P.a));
+ return {label,value:f(P.a)+' → '+f(P.b)+' · '+(Math.abs(d)<.05?T351.same:arrow351(d)+num351(d))+unit,note:top};
 }
 function chgCardData351(){
  const z=s.chg351;if(!z)return null;
@@ -369,9 +372,14 @@ function moodMenu351(){
  if(z&&z.mood?.src?.length)more.push({title:W.last+' · '+monthName351(z.m,z.y),text:z.mood.src.map(x=>x[0]+' '+sgn351(x[1])).join(', ')+'.'});
  if(typeof nextCard273!=='undefined'){
   nextCard273={kind:'mood351',area:'Жизнь',title:W.title,h2:'hide',build:()=>({rows,need:[],more,main:[],foot:[T351.btnClose],text:false,sub:W.sub,mainSecondary:true,moreHint:''})};
-  try{return show(W.title,'',opts);}finally{nextCard273=null;}
+  try{return show(W.title,'',opts);}finally{nextCard273=null;wide351();}
  }
  return show(W.title,W.sub+' '+parts,opts);
+}
+/* 275.99: колонка подписей не рвёт слова («Как возвращается») — шире по самому длинному слову */
+function wide351(){
+ const put=()=>{try{for(const r of document.querySelectorAll('#modal .row273'))r.classList.add('w351');}catch(e){}};
+ put();try{queueMicrotask(put);}catch(e){}
 }
 if(B351.actionCatalog24)actionCatalog24=function(...a){
  const list=B351.actionCatalog24.apply(this,a);
@@ -414,8 +422,10 @@ function meas351(){
   tasks:new Set((s.clock?.tasks||[]).map(t=>t.id)),
   ppl:new Map((s.people||[]).filter(p=>p&&p.inner).map(p=>[p.id,[fin351(p.inner.affection),fin351(p.inner.trust),fin351(p.inner.strain)]]))};
 }
+/* 275.99: у родни — роль словом, как в разговоре, и имя: «Мама — Нина», «Брат — Олег» (не «Мать») */
+const who351Words={'Мать':'Мама','Отец':'Папа'};
 function who351(p){
- try{if(typeof relative2757==='function'&&relative2757(p)&&typeof kinLabel2757==='function'){const l=String(kinLabel2757(p)||'');if(l)return l.charAt(0).toUpperCase()+l.slice(1);}}catch(e){}
+ try{if(typeof relative2757==='function'&&relative2757(p)&&typeof kinLabel2757==='function'){let l=String(kinLabel2757(p)||'');if(l){l=l.charAt(0).toUpperCase()+l.slice(1);l=who351Words[l]||l;const g=(typeof given27536==='function'?given27536(p):'')||String(p.name||'').split(' ')[0];return g?l+' — '+g:l;}}}catch(e){}
  return p.name;
 }
 function diff351(a){
@@ -604,7 +614,10 @@ function helpFor351(title){
  return {key:k,text:H[k]};
 }
 function putHelp351(h){
- const d=document.getElementById('modal');if(!d||!d.open||d.querySelector('.help351'))return;
+ const d=document.getElementById('modal');if(!d||!d.open)return;
+ /* 275.99: одна справка — прежний «?» 187 (onboarding180, дописывается после окна) прячется, когда есть новая */
+ try{for(const o of d.querySelectorAll('.context-hint180'))o.hidden=true;}catch(e){}
+ if(d.querySelector('.help351'))return;
  const el=document.createElement('details');el.className='help351';el.setAttribute('data-card273','1');
  el.innerHTML='<summary>'+esc351(T351.help)+'</summary><p>'+esc351(h.text)+'</p>';
  const h2=d.querySelector('h2');
@@ -613,6 +626,8 @@ function putHelp351(h){
 function helpMenu351(key){
  const t=T351.helps[key];if(!t)return;
  show(T351.help+' · '+key,t,[{label:T351.btnClose,fn:()=>{}}]);
+ /* 275.99: подпись над заголовком — «Справка», а не «Момент выбора» */
+ try{const e=document.querySelector('#modal .eyebrow');if(e)e.textContent=T351.helpEyebrow||'Справка';}catch(e){}
 }
 
 // ---------- 5. отрисовка: интерфейс по возрасту, «?», кнопка у часов, «Настроение» ----------
@@ -650,13 +665,16 @@ function decorate351(){
   if(/^Профессия/.test(dt))hide351(div,age<A.prof);
  }
  // «?» у заголовков панелей
- for(const h of app.querySelectorAll('section.activity-box h3, h3.section-title, section.pinned59 strong')){
+ /* 275.99: и у «Ожидают ответа» (section.attention58, подпись — через helpAlias351); нажатие — обработчиком-функцией:
+    строка onclick с &quot; через setAttribute не разбиралась (кавычки оставались сущностями) */
+ for(const h of app.querySelectorAll('section.activity-box h3, h3.section-title, section.pinned59 strong, section.attention58 h3')){
   if(h.querySelector('.help-q351'))continue;
-  const text=(h.firstChild?.textContent||h.textContent||'').trim().replace(/\s*·.*$/,'').replace(/\s+\d+$/,'');
-  if(!T351.helps[text])continue;
+  const raw=(h.firstChild?.textContent||h.textContent||'').trim().replace(/\s*·.*$/,'').replace(/\s+\d+$/,'');
+  const text=T351.helps[raw]?raw:helpAlias351[raw];
+  if(!text||!T351.helps[text])continue;
   const b=document.createElement('button');b.type='button';b.className='help-q351';b.textContent='?';
   b.setAttribute('aria-label',T351.help+': '+text);b.title=T351.help;
-  b.setAttribute('onclick','event.stopPropagation();helpMenu351('+JSON.stringify(text).replace(/"/g,'&quot;')+')');
+  b.onclick=e=>{try{e.stopPropagation();e.preventDefault();}catch(x){}helpMenu351(text);};
   h.appendChild(b);
  }
  // «Настроение» в профиле — «Почему настроение такое»
@@ -689,6 +707,8 @@ if(B351.render)render=function(...a){
    '.help-q351:hover{opacity:1}'+
    '.new351{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;font-size:11px;line-height:1.4;vertical-align:middle;background:#8a5a52;color:#fff;font-family:inherit}'+
    '.mood351{cursor:pointer}'+
+   '.age351[hidden],#modal .context-hint180[hidden]{display:none!important}'+
+   '#modal .row273.w351{grid-template-columns:fit-content(10em) minmax(0,1fr)}#modal .row273.w351 dt{overflow-wrap:normal;word-break:normal;hyphens:none;min-width:min-content}'+ /* 275.99: класс панели с display задаёт свой — hidden его не перебивал */
    '.help351{margin:6px 0 10px;font-size:14px}.help351 summary{cursor:pointer;opacity:.8}.help351 p{margin:6px 0 0}'+
    '@media (max-width:560px){.help-q351{width:28px;height:28px}}';
   (document.head||document.documentElement).appendChild(st);

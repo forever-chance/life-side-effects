@@ -159,7 +159,8 @@ async function page(browser, { country = 'es', seed = 353, age = '18', gender = 
           check(v.card, '1. ' + k + ': карточка 273', v);
           check(v.sw <= 360 && v.mw <= v.mc + 1, '1. ' + k + ': без горизонтальной прокрутки на 360', { sw: v.sw, mw: v.mw, mc: v.mc });
           check(v.first != null && v.first <= v.h, '1. ' + k + ': главная кнопка — на первом экране 360×740', { first: v.first, main: v.mainL });
-          const lab = v.last?.o || [], same = v.map.length === lab.length && v.map.every(x => lab[x.i] === x.l) && new Set(v.map.map(x => x.i)).size === v.map.length;
+          const yo = x => String(x).replace(/ё/g, 'е'); /* 275.99: на экране — с ё (yoDisplay269 «своё», «жильё»), передано — без */
+          const lab = v.last?.o || [], same = v.map.length === lab.length && v.map.every(x => yo(lab[x.i]) === yo(x.l)) && new Set(v.map.map(x => x.i)).size === v.map.length;
           check(same, '1. ' + k + ': подписи и choose(i) — как передало окно', { map: v.map, last: lab });
           check(v.h2 === v.last?.t, '1. ' + k + ': заголовок прежний', [v.h2, v.last?.t]);
           if ('wrote' in v && k !== 'q351') check(!v.wrote && !v.rnd && !v.err, '1. ' + k + ': открытие окна ничего не пишет и не тратит случайных чисел', { wrote: v.wrote, rnd: v.rnd, err: v.err });

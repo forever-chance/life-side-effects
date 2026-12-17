@@ -47,6 +47,13 @@ function lab353(o){return String(o?.label??'').replace(/\s+/g,' ').trim();}
 function cname353(cc){try{return countries[cc]?.name||String(cc||'');}catch(e){return String(cc||'');}}
 function since353(t){try{if(typeof month273==='function'&&typeof monthOf273!=='undefined')return 'с '+month273(t,monthOf273);}catch(e){}return 'через '+Math.max(0,t-t353())+' мес.';}
 function low353(t){t=String(t||'');return t.charAt(0).toLowerCase()+t.slice(1);}
+/* 275.99: кто платил — «мама — Нина», а не «мать Нина Иванова» */
+function who353(p){
+ let l='';try{l=typeof kinLabel2757==='function'?String(kinLabel2757(p)||''):'';}catch(e){}
+ l=({'Мать':'мама','Отец':'папа'})[l]||low353(l);
+ const g=(typeof given27536==='function'?given27536(p):'')||String(p.name||'').split(' ')[0];
+ return l?l+' — '+g:p.name;
+}
 
 // ======================= 1. Окна-карточки =======================
 function rowVal353(detail,label){
@@ -71,6 +78,7 @@ function card353(kind,area,make){
   const foot=vis.map(lab353).filter(l=>!main.includes(l));
   if(typeof foot273!=='undefined')foot.push(foot273);
   const out={rows:c.rows||[],need:[],more:c.more||[],main,foot};
+  if(c.text===false)out.text=false; /* 275.99: текст окна уже наверху (строки, подпись) — в «Все условия» не повторять */
   if(c.sub)out.sub=c.sub;
   if(c.moreHint)out.moreHint=c.moreHint;
   return out;
@@ -97,15 +105,27 @@ function talkCard353(title,text){
   if(m){rows.push({label:R.warm,value:m[1]},{label:R.trust,value:m[2]},{label:R.strain,value:m[3]});}
   else{const p=personByName353(String(ctx.title).replace(/^Разговор · /,''));if(p&&Number.isFinite(Number(p.bond)))rows.push({label:R.bond,value:String(Math.round(p.bond))});}
   return {rows,want:['Обсудить напряжение без обещаний','Спросить о собственных планах','Спросить о том, что беспокоит','Обозначить границу'],
+   text:m&&talkText353.test(ctx.text.trim())?false:undefined, /* 275.99 */
    more:[{title:T353.more.talkWhy,text:T353.talkMore}]};
  });
 }
 const meetCats353=['Свидания','Близость и время пары','Дружеские встречи','Свидания и симпатия'];
+/* 275.99: пара или нет — по человеку (партнёр, а не подпись «Близость и время пары» — она бывает и у друга); наверху —
+   Тепло и Близость; короткий текст окна — подписью, без повтора в «Все условия». */
+function meetPair353(p){
+ if(!p)return false;
+ try{if(typeof currentPartner==='function'&&currentPartner()===p)return true;}catch(e){}
+ return p.role==='Партнер'&&p.alive!==false;
+}
 function meetCard353(){
+ const R=T353.rows;
  return card353('meet',T353.area.meet,(ctx,L)=>{
-  const pair=L.includes('Близость и время пары');
-  return {sub:ctx.text.trim()&&ctx.text.trim().length<240?ctx.text.trim():'',pre:true,
-   want:pair?['Свидания','Близость и время пары']:['Дружеские встречи','Свидания','Свидания и симпатия']};
+  const p=personByName353(String(ctx.title).replace(/^Встречи · /,'')),pair=meetPair353(p),rows=[];
+  if(p&&p.inner&&Number.isFinite(Number(p.inner.affection)))rows.push({label:R.warm,value:String(Math.round(fin353(p.inner.affection)))});
+  if(p&&Number.isFinite(Number(p.bond)))rows.push({label:R.bond,value:String(Math.round(fin353(p.bond)))});
+  const txt=ctx.text.trim(),short=txt&&txt.length<240;
+  return {rows,sub:short?txt:'',pre:true,text:short?false:undefined,
+   want:pair?['Свидания','Близость и время пары']:['Дружеские встречи','Свидания и симпатия']};
  });
 }
 function elderCard353(){
@@ -144,8 +164,17 @@ function style353(){
 }
 // После раскладки: многострочный текст под заголовком; «возраст и помощь» — таблица 275.63 из своего «Подробнее» в
 // «Все условия» карточки (вместо её короткой копии «Сейчас», которая наверху строками).
-function after353(kind){
+const talkText353=/^Тепло -?\d+, доверие -?\d+, напряжение -?\d+\. Эти вещи могут меняться в разные стороны\.$/;
+function after353(kind,text){
  const d=typeof document!=='undefined'?document.getElementById('modal'):null;if(!d)return;
+ /* 275.99: текст окна уже наверху (подпись встреч, строки разговора) — из «Все условия» убрать; пусто — блок спрятать */
+ const tx=String(text??'').trim();
+ if(tx&&(kind==='meet353'&&tx.length<240||kind==='talk353'&&talkText353.test(tx))){
+  const all=d.querySelector('.all-body273');
+  if(all){for(const e of [...all.querySelectorAll(':scope > p, :scope > .dialog-copy20 > p')])if(e.textContent.trim()===tx)e.remove();
+   for(const e of [...all.querySelectorAll(':scope > .dialog-copy20')])if(!e.textContent.trim())e.remove();
+   if(!all.textContent.trim()){const box=d.querySelector('details.all273');if(box)box.hidden=true;}}
+ }
  if(kind==='quarrel353'||kind==='meet353'){const sub=d.querySelector('.sub273');if(sub){style353();sub.classList.add('pre353');}}
  if(kind==='elder353'){
   const m=d.querySelector('details.more27563'),all=d.querySelector('.all-body273');
@@ -170,8 +199,8 @@ show=function(title,text,opts,...rest){
  try{out=B353.show.call(this,title,text,opts,...rest);}
  finally{if(card&&typeof nextCard273!=='undefined'&&nextCard273===card)nextCard273=null;}
  if(card){
-  try{after353(card.kind);}catch(e){console.error(e);}
-  try{queueMicrotask(()=>{try{after353(card.kind);}catch(e){console.error(e);}});}catch(e){}
+  try{after353(card.kind,text);}catch(e){console.error(e);}
+  try{queueMicrotask(()=>{try{after353(card.kind,text);}catch(e){console.error(e);}});}catch(e){}
  }
  return out;
 };
@@ -198,7 +227,7 @@ function cancelPatch353(t,rows){
   if(k==='sw'){if(!(fin353(t.startCostRatio)>0)&&back.value===L76.backNone)back.value=C.feeNone;}
   else if(k==='family'){
    const p=typeof living==='function'?living(t.parent68):null;
-   back.value=p?fill353(C.feeParent,{V:p.gender==='f'?C.paidF:C.paidM,R:(typeof kinLabel2757==='function'?low353(kinLabel2757(p))+' ':'')+p.name}):C.feeBack;
+   back.value=p?fill353(C.feeParent,{V:p.gender==='f'?C.paidF:C.paidM,R:who353(p)}):C.feeBack;
   }else back.value=C.feeBack;
  }
  // Потеряется

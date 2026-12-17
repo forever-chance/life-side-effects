@@ -237,10 +237,13 @@ function grandRec350(p,adopt){
  z.gk[p.id]=T;
  const G=T350.gk,g=P.gender==='f'?'f':'m',X=grandCount350();
  // Двойня у того же ребёнка в тот же месяц — одна запись.
- if(z.gt&&z.gt.t===T&&z.gt.pid===P.id&&z.gt.r&&s.log.includes(z.gt.r)){
-  const r=z.gt.r,first=String(r.title).split(' · ').slice(1).join(' · ');
+ /* 275.99: в сохранении — заголовок записи (z.gt.h), а не сама запись: объект в s жил второй копией в сохранении */
+ const gr=z.gt&&z.gt.t===T&&z.gt.pid===P.id?(z.gt.h?(s.log||[]).slice(0,40).find(e=>e&&e.title===z.gt.h):(z.gt.r&&s.log.includes(z.gt.r)?z.gt.r:null)):null;
+ if(gr){
+  const r=gr,first=String(r.title).split(' · ').slice(1).join(' · ');
   r.title=G.title.two+first+G.and+p.name;
   if(!String(r.text).includes(G.twins))r.text=String(r.text)+' '+G.twins;
+  z.gt={t:T,pid:P.id,h:r.title};
   return;
  }
  const title=(adopt?G.title['a'+(p.gender==='f'?'f':'m')]:G.title[p.gender==='f'?'f':'m'])+p.name;
@@ -249,7 +252,7 @@ function grandRec350(p,adopt){
  const head=s.log?.[0];
  log(title,text,'Семья');
  const r=s.log?.[0];
- z.gt={t:T,pid:P.id,r:r&&r!==head?r:null};
+ z.gt={t:T,pid:P.id,h:r&&r!==head?String(r.title):null};
 }
 if(B350.birthKin27){
  birthKin27=function(u,adopt=false,...rest){
@@ -262,9 +265,10 @@ if(B350.birthKin27){
 // ======================= 8. Вехи детства =======================
 function msGroup350(title){
  const M=T350.ms[title];if(!M)return null;
- const sibs=(s.people||[]).filter(p=>p.alive!==false&&['Брат','Сестра'].includes(p.role)).length;
+ const sib=(s.people||[]).filter(p=>p.alive!==false&&['Брат','Сестра'].includes(p.role)),sibs=sib.length;
+ const older=sib.some(p=>fin350(p.age)>fin350(s.age)); /* 275.99: тексты «большой семьи» — о старших: без старшего брата или сестры — обычная группа */
  const bg=s.background==='low'?'low':s.background==='high'?'high':'mid';
- const g=sibs>=2&&M.big&&h350('msb|'+title)<.5?'big':bg;
+ const g=sibs>=2&&older&&M.big&&h350('msb|'+title)<.5?'big':bg;
  const list=M[g]||M.mid;
  let line=list[Math.floor(h350('ms|'+title)*list.length)%list.length];
  if(M.cc&&M.cc[s.country]&&h350('mscc|'+title)<.5)line+=' '+M.cc[s.country];

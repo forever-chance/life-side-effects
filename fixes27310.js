@@ -334,11 +334,11 @@ if(on27310&&B27310.elderMenu58)elderMenu58=function(id,...rest){
     if(o.disabled)return o.why?o:{...o,why:E.far};
     const away=typeof travelActive52==='function'&&travelActive52()?.status==='away'||typeof languageStayActive53==='function'&&!!languageStayActive53();
     if(away)return {...o,disabled:true,why:E.away};
-    return {...o,hint:o.hint||fill27310(E.self,{H:need}),fn:elderGuard27310(p,'self','',o.fn)};
+    return {...o,hint:o.hint||(l.includes(need+' ч/нед.')&&E.selfShort?E.selfShort:fill27310(E.self,{H:need}))/* 275.99: число уже в подписи — без повтора */,fn:elderGuard27310(p,'self','',o.fn)};
    }
    if(/^Нанять помощника · /.test(l)){
     if(o.disabled)return {...o,why:o.why||fill27310(E.payWhy,{F:money(feeHere)})};
-    return {...o,hint:o.hint||fill27310(E.pay,{F:money(feeHere)}),fn:elderGuard27310(p,'servicePlayer','',o.fn)};
+    return {...o,hint:o.hint||(l.replace(/\s+/g,' ').includes(money(feeHere).replace(/\s+/g,' ')+'/мес.')&&E.payShort?E.payShort:fill27310(E.pay,{F:money(feeHere)}))/* 275.99 */,fn:elderGuard27310(p,'servicePlayer','',o.fn)};
    }
    if(l==='Обсудить помощника за счёт близкого'){
     if(o.disabled)return {...o,why:o.why||fill27310(E.selfPayWhy,{p,N:given27310(p),F:money(feeHere)})};

@@ -372,7 +372,7 @@ function ct06view354(){
    z.defer={t:t354(),until:t354()+C354.svc.defer,used:1};z.seen.ct06??=t354();rec354(S.r[1],o);put354('ct06','defer',S.b[1][0],[S.b[0][0]]);save();}},
   {label:fill354(S.b[2][0],o),hint:fill354(S.b[2][1],o),fn:()=>{serve354(z,C354.svc.album);fat354(10);put354('ct06','album',S.b[2][0],[S.b[0][0]]);save();}},
   {label:fill354(S.b[3][0],o),hint:fill354(S.b[3][1],o),fn:()=>{for(const p of members)rel354(p,{affection:2,trust:1},'ct06');try{toast(A354.talk);}catch(e){}}}];
- const card={kind:'idol354',area:U354.area,title:S.t,h2:'hide',build:()=>({rows:[],need:[],more:[],main:[opts[0].label,opts[2].label],settings:[],foot:[],text:false,sub:fill354(S.x,o)})};
+ const card={kind:'idol354',area:U354.area,title:S.t,h2:'hide',build:()=>({rows:[],need:[],more:[],main:[opts[0].label,opts[2].label],settings:[],foot:[opts[1].label,opts[3].label].concat(typeof foot273!=='undefined'?[foot273]:[])/* 275.99: остальные — видимым рядом внизу */,text:false,sub:fill354(S.x,o)})};
  return {title:S.t,text:fill354(S.x,o),opts,card};
 }
 
@@ -462,7 +462,7 @@ function trainMonth354(z,t){
  }
  if(ev.ren==='ok')rec354(SC354.tr09.r[0]);
  else if(ev.ren==='no')return endTrainee354(z,ev.why==='age'?'age':'ren',SC354.tr09.r[1]);
- // «Тебя могут убрать»: за месяц до годовщины контракта при низком месте — окно с шансом продления.
+ // «Вас могут убрать»: за месяц до годовщины контракта при низком месте — окно с шансом продления.
  if(t===T.ren-1&&z.rank<C.renewAsk&&s.age<C.age)push354('tr09',{r:T.ren,p:renewP354(z.rank)});
  if(waiting354())return;
  const seen=z.seen,tried=z.tried??={},S=C.scenes,ago=k=>t-fin354(tried[k],-999);
@@ -537,7 +537,7 @@ function artistMonth354(z,t){
  if(c&&t>=c.until){
   const e=endAt354(z);
   if(e!=null&&t>=e)return endArtist354(z,c.dec==='leave'?'left':'end',c.dec==='leave'?null:SC354.ct04.r[1]);
-  const X=pick354(C354.artist.renew,z.sk+'|renew|'+t);c.until+=X*12;c.dec=null;rec354(SC354.ct04.r[0],{X});
+  const X=pick354(C354.artist.renew,z.sk+'|renew|'+t);c.until+=X*12;c.dec=null;rec354(SC354.ct04.r[0],{X:plural354(X,U354.years)});/* 275.99 */
  }
  if(c&&t===c.until-6&&c.dec==null)push354('ct04');
  if(z.flopAt!=null&&t>=z.flopAt&&z.seen.db05==null&&!z.flopRec){z.flopRec=t;rec354(SC354.db05.r[0]);push354('db05');}
@@ -581,11 +581,12 @@ function kids354(){
  if(!s||s.age<25||country354(s.country).path!=='yes')return [];
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p.role==='Ребенок'&&p.age>=11&&p.age<=16&&p.country===s.country&&(typeof childLocal55!=='function'||childLocal55(p)));
 }
+function kidOf354(p){return !!p&&(p.role==='Ребенок'||(p.bio27?.parents||[]).includes('player'));} /* 275.99 */
 function kidWants354(p){const I=p?.child55?.interests;return Array.isArray(I)&&I.slice(0,2).some(x=>/^kids(Art|Sport)23$/.test(String(x)));}
 function paMonth354(t){
  for(const p of (s.people||[])){
   const v=p?.idol354;if(!v||v.st!=='trainee')continue;
-  if(p.alive===false||p.country!==s.country){v.st='done';continue;}
+  if(p.alive===false||p.country!==s.country||!kidOf354(p)){v.st='done';continue;} /* 275.99: сторона родителя — только о вашем ребёнке (после продолжения 274 трейни бывает братом или сестрой) */
   if(v.call!=null&&t>=v.call&&!v.called){v.called=t;if(h354('pacall|'+p.id)<C354.pa.callP&&!waiting354()){push354('pa03',{n:p.id});}}
   if(t>=v.end){v.st='done';v.endT=t;rec354(v.deb?A354.kidDeb:A354.kidHome,{P:p,B:v.B});}
  }
@@ -630,7 +631,15 @@ if(B354.autonomousMonth)autonomousMonth=function(...a){
 function carryInit354(z,t){
  const f=z.from||{};
  if(f.st==='trainee'&&s.age<C354.tr.age&&s.country==='kr'){
-  const n=newZ354(t);Object.assign(z,n,{agency:f.a||n.agency});z.au={n:0};startTrainee354(z,t,false);z.carry=1;return;
+  const n=newZ354(t);Object.assign(z,n,{agency:f.a||n.agency});z.au={n:0};startTrainee354(z,t,false);z.carry=1;
+  /* 275.99: продолжение за саму трейни — контракт тот же: месяцы в зале, долг за них, подпись и годовщины — с прежнего начала */
+  const t0=fin354(f.t0,t);
+  if(t0<t){
+   const m=t-t0;z.trM=m;z.debt=Math.round(m*C354.money.tr*costY354(z.cc)/12*100)/100;
+   z.contract={kind:'trainee',from:t0};z.tr.sign=t0;
+   let ren=t0+12;while(ren<=t)ren+=12;z.tr.ren=ren;
+  }
+  return;
  }
  z.stage='ex';z.end={why:'carry',t:fin354(f.endT,t),age:s.age,stage:'trainee'};z.seen??={};z.sk??='carry|'+t;z.agency=f.a||'';z.trM=Math.max(0,fin354(f.endT,t)-fin354(f.t0,t));
  if(f.deb)z.end.stage='artist',z.g={name:f.B,t0:null,m:[],mx:[]};
@@ -684,7 +693,7 @@ const W354={
  au03:(q,z)=>{
   const o={},price=C354.au.teacher*costY354(z.cc),can=typeof expenseAvailable231==='function'?expenseAvailable231()>=price:true;
   const go=i=>()=>{if(i===2&&!(typeof spend231==='function'&&spend231(price,'Педагог по вокалу')))return;z.au.prep=i;if(i===1){fat354(8);if(s.school&&Number.isFinite(s.school.grades))s.school.grades=cl354(s.school.grades-2,0,100);}
-   rec354(SC354.au03.r[0],{X:span354(2,6,z.sk+'|wk')});next354(z,'au04',t354()+1);};
+   rec354(SC354.au03.r[0],{X:plural354(span354(2,6,z.sk+'|wk'),U354.weeks)});/* 275.99 */next354(z,'au04',t354()+1);};
   return {o,opts:[o354('au03',0,o,go(0)),o354('au03',1,o,go(1)),o354('au03',2,o,go(2),{sfx:money354(price),disabled:!can,why:can?undefined:U354.noMoney.teacher}),o354('au03',3,o,go(3))]};},
  au04:(q,z)=>{const o={},opts=[0,1,2,3].map(i=>{const p=au04p354(z,i);return o354('au04',i,o,()=>au04pick354(z,i),{sfx:sfx354('pass',p)});});return {o,opts};},
  au05:(q,z)=>{
@@ -817,15 +826,15 @@ const W354={
   const c=z.contract;if(!c||c.dec!=null||z.stage!=='artist')return null;
   const o={},S=SC354.ct04,X=pick354(C354.artist.renew,z.sk+'|rnw|'+c.until),pd=Math.min(.9,C354.artist.demand*pop354(t354(),z));
   return {o,opts:[
-   o354('ct04',0,o,()=>{c.until+=X*12;c.dec=null;rec354(S.r[0],{X});put354('ct04','renew',S.b[0][0],[S.b[2][0]]);}),
-   o354('ct04',1,o,()=>{if(h354(z.sk+'|dem|'+c.until)<r2_354(pd))z.take=Math.max(.4,fin354(z.take,C354.money.take)-.15);c.until+=X*12;c.dec=null;rec354(S.r[0],{X});},{sfx:sfx354('yes',pd)}),
+   o354('ct04',0,o,()=>{c.until+=X*12;c.dec=null;rec354(S.r[0],{X:plural354(X,U354.years)});put354('ct04','renew',S.b[0][0],[S.b[2][0]]);}),
+   o354('ct04',1,o,()=>{if(h354(z.sk+'|dem|'+c.until)<r2_354(pd))z.take=Math.max(.4,fin354(z.take,C354.money.take)-.15);c.until+=X*12;c.dec=null;rec354(S.r[0],{X:plural354(X,U354.years)});},{sfx:sfx354('yes',pd)}),
    o354('ct04',2,o,()=>{c.dec='leave';rec354(S.r[1],o);put354('ct04','leave',S.b[2][0],[S.b[0][0]]);}),
    o354('ct04',3,o,()=>{})]};},
  ct05:(q,z)=>{
   if(z.stage!=='artist')return null;
   const N=members354(z)[0],o={P:N},S=SC354.ct05;
   const go=(win,settle,i)=>()=>{const u=h354(z.sk+'|ct05|'+i+'|'+t354());
-   if(u<win){rec354(S.r[0],{X:span354(C354.artist.court[0],C354.artist.court[1],z.sk+'|crt')});endArtist354(z,'court');}
+   if(u<win){rec354(S.r[0],{X:plural354(span354(C354.artist.court[0],C354.artist.court[1],z.sk+'|crt'),U354.months)});endArtist354(z,'court');}
    else if(u<win+settle){rec354(S.r[2],o);endArtist354(z,'settle');}
    else{rec354(S.r[1],o);mood354(-4);mx354(z,.9,12);}
    put354('ct05',u<win?'win':u<win+settle?'settle':'lose',S.b[i][0],[S.b[1][0]]);};
@@ -882,7 +891,7 @@ const W354={
    o354('ex02',0,o,()=>{seen();if(h354(z.sk+'|ex02|'+t354())<.6){rel354(p,{affection:5,trust:2},'ex02');rec354(S.r[1],o);try{if(typeof touchContact27527==='function')touchContact27527(p,true);}catch(e){}}else rec354(S.r[0],o);},{sfx:sfx354('ok',.6)}),
    o354('ex02',1,o,()=>{seen();rec354(S.r[0],o);}),o354('ex02',2,o,()=>seen()),
    o354('ex02',3,o,()=>{seen();if(P)rel354(P,{affection:2},'ex02');rec354(S.r[0],o);},{hidden:!P})]};},
- ex03:(q,z)=>{const p=meetCand354(z);if(!p)return null;const o={P:p,X:Math.max(1,Math.round((t354()-fin354(z.end?.t,t354()))/12))},S=SC354.ex03,R=()=>rec354(S.r[0],o);
+ ex03:(q,z)=>{const p=meetCand354(z);if(!p)return null;const o={P:p,X:plural354(Math.max(1,Math.round((t354()-fin354(z.end?.t,t354()))/12)),U354.years)},S=SC354.ex03,R=()=>rec354(S.r[0],o);
   return {o,opts:[o354('ex03',0,o,()=>{rel354(p,{affection:8,trust:4},'ex03');mood354(2);R();}),o354('ex03',1,o,()=>{rel354(p,{affection:1},'ex03');R();}),
    o354('ex03',2,o,()=>{mood354(-1);R();}),o354('ex03',3,o,()=>{rel354(p,{affection:5,trust:3},'ex03');R();})]};},
  ex04:(q,z)=>{const o={},S=SC354.ex04,P=typeof currentPartner==='function'?currentPartner():null,R=()=>{z.seen.ex04n=fin354(z.seen.ex04n)+1;rec354(S.r[0],o);};
@@ -897,20 +906,20 @@ const W354={
    o354('ex07',1,o,R),o354('ex07',2,o,()=>{s.health=cl354(fin354(s.health)+2,0,100);R();}),
    o354('ex07',3,o,()=>{for(const p of kids)rel354(p,{affection:2},'ex07');R();},{hidden:!kids.length})]};},
  // ---- сторона родителя ----
- pa01:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='ask')return null;const o={P:p},S=SC354.pa01,v=p.idol354;
+ pa01:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='ask'||!kidOf354(p))return null;/* 275.99 */const o={P:p},S=SC354.pa01,v=p.idol354;
   return {o,opts:[
    o354('pa01',0,o,()=>{rec354(S.r[0],o);v.st='contract';push354('pa02',{n:p.id});}),
    o354('pa01',1,o,()=>{rec354(S.r[0],o);v.st='contract';v.cond=1;push354('pa02',{n:p.id});}),
    o354('pa01',2,o,()=>{rec354(S.r[1],o);v.st='no';rel354(p,{affection:-5,strain:5},'pa01');put354('pa01','no',S.b[2][0],[S.b[0][0]]);}),
    o354('pa01',3,o,()=>{v.st='contract';rel354(p,{strain:2},'pa01');push354('pa02',{n:p.id});})]};},
- pa02:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='contract')return null;const o={P:p},S=SC354.pa02,v=p.idol354,law=C354.pa.lawyer*costY354(s.country),can=fin354(s.cash)>=law;
+ pa02:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='contract'||!kidOf354(p))return null;/* 275.99 */const o={P:p},S=SC354.pa02,v=p.idol354,law=C354.pa.lawyer*costY354(s.country),can=fin354(s.cash)>=law;
   const sign=()=>{kidSign354(p,t354());rec354(S.r[0],o);put354('pa02','sign',S.b[0][0],[S.b[2][0]]);};
   return {o,opts:[
    o354('pa02',0,o,sign),
    o354('pa02',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;rec354(S.r[1],o);sign();},{sfx:money354(law),disabled:!can,why:can?undefined:U354.noMoney.lawyer}),
    o354('pa02',2,o,()=>{v.st='no';rel354(p,{affection:-5,strain:5},'pa02');put354('pa02','no',S.b[2][0],[S.b[0][0]]);}),
    o354('pa02',3,o,()=>{sign();v.cond=1;})]};},
- pa03:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='trainee')return null;const o={P:p},S=SC354.pa03,v=p.idol354;
+ pa03:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='trainee'||!kidOf354(p))return null;/* 275.99 */const o={P:p},S=SC354.pa03,v=p.idol354;
   return {o,opts:[
    o354('pa03',0,o,()=>{rel354(p,{affection:5,trust:3},'pa03');}),
    o354('pa03',1,o,()=>{v.st='done';v.endT=t354();v.deb=0;rel354(p,{affection:3},'pa03');rec354(S.r[0],o);put354('pa03','home',S.b[1][0],[S.b[3][0]]);}),
@@ -940,7 +949,7 @@ function ct01sign354(z,how){
  if(how===1)z.take=C354.money.lawyerTake;
  if(how===2)c.until-=24;
  const X=Math.round((c.until-c.from)/12);
- rec354(minor?S.r[0]:['must',S.r[0][1],S.recAdult],{X,R:ps[0],P:ps[0]});
+ rec354(minor?S.r[0]:['must',S.r[0][1],S.recAdult],{X:plural354(X,U354.years),R:ps[0],P:ps[0]});/* 275.99 */
  put354('ct01','sign',S.b[0][0],[S.b[3][0]]);
 }
 function view354(q,z){
@@ -970,7 +979,9 @@ function openWin354(q){
  }}));
  const vis=opts.filter(o=>!o.hidden).map(o=>o.label),main=opts.filter(o=>!o.hidden&&!o.disabled).map(o=>o.label).slice(0,2);
  if(typeof nextCard273!=='undefined'&&vis.length){
-  nextCard273={kind:'idol354',area:U354.area,build:()=>({rows:[],need:[],more:[],main,foot:[],text:false,sub:v.text,mainSecondary:true,moreHint:''})};
+  const foot=vis.filter(l=>!main.includes(l)); /* 275.99: остальные варианты — видимым рядом внизу, как в 353, а не в «Подробнее» */
+  if(typeof foot273!=='undefined')foot.push(foot273);
+  nextCard273={kind:'idol354',area:U354.area,build:()=>({rows:[],need:[],more:[],main,foot,text:false,sub:v.text,mainSecondary:true,moreHint:''})};
   try{return show(v.title,'',opts);}finally{nextCard273=null;}
  }
  return show(v.title,v.text,opts);
@@ -985,16 +996,16 @@ function idolRows354(z){
  if(z.agency)rows.push({label:R.agency,value:z.agency});
  if(z.stage==='trainee'){rows.push({label:R.place,value:fill354(U354.place,{X:place354(z),Z:z.Z})});rows.push({label:R.dorm,value:U354.dorm});}
  if(z.g?.name&&['debut','artist'].includes(z.stage))rows.push({label:R.group,value:'«'+z.g.name+'»'});
- if(['trainee','debut','artist'].includes(z.stage))rows.push({label:R.debt,value:fin354(z.debt)>.5?money354(z.debt):U354.debt0});
+ if(['trainee','debut','artist'].includes(z.stage))rows.push({label:R.debt,value:fin354(z.debt)>.5?money354(z.debt):fin354(z.paid)>0?U354.debt0:U354.debtNone});/* 275.99: у нового трейни — «пока нет» */
  if(z.contract?.kind==='artist'&&z.stage==='artist')rows.push({label:R.contract,value:fill354(U354.contract,{D:date354(z.contract.until)})});
  if(z.stage==='artist'&&paused354(t,z))rows.push({label:R.pause,value:z.pause?.why==='scandal'?fill354(U354.pause.scandal,{D:date354(z.pause.until)}):U354.pause.service});
- const h=hours354(shown354());if(h>0)rows.push({label:R.week,value:h+' ч/нед.'});
+ const h=hours354(shown354());if(h>0)rows.push({label:R.week,value:h+' ч'});/* 275.99: «В неделю: 22 ч» */
  return rows;
 }
 function idolMenu354(){
  const z=z354();if(!z||!on354())return;
  const t=t354(),opts=[];
- if(z.stage==='trainee')opts.push({label:U354.leave,hint:U354.leaveHint,fn:()=>{endTrainee354(z,'self',SC354.tr09.r[2]);put354('card','self',U354.leave,[]);save();render();}});
+ if(z.stage==='trainee')opts.push({label:U354.leave,hint:U354.leaveHint,fn:()=>leaveAsk354()});/* 275.99: через подтверждение */
  if(z.stage==='artist'&&!waiting354('ct05'))opts.push({label:U354.court,hint:U354.courtHint,fn:()=>{if(push354('ct05'))wait354(z,'ct05');save();resolvePending();}});
  opts.push({label:U354.close,fn:()=>{}});
  const rows=idolRows354(z);
@@ -1005,6 +1016,22 @@ function idolMenu354(){
  return show(U354.title,rows.map(r=>r.label+': '+r.value).join('\n'),opts);
 }
 window.idolMenu354=idolMenu354;
+/* 275.99: «Уйти из трейни?» — что потеряется, прежде чем уйти */
+function leaveAsk354(){
+ const z=z354();if(!z||z.stage!=='trainee')return;
+ const L=U354.leaveAsk,rows=[
+  {label:L.lost,value:fill354(L.lostV,{X:plural354(fin354(z.trM),U354.months),A:z.agency})},
+  {label:L.place,value:fill354(U354.place,{X:place354(z),Z:z.Z})},
+  {label:L.debt,value:fin354(z.debt)>.5?fill354(L.debtV,{X:money354(z.debt)}):L.debtNone},
+  {label:L.free,value:fill354(L.freeV,{X:C354.tr.hours})}];
+ const opts=[{label:L.yes,fn:()=>{const zz=z354();if(!zz||zz.stage!=='trainee')return;endTrainee354(zz,'self',SC354.tr09.r[2]);put354('card','self',U354.leave,[]);save();render();}},
+  {label:L.no,fn:()=>idolMenu354()}];
+ if(typeof nextCard273!=='undefined'){
+  nextCard273={kind:'idol354',area:U354.area,title:L.title,h2:'hide',build:()=>({rows,need:[],more:[],main:[L.yes,L.no],foot:[],text:false,sub:L.sub})};
+  try{return show(L.title,'',opts);}finally{nextCard273=null;}
+ }
+ return show(L.title,rows.map(r=>r.label+': '+r.value).join('\n'),opts);
+}
 if(B354.actionCatalog24)actionCatalog24=function(...a){
  const list=B354.actionCatalog24.apply(this,a);
  try{const z=z354();if(on354()&&z&&z.stage!=='none'&&Array.isArray(list))list.push({id:'idol354',group:'Работа',label:U354.find,keywords:U354.findKw,reason:'',fn:idolMenu354});}catch(e){console.error(e);}
