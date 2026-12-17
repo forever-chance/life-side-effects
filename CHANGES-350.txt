@@ -93,6 +93,6 @@ in:0:16 es:0:17 mx:0:19 (вторая, окончательные числа cfg
 56 ok, verify340_family 54 ok, verify2771_thoughts 43 ok (при одном параллельном прогоне 3 fail «привычка сама» —
 мигает и на HEAD без 350: тот же тест отдельно — 43 ok), verify27539_street 48 ok, verify27546_pets 23 ok,
 verify27586_quarrels 50 ok, verify347_circles 57 ok, verify2722_feed 56/59 (те же три падения на HEAD без 350: студия
-и «Читка/Роль»), verify27597_sverka 48 ok (проверка имени кэша — «317.110 или новее»), verify304_storage 79 ok,
+и «Читка/Роль»), verify27597_sverka 48 ok и verify27598_year 20 ok (проверки имени кэша и ?v director — «или новее»), verify304_storage 79 ok,
 verify275_saves 74 ok, verify274_continue 126 ok, verify.js 122/122, text_audit — у fixes350 замечаний нет,
 country_passport --check — дыр нет.
