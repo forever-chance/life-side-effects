@@ -36,7 +36,7 @@ const freq271={
  last:null,           // только что созданный человек: {p, year}
  lastName:null        // последнее имя, которое выдал name()
 };
-const east271f=['jp','kr','cn'];
+const east271f=countriesOf('cjk'); /* 356: реестр стран */
 function norm271f(x){return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[-‐–]/g,' ').replace(/\s+/g,' ').trim();}
 function eraMask271f(year){
  if(!Number.isFinite(year))return 0;
@@ -210,7 +210,7 @@ if(typeof defaultParts256==='function'){
  const base=defaultParts256;
  defaultParts256=function(country,gender){
   let r=base.apply(this,arguments);
-  const cc=countries[country]?country:'nl',map=['es','mx','br'].includes(cc)?surnameMap271f(cc):null;
+  const cc=countries[country]?country:'nl',map=inGroup(cc,'twoSurnames')/* 356 */?surnameMap271f(cc):null;
   if(!map||r?.length!==2)return r;
   for(let i=0;i<40&&Math.random()*freq271.surTier[3]>=surnameWeight271f(map,r[1]);i++)r=base.apply(this,arguments);
   return r;
@@ -273,7 +273,7 @@ function eggName271f(p,cc,kind){
  if(kind==='pair'&&typeof genderSurname256==='function')sur=genderSurname256(sur,p.gender,cc);
  const parts=[sur];
  // es, mx, br: две фамилии — совпадает первая, вторая обычная.
- if(['es','mx','br'].includes(cc)){
+ if(inGroup(cc,'twoSurnames')){ /* 356 */
   let second=identitySurname(cc,p.gender);
   for(let i=0;i<10&&norm271f(second)===norm271f(sur);i++)second=identitySurname(cc,p.gender);
   if(norm271f(second)!==norm271f(sur))parts.push(second);

@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
-const ALL = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'];
+const ALL = require('./lib/countries').ALL; /* 356: реестр стран */
 const CC = process.env.CC ? process.env.CC.split(',') : ALL;
 (async () => {
   const browser = await chromium.launch(), ctx = await browser.newContext();

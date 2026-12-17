@@ -25,7 +25,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const N = +(process.argv[2] || 40);
-const ALL25 = 'nl,rs,ru,us,br,jp,fr,es,de,uk,ca,kr,cn,mx,it,au,tr,za,th,no,in,id,eg,ma,pl';
+const ALL25 = require('./lib/countries').ALL.join(','); /* 356: реестр стран */
 const COUNTRIES = (process.env.COUNTRIES || (process.env.BYCOUNTRY ? ALL25 : 'nl,no,rs,br,in')).split(',');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 

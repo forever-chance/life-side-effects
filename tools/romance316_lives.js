@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const N = +process.argv[2] || 6, MAX = +process.argv[3] || 40, ACT = +(process.argv[4] || .1), SEED = +process.argv[5] || 7, PAR = +process.argv[6] || 2;
 const HARNESS = fs.readFileSync(path.join(__dirname, 'harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(');
-const CC = (process.env.CC || 'nl,rs,ru,us,br,jp,fr,es,de,uk,ca,kr,cn,mx,it,au,tr,za,th,no,in,id,eg,ma,pl').split(',');
+const CC = (process.env.CC || require('./lib/countries').ALL.join(',')).split(',') /* 356: реестр стран */;
 const TRY = +(process.env.TRY || .35), WED = +(process.env.WED || .08);
 
 function policy([TRY, WED]) {

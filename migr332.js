@@ -285,7 +285,7 @@ if(B332.dossierBirthStory87)dossierBirthStory87=function(b,...a){
 // Подпись режима семьи под «Происхождение семьи».
 function modeText332(){
  const mode=document.getElementById('familyOrigin17')?.value||'random',cc=document.getElementById('country')?.value||'';
- const soil=['us','ca','br','mx'].includes(cc);
+ const soil=inGroup(cc,'jusSoli'); /* 356 */
  const W=typeof inCountry27536==='function'?inCountry27536(cc):'в '+cname332(cc);
  if(mode==='migrant'&&soil){
   // Гражданство родителей бывает только регистрацией (Бразилия — родители из Японии): правило рождения 166 само скажет.
@@ -424,7 +424,7 @@ if(B332.transformLife274)transformLife274=function(F,O,R,...rest){
    if(!Array.isArray(F.citizenships)||!F.citizenships.length)F.citizenships=[F.birthCountry||F.country].filter(Boolean);
    // Гражданство по месту рождения — если от него не отказывались (история натурализации человека).
    const bc=F.birthCountry,gave=(R?.citizenshipHistory231||F.citizenshipHistory231||[]).some(h=>(h.from||[]).includes(bc)&&!(h.to||[]).includes(bc));
-   if(['us','ca','br','mx'].includes(bc)&&!gave&&!F.citizenships.includes(bc))F.citizenships.push(bc);
+   if(inGroup(bc,'jusSoli')/* 356 */&&!gave&&!F.citizenships.includes(bc))F.citizenships.push(bc);
   }
  }catch(e){console.error(e);}
  return out;

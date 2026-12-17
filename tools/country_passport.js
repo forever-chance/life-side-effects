@@ -24,8 +24,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
-const FIRST = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx'];
-const LATE = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const { FIRST, LATE } = require('./lib/countries'); // 356: коды и порядок — из реестра стран (countries-registry.js)
 const ALL = FIRST.concat(LATE), ALLSET = new Set(ALL);
 const ARGS = process.argv.slice(2);
 const MD = ARGS.includes('--md'), JSONOUT = ARGS.includes('--json'), CHECK = ARGS.includes('--check');
@@ -281,6 +280,7 @@ function scanCode(G){
   const altRe = new RegExp('\\((?:\\?:)?((?:' + CCRE + ')(?:\\|(?:' + CCRE + ')){4,})\\)', 'g');
   const cmpRe = new RegExp('[=!]==?\\s*[\'"](' + CCRE + ')[\'"]|[\'"](' + CCRE + ')[\'"]\\s*[=!]==?|case\\s+[\'"](' + CCRE + ')[\'"]', 'g');
   for(const [f, text] of G.src){
+    if(f === 'countries-registry.js') continue; // 356: реестр стран — источник групп, а не «список в коде»
     const isData = /-data\.js$|-freq-data\.js$|data189\.js$|catalog\d*\.js$/.test(f);
     const line = i => text.slice(0, i).split('\n').length;
     if(!isData){

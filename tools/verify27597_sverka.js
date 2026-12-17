@@ -135,7 +135,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(f >= 0 && d === f + 1 && j === d + 1 && q > j && k > q, '0. fixes27597-data.js, fixes27597.js — после fixes349.js, перед fixes27590*.js и forks306.js', order.slice(f, q + 1));
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27597-data.js', 'fixes27597.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-      check(/life-offline-317\.11\d/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(11\d|1[2-9]\d)/.test(INDEX0), '0. кэш 317.110, director277-data ?v=317.110');
+      check(/life-offline-317\.(11\d|1[2-9]\d)/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(11\d|1[2-9]\d)/.test(INDEX0), '0. кэш 317.110, director277-data ?v=317.110');
       check(['taxes266.js', 'fixes27514.js', 'circles347-data.js', 'circles347.js', 'admission345.js', 'fixes27590-q.js'].every(x => INDEX0.includes(x + '?v=27597')), '0. ?v=27597 у правленых файлов');
       const src = D('fixes27597.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes27597-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');

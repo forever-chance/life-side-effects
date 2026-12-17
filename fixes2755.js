@@ -143,7 +143,7 @@ function teenDate2755(p){return s.age<18||p.age<18;}
 function warm2755(){
  const m=s.clock.month;
  if(['th','in','id','eg','mx'].includes(s.country))return true;
- return ['au','za','br'].includes(s.country)?(m>=9||m<=2):(m>=3&&m<=8);
+ return inGroup(s.country,'south')/* 356 */?(m>=9||m<=2):(m>=3&&m<=8);
 }
 function kindCost2755(k,teen){
  if(teen)return k==='cinema'?.0003:k==='walk'?0:(teenDates68[k]?.[1]||0);

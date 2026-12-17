@@ -13,7 +13,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const N = +process.argv[2] || 6, MAX = +process.argv[3] || 60, ACT = +(process.argv[4] || .3), SEED = +process.argv[5] || 7, PAR = +process.argv[6] || 2;
 const START = process.env.START || '18';
 const HARNESS = fs.readFileSync(path.join(__dirname, 'harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(');
-const CC = (process.env.CC || 'nl,rs,ru,us,br,jp,fr,es,de,uk,ca,kr,cn,mx,it,au,tr,za,th,no,in,id,eg,ma,pl').split(',');
+const CC = (process.env.CC || require('./lib/countries').ALL.join(',')).split(',') /* 356: реестр стран */;
 
 function policy(i) {
   const FIELDS = Object.keys(fields16), my = FIELDS[i % FIELDS.length], lvl = i % 2 ? 'bachelor' : 'vocational';

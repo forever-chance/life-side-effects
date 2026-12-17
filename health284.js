@@ -944,7 +944,7 @@ if(health284Base.tripMore273)tripMore273=function(ctx,kind,d,q,...rest){
   const one=tripIns284(d,1);
   if(Array.isArray(more)&&one>0){
    const t=tab284(s.country),dest=d?.country;
-   const sch=t?.travel.schengen&&typeof travelRegions52!=='undefined'&&['nl','fr','es','de','it','no','pl'].includes(dest);
+   const sch=t?.travel.schengen&&typeof travelRegions52!=='undefined'&&inGroup(dest,'schengen'); /* 356 */
    more.push({title:'Медстраховка',text:'Медстраховка в поездку — '+money(one)+' на человека за '+days284(d.days)+', уже в цене.'+(sch?' Для шенгенской визы она обязательна.':' Если заболеете там, лечение оплатит она.')});
   }
  }catch(e){console.error(e);}

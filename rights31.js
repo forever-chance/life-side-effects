@@ -25,7 +25,7 @@ if (typeof expansion95 !== 'undefined') {
       note:hours ? 'Игровой лимит работы на учебном основании: '+hours+' ч/нед.' : 'Учебное основание в игре не даёт права на работу'};
   }
 }
-const freeMovement95 = ['nl','fr','de','es','it','pl','no'];
+const freeMovement95 = countriesOf('eu'); /* 356: реестр стран */
 function citizenRight31(country){const ids=[...(s.citizenships||[]),s.citizenship];return ids.includes(country)||freeMovement95.includes(country)&&ids.some(k=>freeMovement95.includes(k));}
 function validPermit31(p,country){return p.country===country&&(p.expires===null||Number.isFinite(p.expires)&&p.expires>s.clock.ticks);}
 function studyPermit31(p){return p.basis==='study'||p.basis==='legacy-study'||p.basis==='Ранее начатая учебная заявка';}

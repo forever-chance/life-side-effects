@@ -22,7 +22,7 @@ const sur27522Base={open:openDecision24,choice:catalogChoice245,log};
 const detail27522=['E0052','E0081','E0096','E0098'];
 const lead27522={p:'',b:'Сегодня ваш день рождения.',a:'У вас годовщина — {yrs} вместе.',i:'Вы всё ещё нездоровы.',t:'Неделя у вас выдалась тяжёлой.',l:'Вам нелегко после недавней потери.',q:'Вы недавно поссорились.'};
 const optionLabels27522=['Обнять и поблагодарить','Ответить тем же — устроить что-то в ответ','Сказать, что было не обязательно','Сделать вид, что не заметили'];
-const south27522=['au','za','br'],tropic27522=['th','id','in','eg'];
+const south27522=countriesOf('south'),tropic27522=countriesOf('tropic'); /* 356: реестр стран */
 let option27522=null,choice27522=null,projChoice27522=null;
 
 function h27522(key){return typeof h2752==='function'?h2752('27522|'+key):(typeof visualHash49==='function'?visualHash49('27522|'+key):.5);}

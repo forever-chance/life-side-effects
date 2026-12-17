@@ -19,7 +19,7 @@ function travelName103(id){return travelCountry103(id)?.name || id;}
 function travelFare86(country,city){
  const quote=typeof tourFare103==='function'?tourFare103(country,city):null;
  if(quote!==null)return quote;
- return country===s.country?50:s.country==='ru'&&['us','ca','br','mx'].includes(country)||country==='ru'&&['us','ca','br','mx'].includes(s.country)?1200:travelRegions52[country]===travelRegions52[s.country]?250:850;}
+ return country===s.country?50:s.country==='ru'&&inGroup(country,'americas')||country==='ru'&&inGroup(s.country,'americas')/* 356 */?1200:travelRegions52[country]===travelRegions52[s.country]?250:850;}
 function travelQuote52(d){if(d.stayHome86)return 0;const daily={nl:105,fr:100,de:90,es:75,uk:110,us:150,ca:115,jp:90,kr:75,cn:55,ru:45,rs:45,br:60,mx:65}[d.country]||90;const count=d.companion?2:1;
  const stay=(typeof travelStay100==='function'?travelStay100(d):null)??daily*d.days*travelComfort52[d.comfort].daily/1.7;
  const sharing=typeof travelSharedSaving100==='function'?travelSharedSaving100(d,count):0;

@@ -1,0 +1,68 @@
+356 «Реестр стран» (Р1 из docs/plans/countries/passport-1212.md, раздел 4; кэш life-offline-317.120)
+==================================================================================================
+
+Рефакторинг без изменения поведения. Новые файлы: countries-registry.js — второй скрипт страницы, сразу после
+storage304-boot.js (в offline-assets.json); tools/lib/countries.js — тот же реестр для инструментов (читает
+countries-registry.js через vm, копии данных нет); тест tools/verify356_registry.js (BASE=1 — index.html и правленые
+файлы из REF = origin/main: реестра нет, разделы 0–1 падают).
+
+Реестр
+------
+countryRegistry356 {order, meta, groups}; inGroup(cc, 'группа') — Set, неизвестная группа — ошибка; countriesOf('группа') —
+копия в порядке реестра (без аргумента — все 25).
+- order — 25 кодов в принятом порядке (nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl).
+- meta[cc]: lang (= country16[cc][0]), currency (= countries[cc].currency), region (= travelRegions52[cc]),
+  nameStyle (cjk / two / arab-chain / gendered / one — по тому, как игра пишет правила имён), script (справочно, игра не
+  читает). Тест сверяет lang, currency, region с таблицами игры по 25 странам.
+- Группы — ровно те наборы, что были литералами в коде (не «как в жизни»):
+  early14, late11; eu [nl fr de es it pl no]; schengen (тот же набор, смысл — Шенген); euro [nl fr es de it rs] (как
+  inflation294Scenario.euro, с Сербией); south [au za br]; tropic [th id in eg]; jusSoli [us ca br mx] и americas (тот же
+  набор: в travel52 это «Америка», а не право почвы); twoSurnames [br es mx]; cjk [jp kr cn]; birthSurname [nl es mx br];
+  arabChain [eg]; gendered [ru pl].
+
+Где заменено (28 литералов в 14 файлах, ?v=356)
+------------------------------------------------
+- [br es mx] ×8 → inGroup(…, 'twoSurnames'): social255.js, names256.js ×4, names271.js, names271-freq.js ×2.
+- [jp kr cn] ×4 → 'cjk': names256.js ×2, names271.js (east271 = countriesOf('cjk')), names271-freq.js (east271f).
+- [us ca br mx] ×5: family17.js и migr332.js ×2 → 'jusSoli'; travel52.js ×2 → 'americas'.
+- [au za br] ×4 → 'south': fixes2755.js, fixes27522.js (south27522), meet277.js (south277m), childhood300.js.
+- [th id in eg] ×2 → 'tropic': fixes27522.js (tropic27522), meet277.js.
+- [nl fr de es it pl no] ×3: rights31.js freeMovement95 = countriesOf('eu'), visas86.js ukEuropeanEta106 = countriesOf('eu'),
+  health284.js — inGroup(dest, 'schengen').
+- [nl es mx br] ×2 → 'birthSurname': names271.js.
+Все места читали список только через includes — порядок кодов не важен; глобальные freeMovement95, ukEuropeanEta106,
+east271, south27522… остались (те же имена, тот же набор, порядок — реестра).
+
+Что оставлено литералом и почему
+--------------------------------
+- creation36.js [jp kr cn] — строка таблицы портретов галереи (рядом ещё 5 таких строк других стран): это данные портретов,
+  а не правило страны.
+- fixes257.js [fr es de] ×2 — языки школы (it, no), а не страны.
+- data-файлы: юг [au za br] в traits2772-data.js, childhood298-data.js, biz330-data.js, practice343-data.js; евро в
+  inflation294-data.js — их читают инструменты и тесты без игры (vm одного файла). Тест сверяет их с реестром.
+- fixes2755.js [th in id eg mx] — «тепло круглый год» с Мексикой, не та же группа, что tropic.
+- Повторы из двух кодов (names271: [ru pl], [es br], [es nl]; [es us] в 27519/27562 и т. п.) — правила имён и стран,
+  до них дойдёт Р3 «Правила имён данными».
+- Таблицы, которые реестр повторяет справочно (country16, countries.currency, travelRegions52), не переведены на реестр:
+  это изменило бы порядок загрузки и кэши; тест держит их равными.
+
+Инструменты
+-----------
+tools/lib/countries.js: ALL, FIRST, LATE, groups, meta, inGroup, countriesOf, load(src). На него переведены
+country_passport.js (FIRST, LATE; реестр не считается «списком кодов в коде»), business_bench.js (ALL25),
+books326_bench.js, save_bench.js, jobs305_lives.js, prof295_lives.js, romance316_lives.js — вывод тот же (тот же список в
+том же порядке). Паспорт после 356: «Одни и те же группы стран, записанные в коде несколько раз: 1» (осталась [de es fr] —
+языки fixes257); таблиц на одну больше (meta реестра — полная, 25 стран). --check — как был (выход 0).
+
+Тесты
+-----
+- verify356_registry.js: 0 — подключение (второй скрипт, ?v=356, offline-assets, кэш, нет lookbehind, реестр — ES2015);
+  1 — каждая копия группы в REF (разбор acorn) — тот же набор, что реестр; inGroup === прежний includes на 25 кодах и
+  мусоре (undefined, null, '', 'xx', 'EU', 0); в коде игры копий не осталось (кроме creation36); data-файлы и таблицы игры
+  совпадают с реестром; 2 — прямые вызовы заменённых функций по 25 странам (fullName256, parseParts256,
+  birthCitizenshipClaims166, winterNow300, summer277m, season27522, warm2755, seasonLine277m, citizenRight31, travelFare86,
+  visaRule86 для ETA Великобритании) — в REF и в 356 одинаково; жизни br и kr с рождения, no и mx с 18 лет, одно зерно
+  det27567, 60 месяцев, снимок раз в год — JSON.stringify(s) в REF и в 356 побайтово.
+- verify27597_sverka, verify27599_sverka, verify300_childhood принимали кэш до 317.119 и childhood300.js?v=300 — теперь и 317.120 /
+  ?v=356 («или новее»).
+- release-suite: + verify356_registry (паспорт --check там уже был).

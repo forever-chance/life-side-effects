@@ -12,7 +12,7 @@
 // Порядок подключения: после stories271.js (он снимает пулы 270, чтобы у уже виденных премьер 269–270 остались
 // те же режиссёры) и до names271-freq.js и любых других поздних обёрток name(): name() здесь заменяется целиком.
 const names271={data:typeof names271Data==='object'?names271Data:{countries:{},origins:{}},meta:new Map(),life:null};
-const east271=['jp','kr','cn'];
+const east271=countriesOf('cjk'); /* 356: реестр стран */
 function shuffle271(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function country271(p){return p===s?(s.birthCountry||s.country):(p?.birthCountry||p?.country||s?.country||'nl');}
 function given271(p){return p===s?s.name:p?.givenName166;}
@@ -252,7 +252,7 @@ function motherOf271(list,father){return list.find(p=>p!==father&&(p===s?s.gende
   const c=cultureOf271(p);
   // Добавленная в Бразилии фамилия мужа («Паола Корси Коста») детям не передаётся: от матери идёт её собственная
   // фамилия, даже если культура фамилии у неё своя (итальянская семья в Бразилии), — иначе ребёнок выходил «Коста Коста».
-  if(['es','mx','br','nl'].includes(c)||p!==s&&p.marriageName271?.how==='add'){
+  if(inGroup(c,'birthSurname')/* 356 */||p!==s&&p.marriageName271?.how==='add'){
    const pre=p===s?s.preMarriageSurname256:p.marriageName271?.prior;
    if(pre?.parts?.length&&pre.surname!==p.surname)return [...pre.parts];
   }
@@ -517,7 +517,7 @@ function marriageNames271(p,finish,already=false){
  const record=()=>{
   s.birthSurname271??=birthSurname271();
   s.preMarriageSurname256={surname:own,parts:[...ownParts],joiner:ownJoiner,culture:mine};
-  if(['nl','es','mx','br'].includes(mine)&&!s.legalSurnameParts256){s.legalSurnameParts256=[...ownParts];s.legalSurname256=own;}
+  if(inGroup(mine,'birthSurname')/* 356 */&&!s.legalSurnameParts256){s.legalSurnameParts256=[...ownParts];s.legalSurname256=own;}
  };
  const apply=(parts,joiner,culture)=>{
   if(!valid())return;
@@ -837,7 +837,7 @@ function homePartner271(){const p=currentPartner();return p&&(p.married||p.cohab
 // Разовая правка 255 давала детям фамилию игрока без рода («Мария Петрова» → «Мария Соколов»). Делаем её здесь
 // с родом, до 255, и ставим ту же отметку — тогда 255 ничего не трогает.
 function oldSave255fix271(){
- for(const p of s.people.filter(p=>!p.naming256&&!['es','mx','br'].includes(p.birthCountry||p.country))){p.name=cleanSurname255(p.name);if(p.surname)p.surname=cleanSurname255(p.surname);}
+ for(const p of s.people.filter(p=>!p.naming256&&!inGroup(p.birthCountry||p.country,'twoSurnames')/* 356 */)){p.name=cleanSurname255(p.name);if(p.surname)p.surname=cleanSurname255(p.surname);}
  const surname=parentSurname255(s);
  if(surname)for(const p of s.people.filter(p=>p.role==='Ребенок'&&!p.adopted49&&p.givenName166&&!p.naming256)){const g=genderSurname256(surname,p.gender,cultureOf271(s));p.surname=g;p.name=p.givenName166+' '+g;}
  s.namesFixed255=true;

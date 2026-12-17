@@ -4,7 +4,7 @@ function visaState86(){return s.visas86??={documents:[]};}
 function passports86(p){return [...new Set((Array.isArray(p.citizenships)?p.citizenships:[p.citizenship||p.birthCountry17||p.country]).filter(id=>countries[id]))];}
 // Month-level tourist rules for the game's ordinary-passport catalogue.
 const ukVisa106 = ['ru','cn','rs','tr','za','th','in','id','eg','ma'];
-const ukEuropeanEta106 = ['nl','fr','es','de','it','pl','no'];
+const ukEuropeanEta106 = countriesOf('eu'); /* 356: реестр стран */
 const canadaVisa106 = [...ukVisa106,'br'];
 const russianEvisa110 = ['nl','fr','es','de','it','pl','no','jp','mx','cn','in','id','tr'];
 const usWaiver111 = ['nl','fr','es','de','uk','jp','kr','au','it','no','pl'];

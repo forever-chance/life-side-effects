@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const AGE = +(process.argv[2] || 40), SEED = +(process.argv[3] || 1);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
-const countries = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx', 'it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
+const countries = require('./lib/countries').ALL; /* 356: реестр стран */
 
 (async () => {
   const browser = await chromium.launch();

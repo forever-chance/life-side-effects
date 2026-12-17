@@ -330,7 +330,7 @@ function friend300(){
  return (s.people||[]).filter(p=>p.alive&&['Друг','Знакомый'].includes(p.role)&&Math.abs((p.age||0)-s.age)<=3&&local300(p)&&(p.bond||0)>=25)
   .sort((a,b)=>(b.role==='Друг')-(a.role==='Друг')||(b.bond||0)-(a.bond||0))[0]||null;
 }
-function winterNow300(){const m=s.clock?.month??0;return ['au','za','br'].includes(s.country)?[5,6,7].includes(m):[11,0,1].includes(m);}
+function winterNow300(){const m=s.clock?.month??0;return inGroup(s.country,'south')/* 356 */?[5,6,7].includes(m):[11,0,1].includes(m);}
 // Новый партнёр родителя после смерти другого: союз family27 с тем, кто не ваш родитель, начатый после утраты.
 function newPartner300(R,since){
  if(!R||!['Мать','Отец'].includes(R.role))return null;

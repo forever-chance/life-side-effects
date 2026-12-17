@@ -117,7 +117,7 @@ function cuisinesOf277m(who){
  for(const [k,c] of Object.entries(D.cuisines))if(String(c[1]).split(' ').includes(birth)&&!out.includes(k))out.push(k);
  return out;
 }
-const south277m=['au','za','br'];
+const south277m=countriesOf('south'); /* 356: реестр стран */
 function summer277m(){const m=s.clock.month??0,q=south277m.includes(s.country)?(m+6)%12:m;return q>=5&&q<=7;}
 // 3–4 блюда: ваша кухня, кухня человека, что дома готовят в стране, интернациональное (без повторов).
 function dishesFor277m(p){
@@ -295,7 +295,7 @@ const seasons277m=[
 ];
 const tropic277m=['Жара спала только к вечеру — самое время пройтись.','Короткий ливень загнал под навес, потом снова вышло солнце.','Вечер был душный, зато улицы ожили.'];
 function seasonLine277m(key){
- const tropic=['th','id','in','eg'].includes(s.country);
+ const tropic=inGroup(s.country,'tropic'); /* 356 */
  const sea=south277m.includes(s.country)?(season277m()+2)%4:season277m();
  return pick277m(tropic?tropic277m:seasons277m[sea],key+'|sea');
 }

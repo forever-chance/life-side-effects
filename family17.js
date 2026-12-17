@@ -17,7 +17,7 @@ function birthCitizenshipClaims166(birth,parents,year=s?.year,month=s?.clock?.mo
    claims[country]??={basis:'descent',parent:parent.id??'player'};
   }
  }
- if(['us','ca','br','mx'].includes(birth))claims[birth]??={basis:'birthplace'};
+ if(inGroup(birth,'jusSoli'))/* 356 */claims[birth]??={basis:'birthplace'};
  const germanResidence=year<2024||year===2024&&month<5?8:5;
  if(birth==='de'&&parents.some(p=>p.country===birth&&p.permanentResident&&p.residenceYears>=germanResidence))claims.de??={basis:'settled-parent'};
  if(birth==='uk'&&parents.some(p=>p.country===birth&&p.permanentResident))claims.uk??={basis:'settled-parent'};

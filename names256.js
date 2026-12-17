@@ -29,12 +29,12 @@ const namingNotes256={
 function namingNote256(country){return namingNotes256[country]||'Семейная фамилия передаётся от родителей. Можно сохранить свою, выбрать фамилию партнёра или соединить две. Это игровые варианты, без моделирования юридических процедур.';}
 function surnamePool256(country,gender){const r=expansion95[country];return [...new Set((r?(r.surnames[gender]||r.surnames):countries[country].surnames).map(n=>genderSurname256(n,gender,country)))];}
 identitySurname=function(country,gender){country=countries[country]?country:'nl';return pick(surnamePool256(country,gender));};
-function defaultParts256(country,gender){const one=identitySurname(country,gender);if(!['es','mx','br'].includes(country))return [one];return [one,pick(surnamePool256(country,gender).filter(x=>x!==one))||one];}
-function fullName256(given,parts,country,joiner=' '){const surname=parts.join(joiner);return ['jp','kr','cn'].includes(country)?surname+' '+given:given+' '+surname;}
+function defaultParts256(country,gender){const one=identitySurname(country,gender);if(!inGroup(country,'twoSurnames'))return [one];/* 356 */return [one,pick(surnamePool256(country,gender).filter(x=>x!==one))||one];}
+function fullName256(given,parts,country,joiner=' '){const surname=parts.join(joiner);return inGroup(country,'cjk')?surname+' '+given:given+' '+surname;}/* 356 */
 function parseParts256(value,country,gender){
  const v=String(value||'').trim();if(!v)return [];
  // Particles such as "ван ден Берг" are part of one surname.
- if(['es','mx','br'].includes(country)){const pool=surnamePool256(country,gender).sort((a,b)=>b.length-a.length);for(const a of pool){if(v.startsWith(a+' ')){const rest=v.slice(a.length+1);if(pool.includes(rest))return [a,rest];}}}
+ if(inGroup(country,'twoSurnames')){/* 356 */const pool=surnamePool256(country,gender).sort((a,b)=>b.length-a.length);for(const a of pool){if(v.startsWith(a+' ')){const rest=v.slice(a.length+1);if(pool.includes(rest))return [a,rest];}}}
  return [v];
 }
 function identity256(p){
@@ -43,7 +43,7 @@ function identity256(p){
  if(p.naming256)return p;
  let given=p.givenName166,surname=p.surname;
  const text=String(p.name||'').trim();
- if(!given){const firsts=[...new Set(Object.values(countries).flatMap(c=>c.names[p.gender==='m'?1:0]))].sort((a,b)=>b.length-a.length);given=firsts.find(n=>text===n||text.startsWith(n+' '));if(!given&&['jp','kr','cn'].includes(country))given=firsts.find(n=>text.endsWith(' '+n));}
+ if(!given){const firsts=[...new Set(Object.values(countries).flatMap(c=>c.names[p.gender==='m'?1:0]))].sort((a,b)=>b.length-a.length);given=firsts.find(n=>text===n||text.startsWith(n+' '));if(!given&&inGroup(country,'cjk'))/* 356 */given=firsts.find(n=>text.endsWith(' '+n));}
  if(!surname&&given){surname=text.startsWith(given+' ')?text.slice(given.length+1):text.endsWith(' '+given)?text.slice(0,-given.length-1):'';}
  // Preserve an unfamiliar existing full name rather than silently replacing it.
  if(!given){const split=text.indexOf(' ');given=split<0?text:text.slice(0,split);surname??=split<0?'':text.slice(split+1);}
@@ -55,7 +55,7 @@ name=function(country,gender){country=countries[country]?country:'nl';if(namesLi
 const personBase256=person;
 person=function(...args){return identity256(personBase256(...args));};
 const familyNameBase256=familyName166;
-familyName166=function(country,gender,origin){const result=familyNameBase256(country,gender,origin),culture=familyNameCountries166[origin]||country;result.surname=genderSurname256(result.surname,gender,culture);if(['es','mx','br'].includes(culture))result.surname=[result.surname,identitySurname(culture,gender)].join(' ');return result;};
+familyName166=function(country,gender,origin){const result=familyNameBase256(country,gender,origin),culture=familyNameCountries166[origin]||country;result.surname=genderSurname256(result.surname,gender,culture);if(inGroup(culture,'twoSurnames'))/* 356 */result.surname=[result.surname,identitySurname(culture,gender)].join(' ');return result;};
 const assignBase256=assignFamilyName166;
 assignFamilyName166=function(p,country,origin){assignBase256(p,country,origin);delete p.naming256;delete p.surnameParts256;identity256(p);p.birthSurname256=p.surname;};
 function parentParts256(p){identity256(p);if(p.legalSurnameParts256?.length)return p.legalSurnameParts256;return p.surnameParts256?.length?p.surnameParts256:parseParts256(p.surname,p.birthCountry||p.country,p.gender);}
@@ -68,7 +68,7 @@ function childChoices256(child,parents){
  if(available.length===1)return [{label:'Фамилия родителя',parts:parentParts256(available[0]).map(convert),joiner:available[0].surnameJoiner256||' '}];
  const a=convert(inheritedPart256(available[0])),b=convert(inheritedPart256(available[1]));
  const two=[{label:'Обе: сначала ваша',parts:[a,b],joiner:' '},{label:'Обе: сначала второго родителя',parts:[b,a],joiner:' '}];
- if(['es','mx','br'].includes(country))return country==='br'&&available[0].gender==='m'?two.reverse():two;
+ if(inGroup(country,'twoSurnames'))/* 356 */return country==='br'&&available[0].gender==='m'?two.reverse():two;
  const both=a===b?[]:[{label:'Двойная: сначала ваша',parts:[a,b],joiner:country==='nl'?' ':'-'},{label:'Двойная: сначала второго родителя',parts:[b,a],joiner:country==='nl'?' ':'-'}];
  return [{label:'Ваша фамилия',parts:parentParts256(available[0]).map(convert),joiner:available[0].surnameJoiner256||' '},{label:'Фамилия второго родителя',parts:parentParts256(available[1]).map(convert),joiner:available[1].surnameJoiner256||' '},...both];
 }
