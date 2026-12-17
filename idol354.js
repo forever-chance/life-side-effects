@@ -26,7 +26,8 @@
 
 const B354={};
 for(const k of ['autonomousMonth','monthlyBudget','monthlyFinance','schedule23','week276','healthCeiling259','idleNow305','gapMonths299',
- 'overNow2811','working2811','transformLife274','actionCatalog24','candidateList2771','still2771','acts2771','facts309','studying333','drWin333'])
+ 'overNow2811','working2811','transformLife274','actionCatalog24','candidateList2771','still2771','acts2771','facts309','studying333','drWin333',
+ 'owner283','items27576'])
  B354[k]=typeof window[k]==='function'?window[k]:null;
 const C354=idol354Cfg,T354=idol354T,SC354=idol354T.sc,U354=idol354T.ui,A354=idol354T.add;
 
@@ -50,7 +51,7 @@ function z354(){return s?.idol&&s.idol.v===354?s.idol:null;}
 function given354(p){if(!p)return '';try{if(typeof given27536==='function'){const g=given27536(p);if(g)return g;}}catch(e){}return String(p.name||'').split(' ')[0]||'';}
 function role354(p){const R=U354.roles[p?.role];return R||{R:given354(p),r:given354(p)};}
 function plural354(n,f){n=Math.abs(Math.round(n));const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<12||b>14)?f[1]:f[2]);}
-function date354(t){try{return typeof dateLabel86==='function'?String(dateLabel86(t)).toLowerCase():String(t);}catch(e){return String(t);}}
+function date354(t){try{if(typeof month273==='function'&&typeof monthOf273!=='undefined')return month273(t,monthOf273);return typeof dateLabel86==='function'?String(dateLabel86(t)).toLowerCase():String(t);}catch(e){return String(t);}}
 function money354(v){return typeof money==='function'?money(v):String(Math.round(v));}
 function wd354(){try{return !!navigator.webdriver;}catch(e){return false;}}
 // [м|ж] — герой; <м|ж> — человек окна (o.P, или пол o.pf); {N} {K} {A} {B} {X} {Z} {V} {D}; {R}/{r}, {R2}/{r2} — роли.
@@ -96,7 +97,7 @@ function person354(id){return id?s.people.find(p=>p.id===id&&p.alive!==false)||n
 // ---------- Окна очереди ----------
 // Цепочка (прослушивание, контракты, дебют, служба, суд, сторона родителя) — класс «ответ» (тип idol354), зарисовки и
 // мелкие сцены — «обычное» (idolx354: шлюз может не пропустить). Поле сцены — q.kind (same277 различает), человек — q.n.
-const chain354=new Set(['au01','au02','au03','au04','au05','au06','tr01','tr09','tr10','db01','db03','db05','ct01','ct04','ct05','ct07','sc01','sc02','sc03','sc04','sc05','sc06','pa01','pa02','pa03']);
+const chain354=new Set(['au01','au02','au04','au06','tr01','tr09','tr10','db03','db05','ct01','ct04','ct05','ct07','sc01','sc02','sc03','sc04','sc05','sc06','pa01','pa02','pa03']);
 function type354(k){return chain354.has(k)?'idol354':'idolx354';}
 function isQ354(q){return /^idolx?354$/.test(String(q?.type||''));}
 function waiting354(k){
@@ -106,11 +107,17 @@ function waiting354(k){
 function push354(k,o={}){
  if(waiting354(k))return false;
  s.pending.push({type:type354(k),kind:k,t:t354(),...o});
+ // Когда окно ставили (не когда показали): обычное окно шлюз может не пропустить — повтор по своей паузе, а не каждый месяц.
+ try{const z=z354();if(z)(z.tried??={})[k]=t354();}catch(e){}
  return true;
 }
 // Ждём ответа (z.wait) и что дальше (z.next): сцена не открылась за C354.next месяцев — ответ по умолчанию.
 function wait354(z,k,o={}){z.wait={k,t:t354(),n:o.n??null};}
-function next354(z,k,at,o={}){z.next={k,at,...o};}
+function next354(z,k,at,o={}){
+ // Уже ждёт другое окно (суд, извинение) — встаёт в очередь, а не затирает его.
+ if(z.next&&z.next.k!==k){const q=(z.nq??=[]);if(!q.some(x=>x.k===k))q.push({k,at,...o});return;}
+ z.next={k,at,...o};
+}
 
 // ---------- Таланты и шансы ----------
 function interest354(){
@@ -307,6 +314,30 @@ if(B354.gapMonths299)gapMonths299=function(...a){
 if(B354.working2811)working2811=function(...a){try{const z=z354();if(z&&on354()&&z.stage==='artist'&&s.age>=16)return true;}catch(e){}return B354.working2811.apply(this,a);};
 if(B354.overNow2811)overNow2811=function(...a){try{const z=z354();if(z&&on354()&&z.stage==='artist'&&hours354(t354())>=C354.artist.hours&&fin354(s.clock?.fatigue)>=70)return true;}catch(e){}return B354.overNow2811.apply(this,a);};
 
+// Взрослый артист с доходом этого месяца — занят «своим делом» для 283 (без пособия и социальной помощи), как практика
+// 343; тик — тот же, что у строки и прогноза (at27514 сдвигает s.clock.ticks).
+if(B354.owner283)owner283=function(...a){
+ try{if(B354.owner283.apply(this,a))return true;}catch(e){}
+ try{const z=z354();return !!z&&on354()&&z.stage==='artist'&&inc354(t354(),z)>0;}catch(e){return false;}
+};
+// «Обязательства» 275.76: зал трейни и группа артиста — строкой (часы — те же, что в неделе 276).
+if(B354.items27576)items27576=function(...a){
+ const out=B354.items27576.apply(this,a);
+ try{
+  const z=z354(),h=hours354(shown354());
+  if(z&&on354()&&h>0&&Array.isArray(out)){
+   const art=z.stage==='artist',C=U354.commit,T=shown354();
+   const parts=[typeof commit27576T!=='undefined'&&commit27576T.hours?commit27576T.hours.replace('{H}',String(Math.round(h))):h+' ч/нед.'];
+   const it={key:'idol354',label:fill354(art?U354.week.artist:U354.week.trainee),hours:h,inc:art?inc354(T,z):0,out:art?pay354(T,z):0,
+    gives:fill354(art?C.giveArt:C.giveTr),lost:[fill354(art?C.lostArt:C.lostTr)],parts,
+    exit:art?{label:U354.court,fn:()=>{if(push354('ct05'))wait354(z,'ct05');try{save();resolvePending();}catch(e){}}}:{label:U354.leave,fn:()=>{endTrainee354(z,'self',SC354.tr09.r[2]);try{save();render();}catch(e){}}}};
+   it.hint=[...parts,'выход: '+it.exit.label.toLowerCase()].join(' · ');
+   out.push(it);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+
 // ---------- Служба 333: ct-06 вместо окна «Повестка», отсрочка, пауза ----------
 function idolSvc354(){const z=z354();return !!z&&on354()&&z.stage==='artist'&&s.gender==='m'&&z.cc==='kr'&&s.country==='kr';}
 function alive354(z=z354()){const t=Math.max(t354(),fin354(z?.g?.t0)+1);return !!z?.g&&!dead354(t,z)&&pop354(t,z)>=C354.svc.alive;}
@@ -318,16 +349,28 @@ if(B354.drWin333)drWin333=function(...a){
  try{if(idolSvc354()){const v=ct06view354();if(v)return v;}}catch(e){console.error(e);}
  return B354.drWin333.apply(this,a);
 };
+// «Идти служить» и «Сначала альбом»: срок службы сдвигается ДО записи 333 (её дата — верная), а запись одна — наша
+// «Повестка · «Группа»» с датой начала службы (запись 333 «Повестка» на этот вызов молчит).
+function serve354(z,shift){
+ const st=st333r(),P=st?.dr?.plan;if(!P)return;
+ if(shift>0)P.t0+=shift;
+ const keep=typeof rec333==='function'?rec333:null;
+ if(keep)rec333=function(){};
+ try{drPick333('serve');}finally{if(keep)rec333=keep;}
+ let D='';try{D=ymLabel333(tickYM333(P.t0),'in');}catch(e){}
+ rec354(['must',SC354.ct06.r[0][1],SC354.ct06.r[0][2]+' '+fill354(U354.svcFrom,{X:P.m,D})]);
+ z.svc={k:shift>0?'album':'serve',t:t354()};z.seen.ct06??=t354();
+}
 function ct06view354(){
  const z=z354(),st=typeof st333r==='function'?st333r():null,P=st?.dr?.plan;if(!z||!P||P.ok)return null;
  const S=SC354.ct06,o={},alive=alive354(z)&&!z.defer?.used,members=members354(z);
  const opts=[
-  {label:fill354(S.b[0][0],o),hint:fill354(S.b[0][1],o),fn:()=>{drPick333('serve');rec354(S.r[0],o);z.svc={k:'serve',t:t354()};put354('ct06','serve',S.b[0][0],[S.b[1][0],S.b[2][0]]);save();}},
-  {label:fill354(S.b[1][0],o),hint:alive?fill354(S.b[1][1],o):undefined,disabled:!alive,why:alive?undefined:U354.noDefer,fn:()=>{
+  {label:fill354(S.b[0][0],o),hint:fill354(S.b[0][1],o),fn:()=>{serve354(z,0);put354('ct06','serve',S.b[0][0],[S.b[1][0],S.b[2][0]]);save();}},
+  {label:fill354(S.b[1][0],o),hint:alive?fill354(S.b[1][1],o):undefined,disabled:!alive,why:alive?undefined:z.defer?.used?U354.deferUsed:U354.noDefer,fn:()=>{
    if(!alive354(z))return;const dr=st333r().dr;dr.plan=null;dr.defer={t:t354(),idol354:1};
    try{dropQ333('draft333');}catch(e){}
-   z.defer={t:t354(),until:t354()+C354.svc.defer,used:1};rec354(S.r[1],o);put354('ct06','defer',S.b[1][0],[S.b[0][0]]);save();}},
-  {label:fill354(S.b[2][0],o),hint:fill354(S.b[2][1],o),fn:()=>{drPick333('serve');const p=st333r().dr.plan;if(p){p.t0+=C354.svc.album;}fat354(10);rec354(S.r[0],o);z.svc={k:'album',t:t354()};put354('ct06','album',S.b[2][0],[S.b[0][0]]);save();}},
+   z.defer={t:t354(),until:t354()+C354.svc.defer,used:1};z.seen.ct06??=t354();rec354(S.r[1],o);put354('ct06','defer',S.b[1][0],[S.b[0][0]]);save();}},
+  {label:fill354(S.b[2][0],o),hint:fill354(S.b[2][1],o),fn:()=>{serve354(z,C354.svc.album);fat354(10);put354('ct06','album',S.b[2][0],[S.b[0][0]]);save();}},
   {label:fill354(S.b[3][0],o),hint:fill354(S.b[3][1],o),fn:()=>{for(const p of members)rel354(p,{affection:2,trust:1},'ct06');try{toast(A354.talk);}catch(e){}}}];
  const card={kind:'idol354',area:U354.area,title:S.t,h2:'hide',build:()=>({rows:[],need:[],more:[],main:[opts[0].label,opts[2].label],settings:[],foot:[],text:false,sub:fill354(S.x,o)})};
  return {title:S.t,text:fill354(S.x,o),opts,card};
@@ -388,6 +431,11 @@ function mkPerson354(key,age,bond,extra){
   s.people.push(p);return p;
  });
 }
+// Подпись контракта трейни — новое обязательство недели: не помещается — окно «Неделя не сходится» (276). Отказ там —
+// контракт ждёт ещё месяц (окно придёт снова).
+function gateTr354(z,go){
+ if(typeof gate276!=='function'||gate276({label:fill354(U354.week.trainee),hours:C354.tr.hours,area:'plans',go,back:()=>{next354(z,'tr01',t354()+1);}}))go();
+}
 function place354(z){const Z=fin354(z.Z,20);return Math.max(1,Math.min(Z,Z-Math.round(fin354(z.rank)/100*(Z-1))));}
 function endTrainee354(z,why,r,o={}){
  if(r)rec354(r,o);
@@ -417,13 +465,13 @@ function trainMonth354(z,t){
  // «Тебя могут убрать»: за месяц до годовщины контракта при низком месте — окно с шансом продления.
  if(t===T.ren-1&&z.rank<C.renewAsk&&s.age<C.age)push354('tr09',{r:T.ren,p:renewP354(z.rank)});
  if(waiting354())return;
- const seen=z.seen,S=C.scenes,ago=k=>t-fin354(seen[k],-999);
- if(seen.tr02==null&&t>T.sign){push354('tr02');return;}
+ const seen=z.seen,tried=z.tried??={},S=C.scenes,ago=k=>t-fin354(tried[k],-999);
+ if(tried.tr02==null&&t>T.sign){push354('tr02');return;}
  if(fin354(s.clock?.fatigue)>=C.burnFat&&ago('tr10')>=S.tr10){push354('tr10');return;}
  if(t>=T.call){T.call=t+span354(S.tr08[0],S.tr08[1],z.sk+'|call|'+t);if(parents354().length){push354('tr08');return;}}
  if((t-T.sign)%S.tr03===0&&ago('tr03')>=S.tr03){push354('tr03',{x:place354(z),d:Math.sign(p0-place354(z))});return;}
- if(seen.tr06==null&&t-T.sign>=4&&t-T.sign<=24&&h354(z.sk+'|tr06|'+t)<.08){rival354(z);push354('tr06');return;}
- if(seen.tr07==null&&seen.tr02!=null&&fin354(rp?.bond)>=50&&h354(z.sk+'|tr07|'+t)<.15){push354('tr07');return;}
+ if(tried.tr06==null&&t-T.sign>=4&&t-T.sign<=24&&h354(z.sk+'|tr06|'+t)<.08){rival354(z);push354('tr06');return;}
+ if(tried.tr07==null&&seen.tr02!=null&&fin354(rp?.bond)>=50&&h354(z.sk+'|tr07|'+t)<.15){push354('tr07');return;}
  if(s.age>=12&&ago('tr04')>=S.tr04&&h354(z.sk+'|tr04|'+t)<.25){push354('tr04');return;}
  if(s.age<18&&s.school&&ago('tr05')>=S.tr05&&h354(z.sk+'|tr05|'+t)<.2){push354('tr05');return;}
 }
@@ -462,7 +510,7 @@ function debutMonth354(z,t){
  if(s.country!==z.cc){endTrainee354(z,'moved',A354.moved);return;}
  try{const dr=typeof st333r==='function'?st333r()?.dr:null;if(dr?.serve&&svcAt354(t)){endTrainee354(z,'service',A354.svcTr);return;}}catch(e){}
  if(t>=z.deb.at&&!waiting354('db03')&&!z.wait&&!z.next){push354('db03');wait354(z,'db03');return;}
- if(z.seen.db02==null&&t>=z.deb.sel+1&&!waiting354())push354('db02');
+ if((z.tried??={}).db02==null&&t>=z.deb.sel+1&&!waiting354())push354('db02');
 }
 
 // ---------- Артист ----------
@@ -503,10 +551,10 @@ function artistMonth354(z,t){
   const list=[partner?'sc01':null,s.age>=14?'sc02':null,'sc03'].filter(Boolean),k=pick354(list,z.sk+'|sck|'+t);
   z.scLast=t;z.sc={k,t};push354(k);wait354(z,k);return;
  }
- const ago=k=>t-fin354(z.seen[k],-999);
- if(z.seen.db04==null&&t>=g.t0+2){push354('db04');return;}
- if(fin354(z.debt)>.5&&t>g.t0&&(t-g.t0)%C354.artist.ct02===0){push354('ct02');return;}
- if(z.seen.ct03==null&&s.age>=16&&h354(z.sk+'|ct03|'+t)<C354.artist.ct03){push354('ct03');return;}
+ const tried=z.tried??={};
+ if(tried.db04==null&&t>=g.t0+2){push354('db04');return;}
+ if(fin354(z.debt)>.5&&t>g.t0&&(t-g.t0)%C354.artist.ct02===0&&t-fin354(tried.ct02,-999)>=6){push354('ct02');return;}
+ if(tried.ct03==null&&s.age>=16&&h354(z.sk+'|ct03|'+t)<C354.artist.ct03){push354('ct03');return;}
 }
 
 // ---------- Бывший трейни (с 18 лет) ----------
@@ -553,17 +601,18 @@ function kidSign354(p,t){
 }
 
 // ---------- Месяц ----------
-const mt354={k:null}; // память страницы (не let: проба 351 возвращает верхние let/var)
+const mt354={s:null,t:null}; // память страницы — по объекту s и тику (копия прошлого месяца — другой объект; не let: проба 351)
 function month354(){
  if(!s||s.dead||!s.clock||!on354())return;
- const t=t354(),key=(s.saveId||'')+'|'+t;
- if(mt354.k===key)return;mt354.k=key;
+ const t=t354();
+ if(mt354.s===s&&mt354.t===t)return;mt354.s=s;mt354.t=t;
  let z=z354();
  if(z&&z.stage==='carry'){carryInit354(z,t);z=z354();}
  if(!z||z.stage==='none')scoutMonth354(t);
  else{
   // Сцена цепочки, которая так и не открылась (шлюз, очистка очереди), — ответ по умолчанию.
-  if(z.wait&&!waiting354(z.wait.k)&&t-z.wait.t>=C354.next){const k=z.wait.k;z.wait=null;try{def354(z,k);}catch(e){console.error(e);}}
+  if(z.wait&&!waiting354(z.wait.k)&&t-z.wait.t>=(type354(z.wait.k)==='idolx354'?1:C354.next)){const k=z.wait.k;z.wait=null;try{def354(z,k);}catch(e){console.error(e);}}
+  if(!z.next&&z.nq?.length)z.next=z.nq.shift();
   if(z.next&&t>=z.next.at&&!z.wait&&!waiting354()){const nx=z.next;z.next=null;if(push354(nx.k,nx.o||{}))wait354(z,nx.k);}
   if(z.stage==='audition'&&z.au?.wait!=null&&t>=z.au.wait&&!z.wait&&!z.next){z.au.wait=null;if(push354('au04'))wait354(z,'au04');}
   if(z.stage==='trainee')trainMonth354(z,t);
@@ -608,7 +657,8 @@ function o354(k,i,o,fn,more={}){
  const b=SC354[k].b[i]||['',''];
  const label=fill354(more.label??b[0],o)+(more.sfx?' · '+more.sfx:'');
  const hint=more.hint!==undefined?more.hint:(b[1]?fill354(b[1],o):undefined);
- return {label,hint,fn,disabled:!!more.disabled,why:more.why,hidden:!!more.hidden};
+ // 351: вариант с броском (число на кнопке или скрытый бросок h2752) пробой не проигрывается — иначе проба покажет исход.
+ return {label,hint,fn,disabled:!!more.disabled,why:more.why,hidden:!!more.hidden,noTry351:!!(more.roll||more.sfx&&/%/.test(more.sfx))};
 }
 function sfx354(key,p){return fill354(U354[key],{X:pct354(p)});}
 const W354={
@@ -635,7 +685,7 @@ const W354={
   const o={},price=C354.au.teacher*costY354(z.cc),can=typeof expenseAvailable231==='function'?expenseAvailable231()>=price:true;
   const go=i=>()=>{if(i===2&&!(typeof spend231==='function'&&spend231(price,'Педагог по вокалу')))return;z.au.prep=i;if(i===1){fat354(8);if(s.school&&Number.isFinite(s.school.grades))s.school.grades=cl354(s.school.grades-2,0,100);}
    rec354(SC354.au03.r[0],{X:span354(2,6,z.sk+'|wk')});next354(z,'au04',t354()+1);};
-  return {o,opts:[o354('au03',0,o,go(0)),o354('au03',1,o,go(1)),o354('au03',2,o,go(2),{sfx:money354(price),disabled:!can,why:can?undefined:U354.noBuy}),o354('au03',3,o,go(3))]};},
+  return {o,opts:[o354('au03',0,o,go(0)),o354('au03',1,o,go(1)),o354('au03',2,o,go(2),{sfx:money354(price),disabled:!can,why:can?undefined:U354.noMoney.teacher}),o354('au03',3,o,go(3))]};},
  au04:(q,z)=>{const o={},opts=[0,1,2,3].map(i=>{const p=au04p354(z,i);return o354('au04',i,o,()=>au04pick354(z,i),{sfx:sfx354('pass',p)});});return {o,opts};},
  au05:(q,z)=>{
   const r=z.au.res,S=SC354.au05,o={},i=r==='pass'?0:r==='call'?1:2,text=fill354(S.x,o)+' «'+S.out[i]+'»';
@@ -652,7 +702,7 @@ const W354={
  tr01:(q,z)=>{
   const ps=parents354(),o={R:ps[0],P:ps[0]},S=SC354.tr01,pk=C354.tr.lawyer;
   return {o,opts:[
-   o354('tr01',0,o,()=>{startTrainee354(z,t354(),false);rec354(S.r[0],o);put354('tr01','sign',S.b[0][0],[S.b[2][0]]);}),
+   o354('tr01',0,o,()=>gateTr354(z,()=>{startTrainee354(z,t354(),false);rec354(S.r[0],o);put354('tr01','sign',S.b[0][0],[S.b[2][0]]);})),
    o354('tr01',1,o,()=>{if(h354(z.sk+'|tr01')<r2_354(pk)){startTrainee354(z,t354(),true);rec354(S.r[0],o);}else{rec354(A354.lost,o);endAu354(z);}},{sfx:sfx354('keep',pk)}),
    o354('tr01',2,o,()=>{rec354(S.r[1],o);endAu354(z);put354('tr01','no',S.b[2][0],[S.b[0][0]]);})]};},
  tr02:(q,z)=>{const p=person354(z.room);if(!p)return null;const o={P:p};return {o,opts:[
@@ -664,7 +714,7 @@ const W354={
   const o={N:z.list?.[0]||'',K:z.list?.[1]||''},d=q.d>0?0:q.d<0?2:1,X=place354(z),Z=z.Z,S=SC354.tr03;
   const text=fill354(S.x,o)+' '+S.out[d]+'.';const R=()=>rec354(S.r[0],{X,Z,V:S.V[d]});
   return {o,text,opts:[
-   o354('tr03',0,o,()=>{z.tr.extra=t354()+3;R();}),
+   o354('tr03',0,o,()=>{const go=()=>{z.tr.extra=t354()+3;R();};if(typeof gate276!=='function'||gate276({label:U354.extraLabel,hours:C354.tr.extraH,area:'plans',go,back:R}))go();}),
    o354('tr03',1,o,()=>{z.rank=cl354(fin354(z.rank)+2,0,100);mood354(-2);R();}),
    o354('tr03',2,o,()=>R()),
    o354('tr03',3,o,()=>{for(const P of parents354())rel354(P,{trust:-1},'tr03');R();})]};},
@@ -673,7 +723,7 @@ const W354={
   const strict=n=>{T.diet={lvl:n,until:t354()+6};T.dietN=fin354(T.dietN)+(n>=2?1:0);};
   return {o,opts:[
    o354('tr04',0,o,()=>{strict(2);mood354(-2);rec354(S.r[0],o);if(T.dietN>=2){rec354(S.r[1],o);s.health=cl354(fin354(s.health)-3,0,100);mood354(-2);}}),
-   o354('tr04',1,o,()=>{if(h354(z.sk+'|tr04p|'+t354())<.3){z.rank=cl354(fin354(z.rank)-6,0,100);mood354(-2);}else z.rank=cl354(fin354(z.rank)+2,0,100);rec354(S.r[0],o);}),
+   o354('tr04',1,o,()=>{if(h354(z.sk+'|tr04p|'+t354())<.3){z.rank=cl354(fin354(z.rank)-6,0,100);mood354(-2);}else z.rank=cl354(fin354(z.rank)+2,0,100);rec354(S.r[0],o);},{roll:1}),
    o354('tr04',2,o,()=>{strict(1);z.rank=cl354(fin354(z.rank)-2,0,100);}),
    o354('tr04',3,o,()=>{T.diet=null;z.rank=cl354(fin354(z.rank)-3,0,100);for(const P of ps)rel354(P,{trust:3,affection:2},'tr04');})]};},
  tr05:(q,z)=>{
@@ -682,7 +732,7 @@ const W354={
    o354('tr05',0,o,()=>{G(4);z.rank=cl354(fin354(z.rank)-3,0,100);}),
    o354('tr05',1,o,()=>{G(-3);rec354(S.r[0],o);}),
    o354('tr05',2,o,()=>{z.tr.dist=1;G(-1);rec354(S.r[1],o);}),
-   o354('tr05',3,o,()=>{if(h354(z.sk+'|tr05|'+t354())<.4)G(2);})]};},
+   o354('tr05',3,o,()=>{if(h354(z.sk+'|tr05|'+t354())<.4)G(2);},{roll:1})]};},
  tr06:(q,z)=>{
   const p=person354(z.rival);if(!p)return null;
   const o={P:p},S=SC354.tr06,R=d=>{z.rank=cl354(fin354(z.rank)+d,0,100);};
@@ -715,7 +765,7 @@ const W354={
   const o={},S=SC354.tr10;
   return {o,opts:[
    o354('tr10',0,o,()=>{fat354(-20);z.rank=cl354(fin354(z.rank)-2,0,100);rec354(S.r[0],o);}),
-   o354('tr10',1,o,()=>{if(h354(z.sk+'|tr10|'+t354())<.5){fat354(-30);rec354(S.r[0],o);}else fat354(-5);}),
+   o354('tr10',1,o,()=>{if(h354(z.sk+'|tr10|'+t354())<.5){fat354(-30);rec354(S.r[0],o);}else fat354(-5);},{roll:1}),
    o354('tr10',2,o,()=>{fat354(-10);mood354(3);}),
    o354('tr10',3,o,()=>{fat354(5);z.rank=cl354(fin354(z.rank)+1,0,100);})]};},
  // ---- дебют ----
@@ -727,7 +777,7 @@ const W354={
   opts.push(o354('db01',3,o,()=>{}));
   return {o,text,opts};},
  db02:(q,z)=>{const o={},S=SC354.db02;const R=()=>rec354(S.r[0],o);return {o,opts:[
-  o354('db02',0,o,R),o354('db02',1,o,()=>{if(h354(z.sk+'|db02')<.3)mood354(2);R();}),
+  o354('db02',0,o,R),o354('db02',1,o,()=>{if(h354(z.sk+'|db02')<.3)mood354(2);R();},{roll:1}),
   o354('db02',2,o,()=>{(z.flags??={}).quiet=1;R();}),o354('db02',3,o,()=>{mood354(-1);R();})]};},
  db03:(q,z)=>{
   if(z.stage!=='debut')return null;
@@ -750,12 +800,12 @@ const W354={
   const canLaw=typeof expenseAvailable231==='function'?expenseAvailable231()>=law:true,canBuy=typeof expenseAvailable231==='function'?expenseAvailable231()>=buy:false;
   return {o,opts:[
    o354('ct01',0,o,()=>ct01sign354(z,0)),
-   o354('ct01',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;rec354(S.r[1],o);ct01sign354(z,1);},{sfx:money354(law),disabled:!canLaw,why:canLaw?undefined:U354.noBuy}),
+   o354('ct01',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;rec354(S.r[1],o);ct01sign354(z,1);},{sfx:money354(law),disabled:!canLaw,why:canLaw?undefined:U354.noMoney.lawyer}),
    o354('ct01',2,o,()=>ct01sign354(z,h354(z.sk+'|short')<C354.artist.short?2:0),{sfx:sfx354('yes',C354.artist.short)}),
    o354('ct01',3,o,()=>{if(typeof spend231==='function'&&!spend231(buy,'Выкуп контракта'))return;rec354(A354.buyout,o);endArtist354(z,'buyout');put354('ct01','buyout',S.b[3][0],[S.b[0][0]]);},
     {label:fill354(U354.buyout,{X:money354(buy)}),hint:fill354(S.b[3][1],o),disabled:!canBuy,why:canBuy?undefined:U354.noBuy})]};},
  ct02:(q,z)=>{const o={},S=SC354.ct02,R=()=>rec354(S.r[0],o);return {o,opts:[
-  o354('ct02',0,o,R),o354('ct02',1,o,()=>{if(h354(z.sk+'|ct02|'+t354())<.25)z.debt=Math.round(fin354(z.debt)*.9*100)/100;R();}),
+  o354('ct02',0,o,R),o354('ct02',1,o,()=>{if(h354(z.sk+'|ct02|'+t354())<.25)z.debt=Math.round(fin354(z.debt)*.9*100)/100;R();},{roll:1}),
   o354('ct02',2,o,()=>{for(const P of parents354())rel354(P,{trust:2},'ct02');R();}),o354('ct02',3,o,R)]};},
  ct03:(q,z)=>{
   if(s.age<C354.tr.age-3)return null; // с 16
@@ -782,7 +832,7 @@ const W354={
   return {o,opts:[
    o354('ct05',0,o,go(.45,.25,0),{sfx:sfx354('win',.45)}),
    o354('ct05',1,o,()=>{}),
-   o354('ct05',2,o,go(0,1,2)),
+   o354('ct05',2,o,go(0,1,2),{roll:1}),
    o354('ct05',3,o,go(.4,.15,3),{sfx:sfx354('win',.4)})]};},
  ct07:(q,z)=>{
   if(z.stage!=='artist')return null;
@@ -798,22 +848,22 @@ const W354={
   const P=typeof currentPartner==='function'?currentPartner():null,o={P,N:P?given354(P):''},S=SC354.sc01;
   return {o,opts:[
    o354('sc01',0,o,()=>{mx354(z,.85,12);if(P)rel354(P,{trust:5,affection:3},'sc01');rec354(S.r[0],o);}),
-   o354('sc01',1,o,()=>{mx354(z,h354(z.sk+'|sc01')<.6?.95:.8,12);if(P)rel354(P,{strain:8},'sc01');rec354(S.r[0],o);}),
+   o354('sc01',1,o,()=>{mx354(z,h354(z.sk+'|sc01')<.6?.95:.8,12);if(P)rel354(P,{strain:8},'sc01');rec354(S.r[0],o);},{roll:1}),
    o354('sc01',2,o,()=>{mx354(z,.9,12);rec354(S.r[0],o);}),
    o354('sc01',3,o,()=>{mx354(z,.92,12);if(P)rel354(P,{strain:3},'sc01');rec354(S.r[1],o);})],after:()=>next354(z,'sc04',t354()+1)};},
  sc02:(q,z)=>{const o={},S=SC354.sc02;return {o,opts:[
   o354('sc02',0,o,()=>{mx354(z,.92,8);rec354(S.r[0],o);}),o354('sc02',1,o,()=>{mx354(z,.88,8);rec354(S.r[1],o);}),
-  o354('sc02',2,o,()=>mx354(z,h354(z.sk+'|sc02')<.5?.97:.85,8)),o354('sc02',3,o,()=>mx354(z,.85,8))],after:()=>next354(z,'sc04',t354()+1)};},
+  o354('sc02',2,o,()=>mx354(z,h354(z.sk+'|sc02')<.5?.97:.85,8),{roll:1}),o354('sc02',3,o,()=>mx354(z,.85,8))],after:()=>next354(z,'sc04',t354()+1)};},
  sc03:(q,z)=>{const N=members354(z)[0],o={P:N},S=SC354.sc03,pause=()=>{z.pause={why:'scandal',from:t354(),until:t354()+span354(C354.sc.pause[0],C354.sc.pause[1],z.sk+'|scp')};rec354(S.r[1],o);};
   return {o,opts:[
-   o354('sc03',0,o,()=>{if(h354(z.sk+'|sc03a')<.5)mx354(z,.9,10);else{mx354(z,.75,12);pause();}}),
+   o354('sc03',0,o,()=>{if(h354(z.sk+'|sc03a')<.5)mx354(z,.9,10);else{mx354(z,.75,12);pause();}},{roll:1}),
    o354('sc03',1,o,()=>{mx354(z,.9,10);rec354(S.r[0],o);}),
-   o354('sc03',2,o,()=>{if(h354(z.sk+'|sc03b')>=.4){mx354(z,.7,12);pause();}}),
+   o354('sc03',2,o,()=>{if(h354(z.sk+'|sc03b')>=.4){mx354(z,.7,12);pause();}},{roll:1}),
    o354('sc03',3,o,()=>mx354(z,.85,10))],after:()=>{if(!z.pause)next354(z,'sc04',t354()+1);}};},
  sc04:(q,z)=>{const o={},S=SC354.sc04,R=()=>rec354(S.r[0],o),boy=()=>{if(h354(z.sk+'|boy|'+t354())<C354.sc.boycott&&!z.pause)next354(z,'sc05',t354()+span354(1,2,z.sk+'|boyt'));};
   return {o,opts:[
-   o354('sc04',0,o,()=>{R();boy();}),o354('sc04',1,o,()=>{mx354(z,h354(z.sk+'|sc04')<.5?1.05:.95,8);R();boy();}),
-   o354('sc04',2,o,()=>{mx354(z,.8,12);next354(z,'sc05',t354()+1);}),o354('sc04',3,o,()=>{mood354(1);rec354(S.r[1],o);boy();})]};},
+   o354('sc04',0,o,()=>{R();boy();},{roll:1}),o354('sc04',1,o,()=>{mx354(z,h354(z.sk+'|sc04')<.5?1.05:.95,8);R();boy();},{roll:1}),
+   o354('sc04',2,o,()=>{mx354(z,.8,12);next354(z,'sc05',t354()+1);}),o354('sc04',3,o,()=>{mood354(1);rec354(S.r[1],o);boy();},{roll:1})]};},
  sc05:(q,z)=>{const o={},S=SC354.sc05;return {o,opts:[
   o354('sc05',0,o,()=>{mood354(-3);rec354(S.r[0],o);}),
   o354('sc05',1,o,()=>{mx354(z,h354(z.sk+'|sc05')<.5?1.08:.92,8);rec354(S.r[0],o);},{sfx:sfx354('ok',.5)}),
@@ -843,7 +893,7 @@ const W354={
   o354('ex06',2,o,()=>rec354(S.r[1],o)),o354('ex06',3,o,()=>{rel354(P,{affection:3},'ex06');rec354(S.r[0],o);})]};},
  ex07:(q,z)=>{const o={},S=SC354.ex07,price=.02*costY354(s.country),can=fin354(s.cash)>=price,kids=(s.people||[]).filter(p=>p&&p.alive!==false&&p.role==='Ребенок'),R=()=>rec354(S.r[0],o);
   return {o,opts:[
-   o354('ex07',0,o,()=>{if(typeof spend231==='function'&&!spend231(price,'Лечение колена'))return;s.health=cl354(fin354(s.health)+3,0,100);R();},{sfx:money354(price),disabled:!can,why:can?undefined:U354.noBuy}),
+   o354('ex07',0,o,()=>{if(typeof spend231==='function'&&!spend231(price,'Лечение колена'))return;s.health=cl354(fin354(s.health)+3,0,100);R();},{sfx:money354(price),disabled:!can,why:can?undefined:U354.noMoney.knee}),
    o354('ex07',1,o,R),o354('ex07',2,o,()=>{s.health=cl354(fin354(s.health)+2,0,100);R();}),
    o354('ex07',3,o,()=>{for(const p of kids)rel354(p,{affection:2},'ex07');R();},{hidden:!kids.length})]};},
  // ---- сторона родителя ----
@@ -857,7 +907,7 @@ const W354={
   const sign=()=>{kidSign354(p,t354());rec354(S.r[0],o);put354('pa02','sign',S.b[0][0],[S.b[2][0]]);};
   return {o,opts:[
    o354('pa02',0,o,sign),
-   o354('pa02',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;rec354(S.r[1],o);sign();},{sfx:money354(law),disabled:!can,why:can?undefined:U354.noBuy}),
+   o354('pa02',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;rec354(S.r[1],o);sign();},{sfx:money354(law),disabled:!can,why:can?undefined:U354.noMoney.lawyer}),
    o354('pa02',2,o,()=>{v.st='no';rel354(p,{affection:-5,strain:5},'pa02');put354('pa02','no',S.b[2][0],[S.b[0][0]]);}),
    o354('pa02',3,o,()=>{sign();v.cond=1;})]};},
  pa03:(q,z)=>{const p=person354(q.n);if(!p||p.idol354?.st!=='trainee')return null;const o={P:p},S=SC354.pa03,v=p.idol354;
@@ -918,7 +968,7 @@ function openWin354(q){
   try{if(z&&z.wait?.k===q.kind)z.wait=null;o.fn?.();v.after?.();}catch(e){window.__err354=String(e&&e.stack||e);console.error(e);}
   try{save();}catch(e){}
  }}));
- const vis=opts.filter(o=>!o.hidden).map(o=>o.label),main=vis.slice(0,2);
+ const vis=opts.filter(o=>!o.hidden).map(o=>o.label),main=opts.filter(o=>!o.hidden&&!o.disabled).map(o=>o.label).slice(0,2);
  if(typeof nextCard273!=='undefined'&&vis.length){
   nextCard273={kind:'idol354',area:U354.area,build:()=>({rows:[],need:[],more:[],main,foot:[],text:false,sub:v.text,mainSecondary:true,moreHint:''})};
   try{return show(v.title,'',opts);}finally{nextCard273=null;}
@@ -930,7 +980,7 @@ function openWin354(q){
 function idolRows354(z){
  const R=U354.rows,t=t354(),rows=[];
  if(!z)return rows;
- const st=z.stage==='ex'?(z.end?.stage==='artist'&&z.end?.B?fill354(U354.stage.exArt,{B:z.end.B}):U354.stage.ex):fill354(U354.stage[z.stage]||'',{});
+ const st=z.stage==='ex'?(z.end?.stage==='artist'&&z.end?.B?fill354(U354.stage.exArt,{B:z.end.B}):fill354(U354.stage.ex,{})):fill354(U354.stage[z.stage]||'',{});
  rows.push({label:R.now,value:st});
  if(z.agency)rows.push({label:R.agency,value:z.agency});
  if(z.stage==='trainee'){rows.push({label:R.place,value:fill354(U354.place,{X:place354(z),Z:z.Z})});rows.push({label:R.dorm,value:U354.dorm});}
@@ -965,11 +1015,16 @@ if(B354.actionCatalog24)actionCatalog24=function(...a){
 function thoughtCands354(){
  const out=[],z=z354();
  if(!z||!on354()||s.age<14||!['trainee','debut','artist','ex'].includes(z.stage))return out;
- const t=t354(),L=z.lastSc,k=L&&t-L.t<=6&&SC354[L.k]?.th?.length?L.k:null;
- const pool=k?[k]:Object.keys(SC354).filter(x=>x.slice(0,2)===({trainee:'tr',debut:'db',artist:'ct',ex:'ex'}[z.stage])&&SC354[x].th?.length&&x!=='tr11');
+ const t=t354(),L=z.lastSc,ps=parents354(),rp=person354(z.room);
+ // Только сцены, которые правда были (z.seen): диета — после диеты, суд — после суда, служба — у тех, кого призвали.
+ // Люди мыслей — родитель (tr-01, tr-04) и сосед (tr-07); нет человека — мысли о нём нет.
+ const who=k=>k==='tr01'||k==='tr04'?(ps[0]?{R:ps[0],P:ps[0]}:null):k==='tr07'?(rp?{P:rp}:null):/^pa/.test(k)?null:{};
+ const ok=k=>z.seen?.[k]!=null&&SC354[k]?.th?.length&&!!who(k);
+ const k0=L&&t-L.t<=6&&ok(L.k)?L.k:null;
+ const pool=k0?[k0]:Object.keys(z.seen||{}).filter(ok);
  if(!pool.length)return out;
- const sk=pick354(pool,'thk|'+t),txt=pick354(SC354[sk].th,'tht|'+sk+'|'+t);
- out.push({src:'idol354',key:'idol354:'+z.stage+':'+sk,w:1,make:()=>({text:fill354(txt,{}),stage354:z.stage})});
+ const sk=pick354(pool,'thk|'+t),txt=pick354(SC354[sk].th,'tht|'+sk+'|'+t),o=who(sk);
+ out.push({src:'idol354',key:'idol354:'+z.stage+':'+sk,w:1,make:()=>({text:fill354(txt,o),stage354:z.stage})});
  return out;
 }
 if(B354.candidateList2771)candidateList2771=function(...a){
@@ -993,7 +1048,7 @@ if(B354.facts309)facts309=function(L,...a){
   const Z=L?.H?.idol;if(!Z||Z.v!==354||L.child||!Array.isArray(out))return out;
   const mk=(k,v,text,score)=>({k,v,score:Math.round(score*100)/100,text:typeof f309cap==='function'?f309cap(text):text});
   const m=fin354(Z.trM);
-  if(m>=6)out.push(mk('idol354',m,fill354(U354.fact.tr,{X:m>=12?plural354(Math.round(m/12),U354.years):plural354(m,U354.months),A:Z.agency}),1.2+Math.min(1.2,m/48)));
+  if(m>=6)out.push(mk(L.H.gender==='f'?'idol354f':'idol354',m,fill354(U354.fact.tr,{X:m>=12?plural354(Math.round(m/12),U354.years):plural354(m,U354.months),A:Z.agency}),1.2+Math.min(1.2,m/48)));
   const B=Z.g?.name||Z.end?.B;
   if(B&&(Z.stage==='artist'||Z.end?.stage==='artist'))out.push(mk('idolDeb354',1,fill354(U354.fact.deb,{B}),2.6));
   out.sort((x,y)=>y.score-x.score||String(x.k).localeCompare(String(y.k)));

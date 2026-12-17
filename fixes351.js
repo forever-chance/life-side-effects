@@ -563,7 +563,7 @@ function hints351(opts){
  let settings=[];
  try{if(typeof nextCard273!=='undefined'&&nextCard273&&typeof nextCard273.build==='function')settings=nextCard273.build()?.settings||[];}catch(e){settings=[];}
  const isSet=l=>settings.length&&(typeof is273==='function'?is273(l,settings):settings.includes(l));
- const cand=opts.filter(o=>o&&(!o.hint||words(o))&&!o.disabled&&!o.hidden&&!o.keep&&typeof o.fn==='function'&&!navRe351.test(String(o.label||''))&&!isSet(String(o.label||'')));
+ const cand=opts.filter(o=>o&&(!o.hint||words(o))&&!o.disabled&&!o.hidden&&!o.keep&&!o.noTry351/* 354: вариант с броском — проба показала бы исход */&&typeof o.fn==='function'&&!navRe351.test(String(o.label||''))&&!isSet(String(o.label||'')));
  if(!cand.length||cand.length>cfg351.hintMax)return opts;
  const t0=Date.now(),res=new Map(),over=()=>Date.now()-t0>cfg351.hintBudget;
  winKeys351(true);

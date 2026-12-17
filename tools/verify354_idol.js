@@ -280,7 +280,7 @@ async function page(browser, { country = 'kr', seed = 354, gender = 'f', on = tr
         let guard = 0; while (z.stage === 'trainee' && guard++ < 60) { z.rank = 100; z.tau = 1; z.tr.ren = s.clock.ticks + 30; z.tr.lu = s.clock.ticks + 1; __month(true); if (z.stage === 'trainee') s.pending = []; }
         out.tries = guard;
         out.stage = z.stage; out.members = members354(z).length; out.rec = !!__log(/^Дебют · «/);
-        out.db01 = s.pending.some(q => q.kind === 'db01');
+        out.db01 = s.pending.some(q => q.kind === 'db01') || z.tried?.db01 != null; // обычное окно: шлюз может не пропустить
         s.pending = [];
         // Дебютная сцена: «блеск N%» на кнопке = исход.
         z.deb.at = s.clock.ticks + 1; __month(true);
@@ -487,6 +487,58 @@ async function page(browser, { country = 'kr', seed = 354, gender = 'f', on = tr
         check(errors.length === 0, '10. без ошибок страницы (зерно ' + seed + ')', errors);
         await ctx.close();
       }
+    }
+
+    // ---------- 11. По проверке: соцпомощь, мысли, проба 351, повестка, память месяца, даты и род ----------
+    if (want(11)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 35411, gender: 'f' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(22); const z = __artist({ p0: .8, debt: c().cost * 3 }); s.cash = 10;
+        out.ben = at27514(1, () => ben283().own); out.owner = at27514(1, () => owner283());
+        // Мысли: только показанные сцены, люди подставлены.
+        z.seen = { tr01: 1, tr07: 1, ct05: null }; z.lastSc = null; const th = new Set();
+        for (let d = 0; d < 60; d++) { s.clock.ticks++; for (const c of thoughtCands354()) th.add(c.make().text); }
+        out.th = [...th]; out.thBad = out.th.filter(x => /\{|\s\s|<|\[/.test(x));
+        // Проба 351: варианты с броском помечены.
+        s.idol.au = { n: 0, pf: 0 }; s.idol.stage = 'audition';
+        const v = W354.au04({}, s.idol) || { opts: [] }; out.noTry = v.opts.filter(o => /%/.test(o.label)).every(o => o.noTry351) && v.opts.some(o => o.noTry351);
+        out.dec = !/noTry351/.test(String(hints351)) ? 'no' : 'ok';
+        // Даты и род.
+        s.idol.stage = 'artist'; out.date = date354(s.clock.ticks + 9); out.ex = (s.idol.stage = 'ex', idolRows354(s.idol)[0].value);
+        // Память месяца: копия прошлого месяца — тот же тик, месяц 354 идёт.
+        s.idol.stage = 'trainee'; startTrainee354(s.idol, s.clock.ticks, false); const m0 = s.idol.trM;
+        const snap = JSON.stringify(s); __month(); const m1 = s.idol.trM; s = JSON.parse(snap); __month(); out.mem = [m0, m1, s.idol.trM];
+        return out;
+      });
+      check(!r.error && r.ben === 0 && r.owner === true, '11. взрослый артист с доходом — без пособия и соцпомощи 283 (owner283, тот же тик, что прогноз)', r);
+      check(!r.error && r.th.length > 0 && r.thBad.length === 0, '11. мысли — только показанных сцен, люди подставлены', r);
+      check(!r.error && r.noTry && r.dec === 'ok', '11. варианты с броском — noTry351 (проба 351 их не проигрывает)', r);
+      check(!r.error && /^[а-я]+ \d{4}$/.test(r.date) && /ая|ий/.test(r.ex) && r.mem[2] === r.mem[1], '11. даты — «месяца года», «[Бывший|Бывшая] трейни», копия прошлого месяца — месяц 354 идёт', r);
+      check(errors.length === 0, '11. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    if (want(12)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 35412, gender: 'm' });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(20); const z = __artist({ p0: .9, debt: c().cost * 3 });
+        if (!s.citizenships?.includes('kr')) s.citizenships = [...(s.citizenships || []), 'kr'];
+        s.news333 ??= { v: 333 }; s.news333.v = 333; s.news333.young = 1;
+        const T = s.clock.ticks; s.news333.dr = { n: 1, plan: { k: 1, t0: T + 3, m: 18, cc: 'kr', pay: .6, part: 0, buy: 0, ask: T, until: T + 2 } };
+        const n0 = s.log.length;
+        const w = __cap(() => openWin333({ type: 'draft333', k: 1 })); w.o[2].fn();
+        out.logs = s.log.slice(0, s.log.length - n0).map(e => e.title + ' | ' + e.text);
+        out.t0 = s.news333.dr.plan.t0 - T; out.D = ymLabel333(tickYM333(s.news333.dr.plan.t0), 'in');
+        // Вторая повестка: отсрочка уже была.
+        z.defer = { used: 1, until: 0 }; s.news333.dr.plan = { k: 2, t0: T + 3, m: 18, cc: 'kr', pay: .6, part: 0, buy: 0, ask: T, until: T + 2 };
+        const w2 = __cap(() => openWin333({ type: 'draft333', k: 2 })); out.why = w2.o[1].why;
+        return out;
+      });
+      check(!r.error && r.logs.length === 1 && /^Повестка · «/.test(r.logs[0]) && r.logs[0].includes(r.D) && r.t0 === 7, '12. «Сначала альбом»: служба на 4 мес. позже, одна запись «Повестка · «…»» с верной датой', r);
+      check(!r.error && /уже была/.test(r.why), '12. вторая повестка — «Отсрочка уже была»', r);
+      check(errors.length === 0, '12. без ошибок страницы', errors);
+      await ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();
