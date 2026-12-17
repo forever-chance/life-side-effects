@@ -65,9 +65,9 @@ function card353(kind,area,make){
   const vis=ctx.opts.filter(o=>o&&!o.hidden&&typeof o.label==='string');
   const c=make(ctx,vis.map(lab353))||{};
   const want=c.want||[],max=c.max||2,hit=l=>want.findIndex(x=>x instanceof RegExp?x.test(l):x===l);
-  // Главные — первые подходящие в порядке окна: кнопки с одинаковым началом подписи (родственники) не меняются местами.
-  let main=vis.filter(o=>hit(lab353(o))>=0).slice(0,max).map(lab353);
-  if(!main.length&&vis.length)main=[lab353(vis[0])];
+  // Главные — первые доступные подходящие, в порядке окна (серые — внизу с причиной); нет ни одной — первая доступная.
+  let main=vis.filter(o=>!o.disabled&&hit(lab353(o))>=0).slice(0,max).map(lab353);
+  if(!main.length){const f=vis.find(o=>!o.disabled)||vis[0];if(f)main=[lab353(f)];}
   const foot=vis.map(lab353).filter(l=>!main.includes(l));
   if(typeof foot273!=='undefined')foot.push(foot273);
   const out={rows:c.rows||[],need:[],more:c.more||[],main,foot};
@@ -114,7 +114,7 @@ function elderCard353(){
   const rows=[],need=rowVal353(ctx.detail,'Помощь в быту'),deal=rowVal353(ctx.detail,'Договорённость');
   if(need)rows.push({label:R.need,value:need});
   if(deal)rows.push({label:R.deal,value:deal});
-  return {rows,want:[/^Помогать сам(ому|ой) · /,/^Нанять помощника · /,/^Договориться с родственником · /,/^Остановить/,/^Изменить/]};
+  return {rows,want:[/^Помогать сам(ому|ой) · /,/^Нанять помощника · /,/^Остановить/,/^Изменить/]};
  });
 }
 function quarrelCard353(){
@@ -166,7 +166,9 @@ show=function(title,text,opts,...rest){
    if(card)nextCard273=card;
   }
  }catch(e){console.error(e);card=null;}
- const out=B353.show.call(this,title,text,opts,...rest);
+ let out;
+ try{out=B353.show.call(this,title,text,opts,...rest);}
+ finally{if(card&&typeof nextCard273!=='undefined'&&nextCard273===card)nextCard273=null;}
  if(card){
   try{after353(card.kind);}catch(e){console.error(e);}
   try{queueMicrotask(()=>{try{after353(card.kind);}catch(e){console.error(e);}});}catch(e){}
@@ -193,7 +195,7 @@ function cancelPatch353(t,rows){
  // Вернётся: подача платная везде, кроме согласования подработки; деньги при отмене не возвращаются (cancelTask их не трогает).
  const back=row(backL);
  if(back&&[L76.backNone,L76.backRun].includes(back.value)){
-  if(k==='sw')back.value=C.feeNone;
+  if(k==='sw'){if(!(fin353(t.startCostRatio)>0)&&back.value===L76.backNone)back.value=C.feeNone;}
   else if(k==='family'){
    const p=typeof living==='function'?living(t.parent68):null;
    back.value=p?fill353(C.feeParent,{V:p.gender==='f'?C.paidF:C.paidM,R:(typeof kinLabel2757==='function'?low353(kinLabel2757(p))+' ':'')+p.name}):C.feeBack;
@@ -243,13 +245,24 @@ function pendLabel353(it){
  return it.k==='nomad'?fill353(W.nomad,{C:cname353(it.a.country)}):it.k==='grad'?fill353(W.grad,{C:cname353(it.a.country)}):fill353(W.wait,{P:progName353(it.a)});
 }
 // Строки подтверждения отзыва — только чтение; то же исполнит withdraw353 (статус, без денег).
+// Место работы, которое держат без права работать, пока эта заявка ждёт решения (275.6: при заявке — до решения).
+function heldJob353(a){
+ try{
+  const st=s.workRight2756;
+  if(!s.job||st?.status!=='suspended'||a.country!==s.country)return null;
+  const p=typeof workPending2756==='function'?workPending2756():null;
+  return p&&p.id===a.id?st:null;
+ }catch(e){return null;}
+}
 function withdrawRows353(it){
  const W=T353.withdraw,a=it.a,x=s.path16||{},T=t353(),rows=[];
  rows.push({label:W.freed,value:W.freedV});
  rows.push({label:W.back,value:it.k==='wait'?W.backWait:W.backV});
- if(it.k==='nomad')rows.push({label:W.lost,value:fill353(W.nomadLost,{C:cname353(a.country),D:low353(since353(fin353(a.due,T)).replace(/^с /,''))})});
- else if(it.k==='grad')rows.push({label:W.lost,value:fill353(W.gradLost,{C:cname353(a.country)}),note:W.gradHold});
- else rows.push({label:W.lost,value:fill353(W.waitLost,{P:progName353(a),D:low353(since353(fin353(a.v345?.wl?.at,T)).replace(/^с /,''))})});
+ if(it.k==='nomad')rows.push({label:W.lost,value:fill353(W.nomadLost,{C:cname353(a.country),D:since353(fin353(a.due,T)).replace(/^с /,'')})});
+ else if(it.k==='grad')rows.push({label:W.lost,value:fill353(W.gradLost,{C:cname353(a.country)}),note:W.gradHold+(a.g?.bridge?W.gradWork:'')});
+ else rows.push({label:W.lost,value:fill353(W.waitLost,{P:progName353(a),D:since353(fin353(a.v345?.wl?.at,T)).replace(/^с /,'')})});
+ const held=it.k!=='wait'?heldJob353(a):null;
+ if(held)rows.push({label:W.job,value:fill353(W.jobHeld,{L:typeof jobTitle27516==='function'?jobTitle27516(s.job.title):s.job.title,D:typeof untilMonth273==='function'?untilMonth273(Math.max(fin353(held.until,T+1),T+1)-1):''})});
  let retry=W.retryNow;
  if(it.k==='wait'){const r=fin353(x.retry?.[a.program]);retry=r>T?fill353(W.retryAt,{D:low353(since353(r).replace(/^с /,''))}):W.retryNow;}
  rows.push({label:W.retry,value:retry});
@@ -280,9 +293,13 @@ function withdrawAsk353(id){
 // ======================= 3. Уволиться в конце месяца =======================
 function jk353(j){return j?[j.title,j.employer||'',j.company18?.id||'',j.professionId||''].join('|'):'';}
 function st353(){return s?.w353||null;}
+// Тик, от которого считается «сейчас»: в прогнозе (at27514 сдвигает s.clock.ticks) — тик его начала (base93 275.93).
+function ref353(){try{if(typeof base93!=='undefined'&&base93!=null)return fin353(base93);}catch(e){}return t353();}
 function quitPlan353(){
  const q=st353()?.quit;
  if(!q||!s.job||jk353(s.job)!==q.jk)return null;
+ // Срок прошёл без исполнения (откат на прежнюю сборку) — заявление устарело: снимет open353 / begin353.
+ if(fin353(q.due)<=ref353())return null;
  return q;
 }
 // Работа кончается в этом месяце (или уже должна была): чистая функция — прогноз (at27514) и monthlyBudget, как 315.
@@ -291,7 +308,7 @@ function quitLater353(){
  if(!on353()||!s||s.dead||!s.job)return false;
  s.w353??={v:353};
  const T=t353();
- s.w353.quit={due:T+1,t:T,jk:jk353(s.job),title:s.job.title};
+ s.w353.quit={due:T+1,t:T,jk:jk353(s.job),co:s.job.company18?.id||null,title:s.job.title};
  try{save();}catch(e){}
  return true;
 }
@@ -317,9 +334,32 @@ function begin353(){
  const z=st353(),q=z?.quit;if(!q||s.dead)return;
  if(t353()<q.due)return;
  delete z.quit;
- if(s.job&&jk353(s.job)===q.jk){quitNow353();return;}
+ if(t353()>q.due){staleQuit353(q);return;}
+ if(s.job&&jk353(s.job)===q.jk){
+  // Работа и так кончается в этом месяце (сокращение в декрете 27573, больничный 284, травма 315, срочный договор):
+  // её закончит прежний путь — с его записью и причиной для пособия 283.
+  if(B353.contractEnds27530&&B353.contractEnds27530())return;
+  quitNow353();return;
+ }
+ // Та же компания, другая должность (повышение, перевод) — заявление снято тихо.
+ if(s.job&&q.co&&s.job.company18?.id===q.co)return;
  log(T353.quit.recGone,fill353(T353.quit.recGoneT,{L:typeof jobTitle27516==='function'?jobTitle27516(q.title):q.title}),'Карьера');
 }
+// Заявление, срок которого прошёл без исполнения (откат на прежнюю сборку), — снимается с записью.
+function staleQuit353(q){
+ log(T353.quit.staleTitle,fill353(T353.quit.staleText,{L:typeof jobTitle27516==='function'?jobTitle27516(q.title):q.title,D:since353(q.due).replace(/^с /,'')}),'Карьера');
+}
+function open353(){
+ const z=st353(),q=z?.quit;if(!q||s.dead||!s.clock)return;
+ if(fin353(q.due)<=t353()){delete z.quit;staleQuit353(q);}
+}
+try{
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
+  const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');
+  open27569.splice(i<0?open27569.length:i,0,['fixes353.js',()=>open353()]);
+ }
+}catch(e){console.error(e);}
+try{if(typeof s!=='undefined'&&s&&s.clock&&Array.isArray(s.people)&&s.people.length)open353();}catch(e){console.error(e);}
 if(B353.monthlyFinance)monthlyFinance=function(...args){
  try{if(s&&!s.dead&&s.clock)begin353();}catch(e){console.error(e);}
  return B353.monthlyFinance.apply(this,args);
@@ -344,7 +384,9 @@ if(B353.quitAsk2732)quitAsk2732=function(quit,back,...rest){
    done=true;show=old;
    try{
     const i=opts.findIndex(o=>lab353(o)==='Да, уволиться');
-    opts=[...opts.slice(0,i+1),{label:Q.later,hint:Q.laterHint,fn:()=>{quitLater353();if(typeof render==='function')render();}},...opts.slice(i+1)];
+    let ends=false;try{ends=!!(B353.contractEnds27530&&typeof at27514==='function'&&at27514(1,()=>B353.contractEnds27530()));}catch(e){ends=false;}
+    const o=ends?{label:Q.later,disabled:true,why:Q.endsWhy,hint:Q.endsWhy,fn:()=>{}}:{label:Q.later,hint:Q.laterHint,fn:()=>{quitLater353();if(typeof render==='function')render();}};
+    opts=[...opts.slice(0,i+1),o,...opts.slice(i+1)];
     if(nextCard273&&typeof nextCard273.build==='function'){
      const b=nextCard273.build;
      nextCard273={...nextCard273,build:ctx=>{const c=b(ctx)||{},m=c.main||[];return {...c,main:[...m.slice(0,1),Q.later,...m.slice(1)]};}};
@@ -370,7 +412,7 @@ function quitMenu353(){
 function quitItems353(){
  if(!on353())return [];
  const q=quitPlan353();if(!q)return [];
- return [{ref:{kind:'quit353',id:'quit:'+q.due},q:{status:'offered'},title:T353.quit.item,note:T353.quit.itemNote,expires:q.due}];
+ return [{ref:{kind:'quit353',id:'quit:'+q.due},q:{status:'offered',expires:q.due},title:T353.quit.item,note:T353.quit.itemNote,expires:q.due}];
 }
 if(B353.decisionItems24)decisionItems24=function(...a){
  const list=B353.decisionItems24.apply(this,a);

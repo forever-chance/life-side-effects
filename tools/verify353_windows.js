@@ -275,6 +275,38 @@ async function page(browser, { country = 'es', seed = 353, age = '18', gender = 
         check(r4.emp === 1 && !r4.jobAfter && !r4.planAfter && r4.quitLog === 1, '4. увольнение исполнено ровно один раз', r4);
         check(!r4.nowJob && JSON.stringify(r4.factNow) === JSON.stringify(r4.fact), '4. деньги — как при «Да, уволиться» сразу', { later: r4.fact, now: r4.factNow });
       }
+      // 4б. По проверке: сокращение в декрете после заявления — работу заканчивает прежний путь; устаревшее заявление;
+      //     повышение после заявления — снимается тихо.
+      const r4b = await ev(pg, () => {
+        __close(); const out = {};
+        __adult(36); s.cash = c().cost * 8; company18();
+        quitAsk2732(() => {}, () => {}); __click(/^Уволиться в конце месяца$/); __close();
+        s.job.lay27573 = { t: s.clock.ticks - 2, co: s.job.company18.id };
+        quitAsk2732(() => {}, () => {}); out.again = !!__btn(/^Уволиться в конце месяца$/); __close();
+        const L0 = s.log[0]; __month();
+        out.logs = s.log.slice(0, Math.max(0, s.log.indexOf(L0))).map(e => e.title);
+        out.emp = path16().experience.employment.slice(-1)[0]; out.job = !!s.job; out.plan = !!s.w353?.quit;
+        // нельзя подать, если работа и так кончается
+        __adult(36); company18(); s.job.lay27573 = { t: s.clock.ticks - 2, co: s.job.company18.id };
+        quitAsk2732(() => {}, () => {}); const b = __btn(/^Уволиться в конце месяца$/); out.offDisabled = !!b && b.disabled; __close(); delete s.job.lay27573;
+        // устаревшее заявление
+        __adult(36); company18();
+        s.w353 = { v: 353, quit: { due: s.clock.ticks - 3, t: s.clock.ticks - 4, jk: jk353(s.job), co: s.job.company18.id, title: s.job.title } };
+        out.staleEnds = contractEnds27530(); open353(); out.stale = { plan: !!s.w353?.quit, rec: s.log[0]?.title, job: !!s.job };
+        // повышение после заявления — тихо
+        quitAsk2732(() => {}, () => {}); __click(/^Уволиться в конце месяца$/); __close();
+        s.job.title = 'Старший ' + s.job.title;
+        const L1 = s.log[0]; __month();
+        out.promo = { job: !!s.job, logs: s.log.slice(0, Math.max(0, s.log.indexOf(L1))).map(e => e.title), plan: !!s.w353?.quit };
+        return out;
+      });
+      if (r4b.error) check(false, '4б. сценарий', r4b);
+      else {
+        check(!r4b.job && !r4b.plan && !r4b.logs.includes('Вы покинули компанию') && (r4b.emp?.type === 'redundancy'), '4б. сокращение после заявления — работу кончает сокращение, не «ушли сами»', r4b);
+        check(r4b.offDisabled, '4б. работа и так кончается — «Уволиться в конце месяца» серая', r4b.offDisabled);
+        check(!r4b.staleEnds && !r4b.stale.plan && r4b.stale.rec === 'Заявление об уходе устарело' && r4b.stale.job, '4б. устаревшее заявление: не считается и снимается с записью', r4b.stale);
+        check(r4b.promo.job && !r4b.promo.plan && !r4b.promo.logs.some(l => /Заявление об уходе|Вы покинули/.test(l)), '4б. повышение после заявления — снято тихо, работа продолжается', r4b.promo);
+      }
       // 5. Клуб
       const r5 = await ev(pg, () => {
         __close(); const out = {}; s.cash = 1e7;
