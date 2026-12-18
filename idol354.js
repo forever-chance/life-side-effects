@@ -388,7 +388,7 @@ function newZ354(t){
 }
 function scoutMonth354(t){
  const cc=s.country,C=country354(cc);
- if(C.path!=='yes'||s.age<C.age[0]||s.age>C.age[1])return;
+ if(C.path!=='yes'||C.engine&&C.engine!==354||s.age<C.age[0]||s.age>C.age[1])return; /* 367: страны своего движка (jp) ведёт свой файл */
  if(!parents354().length)return;
  const z0=z354();
  if(z0&&(z0.scouts>=C354.scout.max||t-fin354(z0.last,-999)<C354.scout.gap))return;
@@ -578,7 +578,7 @@ function meetCand354(z){return [...members354(z),person354(z.room)].filter(p=>p&
 
 // ---------- Сторона родителя ----------
 function kids354(){
- if(!s||s.age<25||country354(s.country).path!=='yes')return [];
+ if(!s||s.age<25||country354(s.country).path!=='yes'||country354(s.country).engine&&country354(s.country).engine!==354)return []; /* 367 */
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p.role==='Ребенок'&&p.age>=11&&p.age<=16&&p.country===s.country&&(typeof childLocal55!=='function'||childLocal55(p)));
 }
 function kidOf354(p){return !!p&&(p.role==='Ребенок'||(p.bio27?.parents||[]).includes('player'));} /* 275.99 */
