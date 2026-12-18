@@ -53,8 +53,19 @@ function yrs361(n){return typeof years==='function'?years(n):n+' лет';}
 function fill361(str,p,v={}){
  return String(str??'').replace(/\{([A-Z])\}/g,(m,k)=>k==='N'?(v.N??p?.name??''):(v[k]??''))
   .replace(/<([^|<>]*)\|([^|<>]*)>/g,(m,a,b)=>(v.g??p?.gender)==='f'?b:a)
-  .replace(/\[([^|[\]]*)\|([^|[\]]*)\]/g,(m,a,b)=>s?.gender==='f'?b:a);
+  .replace(/\[([^|[\]]*)\|([^|[\]]*)\]/g,(m,a,b)=>s?.gender==='f'?b:a)
+  .replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>v.pg==='f'?b:a);
 }
+// Подарок в таблице — «именительный/винительный», если формы разные.
+function gN361(x){return String(x??'').split('/')[0];}
+function gA361(x){const a=String(x??'').split('/');return a[1]??a[0];}
+function money361(){return s&&s.age<18&&typeof expenseAvailable231==='function'?fin361(expenseAvailable231()):fin361(s?.cash);}
+// Последняя запись «Забыли» (359 о партнёре и родителях, 361 о детях и близких) — общий потолок раз в 12 мес.
+function forgotLast361(){
+ if(typeof forgotLast359==='function')return forgotLast359();
+ const a=[s?.bday361?.fg?.kAll,s?.bday361?.fg?.cAll].filter(Number.isFinite);return a.length?Math.max(...a):-1e9;
+}
+function forgotOk361(){return t361()-forgotLast361()>=fin361(typeof wed359Cfg==='object'?wed359Cfg?.pd?.recAll:12,12);}
 // Вариант текста по h2752, не тот же, что в прошлый раз о том же (память last — строка).
 function pick361(list,key,last){
  list=Array.isArray(list)?list:[list];if(!list.length)return '';
@@ -142,10 +153,16 @@ function kidGift361(p,k,y){
  if(h&&k<16)return G.hobby[h];
  return fill361(pick361(k>=13?G.teen:G.kid,'gk|'+p.id+'|'+y),p);
 }
+// Подарок наугад, когда ребёнок хотел другое: не тот, о котором мечтал.
+function kidGiftOther361(p,k,y){
+ const G=T361.gifts,want=kidGift361(p,k,y);
+ const list=(k<3?G.baby:k>=13?G.teen:G.kid).map(x=>fill361(x,p)).filter(x=>x!==want);
+ return list.length?pick361(list,'gw|'+p.id+'|'+y):want;
+}
 function wishText361(p,k,y,w){
  const T=T361.wish;
  if(!w)return '';
- if(w==='gift')return kidGift361(p,k,y);
+ if(w==='gift')return gA361(kidGift361(p,k,y));
  if(w==='out')return k>=11?T.outTeen:T.outKid;
  return fill361(T[w]||'',p);
 }
@@ -174,8 +191,8 @@ function kidOpts361(e){
   const v=kidPrice361(how,k),h=fin361(C.hours[how]);
   let why='';
   if(need&&!here)why=T.away;
-  else if(v>0&&fin361(s.cash)<v)why=fill361(T.short,p,{S:money(v-fin361(s.cash))});
-  out.push({how,v,h,why,label:fill361(label,p,{S:money(v)}),hint:why||fill361(hint,p,{K:String(guests361(k)),H:String(h),X})});
+  else if(v>0&&money361()<v)why=fill361(T.short,p,{S:money(v-money361())});
+  out.push({how,v,h,why,label:fill361(label,p,{S:money(v)}),hint:why||fill361(hint,p,{K:String(guests361(k)),H:String(h),X:gA361(X),Y:gN361(X)})});
  };
  if(home){
   if(k<3){add('family',T.family,T.familyHint,true);add('kin',T.kin,T.kinHint,true);add('gift',T.gift,T.giftHint,false);}
@@ -229,7 +246,7 @@ function kidPick361(key,how){
  }
  const go=()=>{
   if(st361().kd[key])return;
-  if(o.v>0&&!(fin361(s.cash)>=o.v))return;
+  if(o.v>0&&!(money361()>=o.v))return;
   if(o.v>0&&!spend231(o.v,'День рождения ребёнка'))return;
   let tid=null;
   if(o.h>0){const t=task16('bday361','День рождения · '+p.name,1,{bd361:key,bdp361:p.id},o.h);tid=t.id;}
@@ -267,11 +284,11 @@ function kidDone361(key){
  rel361(p,{affection:aff+(gotIt&&(how==='gift'||how==='parcel')&&w==='gift'?A0.giftMatch:0),trust:lv==='match'&&k>=6?1:0});
  mood361(lv==='match'?C.mood.match:C.mood.ok);
  mem361(p,fill361(T.mem[how],p));
- const X=kidGift361(p,k,+y),W=wishText361(p,k,+y,w);
+ const giftHow=how==='gift'||how==='parcel',X=giftHow&&w==='gift'&&!gotIt?kidGiftOther361(p,k,+y):kidGift361(p,k,+y),W=wishText361(p,k,+y,w);
  let list=k<3?(how==='kin'?T.t.kin.match:how==='gift'?T.t.gift.match:T.t.baby):(T.t[how]?.[lv]||T.t[how]?.near||T.t[how]?.match||[]);
  if(k<3&&how==='gift')list=['{N} — {A}. Подарили {X}.'];
  const last=z.rk[p.id]?.x;
- const text=fill361(pick361(list,'kt|'+key,last),p,{A,X,W});
+ const text=fill361(pick361(list,'kt|'+key,last),p,{A,X:gA361(X),Y:gN361(X),W});
  if(rec361('a',fill361(T.title,p,{A}),text))z.rk[p.id]={x:pick361(list,'kt|'+key,last),t:t361()};
 }
 function hurt361(k){let r=null;for(const x of bday361Cfg.kid.hurt)if(k>=x[0])r=x;return r;}
@@ -284,7 +301,7 @@ function kidHurt361(e,kind){
  if(kind==='cx')return true;
  if(kind==='skip')return rec361('a',fill361(T.skipTitle,p,{A}),fill361(pick361(T.skipText,'ks|'+e.key),p,{A}));
  const t=t361(),last=z.fg['k'+p.id];
- if(last!=null&&t-last<C.missGap||z.fg.kAll!=null&&t-z.fg.kAll<C.missAll)return true;
+ if(last!=null&&t-last<C.missGap||z.fg.kAll!=null&&t-z.fg.kAll<C.missAll||!forgotOk361())return true;
  const body=pick361(where361(p).w==='home'?T.missText:T.missTextFar,'km|'+e.key,z.rk['m'+p.id]);
  const ok=rec361('a',fill361(T.missTitle,p),fill361(body,p,{A}));
  if(ok){z.fg['k'+p.id]=t;z.fg.kAll=t;z.rk['m'+p.id]=body;}
@@ -323,8 +340,15 @@ function closeList361(T){
  }
  return out.sort((a,b)=>fin361(b.p.bond)-fin361(a.p.bond)).slice(0,bday361Cfg.close.max);
 }
-function closeNow361(){const z=rd361();return z?closeList361(t361()).filter(e=>!z.cd?.[e.key]):[];}
-function adultGift361(p,key){return fill361(pick361(T361.gifts.adult,'ga|'+key),p);}
+// Список месяца (не больше close.max по близости) запоминается в начале месяца: близость за месяц меняется, а пункты и
+// проверка «забыли» в конце месяца — про тех же людей.
+function closeCur361(T){
+ const z=rd361(),L=z?.cl;
+ if(L&&L.T===T)return (L.list||[]).map(x=>({key:x.key,p:(s.people||[]).find(p=>p&&p.id===x.id&&p.alive),cat:x.cat,y:x.y})).filter(e=>e.p);
+ return closeList361(T);
+}
+function closeNow361(){const z=rd361();return z&&!s.dead&&on361()&&fin361(s.age)>=18?closeCur361(t361()).filter(e=>!z.cd?.[e.key]):[];}
+function adultGift361(p,key){return fill361(pick361(T361.gifts.adult,'ga|'+key),p);} /* «им./вин.» — gN361 / gA361 */
 function closeFar361(p){let b='';try{b=typeof busy278==='function'?busy278(p):'';}catch(e){b='';}return far361(p)||!!b;}
 function closeMenu361(key){
  const e=closeNow361().find(x=>x.key===key);if(!e)return;
@@ -332,7 +356,7 @@ function closeMenu361(key){
  const why=fin361(s.cash)<v?fill361(T.short,p,{S:money(v-fin361(s.cash))}):'';
  const gl=fill361(T.gift,p,{S:money(v)});
  const opts=[{label:T.call,hint:T.callHint,fn:()=>closePick361(key,'call')},
-  {label:gl,hint:why||fill361(far?T.giftHintFar:T.giftHint,p,{X}),disabled:!!why,why:why||undefined,fn:()=>closePick361(key,'gift')},
+  {label:gl,hint:why||fill361(far?T.giftHintFar:T.giftHint,p,{X:gA361(X)}),disabled:!!why,why:why||undefined,fn:()=>closePick361(key,'gift')},
   {label:T.skip,fn:()=>closePick361(key,'skip')}];
  const spec={kind:'bday361c',area:'Семья',build:()=>({rows:[],need:[],more:[],main:[T.call,gl],foot:[T.skip]})};
  return card361(spec,()=>show(fill361(T.win,p),fill361(far?T.textFar:T.text,p),opts));
@@ -345,7 +369,7 @@ function closePick361(key,how){
   if(!(fin361(s.cash)>=v)||!spend231(v,'Подарок'))return false;
   z.cd[key]={how,t:t361(),amt:v};z.gv[p.id]=t361();
   rel361(p,{affection:C.giftAff});mem361(p,fill361(T.memGift,p));
-  rec361('s',fill361(T.giftTitle,p),fill361(T.giftText,p,{X:adultGift361(p,key)}));
+  rec361('s',fill361(T.giftTitle,p),fill361(T.giftText,p,{X:gA361(adultGift361(p,key))}));
  }else if(how==='call'){
   z.cd[key]={how,t:t361()};
   rel361(p,{affection:C.callAff});mem361(p,fill361(T.mem,p));
@@ -372,14 +396,16 @@ function closeMiss361(e,chosen){
  rel361(p,{strain:C.hurt});mem361(p,fill361(T.missMem,p));
  // Запись — реже обиды: о том же человеке раз в recGap мес., о любом из близких — раз в recAll.
  const lr=z.fg['cr'+p.id];
- if(lr!=null&&t-lr<C.recGap||z.fg.cAll!=null&&t-z.fg.cAll<C.recAll)return true;
+ if(lr!=null&&t-lr<C.recGap||z.fg.cAll!=null&&t-z.fg.cAll<C.recAll||!forgotOk361())return true;
  const body=pick361(T.missText,'cmt|'+e.key,z.rk['c'+p.id]);
  if(rec361('a',fill361(T.missTitle,p),fill361(body,p))){z.fg['cr'+p.id]=t;z.fg.cAll=t;z.rk['c'+p.id]=body;}
  return true;
 }
 function closeMonth361(z){
- for(const e of closeList361(t361()-1))if(!z.cd[e.key])closeMiss361(e,false);
+ const T=t361();
+ for(const e of closeCur361(T-1))if(!z.cd[e.key])closeMiss361(e,false);
  trim361(z.cd);
+ z.cl={T,list:closeList361(T).map(e=>({key:e.key,id:e.p.id,cat:e.cat,y:e.y}))};
 }
 
 // ======================= 3. Подарки людей вам =======================
@@ -397,12 +423,25 @@ function traitMul361(g){
  const Tr=bday361Traits;
  return hasT361(g,Tr.selfish)?.5:hasT361(g,Tr.generous)?1.6:hasT361(g,Tr.stingy)?.7:1;
 }
-// Подарок человека: деньги (из его кошелька, по курсу) или вещь. Чистая: ничего не пишет.
-function giveOf361(g,ev,key){
+// Кто может дарить: жив, не под стражей, не в архиве знакомых 275.27.
+function ok361(g){
+ if(!g||!g.alive)return false;
+ try{if(typeof jailed303==='function'&&jailed303(g))return false;}catch(e){}
+ try{if(typeof archived27527==='function'&&archived27527(g))return false;}catch(e){}
+ return true;
+}
+// Вещь из списка, которой ещё нет у других дарителей этого праздника (used — память одного вызова).
+function item361(list,key,g,used){
+ const L=list.map(x=>fill361(x,g)),i0=Math.floor(h361(key)*L.length)%L.length;
+ for(let j=0;j<L.length;j++){const x=L[(i0+j)%L.length];if(!used.has(x)){used.add(x);return x;}}
+ return L[i0];
+}
+// Подарок человека: деньги (из его кошелька, по курсу) или вещь. Чистая: ничего не пишет (used — память вызова).
+function giveOf361(g,ev,key,used=new Set()){
  const C=bday361Cfg.gift,role=role361(g),far=far361(g),cc=g.country||s.country;
  const G=T361.gifts;
- if(role==='little')return {g,item:fill361(pick361(G.little,'gl|'+key+'|'+g.id),g),far};
- if(role==='partner')return {g,item:fill361(pick361(G.partner,'gp|'+key),g),far};
+ if(role==='little')return {g,item:item361(G.little,'gl|'+key+'|'+g.id,g,used),far};
+ if(role==='partner')return {g,item:item361(G.partner,'gp|'+key,g,used),far};
  const row=bday361Country[s.country]||bday361Def;
  const share=fin361(row[ev==='wed'?'w':'m'])+(['parent','grand'].includes(role)?C.moneyBoost:0);
  if(h361('gm|'+key+'|'+g.id)<share){
@@ -417,8 +456,10 @@ function giveOf361(g,ev,key){
    if(H>0)return {g,money:H,own:H/fx,far};
   }
  }
- const ownHobby=Object.keys(s.hobbies||{}).find(h=>G.hobby[h]);
- return {g,item:ownHobby&&h361('gh|'+key+'|'+g.id)<.5?G.hobby[ownHobby]:fill361(pick361(G.adult,'gi|'+key+'|'+g.id),g),far};
+ // Подарок по вашему увлечению — у одного дарителя (первого, кто о нём вспомнил), у взрослых — свои варианты.
+ const ownHobby=Object.keys(s.hobbies||{}).find(h=>G.adultHobby?.[h]),hk='hobby:'+ownHobby;
+ if(ownHobby&&!used.has(hk)&&h361('gh|'+key+'|'+g.id)<.5){used.add(hk);const x=fill361(G.adultHobby[ownHobby],g);used.add(x);return {g,item:x,far};}
+ return {g,item:item361(G.adult,'gi|'+key+'|'+g.id,g,used),far};
 }
 function applyGifts361(list){
  const z=st361(),t=t361();
@@ -433,7 +474,7 @@ function applyGifts361(list){
 function giftsText361(list,sum){
  const T=T361.give,C=bday361Cfg.gift;
  if(!list.length)return '';
- const parts=list.slice(0,C.max).map(x=>x.money>0?fill361(x.far?T.moneyFar:T.money,x.g,{S:money(x.money)}):fill361(x.far?T.thingFar:T.thing,x.g,{X:x.item}));
+ const parts=list.slice(0,C.max).map(x=>x.money>0?fill361(x.far?T.moneyFar:T.money,x.g,{S:money(x.money)}):fill361(x.far?T.thingFar:T.thing,x.g,{Y:gN361(x.item)}));
  let out=T.head+parts.join(', ');
  if(list.length>C.max)out+=fill361(T.more,null,{K:String(list.length-C.max)});
  out+=sum>0&&list.filter(x=>x.money>0).length>1?fill361(T.total,null,{S:money(sum)}):T.dot;
@@ -456,8 +497,9 @@ function heroGifts361(age,head,plan){
  if(!base.length)return;
  if(P&&!base.includes(P)&&(plan?.how==='party'||plan?.how==='family')&&(P.cohabit||P.married))base.push(P);
  const z=st361();
- for(const p of s.people||[])if(p?.alive&&!base.includes(p)&&z.gv[p.id]!=null&&t-z.gv[p.id]<=bday361Cfg.gift.back&&h361('gb|'+age+'|'+p.id)<bday361Cfg.gift.backP)base.push(p);
- const list=base.filter(g=>g&&g.alive&&fin361(g.age)>=4).map(g=>giveOf361(g,'bd',key));
+ base=base.filter(ok361);
+ for(const p of s.people||[])if(ok361(p)&&!base.includes(p)&&z.gv[p.id]!=null&&t-z.gv[p.id]<=bday361Cfg.gift.back&&h361('gb|'+age+'|'+p.id)<bday361Cfg.gift.backP)base.push(p);
+ const used=new Set(),list=base.filter(g=>ok361(g)&&fin361(g.age)>=4).map(g=>giveOf361(g,'bd',key,used));
  list.sort((a,b)=>fin361(b.money)-fin361(a.money));
  const sum=applyGifts361(list);
  const R=newRec361(head,/^(Ваш день рождения|Тихий день рождения) · /);
@@ -471,9 +513,9 @@ function wedGifts361(W,head){
  const came=(s.wed27580?.guests||[]).map(living).filter(Boolean);
  // Не приехали: позванные гости — переводом; при росписи вдвоём (гостей не звали) — родные от близости wedKin.
  const sign=(s.wed27580?.fmt||W.fmt)==='sign',asked=new Set(W.guests||[]);
- const rest=(s.people||[]).filter(p=>p&&p.alive&&p.id!=='player'&&p.id!==P?.id&&!came.includes(p)&&fin361(p.age)>=18
+ const rest=(s.people||[]).filter(p=>ok361(p)&&p.id!=='player'&&p.id!==P?.id&&!came.includes(p)&&fin361(p.age)>=18
   &&(asked.has(p.id)||sign&&fin361(p.bond)>=bday361Cfg.gift.wedKin&&(typeof relative2757==='function'?relative2757(p):['Мать','Отец','Брат','Сестра','Бабушка','Дедушка'].includes(p.role))));
- const list=[...came.filter(g=>fin361(g.age)>=4).map(g=>giveOf361(g,'wed',key)),...rest.map(g=>giveOf361(g,'wed',key)).filter(x=>x.money>0).map(x=>({...x,far:true}))];
+ const used=new Set(),list=[...came.filter(g=>fin361(g.age)>=4).map(g=>giveOf361(g,'wed',key,used)),...rest.map(g=>giveOf361(g,'wed',key,used)).filter(x=>x.money>0).map(x=>({...x,far:true}))];
  if(!list.length)return;
  list.sort((a,b)=>fin361(b.money)-fin361(a.money));
  const sum=applyGifts361(list),txt=giftsText361(list,sum);
@@ -545,7 +587,7 @@ function askMenu361(q){
   try{save();}catch(e){}
  };
  const opts=askKinds361(age).map(k=>{const pct=askOdds361(k,age);
-  const label=fill361(k==='party'&&age>=11?T.partyTeen:T[k],null,{P:String(pct),X});
+  const label=fill361(k==='party'&&age>=11?T.partyTeen:T[k],null,{P:String(pct),X:gA361(X),Y:gN361(X)});
   return {label,hint:T.hint,noTry351:true,fn:pick(k,pct)};});
  opts.push({label:T.none,hint:T.noneHint,fn:pick('none',null)});
  const spec={kind:'ask361',area:'Детство',build:()=>({rows:[{label:T.rowMoney,value:T.money4[Math.max(0,Math.min(3,step))]}],need:[],more:[],main:opts.slice(0,2).map(o=>o.label),foot:opts.slice(2).map(o=>o.label)})};
@@ -561,45 +603,153 @@ function askMonth361(z){
  z.hk.aq=age;
  if(!(s.pending||[]).some(q=>q?.type==='ask361'))s.pending.push({type:'ask361',n:age});
 }
+// Что сделают родители — чистая: тот же выбор, что исполнит день рождения (прогноз видит его). «Смогут ли заплатить» —
+// условие payExpense23 (expenseParts23 по деньгам взрослых, которые платят за ребёнка).
+function heroPlan361(age){
+ const ps=typeof homeParents298==='function'?homeParents298():[];
+ if(!ps.length||parentLost361())return null;
+ const z=rd361(),P=ps[0],step=step361(),type=ptype361(P);
+ const ask=z?.hk?.ask?.age===age?z.hk.ask:null;
+ let how=ask&&ask.ok&&ask.want!=='none'?(ask.want==='party'&&age>=11?'out':ask.want):ask?.want==='none'?'family':def361(age,step,type);
+ const can=v=>typeof expenseParts23!=='function'||!!expenseParts23(v);
+ let v=heroPrice361(how);
+ if(v>0&&!can(v)){
+  const was=how;how=how==='none'?'none':'family';v=heroPrice361(how);
+  if(how!=='none'&&!can(v)){how='none';v=0;}
+  else if(was==='none')v=0;
+ }
+ return {how,v,P,ps,type,step,ask};
+}
+// Бабушки и дедушки дарят деньгами из своих денег. Чистая; за полгода до дня рождения список фиксируется (z.hk.env) —
+// прогноз и сам день рождения берут одно и то же.
+function grands361(){
+ const C=bday361Cfg.hero;
+ return (s.people||[]).filter(p=>ok361(p)&&['Бабушка','Дедушка'].includes(p.role)).map(g=>{
+  const cc=g.country||s.country,need=cost361(cc)/12,cash=fin361(g.privateCash),amt=need*C.gran;
+  if(cash-amt<need*bday361Cfg.gift.reserve)return null;
+  const fx=cc!==s.country&&typeof fxRate86==='function'?fin361(fxRate86(cc,s.country),1):1,H=nice361(amt*fx);
+  return H>0?{id:g.id,money:H,own:H/fx}:null;
+ }).filter(Boolean);
+}
+function env361(age){const e=rd361()?.hk?.env;return e&&e.age===age?e.list:null;}
+// Через сколько ходов день рождения (0 — в этом ходе месяца): ход, после которого месяц станет месяцем рождения.
+function heroBdIn361(max){
+ const bm=heroBm361();
+ for(let k=0;k<=max;k++)if(cal361(t361()+k).month===bm)return k;
+ return null;
+}
+function envMonth361(z){
+ if(fin361(s.age)+1>=18||!(typeof homeParents298==='function'&&homeParents298().length))return;
+ const k=heroBdIn361(bday361Cfg.hero.envAhead),age=fin361(s.age)+1;
+ if(k==null||z.hk.env?.age===age)return;
+ z.hk.env={age,t:t361(),list:grands361()};
+}
 function heroKid361(age){
  const C=bday361Cfg.hero,T=T361.hero,z=st361(),t=t361();
- const ps=typeof homeParents298==='function'?homeParents298():[];
- if(!ps.length||parentLost361())return;
- const P=ps[0],step=step361(),type=ptype361(P);
- const ask=z.hk.ask?.age===age?z.hk.ask:null;
- let how=ask&&ask.ok&&ask.want!=='none'?(ask.want==='party'&&age>=11?'out':ask.want):ask?.want==='none'?'family':def361(age,step,type);
- let v=heroPrice361(how);
- const pay=(h,val)=>typeof payExpense23==='function'?payExpense23(val,'День рождения','bday361:'+t+':'+h):false;
- if(v>0&&!pay(how,v)){
-  how=how==='none'?'none':'family';v=heroPrice361(how);
-  if(how!=='none'&&!pay(how,v)){how='none';v=0;}
-  else if(how==='none'&&!pay(how,v))v=0;
- }
+ const plan=heroPlan361(age);
+ if(!plan)return;
+ const {P,ps,type,ask}=plan;
+ let {how,v}=plan;
+ if(v>0&&!(typeof payExpense23==='function'&&payExpense23(v,'День рождения','bday361:'+t+':'+how))){how='none';v=0;}
  if(how==='money')s.cash=fin361(s.cash)+v;
  mood361(fin361(C.mood[how]));
  const friends=(s.people||[]).filter(p=>p.alive&&['Друг','Знакомый'].includes(p.role)&&Math.abs(fin361(p.age)-age)<=2&&!far361(p)&&!(typeof kin27==='function'&&kin27(p))).sort((a,b)=>fin361(b.bond)-fin361(a.bond)).slice(0,4);
  if(how==='party'||how==='out')for(const f of friends)rel361(f,{affection:2});
  rel361(P,{affection:ask?.ok?2:1});
- // Бабушки и дедушки дарят деньгами — из своих денег.
- const gifts=(s.people||[]).filter(p=>p.alive&&['Бабушка','Дедушка'].includes(p.role)).map(g=>{
-  const cc=g.country||s.country,need=cost361(cc)/12,cash=fin361(g.privateCash),amt=need*C.gran;
-  if(cash-amt<need*bday361Cfg.gift.reserve)return null;
-  const fx=cc!==s.country&&typeof fxRate86==='function'?fin361(fxRate86(cc,s.country),1):1,H=nice361(amt*fx);
-  return H>0?{g,money:H,own:H/fx,far:far361(g)}:null;
+ // Подарки бабушек и дедушек — список, зафиксированный за полгода (его видел прогноз); у кого денег стало меньше — сколько есть.
+ const fixed=env361(age)||grands361();
+ const gifts=fixed.map(x=>{
+  const g=(s.people||[]).find(p=>p&&p.id===x.id);
+  if(!ok361(g))return null;
+  const own=Math.min(fin361(x.own),Math.max(0,fin361(g.privateCash)));
+  if(!(own>0))return null;
+  return {g,own,money:own>=fin361(x.own)?fin361(x.money):own*fin361(x.money)/fin361(x.own,1),far:far361(g)};
  }).filter(Boolean);
  const sum=applyGifts361(gifts);
+ if(z.hk.env)delete z.hk.env;
  // Запись — зарисовка, не каждый год; просьба (окно) — ответ, всегда.
  if(age<C.minAge)return;
  const gap=C.recGap[0]+Math.floor(h361('hrg|'+fin361(z.hk.rq))*(C.recGap[1]-C.recGap[0]+1));
  const write=!!ask||C.rec.includes(age)||z.hk.rq==null||age-z.hk.rq>=gap;
  if(!write)return;
+ const one=ps.length<2,Q=P.role==='Отец'?'Папа':'Мама',pv={pg:P.gender==='m'||P.role==='Отец'?'m':'f',Q,q:Q.toLowerCase()};
  const X=how==='gift'?heroGift361(age):'',G=friends.map(f=>f.name).join(', ');
- const list=how==='party'?(G?T.t.party:T.t.partyNone):how==='out'?(age>=11?T.t.outTeen:T.t.out):how==='none'?(type==='indiff'?T.t.noneIndiff:T.t.none):T.t[how]||T.t.family;
+ const granny=(s.people||[]).some(p=>p.alive&&p.role==='Бабушка');
+ let list=how==='party'?(G?T.t.party:T.t.partyNone):how==='out'?(age>=11?(one?T.t.outTeen1:T.t.outTeen):T.t.out):how==='money'?(one?T.t.money1:T.t.money):how==='none'?(type==='indiff'?T.t.noneIndiff:T.t.none):T.t[how]||T.t.family;
+ if(!granny)list=list.filter(x=>!/бабушки/.test(x));
  const body=pick361(list,'ht|'+age,z.hk.lt);
- let text=fill361(body,{gender:s.gender},{A:yrs361(age),G,X,S:money(v)});
- if(ask&&ask.want!=='none'){const W=fill361(T.want[ask.want]||'',{gender:s.gender},{X:heroGift361(age)});text+=fill361(ask.ok?T.askOk:T.askNo,null,{W});}
+ let text=fill361(body,{gender:s.gender},{A:yrs361(age),G,X:gA361(X),Y:gN361(X),S:money(v),...pv});
+ if(ask&&ask.want!=='none'){
+  if(ask.ok&&ask.want==='gift'&&how==='gift')text+=T.askOkGift;
+  else{const W=fill361(T.want[ask.want]||'',{gender:s.gender},{X:gA361(heroGift361(age))});text+=fill361(ask.ok?(one?T.askOk1:T.askOk):(one?T.askNo1:T.askNo),null,{W,...pv});}
+ }
  text+=giftsText361(gifts,sum);
  if(rec361(ask?'a':'s',fill361(T.title,null,{A:yrs361(age)}),text)){z.hk.rq=age;z.hk.lt=body;}
+}
+// Прогноз 27514: в месяц дня рождения — деньги, которые придут вам (подростку — «деньги вместо подарка», подарки бабушек и
+// дедушек), разово через depositBack27514 (как «деньги к 18» 275.99). План — та же heroPlan361 на возраст и месяц дня
+// рождения (at27514 на k+1) по деньгам родителей после месяца k (fcPocket67 275.67).
+const fc361={P:null};
+function heroWhen361(n){
+ if(!s||s.dead||!on361()||!rd361()||fin361(s.age)+1>=18||typeof at27514!=='function')return null;
+ if(!(typeof homeParents298==='function'&&homeParents298().length))return null;
+ const m0=fin361(s.clock?.month),bm=heroBm361();
+ for(let k=1;k<=n;k++)if((m0+k)%12===bm)return {k,tick:t361()+k,g:0};
+ return null;
+}
+function heroCalc361(P){
+ const m=typeof fcPocket67!=='undefined'&&fcPocket67?.cash?fcPocket67.cash[P.tick+1]:null;
+ const ad=(typeof minorExpenseAdults137==='function'?minorExpenseAdults137():[]).filter(p=>p&&p.alive),keep=ad.map(p=>[p,p.privateCash]);
+ try{
+  if(m)for(const p of ad)if(Object.prototype.hasOwnProperty.call(m,p.id))p.privateCash=m[p.id];
+  const age=fin361(s.age)+1,env=env361(age)||grands361();
+  const pl=calm361(()=>at27514(P.k+1,()=>heroPlan361(fin361(s.age))));
+  const g=(pl&&pl.how==='money'?fin361(pl.v):0)+env.reduce((n,x)=>n+fin361(x.money),0);
+  return g>=1?g:0;
+ }finally{for(const [p,v] of keep)p.privateCash=v;}
+}
+if(typeof depositBack27514==='function'){
+ const b=depositBack27514;
+ depositBack27514=function(tick,...rest){
+  let v=b.call(this,tick,...rest);
+  try{const P=fc361.P;if(P&&P.tick===tick){P.g=heroCalc361(P);v=fin361(v)+P.g;}}catch(e){console.error(e);}
+  return v;
+ };
+}
+if(typeof forecast27514==='function'){
+ const b=forecast27514;
+ forecast27514=function(n=6,...rest){
+  const keep=fc361.P;let P=null;
+  try{P=heroWhen361(n);}catch(e){P=null;}
+  fc361.P=P;
+  let out;
+  try{out=b.call(this,n,...rest);}finally{fc361.P=keep;}
+  try{
+   if(P&&P.g>=1&&Array.isArray(out)){
+    const r=out.find(x=>x&&x.tick===P.tick);
+    if(r){
+     const dep=fin361(r.once)-P.g;r.once=Math.max(0,dep);r.bday361=P.g;
+     r.notes=(r.notes||[]).filter(x=>!/^вернут залог /.test(x));
+     if(dep>=1)r.notes.push('вернут залог '+money(dep));
+     r.notes.push(fill361(T361.hero.fcNote,null,{S:money(P.g)}));
+    }
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
+}
+// monthlyBudget: поле bday361 (не доход), если день рождения — после ближайшего хода; не внутри хода месяца.
+if(typeof monthlyBudget==='function'){
+ const b=monthlyBudget;
+ monthlyBudget=function(...a){
+  const r=b.apply(this,a);
+  try{
+   if(r&&heroWhen361(1)&&!(typeof inMonth344!=='undefined'&&inMonth344>0)&&!(typeof quiet282!=='undefined'&&quiet282>0)){
+    const g=fin361(forecast27514(1)?.[0]?.bday361);if(g>=1)r.bday361=g;
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
 }
 
 // ======================= Месяц, год, дела =======================
@@ -609,6 +759,7 @@ function month361(){
  kidMonth361(z);
  closeMonth361(z);
  askMonth361(z);
+ envMonth361(z);
 }
 if(B361.autonomousMonth)autonomousMonth=function(...a){
  const out=B361.autonomousMonth.apply(this,a);
@@ -637,6 +788,8 @@ if(B361.finishTask)finishTask=function(t,...r){
 };
 // Подготовка праздника идёт по календарю (праздник — в свой месяц), часы стоят в неделе; отмена до начала — деньги назад.
 try{if(typeof time276==='object'&&time276?.always instanceof Set)time276.always.add('bday361');}catch(e){}
+// Наследник 274: решения по зерну жизни (желания детей, подарки, просьбы) — свои, не повтор прежнего героя.
+try{if(typeof heroKeys27568!=='undefined'&&Array.isArray(heroKeys27568)&&!heroKeys27568.includes('2752|361|'))heroKeys27568.push('2752|361|');}catch(e){}
 try{if(typeof prepaid27573!=='undefined'&&prepaid27573&&!prepaid27573.bday361)prepaid27573.bday361={back:true,pay:['День рождения ребёнка']};}catch(e){}
 
 // ======================= «Ожидают ответа» =======================

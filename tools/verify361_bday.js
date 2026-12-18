@@ -276,6 +276,33 @@ const EXTRA361 = () => {
       await P.ctx.close();
     }
 
+    // ---------- 10б. Прогноз = факт у героя-ребёнка: день рождения внутри окна, подарки бабушек, деньги подростку ----------
+    for (const age of [9, 15]) {
+      const P = await page(browser, { country: 'ru', gender: 'm', age: '0' });
+      await P.pg.evaluate(EXTRA); await P.pg.evaluate(EXTRA361);
+      const rf = await ev(P.pg, age => {
+        const out = {};
+        if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+        __grow(age); __month(); __month();
+        for (const role of ['Бабушка', 'Дедушка']) { const g = __person(role, 70, 66, role === 'Бабушка' ? 'f' : 'm'); g.privateCash = c().cost * 3; }
+        s.birthMonth = (s.clock.month + 3) % 12;
+        if (age === 15) s.bday361.hk.ask = { age: 16, want: 'money', ok: true, t: s.clock.ticks };
+        __month(); // за полгода до дня рождения список подарков бабушек фиксируется
+        out.env = s.bday361.hk.env && s.bday361.hk.env.list.length;
+        out.mb = monthlyBudget().bday361 || 0;
+        const F6 = forecast27514(6); out.note = F6.map(r => (r.notes || []).find(x => /^день рождения \+/.test(x))).filter(Boolean);
+        __money6(out);
+        out.diff = out.F.map((f, i) => out.fact[i] - f);
+        out.rec = (s.log.find(e => /^Ваш день рождения/.test(e.title)) || {}).text || null;
+        out.age2 = s.age; out.bad = __bad();
+        return out;
+      }, age);
+      note(JSON.stringify(rf).slice(0, 900));
+      check(!rf.error && rf.env >= 2 && rf.note && rf.note.length === 1 && rf.diff && rf.diff.every(d => Math.abs(d) < 1) && rf.age2 === age + 1, '10б. герой-ребёнок ' + age + ' лет: день рождения в окне прогноза — подарки бабушек' + (age === 15 ? ' и деньги вместо подарка' : '') + ', прогноз = факт', rf.error || rf);
+      check(!rf.error && (rf.rec == null || /Подарки: /.test(rf.rec)) && !P.errors.length && rf.bad && !rf.bad.length, '10б. запись с подарками, ошибок и NaN нет', rf.error || [rf.rec, P.errors.slice(0, 2), rf.bad]);
+      await P.ctx.close();
+    }
+
     // ---------- 6–10 ----------
     const r6 = await ev(pg, () => {
       const out = {};
@@ -299,12 +326,18 @@ const EXTRA361 = () => {
       const wr = s.log.find(e => e.title === 'Ваша свадьба' || e.title === 'Гражданский союз');
       out.wed = { married: P.married, rec: wr?.text || null };
       // 8. Дни рождения близких.
-      const sis = __person('Сестра', 70, s.age + 2, 'f'); sis.birthMonth = s.clock.month; if (sis.bio27) delete sis.bio27.born;
+      const sis = __person('Сестра', 70, s.age + 2, 'f'); sis.birthMonth = s.clock.month; if (sis.bio27) delete sis.bio27.born; s.bday361.cl = null;
       const items = __b().filter(i => i.ref.id.startsWith('c|')); out.close = { items: items.map(i => i.title + ' / ' + i.note) };
       if (items[0]) { openDecision24('b361', items[0].ref.id); out.close.labels = __labels(); const c8 = s.cash; __click(/^Подарок · /); out.close.spent = c8 - s.cash; __close(); out.close.gv = !!(s.bday361.gv[sis.id] != null); }
-      const fr2 = __person('Друг', 85, s.age, 'f'); fr2.character43 = { ids: ['trait-24'] }; bday361Cfg.close.hurtTrait = 1; s.bday361.fg = {}; fr2.birthMonth = s.clock.month; if (fr2.bio27) delete fr2.bio27.born;
+      const fr2 = __person('Друг', 85, s.age, 'f'); fr2.character43 = { ids: ['trait-24'] }; bday361Cfg.close.hurtTrait = 1; s.bday361.fg = {}; if (s.wed359 && s.wed359.fg) delete s.wed359.fg.rAll; fr2.birthMonth = s.clock.month; if (fr2.bio27) delete fr2.bio27.born; s.bday361.cl = null;
       __month();
       out.close.miss = { mem: (fr2.memories || []).some(m => /не поздравили/.test(m)), rec: !!__recRe(new RegExp('^Забыли · ' + fr2.name + '$')) };
+      // 8б. «Забыли» 359 о партнёре: обида как была, запись — не чаще раза в 36 мес.; общий потолок «Забыли» 359 и 361.
+      s.wed359.fg = {}; s.bday361.fg = {}; P.character43 = { ids: ['trait-24'] };
+      const nf = () => __recAll(new RegExp('^Забыли · ' + P.name + '$')).length, st0 = P.inner.strain, n0 = nf();
+      pdMiss359({ key: 'pb|' + P.id + '|1', kind: 'pb', p: P }, false); const n1 = nf(), st1 = P.inner.strain, cap = forgotOk361();
+      s.wed359.fg[P.id] -= 13; pdMiss359({ key: 'pb|' + P.id + '|2', kind: 'pb', p: P }, false);
+      out.f359 = { recs: [n0, n1, nf()], strain: [st0, st1, P.inner.strain], cap };
       // 9. Старое сохранение — снимок в первый месяц, без обид задним числом.
       const k9 = __bdKid(7, 'm'); delete s.bday361; const s9 = k9.inner.strain;
       __month(); out.old = { st: !!s.bday361, strain: [s9, k9.inner.strain], t0: s.bday361 && s.bday361.t0 };
@@ -323,6 +356,7 @@ const EXTRA361 = () => {
     check(r6.wed && r6.wed.married && /Подарки: /.test(r6.wed.rec || ''), '7. свадьба 359 — подарки в записи', r6.wed);
     check(r6.close && r6.close.items.length >= 1 && (r6.close.labels || []).includes('Поздравить') && r6.close.spent > 0 && r6.close.gv, '8. день рождения сестры: пункт, подарок (цена = списание)', r6.close);
     check(r6.close && r6.close.miss && r6.close.miss.mem && r6.close.miss.rec, '8. злопамятная подруга — забыли: обида и запись', r6.close && r6.close.miss);
+    check(r6.f359 && r6.f359.recs[1] === r6.f359.recs[0] + 1 && r6.f359.recs[2] === r6.f359.recs[1] && r6.f359.strain[2] > r6.f359.strain[1] && r6.f359.strain[1] > r6.f359.strain[0] && r6.f359.cap === false, '8б. 359: «Забыли» о партнёре — обида каждый раз, запись реже; общий потолок «Забыли»', r6.f359);
     check(r6.old && r6.old.st && r6.old.strain[0] === r6.old.strain[1], '9. старое сохранение — снимок, без обид задним числом', r6.old);
     check(r6.f10 && JSON.stringify(r6.f10.F) === JSON.stringify(r6.f10.fact), '10. прогноз = факт (праздник оплачен сразу, забытый день рождения денег не двигает)', r6.f10);
     check(r6.bad && !r6.bad.length, '6–10. NaN нет', r6.bad);

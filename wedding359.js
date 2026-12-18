@@ -830,8 +830,21 @@ function pdMiss359(x,chosen){
  fg[P.id]=t;
  relp359(P,{strain:partner?C.hurt:C.hurtSoft},partner?'cold':null);
  mem359(P,fill359(T.missMem,P,{E:T.ev[x.kind]}));
- log(fill359(T.missTitle,P),fill359(x.kind==='an'?T.missAn:x.kind==='mt'?T.missMt:T.missPb,P),'Семья',false);
+ // 361: обида — как была, запись реже: о партнёре раз в recPartner мес., о родителе раз в recKin, любая «Забыли» (359 и
+ // 361) — не чаще раза в recAll; вариант текста не тот же, что в прошлый раз о том же человеке.
+ const lr=fg['r'+P.id];
+ if(lr!=null&&t-lr<(partner?fin359(C.recPartner):fin359(C.recKin))||t-forgotLast359()<fin359(C.recAll))return true;
+ const L=x.kind==='an'?T.missAn:x.kind==='mt'?T.missMt:T.missPb,list=Array.isArray(L)?L:[L];
+ let i=Math.floor(h359('mt|'+x.key)*list.length)%list.length;if(list.length>1&&list[i]===fg['t'+P.id])i=(i+1)%list.length;
+ const top=s.log?.[0];
+ log(fill359(T.missTitle,P),fill359(list[i],P),'Семья',false);
+ if(s.log?.[0]!==top){fg['r'+P.id]=t;fg['t'+P.id]=list[i];fg.rAll=t;}
  return true;
+}
+// 361: когда последний раз писали «Забыли» (359 — о партнёре и родителях, 361 — о детях и близких): общий потолок.
+function forgotLast359(){
+ const a=[s?.wed359?.fg?.rAll,s?.bday361?.fg?.kAll,s?.bday361?.fg?.cAll].filter(Number.isFinite);
+ return a.length?Math.max(...a):-1e9;
 }
 function pdMonth359(z){
  const t=t359();
