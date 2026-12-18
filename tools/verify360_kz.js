@@ -2,7 +2,7 @@
 // подгонка смертности и службы) и включение страны (ready снят).
 //   node tools/verify360_kz.js           — с индексом цен 294
 //   INF=off node tools/verify360_kz.js   — без индекса
-//   BASE=1 — index.html и все файлы игры из REF (по умолчанию origin/main): данных Д2 нет, страна не готова — падает.
+//   BASE=1 — index.html и все файлы игры из REF (по умолчанию ca2696e4 — сборка до 360; 364): данных Д2 нет, страна не готова — падает.
 //   ONLY=0,1,2,3,4 — только эти разделы; MONTHS=60 — сколько месяцев жизней (разделы 2–4).
 // Разделы: 0 — подключение (?v=360, offline-assets, кэш 317.124, CHANGES-360, CLAUDE.md, release-suite, text_audit);
 // 1 — данные без браузера (vm): строки Д2 у kz есть, страна готова (countriesOf, выбор), ЕАЭС, цены машин kz, паспорт CC=kz —
@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const det = require('./det27567.js');
 const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'origin/main', INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'ca2696e4' /* 364: сборка до 360 — origin/main теперь сам с 360 */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 60);
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };

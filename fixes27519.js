@@ -131,7 +131,7 @@ const where27519={nl:['Нидерланды','в Нидерландах'],rs:['�
  kz:['Казахстан','в Казахстане']};
 function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);}
 function In27519(cc){const t=in27519(cc);return t.charAt(0).toUpperCase()+t.slice(1);}
-const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'as',kr:'as',cn:'as',th:'as',in:'as',id:'as',au:'as'};
+const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'as',kr:'as',cn:'as',th:'as',in:'as',id:'as',au:'as',kz:'as'/* 364: Казахстан — дальний перелёт до клиник Испании, США, Канады, Мексики (Алматы — Мадрид ≈ 6 тыс. км; C) */};
 // Деньги игры — в валюте страны по курсу economy97 (евро 2021 года).
 function fx27519(cc){const e=typeof economy97!=='undefined'&&economy97.countries?.[cc]?.fx;return e||(typeof fxRates86!=='undefined'&&fxRates86[cc])||1;}
 function eur27519(x,cc=s.country){return Math.round(x*fx27519(cc));}

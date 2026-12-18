@@ -221,6 +221,8 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
       const sis = __person('Сестра', 60, 34, 'f'); familyState27();
       sis.bio27.job = { title: 'Работа', incomeRatio: 1, cls301: 1 }; sis.privateCash = countries.br.cost * 3;
       const kid = __person('Племянник', 40, 6, 'm'); familyState27(); kid.bio27.parents = [sis.id]; kid.city18 = sis.city18;
+      /* 364: сестра с доверием 60 может сама помочь герою в трудный месяц (engine05 «Семья помогла», −1% расходов страны из её кошелька) — с 360 случайные числа выпадают так, что помогает; проверка — только о детях, помощь закрыта на этот месяц */
+      try { engineState05(); s.eventLedger05['family.practicalAid:' + sis.id] = { tick: s.clock.ticks + 1, policy: 'state', signature: '' }; } catch (e) {}
       const x = s.clock; x.ticks++; const due = kidsBill301().pay[sis.id] || 0;
       const c0 = sis.privateCash;
       // 308: кошелёк родни — wallet308 (траты сверх обязательного, дети — после).

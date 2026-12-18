@@ -76,7 +76,7 @@ function fx363(k,P,e,key){
  if(P){
   const q={};if(e.pt)q.trust=e.pt;if(e.pa)q.affection=e.pa;if(e.ps<0)q.strain=e.ps;
   if(Object.keys(q).length)calm363('relp|'+key+'|'+P.id,()=>{try{rel(P,q);}catch(err){}});
-  if(e.ps>0)calm363('relps|'+key+'|'+P.id,()=>{try{if(typeof withCause27547==='function')withCause27547('kids',rel,null,[P,{strain:e.ps}]);else rel(P,{strain:e.ps});}catch(err){}});
+  if(e.ps>0)calm363('relps|'+key+'|'+P.id,()=>{try{if(typeof withCause27547==='function')withCause27547('step'/* 364: своя причина сводной семьи (было 'kids') */,rel,null,[P,{strain:e.ps}]);else rel(P,{strain:e.ps});}catch(err){}});
  }
  if(e.mood)s.mood=clamp363(fin363(s.mood,50)+e.mood,0,100);
 }

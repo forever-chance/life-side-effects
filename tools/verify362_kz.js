@@ -3,7 +3,7 @@
 // (business362-data.js, docs/names271 → org271-data.js).
 //   node tools/verify362_kz.js           — с индексом цен 294
 //   INF=off node tools/verify362_kz.js   — без индекса
-//   BASE=1 — index.html и файлы данных из REF (по умолчанию origin/main), новые файлы Д3 из index.html снимаются: падает.
+//   BASE=1 — index.html и файлы данных из REF (по умолчанию e2430ca2 — сборка до 362; 364), новые файлы Д3 из index.html снимаются: падает.
 //   ONLY=0,1,2,3,4 — только эти разделы.
 // Разделы: 0 — подключение (порядок файлов, ?v=362, offline-assets, кэш 317.126, CHANGES-362, CLAUDE.md, text_audit, release-suite);
 // 1 — фильмы: 17 новых (F0564…), прежние на месте, поля, нет повторов, строк в csv столько же, сколько в каталоге;
@@ -15,7 +15,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const ORD = require('./order_check');
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'origin/main', INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'e2430ca2' /* 364: сборка до 362 — origin/main теперь сам с 362 */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
 const local = f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : null;
