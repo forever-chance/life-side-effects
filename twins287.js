@@ -315,7 +315,7 @@ function saveMulti287(ids,givens,index){
    // Варианта с той же фамилией у ребёнка нет (у старшего его убрали как повтор) — та же фамилия в его роде.
    if(opt&&idx<0&&typeof genderSurname256==='function'){
     const parts=opt.parts.map(n=>genderSurname256(n,k.gender,country));
-    if(k.surname!==parts.join(opt.joiner||' ')){setPersonName256(k,givens[i],parts,opt.joiner||' ');k.birthSurname256=k.surname;}
+    if(k.surname!==parts.join(opt.joiner||' ')){const g370=typeof pick370==='object'?pick370:{n:0};g370.n++;try{setPersonName256(k,givens[i],parts,opt.joiner||' ');}finally{g370.n--;}k.birthSurname256=k.surname;} // 370: имя, выбранное игроком, проверка «имя ≠ фамилия» (names27511.js) не трогает
    }
   });
  }finally{log=keepLog;}
