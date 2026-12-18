@@ -231,7 +231,7 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
         return out;
       });
       check(!r.error && r.n && r.n.m === 12 && r.n.kind === 'job', '3. США: интернатура школьного психолога 12 мес. с зарплатой', r.n);
-      check(!r.error && r.title === 'Интернатура школьного психолога', '3. вакансия — «Интернатура школьного психолога»', r.title);
+      check(!r.error && r.title === 'Школьный психолог-интерн', '3. вакансия — «Школьный психолог-интерн»', r.title);
       check(!r.error && r.oldOk === true && r.old === 12, '3. старый диплом психологии открывает школьного психолога, но от стажировки не освобождает', [r.oldOk, r.old]);
       check(!r.error && r.other.every(x => !x), '3. у тьютора, социального педагога, опеки стажировки нет', r.other);
       check(!errors.length, '3. без ошибок страницы', errors.slice(0, 3));
@@ -265,6 +265,8 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
         out.skills = professions16.filter(p => !(typeof skills318Prof !== 'undefined' && skills318Prof[p.id]) && !(prof290Data.aliases || {})[p.id]).map(p => p.id);
         out.lvl = NEWS.map(id => Number.isFinite(profLevel318(id)));
         out.lad = [ladder27524.inclusiontutor && ladder27524.inclusiontutor[2], ladder27524.guardianship && ladder27524.guardianship[2]];
+        /* 371 (проверка): перенос 318 между прежними специальностями — как до 371 (юриспруденция и соцработа не связаны), с новыми — по словарю */
+        { const w = (i, j) => (nb318(i).find(([k]) => k === j) || [])[1] || 0; out.nb = { lawSw: w('law', 'socialwork'), swLaw: w('socialwork', 'law'), lawSp: w('law', 'socialped'), edPsy: w('edpsych', 'psychology'), swSp: w('socialwork', 'socialped') }; }
         const emp = { n: 0, bad: [], cities: 0, own: {} };
         for (const cc of countriesOf()) for (const city of cities[cc]) {
           const ro = orgRoster271(cc, city); if (!ro) continue; emp.cities++;
@@ -307,6 +309,7 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
       check(!r.error && r.skills.length === 0, '5. навык 318 у каждой профессии игры', r.skills);
       check(!r.error && r.lvl.every(Boolean), '5. profLevel318 считается у новых', r.lvl);
       check(!r.error && r.lad[0] === 'Координатор инклюзии' && r.lad[1] === 'Начальник отдела опеки', '5. лестница 275.24: названия ступеней', r.lad);
+      check(BASE || !r.error && r.nb && r.nb.lawSw === 0 && r.nb.swLaw === 0 && r.nb.lawSp === .5 && r.nb.edPsy === .6 && r.nb.swSp === .6, '5. перенос навыков 318: прежние специальности — как до 371 (юриспруденция ↔ соцработа — 0), новые — по словарю', r.nb);
       check(!r.error && r.emp.n === r.emp.cities * 4 && r.emp.cities >= 180 && !r.emp.bad.length, '5. работодатели: новые профессии — в организациях своего направления, своё место — где оно есть', r.emp && r.emp.bad.slice(0, 5));
       check(!r.error && r.emp.own.schoolpsych > 100, '5. работодатели: школьный психолог — в школе (в большинстве городов)', r.emp && r.emp.own);
       check(!r.error && r.prac === 'Тьютор на семью' && r.pracNo && r.pracYes === '' && r.pracOther, '5. своя практика 343: «Тьютор на семью» — после диплома (в России — бакалавриат); у остальных — нет', [r.prac, r.pracNo, r.pracYes]);

@@ -84,6 +84,44 @@ if(prof371On&&B371.uniSpecialties290)uniSpecialties290=function(uniId,field,...r
  }catch(e){console.error(e);return list;}
 };
 
+// ---------- перенос навыков 318 ----------
+/* 371 (проверка): словарь 290 дописал прежним специальностям выпуск и смежность новых профессий («Юриспруденция» — смежна
+   опеке, опеку выпускает «Социальная работа»), и перенос 318 между самими прежними специальностями сдвинулся
+   (юриспруденция ↔ социальная работа — 0 → 0,5: навык соцработника у юриста и навык юриста у соцработника). Пары прежних
+   специальностей — как до 371 (без новых профессий в выпуске и смежности), пары с новыми специальностями — по словарю.
+   Кэш nb318Cache — память страницы (skills318.js), в сохранение не идёт. */
+const sp371=new Set(fill371);
+if(prof371On&&typeof nb318==='function'&&typeof prof290Data!=='undefined'){
+ const base=nb318;
+ const build=()=>{
+  const S=prof290Data.specs,ids=Object.keys(S),save=[];
+  let old=null;
+  try{
+   for(const id of ids){
+    const sp=S[id];
+    if(Array.isArray(sp.g)&&sp.g.some(r=>r&&new371.has(r[0]))){save.push([sp,'g',sp.g]);sp.g=sp.g.filter(r=>!(r&&new371.has(r[0])));}
+    if(Array.isArray(sp.a)&&sp.a.some(p=>new371.has(p))){save.push([sp,'a',sp.a]);sp.a=sp.a.filter(p=>!new371.has(p));}
+   }
+   nb318Cache=null;base('');old=nb318Cache;
+  }finally{for(const [sp,k,v] of save)sp[k]=v;}
+  nb318Cache=null;base('');
+  const full=nb318Cache;if(!old||!full)return;
+  const out={};
+  for(const i of ids){
+   if(sp371.has(i)){out[i]=full[i]||[];continue;}
+   const o=new Map(old[i]||[]),f=new Map(full[i]||[]),list=[];
+   for(const j of ids){if(j===i)continue;const w=sp371.has(j)?f.get(j):o.get(j);if(w>0)list.push([j,w]);}
+   out[i]=list;
+  }
+  nb318Cache=out;
+ };
+ nb318=function(id,...rest){
+  if(!nb318Cache)try{build();}catch(e){console.error(e);nb318Cache=null;}
+  return base.call(this,id,...rest);
+ };
+ try{nb318Cache=null;}catch(e){}
+}
+
 // ---------- старый диплом — база направления ----------
 function oldDip371(d,p){return !!d&&typeof new295==='function'&&!new295(d)&&d.field===p.field;}
 // Старый диплом другого направления, чья специальность выпускает профессию («Психология» в «Уходе» — школьного психолога).
