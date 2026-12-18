@@ -99,7 +99,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     // Литералы, оставленные сознательно (CHANGES-356): портреты creation36, языки fixes257, data-файлы — те же наборы, что в реестре.
     const dataLists = [['traits2772-data.js', 'south'], ['childhood298-data.js', 'south'], ['biz330-data.js', 'south'], ['practice343-data.js', 'south'], ['inflation294-data.js', 'euro']];
     const dbad = [];
-    for (const [f, g] of dataLists) { const a = arrays(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).out.filter(x => x.codes.length === C.groups[g].length); if (!a.length || a.some(x => x.key !== C.groups[g].slice().sort().join(' '))) dbad.push(f + ' ' + g + ': ' + JSON.stringify(a.map(x => x.codes))); }
+    for (const [f, g] of dataLists) { const a = arrays(fs.readFileSync(path.join(ROOT, f), 'utf8'), f).out.filter(x => x.codes.length === C.groups[g].length && x.codes.some(cc => C.groups[g].includes(cc))) /* 372: другой список той же длины (inflation294: ru tr eg pl kz ke) — не группа */; if (!a.length || a.some(x => x.key !== C.groups[g].slice().sort().join(' '))) dbad.push(f + ' ' + g + ': ' + JSON.stringify(a.map(x => x.codes))); }
     check(!BASE && !dbad.length, '1. data-файлы (юг: 2772, 298, 330, 343; евро: 294) совпадают с реестром', dbad);
     // Вне правленых файлов больше нет копий этих групп (кроме creation36 — портреты, и data-файлов).
     const html = rd('index.html') || '', all = ORD.scripts(html).filter(f => !/^vendor\//.test(f) && !/data\d*\.js$|-data\.js$/.test(f) && f !== 'countries-registry.js');
@@ -113,7 +113,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     const files = {};
     async function page({ old = false, seed = 356, country = 'br', age = '0', gender = 'f' } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; /* 360: побайтово — kz снова не готова */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke']; /* 360: побайтово — kz снова не готова; 372: и ke (открыта позже) */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

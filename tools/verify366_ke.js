@@ -89,7 +89,10 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(!errs.length, '1. файлы игры грузятся без ошибок', errs.slice(0, 5));
     const miss = D1.filter(p => { const v = ev(p); return v == null || (typeof v === 'object' && !Object.keys(v).length); });
     check(!miss.length, '1. строки основы у ke есть: ' + (D1.length - miss.length) + ' из ' + D1.length, miss);
-    check(ev("countryReady357('ke')") === false && ev("countriesOf().includes('ke')") === false && ev("countryRegistry356.meta.ke.ready") === false && ev("countryRegistry356.known.includes('ke')") === true, '1. Кения в реестре, но не готова (ready:false): нет в countriesOf() и в выборе');
+    /* 372: Кения открыта (ready снят) — до 372 не готова, с 372 готова и в countriesOf() */
+    const open372 = !/\n\s*ke:\{[^\n]*ready:false/.test(rd('countries-registry.js') || '');
+    const rdy = open372 ? (ev("countryReady357('ke')") === true && ev("countriesOf().includes('ke')") === true && ev("countryRegistry356.meta.ke.ready") !== false) : (ev("countryReady357('ke')") === false && ev("countriesOf().includes('ke')") === false && ev("countryRegistry356.meta.ke.ready") === false);
+    check(rdy && ev("countryRegistry356.known.includes('ke')") === true, '1. Кения в реестре' + (open372 ? ' и готова (372): в countriesOf() и в выборе' : ', но не готова (ready:false): нет в countriesOf() и в выборе'));
     const m = ev("(()=>{const e=economy97.countries,C=countries,R=cc=>12*e[cc].salary/C[cc].cost;return {wage:C.ke.wage,salary:e.ke.salary,cost:C.ke.cost,Rke:R('ke'),Rde:R('de'),T:inflation2943.rows.ke.T,K:inflation2943.rows.ke.K,om:inflation2943.rows.ke.om,fx:fxRates86.ke,efx:e.ke.fx,cur:C.ke.currency,city:C.ke.city,first:cities.ke[0],lang:country16.ke[0]}})()") || {};
     check(Math.abs(m.wage / (m.salary * 12 * 1.2) - 1) < .002 && Math.abs(m.Rke / (m.T * m.Rde) - 1) < .02 && m.K === 1 && m.om === 1 && m.fx === m.efx && m.cur === 'KSh' && m.city === 'Найроби' && m.first === 'Найроби' && m.lang === 'sw',
       '1. деньги в согласованной мере: wage = 12·salary·1,2 (K = 1), 12·salary / cost = T·R(de) (om = 1), курс игры = курс economy97, шиллинги, Найроби — первый город, язык sw', m);

@@ -47,8 +47,9 @@ const countryRegistry356 = (function(){
      -ов/-ова по правилу ru. 360 «Казахстан, Д2»: данные готовы (Д1 358, Д2 360) — ready снят, страна в выборе. */
   kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru'},
   /* 366 «Кения, основа»: суахили — язык страны, английский — второй язык работы, учёбы и документов во всех городах
-     (lang357.js, native357.ke); фамилия одна для обоих полов. ready:false — данные заводятся (Д1 366), в выборе страны нет. */
-  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn',ready:false}
+     (lang357.js, native357.ke); фамилия одна для обоих полов. 372 «Кения, Д3: культура и открытие»: данные готовы (Д1 366, Д2 370,
+     Д3 372) — ready снят, страна в выборе. */
+  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn'}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.

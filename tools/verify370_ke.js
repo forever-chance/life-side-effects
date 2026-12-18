@@ -81,7 +81,10 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     check(!errs.length, '1. файлы игры грузятся без ошибок', errs.slice(0, 5));
     const miss = D2.filter(p => { const v = ev(p); return v == null || (typeof v === 'object' && !Object.keys(v).length); });
     check(!miss.length, '1. строки Д2 у ke есть: ' + (D2.length - miss.length) + ' из ' + D2.length, miss);
-    check(ev("countryReady357('ke')") === false && ev("countriesOf().includes('ke')") === false && ev("countryRegistry356.meta.ke.ready") === false, '1. Кения по-прежнему не готова (ready:false): нет в countriesOf() и в выборе');
+    /* 372: Кения открыта (ready снят) — до 372 не готова, с 372 готова и в countriesOf() */
+    const open372 = !/\n\s*ke:\{[^\n]*ready:false/.test(rd('countries-registry.js') || '');
+    const rdy = open372 ? (ev("countryReady357('ke')") === true && ev("countriesOf().includes('ke')") === true && ev("countryRegistry356.meta.ke.ready") !== false) : (ev("countryReady357('ke')") === false && ev("countriesOf().includes('ke')") === false && ev("countryRegistry356.meta.ke.ready") === false);
+    check(rdy, open372 ? '1. Кения готова (372): в countriesOf() и в выборе' : '1. Кения по-прежнему не готова (ready:false): нет в countriesOf() и в выборе');
     const hol = ev("JSON.stringify([holidayDate178('ke',2024).toISOString().slice(0,10),holidayDate178('ke',2025).toISOString().slice(0,10),regionalHoliday178('ke','Найроби',10)&&regionalHoliday178('ke','Найроби',10)[1],regionalHoliday178('ke','Момбаса',12)&&regionalHoliday178('ke','Момбаса',12)[1],localCalendar99.ke[1],addedHolidays178.ke[0],namedHolidays130.ke.length])");
     check(hol === JSON.stringify(['2024-04-10', '2025-03-31', 'Машуджаа', 'Джамхури', 'Мадарака', 'Ид-уль-Фитр', 4]), '1. праздники Кении: Мадарака (июнь), Ид-уль-Фитр по лунному году (10.04.2024, 31.03.2025), Машуджаа (октябрь), Джамхури (декабрь)', hol);
     check(ev("resid305.doctor.ke[0]===12&&resid305.doctor.ke[1]==='job'&&resid305.doctor.ke[3]==='before'&&residTitles305.doctor.ke==='Врач-интерн'") === true, '1. врач в Кении — год интернатуры (12 мес., с допуском), «Врач-интерн»');

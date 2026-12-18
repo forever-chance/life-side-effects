@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'docs', 'plans', 'concerts')
 OUT = os.path.join(ROOT, 'concerts292-data.js')
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-C25 = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+C25 = list(_C357.KNOWN)  # 357: страны реестра (были вшиты 25); 372: и те, что заводятся (как names271, org271 с 358) — артисты страны собираются заранее
 
 # Жанры (18): [на афише, в предложении].
 GENRES = {
@@ -91,7 +91,7 @@ TOUR = {
     # местный артист другой страны: только арена и стадион, только A и B
     'near': 0.12, 'far': 0.03,
     'regions': [['es', 'mx'], ['us', 'uk', 'ca', 'au'], ['fr', 'ca', 'ma'], ['eg', 'ma'], ['de', 'nl', 'no'],
-                ['ru', 'rs', 'pl'], ['ru', 'kz'], ['jp', 'kr', 'cn', 'th'], ['in', 'id']],
+                ['ru', 'rs', 'pl'], ['ru', 'kz'], ['za', 'ke'], ['jp', 'kr', 'cn', 'th'], ['in', 'id']],
     # цель на город в месяц: A 5 (4–6), B 3 (2–4), C 2–3; настоящих показываем не больше 6
     'quota': {'A': [4, 5, 6], 'B': [2, 3, 4], 'C': [2, 3]}, 'maxReal': 6,
     'gap': 6,  # один артист в одном городе — не чаще раза в 6 месяцев

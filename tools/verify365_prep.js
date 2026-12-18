@@ -53,7 +53,8 @@ function loadGame(over = {}, win = {}) {
   return { ev: x => { try { return vm.runInContext(x, ctx); } catch (e) { return 'ERR ' + e.message; } }, errs };
 }
 // реестр с новой страной ke (ready:false, без данных)
-const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];").replace(/(\n  kz:\{[^\n]*\})\n/, "$1,\n  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn',ready:false}\n");
+const withKe = reg => { /* 372: ke открыта — «новая страна без данных» теперь выдуманный код xn */ const t = String(reg || '').replace(/(const known = \[[^\]]*)\];/, "$1,'xn'];"); const i = t.indexOf('\n };'); return i < 0 ? t : t.slice(0, i) + ",\n  xn:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn',ready:false}" + t.slice(i); };
+const NEWCC = 'xn';
 
 (async () => {
   console.log((BASE ? 'BASE: index.html, правленые файлы и инструменты из ' + REF : 'код: 365') + (INF === 'off' ? ' · INF=off' : ' · с индексом'));
@@ -87,9 +88,9 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
     const fileArt = fs.readdirSync(path.join(ROOT, 'dossier-art114')).filter(f => /-modest\.webp$/.test(f)).map(f => f.split('-')[0]).sort().join();
     check(n && n.R.groups.dossierArt && n.R.groups.dossierArt.slice().sort().join() === fileArt, '1. dossierArt = страны с картинками в dossier-art114/');
     const G = loadGame({ 'countries-registry.js': withKe(reg) });
-    check(!G.errs.length && G.ev("countryRegistry356.known.includes('ke')") === true && G.ev("countriesOf().includes('ke')") === false && G.ev("countryHidden357('ke')") === true && G.ev('countriesOf().length') === require('./lib/countries').ALL.length,
-      '1. новая страна в реестре без данных (ke, ready:false): игра грузится без ошибок, ke скрыта, готовых стран столько же', G.errs.slice(0, 4));
-    check(G.ev("dossierArt114('ke', true)") === '', '1. досье новой страны без картинок — без картинки, без ошибки', G.ev("dossierArt114('ke', true)"));
+    check(!G.errs.length && G.ev("countryRegistry356.known.includes('xn')") === true && G.ev("countriesOf().includes('xn')") === false && G.ev("countryHidden357('xn')") === true && G.ev('countriesOf().length') === require('./lib/countries').ALL.length,
+      '1. новая страна в реестре без данных (xn, ready:false): игра грузится без ошибок, ke скрыта, готовых стран столько же', G.errs.slice(0, 4));
+    check(G.ev("dossierArt114('xn', true)") === '', '1. досье новой страны без картинок — без картинки, без ошибки', G.ev("dossierArt114('xn', true)"));
   }
   // ---------- 2. Паспорт ----------
   if (on(2)) {
@@ -99,8 +100,8 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
     check(/ukVisa106 [^\n]*по правилу/.test(p.out) && /world329 [^\n]*по правилу/.test(p.out) && !/dossier87\.js:\d+/.test(p.out.split('Списки кодов')[1] || ''), '2. списки кодов в коде: визы — по правилу (passport357), кухни world329 — по правилу, dossier87 — больше не список');
     const k = sh(passportCmd + ' --check-new', { CC: 'kz' });
     check(k.ok && /дыр нет/.test(k.out), '2. --check-new у kz — выход 0', k.out.slice(-400));
-    const e = sh(passportCmd + ' --check-new', { CC: 'ke' });
-    check(!e.ok && e.code === 1 && /^ДЫРА ke /m.test(e.out) && /ДЫРА ke filmCatalog269/.test(e.out) && (/ДЫРА ke visas86\.js:\d+ ukVisa106/.test(e.out) !== (() => { const t = local('country357-data.js') || '', i = t.indexOf('const passport357'), j = t.indexOf('const entry357'); return i >= 0 && t.slice(i, j > i ? j : undefined).includes('ke:'); })()) /* 366.1: дыра виз ke — ровно тогда, когда у ke нет строки passport357 */ && !/ДЫРА ke extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
+    const e = sh(passportCmd + ' --check-new', { CC: NEWCC }); /* 372: ke открыта (выход 0) — дыры показывает выдуманная xn */
+    check(!e.ok && e.code === 1 && /^ДЫРА xn /m.test(e.out) && /ДЫРА xn filmCatalog269/.test(e.out) && (/ДЫРА xn visas86\.js:\d+ ukVisa106/.test(e.out) !== (() => { const t = local('country357-data.js') || '', i = t.indexOf('const passport357'), j = t.indexOf('const entry357'); return i >= 0 && t.slice(i, j > i ? j : undefined).includes('xn:'); })()) /* 366.1: дыра виз ke — ровно тогда, когда у ke нет строки passport357 */ && !/ДЫРА xn extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
     const out = path.join(require('os').tmpdir(), 'tpl365-' + process.pid + '.json');
     const t = sh(passportCmd + ' --template ke --out=' + JSON.stringify(out));
     let T = null; try { T = JSON.parse(fs.readFileSync(out, 'utf8')); fs.unlinkSync(out); } catch (err) {}
@@ -188,8 +189,8 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
     try {
       const a = await life(), b = await life({ ke: true });
       const same = !a.r.error && !b.r.error && a.r.snaps.length === b.r.snaps.length && a.r.snaps.every((x, i) => x === b.r.snaps[i]);
-      check(same && !a.errors.length && !b.errors.length, '6. новая страна в реестре без данных (ke, ready:false): ru с рождения 24 мес. — JSON.stringify(s) побайтово, без ошибок', a.r.error || b.r.error || [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
-      check(!b.r.error && !b.r.opts.includes('ke'), '6. ke нет в выборе страны');
+      check(same && !a.errors.length && !b.errors.length, '6. новая страна в реестре без данных (xn, ready:false): ru с рождения 24 мес. — JSON.stringify(s) побайтово, без ошибок', a.r.error || b.r.error || [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
+      check(!b.r.error && !b.r.opts.includes('xn') && b.r.opts.includes('ke'), '6. xn нет в выборе страны (ke — с 372 есть)');
       const c = await life({ pending: true, months: 0 });
       check(!c.r.error && !c.r.opts.includes('kz') && a.r.opts && a.r.opts.includes('kz'), '6. __pendingCountries = [\'kz\'] — Казахстана нет в выборе страны (без хука — есть)', c.r.error || c.r.opts);
     } finally { await browser.close(); }

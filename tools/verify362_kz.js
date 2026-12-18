@@ -56,7 +56,7 @@ const oldFilms = on(1) ? filmsOf(git('films269-data.js')) : [];
 if (on(1)) {
   const kz = films.filter(f => KZ_FILMS.includes(f.title) && /Казахстан|СССР/.test(f.origin) && f.id >= 'F0564');
   check(kz.length === 17, '1. фильмы: 17 казахстанских (F0564…), ' + KZ_FILMS.length + ' названий найдены', kz.length);
-  const added = films.slice(oldFilms.length);
+  const added = films.slice(oldFilms.length).filter(f => +f.id.slice(1) <= 580) /* 372: после F0580 — кенийские (verify372) */;
   check(!BASE ? added.length === 17 && added.every((f, i) => f.id === 'F' + String(564 + i).padStart(4, '0')) : false, '1. фильмы: новые id идут подряд после F0563', added.slice(0, 2).map(f => f.id));
   check(oldFilms.every((o, i) => { const f = films[i]; return f && f.id === o.id && f.title === o.title && f.year === o.year && f.director === o.director && f.origin === o.origin && f.genre === o.genre && f.minAge === o.minAge && f.summary === o.summary; }), '1. фильмы: прежние строки на своих местах');
   check(added.length > 0 && added.every(f => f.title && f.original && f.director && f.summary.endsWith('.') && [6, 12, 16, 18].includes(f.minAge) && f.country === 'Любая' && f.year >= 1960 && f.year <= 2025 && ['Казахстан', 'СССР'].includes(f.origin) && (f.origin === 'СССР' ? f.year < 1991 : f.year >= 1991)), '1. фильмы: поля заполнены, «СССР» до 1991, «Казахстан» после, прокат «Любая»');
@@ -108,7 +108,7 @@ if (on(3)) {
   const D = ev(src), O = ev(oldSrc);
   const kz = D.artists.filter(a => a[2] === 'kz');
   check(kz.length === 7 && KZ_ARTISTS.every(n => kz.some(a => a[1] === n)), '3. артисты: 7 казахстанских на месте', kz.map(a => a[1]));
-  check(D.artists.length === O.artists.length + (BASE ? 0 : 7) && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
+  check(D.artists.filter(a => +a[0].slice(1) <= 443).length === O.artists.length + (BASE ? 0 : 7) /* 372: после A0443 — кенийские */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
   check(kz.length > 0 && kz.every(a => /^A04(3[7-9]|4\d)$/.test(a[0]) && a[3] === '' && a[4] === 0 && D.genres[a[5]] && a[6] >= 1975 && a[7] > a[6] && ['hall', 'arena'].includes(a[8])), '3. артисты: id A0437…, жанр, годы, масштаб (зал или арена; стадионов нет)');
   check((D.tour.regions || []).some(r => r.includes('ru') && r.includes('kz')), '3. регион ru–kz в таблице гастролей');
   const names = new Set(D.black);
@@ -207,8 +207,8 @@ if (on(3)) {
     // фильмы (нужна жизнь: вымышленные премьеры читают s)
     const f = filmsAvailable269({ country: 'kz', age: 30, now: filmNow269() });
     out.filmsKz = f.filter(x => x.id >= 'F0564' && +x.id.slice(1) <= 580).length;
-    out.filmsRu = filmsAvailable269({ country: 'ru', age: 30, now: filmNow269() }).filter(x => +x.id.slice(1) >= 564).length;
-    out.filmsKid = filmsAvailable269({ country: 'kz', age: 8, now: filmNow269() }).filter(x => +x.id.slice(1) >= 564).map(x => x.title);
+    out.filmsRu = filmsAvailable269({ country: 'ru', age: 30, now: filmNow269() }).filter(x => +x.id.slice(1) >= 564 && +x.id.slice(1) <= 580).length;
+    out.filmsKid = filmsAvailable269({ country: 'kz', age: 8, now: filmNow269() }).filter(x => +x.id.slice(1) >= 564 && +x.id.slice(1) <= 580).map(x => x.title);
     // свои дела: меню видов и специализаций
     const types = Object.keys(enterpriseTypes152);
     out.menu = {};

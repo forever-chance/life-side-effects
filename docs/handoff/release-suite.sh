@@ -222,12 +222,17 @@ run verify365_prep.inf node tools/verify365_prep.js
 run verify365_prep env INF=off node tools/verify365_prep.js
 run passport_new_kz env CC=kz node tools/country_passport.js --check-new
 run verify_newcountry_kz env CC=kz REF=ca2696e4 node tools/verify_newcountry.js
-# 366 «Кения, основа»: данные основы ke (ready:false); паспорт --check-new — дыры только культура Д3 (verify_newcountry §1 — FAIL до Д3)
+# 366 «Кения, основа»: данные основы ke (ready:false); паспорт --check-new — дыры только культура Д3 (verify_newcountry §1 — FAIL до Д3; с 372 — ниже)
 run verify366_ke.inf node tools/verify366_ke.js
 run verify366_ke env INF=off node tools/verify366_ke.js
 # 370 «Кения, Д2»: живая страна (праздники, 277m, концерты, частоты имён, интернатура, поиск работы, смертность), ready:false
 run verify370_ke.inf node tools/verify370_ke.js
 run verify370_ke env INF=off node tools/verify370_ke.js
+# 372 «Кения, Д3: культура и открытие»: фильмы, книги, пьесы, артисты, своё дело с театром; ready снят — общий тест новой страны
+run verify372_ke.inf node tools/verify372_ke.js
+run verify372_ke env INF=off node tools/verify372_ke.js
+run passport_new_ke env CC=ke node tools/country_passport.js --check-new
+run verify_newcountry_ke env CC=ke REF=67e8e71b node tools/verify_newcountry.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

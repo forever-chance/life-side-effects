@@ -84,7 +84,7 @@ async function life(pg, cfg) {
         const f = countries[cc].names[0], m = countries[cc].names[1], sf = surnamePool256(cc, 'f'), sm = surnamePool256(cc, 'm');
         out.counts[cc] = { f: f.length, m: m.length, surnames: sm.length };
         for (const n of [...f, ...m, ...sf, ...sm]) if (!okRe.test(n)) out.bad.push(cc + ':' + n);
-        if (cc !== 'eg') { const given = new Set([...f, ...m]); for (const n of new Set([...sf, ...sm])) if (given.has(n)) out.clash.push(cc + ':' + n); }
+        if (cc !== 'eg' && cc !== 'ke' /* 372: в Кении фамилия — часто имя отца или деда (Мванги, Отьено, Кипчоге): совпадение с личным именем — как в жизни */) { const given = new Set([...f, ...m]); for (const n of new Set([...sf, ...sm])) if (given.has(n)) out.clash.push(cc + ':' + n); }
         if (typeof names271Data === 'object') {
           const d = names271Data.countries[cc];
           out.counts[cc].dataOk = !!d && d.f.every(n => f.includes(n)) && d.m.every(n => m.includes(n));
@@ -115,7 +115,7 @@ async function life(pg, cfg) {
     check(r.late.every(v => v.f >= 30 && v.m >= 30 && v.surnames >= 30), 'поздние страны: не меньше 30 имён на пол и 30 фамилий', r.late.map(v => `${v.f}/${v.m}/${v.surnames}`).join(' '));
     check(Object.keys(r.counts).length === require('./lib/countries').ALL.length /* 360: и kz */ && Object.values(r.counts).every(v => v.dataOk === true), 'все 25 стран: пулы игры содержат списки names271Data');
     check(r.bad.length === 0, 'имена и фамилии — только русская кириллица (без ђ ј љ, латиницы)', r.bad.slice(0, 6).join(', '));
-    check(r.clash.length === 0, 'фамилия не совпадает с личным именем той же страны (кроме Египта)', r.clash.slice(0, 8).join(', '));
+    check(r.clash.length === 0, 'фамилия не совпадает с личным именем той же страны (кроме Египта и Кении)', r.clash.slice(0, 8).join(', '));
     check(r.ru.alyona && !r.ru.alena && !r.ru.sasha && !r.ru.misha && r.ru.fyodorova && !r.ru.fedorova, 'ru: ё (Алёна, Фёдорова), без Саша/Миша во взрослых пулах', JSON.stringify(r.ru));
     check(r.particles.length === 0 && r.za.length === 0, 'nl/za: частицы строчные («ван дер Мерве»), za без Сипхо/Сифо', [...r.particles, ...r.za].join(', '));
     check(r.th.n >= 240 && r.th.sisuk && !r.th.srisuk, 'Таиланд: 240+ фамилий в новой транскрипции (Сисук, не Срисук)', JSON.stringify(r.th));
