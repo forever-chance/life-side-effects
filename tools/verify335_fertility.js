@@ -74,7 +74,7 @@ async function page(browser, { country = 'de', gender = 'f', age = '18', seed = 
     try { out = execFileSync('node', [path.join(__dirname, 'fertility335_fit.js')], { env: { ...process.env, CHECK: '1', N: '6000' } }).toString(); } catch (e) { out = String(e.stdout || e); }
     const rows = out.trim().split('\n').filter(l => /бездетных/.test(l));
     const bad = rows.filter(l => { const m = l.match(/бездетных ([\d.]+)% \((\d+)\) детей ([\d.]+) \(([\d.]+)\)/); return !m || Math.abs(+m[1] - +m[2]) > 3 || Math.abs(+m[3] - +m[4]) > .12; });
-    check(rows.length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && !bad.length, '1. подбор: модель пар даёт бездетных и детей к 45 по таблице страны (±3 п. п., ±0,12)', bad.join(' | ') || rows.length);
+    check(rows.length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */ && !bad.length, '1. подбор: модель пар даёт бездетных и детей к 45 по таблице страны (±3 п. п., ±0,12)', bad.join(' | ') || rows.length);
   } else check(false, '1. подбор: без файлов 335 нечего проверять');
 
   const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });

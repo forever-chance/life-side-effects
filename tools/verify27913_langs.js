@@ -241,7 +241,7 @@ const MAKE_SAVE = status => {
         if (JSON.stringify(now) !== JSON.stringify(r)) out.changed.push(r[0]);
       }
       const cast = universities16.find(u => u.name === CASTELLANA);
-      for (const p of programs16) if (!known.has(p.id) && p.country !== 'kz' /* 358: kz — данными Д1, страна не готова */) {
+      for (const p of programs16) if (!known.has(p.id) && !!(typeof countryRegistry356 === 'object' && countryRegistry356.sets.early14 ? countryRegistry356.sets.early14.has(p.country) || countryRegistry356.sets.late11.has(p.country) : p.country !== 'kz') /* 358: kz — данными Д1, страна не готова; 365: любые новые страны (не из 25 исходных — реестр) */) {
         out.added++;
         const m = /^(.*)-(cat|glg|eus|en)$/.exec(p.id), base = m && known.get(m[1]);
         out.per[m ? m[2] : '?'] = (out.per[m ? m[2] : '?'] || 0) + 1;
@@ -316,7 +316,7 @@ const MAKE_SAVE = status => {
     check('карточка в Бильбао: «Нервион» — «Инженерия» и «Инженерия · на баскском»', nv && nv.chips.includes('Инженерия') && nv.chips.includes('Инженерия · на баскском'), nv || bio);
     const chips = await pg.evaluate(old => {
       const out = { same: 0, bad: [], fresh: 0 };
-      for (const p of programs16) { if (p.country === 'kz') continue; /* 358: kz — данными Д1 */ const was = old[p.id], now = chipLabel2791(p); if (was === undefined) { out.fresh++; if (!/ · на (каталанском|галисийском|баскском|английском)$/.test(now)) out.bad.push([p.id, now]); continue; } if (was === now) out.same++; else out.bad.push([p.id, was, now]); }
+      for (const p of programs16) { if (!(typeof countryRegistry356 === 'object' && countryRegistry356.sets.early14 ? countryRegistry356.sets.early14.has(p.country) || countryRegistry356.sets.late11.has(p.country) : p.country !== 'kz')) continue; /* 358: kz — данными Д1; 365: любые новые страны */ const was = old[p.id], now = chipLabel2791(p); if (was === undefined) { out.fresh++; if (!/ · на (каталанском|галисийском|баскском|английском)$/.test(now)) out.bad.push([p.id, now]); continue; } if (was === now) out.same++; else out.bad.push([p.id, was, now]); }
       return { ...out, bad: out.bad.slice(0, 5) };
     }, ref.chips);
     check('подписи кнопок: прежние (' + chips.same + ') — как в 279.1.2, новые (' + chips.fresh + ') — с языком', chips.bad.length === 0 && chips.fresh > 0, chips.bad);

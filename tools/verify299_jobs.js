@@ -105,7 +105,7 @@ function helpers() {
         const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
         const need = ['seek', 'apps', 'net', 'promo', 'raise', 'surv', 'uni', 'pt', 'flex', 'hunt'];
         const bad = CC.filter(cc => !T.jobs299[cc] || need.some(f => T.jobs299[cc][f] == null) || !(T.jobs299[cc].seek[0] > 0) || !/^[ВСН]$/.test(T.jobs299[cc].seek[1]));
-        check(Object.keys(T.jobs299).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && !bad.length, '0. таблица jobs299 — все 25 стран, все поля', bad);
+        check(Object.keys(T.jobs299).length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */ && !bad.length, '0. таблица jobs299 — все 25 стран, все поля', bad);
         const miss = CC.map(cc => [cc, T.halfMonth299(T.searchCurve299(T.base299(cc).pApp)), T.seek299(cc)]).filter(([, h, s]) => !near(h, s, .05));
         check(!miss.length, '0. база страны: половина находит работу за seek месяцев (модель подбора, все 25)', miss);
         check(T.jobsRow299('xx').avg299 && near(T.jobsRow299('xx').seek[0], Object.keys(T.jobs299).reduce((a, cc) => a + T.jobs299[cc].seek[0], 0) / Object.keys(T.jobs299).length /* 358: строки всех стран таблицы, с kz */, 1e-9), '0. нет страны — средняя строка по всем строкам таблицы');

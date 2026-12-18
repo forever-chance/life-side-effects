@@ -48,9 +48,10 @@ const countryRegistry356 = (function(){
   kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru'}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
-    проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует. */
- try { if (typeof window !== 'undefined' && window.__pending360 && typeof navigator !== 'undefined' && navigator.webdriver)
-  for (const cc of [].concat(window.__pending360)) if (meta[cc]) meta[cc] = Object.assign({}, meta[cc], { ready: false }); } catch (e) {}
+    проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.
+    365: общий хук — window.__pendingCountries = ['xx', …] (любые коды реестра; verify_newcountry.js); __pending360 работает, как был. */
+ try { if (typeof window !== 'undefined' && (window.__pending360 || window.__pendingCountries) && typeof navigator !== 'undefined' && navigator.webdriver)
+  for (const cc of [].concat(window.__pending360 || [], window.__pendingCountries || [])) if (meta[cc]) meta[cc] = Object.assign({}, meta[cc], { ready: false }); } catch (e) {}
  const order = known.filter(function(cc){ return meta[cc].ready !== false; });
  /* Группы. Где была (rights31 freeMovement95, visas86 ukEuropeanEta106, health284 Шенген, travel52, family17,
     migr332, names256, names271, names271-freq, social255, fixes2755, fixes27522, meet277, childhood300) — см. CHANGES-356. */
@@ -65,6 +66,7 @@ const countryRegistry356 = (function(){
   jusSoli:['us','ca','br','mx'],                  /* гражданство по месту рождения (family17, migr332) */
   americas:['us','ca','br','mx'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
   birthSurname:['nl','es','mx','br'],             /* фамилия по документам остаётся от рождения (names271) */
+  dossierArt:['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'], /* 365: есть картинки «Семьи, в которой вы родились» (dossier-art114/<cc>-modest.webp и -affluent.webp; dossier87 dossierArt114) — новая страна без картинок просто без картинки */
   eaeu:['ru','kz']                                /* 360: ЕАЭС — граждане работают и учатся без разрешений (rights31 citizenRight31), машины без пошлины (import2737 union) */
  };
  /* Группы — по всем известным кодам (свойство страны не зависит от готовности): gendered — [ru pl kz]. */

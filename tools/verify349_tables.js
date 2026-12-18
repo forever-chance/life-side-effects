@@ -84,7 +84,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
   const c = data();
   if (!c) check(false, '0. fixes349-data.js есть и читается');
   else {
-    check(CC.every(cc => c.L[cc] && /^[ABC]$/.test(c.L[cc].c) && c.L[cc].src) && Object.keys(c.L).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '0. loan349: 25 стран, у каждой уверенность и откуда');
+    check(CC.every(cc => c.L[cc] && /^[ABC]$/.test(c.L[cc].c) && c.L[cc].src) && Object.keys(c.L).length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */, '0. loan349: 25 стран, у каждой уверенность и откуда');
     check(CC.slice(0, 14).every(cc => c.L[cc].cons === OLD_CONS[cc] && c.L[cc].car === OLD_CAR[cc]), '0. loan349: у первых 14 — прежние числа игры (кредит и машина)');
     const num = v => Array.isArray(v) ? v.every(([y, x]) => y >= 1990 && x > .03 && x < .8) : v > .03 && v < .4;
     check(LATE.every(cc => num(c.L[cc].cons) && num(c.L[cc].car)), '0. loan349: у поздних — свои ставки (не 12% на всех)', LATE.map(cc => cc + ':' + JSON.stringify(c.L[cc].cons)));
@@ -151,7 +151,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
       else check(r.steps.y2045 < .3 && r.steps.y2045 > .05 && r.steps.y2070 <= r.steps.y2045 + .02 && r.steps.car2045 < r.steps.y2045 && r.steps.eg2045 < .25 && r.steps.y2026 <= r.steps.y2025 && r.steps.y2026 > r.steps.y2045,
         '1. с индексом: после 2025 ставка идёт за инфляцией 294 и к 2045 падает с 55% до обычной', r.steps);
       check(r.early.every((x, i) => x[0] === Object.values(OLD_CONS)[i] && x[1] === Object.values(OLD_CAR)[i]), '1. первые 14 стран: ставки прежние в любой год');
-      check(r.bankRates === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '1. bankRates344 — 25 стран (геттеры на loan349)', r.bankRates);
+      check(r.bankRates >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */, '1. bankRates344 — 25 стран (геттеры на loan349)', r.bankRates);
       check(r.kept.a === r.cons && r.kept.o === .12 && r.kept.op === true && !r.errs.length, '1. ставка записана в долг: 14 месяцев (с переходом года) — прежняя у нового и старого кредита', { kept: r.kept, errs: r.errs });
     }
 
@@ -165,7 +165,8 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
       out.diffOut = []; out.kinds = {}; out.late = {};
       for (const p of CC) for (const t of CC) {
         const a = base(p, t, 'public', date), b = visaRule86(p, t, 'public', date);
-        if (!T.includes(t) && t !== 'kz' && p !== 'kz' /* 360: въезд в kz и паспорт kz — правила 357 (country357.js) */ && a !== b) out.diffOut.push(p + '→' + t);
+        const nw = c => !(countryRegistry356.sets.early14.has(c) || countryRegistry356.sets.late11.has(c)); /* 365: новые страны — из реестра */
+        if (!T.includes(t) && !nw(t) && !nw(p) /* 360: въезд в kz и паспорт kz — правила 357 (country357.js); 365: любая новая страна */ && a !== b) out.diffOut.push(p + '→' + t);
         if (T.includes(t)) { out.kinds[b] = (out.kinds[b] || 0) + 1; out.late[p + '>' + t] = b; }
       }
       out.allVisa = T.filter(t => CC.filter(p => p !== t).every(p => visaRule86(p, t, 'public', date) === 'visa'));

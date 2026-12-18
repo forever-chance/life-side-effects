@@ -129,7 +129,7 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
         const vm = require('vm'), c = vm.createContext({});
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'grad322-data.js'), 'utf8') + ';this.G=graduate322;this.N=graduate322None;', c);
         const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
-        check(CC.every(cc => !!c.G[cc] !== !!c.N[cc]) && Object.keys(c.G).length + Object.keys(c.N).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '0. виза выпускника: все 25 стран — строкой или «нет» с уверенностью');
+        check(CC.every(cc => !!c.G[cc] !== !!c.N[cc]) && Object.keys(c.G).length + Object.keys(c.N).length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */, '0. виза выпускника: все 25 стран — строкой или «нет» с уверенностью');
         check(Object.values(c.G).every(r => r.m && ['any', 'field', 'none'].includes(r.work) && r.fee > 0 && r.fee < .2 && r.wait >= 1 && r.chance > 0 && r.chance <= 1 && /^[ABC]$/.test(r.c) && r.name && r.src) && Object.values(c.N).every(r => /^[ABC]$/.test(r[0]) && r[1]),
           '0. строки полные (срок, что можно, цена, решение, шанс, уверенность, источник)');
         note('страны: ' + Object.entries(c.G).map(([cc, r]) => cc + ' ' + r.c).join(', ') + ' · нет: ' + Object.entries(c.N).map(([cc, r]) => cc + ' ' + r[0]).join(', '));

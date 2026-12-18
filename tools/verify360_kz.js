@@ -77,7 +77,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     check(!errs.length, '1. файлы игры грузятся без ошибок', errs.slice(0, 5));
     const miss = D2.filter(p => { const v = ev(p); return v == null || (typeof v === 'object' && !Object.keys(v).length); });
     check(!miss.length, '1. строки Д2 у kz есть: ' + (D2.length - miss.length) + ' из ' + D2.length, miss);
-    check(ev("countryReady357('kz')") === true && ev("countriesOf().includes('kz')") === true && ev("countryRegistry356.meta.kz.ready") !== false && ev("countriesOf().length") === 26,
+    check(ev("countryReady357('kz')") === true && ev("countriesOf().includes('kz')") === true && ev("countryRegistry356.meta.kz.ready") !== false && ev("countriesOf().length") === require('./lib/countries').ALL.length /* 365: из реестра (новые страны после kz) */,
       '1. Казахстан готов: ready снят, в countriesOf() (26 стран)');
     check(ev("countriesOf('eaeu').join()") === 'ru,kz' && ev("import2737.kz.union===import2737.ru.union&&import2737.ru.union==='eaeu'") === true, '1. ЕАЭС: группа eaeu (ru, kz) в реестре, машины между ru и kz — внутри союза');
     const cars = ev("JSON.stringify(carRows56.kz.map(n=>[n,carNewPrice2759(vehicleCatalog56.find(m=>m.kind==='car'&&m.name===n),'kz')]))");

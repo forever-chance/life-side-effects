@@ -231,7 +231,9 @@ const mkPrelude = () => {
         const W6 = mk('Знакомый', 60); side(P5, W6);
         const snapR = SNAP();
         const rv = reveal85(P5, 'noticed');
-        out.p6 = { rv, rec: s.log[0]?.title + ' | ' + s.log[0]?.text, names: [W5.name, W6.name].every(n => (s.log[0]?.text || '').includes(n)) };
+        /* 365: при ярости и уходе (react 'rage', left) за записью раскрытия сразу идёт «Расставание» — запись раскрытия ищем среди новых, а не s.log[0] (исход зависит от тика: с индексом 294 и без он разный) */
+        const e6 = s.log.slice(0, 4).find(e => /^Секрет перестал быть секретом · /.test(e?.title || '')) || s.log[0];
+        out.p6 = { rv, rec: e6?.title + ' | ' + e6?.text, names: [W5.name, W6.name].every(n => (e6?.text || '').includes(n)), left: !!(rv && rv.left) };
         const qR = s.pending.find(q => q.type === 'reveal27585');
         if (qR) {
           s.pending = [qR]; resolvePending();

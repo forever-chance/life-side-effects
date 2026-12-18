@@ -9,6 +9,11 @@
 //   node tools/country_passport.js --template kz [--out=путь] — 357: скелет данных новой страны: строка на каждую таблицу
 //                                               (образец ru, kz: null, c:'Н'; сборка и как получено — из facts.json, если
 //                                               есть) → docs/countries/kz/template.json; Д1 и Д2 заполняют по нему
+//   CC=xx node tools/country_passport.js --check-new — 365: выход 1, если у новой страны (не из 25 исходных: kz, ke…) дыра:
+//                                               «нет / пусто / шаблон» в полной таблице, «14 ранних» или каталоге без сознательного
+//                                               пропуска и без запасного варианта; список кодов в коде без страны и без правила
+//                                               (CODE_RULES); правило, у которого нет своей строки (passport357[cc]). «Решить» (NEWC
+//                                               'decide' и разреженные таблицы) — печатается, но не дыра. verify_newcountry.js.
 //   node tools/country_passport.js --check    — выход 1, если у какой-то из 25 стран дыра без запасного варианта
 //                                               в «полной» таблице (у которой ≥ 20 стран); исключения — EXPECT ниже
 //                                               349: строка, пропавшая из полной таблицы (у 24 остальных она есть), при запасном
@@ -74,6 +79,58 @@ const SUPERSEDED = {
   'family231.js months': '360: у kz строка сразу в citizenshipRules231 (358); эта таблица — только 11 поздних',
   'rights31.js studyCaps': '360: у kz строка сразу в countryRights31 (358); эта таблица — только 11 поздних',
 };
+// 365: сознательные пропуски (EXPECT, SUPERSEDED) — для новой страны (не из 25 исходных: kz, ke…) у каждого свой смысл:
+//   skip   — не нужно: закрытый слой или таблица заменена другой (что заполнить вместо — в тексте);
+//   decide — по закону или смыслу: строка — только если это есть в стране (иначе пропуск честный);
+//   need   — пропуск только у исходных стран, новой стране строка нужна (данные).
+// Таблица, которой здесь нет, но которая в SUPERSEDED, — skip. Новый сознательный пропуск — строка в EXPECT и здесь.
+const NEWC = {
+  'expansion95': ['need', 'основа новой страны (как expansion95.kz, 358)'],
+  'carMarkets95': ['need', 'рынок машин новой страны (как carMarkets95.kz, 360)'],
+  'homeArt95': ['skip', 'дома новой страны — строки houseCatalog41 (house-catalog41.js, по образцу 358), картинки — общие'],
+  'surrCost27519': ['decide', 'суррогатное материнство — строка, только если оно в стране разрешено и есть клиники'],
+  'region27519': ['need', 'регион путей к родительству (eu/am/as/…; запасной eu — не для всех)'],
+  'uniNames271': ['need', 'названия шаблонных вузов <cc>-u0…u9 по профилю (как uniNames271.kz, 360)'],
+  'renamedUnis271': ['need', 'переименованные вузы новой страны — вместе с uniNames271'],
+  'parentLaw27519': ['need', 'закон о путях к родительству (суррогатное, усыновление, донорство) — шаги по году'],
+  'theatres27528': ['need', 'свой театр в каталоге 253 (как BZ178 у kz, business362-data.js)'],
+  'cityNotes87': ['decide', 'заметка о городе — по желанию: читатель берёт places190, потом countryNotes87'],
+  'bigCities288': ['decide', 'только большие агломерации: город новой страны — строкой, если он такой'],
+  'petCountry2772': ['decide', 'поправка к общей доле животных — только если в стране она заметно другая'],
+  'resid305.lawyer': ['decide', 'стажировка адвоката — строка, только если она есть по закону'],
+  'resid305.doctor': ['decide', 'ординатура врача — строка, если после диплома нужна ординатура (иначе — сразу аккредитация)'],
+  'resid305.clinpsych': ['decide', 'стажировка клинического психолога — строка, только если она есть по закону'],
+  'plays355': ['skip', 'пьесы новой страны — свой data-файл по образцу plays362 (fixes362-data.js)'],
+  'prof290Data.uniLevels': ['skip', 'магистратура библиотекаря и архивиста по заведениям — только us uk ca au'],
+  'extraNames': ['skip', 'имена новой страны — names271 (docs/names271 → names271_build.py)'],
+  'extraSurnames': ['skip', 'фамилии новой страны — names271 (docs/names271 → names271_build.py)'],
+  'institutionNames32': ['skip', 'названия вузов новой страны — unis2791 (--add) и uniNames271'],
+  'additionalResidenceCities': ['skip', 'города новой страны — сразу в cities[cc]'],
+  'family231.js months': ['skip', 'срок гражданства новой страны — сразу в citizenshipRules231'],
+  'rights31.js studyCaps': ['skip', 'право студента работать — сразу в countryRights31'],
+};
+const ORIG25 = new Set(FIRST.concat(LATE)); // 365: 25 исходных стран (до 357); остальные коды — «новые»
+const isNew = cc => !ORIG25.has(cc);
+function newcOf(r){
+  const keys = [r.path, r.path.replace(/ \(.*\)$/, ''), r.path.split(/[.\[ ]/)[0]];
+  if(r.type === 'в коде') keys.unshift(r.path.replace(/:\d+ /, ' '));
+  for(const k of keys) if(NEWC[k]) return NEWC[k];
+  if(r.sup) return ['skip', r.expect];
+  return null;
+}
+// 365: списки кодов стран в коде (≥ 10), где новой страны нет, — по правилу, а не дыра. Ключ — «файл имя». need — выражение,
+// которое у страны cc должно быть непустым (её строка в другой таблице); без need — отсутствие и есть правило.
+const CODE_RULES = {
+  'visas86.js ukVisa106': { why: 'выезд с паспортом новой страны — строка passport357[cc] (country357-data.js): она важнее этих списков', need: 'passport357' },
+  'visas86.js russianEvisa110': { why: 'выезд с паспортом новой страны — строка passport357[cc] (country357-data.js)', need: 'passport357' },
+  'visas86.js usWaiver111': { why: 'выезд с паспортом новой страны — строка passport357[cc] (country357-data.js)', need: 'passport357' },
+  'biz329.js world329': { why: 'ключи кухонь «известных по всему миру», а не страны: кухня новой страны за границей — «редкая», пока её блюда не готовят в двух странах (meet277 dishes)' },
+};
+function ruleOf(l){ return l.name ? CODE_RULES[l.file + ' ' + l.name] || null : null; }
+function ruleNeed(G, rule, cc){
+  if(!rule || !rule.need) return true;
+  try { const v = vm.runInContext('typeof ' + rule.need + "!=='undefined'?" + rule.need + '[' + JSON.stringify(cc) + ']:undefined', G.ctx); return !isEmpty(v); } catch(e){ return false; }
+}
 const AMBIG = new Set(['no', 'in', 'id', 'it', 'ma', 'ca', 'de', 'es']);
 const FALLBACK_KEYS = ['_', 'default', 'other', 'any', '*', 'all', 'base', 'def', 'world'];
 
@@ -315,7 +372,7 @@ function scanCode(G){
         }
       }
     }
-    const add = (codes, i, how) => { const set = [...new Set(codes)]; lists.push({ file: f, line: line(i), n: set.length, how, data: isData, codes: set }); };
+    const add = (codes, i, how) => { const set = [...new Set(codes)]; const pre = text.slice(Math.max(0, i - 80), i).match(/([A-Za-z_$][\w$]*)\s*=\s*(?:new Set\()?\s*$/); lists.push({ file: f, line: line(i), n: set.length, how, data: isData, codes: set, name: pre ? pre[1] : '' }); };
     for(const m of text.matchAll(listRe)) add(m[1].match(new RegExp(CCRE, 'g')), m.index, 'массив');
     for(const m of text.matchAll(splitRe)) add(m[1].split(/[ ,|]/), m.index, 'строка');
     for(const m of text.matchAll(altRe)) add(m[1].split('|'), m.index, 'регулярка');
@@ -412,6 +469,7 @@ function main(){
   const R = { nfiles: G.files.length, probes: probes.text, loadErrors: G.errs, tables: tabs.length, catalogs: cats.length, rows, holes, code, builders: B, lateHard, lateSoft, firstHard, ms: Date.now() - t0 };
   if(JSONOUT){ console.log(JSON.stringify(R, (k, v) => k === 'obj' ? undefined : v, 1)); return; }
   if(TEMPLATE) return template(R, TEMPLATE, G);
+  if(ARGS.includes('--check-new')) return checkNew(R, ONE, G); // 365
   if(ONE) return passport(R, ONE, G);
   if(CHECK){
     // --check: дыра без запасного в полной таблице или «14 ранних» (каталоги — содержание, не считаются);
@@ -520,53 +578,165 @@ function report(R, md){
   P('\n(' + R.ms + ' мс)');
 }
 
-function passport(R, cc, G){
-  const known = ALLSET.has(cc);
-  const P = (...a) => console.log(...a);
-  let name = cc; try { const C = vm.runInContext('countries', G.ctx); if(C[cc]) name = C[cc].name + ' (' + cc + ')'; } catch(e){}
-  P('Паспорт страны: ' + name + (known ? '' : ' — кода нет в игре: всё ниже нужно завести'));
-  const groups = { 'есть': [], 'шаблон': [], 'запасной': [], 'пусто': [], 'нет': [] };
+// 365: что у страны cc в паспорте — по группам; у новой страны (не из 25 исходных) сознательные пропуски — «не нужно» или «решить»
+// (NEWC), разреженные таблицы без пропуска — «решить»; списки кодов в коде — по правилу (CODE_RULES) или дыра.
+function passportData(R, cc, G){
+  const known = ALLSET.has(cc), nw = isNew(cc);
+  const groups = { 'есть': [], 'шаблон': [], 'запасной': [], 'пусто': [], 'нет': [], 'решить': [], 'не нужно': [] }, why = new Map();
   for(const r of R.rows){
-    const st = known ? r.st[cc] : (r.fb || FALLBACK_KEYS.some(k => r.obj && Object.prototype.hasOwnProperty.call(r.obj, k)) ? 'запасной' : 'нет');
+    let st = known ? r.st[cc] : (r.fb || FALLBACK_KEYS.some(k => r.obj && Object.prototype.hasOwnProperty.call(r.obj, k)) ? 'запасной' : 'нет');
+    if(nw && BAD(st)){
+      const n = r.expect ? newcOf(r) : null;
+      if(n && n[0] === 'skip'){ st = 'не нужно'; why.set(r, n[1]); }
+      else if(n && n[0] === 'decide'){ st = 'решить'; why.set(r, n[1]); }
+      else if(n && n[0] === 'need') why.set(r, 'нужно: ' + n[1]);
+      else if(!r.expect && r.cat === 'разреженная' && r.type !== 'каталог'){ st = 'решить'; why.set(r, 'разреженная таблица: строка — если это есть в стране'); }
+    }
     groups[st].push(r);
   }
+  const lists = R.code.lists.filter(l => !l.data && (!known || !l.codes.includes(cc)) && l.n >= 10).map(l => {
+    const rule = nw ? ruleOf(l) : null, ok = rule && ruleNeed(G, rule, cc);
+    return Object.assign({}, l, { rule, ok, hole: nw && !ok });
+  });
+  const holes = nw ? ['нет', 'пусто', 'шаблон'].flatMap(st => groups[st].filter(r => !r.expect || (newcOf(r) || ['need'])[0] === 'need').map(r => ({ st, path: r.path, file: r.file, why: why.get(r) || '' }))) : [];
+  for(const l of lists) if(l.hole) holes.push({ st: l.rule ? 'правило без строки' : 'список кодов', path: l.file + ':' + l.line + (l.name ? ' ' + l.name : ''), file: l.file, why: l.rule ? 'нужна строка ' + l.rule.need + '.' + cc + ' — ' + l.rule.why : 'страны нет в списке, правила нет (CODE_RULES в country_passport.js)' });
+  return { known, nw, groups, why, lists, holes };
+}
+function passport(R, cc, G){
+  const P = (...a) => console.log(...a);
+  let name = cc; try { const C = vm.runInContext('countries', G.ctx); if(C[cc]) name = C[cc].name + ' (' + cc + ')'; } catch(e){}
+  const D = passportData(R, cc, G), { known, groups } = D;
+  P('Паспорт страны: ' + name + (known ? '' : ' — кода нет в игре: всё ниже нужно завести') + (D.nw ? ' · новая страна (не из 25 исходных)' : ''));
   const total = R.rows.length;
-  P('Таблиц и каталогов: ' + total + ' · есть ' + groups['есть'].length + ' · шаблон ' + groups['шаблон'].length + ' · запасной ' + groups['запасной'].length + ' · пусто ' + groups['пусто'].length + ' · нет ' + groups['нет'].length);
-  for(const st of ['нет', 'пусто', 'шаблон', 'запасной']){
+  P('Таблиц и каталогов: ' + total + ' · есть ' + groups['есть'].length + ' · шаблон ' + groups['шаблон'].length + ' · запасной ' + groups['запасной'].length + ' · пусто ' + groups['пусто'].length + ' · нет ' + groups['нет'].length + (D.nw ? ' · решить ' + groups['решить'].length + ' · не нужно ' + groups['не нужно'].length : ''));
+  for(const st of ['нет', 'пусто', 'шаблон', 'запасной', 'решить', 'не нужно']){
     if(!groups[st].length) continue;
     P('\n— ' + st + ' (' + groups[st].length + '):');
-    for(const r of groups[st]) P('  ' + r.path.padEnd(50) + ' ' + r.file.padEnd(28) + ' ' + (r.expect ? '[сознательно: ' + r.expect + '] ' : '') + (r.fb && st === 'запасной' ? '[' + r.fb.slice(0, 90) + '] ' : '') + (r.sample ? 'образец ' + r.sample : ''));
+    for(const r of groups[st]){
+      const w = D.why.get(r);
+      P('  ' + r.path.padEnd(50) + ' ' + r.file.padEnd(28) + ' ' + (w ? '[' + w + '] ' : r.expect ? '[сознательно: ' + r.expect + '] ' : '') + (r.fb && st === 'запасной' ? '[' + r.fb.slice(0, 90) + '] ' : '') + (r.sample ? 'образец ' + r.sample : ''));
+    }
   }
-  const inl = R.code.inline.filter(x => !known || x.miss.includes(cc));
-  P('\nБуквальные таблицы в коде без страны: ' + inl.length);
-  for(const x of inl.slice(0, 60)) P('  ' + x.file + ':' + x.line + ' (' + x.n + ' стран)');
-  const lists = R.code.lists.filter(l => !l.data && (!known || !l.codes.includes(cc)) && l.n >= 10);
-  P('\nСписки кодов в коде (≥10 стран), где страны нет: ' + lists.length);
-  for(const l of lists.slice(0, 60)) P('  ' + l.file + ':' + l.line + ' (' + l.how + ', ' + l.n + ')');
+  // 365: буквальная таблица, которую потом дописали в другом файле (expansion95, fixes257…) и где строка страны есть, — не пропуск
+  const inl = R.code.inline.filter(x => !known || x.miss.includes(cc)).map(x => {
+    const r = x.name && R.rows.find(r => r.type === 'таблица' && (r.path === x.name || r.path.endsWith('.' + x.name)));
+    return Object.assign({}, x, { cover: r && known && ['есть', 'запасной'].includes(r.st[cc]) ? r.path : '' });
+  });
+  P('\nБуквальные таблицы в коде без страны: ' + inl.length + ' (дописаны позже и строка есть: ' + inl.filter(x => x.cover).length + ')');
+  for(const x of inl.slice(0, 60)) P('  ' + x.file + ':' + x.line + (x.name ? ' ' + x.name : '') + ' (' + x.n + ' стран)' + (x.cover ? ' — дописана позже: ' + x.cover : ''));
+  P('\nСписки кодов в коде (≥10 стран), где страны нет: ' + D.lists.length + (D.nw ? ' (по правилу: ' + D.lists.filter(l => l.ok).length + ')' : ''));
+  for(const l of D.lists.slice(0, 60)) P('  ' + l.file + ':' + l.line + (l.name ? ' ' + l.name : '') + ' (' + l.how + ', ' + l.n + ')' + (l.rule ? (l.ok ? ' — по правилу: ' : ' — ДЫРА, нужна строка ' + l.rule.need + '.' + cc + ': ') + l.rule.why : D.nw ? ' — ДЫРА: правила нет' : ''));
   P('\nСборщики данных (что пересобрать):');
   for(const b of R.builders){
     const miss = b.srcMiss && (known ? b.srcMiss.includes(cc) : true);
     P('  ' + b.tool + ' → ' + b.out + ' · источник ' + b.srcs.join(', ') + (miss ? ' · СТРАНЫ В ИСТОЧНИКЕ НЕТ' : '') + (known && b.tabMiss[cc] ? ' · в выходе дыры: ' + b.tabMiss[cc].join(', ') : ''));
   }
   if(known) P('\nСравнений с кодом «' + cc + '» в коде: ' + (R.code.cmp[cc] || 0));
+  if(D.nw) P('\nНовая страна: дыр ' + D.holes.length + (D.holes.length ? ' — ' + D.holes.slice(0, 12).map(h => h.path).join(', ') + (D.holes.length > 12 ? ' …' : '') : '') + ' (проверка: CC=' + cc + ' node tools/country_passport.js --check-new)');
+}
+// 365: --check-new — новая страна без дыр (см. шапку).
+function checkNew(R, cc, G){
+  if(!cc){ console.error('--check-new: нужен CC=xx'); process.exit(2); }
+  const D = passportData(R, cc, G);
+  if(!D.nw){ console.log('--check-new: ' + cc + ' — из 25 исходных стран; для них — --check'); process.exit(0); }
+  for(const h of D.holes) console.log('ДЫРА', cc, h.path, '(' + h.file + ')', h.st + (h.why ? ' — ' + h.why : ''));
+  console.log('Новая страна ' + cc + ': ' + (D.holes.length ? D.holes.length + ' дыр.' : 'дыр нет') + ' Решить: ' + D.groups['решить'].length + ', не нужно: ' + D.groups['не нужно'].length + ', запасной: ' + D.groups['запасной'].length + ', по правилу в коде: ' + D.lists.filter(l => l.ok).length + '.');
+  process.exit(D.holes.length ? 1 : 0);
 }
 
 // 357: --template cc — скелет данных новой страны: по строке на каждую таблицу, каталог и буквальную таблицу в коде.
-// Значение ru — образец (большое — урезано до вида и начала), kz — null, c:'Н' (ещё не проверено); статус — как в
-// паспорте страны (нет / запасной, где у читателя есть запасной вариант); build / how / src — из docs/countries/<cc>/facts.json,
-// если там есть такой ключ (Д1, Д2, «копия ru»). Пишет docs/countries/<cc>/template.json (или --out=путь).
+// Значение ru — образец (большое — урезано до вида и начала), <cc> — null, c:'Н' (ещё не проверено); статус — как в
+// паспорте страны (нет / запасной / решить / не нужно); build / how / src — из docs/countries/<cc>/facts.json, если там есть
+// такой ключ. Пишет docs/countries/<cc>/template.json (или --out=путь).
+// 365: у каждой строки — section (основа / город и быт / культура …), tool (чем собирается: сборщик и источник или «руками в
+// data-файл»), newc (сознательный пропуск: не нужно / решить / нужно), doc (комментарий над таблицей в её файле), reader (как
+// её читает игра — места в коде), fields (что значит каждое место значения-массива) и form — анкета для facts.json: значение-
+// массив заполняется ОБЪЕКТОМ по fields (имя → значение), а не голым массивом (ошибка 358: [машина, щенок] прочитана как
+// [покупка, зарплата]). Плюс строки «список в коде» (CODE_RULES) и культура с её сборщиками.
+// Что значит каждое место значения-массива (где комментарий в data-файле этого не говорит прямо).
+const FIELDS = {
+  'marketBaselines98': ['машина: цена новой базовой машины (местная валюта, уровень 2021)', 'щенок: цена породистого щенка от заводчика (местная валюта, 2021)'],
+  'carCountry2759': ['курс: местной валюты за 1 € (2021)', 'поправка денег 2021 к ценам машин 2024–25 (1 — без поправки)', 'уровень цен на привозные машины (Германия = 1)'],
+  'surrCost27519': ['цена программы суррогатного материнства (местная валюта)', 'срок ожидания, мес.'],
+  'decree319': ['месяцы отпуска по беременности и родам, засчитываемые в стаж учителя целиком', 'доля остальных месяцев декрета', 'уверенность A/B/C'],
+  'leaseNotice27576': ['срок уведомления о выезде, мес. (1–3)', 'уверенность В/С/Н', 'откуда'],
+  'student320Exam': ['название выпускных экзаменов', 'месяц 0–11', 'уверенность'],
+  'resid305': ['месяцев', 'вид: job — работа стажёром / study — учёба со стипендией', 'доля зарплаты (job) или средней по городу (study)', 'допуск: before — до срока / after — экзамен после', 'уверенность В/С/Н', 'откуда'],
+};
+// Культура и то, что собирается не таблицей: строка паспорта → чем заполнять (сборщик, источник, образец 362 для kz).
+const TOOLS = {
+  'filmCatalog269': 'docs/films.csv (страна «<Страна>», прокат «Любая») → python3 tools/films_csv.py (films269-data.js руками не править; образец — 362, F0564–F0580)',
+  'catalog245.books': 'свой data-файл по образцу fixes362-data.js (books362: страна «<Страна>», id после последнего B…) — подключать парой с fixes362.js-подобным файлом',
+  'catalog245.plays': 'свой data-файл по образцу fixes362-data.js (plays362, playMeta362 — жанр/известность/классика, roleSex362 — пол ролей, которые roleSex2752 угадает неверно)',
+  'artists292': 'docs/plans/concerts/artists.csv (A… после последнего, круг, масштаб, уверенность) и регион гастролей в TOUR сборщика → python3 tools/concerts292_build.py',
+  'businessCatalog253': 'свой data-файл по образцу business362-data.js (BZ… после последнего) и варианты в docs/names271/roots285/business-options.json',
+  'theatres27528': 'театр в каталоге 253 (как BZ178) и docs/names271/theatre27528.json → python3 tools/org271_merge.py → python3 tools/org271_build.py',
+  'org271': 'корни работодателей docs/names271/roots285/<cc>.json → python3 tools/org271_merge.py → python3 tools/org271_build.py',
+  'stories271': 'docs/stories271 → python3 tools/stories271_build.py (вымышленные премьеры; можно не трогать — кино «Любая»)',
+  'houseCatalog41': 'строки домов в house-catalog41.js по образцу 358 (типы домов страны, цены в местной валюте 2021)',
+  'universities16': 'вузы: python3 tools/unis2791_build.py путь/all.json --add=docs/countries/<cc>/unis.json',
+  'unis2791': 'вузы: python3 tools/unis2791_build.py путь/all.json --add=docs/countries/<cc>/unis.json',
+  'districtCities288': 'районы: docs/plans/districts/districts-table.js и small-places-0212.js → node tools/districts288_build.js',
+  'smallPlaces288': 'городки и деревни: docs/plans/districts/small-places-0212.js → node tools/districts288_build.js',
+  'meet277Data': 'музеи, мастера, кухня: docs/meet/src (museums-*.txt, dishes-*.txt) → build_exhibits.py → python3 tools/meet277_build.py',
+  'concert292Data': 'ярусы городов, корни вымышленных артистов: docs/plans/concerts (city-tiers.json, fictional-roots.json) → python3 tools/concerts292_build.py',
+  'names271Data': 'имена и фамилии: docs/names271 → python3 tools/names271_build.py; частоты — python3 tools/names271_freq_build.py',
+  'prof290Data': 'пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)',
+  'prof295Data': 'экзамены и курсы: docs/prof295/rules.json → python3 tools/prof295_build.py',
+  'inflation2943': 'уровни страны: inflation2943.rows (T, pi, om, oh, K, nu) — nu подобрать пробой «семья из 4»: CC=<cc> node tools/probe360_family.js',
+};
+const SECTION = [
+  [/^(filmCatalog269|catalog245|artists292|businessCatalog253|theatres27528|org271|stories271|plays|books|concert292|playMeta|reviewOutlets|playLangs|books326Lang)/, 'культура'],
+  [/^(cities|districtCities|smallPlaces|places190|cityNotes|cityCoordinates|additionalCityPoints|neighborhood|localCalendar|localOutings|streetNotes|citySeasons|tour|addedHolidays|namedHolidays|holiday|meet277|petBreed|dogSpotlight|streetAnimals|petCountry|climateCountry|carMarkets|carRows|carNew|carCountry|mobilityRules|bikePresets|houseCatalog)/, 'город и быт'],
+  [/^(names|surname|countries|country16|economy97|expansion95|inflation|universities16|unis2791|prof|resid|license|countryRights|citizenship|lang)/, 'основа'],
+];
+function sectionOf(p){ for(const [re, s] of SECTION) if(re.test(p)) return s; return 'законы и числа'; }
+function toolOf(r){
+  const base = r.path.replace(/ \(.*\)$/, ''), root = base.split(/[.\[ ]/)[0];
+  if(TOOLS[base]) return TOOLS[base];
+  if(TOOLS[root]) return TOOLS[root];
+  const b = BUILDERS.find(([, out]) => out === r.file);
+  if(b) return b[0] + ' (источник ' + b[2].join(', ') + '; выход ' + b[1] + ' руками не править)';
+  return 'руками: строка в ' + r.file + (r.type === 'в коде' ? ' (буквальная таблица в коде — лучше строкой в data-файле позже по файлу)' : '');
+}
+function docOf(G, r){
+  const root = r.path.replace(/ \(.*\)$/, '').split(/[.\[ ]/)[0], text = G.src.get(r.file);
+  if(!text || !/^[A-Za-z_$][\w$]*$/.test(root)) return '';
+  const m = text.match(new RegExp('(?:^|\\n)((?:[ \\t]*(?://[^\\n]*|/\\*[\\s\\S]*?\\*/)[ \\t]*\\n){1,12})[ \\t]*(?:const|let|var)\\s+' + root + '\\s*='));
+  return m ? m[1].replace(/\s+/g, ' ').trim().slice(0, 700) : '';
+}
+function readerOf(G, r){
+  const segs = r.path.replace(/ \(.*\)$/, '').split(/\.|\[/).map(x => x.replace(/[\]"]/g, ''));
+  const last = segs[segs.length - 1];
+  if(!/^[A-Za-z_$][\w$]*$/.test(last) || last.length < 5) return [];
+  const out = [], after = /^\s*(?:\?\.)?\[/;
+  for(const [f, text] of G.src){
+    if(/-data\.js$/.test(f)) continue;
+    for(let i = text.indexOf(last); i >= 0 && out.length < 3; i = text.indexOf(last, i + last.length)){
+      const prev = text[i - 1] || ' ', tail = text.slice(i + last.length, i + last.length + 70);
+      if(/[\w$]/.test(prev) || !after.test(tail)) continue;
+      out.push(f + ': …' + (text.slice(Math.max(0, i - 70), i) + last + tail).replace(/\s+/g, ' '));
+    }
+    if(out.length >= 3) break;
+  }
+  return out;
+}
 function template(R, cc, G){
   if(!/^[a-z]{2}$/.test(cc)) { console.error('--template: нужен код страны (две буквы)'); process.exit(2); }
-  if(ALLSET.has(cc)) { console.error('--template: ' + cc + ' уже в игре — паспорт: CC=' + cc + ' node tools/country_passport.js'); process.exit(2); }
+  if(ALLSET.has(cc) && !PENDING358.includes(cc)) { console.error('--template: ' + cc + ' уже в игре — паспорт: CC=' + cc + ' node tools/country_passport.js'); process.exit(2); }
   const fdir = path.join(ROOT, 'docs', 'countries', cc), ffile = path.join(fdir, 'facts.json');
   let facts = {}; try { facts = JSON.parse(fs.readFileSync(ffile, 'utf8')); } catch(e){}
   const safe = v => { try { return JSON.parse(JSON.stringify(v, (k, x) => typeof x === 'function' ? 'ƒ' : (typeof x === 'number' && !Number.isFinite(x) ? String(x) : x))); } catch(e){ return String(v); } };
   const cut = v => { const j = JSON.stringify(v); return j && j.length > 2500 ? { _cut: 'большое значение: ' + j.length + ' знаков', head: j.slice(0, 400) } : v; };
   const factOf = p => facts[p] || facts[p.replace(/ \(.*\)$/, '')] || facts[p.split(/[.\[ ]/)[0]] || null;
+  const D = passportData(R, cc, G);
+  const stOf = new Map(); for(const st in D.groups) for(const r of D.groups[st]) stOf.set(r, st);
   const out = { _meta: { cc, made: 'node tools/country_passport.js --template ' + cc, rows: 0,
-    how: 'kz — значение для страны (null — ещё не заполнено); c — уверенность A/B/C (Н — не проверено); src — откуда; ru — образец строки России (или первой страны таблицы); build — Д1 / Д2 / позже; статус — что сейчас у страны в паспорте' }, rows: {} };
+    how: cc + ' — значение для страны (null — ещё не заполнено); c — уверенность A/B/C (Н — не проверено); src — откуда; ru — образец строки России (или первой страны таблицы); build — Д1 / Д2 / Д3 / позже; статус — что сейчас у страны в паспорте (нет, запасной, решить, не нужно); section — раздел; tool — чем заполнять; newc — сознательный пропуск для новой страны; doc — комментарий над таблицей; reader — как читает игра; fields и form — что значит каждое место массива',
+    facts: 'docs/countries/' + cc + '/facts.json: ключ — путь строки (как здесь), поля { ' + cc + ': значение, c, src, how: своё/ru/расчёт/решение, build, note }. Значение-массив с fields — ОБЪЕКТОМ по fields (form), Д1 переводит его в массив по порядку fields. Деньги — в местной валюте, уровень 31.12.2021.',
+    order: 'К0 — код в реестре с ready:false (countries-registry.js) → Д1 основа (деньги, законы, имена, вузы, профессии, районы) → Д2 город и быт → Д3 культура → nu пробой «семья из 4» → снять ready:false; проверка: node tools/verify_newcountry.js CC=' + cc + ' и CC=' + cc + ' node tools/country_passport.js --check-new' }, rows: {} };
   for(const r of R.rows){
-    const st = r.fb || (r.tobj && FALLBACK_KEYS.some(k => Object.prototype.hasOwnProperty.call(r.tobj, k))) ? 'запасной' : 'нет';
+    let st = stOf.get(r) || 'нет'; if(st === 'есть') st = 'есть';
     let sample = null, from = 'ru';
     if(r.tobj){
       const key = Object.prototype.hasOwnProperty.call(r.tobj, 'ru') ? 'ru' : ALL.find(k => Object.prototype.hasOwnProperty.call(r.tobj, k));
@@ -578,17 +748,28 @@ function template(R, cc, G){
         sample = { records: recs.length, first: recs.slice(0, 2).map(x => cut(safe(x))) };
       } catch(e){ sample = r.sample; }
     } else sample = r.sample || null;
-    const f = factOf(r.path);
+    const f = factOf(r.path), n = r.expect ? newcOf(r) : null, base = r.path.replace(/ \(.*\)$/, '');
+    let fields = FIELDS[base] || FIELDS[base.split(/[.\[ ]/)[0]] || null;
+    if(!fields && Array.isArray(sample) && sample.length >= 2 && sample.length <= 8 && sample.every(x => x === null || typeof x !== 'object')) fields = sample.map((x, i) => '[' + i + '] — см. doc и reader (образец ru: ' + JSON.stringify(x) + ')');
     let key = r.path; for(let i = 2; out.rows[key]; i++) key = r.path + ' #' + i; // одинаковые пути (литерал цен пород ×26)
-    out.rows[key] = { file: r.file, type: r.type, cat: r.cat, n: r.n, status: st, fb: r.fb || null, expect: r.expect || null,
-      ru: sample, ruFrom: from, kz: null, c: 'Н', src: '', how: f && f.how || '', build: f && f.build || '', note: f && f.note || '' };
+    const row = { file: r.file, type: r.type, cat: r.cat, n: r.n, status: st, section: sectionOf(base), tool: toolOf(r), fb: r.fb || null, expect: r.expect || null, newc: n ? n[0] + ': ' + n[1] : (D.why.get(r) || null),
+      doc: docOf(G, r), reader: readerOf(G, r), ru: sample, ruFrom: from, fields };
+    row[cc] = null; if(fields) row.form = Object.fromEntries(fields.map(x => [x, null]));
+    Object.assign(row, { c: 'Н', src: '', how: f && f.how || '', build: f && f.build || (row.section === 'культура' ? 'Д3' : row.section === 'город и быт' ? 'Д2' : ''), note: f && f.note || '' });
+    out.rows[key] = row;
+  }
+  // 365: списки кодов в коде — по правилу (строка правила, если нужна) или дыра
+  for(const l of D.lists){
+    const key = 'список в коде: ' + l.file + ':' + l.line + (l.name ? ' ' + l.name : '');
+    out.rows[key] = { file: l.file, type: 'список в коде', status: l.ok ? 'по правилу' : 'нет', section: 'законы и числа', tool: l.rule ? (l.rule.need ? 'строка ' + l.rule.need + '.' + cc + ' — ' : '') + l.rule.why : 'страны нет в списке: решить, входит ли она (по смыслу списка), и дописать; или правило в CODE_RULES (tools/country_passport.js)',
+      codes: l.codes, ru: null, [cc]: null, c: 'Н', src: '', how: '', build: '', note: '' };
   }
   out._meta.rows = Object.keys(out.rows).length;
   const file = OUTARG || path.join(fdir, 'template.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
-  const by = {}; for(const k in out.rows){ const b = out.rows[k].build || '—'; by[b] = (by[b] || 0) + 1; }
-  console.log('Скелет данных ' + cc + ': ' + out._meta.rows + ' строк → ' + path.relative(ROOT, file) + ' · по сборкам: ' + Object.entries(by).map(([k, v]) => k + ' ' + v).join(', '));
+  const by = {}, sec = {}; for(const k in out.rows){ const b = out.rows[k].build || '—'; by[b] = (by[b] || 0) + 1; const s = out.rows[k].section; sec[s] = (sec[s] || 0) + 1; }
+  console.log('Скелет данных ' + cc + ': ' + out._meta.rows + ' строк → ' + path.relative(ROOT, file) + ' · по сборкам: ' + Object.entries(by).map(([k, v]) => k + ' ' + v).join(', ') + ' · по разделам: ' + Object.entries(sec).map(([k, v]) => k + ' ' + v).join(', '));
 }
 
 if(require.main === module) main();

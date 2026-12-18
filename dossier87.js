@@ -124,7 +124,7 @@ function dossierBirthStory87(b){
  return parts.length?'<p>'+esc(parts.join(' '))+'</p>':'';
 }
 
-const dossierArtCountries114 = new Set('jp de es rs uk cn nl tr no au us ma ca fr eg ru mx id th br kr pl it in za'.split(' '));
+const dossierArtCountries114 = new Set(countriesOf('dossierArt')); /* 365: список — группа реестра стран (countries-registry.js) */
 
 function dossierArt114(country, affluent) {
  if (!dossierArtCountries114.has(country)) return '';

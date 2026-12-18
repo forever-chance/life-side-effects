@@ -258,7 +258,7 @@ async function life(pg, cfg) {
       return out;
     });
     check(r.foreign.length === 0, 'вузы: нет названий латиницей, тайским и арабским письмом', r.foreign.slice(0, 3).join(' | '));
-    check(r.countries === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && r.notMedical.length === 0 && r.medical.length >= 25, 'вузы: где учат медицине — медицинский вуз по названию', r.notMedical.slice(0, 3).join(' | '));
+    check(r.countries >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */ && r.notMedical.length === 0 && r.medical.length >= 25, 'вузы: где учат медицине — медицинский вуз по названию', r.notMedical.slice(0, 3).join(' | '));
     check(r.route.field === 'medicine' && r.programs.length && r.medicalUnis, 'вакансия врача ведёт в медицинский вуз', r.programs.join(' | ')); // 2791: или в заведение с медициной в направлениях
     check(r.shown.length > 0 && !r.oldShown, 'экран учёбы после вакансии врача: медицинский вуз кириллицей, без «Institute of Urban Studies»', r.shown.join(' | '));
     check(r.ru.includes('Медицинский университет имени Н. П. Семашко · Санкт-Петербург'), 'вузы России — прежние названия', r.ru[3]);

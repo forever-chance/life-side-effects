@@ -151,7 +151,7 @@ function helpers() {
       // при homeDiplomaLicense295 старый диплом колледжа своей страны даёт медсестре допуск сам (колледж — путь в ru us jp de)
       const d = G.diff(before, oldHeroes), loosen = new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(homeLic ? ['nurse'] : [])]);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
-      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0]) && !NEW346.has(x.split('/')[0]) && x.split('/')[1] !== 'kz' /* 360: kz нет в снимке gates-before (страна с 358/360) */).map(x => k + ':' + x));
+      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0]) && !NEW346.has(x.split('/')[0]) && !require('./lib/countries').isNew(x.split('/')[1]) /* 360: kz нет в снимке gates-before (страна с 358/360); 365: любые новые страны */).map(x => k + ':' + x));
       check(!closed.length, 'старые дипломы и без диплома: по сравнению с docs/prof290/gates-before.json ни одна профессия не закрылась ни в одной стране', closed.slice(0, 4));
       check(!other.length, 'открылись только смягчения 295: автомеханик, повар, пекарь с улицы (где так по стране), госслужба — бакалавр любого направления' + (homeLic ? ', медсестра колледжа своей страны (ru us jp de)' : ''), other.slice(0, 6));
       if (homeLic) check(other.length === 0 && Object.entries(d).some(([, v]) => v.opened.some(x => /^nurse\/(ru|us|jp|de)$/.test(x))) && Object.entries(d).every(([, v]) => v.opened.filter(x => /^nurse\//.test(x)).every(x => /^nurse\/(ru|us|jp|de)$/.test(x))), 'медсестра со старым дипломом колледжа — только в России, США, Японии, Германии');

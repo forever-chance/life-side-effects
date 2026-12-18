@@ -209,6 +209,10 @@ run verify363_step.inf node tools/verify363_step.js
 run verify363_step env INF=off node tools/verify363_step.js
 run verify364_sverka.inf node tools/verify364_sverka.js
 run verify364_sverka env INF=off node tools/verify364_sverka.js
+run verify365_prep.inf node tools/verify365_prep.js
+run verify365_prep env INF=off node tools/verify365_prep.js
+run passport_new_kz env CC=kz node tools/country_passport.js --check-new
+run verify_newcountry_kz env CC=kz REF=ca2696e4 node tools/verify_newcountry.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

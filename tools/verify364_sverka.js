@@ -66,11 +66,11 @@ async function page(browser, country = 'ru', age = '30') {
     const order = ORD.scripts(INDEX || '');
     const i = order.indexOf('fixes364.js'), d = order.indexOf('fixes364-data.js');
     check(d >= 0 && i === d + 1 && i > order.indexOf('step363.js') && i < order.indexOf('fixes27590-data.js') && i < order.indexOf('forks306.js'), '0. fixes364-data.js и fixes364.js — после step363.js, перед fixes27590*.js и forks306.js');
-    const bad = ['fixes364-data.js', 'fixes364.js', ...CHANGED].filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=364"').test(INDEX || ''));
+    const bad = ['fixes364-data.js', 'fixes364.js', ...CHANGED].filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=36[4-9]"').test(INDEX || '')); /* 365: и новее (fixes364.js — 365) */
     check(!bad.length, '0. ?v=364 у новых и правленых файлов', bad);
     const off = JSON.parse(rd('offline-assets.json') || '[]');
     check(!BASE && ['fixes364-data.js', 'fixes364.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
-    check(!BASE && /life-offline-317\.128'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.128');
+    check(!BASE && /life-offline-317\.(12[89]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.128 или новее');
     const ta = rd('tools/text_audit.py') || '';
     check(!BASE && /LIVE_DATA = \{[^}]*'fixes364-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes364-data\.js'/.test(ta), '0. fixes364-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(!BASE && /fixes364: 364/.test(rd('tools/order_check.js') || '') && /verify364_sverka/.test(rd('docs/handoff/release-suite.sh') || ''), '0. order_check LATE и release-suite');
@@ -89,7 +89,7 @@ async function page(browser, country = 'ru', age = '30') {
       try { vm.runInNewContext(ref.replace(/^'use strict';/, '').replace(/\bconst inflation2943\s*=/, 'box.inflation2943='), { box }); } catch (e) {}
       const rows = await ev(pg, () => JSON.parse(JSON.stringify(inflation2943.rows)));
       const old = box.inflation2943?.rows || {};
-      const same = Object.keys(old).filter(c => c !== 'kz').every(c => JSON.stringify(old[c]) === JSON.stringify(rows[c]));
+      const same = Object.keys(old).filter(c => !require('./lib/countries').isNew(c) /* 365 */).every(c => JSON.stringify(old[c]) === JSON.stringify(rows[c]));
       check(rows.kz && rows.kz.nu === .845, '1. kz: nu корзины 294.3 — .845 (было .9)', rows.kz);
       check(same && Object.keys(old).length >= 25, '1. строки 25 других стран — как в ' + REF);
       const r = await ev(pg, () => ({ kz: countries.kz.cost, ru: countries.ru.cost }));
@@ -130,7 +130,8 @@ async function page(browser, country = 'ru', age = '30') {
       const old = git('fixes2758.js') || '', o27519 = git('fixes27519.js') || '';
       const mRoad = /const roadRisk2758=(\[[^\]]*\]),ice2758=(\[[^\]]*\])/.exec(old), mReg = /const region27519=(\{[^}]*\})/.exec(o27519);
       const oRoad = mRoad ? eval(mRoad[1]) : [], oIce = mRoad ? eval(mRoad[2]) : [], oReg = mReg ? eval('(' + mReg[1] + ')') : {};
-      const ok = JSON.stringify(r.road.filter(c => c !== 'kz')) === JSON.stringify(oRoad) && JSON.stringify(r.ice.filter(c => c !== 'kz')) === JSON.stringify(oIce) && Object.keys(oReg).every(c => r.reg[c] === oReg[c]) && Object.keys(r.reg).filter(c => !(c in oReg)).join() === 'kz';
+      const NW = require('./lib/countries').isNew; /* 365: новые страны (kz и следующие) — из реестра */
+      const ok = JSON.stringify(r.road.filter(c => !NW(c))) === JSON.stringify(oRoad) && JSON.stringify(r.ice.filter(c => !NW(c))) === JSON.stringify(oIce) && Object.keys(oReg).every(c => r.reg[c] === oReg[c]) && Object.keys(r.reg).filter(c => !(c in oReg)).includes('kz') && Object.keys(r.reg).filter(c => !(c in oReg)).every(NW);
       check(ok && oRoad.length, '3. у других стран строки — как в ' + REF);
     }
     if (on(4)) {

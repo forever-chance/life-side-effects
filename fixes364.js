@@ -17,9 +17,27 @@ function near364pair(a,b){
  return near364.some(([x,y])=>x===a&&y===b||x===b&&y===a);
 }
 function sameZone364(a,b){return a===b||travelRegions52[a]===travelRegions52[b]||near364pair(a,b);}
+/* 365: запасной перелёт за границу к месту без своих координат в cityCoordinates173 (туристические места tourDestinations102)
+   больше не 850 € для всех пар разных регионов поездок (кроме ближних near364 и России — Америки, 1200 €): цена — по расстоянию до самого места (tourPoints2759 [широта, долгота]), а если его нет —
+   до ближайшего к вам города страны назначения (cityCoordinates173), той же формулой (только когда место названо — без города, как в verify356, прежние 850 €), что residentialFare173 за границу.
+   Внутри страны (50 €) и места, которые считает tourFare103, — как были. */
+function coordFare365(country,city){
+ try{
+  if(!s||!country||country===s.country||typeof cityCoordinates173!=='object')return null;
+  const o=cityCoordinates173[s.country]?.[residenceCity()];if(!o)return null;
+  const p=typeof tourPoints2759==='object'?tourPoints2759[country]?.[city]:null;
+  const rad=Math.PI/180,km=(lat,lon)=>{const h=Math.sin((lat-o[1])*rad/2)**2+Math.cos(o[1]*rad)*Math.cos(lat*rad)*Math.sin((lon-o[0])*rad/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)));};
+  let d=null;
+  if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))d=km(p[0],p[1]);
+  else for(const c of Object.values(cityCoordinates173[country]||{}))if(Array.isArray(c)){const x=km(c[1],c[0]);if(d===null||x<d)d=x;}
+  if(d===null||!Number.isFinite(d))return null;
+  return Math.max(5,Math.round((65+d*.078)/5)*5);
+ }catch(e){return null;}
+}
 travelFare86=function(country,city){
  const base=B364.travelFare86.apply(this,arguments);
  try{
+  if(city&&country!==s?.country&&travelRegions52[country]!==travelRegions52[s.country]&&!near364pair(s.country,country)&&!(s.country==='ru'&&inGroup(country,'americas')||country==='ru'&&inGroup(s.country,'americas'))&&(typeof cityCoordinates173!=='object'||!cityCoordinates173[country]?.[city])){const quote=typeof tourFare103==='function'?tourFare103(country,city):null;if(quote===null||quote===undefined){const f=coordFare365(country,city);if(f!==null)return f;}} /* 365 */
   if(!near364pair(s?.country,country))return base;
   const quote=typeof tourFare103==='function'?tourFare103(country,city):null;
   if(quote!==null&&quote!==undefined)return base;

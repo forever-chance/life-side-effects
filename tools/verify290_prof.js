@@ -104,17 +104,17 @@ function helpers() {
       check(hash(pn) === hash(pw), 'пул учёбы близких (autonomy55) во всех 25 странах — как в выпуске', pn.filter((x, i) => x !== pw[i]).map(x => x.slice(0, 60)).slice(0, 3));
       note('программ: ' + now.n + ' (как в выпуске)');
     }
-    const dict = await o.pg.evaluate(() => {
+    const dict = await o.pg.evaluate(NEWC /* 365: новые страны (не из 25 исходных) — из реестра инструментов */ => {
       if (typeof prof290Data === 'undefined') return null;
       const D = prof290Data, specs = Object.values(D.specs), inGame = new Set(D.inGame);
       const per = {}; for (const [uid, m] of Object.entries(D.unis)) for (const [f, l] of Object.entries(m)) { const n = l.split(' ').length; per[f] = per[f] || [9, 0]; per[f][0] = Math.min(per[f][0], n); per[f][1] = Math.max(per[f][1], n); }
       const unisMissing = unis2791.filter(u => !D.unis[u.id]).length;
       const missingProf = professions16.filter(p => !D.profs[p.id] && !D.aliases[p.id]).map(p => p.id);
       const later = Object.entries(D.profs).filter(([id, p]) => p.later && professions16.some(q => q.id === id)).map(([id]) => id);
-      const paths = Object.entries(D.paths).filter(([id, m]) => Object.keys(m).filter(c => c !== 'kz').length !== 25 /* 358: kz — строки Д1 у части профессий */ || Object.values(m).some(v => !['В', 'С', 'Н'].includes(v.conf))).map(([id]) => id);
+      const paths = Object.entries(D.paths).filter(([id, m]) => Object.keys(m).filter(c => !NEWC.includes(c)).length !== 25 /* 358: kz — строки Д1 у части профессий; 365: любые новые страны */ || Object.values(m).some(v => !['В', 'С', 'Н'].includes(v.conf))).map(([id]) => id);
       const transport = Object.values(D.profs).filter(p => p.f === 'transport' || p.f === 'security').length;
       return { n111: specs.filter(s => inGame.has(s.f)).length, per, unisMissing, missingProf, later, paths, countryA: D.country.filter(r => r.tier === 'A').length, countryCC: new Set(D.country.map(r => r.cc)).size, transport, profs: Object.keys(D.profs).length, priest: D.country.some(r => /священ/i.test(r.title)) };
-    });
+    }, require('./lib/countries').NEW);
     if (!BASE) {
       check(dict && dict.n111 === 111, 'словарь: 111 специальностей 12 направлений', dict && dict.n111);
       check(dict && Object.values(dict.per).every(([a, b]) => a >= 1 && b <= 8) && dict.unisMissing === 0, 'у каждого заведения набор специальностей, до 8 на направление', dict && [dict.per, dict.unisMissing]);

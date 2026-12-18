@@ -32,7 +32,9 @@ const INDEX = rd('index.html'), OLDINDEX = git('index.html');
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 /* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
-const K360 = !require('./lib/countries').PENDING.length;
+const K360 = !require('./lib/countries').PENDING.includes('kz'); /* 365: kz готова; другие заводимые страны (ke…) — не мешают */
+// 365: страны реестра после kz (следующие новые: ke…) — их тест не проверяет, но и ломаться на них не должен.
+const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz');
 const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
@@ -49,7 +51,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"') /* 358: или новее */.test(INDEX || '')), '0. новые файлы — ?v=357 или новее');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    check(!BASE && game.length >= 30 && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')));
+    check(!BASE && (game.length >= 30 || !!git('CHANGES-357.txt') /* 365: REF уже с 357 — правки позже */) && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')));
     let A = []; try { A = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
     check(NEW.every(f => A.includes(f)) && JSON.stringify(A) === JSON.stringify([...A].sort()), '0. offline-assets.json: три новых файла, по алфавиту');
     check(/life-offline-317\.(12[1-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.121 или новее');
@@ -66,8 +68,8 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     const reg = rd('countries-registry.js');
     const c = regCtx(reg + ';this.f={ready:typeof countryReady357==="function"?countryReady357:null,hidden:typeof countryHidden357==="function"?countryHidden357:null,live:typeof liveCountries357==="function"?liveCountries357:null,sur:typeof surnameRule357==="function"?surnameRule357:null,known:typeof countryKnown357==="function"?countryKnown357:null,inGroup:inGroup,of:countriesOf};');
     const R = c.R, F = c.f, j = x => JSON.stringify(x);
-    check(R && R.order.join(' ') === C25 && F.of().join(' ') === C25, '1. готовые страны (order, countriesOf()) — прежние 25 в принятом порядке');
-    check(R && j(R.known) === j([...C25.split(' '), 'kz']) && j(R.groups.pending) === '["kz"]' && j(R.groups.playable) === j(C25.split(' ')), '1. known — 25 + kz в конце; pending = [kz]; playable = 25');
+    check(R && R.order.slice(0, 25).join(' ') === C25 && F.of().slice(0, 25).join(' ') === C25 && !R.order.includes('kz'), '1. готовые страны (order, countriesOf()) — прежние 25 в принятом порядке (365: новые — после них)');
+    check(R && j(R.known.slice(0, 26)) === j([...C25.split(' '), 'kz']) && R.groups.pending[0] === 'kz' && j(R.groups.playable.slice(0, 25)) === j(C25.split(' ')) && !R.groups.playable.includes('kz'), '1. known — 25 + kz (365: новые — после); pending начинается с kz; playable — 25 (и готовые новые после)');
     const m = R && R.meta.kz;
     check(m && m.lang === 'kk' && m.currency === '₸' && m.region === 'asia' && m.nameStyle === 'gendered' && m.surname === 'ru' && m.ready === false, '1. meta.kz: kk, ₸, asia, gendered, фамилии по правилу ru, ready:false', m);
     check(F.ready && F.ready('ru') && !F.ready('kz') && !F.ready('xx') && !F.ready(undefined), '1. countryReady357: ru — да, kz и неизвестные — нет');
@@ -75,9 +77,9 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     check(F.live && j(F.live([...C25.split(' '), 'kz', 'hr'])) === j([...C25.split(' '), 'hr']) && j(F.live(['kz'])) === '[]' && j(F.live(null)) === '[]', '1. liveCountries357 — без kz, порядок прежний');
     check(F.sur && F.sur('ru') === 'ru' && F.sur('pl') === 'pl' && F.sur('kz') === 'ru' && C25.split(' ').filter(cc => F.sur(cc)).join() === 'ru,pl', '1. surnameRule357: ru, pl, kz — как ru, у остальных 23 — нет');
     check(j(F.of('gendered')) === '["ru","pl","kz"]' && F.inGroup('kz', 'gendered') && !F.inGroup('kz', 'eu') && !F.inGroup('kz', 'euro') && !F.inGroup('kz', 'south'), '1. группы: gendered = [ru pl kz]; в eu, euro, south kz нет');
-    check((K360 ? j(C.ALL) === j([...C25.split(' '), 'kz']) && j(C.PENDING) === '[]' && C.ready('kz') : j(C.ALL) === j(C25.split(' ')) && j(C.PENDING) === '["kz"]' && !C.ready('kz')) && j(C.KNOWN) === j(R.known) && C.ready('ru'), '1. tools/lib/countries.js: ALL — готовые (360: и kz), KNOWN, PENDING, ready');
+    check((K360 ? j(C.ALL.slice(0, 26)) === j([...C25.split(' '), 'kz']) && !C.PENDING.includes('kz') && C.ready('kz') : j(C.ALL.slice(0, 25)) === j(C25.split(' ')) && C.PENDING[0] === 'kz' && !C.ready('kz')) && j(C.KNOWN) === j(R.known) && C.ready('ru'), '1. tools/lib/countries.js: ALL — готовые (360: и kz), KNOWN, PENDING, ready');
     let py = ''; try { py = cp.execSync('python3 -c "import sys; sys.path.insert(0, \'tools/lib\'); import countries as C; print(\' \'.join(C.ALL)); print(\' \'.join(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) { py = String(e.message); }
-    check(!BASE && py.split('\n')[0] === C25 + (K360 ? ' kz' : '') && py.split('\n')[1] === (K360 ? '' : 'kz'), '1. tools/lib/countries.py: ALL — 25 (360: и kz), PENDING — kz (360: пусто)', py);
+    check(!BASE && py.split('\n')[0] === C.ALL.join(' ') && py.split('\n')[0].startsWith(C25 + (K360 ? ' kz' : '')) && py.split('\n')[1] === C.PENDING.join(' ') /* 365: как в JS-реестре (новые страны — после kz) */, '1. tools/lib/countries.py: ALL — 25 (360: и kz), PENDING — kz (360: пусто)', py);
     // Места, где игра выбирает страну для жизни, — через реестр.
     const sites = { 'game.js': 3, 'chapter.js': 3, 'careers68.js': 1, 'children55.js': 2, 'creation36.js': 2, 'education.js': 1, 'outcomes.js': 1, 'events54.js': 1, 'family-school.js': 1,
       'fixes27529.js': 1, 'family-travel53.js': 1, 'family54.js': 1, 'films269.js': 1, 'stories271.js': 1, 'interface70.js': 1, 'jobs270.js': 1, 'trajectory16.js': 1, 'language-stays53.js': 1,
@@ -228,7 +230,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
         // 358 (Д1): данные kz уже в таблицах (countries.kz, country16.kz, lang16.kk) — страна по-прежнему не готова (ready:false):
         // её нет в выборе, а язык и клубы заводятся вместе с данными. До Д1 — проверки «без данных».
         const D358 = !r.error && r.countriesKz === 'object';
-        check(!r.error && !r.options.includes('kz') && r.options.length === 26 && j(r.of) === j(C25.split(' ')) && r.ready === false && (D358 || r.countriesKz === 'undefined') && r.live, '3. kz нет в выборе страны (25 + «случайная»), countriesOf() — 25, countryReady357(kz) — нет' + (D358 ? ' (данные kz уже есть — Д1)' : '; данных kz в countries нет'), r.error || [r.options, r.of]);
+        check(!r.error && !r.options.includes('kz') && r.options.length === ALLNOKZ.length + 1 && j(r.of) === j(ALLNOKZ) /* 365: готовые без kz — из реестра */ && r.ready === false && (D358 || r.countriesKz === 'undefined') && r.live, '3. kz нет в выборе страны (25 + «случайная»), countriesOf() — 25, countryReady357(kz) — нет' + (D358 ? ' (данные kz уже есть — Д1)' : '; данных kz в countries нет'), r.error || [r.options, r.of]);
         check(!r.error && r.kk.name === 'Казахский' && r.kk.nat === 'kk/ru' && (D358 ? r.kk.lang16 === 'string' && r.kk.club : r.kk.lang16 === 'undefined' && !r.kk.club), D358 ? '3. язык kk заведён вместе с данными страны (Д1): в lang16 и клубах' : '3. язык kk известен (langs357, native357), но без данных страны не заводится: нет в lang16 и клубах', r.kk);
         check(!r.error && (D358 ? j(r.inert.n1) === '["ru"]' && j(r.inert.work) === '["kk","ru"]' : r.inert.n1 === null && r.inert.work === null && r.off === null), D358 ? '3. с данными страны (Д1) правило родного и второй язык работы включены сами' : '3. без данных страны правило родного и второй язык работы молчат', r.inert);
         check(!r.error && j(r.on.ru) === '["ru"]' && r.on.kk === null && j(r.on.both) === '["kk","ru"]' && r.on.mig === null && r.on.uz === null && j(r.on.work) === '["kk","ru"]' && j(r.on.work2) === '["kk","ru"]',

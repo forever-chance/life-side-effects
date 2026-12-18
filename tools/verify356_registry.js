@@ -67,7 +67,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
   // ---------- 1. Группы ----------
   if (on(1)) {
     // Реестр: 25 кодов в принятом порядке, 14 + 11, группы — подмножества, порядок групп — порядок реестра.
-    check(C.ALL.filter(cc => cc !== 'kz').join(' ') === 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl' && (C.ALL.length === 25 || C.ALL[25] === 'kz') /* 360: и kz в конце */, '1. реестр: 25 кодов в принятом порядке (360: kz — 26-й)');
+    check(C.ALL.slice(0, 25).join(' ') === 'nl rs ru us br jp fr es de uk ca kr cn mx it au tr za th no in id eg ma pl' && C.ALL.slice(25).every(cc => C.KNOWN.indexOf(cc) >= 25) /* 360: и kz в конце; 365: новые страны — после 25 исходных, в порядке реестра */, '1. реестр: 25 кодов в принятом порядке (новые — после них)');
     check(C.FIRST.join(' ') === C.ALL.slice(0, 14).join(' ') && C.LATE.join(' ') === C.ALL.slice(14, 25).join(' '), '1. early14 / late11');
     check(Object.values(C.groups).every(g => g.every(cc => KSET.has(cc)) && g.join() === (C.KNOWN || C.ALL).filter(cc => g.includes(cc)).join()), '1. группы — коды реестра в порядке реестра');
     let thr = 0; try { C.inGroup('nl', 'нетакой'); } catch (e) { thr++; } try { C.countriesOf('нетакой'); } catch (e) { thr++; }

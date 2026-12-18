@@ -116,7 +116,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
       const pass = sh('node tools/country_passport.js', { CC: 'kz' });
       const no = (pass.out.split('\n— нет')[1] || '').split('\n— ')[0].split('\n').slice(1).map(l => l.trim().split(/\s{2,}/)[0]).filter(Boolean);
       const left = no.filter(p => !LATER.test(p));
-      check(pass.ok && no.length > 0 && !left.length, '1. паспорт CC=kz: «нет» — только Д2 и «позже» (' + no.length + ')', left);
+      check(pass.ok && !left.length /* 365: у новой страны сознательные пропуски — «не нужно» / «решить», «нет» может быть пусто */, '1. паспорт CC=kz: «нет» — только Д2 и «позже» (' + no.length + ')', left);
       const chk = sh('node tools/country_passport.js --check'), strict = sh('node tools/country_passport.js --check --strict');
       check(chk.ok, '1. country_passport.js --check (25 готовых) — выход 0', chk.out.slice(-300));
       note('--check --strict (25 готовых): ' + (strict.ok ? 'выход 0' : 'выход 1 — ' + strict.out.slice(-200)));
