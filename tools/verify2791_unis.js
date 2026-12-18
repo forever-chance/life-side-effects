@@ -97,6 +97,8 @@ const LANG_ACCESS = () => {
       const local = country16[c][0];
       if (local === 'en') continue;
       x.languages = { [local]: 6, en: 3.5 };
+      /* 366.1: где школа учит на другом языке (native357[c].school — Кения: английский), свой знает его как родной */
+      const sch = typeof native357 !== 'undefined' && native357[c] && native357[c].school; if (sch) x.languages[sch] = 6;
       x.permits = [{ country: c, basis: 'probe', work: true, study: true, expires: null }];
       const ps = programs16.filter(p => p.country === c && p.level === 'bachelor' && plain(p)), share = { open: 0, offered: 0 };
       cities[c].forEach((city, i) => {

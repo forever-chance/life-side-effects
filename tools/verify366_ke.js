@@ -3,7 +3,7 @@
 //   INF=off node tools/verify366_ke.js   — без индекса
 //   BASE=1 — index.html и все файлы игры из REF (по умолчанию fab7dc85 — сборка 365): данных ke нет, проверки 0–3 падают.
 //   ONLY=0,1,2,3,4 — только эти разделы; MONTHS=60 — сколько месяцев жизней (разделы 2 и 4).
-// Разделы: 0 — подключение (?v=366, кэш 317.130, CHANGES-366, CLAUDE.md, без lookbehind, text_audit);
+// Разделы: 0 — подключение (?v=366, кэш 317.130 и новее, CHANGES-366, CLAUDE.md, без lookbehind, text_audit);
 // 1 — данные без браузера (vm): строки основы у ke есть, страна не готова, деньги в согласованной мере
 // (K = 1, om = 1: wage = 12·salary·1,2, 12·salary / cost = T·R(de)), законы, вузы, дома, районы, сборщики собраны из источников,
 // паспорт CC=ke --check-new — дыры только в каталогах культуры (Д3);
@@ -190,12 +190,27 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
             out.unis = programs16.filter(p => p.country === 'ke' && p.city === residenceCity() && !p.retired2791).length;
             out.langs = path16().languages; out.nan = window.__nan27573 || null; out.bad = __bad();
             out.names = s.people.slice(0, 4).map(p => p.name + ' (' + p.role + ')');
+            /* 366.1: школа на английском, вузы — английский и копии на суахили, медицина и право — только на английском */
+            const sp = schoolProgram73('ke', 'public', 'x', 'Найроби'); out.school = sp && [sp.medium, sp.primary];
+            const bach = programs16.filter(p => p.country === 'ke' && p.city === 'Найроби' && p.level === 'bachelor' && !p.retired2791 && !p.subject26);
+            out.bach = bach.length; out.pass = bach.filter(p => (path16().languages[p.language] || 0) >= p.minLanguage).length;
+            out.en = bach.filter(p => p.language === 'en').length; out.sw = bach.filter(p => p.language === 'sw').length;
+            out.medlawSw = bach.filter(p => (p.field === 'medicine' || p.field === 'law') && p.language === 'sw').map(p => p.id);
+            out.medlaw = bach.filter(p => p.field === 'medicine' || p.field === 'law').length;
+            /* имя не совпадает со своей фамилией */
+            out.same = s.people.filter(p => (p.birthCountry || p.country) === 'ke' && p.givenName166 && (p.surnameParts256 || []).includes(p.givenName166)).map(p => p.name);
             return out;
           }, [MONTHS, origin]).catch(e => ({ error: String(e.message) }));
           check(!r.error && r.opts && r.cc === 'ke' && r.city === 'Найроби' && !r.errs.length && r.finite && !r.bad.length && !(r.nan && r.nan.n), '2. ke ' + label + ': ' + MONTHS + ' мес. без ошибок и NaN (Найроби, ' + r.age + ' лет)', r.error || [r.errs, r.bad, r.nan]);
           check(!r.error && r.rent >= 4 && r.buy >= 4 && r.unis >= 20, '2. ke ' + label + ': объявления аренды (' + r.rent + ') и покупки (' + r.buy + '), программы вузов в городе (' + r.unis + ')', r);
           if (origin) check(!r.error && r.native.includes('sw') && (r.origins || []).includes(origin), '2. семья ' + origin + ' — родной суахили', [r.native, r.origins]);
           if (!origin) check(!r.error && r.native.includes('sw') && (r.langs.en || 0) >= 4, '2. ke с 18 лет — родной суахили, английский B2 (второй язык работы)', [r.native, r.langs]);
+          check(!r.error && !r.same.length, '2. ke ' + label + ': имя ни у кого не совпадает со своей фамилией (людей ke: проверено)', r.same);
+          if (!origin) {
+            check(!r.error && r.school && r.school[0] === 'en' && r.school[1] === 'sw', '2. школа Кении — на английском, суахили — предмет', r.school);
+            check(!r.error && r.bach >= 20 && r.pass >= r.bach * .8, '2. кенийка проходит по языку на большинство программ бакалавриата Найроби (' + r.pass + ' из ' + r.bach + ')', r);
+            check(!r.error && r.en > r.sw && r.sw > 0 && r.medlaw > 0 && !r.medlawSw.length, '2. вузы Найроби: английский (' + r.en + '), копии на суахили (' + r.sw + '), медицина и право — только на английском', r.medlawSw);
+          }
           check(!errors.length, '2. ke ' + label + ': ошибок страницы нет', errors.slice(0, 3));
           note('ke ' + label + ': ' + JSON.stringify(r.names || r.error) + ' · деньги ' + Math.round(r.cash || 0));
           await ctx.close();
