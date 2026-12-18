@@ -159,7 +159,8 @@ const biz329Dates={
  id:{newyear:11,eid:-1,hariibu:11,backschool:6},
  eg:{eid:-1,mother:2,newyear:11,backschool:8},
  ma:{eid:-1,newyear:11,backschool:8},
- pl:{newyear:11,valentine:1,women8:2,mother:4,blackfriday:10,backschool:7}
+ pl:{newyear:11,valentine:1,women8:2,mother:4,blackfriday:10,backschool:7},
+ kz:{newyear:11,women8:2,eid:-1,blackfriday:10,backschool:7} /* 360: Казахстан */
 };
 // Тексты. {T} — название дела, {N} — повод, {M} — месяц (в мае), {X} — число.
 const biz329T={

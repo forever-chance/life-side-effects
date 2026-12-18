@@ -24,7 +24,8 @@ CC = list(_C357.KNOWN)  # 357: страны реестра; 358: и те, что
 COUNTRY_NAMES = {'Нидерланды': 'nl', 'Сербия': 'rs', 'Россия': 'ru', 'США': 'us', 'Бразилия': 'br', 'Япония': 'jp', 'Франция': 'fr',
                  'Испания': 'es', 'Германия': 'de', 'Великобритания': 'uk', 'Канада': 'ca', 'Южная Корея': 'kr', 'Китай': 'cn',
                  'Мексика': 'mx', 'Италия': 'it', 'Австралия': 'au', 'Турция': 'tr', 'ЮАР': 'za', 'Таиланд': 'th', 'Норвегия': 'no',
-                 'Индия': 'in', 'Индонезия': 'id', 'Египет': 'eg', 'Марокко': 'ma', 'Польша': 'pl'}
+                 'Индия': 'in', 'Индонезия': 'id', 'Египет': 'eg', 'Марокко': 'ma', 'Польша': 'pl',
+                 'Казахстан': 'kz'}  # 360
 ENTRY = {'с улицы': 'street', 'курс': 'course', 'колледж': 'college', 'вуз': 'uni', 'вуз + допуск': 'uni_license',
          'вуз + лицензия': 'uni_license', 'курс + лицензия': 'course_license', 'колледж + допуск': 'college_license'}
 ENTRY_CODES = {'street', 'course', 'college', 'uni', 'uni_license', 'college_license', 'course_license', 'experience', 'after_hire'}
@@ -277,8 +278,9 @@ def main():
     # Страновые профессии.
     country = parse_country_md()
     a_count = sum(1 for r in country if r['tier'] == 'A')
-    if a_count != 70:
-        errors.append('страновых A не 70, а %d' % a_count)
+    a_want = 72  # 360: +2 у Казахстана (план 279 — 70)
+    if a_count != a_want:
+        errors.append('страновых A не %d, а %d' % (a_want, a_count))
     field_by_name = {v: k for k, v in sp['fields'].items()}
     field_by_name['Литература и коммуникации'] = 'media'
     for r in country:

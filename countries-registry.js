@@ -47,6 +47,10 @@ const countryRegistry356 = (function(){
      -ов/-ова по правилу ru. Данных страны ещё нет (Д1, Д2): ready:false. */
   kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru',ready:false}
  };
+ /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
+    проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует. */
+ try { if (typeof window !== 'undefined' && window.__pending360 && typeof navigator !== 'undefined' && navigator.webdriver)
+  for (const cc of [].concat(window.__pending360)) if (meta[cc]) meta[cc] = Object.assign({}, meta[cc], { ready: false }); } catch (e) {}
  const order = known.filter(function(cc){ return meta[cc].ready !== false; });
  /* Группы. Где была (rights31 freeMovement95, visas86 ukEuropeanEta106, health284 Шенген, travel52, family17,
     migr332, names256, names271, names271-freq, social255, fixes2755, fixes27522, meet277, childhood300) — см. CHANGES-356. */
@@ -60,7 +64,8 @@ const countryRegistry356 = (function(){
   tropic:['th','id','in','eg'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
   jusSoli:['us','ca','br','mx'],                  /* гражданство по месту рождения (family17, migr332) */
   americas:['us','ca','br','mx'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
-  birthSurname:['nl','es','mx','br']              /* фамилия по документам остаётся от рождения (names271) */
+  birthSurname:['nl','es','mx','br'],             /* фамилия по документам остаётся от рождения (names271) */
+  eaeu:['ru','kz']                                /* 360: ЕАЭС — граждане работают и учатся без разрешений (rights31 citizenRight31), машины без пошлины (import2737 union) */
  };
  /* Группы — по всем известным кодам (свойство страны не зависит от готовности): gendered — [ru pl kz]. */
  const groups = {};

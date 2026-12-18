@@ -61,7 +61,7 @@
    "ru": {"route": "school", "age": 26, "steps": "врач, ещё 2 г. ординатуры (учёба со стипендией)", "conf": "В"},
    "us": {"route": "bachelor", "age": 31, "steps": "врач, ординатура 5 лет (с зарплатой)", "conf": "В"},
    "uk": {"route": "school", "age": 33, "steps": "врач, специализация", "conf": "В"},
-   "kz": {"route": "school", "age": 27, "steps": "врач, резидентура 3 г. (учёба со стипендией)", "conf": "С"}
+   "kz": {"route": "school", "age": 28, "steps": "врач, резидентура 4 г. (учёба со стипендией)", "conf": "С"}
   }},
   "nurse": {"default": {"entry": "uni_license", "conf": "Н", "steps": "по плану колледжа хватает в 13 странах — каких ещё, кроме названных, не сказано"}, "countries": {
    "ru": {"entry": "college_license", "conf": "В"}, "de": {"entry": "college_license", "conf": "В"},
@@ -107,7 +107,8 @@
   "civil": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавр любого направления"}, "countries": {
    "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
    "cn": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "fr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
-   "in": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "tr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}
+   "in": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "tr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
+   "kz": {"entry": "uni_license", "conf": "С", "steps": "тестирование на знание законодательства"}
   }},
   "realtor": {"default": {"entry": "street", "conf": "С"}, "countries": {
    "us": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"}, "ca": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен"},

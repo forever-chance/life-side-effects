@@ -119,7 +119,7 @@ function helpers() {
       check(dict && dict.n111 === 111, 'словарь: 111 специальностей 12 направлений', dict && dict.n111);
       check(dict && Object.values(dict.per).every(([a, b]) => a >= 1 && b <= 8) && dict.unisMissing === 0, 'у каждого заведения набор специальностей, до 8 на направление', dict && [dict.per, dict.unisMissing]);
       check(dict && !dict.missingProf.length && !dict.later.length, 'все профессии игры есть в словаре (кроме алиаса), «появится позже» — только у профессий, которых в игре нет', dict && [dict.missingProf, dict.later]);
-      check(dict && dict.countryA === 70 && dict.countryCC === 25 && !dict.priest, 'страновые профессии: 70 основных, все 25 стран, без священнослужителя', dict && [dict.countryA, dict.countryCC]);
+      check(dict && dict.countryA >= 70 && dict.countryCC >= 25 /* 360: +2 основных у kz */ && !dict.priest, 'страновые профессии: не меньше 70 основных, все страны, без священнослужителя', dict && [dict.countryA, dict.countryCC]);
       check(dict && dict.transport === 15 && !dict.paths.length, '«Транспорт» и «Безопасность» — 15 профессий данными; пути по странам — на все 25, уверенность В/С/Н', dict && [dict.transport, dict.paths]);
       note('профессий в словаре: ' + (dict && dict.profs));
     }

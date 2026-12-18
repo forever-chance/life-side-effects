@@ -23,7 +23,7 @@ const repair2737Cfg={
 const import2737={
  nl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
  rs:{mode:'max',years:10,duty:.2,duty2:.2,union:'',c:'Н'},
- ru:{mode:'free',duty:.48,duty2:.48,union:'',c:'С'},
+ ru:{mode:'free',duty:.48,duty2:.02,union:'eaeu',c:'С'}, /* 360: ЕАЭС — из Казахстана без пошлины, только регистрация */
  us:{mode:'min',years:25,duty:.025,duty2:.0,union:'na',c:'С'},
  br:{mode:'ban',duty:.6,duty2:.6,union:'',c:'С'},
  jp:{mode:'free',duty:.05,duty2:.05,union:'',c:'Н'},
@@ -45,7 +45,8 @@ const import2737={
  id:{mode:'ban',duty:.8,duty2:.8,union:'',c:'Н'},
  eg:{mode:'max',years:3,duty:.5,duty2:.5,union:'',c:'С'},
  ma:{mode:'max',years:5,duty:.4,duty2:.4,union:'',c:'С'},
- pl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'}
+ pl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
+ kz:{mode:'free',duty:.4,duty2:.02,union:'eaeu',c:'С'} /* 360: Казахстан — ЕАЭС с Россией: внутри союза без пошлины; утильсбор и регистрация — duty (по памяти) */
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
 const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};

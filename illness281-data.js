@@ -23,7 +23,7 @@ const illness281List={
   care:{v:14,d:10,o:1,sick:60},c:'A'},
  prostate:{name:'Рак простаты',end:'рак простаты',kind:'cancer',min:55,sex:'m',w:[[55,.3],[75,.9],[90,.9]],cure:[.85,.6],lead:[10,24],
   months:6,care:{v:10,d:8,o:1,sick:30},c:'A'},
- stomach:{name:'Рак желудка',end:'рак желудка',kind:'cancer',min:40,w:[[40,.3],[70,.6],[90,.5]],smoke:1,cc:{jp:3,kr:3,cn:2.5,ru:1.5},
+ stomach:{name:'Рак желудка',end:'рак желудка',kind:'cancer',min:40,w:[[40,.3],[70,.6],[90,.5]],smoke:1,cc:{jp:3,kr:3,cn:2.5,ru:1.5,kz:1.5},
   cure:[.45,.2],lead:[4,14],months:6,care:{v:10,d:16,o:1,sick:60},c:'B'},
  liver:{name:'Рак печени',end:'рак печени',kind:'cancer',min:40,w:[[40,.3],[70,.5],[90,.4]],drink:3,cc:{eg:3,cn:2.5,th:2.5,kr:1.5,id:1.5},
   cure:[.25,.08],lead:[3,10],months:5,care:{v:10,d:16,o:.8,sick:60},c:'B'},
@@ -42,7 +42,7 @@ const illness281List={
  kidney:{name:'Хроническая болезнь почек',end:'хроническая болезнь почек',kind:'organ',min:30,w:[[30,.2],[70,.6],[90,.8]],
   cure:[.4,.2],lead:[8,24],months:4,care:{v:10,d:10,sick:21},c:'C'},
  tb:{name:'Туберкулёз',end:'туберкулёз',kind:'tb',min:16,w:[[16,.3],[60,.3],[90,.2]],food:3,
-  cc:{in:4,za:4,id:3,th:2,eg:1.5,ma:1.5,br:1,cn:1,ru:1.2,mx:.6,tr:.4,rs:.4,pl:.3},cure:[.85,.6],lead:[3,10],months:6,
+  cc:{in:4,za:4,id:3,th:2,eg:1.5,ma:1.5,br:1,cn:1,ru:1.2,mx:.6,tr:.4,rs:.4,pl:.3,kz:1.2},/* 360: kz — как ru (ВОЗ: заболеваемость близка) */cure:[.85,.6],lead:[3,10],months:6,
   care:{v:10,d:30,sick:60},c:'B'},
  frail:{name:'Старческая слабость',end:'старость',kind:'frail',min:80,w:[[80,.5],[85,2],[90,4],[100,8]],cure:[0,0],lead:[3,12],months:0,
   care:{v:4,d:2,sick:0},c:'C'}

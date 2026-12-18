@@ -1,6 +1,6 @@
 'use strict';
 const petFamilyBase79={autonomousMonth,resolvePending,petDetails,petMenu,transferPetToNPC58};
-const streetAnimals79={ru:.12,rs:.12,br:.12,mx:.12,nl:.04};
+const streetAnimals79={ru:.12,rs:.12,br:.12,mx:.12,nl:.04,kz:.1}; /* 360: kz — бездомных животных много, меньше, чем в ru (С) */
 
 function petFamily79(){
  return s.petFamily79??={lastFind:-12,litters:[]};

@@ -59,7 +59,8 @@ const dogSpotlight98 = {
  au:['labrador','poodle'],tr:['german-shepherd','rottweiler'],za:['rottweiler','labrador'],
  th:['poodle','pug'],no:['husky','samoyed'],in:['labrador','pug'],
  id:['poodle','shiba'],eg:['saluki','german-shepherd'],ma:['saluki','german-shepherd'],
- pl:['german-shepherd','dachshund']
+ pl:['german-shepherd','dachshund'],
+ kz:['german-shepherd','husky'] /* 360: Казахстан */
 };
 
 function breederBreeds98(kind,country=s.country) {

@@ -27,7 +27,7 @@ if (typeof expansion95 !== 'undefined') {
   }
 }
 const freeMovement95 = countriesOf('eu'); /* 356: реестр стран */
-function citizenRight31(country){const ids=[...(s.citizenships||[]),s.citizenship];return ids.includes(country)||freeMovement95.includes(country)&&ids.some(k=>freeMovement95.includes(k));}
+function citizenRight31(country){const ids=[...(s.citizenships||[]),s.citizenship];return ids.includes(country)||freeMovement95.includes(country)&&ids.some(k=>freeMovement95.includes(k))||inGroup(country,'eaeu')&&ids.some(k=>k&&inGroup(k,'eaeu'))/* 360: ЕАЭС */;}
 function validPermit31(p,country){return p.country===country&&(p.expires===null||Number.isFinite(p.expires)&&p.expires>s.clock.ticks);}
 function studyPermit31(p){return p.basis==='study'||p.basis==='legacy-study'||p.basis==='Ранее начатая учебная заявка';}
 function studySource31(p){const x=path16();let a=x.applications.find(a=>a.id===p.source);if(!a&&studyPermit31(p)){const st=x.study;if(st&&prog16(st.program)?.country===p.country)a=x.applications.find(a=>a.id===st.application);if(a)p.source=a.id;}const program=a&&prog16(a.program);return a&&program?.country===p.country&&['accepted','enrolled','completed'].includes(a.status)?{a,program,study:x.study?.application===a.id?x.study:null}:null;}

@@ -1522,6 +1522,16 @@
     "en",
     0.1
    ]
+  ],
+  "kz": [
+   [
+    "ru",
+    0.85
+   ],
+   [
+    "en",
+    0.15
+   ]
   ]
  },
  "genre_base": {
@@ -1645,6 +1655,10 @@
    "hiphop": 4,
    "estrada": 3,
    "metal": 2
+  },
+  "kz": {
+   "estrada": 6,
+   "folk": 3
   }
  },
  "genre_patterns": {

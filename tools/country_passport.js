@@ -46,14 +46,20 @@ const EXPECT = {
   'homeArt95': 'слой 11 поздних стран',
   'surrCost27519': 'суррогатное материнство — немногие страны, остальным честный отказ',
   'region27519': 'по умолчанию eu',
-  'uniNames271': 'ru не переименовывается (решение 271)',
-  'renamedUnis271': 'ru не переименовывается (решение 271)',
+  'uniNames271': 'ru и kz не переименовываются: названия и так по-русски (решение 271; 360)',
+  'renamedUnis271': 'ru и kz не переименовываются: названия и так по-русски (решение 271; 360)',
   'parentLaw27519': 'jp — пустая строка сознательно: самый строгий вариант',
   'theatres27528': 'у es и uk театры — прежние BZ023 / BZ038 каталога 253',
   'cityNotes87': 'запасной в читателе: places190 → countryNotes87 (видно только в timeline88)',
   'bigCities288': 'только большие агломерации',
   'petCountry2772': 'поправки к общей доле животных: у кого строки нет — общая доля',
   'resid305.lawyer': 'стажировка адвоката — только где она есть по закону',
+  // 360: Казахстан, Д2 — что у новой страны сознательно пусто
+  'resid305.doctor': 'врач без ординатуры там, где после диплома сразу аккредитация (ru br kr tr in ma kz)',
+  'resid305.clinpsych': 'стажировка клинического психолога — только где она есть по закону',
+  'prof290Data.uniLevels': 'магистратура библиотекаря и архивиста по заведениям — только us uk ca au',
+  'extraNames': 'добавка к именам первых 14 стран; у поздних и новых имена — names271 (пулы и частоты)',
+  'extraSurnames': 'добавка к фамилиям первых 14 стран; у поздних и новых — names271',
 };
 // Таблицы, которые игра больше не читает для страны (их место заняла другая) — не дыры. Ключ: путь таблицы или «файл имя».
 const SUPERSEDED = {
@@ -63,6 +69,8 @@ const SUPERSEDED = {
   'travel52.js daily': 'цену дня считает travelStay100 (25 стран)',
   'institutionNames32': 'у поздних названия вузов — unis2791 и uniNames271',
   'additionalResidenceCities': 'добавка городов к спискам первых 14, у поздних города заведены сразу',
+  'family231.js months': '360: у kz строка сразу в citizenshipRules231 (358); эта таблица — только 11 поздних',
+  'rights31.js studyCaps': '360: у kz строка сразу в countryRights31 (358); эта таблица — только 11 поздних',
 };
 const AMBIG = new Set(['no', 'in', 'id', 'it', 'ma', 'ca', 'de', 'es']);
 const FALLBACK_KEYS = ['_', 'default', 'other', 'any', '*', 'all', 'base', 'def', 'world'];
@@ -222,7 +230,7 @@ function classify(G, found){
   for(const c of found.catalogs){
     const st = {}; for(const cc of ALL) st[cc] = c.cnt[cc] > 0 ? 'есть' : 'нет';
     const n = ALL.filter(cc => st[cc] === 'есть').length;
-    const row = { type: 'каталог', path: c.path + ' (' + c.field + ')', file: G.owner.get(c.root) || '?', st, cnt: c.cnt, fb: null, n, expect: EXPECT[c.root] || null, sample: c.n + ' записей' };
+    const row = { type: 'каталог', path: c.path + ' (' + c.field + ')', file: G.owner.get(c.root) || '?', st, cnt: c.cnt, fb: null, n, expect: EXPECT[c.root] || EXPECT[c.path] || null /* 360: и по пути каталога */, sample: c.n + ' записей' };
     Object.defineProperty(row, 'cpath', { value: c.path, enumerable: false }); Object.defineProperty(row, 'cfield', { value: c.field, enumerable: false }); // 357
     rows.push(row);
   }
