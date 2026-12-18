@@ -26,7 +26,7 @@ const new368=new Set(prof368On?prof368Profs.map(r=>r[0]):[]);
 const noNpc368=new Set(typeof prof368NoNpc!=='undefined'?prof368NoNpc:[]);
 const oldOpens368=new Set(typeof prof368OldOpens!=='undefined'?prof368OldOpens:[]);
 const B368={};
-for(const k of ['uniSpecialties290','entry295','needSpecs295','finishAdultPlan55','familyMonth27','route295','opensAt310','dipNeed310','pre305',
+for(const k of ['uniSpecialties290','entry295','needSpecs295','finishAdultPlan55','familyMonth27','route295','opensAt310','dipNeed310','pre305','need305',
  'adultJobEligible55','npcEligible27'])B368[k]=typeof window[k]==='function'?window[k]:null;
 
 // ---------- профессии ----------
@@ -124,6 +124,24 @@ if(prof368On&&B368.pre305)pre305=function(p,cc,...rest){
  return B368.pre305.call(this,p,cc,...rest);
 };
 
+/* 369: учитель, прошедший стажировку 305 (Referendariat, ECT, stagiaire) в этой стране, второй раз её для учителя
+   начальных классов не проходит: засчитывается пройденная стажировка учителя той же страны или стаж учителем
+   в ней не меньше срока стажировки учителя (месяцы без страны — как в 321: везде). */
+function teacherDone369(cc){
+ try{
+  const x=path16(),d=x.resid305done?.teacher;if(d&&d[cc]!=null)return true;
+  const r=typeof rd305==='function'?rd305('teacher',cc):null;if(!r||!(r.m>0))return false;
+  const tot=x.experience?.jobs?.teacher||0,mo=(s.prof321&&s.prof321.mo||{}).teacher||null;
+  let m=tot;
+  if(mo){let attr=0;for(const k in mo)attr+=mo[k]||0;m=(mo[cc]||0)+Math.max(0,tot-attr);}
+  return m>=r.m;
+ }catch(e){return false;}
+}
+if(prof368On&&B368.need305)need305=function(p,cc,...rest){
+ if(p&&p.id==='primaryteacher'&&teacherDone369(cc))return null;
+ return B368.need305.call(this,p,cc,...rest);
+};
+
 // ---------- «Обязателен диплом: … или …» — только специальности, которым учат в этой стране ----------
 if(prof368On&&B368.entry295)entry295=function(pid,cc,...rest){
  const E=B368.entry295.call(this,pid,cc,...rest);
@@ -159,9 +177,10 @@ if(prof368On&&B368.npcEligible27)npcEligible27=function(p,job,...rest){
  return B368.npcEligible27.call(this,p,job,...rest);
 };
 const ordN368={certificate:0,vocational:1,bachelor:2,master:3,phd:4};
-function npcFits368(P,q){
+function npcFits368(P,q,job){
  if(noNpc368.has(q.id))return false;
- if(!q.required)return true;
+ /* 369: без обязательного диплома — только из того же направления, что выбранная работа (хирург не становится ассистентом учителя) */
+ if(!q.required){let jf=null;try{jf=job&&profession16(job.profession)?.field;}catch(e){}return !!jf&&jf===q.field;}
  let edu=[];try{edu=(typeof adultQualifications55==='function'?adultQualifications55(P):P.bio27?.education)||[];}catch(e){}
  for(const e of edu){
   if(!e||e.field!==q.field||(ordN368[e.level]??-1)<(ordN368[q.required]??9))continue;
@@ -173,13 +192,16 @@ function npcFits368(P,q){
  return false;
 }
 function npcJob368(P){return P&&(P.bio27?.job||P.agency55?.job||null);}
+/* 369: родители героя, опекун ребёнка-героя и хозяин жилья «у родителей» — их работа ведёт деньги семьи героя */
+function npcKeep368(P){if(['Мать','Отец','Приёмный опекун'].includes(P.role))return true;const c=s.family17?.care136;if(c&&c.caregiverId===P.id)return true;return !!(s.housing&&s.housing.occupant===P.id);}
 function npcSwap368(P,job){
  if(!P||!job||!job.profession||new368.has(job.profession)||job.months!==0||typeof h2752!=='function')return;
  if(typeof new346!=='undefined'&&new346.has(job.profession))return;
+ if(npcKeep368(P))return; /* 369: родителей героя и опекуна не подменяем */
  const share=typeof prof368Cfg!=='undefined'?prof368Cfg.npc.share:0;
  const key='368|npc|'+P.id+'|'+s.clock.ticks;
  if(!(h2752(key)<share))return;
- const cands=prof368Profs.map(r=>profession16(r[0])).filter(q=>q&&npcFits368(P,q));
+ const cands=prof368Profs.map(r=>profession16(r[0])).filter(q=>q&&npcFits368(P,q,job));
  if(!cands.length)return;
  const q=cands[Math.floor(h2752(key+'|pick')*cands.length)%cands.length],old=job.title;
  job.profession=q.id;job.title=q.title;job.incomeRatio=q.salary;

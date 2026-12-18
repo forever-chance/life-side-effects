@@ -36,6 +36,9 @@ async function openGame(browser, { base = false, seed = 2900 } = {}) {
     if (state.base) {
       if (old[rel] != null) body = old[rel];
       if (rel === 'index.html') body = String(body).replace(/<script src="prof290(-data)?\.js[^"]*"><\/script>/g, '');
+      /* 369: файлы игры — нынешние, а index.html выпуска до 290 не знает реестра стран 356/357 (countriesOf, countryHidden357…),
+         без которого нынешние game.js и др. падают («countryHidden357 is not defined»). Реестр — первым скриптом, как в игре. */
+      if (rel === 'index.html' && !/countries-registry\.js/.test(String(body))) body = String(body).replace(/<script /, '<script src="countries-registry.js"></script><script ');
     }
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });

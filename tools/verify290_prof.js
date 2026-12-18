@@ -66,7 +66,7 @@ function helpers() {
       const after = ['unis2791.js', 'windows273.js', 'study2733.js', 'fixes2756.js', 'fixes27537.js', 'time276.js', 'gate277b.js', 'pensions283.js', 'prefs2772.js', 'fixes27544.js'].filter(f => order.includes(f));
       check(d >= 0 && j === d + 1 && j < order.indexOf('bootstrap61.js') && after.every(f => order.indexOf(f) < d), 'index.html: prof290-data.js сразу перед prof290.js, после ' + after.join(', ') + ', перед bootstrap61.js', order.slice(Math.max(0, d - 3), j + 3));
       /* 295: prof290-data.js пересобран (match.json byUni — магистратура библиотечного дела) — ?v=295 */
-      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+|275\d\d)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
+      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)(\.\d+)?"/ /* 369: и точечные (366.1) */.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+|275\d\d)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof290-data.js', 'prof290.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту, без перевода строки');
       check(/'life-offline-(29\d|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш 290 или новее');
@@ -127,7 +127,7 @@ function helpers() {
     // ---------- 2. При открытии с героем в другой стране — programs16 как в выпуске ----------
     if (!BASE) {
       await G.born(o.pg, 'es');
-      await o.pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} save(); if (typeof flushSave264 === 'function') flushSave264(); });
+      await o.pg.evaluate(async () => { /* 369: без localStorage.clear() — с 275 запись жизни поверх стёртой считается чужой («вкладка больше не может обновить сохранение») и не пишется */ save(); if (typeof flushSave264 === 'function') flushSave264(); if (typeof store304 !== 'undefined' && store304.idle) await store304.idle(); /* 369: с 304 запись в IndexedDB — дождаться базы до обновления */ });
       await o.pg.reload(); await o.pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock&&typeof prog16==='function'"); await o.pg.evaluate(helpers);
       /* 294: плата за учёбу — геттер с индексом цен года героя; сравнивается сам список (id, порядок, поля) — плата без индекса */
       const again = await o.pg.evaluate(() => { const was0 = window.__inf294Off; window.__inf294Off = true; try { return programs16.map(p => JSON.stringify(p)); } finally { window.__inf294Off = was0; } });
@@ -202,7 +202,8 @@ function helpers() {
         const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
         /* 295: снимок «до» шага 2 — разница только в смягчениях 295, ничего не закрылось (verify295_prof.js) */
         const d295 = saved ? G.diff(saved, snapNow) : {};
-        const only295 = Object.values(d295).every(v => !v.closed.length && v.opened.every(x => loosen295.has(x.split('/')[0]) || NEW346.has(x.split('/')[0])));
+        const newCC = new Set(require('./lib/countries').NEW); /* 369: снимок «до» шага 2 — 25 исходных стран; готовые новые (kz с 360) в нём открываются как «новое» — не в счёт */
+        const only295 = Object.values(d295).every(v => !v.closed.length && v.opened.every(x => loosen295.has(x.split('/')[0]) || NEW346.has(x.split('/')[0]) || newCC.has(x.split('/')[1])));
         const profsNow = (snapNow.professions || []).filter(x => !NEW346.has(typeof x === 'string' ? x : x && x.id));
         const same = saved && (JSON.stringify(saved.heroes) === JSON.stringify(snapNow.heroes) || (loosen295.size || NEW346.size) && only295) && JSON.stringify(saved.professions) === JSON.stringify(profsNow);
         check(same, 'снимок ворот совпадает с docs/prof290/gates-before.json (снимок «до» шага 2)', saved ? Object.keys(G.diff(saved, snapNow)).slice(0, 5) : 'нет файла');

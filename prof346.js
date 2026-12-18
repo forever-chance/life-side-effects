@@ -262,9 +262,10 @@ if(prof346On&&B346.npcEligible27)npcEligible27=function(p,job,...rest){
  return B346.npcEligible27.call(this,p,job,...rest);
 };
 const ordN346={certificate:0,vocational:1,bachelor:2,master:3,phd:4};
-function npcFits346(P,q){
+function npcFits346(P,q,job){
  if(spec346.has(q.id))return false;
- if(!q.required)return true;
+ /* 369: без обязательного диплома — только из того же направления, что выбранная работа (хирург не становится ассистентом учителя) */
+ if(!q.required){let jf=null;try{jf=job&&profession16(job.profession)?.field;}catch(e){}return !!jf&&jf===q.field;}
  let edu=[];try{edu=(typeof adultQualifications55==='function'?adultQualifications55(P):P.bio27?.education)||[];}catch(e){}
  for(const e of edu){
   if(!e||e.field!==q.field||(ordN346[e.level]??-1)<(ordN346[q.required]??9))continue;
@@ -275,12 +276,15 @@ function npcFits346(P,q){
  return false;
 }
 function npcJob346(P){return P&&(P.bio27?.job||P.agency55?.job||null);}
+/* 369: родители героя, опекун ребёнка-героя и хозяин жилья «у родителей» — их работа ведёт деньги семьи героя */
+function npcKeep346(P){if(['Мать','Отец','Приёмный опекун'].includes(P.role))return true;const c=s.family17?.care136;if(c&&c.caregiverId===P.id)return true;return !!(s.housing&&s.housing.occupant===P.id);}
 function npcSwap346(P,job){
  if(!P||!job||!job.profession||new346.has(job.profession)||job.months!==0||typeof h2752!=='function')return;
+ if(npcKeep346(P))return; /* 369: родителей героя и опекуна не подменяем */
  const share=typeof prof346Cfg!=='undefined'?prof346Cfg.npc.share:0;
  const key='346|npc|'+P.id+'|'+s.clock.ticks;
  if(!(h2752(key)<share))return;
- const cands=prof346Profs.map(r=>profession16(r[0])).filter(q=>q&&npcFits346(P,q));
+ const cands=prof346Profs.map(r=>profession16(r[0])).filter(q=>q&&npcFits346(P,q,job));
  if(!cands.length)return;
  const q=cands[Math.floor(h2752(key+'|pick')*cands.length)%cands.length],old=job.title;
  job.profession=q.id;job.title=q.title;job.incomeRatio=q.salary;

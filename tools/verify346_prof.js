@@ -338,10 +338,10 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         const gen = programs16.find(q => q.country === s.country && q.field === 'medicine' && q.level === 'bachelor' && typeof generic295 === 'function' && generic295(q));
         P.bio27.education = [{ program: gen && gen.id, field: 'medicine', level: 'bachelor', year: s.year }];
         out.pool = [adultJobEligible55(P, profession16('dentist')), adultJobEligible55(P, profession16('orderly')), npcEligible27(P, profession16('orderly')), npcEligible27(P, profession16('doctor')) === false ? 'doc-no' : 'doc-yes'];
-        out.fits = { orderly: npcFits346(P, profession16('orderly')), dentist: npcFits346(P, profession16('dentist')), ped: npcFits346(P, profession16('pediatrician')) };
+        /* 369: без обязательного диплома — только из того же направления, что выбранная работа */ const J0 = { profession: 'careworker' }; out.fits = { orderly: npcFits346(P, profession16('orderly'), J0), dentist: npcFits346(P, profession16('dentist'), J0), ped: npcFits346(P, profession16('pediatrician'), J0) }; out.fitsSurg = npcFits346(P, profession16('orderly'), { profession: 'surgeon' });
         // подмена: доля и только подходящие профессии
         let n = 0, sw = 0; const got = {};
-        for (let t = 0; t < 4000; t++) { const job = { profession: 'retail', title: 'Продавец', incomeRatio: .7, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap346(P, job); s.clock.ticks = T0; n++; if (job.profession !== 'retail') { sw++; got[job.profession] = (got[job.profession] || 0) + 1; } }
+        for (let t = 0; t < 4000; t++) { const job = { profession: 'careworker', title: 'Помощник по уходу', incomeRatio: .7, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap346(P, job); s.clock.ticks = T0; n++; if (job.profession !== 'careworker') { sw++; got[job.profession] = (got[job.profession] || 0) + 1; } }
         out.swap = { share: sw / n, got };
         return out;
       }).catch(e => ({ error: String(e) }));
@@ -353,6 +353,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.heavy === 'heavy', '5. санитар — тяжёлая работа 315');
       check(!r.error && r.pool[0] === false && r.pool[1] === false && r.pool[2] === false, '5. люди мира: новые профессии в пул выбора работы не попадают (прежние индекс и поток)', r.pool);
       check(!r.error && r.fits.orderly === true && r.fits.dentist === false && r.fits.ped === false, '5. люди мира: новая профессия — только с дипломом нужной специальности или без диплома; узкие врачи — нет', r.fits);
+      check(!r.error && r.fitsSurg === false, '5. люди мира (369): хирург не становится санитаром', r.fitsSurg);
       check(!r.error && r.swap.share > .015 && r.swap.share < .05 && Object.keys(r.swap.got).every(id => ['orderly', 'vetassistant'].includes(id)), '5. люди мира: подмена на новую профессию — около 3% новых работ, только подходящие (у бакалавра «общей» медицины — санитар, ассистент ветеринара)', r.swap);
       check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();

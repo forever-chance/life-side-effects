@@ -132,7 +132,10 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
       rows.some(r => r.build === 'Д1') && rows.some(r => r.build === 'Д2'), '2. country_passport.js --template kz — строка на таблицу (' + rows.length + '), образец ru, kz: null, c:Н, сборка из facts.json', tout);
     const saved = local('docs/countries/kz/template.json');
     let st = null; try { st = JSON.parse(saved); } catch (e) {}
-    check(!BASE && st && Object.keys(st.rows).length === rows.length, '2. docs/countries/kz/template.json лежит в репозитории (та же форма)');
+    /* 369: чек-лист — снимок; новые таблицы (пачки профессий 368…) дописываются в паспорт позже — сохранённый не обязан совпадать строка в строку: его строки — среди нынешних, той же формы */
+    const genK = tpl ? new Set(Object.keys(tpl.rows)) : new Set(), savK = st ? Object.keys(st.rows) : [], lack = tpl ? Object.keys(tpl.rows).filter(k => !savK.includes(k)) : [];
+    if (lack.length) console.log('note 2. в сохранённом template.json kz нет ' + lack.length + ' строк нынешнего паспорта: ' + lack.slice(0, 8).join(', ') + ' — пересобрать: node tools/country_passport.js --template kz --out=docs/countries/kz/template.json');
+    check(!BASE && st && savK.length >= 300 && savK.every(k => genK.has(k)) && savK.every(k => st.rows[k].kz === null && 'ru' in st.rows[k] && st.rows[k].status), '2. docs/countries/kz/template.json лежит в репозитории (та же форма, строки — среди нынешних)', savK.filter(k => !genK.has(k)).slice(0, 8));
     try { fs.rmSync(t2, { recursive: true, force: true }); } catch (e) {}
     let chk = 0; try { cp.execSync('node tools/country_passport.js --check', { cwd: ROOT, stdio: 'ignore' }); } catch (e) { chk = e.status || 1; }
     check(chk === 0, '2. country_passport.js --check — как был (выход 0)');

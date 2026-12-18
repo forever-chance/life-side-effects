@@ -277,15 +277,15 @@
     "us": {"how": "экзамены на лицензию учителя", "fee": 0.01, "chance": 0.8, "retry": 3, "conf": "С", "src": "Praxis и экзамены штатов, по памяти"},
     "ca": {"how": "сертификат учителя провинции", "months": 2, "chance": 0.95, "conf": "С"},
     "au": {"how": "регистрация учителя", "months": 2, "chance": 0.97, "conf": "С"},
-    "za": {"how": "регистрация в SACE", "months": 2, "chance": 0.97, "conf": "С"},
+    "za": {"how": "регистрация в совете учителей SACE", "months": 2, "chance": 0.97, "conf": "С"},
     "th": {"how": "лицензия Teachers Council", "months": 2, "chance": 0.9, "conf": "С"},
     "jp": {"how": "учительская лицензия", "months": 2, "chance": 0.95, "conf": "С"},
     "kr": {"how": "конкурсный экзамен учителей", "chance": 0.4, "retry": 12, "conf": "С", "src": "임용시험, по памяти"},
     "cn": {"how": "экзамен на сертификат учителя", "chance": 0.5, "retry": 6, "conf": "Н"},
-    "in": {"how": "экзамен CTET", "fee": 0.003, "chance": 0.2, "retry": 6, "conf": "С", "src": "CBSE: CTET сдают около 15–25%, по памяти"}
+    "in": {"how": "экзамен на лицензию учителя CTET", "fee": 0.003, "chance": 0.2, "retry": 6, "conf": "С", "src": "CBSE: CTET сдают около 15–25%, по памяти"}
    },
    "speechtherapist": {
-    "us": {"how": "экзамен Praxis SLP и сертификат ASHA", "fee": 0.02, "chance": 0.85, "retry": 6, "conf": "С"},
+    "us": {"how": "экзамен на лицензию логопеда Praxis SLP и сертификат ASHA", "fee": 0.02, "chance": 0.85, "retry": 6, "conf": "С"},
     "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
     "ca": {"how": "регистрация в провинциальной коллегии", "months": 2, "chance": 0.95, "conf": "С"},
     "de": {"how": "государственный экзамен логопеда", "chance": 0.9, "conf": "С"},

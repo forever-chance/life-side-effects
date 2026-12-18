@@ -156,6 +156,9 @@ const LANG_ACCESS = () => {
       names: [...new Set(programs16.map(p => programName26(p)))].sort(),
     }));
     ref.numbers = await pg.evaluate(NUMBERS);
+    /* 369: цены программ идут через индекс 294 — сценарий после 2025 года зависит от героя (seed294: имя, пол, год рождения),
+       а эталон и проверяемая жизнь — разные герои. Сравниваем цены при одном и том же сценарии — эталонной жизни. */
+    ref.inf = await pg.evaluate(() => ({ inf: s.inf294 ? JSON.parse(JSON.stringify(s.inf294)) : null, year: s.year }));
     ref.lang = await pg.evaluate(LANG_ACCESS);
     // Сохранение прежней сборки: заявка (подана), учёба (идёт), диплом, подготовка к профессии (предложение), учёба близкого.
     oldRaw = await pg.evaluate(() => {
@@ -222,15 +225,18 @@ const LANG_ACCESS = () => {
 
     // старые id → прежние названия; все прежние программы находятся
     const o = await pg.evaluate(ref => {
+      const keep = { inf: s.inf294, year: s.year }; if (ref.inf.inf) { s.inf294 = ref.inf.inf; s.year = ref.inf.year; }
+      try {
       const badU = ref.unis.filter(([id, name]) => uni16({ university: id })?.name !== name).map(x => x[0]);
       const badP = ref.programs.filter(([id, uni, field, level, fee, sel, label]) => { const p = prog16(id); return !p || uni16(p).name !== uni || p.field !== field || p.level !== level || p.fee !== fee || p.selectivity !== sel || programName26(p) !== label; }).map(x => x[0]);
       return { badU, badP };
-    }, { unis: ref.unis, programs: ref.programs });
+      } finally { s.inf294 = keep.inf; s.year = keep.year; }
+    }, { unis: ref.unis, programs: ref.programs, inf: ref.inf });
     check('250 прежних вузов находятся по id с прежними названиями', o.badU.length === 0, o.badU.slice(0, 5));
     check('все ' + ref.programs.length + ' прежних программ находятся по id: вуз, направление, ступень, цена, отбор, название', o.badP.length === 0, o.badP.slice(0, 5));
 
     // поступление и цена по странам
-    const nums = await pg.evaluate(NUMBERS);
+    const nums = await pg.evaluate(([N, ri]) => { const keep = { inf: s.inf294, year: s.year }; if (ri.inf) { s.inf294 = ri.inf; s.year = ri.year; } try { return (0, eval)('(' + N + ')')(); } finally { s.inf294 = keep.inf; s.year = keep.year; } }, [NUMBERS.toString(), ref.inf]); /* 369: тот же сценарий 294, что у эталона */
     const off = [];
     for (const [c, b] of Object.entries(ref.numbers)) {
       const n = nums[c];

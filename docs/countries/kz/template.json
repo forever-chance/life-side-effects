@@ -2,7 +2,7 @@
  "_meta": {
   "cc": "kz",
   "made": "node tools/country_passport.js --template kz",
-  "rows": 346,
+  "rows": 353,
   "how": "kz — значение для страны (null — ещё не заполнено); c — уверенность A/B/C (Н — не проверено); src — откуда; ru — образец строки России (или первой страны таблицы); build — Д1 / Д2 / Д3 / позже; статус — что сейчас у страны в паспорте (нет, запасной, решить, не нужно); section — раздел; tool — чем заполнять; newc — сознательный пропуск для новой страны; doc — комментарий над таблицей; reader — как читает игра; fields и form — что значит каждое место массива",
   "facts": "docs/countries/kz/facts.json: ключ — путь строки (как здесь), поля { kz: значение, c, src, how: своё/ru/расчёт/решение, build, note }. Значение-массив с fields — ОБЪЕКТОМ по fields (form), Д1 переводит его в массив по порядку fields. Деньги — в местной валюте, уровень 31.12.2021.",
   "order": "К0 — код в реестре с ready:false (countries-registry.js) → Д1 основа (деньги, законы, имена, вузы, профессии, районы) → Д2 город и быт → Д3 культура → nu пробой «семья из 4» → снять ready:false; проверка: node tools/verify_newcountry.js CC=kz и CC=kz node tools/country_passport.js --check-new"
@@ -588,7 +588,7 @@
    "newc": null,
    "doc": "",
    "reader": [
-    "countries-registry.js: …'eg','ma','pl','kz']; /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency), region ",
+    "countries-registry.js: …'ma','pl','kz','ke']; /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency), region ",
     "catalog16.js: …(expansion95)) { lang16[entry.language] = entry.languageName; country16[id] = late27537[id] ? [entry.language, ...late27537[id].slice(1)] : [",
     "catalog16.js: …s16=universities16.flatMap(u=>u.fields.flatMap((field,fi)=>{const cfg=country16[u.country],levels=u.profile===8?['vocational','certificate']:u.profil"
    ],
@@ -1395,7 +1395,7 @@
    "newc": null,
    "doc": "// Среднее число детей в семье, где дети есть, для родившихся около 2025 года.",
    "reader": [
-    "continue274.js: …2,6 ребёнка (Б) */}; function familyLambda274(country,year){ const m=familyMean274[country]??2,y=Number.isFinite(Number(year))?Number(year):2025; const",
+    "continue274.js: … (KDHS 2022; Б) */}; function familyLambda274(country,year){ const m=familyMean274[country]??2,y=Number.isFinite(Number(year))?Number(year):2025; const",
     "prefs2772.js: …kidsDraw2772(p,cc,age){ const M=(typeof familyMean274!=='undefined'&&familyMean274[cc])||2,Z=kidsShare2772; const zero=clampN2772(Z.zero.lo-(Z.zero.lo-",
     "prefs2772.js: …2772(p){ const cc=ccOf2772(p),M=(typeof familyMean274!=='undefined'&&familyMean274[cc])||2; if(p.childrenWish==='no')return 0; if(p.childrenWish==='la"
    ],
@@ -2873,7 +2873,7 @@
    "doc": "// ---------- Страны: названия, регион, цены ----------",
    "reader": [
     "game.js: … function inCountry27536(cc){return (typeof where27519!=='undefined'&&where27519[cc]?.[1])||'в '+(countries[cc]?.name||cc);} function intoCountry27536",
-    "fixes27519.js: …ьше'], kz:['Казахстан','в Казахстане']}; function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);} function In27519(cc){const",
+    "fixes27519.js: …,'в Казахстане'],ke:['Кения','в Кении']}; function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);} function In27519(cc){const",
     "fixes27519.js: …progress:0,hours:0,cost:q.cost, label:'Суррогатное материнство · '+(where27519[dest]?.[0]||dest)}); const who=x.p?'Вы и '+x.p.name+' подписали':'Вы"
    ],
    "ru": [
@@ -4431,7 +4431,7 @@
    "fb": null,
    "expect": null,
    "newc": null,
-   "doc": "// Где путь есть. Первая пачка — только Корея (решение владелицы 12.12); Япония — вторая пачка, остальное позже. // path: 'yes' — путь есть; 'later' — будет следующими пачками (batch); 'no' — прослушивание не приходит.",
+   "doc": "// Где путь есть. Первая пачка — Корея (решение владелицы 12.12); Япония — вторая пачка (367, engine:367 — её ведёт idol367.js), остальное позже. // path: 'yes' — путь есть; 'later' — будет следующими пачками (batch); 'no' — прослушивание не приходит.",
    "reader": [
     "idol354.js: … wageM354(cc);}finally{s.year=keep;} } function country354(cc){return idol354Country[cc]||{path:'no'};} function parents354(){try{return typeof homeParent"
    ],
@@ -5927,7 +5927,7 @@
    "newc": null,
    "doc": "",
    "reader": [
-    "names256.js: …тчество в документах есть.' }; function namingNote256(country){return namingNotes256[country]||'Семейная фамилия передаётся от родителей. Можно сохранить "
+    "names256.js: …ю мужа или оставляет свою.' }; function namingNote256(country){return namingNotes256[country]||'Семейная фамилия передаётся от родителей. Можно сохранить "
    ],
    "ru": "Россия: фамилия одного родителя или двойная; окончания вроде Иванов / Иванова согласуются с полом персонажа.",
    "ruFrom": "ru",
@@ -7871,6 +7871,33 @@
    "build": "",
    "note": ""
   },
+  "prof290Data.paths.coach": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 26,
+   "status": "есть",
+   "section": "основа",
+   "tool": "пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)",
+   "fb": null,
+   "expect": null,
+   "newc": null,
+   "doc": "// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и // docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js. // specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени // K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает // [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже, // n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70 // основных, B — запас); unis — id з",
+   "reader": [],
+   "ru": {
+    "entry": "college",
+    "conf": "В",
+    "steps": "колледж олимпийского резерва или физкультурный вуз"
+   },
+   "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
   "prof290Data.paths.cook16": {
    "file": "prof290-data.js",
    "type": "таблица",
@@ -7980,6 +8007,33 @@
    "build": "",
    "note": ""
   },
+  "prof290Data.paths.extracurricular": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 26,
+   "status": "есть",
+   "section": "основа",
+   "tool": "пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)",
+   "fb": null,
+   "expect": null,
+   "newc": null,
+   "doc": "// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и // docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js. // specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени // K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает // [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже, // n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70 // основных, B — запас); unis — id з",
+   "reader": [],
+   "ru": {
+    "entry": "college",
+    "conf": "В",
+    "steps": "педагогический или музыкальный колледж"
+   },
+   "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
   "prof290Data.paths.hair": {
    "file": "prof290-data.js",
    "type": "таблица",
@@ -8049,6 +8103,33 @@
    "ru": {
     "entry": "college",
     "conf": "С"
+   },
+   "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.langteacher": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 26,
+   "status": "есть",
+   "section": "основа",
+   "tool": "пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)",
+   "fb": null,
+   "expect": null,
+   "newc": null,
+   "doc": "// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и // docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js. // specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени // K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает // [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже, // n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70 // основных, B — запас); unis — id з",
+   "reader": [],
+   "ru": {
+    "entry": "course",
+    "conf": "С",
+    "steps": "курс или диплом лингвиста-педагога"
    },
    "ruFrom": "ru",
    "fields": null,
@@ -8383,6 +8464,33 @@
    "build": "",
    "note": ""
   },
+  "prof290Data.paths.primaryteacher": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 26,
+   "status": "есть",
+   "section": "основа",
+   "tool": "пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)",
+   "fb": null,
+   "expect": null,
+   "newc": null,
+   "doc": "// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и // docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js. // specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени // K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает // [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже, // n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70 // основных, B — запас); unis — id з",
+   "reader": [],
+   "ru": {
+    "entry": "college",
+    "conf": "В",
+    "steps": "педагогический колледж; диплома хватает"
+   },
+   "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
   "prof290Data.paths.psychologist": {
    "file": "prof290-data.js",
    "type": "таблица",
@@ -8480,6 +8588,33 @@
    "ru": {
     "entry": "street",
     "conf": "С"
+   },
+   "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof290Data.paths.speechtherapist": {
+   "file": "prof290-data.js",
+   "type": "таблица",
+   "cat": "полная",
+   "n": 26,
+   "status": "есть",
+   "section": "основа",
+   "tool": "пути профессий: docs/prof290/country-paths.json, docs/plans/prof279/country.md → python3 tools/prof290_build.py (--check, --audit 0)",
+   "fb": null,
+   "expect": null,
+   "newc": null,
+   "doc": "// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и // docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js. // specs — 111 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени // K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает // [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже, // n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70 // основных, B — запас); unis — id з",
+   "reader": [],
+   "ru": {
+    "entry": "uni",
+    "conf": "В",
+    "steps": "бакалавриат «Специальное (дефектологическое) образование»"
    },
    "ruFrom": "ru",
    "fields": null,
@@ -9035,6 +9170,36 @@
    "build": "",
    "note": ""
   },
+  "prof295Data.license.countries.primaryteacher": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 9,
+   "status": "решить",
+   "section": "основа",
+   "tool": "экзамены и курсы: docs/prof295/rules.json → python3 tools/prof295_build.py",
+   "fb": null,
+   "expect": null,
+   "newc": "разреженная таблица: строка — если это есть в стране",
+   "doc": "// Сборка 295 «Профессии, шаг 2 — допуск»: данные. Собирает tools/prof295_build.py из docs/prof295/rules.json — руками не править.",
+   "reader": [],
+   "ru": {
+    "how": "экзамены на лицензию учителя",
+    "fee": 0.01,
+    "chance": 0.8,
+    "retry": 3,
+    "conf": "С",
+    "src": "Praxis и экзамены штатов, по памяти"
+   },
+   "ruFrom": "us",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
   "prof295Data.license.countries.psychiatrist": {
    "file": "prof295-data.js",
    "type": "таблица",
@@ -9081,6 +9246,35 @@
     "conf": "С"
    },
    "ruFrom": "ru",
+   "fields": null,
+   "kz": null,
+   "c": "Н",
+   "src": "",
+   "how": "",
+   "build": "",
+   "note": ""
+  },
+  "prof295Data.license.countries.speechtherapist": {
+   "file": "prof295-data.js",
+   "type": "таблица",
+   "cat": "разреженная",
+   "n": 6,
+   "status": "решить",
+   "section": "основа",
+   "tool": "экзамены и курсы: docs/prof295/rules.json → python3 tools/prof295_build.py",
+   "fb": null,
+   "expect": null,
+   "newc": "разреженная таблица: строка — если это есть в стране",
+   "doc": "// Сборка 295 «Профессии, шаг 2 — допуск»: данные. Собирает tools/prof295_build.py из docs/prof295/rules.json — руками не править.",
+   "reader": [],
+   "ru": {
+    "how": "экзамен Praxis SLP и сертификат ASHA",
+    "fee": 0.02,
+    "chance": 0.85,
+    "retry": 6,
+    "conf": "С"
+   },
+   "ruFrom": "us",
    "fields": null,
    "kz": null,
    "c": "Н",
@@ -10122,7 +10316,7 @@
    "newc": null,
    "doc": "",
    "reader": [
-    "taxes266.js: … с 2026 — 10/15%) */}; function taxRate266(country=s.country){return taxRates266[country]??.25;} function tax266(){return s.tax266??={business:0,creat"
+    "taxes266.js: …арплате ≈ 20% (C) */}; function taxRate266(country=s.country){return taxRates266[country]??.25;} function tax266(){return s.tax266??={business:0,creat"
    ],
    "ru": 0.2,
    "ruFrom": "ru",

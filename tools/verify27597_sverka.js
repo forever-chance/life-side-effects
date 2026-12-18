@@ -136,7 +136,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27597-data.js', 'fixes27597.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
       check(/life-offline-317\.(11\d|1[2-9]\d)/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(11\d|1[2-9]\d)/.test(INDEX0), '0. кэш 317.110, director277-data ?v=317.110');
-      check(['taxes266.js', 'fixes27514.js', 'circles347-data.js', 'circles347.js', 'admission345.js', 'fixes27590-q.js'].every(x => INDEX0.includes(x + '?v=27597')), '0. ?v=27597 у правленых файлов');
+      check(['taxes266.js', 'fixes27514.js', 'circles347-data.js', 'circles347.js', 'admission345.js', 'fixes27590-q.js'].every(x => { const m = INDEX0.match(new RegExp(x.replace(/\./g, '\\.') + '\\?v=([\\d.]+)')); return m && +m[1].split('.')[0] >= (m[1].startsWith('275') ? 27597 : 300); }), '0. ?v= не ниже 27597 у правленых файлов'); /* 369: версия растёт со сборками */
       const src = D('fixes27597.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes27597-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(/Сверка №18 с 275\.97/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-27597.txt')), '0. CLAUDE.md и CHANGES-27597.txt');

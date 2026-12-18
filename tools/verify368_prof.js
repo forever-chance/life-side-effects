@@ -82,7 +82,7 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
     // Вакансия профессии в стране — та же сборка, что рынок (без записи в s): копия первой вакансии направления.
     window.__vac = (pid, cc = s.country) => {
       const p = profession16(pid); const city = cities[cc][0];
-      return { id: 'v368-' + pid + '-' + cc, profession: pid, title: p.title, country: cc, city, language: (country16[cc] || [])[0], format: 'office', salary: 1000, allowedCountries: [cc], employer: 'Тест', minSkill23: null, hours28: 40 };
+      return { id: 'v368-' + pid + '-' + cc, profession: pid, title: p.title, country: cc, city, language: (country16[cc] || [])[0], format: 'near', salary: 1000, allowedCountries: [cc], employer: 'Тест', minSkill23: null, hours28: 40 };
     };
     window.__dip = (o) => { const d = { id: 'd368-' + Math.random().toString(36).slice(2), title: 'Диплом', year: s.year, country: s.country, ...o }; path16().diplomas.push(d); return d; };
     window.__why = (pid, cc = s.country) => { const r = jobEligibility16(__vac(pid, cc)); return r.why || []; };
@@ -218,11 +218,17 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
         const v = __vac('primaryteacher'); mark305(v); out.title = v.title; out.why = jobEligibility16(v).why;
         path16().diplomas = []; __dip({ field: 'education', level: 'bachelor' });
         const n2 = need305(profession16('primaryteacher'), 'de'); out.old = n2 && n2.m;
+        // 369: стажировка учителя, пройденная в Германии, засчитывается; во Франции — нет.
+        __dip({ field: 'education', level: 'bachelor', v295: 1, spec295: 'primary', v305: 1 });
+        const x = path16(); x.resid305done = { teacher: { fr: s.clock.ticks } }; out.otherCc = !!need305(profession16('primaryteacher'), 'de');
+        x.resid305done.teacher.de = s.clock.ticks; out.sameCc = need305(profession16('primaryteacher'), 'de');
+        delete x.resid305done; out.teacherAgain = !!need305(profession16('primaryteacher'), 'de');
         return out;
       });
       check(!r.error && r.n && r.n.m === 18 && r.n.kind === 'job', '3. Германия: Referendariat 18 мес. с зарплатой', r.n);
       check(!r.error && r.title === 'Учитель начальных классов — стажёр' && r.why.length === 0, '3. вакансия — «Учитель начальных классов — стажёр», ничего не мешает', r);
       check(!r.error && r.old === 18, '3. старый диплом от стажировки новой профессии не освобождает', r.old);
+      check(!r.error && r.sameCc === null && r.otherCc === true && r.teacherAgain === true, '3. (369) стажировка учителя той же страны засчитывается учителю начальных классов, другой страны — нет', [r.sameCc, r.otherCc, r.teacherAgain]);
       check(!errors.length, '3. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -278,7 +284,12 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
         P.bio27.education = [{ program: gen && gen.id, field: 'education', level: 'bachelor', year: s.year }];
         out.gen = !!gen;
         out.pool = [adultJobEligible55(P, profession16('primaryteacher')), adultJobEligible55(P, profession16('teachingassistant')), npcEligible27(P, profession16('coach'))];
-        out.fits = {}; for (const id of NEWS) out.fits[id] = npcFits368(P, profession16(id));
+        // 369: профессия без обязательного диплома — только из того же направления, что выбранная работа.
+        out.fits = {}; for (const id of NEWS) out.fits[id] = npcFits368(P, profession16(id), { profession: 'teacher' });
+        out.fitsSurg = npcFits368(P, profession16('teachingassistant'), { profession: 'surgeon' });
+        { const M = person('Мать', 50, 'f', s.country); M.bio27 = { education: P.bio27.education }; let k = 0;
+          for (let t = 0; t < 400; t++) { const job = { profession: 'teacher', title: 'Учитель', incomeRatio: 1, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap368(M, job); s.clock.ticks = T0; if (job.profession !== 'teacher') k++; }
+          out.mother = k; s.people = s.people.filter(x => x !== M); }
         let n = 0, sw = 0; const got = {};
         for (let t = 0; t < 4000; t++) { const job = { profession: 'retail', title: 'Продавец', incomeRatio: .7, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap368(P, job); s.clock.ticks = T0; n++; if (job.profession !== 'retail') { sw++; got[job.profession] = (got[job.profession] || 0) + 1; } }
         out.swap = { share: sw / n, got };
@@ -292,6 +303,7 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
       check(!r.error && r.ped.every(x => x > 0), '5. педагогика 319: мастерство растёт у всех новых', r.ped);
       check(!r.error && r.pool.every(x => x === false), '5. люди мира: новые профессии в пул выбора работы не попадают', r.pool);
       check(!r.error && r.gen && r.fits.primaryteacher && r.fits.teachingassistant && r.fits.langteacher && !r.fits.speechtherapist && !r.fits.coach && !r.fits.principal, '5. люди мира: с общим дипломом педагогики — учитель начальных классов, язык, ассистент; логопед, тренер, директор — нет', r.fits);
+      check(!r.error && r.fitsSurg === false && r.mother === 0, '5. люди мира (369): хирург не становится ассистентом учителя; мать героя не подменяется', [r.fitsSurg, r.mother]);
       check(!r.error && r.swap.share > .015 && r.swap.share < .05 && !r.swap.got.principal && !r.swap.got.speechtherapist, '5. люди мира: подмена — около 3% новых работ, только подходящие', r.swap);
       check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();

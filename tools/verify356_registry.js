@@ -132,6 +132,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
       await pg.evaluate(([seed, country, age, gender]) => {
+        /* 369: сравнение с REF — правила 346/368 (подмена профессий людей мира: npcFits/npcKeep) и 369 (свадьбы людей мира по закону страны, роли в тексте) меняют мир нарочно; здесь проверяется только своё — подмена выключена в обеих сборках, правила 369 — прежние */ if (typeof prof346Cfg !== 'undefined' && prof346Cfg.npc) prof346Cfg.npc.share = 0; if (typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0; if (typeof B369 !== 'undefined') { weddingEligible132 = B369.weddingEligible132; planWeddingSoc270 = B369.planWeddingSoc270; marrySoc270 = B369.marrySoc270; if (B369.roleWord2731) roleWord2731 = B369.roleWord2731; }
         try { localStorage.clear(); } catch (e) {}
         s = null; intro();
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };

@@ -135,3 +135,27 @@
  'use strict';
  try { if (typeof status16 === 'object' && status16 && !status16.waitlist) status16.waitlist = 'Лист ожидания'; } catch (e) {}
 })();
+
+// 369: японский путь айдола (367) в прежней сборке (офлайн-кэш, откат до 367). Прежний idol354.js видит s.idol с cc 'jp'
+// и вёл бы его по корейским правилам: долг за зал, 22 ч в неделю, корейская группа и доход. Здесь при cc 'jp' месяцы
+// этапов ничего не делают, доход, платёж по долгу и часы — 0 (прежняя сборка о японском пути ничего не знает — путь
+// просто стоит до возвращения новой сборки). В новой сборке (есть idol367Cfg) блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q369idol || typeof idol367Cfg !== 'undefined' || typeof trainMonth354 !== 'function') return;
+  window.__q369idol = 1;
+  var jp = function (z) { try { if (!z || typeof z !== 'object') z = typeof s !== 'undefined' && s ? s.idol : null; return !!(z && z.cc === 'jp'); } catch (e) { return false; } };
+  var wrap = function (name, zArg, val) {
+   var b = window[name];
+   if (typeof b !== 'function') return;
+   window[name] = function () { if (jp(zArg >= 0 ? arguments[zArg] : null)) return val; return b.apply(this, arguments); };
+  };
+  wrap('trainMonth354', 0, undefined); wrap('debutMonth354', 0, undefined); wrap('artistMonth354', 0, undefined);
+  wrap('inc354', 1, 0); wrap('pay354', 1, 0); wrap('hours354', -1, 0);
+  // 369 (проверка): и весь месяц пути — иначе прежний month354 съедает цепочку окон 367 (z.next/z.wait уходят
+  // в «ответ по умолчанию», которого прежняя сборка не знает: прослушивание потом стоит и в новой), переводит 'carry'
+  // в 'ex' и ставит корейские сцены бывшего трейни.
+  wrap('month354', -1, undefined);
+ } catch (e) {}
+})();

@@ -377,7 +377,8 @@ const W367={
   if(z?.stage!=='trainee')return null;
   const S=SC367.jtr03,d=q.d>0?0:q.d<0?2:1,X=place354(z),Z=z.Z,o={N:z.list?.[0]||'',K:z.list?.[1]||'',X,Z,V:S.V[d]};
   const R=()=>rec354(S.r[0],o);
-  return {o,opts:[
+  /* 369: на первом и втором месте — свой текст */
+  return {o,text:X===1?S.x1:X===2&&o.N?S.x2:S.x,opts:[
    o354('jtr03',0,o,()=>{const go=()=>{z.tr.extra=t354()+3;R();};if(typeof gate276!=='function'||gate276({label:U367.extraLabel,hours:C367.tr.extraH,area:'plans',go,back:R}))go();}),
    o354('jtr03',1,o,()=>{z.rank=cl354(fin354(z.rank)+2,0,100);mood354(-1);R();}),
    o354('jtr03',2,o,()=>R()),
@@ -453,7 +454,9 @@ const W367={
    o354('jsc02',2,o,()=>{z.pause={why:'scandal',from:t354(),until:t354()+span354(P.pause[0],P.pause[1],z.sk+'|jscp')};rec354(S.r[1],o);})]};},
  jgr01:(q,z)=>{
   if(z.stage!=='artist'||z.solo||z.gradAt!=null)return null;
-  const S=SC367.jgr01,G=C367.grad,ages=members354(z).map(p=>fin354(p.age)).filter(x=>x>0),o={X:plural354(s.age,U354.years),Z:plural354(ages.length?Math.min(s.age,...ages):s.age,U354.years)};
+  const S=SC367.jgr01,G=C367.grad,ages=members354(z).map(p=>fin354(p.age)).filter(x=>x>0),o={X:plural354(s.age,U354.years),Z:plural354(ages.length?Math.min(...ages):s.age,U354.years)};
+  /* 369: «Самым младшим» — без героя; нет других или не младше героя — без второй фразы */
+  {const a=ages.length?Math.min(...ages):0;o.Y=a>0&&a<s.age?' Самым младшим в группе — '+o.Z+'.':'';}
   const stay=()=>rec354(S.r[1],o);
   return {o,opts:[
    o354('jgr01',0,o,()=>{z.gradAt=Math.min(t354()+span354(G.after[0],G.after[1],z.sk+'|ga|'+t354()),fin354(forceGrad367(z),Infinity));z.gradWhy='self';rec354(S.r[0],{D:dIn367(z.gradAt)});put354('jgr01','grad',S.b[0][0],[S.b[1][0]]);}),
@@ -500,11 +503,11 @@ const W367={
    o354('pa0j1',3,o,()=>{rel354(p,{affection:3},'pa0j1');rec354(S.r[0],o);next();})]};},
  pa0j2:(q,z)=>{
   const p=person354(q.n),v=p?.idol354;if(!p||v?.st!=='contract'||v.cc!=='jp'||!kidOf354(p))return null;
-  const o={P:p,A:v.a},S=SC367.pa0j2,law=C367.pa.lawyer*costY354(s.country),can=fin354(s.cash)>=law;
+  const o={P:p,A:v.a},S=SC367.pa0j2,law=C367.pa.lawyer*costY354(s.country),can=typeof expenseAvailable231==='function'?expenseAvailable231()>=law:fin354(s.cash)>=law;/* 369: как jct01 */
   const sign=r=>{kidSign367(p,t354());rec354(r,o);put354('pa0j2','sign',S.b[0][0],[S.b[2][0]]);};
   return {o,opts:[
    o354('pa0j2',0,o,()=>sign(S.r[0])),
-   o354('pa0j2',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист'))return;sign(S.r[1]);},{sfx:money354(law),disabled:!can,why:can?undefined:U354.noMoney.lawyer}),
+   o354('pa0j2',1,o,()=>{if(typeof spend231==='function'&&!spend231(law,'Юрист')){push354('pa0j2',{n:p.id});return;}/* 369: не списалось — окно вернётся */sign(S.r[1]);},{sfx:money354(law),disabled:!can,why:can?undefined:U354.noMoney.lawyer}),
    o354('pa0j2',2,o,()=>{v.st='no';rel354(p,{affection:-5,strain:5},'pa0j2');put354('pa0j2','no',S.b[2][0],[S.b[0][0]]);})]};},
  pa0j3:(q,z)=>{
   const p=person354(q.n),v=p?.idol354;if(!p||v?.st!=='jtrainee'||v.cc!=='jp'||!kidOf354(p))return null;

@@ -12,7 +12,7 @@ const prof368Profs=[
  ['primaryteacher','Учитель начальных классов','education','vocational',.95,.4,false,30,4],
  ['speechtherapist','Логопед','education','bachelor',1,.5,false,35,5],
  ['coach','Тренер спортивной секции','education','vocational',.85,.45,false,30,3],
- ['langteacher','Преподаватель иностранного языка','education','vocational',.95,.55,true,30,4],
+ ['langteacher','Преподаватель иностранного языка','education','vocational',.95,.55,true,30,5],
  ['extracurricular','Педагог дополнительного образования','education','vocational',.8,.35,false,30,4],
  ['principal','Директор школы','education','bachelor',1.7,.75,false,45,5],
  ['teachingassistant','Ассистент учителя','education',null,.65,.3,false,15,4]

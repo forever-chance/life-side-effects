@@ -124,7 +124,11 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
       pg.on('pageerror', e => errors.push(String(e.message)));
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-      await pg.evaluate(([seed, country, age, gender]) => {
+      await pg.evaluate(([seed, country, age, gender, quiet368, cmp369]) => {
+        /* 369: REF (до 360) — и до пачки 368: люди мира берут её профессии подменой (npcSwap368, доля prof368Cfg.npc.share);
+           в разделе 4 сравнивается только Д2 kz — подмену 368 выключаем (её проверяет verify368_prof.js) */
+        if (quiet368 && typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0;
+        if (cmp369) { /* 369: сравнение с REF — правила 346/368 (подмена профессий людей мира: npcFits/npcKeep) и 369 (свадьбы людей мира по закону страны, роли в тексте) меняют мир нарочно; здесь проверяется только своё — подмена выключена в обеих сборках, правила 369 — прежние */ if (typeof prof346Cfg !== 'undefined' && prof346Cfg.npc) prof346Cfg.npc.share = 0; if (typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0; if (typeof B369 !== 'undefined') { weddingEligible132 = B369.weddingEligible132; planWeddingSoc270 = B369.planWeddingSoc270; marrySoc270 = B369.marrySoc270; if (B369.roleWord2731) roleWord2731 = B369.roleWord2731; } }
         try { localStorage.clear(); } catch (e) {}
         s = null; intro();
         window.__opts360 = [...document.querySelectorAll('#country option')].map(o => o.value);
@@ -144,7 +148,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
         };
         window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
-      }, [seed, country, age, gender]);
+      }, [seed, country, age, gender, pending && !useOld, pending]);
       return { pg, ctx, errors };
     }
     try {

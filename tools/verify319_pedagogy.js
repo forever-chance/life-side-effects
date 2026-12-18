@@ -85,7 +85,7 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
     const ORD = require('./order_check'), order = ORD.scripts(html);
     const d = order.indexOf('pedagogy319-data.js'), g = order.indexOf('pedagogy319.js'), f = order.indexOf('forks306.js');
     check(BASE || d > order.indexOf('skills318.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. pedagogy319-data.js и pedagogy319.js — после skills318*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-    check(BASE || /pedagogy319-data\.js\?v=(319|3[2-9]\d)"/.test(html) /* 349: и новее */ && /pedagogy319\.js\?v=319/.test(html) && /director277-data\.js\?v=317\.(49|[5-9]\d|1\d\d)/.test(html) /* 275.85: и более новые */, '0. ?v=319, director277-data ?v=317.49');
+    check(BASE || /pedagogy319-data\.js\?v=(319|3[2-9]\d)(\.\d+)?"/ /* 369: и точечные (366.1) */.test(html) /* 349: и новее */ && /pedagogy319\.js\?v=319/.test(html) && /director277-data\.js\?v=317\.(49|[5-9]\d|1\d\d)/.test(html) /* 275.85: и более новые */, '0. ?v=319, director277-data ?v=317.49');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('pedagogy319.js') && assets.includes('pedagogy319-data.js') && /life-offline-317\.(49|[5-9]\d|1\d\d)|life-offline-31[89]/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файлы в списке, кэш поднят');
     check(BASE || /'pedagogy319-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit видит данные (LIVE_DATA)');
@@ -192,16 +192,24 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
       const runField = () => { skillTask16('business'); __cl(); const t = s.clock.tasks.find(t => t.kind === 'pathSkill' && t.field === 'business' && !['completed', 'cancelled'].includes(t.state)); if (!t) return; t.state = 'running'; t.progress = t.duration; inMonth(() => finishTask(t)); __cl(); };
       const run318 = () => { if (typeof startPractice318 !== 'function') return; startPractice318('marketing', 'business'); __cl(); const t = s.clock.tasks.find(t => t.kind === 'practice318' && !['completed', 'cancelled'].includes(t.state)); if (!t) return; t.state = 'running'; t.progress = t.duration; inMonth(() => finishTask(t)); __cl(); };
       const p0 = cnt(/^Практика завершена · Педагогика$/), f0 = cnt(/^Практика завершена · (?!Педагогика|Маркетинг)/), m0 = cnt(/^Практика завершена · Маркетинг$/);
+      /* 369: с 275.97 «Практика завершена» без прибавки (навык уже на пределе) не пишется — это не режиссёр; считаем попытки с прибавкой */
+      const kL = log, tried = { field: 0, m318: 0 };
+      log = function (title, text, ...r) {
+        const t = String(title || ''), m = /было (\d+(?:[.,]\d+)?), стало (\d+(?:[.,]\d+)?)/.exec(String(text || '')) || /(\d+(?:[.,]\d+)?) → (\d+(?:[.,]\d+)?)/.exec(String(text || '')) || /снова (\d+(?:[.,]\d+)?) \(было (\d+(?:[.,]\d+)?)\)/.exec(String(text || ''));
+        const gain = !(m && m[1] === m[2]);
+        if (gain && /^Практика завершена · Маркетинг$/.test(t)) tried.m318++; else if (gain && /^Практика завершена · (?!Педагогика|Маркетинг)/.test(t)) tried.field++;
+        return kL.call(this, title, text, ...r);
+      };
       try {
         for (let i = 0; i < 7; i++) {
           if (s.director277) s.director277.y = null;
           runPed(); runField(); run318();
           s.clock.ticks += 1;
         }
-      } finally { gate276 = kG; }
-      return { ped: cnt(/^Практика завершена · Педагогика$/) - p0, field: cnt(/^Практика завершена · (?!Педагогика|Маркетинг)/) - f0, m318: cnt(/^Практика завершена · Маркетинг$/) - m0 };
+      } finally { gate276 = kG; log = kL; }
+      return { ped: cnt(/^Практика завершена · Педагогика$/) - p0, field: cnt(/^Практика завершена · (?!Педагогика|Маркетинг)/) - f0, m318: cnt(/^Практика завершена · Маркетинг$/) - m0, tried };
     });
-    check(!r9.none && r9.ped === 7 && r9.field === 7 && r9.m318 === 7, '9. итоги практики (педагогической, направления, 318) — «свои» для режиссёра: 7 записей подряд, без «6 за 10 лет»', r9);
+    check(!r9.none && r9.ped === 7 && r9.tried.field >= 3 && r9.field === r9.tried.field && r9.tried.m318 >= 3 && r9.m318 === r9.tried.m318 /* 369: все попытки с прибавкой записаны */, '9. итоги практики (педагогической, направления, 318) — «свои» для режиссёра: 7 записей подряд, без «6 за 10 лет»', r9);
     // По проверке 2: в отпуске за свой счёт (302) мастерство не растёт и стаж не идёт.
     const r10 = await ev(pg, () => {
       if (typeof pedCard319 !== 'function') return { none: true };

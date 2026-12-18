@@ -160,6 +160,23 @@ async function page(browser, { country = 'jp', seed = 367, gender = 'f', on = tr
     const T = BASE ? null : eval(D('idol367-data.js').replace(/^'use strict';/, '') + ';idol367T');
     check(BASE || Object.keys(T.sc).length === 27 && Object.values(T.sc).every(v => v.t && v.x && v.b.length >= 3 && v.r.length >= 1 && v.th.length === 2), '0. 27 сцен: заголовок, текст, три-четыре кнопки, записи, две мысли');
     check(BASE || !/\d+\s*(кг|килограм)|вес[ау]?\b|взвеш/.test(JSON.stringify(T)), '0. в текстах нет веса и взвешиваний');
+    // 369: офлайн-откат — прежняя сборка без idol367*.js не ведёт японский путь по корейским правилам (fixes27590-q.js).
+    {
+      const vm = require('vm'), q = D('fixes27590-q.js');
+      const mk = cfg => { const c = { console, s: { idol: { cc: 'jp', stage: 'trainee' } }, calls: [] };
+        c.window = c; vm.createContext(c);
+        vm.runInContext('function trainMonth354(z,t){calls.push("t")} function debutMonth354(z,t){calls.push("d")} function artistMonth354(z,t){calls.push("a")} function inc354(t,z){return 5} function pay354(t,z){return 3} function hours354(t){return 22}' + (cfg ? ';var idol367Cfg={}' : ''), c);
+        vm.runInContext(q, c); return c; };
+      const o = mk(false), r1 = vm.runInContext('trainMonth354(s.idol,1);debutMonth354(undefined,1);artistMonth354(s.idol,1);[inc354(1),pay354(1),hours354(1),calls.length]', o);
+      vm.runInContext('s.idol.cc="kr"', o); const r2 = vm.runInContext('trainMonth354(s.idol,1);[inc354(1),pay354(1),hours354(1),calls.length]', o);
+      const n = mk(true), r3 = vm.runInContext('trainMonth354(s.idol,1);[inc354(1),pay354(1),hours354(1),calls.length]', n);
+      check(JSON.stringify(r1) === '[0,0,0,0]' && JSON.stringify(r2) === '[5,3,22,1]' && JSON.stringify(r3) === '[5,3,22,1]', '0. fixes27590-q.js (369): прежняя сборка — японский путь стоит (месяцы этапов пусто, доход, долг, часы 0), корейский как был; в новой сборке блок не действует', { r1, r2, r3 });
+      // 369 (проверка): и весь прежний month354 (цепочка окон 367, 'carry', сцены бывшего трейни) при cc 'jp' не идёт.
+      const mm = cfg => { const c = { console, s: { idol: { cc: 'jp', stage: 'audition', next: { k: 'jau02', at: 0 } } }, calls: [] }; c.window = c; vm.createContext(c);
+        vm.runInContext('function trainMonth354(z,t){calls.push("t")} function month354(){calls.push("m")}' + (cfg ? ';var idol367Cfg={}' : ''), c); vm.runInContext(q, c); return c; };
+      const m1 = vm.runInContext('month354();var a=calls.length;s.idol.cc="kr";month354();[a,calls.length]', mm(false)), m2 = vm.runInContext('month354();calls.length', mm(true));
+      check(JSON.stringify(m1) === '[0,1]' && m2 === 1, '0. fixes27590-q.js (369): прежний month354 при японском пути не идёт, при корейском — как был; в новой сборке не тронут', { m1, m2 });
+    }
   }
 
   const browser = await chromium.launch();

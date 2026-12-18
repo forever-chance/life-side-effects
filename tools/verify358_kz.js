@@ -147,7 +147,8 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
       pg.on('pageerror', e => errors.push(String(e.message)));
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-      await pg.evaluate(([seed, country, age, gender, mode, want]) => {
+      await pg.evaluate(([seed, country, age, gender, mode, want, cmp369]) => {
+        if (cmp369) { /* 369: сравнение с REF — правила 346/368 (подмена профессий людей мира: npcFits/npcKeep) и 369 (свадьбы людей мира по закону страны, роли в тексте) меняют мир нарочно; здесь проверяется только своё — подмена выключена в обеих сборках, правила 369 — прежние */ if (typeof prof346Cfg !== 'undefined' && prof346Cfg.npc) prof346Cfg.npc.share = 0; if (typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0; if (typeof B369 !== 'undefined') { weddingEligible132 = B369.weddingEligible132; planWeddingSoc270 = B369.planWeddingSoc270; marrySoc270 = B369.marrySoc270; if (B369.roleWord2731) roleWord2731 = B369.roleWord2731; } }
         for (let i = 0; i < 12; i++) {
         try { localStorage.clear(); } catch (e) {}
         s = null; intro();
@@ -170,7 +171,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
         };
         window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
-      }, [seed, country, age, gender, mode, want]);
+      }, [seed, country, age, gender, mode, want, !all]);
       return { pg, ctx, errors };
     }
     try {

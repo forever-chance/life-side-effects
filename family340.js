@@ -305,7 +305,8 @@ function guests340(ev,T){
 }
 function extraN340(ev){const r=C340.extra[ev.k]||[3,10];return r[0]+Math.floor(h340('ex|'+ev.id)*(r[1]-r[0]+1));}
 function guestText340(ev){
- const names=(ev.g||[]).map(pers340).filter(Boolean).map(p=>p.name);
+ // 369: провожатый ребёнка («взяла вас с собой») — уже назван, в списке гостей его нет.
+ const names=(ev.g||[]).map(pers340).filter(p=>p&&p.id!==ev.esc).map(p=>p.name);
  const shown=names.slice(0,C340.named),more=names.length-shown.length+fin340(ev.x);
  if(!shown.length)return more>0?T340.fewPeople:'';
  const tail=more>C340.moreMax?T340.moreMany:more>0?say340(T340.more,{X:more,P:plural340(more)}):'';
