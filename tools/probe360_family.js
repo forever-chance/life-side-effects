@@ -5,6 +5,7 @@
 // уровень страны inflation2943.rows[cc].T; Германия при T = 1 — 14,7%). FIT=1 — подбор nu: проба при нынешнем nu и при
 // nu·0,9, остаток считается линейным по nu, печатается рекомендуемое nu под цель (подбор nu новой страны — обязательный шаг
 // перед снятием ready:false; потом — проба с NU=… для проверки). SEEDS=3 — зёрен на точку.
+// 366.1: зёрна, где rentHouse41 не прошёл (ok=false), отбрасываются с пометкой.
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -40,14 +41,16 @@ const FAMILY = src.slice(i0, i1) + '\n};';
         const city = residenceCity(), cw = economyCity97(cc, city)?.salary;
         __family({ salary: 1, nanny: 0, kid8: true, kids: [[4, 'f']], club: false, loan: false, mortgage: false, study: false, pet: false, car: false, partner: true });
         // самое дешёвое съёмное жильё в городе
-        let rentInfo = ''; try { const m = market41('rent', 'flat', city); const all = m.listings.filter(q => validListing41(q, 'rent')); const q = all.sort((a, b) => (a.rent || a.monthly || 0) - (b.rent || b.monthly || 0))[0]; rentInfo = all.length + ' ' + JSON.stringify(Object.keys(q || {})).slice(0, 200); const before = s.housing.listing41?.id; if (q) { const ok = rentHouse41(q, true); rentInfo += ' ok=' + ok + ' ' + before + '→' + s.housing.listing41?.id; } __close(); } catch (e) { rentInfo += ' ERR ' + e.message; }
+        let rentInfo = '', rentOk = false; try { const m = market41('rent', 'flat', city); const all = m.listings.filter(q => validListing41(q, 'rent')); const q = all.sort((a, b) => (a.rent || a.monthly || 0) - (b.rent || b.monthly || 0))[0]; rentInfo = all.length + ' ' + JSON.stringify(Object.keys(q || {})).slice(0, 200); const before = s.housing.listing41?.id; if (q) { const ok = rentHouse41(q, true); rentOk = !!ok; rentInfo += ' ok=' + ok + ' ' + before + '→' + s.housing.listing41?.id; } __close(); } catch (e) { rentInfo += ' ERR ' + e.message; }
         const L = (typeof lifestyleBase282 !== 'undefined' ? lifestyleBase282.lines27514 : lines27514)();
         const inc = L.inc.reduce((n, x) => n + x.v, 0), out = L.out.reduce((n, x) => n + x.v, 0);
-        return { cc, city, T: row.T, nu: row.nu ?? 1, wage: Math.round(s.job.salary / 12), cw: cw && Math.round(cw), inc: Math.round(inc), out: Math.round(out), r: (inc - out) / out, rentInfo, rows: L.out.map(x => x.label + ' ' + Math.round(x.v)).join('; '), incr: L.inc.map(x => x.label + ' ' + Math.round(x.v)).join('; ') };
+        return { cc, city, T: row.T, nu: row.nu ?? 1, wage: Math.round(s.job.salary / 12), cw: cw && Math.round(cw), inc: Math.round(inc), out: Math.round(out), r: (inc - out) / out, rentOk, rentInfo, rows: L.out.map(x => x.label + ' ' + Math.round(x.v)).join('; '), incr: L.inc.map(x => x.label + ' ' + Math.round(x.v)).join('; ') };
       }, [cc, FAMILY, k]).catch(e => ({ cc, error: e.message }));
       res.push(r); await ctx.close();
     }
-    const ok = res.filter(r => !r.error);
+    /* 366.1: зерно, где самое дешёвое жильё снять не вышло (rentHouse41 — ok=false), семья живёт не так, как в пробе: отбрасывается */
+    const bad = res.filter(r => !r.error && !r.rentOk); if (bad.length) console.log(cc, 'отброшено зёрен без съёмного жилья:', bad.length, 'из', res.length);
+    const ok = res.filter(r => !r.error && r.rentOk);
     return { r: ok.length ? ok.reduce((n, r) => n + r.r, 0) / ok.length : NaN, T: ok[0] && ok[0].T, nu: ok[0] && ok[0].nu, first: res[0] };
   }
   for (const cc of CCS) {

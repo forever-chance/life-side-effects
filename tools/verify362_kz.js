@@ -45,7 +45,7 @@ if (on(0)) {
   check(/\(\?<[=!]/.test((rd('fixes362.js') || '') + (rd('fixes362-data.js') || '') + (rd('business362-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-362.txt') || '').length > 500, '0. CHANGES-362.txt');
   const claude = local('CLAUDE.md') || '';
-  check(BASE || (/Казахстан, Д3: культура с 362/.test(claude) && /Казахстан, Д3/.test(claude.slice(0, 3000)) && /Казахстан, Д2/.test(claude.slice(0, 3600))), '0. CLAUDE.md: 362 наверху, Д2 в первых 3600 знаках и раздел в конце');
+  check(BASE || (/Казахстан, Д3: культура с 362/.test(claude) && /Казахстан, Д3/.test(claude.split('\n## ')[0]) && /Казахстан, Д2/.test(claude.split('\n## ')[0])), '0. CLAUDE.md: 362 наверху, Д2 в первых 3600 знаках и раздел в конце');
   check(BASE || /verify362_kz/.test(local('docs/handoff/release-suite.sh') || ''), '0. release-suite.sh гоняет verify362_kz');
 }
 

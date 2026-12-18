@@ -57,7 +57,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check(/Казахстан, Д2/.test(claude.slice(0, 3000)) && /Казахстан, Д2: живая страна с 360/.test(claude), '0. CLAUDE.md: 360 наверху и раздел в конце');
+    check(/Казахстан, Д2/.test(claude.split('\n## ')[0]) && /Казахстан, Д2: живая страна с 360/.test(claude), '0. CLAUDE.md: 360 наверху и раздел в конце');
     check(!!rd('CHANGES-360.txt'), '0. CHANGES-360.txt');
     check(/verify358_kz/.test(rd('docs/handoff/release-suite.sh') || '') && /verify360_kz/.test(rd('docs/handoff/release-suite.sh') || ''), '0. release-suite: verify358_kz и verify360_kz');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');

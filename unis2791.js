@@ -148,7 +148,7 @@ function englishVariant2791(u,base){
    (в Канаде оба языка свои), кроме предметов учителя (у них свой язык предмета). id — id программы и «-en» / «-fr». */
 function languageCopies27911(own,lang){
  if(!own.length||!copyLevels27911.includes(own[0].level))return [];
- return own.filter(p=>!p.subject26&&p.language!==lang).map(p=>({...p,id:p.id+'-'+lang,language:lang,copy27911:lang,...(lang==='en'?{english2791:true}:{})}));
+ return own.filter(p=>!p.subject26&&p.language!==lang&&!(lang==='sw'&&(p.field==='medicine'||p.field==='law'))).map( /* 366.1: на суахили медицину и право не учат */p=>({...p,id:p.id+'-'+lang,language:lang,copy27911:lang,...(lang==='en'?{english2791:true}:{})}));
 }
 // Язык программы в 279.1: язык страны, у целиком английских — английский, кроме медицины и права.
 function oldLanguage27911(u,field){return u.intl2791&&field!=='medicine'&&field!=='law'?'en':country16[u.country][0];}

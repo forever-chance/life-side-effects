@@ -100,7 +100,7 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
     const k = sh(passportCmd + ' --check-new', { CC: 'kz' });
     check(k.ok && /дыр нет/.test(k.out), '2. --check-new у kz — выход 0', k.out.slice(-400));
     const e = sh(passportCmd + ' --check-new', { CC: 'ke' });
-    check(!e.ok && e.code === 1 && /^ДЫРА ke /m.test(e.out) && /ДЫРА ke filmCatalog269/.test(e.out) && (/ДЫРА ke visas86\.js:\d+ ukVisa106/.test(e.out) || !!rd('CHANGES-366.txt') /* 366: у ke строка passport357 */) && !/ДЫРА ke extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
+    check(!e.ok && e.code === 1 && /^ДЫРА ke /m.test(e.out) && /ДЫРА ke filmCatalog269/.test(e.out) && (/ДЫРА ke visas86\.js:\d+ ukVisa106/.test(e.out) !== (() => { const t = local('country357-data.js') || '', i = t.indexOf('const passport357'), j = t.indexOf('const entry357'); return i >= 0 && t.slice(i, j > i ? j : undefined).includes('ke:'); })()) /* 366.1: дыра виз ke — ровно тогда, когда у ke нет строки passport357 */ && !/ДЫРА ke extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
     const out = path.join(require('os').tmpdir(), 'tpl365-' + process.pid + '.json');
     const t = sh(passportCmd + ' --template ke --out=' + JSON.stringify(out));
     let T = null; try { T = JSON.parse(fs.readFileSync(out, 'utf8')); fs.unlinkSync(out); } catch (err) {}

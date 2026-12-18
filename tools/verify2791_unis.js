@@ -244,7 +244,7 @@ const LANG_ACCESS = () => {
     // каждому направлению, которому в этом городе учат на бакалавриате; иностранец с английским B2 и без языка страны
     // находит программы на английском (бакалавриат или магистратура) в каждой стране.
     const lang = await pg.evaluate(LANG_ACCESS);
-    const worse = Object.keys(lang.share).filter(c => !require('./lib/countries').isNew(c) /* 366: у новой страны прежней доли нет */ && ref.lang.share[c] && lang.share[c].open / lang.share[c].offered < ref.lang.share[c].open / ref.lang.share[c].offered - 1e-9);
+    const worse = Object.keys(lang.share).filter(c => require('./lib/countries').ALL.includes(c) /* 366.1: сверяются все готовые страны (и kz); заводимая (ke, ready:false) — нет */ && ref.lang.share[c] && lang.share[c].open / lang.share[c].offered < ref.lang.share[c].open / ref.lang.share[c].offered - 1e-9);
     // Закрыто может быть только там, где этому направлению в городе учат лишь заведения целиком на английском (как прежние
     // международные вузы): так в источнике, например, у сервиса в Мумбаи.
     check('язык: свой с английским B1 поступает на бакалавриат по всем направлениям двух первых городов страны (кроме тех, где учат только на английском)', lang.closed.length === 0, lang.closed.slice(0, 8));

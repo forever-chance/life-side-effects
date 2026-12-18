@@ -87,6 +87,7 @@ if (base357.schoolProgram73) schoolProgram73 = function(country, type, identity,
  const p = base357.schoolProgram73.call(this, country, type, identity, city, ...rest);
  try {
   const r = p && rule357(country);
+  if (r && r.school && p.medium === r.lang) return { ...p, medium: r.school, primary: r.lang, start: Math.min(p.start, 6) }; /* 366.1: Кения — школа на английском для всех, суахили — предмет с первого класса */
   if (r && p.medium === r.lang) {
    const nat = schoolNative357(identity, country);
    if (nat && nat.includes(r.alt) && !nat.includes(r.lang)) return { ...p, medium: r.alt, primary: r.lang, start: Math.min(p.start, r.altStart) };
@@ -97,7 +98,7 @@ if (base357.schoolProgram73) schoolProgram73 = function(country, type, identity,
 // Курсы и практика казахского — только в Казахстане.
 if (base357.languageTask16) languageTask16 = function(language, mode, ...rest){
  if (langOn357(language) && typeof s !== 'undefined' && s && s.country !== langs357[language].country) {
-  if (typeof toast === 'function') toast('Курсы и практика ' + langs357[language].gen + ' языка — только ' + langs357[language].where + '.');
+  if (typeof toast === 'function') toast('Курсы и практика ' + (langs357[language].phr || langs357[language].gen + ' языка') + ' — только ' + langs357[language].where + '.'); /* 366.1: phr */
   return;
  }
  return base357.languageTask16.call(this, language, mode, ...rest);

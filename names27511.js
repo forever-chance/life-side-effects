@@ -147,3 +147,41 @@ if(typeof childNameMenu256==='function'){
  const base=childNameMenu256;
  childNameMenu256=function(){return withElder27511(base,this,arguments);};
 }
+// 366.1: имя не совпадает со своей фамилией (у кенийцев этнические мужские имена — и имена, и фамилии: «Камау Камау»).
+// Только у новых стран (не из первых 25 реестра): у прежних ничего не меняется. Другое имя — из того же пула по хешу,
+// Math.random не тратится.
+function newCountry366(cc){
+ const R=typeof countryRegistry356!=='undefined'?countryRegistry356:null;
+ return !!(R&&cc&&R.knownSet.has(cc)&&!R.sets.early14.has(cc)&&!R.sets.late11.has(cc));
+}
+function otherGiven366(given,surname,pool,key){
+ const list=(pool||[]).filter(n=>n&&n!==surname&&!String(surname).split(' ').includes(n));
+ if(!list.length)return given;
+ const h=typeof visualHash49==='function'?visualHash49('366|given|'+key):0;
+ return list[Math.floor(h*list.length)%list.length];
+}
+function givenPool366(p,cc){
+ const key=p.gender==='m'?'m':'f',o=p.origins?.[0]&&names271.origins[p.origins[0]]?.[key];
+ return o?.length?o:countries[cc]?.names?.[p.gender==='m'?1:0]||[];
+}
+function fixSame366(p){
+ if(!p||p===s)return;
+ const cc=p.birthCountry||p.country;
+ if(!newCountry366(cc)||!p.givenName166||!(p.surnameParts256||[]).includes(p.givenName166))return;
+ const g=otherGiven366(p.givenName166,p.surname,givenPool366(p,cc),(p.id||'')+'|'+p.surname);
+ if(g!==p.givenName166)setPersonName256(p,g,p.surnameParts256,p.surnameJoiner256||' ');
+}
+if(typeof originName271==='function'){
+ const base=originName271;
+ originName271=function(country,gender,origin){
+  const r=base.apply(this,arguments);
+  try{if(r&&newCountry366(country)&&String(r.surname).split(' ').includes(r.given)){const o=names271.origins[origin];r.given=otherGiven366(r.given,r.surname,o?.[gender==='m'?'m':'f']?.length?o[gender==='m'?'m':'f']:countries[country]?.names?.[gender==='m'?1:0],origin+'|'+r.surname);}}catch(e){console.error(e);}
+  return r;
+ };
+}
+{
+ const base=assignFamilyName166;
+ assignFamilyName166=function(p){const r=base.apply(this,arguments);try{fixSame366(p);}catch(e){console.error(e);}return r;};
+ const born=childBirthIdentity166;
+ childBirthIdentity166=function(child){const r=born.apply(this,arguments);try{fixSame366(child);}catch(e){console.error(e);}return r;};
+}

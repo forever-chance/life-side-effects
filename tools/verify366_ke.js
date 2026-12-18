@@ -63,7 +63,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[6-9]|3[7-9]\\d)"').test(INDEX || ''));
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[6-9]|3[7-9]\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=366 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(13\d|1[4-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.130 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
