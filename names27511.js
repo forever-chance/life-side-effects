@@ -179,6 +179,22 @@ if(typeof originName271==='function'){
   return r;
  };
 }
+/* 370: фамилию по линии родни (сомалийская цепочка имён, фамилия от сына) ставят позже прежних путей — та же проверка при любой
+   записи имени: дедушка «Абдирахман Абдирахман» у семьи из Момбасы (verify366 §2). Только новые страны; Math.random не тратится. */
+const pick370={n:0};
+if(typeof setPersonName256==='function'){
+ const base=setPersonName256;
+ setPersonName256=function(p,given,parts){
+  const r=base.apply(this,arguments);
+  try{if(p&&p!==s&&!pick370.n&&(parts||[]).includes(given))fixSame366(p);}catch(e){console.error(e);}
+  return r;
+ };
+}
+/* 370: имя, которое игрок выбрал сам в окне «Имя ребёнка», не трогается */
+if(typeof saveChildName256==='function'){
+ const base=saveChildName256;
+ saveChildName256=function(){pick370.n++;try{return base.apply(this,arguments);}finally{pick370.n--;}};
+}
 {
  const base=assignFamilyName166;
  assignFamilyName166=function(p){const r=base.apply(this,arguments);try{fixSame366(p);}catch(e){console.error(e);}return r;};
