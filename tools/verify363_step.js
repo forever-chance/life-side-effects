@@ -15,6 +15,7 @@
 //  7. Приёмный ребёнок: в системах как родной; день рождения — не в месяц, когда ребёнок появился.
 //  8. Продолжение 274 за падчерицу: мать — «Мать», умерший — «Отчим», s.step363 снят.
 //  9. Старое сохранение: снимок, у партнёра, который уже был, ребёнка задним числом нет.
+//  10. Взрослый ребёнок партнёра при расставании — не родня.  11. Смерть партнёра — ребёнок ко второму родителю.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -206,6 +207,9 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
         const budget1 = monthlyBudget(); out.budgetSame = Math.round(budget0.expense ?? 0) === Math.round(budget1.expense ?? 0);
         { const born = s.clock.ticks - k.age * 12; k.bio27.born = born; out.bday = __b().filter(i => i.q.person === k.id).map(i => i.title); }
         { const c0 = P.privateCash, due = kidsDue363(P); s.director277 && (s.director277.y = null); __month(); out.wallet = { c0: Math.round(c0), c1: Math.round(P.privateCash), due: Math.round(due) }; }
+        out.miss = __recRe(new RegExp('^Забыли · ' + k.name + '$'))?.text || null;
+        // Ребёнок у второго родителя (тот же город) — партнёр не платит долю 301.
+        { k.step363.home = 'x'; out.payX = payers301(k).length; k.step363.home = 'p'; }
         // Прогноз = факт (кошелёк партнёра на пределе: доля общих расходов зависит от расходов на ребёнка).
         { const keep = { ...step363Cfg.scene }; for (const x of ['no', 'trip', 'school', 'name', 'rule']) step363Cfg.scene[x] = { ...step363Cfg.scene[x], p: 0 }; const rp = step363Cfg.req.p; step363Cfg.req.p = 0;
           // Подарки 361 на ваш день рождения — разовые, в прогнозе их нет (как у 361): на время проверки выключены.
@@ -271,7 +275,7 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
           if (it && R) { openDecision24('st363', it.ref.id); const c0 = s.cash; __click(/^Оплатить самим/); __close(); req.hero = { paid: Math.round(c0 - s.cash), price: Math.round(R.price), rec: __recRe(/^Просьба · /)?.text || null }; } }
         // Не ответили — партнёр решил без вас.
         { s.step363.ro = null; s.step363.rq = {}; step363Cfg.req.kinds = { club: 5 }; month363(); const R = s.step363.ro; step363Cfg.req.p = 0;
-          for (let i = 0; i < 4 && s.step363.ro; i++) __month(); req.alone = { had: !!R, open: !!s.step363.ro, rec: __recRe(/^Просьба · /)?.text || null }; }
+          for (let i = 0; i < 4 && s.step363.ro; i++) __month(); req.alone = { had: !!R, open: !!s.step363.ro, rec: __recRe(/^Просьба · /)?.text || null, club: k.step363.club?.type || null }; }
         step363Cfg.req.p = 0;
         out.req = req;
         // 6. Расставание.
@@ -289,6 +293,7 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
       });
       note(JSON.stringify({ ...r, log363: undefined }).slice(0, 3500)); if (process.env.DUMP) console.log((r.log363 || []).join("\n") + "\n" + JSON.stringify(r.more, null, 0));
       if (want(2)) {
+        check(r.gen && r.gen.age >= 1, '2. возраст ребёнка — от года', r.gen && r.gen.age);
         check(!r.error && r.snap0 && r.gen && r.gen.role === 'Родственник' && ['Падчерица', 'Пасынок'].includes(r.gen.lab) && JSON.stringify(r.gen.parents) === JSON.stringify([r.gen.parents?.[0]]) && r.gen.home === 'p' && r.gen.rec && r.gen.city, '2. у нового партнёра — ребёнок: «Падчерица/Пасынок», родитель — партнёр, запись, живёт с ним', r.error || r.gen);
         check(r.genRand === 0 && r.genAgain, '2. ребёнок заводится без случайных чисел игры', { n: r.genRand, again: r.genAgain });
         check(r.desc && !r.other, '2. в «Людях» — в «Детях и потомках»', { desc: r.desc, other: r.other });
@@ -299,6 +304,8 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
         check(r.pay && r.pay.payers.length === 1 && r.pay.payers[0] === r.pay.P && r.pay.cost > 0, '3. платит партнёр по правилам 301', r.pay);
         check(r.wallet && r.wallet.due > 0 && r.wallet.c1 < r.wallet.c0 + 1, '3. расходы на ребёнка — из денег партнёра', r.wallet);
         check(r.bday && r.bday.length === 1, '3. день рождения ребёнка партнёра — в «Ожидают ответа» (361)', r.bday);
+        check(r.miss === null || /(устроил|Торт, гости)/.test(r.miss), '3. «Забыли» у ребёнка партнёра — свой текст (праздник был у родителя)', r.miss);
+        check(r.payX === 0, '3. ребёнок у второго родителя — партнёр долю 301 не платит', r.payX);
         check(r.f3 && JSON.stringify(r.f3.F) === JSON.stringify(r.f3.fact), '3. прогноз = факт (кошелёк партнёра на пределе)', r.f3);
       }
       if (want(4)) {
@@ -314,7 +321,7 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
           check(q && !q.none && /^Просьба · /.test(q.title) && new RegExp('согласится — ' + q.x + '%').test(q.hint) && !q.open && q.rec && (q.yes ? !/«нет»/.test(q.rec) : /«нет»/.test(q.rec)), '5. просьба (' + kind + '): пункт, шанс на кнопке = исход', q);
           if (q && q.yes) check(kind === 'club' ? !!q.club : kind === 'camp' ? q.paid === q.price && q.price > 0 : q.pet === 1 && q.owner && q.paid === q.price, '5. ' + kind + ': согласились — платит партнёр (секция — с расходами на ребёнка)', q);
         }
-        check(r.req && r.req.alone && r.req.alone.had && !r.req.alone.open && /без вас/.test(r.req.alone.rec || ''), '5. не ответили — решил партнёр', r.req && r.req.alone);
+        check(r.req && r.req.alone && r.req.alone.had && !r.req.alone.open && /не торопиться/.test(r.req.alone.rec || '') && /«нет»/.test(r.req.alone.rec || ''), '5. не ответили — партнёр без вас «нет» (без денег: прогноз ничего не ждёт)', r.req && r.req.alone);
         check(r.req && r.req.hero && r.req.hero.paid === r.req.hero.price && r.req.hero.price > 0 && /оплатили вы/.test(r.req.hero.rec || ''), '5. «Оплатить самим» — ваши деньги, ровно цена', r.req && r.req.hero);
       }
       if (want(6)) {
@@ -378,6 +385,36 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
       check(!r.error && r.cand && r.cand.label === 'Падчерица' && r.cand.minor === 'parent', '8. в списке продолжения — падчерица (будет жить с отцом)', r.error || r.cand);
       check(r.ok && r.name && r.dad && r.dad.role === 'Отец' && r.D === 'Мачеха' && r.st, '8. продолжение: отец — «Отец», умершая — «Мачеха», s.step363 снят', r);
       check(!errors.length, '8. ошибок нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 10–11. Взрослый ребёнок при расставании; смерть партнёра ----------
+    if (want(10) || want(11)) {
+      const { pg, ctx, errors } = await open(browser, { country: 'ru', gender: 'm', seed: 36310 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ age: 50 }); __month(); __force(); step363Cfg.gen.kidMax = 30;
+        const P = __partner('f', 52); __month();
+        const a = __stepKid(P); if (!a) return { none: true };
+        __setAge(a, 26); a.step363.home = 'adult'; a.inner.affection = 60;
+        const mum = __person('Мать', 70, 78, 'f');
+        out.adult0 = { rel: relative2757(a), help: elderHelpers58(mum).some(q => q.id === a.id) };
+        endPair27579(P, 'player');
+        out.adult = { role: a.role, ex: a.step363.ex === P.id, lab: __lab(a), rel: relative2757(a), tree: typeof kinTree27590 === 'function' ? kinTree27590(a) : null, help: elderHelpers58(mum).some(q => q.id === a.id), item: __st().some(i => i.q.person === a.id) };
+        // Смерть партнёра: ребёнок жил с вами.
+        const P2 = __partner('f', 40); __month();
+        const k = __stepKid(P2); if (!k) return out;
+        __setAge(k, 9); k.step363.home = 'p'; k.inner.affection = 50; __month();
+        out.before = { with: withUs363(k, P2) };
+        P2.alive = false; __month();
+        out.dead = { role: k.role, ex: k.step363.ex === P2.id, gone: !!k.step363.gone, home: k.step363.home, city: k.city18 !== residenceCity(), rec: __recRe(/^Ко второму родителю · /)?.text || null, item: __st().some(i => i.q.person === k.id), lab: __lab(k), rel: relative2757(k) };
+        out.bad = __bad();
+        return out;
+      });
+      note(JSON.stringify(r));
+      check(!r.error && r.adult0 && r.adult0.rel && r.adult && r.adult.role === 'Знакомый' && r.adult.ex && /^Бывш/.test(r.adult.lab) && !r.adult.rel && r.adult.tree === false && !r.adult.help && r.adult.item, '10. взрослый ребёнок партнёра при расставании — «Знакомый», не родня (relative2757, kinTree27590, elderHelpers58), «Остаться на связи»', r.error || r.adult);
+      check(r.before && r.before.with && r.dead && r.dead.role === 'Знакомый' && r.dead.ex && r.dead.gone && r.dead.home === 'x' && r.dead.city && r.dead.rec && r.dead.item && !r.dead.rel, '11. смерть партнёра — ребёнок уезжает ко второму родителю: запись, «Остаться на связи», не родня', r.dead);
+      check(!errors.length && r.bad && !r.bad.length, '10–11. ошибок и NaN нет', [errors.slice(0, 3), r.bad]);
       await ctx.close();
     }
 

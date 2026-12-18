@@ -158,13 +158,35 @@ function gen363(P){
  if(P.bio27||(s.people||[]).some(k=>k!==P&&parentOf363(k,P)))return;
  if(!(h363('gen|'+P.id)<genOdds363(P)))return;
  const G=C363.gen,n=1+(h363('gen2|'+P.id)<G.two?1:0),max=Math.min(G.kidMax,Math.floor(fin363(P.age)-G.parentMin));
- if(max<0)return;
+ if(max<1)return;
  for(let i=0;i<n;i++){
-  const age=Math.floor(h363('age|'+P.id+'|'+i)*(max+1)),gender=h363('sex|'+P.id+'|'+i)<.5?'f':'m';
+  const age=max<1?1:1+Math.floor(h363('age|'+P.id+'|'+i)*max),gender=h363('sex|'+P.id+'|'+i)<.5?'f':'m';
   const home=age>=18?'adult':h363('home|'+P.id+'|'+i)<fin363(G.home[P.gender],.5)?'p':'x';
   const k=makeKid363(P,i,age,gender,home),T=T363.gen,gg=g363(k,P);
   const text=fill363(home==='adult'?T.adult:home==='p'?T.home:T.away,{N:k.name,A:yrs363(age)},gg);
   rec363('o',fill363(T.title,{N:k.name},gg),text);
+ }
+}
+// Партнёр умер: его дети (заведённые здесь) уходят ко второму родителю — в другой город, роль «Знакомый» (не родня),
+// отметка ex; кто жил с вами — запись и пункт «Остаться на связи». В продолжении 274 их в списке нет.
+function orphan363(){
+ const z=st363(),t=t363(),K=C363.keep,TG=T363.gone;
+ for(const k of s.people||[]){
+  const st=k?.step363;if(!st||k.alive===false||st.ex)continue;
+  const P=(s.people||[]).find(p=>p.id===st.of);
+  if(P&&P.alive!==false)continue;
+  const lived=st.home==='p'&&z.w[k.id]!=null&&local363(k)&&fin363(k.age,99)<18;
+  st.ex=st.of;st.end=t;st.gone=1;
+  if(k.role==='Родственник')k.role='Знакомый';
+  if(st.home==='p'&&fin363(k.age,99)<18){
+   st.home='x';
+   const list=(typeof cities!=='undefined'&&cities[k.country]||[]).filter(c0=>c0!==residenceCity());
+   if(list.length)k.city18=list[Math.floor(h363('gone|'+k.id)*list.length)%list.length];
+  }
+  if(!lived)continue;
+  const gg=g363(k,P),o={N:k.name,P:P?.name||''};
+  rec363('a',fill363(TG.title,o,gg),fill363(TG.text,o,gg));
+  if(fin363(k.age)>=K.minAge&&fin363(k.inner?.affection)>=K.minAff&&!z.kp.some(x=>x.id===k.id))z.kp.push({key:'k|'+k.id+'|'+t,id:k.id,pid:st.of,until:t+K.live,gone:1});
  }
 }
 // Ребёнок партнёра (заведённый здесь) живёт там же, где {его|её} родитель.
@@ -172,7 +194,7 @@ function sync363(){
  for(const k of s.people||[]){
   const st=k?.step363;if(!st||k.alive===false||st.home!=='p'||!(fin363(k.age,99)<18))continue;
   const P=(s.people||[]).find(p=>p.id===st.of);
-  if(!P||P.alive===false){st.home='x';continue;}
+  if(!P||P.alive===false)continue;
   const city=local363(P)?residenceCity():P.city18;
   if(k.country!==P.country)k.country=P.country;
   if(city&&k.city18!==city)k.city18=city;
@@ -223,7 +245,7 @@ if(B363.payers301)payers301=function(X,...a){
  try{
   if(!on363()||!X||(Array.isArray(out)&&out.length))return out;
   const P=partner363();
-  if(!P||!isStep363(X,P)||P.bio27||!(fin363(X.age,99)<18)||jailed363(P))return out;
+  if(!P||!isStep363(X,P)||P.bio27||!(fin363(X.age,99)<18)||jailed363(P)||X.step363?.home==='x')return out;
   if(typeof together301==='function'&&!together301(P,X))return out;
   const L=[P];L.n=1;L.all=[P];return L;
  }catch(e){console.error(e);return out;}
@@ -273,6 +295,21 @@ if(B363.kinLabel2757)kinLabel2757=function(p,...a){
  }catch(e){}
  return L;
 };
+// Бывшая падчерица или пасынок — не родня: не помогают с уходом за родителями (aging58), relative2757 ложно (роль
+// «Знакомый» — kinTree27590 тоже).
+if(typeof relative2757==='function'){const R=relative2757;relative2757=function(p,...a){if(p?.step363?.ex&&lab363())return false;return R.call(this,p,...a);};}
+if(typeof elderHelpers58==='function'){const E=elderHelpers58;elderHelpers58=function(...a){const l=E.apply(this,a);try{return lab363()&&Array.isArray(l)?l.filter(q=>!q?.step363?.ex):l;}catch(e){return l;}};}
+// «Забыли» 361 у ребёнка партнёра: праздник был — у родителя; свой текст (имя и род партнёра подставлены заранее).
+if(typeof kidHurt361==='function'){
+ const H=kidHurt361;
+ kidHurt361=function(e,...a){
+  const p=e?.p,P=partner363();
+  if(!on363()||!p||!isStep363(p,P)||typeof T361!=='object')return H.call(this,e,...a);
+  const T=T361.kid,keep=[T.missText,T.missTextFar],f=x=>String(x).replace(/\{P\}/g,P.name).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,m,w)=>P.gender==='f'?w:m);
+  T.missText=T363.miss.map(f);T.missTextFar=T363.miss.map(f);
+  try{return H.call(this,e,...a);}finally{[T.missText,T.missTextFar]=keep;}
+ };
+}
 // Бывшая падчерица или пасынок — не романтический кандидат.
 if(B363.compatible)compatible=function(p,...a){if(p?.step363&&lab363())return false;return B363.compatible.call(this,p,...a);};
 if(B363.romanceEligible18)romanceEligible18=function(p,...a){if(p?.step363&&lab363())return false;return B363.romanceEligible18.call(this,p,...a);};
@@ -472,7 +509,8 @@ function reqMonth363(P,t){
  if(z.ro){
   const r=z.ro,k=reqK363(r);
   if(!k||!P||r.pid!==P.id||!withUs363(k,P)){z.ro=null;return;}
-  if(t>r.until){const x=reqOdds363(r,P,false);reqApply363(r,h363('rq|'+r.key+'|leave')<x?'yes':'no',true);}
+  // Без ответа партнёр без вас не соглашается: «нет» без денег — прогноз ничего не ждёт (правило 275.93).
+  if(t>r.until)reqApply363(r,'no',true);
   return;
  }
  const f=freq363();
@@ -489,7 +527,7 @@ function reqMonth363(P,t){
 // ---------- 6. Расставание ----------
 if(B363.endPair27579)endPair27579=function(P,...a){
  let kids=[];
- try{if(on363()&&P)kids=(s.people||[]).filter(k=>isStep363(k,P)&&fin363(k.age,99)<18);}catch(e){kids=[];}
+ try{if(on363()&&P)kids=(s.people||[]).filter(k=>isStep363(k,P));}catch(e){kids=[];}
  const out=B363.endPair27579.call(this,P,...a);
  try{
   if(kids.length&&partner363()!==P){
@@ -497,7 +535,7 @@ if(B363.endPair27579)endPair27579=function(P,...a){
    for(const k of kids){
     const st=k.step363??={of:P.id,home:'p',t};
     if(st.ex===P.id)continue;
-    st.ex=P.id;st.end=t;if(st.home!=='x')st.home='p';
+    st.ex=P.id;st.end=t;if(st.home!=='x'&&st.home!=='adult')st.home=fin363(k.age,99)<18?'p':'adult';
     if(k.role==='Родственник')k.role='Знакомый';
     if(fin363(k.age)>=K.minAge&&fin363(k.inner?.affection)>=K.minAff&&!z.kp.some(x=>x.id===k.id))z.kp.push({key:'k|'+k.id+'|'+t,id:k.id,pid:P.id,until:t+K.live});
    }
@@ -519,7 +557,7 @@ function keepMenu363(id){
  const opts=[{label:K.keep,hint:K.keepHint,fn:end(true)},{label:K.bye,hint:fill363(K.byeHint,o,gg),fn:end(false)}];
  const spec={kind:'step363',area:'Семья',build:()=>({rows:[{label:label363(k),value:k.name+', '+yrs363(fin363(k.age))}],need:[],more:[],main:opts.map(x=>x.label),foot:[]})};
  if(typeof nextCard273!=='undefined')nextCard273=spec;
- try{return show(fill363(K.title,o,gg),fill363(K.text,o,gg),opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
+ try{return show(fill363(K.title,o,gg),fill363(x.gone?T363.gone.keepText:fin363(k.age,99)<18?K.text:K.textAdult,o,gg),opts);}finally{if(typeof nextCard273!=='undefined')nextCard273=null;}
 }
 
 // ---------- «Ожидают ответа» ----------
@@ -564,6 +602,7 @@ function month363(){
  z.mt=t;
  adoptFix363(z);
  if(P&&fin363(s.age)>=18)gen363(P);
+ orphan363();
  sync363();
  if(!P)return;
  for(const k of homeKids363(P))if(z.w[k.id]==null)z.w[k.id]=t;
@@ -591,7 +630,7 @@ if(B363.autonomousMonth)autonomousMonth=function(...a){
 function stepCands363(){
  const g=kinGraph274(s),q=typeof continueEstate274==='function'?continueEstate274():null,out=[];
  for(const p of s.people||[]){
-  if(!p.alive)continue;
+  if(!p.alive||p.step363?.ex)continue;
   const rel=kinRelation274(g,'player',p.id);
   if(rel?.kind!=='spouseKin'||!['Падчерица','Пасынок'].includes(rel.label))continue;
   const custody=typeof custodyActive145==='function'&&custodyActive145(p)&&p.custody145?.life;
