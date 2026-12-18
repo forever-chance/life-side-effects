@@ -1,0 +1,11 @@
+{
+"_about": "Сборка 362: варианты своего дела Казахстана BZ172…BZ177 (business362-data.js, business-options.json). tools/org271_merge.py привязывает к варианту корни страны, одобренные для типа работодателя fromType (roots285/kz.json, types); сами roots285 не меняются. BZ178 (театр) — theatre27528.json.",
+"variants": [
+{"cc": "kz", "id": "BZ172", "fromType": "Кафе"},
+{"cc": "kz", "id": "BZ173", "fromType": "Ресторан"},
+{"cc": "kz", "id": "BZ174", "fromType": "Баня"},
+{"cc": "kz", "id": "BZ175", "fromType": "База отдыха"},
+{"cc": "kz", "id": "BZ176", "fromType": "Мастерская"},
+{"cc": "kz", "id": "BZ177", "fromType": "Кинотеатр"}
+]
+}

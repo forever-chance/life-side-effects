@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
-const ALL = require('./lib/countries').ALL.slice().filter(cc => cc !== 'kz') /* 357: реестр — готовые страны; 360: у kz каталога своего дела 253 (и кинотеатра, и театра) ещё нет — Д3 */;
+const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны; 362: у kz каталог дела 253, кинотеатр и театр — с Д3 */;
 const OLD = JSON.parse(fs.readFileSync(path.join(ROOT, 'business-catalog253.js'), 'utf8').match(/const businessCatalog253=(\[.*?\]);/)[1]);
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
@@ -33,7 +33,7 @@ async function open(browser) {
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="(business27528-data|fixes27528)\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
+    const body = rel === 'offline-game.js' ? '' : rel === 'index.html' && BASE ? INDEX.replace(/<script src="(business27528-data|business362-data|fixes27528)\.js[^"]*"><\/script>/g, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
   const pg = await ctx.newPage();
@@ -131,18 +131,18 @@ async function life(pg, country, age = '18') {
     check('Канада: в окне специализаций есть кнопка театра', r.menu.some(l => /театр|сцен|студия/i.test(l) && !/Кинотеатр/.test(l)), r.menu);
     const same = OLD.every((b, i) => JSON.stringify(r.catalog[i]) === JSON.stringify([b.id, b.country, b.name, b.type]));
     check('прежние BZ001…BZ148 на месте: id, страна, имя, вид и порядок как в business-catalog253.js', same && OLD.length === 148);
-    const fresh = r.catalog.slice(148);
-    check('новые id — BZ149…BZ171 подряд, уникальные, culture253', fresh.length === 23 && fresh.every((b, i) => b[0] === 'BZ' + (149 + i) && b[3] === 'culture253') && new Set(r.catalog.map(b => b[0])).size === r.catalog.length, fresh.map(b => b[0]));
+    const fresh = r.catalog.slice(148, 171) /* 362: после BZ171 — варианты дела kz (BZ172…BZ178), см. verify362_kz */;
+    check('новые id — BZ149…BZ171 подряд, уникальные, culture253', fresh.length === 23 && r.catalog[171]?.[0] === 'BZ172' && fresh.every((b, i) => b[0] === 'BZ' + (149 + i) && b[3] === 'culture253') && new Set(r.catalog.map(b => b[0])).size === r.catalog.length, fresh.map(b => b[0]));
     check('у Великобритании и Испании нового театра нет (BZ023, BZ038)', r.per.uk.theatres[0]?.startsWith('BZ023') && r.per.es.theatres[0]?.startsWith('BZ038'), [r.per.uk.theatres, r.per.es.theatres]);
     const TH = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'names271', 'theatre27528.json'), 'utf8')).variants;
-    check('docs/names271/theatre27528.json (корни названий) совпадает с каталогом: id и имя по стране', BASE || fresh.every(b => { const cc = ALL.find(k => r.per[k].theatres[0]?.startsWith(b[0] + ' ')); return cc && TH[cc]?.id === b[0] && TH[cc]?.name === b[2]; }) && Object.keys(TH).length === fresh.length, Object.keys(TH).length);
+    check('docs/names271/theatre27528.json (корни названий) совпадает с каталогом: id и имя по стране', BASE || fresh.every(b => { const cc = ALL.find(k => r.per[k].theatres[0]?.startsWith(b[0] + ' ')); return cc && TH[cc]?.id === b[0] && TH[cc]?.name === b[2]; }) && Object.keys(TH).length === fresh.length + 1 && TH.kz?.id === 'BZ178' /* 362 */, Object.keys(TH).length);
     check('в названиях новых театров нет «Кинотеатр»', fresh.every(b => !/Кинотеатр/.test(b[2])), fresh.map(b => b[2]));
     const fewRoots = ALL.filter(cc => r.per[cc].theatres.length && !(r.per[cc].bound >= 3 && r.per[cc].optionBound));
     check('названия: у театра каждой страны ≥ 3 корня своего варианта (bizOptions)', !fewRoots.length, fewRoots.map(cc => cc + ': ' + r.per[cc].bound));
     const notTheatre = ALL.filter(cc => r.per[cc].theatres.length && !r.per[cc].typeTheatre && !['uk', 'es'].includes(cc));
     check('названия новых театров — корни, одобренные для типа «Театр» этой страны', !notTheatre.length, notTheatre);
     check('выбор названия — три корня без undefined', ALL.every(cc => !r.per[cc].theatres.length || r.per[cc].names.length === 3 && r.per[cc].names.every(n => n && !/undefined|NaN/.test(n))), ALL.map(cc => r.per[cc].names));
-    check('события 254 театра (E0145, E0146) приходят и новым театрам', r.newIds.length === 23 && r.e254.every(list => r.newIds.every(id => list.includes(id)) && list.includes('BZ023')), r.e254);
+    check('события 254 театра (E0145, E0146) приходят и новым театрам', r.newIds.length === 24 && r.e254.every(list => r.newIds.every(id => list.includes(id)) && list.includes('BZ023')), r.e254);
     const badEcon = ALL.filter(cc => r.per[cc].econ && !(r.per[cc].econ.finite && r.per[cc].econ.variable < .25 && r.per[cc].econ.cinVariable === .47));
     check('экономика театра: себестоимость около 16% (каталог 253, у кинотеатра 47%), все цифры конечны', !badEcon.length, badEcon.map(cc => [cc, r.per[cc].econ]));
     check('E0146 у театра: «Спектакль собрал меньше зрителей», кнопки «Реклама» / «Играть реже», итоги про спектакли',
@@ -152,7 +152,7 @@ async function life(pg, country, age = '18') {
     check('подсказки названий: служебных «вариант владелицы» нет', !r.owner.length, r.owner.slice(0, 5));
     check('подсказки на кнопках названия театра — о театре или сцене (не «больницы, школы, отели», не «кинотеатр 1920-х»)', BASE || r.gloss.every(g => !/больниц|отел|гостиниц|кинотеатр|кафе|школ|заводы/.test(g.split(': ').slice(1).join(': ')) || /(^|[^а-яё])(театр|сцен)/i.test(g.split(': ').slice(1).join(': '))) && r.gloss.length > 50, r.gloss.filter(g => /больниц|отел|кинотеатр/.test(g) && !/(^|[^а-яё])(театр|сцен)/i.test(g.split(': ').slice(1).join(': '))).slice(0, 5));
     const t = r.table;
-    check('цифры театра в средних зарплатах страны одного порядка во всех странах (запуск, выработка)', t.length === 25 && t.every(x => x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12), t.filter(x => !(x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12)));
+    check('цифры театра в средних зарплатах страны одного порядка во всех странах (запуск, выработка)', t.length === ALL.length && t.every(x => x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12), t.filter(x => !(x.start > 3 && x.start < 60 && x.unit > 1 && x.unit < 12)));
     if (process.env.TABLE) {
       console.log('страна  театр                        W/мес   запуск+резерв(W)  аренда(W) прочие(W) выработка места(W) себест. | кинотеатр: запуск(W) выработка(W) себест.');
       for (const x of t) console.log(`${x.cc.padEnd(4)}  ${x.name.padEnd(26)} ${String(x.W).padStart(8)}  ${String(x.start).padStart(8)}  ${String(x.rent).padStart(12)} ${String(x.over).padStart(8)} ${String(x.unit).padStart(12)} ${String(x.varPct).padStart(10)}% | ${String(x.cStart).padStart(8)} ${String(x.cUnit).padStart(10)} ${String(x.cVarPct).padStart(8)}%`);
@@ -162,7 +162,7 @@ async function life(pg, country, age = '18') {
   }
 
   // ---------- 2. Театр живёт 24 полных месяца игры ----------
-  for (const cc of ['ca', 'ru', 'jp', 'ma']) {
+  for (const cc of ['ca', 'ru', 'jp', 'ma', 'kz']) {
     const { pg, ctx, errors } = await open(browser);
     await life(pg, cc);
     const r = await pg.evaluate(() => {

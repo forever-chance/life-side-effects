@@ -39,12 +39,12 @@ const orig = (() => { const t = read('catalog245-data.js'); return JSON.parse(t.
   check(new Set(ids).size === ids.length, 'фильмы: id уникальны');
   const keep = oldFilms.every((o, i) => { const f = films[i]; return f && f.id === o.id && f.title === o.title && f.year === o.year && f.director === o.director && f.origin === o.origin && f.genre === o.genre && f.minAge === o.minAge; });
   check(keep, 'фильмы: прежние строки на своих местах (id, название, год, режиссёр, страна, жанр, возраст)');
-  const added = films.slice(oldFilms.length);
+  const added = films.filter(f => +f.id.slice(1) > 504 && +f.id.slice(1) <= 563) /* 362: после F0563 — казахстанские фильмы */;
   check(added.every((f, i) => f.id === 'F' + String(505 + i).padStart(4, '0')), 'фильмы: новые id идут подряд после F0504', added.slice(0, 2).map(f => f.id));
   check(added.every(f => f.title && f.original && f.director && f.summary.endsWith('.') && f.year >= 1950 && f.year <= 2025 && [6, 12, 16, 18].includes(f.minAge) && f.country === 'Любая'), 'фильмы: у новых заполнены поля (год 1950–2025, возраст, прокат «Любая»)');
   check(added.every(f => !/[a-zA-Z]/.test(f.title) && !/[a-zA-Z]/.test(f.summary.replace(/\b[IVXL]+\b/g, ''))), 'фильмы: в названиях и описаниях нет латиницы');
   const titles = films.map(f => f.title.toLowerCase().replace(/ё/g, 'е'));
-  const oldTitles = new Set(oldFilms.map(f => f.title.toLowerCase().replace(/ё/g, 'е')));
+  const oldTitles = new Set(oldFilms.filter(f => +f.id.slice(1) <= 504).map(f => f.title.toLowerCase().replace(/ё/g, 'е')));
   const newTitles = added.map(f => f.title.toLowerCase().replace(/ё/g, 'е'));
   check(new Set(newTitles).size === newTitles.length && newTitles.every(t => !oldTitles.has(t)), 'фильмы: названия новых не повторяют ни друг друга, ни прежние');
   const csvRows = (read('docs/films.csv').match(/\r?\n(?=F\d{4},)/g) || []).length;
@@ -68,7 +68,7 @@ const cat = (() => {
     check(new Set(ids).size === ids.length, kind + ': id уникальны');
     check(o.every((w, i) => JSON.stringify(list[i]) === JSON.stringify(w)), kind + ': прежние записи не изменились и на своих местах');
     const maxOld = Math.max(...o.map(x => +x.id.slice(1)));
-    const added = list.slice(o.length);
+    const added = list.slice(o.length).filter(x => +x.id.slice(1) <= (kind === 'books' ? 1275 : 653)) /* 362: B1276…/P0654… — казахская литература */;
     check(added.length === 0 ? false : added.every((x, i) => +x.id.slice(1) === maxOld + 1 + i && x.id[0] === (kind === 'books' ? 'B' : 'P')), kind + ': новые id идут подряд после последнего (' + maxOld + ')', added.slice(0, 2).map(x => x.id));
     const keys = list.map(x => (x.title + '|' + x.author).toLowerCase());
     check(new Set(keys).size === keys.length, kind + ': пары «название + автор» не повторяются');
@@ -129,8 +129,8 @@ const cat = (() => {
     const out = {};
     out.itAll = catalog245.books.filter(b => b.country === 'Италия').length; out.thAll = catalog245.books.filter(b => b.country === 'Таиланд').length;
     out.books = catalog245.books.length; out.plays = catalog245.plays.length;
-    out.newBooks = catalog245.books.filter(b => +b.id.slice(1) >= 1263).length;
-    out.newPlays = catalog245.plays.filter(p => +p.id.slice(1) >= 621).length;
+    out.newBooks = catalog245.books.filter(b => +b.id.slice(1) >= 1263 && +b.id.slice(1) <= 1275).length;
+    out.newPlays = catalog245.plays.filter(p => +p.id.slice(1) >= 621 && +p.id.slice(1) <= 653).length;
     out.metaOk = catalog245.plays.every(p => p.minAge <= 7 || /^[tdc][123][cm]$/.test(String(playMeta286[p.id] || '')));
     out.roleN = typeof plays355 === 'undefined' ? [] : plays355.flatMap(p => p.roles).filter(r => roleSex2752(r) === 'n');
     out.roleBad = typeof roleSex355 === 'undefined' ? [] : [...roleSex355.f.filter(r => roleSex2752(r) !== 'f'), ...roleSex355.m.filter(r => roleSex2752(r) !== 'm')];

@@ -10,6 +10,7 @@ specialtyTags) переносятся из прежнего org-roots.json: он
 сверяются: ни одна отклонённая пара «Тип «Корень»» не должна получиться из привязки.
 Дальше — python3 tools/org271_build.py (org271-data.js). Данные одобрены владелицей, здесь они не правятся.
 275.28: theatre27528.json — театр своего дела в 23 странах: вариант в bizOptions и корни типа «Театр» этой страны.
+362: variants362.json — варианты дела Казахстана BZ172…BZ177: корни типа fromType (варианты уже в business-options.json).
 """
 import json, os, sys, glob
 
@@ -28,6 +29,8 @@ def main():
     # business-options.json, корни — те, что одобрены для типа работодателя «Театр» в roots285 (сами roots285 не меняются).
     th_path = os.path.join(D, 'theatre27528.json')
     theatre = json.load(open(th_path, encoding='utf-8')) if os.path.exists(th_path) else {'variants': {}}
+    v_path = os.path.join(D, 'variants362.json')  # 362
+    variants362 = json.load(open(v_path, encoding='utf-8'))['variants'] if os.path.exists(v_path) else []
     countries, errors = {}, []
     for cc in ALL:
         j = json.load(open(os.path.join(SRC, cc + '.json'), encoding='utf-8'))
@@ -46,6 +49,7 @@ def main():
         if th:
             if th['id'] in ids: errors.append('%s: театр %s уже есть в business-options' % (cc, th['id']))
             ids.append(th['id'])
+        v362 = [x for x in variants362 if x['cc'] == cc]  # 362: варианты дела kz — корни типа fromType
         rejected = set()
         for suffix in ('.rejected.json', '.spec-rejected.json'):
             p = os.path.join(SRC, cc + suffix)
@@ -55,12 +59,16 @@ def main():
             row = {'root': r['root'], 'fit': r['fit'], 'kind': r['kind'], 'gloss': r.get('gloss', ''), 'tone': r['tone'],
                    'types': r['types'], 'biz': r['biz']}
             if th and theatre['fromType'] in r['types'] and th['id'] not in r['biz']: row['biz'] = r['biz'] + [th['id']]
+            for x in v362:
+                if x['fromType'] in r['types'] and x['id'] not in row['biz']: row['biz'] = row['biz'] + [x['id']]
             for t in r['types']:
                 if t not in names: errors.append('%s: у корня «%s» неизвестный тип «%s»' % (cc, r['root'], t))
                 if '%s «%s»' % (t, r['root']) in rejected: errors.append('%s: отклонённая пара %s «%s»' % (cc, t, r['root']))
             for b in r['biz']:
                 if b not in ids: errors.append('%s: у корня «%s» вариант дела «%s» не из business-options' % (cc, r['root'], b))
             roots.append(row)
+        for x in v362:
+            if sum(1 for r in roots if x['id'] in r['biz']) < 3: errors.append('%s: у варианта %s меньше трёх корней типа «%s»' % (cc, x['id'], x['fromType']))
         if th and sum(1 for r in roots if th['id'] in r['biz']) < 3: errors.append('%s: у театра %s меньше трёх корней типа «%s»' % (cc, th['id'], theatre['fromType']))
         countries[cc] = {'roots': roots, 'types': types, 'mix': j['mix'], 'bizOptions': ids}
     for e in errors: print('ОШИБКА: ' + e)
