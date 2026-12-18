@@ -7,7 +7,7 @@
 
 const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:.25,ca:.25,kr:.22,cn:.2,mx:.25,
  it:.3,au:.25,tr:.2,za:.25,th:.2,no:.3,in:.2,id:.2,eg:.2,ma:.2,pl:.2,
- kz:0.1 /* 358: ИПН 10% (НК РК; с 2026 — 10/15%) */};
+ kz:0.1 /* 358: ИПН 10% (НК РК; с 2026 — 10/15%) */,ke:0.2 /* 366: PAYE 10–30% (с 2023 до 35%), в среднем на средней зарплате ≈ 20% (C) */};
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}

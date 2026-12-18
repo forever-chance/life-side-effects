@@ -208,7 +208,7 @@ const LANG_ACCESS = () => {
         stale: programs16.filter(p => uni16(p)?.retired2791).length, inChoice: programs16.filter(p => /^[a-z]{2}-u\d+-/.test(p.id) || /^profession68-[a-z]{2}-[a-z0-9]+$/.test(p.id)).length };
     });
     check('новые заведения: ' + r.fresh + ' в ' + r.countries + ' странах', r.fresh === 1304 + NKZ358 && r.countries >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */, r.fresh);
-    check('в каждом из ' + r.cities + ' городов игры есть заведение', r.cities === 180 + 7 /* 358: kz */ && r.missing.length === 0, r.missing.slice(0, 8));
+    check('в каждом из ' + r.cities + ' городов игры есть заведение', r.cities >= 180 + 7 /* 358: kz; 366: и новые страны (ke — 5) */ && r.missing.length === 0, r.missing.slice(0, 8));
     check('в двух первых городах каждой страны — все 12 направлений', r.short.length === 0, r.short.slice(0, 8));
     check('Нью-Йорк: ' + r.ny.length + ' заведений, ' + r.nyFields + ' направлений, право в магистратуре и рабочие профессии', r.ny.length >= 10 && r.nyFields === 12 && r.nyLaw.length > 0 && r.nyTrade.length > 0, r);
     check('Ванкувер: ' + r.van.length + ' заведений, все 12 направлений, медицина и кино', r.van.length >= 6 && r.vanFields === 12 && r.vanMed.length > 0 && r.vanFilm.includes('Киношкола Йейлтаун · Ванкувер'), { van: r.van, med: r.vanMed, film: r.vanFilm });
@@ -244,7 +244,7 @@ const LANG_ACCESS = () => {
     // каждому направлению, которому в этом городе учат на бакалавриате; иностранец с английским B2 и без языка страны
     // находит программы на английском (бакалавриат или магистратура) в каждой стране.
     const lang = await pg.evaluate(LANG_ACCESS);
-    const worse = Object.keys(lang.share).filter(c => ref.lang.share[c] && lang.share[c].open / lang.share[c].offered < ref.lang.share[c].open / ref.lang.share[c].offered - 1e-9);
+    const worse = Object.keys(lang.share).filter(c => !require('./lib/countries').isNew(c) /* 366: у новой страны прежней доли нет */ && ref.lang.share[c] && lang.share[c].open / lang.share[c].offered < ref.lang.share[c].open / ref.lang.share[c].offered - 1e-9);
     // Закрыто может быть только там, где этому направлению в городе учат лишь заведения целиком на английском (как прежние
     // международные вузы): так в источнике, например, у сервиса в Мумбаи.
     check('язык: свой с английским B1 поступает на бакалавриат по всем направлениям двух первых городов страны (кроме тех, где учат только на английском)', lang.closed.length === 0, lang.closed.slice(0, 8));

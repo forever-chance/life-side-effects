@@ -10,7 +10,7 @@ const countryRegistry356 = (function(){
     («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
     поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
     ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
- const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz'];
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
@@ -45,7 +45,10 @@ const countryRegistry356 = (function(){
   pl:{lang:'pl',currency:'zł',region:'eu',nameStyle:'gendered',script:'latn',surname:'pl'},
   /* 357 «Казахстан, К0»: казахский — язык страны, русский — второй язык работы во всех городах (lang357.js), фамилии
      -ов/-ова по правилу ru. 360 «Казахстан, Д2»: данные готовы (Д1 358, Д2 360) — ready снят, страна в выборе. */
-  kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru'}
+  kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru'},
+  /* 366 «Кения, основа»: суахили — язык страны, английский — второй язык работы, учёбы и документов во всех городах
+     (lang357.js, native357.ke); фамилия одна для обоих полов. ready:false — данные заводятся (Д1 366), в выборе страны нет. */
+  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn',ready:false}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.

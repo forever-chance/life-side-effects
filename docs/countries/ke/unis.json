@@ -1,0 +1,504 @@
+[
+  {
+    "code": "ke",
+    "institutions": [
+      {
+        "game_name": "Национальный университет Кении · Найроби",
+        "city": "Найроби",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media"
+        ],
+        "prestige": 5,
+        "selectivity": 5,
+        "tuition_local": "low на государственном месте; платное high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "медицина и хирургия",
+          "право",
+          "инженерия",
+          "информатика",
+          "экономика",
+          "архитектура",
+          "журналистика",
+          "биология",
+          "педагогика",
+          "психология"
+        ]
+      },
+      {
+        "game_name": "Технический университет «Джуджа» · Найроби",
+        "city": "Найроби",
+        "kind": "university of technology",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "science",
+          "business"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное medium",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электротехника",
+          "строительство",
+          "машиностроение",
+          "информационные технологии",
+          "пищевые технологии",
+          "статистика"
+        ]
+      },
+      {
+        "game_name": "Педагогический университет «Утуми» · Найроби",
+        "city": "Найроби",
+        "kind": "teacher training university",
+        "public": true,
+        "fields": [
+          "education",
+          "science",
+          "arts",
+          "care"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "педагогика начальной школы",
+          "педагогика средней школы",
+          "специальное образование",
+          "спорт и физкультура",
+          "психология"
+        ]
+      },
+      {
+        "game_name": "Бизнес-школа «Мбеле» · Найроби",
+        "city": "Найроби",
+        "kind": "private business school",
+        "public": false,
+        "fields": [
+          "business",
+          "law",
+          "computing"
+        ],
+        "prestige": 4,
+        "selectivity": 3,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "бухгалтерия",
+          "финансы",
+          "менеджмент",
+          "право",
+          "информатика"
+        ]
+      },
+      {
+        "game_name": "Международный университет «Кидого» · Найроби",
+        "city": "Найроби",
+        "kind": "private university",
+        "public": false,
+        "fields": [
+          "business",
+          "media",
+          "arts",
+          "computing",
+          "care"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "международные отношения",
+          "журналистика",
+          "психология",
+          "информатика",
+          "дизайн"
+        ]
+      },
+      {
+        "game_name": "Медицинский колледж Кении · Найроби",
+        "city": "Найроби",
+        "kind": "medical_college",
+        "public": true,
+        "fields": [
+          "care",
+          "medicine"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "сестринское дело",
+          "акушерство",
+          "лабораторная диагностика",
+          "фармация",
+          "рентгенология",
+          "физиотерапия"
+        ]
+      },
+      {
+        "game_name": "Политехнический колледж Найроби · Найроби",
+        "city": "Найроби",
+        "kind": "national polytechnic",
+        "public": true,
+        "fields": [
+          "engineering",
+          "trade",
+          "service",
+          "computing"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электрика",
+          "сварка",
+          "автомеханика",
+          "строительство",
+          "кулинария",
+          "парикмахерское дело"
+        ]
+      },
+      {
+        "game_name": "Колледж гостиничного дела и туризма · Найроби",
+        "city": "Найроби",
+        "kind": "hospitality college",
+        "public": true,
+        "fields": [
+          "service",
+          "business"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "medium",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "гостиничное дело",
+          "кулинария",
+          "туризм"
+        ]
+      },
+      {
+        "game_name": "Институт массовых коммуникаций · Найроби",
+        "city": "Найроби",
+        "kind": "institute of mass communication, film and television",
+        "public": true,
+        "fields": [
+          "media",
+          "arts"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "журналистика",
+          "кино и телевидение",
+          "радио",
+          "фотография"
+        ]
+      },
+      {
+        "game_name": "Консерватория музыки · Найроби",
+        "city": "Найроби",
+        "kind": "music conservatory",
+        "public": false,
+        "fields": [
+          "arts"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "medium",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "музыка",
+          "вокал",
+          "звукорежиссура"
+        ]
+      },
+      {
+        "game_name": "Открытый университет Кении · Найроби",
+        "city": "Найроби",
+        "kind": "open university",
+        "public": true,
+        "fields": [
+          "business",
+          "education",
+          "computing"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "менеджмент",
+          "педагогика",
+          "информатика"
+        ]
+      },
+      {
+        "game_name": "Технический университет Момбасы · Момбаса",
+        "city": "Момбаса",
+        "kind": "university of technology",
+        "public": true,
+        "fields": [
+          "engineering",
+          "computing",
+          "business",
+          "trade"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "морское дело",
+          "электротехника",
+          "логистика",
+          "информатика",
+          "бухгалтерия"
+        ]
+      },
+      {
+        "game_name": "Университет «Пвани» · Момбаса",
+        "city": "Момбаса",
+        "kind": "university",
+        "public": true,
+        "fields": [
+          "science",
+          "education",
+          "business",
+          "media",
+          "care",
+          "law",
+          "arts"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "биология моря",
+          "педагогика",
+          "бизнес",
+          "журналистика",
+          "сестринское дело",
+          "право",
+          "музыка и театр"
+        ]
+      },
+      {
+        "game_name": "Прибрежный технический колледж · Момбаса",
+        "city": "Момбаса",
+        "kind": "tvet college",
+        "public": true,
+        "fields": [
+          "trade",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "гостиничное дело",
+          "кулинария",
+          "электрика",
+          "автомеханика"
+        ]
+      },
+      {
+        "game_name": "Медицинский колледж Момбасы · Момбаса",
+        "city": "Момбаса",
+        "kind": "medical_college",
+        "public": true,
+        "fields": [
+          "medicine",
+          "care"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "клиническая медицина",
+          "сестринское дело",
+          "фармация",
+          "лабораторная диагностика"
+        ]
+      },
+      {
+        "game_name": "Университет Озёрного края · Кисуму",
+        "city": "Кисуму",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "medicine",
+          "care",
+          "science",
+          "education",
+          "business",
+          "law"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное medium",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "медицина и хирургия",
+          "сестринское дело",
+          "педагогика",
+          "экономика",
+          "право",
+          "биология"
+        ]
+      },
+      {
+        "game_name": "Национальный политехникум Кисуму · Кисуму",
+        "city": "Кисуму",
+        "kind": "national polytechnic",
+        "public": true,
+        "fields": [
+          "engineering",
+          "trade",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электрика",
+          "сварка",
+          "строительство",
+          "кулинария"
+        ]
+      },
+      {
+        "game_name": "Аграрный университет Рифтовой долины · Накуру",
+        "city": "Накуру",
+        "kind": "university",
+        "public": true,
+        "fields": [
+          "science",
+          "education",
+          "business",
+          "engineering"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "агрономия",
+          "ветеринария",
+          "пищевые технологии",
+          "педагогика",
+          "экономика"
+        ]
+      },
+      {
+        "game_name": "Медицинский колледж Накуру · Накуру",
+        "city": "Накуру",
+        "kind": "medical_college",
+        "public": true,
+        "fields": [
+          "care"
+        ],
+        "prestige": 2,
+        "selectivity": 2,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "сестринское дело",
+          "лабораторная диагностика"
+        ]
+      },
+      {
+        "game_name": "Университет высокогорья · Элдорет",
+        "city": "Элдорет",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "medicine",
+          "care",
+          "science",
+          "education",
+          "business",
+          "law",
+          "arts"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "low на государственном месте; платное medium",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "медицина и хирургия",
+          "сестринское дело",
+          "педагогика",
+          "спортивные науки",
+          "право",
+          "экономика"
+        ]
+      },
+      {
+        "game_name": "Политехникум Элдорета · Элдорет",
+        "city": "Элдорет",
+        "kind": "national polytechnic",
+        "public": true,
+        "fields": [
+          "engineering",
+          "trade",
+          "service",
+          "computing"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "low",
+        "foreigners": true,
+        "languages": "английский; суахили (часть курсов)",
+        "programs": [
+          "электрика",
+          "автомеханика",
+          "информатика",
+          "кулинария"
+        ]
+      }
+    ]
+  }
+]

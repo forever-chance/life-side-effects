@@ -42,7 +42,7 @@ const illness281List={
  kidney:{name:'Хроническая болезнь почек',end:'хроническая болезнь почек',kind:'organ',min:30,w:[[30,.2],[70,.6],[90,.8]],
   cure:[.4,.2],lead:[8,24],months:4,care:{v:10,d:10,sick:21},c:'C'},
  tb:{name:'Туберкулёз',end:'туберкулёз',kind:'tb',min:16,w:[[16,.3],[60,.3],[90,.2]],food:3,
-  cc:{in:4,za:4,id:3,th:2,eg:1.5,ma:1.5,br:1,cn:1,ru:1.2,mx:.6,tr:.4,rs:.4,pl:.3,kz:1.2},/* 360: kz — как ru (ВОЗ: заболеваемость близка) */cure:[.85,.6],lead:[3,10],months:6,
+  cc:{in:4,za:4,id:3,th:2,eg:1.5,ma:1.5,br:1,cn:1,ru:1.2,mx:.6,tr:.4,rs:.4,pl:.3,kz:1.2,ke:3.5},/* 360: kz — как ru (ВОЗ: заболеваемость близка) */cure:[.85,.6],lead:[3,10],months:6,
   care:{v:10,d:30,sick:60},c:'B'},
  frail:{name:'Старческая слабость',end:'старость',kind:'frail',min:80,w:[[80,.5],[85,2],[90,4],[100,8]],cure:[0,0],lead:[3,12],months:0,
   care:{v:4,d:2,sick:0},c:'C'}
@@ -56,7 +56,7 @@ const illness281Country={
  nl:1,de:1,no:1,jp:1,kr:1,fr:1,au:1,ca:1,uk:1,es:1,it:1,us:1,
  ru:.85,pl:.9,rs:.85,tr:.85,cn:.85,br:.8,mx:.8,th:.85,
  in:.7,id:.7,eg:.7,ma:.7,za:.7,
- kz:.85 /* 358: Казахстан — копия ru */
+ kz:.85 /* 358: Казахстан — копия ru */,ke:.55 /* 366: Кения — лечение тяжёлых болезней доступно хуже (C) */
 };
 // Числа механики. Подбор — tools/illness281_fit.js (траектории здоровья) и tools/calibrate_death.js.
 const illness281Cfg={

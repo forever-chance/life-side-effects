@@ -37,7 +37,7 @@ if (on(0)) {
   check(ORD.tail(order, 'fixes362.js', 'bootstrap61.js'), '0. после fixes362.js до bootstrap61.js — только допустимое', ORD.bad(order, 'fixes362.js', 'bootstrap61.js'));
   check(iB > 0 && order.indexOf('business-catalog253.js') < iB && iB < order.indexOf('business-events254-data.js') && iB < order.indexOf('fixes27528.js'), '0. business362-data.js — после каталога 253, перед событиями 254 и fixes27528.js (E0145/E0146 подхватят театр)');
   const v = f => (INDEX.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=([^"]*)"')) || [])[1];
-  check(['films269-data.js', 'concerts292-data.js', 'org271-data.js', 'business362-data.js', 'fixes362-data.js', 'fixes362.js'].every(f => v(f) === '362'), '0. ?v=362 у новых и правленых файлов', ['films269-data.js', 'concerts292-data.js', 'org271-data.js', 'business362-data.js', 'fixes362-data.js', 'fixes362.js'].map(f => f + '=' + v(f)));
+  check(['films269-data.js', 'concerts292-data.js', 'org271-data.js', 'business362-data.js', 'fixes362-data.js', 'fixes362.js'].every(f => +v(f) >= 362 /* 366: или новее */), '0. ?v=362 (или новее) у новых и правленых файлов', ['films269-data.js', 'concerts292-data.js', 'org271-data.js', 'business362-data.js', 'fixes362-data.js', 'fixes362.js'].map(f => f + '=' + v(f)));
   let assets = []; try { assets = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
   check(['business362-data.js', 'fixes362-data.js', 'fixes362.js'].every(f => assets.includes(f)), '0. офлайн: три новых файла в offline-assets.json');
   check(/life-offline-317\.(12[6-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.126 или новее');

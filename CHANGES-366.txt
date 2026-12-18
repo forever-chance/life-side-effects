@@ -1,0 +1,88 @@
+366 «Кения, основа» (Д1 новой страны по пути 365: реестр → данные основы → проба корзины; кэш life-offline-317.130)
+=====================================================================================================================
+
+Главное: Кения (ke) заведена в реестре стран неготовой (countries-registry.js: known + meta с ready:false) и получила данные
+основы во всех страновых таблицах, где они есть у Казахстана после Д1 358 (и часть Д2 360). В выборе страны Кении нет; видна
+только под navigator.webdriver с window.__countries357All (тесты). Жизни 26 готовых стран не меняются: verify_newcountry CC=ke
+REF=fab7dc85 и verify366 §4 — ru (с рождения), de (с 18), mx, za — 60 мес. побайтово при __pendingCountries=['ke'].
+Исследование и решения — docs/countries/ke/research.md, значения — docs/countries/ke/facts.json (снято с игры), чек-лист —
+docs/countries/ke/template.json, вузы — docs/countries/ke/unis.json.
+
+Решения по умолчанию
+--------------------
+- Язык страны — суахили (sw; lang16.sw «Суахили» из expansion95), английский — второй язык работы и учёбы во всех городах
+  (workCities27912.ke = '*', workAlt27912.ke = 'en'); родной — суахили у семей кикуйю, луо, лухья, календжин, камба, сомалийских,
+  английский — у индийских и английских (native357.ke), взрослому с 18 — английский B2. langs357.sw (курсы и клубы суахили —
+  тем, кто знает, учит или живёт в Кении). Школа — на суахили, английский с 6 лет; вузы — на английском (копии на суахили).
+- Найроби — первый город, ещё Момбаса, Кисуму, Накуру, Элдорет; названия по-русски; KSh; регион поездок africa; фамилия одна для
+  обоих полов; новые происхождения кикуйю, луо, лухья, календжин, камба (пулы имён); мигранты — из Индии.
+- Группы реестра — ни одной (не юг, не «тропики»: Найроби — высокогорье, климат mild). Союзов стран нет.
+- T = 0,35 (C), не 0,12–0,15 из задания: игра считает зарплаты формального сектора, у Индии, Индонезии, Египта, Марокко по решению
+  владелицы 0,38; при T 0,13 и той же зарплате расходы одного человека вышли бы втрое больше зарплаты. Меняется одной строкой
+  (inflation2943.rows.ke.T) вместе с cost в expansion95.ke (cost = 12·salary / (T·R(de))) и пробой nu.
+
+Что заведено (строки ke)
+------------------------
+Деньги (K = 1, om = 1): expansion95.ke (профиль: cost 1 220 000, wage 777 600, move, tuition, курс 129,6, 5 городов, язык sw,
+  происхождение кикуйю, машины), economy97.ke (54 000 KSh, города), inflation294Data.ke (2022–2025), inflation2943.rows.ke
+  {T .35, pi 1, om 1, K 1, nu .5}, inflation294CarDeflate + ke, businessMarket165.ke (рынки ЮАР, пересчёт по зарплате и аренде
+  в евро), houseCatalog41 (дома ЮАР по формуле от расходов страны), marketBaselines98, travelDailyLocal100, travelGateways113,
+  mortgageRates43, loan349, money344Country, wallets308Country, taxRates266 (20%), practice343Country (налог с оборота 3%).
+Законы и нормы: семья (marriageLaw27580 — нет, polygamy27588 — по обычаю, parentLaw27519, where/region27519, locative27521,
+  eggLaw27562, embryoLaw287, twinRates287, alim27581, div341Prop/Alim, tax341 — нет налога, forced27582, pat27585,
+  wedCountry27580, wed359Country, familyMean274 3,4, familySize142, familyRates133, fert335Country + fert335Fit (сборщик),
+  marryRates271, romance316Country, parents303Country, holiday303, kin339Country/Holiday, elder311Country, elder338Country,
+  childPlacement143, family301Country, childAllowance150, bday361Country); работа (fullHours28 45, leave27573, leaseNotice27576,
+  jobs299, jobs305, career337Country, remote336Country, nomad336 (2024), biz312Country, biz329Dates, pensionTable283 (60 лет,
+  Inua Jamii), pensionWork2831, healthTable284 (SHIF 2,75%), country331, court94, justice91 и theftExposure112); государство
+  (citizenshipRules231 — 7 лет, двойное; news333Draft, news333Real ke-con10 и ke-shif24, migr332Pmj/Cit/Gen, emigr310Country,
+  countryRights31, rights349, origins349, graduate322None, service321None, residAbroad321, decree319, idol354Country — нет,
+  passport357.ke и entry357.ke (с 2024 — eTA для всех)); образование (country16 через late27537, adm345Country, student320Exam
+  KCSE, schoolLanguageCatalog73, schoolSys288, вузы — 21 заведение в 5 городах, uniNames271 и переименование шаблонных вузов
+  expansion95 (employers271.js), prof290 пути 18 профессий + 3 страновые профессии (country.md, a_want 74), prof295 допуски
+  15 профессий, resid305 (хирург и узкие — MMed, адвокат), residTitles305, dip305); здоровье (mortality2581Country m 330 / f 230,
+  Violent, illness281Country и туберкулёз, habits2811Country, teenLaw/Use/Birth289, helpServices289, finaleNorm309, camps307Country,
+  vol348Country/Blood); имена (names271 — docs/names271/south.json ke и пулы происхождений в origins.json, names256-data,
+  namingNotes256, demography165); работодатели — docs/names271/roots285/ke.json (153 корня суахили, места, фамилии, английские
+  вывески; типы — по образцу ЮАР) и business-options.json ke → org271_merge.py → org271_build.py; районы — districts-table.js
+  (5 городов, 26 районов), small-places-0212.js (11 мест), schoolSys288 → districts288_build.js.
+Город и быт (часть Д2): corners, places190, cityNotes87, countryNotes87, streetNotes105, localCalendar99 (Мадарака),
+  localOutings100, namedHolidays130, neighborhood104 (харамбе во дворе), climateCountry2772 'mild', petCountry2772, dogSpotlight98,
+  streetAnimals79, породы petBreedPrices179 (ЮАР × 5,7, редкость как у ЮАР), carMarkets95 (модели из каталога игры), carCountry2759,
+  цена Toyota Corolla, tourPoints2759 + tourDestinations102 + citySeasons105 (Масаи-Мара, Амбосели, Диани, Ламу, Найваша),
+  mobilityRules56, велосипеды, additionalCityPoints173, T350.ms «Первый школьный год».
+
+Проба nu («семья из 4», tools/probe360_family.js, 2 зерна): 0,85 — −27,9%, 0,45 — 9,5%, 0,405 — 16,5%, 0,5 — 2,8% (цель 3,0%).
+
+Инструменты
+-----------
+- tools/verify366_ke.js — новый (разделы 0–4; BASE=1 падает): подключение, строки основы (130), деньги в одной мере, законы
+  и язык, вузы, дома, районы, сборщики из источников, паспорт --check-new — дыры только Д3; жизни ke (семья кикуйю и луо с
+  рождения, с 18 лет) 60 мес. без ошибок и NaN, вакансии и работа, прогноз = факт в Найроби; жизни ru, za, mx побайтово.
+- tools/prof290_build.py — «Кения» в COUNTRY_NAMES, a_want 74 (+2 страновые A).
+
+Что осталось (паспорт CC=ke --check-new: 6 дыр, все — культура Д3)
+-----------------------------------------------------------------
+businessCatalog253 и theatres27528 (свои варианты дела и театр), catalog245 книги и пьесы, artists292, filmCatalog269 — следующая
+сборка (как 362 у kz). Ещё не сделано: meet277 (кухня, музеи, выставки), частоты имён names271-freq, addedHolidays178 (праздник с
+датой в коде), resid305.doctor (интернатура — «решить», как у kz), bigCities288, ready:false не снят.
+
+Сознательно не тронуто
+----------------------
+- ready у ke — false. Строки «запасной» с разумным запасным вариантом (deposit298, inflation294RentCap, customDefault271 и т. п.) —
+  без строки ke.
+- Там, где ke вставлена в строку после kz, комментарий 358/360 у kz остался в конце строки (за ke) — только вид.
+
+Проверка
+--------
+- verify366_ke: с индексом 49 ok, 0 FAIL; INF=off 49 ok, 0 FAIL (BASE=1 — падает).
+- verify_newcountry CC=ke REF=fab7dc85: 14 ok, 1 FAIL — только §1 паспорт (6 дыр культуры Д3); жизни ru, de, mx, za 60 мес.
+  побайтово, жизни ke с рождения и с 18 — без ошибок и NaN.
+- verify357_kz 53 ok; verify358_kz 47 ok; verify360_kz 38 ok; verify362_kz 65 ok (после правки теста: ?v=362 «или новее» —
+  org271-data.js теперь 366); verify364_sverka 26 ok; verify365_prep 34 ok (после правки теста: ?v «или новее», 365 больше не
+  наверху CLAUDE.md, у ke строка passport357 — визовой дыры нет); verify356_registry 31 ok; verify2711_roots 40/40;
+  verify271_names 70/70; verify27537_countries 65 ok; verify346_prof 89 ok; verify2791_unis 50/52 — две известные (прежние
+  программы по id, диапазон цены us/tr/za; падают и в main), тест поправлен: городов «180 + 7 и новые», доля языка — без новой страны.
+- text_audit.py — выход 0; country_passport.js --check и --check --strict — выход 0; сборщики --check: names271, prof290
+  (--audit 0), prof295, unis2791 --add (ke), org271 — совпадают.
+- Проба nu: CC=ke NU=0.5 node tools/probe360_family.js — 2,8% при цели 3,0%.

@@ -19,7 +19,7 @@ const elder311Country={
  th:{multi:1,place:0,elder:0,c:'Н'},no:{multi:0,place:1,elder:0,c:'С'},in:{multi:1,place:0,elder:1,c:'С'},
  id:{multi:1,place:0,elder:1,c:'Н'},eg:{multi:1,place:0,elder:1,c:'Н'},ma:{multi:1,place:0,elder:1,c:'Н'},
  pl:{multi:0,place:1,elder:0,c:'Н'},
- kz:{multi:1,place:0,elder:0,c:'C'} /* 358: Казахстан — родители живут с детьми (младший сын — кенже), дом престарелых — редкость */
+ kz:{multi:1,place:0,elder:0,c:'C'},ke:{multi:1,place:0,elder:1,c:'C'} /* 358: Казахстан — родители живут с детьми (младший сын — кенже), дом престарелых — редкость */
 };
 
 // Культура происхождения родителя (origins), где обычно «кто из детей возьмёт» и родители живут с детьми (как eg ma in id),

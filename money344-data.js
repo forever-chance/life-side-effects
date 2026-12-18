@@ -32,7 +32,7 @@ const money344Country={
  eg:{rent:0,prem:1,c:'C',src:'I-Score'},
  ma:{rent:0,prem:1,c:'C',src:'Credit Bureau Morocco'},
  pl:{rent:0,prem:.9,c:'C',src:'BIK'},
- kz:{rent:0,prem:1.2,c:'C',src:'Первое кредитное бюро; арендодатели отчёт не смотрят'}
+ kz:{rent:0,prem:1.2,c:'C',src:'Первое кредитное бюро; арендодатели отчёт не смотрят'},ke:{rent:0,prem:1.3,c:'C',src:'366: кредитные бюро (CRB) заносят и за мобильные займы; арендодатели отчёт обычно не смотрят'}
 };
 
 const money344Cfg={

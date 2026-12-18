@@ -26,3 +26,12 @@ if (typeof homeArt95 !== 'undefined') {
     houseCatalog41.push({...r, id: r.id.replace('house-ru-', 'house-kz-'), country: 'kz', purchase: k(r.purchase, 2), rent: k(r.rent, 2.4), roomRent: k(r.roomRent, 2.4), note: kzNotes358[r.id] || r.note});
   }
 }
+/* 366 «Кения, основа»: дома Кении — те же типы и картинки, что у ЮАР (квартиры и частные дома, homeArt95), цены — по той же
+   формуле от расходов страны (expansion95.ke: cost / fx), то есть × отношение расходов Кении и ЮАР (C). Запасной вариант:
+   цену объявления считает housingQuote97 по городу (economy97.ke). */
+if (typeof expansion95 !== 'undefined' && expansion95.ke && expansion95.za) {
+  const m = (expansion95.ke.profile.cost / expansion95.ke.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const k = a => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'za'))
+    houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ke-'), country: 'ke', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}

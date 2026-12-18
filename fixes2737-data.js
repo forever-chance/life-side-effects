@@ -46,7 +46,7 @@ const import2737={
  eg:{mode:'max',years:3,duty:.5,duty2:.5,union:'',c:'С'},
  ma:{mode:'max',years:5,duty:.4,duty2:.4,union:'',c:'С'},
  pl:{mode:'free',duty:.1,duty2:.03,union:'eu',relief:true,c:'С'},
- kz:{mode:'free',duty:.4,duty2:.02,union:'eaeu',c:'С'} /* 360: Казахстан — ЕАЭС с Россией: внутри союза без пошлины; утильсбор и регистрация — duty (по памяти) */
+ kz:{mode:'free',duty:.4,duty2:.02,union:'eaeu',c:'С'},ke:{mode:'max',years:8,duty:.8,duty2:.8,union:'',c:'С'} /* 360: Казахстан — ЕАЭС с Россией: внутри союза без пошлины; утильсбор и регистрация — duty (по памяти) */
 };
 // Сколько стоит перевозка и оформление без пошлины, как раньше: доля расходов страны за год (в стране назначения).
 const bring2737Cfg={carSame:.008,carAbroad:.07,bikeSame:.001,bikeAbroad:.006,reliefMonths:6};

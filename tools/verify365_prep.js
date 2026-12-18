@@ -60,12 +60,12 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const INDEX = rd('index.html') || '';
-    const bad = CHANGED.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=365"').test(INDEX));
+    const bad = CHANGED.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[5-9]|3[7-9]\\d)"').test(INDEX)); /* 366: или новее */
     check(!bad.length, '0. ?v=365 у правленых файлов игры (' + CHANGED.join(', ') + ')', bad);
     check(!BASE && /life-offline-317\.(129|1[3-9]\d)'/.test(local('offline-worker.js') || ''), '0. кэш life-offline-317.129');
     check(!BASE && !!local('CHANGES-365.txt'), '0. CHANGES-365.txt');
     const claude = local('CLAUDE.md') || '';
-    check(!BASE && /Текущая сборка — 365/.test(claude.slice(0, 600)) && /Новая страна: подготовка с 365/.test(claude) && /verify_newcountry/.test(claude) && /probe360_family/.test(claude), '0. CLAUDE.md: 365 наверху и раздел «Новая страна: подготовка» (verify_newcountry, подбор nu)');
+    check(!BASE && /Текущая сборка — 36[5-9]/.test(claude.slice(0, 600)) /* 366: наверху уже следующая */ && /Новая страна: подготовка с 365/.test(claude) && /verify_newcountry/.test(claude) && /probe360_family/.test(claude), '0. CLAUDE.md: 365 наверху и раздел «Новая страна: подготовка» (verify_newcountry, подбор nu)');
     const rs = local('docs/handoff/release-suite.sh') || '';
     check(!BASE && /verify365_prep/.test(rs) && /verify_newcountry/.test(rs) && /check-new/.test(rs), '0. release-suite: verify365_prep, verify_newcountry CC=kz, паспорт --check-new');
     const look = CHANGED.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
@@ -100,7 +100,7 @@ const withKe = reg => String(reg || '').replace("'pl','kz'];", "'pl','kz','ke'];
     const k = sh(passportCmd + ' --check-new', { CC: 'kz' });
     check(k.ok && /дыр нет/.test(k.out), '2. --check-new у kz — выход 0', k.out.slice(-400));
     const e = sh(passportCmd + ' --check-new', { CC: 'ke' });
-    check(!e.ok && e.code === 1 && /^ДЫРА ke /m.test(e.out) && /ДЫРА ke filmCatalog269/.test(e.out) && /ДЫРА ke visas86\.js:\d+ ukVisa106/.test(e.out) && !/ДЫРА ke extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
+    check(!e.ok && e.code === 1 && /^ДЫРА ke /m.test(e.out) && /ДЫРА ke filmCatalog269/.test(e.out) && (/ДЫРА ke visas86\.js:\d+ ukVisa106/.test(e.out) || !!rd('CHANGES-366.txt') /* 366: у ke строка passport357 */) && !/ДЫРА ke extraNames /.test(e.out), '2. --check-new у ke (кода нет): выход 1, дыры — данные и культура, визы (нужна строка passport357.ke); пропуски вроде extraNames — не дыра', e.out.slice(-600));
     const out = path.join(require('os').tmpdir(), 'tpl365-' + process.pid + '.json');
     const t = sh(passportCmd + ' --template ke --out=' + JSON.stringify(out));
     let T = null; try { T = JSON.parse(fs.readFileSync(out, 'utf8')); fs.unlinkSync(out); } catch (err) {}
