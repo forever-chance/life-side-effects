@@ -68,7 +68,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 6000)) /* 360: наверху уже следующая */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
+    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 9000)) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
     check(!!rd('CHANGES-358.txt'), '0. CHANGES-358.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));
@@ -148,7 +148,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
       await pg.evaluate(([seed, country, age, gender, mode, want, cmp369]) => {
-        if (cmp369) { /* 369: сравнение с REF — правила 346/368 (подмена профессий людей мира: npcFits/npcKeep) и 369 (свадьбы людей мира по закону страны, роли в тексте) меняют мир нарочно; здесь проверяется только своё — подмена выключена в обеих сборках, правила 369 — прежние */ if (typeof prof346Cfg !== 'undefined' && prof346Cfg.npc) prof346Cfg.npc.share = 0; if (typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0; if (typeof B369 !== 'undefined') { weddingEligible132 = B369.weddingEligible132; planWeddingSoc270 = B369.planWeddingSoc270; marrySoc270 = B369.marrySoc270; if (B369.roleWord2731) roleWord2731 = B369.roleWord2731; } }
+        if (cmp369) { /* 369: сравнение с REF — правила 346/368 (подмена профессий людей мира: npcFits/npcKeep) и 369 (свадьбы людей мира по закону страны, роли в тексте) меняют мир нарочно; здесь проверяется только своё — подмена выключена в обеих сборках, правила 369 — прежние */ if (typeof prof346Cfg !== 'undefined' && prof346Cfg.npc) prof346Cfg.npc.share = 0; if (typeof prof368Cfg !== 'undefined' && prof368Cfg.npc) prof368Cfg.npc.share = 0; if (typeof prof371Cfg !== 'undefined' && prof371Cfg.npc) prof371Cfg.npc.share = 0; /* 371 */ if (typeof B369 !== 'undefined') { weddingEligible132 = B369.weddingEligible132; planWeddingSoc270 = B369.planWeddingSoc270; marrySoc270 = B369.marrySoc270; if (B369.roleWord2731) roleWord2731 = B369.roleWord2731; } }
         for (let i = 0; i < 12; i++) {
         try { localStorage.clear(); } catch (e) {}
         s = null; intro();

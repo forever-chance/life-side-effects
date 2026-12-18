@@ -18,7 +18,8 @@
 //   другой школы с этим шансом в квартал (275.75 даёт свой предмет с шансом 0,6; вместе — около 0,9).
 const ped319Cfg={
  jobs:{teacher:1,tutor:.8,lecturer:.6,kindergarten:.8,museumeducator:.5,nanny54:.3,
-  /* 368 */ primaryteacher:1,speechtherapist:.8,coach:.6,langteacher:.8,extracurricular:.8,principal:.4,teachingassistant:.5},
+  /* 368 */ primaryteacher:1,speechtherapist:.8,coach:.6,langteacher:.8,extracurricular:.8,principal:.4,teachingassistant:.5,
+  /* 371 */ inclusiontutor:.8,schoolpsych:.5,socialpedagogue:.6},
  slow:110,
  study:{month:.25,diploma:{certificate:2,vocational:3,bachelor:4,master:4,phd:4}},
  old:{diploma:{certificate:5,vocational:9,bachelor:16,master:10,phd:10},cap:60},

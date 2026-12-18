@@ -20,7 +20,8 @@ const busProfs27577={
  stagehand:'tour',lightingtech:'tour',setdesigner:'tour',stageactor:'tour',dancer:'tour',musician:'tour',
  screenwriter:0,cameraoperator:'shoot',filmdirector:'shoot',
  hrassistant:0,recruiter:'client',socialworker:0,pharmacyassistant:0,kindergarten:0,museumeducator:'seminar',
- landscaper:0,tailor:0,baker:0,cleaner:0,courier:0,dogwalker38:0,nanny54:0
+ landscaper:0,tailor:0,baker:0,cleaner:0,courier:0,dogwalker38:0,nanny54:0,
+ guardianship:0 /* 371: выезды в семьи — в своём городе */
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',

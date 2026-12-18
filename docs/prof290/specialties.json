@@ -49,8 +49,8 @@
   {"id": "midwifery", "name": "Акушерское дело", "field": "care", "levels": "CB", "grads": [["midwife", "колледж + допуск"]]},
   {"id": "paramedic", "name": "Скорая помощь (фельдшер)", "field": "care", "levels": "KCB", "grads": [["paramedic", "колледж + допуск; в США — курс"]]},
   {"id": "physio", "name": "Физиотерапия и реабилитация", "field": "care", "levels": "CBM", "grads": [["physio", "вуз + допуск"], ["masseur", "курс"]]},
-  {"id": "psychology", "name": "Психология", "field": "care", "levels": "BMP", "grads": [["psychologist", "вуз"], ["clinpsych", "вуз + допуск"]]},
-  {"id": "socialwork", "name": "Социальная работа", "field": "care", "levels": "BM", "grads": [["socialworker", "вуз"], ["careworker", "с улицы"]]},
+  {"id": "psychology", "name": "Психология", "field": "care", "levels": "BMP", "grads": [["psychologist", "вуз"], ["clinpsych", "вуз + допуск"], ["schoolpsych", "магистратура; в части стран ещё педагогическая подготовка"]]},
+  {"id": "socialwork", "name": "Социальная работа", "field": "care", "levels": "BM", "grads": [["socialworker", "вуз"], ["careworker", "с улицы"], ["guardianship", "вуз; где есть — регистрация соцработника"], ["socialpedagogue", "вуз; в США — магистратура MSW"]]},
   {"id": "pharmtech", "name": "Фармацевтический техник", "field": "care", "levels": "KC", "grads": [["pharmacyassistant", "курс в США и Великобритании, колледж в Германии и России"]]},
   {"id": "dentaltech", "name": "Зубной техник", "field": "care", "levels": "CB", "grads": [["dentaltech", "колледж или бакалавриат"]]},
   {"id": "vettech", "name": "Ветеринарный техник", "field": "care", "levels": "C", "grads": [["vetassistant", "с улицы, колледж поднимает шанс"]]},
@@ -69,15 +69,15 @@
   {"id": "bizinf", "name": "Бизнес-информатика", "field": "business", "levels": "B", "grads": [["analyst", "вуз"]], "adj": ["projectmanager"]},
   {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"]]},
 
-  {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"]]},
+  {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"]], "adj": ["guardianship"]},
   {"id": "intlaw", "name": "Международное право", "field": "law", "levels": "BM", "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"]], "adj": ["diplomat"]},
   {"id": "criminal", "name": "Уголовное право и криминалистика", "field": "law", "levels": "B", "grads": [["investigator", "вуз"], ["prosecutor", "вуз + конкурс"]]},
   {"id": "paralegalc", "name": "Помощник юриста", "field": "law", "levels": "K", "grads": [["paralegal", "курс или с улицы"]]},
 
-  {"id": "subjectteaching", "name": "Педагогика с предметом", "field": "education", "levels": "BM", "base": true, "grads": [["teacher", "вуз; в 9 странах допуск, в 13 конкурс на место"]]},
+  {"id": "subjectteaching", "name": "Педагогика с предметом", "field": "education", "levels": "BM", "base": true, "grads": [["teacher", "вуз; в 9 странах допуск, в 13 конкурс на место"]], "adj": ["inclusiontutor"]},
   {"id": "primary", "name": "Начальное образование", "field": "education", "levels": "CB", "grads": [["primaryteacher", "колледж или вуз + допуск"]]},
   {"id": "preschool", "name": "Дошкольное образование", "field": "education", "levels": "CB", "grads": [["kindergarten", "колледж; в Японии и Корее ещё госквалификация"]]},
-  {"id": "speech", "name": "Логопедия и дефектология", "field": "education", "levels": "BM", "grads": [["speechtherapist", "вуз"]]},
+  {"id": "speech", "name": "Логопедия и дефектология", "field": "education", "levels": "BM", "grads": [["speechtherapist", "вуз"]], "adj": ["inclusiontutor"]},
   {"id": "pe", "name": "Физкультура и спорт", "field": "education", "levels": "CB", "grads": [["coach", "колледж"]], "adj": ["fitness"]},
   {"id": "langteach", "name": "Иностранные языки и методика", "field": "education", "levels": "KB", "grads": [["langteacher", "курс"], ["teacher", "вуз"]]},
   {"id": "artsped", "name": "Музыкальная и художественная педагогика", "field": "education", "levels": "CB", "grads": [["extracurricular", "колледж"]]},
@@ -149,6 +149,10 @@
   {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"]]},
   {"id": "police", "name": "Полицейская подготовка", "field": "security", "levels": "K", "grads": [["police", "отбор, учат после найма"]]},
   {"id": "military", "name": "Военное дело", "field": "security", "levels": "KB", "grads": [["soldier", "по контракту"]]},
-  {"id": "customs", "name": "Таможенное дело", "field": "security", "levels": "B", "grads": [["customs", "вуз"]]}
+  {"id": "customs", "name": "Таможенное дело", "field": "security", "levels": "B", "grads": [["customs", "вуз"]]},
+
+  {"id": "inclusive", "name": "Инклюзивное образование и тьюторство", "field": "education", "levels": "KCB", "grads": [["inclusiontutor", "курс; в России и Казахстане — колледж или вуз"], ["teachingassistant", "курс"]], "adj": ["speechtherapist"]},
+  {"id": "edpsych", "name": "Педагогическая психология", "field": "education", "levels": "BM", "grads": [["schoolpsych", "вуз; в большинстве стран магистратура"]], "adj": ["psychologist"]},
+  {"id": "socialped", "name": "Социальная педагогика", "field": "education", "levels": "CB", "grads": [["socialpedagogue", "вуз"], ["guardianship", "вуз; в России — одна из четырёх специальностей"]], "adj": ["socialworker"]}
  ]
 }

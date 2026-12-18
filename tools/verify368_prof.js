@@ -151,8 +151,11 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
         return { ids: professions16.map(p => p.id), prog: programs16.length, h };
       });
       const a = await get(A.pg), b = await get(B.pg);
-      const base = b.ids.filter(id => !NEW.includes(id));
-      check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 7 новых — в конце professions16 (после пачки 346), прежние id и порядок те же', a.ids.slice(-10));
+      /* 371: следующая пачка (prof371-data.js) встаёт за этой — в сравнении её не считаем */
+      const N371 = (() => { try { return new Set([...D('prof371-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const aIds = a.ids.filter(id => !N371.has(id));
+      const base = b.ids.filter(id => !NEW.includes(id) && !N371.has(id));
+      check(BASE || JSON.stringify(aIds.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(aIds.slice(base.length)) === JSON.stringify(NEW), '1. 7 новых — в конце professions16 (после пачки 346), прежние id и порядок те же', a.ids.slice(-10));
       check(BASE || JSON.stringify(base.slice(-NEW346.length)) === JSON.stringify(NEW346), '1. пачка 346 — прямо перед новыми', base.slice(-3));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 368', [a.prog, b.prog]);
       const ros = pg => ev(pg, () => { const o = {}; for (const cc of countriesOf()) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });

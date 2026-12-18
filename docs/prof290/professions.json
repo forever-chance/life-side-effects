@@ -55,6 +55,7 @@
   {"id": "dentaltech", "title": "Зубной техник", "field": "care", "entry": "college"},
   {"id": "vetassistant", "title": "Ассистент ветеринара", "field": "care", "entry": "street", "note": "колледж поднимает шанс"},
   {"id": "radiographer", "title": "Рентгенолаборант", "field": "care", "entry": "college_license"},
+  {"id": "guardianship", "title": "Специалист опеки", "field": "care", "entry": "uni", "note": "детский социальный работник; в России — педагогика, психология, соцработа или право"},
 
   {"id": "marketer", "title": "Маркетолог", "field": "business", "entry": "course"},
   {"id": "pmm", "title": "Продуктовый маркетолог", "field": "business", "entry": "experience"},
@@ -100,6 +101,9 @@
   {"id": "extracurricular", "title": "Педагог дополнительного образования", "field": "education", "entry": "college"},
   {"id": "principal", "title": "Директор школы", "field": "education", "entry": "experience", "note": "5 лет учителем", "exp": {"years": 5, "from": ["teacher", "primaryteacher"]}},
   {"id": "teachingassistant", "title": "Ассистент учителя", "field": "education", "entry": "street"},
+  {"id": "inclusiontutor", "title": "Тьютор", "field": "education", "entry": "course", "note": "сопровождение ребёнка с особыми потребностями; в России и Казахстане — колледж или вуз педагогики"},
+  {"id": "schoolpsych", "title": "Школьный психолог", "field": "education", "entry": "uni", "note": "магистратура почти везде; в 10 странах регистрация или экзамен, в 4 — конкурс на госместо"},
+  {"id": "socialpedagogue", "title": "Социальный педагог", "field": "education", "entry": "uni", "note": "бакалавриат; в США — магистратура; регистрация в Германии, Нидерландах, Японии и др."},
 
   {"id": "lab", "title": "Лаборант", "field": "science", "entry": "college"},
   {"id": "researcher", "title": "Исследователь", "field": "science", "entry": "uni", "note": "аспирантура по естественным наукам, информатике, инженерии или медицине"},

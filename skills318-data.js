@@ -34,7 +34,9 @@ const skills318Prof={
  masseur:'physio',psychologist:'psychology',clinpsych:'psychology',dentaltech:'dentaltech',vetassistant:'vettech',radiographer:'imaging',
  // 368: педагогика
  primaryteacher:'primary',speechtherapist:'speech',coach:'pe',langteacher:'langteach',extracurricular:'artsped',principal:'eduadmin',
- teachingassistant:'primary'
+ teachingassistant:'primary',
+ // 371: третья пачка
+ inclusiontutor:'inclusive',schoolpsych:'edpsych',socialpedagogue:'socialped',guardianship:'socialwork'
 };
 
 // Числа.

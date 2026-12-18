@@ -130,6 +130,20 @@
  } catch (e) {}
 })();
 
+// 371: то же для третьей пачки шага 4 (тьютор, школьный психолог, социальный педагог, специалист опеки).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['inclusiontutor','Тьютор','education','vocational',0.7,0.35,25,4],['schoolpsych','Школьный психолог','education','master',1.05,0.55,40,5],['socialpedagogue','Социальный педагог','education','bachelor',0.9,0.45,35,5],['guardianship','Специалист опеки','care','bachelor',0.95,0.4,35,5]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 275.97: лист ожидания 345 в прежней сборке — словами, а не «waitlist» / «undefined».
 (function () {
  'use strict';

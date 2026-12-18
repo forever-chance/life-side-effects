@@ -31,7 +31,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200) : '')); };
 const note = t => console.log('     ' + t);
 // 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
-const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 function helpers() {
@@ -116,7 +116,7 @@ function helpers() {
       return { n111: specs.filter(s => inGame.has(s.f)).length, per, unisMissing, missingProf, later, paths, countryA: D.country.filter(r => r.tier === 'A').length, countryCC: new Set(D.country.map(r => r.cc)).size, transport, profs: Object.keys(D.profs).length, priest: D.country.some(r => /священ/i.test(r.title)) };
     }, require('./lib/countries').NEW);
     if (!BASE) {
-      check(dict && dict.n111 === 111, 'словарь: 111 специальностей 12 направлений', dict && dict.n111);
+      check(dict && dict.n111 === 114 /* 371: +3 */, 'словарь: 114 специальностей 12 направлений', dict && dict.n111);
       check(dict && Object.values(dict.per).every(([a, b]) => a >= 1 && b <= 8) && dict.unisMissing === 0, 'у каждого заведения набор специальностей, до 8 на направление', dict && [dict.per, dict.unisMissing]);
       check(dict && !dict.missingProf.length && !dict.later.length, 'все профессии игры есть в словаре (кроме алиаса), «появится позже» — только у профессий, которых в игре нет', dict && [dict.missingProf, dict.later]);
       check(dict && dict.countryA >= 70 && dict.countryCC >= 25 /* 360: +2 основных у kz */ && !dict.priest, 'страновые профессии: не меньше 70 основных, все страны, без священнослужителя', dict && [dict.countryA, dict.countryCC]);
