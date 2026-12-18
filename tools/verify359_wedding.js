@@ -10,6 +10,8 @@
 //  5. «Свадьбы не будет» и расторжение.  6. Предложение партнёра и ультиматум — помолвка.  7. Старая свадьба 275.80.
 //  8. Родня: союз → свадьба 270.  9. День рождения.  10. Новоселье.  11. Прощание с партнёром.
 //  12. Смешанные праздники.  13. Гость без визы.  14. Личные даты и забытая годовщина.  NaN — нет.
+//  15. Правки проверки: расставание и смерть до свадьбы, откат, всё или ничего на краевом остатке, переспрос,
+//      шум дней рождения и забытых дат, лимит пар 350, прощание «вместе», лента и подписи.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -263,7 +265,7 @@ const EXTRA = () => {
       out.bd9.plan = s.wed359.bd ? s.wed359.bd.how : null;
       const age9 = s.age; __month();
       out.bd9.age = s.age - age9; out.bd9.rec = __recRe(/^Ваш день рождения · /)?.text || null;
-      { const keep = s.people; s.people = s.people.filter(p => !['Мать', 'Отец', 'Брат', 'Сестра', 'Друг', 'Партнер', 'Ребенок'].includes(p.role)); const y = s.wed359.bdy; try { bday359(s.age + 1); } finally { s.people = keep; s.wed359.bdy = y; } out.bd9.alone = __recRe(/^День рождения в одиночестве · /)?.text || null; }
+      { const keep = s.people; s.people = s.people.filter(p => !['Мать', 'Отец', 'Брат', 'Сестра', 'Друг', 'Партнер', 'Ребенок'].includes(p.role)); const y = s.wed359.bdy, q0 = s.wed359.bdq; s.wed359.bdq = null; __room(); try { bday359(s.age + 1); } finally { s.people = keep; s.wed359.bdy = y; s.wed359.bdq = q0; } out.bd9.alone = __recRe(/^День рождения в одиночестве · /)?.text || null; }
       // 10. Новоселье.
       s.wed359.hwT = null;
       if (s.housing.listing41) s.housing.listing41 = { ...s.housing.listing41, id: 'new359' }; else s.housing.propertyId = 'new359';
@@ -353,6 +355,130 @@ const EXTRA = () => {
     }
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
     await ctx.close();
+
+    // ---------- 15. Правки проверки 359 ----------
+    if (!BASE) {
+      const { pg, ctx, errors } = await page(browser, { country: 'es', gender: 'f', seed: 3591 });
+      await pg.evaluate(EXTRA);
+      const r = await ev(pg, () => {
+        const out = {}, t0 = () => s.clock.ticks;
+        __adult({ age: 30 });
+        if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+        // а) расстались до свадьбы — сразу «расторгнута», правда о деньгах, в месяц свадьбы ничего не списано.
+        const P = __mk('m'); s.cash = c().cost * 3;
+        engage359(P, 'hero'); const W = s.wed359.eng; W.at = t0() + 1; W.ok = true;
+        endPair27579(P, 'player');
+        out.a = { st: W.st, rec: __rec('Помолвка расторгнута · ' + P.name)?.text || null, line: at27514(1, () => (lines27514().out || []).some(x => x.id === 'wed359')), mb: monthlyBudget().wed359 || 0 };
+        const ca = s.cash; __mon(); out.a.chg = W.chg || null;
+        // б) партнёр умер — сразу после хода, без списания.
+        __clear();
+        const P2 = __mk('m'); engage359(P2, 'hero'); const W2 = s.wed359.eng; W2.at = t0() + 2;
+        P2.alive = false; P2.died54 = { tick: t0(), year: s.year, age: P2.age };
+        __mon();
+        out.b = { st: W2.st, rec: __rec('Помолвка расторгнута · ' + P2.name)?.text || null, chg: W2.chg || null };
+        // в) пара уже в браке (откат на 357 и обратно) — помолвка закрыта тихо, без списания.
+        __clear();
+        const P3 = __mk('m'); engage359(P3, 'hero'); const W3 = s.wed359.eng; W3.at = t0() + 1; W3.ok = true;
+        P3.married = true; const n3 = s.log.length;
+        out.c = { line: at27514(1, () => (lines27514().out || []).some(x => x.id === 'wed359')) };
+        const c3 = s.cash; __mon();
+        out.c.st = W3.st; out.c.chg = W3.chg || null; out.c.rec = s.log.slice(0, s.log.length - n3).some(e => /^Помолвка расторгнута/.test(e.title));
+        // г) запись «Помолвка» не ссылается на снятое окно; ожидания «подождать» и пауза 316 сняты.
+        __clear();
+        const P4 = __mk('m');
+        const I = initiatives68(); I.wait27580 = [{ id: P4.id, kind: 'marry', until: t0() + 6 }, { id: P4.id, kind: 'children', until: t0() + 6 }];
+        P4.rom316 = { marry: { ans: 'wait', t: t0() - 6, until: t0() - 1, n: 1 } };
+        const H = window.h316; if (H) window.h316 = () => 0;
+        marriageDialog(P4.id); __click(/^Сделать предложение$/); __close();
+        if (H) window.h316 = H;
+        const e4 = __rec('Помолвка · ' + P4.name);
+        out.d = { rec: !!e4, dec: e4 ? (e4.decision24 || null) : 'none', wait: (s.initiatives68.wait27580 || []).map(w => w.kind), rom: P4.rom316?.marry || null };
+        // д) прогноз = факт на краевом остатке: цена ровно на границе «хватит» и на единицу выше.
+        out.e = [];
+        for (const extra of [-1, 2]) {
+          __clear();
+          const P5 = __mk('m'); s.cash = c().cost * 4;
+          engage359(P5, 'hero'); const W5 = s.wed359.eng; W5.fmt = 'dinner'; W5.guests = []; W5.at = t0() + 2;
+          const F1 = forecast27514(1)[0].cash;
+          const net = at27514(2, netMonth359, F1), res = reserve359();
+          const debt = debts27514(2).reduce((n, q) => n + (q.pays[1] || 0), 0);
+          W5.price = Math.round(F1 + net - debt - res) + extra; W5.pay = 'month';
+          const F = forecast27514(3);
+          const fline = at27514(2, () => (lines27514().out || []).find(x => x.id === 'wed359')?.v || 0, F[0].cash);
+          const o = {}; __money6(o);
+          out.e.push({ extra, F: o.F, fact: o.fact, fline: Math.round(fline), price: W5.price, st: W5.st, cut: W5.cut, chg: W5.chg?.v });
+        }
+        // е) смешанные праздники: окно пропало до показа — переспросим; показанное без ответа — нет.
+        __clear();
+        const X = __mk('m'); X.birthCountry = 'in'; X.cohabit = true; s.birthCountry = 'es';
+        const p1 = __mon(); out.f = { q1: p1.filter(q => q.type === 'mix359').length, st1: s.wed359.mix[X.id]?.st };
+        s.wed359.mix[X.id].st = 'q'; /* окно не открылось (очередь очистили) */
+        const p2 = __mon(); out.f.q2 = p2.filter(q => q.type === 'mix359').length;
+        out.f.st3 = s.wed359.mix[X.id]?.st;
+        const p4 = __mon(); out.f.q4 = p4.filter(q => q.type === 'mix359').length;
+        X.role = 'Бывший партнер'; X.cohabit = false;
+        // ж) шум: тихий день рождения — не каждый год; забытый день рождения мамы — не чаще раза в три года.
+        const z = s.wed359; z.bdq = null;
+        const before = s.log.length; const ages = [];
+        const tk = s.clock.ticks, yr = s.year;
+        for (let a = 31; a <= 39; a++) { z.bdy = null; z.bd = null; s.clock.ticks += 12; s.year++; __room(); const n = s.log.length; bday359(a); if (s.log.length > n) ages.push(a); }
+        s.clock.ticks = tk; s.year = yr;
+        out.g = { ages };
+        const M = __person('Мать', 70, 60, 'f'); M.character43 = { ids: ['trait-28'] };
+        let misses = 0;
+        for (let y = 0; y < 3; y++) { const x = { key: 'pb|' + M.id + '|' + (s.year + y), kind: 'pb', p: M }; s.clock.ticks += 12; if (pdMiss359(x, false)) misses++; }
+        s.clock.ticks -= 36;
+        out.g.misses = misses;
+        // з) союз родни — под лимитом пар 350: в месяц, когда пара уже записана, «Помолвки в семье» нет.
+        const sis = __person('Сестра', 70, 28, 'f'), bf = __person('Партнёр близкого', 40, 30, 'm');
+        adultState55(sis).partner = bf.id; adultState55(bf).partner = sis.id;
+        familyState27(); const u = { id: 'union359z', a: sis.id, b: bf.id, status: 'together', since: t0(), nextChild: t0() + 12, f335u: 1 };
+        s.family27.unions.push(u);
+        if (typeof st350 === 'function') st350().pr.push(t0());
+        const mk0 = wed359Country[s.country].marry; wed359Country[s.country].marry = 1;
+        window.__bg350On = true; const w8 = kinUnion359(sis, bf, u); window.__bg350On = false;
+        wed359Country[s.country].marry = mk0;
+        out.h = { w: !!w8, rec: !!s.log.find(e => e.title === 'Помолвка в семье · ' + sis.name + ' и ' + bf.name), lim: typeof pairOk350 === 'function' };
+        // и) прощание «вместе»: вторая половина — из денег родных; у родных нет денег — вариант серый.
+        const F2 = __mk('m'); F2.married = true;
+        const inl = __person('Родственник', 55, 60, 'f'); F2.bio27 = F2.bio27 || {}; F2.bio27.parents = [inl.id];
+        inl.privateCash = 0;
+        F2.alive = false; F2.died54 = { tick: t0(), year: s.year, age: F2.age };
+        s.cash = c().cost * 3;
+        const pend = __mon(); const q11 = pend.find(x => x.type === 'fun359');
+        out.i = { q: !!q11 };
+        if (q11) {
+          s.pending = [q11]; resolvePending();
+          const hb = __btn(/^Вместе · /); out.i.grey = hb ? hb.disabled || hb.getAttribute('aria-disabled') === 'true' || /серая|disabled/.test(hb.className) : null;
+          __close();
+          inl.privateCash = c().cost; const w0 = inl.privateCash, c0 = s.cash;
+          s.pending = [q11]; resolvePending(); out.i.click = __click(/^Вместе · /); __close();
+          out.i.kin = Math.round(w0 - inl.privateCash); out.i.me = Math.round(c0 - s.cash);
+          out.i.rec = __rec('Прощание · ' + F2.name)?.text || null;
+        }
+        // к) лента и подписи «Что изменилось».
+        out.k = { tl: typeof timelineTopic88 === 'function' ? [timelineTopic88({ title: 'Ваша свадьба' }), timelineTopic88({ title: 'Гражданский союз' })] : null, lab: typeof label351 === 'function' ? label351('wedding359') : null };
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, '15. сценарий', r.error);
+      else {
+        check(r.a.st === 'lost' && /ничего не заплатили/.test(r.a.rec || '') && r.a.line === false && !r.a.mb && !(r.a.chg && r.a.chg.v > 0), '15а. расстались до свадьбы: сразу «Помолвка расторгнута» с правдой о деньгах, строки и списания нет', r.a);
+        check(r.b.st === 'lost' && /больше нет/.test(r.b.rec || '') && !(r.b.chg && r.b.chg.v > 0), '15б. партнёра не стало — помолвка закрыта сразу, без списания', r.b);
+        check(r.c.line === false && r.c.st === 'closed' && !(r.c.chg && r.c.chg.v > 0) && !r.c.rec, '15в. пара уже в браке (откат) — помолвка закрыта тихо, без списания и записи', r.c);
+        check(r.d.rec && !r.d.dec && JSON.stringify(r.d.wait) === '["children"]' && !r.d.rom, '15г. «Помолвка» без «Решение закрыто…»; «подождать» о браке и пауза 316 сняты', r.d);
+        for (const e of r.e) check(JSON.stringify(e.F) === JSON.stringify(e.fact) && (e.extra < 0 ? e.fline === Math.round(e.price) && e.cut === 0 : e.fline === 0 && e.cut === 1 && !e.chg), '15д. краевой остаток (цена ' + (e.extra < 0 ? 'ровно влезает' : 'на 2 выше') + '): прогноз = факт, всё или ничего', e);
+        check(r.f.q1 === 1 && r.f.q2 === 1 && r.f.st3 === 'shown' && r.f.q4 === 0, '15е. смешанные праздники: окно не открылось — переспросили; показали — больше не спрашиваем', r.f);
+        check(r.g.ages.length >= 2 && r.g.ages.length <= 4 && r.g.ages[0] === 31, '15ж. тихий день рождения — не каждый год', r.g);
+        check(r.g.misses === 1, '15ж. забытый день рождения мамы — запись и обида не чаще раза в три года', r.g);
+        check(r.h.lim && r.h.w && !r.h.rec, '15з. союз родни под лимитом пар 350 — свадьба назначена, второй записи нет', r.h);
+        check(r.i.q && r.i.grey === true && r.i.click && r.i.kin > 0 && r.i.kin === r.i.me && r.i.rec, '15и. прощание «вместе»: у родных нет денег — серая; есть — половина из их денег', r.i);
+        check(r.k.tl && r.k.tl[0] === 'relationships' && r.k.tl[1] === 'relationships' && r.k.lab === 'Свадьба и праздники', '15к. лента — «Ваша свадьба» и «Гражданский союз» в отношениях; «Что изменилось» — «Свадьба и праздники»', r.k);
+        check(!r.bad.length, '15. NaN — нет', r.bad);
+      }
+      check(!errors.length, '15. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
   } finally {
     await browser.close();
   }

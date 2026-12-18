@@ -36,9 +36,11 @@ const B359={
  bioRows:typeof bioRows==='function'?bioRows:null,
  fert335Unite:typeof fert335Unite==='function'?fert335Unite:null,
  marry85:typeof marry85==='function'?marry85:null,
+ endPair27579:typeof endPair27579==='function'?endPair27579:null,
+ forecast27514:typeof forecast27514==='function'?forecast27514:null,
  ultDone85:typeof ultDone85==='function'?ultDone85:null
 };
-let cap359=null,draft359=null;
+let cap359=null,draft359=null,in359=0,fcd359=null;
 function on359(){try{return !(typeof navigator!=='undefined'&&navigator.webdriver)||!!window.__wed359On;}catch(e){return false;}}
 function t359(){return s?.clock?.ticks??0;}
 function fin359(v){return Number.isFinite(Number(v))?Number(v):0;}
@@ -81,6 +83,12 @@ function relp359(p,d,cause){
  });
 }
 function mem359(p,t){try{remember(p,t);}catch(e){}}
+// Окно 359 ждёт в очереди или у шлюза (отложенные 277b) — тогда не ставим второе.
+function queued359(type,n){
+ const is=q=>q&&q.type===type&&q.n===n;
+ if((s.pending||[]).some(is))return true;
+ return (s.director277?.g?.held||[]).some(h=>is(h)||is(h?.q));
+}
 function draft359For(kind,extra){
  const sid=s.saveId||s.name,key=kind+'|'+sid+'|'+(extra??'');
  if(!draft359||draft359.key!==key)draft359={key,guests:null};
@@ -141,7 +149,11 @@ function engage359(P,by){
  const z=st359(),t=t359(),C=cc359(),fmt=wedCfg27580?.[C.fmt]?C.fmt:'dinner';
  const at=t+Math.max(wed359Cfg.minLead,C.lead|0),guests=defGuests359(P,fmt,at);
  const price=price359(fmt,guests.length);
- z.eng={pid:P.id,t,at,fmt,guests,pay:'month',st:'eng',n:0,by:by||'hero',cc:s.country,price,ok:fin359(s.cash)>=price};
+ z.eng={pid:P.id,t,at,fmt,guests,pay:'month',st:'eng',n:0,by:by||'hero',cc:s.country,price,ok:true};
+ decide359();
+ // Отложенный разговор «Подождать · год» 275.80 о браке и пауза 316 «снова о свадьбе» больше не нужны.
+ const I=s.initiatives68;if(Array.isArray(I?.wait27580))I.wait27580=I.wait27580.filter(w=>!(w&&w.id===P.id&&w.kind==='marry'));
+ if(P.rom316?.marry)delete P.rom316.marry;
  relp359(P,{affection:wed359Cfg.engAff});
  mem359(P,T359.eng.mem);
  const law=typeof pairLaw27580==='function'?pairLaw27580(P):'marry';
@@ -162,6 +174,7 @@ function capture359(P,fn,by){
   const m=P.memories;
   if(Array.isArray(m)&&m.length&&/(вы заключили брак|приняли предложение о браке|поженились)$/.test(String(m[m.length-1])))m.pop();
   s.pending=(s.pending||[]).filter(q=>pend0.has(q)||!(q?.type==='marriageName271'&&q.id===P.id));
+  if(typeof queuedDecisionLog24!=='undefined')queuedDecisionLog24=null; /* окно фамилии снято — запись «Помолвка» не ссылается на него */
   if(s.clock)s.clock.running=run0;
   engage359(P,by);
   try{save();}catch(e){}
@@ -205,7 +218,7 @@ function setEng359(fn){
  const W=rd359()?.eng;if(!W)return;
  fn(W);
  if(W.pay!=='now')W.price=price359(W.fmt,W.guests.length);
- W.ok=fin359(s.cash)>=W.price;
+ decide359();
  try{save();}catch(e){}
  wedMenu359();
 }
@@ -226,7 +239,7 @@ function wedMenu359(){
   const spec={pool,isOn:p=>W.guests.includes(p.id),
    toggle:p=>{const E=rd359().eng;if(E.guests.includes(p.id))E.guests=E.guests.filter(x=>x!==p.id);else if(guestWhy359(p,E.at).block)return;else if(E.guests.length<max)E.guests.push(p.id);
     else if(typeof toast==='function')toast(fill359(T27580.wed.full,P,{K:String(max)}));
-    E.price=price359(E.fmt,E.guests.length);E.ok=fin359(s.cash)>=E.price;try{save();}catch(e){}},
+    E.price=price359(E.fmt,E.guests.length);decide359();try{save();}catch(e){}},
    disabled:p=>!W.guests.includes(p.id)&&guestWhy359(p,W.at).block,
    extra:p=>guestWhy359(p,W.at).why,
    label:p=>(W.guests.includes(p.id)?'✓ ':'Позвать · ')+p.name,reopen,
@@ -286,12 +299,32 @@ function offEng359(){
  try{save();}catch(e){}
  try{render();}catch(e){}
 }
-// Деньги в месяц свадьбы — на тике, который спишет месяц (как строки lines27514). Хватит ли — решено в конце прошлого
-// месяца (W.ok); в прогнозе — по остатку на начало месяца (at27514Cash), как пожертвования 275.82.
+// Деньги в месяц свадьбы — на тике, который спишет месяц (как строки lines27514), всё или ничего. Хватит ли — решено
+// в конце прошлого месяца (W.ok): остаток после месяца свадьбы (приходы − обязательные уходы − долги) не меньше цены и
+// месяца расходов в запас. В прогнозе дальше первого месяца — то же правило от прогнозного остатка на начало месяца
+// (at27514Cash), строки этого месяца и долги — из того же прогноза (fcd359). Нет помолвки с живым партнёром — нет и строки.
+function reserve359(){return cost359()/12*wed359Cfg.reserve;}
+function netMonth359(){ /* приходы − обязательные уходы месяца на нынешнем (сдвинутом) тике, без самой свадьбы */
+ // Строки — те, что образ жизни 282 считает обязательными (lifestyleBase282.lines27514): сам образ жизни — доля
+ // свободных денег, при свадьбе он сожмётся сам (и не кэшируется здесь с исключённой свадьбой).
+ const f=typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.lines27514==='function'?lifestyleBase282.lines27514:lines27514;
+ in359++;
+ try{const L=f();return sum359(L.inc)-sum359(L.out);}finally{in359--;}
+}
+function sum359(list){return (list||[]).reduce((n,l)=>n+fin359(l?.v),0);}
+function debtAt359(k){
+ if(fcd359&&k>=1)return fcd359.d.reduce((n,q)=>n+fin359(q.pays[k-1]),0);
+ return 0;
+}
+function enough359(cash,net,debt,W){return fin359(cash)+fin359(net)-fin359(debt)>=fin359(W.price)+reserve359();}
 function due359(){
- const W=rd359()?.eng;if(!W||W.st!=='eng'||W.pay!=='month'||s.dead||!on359())return 0;
+ const W=rd359()?.eng;if(!W||W.st!=='eng'||W.pay!=='month'||s.dead||!on359()||in359)return 0;
+ if(!engP359())return 0;
  const t=t359();if(t!==W.at||W.chg?.t===t)return 0;
- if(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash))return at27514Cash>=W.price?W.price:0;
+ if(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)){
+  const k=fcd359?t-fcd359.T0:0;
+  return enough359(at27514Cash,netMonth359(),debtAt359(k),W)?W.price:0;
+ }
  return W.ok===false?0:W.price;
 }
 function lines359(L){
@@ -302,6 +335,13 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  const b=lifestyleBase282.lines27514;
  lifestyleBase282.lines27514=function(...a){return lines359(b.apply(this,a));};
 }else if(typeof lines27514==='function'){const b=lines27514;lines27514=function(...a){return lines359(b.apply(this,a));};}
+if(B359.forecast27514)forecast27514=function(n=6,...a){
+ const W=rd359()?.eng,need=W&&W.st==='eng'&&W.pay==='month'&&on359()&&!fcd359;
+ if(!need)return B359.forecast27514.call(this,n,...a);
+ const T0=t359();
+ try{fcd359={T0,d:typeof debts27514==='function'?debts27514(n):[]};}catch(e){fcd359=null;}
+ try{return B359.forecast27514.call(this,n,...a);}finally{fcd359=null;}
+};
 if(B359.monthlyBudget)monthlyBudget=function(...a){
  const b=B359.monthlyBudget.apply(this,a);
  try{
@@ -317,9 +357,8 @@ function charge359(){
  const t=t359();if(t!==W.at||W.chg?.t===t)return;
  const v=due359();
  let pay=0;
- if(v>=.5){
-  pay=Math.min(v,Math.max(0,fin359(s.cash)));
-  if(pay>0){s.cash-=pay;s.clock.spent=fin359(s.clock.spent)+pay;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=pay;}
+ if(v>=.5&&fin359(s.cash)>=v){ /* всё или ничего: не хватило — роспись вдвоём, ничего не списано */
+  pay=v;s.cash-=pay;s.clock.spent=fin359(s.clock.spent)+pay;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=pay;
  }
  W.chg={t,v:pay};
 }
@@ -327,18 +366,39 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
  const b=lifestyleBase282.monthlyFinance;
  lifestyleBase282.monthlyFinance=function(...a){const out=b.apply(this,a);try{charge359();}catch(e){console.error(e);}return out;};
 }
-function decide359(){const W=rd359()?.eng;if(W&&W.st==='eng'&&W.pay==='month')W.ok=fin359(s.cash)>=W.price;}
-if(B359.advanceMonth)advanceMonth=function(...a){const r=B359.advanceMonth.apply(this,a);try{if(on359())decide359();}catch(e){console.error(e);}return r;};
+// Решение «хватит ли» — после всего хода (и при смене формата): остаток после следующего месяца, как прогноз.
+function decide359(){
+ const W=rd359()?.eng;if(!W||W.st!=='eng'||W.pay!=='month'||s.dead)return;
+ if(typeof at27514!=='function'||typeof lines27514!=='function'){W.ok=fin359(s.cash)>=fin359(W.price)+reserve359();return;}
+ let debt=0;
+ try{debt=(typeof debts27514==='function'?debts27514(1):[]).reduce((n,q)=>n+fin359(q.pays[0]),0);}catch(e){debt=0;}
+ const net=at27514(1,netMonth359),res=at27514(1,reserve359);
+ W.ok=fin359(s.cash)+fin359(net)-debt>=fin359(W.price)+fin359(res);
+}
+// Помолвка без живого партнёра, с которым вы вместе, закрывается сразу: расстались или <его|её> не стало — запись
+// с правдой о деньгах; пара уже в браке (откат на прежнюю сборку и обратно) — тихо, без списания.
+function check359(){
+ const W=rd359()?.eng;if(!W||W.st!=='eng'||s.dead)return;
+ if(engP359())return;
+ const t=t359(),X=(s.people||[]).find(p=>p?.id===W.pid);
+ if(X&&X.alive!==false&&X.married&&currentPartner()?.id===X.id){W.st='closed';W.closed=t;return;}
+ W.st='lost';W.lost=t;
+ if(!X)return;
+ const T=T359.lost,paid=W.pay==='now'&&fin359(W.amt)>0;
+ log(fill359(T.title,X),fill359(X.alive===false?T.dead:T.text,X)+fill359(paid?T.paidMoney:T.noMoney,X,{S:money(fin359(W.amt))}),'Семья',true);
+}
+if(B359.endPair27579)endPair27579=function(P,...a){
+ const r=B359.endPair27579.call(this,P,...a);
+ try{const W=rd359()?.eng;if(on359()&&W&&W.st==='eng'&&P&&W.pid===P.id)check359();}catch(e){console.error(e);}
+ return r;
+};
+if(B359.advanceMonth)advanceMonth=function(...a){const r=B359.advanceMonth.apply(this,a);try{if(on359()){check359();decide359();}}catch(e){console.error(e);}return r;};
 
 // День свадьбы — в autonomousMonth тика W.at (после списания месяца).
 function wedDay359(W){
- const t=t359(),P=living(W.pid);
- if(!P||currentPartner()?.id!==P.id||P.married){
-  W.st='lost';W.lost=t;
-  const X=P||(s.people||[]).find(p=>p?.id===W.pid);
-  if(X&&!P?.married)log(fill359(T359.lost.title,X),fill359(X.alive===false?T359.lost.dead:W.pay==='now'?T359.lost.paid:T359.lost.text,X),'Семья',true);
-  return;
- }
+ const t=t359();
+ check359();if(W.st!=='eng')return;
+ const P=engP359();
  const law=typeof pairLaw27580==='function'?pairLaw27580(P):'marry';
  if(law==='none'||law==='cert'){
   W.st='lost';W.lost=t;
@@ -354,7 +414,7 @@ function wedDay359(W){
   if(w.block)miss.push(g.name+' — '+w.why);else came.push(g);
  }
  P.married=true;
- mem359(P,T27580.law.marryMem);
+ mem359(P,law==='union'?T27580.law.unionMem:T27580.law.marryMem);
  if(law==='union')P.union27580={t};
  P.wed359={t};
  s.wed27580={pid:P.id,t,until:t,st:'done',fmt,guests:came.map(g=>g.id),amt:W.pay==='now'?fin359(W.amt):fin359(W.chg?.v),paid:t,at:t,done:t,v359:1};
@@ -377,15 +437,10 @@ function wedDay359(W){
 }
 function engMonth359(z){
  const W=z.eng;if(!W||W.st!=='eng')return;
- const t=t359(),P=living(W.pid);
- if(!P||currentPartner()?.id!==P.id){
-  W.st='lost';W.lost=t;
-  const X=P||(s.people||[]).find(p=>p?.id===W.pid);
-  if(X)log(fill359(T359.lost.title,X),fill359(X.alive===false?T359.lost.dead:W.pay==='now'?T359.lost.paid:T359.lost.text,X),'Семья',true);
-  return;
- }
+ const t=t359();
+ check359();if(W.st!=='eng')return;
  // Переехали в другую страну до свадьбы: цена — по ценам новой страны (до оплаты).
- if(W.cc!==s.country&&W.pay!=='now'){W.cc=s.country;W.price=price359(W.fmt,W.guests.length);W.ok=fin359(s.cash)>=W.price;}
+ if(W.cc!==s.country&&W.pay!=='now'){W.cc=s.country;W.price=price359(W.fmt,W.guests.length);}
  if(t>=W.at)wedDay359(W);
 }
 
@@ -398,7 +453,14 @@ function kinUnion359(p,P,u){
  if(!w)return null;
  u.w359=w.id;
  const near=typeof close350==='function'?close350(p)||close350(P):typeof relative2757==='function'&&relative2757(p);
- if(near&&s.age>=12&&!s.dead)log(fill359(T359.kin.title,p,{M:P.name}),fill359(T359.kin.text,p,{M:P.name,D:mon359(w.due)}),'Жизнь близких',false);
+ // Запись — под лимитом пар 350 (не больше pairs.year за 12 мес.): в месяц, когда уже была «Одна семья» / «Новая
+ // пара», вторая запись о тех же людях не нужна.
+ const lim=typeof pairOk350==='function'&&typeof st350==='function'&&(typeof on350!=='function'||on350());
+ if(near&&s.age>=12&&!s.dead&&(!lim||pairOk350())){
+  const n0=s.log?.length,top=s.log?.[0];
+  log(fill359(T359.kin.title,p,{M:P.name}),fill359(T359.kin.text,p,{M:P.name,D:mon359(w.due)}),'Жизнь близких',false);
+  if(lim&&(s.log?.[0]!==top||s.log?.length!==n0))st350().pr.push(typeof t350==='function'?t350():t359());
+ }
  return w;
 }
 if(B359.fert335Unite)fert335Unite=function(p,...a){
@@ -505,19 +567,25 @@ function bday359(age){
  }
  const who=remembers359(age);
  const forgot=P&&!who.includes(P);
+ // Тихий день рождения и «в одиночестве» — запись не каждый год: круглая дата или раз в 3–5 лет (h2752).
+ const gap=C.recGap[0]+Math.floor(h359('bdg|'+fin359(z.bdq))*(C.recGap[1]-C.recGap[0]+1));
+ const rec=age%10===0||z.bdq==null||age-z.bdq>=gap;
  if(!who.length){
   mood(C.alone);
-  log(fill359(T.titleAlone,null,{A}),fill359(T.textAlone,null,{A}),'Семья',true);
+  if(rec){const top=s.log?.[0];log(fill359(T.titleAlone,null,{A}),fill359(T.textAlone,null,{A}),'Семья',true);if(s.log?.[0]!==top)z.bdq=age;}
   return;
  }
  mood(forgot?0:C.quiet);
+ if(!rec)return;
+ const top=s.log?.[0];
  log(fill359(T.titleQuiet,null,{A}),fill359(T.textQuiet,null,{A,G:names359(who.map(p=>p.id))})+(forgot?fill359(T.forgot,P):''),'Семья',true);
+ if(s.log?.[0]!==top)z.bdq=age; /* отметка — только если запись дошла до «Истории» */
 }
 if(B359.rollYear)rollYear=function(...a){
  const age0=s?.age,dead0=s?.dead;
  const r=B359.rollYear.apply(this,a);
  try{if(on359()&&s&&!dead0&&!s.dead&&Number.isFinite(age0)&&s.age===age0+1)bday359(s.age);}catch(e){console.error(e);}
- try{if(on359())decide359();}catch(e){console.error(e);}
+ try{if(on359()){check359();decide359();}}catch(e){console.error(e);}
  return r;
 };
 
@@ -600,27 +668,32 @@ function funPrice359(k){return nice359(cost359()*wed359Cfg.fun[k]*fin359(cc359()
 function funMonth359(z){
  if(s.age<18)return;
  for(const p of s.people||[]){
-  if(!p||p.alive!==false||!p.died54||z.fun[p.id])continue;
+  if(!p||p.alive!==false||!p.died54)continue;
+  const F=z.fun[p.id];if(F&&F.st!=='q')continue;
   if(!(p.role==='Партнер'||p.married))continue;
   const dt=fin359(p.died54.tick);
-  if(dt<z.t0||t359()-dt>wed359Cfg.fun.months)continue;
-  z.fun[p.id]={t:t359(),st:'q'};
+  if(dt<z.t0||t359()-dt>wed359Cfg.fun.months){if(F)F.st='expired';continue;}
+  if(F&&queued359('fun359',p.id))continue; /* окно ещё ждёт; не пришло (очередь очистили) — переспросим */
+  if(!F)z.fun[p.id]={t:t359(),st:'q'};
   s.pending.push({type:'fun359',n:p.id});
  }
 }
-function funValid359(q){const z=rd359(),P=(s.people||[]).find(p=>p.id===q?.n);return !!(P&&P.alive===false&&z?.fun?.[P.id]?.st==='q');}
+function funValid359(q){const z=rd359(),P=(s.people||[]).find(p=>p.id===q?.n);return !!(P&&P.alive===false&&['q','shown'].includes(z?.fun?.[P.id]?.st));}
 function funMenu359(q){
  const P=(s.people||[]).find(p=>p.id===q.n),T=T359.fun;
  const drop=()=>{s.pending=(s.pending||[]).filter(x=>x!==q);};
+ {const F=rd359()?.fun?.[P.id];if(F&&F.st==='q')F.st='shown';} /* окно показано — без ответа больше не переспрашиваем */
  const kin=inlaws359(P)[0]||null,R=kin?(typeof kinLabel2757==='function'?kinLabel2757(kin)+' — ':'')+kin.name:'';
  const full=funPrice359('full'),small=funPrice359('small'),half=Math.round(full/2);
  const sh=v=>Math.max(0,v-fin359(s.cash)),why=v=>sh(v)>0?fill359(T.short,P,{S:money(sh(v))}):'';
  const go=(how,v)=>()=>{drop();funDo359(P,how,v,kin);};
+ // «Вместе»: вторую половину платят родные из своих денег (кошелёк 308) — если у них её нет, вариант серый.
+ const kinCan=kin&&fin359(kin.privateCash)>=half,kinWhy=kin&&!kinCan?fill359(T.halfNo,kin,{R:kin.name}):'';
  const L={full:fill359(T.full,P,{S:money(full)}),small:fill359(T.small,P,{S:money(small)}),half:kin?fill359(T.half,P,{R,S:money(half)}):'',kin:kin?fill359(T.kin,P,{R}):''};
  const opts=[
   {label:L.full,hint:why(full)||T.fullHint,disabled:sh(full)>0,why:why(full),fn:go('full',full)},
   {label:L.small,hint:why(small)||T.smallHint,disabled:sh(small)>0,why:why(small),fn:go('small',small)},
-  ...(kin?[{label:L.half,hint:why(half)||T.halfHint,disabled:sh(half)>0,why:why(half),fn:go('half',half)},{label:L.kin,hint:T.kinHint,fn:go('kin',0)}]
+  ...(kin?[{label:L.half,hint:why(half)||kinWhy||T.halfHint,disabled:sh(half)>0||!kinCan,why:why(half)||kinWhy,fn:go('half',half)},{label:L.kin,hint:T.kinHint,fn:go('kin',0)}]
    :[{label:T.city,hint:T.cityHint,fn:go('city',0)}])];
  const main=[sh(full)>0?null:L.full,sh(small)>0?null:L.small].filter(Boolean);
  if(main.length<2)main.push(kin?L.kin:T.city);
@@ -629,7 +702,9 @@ function funMenu359(q){
 }
 function funDo359(P,how,v,kin){
  const z=st359(),T=T359.fun;
+ if(how==='half'&&!(kin&&fin359(kin.privateCash)>=v)){how='kin';v=0;}
  if(v>0){if(!(fin359(s.cash)>=v)||!spend231(v,'Прощание')){how=kin?'kin':'city';v=0;}}
+ if(how==='half'&&kin)kin.privateCash=fin359(kin.privateCash)-v; /* вторая половина — из денег родных */
  z.fun[P.id]={t:t359(),st:'done',how,amt:v};
  const guests=funGuests359(P),fam=new Set(inlaws359(P).map(x=>x.id));
  calm359(()=>{for(const g of guests)if(fam.has(g.id)){try{rel(g,{affection:wed359Cfg.fun.aff});}catch(e){}mem359(g,T.mem);}});
@@ -650,7 +725,12 @@ function mixPair359(){
 }
 function mixMonth359(z){
  const m=mixPair359();
- if(m&&!z.mix[m.P.id]){z.mix[m.P.id]={t:t359(),st:'q',hc:m.hc,pc:m.pc};s.pending.push({type:'mix359',n:m.P.id});return;}
+ // Пока на окно не ответили, пара помечена «ждём» (st 'q'); окна нет ни в очереди, ни у шлюза — переспрашиваем.
+ if(m&&(!z.mix[m.P.id]||z.mix[m.P.id].st==='q')){
+  if(!z.mix[m.P.id])z.mix[m.P.id]={t:t359(),st:'q',hc:m.hc,pc:m.pc};
+  if(!queued359('mix359',m.P.id))s.pending.push({type:'mix359',n:m.P.id});
+  return;
+ }
  // Раз в год — праздник партнёра в его месяц (месяц ещё прежний: внутри хода месяца тик уже новый).
  if(!m)return;
  const X=z.mix[m.P.id];if(!X||!['mine','theirs','both'].includes(X.st))return;
@@ -662,10 +742,11 @@ function mixMonth359(z){
  relp359(m.P,{affection:C.yearAff});
  if(typeof sketchOpen277!=='function'||sketchOpen277())log(fill359(T.yearTitle,m.P,{P:Q}),fill359(T.yearText,m.P,{P:Q}),'Семья',false);
 }
-function mixValid359(q){const m=mixPair359();return !!(m&&m.P.id===q?.n&&rd359()?.mix?.[m.P.id]?.st==='q');}
+function mixValid359(q){const m=mixPair359();return !!(m&&m.P.id===q?.n&&['q','shown'].includes(rd359()?.mix?.[m.P.id]?.st));}
 function mixMenu359(q){
  const m=mixPair359(),T=T359.mix,P=m.P;
  const drop=()=>{s.pending=(s.pending||[]).filter(x=>x!==q);};
+ {const X=rd359()?.mix?.[P.id];if(X&&X.st==='q')X.st='shown';} /* отметка — при показе: окно, которое не открылось, переспросим */
  const pick=st=>()=>{
   drop();
   const z=st359(),C=wed359Cfg.mix;z.mix[P.id]={t:t359(),st,hc:m.hc,pc:m.pc};
@@ -743,7 +824,10 @@ function pdMiss359(x,chosen){
  if(!chosen)z.dt[x.key]='miss';
  pdTrim359(z);
  if(!(h359('miss|'+x.key)<hurtK359(P,x.kind)))return false;
- const partner=currentPartner()?.id===P.id;
+ const partner=currentPartner()?.id===P.id,t=t359(),fg=z.fg??={};
+ // Партнёр обижается за забытую дату не чаще раза в год, родитель — раз в три года: иначе это шум.
+ if(fg[P.id]!=null&&t-fg[P.id]<(partner?C.gapPartner:C.gapKin))return false;
+ fg[P.id]=t;
  relp359(P,{strain:partner?C.hurt:C.hurtSoft},partner?'cold':null);
  mem359(P,fill359(T.missMem,P,{E:T.ev[x.kind]}));
  log(fill359(T.missTitle,P),fill359(x.kind==='an'?T.missAn:x.kind==='mt'?T.missMt:T.missPb,P),'Семья',false);
