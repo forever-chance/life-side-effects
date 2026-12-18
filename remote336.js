@@ -245,6 +245,7 @@ function jobKey336(j=job336()){return j?[j.employer||'',emp336(j),(j.remote336?.
 function wageE336(cc){try{return fin336(countries[cc].wage)*fin336(fxRate86(cc,'nl'),1);}catch(e){return 1;}}
 function geoR336(from,to){const a=wageE336(from),b=wageE336(to);return a>0&&b>0?b/a:1;}
 function nomadPermit336(cc){return (s.path16?.permits||[]).filter(p=>p&&p.basis==='nomad336'&&typeof validPermit31==='function'&&validPermit31(p,cc)).sort((a,b)=>b.expires-a.expires)[0]||null;}
+/* 360: ЕАЭС — своя подпись */function ab360(b,cc){return b==='eu'&&typeof inGroup==='function'&&inGroup(cc,'eaeu')&&inGroup(s.country,'eaeu')&&(T336.abRow.eaeu)?T336.abRow.eaeu:T336.abRow[b];}
 function citizen336(cc){return (s.citizenships||[]).includes(cc)||s.citizenship===cc;}
 // Как жить в стране: citizen / eu / permit / nomad / visit / none.
 function basis336(cc,year=s.year){
@@ -317,7 +318,7 @@ function abroadMenu336(){
  for(const cc of liveCountries357(Object.keys(countries))){ // 357: без неготовых стран
   if(cc===s.country)continue;
   const b=basis336(cc),A=abFor336(j,cc);
-  const parts=[T336.abRow[b]];
+  const parts=[ab360(b,cc)];
   if(A)parts.push('руководитель согласен');else if(abNo336(cc)!=null)parts.push('руководитель отказал');
   opts.push({label:countries[cc].name,hint:parts.join(' · '),fn:()=>abCard336(cc)});
  }
@@ -337,7 +338,7 @@ function abCard336(cc){
  rows.push({label:'Зарплата там',value:money(K)+' в месяц',note:mul<1?'пересчитают по месту жизни: −'+Math.round((1-mul)*100)+'%':'по курсу, без пересчёта'});
  const r=nomad336[cc],nb=b==='nomad'||b==='visit',prog=!!nvRule336(cc)&&!citizen336(cc)&&!(typeof citizenRight31==='function'&&citizenRight31(cc));
  const P=nomadPermit336(cc);
- rows.push({label:'Жить там',value:P?T336.abRow.nomad:T336.abRow[b],note:P?until336(P.expires-1):nb?(r.prog||''):b==='none'?(r?.why||''):''});
+ rows.push({label:'Жить там',value:P?T336.abRow.nomad:ab360(b,cc),note:P?until336(P.expires-1):nb?(r.prog||''):b==='none'?(r?.why||''):''});
  if(b==='permit'&&!P){
   // Разрешение есть, но работать по нему можно меньше, чем у вас часов — работа встанет.
   try{const R31=rights31(cc,{...j,profession:j.professionId}),H=s.workHours||40;if(fin336(R31.hours)<H)need.push({text:fill336(T336.abFewHours,{IN:in336(cc),H:fin336(R31.hours)}),when:'',fix:{label:'Документы и переезд',fn:()=>openPath16('mobility')}});}catch(e){}
