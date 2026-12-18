@@ -549,12 +549,13 @@ const MAKE_SAVE = status => {
     };
     /* 346: профессии пачки шага 4 (prof346-data.js) в 279.1.2 не было — их строки не сверяются; в уходе теперь 15 профессий,
        доска 305 показывает 12 за квартал — прежняя профессия ухода может выпасть из выборки. Сверка — по id вакансии. */
-    const NEW346 = (() => { try { return new Set([...fs.readFileSync(path.join(ROOT, 'prof346-data.js'), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+    /* 368: и вторая пачка (prof368-data.js) — в педагогике теперь 12 профессий, выборка доски 305 */
+    const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js']) { try { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
     const sameAll295 = rows => {
       if (!NEW346.size) return rows.length === ref.jobsEs.length && rows.every((r, i) => same295(r, ref.jobsEs[i]));
       const own = rows.filter(r => !NEW346.has(pid295(r[0]))), byId = new Map(ref.jobsEs.map(w => [w[0], w]));
       const miss = ref.jobsEs.filter(w => !own.some(r => r[0] === w[0]));
-      return own.length > 0 && own.every(r => byId.has(r[0]) && same295(r, byId.get(r[0]))) && miss.every(w => /\|care\|/.test(w[0]));
+      return own.length > 0 && own.every(r => byId.has(r[0]) && same295(r, byId.get(r[0]))) && miss.every(w => /\|(care|education)\|/.test(w[0]));
     };
     check('работа в Барселоне, испаноязычная: те же вакансии, язык и причины, что в 279.1.2 (' + jobsEs.length + '; причины о дипломе — в формате 295)', jobsEs.length > 0 && sameAll295(jobsEs), jobsEs.map((r, i) => [r, ref.jobsEs.find(w => w[0] === r[0]) || ref.jobsEs[i]]).filter(([r, w]) => !NEW346.has(pid295(r[0])) && !same295(r, w)).slice(0, 3));
     const jobsCat = was290(await pg.evaluate(B => { __live(B); __speaker({ es: 6, en: 2, cat: 0 }, 'es'); const a = __jobs(); __speaker({ es: 6, en: 2, cat: 6 }, ['es', 'cat']); const b = __jobs(); return { a, b }; }, BCN));

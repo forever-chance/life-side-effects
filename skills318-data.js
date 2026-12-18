@@ -31,7 +31,10 @@ const skills318Prof={
  // 346: медицина и уход
  pediatrician:'pediatrics',obgyn:'genmed',anesthesiologist:'genmed',psychiatrist:'genmed',radiologist:'genmed',dentist:'dentistry',
  pharmacist:'pharmacy',vet:'vet',publichealth:'publichealth',orderly:'nursing',midwife:'midwifery',paramedic:'paramedic',physio:'physio',
- masseur:'physio',psychologist:'psychology',clinpsych:'psychology',dentaltech:'dentaltech',vetassistant:'vettech',radiographer:'imaging'
+ masseur:'physio',psychologist:'psychology',clinpsych:'psychology',dentaltech:'dentaltech',vetassistant:'vettech',radiographer:'imaging',
+ // 368: педагогика
+ primaryteacher:'primary',speechtherapist:'speech',coach:'pe',langteacher:'langteach',extracurricular:'artsped',principal:'eduadmin',
+ teachingassistant:'primary'
 };
 
 // Числа.

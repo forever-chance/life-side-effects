@@ -193,6 +193,9 @@ run verify354_idol.inf node tools/verify354_idol.js
 run verify354_idol env INF=off node tools/verify354_idol.js
 run verify367_idol.inf node tools/verify367_idol.js
 run verify367_idol env INF=off node tools/verify367_idol.js
+# 368 «Профессии, шаг 4 — образование» — с индексом и INF=off.
+run verify368_prof.inf node tools/verify368_prof.js
+run verify368_prof env INF=off node tools/verify368_prof.js
 # 275.99: «Сверка №19» — с индексом (INF=off — в цикле verify27*_* выше).
 run verify27599_sverka.inf node tools/verify27599_sverka.js
 run verify355_catalog env INF=off node tools/verify355_catalog.js

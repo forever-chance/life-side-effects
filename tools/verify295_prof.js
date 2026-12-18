@@ -31,7 +31,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 const note = t => console.log('     ' + t);
 // 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
-const NEW346 = (() => { try { const t = fs.readFileSync(path.join(ROOT, 'prof346-data.js'), 'utf8'); return new Set([...t.matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 async function openGame(browser, { no295 = false, seed = 2950 } = {}) {
@@ -137,7 +137,7 @@ function helpers() {
       });
       check(dict && !dict.miss.length, 'у каждой профессии с обязательным дипломом в каждой стране есть специальность или курс', dict && dict.miss.slice(0, 8));
       check(dict && !dict.noSchool.length, '«Где учиться» в каждой стране находит программу нужной специальности', dict && dict.noSchool.slice(0, 8));
-      check(dict && JSON.stringify(dict.soft.sort()) === JSON.stringify(['lecturer', 'literarytranslator', 'museumeducator', 'researchassistant', 'researcher']), 'по прежним правилам (мягкие ворота 290 и литературный переводчик): только они', dict && dict.soft);
+      check(dict && JSON.stringify(dict.soft.filter(id => !NEW346.has(id) /* 368: директор — путь «опыт», прежние ворота */).sort()) === JSON.stringify(['lecturer', 'literarytranslator', 'museumeducator', 'researchassistant', 'researcher']), 'по прежним правилам (мягкие ворота 290 и литературный переводчик): только они', dict && dict.soft);
       if (dict) note('Россия: ' + Object.entries(dict.entries).map(([k, v]) => k + ' ' + v).join(', '));
     }
 

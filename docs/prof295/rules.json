@@ -32,7 +32,9 @@
    "careworker": {"months": 3, "hours": 5, "fee": 0.004},
    "paralegal": {"months": 4, "hours": 5, "fee": 0.006},
    "pharmacyassistant": {"months": 5, "hours": 6, "fee": 0.006},
-   "masseur": {"months": 4, "hours": 8, "fee": 0.007}
+   "masseur": {"months": 4, "hours": 8, "fee": 0.007},
+   "coach": {"months": 3, "hours": 6, "fee": 0.005},
+   "langteacher": {"months": 2, "hours": 10, "fee": 0.012}
   }
  },
  "license": {
@@ -59,7 +61,9 @@
    "paramedic": {"how": "экзамен на допуск фельдшера", "fee": 0.008, "months": 2, "chance": 0.85, "conf": "С"},
    "physio": {"how": "регистрация физиотерапевта", "fee": 0.01, "months": 2, "chance": 0.9, "conf": "Н"},
    "clinpsych": {"how": "допуск клинического психолога", "fee": 0.015, "chance": 0.85, "conf": "Н"},
-   "radiographer": {"how": "регистрация рентгенолаборанта", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"}
+   "radiographer": {"how": "регистрация рентгенолаборанта", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"},
+   "primaryteacher": {"how": "допуск учителя", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "Н"},
+   "speechtherapist": {"how": "регистрация логопеда", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"}
   },
   "countries": {
    "doctor": {
@@ -253,6 +257,25 @@
     "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
     "us": {"how": "экзамен ARRT", "fee": 0.01, "chance": 0.85, "retry": 6, "conf": "С"},
     "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.8, "retry": 12, "conf": "С"}
+   },
+   "primaryteacher": {
+    "us": {"how": "экзамены на лицензию учителя", "fee": 0.01, "chance": 0.8, "retry": 3, "conf": "С", "src": "Praxis и экзамены штатов, по памяти"},
+    "ca": {"how": "сертификат учителя провинции", "months": 2, "chance": 0.95, "conf": "С"},
+    "au": {"how": "регистрация учителя", "months": 2, "chance": 0.97, "conf": "С"},
+    "za": {"how": "регистрация в SACE", "months": 2, "chance": 0.97, "conf": "С"},
+    "th": {"how": "лицензия Teachers Council", "months": 2, "chance": 0.9, "conf": "С"},
+    "jp": {"how": "учительская лицензия", "months": 2, "chance": 0.95, "conf": "С"},
+    "kr": {"how": "конкурсный экзамен учителей", "chance": 0.4, "retry": 12, "conf": "С", "src": "임용시험, по памяти"},
+    "cn": {"how": "экзамен на сертификат учителя", "chance": 0.5, "retry": 6, "conf": "Н"},
+    "in": {"how": "экзамен CTET", "fee": 0.003, "chance": 0.2, "retry": 6, "conf": "С", "src": "CBSE: CTET сдают около 15–25%, по памяти"}
+   },
+   "speechtherapist": {
+    "us": {"how": "экзамен Praxis SLP и сертификат ASHA", "fee": 0.02, "chance": 0.85, "retry": 6, "conf": "С"},
+    "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
+    "ca": {"how": "регистрация в провинциальной коллегии", "months": 2, "chance": 0.95, "conf": "С"},
+    "de": {"how": "государственный экзамен логопеда", "chance": 0.9, "conf": "С"},
+    "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.7, "retry": 12, "conf": "С", "src": "言語聴覚士 — сдают около 70%, по памяти"},
+    "kr": {"how": "государственная квалификация логопеда", "chance": 0.8, "retry": 12, "conf": "Н"}
    }
   }
  }

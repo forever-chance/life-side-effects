@@ -44,7 +44,7 @@ const emigr310Cfg={
  // Профессии, где в части мест рабочий язык английский (доля — en страны).
  enProfs:['developer','data','qa16','gameqa','support','tools','gameplay','sysadmin','analyst','researcher','researchassistant','ux','designer','animator','engineer'],
  // Допуск по стране при дипломе другой страны (BACKLOG «Признание диплома за границей»: «осталось»).
- regProfs:['teacher','kindergarten','socialworker','pharmacyassistant'],
+ regProfs:['teacher','kindergarten','socialworker','pharmacyassistant','primaryteacher'], /* 368: учитель начальных классов — как учитель */
  // Языковая практика в месяц (уровень 0…6 — A0…C2): работа на языке страны, место «без языка», работа на английском
  // в неанглоязычной стране (английский и чуть-чуть язык страны от коллег), очная учёба на языке программы, школа у
  // ребёнка; cap — до какого уровня практика доводит сама (дальше — курсы и клубы).
