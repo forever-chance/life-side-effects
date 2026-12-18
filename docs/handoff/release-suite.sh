@@ -205,6 +205,8 @@ run verify361_bday.inf node tools/verify361_bday.js
 run verify361_bday env INF=off node tools/verify361_bday.js
 run verify362_kz.inf node tools/verify362_kz.js
 run verify362_kz env INF=off node tools/verify362_kz.js
+run verify363_step.inf node tools/verify363_step.js
+run verify363_step env INF=off node tools/verify363_step.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
