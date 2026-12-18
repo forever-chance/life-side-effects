@@ -196,6 +196,8 @@ run verify27599_sverka.inf node tools/verify27599_sverka.js
 run verify355_catalog env INF=off node tools/verify355_catalog.js
 run verify356_registry node tools/verify356_registry.js
 run verify357_kz node tools/verify357_kz.js
+run verify359_wedding.inf node tools/verify359_wedding.js
+run verify359_wedding env INF=off node tools/verify359_wedding.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
