@@ -1,0 +1,96 @@
+{
+ "about": "Черновик 371 для docs/prof290/specialties.json: три новые специальности (в конец specialties, направление education) и дописки к существующим (grads, adj). id постоянные.",
+ "new": [
+  {
+   "id": "inclusive",
+   "name": "Инклюзивное образование и тьюторство",
+   "field": "education",
+   "levels": "KCB",
+   "grads": [
+    [
+     "inclusiontutor",
+     "курс; в России и Казахстане — колледж или вуз"
+    ],
+    [
+     "teachingassistant",
+     "курс"
+    ]
+   ],
+   "adj": [
+    "speechtherapist"
+   ]
+  },
+  {
+   "id": "edpsych",
+   "name": "Педагогическая психология",
+   "field": "education",
+   "levels": "BM",
+   "grads": [
+    [
+     "schoolpsych",
+     "вуз; в большинстве стран магистратура"
+    ]
+   ],
+   "adj": [
+    "psychologist"
+   ]
+  },
+  {
+   "id": "socialped",
+   "name": "Социальная педагогика",
+   "field": "education",
+   "levels": "CB",
+   "grads": [
+    [
+     "socialpedagogue",
+     "вуз"
+    ],
+    [
+     "guardianship",
+     "вуз; в России — одна из четырёх специальностей"
+    ]
+   ],
+   "adj": [
+    "socialworker"
+   ]
+  }
+ ],
+ "add": {
+  "psychology": {
+   "grads": [
+    [
+     "schoolpsych",
+     "магистратура; в части стран ещё педагогическая подготовка"
+    ]
+   ]
+  },
+  "socialwork": {
+   "grads": [
+    [
+     "guardianship",
+     "вуз; где есть — регистрация соцработника"
+    ],
+    [
+     "socialpedagogue",
+     "вуз; в США — магистратура MSW"
+    ]
+   ]
+  },
+  "speech": {
+   "adj": [
+    "inclusiontutor"
+   ]
+  },
+  "subjectteaching": {
+   "adj": [
+    "inclusiontutor"
+   ]
+  },
+  "law": {
+   "adj": [
+    "guardianship"
+   ]
+  }
+ },
+ "notes": "levels: K курс, C колледж, B бакалавриат, M магистратура. Новые id — в конец specialties; у старых дописываются только grads и adj."
+}

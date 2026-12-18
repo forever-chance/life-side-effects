@@ -1,0 +1,286 @@
+{
+ "about": "Черновик 371 для docs/prof295/rules.json: license.profs (общее по профессии) и license.countries (по стране), course.profs. Числа — по памяти.",
+ "license": {
+  "profs": {
+   "schoolpsych": {
+    "how": "регистрация психолога",
+    "fee": 0.01,
+    "months": 2,
+    "chance": 0.9,
+    "conf": "Н"
+   },
+   "socialpedagogue": {
+    "how": "регистрация социального работника",
+    "fee": 0.005,
+    "months": 2,
+    "chance": 0.95,
+    "conf": "Н"
+   },
+   "guardianship": {
+    "how": "регистрация социального работника",
+    "fee": 0.005,
+    "months": 2,
+    "chance": 0.95,
+    "conf": "Н"
+   }
+  },
+  "countries": {
+   "schoolpsych": {
+    "us": {
+     "how": "сертификат школьного психолога штата (Praxis School Psychologist)",
+     "fee": 0.01,
+     "chance": 0.85,
+     "retry": 6,
+     "conf": "С"
+    },
+    "uk": {
+     "how": "регистрация в HCPC",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    },
+    "ca": {
+     "how": "регистрация в коллегии психологов провинции",
+     "fee": 0.015,
+     "chance": 0.85,
+     "retry": 6,
+     "conf": "С"
+    },
+    "au": {
+     "how": "регистрация в AHPRA",
+     "months": 2,
+     "chance": 0.95,
+     "conf": "В"
+    },
+    "fr": {
+     "how": "конкурс PsyEN",
+     "chance": 0.3,
+     "retry": 12,
+     "conf": "С",
+     "src": "по памяти: около четверти — трети"
+    },
+    "it": {
+     "how": "Esame di Stato психолога",
+     "chance": 0.75,
+     "retry": 6,
+     "conf": "С"
+    },
+    "es": {
+     "how": "oposiciones orientador",
+     "chance": 0.25,
+     "retry": 12,
+     "conf": "С"
+    },
+    "rs": {
+     "how": "экзамен на лицензию",
+     "chance": 0.85,
+     "retry": 6,
+     "conf": "Н"
+    },
+    "no": {
+     "how": "autorisasjon психолога",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "С"
+    },
+    "jp": {
+     "how": "экзамен 公認心理師",
+     "fee": 0.01,
+     "chance": 0.6,
+     "retry": 12,
+     "conf": "С",
+     "src": "сдают около 60%, по памяти"
+    },
+    "kr": {
+     "how": "конкурсный экзамен учителей 임용시험",
+     "chance": 0.2,
+     "retry": 12,
+     "conf": "С"
+    },
+    "cn": {
+     "how": "экзамен на сертификат учителя",
+     "chance": 0.5,
+     "retry": 6,
+     "conf": "Н"
+    },
+    "id": {
+     "how": "PPG — сертификат учителя",
+     "months": 12,
+     "chance": 0.8,
+     "conf": "С"
+    },
+    "tr": {
+     "how": "KPSS",
+     "chance": 0.3,
+     "retry": 12,
+     "conf": "С"
+    },
+    "br": {
+     "how": "регистрация в CRP",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "В"
+    },
+    "mx": {
+     "how": "cédula profesional",
+     "months": 2,
+     "chance": 0.98,
+     "conf": "С"
+    },
+    "za": {
+     "how": "экзамен совета HPCSA",
+     "fee": 0.01,
+     "chance": 0.8,
+     "retry": 6,
+     "conf": "С"
+    }
+   },
+   "socialpedagogue": {
+    "de": {
+     "how": "staatliche Anerkennung",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "В"
+    },
+    "nl": {
+     "how": "регистрация SKJ",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    },
+    "rs": {
+     "how": "экзамен на лицензию",
+     "chance": 0.85,
+     "retry": 6,
+     "conf": "Н"
+    },
+    "us": {
+     "how": "лицензия LMSW и сертификат школы",
+     "fee": 0.01,
+     "chance": 0.8,
+     "retry": 3,
+     "conf": "С"
+    },
+    "jp": {
+     "how": "экзамен 社会福祉士",
+     "fee": 0.01,
+     "chance": 0.35,
+     "retry": 12,
+     "conf": "С",
+     "src": "сдают около трети, по памяти"
+    },
+    "kr": {
+     "how": "квалификация 사회복지사",
+     "months": 2,
+     "chance": 0.95,
+     "conf": "С"
+    },
+    "cn": {
+     "how": "экзамен 社会工作者",
+     "chance": 0.3,
+     "retry": 12,
+     "conf": "Н"
+    },
+    "th": {
+     "how": "лицензия соцработника",
+     "chance": 0.85,
+     "conf": "Н"
+    },
+    "eg": {
+     "how": "вступление в синдикат",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "С"
+    },
+    "br": {
+     "how": "регистрация в CRESS",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "В"
+    },
+    "za": {
+     "how": "регистрация в SACSSP",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    },
+    "ke": {
+     "how": "регистрация в Social Workers Board",
+     "months": 2,
+     "chance": 0.9,
+     "conf": "Н"
+    }
+   },
+   "guardianship": {
+    "uk": {
+     "how": "регистрация в Social Work England",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    },
+    "ca": {
+     "how": "регистрация в коллегии соцработников",
+     "months": 2,
+     "chance": 0.95,
+     "conf": "С"
+    },
+    "nl": {
+     "how": "регистрация SKJ",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    },
+    "de": {
+     "how": "staatliche Anerkennung",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "В"
+    },
+    "it": {
+     "how": "Esame di Stato соцработника",
+     "chance": 0.8,
+     "retry": 6,
+     "conf": "С"
+    },
+    "rs": {
+     "how": "экзамен на лицензию палаты",
+     "chance": 0.85,
+     "retry": 6,
+     "conf": "Н"
+    },
+    "kr": {
+     "how": "квалификация 사회복지사",
+     "months": 2,
+     "chance": 0.95,
+     "conf": "С"
+    },
+    "th": {
+     "how": "лицензия соцработника",
+     "chance": 0.85,
+     "conf": "Н"
+    },
+    "br": {
+     "how": "регистрация в CRESS",
+     "months": 1,
+     "chance": 0.98,
+     "conf": "В"
+    },
+    "za": {
+     "how": "регистрация в SACSSP",
+     "months": 2,
+     "chance": 0.97,
+     "conf": "В"
+    }
+   }
+  }
+ },
+ "course": {
+  "profs": {
+   "inclusiontutor": {
+    "months": 3,
+    "hours": 6,
+    "fee": 0.004
+   }
+  }
+ }
+}
