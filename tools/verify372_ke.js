@@ -3,7 +3,7 @@
 // дела 253 и театр (business372-data.js, docs/names271 → org271-data.js) и открытие страны (ready снят в countries-registry.js).
 //   node tools/verify372_ke.js           — с индексом цен 294
 //   INF=off node tools/verify372_ke.js   — без индекса
-//   BASE=1 — index.html и файлы данных из REF (по умолчанию 67e8e71b — сборка 370), новые файлы Д3 из index.html снимаются: падает.
+//   BASE=1 — index.html и файлы данных из REF (по умолчанию c7b208c8 — сборка 371; до перекладки на 371 — 67e8e71b, сборка 370), новые файлы Д3 из index.html снимаются: падает.
 //   ONLY=0,1,2,3,4,5 — только эти разделы.
 // Разделы: 0 — подключение (порядок файлов, ?v=372, offline-assets, кэш 317.138, CHANGES-372, CLAUDE.md, text_audit, release-suite);
 // 1 — фильмы: 11 новых (F0581…), прежние на месте, поля, нет повторов; 2 — книги и пьесы: 17 книг (B1295…), 5 пьес (P0659…), playMeta286,
@@ -14,7 +14,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const ORD = require('./order_check');
-const BASE = process.env.BASE === '1', REF = process.env.REF || '67e8e71b' /* сборка 370 — до 372 */, INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'c7b208c8' /* сборка 371 — до 372 (после перекладки; прежде 67e8e71b — 370) */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };
 const local = f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : null;

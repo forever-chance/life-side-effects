@@ -232,7 +232,7 @@ run verify370_ke env INF=off node tools/verify370_ke.js
 run verify372_ke.inf node tools/verify372_ke.js
 run verify372_ke env INF=off node tools/verify372_ke.js
 run passport_new_ke env CC=ke node tools/country_passport.js --check-new
-run verify_newcountry_ke env CC=ke REF=67e8e71b node tools/verify_newcountry.js
+run verify_newcountry_ke env CC=ke REF=c7b208c8 node tools/verify_newcountry.js   # 372: REF — сборка 371 (последняя с ke ready:false)
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

@@ -75,7 +75,7 @@ function futureFilm269(ym,k){
  if(!filmStories269.length)return null;
  const plan=futureOrder269(),n=futureSlot269(ym,k),L=filmStories269.length,row=filmStories269[plan.order[n%L]],title=futureTitle269(n);
  const f=withSeed269(films269().seed^Math.imul(n+1,2654435761),()=>{
-  const codes=liveCountries357(Object.keys(countries)).filter(c=>c!=='kz') /* 357; 360: прежние 25 — иначе у показанных премьер меняется режиссёр */,code=Math.random()<.4?'us':pick(codes),gender=pick(['f','m']);
+  const codes=liveCountries357(Object.keys(countries)).filter(c=>inGroup(c,'early14')||inGroup(c,'late11')) /* 357; 360: прежние 25 — иначе у показанных премьер меняется режиссёр; 372: и без ke — любые новые страны (не из 25 исходных) */,code=Math.random()<.4?'us':pick(codes),gender=pick(['f','m']);
   // Не name(): он помнит выданные имена и во второй раз дал бы другого режиссёра.
   const given=pick(countries[code].names[gender==='m'?1:0]);
   const director=typeof fullName256==='function'?fullName256(given,defaultParts256(code,gender),code):given;

@@ -278,7 +278,7 @@ function premiereFilm271(ym,k,story,ti){
  const seed=films269().seed,id='H'+ym+'-'+k+'-'+story.id+'-'+ti,key=seed+':'+id;
  if(premiereById271.has(key))return premiereById271.get(key);
  const f=withSeed269((seed^Math.imul(ym*4+k+1,2246822519)^0x271)>>>0,()=>{
-  const codes=liveCountries357(Object.keys(countries)).filter(c=>c!=='kz') /* 357; 360: прежние 25 — иначе у показанных премьер меняется режиссёр */,code=Math.random()<.4?'us':pick(codes),gender=pick(['f','m']);
+  const codes=liveCountries357(Object.keys(countries)).filter(c=>inGroup(c,'early14')||inGroup(c,'late11')) /* 357; 360: прежние 25 — иначе у показанных премьер меняется режиссёр; 372: и без ke — любые новые страны (не из 25 исходных) */,code=Math.random()<.4?'us':pick(codes),gender=pick(['f','m']);
   const given=pick(countries[code].names[gender==='m'?1:0]);
   const director=typeof fullName256==='function'?fullName256(given,defaultParts256(code,gender),code):given;
   const genre=filmGenreFromStory269[story.genre]||(story.genre==='Нон-фикшен'?'Документальный':story.genre);

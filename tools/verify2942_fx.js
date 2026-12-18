@@ -25,7 +25,7 @@ const CC = require('./lib/countries').ALL.slice() /* 357: реестр — го�
 const read = f => BASE ? cp.execFileSync('git', ['show', REF + ':' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }) : fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 function sandbox() {
-  const fx = { nl: 1, fr: 1, es: 1, de: 1, it: 1, rs: 1, ru: 85.3, us: 1.1326, uk: .84, ca: 1.4393, kr: 1346, cn: 7.19, br: 6.31, mx: 23.14, jp: 130.38, au: 1.56, tr: 15.23, za: 18.1, th: 37.7, no: 9.99, in: 84.2, id: 16100, eg: 17.87, ma: 10.47, pl: 4.6, kz: 489.06 /* 360 */ };
+  const fx = { nl: 1, fr: 1, es: 1, de: 1, it: 1, rs: 1, ru: 85.3, us: 1.1326, uk: .84, ca: 1.4393, kr: 1346, cn: 7.19, br: 6.31, mx: 23.14, jp: 130.38, au: 1.56, tr: 15.23, za: 18.1, th: 37.7, no: 9.99, in: 84.2, id: 16100, eg: 17.87, ma: 10.47, pl: 4.6, kz: 489.06 /* 360 */, ke: 129.6 /* 372: Кения открыта — курс 2021 из economy97 (без него песочница брала 1, и реальный курс ke в 2030 выходил 0,03) */ };
   const ctx = { console, Math: Object.create(Math), window: {}, navigator: { webdriver: false } };
   ctx.Math.random = () => { ctx.rnd = (ctx.rnd || 0) + 1; return .5; };
   ctx.countries = Object.fromEntries(CC.map(cc => [cc, { name: cc, cost: 1000, wage: 2000, move: 500, tuition: 300, currency: '¤' }]));
