@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'names271')
 GROUPS = ['slavic', 'germanic', 'english', 'romance', 'asia', 'south']
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-ALL = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+ALL = list(_C357.KNOWN)  # 357: готовые страны (были вшиты 25); 370: и те, что заводятся (ready:false) — частоты Кении лежат рядом
 ERAS = ['old', 'mid', 'modern', 'new']
 CYR = re.compile(r"^[А-Яа-яЁё][А-Яа-яЁё’' \-]*[А-Яа-яЁё]$|^[А-ЯЁ]$")
 

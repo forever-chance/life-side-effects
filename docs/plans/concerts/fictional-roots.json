@@ -1290,6 +1290,70 @@
     "NOVA"
    ],
    "roots": 40
+  },
+  "sw": {
+   "gendered": 0,
+   "adj_after": 1,
+   "nouns": [
+    "Jua",
+    "Mvua",
+    "Upepo",
+    "Nyota",
+    "Bahari",
+    "Safari",
+    "Mwezi",
+    "Pwani",
+    "Sauti",
+    "Nuru",
+    "Simba",
+    "Kilele",
+    "Msitu",
+    "Ngoma",
+    "Moto",
+    "Savanna"
+   ],
+   "adjs": [
+    "Kali",
+    "Mpya",
+    "Tamu",
+    "Safi",
+    "Kubwa",
+    "Nzuri",
+    "Yetu",
+    "Moja"
+   ],
+   "firsts": [
+    "Wanjiku",
+    "Otieno",
+    "Akinyi",
+    "Kamau",
+    "Njeri",
+    "Kiprop",
+    "Achieng",
+    "Mutua"
+   ],
+   "lasts": [
+    "Mwangi",
+    "Odhiambo",
+    "Wanjiru",
+    "Kipchoge",
+    "Mutiso",
+    "Omondi",
+    "Wafula",
+    "Njoroge"
+   ],
+   "the": "The {n}s",
+   "ens": "{last} Ensemble",
+   "and": "&",
+   "dj": [
+    "{n} {d}",
+    "{first} {n}",
+    "{n}"
+   ],
+   "idol": [
+    "NOVA"
+   ],
+   "roots": 40
   }
  },
  "country_lang": {
@@ -1532,6 +1596,16 @@
     "en",
     0.15
    ]
+  ],
+  "ke": [
+   [
+    "sw",
+    0.6
+   ],
+   [
+    "en",
+    0.4
+   ]
   ]
  },
  "genre_base": {
@@ -1658,6 +1732,10 @@
   },
   "kz": {
    "estrada": 6,
+   "folk": 3
+  },
+  "ke": {
+   "afro": 30,
    "folk": 3
   }
  },

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(MEET, 'src'))
 import build_exhibits as E  # noqa: E402
 
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-C25 = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+C25 = list(_C357.KNOWN)  # 357: готовые страны (были вшиты 25); 370: и те, что заводятся (ready:false)
 
 
 def main():

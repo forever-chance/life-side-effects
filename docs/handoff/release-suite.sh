@@ -222,6 +222,10 @@ run verify_newcountry_kz env CC=kz REF=ca2696e4 node tools/verify_newcountry.js
 # 366 «Кения, основа»: данные основы ke (ready:false); паспорт --check-new — дыры только культура Д3 (verify_newcountry §1 — FAIL до Д3)
 run verify366_ke.inf node tools/verify366_ke.js
 run verify366_ke env INF=off node tools/verify366_ke.js
+# 370 «Кения, Д2»: живая страна (праздники, 277m, концерты, частоты имён, интернатура, поиск работы, смертность), ready:false
+run verify370_ke.inf node tools/verify370_ke.js
+run verify370_ke env INF=off node tools/verify370_ke.js
+run verify_newcountry_ke env CC=ke REF=ce6ba085 node tools/verify_newcountry.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

@@ -60,6 +60,7 @@ async function life(browser, i, off) {
   const seed = SEED * 1000 + i;
   const cmp = process.env.CMP337 === '1', on337 = cmp ? !off : process.env.CAREER337 === 'on';
   if (on337) await ctx.addInitScript(() => { window.__career337On = 1; });
+  if (require('./lib/countries').PENDING.includes(CC[i % CC.length])) await ctx.addInitScript(() => { window.__countries357All = true; }); /* 370: страна, которая заводится (ready:false), — открыта под webdriver */
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let now = 1.7e12; Date.now = () => (now += 7); }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -83,6 +84,7 @@ async function life(browser, i, off) {
   await pg.evaluate(() => { try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {} });
   await pg.evaluate(HARNESS);
   await pg.evaluate(policy, i);
+  if (process.env.SEEK) await pg.evaluate(([cc, v]) => { jobs299[cc].seek[0] = v; }, [cc, +process.env.SEEK]); /* 370: проба «до/после» срока поиска страны */
   if (process.env.ENGAGED === '1') await pg.evaluate(() => { window.__engaged305 = true; });
   // 337: помесячный след для срока поиска (только чтение).
   await pg.evaluate(() => {
@@ -133,9 +135,9 @@ function spells337(sp) {
 }
 function med337(a) { if (!a.length) return '—'; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }
 function summary337(out) {
-  if (process.env.CMP337 !== '1') return;
   for (const b of [false, true]) {
     const rs = out.filter(r => r.off === b && r.spells), all = [], by = {};
+    if (!rs.length) continue; /* 370: срок поиска печатается всегда (был только при CMP337) */
     for (const r of rs) for (const [cc, n] of r.spells) { all.push(n); (by[cc] ??= []).push(n); }
     console.log((b ? 'БЕЗ 337' : 'С 337  ') + ' · поиск работы, мес.: медиана ' + med337(all) + ' (n ' + all.length + ') · по странам: ' + Object.entries(by).map(([k, v]) => k + ' ' + med337(v) + '/' + v.length).join(', '));
   }
