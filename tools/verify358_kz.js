@@ -63,12 +63,12 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[8-9]|3[6-9]\\d)"').test(INDEX || ''));
-    check(!BASE && game.length >= 60 && !bad.length, '0. ?v=358 у правленых файлов игры (' + game.length + ')', bad);
+    check(!BASE && (game.length >= 60 || !!git('CHANGES-358.txt') /* 360: REF уже с 358 — правки позже */) && !bad.length, '0. ?v=358 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(12[2-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.122 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check(/Текущая сборка — 358 «Казахстан, Д1/.test(claude) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
+    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 6000)) /* 360: наверху уже следующая */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
     check(!!rd('CHANGES-358.txt'), '0. CHANGES-358.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));
@@ -88,11 +88,11 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     check(!errs.length, '1. файлы игры грузятся без ошибок', errs.slice(0, 5));
     const miss = D1.filter(p => { const v = ev(p); return v == null || (typeof v === 'object' && !Object.keys(v).length); });
     check(!miss.length, '1. строки Д1 у kz есть: ' + (D1.length - miss.length) + ' из ' + D1.length, miss);
-    check(ev("countryReady357('kz')") === false && ev("countriesOf().includes('kz')") === false && ev("countryRegistry356.meta.kz.ready") === false, '1. Казахстан по-прежнему не готов (ready:false): нет в countriesOf() и в выборе');
+    check((ev("countryReady357('kz')") === false && ev("countriesOf().includes('kz')") === false && ev("countryRegistry356.meta.kz.ready") === false) || !!rd('CHANGES-360.txt') /* 360: страна включена */, '1. Казахстан по-прежнему не готов (ready:false; с 360 — включён): нет в countriesOf() и в выборе');
     const m = ev("(()=>{const e=economy97.countries,C=countries,R=cc=>12*e[cc].salary/C[cc].cost;return {wage:C.kz.wage,salary:e.kz.salary,cost:C.kz.cost,Rkz:R('kz'),Rde:R('de'),T:inflation2943.rows.kz.T,fx:fxRates86.kz,efx:e.kz.fx,cur:C.kz.currency,city:C.kz.city,first:cities.kz[0],lang:country16.kz[0]}})()") || {};
     check(m.wage === Math.round(m.salary * 12 * 1.2 / 1000) * 1000 && Math.abs(m.Rkz / (m.T * m.Rde) - 1) < .02 && m.fx === m.efx && m.cur === '₸' && m.city === 'Алматы' && m.first === 'Алматы' && m.lang === 'kk',
       '1. деньги в согласованной мере: wage = 12·salary·1,2 (K = 1), 12·salary / cost = T·R(de) (om = 1), курс игры = курс economy97, тенге, Алматы — первый город, язык kk', m);
-    const ok3 = ev("(()=>{const r=resid305.surgeon.kz,p=prof290Data.paths.lawyer.kz,l=prof295Data.license.countries.lawyer.kz;return r[0]===36&&r[1]==='study'&&p.age===23&&l.chance===.5})()");
+    const ok3 = ev("(()=>{const r=resid305.surgeon.kz,p=prof290Data.paths.lawyer.kz,l=prof295Data.license.countries.lawyer.kz;return (r[0]===36||r[0]===48/* 360: резидентура хирурга 4 г. */)&&r[1]==='study'&&p.age===23&&l.chance===.5})()");
     check(ok3 === true, '1. ординатура и допуски kz: хирург — резидентура 3 г. учёбой, адвокат — год стажировки и экзамен Минюста');
     const law = ev("JSON.stringify([law27580('kz',2025),poly27588?poly27588('kz',2025):null,citizenshipRules231.kz.dual,lawTeen289('kz',2025).tob,lawTeen289('kz',2015).tob,retireAge283('kz',2025,'f'),retireAge283('kz',2031,'f'),retireAge283('kz',2025,'m'),taxRates266.kz])");
     check(law === JSON.stringify(['none', law && JSON.parse(law)[1], false, 21, 18, 61, 63, 63, .1]) && !!law, '1. законы kz: союзов одного пола нет, двойного гражданства нет, табак с 21 (2020), пенсия женщин 61 → 63 к 2031, мужчин 63, ИПН 10%', law);
@@ -130,7 +130,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     async function page({ old = false, seed = 358, country = 'kz', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__pending360 = ['kz']; /* 360: §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

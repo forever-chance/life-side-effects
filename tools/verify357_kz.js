@@ -31,7 +31,9 @@ const rd = f => BASE ? git(f) : local(f);
 const INDEX = rd('index.html'), OLDINDEX = git('index.html');
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
-const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
+/* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
+const K360 = !require('./lib/countries').PENDING.length;
+const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 357') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
@@ -73,9 +75,9 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
     check(F.live && j(F.live([...C25.split(' '), 'kz', 'hr'])) === j([...C25.split(' '), 'hr']) && j(F.live(['kz'])) === '[]' && j(F.live(null)) === '[]', '1. liveCountries357 — без kz, порядок прежний');
     check(F.sur && F.sur('ru') === 'ru' && F.sur('pl') === 'pl' && F.sur('kz') === 'ru' && C25.split(' ').filter(cc => F.sur(cc)).join() === 'ru,pl', '1. surnameRule357: ru, pl, kz — как ru, у остальных 23 — нет');
     check(j(F.of('gendered')) === '["ru","pl","kz"]' && F.inGroup('kz', 'gendered') && !F.inGroup('kz', 'eu') && !F.inGroup('kz', 'euro') && !F.inGroup('kz', 'south'), '1. группы: gendered = [ru pl kz]; в eu, euro, south kz нет');
-    check(j(C.ALL) === j(C25.split(' ')) && j(C.KNOWN) === j(R.known) && j(C.PENDING) === '["kz"]' && C.ready('ru') && !C.ready('kz'), '1. tools/lib/countries.js: ALL — 25 готовых, KNOWN, PENDING, ready');
+    check((K360 ? j(C.ALL) === j([...C25.split(' '), 'kz']) && j(C.PENDING) === '[]' && C.ready('kz') : j(C.ALL) === j(C25.split(' ')) && j(C.PENDING) === '["kz"]' && !C.ready('kz')) && j(C.KNOWN) === j(R.known) && C.ready('ru'), '1. tools/lib/countries.js: ALL — готовые (360: и kz), KNOWN, PENDING, ready');
     let py = ''; try { py = cp.execSync('python3 -c "import sys; sys.path.insert(0, \'tools/lib\'); import countries as C; print(\' \'.join(C.ALL)); print(\' \'.join(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) { py = String(e.message); }
-    check(!BASE && py.split('\n')[0] === C25 && py.split('\n')[1] === 'kz', '1. tools/lib/countries.py: ALL — 25, PENDING — kz', py);
+    check(!BASE && py.split('\n')[0] === C25 + (K360 ? ' kz' : '') && py.split('\n')[1] === (K360 ? '' : 'kz'), '1. tools/lib/countries.py: ALL — 25 (360: и kz), PENDING — kz (360: пусто)', py);
     // Места, где игра выбирает страну для жизни, — через реестр.
     const sites = { 'game.js': 3, 'chapter.js': 3, 'careers68.js': 1, 'children55.js': 2, 'creation36.js': 2, 'education.js': 1, 'outcomes.js': 1, 'events54.js': 1, 'family-school.js': 1,
       'fixes27529.js': 1, 'family-travel53.js': 1, 'family54.js': 1, 'films269.js': 1, 'stories271.js': 1, 'interface70.js': 1, 'jobs270.js': 1, 'trajectory16.js': 1, 'language-stays53.js': 1,
@@ -148,7 +150,7 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
     async function page({ old = false, seed = 357, country = 'ru', age = '0', gender = 'f' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; /* 360 */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
