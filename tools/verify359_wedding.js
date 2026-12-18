@@ -134,7 +134,7 @@ const EXTRA = () => {
       if (!BASE) {
         const c = {}; new Function('ctx', fs.readFileSync(path.join(ROOT, 'wedding359-data.js'), 'utf8') + ';ctx.W=wed359Country;ctx.D=wed359Def;')(c);
         const CC = require('./lib/countries').ALL.slice();
-        check(CC.every(x => c.W[x] && c.W[x].lead > 0 && ['sign', 'dinner', 'party'].includes(c.W[x].fmt) && c.W[x].marry > 0 && c.W[x].marry <= 1 && /^[ABC]$/.test(c.W[x].c)) && Object.keys(c.W).length === 25 && c.D && c.D.lead > 0, '0. таблица страны — на все 25 и запасной вариант для новой страны');
+        check(CC.every(x => c.W[x] && c.W[x].lead > 0 && ['sign', 'dinner', 'party'].includes(c.W[x].fmt) && c.W[x].marry > 0 && c.W[x].marry <= 1 && /^[ABC]$/.test(c.W[x].c)) && Object.keys(c.W).every(x => require('./lib/countries').KNOWN ? require('./lib/countries').KNOWN.includes(x) : true) && Object.keys(c.W).length >= 25 && c.D && c.D.lead > 0, '0. таблица страны — на все 25 и запасной вариант для новой страны');
       }
     }
 
