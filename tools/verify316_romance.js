@@ -123,7 +123,7 @@ async function born(pg, country = 'es') {
       const signs = keys.map(k => new Set(ids.map(id => Math.sign(F[id]?.[k] || 0)).filter(Boolean)).size);
       return { n: cc.length, miss, keys, bad, signs };
     });
-    check(r.n === 25 && Array.isArray(r.miss) && r.miss.length === 0, '0. таблица стран romance316Country — все 25 (date, pair, marry, wed, уверенность)', r.miss || r);
+    check(r.n === require('./lib/countries').ALL.length /* 360: и kz */ && Array.isArray(r.miss) && r.miss.length === 0, '0. таблица стран romance316Country — все 25 (date, pair, marry, wed, уверенность)', r.miss || r);
     check(r.keys?.length === 5 && r.bad?.length === 0 && r.signs?.every(n => n === 1), '1. черты: ключи love.* (5), у каждого один знак, спорных пар нет', r);
   }
 

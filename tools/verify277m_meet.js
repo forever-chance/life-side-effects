@@ -129,7 +129,7 @@ async function helpers(pg) {
     });
     check(!!data && data.ma.includes('ma') && data.tt.includes('tt') && data.au.includes('au') && data.ca.includes('ca-ind') && data.jp.includes('jp'), '3. кухни по происхождению (марокканское, татарское, коренное — по стране)', data);
     check(!!data && data.same && data.year && data.season, '3. выставки: один сезон — те же, другой год или сезон — другие', data && { a: data.a, b: data.b });
-    check(!!data && data.n === 25 && !data.bad.length, '3. все 25 стран: в каждом городе 3+ музея с выставками, 3+ блюда', data && data.bad.slice(0, 10));
+    check(!!data && data.n === require('./lib/countries').ALL.length /* 360: и kz */ && !data.bad.length, '3. все 25 стран: в каждом городе 3+ музея с выставками, 3+ блюда', data && data.bad.slice(0, 10));
 
     // 4. Итог согласован с исходом
     const oc = await pg.evaluate(() => {

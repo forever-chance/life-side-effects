@@ -144,7 +144,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
         return { n: cc.length, bad, rows };
       });
       {
-        check(r.n === 25 && !r.bad?.length, '1. elder338Country — все 25 стран, hr/st/pl/c/src', r.bad || r);
+        check(r.n === require('./lib/countries').ALL.length /* 360: и kz */ && !r.bad?.length, '1. elder338Country — все 25 стран, hr/st/pl/c/src', r.bad || r);
         note('1. помощница 8 ч/нед. · место · прежняя цена (в % средней месячной зарплаты): ' + JSON.stringify(r.rows));
         ck(() => r.rows.us[0] > r.rows.nl[0] * 4 && r.rows.us[1] > r.rows.jp[1] * 5, '1. в США помощница и место заметно дороже, чем в Нидерландах и Японии', r.rows);
       }

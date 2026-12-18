@@ -147,7 +147,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
       });
       if (r.error) check(false, '1–2: ошибка', r.error);
       else {
-        check(r.n === 25 && r.draftAll, '1. служба: строка на все 25 стран с уверенностью и источником');
+        check(r.n === require('./lib/countries').ALL.length /* 360: и kz */ && r.draftAll, '1. служба: строка на все 25 стран с уверенностью и источником');
         check(r.realOk, '1. прошлое: список настоящих событий — id уникальны, уверенность A/B/C, год до 2026');
         check(r.pastAll && !r.pastAll.length && r.pastKr?.length >= 3, '1. прошлые новости есть у всех 25 стран (шаги таблиц законов и список)', r);
         note('Корея, прошлое: ' + (r.pastKr || []).join('; '));
@@ -285,7 +285,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         s.inf294.seed = keep; s.year = yk; s.news333.runs = [[news333Cfg.fut, 9999]]; s.news333.mode = 'rand'; genCache333 = { k: null, m: {} };
         return out;
       });
-      check(!tg.error && tg.n === 12 * 5 * 25 && tg.bad === 0, '3. «как в жизни» в год Y: объявленное и действующее не меняется (12 зёрен × 25 стран × 5 лет)', tg);
+      check(!tg.error && tg.n === 12 * 5 * require('./lib/countries').ALL.length /* 360: и kz */ && tg.bad === 0, '3. «как в жизни» в год Y: объявленное и действующее не меняется (12 зёрен × 25 стран × 5 лет)', tg);
       check(lf.lifeOnly && lf.plLaw, '3. «как в жизни» с начала: новостей по зерну нет, законы после 2026 стоят (Польша, пенсия Кореи)', lf);
       check(lf.menu?.o?.length === 2 && lf.set?.o?.some(o => /^Будущее · /.test(o.label)), '3. «Помощь» → «Настройки» → «Будущее · …»: два варианта', lf.set?.o?.map(o => o.label));
 

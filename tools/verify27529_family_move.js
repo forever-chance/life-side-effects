@@ -64,7 +64,7 @@ async function page(browser, seed, country, age = '0') {
   try {
     const { pg, ctx } = await page(browser, 27529, 'eg');
     const all = await pg.evaluate(() => (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */);
-    check(all.length === 25, '25 стран', all.length);
+    check(all.length === require('./lib/countries').ALL.length /* 360: и kz */, 'все готовые страны', all.length);
 
     // 1–3. Шанс, веса, доля детств с переездом — правилом autonomousFamilyMove, переезд подменён счётчиком.
     const r = await pg.evaluate((all) => {
@@ -117,8 +117,8 @@ async function page(browser, seed, country, age = '0') {
     const rates = Object.entries(r.rate);
     check(rates.every(([, v]) => v >= .004 && v <= .022), 'шанс переезда в год 0,7…1,6% во всех странах (±шум)', r.rate);
     check(r.rate.eg > r.rate.no * 1.5, 'из Египта переезжают чаще, чем из Норвегии', { eg: r.rate.eg, no: r.rate.no });
-    const finite = Object.values(r.dest).every(d => Object.keys(d).length === 24 && Object.values(d).every(w => Number.isFinite(w) && w > 0));
-    check(finite, 'веса: 24 страны, конечны и положительны', r.dest.eg);
+    const finite = Object.values(r.dest).every(d => Object.keys(d).length === require('./lib/countries').ALL.length - 1 /* 360 */ && Object.values(d).every(w => Number.isFinite(w) && w > 0));
+    check(finite, 'веса: все страны, кроме своей, конечны и положительны', r.dest.eg);
     const w = r.dest.eg || {};
     check((w.us || 0) > (w.rs || 0) * 2 && (w.no || 0) > (w.mx || 0) * 2, 'из Египта в богатую страну вероятнее, чем в бедную', w);
     const wr = r.dest.rs || {};

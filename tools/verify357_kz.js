@@ -58,7 +58,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     let es = ''; try { acorn.parse(rd('countries-registry.js') || '', { ecmaVersion: 2015 }); } catch (e) { es = e.message; }
     check(!BASE && !es, '0. countries-registry.js — без синтаксиса новее ES2015', es);
     const claude = rd('CLAUDE.md') || '';
-    check(/Текущая сборка — 35[7-9]/.test(claude) /* 358: и после 357 */ && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
+    check(/Текущая сборка — 3(5[7-9]|[6-9]\d)/.test(claude) /* 358: и после 357 */ && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
     check(!!rd('CHANGES-357.txt') && /country357-data\.js/.test(rd('tools/text_audit.py') || ''), '0. CHANGES-357.txt; country357-data.js — в LIVE_DATA text_audit');
   }
   // ---------- 1. Реестр ----------
@@ -137,7 +137,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     // Кухня: ключ kz (был kk, как язык).
     const mc = vm.createContext({}); try { vm.runInContext((rd('meet277-data.js') || '') + ';this.D=meet277Data;', mc); } catch (e) {}
     const D = mc.D;
-    check(D && D.cuisines.kz && !D.cuisines.kk && D.cuisines.kz[0] === 'Казахская кухня' && D.origins['казахское'] === 'kz' && D.cuisines.kz[2].every(r => /^kz-\d+$/.test(r[0])) && !(D.cuisines.kz[1]),
+    check(D && D.cuisines.kz && !D.cuisines.kk && D.cuisines.kz[0] === 'Казахская кухня' && D.origins['казахское'] === 'kz' && D.cuisines.kz[2].every(r => /^kz-\d+$/.test(r[0])) && (K360 ? D.cuisines.kz[1] === 'kz' : !(D.cuisines.kz[1])) /* 360: своя страна кухни — kz */,
       '2. meet277-data: «Казахская кухня» — ключ kz, блюда kz-N, происхождение «казахское» → kz; своей страны у кухни пока нет (Д2)');
     let mb = ''; try { mb = cp.execSync('python3 tools/meet277_build.py --check', { cwd: ROOT }).toString(); } catch (e) { mb = 'FAIL ' + e.message; }
     check(!BASE && /собран из текущих данных/.test(mb), '2. meet277_build.py --check — данные собраны из источника', mb);

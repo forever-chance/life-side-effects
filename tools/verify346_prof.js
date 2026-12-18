@@ -157,7 +157,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       const ros = pg => ev(pg, () => { const o = {}; for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });
       const ra = await ros(A.pg), rc = await ros(C.pg);
       const diff = Object.keys(rc).filter(k => ra[k] !== rc[k]);
-      check(Object.keys(rc).length === 180 && !diff.length, '1. работодатели 271: набор организаций всех 180 городов — как без 346', diff.slice(0, 3));
+      check(Object.keys(rc).length === 180 + (require('./lib/countries').ALL.includes('kz') ? 7 : 0) /* 360: и 7 городов kz */ && !diff.length, '1. работодатели 271: набор организаций всех 180 городов — как без 346', diff.slice(0, 3));
       const sh = await ev(B.pg, () => ({ inList: professions16.filter(p => NEWS.includes(p.id)).length, dent: profession16('dentist') && profession16('dentist').field, all: NEWS.every(id => profession16(id) && profession16(id).title) }));
       check(sh.dent === 'medicine' && sh.all && sh.inList === 0, '1. офлайн-откат: сборка без prof346*.js находит 19 профессий по id (fixes27590-q.js), в списке professions16 их нет — доска, люди и работодатели как были', sh);
       check(JSON.stringify(b.ids) === JSON.stringify(base), '1. офлайн-откат: professions16 прежней сборки не меняется', b.ids.slice(-3));
@@ -345,7 +345,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(!r.error && r.skills.length === 0, '5. навык 318 у каждой профессии игры', r.skills);
       check(!r.error && r.lvl.every(Boolean), '5. profLevel318 считается у новых', r.lvl);
       check(!r.error && r.lad === 'Ведущий стоматолог' && r.max === 2, '5. лестница 275.24: названия ступеней, предел ассистента ветеринара', [r.lad, r.max, r.ladder]);
-      check(!r.error && r.emp.n === 180 * 19 && !r.emp.bad.length, '5. работодатели: новые профессии — в организациях города своей (или соседней) сферы, своё место — где оно есть', r.emp.bad.slice(0, 5));
+      check(!r.error && r.emp.n === (180 + (require('./lib/countries').ALL.includes('kz') ? 7 : 0)) * 19 /* 360 */ && !r.emp.bad.length, '5. работодатели: новые профессии — в организациях города своей (или соседней) сферы, своё место — где оно есть', r.emp.bad.slice(0, 5));
       check(!r.error && r.prac && r.pracWhyNo && r.pracWhyYes === '', '5. своя практика 343: массажист — после курса', [r.pracWhyNo, r.pracWhyYes]);
       check(!r.error && r.heavy === 'heavy', '5. санитар — тяжёлая работа 315');
       check(!r.error && r.pool[0] === false && r.pool[1] === false && r.pool[2] === false, '5. люди мира: новые профессии в пул выбора работы не попадают (прежние индекс и поток)', r.pool);

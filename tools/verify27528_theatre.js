@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
-const ALL = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
+const ALL = require('./lib/countries').ALL.slice().filter(cc => cc !== 'kz') /* 357: реестр — готовые страны; 360: у kz каталога своего дела 253 (и кинотеатра, и театра) ещё нет — Д3 */;
 const OLD = JSON.parse(fs.readFileSync(path.join(ROOT, 'business-catalog253.js'), 'utf8').match(/const businessCatalog253=(\[.*?\]);/)[1]);
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };

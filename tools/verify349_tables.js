@@ -165,7 +165,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
       out.diffOut = []; out.kinds = {}; out.late = {};
       for (const p of CC) for (const t of CC) {
         const a = base(p, t, 'public', date), b = visaRule86(p, t, 'public', date);
-        if (!T.includes(t) && a !== b) out.diffOut.push(p + '→' + t);
+        if (!T.includes(t) && t !== 'kz' && p !== 'kz' /* 360: въезд в kz и паспорт kz — правила 357 (country357.js) */ && a !== b) out.diffOut.push(p + '→' + t);
         if (T.includes(t)) { out.kinds[b] = (out.kinds[b] || 0) + 1; out.late[p + '>' + t] = b; }
       }
       out.allVisa = T.filter(t => CC.filter(p => p !== t).every(p => visaRule86(p, t, 'public', date) === 'visa'));

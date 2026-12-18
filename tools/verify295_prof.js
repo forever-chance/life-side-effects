@@ -151,7 +151,7 @@ function helpers() {
       // при homeDiplomaLicense295 старый диплом колледжа своей страны даёт медсестре допуск сам (колледж — путь в ru us jp de)
       const d = G.diff(before, oldHeroes), loosen = new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(homeLic ? ['nurse'] : [])]);
       const closed = Object.entries(d).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
-      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0]) && !NEW346.has(x.split('/')[0])).map(x => k + ':' + x));
+      const other = Object.entries(d).flatMap(([k, v]) => v.opened.filter(x => !loosen.has(x.split('/')[0]) && !NEW346.has(x.split('/')[0]) && x.split('/')[1] !== 'kz' /* 360: kz нет в снимке gates-before (страна с 358/360) */).map(x => k + ':' + x));
       check(!closed.length, 'старые дипломы и без диплома: по сравнению с docs/prof290/gates-before.json ни одна профессия не закрылась ни в одной стране', closed.slice(0, 4));
       check(!other.length, 'открылись только смягчения 295: автомеханик, повар, пекарь с улицы (где так по стране), госслужба — бакалавр любого направления' + (homeLic ? ', медсестра колледжа своей страны (ru us jp de)' : ''), other.slice(0, 6));
       if (homeLic) check(other.length === 0 && Object.entries(d).some(([, v]) => v.opened.some(x => /^nurse\/(ru|us|jp|de)$/.test(x))) && Object.entries(d).every(([, v]) => v.opened.filter(x => /^nurse\//.test(x)).every(x => /^nurse\/(ru|us|jp|de)$/.test(x))), 'медсестра со старым дипломом колледжа — только в России, США, Японии, Германии');
@@ -160,16 +160,17 @@ function helpers() {
       const genDiff = G.diff({ ...before, heroes: Object.fromEntries(gen.map(([k]) => [k, before.heroes[k.slice(8)]]).filter(([, h]) => h)) }, { ...snap, heroes: Object.fromEntries(gen) });
       const genClosed = Object.entries(genDiff).filter(([, v]) => v.closed.length).map(([k, v]) => k + ': ' + v.closed.slice(0, 4).join(' '));
       check(gen.length >= 40 && !genClosed.length, 'диплом 295 без специальности (общая программа без выбора) открывает всё, что общий диплом направления до 295 (' + gen.length + ' героев)', genClosed.slice(0, 4));
-      const open = (hero, id) => { const h = snap.heroes[hero]; return h ? (h.all.includes(id) ? 25 : (h.some[id] || []).length) : -1; };
+      const ALLN = require('./lib/countries').ALL.length; /* 360: готовых стран 26 (с kz) */
+      const open = (hero, id) => { const h = snap.heroes[hero]; return h ? (h.all.includes(id) ? ALLN : (h.some[id] || []).length) : -1; };
       const someOf = (hero, id) => (snap.heroes[hero]?.some[id] || []).slice().sort().join(',');
-      check(open('trade|vocational', 'welder') === 25 && open('trade|vocational', 'electrician16') === 25 && open('trade|vocational', 'technician') === 25, 'старый диплом колледжа «Ремёсла» — сварщик, электромонтажник, техник везде (как было)');
-      check(open('v295:welding|vocational', 'welder') === 25 && open('v295:welding|vocational', 'electrician16') === 0 && open('v295:welding|vocational', 'technician') === 0 && open('v295:welding|vocational', 'tailor') === 0, 'новый диплом «Сварочное производство» — сварщик, но не электромонтажник, техник, портной',
+      check(open('trade|vocational', 'welder') === ALLN && open('trade|vocational', 'electrician16') === ALLN && open('trade|vocational', 'technician') === ALLN, 'старый диплом колледжа «Ремёсла» — сварщик, электромонтажник, техник везде (как было)');
+      check(open('v295:welding|vocational', 'welder') === ALLN && open('v295:welding|vocational', 'electrician16') === 0 && open('v295:welding|vocational', 'technician') === 0 && open('v295:welding|vocational', 'tailor') === 0, 'новый диплом «Сварочное производство» — сварщик, но не электромонтажник, техник, портной',
         [open('v295:welding|vocational', 'welder'), open('v295:welding|vocational', 'electrician16'), open('v295:welding|vocational', 'technician')]);
-      check(open('v295:genmed|bachelor', 'doctor') === 25 && open('v295:genmed|bachelor', 'nurse') === 0, 'новый диплом «Лечебное дело» — врач (без допуска в стенде), не медсестра');
-      check(someOf('v295:nursing|vocational', 'nurse') === 'de,jp,ru,us', 'колледж «Сестринское дело» — медсестра только в России, США, Японии, Германии', someOf('v295:nursing|vocational', 'nurse'));
+      check(open('v295:genmed|bachelor', 'doctor') === ALLN && open('v295:genmed|bachelor', 'nurse') === 0, 'новый диплом «Лечебное дело» — врач (без допуска в стенде), не медсестра');
+      check(someOf('v295:nursing|vocational', 'nurse') === 'de,jp,kz,ru,us' /* 360: и Казахстан — колледж + сертификат */, 'колледж «Сестринское дело» — медсестра только в России, США, Японии, Германии, Казахстане', someOf('v295:nursing|vocational', 'nurse'));
       const lib = await o.pg.evaluate(() => ['us', 'uk', 'ca', 'au', 'ru'].map(cc => cc + ':' + entry295('librarian', cc).dip + ':' + ['bachelor', 'master'].map(l => reachable295('librarian', cc, l) ? 1 : 0).join('')));
       const libOk = lib.every(t => { const [cc, dip, r] = t.split(':'); return cc === 'ru' ? dip === 'vocational' : dip === 'master' ? r[1] === '1' : dip === 'bachelor' ? r[0] === '1' && r[1] === '0' : r === '00'; });
-      check(libOk && open('media|vocational', 'librarian') === 25 && open('v295:library|vocational', 'librarian') === 25 - lib.filter(t => t.split(':')[1] !== 'vocational').length, 'библиотекарь в США, Британии, Канаде, Австралии: ступень выше колледжа — только если в стране есть такая программа «Библиотечное дело» (иначе ступенью ниже); старый диплом — везде', [lib, open('v295:library|vocational', 'librarian')]);
+      check(libOk && open('media|vocational', 'librarian') === ALLN && open('v295:library|vocational', 'librarian') === ALLN - lib.filter(t => t.split(':')[1] !== 'vocational').length, 'библиотекарь в США, Британии, Канаде, Австралии: ступень выше колледжа — только если в стране есть такая программа «Библиотечное дело» (иначе ступенью ниже); старый диплом — везде', [lib, open('v295:library|vocational', 'librarian')]);
       /* 295, решение владелицы 03.12: магистратура библиотечного дела и архивоведения в us uk ca au есть (match.json byUni) —
          требование ступени там настоящее: магистратура; бакалавриат и колледж «Библиотечное дело» там его не открывают */
       const lib4 = await o.pg.evaluate(() => {
@@ -187,7 +188,7 @@ function helpers() {
       check(['us', 'uk', 'ca', 'au'].every(cc => (snap.heroes['v295:library|master']?.all.includes('librarian') || (snap.heroes['v295:library|master']?.some.librarian || []).includes(cc)) && !(snap.heroes['v295:library|bachelor']?.some.librarian || []).includes(cc) && !snap.heroes['v295:library|bachelor']?.all.includes('librarian'))
         && ['us', 'uk', 'ca', 'au'].every(cc => (snap.heroes['v295:archives|master']?.all.includes('archivist') || (snap.heroes['v295:archives|master']?.some.archivist || []).includes(cc)) && !(snap.heroes['v295:archives|vocational']?.some.archivist || []).includes(cc)),
         'новый диплом: магистратура «Библиотечное дело» / «Архивоведение» — библиотекарь / архивист и в us uk ca au, бакалавриат и колледж там — нет', [snap.heroes['v295:library|bachelor']?.some.librarian, snap.heroes['v295:archives|vocational']?.some.archivist]);
-      check(open('course:welder', 'welder') === 25 && open('course:tailor', 'tailor') === 24 && open('course:hair', 'hair') === 18 && open('none', 'welder') === 0, 'курс: сварщик везде, портной кроме Германии, парикмахер — где курс (18 стран); без курса — нет',
+      check(open('course:welder', 'welder') === ALLN && open('course:tailor', 'tailor') === ALLN - 1 && open('course:hair', 'hair') === 19 /* 360: и kz */ && open('none', 'welder') === 0, 'курс: сварщик везде, портной кроме Германии, парикмахер — где курс (18 стран); без курса — нет',
         [open('course:welder', 'welder'), open('course:tailor', 'tailor'), open('course:hair', 'hair')]);
       check(open('computing|bachelor', 'civil') === 19 && open('none', 'civil') === 0, 'госслужба: бакалавр любого направления — в 19 странах сразу, в 6 — ещё экзамен', open('computing|bachelor', 'civil'));
       const vk = Object.keys(snap.heroes).filter(k => k.startsWith('v295:')).length;

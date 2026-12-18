@@ -125,7 +125,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
       if (!r.loaded) check(false, '1–3. файлы 336 не загружены', r);
       else {
         check(!r.noCc.length && !r.badConf.length, '1. все 25 стран в remote336Country и nomad336, уверенность A/B/C', r);
-        check(r.withVisa === 'br,ca,es,id,it,jp,kr,mx,th,tr,za' && !r.noWhy.length, '1. визы: br ca es id it jp kr mx th tr za; у остальных — почему нет', r.withVisa);
+        check(r.withVisa === 'br,ca,es,id,it,jp,kr,kz,mx,th,tr,za' /* 360: и kz — Neo Nomad 2024 */ && !r.noWhy.length, '1. визы: br ca es id it jp kr mx th tr za; у остальных — почему нет', r.withVisa);
         check(r.cls.every(c => c === 'answer') && r.sketch.every(c => c === 'sketch') && r.pend === 'answer', '1. классы записей и окна (director277-data.js)', r);
         check(r.vNl > r.vEg + .3 && r.vNl > .5 && r.vEg < .3, '2. удалённых вакансий в Нидерландах больше, чем в Египте (доля страны × тип)', { nl: r.vNl, eg: r.vEg });
         check(r.vUs > .2 && r.vUs < .8, '2. фильтр «Удалённо» в своей стране: часть профессий в квартал', r.vUs);

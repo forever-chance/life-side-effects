@@ -145,7 +145,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
         out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
         return out;
       });
-      ck(() => r1.n === 25 && !r1.miss.length && !r1.hol.length, '1. 25 стран: таблица уходов и праздник', r1);
+      ck(() => r1.n === require('./lib/countries').ALL.length /* 360: и kz */ && !r1.miss.length && !r1.hol.length, '1. 25 стран: таблица уходов и праздник', r1);
       ck(() => !Object.keys(r1.cls).length, '1. классы записей «Родители» — по текстам (важное, ответ, зарисовка, обычное)', r1.cls);
 
       // ---------- 2. Состояние в пяти странах ----------

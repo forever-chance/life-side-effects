@@ -88,7 +88,7 @@ async function born(pg, country = 'es', age = '30') {
       }
       return { n: (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length, bad };
     });
-    check(cov.n === 25 && !cov.bad?.length, '1. жильё и машины (роли 1, 2) считаются во всех 25 странах', cov);
+    check(cov.n === require('./lib/countries').ALL.length /* 360: и kz */ && !cov.bad?.length, '1. жильё и машины (роли 1, 2) считаются во всех 25 странах', cov);
     await ctx.close();
   }
 

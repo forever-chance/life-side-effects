@@ -159,7 +159,7 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
       return out;
     });
     if (r.has) {
-      check(r.table.n === 25 && r.table.all && r.table.valid, 'таблица — все 25 стран, правило, уверенность, порог и пояснение у уменьшения', r.table);
+      check(r.table.n === require('./lib/countries').ALL.length /* 360: и kz */ && r.table.all && r.table.valid, 'таблица — все 25 стран, правило, уверенность, порог и пояснение у уменьшения', r.table);
       note('пенсия в возраст страны и при работе: ' + r.table.age);
     } else check(false, 'pensions2831.js подключён (pensionWork2831, workPay2831)');
     const ru = r.ru;

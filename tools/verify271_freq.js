@@ -190,7 +190,7 @@ async function life(pg, cfg) {
     check(r.originInPool && r.originTV < .12, 'пул происхождения (татарское): имена из пула, год рождения не влияет', `расхождение 1940/2020 ${r.originTV.toFixed(3)}`);
     // Корея и Китай — по долям: Ким около 20%, Ван около 8%.
     const skew = Object.entries(r.countries).filter(([c, v]) => Object.entries(v).some(([k, x]) => x > (k === 'surname' && ['kr', 'cn'].includes(c) ? .26 : .12))).map(([c, v]) => c + ' ' + JSON.stringify(v));
-    check(Object.keys(r.countries).length === 25 && !skew.length, 'все 25 стран: имена и фамилии без перекоса (одно не больше 12%, фамилия в kr/cn — по долям)', skew.slice(0, 4).join('; '));
+    check(Object.keys(r.countries).length === require('./lib/countries').ALL.length /* 360: и kz */ && !skew.length, 'все 25 стран: имена и фамилии без перекоса (одно не больше 12%, фамилия в kr/cn — по долям)', skew.slice(0, 4).join('; '));
     if (!BASE) {
       check(r.newborn?.length && r.newborn.every(y => y === 2031), 'новорождённый: имя по текущему году', JSON.stringify(r.newborn));
       check(r.assign?.length && r.assign.every(y => y === 2031 - 44), 'assignFamilyName166: год рождения по возрасту', JSON.stringify(r.assign));

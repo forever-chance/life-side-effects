@@ -105,7 +105,7 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
       const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, miss = cc.filter(k => !decree319[k]);
       return { miss, n: cc.length };
     });
-    check(!r0.none && r0.n === 25 && r0.miss?.length === 0, '0. стаж в декрете — строка на каждую из 25 стран', r0);
+    check(!r0.none && r0.n === require('./lib/countries').ALL.length /* 360: и kz */ && r0.miss?.length === 0, '0. стаж в декрете — строка на каждую из 25 стран', r0);
 
     const r1 = await ev(pg, () => {
       if (typeof pedCard319 !== 'function') return { none: true };

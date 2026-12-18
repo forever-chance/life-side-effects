@@ -36,7 +36,7 @@ const D2 = ['carMarkets95.kz', 'carRows56.kz', 'carCountry2759.kz', 'carNew2759[
   'mobilityRules56.kz', 'bikePresets56.kz', 'tourPoints2759.kz', 'tourDestinations102.kz', 'citySeasons105.kz', 'import2737.kz',
   'streetNotes105.kz', 'localCalendar99.kz', 'localOutings100.kz', 'neighborhood104.kz', 'addedHolidays178.kz', 'namedHolidays130.kz',
   'holiday303.kz', 'kin339Holiday.kz', 'streetAnimals79.kz', 'climateCountry2772.kz', 'petCountry2772.kz', 'dogSpotlight98.kz',
-  'petBreedPrices179.husky.kz', 'petBreedPrices179.maltese.kz', 'places190["kz|Алматы"]', 'places190["kz|Усть-Каменогорск"]',
+  'petBreedPrices179.siberian_cat.kz', 'petBreedPrices179.maltese.kz', 'places190["kz|Алматы"]', 'places190["kz|Усть-Каменогорск"]',
   'cityNotes87["Алматы"]', 'countryNotes87.kz', 'T350.ms["Первый школьный год"].cc.kz', 'books326Lang.kz', 'biz329Dates.kz',
   'playLangs286.kz', 'twinRates287.kz', 'concert292Data.tiers.kz', 'concert292Data.roots.country_lang.kz', 'meet277Data.country.kz',
   'meet277Data.masters.kz', 'meet277Data.museums.kz["Алматы"]', 'prof295Data.license.countries.nurse.kz', 'prof295Data.license.countries.civil.kz',
@@ -178,10 +178,10 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
             for (const type of Object.keys(enterpriseTypes152)) {
               const spec = type.endsWith('253') ? businessCatalog253.find(b => b.type === type && enterpriseAvailable253(b.id))?.id : Object.keys(enterpriseSpecialties153[type]).find(k => k !== 'school196');
               if (!spec) continue;
-              const keep = { e: s.enterprise152, o: s.otherEnterprises168, c: s.cash };
-              s.enterprise152 = null; s.otherEnterprises168 = []; s.cash = 1e10;
+              const keep = { e: s.enterprise152, o: s.otherEnterprises168, c: s.cash, t: s.clock.ticks, j: s.job };
+              s.enterprise152 = null; s.otherEnterprises168 = []; s.cash = 1e10; s.job = null; /* неделя 276: без работы своё дело помещается */
               try { if (!startEnterprise152(type, 'Проверка', spec)) { out.bizBad.push(type + ': не открылось'); continue; } const b = s.enterprise152; for (let i = 0; i < 4; i++) { s.clock.ticks++; enterpriseLocationMonth168(b); } if (!b.history.every(h => Number.isFinite(h.sales) && Number.isFinite(h.costs))) out.bizBad.push(type + ': NaN'); out.biz.push(type); }
-              catch (e) { out.bizBad.push(type + ': ' + e.message); } finally { s.clock.ticks -= 4; s.enterprise152 = keep.e; s.otherEnterprises168 = keep.o; s.cash = keep.c; }
+              catch (e) { out.bizBad.push(type + ': ' + e.message); } finally { s.clock.ticks = keep.t; s.enterprise152 = keep.e; s.otherEnterprises168 = keep.o; s.cash = keep.c; s.job = keep.j; }
             }
             // культура «Любая» и своя страна
             try { out.films = filmsNow269(3).length; } catch (e) { out.films = 'ERR ' + e.message; }

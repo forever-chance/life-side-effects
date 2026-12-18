@@ -82,7 +82,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
       genres: Object.keys(D.genres).length, bad: D.artists.filter(a => !D.genres[a[5]] || !(cc.includes(a[2]) || a[2] === 'xx')).map(a => a[0]),
       ticket: Object.keys(D.ticket), tw: D.artists.find(a => a[0] === 'A0177')?.[3], nj: D.artists.find(a => a[0] === 'A0418')?.[7] };
   });
-  check(data.n === 25 && !data.tiers?.length && !data.langs?.length, 'ярусы городов и языки вымышленных — у всех 25 стран', data);
+  check(data.n === require('./lib/countries').ALL.length /* 360: и kz */ && !data.tiers?.length && !data.langs?.length, 'ярусы городов и языки вымышленных — у всех 25 стран', data);
   check(data.genres === 18 && !data.bad?.length, 'жанров 18, у каждого артиста жанр и страна из списка', data);
   check(data.tw === 'Тайвань' && data.nj <= 2026, 'решения ведущего: Jay Chou — «Тайвань», NewJeans — последний год ≤ 2026', data);
 

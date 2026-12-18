@@ -125,7 +125,7 @@ function helpers() {
     });
     if (!r) check(false, 'health284.js подключён (cover284, healthTable284)');
     else {
-      check(r.n === 25 && r.full, 'таблица — все 25 стран, у каждой страховка, цены лечения, больничный, поездки', r.n);
+      check(r.n === require('./lib/countries').ALL.length /* 360: и kz */ && r.full, 'таблица — все 25 стран, у каждой страховка, цены лечения, больничный, поездки', r.n);
       check(['de', 'jp', 'kr', 'pl'].every(k => (r[k].by === 'state' || r[k].plan === 'dms') && r[k].monthly === 0 && r[k].inSalary && r[k].line === 0) && (r.uk.by === 'state' || r.uk.plan === 'dms') && r.uk.line === 0,
         'двойного счёта нет: в Германии, Японии, Корее, Польше взнос уже в зарплате — строки «Медстраховка» нет; Британия — бесплатно', { de: r.de, jp: r.jp, uk: r.uk });
       check(r.nl.by === 'self' && near(r.nl.monthly, .0532 * r.nl.S, .5) && near(r.nl.line, r.nl.monthly, .5) && near(r.nl.ded, .01365 * 12 * r.nl.S, .5) && r.nlIdle.monthly === 0 && r.nlIdle.line === 0,

@@ -140,7 +140,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
         out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
         return out;
       });
-      ck(() => r1.n === 25 && !r1.miss.length, '1. 25 стран в таблице', r1.miss);
+      ck(() => r1.n === require('./lib/countries').ALL.length /* 360: и kz */ && !r1.miss.length, '1. 25 стран в таблице', r1.miss);
       ck(() => !Object.keys(r1.cls).length, '1. классы записей — по текстам (важное, обычное, зарисовка)', r1.cls);
 
       // ---------- 2. Просьба aging58 → окно по отношениям ----------

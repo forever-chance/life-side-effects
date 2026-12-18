@@ -73,7 +73,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     check(d > 0 && d < order.indexOf('housing.js') && d > order.indexOf('saves.js') && j < b && j > order.indexOf('fixes27544.js') && j > order.indexOf('prefs2772.js') && j > order.indexOf('fixes27525.js') && j > order.indexOf('thoughts2771.js') && j > order.indexOf('lifestyle282.js'),
       'подключение: districts288-data.js — перед housing.js (сохранение открывается раньше), districts288.js — после prefs2772, fixes27544 и мыслей, перед bootstrap61.js', [order.slice(d - 1, d + 2), order.slice(j - 1, j + 2)]);
     check(/registerDistricts288\(districts\)/.test(fs.readFileSync(path.join(ROOT, 'housing.js'), 'utf8')), 'housing.js записывает районы в districts сразу после объявления таблицы');
-    const v = f => new RegExp('<script src="' + f.replace('.', '\\.') + '\\?v=(28[89]|29\\d|3\\d\\d|278|275\\.(6[7-9]|[7-9]\\d))[.\\d]*"').test(html); /* 288 и новее (dossier87 — 289) */
+    const v = f => new RegExp('<script src="' + f.replace('.', '\\.') + '\\?v=(28[89]|29\\d|3\\d\\d|278|275\\.(6[7-9]|[7-9]\\d)|275\\d\\d)[.\\d]*"').test(html); /* 288 и новее (dossier87 — 289) */
     check(['districts288-data.js', 'districts288.js', 'housing.js', 'fixes27525.js', 'thoughts2771.js', 'thoughts2771-data.js', 'prefs2772.js', 'incidents56.js', 'vehicles56.js', 'dossier87.js'].every(v), 'подключение: ?v=288 у новых и правленых файлов');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('districts288-data.js') && assets.includes('districts288.js') && JSON.stringify(assets) === JSON.stringify([...assets].sort()) && !/\s/.test(raw), 'офлайн: оба файла в offline-assets.json, одна строка, по алфавиту, без перевода строки');
@@ -176,7 +176,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     if (r.base) {
       check(false, 'районы есть (districts288.js)', 'area=' + r.area);
     } else {
-      check(r.countries === 25 && !r.cityMiss.length && !r.geoMiss.length, 'данные: 25 стран, у каждого города 4–7 районов своей страны и cityGeo', { countries: r.countries, cityMiss: r.cityMiss, geoMiss: r.geoMiss });
+      check(r.countries === require('./lib/countries').ALL.length /* 360: и kz */ && !r.cityMiss.length && !r.geoMiss.length, 'данные: 25 стран, у каждого города 4–7 районов своей страны и cityGeo', { countries: r.countries, cityMiss: r.cityMiss, geoMiss: r.geoMiss });
       check(!r.placeMiss.length, 'данные: вокруг каждого города есть городки или деревни', r.placeMiss);
       check(JSON.stringify(r.enum) === '["center","suburb"]' && r.named === 'Йордан' && !!r.place, 'districts: перечисляются только «Центр» и «Пригород», а называет любой район («Йордан») и место', { enum: r.enum, named: r.named, place: r.place });
       check(Math.abs(r.ratio.hist - r.ratio.histWant) < .03 && Math.abs(r.ratio.far - r.ratio.farWant) < .03 && Math.abs(r.ratio.buy - r.ratio.histWant) < .03, 'цена: район и деревня = цена города × множитель (' + r.ratio.histWant + ' / ' + r.ratio.farWant + ')', r.ratio);

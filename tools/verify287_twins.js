@@ -104,7 +104,7 @@ async function tables(browser) {
       mz: naturalOdds287('nl', 30).mz2, maxDe: embryoMax287('de', 2020), maxUk: embryoMax287('uk', 2020), maxUk90: embryoMax287('uk', 1995), maxPl: embryoMax287('pl', 2020),
       ivf1: ivfOdds287(1, 30), ivf2: ivfOdds287(2, 30), ivf3: ivfOdds287(3, 30) };
   });
-  check(r.n === 25 && !r.miss?.length && !r.missE?.length, 'таблицы: частота двоен и число эмбрионов — на все 25 стран', r);
+  check(r.n === require('./lib/countries').ALL.length /* 360: и kz */ && !r.miss?.length && !r.missE?.length, 'таблицы: частота двоен и число эмбрионов — на все 25 стран', r);
   check(r.jp < r.nl && r.nl < r.za, 'частота: Япония < Нидерланды < ЮАР', r);
   check(r.a37 > r.nl && r.nl > r.a25, 'возраст матери: 37 > 30 > 25', r);
   check(r.p3 > 1 / 12000 && r.p3 < 1 / 5000, 'тройня естественная — 1 на 5–12 тыс.', r.p3);

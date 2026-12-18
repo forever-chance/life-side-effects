@@ -296,7 +296,7 @@ async function life(pg, cfg) {
       if (row.ex.some(n => row.all.slice(0, 2).includes(n))) bad.push(row.cc + '/' + row.kind + ': занятое название снова предложено');
     }
     const kindRows = (r.rows || []).filter(x => !x.spec);
-    check(kindRows.length === 16 * 25, 'выбор названия: все 16 видов × 25 стран', String(kindRows.length));
+    check(kindRows.length === 16 * require('./lib/countries').ALL.length /* 360: и kz */, 'выбор названия: все 16 видов × все готовые страны', String(kindRows.length));
     check((r.rows || []).length > 400 && bad.length === 0, 'выбор названия: ни одного корня без подходящего тега (вид или специальность)', bad.slice(0, 3).join(' | '));
     check((r.rows || []).length > 400 && short.length === 0, 'выбор названия: всегда три разных названия', short.slice(0, 3).join(' | '));
     check((r.rows || []).length > 400 && wrongTags.length === 0, 'выбор названия: теги специальности, иначе вида', wrongTags.slice(0, 3).join(' | '));

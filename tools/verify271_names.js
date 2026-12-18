@@ -113,7 +113,7 @@ async function life(pg, cfg) {
     });
     console.log('Пулы после слияния (жен./муж./фамилий):', Object.entries(r.counts).map(([cc, v]) => `${cc} ${v.f}/${v.m}/${v.surnames}`).join(', '));
     check(r.late.every(v => v.f >= 30 && v.m >= 30 && v.surnames >= 30), 'поздние страны: не меньше 30 имён на пол и 30 фамилий', r.late.map(v => `${v.f}/${v.m}/${v.surnames}`).join(' '));
-    check(Object.keys(r.counts).length === 25 && Object.values(r.counts).every(v => v.dataOk === true), 'все 25 стран: пулы игры содержат списки names271Data');
+    check(Object.keys(r.counts).length === require('./lib/countries').ALL.length /* 360: и kz */ && Object.values(r.counts).every(v => v.dataOk === true), 'все 25 стран: пулы игры содержат списки names271Data');
     check(r.bad.length === 0, 'имена и фамилии — только русская кириллица (без ђ ј љ, латиницы)', r.bad.slice(0, 6).join(', '));
     check(r.clash.length === 0, 'фамилия не совпадает с личным именем той же страны (кроме Египта)', r.clash.slice(0, 8).join(', '));
     check(r.ru.alyona && !r.ru.alena && !r.ru.sasha && !r.ru.misha && r.ru.fyodorova && !r.ru.fedorova, 'ru: ё (Алёна, Фёдорова), без Саша/Миша во взрослых пулах', JSON.stringify(r.ru));

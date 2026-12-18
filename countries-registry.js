@@ -44,8 +44,8 @@ const countryRegistry356 = (function(){
   ma:{lang:'ar',currency:'DH',region:'africa',nameStyle:'one',script:'arab'},
   pl:{lang:'pl',currency:'zł',region:'eu',nameStyle:'gendered',script:'latn',surname:'pl'},
   /* 357 «Казахстан, К0»: казахский — язык страны, русский — второй язык работы во всех городах (lang357.js), фамилии
-     -ов/-ова по правилу ru. Данных страны ещё нет (Д1, Д2): ready:false. */
-  kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru',ready:false}
+     -ов/-ова по правилу ru. 360 «Казахстан, Д2»: данные готовы (Д1 358, Д2 360) — ready снят, страна в выборе. */
+  kz:{lang:'kk',currency:'₸',region:'asia',nameStyle:'gendered',script:'cyrl',surname:'ru'}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует. */

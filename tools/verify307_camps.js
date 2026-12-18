@@ -165,7 +165,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
         out.pend = [pendingClass277.call307, pendingClass277.hero307, pendingClass277.heroCall307, noticeClass277.camp307];
         return out;
       });
-      ck(() => r1.n === 25 && !r1.miss.length && !r1.season.length && !r1.conf.length, '1. 25 стран: сезоны, цены, доля, уверенность', r1);
+      ck(() => r1.n === require('./lib/countries').ALL.length /* 360: и kz */ && !r1.miss.length && !r1.season.length && !r1.conf.length, '1. 25 стран: сезоны, цены, доля, уверенность', r1);
       ck(() => !r1.empty.length && !r1.price.length && !r1.abroad.length, '1. у каждой страны на год вперёд — дневные, с проживанием и за границей; цены положительные; за границей — другая страна', r1);
       ck(() => !Object.keys(r1.cls).length && r1.keyA !== r1.keyB && r1.cd === 0, '1. классы записей «Лагерь», ключ по ребёнку, без «раз в полгода»', r1);
       ck(() => r1.pend.join() === 'answer,answer,answer,ordinary', '1. классы окон и пункта', r1.pend);

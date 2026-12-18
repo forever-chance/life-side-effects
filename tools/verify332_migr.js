@@ -154,7 +154,7 @@ const R8 = () => {
       });
       check(!r.error, '1–2. прогон без ошибок', r.error || '');
       if (!r.error) {
-        check(BASE || r.pmjAll && r.citAll && r.genAll && r.nCountries === 25, '1. ПМЖ, гражданство и падежи — на все 25 стран, уверенность A/B/C и источник', r);
+        check(BASE || r.pmjAll && r.citAll && r.genAll && r.nCountries === require('./lib/countries').ALL.length /* 360: и kz */, '1. ПМЖ, гражданство и падежи — на все 25 стран, уверенность A/B/C и источник', r);
         check(BASE || r.old14 && r.late11, '1. первые 14 — прежнее правило ПМЖ (5 лет, 1%, без языка), поздние 11 — своё');
         const same = r.cmp.filter(x => ['nl', 'es'].includes(x.cc)).every(x => JSON.stringify(x.base) === JSON.stringify(x.now));
         check(same, '2. у первых 14 settlementQuote124 — как до 332', r.cmp);

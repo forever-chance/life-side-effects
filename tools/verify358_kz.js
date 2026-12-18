@@ -191,7 +191,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
           }, [MONTHS, origin]).catch(e => ({ error: String(e.message) }));
           check(!r.error && r.opts && r.cc === 'kz' && r.city === 'Алматы' && !r.errs.length && r.finite && !r.bad.length && !(r.nan && r.nan.n), '2. kz ' + label + ': ' + MONTHS + ' мес. без ошибок и NaN (Алматы, ' + r.age + ' лет)', r.error || [r.errs, r.bad, r.nan]);
           check(!r.error && r.rent >= 4 && r.buy >= 4 && r.unis >= 20, '2. kz ' + label + ': объявления аренды (' + r.rent + ') и покупки (' + r.buy + '), программы вузов в городе (' + r.unis + ')', r);
-          if (origin === 'казахское') check(!r.error && r.native.includes('kk') && !r.native.includes('ru'), '2. казахская семья — родной казахский', r.native);
+          if (origin === 'казахское') check(!r.error && r.native.includes('kk') && (!r.native.includes('ru') || (r.origins || []).some(o => o !== 'казахское')) /* 360: смешанная семья — оба родных */, '2. казахская семья — родной казахский', [r.native, r.origins]);
           if (origin === 'русское') check(!r.error && r.native.join() === 'ru' && (r.langs.kk || 0) > 0, '2. русская семья — родной русский, казахский учит в школе', [r.native, r.langs]);
           check(!errors.length, '2. kz ' + label + ': ошибок страницы нет', errors.slice(0, 3));
           note('kz ' + label + ': ' + JSON.stringify(r.names || r.error) + ' · деньги ' + Math.round(r.cash || 0));

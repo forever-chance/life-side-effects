@@ -123,10 +123,11 @@ async function life(pg, cfg) {
       }
     }
     check(!problems.optionsMissing.length, 'данные: у 25 стран есть typeNames, mix и варианты дела как в business-options.json', problems.optionsMissing.slice(0, 3).join(' | '));
-    check(roots === 8718, 'данные: корней 8718 (ничего не потеряно при сборке)', String(roots));
+    const KZ360 = require('./lib/countries').ALL.includes('kz'); /* 360: Казахстан готов — +439 корней и 5 нумерованных типов (roots285/kz.json, 358) */
+    check(roots === 8718 + (KZ360 ? 439 : 0), 'данные: корней 8718 (360: + 439 у kz) — ничего не потеряно при сборке', String(roots));
     check(!problems.dupRoots.length && !problems.emptyFit.length, 'данные: корни страны не повторяются, у каждого есть теги', problems.dupRoots.concat(problems.emptyFit).slice(0, 3).join(' | '));
     check(!problems.unbound.length, 'данные: у каждого обычного типа есть привязанные корни, привязки совпадают с roots285', problems.unbound.slice(0, 3).join(' | '));
-    check(numbered === 28 && !problems.numberedForm.length && !problems.numberedBound.length, 'данные: 28 нумерованных типов «… № N», корней у них нет', numbered + ' ' + problems.numberedForm.concat(problems.numberedBound).slice(0, 3).join(' | '));
+    check(numbered === 28 + (KZ360 ? 5 : 0) && !problems.numberedForm.length && !problems.numberedBound.length, 'данные: 28 нумерованных типов «… № N», корней у них нет', numbered + ' ' + problems.numberedForm.concat(problems.numberedBound).slice(0, 3).join(' | '));
     check(bizVariants >= 390 && !problems.fewBiz.length, 'данные: у каждого варианта своего дела (' + bizVariants + ') хотя бы три корня', problems.fewBiz.slice(0, 3).join(' | '));
     check(!problems.rejected.length, 'данные: ни одна отклонённая пара не получилась из привязок', problems.rejected.slice(0, 3).join(' | '));
     check(ALL.every(cc => Object.keys(ORG.countries[cc].mix).length === 12), 'данные: mix у каждой страны по 12 сферам');
