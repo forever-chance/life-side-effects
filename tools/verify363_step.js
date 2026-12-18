@@ -312,7 +312,7 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
         check(r.q && r.q.k === 'no' && r.q.n && r.win && /Ты мне не мама/.test(r.win.title + r.win.modal) && r.win.labels.some(l => /^Сесть и поговорить всерьёз/.test(l)), '4. сцена «Ты мне не мама» — окном через очередь', { q: r.q, win: r.win && { t: r.win.title, l: r.win.labels } });
         check(r.win && new RegExp('договоритесь — ' + r.hintX + '%').test(r.win.modal), '4. на кнопке — шанс', r.win && r.win.modal.slice(0, 600));
         check(r.talk && r.talk.rec && r.talk.okText === r.talk.yes && (r.talk.yes ? r.talk.trust[1] > r.talk.trust[0] : r.talk.trust[1] <= r.talk.trust[0]), '4. число на кнопке = исход (запись и доверие)', r.talk);
-        check(r.cause && (r.cause.includes('step') || r.cause.includes('kids')), '4. напряжение партнёра — причина «дети в сводной семье» (275.47; с 364 — свой ключ step)', r.cause);
+        check(r.cause && r.cause.includes('step'), '4. напряжение партнёра — причина «дети в сводной семье» (275.47; с 364 — свой ключ step)', r.cause);
         for (const kind of ['trip', 'school', 'name', 'rule']) { const m = r.more && r.more[kind]; check(m && m.kind === kind && m.shown && !m.dis && m.labels.length >= 3 && m.recs > 0 && m.moved && (kind !== 'trip' || m.spent > 0), '4. сцена «' + kind + '» — окно, кнопка, запись и отношения' + (kind === 'trip' ? ', цена списана' : ''), m); }
       }
       if (want(5)) {

@@ -210,12 +210,11 @@ async function page(browser, seed = 2757) {
         z.requests.push(old);
         out.oldVisible = decisionItems24().some(i => i.ref.id === old.id);
         old.status = 'answered';
-        /* 364: просьба приходит в случайный месяц (зерно теста не закрепляет имена и Date.now) — ждём до 12 месяцев, пока у друга и знакомого не появится сообщение (было ровно 6 — тест иногда падал без ошибки игры) */
-        const seen = k => s.log.some(e => e.title.startsWith(F[k].name + ':') && /помощь в быту|трудно по хозяйству/.test(e.title));
-        for (let i = 0; i < 12; i++) {
+        /* 364: режиссёр 277 мог не пустить сообщение знакомого в «Историю» — год забит обязательными записями о смертях тестовых людей 88–90 лет (а повтор aging58 — не раньше 5 лет); лимит года снимаем каждый месяц */
+        for (let i = 0; i < 6; i++) {
+          if (s.director277) s.director277.y = null;
           __months(1);
           for (const it of decisionItems24().filter(i => i.ref.kind === 'elder58')) { const k = ['gran', 'aunt', 'friend', 'acq'].find(k => F[k].id === it.q.person); if (k) out.item[k] = it.note; }
-          if (i >= 5 && ['gran', 'aunt', 'friend', 'acq'].every(seen)) break;
         }
         for (const k of ['gran', 'aunt', 'friend', 'acq']) {
           const e = s.log.find(e => e.title.startsWith(F[k].name + ':') && /помощь в быту|трудно по хозяйству/.test(e.title));
