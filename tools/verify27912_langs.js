@@ -246,7 +246,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
   // ---------- 2. Новая сборка: программы ----------
   {
     const { pg, ctx, errors } = await open(browser, { seed: 279121, country: 'ma' });
-    const ids = await pg.evaluate(([programs, PREP, LOCAL]) => {
+    const ids = await pg.evaluate(([programs, PREP, LOCAL, NEWC]) => {
       const known = new Map(programs.map(r => [r[0], r])), out = { missing: [], changed: [], added: 0, addedBad: [], per: {}, caNew: [], incomplete: [] };
       for (const r of programs) {
         const p = prog16(r[0]);
@@ -256,6 +256,7 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
       }
       for (const p of programs16) if (!known.has(p.id)) {
         if (p.country === 'es' && p.copy27912) continue;   // 279.1.3: копии Испании — verify27913_langs.js
+        if (NEWC.includes(p.country)) continue;   // 373: программы новых стран (kz, ke — сборщик --add с 358/366) — их тесты
         out.added++;
         const m = /^(.*)-([a-z]{2})$/.exec(p.id), base = m && known.get(m[1]);
         out.per[p.country] = (out.per[p.country] || 0) + 1;
@@ -266,14 +267,14 @@ const MAKE_SAVE = ([city, status, offerName, offerField]) => {
       const by = new Map();
       for (const p of programs16) { const l = by.get(p.university); if (l) l.push(p); else by.set(p.university, [p]); }
       let pairs = 0;
-      for (const u of universities16.filter(u => u.langs27912 && u.country !== 'es')) for (const p of by.get(u.id) || []) {
+      for (const u of universities16.filter(u => u.langs27912 && u.country !== 'es' && !NEWC.includes(u.country))) for (const p of by.get(u.id) || []) {
         if (p.copy27911 || p.english2791 || p.subject26 || !['bachelor', 'master', 'phd', 'vocational'].includes(p.level)) continue;
         for (const l of u.langs27912) { if (p.language === l) continue; pairs++; const c = prog16(p.id + '-' + l); if (!c || c.language !== l) out.incomplete.push(p.id + ' → ' + l); }
       }
       out.pairs = pairs;
-      out.unis = universities16.filter(u => u.langs27912 && u.country !== 'es').length;
+      out.unis = universities16.filter(u => u.langs27912 && u.country !== 'es' && !NEWC.includes(u.country)).length;
       return { ...out, missing: out.missing.slice(0, 5), changed: out.changed.slice(0, 5), addedBad: out.addedBad.slice(0, 5), incomplete: out.incomplete.slice(0, 5), caNew: out.caNew.slice(0, 5) };
-    }, [ref.programs, PREP, LOCAL]);
+    }, [ref.programs, PREP, LOCAL, require('./lib/countries.js').NEW || []]);
     check('id: все ' + ref.programs.length + ' программ 279.1.1 на месте — вуз, направление, ступень, цена, отбор, срок, название и язык', ids.missing.length === 0 && ids.changed.length === 0, { missing: ids.missing, changed: ids.changed });
     check('id: новые (' + ids.added + ') — копии «-fr», «-ar», «-hi», «-tr», «-en»… той же программы, язык в названии, без сертификатов и предметов учителя', ids.added > 0 && ids.addedBad.length === 0, ids.addedBad);
     check('Канада: программы те же, что в 279.1.1 (новых нет)', ids.caNew.length === 0 && !ids.per.ca, ids.caNew);

@@ -64,12 +64,13 @@ async def one_life(browser, idx, cfg, out):
 
 async def main():
     rng = random.Random(SEED)
-    countries = ["random", "nl", "rs", "ru", "us", "br", "jp", "fr", "es", "de", "uk", "ca", "kr", "cn", "mx", "it", "au", "tr", "za", "th", "no", "in", "id", "eg", "ma", "pl", "kz"]  # 364: + kz
+    countries = ["random", "nl", "rs", "ru", "us", "br", "jp", "fr", "es", "de", "uk", "ca", "kr", "cn", "mx", "it", "au", "tr", "za", "th", "no", "in", "id", "eg", "ma", "pl", "kz", "ke"]  # 364: + kz; 373: + ke
     fixed = [c for c in __import__("os").environ.get("COUNTRIES", "").split(",") if c]  # 364: COUNTRIES=kz,kz,ru — страна жизни по порядку
+    ages = [c for c in __import__("os").environ.get("STARTAGES", "").split(",") if c]
     cfgs = []
     for i in range(N):
         cfgs.append({
-            "startAge": rng.choice(["0", "0", "18"]),
+            "startAge": ages[i % len(ages)] if ages else rng.choice(["0", "0", "18"]),  # 373: STARTAGES=0,18 — возраст начала по порядку
             "country": fixed[i % len(fixed)] if fixed else rng.choice(countries),
             "gender": rng.choice(["random", "f", "m"]),
             "orientation": rng.choice(["random", "hetero", "gay", "bi", "ace"]),

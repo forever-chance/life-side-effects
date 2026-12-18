@@ -112,7 +112,7 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
       const cache = +((D('offline-worker.js').match(/life-offline-317\.(\d+)/) || [])[1] || 0), dv = +((INDEX0.match(/director277-data\.js\?v=317\.(\d+)/) || [])[1] || 0);
       check(!BASE && cache >= 101 && dv >= 101, '0. кэш и director277-data.js ?v — 317.101 или новее', [cache, dv]);
       const dd = D('director277-data.js');
-      check(!BASE && /pendingClass277\.ask342='ordinary';pendingClass277\.board342='important';pendingClass277\.back342='answer'/.test(dd) && /freqTable277\.mirror342=\{tempo:true,quiet:true\}/.test(dd) && /personKey277=\/\^\(Новая секция\|/.test(dd), '0. director277-data.js: окна, частота, записи по человеку');
+      check(!BASE && /pendingClass277\.ask342='ordinary';pendingClass277\.board342='important';pendingClass277\.back342='answer'/.test(dd) && /freqTable277\.mirror342=\{tempo:true,quiet:true\}/.test(dd) && /personKey277=\/\^\([^\n]*?Новая секция\|/ /* 373: впереди — ключи 361 */.test(dd), '0. director277-data.js: окна, частота, записи по человеку');
       check(!BASE && /mirror342: 342/.test(D('tools/order_check.js')), '0. order_check.js: LATE.mirror342');
       const ta = D('tools/text_audit.py');
       check(!BASE && ['LIVE_DATA', 'MARKUP_FILES', 'ROLE_FILES'].every(n => new RegExp(n + " = \\{[^}]*'mirror342-data\\.js'").test(ta)), '0. mirror342-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');

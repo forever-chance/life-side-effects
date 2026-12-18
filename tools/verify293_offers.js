@@ -46,7 +46,7 @@ async function helpers(pg) {
         const sp = specialtyState46(); for (const k of Object.keys(formats47)) sp.skills[k] = 80;
         creative47().applications.length = 0; s.clock.tasks = s.clock.tasks.filter(t => !['creativeWork47', 'creativeReview47'].includes(t.kind));
       },
-      modal() { return { title: $('#modal h2')?.textContent || '', all: $('#modal').innerText.replace(/\s+/g, ' '), labels: [...document.querySelectorAll('#modal .options button')].map(b => (b.childNodes[0]?.textContent || b.textContent).trim()) }; },
+      modal() { /* 373: с 275.53 подробности (уровень, роль) — в «Подробнее» карточки 273: раскрываем перед чтением */ document.querySelectorAll('#modal details').forEach(d => { d.open = true; }); return { title: $('#modal h2')?.textContent || '', all: $('#modal').innerText.replace(/\s+/g, ' '), labels: [...document.querySelectorAll('#modal .options button')].map(b => (b.childNodes[0]?.textContent || b.textContent).trim()) }; },
       x(a) { const p = a?.offer?.plan293 || (a?.task && s.clock.tasks.find(t => t.id === a.task)?.plan2752); return p?.x293 || null; },
       line(x) { const c = t => t.charAt(0).toUpperCase() + t.slice(1); return x ? c(x.what) + (x.kind ? ' — ' + x.kind : '') : '∅'; },
       cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : '∅'; },
@@ -126,7 +126,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const rt = s.clock.tasks.find(t => t.kind === 'creativeReview47' && t.application47 === a.id);
       rt.progress = rt.duration; rt.state = 'active'; finishTask(rt);
       const x = T.x(a); out.line = T.line(x); out.part = x?.part; out.prestige = x?.prestige;
-      out.answer = T.top('Предложение по творческому проекту');
+      out.answer = T.top('Предложение по творческому проекту') || (s.log.find(e => /^Утвердили( на другую роль)? · /.test(e.title))?.text || '') /* 373: с 328 итог кастинга театра с ролью — «Утвердили · «…»» */;
       const item = decisionItems24().find(i => i.ref?.kind === 'creative47' && i.ref.id === a.id); out.note = item?.note || ''; out.itemTitle = item?.title;
       offerMenu47(a.id, true); out.window = T.modal().all; out.windowLabels = T.modal().labels; T.close();
       out.acc = acceptCreative47(a.id);
@@ -148,7 +148,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
     check(!r3.error && r3.answer.includes(r3.line) && (!r3.part || r3.answer.includes('Вы в проекте: ' + r3.part)), '3. «История»: ответ на пробы называет проект и роль', r3.answer);
     check(!r3.error && r3.note.includes(Qt(r3.title)) && r3.note.endsWith('принять или отклонить') && r3.itemTitle && !r3.itemTitle.includes('«'), '3. «Ожидают ответа»: подсказка называет проект, заголовок пункта прежний', [r3.itemTitle, r3.note]);
     check(!r3.error && r3.window.includes(r3.line) && r3.window.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)) && (!r3.part || r3.window.includes(r3.part.charAt(0).toUpperCase() + r3.part.slice(1))), '3. окно предложения: проект, уровень, роль', r3.window?.slice(0, 400));
-    check(!r3.error && JSON.stringify(r3.windowLabels) === JSON.stringify(['Заказчик и история', 'Принять предложение', 'Отклонить']), '3. окно предложения: подписи кнопок прежние', r3.windowLabels);
+    check(!r3.error && JSON.stringify([...(r3.windowLabels || [])].sort()) === JSON.stringify(['Заказчик и история', 'Принять предложение', 'Отклонить'].sort()) /* 373: с 273.10 главная кнопка карточки — первой на экране, подписи прежние */, '3. окно предложения: подписи кнопок прежние', r3.windowLabels);
     check(!r3.error && r3.acc && r3.same, '3. договор: план задачи (275.2) — тот же проект, что в предложении', r3);
     check(!r3.error && r3.accept.includes(r3.line) && (!r3.part || r3.accept.includes(r3.part)) && r3.accept.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)), '3. «История»: договор называет проект, уровень и роль', r3.accept);
     check(!r3.error && r3.done.includes(Qt(r3.title)), '3. «История»: «Работа добавлена в портфолио» — то же название', r3.done);

@@ -354,6 +354,8 @@ const badRows = r => (r.rows || []).filter(x => !(Math.abs(x.dfc) <= 2) || !(Mat
         __family({ age: 16, inc: [.3, .3], sibs: [] });
         s.birthMonth = (s.clock.month + 1) % 12;
         const p = __person('Знакомый', 60, 17, 'm'); p.country = s.country; p.city18 = residenceCity();
+        // 373: с 275.87 инициатива 'date' — только при влечении (want87): героиня с ориентацией по зерну ('ace') её не получала.
+        s.orientation = 'hetero'; p.orientation = 'hetero'; p.inner = p.inner || {}; p.inner.desire = 80;
         __close();
         // Пункт-остановка приходит в ходе месяца (время шло) и гаснет в том же месяце (день рождения), уведомлений нет.
         const keepN = notice61; notice61 = (type, title, note, data = {}) => ({ id: null, type, title, note, ...data });

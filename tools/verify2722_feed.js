@@ -129,9 +129,12 @@ const kind = t => t.replace(/^.*: своя жизнь$/, 'X: своя жизнь
   check(P.filter(x => x.offerMonths === 1).length >= 3, 'студия: роль всё же предлагают (раз в постановку)', P.filter(x => x.offerMonths === 1).length + ' из ' + P.length);
   check(P.every(x => x.offerTitles.every(t => t.includes('«' + x.title + '»'))), 'студия: в «Ожидают ответа» — название пьесы', [...new Set(P.flatMap(x => x.offerTitles))].slice(0, 3).join(' | '));
   const feedSince = child.log.slice(0, child.log.length - child.logBefore);
+  /* 373: с 324 родитель может записать ребёнка в студию раньше, чем это делает тест, — читка и роли первой постановки
+     тогда раньше «вступления» теста: ищем их во всей «Истории», а не только с момента вступления. */
+  const feedAll = child.log;
   const done = P.filter(x => x.prem); /* 328: премьера своей постановки — по её ключу (пьеса может повториться, постановка — прерваться переходом в другой клуб) */
-  check(P.every(x => feedSince.some(e => e.t === 'Читка · «' + x.title + '»' && e.x.includes(x.title))), 'лента: у каждой постановки запись «Читка · «…»» с названием и сюжетом');
-  check(P.filter(x => x.lastProgress >= 2 || done.includes(x)).every(x => feedSince.some(e => e.t === 'Роль · «' + x.title + '»' && /роль|роли/i.test(e.x))), 'лента: распределение ролей — запись «Роль · «…»»');
+  check(P.every(x => feedAll.some(e => e.t === 'Читка · «' + x.title + '»' && e.x.includes(x.title))), 'лента: у каждой постановки запись «Читка · «…»» с названием и сюжетом', P.filter(x => !feedAll.some(e => e.t === 'Читка · «' + x.title + '»')).map(x => x.title + ' с ' + x.started + ' (вступили ' + child.joinedAt + ')').join('; '));
+  check(P.filter(x => x.lastProgress >= 2 || done.includes(x)).every(x => feedAll.some(e => e.t === 'Роль · «' + x.title + '»' && /роль|роли/i.test(e.x))), 'лента: распределение ролей — запись «Роль · «…»»');
   check(done.length >= 4 && done.every(x => (x.prem || '').includes('«' + x.title + '»') && (!x.role || x.prem.includes(x.role))), 'лента: премьера с названием и вашей ролью (той же постановки)', done.length + ' премьер');
   check(!feedSince.some(e => /^(Репетиция|Разбор сцен|Показ|Новая постановка)/.test(e.t)), 'лента: репетиции не отдельными записями');
   check(!feedSince.some(e => e.tag === 'Будни'), 'лента: строки «Будни» нет (275.5) — репетиции в ленту не идут', (feedSince.find(e => e.tag === 'Будни') || {}).x || '');

@@ -64,7 +64,7 @@ function calm335(key,fn){
  try{return fn();}finally{Math.random=keep;}
 }
 const fert335Old=['Мать','Отец','Бабушка','Дедушка','Приёмный опекун'];
-const fert335NoPair=[...fert335Old,'Партнер','Бывший партнер','Ребенок героя-партнёра'];
+const fert335NoPair=[...fert335Old,'Партнер','Бывший партнер','Ребёнок героя-партнёра']; /* 373: ё — роли с таким значением игра не хранит (yo_fix) */
 // Стенд (только под navigator.webdriver): window.__fert335Hold = возраст героини, до которого 335 молчит (старое сохранение).
 function fert335Hold(){try{return !!window.__fert335Hold&&typeof navigator!=='undefined'&&navigator.webdriver&&s.age<+window.__fert335Hold;}catch(e){return false;}}
 function fert335State(){if(!s)return null;return s.fert335??={v:1,t0:s.clock.ticks};}

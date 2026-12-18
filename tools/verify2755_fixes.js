@@ -68,7 +68,7 @@ async function page(browser, { country = 'ru', seed = 2755, width = 390, height 
       opts: [...document.querySelectorAll('#modal .options button')].map(b => ({ label: [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(), hint: b.querySelector('small')?.textContent || '', disabled: b.disabled })) });
     window.__click = re => { const b = [...document.querySelectorAll('#modal .options button')].find(b => re.test(b.textContent)); if (!b) return false; b.click(); return true; };
     // Человек рядом: взрослый знакомый того же города (romanceEligible18, совместимость), без родства.
-    window.__adult = (age = 26) => { const p = person('Знакомый', age, undefined, s.country); p.city18 = residenceCity(); s.people.push(p); enrichPerson(p); s.orientation = 'straight'; p.orientation = 'straight'; p.gender = s.gender === 'f' ? 'm' : 'f'; p.bond = 70; p.inner.trust = 60; p.inner.strain = 10; return p; };
+    window.__adult = (age = 26) => { const p = person('Знакомый', age, undefined, s.country); p.city18 = residenceCity(); s.people.push(p); enrichPerson(p); s.orientation = 'hetero'; p.orientation = 'hetero'; /* 373: значение игры — 'hetero' (не 'straight'); с 275.87 приглашение — только при влечении */ p.inner.desire = 80; p.gender = s.gender === 'f' ? 'm' : 'f'; p.bond = 70; p.inner.trust = 60; p.inner.strain = 10; return p; };
     window.__away = p => { p.country = s.country === 'de' ? 'fr' : 'de'; p.city18 = cities[p.country][0]; };
   });
   return { pg, ctx, errors };

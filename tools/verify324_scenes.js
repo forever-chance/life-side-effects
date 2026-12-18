@@ -124,7 +124,7 @@ const PREP = () => {
       check(BASE || /director277-data\.js\?v=317\.(6[3-9]|[7-9]\d|1\d\d)/.test(INDEX0), '0. director277-data.js ?v=317.63 или новее');
       const dd = D('director277-data.js');
       check(BASE || /kid324:'important',old324:'ordinary'/.test(dd) && /mirror324:\{tempo:true,quiet:true\}/.test(dd) && /hint324:24,old324:12,dream324:36/.test(dd), '0. director277-data.js: окна, частота, мысли 324');
-      check(BASE || /personKey277=\/\^\([^\n]*\|Забота\|Без помощи\|Приезжать чаще\|По воскресеньям\) · /.test(dd), '0. director277-data.js: забота взрослого ребёнка — ключ по человеку');
+      check(BASE || /personKey277=\/\^\([^\n]*\|Забота\|Без помощи\|Приезжать чаще\|По воскресеньям[|)][^\n]*\) · / /* 373: за ними — ключи следующих сборок */.test(dd), '0. director277-data.js: забота взрослого ребёнка — ключ по человеку');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'mirror324-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'mirror324-data\.js'/.test(ta) && /ROLE_FILES = \{[^}]*'mirror324-data\.js'/.test(ta), '0. mirror324-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
       const src = BASE ? '' : D('mirror324.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

@@ -233,6 +233,12 @@ run verify372_ke.inf node tools/verify372_ke.js
 run verify372_ke env INF=off node tools/verify372_ke.js
 run passport_new_ke env CC=ke node tools/country_passport.js --check-new
 run verify_newcountry_ke env CC=ke REF=c7b208c8 node tools/verify_newcountry.js   # 372: REF — сборка 371 (последняя с ke ready:false)
+# 346 «Профессии, шаг 4 — медицина и уход» — с индексом и INF=off (373: раньше в наборе не было).
+run verify346_prof.inf node tools/verify346_prof.js
+run verify346_prof env INF=off node tools/verify346_prof.js
+# 373 «Сверка №22»: проекты коллег шага 4, мастер-класс, студия, «живут одной семьёй», уверенность kz/ke — с индексом и INF=off.
+run verify373_sverka.inf node tools/verify373_sverka.js
+run verify373_sverka env INF=off node tools/verify373_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

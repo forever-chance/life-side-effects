@@ -466,6 +466,8 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
       closeModal();
       const sc = circleScopes48()[0];
       const x = circles48(); x.invitations = []; const rec = circleRecord48(sc); rec.lastInvite = -100;
+      // 373: с 278 circleInvite48 не заводит нового коллегу (circleEncounter48 молчит на время выбора) — круг заполняет месяц.
+      if (!rec.roster.length) circleEncounter48(sc);
       const q = circleInvite48(sc, 'project');
       out.q = q && { project: q.project, text: q.text, why: q.why27522, success: q.success };
       if (!q) return out;
@@ -491,7 +493,7 @@ const sumOf = a => a.reduce((x, y) => x + y, 0);
       out.placeholder = [q, q2].some(z => z.project === PLACE) || /Разбор рабочей практики/.test(out.card.text);
       // другие профессии: приглашение на любой профессии — не заглушка
       const seen = new Set(); const inv = [];
-      for (const prof of professions16.slice(0, 98)) { setJob(prof.id); const sc3 = circleScopes48()[0]; if (!sc3) continue; const xx = circles48(); xx.invitations = []; circleRecord48(sc3).lastInvite = -100; const z = circleInvite48(sc3, 'project'); if (z) { inv.push(z.project); seen.add(prof.id); } }
+      for (const prof of professions16.slice(0, 98)) { setJob(prof.id); const sc3 = circleScopes48()[0]; if (!sc3) continue; const xx = circles48(); xx.invitations = []; circleRecord48(sc3).lastInvite = -100; if (!circleRecord48(sc3).roster.length) circleEncounter48(sc3); const z = circleInvite48(sc3, 'project'); if (z) { inv.push(z.project); seen.add(prof.id); } }
       out.invN = inv.length; out.invPlace = inv.filter(n => /Разбор рабочей практики|Подготовка материалов для коллег|Проверка качества работы/.test(n) && !/./.test('')).length;
       out.err = window.__errors27522 || [];
       return out;

@@ -39,6 +39,17 @@ const note = t => console.log('     ' + t);
 const git = f => { try { return execSync('git -C ' + JSON.stringify(ROOT) + ' show ' + REF + ':' + f, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
 const FILES = ['index.html', 'unis2791.js', 'trajectory16.js', 'clubs19.js', 'unis2791-data.js'];
 const OLD = Object.fromEntries(FILES.map(f => [f, git(f)]));
+// 373: «старая сборка» — вся сборка REF (код и страница), а не пять её файлов поверх нынешних: с 356 нынешний game.js
+// без countries-registry.js (его нет в index.html 279.1.3) не открывается. Картинки — нынешние.
+const OLDROOT = (() => {
+  try {
+    const d = fs.mkdtempSync(path.join(require('os').tmpdir(), 'v27914-'));
+    const list = execSync('git -C ' + JSON.stringify(ROOT) + ' ls-tree --name-only ' + REF, { encoding: 'utf8' }).split('\n').filter(f => /\.(js|html|css|json)$/.test(f));
+    execSync('git -C ' + JSON.stringify(ROOT) + ' archive ' + REF + ' ' + list.map(f => JSON.stringify(f)).join(' ') + ' | tar -x -C ' + JSON.stringify(d), { stdio: 'ignore', maxBuffer: 64 << 20 });
+    return fs.existsSync(path.join(d, 'index.html')) ? d : null;
+  } catch (e) { return null; }
+})();
+process.on('exit', () => { try { if (OLDROOT) fs.rmSync(OLDROOT, { recursive: true, force: true }); } catch (e) {} });
 const BCN = 'Барселона', MAD = 'Мадрид', CAS = 'Касабланка';
 const SIX = ['es', 'ca', 'ru', 'us', 'in', 'ma'];
 
@@ -53,6 +64,8 @@ async function open(browser, { old = false, light = false } = {}) {
     if (u.hostname !== 'game.local') return r.fulfill({ status: 200, body: '', headers: { 'content-type': /css/.test(u.pathname + u.search) ? 'text/css' : 'text/plain' } });
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     if (rel === 'blank27914.html') return r.fulfill({ status: 200, body: '<!doctype html><title>.</title>', headers: { 'content-type': 'text/html' } });
+    const fo = state.old && OLDROOT ? path.join(OLDROOT, rel) : null;
+    if (fo && fo.startsWith(OLDROOT) && fs.existsSync(fo) && !/\.(webp|png|jpg|svg)$/.test(rel)) return r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(fo), headers: { 'content-type': TYPES[path.extname(fo)] || 'application/octet-stream' } });
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     if (light && /\.(webp|png|jpg|svg)$/.test(rel)) return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
@@ -86,6 +99,8 @@ const SNAP = () => {
   window.__hash = list => { let h = 2166136261; for (const t of list) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 10; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
   window.__occ = p => /^profession68-/.test(p.id);
   window.__ids = (all = false) => {
+    // 373: программы новых стран (kz, ke — дописаны сборщиком --add с 358/366) в сравнение с 279.1.3 не входят.
+    const programs16 = (0, eval)("programs16").filter(p => !(window.__newc || []).includes(p.country));
     const occ = programs16.filter(__occ), copies = {};
     for (const p of programs16) if (p.copy27911 || p.english2791) copies[p.country] = (copies[p.country] || 0) + 1;
     const out = { occN: occ.length, occ: __hash(occ.map(p => JSON.stringify(p)).sort()), all: __hash(programs16.map(p => [p.id, p.university, p.language, p.fee, p.months].join('|')).sort()), n: programs16.length, copies: __hash(Object.entries(copies).sort().map(String)), copiesEs: copies.es || 0 };
@@ -93,8 +108,10 @@ const SNAP = () => {
     return out;
   };
 };
-const helpers0 = pg => pg.evaluate(SNAP);
+const NEWC0 = require('./lib/countries.js').NEW || [];
+const helpers0 = async pg => { await pg.evaluate(l => { window.__newc = l; }, NEWC0); return pg.evaluate(SNAP); };
 async function helpers(pg) {
+  await pg.evaluate(l => { window.__newc = l; }, NEWC0);
   await pg.evaluate(SNAP);
   await pg.evaluate(() => {
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -222,11 +239,15 @@ const STUDY_HERE = ([cc, city]) => {
   // ---------- 0. Файлы ----------
   {
     const data = fs.readFileSync(path.join(ROOT, 'unis2791-data.js'), 'utf8');
-    check('данные: unis2791-data.js тот же, что в 279.1.3 (данные не пересобирались)', data === OLD['unis2791-data.js']);
+    // 373: с 358/366 сборщик дописывает заведения новых стран (--add) в конец — у 25 исходных данные те же.
+    const NEWC = require('./lib/countries.js').NEW || [];
+    const uj = txt => { const a = txt.indexOf('{', txt.indexOf('unis2791Data=')), o = JSON.parse(txt.slice(a, txt.lastIndexOf('};') + 1)); for (const cc of NEWC) { if (o.next) delete o.next[cc]; if (o.countries) delete o.countries[cc]; } return JSON.stringify(o); };
+    let same = data === OLD['unis2791-data.js']; try { same = same || uj(data) === uj(OLD['unis2791-data.js']); } catch (e) { same = false; }
+    check('данные: unis2791-data.js тот же, что в 279.1.3, кроме дописанных новых стран (' + NEWC.join(', ') + ')', same);
     const html = BASE ? OLD['index.html'] : fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     // 276: trajectory16.js и clubs19.js правит и 276 — достаточно, что версия поднята против 279.1.3.
     const ver = (h, f) => (h.match(new RegExp('src="' + f + '\\.js\\?v=([^"]+)"')) || [])[1];
-    check('подключение: unis2791.js, trajectory16.js и clubs19.js — версия поднята, данные — прежние', ['unis2791', 'trajectory16', 'clubs19'].every(f => ver(html, f) && ver(html, f) !== ver(OLD['index.html'], f)) && html.includes('src="unis2791-data.js?v=279.1.3"'));
+    check('подключение: unis2791.js, trajectory16.js и clubs19.js — версия поднята, данные — прежние', ['unis2791', 'trajectory16', 'clubs19'].every(f => ver(html, f) && ver(html, f) !== ver(OLD['index.html'], f)) && /src="unis2791-data\.js\?v=(279\.1\.3|3[5-9]\d[.\d]*)"/.test(html) /* 373: с 358 — версия сборки, дописавшей новую страну */);
     if (RESEARCH && fs.existsSync(RESEARCH)) {
       const src = JSON.parse(fs.readFileSync(RESEARCH, 'utf8'));
       const real = src.flatMap(c => c.institutions.flatMap(u => [u.real_name, u.real_name_en])).filter(n => n && n.length >= 6);

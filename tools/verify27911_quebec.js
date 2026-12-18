@@ -169,6 +169,7 @@ async function catalog(pg, view) {
   // ---------- 2. Новая сборка: id, франкоязычная и англоязычный ----------
   {
     const { pg, ctx, errors } = await open(browser, { seed: 27912 });
+    await pg.evaluate(l => { window.__newc = l; }, require('./lib/countries.js').NEW || []);
     const ids = await pg.evaluate(programs => {
       const known = new Set(programs.map(r => r[0])), out = { missing: [], changed: [], lang: [], langBad: [], added: [], addedBad: [], counts: {} };
       for (const [id, uni, field, level, fee, sel, months, minLang, name, language] of programs) {
@@ -179,6 +180,7 @@ async function catalog(pg, view) {
       }
       for (const p of programs16) if (!known.has(p.id)) {
         if (p.country !== 'ca' && p.copy27912) continue;   // 279.1.2: копии на втором языке вне Канады — verify27912_langs.js
+        if ((window.__newc || []).includes(p.country)) continue;   // 373: программы новых стран (сборщик --add с 358/366)
         out.added.push(p.id);
         const base = programs.find(r => r[0] === p.id.replace(/-(en|fr)$/, ''));
         if (p.country !== 'ca' || !p.copy27911 || !p.id.endsWith('-' + p.copy27911) || !base || p.language !== p.copy27911 || programName26(p) !== base[8] + ' · на ' + (p.copy27911 === 'en' ? 'английском' : 'французском')) out.addedBad.push(p.id);
