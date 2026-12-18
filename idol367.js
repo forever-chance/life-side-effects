@@ -28,6 +28,20 @@ function on367(){try{return on354()&&(!wd354()||!!window.__idol367On);}catch(e){
 function jp367(z){return !!z&&z.cc==='jp';}
 function h367(k){return h354('367|'+k);}
 function r2_367(x){return Math.round(x*100)/100;}
+// 367.1: «в мае 2040» — предложный, как svcFrom 354; без 333 — прежняя дата.
+function dIn367(t){try{if(typeof ymLabel333==='function'&&typeof tickYM333==='function')return ymLabel333(tickYM333(t),'in');}catch(e){}return date354(t);}
+// 367.1: тик, когда месяц впервые видит возраст G.force (дата выпуска по агентству) — одна чистая функция для месяца,
+// дохода, часов и долга. Внутри хода месяца (inMonth307) текущий тик ещё идёт с прежним месяцем; между ходами следующий
+// тик — с нынешним. День рождения — в конце тика, после которого месяц становится s.birthMonth (clock.js).
+function forceT367(){
+ const G=C367.grad,T=fin354(s?.clock?.ticks),bm=fin354(s?.birthMonth,0),inT=typeof inMonth307==='function'&&inMonth307();
+ let t=inT?T:T+1,mt=fin354(s?.clock?.month),age=fin354(s?.age);
+ for(let i=0;i<12*40;i++){if(age>=G.force)return t;if((mt+1)%12===bm)age++;t++;mt=(mt+1)%12;}
+ return t;
+}
+// Дата выпуска: своя (z.gradAt) или по агентству — что раньше. Хранимая z.forceT ставится при первом концерте.
+function forceGrad367(z){const f=z?.forceT;if(f==null)return null;return f+span354(C367.grad.after[0],C367.grad.after[1],z.sk+'|gf');}
+function gradAt367(z){const a=z?.gradAt,b=forceGrad367(z);return a==null?b:b==null?a:Math.min(a,b);}
 
 // ---------- Вход ----------
 function scout367(t){
@@ -47,8 +61,8 @@ function scout367(t){
 }
 function via367(z){return z?.au?.via==='tv'?2:z?.au?.via==='self'?1:0;}
 function allow367(z,P1,P2){
- const A=C367.au.allow,one=p=>fin354(A[stance354(p)],A._),ps=[P1,P2].filter(Boolean);
- return ps.length?ps.reduce((n,p)=>n+one(p),0)/ps.length:A._;
+ const A=C367.au.allow,add=z?.au?.asked?C367.au.asked:0,one=p=>fin354(A[stance354(p)],A._)+add,ps=[P1,P2].filter(Boolean);
+ return ps.length?ps.reduce((n,p)=>n+one(p),0)/ps.length:A._+add;
 }
 function au03p367(z,i){
  const C=C367.au,tau=talent354(z),mus=!!(s.hobbies?.music);
@@ -175,7 +189,7 @@ function debut367(z,t,i){
  z.stage='artist';z.dt=t;z.got=t;z.take=C367.money.take;
  z.debt=Math.round((fin354(z.debt)+C367.money.debut*costY354(z.cc))*100)/100;
  z.contract={kind:'artist',from:t,until:null,dec:null,frz:0};
- z.ban={t};z.debRes=res;
+ z.ban={t};z.debRes=res;z.forceT=forceT367();
  rec354(SC367.jdb03.r[0],{V:SC367.jdb03.V[res]});
  fat354(i===0?8:3);mood354(res===0?5:res===2?-3:2);
  next354(z,'jct01',t+1);
@@ -200,7 +214,7 @@ function inc367(t,z=z354()){
   const [a,b]=C367.grad.inc[so.k]||C367.grad.inc.solo;
   return Math.round((a+b*fin354(so.p))*W*100)/100;
  }
- if(z.gradAt!=null&&t>z.gradAt)return 0;
+ {const ga=gradAt367(z);if(ga!=null&&t>ga)return 0;}
  const [a,b]=C367.money.inc;
  return Math.round((a+b*pop367(t,z))*W*100)/100;
 }
@@ -218,7 +232,7 @@ function hours367(t,z){
  if(z.stage==='artist'&&s.country===z.cc&&!paused354(t,z)){
   const so=z.solo;
   if(so)return t>=so.t0&&t<=so.until?fin354(C367.grad.hours[so.k],18):0;
-  if(z.gradAt!=null&&t>z.gradAt)return 0;
+  {const ga=gradAt367(z);if(ga!=null&&t>ga)return 0;}
   return C367.artist.hours;
  }
  return 0;
@@ -226,7 +240,7 @@ function hours367(t,z){
 
 // ---------- Месяц артиста ----------
 function gradOdds367(z,i){
- const G=C367.grad,k=['solo','actor','host'][i],pp=pop367(fin354(z.gradAt,t354()),z);
+ const G=C367.grad,k=['solo','actor','host'][i],pp=pop367(fin354(gradAt367(z),t354()),z);
  let p=G.odds[k]*(.6+.8*Math.min(1.2,pp))*(.85+.3*fin354(z.tau,.5));
  if(z.gradWhy==='scandal')p*=G.scandal;
  return r2_354(cl354(p,.05,.9));
@@ -239,13 +253,14 @@ function artistMonth367(z,t){
  const so=z.solo;
  if(so){if(t>so.until)return endArtist354(z,'soloEnd',A367.soloEnd);return;}
  if(z.gradAt!=null){if(t>=z.gradAt&&!waiting354('jgr02')&&!z.wait){push354('jgr02');wait354(z,'jgr02');}return;}
+ if(z.forceT==null)z.forceT=forceT367(); /* старое состояние без даты */
+ if(t>=z.forceT){
+  z.gradAt=forceGrad367(z);z.gradWhy='force';
+  rec354(A367.gradForce,{D:dIn367(z.gradAt)});put354('jgr01','force',A367.gradForce[1],[]);return;
+ }
  if(paused354(t,z)||waiting354())return;
  const G=C367.grad,tried=z.tried??={};
  if(tried.jct03==null&&s.age>=14&&t>=g.t0+2){push354('jct03');return;}
- if(s.age>=G.force){
-  z.gradAt=t+span354(G.after[0],G.after[1],z.sk+'|gf|'+t);z.gradWhy='force';
-  rec354(A367.gradForce,{D:date354(z.gradAt)});put354('jgr01','force',A367.gradForce[1],[]);return;
- }
  if(s.age>=G.age&&t-fin354(z.grLast,-999)>=12){
   z.grLast=t;
   const p=G.p[Math.min(G.p.length-1,Math.max(0,s.age-G.age))]+(z.grTalk?G.talk:0);
@@ -354,11 +369,12 @@ const W367={
    o354('jtr01',0,o,()=>gate367(z,0,()=>{startLesson367(z,t354(),0);rec354(S.r[0],o);put354('jtr01','sign',S.b[0][0],[S.b[2][0]]);})),
    o354('jtr01',1,o,()=>gate367(z,1,()=>{startLesson367(z,t354(),1);rec354(S.r[0],o);put354('jtr01','school',S.b[1][0],[S.b[0][0]]);})),
    o354('jtr01',2,o,()=>{rec354(S.r[1],o);endAu354(z);put354('jtr01','no',S.b[2][0],[S.b[0][0]]);})]};},
- jtr02:(q,z)=>{const p=person354(z.room);if(!p)return null;const o={P:p},S=SC367.jtr02;return {o,opts:[
+ jtr02:(q,z)=>{if(z?.stage!=='trainee')return null;const p=person354(z.room);if(!p)return null;const o={P:p},S=SC367.jtr02;return {o,opts:[
   o354('jtr02',0,o,()=>{z.rank=cl354(fin354(z.rank)+1,0,100);fat354(3);rec354(S.r[0],o);}),
   o354('jtr02',1,o,()=>{rel354(p,{affection:6,trust:2},'jtr02');rec354(S.r[0],o);}),
   o354('jtr02',2,o,()=>mood354(1))]};},
  jtr03:(q,z)=>{
+  if(z?.stage!=='trainee')return null;
   const S=SC367.jtr03,d=q.d>0?0:q.d<0?2:1,X=place354(z),Z=z.Z,o={N:z.list?.[0]||'',K:z.list?.[1]||'',X,Z,V:S.V[d]};
   const R=()=>rec354(S.r[0],o);
   return {o,opts:[
@@ -366,14 +382,14 @@ const W367={
    o354('jtr03',1,o,()=>{z.rank=cl354(fin354(z.rank)+2,0,100);mood354(-1);R();}),
    o354('jtr03',2,o,()=>R()),
    o354('jtr03',3,o,()=>{mood354(1);for(const P of parents354())rel354(P,{affection:1},'jtr03');R();})]};},
- jtr04:(q,z)=>{
+ jtr04:(q,z)=>{if(z?.stage!=='trainee')return null;
   const o={},S=SC367.jtr04,G=d=>{if(s.school&&Number.isFinite(s.school.grades))s.school.grades=cl354(s.school.grades+d,0,100);};
   return {o,opts:[
    o354('jtr04',0,o,()=>{G(4);z.rank=cl354(fin354(z.rank)-3,0,100);rec354(S.r[0],o);}),
    o354('jtr04',1,o,()=>{G(-3);z.rank=cl354(fin354(z.rank)+2,0,100);rec354(S.r[1],o);}),
    o354('jtr04',2,o,()=>{z.tr.school=1;}),
    o354('jtr04',3,o,()=>{if(h354(z.sk+'|jtr04|'+t354())<.4)G(2);fat354(8);},{roll:1})]};},
- jtr05:(q,z)=>{
+ jtr05:(q,z)=>{if(z?.stage!=='trainee')return null;
   const p=person354(z.room);if(!p||p.idol354?.left)return null;
   const o={P:p},S=SC367.jtr05,go=d=>()=>{p.idol354.left=t354();p.idol354.deb=null;if(d)rel354(p,d,'jtr05');rec354(S.r[0],o);};
   return {o,opts:[o354('jtr05',0,o,go({affection:4})),o354('jtr05',1,o,go({trust:2})),o354('jtr05',2,o,go(null))]};},
@@ -427,7 +443,7 @@ const W367={
    o354('jsc01',0,o,()=>{mx354(z,.82,12);rel354(P,{trust:3,strain:4},'jsc01');rec354(S.r[0],o);}),
    o354('jsc01',1,o,()=>{mx354(z,h354(z.sk+'|jsc01|'+t354())<.5?.95:.75,12);rel354(P,{strain:6},'jsc01');rec354(S.r[2],o);},{roll:1}),
    o354('jsc01',2,o,()=>{mx354(z,.92,12);rec354(S.r[3],o);try{if(typeof endPair27579==='function')calm354('jsc01|'+P.id+'|'+t354(),()=>endPair27579(P,'player'));}catch(e){console.error(e);}}),
-   o354('jsc01',3,o,()=>{mx354(z,.9,6);z.gradAt=t354()+2;z.gradWhy='scandal';rec354(S.r[1],o);put354('jsc01','grad',S.b[3][0],[S.b[0][0]]);})]};},
+   o354('jsc01',3,o,()=>{mx354(z,.9,6);z.gradAt=Math.min(t354()+2,fin354(forceGrad367(z),Infinity));z.gradWhy='scandal';rec354(S.r[1],o);put354('jsc01','grad',S.b[3][0],[S.b[0][0]]);})]};},
  jsc02:(q,z)=>{
   if(s.age<14||z.stage!=='artist'||z.solo)return null;
   const S=SC367.jsc02,o={V:pick354(S.V,z.sk+'|jsc02V|'+fin354(z.sc?.t))},P=C367.artist.sc;
@@ -437,10 +453,10 @@ const W367={
    o354('jsc02',2,o,()=>{z.pause={why:'scandal',from:t354(),until:t354()+span354(P.pause[0],P.pause[1],z.sk+'|jscp')};rec354(S.r[1],o);})]};},
  jgr01:(q,z)=>{
   if(z.stage!=='artist'||z.solo||z.gradAt!=null)return null;
-  const S=SC367.jgr01,G=C367.grad,o={X:plural354(s.age,U354.years)};
+  const S=SC367.jgr01,G=C367.grad,ages=members354(z).map(p=>fin354(p.age)).filter(x=>x>0),o={X:plural354(s.age,U354.years),Z:plural354(ages.length?Math.min(s.age,...ages):s.age,U354.years)};
   const stay=()=>rec354(S.r[1],o);
   return {o,opts:[
-   o354('jgr01',0,o,()=>{z.gradAt=t354()+span354(G.after[0],G.after[1],z.sk+'|ga|'+t354());z.gradWhy='self';rec354(S.r[0],{D:date354(z.gradAt)});put354('jgr01','grad',S.b[0][0],[S.b[1][0]]);}),
+   o354('jgr01',0,o,()=>{z.gradAt=Math.min(t354()+span354(G.after[0],G.after[1],z.sk+'|ga|'+t354()),fin354(forceGrad367(z),Infinity));z.gradWhy='self';rec354(S.r[0],{D:dIn367(z.gradAt)});put354('jgr01','grad',S.b[0][0],[S.b[1][0]]);}),
    o354('jgr01',1,o,()=>{stay();put354('jgr01','stay',S.b[1][0],[S.b[0][0]]);}),
    o354('jgr01',2,o,()=>{z.grTalk=1;stay();}),
    o354('jgr01',3,o,()=>{for(const p of members354(z))rel354(p,{affection:2},'jgr01');stay();})]};},
@@ -452,7 +468,7 @@ const W367={
    if(i===3){rec354(S.r[2],o);endArtist354(z,'grad');put354('jgr02','life',S.b[3][0],[S.b[0][0]]);return;}
    const p=gradOdds367(z,i),u=h354(z.sk+'|jgr02|'+i),k=['solo','actor','host'][i];
    if(u<p){
-    const pp=pop367(fin354(z.gradAt,t),z);
+    const pp=pop367(fin354(gradAt367(z),t),z);
     z.solo={k,t0:t+1,until:t+span354(G.years[0],G.years[1],z.sk+'|gy'),p:r2_354(cl354(.3+.5*Math.min(1.2,pp)+.2*(fin354(z.tau,.5)-.5),.2,1))};
     rec354(S.r[0],{V:fill354(S.V[i],{})});(z.hist??=[]).push({k:'grad',t,to:k});
    }else{rec354(S.r[1],{V:S.Vno[i]});endArtist354(z,'grad');}
@@ -543,7 +559,7 @@ function rows367(z){
  let st;
  if(z.stage==='ex')st=z.end?.stage==='artist'&&z.end?.B?fill354(U.stage.exArt,{B:z.end.B}):fill354(U.stage.ex,{});
  else if(z.stage==='artist'&&z.solo)st=fill354(U.stage.solo[z.solo.k]||U.stage.solo.solo,{});
- else if(z.stage==='artist'&&z.gradAt!=null)st=fill354(U.stage.grad,{D:date354(z.gradAt)});
+ else if(z.stage==='artist'&&z.gradAt!=null)st=fill354(U.stage.grad,{D:dIn367(z.gradAt)});
  else st=fill354(U.stage[z.stage]||'',{});
  rows.push({label:R.now,value:st});
  if(z.agency)rows.push({label:R.agency,value:z.agency});
@@ -561,7 +577,7 @@ function menu367(){
  const z=z354();if(!z||!on367())return;
  const opts=[];
  if(z.stage==='trainee')opts.push({label:U367.leave,hint:U367.leaveHint,fn:()=>leaveAsk367()});
- if(z.stage==='artist'&&!z.solo&&z.gradAt==null&&!waiting354('jgr01'))opts.push({label:U367.grad,hint:U367.gradHint,fn:()=>{if(push354('jgr01'))wait354(z,'jgr01');save();resolvePending();}});
+ if(z.stage==='artist'&&!z.solo&&z.gradAt==null&&s.age>=18&&!waiting354('jgr01'))opts.push({label:U367.grad,hint:U367.gradHint,fn:()=>{if(push354('jgr01'))wait354(z,'jgr01');save();resolvePending();}});
  opts.push({label:U354.close,fn:()=>{}});
  const rows=rows367(z);
  if(typeof nextCard273!=='undefined'){
@@ -607,7 +623,7 @@ if(B367.items27576)items27576=function(...a){
     const C=U367.commit,art=z.stage==='artist',solo=!!z.solo;
     it.label=label367(z);it.gives=art?(solo?C.giveSolo:C.giveArt):C.giveTr;it.lost=[art?(solo?C.lostSolo:C.lostArt):C.lostTr];
     if(!art)it.exit={label:U367.leave,fn:()=>leaveAsk367()};
-    else if(!solo&&z.gradAt==null)it.exit={label:U367.grad,fn:()=>{if(push354('jgr01'))wait354(z,'jgr01');try{save();resolvePending();}catch(e){}}};
+    else if(!solo&&z.gradAt==null&&s.age>=18)it.exit={label:U367.grad,fn:()=>{if(push354('jgr01'))wait354(z,'jgr01');try{save();resolvePending();}catch(e){}}};
     else it.exit=null;
     it.hint=[...(it.parts||[])].concat(it.exit?['выход: '+it.exit.label.toLowerCase()]:[]).join(' · ');
    }

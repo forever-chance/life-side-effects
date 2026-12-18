@@ -441,6 +441,37 @@ async function page(browser, { country = 'jp', seed = 367, gender = 'f', on = tr
       await ctx.close();
     }
 
+    // ---------- 11. 367.1: выпуск по агентству — прогноз = факт, даты, правило с 14 ----------
+    if (want(11)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 36711 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(27); try { thought277.auto.base = 0; } catch (e) {}
+        s.birthMonth = (s.clock.month + 1) % 12; // день рождения — в следующем месяце
+        const z = __jartist({ p0: .8, debt: c().cost * .1 }); z.tried = { jct03: 1 }; z.scLast = 1e9; z.grLast = 1e9;
+        out.forceT = z.forceT; out.fg = forceGrad367(z); out.t0 = s.clock.ticks;
+        const pred = []; for (let k = 1; k <= 12; k++) pred.push(at27514(k, () => [inc354(s.clock.ticks, z), pay354(s.clock.ticks, z), hours354(s.clock.ticks)]));
+        const got = [], ages = [];
+        for (let k = 1; k <= 12; k++) { const d0 = z.debt, e0 = z.earn || 0; __month(); got.push([Math.round(((z.earn || 0) - e0) * 100) / 100, Math.round((d0 - z.debt) * 100) / 100]); ages.push(s.age); if (k === 2) out.row = idolRows354(z)[0].value; }
+        out.pred = pred.map(p => [p[0], p[1]]); out.got = got; out.ages = ages;
+        out.same = pred.every((p, i) => Math.abs(p[0] - got[i][0]) < .02 && Math.abs(p[1] - got[i][1]) < .02);
+        out.zero = pred.slice(out.fg - out.t0).every(p => p[0] === 0 && p[2] === 0) && pred[0][0] > 0;
+        out.rec = __log(/^Выпуск назначен · /)?.text || '';
+        // Правило «без отношений» — не раньше 14: в основной состав — с 14.
+        out.debAge = C367.tr.debAge;
+        __kid(13); const t = s.clock.ticks; s.idol = newZ354(t); const y = s.idol; startLesson367(y, t, 0); y.rank = 100; y.tau = 1; y.tr.lu = t + 1; y.tr.ren = t + 30;
+        __month(); out.at13 = y.stage;
+        out.bad = __bad();
+        return out;
+      });
+      check(!r.error && r.forceT === r.t0 + 2 && r.same && r.zero, '11. участница 27 лет, день рождения в следующем месяце: дата выпуска по агентству известна заранее, прогноз на 12 месяцев (доход, долг, часы) = факт', r);
+      check(!r.error && /— в [а-яё]+ \d{4}\./.test(r.rec) && / в [а-яё]+ \d{4}$/.test(r.row || ''), '11. даты выпуска — «в мае 2040», а не родительный', { rec: r.rec, row: r.row });
+      check(!r.error && r.debAge === 14 && r.at13 === 'trainee', '11. в 13 лет в основной состав не берут (правило группы — с 14)', r);
+      check(!r.error && r.bad.length === 0, '11. NaN нет', r.bad);
+      check(errors.length === 0, '11. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
     // ---------- 10. Длинный прогон ----------
     if (want(10)) {
       for (const seed of [36710, 36711, 36712, 36713]) {
