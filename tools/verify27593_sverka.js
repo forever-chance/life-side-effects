@@ -80,7 +80,7 @@ async function page(browser, { country = 'de', gender = 'f', origin = null, mobi
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(/275\.93/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.93.txt')), '0. CLAUDE.md и CHANGES-275.93.txt');
       for (const f of ['habits2811-data.js', 'country331-data.js', 'migr332-data.js', 'migr332.js'])
-        check(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '\\?v=275\\.93(\\.\\d+)?"').test(INDEX0), '0. ?v=275.93 у ' + f);
+        check(new RegExp('<script src="' + f.replace(/\./g, '\\.') + '\\?v=(275\\.93(\\.\\d+)?|3[5-9]\\d)"') /* 358: или новее */.test(INDEX0), '0. ?v=275.93 у ' + f);
       const m2 = D('migr332-data.js'), c3 = D('country331-data.js');
       check(!/в игре|проверяет игра/.test(m2.replace(/^\/\/.*$/gm, '')) && /langNone/.test(m2) && /гражданство \{G\}, как у родителей/.test(m2), '8. тексты 332: без «игры», без «A0», порядок слов у Бразилии', '');
       const think = m2.match(/think:\{[\s\S]*?lang:/)[0];

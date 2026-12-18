@@ -116,7 +116,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('camps307-win.js'), d = order.indexOf('camps307-data.js'), c = order.indexOf('camps307.js'), st = order.indexOf('storage304.js'), b = order.indexOf('bootstrap61.js');
     check(w > order.indexOf('parents303-win.js') && w > order.indexOf('childhood300-win.js') && w < order.indexOf('gate277b.js'), '0. camps307-win.js — после parents303-win.js, до gate277b.js');
     check(d > order.indexOf('parents303.js') && d > order.indexOf('jobs305.js') && c === d + 1 && c < st && st === b - 1 && require('./order_check').tail(order, c, st) /* 275.75: общая проверка порядка */ /* 308: wallets308 — между camps307 и forks306 */, '0. camps307-data.js и camps307.js — после jobs305.js, последними перед storage304.js (между ними — только forks306.js), storage304.js — последним перед bootstrap61.js', order.slice(d - 1, b + 1));
-    check(/camps307\.js\?v=307/.test(INDEX_RAW) && /camps307-data\.js\?v=(307|331\.1)/.test(INDEX_RAW) /* 331.1 */ && /camps307-win\.js\?v=307/.test(INDEX_RAW) && /director277-data\.js\?v=(30[7-9]|3[1-9]\d)/.test(INDEX_RAW), '0. ?v=307 у файлов сборки и director277-data.js');
+    check(/camps307\.js\?v=307/.test(INDEX_RAW) && /camps307-data\.js\?v=(307|331\.1|3[5-9]\d)/.test(INDEX_RAW) /* 331.1 */ && /camps307-win\.js\?v=307/.test(INDEX_RAW) && /director277-data\.js\?v=(30[7-9]|3[1-9]\d)/.test(INDEX_RAW), '0. ?v=307 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['camps307.js', 'camps307-data.js', 'camps307-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
     check(/life-offline-(30[7-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-307 (или новее)');
@@ -144,7 +144,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
       const r1 = await ev(pg, () => {
         const out = { miss: [], empty: [], price: [], abroad: [], season: [], cls: {}, conf: [] };
         const keep = s.country;
-        for (const cc of Object.keys(countries)) {
+        for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
           const C = camps307Country[cc];
           if (!C) { out.miss.push(cc); continue; }
           if (!/^[ВСН]$/.test(C.conf)) out.conf.push(cc);
@@ -159,7 +159,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
           }
         }
         s.country = keep;
-        out.n = Object.keys(countries).length;
+        out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
         for (const [t, want] of [['Из лагеря · Нина', 'answer'], ['Обещание выполнено · Нина', 'answer'], ['Обещание не сдержали · Нина', 'answer'], ['Домой раньше · Нина', 'answer'], ['Обещание переносится · Нина', 'answer'], ['Обещание снято · Нина', 'answer'], ['Из лагеря', 'answer'], ['Остались дома', 'answer'], ['Всё равно в лагерь', 'answer'], ['На смене · Нина', 'routine'], ['Лагерь запланирован', 'ordinary'], ['Смена отменена · Нина', 'ordinary'], ['В лагере', 'ordinary'], ['Без друга', 'ordinary']]) { const got = recordClass277(t, 'Лагерь', false, [], null); if (got !== want) out.cls[t] = [got, want]; }
         out.keyA = titleKey277('Из лагеря · Нина'); out.keyB = titleKey277('Из лагеря · Пётр'); out.cd = cooldownOf277('Из лагеря · Нина');
         out.pend = [pendingClass277.call307, pendingClass277.hero307, pendingClass277.heroCall307, noticeClass277.camp307];

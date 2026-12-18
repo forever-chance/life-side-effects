@@ -116,7 +116,8 @@ const country331={
  pl:{c:'A',src:'GUS, PIU',
   work:{h:40,ot:.4,vac:24,hop:1},fam:{kids:28,press:.4,div:.3},ax:{faith:.4,roles:.3,eco:.1},
   draft:[[1990,18],[2009,0]],who:'m',how:'призыв приостановлен в 2009',
-  risk:{fire:1.2,flood:1,quake:0,storm:.5,wild:.05},ins:[.7,.4],cat:[.5,.5]}
+  risk:{fire:1.2,flood:1,quake:0,storm:.5,wild:.05},ins:[.7,.4],cat:[.5,.5]},
+  kz:{c:'C',src:'ТК РК; паводки 2024; Алматы — сейсмозона 9 баллов; страхование жилья добровольное и редкое',work:{h:40,ot:.45,vac:24,hop:1},fam:{kids:25,press:.65,div:.35},ax:{faith:.3,roles:.55,eco:-.1},draft:[[1990,24],[2005,12]],who:'m',how:[[1990,'срочная служба 18–27 лет']],risk:{fire:1.5,flood:1.2,quake:.8,storm:.4,wild:.6},ins:[.2,.05],cat:[.3,.3]} /* 358: Казахстан (С): служба по призыву — 12 мес. с середины 2000-х (год — С) */
 };
 
 // Числа бедствий и влияния норм.

@@ -108,7 +108,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('elder338-win.js'), d = order.indexOf('elder338-data.js'), c = order.indexOf('elder338.js'), q = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
     check(w > order.indexOf('remote336-win.js') && w > order.indexOf('career337-win.js') && w > order.indexOf('elder311-win.js') && w < order.indexOf('gate277b.js'), '0. elder338-win.js — после remote336-win.js и career337-win.js, до gate277b.js');
     check(d > order.indexOf('remote336.js') && d > order.indexOf('career337.js') && c === d + 1 && c < q && q < k && ORD.tail(order, c, k), '0. elder338-data.js и elder338.js — после remote336.js, перед fixes27590*.js и forks306.js', order.slice(d - 1, q + 2));
-    check(/elder338\.js\?v=(338|27595)/.test(INDEX_RAW) && /elder338-data\.js\?v=(338|27596)/.test(INDEX_RAW) /* 275.96: тексты */ && /elder338-win\.js\?v=338/.test(INDEX_RAW) && /director277-data\.js\?v=317\.(9[6-9]|1\d\d)/.test(INDEX_RAW), '0. ?v=338 у файлов сборки, director277-data.js ?v=317.96+');
+    check(/elder338\.js\?v=(338|27595)/.test(INDEX_RAW) && /elder338-data\.js\?v=(338|27596|3[5-9]\d)/.test(INDEX_RAW) /* 275.96: тексты */ && /elder338-win\.js\?v=338/.test(INDEX_RAW) && /director277-data\.js\?v=317\.(9[6-9]|1\d\d)/.test(INDEX_RAW), '0. ?v=338 у файлов сборки, director277-data.js ?v=317.96+');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['elder338.js', 'elder338-data.js', 'elder338-win.js'].every(f => list.includes(f)) && !/\n./.test(assets.trim()), '0. offline-assets.json: три файла, одна строка');
     check(/life-offline-317\.(9[6-9]|1\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.96 (или новее)');
@@ -138,7 +138,7 @@ async function page(browser, { seed = 338, country = 'nl', gender = 'm', viewpor
     {
       const r = await ev(pg, () => {
         if (typeof elder338Country === 'undefined') return { none: 1 };
-        const cc = Object.keys(countries), bad = cc.filter(k => { const C = elder338Country[k]; return !C || !(C.hr > 0) || !(C.st >= 0 && C.st < 1) || !(C.pl > 0) || !/^[ABC]$/.test(C.c) || !C.src; });
+        const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, bad = cc.filter(k => { const C = elder338Country[k]; return !C || !(C.hr > 0) || !(C.st >= 0 && C.st < 1) || !(C.pl > 0) || !/^[ABC]$/.test(C.c) || !C.src; });
         const P = { country: 'x', aging58: { need: 8 } }, rows = {};
         for (const k of cc) { P.country = k; rows[k] = [Math.round(careHome338(P, 8) / (countries[k].wage / 12) * 100), Math.round(carePlace338(P) / (countries[k].wage / 12) * 100), Math.round(countries[k].cost * .004 * 8 / (countries[k].wage / 12) * 100)]; }
         return { n: cc.length, bad, rows };

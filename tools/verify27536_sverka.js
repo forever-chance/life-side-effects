@@ -481,7 +481,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
         meetingsMenu53(mom.id); out.mom = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim().split('\n')[0]); __close();
         const fr = __person('Друг', 60, 30); meetingsMenu53(fr.id); out.friend = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim()); __close();
         // 20 (T4). «живёт во Франции», «вернулись во Францию».
-        out.cc = Object.keys(countries).filter(cc => !toCountry27536[cc] || !where27519[cc]);
+        out.cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(cc => !toCountry27536[cc] || !where27519[cc]);
         out.into = intoCountry27536('fr'); out.in = inCountry27536('fr');
         const pt = __person('Партнер', 70, 30); pt.country = 'fr'; pt.cohabit = false;
         try { householdMenu54(); out.house = $('#modal').innerText.slice(0, 400); } catch (e) { out.house = 'ERR ' + e.message; } __close();

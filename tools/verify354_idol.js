@@ -152,7 +152,7 @@ async function page(browser, { country = 'kr', seed = 354, gender = 'f', on = tr
     check(BASE || /89\. КАРЬЕРА АЙДОЛА[\s\S]{0,4000}17\.12/.test(D('docs/handoff/owner-requests-2511.md')), '0. решения владелицы #89 (12.12, 17.12) — в owner-requests');
     const data = BASE ? null : eval(D('idol354-data.js').replace(/^'use strict';/, '') + ';({C:idol354Country,T:idol354T})');
     const ccs = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
-    check(BASE || ccs.every(cc => data.C[cc] && ['yes', 'later', 'no'].includes(data.C[cc].path)) && Object.keys(data.C).length === 25 && ccs.filter(cc => data.C[cc].path === 'yes').join() === 'kr', '0. idol354Country — все 25 стран, путь «есть» только у Кореи (jp — вторая пачка, остальное позже или нет)');
+    check(BASE || ccs.every(cc => data.C[cc] && ['yes', 'later', 'no'].includes(data.C[cc].path)) && Object.keys(data.C).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && ccs.filter(cc => data.C[cc].path === 'yes').join() === 'kr', '0. idol354Country — все 25 стран, путь «есть» только у Кореи (jp — вторая пачка, остальное позже или нет)');
     check(BASE || Object.keys(data.T.sc).length === 45 && Object.entries(data.T.sc).every(([k, v]) => v.t && v.x && v.b.length >= 3 && (k === 'au04' || v.r.length >= 1 && v.th.length === 2)), '0. 45 сцен: заголовок, текст, кнопки, записи и две мысли (au-04 — без них: исход пишет au-05)');
     const bodyTxt = BASE ? '' : JSON.stringify(data.T);
     check(BASE || !/\d+\s*(кг|килограм)|вес[ау]?\b|взвеш/.test(bodyTxt), '0. в текстах нет веса, килограммов и взвешиваний');

@@ -35,7 +35,8 @@ const emigr310Country={
  id:{low:[.25,2,'Н'],en:[.15,'Н'],recog:{fee:.01,months:6,chance:.7,c:'Н'},reg:{months:9,fee:.02,chance:.5,c:'Н'}},
  eg:{low:[.3,2,'Н'],en:[.15,'Н'],recog:{fee:.01,months:6,chance:.7,c:'Н'},reg:{months:9,fee:.02,chance:.5,c:'Н'}},
  ma:{low:[.3,2,'Н'],en:[.1,'Н'],recog:{fee:.01,months:6,chance:.7,c:'Н'},reg:{months:9,fee:.02,chance:.5,c:'Н'}},
- pl:{low:[.5,1,'С'],en:[.35,'С'],recog:{fee:.006,months:3,chance:.85,c:'С',who:'нострификация (uznanie)'},reg:{months:6,fee:.02,chance:.65,c:'Н'}}
+ pl:{low:[.5,1,'С'],en:[.35,'С'],recog:{fee:.006,months:3,chance:.85,c:'С',who:'нострификация (uznanie)'},reg:{months:6,fee:.02,chance:.65,c:'Н'}},
+ kz:{low:[.5,1,'С'],en:[.1,'С'],recog:{fee:.01,months:4,chance:.8,c:'С',who:'нострификация — Минобразования (Центр Болашак)'},reg:{months:6,fee:.02,chance:.7,c:'Н'}} /* 358: Казахстан — копия ru */
 };
 const emigr310Cfg={
  // Профессии, куда в части мест берут почти без языка (доля и уровень — low страны).

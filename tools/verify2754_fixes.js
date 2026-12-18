@@ -230,7 +230,7 @@ const hostInfo = pg => pg.evaluate(() => {
       const H2 = again();
       out.hostMoved = where(H2); out.hostMovedOk = !!H2 && H2.id !== H.id && H2.country === s.country && out.hostMoved.city === residenceCity();
       // Хозяин уезжает в другую страну.
-      const other = Object.keys(countries).find(k => k !== s.country);
+      const other = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(k => k !== s.country);
       if (H2) { H2.country = other; H2.city18 = countries[other].city; if (H2.home59) H2.home59 = { ...H2.home59, country: other, city: countries[other].city }; }
       const H3 = again();
       out.hostAbroad = where(H3); out.hostAbroadOk = !!H3 && !!H2 && H3.id !== H2.id && H3.country === s.country && out.hostAbroad.city === residenceCity();

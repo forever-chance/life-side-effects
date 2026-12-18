@@ -31,7 +31,8 @@ const forced27582={
  id:{islam:true,c:'C'},
  eg:{islam:true,c:'A'},
  ma:{islam:true,c:'A'},
- pl:{d:.5,dMinor:2/3,sp:.5,pa:.5,c:'A'}
+ pl:{d:.5,dMinor:2/3,sp:.5,pa:.5,c:'A'},
+ kz:{d:.5,minorOnly:true,sp:.5,pa:.5,old:63,c:'B'} /* 358: ГК РК ст. 1069 — копия ru, возраст пенсии 63 */
 };
 // Числа: части в завещании (0…max на человека), пожертвования — доля месячных расходов страны (c().cost/12).
 const will27582Cfg={

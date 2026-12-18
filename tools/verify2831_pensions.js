@@ -121,7 +121,7 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('pensions2831-data.js'), j = order.indexOf('pensions2831.js'), b = order.indexOf('bootstrap61.js');
     check(BASE || d > order.indexOf('fixes27563.js') && d > order.indexOf('pensions283.js') && d > order.indexOf('inflation294.js') && d > order.indexOf('fixes27544.js') && j === d + 1 && require('./order_check').tail(order, j, b) /* 275.75: общая проверка порядка */ /* 296, 297, 298: за ними */, '0. pensions2831-data.js и pensions2831.js — последними перед bootstrap61.js, после fixes27563.js', order.slice(-6));
-    check(BASE || /pensions2831\.js\?v=283\.1"/.test(html) && /pensions2831-data\.js\?v=283\.1"/.test(html) && /director277-data\.js\?v=[\d.]+[a-z]?"/ /* 275.75: любая сборка после */.test(html), '0. ?v=283.1 у новых файлов и director277-data.js');
+    check(BASE || /pensions2831\.js\?v=283\.1"/.test(html) && /pensions2831-data\.js\?v=(283\.1|3[5-9]\d)"/.test(html) && /director277-data\.js\?v=[\d.]+[a-z]?"/ /* 275.75: любая сборка после */.test(html), '0. ?v=283.1 у новых файлов и director277-data.js');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(['pensions2831-data.js', 'pensions2831.js'].every(f => assets.includes(f)) && /'life-offline-(295\.([7-9]|\d\d)|29[6-9][.\d]*|3\d\d[.\d]*)'/ /* 296, 297: и новее */.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: оба файла в списке, кэш life-offline-295.7 или новее');
     check(['pensions2831.js', 'pensions2831-data.js'].every(f => !/\(\?<[=!]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), '0. без lookbehind');
@@ -134,8 +134,8 @@ const sum = R => R ? { d: R.d.join(','), rows: R.rows.map(r => [r.t, r.age, Math
     const r = await pg.evaluate(() => {
       const out = { has: __has() };
       if (out.has) {
-        const keys = Object.keys(countries), T = pensionWork2831;
-        out.table = { n: Object.keys(T).length, all: keys.every(k => T[k]), valid: keys.every(k => ['age', 'leave'].includes(T[k].start) && (['full', 'base', 'none'].includes(T[k].work) || (T[k].work > 0 && T[k].work < 1)) && typeof T[k].grow === 'boolean' && /^[ВСН]/.test(T[k].c || '') && (!T[k].pre || T[k].start === 'leave' && T[k].base) && (!T[k].test || T[k].test.thr > 0 && /\{T\}/.test(T[k].test.why))),
+        const keys = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, T = pensionWork2831;
+        out.table = { n: Object.keys(T).filter(k => keys.includes(k)).length, all: keys.every(k => T[k]), valid: keys.every(k => ['age', 'leave'].includes(T[k].start) && (['full', 'base', 'none'].includes(T[k].work) || (T[k].work > 0 && T[k].work < 1)) && typeof T[k].grow === 'boolean' && /^[ВСН]/.test(T[k].c || '') && (!T[k].pre || T[k].start === 'leave' && T[k].base) && (!T[k].test || T[k].test.thr > 0 && /\{T\}/.test(T[k].test.why))),
           age: keys.filter(k => T[k].start === 'age').sort().join(' ') };
       }
       // Россия, женщина: за 2 месяца до 60, работа, 30 лет стажа.

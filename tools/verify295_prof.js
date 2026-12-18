@@ -125,7 +125,7 @@ function helpers() {
       const dict = await o.pg.evaluate(() => {
         if (typeof entry295 !== 'function') return null;
         const miss = [], noSchool = [], soft = [];
-        for (const p of professions16.filter(p => p.required)) for (const cc of Object.keys(countries)) {
+        for (const p of professions16.filter(p => p.required)) for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
           const E = entry295(p.id, cc);
           if (!E) { if (!soft.includes(p.id)) soft.push(p.id); continue; }
           if (E.dip === null || E.any) continue;

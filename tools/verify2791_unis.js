@@ -117,6 +117,7 @@ const LANG_ACCESS = () => {
 };
 
 (async () => {
+  let NKZ358 = 0; // 358
   const browser = await chromium.launch();
 
   // ---------- 0. Файлы игры: нет настоящих названий и английских слов ----------
@@ -126,9 +127,10 @@ const LANG_ACCESS = () => {
     let parsed = null;
     try { parsed = JSON.parse(/const unis2791Data=(\{[\s\S]*\});\s*$/.exec(data)[1]); } catch (e) {}
     const rows = parsed ? Object.entries(parsed.countries).flatMap(([c, r]) => r.map(x => [c, ...x])) : [];
+    NKZ358 = rows.filter(r => r[0] === 'kz').length; // 358: kz — данными Д1
     const FIELDS = ['computing', 'engineering', 'medicine', 'care', 'business', 'law', 'education', 'science', 'arts', 'media', 'trade', 'service'];
     const english = rows.filter(r => [r[3], r[12]].some(t => /[A-Za-zÀ-ɏ]{2,}|(?<![0-9])[A-Za-zÀ-ɏ]/.test(t)) || String(r[6]).split(' ').some(f => !FIELDS.includes(f)));
-    check('данные: 1304 заведения в 25 странах, у каждого id страна-nНОМЕР без повторов', rows.length === 1304 && Object.keys(parsed?.countries || {}).length === 25 && new Set(rows.map(r => r[0] + '-n' + r[1])).size === 1304, rows.length);
+    check('данные: 1304 заведения в 25 странах, у каждого id страна-nНОМЕР без повторов', rows.filter(r => r[0] !== 'kz').length === 1304 /* 358: kz — данными Д1 (--add) */ && Object.keys(parsed?.countries || {}).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && new Set(rows.map(r => r[0] + '-n' + r[1])).size === rows.length, rows.length);
     check('данные: нет real_name, real_name_en, source и ссылок', !/real_name|real_name_en|"source"|https?:|www\./.test(data + code), (data + code).match(/real_name|source|https?:\/\/\S+/)?.[0] || '');
     check('данные: названия и строки программ — по-русски, без английских слов', parsed && english.length === 0, english.slice(0, 3).map(r => r[3] + ' | ' + r[12]).join(' || '));
     // испанское magisterio — «подготовка учителей»; «магистерство» прочтут как опечатку в «магистратура»
@@ -205,8 +207,8 @@ const LANG_ACCESS = () => {
         enCount: programs16.filter(p => p.english2791).length,
         stale: programs16.filter(p => uni16(p)?.retired2791).length, inChoice: programs16.filter(p => /^[a-z]{2}-u\d+-/.test(p.id) || /^profession68-[a-z]{2}-[a-z0-9]+$/.test(p.id)).length };
     });
-    check('новые заведения: ' + r.fresh + ' в ' + r.countries + ' странах', r.fresh === 1304 && r.countries === 25, r.fresh);
-    check('в каждом из ' + r.cities + ' городов игры есть заведение', r.cities === 180 && r.missing.length === 0, r.missing.slice(0, 8));
+    check('новые заведения: ' + r.fresh + ' в ' + r.countries + ' странах', r.fresh === 1304 + NKZ358 && r.countries === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, r.fresh);
+    check('в каждом из ' + r.cities + ' городов игры есть заведение', r.cities === 180 + 7 /* 358: kz */ && r.missing.length === 0, r.missing.slice(0, 8));
     check('в двух первых городах каждой страны — все 12 направлений', r.short.length === 0, r.short.slice(0, 8));
     check('Нью-Йорк: ' + r.ny.length + ' заведений, ' + r.nyFields + ' направлений, право в магистратуре и рабочие профессии', r.ny.length >= 10 && r.nyFields === 12 && r.nyLaw.length > 0 && r.nyTrade.length > 0, r);
     check('Ванкувер: ' + r.van.length + ' заведений, все 12 направлений, медицина и кино', r.van.length >= 6 && r.vanFields === 12 && r.vanMed.length > 0 && r.vanFilm.includes('Киношкола Йейлтаун · Ванкувер'), { van: r.van, med: r.vanMed, film: r.vanFilm });

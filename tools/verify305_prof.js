@@ -95,7 +95,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         require('vm').runInContext(fs.readFileSync(path.join(ROOT, 'prof305-data.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'jobs305-data.js'), 'utf8') + ';this.R=resid305;this.J=jobs305;', ctx);
         const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
         const okRow = r => Array.isArray(r) && r[0] > 0 && ['job', 'study'].includes(r[1]) && r[2] > 0 && r[2] < 1 && ['before', 'after'].includes(r[3]) && /^[ВСН]$/.test(r[4]) && r[5];
-        check(Object.values(ctx.R).every(t => Object.values(t).every(okRow)) && Object.keys(ctx.R.surgeon).length === 25 && ctx.R.surgeon.ru[1] === 'study', '0. resid305: строки полные (срок, вид, доля, допуск, уверенность, откуда); хирург — все 25, в России учёба');
+        check(Object.values(ctx.R).every(t => Object.values(t).every(okRow)) && Object.keys(ctx.R.surgeon).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && ctx.R.surgeon.ru[1] === 'study', '0. resid305: строки полные (срок, вид, доля, допуск, уверенность, откуда); хирург — все 25, в России учёба');
         check(CC.every(cc => ctx.J[cc] && ctx.J[cc].fixed[0] >= 0 && /^[ВСН]$/.test(ctx.J[cc].fixed[1]) && ctx.J[cc].end.perm + ctx.J[cc].end.renew <= 1 && ctx.J[cc].lay > 0 && ctx.J[cc].u45[0] > 0), '0. jobs305: все 25 стран, доли и уверенность');
       }
     }

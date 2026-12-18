@@ -17,7 +17,8 @@ const parents303Country={
  au:{m:24.5,f:23,norm:'early',c:'Н'},tr:{m:29,f:25.5,norm:'marriage',c:'Н'},za:{m:27,f:26,norm:'late',c:'Н'},
  th:{m:26,f:25,norm:'late',c:'Н'},no:{m:22.5,f:21.3,norm:'early',c:'Н'},in:{m:null,f:21,norm:'patri',c:'С'},
  id:{m:27,f:23,norm:'marriage',c:'Н'},eg:{m:29,f:23.5,norm:'marriage',c:'С'},ma:{m:31,f:25.5,norm:'marriage',c:'С'},
- pl:{m:28.5,f:26.5,norm:'late',c:'Н'}
+ pl:{m:28.5,f:26.5,norm:'late',c:'Н'},
+ kz:{m:27,f:23,norm:'marriage',c:'Н'} /* 358: Казахстан — уходят от родителей с браком; младший сын остаётся */
 };
 // hp-07 «Первый взнос» — где родители чаще всего помогают с жильём (раздел 1.2 текстов).
 const deposit303=new Set(['es','it','kr','cn','pl','ru','mx','jp']);

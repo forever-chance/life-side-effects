@@ -1,0 +1,101 @@
+358 «Казахстан, Д1: основа» (вторая из трёх сборок пилота: К0 357 код → Д1 данные основы → Д2 живая страна;
+исследование — docs/countries/kz/research.md и facts.json, чек-лист — docs/countries/kz/template.json; кэш life-offline-317.122)
+=====================================================================================================================
+
+Главное: Казахстан (kz) по-прежнему НЕ появляется в выборе страны — у реестра meta.kz.ready остаётся false (включит Д2).
+Всё ниже — данные основы страны в таблицах игры; видны только под navigator.webdriver с window.__countries357All
+(тесты) или в жизни, начатой так. У 25 готовых стран ничего не меняется: жизни ru (с рождения), tr (с 18), mx (с рождения)
+60 месяцев в REF и в 358 — JSON.stringify(s) побайтово (verify358 §4), паспорт --check и --check --strict — выход 0.
+
+Решения по умолчанию (owner-requests, «не ждать ответов»)
+---------------------------------------------------------
+- Язык страны kk (казахский), русский — второй язык работы и учёбы везде (вузы — 'ru+kk', две программы на английском).
+  Интерфейс и названия городов — по-русски; город по умолчанию — Алматы.
+- Происхождения: основное казахское, меньшинство — русское (origins17.kz [1]), в demography165 — ещё узбекское и др.
+  Мигранты — из России (migrantOrigins17).
+- Отчеств нет (как в игре вообще); фамилии мужская/женская форма (Ахметов/Ахметова) — names271 GENDERED_RU = ('ru','kz').
+- Город «Астана» во все годы; переименования — две новости 333 (kz-name19 — Нур-Султан, 23.03.2019; kz-name22 — снова
+  Астана, 17.09.2022).
+- ЕАЭС (работа без разрешения граждан России, машины без пошлины) — позже, вместе с ru.
+
+Что заведено (строки kz)
+------------------------
+Деньги в одной мере (решение К0: K = 1, om = 1):
+- expansion95.kz — профиль (cost 3 330 000 ₸, wage 2 916 000 = 12·202 500·1,2, move, tuition), курс 489,06 ₸/€ (2021),
+  7 городов (Алматы, Астана, Шымкент, Караганда, Актобе, Атырау, Усть-Каменогорск; localName по-казахски), вымышленные
+  вузы и работодатели, имена для профиля, openness, регион «Азия».
+- economy97.kz — средняя чистая 202 500 ₸/мес. (БНС 2021), города [зарплата, аренда 1-комн., м²] — оценка С.
+- inflation294Data.kz — ИПЦ и рост зарплат БНС 2022–2025, курс EUR/KZT, mu 5,5, вклад, индексация пенсий.
+- inflation2943.rows.kz — T 0,48 (C), pi 1, om 1, K 1, nu 0,9 (оценка, пробой «семья из 4» не подбиралась — см. слабые).
+- Жильё: houseCatalog41 — 10 типов домов kz (образец ru: покупка ×2, аренда ×2,4 — к ценам economy97 их всё равно приводит
+  housingQuote97); районы всех 7 городов (districts-table.js → districts288_build.js), городки и сёла (small-places-0212.js).
+- businessMarket165.kz — рынки 7 городов по образцу городов ru (СПб, Казань, Новосибирск, Екатеринбург, Мурманск), пересчёт
+  по зарплате и аренде в евро; marketBaselines98 (машина, щенок), travelDailyLocal100, travelGateways113 (Алматы).
+Законы и нормы (по исследованию; где не нашли своего — копия ru с C):
+- семья: marriageLaw27580 (союзов одного пола нет), polygamy27588 (нет), parentLaw27519, eggLaw27562, embryoLaw287,
+  where27519, locative27521, alim27581 и div341Alim (минимума нет, запрет выезда — копия ru), div341Prop (совместное 1/2),
+  forced27582 (обязательная доля, ГК ст. 1069), tax341 (налога на наследство нет), pat27585, wedCountry27580 (той — ×1,6),
+  familyMean274 2,6, familySize142, familyRates133, fert335Country (+ подбор fert335Fit сборщиком), marryRates271,
+  romance316Country (первый брак 27 / 24,5), parents303Country, kin339Country, elder311Country (родители с детьми),
+  elder338Country, childPlacement143, family301Country, childAllowance150.
+- работа и деньги: fullHours28 40, leave27573 (в отпуске по уходу не сокращают), jobs299, jobs305 (срочный договор от года),
+  career337Country, taxRates266 0,10, mortgageRates43 0,12, loan349, money344Country, wallets308Country, practice343Country
+  (ИП 3%), pensionTable283 (мужчины 63, женщины 61 → 63 к 2031), pensionWork2831 (пенсия идёт и работающим),
+  healthTable284 (ОСМС: 2% работника, 3% работодателя; больничный от работодателя), remote336Country, nomad336 (Neo Nomad
+  2024), biz312Country, money344.
+- государство: citizenshipRules231 (5 лет, без двойного), migr332Pmj/Cit/Gen, emigr310Country, countryRights31, rights349,
+  news333Draft (призыв 18–27, 12 мес.), country331 (риски — землетрясение Алматы), courtCountries94, justiceProfiles91,
+  theftExposure112, graduate322None, service321None (обязательной службы врачей нет), decree319, idol354Country (path:'no').
+- образование: country16.kz через late27537 (бакалавриат 48 мес., колледж после 9 класса — ТиПО), adm345Country (ЕНТ, госгрант,
+  начало в сентябре), student320Exam (ЕНТ, июнь), schoolLanguageCatalog73 (русский с 1 класса, английский с 1-го), schoolSys288,
+  вузы — 34 заведения во всех 7 городах (docs/countries/kz/unis.json → unis2791_build.py --add), prof290 paths (14 профессий:
+  врач, хирург, адвокат, учитель — свои, остальные — образец ru С), prof295 допуски (12 профессий), resid305 (резидентура
+  хирурга 3 г. учёбой, узкие врачи 2–3 г., стажёр адвоката 12 мес.), dip305.lawyer.kz, residTitles305 «Резидентура · …».
+- здоровье и прочее: mortality2581Country (45q15 по ОПЖ, C) и Violent, illness281Country, habits2811Country, teenLaw289
+  (табак с 21 с 2020), teenUse289, teenBirth289, helpServices289, camps307Country, vol348Country и Blood, socialCountry175,
+  socialHubs175, where278Holidays, finaleNorm309, toCountry27536, origins349, travelRegions52, cityCoordinates173.
+- имена: names271 (казахские пулы и фамилии — docs/names271/asia.json, сборщик), extraNames256, namingNotes256,
+  demography165 (перепись 2021); работодатели и названия дела — docs/names271/roots285/kz.json (по образцу ru, свои корни)
+  → org271_merge.py → org271_build.py.
+
+Находки проверки 357 (исправлены здесь)
+---------------------------------------
+- passportKind357: у паспорта без своего правила (kz → Индонезия) — вид по строке страны въезда (entryKind349: voa), а не «виза».
+- Сборщики на tools/lib/countries.py ALL видели только 25 готовых — names271_build, prof290_build, prof295_build,
+  org271_merge, org271_build берут KNOWN (kz попадает в данные, у 25 стран вывод тот же — --check «совпадает»).
+- biz329.js: кухня страны — ключ kz (b.biz329.kit.c), а не kk (`cuisKey329`: kk → kz, если кухни kk нет).
+- passport357.kz.unsure — без 'kr' (у Кореи правило K-ETA есть).
+
+Инструменты
+-----------
+- tools/verify358_kz.js — новый (разделы 0–4; BASE=1 падает). country_passport.js: CC=kz видит строки kz (PENDING358).
+  verify357_kz.js — проверки «у kz ещё нет данных» знают о Д1; calibrate_death.js — ALL357=1 или COUNTRIES с kz открывает
+  страну (__countries357All).
+
+Тесты прежних сборок: kz теперь есть в countries и в таблицах
+-------------------------------------------------------------
+- Проверки «25 стран» по Object.keys(countries) в браузере — через countriesOf() (готовые; у REF до 356 — прежний перебор):
+  verify2581_death, 27111_places, 2711_roots, 271_employers, 271_freq, 271_names, 27310_windows, 2733_study, 27511_names,
+  2737_transport, 2752_creative, 27529_family_move, 27536, 2754, 27586, 2758, 27596, 27599, 2759, 277m_meet, 2811, 281, 2831,
+  283, 284, 287, 288, 290, 292, 295, 301, 303, 307, 308, 310, 311, 314, 316, 319, 323, 332, 333, 336, 338, 346, prof290_gates.
+- Число строк таблицы — require('./lib/countries').KNOWN.length (с kz): 27580, 27588, 27594, 299, 305, 321, 322, 335, 349,
+  354, 271_employers, 2791 (1304 прежних + kz; 180 + 7 городов); verify299 «нет страны — средняя по всем строкам таблицы».
+- ?v: правленые в 358 файлы — «или новее» в 27510, 27589, 27593, 27595, 2831, 290 (и display269 ?v=27599 — падало и на main),
+  303, 338, 349. verify27913 и 290 — программы kz не в сравнении с эталоном 279.1.2 (kz — данные Д1). verify357_kz — Д1-режим
+  (--add через docs/countries/kz/unis.json, чек-лист — из docs, liveCountries357 без kz).
+
+Что осталось (паспорт CC=kz: «нет» 97, все — Д2 или «позже»)
+------------------------------------------------------------
+Д2: каталоги — businessCatalog253, theatres27528, catalog245 книги и пьесы, plays355, filmCatalog269, artists292; машины —
+carMarkets95, carCountry2759, carNew2759, carRows56, mobilityRules56, tourPoints2759; город и быт — cityNotes87,
+streetNotes105, neighborhood104, localCalendar99, localOutings100, addedHolidays178, holiday303, cityPoints57, places190,
+bigCities288, homeArt95, institutionNames32, renamedUnis271/uniNames271; питомцы — pet-breeds179, petBreedPrices179,
+streetAnimals79, petCountry2772; climateCountry2772; T350.ms «Первый школьный год»; extraNames/extraSurnames (individual.js);
+prof290Data.country и uniLevels, prof295 допуски nurse/civil/clinpsych, resid305.doctor/clinpsych (как у ru — нет),
+residAbroad321; ЕАЭС; travel86 points; family231.js и rights31.js — литеральные таблицы, которые перекрывают citizenship231 и
+rights349; включение ready.
+
+Сознательно не тронуто
+----------------------
+- ready у kz — false. Тексты docs/plans/news/texts-333.md (копия для владелицы) не пересобраны: две новости kz в data.
+- Числа «по памяти» помечены С/C в строках; сети для сверки не было.

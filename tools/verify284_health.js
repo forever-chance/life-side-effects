@@ -110,8 +110,8 @@ function helpers() {
     const r = await pg.evaluate(() => {
       if (!__has()) return null;
       const out = {}, S = cc => S284(cc);
-      out.n = Object.keys(healthTable284).length;
-      out.full = Object.keys(countries).every(cc => { const t = healthTable284[cc]; return t && Number.isFinite(t.ins.premium) && Number.isFinite(t.care.visit) && Array.isArray(t.sick.stages) && Number.isFinite(t.travel.perDay) && t.conf; });
+      out.n = Object.keys(healthTable284).filter(k => (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)).includes(k)).length;
+      out.full = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.every(cc => { const t = healthTable284[cc]; return t && Number.isFinite(t.ins.premium) && Number.isFinite(t.care.visit) && Array.isArray(t.sick.stages) && Number.isFinite(t.travel.perDay) && t.conf; });
       const row = (cc, o) => { __adult(Object.assign({ cc }, o)); const v = cover284(), P = __plan(); return { by: v.by, plan: v.plan, monthly: v.monthly, ded: v.deductible.year, inSalary: v.inSalary, line: P.out.health284 || 0, S: S(cc), waits: v.waits }; };
       out.de = row('de'); out.jp = row('jp'); out.kr = row('kr'); out.pl = row('pl'); out.uk = row('uk');
       out.nl = row('nl'); out.nlIdle = row('nl', { job: false, cashK: .05 });

@@ -20,7 +20,7 @@ OUT = os.path.join(ROOT, 'prof290-data.js')
 MAPPING = os.path.join(DOCS, 'mapping.md')
 COUNTRY_MD = os.path.join(ROOT, 'docs', 'plans', 'prof279', 'country.md')
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-CC = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+CC = list(_C357.KNOWN)  # 357: страны реестра; 358: и те, что заводятся (kz, ready:false) — их данные собираются заранее (Д1)
 COUNTRY_NAMES = {'Нидерланды': 'nl', 'Сербия': 'rs', 'Россия': 'ru', 'США': 'us', 'Бразилия': 'br', 'Япония': 'jp', 'Франция': 'fr',
                  'Испания': 'es', 'Германия': 'de', 'Великобритания': 'uk', 'Канада': 'ca', 'Южная Корея': 'kr', 'Китай': 'cn',
                  'Мексика': 'mx', 'Италия': 'it', 'Австралия': 'au', 'Турция': 'tr', 'ЮАР': 'za', 'Таиланд': 'th', 'Норвегия': 'no',

@@ -164,7 +164,7 @@ async function inject(pg) {
   // 4. 200 рождений по 25 странам: родители из разных стран, жена берёт фамилию мужа, переезды — без повторов.
   const many = await pg.evaluate(() => {
     __born('ru', '20', 'f');
-    const cc = Object.keys(countries), r = () => cc[Math.floor(Math.random() * cc.length)], out = { n: 0, dups: [], countries: new Set(), byChild: 0 };
+    const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, r = () => cc[Math.floor(Math.random() * cc.length)], out = { n: 0, dups: [], countries: new Set(), byChild: 0 };
     for (let i = 0; i < 100; i++) {
       const home = r(), other = Math.random() < .5 ? home : r();
       const f = person('Знакомый', 30, 'm', home), m = person('Знакомый', 29, 'f', other);

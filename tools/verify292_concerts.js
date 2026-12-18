@@ -77,7 +77,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
   await pg.evaluate(() => { s.age = 24; s.cash = 1e7; s.year = 2031; s.clock.month = 2; });
 
   const data = await ev(pg, () => {
-    const D = concert292Data, cc = Object.keys(countries);
+    const D = concert292Data, cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
     return { n: cc.length, tiers: cc.filter(c => !D.tiers[c]), langs: cc.filter(c => !D.roots.country_lang[c]),
       genres: Object.keys(D.genres).length, bad: D.artists.filter(a => !D.genres[a[5]] || !(cc.includes(a[2]) || a[2] === 'xx')).map(a => a[0]),
       ticket: Object.keys(D.ticket), tw: D.artists.find(a => a[0] === 'A0177')?.[3], nj: D.artists.find(a => a[0] === 'A0418')?.[7] };
@@ -123,10 +123,10 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
     fictPools292.clear(); yearCache292.clear();
     const b = fictPool292('ru').map(x => x.id + '=' + x.name);
     const real = new Set(concert292Data.black), clash = [];
-    for (const cc of Object.keys(countries)) for (const x of fictPool292(cc)) if (real.has(x.name.toLowerCase())) clash.push(cc + ':' + x.name);
+    for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const x of fictPool292(cc)) if (real.has(x.name.toLowerCase())) clash.push(cc + ':' + x.name);
     const one = artist292(fictPool292('kr')[5].id);
     return { n: a.length, same: a.join() === b.join(), uniq: new Set(a.map(x => x.split('=')[1])).size === a.length, clash, us: us.slice(0, 4), ru: a.slice(0, 4), one: one && one.name === fictPool292('kr')[5].name,
-      genres: [...new Set(Object.keys(countries).flatMap(cc => fictPool292(cc).map(x => x.genre)))].every(g => concert292Data.genres[g]) };
+      genres: [...new Set((typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.flatMap(cc => fictPool292(cc).map(x => x.genre)))].every(g => concert292Data.genres[g]) };
   });
   check(fx.n >= 200 && fx.same && fx.uniq && fx.one, 'вымышленные: пул по зерну, тот же при повторном расчёте, имена в стране не повторяются, по id — то же имя', fx);
   check(!fx.clash?.length && fx.genres, 'вымышленные не совпадают с настоящими, жанры — из 18', fx.clash);

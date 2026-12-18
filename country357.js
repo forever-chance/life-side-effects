@@ -21,6 +21,9 @@ function passportKind357(passport, target, date){
   if (when && mo != null && (when.from != null && mo < when.from || when.until != null && mo >= when.until)) continue;
   return kind;
  }
+ // 358: своего правила у паспорта нет, а у страны въезда есть строка 349 — её правило для всех прочих паспортов
+ // (Индонезия — виза по прилёте), а не «виза» паспорта.
+ if (e && typeof entryKind349 === 'function') return entryKind349(passport, target, date);
  return t.def || 'visa';
 }
 const B357 = { visaRule86: typeof visaRule86 === 'function' ? visaRule86 : null };

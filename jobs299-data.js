@@ -37,7 +37,8 @@ const jobs299={
  id:{seek:[5,'Н'],apps:[40,100],net:[.55,.7],promo:[.06,.1],raise:[6,8],surv:[.75,.5,.35],uni:{broad:.6,top:.07,exam:true,retry:false},pt:.3,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.4},
  eg:{seek:[12,'Н'],apps:[60,150],net:[.65,.8],promo:[.04,.07],raise:[10,20],surv:[.7,.45,.3],uni:{broad:.8,top:.05,exam:true,retry:true},pt:.1,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.4},
  ma:{seek:[12,'Н'],apps:[60,150],net:[.6,.75],promo:[.03,.06],raise:[3,5],surv:[.7,.45,.3],uni:{broad:.95,top:.1,exam:true,retry:false},pt:.1,flex:{right:'none',since:0,size:0,ans:1,ok:.3},hunt:.4},
- pl:{seek:[4,'Н'],apps:[20,50],net:[.4,.55],promo:[.06,.09],raise:[5,8],surv:[.8,.55,.42],uni:{broad:.85,top:.18,exam:true,retry:false},pt:.06,flex:{right:'req',since:0,size:0,ans:1,ok:.55},hunt:.7}
+ pl:{seek:[4,'Н'],apps:[20,50],net:[.4,.55],promo:[.06,.09],raise:[5,8],surv:[.8,.55,.42],uni:{broad:.85,top:.18,exam:true,retry:false},pt:.06,flex:{right:'req',since:0,size:0,ans:1,ok:.55},hunt:.7},
+ kz:{seek:[4,'С'],apps:[20,50],net:[.55,.7],promo:[.06,.09],raise:[8,15],surv:[.7,.45,.35],uni:{broad:.8,top:.1,exam:true,retry:true},pt:.05,flex:{right:'req',since:0,size:0,ans:1,ok:.6},hunt:.6} /* 358: Казахстан — безработица 4,9% (БНС 2021); ЕНТ можно пересдавать */
 };
 
 // Числа механики. mult — общий регулятор (решение владелицы 04.12): 1 — медиана поиска как в стране; 0,7 — на треть

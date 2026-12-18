@@ -302,7 +302,7 @@ window.T = {
       out.missing = [...FEM, ...MAL].filter(r => !inCatalog.has(r));
       const sex = typeof roleSex2752 === 'function' ? roleSex2752 : () => '?';
       out.femWrong = FEM.filter(r => sex(r) !== 'f'); out.malWrong = MAL.filter(r => sex(r) !== 'm');
-      const fem = new Set(FEM), mal = new Set(MAL), ccs = Object.keys(countries);
+      const fem = new Set(FEM), mal = new Set(MAL), ccs = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
       // премьеры близких: актёр и актриса, все 25 стран (Нидерланды и Сербия — чаще)
       out.host = { m: { n: 0, noRole: [], wrong: [], notInPlay: [] }, f: { n: 0, noRole: [], wrong: [], notInPlay: [] } };
       if (typeof premiereWork2752 === 'function') for (const g of ['m', 'f']) for (const cc of ccs) for (let i = 0; i < (['nl', 'rs'].includes(cc) ? 400 : 100); i++) {

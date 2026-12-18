@@ -372,7 +372,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         const run = (offer) => {
           __born('us', 'f', '18'); __adult({ salary: 1.4, cashK: 4 }); for (let i = 0; i < 14; i++) __month();
           const x = path16(); x.jobApplications = x.jobApplications || [];
-          if (offer) { x.view.country = s.country; x.view.format = 'near'; makeVacancies16(); const v0 = x.vacancies.find(v => !jobEligibility16(v).why.length); const v = { ...v0 }; if (offer === 'far') v.country = Object.keys(countries).find(k => k !== s.country); x.jobApplications.push({ id: 'acc99', status: 'accepted', expires: s.clock.ticks + 6, vacancy: v }); }
+          if (offer) { x.view.country = s.country; x.view.format = 'near'; makeVacancies16(); const v0 = x.vacancies.find(v => !jobEligibility16(v).why.length); const v = { ...v0 }; if (offer === 'far') v.country = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(k => k !== s.country); x.jobApplications.push({ id: 'acc99', status: 'accepted', expires: s.clock.ticks + 6, vacancy: v }); }
           quitLater353(); __close(); const n0 = s.log.length;
           __month();
           return { job: !!s.job, recs: s.log.slice(0, s.log.length - n0 + 2).map(e => e.title).filter(t => /пособи/i.test(t)) };

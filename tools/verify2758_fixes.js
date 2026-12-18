@@ -507,7 +507,7 @@ const repeated = t => { const w = words(t); return w.find((x, i) => w.indexOf(x)
     const host = await pg.evaluate(() => {
       const bad = [];
       let n = 0;
-      for (const c of Object.keys(countries)) for (const city of (cities[c] || []).slice(0, 3)) for (const area of ['center', 'suburb']) for (let i = 0; i < 12; i++) {
+      for (const c of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of (cities[c] || []).slice(0, 3)) for (const area of ['center', 'suburb']) for (let i = 0; i < 12; i++) {
         const q = stableHome59(c, city, area, 'host2758:' + i, 'room');
         if (!q) continue; n++;
         if (!(q.hostRooms >= 3 && q.hostBedrooms >= 2 && q.areaM2 >= 9 && q.areaM2 <= 25 && q.areaM2 < q.hostArea && q.rooms === 1)) bad.push({ c, city, area, i, area2: q.areaM2, hostArea: q.hostArea, hostRooms: q.hostRooms, hostBedrooms: q.hostBedrooms });

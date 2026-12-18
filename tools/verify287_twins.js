@@ -98,7 +98,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
 async function tables(browser) {
   const { pg, ctx, errors } = await page(browser, { country: 'nl', seed: 3 });
   const r = await ev(pg, () => {
-    const cc = Object.keys(countries), miss = cc.filter(c => !twinRates287[c]), missE = cc.filter(c => !embryoLaw287[c]);
+    const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, miss = cc.filter(c => !twinRates287[c]), missE = cc.filter(c => !embryoLaw287[c]);
     const o = (c, a) => naturalOdds287(c, a).p2 + naturalOdds287(c, a).p3;
     return { n: cc.length, miss, missE, jp: o('jp', 30), nl: o('nl', 30), za: o('za', 30), a37: o('nl', 37), a25: o('nl', 25), p3: naturalOdds287('nl', 30).p3,
       mz: naturalOdds287('nl', 30).mz2, maxDe: embryoMax287('de', 2020), maxUk: embryoMax287('uk', 2020), maxUk90: embryoMax287('uk', 1995), maxPl: embryoMax287('pl', 2020),

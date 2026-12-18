@@ -75,7 +75,8 @@ const vol348Country={
  id:{sh:.40,cv:.15,sch:0,c:'B',src:'CAF WGI (после 2020 — выше 50%), по памяти'},
  eg:{sh:.06,cv:.1,sch:0,c:'C',src:'CAF WGI, по памяти'},
  ma:{sh:.08,cv:.1,sch:0,c:'C',src:'CAF WGI, по памяти'},
- pl:{sh:.14,cv:.15,sch:0,c:'C',src:'CAF WGI, по памяти'}
+ pl:{sh:.14,cv:.15,sch:0,c:'C',src:'CAF WGI, по памяти'},
+ kz:{sh:.15,cv:.1,sch:0,c:'C',src:'CAF WGI, по памяти'}
 };
 
 // Донорство крови: age — с какого и до какого возраста можно; gap — месяцев между сдачами [мужчине, женщине];
@@ -105,7 +106,8 @@ const vol348Blood={
  id:{age:[17,65],gap:[3,3],honor:0,note:'Palang Merah Indonesia: без денег.',c:'C'},
  eg:{age:[18,60],gap:[3,4],honor:0,note:'Без денег.',c:'C'},
  ma:{age:[18,65],gap:[2,3],honor:0,note:'Без денег.',c:'C'},
- pl:{age:[18,65],gap:[2,3],honor:0,note:'Без денег; день сдачи — выходной, после сдачи — шоколад.',c:'C'}
+ pl:{age:[18,65],gap:[2,3],honor:0,note:'Без денег; день сдачи — выходной, после сдачи — шоколад.',c:'C'},
+ kz:{age:[18,60],gap:[2,3],honor:0,note:'Безвозмездно; донорам — справка и отгул.',c:'C'}
 };
 
 const vol348T={

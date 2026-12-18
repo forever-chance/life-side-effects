@@ -176,7 +176,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         if (ban) {
           s.country = ban; s.housing.country = ban; cs.oc96 = ban; cs.owed341 = Math.max(10, cs.owed341 || 0);
           out.banNow = banNow341();
-          const other = Object.keys(countries).find(x => x !== ban);
+          const other = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(x => x !== ban);
           const was = s.country; const r1 = relocateWithFamily(other, null, 0); __close();
           out.banMoved = s.country !== was; out.banRet = r1;
           out.banWhy = familyMoveWhy27569({ country: other });

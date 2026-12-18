@@ -94,7 +94,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       out.enum = Object.keys(districts);
       if (out.base) { out.area = s.housing.area; return out; }
       // Данные на все 25 стран.
-      const cc = Object.keys(countries).filter(k => cities[k]);
+      const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(k => cities[k]);
       out.countries = cc.length;
       out.cityMiss = []; out.geoMiss = []; out.placeMiss = []; out.counts = [];
       for (const k of cc) for (const city of cities[k]) {

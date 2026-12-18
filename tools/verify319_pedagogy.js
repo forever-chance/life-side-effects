@@ -102,7 +102,7 @@ async function born(pg, country = 'ru', age = '18', seed = 319) {
     await born(pg, 'ru', '18');
     const r0 = await ev(pg, () => {
       if (typeof decree319 === 'undefined') return { none: true };
-      const cc = Object.keys(countries), miss = cc.filter(k => !decree319[k]);
+      const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, miss = cc.filter(k => !decree319[k]);
       return { miss, n: cc.length };
     });
     check(!r0.none && r0.n === 25 && r0.miss?.length === 0, '0. стаж в декрете — строка на каждую из 25 стран', r0);

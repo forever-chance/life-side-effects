@@ -109,7 +109,7 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('elder311-win.js'), d = order.indexOf('elder311-data.js'), c = order.indexOf('elder311.js'), k = order.indexOf('forks306.js'), b = order.indexOf('bootstrap61.js');
     check(w > order.indexOf('parents303-win.js') && w > order.indexOf('camps307-win.js') && w < order.indexOf('gate277b.js'), '0. elder311-win.js — после parents303-win.js и camps307-win.js, до gate277b.js');
     check(d > order.indexOf('finale309.js') && d > order.indexOf('parents303.js') && c === d + 1 && c < k && k < b && require('./order_check').tail(order, c, k) /* 275.75: общая проверка порядка */, '0. elder311-data.js и elder311.js — после finale309.js, перед forks306.js (между ними — только 310)', order.slice(d - 1, k + 2));
-    check(/elder311\.js\?v=311/.test(INDEX_RAW) && /elder311-data\.js\?v=311/.test(INDEX_RAW) && /elder311-win\.js\?v=311/.test(INDEX_RAW) && /director277-data\.js\?v=(31[1-9]|3[2-9]\d)/.test(INDEX_RAW), '0. ?v=311 у файлов сборки и director277-data.js');
+    check(/elder311\.js\?v=311/.test(INDEX_RAW) && /elder311-data\.js\?v=(311|3[5-9]\d)/.test(INDEX_RAW) && /elder311-win\.js\?v=311/.test(INDEX_RAW) && /director277-data\.js\?v=(31[1-9]|3[2-9]\d)/.test(INDEX_RAW), '0. ?v=311 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['elder311.js', 'elder311-data.js', 'elder311-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
     check(/life-offline-(31[1-9]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-311 (или новее)');
@@ -133,11 +133,11 @@ async function page(browser, { seed = 311, country = 'nl', gender = 'm', viewpor
     if (!BASE) {
       // ---------- 1. Страны и классы записей ----------
       const r1 = await ev(pg, () => {
-        const out = { miss: Object.keys(countries).filter(cc => !elder311Country[cc]), cls: {} };
+        const out = { miss: (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(cc => !elder311Country[cc]), cls: {} };
         const want = { 'el-06': 'important', 'el-06h': 'important', 'el-07': 'ordinary', 'el-07p': 'important', 'el-08': 'important', 'el-09': 'important', 'el-11': 'ordinary', 'el-12': 'important', 'end-03': 'important', 'end-04': 'sketch', 'end-05': 'sketch', 'end-07': 'ordinary' };
         const M = { role: 'Мать', gender: 'f' }, A = { name: 'Анна', gender: 'f' };
         for (const [id, w] of Object.entries(want)) { const t = fill311(records311[id][0], { par: M, p: A }); const got = recordClass277(t, 'Родители', false, [], null); if (got !== w) out.cls[id] = [t, got, w]; }
-        out.n = Object.keys(countries).length;
+        out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
         return out;
       });
       ck(() => r1.n === 25 && !r1.miss.length, '1. 25 стран в таблице', r1.miss);

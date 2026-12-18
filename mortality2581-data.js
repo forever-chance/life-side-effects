@@ -35,7 +35,8 @@ const mortality2581Country={
  id:{m:210,f:150,k:10,c:'C'},
  eg:{m:200,f:120,k:6,c:'C'},
  ma:{m:115,f:75,k:6,c:'C'},
- pl:{m:165,f:65,k:2.2,c:'B'}
+ pl:{m:165,f:65,k:2.2,c:'B'},
+ kz:{m:230,f:95,k:3.5,c:'C'} /* 358: Казахстан — 45q15 выведено по ОПЖ 2019 (м 68,8, ж 77,3 — БНС); сверить с ВОЗ */
 };
 
 // Числа механики. Подбор — tools/calibrate_death.js (траектории здоровья с DEATH off) и tools/mortality2581_fit.js.
@@ -86,7 +87,8 @@ const mortality2581Jobs=['electrician16','welder','operator',
 
 // Страны, где насилие — заметная доля внешних смертей; опасные дороги — у fixes2758 (roadRisk2758).
 const mortality2581Violent={za:3,br:2.5,mx:2.5,us:1.3,ru:1.3,th:1,in:.8,id:.6,tr:.6,eg:.5,ma:.5,rs:.5,pl:.4,cn:.3,
- nl:.3,fr:.4,es:.3,de:.3,uk:.3,ca:.4,kr:.3,it:.3,au:.3,no:.2,jp:.15};
+ nl:.3,fr:.4,es:.3,de:.3,uk:.3,ca:.4,kr:.3,it:.3,au:.3,no:.2,jp:.15,
+ kz:1.1 /* 358: Казахстан — оценка (С) */};
 
 // Причины (без слова «Причина:» и без точки). Вес — по возрасту; w — функция ctx → вес (0 — не бывает).
 // ctx: {age, g, travel, drink, smoke, job, crime, violent, poor, famCar, famBike} (famCar/famBike — машина или велосипед

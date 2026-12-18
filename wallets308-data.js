@@ -72,5 +72,6 @@ const wallets308Country={
  id:{save:.1, pillow:6, shock:.1, c:'Н'},
  eg:{save:.06,pillow:4, shock:.1, c:'Н'},
  ma:{save:.08,pillow:5, shock:.1, c:'Н'},
- pl:{save:.04,pillow:5, shock:.07,c:'С'}
+ pl:{save:.04,pillow:5, shock:.07,c:'С'},
+ kz:{save:.05,pillow:3,shock:.09,c:'Н'} /* 358: Казахстан — оценка */
 };

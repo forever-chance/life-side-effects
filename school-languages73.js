@@ -6,7 +6,8 @@ const schoolLanguageCatalog73={
  de:['en',8,['fr','es'],12,.8],es:['en',6,['fr'],12,.5],rs:['en',7,['de','fr','ru'],11,1],
  ru:['en',8,['de','fr'],12,.3],us:['es',12,['fr'],14,.25],br:['en',11,['es'],14,.4],
  jp:['en',8,['zh'],15,.15],kr:['en',9,['ja','zh'],15,.5],cn:['en',9,['ja'],15,.1],
- ca:['fr',9,['es'],13,.25],mx:['en',9,['fr'],13,.25]
+ ca:['fr',9,['es'],13,.25],mx:['en',9,['fr'],13,.25],
+ kz:['ru',7,['en'],7,1] /* 358: Казахстан — трёхъязычие: в казахской школе русский с первого класса, английский рано (Б) */
 };
 const schoolLanguageBase73={autonomousMonth,ensureUX,start,schoolMenu,studyCard60,personSections42,languagesView16};
 function schoolIdentity73(person){return person?.id||s.saveId||s.name;}

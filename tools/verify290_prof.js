@@ -66,7 +66,7 @@ function helpers() {
       const after = ['unis2791.js', 'windows273.js', 'study2733.js', 'fixes2756.js', 'fixes27537.js', 'time276.js', 'gate277b.js', 'pensions283.js', 'prefs2772.js', 'fixes27544.js'].filter(f => order.includes(f));
       check(d >= 0 && j === d + 1 && j < order.indexOf('bootstrap61.js') && after.every(f => order.indexOf(f) < d), 'index.html: prof290-data.js сразу перед prof290.js, после ' + after.join(', ') + ', перед bootstrap61.js', order.slice(Math.max(0, d - 3), j + 3));
       /* 295: prof290-data.js пересобран (match.json byUni — магистратура библиотечного дела) — ?v=295 */
-      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
+      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+|275\d\d)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof290-data.js', 'prof290.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту, без перевода строки');
       check(/'life-offline-(29\d|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш 290 или новее');
@@ -99,7 +99,7 @@ function helpers() {
       const tail346 = now.profs.slice(was.profs.length);
       check(JSON.stringify(now.profs.slice(0, was.profs.length)) === JSON.stringify(was.profs) && tail346.every(id => NEW346.has(id)), 'professions16: те же профессии в том же порядке (зарплаты вакансий от номера не сдвигаются); новые шага 4 — в конце');
       // пул учёбы близких (autonomy55: программы страны, сертификат/колледж/бакалавриат, без предметов учителя)
-      const pool = pg => pg.evaluate(() => Object.keys(countries).map(cc => cc + ':' + programs16.filter(q => q.country === cc && ['certificate', 'vocational', 'bachelor'].includes(q.level) && !q.subject26).map(q => q.id).join(',')));
+      const pool = pg => pg.evaluate(L => L /* 358: готовые страны (реестр инструментов) */.map(cc => cc + ':' + programs16.filter(q => q.country === cc && ['certificate', 'vocational', 'bachelor'].includes(q.level) && !q.subject26).map(q => q.id).join(',')), require('./lib/countries').ALL.slice());
       const pn = await pool(o.pg), pw = await pool(B.pg);
       check(hash(pn) === hash(pw), 'пул учёбы близких (autonomy55) во всех 25 странах — как в выпуске', pn.filter((x, i) => x !== pw[i]).map(x => x.slice(0, 60)).slice(0, 3));
       note('программ: ' + now.n + ' (как в выпуске)');
@@ -111,7 +111,7 @@ function helpers() {
       const unisMissing = unis2791.filter(u => !D.unis[u.id]).length;
       const missingProf = professions16.filter(p => !D.profs[p.id] && !D.aliases[p.id]).map(p => p.id);
       const later = Object.entries(D.profs).filter(([id, p]) => p.later && professions16.some(q => q.id === id)).map(([id]) => id);
-      const paths = Object.entries(D.paths).filter(([id, m]) => Object.keys(m).length !== 25 || Object.values(m).some(v => !['В', 'С', 'Н'].includes(v.conf))).map(([id]) => id);
+      const paths = Object.entries(D.paths).filter(([id, m]) => Object.keys(m).filter(c => c !== 'kz').length !== 25 /* 358: kz — строки Д1 у части профессий */ || Object.values(m).some(v => !['В', 'С', 'Н'].includes(v.conf))).map(([id]) => id);
       const transport = Object.values(D.profs).filter(p => p.f === 'transport' || p.f === 'security').length;
       return { n111: specs.filter(s => inGame.has(s.f)).length, per, unisMissing, missingProf, later, paths, countryA: D.country.filter(r => r.tier === 'A').length, countryCC: new Set(D.country.map(r => r.cc)).size, transport, profs: Object.keys(D.profs).length, priest: D.country.some(r => /священ/i.test(r.title)) };
     });

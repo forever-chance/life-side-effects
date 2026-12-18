@@ -84,7 +84,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
   const c = data();
   if (!c) check(false, '0. fixes349-data.js есть и читается');
   else {
-    check(CC.every(cc => c.L[cc] && /^[ABC]$/.test(c.L[cc].c) && c.L[cc].src) && Object.keys(c.L).length === 25, '0. loan349: 25 стран, у каждой уверенность и откуда');
+    check(CC.every(cc => c.L[cc] && /^[ABC]$/.test(c.L[cc].c) && c.L[cc].src) && Object.keys(c.L).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '0. loan349: 25 стран, у каждой уверенность и откуда');
     check(CC.slice(0, 14).every(cc => c.L[cc].cons === OLD_CONS[cc] && c.L[cc].car === OLD_CAR[cc]), '0. loan349: у первых 14 — прежние числа игры (кредит и машина)');
     const num = v => Array.isArray(v) ? v.every(([y, x]) => y >= 1990 && x > .03 && x < .8) : v > .03 && v < .4;
     check(LATE.every(cc => num(c.L[cc].cons) && num(c.L[cc].car)), '0. loan349: у поздних — свои ставки (не 12% на всех)', LATE.map(cc => cc + ':' + JSON.stringify(c.L[cc].cons)));
@@ -100,7 +100,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
     check(c.S.eg.profs.doctor[3] === 'Н' && c.S.eg.profs.doctor[0] === 24, '0. служба: Египет — уверенность Н, срок прежний');
   }
   const idx = INDEX || '';
-  check(/fixes349-data\.js\?v=349[^]*fixes349\.js\?v=349[^]*fixes27590-data\.js/.test(idx) && /prof346\.js[^]*fixes349-data\.js/.test(idx), '0. index.html: fixes349 после prof346, перед fixes27590');
+  check(/fixes349-data\.js\?v=(349|3[5-9]\d)[^]*fixes349\.js\?v=349[^]*fixes27590-data\.js/.test(idx) && /prof346\.js[^]*fixes349-data\.js/.test(idx), '0. index.html: fixes349 после prof346, перед fixes27590');
   check(['trips272.js', 'fixes2737.js', 'visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js', 'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js']
     .every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(349|27[5-9]\\d\\d|3[5-9]\\d)"' /* 275.97: позже — ?v сборки сверки; 357: и сборок 35x */).test(idx)), '0. index.html: ?v=349 у правленых файлов');
   const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
@@ -151,7 +151,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
       else check(r.steps.y2045 < .3 && r.steps.y2045 > .05 && r.steps.y2070 <= r.steps.y2045 + .02 && r.steps.car2045 < r.steps.y2045 && r.steps.eg2045 < .25 && r.steps.y2026 <= r.steps.y2025 && r.steps.y2026 > r.steps.y2045,
         '1. с индексом: после 2025 ставка идёт за инфляцией 294 и к 2045 падает с 55% до обычной', r.steps);
       check(r.early.every((x, i) => x[0] === Object.values(OLD_CONS)[i] && x[1] === Object.values(OLD_CAR)[i]), '1. первые 14 стран: ставки прежние в любой год');
-      check(r.bankRates === 25, '1. bankRates344 — 25 стран (геттеры на loan349)', r.bankRates);
+      check(r.bankRates === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '1. bankRates344 — 25 стран (геттеры на loan349)', r.bankRates);
       check(r.kept.a === r.cons && r.kept.o === .12 && r.kept.op === true && !r.errs.length, '1. ставка записана в долг: 14 месяцев (с переходом года) — прежняя у нового и старого кредита', { kept: r.kept, errs: r.errs });
     }
 

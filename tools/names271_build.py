@@ -34,6 +34,11 @@ GROUPS = ['slavic', 'germanic', 'english', 'romance', 'asia', 'south']
 FIRST14 = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx']
 LATE = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl']
 ALL = FIRST14 + LATE
+# 358: и страны, которые заводятся (реестр: known, ready:false — Казахстан): их данные собираются заранее (Д1), в игре
+# они появятся, когда страна станет готовой. Прежние 25 стран — в прежнем порядке, новые — в конце.
+__import__('sys').path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib')); import countries as _C358
+ALL = ALL + [cc for cc in _C358.KNOWN if cc not in ALL]
+GENDERED_RU = ('ru', 'kz')  # 358: фамилии -ов/-ова по правилу ru (реестр: meta.surname 'ru') — в пуле мужская форма
 KINDS = ['dog', 'cat', 'rabbit']
 
 # Правки, которые нашёл аудит имён 270, а в черновых данных их нет.
@@ -82,7 +87,7 @@ def key(x, cc, surname=False, loose=False):
     """Строгий ключ — одно и то же имя (регистр, е/ё, пробел/дефис; у th — конечные -рн/-л, у ru/pl фамилий — род).
     Свободный ключ (loose) — похожие написания для проверки глазами: без ь/ъ (кроме CJK), й→и, пх→ф, двойные буквы."""
     k = x.lower()
-    if surname and cc == 'ru':
+    if surname and cc in GENDERED_RU:
         k = masc_ru(k)
     if surname and cc == 'pl':
         k = masc_pl(k)
@@ -180,7 +185,7 @@ def build(d, write=True):
                 if k == 'surnames' and cc in PARTICLE_LOWER:
                     y = lower_particles(y)
                 y = yo.get(y, y)
-                if k == 'surnames' and cc == 'ru':
+                if k == 'surnames' and cc in GENDERED_RU:
                     y = masc_ru(y)
                 if k == 'surnames' and cc == 'pl':
                     y = masc_pl(y)
@@ -227,7 +232,7 @@ def build(d, write=True):
         if cc != 'eg':
             keep = []
             for x in final['surnames']:
-                forms = {x, x + 'а'} if cc == 'ru' else {x}
+                forms = {x, x + 'а'} if cc in GENDERED_RU else {x}
                 clash = forms & given
                 if clash and x in frequent:
                     # частая фамилия (Ли, Ян в Китае) важнее редкого личного имени — убираем имя

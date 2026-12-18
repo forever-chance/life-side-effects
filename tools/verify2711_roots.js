@@ -140,7 +140,7 @@ async function life(pg, cfg) {
     await life(pg, { country: 'ru', gender: 'f' });
     const r = await pg.evaluate(() => {
       const out = [];
-      for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
         const roster = orgRoster271(cc, city);
         for (const e of roster?.all || []) out.push({ cc, city, field: e.field, type: e.type, root: e.root, name: e.name, numbered: !!e.numbered, bound: !!e.bound2711 });
       }
@@ -187,7 +187,7 @@ async function life(pg, cfg) {
     // ---------- 3. Все типы всех стран: выбор корня ----------
     const all = await pg.evaluate(() => {
       const out = [];
-      for (const cc of Object.keys(countries)) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         const c = orgCountry271(cc);
         for (const [field, list] of Object.entries(c.types)) for (const t of list) {
           if (t.numbered) { out.push({ cc, field, type: t.type, numbered: true }); continue; }

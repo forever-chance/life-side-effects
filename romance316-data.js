@@ -30,7 +30,8 @@ const romance316Country={
  id:{date:.95,pair:.05,marry:.15,wed:[25,22],c:'С'},
  eg:{date:.9,pair:.05,marry:.15,wed:[30.5,25],c:'С'},
  ma:{date:.92,pair:.05,marry:.12,wed:[32.4,24.6],c:'С'},
- pl:{date:1,pair:0,marry:.04,wed:[30,28],c:'С'}
+ pl:{date:1,pair:0,marry:.04,wed:[30,28],c:'С'},
+ kz:{date:.95,pair:.05,marry:.12,wed:[27,24.5],c:'В'} /* 358: Казахстан — первый брак м ≈ 27, ж ≈ 24,5 (БНС) */
 };
 
 // Числа механики (romance316.js). Доли — 0…1, сроки — в месяцах.

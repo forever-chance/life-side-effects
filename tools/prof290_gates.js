@@ -66,7 +66,7 @@ function snapshotInPage(withSpecs, withV295) {
   /* 305: стенд сравнивает ворота дипломов; стаж в профессии (только в жизнях, начатых с 305) — не про диплом */
   delete s.prof305;
   const x = path16(), keepX = { diplomas: x.diplomas, licenses: x.licenses, languages: x.languages, skills: x.experience.skills, from: x.licenseFrom2756 };
-  const ccs = Object.keys(countries), profs = professions16.map(p => p.id), fields = Object.keys(fields16);
+  const ccs = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, profs = professions16.map(p => p.id), fields = Object.keys(fields16);
   const levels = ['certificate', 'vocational', 'bachelor', 'master', 'phd'];
   const heroes = [['none', null]];
   for (const f of fields) for (const l of levels) heroes.push([f + '|' + l, { field: f, level: l }]);
@@ -80,7 +80,7 @@ function snapshotInPage(withSpecs, withV295) {
   if (withV295 && typeof prof295Data !== 'undefined' && typeof graduates290 === 'function') {
     const L = { C: 'vocational', B: 'bachelor', M: 'master', P: 'phd' };
     for (const [id, sp] of Object.entries(prof290Data.specs)) { if (!graduates290(id).length) continue; for (const ch of String(sp.l || '')) if (L[ch]) heroes.push(['v295:' + id + '|' + L[ch], { field: sp.f, level: L[ch], v295: 1, spec295: id }]); }
-    for (const id of profs) { const p = profession16(id); if (p && p.required && Object.keys(countries).some(cc => typeof entry295 === 'function' && entry295(id, cc)?.course)) heroes.push(['course:' + id, null, id]); }
+    for (const id of profs) { const p = profession16(id); if (p && p.required && (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.some(cc => typeof entry295 === 'function' && entry295(id, cc)?.course)) heroes.push(['course:' + id, null, id]); }
     // После проверки 295: диплом 295 без специальности (общая программа, где выбора нет; так писались заявки до
     // проверки) — общий диплом направления: v295gen:<направление>|<ступень> сравнивается с героем <направление>|<ступень>.
     for (const f of fields) for (const l of levels) if (l !== 'certificate') heroes.push(['v295gen:' + f + '|' + l, { field: f, level: l, v295: 1, spec295: null }]);

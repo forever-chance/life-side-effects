@@ -171,7 +171,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         out.follow = { ok: !!fok, want: fv < fo, fo, fv };
         for (const tt of s.clock.tasks.filter(tt => tt.kind === 'inviteMove')) tt.state = 'cancelled';
         // --- партнёр в другой стране ---
-        const cc2 = Object.keys(countries).find(c => c !== s.country && cities[c]);
+        const cc2 = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(c => c !== s.country && cities[c]);
         Q.country = cc2; Q.city18 = cities[cc2][0]; Q.inner.trust = 70;
         out.abroad54 = __cap(() => householdMenu54());
         Q.country = s.country; Q.city18 = residenceCity();
@@ -351,7 +351,7 @@ async function page(browser, { country = 'es', seed = 323, gender = 'f' } = {}) 
         kid.alive = false; kid.role = 'Умерший';
         out.k5 = kidsWhy323(P);
         // п.2: «Предложить переезд к себе» (inviteAbroadMenu) — партнёру та же проверка; жильё у родителей — серая.
-        const cc2 = Object.keys(countries).find(c => c !== s.country && cities[c]);
+        const cc2 = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(c => c !== s.country && cities[c]);
         P.country = cc2; P.city18 = cities[cc2][0]; P.inner.trust = 80; P.inner.affection = 80; P.inviteAfter = 0;
         const H = JSON.parse(JSON.stringify(s.housing));
         const M = __person('Мать', 70, 60, 'f');

@@ -169,7 +169,7 @@ async function life(pg, cfg) {
     const all = await pg.evaluate(() => {
       if (typeof cityEmployers271 !== 'function') return null;
       const out = {};
-      for (const cc of Object.keys(countries)) for (const city of cities[cc]) out[cc + '|' + city] = cityEmployers271(cc, city);
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) out[cc + '|' + city] = cityEmployers271(cc, city);
       return out;
     });
     const sizes = all ? Object.values(all).map(l => new Set(l).size) : [];
@@ -236,7 +236,7 @@ async function life(pg, cfg) {
       const out = { foreign: universities16.filter(u => foreign.test(u.name)).map(u => u.country + ':' + u.name) };
       // 2791: правило «медицине учат только в медицинском по названию» — про 250 шаблонных вузов 271; у 1304 заведений 279.1
       // медицина есть и у университетов с медицинским факультетом, поэтому здесь — только прежние (у них нет kind2791).
-      out.medical = universities16.filter(u => !u.kind2791 && u.fields.includes('medicine')).map(u => u.country + ':' + u.name);
+      out.medical = universities16.filter(u => !u.kind2791 && u.fields.includes('medicine') && (typeof countryHidden357 !== 'function' || !countryHidden357(u.country)) /* 358: шаблонные вузы kz переименует Д2 */).map(u => u.country + ':' + u.name);
       out.notMedical = out.medical.filter(n => !/[Мм]едицин/.test(n));
       out.countries = new Set(universities16.map(u => u.country)).size;
       out.hyderabad = universities16.filter(u => u.country === 'in' && u.profile === 3).map(u => u.name);
@@ -258,7 +258,7 @@ async function life(pg, cfg) {
       return out;
     });
     check(r.foreign.length === 0, 'вузы: нет названий латиницей, тайским и арабским письмом', r.foreign.slice(0, 3).join(' | '));
-    check(r.countries === 25 && r.notMedical.length === 0 && r.medical.length >= 25, 'вузы: где учат медицине — медицинский вуз по названию', r.notMedical.slice(0, 3).join(' | '));
+    check(r.countries === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && r.notMedical.length === 0 && r.medical.length >= 25, 'вузы: где учат медицине — медицинский вуз по названию', r.notMedical.slice(0, 3).join(' | '));
     check(r.route.field === 'medicine' && r.programs.length && r.medicalUnis, 'вакансия врача ведёт в медицинский вуз', r.programs.join(' | ')); // 2791: или в заведение с медициной в направлениях
     check(r.shown.length > 0 && !r.oldShown, 'экран учёбы после вакансии врача: медицинский вуз кириллицей, без «Institute of Urban Studies»', r.shown.join(' | '));
     check(r.ru.includes('Медицинский университет имени Н. П. Семашко · Санкт-Петербург'), 'вузы России — прежние названия', r.ru[3]);
@@ -273,7 +273,7 @@ async function life(pg, cfg) {
     const r = await pg.evaluate(() => {
       const kinds = Object.keys(enterpriseTypes152), out = { kinds: kinds.length, rows: [] };
       if (typeof businessNames271 !== 'function') return out;
-      for (const cc of Object.keys(countries)) for (const kind of kinds) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const kind of kinds) {
         const specs = [null, ...Object.keys(enterpriseSpecialties153[kind]).filter(k => enterpriseAvailable253(k, cc))];
         for (const spec of specs) {
           const shown = [0, 3, 6].flatMap(o => businessNames271(cc, kind, spec, o, 3).map(n => n.name));
@@ -511,14 +511,14 @@ async function life(pg, cfg) {
     const r = await pg.evaluate(OWN => {
       if (typeof employerFor271 !== 'function') return null;
       const out = { rows: [], code: null };
-      for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
         const names = cityEmployers271(cc, city);
         for (const id of Object.keys(OWN)) out.rows.push({ cc, city, id, field: profession16(id).field, title: profession16(id).title, employer: employerFor271(cc, city, id), names });
       }
       // таблица по мере самого кода: у себя / рядом / не у себя
       if (typeof orgMiss271 === 'function' && typeof orgMissLevels271 === 'object') {
         const L = orgMissLevels271, c = { own: 0, near: 0, off: 0, tot: 0 }, off = {};
-        for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
+        for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
           const all = orgRoster271(cc, city).all;
           for (const p of professions16) {
             const name = employerFor271(cc, city, p.id), e = all.find(e => e.name === name), m = orgMiss271(orgPrefs271(p), e);

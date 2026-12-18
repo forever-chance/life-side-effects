@@ -50,7 +50,8 @@ const where278Holidays = {
  id: { school: [5, 6], peak: [5, 6], c: 'C' },
  eg: { school: [5, 6, 7, 8], peak: [6, 7], c: 'C' },
  ma: { school: [6, 7], peak: [6, 7], c: 'C' },
- pl: { school: [6, 7], peak: [6, 7], c: 'A' }
+ pl: { school: [6, 7], peak: [6, 7], c: 'A' },
+ kz:{school:[5,6,7],peak:[6,7],c:'A'} /* 358: Казахстан — летние каникулы июнь–август */
 };
 const where278South = ['br', 'au', 'za'];
 

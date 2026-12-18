@@ -10,7 +10,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SRC = os.path.join(ROOT, 'docs', 'prof295', 'rules.json')
 OUT = os.path.join(ROOT, 'prof295-data.js')
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-CC = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+CC = list(_C357.KNOWN)  # 357: страны реестра; 358: и те, что заводятся (kz, ready:false) — их данные собираются заранее (Д1)
 CONF = {'В', 'С', 'Н'}
 
 

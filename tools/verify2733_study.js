@@ -357,7 +357,7 @@ async function extraChecks(pg, name, base) {
             const card = document.querySelector('.trajectory .need2733'); fx.levels[need + '/' + have] = card ? { target: card.querySelector('.target2733')?.textContent || '', lines: [...card.querySelectorAll(':scope > p')].map(e => e.textContent) } : null; }
           pl.minLanguage = keep;
           __restore(); s.cash = c().cost * 5; path16().languages.en = 2.4; path16().applications.push({ id: 'verify-lang', program: pl.id, status: 'submitted' }); openPath16('languages'); await wait(5);
-          const list = Object.keys(countries).filter(k => k !== s.country && country16[k]?.[0] === 'en'), lo = m => Math.min(...list.map(k => languageStayPrice53(k, m)));
+          const list = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(k => k !== s.country && country16[k]?.[0] === 'en'), lo = m => Math.min(...list.map(k => languageStayPrice53(k, m)));
           const sb = [...document.querySelectorAll('.trajectory .need2733 button')].find(b => __lbl(b) === 'Курсы в стране языка');
           fx.stay = { hint: sb ? smalls(sb) : null, one: money(lo(1)), six: money(lo(6)), fee: money(c().cost * .002) };
           languageStayMenu53('en'); await wait(10); const cb = __modalBtns().find(b => /^Английский · /.test(__lbl(b))); const ck = cb && list.find(k => __lbl(cb) === 'Английский · ' + countries[k].name);

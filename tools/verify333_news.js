@@ -107,7 +107,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
       const { pg, ctx, errors } = await page(browser, { country: 'kr' });
       const r = await ev(pg, () => {
         const out = {};
-        const CC = Object.keys(countries);
+        const CC = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
         // --- 1. таблицы ---
         out.n = CC.length;
         out.draftAll = CC.every(cc => news333Draft[cc] && /^[ABC]$/.test(news333Draft[cc].c) && news333Draft[cc].src);
@@ -195,7 +195,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         return out;
       });
       const m2 = await ev(pg, () => {
-        const out = {}, keep = s.inf294.seed, CC = Object.keys(countries);
+        const out = {}, keep = s.inf294.seed, CC = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
         // восстановление — только после рецессии; праздники страны не повторяются
         let recBad = 0, holBad = 0;
         for (let i = 0; i < 8; i++) { s.inf294.seed = keep + '|h' + i; shockCache333 = { k: null, m: {} };
@@ -261,7 +261,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         const e = f.e, ky = s.year;
         s.year = e.ey + 1; setMode333('life'); out.kept = law27580(e.cc, e.ey + 1) === e.v; out.runs = JSON.stringify(s.news333.runs);
         out.after = gen333(e.cc).every(x => x.ay <= e.ey + 1);
-        s.year = ky; s.news333.runs = []; genCache333 = { k: null, m: {} }; out.lifeOnly = Object.keys(countries).every(cc => !gen333(cc).length);
+        s.year = ky; s.news333.runs = []; genCache333 = { k: null, m: {} }; out.lifeOnly = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.every(cc => !gen333(cc).length);
         out.plLaw = law27580('pl', 2090) === 'none' && retireAge283('kr', 2100, 'm') === (typeof pensionTable283 !== 'undefined' ? (() => { let a = pensionTable283.kr.age[0]; for (const st of pensionTable283.kr.age) if (st[0] <= 2100) a = st; return a[1]; })() : 0);
         out.menu = __cap(() => futureMenu333(), /Будущее/);
         setMode333('rand'); out.back = JSON.stringify(s.news333.runs);
@@ -277,9 +277,9 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         for (let i = 0; i < 12; i++) { s.inf294.seed = keep + '|t' + i;
           for (const Y of [2031, 2036, 2044, 2052, 2063]) {
             s.year = Y; s.news333.runs = [[news333Cfg.fut, 9999]]; genCache333 = { k: null, m: {} };
-            const A = {}; for (const cc of Object.keys(countries)) A[cc] = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y);
+            const A = {}; for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) A[cc] = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y);
             setMode333('life');
-            for (const cc of Object.keys(countries)) { out.n++; const b = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y); if (b !== A[cc]) { out.bad++; if (out.samples.length < 3) out.samples.push(cc + ' ' + Y); } }
+            for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) { out.n++; const b = gen333(cc).filter(e => e.ay <= Y).map(e => e.id).join(',') + '|' + lawsAt(cc, Y); if (b !== A[cc]) { out.bad++; if (out.samples.length < 3) out.samples.push(cc + ' ' + Y); } }
             s.news333.mode = 'rand';
           } }
         s.inf294.seed = keep; s.year = yk; s.news333.runs = [[news333Cfg.fut, 9999]]; s.news333.mode = 'rand'; genCache333 = { k: null, m: {} };
@@ -533,7 +533,7 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
         out.dual23 = citizenshipRules231.de.dual; s.year = 2024; out.dual24 = citizenshipRules231.de.dual; s.year = 2023;
         // будущее старого сохранения 2045: по зерну — только с 2046
         delete s.news333; s.year = 2045; ensure333('open'); out.runs45 = JSON.stringify(s.news333.runs);
-        out.noRetro = Object.keys(countries).every(cc => gen333(cc).every(e => e.ay >= 2046));
+        out.noRetro = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.every(cc => gen333(cc).every(e => e.ay >= 2046));
         const n0 = s.log.length; __month(); out.retro = s.log.slice(0, s.log.length - n0).filter(e => e.tag === 'Новости').length;
         // продолжение 274
         const R = s.people.find(p => p.alive && p.id !== 'player' && p.age < 18) || s.people.find(p => p.alive && p.id !== 'player');
@@ -557,15 +557,15 @@ async function page(browser, { country = 'kr', seed = 333, gender = 'm', age = '
     {
       const a = await page(browser, { country: 'pl', seed: 1 });
       const b = await page(browser, { country: 'ru', seed: 2 });
-      const wa = await ev(a.pg, () => ({ seed: s.inf294.seed, w: Object.keys(countries).map(cc => gen333(cc).map(e => e.id).join(',')).join(';') }));
-      const wb = await ev(b.pg, sd => { const k = s.inf294.seed; s.inf294.seed = sd; const w = Object.keys(countries).map(cc => gen333(cc).map(e => e.id).join(',')).join(';'); s.inf294.seed = k; return { w, own: k }; }, wa.seed);
+      const wa = await ev(a.pg, () => ({ seed: s.inf294.seed, w: (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.map(cc => gen333(cc).map(e => e.id).join(',')).join(';') }));
+      const wb = await ev(b.pg, sd => { const k = s.inf294.seed; s.inf294.seed = sd; const w = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.map(cc => gen333(cc).map(e => e.id).join(',')).join(';'); s.inf294.seed = k; return { w, own: k }; }, wa.seed);
       check(wa.w && wa.w === wb.w && wa.seed !== wb.own, '2. мир — функция зерна s.inf294.seed (личность героя), не страны и не случайных чисел страницы', [String(wa.w).slice(0, 60), String(wb.w).slice(0, 60)]);
       await a.ctx.close(); await b.ctx.close();
     }
     // ---------- Под navigator.webdriver без __news333Def — «как в жизни», тихо (тесты прежних сборок) ----------
     {
       const { pg, ctx } = await page(browser, { country: 'de', age: '20', mode: '' });
-      const o = await ev(pg, () => ({ mode: s.news333.mode, quiet: s.news333.quiet, gen: Object.keys(countries).every(cc => !gen333(cc).length) }));
+      const o = await ev(pg, () => ({ mode: s.news333.mode, quiet: s.news333.quiet, gen: (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.every(cc => !gen333(cc).length) }));
       check(!o.error && o.mode === 'life' && o.quiet === 1 && o.gen, '0. тесты прежних сборок: без window.__news333Def новая жизнь — «как в жизни», без записей и повесток', o);
       await ctx.close();
     }

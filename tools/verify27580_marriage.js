@@ -113,7 +113,7 @@ async function page(browser, { country = 'es', seed = 27580, age = '18', gender 
       if (!BASE) {
         const ctxv = {}; new Function('ctx', fs.readFileSync(path.join(ROOT, 'fixes27580-data.js'), 'utf8') + ';ctx.L=marriageLaw27580;ctx.W=wedCountry27580;')(ctxv);
         const CC = require('./lib/countries').ALL.slice() /* 357: реестр — готовые страны */;
-        check(CC.every(c => ctxv.L[c] && Array.isArray(ctxv.L[c].s) && /^[ABC]$/.test(ctxv.L[c].c) && ctxv.W[c]) && Object.keys(ctxv.L).length === 25, '0. закон о браке и цены свадьбы — на все 25 стран');
+        check(CC.every(c => ctxv.L[c] && Array.isArray(ctxv.L[c].s) && /^[ABC]$/.test(ctxv.L[c].c) && ctxv.W[c]) && Object.keys(ctxv.L).length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */, '0. закон о браке и цены свадьбы — на все 25 стран');
       }
     }
 

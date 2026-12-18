@@ -63,7 +63,7 @@ async function page(browser, seed, country, age = '0') {
   const browser = await chromium.launch();
   try {
     const { pg, ctx } = await page(browser, 27529, 'eg');
-    const all = await pg.evaluate(() => Object.keys(countries));
+    const all = await pg.evaluate(() => (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */);
     check(all.length === 25, '25 стран', all.length);
 
     // 1–3. Шанс, веса, доля детств с переездом — правилом autonomousFamilyMove, переезд подменён счётчиком.
@@ -123,7 +123,7 @@ async function page(browser, seed, country, age = '0') {
     check((w.us || 0) > (w.rs || 0) * 2 && (w.no || 0) > (w.mx || 0) * 2, 'из Египта в богатую страну вероятнее, чем в бедную', w);
     const wr = r.dest.rs || {};
     check((wr.nl || 0) > (wr.it || 0) && (wr.de || 0) > (wr.it || 0), 'связанные страны migrantOrigins17 (Сербия → Нидерланды, Германия) вероятнее прочих равных', wr);
-    const sal = await pg.evaluate(() => Object.fromEntries(Object.keys(countries).map(k => [k, typeof salaryEur27529 === 'function' ? salaryEur27529(k) : economy97.countries[k].salary / economy97.countries[k].fx])));
+    const sal = await pg.evaluate(() => Object.fromEntries((typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.map(k => [k, typeof salaryEur27529 === 'function' ? salaryEur27529(k) : economy97.countries[k].salary / economy97.countries[k].fx])));
     const poorer = {};
     for (const cc of ['nl', 'de', 'uk', 'jp', 'fr', 'kr']) { const d = r.dest[cc] || {}, tot = Object.values(d).reduce((a, b) => a + b, 0); poorer[cc] = tot ? Object.entries(d).filter(([k]) => sal[k] < sal[cc]).reduce((a, [, v]) => a + v, 0) / tot : 1; }
     check(Object.values(poorer).every(v => v <= .6), 'из богатой страны (есть куда богаче) местная семья уезжает в страну беднее не в большинстве случаев (≤ 60%)', poorer);

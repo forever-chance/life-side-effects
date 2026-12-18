@@ -31,7 +31,8 @@ const money344Country={
  id:{rent:0,prem:1.1,c:'C',src:'SLIK OJK'},
  eg:{rent:0,prem:1,c:'C',src:'I-Score'},
  ma:{rent:0,prem:1,c:'C',src:'Credit Bureau Morocco'},
- pl:{rent:0,prem:.9,c:'C',src:'BIK'}
+ pl:{rent:0,prem:.9,c:'C',src:'BIK'},
+ kz:{rent:0,prem:1.2,c:'C',src:'Первое кредитное бюро; арендодатели отчёт не смотрят'}
 };
 
 const money344Cfg={

@@ -91,7 +91,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const r = await ev(pg, () => {
         const out = {};
         if (typeof emigr310Country === 'undefined') return { none: true };
-        const cc = Object.keys(countries);
+        const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
         out.missing = cc.filter(k => { const d = emigr310Country[k]; return !d || !d.low || !d.recog || !d.reg || !/^[ВСН]$/.test(d.low[2]) || !/^[ВСН]$/.test(d.recog.c) || !/^[ВСН]$/.test(d.reg.c) || (country16[k][0] !== 'en' && !(d.en && /^[ВСН]$/.test(d.en[1]))); });
         __grow(30); __abroad('nl');
         let calls = 0; const mr = Math.random; Math.random = () => { calls++; return mr(); };

@@ -112,7 +112,7 @@ function helpers() {
       const A = (cc, y, g) => retireAge283(cc, y, g), out = {};
       out.age = { ru20: [A('ru', 2020, 'm'), A('ru', 2020, 'f')], ru35: [A('ru', 2035, 'm'), A('ru', 2035, 'f')], us24: A('us', 2024, 'm'), de31: A('de', 2031, 'f'), uk46: A('uk', 2046, 'm'),
         it28: A('it', 2028, 'f'), cn40: [A('cn', 2040, 'm'), A('cn', 2040, 'f')], th: A('th', 2070, 'f'), jp25: [A('jp', 2025, 'm'), A('jp', 2025, 'f')], fr32: A('fr', 2032, 'm'), early: A('de', 1980, 'm'),
-        all: Object.keys(countries).every(k => pensionTable283[k] && Number.isFinite(A(k, s.year, 'm')) && Number.isFinite(A(k, s.year, 'f'))), n: Object.keys(pensionTable283).length };
+        all: (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.every(k => pensionTable283[k] && Number.isFinite(A(k, s.year, 'm')) && Number.isFinite(A(k, s.year, 'f'))), n: Object.keys(pensionTable283).filter(k => (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)).includes(k)).length };
       // Конец работы: не раньше 67 и не раньше пенсии страны.
       __adult({ age: 60 }); out.workEnd = workEndAge283(); s.country = 'uk'; const y0 = s.year; s.year = 2050; out.workEndUk = workEndAge283(); s.year = y0; s.country = 'de';
       // Размер: de, 45 лет при средней = 0,53 средней; половина стажа — половина; 0,5 средней — nrrLow; 0,75 — посередине.

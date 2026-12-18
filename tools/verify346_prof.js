@@ -154,7 +154,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 19 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-22));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 346 (новых программ и id нет)', [a.prog, b.prog]);
       const C = B;
-      const ros = pg => ev(pg, () => { const o = {}; for (const cc of Object.keys(countries)) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });
+      const ros = pg => ev(pg, () => { const o = {}; for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });
       const ra = await ros(A.pg), rc = await ros(C.pg);
       const diff = Object.keys(rc).filter(k => ra[k] !== rc[k]);
       check(Object.keys(rc).length === 180 && !diff.length, '1. работодатели 271: набор организаций всех 180 городов — как без 346', diff.slice(0, 3));
@@ -313,7 +313,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
         out.max = maxRank27524.vetassistant;
         // работодатели: организация из набора города своей (или соседней) сферы; где своё место есть — оно
         const emp = { n: 0, bad: [] }, ALT = prof346OrgAlt;
-        for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
+        for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
           const r = orgRoster271(cc, city); if (!r) continue;
           for (const id of NEWS) {
             const p = profession16(id), q = orgPrefs271(p), e = employerFor271(cc, city, id); emp.n++;

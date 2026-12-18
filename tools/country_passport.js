@@ -27,13 +27,16 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
-const { FIRST, LATE } = require('./lib/countries'); // 356: коды и порядок — из реестра стран (countries-registry.js)
-const ALL = FIRST.concat(LATE), ALLSET = new Set(ALL);
+const { FIRST, LATE, KNOWN } = require('./lib/countries'); // 356: коды и порядок — из реестра стран (countries-registry.js)
 const ARGS = process.argv.slice(2);
 const MD = ARGS.includes('--md'), JSONOUT = ARGS.includes('--json'), CHECK = ARGS.includes('--check');
 const ONE = (process.env.CC || '').trim().toLowerCase();
 // 357: --template kz — скелет данных новой страны
 const TEMPLATE = (() => { const i = ARGS.indexOf('--template'); return i >= 0 ? String(ARGS[i + 1] || ONE || '').trim().toLowerCase() : ''; })();
+// 358: страна, которая заводится (реестр: known, ready:false), с CC= или --template считается вместе с готовыми — так
+// паспорт видит её строки (Д1, Д2). Без CC — только готовые, как было.
+const PENDING358 = [ONE, TEMPLATE].filter((cc, i, a) => cc && a.indexOf(cc) === i && KNOWN.includes(cc) && !FIRST.concat(LATE).includes(cc));
+const ALL = FIRST.concat(LATE, PENDING358), ALLSET = new Set(ALL);
 const OUTARG = (ARGS.find(a => a.startsWith('--out=')) || '').slice(6);
 // Сознательные пропуски (законы, которых в стране нет, слои поздних стран и т. п.): таблица → почему.
 // --check их не считает. Дописывайте сюда только с причиной.

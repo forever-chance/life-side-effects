@@ -317,7 +317,7 @@ async function page(browser, { country = 'de', seed = 27586, age = '18', gender 
       const out = {};
       for (const q of s.people) if (q.role === 'Партнер') q.alive = false;
       const P = mk('Партнер', 70, { trust: 70, strain: 10, aff: 70 }); P.partnerSince = s.year - 3; P.cohabit = true; P.want = 'travel';
-      const dest = Object.keys(countries).find(k => k !== s.country);
+      const dest = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(k => k !== s.country);
       const q = { type: 'npcMove', id: P.id, destination: dest };
       s.pending = [q]; resolvePending();
       out.w = win();

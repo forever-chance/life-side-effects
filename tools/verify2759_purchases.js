@@ -336,7 +336,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
     const r = await ev(pg, () => {
       const out = { bad: [], local: [], far: [], months: [], samples: {} };
       const wage = k => vacancyWage97(k, cities[k][0]) / 12;
-      for (const m of vehicleCatalog56.filter(m => m.kind === 'car')) for (const k of Object.keys(countries)) {
+      for (const m of vehicleCatalog56.filter(m => m.kind === 'car')) for (const k of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         const p = carPrice98(m, k, false, 100, 0);
         if (!Number.isFinite(p) || p <= 0) { out.bad.push(k + ':' + m.name + '=' + p); continue; }
         if (typeof carNew2759 === 'object') {

@@ -158,9 +158,11 @@ function kitchen329(b){
  return /Кафана|Чайный дом|дайнер/i.test(name);
 }
 function cuisData329(){return typeof data277m==='function'?data277m():null;}
-function cuisName329(key){const D=cuisData329();if(key==='intl')return 'Интернациональная кухня';return D?.cuisines?.[key]?.[0]||key;}
+/* 358: с 357 «Казахская кухня» — ключ kz (был kk, как язык): кухня, выбранная в своём деле до 357 (b.biz329.kit.c 'kk'), читается как kz. Сохранение не меняется. */
+function cuisKey329(key){const C=cuisData329()?.cuisines;return key==='kk'&&C&&!C.kk&&C.kz?'kz':key;}
+function cuisName329(key){key=cuisKey329(key);const D=cuisData329();if(key==='intl')return 'Интернациональная кухня';return D?.cuisines?.[key]?.[0]||key;}
 function cuisClass329(b,key){
- const D=cuisData329(),c=D?.cuisines?.[key];if(!c)return 'home';
+ key=cuisKey329(key);const D=cuisData329(),c=D?.cuisines?.[key];if(!c)return 'home';
  if(String(c[1]).split(' ').includes(b.country))return 'home';
  const pop=(c[2]||[]).filter(d=>String(d[5]||'').split(' ').includes(b.country)).length;
  return key==='intl'||pop>=2||world329.includes(key)?'pop':'rare';
@@ -189,7 +191,7 @@ function kitMult329(b,kit){
  return {d,p,v};
 }
 function menu329(b,key){
- const D=cuisData329(),c=D?.cuisines?.[key];if(!c)return [];
+ key=cuisKey329(key);const D=cuisData329(),c=D?.cuisines?.[key];if(!c)return [];
  const list=(c[2]||[]).slice(),here=list.filter(d=>String(d[5]||'').split(' ').includes(b.country)),pool=here.length>=3?here:list;
  const out=[];let i=0;
  while(out.length<3&&i<pool.length*3){const d=pool[Math.floor(h2752('329|menu|'+b.id+'|'+key+'|'+i)*pool.length)%pool.length];if(d&&!out.includes(d))out.push(d);i++;}

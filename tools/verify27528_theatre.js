@@ -226,7 +226,7 @@ async function life(pg, country, age = '18') {
     const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]), at = f => order.indexOf(f);
     check('index.html: данные сразу после business-catalog253.js, fixes27528.js перед windows273.js, ?v=275.28',
       at('business27528-data.js') === at('business-catalog253.js') + 1 && at('fixes27528.js') > 0 && at('fixes27528.js') < at('windows273.js') &&
-      /business27528-data\.js\?v=275\.28/.test(INDEX) && /fixes27528\.js\?v=275\.28/.test(INDEX) && /org271-data\.js\?v=275\.28/.test(INDEX));
+      /business27528-data\.js\?v=275\.28/.test(INDEX) && /fixes27528\.js\?v=275\.28/.test(INDEX) && /org271-data\.js\?v=(275\.28|3[5-9]\d)/.test(INDEX));
   }
   console.log(`\n${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);

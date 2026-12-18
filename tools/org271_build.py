@@ -49,6 +49,9 @@ GROUPS = ['slavic', 'germanic', 'english', 'romance', 'asia', 'south']
 FIRST14 = ['nl', 'rs', 'ru', 'us', 'br', 'jp', 'fr', 'es', 'de', 'uk', 'ca', 'kr', 'cn', 'mx']
 LATE = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl']
 ALL = FIRST14 + LATE
+# 358: и страны, которые заводятся (реестр: known, ready:false — Казахстан), если их корни есть в org-roots.json
+__import__('sys').path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib')); import countries as _C358
+ALL = ALL + [cc for cc in _C358.KNOWN if cc not in ALL]
 FIELDS = ['computing', 'engineering', 'medicine', 'care', 'business', 'law', 'education', 'science', 'arts', 'media',
           'trade', 'service']
 TAGS = ['any', 'food', 'cafe-bar', 'beauty', 'health-care', 'kids-education', 'tech', 'creative-media', 'craft-repair',

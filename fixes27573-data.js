@@ -50,7 +50,8 @@ const leave27573={
  nl:[Infinity,'В'],rs:[Infinity,'С'],ru:[Infinity,'В'],us:[3,'С'],br:[Infinity,'С'],jp:[Infinity,'С'],fr:[Infinity,'В'],
  es:[Infinity,'В'],de:[Infinity,'В'],uk:[Infinity,'С'],ca:[Infinity,'С'],kr:[Infinity,'С'],cn:[Infinity,'С'],mx:[Infinity,'С'],
  it:[Infinity,'В'],au:[Infinity,'С'],tr:[Infinity,'С'],za:[Infinity,'С'],th:[Infinity,'С'],no:[Infinity,'В'],in:[Infinity,'С'],
- id:[Infinity,'С'],eg:[Infinity,'С'],ma:[Infinity,'С'],pl:[Infinity,'В']
+ id:[Infinity,'С'],eg:[Infinity,'С'],ma:[Infinity,'С'],pl:[Infinity,'В'],
+ kz:[Infinity,'В'] /* 358: ТК РК — в отпуске по уходу за ребёнком до трёх лет не сокращают */
 };
 const leave27573T={
  back:'Возвращается обычное расписание: вы выходите на прежнее место — {J}, те же часы и полная зарплата.',

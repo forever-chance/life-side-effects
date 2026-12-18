@@ -65,7 +65,7 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
       const out = {};
       out.loaded = typeof habits2811Cfg === 'object' && typeof month2811 === 'function';
       if (!out.loaded) return out;
-      out.cc = Object.keys(countries).filter(cc => !habits2811Country[cc]);
+      out.cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(cc => !habits2811Country[cc]);
       out.prepaid = !!prepaid27573.psy2811 && prepaid27573.psy2811.back === true;
       out.persuade = cfg27586.persuade.imp.quit2811 === habits2811Cfg.partner.imp;
       out.thoughtOwn = ['burn2811', 'bet2811', 'smoke2811', 'over2811'].every(k => thought277.own[k] > 0);

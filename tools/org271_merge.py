@@ -18,7 +18,7 @@ D = os.path.join(ROOT, 'docs', 'names271')
 SRC = os.path.join(D, 'roots285')
 OUT = os.path.join(D, 'org-roots.json')
 __import__('sys').path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'tools', 'lib')); import countries as _C357  # 357: реестр стран
-ALL = list(_C357.ALL)  # 357: готовые страны (были вшиты 25)
+ALL = list(_C357.KNOWN)  # 357: страны реестра; 358: и те, что заводятся (kz) — их корни собираются заранее (Д1)
 
 
 def main():

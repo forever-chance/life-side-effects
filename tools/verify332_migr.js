@@ -125,7 +125,7 @@ const R8 = () => {
       const { pg, ctx, errors } = await page(browser, { country: 'de', mode: 'local' });
       const r = await ev(pg, () => {
         const out = {};
-        const CC = Object.keys(countries);
+        const CC = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
         out.nCountries = CC.length;
         // --- 1. таблицы ---
         out.pmjAll = CC.every(cc => migr332Pmj[cc] && /^[ABC]$/.test(migr332Pmj[cc].c) && migr332Pmj[cc].src && migr332Pmj[cc].m > 0);

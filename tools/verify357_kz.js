@@ -44,7 +44,7 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
       '0. country357-data.js и lang357.js — после continue2742.js, сразу перед langs27913.js (langs27913 — по-прежнему перед unis2791-data.js)', order.slice(Math.max(0, at('continue2742.js')), at('continue2742.js') + 5));
     check(at('country357.js') === at('fixes355.js') + 1 && at('country357.js') < at('fixes27590-data.js') && at('fixes27590-data.js') < at('forks306.js'), '0. country357.js — сразу после fixes355.js, перед fixes27590*.js и forks306.js');
     check(ORD.tail(order, 'country357.js', 'bootstrap61.js'), '0. после country357.js — только допустимое', ORD.bad(order, 'country357.js', 'bootstrap61.js'));
-    check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=357"').test(INDEX || '')), '0. новые файлы — ?v=357');
+    check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"') /* 358: или новее */.test(INDEX || '')), '0. новые файлы — ?v=357 или новее');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     check(!BASE && game.length >= 30 && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)"').test(INDEX || '')));
@@ -56,7 +56,7 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
     let es = ''; try { acorn.parse(rd('countries-registry.js') || '', { ecmaVersion: 2015 }); } catch (e) { es = e.message; }
     check(!BASE && !es, '0. countries-registry.js — без синтаксиса новее ES2015', es);
     const claude = rd('CLAUDE.md') || '';
-    check(/Текущая сборка — 357/.test(claude) && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
+    check(/Текущая сборка — 35[7-9]/.test(claude) /* 358: и после 357 */ && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
     check(!!rd('CHANGES-357.txt') && /country357-data\.js/.test(rd('tools/text_audit.py') || ''), '0. CHANGES-357.txt; country357-data.js — в LIVE_DATA text_audit');
   }
   // ---------- 1. Реестр ----------
@@ -99,7 +99,9 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
     const now = local('unis2791-data.js');
     const a = run('--add=' + empty + ' --out=' + path.join(tmp, 'u0.js'));
     check(!BASE && a.ok && local('unis2791-data.js') === now && fs.existsSync(path.join(tmp, 'u0.js')) && fs.readFileSync(path.join(tmp, 'u0.js'), 'utf8') === now, '2. unis2791_build.py --add: пустое дописывание — файл байт в байт тот же (all.json не нужен)', a.out);
-    const b = run('--add=' + fake + ' --out=' + path.join(tmp, 'u1.js'));
+    // 358 (Д1): kz уже в данных (docs/countries/kz/unis.json) — дописывание проверяется сборкой из этого файла (--check).
+    const D1kz = /"kz":\[/.test(now || '');
+    const b = D1kz ? { ok: false, out: '' } : run('--add=' + fake + ' --out=' + path.join(tmp, 'u1.js'));
     let ok2 = false, why = b.out;
     if (b.ok) {
       const t = fs.readFileSync(path.join(tmp, 'u1.js'), 'utf8');
@@ -113,11 +115,14 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
         kz.every(r => r.at(-1) === 'ru+kk') && Object.keys(pa.next).every(cc => pa.next[cc] === pb.next[cc]);
       why = { keys: keys.slice(-2), kz, next: pb.next.kz, sameRows, prefix };
     }
-    check(!BASE && ok2, '2. --add страны: прежние страны строка в строку (и текст до неё), kz — в конце, номера 1…n, next, языки «ru+kk»', why);
+    if (D1kz) { const c = run('--add=docs/countries/kz/unis.json --check'); ok2 = c.ok && /без изменений/.test(c.out); why = c.out.slice(-300); }
+    check(!BASE && ok2, (D1kz ? '2. (Д1) --add=docs/countries/kz/unis.json --check — без изменений; ' : '') + '2. --add страны: прежние страны строка в строку (и текст до неё), kz — в конце, номера 1…n, next, языки «ru+kk»', why);
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
     // Паспорт: скелет данных новой страны.
     const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'v357t-')), tf = path.join(t2, 'template.json');
-    let tpl = null, tout = ''; try { tout = cp.execSync('node tools/country_passport.js --template kz --out=' + tf, { cwd: ROOT }).toString(); tpl = JSON.parse(fs.readFileSync(tf, 'utf8')); } catch (e) { tout = String(e.message); }
+    let tpl = null, tout = ''; try { tout = cp.execSync('node tools/country_passport.js --template kz --out=' + tf, { cwd: ROOT }).toString(); tpl = JSON.parse(fs.readFileSync(tf, 'utf8')); } catch (e) { tout = String(e.message) + String(e.stdout || '') + String(e.stderr || ''); }
+    // 358 (Д1): kz уже в игре — --template отказывает; проверяется сохранённый чек-лист.
+    if (!tpl && /уже в игре/.test(tout)) { try { tpl = JSON.parse(local('docs/countries/kz/template.json')); } catch (e) {} }
     const rows = tpl ? Object.values(tpl.rows) : [];
     check(!BASE && tpl && rows.length >= 300 && rows.every(r => r.kz === null && r.c === 'Н' && 'ru' in r && r.status) && tpl.rows['economy97.countries'] && tpl.rows['economy97.countries'].ru && tpl.rows['economy97.countries'].ru.currency === 'RUB' &&
       rows.some(r => r.build === 'Д1') && rows.some(r => r.build === 'Д2'), '2. country_passport.js --template kz — строка на таблицу (' + rows.length + '), образец ru, kz: null, c:Н, сборка из facts.json', tout);
@@ -189,12 +194,12 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
           const out = {};
           out.options = window.__opts357 || [];
           out.of = countriesOf(); out.ready = countryReady357('kz'); out.countriesKz = typeof countries.kz;
-          out.live = liveCountries357(Object.keys(countries)).join(' ') === Object.keys(countries).join(' ');
+          out.live = liveCountries357(Object.keys(countries)).join(' ') === Object.keys(countries).filter(k => countryReady357(k) || window.__countries357All).join(' ') /* 358: kz в countries, но не готова */;
           // язык: известен, но без данных страны ничего не включает
           out.kk = { name: langs357.kk && langs357.kk.name, lang16: typeof lang16.kk, club: !!clubsCatalog19.speaking53_kk, nat: native357.kz && native357.kz.lang + '/' + native357.kz.alt };
           out.inert = { n1: nativeFor357('kz', ['русское'], false), work: cityWorkLanguages27912('kz', 'Алматы'), school: JSON.stringify(schoolProgram73('ru', 'public', 'x', 'Москва')) };
           // с данными страны (на время проверки — строка country16.kz) правило включается
-          country16.kz = ['kk', 48, 24, 48, 15, 'Колледж', 36];
+          const had358 = country16.kz; if (!had358) country16.kz = ['kk', 48, 24, 48, 15, 'Колледж', 36];
           out.on = { ru: nativeFor357('kz', ['русское'], false), kk: nativeFor357('kz', ['казахское'], false), both: nativeFor357('kz', ['казахское', 'украинское'], false), mig: nativeFor357('kz', ['русское'], true),
             uz: nativeFor357('kz', ['узбекское'], false), work: cityWorkLanguages27912('kz', 'Алматы'), work2: cityWorkLanguages27912('kz', 'Шымкент') };
           const x1 = { native: ['kk'], languages: { kk: 6 } }; applyNative357(x1, 'kz', ['русское'], false, 0);
@@ -202,8 +207,8 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
           const x3 = { native: ['kk'], languages: { kk: 6 } }; applyNative357(x3, 'kz', ['казахское'], false, 18);
           const x4 = { native: ['kk'], languages: { kk: 6 } }; applyNative357(x4, 'kz', ['русское'], true, 18);
           out.apply = [x1, x2, x3, x4];
-          delete country16.kz;
-          out.off = nativeFor357('kz', ['русское'], false);
+          if (!had358) delete country16.kz;
+          out.off = had358 ? null : nativeFor357('kz', ['русское'], false);
           // род фамилий
           out.sur = [genderSurname256('Ахметова', 'm', 'kz'), genderSurname256('Ахметов', 'f', 'kz'), genderSurname256('Петров', 'f', 'ru'), genderSurname256('Ковальский', 'f', 'pl'), genderSurname256('Новак', 'f', 'pl'), genderSurname256('Ковалёв', 'f', 'pl'), genderSurname256('Smith', 'f', 'us')];
           // визы: паспорт kz и въезд в kz
@@ -218,9 +223,12 @@ const regCtx = src => { const c = vm.createContext({}); vm.runInContext((src || 
           return out;
         }).catch(e => ({ error: String(e.message) }));
         const j = x => JSON.stringify(x);
-        check(!r.error && !r.options.includes('kz') && r.options.length === 26 && j(r.of) === j(C25.split(' ')) && r.ready === false && r.countriesKz === 'undefined' && r.live, '3. kz нет в выборе страны (25 + «случайная»), countriesOf() — 25, countryReady357(kz) — нет; данных kz в countries нет', r.error || [r.options, r.of]);
-        check(!r.error && r.kk.name === 'Казахский' && r.kk.nat === 'kk/ru' && r.kk.lang16 === 'undefined' && !r.kk.club, '3. язык kk известен (langs357, native357), но без данных страны не заводится: нет в lang16 и клубах', r.kk);
-        check(!r.error && r.inert.n1 === null && r.inert.work === null && r.off === null, '3. без данных страны правило родного и второй язык работы молчат', r.inert);
+        // 358 (Д1): данные kz уже в таблицах (countries.kz, country16.kz, lang16.kk) — страна по-прежнему не готова (ready:false):
+        // её нет в выборе, а язык и клубы заводятся вместе с данными. До Д1 — проверки «без данных».
+        const D358 = !r.error && r.countriesKz === 'object';
+        check(!r.error && !r.options.includes('kz') && r.options.length === 26 && j(r.of) === j(C25.split(' ')) && r.ready === false && (D358 || r.countriesKz === 'undefined') && r.live, '3. kz нет в выборе страны (25 + «случайная»), countriesOf() — 25, countryReady357(kz) — нет' + (D358 ? ' (данные kz уже есть — Д1)' : '; данных kz в countries нет'), r.error || [r.options, r.of]);
+        check(!r.error && r.kk.name === 'Казахский' && r.kk.nat === 'kk/ru' && (D358 ? r.kk.lang16 === 'string' && r.kk.club : r.kk.lang16 === 'undefined' && !r.kk.club), D358 ? '3. язык kk заведён вместе с данными страны (Д1): в lang16 и клубах' : '3. язык kk известен (langs357, native357), но без данных страны не заводится: нет в lang16 и клубах', r.kk);
+        check(!r.error && (D358 ? j(r.inert.n1) === '["ru"]' && j(r.inert.work) === '["kk","ru"]' : r.inert.n1 === null && r.inert.work === null && r.off === null), D358 ? '3. с данными страны (Д1) правило родного и второй язык работы включены сами' : '3. без данных страны правило родного и второй язык работы молчат', r.inert);
         check(!r.error && j(r.on.ru) === '["ru"]' && r.on.kk === null && j(r.on.both) === '["kk","ru"]' && r.on.mig === null && r.on.uz === null && j(r.on.work) === '["kk","ru"]' && j(r.on.work2) === '["kk","ru"]',
           '3. с данными страны: русская семья — родной русский, казахская — казахский, смешанная — оба, мигранты — как раньше; работа — казахский или русский во всех городах', r.on);
         const [x1, x2, x3, x4] = r.apply || [];

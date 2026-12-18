@@ -111,7 +111,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       check(!/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind');
       check(/fixes27589/.test(D('CLAUDE.md')) && /275\.89/.test(D('CHANGES-275.txt')), '0. CLAUDE.md и CHANGES-275.txt');
       for (const f of ['continue274.js', 'prof321.js', 'prof321-data.js', 'grad322.js', 'grad322-data.js', 'family61.js', 'fixes27587.js', 'fixes27588-data.js'])
-        check(new RegExp(f.replace('.', '\\.') + '\\?v=275\\.89').test(INDEX0), '0. ?v=275.89 у ' + f);
+        check(new RegExp(f.replace('.', '\\.') + '\\?v=(275\\.89|3[5-9]\\d)') /* 358: или новее */.test(INDEX0), '0. ?v=275.89 у ' + f);
     }
 
     // ---------- страница es (сохранение настоящее — продолжение 274 его требует): 1 ----------

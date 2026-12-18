@@ -123,8 +123,8 @@ async function helpers(pg) {
       out.same = a.join() === a2.join(); out.year = a.join() !== b.join(); out.season = a.join() !== c.join(); out.a = a; out.b = b;
       // все 25 стран: в каждом городе игры 3+ музея с выставкой и 3+ блюда
       const bad = []; const c0 = s.country, h0 = s.housing.city;
-      for (const cc of Object.keys(countries)) { s.country = cc; for (const city of countries[cc].cities || []) { s.housing.city = city; if (exhibitsNow277m(4).length < 3) bad.push(cc + ':' + city); } if (dishesFor277m(null).length < 3) bad.push('блюда ' + cc); }
-      s.country = c0; s.housing.city = h0; out.bad = bad; out.n = Object.keys(countries).length;
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) { s.country = cc; for (const city of countries[cc].cities || []) { s.housing.city = city; if (exhibitsNow277m(4).length < 3) bad.push(cc + ':' + city); } if (dishesFor277m(null).length < 3) bad.push('блюда ' + cc); }
+      s.country = c0; s.housing.city = h0; out.bad = bad; out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
       return out;
     });
     check(!!data && data.ma.includes('ma') && data.tt.includes('tt') && data.au.includes('au') && data.ca.includes('ca-ind') && data.jp.includes('jp'), '3. кухни по происхождению (марокканское, татарское, коренное — по стране)', data);

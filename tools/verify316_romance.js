@@ -110,7 +110,7 @@ async function born(pg, country = 'es') {
   // ---------- 0б. Страны, 1. Черты ----------
   {
     const r = await ev(pg, () => {
-      const cc = Object.keys(countries), T = typeof romance316Country === 'object' ? romance316Country : {};
+      const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */, T = typeof romance316Country === 'object' ? romance316Country : {};
       const miss = cc.filter(c => !T[c] || !(T[c].date > 0) || !Number.isFinite(T[c].pair) || !Number.isFinite(T[c].marry) || !(T[c].wed?.length === 2) || !/^[ВСН]$/.test(T[c].c));
       const K = traitKeys2772, F = traitFx2772, keys = Object.keys(K).filter(k => /^love\./.test(k));
       const list = [...opposedTraits43, ...opposedNew2772, ...(typeof opposedMore27565 !== 'undefined' ? opposedMore27565 : [])];

@@ -71,7 +71,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       const out = {};
       out.loaded = typeof extChance2581 === 'function' && typeof mortality2581Country === 'object';
       if (!out.loaded) return out;
-      const C = mortality2581Country, cfg = mortality2581Cfg, ccs = Object.keys(countries);
+      const C = mortality2581Country, cfg = mortality2581Cfg, ccs = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
       // Бросок года только читает: не заводит состояние транспорта, привычек и характера (их заводят их месяцы).
       { const t = s.transport56, h = s.habits78; delete s.transport56; delete s.habits78; s.mort2581 = { t0: -1e9 }; deathChance258(40, 90); out.pure = !s.transport56 && !s.habits78; if (t) s.transport56 = t; if (h) s.habits78 = h; }
       out.cover = ccs.filter(cc => !C[cc]);

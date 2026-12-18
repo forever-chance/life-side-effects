@@ -64,7 +64,7 @@ async function page(browser, { country = 'de', gender = 'm', age = '18', seed = 
       const out = {};
       out.loaded = typeof scheme281 === 'function' && typeof illness281List === 'object';
       if (!out.loaded) return out;
-      const ccs = Object.keys(countries);
+      const ccs = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */;
       out.cc = ccs.filter(cc => !(cc in illness281Country));
       out.badDx = Object.entries(illness281List).filter(([id, D]) => !D.name || !D.end || !D.kind || !Array.isArray(D.cure) || !Array.isArray(D.lead) || D.lead[0] < 3 || D.lead[1] > 24 || !/^[ABC]$/.test(D.c) || !care284[D.name]).map(([id]) => id);
       out.heroKey = heroKeys27568.includes('2752|281|');

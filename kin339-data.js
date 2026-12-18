@@ -35,7 +35,8 @@ const kin339Country={
  id:{live:.4,side:'f',see:36,adv:.6,aunt:.8,near:.6,c:'C',src:'Индонезия: «жизнь у тёщи» (C)'},
  eg:{live:.4,side:'m',see:52,adv:.75,aunt:.8,near:.6,c:'C',src:'Египет: большая семья, свекровь (C)'},
  ma:{live:.35,side:'m',see:52,adv:.7,aunt:.8,near:.6,c:'C',src:'Марокко: большая семья, свекровь (C)'},
- pl:{live:.15,side:0,see:18,adv:.4,aunt:.5,near:.5,c:'C',src:'Центральная и Восточная Европа (C)'}
+ pl:{live:.15,side:0,see:18,adv:.4,aunt:.5,near:.5,c:'C',src:'Центральная и Восточная Европа (C)'},
+ kz:{live:.35,side:'m',see:40,adv:.6,aunt:.75,near:.55,c:'C',src:'келин живёт в семье мужа; младший сын (кенже) остаётся с родителями'}
 };
 
 // Главный семейный праздник (месяц — holidayM303 из parents303-data.js; здесь только название).

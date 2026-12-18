@@ -53,7 +53,8 @@ const camps307Country={
  id:{conf:'Н',sm:[6],ex:{11:'d'},k:'sport lang art science sea scout',d:.7,st:.8,ab:1,go:.1},
  eg:{conf:'Н',sm:[6,7],ex:{1:'d'},k:'sport lang art science sea scout',d:.8,st:.9,ab:1,go:.1},
  ma:{conf:'Н',sm:[6,7],ex:{3:'d'},k:'sport lang art science sea scout',d:.7,st:.8,ab:1,go:.15},
- pl:{conf:'С',sm:[6,7],ex:{0:'ds',1:'ds'},k:'sport lang art science sea scout',d:.7,st:.9,ab:1,go:.4}
+ pl:{conf:'С',sm:[6,7],ex:{0:'ds',1:'ds'},k:'sport lang art science sea scout',d:.7,st:.9,ab:1,go:.4},
+ kz:{conf:'С',sm:[5,6,7],ex:{0:'ds'},k:'sport lang art science',d:.5,st:1,ab:.5,go:.3} /* 358: Казахстан — летние лагеря июнь–август, как ru (С) */
 };
 // Куда ездят за границу по виду смены (своя страна и, для языковых, страна того же языка — не берутся).
 const camps307Abroad={lang:['uk','us','ca','au','fr','de','es'],sport:['es','de','it','us'],art:['fr','it','uk'],

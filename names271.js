@@ -424,7 +424,7 @@ function dedupeFamily271(p){
 
 // ---------- 7. Брак и развод ----------
 // Как часто при свадьбе один из супругов берёт фамилию другого (обычай, не закон). В Японии у супругов одна фамилия.
-const marryRates271={ru:.75,rs:.8,pl:.8,de:.7,nl:0,us:.7,uk:.75,ca:.4,au:.7,za:.7,fr:.6,it:0,es:0,mx:0,br:.5,jp:1,kr:0,cn:0,eg:0,ma:0,tr:.9,th:.5,in:.6,id:0,no:.5};
+const marryRates271={ru:.75,rs:.8,pl:.8,de:.7,nl:0,us:.7,uk:.75,ca:.4,au:.7,za:.7,fr:.6,it:0,es:0,mx:0,br:.5,jp:1,kr:0,cn:0,eg:0,ma:0,tr:.9,th:.5,in:.6,id:0,no:.5,kz:0.85 /* 358: Казахстан — оценка (С) */};
 function takeName271(x,y,how='take'){
  const prior={surname:x.surname,parts:parts271(x),joiner:joiner271(x),culture:cultureOf271(x)};
  const yParts=parts271(y).map(n=>genderSurname256(n,x.gender,cultureOf271(y)));

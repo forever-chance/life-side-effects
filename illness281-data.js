@@ -55,7 +55,8 @@ const illness281Ext={lung:'lung',breast:'breast',colon:'colon',pancreas:'pancrea
 const illness281Country={
  nl:1,de:1,no:1,jp:1,kr:1,fr:1,au:1,ca:1,uk:1,es:1,it:1,us:1,
  ru:.85,pl:.9,rs:.85,tr:.85,cn:.85,br:.8,mx:.8,th:.85,
- in:.7,id:.7,eg:.7,ma:.7,za:.7
+ in:.7,id:.7,eg:.7,ma:.7,za:.7,
+ kz:.85 /* 358: Казахстан — копия ru */
 };
 // Числа механики. Подбор — tools/illness281_fit.js (траектории здоровья) и tools/calibrate_death.js.
 const illness281Cfg={

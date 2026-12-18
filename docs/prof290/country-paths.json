@@ -26,7 +26,8 @@
    "id": {"route": "school", "age": 24.5, "steps": "экзамен, год интернатуры", "conf": "В"},
    "eg": {"route": "school", "age": 25, "steps": "2 г. интернатуры, экзамен", "conf": "В"},
    "ma": {"route": "school", "age": 24, "steps": "регистрация", "conf": "В"},
-   "pl": {"route": "school", "age": 30, "steps": "экзамен, 13 мес. стажа, 4 г.", "conf": "В"}
+   "pl": {"route": "school", "age": 30, "steps": "экзамен, 13 мес. стажа, 4 г.", "conf": "В"},
+   "kz": {"route": "school", "age": 24, "steps": "6 лет обучения с интернатурой, сертификат специалиста", "conf": "С"}
   }},
   "lawyer": {"default": null, "countries": {
    "nl": {"route": "school", "age": 25, "steps": "магистратура, 3 г. стажа", "conf": "В"},
@@ -53,31 +54,37 @@
    "id": {"route": "school", "age": 25, "steps": "экзамен, 2 г. стажа", "conf": "В"},
    "eg": {"route": "school", "age": 24, "steps": "2 г. стажа", "conf": "В"},
    "ma": {"route": "school", "age": 24, "steps": "экзамен, 3 г. стажа", "conf": "В"},
-   "pl": {"route": "school", "age": 27, "steps": "экзамен, 3 г., экзамен", "conf": "В"}
+   "pl": {"route": "school", "age": 27, "steps": "экзамен, 3 г., экзамен", "conf": "В"},
+   "kz": {"route": "school", "age": 23, "steps": "бакалавриат, год стажировки, аттестация", "conf": "С"}
   }},
   "surgeon": {"default": null, "countries": {
    "ru": {"route": "school", "age": 26, "steps": "врач, ещё 2 г. ординатуры (учёба со стипендией)", "conf": "В"},
    "us": {"route": "bachelor", "age": 31, "steps": "врач, ординатура 5 лет (с зарплатой)", "conf": "В"},
-   "uk": {"route": "school", "age": 33, "steps": "врач, специализация", "conf": "В"}
+   "uk": {"route": "school", "age": 33, "steps": "врач, специализация", "conf": "В"},
+   "kz": {"route": "school", "age": 27, "steps": "врач, резидентура 3 г. (учёба со стипендией)", "conf": "С"}
   }},
   "nurse": {"default": {"entry": "uni_license", "conf": "Н", "steps": "по плану колледжа хватает в 13 странах — каких ещё, кроме названных, не сказано"}, "countries": {
    "ru": {"entry": "college_license", "conf": "В"}, "de": {"entry": "college_license", "conf": "В"},
    "jp": {"entry": "college_license", "conf": "В"}, "us": {"entry": "college_license", "conf": "В"},
-   "uk": {"entry": "uni_license", "conf": "В"}
+   "uk": {"entry": "uni_license", "conf": "В"},
+   "kz": {"entry": "college_license", "conf": "С"}
   }},
   "hair": {"default": {"entry": "course", "conf": "С"}, "countries": {
    "ru": {"entry": "course", "conf": "В"}, "uk": {"entry": "course", "conf": "В"}, "br": {"entry": "course", "conf": "В"},
    "de": {"entry": "college", "conf": "В"}, "fr": {"entry": "college", "conf": "В"}, "nl": {"entry": "college", "conf": "В"}, "no": {"entry": "college", "conf": "В"},
-   "us": {"entry": "college_license", "conf": "В"}, "jp": {"entry": "college_license", "conf": "В"}, "kr": {"entry": "college_license", "conf": "В"}
+   "us": {"entry": "college_license", "conf": "В"}, "jp": {"entry": "college_license", "conf": "В"}, "kr": {"entry": "college_license", "conf": "В"},
+   "kz": {"entry": "course", "conf": "С"}
   }},
   "mechanic16": {"default": {"entry": "street", "conf": "С", "steps": "учеником"}, "countries": {
    "de": {"entry": "college", "conf": "В"}, "nl": {"entry": "college", "conf": "В"}, "no": {"entry": "college", "conf": "В"}, "ca": {"entry": "college", "conf": "В"}, "jp": {"entry": "college", "conf": "В"},
-   "us": {"entry": "street", "conf": "В", "steps": "учеником"}, "ru": {"entry": "street", "conf": "В", "steps": "учеником"}, "mx": {"entry": "street", "conf": "В", "steps": "учеником"}
+   "us": {"entry": "street", "conf": "В", "steps": "учеником"}, "ru": {"entry": "street", "conf": "В", "steps": "учеником"}, "mx": {"entry": "street", "conf": "В", "steps": "учеником"},
+   "kz": {"entry": "street", "conf": "С", "steps": "учеником"}
   }},
   "teacher": {"default": {"entry": "uni", "conf": "Н", "steps": "допуск в 9 странах, конкурс на место в государственной школе в 13 — каких, план не перечисляет"}, "countries": {
    "ru": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}, "nl": {"entry": "uni", "conf": "В", "steps": "диплома хватает"},
    "no": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}, "pl": {"entry": "uni", "conf": "В", "steps": "диплома хватает"},
-   "it": {"entry": "uni", "conf": "В", "steps": "диплома хватает"}
+   "it": {"entry": "uni", "conf": "В", "steps": "диплома хватает"},
+   "kz": {"entry": "uni", "conf": "С", "steps": "диплома хватает, дальше аттестация"}
   }},
   "cook16": {"default": {"entry": "street", "conf": "С", "steps": "помощником"}, "countries": {
    "de": {"entry": "college", "conf": "В"}, "fr": {"entry": "college", "conf": "В"}
@@ -112,24 +119,26 @@
    "de": {"entry": "course_license", "conf": "В"}, "no": {"entry": "course_license", "conf": "В"}
   }},
   "pharmacyassistant": {"default": {"entry": "course", "conf": "Н"}, "countries": {
-   "us": {"entry": "course", "conf": "В"}, "uk": {"entry": "course", "conf": "В"}, "de": {"entry": "college", "conf": "В"}, "ru": {"entry": "college", "conf": "В"}
+   "us": {"entry": "course", "conf": "В"}, "uk": {"entry": "course", "conf": "В"}, "de": {"entry": "college", "conf": "В"}, "ru": {"entry": "college", "conf": "В"},
+   "kz": {"entry": "college", "conf": "С"}
   }},
   "paramedic": {"default": {"entry": "college_license", "conf": "С"}, "countries": {"us": {"entry": "course_license", "conf": "В"}}},
-  "architect": {"default": {"entry": "uni_license", "conf": "С", "steps": "2–3 года практики и регистрация"}, "countries": {"ru": {"entry": "uni", "conf": "В", "steps": "допуска нет"}}},
+  "architect": {"default": {"entry": "uni_license", "conf": "С", "steps": "2–3 года практики и регистрация"}, "countries": {"ru": {"entry": "uni", "conf": "В", "steps": "допуска нет"}, "kz": {"entry": "uni", "conf": "С", "steps": "допуска нет"}}},
   "stageactor": {"default": {"entry": "street", "conf": "Н", "steps": "диплом поднимает шанс"}, "countries": {
    "ru": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}, "cn": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"},
-   "kr": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}, "pl": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}
+   "kr": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"}, "pl": {"entry": "uni", "conf": "В", "steps": "почти только с дипломом"},
+   "kz": {"entry": "uni", "conf": "С", "steps": "почти только с дипломом"}
   }},
-  "judge": {"default": {"entry": "experience", "conf": "С", "steps": "5 лет юристом, экзамен, число мест"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}}},
-  "notary": {"default": {"entry": "experience", "conf": "Н", "steps": "не во всех странах"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}}},
+  "judge": {"default": {"entry": "experience", "conf": "С", "steps": "5 лет юристом, экзамен, число мест"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}}},
+  "notary": {"default": {"entry": "experience", "conf": "Н", "steps": "не во всех странах"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}}},
   "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {}},
   "dentist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5–6 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"}}},
   "pharmacist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "С", "steps": "PharmD, экзамен NAPLEX"}, "uk": {"entry": "uni_license", "conf": "В", "steps": "магистр фармации, год стажировки, экзамен"}}},
   "vet": {"default": {"entry": "uni_license", "conf": "С", "steps": "5–6 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. ветеринарной школы, экзамен NAVLE"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. ветеринарной школы, экзамен NAVLE"}}},
   "publichealth": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат или магистратура общественного здоровья"}, "countries": {}},
-  "midwife": {"default": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат акушерского дела, регистрация"}, "countries": {"ru": {"entry": "college_license", "conf": "В", "steps": "колледж, аккредитация"}, "rs": {"entry": "college_license", "conf": "С"}, "cn": {"entry": "college_license", "conf": "С"}, "in": {"entry": "college_license", "conf": "С", "steps": "диплом ANM или GNM, регистрация"}, "id": {"entry": "college_license", "conf": "В", "steps": "диплом D3 кебиданан, регистрация"}, "mx": {"entry": "college_license", "conf": "Н"}, "eg": {"entry": "college_license", "conf": "Н"}, "ma": {"entry": "college_license", "conf": "Н"}, "uk": {"entry": "uni_license", "conf": "В"}, "nl": {"entry": "uni_license", "conf": "В"}, "de": {"entry": "uni_license", "conf": "В", "steps": "с 2020 года — бакалавриат"}, "fr": {"entry": "uni_license", "conf": "В", "steps": "5 лет учёбы"}, "pl": {"entry": "uni_license", "conf": "В"}, "tr": {"entry": "uni_license", "conf": "В"}}},
+  "midwife": {"default": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат акушерского дела, регистрация"}, "countries": {"ru": {"entry": "college_license", "conf": "В", "steps": "колледж, аккредитация"}, "rs": {"entry": "college_license", "conf": "С"}, "cn": {"entry": "college_license", "conf": "С"}, "in": {"entry": "college_license", "conf": "С", "steps": "диплом ANM или GNM, регистрация"}, "id": {"entry": "college_license", "conf": "В", "steps": "диплом D3 кебиданан, регистрация"}, "mx": {"entry": "college_license", "conf": "Н"}, "eg": {"entry": "college_license", "conf": "Н"}, "ma": {"entry": "college_license", "conf": "Н"}, "uk": {"entry": "uni_license", "conf": "В"}, "nl": {"entry": "uni_license", "conf": "В"}, "de": {"entry": "uni_license", "conf": "В", "steps": "с 2020 года — бакалавриат"}, "fr": {"entry": "uni_license", "conf": "В", "steps": "5 лет учёбы"}, "pl": {"entry": "uni_license", "conf": "В"}, "tr": {"entry": "uni_license", "conf": "В"}, "kz": {"entry": "college_license", "conf": "С", "steps": "колледж, аккредитация"}}},
   "physio": {"default": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, регистрация"}, "countries": {"de": {"entry": "college_license", "conf": "В", "steps": "3 г. профессиональной школы, госэкзамен"}, "jp": {"entry": "college_license", "conf": "С", "steps": "3 г. профессиональной школы, госэкзамен"}, "us": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, доктор физиотерапии (DPT), экзамен NPTE"}}},
-  "masseur": {"default": {"entry": "course", "conf": "С", "steps": "курс массажа"}, "countries": {"ru": {"entry": "college", "conf": "В", "steps": "медицинский массаж — после медицинского колледжа"}, "de": {"entry": "college", "conf": "В", "steps": "2,5 г. профессиональной школы"}}},
+  "masseur": {"default": {"entry": "course", "conf": "С", "steps": "курс массажа"}, "countries": {"ru": {"entry": "college", "conf": "В", "steps": "медицинский массаж — после медицинского колледжа"}, "de": {"entry": "college", "conf": "В", "steps": "2,5 г. профессиональной школы"}, "kz": {"entry": "college", "conf": "С", "steps": "медицинский массаж — после медицинского колледжа"}}},
   "psychologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат психологии"}, "countries": {"nl": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}, "de": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}, "fr": {"entry": "uni", "conf": "В", "steps": "магистратура психологии: без неё звание психолога не дают"}, "es": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}, "it": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}, "no": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}, "pl": {"entry": "uni", "conf": "С", "steps": "магистратура психологии"}}},
   "clinpsych": {"default": {"entry": "uni_license", "conf": "С", "steps": "магистратура, практика под надзором, допуск"}, "countries": {"us": {"entry": "uni_license", "conf": "С", "steps": "докторантура (PhD или PsyD), год практики, экзамен"}, "uk": {"entry": "uni_license", "conf": "В", "steps": "докторантура по клинической психологии (3 г. в NHS), регистрация"}, "de": {"entry": "uni_license", "conf": "В", "steps": "магистратура, 5 лет специализации, допуск психотерапевта"}, "nl": {"entry": "uni_license", "conf": "В", "steps": "магистратура, 2 г. обучения на GZ-психолога"}}},
   "dentaltech": {"default": {"entry": "college", "conf": "С", "steps": "колледж или профессиональная школа"}, "countries": {}},

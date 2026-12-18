@@ -80,7 +80,7 @@ async function life(pg, cfg) {
       const out = { counts: {}, bad: [], clash: [] };
       const late = ['it', 'au', 'tr', 'za', 'th', 'no', 'in', 'id', 'eg', 'ma', 'pl'];
       const okRe = /^[А-Яа-яЁё][А-Яа-яЁё’' \-]*$/u;
-      for (const cc of Object.keys(countries)) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         const f = countries[cc].names[0], m = countries[cc].names[1], sf = surnamePool256(cc, 'f'), sm = surnamePool256(cc, 'm');
         out.counts[cc] = { f: f.length, m: m.length, surnames: sm.length };
         for (const n of [...f, ...m, ...sf, ...sm]) if (!okRe.test(n)) out.bad.push(cc + ':' + n);

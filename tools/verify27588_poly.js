@@ -150,7 +150,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'fixes27588-data.js'), 'utf8') + ';this.L=polygamy27588;', cx);
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'fixes27580-data.js'), 'utf8') + ';this.M=marriageLaw27580;', cx);
         const a = Object.keys(cx.L).sort(), b = Object.keys(cx.M).sort();
-        check(a.length === 25 && JSON.stringify(a) === JSON.stringify(b), '0. закон о втором браке — на все 25 стран', a);
+        check(a.length === require("./lib/countries").KNOWN.length /* 358: и заводимые (kz) */ && JSON.stringify(a) === JSON.stringify(b), '0. закон о втором браке — на все 25 стран', a);
         const allowed = a.filter(k => cx.L[k].s.length);
         check(JSON.stringify(allowed) === JSON.stringify(['eg', 'id', 'in', 'ma', 'za']), '0. второй брак законен только в eg, id, in, ma, za', allowed);
         check(a.every(k => /^[ABC]$/.test(cx.L[k].c)), '0. уверенность у каждой строки');

@@ -384,7 +384,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       const out = {};
       const v = __buy(__car(1)); out.id = v.id;
       out.quote = {};
-      for (const cc of Object.keys(countries)) { const q = importQuote2737(v, cc); out.quote[cc] = { ok: q.ok, total: q.total, duty: q.duty, why: q.why }; }
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) { const q = importQuote2737(v, cc); out.quote[cc] = { ok: q.ok, total: q.total, duty: q.duty, why: q.why }; }
       out.relief = { nlNew: importQuote2737(v, 'nl').duty };
       v.acquired = s.clock.ticks - 8;
       out.relief.nl = importQuote2737(v, 'nl').duty; out.relief.uk = importQuote2737(v, 'uk').duty; out.relief.de = importQuote2737(v, 'de').duty; out.relief.ru = importQuote2737(v, 'ru').duty;

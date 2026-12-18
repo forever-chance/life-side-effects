@@ -158,7 +158,7 @@ async function life(pg, cfg) {
       out.originInPool = [...keys].every(k => pool.includes(k));
       // Все страны: имена есть, нет перекоса (одно имя не больше 12% у 200 человек одной эпохи), нет ошибок.
       out.countries = {};
-      for (const c of Object.keys(countries)) {
+      for (const c of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         const row = {};
         for (const y of [1950, 2015]) for (const g of ['f', 'm']) {
           F.reset(); const k = {};

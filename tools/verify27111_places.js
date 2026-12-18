@@ -85,7 +85,7 @@ const FOODSHOP = /Супермаркет|Магазин|Гастроном|Ка�
     await life(pg, { country: 'ru', gender: 'f' });
     const r = await pg.evaluate(() => {
       const out = { cities: 0, rows: [], names: [], sizes: [], ruRoots: orgCountry271('ru').roots.filter(r => r.typeSet && r.typeSet.has('Киностудия')).map(r => r.root) };
-      for (const cc of Object.keys(countries)) for (const city of cities[cc]) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) for (const city of cities[cc]) {
         out.cities++;
         const roster = orgRoster271(cc, city);
         out.sizes.push(roster.all.length);
@@ -131,7 +131,7 @@ const FOODSHOP = /Супермаркет|Магазин|Гастроном|Ка�
     await life(pg, { country: 'ru', gender: 'f' });
     const r = await pg.evaluate(() => {
       const out = [];
-      for (const cc of Object.keys(countries)) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         const city = cities[cc][0];
         const x = path16(), keep = { country: s.country, housing: JSON.parse(JSON.stringify(s.housing)), view: { ...x.view } };
         s.country = cc; Object.assign(s.housing, { country: cc, city, mode: 'rent', occupant: null, active: true }); delete s.housing.listing41;

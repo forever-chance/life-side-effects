@@ -68,7 +68,7 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
       const r = await ev(pg, () => {
         if (typeof wallet308 !== 'function') return { none: 1 };
         const out = { missing: [], bad: [], sim: {}, rand: 0, more: [], old: {}, T: typeof inflation2943 !== 'undefined' ? Object.fromEntries(Object.entries(inflation2943.rows).map(([k, v]) => [k, v.T])) : {} };
-        for (const cc of Object.keys(countries)) {
+        for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
           const x = wallets308Country[cc];
           if (!x) { out.missing.push(cc); continue; }
           if (!(x.save >= 0 && x.save <= .3 && x.pillow >= 1 && x.pillow <= 36 && x.shock >= 0 && x.shock <= .2 && /^[ВСН]$/.test(x.c))) out.bad.push(cc);
@@ -77,7 +77,7 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
         const r0 = Math.random; let calls = 0; Math.random = () => { calls++; return r0(); };
         const T = s.clock.ticks;
         try {
-          for (const cc of Object.keys(countries)) {
+          for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
             const C = countries[cc], p = { id: 'w308-' + cc, country: cc, age: 22 }, N = C.cost * .65 / 12, M = C.cost / 12;
             const run = (I, f) => { let c = 0, max = 0; for (let k = 0; k < 45 * 12; k++) { s.clock.ticks = T + k; c = f(c, I); max = Math.max(max, c); } return { end: c / M, max: max / M }; };
             const neu = (c, I) => wallet308(p, c, I, N);

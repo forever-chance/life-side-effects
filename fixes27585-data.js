@@ -74,7 +74,8 @@ const pat27585={
  cn:{priv:'ok',kid:true,c:'B'},mx:{priv:'ok',kid:true,c:'C'},it:{priv:'consent',kid:true,c:'C'},au:{priv:'consent',kid:true,c:'B'},
  tr:{priv:'consent',kid:true,c:'C'},za:{priv:'ok',kid:true,c:'C'},th:{priv:'ok',kid:true,c:'C'},no:{priv:'consent',kid:true,c:'C'},
  in:{priv:'ok',kid:true,c:'C'},id:{priv:'ok',kid:true,c:'C'},eg:{priv:'ok',kid:true,c:'C'},ma:{priv:'ok',kid:false,c:'C'},
- pl:{priv:'consent',kid:true,c:'C'}
+ pl:{priv:'consent',kid:true,c:'C'},
+ kz:{priv:'ok',kid:true,c:'C'} /* 358: Казахстан — копия ru */
 };
 const T27585={
  // ---------- 4.1. Договорённость о верности ----------

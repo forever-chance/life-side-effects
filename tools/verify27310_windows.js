@@ -345,7 +345,7 @@ async function page(browser, { country = 'es', seed = 27310, age = '18', gender 
         const out = {}; __close(); __adult(30); s.job = null; s.cash = c().cost * 6; s.clock.tasks = [];
         /* 275.89: ребёнок из §9 младше 12 — с 275.77 программе нужен присмотр (няня), иначе страны не находится */
         if (typeof setKids27577 === 'function') setKids27577({ who: 'nanny' });
-        const cc = Object.keys(countries).find(x => x !== s.country && !languageStayWhy53(x, 1).length);
+        const cc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.find(x => x !== s.country && !languageStayWhy53(x, 1).length);
         out.cc = cc; if (!cc) return out;
         const c0 = s.cash; out.applied = applyLanguageStay53(cc, 1); out.fee = c0 - s.cash;
         const t = languageStays53().trips.at(-1); out.tfee = t.fee;

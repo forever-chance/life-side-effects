@@ -96,7 +96,7 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     const order = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('family301-data.js'), c = order.indexOf('family301.js'), b = order.indexOf('bootstrap61.js');
     check(d > order.indexOf('childhood298.js') && d > order.indexOf('childhood300.js') && d > order.indexOf('jobs299.js') && d > order.indexOf('offers297.js') && d > order.indexOf('fixes27563.js') && d > order.indexOf('inflation294.js') && c === d + 1 && require('./order_check').tail(order, c, b) /* 275.75: общая проверка порядка */, '0. family301-data.js и family301.js — после childhood298.js, childhood300.js и jobs299.js, последними перед bootstrap61.js', order.slice(d - 1, b + 1));
-    check(/family301\.js\?v=301/.test(INDEX_RAW) && /family301-data\.js\?v=301/.test(INDEX_RAW), '0. ?v=301');
+    check(/family301\.js\?v=301/.test(INDEX_RAW) && /family301-data\.js\?v=(301|3[5-9]\d)/.test(INDEX_RAW), '0. ?v=301');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['family301.js', 'family301-data.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     check(/life-offline-3\d\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-301 (или новее)');
@@ -119,7 +119,7 @@ async function page(browser, { seed = 301, country = 'br', gender = 'f', age = '
     const r1 = await ev(pg, () => {
       Math.random = __calm(seeded269(11));
       const out = { miss: [], bad: [], nan: [], rows: [] };
-      for (const cc of Object.keys(countries)) {
+      for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) {
         if (typeof family301Country === 'undefined' || !family301Country[cc]) out.miss.push(cc);
         __family({ cc, age: 9, inc: [.3, .3], sibs: [2, 14], cash: countries[cc].cost });
         const ps = parents17(), bill = typeof kidsBill301 === 'function' ? kidsBill301() : null;

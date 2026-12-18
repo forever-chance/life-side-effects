@@ -111,7 +111,7 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
     const w = order.indexOf('parents303-win.js'), d = order.indexOf('parents303-data.js'), c = order.indexOf('parents303.js'), b = order.indexOf('bootstrap61.js');
     check(w > order.indexOf('childhood300-win.js') && w > order.indexOf('pets291-win.js') && w < order.indexOf('gate277b.js'), '0. parents303-win.js — после childhood300-win.js, до gate277b.js');
     check(d > order.indexOf('family301.js') && d > order.indexOf('childhood300.js') && d > order.indexOf('childhood298.js') && c === d + 1 && c < b && require('./order_check').tail(order, c, b) /* 275.75: общая проверка порядка */, '0. parents303-data.js и parents303.js — после family301.js, последними перед bootstrap61.js (за ними — только файлы 3xx)', order.slice(d - 1, b + 1));
-    check(/parents303\.js\?v=(303|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW) && /parents303-data\.js\?v=(303|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW) && /parents303-win\.js\?v=303/.test(INDEX_RAW) && /director277-data\.js\?v=(30[3-9]|3[1-9]\d|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW), '0. ?v=303 у файлов сборки и director277-data.js');
+    check(/parents303\.js\?v=(303|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW) && /parents303-data\.js\?v=(303|275\.(6[7-9]|[7-9]\d)|3[5-9]\d)/.test(INDEX_RAW) && /parents303-win\.js\?v=303/.test(INDEX_RAW) && /director277-data\.js\?v=(30[3-9]|3[1-9]\d|275\.(6[7-9]|[7-9]\d))/.test(INDEX_RAW), '0. ?v=303 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['parents303.js', 'parents303-data.js', 'parents303-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
     check(/life-offline-(30[3-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-303 (или новее)');
@@ -138,11 +138,11 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       // ---------- 1. Страны и классы записей ----------
       const r1 = await ev(pg, () => {
         const out = { miss: [], hol: [], cls: {} };
-        for (const cc of Object.keys(countries)) { if (!parents303Country[cc]) out.miss.push(cc); const m = holidayM303(cc, 2030); if (!(m >= 0 && m <= 11)) out.hol.push(cc); }
+        for (const cc of (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */) { if (!parents303Country[cc]) out.miss.push(cc); const m = holidayM303(cc, 2030); if (!(m >= 0 && m <= 11)) out.hol.push(cc); }
         const titles = { 'hp-15': 'important', 'hp-16': 'important', 'hp-17': 'ordinary', 'hp-18': 'answer', 'sp-04': 'ordinary', 'sp-05': 'ordinary', 'sp-06': 'important', 'sp-09': 'important', 'sp-12': 'important', 'sp-13': 'important', 'sp-14': 'important', 'sp-18': 'answer', 'sp-19': 'sketch', 'sp-20': 'ordinary', 'spp-06': 'sketch', 'spp-09': 'ordinary', 'rp-03': 'sketch', 'pt-02': 'sketch', 'hol-03': 'ordinary', 'hol-04': 'sketch', 'gc-01': 'sketch', 'gc-04': 'sketch' };
         for (const [id, want] of Object.entries(titles)) { const t = records303[id][0]; const got = recordClass277(t, 'Родители', false, [], null); if (got !== want) out.cls[id] = [t, got, want]; }
         for (const [t, want] of [['Первая ночь', 'important'], ['Нина съехала', 'important'], ['Пётр вернулся', 'important'], ['Своё отсидела', 'ordinary'], ['Ну, вернулась', 'ordinary']]) { const got = recordClass277(t, 'Родители', false, [], null); if (got !== want) out.cls[t] = [got, want]; }
-        out.n = Object.keys(countries).length;
+        out.n = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.length;
         return out;
       });
       ck(() => r1.n === 25 && !r1.miss.length && !r1.hol.length, '1. 25 стран: таблица уходов и праздник', r1);

@@ -8,7 +8,7 @@ monthlyBudget=function(){const b=familyBase231.monthlyBudget();if(s.age<18){b.in
 educationSupport17=function(id,parentId){familyBase231.educationSupport17(id,parentId);const a=path16().applications.find(a=>a.id===id);if(a?.funding17?.agreedAt===s.clock.ticks&&a.funding17.share===1){a.funding17.full231=true;log('Полная оплата программы родителем','После стипендии родитель оплачивает 100% обучения по периодам. Переезд в другую страну не отменяет договорённость; доступность средств проверяется перед каждым платежом.','Образование');}};
 // Intentionally compact GAME rules, not a legal eligibility calculator.
 // Country exceptions, naturalisation exams and actual fees are outside this model.
-const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:{months:60,dual:true},us:{months:60,dual:true},br:{months:60,dual:true},jp:{months:60,dual:false},fr:{months:60,dual:true},es:{months:120,dual:false},de:{months:60,dual:true},uk:{months:60,dual:true},ca:{months:60,dual:true},kr:{months:60,dual:false},cn:{months:120,dual:false},mx:{months:60,dual:true}};
+const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:{months:60,dual:true},us:{months:60,dual:true},br:{months:60,dual:true},jp:{months:60,dual:false},fr:{months:60,dual:true},es:{months:120,dual:false},de:{months:60,dual:true},uk:{months:60,dual:true},ca:{months:60,dual:true},kr:{months:60,dual:false},cn:{months:120,dual:false},mx:{months:60,dual:true},kz:{months:60,dual:false} /* 358: Казахстан — 5 лет, двойного гражданства нет (Конституция ст. 10) */};
 if (typeof expansion95 !== 'undefined') {
   const months = {it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96};
   for (const [id, duration] of Object.entries(months)) {
