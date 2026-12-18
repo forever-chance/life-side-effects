@@ -17,6 +17,11 @@ function pairLaw369(a,b){
  const cc=a.country||b.country||s.country;
  return typeof law27580==='function'?law27580(cc,s.year):'none';
 }
+/* 369.1: почему свадьбы не будет — по закону страны пары */
+function lawWhy369(a,b,v){
+ const cc=a?.country||b?.country||s.country,where=typeof inCountry27536==='function'?inCountry27536(cc):'в '+(countries[cc]?.name||cc);
+ return v==='cert'?where+' паре одного пола дают только сертификат партнёрства, брак не заключают':where+' брак для пары одного пола не заключают';
+}
 function canWed369(a,b){const v=pairLaw369(a,b);return v==='marry'||v==='union';}
 function partnerOf369(host){try{return host&&typeof npcPartner55==='function'?npcPartner55(host):null;}catch(e){return null;}}
 
@@ -41,7 +46,7 @@ marrySoc270=function(host,partner,w=null,q=null,...a){
  if(v!=='union'){
   // Закон не даёт этой паре жениться (свадьба запланирована раньше 369 или закон сменился) — свадьбы нет.
   if(w&&w.status==='planned'){
-   if(typeof cancelWeddingSoc270==='function')cancelWeddingSoc270(w,q,'');else w.status='cancelled';
+   if(typeof cancelWeddingSoc270==='function')cancelWeddingSoc270(w,q,lawWhy369(host,partner,v));else w.status='cancelled'; /* 369.1: с причиной по закону */
   }
   return;
  }

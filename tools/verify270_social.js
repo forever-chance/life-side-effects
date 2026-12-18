@@ -195,7 +195,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         if (w) w.due = s.clock.ticks + 4;
         out.declined = q ? respondOccasion54(q.id, false) : 'нет приглашения';
         T.month(3);
-        out.family = { married: bro.npcMarried54, m270: !!bro.marriage270, w: w?.status };
+        out.family = { married: bro.npcMarried54, union: s.family27.unions.some(u => u.status === 'together' && [u.a, u.b].includes(bro.id) && [u.a, u.b].includes(bp.id)), m270: !!bro.marriage270, w: w?.status }; /* 369.1: с 335 брата и его пару делает семьёй союз 335 (без npcMarried54), а не generationPairs58 */
         for (let i = 0; i < 4 && w?.status === 'planned'; i++) T.month(1);
         out.broHeld = { w: w?.status, m: bro.marriage270?.spouse === bp.id && bp.marriage270?.spouse === bro.id,
           unions: s.family27.unions.filter(u => u.status === 'together' && [u.a, u.b].includes(bro.id)).map(u => !!u.married270) };
@@ -244,7 +244,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       check('брак: бывший муж сестры — без «Муж сестры», в древе не «Брак»', r.sisUnion && /сестры/.test(r.tieBefore || '') && !r.tieAfter && !/в браке/.test(r.sisPair || '') && r.edge !== 'married', r);
       check('брак: новая семья сестры — в карточке новый партнёр', r.withB.married && r.withB.pair === r.withB.b, r.withB);
       check('брак: новый партнёр умер — вдова, может снова выйти замуж', !r.widow.married && !r.widow.unavailable && r.widow.widowed && r.again, r);
-      check('свадьба брата: generationPairs58 раньше свадьбы — свадьба не отменена', r.declined === true && r.family.married && !r.family.m270 && r.family.w === 'planned', r.family);
+      check('свадьба брата: generationPairs58 раньше свадьбы — свадьба не отменена', r.declined === true && (r.family.married || r.family.union) && !r.family.m270 && r.family.w === 'planned', r.family);
       check('свадьба брата: в срок — брак записан, союз один, в древе «Брак»', r.broHeld.w === 'held' && r.broHeld.m && r.broHeld.unions.length === 1 && r.broHeld.unions[0] && r.broEdge === 'married', r.broHeld);
       check('свадьба брата: запись «поженились», вас не было', /поженились/.test(r.broLog || '') && /не было/.test(r.broLog || ''), r.broLog);
       // generationPairs58 отметил их браком раньше свадьбы — фамилию невеста меняет не раньше самой свадьбы (names271).
@@ -366,7 +366,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         return out;
       });
       check('лагерь: без лагеря поездка с ребёнком не упирается в лагерь', r.whyFree.length === 0, r);
-      check('лагерь: ребёнок в лагере — в поездку того же месяца нельзя', r.camp && r.whyCamp.length === 1, r);
+      check('лагерь: ребёнок в лагере — в поездку того же месяца нельзя', r.camp && r.whyCamp.length === 1, r); /* 369.1: причина лагеря 54 и где сейчас 278 — одна строка (fixes3691.js) */
       check('лагерь: ребёнок едет в поездку — смену на тот же месяц не записать', r.trip && r.campWhy.includes('В месяц смены ребёнок едет в семейную поездку'), r);
       check('лагерь: при отъезде поездка не забирает ребёнка из лагеря', r.tripStatus === 'cancelled' && /лагер/.test(r.reason), r);
       check('лагерь: без ошибок страницы', !errors.length, errors);
@@ -394,7 +394,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       });
       check('хозяин: дома — устраивает и зовёт', r.hostBefore && r.offerBefore, r);
       check('хозяин: под стражей — не устраивает, не зовёт, не едет', !r.custody.hosts && !r.custody.offer && !r.custody.avail && !r.custody.trip && !r.custody.party, r.custody);
-      check('хозяин: под стражей — причина во встрече', r.custody.meet.includes('Сейчас под стражей'), r.custody.meet);
+      check('хозяин: под стражей — причина во встрече', r.custody.meet.some(w => /под стражей/.test(w)) /* 369.1: с 278 причина — «Имя под стражей, срок кончится …» */, r.custody.meet);
       check('хозяин: в больнице — не устраивает и не зовёт', !r.hospital.hosts && !r.hospital.avail && !r.hospital.trip, r.hospital);
       check('хозяин: без ошибок страницы', !errors.length, errors);
       await ctx.close();
