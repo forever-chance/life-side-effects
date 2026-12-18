@@ -89,7 +89,7 @@ async function page(browser, { country = 'us', gender = 'f', age = '18', seed = 
         if (!out.loaded) return out;
         out.noCc = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(cc => !remote336Country[cc] || !nomad336[cc]);
         out.badConf = (typeof countriesOf === "function" ? countriesOf() : Object.keys(countries)) /* 358: готовые страны */.filter(cc => !/^[ABC]$/.test(remote336Country[cc].c) || !/^[ABC]$/.test(nomad336[cc].c));
-        out.withVisa = Object.keys(nomad336).filter(cc => nomad336[cc].s.length).sort().join(',');
+        out.withVisa = Object.keys(nomad336).filter(cc => nomad336[cc].s.length && (typeof countryHidden357 !== 'function' || !countryHidden357(cc))).sort().join(',');
         out.noWhy = Object.keys(nomad336).filter(cc => !nomad336[cc].s.length && !nomad336[cc].why);
         // классы записей
         out.cls = ['Удалёнка согласована', 'Формат прежний', 'Работа переехала с вами', 'Назад в офис', '183 дня', 'Виза удалённой работы · документы поданы'].map(t => recordClass277(t, 'Работа', false));

@@ -382,7 +382,7 @@ function capMonth86(){
 
 // ---------- 6. Переезд партнёра за границу ----------
 function moveCountries86(q,P){
- const all=Object.keys(typeof countries==='object'?countries:{}).filter(k=>k!==s.country&&k!==q.destination&&k!==P.country);
+ const all=liveCountries357(Object.keys(typeof countries==='object'?countries:{})).filter(k=>k!==s.country&&k!==q.destination&&k!==P.country);
  const mine=(s.citizenships||[]).filter(k=>all.includes(k));
  const rest=all.filter(k=>!mine.includes(k)).map(k=>[k,h86('cc|'+P.id+'|'+q.destination+'|'+k)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
  return [...new Set([...mine,...rest])].slice(0,C86.persuade.country.list);
