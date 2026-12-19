@@ -254,6 +254,9 @@ run verify377_move env INF=off node tools/verify377_move.js
 # 378 «Вложения и траты»: окно, цены по зерну мира, автопополнение и вывод, траты из накоплений в старости — прогноз = факт; переезд, наследство, мысли, откат — с индексом и INF=off.
 run verify378_invest.inf node tools/verify378_invest.js
 run verify378_invest env INF=off node tools/verify378_invest.js
+# 379 «Возрастные переломы»: каждый перелом — условия, окно через шлюз, варианты ведут в прежние окна и цели 296, лимиты при показе, мысль-предвестник, черты, финал; без флага — s побайтово (с индексом и INF=off).
+run verify379_turn.inf node tools/verify379_turn.js
+run verify379_turn env INF=off node tools/verify379_turn.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3
