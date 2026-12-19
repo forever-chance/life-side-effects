@@ -248,6 +248,9 @@ run verify376_ar env INF=off node tools/verify376_ar.js
 # 375 «Фон II»: баг прощания 350, лимит зарисовок, свои наборы фраз, мелочи, родня, помощь в быту, дни рождения, перекур, квота приглашений — с индексом и INF=off.
 run verify375_fon.inf node tools/verify375_fon.js
 run verify375_fon env INF=off node tools/verify375_fon.js
+# 377 «Переехать к партнёру»: одна проверка с двух сторон, уведомление 275.76 и переезд к партнёру, другой город прежним путём, расставание, прогноз = факт — с индексом и INF=off.
+run verify377_move.inf node tools/verify377_move.js
+run verify377_move env INF=off node tools/verify377_move.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3

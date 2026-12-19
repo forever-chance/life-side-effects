@@ -1,3 +1,4 @@
+// 377: MOVE377=1 — ещё window.__move377On («Переехать к партнёру»): живой игрок (PROBE=3) переезжает к партнёру, когда к себе нельзя; к имени файла — _mv.
 // 375: FON375=1 — ещё window.__fon375On («Фон II»), к имени файла — _fon.
 // 19.12 «почему жизни одинаковые» после 350–373: копия run1212.js — флаги всех систем до 373 (fu352, chg351, w353, idol354/367,
 // wed359, bday361, step363), класс режиссёра 277 у каждой записи, записи, которые режиссёр не пустил, возрасты окон и пунктов.
@@ -197,7 +198,13 @@ function player() {
             if (q) { run(() => startDate18(q.id)); L('date ' + q.name + ' tasks ' + s.clock.tasks.filter(t => t.kind === 'romanceDate18').length); } else L('nodate pool ' + (r.pool || []).length + ' elig ' + (r.pool || []).filter(q => romanceEligible18(q)).length + ' exp ' + (r.pool || []).filter(q => q.expires18 >= T).length + ' known ' + known.length);
           }
         } catch (e) { L('rom err ' + String(e).slice(0, 100)); }
-      } else if (P && !P.cohabit && T - G.coh >= 8 && s.age >= 20) { G.coh = T; try { const r = requestHousehold54('cohabit', true); L('cohabit ' + r); } catch (e) {} }
+      } else if (P && !P.cohabit && T - G.coh >= 8 && s.age >= 20) { G.coh = T; try {
+          // 377: «Переехать к партнёру» — когда к себе нельзя (нет своего жилья, партнёр далеко) или в половине случаев.
+          let to = false;
+          if (window.__move377On && typeof toPartnerWhy377 === 'function' && !toPartnerWhy377(P)) { let w = ''; try { w = heroCohabitWhy323(P); } catch (e) {} to = !!w || Math.random() < .5; }
+          if (to) { const r = toPartnerAsk377(P.id, { auto: true }); L('to partner ' + r); if (document.querySelector('#modal').open) closeModal(); }
+          else { const r = requestHousehold54('cohabit', true); L('cohabit ' + r); }
+        } catch (e) {} }
       else if (P && P.cohabit && !P.married && T - G.mar >= 12 && Math.random() < (G.style === 'drifter' ? .2 : .6)) { G.mar = T; try { marriageDialog(P.id); const b = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /Сделать предложение/.test(b.textContent)); if (b) b.click(); L('marry ' + !!b + ' ' + P.married); } catch (e) {} if (document.querySelector('#modal').open) return; }
       else if (P && (P.cohabit || P.married) && s.age <= 43 && T - G.kid >= 6 && s.people.filter(p => p.alive && /^(Ребенок|Сын|Дочь)$/.test(p.role)).length < G.kidsWant && !s.familyLife?.birth) { G.kid = T; try { fertilityMenu('natural'); const b = [...document.querySelectorAll('#modal .options button:not([disabled])')].find(b => /^(Попробовать|Начать|Попытка)/.test(b.textContent)); if (b) b.click(); L('conceive ' + !!b); } catch (e) { L('kid err ' + String(e).slice(0, 80)); } if (document.querySelector('#modal').open) return; }
     }
@@ -264,6 +271,7 @@ async function life(browser, spec) {
     let now = 1.7e12 + seed * 9973000; Date.now = () => (now += 7);
     if (flags || true) { window.__RENT = 1; } if (flags) { if (P2) window.__P2 = 1; if (SCR) window.__SCRIPT = 1; if (SCR === 'force') window.__FORCE = 1; window.__news333Def = 'rand'; window.__auto325Def = 'some'; for (const k of ['__fate334On', '__remote336On', '__career337On', '__elder338On', '__kin339On', '__fam340On', '__div341On', '__mir342On', '__prac343On', '__money344On', '__adm345On', '__circ347On', '__vol348On', '__fu352On', '__chg351On', '__w353On', '__idol354On', '__idol367On', '__wed359On', '__bday361On', '__step363On']) window[k] = 1; if (BG350) window.__bg350On = 1; if (FON) window.__fon375On = 1; }
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
+  if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
@@ -311,7 +319,7 @@ async function life(browser, spec) {
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
   const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 
