@@ -12,6 +12,22 @@
 //  5. Деньги: «немного» — без заметных трат; «заметно» — помощник за деньги; прогноз после решения = факт.
 //  6. Неделя (276) не сходится — окна «Неделя не сходится» нет, берётся вариант без часов.
 //  7. Отрисовка и подсказка ничего не пишут и случайных чисел не тратят; «Самостоятельность» говорит о решениях.
+//  8. Работа (правки по проверке): оффер, на который не выйти (другой город, другая страна, нет права), — не «да»; оффер
+//     дешевле 0,85 нынешнего — не «да», причина — «платят заметно меньше»; принятое самим — выход на работу; второй
+//     оффер того же месяца — «одной новой работы достаточно» (причина записи — тот фактор, а не «семья»); тостов нет;
+//     принятое игроком — срок по жизни предложения 275.75.
+//  9. Деньги при «немного»: просьба ребёнка о секции, лагере, питомце — без согласия («обсудить» или «нет»);
+//     «заметно» — секция «да»; питомец — costly. Цена — и из подсказки варианта (<small>).
+// 10. Сроки: «Просит в долг» и «Прежние коллеги» решаются в месяц срока (off 0), переезд партнёра — за месяц
+//     (off −1) и без «Переехать вместе» (пассивный герой жильё не снимет).
+// 11. Учёба: есть принятое место — «Принять предложение» на другое не берётся.
+// 12. Отложенное шлюзом свидание (held382): решается настоящими подписями, отметка шлюза g.last, окна до первого
+//     месяца 382 — нет.
+// 13. Механика: неудачная попытка — не решение (пробуется следующий вариант); решённые пункты тика помнятся (окно не
+//     теряет остальные развилки месяца); gate276 при пробе 351 — мимо; close382 не закрывает окно очереди; тосты глушатся.
+// 14. Брак при «немного» — свадьба 359 росписью вдвоём; «заметно» — формат страны.
+// 15. «Готовы обсудить родительство» (parenthood65): время держит список stop27563, «через месяц» — отпускает.
+// 16. Скорость: время 382 сверху на месяц (печать; проверка — не больше 40 мс в среднем).
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -274,6 +290,7 @@ function SETUP() {
           const far = () => { const M = s.people.find(p => p.alive && p.role === 'Мать'); const other = (cities[s.country] || []).find(x => x !== residenceCity()); if (M && other) M.city18 = other; };
           const d = __kinds(['elder'], 120, { each: far, pre: far });
           out.elder = d.elder || null;
+          out.asked = s.log.some(e => /^Помощник за свой счёт · /.test(e.title));
           if (d.elder?.got) { out.fc = __fcFact(3); out.cost = cost382(d.elder.got); }
           return out;
         });
@@ -281,10 +298,12 @@ function SETUP() {
         await ctx.close();
       }
       const sm = res.some?.elder, mu = res.much?.elder;
-      check(!BASE && sm?.got && !res.some.cost.one && !res.some.cost.month && !/Помогать/.test(sm.got), '5. «немного»: мать далеко — решение без трат (' + (sm?.got || '—') + ')', res.some);
+      // «Немного»: без трат — «обсудить помощника за счёт близкого»; мать отказала — попытка не решение, тратить герой не стал.
+      check(!BASE && sm && (sm.got ? !res.some.cost.one && !res.some.cost.month && !/Помогать|Нанять/.test(sm.got) : res.some.asked && sm.exp === 'Обсудить помощника за счёт близкого'), '5. «немного»: мать далеко — без трат (' + (sm?.got || 'спросили, мать отказала — решения нет') + ')', res.some);
       check(!BASE && mu?.got && res.much.cost.month > 0, '5. «заметно»: помощник за деньги (' + (mu?.got || '—') + ')', res.much);
       for (const lvl of ['some', 'much']) {
         const fc = res[lvl]?.fc;
+        if (lvl === 'some' && !res.some?.elder?.got) continue;
         const eq = fc && fc.F.every((f, i) => Math.abs(f.cash - fc.fact[i]) <= Math.max(1, Math.abs(fc.fact[i]) * 1e-6));
         check(!BASE && eq, '5. ' + lvl + ': прогноз после решения = факт (3 месяца)', fc);
       }
@@ -307,7 +326,7 @@ function SETUP() {
       }
       const a = res.false?.e, b = res.true?.e;
       check(!BASE && a?.got && /^Помогать сам/.test(a.got), '6. свободная неделя: «Помогать самой» (' + (a?.got || '—') + ')', res.false);
-      check(!BASE && b?.got && !/^Помогать сам/.test(b.got) && b.week.length === 0, '6. неделя не сходится: окна «Неделя не сходится» нет, выбран вариант без часов (' + (b?.got || '—') + ')', res.true);
+      check(!BASE && b && b.exp && /^Помогать сам/.test(b.exp) && !/^Помогать сам/.test(b.got || '') && b.week.length === 0, '6. неделя не сходится: окна «Неделя не сходится» нет, «Помогать самой» не прошло — вариант без часов или (мать отказала) без решения (' + (b?.got || '—') + ')', res.true);
     }
 
     if (want(7)) {
@@ -327,6 +346,286 @@ function SETUP() {
       check(!BASE && r.pure && r.n === 0, '7. отрисовка не пишет и случайных чисел не тратит', r);
       check(!BASE && /сами/.test(r.text || '') && /к сроку/.test(r.text || '') && !/ничего важного не решаете/.test(r.text || ''), '7. «Самостоятельность» говорит, что просроченные развилки герой решает сам', r.text);
       check(errors.length === 0, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3831, lvl: 'some' });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        window.__char382On = 0; __adult(30, { job: false, cashK: 2 }); __traits(['trait-43']); s.values2772 = ['family'];
+        const x = path16(); const toasts = []; const tt = toast; toast = function (m) { toasts.push(String(m)); return tt.apply(this, arguments); };
+        let v = (x.vacancies || []).find(v => !jobEligibility16(v).why.length);
+        if (!v) { try { makeVacancies16(); } catch (e) {} v = (x.vacancies || []).find(v => !jobEligibility16(v).why.length); }
+        if (!v) return { novac: 1 };
+        const other = (cities[s.country] || []).find(c => c !== residenceCity());
+        const mk = (city, sal, o = {}) => { const vv = { ...v, id: 'vx' + x.jobApplications.length + '-' + s.clock.ticks, city, format: city === residenceCity() ? 'office' : 'city', country: s.country, salary: sal, ...o }; const a = { id: id16('jobapp'), vacancy: vv, status: 'offered', probability: .9, roll: .1, interviewRoll: .1, expires: s.clock.ticks }; x.jobApplications.push(a); return a; };
+        const out = {};
+        // а) другой город — не «да»; б) местный — «да» и выход на работу в следующем месяце
+        const far = mk(other, Math.round(c().wage * 1.6)), abroad = mk(residenceCity(), Math.round(c().wage * 1.6), { country: 'de' });
+        window.__char382On = 1; __month();
+        out.far = far.status; out.abroad = abroad.status;
+        const near = mk(residenceCity(), Math.round(c().wage * 1.3)), near2 = mk(residenceCity(), Math.round(c().wage * 1.25));
+        __month(); out.near = near.status; out.near2 = near2.status;
+        __month(); out.near_m2 = near.status; out.job = !!s.job;
+        out.h = (s.char382?.h || []).map(h => [h.k, h.o, h.g, h.w]);
+        out.log = s.log.filter(e => /^Вы решили сами/.test(e.title)).map(e => e.title + ' — ' + e.text);
+        // в) оффер дешевле 0,85 нынешнего
+        if (s.job) {
+          const now = curMonth297(); const cheap = mk(residenceCity(), Math.round(now * 12 * .6));
+          __month(); out.cheap = cheap.status; out.cheapH = (s.char382.h || []).slice(-3).map(h => [h.k, h.o, h.w]);
+          // г) принятое игроком — срок по 275.75
+          const acc = mk(residenceCity(), Math.round(now * 12 * 1.3)); acc.status = 'accepted';
+          const it = __items().find(i => i.ref.kind === 'job' && i.ref.id === acc.id);
+          out.accDue = it ? due382(it, kindOf382(it)) - acc.expires : null;
+        }
+        window.__char382On = 0; toast = tt; out.toasts = toasts;
+        return out;
+      });
+      if (r.error || r.novac) console.log('   8:', r.error || 'нет вакансий');
+      check(!BASE && r.far === 'declined' && r.abroad === 'declined', '8. оффер в другом городе и в другой стране — не «Принять» (отказ с причиной)', r);
+      check(!BASE && (r.h || []).some(h => h[0] === 'jobOffer' && h[2] === 'no' && h[3] === 'x.cant') && (r.log || []).some(l => /Выйти на это место сейчас нельзя/.test(l)), '8. причина отказа — «выйти на это место сейчас нельзя»', r.log);
+      check(!BASE && ['accepted', 'employed'].includes(r.near) && r.near_m2 === 'employed' && r.job, '8. местный оффер принят, выход на работу', r);
+      check(!BASE && r.near2 === 'declined' && (r.h || []).some(h => h[0] === 'jobOffer' && h[2] === 'no' && h[3] === 'x.taken') && !(r.log || []).some(l => /x\.taken|Семья для вас важнее/.test(l) && /Отказ|отказались/.test(l)), '8. второй оффер того же месяца — отказ, причина «одной новой работы достаточно», не «семья»', r.h);
+      check(!BASE && r.cheap === 'declined' && (r.cheapH || []).some(h => h[0] === 'jobOffer' && h[2] === 'x.paydrop'), '8. оффер дешевле 0,85 нынешнего — не «да», причина «платят заметно меньше»', r);
+      check(!BASE && r.accDue === 12, '8. принятое игроком предложение: срок героя — по жизни 275.75 (12 мес. после срока ответа)', r.accDue);
+      check(!BASE && r.toasts && r.toasts.length === 0, '8. во время решений тостов нет', r.toasts);
+      check(errors.length === 0, '8. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(9)) {
+      const res = {};
+      for (const [kind, lvl] of [['club', 'some'], ['camp', 'some'], ['pet', 'some'], ['club', 'much'], ['pet', 'much']]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3829, lvl });
+        await pg.evaluate(SETUP);
+        res[kind + '/' + lvl] = await ev(pg, kind => {
+          window.__char382On = 0; __adult(36, { cashK: 5 }); __traits(['trait-43', 'trait-41']); s.values2772 = ['family'];
+          const K = person('Ребенок', 9, 'f', s.country); s.people.push(K); try { enrichPerson(K); } catch (e) {}
+          K.role = 'Ребенок'; K.alive = true; K.age = 9; K.city18 = residenceCity(); K.country = s.country; K.bio27 = K.bio27 || {}; K.bio27.parents = ['player']; K.bond = 80; K.inner.trust = 80;
+          let q = null; for (let i = 0; i < 40 && !q; i++) { q = childOffer55(K, kind); if (!q) __month(); }
+          if (!q) return { none: true };
+          const d = __kinds(['kid'], 6);
+          return { got: d.kid?.got, grp: d.kid?.grp, why: d.kid?.why, rec: d.kid?.rec };
+        }, kind);
+        if (errors.length) res[kind + '/' + lvl].errors = errors.slice(0, 2);
+        await ctx.close();
+      }
+      for (const k of ['club/some', 'camp/some', 'pet/some']) check(!BASE && res[k]?.got && ['later', 'no'].includes(res[k].grp) && res[k].why === 'x.money', '9. «немного», просьба «' + k.split('/')[0] + '» — без согласия, причина «тратить деньги не хотелось» (' + (res[k]?.got || '—') + ')', res[k]);
+      check(!BASE && res['club/much']?.grp === 'yes', '9. «заметно», секция — «да» (' + (res['club/much']?.got || '—') + ')', res['club/much']);
+      check(!BASE && !!res['pet/much']?.got, '9. «заметно», питомец — решение есть (' + (res['pet/much']?.got || '—') + ')', res['pet/much']);
+      check(Object.values(res).every(r => !r.errors), '9. ошибок страницы нет', res);
+      // Цена из подсказки варианта
+      const { pg, ctx } = await page(browser, { country: 'ru', seed: 3829 });
+      const cc = await ev(pg, () => { const E = c().cost / 12, a = cost382('Отметить', 'дорого · −' + money(E)), b = cost382('Принять', 'получите ' + money(E)), m = cost382('Помощник', money(E / 2) + '/мес.'); return { a, b, m, E }; });
+      check(!BASE && cc.a.one > 0 && cc.b.one === 0 && cc.m.month > 0, '9. цена — и из подсказки (<small>); доход («получите») — не трата', cc);
+      await ctx.close();
+    }
+
+    if (want(10)) {
+      const out = {};
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3834, lvl: 'much', money: true });
+        await pg.evaluate(SETUP);
+        out.loan = await ev(pg, () => {
+          window.__char382On = 0; __adult(35, { cashK: 6 }); __traits(['trait-43']);
+          for (let i = 0; i < 2; i++) __month();
+          const P = s.people.find(p => p.alive && ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p.role)) || __partner();
+          P.inner.trust = 80; P.bond = 80;
+          const T = s.clock.ticks; s.money344 = s.money344 || {};
+          s.money344.req = { id: 'req344-x', pid: P.id, amt: Math.round(c().cost / 12 * .5), n: 3, t: T, until: T + 2, st: 'open', cc: s.country };
+          window.__char382On = 1; for (let m = 0; m < 4; m++) __month(); window.__char382On = 0;
+          return { until: T + 2, h: (s.char382?.h || []).filter(x => x.k === 'loan').map(x => [x.t, x.o]) };
+        });
+        check(errors.length === 0, '10. ошибок страницы нет (заём)', errors.slice(0, 2));
+        await ctx.close();
+      }
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3836, lvl: 'some' });
+        await pg.evaluate(SETUP);
+        out.col = await ev(pg, () => {
+          window.__char382On = 0; __adult(35, { cashK: 6 }); for (let i = 0; i < 2; i++) __month();
+          const P = person('Знакомый', 36, 'm', s.country); s.people.push(P); try { enrichPerson(P); } catch (e) {} P.role = 'Знакомый'; P.alive = true;
+          const z = rd347(); if (!z) return { noz: 1 };
+          const T = s.clock.ticks; z.items = z.items || [];
+          z.items.push({ id: 'colx', key: 'work:x', st: 'open', until: T + 2, ids: [P.id], kept: [], title: 'Тест' });
+          window.__char382On = 1; for (let m = 0; m < 4; m++) __month(); window.__char382On = 0;
+          return { until: T + 2, st: z.items.find(x => x.id === 'colx')?.st, h: (s.char382?.h || []).filter(x => x.k === 'colleagues').map(x => [x.t, x.o]) };
+        });
+        out.move = await ev(pg, () => {
+          window.__char382On = 0; __adult(30, { cashK: 6 }); __traits(['trait-03', 'trait-43']); s.values2772 = ['family'];
+          const P = __P({ trust: 85, strain: 5 }); P.cohabit = false;
+          const A = adultState55(P); A.plan = null; A.nextReview = 0; delete P.npcMove; if (!startAdultPlan55(P, 'home')) return { noplan: 1 };
+          const q = autonomy55().decisions.find(q => q.person === P.id && q.kind === 'move'); if (!q) return { noq: 1 };
+          const d = __kinds(['partnerMove'], 8);
+          return { exp: q.expires, d: d.partnerMove && { t: d.partnerMove.t, got: d.partnerMove.got, opts: d.partnerMove.opts, hint: d.partnerMove.hint } };
+        });
+        check(errors.length === 0, '10. ошибок страницы нет (коллеги, переезд партнёра)', errors.slice(0, 2));
+        await ctx.close();
+      }
+      check(!BASE && out.loan?.h?.length === 1 && out.loan.h[0][0] === out.loan.until, '10. «Просит в долг» — решение в месяц срока (off 0)', out.loan);
+      check(!BASE && out.col?.h?.length === 1 && out.col.h[0][0] === out.col.until && out.col.st !== 'open', '10. «Прежние коллеги» — решение в месяц срока (off 0)', out.col);
+      check(!BASE && out.move?.d?.got && out.move.d.t === out.move.exp - 1 && !/^Переехать вместе/.test(out.move.d.got) && out.move.d.hint.includes('«' + out.move.d.got + '»'), '10. переезд партнёра — за месяц до срока, не «Переехать вместе» (' + (out.move?.d?.got || '—') + ')', out.move);
+    }
+
+    if (want(11)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3837, lvl: 'some' });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        window.__char382On = 0; __adult(19, { job: false, cashK: 6 }); __traits(['trait-31']); s.values2772 = ['career'];
+        const x = path16(), T = s.clock.ticks;
+        const progs = (programs16 || []).filter(p => { try { const u = uni16(p); return u && u.country === s.country; } catch (e) { return false; } }).slice(0, 2);
+        if (progs.length < 2) return { noprog: 1 };
+        const mk = (p, st) => { const a = { id: id16('admission'), program: p.id, status: st, probability: .9, roll: .1, submitted: T - 2, scholarship: null, expires: T }; x.applications.push(a); return a; };
+        const A = mk(progs[0], 'accepted'), B = mk(progs[1], 'offered');
+        const d = __kinds(['study'], 3);
+        return { A: A.status, B: B.status, d: d.study && { got: d.study.got, why: d.study.why, opts: d.study.opts } };
+      });
+      check(!BASE && r.d && !/^Принять предложение/.test(r.d.got || '') && r.A === 'accepted', '11. есть принятое место — «Принять предложение» на другое не берётся (' + (r.d?.got || '—') + ')', r);
+      check(errors.length === 0, '11. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(12)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3838, lvl: 'some' });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        window.__char382On = 0; __adult(27, { cashK: 6 }); __traits(['trait-11']);
+        window.__char382On = 1; __month(); // снимок 382
+        const g = typeof gate277 === 'function' ? gate277() : s.director277?.g; if (!g) return { nog: 1 };
+        const mkP = () => { const P = person('Знакомый', 28, s.gender === 'f' ? 'm' : 'f', s.country); s.people.push(P); try { enrichPerson(P); } catch (e) {} P.role = 'Знакомый'; P.alive = true; P.age = 28; P.city18 = residenceCity(); P.country = s.country; P.orientation = 'hetero'; s.orientation = 'hetero'; P.married = false; P.bond = 60; return P; };
+        const P = mkP(), Q = mkP();
+        const t = s.clock.ticks;
+        g.held = [{ q: { type: 'romance', id: P.id }, c: 'important', t: t - 2 }, { q: { type: 'romance', id: Q.id }, c: 'important', t: (s.char382.t0 ?? 0) - 3 }];
+        const el = romanceEligible18(P);
+        const sh = show; let opts = null; show = function (title, text, o, ...a) { if (!opts && Array.isArray(o)) opts = o.map(x => x && x.label); return sh.call(this, title, text, o, ...a); };
+        const n0 = (s.char382.h || []).length;
+        try { const run = s.clock.running; s.pending = []; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); } finally { show = sh; }
+        window.__char382On = 0;
+        const h = (s.char382.h || []).slice(n0).filter(x => x.k === 'romance');
+        return { el, opts, h: h.map(x => [x.o, x.g]), last: g.last && g.last['romance:' + P.id], t, oldDecided: h.length > 1, rec: s.log.filter(e => /^Вы решили сами/.test(e.title)).slice(0, 2).map(e => e.title) };
+      });
+      check(!BASE && r.el && r.h && r.h.length === 1 && /^(Запланировать встречу|Оставить общение дружеским)/.test(r.h[0][0]), '12. отложенное шлюзом свидание — решено настоящей подписью (' + (r.h?.[0]?.[0] || '—') + ')', r);
+      check(!BASE && r.t != null && r.last === r.t + 1, '12. отметка шлюза g.last — как у пришедшего окна', r);
+      check(!BASE && r.oldDecided === false, '12. окно, отложенное до первого месяца 382, не решается', r);
+      check(errors.length === 0, '12. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(13)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3822, lvl: 'some' });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        window.__char382On = 0; __adult(19, { job: false, cashK: 3 }); __traits(['trait-11', 'trait-01']);
+        const out = {};
+        // а) неудачная попытка: первое нажатие «ничего не делает» — пробуется следующий вариант
+        window.__char382On = 1;
+        let tries = 0; const ch = choose;
+        for (let m = 0; m < 120 && out.a == null; m++) {
+          const t = s.clock.ticks;
+          const it = __items().find(i => { const K = kindOf382(i); return K && ['social', 'occasion', 'birthday'].includes(K.key) && due382(i, K) === t; });
+          if (!it) { __month(); continue; }
+          let first = null;
+          choose = function (i) { if (D382.dec && !first) { first = i; tries++; closeModal(); return; } return ch.apply(this, arguments); };
+          const n0 = (s.char382?.h || []).length;
+          try { __month(); } finally { choose = ch; }
+          const h = (s.char382?.h || []).slice(n0)[0];
+          out.a = { first, h: h && [h.k, h.o], gone: !__items().some(i => i.ref.kind === it.ref.kind && i.ref.id === it.ref.id) };
+        }
+        // б) окно в очереди посреди решений — остальные развилки месяца не теряются (st.md), решённые не повторяются
+        const T = s.clock.ticks;
+        out.md = (() => {
+          const st = st382(); st.md = { t: T, k: ['x:1'] };
+          s.pending = [{ type: 'test382' }]; month382(); const blocked = st.md.k.length === 1;
+          s.pending = []; return { blocked, keep: st.md.t === T && st.md.k.includes('x:1') };
+        })();
+        // б2) на деле: два оффера в одном месяце, первое решение оставило окно в очереди — второй решается следующим вызовом
+        {
+          const x = path16(); let v = (x.vacancies || []).find(v => !jobEligibility16(v).why.length);
+          if (!v) { try { makeVacancies16(); } catch (e) {} v = (x.vacancies || []).find(v => !jobEligibility16(v).why.length); }
+          if (v) {
+            const t = s.clock.ticks, mk = sal => { const a = { id: id16('jobapp'), vacancy: { ...v, id: 'vm' + x.jobApplications.length, city: residenceCity(), format: 'office', country: s.country, salary: sal }, status: 'offered', probability: .9, roll: .1, interviewRoll: .1, expires: t }; x.jobApplications.push(a); return a; };
+            const A = mk(Math.round(c().wage * 1.3)), B = mk(Math.round(c().wage * 1.2));
+            const r0 = record382; let once = 0; record382 = function () { const out = r0.apply(this, arguments); if (!once++) s.pending.push({ type: 'test382' }); return out; };
+            const n0 = (s.char382?.h || []).length;
+            try { month382(); out.md1 = (s.char382.h || []).slice(n0).length; s.pending = []; month382(); } finally { record382 = r0; }
+            const hs = (s.char382.h || []).slice(n0).filter(h => h.k === 'jobOffer');
+            out.md2 = { n: hs.length, A: A.status, B: B.status };
+          }
+        }
+        // в) gate276 при пробе 351 — мимо подмены; г) close382 не закрывает окно очереди; д) тост глушится
+        D382.dec++;
+        try {
+          D382.nofit = 0; dry351++; try { gate276({ hours: 999, label: 'проба', fn() {}, area: 'plans' }); } catch (e) {} finally { dry351--; }
+          out.dry = D382.nofit === 0;
+          show('Окно очереди', 'x', [{ label: 'Ок', fn() {} }]); s.pending = [{ type: 'test382' }]; close382(); out.keep = $('#modal').open; s.pending = []; closeModal();
+          const n = document.querySelectorAll('.toast,#toast').length; D382.toast = 0; toast('Сначала переезд'); out.toast = D382.toast === 1;
+        } finally { D382.dec--; }
+        window.__char382On = 0;
+        return out;
+      });
+      check(!BASE && r.a && r.a.first != null && r.a.h && r.a.gone, '13. неудачная попытка — не решение: взят следующий вариант', r.a);
+      check(!BASE && r.md && r.md.blocked && r.md.keep, '13. решённые пункты тика помнятся, окно очереди останавливает разбор', r.md);
+      check(!BASE && r.md1 === 1 && r.md2 && r.md2.n === 2 && r.md2.A !== 'offered' && r.md2.B !== 'offered', '13. окно в очереди после первого решения — второй оффер месяца решается следующим вызовом, первый не повторяется', { md1: r.md1, md2: r.md2 });
+      check(!BASE && r.dry && r.keep && r.toast, '13. gate276 при пробе 351 — мимо; окно очереди не закрывается; тост глушится', r);
+      check(errors.length === 0, '13. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(14)) {
+      const res = {};
+      for (const lvl of ['some', 'much']) {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3839, lvl });
+        await pg.evaluate(SETUP);
+        res[lvl] = await ev(pg, () => {
+          window.__char382On = 0; __adult(30, { cashK: 20 }); __traits(['trait-43', 'trait-16']); s.values2772 = ['family'];
+          const P = __P({ trust: 90, strain: 2 }); P.cohabit = true;
+          let q = null; for (let i = 0; i < 36 && !q; i++) { try { q = offerInitiative68(P, 'marry'); } catch (e) { return { err: String(e) }; } if (!q) __month(); }
+          if (!q) return { none: initiativeWhy68(P, 'marry') };
+          const d = __kinds(['marry'], 8);
+          const W = typeof rd359 === 'function' ? rd359()?.eng : null;
+          return { got: d.marry?.got, grp: d.marry?.grp, fmt: W?.fmt, guests: W?.guests?.length, rec: d.marry?.rec };
+        });
+        check(errors.length === 0, '14. ' + lvl + ': ошибок страницы нет', errors.slice(0, 2));
+        await ctx.close();
+      }
+      check(!BASE && res.some?.grp === 'yes' && res.some.fmt === 'sign' && res.some.guests === 0 && /роспись вдвоём/.test((res.some.rec || [])[0] || ''), '14. «немного»: согласие на брак — свадьба росписью вдвоём', res.some);
+      check(!BASE && res.much?.grp === 'yes' && res.much.fmt && res.much.fmt !== 'sign', '14. «заметно»: формат свадьбы — как по стране', res.much);
+    }
+
+    if (want(15)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3840, lvl: 'off', on: false });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        __adult(30, { cashK: 6 }); const P = __P({ trust: 90, strain: 2 }); P.childrenWish = 'yes';
+        const z = parentState65(); z.prep = { id: 'prep-x', partner: P.id, status: 'preparing', due: s.clock.ticks, started: s.clock.ticks - 12 };
+        s.clock.running = true; s.clock.stop27563 = [];
+        parentPrepMonth65();
+        const st = JSON.stringify(s.clock.stop27563 || null), held = holds27563();
+        z.prep.snoozed = s.clock.ticks + 1; const held2 = holds27563();
+        return { status: z.prep.status, st, held, held2, run: s.clock.running };
+      });
+      check(!BASE && r.status === 'ready' && /parenthood65/.test(r.st) && r.held === true && r.held2 === false && r.run === false, '15. «Готовы обсудить родительство»: пункт в stop27563 держит время, «через месяц» — отпускает', r);
+      check(errors.length === 0, '15. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(16)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3841, lvl: 'some' });
+      await pg.evaluate(SETUP);
+      const r = await ev(pg, () => {
+        window.__char382On = 1; __adult(19, { job: false, cashK: 3 }); __traits(['trait-11']);
+        const now = () => +new Date(); /* performance.now у det27567 — счётчик */ let t382 = 0; const m0 = month382, h0 = held382, c0 = choose; let tc = 0;
+        month382 = function () { const a = now(); try { return m0.apply(this, arguments); } finally { t382 += now() - a; } };
+        held382 = function () { const a = now(); try { return h0.apply(this, arguments); } finally { t382 += now() - a; } };
+        choose = function () { const a = now(); try { return c0.apply(this, arguments); } finally { if (D382.dec) tc += now() - a; } };
+        const N = 60; for (let i = 0; i < N; i++) __month();
+        month382 = m0; held382 = h0; choose = c0;
+        return { over: (t382 - tc) / N, decision: tc / N, n: s.char382?.n };
+      });
+      console.log('   скорость: сверху на месяц ' + (r.over ?? NaN).toFixed(1) + ' мс (пункты и окна), само решение (choose) ' + (r.decision ?? NaN).toFixed(1) + ' мс, решений ' + r.n);
+      check(!BASE && Number.isFinite(r.over) && r.over < 40, '16. время 382 сверху на месяц — в пределах', r);
+      check(errors.length === 0, '16. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } catch (e) { console.log('FAIL исключение теста', e && e.stack || e); fail++; }

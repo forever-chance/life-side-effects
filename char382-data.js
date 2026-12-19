@@ -18,6 +18,8 @@ const char382Cfg={
  // Окно, которое открывает сам выбранный вариант (выбор концерта, выставки, блюда, фильма, гостей), — как без выбора.
  // Подтверждение отказа («Отказаться?», «Отклонить?») — «Да, отказаться», иначе отказ не состоялся бы.
  then:[/^Решить (на месте|у плиты|у кассы)/,/^Готово · участников/,/^Да, (отказаться|отклонить)/],
+ // Работа: «да» на место, где платят меньше этой доли нынешнего (в месяц, на руки, — как 297), герой не говорит.
+ payDrop:.85,
  // Сколько решений помнить для «Самостоятельности».
  keep:40
 };
@@ -47,11 +49,13 @@ const char382Values={
 // effort — нужны силы и время. Варианты, которых нет в таблице («Карточка», «Все решения»), герой не выбирает.
 // cls — класс записи «Вы решили сами»: answer — ответ, ordinary — обычное; quiet — без своей записи (о встрече,
 // празднике, приглашении и так пишет окно); costly — «да» влечёт траты каждый месяц (машина, питомец): на «немного» —
-// нет, на «заметно» — если на счёте запас costly месяцев расходов.
+// нет, на «заметно» — если на счёте запас costly месяцев расходов (costlyQ — только у просьб этого вида, q.kind).
+// money — просьбы с деньгами (q.kind): «да» и «да с условием» — только на «заметно», на «немного» — «отложить» или «нет».
+// life — срок не по пункту, а по жизни принятого предложения 275.75 (acceptedMonths); принятое самим героем — сразу.
 const char382Kinds={
  interview:{ref:'job',st:'interview',off:0,ctx:'job',cls:'answer',opts:[[/^Пройти собеседование/,'yes work effort',1.1],[/^Отказаться$/,'no home',.55]]},
- jobOffer:{ref:'job',st:'offered',off:0,ctx:'job',cls:'answer',then:[/^Принять всё равно/,/^Принять все равно/],opts:[[/^Принять оффер/,'yes work',1.15],[/^Отказаться$/,'no home safe',.55]]},
- jobStart:{ref:'job',st:'accepted',off:0,ctx:'job',cls:'answer',opts:[[/^Выйти на работу/,'yes work',1.2]]},
+ jobOffer:{ref:'job',st:'offered',off:0,ctx:'job',cls:'answer',opts:[[/^Принять оффер/,'yes work',1.15],[/^Отказаться$/,'no home safe',.55]]},
+ jobStart:{ref:'job',st:'accepted',life:1,ctx:'job',cls:'answer',opts:[[/^Выйти на работу/,'yes work',1.2]]},
  career:{ref:'career',off:0,ctx:'career',cls:'answer',opts:[[/^Принять$/,'yes work',1.05],[/^Отклонить$/,'no safe home',.7]]},
  study:{ref:'study',st:'offered',off:0,ctx:'study',cls:'answer',opts:[[/^Принять предложение/,'yes work bold',.95],[/^Отказаться от места/,'no safe home',.8]]},
  cohabit:{ref:'initiative68',sub:/^cohabit$/,off:0,ctx:'partner',cls:'answer',opts:[[/^Согласиться/,'yes family bold',1.1],[/^Лучше я к тебе/,'yes family bold',.85],[/^Не сейчас/,'no safe home',.7]]},
@@ -59,7 +63,7 @@ const char382Kinds={
  children:{ref:'initiative68',sub:/^children$/,off:0,ctx:'kids',cls:'answer',opts:[[/^Согласиться/,'yes family care',.95],[/^Подождать/,'later safe',.8],[/^Не сейчас/,'no bold',.55]]},
  pair:{ref:'initiative68',sub:/^pair$/,off:0,ctx:'person',cls:'answer',opts:[[/^Согласиться/,'yes family social',.95],[/^Не сейчас/,'no safe home',.75]]},
  invite:{ref:'initiative68',sub:/^(date|walk|meet|visit|call|cinema|talk)$/,off:0,ctx:'person',cls:'ordinary',quiet:1,opts:[[/^Согласиться/,'yes social effort',1],[/^Не сейчас/,'no home',.8]]},
- partnerMove:{ref:'agency55',sub:/^move$/,off:0,ctx:'partner',cls:'answer',opts:[[/^Переехать вместе/,'yes family bold',1],[/^Поддержать, но остаться/,'no home safe',.85],[/^Попробовать отношения на расстоянии/,'half bold',.6]]},
+ partnerMove:{ref:'agency55',sub:/^move$/,off:-1,ctx:'partner',cls:'answer',opts:[[/^Поддержать, но остаться/,'no home safe',.85],[/^Попробовать отношения на расстоянии/,'half bold family',.75]]},
  trip:{ref:'tripInvite53',off:-1,ctx:'trip',cls:'ordinary',quiet:1,opts:[[/^Согласиться и запланировать/,'yes social bold effort',1],[/^Пойти$/,'yes social care effort',1],[/^Отправить соболезнования/,'half care home',.8],[/^Отказаться без расходов/,'no home thrift',.85]]},
  social:{ref:'social49',off:-1,ctx:'person',cls:'ordinary',quiet:1,opts:[[/^Согласиться и запланировать/,'yes social effort',1],[/^Отказаться$/,'no home',.8]]},
  occasion:{ref:'occasion54',off:-1,ctx:'person',cls:'ordinary',quiet:1,opts:[[/^Пойти$/,'yes social care effort',1],[/поздравить по телефону/,'half care home',.78],[/отправить подарок/,'half care',.72],[/^Отправить соболезнования/,'half care home',.85],[/^Отказаться$/,'no home',.5]]},
@@ -75,14 +79,14 @@ const char382Kinds={
  car:{ref:'vehicle56',off:0,ctx:'',cls:'answer',costly:6,opts:[[/^Принять подарок/,'yes bold',1.05],[/^Отказаться/,'no thrift safe',.6]]},
  family:{ref:'family',off:0,ctx:'',cls:'answer',opts:[[/^Принять условия/,'yes thrift family',.95],[/^Отклонить/,'no bold',.7]]},
  incident:{ref:'incident56',off:0,ctx:'',cls:'ordinary',quiet:1,opts:[[/^Подать заявление/,'yes safe effort',.8],[/^Заблокировать/,'yes safe',.9],[/^Организовать осмотр/,'yes safe',.95],[/^Доступная помощь/,'half thrift',.8],[/^Оставить без дальнейших действий/,'no home',.6]]},
- loan:{ref:'loan344',off:-1,ctx:'person',cls:'answer',opts:[[/^Одолжить половину/,'half care thrift',.85],[/^Одолжить/,'yes care',.9],[/^Подарить/,'yes care',.5],[/^Отказать/,'no thrift',.85]]},
- kid:{ref:'child55',off:-1,ctx:'person',cls:'answer',opts:[[/^Выслушать и поддержать/,'yes care family',1.1],[/^Разрешить и организовать/,'yes care family',1],[/^Разрешить$/,'yes care family',1],[/^Разрешить один перерыв/,'yes care',.9],[/^Согласиться с условием/,'half care safe',.85],[/^Пообещать на ближайшую смену/,'half care thrift',.8],[/^Обсудить и отложить/,'later safe',.6],[/^Отказать$/,'no thrift',.6],[/^Отвергнуть разговор/,'no',.2]]},
+ loan:{ref:'loan344',off:0,ctx:'person',cls:'answer',opts:[[/^Одолжить половину/,'half care thrift',.85],[/^Одолжить/,'yes care',.9],[/^Подарить/,'yes care',.5],[/^Отказать/,'no thrift',.85]]},
+ kid:{ref:'child55',off:-1,ctx:'person',cls:'answer',money:/^(club|camp|pet)$/,costly:6,costlyQ:/^pet$/,opts:[[/^Выслушать и поддержать/,'yes care family',1.1],[/^Разрешить и организовать/,'yes care family',1],[/^Разрешить$/,'yes care family',1],[/^Разрешить один перерыв/,'yes care',.9],[/^Согласиться с условием/,'half care safe',.85],[/^Пообещать на ближайшую смену/,'half care thrift',.8],[/^Обсудить и отложить/,'later safe',.6],[/^Отказать$/,'no thrift',.6],[/^Отвергнуть разговор/,'no',.2]]},
  step:{ref:'st363',off:-1,ctx:'person',cls:'answer',opts:[[/^Поддержать просьбу/,'yes care family',1],[/^Пусть решает/,'half safe',.85],[/^Оплатить самим/,'yes care',.7],[/^Отговорить/,'no thrift',.6],[/^Остаться на связи/,'yes care',1],[/^Попрощаться/,'no',.5]]},
  // Окна очереди, которые шлюз 277b держит в отложенных (held): важное через три месяца тихо пропадает — до этого
  // решает герой (qtype — вид окна очереди).
- romance:{qtype:'romance',ctx:'person',cls:'answer',opts:[[/^Согласиться/,'yes family social bold',1],[/^Остаться друзьями/,'no safe home',.8]]},
+ romance:{qtype:'romance',ctx:'person',cls:'answer',opts:[[/^Запланировать встречу/,'yes family social bold effort',1],[/^Оставить общение дружеским/,'no safe home',.8]]},
  contact:{qtype:'familyContact05',ctx:'person',cls:'ordinary',quiet:1,opts:[[/^Запланировать разговор/,'yes family care',1]]},
- colleagues:{ref:'col347',off:-1,ctx:'',cls:'ordinary',quiet:1,opts:[[/^Остаться на связи со всеми/,'yes social',.9],[/^Готово$/,'no home',.8]]}
+ colleagues:{ref:'col347',off:0,ctx:'',cls:'ordinary',quiet:1,then:[/^Готово$/],opts:[[/^Остаться на связи со всеми/,'yes social',.9],[/^Остаться на связи · /,'yes social',.6],[/^Попрощаться со всеми/,'no home',.8],[/^Готово$/,'no home',.8]]}
 };
 const char382T={
  title:'Вы решили сами · {X}',
@@ -148,11 +152,17 @@ const char382T={
   'x.study':'вы ещё учитесь',
   'x.taken':'одной новой работы пока достаточно',
   'x.host':'платит приглашающий',
+  'x.cant':'выйти на это место сейчас нельзя',
+  'x.paydrop':'там платят заметно меньше, чем сейчас',
+  'x.money':'тратить на это деньги сейчас не хотелось',
+  'x.studyTaken':'место на учёбе у вас уже есть',
   'yes':'отказываться не хотелось',
   'no':'менять ничего не хотелось',
   'half':'так показалось разумнее',
   'later':'торопиться не хотелось'
  },
+ // Брак при «Самостоятельности» «немного»: свадьбу 359 — самым скромным форматом.
+ sign:'Свадьбу — роспись вдвоём, без праздника.',
  // Подсказка в окне, пока срок не подошёл.
  hint:'Если не ответите до конца {M}, вы, скорее всего, выберете: «{O}».',
  // «Помощь» → «Настройки» → «Самостоятельность».

@@ -16,7 +16,7 @@
 // продолжение 274 — как у нового героя. Случайные числа игры сам не тратит (выбор — h2752), отрисовка и подсказка
 // ничего не пишут.
 const B382={};
-for(const k of ['advanceMonth','openDecision24','gate276','transformLife274','autoMenu325'])
+for(const k of ['advanceMonth','openDecision24','gate276','transformLife274','autoMenu325','toast','holdOne27563','parentPrepMonth65'])
  B382[k]=typeof window[k]==='function'?window[k]:null;
 const C382=char382Cfg,T382=char382T;
 
@@ -51,7 +51,7 @@ function re382(x){return x instanceof RegExp?x:new RegExp(String(x));}
 const K382={};
 for(const [key,k] of Object.entries(char382Kinds)){
  K382[key]={...k,key,refs:k.ref==null?[]:Array.isArray(k.ref)?k.ref:[k.ref],subRe:k.sub?re382(k.sub):null,qtRe:k.qt?re382(k.qt):null,
-  thenRe:(k.then||[]).map(re382),
+  thenRe:(k.then||[]).map(re382),moneyRe:k.money?re382(k.money):null,costlyQRe:k.costlyQ?re382(k.costlyQ):null,
   opts:k.opts.map(([re,tags,w])=>{const t=String(tags).split(/\s+/).filter(Boolean);return {re:re382(re),tags:new Set(t),grp:['yes','no','half','later'].find(g=>t.includes(g))||'yes',w};})};
 }
 function kindOf382(it){
@@ -68,12 +68,20 @@ function kindOf382(it){
 // Последний месяц, когда ответить ещё можно.
 function kindOfQ382(q){return q?Object.values(K382).find(K=>K.qtype&&K.qtype===q.type)||null:null;}
 function due382(it,K){
+ if(K.life){
+  // Принятое предложение (275.75): живёт acceptedMonths после срока ответа; принятое самим героем — выход сразу.
+  const q=it?.q||{},ja=s?.char382?.ja;
+  if(ja&&q.id!=null&&Number.isFinite(ja[q.id]))return ja[q.id];
+  const at=Number.isFinite(q.expires)?q.expires:Number.isFinite(q.decided)?q.decided:null;
+  const C=typeof sv27575Cfg!=='undefined'?sv27575Cfg:{};
+  return at==null?null:at+(C.acceptedMonths||12);
+ }
  const e=Number.isFinite(it?.expires)?it.expires:Number.isFinite(it?.q?.expires)?it.q.expires:null;
  return e==null?null:e+(K.off??-1);
 }
 function refKey382(r){return r?r.kind+':'+r.id:'';}
 function items382(){let L=[];try{L=decisionItems24()||[];}catch(e){L=[];}return L.filter(i=>i&&i.ref);}
-function itemOf382(ref){return items382().find(i=>refKey382(i.ref)===refKey382(ref))||null;}
+function itemOf382(ref,L){return (L||items382()).find(i=>refKey382(i.ref)===refKey382(ref))||null;}
 // Человек развилки (только чтение).
 function person382(it){
  const q=it?.q||{};
@@ -97,6 +105,28 @@ function idle382(){
  if(s.path16?.study)return false;
  if(s.pension283?.ret)return false;
  return true;
+}
+// Работа: оплата в месяц на руки (как 297) и можно ли на место выйти (те же проверки, что startJob16).
+function vacPay382(v){try{return localAmount16(v.salary,v.country)/12;}catch(e){return (Number(v?.salary)||0)/12;}}
+function nowPay382(){try{const m=s.job&&typeof curMonth297==='function'?curMonth297():null;return Number.isFinite(m)&&m>0?m:null;}catch(e){return null;}}
+function canStart382(v){
+ if(!v)return false;
+ try{if(jobEligibility16(v).why.length)return false;}catch(e){return false;}
+ if(v.country!==s.country)return false;
+ try{if(!permission16(s.country,'work'))return false;}catch(e){return false;}
+ if(['city','abroad'].includes(v.format)&&v.city!==residenceCity())return false;
+ return true;
+}
+// Почему «да» нельзя совсем (вариант не берётся): '' — можно.
+function yesWhy382(K,it){
+ const q=it?.q||{};
+ if(K.ctx==='job'){
+  if(!canStart382(q.vacancy))return 'x.cant';
+  const now=nowPay382();
+  if(now&&K.key!=='jobStart'&&vacPay382(q.vacancy)<C382.payDrop*now)return 'x.paydrop';
+ }
+ if(K.key==='study'&&(s.path16?.applications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'))return 'x.studyTaken';
+ return '';
 }
 // Множители по меткам: {tag, mul, w — почему}.
 function factors382(K,it){
@@ -139,10 +169,15 @@ function factors382(K,it){
  if(K.ctx==='job'){
   const v=q.vacancy||{};
   // Одна новая работа за раз: уже приняли другой оффер или вышли на работу в этом месяце — остальное отпускаете.
-  const other=(s.path16?.jobApplications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted');
+  const other=(s.path16?.jobApplications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'&&canStart382(a.vacancy));
   if(other||s.char382?.jt===tick382())add('work',.25,'x.taken');
-  if(s.job&&Number(s.job.salary)>0&&Number(v.salary)>0){const r=v.salary/s.job.salary;if(r<1.05)add('work',.45,'x.paylow');else if(r>1.2)add('work',1.3,'x.payhigh');}
-  if(v.country&&v.country!==s.country)add('work',.7,'x.abroad');
+  const now=nowPay382(),m=Number(v.salary)>0?vacPay382(v):0;
+  if(now&&m>0){
+   const r=m/now;
+   // Платят меньше — ни ценность «карьера», ни черты, ни безденежье «да» не поднимают.
+   if(r<1)for(let i=F.length-1;i>=0;i--)if(F[i].tag==='work'&&F[i].mul>1)F.splice(i,1);
+   if(r<1.05)add('work',.45,'x.paylow');else if(r>1.2)add('work',1.3,'x.payhigh');
+  }
   if(s.path16?.study)add('work',.8,'x.study');
  }
  if(K.ctx==='career'){
@@ -152,14 +187,22 @@ function factors382(K,it){
 }
 
 // ---------- деньги в подписи ----------
-function cost382(label){
- const L=String(label||'');let cur='';try{cur=c().currency||'';}catch(e){}
- if(!cur)return {one:0,month:0};
+// Трата — по подписи и подсказке варианта (<small>): суммы со знаком «+» — доход, не трата.
+function cost382(label,hint=''){
+ const out={one:0,month:0};let cur='';try{cur=c().currency||'';}catch(e){}
+ if(!cur)return out;
  const esc=cur.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const m=L.match(new RegExp('(\\d[\\d\\s\\u00a0\\u202f]*)\\s*'+esc+'(\\s*\\/\\s*мес)?'));
- if(!m)return {one:0,month:0};
- const n=Number(m[1].replace(/[^\d]/g,''))||0;
- return m[2]?{one:0,month:n}:{one:n,month:0};
+ const re=new RegExp('([+\u2212-]?)\\s*(\\d[\\d\\s\\u00a0\\u202f]*)\\s*'+esc+'(\\s*\\/\\s*мес)?','g');
+ for(const L of [String(label||''),String(hint||'')]){
+  let m;re.lastIndex=0;
+  while((m=re.exec(L))){
+   if(m[1]==='+'||/(получ|доход|зарплат|вернут|возврат|стипенд|гонорар|платит )/i.test(L.slice(Math.max(0,m.index-28),m.index)))continue;
+   const n=Number(m[2].replace(/[^\d]/g,''))||0;
+   if(m[3])out.month=Math.max(out.month,n);else out.one=Math.max(out.one,n);
+  }
+  if(out.one||out.month)break;
+ }
+ return out;
 }
 function tripCost382(it){const rows=it?.q?.quote?.rows||[];return rows.filter(r=>r&&r.payer==='player').reduce((n,r)=>n+(Number(r.amount)||0),0);}
 function afford382(cost,lv){
@@ -178,7 +221,8 @@ function domOpts382(){
  for(const b of m.querySelectorAll('button[onclick^="choose("]')){
   const x=String(b.getAttribute('onclick')).match(/^choose\((\d+)\)/);if(!x)continue;
   const label=(typeof optLabel273==='function'?optLabel273(b):'')||b.childNodes[0]?.textContent||b.textContent||'';
-  out.push({i:+x[1],label:String(label).replace(/[\s\u00a0\u202f]+/g,' ').trim(),dis:!!(b.disabled||b.getAttribute('aria-disabled')==='true')});
+  const hint=[...b.querySelectorAll('small')].map(n=>n.textContent).join(' ');
+  out.push({i:+x[1],label:String(label).replace(/[\s\u00a0\u202f]+/g,' ').trim(),hint,dis:!!(b.disabled||b.getAttribute('aria-disabled')==='true')});
  }
  return out;
 }
@@ -187,16 +231,20 @@ function modalTitle382(){const m=document.querySelector('#modal');return m?.open
 // ---------- выбор: только чтение ----------
 function pick382(K,it,opts,tried=new Set()){
  if(!K||!opts?.length)return null;
- const lv=lv382(),F=factors382(K,it),id=refKey382(it.ref);
- const cand=[];
+ const lv=lv382(),F=factors382(K,it),id=refKey382(it.ref),qk=String(it.q?.kind??'');
+ const yw=yesWhy382(K,it),moneyQ=!!(K.moneyRe&&K.moneyRe.test(qk)),costlyOn=!!(K.costly&&(!K.costlyQRe||K.costlyQRe.test(qk)));
+ const cand=[];let skip='';
  for(const o of opts){
   if(o.dis||tried.has(o.label))continue;
   const L=yo382(o.label),row=K.opts.find(r=>r.re.test(L));
   if(!row)continue;
-  const cost=cost382(o.label);
+  if(row.grp==='yes'&&yw){skip||=yw;continue;}
+  // Просьба с деньгами: «немного» — без согласия (отложить или нет).
+  if(moneyQ&&lv!=='much'&&(row.grp==='yes'||row.grp==='half')){skip||='x.money';continue;}
+  const cost=cost382(o.label,['job','career','study'].includes(K.ctx)?'':o.hint);
   if(K.ctx==='trip'&&row.grp==='yes')cost.one+=tripCost382(it);
-  if(!afford382(cost,lv))continue;
-  if(K.costly&&row.grp==='yes'&&(lv!=='much'||(Number(s.cash)||0)<K.costly*monthCost382()))continue;
+  if(!afford382(cost,lv)){skip||='x.money';continue;}
+  if(costlyOn&&row.grp==='yes'&&(lv!=='much'||(Number(s.cash)||0)<K.costly*monthCost382())){skip||='x.money';continue;}
   let score=row.w;const fs=[];
   for(const f of F)if(row.tags.has(f.tag)){score*=f.mul;fs.push(f);}
   score*=1+C382.noise*(h382(K.key+'|'+id+'|'+L)-.5);
@@ -207,25 +255,39 @@ function pick382(K,it,opts,tried=new Set()){
  const best=cand[0],alt=cand.find(x=>x.grp!==best.grp)||cand[1];
  // Ни к чему не тянет (единственный вариант, но всё против) — не решать: пункт закроется, как раньше.
  if(best.score<C382.min)return null;
- // почему: сильнее всего тянуло к выбранному, иначе — сильнее всего отталкивало от другого
+ // Почему: «да» нельзя было совсем — эта причина; иначе — то, что сильнее всего развело выбранный и другой вариант.
  let w='';
- const up=best.fs.filter(f=>f.mul>1.04).sort((a,b)=>b.mul-a.mul)[0];
- if(up)w=up.w;
- else{const dn=(alt?.fs||[]).filter(f=>f.mul<.96).sort((a,b)=>a.mul-b.mul)[0];w=dn?dn.w:best.grp;}
+ if(skip&&best.grp!=='yes')w=skip;
+ else{
+  const by={};
+  for(const f of F){
+   const a=best.row.tags.has(f.tag)?Math.log(f.mul):0,b=alt&&alt.row.tags.has(f.tag)?Math.log(f.mul):0;
+   by[f.w]=(by[f.w]||0)+a-b;
+  }
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  w=top&&top[1]>Math.log(1.04)?top[0]:best.grp;
+ }
  return {...best,why:w,alt};
 }
 
 // ---------- решение в срок ----------
-const D382={dec:0,nofit:0};   // идёт ли решение героя; неделя (276) не сошлась
+const D382={dec:0,nofit:0,toast:0};   // идёт ли решение героя; неделя (276) не сошлась; отказ тостом
+function dry382(){return typeof dry351!=='undefined'&&dry351>0;}
 // Неделя не сходится (276): во время решения окна «Неделя не сходится» нет — вариант не проходит, берётся следующий.
+// Проба 351 (подсказка с эффектом) идёт мимо: у неё своя заглушка окон.
 if(B382.gate276)gate276=function(item,...rest){
- if(!D382.dec)return B382.gate276.call(this,item,...rest);
+ if(!D382.dec||dry382())return B382.gate276.call(this,item,...rest);
  try{
   if(!item||!(item.hours>0)||(typeof player276==='function'&&!player276()))return B382.gate276.call(this,item,...rest);
   if(item.blocked&&item.blocked())return B382.gate276.call(this,item,...rest);
   if(typeof week276==='function'&&typeof gateNumbers276==='function'&&gateNumbers276(week276(),item).fits)return B382.gate276.call(this,item,...rest);
  }catch(e){return B382.gate276.call(this,item,...rest);}
  D382.nofit=1;return false;
+};
+// Тосты во время решения героя не показываются: это отказ прежней функции («Сначала переезд…») — попытка не удалась.
+if(B382.toast)toast=function(...a){
+ if(D382.dec&&!dry382()){D382.toast++;trace382(['toast',String(a[0]??'').slice(0,120)]);return;}
+ return B382.toast.apply(this,a);
 };
 function st382(){
  const st=s.char382??={v:382,t0:tick382(),n:0,y:null,h:[]};
@@ -236,7 +298,8 @@ function open382(ref){
  try{openDecision24(ref.kind,ref.id);}catch(e){console.error(e);}
  return document.querySelector('#modal')?.open?domOpts382():[];
 }
-function close382(){try{if(document.querySelector('#modal')?.open)closeModal();}catch(e){}}
+// Окно, которое ждёт в очереди (s.pending), не закрывается: его откроет и решит игрок.
+function close382(){try{if(s?.pending?.length)return;if(document.querySelector('#modal')?.open)closeModal();}catch(e){}}
 // Окно, которое открыл сам выбранный вариант (подтверждение): согласие по таблице развилки, иначе — закрыть.
 // Выбор в окнах-выборщиках (концерт, выставка, блюдо, кино, гости) — «решить на месте», как без выбора.
 const then382All=(char382Cfg.then||[]).map(re382);
@@ -252,27 +315,36 @@ function then382(K){
  }
  close382();
 }
-// Отпечаток: изменилось ли что-нибудь от нажатия (пункт, записи, дела, деньги, очередь).
-function sig382(it){
- let q='';try{q=JSON.stringify(decisionRecord24(it.ref)||it.q||null)||'';}catch(e){q='';}
- return [itemOf382(it.ref)?1:0,q.length,q.slice(0,200),s.log?.length,s.log?.[0]?.title,s.clock?.tasks?.length,Math.round((Number(s.cash)||0)*100),s.pending?.length,(s.people||[]).length].join('|');
+function rec382(ref){try{return JSON.stringify(decisionRecord24(ref)||null)||'';}catch(e){return '';}}
+// Решилось ли: пункт ушёл, стал следующим шагом (другой вид) или сдвинул срок, сменил статус. Остался как был (отказ
+// родственника, тост «нельзя», окно закрылось без последствий) — не решение: пробуется следующий вариант.
+function done382(ref,K,t,st0,L){
+ const now=itemOf382(ref,L);
+ if(!now)return true;
+ const K2=kindOf382(now);if(K2!==K)return true;
+ const d=due382(now,K);if(d!=null&&d>t)return true;
+ const q=decisionRecord24(ref)||now.q;
+ return (q?.status??null)!==st0;
 }
-function decide382(it,K){
- const ref=it.ref,tried=new Set();
+// D382.L — последний снятый список пунктов (после нажатия): следующий шаг цикла берёт его, а не снимает заново.
+function decide382(it,K,L0){
+ const ref=it.ref,tried=new Set(),t=tick382();
+ let L=L0;D382.L=null;
  for(let n=0;n<C382.tries;n++){
-  const now=itemOf382(ref);if(!now)return null;
+  const now=itemOf382(ref,L);if(!now)return null;
+  if(n&&kindOf382(now)!==K)return null;
   const opts=open382(ref);
   if(!opts.length){close382();return null;}
   const p=pick382(K,now,opts,tried);
   if(!p){close382();return null;}
-  const title=modalTitle382(),sig0=sig382(now);
-  D382.nofit=0;
+  const title=modalTitle382(),st0=(decisionRecord24(ref)||now.q)?.status??null,log0=s.log?.length;
+  D382.nofit=0;D382.toast=0;
   try{choose(p.i);}catch(e){console.error(e);close382();return null;}
-  if(D382.nofit){tried.add(p.label);close382();continue;}
+  if(D382.nofit){tried.add(p.label);close382();L=D382.L=items382();continue;}
   then382(K);
-  // Вариант ничего не сделал (окно закрылось без последствий) — следующий.
-  if(sig382(now)===sig0){tried.add(p.label);continue;}
-  return {p,title};
+  L=D382.L=items382();
+  if(!done382(ref,K,t,st0,L)){tried.add(p.label);trace382(['fail',K.key,p.label,D382.toast,(s.log?.length||0)-(log0||0)]);continue;}
+  return {p,title,L};
  }
  return null;
 }
@@ -281,50 +353,70 @@ function topic382(it,title){
  if(it?.ref?.kind==='job'&&it.q?.vacancy?.title)t=it.q.vacancy.title;
  return t.replace(/[\s\u00a0\u202f]+/g,' ').slice(0,90);
 }
+// Брак при «немного»: помолвка 359 — роспись вдвоём (дешевле всего), пока не оплачено.
+function signWed382(P){
+ try{
+  if(lv382()==='much'||!P||typeof rd359!=='function'||typeof price359!=='function')return false;
+  const W=rd359()?.eng;if(!W||W.pid!==P.id||W.pay==='now'||W.st!=='eng')return false;
+  W.fmt='sign';W.guests=[];W.price=price359('sign',0);
+  if(typeof decide359==='function')decide359();
+  return true;
+ }catch(e){console.error(e);return false;}
+}
 function record382(K,it,res){
  const {p}=res,P=person382(it);
- const say=T382.say[K.key]?.[p.grp]||T382.say.any;
- const why=T382.why[p.why]||T382.why[p.grp]||'';
  const st=st382(),t=tick382();
  if(!st.y||st.y.a!==s.age)st.y={a:s.age,n:0};
  st.y.n++;st.n++;
  st.h.push({t,k:K.key,o:p.label.slice(0,60),g:p.grp,w:p.why});
  st.c??={};st.c[K.key+'/'+p.grp]=(st.c[K.key+'/'+p.grp]||0)+1;
  if(p.grp==='yes'&&(K.key==='jobOffer'||K.key==='jobStart'))st.jt=t;
+ if(p.grp==='yes'&&K.key==='jobOffer'&&it.q?.id!=null){st.ja??={};st.ja[it.q.id]=t;for(const k of Object.keys(st.ja))if(t-st.ja[k]>24)delete st.ja[k];}
  if(st.h.length>C382.keep)st.h.splice(0,st.h.length-C382.keep);
+ const sign=K.key==='marry'&&p.grp==='yes'&&signWed382(P);
  if(K.quiet)return;
- const text=fill382(say,{O:p.label},P)+(why?' '+cap382(fill382(why,{},P))+'.':'');
+ const say=T382.say[K.key]?.[p.grp]||T382.say.any;
+ const why=T382.why[p.why]||T382.why[p.grp]||'';
+ const text=fill382(say,{O:p.label},P)+(why?' '+cap382(fill382(why,{},P))+'.':'')+(sign?' '+T382.sign:'');
  ctx382(()=>log(fill382(T382.title,{X:topic382(it,res.title)}),text,K.cls==='answer'?'Решение':'Жизнь'));
 }
-// Пункты, срок которых подошёл: в начале хода месяца, пока ответить ещё можно.
+// Пункты, срок которых подошёл: в начале хода месяца, пока ответить ещё можно. Решённые и неудачные пункты этого
+// тика помнятся (st.md) — следующий вызов хода в тот же месяц (после окна) их не трогает, остальные решает.
 function month382(){
  if(!on382())return;
  const st=st382(),t=tick382();
- if(st.mt===t)return;
- st.mt=t;
- const seen=new Set();
+ if(!st.md||st.md.t!==t)st.md={t,k:[]};
+ let L=null;
  for(let guard=0;guard<24;guard++){
   if(s.dead||s.pending?.length||document.querySelector('#modal')?.open)return;
-  const it=items382().find(i=>{const K=kindOf382(i);if(!K)return false;const d=due382(i,K);return d!=null&&d>=st.t0&&t>=d&&!seen.has(refKey382(i.ref));});
+  L??=items382();
+  let it=null,K=null;
+  for(const i of L){
+   const k=kindOf382(i);if(!k)continue;
+   const d=due382(i,k);
+   if(d!=null&&d>=st.t0&&t>=d&&!st.md.k.includes(refKey382(i.ref))){it=i;K=k;break;}
+  }
   if(!it)return;
-  seen.add(refKey382(it.ref));
-  const K=kindOf382(it);
+  st.md.k.push(refKey382(it.ref));
   let res=null;
   D382.dec++;
-  try{res=decide382(it,K);}catch(e){console.error(e);window.__err382=String(e&&e.stack||e);close382();}
+  try{res=decide382(it,K,L);}catch(e){console.error(e);window.__err382=String(e&&e.stack||e);close382();}
   finally{D382.dec--;}
   if(res)try{record382(K,it,res);}catch(e){console.error(e);}
+  // После записи и нажатия список пунктов тот же, что снят после нажатия (запись пунктов не меняет).
+  L=D382.L;D382.L=null;
  }
 }
 // Отложенное шлюзом важное окно, которое на этом ходу пропало бы (ждёт третий месяц): окно открывается тем же путём,
-// что очередь (resolvePending), и решается, как пункт. Не решилось — возвращается в отложенные как было.
+// что очередь (resolvePending), и решается, как пункт. Не решилось — возвращается в отложенные как было. Окна, отложенные
+// до первого месяца с 382, не решаются (как пункты); решённое — отметка шлюза «окно было» (g.last), как у пришедшего.
 function held382(){
  if(!on382())return;
- const g=s.director277?.g,t=tick382();
+ const g=s.director277?.g,t=tick382(),st=st382();
  if(!g||!Array.isArray(g.held)||!g.held.length)return;
  for(const h of g.held.slice()){
   if(s.dead||s.pending?.length||document.querySelector('#modal')?.open)return;
-  if(!h?.q||h.c==='answer'||t+1-h.t<3)continue;
+  if(!h?.q||h.c==='answer'||t+1-h.t<3||h.t+2<st.t0)continue;
   const K=kindOfQ382(h.q);if(!K)continue;
   try{if(typeof heldValid277==='function'&&!heldValid277(h.q))continue;}catch(e){continue;}
   const i=g.held.indexOf(h);if(i<0)continue;
@@ -335,14 +427,17 @@ function held382(){
    try{resolvePending();}catch(e){console.error(e);}
    const opts=domOpts382(),title=modalTitle382();it.title=title;
    const p=opts.length?pick382(K,it,opts):null;
-   if(p){choose(p.i);then382(K);res=s.pending.includes(h.q)?null:{p,title};}
+   if(p){D382.nofit=0;choose(p.i);if(!D382.nofit)then382(K);res=!D382.nofit&&!s.pending.includes(h.q)?{p,title}:null;}
   }catch(e){console.error(e);window.__err382=String(e&&e.stack||e);}
   finally{
    D382.dec--;
    if(!res){const j=s.pending.indexOf(h.q);if(j>=0)s.pending.splice(j,1);if(!g.held.includes(h))g.held.splice(Math.min(i,g.held.length),0,h);}
    close382();
   }
-  if(res)try{record382(K,it,res);}catch(e){console.error(e);}
+  if(res){
+   try{if(typeof wkey277==='function'){g.last??={};g.last[wkey277(h.q)]=t+1;}}catch(e){}  /* как у окна, пришедшего на этом ходу */
+   try{record382(K,it,res);}catch(e){console.error(e);}
+  }
  }
 }
 // Отрисовка во время решений не нужна: ход месяца перерисует экран сам (решение — внутри одного синхронного шага).
@@ -416,4 +511,31 @@ if(B382.autoMenu325)autoMenu325=function(...a){
   return sh.call(this,title,text,opts,...rest);
  };
  try{return B382.autoMenu325.apply(this,a);}finally{show=sh;}
+};
+
+// ---------- 382: «Готовы обсудить родительство» (parenthood65) — остановка времени по образцу 275.63 ----------
+// Год подготовки кончается в ходе месяца: parentPrepMonth65 ставил s.clock.running=false без записи в stop27563 —
+// время держалось, пока любое другое окно не отпускало его (settleChoice), а пункт висел без ответа. Теперь пункт
+// встаёт в список stop27563 (время шло — держится, пока не ответили: выбрали путь, «Вернуться через месяц» или
+// остановили подготовку), как инициативы и происшествия. Не зависит от «Самостоятельности».
+if(B382.parentPrepMonth65&&typeof stops27563==='function')parentPrepMonth65=function(...a){
+ let was=false,q0=null;
+ try{q0=typeof parentState65==='function'?parentState65().prep:null;was=!!(s?.clock&&(s.clock.running||s.clock.resumeAfterChoice||(typeof holds27563==='function'&&holds27563())));}catch(e){}
+ const st0=q0?.status;
+ const out=B382.parentPrepMonth65.apply(this,a);
+ try{
+  const q=parentState65().prep;
+  if(was&&q&&q===q0&&st0==='preparing'&&q.status==='ready'&&s?.clock&&!s.dead)
+   s.clock.stop27563=[...stops27563().filter(x=>!(x&&x.kind==='parenthood65')),{kind:'parenthood65',id:q.id}].slice(-12);
+ }catch(e){console.error(e);}
+ return out;
+};
+if(B382.holdOne27563)holdOne27563=function(st,...a){
+ if(st?.kind!=='parenthood65')return B382.holdOne27563.call(this,st,...a);
+ try{
+  const ref={kind:st.kind,id:st.id};
+  if(!decisionActive24(ref))return false;
+  const q=decisionRecord24(ref);
+  return !!q&&q.status==='ready'&&!((q.snoozed??-1)>s.clock.ticks);
+ }catch(e){return false;}
 };
