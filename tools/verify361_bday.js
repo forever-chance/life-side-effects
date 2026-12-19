@@ -135,7 +135,7 @@ const EXTRA361 = () => {
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. новый код случайных чисел игры не тратит, без lookbehind и верхних let/var');
       check(BASE || /birthday361/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-361.txt')) && /verify361_bday/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs/plans/birthday/texts-361.md')), '0. CLAUDE.md, CHANGES-361.txt, release-suite.sh, тексты для владелицы');
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
-      check(BASE || /fn:'bday361a'/.test(dd) && /fn:'bday361s'/.test(dd) && /pendingClass277\.ask361=/.test(dd) && /personKey277=\/\^\(Подарок\|Перевод на день рождения\|/.test(dd), '0. классы записей и окна — строками в director277-data.js');
+      check(BASE || /fn:'bday361a'/.test(dd) && /fn:'bday361s'/.test(dd) && /pendingClass277\.ask361=/.test(dd) && /personKey277=\/\^\((?:[^)]*\|)?Подарок\|Перевод на день рождения\|/.test(dd) /* 380: с 377 перед ними — свои заголовки */, '0. классы записей и окна — строками в director277-data.js');
       if (!BASE) {
         const c = {}; new Function('ctx', fs.readFileSync(path.join(ROOT, 'birthday361-data.js'), 'utf8') + ';ctx.W=bday361Country;ctx.D=bday361Def;ctx.T=T361;')(c);
         const L = require('./lib/countries'), CC = L.ALL.slice();

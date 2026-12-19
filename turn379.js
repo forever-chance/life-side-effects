@@ -248,7 +248,7 @@ function vars379(k, d) {
    // Мечта — всегда; деньги лежат (на счёте год расходов, вложений нет) — вложения 378; есть дети, завещания нет —
    // завещание 275.82; остальное место — наставничество.
    add('dream', () => { goal379('travel', 'travel'); launch379('travel52'); }, { goal: 1 });
-   if (fnOk379('investMenu378') && (typeof on378 !== 'function' || on378()) && fin379(s.cash) >= fin379(countries[s.country]?.cost) && !(fin379(s.invest378?.val) > 0)) add('money', () => investMenu378());
+   if (fnOk379('investMenu378') && (typeof on378 !== 'function' || on378()) && fin379(s.cash) >= fin379(countries[s.country]?.cost) && !(capital379() - fin379(s.cash) > 0) /* 380: s.invest378.val — объект {v, cc, t}, Number(…) — NaN: «вложений нет» было всегда; теперь — по value378 */) add('money', () => investMenu378());
    if (fnOk379('willMenu27582') && !s.will27582 && (s.people || []).some(p => ownKid379(p))) add('will', () => willMenu27582());
    if (out.length < 3 && fnOk379('mentoringMenu194')) add('teach', () => mentoringMenu194());
    if (out.length < 3 && fnOk379('willMenu27582') && !out.some(v => v.id === 'will')) add('will', () => willMenu27582());

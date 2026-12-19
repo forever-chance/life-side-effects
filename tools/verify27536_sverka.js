@@ -500,7 +500,7 @@ async function page(browser, { seed = 27536, country = 'de', age = '18', gender 
         changesMenu68(); out.changes = $('#modal').innerText.slice(0, 300); __close();
         return out;
       });
-      check(r && r.grey && (BASE ? false : r.grey.disabled) && /Встреча уже назначена/.test(r.grey.hint), '18. «Предложить другое»: ни одной доступной встречи — серая, с причиной', r?.grey);
+      check(r && r.grey && (BASE ? false : r.grey.disabled) && /Встреча уже назначена|Следующая встреча — с /.test(r.grey.hint) /* 380: с 273.10 причина с датой — «Следующая встреча — с …» */, '18. «Предложить другое»: ни одной доступной встречи — серая, с причиной', r?.grey);
       check(r && r.ok && !r.ok.disabled && /^Предложить другое · /.test(r.other.title) && r.other.back, '18. в окне вариантов — «Назад»', r?.other);
       check(r && Array.isArray(r.mom) && !r.mom.some(l => /^Свидания|^Близость и время пары/.test(l)) && r.mom.some(l => /^Дружеские встречи/.test(l)), '19. «Встречи» с мамой — без «Свиданий» и «Близости»', r?.mom);
       check(r && Array.isArray(r.friend) && r.friend.some(l => /^Свидания/.test(l)), '19. со взрослым другом «Свидания» на месте', r?.friend);

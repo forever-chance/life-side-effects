@@ -61,7 +61,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF374 || '48f70e78') + ' -- "*.js"', { cwd: ROOT }) /* 380: файлы, правленые самой 374 (а не всё после REF: director277-data.js с 375 — ?v=317.x) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(37[4-9]|3[8-9]\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=374 у правленых файлов игры (' + game.length + ')', bad);
@@ -69,7 +69,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check(/374 «Аргентина, К0 и Д1»/.test(claude.slice(0, 8000)) && /Аргентина, основа с 374/.test(claude), '0. CLAUDE.md: сборка 374 и раздел «Аргентина, основа»');
+    check(/374 «Аргентина, К0 и Д1»/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) && /Аргентина, основа с 374/.test(claude), '0. CLAUDE.md: сборка 374 и раздел «Аргентина, основа»');
     check(!!rd('CHANGES-374.txt'), '0. CHANGES-374.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));

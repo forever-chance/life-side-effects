@@ -63,13 +63,13 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[6-9]|3[7-9]\\d)(\\.\\d+)?"').test(INDEX || ''));
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[6-9]|3[7-9]\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"' /* 380: director277-data.js — ?v по номеру кэша */).test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=366 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(13\d|1[4-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.130 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check(/366 «Кения, основа»/.test(claude.slice(0, 8000)) && /Кения, основа с 366/.test(claude), '0. CLAUDE.md: сборка 366 и раздел «Кения, основа»');
+    check(/366 «Кения, основа»/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) && /Кения, основа с 366/.test(claude), '0. CLAUDE.md: сборка 366 и раздел «Кения, основа»');
     check(!!rd('CHANGES-366.txt'), '0. CHANGES-366.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));

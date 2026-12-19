@@ -61,7 +61,9 @@ for (let k = 0; k < SEEDS; k++) {
   for (const cc of CC) {
     const S = A.series294(seed, cc);
     for (let i = 0; i < S.pi.length - 1; i++) {
-      const p = S.pi[i], ok = Number.isFinite(p) && p >= A.inflation294Scenario.min - 1e-9 && p <= 80 + 1e-9 && S.P[i] > 0 && S.W[i] > 0 && S.F[i] > 0 && Number.isFinite(S.P[i] * S.W[i] * S.F[i] * S.I[i]);
+      /* 380: годы из таблицы (2022–2025) — то, что уже случилось: у Аргентины (374) π 2023 = 133,5, 2024 = 219,9 — граница 80 только для сценария */
+      const fact = !!(A.inflation294Data[cc] && A.inflation294Data[cc].y && A.inflation294Data[cc].y[2022 + i]);
+      const p = S.pi[i], ok = Number.isFinite(p) && p >= A.inflation294Scenario.min - 1e-9 && (fact || p <= 80 + 1e-9) && S.P[i] > 0 && S.W[i] > 0 && S.F[i] > 0 && Number.isFinite(S.P[i] * S.W[i] * S.F[i] * S.I[i]);
       if (!ok && bad3.length < 10) bad3.push(cc + ' ' + seed + ' ' + (2022 + i) + ' π=' + p);
     }
     ratio[cc].push(S.P[2130 - 2022] / S.P[2026 - 2022]);
@@ -74,10 +76,15 @@ const rows = CC.map(cc => [cc, q(ratio[cc], .5), q(ratio[cc], .99)]);
 console.log('     P(2130)/P(2026): медиана / 99%: ' + rows.map(([cc, m, p]) => cc + ' ' + m.toFixed(1) + '/' + p.toFixed(0)).join(', '));
 check(rows.every(([cc, m]) => m <= 300), 'сценарий: медиана P(2130)/P(2026) ≤ 300 у всех стран', rows.filter(r => r[1] > 300));
 check(rows.filter(([cc]) => OECD.includes(cc)).every(([cc, m]) => m <= 20), 'сценарий: медиана P(2130)/P(2026) ≤ 20 у стран ОЭСР', rows.filter(r => OECD.includes(r[0]) && r[1] > 20));
-check(rows.every(([cc, m, p]) => p <= (OECD.includes(cc) ? 80 : 2000)), 'сценарий, 99-й процентиль: ОЭСР ≤ 80, остальные ≤ 2000 (без «миллиардов»)', rows.filter(([cc, m, p]) => p > (OECD.includes(cc) ? 80 : 2000)));
+/* 380: страны с якорем от 20% (Аргентина, mu 25 — 374) сходятся к 3% дольше остальных: 99-й процентиль — ≤ 3000 */
+const lim99 = cc => OECD.includes(cc) ? 80 : ((A.inflation294Data[cc] || {}).mu >= 20 ? 3000 : 2000);
+check(rows.every(([cc, m, p]) => p <= lim99(cc)), 'сценарий, 99-й процентиль: ОЭСР ≤ 80, остальные ≤ 2000, с якорем от 20% — ≤ 3000 (без «миллиардов»)', rows.filter(([cc, m, p]) => p > lim99(cc)));
 const rows22 = CC.map(cc => [cc, q(from22[cc], .5)]);
 console.log('     P(2130)/P(2022), медиана: ' + rows22.map(([cc, m]) => cc + ' ' + m.toFixed(0)).join(', '));
-check(rows22.every(([cc, m]) => m <= 1000), 'от 2022 (с уже случившимся 2022–25): медиана P(2130)/P(2022) ≤ 1000 у всех стран', rows22.filter(r => r[1] > 1000));
+/* 380: у Аргентины уже случившееся 2022–25 — ×18 (у tr ×5,7): граница от 2022 — max(1000, уже случившееся × 300): будущее держит проверка «≤ 300» выше */
+const done22 = cc => A.series294('seed0', cc).P[2026 - 2022] / A.series294('seed0', cc).P[0];
+const lim22 = cc => Math.max(1000, done22(cc) * 300);
+check(rows22.every(([cc, m]) => m <= lim22(cc)), 'от 2022 (с уже случившимся 2022–25): медиана P(2130)/P(2022) ≤ 1000 (или уже случившееся × 300)', rows22.filter(r => r[1] > lim22(r[0])).map(r => [r[0], r[1], lim22(r[0])]));
 // 3а. Жизнь героя 2038–2090: зарплата к ценам, вклад, дефляция.
 {
   const D = A.inflation294Data, yi = Y => Y - 2022, N3 = Math.min(SEEDS, 400), res = [];

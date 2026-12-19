@@ -367,11 +367,11 @@ async function page(browser, { seed = 303, country = 'nl', gender = 'm', viewpor
       // ---------- 5. Мысли ----------
       const r5 = await ev(pg, () => {
         __noise(); const out = {};
-        __adult({ cc: 'nl', age: 36 }); /* 275.93: «на пятом десятке» — только в 34–39 лет */
+        __adult({ cc: 'nl', age: 36 }); /* 275.93: «на пятом десятке» — только в 34–39 лет */ if (s.fix27593) delete s.fix27593.th;
         const cs = candidateList2771().filter(c => /303$/.test(c.src)); out.keys = cs.map(c => c.key);
         const c2 = cs.find(c => c.key === 'home303:th-02');
         if (c2) { const m = { ...c2.make(), src: c2.src, key: c2.key }; out.text = m.text; out.acts = acts2771(m).map(a => a.label); out.still = still2771(m); }
-        __adult({ cc: 'nl', age: 28, ptraits: ['trait-21'], job: true, cash: 1e6 });
+        __adult({ cc: 'nl', age: 28, ptraits: ['trait-21'], job: true, cash: 1e6 }); if (s.fix27593) delete s.fix27593.th; /* 380: __adult не сбрасывает s.fix27593 — счётчик 275.93 «текст не чаще раза в 60 мес.» от окон раздела 3 прятал th-03 */
         const cs3 = candidateList2771().filter(c => /303$/.test(c.src)); out.keys3 = cs3.map(c => c.key); const c3 = cs3.find(c => c.key === 'home303:th-03');
         if (c3) { const m = { ...c3.make(), src: c3.src, key: c3.key }; out.text3 = m.text; out.acts3 = acts2771(m).map(a => a.label); }
         return out;

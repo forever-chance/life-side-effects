@@ -97,7 +97,10 @@ async function page(browser, { seed = 308, country = 'de', age = '18', gender = 
       else {
         check(!r.missing.length && !r.bad.length, '1. таблица wallets308Country — все 25 стран, числа в пределах, уверенность В/С/Н', { missing: r.missing, bad: r.bad });
         const mids = Object.entries(r.sim).map(([cc, x]) => [cc, +x.mid.end.toFixed(1)]);
-        check(mids.every(([, v]) => v >= 1 && v <= 60), '1. средний взрослый к 67 годам: 1…60 месяцев расходов (а не сотни)', mids);
+        /* 380: без индекса (INF=off) у новых стран (ke, ar) нет поправки корзины 294.3 (nu) — расходы выше зарплат, копить нечего:
+           граница — только у исходных 25 (с индексом — у всех) */
+        const L380 = require('./lib/countries'), off380 = process.env.INF === 'off';
+        check(mids.every(([cc, v]) => (off380 && L380.isNew && L380.isNew(cc)) || v >= 1 && v <= 60), '1. средний взрослый к 67 годам: 1…60 месяцев расходов (а не сотни)' + (off380 ? ' — без индекса: исходные 25 стран' : ''), mids);
         // 294.3: в бедных странах (уровень ниже 0,6 Германии) и прежняя формула много не копит — сравнение только для остальных.
         check(Object.entries(r.old).filter(([cc]) => !(r.T?.[cc] < .6)).every(([, v]) => v > 150), '1. прежняя формула давала сотни месяцев (страны от 0,6 Германии)', Object.fromEntries(Object.entries(r.old).map(([k, v]) => [k, Math.round(v)])));
         check(Object.values(r.sim).every(x => x.poor.max < .5), '1. доход не выше нужд — не копит', Object.fromEntries(Object.entries(r.sim).map(([k, x]) => [k, +x.poor.max.toFixed(2)])));

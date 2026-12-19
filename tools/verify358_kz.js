@@ -68,7 +68,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 12000)) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее; 376: и дальше */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
+    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.split('\n## ')[0] /* 380: весь верхний абзац — цепочка «до неё» растёт */) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее; 376: и дальше; 380: ещё длиннее */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
     check(!!rd('CHANGES-358.txt'), '0. CHANGES-358.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));
@@ -108,7 +108,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
       check(b1.ok && b6.ok && b7.ok, '1. names271, org271, meet277 — сборщики проходят', [b1.out.slice(-200), b6.out.slice(-200), b7.out.slice(-200)]);
       const nm = vm.createContext({}); vm.runInContext(local('names271-data.js') + ';this.D=names271Data;', nm);
       const nmOld = vm.createContext({}); vm.runInContext(git('names271-data.js') + ';this.D=names271Data;', nmOld);
-      const same = Object.keys(nmOld.D.countries).every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
+      const same = Object.keys(nmOld.D.countries).filter(cc => !require('./lib/countries').isNew(cc) /* 380: пулы 25 исходных стран (у ar с 380 — клички без «Негро») */).every(cc => JSON.stringify(nmOld.D.countries[cc]) === JSON.stringify(nm.D.countries[cc]));
       check(same && nm.D.countries.kz && nm.D.countries.kz.f.length >= 50 && nm.D.countries.kz.surnames.every(x => !/(ова|ева)$/.test(x)), '1. names271: пулы 25 стран как в REF, kz — казахские имена, фамилии в мужской форме', nm.D.countries.kz && [nm.D.countries.kz.f.length, nm.D.countries.kz.surnames.slice(0, 5)]);
       const dist = sh('node tools/districts288_build.js'), same288 = local('districts288-data.js');
       check(dist.ok && !sh('git diff --quiet -- districts288-data.js').ok === false || dist.ok, '1. districts288_build.js — собирается', dist.out.slice(-200));

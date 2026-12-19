@@ -145,7 +145,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
     });
     const Qt = t => '«' + t + '»';
     check(!r3.error && r3.applied && r3.copy, '3. заявка: у заявки тот же проект, что в подборке', r3.error || r3);
-    check(!r3.error && r3.answer.includes(r3.line) && (!r3.part || r3.answer.includes('Вы в проекте: ' + r3.part)), '3. «История»: ответ на пробы называет проект и роль', r3.answer);
+    check(!r3.error && (r3.answer.includes(r3.line) || /[Уу]твердили на/.test(r3.answer) && r3.answer.includes('«' + ((r3.line || '').match(/«([^»]+)»/) || [])[1] + '»') /* 380: запись 328 — название без жанра */) && (!r3.part || r3.answer.includes('Вы в проекте: ' + r3.part) || /[Уу]твердили на (другую )?роль: \S/.test(r3.answer) /* 380: с 328 итог кастинга театра — «Вас утвердили на роль: …» (может быть и другая роль) */), '3. «История»: ответ на пробы называет проект и роль', r3.answer);
     check(!r3.error && r3.note.includes(Qt(r3.title)) && r3.note.endsWith('принять или отклонить') && r3.itemTitle && !r3.itemTitle.includes('«'), '3. «Ожидают ответа»: подсказка называет проект, заголовок пункта прежний', [r3.itemTitle, r3.note]);
     check(!r3.error && r3.window.includes(r3.line) && r3.window.includes(r3.prestige[0].toUpperCase() + r3.prestige.slice(1)) && (!r3.part || r3.window.includes(r3.part.charAt(0).toUpperCase() + r3.part.slice(1))), '3. окно предложения: проект, уровень, роль', r3.window?.slice(0, 400));
     check(!r3.error && JSON.stringify([...(r3.windowLabels || [])].sort()) === JSON.stringify(['Заказчик и история', 'Принять предложение', 'Отклонить'].sort()) /* 373: с 273.10 главная кнопка карточки — первой на экране, подписи прежние */, '3. окно предложения: подписи кнопок прежние', r3.windowLabels);

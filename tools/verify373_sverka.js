@@ -78,7 +78,7 @@ async function page(browser, { country = 'ru', seed = 373, gender = 'f', age = 3
   if (want(0)) {
     const ORD = require('./order_check.js'), order = ORD.scripts(INDEX0);
     const i = order.indexOf('fixes373.js'), d = order.indexOf('fixes373-data.js');
-    check(!BASE && d >= 0 && i === d + 1 && order.indexOf('prof371.js') === d - 1 && order[i + 1] === 'fixes27590-data.js', '0. index.html: fixes373-data.js и fixes373.js — сразу после prof371.js, перед fixes27590-data.js', order.slice(d - 1, i + 2));
+    check(!BASE && d >= 0 && i === d + 1 && order.indexOf('prof371.js') === d - 1 && order.indexOf('fixes27590-data.js') > i && require('./order_check').tail(order, i, order.indexOf('fixes27590-data.js')) /* 380: за ним — файлы 375–380 */, '0. index.html: fixes373-data.js и fixes373.js — сразу после prof371.js, перед fixes27590-data.js', order.slice(d - 1, i + 2));
     check(!BASE && ORD.tail(order, 'fixes373.js', 'bootstrap61.js') && ORD.tail(order, 'prof371.js', 'bootstrap61.js'), '0. order_check: после fixes373 — только допустимое', ORD.bad(order, 'fixes373.js', 'bootstrap61.js'));
     check(!BASE && /fixes373-data\.js\?v=373/.test(INDEX0) && /fixes373\.js\?v=373/.test(INDEX0) && ['elder311-data.js', 'finale309-data.js', 'fertility335.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=3(7[3-9]|[89]\\d)').test(INDEX0)), '0. ?v=373 у новых и правленых файлов');
     const oa = D('offline-assets.json');

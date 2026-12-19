@@ -257,6 +257,9 @@ run verify378_invest env INF=off node tools/verify378_invest.js
 # 379 «Возрастные переломы»: каждый перелом — условия, окно через шлюз, варианты ведут в прежние окна и цели 296, лимиты при показе, мысль-предвестник, черты, финал; без флага — s побайтово (с индексом и INF=off).
 run verify379_turn.inf node tools/verify379_turn.js
 run verify379_turn env INF=off node tools/verify379_turn.js
+# 380 «Сверка №23»: стыки 374–379 — «Деньги — в дело» только без вложений, «Скоро пенсия» со вложениями, «Переехать ближе», продолжение 274 с вложениями и переломами, старое сохранение 376, Аргентина со вложениями — с индексом и INF=off.
+run verify380_sverka.inf node tools/verify380_sverka.js
+run verify380_sverka env INF=off node tools/verify380_sverka.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3
