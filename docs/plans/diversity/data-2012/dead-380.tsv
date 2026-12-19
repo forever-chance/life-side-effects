@@ -1,0 +1,200 @@
+## Окна очереди, ни разу
+businessMode263	business263.js:40
+bzHire272	business272.js:984
+bzModel272	business272.js:998
+call307	camps307.js:540
+clubAnswer86	social86.js:20
+clubProposal86	social86.js:17
+competitor266	biz312.js:76 business266.js:32
+conflict	game.js:102
+fickle2772	traits2772.js:667
+free27585	fixes27585.js:571
+fs300	childhood300.js:433 childhood300.js:434 childhood300.js:435
+gpp300	childhood300.js:537
+grudge2772	traits2772.js:724
+homebody2772	traits2772.js:736
+jealous2772	traits2772.js:700
+jl300	childhood300.js:376 childhood300.js:383
+kid2781	where2781.js:295 where2781.js:364
+kidSon289	childhood289.js:956
+lover27585	fixes27585.js:544 fixes27585.js:550
+lsp300	childhood300.js:487
+move	chapter.js:48 game.js:86
+past27585	fixes27585.js:1058
+petPair2772	fixes27547.js:112
+petPromise291	pets291.js:727
+preg27585	fixes27585.js:813 fixes27585.js:828 fixes27585.js:850
+preg289	childhood289.js:442 childhood289.js:1087
+pregBoy289	childhood289.js:442 childhood289.js:1088
+pregReact289	childhood289.js:452 childhood289.js:571
+pregTell289	childhood289.js:553 childhood289.js:554
+pregWhat289	childhood289.js:574 childhood289.js:601 childhood289.js:1148
+preparedGoal	clock.js:32
+rentScene	events.js:19 events.js:63
+rev27588	fixes27588.js:671
+reveal27585	fixes27585.js:262
+rival2772	traits2772.js:621
+run289	childhood289.js:602 childhood289.js:673 childhood289.js:683
+runNext289	childhood289.js:725 childhood289.js:780
+sib300	childhood300.js:445 childhood300.js:452
+test27585	fixes27585.js:1135
+workRight2756	fixes2756.js:14 fixes2756.js:35
+
+## Записи, ни разу
+: не взяли	career337-data.js:118
+Аванс возвращён	cinema327-data.js:103
+Агент отказал	stage328-data.js:91
+Акция	biz329-data.js:195 biz329.js:547
+Алименты пересмотрены	divorce341-data.js:217
+Без агента	stage328-data.js:93
+Без ответа	fixes27585-data.js:533
+Без праздника	fixes27580-data.js:100 fixes27580-data.js:121
+Без суда	fixes27585-data.js:484
+Без тайн	fixes27585-data.js:153
+Близнецов	twins287-data.js:117 twins287.js:327
+Больше не тайна	fixes27585-data.js:354 fixes27585-data.js:362
+Бросает курить	habits2811-data.js:87
+В труппе	injury315-data.js:90 troupe317.js:375
+Вернулась беременной	fixes2738-data.js:70
+Внук	aging58.js:26 childhood289.js:1008
+Встречи с детьми	divorce341-data.js:181
+Второго брака не будет	fixes27588-data.js:201
+Выбор	fixes27585-data.js:259
+Гости не приехали	mirror323-data.js:99
+Две полоски	childhood289-data.js:213 childhood289-data.js:214
+Дети знают	fixes27588-data.js:123 fixes27588-data.js:124
+Дети теперь с вами	fixes27581-data.js:99
+Договорились о границах	fixes27588-data.js:119
+Договорились о деньгах	fixes27585-data.js:477
+Договорённость остаётся	fixes27588-data.js:118
+Долг дела списан	fixes27592-data.js:63
+Долг по алиментам взыскан	divorce341-data.js:224
+Долг по алиментам погашен	divorce341-data.js:229
+Долг списан	idol354-data.js:506 money344-data.js:125
+Доработка закончена	books326-data.js:82 books326.js:263
+Едете с семьёй	where2781-data.js:88 where2781-data.js:90
+Ежемесячное пожертвование	fixes27582-data.js:136
+Жена знает	fixes27588-data.js:215
+Жена против	fixes27588-data.js:190
+Жена ушла	fixes27588-data.js:216
+Записали без спроса	mirror342-data.js:58
+Запуск в производство	cinema327-data.js:145
+Кинофестиваль	cinema327-data.js:163 cinema327-data.js:164
+Книга клуба	catalog245.js:100 feed267.js:18
+Консультация	student320-data.js:77 student320-data.js:78
+Концерт	concerts292.js:410 concerts292.js:432
+Марафон	troupe317-data.js:102 volunteer348-data.js:192
+Навык обновлён	skills318-data.js:128
+Не пойдёт работать	circles347-data.js:69
+Не признали	fixes27585-data.js:478
+Не скинулись	elder338-data.js:115
+Не утвердили	stage328-data.js:33
+Недоверие	fixes27585-data.js:210
+Незапланированный помёт	fixes2738-data.js:69
+Новая кухня	biz329-data.js:195
+Новая постановка	catalog245.js:100 stage328-data.js:59
+Новая секция	mirror342-data.js:58
+Новая школа	fixes27578-data.js:145
+Новость	chapter.js:84 fixes27585-data.js:438
+Новость для семьи	fixes27585-data.js:534
+Ночной показ	troupe317-data.js:102
+Обещает курить меньше	habits2811-data.js:87
+Обещание выполнено	camps307-data.js:117
+Обещание не выполнено	pets291-data.js:148
+Обещание переносится	camps307-data.js:125
+Обещание снято	camps307-data.js:126
+Обошлось	fixes27585-data.js:209
+Опцион истёк	books326-data.js:92
+Опцион продан	cinema327-data.js:136
+Опцион продлён	books326-data.js:90
+Остаётесь вместе	fixes27585-data.js:256
+Остаётесь отцом	fixes27585-data.js:554
+Отец	aging58.js:27 autonomy55.js:12
+Открытые отношения	fixes27585-data.js:127 fixes27585-data.js:132
+Отложенный разговор	fixes27585-data.js:261 game.js:91
+Отношения вне пары	fixes27588-data.js:94 fixes27588-data.js:95
+Отношения вне пары закончились	fixes27588-data.js:96
+Отцовство оспорено	fixes27585-data.js:555
+Папу	org271-data.js:8028
+Пауза в отношениях	fixes27586-data.js:226 fixes27586-data.js:227
+Первая встреча	fixes27585-data.js:532
+Переезд не состоялся	fixes2759.js:387 mirror323-data.js:59
+Переезжает к вам	mirror323-data.js:57
+Питч	cinema327-data.js:121 cinema327-data.js:122
+Подарок издалека	family340-data.js:92
+Поддержали	family340-data.js:91
+Подумать	books326-data.js:105 chapter.js:145
+Пожертвование	fixes27582-data.js:132 fixes27582-data.js:134
+Поживёте у родных	where2781-data.js:100
+Поздравили издалека	family340-data.js:90
+Пока не вместе	fixes27584-data.js:85 fixes27584-data.js:86
+Показ	catalog245.js:108 creative2752.js:763
+Показ своего фильма	troupe317-data.js:102
+Помощь с уроками	student320-data.js:50
+После паузы	chapter.js:49 fixes27586-data.js:228
+Права вернулись	cinema327-data.js:147
+Права на экранизацию	books326-data.js:88 books326-data.js:89
+Правда	fixes27585-data.js:402 fixes27585-data.js:501
+Правда для тайного партнёра	fixes27585-data.js:178
+Правда открылась	fixes27585-data.js:346 fixes27585-data.js:351
+Правки	cinema327-data.js:128 cinema327-data.js:142
+Премьера в театре	stage328-data.js:66
+Пробы	cinema327-data.js:54 cinema327-data.js:73
+Пропущенные встречи	divorce341-data.js:184
+Просится в труппу	fixes27571.js:208 troupe317.js:628
+Прямой вопрос	fixes27585-data.js:380 fixes27585-data.js:386
+Разговор не получился	fixes27585-data.js:211
+Разговор не состоялся	fixes27580-data.js:86
+Распределение ролей	stage328-data.js:62
+Рассрочки не будет	divorce341-data.js:154
+Ребёнок вымотан	fixes27526.js:304
+Ребёнок из прошлого	fixes27585-data.js:531
+Ребёнок на стороне	fixes27585-data.js:430 fixes27585-data.js:432
+Ребёнок родился	fixes27585-data.js:479
+Режиссура	cinema327-data.js:156 creative-specialties184.js:4
+Рекомендации не будет	circles347-data.js:60
+Ретроспектива	films269.js:168 troupe317-data.js:102
+Решение суда о детях	fixes27581-data.js:87
+Родители без пары	fixes27585-data.js:476 relationships.js:36
+Родители знают	fixes27588-data.js:126 fixes27588-data.js:127
+Свадьба не состоялась	fixes27580-data.js:118
+Связь закончилась	fixes27585-data.js:179
+Секрет перестал быть секретом	fixes27585-data.js:218 fixes27585-data.js:255
+Секция брошена	fixes27310-data.js:93
+Секция на паузе	fixes27526.js:329
+Сессия	student320-data.js:75
+Смена отменена	camps307-data.js:120 camps307-data.js:121
+Снова в афише	business2861.js:247
+Снова только вдвоём	fixes27585-data.js:130 fixes27588-data.js:115
+Согласие жены	fixes27588-data.js:189
+Сотрудник из знакомых	circles347-data.js:68
+Спецпоказ	troupe317-data.js:102 troupe317.js:936
+Стажировка завершена	student320-data.js:84
+Стипендия не продлена	admission345-data.js:78
+Суд об отцовстве	fixes27585-data.js:480
+Суд отказал	fixes27588-data.js:192
+Суд разрешил	fixes27588-data.js:191
+Съёмки без вас	cinema327-data.js:93
+Съёмки закончены	cinema327-data.js:80
+Съёмки начались	cinema327-data.js:78
+Тайна	fixes27585-data.js:502
+Тайно — нет	fixes27584-data.js:87
+Творческий агент	stage328-data.js:81 stage328-data.js:89
+Телефон	fixes27585-data.js:393 fixes27585-data.js:394
+Тест за спиной	fixes27585-data.js:556
+Тест на отцовство	fixes27585-data.js:539 fixes27585-data.js:550
+Тройню	twins287-data.js:117
+Уговор выполнен	pets291-data.js:142 pets291-data.js:150
+Уговор не выполнен	pets291-data.js:144
+Уговор о секции	fixes27526.js:338
+Ультиматум без последствий	fixes27585-data.js:294
+Уроки вместе	mirror324-data.js:103 student320-data.js:54
+Утвердили	stage328-data.js:33
+Утвердили на другую роль	stage328-data.js:33
+Учёба на паузе	fixes27597-data.js:45 fixes27597-data.js:65
+Учёба — со следующего набора	admission345-data.js:72
+Фестивальный показ	cinema327-data.js:107 cinema327-data.js:109
+Фильм вышел	cinema327-data.js:151 cinema327-data.js:160
+Фильм по книге	books326-data.js:93
+Фильм снимут без вас	cinema327-data.js:149
+закончилась	career337-data.js:119 changes68.js:5

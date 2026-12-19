@@ -1,3 +1,8 @@
+// 20.12: FAM=1 (FAMP — доля, по умолчанию .6) — «живой игрок» ведёт семейную жизнь: с частью зёрен ищет пару, съезжается
+//   (к себе или к партнёру 377; нет своего жилья — снимает; доверие или напряжение мешают — свидания), женится, говорит о детях
+//   («Предложить год подготовки» 323 — согласие партнёра 275.62), заводит 1–3 детей: зачатие, после 10 попыток — ЭКО, у двух
+//   женщин — донорское ЭКО, у двух мужчин — усыновление вдвоём или суррогатное материнство, где по закону можно. В W.player — fam,
+//   kidsWant, fl (журнал семейных ходов). К имени файла — _fam.
 // 379: TURN379=1 — ещё window.__turn379On («Возрастные переломы»): окна переломов отвечает стенд, как любые окна; к имени
 //   файла — _turn.
 // 378: INVEST378=1 — ещё window.__invest378On («Вложения и траты»); «живой игрок» (PROBE=3) с чётным зерном вкладывает (window.__INV):
@@ -153,10 +158,81 @@ function probe() {
 }
 
 
+function dates20(P, G, T, FL) {
+  // свидание с партнёром раз в 3 месяца, когда отношения просели (доверие, напряжение)
+  if (T - (G.date20 ?? -99) < 3) return; G.date20 = T;
+  const run = typeof forceRun276 === 'function' ? forceRun276 : f => f();
+  for (const k of ['dateWalk', 'restaurant', 'cinema', 'home']) { try { let ok = false; run(() => { ok = planMeeting53(P.id, k); }); if (ok) { FL('date20 ' + k); break; } } catch (e) {} }
+  if (document.querySelector('#modal').open) closeModal();
+}
+function fam20(P, G, T, L) {
+  // Семейный ход «живого игрока» (FAM=1): съехаться → (свадьба) → разговор о детях → зачатие / ЭКО / донор / усыновление.
+  // true — что-то сделано в этом месяце.
+  const FL = m => { if (G.fl.length < 200) G.fl.push(s.age + ' ' + m); L(m); };
+  const kids = s.people.filter(p => p.alive && /^(Ребенок|Сын|Дочь)$/.test(p.role)).length;
+  if (!P.cohabit && T - G.coh >= 4 && s.age >= 19) {
+    G.coh = T; let to = false;
+    let w3 = '', w7 = 'нет 377'; try { w3 = heroCohabitWhy323(P) || ''; } catch (e) {} try { if (window.__move377On && typeof toPartnerWhy377 === 'function') w7 = toPartnerWhy377(P) || ''; } catch (e) {}
+    if (!w7 && (w3 || G.cohF || Math.random() < .5)) to = true;
+    if (w3 && w7) {
+      FL('coh why ' + String(w3).slice(0, 50) + ' | ' + String(w7).slice(0, 50));
+      // как живой человек: снять своё жильё, чтобы съехаться; если мешают доверие или напряжение — свидание
+      if (/своё или съёмн/.test(w3) && s.housing && ['parents', 'host'].includes(s.housing.mode) && T - (G.rent20 ?? -99) >= 6) {
+        G.rent20 = T;
+        try { let best = null; for (const kind of ['flat', 'room']) { const m = market41('rent', kind); for (const q of (m && m.listings) || []) { const x = houseMoveQuote41(q); if (x && x.needed <= s.cash * .8 && (!best || q.rent < best.rent)) best = q; } } if (best) { const r = rentHouse41(best); FL('rent own ' + r); if (document.querySelector('#modal').open) closeModal(); return true; } else FL('rent none'); } catch (e) { FL('rent err ' + String(e).slice(0, 80)); }
+      }
+      if (/Доверие|Напряжение/.test(w3 + w7)) dates20(P, G, T, FL);
+      return false;
+    }
+    try { if (to) { const r = toPartnerAsk377(P.id, { auto: true }); FL('to partner ' + r); G.cohF = !r ? 0 : G.cohF; if (document.querySelector('#modal').open) closeModal(); } else { const r = requestHousehold54('cohabit', true); G.cohF = !r; FL('cohabit ' + r); } } catch (e) { FL('coh err ' + String(e).slice(0, 80)); }
+    return true;
+  }
+  if (P.cohabit && !P.married && !(s.wed359 && s.wed359.eng && s.wed359.eng.st === 'eng') && T - G.mar >= 9 && s.age >= 21 && Math.random() < .8) {
+    G.mar = T; try { marriageDialog(P.id); const b = [...document.querySelectorAll('#modal button:not([disabled])')].find(b => /Сделать предложение/.test(b.textContent)); if (b) b.click(); FL('marry ' + !!b + ' ' + P.married); } catch (e) { FL('marry err ' + String(e).slice(0, 80)); }
+    return true;
+  }
+  if (kids >= G.kidsWant || s.age > 46 || T - G.kid < 3) return false;
+  let busy = false; try { busy = fertilityBusy(); } catch (e) {}
+  if (busy) return false;
+  let x = null; try { x = pair27519(); } catch (e) { return false; }
+  const her = x.kind === 'mf' ? (s.gender === 'f' ? s.age : P.age) : s.age;
+  if (her > 44 && x.kind === 'mf') return false;
+  // согласие партнёра: «не готов», «не хочет (больше) детей» — разговор и год подготовки 323
+  let why = ''; try { why = typeof consentWhy27562 === 'function' ? consentWhy27562(P) : (consent27519(P) ? '' : 'нет'); } catch (e) {}
+  if (why) {
+    if (T - G.kask < 6) return false;
+    G.kask = T; let kw = ''; try { kw = kidsWhy323(P); } catch (e) { kw = 'err'; }
+    if (kw) { FL('kidsWhy ' + kw.slice(0, 60) + ' | ' + why.slice(0, 50)); if (/напряжени/i.test(kw)) dates20(P, G, T, FL); return false; }
+    try { const r = kidsAsk323(P.id); FL('kidsAsk ' + r + ' consent ' + !!P.childConsent + ' | ' + why.slice(0, 50)); } catch (e) { FL('kidsAsk err ' + String(e).slice(0, 80)); }
+    if (document.querySelector('#modal').open) closeModal();
+    return true;
+  }
+  G.kid = T;
+  try {
+    if (x.kind === 'mf') {
+      const method = (G.tries >= 10 && her >= 32) || (G.tries >= 18) ? 'ivf' : 'natural';
+      const w = typeof ownWhy27562 === 'function' ? ownWhy27562(method) : '';
+      if (w) { FL('own ' + method + ' ' + w.slice(0, 60)); if (method === 'ivf' && /денег/.test(w)) { G.tries = 0; } return false; }
+      fertilityMenu(method);
+      const b = [...document.querySelectorAll('#modal button:not([disabled])')].find(b => /^\s*(Попробовать в этом месяце|Оплатить цикл ЭКО)/.test(b.textContent));
+      if (b) { b.click(); G.tries++; FL('conceive ' + method + ' try ' + G.tries); } else FL('conceive nobtn');
+      if (document.querySelector('#modal').open) closeModal();
+      return true;
+    }
+    if (x.kind === 'ff' && G.tries < 4 && typeof startDonor27519 === 'function') { const r = startDonor27519(s.country); G.tries++; FL('donor ' + r); if (r) return true; }
+    if (typeof startAdoption27519 === 'function') { const r = startAdoption27519('pair'); FL('adopt ' + r + ' ' + (r ? '' : (adoptWhy27519(x, 'pair') || 'money'))); if (r) return true; }
+    if (x.kind === 'mm' && typeof surrBest27519 === 'function') { const q = surrBest27519(x); if (q && expenseAvailable231() >= q.cost) { const r = startSurrogacy27519(q.dest); FL('surrogacy ' + q.dest + ' ' + r); return !!r; } FL('surrogacy none ' + (q ? Math.round(q.cost) : '-')); }
+  } catch (e) { FL('kid err ' + String(e).slice(0, 120)); }
+  return false;
+}
+
 function player() {
   // «Живой игрок»: стиль на жизнь (career/steady/family/drifter), работа, учёба, пара, дети, жильё — без сценарного развода.
   if (s.dead || document.querySelector('#modal').open || s.pending.length) return;
   const G = window.__G = window.__G || (() => { const r = Math.random(); const style = r < .3 ? 'career' : r < .6 ? 'steady' : r < .85 ? 'family' : 'drifter'; return { style, kidsWant: style === 'family' ? 2 + Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3), partner: style === 'drifter' ? Math.random() < .3 : Math.random() < .85, uni: style === 'career' ? .9 : style === 'steady' ? .35 : style === 'family' ? .3 : .1, field: ['computing', 'medicine', 'law', 'engineering', 'business', 'education', 'arts', 'trade', 'service', 'health'][Math.floor(Math.random() * 10)], log: [], lastJob: -1, jT: -99, cT: -99, fT: -99, pT: -99, coh: -99, mar: -99, kid: -99, buy: -99 }; })();
+  // 20.12 FAM=1: часть жизней (зерно, доля FAMP — по умолчанию .6) ведёт семейную жизнь как живой человек: ищет пару,
+  //   съезжается, женится, говорит о детях («Предложить год подготовки» 323 — согласие партнёра), заводит одного-двух детей.
+  if (window.__FAM && G.fam == null) { G.fam = Math.random() < window.__FAM; if (G.fam) { G.partner = true; const r = Math.random(); G.kidsWant = r < .2 ? 1 : r < .85 ? 2 : 3; } else { G.kidsWant = Math.random() < .2 ? 1 : 0; } G.kask = -99; G.tries = 0; G.fl = []; }
   window.__STYLE = G.style;
   const T = s.clock.ticks, run = typeof forceRun276 === 'function' ? forceRun276 : f => f();
   const L = m => { if (G.log.length < 300) G.log.push(s.age + ' ' + m); };
@@ -205,7 +281,8 @@ function player() {
             if (q) { run(() => startDate18(q.id)); L('date ' + q.name + ' tasks ' + s.clock.tasks.filter(t => t.kind === 'romanceDate18').length); } else L('nodate pool ' + (r.pool || []).length + ' elig ' + (r.pool || []).filter(q => romanceEligible18(q)).length + ' exp ' + (r.pool || []).filter(q => q.expires18 >= T).length + ' known ' + known.length);
           }
         } catch (e) { L('rom err ' + String(e).slice(0, 100)); }
-      } else if (P && !P.cohabit && T - G.coh >= 8 && s.age >= 20) { G.coh = T; try {
+      } else if (P && G.fam && fam20(P, G, T, L)) { /* 20.12: семейный ход сделан */ if (document.querySelector('#modal').open) return; }
+      else if (P && !P.cohabit && T - G.coh >= 8 && s.age >= 20) { G.coh = T; try {
           // 377: «Переехать к партнёру» — когда к себе нельзя (нет своего жилья, партнёр далеко) или в половине случаев.
           let to = false;
           if (window.__move377On && typeof toPartnerWhy377 === 'function' && !toPartnerWhy377(P)) { let w = ''; try { w = heroCohabitWhy323(P); } catch (e) {} to = !!w || Math.random() < .5; }
@@ -293,6 +370,7 @@ async function life(browser, spec) {
     if (flags || true) { window.__RENT = 1; } if (flags) { if (P2) window.__P2 = 1; if (SCR) window.__SCRIPT = 1; if (SCR === 'force') window.__FORCE = 1; window.__news333Def = 'rand'; window.__auto325Def = 'some'; for (const k of ['__fate334On', '__remote336On', '__career337On', '__elder338On', '__kin339On', '__fam340On', '__div341On', '__mir342On', '__prac343On', '__money344On', '__adm345On', '__circ347On', '__vol348On', '__fu352On', '__chg351On', '__w353On', '__idol354On', '__idol367On', '__wed359On', '__bday361On', '__step363On']) window[k] = 1; if (BG350) window.__bg350On = 1; if (FON) window.__fon375On = 1; }
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
   if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
+  if (process.env.FAM === '1') await ctx.addInitScript(p => { window.__FAM = p; }, +(process.env.FAMP || .6));
   if (process.env.TURN379 === '1') await ctx.addInitScript(() => { window.__turn379On = 1; });
   if (process.env.INVEST378 === '1') await ctx.addInitScript(sd => { window.__invest378On = 1; if (sd % 2 === 0) window.__INV = 1; }, seed);
   await ctx.route('**/*', r => {
@@ -317,7 +395,7 @@ async function life(browser, spec) {
   await pg.evaluate(HARNESS);
   await pg.evaluate(tracker);
   if (process.env.PROBE === '1' || process.env.PROBE === '3') await pg.evaluate('window.probe = ' + probe.toString());
-  if (process.env.PROBE === '3') await pg.evaluate('window.player = ' + player.toString());
+  if (process.env.PROBE === '3') { await pg.evaluate('window.fam20 = ' + fam20.toString()); await pg.evaluate('window.dates20 = ' + dates20.toString()); await pg.evaluate('window.player = ' + player.toString()); }
   // включить ход (как игрок)
   await pg.evaluate(() => { try { if (!s.clock.running) toggleClock(); } catch (e) {} });
   const start = await pg.evaluate(() => ({ name: s.name + ' ' + s.surname, cc: s.country, g: s.gender, or: s.orientation, bg: s.background, age: s.age, y: s.year }));
@@ -342,7 +420,7 @@ async function life(browser, spec) {
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
   const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 
