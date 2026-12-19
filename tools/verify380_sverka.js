@@ -1,7 +1,7 @@
 // Проверки сборки 380 «Сверка №23» — стыки 374–379.
 //   node tools/verify380_sverka.js            — с индексом цен 294
 //   INF=off node tools/verify380_sverka.js    — без индекса
-//   BASE=1 — turn379.js из origin/main fdbbd7c1 (до 380) и без fixes380.js: разделы 1 и 7 падают.
+//   BASE=1 — turn379.js из origin/main fdbbd7c1 (до 380) и без fixes380.js: разделы 1, 7 и 8 падают.
 // Игра раздаётся с диска; детерминизм — tools/det27567.js с зерном. ONLY=1,2… — разделы.
 //  0. Подключение: ?v=380, кэш, CHANGES-380, release-suite.
 //  1. 379 × 378: «Пятьдесят: что останется» — «Деньги — в дело» только без вложений (s.invest378.val — объект, проверка
@@ -16,6 +16,9 @@
 //  7. Пенсия 283: среднее нерегулярного дохода (своё дело, гонорары, практика 343) при переезде — по курсу (было: песо
 //     делились на зарплату Нидерландов — стаж в сотни средних зарплат и пенсия ~950 тыс. € в месяц); старое сохранение
 //     с невозможным заработком в стаже — потолок при открытии.
+//  8. После переезда: закрытие дела (closeEnterprise152) и день рождения (rollYear) до стажа месяца не умножают
+//     накопленное второй раз на курс (nl→ar, de→ru); старое сохранение с недавним переездом (среднее в песо, без метки) —
+//     срезано при открытии, стаж дальше честный; больничное владельцу 284 сразу после переезда — в новой валюте.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -348,6 +351,54 @@ const NOW = () => ({ cash: Math.round(s.cash), t: s.clock.ticks });
       check(!r.error && r.nl > 0 && r.nl < 10 && r.cc === 'nl', '7. переезд в Нидерланды: то же среднее — по курсу, в стаж нескольких средних, а не тысяч', r);
       check(!r.error && r.fix === 1 && r.after.nl === 120 * 2 && r.after.ar === 90, '7. старое сохранение: невозможный заработок в стаже (больше 15 средних) — две средних, обычный не тронут', r);
       check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+    // ---------- 8. Переезд и накопленное между ходами, старое сохранение, больничное ----------
+    if (want(8)) {
+      for (const [FROM, TO] of [['nl', 'ar'], ['de', 'ru']]) for (const how of ['close', 'year']) {
+        const { pg, ctx, errors } = await page(browser, { country: FROM, seed: 3808, gender: 'm' });
+        const r = await ev(pg, ([TO, how]) => {
+          const out = {}; __adult(45, { job: false }); s.job = null;
+          const st = st283(); const W = c().wage / 12; const own = owner283; owner283 = () => true;
+          try {
+            tax266().business = (tax266().business || 0) + W * 6; st.irr = { last: irrNow283(), acc: 0, rate: W };
+            end283(st); st.rec = {};
+            s.citizenships = [...new Set([...(s.citizenships || [s.citizenship || s.country]), TO])]; s.country = TO; s.housing.city = cities[TO][0];
+            if (how === 'close') closeEnterprise152('нет'); else { s.clock.yearDue = true; try { transact('year', rollYear); } catch (e) {} s.pending = []; if ($('#modal').open) closeModal(); }
+            end283(st); out.x = Math.round((st.rec[TO]?.x || 0) * 10) / 10; out.cc = st.irr.cc;
+          } finally { owner283 = own; }
+          return out;
+        }, [TO, how]);
+        check(!r.error && r.cc === TO && r.x > 0 && r.x < 4, '8. ' + FROM + '→' + TO + ', ' + (how === 'close' ? 'закрытие дела' : 'день рождения') + ' до стажа месяца — прибавка стажа честная (≈ 1–2 средних), без второго курса', r);
+        check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
+        await ctx.close();
+      }
+      const { pg, ctx, errors } = await page(browser, { country: 'ar', seed: 3809 });
+      const r = await ev(pg, () => {
+        const out = {}; __adult(40, { job: false }); s.job = null;
+        const st = st283(); const War = c().wage / 12; const own = owner283; owner283 = () => true;
+        try {
+          // старое сохранение: среднее в песо без метки страны, переезд в Нидерланды полгода назад
+          st.rec = { ar: { m: 120, p: 120, x: 240 } };
+          s.country = 'nl'; s.housing.city = cities.nl[0];
+          st.irr = { last: irrNow283(), acc: 0, rate: War * 2 * Math.pow(11 / 12, 6) };
+          st.rec.nl = { m: 6, p: 6, x: 6 * War * 2 * 12 / countries.nl.wage };
+          out.fix = typeof penFix380 === 'function' ? penFix380() : null; out.cc = st.irr.cc;
+          const x0 = st.rec.nl.x; for (let i = 0; i < 6; i++) end283(st);
+          out.add = Math.round((st.rec.nl.x - x0) / 6 * 10) / 10;
+          // больничное: среднее в песо с меткой 'ar', переезд в Испанию внутри месяца, болезнь — до стажа следующего месяца
+          s.country = 'ar'; s.housing.city = cities.ar[0]; st.irr = { last: irrNow283(), acc: 0, rate: War * 2 }; end283(st);
+          s.country = 'es'; s.housing.city = cities.es[0]; const Wes = c().wage / 12;
+          s.illness = { name: 'Пневмония', severity: 'тяжёлая', left: 2 }; s.lastIllnessTick = s.clock.ticks;
+          const rec = startSick284('Пневмония', 'тяжёлая', 2);
+          out.sick = rec ? Math.round(fin283(rec.base) / Wes * 10) / 10 : null;
+          out.work = irrWork299();
+        } finally { owner283 = own; }
+        return out;
+      });
+      check(!r.error && r.fix >= 1 && r.cc === 'nl' && r.add > 0 && r.add < 4, '8. старое сохранение: среднее в песо после переезда срезано при открытии, стаж nl дальше ≈ 2 средних в месяц', r);
+      check(!r.error && r.sick != null && r.sick < 5, '8. больничное владельцу сразу после переезда — база в новой валюте (средних, а не миллионы)', r);
+      check(!errors.length, '8. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
   } finally { await browser.close(); }
