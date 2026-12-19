@@ -1,0 +1,561 @@
+[
+  {
+    "code": "ar",
+    "institutions": [
+      {
+        "game_name": "Национальный университет · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media",
+          "care"
+        ],
+        "prestige": 5,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский; английский (часть программ)",
+        "programs": [
+          "медицина",
+          "право",
+          "архитектура",
+          "экономика",
+          "психология",
+          "инженерия",
+          "информатика",
+          "фармация",
+          "ветеринария",
+          "философия",
+          "социология",
+          "стоматология"
+        ]
+      },
+      {
+        "game_name": "Технологический университет · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "national university of technology",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "science",
+          "business"
+        ],
+        "prestige": 4,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "информационные системы",
+          "электротехника",
+          "машиностроение",
+          "строительство",
+          "химическая технология",
+          "промышленная инженерия"
+        ]
+      },
+      {
+        "game_name": "Университет искусств · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "arts university",
+        "public": true,
+        "fields": [
+          "arts",
+          "media",
+          "education"
+        ],
+        "prestige": 4,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "музыка",
+          "театр",
+          "изобразительное искусство",
+          "танец",
+          "кино и аудиовизуальное искусство",
+          "дизайн"
+        ]
+      },
+      {
+        "game_name": "Частный университет «Бельграно» · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "private university",
+        "public": false,
+        "fields": [
+          "business",
+          "law",
+          "computing",
+          "arts",
+          "media",
+          "science"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "экономика",
+          "менеджмент",
+          "право",
+          "дизайн",
+          "журналистика",
+          "информатика"
+        ]
+      },
+      {
+        "game_name": "Бизнес-школа «Пуэрто-Мадеро» · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "private business school",
+        "public": false,
+        "fields": [
+          "business",
+          "law"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "испанский; английский (магистратура)",
+        "programs": [
+          "финансы",
+          "менеджмент",
+          "маркетинг",
+          "экономика",
+          "MBA"
+        ]
+      },
+      {
+        "game_name": "Медицинский институт «Итальянская больница» · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "private medical university",
+        "public": false,
+        "fields": [
+          "medicine",
+          "care",
+          "science"
+        ],
+        "prestige": 4,
+        "selectivity": 4,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "медицина",
+          "сестринское дело",
+          "биохимия",
+          "кинезиология"
+        ]
+      },
+      {
+        "game_name": "Киношкола · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "film school",
+        "public": false,
+        "fields": [
+          "arts",
+          "media"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "medium",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "режиссура",
+          "сценарное мастерство",
+          "операторское мастерство",
+          "монтаж",
+          "анимация"
+        ]
+      },
+      {
+        "game_name": "Терциарный институт профессий · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "tertiary vocational institute",
+        "public": true,
+        "fields": [
+          "engineering",
+          "care",
+          "business",
+          "computing",
+          "trade",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "программирование",
+          "электромеханика",
+          "сестринское дело",
+          "бухгалтерия",
+          "туризм",
+          "гастрономия",
+          "автомеханика",
+          "сварка",
+          "парикмахерское дело"
+        ]
+      },
+      {
+        "game_name": "Педагогический институт · Буэнос-Айрес",
+        "city": "Буэнос-Айрес",
+        "kind": "teacher training institute",
+        "public": true,
+        "fields": [
+          "education",
+          "arts",
+          "science"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "начальное образование",
+          "дошкольное образование",
+          "педагогика физической культуры",
+          "учитель математики",
+          "учитель английского"
+        ]
+      },
+      {
+        "game_name": "Национальный университет · Кордова",
+        "city": "Кордова",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media",
+          "care"
+        ],
+        "prestige": 5,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский; английский (часть программ)",
+        "programs": [
+          "медицина",
+          "право",
+          "архитектура",
+          "экономика",
+          "инженерия",
+          "астрономия",
+          "физика",
+          "психология",
+          "философия",
+          "фармация"
+        ]
+      },
+      {
+        "game_name": "Терциарный институт · Кордова",
+        "city": "Кордова",
+        "kind": "tertiary vocational institute",
+        "public": true,
+        "fields": [
+          "engineering",
+          "trade",
+          "service",
+          "care"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "автомеханика",
+          "электромонтаж",
+          "гастрономия",
+          "туризм",
+          "сестринское дело"
+        ]
+      },
+      {
+        "game_name": "Технологический университет · Кордова",
+        "city": "Кордова",
+        "kind": "national university of technology",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "science"
+        ],
+        "prestige": 3,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "информационные системы",
+          "электроника",
+          "машиностроение",
+          "химическая технология",
+          "строительство"
+        ]
+      },
+      {
+        "game_name": "Католический университет · Кордова",
+        "city": "Кордова",
+        "kind": "private university",
+        "public": false,
+        "fields": [
+          "business",
+          "law",
+          "medicine",
+          "arts",
+          "education"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "high",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "право",
+          "медицина",
+          "экономика",
+          "архитектура",
+          "педагогика"
+        ]
+      },
+      {
+        "game_name": "Национальный университет · Росарио",
+        "city": "Росарио",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media"
+        ],
+        "prestige": 4,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "медицина",
+          "право",
+          "инженерия",
+          "экономика",
+          "архитектура",
+          "психология",
+          "агрономия",
+          "коммуникация"
+        ]
+      },
+      {
+        "game_name": "Терциарный институт · Росарио",
+        "city": "Росарио",
+        "kind": "tertiary vocational institute",
+        "public": true,
+        "fields": [
+          "engineering",
+          "business",
+          "care",
+          "trade",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "электромеханика",
+          "логистика",
+          "сестринское дело",
+          "бухгалтерия"
+        ]
+      },
+      {
+        "game_name": "Национальный университет · Мендоса",
+        "city": "Мендоса",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media"
+        ],
+        "prestige": 4,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "медицина",
+          "право",
+          "экономика",
+          "инженерия",
+          "агрономия",
+          "виноделие",
+          "искусство",
+          "педагогика"
+        ]
+      },
+      {
+        "game_name": "Университет виноделия и агрономии · Мендоса",
+        "city": "Мендоса",
+        "kind": "private applied university",
+        "public": false,
+        "fields": [
+          "science",
+          "engineering",
+          "business"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "medium",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "виноделие",
+          "агрономия",
+          "пищевые технологии",
+          "туризм"
+        ]
+      },
+      {
+        "game_name": "Национальный университет · Ла-Плата",
+        "city": "Ла-Плата",
+        "kind": "national university, research",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "medicine",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "media",
+          "care"
+        ],
+        "prestige": 5,
+        "selectivity": 3,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "медицина",
+          "право",
+          "астрономия",
+          "журналистика",
+          "архитектура",
+          "инженерия",
+          "ветеринария",
+          "изобразительное искусство",
+          "информатика"
+        ]
+      },
+      {
+        "game_name": "Педагогический институт · Ла-Плата",
+        "city": "Ла-Плата",
+        "kind": "teacher training institute",
+        "public": true,
+        "fields": [
+          "education",
+          "science"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "начальное образование",
+          "дошкольное образование",
+          "учитель истории",
+          "учитель биологии"
+        ]
+      },
+      {
+        "game_name": "Национальный университет · Мар-дель-Плата",
+        "city": "Мар-дель-Плата",
+        "kind": "national university",
+        "public": true,
+        "fields": [
+          "computing",
+          "engineering",
+          "business",
+          "law",
+          "education",
+          "science",
+          "arts",
+          "care"
+        ],
+        "prestige": 3,
+        "selectivity": 2,
+        "tuition_local": "free",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "инженерия",
+          "экономика",
+          "психология",
+          "право",
+          "туризм",
+          "сестринское дело",
+          "биология моря"
+        ]
+      },
+      {
+        "game_name": "Колледж туризма и гостеприимства · Мар-дель-Плата",
+        "city": "Мар-дель-Плата",
+        "kind": "hospitality college",
+        "public": false,
+        "fields": [
+          "business",
+          "service"
+        ],
+        "prestige": 2,
+        "selectivity": 1,
+        "tuition_local": "medium",
+        "foreigners": true,
+        "languages": "испанский",
+        "programs": [
+          "гостиничное дело",
+          "туризм",
+          "гастрономия"
+        ]
+      }
+    ]
+  }
+]

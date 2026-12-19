@@ -57,7 +57,7 @@ for k in order:
     for o in cuis[k]['origins']:
         if o in om: errs.append('происхождение в двух кухнях: '+o)
         om[o]=k
-om['коренное']={'br':'br','au':'au','ca':'ca-ind','default':'au'}
+om['коренное']={'br':'br','au':'au','ca':'ca-ind','ar':'arg','default':'au'}  # 374: Аргентина
 for o in sorted(origins_all):
     if o not in om: errs.append('нет кухни для происхождения '+o)
 for o in om:

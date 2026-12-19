@@ -10,7 +10,7 @@ const countryRegistry356 = (function(){
     («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
     поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
     ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
- const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke'];
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
@@ -49,7 +49,10 @@ const countryRegistry356 = (function(){
   /* 366 «Кения, основа»: суахили — язык страны, английский — второй язык работы, учёбы и документов во всех городах
      (lang357.js, native357.ke); фамилия одна для обоих полов. 372 «Кения, Д3: культура и открытие»: данные готовы (Д1 366, Д2 370,
      Д3 372) — ready снят, страна в выборе. */
-  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn'}
+  ke:{lang:'sw',currency:'KSh',region:'africa',nameStyle:'one',script:'latn'},
+  /* 374 «Аргентина, К0 и Д1»: испанский — язык страны; фамилия одна (отцовская), для обоих полов. Южное полушарие (лето —
+     декабрь–февраль), гражданство по месту рождения, Америка. ready:false — данные заводятся (Д2, Д3 впереди). */
+  ar:{lang:'es',currency:'AR$',region:'sa',nameStyle:'one',script:'latn',ready:false}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.
@@ -65,10 +68,10 @@ const countryRegistry356 = (function(){
   eu:['nl','fr','de','es','it','pl','no'],        /* свободное передвижение ЕС/ЕЭЗ, как в игре (rights31 freeMovement95; visas86 — ETA Великобритании для европейцев) */
   schengen:['nl','fr','es','de','it','no','pl'],  /* Шенген: страховка поездки 284 */
   euro:['nl','fr','es','de','it','rs'],           /* евро в игре (inflation294Scenario.euro; Сербия — деньги игры в евро) */
-  south:['au','za','br'],                         /* Южное полушарие: сезоны наоборот */
+  south:['au','za','br','ar'],                         /* Южное полушарие: сезоны наоборот */
   tropic:['th','id','in','eg'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
-  jusSoli:['us','ca','br','mx'],                  /* гражданство по месту рождения (family17, migr332) */
-  americas:['us','ca','br','mx'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
+  jusSoli:['us','ca','br','mx','ar'],                  /* гражданство по месту рождения (family17, migr332) */
+  americas:['us','ca','br','mx','ar'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
   birthSurname:['nl','es','mx','br'],             /* фамилия по документам остаётся от рождения (names271) */
   dossierArt:['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl'], /* 365: есть картинки «Семьи, в которой вы родились» (dossier-art114/<cc>-modest.webp и -affluent.webp; dossier87 dossierArt114) — новая страна без картинок просто без картинки */
   eaeu:['ru','kz']                                /* 360: ЕАЭС — граждане работают и учатся без разрешений (rights31 citizenRight31), машины без пошлины (import2737 union) */

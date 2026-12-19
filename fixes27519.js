@@ -108,7 +108,8 @@ const parentLaw27519={
  ma:{kafala:true,adopt:{f:[[2002,true]]}},
  // Польша: суррогатное не разрешено; донорское ЭКО одной женщине — запрещено законом 2015.
  pl:{adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[1990,true],[2015,false]]}},
- kz:{surr:{mf:[[2004,'commercial']],f:[[2011,'commercial']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2004,true]]}},ke:{surr:{mf:[[2000,'commercial']],f:[[2000,'commercial']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2000,true]]}} /* 358: Закон о репродуктивных правах 2004; КоБС 2011 гл. 7 — суррогатное по договору (С) */
+ kz:{surr:{mf:[[2004,'commercial']],f:[[2011,'commercial']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2004,true]]}},ke:{surr:{mf:[[2000,'commercial']],f:[[2000,'commercial']]},adopt:{m:[[Y27519,true]],f:[[Y27519,true]]},donor:{f:[[2000,true]]}}, /* 358: Закон о репродуктивных правах 2004; КоБС 2011 гл. 7 — суррогатное по договору (С) */
+ ar:{surr:{mf:[[2010,'altruistic']],mm:[[2015,'altruistic']],m:[[2015,'altruistic']]},adopt:{pair:[[2010,true]],m:[[1997,true]],f:[[1997,true]]},donor:{f:[[2013,true]],ff:[[2013,true]]},co:[[2010,'joint']]} /* 374 */
 };
 // Страна без строки — самый строгий вариант: только усыновление парой мужчины и женщины.
 function step27519(list,year,def){let v=def;for(const [y,x] of list||[])if(year>=y)v=x;return v;}
@@ -128,10 +129,12 @@ const where27519={nl:['Нидерланды','в Нидерландах'],rs:['�
  mx:['Мексика','в Мексике'],it:['Италия','в Италии'],au:['Австралия','в Австралии'],tr:['Турция','в Турции'],za:['ЮАР','в ЮАР'],
  th:['Таиланд','в Таиланде'],no:['Норвегия','в Норвегии'],in:['Индия','в Индии'],id:['Индонезия','в Индонезии'],eg:['Египет','в Египте'],
  ma:['Марокко','в Марокко'],pl:['Польша','в Польше'],
- kz:['Казахстан','в Казахстане'],ke:['Кения','в Кении']};
+ kz:['Казахстан','в Казахстане'],ke:['Кения','в Кении'],
+ ar:['Аргентина','в Аргентине'] /* 374 */};
 function in27519(cc){return where27519[cc]?.[1]||'в '+(countries[cc]?.name||cc);}
 function In27519(cc){const t=in27519(cc);return t.charAt(0).toUpperCase()+t.slice(1);}
-const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'as',kr:'as',cn:'as',th:'as',in:'as',id:'as',au:'as',kz:'as'/* 364: Казахстан — дальний перелёт до клиник Испании, США, Канады, Мексики (Алматы — Мадрид ≈ 6 тыс. км; C) */,ke:'af'/* 366: Кения — ближайшие клиники в регионе Африки (ЮАР) */};
+const region27519={us:'am',ca:'am',mx:'am',br:'am',za:'af',eg:'af',ma:'af',jp:'as',kr:'as',cn:'as',th:'as',in:'as',id:'as',au:'as',kz:'as'/* 364: Казахстан — дальний перелёт до клиник Испании, США, Канады, Мексики (Алматы — Мадрид ≈ 6 тыс. км; C) */,ke:'af',/* 366: Кения — ближайшие клиники в регионе Африки (ЮАР) */
+ ar:'am' /* 374 */};
 // Деньги игры — в валюте страны по курсу economy97 (евро 2021 года).
 function fx27519(cc){const e=typeof economy97!=='undefined'&&economy97.countries?.[cc]?.fx;return e||(typeof fxRates86!=='undefined'&&fxRates86[cc])||1;}
 function eur27519(x,cc=s.country){return Math.round(x*fx27519(cc));}

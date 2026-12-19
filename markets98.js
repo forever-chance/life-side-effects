@@ -1,7 +1,8 @@
 'use strict';
 // Game estimates, nominal local currency at the 2021 baseline.
 // Pairs: new city car, pedigree dog from a breeder.
-const marketBaselines98 = {"nl":[17360,1350],"rs":[1950400,70560],"ru":[1203160,55450],"us":[15450,1812],"uk":[14070,1218],"fr":[16280,1280],"de":[15960,1350],"es":[15500,1050],"ca":[22760,2231],"br":[118350,4733],"mx":[398180,16660],"jp":[1980470,202090],"kr":[19199380,1615660],"cn":[98480,5920],"it":[16580,1100],"au":[27210,2563],"tr":[401400,10660],"za":[312780,12970],"th":[698460,21960],"no":[201270,17480],"in":[1083970,40440],"id":[280596800,8889880],"eg":[369710,8010],"ma":[192040,5250],"pl":[72680,4137],"kz":[6500000,250000],"ke":[1600000,30000] /* 358: Казахстан — новая городская машина ≈ 6,5 млн ₸, щенок от заводчика ≈ 250 тыс. ₸ (2021, С) */};
+const marketBaselines98 = {"nl":[17360,1350],"rs":[1950400,70560],"ru":[1203160,55450],"us":[15450,1812],"uk":[14070,1218],"fr":[16280,1280],"de":[15960,1350],"es":[15500,1050],"ca":[22760,2231],"br":[118350,4733],"mx":[398180,16660],"jp":[1980470,202090],"kr":[19199380,1615660],"cn":[98480,5920],"it":[16580,1100],"au":[27210,2563],"tr":[401400,10660],"za":[312780,12970],"th":[698460,21960],"no":[201270,17480],"in":[1083970,40440],"id":[280596800,8889880],"eg":[369710,8010],"ma":[192040,5250],"pl":[72680,4137],"kz":[6500000,250000],"ke":[1600000,30000], /* 358: Казахстан — новая городская машина ≈ 6,5 млн ₸, щенок от заводчика ≈ 250 тыс. ₸ (2021, С) */
+ "ar":[1900000,60000] /* 374 */};
 
 function carPrice98(model,country,used,condition,age) {
  const baseline=economyLocal97(marketBaselines98[country][0],country);
@@ -60,7 +61,8 @@ const dogSpotlight98 = {
  th:['poodle','pug'],no:['husky','samoyed'],in:['labrador','pug'],
  id:['poodle','shiba'],eg:['saluki','german-shepherd'],ma:['saluki','german-shepherd'],
  pl:['german-shepherd','dachshund'],
- kz:['german-shepherd','husky'],ke:['german-shepherd','rottweiler'] /* 360: Казахстан */
+ kz:['german-shepherd','husky'],ke:['german-shepherd','rottweiler'], /* 360: Казахстан */
+ ar:['labrador','german-shepherd'] /* 374 */
 };
 
 function breederBreeds98(kind,country=s.country) {

@@ -37,7 +37,7 @@ function arrays(src, file){
   const out = []; let ast;
   try { ast = acorn.parse(src, { ecmaVersion: 'latest', locations: true }); } catch (e) { return { err: e.message }; }
   walk.full(ast, n => {
-    if (n.type === 'ArrayExpression' && n.elements.length >= 3 && n.elements.every(e => e && e.type === 'Literal' && SET.has(e.value)))
+    if (n.type === 'ArrayExpression' && n.elements.length >= 3 && n.elements.every(e => e && e.type === 'Literal' && KSET.has(e.value)))
       out.push({ file, line: n.loc.start.line, codes: n.elements.map(e => e.value), key: n.elements.map(e => e.value).slice().sort().join(' ') });
   });
   return { out };
@@ -51,7 +51,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     const order = ORD.scripts(INDEX || '');
     check(order[0] === 'storage304-boot.js' && order[1] === 'countries-registry.js', '0. countries-registry.js — второй скрипт страницы, сразу после storage304-boot.js', order.slice(0, 3));
     check(/countries-registry\.js\?v=(35[6-9]|3[6-9]\d)"/.test(INDEX || ''), '0. countries-registry.js?v=356 или новее');
-    check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)"').test(INDEX || '')), '0. ?v=356 у правленых файлов', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=35[6-9]"').test(INDEX || '')));
+    check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')), '0. ?v=356 у правленых файлов (или новее, 374: и точечные NNN.N)', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')));
     const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), A = JSON.parse(oa);
     check(!BASE && A.includes('countries-registry.js') && !/\n$/.test(oa) && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/, /.test(oa), '0. offline-assets.json: реестр есть, одна строка, по алфавиту');
     check(!BASE && /life-offline-317\.(12\d|1[3-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.120 или новее');
@@ -86,7 +86,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
       if (!BASE && nowHits.length) left.push(...nowHits.map(a => a.file + ':' + a.line + ' [' + a.codes + ']'));
       for (const a of oldHits) for (const g of KEYS[a.key]) {
         if (!C.groups[g]) { unknown.push(g); continue; }
-        if (C.groups[g].slice().sort().join(' ') !== a.key) bad.push(f + ':' + a.line + ' [' + a.codes + '] ≠ ' + g + ' [' + C.groups[g] + ']');
+        if (C.groups[g].filter(cc => C.ORIG25.includes(cc)).sort().join(' ') !== a.key /* 374: новые страны (ar) входят в группы сверх прежних копий */) bad.push(f + ':' + a.line + ' [' + a.codes + '] ≠ ' + g + ' [' + C.groups[g] + ']');
         // inGroup === прежний includes на всех кодах, пустых значениях и мусоре
         for (const cc of [...C.ALL, undefined, null, '', 'xx', 'EU', 0]) if (C.inGroup(cc, g) !== a.codes.includes(cc)) bad.push(g + ': ' + cc);
       }

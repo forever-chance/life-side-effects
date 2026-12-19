@@ -101,5 +101,6 @@ const pensionWork2831={
  // С октября 2011 года для пенсии нужно расторгнуть договор с работодателем [В]; потом работать можно, в том числе у него же,
  // после общего возраста — без ограничений заработка [В]; взносы пересчитывают пенсию [В].
  pl:{start:'leave',work:'full',grow:true,c:'В'},
- kz:{start:'age',work:'full',grow:true,c:'В'},ke:{start:'leave',work:'full',grow:false,c:'Н'} /* 358: Казахстан — пенсия идёт и работающим (Соцкодекс 2023) */
+ kz:{start:'age',work:'full',grow:true,c:'В'},ke:{start:'leave',work:'full',grow:false,c:'Н'}, /* 358: Казахстан — пенсия идёт и работающим (Соцкодекс 2023) */
+ ar:{start:'leave',work:'full',grow:false,c:'С'} /* 374 */
 };

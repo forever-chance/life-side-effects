@@ -1606,7 +1606,8 @@
     "en",
     0.4
    ]
-  ]
+  ],
+  "ar": [["es", 0.95], ["en", 0.05]]
  },
  "genre_base": {
   "pop": 26,
@@ -1737,7 +1738,8 @@
   "ke": {
    "afro": 30,
    "folk": 3
-  }
+  },
+  "ar": {"latin": 15, "rock": 15, "folk": 5}
  },
  "genre_patterns": {
   "pop": {

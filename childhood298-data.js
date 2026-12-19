@@ -37,7 +37,7 @@ const help298=new Set(['us','uk','de','fr','nl','no','ca','au','es','it','pl','b
 // Большая семья: от пяти детей; остальные — от трёх. В этих странах сцен давления меньше (×bigNorm), зарисовок больше.
 const bigFive298=new Set(['za','in','eg','ma','mx','id','tr','th','br']);
 const snow298=new Set(['de','no','ca','us','jp','kr','ru','pl']);         // снег у гаража зимой
-const south298=new Set(['au','za','br']);                                 // зима — июнь–август
+const south298=new Set(['au','za','br','ar']); /* 374 */                                 // зима — июнь–август
 
 // ---------- Числа ----------
 const child298Cfg={

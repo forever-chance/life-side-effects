@@ -239,6 +239,9 @@ run verify346_prof env INF=off node tools/verify346_prof.js
 # 373 «Сверка №22»: проекты коллег шага 4, мастер-класс, студия, «живут одной семьёй», уверенность kz/ke — с индексом и INF=off.
 run verify373_sverka.inf node tools/verify373_sverka.js
 run verify373_sverka env INF=off node tools/verify373_sverka.js
+# 374 «Аргентина, К0 и Д1»: данные основы ar, страна не готова; жизни других стран побайтово — с индексом и INF=off.
+run verify374_ar.inf node tools/verify374_ar.js
+run verify374_ar env INF=off node tools/verify374_ar.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

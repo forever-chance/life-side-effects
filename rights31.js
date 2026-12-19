@@ -15,7 +15,8 @@ const countryRights31={
  ru:{hours:40,auth:false,leave:2,notice:3,departure:2,reentry:6,note:'Очная программа в условно аккредитованном игровом вузе; работа в свободное время'},
  br:{hours:30,auth:false,leave:3,notice:3,departure:2,reentry:6,note:'Совместимость с учёбой; 30 ч — игровой лимит нагрузки, не национальный закон'},
  mx:{hours:20,auth:true,related:true,leave:2,notice:3,departure:2,reentry:6,note:'Согласование вуза и работы по направлению; 20 ч — игровой лимит'},
- kz:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранный студент работает только с разрешением; в каникулы — по договору с вузом'},ke:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения'} /* 358: Казахстан — Закон о миграции, по памяти (С) */
+ kz:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранный студент работает только с разрешением; в каникулы — по договору с вузом'},ke:{hours:0,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Иностранному студенту работать нельзя без отдельного разрешения'}, /* 358: Казахстан — Закон о миграции, по памяти (С) */
+ ar:{hours:20,auth:true,leave:2,notice:3,departure:2,reentry:6,note:'Подработка — с разрешения миграционной службы; 20 ч — игровой лимит нагрузки'} /* 374 */
 };
 const rightsBase31={jobDetailData20,mobilityView16,finishTask,monthlyFinance,makeVacancies16,startJob16,pauseStudy16,endStudy16};
 // Simplified gameplay rules; hour caps and review periods are balancing parameters.

@@ -29,7 +29,8 @@ if (typeof expansion95 !== 'undefined') {
   const late349={it:['city','trekking','road','electric','folding'],au:['mtb','road','trekking','electric'],tr:['city','mtb','folding'],
    za:['mtb','road','city'],th:['city','mtb','folding','electric'],no:['trekking','electric','mtb','cargo','road'],in:['city','mtb','electric'],
    id:['city','folding','mtb','bmx'],eg:['city','mtb','bmx'],ma:['city','mtb','road'],pl:['trekking','city','mtb','road','electric'],
-   kz:['city','mtb','folding','electric'],ke:['city','mtb']}; /* 360: Казахстан */
+   kz:['city','mtb','folding','electric'],ke:['city','mtb'],
+ ar:['city','mtb','road'] /* 374 */}; /* 360: Казахстан */
   for (const id of Object.keys(expansion95)) bikePresets56[id] = late349[id] || ['city','trekking','mtb'];
 }
 for(const [id,name,price] of bikeRows56)vehicleCatalog56.push({id:'bike56-'+id,name,kind:'bike',price,seats:['cargo','seat','mamachari'].includes(id)?2:1,weights:Object.fromEntries(Object.entries(bikePresets56).filter(([,ids])=>ids.includes(id)).map(([c])=>[c,5]))});
@@ -43,6 +44,7 @@ if (typeof expansion95 !== 'undefined') {
     in:{bike:.86,car:.90,parking:.015}, id:{bike:.88,car:.84,parking:.016},
     eg:{bike:.95,car:.86,parking:.015}, ma:{bike:.89,car:.78,parking:.014},
     pl:{bike:.72,car:.72,parking:.016},
-    kz:{bike:.92,car:.62,parking:.008},ke:{bike:.85,car:.35,parking:.004} /* 360: Казахстан — машина нужнее, чем в ru: длинные расстояния, холодная зима (С) */
+    kz:{bike:.92,car:.62,parking:.008},ke:{bike:.85,car:.35,parking:.004}, /* 360: Казахстан — машина нужнее, чем в ru: длинные расстояния, холодная зима (С) */
+ ar:{bike:.8,car:.62,parking:.012} /* 374 */
   });
 }

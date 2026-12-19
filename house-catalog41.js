@@ -35,3 +35,12 @@ if (typeof expansion95 !== 'undefined' && expansion95.ke && expansion95.za) {
   for (const r of houseCatalog41.filter(x => x.country === 'za'))
     houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ke-'), country: 'ke', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 374 «Аргентина, основа»: дома Аргентины — типы и картинки Мексики (городские дома старого центра, многоквартирники,
+   пригородные дома), цены — × отношение цены метра и аренды в столицах (economy97: Буэнос-Айрес и Мехико, в евро) и курс
+   (C): покупка ×5,3 в песо, аренда ×2,43 (аренда в 2021 году — дешевле мексиканской: закон об аренде и дешёвый песо). */
+if (typeof expansion95 !== 'undefined' && expansion95.ar) {
+  const names374 = { 'house-mx-03': 'Дом-«чоризо» с длинным внутренним двором' };
+  const k = (a, m) => a.map(n => Math.round(n * m));
+  for (const r of houseCatalog41.filter(x => x.country === 'mx'))
+    houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-ar-'), country: 'ar', name: names374[r.id] || r.name, purchase: k(r.purchase, 5.3), rent: k(r.rent, 2.43), roomRent: k(r.roomRent, 2.43), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}
