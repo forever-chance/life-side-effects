@@ -201,7 +201,8 @@
 // них лежали бы мёртвым грузом, а прогноз не видел бы ни пополнений, ни выводов. Здесь при открытии жизни (обёртка
 // loadCharacter) и перед первым месяцем вложения продаются по последней чистой стоимости, которую новая сборка
 // записала (s.invest378.val — после налога с прибыли, в деньгах страны val.cc): деньги — на счёт, автопополнение и
-// заявки снимаются, запись «Вложения проданы». В новой сборке (есть invest378Cfg) блок сразу выходит.
+// заявки снимаются, запись «Вложения проданы». Повторный откат (после того как в новой сборке снова вложили) продаёт снова:
+// отметка z.gone выход не запрещает, новая сборка её снимает. В новой сборке (есть invest378Cfg) блок сразу выходит.
 (function () {
  'use strict';
  try {
@@ -210,7 +211,8 @@
   var sell = function () {
    try {
     if (typeof s === 'undefined' || !s || s.dead) return 0;
-    var z = s.invest378; if (!z || typeof z !== 'object' || z.gone) return 0;
+    var z = s.invest378; if (!z || typeof z !== 'object') return 0;
+    if (!z.val && !(z.w && z.w.length) && !z.auto && !(z.h && Object.keys(z.h).length)) return 0;
     var val = z.val, v = val && isFinite(val.v) ? +val.v : 0;
     if (v > 0 && val.cc && val.cc !== s.country && typeof fxRate86 === 'function') { var k = +fxRate86(val.cc, s.country); if (isFinite(k) && k > 0) v *= k; }
     z.h = {}; z.w = []; z.auto = null; delete z.val; z.gone = { t: s.clock ? s.clock.ticks : 0, v: v };

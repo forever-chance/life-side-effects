@@ -26,7 +26,7 @@
 // продаёт вложения по ней (деньги на счёт).
 const B378={};
 for(const k of ['advanceMonth','lines27514','forecast27514','monthlyBudget','finalizePlayerEstate58','estateNow27582','transformLife274',
- 'financeBuild2734','financeOpts2734','actionCatalog24','candidateList2771','still2771','acts2771','moodMoney344','needy283','profileVitals188'])
+ 'financeBuild2734','financeOpts2734','actionCatalog24','candidateList2771','still2771','acts2771','moodMoney344','needy283','profileVitals188','snap277','money277','povp298','have314'])
  B378[k]=typeof window[k]==='function'?window[k]:null;
 const C378=invest378Cfg,T378=invest378T;
 // Память страницы (не в сохранении): ход месяца, рекурсия строк, ряды цен, вид в окне.
@@ -38,7 +38,7 @@ function t378(){return s?.clock?.ticks??0;}
 function adult378(){return !!(s&&!s.dead&&s.age>=18&&s.clock);}
 function E378(){return Math.max(1,fin378(typeof c==='function'&&countries[s.country]?c().cost:0)/12);}
 function rd378(){return s?.invest378||null;}
-function st378(){const z=s.invest378??={v:378,h:{},w:[],auto:null,n:0};z.h??={};z.w??=[];return z;}
+function st378(){const z=s.invest378??={v:378,h:{},w:[],auto:null,n:0};z.h??={};z.w??=[];if(z.gone)delete z.gone;return z;}
 function money378(v){return typeof money==='function'?money(v):String(Math.round(v));}
 function pct378(x){x=fin378(x);return (x>0?'+':x<0?'−':'')+String(Math.round(Math.abs(x)*10)/10).replace('.',',')+'%';}
 function nice378(v){v=fin378(v);if(v<=0)return 0;const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.max(1,Math.round(v/p)*p);}
@@ -112,15 +112,24 @@ function hkey378(k,cc){return k+'|'+cc;}
 function fx378(a,b){return a===b?1:fin378(typeof fxRate86==='function'?fxRate86(a,b):1,1);}
 // Вывод исполняется в тик max(w.t, ближайший месяц): заявка, пропустившая месяц (откат), — в ближайший.
 function eff378(w){return Math.max(fin378(w.t),ref378().T+1);}
-function hold378(){const z=rd378();return z?Object.values(z.h||{}).filter(h=>h&&fin378(h.u)>0):[];}
+function hold378(){
+ const z=rd378(),out=z?Object.values(z.h||{}).filter(h=>h&&fin378(h.u)>0):[];
+ /* 378: в прогнозе — и вид, который ещё только купят автопополнением (единицы — в Z378.fc.bought) */
+ const F=fcOn378();
+ if(F&&F.bought)for(const j in F.bought)for(const key in F.bought[j])if(!out.some(h=>hkey378(h.k,h.cc)===key)){const [k,cc]=key.split('|');out.push({k,cc,u:0,b:0,fc:1});}
+ return out;
+}
 // Сколько единиц ещё можно вывести: без тех, что уже в заявках.
 function availU378(h){let u=fin378(h.u);for(const w of rd378()?.w||[])if(w.k===h.k&&w.cc===h.cc)u-=fin378(w.u);return Math.max(0,u);}
 // Прогноз: продажи «на жизнь» в прошлых месяцах прогноза (Z378.fc.sold[тик][ключ] — единицы), чтобы следующий месяц
 // видел вложения без них. Месяцы прогноза считаются по порядку; пересчёт месяца t снимает записи после t.
 function fcOn378(){const F=Z378.fc;return F&&F.s===s&&F.T===ref378().T?F:null;}
 function soldBefore378(key,t){const F=fcOn378();if(!F)return 0;let u=0;for(const j in F.sold)if(+j<t)u+=fin378(F.sold[j][key]);return u;}
+// Прогноз: купленное автопополнением в прошлых месяцах прогноза (Z378.fc.bought[тик][ключ] = {u, b}).
+function boughtBefore378(key,t){const F=fcOn378(),r={u:0,b:0};if(!F||!F.bought)return r;for(const j in F.bought)if(+j<t&&F.bought[j][key]){r.u+=fin378(F.bought[j][key].u);r.b+=fin378(F.bought[j][key].b);}return r;}
 function units378(h,t,withW){
- let u=fin378(h.u)-soldBefore378(hkey378(h.k,h.cc),t);
+ const key=hkey378(h.k,h.cc);
+ let u=fin378(h.u)-soldBefore378(key,t)+boughtBefore378(key,t).u;
  for(const w of rd378()?.w||[])if(w.k===h.k&&w.cc===h.cc&&(withW?eff378(w)<=t:eff378(w)<t))u-=fin378(w.u);
  return Math.max(0,u);
 }
@@ -192,7 +201,7 @@ function spendPlan378(){
   for(const h of list){
    if(rest<=.01)break;
    const u=units378(h,t,true);if(!(u>0))continue;
-   const P=price378(h.k,h.cc,t),fx=fx378(h.cc,s.country),avg=fin378(h.b)/fin378(h.u,1),tx=Math.max(0,P-avg)*rate,per=(P-tx)*fx;
+   const P=price378(h.k,h.cc,t),fx=fx378(h.cc,s.country),bb=boughtBefore378(hkey378(h.k,h.cc),t),uu0=fin378(h.u)+bb.u,avg=uu0>0?(fin378(h.b)+bb.b)/uu0:0,tx=Math.max(0,P-avg)*rate,per=(P-tx)*fx;
    if(!(per>0))continue;
    const uu=Math.min(u,rest/per),n=uu*per;
    sells.push({key:hkey378(h.k,h.cc),u:uu,net:n,tax:tx*fx*uu,b:avg*uu});net+=n;tax+=tx*fx*uu;rest-=n;
@@ -210,7 +219,12 @@ function spendDue378(){return spendPlan378().v;}
 function innerLines378(L){
  try{
   if(!L||L.minor||!Array.isArray(L.out)||!on378()||Z378.quiet||!adult378())return L;
-  const v=autoDue378();
+  const v=autoDue378(),F=fcOn378();
+  if(F){
+   const t=t378(),a=rd378()?.auto;F.bought??={};
+   for(const j in F.bought)if(+j>=t)delete F.bought[j];
+   if(v>=.5&&a)F.bought[t]={[hkey378(a.k,s.country)]:{u:v/price378(a.k,s.country,t),b:v}};
+  }
   if(v>=.5)L.out.push({id:'invest378',label:fill378(T378.line.put,{K:kname378(rd378().auto.k)}),v,note:T378.line.putNote});
  }catch(e){console.error(e);}
  return L;
@@ -251,7 +265,8 @@ function month378(){
   const cut=r.u/fin378(h.u,1);
   h.u=fin378(h.u)-r.u;h.b=fin378(h.b)*(1-cut);
   if(!(h.u>1e-12)){delete z.h[hkey378(w.k,w.cc)];}
-  if(r.net>0){s.cash+=r.net;s.clock.income=fin378(s.clock.income)+r.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=r.net;}
+  /* 378: перевод из вложений на счёт — не доход года (итоги 277 видят капитал целиком) */
+  if(r.net>0){s.cash+=r.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=r.net;}
   z.tax=fin378(z.tax)+r.tax;z.got=fin378(z.got)+r.net;
   rec378(fill378(T378.rec.done,{K:kname378(w.k)}),fill378(T378.rec.doneText,{S:money378(r.net),X:r.tax>=1?fill378(T378.rec.doneTax,{N:money378(r.tax)}):''}));
  }
@@ -259,14 +274,16 @@ function month378(){
  if(put>=.5){
   const a=z.auto,h=z.h[hkey378(a.k,s.country)]??={k:a.k,cc:s.country,u:0,b:0};
   h.u+=put/price378(a.k,s.country,t);h.b+=put;a.paid=t;z.put=fin378(z.put)+put;
-  s.cash-=put;s.clock.spent=fin378(s.clock.spent)+put;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=put;
+  s.cash-=put;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=put;
  }
  // 3. Траты из накоплений.
  if(sp.v>=.5||sp.net>=.5){
   const y=st378(),first=y.ddSaid==null&&sp.v>=.5;
   y.ddT=t;y.dd=fin378(y.dd)+sp.v;
   for(const x of sp.sells){const h=y.h[x.key];if(!h)continue;h.u=fin378(h.u)-x.u;h.b=Math.max(0,fin378(h.b)-x.b);if(!(h.u>1e-12))delete y.h[x.key];}
-  if(sp.net>0){s.cash+=sp.net;s.clock.income=fin378(s.clock.income)+sp.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=sp.net;y.tax=fin378(y.tax)+sp.tax;y.sold=fin378(y.sold)+sp.net;}
+  if(sp.net>0){s.cash+=sp.net;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance+=sp.net;y.tax=fin378(y.tax)+sp.tax;y.sold=fin378(y.sold)+sp.net;}
+  /* 378: пополнение счёта продажей — запись раз в год */
+  if(sp.fill>=.5&&y.fillY!==s.year&&rec378(T378.rec.fill,fill378(T378.rec.fillText,{S:money378(sp.net),N:money378(sp.tax)})))y.fillY=s.year;
   s.cash-=sp.v;s.clock.spent=fin378(s.clock.spent)+sp.v;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=sp.v;
   if(sp.v>=C378.spend.moodMin*E378())s.mood=typeof clamp==='function'?clamp(s.mood+C378.spend.mood):s.mood+C378.spend.mood;
   if(first){y.ddSaid=t;rec378(T378.rec.spend,fill378(T378.rec.spendText,{A:years(s.age),Y:years(Math.round(C378.spend.keep/12)),S:money378(sp.v)}));}
@@ -295,7 +312,7 @@ if(B378.advanceMonth)advanceMonth=function(...a){
 // ---------- прогноз и monthlyBudget ----------
 if(B378.forecast27514)forecast27514=function(n=6,...rest){
  const keep=Z378.fc;
- if(s&&s.clock&&!Z378.inM)Z378.fc={s,T:s.clock.ticks,sold:{}};
+ if(s&&s.clock&&!Z378.inM)Z378.fc={s,T:s.clock.ticks,sold:{},bought:{}};
  try{return notes378(B378.forecast27514.call(this,n,...rest));}finally{Z378.fc=keep;}
 };
 function notes378(out){
@@ -390,16 +407,18 @@ function investMenu378(){
  for(const m of C378.put){
   const v=nice378(E*m),why=young||(cash<v?fill378(T.putWhy,{S:money378(cash)}):'');
   const label=fill378(T.put,{S:money378(v)});
-  opts.push({label,disabled:!!why,why,hint:why||fill378(T.putHint,{K:T.kinds[k].risk,L:money378(cash-v)}),fn:()=>{put378(k,v);investMenu378();}});
+  opts.push({label,disabled:!!why,why,hint:why||fill378(cash-v<C378.refill.lo*E?T.putLow:T.putHint,{K:T.kinds[k].risk,L:money378(cash-v),M:C378.refill.lo}),fn:()=>{put378(k,v);investMenu378();}});
   if(m===C378.put[1])main.push(label);
  }
  {const v=Math.floor(cash-C378.keepPut*E),why=young||(v<E?fill378(T.putWhyAll,{M:C378.keepPut}):'');
   opts.push({label:fill378(T.putAll,{S:money378(Math.max(0,v))}),disabled:!!why,why,hint:why||fill378(T.putHint,{K:T.kinds[k].risk,L:money378(cash-Math.max(0,v))}),fn:()=>{put378(k,v);investMenu378();}});}
  const hv=hold378().filter(h=>h.k===k).reduce((n,h)=>n+availU378(h)*price378(h.k,h.cc,t)*fx378(h.cc,s.country),0);
+ /* 378: база — только тех единиц, что ещё не в заявках (налог в подсказке — по уже поданной заявке не считается дважды) */
+ const hb=hold378().filter(h=>h.k===k).reduce((n,h)=>n+(fin378(h.u)>0?fin378(h.b)*availU378(h)/fin378(h.u):0)*fx378(h.cc,s.country),0);
  for(const fr of C378.out){
   const why=young||(hv>=1?'':fill378(T.outWhy,{K:kname378(k)}));
   const v=hv*fr,label=fr>=1?fill378(T.outAll,{S:money378(v)}):fill378(T.out,{F:T.outFr[String(fr)]||'',S:money378(v)});
-  opts.push({label,disabled:!!why,why,hint:why||fill378(T.outHint,{N:money378(Math.max(0,(v-basis378(k)*fr)*taxRate378()))}),fn:()=>{out378(k,fr);investMenu378();}});
+  opts.push({label,disabled:!!why,why,hint:why||fill378(T.outHint,{N:money378(Math.max(0,(v-hb*fr)*taxRate378()))}),fn:()=>{out378(k,fr);investMenu378();}});
  }
  const a=rd378()?.auto;
  for(const m of C378.auto){
@@ -467,10 +486,13 @@ if(B378.finalizePlayerEstate58)finalizePlayerEstate58=function(...a){
  try{if(on378()&&s&&rd378()&&!(s.estates58&&s.estates58.finalized))liquidate378();}catch(e){console.error(e);}
  return B378.finalizePlayerEstate58.apply(this,a);
 };
+/* 378: превью — основа считает с деньгами на счёте и вложениями вместе (долги вычитаются из суммы, а не из счёта по отдельности) */
 if(B378.estateNow27582)estateNow27582=function(...a){
- const r=B378.estateNow27582.apply(this,a);
- try{if(r&&on378()&&s&&rd378()){const v=value378();if(v>0)r.T=fin378(r.T)+v;}}catch(e){console.error(e);}
- return r;
+ let v=0;
+ try{if(on378()&&s&&rd378())v=value378();}catch(e){console.error(e);v=0;}
+ if(!(v>0))return B378.estateNow27582.apply(this,a);
+ const keep=s.cash;s.cash=keep+v;
+ try{return B378.estateNow27582.apply(this,a);}finally{s.cash=keep;}
 };
 if(B378.transformLife274)transformLife274=function(F,O,...rest){
  const out=B378.transformLife274.call(this,F,O,...rest);
@@ -481,11 +503,12 @@ if(B378.transformLife274)transformLife274=function(F,O,...rest){
 // ---------- настроение 344 и нуждаемость 283 ----------
 // Формула 344 прежняя: «запас» — деньги на счёте и вложения; пополнение, вывод и траты 378 в её строки не идут.
 if(B378.moodMoney344)moodMoney344=function(...a){
- if(!on378()||!adult378()||!rd378())return B378.moodMoney344.apply(this,a);
+ /* 378: свои строки (траты из накоплений бывают и без s.invest378) в расчёт 344 не идут никогда */
+ if(!on378()||!adult378()){let r;Z378.quiet++;try{r=B378.moodMoney344.apply(this,a);}finally{Z378.quiet--;}return r;}
  let r;Z378.quiet++;
  try{r=B378.moodMoney344.apply(this,a);}finally{Z378.quiet--;}
  try{
-  const pv=value378();
+  const pv=rd378()?value378():0;
   if(!(pv>0)||!r||!r.parts||!Number.isFinite(r.parts.m)||typeof C344==='undefined')return r;
   const P=r.parts,M=C344.mood,cash=Math.max(0,fin378(s.cash));
   let need=cash>0&&fin378(P.m)>0?cash/P.m:0;
@@ -512,6 +535,47 @@ if(B378.needy283)needy283=function(...a){
  return r;
 };
 
+// ---------- итоги года 277, бедность 298, цель 314 ----------
+// «Итоги прожитого года»: капитал — счёт и вложения вместе (вложить, вывести, пополнить счёт продажей — не траты и не
+// доходы; их нет в счётчиках года). Траты из накоплений (план 67+) — настоящие траты, но если капитал убыл из-за них,
+// это не «год вышел дорогим»: снимок помнит, сколько было потрачено так (dd378), и деньги словами — своей фразой.
+if(B378.snap277)snap277=function(...a){
+ const r=B378.snap277.apply(this,a);
+ try{if(r&&on378()&&rd378()){const v=value378();if(v>0)r.cash=fin378(r.cash)+v;r.dd378=fin378(rd378().dd);}}catch(e){console.error(e);}
+ return r;
+};
+if(B378.money277)money277=function(a,b,inc,sp,...rest){
+ const r=B378.money277.call(this,a,b,inc,sp,...rest);
+ try{
+  if(!a||!b||!on378()||!(fin378(b.cash)>=0)||!(fin378(a.cash)>=0))return r;
+  const dd=fin378(b.dd378)-fin378(a.dd378),monthly=sp>0?sp/12:0;
+  if(!(dd>0)||!(monthly>0)||dd<monthly*.5)return r;
+  if(/^(Удалось|Накопления|Денег)/.test(String(r)))return r;
+  const r1=B378.money277.call(this,a,{...b,cash:fin378(b.cash)+dd},inc,Math.max(0,sp-dd),...rest);
+  return /дорогим|больше, чем заработали/.test(String(r1))?T378.year.ddMore:T378.year.dd;
+ }catch(e){console.error(e);return r;}
+};
+// Бедность 298 (сторона героя-родителя): автопополнение и траты 378 — не обязательные расходы, вывод и продажи — не доход;
+// запас — со вложениями (чистая стоимость «продать всё»).
+if(B378.povp298)povp298=function(...a){
+ let r;Z378.quiet++;
+ try{r=B378.povp298.apply(this,a);}finally{Z378.quiet--;}
+ try{
+  if(!r||!(r.step>0)||!on378()||!rd378()||typeof povp298Cfg==='undefined')return r;
+  const L=liq378();if(!(L>0))return r;
+  const cash=fin378(s.cash),must=fin378(r.must),K=povp298Cfg;let st=r.step;
+  if(st===3&&cash+L>=must)st=2;
+  if(!(cash>=K.buffer*must)&&cash+L>=K.buffer*must&&st>0)st--;
+  return st===r.step?r:{...r,step:st};
+ }catch(e){console.error(e);return r;}
+};
+// Цель 314 «накопить сумму»: накоплено — счёт и вложения (чистая стоимость «продать всё»).
+if(B378.have314)have314=function(...a){
+ const r=B378.have314.apply(this,a);
+ try{if(on378()&&s&&rd378()){const L=liq378();if(L>0)return fin378(r)+L;}}catch(e){console.error(e);}
+ return r;
+};
+
 // ---------- мысли 277.1: большие решения ----------
 function myKids378(){
  return (s.people||[]).filter(p=>p&&p.alive!==false&&typeof ownChild53==='function'&&ownChild53(p)&&p.id!=='player');
@@ -521,12 +585,12 @@ function owns378(p){return (s.estates58?.assets||[]).some(a=>a.type==='property'
 // деньгах страны, где живёте.
 function kidGift378(p){
  try{
-  if(!p||!countries[p.country]||typeof housingQuote97!=='function')return 0;
+  if(!p||!(fin378(p.age)>=C378.th.kid.age[0])||!countries[p.country]||typeof housingQuote97!=='function')return 0;
   const city=p.city18||cities[p.country]?.[0],q=housingQuote97(p.country,city,'suburb',38,.3);
   if(!q||!(q.purchase>0))return 0;
   const dep=typeof wallets308Cfg!=='undefined'?fin378(wallets308Cfg.home?.deposit,.2):.2;
   const need=q.purchase*1.03*dep+fin378(countries[p.country].cost)*.3-Math.max(0,fin378(p.privateCash));
-  return need>0?nice378(need*fx378(p.country,s.country)):0;
+  return need>0?nice378(need*fin378(C378.th.kid.extra,1)*fx378(p.country,s.country)):0;
  }catch(e){return 0;}
 }
 function kidFor378(){
@@ -567,6 +631,11 @@ function thoughtCands378(){
  return out;
 }
 function acts378(cur){
+ const out=acts378raw(cur);
+ /* 378: ответ кнопкой снимает удвоение пропусков 275.36 (как у остальных мыслей) */
+ return out.map(o=>o&&typeof o.fn==='function'?{...o,fn:(...x)=>{try{if(typeof answered27536==='function')answered27536(cur);}catch(e){}return o.fn(...x);}}:o);
+}
+function acts378raw(cur){
  const B=T378.btn,out=[],E=E378();
  try{
   if(cur.sub==='idle'||cur.sub==='old')out.push({label:B.invest,fn:investMenu378});

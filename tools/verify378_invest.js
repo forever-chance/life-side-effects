@@ -16,7 +16,11 @@
 //  8. Настроение 344 — вложения в «запасе» (вложить не хуже, чем держать на счёте), нуждаемость 283 — со вложениями;
 //     «Финансы» и «Найти действие»; NaN нет.
 // 10. На счёте меньше 3 месяцев, а вложения есть — продаётся до 6 месяцев (в любом возрасте); прогноз = факт.
-//  9. Откат на ba84db19 (прежняя сборка, fixes27590-q.js нынешний): вложения проданы по последней стоимости — на счёт.
+// 11. Правки по проверке: прогноз видит купленное автопополнением (запас — 6 месяцев); итоги года 277 — капитал целиком;
+//     бедность 298 и цель 314 — со вложениями; первый взнос — с 25 лет, ×1,25; настроение 344 без s.invest378; пополнение
+//     счёта — запись раз в год и предупреждение на «Вложить»; превью завещания при долгах; ответ на мысль; налог «Вывести».
+//  9. Откат на ba84db19 (прежняя сборка, fixes27590-q.js нынешний): вложения проданы по последней стоимости — на счёт;
+//     вернулись в 378, снова вложили, снова откат — продаются снова.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -384,6 +388,94 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       await ctx.close();
     }
 
+    if (want(11)) {
+      // 11. Правки по проверке 378: прогноз видит купленное автопополнением; итоги года 277 — капитал целиком; бедность 298
+      //     и цель 314 — со вложениями; первый взнос — с 25 лет, ×1,25; настроение 344 без s.invest378; пополнение счёта —
+      //     запись раз в год и предупреждение на «Вложить»; превью завещания при долгах; ответ на мысль 275.36; налог «Вывести».
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 3791, money: true });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(40, { job: false, cashK: 1 }); if (typeof put378 !== 'function') return { none: true };
+        const E = c().cost / 12;
+        // 1. Первое автопополнение без вложений, потом счёт тает — пополнение продаёт купленное в прогнозе.
+        out.reserve = invest378Cfg.autoReserve;
+        s.cash = Math.round(E) + 6.3 * E; setAuto378('fund', Math.round(E));
+        out.fc1 = __fcFact(9); out.fills = out.fc1.logs.flat().filter(t => t === 'Счёт пополнен из вложений').length;
+        out.bought = Object.keys(s.invest378.h).length > 0 || s.invest378.put > 0;
+        setAuto378('fund', 0);
+        // 2. Итоги года: вложить — капитал тот же; траты из накоплений — своя фраза; вывод — не доход года.
+        s.cash = 40 * E; const a2 = snap277(); put378('fund', Math.round(24 * E)); const b2 = snap277();
+        out.snapSame = Math.abs(b2.cash - a2.cash) < 2;
+        out.ph = money277({ cash: 100 * E, dd378: 0 }, { cash: 88 * E, dd378: 12 * E }, 0, 24 * E);
+        out.phMore = money277({ cash: 100 * E, dd378: 0 }, { cash: 70 * E, dd378: 12 * E }, 0, 24 * E);
+        out.phT = invest378T.year;
+        out378('fund', .5); const inc0 = +s.clock.income || 0, c0 = s.cash; __month(); out.incD = (+s.clock.income || 0) - inc0; out.got = s.cash - c0;
+        // 3. Бедность 298: автопополнение не обязательный расход; запас — со вложениями.
+        s.job = generateJob(); s.job.salary = Math.round(c().wage * .3); s.cash = 60 * E;
+        const p0 = povp298(); setAuto378('fund', Math.round(E)); const p1 = povp298(); setAuto378('fund', 0);
+        out.pov = { must0: p0.must, must1: p1.must, left0: p0.left, left1: p1.left };
+        put378('bond', Math.round(50 * E)); s.cash = .5 * E;
+        const pW = povp298(); const keep = s.invest378; s.invest378 = null; const pN = povp298(); s.invest378 = keep;
+        out.pov.step = pW.step; out.pov.stepNo = pN.step;
+        // 4. Цель 314: накоплено — счёт и вложения.
+        out.have = typeof have314 === 'function' ? have314() : null; out.haveWant = s.cash + liq378();
+        // 7. Настроение 344 у героя 67+ без s.invest378 — траты из накоплений в расчёт не идут.
+        { const keepZ = s.invest378, age0 = s.age, job0 = s.job, cash0 = s.cash; s.age = 70; s.job = null; s.cash = 80 * E;
+          s.invest378 = null; moodMemo344 = null; const m1 = moodMoney344();
+          s.invest378 = { v: 378, h: {}, w: [], auto: null, n: 0 }; moodMemo344 = null; const m2 = moodMoney344();
+          out.spendLine = (at27514(1, lines27514).out.find(l => l.id === 'spend378') || {}).v || 0;
+          out.mood = { a: m1.v, b: m2.v, am: m1.parts?.m, bm: m2.parts?.m };
+          s.invest378 = keepZ; s.age = age0; s.job = job0; s.cash = cash0; moodMemo344 = null; }
+        // 9. Превью завещания при долгах: счёт и вложения вместе, долг — из суммы.
+        { const d0 = s.debts; s.cash = E; s.debts = [{ id: 'x378', type: 'bank', balance: 10 * E, country: s.country }];
+          const v = value378(); const T = estateNow27582().T; out.will = { T, want: Math.max(0, E + v - 10 * E), cashAfter: s.cash, E }; s.debts = d0; }
+        // 8. Пополнение счёта — запись раз в год; «Вложить» с остатком меньше 3 месяцев — предупреждение.
+        { s.job = null; const y0 = s.year; s.cash = E; s.invest378.fillY = null; const L = s.log.length; __month(); const r1 = s.log.slice(0, s.log.length - L).filter(e => e.title === 'Счёт пополнен из вложений').length;
+          s.cash = E; const L2 = s.log.length; __month(); const r2 = s.log.slice(0, s.log.length - L2).filter(e => e.title === 'Счёт пополнен из вложений').length;
+          out.fillRec = { r1, r2, sameYear: s.year === y0 };
+          s.cash = 7 * E; investMenu378(); out.putTxt = __modal(); __close(); }
+        // 10. Ответ на мысль снимает удвоение 275.36; налог в подсказке «Вывести» — без уже поданной заявки.
+        { s.thoughts2771 ??= {}; s.thoughts2771.ign27536 = { 'invest378:idle': 2 }; s.thoughts2771.ignAt27536 = { 'invest378:idle': 1 };
+          const a = acts378({ sub: 'idle', src: 'invest378', key: 'invest378:idle' }); a[0].fn(); __close();
+          out.ans = !(s.thoughts2771.ign27536 || {})['invest378:idle'];
+          s.invest378.w = []; s.cash = 40 * E; put378('fund', Math.round(20 * E));
+          for (const h of hold378()) if (h.k === 'fund') h.b *= .5;
+          out378('fund', .5);
+          const t = s.clock.ticks; let hv = 0, hb = 0;
+          for (const h of hold378()) if (h.k === 'fund') { const u = availU378(h); hv += u * price378('fund', h.cc, t); hb += h.b * u / h.u; }
+          out.taxWant = money(Math.max(0, (hv - hb) * taxRate378())); out.taxOld = money(Math.max(0, (hv - basis378('fund')) * taxRate378()));
+          { const S0 = show; let cap = []; show = function (t, x, o) { cap = o || []; return S0.apply(this, arguments); }; try { investMenu378(); } finally { show = S0; } out.outTxt = cap.filter(o => /^Вывести/.test(o.label)).map(o => o.label + ' — ' + o.hint).join(' | '); } __close(); }
+        out.bad = __bad();
+        return out;
+      });
+      if (!r || r.error || r.none) check(false, '11. правки по проверке', r);
+      else {
+        check(r.reserve === 6 && fcOk(r.fc1) && r.fills >= 1 && r.bought, '11.1 первое автопополнение и пополнение счёта продажей купленного: прогноз на 9 месяцев = факт; запас автопополнения — 6 месяцев', { reserve: r.reserve, fills: r.fills, fc: fcShow(r.fc1) });
+        check(r.snapSame && r.ph === r.phT.dd && r.phMore === r.phT.ddMore && r.incD < r.got * .5 && r.got > 0, '11.2 итоги года: вложить — капитал тот же; траты из накоплений — своя фраза; вывод — не доход года', { snapSame: r.snapSame, ph: r.ph, phMore: r.phMore, incD: r.incD, got: r.got });
+        check(Math.abs(r.pov.must1 - r.pov.must0) < 1 && Math.abs(r.pov.left1 - r.pov.left0) < 1 && r.pov.stepNo > 0 && r.pov.step < r.pov.stepNo, '11.3 бедность 298: автопополнение не обязательный расход, запас — со вложениями', r.pov);
+        check(r.have != null && Math.abs(r.have - r.haveWant) < 2, '11.4 цель 314: накоплено — счёт и вложения', { have: r.have, want: r.haveWant });
+        check(r.spendLine > 0 && r.mood.a === r.mood.b && r.mood.am === r.mood.bm, '11.7 настроение 344 у героя 70 лет без s.invest378 — как с пустым s.invest378 (строка трат в расчёт не идёт)', { spendLine: r.spendLine, mood: r.mood });
+        check(Math.abs(r.will.T - r.will.want) < 2 && Math.abs(r.will.cashAfter - r.will.E) < .01, '11.9 превью завещания при долгах: счёт и вложения вместе, долг — из суммы; счёт не тронут', r.will);
+        check(r.fillRec.r1 === 1 && (r.fillRec.r2 === 0 || !r.fillRec.sameYear) && /продастся обратно/.test(r.putTxt), '11.8 пополнение счёта — запись раз в год; «Вложить» с остатком меньше 3 месяцев — предупреждение', { rec: r.fillRec, txt: r.putTxt.slice(0, 600) });
+        check(r.ans && r.outTxt.includes(r.taxWant) && (r.taxWant === r.taxOld || !r.outTxt.includes('около ' + r.taxOld)), '11.10 кнопка мысли — ответ 275.36; налог «Вывести» — без поданной заявки', { ans: r.ans, want: r.taxWant, old: r.taxOld, txt: r.outTxt.slice(0, 900) });
+        check(!r.bad.length, '11. NaN нет', r.bad);
+      }
+      check(!errors.length, '11. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+      // 5. Первый взнос — с 25 лет и ×1,25 к недостающему.
+      const b = await page(browser, { country: 'es', seed: 3792 });
+      const k5 = await ev(b.pg, () => {
+        __adult(52, { cashK: 60 }); if (typeof kidGift378 !== 'function') return { none: true };
+        const mk = age => { const k = person('Ребенок', age, 'm', s.country); s.people.push(k); try { enrichPerson(k); } catch (e) {} k.role = 'Ребенок'; k.alive = true; k.age = age; k.country = s.country; k.privateCash = 0; k.bio27 = { ...(k.bio27 || {}), parents: ['player'] }; return k; };
+        const y = mk(23), o = mk(28);
+        const g23 = kidGift378(y), g = kidGift378(o), x = invest378Cfg.th.kid.extra; invest378Cfg.th.kid.extra = 1; const g1 = kidGift378(o); invest378Cfg.th.kid.extra = x;
+        return { g23, g, g1, kidAge: invest378Cfg.th.kid.age[0], cand: thoughtCands378().filter(c => c.make().sub === 'kid').map(c => c.make().pid), y: y.id, o: o.id };
+      });
+      check(k5 && !k5.none && k5.g23 === 0 && k5.kidAge === 25 && k5.g > 0 && Math.abs(k5.g / k5.g1 - 1.25) < .06 && !k5.cand.includes(k5.y), '11.5 «Помочь с первым взносом» — только с 25 лет, сумма ×1,25 к недостающему', k5);
+      check(!b.errors.length, '11.5 ошибок страницы нет', b.errors.slice(0, 3));
+      await b.ctx.close();
+    }
+
     if (want(9)) {
       let OLD = null; try { OLD = require('child_process').execSync('git -C ' + ROOT + ' show ba84db19:index.html', { maxBuffer: 1 << 26 }).toString(); } catch (e) { OLD = null; }
       const a = await page(browser, { country: 'it', seed: 3789 });
@@ -392,10 +484,19 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       if (!OLD || !snap || snap.none || snap.error) check(false, '9. откат', snap);
       else {
         const b = await page(browser, { country: 'it', seed: 3789, index: OLD, on: false });
-        const r = await ev(b.pg, S => { s = JSON.parse(S); const c0 = s.cash; const v = typeof __q378sell === 'function' ? __q378sell() : null; render(); __close(); const fc = forecast27514(3).map(f => f.cash); const c1 = s.cash; for (let i = 0; i < 3; i++) __month(); return { v, c0, c1, h: Object.keys(s.invest378.h || {}).length, auto: s.invest378.auto, gone: s.invest378.gone, fc, cash: s.cash, rec: s.log.some(e => e.title === 'Вложения проданы') }; }, snap.s);
-        check(r && r.v > 0 && Math.abs(r.v - snap.val.v) < 1 && Math.abs(r.c1 - r.c0 - r.v) < 1 && r.h === 0 && !r.auto && r.gone && r.rec, '9. прежняя сборка ba84db19: вложения проданы по последней стоимости — на счёт, запись', { r, val: snap.val });
+        const r = await ev(b.pg, S => { s = JSON.parse(S); const c0 = s.cash; const v = typeof __q378sell === 'function' ? __q378sell() : null; render(); __close(); const fc = forecast27514(3).map(f => f.cash); const c1 = s.cash; for (let i = 0; i < 3; i++) __month(); return { v, c0, c1, h: Object.keys(s.invest378.h || {}).length, auto: s.invest378.auto, gone: s.invest378.gone, fc, cash: s.cash, rec: s.log.some(e => e.title === 'Вложения проданы'), s: JSON.stringify(s) }; }, snap.s);
+        check(r && r.v > 0 && Math.abs(r.v - snap.val.v) < 1 && Math.abs(r.c1 - r.c0 - r.v) < 1 && r.h === 0 && !r.auto && r.gone && r.rec, '9. прежняя сборка ba84db19: вложения проданы по последней стоимости — на счёт, запись', { r: { ...r, s: undefined }, val: snap.val });
         check(!b.errors.length, '9. ошибок страницы нет (прежняя сборка)', b.errors.slice(0, 3));
         await b.ctx.close();
+        // Вернулись в 378, снова вложили, снова откат — продаются снова (отметка gone выход не запрещает).
+        const c = await page(browser, { country: 'it', seed: 3789 });
+        const back = await ev(c.pg, S => { s = JSON.parse(S); const E = c().cost / 12; put378('fund', Math.round(E * 6)); __month(); __close(); return { s: JSON.stringify(s), val: s.invest378.val, gone: !!s.invest378.gone }; }, r && r.s);
+        await c.ctx.close();
+        const d = await page(browser, { country: 'it', seed: 3789, index: OLD, on: false });
+        const r2 = await ev(d.pg, S => { s = JSON.parse(S); const c0 = s.cash; const v = __q378sell(); return { v, d: s.cash - c0, h: Object.keys(s.invest378.h || {}).length }; }, back && back.s);
+        check(back && !back.gone && back.val && r2 && r2.v > 0 && Math.abs(r2.v - back.val.v) < 1 && Math.abs(r2.d - r2.v) < 1 && r2.h === 0, '9. повторный откат после новых вложений — продаются снова', { back: back && { val: back.val, gone: back.gone }, r2 });
+        check(!d.errors.length, '9. ошибок страницы нет (второй откат)', d.errors.slice(0, 3));
+        await d.ctx.close();
       }
     }
   } finally { await browser.close(); }
