@@ -36,9 +36,11 @@ function fin350(x,d=0){return Number.isFinite(x)?x:d;}
 
 // Самые близкие: кровная родня не дальше двух шагов (родители, дети, братья и сёстры, бабушки и дедушки, внуки),
 // нынешний партнёр, его родители, друзья от близости fam.friend.
-function close350(p){
- if(!p||p.id==='player'||p.alive===false)return false;
+/* 375: dead — близость к умершему (прощание 340): без условия «жив»; умерший партнёр — по роли и древу (currentPartner его не вернёт) */
+function close350(p,dead=false){
+ if(!p||p.id==='player'||p.alive===false&&!dead)return false;
  try{const P=typeof currentPartner==='function'?currentPartner():null;if(P&&P.id===p.id)return true;}catch(e){}
+ if(dead&&p.alive===false&&(p.role==='Партнер'||p.married&&p.role!=='Бывший партнер'))return true;
  let r=null;try{r=typeof kinRelation2757==='function'?kinRelation2757(p):null;}catch(e){r=null;}
  if(r){
   if(r.kind==='blood')return r.u+r.d<=2;
@@ -213,7 +215,7 @@ if(B350.told340){
  told340=function(z,e,...rest){
   if(on350()){
    const D=e&&typeof pers340==='function'?pers340(e.who):null;
-   if(!D||!close350(D))return;
+   if(!D||!close350(D,true))return; /* 375: умерший — тоже (иначе «Как прошло прощание» не писалось вовсе) */
   }
   return B350.told340.call(this,z,e,...rest);
  };

@@ -245,6 +245,9 @@ run verify374_ar env INF=off node tools/verify374_ar.js
 # 376 «Аргентина, Д3: культура и открытие»: фильмы, книги, пьесы, артисты, своё дело с театром, частоты имён; ready у ar снят — общий тест новой страны
 run verify376_ar.inf node tools/verify376_ar.js
 run verify376_ar env INF=off node tools/verify376_ar.js
+# 375 «Фон II»: баг прощания 350, лимит зарисовок, свои наборы фраз, мелочи, родня, помощь в быту, дни рождения, перекур, квота приглашений — с индексом и INF=off.
+run verify375_fon.inf node tools/verify375_fon.js
+run verify375_fon env INF=off node tools/verify375_fon.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3
