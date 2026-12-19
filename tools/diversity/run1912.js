@@ -1,3 +1,7 @@
+// 378: INVEST378=1 — ещё window.__invest378On («Вложения и траты»); «живой игрок» (PROBE=3) с чётным зерном вкладывает (window.__INV):
+//   раз в год лишнее сверх 12 месяцев корзины — 70% в фонд, 30% в облигации, с 30 лет при работе — автопополнение на четверть
+//   месяца; с 67 — автопополнение снято (траты из накоплений сами продают вложения). К имени файла — _inv.
+//   В W.nw — inv (вложения) и dd (траты из накоплений за жизнь).
 // 377: MOVE377=1 — ещё window.__move377On («Переехать к партнёру»): живой игрок (PROBE=3) переезжает к партнёру, когда к себе нельзя; к имени файла — _mv.
 // 375: FON375=1 — ещё window.__fon375On («Фон II»), к имени файла — _fon.
 // 19.12 «почему жизни одинаковые» после 350–373: копия run1212.js — флаги всех систем до 373 (fu352, chg351, w353, idol354/367,
@@ -37,7 +41,8 @@ function tracker() {
         let debt = 0, props = 0, biz = 0; try { debt = estateDebts58('player', s.country).reduce((n, d) => n + d.amount, 0); } catch (e) {} try { props = (s.properties || []).reduce((n, p) => n + propertyValue(p), 0); } catch (e) {} try { biz = ownedEnterprises168().filter(b => b.status === 'active').reduce((n, b) => n + (b.cash || 0), 0); } catch (e) {}
         let P = null; try { P = currentPartner(); } catch (e) {}
         let inc = null, outx = null; try { const L = lines27514(); inc = Math.round(L.inc.reduce((n, x) => n + (x.v || 0), 0)); outx = Math.round(L.out.reduce((n, x) => n + (x.v || 0), 0)); } catch (e) {}
-        W.nw.push({ inc, out: outx, t: s.clock.ticks, age: s.age, cc: s.country, cash: Math.round(s.cash), props: Math.round(props), debt: Math.round(debt), biz: Math.round(biz), mexp: Math.round(c().cost / 12), wage: Math.round(c().wage / 12), sal: s.job ? Math.round(s.job.salary || 0) : 0, prof: s.job ? s.job.professionId || s.job.title : '', h: Math.round(s.health), mood: Math.round(s.mood), part: P ? (P.married ? 'm' : P.cohabit ? 'c' : 'p') : '', kids: s.people.filter(p => /^(Ребенок|Сын|Дочь)$/.test(p.role || '')).length, hm: s.housing && s.housing.mode, ill: s.illness ? 1 : 0, prac: s.practice343 && s.practice343.cur ? 1 : 0, study: (() => { try { return path16().study ? 1 : 0; } catch (e) { return 0; } })() });
+        let inv = 0, dd = 0; try { inv = typeof value378 === 'function' ? Math.round(value378()) : 0; dd = Math.round((s.invest378 && s.invest378.dd) || 0); } catch (e) {}
+        W.nw.push({ inv, dd, inc, out: outx, t: s.clock.ticks, age: s.age, cc: s.country, cash: Math.round(s.cash), props: Math.round(props), debt: Math.round(debt), biz: Math.round(biz), mexp: Math.round(c().cost / 12), wage: Math.round(c().wage / 12), sal: s.job ? Math.round(s.job.salary || 0) : 0, prof: s.job ? s.job.professionId || s.job.title : '', h: Math.round(s.health), mood: Math.round(s.mood), part: P ? (P.married ? 'm' : P.cohabit ? 'c' : 'p') : '', kids: s.people.filter(p => /^(Ребенок|Сын|Дочь)$/.test(p.role || '')).length, hm: s.housing && s.housing.mode, ill: s.illness ? 1 : 0, prac: s.practice343 && s.practice343.cur ? 1 : 0, study: (() => { try { return path16().study ? 1 : 0; } catch (e) { return 0; } })() });
       }
     } catch (e) {}
     try {
@@ -214,6 +219,19 @@ function player() {
       try { const Lx = ['flat', 'house'].flatMap(k => { const m = market41('buy', k); return (m && m.listings) || []; }).sort((a, b) => a.purchase - b.purchase); const q = Lx[0];
         if (q && s.cash >= q.purchase * .25) { let ok = false; if (s.cash >= q.purchase * 1.04) ok = buyHouse41(q); else { try { ok = mortgageBuy43(q, .2, 20, true); } catch (e) { ok = 'err'; } } L('buy ' + Math.round(q.purchase) + ' ' + ok); } } catch (e) { L('buy err ' + String(e).slice(0, 80)); }
     }
+    // 378: вложения (только жизни с window.__INV)
+    if (window.__invest378On && window.__INV && typeof put378 === 'function' && s.age >= 25 && T - (G.inv == null ? -99 : G.inv) >= 12) {
+      G.inv = T; const E = c().cost / 12;
+      try {
+        if (s.age < 67) {
+          const x = s.cash - 12 * E; if (x > 3 * E) { put378('fund', Math.floor(x * .7)); put378('bond', Math.floor(x * .3)); L('invest ' + Math.round(x / E)); }
+          if (s.job && s.age >= 30 && !(s.invest378 && s.invest378.auto)) setAuto378('fund', Math.round(E * .25));
+        } else {
+          if (s.invest378 && s.invest378.auto) setAuto378('fund', 0);
+        }
+        if (document.querySelector('#modal').open) closeModal();
+      } catch (e) { L('invest err ' + String(e).slice(0, 120)); }
+    }
   } catch (e) { L('player err ' + String(e && e.stack || e).slice(0, 200)); }
 }
 
@@ -258,6 +276,7 @@ function finalStats() {
   try { const d = finaleData309(); out.fin309 = d ? { titles: d.titles.map(t => t.k), facts: d.facts.map(f => f.k), all: (d.all || []).map(f => [f.k, f.score != null ? +(+f.score).toFixed(2) : null]), forks: (d.forks || []).map(f => f.kind || f.k), cause: d.cause } : null; } catch (e) { out.fin309 = 'ERR ' + e; }
   try { out.pplRoles = {}; for (const p of s.people) out.pplRoles[p.role || '?'] = (out.pplRoles[p.role || '?'] || 0) + 1; } catch (e) {}
   for (const k of ['circ347', 'vol348', 'practice343', 'money344', 'fam340', 'div341', 'mirror342', 'fate334', 'career337', 'remote336', 'elder338', 'kin339', 'news333', 'fu352', 'bg350', 'wed359', 'bday361', 'step363', 'idol', 'w353', 'ill281', 'injury315', 'country331', 'migr332', 'habits2811', 'goals296', 'thoughts2771']) { try { out['st_' + k] = s[k] ? JSON.stringify(s[k]).slice(0, 4000) : null; } catch (e) {} }
+  try { out.inv378 = s.invest378 ? { h: s.invest378.h, auto: s.invest378.auto, spend: s.invest378.spend, dd: s.invest378.dd, sold: s.invest378.sold, tax: s.invest378.tax, kid: s.invest378.kid, ren: s.invest378.ren, estate: s.invest378.estate } : null; } catch (e) {}
   out.cash = Math.round(s.cash); out.cost = Math.round(c().cost); out.job = s.job && s.job.title; out.country = s.country; out.age = s.age; out.dead = !!s.dead;
   return out;
 }
@@ -272,6 +291,7 @@ async function life(browser, spec) {
     if (flags || true) { window.__RENT = 1; } if (flags) { if (P2) window.__P2 = 1; if (SCR) window.__SCRIPT = 1; if (SCR === 'force') window.__FORCE = 1; window.__news333Def = 'rand'; window.__auto325Def = 'some'; for (const k of ['__fate334On', '__remote336On', '__career337On', '__elder338On', '__kin339On', '__fam340On', '__div341On', '__mir342On', '__prac343On', '__money344On', '__adm345On', '__circ347On', '__vol348On', '__fu352On', '__chg351On', '__w353On', '__idol354On', '__idol367On', '__wed359On', '__bday361On', '__step363On']) window[k] = 1; if (BG350) window.__bg350On = 1; if (FON) window.__fon375On = 1; }
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
   if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
+  if (process.env.INVEST378 === '1') await ctx.addInitScript(sd => { window.__invest378On = 1; if (sd % 2 === 0) window.__INV = 1; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/plain' } });
@@ -319,7 +339,7 @@ async function life(browser, spec) {
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
   const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 

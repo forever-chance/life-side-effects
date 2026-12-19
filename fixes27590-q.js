@@ -196,3 +196,40 @@
   }
  } catch (e) {}
 })();
+
+// 378: вложения (s.invest378) в прежней сборке (офлайн-кэш, откат до 378). Прежняя сборка о вложениях не знает: деньги в
+// них лежали бы мёртвым грузом, а прогноз не видел бы ни пополнений, ни выводов. Здесь при открытии жизни (обёртка
+// loadCharacter) и перед первым месяцем вложения продаются по последней чистой стоимости, которую новая сборка
+// записала (s.invest378.val — после налога с прибыли, в деньгах страны val.cc): деньги — на счёт, автопополнение и
+// заявки снимаются, запись «Вложения проданы». В новой сборке (есть invest378Cfg) блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q378inv || typeof invest378Cfg !== 'undefined') return;
+  window.__q378inv = 1;
+  var sell = function () {
+   try {
+    if (typeof s === 'undefined' || !s || s.dead) return 0;
+    var z = s.invest378; if (!z || typeof z !== 'object' || z.gone) return 0;
+    var val = z.val, v = val && isFinite(val.v) ? +val.v : 0;
+    if (v > 0 && val.cc && val.cc !== s.country && typeof fxRate86 === 'function') { var k = +fxRate86(val.cc, s.country); if (isFinite(k) && k > 0) v *= k; }
+    z.h = {}; z.w = []; z.auto = null; delete z.val; z.gone = { t: s.clock ? s.clock.ticks : 0, v: v };
+    if (v > 0) {
+     s.cash = (isFinite(s.cash) ? s.cash : 0) + v;
+     if (typeof log === 'function') { try { log('Вложения проданы', 'Вложения проданы по последней цене: ' + (typeof money === 'function' ? money(v) : Math.round(v)) + ' — на счёте.', 'Деньги', true); } catch (e) {} }
+    }
+    return v;
+   } catch (e) { return 0; }
+  };
+  window.__q378sell = sell;
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); sell(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { sell(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) sell();
+ } catch (e) {}
+})();
