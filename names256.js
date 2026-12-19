@@ -29,7 +29,7 @@ const namingNotes256={
  ar:'Аргентина: одно или два личных имени и фамилия отца; материнскую фамилию можно добавить второй, а с 2015 года — поставить первой. Жена фамилию не меняет, хотя старшее поколение иногда добавляло «де» и фамилию мужа.' /* 374 */
 };
 function namingNote256(country){return namingNotes256[country]||'Семейная фамилия передаётся от родителей. Можно сохранить свою, выбрать фамилию партнёра или соединить две. Это игровые варианты, без моделирования юридических процедур.';}
-function surnamePool256(country,gender){const r=expansion95[country];return [...new Set((r?(r.surnames[gender]||r.surnames):countries[country].surnames).map(n=>genderSurname256(n,gender,country)))];}
+function surnamePool256(country,gender){const r=expansion95[country];const sn=r?(r.surnames[gender]||(Array.isArray(r.surnames)?r.surnames:(r.surnames.m||r.surnames.f||[]))):countries[country].surnames;/* 380.1: пол не передан — мужская форма, а не объект */return [...new Set(sn.map(n=>genderSurname256(n,gender,country)))];}
 identitySurname=function(country,gender){country=countries[country]?country:'nl';return pick(surnamePool256(country,gender));};
 function defaultParts256(country,gender){const one=identitySurname(country,gender);if(!inGroup(country,'twoSurnames'))return [one];/* 356 */return [one,pick(surnamePool256(country,gender).filter(x=>x!==one))||one];}
 function fullName256(given,parts,country,joiner=' '){const surname=parts.join(joiner);return inGroup(country,'cjk')?surname+' '+given:given+' '+surname;}/* 356 */
