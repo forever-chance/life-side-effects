@@ -190,7 +190,7 @@ function helpers() {
       /* 295 после проверки: при homeDiplomaLicense295 (диплом своей страны даёт допуск сам) — ещё медсестра с дипломом колледжа (ru us jp de) */
       const has295 = fs.existsSync(path.join(ROOT, 'prof295.js')), home295 = has295 && /"homeDiplomaLicense295":true/.test(fs.readFileSync(path.join(ROOT, 'prof295-data.js'), 'utf8'));
       const loosen295 = has295 ? new Set(['mechanic16', 'cook16', 'baker', 'civil', ...(home295 ? ['nurse'] : [])]) : new Set();
-      const other = opened.filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]) && !NEW346.has(k.split(':')[1].split('/')[0]));
+      const other = opened.filter(k => !require('./lib/countries').ORIG25.includes(k.split('/')[1]) ? false /* 376: страны сверх исходных 25 (kz, ke, ar) в снимке «до 290» не было — их пути не «правки A» */ : true).filter(k => !soft.has(k.split(':')[1].split('/')[0]) && !loosen295.has(k.split(':')[1].split('/')[0]) && !NEW346.has(k.split(':')[1].split('/')[0]));
       check(!closed.length, 'ни одна профессия не закрылась ни у одного героя ни в одной стране', closed.slice(0, 3));
       check(!other.length, 'открылось только по правкам A (преподаватель университета, исследователь, ассистент исследования, музейный педагог)', other.slice(0, 6));
       const open = (snap, hero, id) => { const h = snap.heroes[hero]; return h && (h.all.includes(id) ? 25 : (h.some[id] || []).length); };

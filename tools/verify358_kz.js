@@ -68,7 +68,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
-    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 9000)) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
+    check((/Текущая сборка — 358 «Казахстан, Д1/.test(claude) || /358 «Казахстан, Д1/.test(claude.slice(0, 12000)) /* 360: наверху уже следующая; 371: цепочка «до неё» длиннее; 376: и дальше */) && /Казахстан, Д1: основа с 358/.test(claude), '0. CLAUDE.md: 358 наверху и раздел в конце');
     check(!!rd('CHANGES-358.txt'), '0. CHANGES-358.txt');
     const ta = BASE ? { ok: false, out: '' } : sh('python3 tools/text_audit.py');
     check(!BASE && ta.ok, '0. text_audit.py — без ошибок', ta.out.slice(-600));
@@ -130,7 +130,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     async function page({ old = false, seed = 358, country = 'kz', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__pendingCountries = ['ke']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

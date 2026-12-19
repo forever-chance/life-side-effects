@@ -242,6 +242,11 @@ run verify373_sverka env INF=off node tools/verify373_sverka.js
 # 374 «Аргентина, К0 и Д1»: данные основы ar, страна не готова; жизни других стран побайтово — с индексом и INF=off.
 run verify374_ar.inf node tools/verify374_ar.js
 run verify374_ar env INF=off node tools/verify374_ar.js
+# 376 «Аргентина, Д3: культура и открытие»: фильмы, книги, пьесы, артисты, своё дело с театром, частоты имён; ready у ar снят — общий тест новой страны
+run verify376_ar.inf node tools/verify376_ar.js
+run verify376_ar env INF=off node tools/verify376_ar.js
+run passport_new_ar env CC=ar node tools/country_passport.js --check-new
+run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

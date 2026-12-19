@@ -88,7 +88,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
         if (!C.groups[g]) { unknown.push(g); continue; }
         if (C.groups[g].filter(cc => C.ORIG25.includes(cc)).sort().join(' ') !== a.key /* 374: новые страны (ar) входят в группы сверх прежних копий */) bad.push(f + ':' + a.line + ' [' + a.codes + '] ≠ ' + g + ' [' + C.groups[g] + ']');
         // inGroup === прежний includes на всех кодах, пустых значениях и мусоре
-        for (const cc of [...C.ALL, undefined, null, '', 'xx', 'EU', 0]) if (C.inGroup(cc, g) !== a.codes.includes(cc)) bad.push(g + ': ' + cc);
+        for (const cc of [...C.ORIG25 /* 376: ar открыта и входит в группы сверх прежних копий */, undefined, null, '', 'xx', 'EU', 0]) if (C.inGroup(cc, g) !== a.codes.includes(cc)) bad.push(g + ': ' + cc);
       }
       // в новом файле — столько же вызовов реестра (по группам из KEYS), сколько было копий
       if (!BASE) { const k = calls(now); const cnt = Object.entries(k).filter(([g]) => Object.values(KEYS).flat().includes(g)).reduce((a, [, v]) => a + v, 0); if (cnt !== n) bad.push(f + ': вызовов реестра ' + cnt + ', копий было ' + n); }
@@ -113,7 +113,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     const files = {};
     async function page({ old = false, seed = 356, country = 'br', age = '0', gender = 'f' } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke']; /* 360: побайтово — kz снова не готова; 372: и ke (открыта позже) */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar']; /* 360: побайтово — kz снова не готова; 372: и ke (открыта позже) */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

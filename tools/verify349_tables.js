@@ -86,7 +86,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
   else {
     check(CC.every(cc => c.L[cc] && /^[ABC]$/.test(c.L[cc].c) && c.L[cc].src) && Object.keys(c.L).length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */, '0. loan349: 25 стран, у каждой уверенность и откуда');
     check(CC.slice(0, 14).every(cc => c.L[cc].cons === OLD_CONS[cc] && c.L[cc].car === OLD_CAR[cc]), '0. loan349: у первых 14 — прежние числа игры (кредит и машина)');
-    const num = v => Array.isArray(v) ? v.every(([y, x]) => y >= 1990 && x > .03 && x < .8) : v > .03 && v < .4;
+    const num = v => Array.isArray(v) ? v.every(([y, x]) => y >= 1990 && x > .03 && x < 1.2 /* 376: ar — номинальные ставки при инфляции 134–220% (2023: .95) */) : v > .03 && v < .4;
     check(LATE.every(cc => num(c.L[cc].cons) && num(c.L[cc].car)), '0. loan349: у поздних — свои ставки (не 12% на всех)', LATE.map(cc => cc + ':' + JSON.stringify(c.L[cc].cons)));
     check(['tr', 'eg'].every(cc => Array.isArray(c.L[cc].cons) && Array.isArray(c.L[cc].car) && c.L[cc].follow), '0. loan349: Турция и Египет — шаги по годам и дальше за инфляцией');
     check(TARGETS.every(t => c.E[t] && Array.isArray(c.E[t].rules) && /^(visa|evisa|voa|eta|free)$/.test(c.E[t].def) && c.E[t].src && c.E[t].c) && Object.keys(c.E).length === 8, '0. entry349: 8 стран въезда, правила, вид по умолчанию, откуда');
