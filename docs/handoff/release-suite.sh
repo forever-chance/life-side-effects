@@ -266,6 +266,9 @@ run verify382_char env INF=off node tools/verify382_char.js
 # 381 «Фон III»: страховка хода месяца (всегда), «Приглашение без ответа» и поток приглашений в поездку, варианты одиночных шаблонов, родня, помощь в быту далеко, «Год спустя», окна о жилье, уговор о секции и обещание лагеря — с индексом и INF=off.
 run verify381_fon.inf node tools/verify381_fon.js
 run verify381_fon env INF=off node tools/verify381_fon.js
+# 383 «Мировоззрение»: взгляды в детстве разные у разных стран и семей, брат похож, но не копия; эмиграция тянет к нормам; напряжение с партнёром при расхождении; профиль; смысл и «Почему настроение такое»; старое сохранение и продолжение 274; без флага — s побайтово.
+run verify383_view.inf node tools/verify383_view.js
+run verify383_view env INF=off node tools/verify383_view.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 # 384 «ОАЭ, К0 и Д1»: данные основы ae, страна не готова; жизни других стран побайтово — с индексом и INF=off. verify_newcountry ae — после Д3 (паспорт --check-new падает на каталогах культуры).
