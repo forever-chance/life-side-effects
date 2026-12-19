@@ -703,6 +703,8 @@ if(B351.render)render=function(...a){
   const st=document.createElement('style');st.id='style351';
   st.textContent='.chg351-chip{display:block;margin-top:4px;padding:2px 8px;font-size:12px;line-height:1.3;border-radius:10px;background:transparent;border:1px solid currentColor;color:inherit;opacity:.85;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;min-height:0}'+
    '.chg351-chip:hover{opacity:1}'+
+   '.clock-bar .chg351-chip,button.chg351-chip{display:inline-block;width:auto;margin-top:3px;padding:1px 7px;font-size:11px;line-height:1.25;min-height:0;border-radius:7px;border:1px solid #97786e;opacity:.8}'+ /* 373.1: тоньше — не выше кнопок скорости */
+   '.attention58 h3{flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap}.attention58 h3 .help-q351{margin-left:auto}'+ /* 373.1: «Ожидают ответа» в одну строку */
    '.help-q351{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;margin-left:6px;padding:0;border-radius:50%;font-size:12px;line-height:1;vertical-align:middle;opacity:.7}'+
    '.help-q351:hover{opacity:1}'+
    '.new351{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;font-size:11px;line-height:1.4;vertical-align:middle;background:#8a5a52;color:#fff;font-family:inherit}'+
