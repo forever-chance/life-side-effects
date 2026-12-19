@@ -49,7 +49,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF360 || '462fd629') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 360 (её последний коммит SELF360), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36\\d|3[7-9]\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"').test(INDEX || '')); /* 361: у director277-data.js ?v — по номеру кэша (317.125 и новее); 366.1: точечная сборка (?v=366.1) тоже */
     check(!BASE && game.length >= 25 && !bad.length, '0. ?v=360 у правленых файлов игры (' + game.length + ')', bad);
@@ -107,7 +107,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 360, country = 'kz', age = '0', gender = 'f', pending = false } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
+      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

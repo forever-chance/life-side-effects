@@ -1,5 +1,5 @@
 {
-"_about": "Сборка 362: варианты своего дела Казахстана BZ172…BZ177 (372: и Кении BZ179…BZ185; 376: и Аргентины BZ187…BZ193) (business362-data.js, business-options.json). tools/org271_merge.py привязывает к варианту корни страны, одобренные для типа работодателя fromType (roots285/kz.json, types); сами roots285 не меняются. BZ178 (театр) — theatre27528.json.",
+"_about": "Сборка 362: варианты своего дела Казахстана BZ172…BZ177 (372: и Кении BZ179…BZ185; 376: и Аргентины BZ187…BZ193; 387: и ОАЭ BZ195…BZ200) (business362-data.js, business-options.json). tools/org271_merge.py привязывает к варианту корни страны, одобренные для типа работодателя fromType (roots285/kz.json, types); сами roots285 не меняются. BZ178 (театр) — theatre27528.json.",
 "variants": [
 {"cc": "kz", "id": "BZ172", "fromType": "Кафе"},
 {"cc": "kz", "id": "BZ173", "fromType": "Ресторан"},
@@ -21,6 +21,13 @@
 {"cc": "ar", "id": "BZ191", "fromType": "Гостиница"},
 {"cc": "ar", "id": "BZ192", "fromType": "Эстансия"},
 {"cc": "ar", "id": "BZ193", "fromType": "Кинотеатр"},
-{"cc": "ar", "id": "BZ193", "fromType": "Театр"}
+{"cc": "ar", "id": "BZ193", "fromType": "Театр"},
+{"cc": "ae", "id": "BZ195", "fromType": "Кофейня"},
+{"cc": "ae", "id": "BZ196", "fromType": "Закусочная"},
+{"cc": "ae", "id": "BZ197", "fromType": "Торговая сеть"},
+{"cc": "ae", "id": "BZ198", "fromType": "Ювелирная мастерская"},
+{"cc": "ae", "id": "BZ199", "fromType": "Гостиница"},
+{"cc": "ae", "id": "BZ200", "fromType": "Кинотеатр"},
+{"cc": "ae", "id": "BZ200", "fromType": "Театр"}
 ]
 }

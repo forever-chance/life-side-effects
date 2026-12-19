@@ -11,7 +11,7 @@
 // 2 — браузер, ke: жизнь с рождения в Найроби MONTHS мес. без ошибок и NaN; концерты, выставки музеев Найроби, кенийская
 // кухня у семьи кикуйю, Ид-уль-Фитр, Машуджаа и Джамхури в календаре, вакансии у 18-летнего — шанс отклика выше, чем в 369;
 // 4 — жизни других стран не изменились: ru с рождения, za с 18, eg с 18 — MONTHS мес. в REF и в 370 при
-// window.__pendingCountries = ['ke', 'ar'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ke', 'ar', 'ae'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -52,7 +52,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF370 || '67e8e71b') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 370 (её последний коммит SELF370), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(37\\d|3[8-9]\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"' /* 380: director277-data.js — ?v по номеру кэша */).test(INDEX || ''));
     check(!BASE && game.length >= 12 && !bad.length, '0. ?v=370 у правленых файлов игры (' + game.length + ')', bad);
@@ -121,7 +121,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 370, country = 'ke', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__pendingCountries = ['ke', 'ar']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__pendingCountries = ['ke', 'ar', 'ae']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

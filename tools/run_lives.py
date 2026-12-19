@@ -64,7 +64,7 @@ async def one_life(browser, idx, cfg, out):
 
 async def main():
     rng = random.Random(SEED)
-    countries = ["random", "nl", "rs", "ru", "us", "br", "jp", "fr", "es", "de", "uk", "ca", "kr", "cn", "mx", "it", "au", "tr", "za", "th", "no", "in", "id", "eg", "ma", "pl", "kz", "ke", "ar"]  # 364: + kz; 373: + ke; 376: + ar
+    countries = ["random", "nl", "rs", "ru", "us", "br", "jp", "fr", "es", "de", "uk", "ca", "kr", "cn", "mx", "it", "au", "tr", "za", "th", "no", "in", "id", "eg", "ma", "pl", "kz", "ke", "ar", "ae"]  # 364: + kz; 373: + ke; 376: + ar; 387: + ae
     fixed = [c for c in __import__("os").environ.get("COUNTRIES", "").split(",") if c]  # 364: COUNTRIES=kz,kz,ru — страна жизни по порядку
     ages = [c for c in __import__("os").environ.get("STARTAGES", "").split(",") if c]
     cfgs = []

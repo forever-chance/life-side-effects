@@ -58,7 +58,7 @@ if (on(1)) {
   const ar = films.filter(f => AR_FILMS.includes(f.title) && f.origin === 'Аргентина' && f.id >= 'F0592');
   check(ar.length === 14, '1. фильмы: 14 аргентинских (F0592…)', ar.length);
   check(films.filter(f => f.origin === 'Аргентина').length === 17, '1. фильмы: всего 17 аргентинских (3 прежних и 14 новых)', films.filter(f => f.origin === 'Аргентина').length);
-  const added = films.slice(oldFilms.length);
+  const added = films.slice(oldFilms.length, oldFilms.length + 14) /* 387: после F0605 — эмиратские F0606… */;
   check(!BASE ? added.length === 14 && added.every((f, i) => f.id === 'F' + String(592 + i).padStart(4, '0')) : false, '1. фильмы: новые id идут подряд после F0591', added.slice(0, 2).map(f => f.id));
   check(oldFilms.every((o, i) => { const f = films[i]; return f && f.id === o.id && f.title === o.title && f.year === o.year && f.director === o.director && f.origin === o.origin && f.genre === o.genre && f.minAge === o.minAge && f.summary === o.summary; }), '1. фильмы: прежние строки на своих местах');
   check(added.length > 0 && added.every(f => f.title && f.original && f.director && f.summary.endsWith('.') && [6, 12, 16, 18].includes(f.minAge) && f.country === 'Любая' && f.year >= 1970 && f.year <= 2025 && f.origin === 'Аргентина'), '1. фильмы: поля заполнены, страна «Аргентина», прокат «Любая»');
@@ -105,7 +105,7 @@ if (on(3)) {
   const D = ev(src), O = ev(oldSrc);
   const ar = D.artists.filter(a => a[2] === 'ar');
   check(ar.length === 14 && AR_ARTISTS.every(n => ar.some(a => a[1] === n)), '3. артисты: 14 аргентинских на месте', ar.map(a => a[1]));
-  check(D.artists.length === O.artists.length + (BASE ? 0 : 14) && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
+  check(D.artists.length === O.artists.length + (BASE ? 0 : 24) /* 387: и 10 эмиратских A0472… */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
   check(ar.length > 0 && ar.every(a => /^A04(5[89]|6\d|7[01])$/.test(a[0]) && a[3] === '' && a[4] === 0 && D.genres[a[5]] && a[6] >= 1960 && a[7] > a[6] && ['hall', 'arena'].includes(a[8])), '3. артисты: id A0458…, жанр, годы, масштаб (зал или арена; стадионов нет)');
   check((D.tour.regions || []).some(r => r.includes('ar') && r.includes('es') && r.includes('mx')) && (D.tour.regions || []).some(r => r.includes('ar') && r.includes('br')), '3. регионы ar–es–mx и ar–br в таблице гастролей');
   const names = new Set(D.black);
@@ -125,7 +125,7 @@ if (on(5)) {
   let chk = ''; try { chk = cp.execSync('node tools/country_passport.js --check', { cwd: ROOT }).toString(); } catch (e) { chk = 'FAIL ' + String(e.stdout || e.message).slice(-300); }
   check(!/^FAIL/.test(chk), '5. паспорт --check (все готовые, с ar) — выход 0', chk);
   let lib = null; try { lib = JSON.parse(cp.execSync('node -e "const C=require(\'./tools/lib/countries.js\');console.log(JSON.stringify({all:C.ALL,orig:C.ORIG25,isNew:C.isNew(\'ar\')}))"', { cwd: ROOT }).toString()); } catch (e) {}
-  check(BASE ? false : !!lib && lib.all.includes('ar') && lib.all.length === 28 && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 28 стран с ar, ORIG25 — 25, ar — новая', lib);
+  check(BASE ? false : !!lib && lib.all.includes('ar') && lib.all.length === 29 /* 387: и ae */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 28 стран с ar, ORIG25 — 25, ar — новая', lib);
   let py = ''; try { py = cp.execSync('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),len(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) {}
   check(!BASE && /\bar\b/.test(py) && / 0\s*$/.test(py), '5. tools/lib/countries.py: ar в ALL, PENDING пуст', py.trim());
 }

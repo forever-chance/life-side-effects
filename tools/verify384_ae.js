@@ -96,7 +96,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
     const openAe = !/\n\s*ae:\{[^\n]*ready:false/.test(rd('countries-registry.js') || '');
     const rdy = openAe ? (ev("countryReady357('ae')") === true && ev("countriesOf().includes('ae')") === true) : (ev("countryReady357('ae')") === false && ev("countriesOf().includes('ae')") === false && ev("countryRegistry356.meta.ae.ready") === false);
     check(rdy && ev("countryRegistry356.known.includes('ae')") === true && ev("inGroup('ae','tropic')&&!inGroup('ae','south')&&!inGroup('ae','jusSoli')&&!inGroup('ae','americas')&&!inGroup('ae','arabChain')&&countryRegistry356.meta.ae.lang==='ar'") === true, '1. ОАЭ в реестре' + (openAe ? ' и готовы' : ', но не готовы (ready:false): нет в countriesOf() и в выборе') + '; язык арабский, группа tropic, без jus soli и цепочки имён');
-    check(ev("tourAbroad103.ae&&tourAbroad103.ae[1]==='Дубай'") === true, '1. tourAbroad103.ae (туристическое направление) остаётся, пока страна не готова — убрать при открытии');
+    check(openAe ? ev("!tourAbroad103.ae") === true : ev("tourAbroad103.ae&&tourAbroad103.ae[1]==='Дубай'") === true /* 387: открыты — направление убрано */, '1. tourAbroad103.ae (туристическое направление) остаётся, пока страна не готова — убрать при открытии');
     const m = ev("(()=>{const e=economy97.countries,C=countries,R=cc=>12*e[cc].salary/C[cc].cost;return {wage:C.ae.wage,salary:e.ae.salary,cost:C.ae.cost,Rar:R('ae'),Rde:R('de'),T:inflation2943.rows.ae.T,K:inflation2943.rows.ae.K,om:inflation2943.rows.ae.om,nu:inflation2943.rows.ae.nu,fx:fxRates86.ae,efx:e.ae.fx,cur:C.ae.currency,city:C.ae.city,first:cities.ae[0],lang:country16.ae[0]}})()") || {};
     check(Math.abs(m.wage / (m.salary * 12 * 1.2) - 1) < .002 && Math.abs(m.Rar / (m.T * m.Rde) - 1) < .02 && m.K === 1 && m.om === 1 && Math.abs(m.fx / m.efx - 1) < .001 && m.cur === 'AED' && m.city === 'Дубай' && m.first === 'Дубай' && m.lang === 'ar' && m.nu > 1,
       '1. деньги в согласованной мере: wage = 12·salary·1,2 (K = 1), 12·salary / cost = T·R(de) (om = 1), курс игры = курс economy97, дирхамы, Дубай — первый город, язык ar, nu по пробе', m);
@@ -158,7 +158,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
       await pg.goto('http://game.local/index.html');
       await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
       await pg.evaluate(([seed, country, age, gender, mode, want]) => {
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 40; i++) { /* 387: эмиратская семья — около 12% рождений; 12 попыток после открытия не всегда хватало */
         try { localStorage.clear(); } catch (e) {}
         s = null; intro();
         window.__opts384 = [...document.querySelectorAll('#country option')].map(o => o.value);

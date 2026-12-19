@@ -56,9 +56,9 @@ const countryRegistry356 = (function(){
   ar:{lang:'es',currency:'AR$',region:'sa',nameStyle:'one',script:'latn'},
   /* 384 «ОАЭ, К0 и Д1»: арабский — язык страны, английский — второй язык работы, учёбы и документов во всех городах
      (lang357.js, native357.ae); большинство жителей — мигранты (Индия, Пакистан, Бангладеш, Филиппины, Египет). Фамилия одна
-     для обоих полов (nameStyle 'one', не цепочка имён Египта). Жарко круглый год (tropic). ready:false — данные заводятся
-     (Д2, Д3 впереди); код ae — ещё и туристическое направление tourAbroad103.ae: при открытии его убрать. */
-  ae:{lang:'ar',currency:'AED',region:'asia',nameStyle:'one',script:'arab',ready:false}
+     для обоих полов (nameStyle 'one', не цепочка имён Египта). Жарко круглый год (tropic). 387 «ОАЭ, Д2 и Д3: культура и
+     открытие»: данные готовы (Д1 384, Д2 384 и 387, Д3 387) — ready снят, страна в выборе; tourAbroad103.ae убран. */
+  ae:{lang:'ar',currency:'AED',region:'asia',nameStyle:'one',script:'arab'}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.

@@ -34,7 +34,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 /* 360: kz готова; проверки 357 «страна не готова» — в режиме window.__pending360 (страна снова не готова, только под webdriver) */
 const K360 = !require('./lib/countries').PENDING.includes('kz'); /* 365: kz готова; другие заводимые страны (ke…) — не мешают */
 // 365: страны реестра после kz (следующие новые: ke…) — их тест не проверяет, но и ломаться на них не должен.
-const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar') /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
+const ALLNOKZ = require('./lib/countries').ALL.filter(cc => cc !== 'kz' && cc !== 'ke' && cc !== 'ar' && cc !== 'ae') /* 387: и ae */ /* 372: ke в браузере — под __pendingCountries (§3 сравнивает с REF до ke) */;
 const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['kz'] }, navigator: { webdriver: true } }); vm.runInContext((src || '') + ';this.R=typeof countryRegistry356!=="undefined"?countryRegistry356:null;', c); return c; };
 
 (async () => {
@@ -49,7 +49,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     check(at('country357.js') === at('fixes355.js') + 1 && at('country357.js') < at('fixes27590-data.js') && at('fixes27590-data.js') < at('forks306.js'), '0. country357.js — сразу после fixes355.js, перед fixes27590*.js и forks306.js');
     check(ORD.tail(order, 'country357.js', 'bootstrap61.js'), '0. после country357.js — только допустимое', ORD.bad(order, 'country357.js', 'bootstrap61.js'));
     check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */ /* 358: или новее */.test(INDEX || '')), '0. новые файлы — ?v=357 или новее');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + (process.env.REF357 || '6c301e40^') + ' ' + (process.env.SELF357 || '6c301e40') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 357 (её последний коммит SELF357), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     check(!BASE && (game.length >= 30 || !!git('CHANGES-357.txt') /* 365: REF уже с 357 — правки позже */) && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')));
     let A = []; try { A = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
@@ -155,7 +155,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     async function page({ old = false, seed = 357, country = 'ru', age = '0', gender = 'f' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar']; /* 360; 372: и ke */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae']; /* 360; 372: и ke */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

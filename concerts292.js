@@ -450,6 +450,8 @@ if (concertBase292.startTask05) startTask05 = function (t, ...rest) {
     if (t && t.state === 'planned' && t.concert292 && t.startCostRatio && C292) {
       if (!t.concert292.a) { const con = autoConcert292(t); if (con) Object.assign(t.concert292, choice292(con)); }
       if (t.concert292.r > 0) t.startCostRatio = t.concert292.r;
+      /* 387: гастролёр — билет по ценам без корзины nu (294.3, обёртка price292); списание — та же сумма, что на карточке */
+      if (t.concert292.r > 0 && t.concert292.a && typeof concertById292 === 'function') { const con = concertById292(t.concert292.a, t.concert292.cc, t.concert292.city, t.concert292.ym); const cost = c().cost; if (con && con.foreign && cost > 0) t.startCostRatio = price292(con) / cost; }
     }
   } catch (e) { (window.__errors292 ??= []).push(String(e?.stack || e)); }
   return concertBase292.startTask05.call(this, t, ...rest);
