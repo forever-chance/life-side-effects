@@ -260,6 +260,9 @@ run verify379_turn env INF=off node tools/verify379_turn.js
 # 380 «Сверка №23»: стыки 374–379 — «Деньги — в дело» только без вложений, «Скоро пенсия» со вложениями, «Переехать ближе», продолжение 274 с вложениями и переломами, старое сохранение 376, Аргентина со вложениями — с индексом и INF=off.
 run verify380_sverka.inf node tools/verify380_sverka.js
 run verify380_sverka env INF=off node tools/verify380_sverka.js
+# 383 «Мировоззрение»: взгляды в детстве разные у разных стран и семей, брат похож, но не копия; эмиграция тянет к нормам; напряжение с партнёром при расхождении; профиль; смысл и «Почему настроение такое»; старое сохранение и продолжение 274; без флага — s побайтово.
+run verify383_view.inf node tools/verify383_view.js
+run verify383_view env INF=off node tools/verify383_view.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 run bench node tools/save_bench.js 40 3
