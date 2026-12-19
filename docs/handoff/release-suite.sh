@@ -263,6 +263,9 @@ run verify380_sverka env INF=off node tools/verify380_sverka.js
 # 382 «Характер решает»: развилку, на которую не ответили к сроку, решает герой — по видам, выбор = подсказка, серые не выбираются, черты, «нет» — как раньше, деньги и прогноз, неделя 276; без флага — s побайтово (с индексом и INF=off).
 run verify382_char.inf node tools/verify382_char.js
 run verify382_char env INF=off node tools/verify382_char.js
+# 381 «Фон III»: страховка хода месяца (всегда), «Приглашение без ответа» и поток приглашений в поездку, варианты одиночных шаблонов, родня, помощь в быту далеко, «Год спустя», окна о жилье, уговор о секции и обещание лагеря — с индексом и INF=off.
+run verify381_fon.inf node tools/verify381_fon.js
+run verify381_fon env INF=off node tools/verify381_fon.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 # 384 «ОАЭ, К0 и Д1»: данные основы ae, страна не готова; жизни других стран побайтово — с индексом и INF=off. verify_newcountry ae — после Д3 (паспорт --check-new падает на каталогах культуры).

@@ -1,3 +1,4 @@
+// 381: FON381=1 — ещё window.__fon381On («Фон III»), к имени файла — _f381.
 // 20.12: FAM=1 (FAMP — доля, по умолчанию .6) — «живой игрок» ведёт семейную жизнь: с частью зёрен ищет пару, съезжается
 //   (к себе или к партнёру 377; нет своего жилья — снимает; доверие или напряжение мешают — свидания), женится, говорит о детях
 //   («Предложить год подготовки» 323 — согласие партнёра 275.62), заводит 1–3 детей: зачатие, после 10 попыток — ЭКО, у двух
@@ -374,6 +375,7 @@ async function life(browser, spec) {
     if (flags || true) { window.__RENT = 1; } if (flags) { if (P2) window.__P2 = 1; if (SCR) window.__SCRIPT = 1; if (SCR === 'force') window.__FORCE = 1; window.__news333Def = 'rand'; window.__auto325Def = 'some'; for (const k of ['__fate334On', '__remote336On', '__career337On', '__elder338On', '__kin339On', '__fam340On', '__div341On', '__mir342On', '__prac343On', '__money344On', '__adm345On', '__circ347On', '__vol348On', '__fu352On', '__chg351On', '__w353On', '__idol354On', '__idol367On', '__wed359On', '__bday361On', '__step363On']) window[k] = 1; if (BG350) window.__bg350On = 1; if (FON) window.__fon375On = 1; }
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
   if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
+  if (process.env.FON381 === '1') await ctx.addInitScript(() => { window.__fon381On = 1; });
   if (process.env.FAM === '1') await ctx.addInitScript(p => { window.__FAM = p; }, +(process.env.FAMP || .6));
   if (process.env.TURN379 === '1') await ctx.addInitScript(() => { window.__turn379On = 1; });
   if (PASSIVE) await ctx.addInitScript(() => { window.__PASSIVE = 1; for (const k of ['__move377On', '__invest378On', '__turn379On', '__fon375On']) window[k] = 1; });
@@ -426,7 +428,7 @@ async function life(browser, spec) {
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
   const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.FON381 === '1' ? '_f381' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 

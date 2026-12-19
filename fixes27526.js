@@ -132,8 +132,10 @@ function clubRequestMenu27526(q){
  }
  if(fit.fits){
   lines.push('Помещается: после новой секции свободно останется '+fit.after.slack+' ч.');
-  opts.push({label:'Разрешить и организовать',hint:clubHoursText27526(type)+' · '+clubCost27526(type)+' · свободно останется '+fit.after.slack+' ч'+parentRoad27526(p),fn:()=>kidRoadGate27526(p,()=>respondChild55(id,'support'),()=>childRequestMenu55(id))},
-   discuss,{label:'Отказать',hint:'Подросток может не согласиться с запретом',fn:()=>respondChild55(id,'forbid')});
+  opts.push({label:'Разрешить и организовать',hint:clubHoursText27526(type)+' · '+clubCost27526(type)+' · свободно останется '+fit.after.slack+' ч'+parentRoad27526(p),fn:()=>kidRoadGate27526(p,()=>respondChild55(id,'support'),()=>childRequestMenu55(id))});
+  /* 381: уговор и пробный месяц — и когда секция помещается (kidWide381 — fixes381.js, только с флагом) */
+  if(typeof kidWide381==='function'&&kidWide381(p,q))for(const c of kidConds27526(p,q))opts.push({label:c.label,hint:c.hint,fn:()=>kidRoadGate27526(p,()=>acceptCond27526(id,c.kind),()=>childRequestMenu55(id))});
+  opts.push(discuss,{label:'Отказать',hint:'Подросток может не согласиться с запретом',fn:()=>respondChild55(id,'forbid')});
   return show(q.title,lines.join('\n'),opts);
  }
  const swaps=kidSwaps27526(p,q);

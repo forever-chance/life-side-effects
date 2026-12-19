@@ -41,6 +41,9 @@ window.__H = (function () {
     // 275.98: исключение при смене года или повторный пересчёт года в тот же месяц (fixes27598.js) — ошибка сборки.
     const Y = window.__year27598;
     if (Y && Array.isArray(Y.err) && Y.err.length) for (const t of Y.err.splice(0)) issue('year-roll', t.slice(0, 600));
+    // 381: исключение в ходе месяца (fixes381.js ловит его, доводит месяц и ставит паузу) — ошибка сборки.
+    const M = window.__month381;
+    if (M && Array.isArray(M.err) && M.err.length) for (const t of M.err.splice(0)) issue('month-step', t.slice(0, 600));
     const expAge = s.year - s.birthYear;
     if (fin(expAge) && Math.abs(expAge - s.age) > 1) issue('age-drift', `age=${s.age} year-birthYear=${expAge}`);
     const ids = new Set();
