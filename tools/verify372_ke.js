@@ -214,10 +214,12 @@ if (on(5)) {
   });
   const k = await pg.evaluate((BZ) => {
     const out = { cc: s.country, city: s.housing && s.housing.city };
-    const f = filmsAvailable269({ country: 'ke', age: 30, now: filmNow269() });
+    // 373: год новой жизни — rnd(2020, 2030) без зерна; «Шимони» (2022) в 2020–2022 ещё не вышел — смотрим из 2026 года.
+    const NOW = Math.max(filmNow269(), 2026 * 12);
+    const f = filmsAvailable269({ country: 'ke', age: 30, now: NOW });
     out.filmsKe = f.filter(x => +x.id.slice(1) >= 581 && +x.id.slice(1) <= 591).length;
-    out.filmsRu = filmsAvailable269({ country: 'ru', age: 30, now: filmNow269() }).filter(x => +x.id.slice(1) >= 581 && +x.id.slice(1) <= 591).length;
-    out.filmsKid = filmsAvailable269({ country: 'ke', age: 8, now: filmNow269() }).filter(x => +x.id.slice(1) >= 581 && +x.id.slice(1) <= 591).map(x => x.title);
+    out.filmsRu = filmsAvailable269({ country: 'ru', age: 30, now: NOW }).filter(x => +x.id.slice(1) >= 581 && +x.id.slice(1) <= 591).length;
+    out.filmsKid = filmsAvailable269({ country: 'ke', age: 8, now: NOW }).filter(x => +x.id.slice(1) >= 581 && +x.id.slice(1) <= 591).map(x => x.title);
     out.menu = {};
     for (const t of Object.keys(enterpriseTypes152)) out.menu[t] = enterpriseEntries253(t).map(([id, label]) => id + ':' + label);
     out.names = {};

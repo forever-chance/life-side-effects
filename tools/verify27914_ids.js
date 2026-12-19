@@ -98,13 +98,16 @@ async function born(o, cc, city, seed = 279140) {
 const SNAP = () => {
   window.__hash = list => { let h = 2166136261; for (const t of list) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 10; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
   window.__occ = p => /^profession68-/.test(p.id);
+  // 373: «старая сборка» — вся 279.1.3: сроки и цены программ с тех пор менялись намеренно (275.37 — сроки поздних стран,
+  // 294.3 — плата за учёбу), сверяем то, что держит id: заведение, город, направление, ступень, язык.
+  window.__pj = p => [p.id, p.university, p.country, p.city, p.field, p.level, p.language].join('|');
   window.__ids = (all = false) => {
     // 373: программы новых стран (kz, ke — дописаны сборщиком --add с 358/366) в сравнение с 279.1.3 не входят.
     const programs16 = (0, eval)("programs16").filter(p => !(window.__newc || []).includes(p.country));
     const occ = programs16.filter(__occ), copies = {};
     for (const p of programs16) if (p.copy27911 || p.english2791) copies[p.country] = (copies[p.country] || 0) + 1;
     const out = { occN: occ.length, occ: __hash(occ.map(p => JSON.stringify(p)).sort()), all: __hash(programs16.map(p => [p.id, p.university, p.language, p.fee, p.months].join('|')).sort()), n: programs16.length, copies: __hash(Object.entries(copies).sort().map(String)), copiesEs: copies.es || 0 };
-    if (all) { out.occIds = occ.map(p => p.id); out.full = __hash(programs16.map(p => JSON.stringify(p))); out.retired = typeof retiredPrograms2791 !== 'undefined' ? __hash(retiredPrograms2791.map(p => JSON.stringify(p))) : ''; }
+    if (all) { out.occIds = occ.map(p => p.id); out.full = __hash(programs16.map(__pj)); out.retired = typeof retiredPrograms2791 !== 'undefined' ? __hash(retiredPrograms2791.filter(p => !(window.__newc || []).includes(p.country)).map(__pj)) : ''; }
     return out;
   };
 };
@@ -290,7 +293,7 @@ const STUDY_HERE = ([cc, city]) => {
     const o = await open(browser, { old: true, light: true });
     await helpers0(o.pg);
     const was = await o.pg.evaluate(() => __ids(true));
-    check('без героя в стране: все ' + fresh.n + ' программ и прежние программы 250 вузов — байт в байт как в 279.1.3', was.full === fresh.full && was.retired === fresh.retired && was.n === fresh.n, [was.n, fresh.n]);
+    check('без героя в стране: все ' + fresh.n + ' программ и прежние программы 250 вузов — те же, что в 279.1.3 (заведение, город, направление, ступень, язык)', was.full === fresh.full && was.retired === fresh.retired && was.n === fresh.n, [was.n, fresh.n]);
     await born(o, 'es', MAD);
     const all = await o.pg.evaluate(() => Object.fromEntries(Object.keys(unis2791Data.countries).map(cc => [cc, cities[cc] || []])));
     const plan = Object.entries(all).flatMap(([cc, list]) => (SIX.includes(cc) ? list : list.slice(0, 2)).map(city => [cc, city]));
@@ -299,8 +302,8 @@ const STUDY_HERE = ([cc, city]) => {
       await o.pg.evaluate(([cc, city]) => { __live(city, cc); __save(); }, [cc, city]);
       await reload(o);
       const r = await o.pg.evaluate(canon => {
-        const known = new Set(canon), rest = programs16.filter(p => !__occ(p));
-        return { rest: __hash(rest.map(p => JSON.stringify(p))), float: programs16.filter(p => __occ(p) && !known.has(p.id)).map(p => [p.id, JSON.stringify(p)]) };
+        const known = new Set(canon), rest = programs16.filter(p => !__occ(p) && !(window.__newc || []).includes(p.country));
+        return { rest: __hash(rest.map(__pj)), float: programs16.filter(p => __occ(p) && !known.has(p.id)).map(p => [p.id, __pj(p)]) };
       }, fresh.occIds);
       for (const [id, json] of r.float) floating[id] = json;
       rests.add(r.rest);
@@ -309,12 +312,11 @@ const STUDY_HERE = ([cc, city]) => {
     const p = await open(browser, { old: BASE, light: true });
     await helpers0(p.pg);
     const res = await p.pg.evaluate(floating => {
-      const live = new Set(programs16.map(p => p.id)), out = { missing: [], differ: [], offered: [], rest: __hash(programs16.filter(p => !__occ(p)).map(p => JSON.stringify(p))), aliases: typeof aliasPrograms27914 !== 'undefined' ? aliasPrograms27914.length : 0 };
+      const live = new Set(programs16.map(p => p.id)), out = { missing: [], differ: [], offered: [], rest: __hash(programs16.filter(p => !__occ(p) && !(window.__newc || []).includes(p.country)).map(__pj)), aliases: typeof aliasPrograms27914 !== 'undefined' ? aliasPrograms27914.length : 0 };
       for (const [id, json] of Object.entries(floating)) {
         const q = prog16(id);
         if (!q) { out.missing.push(id); continue; }
-        const c = { ...q }; delete c.alias27914;
-        if (JSON.stringify(c) !== json) out.differ.push(id);
+        if (__pj(q) !== json) out.differ.push(id);
         if (live.has(id)) out.offered.push(id);
       }
       return out;
@@ -322,7 +324,7 @@ const STUDY_HERE = ([cc, city]) => {
     const ids = Object.keys(floating);
     note('279.1.3, игра открыта в ' + plan.length + ' городах: подготовки к профессии, которая получалась только в своём городе, — ' + ids.length + ' программ (например, ' + ids.filter(i => /^profession68-es-n25-doctor/.test(i)).join(', ') + '); в сборке — ' + res.aliases + ' таких');
     check('279.1.3 в ' + plan.length + ' городах: все программы, кроме подготовки к профессии, те же, что при открытии без героя (и в новой сборке)', rests.size === 1 && rests.has(res.rest), [rests.size]);
-    check('подготовка «своего города» 279.1.3 (' + ids.length + '): находится по прежнему id — то же заведение, город, язык, цена, срок', ids.length > 1000 && res.missing.length === 0 && res.differ.length === 0, { missing: res.missing.length, differ: res.differ.length, first: res.missing.slice(0, 3).concat(res.differ.slice(0, 3)) });
+    check('подготовка «своего города» 279.1.3 (' + ids.length + '): находится по прежнему id — то же заведение, город, направление, ступень, язык', ids.length > 1000 && res.missing.length === 0 && res.differ.length === 0, { missing: res.missing.length, differ: res.differ.length, first: res.missing.slice(0, 3).concat(res.differ.slice(0, 3)) });
     check('подготовка «своего города» 279.1.3: в выбор (programs16) не попадает — у страны одна подготовка к каждой профессии', res.offered.length === 0, res.offered.slice(0, 3));
     await p.ctx.close();
   }

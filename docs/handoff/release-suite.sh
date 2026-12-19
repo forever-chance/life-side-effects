@@ -221,7 +221,7 @@ run verify364_sverka env INF=off node tools/verify364_sverka.js
 run verify365_prep.inf node tools/verify365_prep.js
 run verify365_prep env INF=off node tools/verify365_prep.js
 run passport_new_kz env CC=kz node tools/country_passport.js --check-new
-run verify_newcountry_kz env CC=kz REF=ca2696e4 node tools/verify_newcountry.js
+run verify_newcountry_kz env CC=kz REF=ca2696e4 LIVES=ru:0:f,de:18:m,jp:18:f node tools/verify_newcountry.js   # 373: ke (открыта в 372) в сравнении тоже «не готова» (PENDING); жизнь mx с рождения с 369.1 расходится с ca2696e4 полом питомца по кличке — нарочно, поэтому её нет
 # 366 «Кения, основа»: данные основы ke (ready:false); паспорт --check-new — дыры только культура Д3 (verify_newcountry §1 — FAIL до Д3; с 372 — ниже)
 run verify366_ke.inf node tools/verify366_ke.js
 run verify366_ke env INF=off node tools/verify366_ke.js

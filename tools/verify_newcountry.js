@@ -36,6 +36,17 @@ function defaultRef() {
 }
 const REF = process.env.REF || defaultRef();
 const git = f => REF ? gitq('git show ' + REF + ':' + f) : null;
+// 373: страны, которые открылись после REF (у kz с REF ca2696e4 — ещё и ke, открытая в 372), в сравнении жизней тоже
+// «не готовы»: иначе их видят переборы стран (поездки, переезды) и жизни расходятся не из-за CC.
+const PENDING = (() => {
+  const t = git('countries-registry.js') || '', out = [CC];
+  for (const nc of C.NEW || []) {
+    if (nc === CC || !C.ready(nc)) continue;
+    const row = new RegExp('\\n\\s*' + nc + ':\\{[^\\n]*').exec(t);
+    if (!row || /ready:false/.test(row[0])) out.push(nc);
+  }
+  return out;
+})();
 const local = f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : null;
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
@@ -65,7 +76,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cache[rel]; };
     async function page({ old = false, seed = 365, country = CC, age = '0', gender = 'f', pending = false, all = false } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending, all, cc]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = [cc]; if (all) window.__countries357All = true; }, [INF, pending, all, CC]);
+      await ctx.addInitScript(([inf, pending, all, cc]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = cc; if (all) window.__countries357All = true; }, [INF, pending, all, PENDING]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
