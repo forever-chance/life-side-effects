@@ -56,12 +56,15 @@ const D1 = ['adm345Country.ae', 'biz312Country.ae', 'businessMarket165.ae', 'cam
 // Дыры паспорта CC=ae --check-new, которые ждут каталогов культуры (Д3).
 const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269)/;
 
+// 382 (вышла после 384): правленые самой 384 — по её коммиту d146637b, если он есть (иначе файлы следующих сборок
+// с их ?v попадали бы в список).
+function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cwd: ROOT, stdio: 'ignore' }); return 'd146637b'; } catch (e) { return ''; } }
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 384') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF384 || '') + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 384 (SELF384 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF384 || self384()) + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 384 (SELF384 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(38[4-9]|39\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=384 у правленых файлов игры (' + game.length + ')', bad);
