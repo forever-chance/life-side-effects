@@ -1,0 +1,1418 @@
+заголовок	файл (по поиску строки)	класс 277	доля жизней	на жизнь	макс	возраст P10	медиана	P90	разных текстов
+Итоги прожитого года	taxes266.js, clock.js	summary	1.0	64.02	80	13.0	42	71.0	2963
+Между делами	fixes2739-data.js, fixes2739.js	sketch	1.0	33.19	43	17.0	42.0	71.0	89
+Весточка	fixes27527.js	sketch	0.98	26.44	37	24.0	48.0	73.0	166
+Вечер с увлечением	fixes27592-data.js, fixes27592.js	sketch	1.0	19.3	33	12.0	30.0	54.0	50
+Умер(ла) <имя>	ux05.js, timeline88.js	must	0.98	16.2	31	24.0	50	75.0	594
+Вернулся	fixes27310.js, business2861-data.js	sketch	0.98	15.04	33	20.0	42.0	68.0	107
+Вернулась	fixes2738-data.js, fixes2738.js	sketch	0.98	14.44	36	19.0	41.0	68.1	104
+Забыли	birthday361-data.js, wedding359-data.js	answer	1.0	12.98	25	21.0	38	64.0	58
+Свадьба	stories271-data.js, wedding359-data.js	must	0.98	12.69	30	22.0	45	71.0	170
+Тихий день рождения	birthday361.js, wedding359.js	sketch	1.0	11.91	18	24.0	47	71.8	595
+Помощь в быту	fixes27578-data.js, fixes353-data.js	answer	1.0	11.59	20	19.0	35.0	71.0	18
+<имя>: нужна помощь в быту	fixes27596.js, fixes27590-data.js	important	1.0	11.5	21	19.0	29	65.0	15
+Разговор состоялся	clock.js, creative2752.js	answer	0.98	10.2	27	6.0	34	67.0	431
+Не стало питомца	feed2722.js	ordinary	0.98	8.57	24	31.0	54	76.0	4
+Время нашлось	clock.js	answer	0.98	7.74	25	6.0	30.0	65.3	346
+Приглашение без ответа	fixes27521.js, fixes27531.js	ordinary	0.91	7.44	24	21.0	41.5	71.0	28
+Ссора	habits261.js, stories271-data.js	answer	0.61	7.24	39	27.0	39	59.0	206
+Предложение о работе	career337.js, trajectory16.js	answer	0.96	6.81	29	22.0	42.0	61.0	75
+Можно начать закрывать старые счета	fixes27597-data.js, fixes27592.js	must	0.78	6.69	40	21.0	45	70.0	18
+Помочь сейчас не получается	housing42.js, director277-data.js	answer	0.94	6.26	17	22.0	45.0	71.0	6
+Как прошёл юбилей	family340-data.js, fixes27596.js	answer	0.98	5.67	12	19.0	37.0	68.0	119
+Ваш день рождения	wedding359-data.js, birthday361-data.js	answer	0.93	5.59	13	6.0	17.0	71.0	237
+Дружеский ответ	clock.js, romance18.js	answer	0.8	5.48	18	19.5	45.0	66.0	4
+Сообщение	stories271-data.js, pets260.js	ordinary	0.96	5.33	11	14.0	49.0	70.0	105
+Свидание на прогулке	romance63.js, meetings53.js	answer	0.85	5.07	19	19.0	34.0	64.0	269
+Знакомство через своих	circles347-data.js, director277-data.js	ordinary	0.93	4.85	15	23.0	40.0	69.0	84
+Согласились	fixes27559.js, fixes27590.js	sketch	0.78	4.74	17	28.0	69.0	78.0	16
+Работодатель предлагает новые условия	career18.js, life23.js	important	0.76	4.61	12	25.0	42	62.0	4
+Смена	camps307.js, stories271-data.js	sketch	0.57	4.54	17	21.4	47	72.0	26
+Переезд	fixes27518.js, trajectory16.js	ordinary	0.96	4.37	10	20.0	35.0	66.5	4
+Близкий предложил помощь	housing42.js, director277-data.js	answer	0.93	4.31	11	22.2	43	71.8	29
+Новый адрес	family17.js, chapter.js	answer	0.96	4.26	31	24.0	46.0	72.0	54
+После происшествия	fixes27371.js, incidents56.js	answer	0.96	4.2	9	21.0	43	72.0	9
+Подвернули ногу	fixes27592-data.js, fixes27592.js	important	0.94	4.17	11	22.4	43	72.0	9
+Восстановление завершено	incidents56.js	ordinary	0.94	4.11	10	23.0	45.5	74.0	1
+Вы не пришли	family340-data.js, fixes27523.js	answer	0.91	3.98	10	18.0	33	68.0	29
+Отказ после собеседования	trajectory16.js, jobs299.js	answer	0.89	3.94	27	19.0	34	58.0	62
+Новое знакомство	director277.js, clubs19.js	important	0.96	3.85	9	14.0	41.5	71.3	12
+Вы отказались	idol367-data.js, idol354-data.js	answer	0.91	3.83	9	16.0	40	71.4	30
+Новая пара	kin339.js, fixes350-data.js	ordinary	0.94	3.8	13	15.4	31	62.0	7
+Пятно солнца	director277-data.js	sketch	0.8	3.74	11	15.0	35.0	68.0	2
+Пропавший носок	pet-stories81.js, director277-data.js	sketch	0.78	3.67	11	17.0	38.0	69.3	2
+Теперь вы знакомы	clubs19.js, dashboard58.js	important	0.69	3.48	16	8.0	18.5	72.3	19
+Потеря работы	feed2722.js	ordinary	0.83	3.41	11	10.0	39.5	72.0	4
+Новое увлечение	autonomy325-data.js, director277-data.js	ordinary	0.91	3.35	8	18.0	56	74.0	115
+Имущество после утраты	fixes27595.js, fixes27582.js	must	1.0	3.15	7	33.0	53.0	81.0	7
+Оффер принят	director277.js, catalog246.js	answer	0.85	3.11	10	19.0	38.0	58.0	32
+Документы отправлены	admission345.js, trajectory16.js	answer	0.96	3.04	8	18.0	22.0	56.7	28
+Помощь	housing42.js, fixes27578-data.js	answer	0.94	2.96	7	28.9	51.5	78.0	26
+Первый рабочий день	timeline88.js, director277.js	answer	0.78	2.94	10	19.0	39	58.2	82
+Лечение начато	everyday.js, life23.js	answer	0.91	2.74	7	22.7	58.5	78.0	63
+Долг закрыт	fixes27597.js, fixes27597-data.js	answer	0.87	2.69	10	27.0	47	73.6	55
+<имя> предлагает встречаться		important	0.69	2.69	17	25.0	56	74.0	6
+Ушёл с работы	director277-data.js	sketch	0.65	2.63	8	24.0	43.0	60.0	116
+Не смогли прийти	family340-data.js, director277-data.js	answer	0.8	2.61	8	20.0	40	66.0	59
+Ушла с работы	circles347.js, director277-data.js	sketch	0.65	2.59	10	23.0	39.5	60.1	112
+В гости приедет	mirror342-data.js, mirror323-data.js	answer	0.67	2.57	14	31.8	55	73.2	7
+Неделя не помещается	fixes27371.js, time276.js	must	0.61	2.54	11	22.6	41	58.4	16
+Гости подождут	mirror342-data.js, director277-data.js	answer	0.74	2.52	10	31.0	51.0	74.0	5
+Часть обязательного счёта не оплачена	finance32.js, director277-data.js	answer	0.74	2.5	16	18.0	36	66.0	39
+<имя> дома	fixes2738-data.js, org271-data.js	answer	0.89	2.48	6	14.0	40.0	69.0	20
+Гости	org271-data.js, stories271-data.js	answer	0.65	2.48	14	31.3	55.0	73.7	17
+Просрочка	money344-data.js, biz330-data.js	answer	0.5	2.44	17	26.1	45.5	73.0	13
+Нужен долгосрочный контроль	health25.js, timeline88.js	answer	0.96	2.43	3	13.0	32	57.0	4
+<имя>: стало трудно по хозяйству	fixes27592-data.js, fixes27592.js	ordinary	0.67	2.39	10	72.0	77	79.0	2
+Вы отправились в поездку	fixes27521.js, fixes27561.js	answer	0.76	2.37	8	21.7	49.0	73.0	57
+Бюджета на питание не хватает	finance39.js, fixes2758.js	answer	0.54	2.24	22	19.0	40	61.0	13
+Знакомство на волонтёрстве	volunteer348-data.js, director277-data.js	ordinary	0.44	2.17	10	22.8	49	76.4	15
+Старые счета частично погашены	decisions61.js, fixes27597.js	answer	0.72	2.15	17	21.0	43.0	69.0	25
+Наследство готово к решению	estates58.js, director277-data.js	must	0.94	2.09	5	31.4	48	62.0	3
+Знакомое лицо	feed2722.js, circles347-data.js	answer	0.8	2.06	8	8.0	28	67.0	9
+Расставание	fixes27585-data.js, chapter.js	ordinary	0.8	2.04	6	25.9	47.0	75.0	21
+Дорога	stories271-data.js, journeys57.js	answer	0.7	1.98	9	20.0	48	73.0	1
+Вышел новый мастер-класс	catalog245-data.js	answer	0.76	1.94	7	25.0	54	74.6	11
+День рождения	birthday361-data.js, birthday361.js	answer	0.8	1.93	7	19.3	35.0	57.7	18
+Прогулка	stories271-data.js, pets38.js	answer	0.8	1.87	5	9.0	34	71.0	99
+Не одолжит	money344-data.js, director277-data.js	answer	0.56	1.87	11	30.0	50	68.0	27
+Родители отвели к врачу	health284.js, notices270.js	ordinary	0.46	1.85	6	2.0	6.0	10.0	8
+Поездка осталась в памяти	fixes27561.js, fixes27577.js	answer	0.67	1.85	8	20.0	49.0	74.0	6
+Залог рассчитан	finance43.js	important	0.76	1.8	14	32.0	53	73.0	18
+<имя> · В кино почти в одиночестве	moments59.js	sketch	0.98	1.74	2	4.0	20.0	35.4	2
+Предложение о зачислении	admission345.js, study2733.js	answer	0.87	1.72	6	17.0	23	58.6	83
+<имя> · Домашний киноклуб	moments67.js	sketch	0.93	1.7	2	2.2	22.0	36.8	1
+Комок шерсти	director277.js, pet-stories81.js	sketch	0.48	1.7	8	13.0	29.5	69.0	2
+<имя> · Первое выступление хора	moments67.js	sketch	0.93	1.69	2	4.0	21	35.0	1
+<имя> · Портрет на салфетке	moments59.js	sketch	0.94	1.67	2	3.0	20.0	35.2	2
+<имя> · Снимок наконец получился	moments59.js	sketch	0.93	1.65	2	3.0	21	35.2	2
+Забег в три часа ночи	director277-data.js	sketch	0.48	1.65	9	13.0	31	67.0	2
+Наблюдательный пост	stories271-data.js, director277-data.js	sketch	0.46	1.65	7	12.8	28	67.0	2
+Предложение принято	readability20.js, admission345.js	answer	0.85	1.63	6	17.7	23.0	57.6	46
+<имя> · Без остановки на середине	moments59.js	sketch	0.93	1.63	2	3.7	21.0	32.3	2
+Помощь за столом	director277-data.js	sketch	0.48	1.63	8	13.0	29.5	67.6	2
+Юбилей	stories271-data.js, family340-data.js	answer	0.39	1.59	8	7.0	12.5	17.0	23
+<имя> · Исследование лужи	moments59.js	sketch	0.7	1.59	7	5.0	29.0	44.0	1
+Помощь организована с задержкой	incidents56.js	ordinary	0.72	1.59	6	22.0	41.0	70.5	1
+<имя> · Башня выше колена	moments59.js	sketch	0.7	1.57	7	4.8	30	45.0	1
+Заём	housing42.js, finance40.js	answer	0.57	1.56	7	25.3	45.5	75.7	57
+Свидание в кино	films269.js, social255.js	answer	0.67	1.54	6	24.0	42	67.8	83
+Свой человек	biz330-data.js, fixes27575.js	sketch	0.76	1.52	4	12.0	26.0	64.0	41
+<имя> · Хлеб с правильной коркой	moments59.js	sketch	0.89	1.5	2	4.0	22	45.0	2
+Вы решили быть вместе	romance18.js, timeline88.js	answer	0.76	1.5	5	19.0	27	53.0	4
+Предложение отклонено	career18.js, forks306.js	answer	0.65	1.5	8	21.0	41	59.0	20
+Скорая помощь	fate334.js, health284.js	answer	0.76	1.5	5	24.0	55	75.0	53
+Номер в списке	elder311-data.js, director277-data.js	sketch	0.87	1.48	2	37.9	49.5	62.0	2
+<имя> · Банки с вареньем	moments59.js	sketch	0.89	1.46	2	3.8	22	50.2	2
+<имя> · Песочный замок	moments59.js, stories271-data.js	sketch	0.7	1.46	5	6.0	31	44.2	1
+Мяч под диваном	director277-data.js	sketch	0.54	1.46	7	20.0	40	64.8	2
+<имя> · Пельменная операция	moments59.js	sketch	0.91	1.44	2	2.0	23.0	47.5	2
+<имя> · Семейный рецепт восстановлен	moments67.js	sketch	0.89	1.44	2	10.2	23.0	52.0	1
+Не та погода	director277-data.js	sketch	0.54	1.44	9	19.7	39.5	66.0	2
+<имя> · Торт пережил дорогу	moments59.js	sketch	0.87	1.43	2	2.6	22	50.8	2
+<имя> · Суп на троих	moments67.js	sketch	0.89	1.43	2	2.6	22	42.0	1
+Не все планы общие	chapter.js	answer	0.72	1.43	6	20.6	44	70.0	18
+Украли кошелёк	incidents56.js, justice91.js	important	0.78	1.41	4	18.5	50.0	74.0	20
+Появились силы	clock.js	answer	0.65	1.41	6	8.0	41.0	64.5	1
+Свидание: готовить вместе	social255.js, meet277.js	answer	0.74	1.39	5	25.0	47	75.0	75
+Для питомца найден уход	estates58.js	ordinary	0.69	1.39	4	38.0	56	79.0	5
+Кредитная история испорчена	money344-data.js, director277-data.js	important	0.74	1.35	7	19.0	37	65.0	1
+Встреча у двери	director277-data.js	sketch	0.54	1.35	7	19.2	38	65.8	2
+<имя> · Новый маршрут	fixes27522-circle-data.js, business272-data.js	sketch	0.78	1.33	2	4.0	21.5	43.9	2
+Совместный проект	work2732.js, fixes27570.js	answer	0.63	1.31	5	7.0	24	60.0	45
+<имя> · Идеальная чашка	moments59.js	sketch	0.85	1.31	2	18.0	23	52.0	2
+Год под одной крышей	fixes27575.js, individual.js	sketch	0.69	1.31	5	12.0	32	65.0	37
+<имя> · Велосипед снова едет	moments67.js	sketch	0.78	1.3	2	5.7	23.5	46.1	1
+<имя> · Грибной отчёт	moments59.js	sketch	0.78	1.3	2	3.0	22.0	45.5	2
+Кофе и разговор	social49.js	answer	0.67	1.3	4	26.8	55.0	73.0	60
+Прайд закончился	romance54.js	answer	0.7	1.3	5	21.0	50.0	73.0	1
+Слово не сдержано	fixes27586-data.js, director277-data.js	answer	0.46	1.28	8	29.0	36	60.2	32
+Один вечер для себя	chapter.js	answer	0.67	1.28	5	23.0	42	66.4	4
+Нужно найти новый адрес	fixes27576.js, housing42.js	must	0.65	1.28	13	24.8	49	71.0	3
+Украли телефон	incidents56.js, justice91.js	important	0.74	1.28	4	19.0	43	70.2	1
+Компания партнёра	circles347-data.js, circles347.js	answer	0.72	1.26	4	20.0	28.5	55.8	8
+Свидание в ресторане	romance63.js, meetings53.js	answer	0.63	1.26	5	21.7	51.0	73.0	68
+<имя> · Дошли до озера	moments67.js	sketch	0.74	1.24	2	2.6	21	45.4	1
+Безбилетный проезд	justice91.js	ordinary	0.7	1.24	3	26.6	50	70.0	18
+Перегрузка сказывается на здоровье	time276.js, fixes2758.js	must	0.48	1.24	7	23.6	42	58.0	2
+Шум в запрещённые часы	justice91.js	ordinary	0.74	1.24	4	25.2	45	71.4	11
+Прощание	fixes27523.js, family340-data.js	must	0.61	1.22	5	24.5	47.5	76.0	13
+<имя> · Птица определена	moments59.js	sketch	0.74	1.19	2	3.0	22.5	47.8	2
+Свидание за настольной игрой	social255.js	answer	0.46	1.17	8	28.0	46	68.0	62
+<имя> предлагает подготовиться к родительству		important	0.52	1.15	6	21.1	29.0	38.9	1
+Психолог	habits2811-data.js, prof305-data.js	answer	0.44	1.15	6	34.0	68.0	79.0	2
+Заявление зарегистрировано	business-events254.js, justice91.js	answer	0.7	1.13	3	21.0	51	71.0	4
+Разобрать один конкретный вечер	chapter.js	answer	0.67	1.13	4	24.0	43	74.0	6
+Сдали кровь	volunteer348-data.js, director277-data.js	answer	0.15	1.13	26	33.0	50	68.0	2
+Договорились о временном жилье	housing42.js	answer	0.65	1.11	5	23.9	39.5	60.8	22
+Общие друзья	circles347-data.js, director277-data.js	answer	0.67	1.11	3	23.9	37.0	55.3	26
+Свидание на выставке	social255.js, meet277.js	answer	0.63	1.11	5	26.7	53.5	69.3	60
+Семейная поездка	notices270.js, illness2753.js	answer	0.39	1.11	6	0.0	3.0	10.1	10
+<имя> · Плейлист на весь вечер	moments59.js	sketch	0.61	1.09	5	12.0	41	54.2	1
+Кредитная история выправляется	money344-data.js	important	0.67	1.09	7	25.8	44	69.0	1
+Вечер в районе	local-events99.js	answer	0.7	1.09	4	14.0	39	72.0	9
+Поиграть вместе	social255.js, pets38.js	answer	0.57	1.09	6	4.0	23	62.2	39
+Незначительная порча имущества	justice91.js	ordinary	0.72	1.07	4	33.0	54.5	74.0	18
+Взаимная симпатия	meet277.js, romance63.js	answer	0.59	1.06	5	18.0	23	48.2	55
+<имя> · Та самая толстая книга	moments59.js	sketch	0.74	1.06	2	19.0	28	64.8	2
+Без доклада	fixes27571.js	answer	0.13	1.06	14	37.0	54	73.4	2
+<имя> не может помогать		answer	0.5	1.06	6	20.6	42	75.8	32
+<имя> · Ложка по назначению	moments59.js	sketch	0.61	1.04	6	6.0	30.5	46.0	1
+<имя> · Стихотворение наизусть	moments59.js	sketch	0.72	1.04	2	18.0	28.0	56.5	2
+<имя> · Книжная находка	moments67.js	sketch	0.7	1.04	2	18.0	28.0	56.0	1
+Дома появился новый жилец	pets38.js, director277.js	answer	0.59	1.04	4	21.0	42.5	65.5	8
+<имя> · Сделать школьную газету	moments67.js	sketch	0.63	1.02	4	15.0	39	49.8	1
+<имя> · Книжный спор	moments59.js	sketch	0.7	1.02	2	18.0	26	60.2	2
+<имя> · Разобрать семейные фотографии	moments67.js	sketch	0.57	1.02	5	12.4	38	49.6	1
+Созвон	fixes27543.js, migr332-data.js	answer	0.57	1.02	5	31.8	57	74.6	47
+От наследства отказались	estates58.js	ordinary	0.65	1.02	3	32.8	49	63.6	1
+У этой истории появилось имя	family17.js, life-milestones166.js	?	1.0	1.0	1	0.0	0.0	0.0	31
+<имя> · Квартира в коробке	moments59.js	sketch	0.52	1.0	7	7.3	29.5	45.4	1
+<имя> · Сплести браслет другу	moments67.js	sketch	0.54	1.0	4	13.0	38.0	49.7	1
+На собственный риск	life-milestones166.js, onboarding270.js	must	1.0	1.0	1	18.0	18.0	18.0	8
+Договорились о времени	stories.js	answer	1.0	1.0	1	18.0	18.5	19.0	6
+Как видеться дальше	stories.js	answer	1.0	1.0	1	18.0	18.5	19.0	6
+Бывшие коллеги	circles347.js, circles347-data.js	sketch	0.26	1.0	9	48.2	64.5	74.0	7
+Последняя запись	clock.js, save275.js	must	1.0	1.0	1	56.3	81.0	81.0	19
+Одна семья	kin339.js, feed2722.js	ordinary	0.67	1.0	4	19.3	28.0	57.7	4
+<имя> · Карта сокровищ	moments59.js	sketch	0.5	0.98	4	8.0	30	45.8	1
+День рождения в одиночестве	wedding359-data.js, director277-data.js	answer	0.37	0.98	8	55.4	69	80.0	2
+<имя> · Запустить воздушного змея	moments67.js	sketch	0.54	0.96	8	10.1	38.5	47.0	1
+Поиск первой работы	jobs305.js, director277-data.js	must	0.96	0.96	1	18.0	18.0	20.9	3
+Семья предлагает поддержку	fixes27567.js, development22.js	important	0.35	0.96	6	22.0	37.5	54.9	21
+<имя> · Короткометражка во дворе	moments59.js	sketch	0.56	0.94	5	14.0	39	49.0	1
+Читка	feed2722.js, clubs19.js	answer	0.09	0.94	20	11.0	41	59.0	46
+Узнавать человека в мелочах	chapter.js	ordinary	0.7	0.93	3	20.0	22.0	30.1	50
+Волонтёрство	volunteer348-data.js, fixes27597-data.js	answer	0.7	0.93	4	17.7	43.0	70.3	9
+Поставили диагноз	fate334.js, fixes27578.js	must	0.74	0.93	3	22.9	37.0	53.1	8
+Нарушение общественного порядка	justice91.js	ordinary	0.61	0.91	3	23.8	41	73.0	13
+<имя> · Собственное созвездие	moments59.js	sketch	0.56	0.91	5	17.0	38	48.4	1
+Свидание на концерте	social255.js, concerts292.js	answer	0.54	0.89	4	23.4	45.0	69.0	48
+Отпуск согласован	travel52.js, windows273.js	answer	0.48	0.89	5	23.7	41.0	60.3	2
+Цены за год снизились на 1%		important	0.43	0.89	7	26.5	53.0	73.9	2
+Поиск выматывает	jobs299-data.js, director277-data.js	answer	0.48	0.89	4	19.0	41.0	60.9	1
+Роль	feed2722.js, troupe317.js	answer	0.09	0.89	19	11.7	41.5	59.0	14
+Наследство принято	estates58.js, fixes27575.js	answer	0.63	0.87	3	35.4	49	60.4	20
+<имя> · Сложить бумажного журавля	moments67.js	sketch	0.48	0.87	6	12.0	36	52.0	1
+Премьера	creative2752.js, publicity61.js	answer	0.09	0.87	19	12.0	42	59.4	46
+<имя> · Отправить открытку близкому	moments67.js	sketch	0.48	0.85	6	8.0	36.5	48.0	1
+Встреча, которую опять переносят	stories.js	ordinary	0.85	0.85	1	18.0	19.0	19.0	2
+Иск	fate334-data.js, names271-data.js	must	0.41	0.85	4	30.0	47.0	68.0	34
+Конверт	stories271-data.js, traits2772-data.js	answer	0.37	0.85	8	23.5	48.0	69.5	10
+<имя> · Снять мультфильм из игрушек	moments67.js	sketch	0.52	0.85	5	13.5	39.5	51.0	1
+Темп стал спокойнее	individual.js	sketch	0.52	0.83	3	21.0	33	72.2	1
+<имя> делает предложение		important	0.39	0.83	6	23.0	38	62.8	2
+Пенсия назначена	pensions283.js, life-milestones166.js	must	0.83	0.83	1	64.4	67	68.0	36
+Погулять в парке	social255.js	answer	0.52	0.83	4	8.0	32	62.0	38
+<имя> · Блин почти круглый	moments59.js	sketch	0.44	0.83	9	15.4	40	51.6	1
+<имя> · Ужин по собственному рецепту	moments59.js	sketch	0.48	0.81	3	14.3	39.5	51.7	1
+Сообщение посреди рабочего дня	stories.js	ordinary	0.81	0.81	1	18.0	18.0	22.0	21
+Время выбирать свой ритм	life-milestones166.js	must	0.81	0.81	1	67.0	67.0	67.0	2
+Небольшая компания	social49.js	answer	0.5	0.81	4	13.9	39.5	70.7	38
+Свидание: пикник	social255.js	answer	0.43	0.8	5	29.2	56	73.0	43
+Цель не сбылась	goals296.js, goals296-data.js	answer	0.46	0.8	3	28.0	46	70.0	23
+<имя> · Семейный портрет	moments59.js	sketch	0.52	0.78	4	1.6	28.0	37.9	1
+<имя> · Вырастить кресс-салат	moments67.js	sketch	0.46	0.78	5	9.3	31.5	42.0	1
+Смеётесь так, будто извиняетесь	parents303-data.js, director277-data.js	sketch	0.56	0.78	3	23.1	35.5	54.9	3
+Позаниматься вместе	social255.js	answer	0.48	0.78	4	8.1	30.0	65.5	27
+Переехал	districts288.js, finale309-data.js	sketch	0.48	0.76	4	26.0	32	53.0	11
+Новый жилец	pets291-data.js, stories271-data.js	must	0.57	0.76	4	10.0	18	39.0	9
+Учёба не началась	admission345-data.js, director277-data.js	answer	0.52	0.76	4	20.0	30	56.0	1
+Не смог помочь	director277-data.js	answer	0.52	0.76	3	36.0	60	75.0	1
+Учёба началась	trajectory-ui16.js, admission345.js	answer	0.61	0.74	4	17.9	21.0	52.7	23
+Диагноз	illness281-data.js, health25.js	must	0.63	0.74	2	61.0	77.0	80.0	22
+Разговор после дел	circles48.js	answer	0.48	0.74	5	10.9	29.5	60.1	1
+На пенсии	finale309-data.js, fixes27545.js	sketch	0.39	0.74	3	60.0	64.0	66.0	14
+Столкновение на велосипеде	incidents56.js, director277-data.js	important	0.3	0.74	7	26.0	47.5	76.0	1
+Из лагеря	camps307-data.js, camps307.js	answer	0.31	0.74	5	8.0	11.0	14.1	15
+Друг пропустил важную встречу	catalog245-data.js	answer	0.48	0.74	3	19.9	45.5	75.3	9
+Предупреждение по аренде	housing42.js, director277-data.js	important	0.31	0.74	10	35.6	55.5	73.1	9
+Новый брак родителя	events54.js, timeline88.js	must	0.52	0.72	3	11.4	35	54.0	17
+Вы съехали	fixes27576-data.js, parents303-data.js	important	0.65	0.72	2	20.8	27	45.2	2
+Не смогла помочь	director277-data.js	answer	0.44	0.72	4	30.4	52	78.2	1
+Нужен тихий вечер	family54.js	ordinary	0.13	0.72	9	31.0	40	48.4	2
+<имя> · Куртка с новым характером	moments59.js	sketch	0.44	0.72	4	18.8	41	54.2	1
+Уже знают	kin339-data.js, fixes27595.js	answer	0.44	0.72	5	23.0	33	46.4	5
+Близкие знают	illness281-data.js, director277-data.js	answer	0.61	0.72	2	61.0	77	80.0	14
+Срок временного проживания	housing42.js, director277-data.js	important	0.5	0.72	3	24.8	40	68.6	17
+В гостях	visits62.js	answer	0.39	0.72	5	27.8	51	76.0	1
+Вы не перебивали	game.js	answer	0.41	0.72	4	4.8	16	59.8	6
+В лагере	camps307-data.js	ordinary	0.3	0.72	6	7.8	11	14.0	24
+Общая поездка	fixes27561.js, family-travel53.js	answer	0.35	0.72	5	16.0	39	72.2	1
+Живут отдельно	feed2722.js, director277-data.js	must	0.54	0.7	2	6.1	30.5	66.2	3
+Возрастная группа завершена	clubs67.js	ordinary	0.43	0.7	3	10.0	16.0	18.0	13
+<имя> · Кривая кружка	moments67.js	sketch	0.46	0.7	2	18.0	28.5	75.0	1
+Знакомство на занятиях	autonomy325.js, autonomy325-data.js	ordinary	0.35	0.7	9	19.0	62.5	75.3	5
+Своя практика	practice343-data.js, fixes27596.js	answer	0.65	0.7	2	20.0	30.5	54.6	20
+<имя> · Свитер закончен	moments59.js	sketch	0.5	0.69	2	10.8	26	71.6	2
+Кредитная история выправилась	money344-data.js, director277-data.js	important	0.54	0.69	2	26.6	35	69.4	1
+<имя> · Улитка получила имя	moments59.js	sketch	0.46	0.69	5	4.0	29	42.4	1
+Теперь пара	fixes350-data.js, circles347-data.js	sketch	0.48	0.69	3	23.0	43	76.4	5
+Это решение останется вашим	fixes27587.js, game.js	answer	0.43	0.67	4	6.5	14.0	58.0	2
+<имя> · Полка держится	moments59.js	sketch	0.48	0.67	2	19.0	28.5	75.0	2
+<имя> · Магазин камней	moments59.js	sketch	0.46	0.67	3	10.0	30.0	44.0	1
+Новый праздник	news333-data.js	must	0.52	0.67	3	23.0	43.5	66.5	11
+Рецессия	news333-data.js	must	0.5	0.67	3	20.0	51.5	76.0	3
+Экономика снова растёт	news333-data.js	must	0.5	0.67	3	21.0	52.5	75.0	3
+Друг просит помочь с переездом	catalog245-data.js	answer	0.48	0.67	4	25.5	55.0	72.5	6
+<имя> · Театр за диваном	moments59.js	sketch	0.33	0.65	5	8.4	31	42.8	1
+Разговор без продолжения	circles347-data.js, clubs19.js	ordinary	0.52	0.65	3	7.0	19	69.8	2
+Порисовать вместе	social255.js	answer	0.41	0.65	3	5.8	29	56.8	21
+Сходить на выставку	meetings53.js, meet277.js	answer	0.48	0.63	3	14.0	36.0	68.7	34
+<имя> · Шарф закончен	moments67.js	sketch	0.48	0.63	2	17.6	26.0	72.4	1
+<имя> · Лампа снова работает	moments59.js	sketch	0.48	0.63	2	11.5	29.0	73.4	2
+<имя> хочет обсудить расставание		important	0.33	0.63	4	28.3	37.5	55.7	1
+Новое смежное направление	catalog245-data.js	answer	0.46	0.63	3	30.8	55.0	72.0	5
+Пенсионный возраст повысят	news333-data.js	must	0.54	0.63	2	16.9	45.5	67.7	12
+Запись на месяц вперёд	biz330-data.js, practice343-data.js	answer	0.57	0.63	2	21.0	31.0	56.1	2
+Доклад в подготовке	fixes27571.js	answer	0.11	0.61	9	33.2	43	69.8	4
+Пособие по безработице	pensions283.js, fixes27544.js	must	0.46	0.61	3	33.0	48	63.0	29
+Первый клиент	practice343-data.js, director277-data.js	answer	0.59	0.61	2	20.0	30	55.6	3
+<имя> · Первый выпуск комикса	moments59.js	sketch	0.39	0.61	4	9.2	36	45.6	1
+Помощь пока невозможна	family17.js	answer	0.44	0.61	3	18.2	31	46.0	2
+Срок для решения вопроса с арендой	housing42.js, director277-data.js	important	0.2	0.61	10	36.2	59	73.8	1
+Язык стал привычнее	immersion53.js, emigr310.js	ordinary	0.28	0.59	9	1.0	36.0	65.0	7
+<имя> · Пустить бумажный кораблик	moments67.js	sketch	0.43	0.59	4	5.1	30.5	43.9	1
+Платёж по правонарушению внесён	justice91.js	answer	0.41	0.59	3	27.9	66.0	76.8	12
+Восстановление завершилось	events54.js	must	0.52	0.59	2	22.0	33.0	44.0	6
+Подарок	vehicles56.js, stories271-data.js	sketch	0.41	0.57	3	28.0	64	76.0	17
+Доклад состоялся	conferences197.js	answer	0.11	0.57	9	34.0	47	71.0	4
+Хруст в тишине	director277-data.js	sketch	0.28	0.57	4	16.0	38	68.0	1
+Тот год, когда случилась беда со здоровьем		answer	0.52	0.57	2	33.0	66	76.0	19
+Расходы на питомцев покрыты частично	finance39.js, director277-data.js	answer	0.2	0.57	9	25.0	40	64.0	7
+<имя> · Кружка вышла из печи	moments59.js	sketch	0.44	0.56	2	14.8	26.5	71.2	2
+Волонтёрство закончено	volunteer348-data.js, director277-data.js	answer	0.46	0.56	3	24.0	47.5	64.5	11
+Новые условия вступили в силу	career18.js, timeline88.js	answer	0.43	0.56	3	24.8	40.0	61.1	24
+Цель отпущена	goals296.js, goals296-data.js	answer	0.3	0.56	4	26.9	43.5	77.0	1
+Отказ в поступлении	admission345.js, fixes27571.js	answer	0.39	0.56	3	19.0	23.0	59.4	21
+Договор аренды завершён	housing42.js	important	0.17	0.56	10	32.7	63.5	78.0	1
+Ночёвка в гостях	childhood67.js, mirror323.js	answer	0.37	0.54	3	7.0	11	14.0	8
+Часы не согласовали	hours302-data.js, director277-data.js	must	0.31	0.54	6	24.0	38	60.0	25
+Переехала	circles347-data.js, director277-data.js	sketch	0.41	0.54	3	22.8	30	53.0	12
+Помощник за свой счёт	fixes27575-data.js	answer	0.39	0.54	4	19.0	36	74.2	18
+Питомец вернулся домой	pets38.js	ordinary	0.3	0.54	7	39.8	58	72.4	2
+ONS	meetings53.js, country331-data.js	answer	0.33	0.54	4	23.6	50	70.4	2
+Проверка заявления завершена	justice91.js	ordinary	0.37	0.54	3	19.0	51	71.0	3
+Новоселье	stories271-data.js, wedding359-data.js	answer	0.44	0.54	2	23.8	37	70.2	7
+Выставка детских рисунков	childhood67.js	answer	0.33	0.52	3	4.0	5.0	12.0	2
+Друг зовёт в совместный проект	fixes27522-data.js, catalog245-data.js	answer	0.39	0.52	3	21.0	51.5	75.6	24
+Ухаживает сама	director277-data.js	ordinary	0.41	0.52	2	27.7	41.5	50.3	1
+Ухаживает сам	director277-data.js	ordinary	0.41	0.52	2	25.1	42.0	51.0	1
+Выписалась	where2781-data.js, director277-data.js	sketch	0.37	0.52	4	22.7	59.0	76.6	4
+Собственное «нет»	fixes350-data.js, game.js	ordinary	0.5	0.5	1	2.0	2	2.0	7
+Мир размером с дом	life-milestones166.js, fixes350-data.js	must	0.5	0.5	1	3.0	3	3.0	8
+Первый школьный год	fixes350-data.js, game.js	important	0.5	0.5	1	6.0	6	6.0	15
+Чужие правила	life-milestones166.js, fixes350-data.js	must	0.5	0.5	1	6.0	6	6.0	7
+Соседняя парта	game.js, director277-data.js	important	0.5	0.5	1	12.0	12	12.0	27
+Слова для себя	game.js	important	0.5	0.5	1	14.0	14	14.0	1
+Репетиция самостоятельности	life-milestones166.js, fixes350-data.js	must	0.5	0.5	1	15.0	15	15.0	8
+Первые свои деньги	life-milestones166.js, fixes350-data.js	must	0.5	0.5	1	16.0	16	16.0	8
+Куда после школы	life-milestones166.js, fixes350-data.js	must	0.5	0.5	1	17.0	17	17.0	8
+Совершеннолетие	fixes27567.js, timeline88.js	important	0.5	0.5	1	18.0	18	18.0	23
+<имя> · Стул получил второй шанс	moments59.js	sketch	0.39	0.5	2	12.2	28	74.2	2
+На пороге самостоятельности	chapter.js	?	0.5	0.5	1	18.0	18	18.0	20
+Износ сантехники	housing41.js	important	0.43	0.5	3	34.6	44	71.2	9
+Выписался	where2781-data.js, director277-data.js	sketch	0.43	0.5	2	24.2	51	71.0	4
+Проблема с проводкой	housing41.js	important	0.41	0.5	2	28.6	42	54.8	8
+Мошенники	fate334-data.js, director277-data.js	must	0.43	0.5	3	29.2	60	78.0	26
+Долг за лечение	fixes27595.js, health284.js	must	0.19	0.5	8	38.6	53	77.8	17
+<имя> · Новый лист	moments59.js, director277-data.js	sketch	0.39	0.48	2	1.0	31.0	73.5	2
+<имя> · Дождь вовремя	moments59.js	sketch	0.39	0.48	2	18.0	24.5	60.5	2
+<имя> · Ключи нашли своё место	moments59.js	sketch	0.39	0.48	2	19.0	24.0	61.0	2
+Живёте раздельно	fixes27578.js, family270.js	must	0.35	0.48	3	27.0	38.0	59.0	4
+<имя> · Пазл сошёлся	moments59.js	sketch	0.39	0.48	2	17.5	24.0	58.5	2
+Ужин без вас	fixes27593.js, habits2811-data.js	sketch	0.15	0.48	5	27.0	37.0	61.0	3
+После последнего перевода	stories.js	ordinary	0.48	0.48	1	18.0	20.0	23.0	12
+Сходить в кино	films269.js, meetings53.js	answer	0.35	0.48	4	13.5	36.5	74.0	26
+<имя> · Собрать гербарий	moments67.js	sketch	0.33	0.48	4	18.0	38.0	48.5	1
+Тот год, когда вас обманули мошенники		answer	0.41	0.48	3	30.0	56.5	77.0	14
+Собраться на настолки	meetings53.js	answer	0.33	0.48	4	8.0	30.0	54.0	25
+Выпускные экзамены	country331-data.js, student320-data.js	must	0.46	0.46	1	17.0	17	17.0	17
+Видимся редко	fixes27587-data.js, director277-data.js	ordinary	0.3	0.46	3	25.2	34	49.6	4
+Командировка завершена	fixes27577.js, travel52.js	answer	0.24	0.46	4	30.2	50	62.2	2
+Родня партнёра	kin339-data.js, kin339.js	answer	0.33	0.46	2	23.4	32	53.4	22
+<имя> · Письмо из коробки	moments67.js	sketch	0.37	0.46	2	17.8	26	59.6	1
+<имя> · Настольная победа	moments59.js	sketch	0.37	0.46	2	18.0	27	58.6	2
+<имя>: получилось закончить	chapter.js, director277-data.js	important	0.43	0.46	2	23.0	26	32.0	17
+<имя> · Носки снова пара	moments59.js	sketch	0.37	0.46	2	17.0	25	60.0	2
+Помолвка	wedding359-data.js	must	0.35	0.46	3	24.0	34	49.2	18
+Диплом получен	prof295.js, timeline88.js	important	0.41	0.46	3	21.0	25	44.2	19
+Поиск хозяев	fixes27539.js, pet-family79.js	answer	0.35	0.46	2	26.8	47	66.4	2
+Друг просит научить навыку	catalog245-data.js	answer	0.33	0.46	2	18.2	51	77.0	8
+Сквозняк из окна	housing41.js	important	0.33	0.46	3	28.4	55	75.0	8
+Встреча с бывшим другом	catalog245-data.js	answer	0.37	0.46	2	31.8	54	72.6	7
+Дым на балконе	habits2811-data.js, habits2811.js	sketch	0.09	0.46	9	26.4	39	54.6	3
+График счёта требует пересмотра	finance35.js	answer	0.26	0.46	7	38.4	52	78.6	6
+Языковой барьер	circles347-data.js, clubs19.js	ordinary	0.11	0.46	10	32.8	50	76.2	1
+Ещё год на расстоянии	fixes27587-data.js, director277-data.js	answer	0.19	0.44	7	23.0	34.5	65.7	5
+Жильё куплено в ипотеку	timeline88.js, finance43.js	answer	0.44	0.44	1	27.0	32.0	44.5	14
+<имя> · Орхидея передумала	moments59.js	sketch	0.39	0.44	2	6.3	30.5	71.8	2
+На проезд не выделены деньги	finance43.js	ordinary	0.13	0.44	8	33.3	39.0	54.8	1
+Редкий материал со скидкой	catalog245-data.js	answer	0.19	0.44	4	24.8	66.0	78.7	7
+<имя> · Есть лишние растения	moments67.js	sketch	0.37	0.43	2	5.2	31	65.8	1
+<имя> · Мост для игрушек	moments59.js	sketch	0.28	0.43	3	2.2	32	42.8	1
+Договорённость о быте	family54.js	answer	0.31	0.43	3	23.2	32	44.6	2
+Ревность	fixes27585-data.js, fixes27588-data.js	answer	0.11	0.43	9	24.4	35	42.6	3
+Началась регулярная помощь	health25.js	ordinary	0.37	0.43	3	40.4	62	77.0	2
+Накрыто на двоих	parents303-data.js, director277-data.js	sketch	0.24	0.43	3	33.0	43	59.6	2
+У близких	game.js, pets260.js	answer	0.3	0.43	4	17.6	44	72.0	2
+Планы на паузе	time276.js	answer	0.26	0.43	4	24.6	43	62.6	21
+<имя> хочет обсудить развод		important	0.19	0.43	4	29.4	44	65.2	1
+<имя> · Нарисовать карту двора	moments67.js	sketch	0.3	0.43	3	7.2	31	41.8	1
+Неожиданный знак внимания	catalog245-data.js, fixes27522.js	answer	0.28	0.43	5	31.4	47	70.8	23
+Исследование лужи	moments59.js	sketch	0.41	0.41	1	1.0	2.0	3.0	1
+Отправить открытку близкому	moments67.js	sketch	0.39	0.41	2	6.0	11.5	16.9	1
+Снять мультфильм из игрушек	moments67.js	sketch	0.39	0.41	2	9.0	13.0	16.0	1
+Сплести браслет другу	moments67.js	sketch	0.41	0.41	1	7.2	12.5	15.9	1
+<имя> · Монстера — два метра	moments59.js	sketch	0.35	0.41	2	5.0	31.0	76.3	2
+Без смен	elder338-data.js	answer	0.3	0.41	5	19.0	26.0	53.9	1
+Договор стал бессрочным	jobs305.js, director277-data.js	must	0.26	0.41	3	21.0	30.5	63.4	20
+Дали в долг	money344-data.js, director277-data.js	answer	0.33	0.41	2	24.1	44.5	72.8	20
+Большая забастовка	news333-data.js	must	0.31	0.41	3	26.2	40.5	72.9	2
+Сходить на концерт	concerts292.js, director277-data.js	answer	0.37	0.41	2	16.1	39.0	60.7	22
+Остановкой раньше	director277-data.js	sketch	0.41	0.41	1	10.0	18.5	25.8	1
+Сквер в обход	director277-data.js	sketch	0.41	0.41	1	12.0	17.0	23.0	1
+Граница помощи	stories.js	answer	0.41	0.41	1	18.0	19.0	22.0	4
+Запрет одноразовых вейпов	news333-data.js	must	0.39	0.41	2	20.0	35.5	64.2	3
+Вырастить кресс-салат	moments67.js	sketch	0.39	0.39	1	4.0	6	11.0	1
+Чужой праздник	director277-data.js	sketch	0.39	0.39	1	6.0	12	24.0	1
+Разобрать семейные фотографии	moments67.js	sketch	0.39	0.39	1	8.0	11	16.0	1
+Сложить бумажного журавля	moments67.js	sketch	0.39	0.39	1	8.0	13	17.0	1
+Запустить воздушного змея	moments67.js	sketch	0.39	0.39	1	9.0	13	16.0	1
+<имя> · Черенок прижился	moments59.js	sketch	0.35	0.39	2	3.0	27	63.0	2
+Часы согласованы	hours302-data.js, director277-data.js	must	0.35	0.39	2	26.0	39	54.0	20
+Предупреждение об успеваемости	family-school.js, director277-data.js	important	0.11	0.39	6	8.0	17	41.0	2
+Ипотека погашена	timeline88.js, finance43.js	answer	0.39	0.39	1	49.0	54	66.0	1
+Место не дождалось ответа	admission345-data.js, fixes27597.js	answer	0.3	0.39	3	19.0	25	59.0	1
+Пособие закончилось	pensions283.js, director277-data.js	must	0.31	0.39	3	32.0	48	65.0	10
+Месяц без арендатора	housing.js	ordinary	0.07	0.39	13	37.0	54	77.0	1
+Место с уходом	elder338-data.js, elder338.js	answer	0.28	0.39	3	18.0	28	76.0	12
+Встречу пришлось заменить звонком	clock.js	answer	0.2	0.37	4	5.0	45.5	59.0	3
+Налог на сахар	news333-data.js	must	0.37	0.37	1	28.9	46.0	76.3	2
+Ребёнок восстанавливается	child-health55.js	ordinary	0.13	0.37	7	26.8	34.5	54.3	2
+Лечение не помогло	illness281-data.js, illness281.js	must	0.37	0.37	1	59.6	77.0	80.0	1
+Родители помогают с жизнью	students68.js	answer	0.37	0.37	1	18.0	18.0	21.0	15
+Задерживает возврат	money344-data.js, director277-data.js	answer	0.33	0.37	2	25.0	47.5	73.2	1
+Мяч за забором	director277-data.js	sketch	0.37	0.37	1	6.0	16.0	23.4	1
+Работодатель обанкротился	fate334-data.js, director277-data.js	must	0.37	0.37	1	36.5	47.5	59.3	10
+Валюта резко подешевела	news333-data.js	must	0.26	0.37	2	19.0	40.5	76.3	1
+У свободного вечера появился адрес	stories.js	ordinary	0.37	0.37	1	18.0	19.0	19.0	6
+Смех за стеной	director277-data.js	sketch	0.37	0.37	1	8.9	20.0	27.0	1
+Практика на новом месте	practice343-data.js, director277-data.js	answer	0.19	0.37	5	32.8	49.0	75.1	2
+Разногласие	circles48.js, chapter.js	answer	0.3	0.37	2	8.0	16.5	51.7	2
+Мост для игрушек	moments59.js	sketch	0.35	0.35	1	6.0	8	10.0	1
+Корица в подъезде	director277-data.js	sketch	0.35	0.35	1	7.0	15	23.0	1
+Первый выпуск комикса	moments59.js	sketch	0.35	0.35	1	7.0	10	13.2	1
+Помощь требует пересмотра	health25.js	important	0.06	0.35	8	19.8	75	77.2	2
+Сделать школьную газету	moments67.js	sketch	0.35	0.35	1	11.0	14	16.2	1
+Прежние коллеги	circles347-data.js, circles347.js	answer	0.31	0.35	2	40.8	62	67.2	6
+Выбран рабочий проект	content32.js	answer	0.3	0.35	2	25.6	35	48.4	14
+Дорога и питомцы	journeys57.js	answer	0.22	0.35	3	28.6	46	62.0	8
+Пришёл ответ на резюме	outcomes.js, family-school.js	answer	0.28	0.35	3	25.0	39	61.6	17
+Башня выше колена	moments59.js	sketch	0.35	0.35	1	1.0	1	3.0	1
+Свет на кухне	game.js	answer	0.35	0.35	1	15.0	15	15.0	1
+Тот год, когда поставили диагноз		answer	0.31	0.35	2	58.6	77	80.0	14
+Родители предлагают временную помощь	navigation24.js, fixes27571.js	important	0.26	0.35	3	20.8	31	48.4	10
+Дождь ночью	director277-data.js	sketch	0.35	0.35	1	8.8	22	26.0	1
+Только дружба	fixes27587-data.js, director277-data.js	answer	0.28	0.35	4	19.8	24	35.6	7
+Позвать к себе	meetings53.js, mirror323-data.js	answer	0.28	0.35	3	12.8	41	75.0	18
+Выходные у родни	kin339-data.js, kin339.js	answer	0.2	0.35	3	6.0	8	10.2	5
+Велосипед у столба	director277-data.js	sketch	0.35	0.35	1	8.0	14	24.2	1
+Записка про кота	director277-data.js	sketch	0.33	0.33	1	8.0	10.5	24.0	1
+Личная библиотека	moments59.js	sketch	0.33	0.33	1	7.0	8.5	12.0	1
+Открытка из ящика	director277-data.js	sketch	0.33	0.33	1	14.0	15.5	23.6	1
+Короткометражка во дворе	moments59.js	sketch	0.33	0.33	1	14.0	15.0	17.0	1
+Останемся друзьями	fixes27584.js, romance316-data.js	answer	0.24	0.33	3	19.4	27.0	44.6	5
+Так больше не может	fixes27587-data.js, director277-data.js	answer	0.17	0.33	4	27.5	41.0	64.2	3
+Ответ — нет	romance316-data.js, director277-data.js	answer	0.17	0.33	7	22.4	32.0	48.4	15
+<имя> · Урожай с подоконника	moments59.js	sketch	0.3	0.33	2	11.9	34.0	61.7	2
+<имя> · Первый помидор	moments67.js	sketch	0.28	0.33	2	3.7	38.5	69.4	1
+Зеркало в лифте	director277-data.js	sketch	0.33	0.33	1	8.0	21.0	26.3	1
+Получен ответ работодателя	trajectory16.js, director277-data.js	answer	0.26	0.33	3	25.0	36.5	61.9	1
+Ложка по назначению	moments59.js	sketch	0.33	0.33	1	1.0	1.0	2.0	1
+Вечер без шума	life-notes105.js, director277-data.js	sketch	0.33	0.33	1	10.0	12.5	24.9	1
+Питомец вернулся	pets38.js, fixes2738.js	important	0.26	0.33	5	22.1	35.0	54.6	2
+Остаётся у родителей	pets291-data.js, director277-data.js	must	0.28	0.33	2	20.7	24.5	27.6	3
+Дом	meet277-data.js, org271-data.js	answer	0.26	0.33	2	40.8	50.0	57.9	2
+У вас родился брат/сестра	continue274.js	must	0.22	0.33	2	1.0	4.5	7.6	4
+Голуби на карнизе	director277-data.js	sketch	0.33	0.33	1	7.7	21.5	26.0	1
+Плейлист на весь вечер	moments59.js	sketch	0.33	0.33	1	12.0	13.5	16.0	1
+Тот год, когда на вас подали в суд		answer	0.31	0.33	2	33.3	54.0	69.3	12
+Песочный замок	moments59.js, stories271-data.js	sketch	0.31	0.31	1	2.0	2	3.4	1
+Родители выбрали бесплатную помощь	notices270.js, health284.js	ordinary	0.11	0.31	5	2.0	5	9.8	4
+Вопрос без конца	game.js, director277-data.js	sketch	0.31	0.31	1	4.0	4	4.0	2
+Карта сокровищ	moments59.js	sketch	0.31	0.31	1	3.0	5	6.8	1
+Пустить бумажный кораблик	moments67.js	sketch	0.31	0.31	1	4.0	4	7.4	1
+Родители развелись	family27.js, timeline88.js	must	0.31	0.31	1	5.8	29	41.8	3
+Последний автобус	stories271-data.js, director277-data.js	sketch	0.31	0.31	1	14.0	15	24.4	1
+Разговор начат	career18.js	answer	0.28	0.31	2	24.8	35	63.8	4
+Слово сдержано	fixes27586-data.js, director277-data.js	answer	0.19	0.31	4	26.2	47	51.8	6
+Допуск к вождению получен	vehicles56.js	answer	0.3	0.31	2	23.2	42	68.0	2
+<имя>: поговорили	step363-data.js, meet277.js	answer	0.11	0.31	6	28.6	39	61.6	1
+Новая скамейка	director277-data.js	sketch	0.31	0.31	1	7.0	9	24.4	1
+Суббота, девять утра	director277-data.js	sketch	0.31	0.31	1	10.0	13	23.8	1
+Бумажный самолётик	life-notes105.js, director277-data.js	sketch	0.31	0.31	1	6.0	12	24.2	1
+Мигающий фонарь	director277-data.js	sketch	0.31	0.31	1	9.0	19	25.2	1
+Рядом как друг	fixes27587-data.js, director277-data.js	answer	0.26	0.31	2	19.0	21	42.8	2
+Семейный портрет	moments59.js	sketch	0.31	0.31	1	3.0	3	6.0	1
+Началась попытка	outcomes.js, fixes27562.js	answer	0.19	0.31	7	21.0	31	43.0	2
+Помощь ребёнку организована	child-health55.js	answer	0.11	0.31	7	27.8	40	55.8	3
+Прокололи колесо машины	incidents56.js	important	0.24	0.31	3	33.0	53	69.4	6
+Глава о новом адресе	settling51.js	important	0.2	0.31	4	29.0	50	72.2	1
+Новая вывеска	director277-data.js	sketch	0.31	0.31	1	10.0	11	23.8	1
+Медстраховка оформлена	health284.js	answer	0.17	0.31	3	21.4	35	62.0	6
+Попугай нашёлся	director277-data.js	sketch	0.3	0.3	1	8.0	13.5	24.0	1
+Собственное созвездие	moments59.js	sketch	0.3	0.3	1	10.0	13.5	16.0	1
+Ужин по собственному рецепту	moments59.js	sketch	0.3	0.3	1	14.0	16.0	16.5	1
+Новый человек	kin339-data.js, game.js	answer	0.22	0.3	2	3.5	16.0	28.5	6
+Случайная встреча	friends247.js, fate334-data.js	ordinary	0.3	0.3	1	27.5	43.5	71.0	4
+Помощница	elder338-data.js, elder311-data.js	answer	0.26	0.3	2	29.5	45.5	53.5	1
+На общей доске	life-notes105.js, director277-data.js	sketch	0.3	0.3	1	8.0	18.5	26.0	1
+Транспорт приобретён	vehicles56.js, fixes27371.js	answer	0.24	0.3	2	27.5	47.0	66.0	16
+Блин почти круглый	moments59.js	sketch	0.3	0.3	1	9.0	10.5	14.0	1
+Остаться знакомыми	meet277.js, romance18.js	answer	0.2	0.3	2	18.5	37.5	53.0	16
+Выгорание	habits2811-data.js, idol354-data.js	important	0.15	0.3	3	30.5	47.5	58.5	1
+<имя> · Личная библиотека	moments59.js	sketch	0.24	0.3	2	2.5	38.0	50.5	1
+Окно напротив	life-notes105.js, stories271-data.js	sketch	0.3	0.3	1	6.5	14.0	25.5	1
+Поиски прекращены	fixes27553-data.js, stories271-data.js	answer	0.3	0.3	1	22.5	41.0	61.5	2
+Вы покинули компанию	career18.js, forks306.js	must	0.22	0.3	3	24.0	36.5	56.0	1
+Профильная практика завершена	specializations46.js, trajectory16.js	answer	0.24	0.3	4	26.0	47.0	62.0	7
+<имя> · Сделать кормушку со взрослым	moments67.js	sketch	0.24	0.3	4	10.0	31.0	48.0	1
+Переезд состоялся	timeline88.js, director277.js	must	0.17	0.3	3	23.0	41.5	70.5	1
+Пробелы стали меньше	family-school.js	answer	0.19	0.3	3	8.0	10.5	16.0	1
+Праздничный стол	kin339-data.js, meet277-data.js	answer	0.13	0.3	4	25.0	34.0	50.0	10
+Остаться — тоже решение	settling51.js	important	0.19	0.3	4	32.5	49.5	71.5	5
+Квартира в коробке	moments59.js	sketch	0.28	0.28	1	4.0	6	8.6	1
+Конкурс чтецов	childhood67.js	answer	0.24	0.28	2	6.0	10	39.2	2
+Куртка с новым характером	moments59.js	sketch	0.28	0.28	1	12.0	15	17.0	1
+Вместо перевода — время на отклики	stories.js	answer	0.28	0.28	1	18.0	18	20.0	2
+Знакомство на конференции	circles347-data.js, director277-data.js	ordinary	0.09	0.28	4	34.4	47	68.6	2
+Сигареты — с 21 года		must	0.26	0.28	2	17.2	42	68.2	3
+Не торопиться	romance316-data.js, director277-data.js	answer	0.19	0.28	4	19.4	24	53.8	14
+Вещи найдены	justice91.js	ordinary	0.26	0.28	2	27.8	56	67.2	3
+Дополнительный проект закрыт	clock.js, hours302.js	answer	0.22	0.28	2	25.4	37	49.6	6
+Завершен проект	everyday.js, development22.js	answer	0.22	0.28	2	25.4	37	49.6	13
+Жилищная договоренность закончилась	where278.js, fixes27536.js	must	0.28	0.28	1	24.6	46	66.0	1
+Театр за диваном	moments59.js	sketch	0.28	0.28	1	4.4	6	9.6	1
+Записка без диктовки	moments59.js	sketch	0.28	0.28	1	5.0	6	7.0	1
+На три месяца	stories.js	answer	0.28	0.28	1	18.0	18	21.2	13
+Четырёхдневная неделя	news333-data.js	must	0.28	0.28	1	14.8	33	66.8	5
+Ваша свадьба	fixes27580-data.js, fixes27580.js	must	0.24	0.28	2	23.4	43	54.0	15
+Выгорание отступает	habits2811-data.js, director277-data.js	important	0.15	0.28	3	37.4	53	65.4	1
+Пропала сумка	justice91.js	ordinary	0.24	0.28	2	27.2	50	73.4	10
+Первая ночь	parents303-data.js, parents303.js	important	0.28	0.28	1	22.8	27	43.8	4
+<имя> · Записка без диктовки	moments59.js	sketch	0.26	0.28	2	1.0	26	39.6	1
+Не захотелось продолжать	meet277.js, romance18.js	answer	0.22	0.28	2	19.4	26	47.6	12
+План на свободный вечер	films269.js, everyday.js	answer	0.24	0.28	2	21.2	35	68.8	10
+День благодарения	local-events99.js, kin339-data.js	answer	0.07	0.28	7	13.8	49	71.4	7
+Две жизни в одном телефоне	settling51.js	important	0.17	0.28	4	31.6	49	71.8	5
+Кража из жилья	justice91.js, director277-data.js	important	0.26	0.28	2	22.0	33	66.6	8
+Махнули рукой	fate334-data.js, director277-data.js	answer	0.26	0.28	2	25.2	42	74.0	1
+Совет в очереди	director277-data.js	sketch	0.28	0.28	1	14.0	16	22.6	1
+Тот год, когда заболел папа		answer	0.26	0.28	2	25.8	37	45.6	14
+Первый счёт	parents303-data.js	ordinary	0.28	0.28	1	22.8	29	46.2	1
+Не смогли помочь	elder338-data.js, director277-data.js	answer	0.09	0.28	6	46.0	49	58.6	2
+Ультиматум	fixes27585-data.js, fixes27585.js	answer	0.2	0.26	3	25.0	33.0	59.4	4
+Договор не продлят	jobs305.js, director277-data.js	must	0.2	0.26	2	23.3	40.0	59.4	13
+Срочный трудовой договор закончился	documents45.js, director277-data.js	must	0.2	0.26	2	23.3	40.5	59.4	7
+Не разрешение, а известие	chapter.js	answer	0.24	0.26	2	21.3	24.5	29.4	2
+Старый снимок	life-notes105.js, fixes27518.js	sketch	0.26	0.26	1	11.0	19.5	25.4	1
+Наступила ремиссия	events54.js, timeline88.js	must	0.22	0.26	2	24.8	40.5	56.0	2
+Магазин камней	moments59.js	sketch	0.26	0.26	1	3.0	4.0	6.7	1
+Заявка о пропаже	incidents56.js	answer	0.22	0.26	2	20.9	35.0	64.8	1
+Нарушение правил содержания животных	justice91.js	ordinary	0.24	0.26	2	21.3	39.5	64.9	7
+Без пособия по безработице	pensions283.js, fixes27599.js	answer	0.2	0.26	3	21.9	36.5	49.6	9
+Наставничество	circles48.js, mentoring194.js	answer	0.2	0.26	2	25.5	50.0	63.7	2
+Практика завершена	pedagogy319-data.js, pedagogy319.js	answer	0.17	0.26	3	20.3	31.5	34.0	6
+Приглашение в полный метр	cinema327-data.js, director277-data.js	answer	0.06	0.26	10	23.6	30.0	47.0	14
+Лист ожидания	admission345-data.js, admission345.js	answer	0.22	0.26	2	19.3	27.0	54.6	11
+Улитка получила имя	moments59.js	sketch	0.24	0.24	1	3.0	4	6.0	1
+Чужая закладка	life-notes105.js, director277-data.js	sketch	0.24	0.24	1	9.0	13	26.0	1
+Подарок принят	fixes2758.js, vehicles56.js	answer	0.22	0.24	2	13.8	21	41.6	5
+Вместе в лагерь	camps307-data.js	answer	0.17	0.24	3	7.2	9	12.8	1
+Приготовить ужин вместе	meetings53.js, meet277.js	answer	0.2	0.24	2	16.2	34	56.6	13
+Теперь встречаемся иначе	stories.js	ordinary	0.24	0.24	1	19.2	20	20.0	4
+Тот год, когда обанкротился работодатель		answer	0.24	0.24	1	38.0	47	59.2	9
+Переезд без вас	followups352-data.js, director277-data.js	sketch	0.22	0.24	2	42.2	54	71.8	6
+Ставки	habits2811-data.js, stories271-data.js	ordinary	0.19	0.24	4	22.8	42	77.0	7
+Первые месяцы	business2861.js, migr332.js	sketch	0.15	0.24	3	25.0	45	71.4	3
+Свои места	migr332.js, migr332-data.js	sketch	0.15	0.24	3	25.8	46	72.4	3
+Сборная — чемпион мира	news333-data.js	must	0.24	0.24	1	22.0	37	64.2	2
+Счёт получил оплату	housing42.js	answer	0.19	0.24	2	37.0	56	76.4	13
+Объявления о пропаже	incidents56.js	answer	0.2	0.24	2	21.2	28	49.6	1
+Решение по делу	business-events254.js	answer	0.13	0.24	3	52.2	64	77.0	4
+Дело в минусе	business272.js, layout272.js	answer	0.15	0.24	3	54.2	64	76.6	12
+Своя медстраховка отменена	health284.js	answer	0.13	0.24	3	20.8	37	62.0	1
+Состояние стабилизировалось	events54.js, elder338-data.js	must	0.24	0.24	1	26.6	40	59.0	2
+Разговор без репетиции	settling51.js	important	0.15	0.24	3	30.0	47	70.6	4
+Оформление гражданства отложено	family231.js	ordinary	0.06	0.22	6	4.1	7.0	10.9	1
+Разговор с родителем	childhood67.js, pets260.js	answer	0.19	0.22	2	5.0	6.0	12.8	9
+Нарисовать карту двора	moments67.js	sketch	0.22	0.22	1	7.0	8.5	11.0	1
+Повторившаяся песня	life-notes105.js, director277-data.js	sketch	0.22	0.22	1	7.1	10.5	25.8	1
+Меньше эмбрионов при ЭКО	news333-data.js	must	0.22	0.22	1	21.1	47.0	60.4	3
+Билет в кармане	director277-data.js	sketch	0.22	0.22	1	16.0	16.5	18.9	1
+Уведомление о выезде	fixes27576-data.js, fixes27576.js	answer	0.2	0.22	2	37.4	50.5	68.8	12
+Аренда закончилась	fixes27576-data.js, director277-data.js	must	0.2	0.22	2	37.4	50.5	68.8	11
+Сделать кормушку со взрослым	moments67.js	sketch	0.22	0.22	1	6.1	8.0	11.8	1
+Новая договоренность	stories.js	answer	0.22	0.22	1	18.0	18.0	22.7	4
+Помощь принята	family17.js	answer	0.2	0.22	2	17.1	26.5	39.0	10
+Жильё отремонтировано	housing41.js	answer	0.17	0.22	3	48.5	64.0	77.5	7
+У нового адреса пока нет привычек	settling51.js	important	0.17	0.22	2	33.1	48.5	71.7	3
+<имя> предлагает съехаться		important	0.13	0.22	3	23.4	38.5	67.6	2
+Недвижимость куплена	housing41.js, timeline88.js	answer	0.19	0.22	2	31.4	37.0	73.6	7
+Холодильник	stories271-data.js, habits261.js	ordinary	0.22	0.22	1	24.3	29.0	46.8	1
+Мама устала		important	0.17	0.22	2	29.1	41.5	48.7	1
+Проект другого человека	chapter.js	answer	0.2	0.2	1	21.0	23	30.0	2
+<имя> идёт в школу		ordinary	0.13	0.2	3	29.0	34	51.0	11
+Хозяин нашёлся	pet-family79.js, fixes27539.js	must	0.2	0.2	1	28.0	41	68.0	3
+Продолжаете разговор	elder311-data.js, director277-data.js	sketch	0.17	0.2	2	43.0	54	62.0	1
+Совет	stories271-data.js, kin339-data.js	answer	0.11	0.2	3	24.0	29	46.0	5
+Позвать к себе с привилегиями	meetings53.js	answer	0.19	0.2	2	34.0	41	59.0	3
+Транспорт продан	vehicles56.js, fixes2737.js	answer	0.19	0.2	2	45.0	60	68.0	11
+Подарили деньги	money344-data.js, director277-data.js	answer	0.17	0.2	2	31.0	52	76.0	6
+Инвестор предлагает капитал	business-events254-data.js	ordinary	0.09	0.2	4	50.0	61	65.0	2
+<имя>: стало труднее	fixes27561.js, injury315-data.js	important	0.15	0.2	3	31.0	37	70.0	6
+Собрать гербарий	moments67.js	sketch	0.2	0.2	1	8.0	11	12.0	1
+Родительского бюджета не хватает	education71.js, payments231.js	answer	0.13	0.2	4	8.0	16	17.0	10
+Родители приглашают переехать	family17.js	answer	0.17	0.2	2	25.0	32	37.0	2
+Что вы сказали классу	childhood298-data.js, director277-data.js	answer	0.15	0.2	3	6.0	8	16.0	1
+Тот год, когда заболела мама		answer	0.2	0.2	1	36.0	44	55.0	10
+Семейная договоренность не сложилась	agreements21.js	answer	0.2	0.2	1	16.0	22	40.0	2
+Праздник прошёл	parents303-data.js, birthday361.js	ordinary	0.07	0.2	4	49.0	53	58.0	1
+Родители готовят переезд	family17.js	ordinary	0.15	0.2	2	10.0	27	33.0	1
+Родители оформляют гражданство семьи	family231.js	important	0.19	0.19	1	4.0	10.0	23.4	2
+Гражданство оформлено	family231.js, documents45.js	important	0.19	0.19	1	5.0	10.5	23.5	2
+Хочется увидеться снова	meet277.js, romance54.js	answer	0.15	0.19	2	15.9	17.0	48.0	9
+Документы поданы	family231.js, visas86.js	must	0.13	0.19	2	21.1	41.0	67.5	1
+Неожиданная беременность	relationships.js, navigation24.js	must	0.11	0.19	3	20.9	24.5	43.0	2
+Книга закончена	publicity61.js, fixes27575.js	must	0.15	0.19	2	23.0	31.5	41.5	1
+Голосовать — с 16 лет	news333-data.js	must	0.19	0.19	1	15.8	37.0	70.1	2
+Отчисление	family-school.js, trajectory-ui16.js	must	0.19	0.19	1	19.0	25.0	63.6	4
+Стакан в руке	childhood289-data.js	answer	0.13	0.19	2	16.0	16.0	17.0	1
+Выпускные	student320-data.js, biz330-data.js	answer	0.11	0.19	3	38.9	43.5	61.6	3
+Ещё один комплект ключей	family270.js, housing.js	answer	0.19	0.19	1	34.4	51.0	74.1	2
+След на стекле	life-notes105.js, director277-data.js	sketch	0.19	0.19	1	6.0	7.0	21.1	1
+Измена	fixes27585-data.js	must	0.19	0.19	1	26.6	36.0	51.0	10
+Наследство	stories271-data.js, estates58.js	answer	0.17	0.19	2	8.7	32.0	58.1	7
+<имя> тяжело принимает решение		answer	0.17	0.19	2	23.8	30.5	37.1	2
+Долг вернули	money344-data.js, director277-data.js	answer	0.15	0.19	2	30.0	45.5	74.5	8
+Передышка	elder338-data.js, elder338.js	answer	0.17	0.19	2	42.7	52.0	57.0	6
+План отменён	engine05.js	answer	0.17	0.19	2	17.6	39.0	72.4	9
+Слова поддержки	fixes27523.js	answer	0.17	0.19	2	22.9	44.5	73.4	2
+Отказ от наследства	fate334-data.js, director277-data.js	answer	0.17	0.19	2	21.9	43.0	71.0	1
+Родитель согласился	childhood67.js	answer	0.19	0.19	1	5.9	11.0	16.1	10
+Викторина по соседству	local-events99.js	answer	0.07	0.19	4	11.8	28.5	68.4	5
+Платеж не прошёл	individual.js	answer	0.15	0.17	2	21.0	25	33.8	8
+Смены	elder338-data.js, camps307-data.js	answer	0.15	0.17	2	18.8	32	53.0	1
+Договорились	mirror324-data.js, trips272.js	answer	0.17	0.17	1	18.0	19	33.2	3
+Долг не вернули	money344-data.js, director277-data.js	answer	0.15	0.17	2	26.8	57	74.4	9
+Помощь больше не нужна	fixes27578.js, fixes27578-data.js	must	0.15	0.17	2	26.8	32	42.4	5
+Беременность подтверждена	relationships.js, fixes27519.js	must	0.09	0.17	3	20.8	25	36.6	1
+Отпуск за свой счёт	hours302-data.js, travel86.js	must	0.15	0.17	2	26.2	50	60.0	7
+Отпуск за свой счёт закончился	hours302-data.js, director277-data.js	must	0.15	0.17	2	26.2	50	60.2	7
+Новая линия метро	news333-data.js	must	0.17	0.17	1	21.2	57	69.4	7
+Долг возвращён	traits2772-data.js	answer	0.11	0.17	4	36.0	54	68.4	5
+Открыто своё дело	enterprise152.js, timeline88.js	answer	0.17	0.17	1	45.4	53	72.4	1
+Удар по делу	biz312.js, biz312-data.js	answer	0.13	0.17	3	47.2	56	67.0	8
+Неисправность замка	housing41.js	important	0.17	0.17	1	37.0	45	58.2	3
+Беременность не наступила	fixes27519.js, outcomes.js	answer	0.09	0.17	5	28.2	32	43.0	1
+Заказчик вернулся	clients50.js, creative293.js	ordinary	0.02	0.17	9	54.0	56	66.4	9
+Школьный музыкальный вечер	childhood67.js	answer	0.13	0.17	2	7.8	9	25.4	2
+Призыв вернули	news333-data.js	must	0.17	0.17	1	35.0	59	70.0	2
+Вечер после жары	local-events99.js	answer	0.04	0.17	6	7.6	61	73.4	4
+Дом питомца	pet-household183.js	answer	0.13	0.17	2	22.0	26	43.0	3
+Клуб на паузе	clubs19.js, mirror324.js	answer	0.11	0.17	3	7.8	44	68.2	7
+Своя география	fixes27560.js, family-school.js	answer	0.15	0.17	2	24.0	29	37.4	4
+Весенний фестиваль	local-events99.js	answer	0.04	0.17	5	24.6	44	73.2	3
+День короля	local-events99.js	answer	0.07	0.17	5	12.4	60	75.6	7
+Выходные у реки	local-events99.js	answer	0.06	0.17	5	26.4	59	72.4	5
+Сонгкран	local-events99.js, kin339-data.js	answer	0.04	0.17	6	21.2	46	77.6	4
+Вы записались: Детская спортивная секция		answer	0.15	0.15	1	6.7	8.5	12.5	8
+Никому не сказали	childhood298-data.js, director277-data.js	answer	0.09	0.15	3	7.7	11.0	14.3	1
+Командная викторина	childhood67.js	answer	0.15	0.15	1	10.8	14.0	22.9	2
+В подвале слишком громко	game.js	answer	0.15	0.15	1	15.0	15.0	15.0	2
+Не взяли трубку	parents303-data.js, director277-data.js	answer	0.15	0.15	1	20.0	26.0	41.1	2
+Год на подготовку к родительству	parenthood65.js, director277-data.js	answer	0.13	0.15	2	28.1	29.5	33.6	1
+Транспорт передан	vehicles56.js	answer	0.15	0.15	1	30.5	43.5	54.2	5
+Переписка без встречи	romance18.js	answer	0.15	0.15	1	18.0	33.5	45.0	2
+Музыкальный вечер на улице	local-events99.js	answer	0.04	0.15	7	16.4	34.0	70.9	3
+Частная школа	family-school.js, school-languages73.js	answer	0.15	0.15	1	7.0	7.5	9.6	3
+Договорились подождать	fixes27580-data.js, director277-data.js	answer	0.15	0.15	1	21.4	28.0	51.5	7
+Цель достигнута	goals296.js, goals296-data.js	important	0.15	0.15	1	26.2	37.5	51.1	7
+Хозяин не нашёлся	fixes27539.js, director277-data.js	must	0.15	0.15	1	25.1	46.0	53.6	1
+Просьба о переводе	mirror342.js, mirror342-data.js	answer	0.11	0.15	3	38.1	42.5	55.2	6
+Своё дело закрыто	biz330.js, business272.js	must	0.15	0.15	1	45.1	59.0	71.3	4
+Следующий шаг после переезда	settling51.js	answer	0.09	0.15	4	40.8	65.5	72.6	2
+Fête de la Musique	local-events99.js	answer	0.06	0.15	4	20.4	50.5	74.3	5
+Срок прошёл	childhood289-data.js, childhood289.js	ordinary	0.15	0.15	1	18.0	19.0	23.6	7
+Время для учёбы	family-school.js	answer	0.09	0.15	3	8.0	10.0	16.0	1
+Отпуск закончился	fixes27563.js, fixes27561.js	answer	0.13	0.15	2	27.3	39.0	67.6	3
+Всё равно в лагерь	camps307-data.js, director277-data.js	answer	0.09	0.15	3	8.4	12.0	13.3	2
+Подержали	childhood289-data.js	answer	0.15	0.15	1	16.0	17.0	17.0	1
+Пока не договорились	family54.js	answer	0.15	0.15	1	24.1	30.0	45.6	1
+Вы записались: Книжный клуб		answer	0.15	0.15	1	19.4	47.5	60.9	4
+Деньги не вернули	fate334-data.js, director277-data.js	answer	0.15	0.15	1	38.4	70.5	78.0	1
+Semana Santa	local-events99.js	answer	0.04	0.15	5	10.8	27.5	69.1	5
+Репетитор	org271-data.js, pedagogy319-data.js	answer	0.13	0.15	2	8.4	11.5	16.3	4
+Наурыз	local-events99.js, org271-data.js	answer	0.04	0.15	5	16.7	34.5	55.8	4
+17 мая	local-events99.js	answer	0.06	0.15	4	24.2	46.0	71.5	5
+Вы записались: Юные натуралисты		answer	0.13	0.13	1	7.0	7	7.4	7
+Вечер у воды	local-events99.js	answer	0.06	0.13	3	10.6	32	63.4	3
+Не дали в долг	money344-data.js, director277-data.js	answer	0.13	0.13	1	21.2	31	70.8	6
+Свадьба перенесена	wedding359-data.js, director277-data.js	answer	0.07	0.13	3	25.0	33	35.4	6
+Гибрид согласован	remote336-data.js, director277-data.js	answer	0.09	0.13	2	34.8	43	53.4	1
+Фотопрогулка	everyday.js, social68.js	answer	0.13	0.13	1	15.0	15	18.2	2
+Договор продлён	jobs305.js, idol367-data.js	must	0.09	0.13	3	21.6	23	35.8	5
+Фешта Жунина	local-events99.js	answer	0.04	0.13	5	38.2	47	70.6	3
+Семья предложила условия	navigation24.js, fixes27571.js	answer	0.13	0.13	1	18.6	21	46.4	6
+Ремиссия	illness281-data.js, illness281.js	must	0.13	0.13	1	56.8	65	79.4	1
+<имя> уходит		must	0.13	0.13	1	32.4	40	45.6	5
+Срыв	habits2811-data.js, enterprise152.js	answer	0.04	0.13	4	31.8	38	77.0	4
+Один торт на двоих	director277-data.js	sketch	0.07	0.13	3	6.0	10	14.4	1
+Познакомили своих	circles347-data.js, director277-data.js	answer	0.11	0.13	2	16.6	28	50.8	3
+Без друга	camps307-data.js	answer	0.11	0.13	2	7.0	12	15.0	3
+Поиск работы на новом месте	jobs305.js, director277-data.js	must	0.09	0.13	2	26.4	35	56.6	5
+Полис не оплачен	health284.js, director277-data.js	must	0.11	0.13	2	35.6	48	74.8	5
+Рассказали знакомым	practice343-data.js, director277-data.js	answer	0.13	0.13	1	38.4	64	73.0	1
+Совместная работа с другом	catalog245-data.js	answer	0.11	0.13	2	33.4	59	72.4	3
+Отпустили	fixes27587-data.js, where2781.js	answer	0.11	0.13	2	19.2	22	39.8	2
+Не пошли	mirror324-data.js	answer	0.13	0.13	1	7.0	7	12.8	5
+Сообщение после встречи	friends247.js	ordinary	0.13	0.13	1	48.6	72	74.2	3
+ЭКО для женщин без партнёра	news333-data.js	must	0.13	0.13	1	21.4	38	60.4	1
+Практика закрыта	practice343.js, practice343-data.js	answer	0.11	0.13	2	30.8	69	73.0	7
+Конкурент открылся рядом	business-events254-data.js, director277-data.js	ordinary	0.11	0.13	2	53.6	61	68.0	4
+Тот год, когда дело едва удержалось		answer	0.11	0.13	2	55.8	61	70.6	6
+Счастливый билет	fate334-data.js, director277-data.js	important	0.11	0.13	2	44.6	53	71.0	6
+Животное пристроили	pets291-data.js, director277-data.js	answer	0.07	0.13	2	30.8	34	50.6	3
+Годовщина свадьбы	wedding359-data.js, director277-data.js	answer	0.09	0.13	3	31.6	48	67.0	3
+Цены за год выросли на 11%		important	0.11	0.13	2	26.0	31	49.4	1
+Вы рядом	elder311-data.js, director277-data.js	answer	0.11	0.13	2	31.8	44	55.8	2
+Снова под одной крышей	family-school.js, family17.js	answer	0.11	0.13	2	23.6	37	45.8	1
+У прилавка под закрытие	local-incidents104.js	answer	0.07	0.13	4	8.4	45	70.8	2
+Питомец в подарок	pet-names182.js	must	0.13	0.13	1	6.2	12	16.4	1
+Питомец получил имя	pet-names182.js	answer	0.13	0.13	1	6.2	12	16.4	1
+Вечер соседей	local-events99.js	answer	0.04	0.13	4	19.0	36	57.2	4
+Bonfire Night	local-events99.js	answer	0.07	0.13	3	20.6	33	57.8	4
+Курбан айт	local-events99.js	answer	0.04	0.13	4	20.4	52	69.4	5
+Семейная слава	local-events99.js, holidays260.js	answer	0.04	0.13	6	7.8	18	29.6	4
+Лойкратхонг	local-events99.js	answer	0.04	0.13	4	25.8	44	77.0	5
+Летний пикник	local-events99.js	answer	0.04	0.11	3	7.5	39.0	68.0	4
+Вы записались: Студия мультфильмов		answer	0.11	0.11	1	10.0	10.0	11.0	6
+Вы расстались	social68.js, fixes27579.js	must	0.11	0.11	1	23.0	30.5	38.5	3
+Питомец после расставания	pets291-data.js, director277-data.js	must	0.09	0.11	2	23.5	34.5	48.5	3
+Лист ожидания не дошёл	admission345-data.js, director277-data.js	answer	0.09	0.11	2	19.0	26.0	42.0	5
+Свадьбы не будет	wedding359-data.js, fixes3691.js	answer	0.07	0.11	3	25.0	34.5	40.0	4
+Помощь ребёнку запоздала	child-health55.js, director277-data.js	answer	0.06	0.11	4	25.0	28.5	47.0	1
+Академический отпуск	trajectory16.js, fixes27597-data.js	answer	0.11	0.11	1	19.0	23.5	64.0	1
+Состоялось первое занятие	friends247.js	ordinary	0.09	0.11	2	18.5	32.5	74.0	1
+Ученик	business272-data.js, films269-data.js	sketch	0.09	0.11	2	18.5	32.5	74.0	3
+Карнавал	local-events99.js	answer	0.04	0.11	3	12.0	31.5	75.5	3
+Новое место для сна	director277.js, pet-stories81.js	sketch	0.07	0.11	3	42.5	54.0	60.0	2
+Снова на связи	followups352-data.js, director277-data.js	sketch	0.11	0.11	1	30.0	40.5	68.5	2
+Разговор	stories271-data.js, business272-data.js	answer	0.02	0.11	6	31.0	33.5	39.0	3
+Должность сокращена	everyday.js, career18.js	must	0.11	0.11	1	42.5	51.0	62.0	2
+Мелкая незаконная сделка	justice91.js	answer	0.11	0.11	1	40.0	66.0	70.0	2
+День Канады	local-events99.js	answer	0.04	0.11	5	13.0	37.0	62.5	4
+Ярмарка ремёсел	local-events99.js	answer	0.06	0.11	3	14.5	31.5	72.0	3
+Через силу	health284.js	answer	0.11	0.11	1	32.0	47.5	57.5	2
+Неполный ипотечный платёж	finance43.js	answer	0.11	0.11	1	35.0	36.0	41.0	3
+Учёба заочно	time276.js	answer	0.11	0.11	1	23.5	25.0	37.5	1
+Кризис в театре и кино позади	stage328-data.js, director277-data.js	ordinary	0.07	0.11	3	36.5	49.5	58.0	1
+Поездка класса	childhood298-data.js, childhood298.js	answer	0.07	0.11	2	10.0	14.5	16.5	2
+Первый год	business272.js, business263.js	important	0.11	0.11	1	52.0	61.0	74.0	6
+Подготовка к поводу	biz329-data.js, director277-data.js	answer	0.06	0.11	4	52.0	63.0	65.5	5
+Акция	biz329.js, stories271-data.js	answer	0.04	0.11	4	56.5	63.5	65.5	3
+Только облегчить	illness281-data.js, illness281.js	answer	0.11	0.11	1	72.0	79.5	80.0	1
+Ящик бутылок у двери	local-incidents104.js	answer	0.06	0.11	3	48.0	60.5	66.0	2
+Вы записались: Разговорный клуб		answer	0.11	0.11	1	28.5	42.0	64.0	5
+Папа устал		important	0.09	0.11	2	36.5	41.5	48.5	1
+Питомец теперь с вами	estates58.js	answer	0.11	0.11	1	38.5	62.0	75.0	1
+Совместный проект завершён	friends247.js, fixes27522.js	answer	0.09	0.11	2	48.0	63.5	78.5	6
+Общий проект	followups352-data.js, stories271-data.js	sketch	0.09	0.11	2	49.0	64.5	79.0	4
+Животное ищет дом	pet-family79.js, director277-data.js	answer	0.11	0.11	1	39.5	57.5	66.5	1
+Заселение в общежитие	students68.js	answer	0.11	0.11	1	21.5	25.5	42.5	5
+Первый взнос в долг	parents303-data.js	answer	0.09	0.11	2	27.5	29.5	55.0	4
+Дом затопило	country331-data.js, country331-win.js	must	0.09	0.11	2	9.5	37.5	72.0	5
+Кредитор предложил график	finance35.js, director277-data.js	answer	0.09	0.11	2	37.5	50.5	65.0	3
+Состояние стабилизировали	illness281-data.js, illness281.js	must	0.11	0.11	1	68.5	74.5	78.5	1
+Вы записались: Детская изостудия		answer	0.11	0.11	1	7.0	7.0	8.5	5
+Помощь с переездом	fixes27570.js, housing42.js	ordinary	0.11	0.11	1	24.0	42.0	61.0	1
+Хвосты после сессии	student320-data.js, director277-data.js	answer	0.06	0.11	3	23.5	38.5	52.5	1
+Гражданские союзы для однополых пар	news333-data.js	must	0.11	0.11	1	22.0	37.5	60.0	2
+Школьная научная ярмарка	childhood67.js	answer	0.11	0.11	1	10.5	14.0	33.0	2
+Día de Muertos	local-events99.js	answer	0.04	0.11	3	12.5	20.5	44.0	3
+Паром задерживается	local-incidents104.js	answer	0.02	0.11	6	10.5	53.5	73.0	2
+Общий стол во дворе	local-events99.js	answer	0.04	0.11	4	26.0	37.0	48.0	3
+Отказались	finale309-data.js, fixes27592-data.js	answer	0.09	0.09	1	16.0	17	17.0	1
+Свадьба подождёт	romance316-data.js, director277-data.js	answer	0.07	0.09	2	33.4	39	45.4	5
+Отнесли обратно	pets291-data.js, director277-data.js	answer	0.09	0.09	1	34.0	47	60.0	2
+Занятия с наставником	mentoring194.js, time276.js	answer	0.09	0.09	1	28.0	44	67.6	2
+Не стали	circles48.js, childhood289-data.js	answer	0.09	0.09	1	16.0	16	16.0	1
+Родители согласились помогать	family17.js	answer	0.09	0.09	1	17.8	22	30.4	5
+Брак завершён	social68.js, fixes27579.js	answer	0.09	0.09	1	35.0	46	56.4	2
+Договорённость о детях	fixes27581-data.js, director277-data.js	must	0.07	0.09	2	26.0	44	49.6	5
+Раздел жилья	divorce341-data.js, fixes27596.js	important	0.09	0.09	1	41.4	49	57.6	4
+Объект выставлен в аренду	housing41.js, housing.js	answer	0.09	0.09	1	39.8	61	69.6	1
+Родилась внучка	fixes350-data.js, director277-data.js	ordinary	0.07	0.09	2	44.8	49	68.4	4
+Договорились о питомце	trips272.js, journeys57.js	answer	0.07	0.09	2	18.4	34	49.2	3
+Инфаркт	events54.js, fixes27578-data.js	must	0.09	0.09	1	25.4	41	44.0	2
+Ответ конкуренту	business266.js, director277-data.js	answer	0.09	0.09	1	41.0	62	75.0	4
+Чемпионат мира	news333-data.js	must	0.09	0.09	1	19.4	56	67.4	1
+Школьные соревнования	childhood67.js	answer	0.09	0.09	1	7.0	7	13.2	2
+Над вами посмеялись	childhood289-data.js	answer	0.07	0.09	2	16.0	16	17.0	2
+Один визит вместо пожизненной подписки	chapter.js	answer	0.09	0.09	1	21.4	22	22.0	1
+Рынок сворачивается	life-notes105.js	sketch	0.09	0.09	1	12.0	34	51.6	1
+Реже	traits2772-data.js, catalog245.js	ordinary	0.09	0.09	1	21.8	25	37.8	1
+Кризис в театре и кино	stage328-data.js, director277-data.js	important	0.06	0.09	3	33.8	47	58.2	1
+Вы перестали просить	childhood298-data.js, childhood300-data.js	ordinary	0.06	0.09	2	7.8	9	15.6	1
+Вы записались: Бесплатный детский читательский клуб		answer	0.09	0.09	1	7.4	10	11.8	5
+Поиск продолжается	incidents56.js	answer	0.07	0.09	2	26.4	33	43.6	1
+Сотрудник принят	circles347.js, enterprise152.js	answer	0.09	0.09	1	55.4	66	76.6	4
+Своё дело	business272.js, troupe317.js	answer	0.09	0.09	1	53.4	58	62.6	2
+Новые цены	business-events254.js, biz329.js	answer	0.07	0.09	2	52.4	65	70.6	4
+Школьный вечер	social68.js	answer	0.09	0.09	1	15.4	17	17.0	2
+Осенняя ярмарка	local-events99.js, stories271-data.js	answer	0.04	0.09	3	29.8	48	61.6	2
+Небольшая протечка	housing41.js	important	0.09	0.09	1	33.6	53	72.8	1
+Зимняя ярмарка	local-events99.js	answer	0.04	0.09	3	8.8	45	58.2	4
+Другой ритм	fixes27567.js, pensions283.js	must	0.09	0.09	1	67.4	68	68.6	1
+«Прорвёмся»	traits2772-data.js, director277-data.js	sketch	0.06	0.09	3	35.8	50	67.8	1
+Уход за шерстью, когтями и лежанкой	pets38.js	answer	0.09	0.09	1	16.0	26	63.4	1
+Не понравилось	childhood289-data.js	answer	0.09	0.09	1	16.0	17	17.0	3
+Возвращение состоялось	crisis29.js, migration30.js	must	0.07	0.09	2	30.4	49	69.4	1
+Звонок	stories271-data.js, idol367-data.js	must	0.09	0.09	1	24.4	37	57.8	2
+Родитель готов оплатить переезд	family17.js	answer	0.07	0.09	2	11.8	37	43.8	3
+Место из листа ожидания	admission345-data.js, director277-data.js	answer	0.09	0.09	1	29.8	50	58.2	4
+Кредитор отказал в пересмотре	finance35.js, director277-data.js	answer	0.07	0.09	2	24.2	38	66.6	4
+Осенний фестиваль огней	local-events99.js	answer	0.06	0.09	2	11.4	19	58.8	2
+Новое место	fixes27516.js, fixes27532.js	answer	0.09	0.09	1	45.4	48	50.2	1
+Вы не смогли	elder311-data.js, director277-data.js	answer	0.07	0.09	2	34.6	46	50.8	3
+Вас узнали на улице	publicity61.js, creative2752.js	sketch	0.02	0.09	5	70.2	73	76.2	5
+Машуджаа	local-events99.js	answer	0.04	0.09	3	27.4	41	68.0	4
+Летний музыкальный вечер	local-events99.js	answer	0.04	0.09	3	38.8	50	63.0	3
+Sankthans	local-events99.js	answer	0.04	0.09	4	47.8	61	71.4	4
+Больше не скидывается	elder338-data.js, director277-data.js	ordinary	0.04	0.09	3	41.8	53	60.4	2
+Чай во дворе	local-events99.js	answer	0.04	0.09	4	9.2	38	57.2	3
+Предложение о вязке	pet-family79.js, fixes2738.js	ordinary	0.02	0.09	5	43.0	44	45.0	1
+Heritage Day	local-events99.js	answer	0.04	0.09	4	32.8	63	75.2	4
+Дети переехали с вами	fixes27578.js, family270.js	must	0.04	0.07	3	25.2	33.0	45.0	2
+Презентация книги	creative2752.js	answer	0.07	0.07	1	22.9	43.0	69.4	4
+Обещание не сдержано	fixes27585-data.js, director277-data.js	answer	0.06	0.07	2	31.5	51.0	60.7	1
+С присмотром не договорились	trips272.js, journeys57.js	answer	0.06	0.07	2	18.0	32.0	53.0	2
+Призыв отменили	news333-data.js	must	0.07	0.07	1	22.5	41.0	43.4	1
+Полная оплата программы родителем	family231.js	answer	0.07	0.07	1	17.6	20.5	31.8	1
+Налог на наследство	divorce341-data.js, divorce341.js	answer	0.06	0.07	2	35.7	45.0	49.4	3
+Городской велосипед: поломка в дороге		important	0.04	0.07	2	38.3	47.5	56.7	2
+Смена школы	mirror342.js, timeline88.js	answer	0.07	0.07	1	38.8	44.5	53.7	4
+Поездка отменена	fixes27521.js, travel52.js	answer	0.07	0.07	1	27.0	33.0	57.2	4
+Отпуск не согласовали	hours302-data.js, director277-data.js	must	0.07	0.07	1	22.4	39.0	51.4	4
+Вызов на беседу	court94.js	ordinary	0.07	0.07	1	38.5	62.0	70.1	1
+Обвинение предъявлено	court94.js	important	0.07	0.07	1	38.5	62.0	70.1	1
+Первые деньги	childhood298-data.js, director277-data.js	ordinary	0.07	0.07	1	11.6	13.5	15.4	1
+Вечер без обязательной программы	chapter.js	answer	0.07	0.07	1	23.9	27.5	31.8	2
+Пять минут у стойки	life-notes105.js	sketch	0.07	0.07	1	10.6	21.5	27.5	1
+Не сможет приехать	mirror323-data.js, director277-data.js	answer	0.07	0.07	1	48.2	58.0	66.4	4
+Годовщина	business272-data.js, wedding359-data.js	answer	0.07	0.07	1	25.8	42.0	54.7	3
+Деньги вернули	biz330-data.js, fate334-data.js	answer	0.06	0.07	2	34.3	50.5	60.4	1
+Увлечение предлагают монетизировать	catalog245-data.js	answer	0.06	0.07	2	51.7	73.0	74.0	4
+Объект продан с расчётом по ипотеке	timeline88.js, finance43.js	answer	0.07	0.07	1	45.6	63.0	72.0	4
+Работа добавлена в портфолио	stage328.js, creative293.js	answer	0.07	0.07	1	51.6	61.0	69.0	4
+Вы повзрослели раньше	childhood298-data.js, director277-data.js	ordinary	0.07	0.07	1	9.0	10.0	11.0	1
+Весенняя прогулка	local-events99.js	answer	0.04	0.07	3	26.6	42.0	72.8	3
+Бизнес предлагают купить	business-events254-data.js	ordinary	0.06	0.07	2	52.5	62.0	72.9	1
+Небольшой пикник	social68.js	answer	0.07	0.07	1	16.0	16.5	17.0	1
+Пришлось отнести обратно	pets291-data.js, director277-data.js	answer	0.07	0.07	1	11.8	16.0	16.7	3
+Больше детей не будет	fixes27561.js, director277-data.js	answer	0.07	0.07	1	23.3	25.0	26.7	2
+Разговор без нормы для всех	chapter.js	answer	0.07	0.07	1	23.0	26.0	29.0	2
+Разговор состоялся, условия прежние	agreements21.js	answer	0.07	0.07	1	31.6	39.0	59.7	1
+Посещения приостановлены	clubs19.js	ordinary	0.07	0.07	1	14.3	45.5	71.8	3
+Учёба на паузе	fixes27597-data.js, fixes27597.js	answer	0.07	0.07	1	21.3	24.5	34.0	3
+Спецпоказ с приглашённым режиссёром	business-events254-data.js	ordinary	0.04	0.07	3	75.3	76.5	77.0	2
+Прокатчик предлагает эксклюзив	biz330-data.js	ordinary	0.04	0.07	2	75.0	75.0	76.4	2
+Проверка соблюдения требований	business-events254-data.js, director277-data.js	ordinary	0.07	0.07	1	51.2	64.5	75.0	1
+Преподаватель предлагает проект	catalog245-data.js	answer	0.06	0.07	2	22.9	26.0	29.8	3
+Хани	names271-data.js, creative2752.js	important	0.04	0.07	3	33.6	35.5	38.8	1
+Спокойный вечер рядом	pets38.js, fixes2738.js	answer	0.06	0.07	2	8.9	17.5	42.2	1
+Премьера фильма	creative2752.js, publicity61.js	answer	0.07	0.07	1	27.4	39.0	59.0	4
+Разучить команды и сигналы	pets38.js	answer	0.07	0.07	1	17.8	27.0	40.4	1
+Вы записались: Бесплатная школьная игротека		answer	0.07	0.07	1	8.6	10.0	12.8	4
+Теперь ваша	director277-data.js	answer	0.07	0.07	1	18.0	18.0	18.0	3
+Заключение близкого	events54.js, timeline88.js	must	0.07	0.07	1	9.5	30.0	37.9	2
+Освобождение близкого	childhood300.js, events54.js	must	0.07	0.07	1	9.5	30.0	37.9	2
+Отсрочка не согласована	money344.js, individual.js	answer	0.07	0.07	1	30.5	39.0	44.7	1
+Семейный психолог	fixes27585-data.js, fixes27585.js	answer	0.07	0.07	1	29.9	34.0	42.3	1
+Своим ходом	game.js	answer	0.06	0.07	2	40.3	42.5	51.0	1
+Рынок после дождя	local-events99.js	answer	0.04	0.07	3	15.3	32.0	43.1	4
+Встреча под крышей	local-incidents104.js	answer	0.04	0.07	3	24.5	43.0	68.5	2
+Падчерица	step363.js, fixes27523.js	ordinary	0.07	0.07	1	27.4	41.0	53.9	4
+Уход берёт на себя мама		answer	0.06	0.07	2	42.9	45.5	46.7	1
+Уговоры	mirror342-data.js	answer	0.07	0.07	1	22.3	27.0	38.7	3
+Общая фамилия	names271.js, fixes27521.js	answer	0.07	0.07	1	24.2	31.0	42.0	1
+Автобусная остановка	life-notes105.js	sketch	0.07	0.07	1	7.8	15.5	41.4	1
+Фамилия после развода	names271.js, fixes27579.js	answer	0.07	0.07	1	38.0	44.5	58.7	1
+Ferragosto	local-events99.js	answer	0.04	0.07	2	37.7	46.5	68.6	4
+Однополые браки разрешили	news333-data.js	must	0.07	0.07	1	20.6	44.0	67.4	1
+Студию просят под съёмку	biz330-data.js	ordinary	0.06	0.07	2	51.6	54.0	62.0	1
+Студия получила проект	business-events254-data.js	ordinary	0.04	0.07	2	52.6	58.5	63.7	1
+Ханами	org271-data.js, local-events99.js	answer	0.02	0.07	4	36.0	50.5	62.2	3
+Ид-уль-Фитр	local-events99.js	answer	0.04	0.07	3	17.2	30.5	67.6	4
+Осенний пикник	local-events99.js	answer	0.04	0.07	2	17.7	45.0	69.5	2
+Каждый вечер	prof290-data.js, parents303-data.js	sketch	0.07	0.07	1	25.6	37.0	47.7	1
+Погашение старых счетов	decisions61.js	must	0.06	0.07	2	60.2	71.5	75.8	1
+Семейный переезд не состоялся	family17.js, director277-data.js	must	0.07	0.07	1	18.1	26.5	30.7	1
+Прогулка по рынку	local-events99.js	answer	0.02	0.07	4	17.2	44.0	57.5	3
+Музыкальный вечер	local-events99.js	answer	0.02	0.07	4	38.6	49.0	61.5	4
+Под крышей велопарковки	life-notes105.js	sketch	0.07	0.07	1	12.4	33.0	62.7	1
+После уборки двора	life-notes105.js	sketch	0.07	0.07	1	10.5	30.5	63.1	1
+Во дворе	gate277b.js, life-notes105.js	sketch	0.07	0.07	1	9.9	26.0	63.1	1
+Длинные выходные	local-events99.js	answer	0.04	0.07	3	10.1	33.0	71.3	3
+Мокрые следы	life-notes105.js, stories271-data.js	sketch	0.06	0.06	1	6.4	8	16.0	1
+Ветер у общего стола	local-incidents104.js	answer	0.04	0.06	2	22.0	58	64.4	2
+Разговор о съезде	parents303-data.js, director277-data.js	answer	0.06	0.06	1	22.0	22	23.6	1
+Ещё не обсудили	chapter.js	answer	0.06	0.06	1	23.2	24	31.2	1
+Холод	stories271-data.js, meet277-data.js	answer	0.06	0.06	1	23.4	25	49.8	2
+Вы остались	childhood300-data.js, childhood289-data.js	answer	0.06	0.06	1	19.8	23	23.0	1
+Рады	parents303-data.js, director277-data.js	important	0.06	0.06	1	27.4	41	50.6	2
+Тихая неделя	remote336.js, remote336-data.js	sketch	0.04	0.06	2	49.2	50	52.4	2
+Время на лечение	health284.js, game.js	ordinary	0.06	0.06	1	78.0	78	78.8	3
+ДТП	fixes27578-data.js, events54.js	must	0.06	0.06	1	4.4	6	29.2	1
+Второе дыхание	health259.js	sketch	0.06	0.06	1	12.2	13	13.0	1
+Первый глоток	childhood289.js, childhood289-data.js	answer	0.06	0.06	1	16.0	16	16.8	2
+Испечь печенье вместе	social68.js	answer	0.06	0.06	1	16.2	17	28.2	2
+Ночной разговор	childhood289-data.js, idol354-data.js	answer	0.04	0.06	2	49.6	52	52.8	3
+Собранная сумка	game.js	answer	0.06	0.06	1	46.0	50	64.4	2
+Цены за год выросли на 12%		important	0.04	0.06	2	38.8	58	74.0	1
+Уведомление арендаторам	housing41.js, housing.js	answer	0.06	0.06	1	52.2	61	65.0	1
+Заявка владельцу отправлена	housing41.js	answer	0.04	0.06	2	68.2	73	77.0	1
+Цены за год выросли на 18%		important	0.06	0.06	1	32.2	53	72.2	2
+Общее решение жить в разных местах	chapter.js	answer	0.06	0.06	1	23.8	31	31.8	3
+Без сигарет	habits261.js	ordinary	0.02	0.06	3	34.0	38	40.4	1
+Витрину повредили ночью	business-events254-data.js	ordinary	0.06	0.06	1	39.0	55	60.6	1
+Сейчас — отказ	career18.js	answer	0.06	0.06	1	25.4	35	41.4	1
+Цены за год выросли на 41%		important	0.06	0.06	1	21.0	25	48.2	1
+Цены за год выросли на 25%		important	0.06	0.06	1	25.4	43	52.6	1
+Цены за год выросли на 15%		important	0.06	0.06	1	34.0	50	55.6	1
+Усыновление для однополых пар	news333-data.js	must	0.06	0.06	1	32.4	34	50.8	2
+<имя> хочет переехать: Страсбург		ordinary	0.04	0.06	2	38.2	47	66.2	1
+Вечер на площади	local-events99.js	answer	0.04	0.06	2	16.4	30	52.4	2
+Готова совместная серия для фотовыставки	friends247.js	ordinary	0.06	0.06	1	29.4	59	67.0	1
+Сыграть с друзьями	clubs19.js	answer	0.06	0.06	1	54.4	60	63.2	2
+Регулировка отопления	housing41.js	important	0.06	0.06	1	49.8	65	77.0	2
+Пусть это будет подарок	stories.js	answer	0.06	0.06	1	18.0	18	19.6	1
+Год подготовки к родительству завершён	parenthood65.js	important	0.06	0.06	1	29.2	30	30.0	1
+Знакомство через наставника	circles347-data.js, director277-data.js	ordinary	0.06	0.06	1	27.0	31	70.2	3
+Пойти на фотопрогулку	moments59.js	sketch	0.06	0.06	1	24.0	32	36.8	1
+Партия во дворе	local-incidents104.js, life-notes105.js	answer	0.04	0.06	2	8.4	18	50.8	3
+Позвали как есть	childhood298-data.js, director277-data.js	answer	0.04	0.06	2	8.4	10	13.2	1
+Призыв прошёл мимо	news333-data.js, director277-data.js	answer	0.06	0.06	1	18.0	18	18.0	1
+Маршруты разошлись	fixes27579.js, timeline88.js	answer	0.06	0.06	1	22.8	26	26.8	1
+Разные выходные	chapter.js	answer	0.06	0.06	1	21.2	22	28.4	1
+Сотрудник из знакомых	circles347-data.js, director277-data.js	answer	0.04	0.06	2	53.0	53	61.8	2
+Вы записались: Театральная студия		answer	0.06	0.06	1	34.6	41	49.8	3
+В очереди к автомату	life-notes105.js	sketch	0.06	0.06	1	8.8	20	41.6	1
+Несчастный случай	stories271-data.js, fate334-data.js	must	0.06	0.06	1	22.8	42	56.4	3
+Стипендия назначена	admission345.js, trajectory16.js	answer	0.04	0.06	2	22.2	23	55.0	2
+Вы записались: Клуб настольных игр		answer	0.06	0.06	1	28.0	64	70.4	3
+Клиентов не осталось	practice343-data.js, director277-data.js	answer	0.06	0.06	1	20.0	20	46.4	1
+Кавалькада волхвов	local-events99.js	answer	0.04	0.06	2	21.0	57	65.8	3
+Коробка вместо лежанки	director277-data.js	sketch	0.06	0.06	1	20.2	21	55.4	2
+Учёба закончилась: общежитие ещё на три месяца	students68.js	important	0.06	0.06	1	21.4	23	27.0	1
+У прилавка	local-incidents104.js, life-notes105.js	sketch	0.06	0.06	1	8.4	18	43.6	1
+Вечерняя фиеста	local-events99.js	answer	0.02	0.06	3	23.6	46	49.2	3
+Отказ в стипендии	outcomes.js, trajectory16.js	answer	0.06	0.06	1	20.0	20	55.2	1
+Ураган	country331-data.js, stories271-data.js	must	0.04	0.06	2	44.2	45	61.0	2
+Переезд после бедствия	country331-data.js, director277-data.js	answer	0.06	0.06	1	32.0	44	44.8	1
+Разговор на кухне	childhood289-data.js, childhood289.js	answer	0.04	0.06	2	16.2	17	17.0	2
+Вы записались: Читательский клуб		answer	0.06	0.06	1	39.4	53	68.2	2
+Не отдали	fixes2738-data.js, director277-data.js	answer	0.06	0.06	1	22.2	23	36.6	2
+Двойное гражданство разрешили	news333-data.js	must	0.06	0.06	1	26.2	27	58.2	2
+Есть предложение об условиях работы	life23.js, fixes27571.js	answer	0.06	0.06	1	26.0	30	33.2	1
+Вода у входа	local-incidents104.js	answer	0.02	0.06	3	34.8	46	57.2	1
+Родился внук	fixes350-data.js, fixes350.js	ordinary	0.04	0.06	2	43.4	45	49.0	2
+Поймали	childhood289-data.js, director277-data.js	answer	0.06	0.06	1	24.0	52	58.4	3
+Первый отдельный адрес	timeline88.js, game.js	answer	0.04	0.06	2	39.4	41	57.8	1
+Чай у навеса	life-notes105.js	sketch	0.06	0.06	1	7.8	15	17.4	1
+Срок возврата нарушен	individual.js, director277-data.js	answer	0.06	0.06	1	23.2	36	46.4	3
+Цены за год выросли на 17%		important	0.06	0.06	1	22.0	22	38.0	1
+Выигрыш	habits2811-data.js, catalog245-data.js	sketch	0.02	0.06	3	61.4	63	63.8	1
+Цены за год выросли на 16%		important	0.04	0.06	2	35.2	44	55.2	1
+Помощь с уроками	fixes27590.js, student320-data.js	answer	0.04	0.06	2	9.2	10	15.6	2
+Своё имя	director277-data.js	sketch	0.06	0.06	1	12.0	16	44.0	1
+Кашель	stories271-data.js, illness281-data.js	answer	0.06	0.06	1	16.2	17	17.0	3
+Туристический бум	news333-data.js	must	0.06	0.06	1	19.8	51	67.8	1
+Пасынок	step363.js, fixes27523.js	ordinary	0.06	0.06	1	20.4	22	54.0	2
+Родители не обещают оплату	family17.js	answer	0.06	0.06	1	24.4	30	46.8	1
+Семья переехала	timeline88.js, where2781.js	must	0.04	0.06	2	8.6	11	13.4	1
+Вы вышли из клуба	fixes27310.js, clubs19.js	answer	0.06	0.06	1	13.2	14	16.4	3
+Разрешение истекло	grad322.js, fixes27597.js	must	0.04	0.06	2	18.2	19	19.0	1
+Летний фестиваль	local-events99.js	answer	0.02	0.06	3	34.2	67	71.0	3
+Визит не состоялся	visits62.js	answer	0.04	0.06	2	27.2	28	68.0	1
+Вы записались: Бесплатный клуб при библиотеке		answer	0.06	0.06	1	64.2	65	65.8	3
+Тихий час	stories271-data.js, creative2752.js	sketch	0.02	0.06	3	27.4	29	31.4	1
+Джамхури	local-events99.js	answer	0.02	0.06	3	33.8	45	57.0	3
+Вам поверили	childhood298-data.js, childhood289-data.js	answer	0.06	0.06	1	16.2	17	17.0	1
+Регистр доноров	volunteer348-data.js, director277-data.js	answer	0.06	0.06	1	29.8	33	33.0	1
+Скинулись на помощницу	elder338-data.js, director277-data.js	answer	0.04	0.06	2	21.0	21	67.4	2
+Свет в окнах	life-notes105.js, stories271-data.js	sketch	0.06	0.06	1	8.8	20	63.2	1
+Новая привычка прижилась	settling51.js	answer	0.04	0.06	2	51.4	65	69.0	2
+Вы записались: Художественная мастерская		answer	0.06	0.06	1	51.4	57	57.0	3
+Как успехи	followups352-data.js, director277-data.js	sketch	0.06	0.06	1	13.2	14	50.8	3
+Окна во двор	life-notes105.js	sketch	0.06	0.06	1	8.4	18	40.4	1
+Велосипеды во дворе	local-incidents104.js	answer	0.04	0.06	2	25.4	35	67.8	2
+Серьёзное падение	fixes27578-data.js, events54.js	must	0.06	0.06	1	27.0	31	31.8	1
+Решили вместе	elder311-data.js, director277-data.js	answer	0.06	0.06	1	31.2	32	40.8	2
+Суп и термометр	traits2772-data.js	sketch	0.02	0.06	3	21.4	27	28.6	1
+Автобус вместо поезда	local-incidents104.js	answer	0.04	0.06	2	33.6	36	45.6	2
+Уход берёт на себя Снежана		answer	0.02	0.06	3	38.6	41	43.4	1
+После психолога	fixes27585-data.js, director277-data.js	answer	0.06	0.06	1	31.2	36	43.2	2
+Цены за год выросли на 42%		important	0.06	0.06	1	21.0	25	69.0	1
+Уход берёт на себя Энтони		answer	0.02	0.06	3	48.6	51	53.4	1
+Летний пикник в парке	local-events99.js	answer	0.04	0.06	2	32.4	62	62.8	3
+Хэллоуин в районе	local-events99.js	answer	0.04	0.06	2	48.4	66	69.2	3
+Секция остаётся	mirror324-data.js, director277-data.js	answer	0.04	0.04	1	9.6	12.0	14.4	2
+Решение принято	relationships.js, fixes27585-data.js	answer	0.02	0.04	2	24.1	24.5	24.9	1
+Устали	volunteer348-data.js	answer	0.04	0.04	1	37.3	50.5	63.7	1
+Заявка на усыновление	relationships.js, fixes27519.js	answer	0.04	0.04	1	37.5	43.5	49.5	2
+Формат прежний	remote336-data.js, director277-data.js	answer	0.04	0.04	1	38.4	40.0	41.6	2
+Ребёнок в вашем доме	childhood300-data.js, director277-data.js	important	0.04	0.04	1	40.4	46.0	51.6	1
+Ультиматум выполнен	fixes27585-data.js, director277-data.js	answer	0.04	0.04	1	32.8	36.0	39.2	2
+Стало намного тяжелее	elder338-data.js, director277-data.js	important	0.04	0.04	1	41.1	41.5	41.9	1
+Присмотр согласован	family270.js, travel86.js	answer	0.04	0.04	1	44.2	45.0	45.8	1
+Не моё	habits2811-data.js	answer	0.02	0.04	2	32.3	53.5	74.7	2
+Удалёнка согласована	remote336-data.js, director277-data.js	answer	0.04	0.04	1	46.0	46.0	46.0	1
+Выставка	biz330-data.js, creative2752.js	answer	0.04	0.04	1	67.5	69.5	71.5	2
+Под навесом	local-incidents104.js, life-notes105.js	sketch	0.04	0.04	1	7.3	12.5	17.7	1
+Разговор не состоялся	fixes27580-data.js, director277-data.js	answer	0.04	0.04	1	31.3	40.5	49.7	2
+Цены за год выросли на 21%		important	0.04	0.04	1	34.5	44.5	54.5	2
+Ливень застал в дороге	local-incidents104.js	answer	0.04	0.04	1	55.0	59.0	63.0	1
+Отпуск пока не согласован	fixes27521.js, travel52.js	answer	0.04	0.04	1	56.0	60.0	64.0	1
+Аренда завершена	housing.js	ordinary	0.04	0.04	1	62.4	64.0	65.6	1
+Собака укусила мастера	biz330-data.js	ordinary	0.02	0.04	2	32.3	33.5	34.7	1
+Тот год, когда вы остались без работы		answer	0.04	0.04	1	46.9	54.5	62.1	2
+Цены за год выросли на 27%		important	0.04	0.04	1	24.2	37.0	49.8	2
+Виновность установлена судом	court94.js	important	0.04	0.04	1	57.6	64.0	70.4	1
+Цены за год выросли на 19%		important	0.04	0.04	1	30.8	42.0	53.2	2
+Заняться танцами	everyday.js	answer	0.04	0.04	1	35.1	51.5	67.9	1
+Перчатка на ограде	life-notes105.js	sketch	0.04	0.04	1	7.2	12.0	16.8	1
+Вы — средний	director277-data.js	ordinary	0.04	0.04	1	9.0	9.0	9.0	1
+Выходные на катке	local-events99.js	answer	0.02	0.04	2	12.9	16.5	20.1	2
+Школьный бюджет закончился	family-school.js	ordinary	0.04	0.04	1	16.1	16.5	16.9	1
+В этот раз получилось	fixes27586.js, chapter.js	important	0.04	0.04	1	25.0	29.0	33.0	1
+Питомца пока не могут принять	fixes2738-data.js, estates58.js	answer	0.04	0.04	1	29.3	50.5	71.7	2
+Переезд пока не согласован	family61.js	answer	0.04	0.04	1	50.4	56.0	61.6	2
+Назад в офис	remote336-data.js, director277-data.js	answer	0.04	0.04	1	50.4	52.0	53.6	2
+Травма на работе	fixes27578-data.js, events54.js	important	0.04	0.04	1	28.9	36.5	44.1	1
+Открытых отношений не будет	fixes27585-data.js, director277-data.js	answer	0.04	0.04	1	31.1	31.5	31.9	1
+Завещание	stories271-data.js, fixes27582-data.js	answer	0.04	0.04	1	19.8	27.0	34.2	2
+Творческий договор принят	stage328.js, creative293.js	answer	0.04	0.04	1	39.0	43.0	47.0	2
+Сделать шалаш с друзьями	life23.js	answer	0.04	0.04	1	5.0	5.0	5.0	1
+Не скинулись	elder338-data.js, director277-data.js	answer	0.04	0.04	1	30.1	38.5	46.9	1
+Вечер фонарей	local-events99.js	answer	0.02	0.04	2	32.8	40.0	47.2	2
+Решение другого человека	autonomy55.js, relationships.js	answer	0.04	0.04	1	33.1	37.5	41.9	1
+Магазинная кража	biz330-data.js	ordinary	0.02	0.04	2	60.3	61.5	62.7	1
+Партия товара оказалась неликвидной	business-events254-data.js	ordinary	0.02	0.04	2	61.7	64.5	67.3	1
+Популярный отзыв привёл покупателей	business272-data.js, business-events254-data.js	ordinary	0.02	0.04	2	63.2	64.0	64.8	1
+Просрочка на полке	biz330-data.js	ordinary	0.02	0.04	2	63.4	65.0	66.6	1
+Сотрудник предлагает улучшение процесса	business-events254-data.js	ordinary	0.02	0.04	2	64.3	65.5	66.7	1
+Ночёвка пока не согласована	childhood67.js	answer	0.04	0.04	1	10.6	13.0	15.4	1
+Написать друг другу записки	social68.js	answer	0.04	0.04	1	31.9	43.5	55.1	1
+Вдовья пенсия	pensions283.js, fixes27544.js	must	0.04	0.04	1	51.3	56.5	61.7	2
+Расставание перед переездом	fixes27579.js, fixes27578-data.js	answer	0.04	0.04	1	23.1	27.5	31.9	2
+Популярный отзыв привёл зрителей	business272-data.js	ordinary	0.02	0.04	2	73.1	73.5	73.9	1
+Ночь кино для студентов	biz330-data.js	ordinary	0.04	0.04	1	75.1	75.5	75.9	1
+Протёк потолок в зале	biz330-data.js	ordinary	0.04	0.04	1	77.0	77.0	77.0	1
+Новый арендодатель	business266.js	answer	0.04	0.04	1	77.1	77.5	77.9	1
+Сотрудник остаётся	business272.js, business266.js	answer	0.04	0.04	1	58.1	66.5	74.9	2
+Показ собрал меньше зрителей	fixes27528.js	answer	0.04	0.04	1	77.1	77.5	77.9	1
+Первая зима	childhood300-data.js, director277-data.js	ordinary	0.04	0.04	1	9.1	9.5	9.9	1
+Прохладный вечер	life-notes105.js	sketch	0.04	0.04	1	11.2	16.0	20.8	1
+Вы стали ближе	childhood300-data.js, director277-data.js	important	0.04	0.04	1	10.1	10.5	10.9	1
+Семейный переезд отложен	family17.js	ordinary	0.04	0.04	1	5.8	9.0	12.2	1
+Обещание осталось в календаре	fixes27586.js, chapter.js	important	0.04	0.04	1	27.3	28.5	29.7	2
+Весенние выходные	local-events99.js	answer	0.04	0.04	1	69.2	70.0	70.8	2
+Второй брак — через суд	news333-data.js	must	0.04	0.04	1	38.1	54.5	70.9	1
+Цены за год выросли на 23%		important	0.04	0.04	1	29.3	30.5	31.7	1
+Цены за год выросли на 14%		important	0.04	0.04	1	29.4	31.0	32.6	1
+Болезнь вернулась	events54.js, timeline88.js	must	0.04	0.04	1	42.6	49.0	55.4	1
+Улица после заката	life-notes105.js	sketch	0.04	0.04	1	7.2	12.0	16.8	1
+Без репетитора	mirror324-data.js, director277-data.js	answer	0.04	0.04	1	9.4	11.0	12.6	2
+Замечание	stories271-data.js, childhood289-data.js	answer	0.04	0.04	1	17.0	17.0	17.0	1
+Вы вернулись	parents303-data.js, childhood300-data.js	important	0.04	0.04	1	31.1	39.5	47.9	1
+Вейп	childhood289-data.js	answer	0.04	0.04	1	16.0	16.0	16.0	2
+Вы записались: Киноклуб		answer	0.04	0.04	1	38.9	54.5	70.1	2
+Пауза	stories271-data.js, habits261.js	answer	0.04	0.04	1	38.4	52.0	65.6	2
+<имя> хочет переехать: Париж		ordinary	0.02	0.04	2	48.2	61.0	73.8	1
+Мокрый переулок	life-notes105.js	sketch	0.04	0.04	1	7.2	12.0	16.8	1
+Цены за год выросли на 24%		important	0.04	0.04	1	17.9	21.5	25.1	1
+Цены за год выросли на 29%		important	0.04	0.04	1	28.6	39.0	49.4	1
+Вы не успели	elder311-data.js, elder311.js	important	0.04	0.04	1	59.4	61.0	62.6	1
+Дело закрыто без обвинения	court94.js	ordinary	0.04	0.04	1	28.0	44.0	60.0	1
+Отпуск по уходу за ребёнком	family54.js	answer	0.02	0.04	2	25.1	25.5	25.9	1
+Декрет закончен	family54.js, fixes27573.js	answer	0.02	0.04	2	25.1	25.5	25.9	1
+День независимости	local-events99.js	answer	0.02	0.04	2	40.6	51.0	61.4	2
+График оплаты принят	finance35.js	answer	0.04	0.04	1	42.1	46.5	50.9	2
+Отсрочка по долгу	fixes272.js	answer	0.04	0.04	1	22.5	32.5	42.5	1
+Конкурирующий оффер	catalog245-data.js	answer	0.04	0.04	1	35.1	39.5	43.9	1
+Уход берёт на себя Сапто		answer	0.02	0.04	2	47.3	48.5	49.7	1
+Лагерь запланирован	family54.js, camps307-data.js	answer	0.04	0.04	1	35.3	44.5	53.7	2
+Не звонит	thoughts2771-data.js, elder311-data.js	ordinary	0.02	0.04	2	63.1	63.5	63.9	1
+Кредит оформлен	individual.js	answer	0.04	0.04	1	25.2	34.0	42.8	2
+Ночью разбили окно студии	business272-data.js	ordinary	0.04	0.04	1	53.2	54.0	54.8	1
+Дело может закрыться	business272.js, biz330.js	must	0.04	0.04	1	50.1	54.5	58.9	2
+Питомец переехал	fixes27553-data.js, fixes27575.js	answer	0.04	0.04	1	27.0	27.0	27.0	2
+Гражданский союз родителя	fixes369.js	must	0.02	0.04	2	38.4	44.0	49.6	2
+Гражданский союз	fixes369.js, fixes27580-data.js	must	0.04	0.04	1	31.5	37.5	43.5	2
+Тот год, когда пришлось долго лечиться		answer	0.04	0.04	1	34.6	49.0	63.4	2
+Тот год, когда пострадал дом		answer	0.04	0.04	1	34.8	54.0	73.2	2
+Уроки вместе	student320-data.js, mirror324-data.js	answer	0.02	0.04	2	9.1	9.5	9.9	1
+Закрывается крупный завод	news333-data.js	must	0.04	0.04	1	46.0	54.0	62.0	1
+Нарисовать что-нибудь без особой цели	moments59.js	sketch	0.04	0.04	1	10.4	32.0	53.6	1
+Ставни на сётэнгае	life-notes105.js	sketch	0.04	0.04	1	7.5	13.5	19.5	1
+Придумать комикс	life23.js	answer	0.04	0.04	1	6.1	6.5	6.9	1
+Семейный статус не обрывается в 18 лет	safeguards68.js	must	0.04	0.04	1	17.0	17.0	17.0	1
+Наследство перешло к вам	notices270.js	important	0.04	0.04	1	18.0	18.0	18.0	2
+Доля продана	estates58.js	answer	0.04	0.04	1	24.3	37.5	50.7	2
+Творческий кризис	publicity61.js	must	0.04	0.04	1	28.9	40.5	52.1	1
+Крупный клиент не оплатил счёт	business272.js, business-events254-data.js	ordinary	0.02	0.04	2	64.2	65.0	65.8	1
+Чай у ворот	life-notes105.js	sketch	0.04	0.04	1	7.2	12.0	16.8	1
+Переезд отложен	trajectory16.js, autonomy55.js	answer	0.04	0.04	1	21.1	21.5	21.9	2
+Билеты на всех	childhood298-data.js, director277-data.js	sketch	0.02	0.04	2	28.4	30.0	31.6	1
+Мадарака	local-events99.js	answer	0.02	0.04	2	41.4	47.0	52.6	2
+Выезд к озеру	local-events99.js	answer	0.04	0.04	1	50.2	59.0	67.8	1
+Цены за год выросли на 22%		important	0.04	0.04	1	49.8	53.0	56.2	1
+Сделать серию набросков	clubs19.js	answer	0.02	0.04	2	19.4	21.0	22.6	1
+Цены за год выросли на 13%		important	0.04	0.04	1	23.4	25.0	26.6	1
+Кариуки устал		important	0.02	0.04	2	52.6	55.0	57.4	1
+Не уезжает	fixes27586-data.js, director277-data.js	answer	0.04	0.04	1	20.1	20.5	20.9	2
+Семейную помощь нужно пересмотреть	students68.js, agreements21.js	important	0.02	0.04	2	21.8	25.0	28.2	1
+Вы записались: Бесплатные прогулки и зарисовки		answer	0.04	0.04	1	41.9	45.5	49.1	2
+Материал использован	workshops249.js	answer	0.04	0.04	1	68.3	73.5	78.7	2
+Друг рассказывает секрет	catalog245-data.js	answer	0.04	0.04	1	67.9	71.5	75.1	2
+Чай у соседей	life-notes105.js	sketch	0.04	0.04	1	7.2	12.0	16.8	1
+День Независимости	local-events99.js	answer	0.02	0.04	2	15.7	26.5	37.3	2
+Учебный период ждёт доплаты	tuition44.js	ordinary	0.04	0.04	1	18.2	19.0	19.8	1
+Финансовый перерыв в учёбе	tuition44.js	important	0.04	0.04	1	18.2	19.0	19.8	2
+Незачтённый учебный взнос возвращён	tuition44.js	ordinary	0.04	0.04	1	19.2	20.0	20.8	2
+Часы согласованы на полгода	hours302-data.js, director277-data.js	must	0.04	0.04	1	28.0	36.0	44.0	2
+Прежние часы	hours302-data.js, director277-data.js	must	0.04	0.04	1	28.9	36.5	44.1	2
+Выезд за город	local-events99.js	answer	0.02	0.04	2	45.5	51.5	57.5	2
+Папа у вас		answer	0.04	0.04	1	31.0	39.0	47.0	1
+У гончарной полки	life-notes105.js	sketch	0.04	0.04	1	8.1	12.5	16.9	1
+Просьба о секции	mirror323-data.js, director277-data.js	answer	0.04	0.04	1	7.6	10.0	12.4	1
+Пенсия при работе	pensions2831.js, director277-data.js	must	0.04	0.04	1	56.0	60.0	64.0	2
+Транспорт остался по прежнему адресу	vehicles56.js, fixes2737.js	answer	0.02	0.04	2	38.7	41.5	44.3	1
+Прокол у велопарковки	local-incidents104.js	answer	0.02	0.04	2	21.1	25.5	29.9	2
+Своя школа	mirror324-data.js, director277-data.js	answer	0.04	0.04	1	8.3	9.5	10.7	2
+Теперь ваш	director277-data.js	answer	0.04	0.04	1	18.0	18.0	18.0	2
+Помолвка расторгнута	wedding359-data.js, director277-data.js	answer	0.04	0.04	1	26.7	29.5	32.3	1
+Уход берёт на себя папа		answer	0.04	0.04	1	44.3	45.5	46.7	1
+Звонок домой	idol354-data.js, camps307-data.js	answer	0.04	0.04	1	10.2	11.0	11.8	1
+Вы записались: Фотоклуб		answer	0.04	0.04	1	64.8	68.0	71.2	2
+Помощь с целью	mirror342-data.js, director277-data.js	answer	0.04	0.04	1	47.7	50.5	53.3	2
+Летний вечер во дворе	local-events99.js	answer	0.02	0.04	2	24.2	33.0	41.8	2
+Новогодняя ярмарка	local-events99.js	answer	0.02	0.04	2	33.7	44.5	55.3	2
+Тишина после ливня	life-notes105.js	sketch	0.04	0.04	1	9.4	15.0	20.6	1
+Сурин устал		important	0.02	0.04	2	40.6	43.0	45.4	1
+Пуйфай	names271-data.js	answer	0.02	0.04	2	44.1	48.5	52.9	2
+Чай на блюдце	life-notes105.js	sketch	0.04	0.04	1	9.0	13.0	17.0	1
+Ремонт транспорта	vehicles56.js, fixes27371.js	answer	0.04	0.04	1	41.9	53.5	65.1	2
+Вы — младшая	director277-data.js	ordinary	0.04	0.04	1	8.0	8.0	8.0	1
+Обменяться плейлистами	social68.js	answer	0.04	0.04	1	15.2	16.0	16.8	1
+Энтони устал		important	0.02	0.04	2	49.6	52.0	54.4	1
+Стол у гаража	life-notes105.js	sketch	0.04	0.04	1	10.1	14.5	18.9	1
+Распродажа у гаража	local-incidents104.js	answer	0.04	0.04	1	54.0	58.0	62.0	2
+Страховка от работодателя закончилась	health284.js, director277-data.js	must	0.02	0.04	2	28.2	33.0	37.8	2
+Уход берёт на себя Чэньюй		answer	0.02	0.04	2	51.3	52.5	53.7	1
+Стулья через забор	life-notes105.js	sketch	0.04	0.04	1	7.5	13.5	19.5	1
+Не хватает стульев на браае	local-incidents104.js	answer	0.04	0.04	1	10.1	22.5	34.9	1
+Вы записались: Программирование и свои игры		answer	0.02	0.02	1	14.0	14	14.0	1
+Пока дружеское общение	meet277.js, romance54.js	answer	0.02	0.02	1	16.0	16	16.0	1
+Освободилось время	clock.js, fixes27570.js	answer	0.02	0.02	1	18.0	18	18.0	1
+Тот год, когда ушёл Сэмюэл		answer	0.02	0.02	1	28.0	28	28.0	1
+Уход берёт на себя Джанет		answer	0.02	0.02	1	33.0	33	33.0	1
+Репетиторство	pedagogy319-data.js, pedagogy319.js	answer	0.02	0.02	1	38.0	38	38.0	1
+Эйлса устала		important	0.02	0.02	1	44.0	44	44.0	1
+Гибрид / trekking: поломка в дороге		important	0.02	0.02	1	34.0	34	34.0	1
+Вернемся к разговору после результатов	career18.js	answer	0.02	0.02	1	36.0	36	36.0	1
+Не папа		answer	0.02	0.02	1	39.0	39	39.0	1
+Исключение	remote336-data.js, fixes27512.js	answer	0.02	0.02	1	65.0	65	65.0	1
+Нина	pet-names182.js, names271-data.js	important	0.02	0.02	1	20.0	20	20.0	1
+Патрисия заболела		important	0.02	0.02	1	29.0	29	29.0	1
+Близкий поможет с ребёнком	family54.js	answer	0.02	0.02	1	33.0	33	33.0	1
+Тот год, когда ушла Патрисия		answer	0.02	0.02	1	45.0	45	45.0	1
+Габриэла съехала		answer	0.02	0.02	1	57.0	57	57.0	1
+Ромеу	names271-data.js, names271-freq-data.js	important	0.02	0.02	1	21.0	21	21.0	1
+План больше не выполним	clock.js	answer	0.02	0.02	1	22.0	22	22.0	1
+Телефон	parents303-data.js, stories271-data.js	answer	0.02	0.02	1	27.0	27	27.0	1
+Прощение	fixes27585-data.js	answer	0.02	0.02	1	27.0	27	27.0	1
+Не бросит	habits2811-data.js, director277-data.js	answer	0.02	0.02	1	46.0	46	46.0	1
+<имя> хочет переехать: Бразилиа		ordinary	0.02	0.02	1	47.0	47	47.0	1
+Вы записались: Школьная театральная студия		answer	0.02	0.02	1	10.0	10	10.0	1
+Часы волонтёрства набраны	volunteer348-data.js, director277-data.js	answer	0.02	0.02	1	15.0	15	15.0	1
+Рокси	names271-data.js, org271-data.js	important	0.02	0.02	1	23.0	23	23.0	1
+Две траектории	chapter.js	answer	0.02	0.02	1	34.0	34	34.0	1
+Марин устала		important	0.02	0.02	1	52.0	52	52.0	1
+Мокрый снег на ступеньках	local-incidents104.js	answer	0.02	0.02	1	36.0	36	36.0	1
+Съёмки начались	cinema327-data.js, director277-data.js	answer	0.02	0.02	1	53.0	53	53.0	1
+Съёмки закончены	cinema327-data.js, director277-data.js	answer	0.02	0.02	1	53.0	53	53.0	1
+Отказ по творческой заявке	stage328.js, creative47.js	answer	0.02	0.02	1	55.0	55	55.0	1
+Родители помогли закрыть счета	students68.js	answer	0.02	0.02	1	18.0	18	18.0	1
+Тантан	names271-data.js	important	0.02	0.02	1	22.0	22	22.0	1
+Тот год, когда ушла Юйтун		answer	0.02	0.02	1	35.0	35	35.0	1
+Тот год, когда умерла Гуйлань		answer	0.02	0.02	1	49.0	49	49.0	1
+Сотрудник неожиданно увольняется	business-events254-data.js	ordinary	0.02	0.02	1	60.0	60	60.0	1
+Появился местный постоянный клиент	business-events254-data.js	ordinary	0.02	0.02	1	60.0	60	60.0	1
+Своё помещение	biz330.js, business272.js	answer	0.02	0.02	1	61.0	61	61.0	1
+Ассортимент	business-events254.js, stories271-data.js	answer	0.02	0.02	1	64.0	64	64.0	1
+Сотрудник ушёл из дела	enterprise152.js	answer	0.02	0.02	1	65.0	65	65.0	1
+Поставщик поднял цены	biz330-data.js	ordinary	0.02	0.02	1	68.0	68	68.0	1
+Выздоровление	illness281-data.js, illness281.js	must	0.02	0.02	1	78.0	78	78.0	1
+Мама у вас	director277-data.js	answer	0.02	0.02	1	50.0	50	50.0	1
+Вы — старший	childhood298.js, director277-data.js	ordinary	0.02	0.02	1	11.0	11	11.0	1
+<имя> хочет переехать: Берлин		ordinary	0.02	0.02	1	26.0	26	26.0	1
+Поездка ждёт выздоровления	illness2753.js	answer	0.02	0.02	1	34.0	34	34.0	1
+Поездка снова по плану	illness2753.js, family270.js	answer	0.02	0.02	1	34.0	34	34.0	1
+<имя> хочет переехать: Франкфурт		ordinary	0.02	0.02	1	43.0	43	43.0	1
+Уход берёт на себя Ингрид		answer	0.02	0.02	1	54.0	54	54.0	1
+Уход берёт на себя Себастьян		answer	0.02	0.02	1	54.0	54	54.0	1
+Себастьян устал		important	0.02	0.02	1	56.0	56	56.0	1
+Провести вечер с романом	education.js	answer	0.02	0.02	1	77.0	77	77.0	1
+Бокал к ужину	habits2811-data.js, director277-data.js	sketch	0.02	0.02	1	79.0	79	79.0	1
+Тот год, когда ушёл Лукас		answer	0.02	0.02	1	42.0	42	42.0	1
+Йоханна съехала		important	0.02	0.02	1	73.0	73	73.0	1
+Первый звонок	parents303-data.js	ordinary	0.02	0.02	1	73.0	73	73.0	1
+Решение по аренде	enterprise152.js	answer	0.02	0.02	1	76.0	76	76.0	1
+Зизу	pet-names182.js, names271-data.js	important	0.02	0.02	1	19.0	19	19.0	1
+Прогулка по району	pets38.js, fixes2738.js	answer	0.02	0.02	1	27.0	27	27.0	1
+Палка с прогулки	pet-stories81.js	sketch	0.02	0.02	1	27.0	27	27.0	1
+Исследовательский проект завершён	catalog246.js	ordinary	0.02	0.02	1	31.0	31	31.0	1
+Без психолога	fixes27585-data.js, director277-data.js	answer	0.02	0.02	1	36.0	36	36.0	1
+<имя> хочет переехать: Шарм-эш-Шейх		ordinary	0.02	0.02	1	36.0	36	36.0	1
+Халед устал		important	0.02	0.02	1	44.0	44	44.0	1
+Второй брак запретили	news333-data.js	must	0.02	0.02	1	18.0	18	18.0	1
+Цены за год выросли на 38%		important	0.02	0.02	1	31.0	31	31.0	1
+Вы — старшая	director277-data.js	ordinary	0.02	0.02	1	8.0	8	8.0	1
+Снова на учёбе	fixes27597-data.js, director277-data.js	ordinary	0.02	0.02	1	22.0	22	22.0	1
+Встреча в разгар жары	local-incidents104.js	answer	0.02	0.02	1	29.0	29	29.0	1
+Связь с двух сторон	chapter.js	answer	0.02	0.02	1	32.0	32	32.0	1
+Переезжает к вам	mirror323-data.js, director277-data.js	answer	0.02	0.02	1	32.0	32	32.0	1
+Близкий переехал к вам	family61.js, timeline88.js	answer	0.02	0.02	1	32.0	32	32.0	1
+Мими	names271-data.js, pet-names182.js	important	0.02	0.02	1	35.0	35	35.0	1
+Кука	names271-data.js	important	0.02	0.02	1	44.0	44	44.0	1
+Наваль устала		important	0.02	0.02	1	57.0	57	57.0	1
+Мохсин устал		important	0.02	0.02	1	57.0	57	57.0	1
+Отпустило	volunteer348-data.js, director277-data.js	answer	0.02	0.02	1	69.0	69	69.0	1
+Разучить любимую композицию	everyday.js	answer	0.02	0.02	1	50.0	50	50.0	1
+Уход берёт на себя Арлетт		answer	0.02	0.02	1	53.0	53	53.0	1
+Арлетт устала		important	0.02	0.02	1	54.0	54	54.0	1
+Шарло	names271-data.js, game.js	important	0.02	0.02	1	55.0	55	55.0	1
+Обучение завершено	career18.js, autonomy55.js	answer	0.02	0.02	1	23.0	23	23.0	1
+Уговорили остаться	fixes27586-data.js, director277-data.js	answer	0.02	0.02	1	38.0	38	38.0	1
+Вечер вдвоём: поговорить о нас	meetings53.js	answer	0.02	0.02	1	64.0	64	64.0	1
+Цены за год выросли на 40%		important	0.02	0.02	1	16.0	16	16.0	1
+Тот год, когда ушла Кезия		answer	0.02	0.02	1	49.0	49	49.0	1
+Цены за год выросли на 44%		important	0.02	0.02	1	51.0	51	51.0	1
+Ремонт отложен	country331-data.js, director277-data.js	answer	0.02	0.02	1	59.0	59	59.0	1
+Не взяли	parents303-data.js, volunteer348-data.js	answer	0.02	0.02	1	64.0	64	64.0	1
+Няня приглашена	family54.js	answer	0.02	0.02	1	25.0	25	25.0	1
+Тот год, когда ушла Ратих		answer	0.02	0.02	1	30.0	30	30.0	1
+Тишина в доме	childhood289-data.js, fate334-data.js	answer	0.02	0.02	1	31.0	31	31.0	1
+Обещание не выполнено	pets291-data.js, director277-data.js	must	0.02	0.02	1	39.0	39	39.0	1
+Сигареты	childhood289-data.js, news333-data.js	answer	0.02	0.02	1	42.0	42	42.0	1
+Сапто устал		important	0.02	0.02	1	45.0	45	45.0	1
+Занятие отменили	catalog245-data.js	answer	0.02	0.02	1	52.0	52	52.0	1
+Академический отпуск по успеваемости	trajectory16.js	ordinary	0.02	0.02	1	53.0	53	53.0	1
+Лилис устала		important	0.02	0.02	1	57.0	57	57.0	1
+Уход берёт на себя Лилис		answer	0.02	0.02	1	60.0	60	60.0	1
+Джой	names271-data.js, fixes3691.js	important	0.02	0.02	1	63.0	63	63.0	1
+Не в этот раз	childhood298-data.js, birthday361-data.js	answer	0.02	0.02	1	12.0	12	12.0	1
+Цены за год выросли на 34%		important	0.02	0.02	1	28.0	28	28.0	1
+Тот год, когда ушла Мала		answer	0.02	0.02	1	35.0	35	35.0	1
+Джимми	names271-data.js	important	0.02	0.02	1	39.0	39	39.0	1
+Цены за год выросли на 26%		important	0.02	0.02	1	41.0	41	41.0	1
+Выплата из своего дела	enterprise152.js	answer	0.02	0.02	1	51.0	51	51.0	1
+Сломалось оборудование	biz330-data.js	answer	0.02	0.02	1	52.0	52	52.0	1
+Конкурент рядом	business266.js, business272.js	answer	0.02	0.02	1	52.0	52	52.0	1
+Тушар устал		important	0.02	0.02	1	56.0	56	56.0	1
+Популярный отзыв привёл клиентов	business272-data.js	ordinary	0.02	0.02	1	57.0	57	57.0	1
+Уход берёт на себя Тушар		answer	0.02	0.02	1	58.0	58	58.0	1
+Устроить тихий вечер с книгой	moments59.js	sketch	0.02	0.02	1	66.0	66	66.0	1
+<имя> хочет переехать: Ченнаи		ordinary	0.02	0.02	1	21.0	21	21.0	1
+Цены за год выросли на 31%		important	0.02	0.02	1	31.0	31	31.0	1
+Бытовой пожар	fixes27578-data.js, events54.js	must	0.02	0.02	1	34.0	34	34.0	1
+Кира	names271-data.js, pet-names182.js	important	0.02	0.02	1	40.0	40	40.0	1
+Цены за год выросли на 37%		important	0.02	0.02	1	42.0	42	42.0	1
+<имя> хочет переехать: Бенгалуру		ordinary	0.02	0.02	1	46.0	46	46.0	1
+<имя> хочет переехать: Нью-Дели		ordinary	0.02	0.02	1	47.0	47	47.0	1
+Уход берёт на себя Савита		answer	0.02	0.02	1	51.0	51	51.0	1
+Савита устала		important	0.02	0.02	1	52.0	52	52.0	1
+Уход с прежней работы	injury315-data.js, director277-data.js	answer	0.02	0.02	1	66.0	66	66.0	1
+Прежняя работа позади	injury315-data.js, director277-data.js	must	0.02	0.02	1	66.0	66	66.0	1
+Вы записались: Кукольный театр		answer	0.02	0.02	1	7.0	7	7.0	1
+Вы — младший	continue274.js, director277-data.js	ordinary	0.02	0.02	1	8.0	8	8.0	1
+Сходить на ярмарку	social68.js	answer	0.02	0.02	1	16.0	16	16.0	1
+Курс пройден	prof295.js	important	0.02	0.02	1	29.0	29	29.0	1
+Кнопка	names271-data.js, stories271-data.js	important	0.02	0.02	1	48.0	48	48.0	1
+Уход берёт на себя Алессио		answer	0.02	0.02	1	54.0	54	54.0	1
+Алессио устал		important	0.02	0.02	1	56.0	56	56.0	1
+Тот год, когда умер Лоренцо		answer	0.02	0.02	1	74.0	74	74.0	1
+На концерте	concerts292.js, director277-data.js	answer	0.02	0.02	1	20.0	20	20.0	1
+Свободный столик у бара	local-incidents104.js	answer	0.02	0.02	1	35.0	35	35.0	1
+Пересмотр работы из офиса	catalog245-data.js	answer	0.02	0.02	1	62.0	62	62.0	1
+Построить башню с родителем	life23.js	answer	0.02	0.02	1	1.0	1	1.0	1
+Смена опекуна	events54.js, childhood300.js	must	0.02	0.02	1	6.0	6	6.0	1
+Просьба о лагере	mirror323-data.js, director277-data.js	answer	0.02	0.02	1	8.0	8	8.0	1
+Отчисление из платной школы	timeline88.js, family-school.js	important	0.02	0.02	1	9.0	9	9.0	1
+Вы записались: Лёгкая атлетика		answer	0.02	0.02	1	10.0	10	10.0	1
+Спина напоминает о себе	health259.js	sketch	0.02	0.02	1	15.0	15	15.0	1
+Срок законного пребывания закончился	crisis29.js, director277-data.js	must	0.02	0.02	1	19.0	19	19.0	1
+Административное дело передано к исполнению	crisis29.js, director277-data.js	must	0.02	0.02	1	20.0	20	20.0	1
+Назначен срок административного возвращения	migration30.js, director277-data.js	must	0.02	0.02	1	20.0	20	20.0	1
+Административное возвращение исполнено	timeline88.js, migration30.js	must	0.02	0.02	1	20.0	20	20.0	1
+Папа: «Ладно»		sketch	0.02	0.02	1	20.0	20	20.0	1
+Книга опубликована	business272.js, books326.js	important	0.02	0.02	1	25.0	25	25.0	1
+Отзыв	stories271-data.js, reviews313.js	answer	0.02	0.02	1	25.0	25	25.0	1
+Доработка закончена	books326.js, books326-data.js	answer	0.02	0.02	1	25.0	25	25.0	1
+Перевод	stories271-data.js, catalog-data189.js	answer	0.02	0.02	1	28.0	28	28.0	1
+Больше не приходит	biz330-data.js, director277-data.js	ordinary	0.02	0.02	1	52.0	52	52.0	1
+После рекламы	followups352-data.js, stories271-data.js	ordinary	0.02	0.02	1	54.0	54	54.0	1
+Конкурс на облик города	biz330-data.js	ordinary	0.02	0.02	1	54.0	54	54.0	1
+Группа выходного дня	biz330-data.js	ordinary	0.02	0.02	1	55.0	55	55.0	1
+Интервью состоялось	publicity61.js, creative2752.js	answer	0.02	0.02	1	68.0	68	68.0	1
+Семейный с детским креслом: нужен ремонт		ordinary	0.02	0.02	1	48.0	48	48.0	1
+Обновление прижилось	followups352-data.js, director277-data.js	ordinary	0.02	0.02	1	62.0	62	62.0	1
+Счёт не оплачен	followups352-data.js, director277-data.js	ordinary	0.02	0.02	1	65.0	65	65.0	1
+Вторая студия	business272-data.js	answer	0.02	0.02	1	66.0	66	66.0	1
+Книжный ящик на торговой улице	local-incidents104.js	answer	0.02	0.02	1	77.0	77	77.0	1
+Один торт на троих	director277-data.js	sketch	0.02	0.02	1	6.0	6	6.0	1
+Вы записались: Шахматы		answer	0.02	0.02	1	7.0	7	7.0	1
+Тот год, когда ушла Мумби		answer	0.02	0.02	1	24.0	24	24.0	1
+Мвенде съехала		important	0.02	0.02	1	43.0	43	43.0	1
+Грейс съехала		answer	0.02	0.02	1	46.0	46	46.0	1
+Вы записались: Спортивная секция		answer	0.02	0.02	1	46.0	46	46.0	1
+Приёмная внучка	fixes350-data.js, director277-data.js	ordinary	0.02	0.02	1	46.0	46	46.0	1
+Цены за год выросли на 35%		important	0.02	0.02	1	48.0	48	48.0	1
+Трюфель	fixes3691.js, individual.js	important	0.02	0.02	1	50.0	50	50.0	1
+Лулу	names271-data.js, pet-names182.js	important	0.02	0.02	1	24.0	24	24.0	1
+Уход берёт на себя Кариуки		answer	0.02	0.02	1	60.0	60	60.0	1
+Тот год, когда умер Кимани		answer	0.02	0.02	1	76.0	76	76.0	1
+Призыв для женщин	news333-data.js	must	0.02	0.02	1	18.0	18	18.0	1
+<имя> хочет переехать: Тэджон		ordinary	0.02	0.02	1	22.0	22	22.0	1
+<имя> хочет переехать: Кванджу		ordinary	0.02	0.02	1	24.0	24	24.0	1
+Часть долга возвращена	individual.js	answer	0.02	0.02	1	30.0	30	30.0	1
+Условия работы изменены	timeline88.js, agreements21.js	answer	0.02	0.02	1	34.0	34	34.0	1
+Знакомый предлагает поработать вместе	biz330-data.js	ordinary	0.02	0.02	1	54.0	54	54.0	1
+Свадебный сезон	biz330-data.js	ordinary	0.02	0.02	1	54.0	54	54.0	1
+Макс	names271-data.js, pet-names182.js	important	0.02	0.02	1	35.0	35	35.0	1
+Присвоение найденной вещи	justice91.js	answer	0.02	0.02	1	38.0	38	38.0	1
+<имя> хочет переехать: Атырау		ordinary	0.02	0.02	1	21.0	21	21.0	1
+Кузя	names271-data.js, pet-names182.js	important	0.02	0.02	1	25.0	25	25.0	1
+Олимпийские игры	news333-data.js	must	0.02	0.02	1	25.0	25	25.0	1
+<имя> хочет переехать: Караганда		ordinary	0.02	0.02	1	30.0	30	30.0	1
+<имя> хочет переехать к вам: Алматы		ordinary	0.02	0.02	1	32.0	32	32.0	1
+Написать рассказ для литературного кружка	education.js	answer	0.02	0.02	1	35.0	35	35.0	1
+Айжан устала		important	0.02	0.02	1	46.0	46	46.0	1
+Уход берёт на себя Айжан		answer	0.02	0.02	1	48.0	48	48.0	1
+Казан во дворе	local-incidents104.js	answer	0.02	0.02	1	53.0	53	53.0	1
+Жанар устала		important	0.02	0.02	1	30.0	30	30.0	1
+Снова на работе	injury315-data.js, director277-data.js	important	0.02	0.02	1	31.0	31	31.0	1
+Бантик	names271-data.js	important	0.02	0.02	1	52.0	52	52.0	1
+Контрольная	fixes27541-data.js, idol367-data.js	answer	0.02	0.02	1	8.0	8	8.0	1
+Сообщение о питомце	pets260.js	must	0.02	0.02	1	25.0	25	25.0	1
+Домашняя портретная серия	everyday.js	answer	0.02	0.02	1	33.0	33	33.0	1
+<имя> хочет переехать: Агадир		ordinary	0.02	0.02	1	34.0	34	34.0	1
+Украли вещи из машины	justice91.js	ordinary	0.02	0.02	1	73.0	73	73.0	1
+Вы записались: Дебатный клуб		answer	0.02	0.02	1	15.0	15	15.0	1
+Вы снова рядом	fixes27569.js, family-school.js	answer	0.02	0.02	1	34.0	34	34.0	1
+Ну, вернулась		ordinary	0.02	0.02	1	34.0	34	34.0	1
+Синтерклаас	local-events99.js	answer	0.02	0.02	1	54.0	54	54.0	1
+Поручение закончено	underworld92.js	answer	0.02	0.02	1	68.0	68	68.0	1
+Свободный стул у стойки	local-incidents104.js	answer	0.02	0.02	1	46.0	46	46.0	1
+Уход берёт на себя Патрисия		answer	0.02	0.02	1	48.0	48	48.0	1
+Вечерняя ярмарка	local-events99.js	answer	0.02	0.02	1	70.0	70	70.0	1
+Гражданство по происхождению	life-milestones166.js	must	0.02	0.02	1	7.0	7	7.0	1
+Остаётесь здесь	where2781-data.js, director277-data.js	answer	0.02	0.02	1	15.0	15	15.0	1
+Вессел устал		important	0.02	0.02	1	53.0	53	53.0	1
+Кофе на лестничной площадке	local-incidents104.js	answer	0.02	0.02	1	64.0	64	64.0	1
+Пришить нашивку	moments67.js	sketch	0.02	0.02	1	79.0	79	79.0	1
+Затянулись	childhood289-data.js, director277-data.js	answer	0.02	0.02	1	17.0	17	17.0	1
+График кредита изменен	individual.js	answer	0.02	0.02	1	23.0	23	23.0	1
+Ремонт общедомовых коммуникаций	housing41.js	important	0.02	0.02	1	50.0	50	50.0	1
+Объект продан	timeline88.js, housing.js	answer	0.02	0.02	1	72.0	72	72.0	1
+Фрида	names271-data.js, pet-names182.js	important	0.02	0.02	1	68.0	68	68.0	1
+Снова в полную силу	followups352-data.js, director277-data.js	ordinary	0.02	0.02	1	78.0	78	78.0	1
+Домой раньше	camps307-data.js, director277-data.js	answer	0.02	0.02	1	12.0	12	12.0	1
+Фелек	names271-data.js	important	0.02	0.02	1	17.0	17	17.0	1
+Роки	pet-names182.js, names271-data.js	important	0.02	0.02	1	33.0	33	33.0	1
+Перевод на день рождения	birthday361-data.js, director277-data.js	sketch	0.02	0.02	1	35.0	35	35.0	1
+Научиться жонглировать	moments67.js	sketch	0.02	0.02	1	21.0	21	21.0	1
+Рекс	names271-data.js, pet-names182.js	important	0.02	0.02	1	23.0	23	23.0	1
+<имя> хочет переехать: Краков		ordinary	0.02	0.02	1	27.0	27	27.0	1
+Белла	pet-names182.js, names271-data.js	important	0.02	0.02	1	74.0	74	74.0	1
+Родился помёт	fixes2738-data.js, pet-family79.js	ordinary	0.02	0.02	1	75.0	75	75.0	1
+Тот вечер	childhood289-data.js, director277-data.js	answer	0.02	0.02	1	17.0	17	17.0	1
+Феликс	names271-data.js, pet-names182.js	important	0.02	0.02	1	22.0	22	22.0	1
+Мелкая кража	justice91.js	answer	0.02	0.02	1	31.0	31	31.0	1
+Оправдание	court94.js	important	0.02	0.02	1	32.0	32	32.0	1
+Срок ипотеки изменён	finance43.js	answer	0.02	0.02	1	48.0	48	48.0	1
+Бруно	names271-data.js, pet-names182.js	important	0.02	0.02	1	35.0	35	35.0	1
+Смены закончились	elder338-data.js, director277-data.js	ordinary	0.02	0.02	1	37.0	37	37.0	1
+Едете с семьёй	where2781-data.js, director277-data.js	answer	0.02	0.02	1	10.0	10	10.0	1
+Пенсионный возраст снизят	news333-data.js	must	0.02	0.02	1	44.0	44	44.0	1
+Обходитесь тем, что есть	country331-data.js, director277-data.js	answer	0.02	0.02	1	65.0	65	65.0	1
+Гости не приехали	fixes27590.js, mirror323-data.js	answer	0.02	0.02	1	32.0	32	32.0	1
+По четвергам	stories271-data.js, parents303-data.js	sketch	0.02	0.02	1	39.0	39	39.0	1
+Снежана устала		important	0.02	0.02	1	40.0	40	40.0	1
+Пауза в отношениях	fixes27586-data.js, mirror342-data.js	answer	0.02	0.02	1	45.0	45	45.0	1
+После паузы	events.js, chapter.js	answer	0.02	0.02	1	45.0	45	45.0	1
+Снег у подъезда	local-incidents104.js	answer	0.02	0.02	1	46.0	46	46.0	1
+Эта зима	childhood298-data.js, director277-data.js	important	0.02	0.02	1	49.0	49	49.0	1
+Цены за год выросли на 36%		important	0.02	0.02	1	56.0	56	56.0	1
+Поплавать в бассейне	everyday.js	answer	0.02	0.02	1	29.0	29	29.0	1
+Долг списан	money344-data.js, idol354-data.js	answer	0.02	0.02	1	33.0	33	33.0	1
+<имя> хочет переехать: Паттайя		ordinary	0.02	0.02	1	27.0	27	27.0	1
+Собрать небольшой пазл	moments59.js	sketch	0.02	0.02	1	29.0	29	29.0	1
+Ливень у навеса	local-incidents104.js	answer	0.02	0.02	1	39.0	39	39.0	1
+Уход берёт на себя Сурин		answer	0.02	0.02	1	42.0	42	42.0	1
+Не мама		answer	0.02	0.02	1	43.0	43	43.0	1
+Просьба	hours302.js, stories271-data.js	answer	0.02	0.02	1	44.0	44	44.0	1
+Собрание	stories271-data.js, step363-data.js	answer	0.02	0.02	1	44.0	44	44.0	1
+Кхванрыди устала		important	0.02	0.02	1	45.0	45	45.0	1
+Тот год, когда ушла Лалита		answer	0.02	0.02	1	46.0	46	46.0	1
+Оранут устала		important	0.02	0.02	1	51.0	51	51.0	1
+Транспорт при переезде	fixes2737-data.js, director277-data.js	answer	0.02	0.02	1	52.0	52	52.0	1
+Пхатчара больше не может держать машину		important	0.02	0.02	1	55.0	55	55.0	1
+Вы записались: Ритмика и танцевальные игры		answer	0.02	0.02	1	5.0	5	5.0	1
+Вы записались: Плавание		answer	0.02	0.02	1	7.0	7	7.0	1
+День Республики	local-events99.js	answer	0.02	0.02	1	9.0	9	9.0	1
+Вы записались: Робототехника		answer	0.02	0.02	1	10.0	10	10.0	1
+Собрать школьную команду для викторины	life23.js	answer	0.02	0.02	1	14.0	14	14.0	1
+Служба началась	news333-data.js, director277-data.js	must	0.02	0.02	1	18.0	18	18.0	1
+Служба окончена	news333-data.js, director277-data.js	must	0.02	0.02	1	18.0	18	18.0	1
+Тот год, когда умер Кузей		answer	0.02	0.02	1	54.0	54	54.0	1
+<имя>: поломка в дороге	fixes2737.js, fixes27371.js	important	0.02	0.02	1	66.0	66	66.0	1
+Аслан	names271-data.js, films269-data.js	important	0.02	0.02	1	46.0	46	46.0	1
+Временное проживание продлено	housing42.js	answer	0.02	0.02	1	25.0	25	25.0	1
+<имя> хочет переехать: Бирмингем		ordinary	0.02	0.02	1	34.0	34	34.0	1
+Уход берёт на себя Катрин		answer	0.02	0.02	1	47.0	47	47.0	1
+Катрин устала		important	0.02	0.02	1	48.0	48	48.0	1
+Устроить домашний кукольный спектакль	life23.js	answer	0.02	0.02	1	6.0	6	6.0	1
+Школа помогла	childhood298-data.js, director277-data.js	answer	0.02	0.02	1	9.0	9	9.0	1
+Лестница больше не событие	health259.js	sketch	0.02	0.02	1	12.0	12	12.0	1
+Рокки	names271-data.js, pet-names182.js	important	0.02	0.02	1	20.0	20	20.0	1
+Гибрид / trekking: нужен ремонт		ordinary	0.02	0.02	1	39.0	39	39.0	1
+Съёмки без вас	cinema327-data.js, director277-data.js	answer	0.02	0.02	1	39.0	39	39.0	1
+Мэттью устал		important	0.02	0.02	1	45.0	45	45.0	1
+Уход берёт на себя Мэттью		answer	0.02	0.02	1	47.0	47	47.0	1
+Разговор о ребёнке	mirror323-data.js, director277-data.js	answer	0.02	0.02	1	19.0	19	19.0	1
+Погулять с собакой	social68.js	answer	0.02	0.02	1	21.0	21	21.0	1
+Конкурс стипендий	catalog245-data.js, trajectory16.js	answer	0.02	0.02	1	26.0	26	26.0	1
+Луна	pet-names182.js, names271-data.js	important	0.02	0.02	1	28.0	28	28.0	1
+Ещё поговорить	mirror342-data.js, director277-data.js	answer	0.02	0.02	1	35.0	35	35.0	1
+Чэньюй устал		important	0.02	0.02	1	48.0	48	48.0	1
+Шоссейный велосипед: поломка в дороге		important	0.02	0.02	1	59.0	59	59.0	1
+Рассрочки не будет	divorce341-data.js, director277-data.js	answer	0.02	0.02	1	62.0	62	62.0	1
+Тот год, когда ушла Ария		answer	0.02	0.02	1	63.0	63	63.0	1
+Тот год, когда умерла Амелия		answer	0.02	0.02	1	71.0	71	71.0	1
+Снять короткий фильм с друзьями	life23.js	answer	0.02	0.02	1	12.0	12	12.0	1
+Одышка	illness281-data.js, health259.js	sketch	0.02	0.02	1	15.0	15	15.0	1
+Уход берёт на себя Рудзани		answer	0.02	0.02	1	50.0	50	50.0	1
