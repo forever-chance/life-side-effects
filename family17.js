@@ -182,7 +182,8 @@ const familyRates133={
  ma:{singleBirth:0.06,separationPerThousand:9},
  pl:{singleBirth:0.04,separationPerThousand:8},
  kz:{singleBirth:.18,separationPerThousand:15},ke:{singleBirth:.25,separationPerThousand:8}, /* 358: Казахстан — оценка (С) */
- ar:{singleBirth:.18,separationPerThousand:12} /* 374 */
+ ar:{singleBirth:.18,separationPerThousand:12}, /* 374 */
+ ae:{singleBirth:.02,separationPerThousand:6} /* 384 */
 };
 function singleParentStart131(unknown=false) {
  const parents=parents17();

@@ -44,3 +44,19 @@ if (typeof expansion95 !== 'undefined' && expansion95.ar) {
   for (const r of houseCatalog41.filter(x => x.country === 'mx'))
     houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-ar-'), country: 'ar', name: names374[r.id] || r.name, purchase: k(r.purchase, 5.3), rent: k(r.rent, 2.43), roomRent: k(r.roomRent, 2.43), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 384 «ОАЭ, основа»: дома ОАЭ — те же картинки, что у Египта (homeArt95: квартиры в многоэтажках и частные дома-виллы
+   в арабской застройке), цены — по той же формуле от расходов страны (expansion95.ae: cost / fx), как у поздних стран (C).
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ae). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.ae) {
+  const annual = expansion95.ae.profile.cost / expansion95.ae.fx;
+  for (const art of homeArt95.filter(a => a.country === 'eg')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-eg-', 'house-ae-'), country: 'ae', name: flat ? 'Квартира в жилой башне' : 'Вилла в жилом комплексе',
+      years:[1980,2026], floors:flat?[8,40]:[1,2], area:flat?[45,120]:[180,400],
+      rooms:flat?[2,5]:[4,8], bedrooms:flat?[1,3]:[3,5],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

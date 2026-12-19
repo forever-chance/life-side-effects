@@ -1,0 +1,524 @@
+[
+{
+"code": "ae",
+"institutions": [
+{
+"game_name": "Университет Халифы · Абу-Даби",
+"city": "Абу-Даби",
+"kind": "national research university of technology",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"science",
+"medicine"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"информатика",
+"нефтегазовое дело",
+"медицина",
+"химия",
+"аэрокосмическая инженерия"
+]
+},
+{
+"game_name": "Национальный университет ОАЭ · Аль-Айн",
+"city": "Аль-Айн",
+"kind": "national university, research",
+"public": true,
+"fields": [
+"medicine",
+"care",
+"law",
+"business",
+"education",
+"science",
+"engineering",
+"computing",
+"media",
+"arts"
+],
+"prestige": 5,
+"selectivity": 4,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский; арабский (часть программ)",
+"programs": [
+"медицина",
+"право",
+"экономика",
+"педагогика",
+"агрономия",
+"инженерия",
+"информатика",
+"сестринское дело",
+"журналистика",
+"арабская филология"
+]
+},
+{
+"game_name": "Университет Зайда · Абу-Даби",
+"city": "Абу-Даби",
+"kind": "national university",
+"public": true,
+"fields": [
+"business",
+"media",
+"education",
+"computing",
+"arts",
+"science"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бизнес",
+"коммуникации и медиа",
+"педагогика",
+"информатика",
+"искусство и дизайн",
+"психология"
+]
+},
+{
+"game_name": "Университет Зайда · Дубай",
+"city": "Дубай",
+"kind": "national university",
+"public": true,
+"fields": [
+"business",
+"media",
+"education",
+"computing",
+"arts"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бизнес",
+"коммуникации и медиа",
+"педагогика",
+"информатика",
+"дизайн"
+]
+},
+{
+"game_name": "Американский университет · Шарджа",
+"city": "Шарджа",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"computing",
+"business",
+"arts",
+"media",
+"science"
+],
+"prestige": 5,
+"selectivity": 4,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"архитектура",
+"инженерия",
+"информатика",
+"финансы",
+"дизайн",
+"журналистика"
+]
+},
+{
+"game_name": "Университет Шарджи · Шарджа",
+"city": "Шарджа",
+"kind": "university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"law",
+"engineering",
+"business",
+"education",
+"science",
+"arts",
+"media",
+"computing"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский; арабский (часть программ)",
+"programs": [
+"медицина",
+"стоматология",
+"фармация",
+"право",
+"инженерия",
+"экономика",
+"педагогика",
+"исламоведение",
+"сестринское дело",
+"информатика"
+]
+},
+{
+"game_name": "Американский университет · Дубай",
+"city": "Дубай",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"engineering",
+"computing",
+"media",
+"arts"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"менеджмент",
+"инженерия",
+"информатика",
+"журналистика",
+"интерьерный дизайн"
+]
+},
+{
+"game_name": "Медицинский университет имени Мухаммеда бен Рашида · Дубай",
+"city": "Дубай",
+"kind": "medical university",
+"public": true,
+"fields": [
+"medicine",
+"care",
+"science"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"стоматология",
+"сестринское дело",
+"биомедицина"
+]
+},
+{
+"game_name": "Британский университет · Дубай",
+"city": "Дубай",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"business",
+"education",
+"law",
+"computing"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"управление проектами",
+"педагогика",
+"право",
+"информатика"
+]
+},
+{
+"game_name": "Кампус зарубежного университета · Академический город · Дубай",
+"city": "Дубай",
+"kind": "branch campus",
+"public": false,
+"fields": [
+"business",
+"computing",
+"engineering",
+"arts",
+"media",
+"science",
+"care",
+"law"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бизнес",
+"информатика",
+"инженерия",
+"психология",
+"медиа",
+"дизайн",
+"право",
+"биология"
+]
+},
+{
+"game_name": "Высший технологический колледж · Дубай",
+"city": "Дубай",
+"kind": "technical college",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"care",
+"education",
+"media",
+"trade",
+"service"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"электротехника",
+"авиатехника",
+"информационные технологии",
+"бизнес",
+"медицинские технологии",
+"педагогика начальной школы"
+]
+},
+{
+"game_name": "Высший технологический колледж · Абу-Даби",
+"city": "Абу-Даби",
+"kind": "technical college",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"care",
+"education",
+"trade",
+"service"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"электротехника",
+"нефтегазовые технологии",
+"информационные технологии",
+"бизнес",
+"медицинские технологии"
+]
+},
+{
+"game_name": "Высший технологический колледж · Шарджа",
+"city": "Шарджа",
+"kind": "technical college",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"care",
+"trade"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"машиностроение",
+"информационные технологии",
+"бизнес",
+"медицинские технологии"
+]
+},
+{
+"game_name": "Высший технологический колледж · Аль-Айн",
+"city": "Аль-Айн",
+"kind": "technical college",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"education",
+"trade"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"электротехника",
+"информационные технологии",
+"бизнес",
+"педагогика"
+]
+},
+{
+"game_name": "Высший технологический колледж · Рас-эль-Хайма",
+"city": "Рас-эль-Хайма",
+"kind": "technical college",
+"public": true,
+"fields": [
+"engineering",
+"computing",
+"business",
+"care",
+"trade"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium (гражданам бесплатно)",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"машиностроение",
+"информационные технологии",
+"бизнес",
+"сестринское дело"
+]
+},
+{
+"game_name": "Американский университет · Рас-эль-Хайма",
+"city": "Рас-эль-Хайма",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"business",
+"computing",
+"law",
+"arts",
+"media"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"бизнес",
+"информатика",
+"право",
+"дизайн",
+"коммуникации"
+]
+},
+{
+"game_name": "Медицинский университет · Рас-эль-Хайма",
+"city": "Рас-эль-Хайма",
+"kind": "medical university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"science"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"стоматология",
+"фармация",
+"сестринское дело"
+]
+},
+{
+"game_name": "Академия искусств и кино · Дубай",
+"city": "Дубай",
+"kind": "film and arts school",
+"public": false,
+"fields": [
+"arts",
+"media"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"режиссура",
+"анимация",
+"операторское мастерство",
+"музыка",
+"театр"
+]
+},
+{
+"game_name": "Институт туризма и гостеприимства · Дубай",
+"city": "Дубай",
+"kind": "hospitality college",
+"public": false,
+"fields": [
+"service",
+"business",
+"trade"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"гостиничное дело",
+"поварское искусство",
+"туризм",
+"организация мероприятий"
+]
+},
+{
+"game_name": "Полицейская академия · Абу-Даби",
+"city": "Абу-Даби",
+"kind": "police academy",
+"public": true,
+"fields": [
+"law",
+"science"
+],
+"prestige": 3,
+"selectivity": 4,
+"tuition_local": "free",
+"foreigners": true,
+"languages": "английский; арабский (часть программ)",
+"programs": [
+"право",
+"криминалистика"
+]
+}
+]
+}
+]

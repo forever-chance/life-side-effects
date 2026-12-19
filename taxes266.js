@@ -8,7 +8,8 @@
 const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:.25,ca:.25,kr:.22,cn:.2,mx:.25,
  it:.3,au:.25,tr:.2,za:.25,th:.2,no:.3,in:.2,id:.2,eg:.2,ma:.2,pl:.2,
  kz:0.1 /* 358: ИПН 10% (НК РК; с 2026 — 10/15%) */,ke:0.2, /* 366: PAYE 10–30% (с 2023 до 35%), в среднем на средней зарплате ≈ 20% (C) */
- ar:.2 /* 374 */};
+ ar:.2, /* 374 */
+ ae:0 /* 384 */};
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}
@@ -72,7 +73,7 @@ if(typeof enterpriseMenu152==='function'){
   const b=s.enterprise152;
   if(b?.status!=='active')return enterpriseMenuBase266.apply(this,args);
   const showBase=show;
-  show=function(title,text,...rest){show=showBase;return showBase.call(this,title,text+` С выплат из дела — налог ${Math.round(taxRate266(b.country)*100)}% в конце года.`,...rest);};
+  show=function(title,text,...rest){show=showBase;return showBase.call(this,title,text+(taxRate266(b.country)>0?` С выплат из дела — налог ${Math.round(taxRate266(b.country)*100)}% в конце года.`:' Налога с выплат из дела здесь нет.') /* 384: ставка 0 (ОАЭ) */,...rest);};
   try{return enterpriseMenuBase266.apply(this,args);}finally{show=showBase;}
  };
 }
@@ -80,7 +81,7 @@ if(typeof creativeTrackMenu47==='function'){
  const creativeMenuBase266=creativeTrackMenu47;
  creativeTrackMenu47=function(...args){
   const showBase=show;
-  show=function(title,text,...rest){show=showBase;return showBase.call(this,title,text+` С гонораров — налог ${Math.round(taxRate266()*100)}% в конце года.`,...rest);};
+  show=function(title,text,...rest){show=showBase;return showBase.call(this,title,text+(taxRate266()>0?` С гонораров — налог ${Math.round(taxRate266()*100)}% в конце года.`:' Налога с гонораров здесь нет.') /* 384 */,...rest);};
   try{return creativeMenuBase266.apply(this,args);}finally{show=showBase;}
  };
 }

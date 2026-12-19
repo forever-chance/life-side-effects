@@ -20,7 +20,8 @@ const elder311Country={
  id:{multi:1,place:0,elder:1,c:'Н'},eg:{multi:1,place:0,elder:1,c:'Н'},ma:{multi:1,place:0,elder:1,c:'Н'},
  pl:{multi:0,place:1,elder:0,c:'Н'},
  kz:{multi:1,place:0,elder:0,c:'С'},ke:{multi:1,place:0,elder:1,c:'С'}, /* 373: уверенность кириллицей, как у 25 стран; 358: Казахстан — родители живут с детьми (младший сын — кенже), дом престарелых — редкость */
- ar:{multi:0,place:1,elder:0,c:'Н'} /* 374 */
+ ar:{multi:0,place:1,elder:0,c:'Н'}, /* 374 */
+ ae:{multi:1,place:0,elder:1,c:'Н'} /* 384 */
 };
 
 // Культура происхождения родителя (origins), где обычно «кто из детей возьмёт» и родители живут с детьми (как eg ma in id),

@@ -106,7 +106,7 @@ const LANG_ACCESS = () => {
         share.offered += offered.size; share.open += open.size;
         if (i > 1) return;
         for (const f of offered) if (!open.has(f)) {
-          const allEn = here.filter(p => p.field === f).every(p => uni16(p)?.english2791 === 3);
+          const allEn = here.filter(p => p.field === f).every(p => uni16(p)?.english2791 === 3 || p.language === 'en'); /* 384: в ОАЭ программы на английском по данным (язык заведения 'en') — тоже «только на английском» */
           (allEn ? out.allEnglish : out.closed).push(c + ':' + city + ' ' + f);
         }
       });

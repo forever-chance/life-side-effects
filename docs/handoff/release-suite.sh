@@ -262,6 +262,9 @@ run verify380_sverka.inf node tools/verify380_sverka.js
 run verify380_sverka env INF=off node tools/verify380_sverka.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
+# 384 «ОАЭ, К0 и Д1»: данные основы ae, страна не готова; жизни других стран побайтово — с индексом и INF=off. verify_newcountry ae — после Д3 (паспорт --check-new падает на каталогах культуры).
+run verify384_ae.inf node tools/verify384_ae.js
+run verify384_ae env INF=off node tools/verify384_ae.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

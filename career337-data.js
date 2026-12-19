@@ -38,7 +38,8 @@ const career337Country={
  ma:{cl:'exit',read:.9,kid:1.1,cut:.2,ret:0,acc:0,conv:0,back:.3,c:'C',src:'Atlas 41% (занятость)'},
  pl:{cl:'long',read:.95,kid:.95,cut:.18,ret:0,acc:0,conv:0,back:.45,c:'B',src:'Waszkiewicz & Bogusz (17–20%); длинный отпуск с местом'},
  kz:{cl:'long',read:.95,kid:.9,cut:.15,ret:0,acc:0,conv:0,back:.5,c:'C',src:'ТК РК ст. 100: отпуск по уходу до 3 лет с сохранением места (как ru)'},ke:{cl:'few',read:.85,kid:.8,cut:.15,ret:0,acc:0,conv:0,back:.3,c:'C',src:'366: копия ЮАР (уход с рынка часто, программ возвращения нет)'},
- ar:{cl:'exit',read:.85,kid:1,cut:.2,ret:0,acc:0,conv:0,back:.3,c:'C',src:'374: копия Мексики (неформальная занятость, программ возвращения нет)'} /* 374 */
+ ar:{cl:'exit',read:.85,kid:1,cut:.2,ret:0,acc:0,conv:0,back:.3,c:'C',src:'374: копия Мексики (неформальная занятость, программ возвращения нет)'}, /* 374 */
+ ae:{cl:'exit',read:.9,kid:1,cut:.15,ret:0,acc:0,conv:0,back:.25,c:'C',src:'384: работа экспата держится на визе работодателя — долгий перерыв обычно значит отъезд; декрет 60 дней; программ возвращения нет; по памяти'} /* 384 */
 };
 
 const career337Cfg={

@@ -161,7 +161,8 @@ const biz329Dates={
  ma:{eid:-1,newyear:11,backschool:8},
  pl:{newyear:11,valentine:1,women8:2,mother:4,blackfriday:10,backschool:7},
  kz:{newyear:11,women8:2,eid:-1,blackfriday:10,backschool:7},ke:{newyear:11,valentine:1,eid:-1,blackfriday:10,backschool:0}, /* 360: Казахстан */
- ar:{newyear:11,valentine:1,mother:9,blackfriday:10,backschool:1} /* 374 */
+ ar:{newyear:11,valentine:1,mother:9,blackfriday:10,backschool:1}, /* 374 */
+ ae:{newyear:11,mother:2,eid:-1,blackfriday:10,backschool:7} /* 384 */
 };
 // Тексты. {T} — название дела, {N} — повод, {M} — месяц (в мае), {X} — число.
 const biz329T={

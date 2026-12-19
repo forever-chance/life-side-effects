@@ -15,7 +15,8 @@ const toCountry27536={nl:'в Нидерланды',rs:'в Сербию',ru:'в �
  es:'в Испанию',de:'в Германию',uk:'в Великобританию',ca:'в Канаду',kr:'в Южную Корею',cn:'в Китай',mx:'в Мексику',it:'в Италию',
  au:'в Австралию',tr:'в Турцию',za:'в ЮАР',th:'в Таиланд',no:'в Норвегию',in:'в Индию',id:'в Индонезию',eg:'в Египет',ma:'в Марокко',pl:'в Польшу',
  kz:'в Казахстан',ke:'в Кению',
- ar:'в Аргентину' /* 374 */};
+ ar:'в Аргентину', /* 374 */
+ ae:'в ОАЭ' /* 384 */};
 function inCountry27536(cc){return (typeof where27519!=='undefined'&&where27519[cc]?.[1])||'в '+(countries[cc]?.name||cc);}
 function intoCountry27536(cc){return toCountry27536[cc]||'в '+(countries[cc]?.name||cc);}
 const $=s=>document.querySelector(s), KEY='life-side-effects-v1';

@@ -129,7 +129,7 @@ if(typeof bookMenu27==='function'&&typeof taxRate266==='function'){
    if(done)return showBase.call(this,title,text,...rest);
    done=true;show=showBase;
    const p=typeof creative27==='function'?creative27().projects.find(p=>p.id===a[0]):null;
-   const note=p&&p.status==='published'&&typeof text==='string'&&!p.house272&&!/налог/.test(text)?' С авторских выплат — налог '+Math.round(taxRate266()*100)+'% в конце года.':'';
+   const note=p&&p.status==='published'&&typeof text==='string'&&!p.house272&&!/налог/.test(text)?(taxRate266()>0?' С авторских выплат — налог '+Math.round(taxRate266()*100)+'% в конце года.':' Налога с авторских выплат здесь нет.') /* 384: ставка 0 (ОАЭ) */:'';
    return showBase.call(this,title,text+note,...rest);
   };
   try{return bookMenuBase27515.apply(this,a);}finally{show=showBase;}
