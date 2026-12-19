@@ -21,7 +21,7 @@
 // тратятся (h2752). s.move377 {v, n — попытки, retry, far, wait} заводит только кнопка; продолжение 274 его снимает.
 const B377={};
 for(const k of ['show','familyHouseholdPerson270','householdMenu54','initiativeMenu68','dest27576','asMoved27576','leaseOnce27576',
- 'leaseMonth27576','leaseExitMenu27576','forecast27514','lines27514','endPair27579','finishMove16','advanceMonth','choose','transformLife274','actionCatalog24'])
+ 'leaseMonth27576','leaseExitMenu27576','housingBuild2734','finishAdultPlan55','forecast27514','lines27514','endPair27579','finishMove16','advanceMonth','choose','transformLife274','actionCatalog24'])
  B377[k]=typeof window[k]==='function'?window[k]:null;
 const C377=move377Cfg,T377=move377T;
 
@@ -45,10 +45,17 @@ function rd377(){return s?.move377||{};}
 function st377(){const z=s.move377??={v:377};z.n??={};z.retry??={};return z;}
 function rec377(title,text){const head=s.log?.[0];log(title,text,'Отношения',true);return s.log?.[0]!==head;}
 function quiet377(drop,fn){
- const L0=log,got=[];
+ const L0=log,R0=typeof render==='function'?render:null,got=[];
  log=function(title,...a){if(drop.includes(title)){got.push([title,...a]);return;}return L0.call(this,title,...a);};
- try{return {out:fn(),got};}finally{log=L0;}
+ if(R0)render=function(){};
+ try{return {out:fn(),got};}finally{log=L0;if(R0)render=R0;}
 }
+// Человек по id — и умерший (living его уже не вернёт).
+function anyone377(id){return (s?.people||[]).find(p=>p&&p.id===id)||null;}
+// Занят ли партнёр (отпуск, больница, командировка — where278): причина или ''.
+function busy377(P,t){try{return typeof busy278==='function'?String(busy278(P,t)||''):'';}catch(e){return '';}}
+// Где партнёр теперь, если не в вашем городе.
+function movedWhy377(P){return P.country!==s.country?fill377(T377.why.movedAbroad,{N:P}):fill377(T377.why.moved,{N:P});}
 
 // ======================= Жильё партнёра (только чтение) =======================
 function city377(P){try{return (typeof personCity62==='function'?personCity62(P):null)||P.city18||(cities[P.country]||[])[0]||'';}catch(e){return P.city18||'';}}
@@ -120,6 +127,7 @@ function toPartnerWhy377(P,o={}){
  if(P.cohabit||h.occupant===P.id)return W.together;
  if(heroJail377())return W.heroJail;
  if(jailed377(P))return fill377(W.jail,{N:P});
+ const busy=busy377(P,t377());if(busy)return busy;
  const tr=Math.round(fin377(P.inner?.trust)),stn=Math.round(fin377(P.inner?.strain));
  if(tr<C377.trust)return fill377(W.trust,{X:tr,Y:C377.trust});
  if(stn>C377.strain)return fill377(W.strain,{X:stn,Y:C377.strain});
@@ -261,7 +269,7 @@ function toPartnerAsk377(id,o={}){
   if(!pre)rec377(fill377(T377.recTitle,{N:P}),fill377(T377.recWait,{N:P,C:ph2.city}));
   z.wait={pid:P.id,t:pre?z.wait.t:T};
  }else if(typeof toast==='function')toast(toPartnerWhy377(P)||T377.failToast);
- try{save();}catch(e){}
+ try{save();render();}catch(e){}
  return moved;
 }
 // Переезд сейчас прежним moveHome('host'); запись «Новый адрес» — в нашей. true — переехали.
@@ -275,6 +283,7 @@ function moveNow377(P,ph){
 // Живёте у партнёра: он с вами, общие расходы — договорённость family54 (как у всех путей «съехались»).
 function settle377(P){
  P.cohabit=true;P.separateHome61=false;P.city18=residenceCity();
+ if(s.housing?.mode==='host'&&s.housing.occupant===P.id)s.housing.host377=P.id; // у кого живёте — для записи, если хозяин уедет
  try{const z=family54();if(!z.agreements[P.id]||z.agreements[P.id].city!==residenceCity()||z.agreements[P.id].country!==s.country)z.agreements[P.id]=householdDefault54(P);}catch(e){console.error(e);}
 }
 function done377(P,dep){
@@ -327,7 +336,7 @@ if(B377.householdMenu54)householdMenu54=function(...args){
  if(!on377()||!P||!s||s.dead||P.cohabit||fin377(s.age)<18)return B377.householdMenu54.apply(this,args);
  return once377(t=>t==='Быт и договорённости',(t,text,opts)=>{
   const i=opts.findIndex(o=>/^Переехать к партнёру/.test(String(o?.label||'')));
-  if(i>=0){const out=opts.slice();out[i]=opt377(P,String(opts[i].label));return {opts:out};}
+  if(i>=0){const out=opts.slice();out[i]=opt377(P);return {opts:out};} // подпись 323 — по полу партнёра (lbl377)
   const add=opt377(P),j=opts.findIndex(o=>String(o?.label||'')==='Обсудить съезд'),k=opts.findIndex(o=>String(o?.label||'')==='Общение на расстоянии');
   const at=j>=0?j+1:k>=0?k:opts.length;
   return {opts:[...opts.slice(0,at),add,...opts.slice(at)]};
@@ -352,12 +361,17 @@ if(B377.initiativeMenu68)initiativeMenu68=function(id,...r){
 function destPartner377(n,cash){
  const P=typeof living==='function'?living(n.pid):null;
  const W=T377.why;
- if(!P||P.alive===false)return {to:'stay377',why:W.gone};
+ if(!P||P.alive===false){const D=anyone377(n.pid);return {to:'stay377',why:D?fill377(W.goneN,{N:D}):W.gone};}
  if(currentPartner()?.id!==P.id)return {to:'stay377',why:W.partner};
  if(jailed377(P))return {to:'stay377',why:fill377(W.jail,{N:P})};
  if(P.cohabit||s.housing?.occupant===P.id)return {to:'stay377',why:W.together}; // уже съехались у вас
  const ph=phome377(P);
- if(!ph||ph.city!==residenceCity()||P.country!==s.country)return {to:'stay377',why:fill377(W.noHome,{N:P})};
+ if(!ph)return {to:'stay377',why:fill377(W.noHome,{N:P})};
+ if(P.country!==s.country||ph.city!==residenceCity())return {to:'stay377',why:movedWhy377(P)};
+ // Та же проверка, что у moveHome('host'): доверие от 45 (иначе moveHome откажет — пишем настоящую причину).
+ const tr=Math.round(fin377(P.inner?.trust));
+ if(tr<45)return {to:'stay377',why:fill377(W.lowTrust,{X:tr,Y:45})};
+ const busy=busy377(P,t377());if(busy)return {to:'stay377',why:busy};
  const q=moveQ377(ph.area);
  if(Math.max(0,fin377(cash))+.001<fin377(q.needed))return {to:'stay377',why:fill377(W.money,{M:money(q.needed)})};
  return {to:'partner377',p:P,city:ph.city,area:ph.area,moving:fin377(q.moving)};
@@ -401,11 +415,11 @@ if(B377.forecast27514)forecast27514=function(...args){
  try{
   const n=typeof active27576==='function'?active27576():null;
   if(n&&n.to==='partner377'&&Array.isArray(out)){
-   const d=destAt27576(n),none=commit27576T.lsFcNone;
+   const d=destAt27576(n),none=commit27576T.lsFcNone,Pn=d.p||anyone377(n.pid);
    for(const r of out){
     if(r.tick!==n.at||!Array.isArray(r.notes))continue;
     r.notes=r.notes.filter(x=>!String(x).startsWith(none)&&!(d.to==='stay377'&&(/^вернут залог /.test(x)||x===commit27576T.lsFcEnd)));
-    r.notes.push(d.to==='partner377'?fill377(T377.fcTo,{N:d.p,M:money(d.moving)}):T377.fcStay);
+    r.notes.push(d.to==='partner377'?fill377(T377.fcTo,{N:d.p,M:money(d.moving)}):fill377(T377.fcStay,{N:Pn||{}}));
    }
   }
  }catch(e){console.error(e);}
@@ -416,7 +430,7 @@ if(B377.leaseMonth27576)leaseMonth27576=function(...a){
  const n=s?.lease27576;
  if(!n||n.to!=='partner377'||s.dead)return B377.leaseMonth27576.apply(this,a);
  if(leaseWhy27576()||leaseSig27576()!==n.sig||s.clock.ticks<n.at||stale27576(n))return B377.leaseMonth27576.apply(this,a);
- const d=dest27576(n,s.cash),dep=deposit27576(n),P=typeof living==='function'?living(n.pid):null;
+ const d=dest27576(n,s.cash),dep=deposit27576(n),P=anyone377(n.pid);
  delete s.lease27576;
  if(d.to==='partner377'){
   const ok=moveNow377(d.p,{city:d.city,area:d.area});
@@ -433,11 +447,18 @@ if(B377.leaseMonth27576)leaseMonth27576=function(...a){
 if(B377.leaseExitMenu27576)leaseExitMenu27576=function(...a){
  const n=typeof active27576==='function'?active27576():null;
  if(!n||n.to!=='partner377')return B377.leaseExitMenu27576.apply(this,a);
- const T=commit27576T,P=typeof living==='function'?living(n.pid):null,keep={lsNone:T.lsNone,lsWhoKidsNone:T.lsWhoKidsNone,lsWhoPetsNone:T.lsWhoPetsNone};
+ const T=commit27576T,P=anyone377(n.pid),keep={lsNone:T.lsNone,lsWhoKidsNone:T.lsWhoKidsNone,lsWhoPetsNone:T.lsWhoPetsNone};
  try{
   T.lsNone=P?fill377(T377.lsWhere,{N:P}):T.lsNone;T.lsWhoKidsNone=T377.lsKids;T.lsWhoPetsNone=T377.lsPets;
   return B377.leaseExitMenu27576.apply(this,a);
  }finally{Object.assign(T,keep);}
+};
+// Карточка «Жильё и дорога» (housingBuild2734, 275.76): строка «Выезд» — «к партнёру — Имя», а не «пока без своего жилья».
+if(B377.housingBuild2734)housingBuild2734=function(...a){
+ const n=typeof active27576==='function'?active27576():null;
+ if(!n||n.to!=='partner377')return B377.housingBuild2734.apply(this,a);
+ const T=commit27576T,P=anyone377(n.pid),keep=T.lsNone;
+ try{if(P)T.lsNone=fill377(T377.lsWhere,{N:P});return B377.housingBuild2734.apply(this,a);}finally{T.lsNone=keep;}
 };
 // «Финансы»: доля за жильё у партнёра — своей подписью.
 if(B377.lines27514)lines27514=function(...a){
@@ -470,8 +491,25 @@ if(B377.finishMove16)finishMove16=function(t,...r){
  try{
   if(P0&&s.housing?.mode==='host'&&s.housing.occupant===P0.id&&currentPartner()?.id===P0.id){
    delete z.far;settle377(P0);done377(P0,'');
-  }
+  }else if(P0&&z.far&&P0.country===s.country&&city377(P0)===residenceCity())delete z.far; // переезд закончен иначе — согласие больше не нужно
  }catch(e){console.error(e);}
+ return out;
+};
+// Вы живёте у партнёра (режим 'host'), а он уехал один (autonomy55: cohabit=false, occupant=null) — режим без хозяина
+// навсегда (дёшево, «у близкого»). Как ensureHome при уехавшем хозяине: снимаете сами — 'rent', запись. P — кто уехал.
+function hostless377(P){
+ const h=s?.housing;
+ if(!h||!h.active||h.mode!=='host'||h.occupant||fin377(s.age)<18)return false;
+ h.mode='rent';h.occupant=null;h.propertyId=null;
+ const who=P||anyone377(h.host377);
+ delete h.host377;
+ log(who?fill377(T377.hostGoneTitle,{N:who}):'Жилищная договоренность закончилась',who?fill377(T377.hostGone,{N:who}):T377.hostGoneAnon,'Жильё',true);
+ return true;
+}
+if(B377.finishAdultPlan55)finishAdultPlan55=function(...a){
+ const h=s?.housing,P0=on377()&&h&&h.mode==='host'&&h.occupant?anyone377(h.occupant):null;
+ const out=B377.finishAdultPlan55.apply(this,a);
+ try{if(P0&&s.housing.mode==='host'&&!s.housing.occupant)hostless377(P0);}catch(e){console.error(e);}
  return out;
 };
 // Переезд, который спросило прежнее окно (питомцы 291), закончился по его кнопке — запись о переезде к партнёру.
@@ -493,7 +531,10 @@ if(B377.advanceMonth)advanceMonth=function(...a){
   if(z&&!s.dead){
    if(z.wait)wait377();
    if(z.far&&fin377(z.far.until)<t377()&&!moving377())delete z.far;
+   const F=z.far&&anyone377(z.far.pid);
+   if(z.far&&(!F||F.alive===false||(!moving377()&&F.country===s.country&&city377(F)===residenceCity())))delete z.far; // партнёр уже в вашем городе
   }
+  if(on377()&&s&&!s.dead){hostless377(null);if(s.housing?.host377&&(s.housing.mode!=='host'||s.housing.occupant!==s.housing.host377))delete s.housing.host377;}
  }catch(e){console.error(e);}
  return out;
 };

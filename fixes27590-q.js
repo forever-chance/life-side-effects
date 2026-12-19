@@ -173,3 +173,26 @@
   wrap('month354', -1, undefined);
  } catch (e) {}
 })();
+
+// 377: уведомление о выезде «к партнёру» (s.lease27576.to 'partner377') в прежней сборке (офлайн-кэш, откат до 377).
+// Прежний dest27576 знает только «к родителям» — на 'partner377' он отдаёт «без жилья», и в месяц выезда герой терял бы
+// адрес (loseAddress42). Здесь такое уведомление прежняя сборка не видит (active27576 — null, прогноз и окна как без
+// него), а в месяц выезда тихо снимает его: переезда нет, аренда продолжается. В новой сборке (есть destPartner377)
+// блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q377lease || typeof destPartner377 !== 'undefined' || typeof leaseMonth27576 !== 'function') return;
+  window.__q377lease = 1;
+  var mine = function () { try { var n = typeof s !== 'undefined' && s ? s.lease27576 : null; return !!(n && n.to === 'partner377'); } catch (e) { return false; } };
+  var bm = window.leaseMonth27576;
+  window.leaseMonth27576 = function () {
+   if (mine()) { try { if (s.clock && s.clock.ticks >= s.lease27576.at) delete s.lease27576; } catch (e) {} return; }
+   return bm.apply(this, arguments);
+  };
+  if (typeof active27576 === 'function') {
+   var ba = window.active27576;
+   window.active27576 = function () { if (mine()) return null; return ba.apply(this, arguments); };
+  }
+ } catch (e) {}
+})();

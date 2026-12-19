@@ -18,6 +18,10 @@
 //  7. Расставание: до переезда — уведомление отозвано, аренда продолжается; после — 275.79, съезжаете на съёмное.
 //  8. Живёте у партнёра: прогноз на полгода = факт; старое сохранение (без s.move377) — всё работает.
 //  9. Продолжение 274 снимает s.move377; отрисовка не пишет; NaN нет.
+// 10. Правки проверки: доверие упало ниже 45, партнёр умер, переехал в другой город, занят (where278) — переезда нет,
+//     аренда продолжается, запись с настоящей причиной и именем, прогноз = факт и без разметки; карточка «Жильё и
+//     дорога»; партнёр уехал один — снимаете сами; записи обязательные; z.far снимается; тексты по полу; render.
+// 11. Откат на 4c9cffc5 (прежняя сборка, fixes27590-q.js нынешний): уведомление к партнёру снимается, аренда идёт.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -120,6 +124,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       const src = BASE ? '' : D('move377.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('move377-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.move377/.test(src), '0. продолжение 274 снимает s.move377');
+      check(BASE || /destPartner377/.test(D('fixes27590-q.js')) && /fixes27590-q\.js\?v=377/.test(INDEX0), '0. прокладка отката в fixes27590-q.js (?v=377)');
       check(BASE || /Переезд к партнёру\|Теперь живёте вместе\|Пока порознь\|Переезд отменён/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(14[7-9]|1[5-9]\d)/.test(INDEX0), '0. классы записей — director277-data.js (?v=317.147)');
       check(BASE || /move377/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-377.txt')) && /verify377_move/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-377.txt, release-suite');
     }
@@ -393,6 +398,109 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       else check(r.had && !r.after, '9. продолжение 274 снимает s.move377', r);
       check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    if (want(10)) {
+      const run10 = async (which, country = 'es', seed = 3772) => {
+        const { pg, ctx, errors } = await page(browser, { country, seed });
+        const r = await ev(pg, (which) => {
+          const out = {};
+          __adult(30); if (typeof toPartnerAsk377 !== 'function') return { none: true };
+          const P = __partner({ married: true });
+          __pickN(P, true); toPartnerAsk377(P.id); __close();
+          out.notice = s.lease27576?.to; out.pname = P.name;
+          if (which === 'trust') P.inner.trust = 40;
+          if (which === 'dead') { P.alive = false; P.died54 = s.clock.ticks; }
+          if (which === 'moved') { P.city18 = cities[s.country].find(c => c !== residenceCity()); delete P.home59; out.why = toPartnerWhy377(P); }
+          if (which === 'busy') { const b = busy278; window.busy278 = (p, tk) => p && p.id === P.id ? 'Уехал в отпуск' : b(p, tk); out.whyBusy = (() => { delete s.lease27576; const w = toPartnerWhy377(P); return w; })(); s.lease27576 = { sig: leaseSig27576(), t0: s.clock.ticks, at: s.clock.ticks + 2, to: 'partner377', pid: P.id, n: 1, cc: s.country }; }
+          if (which === 'card') { housingMenu(); out.hm = __modal(); __close(); return out; }
+          out.fc = __fcFact(3);
+          out.after = { mode: s.housing.mode, notice: !!s.lease27576 };
+          out.rec = s.log.find(e => /^Переезд отменён · /.test(e.title));
+          out.rec = out.rec ? out.rec.title + ': ' + out.rec.text : null;
+          out.notes = out.fc.F.flatMap(f => f.notes).join(' | ');
+          out.bad = __bad();
+          return out;
+        }, which);
+        if (r && !r.error) r.errors = errors;
+        await ctx.close(); return r;
+      };
+      const A = await run10('trust');
+      check(A && A.notice === 'partner377' && fcOk(A.fc) && A.after.mode === 'rent' && !A.after.notice && /доверие 40 — нужно от 45/.test(A.rec || ''), '10. доверие упало ниже 45 — переезда нет, аренда продолжается, причина в записи, прогноз = факт', A && { rec: A.rec, fc: fcShow(A.fc), after: A.after });
+      const B = await run10('dead');
+      check(B && fcOk(B.fc) && B.rec && B.rec.includes(B.pname) && /больше нет/.test(B.rec) && !/[{}|]/.test(B.notes) && B.after.mode === 'rent', '10. партнёр умер — «Переезд отменён · Имя», в прогнозе без разметки', B && { rec: B.rec, notes: B.notes });
+      const Cm = await run10('moved');
+      check(Cm && /переехал[а]? в другой город/.test(Cm.rec || '') && fcOk(Cm.fc) && !/[{}|]/.test(Cm.notes), '10. партнёр переехал в другой город — причина «переехал в другой город»', Cm && { rec: Cm.rec, why: Cm.why, notes: Cm.notes });
+      const Bz = await run10('busy');
+      check(Bz && Bz.whyBusy === 'Уехал в отпуск' && /отпуск/.test(Bz.rec || '') && fcOk(Bz.fc), '10. партнёр в отъезде (where278) — причина при вопросе и при переезде', Bz && { why: Bz.whyBusy, rec: Bz.rec });
+      const K = await run10('card');
+      check(K && /к партнёр[уе]ш?е? — /.test(K.hm || '') && !/пока без своего жилья/.test(K.hm || ''), '10. карточка «Жильё и дорога»: «Выезд — к партнёру — Имя»', K && (K.hm || '').slice(0, 600));
+      check([A, B, Cm, Bz, K].every(x => x && !(x.errors || []).length && !(x.bad || []).length), '10. ошибок страницы и NaN нет', [A, B, Cm, Bz, K].map(x => x && (x.errors || x.error)));
+
+      const { pg, ctx, errors } = await page(browser, { country: 'es', seed: 3773 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(30); if (typeof toPartnerAsk377 !== 'function') return { none: true };
+        // Партнёр уехал один (autonomy55: cohabit=false, occupant=null) — снимаете сами.
+        const P = __partner({ married: true });
+        __pickN(P, true); toPartnerAsk377(P.id); __close();
+        for (let i = 0; i < 4 && s.housing.occupant !== P.id; i++) __month();
+        out.moved = s.housing.mode === 'host' && s.housing.occupant === P.id;
+        P.city18 = cities[s.country].find(c => c !== residenceCity()); P.cohabit = false; s.housing.occupant = null;
+        __month();
+        out.D = { mode: s.housing.mode, rec: s.log.find(e => /^Жильё у партнёра · /.test(e.title))?.text || null };
+        // Классы записей — обязательные.
+        out.cls = ['Теперь живёте вместе · Ян', 'Переезд отменён · Ян', 'Жильё у партнёра · Ян'].map(t => recordClass277(t, 'Отношения', true, [], null));
+        out.fam = ['Теперь живёте вместе · Ян', 'Переезд отменён · Ян'].every(t => familyMust277.test(t));
+        // z.far снимается, когда партнёр уже в вашем городе.
+        endPair27579(P, 'life'); __close();
+        const Q = __partner({ age: 33, city: cities[s.country].find(c => c !== residenceCity()), gender: 'f' });
+        __pickN(Q, true); toPartnerAsk377(Q.id); __close();
+        out.far0 = !!s.move377?.far;
+        Q.city18 = residenceCity(); __month();
+        out.far1 = !!s.move377?.far;
+        // Тексты по полу: «где она будет жить»; подпись 323 «Переехать к партнёрше · Город».
+        const W = __partner({ age: 29, gender: 'f' }); Q.role = 'Знакомый'; Q.alive = false;
+        const F = person('Друг', 30, 'f', s.country); s.people.push(F); F.role = 'Друг';
+        s.housing.occupant = F.id; out.occ = toPartnerWhy377(W); s.housing.occupant = null;
+        W.country = 'fr'; W.city18 = cities.fr[0]; W.inner.trust = 90;
+        householdMenu54(); out.hh = __labels(); __close();
+        // render: при переезде сразу — одна отрисовка.
+        W.country = s.country; W.city18 = residenceCity(); delete W.home59;
+        const mom = s.people.find(p => p.alive && p.role === 'Мать');
+        if (mom) { mom.inner.trust = 80; moveHome('parents', residenceCity(), 'suburb', null, mom.id); __close(); }
+        s.cash = c().cost * 3; W.age = 40; out.wwhy = toPartnerWhy377(W); __pickN(W, true);
+        let n = 0; const R = render; render = function () { n++; return R.apply(this, arguments); };
+        try { toPartnerAsk377(W.id); } finally { render = R; }
+        out.renders = n; out.wmode = s.housing.mode; __close();
+        return out;
+      });
+      if (!r || r.error || r.none) check(false, '10. уехал один, классы, far, тексты', r);
+      else {
+        check(r.moved && r.D.mode === 'rent' && r.D.rec && /один|одна/.test(r.D.rec), '10. партнёр уехал один — режим «снимаете сами», запись «Жильё у партнёра»', r.D);
+        check(r.cls.every(c => c === 'must') && r.fam, '10. «Теперь живёте вместе», «Переезд отменён», «Жильё у партнёра» — обязательные (и familyMust277)', r.cls);
+        check(r.far0 && !r.far1, '10. согласие на дальний переезд снимается, когда партнёр уже в вашем городе', r);
+        check(/где она будет жить/.test(r.occ), '10. «С вами живёт … — где она будет жить» — по полу', r.occ);
+        check(r.hh.some(l => /^Переехать к партнёрше · /.test(l)), '10. «Быт и договорённости»: подпись «Переехать к партнёрше · Город» — по полу', r.hh);
+        check(r.wmode === 'host' && r.renders <= 1, '10. переезд сразу — без лишних отрисовок внутри moveHome (quiet377)', { renders: r.renders, mode: r.wmode, why: r.wwhy });
+      }
+      check(!errors.length, '10. ошибок страницы нет (второй прогон)', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(11)) {
+      let OLD = null; try { OLD = require('child_process').execSync('git -C ' + ROOT + ' show 4c9cffc5:index.html', { maxBuffer: 1 << 26 }).toString(); } catch (e) { OLD = null; }
+      const a = await page(browser, { country: 'es', seed: 3772 });
+      const snap = await ev(a.pg, () => { __adult(30); if (typeof toPartnerAsk377 !== 'function') return { none: true }; const P = __partner({ married: true }); __pickN(P, true); toPartnerAsk377(P.id); __close(); return { s: JSON.stringify(s), to: s.lease27576?.to }; });
+      await a.ctx.close();
+      if (!OLD || !snap || snap.none || snap.error) check(false, '11. откат', snap);
+      else {
+        const b = await page(browser, { country: 'es', seed: 3772, index: OLD, on: false });
+        const r = await ev(b.pg, S => { s = JSON.parse(S); render(); __close(); const fc = forecast27514(3).map(f => f.notes.join('; ')); for (let i = 0; i < 3; i++) __month(); return { fc, mode: s.housing.mode, notice: !!s.lease27576, lost: s.log.some(e => /Аренда закончилась|новый адрес/i.test(e.title) && /без|найти/.test(e.text || '')) }; }, snap.s);
+        check(snap.to === 'partner377' && r && r.mode === 'rent' && !r.notice && !r.lost && !r.fc.some(x => /без своего жилья/.test(x)), '11. прежняя сборка 4c9cffc5: уведомление к партнёру снято, аренда продолжается, без «без своего жилья»', r);
+        check(!b.errors.length, '11. ошибок страницы нет (прежняя сборка)', b.errors.slice(0, 3));
+        await b.ctx.close();
+      }
     }
   } finally { await browser.close(); }
   console.log(`\n${pass} ok, ${fail} FAIL`);
