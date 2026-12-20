@@ -21,3 +21,6 @@ html.oil393 .left details[open]>summary:has(+article.person-card),html.oil393 .l
 /* рамка у кнопки с рваным краем обрезается краем и торчит чёрточками по углам («Все», «?», плитки «Финансов», главные кнопки окон) — рамки нет */
 html.oil393 :is(#app,#modal) button:not(.tabs button){border-color:transparent!important}
 html.oil393 .strip-all270{background:var(--off)!important;padding:5px 11px!important}
+/* шкалы здоровья, настроения и усталости — всегда отдельной строкой во всю ширину под накоплениями, как на широком экране (на телефоне при коротких накоплениях вставали в строку с ними и сжимались) */
+html.oil393 .profile-meters188{flex:1 1 100%!important;flex-wrap:nowrap}
+html.oil393 .profile-meters188>div{flex:1 1 0!important;min-width:0}
