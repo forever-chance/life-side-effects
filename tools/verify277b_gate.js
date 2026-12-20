@@ -565,7 +565,8 @@ async function helpers(pg) {
       out.age = s.age;
       return out;
     });
-    check(JSON.stringify(r.saved) === JSON.stringify(q0), 'старое сохранение: очередь всех видов открылась как была (недействительные уходят, как раньше)', { q0, saved: r.saved });
+    const q0x = q0.filter(k => k !== 'conflict'); /* 395: мёртвый вид conflict снимается при открытии жизни (fixes395.js) */
+    check(JSON.stringify(r.saved) === JSON.stringify(q0x), 'старое сохранение: очередь всех видов открылась как была (недействительные уходят, как раньше; мёртвые 395 сняты)', { q0, saved: r.saved });
     check(r.left === 0 && r.held === 0 && r.gateHeld === 0, 'старое сохранение: очередь отвечается, шлюз её не откладывает', r);
     check(BASE ? false : r.tempo === 'спокойно', 'старое сохранение: «Реже» → темп «спокойно»', r);
     check(!errors.length, 'старое сохранение: ошибок нет', errors);

@@ -24,7 +24,7 @@ const classRank277={summary:6,must:5,answer:4,important:3,ordinary:2,sketch:1,th
 const pendingClass277={
  child:'must',familyMove:'must',housingNotice42:'must',bzFinal272:'must',petFarewell260:'must',marriageName271:'must',
  divorceName271:'must',unexpectedPregnancy:'must',litter260:'must',npcChildren:'must',
- offer:'answer',conflict:'answer',distance:'answer',concern261:'answer',craving261:'answer',preparedGoal:'answer',
+ offer:'answer',/* 395: conflict — мёртвый вид, снят */distance:'answer',concern261:'answer',craving261:'answer',preparedGoal:'answer',
  bzModel272:'answer',bzHire272:'answer',businessMode263:'answer',cinemaReport269:'answer',rentScene:'answer',
  clubAnswer86:'answer',intimacy:'answer',move:'answer',
  /* 277b: деньги, работа, документы, жильё, суд, наследство, здоровье ребёнка, право жить и работать — не ниже ответа:
@@ -42,7 +42,7 @@ const pendingClass277={
     партнёр-трудоголик, друг передумал, «собака или кошка» — обычное */
  jealous2772:'answer',jealousTrip2772:'answer',worry2772:'answer',grudge2772:'answer',homebody2772:'answer',kidsTalk2772:'answer',
  egoSibling2772:'important',impulse2772:'important',conservative2772:'important',
- gift2772:'ordinary',rival2772:'ordinary',workaholic2772:'ordinary',fickle2772:'ordinary',petPair2772:'ordinary',
+ gift2772:'ordinary',rival2772:'ordinary',workaholic2772:'ordinary',fickle2772:'ordinary',/* 395: petPair2772 — мёртвый вид, снят */
  /* 289 «Детство» (childhood289.js): сцена пробы 16–17 — обычное (не нашлось места — не приходит); родители узнали,
     «Что делать», «Сказать родителям?», реакция, «Дальше так нельзя», «Что дальше», ребёнок не пришёл домой, «Уходи» —
     ответ (последствие состояния или выбора); «Две полоски» (героиня, девушка героя, ребёнок героя) — обязательное;
