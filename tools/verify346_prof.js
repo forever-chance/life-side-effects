@@ -109,7 +109,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       check(BASE || d > 0 && prev.length === 12 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. prof346-data.js и prof346.js — после 305/310/318/321/343/344 и файлов, что строят программы, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['prof346.js', 'prof346-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку, без перевода строки');
-      check(BASE || /life-offline-317\.(10[6-9]|1[1-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.106 или новее)');
+      check(BASE || /life-offline-317\.(10[6-9]|1[1-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.106 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'prof305-data.js', 'prof321-data.js', 'skills318-data.js', 'practice343-data.js', 'injury315-data.js', 'fixes27590-q.js'])
         check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(346|3[4-9]\\d|317\\.1|27[5-9]\\d\\d)' /* 275.97: позже — ?v сборки сверки */).test(INDEX0), '0. ' + f + ' — ?v поднят');
       const ta = D('tools/text_audit.py');

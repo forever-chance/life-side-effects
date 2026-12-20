@@ -24,7 +24,7 @@ const sh = cmd => { try { return { ok: true, out: cp.execSync(cmd, { cwd: ROOT, 
     const v = f => (INDEX.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=([^"]*)"')) || [])[1];
     const F = ['demography165.js', 'names271.js', 'names271-data.js', 'country357-data.js', 'reference-data190.js', 'portraits33.js', 'portraits49.js'];
     check(F.every(f => +v(f) >= (f === 'names271-data.js' ? 388 : 389) /* 388: names271-data.js правлен ещё раз в 388 (вышла после 389) */), '0. ?v=389 у правленых файлов', F.map(f => f + '=' + v(f)));
-    check(/life-offline-317\.(15[7-9]|1[6-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш 317.157 или новее');
+    check(/life-offline-317\.(15[7-9]|1[6-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш 317.157 или новее');
     check(BASE || (local('CHANGES-389.txt') || '').length > 300, '0. CHANGES-389.txt');
     check(BASE || /389 «Корё-сарам и северокорейцы»/.test((local('CLAUDE.md') || '').split('\n## ')[0]), '0. CLAUDE.md: 389 наверху');
     const b = sh('python3 tools/names271_build.py --check');

@@ -54,7 +54,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')), '0. ?v=356 у правленых файлов (или новее, 374: и точечные NNN.N)', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')));
     const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), A = JSON.parse(oa);
     check(!BASE && A.includes('countries-registry.js') && !/\n$/.test(oa) && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/, /.test(oa), '0. offline-assets.json: реестр есть, одна строка, по алфавиту');
-    check(!BASE && /life-offline-317\.(12\d|1[3-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.120 или новее');
+    check(!BASE && /life-offline-317\.(12\d|1[3-9]\d|[2-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.120 или новее');
     const files = ['countries-registry.js', ...Object.keys(CHANGED), 'tools/lib/countries.js'];
     const look = files.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. нет lookbehind (Safari до 16.4)', look);

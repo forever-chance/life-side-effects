@@ -139,9 +139,9 @@ async function page(browser, { country = 'kr', seed = 354, gender = 'f', on = tr
     check(BASE || w > 0 && w < g && order.indexOf('mirror342-win.js') < w, '0. idol354-win.js — после mirror342-win.js, до gate277b.js');
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['idol354.js', 'idol354-data.js', 'idol354-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, одна строка, по порядку');
-    check(BASE || /life-offline-317\.(11[7-9]|1[2-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.117 или новее)');
+    check(BASE || /life-offline-317\.(11[7-9]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.117 или новее)');
     const dd = D('director277-data.js');
-    check(BASE || /fn:'idol354m'/.test(dd) && /pendingClass277\.idol354='answer'/.test(dd) && /freqTable277\.idol354/.test(dd) && /thought277\.own\.idol354/.test(dd) && /director277-data\.js\?v=317\.(11[7-9]|1[2-9]\d)/.test(INDEX0), '0. director277-data.js: классы записей, окна, частота, мысли 354; ?v=317.117 или новее');
+    check(BASE || /fn:'idol354m'/.test(dd) && /pendingClass277\.idol354='answer'/.test(dd) && /freqTable277\.idol354/.test(dd) && /thought277\.own\.idol354/.test(dd) && /director277-data\.js\?v=317\.(11[7-9]|1[2-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: классы записей, окна, частота, мысли 354; ?v=317.117 или новее');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'idol354-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'idol354-data\.js'/.test(ta), '0. idol354-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(BASE || /idol354:\s*354/.test(D('tools/order_check.js')), '0. order_check: LATE.idol354');

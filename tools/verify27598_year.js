@@ -75,7 +75,7 @@ async function page(browser, { country = 'es', seed = 2798, gender = 'f' } = {})
       check(a >= 0 && j === a + 1 && q > j && k > q && ORD.tail(order, j, order.indexOf('bootstrap61.js')), '0. fixes27598.js — после fixes27597.js, перед fixes27590*.js и forks306.js', order.slice(a, q + 1));
       const off = JSON.parse(D('offline-assets.json'));
       check(off.includes('fixes27598.js') && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: fixes27598.js, по алфавиту, одна строка');
-      check(/life-offline-317\.(11[1-9]|1[2-9]\d)/.test(D('offline-worker.js')), '0. кэш offline-worker.js — 317.111 или новее' /* 350: ≥ */);
+      check(/life-offline-317\.(11[1-9]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. кэш offline-worker.js — 317.111 или новее' /* 350: ≥ */);
       check(/year27598/.test(D('tools/harness.js')), '0. tools/harness.js считает __year27598 ошибкой');
     }
     const { pg, ctx, errors } = await page(browser);

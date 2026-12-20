@@ -119,13 +119,13 @@ function SETUP() {
       check(BASE || d > v && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k) && ORD.tail(order, v, k) && ORD.tail(order, order.indexOf('char382.js'), k), '0. plans385-data.js и plans385.js — после view383.js, перед nk390, fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['plans385.js', 'plans385-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по порядку');
-      check(BASE || /life-offline-317\.(16[1-9]|1[7-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.161 или новее)');
+      check(BASE || /life-offline-317\.(16[1-9]|1[7-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.161 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'plans385-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'plans385-data\.js'/.test(D('tools/text_audit.py')), '0. plans385-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('plans385.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('plans385-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.plans385/.test(src), '0. продолжение 274 снимает s.plans385');
-      check(BASE || /\['answer',\{fn:'plans385'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(16[1-9]|1[7-9]\d)/.test(INDEX0), '0. запись — ответ (источник plans385), director277-data.js ?v поднят');
+      check(BASE || /\['answer',\{fn:'plans385'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(16[1-9]|1[7-9]\d|[2-9]\d\d)/.test(INDEX0), '0. запись — ответ (источник plans385), director277-data.js ?v поднят');
       check(BASE || /\['plans385','Свои планы'\]/.test(D('fixes351-data.js')), '0. «Что изменилось» 351 — подпись «Свои планы»');
       check(BASE || /plans385: 385/.test(D('tools/order_check.js')), '0. order_check: LATE.plans385');
       check(BASE || /plans385/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-385.txt')), '0. CLAUDE.md и CHANGES-385.txt');

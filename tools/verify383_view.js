@@ -120,14 +120,14 @@ function SETUP() {
       check(BASE || d > t79 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. view383-data.js и view383.js — после turn379.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['view383.js', 'view383-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(15[6-9]|1[6-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.156 или новее)');
+      check(BASE || /life-offline-317\.(15[6-9]|1[6-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.156 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'view383-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'view383-data\.js'/.test(D('tools/text_audit.py')), '0. view383-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /view383: 383/.test(D('tools/order_check.js')), '0. LATE.view383 = 383 в order_check.js');
       const src = BASE ? '' : D('view383.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('view383-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       const dd = D('director277-data.js');
-      check(BASE || /\['answer',\{fn:'view383'\}\]/.test(dd) && /thought277\.own\.view383/.test(dd) && /director277-data\.js\?v=317\.(15[6-9]|1[6-9]\d)/.test(INDEX0), '0. классы записей и мыслей — в director277-data.js, ?v=317.156+');
+      check(BASE || /\['answer',\{fn:'view383'\}\]/.test(dd) && /thought277\.own\.view383/.test(dd) && /director277-data\.js\?v=317\.(15[6-9]|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей и мыслей — в director277-data.js, ?v=317.156+');
       const C = require('./lib/countries.js');
       const vm = require('vm'), box = {}; vm.createContext(box); vm.runInContext(D('view383-data.js') + ';this.V=view383Country;', box);
       check(BASE || C.ALL.every(cc => box.V && box.V[cc] && Number.isFinite(box.V[cc].world) && Number.isFinite(box.V[cc].trust)), '0. view383Country — все страны реестра', C.ALL.filter(cc => !box.V?.[cc]));
@@ -136,7 +136,7 @@ function SETUP() {
       const first = git('log --diff-filter=A --format=%H -- view383.js').split('\n').filter(Boolean).pop(), last = git('log -1 --format=%H -- CHANGES-383.txt');
       const mine = first && last ? git('diff --name-only ' + first + '^ ' + last + ' -- "*.js"').split('\n').filter(f => f && !f.includes('/') && order.includes(f)) : [];
       const vOf = f => (INDEX0.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=([^"]*)"')) || [])[1] || '';
-      const badV = mine.filter(f => f === 'director277-data.js' ? !/^317\.(15[6-9]|1[6-9]\d)/.test(vOf(f)) : !(parseFloat(vOf(f)) >= 383));
+      const badV = mine.filter(f => f === 'director277-data.js' ? !/^317\.(15[6-9]|1[6-9]\d|[2-9]\d\d)/.test(vOf(f)) : !(parseFloat(vOf(f)) >= 383));
       check(BASE || (mine.length >= 3 && !badV.length), '0. ?v=383 у правленых самой 383 (по её коммитам; director277-data.js — 317.x)', mine.map(f => f + '=' + vOf(f)));
       check(BASE || /view383/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-383.txt')) && /verify383_view/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-383.txt, release-suite');
     }

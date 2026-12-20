@@ -100,9 +100,9 @@ async function page(browser, { country = 'de', seed = 343, gender = 'f', on = tr
       check(BASE || d > 0 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. practice343-data.js и practice343.js — после family340/divorce341/mirror342, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['practice343.js', 'practice343-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку, без перевода строки');
-      check(BASE || /life-offline-317\.(10[2-9]|1[1-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.102 или новее)');
+      check(BASE || /life-offline-317\.(10[2-9]|1[1-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.102 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /Своя практика\|Первый клиент/.test(dd) && /Тихий сезон · /.test(dd) && /director277-data\.js\?v=317\.(10[2-9]|1[1-9]\d)/.test(INDEX0), '0. director277-data.js: классы записей 343, ?v=317.102 или новее');
+      check(BASE || /Своя практика\|Первый клиент/.test(dd) && /Тихий сезон · /.test(dd) && /director277-data\.js\?v=317\.(10[2-9]|1[1-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: классы записей 343, ?v=317.102 или новее');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'practice343-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'practice343-data\.js'/.test(ta), '0. practice343-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /practice343:\s*343/.test(D('tools/order_check.js')), '0. order_check: LATE.practice343');

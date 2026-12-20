@@ -102,7 +102,7 @@ async function helpers(pg) {
       check(BASE || d > f80 && (c82 < 0 ? d === f80 + 1 : d === c82 + 1) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. fixes381-data.js и fixes381.js — после fixes380.js и char382*.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fixes381.js', 'fixes381-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(15[4-9]|1[6-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.154 или новее)');
+      check(BASE || /life-offline-317\.(15[4-9]|1[6-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.154 или новее)');
       check(BASE || /fixes27526\.js\?v=381/.test(INDEX0) && /kidWide381/.test(D('fixes27526.js')), '0. fixes27526.js — ?v=381, точечная правка 381');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes381-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'fixes381-data\.js'/.test(D('tools/text_audit.py')), '0. fixes381-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /__month381/.test(D('tools/harness.js')), '0. tools/harness.js считает window.__month381 ошибкой');

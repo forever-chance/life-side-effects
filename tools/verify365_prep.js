@@ -63,7 +63,7 @@ const NEWCC = 'xn';
     const INDEX = rd('index.html') || '';
     const bad = CHANGED.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[5-9]|3[7-9]\\d)"').test(INDEX)); /* 366: или новее */
     check(!bad.length, '0. ?v=365 у правленых файлов игры (' + CHANGED.join(', ') + ')', bad);
-    check(!BASE && /life-offline-317\.(129|1[3-9]\d)'/.test(local('offline-worker.js') || ''), '0. кэш life-offline-317.129');
+    check(!BASE && /life-offline-317\.(129|1[3-9]\d|[2-9]\d\d)'/.test(local('offline-worker.js') || ''), '0. кэш life-offline-317.129');
     check(!BASE && !!local('CHANGES-365.txt'), '0. CHANGES-365.txt');
     const claude = local('CLAUDE.md') || '';
     check(!BASE && /Текущая сборка — 3(6[5-9]|[7-9]\d)/.test(claude.slice(0, 600)) /* 366: наверху уже следующая; 370: и после 369 */ && /Новая страна: подготовка с 365/.test(claude) && /verify_newcountry/.test(claude) && /probe360_family/.test(claude), '0. CLAUDE.md: 365 наверху и раздел «Новая страна: подготовка» (verify_newcountry, подбор nu)');

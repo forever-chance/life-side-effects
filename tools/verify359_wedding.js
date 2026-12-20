@@ -125,7 +125,7 @@ const EXTRA = () => {
       check(BASE || w >= 0 && w < g && d >= 0 && j === d + 1 && j < k && d > order.indexOf('fixes27599.js') && require('./order_check').tail(order, j, k), '0. wedding359-win.js до gate277b.js; wedding359-data.js и wedding359.js — после 357, перед forks306.js', order.slice(Math.max(0, d - 2), j + 3));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || ['wedding359.js', 'wedding359-data.js', 'wedding359-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
-      check(BASE || /life-offline-317\.(12[3-9]|1[3-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.123 или новее)');
+      check(BASE || /life-offline-317\.(12[3-9]|1[3-9]\d|[2-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.123 или новее)');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'wedding359-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'wedding359-data\.js'/.test(ta), '0. wedding359-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['wedding359.js', 'wedding359-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

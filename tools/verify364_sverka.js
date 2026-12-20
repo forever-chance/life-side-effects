@@ -70,7 +70,7 @@ async function page(browser, country = 'ru', age = '30') {
     check(!bad.length, '0. ?v=364 у новых и правленых файлов', bad);
     const off = JSON.parse(rd('offline-assets.json') || '[]');
     check(!BASE && ['fixes364-data.js', 'fixes364.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');
-    check(!BASE && /life-offline-317\.(12[89]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.128 или новее');
+    check(!BASE && /life-offline-317\.(12[89]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.128 или новее');
     const ta = rd('tools/text_audit.py') || '';
     check(!BASE && /LIVE_DATA = \{[^}]*'fixes364-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes364-data\.js'/.test(ta), '0. fixes364-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(!BASE && /fixes364: 364/.test(rd('tools/order_check.js') || '') && /verify364_sverka/.test(rd('docs/handoff/release-suite.sh') || ''), '0. order_check LATE и release-suite');

@@ -339,6 +339,8 @@ function studyMonth97(){
  // Когда учебное разрешение одобрено впервые замечено (going345: месяц на начало переезда).
  {const ap={};for(const q of x.permitApplications||[])if(q&&q.kind==='study'&&q.status==='approved')ap[q.id]=fin97(z.appr?.[q.id],t97());if(Object.keys(ap).length)z.appr=ap;else delete z.appr;}
  if(!t){delete z.study;return;}
+ // 395.5: учёба идёт — прежняя отметка отпуска или перерыва устарела (pauseStudy16 и tuitionConsume44 её не снимают); иначе выезд и возвращение считали её отпуском и отчисляли.
+ if(t.status!=='paused'&&t.leave29&&!t.financePause44)delete t.leave29;
  // Уехали из города программы — учёба на паузе (а не «идёт»), вернулись — снова идёт.
  if(t.status!=='paused'&&!t.draft333&&String(t.blocked||'').startsWith('Нужны проживание')&&farProg97(t)&&!(typeof courtCustody94==='function'&&courtCustody94())){
   t.status='paused';t.away97={t:t97(),city:progCity97(t),leave:!!t.leave29};t.leave29??={started:t97(),review:t97()+KS97.away};pauseTasks97(t,true);

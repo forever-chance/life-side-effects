@@ -82,7 +82,7 @@ async function page(browser, { country = 'ru', seed = 373, gender = 'f', age = 3
     check(!BASE && ORD.tail(order, 'fixes373.js', 'bootstrap61.js') && ORD.tail(order, 'prof371.js', 'bootstrap61.js'), '0. order_check: после fixes373 — только допустимое', ORD.bad(order, 'fixes373.js', 'bootstrap61.js'));
     check(!BASE && /fixes373-data\.js\?v=373/.test(INDEX0) && /fixes373\.js\?v=373/.test(INDEX0) && ['elder311-data.js', 'finale309-data.js', 'fertility335.js'].every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=3(7[3-9]|[89]\\d)').test(INDEX0)), '0. ?v=373 у новых и правленых файлов');
     const oa = D('offline-assets.json');
-    check(!BASE && /"fixes373-data\.js"/.test(oa) && /"fixes373\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(139|1[4-9]\d)'/.test(D('offline-worker.js')), '0. offline-assets.json одной строкой, кэш 317.139');
+    check(!BASE && /"fixes373-data\.js"/.test(oa) && /"fixes373\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(139|1[4-9]\d|[2-9]\d\d)'/.test(D('offline-worker.js')), '0. offline-assets.json одной строкой, кэш 317.139');
     check(!BASE && /'fixes373-data\.js'/.test(D('tools/text_audit.py')), '0. text_audit: fixes373-data.js в LIVE_DATA');
     const src = D('fixes373.js') + D('fixes373-data.js');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. fixes373 — без Math.random и lookbehind');

@@ -135,7 +135,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(f >= 0 && d === f + 1 && j === d + 1 && q > j && k > q, '0. fixes27597-data.js, fixes27597.js — после fixes349.js, перед fixes27590*.js и forks306.js', order.slice(f, q + 1));
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27597-data.js', 'fixes27597.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-      check(/life-offline-317\.(11\d|1[2-9]\d)/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(11\d|1[2-9]\d)/.test(INDEX0), '0. кэш 317.110, director277-data ?v=317.110');
+      check(/life-offline-317\.(11\d|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(11\d|1[2-9]\d|[2-9]\d\d)/.test(INDEX0), '0. кэш 317.110, director277-data ?v=317.110');
       check(['taxes266.js', 'fixes27514.js', 'circles347-data.js', 'circles347.js', 'admission345.js', 'fixes27590-q.js'].every(x => { const m = INDEX0.match(new RegExp(x.replace(/\./g, '\\.') + '\\?v=([\\d.]+)')); return m && +m[1].split('.')[0] >= (m[1].startsWith('275') ? 27597 : 300); }), '0. ?v= не ниже 27597 у правленых файлов'); /* 369: версия растёт со сборками */
       const src = D('fixes27597.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes27597-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
@@ -446,6 +446,11 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
           studyStart16(B.a.id, 'self'); __close();
           const t2 = path16().study; s.housing.city = other; __month(); const a2 = t2.status;
           s.housing.city = home; __month(); out.plain = { away: a2, back: t2.status };
+          // д) 395.5: отпуск был давно и кончился, а отметка leave29 осталась (pauseStudy16 её не снимает) — выезд и возвращение: учёба снова идёт, не отчисляют
+          t2.leave29 = { started: s.clock.ticks - 30, review: s.clock.ticks - 18 }; __month(); const l2 = !!t2.leave29;
+          s.housing.city = other; __month(); __month(); s.housing.city = home; __month();
+          for (let i = 0; i < 4 && path16().study === t2; i++) __month();
+          out.stale = { cleared: !l2, st: t2.status, same: path16().study === t2, expel: !!__rec(/^Отчисление · /) };
         }
         out.bad = __bad();
         return out;
@@ -457,6 +462,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         check(r.leave0 === 'paused' && r.away.st === 'paused' && r.away.leave, '7в. академический отпуск, выезд — учёба на паузе, отпуск помнится', r);
         check(r.back.st === 'paused' && r.back.leave29 && r.back.started && !r.back.away && !r.back.rec, '7в. вернулись в город программы — отпуск продолжается, срок прежний', r.back);
         check(!r.plain || (r.plain.away === 'paused' && r.plain.back === 'active'), '7г. выезд без отпуска — вернулись, учёба снова идёт', r.plain);
+        check(!r.stale || (r.stale.cleared && r.stale.st === 'active' && r.stale.same && !r.stale.expel), '7д. 395.5: старая отметка отпуска при идущей учёбе снимается — выезд и возвращение не отчисляют', r.stale);
         check(!r.bad.length, '7. без NaN', r.bad);
       }
       await done(ctx, errors, 7);

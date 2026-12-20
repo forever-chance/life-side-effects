@@ -177,7 +177,7 @@ function SETUP() {
       check(BASE || d > t79 && d > f80 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. char382-data.js и char382.js — после turn379.js и fixes380.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['char382.js', 'char382-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(15[3-9]|1[6-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.153 или новее)');
+      check(BASE || /life-offline-317\.(15[3-9]|1[6-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.153 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'char382-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'char382-data\.js'/.test(D('tools/text_audit.py')), '0. char382-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /char382: 382/.test(D('tools/order_check.js')), '0. LATE.char382 = 382 в order_check.js');
       const src = BASE ? '' : D('char382.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -185,7 +185,7 @@ function SETUP() {
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.char382/.test(src), '0. продолжение 274 снимает s.char382');
       const dd = D('director277-data.js');
-      check(BASE || /\['answer',\{fn:'char382',g:'Решение'\}\]/.test(dd) && /\['ordinary',\{fn:'char382'\}\]/.test(dd) && /personKey277=\/\^\(Вы решили сами\|/.test(dd) && /director277-data\.js\?v=317\.(15[3-9]|1[6-9]\d)/.test(INDEX0), '0. классы записей «Вы решили сами» — строками в director277-data.js, ?v поднят');
+      check(BASE || /\['answer',\{fn:'char382',g:'Решение'\}\]/.test(dd) && /\['ordinary',\{fn:'char382'\}\]/.test(dd) && /personKey277=\/\^\(Вы решили сами\|/.test(dd) && /director277-data\.js\?v=317\.(15[3-9]|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей «Вы решили сами» — строками в director277-data.js, ?v поднят');
       let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py --examples', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
       check(BASE || !/char382/.test(audit), '0. text_audit: по char382 — 0', (audit.match(/.*char382.*/g) || []).slice(0, 4));
       // Черты: у каждого ключа char.* один знак (275.65 — пар не нужно).

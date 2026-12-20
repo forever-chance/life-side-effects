@@ -104,7 +104,7 @@ async function page(browser, { country = 'tr', seed = 349, bg = 'mid', age = '25
   check(['trips272.js', 'fixes2737.js', 'visas86.js', 'windows273.js', 'individual.js', 'vehicles56.js', 'money344.js', 'vehicle-catalog56.js', 'pedagogy319-data.js', 'prof321-data.js', 'fixes27581-data.js', 'romance316-data.js', 'grad322-data.js']
     .every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(349|27[5-9]\\d\\d|3[5-9]\\d)"' /* 275.97: позже — ?v сборки сверки; 357: и сборок 35x */).test(idx)), '0. index.html: ?v=349 у правленых файлов');
   const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8');
-  check(!BASE && /"fixes349-data\.js"/.test(oa) && /"fixes349\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(109|1[1-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json одной строкой, кэш 317.109');
+  check(!BASE && /"fixes349-data\.js"/.test(oa) && /"fixes349\.js"/.test(oa) && !/\n$/.test(oa) && /life-offline-317\.(109|1[1-9]\d|[2-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. offline-assets.json одной строкой, кэш 317.109');
   if (!BASE) {
     let ok = true, out = '';
     try { out = cp.execSync('node tools/country_passport.js --check --strict', { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString(); } catch (e) { ok = false; out = String(e.stdout || e.message).split('\n').filter(l => /ДЫРА (it|au|tr|za|th|no|in|id|eg|ma|pl) /.test(l)).slice(0, 12).join('; '); }

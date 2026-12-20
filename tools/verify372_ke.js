@@ -40,7 +40,7 @@ if (on(0)) {
   check(F.every(f => +v(f) >= 372), '0. ?v=372 (или новее) у новых и правленых файлов', F.map(f => f + '=' + v(f)));
   let assets = []; try { assets = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
   check(['business372-data.js', 'fixes372-data.js', 'fixes372.js'].every(f => assets.includes(f)), '0. офлайн: три новых файла в offline-assets.json');
-  check(/life-offline-317\.(13[8-9]|1[4-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.138 или новее');
+  check(/life-offline-317\.(13[8-9]|1[4-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.138 или новее');
   check(/fixes372-data\.js'/.test(rd('tools/text_audit.py') || '') && /business372-data\.js'/.test(rd('tools/text_audit.py') || ''), '0. text_audit: fixes372-data.js и business372-data.js в LIVE_DATA');
   check(/\(\?<[=!]/.test((rd('fixes372.js') || '') + (rd('fixes372-data.js') || '') + (rd('business372-data.js') || '')) === false, '0. новые файлы — без lookbehind');
   check(BASE || (local('CHANGES-372.txt') || '').length > 500, '0. CHANGES-372.txt');

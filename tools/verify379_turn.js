@@ -136,7 +136,7 @@ function SETUP() {
       check(BASE || w > w63 && w < g, '0. turn379-win.js — после step363-win.js, до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['turn379.js', 'turn379-data.js', 'turn379-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(149|1[5-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.149 или новее)');
+      check(BASE || /life-offline-317\.(149|1[5-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.149 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'turn379-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'turn379-data\.js'/.test(D('tools/text_audit.py')), '0. turn379-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /turn379: 379/.test(D('tools/order_check.js')), '0. LATE.turn379 = 379 в order_check.js');
       const src = BASE ? '' : D('turn379.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -144,7 +144,7 @@ function SETUP() {
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.turn379/.test(src), '0. продолжение 274 снимает s.turn379');
       const dd = D('director277-data.js');
-      check(BASE || /pendingClass277\.turn379='answer'/.test(dd) && /\['important',\{fn:'turn379'\}\]/.test(dd) && /thought277\.own\.turn379/.test(dd) && /freqTable277\.turn379/.test(dd) && /director277-data\.js\?v=317\.(149|1[5-9]\d)/.test(INDEX0), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.149)');
+      check(BASE || /pendingClass277\.turn379='answer'/.test(dd) && /\['important',\{fn:'turn379'\}\]/.test(dd) && /thought277\.own\.turn379/.test(dd) && /freqTable277\.turn379/.test(dd) && /director277-data\.js\?v=317\.(149|1[5-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.149)');
       check(BASE || /turn379/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-379.txt')) && /verify379_turn/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-379.txt, release-suite');
     }
 

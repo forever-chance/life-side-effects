@@ -98,7 +98,7 @@ async function page(browser, { country = 'ru', seed = 375, gender = 'f', on = tr
       check(BASE || d > f73 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. fixes375-data.js и fixes375.js — после fixes373.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fixes375.js', 'fixes375-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(14[6-9]|1[5-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.146 или новее)');
+      check(BASE || /life-offline-317\.(14[6-9]|1[5-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.146 или новее)');
       check(BASE || /fixes350\.js\?v=375/.test(INDEX0), '0. fixes350.js — ?v=375');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes375-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'fixes375-data\.js'/.test(D('tools/text_audit.py')), '0. fixes375-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('fixes375.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

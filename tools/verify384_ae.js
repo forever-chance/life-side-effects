@@ -68,7 +68,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(38[4-9]|39\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=384 у правленых файлов игры (' + game.length + ')', bad);
-    check(/life-offline-317\.(15[2-9]|1[6-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.152 или новее');
+    check(/life-offline-317\.(15[2-9]|1[6-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.152 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';

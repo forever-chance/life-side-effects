@@ -54,7 +54,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     check(!BASE && (game.length >= 30 || !!git('CHANGES-357.txt') /* 365: REF уже с 357 — правки позже */) && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')));
     let A = []; try { A = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
     check(NEW.every(f => A.includes(f)) && JSON.stringify(A) === JSON.stringify([...A].sort()), '0. offline-assets.json: три новых файла, по алфавиту');
-    check(/life-offline-317\.(12[1-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.121 или новее');
+    check(/life-offline-317\.(12[1-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.121 или новее');
     const look = [...NEW, 'countries-registry.js'].filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length && NEW.every(f => rd(f)), '0. новые файлы есть, без lookbehind', look);
     let es = ''; try { acorn.parse(rd('countries-registry.js') || '', { ecmaVersion: 2015 }); } catch (e) { es = e.message; }

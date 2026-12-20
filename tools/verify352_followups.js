@@ -103,9 +103,9 @@ async function page(browser, { country = 'de', seed = 352, gender = 'f', on = tr
       check(BASE || d > f50 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. followups352-data.js и followups352.js — после fixes350.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['followups352.js', 'followups352-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по порядку');
-      check(BASE || /life-offline-317\.(11[4-9]|1[2-9]\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.114 или новее)');
+      check(BASE || /life-offline-317\.(11[4-9]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.114 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /fn:'fu352',g:'Своё дело'/.test(dd) && /director277-data\.js\?v=317\.(11[4-9]|1[2-9]\d)/.test(INDEX0), '0. director277-data.js: классы источника fu352, ?v поднят');
+      check(BASE || /fn:'fu352',g:'Своё дело'/.test(dd) && /director277-data\.js\?v=317\.(11[4-9]|1[2-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: классы источника fu352, ?v поднят');
       check(BASE || /LIVE_DATA = \{[^}]*'followups352-data\.js'/.test(D('tools/text_audit.py')), '0. followups352-data.js — в LIVE_DATA text_audit');
       check(BASE || /followups352: 352/.test(D('tools/order_check.js')), '0. order_check.js: LATE.followups352 = 352');
       const src = BASE ? '' : D('followups352.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

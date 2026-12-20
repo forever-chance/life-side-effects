@@ -53,7 +53,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36\\d|3[7-9]\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"').test(INDEX || '')); /* 361: у director277-data.js ?v — по номеру кэша (317.125 и новее); 366.1: точечная сборка (?v=366.1) тоже */
     check(!BASE && game.length >= 25 && !bad.length, '0. ?v=360 у правленых файлов игры (' + game.length + ')', bad);
-    check(/life-offline-317\.(12[4-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.124 или новее');
+    check(/life-offline-317\.(12[4-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.124 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';

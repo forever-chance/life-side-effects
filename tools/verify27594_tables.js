@@ -82,7 +82,7 @@ async function page(browser, { country = 'kr', seed = 27594, inf = process.env.I
   const f82 = rd('fixes27582-data.js');
   check(/no:\{d:2\/3,c:'B'\}[^\n]*15 G[^\n]*arveloven/.test(f82) && /tr:\{d:\.5,sp:1,pa:\.25,c:'A'\}/.test(f82), '0. forced27582: комментарий Норвегии — 15 G на ребёнка; tr.sp не тронут (sp:1)');
   check(DATA.every(f => new RegExp(f.replace('.', '\\.') + '\\?v=(27594|27595|27596|3\\d\\d)"').test(INDEX)), '0. index.html: ?v=27594 (или новее — 349 и дальше) у шести правленых data-файлов');
-  check(/life-offline-317\.(9[3-9]|1\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш офлайн-версии — life-offline-317.93 или новее');
+  check(/life-offline-317\.(9[3-9]|1\d\d|[2-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш офлайн-версии — life-offline-317.93 или новее');
   check(fs.existsSync(path.join(ROOT, 'CHANGES-27594.txt')) && /275\.94/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')), '0. CHANGES-27594.txt и абзац CLAUDE.md');
 
   // ---------- 1. Старое сохранение: срок визы выпускника держится ----------

@@ -64,7 +64,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[8-9]|3[6-9]\\d)"').test(INDEX || ''));
     check(!BASE && (game.length >= 60 || !!git('CHANGES-358.txt') /* 360: REF уже с 358 — правки позже */) && !bad.length, '0. ?v=358 у правленых файлов игры (' + game.length + ')', bad);
-    check(/life-offline-317\.(12[2-9]|1[3-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.122 или новее');
+    check(/life-offline-317\.(12[2-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.122 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
     check(!look.length, '0. правленые файлы — без lookbehind', look);
     const claude = rd('CLAUDE.md') || '';
