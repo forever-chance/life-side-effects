@@ -140,6 +140,8 @@ function value378(t=t378(),cc=s.country,kind){
  return v;
 }
 function basis378(kind){let b=0;for(const h of hold378())if(!kind||h.k===kind)b+=fin378(h.b)*fx378(h.cc,s.country);return b;}
+// 388: «налог с прибыли …» — только где налог есть (в ОАЭ его нет).
+function tx378(t){return taxRate378()>0?t:String(t).replace(/[;,]\s*налог с прибыли[^;]*$/,'');}
 function taxRate378(){return fin378(typeof taxRate266==='function'?taxRate266(s.country):.13);}
 // Сколько придёт по заявке w (в деньгах страны, где вы живёте): по цене её месяца, налог — с прибыли.
 function wNet378(w){
@@ -236,11 +238,11 @@ function outerLines378(L){
   for(const w of rd378()?.w||[]){
    if(eff378(w)!==t)continue;
    const r=wNet378(w);
-   if(r.net>=.5)L.inc.push({id:'invest378w',label:fill378(T378.line.out,{K:kname378(w.k)}),v:r.net,note:fill378(T378.line.outNote,{N:money378(r.tax)})});
+   if(r.net>=.5)L.inc.push({id:'invest378w',label:fill378(T378.line.out,{K:kname378(w.k)}),v:r.net,note:tx378(fill378(T378.line.outNote,{N:money378(r.tax)}))});
   }
   const sp=spendPlan378();
   if(sp.v>=.5)L.out.push({id:'spend378',label:T378.line.spend,v:sp.v,note:fill378(T378.line.spendNote,{Y:years(Math.round(C378.spend.keep/12))})});
-  if(sp.net>=.5)L.inc.push({id:'spend378s',label:T378.line.sell,v:sp.net,note:fill378(sp.fill>=.5?T378.line.fillNote:T378.line.sellNote,{N:money378(sp.tax)})});
+  if(sp.net>=.5)L.inc.push({id:'spend378s',label:T378.line.sell,v:sp.net,note:tx378(fill378(sp.fill>=.5?T378.line.fillNote:T378.line.sellNote,{N:money378(sp.tax)}))});
  }catch(e){console.error(e);}
  return L;
 }
@@ -418,7 +420,7 @@ function investMenu378(){
  for(const fr of C378.out){
   const why=young||(hv>=1?'':fill378(T.outWhy,{K:kname378(k)}));
   const v=hv*fr,label=fr>=1?fill378(T.outAll,{S:money378(v)}):fill378(T.out,{F:T.outFr[String(fr)]||'',S:money378(v)});
-  opts.push({label,disabled:!!why,why,hint:why||fill378(T.outHint,{N:money378(Math.max(0,(v-hb*fr)*taxRate378()))}),fn:()=>{out378(k,fr);investMenu378();}});
+  opts.push({label,disabled:!!why,why,hint:why||tx378(fill378(T.outHint,{N:money378(Math.max(0,(v-hb*fr)*taxRate378()))})),fn:()=>{out378(k,fr);investMenu378();}});
  }
  const a=rd378()?.auto;
  for(const m of C378.auto){

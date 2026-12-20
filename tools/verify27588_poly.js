@@ -152,7 +152,7 @@ async function page(browser, { country = 'de', seed = 27588, age = '18', gender 
         const a = Object.keys(cx.L).sort(), b = Object.keys(cx.M).sort();
         check(a.length >= require("./lib/countries").ALL.length /* 358: и заводимые (kz); 365: все готовые страны есть, новые (заводимые) — по мере данных */ && JSON.stringify(a) === JSON.stringify(b), '0. закон о втором браке — на все 25 стран', a);
         const allowed = a.filter(k => cx.L[k].s.length);
-        check(JSON.stringify(allowed) === JSON.stringify(['eg', 'id', 'in', 'ke', 'ma', 'za']) /* 372: и Кения (Marriage Act 2014 — обычный и мусульманский брак, 366) */, '0. второй брак законен только в eg, id, in, ke, ma, za', allowed);
+        check(JSON.stringify(allowed) === JSON.stringify(['ae', 'eg', 'id', 'in', 'ke', 'ma', 'za']) /* 388: и ОАЭ (384, закон о личном статусе 2005); 372: и Кения (Marriage Act 2014 — обычный и мусульманский брак, 366) */, '0. второй брак законен только в ae, eg, id, in, ke, ma, za', allowed);
         check(a.every(k => /^[ABC]$/.test(cx.L[k].c)), '0. уверенность у каждой строки');
       }
     }

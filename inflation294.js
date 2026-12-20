@@ -941,7 +941,7 @@ function pricesText294(){
   const ms=pr.m?.map(m=>mm[m-1])||[],when=ms.length>1?ms.slice(0,-1).join(', ')+' и '+ms[ms.length-1]:ms[0];
   parts.push(pr.k==='none'||!pr.m?.length?'Пенсию '+inCountry27536(cc)+' не пересчитывают: с годами она стоит меньше.':'Пенсию пересчитывают '+(ms.length>1?'в '+when+' — '+how+', рост за год делится между ними поровну':'каждый год в '+when+' — '+how)+'.');
  }
- if(depOn294())parts.push('Проценты по вкладу — '+pctText294(dep294(cc))+'% годовых на деньги сверх запаса на 3 месяца расходов; налог с них — '+Math.round((typeof taxRate266==='function'?taxRate266():0)*100)+'% в конце года.');
+ if(depOn294())parts.push('Проценты по вкладу — '+pctText294(dep294(cc))+'% годовых на деньги сверх запаса на 3 месяца расходов'+((typeof taxRate266==='function'?taxRate266():0)>0?'; налог с них — '+Math.round(taxRate266()*100)+'% в конце года.':'; налога на них нет.') /* 388: «налог 0%» не пишется */);
  {const o=owedNow294();if(o>0)parts.push('Налог с процентов ещё не оплачен: '+money(o)+'. Его спишут, как только на счёте появятся деньги.');}
  return parts.join(' ');
 }

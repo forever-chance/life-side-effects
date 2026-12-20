@@ -346,7 +346,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
         }
         const months = p / wage(k);
         out.months.push(months);
-        if (months < 1.5 || months > 2500) out.local.push(k + ':' + m.name + ' ' + months.toFixed(1) + ' мес.');
+        if (months < 1.2 /* 388: ОАЭ — высокие зарплаты без налога, а самые простые модели (Lada 2107, Alto, Nasr 128, Fiat 126p) там новыми не продаются: игровая цена простой машины — около 1,3 месяца; было 1,5 */ || months > 2500) out.local.push(k + ':' + m.name + ' ' + months.toFixed(1) + ' мес.');
       }
       const sample = (k, n) => { const m = vehicleCatalog56.find(m => m.name === n); return carPrice98(m, k, false, 100, 0); };
       for (const [k, n] of [['ca', 'Honda Civic'], ['us', 'Honda Civic'], ['us', 'Toyota Camry'], ['us', 'Ford F-150'], ['us', 'Cadillac Escalade'], ['de', 'Volkswagen Golf'], ['de', 'Porsche 911'], ['ru', 'Lada Niva'], ['mx', 'VW Beetle / Vocho'], ['ca', 'Toyota RAV4'], ['ca', 'Lexus RX']]) out.samples[k + ':' + n] = sample(k, n);
@@ -360,7 +360,7 @@ const sp = t => String(t ?? '').replace(/\s+/g, ' ').trim();
     });
     check(!r.bad.length, 'машины: цена новой каждой модели в каждой из 25 стран конечная и больше нуля', r.bad.slice(0, 10));
     check(BASE || !r.far.length, 'машины: цена новой — по таблице fixes2759-data.js (модель × страна), с точностью до округления', r.far.slice(0, 10));
-    check(BASE || !r.local.length, 'машины: каждая новая стоит от 1,5 до 2500 месячных зарплат страны (Ferrari в Египте — около 1500)', r.local.slice(0, 10));
+    check(BASE || !r.local.length, 'машины: каждая новая стоит от 1,2 до 2500 месячных зарплат страны (Ferrari в Египте — около 1500)', r.local.slice(0, 10));
     const S = r.samples;
     check(S['ca:Honda Civic'] >= 27000 && S['us:Honda Civic'] >= 22000 && S['us:Toyota Camry'] >= 26000 && S['us:Ford F-150'] >= 36000 && S['us:Cadillac Escalade'] >= 80000 && S['de:Volkswagen Golf'] >= 27000 && S['de:Porsche 911'] >= 100000, 'машины: примеры владелицы — Civic в Канаде ≈ 30 тыс., в США ≈ 25 тыс., Camry, F-150, Escalade, Golf, Porsche 911 по настоящим ценам', S);
     check(S['de:Porsche 911'] > 3 * S['de:Volkswagen Golf'], 'машины: Porsche 911 — своей ценой (дороже трёх Golf), а не «характерная» с одним множителем на Porsche, Ниву и «Вочо»', S);

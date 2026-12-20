@@ -835,7 +835,7 @@ function royAt341(t){
   const x=by.get(r.b)||{t:r.t,v:0,left:0};x.v+=v;x.left=Math.max(x.left,r.from+r.n-t);by.set(r.b,x);
  }
  const out=[];
- for(const [b,x] of by)if(x.v>=.5)out.push({id:'roy341:'+b,label:fill341(T341.royLine,null,{T:'«'+String(x.t||'').replace(/[«»]/g,'')+'»'}),v:x.v,note:fill341(T341.royNote,null,{P:String(Math.round(rate*100)),M:String(x.left)})});
+ for(const [b,x] of by)if(x.v>=.5)out.push({id:'roy341:'+b,label:fill341(T341.royLine,null,{T:'«'+String(x.t||'').replace(/[«»]/g,'')+'»'}),v:x.v,note:fill341(rate>0?T341.royNote:T341.royNote0,null,{P:String(Math.round(rate*100)),M:String(x.left)}) /* 388: без «налога 0%» */});
  return out;
 }
 function royCharge341(t){

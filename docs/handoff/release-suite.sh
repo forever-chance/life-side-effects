@@ -272,6 +272,9 @@ run verify383_view env INF=off node tools/verify383_view.js
 # 390 «Семьи с Севера»: доля происхождения в kr, сцены героя-ребёнка и взрослого, деньги посредника = кнопка, шанс = исход, люди вокруг, без флага — s побайтово.
 run verify390_nk.inf node tools/verify390_nk.js
 run verify390_nk env INF=off node tools/verify390_nk.js
+# 388 «Сверка №24»: решения героя 382 не «прямые» для режиссёра, принятое место истекает, ОАЭ — кем рождается герой, пенсия гражданам, транслитерация.
+run verify388_sverka.inf node tools/verify388_sverka.js
+run verify388_sverka env INF=off node tools/verify388_sverka.js
 run passport_new_ar env CC=ar node tools/country_passport.js --check-new
 run verify_newcountry_ar env CC=ar REF=48f70e78 node tools/verify_newcountry.js   # REF — сборка 374 (последняя с ar ready:false)
 # 384 «ОАЭ, К0 и Д1»: данные основы ae, страна не готова; жизни других стран побайтово — с индексом и INF=off. verify_newcountry ae — после Д3 (паспорт --check-new падает на каталогах культуры).

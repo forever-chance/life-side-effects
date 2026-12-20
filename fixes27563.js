@@ -365,7 +365,7 @@ if(typeof pricesText294==='function')pricesText294=function(){
  if(depOn294()){
   const r=pctText294(dep294(cc));
   parts.push(r==='0'||+String(r).replace(',','.')===0?'Вклад сейчас процентов не даёт.'
-   :'Проценты по вкладу — '+r+'% годовых на деньги сверх запаса на 3 месяца расходов; налог с них — '+Math.round((typeof taxRate266==='function'?taxRate266():0)*100)+'% в конце года.');
+   :'Проценты по вкладу — '+r+'% годовых на деньги сверх запаса на 3 месяца расходов'+((typeof taxRate266==='function'?taxRate266():0)>0?'; налог с них — '+Math.round(taxRate266()*100)+'% в конце года.':'; налога на них нет.') /* 388: «налог 0%» не пишется */);
  }
  {const o=owedNow294();if(o>0)parts.push('Налог с процентов ещё не оплачен: '+money(o)+'. Его спишут, как только на счёте появятся деньги.');}
  return parts.join(' ');

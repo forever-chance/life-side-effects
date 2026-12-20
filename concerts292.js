@@ -460,7 +460,8 @@ if (concertBase292.startTask05) startTask05 = function (t, ...rest) {
 function concertHobbyStart292(x) {
   const con = x?.a ? concertById292(x.a, x.cc, x.city, x.ym) : null;
   const ratio = x?.r || Math.min(...concertsNow292().map(c => c.r), ticket292('club', false));
-  if (typeof canPay23 === 'function' && !canPay23(c().cost * ratio)) return toast('На билет пока не хватает денег.');
+  /* 388: гастролёр — проверка той же суммой, что спишут (price292 без корзины nu) */
+  if (typeof canPay23 === 'function' && !canPay23(con ? price292(con) : c().cost * ratio)) return toast('На билет пока не хватает денег.');
   if (s.clock.tasks.some(t => t.kind === 'hobby')) return toast('Одно занятие уже запланировано.');
   const label = con ? 'На концерте · ' + con.name : 'Сходить на концерт';
   s.clock.tasks.push({ startCostRatio: ratio, id: 'hobby-' + s.clock.ticks, kind: 'hobby', hobby: 'music', label, duration: 1, progress: 0, hours: 3, concert292: { ...(x || { auto: 1 }) } });

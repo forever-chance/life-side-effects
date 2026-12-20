@@ -99,7 +99,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
       out.cityMiss = []; out.geoMiss = []; out.placeMiss = []; out.counts = [];
       for (const k of cc) for (const city of cities[k]) {
         const list = cityAreas288(city);
-        if (list.length < 4 || list.length > 7 || list.some(a => a.cc !== k)) out.cityMiss.push(k + ':' + city + ':' + list.length);
+        if (list.length < 4 || list.length > (cities[k][0] === city ? 9 : 7) /* 388: главный город страны (Дубай) — до 9 районов; номера районов лежат в сохранениях — данные не урезаются */ || list.some(a => a.cc !== k)) out.cityMiss.push(k + ':' + city + ':' + list.length);
         const g = cityGeo288(city); if (!g || !['hot', 'cold', 'mild', 'mixed'].includes(g.climate)) out.geoMiss.push(city);
         if (!cityPlaces288(city).length) out.placeMiss.push(city);
         out.counts.push(list.length);
@@ -176,7 +176,7 @@ async function page(browser, { country = 'nl', seed = 288, width = 390, height =
     if (r.base) {
       check(false, 'районы есть (districts288.js)', 'area=' + r.area);
     } else {
-      check(r.countries === require('./lib/countries').ALL.length /* 360: и kz */ && !r.cityMiss.length && !r.geoMiss.length, 'данные: 25 стран, у каждого города 4–7 районов своей страны и cityGeo', { countries: r.countries, cityMiss: r.cityMiss, geoMiss: r.geoMiss });
+      check(r.countries === require('./lib/countries').ALL.length /* 360: и kz */ && !r.cityMiss.length && !r.geoMiss.length, 'данные: 25 стран, у каждого города 4–7 районов (главный город — до 9) своей страны и cityGeo', { countries: r.countries, cityMiss: r.cityMiss, geoMiss: r.geoMiss });
       check(!r.placeMiss.length, 'данные: вокруг каждого города есть городки или деревни', r.placeMiss);
       check(JSON.stringify(r.enum) === '["center","suburb"]' && r.named === 'Йордан' && !!r.place, 'districts: перечисляются только «Центр» и «Пригород», а называет любой район («Йордан») и место', { enum: r.enum, named: r.named, place: r.place });
       check(Math.abs(r.ratio.hist - r.ratio.histWant) < .03 && Math.abs(r.ratio.far - r.ratio.farWant) < .03 && Math.abs(r.ratio.buy - r.ratio.histWant) < .03, 'цена: район и деревня = цена города × множитель (' + r.ratio.histWant + ' / ' + r.ratio.farWant + ')', r.ratio);

@@ -56,6 +56,8 @@ for(const [key,k] of Object.entries(char382Kinds)){
 }
 function kindOf382(it){
  const r=it?.ref;if(!r)return null;
+ /* 388: «Конкурирующий оффер» каталога (E0020) — работа без проверок jobOffer: герой его сам не решает */
+ if(r.kind==='catalog245'&&String(it.q?.event??'')==='E0020')return null;
  for(const K of Object.values(K382)){
   if(!K.refs.includes(r.kind))continue;
   if(K.st&&it.q?.status!==K.st)continue;
@@ -74,12 +76,14 @@ function due382(it,K){
   if(ja&&q.id!=null&&Number.isFinite(ja[q.id]))return ja[q.id];
   const at=Number.isFinite(q.expires)?q.expires:Number.isFinite(q.decided)?q.decided:null;
   const C=typeof sv27575Cfg!=='undefined'?sv27575Cfg:{};
-  return at==null?null:at+(C.acceptedMonths||12);
+  return at==null?null:at+(C.acceptedMonths||12)-1; /* 388: 275.75 прячет пункт с at+13 — последний ход, когда он ещё виден, at+12; решается до него */
  }
  const e=Number.isFinite(it?.expires)?it.expires:Number.isFinite(it?.q?.expires)?it.q.expires:null;
  return e==null?null:e+(K.off??-1);
 }
 function refKey382(r){return r?r.kind+':'+r.id:'';}
+// 388: принятое место, которое ещё живо (275.75 прячет его после срока — оно больше не держит ни новую работу, ни поиск).
+function act382(kind,a){try{return a?.id!=null&&decisionActive24({kind,id:a.id});}catch(e){return true;}}
 function items382(){let L=[];try{L=decisionItems24()||[];}catch(e){L=[];}return L.filter(i=>i&&i.ref);}
 function itemOf382(ref,L){return (L||items382()).find(i=>refKey382(i.ref)===refKey382(ref))||null;}
 // Человек развилки (только чтение).
@@ -125,9 +129,12 @@ function yesWhy382(K,it){
   const now=nowPay382();
   if(now&&K.key!=='jobStart'&&vacPay382(q.vacancy)<C382.payDrop*now)return 'x.paydrop';
  }
- if(K.key==='study'&&(s.path16?.applications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'))return 'x.studyTaken';
+ if(K.key==='study'&&(s.path16?.applications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'&&act382('study',a)))return 'x.studyTaken';
  return '';
 }
+// 388: «это ваша семья» — только у развилок о помощи и встречах с близкими; «вы молоды» — у развилок о риске и новом.
+const K382kin=new Set(['elder','occasion','trip','birthday','loan','social','invite','step','kid','contact']);
+const K382young=new Set(['interview','jobOffer','study','cohabit','marry','children','pair','partnerMove','trip','catalog','street','pet','car','romance','vol','community','local']);
 // Множители по меткам: {tag, mul, w — почему}.
 function factors382(K,it){
  const F=[],add=(tag,mul,w)=>{if(Number.isFinite(mul)&&Math.abs(mul-1)>.001)F.push({tag,mul,w});};
@@ -142,15 +149,17 @@ function factors382(K,it){
  else if(M>24)add('thrift',.85,'c.rich');
  if(kidsHome382()){add('home',1.15,'c.kids');add('family',1.1,'c.kids');add('bold',.85,'c.kids');}
  if(s.age>=60){add('bold',.8,'c.old');add('home',1.15,'c.old');add('work',.8,'c.old');}
- else if(s.age<26)add('bold',1.12,'c.young');
+ else if(s.age<26&&K382young.has(K.key))add('bold',1.12,'c.young'); /* 388: «вы молоды» — только там, где это про риск и новое */
  if((s.clock?.fatigue||0)>=70||(s.health??100)<40){add('effort',.55,'c.tired');add('social',.85,'c.tired');}
  if((s.mood??50)<30){add('social',.85,'c.sad');add('home',1.1,'c.sad');}
  // сама развилка
  const q=it?.q||{},p=person382(it);
  if(K.ctx==='person'||K.ctx==='trip'||K.ctx==='elder'){
   const b=Math.max(0,Math.min(100,p?.bond??30))/100;
-  add('social',.6+.9*b,b>=.5?'x.close':'x.far');add('care',.6+.9*b,b>=.5?'x.close':'x.far');add('no',1.25-.6*b,b>=.5?'x.close':'x.far');
-  try{if(p&&typeof relative2757==='function'&&relative2757(p))add('care',1.2,'x.kin');}catch(e){}
+  /* 388: метка — по направлению множителя: тянет к людям — «близкий», отталкивает — «почти не знакомы» */
+  const ms=.6+.9*b,mn=1.25-.6*b;
+  add('social',ms,ms>1?'x.close':'x.far');add('care',ms,ms>1?'x.close':'x.far');add('no',mn,mn>1?'x.far':'x.close');
+  try{if(p&&K382kin.has(K.key)&&typeof relative2757==='function'&&relative2757(p))add('care',1.2,'x.kin');}catch(e){}
  }
  if(K.ctx==='elder'&&p&&/^(Мать|Отец)$/.test(p.role||''))add('family',1.25,'x.parent');
  if(K.ctx==='trip'){
@@ -159,7 +168,7 @@ function factors382(K,it){
  }
  if(K.ctx==='partner'||K.ctx==='kids'){
   const t=p?.inner?.trust??50,st=p?.inner?.strain??20;
-  add('family',(.55+t/100)*(1.15-st/100),t>=60&&st<30?'x.trust':'x.strain');
+  const mf=(.55+t/100)*(1.15-st/100);add('family',mf,mf>1?'x.trust':'x.strain'); /* 388: метка по направлению */
   if(st>=40)add('no',1.3,'x.strain');
  }
  if(K.ctx==='kids'){
@@ -169,8 +178,9 @@ function factors382(K,it){
  if(K.ctx==='job'){
   const v=q.vacancy||{};
   // Одна новая работа за раз: уже приняли другой оффер или вышли на работу в этом месяце — остальное отпускаете.
-  const other=(s.path16?.jobApplications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'&&canStart382(a.vacancy));
-  if(other||s.char382?.jt===tick382())add('work',.25,'x.taken');
+  const other=(s.path16?.jobApplications||[]).some(a=>a&&a!==q&&a.id!==q.id&&a.status==='accepted'&&act382('job',a)&&canStart382(a.vacancy));
+  /* 388: «Одной новой работы пока достаточно» — только когда правда есть принятая живая работа или вы вышли на работу в этом ходе */
+  if(other||(s.char382?.jt===tick382()&&!!s.job))add('work',.25,'x.taken');
   const now=nowPay382(),m=Number(v.salary)>0?vacPay382(v):0;
   if(now&&m>0){
    const r=m/now;
@@ -213,6 +223,18 @@ function afford382(cost,lv){
  return cost.one<=cash-C382.money.reserve*E;
 }
 
+// 388: «немного» — праздник ребёнка или его просьба с деньгами по карману с запасом: на счёте остаётся запас ещё на
+// spare месяцев сверх reserve; ежемесячное — не больше половины доли monthK счёта.
+function modest382(cost,money){
+ if(!cost.one&&!cost.month)return true;
+ const E=monthCost382(),cash=Number(s.cash)||0,R=C382.money.reserve+(money?C382.money.spare??3:1);
+ if(cost.month&&cost.month>cash*C382.money.monthK*.5)return false;
+ return cost.one+cost.month<=cash-R*E;
+}
+// 388: сколько раз герой уже откладывал эту просьбу ребёнка (по ребёнку и виду просьбы).
+function lkey382(it){const p=person382(it);return (p?.id??'?')+'|'+String(it?.q?.kind??'');}
+function later382(it){return Number(s.char382?.lt?.[lkey382(it)])||0;}
+
 // ---------- окно на экране: варианты ----------
 function domOpts382(){
  const m=typeof document!=='undefined'?document.querySelector('#modal'):null;
@@ -239,18 +261,30 @@ function pick382(K,it,opts,tried=new Set()){
   const L=yo382(o.label),row=K.opts.find(r=>r.re.test(L));
   if(!row)continue;
   if(row.grp==='yes'&&yw){skip||=yw;continue;}
-  // Просьба с деньгами: «немного» — без согласия (отложить или нет).
-  if(moneyQ&&lv!=='much'&&(row.grp==='yes'||row.grp==='half')){skip||='x.money';continue;}
+  /* 388: «Обсудить и отложить» одну и ту же просьбу ребёнка — не больше раза: второй раз герой решает */
+  if(row.grp==='later'&&K.key==='kid'&&later382(it)>=1)continue;
   const cost=cost382(o.label,['job','career','study'].includes(K.ctx)?'':o.hint);
   if(K.ctx==='trip'&&row.grp==='yes')cost.one+=tripCost382(it);
-  if(!afford382(cost,lv)){skip||='x.money';continue;}
+  /* 388: просьба ребёнка с деньгами и свой праздник ребёнка — на «немного» тоже «да», если по карману с запасом:
+     скромный вариант (дешевле — чаще), а не «отложить» в обеспеченной семье */
+  const thrifty=(moneyQ||K.modest)&&lv!=='much';
+  if(thrifty&&(row.grp==='yes'||row.grp==='half')){if(!modest382(cost,moneyQ)){skip||='x.money';continue;}}
+  else if(!afford382(cost,lv)){skip||='x.money';continue;}
   if(costlyOn&&row.grp==='yes'&&(lv!=='much'||(Number(s.cash)||0)<K.costly*monthCost382())){skip||='x.money';continue;}
+  /* 388: прибавку (kind 'salary') домосед и осторожный не отклоняют: «Отклонить» без меток home/safe */
+  let tg=row.tags;
+  if(K.key==='career'&&qk==='salary'&&row.grp==='no'){tg=new Set(row.tags);tg.delete('home');tg.delete('safe');}
   let score=row.w;const fs=[];
-  for(const f of F)if(row.tags.has(f.tag)){score*=f.mul;fs.push(f);}
+  for(const f of F)if(tg.has(f.tag)){score*=f.mul;fs.push(f);}
   score*=1+C382.noise*(h382(K.key+'|'+id+'|'+L)-.5);
-  cand.push({...o,row,grp:row.grp,score,fs});
+  cand.push({...o,row,tg,grp:row.grp,score,fs,cost:cost.one+cost.month});
  }
  if(!cand.length)return null;
+ /* 388: на «немного» из праздников и трат ребёнка — дешевле чаще (по корню отношения цен) */
+ if((moneyQ||K.modest)&&lv!=='much'){
+  const paid=cand.filter(x=>x.cost>0),lo=paid.length?Math.min(...paid.map(x=>x.cost)):0;
+  if(lo>0)for(const x of paid)x.score*=Math.sqrt(lo/x.cost);
+ }
  cand.sort((a,b)=>b.score-a.score||a.i-b.i);
  const best=cand[0],alt=cand.find(x=>x.grp!==best.grp)||cand[1];
  // Ни к чему не тянет (единственный вариант, но всё против) — не решать: пункт закроется, как раньше.
@@ -261,7 +295,7 @@ function pick382(K,it,opts,tried=new Set()){
  else{
   const by={};
   for(const f of F){
-   const a=best.row.tags.has(f.tag)?Math.log(f.mul):0,b=alt&&alt.row.tags.has(f.tag)?Math.log(f.mul):0;
+   const a=best.tg.has(f.tag)?Math.log(f.mul):0,b=alt&&alt.tg.has(f.tag)?Math.log(f.mul):0;
    by[f.w]=(by[f.w]||0)+a-b;
   }
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
@@ -339,7 +373,9 @@ function decide382(it,K,L0){
   if(!p){close382();return null;}
   const title=modalTitle382(),st0=(decisionRecord24(ref)||now.q)?.status??null,log0=s.log?.length;
   D382.nofit=0;D382.toast=0;
+  D382.sign=K.key==='marry'&&p.grp==='yes'&&lv382()!=='much'; /* 388: брак на «немного» — роспись вдвоём сразу */
   try{choose(p.i);}catch(e){console.error(e);close382();return null;}
+  finally{D382.sign=false;}
   if(D382.nofit){tried.add(p.label);close382();L=D382.L=items382();continue;}
   then382(K);
   L=D382.L=items382();
@@ -354,31 +390,67 @@ function topic382(it,title){
  return t.replace(/[\s\u00a0\u202f]+/g,' ').slice(0,90);
 }
 // Брак при «немного»: помолвка 359 — роспись вдвоём (дешевле всего), пока не оплачено.
+// 388: брак при «немного» — помолвка 359 сразу росписью вдвоём: формат ставится до записи 359 (обёртка cc359 на время
+// нажатия), запись о помолвке одна и правдивая. Здесь — только чтение: помолвка этого хода и правда роспись.
 function signWed382(P){
  try{
-  if(lv382()==='much'||!P||typeof rd359!=='function'||typeof price359!=='function')return false;
-  const W=rd359()?.eng;if(!W||W.pid!==P.id||W.pay==='now'||W.st!=='eng')return false;
-  W.fmt='sign';W.guests=[];W.price=price359('sign',0);
-  if(typeof decide359==='function')decide359();
-  return true;
- }catch(e){console.error(e);return false;}
+  if(!P||typeof rd359!=='function')return false;
+  const W=rd359()?.eng;
+  return !!W&&W.pid===P.id&&W.st==='eng'&&W.fmt==='sign'&&W.t===tick382();
+ }catch(e){return false;}
+}
+if(typeof cc359==='function'){const f=cc359;cc359=function(...a){const C=f.apply(this,a);return D382.sign&&C?{...C,fmt:'sign'}:C;};}
+// 388: подпись варианта без хвоста « · цена / часы / срок» — в записи и подсказке.
+function clean382(l){
+ const parts=String(l??'').split(' · ');
+ while(parts.length>1&&/\d/.test(parts[parts.length-1]))parts.pop();
+ return parts.join(' · ');
+}
+// 388: запись «Вы решили сами» — прямая (как нажатие: пишется всегда), но не занимает место в годовом пределе режиссёра
+// (y.n) и не ведёт к пункту «Ожидают ответа» («Решение закрыто…» не пишется).
+function write382(title,text,tag){
+ let y=null,n0=null;
+ try{y=typeof year277==='function'?year277():null;n0=y?y.n:null;}catch(e){y=null;}
+ const head=s.log?.[0];
+ ctx382(()=>log(title,text,tag));
+ const e=s.log?.[0];
+ if(e&&e!==head){delete e.decision24;delete e.offer23;}
+ if(y&&Number.isFinite(n0))y.n=n0;
+}
+// 388: одна запись на цепочку работы: «да» на оффер ждёт выхода на работу в том же ходе — запись одна; не вышли — запись
+// об оффере в конце хода.
+function flushChain382(){
+ const st=s?.char382,c=st?.chain;if(!c)return;
+ delete st.chain;
+ try{write382(c.title,c.text,c.tag);}catch(e){console.error(e);}
 }
 function record382(K,it,res){
- const {p}=res,P=person382(it);
+ const {p}=res,P=person382(it),lbl=clean382(p.label);
  const st=st382(),t=tick382();
  if(!st.y||st.y.a!==s.age)st.y={a:s.age,n:0};
  st.y.n++;st.n++;
- st.h.push({t,k:K.key,o:p.label.slice(0,60),g:p.grp,w:p.why});
+ st.h.push({t,k:K.key,o:lbl.slice(0,60),g:p.grp,w:p.why});
+ if(K.key==='kid'&&p.grp==='later'){st.lt??={};const k=lkey382(it);st.lt[k]=(st.lt[k]||0)+1;const ks=Object.keys(st.lt);if(ks.length>40)delete st.lt[ks[0]];}
  st.c??={};st.c[K.key+'/'+p.grp]=(st.c[K.key+'/'+p.grp]||0)+1;
  if(p.grp==='yes'&&(K.key==='jobOffer'||K.key==='jobStart'))st.jt=t;
  if(p.grp==='yes'&&K.key==='jobOffer'&&it.q?.id!=null){st.ja??={};st.ja[it.q.id]=t;for(const k of Object.keys(st.ja))if(t-st.ja[k]>24)delete st.ja[k];}
  if(st.h.length>C382.keep)st.h.splice(0,st.h.length-C382.keep);
  const sign=K.key==='marry'&&p.grp==='yes'&&signWed382(P);
  if(K.quiet)return;
- const say=T382.say[K.key]?.[p.grp]||T382.say.any;
+ /* 388: цепочка работы — собеседование «да» без своей записи (итог напишет само собеседование), оффер «да» ждёт выхода */
+ if(K.key==='interview'&&p.grp==='yes')return;
  const why=T382.why[p.why]||T382.why[p.grp]||'';
- const text=fill382(say,{O:p.label},P)+(why?' '+cap382(fill382(why,{},P))+'.':'')+(sign?' '+T382.sign:'');
- ctx382(()=>log(fill382(T382.title,{X:topic382(it,res.title)}),text,K.cls==='answer'?'Решение':'Жизнь'));
+ const whyT=why?' '+cap382(fill382(why,{},P))+'.':'';
+ const title=fill382(T382.title,{X:topic382(it,res.title)}),tag=K.cls==='answer'?'Решение':'Жизнь';
+ if(K.key==='jobOffer'&&p.grp==='yes'&&it.q?.id!=null){
+  flushChain382();
+  st.chain={id:it.q.id,t,title,tag,text:fill382(T382.say.jobOffer.yes,{O:lbl},P)+whyT};
+  return;
+ }
+ let say=T382.say[K.key]?.[p.grp]||T382.say.any;
+ if(K.key==='jobStart'&&p.grp==='yes'&&st.chain&&st.chain.id===it.q?.id){delete st.chain;say=T382.say.jobChain||say;}
+ const text=fill382(say,{O:lbl},P)+whyT+(sign?' '+T382.sign:'');
+ write382(title,text,tag);
 }
 // Пункты, срок которых подошёл: в начале хода месяца, пока ответить ещё можно. Решённые и неудачные пункты этого
 // тика помнятся (st.md) — следующий вызов хода в тот же месяц (после окна) их не трогает, остальные решает.
@@ -399,9 +471,9 @@ function month382(){
   if(!it)return;
   st.md.k.push(refKey382(it.ref));
   let res=null;
-  D382.dec++;
+  D382.dec++;time382(1);
   try{res=decide382(it,K,L);}catch(e){console.error(e);window.__err382=String(e&&e.stack||e);close382();}
-  finally{D382.dec--;}
+  finally{D382.dec--;time382(-1);}
   if(res)try{record382(K,it,res);}catch(e){console.error(e);}
   // После записи и нажатия список пунктов тот же, что снят после нажатия (запись пунктов не меняет).
   L=D382.L;D382.L=null;
@@ -422,7 +494,7 @@ function held382(){
   const i=g.held.indexOf(h);if(i<0)continue;
   g.held.splice(i,1);s.pending.unshift(h.q);
   const it={held:1,ref:{kind:'held',id:String(h.q.type)+':'+(h.q.id??'')},q:h.q,title:''};
-  let res=null;D382.dec++;
+  let res=null;D382.dec++;time382(1);
   try{
    try{resolvePending();}catch(e){console.error(e);}
    const opts=domOpts382(),title=modalTitle382();it.title=title;
@@ -430,7 +502,7 @@ function held382(){
    if(p){D382.nofit=0;choose(p.i);if(!D382.nofit)then382(K);res=!D382.nofit&&!s.pending.includes(h.q)?{p,title}:null;}
   }catch(e){console.error(e);window.__err382=String(e&&e.stack||e);}
   finally{
-   D382.dec--;
+   D382.dec--;time382(-1);
    if(!res){const j=s.pending.indexOf(h.q);if(j>=0)s.pending.splice(j,1);if(!g.held.includes(h))g.held.splice(Math.min(i,g.held.length),0,h);}
    close382();
   }
@@ -441,13 +513,16 @@ function held382(){
  }
 }
 // Отрисовка во время решений не нужна: ход месяца перерисует экран сам (решение — внутри одного синхронного шага).
+// 388: решение героя идёт в начале хода месяца, но не «нажатие игрока»: записи, которые пишет выбранный вариант, —
+// по обычным правилам режиссёра (раз в полгода, 6 за 10 лет, годовой предел), а не «прямые» (time277 = 0 значит «клик»).
+function time382(d){try{if(typeof time277==='number')time277+=d;}catch(e){}}
 function quietRender382(fn){
  const r0=typeof render==='function'?render:null;
  if(r0)render=function(){};
  try{return fn();}finally{if(r0)render=r0;}
 }
 if(B382.advanceMonth)advanceMonth=function(...a){
- try{if(!D382.dec&&on382())quietRender382(()=>{month382();held382();});}catch(e){console.error(e);window.__err382=String(e&&e.stack||e);}
+ try{if(!D382.dec&&on382())quietRender382(()=>{try{month382();held382();}finally{flushChain382();}});}catch(e){console.error(e);window.__err382=String(e&&e.stack||e);}
  return B382.advanceMonth.apply(this,a);
 };
 
@@ -459,7 +534,7 @@ function hintFor382(ref){
  const d=due382(it,K);if(d==null||d<tick382())return '';
  const p=pick382(K,it,domOpts382());if(!p)return '';
  let M='';try{M=typeof month273==='function'?month273(d,monthOf273):dateLabel86(d);}catch(e){M='';}
- return fill382(T382.hint,{M,O:p.label});
+ return fill382(T382.hint,{M,O:clean382(p.label)});
 }
 function putHint382(text,title){
  const m=document.querySelector('#modal');
@@ -496,16 +571,24 @@ if(typeof traitKeys2772==='object'&&typeof traitFx2772==='object'){
 }
 
 // ---------- «Помощь» → «Настройки» → «Самостоятельность» ----------
+// 388: строка о решениях — без своего «В этом году сами решили»: число решений дописывается в строку 325 «Сами за этот год».
 function menuLine382(){
  if(!C382.levels.includes(lv382()))return T382.menuOff;
- const y=s?.char382?.y;
- return T382.menuOn+' '+(y&&y.a===s.age&&y.n?fill382(T382.menuYear,{X:y.n}):T382.menuNone);
+ return T382.menuOn;
 }
+function yearN382(){const y=s?.char382?.y;return y&&y.a===s.age?y.n||0:0;}
 if(B382.autoMenu325)autoMenu325=function(...a){
  const sh=show;
  show=function(title,text,opts,...rest){
   if(s&&typeof T325==='object'&&title===T325.title&&!(wd382()&&!window.__char382On)){
-   text=String(text??'').replace(T382.menuDrop,'').replace(/[ \t]+\n/g,'\n').trim()+'\n'+menuLine382();
+   let tx=String(text??'').replace(T382.menuDrop,'').replace(/[ \t]+\n/g,'\n').trim();
+   const n=yearN382();
+   if(n&&C382.levels.includes(lv382())){
+    const yr=fill382(T382.menuYearAdd,{X:n});
+    if(T325.year&&tx.includes(T325.yearNone))tx=tx.replace(T325.yearNone,fill382(T382.menuYearOnly,{X:n}));
+    else tx=tx.replace(/(Сами за этот год: [^\n]*?)\.(\n|$)/,(m,a,b)=>a+', '+yr+'.'+b);
+   }
+   text=tx+'\n'+menuLine382();
    if(Array.isArray(opts))opts=opts.map((o,i)=>C382.levels.includes(C325.levels[i])&&o&&o.hint?{...o,hint:o.hint+T382.optAdd}:o);
   }
   return sh.call(this,title,text,opts,...rest);

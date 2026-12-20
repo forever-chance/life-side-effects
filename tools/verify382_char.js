@@ -42,6 +42,7 @@ const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const FL382 = ['__fam340On', '__money344On', '__circ347On', '__vol348On', '__bday361On', '__wed359On', '__mir342On', '__kin339On', '__elder338On', '__step363On', '__move377On'];
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1600) : '')); };
+const clean388 = l => { const p = String(l ?? '').split(' · '); while (p.length > 1 && /\d/.test(p[p.length - 1])) p.pop(); return p.join(' · '); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 800) }));
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
@@ -232,12 +233,13 @@ function SETUP() {
       check(!BASE && got.length >= 10, '2. в срок решает герой — не меньше 10 видов развилок', Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.got || v.none || v.err || v.opts])));
       for (const [k, v] of Object.entries(all)) {
         if (!v.got) { check(false, '2. ' + k + ': в срок — решение героя', v); continue; }
-        check(v.hint.includes('«' + v.got + '»') && v.exp === v.got, '2. ' + k + ': выбор = подсказка в окне («' + v.got + '»)', { hint: v.hint, exp: v.exp });
+        check(v.hint.includes('«' + v.got + '»') && clean388(v.exp) === v.got /* 388: подпись без хвоста « · цена/часы» */, '2. ' + k + ': выбор = подсказка в окне («' + v.got + '»)', { hint: v.hint, exp: v.exp });
         check(!v.dis.includes(v.got), '2. ' + k + ': серый вариант не выбран', v.dis);
         check(v.gone, '2. ' + k + ': пункт закрыт или сделан следующий шаг', v.opts);
         check(v.pure && v.rn === 0, '2. ' + k + ': подсказка и выбор только читают (s не меняется, случайных чисел нет)', { rn: v.rn });
         check(v.week.length === 0, '2. ' + k + ': окна «Неделя не сходится» нет', v.week);
-        if (['interview', 'jobOffer', 'career', 'cohabit', 'marry', 'children', 'elder', 'jobStart'].includes(k)) check(v.rec.length === 1 && /\. [А-ЯЁ][^.]+\.$/.test(v.rec[0]), '2. ' + k + ': запись «Вы решили сами» и почему', v.rec);
+        if (k === 'interview' && v.grp === 'yes') check(v.rec.length === 0, '2. interview: «да» — без своей записи (388: одна запись на цепочку работы)', v.rec);
+        else if (['interview', 'jobOffer', 'career', 'cohabit', 'marry', 'children', 'elder', 'jobStart'].includes(k)) check(v.rec.length === 1 && /\. [А-ЯЁ][^.]+\.$/.test(v.rec[0]), '2. ' + k + ': запись «Вы решили сами» и почему', v.rec);
       }
       check(errors.length === 0, '2. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
@@ -291,7 +293,7 @@ function SETUP() {
           const d = __kinds(['elder'], 120, { each: far, pre: far });
           out.elder = d.elder || null;
           out.asked = s.log.some(e => /^Помощник за свой счёт · /.test(e.title));
-          if (d.elder?.got) { out.fc = __fcFact(3); out.cost = cost382(d.elder.got); }
+          if (d.elder?.got) { out.fc = __fcFact(3); out.cost = cost382((d.elder.opts || []).find(o => o.startsWith(d.elder.got)) || d.elder.got); /* 388: в записи подпись без хвоста цены — цена с кнопки */ }
           return out;
         });
         check(errors.length === 0, '5. ' + lvl + ': ошибок страницы нет', errors.slice(0, 3));
@@ -388,7 +390,7 @@ function SETUP() {
       check(!BASE && ['accepted', 'employed'].includes(r.near) && r.near_m2 === 'employed' && r.job, '8. местный оффер принят, выход на работу', r);
       check(!BASE && r.near2 === 'declined' && (r.h || []).some(h => h[0] === 'jobOffer' && h[2] === 'no' && h[3] === 'x.taken') && !(r.log || []).some(l => /x\.taken|Семья для вас важнее/.test(l) && /Отказ|отказались/.test(l)), '8. второй оффер того же месяца — отказ, причина «одной новой работы достаточно», не «семья»', r.h);
       check(!BASE && r.cheap === 'declined' && (r.cheapH || []).some(h => h[0] === 'jobOffer' && h[2] === 'x.paydrop'), '8. оффер дешевле 0,85 нынешнего — не «да», причина «платят заметно меньше»', r);
-      check(!BASE && r.accDue === 12, '8. принятое игроком предложение: срок героя — по жизни 275.75 (12 мес. после срока ответа)', r.accDue);
+      check(!BASE && r.accDue === 11, '8. принятое игроком предложение: срок героя — по жизни 275.75 (последний ход, пока пункт виден: 11 мес. после срока ответа — 388)', r.accDue);
       check(!BASE && r.toasts && r.toasts.length === 0, '8. во время решений тостов нет', r.toasts);
       check(errors.length === 0, '8. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();

@@ -17,6 +17,7 @@
 //    пишет в s. 9. Телефон 360×740: без горизонтальной прокрутки. 10. Короткий прогон: NaN, ошибки.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567.js'); /* 388: детерминизм — счётчик Date.now до «Родиться» зависел от нагрузки машины (зерно жизни), и в части прогонов дети за три года ни разу не просились в лагерь */
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1';
@@ -29,7 +30,6 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
 
 async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewport = { width: 1280, height: 900 } } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -40,6 +40,7 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx);
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -49,8 +50,9 @@ async function page(browser, { seed = 307, country = 'nl', gender = 'm', viewpor
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__detBirth) __detBirth();
     Math.random = seeded269(seed);
-    start();
+    start(); if (window.__detAfter) __detAfter();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;

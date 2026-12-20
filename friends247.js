@@ -184,7 +184,8 @@ catalogResolve245 = function(record) {
     record.revisit = false;
     record.status = 'offered';
     record.expires = s.clock.ticks + 1;
-    s.clock.running = false;
+    /* 388: не голое running=false — пункт держит время списком stop27563 (275.63/275.75), иначе ход застревал */
+    if (typeof stopSoft27575 === 'function') stopSoft27575('catalog245', record.id); else s.clock.running = false;
     log('Пора решить насчёт выставки', friend.name + ' предлагает вернуться к фотопроекту.', 'Отношения', false, {kind:'catalog245', id:record.id});
     return;
   }
