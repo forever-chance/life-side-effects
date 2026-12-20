@@ -32,3 +32,5 @@ html.oil393 #app .pet-strip59>button{width:76px;min-width:76px;padding:6px 4px 0
 html.oil393 #app .pet-strip59>button::before{inset:0 0 auto;height:108px}
 html.oil393 #app .pet-strip59 .pet-art38{width:100%;height:102px;object-fit:contain}
 @media(max-width:700px){html.oil393 #app .clock-bar{margin-top:4px!important}} /* 393.31: воздух между шапкой и часами */
+html.oil393.day #modal .milestone-frame200{background:transparent!important;isolation:auto!important} /* 393.32: картинка вехи без белого квадрата */
+html.oil393.day #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:multiply!important}
