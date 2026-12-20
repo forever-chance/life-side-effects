@@ -54,7 +54,7 @@ function sideIntro(main){
  var side=main.querySelector('.side39313');
  if(!side){
   side=el('section','side39313');
-  side.innerHTML='<div class="bigp39313" aria-hidden="true"><img alt="" decoding="async"></div><span class="plq39313 nm39313"></span><p class="note39313"></p>';
+  side.innerHTML='<div class="bigp39313" aria-hidden="true"><img alt="" decoding="async"><span class="ttl39313">Побочные<br>эффекты<br><b>жизни</b></span></div><span class="plq39313 nm39313"></span><p class="note39313"></p>';
   main.appendChild(side);
  }
  var go=main.querySelector('.formbox>button.primary[onclick^="start"]');
