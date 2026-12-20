@@ -1179,3 +1179,8 @@ thought277.own.nk390=36;
 recordRules277.unshift(['answer',{fn:'plans385'}]);
 cooldown277.push([/^(Не вышло|План отменён) · /,0]);
 yearPhrases277.unshift([/^(Не вышло|План отменён) · /,()=>'']);
+
+/* 386 «Личная жизнь сама и живёт сам» (auto386.js): «Вы решили сами · …» о личной жизни — ответ (источник auto386),
+   об отдыхе, враче и письме близкому — обычное (источник auto386o); ключ — весь заголовок, без «раз в полгода». */
+recordRules277.unshift(['ordinary',{fn:'auto386o'}]);
+recordRules277.unshift(['answer',{fn:'auto386'}]);
