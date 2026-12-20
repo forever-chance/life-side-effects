@@ -10,6 +10,9 @@
 //  3. Своё дело: копит, решает (план через полгода, пункт «Свой план», строка «Финансов»), прогноз = факт на 8 месяцев,
 //     дело открыто в свой месяц; отмена плана — ничего не открыто; при болезни — не решает; «немного» — не решает.
 //  4. Учёба: в 16 лет — план, в 17 — заявка apply16 (запись); жить вместе — просьба 377 в свой месяц.
+//  5. По проверке: повод перепроверяется в месяц шага (цель отпущена, расставание — план тихо уходит); дата «в марте»;
+//     болезнь в месяц шага — шаг на месяц позже, прогноз = факт; 351 — трата не дважды; на пособии дело не задумывается;
+//     выход на работу — не «выключили поиск»; школьник переехал в другую страну — заявки нет.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -245,6 +248,81 @@ function SETUP() {
       check(r2.pl === 'together' || r2.why, '4. «заметно», цель «жить вместе»: план, в свой месяц — просьба 377 (или 377 объяснил, почему нельзя)', r2);
       check(!b.errors.length, '4. ошибок страницы нет', b.errors);
       await b.ctx.close();
+    }
+
+    // ---------- 5. по проверке: повод, пособие, болезнь, даты, страна, поиск после работы, 351 ----------
+    if (want(5)) {
+      const b = await page(browser, { lvl: 'much', seed: 3853, country: 'de' });
+      await b.pg.evaluate(SETUP);
+      await b.pg.evaluate(() => {
+        window.__toPlan = () => { for (let i = 0; i < 24 && !s.plans385?.plan; i++) __month(); return s.plans385?.plan || null; };
+        window.__reset = () => { s.enterprise152 = null; s.otherEnterprises168 = []; s.plans385 = null; goals296().list = []; };
+        window.__m2 = () => { __close(); s.clock.running = false; __room(); advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); } };
+      });
+      const r = await ev(b.pg, () => {
+        const out = {};
+        // а) цель отпущена до шага — дело не открывается, записи «Не вышло» нет, паузы нет
+        __adult(34); s.workHours = 20; if (s.job) s.job.hours28 = 20; __reset(); __goal('business'); s.cash = c().cost * 30;
+        let pl = __toPlan(); out.a0 = !!pl;
+        if (pl) { const g = goals296().list.find(x => x.kind === 'business' && x.status === 'active'); close296(g, 'drop'); out.aItem = decisionItems24().some(i => i.ref?.kind === 'plan385'); while (s.clock.ticks < pl.at + 1) __month(); out.aOwned = ownedEnterprises168().length; out.aRec = __titles(30).some(t => /^Не вышло/.test(t)); out.aNo = Object.keys(s.plans385.no || {}).length; }
+        // б) дата — «в марте 2049», цена в карточке = списание месяца шага
+        __adult(34); s.workHours = 20; if (s.job) s.job.hours28 = 20; __reset(); __goal('business'); s.cash = c().cost * 30;
+        pl = __toPlan();
+        if (pl) {
+          out.bText = s.log.find(e => /^Вы решили сами · Своё дело/.test(e.title))?.text || '';
+          out.bNote = decisionItems24().find(i => i.ref?.kind === 'plan385')?.note || '';
+          openDecision24('plan385', pl.id); out.bCard = __modal(); closeModal();
+          // в) болезнь в месяц шага — шаг на месяц позже, прогноз = факт (болезнь — по сроку)
+          while (s.clock.ticks < pl.at - 2) __month();
+          s.illness = { name: 'Грипп', left: 3 };
+          const F = forecast27514(5), fact = [], cash0 = s.cash; let c0 = null;
+          for (let k = 0; k < 5; k++) { const o = s.cash; __m2(); fact.push(s.cash); if (c0 == null && ownedEnterprises168().length) c0 = { k, cost: o - s.cash }; }
+          out.cFc = F.map((f, i) => Math.round(f.cash) + '/' + Math.round(fact[i]) + ' ' + f.notes.join(';'));
+          out.cOk = F.every((f, i) => Math.abs(f.cash - fact[i]) <= 2);
+          out.cOpen = c0; out.cAt = pl.at; out.cOwned = ownedEnterprises168().length;
+          // г) «Что изменилось» в месяц шага: строка «Свой план» не идёт в «Обычный месяц»
+          out.d351 = typeof plan351 === 'function' ? plan351().out.some(x => /^Свой план/.test(x[0])) : null;
+        }
+        // д) пособие по безработице — своё дело не задумывается
+        __adult(34); __reset(); __goal('business'); s.cash = c().cost * 30; const fake = ownBenefit283; ownBenefit283 = () => 500;
+        for (let i = 0; i < 12; i++) __month(); out.eBen = !!s.plans385?.plan; ownBenefit283 = fake;
+        // е) расставание до «жить вместе» — план тихо уходит, пауза не ставится
+        __adult(30); __reset(); const P = __partner({ trust: 95 }); __goal('together', { pid: P.id }); s.cash = c().cost * 6;
+        pl = __toPlan(); out.f0 = pl?.k || toPartnerWhy377(P);
+        if (pl) { __month(); endPair27579(P, 'hero'); __month(); out.fItem = decisionItems24().some(i => i.ref?.kind === 'plan385'); while (s.clock.ticks < pl.at + 1) __month(); out.fRec = __titles(30).some(t => /^Не вышло/.test(t)); out.fNo = Object.keys(s.plans385.no || {}).length; }
+        out.bad = __bad();
+        return out;
+      });
+      check(r.a0 && r.aOwned === 0 && !r.aRec && !r.aNo && r.aItem === false, '5. цель отпущена — пункт пропал, дело не открыто, без «Не вышло» и паузы', r);
+      check(/в [а-я]+е \d{4}/.test(r.bText || '') && /^в /.test(r.bNote || '') && /в [а-я]+е \d{4}/.test(r.bCard || ''), '5. дата — «в марте 2049» в записи, пункте и карточке', [r.bText, r.bNote, r.bCard]);
+      check(r.cOk && r.cOpen && r.cOwned === 1, '5. болезнь в месяц шага — шаг откладывается, прогноз = факт (болезнь по сроку)', r.cFc);
+      check(r.d351 === false, '5. «Что изменилось»: строки «Свой план» нет в «Обычном месяце» (трата не дважды)', r.d351);
+      check(r.eBen === false, '5. на пособии своё дело не задумывается (пособие ушло бы)', r);
+      check(r.f0 !== 'together' || (r.fItem === false && !r.fRec && !r.fNo), '5. расставание — план тихо ушёл, без «Не вышло» и паузы', r);
+      check(!r.bad?.length, '5. NaN нет', r.bad);
+      // ж) поиск выключил выход на работу — после потери работы герой снова включает
+      const j = await ev(b.pg, () => {
+        window.__auto325Lvl = 'some'; __adult(28, { job: false }); __reset(); __goal('work'); const x = path16(); x.search = false; x.searchView78 = null; x.searchTouched305 = 1;
+        for (let i = 0; i < 12 && !x.search; i++) __month();
+        const on1 = x.search; s.job = generateJob(); x.search = false; __month(); __month(); s.job = null; __goal('work');
+        let m = 0; for (; m < 12 && !x.search; m++) __month(); window.__auto325Lvl = 'much'; return { on1, on2: x.search, m, off: s.plans385.jobOff };
+      });
+      check(j.on1 && j.on2 && j.off == null, '5. выход на работу — не «вы выключили поиск»: потеряли работу — поиск снова сам', j);
+      check(!b.errors.length, '5. ошибок страницы нет', b.errors);
+      await b.ctx.close();
+      // з) школьник: семья переехала в другую страну — заявки в вуз прежней страны нет
+      const c2 = await page(browser, { lvl: 'some', seed: 3854, country: 'ru' });
+      await c2.pg.evaluate(SETUP);
+      const k = await ev(c2.pg, () => {
+        __adult(16, { job: false, home: false }); s.job = null; s.cash = c().cost; path16().applications = [];
+        for (let i = 0; i < 12 && !s.plans385?.plan; i++) __month();
+        const pl = s.plans385?.plan; if (!pl) return { noplan: 1 };
+        try { relocateWithFamily('de', parents17()[0]?.id, 0); } catch (e) {}
+        for (let i = 0; i < 16 && s.plans385?.plan; i++) __month();
+        return { cc: s.country, apps: path16().applications.map(a => a.program), rec: __titles(40).filter(t => /^Не вышло/.test(t)) };
+      });
+      check(k.noplan || (k.cc !== 'ru' && !k.apps.some(p => /^ru-/.test(p)) && !k.rec.length), '5. школьник переехал в другую страну — заявки в вуз прежней страны нет', k);
+      await c2.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();

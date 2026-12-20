@@ -28,7 +28,7 @@ for(const k of ['autonomousMonth','advanceMonth','start','transformLife274','lin
  'decisionItems24','decisionRecord24','decisionActive24','openDecision24','dismissKind59','topic270','autoMenu325','actionCatalog24'])
  B385[k]=typeof window[k]==='function'?window[k]:null;
 const C385=plans385Cfg,T385=plans385T;
-const Z385={inM:null,dec:0,nofit:0,toasts:[]};
+const Z385={inM:null,dec:0,nofit:0,toasts:[],fcK:0,fcT:null};
 
 // ---------- помощники ----------
 function wd385(){try{return !!navigator.webdriver;}catch(e){return false;}}
@@ -64,7 +64,7 @@ function log385(title,text){
  return s.log?.[0]!==head;
 }
 function dIn385(t){
- try{if(typeof ymLabel333==='function'&&typeof tickYM333==='function')return ymLabel333(tickYM333(t),'in');}catch(e){}
+ try{if(typeof ymLabel333==='function'&&typeof tickYM333==='function')return 'в '+ymLabel333(tickYM333(t),'in');}catch(e){}
  try{return 'в '+month273(t,monthOf273);}catch(e){return '';}
 }
 function monthCost385(){try{return Math.max(1,c().cost/12);}catch(e){return 1;}}
@@ -97,7 +97,7 @@ function mul385(kind){
  const M=C385.mul[kind]||{};let m=1,top=null,best=1.05;
  for(const k of M.traits||[]){const v=fin385(trait385(k),1);m*=v;if(v>best){best=v;top=k==='char.bold'?'bold':k==='char.care'?'care':k==='char.work'?'work':null;}}
  const ax=axes385();
- for(const [a,k] of Object.entries(M.axes||{})){const v=1+k*fin385(ax[a]);m*=Math.max(.5,v);if(v>best){best=v;top=a==='work'?'work':a==='save'?'thrift':a==='trad'&&k<0?'free':a==='trad'?'care':top;}}
+ for(const [a,k] of Object.entries(M.axes||{})){const v=1+k*fin385(ax[a]);m*=Math.max(.5,v);if(v>best){best=v;top=a==='work'?'work':a==='save'?(k<0?'now':'thrift'):a==='trad'&&k<0?'free':a==='trad'?'care':top;}}
  return {m,top};
 }
 
@@ -114,15 +114,18 @@ function want385(kind,pid){
 
 // ---------- дома и в силах ----------
 // '' — можно, иначе причина: 'away' (в отъезде, на службе, под стражей, отпуск за свой счёт), 'ill' (болезнь, лечение).
-function free385(){
+// t — тик (по умолчанию нынешний). В прогнозе (at27514 — Z385.fcT, настоящий тик) болезнь — по сроку: s.illness.left
+// месяцев от настоящего тика (как sick343), а не «больны сейчас»: болезнь, которая пройдёт до шага, шаг не срывает.
+function free385(t=t385()){
  if(!s||s.dead)return 'away';
- try{if(typeof heroAt278==='function'&&heroAt278().at!=='home')return 'away';}catch(e){}
+ try{if(typeof heroAt278==='function'&&heroAt278(t).at!=='home')return 'away';}catch(e){}
  try{if(typeof courtCustody94==='function'&&courtCustody94())return 'away';}catch(e){}
- try{if(typeof leaveNow302==='function'&&leaveNow302(t385()))return 'away';}catch(e){}
- if(s.illness)return 'ill';
+ try{if(typeof leaveNow302==='function'&&leaveNow302(t))return 'away';}catch(e){}
+ const T0=Z385.fcT!=null?Z385.fcT:t385(),kk=t-T0;
+ if(s.illness&&(kk<=0||fin385(s.illness.left,1)>=kk+C385.illOff))return 'ill';
  try{if(typeof sickNow92==='function'&&sickNow92())return 'ill';}catch(e){}
  const inj=s.incidents56?.injury;
- if(inj&&!(Number.isFinite(inj.ends)&&inj.ends<=t385()))return 'ill';
+ if(inj&&!(Number.isFinite(inj.ends)&&inj.ends<=t))return 'ill';
  return '';
 }
 function retired385(){try{return typeof retired283==='function'&&!!retired283();}catch(e){return false;}}
@@ -174,7 +177,9 @@ function job385(z){
  const x=typeof path16==='function'?path16():null,t=t385();
  if(!x||!lvOk385('job'))return false;
  // Вы выключили поиск, который включил герой, — его решение больше не трогаем again месяцев.
- if(z.jobOn!=null&&!x.search){z.jobOff=t;z.jobOn=null;}
+ // Поиск выключил выход на работу (trajectory16) — это не ваше «выключить».
+ if(z.jobOn!=null&&!x.search){if(!s.job&&!z.jobWork)z.jobOff=t;z.jobOn=null;z.jobWork=0;}
+ if(z.jobOn!=null&&s.job)z.jobWork=1;
  if(x.search||ago385(z.jobOff)<C385.again||ago385(z.jobT)<C385.jobGap)return false;
  if(!adult385()||s.age>=67||retired385()||study385()||owner385())return false;
  if(s.job&&lvl385()!=='much')return false;
@@ -205,13 +210,23 @@ function hist385(z,e){z.hist.push(e);if(z.hist.length>C385.keepHist)z.hist.splic
 // ---------- 2. Кандидаты в план ----------
 // Каждый — {k, x, cost} или null; только чтение (businessNames271 — под calm385).
 function liveApps385(){try{return (path16().applications||[]).some(a=>a&&['submitted','offered','accepted','enrolled','waitlist'].includes(a.status));}catch(e){return true;}}
+// Насколько направление по душе: сильные предметы школы 320 (student320Field) и увлечения (plans385Cfg.study.hobby).
+function fit385(field){
+ let v=0;
+ try{
+  const keys=typeof student320Field==='object'?student320Field[field]||[]:[];
+  if(keys.length&&typeof subjVal320==='function'&&s.school){const g=fin385(s.school.grades,50);v+=keys.reduce((n,k)=>n+(fin385(subjVal320(s,k),g)-g),0)/keys.length/25;}
+ }catch(e){}
+ for(const [h,f] of Object.entries(C385.study.hobby||{}))if(f.includes(field)&&s.hobbies?.[h])v+=Math.max(0,fin385(s.hobbies[h].interest,50)-40)/100;
+ return v;
+}
 function studyCand385(){
  if(!lvOk385('study')||study385()||liveApps385()||fin385(rd385()?.n?.study)>=C385.study.max)return null;
  const age=fin385(s.age),teen=age>=C385.study.teen&&age<18;
  let w=null;
  if(teen)w='school';
  else{
-  if(age<18||age>C385.study.maxAge||!idle385())return null;
+  if(age<18||age>C385.study.maxAge||!idle385()||lvl385()!=='much')return null; // взрослому — сбор из своих денег: только «заметно»
   try{if(hasDiploma16(null,'bachelor'))return null;}catch(e){return null;}
   w=want385('study');if(!w)return null;
  }
@@ -220,24 +235,28 @@ function studyCand385(){
  const local=list.filter(p=>p.city===city);if(local.length)list=local;
  const scored=[];
  for(const p of list){
-  if(s.clock.ticks<(x.retry?.[p.id]||0))continue;
+  if(s.clock.ticks<(x.retry?.[p.id]||0)||p.retired2791)continue;
   let r;try{r=admission16(p);}catch(e){continue;}
   if(r.why.some(q=>!/возраст/i.test(q)))continue;
-  scored.push([p,r.probability+(p.field===x.view?.field?.15:0)]);
+  scored.push([p,fit385(p.field)+r.probability*C385.study.odds+(p.field===x.view?.field?.15:0)]);
  }
  if(!scored.length)return null;
  if(adult385()&&cashStart385()<(()=>{try{return c().cost*.003;}catch(e){return 0;}})()+monthCost385())return null; // сбор и ещё месяц расходов
  scored.sort((a,b)=>b[1]-a[1]||(a[0].id<b[0].id?-1:1));
- const top=scored.slice(0,5),p=top[Math.floor(h385('prog|'+t385())*top.length)%top.length][0];
- return {k:'study',w,x:{prog:p.id,label:(typeof programName26==='function'?programName26(p):fields16[p.field]?.name||p.id)+' · '+(uni16(p)?.name||p.city)}};
+ const top=scored.slice(0,3),p=top[Math.floor(h385('prog|'+t385())*top.length)%top.length][0];
+ return {k:'study',w,cc:s.country,x:{prog:p.id,label:(typeof programName26==='function'?programName26(p):fields16[p.field]?.name||p.id)+' · '+(uni16(p)?.name||p.city)}};
 }
+// Партнёр уже сам переезжает к вам (дело inviteMove 323/61).
+function moving385(P){return (s.clock?.tasks||[]).some(q=>q&&q.kind==='inviteMove'&&q.personId===P.id&&!['completed','cancelled'].includes(q.state));}
 function togetherCand385(){
  if(!lvOk385('together')||!adult385()||typeof toPartnerWhy377!=='function')return null;
- const P=typeof currentPartner==='function'?currentPartner():null;if(!P||P.cohabit)return null;
+ // Из дома родителей 377 переезжает сразу — прогноз этого переезда пока не видит (до 385.1).
+ if(s.housing?.mode==='parents')return null;
+ const P=typeof currentPartner==='function'?currentPartner():null;if(!P||P.cohabit||moving385(P))return null;
  const w=want385('together',P.id);if(!w)return null;
  if(toPartnerWhy377(P))return null;
  if(cashStart385()<C385.together.keep*monthCost385())return null;
- return {k:'together',w,x:{pid:P.id,name:P.name}};
+ return {k:'together',w,cc:s.country,x:{pid:P.id,name:P.name}};
 }
 function pets385(){try{return (s.pets||[]).some(p=>p&&p.alive!==false&&(typeof familyPetMine270==='function'?familyPetMine270(p):true));}catch(e){return true;}}
 function homeCand385(){
@@ -245,7 +264,7 @@ function homeCand385(){
  if(s.housing?.mode!=='parents'||s.lease27576||pets385())return null;
  const w=want385('home');if(!w)return null;
  if(cashStart385()<(C385.home.keep+2)*monthCost385())return null;
- return {k:'home',w,x:{city:residenceCity()}};
+ return {k:'home',w,cc:s.country,x:{city:residenceCity()}};
 }
 function bizOpts385(){
  const out=[];
@@ -262,8 +281,11 @@ function bizOpts385(){
  return out.sort((a,b)=>a.cost-b.cost||(a.spec<b.spec?-1:1));
 }
 function bizHours385(type,name){try{return typeof bizTotal276==='function'?bizTotal276({add:'self',title:name})-bizTotal276():0;}catch(e){return 0;}}
+function benefit385(){try{return typeof ownBenefit283==='function'?fin385(ownBenefit283()):0;}catch(e){return 0;}}
 function bizCand385(){
  if(!lvOk385('biz')||fin385(s.age)<C385.biz.age)return null;
+ // Живёте на пособие 283 — своё дело его сняло бы (владельцу пособия нет), прогноз этого не видит: пока не задумывает.
+ if(benefit385()>0)return null;
  try{if(typeof ownedEnterprises168==='function'&&ownedEnterprises168().length)return null;if(enterpriseBlock152())return null;}catch(e){return null;}
  const w=want385('biz');if(!w)return null;
  const room=cashStart385()-C385.biz.save*monthCost385();
@@ -278,7 +300,7 @@ function bizCand385(){
  }catch(e){name='';}
  if(!name)name=o.label;
  if(!weekFits385(bizHours385(o.type,name),'business'))return null;
- return {k:'biz',w,x:{type:o.type,spec:o.spec,name,label:o.label}};
+ return {k:'biz',w,cc:s.country,x:{type:o.type,spec:o.spec,name,label:o.label,city:residenceCity()}};
 }
 const cands385={biz:bizCand385,together:togetherCand385,home:homeCand385,study:studyCand385};
 
@@ -296,10 +318,19 @@ function cost385(pl){
  return null;
 }
 // '' — шаг пройдёт, иначе причина (ключ T385.fail). cash — деньги к началу месяца.
-function ready385(pl,cash){
- if(!pl)return 'gone';
- if(!lvOk385(pl.k))return 'gone';
- const f=free385();if(f)return f;
+function gone385(pl){
+ if(!pl||!lvOk385(pl.k))return true;
+ if(pl.cc&&pl.cc!==s.country)return true;
+ // Повод ещё есть: цель не отпущена, мечта жива (у школьника повод — сама школа).
+ if(pl.w!=='school'&&!want385(pl.k,pl.x?.pid))return true;
+ if(pl.k==='biz'){if(pl.x?.city&&pl.x.city!==residenceCity())return true;if(benefit385()>0)return true;}
+ if(pl.k==='study'&&adult385()&&pl.w!=='school'&&(!idle385()||fin385(s.age)>C385.study.maxAge||lvl385()!=='much'))return true;
+ if(pl.k==='together'){const P=typeof currentPartner==='function'?currentPartner():null;if(!P||P.id!==pl.x.pid||P.cohabit||moving385(P)||s.housing?.mode==='parents')return true;}
+ return false;
+}
+function ready385(pl,cash,t=t385()){
+ if(gone385(pl))return 'gone';
+ const f=free385(t);if(f)return f;
  if(pl.k==='biz'){
   try{if(typeof ownedEnterprises168==='function'&&ownedEnterprises168().length)return 'gone';if(enterpriseBlock152())return 'gone';}catch(e){return 'other';}
   const c0=cost385(pl);if(!(c0>0))return 'other';
@@ -312,6 +343,7 @@ function ready385(pl,cash){
   const p=typeof prog16==='function'?prog16(pl.x.prog):null;if(!p)return 'noPlace';
   try{if(admission16(p).why.length)return 'noPlace';}catch(e){return 'noPlace';}
   const c0=cost385(pl);if(c0>0&&cash<c0)return 'money';
+  if(!adult385()){try{if(typeof expenseAvailable231==='function'&&expenseAvailable231()<c().cost*.003)return 'money';}catch(e){}}
   return '';
  }
  if(pl.k==='together'){
@@ -371,6 +403,10 @@ function exec385(z){
  if(pl.at!==t)return;
  const cash=cashStart385();
  let why=ready385(pl,cash),ok=false;
+ // Повод ушёл — план тихо снимается (без записи и без паузы: после расставания «Жить вместе» можно задумать снова).
+ if(why==='gone'){hist385(z,{k:pl.k,t,ok:0,why});z.plan=null;return;}
+ // Болезнь или отъезд в месяц шага — шаг откладывается на месяц (не больше plans385Cfg.shift раз).
+ if((why==='ill'||why==='away')&&fin385(pl.sh)<C385.shift){pl.sh=fin385(pl.sh)+1;pl.at=t+1;return;}
  if(!why){
   if(pl.k==='biz')why=doBiz385(pl);
   else if(pl.k==='study'){ok=doStudy385(pl);why=ok?'':'noPlace';}
@@ -401,10 +437,10 @@ function plan385(z){
   if(!(h385('plan|'+k+'|'+t)<p))continue;
   let at=t+C385.lead;
   if(k==='study'&&fin385(s.age)<17){const mo=((fin385(s.birthMonth)-fin385(s.clock.month))%12+12)%12||12;at=Math.max(at,t+mo+1);}
-  const pl={id:'pl385-'+t,k,at,t0:t,w:c0.w,top:mu.top,x:c0.x};
+  const pl={id:'pl385-'+t,k,at,t0:t,w:c0.w,top:mu.top,cc:c0.cc||s.country,x:c0.x};
   z.plan=pl;z.last=t;count385(z,k,false);
   const X=T385.what[k],D=dIn385(at),W=why385(c0.w,mu.top);
-  const cost=cost385(pl);
+  const cost=costAt385(pl);
   const tx=k==='biz'?fill385(T385.text.biz,{X:'«'+pl.x.name+'» ('+String(pl.x.label).toLowerCase()+')',D,M:money(fin385(cost)),W})
    :k==='study'?fill385(T385.text.study,{X:pl.x.label,D,W})
    :k==='together'?fill385(T385.text.together,{N:pl.x.name,D,W})
@@ -439,11 +475,33 @@ if(B385.autonomousMonth)autonomousMonth=function(...a){
 // ---------- прогноз и «Финансы» ----------
 // В месяце плана — его цена строкой «Уходит» (если шаг пройдёт по деньгам к началу месяца); прогноз 27514 и
 // monthlyBudget считают её так же, как спишет месяц.
+// Месяц, на который придётся шаг, если смотреть с тика t: в месяцы раньше t, когда герой болен или в отъезде, шаг
+// откладывается на месяц (как exec385), не больше plans385Cfg.shift раз. free385 в прогнозе — по сроку болезни.
+function effAt385(pl,t){
+ let a=pl.at,sh=fin385(pl.sh);
+ while(a<t&&sh<C385.shift){const f=free385(a);if(f!=='ill'&&f!=='away')break;a++;sh++;}
+ return a;
+}
 function due385(){
- const z=rd385(),pl=z?.plan;
- if(!pl||!on385()||pl.at!==t385())return 0;
+ const z=rd385(),pl=z?.plan,t=t385();
+ if(!pl||!on385()||effAt385(pl,t)!==t)return 0;
  const c0=cost385(pl);if(!(c0>0))return 0;
- return ready385(pl,cashStart385())?0:c0;
+ return ready385(pl,cashStart385(),t)?0:c0;
+}
+// Цена шага по ценам его месяца (как спишет шаг), а не дня решения.
+function costAt385(pl){
+ const T=t385();
+ try{if(pl.at>T&&typeof at27514==='function'&&Z385.fcT==null)return at27514(pl.at-T,()=>cost385(pl));}catch(e){}
+ return cost385(pl);
+}
+// Прогноз: настоящий тик для free385 (болезнь — по сроку от него).
+if(typeof at27514==='function'){
+ const b=at27514;
+ at27514=function(k,...rest){
+  const keep=Z385.fcT;
+  if(keep==null&&s?.clock)Z385.fcT=s.clock.ticks;
+  try{return b.call(this,k,...rest);}finally{Z385.fcT=keep;}
+ };
 }
 if(B385.lines27514)lines27514=function(...a){
  const L=B385.lines27514.apply(this,a);
@@ -467,12 +525,12 @@ if(B385.forecast27514)forecast27514=function(...a){
 // ---------- «Ожидают ответа»: свой план ----------
 function item385(){
  const pl=rd385()?.plan;
- if(!pl||!on385()||pl.at<t385())return [];
+ if(!pl||!on385()||pl.at<t385()||gone385(pl))return [];
  return [{ref:{kind:'plan385',id:pl.id},q:{status:'offered'},title:fill385(T385.item,{X:T385.what[pl.k]}),note:fill385(T385.itemNote,{D:dIn385(pl.at)}),expires:pl.at}];
 }
 function planMenu385(id){
  const pl=rd385()?.plan;if(!pl||pl.id!==id){try{closeModal();}catch(e){}return;}
- const X=T385.what[pl.k],c0=cost385(pl);
+ const X=T385.what[pl.k],c0=costAt385(pl);
  const what=pl.k==='biz'?'«'+pl.x.name+'» · '+pl.x.label:pl.k==='study'?pl.x.label:pl.k==='together'?pl.x.name:pl.x.city;
  const rows=[{label:T385.rowWhat,value:what},{label:T385.rowWhen,value:dIn385(pl.at)}];
  if(c0>0)rows.push({label:T385.rowCost,value:money(c0)});
@@ -518,3 +576,15 @@ if(B385.autoMenu325)autoMenu325=function(...a){
  };
  try{return B385.autoMenu325.apply(this,a);}finally{show=sh;}
 };
+
+// ---------- «Что изменилось» 351 ----------
+// Цена шага тратится вне monthlyFinance (в autonomousMonth) и подписана «Свои планы»; в «Обычный месяц» (plan351 — строки
+// lines27514) её строка не идёт — иначе трата видна дважды.
+if(typeof plan351==='function'){
+ const b=plan351;
+ plan351=function(...a){
+  const o=b.apply(this,a);
+  try{const pre=String(T385.line).split('{X}')[0];if(o&&Array.isArray(o.out))o.out=o.out.filter(x=>!String(x?.[0]||'').startsWith(pre));}catch(e){}
+  return o;
+ };
+}
