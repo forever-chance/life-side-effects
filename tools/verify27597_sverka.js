@@ -414,6 +414,53 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       }
       await done(ctx, errors, 6);
     }
+
+    // ---------- 7. 395.2: потолок недоимки и академический отпуск с выездом ----------
+    if (on(7)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 9707 });
+      await study(pg);
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult({ salary: 1.5, cashK: 20 }); s.job = null;
+        const t = tax266(), C = c().cost, cash0 = s.cash;
+        // а) налог года выше потолка (3 годовых расходов), старая недоимка — год расходов: старое не списывается
+        s.cash = 0; t.business = t.creative = t.rent = 0; t.arrears = C; t.arrP97 = 1; delete t.plan97; s.clock.ticks += 12;
+        out.big = { line: taxYear27597(t, C * 10, .3), k: t.arrears / C };
+        // б) старая недоимка выше потолка, налог года мал: налог года целиком, старое — до двух годовых расходов
+        t.arrears = C * 3; t.arrP97 = 1; delete t.plan97; s.clock.ticks += 12;
+        out.small = { line: taxYear27597(t, C * 5, .1), k: t.arrears / C };
+        s.cash = cash0; t.arrears = 0; delete t.plan97; delete t.arrP97;
+        // в) академический отпуск, выезд из города программы и возвращение — отпуск идёт дальше
+        const A = __study(); if (!A) return { ...out, error: 'нет программы' };
+        studyStart16(A.a.id, 'self'); __close();
+        const st = path16().study; if (!st) return { ...out, error: 'учёба не началась' };
+        st.status = 'paused'; st.leave29 = { started: s.clock.ticks, review: s.clock.ticks + 12 }; const L0 = st.leave29.started;
+        const home = s.housing.city, other = (cities[s.country] || []).find(c => c !== home);
+        __month(); out.leave0 = st.status;
+        s.housing.city = other; __month(); __month();
+        out.away = { st: st.status, away: !!st.away97, leave: !!st.away97?.leave };
+        s.housing.city = home; __month();
+        out.back = { st: st.status, leave29: !!st.leave29, started: st.leave29?.started === L0, away: !!st.away97, rec: !!__rec(/^Снова на учёбе · /) };
+        // г) выезд без отпуска — по-прежнему: вернулись — учёба снова идёт
+        const B = __study(); if (B) {
+          studyStart16(B.a.id, 'self'); __close();
+          const t2 = path16().study; s.housing.city = other; __month(); const a2 = t2.status;
+          s.housing.city = home; __month(); out.plain = { away: a2, back: t2.status };
+        }
+        out.bad = __bad();
+        return out;
+      });
+      if (r.error) check(false, '7. 395.2', r.error);
+      else {
+        check(r.big.k > 4.05 && r.big.k < 4.15 && !/списали/.test(r.big.line), '7а. налог года выше потолка: старая недоимка с пеней не списывается (1,1 + 3 годовых расходов)', r.big);
+        check(r.small.k > 2.45 && r.small.k < 2.55 && /Старый долг с пеней упёрся в предел/.test(r.small.line) && /списали/.test(r.small.line), '7б. старое выше потолка: налог года целиком, старое — две годовых суммы, текст о старом долге', r.small);
+        check(r.leave0 === 'paused' && r.away.st === 'paused' && r.away.leave, '7в. академический отпуск, выезд — учёба на паузе, отпуск помнится', r);
+        check(r.back.st === 'paused' && r.back.leave29 && r.back.started && !r.back.away && !r.back.rec, '7в. вернулись в город программы — отпуск продолжается, срок прежний', r.back);
+        check(!r.plain || (r.plain.away === 'paused' && r.plain.back === 'active'), '7г. выезд без отпуска — вернулись, учёба снова идёт', r.plain);
+        check(!r.bad.length, '7. без NaN', r.bad);
+      }
+      await done(ctx, errors, 7);
+    }
   } finally { await browser.close(); }
   console.log('\n' + pass + ' ok, ' + fail + ' fail');
   process.exit(fail ? 1 : 0);

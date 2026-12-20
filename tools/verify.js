@@ -3,6 +3,8 @@
 // Если новые файлы ещё не подключены в index.html, скрипт подгружает их сам.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const det = require('./det27567'); // 395.2: зерно — без него 2 проверки мигали по случайности жизни
+const SEED = Number(process.env.SEED || 257);
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
 
@@ -17,6 +19,7 @@ async function page(browser, cfg) {
     const body = rel === 'offline-game.js' ? '' : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await det.install(ctx, { seed: SEED });
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
@@ -24,6 +27,7 @@ async function page(browser, cfg) {
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   for (const [k, v] of Object.entries(cfg))
     await pg.evaluate(([k, v]) => { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]);
+  await det.beforeBirth(pg, { seed: SEED });
   await pg.click('text=Родиться');
   await pg.waitForFunction("typeof s!=='undefined'&&s&&s.clock");
   await pg.evaluate(() => {
@@ -489,11 +493,22 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
       if (a) { offerMenu47(a.id, true); out.card = /Проект[\s\S]*Сюжет/.test($('#modal').textContent); /* 275.97: «Проект» — в «Подробнее» карточки 273 (свёрнутое innerText не видит) */ closeModal(); }
       // Кинотеатр: отчёт раз в три месяца, перенос сеансов на хит поднимает спрос, поровну — множитель 1.
       s.cash = 1e8; const sp = businessCatalog253.find(b => b.name === 'Кинотеатр' && b.country === countries[s.country].name);
+      s.enterprise152 = null; s.otherEnterprises168 = [] /* 395.2: дело прошлой проверки бывало ещё живо — тогда startEnterprise152 отказывал, и проверка брала старое дело с другим прокатом (мигало) */;
       startEnterprise152('culture253', 'Проверка 2', sp.id); const b = s.enterprise152; s.pending = [];
       out.even = cinemaPlan269(b).mult;
       for (let i = 0; i < 3; i++) { s.clock.ticks++; enterpriseLocationMonth168(b); }
-      out.report = s.pending.some(q => q.type === 'cinemaReport269'); s.pending = s.pending.filter(q => q.type === 'cinemaReport269') /* 275.75: удар 312 в тот же месяц — не про отчёт */; resolvePending();
-      out.reportText = $('#modal').innerText; click(/^Добавить сеансов/); out.boost = cinemaPlan269(b).mult;
+      out.report = s.pending.some(q => q.type === 'cinemaReport269'); const rq = s.pending.find(q => q.type === 'cinemaReport269'); s.pending = [] /* 275.75: удар 312 в тот же месяц — не про отчёт */; if (rq) cinemaMenu269(rq.businessId, true) /* 395.2: окно отчёта — его же обработчиком, мимо шлюза 277b: шлюз иногда придерживал его (бюджет «ответов» зависит от прожитого по таймерам), и проверка мигала */;
+      out.reportText = $('#modal').innerText; if ($('#modal').open) closeModal();
+      // 395.2: прокат — по хешу id дела и по прожитому (что уже видели), поэтому «хит» есть не всегда; кнопка «Добавить
+      // сеансов» — только когда перенос поднимает спрос. Проверяем на тридцати кинотеатрах: где кнопка есть — спрос растёт.
+      const id0 = b.id; out.boosts = []; out.offered = 0;
+      for (let i = 0; i < 30; i++) {
+        b.cinema269.weights = {}; b.id = 'cin-verify-' + i; cinemaMenu269(b.id);
+        if (texts().some(t => /^Добавить сеансов/.test(t))) { out.offered++; click(/^Добавить сеансов/); out.boosts.push(cinemaPlan269(b).mult); }
+        if ($('#modal').open) closeModal();
+      }
+      b.id = id0; b.cinema269.weights = {}; cinemaMenu269(b.id); click(/^Отчёт раз в три месяца/); if ($('#modal').open) closeModal();
+      out.boost = out.boosts.length ? Math.min(...out.boosts) : null;
       cinemaMenu269(b.id); click(/^Без отчётов/); out.off = cinemaPlan269(b).mult; if ($('#modal').open) closeModal();
       // Цифры в подсказках и ё на экране.
       show('Проверка', 'Ребенок и Учеба', [{ label: 'Вариант', hint: 'настроение +5 · доверие +3', fn: () => {} }]);
@@ -505,7 +520,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
     check('кино: премьеры будущего без повторов названий и сюжетов', more.titles, more);
     check('кино: приглашение в конкретный проект с сюжетом и разделом «Проект»', more.invite === 'ok' && /предлагают проект «[^»]+»/.test(more.inviteLog) && more.card, { invite: more.invite, inviteLog: more.inviteLog, card: more.card });
     check('кинотеатр: отчёт по фильмам с прибылью и убытком раз в три месяца', more.report && /сеансов в неделю, зал заполнен на \d+%, (прибыль|убыток)/.test(more.reportText), more.reportText);
-    check('кинотеатр: сеансы поровну не меняют спрос, перенос на хит — поднимает, без отчётов — снова поровну', more.even === 1 && more.boost > 1 && more.boost <= 1.15 && more.off === 1, more);
+    check('кинотеатр: сеансы поровну не меняют спрос, перенос на хит — поднимает (кнопка — только когда поднимает), без отчётов — снова поровну', more.even === 1 && more.offered > 0 && more.boosts.every(x => x > 1 && x <= 1.15) && more.off === 1, { even: more.even, offered: more.offered, boosts: more.boosts, off: more.off, report: more.report });
     check('подсказки: числа больше не вырезаются', /настроение \+5/.test(more.hint) && /доверие \+3/.test(more.hint), more.hint);
     check('ё: «Ребенок», «Учеба» на экране с ё', /Ребёнок и Учёба/.test(more.yo) && !/Ребенок|Учеба/.test(more.yo), more.yo);
     check('кино: без ошибок страницы', !errors.length, errors);

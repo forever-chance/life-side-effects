@@ -470,8 +470,10 @@ function cinemaMenu269(id,report=false){
   '\n\nСейчас в прокате: '+rep.map(r=>'«'+r.f.title+'» — '+r.sessions+' сеансов в неделю').join(', ')+'.';
  const ranked=[...rep].sort((x,y)=>y.appeal/y.share-x.appeal/x.share),best=ranked[0],worst=ranked.at(-1);
  const reset=()=>{st.period={};st.months=0;};
+ // 395.2: «Добавить сеансов» — только если перенос правда поднимает спрос (хит и так собирает полный зал — нет)
+ const gain=(()=>{if(!(st.every&&best&&worst&&best!==worst))return false;const w0=st.weights,w={...w0};w[best.f.id]=Math.min(3,(w[best.f.id]??1)*1.5);w[worst.f.id]=Math.max(.34,(w[worst.f.id]??1)/1.5);st.weights=w;let m=plan.mult;try{m=cinemaPlan269(b).mult;}finally{st.weights=w0;}return m>plan.mult+1e-9;})();
  show(report?'Кинотеатр · отчёт по фильмам':'Репертуар и сеансы',text,[
-  ...(st.every&&best&&worst&&best!==worst?[{label:'Добавить сеансов «'+best.f.title+'»',hint:'Сеансы снимаются с «'+worst.f.title+'»',fn:()=>{
+  ...(gain?[{label:'Добавить сеансов «'+best.f.title+'»',hint:'Сеансы снимаются с «'+worst.f.title+'»',fn:()=>{
    st.weights[best.f.id]=Math.min(3,(st.weights[best.f.id]??1)*1.5);st.weights[worst.f.id]=Math.max(.34,(st.weights[worst.f.id]??1)/1.5);
    log('Сеансы перераспределены',b.title+' · больше сеансов у «'+best.f.title+'», меньше у «'+worst.f.title+'».','Своё дело');reset();close();}}]:[]),
   ...(Object.values(st.weights).some(w=>w!==1)?[{label:'Сеансы поровну между фильмами',fn:()=>{st.weights={};reset();close();}}]:[]),

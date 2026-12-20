@@ -76,7 +76,10 @@ var fcTax97=null;
 let cash097=null;
 // Потолок: недоимка с пенёй и налогом года — не больше oldCap годовых расходов страны (или самого налога года, если он
 // больше): дальше пени нет, лишнее списано.
-function capDue97(due,N){let cap=Infinity;try{cap=fin97(c().cost)*KT97.oldCap;}catch(e){}return cap>0?Math.min(due,Math.max(cap,N)):due;}
+// 395.2: налог года — целиком; потолок (две годовые суммы расходов) — только у старой недоимки с пеней. Было
+// min(всё, max(потолок, налог года)): при налоге года выше потолка старый долг каждый год списывался целиком, при малом —
+// срезался и сам налог года, а запись говорила, что «упёрлась пеня».
+function capDue97(due,N){let cap=Infinity;try{cap=fin97(c().cost)*KT97.oldCap;}catch(e){}N=Math.max(0,Math.min(fin97(N),due));return cap>0?N+Math.min(due-N,cap):due;}
 // Платёж рассрочки на тике расчёта (как строки lines27514): равными долями до конца рассрочки. До 18 лет — нет.
 function taxDue97(){
  const t=s?.tax266,P=t?.plan97;
@@ -338,8 +341,11 @@ function studyMonth97(){
  if(!t){delete z.study;return;}
  // Уехали из города программы — учёба на паузе (а не «идёт»), вернулись — снова идёт.
  if(t.status!=='paused'&&!t.draft333&&String(t.blocked||'').startsWith('Нужны проживание')&&farProg97(t)&&!(typeof courtCustody94==='function'&&courtCustody94())){
-  t.status='paused';t.away97={t:t97(),city:progCity97(t)};t.leave29??={started:t97(),review:t97()+KS97.away};pauseTasks97(t,true);
+  t.status='paused';t.away97={t:t97(),city:progCity97(t),leave:!!t.leave29};t.leave29??={started:t97(),review:t97()+KS97.away};pauseTasks97(t,true);
   log(fill97(T97.awayRec[0],{U:uni97(t)}),fill97(T97.awayRec[1],{C:progCity97(t),W:until97(frozenEnd97(t,'away'))}),'Образование');
+ }else if(t.status==='paused'&&t.away97?.leave&&inProg97(t)){
+  // 395.2: уехали в академическом отпуске и вернулись — отпуск продолжается (раньше кончался сам)
+  delete t.away97;
  }else if(t.status==='paused'&&t.away97&&!t.financePause44&&inProg97(t)){
   t.status='active';delete t.away97;delete t.leave29;t.blocked=null;pauseTasks97(t,false);
   if(z.study?.id===t.id)delete z.study;
@@ -349,7 +355,7 @@ function studyMonth97(){
  const k=frozen97(t);
  if(!k){if(z.study?.id===t.id)delete z.study;return;}
  // Пауза после возвращения 29 или выезда — срок от первого месяца, когда её заметили (не сдвигается каждый месяц).
- if(k==='away'&&!t.away97)t.away97={t:t97(),city:progCity97(t)};
+ if(k==='away'&&!t.away97)t.away97={t:t97(),city:progCity97(t),leave:!!t.leave29}; /* 395.2: в отпуске — запомнить */
  if(z.study?.id!==t.id||z.study.k!==k)z.study={id:t.id,k,seen:t97()};
  if(t97()>=frozenEnd97(t,k))expel97(t,k);
 }
