@@ -1,6 +1,6 @@
 /* 393.20: телефон — воздух между часами («Сентябрь», «Продолжить») и вкладками «Персонаж / История / Действия». */
 @media(max-width:700px){
-html.oil393 #app .mobile-panels{margin-top:10px!important}
+html.oil393 #app .mobile-panels{margin-top:7px!important}
 }
 /* 393.20: текст в плашке заголовка окна — на 3 px выше (сумма полей прежняя). */
 html.oil393 #modal h2:not(.sr273){padding:2px 16px 13px 14px!important}
