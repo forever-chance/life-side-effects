@@ -202,7 +202,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
           const L1 = s.log.length; flushChain382(); out.flush = s.log.length - L1 === 1 && /Курьер/.test(s.log[0].title);
         } catch (e) { out.e6 = String(e.stack || e).slice(0, 300); }
         // 8. Подпись без хвоста.
-        out.clean = [clean382('Нанять помощника · 98 €/мес.'), clean382('Остаться на связи · Нина'), clean382('Помогать самой · 6 ч/нед.')];
+        try { out.clean = [clean382('Нанять помощника · 98 €/мес.'), clean382('Остаться на связи · Нина'), clean382('Помогать самой · 6 ч/нед.')]; } catch (e) { out.clean = null; }
         try {
           const L0 = s.log.length; const P = __P();
           const q = { id: 'el388', person: P.id };
@@ -278,7 +278,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       }
       if (want(10)) check(/^Разрешить/.test(r.clubRich || '') && /^(Обсудить|Отказать)/.test(r.clubPoor || '') && r.lt === 1 && r.clubPoor2 && !/^Обсудить/.test(r.clubPoor2), '10. секция ребёнка на «немного»: обеспеченная семья — «да»; без денег — отложить один раз, потом решение', r);
       if (want(11)) check(r.sign && r.sign.ok && r.sign.fmt === 'sign' && r.sign.g === 0 && /роспись/i.test(r.sign.text) && r.sign.signed, '11. брак на «немного» — помолвка сразу росписью вдвоём, запись о помолвке правдивая', r.sign);
-      if (want(12)) check(/Сами за этот год: вечера с увлечением — 1, развилки — 2\./.test(r.auto) && !/В этом году сами решили/.test(r.auto) && /новые знакомые\. Развилки без ответа решаете сами/.test(r.auto), '12. «Самостоятельность»: «. Развилки без ответа…», число решений — в строке «Сами за этот год»', r.auto.slice(0, 900));
+      if (want(12)) check(/Сами за этот год: вечера с увлечением — 1, развилки — 2\./.test(r.auto) && !/В этом году сами решили/.test(r.auto) && /новые знакомые\. Развилки без ответа решаете сами/.test(r.auto), '12. «Самостоятельность»: «. Развилки без ответа…», число решений — в строке «Сами за этот год»', String(r.auto || '').slice(0, 900));
       check(!r.bad?.length, '1–12. NaN нет', r.bad);
       check(errors.length === 0, '1–12. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
