@@ -5,3 +5,18 @@ html.oil393 #app .mobile-panels{margin-top:10px!important}
 /* 393.20: текст в плашке заголовка окна — на 3 px выше (сумма полей прежняя). */
 html.oil393 #modal h2:not(.sr273){padding:2px 16px 13px 14px!important}
 @media(max-width:700px){html.oil393 #modal h2:not(.sr273){padding:1px 11px 11px 10px!important}}
+/* 393.20: три числа героя — подписи целиком («Здоровье», «Настроение», «Усталость»): плотнее, в одну строку. */
+html.oil393 .stats310 span{letter-spacing:.06em;white-space:nowrap}
+/* 393.20: телефон — часы: месяц на 1 px мельче, рядом тонко возраст (oil39312.js age()), «Продолжить» короче. */
+@media(max-width:700px){
+html.oil393 .clock-bar strong{font-size:20px!important}
+html.oil393 .clock-bar strong .age39320{font:400 13px Lora,serif!important;letter-spacing:0;text-transform:none;color:var(--dim);font-variant-caps:normal}
+html.oil393 .clock-controls>button.primary{font-size:16px!important;padding:4px 7px!important;letter-spacing:0!important}
+html.oil393 .clock-bar{column-gap:6px!important}
+html.oil393 .clock-bar .clock-controls{gap:4px!important}
+}
+/* 393.20: на совсем узком телефоне (до 389 px) возраст рядом с месяцем не помещается — без него */
+@media(max-width:389px){html.oil393 .clock-bar strong .age39320{display:none}}
+/* 393.20: три числа героя — квадрат «Настроения» меньше и симметричен, поля у всех трёх одинаковые: линии под числами на одном уровне. */
+html.oil393 .stats310 div{padding:12px 0!important}
+html.oil393 .stats310 div.inv{padding:12px 6px!important;margin:0 8px}

@@ -105,9 +105,19 @@
     if(el.textContent!==txt) el.textContent=txt;
   }
 
+  // 393.20: на телефоне возраст тонко рядом с месяцем («Октябрь 2330 · 34»); на широком экране он и так в строке под датой.
+  function age(){
+    var st=document.querySelector('#app .clock-bar>div:first-child>strong'); if(!st) return;
+    var el=st.querySelector('.age39320'), g=S();
+    if(wide()||!g||g.dead||!isFinite(+g.age)){ if(el) el.remove(); return; }
+    var txt='\u2009·\u2009'+Math.floor(+g.age);
+    if(!el){ el=document.createElement('span'); el.className='age39320'; el.setAttribute('aria-label',typeof years==='function'?years(Math.floor(+g.age)):''); st.appendChild(el); }
+    if(el.textContent!==txt) el.textContent=txt;
+  }
+
   function tidy(){
     if(!on()) return;
-    try{events()}catch(e){} try{attention()}catch(e){} try{week()}catch(e){} try{code()}catch(e){}
+    try{events()}catch(e){} try{attention()}catch(e){} try{week()}catch(e){} try{code()}catch(e){} try{age()}catch(e){}
   }
   var base=window.render;
   window.render=function(){ var r=base.apply(this,arguments); try{ tidy(); }catch(e){} return r; };

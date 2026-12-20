@@ -9,7 +9,7 @@
     if(box&&box.getAttribute('data-k')===key) return;
     if(!box){ box=document.createElement('div'); box.className='stats310'; box.setAttribute('aria-hidden','true'); v.insertBefore(box,v.firstChild); }
     box.setAttribute('data-k',key);
-    box.innerHTML=NAMES.map(function(n,i){ return '<div'+(i===1?' class="inv"':'')+' style="--m310:'+n[2]+'"><b>'+(+ms[i].getAttribute('aria-valuenow')||0)+'</b><span>'+n[1]+'</span><i></i></div>'; }).join('');
+    box.innerHTML=NAMES.map(function(n,i){ return '<div'+(i===1?' class="inv"':'')+' style="--m310:'+n[2]+'"><b>'+(+ms[i].getAttribute('aria-valuenow')||0)+'</b><span>'+n[0]+'</span><i></i></div>'; }).join(''); // 393.20: подписи целиком («Здоровье», а не «Здор»)
   }
   function name(){
     var h=document.querySelector('.left section.profile h2'); if(!h) return;
