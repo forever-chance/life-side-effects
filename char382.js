@@ -202,7 +202,8 @@ function cost382(label,hint=''){
  const out={one:0,month:0};let cur='';try{cur=c().currency||'';}catch(e){}
  if(!cur)return out;
  const esc=cur.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const re=new RegExp('([+\u2212-]?)\\s*(\\d[\\d\\s\\u00a0\\u202f]*)\\s*'+esc+'(\\s*\\/\\s*мес)?','g');
+ /* 388: число — группами по три через пробел, без переноса строки: «январь 2044⏎92 344 ₽» — 92 344, а не 204 492 344 */
+ const re=new RegExp('([+\u2212-]?)[ \\u00a0\\u202f]*(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+|\\d+)[ \\u00a0\\u202f]*'+esc+'([ \\u00a0\\u202f]*\\/[ \\u00a0\\u202f]*мес)?','g');
  for(const L of [String(label||''),String(hint||'')]){
   let m;re.lastIndex=0;
   while((m=re.exec(L))){
@@ -270,7 +271,7 @@ function pick382(K,it,opts,tried=new Set()){
   const thrifty=(moneyQ||K.modest)&&lv!=='much';
   if(thrifty&&(row.grp==='yes'||row.grp==='half')){if(!modest382(cost,moneyQ)){skip||='x.money';continue;}}
   else if(!afford382(cost,lv)){skip||='x.money';continue;}
-  if(costlyOn&&row.grp==='yes'&&(lv!=='much'||(Number(s.cash)||0)<K.costly*monthCost382())){skip||='x.money';continue;}
+  if(costlyOn&&(row.grp==='yes'||moneyQ&&row.grp==='half')/* 388: «согласиться с условием» на питомца — те же траты */&&(lv!=='much'||(Number(s.cash)||0)<K.costly*monthCost382())){skip||='x.money';continue;}
   /* 388: прибавку (kind 'salary') домосед и осторожный не отклоняют: «Отклонить» без меток home/safe */
   let tg=row.tags;
   if(K.key==='career'&&qk==='salary'&&row.grp==='no'){tg=new Set(row.tags);tg.delete('home');tg.delete('safe');}

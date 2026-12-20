@@ -154,7 +154,7 @@ function SETUP() {
         const h = (s.char382?.h || []).slice(n0).find(x => x.k === K.key && x.t === t);
         const L = s.log.slice(0, s.log.length - L0);
         done[K.key] = { t, ref: it.ref, title: it.title, hint, exp: exp && exp.label, why: exp && exp.why, got: h ? h.o : null, grp: h ? h.g : null,
-          opts: opts.map(x => (x.dis ? '[x]' : '') + x.label), dis: opts.filter(x => x.dis).map(x => x.label), gone: !__items().some(i => i.ref.kind === it.ref.kind && i.ref.id === it.ref.id) || JSON.stringify(decisionRecord24(it.ref) || null) !== st0,
+          opts: opts.map(x => (x.dis ? '[x]' : '') + x.label), hints: opts.map(x => x.hint), dis: opts.filter(x => x.dis).map(x => x.label), gone: !__items().some(i => i.ref.kind === it.ref.kind && i.ref.id === it.ref.id) || JSON.stringify(decisionRecord24(it.ref) || null) !== st0,
           rec: L.filter(e => /^Вы решили сами · /.test(e.title) && (!it.title || e.title.includes(String(it.q?.vacancy?.title || it.title).slice(0, 18)))).map(e => e.title + ' — ' + e.text), week, pure, rn };
         continue;
       }
@@ -408,12 +408,14 @@ function SETUP() {
           let q = null; for (let i = 0; i < 40 && !q; i++) { q = childOffer55(K, kind); if (!q) __month(); }
           if (!q) return { none: true };
           const d = __kinds(['kid'], 6);
-          return { got: d.kid?.got, grp: d.kid?.grp, why: d.kid?.why, rec: d.kid?.rec };
+          return { got: d.kid?.got, grp: d.kid?.grp, why: d.kid?.why, rec: d.kid?.rec, opts: d.kid?.opts, hints: d.kid?.hints, cash: s.cash, E: c().cost / 12 };
         }, kind);
         if (errors.length) res[kind + '/' + lvl].errors = errors.slice(0, 2);
         await ctx.close();
       }
-      for (const k of ['club/some', 'camp/some', 'pet/some']) check(!BASE && res[k]?.got && ['later', 'no'].includes(res[k].grp) && res[k].why === 'x.money', '9. «немного», просьба «' + k.split('/')[0] + '» — без согласия, причина «тратить деньги не хотелось» (' + (res[k]?.got || '—') + ')', res[k]);
+      /* 388: обеспеченная семья (5 лет расходов на счёте) — секция и лагерь на «немного» по карману: «да» скромным вариантом; питомец — по-прежнему только «заметно» (costly) */
+      for (const k of ['club/some', 'camp/some']) check(!BASE && res[k]?.got && ['yes', 'half'].includes(res[k].grp), '9. «немного», обеспеченная семья, просьба «' + k.split('/')[0] + '» — по карману: «да» (' + (res[k]?.got || '—') + ')', res[k]);
+      for (const k of ['pet/some']) check(!BASE && res[k]?.got && ['later', 'no'].includes(res[k].grp) && res[k].why === 'x.money', '9. «немного», просьба «' + k.split('/')[0] + '» — без согласия, причина «тратить деньги не хотелось» (' + (res[k]?.got || '—') + ')', res[k]);
       check(!BASE && res['club/much']?.grp === 'yes', '9. «заметно», секция — «да» (' + (res['club/much']?.got || '—') + ')', res['club/much']);
       check(!BASE && !!res['pet/much']?.got, '9. «заметно», питомец — решение есть (' + (res['pet/much']?.got || '—') + ')', res['pet/much']);
       check(Object.values(res).every(r => !r.errors), '9. ошибок страницы нет', res);

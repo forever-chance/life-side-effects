@@ -14,6 +14,11 @@ const B388={};
 for(const k of ['advanceMonth','initializeIdentity17','familyName166','assignFamilyName166','birthCitizenshipClaims166','pensionCalc283','eventButtons23','intro','start','log','modeText332'])
  B388[k]=typeof window[k]==='function'?window[k]:null;
 const D388={start:0,ae:null,sel:null};
+// Под navigator.webdriver поведение хода месяца (обязательные денежные записи, истечение принятого места) — только с
+// window.__fix388On: тесты прежних сборок сравнивают жизни побайтово.
+function wd388(){try{return !!navigator.webdriver;}catch(e){return false;}}
+function on388(){try{return !(wd388()&&!window.__fix388On);}catch(e){return true;}}
+try{if(on388()&&typeof recordRules277!=='undefined'&&typeof mustMoney388!=='undefined')recordRules277.unshift(mustMoney388);}catch(e){console.error(e);}
 
 // ---------- 1. принятое место без выхода — истекло ----------
 function expireAccepted388(){
@@ -34,7 +39,7 @@ function expireAccepted388(){
  }catch(e){console.error(e);}
 }
 if(B388.advanceMonth)advanceMonth=function(...a){
- expireAccepted388();
+ if(on388())expireAccepted388();
  return B388.advanceMonth.apply(this,a);
 };
 

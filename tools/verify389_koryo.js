@@ -23,7 +23,7 @@ const sh = cmd => { try { return { ok: true, out: cp.execSync(cmd, { cwd: ROOT, 
   if (on(0)) {
     const v = f => (INDEX.match(new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=([^"]*)"')) || [])[1];
     const F = ['demography165.js', 'names271.js', 'names271-data.js', 'country357-data.js', 'reference-data190.js', 'portraits33.js', 'portraits49.js'];
-    check(F.every(f => +v(f) >= 389), '0. ?v=389 у правленых файлов', F.map(f => f + '=' + v(f)));
+    check(F.every(f => +v(f) >= (f === 'names271-data.js' ? 388 : 389) /* 388: names271-data.js правлен ещё раз в 388 (вышла после 389) */), '0. ?v=389 у правленых файлов', F.map(f => f + '=' + v(f)));
     check(/life-offline-317\.(15[7-9]|1[6-9]\d)'/.test(rd('offline-worker.js') || ''), '0. кэш 317.157 или новее');
     check(BASE || (local('CHANGES-389.txt') || '').length > 300, '0. CHANGES-389.txt');
     check(BASE || /389 «Корё-сарам и северокорейцы»/.test((local('CLAUDE.md') || '').split('\n## ')[0]), '0. CLAUDE.md: 389 наверху');
@@ -42,7 +42,8 @@ const sh = cmd => { try { return { ok: true, out: cp.execSync(cmd, { cwd: ROOT, 
     check(!!o && o.f.length >= 30 && o.m.length >= 30 && o.surnames.length >= 15, '1. пулы имён и фамилий', o && [o.f.length, o.m.length, o.surnames.length]);
     check(!!o && o.surnames.every(x => !/(ов|ев|ёв|ин|ский|цкий)$/u.test(x)) && ['Ким', 'Пак', 'Ли', 'Цой', 'Тен', 'Хван', 'Югай'].every(x => o.surnames.includes(x)), '1. фамилии корейские, без окончаний, склоняемых по роду');
     check(!!o && o.f.concat(o.m).every(x => /^[А-ЯЁ][а-яё]+$/u.test(x)), '1. имена — русские, одним словом');
-    check(BASE || (JSON.stringify(od.countries) === JSON.stringify(data.countries) && Object.keys(od.origins).every(k => JSON.stringify(od.origins[k]) === JSON.stringify(data.origins[k]))), '1. прочие страны и происхождения names271 не тронуты');
+    const noAe = c => { const x = { ...c }; delete x.ae; return JSON.stringify(x); }; /* 388: транслитерация ОАЭ («Мухаммад», «Зайед») */
+    check(BASE || (noAe(od.countries) === noAe(data.countries) && Object.keys(od.origins).every(k => JSON.stringify(od.origins[k]) === JSON.stringify(data.origins[k]))), '1. прочие страны и происхождения names271 не тронуты');
     const c357 = rd('country357-data.js');
     check(c357.includes("'" + KEY + "'"), '1. native357.kz: корё-сарам — родной русский');
     check((rd('reference-data190.js') || '').includes('коресарам'), '1. справка о происхождении в досье');

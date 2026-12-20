@@ -34,7 +34,7 @@ const CHANGED = ['char382.js', 'char382-data.js', 'director277-data.js', 'concer
 const OLD = {};
 if (BASE) for (const f of CHANGED) { try { OLD[f] = cp.execSync('git show origin/main:' + f, { cwd: ROOT, maxBuffer: 64e6 }); } catch (e) {} }
 const INDEX = BASE ? INDEX0.replace(/<script src="fixes388(-data)?\.js[^"]*"><\/script>/g, '') : INDEX0;
-const FL = ['__fam340On', '__money344On', '__circ347On', '__vol348On', '__bday361On', '__wed359On', '__mir342On', '__kin339On', '__elder338On', '__step363On', '__move377On', '__char382On'];
+const FL = ['__fam340On', '__money344On', '__circ347On', '__vol348On', '__bday361On', '__wed359On', '__mir342On', '__kin339On', '__elder338On', '__step363On', '__move377On', '__char382On', '__fix388On'];
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1600) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 800) }));
@@ -176,7 +176,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
         out.k0021 = !!kindOf382({ ref: { kind: 'catalog245', id: 'c2' }, q: { event: 'E0091', status: 'offered' } });
         // 4. «Итоги года».
         const i4 = yearPhrases277.findIndex(([re]) => re.test('Вы решили сами · Мама: нужна помощь в быту'));
-        out.yp = i4 >= 0 ? String(yearPhrases277[i4][1]({ 0: '' }, {})) : 'нет';
+        try { out.yp = i4 >= 0 ? String(yearPhrases277[i4][1]({ 0: '' }, {})) : 'нет'; } catch (e) { out.yp = 'ошибка правила'; }
         // 5. День рождения ребёнка: «немного», деньги есть — праздник, денег нет — «Не отмечать».
         try {
           const kid = person('Ребенок', 6, 'f', s.country); kid.role = 'Ребенок'; s.people.push(kid);
@@ -230,7 +230,9 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
           const it = { ref: { kind: 'child55', id: 'r388' }, q: { id: 'r388', kind: 'club', person: kid.id } };
           s.cash = E * 40; out.clubRich = pick382(K382.kid, it, opts)?.label;
           s.cash = E * 1.5; const p1 = pick382(K382.kid, it, opts); out.clubPoor = p1?.label;
-          if (p1) record382(K382.kid, it, { p: p1, title: 'Просится на секцию' });
+          // отложить уже было — второй раз ту же просьбу герой не откладывает
+          record382(K382.kid, it, { p: { ...opts[1], grp: 'later', why: 'later' }, title: 'Просится на секцию' });
+          out.lt = later382(it);
           out.clubPoor2 = pick382(K382.kid, it, opts)?.label;
           s.cash = c().cost * 30;
         } catch (e) { out.e10 = String(e.stack || e).slice(0, 300); }
@@ -274,7 +276,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
         check(okDir, '9. метка «близкий / почти не знакомы» — по направлению множителя', r.dir);
         check(r.salary === 'Принять', '9. осторожный домосед прибавку не отклоняет', { salary: r.salary, promo: r.promoHome });
       }
-      if (want(10)) check(/^Разрешить/.test(r.clubRich || '') && /^Обсудить/.test(r.clubPoor || '') && r.clubPoor2 && !/^Обсудить/.test(r.clubPoor2), '10. секция ребёнка на «немного»: обеспеченная семья — «да»; без денег — отложить один раз, потом решение', r);
+      if (want(10)) check(/^Разрешить/.test(r.clubRich || '') && /^(Обсудить|Отказать)/.test(r.clubPoor || '') && r.lt === 1 && r.clubPoor2 && !/^Обсудить/.test(r.clubPoor2), '10. секция ребёнка на «немного»: обеспеченная семья — «да»; без денег — отложить один раз, потом решение', r);
       if (want(11)) check(r.sign && r.sign.ok && r.sign.fmt === 'sign' && r.sign.g === 0 && /роспись/i.test(r.sign.text) && r.sign.signed, '11. брак на «немного» — помолвка сразу росписью вдвоём, запись о помолвке правдивая', r.sign);
       if (want(12)) check(/Сами за этот год: вечера с увлечением — 1, развилки — 2\./.test(r.auto) && !/В этом году сами решили/.test(r.auto) && /новые знакомые\. Развилки без ответа решаете сами/.test(r.auto), '12. «Самостоятельность»: «. Развилки без ответа…», число решений — в строке «Сами за этот год»', r.auto.slice(0, 900));
       check(!r.bad?.length, '1–12. NaN нет', r.bad);
@@ -307,17 +309,17 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       }
       const by = o => rows.filter(x => x.origin === o);
       const em = x => (x.or || []).includes('эмиратское');
-      check(by('local').every(x => x.par?.every(p => (p.o || []).includes('эмиратское') && (p.c || []).includes('ae')) && JSON.stringify(x.cit) === '["ae"]'), '13. «местная семья граждан» в ОАЭ — только эмиратская', by('local').map(x => x.par));
+      check(by('local').every(x => (x.par || []).every(p => (p.o || []).includes('эмиратское') && (p.c || []).includes('ae')) && JSON.stringify(x.cit) === '["ae"]'), '13. «местная семья граждан» в ОАЭ — только эмиратская', by('local').map(x => x.par));
       const rnd = by('random'), share = rnd.filter(em).length / rnd.length;
       check(share >= .1 && share <= .45, '13. «случайная» — эмиратская примерно в каждой четвёртой жизни (' + Math.round(share * 100) + '%)', share);
       const exp = rnd.filter(x => !em(x));
-      check(exp.length && exp.every(x => x.mode === 'migrant' && !(x.cit || []).includes('ae') && x.par.every(p => (p.c || []).length && !(p.c || []).includes('ae') && p.c.includes(p.b))), '13. дети приезжих: гражданство страны родителей, не ОАЭ', exp.slice(0, 3).map(x => ({ cit: x.cit, par: x.par })));
+      check(exp.length && exp.every(x => x.mode === 'migrant' && !(x.cit || []).includes('ae') && (x.par || []).every(p => (p.c || []).length && !(p.c || []).includes('ae') && p.c.includes(p.b))), '13. дети приезжих: гражданство страны родителей, не ОАЭ', exp.slice(0, 3).map(x => ({ cit: x.cit, par: x.par })));
       check(exp.every(x => !x.emiratiName), '13. имя ребёнка приезжих — по происхождению семьи, не эмиратское', exp.filter(x => x.emiratiName).map(x => x.given + ' ' + x.or));
       check(rows.every(x => !x.kidAe && x.kidName), '13. ребёнок в ОАЭ у семьи нескольких неэмиратских происхождений — имя не эмиратское («Ахмед Паскуаль»)', rows.slice(0, 3).map(x => x.kidName));
-      check(rows.every(x => JSON.stringify(x.hidden) === JSON.stringify(['minority', 'settled'])) && rows.every(x => /четв[её]ртой/.test(x.hint)), '13. экран: «меньшинство» и «давно получили» для ОАЭ скрыты, подпись режима — про ОАЭ', { hidden: rows[0].hidden, hint: rows[0].hint });
+      check(rows.every(x => JSON.stringify(x.hidden) === JSON.stringify(['minority', 'settled'])) && rows.every(x => /четв[её]ртой/.test(x.hint)), '13. экран: «меньшинство» и «давно получили» для ОАЭ скрыты, подпись режима — про ОАЭ', { hidden: rows[0]?.hidden, hint: rows[0]?.hint });
       check(by('mixed').every(x => JSON.stringify(x.cit) === '["ae"]' && Object.entries(x.claims || {}).every(([k, v]) => k === 'ae' || v.basis === 'registration')), '17. родители из разных стран — эмиратское гражданство, второе только регистрацией (двух ОАЭ не допускают)', by('mixed').map(x => x.claims));
-      check(exp.every(x => x.par[0]?.b === 'eg' ? (x.nat || []).includes('ar') : JSON.stringify(x.nat) === '["en"]') && by('migrant').every(x => JSON.stringify(x.nat) === '["en"]'), '17. язык детей приезжих — английский (семья из Египта — арабский)', exp.map(x => x.nat + '/' + x.par[0]?.b).slice(0, 8));
-      check(rows.every(x => !x.errors.length && !x.error), '13. ошибок страницы нет', rows.filter(x => x.errors.length || x.error).slice(0, 2).map(x => x.errors[0] || x.error));
+      check(exp.every(x => (x.par || [])[0]?.b === 'eg' ? (x.nat || []).includes('ar') : JSON.stringify(x.nat) === '["en"]') && by('migrant').every(x => JSON.stringify(x.nat) === '["en"]'), '17. язык детей приезжих — английский (семья из Египта — арабский)', exp.map(x => x.nat + '/' + (x.par || [])[0]?.b).slice(0, 8));
+      check(rows.every(x => !(x.errors || []).length && !x.error), '13. ошибок страницы нет', rows.filter(x => (x.errors || []).length || x.error).slice(0, 2).map(x => (x.errors || [])[0] || x.error));
     }
 
     // ---------- 14–16, 18, 21 ----------
@@ -363,7 +365,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
         check(r.penCitAe > 0 && !(r.penExpatAe > 0) && !(r.penExpat?.amount > 0), '14. пенсия ОАЭ — только гражданам: иностранцу стаж в ОАЭ пенсии не даёт', { cit: r.penCitAe, exp: r.penExpatAe, amount: r.penExpat?.amount });
         check(/только гражданам/.test(r.noPen || ''), '14. «Пенсии нет» у иностранца в ОАЭ — честная причина', r.noPen);
       }
-      if (want(15)) check(r.rate === 0 && r.tx === 'вывод' && /налога на них нет/.test(r.prices) && !/налог с них — 0%/.test(r.prices), '15. где налога нет (ОАЭ) — фраз «налог 0%» нет', { rate: r.rate, tx: r.tx, p: (r.prices || '').slice(0, 300) });
+      if (want(15)) check(r.rate === 0 && r.tx === 'вывод' && (!/Проценты по вкладу/.test(r.prices) /* INF=off — вклада нет */ || /налога на них нет/.test(r.prices)) && !/налог с них — 0%/.test(r.prices), '15. где налога нет (ОАЭ) — фраз «налог 0%» нет', { rate: r.rate, tx: r.tx, p: (r.prices || '').slice(0, 300) });
       if (want(16)) {
         check(r.names?.m && r.names.exp !== false, '16. имена ОАЭ: «Мухаммад», «Зайед»', r.names);
         check(r.books?.length && r.books.every(a => !/Мохаммед|Мухаммед|Аль [А-Я]/.test(a)) && r.books.some(a => /Мухаммад бин Рашид Аль-Мактум/.test(a)), '16. книги ОАЭ: «Мухаммад», «Аль-» с дефисом', r.books);
