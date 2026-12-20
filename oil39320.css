@@ -37,3 +37,5 @@ html.oil393.day #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:m
 /* 393.33: «+» у «Животных», «Дома» и «Моего дела» не съезжает после перерисовки — правила 393.17 больше не ждут класса ph39317 (его ставит обёртка render после первой раскладки, и переход 0,15 с двигал кнопку каждый месяц); перехода у «+» нет */
 html.oil393 #app .panel-heading70 .panel-plus70{margin-left:0!important;margin-right:2px!important;width:auto!important;min-width:0!important;padding:0 5px!important;order:1;transition:none!important}
 html.oil393 #app section.enterprise-panel152>.plus39317{transition:none!important}
+/* 393.34: на телефоне месяц и строка «Что изменилось» ближе друг к другу — месяц на 3 px ниже, строка на 3 px выше */
+@media(max-width:700px){html.oil393 #app .clock-bar>div:first-child>strong{position:relative;top:3px}html.oil393 #app .clock-bar .chg351-chip{position:relative!important;top:-3px!important}}
