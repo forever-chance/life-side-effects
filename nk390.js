@@ -22,7 +22,7 @@
 // Под navigator.webdriver без window.__nk390On всё выключено (s побайтово как без файлов).
 
 const B390 = {};
-for (const k of ['demographicOrigin165', 'initializeIdentity17', 'socialPerson115', 'autonomousMonth', 'transformLife274',
+for (const k of ['demographicOrigin165', 'initializeIdentity17', 'createGrandparents145', 'parents17', 'dossierParentCards207', 'originReference190', 'socialPerson115', 'autonomousMonth', 'transformLife274',
  'candidateList2771', 'still2771', 'acts2771', 'personSections42', 'personDetail', 'dossierBirthStory87', 'waitsRe342'])
  B390[k] = typeof window[k] === 'function' ? window[k] : null;
 const C390 = nk390Cfg, T390 = nk390T, O390 = nk390Cfg.origin;
@@ -60,6 +60,7 @@ function st390() {
  z.seen ??= {};
  return z;
 }
+function korean390(p) { return Array.isArray(p?.origins) && p.origins.length === 1 && p.origins[0] === 'корейское'; }
 function isNk390(p) { return !!p && Array.isArray(p.origins) && p.origins.includes(O390); }
 function jailed390(p) { try { return typeof custodyActive145 === 'function' && !!custodyActive145(p); } catch (e) { return false; } }
 function roles390(p) { return T390.roles[p?.role] || null; }
@@ -84,10 +85,12 @@ if (B390.initializeIdentity17) initializeIdentity17 = function (mode = 'local', 
   if (lab390() && birth === 'kr' && ['local', 'minority'].includes(mode)) {
    const ps = (s.people || []).filter(p => ['Мать', 'Отец'].includes(p.role));
    if (ps.length && !ps.some(isNk390) && h390('hero') < C390.hero) {
+    // Только корейская семья (происхождение ровно ['корейское']) и только если приезд сходится по годам.
+    const fit = p => !!p && korean390(p) && (r => r.hi >= r.lo)(arrRange390(p));
     const mom = ps.find(p => p.role === 'Мать'), dad = ps.find(p => p.role === 'Отец');
-    const first = mom || dad;
-    first.origins = [O390];
-    if (mom && dad && h390('heroDad') < C390.heroDad) dad.origins = [O390];
+    const first = fit(mom) ? mom : fit(dad) ? dad : null;
+    if (first) first.origins = [O390];
+    if (first === mom && fit(dad) && h390('heroDad') < C390.heroDad) dad.origins = [O390];
     s.origins = [...new Set(ps.flatMap(p => p.origins || []))];
     s.nationality = s.origins.join(' / ');
    }
@@ -99,21 +102,45 @@ if (B390.initializeIdentity17) initializeIdentity17 = function (mode = 'local', 
 if (B390.socialPerson115) socialPerson115 = function (role, age, country = s.country, ...a) {
  const p = B390.socialPerson115.call(this, role, age, country, ...a);
  try {
-  if (p && on390() && country === 'kr' && !p.migration129 && fin390(p.age) >= C390.aroundAge && !isNk390(p) && h390('around|' + p.id) < C390.around) p.origins = [O390];
+  if (p && on390() && country === 'kr' && !p.migration129 && fin390(p.age) >= C390.aroundAge && korean390(p) && h390('around|' + p.id) < C390.around) p.origins = [O390];
  } catch (e) { console.error(e); }
  return p;
 };
 
+// Родня родителя с Севера осталась там: бабушек и дедушек по этой линии в мире нет (а без них kin339 не заводит
+// тёть и двоюродных). На время createGrandparents145 parents17() не видит родителя с Севера.
+if (B390.createGrandparents145 && B390.parents17) createGrandparents145 = function (...a) {
+ if (!lab390() || typeof s === 'undefined' || !s || !(s.people || []).some(p => ['Мать', 'Отец'].includes(p?.role) && isNk390(p))) return B390.createGrandparents145.apply(this, a);
+ const keep = parents17;
+ parents17 = function (...b) { return keep.apply(this, b).filter(p => !isNk390(p)); };
+ try { return B390.createGrandparents145.apply(this, a); } finally { parents17 = keep; }
+};
+// Место рождения родителя с Севера на экране — «на Севере» (в сохранении город Кореи остаётся: игре нужна страна).
+function northPlace390(fn, self, args) {
+ const list = [...(s?.people || []), ...(s?.dossier87?.birth?.parents || [])].filter(p => p && isNk390(p) && (s.people || []).find(q => q.id === p.id)?.nk389?.arr !== null);
+ const keep = list.map(p => [p, Object.hasOwn(p, 'birthCity'), p.birthCity, Object.hasOwn(p, 'birthCountry'), p.birthCountry]);
+ for (const p of list) { p.birthCity = T390.northCity; p.birthCountry = undefined; }
+ try { return fn.apply(self, args); } finally { for (const [p, hc, c0, hk, k0] of keep) { if (hc) p.birthCity = c0; else delete p.birthCity; if (hk) p.birthCountry = k0; else delete p.birthCountry; } }
+}
+if (B390.dossierParentCards207) dossierParentCards207 = function (...a) { return lab390() ? northPlace390(B390.dossierParentCards207, this, a) : B390.dossierParentCards207.apply(this, a); };
+if (B390.originReference190) originReference190 = function (...a) { return lab390() ? northPlace390(B390.originReference190, this, a) : B390.originReference190.apply(this, a); };
+
 // ---------- 2. Пометка человека (только в ходе месяца) ----------
 function heroBY390() { return fin390(s.birthYear, s.year - fin390(s.age)); }
+function by390(p) { return p === s ? heroBY390() : fin390(p.birthYear, s.year - fin390(p.age)); }
+// Годы, в которые человек мог приехать: не раньше 1997 года и 12 лет, не позже года до рождения старшего ребёнка.
+function arrRange390(p) {
+ const pBY = by390(p);
+ let hi = s.year - 1;
+ const kids = (s.people || []).filter(q => q && q !== p && ((q.bio27?.parents || []).includes(p.id) || q.parentId === p.id));
+ if (['Мать', 'Отец'].includes(p.role)) kids.push(s, ...(s.people || []).filter(q => ['Брат', 'Сестра'].includes(q?.role)));
+ for (const k of kids) hi = Math.min(hi, by390(k) - 1);
+ return { lo: Math.max(C390.arrFrom, pBY + 12), hi, pBY };
+}
 function tag390(p) {
- const pBY = fin390(p.birthYear, s.year - fin390(p.age));
- const parent = ['Мать', 'Отец'].includes(p.role);
- const hi = parent ? heroBY390() - 1 : s.year - 1;
- const lo = Math.max(C390.arrFrom, pBY + 12);
+ const { lo, hi, pBY } = arrRange390(p);
  let arr = null;
- if (parent) arr = hi < lo ? hi : lo + Math.floor(h390('arr|' + p.id) * (hi - lo + 1));
- else if (hi >= lo) arr = lo + Math.floor(h390('arr|' + p.id) * (hi - lo + 1));
+ if (hi >= lo) arr = lo + Math.floor(h390('arr|' + p.id) * (hi - lo + 1));
  const age = arr == null ? null : Math.max(0, arr - pBY);
  const r = h390('kin|' + p.id); let acc = 0, st = 'none', sum = 0;
  for (const [k, w] of C390.kin) { sum += w; if (r < sum) { st = k; break; } }
@@ -130,13 +157,16 @@ function homeParent390(p) {
  try { if (typeof homeParents298 === 'function') return homeParents298().includes(p); } catch (e) {}
  return p.country === s.country;
 }
+function busy390(p) { try { return typeof busy278 === 'function' && !!busy278(p, t390()); } catch (e) { return false; } }
+function archived390(p) { try { return typeof archived27527 === 'function' && !!archived27527(p); } catch (e) { return false; } }
+function heroHome390() { try { return typeof heroAt278 !== 'function' || heroAt278().at === 'home'; } catch (e) { return true; } }
 function near390(p) { return !!p && p.country === s.country && (!p.city18 || p.city18 === residenceCity()); }
 function kinOf390(p) {
  if (['Мать', 'Отец', 'Партнер', 'Брат', 'Сестра'].includes(p.role) || ownKid390(p)) return true;
  try { if (typeof relative2757 === 'function' && relative2757(p)) return true; } catch (e) {}
  return false;
 }
-function colleague390(p) { return !!p.contexts48 && Object.values(p.contexts48).includes('colleague'); }
+function colleague390(p) { const id = s.job?.company18?.id; return !!id && p.contexts48?.['work:' + id] === 'colleague'; }
 function partner390() { try { const P = typeof currentPartner === 'function' ? currentPartner() : null; return P && P.alive !== false && fin390(P.age) >= 18 ? P : null; } catch (e) { return null; } }
 function pParents390(P) {
  const ids = new Set(P.bio27?.parents || []);
@@ -146,10 +176,12 @@ function ownKid390(p) { try { return !!p && p.alive !== false && !p.step363 && t
 function seenN390(z, key) { return fin390(z.seen[key]); }
 function keyOf390(k, who) { const W = T390.sc[k]?.who; return W === 'par' ? k : k + '|' + (who?.id || ''); }
 // Повод сцены k: null или {p — человек окна, p2 — второй (второй родитель или ребёнок героя)}. pid — уже выбранный человек.
-function cand390(k, pid) {
+function cand390(k, pid, noLimit) {
  const S = T390.sc[k]; if (!S) return null;
+ if (s.country !== 'kr') return null;
  const age = fin390(s.age), z = rd390() || { seen: {} };
  if (S.age === 'kid' && (age < Math.max(C390.kidAge[0], S.min || 0) || age > C390.kidAge[1])) return null;
+ if (age < 18 && !heroHome390()) return null;
  if (S.age === 'adult' && age < C390.adultAge) return null;
  if (S.age === 'any' && age < (S.min || 0)) return null;
  try { if (typeof courtCustody94 === 'function' && courtCustody94()) return null; } catch (e) {}
@@ -167,25 +199,25 @@ function cand390(k, pid) {
   }
   case 'coll': case 'ppl': {
    if (s.country !== 'kr' && S.who === 'coll') return null;
-   const list = (s.people || []).filter(p => p && p.alive !== false && ok(p) && p.nk389 && isNk390(p) && !kinOf390(p) && fin390(p.age) >= 18 && near390(p) && !jailed390(p)
-    && (S.who === 'coll' ? !!s.job && colleague390(p) : fin390(p.bond) >= (S.bond || C390.closeColl)) && seenN390(z, k + '|' + p.id) < 1);
+   const list = (s.people || []).filter(p => p && p.alive !== false && ok(p) && p.nk389 && isNk390(p) && !kinOf390(p) && fin390(p.age) >= 18 && near390(p) && !jailed390(p) && !busy390(p) && !archived390(p)
+    && (S.who === 'coll' ? !!s.job && colleague390(p) : fin390(p.bond) >= (S.bond || C390.closeColl)) && (noLimit || seenN390(z, k + '|' + p.id) < 1));
    if (!list.length) return null;
    out = { p: list[Math.floor(h390('who|' + k) * list.length) % list.length] };
    break;
   }
   case 'kid': {
    if (s.country !== 'kr') return null;
-   const list = (s.people || []).filter(p => ownKid390(p) && ok(p) && fin390(p.age) >= C390.classAge[0] && fin390(p.age) <= C390.classAge[1] && near390(p) && h390('class|' + p.id) < C390.classShare && seenN390(z, k + '|' + p.id) < 1);
+   const list = (s.people || []).filter(p => ownKid390(p) && ok(p) && fin390(p.age) >= C390.classAge[0] && fin390(p.age) <= C390.classAge[1] && near390(p) && h390('class|' + p.id) < C390.classShare && (noLimit || seenN390(z, k + '|' + p.id) < 1));
    if (!list.length) return null;
    out = { p: list[0], kid: 1 };
    break;
   }
   case 'partner': case 'pdad': case 'pmom': {
    const P = partner390();
-   if (!P || !P.nk389 || !isNk390(P) || jailed390(P)) return null;
+   if (!P || !P.nk389 || !isNk390(P) || jailed390(P) || busy390(P)) return null;
    if (S.who === 'partner') { if (!ok(P) || fin390(P.bond) < (S.bond || 0)) return null; out = { p: P }; break; }
    const want = S.who === 'pdad' ? 'm' : 'f';
-   const q = pParents390(P).find(x => x.gender === want && ok(x) && !jailed390(x));
+   const q = pParents390(P).find(x => x.gender === want && ok(x) && !jailed390(x) && near390(x) && !busy390(x));
    if (!q) return null;
    out = { p: q, P };
    break;
@@ -193,8 +225,8 @@ function cand390(k, pid) {
  }
  if (!out) return null;
  const key = keyOf390(k, out.p), max = S.max || 1;
- if (seenN390(z, key) >= max) return null;
- if (k === 'kLetter' && z.lt != null && t390() - z.lt < C390.letterGap) return null;
+ if (!noLimit && seenN390(z, key) >= max) return null;
+ if (!noLimit && k === 'kLetter' && z.lt != null && t390() - z.lt < C390.letterGap) return null;
  return out;
 }
 // Подстановки окна.
@@ -224,6 +256,8 @@ function sum390(o) {
 }
 // Шанс варианта: база ± близость человека. Бросок — тот же ключ при показе и выборе: число на кнопке = исход.
 function odds390(k, d, o) {
+ // «Дойдёт» не зависит от того, как к вам относятся: ровная база. Близость — только у «расскажет», «согласится».
+ if (T390.sc[k]?.send) return o.roll;
  const b = fin390(d.p?.bond, 50);
  return clamp390(o.roll + (b - 50) / 250, .15, .9);
 }
@@ -260,7 +294,9 @@ function decide390(q, d, o) {
  if (X > 0 && typeof spend231 === 'function') spend231(X, k === 'aPapers' ? 'Помощник с бумагами' : 'Передать родным', 'nk390:' + k + ':' + t);
  if (S.send && o.id !== 'stop' && o.id !== 'wait') {
   const who = S.who === 'partner' ? d.p : d.p;
-  const part = Math.min(nice390(cost390() / 12 * C390.send.own), Math.max(0, fin390(who.privateCash)));
+  // Деньги человека — в валюте его страны.
+  const cc = countries[who.country] ? who.country : s.country;
+  const part = Math.min(nice390(fin390(countries[cc]?.cost) / 12 * C390.send.own), Math.max(0, fin390(who.privateCash)));
   if (part > 0) who.privateCash = fin390(who.privateCash) - part;
  }
  fx390(S.who === 'kid' ? d.p : d.p, ok ? o.fx : (o.fxNo || {}), k + '|' + t);
@@ -306,12 +342,8 @@ function openWin390(q) {
  if (!s || s.dead || !on390()) return skip();
  const z = st390();
  let d = null;
- if (q.shown390 != null) {
-  // Окно уже показано (закрыли «×»): тот же человек, повод проверяется без лимита.
-  try { const S = T390.sc[q.k]; d = S ? { p: (s.people || []).find(p => p.id === q.n && p.alive !== false) || null } : null; if (d && !d.p) d = null; if (d && S.who === 'par') d.p2 = (s.people || []).find(x => x && x !== d.p && x.alive !== false && ['Мать', 'Отец'].includes(x.role) && homeParent390(x)) || null; if (d && (S.who === 'pdad' || S.who === 'pmom')) d.P = partner390(); if (d && (S.who === 'pdad' || S.who === 'pmom') && !d.P) d = null; } catch (e) { d = null; }
- } else {
-  try { d = cand390(q.k, q.n); } catch (e) { console.error(e); d = null; }
- }
+ // Окно уже показано (закрыли «×»): повод проверяется заново, лимит — нет.
+ try { d = q.shown390 != null ? cand390(q.k, q.n, true) : cand390(q.k, q.n); } catch (e) { console.error(e); d = null; }
  if (!d) return skip();
  if (q.shown390 == null) { q.shown390 = t390(); shown390(z, q, d); }
  return show390(build390(q, d));
@@ -370,7 +402,8 @@ function thoughtCands390() {
  if (!on390() || fin390(s.age) < C390.thoughtMin) return out;
  for (const p of nkParents390()) {
   const R = roles390(p); if (!R) continue;
-  out.push({ src: 'nk390', key: 'nk390:par:' + p.id, w: C390.thoughtW, make: () => ({ pid: p.id, text: cap390(fill390(T390.th.par[Math.floor(h390('th|' + p.id + '|' + t390()) * T390.th.par.length) % T390.th.par.length], R, { n: p.gender })) }) });
+  const L = fin390(s.age) <= 25 ? [...T390.th.par, T390.th.school] : T390.th.par;
+  out.push({ src: 'nk390', key: 'nk390:par:' + p.id, w: C390.thoughtW, make: () => ({ pid: p.id, text: cap390(fill390(L[Math.floor(h390('th|' + p.id + '|' + t390()) * L.length) % L.length], R, { n: p.gender })) }) });
  }
  if (fin390(s.age) >= 18) for (const p of (s.people || []).filter(p => p && p.alive !== false && p.nk389 && isNk390(p) && !kinOf390(p) && fin390(p.age) >= 18 && near390(p) && fin390(p.bond) >= C390.closeCard)) {
   out.push({ src: 'nk390', key: 'nk390:ppl:' + p.id, w: C390.thoughtW * .5, make: () => ({ pid: p.id, text: fill390(T390.th.ppl[Math.floor(h390('thp|' + p.id + '|' + t390()) * T390.th.ppl.length) % T390.th.ppl.length], { N: given390(p) }, { n: p.gender }) }) });
@@ -430,15 +463,19 @@ if (B390.personDetail) personDetail = function (id, ...a) {
 };
 function bornLine390(b) {
  const base = Array.isArray(b?.parents) && b.parents.length ? b.parents : (s.people || []).filter(p => ['Мать', 'Отец'].includes(p.role));
- const parts = [];
+ const nk = [];
  for (const p0 of base) {
   const p = (s.people || []).find(q => q.id === p0.id) || p0;
-  if (!isNk390(p0) && !isNk390(p)) continue;
-  const R = roles390(p); if (!R) continue;
-  if (p.nk389?.arr != null) parts.push(fill390(T390.bornOne, { r: R.r, Y: p.nk389.arr, A: yrs390(p.nk389.age) }));
-  else parts.push(R.r);
+  if ((isNk390(p0) || isNk390(p)) && roles390(p) && p.nk389?.arr !== null) nk.push(p);
  }
- return parts.length ? fill390(T390.born, { L: parts.join('; ') }) : '';
+ if (!nk.length) return '';
+ // Приехал один родитель — «Мама приехала…», оба — «Родители приехали…».
+ if (nk.length === 1) {
+  const p = nk[0], R = roles390(p), y = p.nk389?.arr != null ? fill390(T390.bornSoloY, { Y: p.nk389.arr, A: yrs390(p.nk389.age) }) : '';
+  return fill390(T390.bornSolo, { R: R.R, L: y }, { m: p.gender });
+ }
+ const parts = nk.map(p => { const R = roles390(p); return p.nk389?.arr != null ? fill390(T390.bornOne, { r: R.r, Y: p.nk389.arr, A: yrs390(p.nk389.age) }) : R.r; });
+ return fill390(T390.born, { L: parts.join('; ') });
 }
 if (B390.dossierBirthStory87) dossierBirthStory87 = function (b, ...a) {
  const html = B390.dossierBirthStory87.call(this, b, ...a);
@@ -448,6 +485,10 @@ if (B390.dossierBirthStory87) dossierBirthStory87 = function (b, ...a) {
 // ---------- Продолжение 274: состояние сцен прежнего героя новому не переходит ----------
 if (B390.transformLife274) transformLife274 = function (F, O, ...r) {
  const out = B390.transformLife274.call(this, F, O, ...r);
- try { if (F && F !== O && F.nk390) delete F.nk390; } catch (e) { console.error(e); }
+ try {
+  if (F && F !== O && F.nk390) delete F.nk390;
+  // Умерший прежний герой родился в Корее — не «приехал».
+  if (F && F !== O) for (const p of F.people || []) if (p && isNk390(p) && !p.nk389 && (p.died274 || p.id === F.continuedFrom274?.id)) p.nk389 = { arr: null, age: null, acc: 0, kin: { st: 'none', last: null } };
+ } catch (e) { console.error(e); }
  return out;
 };

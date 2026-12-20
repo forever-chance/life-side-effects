@@ -11,6 +11,7 @@
 //  5. Люди вокруг: коллега, ребёнок героя, партнёр с Севера и его родители (Свёкор/Тесть по полу героя), деньги партнёра.
 //  6. Карточка человека, мысли 277.1, отрисовка и окна не пишут, лимиты при показе, семейные окна ждут.
 //  7. Обычный ход времени: 10 лет детства с мамой с Севера — сцены приходят сами через шлюз; ошибок и NaN нет.
+//  9. Продолжение 274 (умерший прежний герой — без приезда), вне Кореи сцен нет.
 //  8. С флагом обычные жизни (Корея с 18 лет, Россия с рождения) — без ошибок и NaN.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -28,7 +29,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
 
-async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = true, index = INDEX, age = '0', hero = null } = {}) {
+async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = true, index = INDEX, age = '0', hero = null, keepSave = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
   await ctx.addInitScript(on => { if (on) window.__nk390On = 1; }, on);
@@ -46,7 +47,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
-  await pg.evaluate(([seed, country, gender, age, hero]) => {
+  await pg.evaluate(([seed, country, gender, age, hero, keepSave]) => {
     try { localStorage.clear(); } catch (e) {}
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
@@ -58,7 +59,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
     if ($('#modal').open) closeModal();
     s.pending = []; s.clock.running = false;
     for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
-    window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    if (!keepSave) window.save = function () { return true; }; if (!keepSave && typeof flushSave264 === 'function') window.flushSave264 = function () {};
     window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
     window.__room = () => { const g = s.director277?.g; if (g) { g.w = 9; g.mi = 0; g.imp = []; g.calm = -1; } if (s.director277) { s.director277.y = null; s.director277.sk = []; s.director277.last = {}; s.director277.rep = {}; } };
     window.__month = (keep) => { if (!keep) __close(); s.clock.running = false; s.illness = null; __room(); advanceMonth(); if (!keep) s.pending = []; if ($('#modal').open) closeModal(); if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } if (!keep) s.pending = []; if ($('#modal').open) closeModal(); } };
@@ -73,7 +74,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
     window.__grow = (age) => { const d = age - s.age; s.age = age; s.birthYear = s.year - age; for (const p of s.people) p.age += d; for (const p of s.people) if (Number.isFinite(p.birthYear)) p.birthYear -= 0; s.health = 90; s.clock.fatigue = 10; };
     // Сцена k: в очередь и открыть через шлюз.
     window.__scene = (k, pid) => { const z = st390(); z.init = 0; s.pending = [{ type: 'nk390', k, n: pid, t: s.clock.ticks }]; __room(); resolvePending(); return __title(); };
-  }, [seed, country, gender, age, hero]);
+  }, [seed, country, gender, age, hero, keepSave]);
   return { pg, ctx, errors };
 }
 
@@ -163,6 +164,16 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         __grow(9); __month();
         const mom = ps.find(p => p.role === 'Мать');
         out.tag = mom?.nk389;
+        // Родня мамы осталась на Севере: людей-бабушек, дедушек и тёть по её линии нет.
+        out.momLine = (mom.bio27?.parents || []).filter(id => s.people.some(p => p.id === id)).length + s.people.filter(p => (p.bio27?.parents || []).some(id => (mom.bio27?.parents || []).includes(id)) && p !== mom).length;
+        out.grand = s.people.filter(p => /Бабушка|Дедушка/.test(p.role)).map(p => p.name + ':' + (p.bio27?.children || []).join());
+        out.momId = mom.id;
+        const kidBY = Math.min(s.birthYear, ...s.people.filter(p => ['Брат', 'Сестра'].includes(p.role)).map(p => p.birthYear ?? (s.year - p.age)));
+        out.arrOk = mom.nk389.arr <= kidBY - 1 && mom.nk389.arr >= 1997 && mom.nk389.age >= 12;
+        try { out.ref = String(originReference190(s).html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); } catch (e) { out.ref = 'err ' + e.message; }
+        // Добор — только корейской семье: режим «меньшинство» (китайская, вьетнамская… семья) не меняется.
+        out.minor = 0; out.minorN = 0;
+        { const snap0 = SNAP(); for (let i = 0; i < 20; i++) { s = JSON.parse(snap0); s.visualSeed33 = 'm' + i; try { initializeIdentity17('minority'); } catch (e) {} const ps2 = s.people.filter(p => ['Мать', 'Отец'].includes(p.role)); out.minorN++; if (ps2.some(p => (p.origins || []).includes('северокорейское'))) out.minor++; } s = JSON.parse(snap0); }
         try { out.dossier = String(dossierView87()); } catch (e) { out.dossier = 'err ' + e.message; }
         const snap = SNAP();
         for (const k of KID) {
@@ -182,7 +193,11 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         check(r.parents.some(x => /^Мать:северокорейское/.test(x)) && r.origins.includes('северокорейское'), '3. добор героя: мама с Севера, происхождение героя — с ней', r.parents);
         check(r.cits.includes('kr') && /descent|parent|родител/i.test(r.claims + r.why), '3. гражданство Кореи с рождения — от родителей', { cits: r.cits, claims: r.claims.slice(0, 200), why: r.why?.slice(0, 200) });
         check(r.tag && Number.isFinite(r.tag.arr) && r.tag.arr >= 1997 && Number.isFinite(r.tag.age) && ['none', 'rare', 'yes'].includes(r.tag.kin?.st), '3. пометка p.nk389 у мамы — в месяце: год и возраст приезда, связь с родными', r.tag);
-        check(/Родители приехали в Корею с Севера: мама — в \d{4} году/.test(r.dossier) && /семья с Севера|Севера/.test(r.dossier), '3. досье: «Родители приехали в Корею с Севера: мама — в … году…»', (r.dossier.match(/Родители приехали[^<]*/) || [''])[0]);
+        check(r.momLine === 0 && !r.grand.some(g => g.includes(r.momId)), '3. родня мамы с Севера в мире не появляется (бабушки, дедушки, тёти)', { line: r.momLine, grand: r.grand });
+        check(r.arrOk, '3. год приезда мамы — не позже года до рождения старшего ребёнка, с 12 лет, не раньше 1997', r.tag);
+        check(/Место рождения\s*на Севере/.test(r.dossier.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')) && /Место рождения: на Севере/.test(r.ref) && /Мать · [^·]+ · северокорейское · Место рождения: на Севере/.test(r.ref), '3. досье и справка: «Место рождения: на Севере» у мамы', (r.ref || '').slice(0, 400));
+        check(r.minor <= 2, '3. добор героя — только корейской семье: «меньшинство» не меняется', r.minor + '/' + r.minorN);
+        check(/Мама приехала в Корею с Севера в \d{4} году/.test(r.dossier) && /семья с Севера|Севера/.test(r.dossier), '3. досье: «Мама приехала в Корею с Севера в … году…» (приехал один родитель)', (r.dossier.match(/Мама приехала[^<]*/) || [''])[0]);
         for (const k of KID) {
           const x = r.sc[k];
           if (process.env.DUMP) console.log('\n— ' + k + ' — ' + x.title + '\n' + x.text + '\n  ' + x.labels.join(' / ') + '\n  → ' + x.rec);
@@ -255,7 +270,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
           __grow(34); s.job = generateJob(); __close();
           const O = 'северокорейское';
           const mk = (role, age, gender) => { const p = person(role, age, gender, 'kr'); try { enrichPerson(p); } catch (e) {} p.role = role; p.alive = true; p.age = age; p.gender = gender; p.country = 'kr'; p.city18 = residenceCity(); p.origins = [O]; s.people.push(p); return p; };
-          const co = mk('Знакомый', 33, 'f'); co.contexts48 = { ['work:x']: 'colleague' }; co.bond = 45;
+          const co = mk('Знакомый', 33, 'f'); co.contexts48 = { ['work:' + company18().id]: 'colleague' }; co.bond = 45;
           const Pg = g === 'f' ? 'm' : 'f';
           const P = mk('Партнер', 35, Pg); P.bond = 80; P.inner.affection = 80; P.inner.trust = 80; P.privateCash = c().cost; P.bio27 = P.bio27 || {};
           const dad = mk('Знакомый', 64, 'm'), mom = mk('Знакомый', 62, 'f');
@@ -272,6 +287,12 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
           // Ребёнок героя: одноклассница — у доли детей (classShare); принудительно — через доступ к сцене.
           const keep = nk390Cfg.classShare; nk390Cfg.classShare = 1; out.cClass = run('cClass', kid.id); nk390Cfg.classShare = keep;
           out.expX = nice390(c().cost / 12 * nk390Cfg.send.partner);
+          // Коллега с прежней работы — не «новый коллега».
+          s = JSON.parse(snap); const co2 = s.people.find(x => x.id === co.id); co2.contexts48 = { 'work:old': 'colleague' }; out.oldColl = !!cand390('cLunch', co.id);
+          // «Не помогать»: напряжение +2 при любом исходе; часть партнёра в другой стране — в его валюте.
+          out.noStrain = [];
+          for (let i = 0; i < 6; i++) { s = JSON.parse(snap); __close(); s.clock.ticks += i; const P2 = s.people.find(x => x.id === P.id); P2.country = 'jp'; P2.privateCash = 1e9; const st0 = P2.inner.strain, pc0 = P2.privateCash; __scene('pSend', P.id); if (__title() !== 'Передать через человека') { __close(); continue; } const b = __btnOf(/^Не помогать/); if (!b) { __close(); continue; } b.click(); out.noStrain.push({ d: Math.round((P2.inner.strain - st0) * 10) / 10, paid: pc0 - P2.privateCash, want: nice390(countries.jp.cost / 12 * nk390Cfg.send.own), rec: s.log[0].text.slice(0, 90) }); __close(); }
+          s = JSON.parse(snap); const cn = s.people.find(x => x.id === co.id); __scene('cNotGet', co.id); out.prines = __btnOf(/готов/) ? (__btnOf(/готов/).click(), s.log[0].text) : ''; __close();
           out.bad = __bad();
           return out;
         }, g);
@@ -285,6 +306,9 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         check(g === 'f' ? /Он смотрит в сторону/.test(r.pSend.text) : /Она смотрит в сторону/.test(r.pSend.text), '5. ' + hero + ': род партнёра в тексте («' + (g === 'f' ? 'Он' : 'Она') + ' смотрит в сторону»)', r.pSend.text);
         check(g === 'f' ? /приехала|Вы остались/.test(r.pStory.rec) || true : true, '5. запись «Приехал(а) с Севера · Имя»');
         check(/^Приехал(а)? с Севера · /.test(r.pStory.rec) && (g === 'f' ? /^Приехал с Севера/.test(r.pStory.rec) : /^Приехала с Севера/.test(r.pStory.rec)), '5. ' + hero + ': заголовок «Приехал' + (g === 'f' ? '' : 'а') + ' с Севера · Имя» по полу партнёра', r.pStory.rec);
+        check(!r.oldColl, '5. ' + hero + ': коллега с прежней работы «новым коллегой» не приходит');
+        check(r.noStrain.length >= 4 && r.noStrain.every(x => x.d >= 2 && Math.abs(x.paid - x.want) < .01) && r.noStrain.some(x => /Ответа нет/.test(x.rec)) && r.noStrain.some(x => /Получили/.test(x.rec)), '5. ' + hero + ': «Не помогать» — напряжение +2 при любом исходе; часть партнёра в Японии — по ценам Японии', r.noStrain);
+        check(/принесла вам домашний кимчи/.test(r.prines), '5. «принесла» по полу', r.prines);
         check(!r.bad.length, '5. NaN нет', r.bad);
         check(!errors.length, '5. ошибок страницы нет', errors.slice(0, 3));
         await ctx.close();
@@ -301,11 +325,15 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         // Отрисовка, окно карточки, досье, условия сцен — не пишут и случайных чисел не тратят.
         { const b0 = SNAP(), st = __rand(); render(); try { personDetail(mom.id); out.btn = !!document.querySelector('#modal [data-k390]'); out.card = __modal() + ' | ' + JSON.stringify(personSections42(mom).filter(x => x.title === 'История семьи')); closeModal(); } catch (e) { out.cardErr = e.message; } try { dossierView87(); } catch (e) {} for (const k of nk390Order) cand390(k); thoughtCands390(); out.pure = SNAP() === b0; out.rand = st(); if (!out.pure) out.diff = __diff(b0, SNAP()); }
         // Мысли: кандидаты 277.1 с кнопкой во «Встречи».
+        { const L = []; for (let i = 0; i < 40; i++) { s.clock.ticks += 1; L.push(thoughtCands390()[0]?.make().text || ''); } s.clock.ticks -= 40; out.school15 = L.some(x => /школе/.test(x)); const a0 = s.age; s.age = 40; const L2 = []; for (let i = 0; i < 40; i++) { s.clock.ticks += 1; L2.push(thoughtCands390()[0]?.make().text || ''); } s.clock.ticks -= 40; s.age = a0; out.school40 = L2.some(x => /школе/.test(x)); }
+        { const o = nk390T.sc.aSend.o[0]; out.flat = odds390('aSend', { p: { bond: 5 } }, o) === odds390('aSend', { p: { bond: 95 } }, o) && odds390('aCall', { p: { bond: 5 } }, nk390T.sc.aCall.o[0]) < odds390('aCall', { p: { bond: 95 } }, nk390T.sc.aCall.o[0]); }
         const th = thoughtCands390(); out.th = th.map(x => x.make().text); out.acts = th.length ? acts2771({ src: 'nk390', pid: mom.id }).map(a => a.label) : [];
         // Лимиты: при показе; закрыли «×» и открыли снова — второй раз не ставится.
         __scene('kNews', mom.id); const n1 = s.nk390.n; closeModal(); out.stillQ = s.pending.some(q => q.type === 'nk390'); if (out.stillQ) resolvePending(); out.n2 = s.nk390.n === n1; __close();
         // Показанная сцена второй раз не приходит.
         out.again = !!cand390('kNews');
+        // Окно, закрытое «×», после 18 лет детским не приходит (повод перепроверяется).
+        { const snapR = SNAP(); __scene('kGovor', mom.id); closeModal(); __grow(19); __room(); resolvePending(); out.reopenAdult = __title(); __close(); s = JSON.parse(snapR); }
         // Семейные окна ждут окна 390.
         s.pending = [{ type: 'nk390', k: 'kStore', n: mom.id, t: s.clock.ticks }];
         out.busy = ['busy298', 'busy300', 'busy303', 'busy311', 'busy324', 'busy338', 'busy339'].filter(f => typeof window[f] === 'function').map(f => !!window[f]());
@@ -317,7 +345,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         const z = st390(); z.last = s.clock.ticks; z.mt = null; for (const k of Object.keys(nk390Cfg.p)) nk390Cfg.p[k] = 1; month390(); out.gapQ = s.pending.length;
         z.last = s.clock.ticks - 40; z.mt = null; month390(); out.afterQ = s.pending.map(q => q.type + ':' + q.k);
         // Повод ушёл к показу (мама умерла) — окна нет, лимит не тратится.
-        s.pending = [{ type: 'nk390', k: 'kCup', n: mom.id, t: s.clock.ticks }]; mom.alive = false; const n0 = s.nk390.n; __room(); resolvePending(); out.goneOpen = !!document.querySelector('#modal')?.open; out.goneN = s.nk390.n === n0; mom.alive = true;
+        const mom2 = s.people.find(p => p.role === 'Мать'); s.pending = [{ type: 'nk390', k: 'kCup', n: mom2.id, t: s.clock.ticks }]; mom2.alive = false; const n0 = s.nk390.n; __room(); resolvePending(); out.goneOpen = !!document.querySelector('#modal')?.open; out.goneTitle = __title(); out.goneQ = JSON.stringify(s.pending); out.goneN = s.nk390.n === n0; mom2.alive = true;
         out.bad = __bad();
         return out;
       });
@@ -326,6 +354,10 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         check(r.pure && r.rand === 0, '6. отрисовка, карточка, досье, условия и мысли не пишут и случайных чисел не тратят', r.diff || r);
         check(r.btn && /История семьи/.test(r.card) && /Приехала с Севера в \d{4} году/.test(r.card) && /Об истории семьи/.test(r.card) && /Связь с родными на Севере/.test(r.card), '6. карточка мамы: раздел «История семьи», «Приехала с Севера в … году», кнопка «Об истории семьи»', r.card?.slice(0, 600));
         check(r.th.length >= 1 && r.th.every(t => !/[«»<>\[\]{}|]/.test(t)) && r.acts.length === 1 && /Поговорить · Мама/.test(r.acts[0]), '6. мысль 277.1 о маме (без «»), кнопка «Поговорить · Мама»', { th: r.th, acts: r.acts });
+        check(r.school15 && !r.school40, '6. мысль про школу — только молодым (до 25)', r);
+        check(r.flat, '6. «дойдёт» — ровная база без близости; «расскажет» — с близостью');
+        check(r.reopenAdult === '', '6. окно, закрытое «×», перепроверяет повод: детская сцена взрослому не приходит', r.reopenAdult);
+        check(/в \d{4} году\./.test(r.card), '6. подсказка «Приехала с Севера в … году»', r.card?.slice(-300));
         check(r.stillQ && r.n2 && !r.again, '6. лимит — при первом показе; показанная сцена второй раз не приходит', r);
         check(r.busy.length >= 5 && r.busy.every(Boolean) && r.w342 === true && r.fam, '6. семейные окна 298…342 ждут окна 390, и оно ждёт их', { busy: r.busy, w342: r.w342, fam: r.fam });
         check(r.gapQ === 0 && r.afterQ.length === 1 && /^nk390:/.test(r.afterQ[0]), '6. между сценами — пауза; после неё — следующая', r);
@@ -360,6 +392,40 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         check(!r.bad.length, '7. NaN нет', r.bad);
       }
       check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 3909, hero: 1, gender: 'f', age: '18', keepSave: true });
+      const r = await ev(pg, () => {
+        const out = {};
+        if (typeof st390 !== 'function') return { none: true };
+        __grow(32); __month();
+        // Сцены — только пока герой в Корее.
+        const cc0 = s.country; s.country = 'de'; out.abroad = nk390Order.filter(k => { try { return !!cand390(k); } catch (e) { return false; } }); s.country = cc0;
+        // Продолжение 274 за ребёнка: умерший прежний герой родился в Корее — не «приехал».
+        const P = person('Партнер', 33, 'm', 'kr'); try { enrichPerson(P); } catch (e) {} P.role = 'Партнер'; P.alive = true; P.age = 33; P.gender = 'm'; P.country = 'kr'; P.city18 = residenceCity(); P.cohabit = true; P.married = true; s.people.push(P);
+        const kid = person('Ребенок', 8, 'm', 'kr'); try { enrichPerson(kid); } catch (e) {} kid.role = 'Ребенок'; kid.alive = true; kid.age = 8; kid.gender = 'm'; kid.country = 'kr'; kid.city18 = residenceCity(); kid.parentId = 'player'; kid.birth49 = { parents: ['player', P.id] }; s.people.push(kid);
+        try { familyState27(); kid.bio27.parents = ['player', P.id]; } catch (e) {}
+        kid.origins = [...(s.origins || [])];
+        __month();
+        s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true);
+        try { estateObserve58(); } catch (e) {}
+        try { save(); if (typeof flushSave264 === 'function') flushSave264(); } catch (e) { out.saveErr = e.message; }
+        try { continueCache274 = null; continueAs274(kid.id); } catch (e) { out.err = e.message; }
+        if ($('#modal').open) closeModal();
+        const old = s.people.find(p => p.id === s.continuedFrom274?.id);
+        for (let i = 0; i < 2; i++) { s.pending = []; s.clock.running = false; __room(); try { advanceMonth(); } catch (e) { out.err = e.message; } if ($('#modal').open) closeModal(); }
+        out.old = old ? { o: old.origins, n: old.nk389 } : null; out.z = !!s.nk390 && s.nk390.init != null;
+        out.bad = __bad();
+        return out;
+      });
+      if (!r || r.error || r.none) check(false, '9. продолжение и страна', r);
+      else {
+        check(r.abroad.length === 0, '9. герой не в Корее — сцен нет', r.abroad);
+        check(!r.err && r.old && r.old.n && r.old.n.arr === null, '9. продолжение 274: умерший прежний герой — пометка без приезда (arr: null)', r);
+        check(!r.bad.length, '9. NaN нет', r.bad);
+      }
+      check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
     if (want(8)) {
