@@ -21,3 +21,5 @@ html.oil393 .clock-bar .clock-controls{gap:4px!important}
 /* 393.20: три числа героя — квадрат «Настроения» меньше и симметричен, поля у всех трёх одинаковые: линии под числами на одном уровне. */
 html.oil393 .stats310 div{padding:12px 0!important}
 html.oil393 .stats310 div.inv{padding:12px 6px!important;margin:0 8px}
+/* 393.24: «Неделя» — подпись шире («Волонтёрство» целиком), шкала короче и ближе к числу часов. */
+html.oil393 #app .bar312{grid-template-columns:98px minmax(0,1fr) 18px!important;gap:6px!important;letter-spacing:.08em}
