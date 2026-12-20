@@ -34,3 +34,6 @@ html.oil393 #app .pet-strip59 .pet-art38{width:100%;height:102px;object-fit:cont
 @media(max-width:700px){html.oil393 #app .clock-bar{margin-top:4px!important}} /* 393.31: воздух между шапкой и часами */
 html.oil393.day #modal .milestone-frame200{background:transparent!important;isolation:auto!important} /* 393.32: картинка вехи без белого квадрата */
 html.oil393.day #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:multiply!important}
+/* 393.33: «+» у «Животных», «Дома» и «Моего дела» не съезжает после перерисовки — правила 393.17 больше не ждут класса ph39317 (его ставит обёртка render после первой раскладки, и переход 0,15 с двигал кнопку каждый месяц); перехода у «+» нет */
+html.oil393 #app .panel-heading70 .panel-plus70{margin-left:0!important;margin-right:2px!important;width:auto!important;min-width:0!important;padding:0 5px!important;order:1;transition:none!important}
+html.oil393 #app section.enterprise-panel152>.plus39317{transition:none!important}
