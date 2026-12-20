@@ -1,0 +1,53 @@
+/* 393.17: плавающая кнопка паузы внизу */
+html.oil393 .fab39317{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;z-index:60;width:52px;height:52px;padding:0;display:grid;place-items:center;border:0;border-radius:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--pk);background:var(--pa);clip-path:polygon(4% 8%,30% 0,62% 6%,96% 2%,100% 40%,97% 94%,64% 100%,30% 95%,2% 100%,0 55%);box-shadow:none;transition:transform .15s,filter .15s}
+html.oil393 .fab39317[data-st=stop]{background:var(--c1);color:#fff}
+html.oil393 .fab39317 svg{width:22px;height:22px;display:block}
+html.oil393 .fab39317:hover{filter:brightness(1.08)}
+html.oil393 .fab39317:active{transform:scale(.96)}
+html.oil393 .fab39317[hidden]{display:none}
+/* 393.17: полоса «Последнее событие» на телефоне — без светлой линии снизу, низ рваный */
+@media(max-width:1000px){html.oil393 .top-strip270.strip272{border-bottom:0!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 3px),92% 100%,81% calc(100% - 2px),69% 100%,57% calc(100% - 3px),44% calc(100% - 1px),31% 100%,19% calc(100% - 2px),8% 100%,0 calc(100% - 3px))}}
+/* 393.17: «?» у заголовков панелей — маленький тонкий кружок вплотную к заголовку, а не чёрная бляшка */
+html.oil393 :is(#app,#modal) .help-q351{width:15px!important;height:15px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 0 0 5px!important;display:inline-grid!important;place-items:center;vertical-align:.35em;background:transparent!important;color:currentColor!important;border:1px solid currentColor!important;border-radius:50%!important;clip-path:none!important;font:700 9px/1 Lora,serif!important;letter-spacing:0!important;opacity:.45;box-shadow:none!important;transform:none!important}
+html.oil393 :is(#app,#modal) .help-q351:hover,html.oil393 :is(#app,#modal) .help-q351:focus-visible{opacity:.85}
+/* 393.17: блок, где заголовок повторяет единственную кнопку («Круги общения»), — одна лента без заголовка */
+html.oil393 #app .activity-box.one39317>h3{display:none}
+html.oil393 #app .activity-box.one39317>button{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 40px 12px 20px;color:#fff;font:500 15px/1.15 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:left;border:0;background:radial-gradient(circle,#ffffff30 0 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(90deg,var(--c2) 0 50%,color-mix(in srgb,var(--c2) 50%,#000) 100%);clip-path:polygon(0 4px,8% 1px,17% 5px,25% 1px,33% 3px,42% 4px,50% 1px,58% 3px,67% 0,75% 0,83% 1px,92% 5px,98% 0,97% 30%,99% 50%,98% 70%,100% calc(100% - 2px),92% calc(100% - 3px),83% calc(100% - 4px),75% 100%,67% calc(100% - 1px),58% calc(100% - 3px),50% calc(100% - 1px),42% calc(100% - 2px),33% calc(100% - 3px),25% calc(100% - 1px),17% 100%,8% calc(100% - 2px),0 calc(100% - 4px),1% 50%);transition:transform .15s,filter .15s}
+html.oil393 #app .activity-box.one39317>button::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:10px;margin-top:-5px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+html.oil393 #app .activity-box.one39317>button:hover{transform:translateX(4px) rotate(-.3deg);filter:brightness(1.1)}
+/* 393.17: риски линейки у левого края — неподвижны относительно панели (на iPhone фон с прокруткой дёргался) */
+html.oil393 :is(aside.left.game-panel,section.center.game-panel){background-attachment:local,scroll,scroll,scroll,scroll,scroll!important}
+/* 393.17: «папки» в «Траектории» и «Личном деле» — вырез наверху в px (в % у длинной карточки уходил в заголовок), запас сверху */
+html.oil393 #app .trajectory .path-card,html.oil393 #app .dossier87>.dossier-card87{clip-path:polygon(0 9px,30% 0,32% 9px,98% 4px,100% calc(100% - 6px),2% 100%)!important;padding-top:22px!important;padding-bottom:16px!important}
+/* 393.17: древо — цвета связей в линиях и легенде (по видам, цветами «Масла») */
+html.oil393 .tree3931 .tree-key90{color:var(--dim);border-left:4px solid var(--k39317,currentColor);padding-left:7px}
+html.oil393 .tree3931 .tree-key90{--k39317:color-mix(in srgb,var(--tx) 70%,transparent)}
+html.oil393 .tree3931 .tree-key90.tree-birth90{--k39317:var(--c2)}
+html.oil393 .tree3931 .tree-key90.tree-adopted90{--k39317:#8a6fd0}
+html.oil393 .tree3931 .tree-key90.tree-married90{--k39317:var(--c1)}
+html.oil393 .tree3931 .tree-key90.tree-partner90{--k39317:var(--a2)}
+html.oil393 .tree3931 .tree-key90:is(.tree-former90,.tree-widowed90){--k39317:color-mix(in srgb,var(--tx) 35%,transparent)}
+html.oil393 .tree3931 .tree-line90.tree-birth90{stroke:var(--c2)}
+html.oil393 .tree3931 .tree-line90.tree-adopted90{stroke:#8a6fd0}
+html.oil393 .tree3931 .tree-line90:is(.tree-married90){stroke:var(--c1)}
+html.oil393 .tree3931 .tree-line90.tree-partner90{stroke:var(--a2)}
+html.oil393 .tree3931 .tree-line90:is(.tree-former90,.tree-widowed90){stroke:color-mix(in srgb,var(--tx) 35%,transparent)}
+/* 393.17: полосы ленты «Траектории» — скос в px (у длинной полосы скос в % съедал первую букву) */
+html.oil393 #app .tl14 .tr14>span[data-f]{clip-path:polygon(0 3.5px,calc(100% - 6px) 0,100% calc(100% - 3.5px),7px 100%)!important;padding-left:12px!important;padding-right:9px!important}
+/* 393.17: заголовок окна на плашке — текст по центру по высоте (сидел низко: хвост «Д» у нижнего края, сверху лишнее) */
+html.oil393 #modal h2:not(.sr273){line-height:1!important;padding:5px 16px 10px 14px!important}
+@media(max-width:700px){html.oil393 #modal h2:not(.sr273){padding:4px 11px 8px 10px!important}}
+/* 393.17: «Найти действие» на телефоне — закреплены только поиск и раздел, одной строкой; заголовок и описание уезжают со списком */
+@media(max-width:700px){
+ html.oil393 #modal:has(#action-results24){overflow-y:auto}
+ html.oil393 #modal .action-search24{position:sticky;top:-1px;z-index:5;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.62fr)!important;gap:8px!important;margin:10px 0 12px!important;padding:8px 0 10px;background:var(--bgp-solid,#1b1c1e)}
+ html.oil393.day #modal .action-search24{background:var(--bgp-solid,#efe7da)}
+ html.oil393 #modal .action-search24 label{font-size:0!important;letter-spacing:0!important;margin:0!important}
+ html.oil393 #modal .action-search24 :is(input,select){font-size:14px!important;margin:0!important;padding:9px 10px!important;min-width:0}
+ html.oil393 #modal .action-search24 select{padding-right:26px!important}
+ html.oil393 #modal .action-results24{max-height:none!important;overflow:visible!important}
+}
+/* 393.17: дата в верхней строке окна — левее крестика, не под ним */
+html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-d311]{padding-right:58px}
+@media(max-width:700px){html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-d311]{padding-right:48px}}
+@media(max-width:700px){html.oil393 #modal .action-search24{box-shadow:0 -40px 0 var(--bgp-solid,#1b1c1e)}html.oil393.day #modal .action-search24{box-shadow:0 -40px 0 var(--bgp-solid,#efe7da)}}
