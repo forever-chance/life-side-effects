@@ -61,3 +61,33 @@ if(B3956c.chronicMenu25)chronicMenu25=function(id){
  try{return B3956c.chronicMenu25.apply(this,arguments);}
  finally{if(card&&typeof nextCard273!=='undefined'&&nextCard273===card)nextCard273=null;}
 };
+// 395.7: общее дело с коллегой или одноклассником (circles48 circleEventMenu48: совместный проект, наставник, встреча,
+// разногласие) — карточкой 273. Было: старая таблица «Общее дело» на весь экран, кнопки — за краем. Теперь: ситуация
+// под заголовком, строками — кто и где, время, что даст и шанс (их считает 275.22), срок ответа, «Если не выйдет»; главные — прежние варианты ответа. Подписи, порядок вариантов и choose(i) прежние. Только показ.
+const B3957={circleEventMenu48:typeof circleEventMenu48==='function'?circleEventMenu48:null};
+function circleCard3957(id){
+ const q=typeof circles48==='function'?circles48().invitations.find(q=>q.id===id):null;if(!q)return null;
+ return {kind:'circle3957',area:'Люди',table:()=>false,build:ctx=>{
+  const vis=(ctx&&Array.isArray(ctx.opts)?ctx.opts:[]).filter(o=>o&&!o.hidden&&typeof o.label==='string').map(o=>o.label);
+  const v=l=>typeof rowValue273==='function'?rowValue273(ctx.detail,l,'Общее дело'):'';
+  const p=s.people.find(p=>p.id===q.person),rows=[];
+  rows.push({label:'Кто',value:[p&&p.name,q.scopeTitle].filter(Boolean).join(' · ')});
+  for(const l of ['Время','Что даст','Шанс','Если не выйдет']){let x=v(l);if(l==='Шанс')x=String(x).replace(/\.\s*$/,'');if(x)rows.push({label:l,value:x});}
+  if(q.status==='offered'){
+   const end=Math.max(q.created??0,(q.expires??s.clock.ticks+1)-1);
+   rows.push({label:'Ответить',value:typeof monthGen27526==='function'?'до конца '+monthGen27526(end):'ещё '+Math.max(0,q.expires-s.clock.ticks)+' мес.'});
+  }else{const st=v('Состояние');if(st)rows.push({label:'Состояние',value:st});}
+  for(const l of ['Прогресс','Доступность','Результат']){const x=v(l);if(x)rows.push({label:l,value:x});}
+  const more=[];
+  const ans=['Согласиться и запланировать','Обсудить конкретные задачи','Отказаться','Оставить пока без обсуждения','Отменить совместное занятие'];
+  const main=vis.filter(l=>ans.includes(l)).slice(0,2),foot=vis.filter(l=>!main.includes(l));
+  if(typeof foot273!=='undefined')foot.push(foot273);
+  return {rows,sub:String(v('Ситуация')||q.text||''),main,foot,need:[],more,text:false};
+ }};
+}
+if(B3957.circleEventMenu48)circleEventMenu48=function(id){
+ let card=null;
+ try{if(s&&!s.dead&&typeof nextCard273!=='undefined'&&!nextCard273){card=circleCard3957(id);if(card)nextCard273=card;}}catch(e){console.error(e);card=null;}
+ try{return B3957.circleEventMenu48.apply(this,arguments);}
+ finally{if(card&&typeof nextCard273!=='undefined'&&nextCard273===card)nextCard273=null;}
+};
