@@ -1,13 +1,48 @@
-/* 393.2: телефон — верх сжимается при прокрутке вниз, возвращается при прокрутке вверх */
+/* 393.2: телефон — тихий верх. В покое: шапка одной тонкой строкой, часы одной строкой (месяц и итог месяца слева, «Продолжить», скорость, поиск, изменения справа), вкладки разделов и центра — текстом с подчёркиванием, полоса события — одной строкой. При прокрутке вниз шапка и полоса уходят. */
 @media(max-width:700px){
+/* шапка */
+html.oil393 #app.playing>header{padding:6px 12px 2px;min-height:0}
+html.oil393 #app.playing .brand-logo37 img{width:28px!important;height:28px!important}
+html.oil393 #app.playing .brand-logo37::before{content:"Побочные эффекты";white-space:nowrap;font-size:12px!important;align-self:end;color:var(--dim)}
+html.oil393 #app.playing .brand-logo37::after{font-size:12px!important;color:var(--dim)}
+html.oil393 #app.playing .thm393 button[aria-pressed=true]{display:none}
+html.oil393 #app.playing .thm393 button{width:28px;height:26px;background:none;color:var(--dim)}
+html.oil393 #app.playing .toplinks>button{font-size:15px;color:var(--dim)}
+/* часы одной строкой */
+html.oil393 .clock-bar{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"d c t"!important;padding:7px 14px!important;gap:8px!important;width:calc(100% - 20px)}
+html.oil393 .clock-bar>div:first-child{grid-area:d;height:auto!important;justify-content:center;min-width:0}
+html.oil393 .clock-bar strong{font-size:21px!important;line-height:20px!important;white-space:nowrap}
+html.oil393 .clock-bar>div:first-child>small,html.oil393 .clock-bar>small{display:none!important}
+html.oil393 .clock-bar .chg351-chip{background:none!important;clip-path:none!important;padding:0!important;margin:2px 0 0!important;font-size:12px!important;color:var(--dim)!important;border:0;text-align:left;display:block;max-width:100%}
+html.oil393 .clock-bar>.clock-controls{grid-area:c;height:auto!important;overflow:visible;display:flex;gap:6px;align-items:center}
+html.oil393 .clock-controls>button:not(.primary):not(.selected){display:none}
+html.oil393 .clock-controls>button{min-height:32px;padding:4px 9px;font-size:14px!important}
+html.oil393 .clock-controls>button.primary{font-size:14px!important;padding:4px 11px}
+html.oil393 .clock-controls>button.selected{background:var(--off2)!important;color:var(--tx)!important}
+html.oil393 .clock-tools69{grid-area:t;display:flex;gap:6px;align-items:center}
+html.oil393 .clock-tools69 .clock-search61{font-size:0!important;width:34px;min-height:32px;padding:0!important;background:var(--off) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8a03a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/18px no-repeat!important}
+html.oil393.day .clock-tools69 .clock-search61{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8661c' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E")!important}
+html.oil393 .clock-tools69 .changes-indicator68{min-height:32px;width:34px;padding:0}
+html.oil393 .clock-bar::after{display:none}
+/* вкладки разделов — текстом */
+html.oil393 .mobile-panels{gap:0!important;padding:0 10px!important;border-bottom:1px solid var(--line)}
+html.oil393 .mobile-panels button{background:none!important;clip-path:none!important;min-height:36px;padding:4px 6px!important;font-size:16px!important;color:var(--dim)!important;border:0;border-bottom:2px solid transparent!important;opacity:1}
+html.oil393 #app .mobile-panels button[aria-pressed=true],html.oil393 #app .mobile-panels button[aria-pressed=true]:hover{background:none!important;color:var(--tx)!important;border-bottom-color:var(--a2)!important}
+/* полоса события — одной строкой */
+html.oil393 .top-strip270 .strip-inner270{padding:5px 14px!important;clip-path:none!important;background:none!important}
+html.oil393 .top-strip270 .strip-body270{display:flex!important;gap:6px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+html.oil393 .top-strip270 .strip-kicker270{flex:none;font-size:11px!important;color:var(--dim)}
+html.oil393 .top-strip270 .strip-line270{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px!important;color:var(--dim)}
+html.oil393 .top-strip270 .strip-title270{font-weight:500}
+html.oil393 .top-strip270 :is(.strip-all270,.strip-go270){font-size:13px!important;min-height:0;padding:2px 6px!important}
+/* вкладки центра — текстом */
+html.oil393 .center .tabs{gap:2px!important;padding:4px 0 0!important}
+html.oil393 .center .tabs button{background:none!important;clip-path:none!important;color:var(--dim)!important;padding:6px 7px 5px!important;font-size:15px!important;border-bottom:2px solid transparent!important}
+html.oil393 #app .center .tabs button.active{background:none!important;color:var(--tx)!important;border-bottom-color:var(--a2)!important}
+html.oil393 .center .tabs{box-shadow:0 -24px 0 var(--strip393),-40px -24px 0 var(--strip393),40px -24px 0 var(--strip393),-40px 0 0 var(--strip393),40px 0 0 var(--strip393)!important}
+/* заголовки панелей — меньше */
+html.oil393 .game-panel :is(h2,h3):not(.title273){font-size:20px!important;line-height:20px!important}
+/* при прокрутке вниз */
 html.oil393.cmp393 #app.playing>header,html.oil393.cmp393 .top-strip270{display:none!important}
-html.oil393.cmp393 .clock-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d c";padding:6px 14px;gap:8px}
-html.oil393.cmp393 .clock-bar>div:first-child{height:auto!important;justify-content:center}
-html.oil393.cmp393 .clock-bar strong{font-size:22px;line-height:22px}
-html.oil393.cmp393 .clock-bar>div:first-child>:not(strong),html.oil393.cmp393 .clock-bar>small,html.oil393.cmp393 .clock-tools69{display:none!important}
-html.oil393.cmp393 .clock-bar>.clock-controls{grid-area:c;height:auto!important;overflow:visible}
-html.oil393.cmp393 .clock-controls>button:not(.primary):not(.selected){display:none}
-html.oil393.cmp393 .clock-controls>button{min-height:32px;padding:4px 10px}
-html.oil393.cmp393 .mobile-panels button{min-height:34px;padding-top:4px;padding-bottom:4px}
-html.oil393 .mobile-panels button:not([aria-pressed=true]){opacity:.72}
+html.oil393.cmp393 .clock-bar .chg351-chip{display:none!important}
 }

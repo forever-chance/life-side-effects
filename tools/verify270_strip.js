@@ -183,7 +183,9 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
 
     // Подпись и текст читаются: не меньше 4.5:1 и без наведения, и при наведении.
     await go(pg, 'right', 'story');
-    check('телефон стоя: подпись строки над записью, а не в одну строку', (await pg.evaluate(kickerInline)).above, await pg.evaluate(kickerInline));
+    // 393.2: в оформлении «Масло» на телефоне полоса — одной строкой (просьба владелицы 20.12: верх тише и ниже).
+    { const ki = await pg.evaluate(kickerInline), oil = await pg.evaluate(() => document.documentElement.classList.contains('oil393'));
+      check(oil ? 'телефон стоя («Масло»): подпись и запись в одну строку' : 'телефон стоя: подпись строки над записью, а не в одну строку', oil ? ki.inline : ki.above, ki); }
     const c0 = await pg.evaluate(contrast);
     await pg.hover('#app>.top-strip270 .strip-latest270 .strip-open270');
     await wait(400);
@@ -456,7 +458,9 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
     // Часы: «Персонаж», 8×, «▶ Продолжить» — месяцы стоят; событие из очереди открывается; «История» — время пошло.
     await pg.evaluate(() => { if ($('#modal').open) closeModal(); s.pending = []; });
     await pg.click('.mobile-panels button:has-text("Персонаж")');
-    await pg.click('.clock-controls button[onclick="setSpeed(8)"]');
+    // 393.2: на телефоне в «Масле» видна только выбранная скорость — нажатие по ней переключает.
+    if (await pg.locator('.clock-controls button[onclick="setSpeed(8)"]').isVisible()) await pg.click('.clock-controls button[onclick="setSpeed(8)"]');
+    else for (let i = 0; i < 5 && (await pg.evaluate(() => s.clock.speed)) !== 8; i++) await pg.click('.clock-controls button.selected');
     if (!(await pg.evaluate(() => s.clock.running))) await pg.click('.clock-controls .primary');
     const k0 = await pg.evaluate(clk);
     await wait(1600);
@@ -488,7 +492,8 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
     await pg.setViewportSize(PHONE);
     await wait(300);
     const lay = await pg.evaluate(layout), inl = await pg.evaluate(kickerInline);
-    check('обратно стоя: подпись снова над записью', inl.above && lay.stripHeight < 110, { lay, inl });
+    { const oil = await pg.evaluate(() => document.documentElement.classList.contains('oil393')); /* 393.2: в «Масле» — одной строкой */
+      check(oil ? 'обратно стоя («Масло»): подпись и запись снова в одну строку' : 'обратно стоя: подпись снова над записью', (oil ? inl.inline : inl.above) && lay.stripHeight < 110, { lay, inl }); }
 
     check('итоговый порядок: без ошибок страницы', !errors.length, errors);
     await ctx.close();
