@@ -18,3 +18,6 @@ html.oil393 .left article.person-card>p.sub:not(.npc-address62){display:none}
 html.oil393 .left article.person-card>.btns{margin-top:8px}
 html.oil393 .left article.person-card b.lab393{font-weight:700;color:var(--tx)}
 html.oil393 .left details[open]>summary:has(+article.person-card),html.oil393 .left details[open]>summary:has(+*>article.person-card){margin-bottom:12px}
+/* рамка у кнопки с рваным краем обрезается краем и торчит чёрточками по углам («Все», «?», плитки «Финансов», главные кнопки окон) — рамки нет */
+html.oil393 :is(#app,#modal) button:not(.tabs button){border-color:transparent!important}
+html.oil393 .strip-all270{background:var(--off)!important;padding:5px 11px!important}
