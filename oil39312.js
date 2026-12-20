@@ -85,7 +85,7 @@
     var sum={}; L.lines.forEach(function(l){ if(!(l.hours>0)) return; var g=groupOf(l); sum[g]=(sum[g]||0)+l.hours; });
     var rows=GROUPS.filter(function(g){ return sum[g[0]]>=.5; });
     var P=typeof shortParts276==='function'?shortParts276(L):{N:0};
-    var free=P.N>=1?'не хватает '+P.N+' ч':'своб. '+Math.max(0,Math.round(L.free))+' ч';
+    var free=P.N>=1?'не хватает '+P.N+' ч':'свободно '+Math.max(0,Math.round(L.free))+' ч'; // 393.19: целиком, не «своб.»
     var html='<span class="free312'+(P.N>=1?' short312':'')+'">'+esc(free)+'</span>'+
       rows.map(function(g){ var n=Math.round(sum[g[0]]); return '<div class="bar312" style="--c:'+g[2]+'"><span>'+esc(g[1])+'</span><span class="sg" aria-hidden="true">'+seg(g[1],n)+'</span><em>'+n+'</em></div>'; }).join('');
     var box=sec.querySelector(':scope>.wk312');
