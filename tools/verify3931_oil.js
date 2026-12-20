@@ -80,7 +80,7 @@ const FILL = () => {
   if (want(0)) {
     const order = ORD.scripts(INDEX0);
     const j = order.indexOf('oil3931.js'), o = order.indexOf('oil393.js'), f = order.indexOf('forks306.js');
-    check(!BASE && j === o + 1 && (j === f - 1 || (j === f - 2 && order[j + 1] === 'oil3932.js')), '0. oil3931.js — сразу после oil393.js, перед forks306.js', order.slice(Math.max(0, o - 1), o + 3));
+    check(!BASE && j === o + 1 && j < f && order.slice(j + 1, f).every(x => /^oil393\d+\.js$/.test(x)), '0. oil3931.js — сразу после oil393.js, перед forks306.js', order.slice(Math.max(0, o - 1), o + 3));
     check(!BASE && /href="oil393\.css[^"]*"><link rel="stylesheet" href="oil3931\.css\?v=393\.1">/.test(INDEX0), '0. oil3931.css — сразу после oil393.css');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['oil3931.css', 'oil3931.js'].every(x => off.includes(x)) && !/\n/.test(D('offline-assets.json').trim()), '0. offline-assets: oil3931.* (одна строка)');

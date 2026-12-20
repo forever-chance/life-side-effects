@@ -67,7 +67,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
   if (want(0)) {
     const order = ORD.scripts(INDEX0);
     const j = order.indexOf('oil393.js'), f = order.indexOf('forks306.js');
-    check(BASE || (j > 0 && (j === f - 1 || (j === f - 2 && order[j + 1] === 'oil3931.js') || (j === f - 3 && order[j + 1] === 'oil3931.js' && order[j + 2] === 'oil3932.js'))), '0. oil393.js — сразу перед forks306.js (с 393.1 — через oil3931.js)', order.slice(Math.max(0, j - 2), j + 2));
+    check(BASE || (j > 0 && j < f && order.slice(j + 1, f).every(x => /^oil393\d+\.js$/.test(x))), '0. oil393.js — сразу перед forks306.js (с 393.1 — через oil3931.js)', order.slice(Math.max(0, j - 2), j + 2));
     check(BASE || /href="dossier87\.css[^"]*"><link rel="stylesheet" href="oil393\.css\?v=393(\.2)?">/.test(INDEX0), '0. oil393.css — после dossier87.css');
     const off = JSON.parse(D('offline-assets.json'));
     const fonts = fs.readdirSync(path.join(ROOT, 'fonts')).filter(x => x.endsWith('.woff2'));
@@ -194,7 +194,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
         o.more = !!hd.querySelector('.more393') && getComputedStyle(hd.querySelector('.more393')).display !== 'none';
         o.hidden = [...hd.querySelectorAll('.save-box275,.help-icon181')].every(e => e.getBoundingClientRect().width === 0);
         hd.querySelector('.more393')?.click();
-        o.opened = [...hd.querySelectorAll('.save-box275,.help-icon181')].some(e => e.getBoundingClientRect().width > 0);
+        o.opened = [...hd.querySelectorAll('.save-box275,.help-icon181,.menu393 button') /* 393.3: в «…» — список .menu393 */].some(e => e.getBoundingClientRect().width > 0);
         document.body.click();
         const d = document.querySelector('.clock-bar>div:first-child strong'), f = document.querySelector('.clock-search61');
         o.clockRow = Math.abs(d.getBoundingClientRect().top - f.getBoundingClientRect().top);

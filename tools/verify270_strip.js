@@ -458,9 +458,14 @@ const go = (pg, panel, t) => pg.evaluate(([panel, t]) => { s.pending = []; if ($
     // Часы: «Персонаж», 8×, «▶ Продолжить» — месяцы стоят; событие из очереди открывается; «История» — время пошло.
     await pg.evaluate(() => { if ($('#modal').open) closeModal(); s.pending = []; });
     await pg.click('.mobile-panels button:has-text("Персонаж")');
-    // 393.2: на телефоне в «Масле» видна только выбранная скорость — нажатие по ней переключает.
+    // 393.2: на телефоне в «Масле» видна только выбранная скорость.
     if (await pg.locator('.clock-controls button[onclick="setSpeed(8)"]').isVisible()) await pg.click('.clock-controls button[onclick="setSpeed(8)"]');
-    else for (let i = 0; i < 5 && (await pg.evaluate(() => s.clock.speed)) !== 8; i++) await pg.click('.clock-controls button.selected');
+    else { /* 393.3: нажатие по выбранной раскрывает все скорости, выбор сворачивает */
+      await pg.click('.clock-controls button.selected');
+      check('скорость: нажатие по выбранной раскрывает все пять', await pg.locator('.clock-controls button[onclick="setSpeed(8)"]').isVisible());
+      await pg.click('.clock-controls button[onclick="setSpeed(8)"]'); await wait(50);
+      check('скорость: выбор сворачивает ряд', !(await pg.evaluate(() => document.documentElement.classList.contains('spd393'))) && (await pg.evaluate(() => s.clock.speed)) === 8);
+    }
     if (!(await pg.evaluate(() => s.clock.running))) await pg.click('.clock-controls .primary');
     const k0 = await pg.evaluate(clk);
     await wait(1600);

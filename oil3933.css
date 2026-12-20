@@ -1,0 +1,51 @@
+/* 393.3: фон панели не обрывается при прокрутке; цветные шкалы персонажа; на телефоне — меню «…» списком, скорость раскрывается рядом, карточка человека и окно карточки спокойнее. Только вид. */
+html.oil393 :is(aside.left.game-panel,section.center.game-panel)::before{display:none}
+html.oil393 :is(aside.left.game-panel,section.center.game-panel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),var(--bgp);background-attachment:local,scroll,scroll,scroll,scroll;background-size:240px 240px,auto,auto,auto,auto;background-blend-mode:overlay,normal,normal,normal,normal}
+html.oil393.day :is(aside.left.game-panel,section.center.game-panel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),var(--bgp);background-blend-mode:multiply,normal,normal,normal,normal}
+html.oil393 .profile-meter188{--m393:var(--c2);background:linear-gradient(to right,color-mix(in srgb,var(--m393) 78%,transparent) var(--fill188),var(--off) var(--fill188))}
+html.oil393 .profile-meters188>div:nth-child(2) .profile-meter188{--m393:var(--a2)}
+html.oil393 .profile-meters188>div:nth-child(3) .profile-meter188{--m393:var(--c1)}
+html.oil393 .profile-meter188 b{text-shadow:0 0 3px var(--bgp-solid,#0009)}
+html.oil393.day .profile-meter188 b{text-shadow:0 0 3px #fff9}
+html.oil393 .menu393{display:none}
+html.oil393 .center article.person-card{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:12px;padding:12px 14px!important}
+html.oil393 .center article.person-card>*{grid-column:1/-1;margin:0}
+html.oil393 .center article.person-card>.portrait-npc33{grid-column:1;grid-row:1/span 2;align-self:start}
+html.oil393 .center article.person-card>.portrait-npc33 .portrait-button33,html.oil393 .center article.person-card>.portrait-npc33 img{width:58px!important;height:66px!important;object-fit:contain}
+html.oil393 .center article.person-card>.eyebrow{grid-column:2;grid-row:1;font-size:12.5px;margin:0}
+html.oil393 .center article.person-card>.contact-name64{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 0}
+html.oil393 .center article.person-card>.contact-name64 h3{font-size:18px;margin:0}
+html.oil393 .center article.person-card>.contact-name64 button{background:none!important;clip-path:none!important;padding:0!important;min-height:0;font:400 13px Lora,serif!important;letter-spacing:0!important;font-variant-caps:normal!important;color:var(--a2)!important;text-decoration:underline;text-underline-offset:3px}
+html.oil393 .center article.person-card .character43{margin:8px 0 2px}
+html.oil393 .center article.person-card .trait-tags43{display:block;font-size:0}
+html.oil393 .center article.person-card .trait-tags43 span{display:inline;background:none!important;clip-path:none!important;padding:0!important;font:500 13px/1.4 Oswald,sans-serif!important;letter-spacing:.06em!important;color:var(--tx)}
+html.oil393 .center article.person-card .trait-tags43 span+span::before{content:" · ";color:var(--dim)}
+html.oil393 .center article.person-card blockquote{margin:4px 0 0!important;padding:0 0 0 10px!important;font-size:14px!important;line-height:1.35!important;color:var(--dim)}
+html.oil393 .center article.person-card>p{font-size:13.5px;line-height:1.35;color:var(--dim);margin:4px 0 0}
+html.oil393 .center article.person-card>p:first-of-type{color:var(--tx)}
+html.oil393 .center article.person-card>p.sub:not(.npc-address62){display:none}
+html.oil393 .center article.person-card>.btns{margin-top:8px}
+html.oil393 #modal .fix273{background:var(--off2)!important;border:0!important;border-left:3px solid var(--a2)!important;border-radius:0!important;color:var(--tx)!important}
+html.oil393 #modal .fix273 small{color:var(--dim)!important}
+html.oil393 #modal button.fix273::after{color:var(--a2)}
+@media(max-width:700px){
+html.oil393 .toplinks.open393 :is(.save-box275,.help-icon181){display:none!important}
+html.oil393 #app header:has(.toplinks.open393){position:relative;z-index:60}
+html.oil393 .toplinks.open393 .menu393{display:flex;flex-direction:column;position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:200px;padding:6px 0;background:var(--pa);color:var(--pk);box-shadow:0 8px 24px #0007}
+html.oil393 .menu393 button{display:block;width:100%;text-align:left;background:none!important;clip-path:none!important;color:var(--pk)!important;font:400 16px/1.2 Lora,serif!important;letter-spacing:0!important;font-variant-caps:normal!important;padding:11px 16px!important;min-height:44px;border:0}
+html.oil393 .menu393 small{display:block;padding:0 16px 8px;color:color-mix(in srgb,var(--pk) 65%,transparent);font:400 12.5px/1.3 Lora,serif}
+html.spd393.oil393 .clock-controls>button:not(.primary){display:inline-grid!important;padding:4px 7px!important}
+html.spd393.oil393 .clock-controls>button.primary,html.spd393.oil393 .clock-tools69{display:none!important}
+html.spd393.oil393 .clock-bar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"d c"!important}
+html.oil393 #modal .options:empty{display:none}
+html.oil393 #modal:has(.pic2731)[open]{display:block!important;position:fixed}
+html.oil393 #modal:has(.pic2731) .pic2731{position:absolute!important;right:14px;top:48px;width:76px!important;margin:0}
+html.oil393 #modal:has(.pic2731) :is(.eyebrow,h2,.sub273){margin-right:90px!important;padding-right:0}
+html.oil393 #modal:has(.pic2731) .sub273{min-height:40px}
+html.oil393 #modal:has(.pic2731) h2{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 90px);font-size:22px!important}
+html.oil393 #modal .modal-closebar38 .close{background:none!important;clip-path:none!important;color:var(--dim)!important;font:400 26px/1 Lora,serif!important}
+html.oil393 #modal .detail-section20 h3{font-size:14px;letter-spacing:.08em;margin:16px 0 4px}
+html.oil393 #modal .detail-row20{padding:3px 0}
+html.oil393 #modal .detail-row20 dt{font-size:12.5px;color:var(--dim)}
+html.oil393 #modal .detail-row20 dd{font-size:14.5px;line-height:1.35}
+}
