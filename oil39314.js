@@ -16,8 +16,8 @@
       ill281:'Диагноз',turn379:'Перелом',idol354:'Агентство',ask316:'Ответ'},
     forkAny:'Развилка',
     could:'Могли выбрать: {X}.',
-    byLife:'Так сложилось само.',byPartner:'Предложил партнёр.',byPlayer:'Решили вы.',
-    with:'с {N}'
+    byLife:'Так сложилось само.',byPartner:'Предложил партнёр.',byPlayer:'Решили вы.'
+  /* 394: неиспользуемое «с {N}» убрано */
   };
   var COL=['var(--a4)','var(--a2)','var(--a1)','var(--a3)','var(--c3)'];
   var KC={move:'var(--a4)',moveCity:'var(--a4)',leave:'var(--a4)',back:'var(--a4)',job:'var(--a2)',promo:'var(--a2)',quit:'var(--a2)',nojob:'var(--a2)',nopromo:'var(--a2)',

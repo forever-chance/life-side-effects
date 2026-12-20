@@ -243,7 +243,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
         }
         // Нет денег — кнопка серая с причиной.
         s = JSON.parse(snap); __close(); s.cash = 0; __scene('aSend', s.people.find(p => p.role === 'Мать').id);
-        const bb = [...document.querySelectorAll('#modal button')].find(b => /^Помочь деньгами/.test(b.innerText)); out.poor = bb ? { dis: bb.disabled, text: bb.innerText } : null; __close();
+        const bb = [...document.querySelectorAll('#modal button')].find(b => /^Помочь деньгами/.test(b.textContent)); out.poor = bb ? { dis: bb.disabled, text: bb.textContent } /* 394: innerText у «Масла» 393 — заглавными (text-transform) */ : null; __close();
         out.bad = __bad();
         return out;
       });
