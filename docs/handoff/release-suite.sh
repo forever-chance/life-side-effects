@@ -269,6 +269,9 @@ run verify381_fon env INF=off node tools/verify381_fon.js
 # 383 «Мировоззрение»: взгляды в детстве разные у разных стран и семей, брат похож, но не копия; эмиграция тянет к нормам; напряжение с партнёром при расхождении; профиль; смысл и «Почему настроение такое»; старое сохранение и продолжение 274; без флага — s побайтово.
 run verify383_view.inf node tools/verify383_view.js
 run verify383_view env INF=off node tools/verify383_view.js
+# 385 «Свои планы»: без флага — s побайтово; поиск работы сам по цели, выключили — не включает; своё дело — план через полгода, прогноз = факт на 8 мес., отмена; учёба с 16; жить вместе.
+run verify385_plans.inf node tools/verify385_plans.js
+run verify385_plans env INF=off node tools/verify385_plans.js
 # 390 «Семьи с Севера»: доля происхождения в kr, сцены героя-ребёнка и взрослого, деньги посредника = кнопка, шанс = исход, люди вокруг, без флага — s побайтово.
 run verify390_nk.inf node tools/verify390_nk.js
 run verify390_nk env INF=off node tools/verify390_nk.js

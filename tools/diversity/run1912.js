@@ -1,3 +1,6 @@
+// 385: GOAL385=1 — «игрок ставит цели»: раз в полгода, пока целей меньше трёх, — работа, своё дело, другое жильё, жить вместе.
+// 385: PLANS385=1 — ещё window.__plans385On («Свои планы»), AUTO385=some|much — уровень «Самостоятельности» (window.__auto325Lvl);
+//   в итоге — pl385 (s.plans385, цели 296, своё дело). К имени файла — _pl.
 // 381: FON381=1 — ещё window.__fon381On («Фон III»), к имени файла — _f381.
 // 20.12: FAM=1 (FAMP — доля, по умолчанию .6) — «живой игрок» ведёт семейную жизнь: с частью зёрен ищет пару, съезжается
 //   (к себе или к партнёру 377; нет своего жилья — снимает; доверие или напряжение мешают — свидания), женится, говорит о детях
@@ -380,6 +383,7 @@ async function life(browser, spec) {
   if (process.env.TURN379 === '1') await ctx.addInitScript(() => { window.__turn379On = 1; });
   if (PASSIVE) await ctx.addInitScript(() => { window.__PASSIVE = 1; for (const k of ['__move377On', '__invest378On', '__turn379On', '__fon375On']) window[k] = 1; });
   if (process.env.CHAR382 === '1') await ctx.addInitScript(() => { window.__char382On = 1; window.__trace382 = []; });
+  if (process.env.PLANS385 === '1' || process.env.AUTO385) await ctx.addInitScript(([on, l]) => { if (on) window.__plans385On = 1; if (l) window.__auto325Lvl = l; }, [process.env.PLANS385 === '1', process.env.AUTO385 || '']);
   if (process.env.INVEST378 === '1') await ctx.addInitScript(sd => { window.__invest378On = 1; if (sd % 2 === 0) window.__INV = 1; }, seed);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -413,6 +417,7 @@ async function life(browser, spec) {
   for (let k = 0; k < 40000; k++) {
     if (!PASSIVE && (process.env.PROBE === '1' || process.env.PROBE === '3')) await pg.evaluate(() => { try { probe(); } catch (e) {} });
     if (!PASSIVE && process.env.PROBE === '3') await pg.evaluate(() => { try { player(); } catch (e) {} });
+    if (process.env.GOAL385 === '1') await pg.evaluate(() => { try { if (s && !s.dead && s.age >= 16 && typeof setGoal296 === 'function') { const G = goals296(), act = (G.list || []).filter(g => g.status === 'active').map(g => g.kind); const P = currentPartner(); const want = [['work', 'work', {}], ['business', 'business', {}], ['home', 'home', {}], ...(P && !P.cohabit ? [['together:' + P.id, 'together', { pid: P.id }]] : [])].filter(w => !act.includes(w[1])); const w = want[(s.clock.ticks * 7 + s.age) % Math.max(1, want.length)]; if (w && act.length < 3 && s.clock.ticks % 6 === 0) setGoal296(w[0], w[1], w[2]); } } catch (e) {} });
     st = await pg.evaluate(`__H.run(${+(process.env.STEPS||6)},${ACT})`);
     const d = await pg.evaluate(() => { __SV.collect(); return { iss: __H.dump().issues, ticks: s.clock.ticks, pend: s.pending.map(q => q.type).join(','), modal: document.querySelector('#modal').open ? document.querySelector('#modal h2, #modal .title, #modal')?.textContent.slice(0, 80) : '' }; });
     for (const x of d.iss) if (issues.length < 400) issues.push(x);
@@ -425,10 +430,11 @@ async function life(browser, spec) {
   }
   await pg.evaluate(() => __SV.collect());
   const res = await pg.evaluate(() => ({ qdup: __SV.qdup || 0, rej: __SV.rej, itemAge: __SV.itemAge, q: __SV.q, qAge: __SV.qAge, itemsK: __SV.items, jobs: __SV.jobs, nw: __SV.nw, places: __SV.places, logs: __SV.logs, snaps: __SV.snaps, big: __SV.big, stuck: __SV.stuck, stuckN: __SV.stuckN,  forced: window.__forced || null, probe: window.__PR || null, player: window.__G || null, char382: (() => { try { return { st: s.char382 || null, err: window.__err382 || '', tr: (window.__trace382 || []).slice(0, 300) }; } catch (e) { return null; } })(), pl: window.__PL || null, finale: (() => { try { return s.dead ? finaleText309() : ''; } catch (e) { return 'ERR ' + e.stack; } })() }));
+  const pl385 = await pg.evaluate(() => { try { return JSON.parse(JSON.stringify({ p: s.plans385 || null, goals: s.goals296 ? { list: (s.goals296.list || []).map(g => g.kind), closed: (s.goals296.closed || []).map(g => g.kind + ':' + g.status), st: s.goals296.st, pats: Object.keys(s.goals296.pats || {}) } : null, owned: typeof ownedEnterprises168 === 'function' ? ownedEnterprises168().length : 0, cash: s.cash, age: s.age })); } catch (e) { return { err: String(e) }; } });
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
-  const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.FON381 === '1' ? '_f381' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin, pl385 };
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.PLANS385 === '1' ? '_pl' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.FON381 === '1' ? '_f381' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 
