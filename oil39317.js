@@ -3,7 +3,7 @@
   var D=document, KEY='life39317-x', btn=null, drag=null, moved=false;
   function getX(){ try{ var v=parseFloat(window.localStorage.getItem(KEY)); return isFinite(v)?Math.min(1,Math.max(0,v)):0.5; }catch(e){ return 0.5; } }
   function setX(v){ try{ window.localStorage.setItem(KEY,String(v)); }catch(e){} }
-  function place(fr){ if(!btn) return; var w=window.innerWidth, bw=btn.offsetWidth||52, m=12; btn.style.left=Math.round(m+(w-bw-2*m)*fr)+'px'; }
+  function place(fr){ if(!btn) return; var w=window.innerWidth, bw=btn.offsetWidth||48, m=12; btn.style.left=Math.round(m+(w-bw-2*m)*fr)+'px'; }
   function icon(run){ return run
     ? '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" fill="currentColor"/></svg>'
     : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5 L16.5 10 L6 16.5 Z" fill="currentColor"/></svg>'; }

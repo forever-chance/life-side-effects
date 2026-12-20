@@ -51,3 +51,10 @@ html.oil393 #modal h2:not(.sr273){line-height:1!important;padding:5px 16px 10px 
 html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-d311]{padding-right:58px}
 @media(max-width:700px){html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-d311]{padding-right:48px}}
 @media(max-width:700px){html.oil393 #modal .action-search24{box-shadow:0 -40px 0 var(--bgp-solid,#1b1c1e)}html.oil393.day #modal .action-search24{box-shadow:0 -40px 0 var(--bgp-solid,#efe7da)}}
+/* 393.17: плашка заголовка панели — по длине текста («Моё дело» была во всю ширину) */
+html.oil393 #app .activity-box>h3{width:fit-content!important;max-width:100%;align-self:flex-start}
+/* 393.17: «Все ответы и состояния» — текст не у края */
+html.oil393 #app .attention58>button[onclick^="decisionsMenu24"]{padding-left:16px!important;padding-right:16px!important;text-align:left}
+/* 393.17: плавающая кнопка паузы — на пару пикселей меньше */
+html.oil393 .fab39317{width:48px;height:48px}
+html.oil393 .fab39317 svg{width:20px;height:20px}
