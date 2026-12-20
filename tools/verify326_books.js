@@ -33,6 +33,8 @@ const det = require('./det27567.js');
 async function open(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
+  // 395.3: «Масло» пишет кнопки заглавными (text-transform) — текст окна читаем с обычным регистром, видимость та же
+  await ctx.addInitScript(() => { window.__txt = sel => { const st = document.createElement('style'); st.textContent = sel + ' *{text-transform:none!important}'; document.head.appendChild(st); try { return document.querySelector(sel).innerText.replace(/\s+/g, ' '); } finally { st.remove(); } }; });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);
@@ -67,7 +69,7 @@ async function life(pg, country) {
       ready(title, q = 60) { const p = T.book(title); p.progress = p.scale; p.status = 'ready'; p.quality = q; p.history.push({ tick: s.clock.ticks, text: 'Рукопись завершена' }); return p; },
       // Выход у издателя с заданными бросками (аудитория = рынок·80 + репутация·0,1 + качество·0,1).
       publish(p, market = .9, critics = .8, self = false) { p.status = 'ready'; submitBook27(p.id, self); p.roll = 0; p.marketRoll = market; p.criticsRoll = critics; p.due = s.clock.ticks + 1; T.bookMonth(1); return p; },
-      modal() { return $('#modal').innerText.replace(/\s+/g, ' '); },
+      modal() { return __txt('#modal'); },
       close() { if ($('#modal').open) closeModal(); },
       rnd(fn) { const r0 = Math.random; let n = 0; Math.random = () => { n++; return r0(); }; try { fn(); } finally { Math.random = r0; } return n; },
       logs(re) { return s.log.filter(e => re.test(e.title)); }
@@ -79,6 +81,8 @@ async function life(pg, country) {
 async function real(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   if (INF) await ctx.addInitScript(() => { window.__inf294Off = true; });
+  // 395.3: «Масло» пишет кнопки заглавными (text-transform) — текст окна читаем с обычным регистром, видимость та же
+  await ctx.addInitScript(() => { window.__txt = sel => { const st = document.createElement('style'); st.textContent = sel + ' *{text-transform:none!important}'; document.head.appendChild(st); try { return document.querySelector(sel).innerText.replace(/\s+/g, ' '); } finally { st.remove(); } }; });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html', f = path.join(ROOT, rel);
@@ -166,7 +170,7 @@ async function real(browser) {
     out.queue = s.pending.filter(q => q.type === 'film326').length;
     out.cls = pendingClass277.film326;
     out.items = decisionItems24().filter(i => i.ref?.kind === 'film326' || i.q?.type === 'film326').length;
-    resolvePending(); out.win = $('#modal').innerText.replace(/\s+/g, ' ').slice(0, 300); out.left = s.pending.length;
+    resolvePending(); out.win = __txt('#modal').slice(0, 300); out.left = s.pending.length;
     [...document.querySelectorAll('#modal button')].find(b => /^Подумать/.test(b.textContent))?.click(); R.close();
     quickDismiss59('film326', p.id);
     out.vis = [];

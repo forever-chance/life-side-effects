@@ -507,7 +507,7 @@ const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.lo
         if (texts().some(t => /^Добавить сеансов/.test(t))) { out.offered++; click(/^Добавить сеансов/); out.boosts.push(cinemaPlan269(b).mult); }
         if ($('#modal').open) closeModal();
       }
-      b.id = id0; b.cinema269.weights = {}; cinemaMenu269(b.id); click(/^Отчёт раз в три месяца/); if ($('#modal').open) closeModal();
+      b.id = id0; b.cinema269.weights = {};
       out.boost = out.boosts.length ? Math.min(...out.boosts) : null;
       cinemaMenu269(b.id); click(/^Без отчётов/); out.off = cinemaPlan269(b).mult; if ($('#modal').open) closeModal();
       // Цифры в подсказках и ё на экране.
