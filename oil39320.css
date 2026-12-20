@@ -26,7 +26,7 @@ html.oil393 #app .bar312{grid-template-columns:98px minmax(0,1fr) 25px!important
 /* 393.26: «Животные» — у питомца точечный фон, как у портрета героя, и наклейка вокруг фигуры; без полупрозрачной подложки. */
 html.oil393 #app .pet-strip59>button{position:relative;isolation:isolate;background:none!important;box-shadow:none!important;clip-path:none!important}
 html.oil393 #app .pet-strip59>button::before{content:"";position:absolute;inset:0 0 1.9em;z-index:-1;background:radial-gradient(circle,var(--dot) 0 1.1px,transparent 1.5px) 0 0/6px 6px}
-html.oil393 #app .pet-strip59 .pet-art38{mix-blend-mode:normal;filter:url(#stick393) drop-shadow(3px 4px 0 #0006)}
+html.oil393 #app .pet-strip59 .pet-art38{mix-blend-mode:normal;filter:none} /* 393.29: без наклейки — её белая подложка просвечивала сквозь рисунок и бледнила зверя */
 /* 393.28: плитка питомца — по размеру портрета героя (76×108, фигура во всю высоту точечного фона). */
 html.oil393 #app .pet-strip59>button{width:76px;min-width:76px;padding:6px 4px 0!important}
 html.oil393 #app .pet-strip59>button::before{inset:0 0 auto;height:108px}
