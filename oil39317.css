@@ -83,3 +83,6 @@ html.oil393 #app :is(.panel-heading70>h3,.section-title,.activity-box>h3,.right>
 html.oil393 #app h3 button.help-q351,html.oil393 #app .attention58 h3 button.help-q351{width:15px!important;min-width:15px!important;height:15px!important;flex:0 0 15px!important}
 html.oil393 #app h3:has(>button.help-q351){padding-right:9px!important}
 html.oil393 #app .panel-heading70.ph39317 .cnt39317,html.oil393 #app .cnt39317.abs39317{min-width:32px;height:32px;padding:0 9px}
+/* 393.17.8: «+» у «Моего дела» — слева от числа, как у «Животных» */
+html.oil393 #app section.enterprise-panel152>.plus39317{position:absolute;right:58px;top:24px;height:32px;width:auto;min-width:0;padding:0 5px;background:none;border:0;color:var(--dim);font:300 26px/32px Lora,serif;clip-path:none;cursor:pointer}
+html.oil393 #app section.enterprise-panel152>.plus39317:hover{color:var(--tx)}
