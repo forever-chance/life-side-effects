@@ -1,0 +1,84 @@
+/* 393.14: «Траектория» — лента жизни по годам и карточки развилок; «Личное дело» — папки в два столбца, ярлыки Oswald */
+
+/* ---------- лента жизни ---------- */
+html.oil393 #app .tl14{margin:2px 0 14px;padding:12px 14px 14px;background:color-mix(in srgb,var(--tx) 5%,transparent);clip-path:var(--tornS)}
+html.oil393 #app .tl14 .sub14{margin:0 0 6px;font:400 13px/1.45 Lora,serif;color:var(--dim)}
+html.oil393 #app .tl14 .sc14{overflow-x:auto;overflow-y:visible;scrollbar-width:thin;padding:0 0 4px;margin:0 -4px;padding-left:4px;padding-right:4px}
+html.oil393 #app .tl14 .in14{position:relative;min-width:100%}
+html.oil393 #app .tl14 .ln14{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:0 10px;margin:7px 0}
+html.oil393 #app .tl14 .ln14>b{font:500 11px/14px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:right;white-space:nowrap}
+html.oil393 #app .tl14 .tr14{position:relative;height:22px}
+html.oil393 #app .tl14 .tr14>span[data-f]{position:absolute;top:0;height:22px;box-sizing:border-box;padding:4px 7px 0;font:500 11px/14px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);clip-path:polygon(0 8%,98% 0,100% 92%,2% 100%);white-space:nowrap;overflow:hidden;min-width:3px}
+html.oil393 #app .tl14 .tr14>span[data-f]+span{margin-left:1px}
+html.oil393.day #app .tl14 .tr14>span[data-f]{color:#fffaf0}
+html.oil393 #app .tl14 .yr14{margin:0}
+html.oil393 #app .tl14 .yr14 .tr14{height:16px}
+html.oil393 #app .tl14 .yr14 span{position:absolute;top:0;transform:translateX(-50%);font:500 11px/14px "PT Mono",monospace;color:var(--dim);white-space:nowrap}
+html.oil393 #app .tl14 .yr14 span.l{transform:none}
+html.oil393 #app .tl14 .yr14 span.r{transform:translateX(-100%)}
+html.oil393 #app .tl14 .ax14{margin:2px 0 10px}
+html.oil393 #app .tl14 .ax14 .tr14{height:16px}
+html.oil393 #app .tl14 .ax14 i.ax{position:absolute;left:0;right:0;top:6px;height:4px;background:repeating-linear-gradient(90deg,var(--tick) 0 10px,transparent 10px 14px);opacity:.5}
+html.oil393 #app .tl14 i.dt14{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;background:var(--c);clip-path:polygon(10% 0,100% 15%,85% 100%,0 80%);cursor:help;outline:0}
+html.oil393 #app .tl14 i.dt14:focus-visible{filter:drop-shadow(0 0 0 var(--tx)) brightness(1.25)}
+/* подсказка развилки — без JS: наведение или фокус (касание) */
+html.oil393 #app .tl14 i.dt14::after{content:attr(data-t);position:absolute;left:-6px;top:20px;z-index:5;display:none;width:max-content;max-width:min(300px,70vw);padding:8px 11px;font:400 13px/1.45 Lora,serif;color:var(--pk);background:var(--pa);white-space:normal;clip-path:polygon(0 3%,99% 0,100% 97%,1% 100%);pointer-events:none}
+html.oil393 #app .tl14 i.dt14.rt::after{left:auto;right:-6px}
+html.oil393 #app .tl14 i.dt14{clip-path:none;background:none}
+html.oil393 #app .tl14 i.dt14::before{content:"";position:absolute;inset:0;background:var(--c);clip-path:polygon(10% 0,100% 15%,85% 100%,0 80%)}
+html.oil393 #app .tl14 i.dt14:is(:hover,:focus)::after{display:block}
+html.oil393 #app .tl14 i.dt14:is(:hover,:focus){z-index:6}
+
+/* три карточки развилок */
+html.oil393 #app .tl14 .fks14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0;align-items:start}
+html.oil393 #app .tl14 .fk14{padding:10px 12px 11px;background:var(--off);clip-path:polygon(0 4%,99% 0,100% 96%,1% 100%);min-width:0}
+html.oil393 #app .tl14 .fk14 b{display:block;font:500 13px/17px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:break-word}
+html.oil393 #app .tl14 .fk14 span{display:block;margin-top:3px;font:400 13.5px/1.4 Lora,serif;overflow-wrap:break-word}
+html.oil393 #app .tl14 .fk14 em{display:block;margin-top:4px;font:italic 12.5px/1.4 Lora,serif;color:var(--dim);overflow-wrap:break-word}
+
+@media(max-width:600px){
+ html.oil393 #app .tl14{padding:10px 10px 12px}
+ html.oil393 #app .tl14 .sub14{font-size:12.5px}
+ html.oil393 #app .tl14 .in14{min-width:max(100%,calc(var(--ny,20) * 9px + 66px))}
+ html.oil393 #app .tl14 .ln14{grid-template-columns:58px minmax(0,1fr);gap:0 6px;margin:6px 0}
+ html.oil393 #app .tl14 .ln14>b{font-size:10px;letter-spacing:.08em;position:sticky;left:0;z-index:2;white-space:normal;line-height:11px}
+ html.oil393 #app .tl14 .tr14,html.oil393 #app .tl14 .tr14>span[data-f]{height:20px}
+ html.oil393 #app .tl14 .tr14>span[data-f]{font-size:10px;padding:3px 5px 0;letter-spacing:.06em}
+ html.oil393 #app .tl14 .fks14{grid-template-columns:1fr;gap:8px}
+}
+
+/* ---------- прежние разделы «Траектории»: плашки и косые полосы ---------- */
+html.oil393 #app .trajectory nav.path-nav>button,html.oil393 #app .center .timeline-tools88>button{font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.09em;font-size:12px;line-height:15px}
+html.oil393 #app .trajectory nav.path-nav>button:is(.active,[aria-pressed=true]),html.oil393 #app .center .timeline-tools88>button[aria-pressed=true]{background:var(--pa);color:var(--pk)}
+html.oil393 #app .trajectory .hint-heading187 :is(h1,h2){display:inline-block;padding:4px 12px 3px;background:var(--pa);color:var(--pk);font:700 21px/24px Oswald,sans-serif;letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(0 6%,97% 0,100% 90%,3% 100%)}
+html.oil393 #app .trajectory>:is(h1,h2){display:inline-block;padding:4px 12px 3px;background:var(--pa);color:var(--pk);font:700 21px/24px Oswald,sans-serif;text-transform:uppercase;clip-path:polygon(0 6%,97% 0,100% 90%,3% 100%)}
+html.oil393 #app .trajectory .path-card{clip-path:polygon(0 3%,30% 0,32% 3%,98% 1.5%,100% 97%,2% 100%);padding:12px 16px 12px 18px}
+html.oil393 #app .trajectory .path-card>:is(h2,h3):first-child,html.oil393 #app .trajectory .path-card>.eyebrow+:is(h2,h3){font:700 15px/19px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html.oil393 #app .trajectory .path-card>.eyebrow{display:inline-block;margin:0 0 6px;padding:3px 9px 2px;font:500 11px/14px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--a1);clip-path:polygon(0 8%,98% 0,100% 92%,2% 100%)}
+html.oil393.day #app .trajectory .path-card>.eyebrow{color:#fffaf0}
+html.oil393 #app .trajectory .path-card .title2732{font:400 20px/24px Lora,serif}
+
+/* языки — полоски величины */
+html.oil393 #app .trajectory .lv14{display:flex;gap:3px;align-items:center;max-width:220px;margin:2px 0 6px;height:12px}
+html.oil393 #app .trajectory .lv14 i{flex:1 1 0;height:var(--h,8px);background:color-mix(in srgb,var(--a1) 85%,transparent);transform:rotate(var(--r,0deg))}
+html.oil393 #app .trajectory .lv14 i.o{height:6px;background:var(--off2)}
+
+/* ---------- «Личное дело» ---------- */
+@media(min-width:601px){
+ html.oil393 #app .dossier87:not(.flow3931){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html.oil393 #app .dossier87>.dossier-card87{clip-path:polygon(0 3%,30% 0,32% 3%,98% 1.5%,100% 97%,2% 100%);padding:16px 18px 16px 20px}
+html.oil393 #app .dossier87>.dossier-card87>h2{font:700 15px/19px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+html.oil393 #app .dossier87>.dossier-card87 :is(h3,h4){font:500 13px/17px Oswald,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin:12px 0 4px}
+/* в узкой папке: подпись сверху, значение под ней */
+html.oil393 #app .dossier87>.dossier-card87:not(.wide393):not(.wide3931)>dl>div{display:block;padding:6px 0;grid-template-columns:none}
+html.oil393 #app .dossier87>.dossier-card87:not(.wide393):not(.wide3931)>dl dt{font:500 11px/14px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);overflow-wrap:break-word}
+html.oil393 #app .dossier87>.dossier-card87:not(.wide393):not(.wide3931)>dl dd{margin:2px 0 0;font:400 14px/1.45 Lora,serif;overflow-wrap:break-word}
+html.oil393 #app .dossier87>.dossier-card87 :is(ul,p){font-size:13.5px;line-height:1.45}
+/* шапка с именем — без пустоты слева */
+html.oil393 #app .dossier87>.dossier-cover87{padding:6px 0 4px;margin:0;text-align:left;display:block}
+html.oil393 #app .dossier87>.dossier-cover87 h1{display:inline-block;margin:4px 0;padding:4px 14px 3px;background:var(--pa);color:var(--pk);font:700 26px/30px Oswald,sans-serif;letter-spacing:.02em;text-transform:uppercase;clip-path:polygon(0 6%,98% 0,100% 90%,2% 100%)}
+html.oil393 #app .dossier87>.dossier-cover87 .eyebrow{margin:0;font:500 11px/14px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+html.oil393 #app .dossier87>.dossier-cover87 p:not(.eyebrow){color:var(--dim);font-size:13.5px}
+html.oil393 #app .center .timeline-tools88>button[onclick*="zoom"]{font-size:17px;line-height:15px;padding-left:12px;padding-right:12px}
+@media(max-width:600px){html.oil393 #app .tl14 .yr14 span.m{display:none}}

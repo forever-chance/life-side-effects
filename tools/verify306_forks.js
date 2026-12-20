@@ -30,6 +30,8 @@ async function page(browser, { base = BASE, seed = 306 } = {}) {
   });
   await det.install(ctx, { seed });
   const pg = await ctx.newPage();
+  /* 393.11: прописные в «Масле» — только вид (text-transform меняет innerText); тест читает подписи как в игре */
+  await pg.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*{text-transform:none!important}'; document.head.append(st); }); });
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');

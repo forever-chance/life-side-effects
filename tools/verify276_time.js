@@ -59,6 +59,8 @@ async function open(browser, viewport) {
   });
   await det.install(ctx);
   const pg = await ctx.newPage();
+  /* 393.11: прописные в «Масле» — только вид (text-transform меняет innerText); тест читает подписи как в игре */
+  await pg.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*{text-transform:none!important}'; document.head.append(st); }); });
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });

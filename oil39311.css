@@ -1,0 +1,221 @@
+/* 393.11 «Масло»: окна как в прототипе — ленты-кнопки, строки фактов, штампы шансов, «Финансы», «Найти действие», «Что изменилось».
+   Карточку человека (окно с .pic2731) не трогаем. Цвета — только переменными темы. Рваный край у лент — без рамки (393.7). */
+
+/* ширина окна: как окно прототипа */
+html.oil393 #modal:not(:has(.pic2731)):not(:has(.options>button img)){width:min(700px,calc(100% - 30px))}
+html.oil393 #modal:not(:has(.pic2731)):not(:has(.options>button img)):has(section.bud27514){width:min(1080px,calc(100% - 30px))}
+
+/* подзаголовок — .kick: смысл слева, дата справа */
+html.oil393 #modal:not(:has(.pic2731)) .eyebrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 11px/1.3 Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--a2);margin:0 0 8px;padding-right:46px}
+html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-k311]{font-size:0;letter-spacing:0}
+html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-k311]::before{content:attr(data-k311);font:500 11px/1.3 Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--a2)}
+html.oil393 #modal:not(:has(.pic2731)) .eyebrow[data-d311]::after{content:attr(data-d311);font:400 12px/1.3 "PT Mono",monospace;letter-spacing:.04em;text-transform:none;color:var(--dim);white-space:nowrap;margin-left:auto}
+
+/* ленты-кнопки .go */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img)){display:flex!important;flex-direction:column;gap:9px;align-items:stretch;overflow:visible;padding-right:4px}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{
+ --c:var(--c3);flex:0 0 auto!important;position:relative;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:14px;row-gap:2px;width:100%;min-height:44px;margin:0;
+ padding:10px 30px 10px 26px;text-align:left;cursor:pointer;color:#fff!important;border:0!important;outline:0;box-shadow:none;text-decoration:none!important;
+ font:500 15px/1.15 Oswald,sans-serif!important;!important;text-transform:uppercase;letter-spacing:.06em!important;
+ background:radial-gradient(circle,#ffffff30 0 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(90deg,var(--c) 0 50%,color-mix(in srgb,var(--c) 50%,#000) 100%)!important;
+ clip-path:polygon(0% 12%,8.3% 4.0%,16.7% 12.6%,25.0% 3.4%,33.3% 8.0%,41.7% 11.6%,50.0% 2.6%,58.3% 7.7%,66.7% 1.1%,75.0% 0.4%,83.3% 2.5%,91.7% 13.8%,98% 0%,97.2% 16.7%,98.0% 33.3%,99.1% 50.0%,98.0% 66.7%,97.8% 83.3%,100.0% 94.7%,91.7% 91.7%,83.3% 88.7%,75.0% 99.8%,66.7% 97.2%,58.3% 93.4%,50.0% 98.0%,41.7% 94.6%,33.3% 92.0%,25.0% 97.6%,16.7% 92.7%,8.3% 96.3%,1.7% 83.3%,1.0% 66.7%,1.9% 50.0%,0.1% 33.3%,2.0% 16.7%)!important;
+ transition:transform .15s,filter .15s}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:nth-of-type(4n+2){clip-path:polygon(0% 12%,8.3% 2.0%,16.7% 13.4%,25.0% 8.4%,33.3% 6.6%,41.7% 5.8%,50.0% 8.7%,58.3% 9.7%,66.7% 10.6%,75.0% 10.5%,83.3% 6.8%,91.7% 13.9%,98% 0%,97.5% 16.7%,97.4% 33.3%,98.8% 50.0%,98.7% 66.7%,98.3% 83.3%,100.0% 87.3%,91.7% 92.6%,83.3% 92.6%,75.0% 93.9%,66.7% 87.3%,58.3% 95.5%,50.0% 99.2%,41.7% 89.8%,33.3% 87.4%,25.0% 89.8%,16.7% 91.6%,8.3% 89.5%,0.9% 83.3%,1.8% 66.7%,0.2% 50.0%,0.4% 33.3%,1.3% 16.7%)!important}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:nth-of-type(4n+3){clip-path:polygon(0% 12%,8.3% 7.0%,16.7% 5.6%,25.0% 0.7%,33.3% 9.7%,41.7% 7.4%,50.0% 3.3%,58.3% 4.3%,66.7% 5.5%,75.0% 3.3%,83.3% 1.0%,91.7% 12.8%,98% 0%,97.1% 16.7%,98.0% 33.3%,97.4% 50.0%,98.7% 66.7%,97.6% 83.3%,100.0% 96.9%,91.7% 89.5%,83.3% 92.1%,75.0% 87.4%,66.7% 98.6%,58.3% 88.9%,50.0% 98.3%,41.7% 92.5%,33.3% 86.7%,25.0% 100.0%,16.7% 96.6%,8.3% 95.8%,1.0% 83.3%,0.2% 66.7%,2.7% 50.0%,2.4% 33.3%,1.2% 16.7%)!important}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:nth-of-type(4n+4){clip-path:polygon(0% 12%,8.3% 5.0%,16.7% 8.2%,25.0% 0.6%,33.3% 0.4%,41.7% 12.6%,50.0% 4.3%,58.3% 7.0%,66.7% 13.1%,75.0% 13.7%,83.3% 6.6%,91.7% 2.9%,98% 0%,99.1% 16.7%,97.2% 33.3%,97.3% 50.0%,99.4% 66.7%,97.5% 83.3%,100.0% 95.0%,91.7% 93.4%,83.3% 97.6%,75.0% 87.7%,66.7% 86.1%,58.3% 97.2%,50.0% 91.1%,41.7% 97.3%,33.3% 87.7%,25.0% 99.3%,16.7% 98.5%,8.3% 89.8%,0.9% 83.3%,2.7% 66.7%,2.6% 50.0%,2.1% 33.3%,0.4% 16.7%)!important}
+/* цвета: первая главная — красная, вторая — бирюзовая, остальные — серые */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img)):is(.main273,:not(.foot273):not(.orig273):not(.setopts273):not(.debts27514))>button[onclick^="choose"]:nth-of-type(1):not(:disabled){--c:var(--c1)}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img)):is(.main273,:not(.foot273):not(.orig273):not(.setopts273):not(.debts27514))>button[onclick^="choose"]:nth-of-type(2):not(:disabled){--c:var(--c2)}
+html.oil393 #modal:not(:has(.pic2731)) .options.setopts273:not(:has(>button img))>button[onclick^="choose"]:nth-of-type(1):not(:disabled),
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"][aria-pressed="true"]{--c:var(--c2)}
+/* текст по центру по вертикали; подпись слева, подсказка справа мелким Lora, знак ► — SVG */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"] small{display:block;flex:0 1 auto;max-width:62%;margin:0 0 0 auto;padding:0;font:400 12.5px/1.3 Lora,serif!important;letter-spacing:0!important;text-transform:none;font-variant-caps:normal;color:#ffffffe6!important;text-align:right!important;white-space:pre-line;opacity:1}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]::after{content:"";position:static;inset:auto;flex:0 0 auto;width:8px;height:10px;margin:0 0 0 2px;background:currentColor;opacity:.9;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M0 0L8 5L0 10Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M0 0L8 5L0 10Z'/%3E%3C/svg%3E") center/contain no-repeat;border:0;transform:none}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:not(:has(small))::after{margin-left:auto}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:hover:not(:disabled),
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:focus-visible:not(:disabled){transform:translateX(4px) rotate(-.3deg);filter:brightness(1.12)}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:disabled{--c:var(--c3);opacity:.42;filter:grayscale(.7);cursor:default;transform:none}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]:disabled::after{opacity:.4}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"] *{color:inherit}
+html.oil393 #modal:not(:has(.pic2731)) .options.stick273{background:none}
+
+/* штамп шанса */
+html.oil393 #modal .stamp311{display:inline-block;font:700 11px/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:inherit;border:2px solid currentColor;padding:1px 6px 0;margin:0 1px;transform:rotate(var(--r,-3deg));white-space:nowrap;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.oil393 #modal .stamp311.big311{font-size:17px;border-width:3px;padding:2px 9px 1px;color:var(--a3);margin:2px 8px 2px 0}
+html.oil393 #modal :is(.action-result24,.need273) .stamp311{color:var(--a2)}
+
+/* факты окна — строками, как .row прототипа */
+html.oil393 #modal:not(:has(.pic2731)) dl.top273{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:10px 0 14px}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273{display:grid;grid-template-columns:130px minmax(0,1fr);column-gap:14px;align-items:start;grid-column:auto;background:none;clip-path:none;border:0;border-bottom:1px solid var(--line);padding:7px 0;margin:0}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273 dt{font:500 10.5px/1.3 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-top:3px;margin:0}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273 dd{margin:0;font:400 14.5px/1.4 Lora,serif;color:var(--tx)}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273 dd small{display:block;font:400 12px/1.35 Lora,serif;color:var(--dim);margin-top:1px}
+html.oil393 #modal .sg311{display:flex;gap:2px;align-items:center;margin:5px 0 1px;max-width:240px}
+html.oil393 #modal .sg311 i{flex:1 1 0;min-width:0;height:var(--h,7px);background:var(--c,var(--c2));transform:rotate(var(--r,0deg))}
+html.oil393 #modal .sg311 i.o{height:6px;background:var(--off)}
+
+/* «Подробнее ▾» */
+html.oil393 #modal:not(:has(.pic2731)) details.more273>summary{font:500 11.5px/1.3 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+html.oil393 #modal:not(:has(.pic2731)) details.more273>summary small{letter-spacing:.08em;margin-left:8px;text-transform:none;font-family:Lora,serif;font-size:12px}
+
+/* поля ввода и списки — бумажная полоса */
+html.oil393 #modal:not(:has(.pic2731)) :is(input[type="search"],input[type="text"],input[type="number"],input:not([type]),select,textarea){
+ -webkit-appearance:none;appearance:none;background:var(--pa)!important;color:var(--pk)!important;border:0!important;border-radius:0!important;box-shadow:none;
+ font:400 16px/1.3 Lora,serif;padding:11px 16px 10px;min-height:44px;clip-path:polygon(0 8%,99% 0,100% 92%,1% 100%)}
+html.oil393 #modal:not(:has(.pic2731)) :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--pk) 55%,transparent)}
+html.oil393 #modal:not(:has(.pic2731)) select:not([multiple]){padding-right:34px;cursor:pointer;
+ background:linear-gradient(45deg,transparent 50%,var(--pk) 50%) calc(100% - 20px) 52%/6px 6px no-repeat,linear-gradient(135deg,var(--pk) 50%,transparent 50%) calc(100% - 14px) 52%/6px 6px no-repeat,var(--pa)!important}
+html.oil393 #modal:not(:has(.pic2731)) :is(input,select,textarea):focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+html.oil393 #modal:not(:has(.pic2731)) label:has(>input,>select){font:500 11px/1.3 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* «Найти действие» */
+html.oil393 #modal .action-search24{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin:12px 0 16px}
+html.oil393 #modal .action-results24{display:flex!important;flex-direction:column;align-items:stretch;gap:0;padding-right:6px}
+html.oil393 #modal .action-results24>.grp393{align-self:flex-start;display:inline-block;background:var(--pa);color:var(--pk);font:700 15px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 13px 7px 11px;margin:16px 0 6px 2px;transform:rotate(-1.2deg);
+ clip-path:polygon(0 9%,3% 0,14% 6%,27% 1%,41% 7%,55% 0,69% 5%,84% 0,100% 6%,98% 34%,100% 63%,99% 95%,82% 100%,66% 93%,48% 100%,31% 94%,15% 100%,2% 96%,0 66%,2% 33%)}
+html.oil393 #modal .action-results24>.grp393:first-child{margin-top:4px}
+html.oil393 #modal .action-results24 button.action-result24{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:baseline;flex-wrap:wrap;column-gap:14px;row-gap:2px;width:100%;margin:0;padding:9px 2px 8px;min-height:0;height:auto;
+ background:none!important;clip-path:none!important;border:0!important;border-bottom:1px solid var(--line)!important;color:var(--tx)!important;text-align:left;transition:transform .15s,color .15s}
+html.oil393 #modal .action-results24 button.action-result24 strong{font:400 15.5px/1.35 Lora,serif!important;letter-spacing:0!important;text-transform:none;font-variant-caps:normal!important;white-space:normal;overflow:visible;text-overflow:clip;flex:1 1 auto}
+html.oil393 #modal .action-results24 button.action-result24 small{display:block;font:400 12px/1.3 Lora,serif;color:var(--dim);text-align:right;margin-left:auto;max-width:55%}
+html.oil393 #modal .action-results24 button.action-result24:hover:not(:disabled){transform:translateX(4px);color:var(--a2)!important}
+html.oil393 #modal .action-results24 button.action-result24:disabled{opacity:.45}
+
+/* «Финансы»: три больших числа */
+html.oil393 #modal dl.top273.num311{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+html.oil393 #modal dl.top273.num311.n4311{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.oil393 #modal dl.top273.num311>.row273{display:flex;flex-direction:column;align-items:center;text-align:center;border:0;padding:8px 6px 8px;--c:var(--a2);position:relative}
+html.oil393 #modal dl.top273.num311>.row273:nth-child(1){transform:rotate(-1deg);--c:var(--a1)}
+html.oil393 #modal dl.top273.num311>.row273:nth-child(2){transform:rotate(1.2deg) translateY(2px);--c:var(--a3);background:var(--pa);color:var(--pk);clip-path:polygon(2% 4%,30% 0,62% 5%,98% 1%,100% 50%,97% 98%,64% 95%,33% 100%,1% 96%,3% 48%)}
+html.oil393 #modal dl.top273.num311>.row273:nth-child(3){transform:rotate(-.6deg)}
+html.oil393 #modal dl.top273.num311>.row273:nth-child(4){transform:rotate(.8deg);background:var(--pa);color:var(--pk);clip-path:polygon(2% 4%,30% 0,62% 5%,98% 1%,100% 50%,97% 98%,64% 95%,33% 100%,1% 96%,3% 48%)}
+html.oil393 #modal dl.top273.num311>.row273 dd{order:-1;font:700 26px/1.05 Oswald,sans-serif!important;letter-spacing:.01em;color:inherit!important}
+html.oil393 #modal dl.top273.num311>.row273 dd small{font:400 11.5px/1.3 Lora,serif!important;color:var(--dim)!important;margin-top:4px}
+html.oil393 #modal dl.top273.num311>.row273:is(:nth-child(2),:nth-child(4)) :is(dt,dd small){color:color-mix(in srgb,var(--pk) 62%,transparent)!important}
+html.oil393 #modal dl.top273.num311>.row273 dt{font:500 10px/1.2 Oswald,sans-serif!important;letter-spacing:.14em;padding:0;margin-top:4px}
+html.oil393 #modal dl.top273.num311>.row273::after{content:"";display:block;height:3px;width:72%;margin:6px auto 0;background:var(--c)}
+html.oil393 #modal dl.top273.num311>.row273.st311.up311{--c:var(--a1)}
+html.oil393 #modal dl.top273.num311>.row273.st311.dn311{--c:var(--a3)}
+html.oil393 #modal dl.top273.num311>.row273.st311:not(.up311):not(.dn311){--c:var(--a2)}
+html.oil393 #modal dl.top273.num311 .was311{display:block;font:400 12px/1.3 Lora,serif;color:var(--dim);order:2}
+html.oil393 #modal dl.top273.num311 .st311 dd{display:flex;flex-direction:column;align-items:center}
+html.oil393 #modal dl.top273.num311 .st311 dd .big311{order:-1;font:inherit}
+html.oil393 #modal dl.top273.num311 .st311:is(:nth-child(2),:nth-child(4)) .was311{color:color-mix(in srgb,var(--pk) 62%,transparent)}
+html.oil393 #modal dl.top273.num311>.row273.ln311{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;transform:none;background:none;color:var(--tx);clip-path:none;border-bottom:1px solid var(--line);padding:7px 0}
+html.oil393 #modal dl.top273.num311>.row273.ln311::after{display:none}
+html.oil393 #modal dl.top273.num311>.row273.ln311 dt{font:400 14.5px/1.35 Lora,serif!important;letter-spacing:0;text-transform:none;color:var(--tx)!important;margin:0;padding:0}
+html.oil393 #modal dl.top273.num311>.row273.ln311 dd{order:0;font:500 14px/1.35 Oswald,sans-serif!important;letter-spacing:.03em;text-align:right;color:var(--tx)!important}
+html.oil393 #modal dl.top273.num311>.row273.ln311 dd small{font-size:11.5px!important}
+html.oil393 #modal span.up311{color:var(--a1)}
+html.oil393 #modal span.dn311{color:var(--a3)}
+/* «Почему настроение такое»: строки «причина — число» */
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273.ln311.val311{grid-template-columns:minmax(0,1fr) auto}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273.ln311.val311 dt{font:400 14.5px/1.35 Lora,serif;letter-spacing:0;text-transform:none;color:var(--tx);padding:0}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273.ln311.val311 dd{font:700 16px/1.3 Oswald,sans-serif;text-align:right}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273.ln311.val311.up311 dd{color:var(--a1)}
+html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273.ln311.val311.dn311 dd{color:var(--a3)}
+
+/* «Финансы»: месяц слева, прогноз справа */
+html.oil393 #modal section.bud27514:has(>.L311){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 34px;align-items:start}
+html.oil393 #modal section.bud27514 h4{display:inline-block;background:var(--pa);color:var(--pk);font:700 15px/1 Oswald,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;padding:8px 13px 7px 11px;margin:14px 0 10px 2px;transform:rotate(-1deg);
+ clip-path:polygon(0 9%,3% 0,14% 6%,27% 1%,41% 7%,55% 0,69% 5%,84% 0,100% 6%,98% 34%,100% 63%,99% 95%,82% 100%,66% 93%,48% 100%,31% 94%,15% 100%,2% 96%,0 66%,2% 33%)}
+html.oil393 #modal section.bud27514 .cols27514{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:10px}
+html.oil393 #modal section.bud27514 .cols27514 dl{margin:0}
+html.oil393 #modal section.bud27514 .cols27514 dt.h27514,html.oil393 #modal section.bud27514 .cols27514 dd.h27514{display:inline-block;font:500 10.5px/1.3 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--a2);margin:4px 0 2px;border:0}
+html.oil393 #modal section.bud27514 .cols27514 dd.h27514{float:right;color:var(--dim)}
+html.oil393 #modal section.bud27514 .ln27514.bar311{display:grid;grid-template-columns:minmax(0,1fr) 112px 84px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+html.oil393 #modal section.bud27514 .ln27514.bar311 dt{font:400 14px/1.35 Lora,serif;color:var(--tx);margin:0}
+html.oil393 #modal section.bud27514 .ln27514.bar311 dt small{display:block;font:400 11.5px/1.3 Lora,serif;color:var(--dim)}
+html.oil393 #modal section.bud27514 .ln27514.bar311 dd{margin:0;text-align:right;font:500 14px/1.2 Oswald,sans-serif;letter-spacing:.04em;color:var(--tx)}
+html.oil393 #modal section.bud27514 .ln27514 .sg311{margin:0;max-width:none}
+html.oil393 #modal section.bud27514 .ln27514 .sg311.in311{--c:var(--a1)}
+html.oil393 #modal section.bud27514 .ln27514 .sg311.out311{--c:var(--a3)}
+/* прогноз — столбиками */
+html.oil393 #modal ul.fc27514.cols311{display:flex;align-items:flex-end;gap:8px;height:178px;margin:8px 0 6px;padding:0 2px;list-style:none;border:0}
+html.oil393 #modal ul.fc27514.cols311>li{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0;margin:0;border:0;background:none;text-align:center}
+html.oil393 #modal ul.fc27514.cols311>li::before{content:"";display:block;width:100%;height:calc(var(--h311,10%) * .62);min-height:4px;order:0;background:var(--a1);transform:rotate(var(--r311,0deg));clip-path:polygon(0 3%,50% 0,100% 4%,98% 100%,2% 100%)}
+html.oil393 #modal ul.fc27514.cols311>li.neg311::before{background:repeating-linear-gradient(180deg,var(--a3) 0 6px,transparent 6px 8px)}
+html.oil393 #modal ul.fc27514.cols311>li>b{order:1;font:500 12px/1.2 Oswald,sans-serif;letter-spacing:.02em;color:var(--tx);white-space:nowrap}
+html.oil393 #modal ul.fc27514.cols311>li.neg311>b{color:var(--a3)}
+html.oil393 #modal ul.fc27514.cols311>li>.d27514{order:2;font:400 10.5px/1.2 Lora,serif;color:var(--dim);white-space:nowrap}
+html.oil393 #modal ul.fc27514.cols311>li>.m27514{order:3;font:500 11px/1.2 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+html.oil393 #modal section.bud27514 .fcnote27514{font:400 13px/1.45 Lora,serif;color:var(--dim);margin:6px 0 0}
+html.oil393 #modal section.bud27514 .tot311{margin:14px 0 0}
+html.oil393 #modal section.bud27514 .tot311>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+html.oil393 #modal section.bud27514 .tot311 span{font:500 11px/1.3 Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+html.oil393 #modal section.bud27514 .tot311 b{font:700 26px/1 Oswald,sans-serif;color:var(--tx);white-space:nowrap}
+html.oil393 #modal section.bud27514 .tot311 b.no311{color:var(--dim)}
+
+/* телефон */
+@media (max-width:760px){
+ html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{font-size:14.5px!important;padding:10px 24px 10px 20px}
+ html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"] small{max-width:100%;font-size:12px!important}
+ html.oil393 #modal:not(:has(.pic2731)) dl.top273 .row273{grid-template-columns:100px minmax(0,1fr);column-gap:10px}
+ html.oil393 #modal .action-search24{grid-template-columns:minmax(0,1fr)}
+ html.oil393 #modal .action-results24 button.action-result24 small{max-width:100%}
+ html.oil393 #modal dl.top273.num311{gap:6px}
+ html.oil393 #modal dl.top273.num311.n4311{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.oil393 #modal dl.top273.num311>.row273{padding:7px 3px}
+ html.oil393 #modal dl.top273.num311>.row273 dd{font-size:19px!important}
+ html.oil393 #modal dl.top273.num311>.row273 dt{font-size:9px!important;letter-spacing:.1em}
+ html.oil393 #modal dl.top273.num311>.row273 dd small{font-size:10.5px!important}
+ html.oil393 #modal section.bud27514:has(>.L311){grid-template-columns:minmax(0,1fr)}
+ html.oil393 #modal section.bud27514 .ln27514.bar311{grid-template-columns:minmax(0,1fr) 64px 70px;gap:8px}
+ html.oil393 #modal ul.fc27514.cols311{gap:5px;height:160px}
+ html.oil393 #modal ul.fc27514.cols311>li>b{font-size:10.5px}
+ html.oil393 #modal ul.fc27514.cols311>li>.d27514{display:none}
+ html.oil393 #modal ul.fc27514.cols311>li>.m27514{font-size:9.5px;letter-spacing:.04em}
+ html.oil393 #modal section.bud27514 .tot311 b{font-size:22px}
+}
+html.oil393 #modal ul.fc27514.cols311>li>.m27514[data-s311]{font-size:0!important;letter-spacing:0}
+html.oil393 #modal ul.fc27514.cols311>li>.m27514[data-s311]::after{content:attr(data-s311);font:500 11px/1.2 Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+html.oil393 #modal section.bud27514 .cols27514 dt.h27514{display:block}
+html.oil393 #modal section.bud27514 .cols27514 dd.h27514{display:block;float:none;text-align:right;margin:-17px 0 2px}
+html.oil393 #modal ul.fc27514.cols311>li>b{white-space:normal;line-height:1.1;overflow-wrap:normal;word-break:normal}
+html.oil393 #modal ul.fc27514.cols311>li.neg311>b{font-size:11px}
+html.oil393 #modal .action-results24>*{flex:0 0 auto!important}
+html.oil393 #modal .action-results24 button.action-result24{padding:9px 2px 8px!important;min-height:38px!important}
+html.oil393 #modal ul.fc27514.cols311>li>b[data-s311]{font-size:0!important}
+html.oil393 #modal ul.fc27514.cols311>li>b[data-s311]::after{content:attr(data-s311);font:500 12px/1.2 Oswald,sans-serif;letter-spacing:.02em;white-space:nowrap}
+html.oil393 #modal section.bud27514 .cols27514 dl{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}
+html.oil393 #modal section.bud27514 .cols27514 dl>.ln27514{grid-column:1/-1}
+html.oil393 #modal section.bud27514 .cols27514 dt.h27514{display:block;grid-column:1;margin:6px 0 2px}
+html.oil393 #modal section.bud27514 .cols27514 dd.h27514{display:block;grid-column:2;float:none;text-align:right;margin:6px 0 2px;font:500 12px/1.3 Oswald,sans-serif;letter-spacing:.06em}
+html.oil393 #modal dl.top273.num311>.row273.st311:is(.up311,.dn311){color:var(--tx)}
+html.oil393 #modal dl.top273.num311>.row273.st311:is(:nth-child(2),:nth-child(4)){color:var(--pk)}
+html.oil393 #modal dl.top273.num311>.row273.st311.up311 .big311{color:var(--a1)}
+html.oil393 #modal dl.top273.num311>.row273.st311.dn311 .big311{color:var(--a3)}
+html.oil393 #modal dl.top273.num311>.row273.st311.long311 dd{font-size:18px!important}
+html.oil393 #modal dl.top273.num311 .st311 dd small{order:3}
+html.oil393 #modal dl.top273.num311 .st311 dd .was311{order:2;margin-top:3px}
+/* знак ► — у правого края, по центру по вертикали (не уезжает на свою строку) */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{padding-right:40px}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]::after{position:absolute!important;right:20px;top:50%;margin:-5px 0 0!important}
+@media (max-width:760px){html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{padding-right:36px}html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]::after{right:16px}}
+html.oil393 #modal dl.top273.num311 dd{overflow-wrap:normal;word-break:normal;hyphens:none}
+html.oil393 #modal dl.top273.num311>.row273.long311 dd{font-size:21px!important}
+@media (max-width:760px){html.oil393 #modal dl.top273.num311>.row273.long311 dd{font-size:14.5px!important;line-height:1.15!important}}
+html.oil393 #modal .sep311{display:none}
+/* отступы — от рваного края (он в процентах ширины) */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{padding-left:calc(2.8% + 12px);padding-right:calc(3% + 24px)}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]::after{right:calc(3% + 8px)}
+/* 393.11: прогноз — нулевая линия: плюс вверх, минус вниз (как в прототипе — красной штриховкой) */
+html.oil393 #modal ul.fc27514.cols311{height:auto!important;align-items:stretch}
+html.oil393 #modal ul.fc27514.cols311>li{display:grid!important;grid-template-rows:var(--up311,120px) var(--dn311,0px) auto auto auto;justify-items:center;height:auto!important}
+html.oil393 #modal ul.fc27514.cols311>li::before{display:none!important}
+html.oil393 #modal ul.fc27514.cols311>li>i.bar311{grid-row:1;align-self:end;width:100%;height:var(--hp311);background:var(--a1);transform:rotate(var(--r311,0deg));clip-path:polygon(0 3%,50% 0,100% 4%,98% 100%,2% 100%)}
+html.oil393 #modal ul.fc27514.cols311>li.neg311>i.bar311{grid-row:2;align-self:start;background:repeating-linear-gradient(180deg,var(--a3) 0 6px,transparent 6px 8px);clip-path:polygon(2% 0,98% 0,100% 96%,50% 100%,0 97%)}
+html.oil393 #modal ul.fc27514.cols311>li>b{grid-row:3;margin-top:6px}
+html.oil393 #modal ul.fc27514.cols311>li>.d27514{grid-row:4}
+html.oil393 #modal ul.fc27514.cols311>li>.m27514{grid-row:5}
+html.oil393 #modal ul.fc27514.cols311{background:linear-gradient(var(--line),var(--line)) 0 var(--up311,120px)/100% 1px no-repeat}
+/* 393.11: карточка ребёнка — кнопок много, ленты компактнее, чтобы все главные были на первом экране */
+html.oil393 #modal:has(details.more273[data-kind=child]) .options:not(:has(>button img)){gap:4px}
+html.oil393 #modal:has(details.more273[data-kind=child]) .options:not(:has(>button img))>button[onclick^="choose"]{padding-top:6px!important;padding-bottom:6px!important;font-size:13.5px!important;margin:0!important}
+@media (min-width:900px){html.oil393 #modal:has(details.more273[data-kind=child]) .options:not(:has(>button img)){display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px}}
+/* 393.11: выбранный уровень («Образ жизни» и др., sel27544) — бирюзовая лента, остальные серые; сплошной цвет под градиентом — тот же */
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button[onclick^="choose"]{background-color:var(--c)!important}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img)):has(>button.sel27544)>button[onclick^="choose"]:not(:disabled){--c:var(--c3)}
+html.oil393 #modal:not(:has(.pic2731)) .options:not(:has(>button img))>button.sel27544[onclick^="choose"]:not(:disabled){--c:var(--c2)}

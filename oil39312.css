@@ -1,0 +1,124 @@
+/* 393.12: главный экран «Масла» — как в прототипе: часы в одну строку, полоса «Что произошло» с бумажной плашкой «Ожидают ответа», записи «Истории» с цветными рваными квадратами и пунктиром, давние записи крошатся, «Ожидают ответа» с числом-квадратом и пиксельным крестиком, «Неделя» полосками-сегментами. Только вид. */
+html.oil393{--q312:polygon(10% 0,100% 15%,85% 100%,0 80%);--rib312:polygon(0% 12%,8.3% 7.0%,16.7% 5.6%,25.0% 0.7%,33.3% 9.7%,41.7% 7.4%,50.0% 3.3%,58.3% 4.3%,66.7% 5.5%,75.0% 3.3%,83.3% 1.0%,91.7% 12.8%,98% 0%,97.1% 16.7%,98.0% 33.3%,97.4% 50.0%,98.7% 66.7%,97.6% 83.3%,100.0% 96.9%,91.7% 89.5%,83.3% 92.1%,75.0% 87.4%,66.7% 98.6%,58.3% 88.9%,50.0% 98.3%,41.7% 92.5%,33.3% 86.7%,25.0% 100.0%,16.7% 96.6%,8.3% 95.8%,1.0% 83.3%,0.2% 66.7%,2.7% 50.0%,2.4% 33.3%,1.2% 16.7%)}
+html.oil393 [data-c312="c1"]{--c312:var(--a1)}
+html.oil393 [data-c312="c2"]{--c312:var(--a2)}
+html.oil393 [data-c312="c3"]{--c312:var(--a3)}
+html.oil393 [data-c312="c4"]{--c312:var(--a4)}
+html.oil393 [data-c312="cp"]{--c312:var(--tx)}
+
+/* ---------- «История»: квадрат по теме, пунктир, давние записи крошатся ---------- */
+html.oil393 #app article.event{border-left:0!important;margin-left:0!important;padding:0 0 22px 28px!important;margin-bottom:4px}
+html.oil393 #app article.event::before{content:""!important;position:absolute;left:5px;top:8px;bottom:0;width:2px!important;height:auto!important;border:0!important;border-radius:0!important;background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 9px)!important;opacity:1}
+html.oil393 #app article.event:last-child::before{bottom:12px}
+html.oil393 #app article.event::after{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;background:var(--c312,var(--a2));clip-path:var(--q312);transform:rotate(-4deg)}
+html.oil393 #app article.event:nth-child(3n)::after{transform:rotate(5deg)}
+html.oil393 #app article.event:nth-child(2n)::after{clip-path:polygon(0 12%,88% 0,100% 86%,14% 100%)}
+html.oil393 #app article.event .date{margin-bottom:4px}
+html.oil393 #app article.event h3{margin:4px 0 6px}
+html.oil393 #app article.event p{font:400 15px/1.5 Lora,serif;max-width:62ch;opacity:1}
+html.oil393 #app article.event[data-old312]{opacity:.6}
+html.oil393 #app article.event[data-old312="2"]{opacity:.45}
+html.oil393 #app article.event[data-old312] p{-webkit-mask:radial-gradient(circle,#000 0 1.4px,transparent 1.8px) 0 0/4px 4px,linear-gradient(180deg,#000 45%,transparent 100%);mask:radial-gradient(circle,#000 0 1.4px,transparent 1.8px) 0 0/4px 4px,linear-gradient(180deg,#000 45%,transparent 100%)}
+html.oil393 #app article.event[data-old312]::after{-webkit-mask:radial-gradient(circle,#000 0 1.6px,transparent 2px) 0 0/3px 3px,linear-gradient(135deg,#000 55%,transparent 56%);mask:radial-gradient(circle,#000 0 1.6px,transparent 2px) 0 0/3px 3px,linear-gradient(135deg,#000 55%,transparent 56%)}
+html.oil393 #app article.event[data-old312]:hover,html.oil393 #app article.event[data-old312]:focus-within{opacity:.9}
+/* ленты в записи: решение — красная, остальное — тёмная */
+html.oil393 #app article.event button.rib312{position:relative;display:inline-flex;align-items:center;gap:10px;width:auto;min-height:0;margin:10px .4rem 0 0;padding:8px 16px 8px 14px;border:0!important;border-radius:0!important;background:linear-gradient(90deg,var(--c3) 0 50%,color-mix(in srgb,var(--c3) 50%,#000) 100%)!important;color:#fff!important;font:500 13px/1.1 Oswald,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;clip-path:var(--rib312);transition:transform .15s,filter .15s;vertical-align:middle}
+html.oil393 #app article.event button.rib312.dec312{background:linear-gradient(90deg,var(--c1) 0 50%,color-mix(in srgb,var(--c1) 50%,#000) 100%)!important}
+html.oil393 #app article.event button.rib312::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;background:radial-gradient(circle at 80% 50%,#fff 0 1px,transparent 1.5px) 0 0/6px 6px}
+html.oil393 #app article.event button.rib312.dec312::after{content:"";flex:none;width:7px;height:8px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+html.oil393 #app article.event button.rib312:hover,html.oil393 #app article.event button.rib312:focus-visible{transform:translateX(3px) rotate(-.3deg);filter:brightness(1.12);outline:none}
+html.oil393 #app article.event .tag{font:500 11px/1 Oswald,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;!important;padding:5px 9px!important;margin:10px .4rem 0 0;clip-path:polygon(0 8%,96% 0,100% 90%,4% 100%)!important;vertical-align:middle}
+
+/* ---------- «Ожидают ответа»: число — красный квадрат справа, пункты с квадратом, пиксельный крестик ---------- */
+html.oil393 #app section.attention58{position:relative}
+html.oil393 #app section.attention58>.cnt312{position:absolute;right:22px;top:24px;margin:0;min-width:34px;height:34px;padding:0 9px;font:700 22px/1 Oswald,sans-serif!important;clip-path:polygon(0 8%,92% 0,100% 90%,6% 100%)!important;transform:rotate(1.5deg);order:0}
+html.oil393 #app section.attention58>h3{max-width:calc(100% - 52px)}
+html.oil393 #app .attention-row59{border-bottom:1px solid var(--line);border-top:0}
+html.oil393 #app .attention-row59>button.small{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:11px;row-gap:2px;align-items:start;align-content:start;grid-auto-rows:auto;height:auto;min-height:0;text-align:left;font:400 15px/1.3 Lora,serif;padding:10px 2px;color:var(--tx)}
+html.oil393 #app .attention-row59>button.small::before{content:"";grid-column:1;grid-row:1;width:8px;height:8px;margin:6px 0 0;background:var(--c312,var(--a2))!important;clip-path:polygon(0 6%,100% 0,94% 100%,4% 94%)}
+html.oil393 #app .attention-row59>button.small>small{grid-column:2;display:block;margin:0;font:400 12px/1.35 Lora,serif;color:var(--dim)}
+html.oil393 #app .attention-row59>.quick-close59{position:relative;width:32px;height:32px;min-width:32px;font-size:0!important;color:transparent!important;background:none!important;border:0!important}
+html.oil393 #app .attention-row59>.quick-close59::before{content:"";position:absolute;left:10px;top:10px;width:4px;height:4px;background:var(--dim);box-shadow:4px 4px 0 var(--dim),8px 8px 0 var(--dim),8px 0 0 var(--dim),0 8px 0 var(--dim)}
+html.oil393 #app .attention-row59>.quick-close59:hover::before,html.oil393 #app .attention-row59>.quick-close59:focus-visible::before{background:var(--tx);box-shadow:4px 4px 0 var(--tx),8px 8px 0 var(--tx),8px 0 0 var(--tx),0 8px 0 var(--tx)}
+html.oil393 #app section.attention58>button[onclick^="decisionsMenu24"]{border:0!important;background:var(--off)!important;clip-path:polygon(0 4%,99% 0,100% 96%,1% 100%)}
+
+/* ---------- «Неделя»: плашка, свободные часы справа, полоски-сегменты, дела косыми полосками ---------- */
+html.oil393 #app section.schedule-panel59.wk312{position:relative}
+html.oil393 #app section.schedule-panel59.wk312>h3{font-size:0!important;gap:0}
+html.oil393 #app section.schedule-panel59.wk312>h3::before{content:"Неделя";font:700 22px/18px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+html.oil393 #app section.schedule-panel59.wk312>h3 .help-q351{margin-left:8px}
+html.oil393 #app section.schedule-panel59.wk312>p.sub:first-of-type{display:none}
+html.oil393 #app .wk312{margin:4px 0 6px}
+html.oil393 #app .wk312 .free312{position:absolute;right:24px;top:30px;font:500 12px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+html.oil393 #app .wk312 .free312.short312{color:var(--a3)}
+html.oil393 #app .bar312{display:grid;grid-template-columns:78px minmax(0,1fr) 30px;align-items:center;gap:8px;margin:0 0 7px;font:500 11px/14px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+html.oil393 #app .bar312>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.oil393 #app .bar312 .sg{display:flex;gap:3px;align-items:center;min-width:0}
+html.oil393 #app .bar312 .sg i{flex:1 1 0;min-width:0;height:var(--h,8px);background:var(--c);transform:rotate(var(--r,0deg))}
+html.oil393 #app .bar312 .sg i.o{height:7px;background:var(--off)}
+html.oil393 #app .bar312 em{font:400 12px "PT Mono",monospace;font-style:normal;text-align:right;color:var(--dim)}
+html.oil393 #app section.schedule-panel59 :is(.task-item,.schedule-wait60,.schedule-study60){display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 14px 11px;background:color-mix(in srgb,var(--pk) 55%,transparent)!important;color:var(--tx);border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:polygon(0 4%,98% 0,100% 96%,2% 100%)}
+html.oil393.day #app section.schedule-panel59 :is(.task-item,.schedule-wait60,.schedule-study60){background:var(--off2)!important}
+html.oil393 #app section.schedule-panel59 :is(.task-item,.schedule-wait60,.schedule-study60)>strong{display:block;font:500 13px/1.25 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx)}
+html.oil393 #app section.schedule-panel59 :is(.task-item,.schedule-wait60,.schedule-study60) :is(span,small){font:400 12px/1.35 Lora,serif;color:var(--dim);letter-spacing:0;text-transform:none}
+html.oil393 #app section.schedule-panel59 .schedule-study60>*{display:block}
+html.oil393 #app section.schedule-panel59 .task-item .task-state{display:inline;margin-left:6px}
+html.oil393 #app section.schedule-panel59 .task-item .track{height:4px;margin:7px 0 5px;background:var(--off)}
+html.oil393 #app section.schedule-panel59 .task-item .track i{background:var(--a2)}
+html.oil393 #app section.schedule-panel59 .task-item .task-controls{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+html.oil393 #app section.schedule-panel59 .task-item .task-controls button{border:0;min-height:0;padding:4px 9px;font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--off);color:var(--tx)}
+html.oil393 #app section.schedule-panel59 .schedule-portfolios61{border:0;margin-top:10px}
+html.oil393 #app section.schedule-panel59 .schedule-tools70{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}
+html.oil393 #app section.schedule-panel59 .schedule-tools70 button{border:0!important}
+/* рамки в 1 px внутри правой колонки — в прототипе их нет */
+html.oil393 #app .right :is(.home-portrait59,.pet-strip59>*,.activity-box button,.activity-box .context){border-color:transparent}
+
+/* ---------- полоса «Что произошло» (широкий экран): текст слева, бумажная плашка «Ожидают ответа» справа ---------- */
+@media(min-width:1001px){
+ html.oil393 .sum-card272{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:16px;row-gap:3px;align-items:center;padding:13px 22px 14px!important}
+ html.oil393 .sum-card272>.sum-head272{display:contents}
+ html.oil393 .sum-kicker272{grid-column:1;grid-row:1;font:700 13px/1.2 Oswald,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--tx)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.oil393 .sum-fatigue272{display:none!important}
+ html.oil393 .sum-card272 .sum-wait272{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;margin:0;padding:7px 12px 6px!important;background:var(--pa)!important;color:var(--pk)!important;font:500 12px/1.2 Oswald,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;border:0!important;clip-path:polygon(0 8%,96% 0,100% 92%,4% 100%)!important;transform:rotate(-1deg);min-height:0}
+ html.oil393 .sum-card272 .sum-wait272.sum-zero272{background:var(--off)!important;color:var(--dim)!important}
+ html.oil393 .sum-card272 .sum-wait272>span[aria-hidden]{display:none}
+ html.oil393 .sum-card272 .sum-event272{grid-column:1;grid-row:2;min-width:0;padding:0!important;margin:0;font:400 14px/1.35 Lora,serif;color:var(--tx)}
+ html.oil393 .sum-card272 .sum-title272{font-weight:700}
+ html.oil393 .sum-card272 .sum-text272{color:var(--dim)}
+ html.oil393 .sum-card272 .sum-event272{display:flex!important;align-items:center;gap:8px}
+ html.oil393 .sum-card272 .sum-line272{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.oil393 .sum-card272 .sum-tags272{flex:0 0 auto;display:flex;gap:4px}
+ html.oil393 .sum-card272 .sum-go272{flex:none}
+ html.oil393 .sum-card272 .sum-tags272>span{white-space:nowrap;background:var(--off);border:0;border-radius:0;font:500 11px Oswald,sans-serif;letter-spacing:.08em;padding:2px 7px}
+}
+
+/* ---------- часы на широком экране: дата, «Продолжить», скорости, «Что изменилось» и «Найти действие» — одной строкой ---------- */
+@media(min-width:1001px){
+ html.oil393 #app .clock-bar{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"d c x t" "p c x t";column-gap:22px;row-gap:2px;align-items:center;padding:14px 30px!important;min-height:0}
+ html.oil393 #app .clock-bar>div:first-child{display:contents}
+ html.oil393 #app .clock-bar>div:first-child>strong{grid-area:d;align-self:end;white-space:nowrap;font:700 30px/1 Oswald,sans-serif!important;text-transform:uppercase;!important;letter-spacing:.01em}
+ html.oil393 #app .clock-bar>div:first-child>small{grid-area:p;align-self:start;margin:0;white-space:nowrap;font:400 12px/1.3 Lora,serif}
+ html.oil393 #app .clock-bar>.clock-controls{grid-area:c;display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+ html.oil393 #app .clock-bar>.clock-controls button:not(.primary){font:500 14px/1 Oswald,sans-serif!important;letter-spacing:.08em;padding:8px 12px!important;clip-path:polygon(0 6%,94% 0,100% 94%,6% 100%);min-height:0}
+ html.oil393 #app .clock-bar>.clock-controls button.primary{text-transform:uppercase;font:500 15px/1 Oswald,sans-serif!important;letter-spacing:.08em;padding:9px 18px!important}
+ html.oil393 #app .clock-bar>small{display:none!important}
+ html.oil393 #app .clock-bar .chg351-chip{grid-area:x;justify-self:start;align-self:center;display:block!important;max-width:100%;margin:0!important;padding:4px 0 4px 12px!important;background:none!important;border:0!important;border-left:3px solid var(--a2)!important;clip-path:none!important;font:400 13px/1.3 Lora,serif!important;color:var(--dim)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;opacity:1;min-height:0}
+ html.oil393 #app .clock-bar .chg351-chip:hover,html.oil393 #app .clock-bar .chg351-chip:focus-visible{color:var(--tx)!important}
+ html.oil393 #app .clock-bar>.clock-tools69{grid-area:t;display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:0}
+ html.oil393 #app .clock-bar .clock-search61{display:inline-flex;align-items:center;gap:10px;margin:0}
+ html.oil393 #app .clock-bar .clock-search61::after{content:"";flex:none;width:7px;height:8px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+ html.oil393 #app .clock-bar .changes-indicator68{min-height:0;height:38px;min-width:38px;padding:0 10px!important;clip-path:polygon(0 6%,94% 0,100% 94%,6% 100%)}
+ /* вертикальная подпись у правого края центра */
+ html.oil393 #app section.center.game-panel>.code312{position:absolute;right:9px;top:118px;z-index:2;writing-mode:vertical-rl;font:500 9px/1 "PT Mono",monospace;letter-spacing:.2em;color:color-mix(in srgb,var(--tick,var(--tx)) 45%,transparent);pointer-events:none;white-space:nowrap;user-select:none}
+}
+@media(max-width:1000px){html.oil393 #app .code312{display:none}}
+
+/* ---------- телефон: полоса в две строки — подпись целиком, текст ниже; «Все» — бумажной плашкой ---------- */
+@media(max-width:700px){
+ html.oil393 .top-strip270 .strip-body270{flex-direction:column!important;align-items:stretch!important;gap:1px!important;white-space:normal!important;overflow:hidden}
+ html.oil393 .top-strip270 .strip-head272{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+ html.oil393 .top-strip270 .strip-kicker270{flex:none;font:700 11px/16px Oswald,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;color:var(--tx)!important;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
+ html.oil393 .top-strip270 .strip-tags272{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--dim)}
+ html.oil393 .top-strip270 .strip-line270{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+ html.oil393 .top-strip270 .strip-all270{background:var(--pa)!important;color:var(--pk)!important;font:500 12px/1 Oswald,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;clip-path:polygon(0 8%,96% 0,100% 92%,4% 100%)!important;transform:rotate(-1.5deg);padding:6px 10px!important}
+}
