@@ -13,6 +13,8 @@
 //  5. По проверке: повод перепроверяется в месяц шага (цель отпущена, расставание — план тихо уходит); дата «в марте»;
 //     болезнь в месяц шага — шаг на месяц позже, прогноз = факт; 351 — трата не дважды; на пособии дело не задумывается;
 //     выход на работу — не «выключили поиск»; школьник переехал в другую страну — заявки нет.
+//  6. 385.1 «Своё жильё»: план с объявлением, прогноз = факт до единицы (шаг и аренда после), денег не хватает,
+//     объявление занято, переехали сами, по карману ничего, «немного».
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -323,6 +325,99 @@ function SETUP() {
       });
       check(k.noplan || (k.cc !== 'ru' && !k.apps.some(p => /^ru-/.test(p)) && !k.rec.length), '5. школьник переехал в другую страну — заявки в вуз прежней страны нет', k);
       await c2.ctx.close();
+    }
+    // ---------- 6. 385.1: своё жильё — прогноз = факт ----------
+    if (want(6)) {
+      const PREP = () => {
+        window.__home = (o = {}) => {
+          __adult(o.age ?? 26, { home: false }); s.workHours = 40; s.plans385 = null; s.lease27576 = null;
+          s.pets = (s.pets || []).filter(p => !(p && p.alive !== false && typeof familyPetMine270 === 'function' && familyPetMine270(p)));
+          if (s.housing?.mode !== 'parents') {
+            const P = s.people.find(p => p.alive !== false && ['Мать', 'Отец'].includes(p.role));
+            if (P) { P.country = s.country; P.city18 = residenceCity(); P.inner.trust = 90; s.cash = c().cost * 3; try { moveHome('parents', residenceCity(), 'suburb', null, P.id); } catch (e) {} }
+          }
+          __close(); s.cash = c().cost * (o.cashK ?? 6); __goal('home');
+          return s.housing?.mode;
+        };
+        window.__planHome = () => { for (let i = 0; i < 24 && !s.plans385?.plan; i++) __month(); return s.plans385?.plan || null; };
+      };
+      // а) главное: решает, прогноз = факт до единицы, переезд по объявлению из плана (рынок к этому времени обновился)
+      const b = await page(browser, { lvl: 'much', seed: 38516 });
+      await b.pg.evaluate(SETUP); await b.pg.evaluate(PREP);
+      const r = await ev(b.pg, () => {
+        const out = { mode0: __home() };
+        const pl = __planHome(); if (!pl) return { ...out, noplan: 1, plans: s.plans385 };
+        out.plan = { k: pl.k, d: pl.at - s.clock.ticks, id: pl.x.q?.id, rent: pl.x.q?.rent, city: pl.x.city };
+        out.rec = __titles(40).filter(t => /^Вы решили сами · Своё жильё/.test(t)).length;
+        out.item = decisionItems24().some(it => it.ref?.kind === 'plan385');
+        // прогноз на 8 месяцев, денежные строки месяца шага
+        const T = s.clock.ticks, at = pl.at;
+        const rows = forecast27514(8); out.rowNote = rows.find(f => f.tick === at)?.notes || [];
+        const line = at27514(at - T, () => (lines27514().out || []).find(l => l.id === 'plans385')?.v || 0, rows.find(f => f.tick === at - 1)?.cash);
+        out.line = line;
+        const F = rows.map(f => f.cash), fact = []; let stepCash = null, inMarket = null, spent = null;
+        for (let k = 0; k < 8; k++) {
+          if (s.clock.ticks + 1 === at) { inMarket = Object.values(s.housingMarket41?.markets || {}).some(m => m.listings.some(x => x.id === pl.x.q.id && x.expires > s.clock.ticks + 1)); stepCash = s.cash; }
+          const L = s.log.length; __month(); fact.push(s.cash);
+          const n = s.log.slice(0, s.log.length - L); const nw = n.find(e => e.title === 'Новый адрес'); if (nw) spent = nw.text;
+        }
+        out.F = F; out.fact = fact; out.at = at - T;
+        out.inMarket = inMarket; out.spent = spent;
+        out.mode = s.housing.mode; out.lid = s.housing.listing41?.id; out.rentNow = s.housing.listing41?.rent;
+        out.fail = __titles(80).filter(t => /^Не вышло/.test(t));
+        out.bad = __bad();
+        return out;
+      });
+      check(r.mode0 === 'parents' && r.plan && r.plan.k === 'home' && r.plan.d === 6 && r.plan.id && r.rec === 1, '6а. живёт у родителей, цель «другое жильё», «заметно»: план «Своё жильё» через полгода с объявлением в плане, запись', r);
+      check(r.item, '6а. план — пунктом «Свой план · Своё жильё»', r);
+      check(r.line > 0 && r.rowNote.includes('свой план: своё жильё'), '6а. в месяце шага — строка цены (переезд и залог) и пометка прогноза', { line: r.line, note: r.rowNote });
+      check(r.F && r.F.every((f, i) => Math.abs(f - r.fact[i]) < 1), '6а. прогноз = факт до единицы на 8 месяцев (шаг и аренда после него)', r.F ? r.F.map((f, i) => Math.round(f) + '/' + Math.round(r.fact[i])) : r);
+      check(r.mode === 'rent' && r.lid === r.plan?.id && r.rentNow === r.plan?.rent, '6а. снято то самое объявление из плана, аренда та же', r);
+      check(r.inMarket === false, '6а. к месяцу шага объявления на рынке уже нет — шаг идёт по условиям плана', r);
+      check(!r.fail?.length && !r.bad?.length, '6а. без «Не вышло» и NaN', r);
+      // б) денег не хватает: прогноз заранее видит, что шага не будет (за два месяца до шага счёт пустеет)
+      const r2 = await ev(b.pg, () => {
+        __home({ cashK: 6 }); const pl = __planHome(); if (!pl) return { noplan: 1 };
+        while (s.clock.ticks < pl.at - 2) __month();
+        s.cash = c().cost / 12 * .5;
+        const rows = forecast27514(3), F = rows.map(f => f.cash), fact = [];
+        const note = rows.find(f => f.tick === pl.at)?.notes || [];
+        const line = rows.find(f => f.tick === pl.at);
+        for (let k = 0; k < 3; k++) { __month(); fact.push(s.cash); }
+        return { F, fact, note, mode: s.housing.mode, fail: __titles(40).filter(t => /^Не вышло · Своё жильё/.test(t)).length, plan: s.plans385.plan };
+      });
+      check(!r2.noplan && r2.F.every((f, i) => Math.abs(f - r2.fact[i]) < 1), '6б. денег не хватает: прогноз = факт (строки цены и переезда нет)', r2.F ? r2.F.map((f, i) => Math.round(f) + '/' + Math.round(r2.fact[i])) : r2);
+      check(r2.mode === 'parents' && r2.fail === 1 && r2.note.includes('свой план «своё жильё» не выйдет'), '6б. остаётесь у родителей, «Не вышло · Своё жильё», пометка прогноза заранее', r2);
+      // в) объявление уже занято (тот же id в списке снятых): шаг честно не выходит, прогноз это видит
+      const r3 = await ev(b.pg, () => {
+        __home(); const pl = __planHome(); if (!pl) return { noplan: 1 };
+        while (s.clock.ticks < pl.at - 2) __month();
+        housingState41().used.push(pl.x.q.id);
+        const rows = forecast27514(3), F = rows.map(f => f.cash), fact = [];
+        const note = rows.find(f => f.tick === pl.at)?.notes || [];
+        for (let k = 0; k < 3; k++) { __month(); fact.push(s.cash); }
+        return { F, fact, note, mode: s.housing.mode, fail: s.log.filter(e => /^Не вышло · Своё жильё/.test(e.title)).slice(0, 1).map(e => e.text) };
+      });
+      check(!r3.noplan && r3.F.every((f, i) => Math.abs(f - r3.fact[i]) < 1) && r3.mode === 'parents' && /жилья по карману/.test(r3.fail[0] || '') && r3.note.includes('свой план «своё жильё» не выйдет'), '6в. объявление уже занято: «Не вышло · Своё жильё» (жилья нет), прогноз = факт и пометка заранее', r3);
+      // г) герой переехал сам: план тихо уходит, пункта нет, строки нет
+      const r4 = await ev(b.pg, () => {
+        __home(); const pl = __planHome(); if (!pl) return { noplan: 1 };
+        s.cash = c().cost * 6; moveHome('rent', residenceCity(), 'center'); __close(); const L0 = s.log.length;
+        const item = decisionItems24().some(it => it.ref?.kind === 'plan385');
+        const rows = forecast27514(8), F = rows.map(f => f.cash), fact = [];
+        for (let k = 0; k < 8; k++) { __month(); fact.push(s.cash); }
+        return { item, F, fact, plan: s.plans385.plan, fail: s.log.slice(0, s.log.length - L0).filter(e => /^Не вышло/.test(e.title)).length, why: s.plans385.hist.at(-1)?.why };
+      });
+      check(!r4.noplan && !r4.item && !r4.plan && !r4.fail && r4.why === 'gone' && r4.F.every((f, i) => Math.abs(f - r4.fact[i]) < 1), '6г. переехали сами: план тихо снят, без «Не вышло», прогноз = факт', r4);
+      // д) по карману ничего нет — плана нет; «немного» — не задумывает
+      const r5 = await ev(b.pg, () => {
+        __home(); const keep = window.rentCap27525; window.rentCap27525 = () => 1; const pl = __planHome(); window.rentCap27525 = keep;
+        __home(); window.__auto325Lvl = 'some'; const pl2 = __planHome(); window.__auto325Lvl = 'much';
+        return { pl: !!pl, pl2: !!pl2, bad: __bad() };
+      });
+      check(r5.pl === false && r5.pl2 === false, '6д. по карману объявлений нет — плана нет; «немного» — своё жильё не задумывает', r5);
+      check(!b.errors.length, '6. ошибок страницы нет', b.errors);
+      await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();

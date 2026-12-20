@@ -266,6 +266,29 @@ function homeCand385(){
  if(cashStart385()<(C385.home.keep+2)*monthCost385())return null;
  return {k:'home',w,cc:s.country,x:{city:residenceCity()}};
 }
+/* 385.1: объявление выбирается в месяц решения (после броска plan385) и хранится в плане — pl.x.q: самое дешёвое в
+   пределах «по карману» 275.25 в городе героя (квартира, потом комната), на переезд и залог которого хватает с запасом
+   C385.home.keep месяцев расходов. Так прогноз 27514 видит и цену шага, и новую аренду после него. */
+function homeMove385(q){
+ try{const x=houseMoveQuote41(q);return fin385(x.moving)+fin385(x.deposit);}catch(e){return Infinity;}
+}
+function homePick385(){
+ let cap=0;try{cap=typeof rentCap27525==='function'?rentCap27525():0;}catch(e){cap=0;}
+ const room=cashStart385()-C385.home.keep*monthCost385();
+ for(const kind of ['flat','room']){
+  const m=typeof market41==='function'?calm385('mk|'+kind+'|'+t385(),()=>market41('rent',kind)):null;
+  const used=s.housingMarket41?.used||[];
+  const L=(m?.listings||[]).filter(q=>q&&!used.includes(q.id)&&!String(q.area||'').includes('~')&&q.rent<=cap*C385.home.share);
+  L.sort((a,b)=>a.rent-b.rent||(a.id<b.id?-1:1));
+  for(const q of L)if(homeMove385(q)<=room)return {q:JSON.parse(JSON.stringify(q)),city:q.city};
+ }
+ return null;
+}
+function homeDesc385(q){
+ if(!q)return '';
+ let d='';try{d=districts[q.area]?.name||'';}catch(e){d='';}
+ return [q.city,d,String(homeKinds41?.[q.kind]||'').toLowerCase()+(q.areaM2!=null?', '+q.areaM2+' м²':'')].filter(Boolean).join(' · ');
+}
 function bizOpts385(){
  const out=[];
  if(typeof enterpriseTypes152!=='object'||typeof enterpriseEntries253!=='function')return out;
@@ -315,6 +338,7 @@ function cost385(pl){
   try{const g=s.family17?.educationPlans231?.[pl.x.prog];if(g&&living(g.parentId))return 0;}catch(e){}
   try{return c().cost*.003;}catch(e){return 0;}
  }
+ if(pl.k==='home')return pl.x?.q?homeMove385(pl.x.q):null; // 385.1: переезд и залог — houseMoveQuote41, как спишет rentHouse41
  return null;
 }
 // '' — шаг пройдёт, иначе причина (ключ T385.fail). cash — деньги к началу месяца.
@@ -326,6 +350,8 @@ function gone385(pl){
  if(pl.k==='biz'){if(pl.x?.city&&pl.x.city!==residenceCity())return true;if(benefit385()>0)return true;}
  if(pl.k==='study'&&adult385()&&pl.w!=='school'&&(!idle385()||fin385(s.age)>C385.study.maxAge||lvl385()!=='much'))return true;
  if(pl.k==='together'){const P=typeof currentPartner==='function'?currentPartner():null;if(!P||P.id!==pl.x.pid||P.cohabit||moving385(P)||s.housing?.mode==='parents')return true;}
+ // 385.1: уже живёте не у родителей (переехали сами) или в другом городе — план не нужен.
+ if(pl.k==='home'&&(s.housing?.mode!=='parents'||pl.x?.city&&pl.x.city!==residenceCity()))return true;
  return false;
 }
 function ready385(pl,cash,t=t385()){
@@ -355,7 +381,9 @@ function ready385(pl,cash,t=t385()){
  }
  if(pl.k==='home'){
   if(s.housing?.mode!=='parents'||!s.job||s.lease27576||pets385())return 'gone';
-  if(cash<(C385.home.keep+2)*monthCost385())return 'money';
+  // 385.1: объявление из плана; его уже сняли (тот же id занят) — жилья нет.
+  const q=pl.x?.q;if(!q||(s.housingMarket41?.used||[]).includes(q.id)||q.country!==s.country||fin385(s.age)<18)return 'noHome';
+  const c0=cost385(pl);if(!(c0>=0)||cash<c0+C385.home.keep*monthCost385())return 'money';
   return '';
  }
  return 'other';
@@ -378,22 +406,20 @@ function doTogether385(pl){
  // Отказ партнёра (или «переезд — по кнопке окна питомцев») 377 записывает сам — своей записи «Не вышло» нет.
  return r?'':'asked';
 }
+/* 385.1: снимается то объявление, что выбрано в месяц решения (pl.x.q). Рынок 41 к этому времени обновился (объявление
+   живёт 3 месяца), поэтому оно кладётся на время шага отдельным рынком (договорились с хозяином заранее) — те же
+   условия, та же проверка validListing41 и та же rentHouse41: аренда, залог и переезд — ровно как в плане. */
 function doHome385(pl){
- let cap=0;try{cap=typeof rentCap27525==='function'?rentCap27525():0;}catch(e){cap=0;}
- const room=cashStart385()-C385.home.keep*monthCost385();
- let pick=null;
- for(const kind of ['flat','room']){
-  const m=typeof market41==='function'?calm385('mk|'+kind+'|'+pl.id,()=>market41('rent',kind)):null;
-  const used=typeof housingState41==='function'?housingState41().used||[]:[];
-  const L=(m?.listings||[]).filter(q=>q&&!used.includes(q.id)&&!String(q.area||'').includes('~')&&q.rent<=cap*C385.home.share);
-  L.sort((a,b)=>a.rent-b.rent||(a.id<b.id?-1:1));
-  for(const q of L){let need=0;try{need=houseMoveQuote41(q).needed;}catch(e){need=Infinity;}if(need<=room){pick=q;break;}}
-  if(pick)break;
- }
- if(!pick)return 'noHome';
- quiet385('home|'+pl.id,()=>rentHouse41(pick));
+ const q0=pl.x?.q;if(!q0)return 'noHome';
+ const f=housingState41(),t=t385();
+ if(f.used.includes(q0.id))return 'noHome';
+ const L={...JSON.parse(JSON.stringify(q0)),created:t,expires:t+3};
+ const key=[s.country,L.city,L.kind,'rent','385'].join('|');
+ f.markets[key]={key,country:s.country,city:L.city,kind:L.kind,operation:'rent',created:t,expires:t+3,listings:[L]};
+ try{quiet385('home|'+pl.id,()=>rentHouse41(L));}
+ finally{delete f.markets[key];}
  if(Z385.nofit)return 'week';
- return s.housing?.mode==='rent'&&s.housing.active?'':'other';
+ return s.housing?.mode==='rent'&&s.housing.active&&s.housing.listing41?.id===q0.id?'':'other';
 }
 function exec385(z){
  const pl=z.plan,t=t385();
@@ -435,6 +461,7 @@ function plan385(z){
   if(!c0)continue;
   const mu=mul385(k),p=Math.min(C385.cap,C385.p[k]*mu.m);
   if(!(h385('plan|'+k+'|'+t)<p))continue;
+  if(k==='home'){const hx=homePick385();if(!hx)continue;c0.x={...c0.x,...hx};} // 385.1
   let at=t+C385.lead;
   if(k==='study'&&fin385(s.age)<17){const mo=((fin385(s.birthMonth)-fin385(s.clock.month))%12+12)%12||12;at=Math.max(at,t+mo+1);}
   const pl={id:'pl385-'+t,k,at,t0:t,w:c0.w,top:mu.top,cc:c0.cc||s.country,x:c0.x};
@@ -444,7 +471,7 @@ function plan385(z){
   const tx=k==='biz'?fill385(T385.text.biz,{X:'«'+pl.x.name+'» ('+String(pl.x.label).toLowerCase()+')',D,M:money(fin385(cost)),W})
    :k==='study'?fill385(T385.text.study,{X:pl.x.label,D,W})
    :k==='together'?fill385(T385.text.together,{N:pl.x.name,D,W})
-   :fill385(T385.text.home,{C:pl.x.city,D,W});
+   :fill385(T385.text.home,{X:homeDesc385(pl.x.q),M:money(fin385(pl.x.q?.rent)),S:money(fin385(cost)),D,W});
   log385(fill385(T385.title,{X}),tx);
   return true;
  }
@@ -503,6 +530,51 @@ if(typeof at27514==='function'){
   try{return b.call(this,k,...rest);}finally{Z385.fcT=keep;}
  };
 }
+// ---------- 385.1: прогноз после шага «своё жильё» ----------
+// Месяц шага a0 (с отсрочкой effAt385): шаг пройдёт, если ready385 пуст по деньгам к началу этого месяца — решение
+// запоминается в строке прогноза этого месяца (Z385.fcH), дальше прогноз считает месяцы после шага при новом жилье
+// (asHome385 — копия s.housing с объявлением плана, всё возвращается). Без строки прогноза (monthlyBudget и т. п.) —
+// решение на тике шага по нынешнему счёту.
+function homePl385(){const pl=rd385()?.plan;return pl&&pl.k==='home'&&pl.x?.q&&on385()?pl:null;}
+function homeOk385(pl,T,a0){
+ const m=Z385.fcH;
+ if(m&&m.T===T&&m.a0===a0&&m.id===pl.id)return m.ok;
+ try{return typeof B385at27514==='function'&&a0>T?!B385at27514(a0-T,()=>ready385(pl,s.cash,a0)):!ready385(pl,s.cash,a0);}catch(e){return false;}
+}
+// Строки месяца после переезда: s.housing — как оставит rentHouse41 (съёмное по объявлению плана, договор с месяца шага),
+// партнёр не живёт с вами (leaveHome); договорённость с родителями (parentLiving17) и журнал договоров — как были.
+function asHome385(pl,a0,fn){
+ const q=pl.x.q,h=s.housing,f=s.family17,had=f&&Object.prototype.hasOwnProperty.call(f,'household'),hh=f?.household;
+ const fin=s.finance40,leases=fin?.leases,serial=fin?.leaseSerial;
+ const P=typeof currentPartner==='function'?currentPartner():null,pc=P?P.cohabit:undefined;
+ const occ=h.occupant&&typeof living==='function'?living(h.occupant):null,oc=occ?occ.cohabit:undefined;
+ let dep=0;try{dep=fin385(houseMoveQuote41(q).deposit);}catch(e){dep=fin385(q.rent);}
+ const nh={...h};delete nh.listing41;delete nh.maintenance41;delete nh.deposit43;
+ Object.assign(nh,{mode:'rent',active:true,room40:q.kind==='room',city:q.city,area:q.area,propertyId:null,occupant:null,deposit:dep,depositCountry:s.country,
+  listing41:{...JSON.parse(JSON.stringify(q)),created:a0,expires:a0+3},maintenance41:{since:a0,next:a0+18,lastCheck:-1,lastMajor:-1000,issue:null,history:[]}});
+ try{
+  s.housing=nh;if(P)P.cohabit=false;if(occ)occ.cohabit=false;if(fin&&Array.isArray(leases))fin.leases=leases.map(x=>x&&typeof x==='object'?{...x}:x);
+  return fn();
+ }finally{
+  s.housing=h;if(P)P.cohabit=pc;if(occ)occ.cohabit=oc;
+  if(fin){if(Array.isArray(leases))fin.leases=leases;fin.leaseSerial=serial;}
+  if(f){if(had)f.household=hh;else delete f.household;}
+ }
+}
+const B385at27514=typeof at27514==='function'?at27514:null;
+if(B385at27514){
+ at27514=function(k,fn,cash,...rest){
+  const pl=homePl385();
+  if(!pl||!s?.clock||typeof fn!=='function')return B385at27514.call(this,k,fn,cash,...rest);
+  const T=s.clock.ticks,tk=T+k,a0=effAt385(pl,tk);
+  if(tk===a0&&Number.isFinite(cash))return B385at27514.call(this,k,function(...a){
+   try{Z385.fcH={T,a0,id:pl.id,ok:!ready385(pl,cashStart385(),a0)};}catch(e){}
+   return fn.apply(this,a);
+  },cash,...rest);
+  if(tk>a0&&homeOk385(pl,T,a0))return B385at27514.call(this,k,function(...a){return asHome385(pl,a0,()=>fn.apply(this,a));},cash,...rest);
+  return B385at27514.call(this,k,fn,cash,...rest);
+ };
+}
 if(B385.lines27514)lines27514=function(...a){
  const L=B385.lines27514.apply(this,a);
  try{
@@ -517,7 +589,12 @@ if(B385.forecast27514)forecast27514=function(...a){
  const out=B385.forecast27514.apply(this,a);
  try{
   const pl=rd385()?.plan;
-  if(pl&&on385()&&Array.isArray(out))for(const r of out)if(r&&r.tick===pl.at&&T385.note[pl.k]&&!r.notes.includes(T385.note[pl.k]))r.notes.push(T385.note[pl.k]);
+  if(pl&&on385()&&Array.isArray(out)){
+   // 385.1: у жилья — месяц шага с учётом отсрочки и правда ли он пройдёт (решение месяца шага в этом прогнозе).
+   const T=t385(),a0=pl.k==='home'?effAt385(pl,T+out.length+1):pl.at,okH=pl.k==='home'?homeOk385(pl,T,a0):true;
+   const note=okH?T385.note[pl.k]:T385.noteNo[pl.k];
+   for(const r of out)if(r&&r.tick===a0&&note&&!r.notes.includes(note))r.notes.push(note);
+  }
  }catch(e){console.error(e);}
  return out;
 };
@@ -531,8 +608,9 @@ function item385(){
 function planMenu385(id){
  const pl=rd385()?.plan;if(!pl||pl.id!==id){try{closeModal();}catch(e){}return;}
  const X=T385.what[pl.k],c0=costAt385(pl);
- const what=pl.k==='biz'?'«'+pl.x.name+'» · '+pl.x.label:pl.k==='study'?pl.x.label:pl.k==='together'?pl.x.name:pl.x.city;
+ const what=pl.k==='biz'?'«'+pl.x.name+'» · '+pl.x.label:pl.k==='study'?pl.x.label:pl.k==='together'?pl.x.name:pl.x.q?homeDesc385(pl.x.q):pl.x.city;
  const rows=[{label:T385.rowWhat,value:what},{label:T385.rowWhen,value:dIn385(pl.at)}];
+ if(pl.k==='home'&&pl.x.q)rows.push({label:T385.rowRent,value:money(fin385(pl.x.q.rent))+'/мес.'});
  if(c0>0)rows.push({label:T385.rowCost,value:money(c0)});
  rows.push({label:T385.rowWhy,value:why385(pl.w,pl.top)});
  const title=fill385(T385.menuTitle,{X});
