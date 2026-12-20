@@ -82,3 +82,4 @@ html.oil393 #app .panel-heading70.ph39317 .panel-plus70{width:auto!important;min
 html.oil393 #app :is(.panel-heading70>h3,.section-title,.activity-box>h3,.right>section>h3){gap:0!important}html.oil393 #app :is(.panel-heading70>h3,.section-title,.activity-box>h3,.right>section>h3) .help-q351{margin-left:4px!important}
 html.oil393 #app h3 button.help-q351,html.oil393 #app .attention58 h3 button.help-q351{width:15px!important;min-width:15px!important;height:15px!important;flex:0 0 15px!important}
 html.oil393 #app h3:has(>button.help-q351){padding-right:9px!important}
+html.oil393 #app .panel-heading70.ph39317 .cnt39317,html.oil393 #app .cnt39317.abs39317{min-width:32px;height:32px;padding:0 9px}
