@@ -2,7 +2,7 @@
 (function(){
   var W=/(^|·\s*)(Доверие|доверие|напряжение|Напряжение|близость|Близость)(?=\s\d)/g;
   function tidy(){
-    document.querySelectorAll('.center article.person-card>p:not([data-lab393])').forEach(function(p){
+    document.querySelectorAll(':is(.center,.left) article.person-card>p:not([data-lab393])').forEach(function(p){ /* 393.6: и в левой панели */
       p.setAttribute('data-lab393','1');
       if(p.children.length) return;
       var t=p.textContent, h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;'), m=h.match(/^(\s*)([^:·]{2,32}):(\s)/);
