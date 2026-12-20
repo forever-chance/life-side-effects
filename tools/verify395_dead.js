@@ -30,7 +30,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check(i > names.indexOf('fixes394.js') && i < names.indexOf('fixes27590-data.js') && i < names.indexOf('forks306.js'), '0. fixes395.js — после fixes394.js, перед fixes27590*.js и forks306.js');
     let ok = true; try { if (typeof order.tail === 'function') ok = order.tail(names, i, names.indexOf('fixes27590-data.js')) !== false; } catch (e) { ok = false; }
     check(ok, '0. order_check: порядок допустим');
-    check(/'life-offline-317\.195'/.test(D('offline-worker.js')), '0. кэш офлайн — 317.195');
+    check(/'life-offline-317\.(19[5-9]|[2-9]\d\d)'/.test(D('offline-worker.js')), '0. кэш офлайн — 317.195 и новее'); /* 393.18: кэш дальше поднимают следующие сборки */
     const assets = JSON.parse(D('offline-assets.json'));
     check(assets.includes('fixes395.js') && !D('offline-assets.json').endsWith('\n'), '0. fixes395.js в offline-assets.json');
     const v = Object.fromEntries(scripts);

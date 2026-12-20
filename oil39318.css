@@ -1,0 +1,9 @@
+/* 393.18: «Финансы» на телефоне — главные кнопки на первом экране. Четыре плитки («Приходит», «Уходит», «Остаётся»,
+   «Кредиты») — сеткой 2×2, а не тремя в ряд с четвёртой во втором ряду: плитки вдвое шире, суммы и подписи не
+   ломаются по слову; три плитки — как были, в ряд. Поля плиток — меньше. Только «Финансы» (за плитками идёт
+   section.bud27514) и только ≤ 600 px; числа и кнопки те же. */
+@media (max-width:600px){
+html.oil393 #modal dl.top273.num311:not(.n4311):has(~section.bud27514){margin:8px 0 12px}
+html.oil393 #modal dl.top273.num311:not(.n4311):has(~section.bud27514):has(>.row273:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+html.oil393 #modal dl.top273.num311:not(.n4311):has(~section.bud27514)>.row273:not(.ln311){padding:12px 10px 10px!important}
+}
