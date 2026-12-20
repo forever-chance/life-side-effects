@@ -39,3 +39,7 @@ html.oil393 #app .panel-heading70 .panel-plus70{margin-left:0!important;margin-r
 html.oil393 #app section.enterprise-panel152>.plus39317{transition:none!important}
 /* 393.34: на телефоне месяц и строка «Что изменилось» ближе друг к другу — месяц на 3 px ниже, строка на 3 px выше */
 @media(max-width:700px){html.oil393 #app .clock-bar>div:first-child>strong{position:relative;top:3px}html.oil393 #app .clock-bar .chg351-chip{position:relative!important;top:-3px!important}}
+/* 393.35: шапка — «Побочные эффекты» цветом текста, «жизни» рыжим, как на экране новой жизни (было всё приглушённым); на телефоне «Персонажи» и «…» на одной оси с глазом, надписью и луной (по видимым буквам: «Персонажи» были на 2 px ниже, точки — на 5 px) */
+html.oil393 #app.playing .brand-logo37::before{color:var(--tx)!important}
+html.oil393 #app.playing .brand-logo37::after{color:var(--a3)!important}
+@media(max-width:700px){html.oil393 header .toplinks>button[onclick="openLives()"]{position:relative;top:-2px}html.oil393 header .toplinks>.more393{position:relative;top:-5px}}
