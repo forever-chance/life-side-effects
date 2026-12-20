@@ -11,7 +11,7 @@ html.oil393 .stats310 span{letter-spacing:.06em;white-space:nowrap}
 @media(max-width:700px){
 html.oil393 .clock-bar strong{font-size:20px!important}
 html.oil393 .clock-bar strong .age39320{font:400 13px Lora,serif!important;letter-spacing:0;text-transform:none;color:var(--dim);position:relative;top:-2px;font-variant-caps:normal}
-html.oil393 .clock-controls>button.primary{font-size:16px!important;padding:4px 10px 4px 7px!important;letter-spacing:0!important}
+html.oil393 .clock-controls>button.primary{font-size:16px!important;padding:2px 10px 6px 7px!important;/* 393.30: текст на 2 px выше */letter-spacing:0!important}
 html.oil393 .clock-controls>button.primary .ico393{width:.6em;height:.6em;margin-right:.3em}
 html.oil393 .clock-bar{column-gap:6px!important}
 html.oil393 .clock-bar .clock-controls{gap:4px!important}
