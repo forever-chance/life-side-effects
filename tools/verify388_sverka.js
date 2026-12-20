@@ -118,12 +118,18 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       check(BASE || src && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes388-data.js')) && !/\(\?<[!=]/.test(D('char382.js')), '0. без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /388 «Сверка №24»/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-388.txt')) && /verify388_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (388 наверху), CHANGES-388.txt, release-suite');
+      // 30 (п. 10). names271-data.js — ровно то, что собирает tools/names271_build.py (источники, а не правка руками).
+      if (!BASE) {
+        const nf = path.join(ROOT, 'names271-data.js'), was = fs.readFileSync(nf);
+        let same = false; try { cp.execSync('python3 tools/names271_build.py', { cwd: ROOT, stdio: 'ignore' }); same = Buffer.compare(fs.readFileSync(nf), was) === 0; } catch (e) { same = false; } finally { fs.writeFileSync(nf, was); }
+        check(same, '30. names271-data.js совпадает с пересборкой names271_build.py');
+      }
       let ta = ''; try { ta = cp.execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { ta = String(e.stdout || e); }
       check(BASE || !/fixes388/.test(ta), '0. text_audit: fixes388 без замечаний', ta.split('\n').filter(l => /fixes388/.test(l)).join(' | '));
     }
 
     // ---------- 382 ----------
-    if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].some(want)) {
+    if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 22, 23, 24, 27, 28, 29].some(want)) {
       const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 3881 });
       const r = await ev(pg, () => {
         const out = {};
@@ -160,6 +166,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
           out.bgBlockBefore = x.jobApplications.some(a => ['offered', 'accepted'].includes(a.status));
           __month();
           out.jaSt = x.jobApplications.find(a => a.id === 'ja388')?.status; out.saSt = x.applications.find(a => a.id === 'sa388')?.status;
+          out.lapseLbl = status16[out.jaSt]; out.lapseRec = s.log.find(e => /^Место не дождалось/.test(e.title))?.title || '';
           out.bgBlockAfter = x.jobApplications.some(a => ['offered', 'accepted'].includes(a.status));
           // «Одной новой работы» — только по живой принятой.
           x.jobApplications.push({ id: 'ja388b', status: 'accepted', expires: s.clock.ticks + 3, vacancy: v });
@@ -201,6 +208,65 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
           record382(K382.jobOffer, { ref: { kind: 'job', id: 'jo388d' }, q: { id: 'jo388d', vacancy: { title: 'Курьер' } }, title: 'Курьер' }, { p: { label: 'Принять оффер', grp: 'yes', why: 'c.idle' }, title: 'Курьер' });
           const L1 = s.log.length; flushChain382(); out.flush = s.log.length - L1 === 1 && /Курьер/.test(s.log[0].title);
         } catch (e) { out.e6 = String(e.stack || e).slice(0, 300); }
+        // 22 (п. 1). Тихая развилка: записи варианта — как итог решения (ownContext277 'decide382'); трата без записи — запись.
+        try {
+          out.own = ownContext277.includes('decide382');
+          let inCtx = null; own382(K382.catalog, () => { inCtx = ctx277.includes('decide382') && recordClass277('Проверка 388', 'Тест', false, ctx277.slice(), null); });
+          out.ownCls = inCtx; out.ownOut = ctx277.includes('decide382');
+          const it = { ref: { kind: 'catalog245', id: 'q388' }, q: { event: 'E0091' }, title: 'Друг зовёт в совместный проект' };
+          const L0 = s.log.length;
+          record382(K382.catalog, it, { p: { label: 'Помочь', grp: 'yes', why: 'yes' }, title: it.title, tr: { logged: false, spent: 0, hours: 4 } });
+          out.q1 = s.log.length - L0; out.q1t = s.log[0].text;
+          const L1 = s.log.length;
+          record382(K382.incident, { ref: { kind: 'incident56', id: 'i388' }, q: {}, title: 'Ушиб' }, { p: { label: 'Организовать осмотр · 1 200 ₽', grp: 'yes', why: 'yes' }, title: 'Ушиб', tr: { logged: false, spent: 1200, hours: 0 } });
+          out.q2 = s.log.length - L1; out.q2t = s.log[0].text;
+          const L2 = s.log.length;
+          record382(K382.catalog, it, { p: { label: 'Помочь', grp: 'yes', why: 'yes' }, title: it.title, tr: { logged: true, spent: 500, hours: 2 } });
+          record382(K382.catalog, it, { p: { label: 'Отказаться', grp: 'no', why: 'no' }, title: it.title, tr: { logged: false, spent: 0, hours: 0 } });
+          out.q3 = s.log.length - L2;
+          const z = snap382(); s.cash -= 300; task16('custom', 'Проба', 2, {}, 3); const d = delta382(z); s.clock.tasks.pop(); s.cash += 300;
+          out.delta = d;
+        } catch (e) { out.e22 = String(e.stack || e).slice(0, 300); }
+        // 23 (п. 3). Строки подсказки — через перенос: «январь 2044» и «100 000 ₽» не склеиваются.
+        try {
+          const cur = c().currency;
+          out.c1 = cost382('Праздник', 'январь 2044\n100 000 ' + cur).one; out.c2 = cost382('Праздник · 12 500 ' + cur, '').one;
+          show('Проба 388', '', [{ label: 'Вариант', hint: 'январь 2044', fn: () => {} }]);
+          const b = document.querySelector('#modal button[onclick^="choose("]');
+          if (b) { b.querySelectorAll('small').forEach(n => n.remove()); const a = document.createElement('small'); a.textContent = 'январь 2044'; const c2 = document.createElement('small'); c2.textContent = '100 000 ' + cur; b.append(a, c2); }
+          const o = domOpts382()[0]; out.hint = o?.hint; out.c3 = o ? cost382(o.label, o.hint).one : null; __close();
+        } catch (e) { out.e23 = String(e.stack || e).slice(0, 300); }
+        // 24 (п. 4). Скромный выбор — только праздник своего ребёнка.
+        try { out.mod = [modestOn382(K382.birthday, { ref: { kind: 'b361', id: 'k|p1|2040' } }), modestOn382(K382.birthday, { ref: { kind: 'w359', id: 'pb|2040' } }), modestOn382(K382.birthday, { ref: { kind: 'b361', id: 'c|p2|2040' } })]; } catch (e) { out.e24 = String(e); }
+        // 27 (п. 6). «Вы решили сами» — не в годовом списке записей.
+        try { const y = year277(); const l0 = y.list.length; write382('Вы решили сами · Список', 'Текст.', 'Решение'); out.ylist = y.list.length === l0; } catch (e) { out.e27 = String(e); }
+        // 28 (п. 8). Учёба за границей без 345: пока оформляется разрешение — место держат.
+        try {
+          const x = path16(), t = s.clock.ticks;
+          x.applications.push({ id: 'sa388g', status: 'accepted', expires: t - 13, program: null });
+          x.permitApplications.push({ id: 'pp388', kind: 'study', source: 'sa388g', status: 'submitted', country: s.country });
+          out.goingKeep = going388(x, x.applications.at(-1));
+          expireAccepted388(); out.goingSt = x.applications.find(a => a.id === 'sa388g').status;
+          x.permitApplications.find(a => a.id === 'pp388').status = 'rejected';
+          expireAccepted388(); out.goingSt2 = x.applications.find(a => a.id === 'sa388g').status;
+        } catch (e) { out.e28 = String(e.stack || e).slice(0, 300); }
+        // 29 (п. 9). Ход прервало окно между «да» на оффер и выходом — запись одна.
+        try {
+          const L0 = s.log.length, st = st382();
+          const q = { id: 'jo388e', vacancy: { title: 'Пекарь' } };
+          record382(K382.jobOffer, { ref: { kind: 'job', id: 'jo388e' }, q, title: 'Пекарь' }, { p: { label: 'Принять оффер', grp: 'yes', why: 'c.idle' }, title: 'Пекарь' });
+          s.pending = [{ type: 'проба388' }]; window.__char382On = 1; try { step382(); } finally { window.__char382On = 0; } out.cutKeep = !!st.chain && s.log.length === L0; s.pending = [];
+          record382(K382.jobStart, { ref: { kind: 'job', id: 'jo388e' }, q: { ...q, status: 'accepted' }, title: 'Пекарь' }, { p: { label: 'Выйти на работу', grp: 'yes', why: 'yes' }, title: 'Пекарь' });
+          flushChain382();
+          out.cutN = s.log.length - L0; out.cutT = s.log[0].text;
+          // «да» на собеседование, а запись об отказе после него не прошла — запись «Вы решили сами» с итогом
+          const x = path16(), L1 = s.log.length;
+          x.jobApplications.push({ id: 'ji388', status: 'interviewing', vacancy: { title: 'Сварщик' } });
+          record382(K382.interview, { ref: { kind: 'job', id: 'ji388' }, q: { id: 'ji388', vacancy: { title: 'Сварщик' } }, title: 'Сварщик' }, { p: { label: 'Пройти собеседование', grp: 'yes', why: 'yes' }, title: 'Сварщик' });
+          ivMonth382(); out.iv0 = s.log.length - L1;
+          x.jobApplications.find(a => a.id === 'ji388').status = 'rejected'; ivMonth382();
+          out.iv1 = s.log.length - L1; out.ivT = s.log[0].text;
+        } catch (e) { out.e29 = String(e.stack || e).slice(0, 300); }
         // 8. Подпись без хвоста.
         try { out.clean = [clean382('Нанять помощника · 98 €/мес.'), clean382('Остаться на связи · Нина'), clean382('Помогать самой · 6 ч/нед.')]; } catch (e) { out.clean = null; }
         try {
@@ -263,7 +329,8 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       }
       if (want(2)) {
         check(r.dueLife === 11, '2. срок выхода на принятое место — at+11 (последний ход, пока 275.75 его показывает)', r.dueLife);
-        check(r.jaSt === 'expired' && r.saSt === 'expired' && r.bgBlockBefore && !r.bgBlockAfter, '2. принятое место без выхода после срока — «истекло», фоновый поиск 299 снова идёт', r);
+        check(r.jaSt === 'lapsed388' && r.saSt === 'lapsed388' && r.bgBlockBefore && !r.bgBlockAfter, '2. принятое место без выхода после срока — снято, фоновый поиск 299 снова идёт', r);
+        check(r.lapseLbl === 'Место не дождалось начала' && /^Место не дождалось · Тестовая$/.test(r.lapseRec || ''), '2. своя подпись «Место не дождалось начала» (не «Срок ответа истёк») и запись об этом', { lbl: r.lapseLbl, rec: r.lapseRec });
         check(r.takenLive === true && r.takenDead === false && r.takenJt === false, '2. «одной новой работы достаточно» — только при живой принятой работе или вышли на работу', r);
       }
       if (want(3)) check(r.k0020 === null && r.k0021 === true, '3. «Конкурирующий оффер» E0020 герой сам не решает, другие события каталога — решает', r);
@@ -278,6 +345,19 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       }
       if (want(10)) check(/^Разрешить/.test(r.clubRich || '') && /^(Обсудить|Отказать)/.test(r.clubPoor || '') && r.lt === 1 && r.clubPoor2 && !/^Обсудить/.test(r.clubPoor2), '10. секция ребёнка на «немного»: обеспеченная семья — «да»; без денег — отложить один раз, потом решение', r);
       if (want(11)) check(r.sign && r.sign.ok && r.sign.fmt === 'sign' && r.sign.g === 0 && /роспись/i.test(r.sign.text) && r.sign.signed, '11. брак на «немного» — помолвка сразу росписью вдвоём, запись о помолвке правдивая', r.sign);
+      if (want(22)) {
+        check(r.own && r.ownCls === 'answer' && r.ownOut === false, '22. тихая развилка: записи варианта — итог решения (ownContext277 «decide382», класс «ответ»)', { own: r.own, cls: r.ownCls });
+        check(r.q1 === 1 && /4 ч в неделю/.test(r.q1t || '') && r.q2 === 1 && /обошлось в 1/.test(r.q2t || '') && r.q3 === 0, '22. трата или часы без записи — короткая запись «Вы решили сами»; с записью или без трат — без неё', { q1: r.q1, q1t: r.q1t, q2: r.q2, q2t: r.q2t, q3: r.q3 });
+        check(r.delta && r.delta.spent === 300 && r.delta.hours === 3 && r.delta.logged === false, '22. снимок: деньги и часы нового дела видны', r.delta);
+      }
+      if (want(23)) check(r.c1 === 100000 && r.c2 === 12500 && /январь 2044\n100/.test(r.hint || '') && r.c3 === 100000, '23. подсказка: строки через перенос — «январь 2044» и «100 000» не одно число', { c1: r.c1, c2: r.c2, c3: r.c3, hint: r.hint });
+      if (want(24)) check(JSON.stringify(r.mod) === '[true,false,false]', '24. скромный выбор — только праздник своего ребёнка (b361 «k|»)', r.mod);
+      if (want(27)) check(r.ylist === true, '27. «Вы решили сами» — не в списке записей года', r.ylist);
+      if (want(28)) check(r.goingKeep === true && r.goingSt === 'accepted' && r.goingSt2 === 'lapsed388', '28. учёба за границей без 345: пока идёт оформление — место держат', r);
+      if (want(29)) {
+        check(r.cutKeep && r.cutN === 1 && /сразу вышли на работу/.test(r.cutT || ''), '29. окно между «да» на оффер и выходом — запись одна', { keep: r.cutKeep, n: r.cutN, t: r.cutT });
+        check(r.iv0 === 0 && r.iv1 === 1 && /отказали/.test(r.ivT || ''), '29. «да» на собеседование, отказ после него не записан — запись с итогом', { iv0: r.iv0, iv1: r.iv1, t: r.ivT });
+      }
       if (want(12)) check(/Сами за этот год: вечера с увлечением — 1, развилки — 2\./.test(r.auto) && !/В этом году сами решили/.test(r.auto) && /новые знакомые\. Развилки без ответа решаете сами/.test(r.auto), '12. «Самостоятельность»: «. Развилки без ответа…», число решений — в строке «Сами за этот год»', String(r.auto || '').slice(0, 900));
       check(!r.bad?.length, '1–12. NaN нет', r.bad);
       check(errors.length === 0, '1–12. ошибок страницы нет', errors.slice(0, 3));
@@ -285,7 +365,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
     }
 
     // ---------- 13. ОАЭ: кем рождается герой ----------
-    if (want(13) || want(17)) {
+    if (want(13) || want(17) || want(26)) {
       const rows = [];
       for (const [origin, seeds] of [['local', [1, 2, 3, 4]], ['random', Array.from({ length: 40 }, (_, i) => 100 + i)], ['mixed', [5, 6]], ['migrant', [7, 8]]]) {
         for (const seed of seeds) {
@@ -319,11 +399,25 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       check(rows.every(x => JSON.stringify(x.hidden) === JSON.stringify(['minority', 'settled'])) && rows.every(x => /четв[её]ртой/.test(x.hint)), '13. экран: «меньшинство» и «давно получили» для ОАЭ скрыты, подпись режима — про ОАЭ', { hidden: rows[0]?.hidden, hint: rows[0]?.hint });
       check(by('mixed').every(x => JSON.stringify(x.cit) === '["ae"]' && Object.entries(x.claims || {}).every(([k, v]) => k === 'ae' || v.basis === 'registration')), '17. родители из разных стран — эмиратское гражданство, второе только регистрацией (двух ОАЭ не допускают)', by('mixed').map(x => x.claims));
       check(exp.every(x => (x.par || [])[0]?.b === 'eg' ? (x.nat || []).includes('ar') : JSON.stringify(x.nat) === '["en"]') && by('migrant').every(x => JSON.stringify(x.nat) === '["en"]'), '17. язык детей приезжих — английский (семья из Египта — арабский)', exp.map(x => x.nat + '/' + (x.par || [])[0]?.b).slice(0, 8));
+      // 26 (п. 5). «Родители из разных стран», а родитель один — он эмиратец, гражданство эмиратское.
+      const one = [];
+      for (const [hh, seed] of [['unknown', 5104], ['one', 5105], ['unknown', 5108]]) {
+        const { pg, ctx } = await page(browser, { country: 'ae', seed, age: '0', origin: 'mixed' });
+        const r1 = await ev(pg, ([hh, seed]) => {
+          s = null; intro(); const set = (id, v) => { const e = document.getElementById(id); if (e) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+          set('country', 'ae'); set('startAge', '0'); set('gender', 'f'); set('name', ''); set('familyOrigin17', 'mixed'); set('familyHousehold131', hh);
+          if (window.__detBirth) __detBirth(seed); start(); if (window.__detAfter) __detAfter();
+          const par = s.people.filter(p => ['Мать', 'Отец'].includes(p.role));
+          return { n: par.length, cit: s.citizenships, par: par.map(p => ({ o: p.origins, c: p.citizenships })) };
+        }, [hh, seed]);
+        one.push(r1); await ctx.close();
+      }
+      check(one.every(x => x.n !== 1 || (JSON.stringify(x.cit) === '["ae"]' && x.par.every(p => (p.c || []).includes('ae') && (p.o || []).includes('эмиратское')))) && one.some(x => x.n === 1), '26. «родители из разных стран», а родитель один — эмиратец, гражданство эмиратское', one);
       check(rows.every(x => !(x.errors || []).length && !x.error), '13. ошибок страницы нет', rows.filter(x => (x.errors || []).length || x.error).slice(0, 2).map(x => (x.errors || [])[0] || x.error));
     }
 
     // ---------- 14–16, 18, 21 ----------
-    if ([14, 15, 16, 18, 21].some(want)) {
+    if ([14, 15, 16, 18, 21, 25].some(want)) {
       const { pg, ctx, errors } = await page(browser, { country: 'ae', seed: 3884, origin: 'random' });
       const r = await ev(pg, () => {
         const out = {};
@@ -334,6 +428,14 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
           s.citizenships = ['in'];
           out.penExpatAe = out.penExpat.parts.find(p => p.cc === 'ae')?.amount; out.penCitAe = out.penCit.parts.find(p => p.cc === 'ae')?.amount;
           const L0 = s.log.length; log('Пенсии нет', 'Стажа не хватает.', 'Пенсия', true); out.noPen = s.log.length > L0 ? s.log[0].text : '';
+          // 25 (п. 2). Окно «Пенсия и пособия», подсказка и «Финансы» — то же, что запись.
+          s.country = 'ae'; s.age = 50;
+          out.aeNow = pensionNowText283(pensionCalc283({ early: false })); out.aeHint = pensionHint283();
+          __close(); pensionMenu283(); out.aeWin = document.querySelector('#modal')?.innerText || ''; __close();
+          const fb = financeBuild2734({}); out.aeFin = (fb?.more || []).find(m => m.title === 'Пенсия')?.text || '';
+          const st2 = st283(); const keepRet = st2.ret; st2.ret = { t: s.clock.ticks - 1, y294: s.year, cc: 'ae', ageM: 65 * 12 };
+          try { __close(); pensionMenu283(); out.aeWinRet = document.querySelector('#modal')?.innerText || ''; __close(); } catch (e) { out.aeWinRet = 'ошибка ' + e; }
+          st2.ret = keepRet;
         } catch (e) { out.e14 = String(e.stack || e).slice(0, 300); }
         try {
           out.rate = typeof taxRate266 === 'function' ? taxRate266() : null;
@@ -363,7 +465,9 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       if (r.error || e.length) console.log('   ошибка:', r.error || e.join(' | '));
       if (want(14)) {
         check(r.penCitAe > 0 && !(r.penExpatAe > 0) && !(r.penExpat?.amount > 0), '14. пенсия ОАЭ — только гражданам: иностранцу стаж в ОАЭ пенсии не даёт', { cit: r.penCitAe, exp: r.penExpatAe, amount: r.penExpat?.amount });
-        check(/только гражданам/.test(r.noPen || ''), '14. «Пенсии нет» у иностранца в ОАЭ — честная причина', r.noPen);
+        check(/только гражданам/.test(r.noPen || '') && !/выходное пособие/.test(r.noPen || ''), '14. «Пенсии нет» у иностранца в ОАЭ — честная причина, без обещания выходного пособия', r.noPen);
+        check(/только гражданам/.test(r.aeNow || '') && /только гражданам/.test(r.aeHint || '') && /только гражданам/.test(r.aeWin || '') && !/нужно \d+ лет стажа/.test(r.aeWin || '') && /только гражданам/.test(r.aeFin || ''), '25. окно «Пенсия и пособия», подсказка и «Финансы» у иностранца в ОАЭ — та же причина, что в записи', { now: r.aeNow, hint: r.aeHint, win: (r.aeWin || '').slice(0, 400), fin: r.aeFin });
+        check(/только гражданам/.test(r.aeWinRet || '') && !/стажа не хватает/.test(r.aeWinRet || ''), '25. после выхода на пенсию — «Пенсии нет: в ОАЭ её платят только гражданам»', (r.aeWinRet || '').slice(0, 500));
       }
       if (want(15)) check(r.rate === 0 && r.tx === 'вывод' && (!/Проценты по вкладу/.test(r.prices) /* INF=off — вклада нет */ || /налога на них нет/.test(r.prices)) && !/налог с них — 0%/.test(r.prices), '15. где налога нет (ОАЭ) — фраз «налог 0%» нет', { rate: r.rate, tx: r.tx, p: (r.prices || '').slice(0, 300) });
       if (want(16)) {

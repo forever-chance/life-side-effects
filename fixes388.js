@@ -9,6 +9,9 @@
 //  3. ОАЭ: имя ребёнка в семье приезжих (и у людей мира) — из пула происхождения семьи, а не эмиратское («Ахмед Паскуаль»).
 //  4. ОАЭ: пенсия GPSSA — только гражданам; иностранцу стаж в ОАЭ пенсии не даёт.
 //  5. «Вы решили сами» (382) — без кнопки «Решение закрыто…» у старых записей.
+//  По проверке: принятое место без выхода — 'lapsed388' («Место не дождалось начала») и запись; учёба за границей без
+//  345 не снимается, пока идёт оформление; пенсия ОАЭ иностранцу — та же причина в окне, подсказке и «Финансах»;
+//  «родители из разных стран» при одном родителе — он эмиратец.
 // Случайных чисел игры в ходе месяца не тратит (кроме выбора семьи при рождении — как сама игра), отрисовка не пишет.
 const B388={};
 for(const k of ['advanceMonth','initializeIdentity17','familyName166','assignFamilyName166','birthCitizenshipClaims166','pensionCalc283','eventButtons23','intro','start','log','modeText332'])
@@ -28,16 +31,29 @@ function expireAccepted388(){
   const at=q=>Number.isFinite(q.expires)?q.expires:Number.isFinite(q.decided)?q.decided:null;
   for(const a of x.jobApplications||[]){
    if(a?.status!=='accepted')continue;const d=at(a);
-   if(d!=null&&t>d+M){a.status='expired';a.expired388=t;}
+   if(d!=null&&t>d+M){a.status='lapsed388';a.expired388=t;lapseRec388(T388.lapsedJob,a.vacancy?.title);}
   }
   for(const a of x.applications||[]){
-   if(a?.status!=='accepted')continue;const d=at(a);if(d==null)continue;
-   let lim=M;
-   try{const p=typeof prog16==='function'?prog16(a.program):null,u=p&&typeof uni16==='function'?uni16(p):null;if(u&&u.country&&u.country!==s.country)lim=Math.min(lim,C.abroad);}catch(e){}
-   if(t>d+lim&&!(x.study&&x.study.application===a.id)){a.status='expired';a.expired388=t;}
+   if(a?.status!=='accepted'||a.v345)continue;const d=at(a);if(d==null)continue;   /* с 345 место держит и снимает admission345 */
+   let lim=M,X='';
+   try{const p=typeof prog16==='function'?prog16(a.program):null,u=p&&typeof uni16==='function'?uni16(p):null;X=u?.name||'';if(u&&u.country&&u.country!==s.country)lim=Math.min(lim,C.abroad);}catch(e){}
+   if(t>d+lim&&!(x.study&&x.study.application===a.id)&&!going388(x,a)){a.status='lapsed388';a.expired388=t;lapseRec388(T388.lapsedStudy,X);}
   }
  }catch(e){console.error(e);}
 }
+// Учёба за границей: пока идёт оформление учебного разрешения или переезд по этому месту — место держат.
+function going388(x,a){
+ try{
+  if((x.permitApplications||[]).some(q=>q&&q.kind==='study'&&q.source===a.id&&q.status==='submitted'))return true;
+  if((s.clock?.tasks||[]).some(t=>t&&['pathMove','pathPermit'].includes(t.kind)&&(t.source===a.id||t.application===a.id)&&!['completed','cancelled'].includes(t.state)))return true;
+ }catch(e){}
+ return false;
+}
+function lapseRec388(T,X){
+ try{if(X)log(String(T[0]).replace('{X}',X),String(T[1]).replace('{X}',X),'Работа');}catch(e){console.error(e);}
+}
+// Подпись в списке заявок: «Место не дождалось начала» (а не «Срок ответа истёк» — ответ был).
+try{if(typeof status16==='object'&&status16)status16.lapsed388=T388.lapsed;}catch(e){}
 if(B388.advanceMonth)advanceMonth=function(...a){
  if(on388())expireAccepted388();
  return B388.advanceMonth.apply(this,a);
@@ -62,7 +78,8 @@ function aePlan388(mode){
   return {mode:'migrant',cc:aeExpat388()};
  }
  if(sel==='local')return {mode:'local',emirati:1};
- if(sel==='mixed')return {mode:'mixed',emirati:1};
+ /* 388: родитель в семье один (household 'unknown'/'one') — он эмиратец: family17 сделал бы иностранцем единственного */
+ if(sel==='mixed')return (s?.people||[]).filter(p=>['Мать','Отец'].includes(p.role)).length===1?{mode:'local',emirati:1,one:1}:{mode:'mixed',emirati:1};
  if(sel==='migrant')return {mode:'migrant',cc:null};
  return {mode,emirati:1};
 }
@@ -185,6 +202,33 @@ if(B388.pensionCalc283)pensionCalc283=function(...a){
  }catch(e){console.error(e);}
  return out;
 };
+// Иностранец в ОАЭ: окно «Пенсия и пособия», карточка, подсказка и «Финансы» — то же, что запись «Пенсии нет».
+function aeForeign388(){return !!(s&&s.country==='ae'&&!aeCitizen388());}
+if(typeof pensionNowText283==='function'){const f=pensionNowText283;pensionNowText283=function(c,...r){if(aeForeign388()&&!(c?.amount>=.5))return T388.aeNow;return f.call(this,c,...r);};}
+if(typeof pensionHint283==='function'){const f=pensionHint283;pensionHint283=function(...r){
+ try{if(aeForeign388()){const b=ben283();if(!(b.pension>=.5)&&!(b.ub>=.5)&&!(pensionCalc283({early:false}).amount>=.5))return T388.aeHint;}}catch(e){}
+ return f.apply(this,r);};}
+if(typeof pensionCard27544==='function'){const f=pensionCard27544;pensionCard27544=function(...r){
+ const c=f.apply(this,r);
+ try{if(c&&aeForeign388()){const row=c.rows?.find(x=>x.label==='Пенсия');if(row&&(row.value==='нет'||/пока нет/.test(String(row.note||''))))row.note=T388.aeRow;}}catch(e){console.error(e);}
+ return c;};}
+if(typeof pensionMenu283==='function'){const f=pensionMenu283;pensionMenu283=function(...r){
+ if(!aeForeign388())return f.apply(this,r);
+ const sh=show;let w=null;
+ const fix=t=>String(t??'').replace('Пенсии нет: стажа не хватает.',T388.aeNo);
+ w=function(title,text,...rest){
+  if(show===w)show=sh;
+  /* карточка 27544 уже сняла полный текст в «Как считается» — его тоже */
+  try{const N=typeof nextCard273!=='undefined'?nextCard273:null;if(N&&typeof N.build==='function'&&!N.ae388){const b=N.build;N.ae388=1;N.build=(...q)=>{const x=b(...q);for(const m of x?.more||[])if(m&&typeof m.text==='string')m.text=fix(m.text);return x;};}}catch(e){}
+  return sh.call(this,title,fix(text),...rest);
+ };
+ show=w;
+ try{return f.apply(this,r);}finally{if(show===w)show=sh;}
+};}
+if(typeof financeBuild2734==='function'){const f=financeBuild2734;financeBuild2734=function(...r){
+ const card=f.apply(this,r);
+ try{if(card&&aeForeign388()&&Array.isArray(card.more)){const m=card.more.find(x=>x&&x.title==='Пенсия');if(m&&!(pensionCalc283({early:false}).amount>=.5)&&!(ben283().pension>=.5))m.text=T388.aeNow+' Подробнее — «Пенсия и пособия».';}}catch(e){console.error(e);}
+ return card;};}
 // «Пенсии нет» у иностранца в ОАЭ — честная причина вместо «стажа не хватает».
 if(B388.log)log=function(title,text,...rest){
  try{if(title==='Пенсии нет'&&s?.country==='ae'&&!aeCitizen388())text=T388.aePension;}catch(e){}

@@ -76,7 +76,7 @@ const char382Kinds={
  street:{ref:'gate277',qt:/^street79$/,off:0,ctx:'',cls:'answer',costly:6,opts:[[/^Забрать к себе/,'yes care bold',.75],[/^Сообщить местной службе/,'half care safe',.9],[/^Пройти мимо/,'no home',.6]]},
  condolence:{ref:'gate277',qt:/^petCondolence260$/,off:0,ctx:'',cls:'ordinary',quiet:1,opts:[[/^Написать в ответ/,'yes care',1],[/^Не сейчас/,'no',.6]]},
  // 388: свой ребёнок (361) — праздник выбирается по деньгам и уровню: на «немного» — скромный, если по карману (modest).
- birthday:{ref:['b361','w359'],off:-1,ctx:'person',cls:'ordinary',quiet:1,modest:1,opts:[[/^Праздник дома/,'yes family social effort',.95],[/^Детский центр/,'yes social',.8],[/^Кафе с друзьями/,'yes social',.8],[/^Поездка на день/,'yes family bold effort',.75],[/^Позвать родных/,'yes family',.9],[/^Тихо, в семье/,'half family home thrift',.9],[/^Только подарок/,'half care thrift',.8],[/^Отправить подарок/,'half care',.85],[/^Забрать на выходные/,'yes family care effort',.9],[/^Поздравить/,'half care social',1],[/^Позвонить и поздравить/,'half care social',1],[/^Подарок/,'yes care',.85],[/^Позвать гостей/,'yes social bold',.8],[/^Отметить с близкими/,'yes family',.9],[/^Тихо/,'no home thrift',.8],[/^Не (в этот раз|отмечать)/,'no thrift',.5]]},
+ birthday:{ref:['b361','w359'],off:-1,ctx:'person',cls:'ordinary',quiet:1,modest:1 /* 388: скромный выбор — только праздник своего ребёнка (b361 «k|…»), modestOn382 */,opts:[[/^Праздник дома/,'yes family social effort',.95],[/^Детский центр/,'yes social',.8],[/^Кафе с друзьями/,'yes social',.8],[/^Поездка на день/,'yes family bold effort',.75],[/^Позвать родных/,'yes family',.9],[/^Тихо, в семье/,'half family home thrift',.9],[/^Только подарок/,'half care thrift',.8],[/^Отправить подарок/,'half care',.85],[/^Забрать на выходные/,'yes family care effort',.9],[/^Поздравить/,'half care social',1],[/^Позвонить и поздравить/,'half care social',1],[/^Подарок/,'yes care',.85],[/^Позвать гостей/,'yes social bold',.8],[/^Отметить с близкими/,'yes family',.9],[/^Тихо/,'no home thrift',.8],[/^Не (в этот раз|отмечать)/,'no thrift',.5]]},
  car:{ref:'vehicle56',off:0,ctx:'',cls:'answer',costly:6,opts:[[/^Принять подарок/,'yes bold',1.05],[/^Отказаться/,'no thrift safe',.6]]},
  family:{ref:'family',off:0,ctx:'',cls:'answer',opts:[[/^Принять условия/,'yes thrift family',.95],[/^Отклонить/,'no bold',.7]]},
  incident:{ref:'incident56',off:0,ctx:'',cls:'ordinary',quiet:1,opts:[[/^Подать заявление/,'yes safe effort',.8],[/^Заблокировать/,'yes safe',.9],[/^Организовать осмотр/,'yes safe',.95],[/^Доступная помощь/,'half thrift',.8],[/^Оставить без дальнейших действий/,'no home',.6]]},
@@ -165,6 +165,10 @@ const char382T={
  },
  // Брак при «Самостоятельности» «немного»: свадьбу 359 — самым скромным форматом.
  sign:'Свадьбу — роспись вдвоём, без праздника.',
+ // 388: тихая развилка без записи варианта, но с тратой или часами; «да» на собеседование, итог которого не записан.
+ quietSpent:'Это обошлось в {M}.',
+ quietHours:'На это теперь уходит {H} ч в неделю.',
+ ivNo:'После собеседования отказали.',
  // Подсказка в окне, пока срок не подошёл.
  hint:'Если не ответите до конца {M}, вы, скорее всего, выберете: «{O}».',
  // «Помощь» → «Настройки» → «Самостоятельность».
