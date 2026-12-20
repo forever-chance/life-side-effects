@@ -205,3 +205,9 @@ html.oil393 main.nl39313 .bigp39313.rnd .ttl39313{display:block;font:700 clamp(2
 html.oil393 main.nl39313 .bigp39313.rnd .ttl39313 b{color:var(--a3);font-weight:700}
 html.oil393 main.nl39313 .bigp39313.rnd img{filter:none!important}
 html.oil393 main.nl39313 .bigp39313.rnd .ttl39313{margin-left:clamp(-36px,-2.4vw,-14px)}
+html.oil393 main.nl39313 details.traits-pick2772>summary{cursor:default}html.oil393 main.nl39313 .tw39315{margin:7px 0 10px}
+@media(min-width:901px){html.oil393 main.nl39313 .row39315{display:grid;grid-template-columns:1.3fr 1fr;gap:0 18px;align-items:start}html.oil393 main.nl39313 .row39315>.field{margin-top:0}}
+@media(min-width:901px){html.oil393 main.nl39313 .row39315>.field{grid-column:auto!important;width:auto!important;min-width:0}html.oil393 main.nl39313 .row39315 #country,html.oil393 main.nl39313 .row39315 #name{width:100%!important;max-width:none!important;box-sizing:border-box}}
+@media(min-width:901px){html.oil393 main.nl39313 .row39315 #name{padding-right:98px!important}html.oil393 main.nl39313 .row39315 #name::placeholder{font-size:14px}}html.oil393 main.nl39313 details.traits-pick2772:not([open]) .tp-state2772{display:none}html.oil393 main.nl39313 details.traits-pick2772:not([open])>summary{font-size:11px}
+html.oil393 main.nl39313 details.traits-pick2772:not([open]) .sep39315{display:none}
+@media(min-width:901px){html.oil393 main.nl39313 .row39316{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}html.oil393 main.nl39313 .row39316>.field{grid-column:auto!important;width:auto!important;min-width:0;margin-top:0}html.oil393 main.nl39313 .row39316:has(details.traits-pick2772[open]){grid-template-columns:1fr}html.oil393 main.nl39313 .row39316>.col39316{min-width:0}}

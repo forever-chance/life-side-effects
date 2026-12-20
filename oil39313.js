@@ -12,7 +12,7 @@ var SVG_RE='<svg class="ico39313" viewBox="0 0 24 24" aria-hidden="true" fill="n
 var SVG_GO='<svg class="ico39313" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>';
 
 /* ---------- «Новая жизнь» ---------- */
-var CHIPS=['startAge','gender','orientation','background','familyOrigin17','familyHousehold131'];
+var CHIPS=['startAge','gender','orientation','background','familyHousehold131'];/* 393.15: происхождение семьи — выпадающим списком рядом с характером */
 function optVisible(o){return !o.hidden&&o.style.display!=='none';}
 function chipSig(sel){var a=[];for(var i=0;i<sel.options.length;i++){var o=sel.options[i];a.push(o.value+'|'+o.text+'|'+(optVisible(o)?1:0)+(o.disabled?1:0));}return a.join('~');}
 function buildChips(sel){
@@ -24,6 +24,8 @@ function buildChips(sel){
   for(var i=0;i<sel.options.length;i++){var o=sel.options[i];if(!optVisible(o))continue;
    var b=el('button','opt39313',o.text);b.type='button';b.setAttribute('data-v',o.value);if(o.disabled)b.disabled=true;
    b.addEventListener('click',pick);box.appendChild(b);}
+  /* 393.15: «Родители из разных стран» — последней */
+  var mx=box.querySelector('[data-v="mixed"]');if(mx&&sel.querySelector('option[value="mixed"]')&&/разных стран/.test(mx.textContent))box.appendChild(mx);
  }
  var v=sel.value;[].forEach.call(box.children,function(b){var p=String(b.getAttribute('data-v')===v);if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p);});
 }
@@ -40,13 +42,29 @@ function syncIntro(){
  if(!form.querySelector('.plq39313')){var p=el('span','plq39313','Новая жизнь');p.setAttribute('aria-hidden','true');form.insertBefore(p,form.firstChild);}
  CHIPS.forEach(function(id){var sel=D.getElementById(id);if(sel&&form.contains(sel)){if(!sel.classList.contains('chipsel39313')){sel.classList.add('chipsel39313');sel.tabIndex=-1;}buildChips(sel);}});
  var cs=D.getElementById('country');if(cs&&!cs.classList.contains('bar39313'))cs.classList.add('bar39313');
+ var fo=D.getElementById('familyOrigin17');if(fo){if(!fo.classList.contains('bar39313')){fo.classList.add('bar39313');var mo=fo.querySelector('option[value="mixed"]');if(mo&&mo!==fo.lastElementChild)fo.appendChild(mo);}
+  var foF=fo.closest('.field'),tpF=form.querySelector('details.traits-pick2772');
+  if(foF&&tpF&&!tpF.parentNode.classList.contains('col39316')){var r6=el('div','row39316'),c6=el('div','col39316');tpF.parentNode.insertBefore(r6,tpF);c6.appendChild(tpF);r6.appendChild(c6);r6.appendChild(foF);}}
  var nm=D.getElementById('name');
  if(nm&&!nm.parentNode.querySelector('.rnd39313')){
   var r=el('button','rnd39313');r.type='button';r.title='Имя выберет случай';r.innerHTML='случайно '+SVG_RE;
   r.addEventListener('click',function(ev){ev.preventDefault();nm.value='';nm.dispatchEvent(new Event('input',{bubbles:true}));syncIntro();});
   nm.after(r);nm.addEventListener('input',function(){sideIntro(main);});
  }
- var tp=form.querySelector('details.traits-pick2772');if(tp&&!tp.hasAttribute('data-o39313')){tp.setAttribute('data-o39313','1');tp.open=true;}
+ var nmF=D.getElementById('name'),ctF=D.getElementById('country');nmF=nmF&&nmF.closest('.field');ctF=ctF&&ctF.closest('.field');
+ if(nmF&&ctF&&nmF.parentNode===ctF.parentNode&&!nmF.parentNode.classList.contains('row39315')){var rw=el('div','row39315');nmF.parentNode.insertBefore(rw,nmF);rw.appendChild(nmF);rw.appendChild(ctF);}/* 393.15: имя и место рождения — одной строкой на широком экране */
+ var tp=form.querySelector('details.traits-pick2772');if(tp&&!tp.hasAttribute('data-o39313')){tp.setAttribute('data-o39313','1');/* 393.15: «По воле случая» первой и выбрана, «Выбрать» раскрывает список черт */
+  tp.open=!!tp.querySelector('input:checked');
+  var tw=el('div','opts39313 tw39315');tw.setAttribute('role','group');
+  var tr=el('button','opt39313');tr.type='button';tr.textContent='По воле случая';
+  var tc=el('button','opt39313');tc.type='button';tc.textContent='Выбрать';
+  var sm=tp.querySelector('summary');if(sm){sm.addEventListener('click',function(ev){ev.preventDefault();});var f0=sm.firstChild;if(f0&&f0.nodeType===3&&/ · $/.test(f0.nodeValue)){f0.nodeValue=f0.nodeValue.replace(/ · $/,'');var sp=el('span','sep39315',' · ');sm.insertBefore(sp,f0.nextSibling);}}
+  var sync=function(){tr.setAttribute('aria-pressed',String(!tp.open));tc.setAttribute('aria-pressed',String(tp.open));if(tp.open){if(sm&&tw.previousSibling!==sm)sm.after(tw);}else if(tp.nextSibling!==tw)tp.after(tw);};
+  tr.onclick=function(){var any=false;tp.querySelectorAll('input:checked').forEach(function(x){x.checked=false;any=true;});if(any)tp.dispatchEvent(new Event('change',{bubbles:true}));tp.open=false;sync();};
+  tc.onclick=function(){tp.open=true;sync();};
+  tp.addEventListener('toggle',sync);
+  tw.appendChild(tr);tw.appendChild(tc);
+  sync();}
  sideIntro(main);
 }
 function selText(id){var s0=D.getElementById(id);if(!s0||s0.selectedIndex<0)return '';return txt(s0.options[s0.selectedIndex]);}
