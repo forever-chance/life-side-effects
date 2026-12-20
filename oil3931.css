@@ -1,0 +1,103 @@
+/* 393.1 «Масло: география, хронология, родня» — «Личное дело» по прототипу владелицы. Всё под html.oil393; цвета — переменными темы; края — в пикселях. */
+html.oil393 .dossier87.flow3931{display:block}
+html.oil393 .flow3931>h1,html.oil393 .head3931 h1{font:700 26px/1.15 Oswald,sans-serif;letter-spacing:.02em;text-transform:uppercase;margin:4px 0 0;color:var(--tx)}
+html.oil393 .head3931{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:4px 0 12px}
+html.oil393 .head3931 .small{margin:0;min-height:34px;padding:6px 14px;font:500 15px/16px Oswald,sans-serif;letter-spacing:.06em;font-variant-caps:all-small-caps}
+html.oil393 .cnt3931{display:inline-block;padding:3px 11px 4px;background:var(--off);font:400 13px/18px "PT Mono",monospace;color:var(--dim);clip-path:var(--tornS)}
+
+/* География */
+html.oil393 .geo3931 .atlas-legend89{gap:6px 16px;margin:0 0 10px}
+html.oil393 .geo3931 .atlas-badge89{font:500 12.5px/16px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0}
+html.oil393 .map3931{background:color-mix(in srgb,var(--tx) 6%,transparent);clip-path:var(--tornS);padding:6px;margin:0 0 14px}
+html.oil393 .map3931 svg{display:block;width:100%;height:auto;aspect-ratio:2.4;max-height:520px}
+html.oil393 .g-land3931{fill:color-mix(in srgb,var(--tx) 14%,transparent);stroke:var(--page);stroke-width:.6;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+html.oil393 .g-land3931[role=button]{cursor:pointer}
+html.oil393 .g-land3931[role=button]:hover,html.oil393 .g-land3931[role=button]:focus-visible{stroke:var(--tx);stroke-width:1.5;outline:none}
+html.oil393 .g-lived3931{fill:color-mix(in srgb,var(--a1) 55%,transparent)}
+html.oil393 .g-cur3931{fill:color-mix(in srgb,var(--a1) 80%,transparent)}
+html.oil393 .g-vis3931{fill:color-mix(in srgb,var(--a2) 45%,transparent)}
+html.oil393 .g-move3931{fill:none;stroke:var(--a3);stroke-linecap:round}
+html.oil393 .g-trip3931{fill:none;stroke:var(--a2);opacity:.85}
+html.oil393 .g-pt3931{stroke:var(--page);stroke-width:.4}
+html.oil393 .g-birth3931{fill:#96652e}
+html.oil393 .g-lived3931.g-pt3931{fill:var(--a1)}
+html.oil393 .g-visited3931{fill:var(--a2)}
+html.oil393 .g-current3931{fill:var(--a3)}
+html.oil393 .geo3931 .atlas-badge89 .atlas-lived89{background:var(--a1)}
+html.oil393 .geo3931 .atlas-badge89 .atlas-visited89{background:var(--a2)}
+html.oil393 .geo3931 .atlas-badge89 .atlas-current89{background:var(--a3);outline-color:var(--a3)}
+html.oil393 .g-lab3931{fill:var(--tx);font-family:Oswald,sans-serif;paint-order:stroke;stroke:var(--page);pointer-events:none}
+html.oil393 .geo-now3931{display:inline-flex;flex-direction:column;gap:2px;max-width:100%;margin:2px 0 12px;padding:10px 22px 11px 18px;background:var(--pa);color:var(--pk);clip-path:var(--tornR)}
+html.oil393 .geo-now3931 span{font:500 11px/14px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+html.oil393 .geo-now3931 b{font:700 20px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:break-word}
+html.oil393 .geo-h3931{font:700 16px/1.2 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px;color:var(--tx)}
+html.oil393 .geo-dl3931{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:0 20px;margin:0}
+html.oil393 .geo-dl3931>div{display:block;padding:6px 0;border-bottom:1px solid var(--line);min-width:0}
+html.oil393 .geo-dl3931 dt{font:500 11px/14px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+html.oil393 .geo-dl3931 dd{margin:2px 0 0;font:400 14px/1.4 Lora,serif;overflow-wrap:break-word}
+html.oil393 .geo-trips3931{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:4px 18px;align-items:start}
+html.oil393 .geo-tc3931{margin:0;padding:4px 0 2px;border-top:1px dashed var(--line);min-width:0}
+html.oil393 .geo-tc3931>summary{min-height:34px;display:flex;align-items:center;overflow-wrap:break-word}
+html.oil393 .geo-tc3931 ul{margin:2px 0 8px;padding:0;list-style:none}
+html.oil393 .geo-tc3931 li{padding:4px 0 4px 14px;position:relative;font:400 13.5px/1.4 Lora,serif;overflow-wrap:break-word}
+html.oil393 .geo-tc3931 li::before{content:"";position:absolute;left:2px;top:.75em;width:6px;height:6px;background:var(--a2);clip-path:polygon(10% 0,100% 15%,85% 100%,0 80%)}
+html.oil393 .geo3931 .atlas-country-tools89{gap:6px}
+
+/* Хронология */
+html.oil393 .tl3931 .timeline-year88.yr3931{margin:22px 0 10px;font:inherit}
+html.oil393 .yr3931 span{display:inline-block;padding:5px 16px 6px 14px;background:var(--pa);color:var(--pk);font:700 20px/22px Oswald,sans-serif;letter-spacing:.04em;clip-path:var(--tornR)}
+html.oil393 .tl3931 .timeline-list88.tll3931{display:grid;gap:10px;padding:0;border:0;margin:0}
+html.oil393 .tl3931 .timeline-list88>li.tle3931{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start;margin:0;padding:12px 14px 12px 12px;border:0;border-radius:0;background:color-mix(in srgb,var(--tx) 5%,transparent);clip-path:var(--tornS)}
+html.oil393 .tl3931 .timeline-list88>li.tle3931.pic3931{grid-template-columns:12px 52px minmax(0,1fr)}
+html.oil393 .tl3931 .timeline-list88>li.tle3931::before{display:none}
+html.oil393 .tmk3931{width:12px;height:12px;margin-top:5px;background:var(--c);clip-path:polygon(10% 0,100% 15%,85% 100%,0 80%)}
+html.oil393 .tpic3931{display:block;width:52px;height:62px;overflow:hidden}
+html.oil393 .tpic3931 .portrait-button33,html.oil393 .tpic3931 .portrait-child33{display:block;width:52px;height:62px;min-width:0;margin:0;padding:0;border:0;background:none}
+html.oil393 .tpic3931 img{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
+html.oil393 .tpic3931 .portrait-child33{display:grid;place-items:center;font:700 22px Oswald,sans-serif;color:var(--dim)}
+html.oil393 .tbody3931{position:relative;min-width:0}
+html.oil393 .tl3931 .timeline-list88 .timeline-date88{margin:0 2.2rem 0 0;font:400 11.5px/1.4 "PT Mono",monospace;color:var(--dim)}
+html.oil393 .tl3931 .timeline-date88 i{font-style:normal;color:var(--c);white-space:nowrap}
+html.oil393 .tl3931 .timeline-list88 h3{font:700 17px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:3px 2.2rem 6px 0;color:var(--tx);overflow-wrap:break-word}
+html.oil393 .tl3931 .timeline-body243{margin:0;font:400 14px/1.5 Lora,serif;color:color-mix(in srgb,var(--tx) 86%,transparent)}
+html.oil393 .tl3931 .timeline-body243 p{overflow-wrap:break-word;margin:0 0 6px}
+html.oil393 .tl3931 .timeline-star88{top:-4px;right:-6px;inset-block-start:-4px;inset-inline-end:-6px;width:32px;height:32px;clip-path:none;background:transparent;color:var(--a2)}
+html.oil393 .tbtn3931{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+html.oil393 .tbtn3931 .small{margin:0;min-height:30px;padding:5px 12px;font:400 12.5px/16px Lora,serif;white-space:normal;text-align:left}
+@media(max-width:600px){html.oil393 .tl3931 .timeline-list88>li.tle3931.pic3931{grid-template-columns:12px minmax(0,1fr)}html.oil393 .tpic3931{display:none}}
+
+/* Семейное древо */
+html.oil393 .tree3931 .tree-pane90{border:0;border-radius:0;background:color-mix(in srgb,var(--tx) 4%,transparent);clip-path:var(--tornS);padding:8px}
+html.oil393 .tree3931 .tree-line90{stroke:color-mix(in srgb,var(--tx) 45%,transparent);stroke-width:2}
+html.oil393 .tree3931 .tree-married90,html.oil393 .tree3931 .tree-partner90{stroke:var(--a3);stroke-width:2.5}
+html.oil393 .tree3931 .tree-former90{stroke:var(--a3)}
+html.oil393 .tree3931 .tree-widowed90{stroke:var(--a4)}
+html.oil393 .tree3931 .tree-sibling90,html.oil393 .tree3931 .tree-known90{stroke:var(--a1)}
+html.oil393 .tree3931 .tree-adopted90{stroke:var(--a4)}
+html.oil393 .tree3931 .tree-birth90{stroke:color-mix(in srgb,var(--tx) 55%,transparent)}
+html.oil393 .tree3931 .tree-node90{display:flex;flex-direction:column;align-items:center;padding:6px 8px 4px;border:0;border-radius:0;background:var(--surface);color:var(--tx);text-align:center;clip-path:polygon(0 4px,40% 0,100% 3px,calc(100% - 2px) 50%,100% calc(100% - 4px),55% 100%,2px calc(100% - 2px),1px 50%)}
+html.oil393 .tree3931 .tree-node90[data-root="true"]{border:0;box-shadow:inset 0 0 0 2px var(--a2)}
+html.oil393 .tree3931 .tree-node90.me3931{background:var(--pa);color:var(--pk)}
+html.oil393 .tree3931 .tree-node90.dead3931{opacity:.6;filter:grayscale(.7)}
+html.oil393 .tree3931 .tree-person90{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:auto;padding:0;margin:0;background:transparent;color:inherit;clip-path:none;text-align:center;min-height:0}
+html.oil393 .tree3931 .tree-person90>span{display:block;width:100%;min-width:0}
+html.oil393 .tree3931 .tree-person90 .portrait-button33,html.oil393 .tree3931 .tree-person90 .portrait-child33{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;min-width:0;clip-path:circle(50%);overflow:hidden;padding:0;margin:0;border:0;background:color-mix(in srgb,currentColor 12%,transparent);font:700 20px Oswald,sans-serif;color:inherit}
+html.oil393 .tree3931 .tree-person90 .portrait-button33 img{position:absolute;inset:-3px -3px -12px;width:calc(100% + 6px);height:calc(100% + 15px);object-fit:cover;object-position:top;padding:0;filter:none}
+html.oil393 .tree3931 .tree-person90 strong{max-width:100%;font:500 12.5px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:inherit}
+html.oil393 .tree3931 .tree-person90 small{max-width:100%;font:400 11px/1.2 Lora,serif;color:inherit;opacity:.78}
+html.oil393 .tree3931 .tree-node90 p{margin:1px 0 0;min-height:0;font:400 10.5px/1.25 Lora,serif;opacity:.75;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+html.oil393 .tree3931 .tree-center90,html.oil393 .tree3931 .tree-focused90{margin:auto 0 0;padding:1px 7px;min-height:0;font:400 10px/13px Lora,serif;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;clip-path:none;opacity:.8;white-space:nowrap}
+html.oil393 .tree3931 .tree-focused90{background:none;opacity:.6}
+html.oil393 .tree3931 .tree-key90{font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border-left-color:currentColor}
+
+/* «Личное дело»: раскрывашки рядом, факты плиткой */
+html.oil393 .dossier87>.dossier-card87.wide3931{grid-column:1/-1}
+html.oil393 .dossier87 .dossier-pair207,html.oil393 .dossier87 .f2grid3931{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px 16px;align-items:start}
+html.oil393 .dossier87 .f2grid3931>details{margin:0;min-width:0}
+html.oil393 .dossier87 dl.tile3931{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:0 18px;margin:8px 0;padding:6px 14px;background:color-mix(in srgb,var(--tx) 6%,transparent);clip-path:var(--tornS)}
+html.oil393 .dossier87 dl.tile3931>div{display:block;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+html.oil393 .dossier87 dl.tile3931 dt{font:500 11px/14px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);overflow-wrap:break-word}
+html.oil393 .dossier87 dl.tile3931 dd{margin:2px 0 0;font:400 13.5px/1.4 Lora,serif;overflow-wrap:break-word}
+html.oil393 .dossier87 dl.tile3931>div:nth-child(n){background:none;padding-left:0;padding-right:0;margin:0;clip-path:none;grid-template-columns:none}
+html.oil393 .dossier87 .reference-body190{border:0;padding:0;background:none}
+html.oil393 .tree3931 .tree-person90 strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
