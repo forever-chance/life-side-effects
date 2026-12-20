@@ -199,8 +199,9 @@ html.oil393 #modal.lv39313 .life-card21 .life-finale309:hover{filter:brightness(
 @media(max-width:600px){html.oil393 #name{padding-right:104px!important;font-size:15px!important}html.oil393 #name::placeholder{font-size:13.5px}}
 /* 393.12: случайный облик — глаз и название, как логотип в шапке */
 html.oil393 main.nl39313 .bigp39313 .ttl39313{display:none}
-html.oil393 main.nl39313 .bigp39313.rnd{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.5vw,28px)}
+html.oil393 main.nl39313 .bigp39313.rnd{display:flex;align-items:center;justify-content:center;gap:clamp(4px,.8vw,10px)}
 html.oil393 main.nl39313 .bigp39313.rnd img{position:static;inset:auto;width:auto;height:72%;max-width:55%;object-fit:contain}
 html.oil393 main.nl39313 .bigp39313.rnd .ttl39313{display:block;font:700 clamp(26px,2.9vw,42px)/.94 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--tx);white-space:nowrap;text-shadow:none}
 html.oil393 main.nl39313 .bigp39313.rnd .ttl39313 b{color:var(--a3);font-weight:700}
 html.oil393 main.nl39313 .bigp39313.rnd img{filter:none!important}
+html.oil393 main.nl39313 .bigp39313.rnd .ttl39313{margin-left:clamp(-36px,-2.4vw,-14px)}
