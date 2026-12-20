@@ -66,7 +66,7 @@ const state = pg => run(pg, () => ({ running: !!s.clock.running, ticks: s.clock.
     // ---------- 1. Подпись и подсказка ----------
     {
       const r = await run(pg, () => { const b = document.querySelector('.clock-bar .clock-controls button.primary'); return { text: b?.textContent.trim(), title: b?.title || '' }; });
-      check(r.text === '▶ Продолжить', '1. подпись кнопки не изменилась (пауза)', r);
+      check(r.text === 'Продолжить' /* 393: ▶ — значок SVG (на iPhone символ рисуется цветным), текст кнопки — «Продолжить» */, '1. подпись кнопки не изменилась (пауза)', r);
       check(/· пробел/.test(r.title), '1. title кнопки: «· пробел»', r);
       await run(pg, () => { s.clock.running = true; render(); });
       const r2 = await run(pg, () => { const b = document.querySelector('.clock-bar .clock-controls button.primary'); return { text: b?.textContent.trim(), title: b?.title || '' }; });

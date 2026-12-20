@@ -86,7 +86,7 @@ window.__H = (function () {
     if (modalOpen()) closeModal();
   }
   function randomAction() {
-    const btns = [...document.querySelectorAll('#app button:not([disabled])')].filter(b => b.offsetParent !== null && !BAD_BTN.test(b.textContent) && !/setSpeed|toggleClock|setTab|loadMenu|about\(|start\(/.test(b.getAttribute('onclick') || ''));
+    const btns = [...document.querySelectorAll('#app button:not([disabled])')].filter(b => b.offsetParent !== null && !b.closest('.thm393,.more393') /* 393: тема и «…» шапки — оформление, не действие */ && !BAD_BTN.test(b.textContent) && !/setSpeed|toggleClock|setTab|loadMenu|about\(|start\(/.test(b.getAttribute('onclick') || ''));
     if (!btns.length) return;
     const b = btns[rnd(btns.length)];
     H.actions.push('act:' + b.textContent.trim().slice(0, 60)); console.log('ACT act:' + b.textContent.trim().slice(0, 60) + ' @' + s.age + '/' + s.clock.month + ' ' + (b.getAttribute('onclick')||''));
