@@ -53,5 +53,6 @@ if(typeof actionResults24==='function'){const base=actionResults24;
   if(order.length<2&&!group)return html;
   return order.map(g=>`<div class="grp393">${esc(g)}</div>`+groups.get(g).on.join('')+groups.get(g).off.join('')).join('');};}
 if(typeof render==='function'){const base=render;render=function(){const r=base.apply(this,arguments);try{oilDefs393();oilHeader393();oilWatch393();oilDossier393();}catch(e){}return r;};}
+if(typeof intro==='function'){const base=intro;intro=function(){const r=base.apply(this,arguments);try{oilDefs393();oilHeader393();}catch(e){}return r;};}
 oilApply393(oilTheme393());
 if(document.body)oilDefs393();else document.addEventListener('DOMContentLoaded',oilDefs393);

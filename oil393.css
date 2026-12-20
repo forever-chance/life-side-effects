@@ -135,7 +135,7 @@ html.oil393 .portrait-button33{background:radial-gradient(circle,var(--dot) 0 1.
 html.oil393 #modal{background:var(--bgp);color:var(--tx);border:0;border-radius:0;clip-path:var(--torn0);padding:20px 30px 22px 32px;box-shadow:none;overflow-wrap:break-word}
 html.oil393 #modal::backdrop{background:#000b}
 html.oil393.day #modal::backdrop{background:#2a241c80}
-html.oil393 #modal h2{display:inline-block;background:var(--pa);color:var(--pk);font:700 clamp(28px,4.1vw,38px)/30px Oswald,sans-serif;font-variant-caps:all-small-caps;padding:9px 16px 8px 14px;clip-path:polygon(0 3px,4% 0,15% 3px,30% 1px,46% 4px,62% 0,78% 3px,92% 0,100% 3px,calc(100% - 2px) 50%,100% calc(100% - 3px),84% 100%,66% calc(100% - 3px),48% 100%,30% calc(100% - 2px),12% 100%,0 calc(100% - 3px),2px 50%);transform:rotate(-1deg);margin:0 46px 10px 0;max-width:calc(100% - 46px)}
+html.oil393 #modal h2:not(.sr273){display:inline-block;background:var(--pa);color:var(--pk);font:700 clamp(28px,4.1vw,38px)/30px Oswald,sans-serif;font-variant-caps:all-small-caps;padding:9px 16px 8px 14px;clip-path:polygon(0 3px,4% 0,15% 3px,30% 1px,46% 4px,62% 0,78% 3px,92% 0,100% 3px,calc(100% - 2px) 50%,100% calc(100% - 3px),84% 100%,66% calc(100% - 3px),48% 100%,30% calc(100% - 2px),12% 100%,0 calc(100% - 3px),2px 50%);transform:rotate(-1deg);margin:0 46px 10px 0;max-width:calc(100% - 46px)}
 html.oil393 #modal .eyebrow{color:var(--a2)}
 html.oil393 #modal h4{font:700 20.7px/18.8px Oswald,sans-serif;letter-spacing:0.058em;font-variant-caps:all-small-caps;margin:16px 0 6px}
 html.oil393 #modal .modal-closebar38 .close{background:var(--pa);color:var(--pk);font:700 20px/1 Oswald,sans-serif;width:36px;height:36px;padding:0;display:grid;place-items:center}
@@ -222,7 +222,7 @@ html.oil393 #modal:has(.pic2731) :is(.eyebrow,.sub273){padding-right:0}
 html.oil393 #modal .pic2731 .large33{width:100%;height:auto}
 html.oil393 #modal:has(.pic2731) dl.top273{margin-top:0}
 }
-html.oil393 #modal[open]>h2{justify-self:start}
+html.oil393 #modal[open]>h2:not(.sr273){justify-self:start}
 /* «Личное дело»: папки в две колонки, короткие вперёд, длинные — на всю ширину (порядок ставит oil393.js) */
 html.oil393 .dossier87{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;align-items:start}
 html.oil393 .dossier87>.dossier-cover87{grid-column:1/-1;order:-1}
@@ -238,7 +238,7 @@ html.oil393 #modal .modal-closebar38{margin-left:0!important;margin-right:0!impo
 html.oil393 .mobile-panels button:is(.active,[aria-pressed=true],.selected){background:var(--pa)!important;color:var(--pk)!important}
 @media(max-width:600px){
  html.oil393 #modal{padding:16px 14px 18px 16px}
- html.oil393 #modal h2{font-size:26px;line-height:22px;padding:6px 11px 5px 10px;margin:0 40px 8px 0}
+ html.oil393 #modal h2:not(.sr273){font-size:26px;line-height:22px;padding:6px 11px 5px 10px;margin:0 40px 8px 0}
  html.oil393 #modal .eyebrow{margin-bottom:4px}
  html.oil393 #modal dl.top273{grid-template-columns:repeat(auto-fill,minmax(min(132px,100%),1fr));gap:6px;margin:4px 0 8px}
  html.oil393 #modal dl.top273 .row273{padding:6px 10px 7px}
@@ -275,3 +275,41 @@ html.oil393 #modal details>summary{min-height:44px;display:flex;align-items:cent
 }
 html.oil393 .hint-heading187{margin-bottom:6px}
 html.oil393 .center .tabs+*{margin-top:0}
+/* 393: плотность «Моей работы», «Моей учёбы», «Вакансий», «Заявок» — главная кнопка на первом экране с запасом */
+html.oil393 .section-tabs243.section-tabs243{gap:4px;margin:0 0 8px;padding:0 0 6px;border-color:var(--line)}
+html.oil393 .section-tabs243.section-tabs243>button{min-height:34px;padding:5px 10px;font-size:12.5px;line-height:16px;background:var(--off);border:0}
+html.oil393 .section-tabs243.section-tabs243>button[aria-pressed=true],html.oil393 .section-tabs243.section-tabs243>button.active{background:var(--a2);color:var(--pk)}
+html.oil393 .trajectory .hint-heading187{margin:2px 0 4px}
+html.oil393 .trajectory :is(.hint-heading187 h1,.hint-heading187 h2,>h1,>h2){font-size:25px;line-height:22px;margin:0}
+html.oil393 .trajectory .hint-heading187+p,html.oil393 .trajectory .hint-heading187 p{font-size:12.5px;line-height:1.4;margin:2px 0 6px;color:var(--dim)}
+html.oil393 .trajectory .path-card{padding:10px 14px;margin:8px 0;border:0;background:var(--off);clip-path:var(--tornS)}
+html.oil393 .trajectory .path-card :is(h2,h3){font-size:22px;line-height:20px;margin:0 0 6px}
+html.oil393 .trajectory .path-card p{font-size:12.5px;line-height:1.45;margin:4px 0}
+html.oil393 .trajectory .eyebrow{margin:0}
+html.oil393 .trajectory :is(.sub2732,.money2732,.sub2733){font-size:12.5px;line-height:1.4;margin:2px 0}
+html.oil393 .trajectory .title2732{font-size:22px;line-height:24px}
+html.oil393 .workspace-shortcuts58{gap:4px}
+html.oil393 .workspace-shortcuts58 button{padding:4px 9px}
+html.oil393 header{padding-top:8px;padding-bottom:4px}
+html.oil393 .brand-logo37 img{height:44px!important;width:44px!important}
+html.oil393 .brand-logo37::before,html.oil393 .brand-logo37::after{font-size:17px}
+@media(max-width:1000px){
+ html.oil393 header{padding:6px 12px 2px}
+ html.oil393 .brand-logo37 img{height:34px!important;width:34px!important}
+ html.oil393 .brand-logo37::before,html.oil393 .brand-logo37::after{font-size:13px}
+ html.oil393 .mobile-panels button{min-height:0;padding:6px 4px}
+ html.oil393 .section-tabs243.section-tabs243{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ html.oil393 .section-tabs243.section-tabs243>button{flex:none;white-space:nowrap}
+ /* часы: чип «Что изменилось» — одной строкой без капители, высота строки по глифам */
+ html.oil393 .clock-bar>div:first-child{height:78px;min-height:0;overflow:visible;gap:0}
+ html.oil393 .clock-bar .chg351-chip{font:400 12px/18px Lora,serif;padding:3px 9px;margin-top:3px;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 2px),2px 100%);align-self:flex-start;max-width:100%}
+}
+html.oil393 .clock-bar .chg351-chip{line-height:18px;padding-top:4px;padding-bottom:4px}
+html.oil393 .clock-bar strong{display:block;line-height:30px}
+html.oil393 .clock-bar button.chg351-chip{font:400 12.5px/18px Lora,serif;letter-spacing:0;font-variant-caps:normal;text-transform:none}
+/* стартовый экран: надпись эмблемы — цветом темы; ссылка «Как здесь живут» (391) — ссылкой */
+html.oil393 .main-logo37 text{fill:var(--tx);font-family:Oswald,sans-serif;font-weight:700}
+html.oil393 .main-logo37 text:last-of-type{fill:var(--a3)}
+html.oil393 .link391{background:none!important;clip-path:none!important;padding:2px 0!important;color:var(--a2)!important;text-decoration:underline;text-underline-offset:3px}
+html.oil393 #modal .title273{display:inline-block;background:var(--pa);color:var(--pk);font:700 clamp(28px,4.1vw,38px)/30px Oswald,sans-serif;font-variant-caps:all-small-caps;padding:9px 16px 8px 14px;clip-path:polygon(0 3px,4% 0,15% 3px,30% 1px,46% 4px,62% 0,78% 3px,92% 0,100% 3px,calc(100% - 2px) 50%,100% calc(100% - 3px),84% 100%,66% calc(100% - 3px),48% 100%,30% calc(100% - 2px),12% 100%,0 calc(100% - 3px),2px 50%);transform:rotate(-1deg);margin:0 46px 10px 0;max-width:calc(100% - 46px)}
+@media(max-width:600px){html.oil393 #modal .title273{font-size:26px;line-height:22px;padding:6px 11px 5px 10px;margin:0 40px 8px 0}}
