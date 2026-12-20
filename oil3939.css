@@ -1,0 +1,10 @@
+/* 393.9: шкалы персонажа — сегменты, как в прототипе */
+html.oil393 .profile-meters188 em.n3939{font:500 12px/14px "PT Mono",monospace;flex:none;min-width:3ch;text-align:right;font-style:normal;color:var(--tx);letter-spacing:0;font-variant-caps:normal}
+html.oil393 .profile-meter188.sg3939{background:none!important;clip-path:none!important;height:14px;display:flex;align-items:center;gap:7px;overflow:visible;padding:0}
+html.oil393 .profile-meter188.sg3939 .sg{display:flex;gap:2px;align-items:center;flex:1 1 auto;min-width:0}
+html.oil393 .profile-meter188.sg3939 .sg i{flex:1 1 0;min-width:0;height:var(--h,8px);background:color-mix(in srgb,var(--m393,var(--c2)) 85%,transparent);transform:rotate(var(--r,0deg))}
+html.oil393 .profile-meter188.sg3939 .sg i.o{height:7px;background:var(--off)}
+html.oil393 .profile-meter188.sg3939 .sg i.cr{flex:0 0 auto;width:var(--w);height:var(--w);margin:0 0 0 1px;opacity:var(--op)}
+html.oil393 .profile-meters188:has(.sg3939){display:grid!important;grid-template-columns:1fr;gap:7px!important}
+html.oil393 .profile-meters188:has(.sg3939)>div{display:grid!important;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;text-align:left}
+html.oil393 .profile-meters188:has(.sg3939)>div>span{margin:0!important;text-align:left;white-space:nowrap}
