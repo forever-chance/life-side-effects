@@ -55,13 +55,18 @@
 
   /* ---------- «Неделя» ---------- */
   var GROUPS=[
-    ['work','Работа','var(--a1)'],['study','Учёба','var(--a4)'],['business','Своё дело','var(--c2)'],
+    ['work','Работа','var(--a1)'],['practice','Практика','var(--a1)'],['service','Служба','var(--a1)'],['idol','Агентство','var(--a1)'],['vol','Волонтёрство','var(--c3)'],['study','Учёба','var(--a4)'],['business','Своё дело','var(--c2)'],
     ['kids','Дети','var(--a2)'],['elder','Близкие','var(--a4)'],['home','Дом','var(--a2)'],
     ['health','Здоровье','var(--a3)'],['other','Прочее','var(--c3)'],['plans','Планы','var(--dim)']
   ];
   function groupOf(l){
     if(l.kind==='health') return 'health';
     if(l.kind==='plan') return 'plans';
+    // 393.23: своя практика, служба, агентство и волонтёрство — своими строками, а не «Работа» (у безработной практика выглядела работой)
+    if(l.key==='practice343') return 'practice';
+    if(l.key==='draft333') return 'service';
+    if(l.key==='idol354') return 'idol';
+    if(l.key==='vol348') return 'vol';
     if(l.area==='work') return 'work';
     if(l.area==='study') return 'study';
     if(l.area==='business') return 'business';
