@@ -33,7 +33,7 @@
       var h=ph.querySelector(':scope>h3'); if(!h) return;
       var tn=null; for(var i=0;i<h.childNodes.length;i++){ if(h.childNodes[i].nodeType===3&&/ · \d+\s*$/.test(h.childNodes[i].nodeValue)){ tn=h.childNodes[i]; break; } }
       var c=ph.querySelector(':scope>.cnt39317');
-      if(tn){ var m=tn.nodeValue.match(/^(.*?) · (\d+)\s*$/); tn.nodeValue=m[1]; if(!c){ c=el('span','cnt39317'); var pl=ph.querySelector(':scope>.panel-plus70'); ph.insertBefore(c,pl||null); } c.textContent=m[2]; c.hidden=m[2]==='0'; }
+      if(tn){ var m=tn.nodeValue.match(/^(.*?) · (\d+)\s*$/); tn.nodeValue=m[1]; if(!c){ c=el('span','cnt39317'); ph.appendChild(c); } c.textContent=m[2]; c.hidden=m[2]==='0'; }
       ph.classList.add('ph39317');
     });
     D.querySelectorAll('#app section.enterprise-panel152').forEach(function(sec){

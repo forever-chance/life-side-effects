@@ -72,3 +72,7 @@ html.oil393 #app section.enterprise-panel152{position:relative}
 html.oil393 #app .cnt39317.abs39317{position:absolute;right:22px;top:24px}
 html.oil393 #app .panel-heading70.ph39317 .panel-plus70{margin-left:0!important}
 html.oil393 #app .cnt39317[hidden]{display:none}
+/* 393.17.4: число — в самом углу (после «+»), ниже по высоте, по центру строки с плашкой */
+html.oil393 #app .panel-heading70.ph39317 .cnt39317{order:2;min-width:28px;height:28px;padding:0 7px;font-size:18px;align-self:center;transform:rotate(1.5deg) translateY(-1px)}
+html.oil393 #app .panel-heading70.ph39317 .panel-plus70{order:1}
+html.oil393 #app .cnt39317.abs39317{min-width:28px;height:28px;padding:0 7px;font-size:18px}
