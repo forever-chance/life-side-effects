@@ -1,7 +1,7 @@
 /* 393.9: шкалы персонажа — сегменты из прототипа: кривые «квадратики» разной высоты, хвост осыпается. Форма — по названию шкалы и номеру сегмента (не меняется от перерисовки), число сегментов — по проценту. Только вид, в сохранение ничего, Math.random не тратится. */
 (function(){
   var SLOTS=14;
-  function h(str){ var x=2166136261; for(var i=0;i<str.length;i++){ x^=str.charCodeAt(i); x=Math.imul(x,16777619); } return (x>>>0)/4294967296; }
+  function h(str){ var x=2166136261; for(var i=0;i<str.length;i++){ x^=str.charCodeAt(i); x=Math.imul(x,16777619); } x^=x>>>16; x=Math.imul(x,0x85ebca6b); x^=x>>>13; x=Math.imul(x,0xc2b2ae35); x^=x>>>16; return (x>>>0)/4294967296; }
   function seg(label,n){
     var f=Math.round(n*SLOTS/100), out='';
     for(var i=0;i<SLOTS;i++){

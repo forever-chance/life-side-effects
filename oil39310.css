@@ -1,0 +1,44 @@
+/* 393.10: «Итоги жизни» — как в прототипе: тёмная панель вместо светлого листа, имя на плашке, титулы штампами, факты строками с линией, развилки — косыми полосами. Только вид. */
+html.oil393 .center .end{background:var(--off)!important;color:var(--tx)!important;border-radius:0!important;padding:22px 24px 24px!important;clip-path:var(--torn1,var(--tornS));position:relative}
+html.oil393 .center .end>.eyebrow{color:var(--a2)!important;font:500 12px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+html.oil393 .center .end>h2{display:inline-block;background:var(--pa);color:var(--pk);font:700 30px/1 Oswald,sans-serif;text-transform:uppercase;padding:9px 16px 8px 14px;margin:8px 0 10px;clip-path:polygon(0 9%,3% 0,14% 6%,27% 1%,41% 7%,55% 0,69% 5%,84% 0,100% 6%,98% 34%,100% 63%,99% 95%,82% 100%,66% 93%,48% 100%,31% 94%,15% 100%,2% 96%,0 66%,2% 33%);transform:rotate(-1.2deg);max-width:100%;overflow-wrap:normal;word-break:normal}
+html.oil393 .center .end p{color:var(--tx);font:400 15px/1.55 Lora,serif}
+html.oil393 .center .end .finale309 h3{display:inline-block;background:var(--pa);color:var(--pk);font:700 17px/1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:7px 12px 6px 10px;margin:22px 0 8px;clip-path:var(--tornS);transform:rotate(-.8deg)}
+html.oil393 .finale309-titles{gap:4px 2px!important;margin:6px 0 6px!important}
+html.oil393 .finale309-titles span{font:700 15px Oswald,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;color:var(--c1)!important;background:none!important;border:3px solid var(--c1)!important;border-radius:0!important;padding:5px 12px!important;transform:rotate(-3deg);margin:6px 8px 0 0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.oil393 .finale309-titles span:nth-child(2n){transform:rotate(2.5deg);color:var(--c2)!important;border-color:var(--c2)!important}
+html.oil393 .finale309-titles span:nth-child(3n){transform:rotate(-1.5deg);color:var(--a2)!important;border-color:var(--a2)!important}
+html.oil393 .finale309-facts,html.oil393 .finale309-people{list-style:none;padding:0!important}
+html.oil393 .finale309-facts li{padding:10px 0;margin:0!important;border-bottom:1px solid var(--line);font:400 15px/1.45 Lora,serif}
+html.oil393 .finale309-facts li b.n393{font:700 26px/1 Oswald,sans-serif;color:var(--a2);margin-right:10px}
+html.oil393 .finale309-people li{padding:6px 0;margin:0!important;color:var(--dim)}
+html.oil393 .finale309-people li b{color:var(--tx)}
+html.oil393 .finale309-fork{border:0!important;border-radius:0!important;background:var(--off2,var(--off));padding:12px 14px!important;margin:8px 0 0!important;clip-path:polygon(0 4%,99% 0,100% 96%,1% 100%)}
+html.oil393 .finale309-fork .eyebrow{opacity:1!important;color:var(--tx)!important;font:500 14px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html.oil393 .finale309-fork p{margin:2px 0!important;font-size:14px!important}
+html.oil393 .finale309-alt,html.oil393 .finale309-what{opacity:1!important;color:var(--dim)!important;font-style:italic}
+html.oil393 .finale309-what b{font-style:normal;color:var(--tx)}
+html.oil393 .finale309 .finale309-note{color:var(--dim)}
+html.oil393 .center .end button{color:var(--tx)}
+/* 393.10: герой в левой панели — как в прототипе */
+html.oil393 .left section.profile{align-items:flex-end;gap:14px}
+html.oil393 .left section.profile .avatar{background:radial-gradient(circle,var(--dot,#d8a03a55) 0 1.1px,transparent 1.5px) 0 0/6px 6px;clip-path:polygon(0 3%,30% 0,70% 3%,100% 0,97% 50%,100% 100%,60% 97%,20% 100%,0 96%);padding:6px 4px 0}
+html.oil393 .left section.profile h2{display:inline-block;background:var(--pa);color:var(--pk);font:700 19px/1.05 Oswald,sans-serif!important;font-variant-caps:normal!important;text-transform:uppercase;padding:8px 14px 7px 12px;margin:0 0 6px;clip-path:polygon(0 9%,3% 0,14% 6%,27% 1%,41% 7%,55% 0,69% 5%,84% 0,100% 6%,98% 34%,100% 63%,99% 95%,82% 100%,66% 93%,48% 100%,31% 94%,15% 100%,2% 96%,0 66%,2% 33%);transform:rotate(-1.2deg);filter:drop-shadow(4px 5px 0 #0005);word-break:normal!important;overflow-wrap:normal!important;hyphens:none;max-width:100%}
+html.oil393 .left section.profile p{margin:6px 0 0}
+html.oil393 .profile-vitals188{display:flex;flex-wrap:wrap}
+html.oil393 .profile-vitals188 .stats310{order:0;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 12px}
+html.oil393 .stats310 div{text-align:center;padding:6px 0 4px;color:var(--tx)}
+html.oil393 .stats310 b{display:block;font:700 34px/1 Oswald,sans-serif}
+html.oil393 .stats310 span{display:block;font:500 10px Oswald,sans-serif;letter-spacing:.14em;margin-top:3px;text-transform:uppercase}
+html.oil393 .stats310 i{display:block;height:3px;margin:5px 16% 0;background:var(--m310)}
+html.oil393 .stats310 div.inv{background:var(--pa);color:var(--pk);clip-path:polygon(2% 4%,30% 0,62% 5%,98% 1%,100% 50%,97% 98%,64% 95%,33% 100%,1% 96%,3% 48%)}
+html.oil393 .profile-vitals188 .profile-meters188{order:1}
+html.oil393 .profile-vitals188 .profile-balance188{order:2;flex:1 1 100%!important;display:grid!important;grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px;text-align:left;padding:10px 0!important;margin:12px 0 0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;background:none!important;clip-path:none!important}
+html.oil393 .profile-vitals188 .profile-balance188>span{grid-column:1}
+html.oil393 .profile-vitals188 .profile-balance188>strong{grid-column:2;justify-self:end;font-size:26px}
+html.oil393 .profile-vitals188 .profile-balance188>small{grid-column:1/-1;justify-self:end}
+html.oil393 .left section.profile h2[data-l310=l1]{font-size:17px!important}
+html.oil393 .left section.profile h2[data-l310=l2]{font-size:15px!important}
+html.oil393 .left section.profile h2[data-l310=l3]{font-size:13px!important}
+/* 393.10: риски по левому краю панелей (линейка прототипа) */
+html.oil393 :is(aside.left.game-panel,section.center.game-panel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),repeating-linear-gradient(180deg,transparent 0 14px,color-mix(in srgb,var(--tx) 12%,transparent) 14px 15px,transparent 15px 69px,color-mix(in srgb,var(--tx) 28%,transparent) 69px 71px),var(--bgp);background-attachment:local,local,scroll,scroll,scroll,scroll;background-size:240px 240px,10px 71px,auto,auto,auto,auto;background-position:0 0,5px 0,0 0,0 0,0 0,0 0;background-repeat:repeat,repeat-y,repeat,repeat,repeat,repeat;background-blend-mode:overlay,normal,normal,normal,normal,normal}
