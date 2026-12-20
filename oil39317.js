@@ -27,8 +27,26 @@
     if(btn.getAttribute('data-st')!==st){ btn.setAttribute('data-st',st); btn.innerHTML=icon(run); btn.setAttribute('aria-label',run?'Пауза':'Продолжить'); btn.title=(run?'Пауза':'Продолжить')+' · можно передвинуть'; }
   }
   function dup(){ D.querySelectorAll('#app .activity-box:not([data-d39317])').forEach(function(b){ b.setAttribute('data-d39317','1'); var h=b.querySelector(':scope>h3'), bs=b.querySelectorAll(':scope>button'); if(h&&bs.length===1&&h.textContent.trim()===bs[0].textContent.trim()) b.classList.add('one39317'); }); }
+  /* 393.17.3: число у «Животных» и «Моего дела» — рыжим квадратом справа, рядом с «+» (как у «Ожидают ответа») */
+  function badges(){
+    D.querySelectorAll('#app .panel-heading70').forEach(function(ph){
+      var h=ph.querySelector(':scope>h3'); if(!h) return;
+      var tn=null; for(var i=0;i<h.childNodes.length;i++){ if(h.childNodes[i].nodeType===3&&/ · \d+\s*$/.test(h.childNodes[i].nodeValue)){ tn=h.childNodes[i]; break; } }
+      var c=ph.querySelector(':scope>.cnt39317');
+      if(tn){ var m=tn.nodeValue.match(/^(.*?) · (\d+)\s*$/); tn.nodeValue=m[1]; if(!c){ c=el('span','cnt39317'); var pl=ph.querySelector(':scope>.panel-plus70'); ph.insertBefore(c,pl||null); } c.textContent=m[2]; c.hidden=m[2]==='0'; }
+      ph.classList.add('ph39317');
+    });
+    D.querySelectorAll('#app section.enterprise-panel152').forEach(function(sec){
+      var n=new Set([].map.call(sec.querySelectorAll('button[data-id]'),function(b){return b.getAttribute('data-id')})).size;
+      var c=sec.querySelector(':scope>.cnt39317');
+      if(!n){ if(c) c.remove(); return; }
+      if(!c){ c=el('span','cnt39317 abs39317'); sec.appendChild(c); }
+      if(c.textContent!==String(n)) c.textContent=String(n);
+    });
+  }
+  function el(t,c){ var e=D.createElement(t); e.className=c; return e; }
   var base=window.render;
-  window.render=function(){ var r=base.apply(this,arguments); try{sync()}catch(e){} try{dup()}catch(e){} return r; };
+  window.render=function(){ var r=base.apply(this,arguments); try{sync()}catch(e){} try{dup()}catch(e){} try{badges()}catch(e){} return r; };
   window.addEventListener('resize',function(){ place(getX()); });
   try{ new MutationObserver(function(){ try{sync()}catch(e){} }).observe(D.getElementById('modal')||D.body,{attributes:true,attributeFilter:['open']}); }catch(e){}
   setInterval(function(){ try{sync()}catch(e){} },1000);
