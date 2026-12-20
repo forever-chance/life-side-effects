@@ -86,3 +86,4 @@ html.oil393 #app .panel-heading70.ph39317 .cnt39317,html.oil393 #app .cnt39317.a
 /* 393.17.8: «+» у «Моего дела» — слева от числа, как у «Животных» */
 html.oil393 #app section.enterprise-panel152>.plus39317{position:absolute;right:58px;top:24px;height:32px;width:auto;min-width:0;padding:0 5px;background:none;border:0;color:var(--dim);font:300 26px/32px Lora,serif;clip-path:none;cursor:pointer}
 html.oil393 #app section.enterprise-panel152>.plus39317:hover{color:var(--tx)}
+html.oil393 #app section.enterprise-panel152>.cnt39317[hidden]~.plus39317{right:22px}

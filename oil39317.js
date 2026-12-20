@@ -33,10 +33,10 @@
       var h=ph.querySelector(':scope>h3'); if(!h) return;
       var tn=null; for(var i=0;i<h.childNodes.length;i++){ if(h.childNodes[i].nodeType===3&&/ · \d+\s*$/.test(h.childNodes[i].nodeValue)){ tn=h.childNodes[i]; break; } }
       var c=ph.querySelector(':scope>.cnt39317');
-      if(tn){ var m=tn.nodeValue.match(/^(.*?) · (\d+)\s*$/); tn.nodeValue=m[1]; if(!c){ c=el('span','cnt39317'); ph.appendChild(c); } c.textContent=m[2]; c.hidden=m[2]==='0'; }
+      if(tn){ var m=tn.nodeValue.match(/^(.*?) · (\d+)\s*$/); tn.nodeValue=m[1]; if(!c){ c=el('span','cnt39317'); ph.appendChild(c); } c.textContent=m[2]; c.hidden=+m[2]<=1; }
       if(!tn && /^Дом/.test((h.firstChild&&h.firstChild.nodeValue)||'')){ /* 393.17.8: у «Дома» — число карточек жилья */
         var sec=ph.closest('section'), n=sec?sec.querySelectorAll('button.home-portrait59').length:0;
-        if(!c){ c=el('span','cnt39317'); ph.appendChild(c); } c.textContent=String(n); c.hidden=!n;
+        if(!c){ c=el('span','cnt39317'); ph.appendChild(c); } c.textContent=String(n); c.hidden=n<=1;
       }
       ph.classList.add('ph39317');
     });
@@ -46,7 +46,7 @@
       if(!n){ if(c) c.remove(); return; }
       if(!c){ c=el('span','cnt39317 abs39317'); sec.appendChild(c); }
       if(!sec.querySelector(':scope>.plus39317')){ var pb=D.createElement('button'); pb.type='button'; pb.className='panel-plus70 plus39317'; pb.textContent='+'; pb.setAttribute('aria-label','Своё дело'); pb.title='Своё дело'; pb.onclick=function(){ try{ enterpriseMenu152(); }catch(_){} }; sec.appendChild(pb); }
-      if(c.textContent!==String(n)) c.textContent=String(n);
+      if(c.textContent!==String(n)) c.textContent=String(n); c.hidden=n<=1;
     });
   }
   function el(t,c){ var e=D.createElement(t); e.className=c; return e; }
