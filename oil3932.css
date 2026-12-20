@@ -1,0 +1,13 @@
+/* 393.2: телефон — верх сжимается при прокрутке вниз, возвращается при прокрутке вверх */
+@media(max-width:700px){
+html.oil393.cmp393 #app.playing>header,html.oil393.cmp393 .top-strip270{display:none!important}
+html.oil393.cmp393 .clock-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d c";padding:6px 14px;gap:8px}
+html.oil393.cmp393 .clock-bar>div:first-child{height:auto!important;justify-content:center}
+html.oil393.cmp393 .clock-bar strong{font-size:22px;line-height:22px}
+html.oil393.cmp393 .clock-bar>div:first-child>:not(strong),html.oil393.cmp393 .clock-bar>small,html.oil393.cmp393 .clock-tools69{display:none!important}
+html.oil393.cmp393 .clock-bar>.clock-controls{grid-area:c;height:auto!important;overflow:visible}
+html.oil393.cmp393 .clock-controls>button:not(.primary):not(.selected){display:none}
+html.oil393.cmp393 .clock-controls>button{min-height:32px;padding:4px 10px}
+html.oil393.cmp393 .mobile-panels button{min-height:34px;padding-top:4px;padding-bottom:4px}
+html.oil393 .mobile-panels button:not([aria-pressed=true]){opacity:.72}
+}

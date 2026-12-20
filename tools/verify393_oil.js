@@ -67,8 +67,8 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
   if (want(0)) {
     const order = ORD.scripts(INDEX0);
     const j = order.indexOf('oil393.js'), f = order.indexOf('forks306.js');
-    check(BASE || (j > 0 && (j === f - 1 || (j === f - 2 && order[j + 1] === 'oil3931.js'))), '0. oil393.js — сразу перед forks306.js (с 393.1 — через oil3931.js)', order.slice(Math.max(0, j - 2), j + 2));
-    check(BASE || /href="dossier87\.css[^"]*"><link rel="stylesheet" href="oil393\.css\?v=393">/.test(INDEX0), '0. oil393.css — после dossier87.css');
+    check(BASE || (j > 0 && (j === f - 1 || (j === f - 2 && order[j + 1] === 'oil3931.js') || (j === f - 3 && order[j + 1] === 'oil3931.js' && order[j + 2] === 'oil3932.js'))), '0. oil393.js — сразу перед forks306.js (с 393.1 — через oil3931.js)', order.slice(Math.max(0, j - 2), j + 2));
+    check(BASE || /href="dossier87\.css[^"]*"><link rel="stylesheet" href="oil393\.css\?v=393(\.2)?">/.test(INDEX0), '0. oil393.css — после dossier87.css');
     const off = JSON.parse(D('offline-assets.json'));
     const fonts = fs.readdirSync(path.join(ROOT, 'fonts')).filter(x => x.endsWith('.woff2'));
     check(BASE || (['oil393.css', 'oil393.js', 'brand/logo-eye-restored.webp'].every(x => off.includes(x)) && fonts.length >= 8 && fonts.every(x => off.includes('fonts/' + x))), '0. offline-assets: oil393.*, эмблема и шрифты', fonts);

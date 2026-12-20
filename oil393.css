@@ -313,3 +313,8 @@ html.oil393 .main-logo37 text:last-of-type{fill:var(--a3)}
 html.oil393 .link391{background:none!important;clip-path:none!important;padding:2px 0!important;color:var(--a2)!important;text-decoration:underline;text-underline-offset:3px}
 html.oil393 #modal .title273{display:inline-block;background:var(--pa);color:var(--pk);font:700 clamp(28px,4.1vw,38px)/30px Oswald,sans-serif;font-variant-caps:all-small-caps;padding:9px 16px 8px 14px;clip-path:polygon(0 3px,4% 0,15% 3px,30% 1px,46% 4px,62% 0,78% 3px,92% 0,100% 3px,calc(100% - 2px) 50%,100% calc(100% - 3px),84% 100%,66% calc(100% - 3px),48% 100%,30% calc(100% - 2px),12% 100%,0 calc(100% - 3px),2px 50%);transform:rotate(-1deg);margin:0 46px 10px 0;max-width:calc(100% - 46px)}
 @media(max-width:600px){html.oil393 #modal .title273{font-size:26px;line-height:22px;padding:6px 11px 5px 10px;margin:0 40px 8px 0}}
+/* 393.2: вкладки центра — непрозрачная полоса, закреплена сверху */
+html.oil393{--strip393:#1e1f21;--tabbg393:#302f2c}
+html.oil393.day{--strip393:#e3dbcb;--tabbg393:#d4cab7}
+html.oil393 .playing .center .tabs,html.oil393 .center>.tabs{position:sticky;top:0;z-index:6;background:var(--strip393)!important;padding:8px 0 8px;margin-top:0;box-shadow:-40px 0 0 var(--strip393),40px 0 0 var(--strip393),0 -24px 0 var(--strip393),-40px -24px 0 var(--strip393),40px -24px 0 var(--strip393),0 6px 10px -6px #0008}
+html.oil393 .center .tabs button:not(.active){background:var(--tabbg393);opacity:1}
