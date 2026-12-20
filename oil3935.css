@@ -1,0 +1,28 @@
+/* 393.5: отступы — полоса вкладок отделена линией и воздухом, «Глава»: подпись не налезает на плашку, год — по центру плашки */
+html.oil393 .center .tabs{margin-bottom:18px!important;box-shadow:0 -24px 0 var(--strip393),-40px -24px 0 var(--strip393),40px -24px 0 var(--strip393),-40px 0 0 var(--strip393),40px 0 0 var(--strip393),0 1px 0 var(--line),-40px 1px 0 var(--line),40px 1px 0 var(--line)!important}
+html.oil393 .chapter{align-items:flex-end;gap:14px;margin-bottom:22px}
+html.oil393 .chapter .eyebrow{margin:0 0 9px}
+html.oil393 .chapter h1{margin:0!important}
+html.oil393 .chapter .yearpill{flex:none;margin-bottom:calc((var(--chh393,50px) - 26px)/2);line-height:14px}
+@media(max-width:700px){html.oil393 .chapter h1{font-size:30px}}
+/* «Хронология»: заголовок записи не крупнее 17 px — длинные слова не рвут строку по одному */
+html.oil393 .tl3931 .timeline-list88 h3{font-size:17px!important;line-height:1.2!important}
+/* «Досье»: линии между строками — цветом темы, а не светлой полосой старой бумаги */
+html.oil393 .dossier-card87 dl>div{border-bottom-color:var(--line)}
+/* «Древо»: включённые фильтры не горят золотом все сразу — тёмная плашка с золотой чертой */
+html.oil393 .center button[onclick^="treeChange90"]{background:var(--off)!important;color:var(--dim)!important}
+html.oil393 .center button[onclick^="treeChange90"][aria-pressed="true"]{background:var(--off2)!important;color:var(--tx)!important;box-shadow:inset 0 -2px 0 var(--a2)}
+/* «Ожидают ответа»: «Все ответы» отделена от списка, крестик по центру строки */
+html.oil393 .attention58>button[onclick^="decisionsMenu24"]{margin-bottom:8px}
+html.oil393 .attention-row59{align-items:center}
+html.oil393 .attention-row59>.quick-close59{margin:0;height:32px;padding:0!important;line-height:1;display:grid;place-items:center;align-self:center}
+/* окна: строки «подпись — значение» вместо сплошного абзаца */
+html.oil393 #modal p.lns3935{white-space:normal}
+html.oil393 #modal .ln3935{display:block;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+html.oil393 #modal .ln3935:last-child{border-bottom:0}
+html.oil393 #modal .ln3935 b{font-weight:700;color:var(--tx)}
+html.oil393 #modal p.par3935+p.par3935{margin-top:8px}
+/* «Найти действие»: в ряду с двухстрочной кнопкой однострочная — текст по центру, а не прижат кверху */
+html.oil393 #modal button.action-result24{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+/* цветные точки-«мазки» в углу блоков и полосы часов читались как сбой отрисовки — убраны */
+html.oil393 :is(.right>section,.clock-bar)::after{display:none!important}
