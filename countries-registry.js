@@ -10,7 +10,7 @@ const countryRegistry356 = (function(){
     («не готова»: данные ещё заводятся). order — готовые страны (их перебирают выбор страны, случайная страна, переезды,
     поездки, вакансии за границей): countriesOf() без аргумента, countryReady357, liveCountries357. Пока у страны
     ready:false, её нет ни в одном выборе, а строки в таблицах (Д1, Д2) жизни 25 стран не меняют. */
- const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae'];
+ const known = ['nl','rs','ru','us','br','jp','fr','es','de','uk','ca','kr','cn','mx','it','au','tr','za','th','no','in','id','eg','ma','pl','kz','ke','ar','ae','ph'];
  /* Свойства страны. lang — язык страны в игре (country16[cc][0]), currency — знак валюты (countries[cc].currency),
     region — регион поездок (travelRegions52), nameStyle — как устроено имя (cjk — фамилия впереди, two — две фамилии,
     arab-chain — имя отца и деда, gendered — фамилия по роду, one — одна фамилия), script — письменность (справочно,
@@ -58,7 +58,12 @@ const countryRegistry356 = (function(){
      (lang357.js, native357.ae); большинство жителей — мигранты (Индия, Пакистан, Бангладеш, Филиппины, Египет). Фамилия одна
      для обоих полов (nameStyle 'one', не цепочка имён Египта). Жарко круглый год (tropic). 387 «ОАЭ, Д2 и Д3: культура и
      открытие»: данные готовы (Д1 384, Д2 384 и 387, Д3 387) — ready снят, страна в выборе; tourAbroad103.ae убран. */
-  ae:{lang:'ar',currency:'AED',region:'asia',nameStyle:'one',script:'arab'}
+  ae:{lang:'ar',currency:'AED',region:'asia',nameStyle:'one',script:'arab'},
+  /* 396 «Филиппины, К0»: филиппинский (тагальский, 'tl') — язык страны, английский — второй язык работы, учёбы и документов
+     во всех городах (lang357.js, native357.ph — включится с country16.ph в Д1). Фамилия одна для обоих полов (второе имя
+     по фамилии матери — только в справке). Жарко круглый год (tropic); гражданство по крови, не по месту рождения.
+     Данные — Д1 397, Д2 398, Д3 399; пока ready:false — страны нет в выборе. */
+  ph:{lang:'tl',currency:'₱',region:'asia',nameStyle:'one',script:'latn',ready:false}
  };
  /* 360: только для тестов (navigator.webdriver): window.__pending360 = ['kz'] — страна снова «не готова», как до 360, чтобы
     проверить, что данные Д2 не меняют жизни остальных стран (verify357, verify358, verify360 §4). В игре не действует.
@@ -75,7 +80,7 @@ const countryRegistry356 = (function(){
   schengen:['nl','fr','es','de','it','no','pl'],  /* Шенген: страховка поездки 284 */
   euro:['nl','fr','es','de','it','rs'],           /* евро в игре (inflation294Scenario.euro; Сербия — деньги игры в евро) */
   south:['au','za','br','ar'],                         /* Южное полушарие: сезоны наоборот */
-  tropic:['th','id','in','eg','ae'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
+  tropic:['th','id','in','eg','ae','ph'],                   /* жарко круглый год: вкусы 275.22, встречи 277m */
   jusSoli:['us','ca','br','mx','ar'],                  /* гражданство по месту рождения (family17, migr332) */
   americas:['us','ca','br','mx','ar'],                 /* Америка: дорогая дорога из России и в Россию (travel52) */
   birthSurname:['nl','es','mx','br'],             /* фамилия по документам остаётся от рождения (names271) */

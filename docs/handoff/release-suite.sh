@@ -290,6 +290,9 @@ run verify387_ae.inf node tools/verify387_ae.js
 run verify387_ae env INF=off node tools/verify387_ae.js
 run passport_new_ae env CC=ae node tools/country_passport.js --check-new
 run verify_newcountry_ae env CC=ae REF=d146637b node tools/verify_newcountry.js   # REF — сборка 384 (последняя с ae ready:false)
+# 396 «Филиппины, К0»: ph в реестре с ready:false, язык наготове; жизни других стран побайтово — с индексом и INF=off.
+run verify396_ph.inf node tools/verify396_ph.js
+run verify396_ph env INF=off node tools/verify396_ph.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
