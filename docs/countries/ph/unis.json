@@ -306,7 +306,8 @@
 "engineering",
 "computing",
 "trade",
-"business"
+"business",
+"service"
 ],
 "prestige": 3,
 "selectivity": 2,
@@ -317,7 +318,8 @@
 "машиностроение",
 "электротехника",
 "информационные технологии",
-"морская техника"
+"морская техника",
+"гостиничное дело"
 ]
 },
 {
@@ -543,6 +545,29 @@
 "информационные технологии",
 "криминология",
 "туризм"
+]
+},
+{
+"game_name": "Университет докторов Себу · Себу",
+"city": "Себу",
+"kind": "medical university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"science"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"сестринское дело",
+"фармация",
+"физиотерапия",
+"стоматология"
 ]
 }
 ]
