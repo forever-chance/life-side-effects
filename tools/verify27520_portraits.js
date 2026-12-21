@@ -72,7 +72,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     out.fbNone = portraitImage34({ age: 7 }, { id: 'x', ages: {} });
     return out;
   });
-  check('в каталоге 193 портрета (184 прежних + 9 серии 300 с 275.50–275.57), все со всеми стадиями', t.assets === 194 && t.complete === 194 /* 395.8: +portrait-ru-300-1-10 */, [t.assets, t.complete]); // 275.50: было 184, +4 серии 300
+  check('в каталоге 193 портрета (184 прежних + 9 серии 300 с 275.50–275.57), все со всеми стадиями', t.assets === 195 && t.complete === 195 /* 395.8: +portrait-ru-300-1-10, +portrait-eg-300-1-11 */, [t.assets, t.complete]); // 275.50: было 184, +4 серии 300
   check('серий 162–164 — 35', t.older === 35, t.older);
   check('картинка = стадия возраста у всех портретов и возрастов 0–100 (серии 162–164 до 10 лет — «0–2 года»)', !t.bad.length, t.bad.slice(0, 4));
   check('до 10 лет никому не достаётся картинка подростка, взрослого или старше', !t.childAdult.length, t.childAdult);

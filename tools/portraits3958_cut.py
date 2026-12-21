@@ -35,8 +35,8 @@ SHEETS = {
     'Portrait_05_10_ages_v2.png': ('portrait-it-228-1-3', 7),
     'Portrait_07_01_ages.png': ('portrait-3-06', 7),
     'Без названия (1).png': ('portrait-th-101-01', 7),
-    'Один человек в шести возрастах.png': ('portrait-eg-164-02', 6),
-    'Изображение ChatGPT 21 дек. 2026 г., 03_03_49.png': ('portrait-eg-164-02', 'single'),
+    'Один человек в шести возрастах.png': ('portrait-eg-300-1-11', 6),
+    'Изображение ChatGPT 21 дек. 2026 г., 03_03_49.png': ('portrait-eg-300-1-11', 'single'),
     'Шесть возрастов одного лица.png': ('portrait-eg-164-08', 6),
     'Изображение ChatGPT 21 дек. 2026 г., 03_03_35.png': ('portrait-eg-164-08', 'single'),
     '1.webp': ('portrait-5-01', 7),  # лист из сообщения (не из архива)
