@@ -338,7 +338,8 @@ const petCountry2772={us:{dog:.06,cat:-.02},br:{dog:.06},mx:{dog:.05},ru:{cat:.0
  eg:{cat:.06,dog:-.06,none:.05},jp:{cat:.04,dog:-.02},kr:{dog:.03},cn:{none:.04},in:{none:.05},id:{cat:.05,dog:-.05},
  th:{dog:.03},uk:{dog:.04},de:{cat:.03},nl:{cat:.03},pl:{dog:.03},it:{dog:.03},au:{dog:.04},za:{dog:.04},kz:{cat:.04},ke:{cat:.05},
  ar:{dog:.08}, /* 374 */
- ae:{cat:.06,dog:-.04} /* 384 */}; /* 360: kz — как ru, чуть меньше */
+ ae:{cat:.06,dog:-.04}, /* 384 */
+ ph:{dog:.05,cat:-.02} /* 397 */}; /* 360: kz — как ru, чуть меньше */
 // Где хочется жить (решение 9: без моря и гор до таблицы городов).
 const homeArea2772={center:'в центре',suburb:'в пригороде',any:'где угодно'};
 // Карточка героя — «Хочется: свой дом, в центре, в большом городе»; человека — «хочет свой дом, в центре, …».
@@ -358,7 +359,8 @@ const climateCountry2772={nl:'mild',rs:'mixed',ru:'cold',us:'mixed',br:'hot',jp:
  ca:'cold',kr:'mixed',cn:'mixed',mx:'hot',it:'hot',au:'hot',tr:'hot',za:'hot',th:'hot',no:'cold',in:'hot',id:'hot',
  eg:'hot',ma:'hot',pl:'mixed',kz:'cold',ke:'mild', /* 366: Кения — высокогорье: в Найроби весь год около 20 °C, побережье жаркое */
  ar:'mild', /* 374 */
- ae:'hot' /* 384 */}; /* 360: kz — резко континентальный, долгая холодная зима */
+ ae:'hot', /* 384 */
+ ph:'hot' /* 397 */}; /* 360: kz — резко континентальный, долгая холодная зима */
 const climateSouth2772=new Set(['br','au','za','ar']); /* 374: Аргентина */
 // Привыкание к климату (лет): гибкий быстрее, упрямый и консервативный медленнее.
 const climateAdapt2772={base:2.5,'trait-09':1.5,'trait-04':4,'trait-37':4};

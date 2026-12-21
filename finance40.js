@@ -28,7 +28,8 @@ const childAllowance150={nl:.045,rs:.018,ru:.032,us:.025,br:.022,jp:.042,
  au:.05,tr:.016,za:.026,th:.016,no:.052,in:.012,id:.014,eg:.012,ma:.018,pl:.05,
  kz:0.02 /* 358: Казахстан — пособие на детей малообеспеченным (С) */,ke:0.01, /* 366: Кения — помощь сиротам и уязвимым детям (Inua Jamii), мало (С) */
  ar:.03, /* 374 */
- ae:0 /* 384 */};
+ ae:0, /* 384 */
+ ph:0.012 /* 397 */};
 function childBudget150(){
  const kids=s.people.filter(p=>p.alive&&(typeof ownChild53==='function'?ownChild53(p):p.role==='Ребенок')&&p.age<18&&p.country===s.country&&
   (!p.city18||p.city18===residenceCity()));

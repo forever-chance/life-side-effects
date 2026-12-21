@@ -650,7 +650,9 @@ if(unis2791On){
 // второй язык знает лучше, — та же вакансия на втором: так её показывают список, окно вакансии, «Нужен для вакансий»,
 // отклик и работа (s.job.language), и по ней же внутренние вакансии. Удалённая работа — как раньше.
 // 357: '*' — во всех городах страны (Казахстан: казахский или русский; включится с данными страны — country16.kz, Д1).
-const workCities27912={ca:['Монреаль','Квебек'],kz:'*',ke:'*',ae:'*'},workAlt27912={ca:'fr',kz:'ru',ke:'en',ae:'en'}; /* 384: ОАЭ — английский — язык работы во всех городах */
+const workCities27912={ca:['Монреаль','Квебек'],kz:'*',ke:'*',ae:'*',
+ ph:'*' /* 397 */},workAlt27912={ca:'fr',kz:'ru',ke:'en',ae:'en',
+ ph:'en' /* 397 */}; /* 384: ОАЭ — английский — язык работы во всех городах */
 function cityWorkLanguages27912(country,city){
  const list=workCities27912[country];
  return list&&(list==='*'||list.includes(city))&&typeof country16!=='undefined'&&country16[country]?[country16[country][0],workAlt27912[country]]:null;

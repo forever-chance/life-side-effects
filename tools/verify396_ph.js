@@ -53,7 +53,9 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     const m = ev("JSON.stringify(countryRegistry356.meta.ph)");
     check(ev("(()=>{const m=countryRegistry356.meta.ph;return m.lang==='tl'&&m.currency==='₱'&&m.region==='asia'&&m.nameStyle==='one'&&inGroup('ph','tropic')&&!inGroup('ph','jusSoli')&&!inGroup('ph','south')&&!inGroup('ph','americas')})()") === true, '1. meta ph: филиппинский, ₱, Азия, одна фамилия, tropic; без jus soli', m);
     check(ev("countriesOf().length") === 29 && ev("countryRegistry356.known.length") === 30, '1. готовых стран 29, известных 30');
-    check(ev("langs357.tl&&langs357.tl.country==='ph'&&native357.ph&&native357.ph.alt==='en'") === true && ev("typeof country16.ph==='undefined'&&typeof lang16.tl==='undefined'&&rule357('ph')===null&&langOn357('tl')===false") === true, '1. язык tl и native357.ph заведены, но не действуют (нет country16.ph и lang16.tl — Д1)');
+    /* 397: с Д1 (country16.ph и lang16.tl есть) язык действует — проверяется то, что есть в этой сборке */
+    const d1 = ev("typeof country16.ph!=='undefined'");
+    check(ev("langs357.tl&&langs357.tl.country==='ph'&&native357.ph&&native357.ph.alt==='en'") === true && (d1 ? ev("lang16.tl==='Филиппинский'&&country16.ph[0]==='tl'&&!!rule357('ph')&&langOn357('tl')===true") === true : ev("typeof country16.ph==='undefined'&&typeof lang16.tl==='undefined'&&rule357('ph')===null&&langOn357('tl')===false") === true), d1 ? '1. язык tl и native357.ph заведены и с Д1 397 действуют (country16.ph, lang16.tl)' : '1. язык tl и native357.ph заведены, но не действуют (нет country16.ph и lang16.tl — Д1)');
     if (!BASE) {
       const js = sh("node -e \"const C=require('./tools/lib/countries.js');console.log(JSON.stringify([C.ALL.includes('ph'),C.KNOWN.includes('ph'),C.ALL.length]))\"");
       check(js.ok && js.out.trim() === '[false,true,29]', '1. tools/lib/countries.js: ph в KNOWN, не в ALL', js.out);

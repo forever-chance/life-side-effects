@@ -31,7 +31,8 @@ if (typeof expansion95 !== 'undefined') {
    id:['city','folding','mtb','bmx'],eg:['city','mtb','bmx'],ma:['city','mtb','road'],pl:['trekking','city','mtb','road','electric'],
    kz:['city','mtb','folding','electric'],ke:['city','mtb'],
  ar:['city','mtb','road'], /* 374 */
- ae:['city','mtb','road'] /* 384 */}; /* 360: Казахстан */
+ ae:['city','mtb','road'], /* 384 */
+ ph:['city','mtb','folding'] /* 397 */}; /* 360: Казахстан */
   for (const id of Object.keys(expansion95)) bikePresets56[id] = late349[id] || ['city','trekking','mtb'];
 }
 for(const [id,name,price] of bikeRows56)vehicleCatalog56.push({id:'bike56-'+id,name,kind:'bike',price,seats:['cargo','seat','mamachari'].includes(id)?2:1,weights:Object.fromEntries(Object.entries(bikePresets56).filter(([,ids])=>ids.includes(id)).map(([c])=>[c,5]))});
@@ -47,6 +48,7 @@ if (typeof expansion95 !== 'undefined') {
     pl:{bike:.72,car:.72,parking:.016},
     kz:{bike:.92,car:.62,parking:.008},ke:{bike:.85,car:.35,parking:.004}, /* 360: Казахстан — машина нужнее, чем в ru: длинные расстояния, холодная зима (С) */
  ar:{bike:.8,car:.62,parking:.012}, /* 374 */
- ae:{bike:.95,car:.45,parking:.01} /* 384 */
+ ae:{bike:.95,car:.45,parking:.01}, /* 384 */
+ ph:{bike:.88,car:.78,parking:.014} /* 397 */
   });
 }

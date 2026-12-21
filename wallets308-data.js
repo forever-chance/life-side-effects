@@ -75,5 +75,6 @@ const wallets308Country={
  pl:{save:.04,pillow:5, shock:.07,c:'С'},
  kz:{save:.05,pillow:3,shock:.09,c:'Н'},ke:{save:.03,pillow:2,shock:.14,c:'Н'}, /* 358: Казахстан — оценка */
  ar:{save:.05,pillow:2,shock:.15,c:'Н'}, /* 374 */
- ae:{save:.15,pillow:4,shock:.08,c:'Н'} /* 384 */
+ ae:{save:.15,pillow:4,shock:.08,c:'Н'}, /* 384 */
+ ph:{save:.08,pillow:4,shock:.1,c:'Н'} /* 397 */
 };

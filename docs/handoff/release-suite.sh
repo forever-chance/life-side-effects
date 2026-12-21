@@ -293,6 +293,9 @@ run verify_newcountry_ae env CC=ae REF=d146637b node tools/verify_newcountry.js 
 # 396 «Филиппины, К0»: ph в реестре с ready:false, язык наготове; жизни других стран побайтово — с индексом и INF=off.
 run verify396_ph.inf node tools/verify396_ph.js
 run verify396_ph env INF=off node tools/verify396_ph.js
+# 397 «Филиппины, Д1: основа»: строки ph во всех таблицах, страна не готова; жизни других стран побайтово — с индексом и INF=off.
+run verify397_ph.inf node tools/verify397_ph.js
+run verify397_ph env INF=off node tools/verify397_ph.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

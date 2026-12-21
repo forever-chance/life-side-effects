@@ -1,0 +1,550 @@
+[
+{
+"code": "ph",
+"institutions": [
+{
+"game_name": "Университет Филиппин · Манила",
+"city": "Манила",
+"kind": "national research university",
+"public": true,
+"fields": [
+"science",
+"computing",
+"engineering",
+"medicine",
+"care",
+"law",
+"business",
+"education",
+"media",
+"arts"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"медицина",
+"право",
+"инженерия",
+"информатика",
+"экономика",
+"физика",
+"сестринское дело",
+"журналистика",
+"филиппинская литература",
+"педагогика"
+]
+},
+{
+"game_name": "Университет Атенео-де-Манила · Манила",
+"city": "Манила",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"law",
+"science",
+"computing",
+"media",
+"education",
+"arts"
+],
+"prestige": 5,
+"selectivity": 5,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"менеджмент",
+"право",
+"экономика",
+"информатика",
+"психология",
+"коммуникации",
+"филиппинистика"
+]
+},
+{
+"game_name": "Университет Де Ла Салле · Манила",
+"city": "Манила",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"business",
+"computing",
+"science",
+"law",
+"education"
+],
+"prestige": 5,
+"selectivity": 4,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"бухгалтерский учёт",
+"информатика",
+"биология",
+"право",
+"педагогика"
+]
+},
+{
+"game_name": "Университет Санто-Томас · Манила",
+"city": "Манила",
+"kind": "private university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"law",
+"arts",
+"engineering",
+"education",
+"science"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"сестринское дело",
+"фармация",
+"архитектура",
+"право",
+"изобразительное искусство",
+"педагогика"
+]
+},
+{
+"game_name": "Политехнический университет Филиппин · Манила",
+"city": "Манила",
+"kind": "state university",
+"public": true,
+"fields": [
+"business",
+"engineering",
+"computing",
+"education",
+"media",
+"trade"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"бухгалтерский учёт",
+"инженерия",
+"информационные технологии",
+"педагогика",
+"журналистика",
+"гостиничное дело"
+]
+},
+{
+"game_name": "Технологический институт Мапуа · Манила",
+"city": "Манила",
+"kind": "private university of technology",
+"public": false,
+"fields": [
+"engineering",
+"computing",
+"science"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"гражданское строительство",
+"электротехника",
+"информатика",
+"архитектура",
+"химическая технология"
+]
+},
+{
+"game_name": "Университет Дальнего Востока · Манила",
+"city": "Манила",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"care",
+"arts",
+"media",
+"computing"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бухгалтерский учёт",
+"сестринское дело",
+"дизайн",
+"мультимедиа",
+"информационные технологии"
+]
+},
+{
+"game_name": "Колледж Святого Бенильда · Манила",
+"city": "Манила",
+"kind": "film and arts school",
+"public": false,
+"fields": [
+"arts",
+"media",
+"service"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "high",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"кино",
+"дизайн",
+"анимация",
+"музыка",
+"гостиничное дело"
+]
+},
+{
+"game_name": "Национальный технический институт · Манила",
+"city": "Манила",
+"kind": "technical college",
+"public": true,
+"fields": [
+"trade",
+"service",
+"computing",
+"care"
+],
+"prestige": 2,
+"selectivity": 1,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"сварка",
+"автомеханика",
+"электромонтаж",
+"кулинария",
+"уход за пожилыми",
+"компьютерные системы"
+]
+},
+{
+"game_name": "Университет Сан-Карлос · Себу",
+"city": "Себу",
+"kind": "private university",
+"public": false,
+"fields": [
+"engineering",
+"business",
+"care",
+"law",
+"education",
+"science"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"инженерия",
+"архитектура",
+"сестринское дело",
+"право",
+"бухгалтерский учёт",
+"педагогика"
+]
+},
+{
+"game_name": "Университет Филиппин в Себу · Себу",
+"city": "Себу",
+"kind": "national university",
+"public": true,
+"fields": [
+"computing",
+"science",
+"business",
+"arts",
+"media"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"информатика",
+"биология",
+"менеджмент",
+"дизайн",
+"коммуникации"
+]
+},
+{
+"game_name": "Технологический институт Себу · Себу",
+"city": "Себу",
+"kind": "private university of technology",
+"public": false,
+"fields": [
+"engineering",
+"computing",
+"trade",
+"business"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"машиностроение",
+"электротехника",
+"информационные технологии",
+"морская техника"
+]
+},
+{
+"game_name": "Педагогический университет Себу · Себу",
+"city": "Себу",
+"kind": "state university",
+"public": true,
+"fields": [
+"education",
+"care",
+"media"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"педагогика начальной школы",
+"педагогика",
+"сестринское дело",
+"филиппинский язык"
+]
+},
+{
+"game_name": "Университет Атенео-де-Давао · Давао",
+"city": "Давао",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"law",
+"care",
+"education",
+"engineering",
+"computing"
+],
+"prestige": 4,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"менеджмент",
+"право",
+"сестринское дело",
+"педагогика",
+"инженерия",
+"информатика"
+]
+},
+{
+"game_name": "Университет Минданао · Давао",
+"city": "Давао",
+"kind": "state university",
+"public": true,
+"fields": [
+"science",
+"education",
+"business",
+"trade",
+"computing"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"агрономия",
+"педагогика",
+"бухгалтерский учёт",
+"лесное дело",
+"информационные технологии"
+]
+},
+{
+"game_name": "Университет Филиппин в Минданао · Давао",
+"city": "Давао",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"computing",
+"arts",
+"business"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"биология",
+"пищевые технологии",
+"информатика",
+"архитектура",
+"антропология"
+]
+},
+{
+"game_name": "Центральный филиппинский университет · Илоило",
+"city": "Илоило",
+"kind": "private university",
+"public": false,
+"fields": [
+"care",
+"medicine",
+"education",
+"business",
+"law",
+"engineering"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"сестринское дело",
+"медицина",
+"педагогика",
+"бухгалтерский учёт",
+"право",
+"инженерия"
+]
+},
+{
+"game_name": "Университет Западных Висайских островов · Илоило",
+"city": "Илоило",
+"kind": "state university",
+"public": true,
+"fields": [
+"education",
+"care",
+"engineering",
+"business",
+"media"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"педагогика",
+"сестринское дело",
+"инженерия",
+"бухгалтерский учёт",
+"коммуникации"
+]
+},
+{
+"game_name": "Университет Филиппин в Висайях · Илоило",
+"city": "Илоило",
+"kind": "national university",
+"public": true,
+"fields": [
+"science",
+"business",
+"media",
+"trade"
+],
+"prestige": 4,
+"selectivity": 4,
+"tuition_local": "low (в государственных вузах обучение бесплатно с 2017)",
+"foreigners": true,
+"languages": "английский; филиппинский (часть программ)",
+"programs": [
+"рыболовство и аквакультура",
+"экономика",
+"прикладная математика",
+"коммуникации"
+]
+},
+{
+"game_name": "Университет Святого Луи · Багио",
+"city": "Багио",
+"kind": "private university",
+"public": false,
+"fields": [
+"medicine",
+"care",
+"engineering",
+"law",
+"education",
+"business"
+],
+"prestige": 3,
+"selectivity": 3,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"медицина",
+"сестринское дело",
+"инженерия",
+"право",
+"педагогика",
+"бухгалтерский учёт"
+]
+},
+{
+"game_name": "Университет Кордильер · Багио",
+"city": "Багио",
+"kind": "private university",
+"public": false,
+"fields": [
+"business",
+"education",
+"computing",
+"law",
+"service"
+],
+"prestige": 3,
+"selectivity": 2,
+"tuition_local": "medium",
+"foreigners": true,
+"languages": "английский",
+"programs": [
+"бухгалтерский учёт",
+"педагогика",
+"информационные технологии",
+"криминология",
+"туризм"
+]
+}
+]
+}
+]
