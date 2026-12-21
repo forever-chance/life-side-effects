@@ -116,11 +116,11 @@ async function page(browser, { seed = 298, country = 'nl', gender = 'f', viewpor
     check(/childhood298\.js\?v=298/.test(INDEX_RAW) && /childhood298-data\.js\?v=(298|29[89]|3\d\d|275\.6[7-9])/ /* 380: данные правили и позже (374 — ar) */.test(INDEX_RAW) && /childhood298-win\.js\?v=298/.test(INDEX_RAW) && /director277-data\.js\?v=(29[89]|3\d\d|275\.6[7-9])/.test(INDEX_RAW), '0. ?v=298 у файлов сборки и director277-data.js');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['childhood298.js', 'childhood298-data.js', 'childhood298-win.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: три файла, одна строка, по алфавиту');
-    check(/life-offline-(29[89]|3\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-298 (или новее)');
+    check(/life-offline-(29[89]|3\d\d|4\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-298 (или новее)');
     const lb = ['childhood298.js', 'childhood298-data.js', 'childhood298-win.js', 'director277-data.js'].filter(f => /\(\?<[!=]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
     check(!lb.length, '0. без lookbehind', lb);
     const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-    check(/childhood298/.test(md) && /Текущая сборка — (29[89]|3\d\d)/.test(md), '0. CLAUDE.md: абзац о 298 и шапка');
+    check(/childhood298/.test(md) && /Текущая сборка — (29[89]|3\d\d|4\d\d)/.test(md), '0. CLAUDE.md: абзац о 298 и шапка');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-298.txt')), '0. CHANGES-298.txt');
     check(/childhood298-data\.js/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. text_audit.py: childhood298-data.js в LIVE_DATA');
   }
