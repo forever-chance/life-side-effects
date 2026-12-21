@@ -2,7 +2,7 @@
 // 401 «Что подарить» (решение владелицы 20.12): вместо безликого «Подарок · N» в окнах дня рождения своего ребёнка
 // (361: «Только подарок», «Отправить подарок») и близкого (361: «Подарок») — выбор, что подарить:
 //  • по увлечению (интересы ребёнка child55, увлечения человека agency55, любимое 292 — если вы его знаете);
-//  • нужная вещь; • впечатление (поход, мастер-класс, концерт; далеко — сертификат); • деньги (в кошелёк человека).
+//  • нужная вещь; • впечатление (поход, мастер-класс, концерт; не рядом — сертификат); • деньги (в кошелёк человека).
 // У каждого — своя цена (доля годовых расходов страны, как в 361); число на кнопке = ровно то, что спишет spend231.
 // Реакция — по попаданию в желание (`want401`: у ребёнка — возраст, увлечения, чего хочет на праздник wish361, черты;
 // у близкого — увлечения, возраст, любимое, черты, страна): запись, тепло, доверие, настроение. Знаете, чего хочет
@@ -97,7 +97,8 @@ function items401(e,m,far){
  if(far)put('exp',pickItem401(I.far.expKid,K('exp'),p));
  else if(b==='teen'&&F.artist)put('exp',B.concert,false,{F:F.artist});
  else if(h&&B.exp[h])put('exp',B.exp[h]);else put('exp',pickItem401(B.expGen,K('exp'),p));
- if(fin401(e.k)>=gift401Cfg.moneyAge)put('money',far?I.far.money:B.money);
+ /* 14+ дома — деньги в окне 361 уже есть («Деньги на праздник») */
+ if(fin401(e.k)>=gift401Cfg.moneyAge&&(far||fin401(e.k)<gift401Cfg.moneyHomeTo))put('money',far?I.far.money:B.money);
  return out;
 }
 function price401(kind,e,m){
@@ -183,7 +184,8 @@ function giftMenu401(c){
  else{try{const R=typeof kinLabel2757==='function'?kinLabel2757(p):p.role;if(R)rows.push({label:U.rowWho,value:R});}catch(err){}}
  if(far)rows.push({label:U.rowFar,value:U.far});
  const hs=interests401(p,b);if(hs.length)rows.push({label:U.rowHobby,value:hs.map(hobbyName401).join(', ')});
- if(b!=='baby')rows.push({label:U.rowWant,value:known&&want?gift401T.want[want]:c.m==='kid'?U.rowWantNoKid:U.rowWantNo});
+ let home=false;try{home=c.m==='kid'&&where361(p).w==='home'&&e.k>=4;}catch(err){home=false;}
+ if(b!=='baby')rows.push({label:U.rowWant,value:known&&want?gift401T.want[want]:home?U.rowWantNoKid:U.rowWantNo});
  const last=hist401(p).slice(-1)[0];if(last)rows.push({label:U.rowLast,value:fill361(U.last,p,{Y:cap401(nm401(last.i)),Z:String(last.y)})});
  const shown=list.map(o=>({label:o.label,hint:o.hint,disabled:!!o.why,why:o.why||undefined,noTry351:true,fn:()=>giftPick401(c,o.kind)}));
  const back={label:U.back,noTry351:true,fn:()=>c.m==='kid'?kidMenu361(c.key):closeMenu361(c.key)};
@@ -203,17 +205,15 @@ function giftPick401(c,kind){
  if(kind==='money')p.privateCash=fin401(p.privateCash)+o.v*(p.country&&p.country!==s.country&&typeof fxRate86==='function'?fin401(fxRate86(s.country,p.country),1):1);
  const its=items401(e,c.m,far),want=want401(e,c.m,its);
  const R=b==='baby'?{item:null,kind:false}:rep401(p,kind,o.item);
- let lv=b==='baby'?'match':level401(kind,want,o.gen);
- if(R.item!=null)lv=down401(lv);
+ const lv0=b==='baby'?'match':level401(kind,want,o.gen),lv=R.item!=null?down401(lv0):lv0;
  const A=C.aff[c.m==='kid'?'kid':'close'],aff=Math.max(0,fin401(A[lv])-(R.kind&&R.item==null?C.aff.repKind:0));
  rel361(p,{affection:aff,trust:lv==='match'&&(c.m==='close'||e.k>=6)?1:0});
  mood361(fin401(C.mood[lv]));
  mem361(p,fill361(c.m==='kid'?T.mem:T.memClose,p,{Y:nm401(o.item)}));
  const H=(z.g[p.id]??=[]);H.push({k:kind,i:o.item,t,y:fin401(cal361(t).year,y),lv});if(H.length>C.keep)H.splice(0,H.length-C.keep);
- const ids=Object.keys(z.g);if(ids.length>C.keepPeople)for(const id of ids.slice(0,ids.length-C.keepPeople))delete z.g[id];
- // Запись.
- const W=want?T.want[want]:'',v={X:ac401(o.item),Y:nm401(o.item),W,Z:String(R.item??'')};
- let list=b==='baby'?T.baby:c.m==='kid'?(far?T.kidFar:T.kid)[lv]:(far?T.closeFar:T.close)[lv];
+ // Запись. Текст — по попаданию до повтора: повтор той же вещи только дописывается (иначе «хотелось» — ровно подаренное).
+ const W=want?(T.wantG||T.want)[want]:'',v={X:ac401(o.item),Y:nm401(o.item),W,Z:String(R.item??'')};
+ let list=b==='baby'?(far&&T.babyFar?T.babyFar:T.baby):c.m==='kid'?(far?T.kidFar:T.kid)[lv0]:(far?T.closeFar:T.close)[lv0];
  const key=(c.m==='kid'?'k|':'c|')+c.key,txt=pick361(list,'401|t|'+key,z.lt[p.id]);
  let body=fill361(txt,p,{A:yrs361(e.k),...v});
  if(b!=='baby'){
@@ -221,24 +221,50 @@ function giftPick401(c,kind){
   else if(R.kind)body+=fill361(pick361(T.repKind,'401|rk|'+key),p,v);
  }
  z.lt[p.id]=txt;
+ trim401(z);
  const z361=st361();
  if(c.m==='kid'){
   let w361='home';try{w361=where361(p).w;}catch(err){}
   z361.kd[c.key]={how:c.how,t,k:e.k,y:e.y,amt:o.v,w:w361,done:t,g401:{k:kind,i:o.item,lv}};trim361(z361.kd);
-  rec361('a',fill361(T361.kid.title,p,{A:yrs361(e.k)}),body);
+  rec401(fill361(T361.kid.title,p,{A:yrs361(e.k)}),body);
  }else{
   z361.cd[c.key]={how:'gift',t,amt:o.v,g401:{k:kind,i:o.item,lv}};z361.gv[p.id]=t;trim361(z361.cd);trim361(z361.gv);
-  rec361('s',fill361(T361.close.giftTitle,p),body);
+  rec401(fill361(T361.close.giftTitle,p),body);
  }
  try{save();}catch(err){}
  try{render();}catch(err){}
  return true;
 }
-// Решение героя 382: без окна — желанное, если знает и хватает, иначе самое дешёвое из доступного.
+// Память: людей — не больше keepPeople (уходят те, кому дарили давнее всех), последний текст — только у них.
+function trim401(z){
+ const C=gift401Cfg,ids=Object.keys(z.g),last=id=>{const H=z.g[id];return H&&H.length?fin401(H[H.length-1].t):-1e9;};
+ if(ids.length>C.keepPeople)for(const id of ids.slice().sort((a,b)=>last(a)-last(b)).slice(0,ids.length-C.keepPeople))delete z.g[id];
+ for(const id of Object.keys(z.lt))if(!z.g[id])delete z.lt[id];
+}
+// Запись о подарке — ответ режиссёра 277 (источник gift401a в director277-data.js): реакция не теряется в лимите зарисовок.
+function rec401(title,text){
+ const tok='gift401a',on=typeof ctx277!=='undefined'&&Array.isArray(ctx277);
+ if(on)ctx277.push(tok);
+ try{log(title,text,'Семья',true);}catch(e){console.error(e);}
+ finally{if(on){const i=ctx277.lastIndexOf(tok);if(i>=0)ctx277.splice(i,1);}}
+}
+// Решение героя 382: по карману — тем же правилом, что 382 проверил подпись «от N» (праздник своего ребёнка на «немного»
+// — modest382, иначе afford382 по уровню самостоятельности).
+function ok382_401(c,v){
+ try{
+  const cost={one:v,month:0},lv=typeof lv382==='function'?lv382():'some';
+  if(c.m==='kid'&&lv!=='much'&&typeof modest382==='function')return modest382(cost,false);
+  if(typeof afford382==='function')return afford382(cost,lv);
+ }catch(e){}
+ return true;
+}
+// Без окна: желанное — если знает и оно по карману; не знает — вещь по увлечению (не запасная), если по карману;
+// иначе самое дешёвое из доступного.
 function auto401(c){
  const e=find401(c);if(!e)return false;
  const list=opts401(e,c.m,far401(e,c)).filter(o=>!o.why);if(!list.length)return false;
- const known=known401(e,c.m),o=(known&&list.find(x=>x.want&&!x.gen))||list.slice().sort((a,b)=>a.v-b.v)[0];
+ const fit=list.filter(o=>ok382_401(c,o.v)),known=known401(e,c.m);
+ const o=(known?fit.find(x=>x.want&&!x.gen):fit.find(x=>x.kind==='hobby'&&!x.gen))||list.slice().sort((a,b)=>a.v-b.v)[0];
  return giftPick401(c,o.kind);
 }
 function open401(c){return dec401()?auto401(c):(giftMenu401(c),true);}

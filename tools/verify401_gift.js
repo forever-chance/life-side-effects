@@ -234,12 +234,16 @@ function docs() {
         openDecision24('b361', itf.ref.id); out.far.l361 = __labels(); __click(/^Отправить подарок · /);
         out.far.labels = __labels(); out.far.modal = __modal().slice(0, 400);
         __room(); const ex = out.far.labels.find(l => /^Сертификат/.test(l)); out.far.ex = ex; if (ex) __click(new RegExp('^' + ex.split(' · ')[0])); __close();
-        out.far.rec = __recRe(/^День рождения · .* · 12 лет$/)?.text || null;
+        out.far.rec = __recRe(/^День рождения · .* · 12 лет$/)?.text || null; out.far.name = kf.name;
       }
       // 7. Решение героя 382: окна нет.
       const k7 = __bdKid(9, 'm'); const it7 = __b().find(i => i.ref.id.includes(k7.id)); const c7 = s.cash;
       if (typeof D382 !== 'undefined') { D382.dec = 1; try { kidPick361(it7.ref.id, 'gift'); } finally { D382.dec = 0; } }
-      out.auto = { modal: !!$('#modal').open, kd: !!s.bday361.kd[it7.ref.id]?.g401, spent: c7 - s.cash };
+      out.auto = { modal: !!$('#modal').open, kd: !!s.bday361.kd[it7.ref.id]?.g401, spent: c7 - s.cash, k: s.bday361.kd[it7.ref.id]?.g401?.k };
+      const e7 = { p: k7, k: 9, y: s.year, key: it7.ref.id }; out.auto.fit = typeof ok382_401 === 'function' ? ok382_401({ m: 'kid' }, out.auto.spent) : null;
+      // 9. Подросток 14+ дома: денег среди вариантов нет (в окне 361 — «Деньги на праздник»).
+      const k9 = __bdKid(14, 'm'); const it9 = __b().find(i => i.ref.id.includes(k9.id)); out.teen = {};
+      if (it9) { openDecision24('b361', it9.ref.id); out.teen.l361 = __labels(); __click(/^Только подарок · /); out.teen.labels = __labels(); __close(); }
       __close();
       // 5. Близкий: сестра, деньги в подарок.
       const sis = __person('Сестра', 70, s.age + 2, 'f'); sis.birthMonth = s.clock.month; if (sis.bio27) delete sis.bio27.born; s.bday361.cl = null;
@@ -250,10 +254,10 @@ function docs() {
         openDecision24('b361', ic.ref.id); out.close.l361 = __labels(); __click(/^Подарок · /);
         out.close.labels = __labels();
         const ml = out.close.labels.find(l => /^Деньги в конверте · /.test(l)) || '';
-        __room(); if (s.director277) s.director277.sk = []; const c5 = s.cash, w5 = sis.privateCash; __click(/^Деньги в конверте · /); __close();
+        __room(); if (s.director277) s.director277.sk = [s.clock.ticks]; const c5 = s.cash, w5 = sis.privateCash; __click(/^Деньги в конверте · /); __close();
         out.close.price = __price(ml); out.close.spent = c5 - s.cash; out.close.got = sis.privateCash - w5;
         out.close.cd = s.bday361.cd[ic.ref.id] || null; out.close.rec = __recRe(new RegExp('^Подарок · ' + sis.name + '$'))?.text || null;
-        out.close.hobby = out.close.labels.some(l => /^Кулинарная книга/.test(l));
+        out.close.hobby = out.close.labels.some(l => /^Кулинарная книга/.test(l)); try { out.close.cls = recordClass277('Подарок · ' + sis.name, 'Семья', true, ['gift401a']); } catch (e) { out.close.cls = String(e); }
       }
       // 4. Тот же подарок через год.
       for (let i = 0; i < 12; i++) __month();
@@ -277,10 +281,11 @@ function docs() {
     check(r.spent && r.spent.price > 0 && r.spent.price === r.spent.spent, '2. цена на кнопке = списание', r.spent);
     check(r.kd && r.kd.g401 && r.kd.g401.k === 'hobby' && r.rec && /набор красок/i.test(r.rec) && r.aff[1] > r.aff[0] && r.mem && r.hist === 1 && r.after === 0, '2. запись, тепло, память подаренного, пункт ушёл', { kd: r.kd, rec: r.rec, aff: r.aff, mem: r.mem, hist: r.hist, after: r.after });
     check(r.good && r.bad3 && r.good.lv === 'match' && r.bad3.lv !== 'match' && r.good.d > r.bad3.d, '3. попали в желание — теплее, чем мимо', { good: r.good, bad: r.bad3 });
-    check(r.far && (r.far.l361 || []).some(l => /^Отправить подарок · от /.test(l)) && r.far.ex && /далеко/.test(r.far.modal || '') && r.far.rec && /Отправили/.test(r.far.rec), '6. ребёнок далеко: сертификат посылкой, запись «Отправили»', r.far);
-    check(r.auto && !r.auto.modal && r.auto.kd && r.auto.spent > 0, '7. решение героя 382: окна нет, подарок выбран сам', r.auto);
-    check(r.close && (r.close.l361 || []).some(l => /^Подарок · от /.test(l)) && r.close.hobby && r.close.price > 0 && r.close.price === r.close.spent && Math.abs(r.close.got - r.close.spent) < 1 && r.close.cd && r.close.cd.g401 && r.close.cd.g401.k === 'money' && r.close.rec, '5. близкий: «Подарок · от N» → деньги — ровно в кошелёк, запись', r.close);
-    check(r.rep && r.rep.item && /уже дарили в/.test(r.rep.hint || '') && r.rep.hist === 2 && r.rep.lv !== 'match' && r.rep.rec && /уже|Такое уже было/.test(r.rep.rec), '4. тот же подарок через год — подсказка, радости меньше, запись', r.rep);
+    check(r.far && (r.far.l361 || []).some(l => /^Отправить подарок · от /.test(l)) && r.far.ex && /не рядом/i.test(r.far.modal || '') && !/можно спросить/i.test(r.far.modal || '') && r.far.rec && /Отправили/.test(r.far.rec) && r.far.rec.split(r.far.name).length === 2, '6. ребёнок не рядом: сертификат посылкой, запись «Отправили», имя — один раз, без «можно спросить»', r.far);
+    check(r.auto && !r.auto.modal && r.auto.kd && r.auto.spent > 0 && r.auto.fit !== false, '7. решение героя 382: окна нет, подарок выбран сам и по карману по правилу 382', r.auto);
+    check(r.teen && (r.teen.l361 || []).some(l => /^Деньги на праздник/.test(l)) && (r.teen.labels || []).length >= 3 && !(r.teen.labels || []).some(l => /^Деньги в конверте/.test(l)), '9. подросток 14+ дома: деньги — только «Деньги на праздник» 361', r.teen);
+    check(r.close && (r.close.l361 || []).some(l => /^Подарок · от /.test(l)) && r.close.hobby && r.close.price > 0 && r.close.price === r.close.spent && Math.abs(r.close.got - r.close.spent) < 1 && r.close.cd && r.close.cd.g401 && r.close.cd.g401.k === 'money' && r.close.rec && r.close.cls === 'answer', '5. близкий: «Подарок · от N» → деньги — ровно в кошелёк, запись — ответ (лимит зарисовок её не режет)', r.close);
+    check(r.rep && r.rep.item && /уже дарили в/.test(r.rep.hint || '') && r.rep.hist === 2 && r.rep.lv !== 'match' && r.rep.rec && /уже|Такое уже было/.test(r.rep.rec) && !/(хотел|ждал)[^.]*(для своего увлечения|набор красок)/i.test(r.rep.rec), '4. тот же подарок через год — подсказка, радости меньше, запись', r.rep);
     check(r.bad && !r.bad.length, '2–7. NaN нет', r.bad);
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
     await ctx.close();
