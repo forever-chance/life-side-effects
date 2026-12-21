@@ -19,7 +19,7 @@
 // Под navigator.webdriver без window.__abroad402On всё новое выключено.
 const B402={};
 for(const k of ['inboundOffer','acceptJob16','startJob16','vacancyBuild273','decisionItems24','advanceMonth',
- 'transformLife274','relocationCard68'])B402[k]=typeof window[k]==='function'?window[k]:null;
+ 'transformLife274','relocationCard68','cancelTask','cancelRows27576','applyPermit16'])B402[k]=typeof window[k]==='function'?window[k]:null;
 const C402=abroad402Cfg,T402=abroad402T;
 
 // ---------- общее ----------
@@ -127,7 +127,8 @@ function remoteShare402(E,p){
 function geo402(E,H,key){
  const A=typeof remote336Cfg!=='undefined'?remote336Cfg.abroad:{geo:.4,geoK:.5,geoMin:.65};
  const R=wageE402(H)/Math.max(1e-9,wageE402(E));
- if(R>=1||!(h402('geo|'+key)<A.geo))return 1;
+ // 402: при найме из дома (а не у переехавшего с работой, как 336) ставку пересчитывает каждый такой работодатель.
+ if(R>=1)return 1;
  return clamp402(1-A.geoK*(1-R),A.geoMin,1);
 }
 
@@ -135,7 +136,7 @@ function geo402(E,H,key){
 function src402(key,E){
  const list=['recruiter','recruiter'];
  if((path16().experience?.projects||[]).length)list.push('work');
- try{if(s.people.some(p=>p&&p.alive&&p.country===E&&p.contexts48&&Object.keys(p.contexts48).some(k=>/^work:/.test(k))))list.push('colleague');}catch(e){}
+ try{if(s.people.some(p=>p&&p.alive&&!(typeof archived27527==='function'&&archived27527(p))&&p.country===E&&p.contexts48&&Object.keys(p.contexts48).some(k=>/^work:/.test(k))))list.push('colleague');}catch(e){}
  const k=list[Math.floor(h402('src|'+key)*list.length)%list.length];
  return {key:k,text:fill402(T402.src[k],{G:gen402(E),IN:in402(E)})};
 }
@@ -184,9 +185,11 @@ function try402(E,p,key){
  const need=!remote&&!(typeof permission16==='function'&&permission16(E,'work'));
  const reason=!remote&&cur>0&&localAmount16(v.salary,v.country)<cur?fill402(T402.cheaper,{IN:in402(E)}):'';
  v.inbound297={kind:'abroad',reason,change:'',cur:cur>0?Math.round(cur):null,pct:cur>0?Math.round((localAmount16(v.salary,v.country)/cur-1)*100):null,rank:1,from:null,src:src.key,person:null};
- v.abroad402={v:402,cc:E,city:ecity,how:remote?'remote':'move',salE:Math.round(SE),geo,need,m:need?P.m:0,p:need?P.p:1,roll:need?h402('perm|'+v.id):0,src:src.key};
+ v.abroad402={v:402,cc:E,city:ecity,how:remote?'remote':'move',salE:Math.round(SE),geo,need,w0:wIdx402(remote?H:E),m:need?P.m:0,p:need?P.p:1,roll:need?h402('perm|'+v.id):0,src:src.key};
  return v;
 }
+// Индекс зарплат 294 страны на сегодня (без индекса — null): предложение держит сумму в деньгах дня, когда пришло.
+function wIdx402(cc){try{const w=typeof idx294==='function'?idx294(cc,'w'):null;return Number.isFinite(w)&&w>0?w:null;}catch(e){return null;}}
 function build402(tick=t402()){
  if(!s||s.dead||!countries[s.country])return null;
  if(s.age<C402.age[0]||s.age>=C402.age[1]||busy402())return null;
@@ -205,6 +208,7 @@ function live402(){return (path16().jobApplications||[]).some(a=>isA402(a)&&['in
 function month402(){
  const t=t402(),x=path16();
  if(s.age<C402.age[0]||s.age>=C402.age[1])return;
+ // Отметку 297 (x.lastInbound) только читаем: своя пауза — s.abroad402.last; 297 своё бросает как раньше.
  if(x.lastInbound===t)return;                       // 297 уже прислало предложение в этом месяце
  if(t-fin402(x.lastInbound,-999)<C402.inGap)return;
  const z=s.abroad402;
@@ -217,7 +221,6 @@ function month402(){
  if(!v)return;
  const e=jobEligibility16(v);if(e.why.length)return;
  const Z=z402();Z.last=t;Z.n=fin402(Z.n)+1;
- x.lastInbound=t;
  x.jobApplications.push({id:id16('inbound'),vacancy:v,status:'interview',probability:e.probability,interviewRoll:h402('iv|'+v.id),expires:t+C402.expires,abroad402:1});
  const A=v.abroad402,E=A.cc,cur=typeof curMonth297==='function'?curMonth297():null;
  const how=A.how==='remote'?T402.howRemote:fill402(A.need?T402.howMove:T402.howMoveFree,{CITY:A.city,C:cname402(E)});
@@ -247,7 +250,15 @@ function sponsor402(a){
   rec402(fill402(T402.permitFreeRec,{C:cname402(E)}),fill402(T402.permitFreeRecText,{X:title402(v.title)}));
   return;
  }
- if(sponsorApp402(a)||(x.permitApplications||[]).some(q=>q&&q.country===E&&q.status==='submitted'))return;
+ if(sponsorApp402(a))return;
+ // Ваша заявка в эту страну уже рассматривается — работодатель ждёт её решения (а не подаёт вторую).
+ const ex=(x.permitApplications||[]).find(q=>q&&q.country===E&&q.status==='submitted');
+ if(ex){
+  a.adopt402=ex.id;a.expires=Math.max(fin402(a.expires),Math.max(t,permitEnd402(ex))+C402.hold);
+  rec402(fill402(T402.permitRec,{C:cname402(E)}),fill402(T402.permitWaitRecText,{D:inM402(Math.max(t,permitEnd402(ex)))}));
+  return;
+ }
+ delete a.adopt402;
  const q={id:id16('permit'),kind:'work',source:a.id,country:E,probability:A.p,roll:A.roll,status:'submitted',started68:t,sponsor402:a.id,m402:A.m};
  x.permitApplications.push(q);
  x.retry??={};x.retry['permit-work-'+E]=Math.max(fin402(x.retry['permit-work-'+E]),t+A.m);
@@ -255,31 +266,102 @@ function sponsor402(a){
  a.expires=Math.max(fin402(a.expires),t+A.m+C402.hold);
  rec402(fill402(T402.permitRec,{C:cname402(E)}),fill402(T402.permitRecText,{E:v.employer||'Работодатель',D:inM402(t+A.m),P:Math.round(A.p*100)}));
 }
+// Отзыв предложения: отказ в разрешении или вы отменили оформление.
+function withdraw402(a,cc,text,noRetry=false){
+ const x=path16(),t=t402();
+ a.status='withdrawn402';
+ if(!noRetry){x.retry??={};x.retry['permit-work-'+cc]=Math.max(fin402(x.retry['permit-work-'+cc]),t+C402.retry);}
+ rec402(fill402(T402.withdrawn,{C:cname402(cc)}),fill402(text,{IN:in402(cc),X:title402(a.vacancy.title),D:since402(t+C402.retry),C0:in402(a.vacancy.country)}));
+}
 if(B402.acceptJob16)acceptJob16=function(id,...rest){
  const a=(s?.path16?.jobApplications||[]).find(q=>q&&q.id===id),before=a?.status;
  const out=B402.acceptJob16.call(this,id,...rest);
  try{if(on402()&&isA402(a)&&before!=='accepted'&&a.status==='accepted')sponsor402(a);}catch(e){console.error(e);}
  return out;
 };
-// Решение по разрешению пришло (прежний конец дела pathPermit): отказ — предложение отозвано.
+// Решение по разрешению пришло (прежний конец дела pathPermit): отказ — предложение отозвано. И ещё каждый месяц:
+// индексация суммы предложения с переездом, удалённое предложение после вашего переезда, заявка, которую ждал работодатель.
 function permits402(){
  const x=path16(),t=t402();
  for(const q of x.permitApplications||[]){
   if(!q||!q.sponsor402||q.done402||!['approved','rejected'].includes(q.status))continue;
   q.done402=t;
   const a=(x.jobApplications||[]).find(j=>j&&j.id===q.sponsor402);if(!a)continue;
-  if(q.status==='rejected'&&a.status==='accepted'){
-   a.status='withdrawn402';
-   x.retry??={};x.retry['permit-work-'+q.country]=Math.max(fin402(x.retry['permit-work-'+q.country]),t+C402.retry);
-   rec402(fill402(T402.withdrawn,{C:cname402(q.country)}),fill402(T402.withdrawnText,{IN:in402(q.country),X:title402(a.vacancy.title),D:since402(t+C402.retry)}));
-  }else if(q.status==='approved'){
-   a.expires=Math.max(fin402(a.expires),t+C402.hold);
-   // Разрешение по найму — на часы этой работы (прежний конец дела даёт 40 ч/нед., а неделя страны бывает длиннее: ЮАР 45, ОАЭ 48).
-   const h=fin402(a.vacancy.hours28,40);
-   for(const p of x.permits||[])if(p&&p.country===q.country&&p.basis==='work'&&p.source===a.id&&fin402(p.workHours,40)<h)p.workHours=h;
+  if(q.status==='rejected'&&a.status==='accepted')withdraw402(a,q.country,T402.withdrawnText);
+  else if(q.status==='approved')hours402(a,q.country);
+ }
+ for(const a of x.jobApplications||[]){
+  if(!isA402(a)||!['interview','interviewing','offered','accepted'].includes(a.status))continue;
+  const v=a.vacancy,A=v.abroad402;
+  // а) уехали из страны до выхода на удалённую работу — работодатель нанимал живущих там.
+  if(A.how==='remote'&&v.country!==s.country){withdraw402(a,A.cc,T402.goneText,true);continue;}
+  // б) сумма — в деньгах дня предложения: индекс зарплат 294 страны вакансии вырос — сумма тоже (не меньше показанного).
+  const w=wIdx402(v.country);
+  if(w&&Number.isFinite(A.w0)&&A.w0>0&&w>A.w0){const k=w/A.w0;v.salary=Math.round(fin402(v.salary)*k);if(Number.isFinite(v.salaryFull28))v.salaryFull28=Math.round(v.salaryFull28*k);if(A.how==='remote')A.salE=Math.round(fin402(A.salE)*k);A.w0=w;}
+  // в) работодатель ждал вашу заявку: решение пришло — разрешения на работу нет, подаёт сам.
+  if(a.adopt402&&a.status==='accepted'){
+   const q=(x.permitApplications||[]).find(z=>z&&z.id===a.adopt402);
+   if(!q||q.status!=='submitted'){delete a.adopt402;if(typeof permission16==='function'&&permission16(A.cc,'work'))hours402(a,A.cc);else sponsor402(a);}
   }
  }
 }
+// Разрешение по найму — на часы этой работы (прежний конец дела даёт 40 ч/нед., а неделя страны бывает длиннее: ЮАР 45, ОАЭ 48).
+function hours402(a,cc){
+ const x=path16(),t=t402(),h=fin402(a.vacancy.hours28,40);
+ a.expires=Math.max(fin402(a.expires),t+C402.hold);
+ for(const p of x.permits||[])if(p&&p.country===cc&&p.basis==='work'&&p.source===a.id&&fin402(p.workHours,40)<h)p.workHours=h;
+}
+// Отменили дело «Разрешение · Страна» — работодатель отзывает предложение (иначе прежняя заявка без лотереи обходила
+// бы шанс на карточке).
+if(B402.cancelTask)cancelTask=function(id,...rest){
+ let hit=null;
+ try{
+  if(on402()){
+   const tk=(s.clock?.tasks||[]).find(q=>q&&q.id===id);
+   if(tk&&tk.kind==='pathPermit'){
+    const q=(path16().permitApplications||[]).find(z=>z&&z.id===tk.application&&z.sponsor402&&z.status==='submitted');
+    if(q)hit=q;
+   }
+  }
+ }catch(e){console.error(e);}
+ const out=B402.cancelTask.call(this,id,...rest);
+ try{
+  if(hit&&!hit.done402){
+   hit.done402=t402();
+   const a=(path16().jobApplications||[]).find(j=>j&&j.id===hit.sponsor402);
+   if(a&&a.status==='accepted')withdraw402(a,hit.country,T402.cancelText);
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// Окно отмены: сбор платил работодатель, потеряется само предложение, «Снова подать» — нет.
+if(B402.cancelRows27576)cancelRows27576=function(t,...rest){
+ const r=B402.cancelRows27576.call(this,t,...rest);
+ try{
+  if(on402()&&t&&t.kind==='pathPermit'&&r&&Array.isArray(r.rows)){
+   const q=(path16().permitApplications||[]).find(z=>z&&z.id===t.application&&z.sponsor402);
+   const a=q&&(path16().jobApplications||[]).find(j=>j&&j.id===q.sponsor402);
+   if(a){
+    const L=typeof T76!=='undefined'?T76:null,back=L?L.ifBack.replace(/^Если выйти: в/,'В'):'Вернётся';
+    r.rows=r.rows.filter(w=>w&&w.label!==(L?L.retry:'Снова подать'));
+    for(const w of r.rows){
+     if(w.label===back)w.value=T402.rows.cancelBack;
+     if(w.label===(L?L.ifLost:'Потеряется'))w.value=fill402(T402.rows.cancelLost,{X:title402(a.vacancy.title),IN:in402(q.country),D:since402(t402()+C402.retry)});
+    }
+   }
+  }
+ }catch(e){console.error(e);}
+ return r;
+};
+// Пока принятое предложение с переездом ждёт разрешения, прежняя заявка по найму в эту страну (без лотереи) не подаётся:
+// документы подаёт работодатель.
+function pending402(cc){
+ return (path16().jobApplications||[]).some(a=>isA402(a)&&a.status==='accepted'&&a.vacancy.abroad402.how==='move'&&a.vacancy.abroad402.cc===cc&&!(typeof permission16==='function'&&permission16(cc,'work')));
+}
+if(B402.applyPermit16)applyPermit16=function(kind,id,country,...rest){
+ try{if(on402()&&kind==='work'&&pending402(country)){if(typeof toast==='function')toast(fill402(T402.noApply,{IN:in402(country)}));return false;}}catch(e){console.error(e);}
+ return B402.applyPermit16.call(this,kind,id,country,...rest);
+};
 if(B402.advanceMonth)advanceMonth=function(...a){
  const out=B402.advanceMonth.apply(this,a);
  try{if(on402())permits402();}catch(e){console.error(e);}
@@ -290,6 +372,12 @@ try{if(typeof status16==='object'&&status16)status16.withdrawn402=T402.status;}c
 // ---------- выход на удалённую работу: работодатель — в другой стране ----------
 if(B402.startJob16)startJob16=function(id,...rest){
  const a=(s?.path16?.jobApplications||[]).find(q=>q&&q.id===id),before=s?.job;
+ try{
+  if(on402()&&isA402(a)&&a.status==='accepted'){
+   const v=a.vacancy,A=v.abroad402,w=wIdx402(v.country);
+   if(w&&Number.isFinite(A.w0)&&A.w0>0&&w>A.w0){v.salary=Math.round(fin402(v.salary)*w/A.w0);if(Number.isFinite(v.salaryFull28))v.salaryFull28=Math.round(v.salaryFull28*w/A.w0);A.w0=w;}
+  }
+ }catch(e){console.error(e);}
  const out=B402.startJob16.call(this,id,...rest);
  try{
   if(on402()&&isA402(a)&&a.status==='employed'&&s.job&&s.job!==before){
@@ -316,6 +404,10 @@ function loses402(a){
 function permitRow402(a){
  const A=a.vacancy.abroad402;
  if(!A.need)return fill402(T402.rows.permitFree,{IN:in402(A.cc)});
+ if(a.adopt402){
+  const z=(path16().permitApplications||[]).find(q=>q&&q.id===a.adopt402);
+  if(z&&z.status==='submitted')return fill402(T402.rows.permitWait,{D:inM402(Math.max(t402(),permitEnd402(z)))});
+ }
  const q=sponsorApp402(a);
  if(q){
   if(q.status==='approved')return T402.rows.permitYes;
@@ -340,7 +432,7 @@ if(B402.vacancyBuild273)vacancyBuild273=function(v,a,ctx){
   if(a&&!['employed','withdrawn402','rejected','expired','cancelled'].includes(a.status)){
    const L=loses402(a);if(L)add.push({label:R.loses,value:L});
   }
-  if(A.how==='move'&&a&&['offered','accepted'].includes(a.status))add.push({label:R.move,value:R.moveText});
+  if(A.how==='move'&&a&&['offered','accepted'].includes(a.status)){const m=rows.find(r=>r&&r.label===R.move);if(m)m.value=R.moveText;else add.push({label:R.move,value:R.moveText});}
   const at=rows.findIndex(r=>r.label==='Получите');
   rows.splice(at<0?rows.length:at+1,0,...add);
   card.more=card.more||[];

@@ -149,6 +149,7 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
           if (!a) continue;
           const v = a.vacancy, A = v.abroad402, cur = s.job.salary;
           out.offer = { how: A.how, cc: A.cc, country: v.country, home: s.country, salary: v.salary, salE: A.salE, geo: A.geo, fx: fxRate86(A.cc), cur };
+          out.geoAlways = wageE402(s.country) >= wageE402(A.cc) ? A.geo === 1 : A.geo < 1; out.li = path16().lastInbound;
           out.calc = Math.abs(v.salary - A.salE * fxRate86(A.cc) * A.geo) <= fxRate86(A.cc) * A.geo * .6 + 2;
           const card = __card(a.id); out.card = card;
           out.iv = interviewChance273(a.probability); out.ivRoll = a.interviewRoll;
@@ -171,6 +172,8 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
         check(r.rand === 0 && r.randAcc === 0, '2. сборка предложения и принятие не тратят случайные числа игры', { rand: r.rand, acc: r.randAcc });
         check(r.card.same, '2. карточка предложения не пишет в s', r.card.diff);
         check(/там платят/i.test(r.card.text) && /где/i.test(r.card.text), '2. карточка: «Где», «Там платят»', r.card.text.slice(0, 600));
+        check(r.geoAlways, '2. удалённо из более богатой страны — ставку пересчитывают всегда (geo < 1)', r.offer);
+        check(r.li === -999, '2. отметку 297 (x.lastInbound) 402 не трогает', r.li);
         check(r.ivMatch, '2. шанс оффера на карточке = исход собеседования', { iv: r.iv, roll: r.ivRoll, st: r.st });
       }
       if (!BASE && r.job) {
@@ -179,6 +182,15 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
         check(!r.bad.length, '2. NaN нет', r.bad);
         check(r.rec.length >= 1, '2. запись «Зовут на работу · Страна»', r.rec);
       }
+      const g = await ev(b.pg, () => {
+        for (let i = 0; i < 40; i++) {
+          s.clock.ticks += 1; if (s.country !== 'ru') s.country = 'ru'; __job('developer', { langs: { en: 6, de: 5, fr: 4 } });
+          const a = __offer('remote'); if (!a) continue;
+          s.country = 'kz'; __month(); const out = { st: a.status, rec: s.log.slice(0, 20).map(e => e.title + ': ' + e.text).filter(t => /^Предложение отозвано · /.test(t)) }; s.country = 'ru'; return out;
+        }
+        return { none: 1 };
+      });
+      if (!BASE) check(g.st === 'withdrawn402' && g.rec?.length >= 1 && /переехали/.test(g.rec[0]), '2. уехали из страны до выхода на удалённую работу — предложение снято с записью', g);
       check(!b.errors.length, '2. ошибок страницы нет', b.errors);
       await b.ctx.close();
     }
@@ -196,7 +208,8 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
           if (!A.need || A.roll >= A.p) continue;          // нужен случай «разрешение нужно и дадут»
           out.offer = { cc: A.cc, city: A.city, country: v.country, m: A.m, p: A.p, roll: A.roll, salary: v.salary };
           a.interviewRoll = 0; const st = __interview(a.id); if (st !== 'offered') continue;
-          out.card = __card(a.id);
+          out.card = __card(a.id); out.moveRows = (out.card.text.match(/\nПЕРЕЕЗД\n|\nПереезд\n/gi) || []).length;
+          out.w = wIdx402(v.country); if (out.w) { v.abroad402.w0 = v.abroad402.w0 * .9; }
           const fee = s.cash; acceptJob16(a.id); __close();
           const q = path16().permitApplications.find(z => z.sponsor402 === a.id);
           out.permit = q ? { p: q.probability, roll: q.roll, status: q.status, country: q.country } : null;
@@ -208,7 +221,7 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
           out.queued = queueMove68('work', a.id, 'room'); __close();
           for (let k = 0; k < 3 && s.country !== A.cc; k++) __month();
           out.moved = s.country === A.cc && residenceCity() === A.city;
-          { const T = window.toast; window.toast = m => { out.toast = m; }; try { out.why = jobEligibility16(v).why; out.perm = permission16(s.country, 'work'); out.city = [residenceCity(), v.city]; startJob16(a.id); } finally { window.toast = T; } } __close();
+          { const T = window.toast; window.toast = m => { out.toast = m; }; try { out.why = jobEligibility16(v).why; out.perm = permission16(s.country, 'work'); out.city = [residenceCity(), v.city]; out.shown = v.salary; startJob16(a.id); } finally { window.toast = T; } } __close();
           out.job = { country: s.job?.workplace?.country, salary: s.job?.salary, status: a.status };
           out.fc = __fcFact(2); out.bad = __bad();
           break;
@@ -217,11 +230,12 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
       });
       check(!!r.offer && r.offer.country === r.offer.cc, '3а. с переездом: вакансия — в стране работодателя', r);
       if (!BASE && r.offer) {
+        check(r.moveRows === 1, '3а. на карточке одна строка «Переезд»', { n: r.moveRows });
         check(/разрешение на работу/i.test(r.card.text) && r.card.text.includes(Math.round(r.offer.p * 100) + '%') && r.card.same, '3а. карточка: разрешение — срок и шанс; отрисовка не пишет', r.card.text.slice(0, 800));
         check(r.permit && r.permit.p === r.offer.p && r.permit.roll === r.offer.roll && r.permit.country === r.offer.cc && r.dur === r.offer.m && r.fee, '3а. принять — заявка на разрешение: шанс и срок как на карточке, сбор не списан', r);
         check(r.status === 'approved' && r.permits >= 1, '3а. бросок < шанса — разрешение одобрено', r);
         check(r.queued && r.moved, '3а. переезд прежним путём (queueMove68 → finishMove16)', r);
-        check(r.job && r.job.country === r.offer.cc && r.job.salary === r.offer.salary && r.job.status === "employed", "3а. выход на работу: зарплата как на карточке", { job: r.job, toast: r.toast, why: r.why, perm: r.perm, city: r.city });
+        check(r.job && r.job.country === r.offer.cc && r.job.salary === r.shown && (!r.w || r.shown >= r.offer.salary / .9 - 2) && r.job.status === "employed", "3а. выход на работу: зарплата как на карточке, проиндексирована по зарплатам 294 страны работодателя", { job: r.job, shown: r.shown, offer: r.offer, w: r.w, toast: r.toast, why: r.why });
         check(r.fc && r.fc.F.every((f, i) => Math.abs(f - r.fc.fact[i]) < 1), '3а. прогноз = факт 2 месяца после выхода', r.fc);
         check(!r.bad?.length, '3а. NaN нет', r.bad);
       }
@@ -247,6 +261,49 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
         check(r2.status === 'withdrawn402' && r2.rec?.length >= 1, '3б. бросок ≥ шанса — отказ: предложение отозвано, запись', r2);
         check(r2.retry >= 10, '3б. новая заявка по найму в эту страну — через год', r2);
       }
+      // в) отменили дело «Разрешение» — предложение отозвано; окно отмены без «сбора» и «Снова подать»; обхода нет
+      const r3 = await ev(b.pg, () => {
+        for (let i = 0; i < 60; i++) {
+          s.clock.ticks += 1; if (s.country !== 'ru') s.country = 'ru';
+          __job('logistics', { langs: { en: 6, de: 6, fr: 6, es: 6 } });
+          const a = __offer('move'); if (!a) continue; const A = a.vacancy.abroad402; if (!A.need) continue;
+          a.interviewRoll = 0; if (__interview(a.id) !== 'offered') continue;
+          acceptJob16(a.id); __close();
+          const q = path16().permitApplications.find(z => z.sponsor402 === a.id), tk = s.clock.tasks.find(z => z.kind === 'pathPermit' && z.application === q.id);
+          const rows = cancelRows27576(tk).rows.map(w => w.label + ': ' + w.value);
+          const T = window.toast; window.toast = () => {}; const other = applyPermit16('work', a.id, A.cc); window.toast = T;
+          cancelTask(tk.id); __close();
+          const out = { rows, other, st: a.status, q: q.status, rec: s.log.slice(0, 10).map(e => e.title).filter(t => /^Предложение отозвано · /.test(t)), retry: path16().retry['permit-work-' + A.cc] - s.clock.ticks };
+          window.toast = () => {}; out.after = applyPermit16('work', a.id, A.cc); window.toast = T;
+          return out;
+        }
+        return { none: 1 };
+      });
+      if (!BASE) {
+        check(r3.st === 'withdrawn402' && r3.rec?.length >= 1 && r3.retry >= 10, '3в. отменили оформление разрешения — предложение отозвано, запись, повтор через год', r3);
+        check(r3.other === false && r3.after === false, '3в. пока предложение ждёт разрешения (и после отзыва) прежняя заявка без лотереи не подаётся', r3);
+        check(r3.rows && !r3.rows.some(w => /^Снова подать/.test(w)) && r3.rows.some(w => /^Потеряется: предложение «/.test(w)) && r3.rows.some(w => /работодатель/.test(w) && /^Вернётся/.test(w)), '3в. окно отмены: потеряется предложение, сбор — работодателя, без «Снова подать»', r3.rows);
+      }
+      // г) ваша заявка в эту страну уже рассматривается — работодатель её ждёт; отказ — подаёт сам
+      const r4 = await ev(b.pg, () => {
+        for (let i = 0; i < 60; i++) {
+          s.clock.ticks += 1; if (s.country !== 'ru') s.country = 'ru';
+          __job('logistics', { langs: { en: 6, de: 6, fr: 6, es: 6 } });
+          const a = __offer('move'); if (!a) continue; const A = a.vacancy.abroad402; if (!A.need) continue;
+          a.interviewRoll = 0; if (__interview(a.id) !== 'offered') continue;
+          const X = path16(); X.permitApplications = X.permitApplications.filter(z => z.status !== 'submitted' || z.country !== A.cc);
+          const ex = { id: 'permit-t402', kind: 'family', source: 'x', country: A.cc, probability: 1, roll: 0, status: 'submitted', started68: s.clock.ticks };
+          X.permitApplications.push(ex);
+          acceptJob16(a.id); __close();
+          const out = { adopt: a.adopt402, own: !!X.permitApplications.find(z => z.sponsor402 === a.id), rec: s.log.slice(0, 6).map(e => e.text).filter(t => /ждёт этого решения/.test(t)).length };
+          out.cardOk = /уже рассматривается/i.test(__card(a.id).text);
+          ex.status = 'rejected'; __month();
+          out.after = !!X.permitApplications.find(z => z.sponsor402 === a.id && z.status === 'submitted');
+          return out;
+        }
+        return { none: 1 };
+      });
+      if (!BASE) check(r4.adopt === 'permit-t402' && !r4.own && r4.rec === 1 && r4.cardOk && r4.after, '3г. заявка уже подана — работодатель ждёт её (карточка и запись правдивы); отказ — подаёт сам', r4);
       check(!b.errors.length, '3. ошибок страницы нет', b.errors);
       await b.ctx.close();
     }
