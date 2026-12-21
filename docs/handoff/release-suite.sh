@@ -290,6 +290,9 @@ run verify387_ae.inf node tools/verify387_ae.js
 run verify387_ae env INF=off node tools/verify387_ae.js
 run passport_new_ae env CC=ae node tools/country_passport.js --check-new
 run verify_newcountry_ae env CC=ae REF=d146637b node tools/verify_newcountry.js   # REF — сборка 384 (последняя с ae ready:false)
+# 402 «Предложение работы из другой страны»: удалённо из дома (зарплата как 336) и с переездом (разрешение оформляет работодатель — срок и шанс на карточке = исход, отказ — предложение отозвано); карточка не пишет в s; прогноз = факт после выхода; без флага — s побайтово.
+run verify402_abroad.inf node tools/verify402_abroad.js
+run verify402_abroad env INF=off node tools/verify402_abroad.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

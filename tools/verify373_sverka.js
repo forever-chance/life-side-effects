@@ -86,7 +86,7 @@ async function page(browser, { country = 'ru', seed = 373, gender = 'f', age = 3
     check(!BASE && /'fixes373-data\.js'/.test(D('tools/text_audit.py')), '0. text_audit: fixes373-data.js в LIVE_DATA');
     const src = D('fixes373.js') + D('fixes373-data.js');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src), '0. fixes373 — без Math.random и lookbehind');
-    check(!BASE && /Текущая сборка — 3(7[3-9]|[89]\d)/.test(D('CLAUDE.md')) && /Сверка №22 с 373/.test(D('CLAUDE.md')), '0. CLAUDE.md: сборка 373 и пункт «Сверка №22 с 373»');
+    check(!BASE && /Текущая сборка — (3(7[3-9]|[89]\d)|4\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /Сверка №22 с 373/.test(D('CLAUDE.md')), '0. CLAUDE.md: сборка 373 и пункт «Сверка №22 с 373»');
     check(!BASE && /verify373_sverka/.test(D('docs/handoff/release-suite.sh')) && /verify346_prof/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify373 и verify346');
   }
 
