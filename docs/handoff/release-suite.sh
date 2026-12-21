@@ -277,6 +277,9 @@ run verify390_nk.inf node tools/verify390_nk.js
 run verify390_nk env INF=off node tools/verify390_nk.js
 run verify393_oil.inf node tools/verify393_oil.js
 run verify393_oil env INF=off node tools/verify393_oil.js
+# 403 «Обучение»: движок подсветки, старт «Первые шаги» и «С чего начать», проводник, туры по разделам и плашка «Впервые здесь?»; без флага — s побайтово.
+run verify403_learn.inf node tools/verify403_learn.js
+run verify403_learn env INF=off node tools/verify403_learn.js
 # 388 «Сверка №24»: решения героя 382 не «прямые» для режиссёра, принятое место истекает, ОАЭ — кем рождается герой, пенсия гражданам, транслитерация.
 run verify388_sverka.inf node tools/verify388_sverka.js
 run verify388_sverka env INF=off node tools/verify388_sverka.js
