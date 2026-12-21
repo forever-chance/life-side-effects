@@ -298,6 +298,9 @@ run verify_newcountry_ae env CC=ae REF=d146637b node tools/verify_newcountry.js 
 # 396 «Филиппины, К0»: ph в реестре с ready:false, язык наготове; жизни других стран побайтово — с индексом и INF=off.
 run verify396_ph.inf node tools/verify396_ph.js
 run verify396_ph env INF=off node tools/verify396_ph.js
+# 402 «Предложение работы из другой страны»: удалённо из дома (зарплата как 336) и с переездом (разрешение оформляет работодатель — срок и шанс на карточке = исход, отказ — предложение отозвано); карточка не пишет в s; прогноз = факт после выхода; без флага — s побайтово.
+run verify402_abroad.inf node tools/verify402_abroad.js
+run verify402_abroad env INF=off node tools/verify402_abroad.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
