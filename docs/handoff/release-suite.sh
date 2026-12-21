@@ -212,6 +212,8 @@ run verify359_wedding.inf node tools/verify359_wedding.js
 run verify359_wedding env INF=off node tools/verify359_wedding.js
 run verify361_bday.inf node tools/verify361_bday.js
 run verify361_bday env INF=off node tools/verify361_bday.js
+run verify401_gift.inf node tools/verify401_gift.js
+run verify401_gift env INF=off node tools/verify401_gift.js
 run verify362_kz.inf node tools/verify362_kz.js
 run verify362_kz env INF=off node tools/verify362_kz.js
 run verify363_step.inf node tools/verify363_step.js

@@ -226,7 +226,7 @@ const EXTRA361 = () => {
     check(!r.error && r.snap0, '2. первый месяц — снимок состояния', r.error || r.snap0);
     check(r.items && r.items.length === 1 && /^День рождения · /.test(r.items[0]) && /исполняется 6 лет/.test(r.items[0]), '2. пункт «День рождения · Имя» в месяц дня рождения', r.items);
     check(r.rand2 === 0 && r.write2 && r.write2.length === 0, '2. окно не пишет и случайных чисел не тратит', { rand: r.rand2, w: r.write2 });
-    check(r.labels2 && r.labels2.some(l => /^Праздник дома · /.test(l)) && r.labels2.some(l => /^Тихо, в семье · /.test(l)) && r.labels2.includes('Не отмечать') && /Чего хочет/.test(r.modal2 || ''), '2. варианты праздника и «Чего хочет»', r.labels2);
+    check(r.labels2 && r.labels2.some(l => /^Праздник дома · /.test(l)) && r.labels2.some(l => /^Тихо, в семье · /.test(l)) && r.labels2.includes('Не отмечать') && /Чего хочет/i.test(r.modal2 || '') /* 401: «Масло» пишет подписи строк заглавными (text-transform), innerText — тоже */, '2. варианты праздника и «Чего хочет»', r.labels2);
     check(r.spent2 && r.spent2.price > 0 && r.spent2.price === r.spent2.spent, '2. цена на кнопке = списание', r.spent2);
     check(r.task2 && r.task2.h === 4 && r.task2.d === 1, '2. подготовка — дело на месяц с часами', r.task2);
     check(r.after2 === 0, '2. пункт ушёл после выбора', r.after2);
