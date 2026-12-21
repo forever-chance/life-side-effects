@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""395.8: нарезка листов владелицы (прозрачный фон, 7 возрастов: 4 сверху, 3 снизу; или 6 на листе + отдельная «16–39»)
+на стадии portraits34/<id>/<стадия>.webp — тем же способом, что в 392.
+
+  python3 tools/portraits3958_cut.py ПАПКА_С_ЛИСТАМИ [--out ПАПКА] [--only ИМЯ_ЛИСТА]   (нужны Pillow, numpy, scipy)
+
+Фигуры — связные области альфы (альфа >= 40, расширение на 14 px, чтобы пиксельные крошки остались с фигурой),
+мелкие куски и полупрозрачная дымка — к ближайшей фигуре. Альфа < 12 — фон (у листов ChatGPT вокруг фигур бледная дымка),
+альфа >= 250 — 255. Лист на белом фоне (02_08) — белое от края кадра становится прозрачным (cutout из 275.50).
+Порядок: верхний ряд слева направо, потом нижний. Поля 6 px, высота до 480, webp quality 90 / alpha 100.
+Листы в репозиторий не кладутся (как в 392), сюда — только сопоставление «лист → портрет».
+"""
+import os, sys, importlib.util
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOP7 = ['baby', 'toddler', 'child', 'teen']
+BOT7 = ['adult', 'mature', 'senior']
+TOP6 = ['baby', 'toddler', 'child']
+BOT6 = ['teen', 'mature', 'senior']
+
+# лист -> (id портрета, раскладка); 'single' — один человек на листе (отдельная «16–39» к листу из шести)
+SHEETS = {
+    'Portrait_02_08_reset_v2.png': ('portrait-1-07', 7),
+    'Portrait_02_09_ages_v6.png': ('portrait-1-09', 7),
+    'Portrait_02_10_ages.png': ('portrait-3-08', 7),
+    'Portrait_03_01_ages_v5.png': ('portrait-id-226-2-5', 7),
+    'Portrait_03_05_ages_v3.png': ('portrait-3-09', 7),
+    'Portrait_05_01_ages_v2.png': ('portrait-mixed-236-2-1', 7),
+    'Portrait_05_03_ages_v2.png': ('portrait-in-164-08', 7),
+    'Portrait_05_05_ages.png': ('portrait-ru-300-1-10', 7),  # новый: на старые не ложится (светлокожих мужчин русского происхождения в каталоге — один)
+    'Portrait_05_06_ages.png': ('portrait-tr-233-2-1', 7),
+    'Portrait_05_10_ages_v2.png': ('portrait-it-228-1-3', 7),
+    'Portrait_07_01_ages.png': ('portrait-3-06', 7),
+    'Без названия (1).png': ('portrait-th-101-01', 7),
+    'Один человек в шести возрастах.png': ('portrait-eg-164-02', 6),
+    'Изображение ChatGPT 21 дек. 2026 г., 03_03_49.png': ('portrait-eg-164-02', 'single'),
+    'Шесть возрастов одного лица.png': ('portrait-eg-164-08', 6),
+    'Изображение ChatGPT 21 дек. 2026 г., 03_03_35.png': ('portrait-eg-164-08', 'single'),
+    '1.webp': ('portrait-5-01', 7),  # лист из сообщения (не из архива)
+}
+# 02_01…02_07 — те же перерисовки, что легли в 392 (4-07, no-164-07, it-230-1-3, 5-09, it-228-2-3, mixed-231-2-2,
+# pl-163-05): нарезаны и сравнены с файлами 392 — те же картинки, не перекладываются.
+SAME392 = {
+    'Portrait_02_01_ages_v2.png': 'portrait-4-07', 'Portrait_02_02_ages_v3.png': 'portrait-no-164-07',
+    'Portrait_02_03_ages_v3.png': 'portrait-it-230-1-3', 'Portrait_02_04_ages.png': 'portrait-5-09',
+    'Portrait_02_05_ages.png': 'portrait-it-228-2-3', 'Portrait_02_06_ages.png': 'portrait-mixed-231-2-2',
+    'Portrait_02_07_ages_v2.png': 'portrait-pl-163-05',
+}
+PAD = 6
+MAXH = 480
+
+
+def load(path):
+    im = Image.open(path).convert('RGBA')
+    a = np.array(im)
+    if a[..., 3].min() == 255:  # лист на белом: прозрачный фон по cutout 275.50
+        spec = importlib.util.spec_from_file_location('c27550', os.path.join(ROOT, 'tools/portraits27550_cut.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        a = mod.cutout(a[..., :3])
+    a = a.copy()
+    a[a[..., 3] < 12] = 0
+    return a
+
+
+def figures(a, n):
+    al = a[..., 3]
+    solid = al >= 40
+    for it in (14, 8, 4, 2):  # фигуры на листах ChatGPT стоят вплотную по вертикали — расширение меньше, пока не разойдутся
+        lab, k = ndimage.label(ndimage.binary_dilation(solid, iterations=it))
+        sizes = ndimage.sum(solid, lab, range(1, k + 1))
+        if (sizes > 0.03 * solid.sum()).sum() >= n:
+            break
+    big = list(np.argsort(sizes)[::-1][:n] + 1)
+    keep = np.isin(lab, big)
+    # всё остальное непрозрачное — к ближайшей большой фигуре
+    _, (iy, ix) = ndimage.distance_transform_edt(~keep, return_indices=True)
+    owner = lab[iy, ix]
+    owner[al == 0] = 0
+    comps = []
+    for b in big:
+        ys, xs = np.where(owner == b)
+        comps.append((b, ys.mean(), xs.mean()))
+    return owner, comps
+
+
+def order(comps, ntop):
+    comps = sorted(comps, key=lambda c: c[1])
+    top = sorted(comps[:ntop], key=lambda c: c[2])
+    bot = sorted(comps[ntop:], key=lambda c: c[2])
+    return top + bot
+
+
+def save(a, mask, path):
+    ys, xs = np.where(mask)
+    y0, y1 = max(0, ys.min() - PAD), min(a.shape[0], ys.max() + PAD + 1)
+    x0, x1 = max(0, xs.min() - PAD), min(a.shape[1], xs.max() + PAD + 1)
+    sub = a[y0:y1, x0:x1].copy()
+    m = mask[y0:y1, x0:x1]
+    sub[~m] = 0
+    sub[..., 3] = np.where(sub[..., 3] >= 250, 255, sub[..., 3])
+    sub[:3] = 0; sub[-2:] = 0; sub[:, :2] = 0; sub[:, -2:] = 0  # фигура у края листа (лист ChatGPT срезан по низу): края картинки прозрачные
+    im = Image.fromarray(sub, 'RGBA')
+    if im.height > MAXH:
+        im = im.resize((round(im.width * MAXH / im.height), MAXH), Image.LANCZOS)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path, 'WEBP', quality=90, alpha_quality=100, method=6)
+    return im.size
+
+
+def cut(src, sheet, pid, kind, outdir):
+    a = load(os.path.join(src, sheet))
+    if kind == 'single':
+        owner, comps = figures(a, 1)
+        print(pid, 'adult', save(a, owner == comps[0][0], os.path.join(outdir, pid, 'adult.webp')))
+        return
+    n = 7 if kind == 7 else 6
+    stages = (TOP7 + BOT7) if n == 7 else (TOP6 + BOT6)
+    owner, comps = figures(a, n)
+    for st, c in zip(stages, order(comps, 4 if n == 7 else 3)):
+        print(pid, st, save(a, owner == c[0], os.path.join(outdir, pid, st + '.webp')))
+
+
+def main():
+    src = sys.argv[1]
+    outdir = os.path.join(ROOT, 'portraits34')
+    if '--out' in sys.argv:
+        outdir = sys.argv[sys.argv.index('--out') + 1]
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+    table = dict(SHEETS)
+    if '--same392' in sys.argv:
+        table = {k: (v, 7) for k, v in SAME392.items()}
+    for sheet, (pid, kind) in table.items():
+        if only and sheet != only:
+            continue
+        if not os.path.exists(os.path.join(src, sheet)):
+            print('нет листа', sheet)
+            continue
+        cut(src, sheet, pid, kind, outdir)
+
+
+if __name__ == '__main__':
+    main()

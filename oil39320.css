@@ -43,3 +43,33 @@ html.oil393 #app section.enterprise-panel152>.plus39317{transition:none!importan
 html.oil393 #app.playing .brand-logo37::before{color:var(--tx)!important}
 html.oil393 #app.playing .brand-logo37::after{color:var(--a3)!important}
 @media(max-width:700px){html.oil393 header .toplinks>button[onclick="openLives()"]{position:relative;top:-2px}html.oil393 header .toplinks>.more393{position:relative;top:-5px}}
+
+/* 393.36: «?» в шапке — снова на виду и на телефоне, слева от солнца и луны, в их размер и цвет (Помощь → «Пройти обучение заново») */
+html.oil393 #app header .toplinks>.help-icon181{display:inline-grid!important;place-items:center;position:relative!important;top:auto;right:auto;width:28px!important;min-width:28px;height:26px;padding:0!important;margin:0;background:none!important;color:var(--dim)!important;clip-path:none;border:0!important;box-shadow:none;font-weight:600;font-size:18px;line-height:1;order:0}
+html.oil393 #app header .toplinks>.help-icon181 span{color:inherit!important}
+html.oil393 #app header .toplinks>.help-icon181:is(:hover,:focus-visible){color:var(--tx)!important}
+/* 393.38: плавающая кнопка паузы — только на телефоне; на широком экране у часов есть «Продолжить» и пробел */
+@media(min-width:701px){html.oil393 .fab39317{display:none!important}}
+/* 393.37: раскрывашки («Подробнее», «Все языки», «Ещё фильтры»…) — с рыжим квадратом «+» / «−» слева и подписью цветом текста: раньше это была бледная строка, по которой не видно, что её можно открыть */
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary{list-style:none;display:flex!important;align-items:center;flex-wrap:wrap;gap:6px 10px;color:var(--tx)!important;cursor:pointer}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary::-webkit-details-marker{display:none}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary::after{content:none!important}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary::before{content:"+";flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;margin:0;background:var(--a3);color:#f6efe4;font:400 18px/1 Lora,serif;letter-spacing:0;text-transform:none;font-variant-caps:normal;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 2px),2px 100%)}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)[open]>summary::before{content:"−"}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary small{color:var(--dim)!important;margin-left:0!important}
+html.oil393 :is(#app,#modal) details:is(.more273,.more2733,.more27563,.more27525,.more2732,.needmore273,.all273,.filters2732,.space27566-more,.tuition-terms44,.document-history70,.language-help186,.housing-city-reference41,.place-reference190,.traits27542-box,.past27568-box,.view383-box,.goals296-box)>summary:is(:hover,:focus-visible){color:var(--a3)!important}
+/* 395.8: перерисовки с ?v=3958 — без наклейки, как ?v=392 (393) */
+html.oil393 img[src*="portraits34/"][src$="?v=3958"]{filter:none}
+@media(min-width:1001px){html.oil393 .center .ppl39313>article.person-card.far39313>.portrait-npc33 img[src$="?v=3958"]{filter:saturate(.45);opacity:.8}}
+@media(min-width:1001px){html.oil393 .center .ppl39313>article.person-card.old39313>.portrait-npc33 img[src$="?v=3958"]{filter:grayscale(.85);opacity:.55}}
+html.oil393 #modal.lv39313 .dead39313 .pic39313 img[src$="?v=3958"]{filter:grayscale(1)}
+/* 393.39: дипломы в «Учёбе» — строками «подпись — значение», как в документе, а не шестью тёмными плитками с переносами по слову */
+html.oil393 .study-record58{padding:14px 16px 10px}
+html.oil393 .study-record58 h4{margin:0 0 8px;font-size:19px;line-height:1.25}
+html.oil393 .study-record58 .fact-tiles20{display:block!important;margin:0}
+html.oil393 .study-record58 .fact-tiles20>div{display:grid!important;grid-template-columns:minmax(6.5em,34%) minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:6px 0!important;margin:0;background:none!important;border:0;border-radius:0;clip-path:none!important;box-shadow:none;border-bottom:1px dashed color-mix(in srgb,var(--dim) 40%,transparent)!important}
+html.oil393 .study-record58 .fact-tiles20>div:last-child{border-bottom:0!important}
+html.oil393 .study-record58 .fact-tiles20 dt{margin:0;font:500 11px/1.4 Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+html.oil393 .study-record58 .fact-tiles20 dd{margin:0;font-size:15px;line-height:1.35;color:var(--tx);overflow-wrap:break-word}
+html.oil393 #app header .toplinks>.help-icon181 span{display:grid;place-items:center;width:19px;height:19px;border:1.5px solid currentColor;border-radius:50%!important;font:600 12.5px/1 Lora,serif;box-sizing:border-box}
+html.oil393 #app header .toplinks>.help-icon181{top:-2px!important}

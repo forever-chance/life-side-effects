@@ -21,7 +21,8 @@ function oilHeader393(){const nav=document.querySelector('#app header .toplinks'
   t.innerHTML=`<button type="button" data-th="day" title="Светлая тема" aria-label="Светлая тема">${oilSun393}</button><button type="button" data-th="night" title="Тёмная тема" aria-label="Тёмная тема">${oilMoon393}</button>`;
   for(const b of t.querySelectorAll('button'))b.addEventListener('click',e=>{e.stopPropagation();oilSetTheme393(b.dataset.th);});
   nav.insertBefore(t,nav.firstChild);}
- if(!nav.querySelector('.more393')&&(nav.querySelector('.save-box275')||nav.querySelector('.help-icon181'))){const m=document.createElement('button');m.type='button';m.className='more393';m.setAttribute('aria-label','Ещё');m.textContent='…';
+ {const hp=nav.querySelector(':scope>.help-icon181'),tt=nav.querySelector('.thm393');if(hp&&tt&&tt.previousElementSibling!==hp)nav.insertBefore(hp,tt);} /* 393.36: «?» (Помощь, обучение заново) — снова на виду, слева от солнца и луны */
+ if(!nav.querySelector('.more393')&&nav.querySelector('.save-box275')){/* 393.36: «…» — только ради «Сохранить» */const m=document.createElement('button');m.type='button';m.className='more393';m.setAttribute('aria-label','Ещё');m.textContent='…';
   m.addEventListener('click',e=>{e.stopPropagation();oil393.menu=!oil393.menu;nav.classList.toggle('open393',oil393.menu);m.setAttribute('aria-expanded',String(oil393.menu));});nav.appendChild(m);}
  nav.classList.toggle('open393',oil393.menu);
  const th=oilTheme393();for(const b of nav.querySelectorAll('.thm393 button'))b.setAttribute('aria-pressed',String(b.dataset.th===th));}

@@ -8,7 +8,7 @@
     var st = nav.querySelector('.save-status275'), sv = nav.querySelector('.save-box275>button'), hp = nav.querySelector('.help-icon181');
     var h = '';
     if (sv) h += '<button type="button" role="menuitem" onclick="saveManually()">Сохранить</button>' + (st && st.textContent.trim() ? '<small>' + st.textContent.trim().replace(/[<&]/g, '') + '</small>' : '');
-    if (hp) h += '<button type="button" role="menuitem" onclick="helpMenu180()">Помощь</button>';
+    /* 393.36: «Помощь» — значком «?» в шапке, в «…» не дублируется */
     if (m.innerHTML !== h) m.innerHTML = h;
   }
   var base = window.render;

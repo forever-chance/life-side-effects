@@ -1,0 +1,5 @@
+'use strict';
+/* 395.8: новый портрет владелицы, который на старые не ложится (лист Portrait_05_05: короткие тёмные волосы, клетчатая рубашка) —
+   серия 300, portrait-ru-300-1-10 (светлокожих мужчин русского происхождения в каталоге был один). Нарезка — tools/portraits3958_cut.py.
+   Подключается сразу после fixes27550-data.js, до portraits33.js. */
+portraitCatalog33.push({"id":"portrait-ru-300-1-10","file":"portraits34/portrait-ru-300-1-10/adult.webp","presentation":"m","tone":"light","style":"varied","naturalHair":"dark","minAge":0,"imageVersion":"3958","ages":{"baby":"portraits34/portrait-ru-300-1-10/baby.webp","toddler":"portraits34/portrait-ru-300-1-10/toddler.webp","child":"portraits34/portrait-ru-300-1-10/child.webp","teen":"portraits34/portrait-ru-300-1-10/teen.webp","adult":"portraits34/portrait-ru-300-1-10/adult.webp","mature":"portraits34/portrait-ru-300-1-10/mature.webp","senior":"portraits34/portrait-ru-300-1-10/senior.webp"},"origins100":{"русское":9,"сербское":2,"польское":1},"sourceRow":1,"sourceColumn":10});

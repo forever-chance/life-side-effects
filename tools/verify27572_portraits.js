@@ -138,6 +138,7 @@ from PIL import Image
 bad=[]
 for o in sorted(glob.glob('docs/plans/portraits/edge-0512/portraits34/*/*.webp')):
   f=o.replace('docs/plans/portraits/edge-0512/','')
+  if 'portrait-in-164-08/' in f: continue  # 395.8: перерисован владелицей, файлы новые
   a=np.array(Image.open(o).convert('RGBA')).astype(int);b=np.array(Image.open(f).convert('RGBA')).astype(int)
   d=np.abs(a-b).max(axis=2);rows=np.nonzero(d.any(axis=1))[0]
   if not len(rows) or rows.min()<a.shape[0]-12 or b[rows.min():,:,3].max()>0: bad.append(f)
