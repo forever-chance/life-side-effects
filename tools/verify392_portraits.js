@@ -69,7 +69,7 @@ print(json.dumps(bad))`;
       const k = id.replace('portrait-', '');
       const r38 = portraitKids27538[id];
       if ((r38 && (r38[0] !== 'toddler' || r38[1] !== 'child')) || portraitTeens27540[id] || portraitAges27549[id] || portraitTopCut27549.some(x => x.startsWith(k + '/'))) out.rows.push(id);
-      if (a.imageVersion !== '392' && !(a.imageVersion === '3958' && id === 'portrait-5-01')) out.ver.push([id, a.imageVersion]); /* 395.8: 5-01 перерисован ещё раз — версия 3958 */
+      if (a.imageVersion !== '392') out.ver.push([id, a.imageVersion]);
       out.meta[id] = [a.tone, a.naturalHair || null];
     }
     out.others = portraitCatalog33.filter(a => !IDS.includes(a.id) && a.imageVersion === '392').length;
