@@ -285,6 +285,9 @@ run verify403_learn env INF=off node tools/verify403_learn.js
 # 404 «Вопросы и проводник»: 40 вопросов в «Найти действие» и «Помощи», проводник кликами до цели, «Как это исправить», «Перейти сразу»; без флага — s побайтово.
 run verify404_faq.inf node tools/verify404_faq.js
 run verify404_faq env INF=off node tools/verify404_faq.js
+# 405 «Обучение по возрастам»: блок «Что теперь можно» в окне возраста и «Новое в N лет», проводник до места, тур «Школа»; без флага — s побайтово.
+run verify405_age.inf node tools/verify405_age.js
+run verify405_age env INF=off node tools/verify405_age.js
 # 388 «Сверка №24»: решения героя 382 не «прямые» для режиссёра, принятое место истекает, ОАЭ — кем рождается герой, пенсия гражданам, транслитерация.
 run verify388_sverka.inf node tools/verify388_sverka.js
 run verify388_sverka env INF=off node tools/verify388_sverka.js
