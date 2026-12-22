@@ -65,6 +65,7 @@
    "radiographer": {"how": "регистрация рентгенолаборанта", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"},
    "primaryteacher": {"how": "допуск учителя", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "Н"},
    "speechtherapist": {"how": "регистрация логопеда", "fee": 0.006, "months": 2, "chance": 0.92, "conf": "Н"},
+   "langteacher": {"how": "допуск учителя", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "Н"},
    "schoolpsych": {"how": "регистрация психолога", "fee": 0.01, "months": 2, "chance": 0.9, "conf": "Н"},
    "socialpedagogue": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"},
    "guardianship": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"}
@@ -338,6 +339,9 @@
     "ar": {"how": "регистрация диплома профессорадо", "months": 1, "chance": 0.98, "conf": "С", "src": "374: регистрация диплома (матрикула), по памяти"},
     "ae": {"how": "лицензия учителя (экзамен по предмету и педагогике)", "months": 3, "chance": 0.8, "conf": "С", "src": "384: Teacher Licensing System с 2017, по памяти"},
     "ph": {"how": "экзамен учителей LET", "months": 4, "chance": 0.5, "conf": "С", "src": "397: Licensure Examination for Teachers — проходит около половины, по памяти"}
+   },
+   "langteacher": {
+    "ph": {"how": "экзамен учителей LET (специализация — английский)", "months": 4, "chance": 0.5, "conf": "С", "src": "399: на Филиппинах преподаватель языка в школе — учитель с лицензией LET (Republic Act 7836), по памяти"}
    },
    "speechtherapist": {
     "us": {"how": "экзамен на лицензию логопеда Praxis SLP и сертификат ASHA", "fee": 0.02, "chance": 0.85, "retry": 6, "conf": "С"},

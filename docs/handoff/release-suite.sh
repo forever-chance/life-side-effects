@@ -323,6 +323,11 @@ run verify3971_divorce env INF=off node tools/verify3971_divorce.js
 # 398 «Филиппины, Д2: живая страна»: частоты имён, праздники городов и рождественский сезон, смертность по траекториям ph, вкусы; жизни других стран побайтово — с индексом и INF=off.
 run verify398_ph.inf node tools/verify398_ph.js
 run verify398_ph env INF=off node tools/verify398_ph.js
+# 399 «Филиппины, Д3: культура и открытие»: фильмы, книги, пьесы, артисты, своё дело с театром; ready у ph снят — общий тест новой страны
+run verify399_ph.inf node tools/verify399_ph.js
+run verify399_ph env INF=off node tools/verify399_ph.js
+run passport_new_ph env CC=ph node tools/country_passport.js --check-new
+run verify_newcountry_ph env CC=ph REF=7a5e15d1 node tools/verify_newcountry.js   # REF — сборка 398 (слияние; последняя с ph ready:false)
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
