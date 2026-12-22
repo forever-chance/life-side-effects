@@ -25,7 +25,7 @@ const illness281List={
   months:6,care:{v:10,d:8,o:1,sick:30},c:'A'},
  stomach:{name:'Рак желудка',end:'рак желудка',kind:'cancer',min:40,w:[[40,.3],[70,.6],[90,.5]],smoke:1,cc:{jp:3,kr:3,cn:2.5,ru:1.5,kz:1.5},
   cure:[.45,.2],lead:[4,14],months:6,care:{v:10,d:16,o:1,sick:60},c:'B'},
- liver:{name:'Рак печени',end:'рак печени',kind:'cancer',min:40,w:[[40,.3],[70,.5],[90,.4]],drink:3,cc:{eg:3,cn:2.5,th:2.5,kr:1.5,id:1.5},
+ liver:{name:'Рак печени',end:'рак печени',kind:'cancer',min:40,w:[[40,.3],[70,.5],[90,.4]],drink:3,cc:{eg:3,cn:2.5,th:2.5,kr:1.5,id:1.5,ph:2 /* 398: гепатит B — рак печени у мужчин в числе первых (GLOBOCAN), В */},
   cure:[.25,.08],lead:[3,10],months:5,care:{v:10,d:16,o:.8,sick:60},c:'B'},
  blood:{name:'Лимфома',end:'лимфома',kind:'cancer',min:16,w:[[16,1],[40,.4],[70,.4],[90,.3]],cure:[.65,.25],lead:[4,18],months:8,
   care:{v:16,d:30,sick:90},c:'B'},
