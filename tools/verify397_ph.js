@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const det = require('./det27567.js');
 const ORD = require('./order_check');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
-const BASE = process.env.BASE === '1', REF = process.env.REF || 'b9606939', INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || '192e85e4' /* 397: коммит перед слиянием 397 (там уже 395.11, 401–403 — их портреты и окна меняют жизни; данных ph нет) */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
 const MONTHS = +(process.env.MONTHS || 60);
 const git = f => { try { return cp.execSync('git show ' + REF + ':' + f, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch (e) { return null; } };

@@ -296,8 +296,9 @@ run verify387_ae env INF=off node tools/verify387_ae.js
 run passport_new_ae env CC=ae node tools/country_passport.js --check-new
 run verify_newcountry_ae env CC=ae REF=d146637b node tools/verify_newcountry.js   # REF — сборка 384 (последняя с ae ready:false)
 # 396 «Филиппины, К0»: ph в реестре с ready:false, язык наготове; жизни других стран побайтово — с индексом и INF=off.
-run verify396_ph.inf node tools/verify396_ph.js
-run verify396_ph env INF=off node tools/verify396_ph.js
+# 396 §2 (жизни против 395.9) — только в своё время: после 395.11 портреты меняют жизни; данные ph проверяет 397 §4
+run verify396_ph.inf env ONLY=0,1 node tools/verify396_ph.js
+run verify396_ph env ONLY=0,1 INF=off node tools/verify396_ph.js
 # 402 «Предложение работы из другой страны»: удалённо из дома (зарплата как 336) и с переездом (разрешение оформляет работодатель — срок и шанс на карточке = исход, отказ — предложение отозвано); карточка не пишет в s; прогноз = факт после выхода; без флага — s побайтово.
 run verify402_abroad.inf node tools/verify402_abroad.js
 run verify402_abroad env INF=off node tools/verify402_abroad.js
