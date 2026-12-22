@@ -135,7 +135,9 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       s = JSON.parse(S0);
       const t = tax266(); t.business = 0; t.creative = 0; t.rent = C * (o.rentK ?? 1.5); t.arrears = 0; delete t.plan97; delete t.arrP97;
       if (o.arrK) { t.arrears = C * o.arrK; t.arrP97 = 1 / 1.1; }
-      const due = __due(k), res = at27514(k + 1, reserve97);
+      const due = __due(k);
+      // запас: с 395.10 — обязательные траты следующего месяца и налог с процентов (не меньше месяца корзины), до — месяц корзины
+      const res = typeof need39510 === 'function' ? Math.max(at27514(k + 1, reserve97), need39510(k + 1, due + at27514(k + 1, reserve97))) + itaxFact39510() : at27514(k + 1, reserve97);
       // подбор: деньги после месяца k (до налога) = налог + запас + d месяцев расходов
       let cash = due + res + 2 * C / 12;
       for (let it = 0; it < 4; it++) { s.cash = cash; const e = __end(k).end; cash += (due + res + o.d * C / 12) - e; }
@@ -145,7 +147,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       const rand = Math.random; Math.random = __calm(rand); const fact = []; let factFull = null;
       try { for (let i = 0; i < n; i++) { __month(); fact.push(Math.round(s.cash)); if (i === k - 1) factFull = !(s.tax266.plan97 && s.tax266.plan97.from === s.clock.ticks + 1); } } finally { Math.random = rand; }
       const fcFull = /налог за год/.test(F[k - 1].notes.join(';')) && !/недоимка — рассрочкой/.test(F[k - 1].notes.join(';'));
-      return { d: o.d, due: Math.round(due), res: Math.round(res), c0: Math.round(cash), F: F.map(f => Math.round(f.cash)), fact,
+      return { d: o.d, age: s.age, due: Math.round(due), res: Math.round(res), c0: Math.round(cash), F: F.map(f => Math.round(f.cash)), fact,
         fcFull, factFull, notes: F.map(f => f.notes.join(';')).join(' | '), mbTax: Math.round(mb.tax344 || 0), Ftax: Math.round(F[0].tax || 0), bad: __bad(), plan: s.tax266.plan97 ? Math.round(s.tax266.arrears) : 0 };
     };
   });
@@ -162,7 +164,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
     }
     check(full > 0 && inst > 0, label + ': у порога есть и «целиком», и рассрочка', { full, inst });
   };
-  const DS = [-1.05, -0.6, -0.2, -0.05, 0.05, 0.2, 0.6]; // -1,05: после месяца денег меньше налога (без работы старый порог «по началу месяца» здесь платил целиком)
+  const DS = [-1.05, -0.6, -0.2, -0.05, 0.05, 0.2, 0.6, 1.2]; // -1,05: после месяца денег меньше налога (без работы старый порог «по началу месяца» здесь платил целиком)
   try {
     if (on(0)) {
       const order = ORD.scripts(INDEX0);
@@ -186,8 +188,14 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
         { n: '1з. практика 343', cc: 'de', adult: { job: false }, prep: 'prac' },
         { n: '1и. пенсия', cc: 'de', adult: { job: false, age: 70 }, prep: 'pension' },
         { n: '1к. авторские 326', cc: 'de', adult: { job: false }, prep: 'book' },
+        // проверка 395.10: у безработного съёмщика в ru, ar, kz настоящее «Уходит» больше месяца корзины
+        { n: '1л. без работы, съёмщик, ru', cc: 'ru', adult: { job: false } },
+        { n: '1м. без работы, съёмщик, ar', cc: 'ar', adult: { job: false } },
+        { n: '1н. без работы, съёмщик, kz', cc: 'kz', adult: { job: false } },
+        { n: '1о. 17 лет, день рождения — 18', cc: 'de', adult: { job: false, age: 17 }, prep: 'teen' },
       ];
       for (const cs of cases) {
+        if (process.env.CASE && !cs.n.includes(process.env.CASE)) continue;
         const { pg, ctx, errors } = await page(browser, { country: cs.cc, seed: 39510 });
         await setup(pg);
         const rows = await ev(pg, ([cs, DS]) => {
@@ -195,6 +203,8 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
           if (cs.prep === 'pension') { s.pension283.rec = { [s.country]: { m: 480, p: 480, x: 720 } }; for (let i = 0; i < 5; i++) __month(); }
           const C = c().cost;
           if (cs.prep === 'lavish') setLifestyle282('lavish');
+          // деньги к 18 (275.67) в день рождения заслонили бы порог — без них
+          if (cs.prep === 'teen' && typeof gift18Plan27567 === 'function') { const g0 = gift18Plan27567; gift18Plan27567 = function () { const P = g0(); P.give = 0; return P; }; }
           if (cs.prep === 'bill') { const T = s.clock.ticks, amt = Math.round(C * .6); const d = { id: 'bill39510-' + T, type: 'bill32', billKind32: 'disaster331', creditor32: 'Ремонт', country: s.country, balance: amt, principal: amt, rate: 0, payment: 0, paid: 0, missed: 0, started: T, due: T, history32: [{ tick: T, due: amt, paid: 0, added: amt }] }; d.repayment35 = { id: 'plan39510-' + T, status: 'active', remaining: amt, monthly: amt / 24, next: T + 1, expectedEnd: T + 24, missed: 0, history: [] }; d.status32 = 'scheduled'; s.debts.push(d); }
           if (cs.prep === 'prac') { s.cash = C * 3; if (!__start343('tutor', 20)) return { error: 'практика не началась' }; __close(); for (let i = 0; i < 3; i++) __month(); }
           if (cs.prep === 'book') {
@@ -210,6 +220,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
           for (const d of DS) { try { out.push(__case({ snap, d, k: 1, arrK: cs.arrK })); } catch (e) { out.push({ d, error: String(e.message || e) }); } }
           return out;
         }, [cs, DS]);
+        if (process.env.DEBUG) console.log(JSON.stringify(rows));
         sweep(cs.n, rows);
         await done(ctx, errors, cs.n);
       }
