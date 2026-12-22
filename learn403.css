@@ -91,3 +91,21 @@ html #modal details.lesson406 button.go406:hover{background:color-mix(in srgb,va
 html.oil393 #modal details.lesson406 button.go406{border-color:var(--accent,#c98b2e)!important}
 html.oil393 #app .clock-bar button.lesson406-chip{align-self:flex-start;width:max-content!important;min-width:0!important;max-width:100%;margin:4px 0 0;padding:3px 10px;border:0!important;background:var(--accent,#c98b2e)!important;color:#17130e!important;
  font:500 12px/18px Oswald,sans-serif;letter-spacing:.03em;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 2px),2px 100%)}
+
+/* 406.1: «Масло» — блоки обучения в окнах («Что теперь можно» 405, «Как это устроено» 406, плашка «Пройти обучение» 403):
+   вместо пунктирной рамки — бумажная плитка с рваным краем, заголовок — тёмная плашка, «Показать, где это» — короткая лента. */
+html.oil393 #modal .age405,html.oil393 #modal details.lesson406,html.oil393 .plate403{border:0!important;border-radius:0!important;background:var(--off)!important;clip-path:var(--torn1);padding:14px 18px 10px 18px!important;color:var(--tx)!important}
+html.oil393 #modal .age405 .h405,html.oil393 #modal details.lesson406>summary{display:inline-block;background:var(--pa);color:var(--pk);opacity:1;font:600 13px/1 Oswald,sans-serif;letter-spacing:.1em;padding:6px 10px 5px;margin:0 0 6px;clip-path:var(--tornR);transform:rotate(-1deg)}
+html.oil393 #modal details.lesson406>summary::marker{content:''}
+html.oil393 #modal details.lesson406>summary::before{content:'+ ';font-weight:700}
+html.oil393 #modal details.lesson406[open]>summary::before{content:'− '}
+html.oil393 #modal .age405 li,html.oil393 #modal details.lesson406 li{border-top:1px solid color-mix(in srgb,var(--tx) 14%,transparent);padding:9px 0 10px}
+html.oil393 #modal .age405 li:first-child,html.oil393 #modal details.lesson406 li:first-child{border-top:0}
+html.oil393 #modal .age405 li p,html.oil393 #modal details.lesson406 li p{color:var(--tx);line-height:1.45}
+html.oil393 #modal .age405 button.go405,html.oil393 #modal details.lesson406 button.go406{border:0!important;background:linear-gradient(90deg,var(--c2) 0 55%,color-mix(in srgb,var(--c2) 55%,#000) 100%)!important;color:#fff!important;clip-path:var(--tornS);font:500 17px/1 Oswald,sans-serif;letter-spacing:.04em;font-variant-caps:all-small-caps;padding:8px 30px 8px 14px;min-height:0;position:relative}
+html.oil393 #modal .age405 button.go405::after,html.oil393 #modal details.lesson406 button.go406::after{content:'';position:absolute;right:11px;top:50%;width:0;height:0;border-left:7px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;transform:translateY(-50%)}
+html.oil393 #modal .age405 button.go405:hover,html.oil393 #modal details.lesson406 button.go406:hover{filter:brightness(1.08)}
+html.oil393 #modal .age405 .why405,html.oil393 #modal details.lesson406 .why406{color:var(--dim);opacity:1;font-style:italic}
+html.oil393 .plate403 .b403 button{border:0!important;clip-path:var(--tornS);font:500 16px/1 Oswald,sans-serif;font-variant-caps:all-small-caps;letter-spacing:.04em;background:var(--off2)!important;color:var(--tx)!important}
+html.oil393 .plate403 .b403 button.pri403{background:linear-gradient(90deg,var(--c2) 0 55%,color-mix(in srgb,var(--c2) 55%,#000) 100%)!important;color:#fff!important}
+@media (max-width:600px){html.oil393 #modal .age405 button.go405,html.oil393 #modal details.lesson406 button.go406{min-height:40px}}
