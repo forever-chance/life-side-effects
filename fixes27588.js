@@ -372,7 +372,7 @@ function react88(w,p,consented){
  if(h88('leave|'+w.id+'|'+p.id+'|'+t)<x){
   const Q=tx88(pick88(T88.poly.wifeLeave,'wl|'+w.id+'|'+t),{N:w});
   let pl=null;try{pl=typeof endPair27579==='function'?endPair27579(w,'poly88'):null;}catch(e){console.error(e);}
-  if(!pl){w.role='Бывший партнер';w.cohabit=false;if(w.married){w.married=false;w.divorced=true;}}
+  if(!pl){w.role='Бывший партнер';w.cohabit=false;if(w.married&&!(typeof annulKeep3971==='function'&&annulKeep3971(w))/* 397.1: брак без развода остаётся */){w.married=false;w.divorced=true;}}
   if(w.wife27588)w.wife27588.end=t;
   rec88(T88.poly.recWifeLeave,{N:w,Q},'Семья');
   return 'leave';

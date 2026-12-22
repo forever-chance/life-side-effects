@@ -291,11 +291,66 @@ const okDiff = w => { const d = diffs(w); return d.length === 6 && d.every(x => 
         check(!errors.length, '2ж. ' + label + ': ошибок страницы нет', errors.slice(0, 3));
         await ctx.close();
       }
+      // 2и. Проверка 397.1: ультиматум «поженимся», суд и «Начать заново», смерть супруга, наследство в обе стороны,
+      // гражданство без записи, однополый брак из-за границы, повторный конец пары, откат.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 39719, age: '18' });
+        const r = await ev(pg, () => {
+          const o = {};
+          __adult(); __month();
+          const P = __pair(__pickId('rb3971-', true));
+          breakup(P.id); __click(/^Расстаться$/); __close();
+          o.again = { pl: endPair27579(P, 'test'), married: P.married };
+          o.heirBack = spouse58(P.id);
+          // ультиматум 275.85 с новым партнёром
+          const Q = __person('Партнер', 80, 31, P.gender, 'nq3971u'); Q.partnerSince = s.year - 6; Q.lastVisit = s.year;
+          o.ult = { why: myUltWhy85(Q, 'marry'), made: makeUlt85(Q, 'marry'), };
+          marry85(Q); o.ult.married = Q.married;
+          // суд, поданный порознь, и «Начать заново»
+          Q.role = 'Знакомый';
+          const q = quote3971(P); s.cash = q.fee * 3;
+          marriageDialog(P.id); __click(/^Признать брак недействительным/); __close();
+          const cash1 = s.cash;
+          backMenu27584(P.id); o.backText = __modal(); __close();
+          P.role = 'Партнер'; delete P.pair27579; P.cohabit = true;
+          for (let i = 0; i < q.months + 2 && s.div3971.c[P.id].st === 'open'; i++) __month();
+          o.back = { st: s.div3971.c[P.id].st, b: s.div3971.c[P.id].back, married: P.married, rec: __rec(/^Суд прекращён · /), refund: s.cash - cash1 > q.fee / 2 };
+          // смерть супруга, с которым живёте порознь: вдовство, починки 275.79/275.83 брак не снимают
+          breakup(P.id); __click(/^Расстаться$/); __close();
+          P.alive = false; P.died54 = s.clock.ticks; __month();
+          o.dead = { mark: s.div3971.sep[P.id], married: P.married };
+          wedFix27583(); repair27579();
+          o.dead.after = P.married; o.dead.bio = (bioRows().find(r => r[0] === 'marital') || [])[2];
+          // откат: прежняя сборка сняла брак — при открытии возвращается
+          P.married = false; P.divorced = true; s.fix27579 = s.fix27579 || {}; s.fix27579.wed = [P.id];
+          fixSep3971(); o.fix = { married: P.married, divorced: P.divorced, wed: s.fix27579.wed.includes(P.id) };
+          // гражданство без записи
+          const X = __person('Знакомый', 50, 30, 'm'); delete X.citizenships; X.married = true; X.lastMove = { from: 'us' };
+          o.cit1 = mode3971(X); delete X.lastMove; X.residence61 = { t: 1 }; o.cit2 = mode3971(X); delete X.residence61; o.cit3 = mode3971(X);
+          // однополый брак из-за границы
+          const W = __person('Партнер', 70, 31, s.gender, 'ss3971'); W.married = true;
+          o.same = mode3971(W);
+          marriageDialog(W.id); o.sameWin = { dis: !!__btn(/^Развестись$/)?.disabled, text: __modal() }; __close();
+          o.bad = __bad();
+          return o;
+        });
+        check(!r.error && r.again.pl === null && r.again.married, '2и. повторный конец пары в тот же тик — «нового» конца нет, брак остаётся', r.error || r.again);
+        check(!r.error && r.heirBack === 'player', '2и. наследство в обе стороны: умрёт супруг, с которым живёте порознь, — наследник вы', r.heirBack);
+        check(!r.error && /ещё в браке/.test(r.ult.why || '') && r.ult.made === null && !r.ult.married, '2и. ультиматум «поженимся» 275.85 при браке без развода — нельзя: причина, ультиматума нет, marry85 молчит', r.ult);
+        check(!r.error && /дело прекратят/.test(r.backText) && r.back.st === 'void' && r.back.b === 1 && r.back.married && !!r.back.rec && !r.back.refund, '2и. суд подан порознь, потом снова вместе: в «Начать заново» — строка, к сроку дело прекращено, брак остаётся, деньги не возвращаются', [r.backText, r.back]);
+        check(!r.error && r.dead.mark && Number.isFinite(r.dead.mark.dead) && r.dead.married && r.dead.after && /Вдовство/.test(r.dead.bio || ''), '2и. супруг умер, живя порознь: отметка с dead, брак остаётся и после починок 275.79/275.83 — вдовство', r.dead);
+        check(!r.error && r.fix.married && r.fix.divorced === undefined && !r.fix.wed, '2и. откат снял брак — при открытии (fixSep3971) брак возвращается, развод снят', r.fix);
+        check(!r.error && r.cit1 === 'foreign' && r.cit2 === 'foreign' && r.cit3 === 'annul', '2и. гражданство без записи — как spouseAnchor2756: переехал из другой страны или приехал к вам — иностранец, иначе по паспорту', [r.cit1, r.cit2, r.cit3]);
+        check(!r.error && r.same === 'samesex' && !r.sameWin.dis && /пар одного пола не признают/.test(r.sameWin.text), '2и. однополый брак из-за границы: здесь его не признают — расторгают по закону страны брака, «Развестись» доступна', [r.same, r.sameWin]);
+        check(!r.error && !r.bad.length, '2и. без NaN', r.bad);
+        check(!errors.length, '2и. ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
       // 2з. Без флага (под webdriver) на Филиппинах — всё как раньше.
       {
         const { pg, ctx, errors } = await page(browser, { seed: 39715, age: '18', on: false });
-        const r = await ev(pg, () => { __adult(); __month(); const P = __pair('off3971'); marriageDialog(P.id); const o = { dis: !!__btn(/^Развестись$/)?.disabled, court: !!__btn(/^Признать брак/) }; __close(); breakup(P.id); __click(/^Расстаться$/); __close(); o.married = P.married; o.st = !!s.div3971; return o; });
-        check(!r.error && !r.dis && !r.court && !r.married && !r.st, '2з. без window.__divorce3971On — «Развестись» и расставание как до 397.1', r.error || r);
+        const r = await ev(pg, () => { __adult(); __month(); const P = __pair('off3971'); marriageDialog(P.id); const o = { dis: !!__btn(/^Развестись$/)?.disabled, court: !!__btn(/^Признать брак/) }; __close(); breakup(P.id); __click(/^Расстаться$/); __close(); o.married = P.married; o.st = !!s.div3971; o.news = !!news333Kinds.divorce397 || news333Real.some(e => e.id === 'ph-div24'); return o; });
+        check(!r.error && !r.dis && !r.court && !r.married && !r.st && !r.news, '2з. без window.__divorce3971On — «Развестись» и расставание как до 397.1, новостей 397.1 нет', r.error || r);
         check(!errors.length, '2з. ошибок страницы нет', errors.slice(0, 3));
         await ctx.close();
       }

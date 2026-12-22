@@ -20,7 +20,8 @@
 const B3971={};
 for(const k of ['endPair27579','tail27579','breakupMenu27579','marriageDialog','respondInitiative68','initiativeWhy68',
  'initiativeMenu68','autonomousMonth','wedFix27583','repair27579','reviewFamilyPermit174','spouse58','kinLabel2757',
- 'bioRows','mustFree277','transformLife274','make333','apply333','romanceMenu'])
+ 'bioRows','mustFree277','transformLife274','make333','apply333','romanceMenu','myUltWhy85','makeUlt85','marry85',
+ 'backMenu27584','continueHome274'])
  B3971[k]=typeof window[k]==='function'?window[k]:null;
 const C3971=divorce3971Cfg,Z3971={ini:null,perm:null};
 function on3971(){return !(typeof navigator!=='undefined'&&navigator.webdriver&&!window.__divorce3971On);}
@@ -57,7 +58,15 @@ function divorceLaw397(cc=s?.country,year=s?.year){
 window.divorceLaw397=divorceLaw397;
 function moro3971(list){return Array.isArray(list)&&list.includes('моро');}
 function heroCit3971(cc){return (s.citizenships||[]).includes(cc)||s.citizenship===cc;}
-function pCit3971(P,cc){return Array.isArray(P.citizenships)&&P.citizenships.length?P.citizenships.includes(cc):(P.birthCountry||P.country)===cc;}
+// Гражданство супруга — как spouseAnchor2756 (275.6): записанное, иначе приехавший к вам (residence61) или переехавший из
+// другой страны (lastMove.from) здесь не гражданин, дальше — паспорта passports86.
+function pCit3971(P,cc){
+ if(Array.isArray(P.citizenships)&&P.citizenships.length)return P.citizenships.includes(cc);
+ if(P.citizenship)return P.citizenship===cc;
+ if(!P.birthCountry17&&(P.residence61||countries[P.lastMove?.from]&&P.lastMove.from!==cc))return false;
+ try{if(typeof passports86==='function')return passports86(P).includes(cc);}catch(e){}
+ return (P.birthCountry||P.country)===cc;
+}
 // Как может кончиться брак с P там, где вы живёте: 'divorce' — обычный развод, 'annul' — только суд,
 // 'muslim' — развод по мусульманскому праву, 'foreign' — брак с иностранцем (иностранный развод признают).
 function mode3971(P,cc=s?.country,year=s?.year){
@@ -66,10 +75,15 @@ function mode3971(P,cc=s?.country,year=s?.year){
  const L=divorceLaw3971[cc]||{};
  if(L.muslim==='divorce'&&(moro3971(s.origins)||moro3971(P.origins)))return 'muslim';
  if(L.foreign&&(!heroCit3971(cc)||!pCit3971(P,cc)))return 'foreign';
+ // Брак пары одного пола, заключённый за границей: здесь его не признают — расторгают по закону страны, где он заключён.
+ if(P.gender&&P.gender===s.gender){let v='marry';try{if(typeof law27580==='function')v=law27580(cc,year);}catch(e){}if(!['marry','union'].includes(v))return 'samesex';}
  return 'annul';
 }
 window.mode3971=mode3971;
 function annul3971(P){return on3971()&&!!P&&!!P.married&&P.alive!==false&&mode3971(P)==='annul';}
+// Брак этого супруга без развода сохраняется (старые запасные пути «если конца пары не вышло» его не снимают).
+function annulKeep3971(P){return on3971()&&!!P&&!!P.married&&(!!rd3971()?.sep?.[P.id]||annul3971(P));}
+window.annulKeep3971=annulKeep3971;
 // Супруг, с которым брак не расторгнут, а пары нет (живёте порознь), кроме id.
 function sepOther3971(except){
  const sep=rd3971()?.sep||{};
@@ -109,7 +123,7 @@ function file3971(id){
  const q=quote3971(P);if(courtWhy3971(P,q))return false;
  if(!spend231(q.fee,'Суд о признании брака недействительным'))return false;
  const T=t3971(),z=st3971();
- z.c[P.id]={t0:T,due:T+q.months,p:q.p,roll:q.roll,ok:q.ok?1:0,fee:q.fee,cc:s.country,n:q.n,st:'open'};
+ z.c[P.id]={t0:T,due:T+q.months,p:q.p,roll:q.roll,ok:q.ok?1:0,fee:q.fee,cc:s.country,n:q.n,st:'open',sep:P.role!=='Партнер'?1:0};
  try{remember(P,'суд о признании брака недействительным');}catch(e){}
  rec3971(T3971.rec.file,{N:P,S:money3971(q.fee),D:until3971(T+q.months),cc:s.country},'divorce3971');
  try{save();}catch(e){}
@@ -125,6 +139,8 @@ function courtMonth3971(){
   if(!c||c.st!=='open'||T<fin3971(c.due))continue;
   const P=person3971(id);
   if(!P||P.alive===false||!P.married){c.st='void';continue;} // овдовели, развелись в другой стране
+  // Подали, живя порознь, а к решению снова вместе («Начать заново» 275.84): дело прекращено, деньги не вернуть.
+  if(c.sep&&P.role==='Партнер'){c.st='void';c.back=1;rec3971(T3971.rec.back,{N:P,cc:s.country},'divorce3971');continue;}
   if(c.ok){
    c.st='yes';
    P.married=false;P.divorced=true;
@@ -141,7 +157,9 @@ function courtMonth3971(){
  // Пара снова вместе, брак расторгнут, человека нет — отметка «порознь» снимается.
  for(const id of Object.keys(z.sep||{})){
   const P=person3971(id);
-  if(!P||P.alive===false||!P.married||P.role==='Партнер')delete z.sep[id];
+  // Умер — вдовство, а не «бывший»: отметка остаётся (dead), починки 275.79/275.83 брак не снимают.
+  if(P&&P.alive===false&&P.married){if(z.sep[id]&&z.sep[id].dead==null)z.sep[id].dead=T;continue;}
+  if(!P||!P.married||P.role==='Партнер')delete z.sep[id];
  }
 }
 
@@ -155,6 +173,7 @@ if(B3971.endPair27579)endPair27579=function(P,...a){
  for(const pr of s.properties||[])if(pr&&pr.w341===P.id){pr.w341='h3971';hid.push(pr);}
  Z3971.perm=P.id;P.married=false;
  let out=null;
+ const again=rd3971()?.sep?.[P.id]?.t===t3971(); // уже расстались в этот же тик
  try{out=B3971.endPair27579.call(this,P,...a);}
  finally{
   P.married=true;
@@ -163,6 +182,8 @@ if(B3971.endPair27579)endPair27579=function(P,...a){
   for(const pr of hid)pr.w341=P.id;
   Z3971.perm=perm;
  }
+ // Повторный конец пары в тот же тик: «нового» конца нет (брак держат обёртки leave85/88 — annulKeep3971).
+ if(!out&&again)return null;
  try{const z=st3971();if(P.role!=='Партнер')z.sep[P.id]={t:t3971(),cc:s.country};}catch(e){console.error(e);}
  return {...(out||{wed:false,host:false,out:false,share:false,kids:[],leave:false}),sep3971:1,cc3971:s.country};
 };
@@ -198,8 +219,8 @@ if(B3971.breakupMenu27579)breakupMenu27579=function(P,...a){
 // ---------- Окно «Развод · Имя» и предложение брака ----------
 function divorceWin3971(P,m,text,opts){
  const cc=s.country;
- if(m==='muslim'||m==='foreign'){
-  const line=fill3971(m==='muslim'?T3971.lawMuslim:T3971.lawForeign,{N:P,cc});
+ if(m==='muslim'||m==='foreign'||m==='samesex'){
+  const line=fill3971(m==='muslim'?T3971.lawMuslim:m==='samesex'?T3971.lawSame:T3971.lawForeign,{N:P,cc});
   return {text:String(text||'')+'\n'+line,opts:opts.map(o=>o&&o.label==='Развестись'?{...o,hint:[o.hint,line].filter(Boolean).join(' · ')}:o)};
  }
  const z=rd3971()?.c?.[P.id],q=quote3971(P),why=courtWhy3971(P,q),wa=fill3971(T3971.why.annul,{cc});
@@ -306,10 +327,43 @@ if(B3971.romanceMenu)romanceMenu=function(...a){
  try{return B3971.romanceMenu.apply(this,a);}finally{menu65=m;}
 };
 // Наследник героя по закону: брак не расторгнут — супруг, даже если живёте порознь.
+// И в обратную сторону: умер супруг, с которым вы живёте порознь, — вы его наследник.
 if(B3971.spouse58)spouse58=function(id,...a){
  const r=B3971.spouse58.call(this,id,...a);
- if(r||id!=='player'||!on3971())return r;
- try{const sp=(s.people||[]).find(p=>sepNow3971(p));return sp?sp.id:r;}catch(e){return r;}
+ if(r||!on3971())return r;
+ try{
+  if(id!=='player'){const p=person3971(id);return p&&p.married&&p.role!=='Партнер'&&rd3971()?.sep?.[id]&&!s.dead?'player':r;}
+  const sp=(s.people||[]).find(p=>sepNow3971(p));return sp?sp.id:r;
+ }catch(e){return r;}
+};
+
+// ---------- Ультиматум «поженимся» 275.85: при браке, который не расторгнут, — нельзя ----------
+if(B3971.myUltWhy85)myUltWhy85=function(P,kind,...a){
+ if(kind==='marry'&&on3971()&&P){const sp=sepOther3971(P.id);if(sp)return remarryWhy3971(sp);}
+ return B3971.myUltWhy85.call(this,P,kind,...a);
+};
+if(B3971.makeUlt85)makeUlt85=function(P,kind,...a){
+ if(kind==='marry'&&on3971()&&P&&sepOther3971(P.id))return null;
+ return B3971.makeUlt85.call(this,P,kind,...a);
+};
+if(B3971.marry85)marry85=function(P,...a){
+ if(on3971()&&P&&!P.married&&sepOther3971(P.id))return;
+ return B3971.marry85.call(this,P,...a);
+};
+
+// ---------- «Начать заново» 275.84: суд, поданный порознь, прекратят ----------
+if(B3971.backMenu27584)backMenu27584=function(id,...a){
+ const call=()=>B3971.backMenu27584.call(this,id,...a);
+ const c=on3971()?rd3971()?.c?.[id]:null;
+ if(!c||c.st!=='open'||!c.sep)return call();
+ return withShow3971(t=>/^Начать заново · /.test(t),(t,text,opts)=>({text:String(text||'')+'\n'+T3971.status.back,opts}),call);
+};
+
+// ---------- Продолжение 274: супруг порознь не «жил вместе» с умершим ----------
+if(B3971.continueHome274)continueHome274=function(F,O,R,...a){
+ if(!R||!R.married||!O?.div3971?.sep?.[R.id])return B3971.continueHome274.call(this,F,O,R,...a);
+ R.married=false;
+ try{return B3971.continueHome274.call(this,F,O,R,...a);}finally{R.married=true;}
 };
 
 // ---------- Старые обёртки, которые снимают брак у «Бывшего партнёра» (275.79, 275.83) ----------
@@ -321,16 +375,26 @@ function keepSep3971(fn){
 }
 if(B3971.wedFix27583)wedFix27583=function(...a){return keepSep3971(()=>B3971.wedFix27583.apply(this,a));};
 if(B3971.repair27579)repair27579=function(...a){return keepSep3971(()=>B3971.repair27579.apply(this,a));};
-// Режим 'ls' (жизнь открыта раньше этого файла): брак, снятый починкой при загрузке, возвращается.
+// Брак, снятый починкой без нашей обёртки (режим 'ls' — при загрузке раньше этого файла; откат на прежнюю сборку без
+// прокладки), возвращается при открытии: супруг с отметкой, суд не признавал брак недействительным, и вы по-прежнему там,
+// где развода нет (развелись после переезда — не трогаем), или супруг умер (вдовство).
+function fixSep3971(){
+ if(typeof s==='undefined'||!s||!Array.isArray(s.people)||!s.div3971?.sep||!on3971())return;
+ for(const id of Object.keys(s.div3971.sep)){
+  const P=person3971(id);
+  if(!P||P.married||P.role!=='Бывший партнер'||s.div3971.c?.[id]?.st==='yes')continue;
+  if(!(P.alive===false||mode3971(P)==='annul'))continue;
+  P.married=true;delete P.divorced;
+  const w=s.fix27579?.wed;if(Array.isArray(w)&&w.includes(id))s.fix27579.wed=w.filter(x=>x!==id);
+ }
+}
 try{
- if(typeof s!=='undefined'&&s&&Array.isArray(s.people)&&s.div3971?.sep){
-  const w=s.fix27579?.wed;
-  for(const id of Object.keys(s.div3971.sep)){
-   const P=person3971(id);
-   if(P&&!P.married&&P.alive!==false&&P.role==='Бывший партнер'&&Array.isArray(w)&&w.includes(id)){P.married=true;s.fix27579.wed=w.filter(x=>x!==id);}
-  }
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
+  const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');
+  open27569.splice(i<0?open27569.length:i,0,['divorce3971.js',()=>fixSep3971()]);
  }
 }catch(e){console.error(e);}
+try{if(typeof s!=='undefined'&&s&&Array.isArray(s.people)&&s.people.length)fixSep3971();}catch(e){console.error(e);}
 
 // ---------- Продолжение 274: суды и отметки прежнего героя не переходят ----------
 if(B3971.transformLife274)transformLife274=function(F,O,...r){

@@ -235,3 +235,23 @@
   if (typeof s !== 'undefined' && s) sell();
  } catch (e) {}
 })();
+
+// 397.1: брак без развода (s.div3971.sep — супруг, с которым живёте порознь там, где развода нет) в прежней сборке
+// (офлайн-кэш, откат до 397.1). Починки 275.79 и 275.83 (repair27579, wedFix27583) при открытии снимают брак у любого
+// «Бывшего партнёра» — здесь брак таких супругов на время починки прячется, как делает новая сборка (keepSep3971).
+// В новой сборке (есть divorce3971Cfg) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q3971 || typeof divorce3971Cfg !== 'undefined') return;
+  window.__q3971 = 1;
+  var keep = function (fn) {
+   return function () {
+    var list = [], z = (typeof s !== 'undefined' && s && s.div3971 && s.div3971.sep) || null, i, p;
+    if (z && s.people) for (i = 0; i < s.people.length; i++) { p = s.people[i]; if (p && p.married && z[p.id]) { list.push(p); p.married = false; } }
+    try { return fn.apply(this, arguments); } finally { for (i = 0; i < list.length; i++) list[i].married = true; }
+   };
+  };
+  if (typeof wedFix27583 === 'function') wedFix27583 = keep(wedFix27583);
+  if (typeof repair27579 === 'function') repair27579 = keep(repair27579);
+ } catch (e) {}
+})();
