@@ -153,6 +153,7 @@ function soon408(kind,id){
 function decorSoon408(){
  const app=document.getElementById('app');if(!app||!s||s.dead)return;
  const on=firstYear408();
+ if(!on&&!app.querySelector('.soon408'))return;
  app.querySelectorAll('section.attention58 button[onclick^="openDecision24"]').forEach(b=>{
   const m=String(b.getAttribute('onclick')||'').match(/openDecision24\('([^']*)','([^']*)'\)/);
   const yes=on&&m&&soon408(m[1],m[2].replace(/&amp;/g,'&'));
@@ -294,16 +295,19 @@ if(B408.pinnedStrip59)pinnedStrip59=function(...a){
  try{if(/· 0\/5/.test(h))return h.replace('<div class="pinned-row59">','<p class="sub pin408">'+esc408(T408.pinEmpty)+'</p><div class="pinned-row59">');}catch(e){}
  return h;
 };
+const W408=(()=>{const id={},re=[];try{for(const [k,v] of Object.entries(T408.words))if(k[0]==='/')re.push([new RegExp(k.slice(1)),' '+v]);else id[k]=' '+v;}catch(e){}return {id,re};})();
 if(B408.actionCatalog24)actionCatalog24=function(...a){
  const L=B408.actionCatalog24.apply(this,a);
  try{
-  return L.map(x=>{
-   let w='';
-   for(const [k,v] of Object.entries(T408.words))if(k[0]==='/'?new RegExp(k.slice(1)).test(x.label||''):x.id===k)w+=' '+v;
+  for(let i=0;i<L.length;i++){
+   const x=L[i];if(!x)continue;
+   let w=W408.id[x.id]||'';
+   for(const [r,v] of W408.re)if(r.test(x.label||''))w+=v;
    const g=T408.group[x.id];
-   return w||g?{...x,group:g||x.group,keywords:(x.keywords||'')+w}:x;
-  });
- }catch(e){return L;}
+   if(w||g)L[i]={...x,group:g||x.group,keywords:(x.keywords||'')+w};
+  }
+ }catch(e){}
+ return L;
 };
 // Основа слова: у слов от пяти букв — без двух последних («собаку» → «соба», «финансы» → «финан»).
 function stem408(t){t=String(t||'');return t.length>=6?t.slice(0,-2):t.length>=5?t.slice(0,-1):t;}

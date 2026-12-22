@@ -64,7 +64,7 @@ async function page(browser, { index = INDEX, country = 'de', seed = 391, width 
     check(BASE || (d >= 0 && i === d + 1 && i < order.indexOf('fixes27590-data.js') && ORD.tail(order, i, order.indexOf('bootstrap61.js'))), '0. country391-data.js и country391.js — после файлов сборок, перед fixes27590*.js и forks306.js', ORD.bad(order, i, order.indexOf('bootstrap61.js')));
     const assets = JSON.parse(D('offline-assets.json'));
     check(assets.includes('country391.js') && assets.includes('country391-data.js'), '0. офлайн-список');
-    check(/life-offline-317\.16[2-9]|life-offline-317\.1[7-9]\d/.test(D('offline-worker.js')), '0. кэш поднят');
+    check(/life-offline-317\.16[2-9]|life-offline-317\.1[7-9]\d|life-offline-317\.[2-9]\d\d/.test(D('offline-worker.js')), '0. кэш поднят');
     check(/'country391-data\.js'/.test(D('tools/text_audit.py')), '0. data в LIVE_DATA text_audit');
     check(ORD.major('country391.js') === 391, '0. LATE.country391 = 391');
     const src = D('country391.js') + D('country391-data.js');
