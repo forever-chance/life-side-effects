@@ -51,7 +51,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF360 || '462fd629') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 360 (её последний коммит SELF360), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36\\d|3[7-9]\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"').test(INDEX || '')); /* 361: у director277-data.js ?v — по номеру кэша (317.125 и новее); 366.1: точечная сборка (?v=366.1) тоже */
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36\\d|3[7-9]\\d|[4-9]\\d\\d' + (f === 'director277-data.js' ? '|317\\.1[2-9]\\d' : '') + ')(\\.\\d+)?"').test(INDEX || '')); /* 361: у director277-data.js ?v — по номеру кэша (317.125 и новее); 366.1: точечная сборка (?v=366.1) тоже */
     check(!BASE && game.length >= 25 && !bad.length, '0. ?v=360 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(12[4-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.124 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
@@ -69,7 +69,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     function stub() { const f = function () { return P; }; const P = new Proxy(f, { get(t, k) { if (k === Symbol.toPrimitive) return () => ''; if (k === 'then') return undefined; if (k === 'length') return 0; return P; }, set() { return true; }, apply() { return P; }, construct() { return P; }, has() { return true; } }); return P; }
     const ls = new Map(), lsObj = { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k), key: i => [...ls.keys()][i] ?? null, get length() { return ls.size; }, clear: () => ls.clear() };
     const quiet = { log() {}, warn() {}, error() {}, info() {}, debug() {} };
-    const g = { console: quiet, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, queueMicrotask() {}, Math, Date, JSON, Promise, Intl, TextEncoder, TextDecoder, structuredClone, document: stub(), navigator: { userAgent: 'node', language: 'ru', storage: {} }, location: { href: 'http://x/', search: '', hash: '', reload() {} }, localStorage: lsObj, sessionStorage: lsObj, addEventListener() {}, removeEventListener() {} };
+    const g = { console: quiet, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, MutationObserver: function () { this.observe = () => {}; this.disconnect = () => {}; } /* 400: файлы «Масла» 393 */, queueMicrotask() {}, Math, Date, JSON, Promise, Intl, TextEncoder, TextDecoder, structuredClone, document: stub(), navigator: { userAgent: 'node', language: 'ru', storage: {} }, location: { href: 'http://x/', search: '', hash: '', reload() {} }, localStorage: lsObj, sessionStorage: lsObj, addEventListener() {}, removeEventListener() {} };
     g.window = g; g.self = g; g.globalThis = g;
     const ctx = vm.createContext(g), errs = [];
     for (const f of files) { const t = rd(f); if (t == null) { errs.push(f + ': нет'); continue; } try { vm.runInContext(t, ctx, { filename: f, timeout: 20000 }); } catch (e) { errs.push(f + ': ' + String(e.message).slice(0, 120)); } }
@@ -107,7 +107,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 360, country = 'kz', age = '0', gender = 'f', pending = false } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
+      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -146,7 +146,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
       }, [seed, country, age, gender, pending && !useOld, pending]);
       return { pg, ctx, errors };

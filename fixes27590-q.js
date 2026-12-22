@@ -255,3 +255,14 @@
   if (typeof repair27579 === 'function') repair27579 = keep(repair27579);
  } catch (e) {}
 })();
+
+// 400: статусы заявок новых сборок в прежней сборке (офлайн-кэш, откат) — словами, а не «withdrawn402» / «lapsed388»:
+// предложение работы из другой страны, отозванное работодателем (402), и принятое место, на которое так и не вышли (388).
+(function () {
+ 'use strict';
+ try {
+  if (typeof status16 !== 'object' || !status16) return;
+  if (!status16.withdrawn402) status16.withdrawn402 = 'Предложение отозвано';
+  if (!status16.lapsed388) status16.lapsed388 = 'Место не дождалось начала';
+ } catch (e) {}
+})();

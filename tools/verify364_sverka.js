@@ -66,7 +66,7 @@ async function page(browser, country = 'ru', age = '30') {
     const order = ORD.scripts(INDEX || '');
     const i = order.indexOf('fixes364.js'), d = order.indexOf('fixes364-data.js');
     check(d >= 0 && i === d + 1 && i > order.indexOf('step363.js') && i < order.indexOf('fixes27590-data.js') && i < order.indexOf('forks306.js'), '0. fixes364-data.js и fixes364.js — после step363.js, перед fixes27590*.js и forks306.js');
-    const bad = ['fixes364-data.js', 'fixes364.js', ...CHANGED].filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[4-9]|3[7-9]\\d)"').test(INDEX || '')); /* 365: и новее (fixes364.js — 365); 376: сборки 374 и 376 тоже правили fixes2943-data.js и fixes27519.js */
+    const bad = ['fixes364-data.js', 'fixes364.js', ...CHANGED].filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[4-9]|3[7-9]\\d|[4-9]\\d\\d)"').test(INDEX || '')); /* 365: и новее (fixes364.js — 365); 376: сборки 374 и 376 тоже правили fixes2943-data.js и fixes27519.js */
     check(!bad.length, '0. ?v=364 у новых и правленых файлов', bad);
     const off = JSON.parse(rd('offline-assets.json') || '[]');
     check(!BASE && ['fixes364-data.js', 'fixes364.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по алфавиту');

@@ -328,6 +328,9 @@ run verify399_ph.inf node tools/verify399_ph.js
 run verify399_ph env INF=off node tools/verify399_ph.js
 run passport_new_ph env CC=ph node tools/country_passport.js --check-new
 run verify_newcountry_ph env CC=ph REF=7a5e15d1 node tools/verify_newcountry.js   # REF — сборка 398 (слияние; последняя с ph ready:false)
+# 400 «Сверка №26»: стыки 389–409 — разрешение по найму ph (402), причина 382 у предложения с переездом, подписи статусов в откате, прогноз = факт в ph ae ar ke kz ru, старые сохранения до 388 и до 403 со всеми флагами, импорт и продолжение 274 — с индексом и INF=off.
+run verify400_sverka.inf node tools/verify400_sverka.js
+run verify400_sverka env INF=off node tools/verify400_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

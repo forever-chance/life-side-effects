@@ -38,7 +38,7 @@ const cache = {};
 const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cache[rel]; };
 async function page(browser, { country = 'ph', seed = 3971, age = '18', gender = 'f', on = true, all = true, old = false, d341 = on } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(([inf, on, all, d341]) => { if (inf === 'off') window.__inf294Off = true; if (on) window.__divorce3971On = true; if (d341) window.__div341On = true; if (all) window.__countries357All = true; else window.__pendingCountries = ['ph'] /* 399: Филиппины открыты — жизни других стран сравниваются с REF, где они не готовы */; }, [INF, on, all, d341]);
+  await ctx.addInitScript(([inf, on, all, d341]) => { if (inf === 'off') window.__inf294Off = true; if (on) window.__divorce3971On = true; if (d341) window.__div341On = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph'] /* 399: Филиппины открыты — жизни других стран сравниваются с REF, где они не готовы */; }, [INF, on, all, d341]);
   const OLDINDEX = old ? fromRef('index.html') : null;
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
@@ -105,7 +105,7 @@ async function page(browser, { country = 'ph', seed = 3971, age = '18', gender =
     window.__btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test((typeof optLabel273 === 'function' ? optLabel273(b) : '') || b.childNodes[0]?.textContent?.trim() || b.textContent.trim()));
     window.__click = re => { const b = __btn(re); if (!b || b.disabled) return false; b.click(); return true; };
     window.__modal = () => document.querySelector('#modal')?.innerText || '';
-    window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+    window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     window.__rec = re => s.log.find(e => re.test(e.title))?.text || '';
     window.__home = () => { const p = { id: 'home3971-' + s.clock.ticks, country: s.country, city: residenceCity(), area: 'suburb', kind: 'flat', price: c().cost * 8, rented: false }; s.properties.push(p); return p; };

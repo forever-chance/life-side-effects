@@ -51,7 +51,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     const order = ORD.scripts(INDEX || '');
     check(order[0] === 'storage304-boot.js' && order[1] === 'countries-registry.js', '0. countries-registry.js — второй скрипт страницы, сразу после storage304-boot.js', order.slice(0, 3));
     check(/countries-registry\.js\?v=(35[6-9]|3[6-9]\d)"/.test(INDEX || ''), '0. countries-registry.js?v=356 или новее');
-    check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')), '0. ?v=356 у правленых файлов (или новее, 374: и точечные NNN.N)', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d)(\\.\\d+)?"').test(INDEX || '')));
+    check(Object.keys(CHANGED).every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d|[4-9]\\d\\d)(\\.\\d+)?"').test(INDEX || '')), '0. ?v=356 у правленых файлов (или новее, 374: и точечные NNN.N)', Object.keys(CHANGED).filter(f => !new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[6-9]|3[6-9]\\d|[4-9]\\d\\d)(\\.\\d+)?"').test(INDEX || '')));
     const oa = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), A = JSON.parse(oa);
     check(!BASE && A.includes('countries-registry.js') && !/\n$/.test(oa) && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/, /.test(oa), '0. offline-assets.json: реестр есть, одна строка, по алфавиту');
     check(!BASE && /life-offline-317\.(12\d|1[3-9]\d|[2-9]\d\d)'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш life-offline-317.120 или новее');
@@ -113,7 +113,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
     const files = {};
     async function page({ old = false, seed = 356, country = 'br', age = '0', gender = 'f' } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 360: побайтово — kz снова не готова; 372: и ke (открыта позже) */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 360: побайтово — kz снова не готова; 372: и ke (открыта позже) */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -148,7 +148,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
       }, [seed, country, age, gender]);
       return { pg, ctx, errors };
     }

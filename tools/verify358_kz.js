@@ -62,7 +62,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + (process.env.REF358 || 'fe4e763a^') + ' ' + (process.env.SELF358 || 'aaef4562') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 358 (её последний коммит SELF358), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[8-9]|3[6-9]\\d)"').test(INDEX || ''));
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[8-9]|3[6-9]\\d|[4-9]\\d\\d)"').test(INDEX || ''));
     check(!BASE && (game.length >= 60 || !!git('CHANGES-358.txt') /* 360: REF уже с 358 — правки позже */) && !bad.length, '0. ?v=358 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(12[2-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.122 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
@@ -130,7 +130,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     async function page({ old = false, seed = 358, country = 'kz', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -169,7 +169,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
       }, [seed, country, age, gender, mode, want, !all]);
       return { pg, ctx, errors };

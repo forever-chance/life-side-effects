@@ -48,10 +48,10 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
       '0. country357-data.js и lang357.js — после continue2742.js, сразу перед langs27913.js (langs27913 — по-прежнему перед unis2791-data.js)', order.slice(Math.max(0, at('continue2742.js')), at('continue2742.js') + 5));
     check(at('country357.js') === at('fixes355.js') + 1 && at('country357.js') < at('fixes27590-data.js') && at('fixes27590-data.js') < at('forks306.js'), '0. country357.js — сразу после fixes355.js, перед fixes27590*.js и forks306.js');
     check(ORD.tail(order, 'country357.js', 'bootstrap61.js'), '0. после country357.js — только допустимое', ORD.bad(order, 'country357.js', 'bootstrap61.js'));
-    check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */ /* 358: или новее */.test(INDEX || '')), '0. новые файлы — ?v=357 или новее');
+    check(NEW.every(f => new RegExp(f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d|[4-9]\\d\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */ /* 358: или новее */.test(INDEX || '')), '0. новые файлы — ?v=357 или новее');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + (process.env.REF357 || '6c301e40^') + ' ' + (process.env.SELF357 || '6c301e40') + ' -- "*.js"', { cwd: ROOT }) /* 387: файлы, правленые самой 357 (её последний коммит SELF357), а не всё после REF — иначе каждая новая сборка, задевшая файл с ?v не по номеру (director277-data.js — по кэшу), ломала проверку */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    check(!BASE && (game.length >= 30 || !!git('CHANGES-357.txt') /* 365: REF уже с 357 — правки позже */) && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')));
+    check(!BASE && (game.length >= 30 || !!git('CHANGES-357.txt') /* 365: REF уже с 357 — правки позже */) && game.every(f => new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d|[4-9]\\d\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')), '0. ?v=357 у правленых файлов игры (' + game.length + ')', game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(35[7-9]|3[6-9]\\d|[4-9]\\d\\d)(\\.\\d+)?"') /* 366.1: и точечные ?v=366.1 */.test(INDEX || '')));
     let A = []; try { A = JSON.parse(rd('offline-assets.json') || '[]'); } catch (e) {}
     check(NEW.every(f => A.includes(f)) && JSON.stringify(A) === JSON.stringify([...A].sort()), '0. offline-assets.json: три новых файла, по алфавиту');
     check(/life-offline-317\.(12[1-9]|1[3-9]\d|[2-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.121 или новее');
@@ -133,9 +133,9 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     const saved = local('docs/countries/kz/template.json');
     let st = null; try { st = JSON.parse(saved); } catch (e) {}
     /* 369: чек-лист — снимок; новые таблицы (пачки профессий 368…) дописываются в паспорт позже — сохранённый не обязан совпадать строка в строку: его строки — среди нынешних, той же формы */
-    const genK = tpl ? new Set(Object.keys(tpl.rows)) : new Set(), savK = st ? Object.keys(st.rows) : [], lack = tpl ? Object.keys(tpl.rows).filter(k => !savK.includes(k)) : [];
+    const nol = k => k.replace(/\.js:\d+ /, '.js ') /* 400: ключи списков в коде несут номер строки файла — он сдвигается правкой файла */, genK = tpl ? new Set(Object.keys(tpl.rows).map(nol)) : new Set(), savK = st ? Object.keys(st.rows) : [], lack = tpl ? Object.keys(tpl.rows).filter(k => !savK.includes(k)) : [];
     if (lack.length) console.log('note 2. в сохранённом template.json kz нет ' + lack.length + ' строк нынешнего паспорта: ' + lack.slice(0, 8).join(', ') + ' — пересобрать: node tools/country_passport.js --template kz --out=docs/countries/kz/template.json');
-    check(!BASE && st && savK.length >= 300 && savK.every(k => genK.has(k)) && savK.every(k => st.rows[k].kz === null && 'ru' in st.rows[k] && st.rows[k].status), '2. docs/countries/kz/template.json лежит в репозитории (та же форма, строки — среди нынешних)', savK.filter(k => !genK.has(k)).slice(0, 8));
+    check(!BASE && st && savK.length >= 300 && savK.every(k => genK.has(nol(k))) && savK.every(k => st.rows[k].kz === null && 'ru' in st.rows[k] && st.rows[k].status), '2. docs/countries/kz/template.json лежит в репозитории (та же форма, строки — среди нынешних)', savK.filter(k => !genK.has(nol(k))).slice(0, 8));
     try { fs.rmSync(t2, { recursive: true, force: true }); } catch (e) {}
     let chk = 0; try { cp.execSync('node tools/country_passport.js --check', { cwd: ROOT, stdio: 'ignore' }); } catch (e) { chk = e.status || 1; }
     check(chk === 0, '2. country_passport.js --check — как был (выход 0)');
@@ -155,7 +155,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     async function page({ old = false, seed = 357, country = 'ru', age = '0', gender = 'f' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 360; 372: и ke */ }, INF);
+      await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 360; 372: и ke */ }, INF);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -189,7 +189,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
       }, [seed, country, age, gender]);
       return { pg, ctx, errors };
     }

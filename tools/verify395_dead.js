@@ -34,7 +34,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const assets = JSON.parse(D('offline-assets.json'));
     check(assets.includes('fixes395.js') && !D('offline-assets.json').endsWith('\n'), '0. fixes395.js в offline-assets.json');
     const v = Object.fromEntries(scripts);
-    check(v['fixes395.js'] === '395' && v['game.js'] === '395' && /^317\.(19[5-9]|[2-9]\d\d)$/.test(v['director277-data.js']), '0. ?v=395 у правленых файлов (у director277-data — номер кэша, 395.2)', v);
+    check(v['fixes395.js'] === '395' && parseFloat(v['game.js']) >= 395 /* 400: game.js правят и следующие сборки */ && /^317\.(19[5-9]|[2-9]\d\d)$/.test(v['director277-data.js']), '0. ?v=395 у правленых файлов (у director277-data — номер кэша, 395.2)', v);
     check(/(Текущая сборка —|до неё) 395 «Чистка мёртвых окон»/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: сборка 395 наверху (текущая или «до неё» — 395.1)');
     check(fs.existsSync(path.join(ROOT, 'CHANGES-395.txt')), '0. CHANGES-395.txt');
   }

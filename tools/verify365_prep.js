@@ -61,7 +61,7 @@ const NEWCC = 'xn';
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const INDEX = rd('index.html') || '';
-    const bad = CHANGED.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[5-9]|3[7-9]\\d)"').test(INDEX)); /* 366: или новее */
+    const bad = CHANGED.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(36[5-9]|3[7-9]\\d|[4-9]\\d\\d)"').test(INDEX)); /* 366: или новее */
     check(!bad.length, '0. ?v=365 у правленых файлов игры (' + CHANGED.join(', ') + ')', bad);
     check(!BASE && /life-offline-317\.(129|1[3-9]\d|[2-9]\d\d)'/.test(local('offline-worker.js') || ''), '0. кэш life-offline-317.129');
     check(!BASE && !!local('CHANGES-365.txt'), '0. CHANGES-365.txt');
