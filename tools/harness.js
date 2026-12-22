@@ -58,7 +58,7 @@ window.__H = (function () {
       if (/^(Мать|Отец)$/.test(r) && p.alive && fin(p.age) && p.age - s.age < 13) issue('parent-too-young', `${r} ${p.name} ${p.age} vs player ${s.age}`);
       if (/^(Мать)$/.test(r) && p.alive && fin(p.age) && p.age - s.age > 55 && !p.adoptive) issue('mother-too-old-at-birth', `${p.age - s.age}`);
       if (/^(Ребенок|Сын|Дочь)$/.test(r) && fin(p.age) && s.age - p.age < 14 && p.alive) issue('child-parent-gap', `${r} ${p.name} ${p.age} vs player ${s.age}`);
-      if (/^(Партнер|Партнёр|Супруг|Супруга|Жена|Муж|Возлюбленн)/.test(r) && !/близкого|Бывш/.test(r) && p.alive && fin(p.age) && (p.age < 18 || s.age < 16)) issue('romance-age', `${r} ${p.name} age=${p.age} player=${s.age}`);
+      if (/^(Партнер|Партнёр|Супруг|Супруга|Жена|Муж|Возлюбленн)/.test(r) && !/близкого|Бывш/.test(r) && p.alive && fin(p.age) && (p.age < 18 || s.age < 16) && !(p.teenPair54 && p.age >= 14 && s.age >= 14) /* 400: подростковая пара romance54 — роль «Партнер» по замыслу */) issue('romance-age', `${r} ${p.name} age=${p.age} player=${s.age}`);
       if (p.gender && !['f', 'm', 'x', 'n'].includes(p.gender)) issue('person-gender', `${p.name} ${p.gender}`);
     }
     if (s.job && s.age < 14) issue('job-too-young', `${s.age} ${s.job.title}`);
