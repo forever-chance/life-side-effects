@@ -334,6 +334,9 @@ run verify_newcountry_ph env CC=ph REF=7a5e15d1 node tools/verify_newcountry.js 
 # 410 «Родня на заработках»: родня на Филиппинах уезжает по контракту — где сейчас (278), опека прежними механиками, переводы (прогноз = факт), сцены через шлюз; без флага — s побайтово.
 run verify410_ofw.inf node tools/verify410_ofw.js
 run verify410_ofw env INF=off node tools/verify410_ofw.js
+# 411 «Деньги: хвосты»: прогноз видит решения героя 382 (оффер, праздник ребёнка, просьба в долг), прибавка родни и уход за родными в прогнозе, траты родителей на героя-ребёнка, помощь со счётом и «друг просит» через 344, выходное пособие в ОАЭ; без флага — s побайтово.
+run verify411_money.inf node tools/verify411_money.js
+run verify411_money env INF=off node tools/verify411_money.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
