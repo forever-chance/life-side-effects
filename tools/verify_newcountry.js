@@ -76,7 +76,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cache[rel]; };
     async function page({ old = false, seed = 365, country = CC, age = '0', gender = 'f', pending = false, all = false } = {}) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending, all, cc]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = cc; if (all) window.__countries357All = true; }, [INF, pending, all, PENDING]);
+      await ctx.addInitScript(([inf, pending, all, cc]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = cc; if (all) window.__countries357All = true; }, [INF, pending, all, PENDING]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -112,7 +112,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'savedAt') ? undefined /* 366.1: savedAt — время записи, не ход жизни */ : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'savedAt' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined /* 366.1: savedAt — время записи, не ход жизни */ : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
         return s.country;
       }, [seed, country, age, gender]).catch(e => 'ERR ' + e.message);

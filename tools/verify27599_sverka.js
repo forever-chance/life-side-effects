@@ -132,7 +132,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27599-data.js', 'fixes27599.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
       check(/life-offline-317\.(11[89]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. кэш 317.118 или новее');
-      check(['fixes351.js', 'fixes351-data.js', 'fixes353.js', 'fixes353-data.js', 'idol354.js', 'idol354-data.js', 'fixes350.js', 'followups352-data.js', 'windows273.js', 'display269.js', 'fixes27310.js', 'fixes27310-data.js'].every(x => new RegExp(x.replace(/\./g, '\\.') + '\\?v=(27599|3[5-9]\\d)\\b').test(INDEX0)), '0. ?v=27599 у правленых файлов');
+      check(['fixes351.js', 'fixes351-data.js', 'fixes353.js', 'fixes353-data.js', 'idol354.js', 'idol354-data.js', 'fixes350.js', 'followups352-data.js', 'windows273.js', 'display269.js', 'fixes27310.js', 'fixes27310-data.js'].every(x => new RegExp(x.replace(/\./g, '\\.') + '\\?v=(27599|3[5-9]\\d|[4-9]\\d\\d)\\b').test(INDEX0)), '0. ?v=27599 у правленых файлов');
       const src = D('fixes27599.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind и верхних let/var');
       check(/Сверка №19 с 275\.99/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-275.99.txt')), '0. CLAUDE.md и CHANGES-275.99.txt');

@@ -77,7 +77,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     async function page({ old = false, seed, country, age, gender, pend = false }) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__pendingCountries = ['ph']; }, [INF, pend]);
+      await ctx.addInitScript(([inf, pend]) => { if (inf === 'off') window.__inf294Off = true; if (pend) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; }, [INF, pend]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
@@ -111,7 +111,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
         return opts;
       }, [seed, country, age, gender]);
       return { pg, ctx, errors, opts };

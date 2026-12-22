@@ -111,7 +111,7 @@ async function page(browser, { country = 'ru', seed = 388, gender = 'f', lvl = '
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fixes388.js', 'fixes388-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
       check(BASE || /life-offline-317\.(159|1[6-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')) && /director277-data\.js\?v=317\.(159|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. кэш 317.159, director277-data.js ?v=317.159');
-      const stale = ['char382.js', 'char382-data.js', 'concerts292.js', 'invest378.js', 'inflation294.js', 'fixes27563.js', 'divorce341.js', 'friends247.js', 'names271-data.js', 'fixes387-data.js', 'districts288-data.js'].filter(f => !new RegExp('src="' + f.replace('.', '\\.') + '\\?v=388"').test(INDEX0));
+      const stale = ['char382.js', 'char382-data.js', 'concerts292.js', 'invest378.js', 'inflation294.js', 'fixes27563.js', 'divorce341.js', 'friends247.js', 'names271-data.js', 'fixes387-data.js', 'districts288-data.js'].filter(f => !new RegExp('src="' + f.replace('.', '\\.') + '\\?v=(388|39\\d|[4-9]\\d\\d)(\\.\\d+)?"').test(INDEX0)) /* 400: или новее — файлы правят и следующие сборки */;
       check(BASE || !stale.length, '0. ?v=388 у правленых файлов', stale);
       check(BASE || /LIVE_DATA = \{[^}]*'fixes388-data\.js'/.test(D('tools/text_audit.py')), '0. fixes388-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : D('fixes388.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

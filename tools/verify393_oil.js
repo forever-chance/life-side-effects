@@ -133,7 +133,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
       });
       if (want(2)) {
         check(!BASE && r.cls, '2. html.oil393 стоит', r);
-        check(!BASE && r.btns && r.btns.join() === 'day,night' && /thm393/.test(r.before), '2. солнце и луна — первыми в шапке, слева от «Персонажи»', r);
+        check(!BASE && r.btns && r.btns.join() === 'day,night' && /thm393|help-icon181/.test(r.before) /* 400: с 393.36 «?» — в шапке слева от солнца и луны */, '2. солнце и луна — первыми в шапке (с 393.36 — после «?»), слева от «Персонажи»', r);
         check(!BASE && r.day && r.pref === 'day' && r.dayKept, '2. «Светлая тема» ставит html.day и window.localStorage life393-theme; после отрисовки держится', r);
         check(!BASE && r.snapSame && r.saveSame && !r.inSave && r.keysNew && r.keysNew.every(k => k === 'life393-theme'), '2. выбор темы не пишет ни в s, ни в сохранение', r);
         check(!BASE && r.night, '2. «Тёмная тема» возвращает ночь', r);
@@ -192,7 +192,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
         const mids = items.map(e => { const b = e.getBoundingClientRect(); return Math.round(b.top + b.height / 2); });
         o.hdRow = Math.max(...mids) - Math.min(...mids);
         o.more = !!hd.querySelector('.more393') && getComputedStyle(hd.querySelector('.more393')).display !== 'none';
-        o.hidden = [...hd.querySelectorAll('.save-box275,.help-icon181')].every(e => e.getBoundingClientRect().width === 0);
+        o.hidden = [...hd.querySelectorAll('.save-box275' /* 400: с 393.36 «?» — в шапке, в «…» не дублируется */)].every(e => e.getBoundingClientRect().width === 0);
         hd.querySelector('.more393')?.click();
         o.opened = [...hd.querySelectorAll('.save-box275,.help-icon181,.menu393 button') /* 393.3: в «…» — список .menu393 */].some(e => e.getBoundingClientRect().width > 0);
         document.body.click();
@@ -203,7 +203,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
         const M = $('#modal'); o.mhs = M.scrollWidth - M.clientWidth; __close();
         return o;
       });
-      check(!BASE && r.hdH <= 70 && r.hdRow <= 14 && r.more && r.hidden && r.opened, '4. телефон 390: шапка в одну строку (логотип, тема, «Персонажи», «…»), «Сохранить» и «?» — в «…»', r);
+      check(!BASE && r.hdH <= 70 && r.hdRow <= 14 && r.more && r.hidden && r.opened, '4. телефон 390: шапка в одну строку (логотип, «?», тема, «Персонажи», «…»), «Сохранить» — в «…»', r);
       check(!BASE && r.clockRow <= 24, '4. телефон 390: дата и «Найти действие» в одной строке', r);
       check(r.hs <= 0 && r.mhs <= 0, '4. телефон 390: без горизонтальной прокрутки на экране и в окне', r);
       check(errors.length === 0, '4. ошибок страницы нет', errors.slice(0, 3));

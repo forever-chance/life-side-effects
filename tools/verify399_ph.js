@@ -155,7 +155,7 @@ if (on(5)) {
   async function page({ old = false, seed = 399, country = 'ph', age = '0', gender = 'f', pending = false, viewport = { width: 1280, height: 900 } } = {}) {
     const useOld = old || BASE;
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__pendingCountries = ['ph']; /* §6 — страна снова не готова */ }, [INF, pending]);
+    await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; /* §6 — страна снова не готова */ }, [INF, pending]);
     await ctx.route('**/*', r => {
       const u = new URL(r.request().url());
       if (u.hostname !== 'game.local') return r.abort();
@@ -189,7 +189,7 @@ if (on(5)) {
         if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
         if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
       };
-      window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+      window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
       window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
     }, [seed, country, age, gender]);
     return { pg, ctx, errors };

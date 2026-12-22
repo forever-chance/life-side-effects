@@ -334,6 +334,9 @@ run verify_newcountry_ph env CC=ph REF=7a5e15d1 node tools/verify_newcountry.js 
 # 410 «Родня на заработках»: родня на Филиппинах уезжает по контракту — где сейчас (278), опека прежними механиками, переводы (прогноз = факт), сцены через шлюз; без флага — s побайтово.
 run verify410_ofw.inf node tools/verify410_ofw.js
 run verify410_ofw env INF=off node tools/verify410_ofw.js
+# 400 «Сверка №26»: стыки 389–409 — разрешение по найму ph (402), причина 382 у предложения с переездом, подписи статусов в откате, прогноз = факт в ph ae ar ke kz ru, старые сохранения до 388 и до 403 со всеми флагами, импорт и продолжение 274 — с индексом и INF=off.
+run verify400_sverka.inf node tools/verify400_sverka.js
+run verify400_sverka env INF=off node tools/verify400_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
