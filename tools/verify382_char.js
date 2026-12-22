@@ -185,7 +185,7 @@ function SETUP() {
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.char382/.test(src), '0. продолжение 274 снимает s.char382');
       const dd = D('director277-data.js');
-      check(BASE || /\['answer',\{fn:'char382',g:'Решение'\}\]/.test(dd) && /\['ordinary',\{fn:'char382'\}\]/.test(dd) && /personKey277=\/\^\(Вы решили сами\|/.test(dd) && /director277-data\.js\?v=317\.(15[3-9]|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей «Вы решили сами» — строками в director277-data.js, ?v поднят');
+      check(BASE || /\['answer',\{fn:'char382',g:'Решение'\}\]/.test(dd) && /\['ordinary',\{fn:'char382'\}\]/.test(dd) && /personKey277=\/\^\([^)]*Вы решили сами\|/.test(dd) && /director277-data\.js\?v=317\.(15[3-9]|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей «Вы решили сами» — строками в director277-data.js, ?v поднят');
       let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py --examples', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
       check(BASE || !/char382/.test(audit), '0. text_audit: по char382 — 0', (audit.match(/.*char382.*/g) || []).slice(0, 4));
       // Черты: у каждого ключа char.* один знак (275.65 — пар не нужно).
