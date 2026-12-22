@@ -96,6 +96,44 @@ SHEETS39513 = {
     'Изображение ChatGPT 22 дек. 2026 г., 14_00_45.png': ('portrait-no-163-04', 'single'),  # его «16–39»
     '16_06_ages_first_pair.png': ('portrait-au-300-1-29', 7),         # новый серии 300 (похож на ca-300-1-28, другой человек)
 }
+# 395.14 «Новые портреты VII» — своей таблицей (python3 tools/portraits3958_cut.py ПАПКА --batch 39514): имена листов
+# «Шесть возрастов одного лица.png» и «Одна героиня…» могут совпадать с прежними архивами.
+# Не режется — точная копия уже вошедшего: Portrait_11_09.png (4-10, 395.13).
+SHEETS39514 = {
+    '03_03-ages.png': ('portrait-eg-163-04', 7),
+    '07_04_ages.png': ('portrait-id-226-2-4', 7),
+    '07_10_ages.png': ('portrait-it-230-2-4', 7),
+    '08_01-ages.png': ('portrait-th-235-1-5', 7),
+    'Sheet_16_01.png': ('portrait-no-164-03', 7),
+    '09_05-ages.png': ('portrait-4-06', 7),
+    '09_06-ages.png': ('portrait-eg-164-09', 7),
+    '09_09-ages.png': ('portrait-ma-130-01', 7),
+    '10_03-ages.png': ('portrait-id-227-2-1', 7),
+    '12_02-ages-v2.png': ('portrait-tr-131-01', 7),
+    '12_08_ages.png': ('portrait-id-226-1-2', 7),
+    '12_10-ages.png': ('portrait-th-235-2-1', 7),
+    '13_07-ages.png': ('portrait-eg-164-01', 7),
+    '14_03-ages.png': ('portrait-5-07', 7),                         # женщина, тёмно-русые волосы с выгоревшими прядями — 5-07 (не 3-05: решение владелицы)
+    '16_03-ages.png': ('portrait-in-102-01', 7),
+    '16_07-ages.png': ('portrait-ma-229-1-2', 7),
+    '17_01-ages.png': ('portrait-za-164-03', 7),
+    'Portrait_04_01_ages.png': ('portrait-it-230-2-3', 7),
+    'Portrait_07_05_ages.png': ('portrait-3-01', 7),
+    'Portrait_08_02_ages_v2.png': ('portrait-tr-233-2-2', 7),
+    'Portrait_08_03_ages_v4.png': ('portrait-au-237-2-2', 7),
+    'Portrait_09_01.png': ('portrait-4-01', 7),
+    'Portrait_09_01_ages_v2.png': ('portrait-au-232-2-2', 7),
+    'Portrait_09_05_reset.png': ('portrait-au-232-2-4', 7),
+    'Portrait_11_04.png': ('portrait-th-235-2-2', 7),
+    'Portrait_11_08.png': ('portrait-au-237-2-4', 7),
+    'Portrait_11_08_ages.png': ('portrait-it-134-01', 7),
+    'Portrait_12_03.png': ('portrait-au-237-2-3', 7),
+    'Portrait_12_09_ages_v3.png': ('portrait-pl-162-06', 7),
+    'Шесть возрастов одного лица.png': ('portrait-no-164-08', 6),
+    'Изображение ChatGPT 22 дек. 2026 г., 19_13_48.png': ('portrait-no-164-08', 'single'),  # его «16–39»
+    'Одна героиня в шести возрастах.png': ('portrait-2-10', 6),
+    'Изображение ChatGPT 22 дек. 2026 г., 19_51_37.png': ('portrait-2-10', 'single'),       # её «16–39»
+}
 # 02_01…02_07 — те же перерисовки, что легли в 392 (4-07, no-164-07, it-230-1-3, 5-09, it-228-2-3, mixed-231-2-2,
 # pl-163-05): нарезаны и сравнены с файлами 392 — те же картинки, не перекладываются.
 SAME392 = {
@@ -189,8 +227,11 @@ def main():
         outdir = sys.argv[sys.argv.index('--out') + 1]
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
     table = dict(SHEETS)
-    if '--batch' in sys.argv and sys.argv[sys.argv.index('--batch') + 1] == '39513':
+    batch = sys.argv[sys.argv.index('--batch') + 1] if '--batch' in sys.argv else None
+    if batch == '39513':
         table = dict(SHEETS39513)
+    if batch == '39514':
+        table = dict(SHEETS39514)
     if '--same392' in sys.argv:
         table = {k: (v, 7) for k, v in SAME392.items()}
     for sheet, (pid, kind) in table.items():
