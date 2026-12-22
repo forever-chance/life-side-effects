@@ -35,7 +35,7 @@ function showMilestone166(notice){
  const dialog=$('#modal');
  if(initial)dialog.innerHTML=dialog.innerHTML.replace('<div class="options">','<div class="options milestone-options214">');
  if(!illustratedMilestones178.has(notice.milestoneAge))return;
- const markup='<div class="milestone-frame200"><img class="milestone-art178" src="assets/milestones/age-'+notice.milestoneAge+'.webp" width="440" height="440" alt=""></div>';
+ const markup='<div class="milestone-frame200"><img class="milestone-art178" src="assets/milestones/age-'+notice.milestoneAge+'.webp?v=4062" width="440" height="440" alt=""></div>';
  dialog.innerHTML=dialog.innerHTML.replace('</h2>','</h2>'+markup);
 }
 function queueMilestone166(age,title,body,popup=true){
