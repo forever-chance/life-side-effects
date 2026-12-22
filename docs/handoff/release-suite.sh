@@ -305,6 +305,9 @@ run verify402_abroad env INF=off node tools/verify402_abroad.js
 # 397 «Филиппины, Д1: основа»: строки ph во всех таблицах, страна не готова; жизни других стран побайтово — с индексом и INF=off.
 run verify397_ph.inf node tools/verify397_ph.js
 run verify397_ph env INF=off node tools/verify397_ph.js
+# 395.10 «Налог 275.97: решение и прогноз» — с индексом и INF=off.
+run verify39510_tax.inf node tools/verify39510_tax.js
+run verify39510_tax env INF=off node tools/verify39510_tax.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
