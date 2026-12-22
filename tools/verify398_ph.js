@@ -54,7 +54,7 @@ const MORT = JSON.parse(process.env.MORT398 || '{"m":290,"f":110,"k":10,"c":"C"}
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF398 || '') + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 398 (SELF398 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + (process.env.SELF398 ?? '0b3133b5') /* 399: по умолчанию — коммит самой 398; следующие сборки правят свои файлы */ + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 398 (SELF398 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[8-9]|4\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 6 && !bad.length, '0. ?v=398 у правленых файлов игры (' + game.length + ')', bad);

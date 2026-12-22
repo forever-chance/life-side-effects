@@ -107,7 +107,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 360, country = 'kz', age = '0', gender = 'f', pending = false } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
+      await ctx.addInitScript(([inf, pending]) => { if (inf === 'off') window.__inf294Off = true; if (pending) { window.__pending360 = ['kz']; window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* 372: и ke — открыта позже */ } }, [INF, pending]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

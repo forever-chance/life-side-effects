@@ -2042,6 +2042,53 @@
     "ИТ-компания"
    ],
    "biz": []
+  },
+  {
+   "root": "Дулаан",
+   "orig": "Dulaan",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«театр, сцена» (399)",
+   "types": [
+    "Театр",
+    "Кинотеатр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Тангхалан",
+   "orig": "Tanghalan",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "торжественный",
+   "sub": "tl",
+   "gloss": "«зал для представлений» (399)",
+   "types": [
+    "Театр",
+    "Кинотеатр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Синехан",
+   "orig": "Sinehan",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "ретро",
+   "sub": "tl",
+   "gloss": "«кинотеатр» (399)",
+   "types": [
+    "Кинотеатр"
+   ],
+   "biz": []
   }
  ],
  "types": {

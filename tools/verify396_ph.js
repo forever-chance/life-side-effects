@@ -49,18 +49,19 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
     for (const f of files) { const t = rd(f); if (t == null) { errs.push(f + ': нет'); continue; } try { vm.runInContext(t, ctx, { filename: f, timeout: 20000 }); } catch (e) { errs.push(f + ': ' + String(e.message).slice(0, 120)); } }
     const ev = x => { try { return vm.runInContext(x, ctx); } catch (e) { return undefined; } };
     check(!errs.length, '1. файлы игры грузятся без ошибок', errs.slice(0, 5));
-    check(ev("countryRegistry356.known.includes('ph')&&countryRegistry356.meta.ph.ready===false&&countryReady357('ph')===false&&!countriesOf().includes('ph')&&countryRegistry356.groups.pending.includes('ph')") === true, '1. ph в реестре, но не готова (ready:false): нет в countriesOf()');
+    const open399 = !/\n\s*ph:\{[^\n]*ready:false/.test(rd('countries-registry.js') || ''); /* 399: Филиппины открыты — ready снят */
+    check(open399 ? ev("countryRegistry356.known.includes('ph')&&countryReady357('ph')===true&&countriesOf().includes('ph')&&!countryRegistry356.groups.pending.includes('ph')") === true : ev("countryRegistry356.known.includes('ph')&&countryRegistry356.meta.ph.ready===false&&countryReady357('ph')===false&&!countriesOf().includes('ph')&&countryRegistry356.groups.pending.includes('ph')") === true, open399 ? '1. ph в реестре и готова (399): в countriesOf()' : '1. ph в реестре, но не готова (ready:false): нет в countriesOf()');
     const m = ev("JSON.stringify(countryRegistry356.meta.ph)");
     check(ev("(()=>{const m=countryRegistry356.meta.ph;return m.lang==='tl'&&m.currency==='₱'&&m.region==='asia'&&m.nameStyle==='one'&&inGroup('ph','tropic')&&!inGroup('ph','jusSoli')&&!inGroup('ph','south')&&!inGroup('ph','americas')})()") === true, '1. meta ph: филиппинский, ₱, Азия, одна фамилия, tropic; без jus soli', m);
-    check(ev("countriesOf().length") === 29 && ev("countryRegistry356.known.length") === 30, '1. готовых стран 29, известных 30');
+    check(ev("countriesOf().length") === (open399 ? 30 : 29) && ev("countryRegistry356.known.length") === 30, '1. готовых стран ' + (open399 ? 30 : 29) + ', известных 30');
     /* 397: с Д1 (country16.ph и lang16.tl есть) язык действует — проверяется то, что есть в этой сборке */
     const d1 = ev("typeof country16.ph!=='undefined'");
     check(ev("langs357.tl&&langs357.tl.country==='ph'&&native357.ph&&native357.ph.alt==='en'") === true && (d1 ? ev("lang16.tl==='Филиппинский'&&country16.ph[0]==='tl'&&!!rule357('ph')&&langOn357('tl')===true") === true : ev("typeof country16.ph==='undefined'&&typeof lang16.tl==='undefined'&&rule357('ph')===null&&langOn357('tl')===false") === true), d1 ? '1. язык tl и native357.ph заведены и с Д1 397 действуют (country16.ph, lang16.tl)' : '1. язык tl и native357.ph заведены, но не действуют (нет country16.ph и lang16.tl — Д1)');
     if (!BASE) {
       const js = sh("node -e \"const C=require('./tools/lib/countries.js');console.log(JSON.stringify([C.ALL.includes('ph'),C.KNOWN.includes('ph'),C.ALL.length]))\"");
-      check(js.ok && js.out.trim() === '[false,true,29]', '1. tools/lib/countries.js: ph в KNOWN, не в ALL', js.out);
+      check(js.ok && js.out.trim() === (open399 ? '[true,true,30]' : '[false,true,29]'), open399 ? '1. tools/lib/countries.js: ph в KNOWN и в ALL (399)' : '1. tools/lib/countries.js: ph в KNOWN, не в ALL', js.out);
       const py = sh("python3 -c \"import sys;sys.path.insert(0,'tools/lib');import countries as C;print('ph' in C.ALL,'ph' in C.PENDING,len(C.ALL))\"");
-      check(py.ok && py.out.trim() === 'False True 29', '1. tools/lib/countries.py: ph в PENDING, не в ALL', py.out);
+      check(py.ok && py.out.trim() === (open399 ? 'True False 30' : 'False True 29'), open399 ? '1. tools/lib/countries.py: ph в ALL (399)' : '1. tools/lib/countries.py: ph в PENDING, не в ALL', py.out);
       let tpl = null; try { tpl = JSON.parse(local('docs/countries/ph/template.json')); } catch (e) {}
       check(tpl && tpl._meta && tpl._meta.cc === 'ph' && Object.keys(tpl.rows || {}).length >= 300, '1. template.json ph — скелет данных (строк ' + (tpl ? Object.keys(tpl.rows || {}).length : 0) + ')');
       const chk = sh('node tools/country_passport.js --check');
@@ -125,9 +126,15 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
         const a = await run(true, false), b = await run(false, false), c = await run(false, true);
         const same = (x, y) => x.snaps.length === y.snaps.length && x.snaps.every((v, i) => v === y.snaps[i]);
         const where = (x, y) => { const i = x.snaps.findIndex((v, k) => v !== y.snaps[k]); if (i < 0) return ''; const p = x.snaps[i] || '', q = y.snaps[i] || ''; let k = 0; while (k < p.length && p[k] === q[k]) k++; return 'снимок ' + i + ', символ ' + k + ': …' + p.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + q.slice(Math.max(0, k - 120), k + 80); };
-        check(same(a, b) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '2. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 396 — s побайтово (' + a.snaps.length + ' снимков)', where(a, b) || a.snaps[0].slice(0, 200));
-        check(same(b, c), '2. ' + country + ': с __pendingCountries=[\'ph\'] — то же самое', where(b, c));
-        check(!b.opts.includes('ph') && b.opts.length >= 29, '2. ' + country + ': Филиппин нет в выборе страны (' + b.opts.length + ' вариантов)', b.opts);
+        const open2 = !/\n\s*ph:\{[^\n]*ready:false/.test(rd('countries-registry.js') || ''); /* 399: Филиппины открыты — с REF сравнивается жизнь с __pendingCountries=['ph'] */
+        if (!open2) {
+          check(same(a, b) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '2. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 396 — s побайтово (' + a.snaps.length + ' снимков)', where(a, b) || a.snaps[0].slice(0, 200));
+          check(same(b, c), '2. ' + country + ': с __pendingCountries=[\'ph\'] — то же самое', where(b, c));
+          check(!b.opts.includes('ph') && b.opts.length >= 29, '2. ' + country + ': Филиппин нет в выборе страны (' + b.opts.length + ' вариантов)', b.opts);
+        } else {
+          check(same(a, c) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '2. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и с __pendingCountries=[\'ph\'] (399: ph открыта) — s побайтово (' + a.snaps.length + ' снимков)', where(a, c) || a.snaps[0].slice(0, 200));
+          check(!c.opts.includes('ph') && b.opts.includes('ph'), '2. ' + country + ': с __pendingCountries=[\'ph\'] Филиппин нет в выборе страны, без него — есть (399)', [c.opts.length, b.opts.length]);
+        }
         check(!a.errors.length && !b.errors.length && !c.errors.length, '2. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
       }
     } finally { await browser.close(); }

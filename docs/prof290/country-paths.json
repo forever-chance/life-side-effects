@@ -188,6 +188,8 @@
    "ae": {"entry": "experience", "conf": "С", "minAge": 30},
    "ph": {"entry": "experience", "conf": "С", "minAge": 26}}},
   "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II)"}}},
+  "technician": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II); 399: колледжей с этой специальностью в данных заведений Филиппин нет"}}},
+  "electrician16": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA «Электромонтаж» (NC II); 399"}}},
   "dentist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5–6 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"},
    "ph": {"entry": "uni_license", "conf": "С", "steps": "6 лет стоматологии, экзамен PRC"}}},
   "pharmacist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "С", "steps": "PharmD, экзамен NAPLEX"}, "uk": {"entry": "uni_license", "conf": "В", "steps": "магистр фармации, год стажировки, экзамен"}, "ke": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат фармации, год стажировки, экзамен"}, "ar": {"entry": "uni_license", "conf": "С", "steps": "фармация 5 лет, регистрация (матрикула)"},
