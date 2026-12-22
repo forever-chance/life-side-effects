@@ -190,6 +190,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
       check(!BASE && r && r.id > .01 && r.id < r.ph && r.in > .002 && r.in < r.ph && r.eg > .01 && r.eg < .1, '2. Индонезия, Индия, Египет — меньше Филиппин, но не ноль', r);
       check(!BASE && r && r.ma === 0 && r.mx === 0 && r.ru === 0, '2. Марокко, Мексика (без контракта) и Россия — 0', r);
       check(!BASE && r && r.fresh && r.recs === 0 && r.seedShare > .02 && r.seedShare < .3, '2. новая жизнь: часть родни уже там (засев), записей нет', r);
+      if (r && !r.error) console.log('      доли:', JSON.stringify({ ph: r.ph, id: r.id, in: r.in, eg: r.eg, seed: r.seedShare, seeded: r.seeded }));
       check(!errors.length, '2. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -385,7 +386,10 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
         // Профессия последней работы (prof402): без неё агентству нечего предложить.
         const xp = path16(); xp.experience ??= {}; xp.experience.employment ??= [];
         for (const id of ['support', 'accountant', 'marketer', 'paralegal', 'tutor']) { xp.experience.employment.push({ profession: id, start: s.clock.ticks - 30, end: s.clock.ticks - 2 }); if (offerBase410()) break; xp.experience.employment.pop(); }
-        s.cash = 1000;
+        s.cash = 1000; s.skill = 70; xp.languages ??= {}; xp.languages.en = 5;
+        xp.experience.skills ??= {}; for (const f of ['computing', 'business', 'education', 'law']) xp.experience.skills[f] = 70;
+        // Почему нет места (для отчёта): по каждой стране «куда» — try402.
+        out.why402 = ofw410Country.ph.dest.filter(([d]) => ofw410Dest[d].cc).map(([d]) => { const E = ofw410Dest[d].cc; let v = null; try { v = calm282(() => try402(E, prof402(), 'dbg')); } catch (e) { return E + ':err'; } return E + ':' + (v ? 'ok' : '-'); }).join(' ');
         out.offer = { t: __scene('offer', null), l: __labels() };
         const bo = __btnOf(/Сходить в агентство/); if (bo) bo.click(); __close();
         out.apps = (path16().jobApplications || []).length - apps0;
@@ -405,7 +409,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
         check(r.ask.by === 'ask' && /^Агентство · /.test(r.askT) && r.paid[0] === r.paid[1] && r.paid[0] > 0 && r.debt === 0, '6. «Агентство · Имя»: «Дать всю сумму · N» — списание = кнопка, долга нет', r);
         check(/^Помощь · /.test(r.help.t) && r.helpTo === 'player', '6. «Помощь · Имя»: «Принять» — перевод вам', [r.help, r.helpTo]);
         check(r.hasProf && /^Работа за границей$/.test(r.offer.t) && (r.apps === 1 && r.abroad402 === 1 && /нашлось место/.test(r.agRec) || r.apps === 0 && /ничего нет/.test(r.agRec)), '6. «Работа за границей»: агентство — предложением 402 (место есть — заявка abroad402, нет — запись)', { offer: r.offer, apps: r.apps, a402: r.abroad402, rec: r.agRec, prof: r.hasProf });
-        console.log('      агентство:', r.apps, r.agRec);
+        console.log('      агентство:', r.apps, r.agRec, r.why402);
         check(r.bad.length === 0, '6. NaN нет', r.bad);
       }
       check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));

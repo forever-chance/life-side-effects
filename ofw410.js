@@ -33,7 +33,7 @@
 const B410 = {};
 for (const k of ['wallet308', 'familyMonthly17', 'parentCredit27563', 'hostCredit27567', 'careInterruption145', 'parentHealthNews143', 'transferCare137', 'reviewHealthCare144',
  'where278', 'far27543', 'placeLine27543', 'trip27543', 'homeHelpers59', 'elderHelpers58', 'autonomousMonth', 'advanceMonth', 'start', 'transformLife274', 'lines27514',
- 'monthlyBudget', 'candidateList2771', 'still2771', 'acts2771', 'personSections42', 'mustFree277', 'waitsRe342'])
+ 'monthlyBudget', 'pregnancyChance', 'candidateList2771', 'still2771', 'acts2771', 'personSections42', 'mustFree277', 'waitsRe342'])
  B410[k] = typeof window[k] === 'function' ? window[k] : null;
 const C410 = ofw410Cfg, T410 = ofw410T, Z410 = { inM: 0, care: null, back: null };
 
@@ -643,6 +643,12 @@ if (B410.placeLine27543) placeLine27543 = function (p, ...a) {
 if (B410.trip27543) trip27543 = function (p, ...a) {
  if (on410() && p && rd410() && abroad410(p)) return null;
  return B410.trip27543.call(this, p, ...a);
+};
+
+// Партнёр за границей — месячный шанс беременности пары не бросается (в отпуске — как обычно).
+if (B410.pregnancyChance) pregnancyChance = function (p, explicit = false, ...a) {
+ if (!explicit && on410() && p && rd410() && abroad410(p)) return;
+ return B410.pregnancyChance.call(this, p, explicit, ...a);
 };
 
 // ---------- 3. Окна ----------
