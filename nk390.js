@@ -351,7 +351,7 @@ function openWin390(q) {
 
 // ---------- Месяц ----------
 function famWaits390() {
- const re = /(289|291|298|300|303|307|311|324|334|338|339|342|359|361|363|379)$|^(kid|move)2781$|^dx281$/;
+ const re = /(289|291|298|300|303|307|311|324|334|338|339|342|359|361|363|379|410)$|^(kid|move)2781$|^dx281$/; /* 410: и окна «Родни на заработках» (ofw410), как 410 ждёт 390 */
  return (s?.pending || []).some(q => re.test(String(q?.type || ''))) || (s?.director277?.g?.held || []).some(h => re.test(String(h?.q?.type || '')));
 }
 function nkWaits390() { return !!s && ((s.pending || []).some(q => q?.type === 'nk390') || (s.director277?.g?.held || []).some(h => h?.q?.type === 'nk390')); }

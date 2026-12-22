@@ -33,9 +33,9 @@
 const B410 = {};
 for (const k of ['wallet308', 'familyMonthly17', 'parentCredit27563', 'hostCredit27567', 'careInterruption145', 'parentHealthNews143', 'transferCare137', 'reviewHealthCare144',
  'where278', 'far27543', 'placeLine27543', 'trip27543', 'homeHelpers59', 'elderHelpers58', 'autonomousMonth', 'advanceMonth', 'start', 'transformLife274', 'lines27514',
- 'monthlyBudget', 'pregnancyChance', 'candidateList2771', 'still2771', 'acts2771', 'personSections42', 'mustFree277', 'waitsRe342'])
+ 'monthlyBudget', 'pregnancyChance', 'householdDeal54', 'household27514', 'candidateList2771', 'still2771', 'acts2771', 'personSections42', 'mustFree277', 'waitsRe342'])
  B410[k] = typeof window[k] === 'function' ? window[k] : null;
-const C410 = ofw410Cfg, T410 = ofw410T, Z410 = { inM: 0, care: null, back: null };
+const C410 = ofw410Cfg, T410 = ofw410T, Z410 = { inM: 0, care: null, back: null, hh: null };
 
 // ---------- Общее ----------
 function lab410() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__ofw410On; } catch (e) { return true; } }
@@ -205,10 +205,12 @@ function year410(p, again) {
 function leave54_410(p) { try { return typeof family54 === 'function' && typeof leaveValid54 === 'function' && family54().leaves.some(l => l.person === p.id && leaveValid54(l)); } catch (e) { return false; } }
 // Герой-ребёнок живёт с этим родителем: уехать можно, только если взять ребёнка есть кому (второй родитель, бабушка,
 // дедушка, взрослые брат или сестра — те, кого найдёт transferCare137), иначе ребёнок попал бы в приёмную семью.
+// 410 после проверки: не только родитель — любой, у кого сейчас живёт герой-ребёнок (сестра, брат, тётя, бабушка):
+// transferCare137 ищет того же (второго родителя, бабушку, дедушку, взрослых брата или сестру), иначе — приёмную семью.
 function carerOk410(p) {
- if (s.age >= 18 || !isParent410(p)) return true;
+ if (s.age >= 18) return true;
  const K = keeper410();
- if (K && K !== p) return true;
+ if (K !== p && !(K == null && isParent410(p))) return true;
  const other = heroParents410().find(q => q !== p && typeof availableCareAdult144 === 'function' && availableCareAdult144(q));
  if (other) return true;
  return (s.people || []).some(q => q !== p && fin410(q.bond) >= 40 && ['Бабушка', 'Дедушка', 'Брат', 'Сестра'].includes(q.role) && typeof availableCareAdult144 === 'function' && availableCareAdult144(q));
@@ -248,6 +250,16 @@ function income410(o, d, j) {
  const k = ref === o ? 1 : wageE410(ref) / Math.max(1e-9, wageE410(o));
  return Math.round(wageM410(o) * fin410(J?.r?.[d], 1) * k);
 }
+// Заработок новым контрактом: в евро — по индексу зарплат 294 страны работы (Залив — ОАЭ, остальные без страны игры —
+// США) от дня первого контракта, в деньги страны — по курсу на день контракта.
+function workCc410(d) { const D = ofw410Dest[d]; return D?.cc || (['sa', 'kw', 'qa'].includes(d) ? 'ae' : 'us'); }
+function idxW410(cc) { try { const v = typeof idx294 === 'function' ? idx294(cc, 'w') : 1; return Number.isFinite(v) && v > 0 ? v : 1; } catch (e) { return 1; } }
+function wageMark410(c) { c.incE = fin410(c.inc) * fx410(c.o, 'nl'); c.i0 = idxW410(workCc410(c.d)); }
+function rewage410(c) {
+ if (!(fin410(c.incE) > 0) || !(fin410(c.i0) > 0)) { wageMark410(c); return; }
+ c.inc = Math.round(c.incE * idxW410(workCc410(c.d)) / c.i0 * fx410('nl', c.o));
+ c.pay = Math.round(c.inc * fin410(row410(c.o)?.send, .5));
+}
 function renew410(c, p, n, start) {
  const R = C410.renew, age = fin410(p.age) + Math.round(len410(c) / 12);
  let pr = R.base - R.perN * (n - 1) - (age >= R.ageFrom ? R.ageK * (age - R.ageFrom + 1) : 0) + (fin410(c.dbt) > 0 && n === 1 ? R.debt : 0);
@@ -271,6 +283,7 @@ function create410(p, T, st) {
  const c = { id: p.id, o: p.country, d: pl.d, j: pl.j, g: p.gender === 'f' ? 'f' : 'm', len: J.len || C410.len, n: 1, nAll: fin410(prev?.nAll), st, go: T + 1, t0: null, t1: null, ren: false, vac: 2, v1: null,
   inc: income410(p.country, pl.d, pl.j), dbt: 0, dp: 0, dm: 0, dS: T + 1, to: null, toH: null, hold: 0, holdT: -1, first: T + 1, tot: fin410(prev?.tot), ask: null, fee: null };
  c.pay = Math.round(c.inc * fin410(row410(p.country)?.send, .5));
+ wageMark410(c);
  z.c[p.id] = c;
  return c;
 }
@@ -349,6 +362,7 @@ function step410(c, T) {
   if (T === c.v1 - 1 && isParent410(p) && kidHome410()) pushQ410('bye', p, T, { cn: c.nAll });
   if (T >= c.v1) {
    c.st = 'on'; c.n = fin410(c.n) + 1; c.nAll = fin410(c.nAll) + 1; c.t0 = c.v1; c.t1 = c.v1 + len410(c);
+   rewage410(c);
    renew410(c, p, c.n, c.t0);
    recGo410(c, p, true);
   }
@@ -382,7 +396,7 @@ function seed410(T) {
  for (const p of s.people || []) {
   if (!alive410(p) || !row410(p.country) || !kinOk410(p) || fin410(p.age) < C410.age[0] || fin410(p.age) > C410.maxAge - 2) continue;
   if (isParent410(p) && s.age < 18) continue;
-  if (isPartner410(p) || jailed410(p) || babyOf410(p)) continue;
+  if (isPartner410(p) || jailed410(p) || babyOf410(p) || !carerOk410(p)) continue;
   const yr = year410(p, false), prev = clamp410(yr * 5 / (1 + yr * 5), 0, .45);
   if (!(h410('seed|' + p.id) < prev)) continue;
   const c = create410(p, T, 'on'); if (!c) continue;
@@ -474,16 +488,20 @@ if (B410.autonomousMonth) autonomousMonth = function (...a) {
 if (B410.wallet308) wallet308 = function (p, cash, I, need, more = 0, ...a) {
  if (!on410() || !p) return B410.wallet308.call(this, p, cash, I, need, more, ...a);
  const c = cOf410(p);
- if (!c || !active410(c)) return B410.wallet308.call(this, p, cash, I, need, more, ...a);
+ if (!c || !active410(c)) return hh410(p, B410.wallet308.call(this, p, cash, I, need, more, ...a));
  const T = t410(), g = seg410(c, T), fx = fx410(c.o, p.country);
  if (g === 'abroad') {
   const inc = fin410(c.inc) * fx, own = inc * C410.need + (inDebt410(c, T) ? fin410(c.dp) * fx : 0);
   const next = c.to ? pay410(c, T + 1) * fx : 0;
-  return B410.wallet308.call(this, p, cash, inc, own, fin410(more) + next, ...a);
+  return hh410(p, B410.wallet308.call(this, p, cash, inc, own, fin410(more) + next, ...a));
  }
- if (g === 'leave') return B410.wallet308.call(this, p, cash, 0, need, more, ...a);
- return B410.wallet308.call(this, p, cash, I, need, more, ...a);
+ if (g === 'leave') return hh410(p, B410.wallet308.call(this, p, cash, 0, need, more, ...a));
+ return hh410(p, B410.wallet308.call(this, p, cash, I, need, more, ...a));
 };
+// Доля родителя за ваше жильё у него (household27514, fixes27530): его доход месяца — отдельным wallet308; перевод
+// этого месяца месяц зачисляет сразу после familyMonthly17 (credit410('home')) — до того, как родитель платит долю.
+// Поэтому на время household27514 wallet308 этого родителя — с переводом (тем же порядком, что месяц).
+function hh410(p, v) { const h = Z410.hh; return h && h.p === p && h.add > 0 ? v + h.add : v; }
 // Конец хода: человек откладывает перевод на следующий месяц (как возврат долга 344).
 function holds410() {
  const z = rd410(); if (!z || !on410()) return;
@@ -536,13 +554,33 @@ if (B410.familyMonthly17) familyMonthly17 = function (...a) {
 // Прогноз денег родителя и опекуна (fcPar27563, fcPocket67, fcHost67): та же сумма на тот же тик.
 if (B410.parentCredit27563) parentCredit27563 = function (p, cash, ...a) {
  const v = B410.parentCredit27563.call(this, p, cash, ...a);
- try { if (on410() && rd410() && p && (s.family17?.lastMonth ?? -1) !== t410()) return v + incoming410(p, t410()); } catch (e) { console.error(e); }
+ try { if (on410() && rd410() && p && Z410.hh?.p !== p && (s.family17?.lastMonth ?? -1) !== t410()) return v + incoming410(p, t410()); } catch (e) { console.error(e); }
  return v;
 };
 if (B410.hostCredit27567) hostCredit27567 = function (p, cash, t, ...a) {
  const v = B410.hostCredit27567.call(this, p, cash, t, ...a);
  try { if (on410() && rd410() && p && p.bio27?.walletTick !== t) return v + incoming410(p, t); } catch (e) { console.error(e); }
  return v;
+};
+if (B410.household27514) household27514 = function (...a) {
+ if (!on410() || !rd410() || Z410.hh) return B410.household27514.apply(this, a);
+ let p = null, add = 0;
+ try {
+  const t = t410(), deal = (s.family17?.lastMonth ?? -1) !== t && typeof parentLiving17 === 'function' ? parentLiving17() : null;
+  p = deal ? person410(deal.parentId) : null;
+  add = p ? incoming410(p, t) : 0;
+ } catch (e) { p = null; }
+ if (!p || !(add > 0)) return B410.household27514.apply(this, a);
+ Z410.hh = { p, add };
+ try { return B410.household27514.apply(this, a); } finally { Z410.hh = null; }
+};
+// Партнёр за границей не платит долю общих расходов (householdDeal54 — нет договорённости на это время): его вклад —
+// перевод; кошелёк ведёт adultWallet55 (wallet308 с заработком там). Дома в отпуске — как раньше. Одна проверка для
+// месяца, строк «Финансов», прогноза (partnerStep27514 на сдвинутом тике) и monthlyBudget.
+if (B410.householdDeal54) householdDeal54 = function (...a) {
+ const d = B410.householdDeal54.apply(this, a);
+ try { if (d && on410() && rd410()) { const P = typeof currentPartner === 'function' ? currentPartner() : null; if (P && abroad410(P)) return null; } } catch (e) { console.error(e); }
+ return d;
 };
 // Строка «Перевод из-за границы · Имя» — во внешней lines27514 (как возврат долга 344: образ жизни 282 её не тратит).
 function lines410(L) {
