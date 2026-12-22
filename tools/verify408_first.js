@@ -131,7 +131,7 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
       const oa = JSON.parse(D('offline-assets.json'));
       check(oa.includes('fixes408.js') && oa.includes('fixes408-data.js') && JSON.stringify(oa) === JSON.stringify([...oa].sort()) && !/\n$/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, без перевода строки в конце');
       check(/life-offline-317\.(24[4-9]|2[5-9]\d)/.test(D('offline-worker.js')), '0. кэш поднят');
-      for (const f of ['oil39311.js', 'fixes27514.js', 'faq404.js', 'prof321.js', 'country391.js', 'news333.js', 'fixes350-data.js', 'learn403.css']) check(new RegExp(f.replace('.', '\\.') + '\\?v=408').test(idx), '0. ?v=408 у ' + f);
+      for (const f of ['oil39311.js', 'fixes27514.js', 'faq404.js', 'prof321.js', 'country391.js', 'country391-data.js', 'news333.js', 'fixes350-data.js', 'learn403.css']) check(new RegExp(f.replace('.', '\\.') + '\\?v=408').test(idx), '0. ?v=408 у ' + f);
       check(/'fixes408-data\.js'/.test(D('tools/text_audit.py')), '0. LIVE_DATA text_audit');
       check(/tools\/verify408_first\.js/.test(D('docs/handoff/release-suite.sh')), '0. release-suite');
       const code = D('fixes408.js');
@@ -289,7 +289,7 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
           check(!BASE && r.text.includes(r.full), '6. ' + tag + ': в окне рождения — имя', r);
           check(!BASE && r.skip.some(t => /Пропускать в будущем.*больше не будут/.test(t)), '6. ' + tag + ': «Пропускать в будущем» — с пояснением', r.skip);
           check(r2.running === false && /Продолжить/.test(r2.btn), '6. ' + tag + ': во время обучения время стоит — на кнопке «Продолжить», не «Пауза»', r2);
-          if (vp.width < 600) check(!/пробел/.test(r2.tip), '6. телефон: в шаге обучения нет «пробел — пауза»', r2.tip);
+          if (vp.width < 600) check(!/пробел/i.test(r2.tip), '6. телефон: в шаге обучения нет «пробел — пауза»', r2.tip);
         }
         // старт с 18
         const r3 = await ev(pg, () => {
@@ -327,7 +327,7 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
       });
       if (r.error) check(false, '7', r.error);
       else {
-        check(!BASE && r.fin.includes('finance32') && r.group === 'Деньги', '7. «финансы» находит «Деньги, долги и счета», раздел — «Деньги»', r);
+        check(!BASE && r.fin[0] === 'finance32' && r.group === 'Деньги', '7. «финансы» находит «Деньги, долги и счета», раздел — «Деньги»', r);
         check(!BASE && r.dog.length > 0 && r.uni.length > 0 && r.date.length > 0, '7. «собаку», «поступить», «свидание» — находятся', r);
         check(!BASE && r.car[0] === 'transport56', '7. «машина» — первым транспорт', r.car);
         check(!BASE && /^За [а-я]+: /.test(r.chip), '7. у часов — «За октябрь: …»', r.chip);

@@ -44,9 +44,11 @@ if(B408.pause403)pause403=function(...a){
  }catch(e){}
  return r;
 };
+function noSpace408(t){return String(t).replace(/,\s*пробел — пауза/g,'').replace(/\s*Пробел — пауза\.?/g,'').replace(/ — та же кнопка или пробел\./,' — та же кнопка.');}
 try{
- const touch=('ontouchstart' in window)||(window.matchMedia&&matchMedia('(hover: none)').matches);
- if(touch&&typeof learn403T==='object'&&learn403T?.tours)for(const t of Object.values(learn403T.tours))for(const st of t?.steps||[])if(Array.isArray(st)&&typeof st[1]==='string')st[1]=st[1].replace(/, пробел — пауза/,'');
+ const touch=('ontouchstart' in window)||(window.matchMedia&&(matchMedia('(hover: none)').matches||matchMedia('(pointer:coarse)').matches));
+ if(touch&&typeof learn403T==='object'&&learn403T?.tours)for(const t of Object.values(learn403T.tours))for(const st of t?.steps||[])if(Array.isArray(st)&&typeof st[1]==='string')st[1]=noSpace408(st[1]);
+ if(touch&&typeof faq404Q!=='undefined'&&Array.isArray(faq404Q))for(const q of faq404Q)if(q&&q.id==='time'){q.ans=noSpace408(q.ans);if(q.end&&typeof q.end.x==='string')q.end.x=noSpace408(q.end.x);}
 }catch(e){}
 
 // ---------- 1. «Вы решили сами» ----------
@@ -159,6 +161,15 @@ function decorSoon408(){
   if(!yes&&tag){tag.remove();b.classList.remove('soon408b');}
  });
 }
+
+// Список «Ожидают ответа и внимания» (на телефоне — кнопка «Все»): та же пометка в подсказке пункта.
+if(typeof decisionsMenu24==='function'){const base=decisionsMenu24;decisionsMenu24=function(...a){
+ let items=null;try{if(firstYear408())items=decisionItems24();}catch(e){items=null;}
+ if(!items)return base.apply(this,a);
+ const sh=show;
+ show=function(t,x,opts,...r){try{if(Array.isArray(opts))opts=opts.map((o,i)=>items[i]&&o&&o.label===items[i].title&&soon408(items[i].ref.kind,items[i].ref.id)?{...o,hint:(o.hint?o.hint+'\n':'')+T408.soon}:o);}catch(e){}return sh.call(this,t,x,opts,...r);};
+ try{return base.apply(this,a);}finally{show=sh;}
+};}
 
 // ---------- 2. Прайд ----------
 function pride408(cc,Y){
@@ -306,7 +317,7 @@ if(B408.actionResults24)actionResults24=function(query='',group='',...a){
    if(group&&x.group!==group)return;
    const lab=norm(x.label),all=norm(x.group+' '+x.label+' '+x.keywords);
    let sc=0;
-   for(const t of terms){const st=stem408(t);if(lab.includes(st))sc+=3;else if(all.includes(st))sc+=1;else{sc=-1;break;}}
+   for(const t of terms){const st=stem408(t);if(lab.includes(st))sc+=3;else if(all.includes(t))sc+=2;else if(all.includes(st))sc+=1;else{sc=-1;break;}}
    if(sc>0)hit.push([sc,i,x]);
   });
   if(!hit.length)return B408.actionResults24.call(this,query,group,...a);
