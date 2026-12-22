@@ -361,7 +361,7 @@ function closeMenu361(key){
  /* 373.2: кто это — роль, возраст, близость, когда виделись, и карточка человека */
  const rows=[],nm373='Карточка · '+p.name;
  try{const role=(typeof friendLabel27527==='function'&&/Друг|Подруг|Приятел/.test(p.role||'')?friendLabel27527(p):null)||(typeof kinLabel2757==='function'?kinLabel2757(p):p.role);if(role)rows.push({label:'Кто это',value:role});}catch(err){}
- if(typeof p.age==='number')rows.push({label:'Возраст',value:(typeof years==='function'?years(p.age+1):(p.age+1)+' лет')+' в этом месяце'});
+ if(typeof p.age==='number')rows.push({label:'Возраст',value:(n=>typeof years==='function'?years(n):n+' лет')(typeof on413==='function'&&on413()?age413(p):p.age+1/* 413: у кого записан месяц рождения — возраст уже новый */)+' в этом месяце'});
  if(typeof p.bond==='number'){const b=Math.round(p.bond);rows.push({label:'Близость',value:b+' · '+(b>=75?'очень близки':b>=55?'близки':b>=35?'хорошо знакомы':'не очень близки')});}
  try{const ct=typeof contactTick27527==='function'?contactTick27527(p):null;if(ct!=null&&ct>=0&&typeof month273==='function'&&typeof monthOf273==='function')rows.push({label:'Последний раз на связи',value:month273(ct,monthOf273)});}catch(err){}
  opts.splice(2,0,{label:nm373,noTry351:true,fn:()=>{try{personDetail(p.id);}catch(err){}}});

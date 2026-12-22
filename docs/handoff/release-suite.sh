@@ -345,6 +345,9 @@ run verify411_money.inf node tools/verify411_money.js
 run verify411_money env INF=off node tools/verify411_money.js
 # 414 «Отзывы и об игре»: «Сообщить о проблеме» в «Помощи» и «Об игре», сведения без имён, копия этой жизни, версия на виду, вступление.
 run verify414_launch node tools/verify414_launch.js
+# 413 «Тихие поздравления»: в «Истории» — только круглые даты, годовщины свадьбы, «Забыли» и первый день рождения партнёра; без флага — s побайтово; доля таких записей за 20 лет — вдвое меньше.
+run verify413_quiet.inf node tools/verify413_quiet.js
+run verify413_quiet env INF=off node tools/verify413_quiet.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
