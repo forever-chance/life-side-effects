@@ -399,7 +399,7 @@ if(money27514)financeOpts2734=function(opts){
 function budgetHTML27514(P,F){
  const li=l=>'<div class="ln27514"><dt>'+esc(l.label)+(l.note?'<small>'+esc(l.note)+'</small>':'')+'</dt><dd>'+esc(money(l.v))+'</dd></div>';
  const debtLines=P.pay>=1?[{label:'Платежи по долгам',v:P.pay,note:P.debts.filter(q=>q.month>=1).map(q=>q.name.toLowerCase()).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}]:[];
- const month='<h4>'+esc('Месяц по строкам · '+monthName27514(s.clock.ticks+1))+'</h4><div class="cols27514"><dl><dt class="h27514">Приходит</dt><dd class="h27514">'+esc(money(P.inc))+'</dd>'+P.L.inc.map(li).join('')+'</dl><dl><dt class="h27514">Уходит</dt><dd class="h27514">'+esc(money(P.out))+'</dd>'+[...P.L.out,...debtLines].map(li).join('')+'</dl></div>';
+ const month='<h4>'+esc(typeof T408==='object'&&typeof monthGen408==='function'?T408.finHead.replace('{M}',monthGen408(s.clock.ticks+1)):'Месяц по строкам · '+monthName27514(s.clock.ticks+1)) /* 408: «этот месяц», итог — 1 числа следующего */+'</h4><div class="cols27514"><dl><dt class="h27514">Приходит</dt><dd class="h27514">'+esc(money(P.inc))+'</dd>'+P.L.inc.map(li).join('')+'</dl><dl><dt class="h27514">Уходит</dt><dd class="h27514">'+esc(money(P.out))+'</dd>'+[...P.L.out,...debtLines].map(li).join('')+'</dl></div>';
  const dep=[];
  if(s.housing?.deposit>0)dep.push('Залог за жильё — '+money(s.housing.deposit*fxRate86(s.housing.depositCountry||s.country))+', вернут при выезде');
  for(const c of (typeof finance43==='function'?finance43().deposits:[])||[])if(c.status==='pending')dep.push('Прежний залог — '+houseMoney41(c.amount,c.country)+', '+(c.due>s.clock.ticks?'расчёт '+inMonth273(c.due):'расчёт в ближайший месяц'));

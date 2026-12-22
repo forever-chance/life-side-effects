@@ -25,6 +25,8 @@ const Y391=2026; // год справки на экране новой жизн�
 function fin391(x,d=0){x=Number(x);return Number.isFinite(x)?x:d;}
 function fill391(str,o={}){return String(str??'').replace(/\{([A-Za-z]+)\}/g,(m,k)=>o[k]!=null?o[k]:m);}
 function plural391(n,w){const a=Math.abs(n)%100,b=a%10;return w[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];}
+/* 408: после «около» — родительный: «около 4 месяцев», «около 1 месяца» */
+function spanG391(m){m=Math.round(fin391(m));if(m>=12&&m%12===0){const y=m/12;return y+' '+gen391(y,T391x.yearsG);}return m+' '+gen391(m,T391x.monthsG);}
 function span391(m){m=Math.round(fin391(m));if(m>=12&&m%12===0){const y=m/12;return y+' '+plural391(y,T391x.years);}return m+' '+plural391(m,T391x.months);}
 function round391(v){
  const a=Math.abs(v);if(!Number.isFinite(v))return 0;
@@ -97,9 +99,9 @@ function facts391(cc,o={}){
   const wn=[R?fill391(T.tile.wageRent,{T:R.city,M:money391(R.rent,cc)}):'',home?fill391(T.tile.wageN,{H:money391(fx(w),home)}):''].filter(Boolean).join('; ');
   tiles.push({key:'wage',label:T.tile.wage,value:fill391(T.tile.wageV,{M:money391(w,cc)}),note:wn});
   const fp=famPct391(cc);
-  if(fp!=null)tiles.push({key:'fam',label:T.tile.fam,value:fill391(T.tile.famV,{P:Math.round(fp*100)}),note:fill391(T.tile.famN,{D:Math.round(famPct391('de')*100)})});
+  if(fp!=null)tiles.push({key:'fam',label:T.tile.fam,value:fill391(T.tile.famV,{P:Math.round(fp*100)}),note:cc==='de'?String(T.tile.famN).replace(/;[^;]*$/,''):fill391(T.tile.famN,{D:Math.round(famPct391('de')*100)}) /* 408: Германию не сравниваем с самой собой */});
   const sk=seekM391(cc),fxd=fixed391(cc,Y);
-  if(sk)tiles.push({key:'job',label:T.tile.job,value:fill391(T.tile.jobV,{S:span391(sk)}),note:fxd!=null?fill391(T.tile.jobN,{P:pct391(fxd)}):''});
+  if(sk)tiles.push({key:'job',label:T.tile.job,value:fill391(T.tile.jobV,{S:spanG391(sk)}),note:fxd!=null?fill391(T.tile.jobN,{P:pct391(fxd)}):''});
   const ra=retire391(cc,Y);
   if(ra)tiles.push({key:'pen',label:T.tile.pen,value:ra[0]===ra[1]?fill391(T.tile.penV1,{A:age391(ra[0])}):fill391(T.tile.penV,{A:age391(ra[0]),B:age391(ra[1])}),note:(T.health.penCitCc||[]).includes(cc)?T.tile.penCit:''});
   const L=lang391(cc);
@@ -111,7 +113,7 @@ function facts391(cc,o={}){
   const P331=typeof country331!=='undefined'?country331[cc]:null,n331=(k)=>typeof norm331==='function'?norm331(cc,k,Y):null;
   const work=[];
   if(P331)work.push(fill391(T.work.week,{H:n331('work.h'),D:n331('work.vac')}));
-  if(sk)work.push(fill391(T.work.seek,{S:span391(sk)}));
+  if(sk)work.push(fill391(T.work.seek,{S:spanG391(sk)}));
   if(fxd!=null)work.push(fill391(T.work.fixed,{P:pct391(fxd)}));
   const rm=typeof remote336Country!=='undefined'?remote336Country[cc]:null;
   if(rm)work.push(fill391(T.work.remote,{H:pct391(rm.h),R:pct391(rm.r)}));

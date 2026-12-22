@@ -566,7 +566,7 @@ function pathMenu321(pid,cc=null,back=null,backLabel=null){
  if(typeof nextCard273!=='undefined')nextCard273={kind:'path321',area:'Работа',title:T321('title',{P:p.title}),h2:'sub',build:()=>{
   const card={rows:[],need:[],more,main:mainOpt?[norm321(mainOpt.label)]:[],settings:[norm321(cLabel)],text:false};
   for(const q of list)card.rows.push({label:q.label,value:cap305(q.value),note:[stateWord321(q),q.note].filter(Boolean).join(' · ')});
-  card.status=work89&&!live?{text:fill321(prof321T.status.work||prof321T.status.all,{P:p.title,W}),tone:'ok'}:(!next||only89)&&!live?{text:fill321(prof321T.status.all,{P:p.title,W}),tone:'ok'}:live?{text:fill321(prof321T.status.live,{S:low321(live.label)}),tone:'wait'}:{text:fill321(prof321T.status.next,{S:low321(next.label)}),tone:'wait'};
+  card.status=work89&&!live?{text:fill321(prof321T.status.work||prof321T.status.all,{P:p.title,W}),tone:'ok'}:(!next||only89)&&!live?{text:fill321(typeof T408==='object'&&list.length&&list.slice(0,-1).every(q=>q.state==='skip'||q.free89)?T408.freePath:prof321T.status.all,{P:p.title,W}),tone:'ok'} /* 408: требований нет — не «путь пройден» */:live?{text:fill321(prof321T.status.live,{S:low321(live.label)}),tone:'wait'}:{text:fill321(prof321T.status.next,{S:low321(next.label)}),tone:'wait'};
   card.moreHint=low321(prof321T.more);
   return card;
  }};

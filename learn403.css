@@ -109,3 +109,17 @@ html.oil393 #modal .age405 .why405,html.oil393 #modal details.lesson406 .why406{
 html.oil393 .plate403 .b403 button{border:0!important;clip-path:var(--tornS);font:500 16px/1 Oswald,sans-serif;font-variant-caps:all-small-caps;letter-spacing:.04em;background:var(--off2)!important;color:var(--tx)!important}
 html.oil393 .plate403 .b403 button.pri403{background:linear-gradient(90deg,var(--c2) 0 55%,color-mix(in srgb,var(--c2) 55%,#000) 100%)!important;color:#fff!important}
 @media (max-width:600px){html.oil393 #modal .age405 button.go405,html.oil393 #modal details.lesson406 button.go406{min-height:40px}}
+
+/* 408 «Первый час» */
+section.attention58 button.soon408b{outline:2px solid var(--accent,#c8642c);outline-offset:-2px}
+section.attention58 button small.soon408{display:block;font-weight:600;color:var(--accent,#c8642c)}
+.pinned59 .pin408{margin:.2rem 0 .4rem;font-size:.86em}
+/* картинка вехи ночью — бумажной карточкой, а не белым квадратом на тёмном */
+html.oil393:not(.day) #modal .milestone-frame200{background:#efe7d8!important;border-radius:6px;padding:6px 0}
+html.oil393:not(.day) #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:multiply}
+/* 408: котёнок и другие картинки питомцев в окне ночью — белой карточкой (multiply на тёмном их прятал) */
+html.oil393:not(.day) #modal .pet-art38{mix-blend-mode:normal;background:#fff;border-radius:8px}
+/* 408: «Найти действие» на телефоне — сплошной фон у строки поиска только когда она прилипла (иначе тёмная полоса) */
+@media(max-width:700px){html.oil393 #modal .action-search24:not(.stuck408){background:transparent!important;box-shadow:none!important}}
+/* 408: «Как здесь живут» на экране новой жизни при «Случайной стране» — скрыта (oil39313 перебивал [hidden]) */
+html #life391[hidden]{display:none!important}
