@@ -59,13 +59,13 @@ const D1 = ['adm345Country.ph', 'biz312Country.ph', 'businessMarket165.ph', 'cam
 const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269)/;
 
 // Правленые самой 397 — по её коммиту (SELF397), иначе рабочая копия против REF; ?v — 397 и новее.
-function self397() { return process.env.SELF397 || ''; }
+function self397() { if (process.env.SELF397 != null) return process.env.SELF397; try { cp.execSync('git cat-file -e dab24f7f^{commit}', { cwd: ROOT, stdio: 'ignore' }); return 'dab24f7f'; } catch (e) { return ''; } } /* 397: правленые самой 397 — по её коммиту (после слияний рабочая копия несёт чужие сборки) */
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 397') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');
   // ---------- 0. Подключение ----------
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
-    const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' ' + self397() + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 397 (SELF397 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
+    const diff = (() => { try { return cp.execSync('git diff --name-only ' + (self397() ? 'b9606939' : REF) + ' ' + self397() + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 397 (SELF397 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[7-9]|4\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=397 у правленых файлов игры (' + game.length + ')', bad);
