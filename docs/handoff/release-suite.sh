@@ -305,6 +305,9 @@ run verify402_abroad env INF=off node tools/verify402_abroad.js
 # 397 «Филиппины, Д1: основа»: строки ph во всех таблицах, страна не готова; жизни других стран побайтово — с индексом и INF=off.
 run verify397_ph.inf node tools/verify397_ph.js
 run verify397_ph env INF=off node tools/verify397_ph.js
+# 398 «Филиппины, Д2: живая страна»: частоты имён, праздники городов и рождественский сезон, смертность по траекториям ph, вкусы; жизни других стран побайтово — с индексом и INF=off.
+run verify398_ph.inf node tools/verify398_ph.js
+run verify398_ph env INF=off node tools/verify398_ph.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
