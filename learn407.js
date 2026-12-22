@@ -5,14 +5,16 @@
 //   в faq404Cats. Поиск, «Найти действие» → «Вопросы», «Помощь → Вопросы и ответы» видят их сами.
 // • Туры 403 второй волны — шесть кнопок «Чем заняться» (hub:*), «Детство и семья», «Открыть своё дело», «Портфолио и
 //   заказы», «Личная жизнь», «Пенсия и пособия», «Вложения», «Кредитная история и займы»: окна, в learn403Order — после
-//   окон 403 (окна раньше экранов). Приходят как туры 403: по режиму обучения, один раз, после нажатия игрока.
+//   окон 403 (окна раньше экранов). Приходят после нажатия игрока, один раз: «сразу показывать» — тур, по умолчанию и
+//   «предлагать» — плашкой «Впервые здесь?» (первые три тура «сразу» остаются турам 403).
 // • Уроки 406 второй волны: собеседование, просрочка, ребёнку 6 лет, дети после расставания (окно 275.81), диагноз
 //   (окно 281), выгорание (281.1), герой решил сам (382), новая страна, конец жизни. Условия кнопки у часов — в
 //   event406If (только чтение). Урок «Что дальше» — кнопкой на экране завершённой жизни: движок 406 при s.dead молчит,
 //   здесь своя кнопка (только DOM), окно урока — по нажатию.
 // • В s ничего: пройденное — window.localStorage 'life403-learn'. Под navigator.webdriver без window.__learn403On
 //   выключено. Отрисовка не пишет в s, Math.random нет, верхних let/var нет (проба 351).
-const B407={render};
+const B407={render,scan403,mode403};
+const L407={offer:false};
 
 function on407(){try{return on403();}catch(e){return false;}}
 function fin407(v){return Number.isFinite(v)?v:0;}
@@ -33,6 +35,18 @@ for(const k of Object.keys(learn407T.tours))learn403T.tours[k]=learn407T.tours[k
  const add=learn407Order.filter(k=>!learn403Order.includes(k));
  learn403Order.splice(at>=0?at+1:0,0,...add);
 }
+// Туры второй волны — дополнение: при режиме по умолчанию (игрок не выбирал «сразу показывать») они не тратят «первые
+// три тура сразу», а приходят плашкой «Впервые здесь?». Выбрано «сразу показывать» — сразу, как туры 403.
+mode403=function(o){
+ const m=B407.mode403.apply(this,arguments);
+ return m==='auto'&&L407.offer&&!(o&&o.mode)?'offer':m;
+};
+scan403=function(...a){
+ let key=null;
+ try{if(live403()&&!L403.cur)key=ctx403();}catch(e){}
+ L407.offer=!!(key&&learn407Tours[key]);
+ try{return B407.scan403.apply(this,a);}finally{L407.offer=false;}
+};
 Object.assign(ACT403,{
  hubHealth:()=>healthHub65(),hubFamily:()=>familyHub65(),hubContacts:()=>contactsHub65(),hubTravel:()=>travelHub65(),
  hubFinance:()=>financeHub65(),hubLeisure:()=>leisureHub65(),hubChild:()=>familyHub65(),

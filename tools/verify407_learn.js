@@ -337,22 +337,57 @@ const ALLOWED = [/^s\.ui05(\.|$)/, /^s\.path16\.view(\.|$)/, /^s\.clock\.(runnin
         check(!errors.length, '3. ' + fx + ': туры без ошибок', errors.slice(0, 5));
         await ctx.close();
       }
-      // Первый заход нажатием игрока: «сразу показывать» — тур, «предлагать» — плашка; второй раз — ничего.
-      for (const [mode, n] of [[null, 0], ['offer', 3]]) {
+      // Телефон: туры в окнах — рамка внутри окна, пузырь в экране.
+      if (process.env.PHONE !== '0') {
+        const { pg, ctx, errors } = await page(browser, { vp: PHONE, fx: 'f35' });
+        for (const key of ['hub:health', 'hub:finance', 'win:invest']) {
+          const r = await pg.evaluate(async (key) => {
+            if (typeof L403 !== 'undefined' && L403.cur) end403(); if ($('#modal').open) closeModal();
+            ACT403[learn403Tours[key].open](); await new Promise(r => setTimeout(r, 120));
+            const ok = startTour403(key, { force: true }), steps = [];
+            for (let i = 0; i < 8 && ok && L403.cur; i++) {
+              await new Promise(r => setTimeout(r, 100));
+              const fr = document.querySelector('#learn403 .fr403'), tp = document.querySelector('#learn403 .tip403'), t = tp && tp.getBoundingClientRect();
+              steps.push({ frame: !!fr, inView: !!t && t.top >= 0 && t.bottom <= innerHeight + 1 && t.left >= 0 && t.right <= innerWidth + 1 });
+              const nx = document.querySelector('#learn403 [data-a403="next"]'); if (!nx) break; nx.click();
+            }
+            if (L403.cur) end403(); if ($('#modal').open) closeModal();
+            return { ok, steps };
+          }, key);
+          check(r.ok && r.steps.length >= 2 && r.steps.every(x => x.frame && x.inView), '3. телефон · тур «' + key + '» — рамка и пузырь в экране', r);
+        }
+        await pg.evaluate(() => { healthHub65(); startTour403('hub:health', { force: true }); }); await pg.waitForTimeout(200);
+        await shot(pg, '407_phone_tour_health');
+        await pg.evaluate(() => { if (L403.cur) end403(); if ($('#modal').open) closeModal(); });
+        check(!errors.length, '3. телефон · туры без ошибок', errors.slice(0, 5));
+        await ctx.close();
+      }
+      // Первый заход нажатием игрока: выбрано «сразу показывать» — тур сам; по умолчанию (первые три тура «сразу» —
+      // турам 403) и «предлагать» — плашка «Впервые здесь?»; второй раз — ничего.
+      for (const [mode, n] of [['auto', 0], [null, 0], ['offer', 3]]) {
         const { pg, ctx, errors } = await page(browser, { vp: WIDE, fx: 'f35', mode, n });
         await pg.click('section.action-hub65 button[onclick*="healthHub65"]'); await pg.waitForTimeout(450);
-        const r = await pg.evaluate(() => ({ cur: L403.cur && L403.cur.key, plate: document.querySelector('#modal .plate403')?.dataset.key || null, seen: JSON.parse(localStorage.getItem('life403-learn')).seen['hub:health'] || 0 }));
+        const r = await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('life403-learn')); return { cur: L403.cur && L403.cur.key, plate: document.querySelector('#modal .plate403')?.dataset.key || null, seen: o.seen['hub:health'] || 0, n: o.n }; });
         if (mode === 'offer') await shot(pg, '407_wide_plate_health');
-        if (mode === null) check(r.cur === 'hub:health' && r.seen === 1, '3. «сразу показывать»: первый заход в «Здоровье и восстановление» нажатием — тур сам', r);
-        else check(!r.cur && r.plate === 'hub:health', '3. «предлагать»: первый заход — плашка «Впервые здесь?»', r);
+        if (mode === 'auto') check(r.cur === 'hub:health' && r.seen === 1, '3. «сразу показывать»: первый заход в «Здоровье и восстановление» нажатием — тур сам', r);
+        else check(!r.cur && r.plate === 'hub:health' && r.n === n, '3. ' + (mode || 'по умолчанию') + ': первый заход — плашка «Впервые здесь?», «первые три сразу» не тратятся', r);
         await pg.evaluate(() => { if (L403.cur) end403(); if ($('#modal').open) closeModal(); L403.plate = null; });
-        if (mode === null) {
+        if (mode !== 'offer') {
           await pg.click('section.action-hub65 button[onclick*="healthHub65"]'); await pg.waitForTimeout(450);
           const r2 = await pg.evaluate(() => ({ cur: L403.cur && L403.cur.key, plate: !!document.querySelector('#modal .plate403') }));
-          check(!r2.cur && !r2.plate, '3. второй заход — без тура и плашки', r2);
+          check(!r2.cur && !r2.plate, '3. ' + (mode || 'по умолчанию') + ': второй заход — без тура и плашки', r2);
           await pg.evaluate(() => { if ($('#modal').open) closeModal(); });
         }
-        check(!errors.length, '3. ' + (mode || 'auto') + ': без ошибок', errors.slice(0, 5));
+        if (mode === null) {
+          // Тур 403 после плашки 407 — по-прежнему сам (первые три): «Финансы» из «Деньги и имущество».
+          await pg.click('section.action-hub65 button[onclick*="financeHub65"]'); await pg.waitForTimeout(450);
+          await pg.evaluate(() => { const b = [...document.querySelectorAll('#modal .options button')].find(x => /^Бюджет/.test(optLabel273(x))); b.setAttribute('data-t407', '1'); });
+          await pg.click('#modal [data-t407]'); await pg.waitForTimeout(450);
+          const r3 = await pg.evaluate(() => ({ cur: L403.cur && L403.cur.key }));
+          check(r3.cur === 'win:finance', '3. по умолчанию: после плашек второй волны тур «Финансы» 403 приходит сам', r3);
+          await pg.evaluate(() => { if (L403.cur) end403(); if ($('#modal').open) closeModal(); });
+        }
+        check(!errors.length, '3. ' + (mode || 'по умолчанию') + ': без ошибок', errors.slice(0, 5));
         await ctx.close();
       }
     }
@@ -469,7 +504,7 @@ const ALLOWED = [/^s\.ui05(\.|$)/, /^s\.path16\.view(\.|$)/, /^s\.clock\.(runnin
         }
         // Конец жизни: кнопка на экране «Завершённая жизнь».
         {
-          const e = await pg.evaluate(() => { __die(); render(); const b = document.querySelector('.end .lesson407-end'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { t: b.textContent, inView: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth + 1 }; });
+          const e = await pg.evaluate(() => { __die(); try { if (typeof mobile270 === 'function' && mobile270() && s.ui05 && s.ui05.panel !== 'center') panelSelect('center'); } catch (x) {} render(); const b = document.querySelector('.end .lesson407-end'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { t: b.textContent, inView: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth + 1 }; });
           check(!!e && /^Что дальше/.test(e.t) && e.inView, '4. ' + tag + ' · экран завершённой жизни — кнопка «Что дальше — как это устроено →»', e);
           if (e) {
             await shot(pg, '407_' + tag + '_end_button');
