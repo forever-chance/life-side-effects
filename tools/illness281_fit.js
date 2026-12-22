@@ -30,6 +30,7 @@ vm.runInContext(`var deathChance258=function(age,trend){if(age<16)return 0;retur
  function crimeMul288(c){return Math.max(.75,Math.min(1.5,.6+c*.015));}
  function trait2772(p,key){let v=1;for(const id of (__cur.tr||'').split(',').filter(Boolean)){const x=traitFx2772[id]?.[key];if(x!=null)v*=x;}return Math.max(.5,Math.min(1.5,v));}`, sb);
 load('traits2772-data.js'); load('mortality2581-data.js'); load('mortality2581.js');
+if (process.env.NO409 !== '1') { load('health409-data.js'); load('health409.js'); } /* 409: риск здоровья по стране и полу (NO409=1 — как до 409) */
 load('illness281-data.js'); load('illness281.js');
 const injury = fs.readFileSync(path.join(ROOT, 'injury315-data.js'), 'utf8').match(/const injury315Profs=(\{[\s\S]*?\n\});/);
 if (injury) vm.runInContext('var injury315Profs=' + injury[1].replace(/\/\/[^\n]*/g, ''), sb);

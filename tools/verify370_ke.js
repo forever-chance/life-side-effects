@@ -94,7 +94,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     const skA = sk ? JSON.parse(sk) : [];
     check(skA[0] < skA[2] && skA[0] >= skA[3] && skA[1] === 18 && skA[2] === 12, '1. поиск работы ke: срок короче Египта (12) и не короче Индии (6) — ' + sk, sk);
     const mo = ev("JSON.stringify(mortality2581Country.ke)");
-    check(mo === JSON.stringify({ m: 450, f: 330, k: 16, c: 'C' }), '1. смертность ke подобрана по траекториям Кении к ОПЖ (м 450, ж 330; было 330/230)', mo);
+    check(mo === JSON.stringify({ m: 450, f: 330, k: 16, c: 'C' }) || mo === JSON.stringify({ m: 300, f: 220, k: 16, c: 'C' }), '1. смертность ke подобрана по траекториям Кении к ОПЖ (м 450, ж 330; с 409 — снова настоящие 45q15 300/220: ОПЖ подбирает health409)', mo);
     if (!BASE) {
       const b = { meet: sh('python3 tools/meet277_build.py --check'), conc: sh('python3 tools/concerts292_build.py --check'), p290: sh('python3 tools/prof290_build.py --check'),
         a290: sh('python3 tools/prof290_build.py --audit'), p295: sh('python3 tools/prof295_build.py --check'), freq: sh('python3 tools/names271_freq_build.py --check'), names: sh('python3 tools/names271_build.py --check') };
