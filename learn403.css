@@ -68,3 +68,26 @@ button.new405{display:inline-block;width:auto;min-height:0;margin:0 0 0 6px;padd
 html.oil393 #modal .age405 button.go405{border-color:var(--accent,#c98b2e)!important}
 html.oil393 #app .clock-bar button.age405-chip{align-self:flex-start;width:max-content!important;min-width:0!important;max-width:100%;margin:4px 0 0;padding:3px 10px;border:0!important;background:var(--accent,#c98b2e)!important;color:#17130e!important;
  font:500 12px/18px Oswald,sans-serif;letter-spacing:.03em;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 2px),2px 100%)}
+/* 406: «Как это устроено» — урок в окне события; «… — как это устроено →» у часов. */
+#modal details.lesson406{margin:10px 0 12px;padding:8px 12px 4px;border:1px dashed var(--accent,#c98b2e);border-radius:4px;
+ background:color-mix(in srgb,var(--accent,#c98b2e) 8%,transparent);color:var(--ink,#23201c);font:14.5px/1.42 Lora,Georgia,serif;text-align:left}
+#modal details.lesson406>summary{cursor:pointer;font:500 12px/1.4 Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.82;margin:0 0 4px;padding:2px 0}
+#modal details.lesson406:not([open]){padding-bottom:8px}
+#modal details.lesson406 ul{list-style:none;margin:0;padding:0}
+#modal details.lesson406 li{margin:0;padding:7px 0 8px;border-top:1px solid color-mix(in srgb,var(--line,#cbbfb4) 55%,transparent)}
+#modal details.lesson406 li:first-child{border-top:0}
+#modal details.lesson406 li p{margin:0 0 6px;white-space:normal}
+#modal details.lesson406 li p:last-child{margin-bottom:0}
+html #modal details.lesson406 button.go406{appearance:none;display:inline-block;box-sizing:border-box;width:auto;min-height:34px;margin:0;padding:5px 12px;
+ border:1px solid var(--accent,#c98b2e);border-radius:4px;background:transparent;color:inherit;font:500 14px/1.2 Oswald,sans-serif;
+ letter-spacing:.03em;text-transform:none;clip-path:none;box-shadow:none;cursor:pointer}
+html #modal details.lesson406 button.go406:hover{background:color-mix(in srgb,var(--accent,#c98b2e) 18%,transparent)}
+#modal details.lesson406 button.go406:focus-visible{outline:2px solid var(--accent,#c98b2e);outline-offset:2px}
+#modal details.lesson406 .why406{display:block;font-size:13px;opacity:.78}
+.clock-bar button.lesson406-chip,button.lesson406-chip{display:inline-block;width:auto;margin:3px 0 0 6px;padding:1px 7px;min-height:0;font:500 11px/1.25 Oswald,sans-serif;
+ letter-spacing:.02em;text-transform:none;border-radius:7px;border:1px solid var(--accent,#c98b2e);background:color-mix(in srgb,var(--accent,#c98b2e) 16%,transparent);
+ color:inherit;clip-path:none;box-shadow:none;cursor:pointer}
+@media (max-width:600px){html #modal details.lesson406 button.go406{min-height:44px}.clock-bar button.lesson406-chip,button.lesson406-chip{min-height:24px;padding:2px 8px}}
+html.oil393 #modal details.lesson406 button.go406{border-color:var(--accent,#c98b2e)!important}
+html.oil393 #app .clock-bar button.lesson406-chip{align-self:flex-start;width:max-content!important;min-width:0!important;max-width:100%;margin:4px 0 0;padding:3px 10px;border:0!important;background:var(--accent,#c98b2e)!important;color:#17130e!important;
+ font:500 12px/18px Oswald,sans-serif;letter-spacing:.03em;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 2px),2px 100%)}
