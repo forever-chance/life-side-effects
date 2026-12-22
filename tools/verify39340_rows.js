@@ -108,7 +108,7 @@ async function windows(pg) {
     const order = ORD.scripts(INDEX0);
     const j = order.indexOf('oil39340.js'), f = order.indexOf('forks306.js'), o = order.indexOf('oil393.js');
     check(!BASE && j > o && o > 0 && j < f && order.slice(o, f).every(x => /^oil393\d*\.js$/.test(x)), '0. oil39340.js — среди файлов «Масла», перед forks306.js', order.slice(Math.max(0, j - 2), j + 2));
-    check(!BASE && /href="learn403\.css[^"]*"><link rel="stylesheet" href="oil39340\.css\?v=393\.40">/.test(INDEX0), '0. oil39340.css — сразу после learn403.css');
+    check(!BASE && /href="learn403\.css[^"]*">(<link rel="stylesheet" href="launch414\.css[^"]*">)?<link rel="stylesheet" href="oil39340\.css\?v=393\.40">/.test(INDEX0), '0. oil39340.css — сразу после learn403.css (между ними может быть launch414.css)');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['oil39340.css', 'oil39340.js'].every(x => off.includes(x)) && JSON.stringify(off) === JSON.stringify([...off].sort()), '0. offline-assets: oil39340.*, список отсортирован');
     check(!BASE && /life-offline-317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.238 или новее)');

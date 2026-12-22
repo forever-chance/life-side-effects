@@ -1,0 +1,15 @@
+/* 416 «Жильё на телефоне»: окно объявлений аренды в «Масле» (жалоба владелицы 22.12, iPhone 390 px).
+   1. Полоса «×» вверху окна — та же бумага, что окно: при прокрутке текст уходит под неё, а не проезжает под «×» и
+      над рваным краем. Фон — var(--bgp) в размерах окна (--mw416/--mh416, сдвиг --pl416; ставит fixes416.js по #modal),
+      полоса начинается и липнет от самого верха окна (минус отступ --pt416: липкая полоса держится отступа окна). Окно «Найти действие» — как было (там свой липкий поиск).
+   2. Карточка объявления (393.16): у рисунка дома с прозрачным фоном — без серой подложки, растра точек и
+      срезанных углов; без серого прямоугольника при касании на iPhone. Подписи кнопок и choose(i) не трогаются. */
+html.oil393 dialog#modal:not(:has(.action-search24))>.modal-closebar38{
+ background:var(--bgp)!important;background-size:var(--mw416,100%) var(--mh416,100%)!important;
+ background-position:calc(-1 * var(--pl416,0px)) 0!important;background-repeat:no-repeat!important;
+ margin-top:calc(-1 * var(--pt416,0px))!important;padding-top:calc(8px + var(--pt416,0px))!important;
+ top:calc(-1 * var(--pt416,0px))!important}
+html.oil393 #modal .options>button.offer27525{-webkit-tap-highlight-color:transparent}
+html.oil393 #modal .options>button.offer27525:focus:not(:focus-visible){outline:none}
+html.oil393 #modal .options>button.offer27525>img.thumb27525{background:transparent!important;clip-path:none!important}
+html.oil393 #modal .options>button.offer27525::before{content:none!important;display:none!important}

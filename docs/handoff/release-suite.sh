@@ -351,6 +351,9 @@ run verify413_quiet env INF=off node tools/verify413_quiet.js
 # 412 «Свои планы II»: герой сам идёт к целям и мечтам — поездка, клуб, язык, питомец, пауза привычки, «чаще видеться», навык, разговор о детях; прогноз = факт; без флага — s побайтово.
 run verify412_plans.inf node tools/verify412_plans.js
 run verify412_plans env INF=off node tools/verify412_plans.js
+# 416 «Жильё на телефоне и праздник на службе»: heroAway416, свой день рождения и праздники не дома, окно аренды на 390 px.
+run verify416_windows.inf node tools/verify416_windows.js
+run verify416_windows env INF=off node tools/verify416_windows.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
