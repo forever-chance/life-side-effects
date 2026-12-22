@@ -348,6 +348,9 @@ run verify414_launch node tools/verify414_launch.js
 # 413 «Тихие поздравления»: в «Истории» — только круглые даты, годовщины свадьбы, «Забыли» и первый день рождения партнёра; без флага — s побайтово; доля таких записей за 20 лет — вдвое меньше.
 run verify413_quiet.inf node tools/verify413_quiet.js
 run verify413_quiet env INF=off node tools/verify413_quiet.js
+# 412 «Свои планы II»: герой сам идёт к целям и мечтам — поездка, клуб, язык, питомец, пауза привычки, «чаще видеться», навык, разговор о детях; прогноз = факт; без флага — s побайтово.
+run verify412_plans.inf node tools/verify412_plans.js
+run verify412_plans env INF=off node tools/verify412_plans.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
