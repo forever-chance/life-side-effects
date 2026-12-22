@@ -1,0 +1,15 @@
+/* 393.40 «Масло: кнопки в ряд». Только вид, только шире 760 px: группа вариантов окна, которую oil39340.js отметил классом
+   row39340 (все видимые дети — ленты choose(i) без картинок, 2–9 кнопок, подписи умещаются), — сеткой из 6 долей:
+   data-c39340="2" — по две в ряд, "3" — по три; кнопка неполного последнего ряда — data-w39340 "3" (половина) или "6" (весь ряд).
+   Подсказка <small> — под подписью, слева (в узкой колонке справа ей тесно). На телефоне — как было, столбиком.
+   :not(#n39340) поднимает вес над 393.11 (ленты столбиком, карточка ребёнка по два). Подписи, порядок и choose(i) прежние. */
+html.oil393 #modal .options>button[hidden]{display:none!important}
+@media (min-width:761px){
+ html.oil393 #modal .options.row39340:not(#n39340){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 10px;align-items:stretch;flex-direction:initial}
+ html.oil393 #modal .options.row39340:not(#n39340)>button{grid-column:span 3;width:auto!important;min-width:0;margin:0!important;align-content:center;overflow-wrap:break-word;hyphens:none}
+ html.oil393 #modal .options.row39340[data-c39340="3"]:not(#n39340)>button{grid-column:span 2}
+ html.oil393 #modal .options.row39340:not(#n39340)>button[data-w39340="3"]{grid-column:span 3}
+ html.oil393 #modal .options.row39340:not(#n39340)>button[data-w39340="6"]{grid-column:1/-1}
+ html.oil393 #modal .options.row39340:not(#n39340)>button[onclick^="choose"] small{flex:1 1 100%;max-width:100%!important;margin:3px 0 0!important;text-align:left!important}
+ html.oil393 #modal .options.row39340:not(#n39340)>button[onclick^="choose"]:is(:hover,:focus-visible):not(:disabled){transform:translateY(-2px) rotate(-.3deg)}
+}
