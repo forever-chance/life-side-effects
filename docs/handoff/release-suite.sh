@@ -304,6 +304,9 @@ run verify402_abroad env INF=off node tools/verify402_abroad.js
 # 397 «Филиппины, Д1: основа»: строки ph во всех таблицах, страна не готова; жизни других стран побайтово — с индексом и INF=off.
 run verify397_ph.inf node tools/verify397_ph.js
 run verify397_ph env INF=off node tools/verify397_ph.js
+# 397.1 «Нет развода»: Филиппины — «Развестись» серая, суд о признании брака недействительным, конец пары без развода; ru/de побайтово.
+run verify3971_divorce.inf node tools/verify3971_divorce.js
+run verify3971_divorce env INF=off node tools/verify3971_divorce.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
