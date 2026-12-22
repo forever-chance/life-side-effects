@@ -349,8 +349,9 @@ function faqFind404(){
  if(!res||!srch)return;
  if(!d.querySelector('.seg404')){
   const T=faq404T;
-  srch.insertAdjacentHTML('beforebegin','<div class="seg404" role="tablist" data-card273="1">'+
-   ['act','faq'].map(k=>'<button type="button" role="tab" data-seg404="'+k+'" onclick="faqSeg404(\''+k+'\')">'+esc403(T.seg[k])+(k==='faq'?' · '+faq404Q.length:'')+'</button>').join('')+'</div>');
+  // под строкой поиска: на телефоне над ней липкая полоса закрывает соседей
+  srch.insertAdjacentHTML('afterend','<div class="seg404" data-card273="1">'+
+   ['act','faq'].map(k=>'<button type="button" data-seg404="'+k+'" onclick="faqSeg404(\''+k+'\')">'+esc403(T.seg[k])+(k==='faq'?' · '+faq404Q.length:'')+'</button>').join('')+'</div>');
   res.insertAdjacentHTML('afterend','<div id="faq404-find" class="faq404-list" data-card273="1"></div>');
  }
  faqFindDraw404();
@@ -359,7 +360,7 @@ function faqFindDraw404(){
  const d=document.getElementById('modal'),box=document.getElementById('faq404-find'),res=document.getElementById('action-results24');
  if(!d||!box||!res)return;
  const faq=L404.mode==='faq',q=findQuery404();
- for(const b of d.querySelectorAll('.seg404 button')){const on=b.dataset.seg404===L404.mode;b.classList.toggle('on404',on);b.setAttribute('aria-selected',on?'true':'false');}
+ for(const b of d.querySelectorAll('.seg404 button')){const on=b.dataset.seg404===L404.mode;b.classList.toggle('on404',on);b.setAttribute('aria-pressed',on?'true':'false');}
  res.hidden=faq;
  const g=document.getElementById('action-group24');if(g&&g.closest('label'))g.closest('label').hidden=faq;
  if(faq){box.innerHTML=list404(q);return;}

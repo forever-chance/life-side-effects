@@ -287,14 +287,14 @@ const PLAN = {
         const tag = vp === WIDE ? 'wide' : 'phone';
         const { pg, ctx, errors } = await page(browser, { vp });
         await pg.evaluate(() => shortcuts23()); await pg.waitForTimeout(100);
-        const f0 = await pg.evaluate(() => ({ seg: [...document.querySelectorAll('#modal .seg404 button')].map(b => b.textContent), box: !!document.querySelector('#faq404-find') }));
-        check(f0.seg.length === 2 && /Вопросы · 40/.test(f0.seg[1]) && f0.box, '4. ' + tag + ': «Найти действие» — переключатель «Действия · Вопросы · 40»', f0);
+        const f0 = await pg.evaluate(() => ({ seg: [...document.querySelectorAll('#modal .seg404 button')].map(b => b.textContent), box: !!document.querySelector('#faq404-find'), seen: [...document.querySelectorAll('#modal .seg404 button')].every(b => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && b.contains(e); }) }));
+        check(f0.seg.length === 2 && /Вопросы · 40/.test(f0.seg[1]) && f0.box && f0.seen, '4. ' + tag + ': «Найти действие» — переключатель «Действия · Вопросы · 40», ничем не закрыт', f0);
         await pg.fill('#action-query24', 'собака'); await pg.waitForTimeout(150);
         const f1 = await pg.evaluate(() => ({ also: [...document.querySelectorAll('#faq404-find [data-faq404]')].map(b => b.dataset.faq404), acts: document.querySelectorAll('#action-results24 .action-result24').length }));
         check(f1.also.includes('dog') && f1.acts >= 1, '4. ' + tag + ': запрос «собака» — действия и «Похоже на вопрос: Где завести собаку?»', f1);
         await shot(pg, '404_' + tag + '_find');
         await pg.click('#modal .seg404 button[data-seg404="faq"]'); await pg.waitForTimeout(100);
-        const f2 = await pg.evaluate(() => ({ hidden: document.getElementById('action-results24').hidden, n: document.querySelectorAll('#faq404-find [data-faq404]').length }));
+        const f2 = await pg.evaluate(() => ({ hidden: getComputedStyle(document.getElementById('action-results24')).display === 'none' && getComputedStyle(document.querySelector('#modal .seg404 button')).visibility !== 'hidden', n: document.querySelectorAll('#faq404-find [data-faq404]').length }));
         check(f2.hidden && f2.n >= 1, '4. ' + tag + ': «Вопросы» — список вопросов вместо действий', f2);
         await pg.fill('#action-query24', ''); await pg.waitForTimeout(100);
         const all = await pg.evaluate(() => ({ n: document.querySelectorAll('#faq404-find [data-faq404]').length, g: document.querySelectorAll('#faq404-find .grp404').length }));

@@ -26,7 +26,9 @@ html.nohints403 .help-q351,html.nohints403 .context-hint180,html.nohints403 .hin
 @media (max-width:600px){#learn403 .tip403{font-size:14.5px}#learn403 .tip403 strong{font-size:17px}}
 #modal p.lead403{margin:10px 0 12px;font:15px/1.45 Lora,Georgia,serif;color:var(--ink,#23201c)}
 /* 404: «Вопросы и ответы» и переключатель «Действия · Вопросы» в «Найти действие». */
-#modal .seg404{display:flex;gap:6px;margin:8px 0 10px}
+#modal .seg404{display:flex;gap:6px;margin:0 0 10px}
+/* «Вопросы»: действия и выбор раздела прячутся (у «Масла» у списка — display:flex!important) */
+html #modal #action-results24[hidden],html #modal .action-search24 label[hidden]{display:none!important}
 #modal .seg404 button{appearance:none;flex:0 0 auto;width:auto;min-height:34px;margin:0;padding:6px 14px;border:1px solid var(--line,#cbbfb4);border-radius:4px;
  background:transparent;color:inherit;font:500 14px/1.2 Oswald,sans-serif;letter-spacing:.03em;text-transform:none;clip-path:none;box-shadow:none;cursor:pointer}
 #modal .seg404 button.on404{background:var(--accent,#c98b2e);border-color:var(--accent,#c98b2e);color:#17130e}
