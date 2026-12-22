@@ -106,6 +106,8 @@ function poly27588(cc=s?.country,year=s?.year){
 }
 window.poly27588=poly27588;
 function muslim88(){
+ /* 397: Филиппины — мусульманин по происхождению «моро» (Кодекс мусульманского личного права действует для мусульман), не по фамилии */
+ if(s?.country==='ph')return (s.origins||[]).includes('моро');
  try{
   const D=typeof names271Data==='object'?names271Data?.countries:null,m=D?.[s.country]?.surnameRegion||D?.in?.surnameRegion;
   return !!m&&String(s.surname||'').split(/[\s-]+/).some(x=>m[x]==='muslim');

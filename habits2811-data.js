@@ -58,7 +58,8 @@ const habits2811Country={
  pl:{smoke:[.27,.20],drink:[.14,.04],c:'B'},
  kz:{smoke:[.38,.06],drink:[.09,.02],c:'B'},ke:{smoke:[.19,.02],drink:[.2,.04],c:'C'}, /* 358: Казахстан — ВОЗ, по памяти */
  ar:{smoke:[.25,.18],drink:[.2,.06],c:'C'}, /* 374 */
- ae:{smoke:[.2,.03],drink:[.1,.02],c:'C'} /* 384 */
+ ae:{smoke:[.2,.03],drink:[.1,.02],c:'C'}, /* 384 */
+ ph:{smoke:[.38,.05],drink:[.25,.05],c:'C'} /* 397 */
 };
 const habits2811T={
  resist:{

@@ -60,3 +60,19 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
       roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
   }
 }
+/* 397 «Филиппины, основа»: дома Филиппин — те же картинки, что у Индонезии (homeArt95: квартиры в кондоминиумах и частные
+   дома в тропической застройке), цены — по той же формуле от расходов страны (expansion95.ph: cost / fx), как у поздних
+   стран (C). Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ph). */
+if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && expansion95.ph) {
+  const annual = expansion95.ph.profile.cost / expansion95.ph.fx;
+  for (const art of homeArt95.filter(a => a.country === 'id')) {
+    const flat = art.kind === 'flat';
+    const tier = {low:.7,mid:1,high:1.45}[art.tier];
+    const scale = (low,high) => [low,high].map(n => Math.round(n*annual*tier));
+    houseCatalog41.push({...art, id: art.id.replace('house-id-', 'house-ph-'), country: 'ph', name: flat ? 'Квартира в кондоминиуме' : 'Дом в жилом посёлке',
+      years:[1970,2026], floors:flat?[5,35]:[1,2], area:flat?[24,70]:[60,180],
+      rooms:flat?[1,4]:[3,6], bedrooms:flat?[1,3]:[2,4],
+      purchase:flat?scale(4,13):scale(7,20),rent:flat?scale(.023,.067):scale(.033,.09),
+      roomRent:scale(.012,.031),areas:['center','suburb'],note:''});
+  }
+}

@@ -1,0 +1,2793 @@
+{
+ "cc": "ph",
+ "patterns": "397 «Филиппины, основа»: филиппинские слова-пожелания и образы островов («Масагана» — изобилие, «Калинга» — забота, «Нарра» — национальное дерево, «Санпагита» — жасмин), испанское наследие в названиях церковных больниц и школ («Санто-Ниньо», «Нуэстра Сеньора»), фамилии семейных фирм («Сантос и партнёры», у китайско-филиппинских семей — «Ло и Гокун») и английские вывески сетей и аутсорсинга («Айленд Диджитал»). Типы — по образцу Индонезии (варунг — карендерия, песантрен — католическая школа, пенчак-силат — арнис). Корни придуманы по памяти, уверенность C.",
+ "mix": {
+  "computing": {
+   "meaning": 0.05,
+   "loan": 0.37,
+   "local": 0.58,
+   "banal": 0.3
+  },
+  "engineering": {
+   "meaning": 0.0,
+   "loan": 0.22,
+   "local": 0.78,
+   "banal": 0.5
+  },
+  "medicine": {
+   "meaning": 0.3,
+   "loan": 0.22,
+   "local": 0.48,
+   "banal": 0.3
+  },
+  "care": {
+   "meaning": 0.2,
+   "loan": 0.22,
+   "local": 0.58,
+   "banal": 0.3
+  },
+  "business": {
+   "meaning": 0.0,
+   "loan": 0.32,
+   "local": 0.68,
+   "banal": 0.4
+  },
+  "law": {
+   "meaning": 0.0,
+   "loan": 0.22,
+   "local": 0.78,
+   "banal": 0.35
+  },
+  "education": {
+   "meaning": 0.15,
+   "loan": 0.17,
+   "local": 0.68,
+   "banal": 0.2
+  },
+  "science": {
+   "meaning": 0.0,
+   "loan": 0.22,
+   "local": 0.78,
+   "banal": 0.4
+  },
+  "arts": {
+   "meaning": 0.3,
+   "loan": 0.22,
+   "local": 0.48,
+   "banal": 0.15
+  },
+  "media": {
+   "meaning": 0.3,
+   "loan": 0.22,
+   "local": 0.48,
+   "banal": 0.15
+  },
+  "trade": {
+   "meaning": 0.05,
+   "loan": 0.27,
+   "local": 0.68,
+   "banal": 0.45
+  },
+  "service": {
+   "meaning": 0.15,
+   "loan": 0.27,
+   "local": 0.58,
+   "banal": 0.3
+  }
+ },
+ "roots": [
+  {
+   "root": "Масагана",
+   "orig": "Masagana",
+   "fit": [
+    "trade-shop",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "банальный",
+   "sub": "tl",
+   "gloss": "«изобильная»: маркеты, пекарни",
+   "types": [
+    "Супермаркет",
+    "Торговая сеть",
+    "Пекарня"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Пинагпала",
+   "orig": "Pinagpala",
+   "fit": [
+    "trade-shop",
+    "food",
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "церковный",
+   "sub": "tl",
+   "gloss": "«благословенная»: лавки, пекарни, закусочные",
+   "types": [
+    "Пекарня",
+    "Карендерия",
+    "Супермаркет"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Бахай-Кубо",
+   "orig": "Bahay Kubo",
+   "fit": [
+    "food",
+    "trade-shop",
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "«хижина на сваях» из детской песни про овощи",
+   "types": [
+    "Карендерия",
+    "Ресторан",
+    "Супермаркет"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Ла-Пасьенсия",
+   "orig": "La Paciencia",
+   "fit": [
+    "food",
+    "trade-shop"
+   ],
+   "kind": "local",
+   "tone": "ретро",
+   "sub": "es",
+   "gloss": "«терпение»: старые пекарни и лавки",
+   "types": [
+    "Пекарня",
+    "Торговая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пан де Манила",
+   "orig": "Pan de Manila",
+   "fit": [
+    "food",
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "банальный",
+   "sub": "es",
+   "gloss": "булочные «пандесаль»",
+   "types": [
+    "Пекарня",
+    "Кофейня"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ласа",
+   "orig": "Lasa",
+   "fit": [
+    "cafe-bar",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«вкус»",
+   "types": [
+    "Ресторан",
+    "Кафе",
+    "Карендерия"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Масарап",
+   "orig": "Masarap",
+   "fit": [
+    "cafe-bar",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "банальный",
+   "sub": "tl",
+   "gloss": "«вкусно»",
+   "types": [
+    "Карендерия",
+    "Ресторан",
+    "Лечонерия"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Лола Нена",
+   "orig": "Lola Nena",
+   "fit": [
+    "cafe-bar",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«бабушка Нена»: семейные кухни",
+   "types": [
+    "Карендерия",
+    "Лечонерия",
+    "Пекарня"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Кусина ни Тата",
+   "orig": "Kusina ni Tatay",
+   "fit": [
+    "cafe-bar"
+   ],
+   "kind": "meaning",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«папина кухня»",
+   "types": [
+    "Карендерия",
+    "Ресторан"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Капе де Оро",
+   "orig": "Kape de Oro",
+   "fit": [
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "уютный",
+   "sub": "es",
+   "gloss": "кофейни",
+   "types": [
+    "Кофейня",
+    "Кафе"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Барако",
+   "orig": "Barako",
+   "fit": [
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "крепкий кофе из Батангаса",
+   "types": [
+    "Кофейня",
+    "Кафе"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Сари-Сари",
+   "orig": "Sari-Sari",
+   "fit": [
+    "trade-shop",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "«всякая всячина»: лавки у дома",
+   "types": [
+    "Торговая компания",
+    "Супермаркет"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Тиндахан ни Алинг Ненг",
+   "orig": "Tindahan ni Aling Neng",
+   "fit": [
+    "trade-shop",
+    "food"
+   ],
+   "kind": "local",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«лавка тётушки Ненг»",
+   "types": [
+    "Супермаркет"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Пурейсима",
+   "orig": "Purisima",
+   "fit": [
+    "trade-shop",
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "церковный",
+   "sub": "es",
+   "gloss": "лавки и аптеки при приходах",
+   "types": [
+    "Аптека",
+    "Торговая сеть"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Санпагита",
+   "orig": "Sampaguita",
+   "fit": [
+    "beauty",
+    "trade-shop",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "жасмин — национальный цветок",
+   "types": [
+    "Салон красоты",
+    "Гостиница",
+    "Гестхаус"
+   ],
+   "biz": [
+    "shop:flowers",
+    "services:hair"
+   ]
+  },
+  {
+   "root": "Гумамела",
+   "orig": "Gumamela",
+   "fit": [
+    "beauty",
+    "trade-shop"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "гибискус",
+   "types": [
+    "Салон красоты",
+    "Ателье"
+   ],
+   "biz": [
+    "shop:flowers",
+    "services:hair"
+   ]
+  },
+  {
+   "root": "Илан-Илан",
+   "orig": "Ilang-Ilang",
+   "fit": [
+    "beauty",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "душистое дерево",
+   "types": [
+    "Салон красоты",
+    "Курортный отель"
+   ],
+   "biz": [
+    "shop:flowers"
+   ]
+  },
+  {
+   "root": "Ганда",
+   "orig": "Ganda",
+   "fit": [
+    "beauty"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«красота»",
+   "types": [
+    "Салон красоты",
+    "Ателье"
+   ],
+   "biz": [
+    "services:hair"
+   ]
+  },
+  {
+   "root": "Бьюти Хаус",
+   "orig": "Beauty House",
+   "fit": [
+    "beauty"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "салоны",
+   "types": [
+    "Салон красоты"
+   ],
+   "biz": [
+    "services:hair"
+   ]
+  },
+  {
+   "root": "Таглай",
+   "orig": "Taglay",
+   "fit": [
+    "beauty",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«то, что есть в тебе»",
+   "types": [
+    "Салон красоты",
+    "Фотостудия"
+   ],
+   "biz": [
+    "services:hair",
+    "studio:photo"
+   ]
+  },
+  {
+   "root": "Байбай",
+   "orig": "Baybay",
+   "fit": [
+    "travel-hotel",
+    "cafe-bar"
+   ],
+   "kind": "local",
+   "tone": "курортный",
+   "sub": "tl",
+   "gloss": "«берег»",
+   "types": [
+    "Гостиница",
+    "Гестхаус",
+    "Курортный отель",
+    "Ресторан"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Алон",
+   "orig": "Alon",
+   "fit": [
+    "travel-hotel",
+    "sport"
+   ],
+   "kind": "local",
+   "tone": "курортный",
+   "sub": "tl",
+   "gloss": "«волна»",
+   "types": [
+    "Курортный отель",
+    "Гестхаус"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Исла Бонита",
+   "orig": "Isla Bonita",
+   "fit": [
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "курортный",
+   "sub": "es",
+   "gloss": "«красивый остров»",
+   "types": [
+    "Курортный отель",
+    "Гостиница"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пасалубонг",
+   "orig": "Pasalubong",
+   "fit": [
+    "trade-shop",
+    "food",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "гостинец из поездки",
+   "types": [
+    "Торговая компания",
+    "Пекарня"
+   ],
+   "biz": [
+    "shop:grocery"
+   ]
+  },
+  {
+   "root": "Таханан",
+   "orig": "Tahanan",
+   "fit": [
+    "travel-hotel",
+    "health-care"
+   ],
+   "kind": "meaning",
+   "tone": "уютный",
+   "sub": "tl",
+   "gloss": "«дом»",
+   "types": [
+    "Гестхаус",
+    "Пансионат",
+    "Дом для пожилых"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Маханлика",
+   "orig": "Maharlika",
+   "fit": [
+    "travel-hotel",
+    "finance-law",
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "пафосный",
+   "sub": "tl",
+   "gloss": "«благородные»: гостиницы и компании",
+   "types": [
+    "Гостиница",
+    "Торговая компания",
+    "Строительная компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пасиг-Ривер",
+   "orig": "Pasig River",
+   "fit": [
+    "build-industry",
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "региональный",
+   "sub": "en",
+   "gloss": "по реке Пасиг",
+   "types": [
+    "Логистическая компания",
+    "Торговая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Тибай",
+   "orig": "Tibay",
+   "fit": [
+    "build-industry",
+    "craft-repair"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«прочность»",
+   "types": [
+    "Строительная компания",
+    "Цех",
+    "Мастерская"
+   ],
+   "biz": [
+    "services:repair"
+   ]
+  },
+  {
+   "root": "Матибай",
+   "orig": "Matibay",
+   "fit": [
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "банальный",
+   "sub": "tl",
+   "gloss": "«прочный»",
+   "types": [
+    "Строительная компания",
+    "Завод",
+    "Фабрика",
+    "Инжиниринговая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Бакал",
+   "orig": "Bakal",
+   "fit": [
+    "build-industry",
+    "craft-repair"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«железо»",
+   "types": [
+    "Цех",
+    "Завод",
+    "Мастерская"
+   ],
+   "biz": [
+    "services:repair"
+   ]
+  },
+  {
+   "root": "Хариги",
+   "orig": "Haligi",
+   "fit": [
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«опора, столб»",
+   "types": [
+    "Инженерное бюро",
+    "Архитектурное бюро",
+    "Проектный институт",
+    "Строительная компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Майон",
+   "orig": "Mayon",
+   "fit": [
+    "build-industry",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "региональный",
+   "sub": "tl",
+   "gloss": "вулкан Майон",
+   "types": [
+    "Энергетическая компания",
+    "Гостиница",
+    "Инжиниринговая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Апо",
+   "orig": "Apo",
+   "fit": [
+    "build-industry",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "региональный",
+   "sub": "tl",
+   "gloss": "гора Апо",
+   "types": [
+    "Энергетическая компания",
+    "Строительная компания",
+    "Гестхаус"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Агос",
+   "orig": "Agos",
+   "fit": [
+    "build-industry",
+    "tech"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«течение»",
+   "types": [
+    "Энергетическая компания",
+    "Технический центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Илав",
+   "orig": "Ilaw",
+   "fit": [
+    "build-industry",
+    "tech"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«свет»",
+   "types": [
+    "Электромонтажная компания",
+    "Энергетическая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Кидлат",
+   "orig": "Kidlat",
+   "fit": [
+    "tech",
+    "services-home"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«молния»",
+   "types": [
+    "Курьерская служба",
+    "Электромонтажная компания",
+    "Сервисный центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пиной Индастриз",
+   "orig": "Pinoy Industries",
+   "fit": [
+    "build-industry"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "«пиной» — филиппинцы о себе",
+   "types": [
+    "Фабрика",
+    "Завод",
+    "Мебельная фабрика"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Нарра",
+   "orig": "Narra",
+   "fit": [
+    "build-industry",
+    "craft-repair"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "tl",
+   "gloss": "нарра — национальное дерево",
+   "types": [
+    "Мебельная фабрика",
+    "Мастерская ротанга",
+    "Мастерская"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ябанг Пиной",
+   "orig": "Yabang Pinoy",
+   "fit": [
+    "craft-repair",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "tl",
+   "gloss": "«гордость филиппинцев»",
+   "types": [
+    "Мастерская ротанга",
+    "Ткацкая мастерская",
+    "Галерея"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Хабихан",
+   "orig": "Habihan",
+   "fit": [
+    "craft-repair",
+    "beauty"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "«ткацкий станок»",
+   "types": [
+    "Ткацкая мастерская",
+    "Ателье"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пинья",
+   "orig": "Piña",
+   "fit": [
+    "craft-repair",
+    "beauty"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "ткань из волокна ананаса",
+   "types": [
+    "Ткацкая мастерская",
+    "Ателье"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Гулонг",
+   "orig": "Gulong",
+   "fit": [
+    "craft-repair"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«колесо»",
+   "types": [
+    "Автосервис",
+    "Мастерская"
+   ],
+   "biz": [
+    "services:repair"
+   ]
+  },
+  {
+   "root": "Ремонт Экспресс",
+   "orig": "Repair Express",
+   "fit": [
+    "craft-repair",
+    "tech"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "ремонт",
+   "types": [
+    "Сервисный центр",
+    "Мастерская",
+    "Автосервис"
+   ],
+   "biz": [
+    "services:repair"
+   ]
+  },
+  {
+   "root": "Бантаян",
+   "orig": "Bantayan",
+   "fit": [
+    "tech",
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "региональный",
+   "sub": "tl",
+   "gloss": "остров у Себу",
+   "types": [
+    "ИТ-компания",
+    "Консалтинговое агентство"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Кадена",
+   "orig": "Kadena",
+   "fit": [
+    "tech",
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«цепь»",
+   "types": [
+    "Облачный сервис",
+    "Логистическая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Нгайон",
+   "orig": "Ngayon",
+   "fit": [
+    "tech",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«сейчас»",
+   "types": [
+    "Цифровое агентство",
+    "Веб-студия",
+    "Медиастудия"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Битуин",
+   "orig": "Bituin",
+   "fit": [
+    "tech",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«звезда»",
+   "types": [
+    "Студия разработки",
+    "Игровая студия",
+    "Студия звукозаписи"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Лакбай Тек",
+   "orig": "Lakbay Tech",
+   "fit": [
+    "tech"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "tl",
+   "gloss": "«лакбай» — путешествие",
+   "types": [
+    "ИТ-компания",
+    "Лаборатория данных"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Айленд Диджитал",
+   "orig": "Island Digital",
+   "fit": [
+    "tech",
+    "finance-law"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "аутсорсинг",
+   "types": [
+    "Цифровое агентство",
+    "ИТ-компания",
+    "Кадровое агентство"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пиксель Пиной",
+   "orig": "Pixel Pinoy",
+   "fit": [
+    "tech",
+    "creative-media"
+   ],
+   "kind": "loan",
+   "tone": "игривый",
+   "sub": "en",
+   "gloss": "игры и анимация",
+   "types": [
+    "Игровая студия",
+    "Анимационная студия"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Динамика",
+   "orig": "Dinamika",
+   "fit": [
+    "tech",
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "es",
+   "gloss": "",
+   "types": [
+    "Технический центр",
+    "Инженерное бюро",
+    "Конструкторское бюро"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Хияс",
+   "orig": "Hiyas",
+   "fit": [
+    "tech",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«драгоценность»",
+   "types": [
+    "Лаборатория данных",
+    "Аналитическое бюро",
+    "Студия дизайна"
+   ],
+   "biz": [
+    "studio:design"
+   ]
+  },
+  {
+   "root": "Тапат",
+   "orig": "Tapat",
+   "fit": [
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "tl",
+   "gloss": "«честный»",
+   "types": [
+    "Юридическая фирма",
+    "Бухгалтерское бюро",
+    "Юридическая консультация"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Сантос и партнёры",
+   "orig": "Santos & Partners",
+   "fit": [
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "es",
+   "gloss": "фамильные фирмы",
+   "types": [
+    "Юридическая фирма",
+    "Адвокатское бюро",
+    "Бухгалтерская контора"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Рейес и Крус",
+   "orig": "Reyes & Cruz",
+   "fit": [
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "es",
+   "gloss": "фамильные фирмы",
+   "types": [
+    "Адвокатское бюро",
+    "Нотариальная контора",
+    "Юридическая фирма"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Баутиста и сыновья",
+   "orig": "Bautista & Sons",
+   "fit": [
+    "finance-law",
+    "build-industry",
+    "trade-shop"
+   ],
+   "kind": "local",
+   "tone": "семейный",
+   "sub": "es",
+   "gloss": "семейное дело",
+   "types": [
+    "Торговая компания",
+    "Строительная компания",
+    "Бухгалтерская контора"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Катарунган",
+   "orig": "Katarungan",
+   "fit": [
+    "finance-law"
+   ],
+   "kind": "meaning",
+   "tone": "государственный",
+   "sub": "tl",
+   "gloss": "«справедливость»",
+   "types": [
+    "Правовой центр",
+    "Юридическая консультация"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ло и Гокун",
+   "orig": "Lo & Gokong",
+   "fit": [
+    "finance-law",
+    "trade-shop"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "zh",
+   "gloss": "китайско-филиппинские семейные дела",
+   "types": [
+    "Торговая компания",
+    "Торговая сеть",
+    "Бухгалтерское бюро"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пангарап",
+   "orig": "Pangarap",
+   "fit": [
+    "finance-law",
+    "kids-education"
+   ],
+   "kind": "meaning",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«мечта»",
+   "types": [
+    "Кадровое агентство",
+    "Учебный центр",
+    "Консалтинговое агентство"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Маунлад",
+   "orig": "Maunlad",
+   "fit": [
+    "finance-law",
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "tl",
+   "gloss": "«процветающий»",
+   "types": [
+    "Консалтинговое агентство",
+    "Аналитическое бюро",
+    "Инжиниринговая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Глобал Пиной",
+   "orig": "Global Pinoy",
+   "fit": [
+    "finance-law"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "кадровые агентства за границу",
+   "types": [
+    "Кадровое агентство",
+    "Логистическая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Патент Плюс",
+   "orig": "Patent Plus",
+   "fit": [
+    "finance-law",
+    "tech"
+   ],
+   "kind": "loan",
+   "tone": "функциональный",
+   "sub": "en",
+   "gloss": "",
+   "types": [
+    "Патентное бюро",
+    "Правовой центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Масигла",
+   "orig": "Masigla",
+   "fit": [
+    "creative-media",
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«бодрый»",
+   "types": [
+    "Маркетинговое агентство",
+    "Рекламное агентство"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Калинга",
+   "orig": "Kalinga",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "meaning",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«забота»",
+   "types": [
+    "Центр ухода",
+    "Служба помощи на дому",
+    "Патронажная служба",
+    "Дом для пожилых"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ламбинг",
+   "orig": "Lambing",
+   "fit": [
+    "health-care",
+    "pets"
+   ],
+   "kind": "local",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«нежность»",
+   "types": [
+    "Центр ухода",
+    "Ветеринарная клиника",
+    "Детский сад"
+   ],
+   "biz": [
+    "services:grooming"
+   ]
+  },
+  {
+   "root": "Гинхава",
+   "orig": "Ginhawa",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "meaning",
+   "tone": "уютный",
+   "sub": "tl",
+   "gloss": "«облегчение»",
+   "types": [
+    "Лечебный центр",
+    "Реабилитационный центр",
+    "Центр здоровья"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Лунас",
+   "orig": "Lunas",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "профессиональный",
+   "sub": "tl",
+   "gloss": "«лекарство, исцеление»",
+   "types": [
+    "Клиника",
+    "Аптека",
+    "Медицинский центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Сан-Лоренсо",
+   "orig": "San Lorenzo",
+   "fit": [
+    "health-care",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "церковный",
+   "sub": "es",
+   "gloss": "Лоренсо Руис — первый филиппинский святой",
+   "types": [
+    "Больница",
+    "Католическая школа",
+    "Колледж"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Санто-Ниньо",
+   "orig": "Santo Niño",
+   "fit": [
+    "health-care",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "церковный",
+   "sub": "es",
+   "gloss": "Святой Младенец Себу",
+   "types": [
+    "Больница матери и ребёнка",
+    "Католическая школа",
+    "Детский сад"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Нуэстра Сеньора",
+   "orig": "Nuestra Señora",
+   "fit": [
+    "health-care",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "церковный",
+   "sub": "es",
+   "gloss": "«Богоматерь»: больницы и школы",
+   "types": [
+    "Больница",
+    "Католическая школа"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ина",
+   "orig": "Ina",
+   "fit": [
+    "health-care",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«мама»",
+   "types": [
+    "Больница матери и ребёнка",
+    "Семейная клиника",
+    "Детский сад"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пагаса",
+   "orig": "Pag-asa",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "meaning",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«надежда»",
+   "types": [
+    "Реабилитационный центр",
+    "Социальная служба",
+    "Центр ухода"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Малусог",
+   "orig": "Malusog",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "банальный",
+   "sub": "tl",
+   "gloss": "«здоровый»",
+   "types": [
+    "Семейная клиника",
+    "Клиника",
+    "Центр здоровья"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Медкэр",
+   "orig": "MedCare",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "сети клиник",
+   "types": [
+    "Медицинский центр",
+    "Диагностический центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Нгипин",
+   "orig": "Ngipin",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«зубы»",
+   "types": [
+    "Стоматология"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Нгити",
+   "orig": "Ngiti",
+   "fit": [
+    "health-care",
+    "beauty"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«улыбка»",
+   "types": [
+    "Стоматология",
+    "Салон красоты"
+   ],
+   "biz": [
+    "services:hair"
+   ]
+  },
+  {
+   "root": "Каибиган",
+   "orig": "Kaibigan",
+   "fit": [
+    "pets",
+    "health-care",
+    "kids-education"
+   ],
+   "kind": "meaning",
+   "tone": "семейный",
+   "sub": "tl",
+   "gloss": "«друг»",
+   "types": [
+    "Ветеринарная клиника",
+    "Детский сад",
+    "Учебный центр"
+   ],
+   "biz": [
+    "services:grooming"
+   ]
+  },
+  {
+   "root": "Асо и Пуса",
+   "orig": "Aso at Pusa",
+   "fit": [
+    "pets"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«собака и кошка»",
+   "types": [
+    "Ветеринарная клиника"
+   ],
+   "biz": [
+    "services:grooming"
+   ]
+  },
+  {
+   "root": "Баянихан",
+   "orig": "Bayanihan",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "государственный",
+   "sub": "tl",
+   "gloss": "«баянихан» — помощь всей деревней",
+   "types": [
+    "Социальная служба",
+    "Провинциальная больница",
+    "Хирургический центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Доктор Хосе Рисаль",
+   "orig": "Dr. Jose Rizal",
+   "fit": [
+    "health-care"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "es",
+   "gloss": "национальный герой, врач",
+   "types": [
+    "Провинциальная больница",
+    "Больница",
+    "Хирургический центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Мабини",
+   "orig": "Mabini",
+   "fit": [
+    "kids-education",
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "es",
+   "gloss": "Аполинарио Мабини",
+   "types": [
+    "Школа",
+    "Колледж",
+    "Правовой центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Карунонган",
+   "orig": "Karunungan",
+   "fit": [
+    "kids-education",
+    "creative-media"
+   ],
+   "kind": "meaning",
+   "tone": "государственный",
+   "sub": "tl",
+   "gloss": "«знание»",
+   "types": [
+    "Учебный центр",
+    "Библиотека",
+    "Колледж",
+    "Книжный магазин"
+   ],
+   "biz": [
+    "services:school196",
+    "shop:books"
+   ]
+  },
+  {
+   "root": "Аклат",
+   "orig": "Aklat",
+   "fit": [
+    "creative-media",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«книга»",
+   "types": [
+    "Книжный магазин",
+    "Библиотека",
+    "Издательство"
+   ],
+   "biz": [
+    "shop:books",
+    "studio:publishing"
+   ]
+  },
+  {
+   "root": "Талино",
+   "orig": "Talino",
+   "fit": [
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "tl",
+   "gloss": "«ум»",
+   "types": [
+    "Репетиторский центр",
+    "Учебный центр",
+    "Языковая школа"
+   ],
+   "biz": [
+    "services:school196"
+   ]
+  },
+  {
+   "root": "Лиуанаг",
+   "orig": "Liwanag",
+   "fit": [
+    "kids-education",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«свет, ясность»",
+   "types": [
+    "Школа",
+    "Учебный центр",
+    "Издательство"
+   ],
+   "biz": [
+    "studio:publishing"
+   ]
+  },
+  {
+   "root": "Пахина",
+   "orig": "Pahina",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«страница»",
+   "types": [
+    "Издательство",
+    "Редакция",
+    "Книжный магазин"
+   ],
+   "biz": [
+    "shop:books",
+    "studio:publishing"
+   ]
+  },
+  {
+   "root": "Инглиш Ферст",
+   "orig": "English First",
+   "fit": [
+    "kids-education"
+   ],
+   "kind": "loan",
+   "tone": "банальный",
+   "sub": "en",
+   "gloss": "курсы английского",
+   "types": [
+    "Языковая школа",
+    "Репетиторский центр"
+   ],
+   "biz": [
+    "services:school196"
+   ]
+  },
+  {
+   "root": "Арнис Пиной",
+   "orig": "Arnis Pinoy",
+   "fit": [
+    "sport"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "tl",
+   "gloss": "арнис — палочный бой",
+   "types": [
+    "Школа арниса"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Кали",
+   "orig": "Kali",
+   "fit": [
+    "sport",
+    "kids-education"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "другое имя арниса",
+   "types": [
+    "Школа арниса",
+    "Учебный центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Бонифасио",
+   "orig": "Bonifacio",
+   "fit": [
+    "kids-education",
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "патриотический",
+   "sub": "es",
+   "gloss": "Андрес Бонифасио",
+   "types": [
+    "Школа",
+    "Музей"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пинтадос",
+   "orig": "Pintados",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "исторический",
+   "sub": "es",
+   "gloss": "«расписные» — татуированные воины Висайских островов",
+   "types": [
+    "Галерея",
+    "Творческая студия",
+    "Музей"
+   ],
+   "biz": [
+    "studio:design"
+   ]
+  },
+  {
+   "root": "Сарсуэла",
+   "orig": "Zarzuela",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "ретро",
+   "sub": "es",
+   "gloss": "музыкальный театр",
+   "types": [
+    "Театр",
+    "Студия звукозаписи"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Кундиман",
+   "orig": "Kundiman",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "лирическая песня о любви",
+   "types": [
+    "Студия звукозаписи",
+    "Театр",
+    "Радиостанция"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Пеликула",
+   "orig": "Pelikula",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«фильм»",
+   "types": [
+    "Киностудия",
+    "Кинотеатр",
+    "Медиастудия"
+   ],
+   "biz": [
+    "studio:photo"
+   ]
+  },
+  {
+   "root": "Кулай",
+   "orig": "Kulay",
+   "fit": [
+    "creative-media",
+    "beauty"
+   ],
+   "kind": "local",
+   "tone": "игривый",
+   "sub": "tl",
+   "gloss": "«цвет»",
+   "types": [
+    "Студия дизайна",
+    "Фотостудия",
+    "Творческая студия"
+   ],
+   "biz": [
+    "studio:design",
+    "studio:photo"
+   ]
+  },
+  {
+   "root": "Ларауан",
+   "orig": "Larawan",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«картина, фото»",
+   "types": [
+    "Фотостудия",
+    "Галерея"
+   ],
+   "biz": [
+    "studio:photo"
+   ]
+  },
+  {
+   "root": "Балита",
+   "orig": "Balita",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«новости»",
+   "types": [
+    "Редакция",
+    "Информационное агентство",
+    "Радиостанция",
+    "Подкаст-студия"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Тиниг",
+   "orig": "Tinig",
+   "fit": [
+    "creative-media"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«голос»",
+   "types": [
+    "Радиостанция",
+    "Подкаст-студия",
+    "Студия звукозаписи"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Хабла",
+   "orig": "Habla",
+   "fit": [
+    "creative-media",
+    "craft-repair"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "«ткань»",
+   "types": [
+    "Ткацкая мастерская",
+    "Галерея"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Агхам",
+   "orig": "Agham",
+   "fit": [
+    "tech",
+    "health-care"
+   ],
+   "kind": "meaning",
+   "tone": "государственный",
+   "sub": "tl",
+   "gloss": "«наука»",
+   "types": [
+    "Исследовательский центр",
+    "Научный институт",
+    "Научная лаборатория"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Палай",
+   "orig": "Palay",
+   "fit": [
+    "food",
+    "build-industry"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«рис на корню»: агростанции",
+   "types": [
+    "Опытная станция",
+    "Научный институт"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Тала",
+   "orig": "Tala",
+   "fit": [
+    "tech"
+   ],
+   "kind": "local",
+   "tone": "поэтический",
+   "sub": "tl",
+   "gloss": "«тала» — утренняя звезда",
+   "types": [
+    "Обсерватория",
+    "Научная лаборатория",
+    "Аналитическая лаборатория"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Дагат",
+   "orig": "Dagat",
+   "fit": [
+    "tech",
+    "travel-hotel"
+   ],
+   "kind": "local",
+   "tone": "региональный",
+   "sub": "tl",
+   "gloss": "«море»: морские станции",
+   "types": [
+    "Исследовательский центр",
+    "Опытная станция",
+    "Гестхаус"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Биолаб Минданао",
+   "orig": "Biolab Mindanao",
+   "fit": [
+    "health-care",
+    "tech"
+   ],
+   "kind": "loan",
+   "tone": "региональный",
+   "sub": "en",
+   "gloss": "",
+   "types": [
+    "Биолаборатория",
+    "Аналитическая лаборатория"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Технопарк Себу",
+   "orig": "Cebu Technopark",
+   "fit": [
+    "tech",
+    "build-industry"
+   ],
+   "kind": "loan",
+   "tone": "функциональный",
+   "sub": "en",
+   "gloss": "",
+   "types": [
+    "Технопарк",
+    "Технический центр"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Малинис",
+   "orig": "Malinis",
+   "fit": [
+    "services-home"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«чистый»",
+   "types": [
+    "Клининговая служба",
+    "Прачечная"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Лаба",
+   "orig": "Laba",
+   "fit": [
+    "services-home"
+   ],
+   "kind": "local",
+   "tone": "народный",
+   "sub": "tl",
+   "gloss": "«стирка»",
+   "types": [
+    "Прачечная"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Падала",
+   "orig": "Padala",
+   "fit": [
+    "services-home",
+    "finance-law"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«отправка, посылка»",
+   "types": [
+    "Курьерская служба",
+    "Логистическая компания"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Хатид",
+   "orig": "Hatid",
+   "fit": [
+    "services-home"
+   ],
+   "kind": "local",
+   "tone": "функциональный",
+   "sub": "tl",
+   "gloss": "«доставить»",
+   "types": [
+    "Курьерская служба"
+   ],
+   "biz": []
+  },
+  {
+   "root": "Ангат",
+   "orig": "Angat",
+   "fit": [
+    "finance-law",
+    "tech"
+   ],
+   "kind": "local",
+   "tone": "деловой",
+   "sub": "tl",
+   "gloss": "«подъём»",
+   "types": [
+    "Аналитическое бюро",
+    "Консалтинговое агентство",
+    "ИТ-компания"
+   ],
+   "biz": []
+  }
+ ],
+ "types": {
+  "computing": [
+   {
+    "type": "Студия разработки",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "ИТ-компания",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "Веб-студия",
+    "fit": [
+     "tech",
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Лаборатория данных",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "Цифровое агентство",
+    "fit": [
+     "tech",
+     "creative-media",
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Облачный сервис",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "Игровая студия",
+    "fit": [
+     "tech",
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Сервисный центр",
+    "fit": [
+     "tech"
+    ]
+   }
+  ],
+  "engineering": [
+   {
+    "type": "Инженерное бюро",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Конструкторское бюро",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Проектный институт",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Инжиниринговая компания",
+    "fit": [
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Энергетическая компания",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Технический центр",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Архитектурное бюро",
+    "fit": [
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Строительная компания",
+    "fit": [
+     "build-industry"
+    ]
+   }
+  ],
+  "medicine": [
+   {
+    "type": "Клиника",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Медицинский центр",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Семейная клиника",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Диагностический центр",
+    "fit": [
+     "health-care",
+     "tech"
+    ]
+   },
+   {
+    "type": "Больница",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Хирургический центр",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Стоматология",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Лечебный центр",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Провинциальная больница",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Больница матери и ребёнка",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Ветеринарная клиника",
+    "fit": [
+     "pets",
+     "health-care"
+    ]
+   }
+  ],
+  "care": [
+   {
+    "type": "Центр ухода",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Реабилитационный центр",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Служба помощи на дому",
+    "fit": [
+     "health-care",
+     "services-home"
+    ]
+   },
+   {
+    "type": "Аптека",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Пансионат",
+    "fit": [
+     "health-care",
+     "travel-hotel"
+    ]
+   },
+   {
+    "type": "Социальная служба",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Патронажная служба",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Центр здоровья",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Дом для пожилых",
+    "fit": [
+     "health-care"
+    ]
+   }
+  ],
+  "business": [
+   {
+    "type": "Консалтинговое агентство",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Бухгалтерское бюро",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Маркетинговое агентство",
+    "fit": [
+     "finance-law",
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Рекламное агентство",
+    "fit": [
+     "creative-media",
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Логистическая компания",
+    "fit": [
+     "build-industry",
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Кадровое агентство",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Аналитическое бюро",
+    "fit": [
+     "finance-law",
+     "tech"
+    ]
+   },
+   {
+    "type": "Торговая сеть",
+    "fit": [
+     "trade-shop",
+     "food"
+    ]
+   },
+   {
+    "type": "Торговая компания",
+    "fit": [
+     "trade-shop",
+     "finance-law"
+    ]
+   }
+  ],
+  "law": [
+   {
+    "type": "Юридическая фирма",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Адвокатское бюро",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Юридическая консультация",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Нотариальная контора",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Патентное бюро",
+    "fit": [
+     "finance-law",
+     "tech"
+    ]
+   },
+   {
+    "type": "Правовой центр",
+    "fit": [
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Бухгалтерская контора",
+    "fit": [
+     "finance-law"
+    ]
+   }
+  ],
+  "education": [
+   {
+    "type": "Школа",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Учебный центр",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Языковая школа",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Детский сад",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Колледж",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Репетиторский центр",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Музей",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Католическая школа",
+    "fit": [
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Школа арниса",
+    "fit": [
+     "sport"
+    ]
+   },
+   {
+    "type": "Начальная школа № N",
+    "fit": [
+     "kids-education"
+    ],
+    "numbered": true
+   },
+   {
+    "type": "Старшая школа № N",
+    "fit": [
+     "kids-education"
+    ],
+    "numbered": true
+   }
+  ],
+  "science": [
+   {
+    "type": "Исследовательский центр",
+    "fit": [
+     "tech",
+     "health-care",
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Научная лаборатория",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "Научный институт",
+    "fit": [
+     "tech",
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Биолаборатория",
+    "fit": [
+     "health-care"
+    ]
+   },
+   {
+    "type": "Опытная станция",
+    "fit": [
+     "food",
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Технопарк",
+    "fit": [
+     "tech",
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Обсерватория",
+    "fit": [
+     "tech"
+    ]
+   },
+   {
+    "type": "Аналитическая лаборатория",
+    "fit": [
+     "tech"
+    ]
+   }
+  ],
+  "arts": [
+   {
+    "type": "Творческая студия",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Киностудия",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Студия дизайна",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Анимационная студия",
+    "fit": [
+     "creative-media",
+     "tech"
+    ]
+   },
+   {
+    "type": "Фотостудия",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Театр",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Галерея",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Студия звукозаписи",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Кинотеатр",
+    "fit": [
+     "creative-media"
+    ]
+   }
+  ],
+  "media": [
+   {
+    "type": "Издательство",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Редакция",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Медиастудия",
+    "fit": [
+     "creative-media",
+     "tech"
+    ]
+   },
+   {
+    "type": "Информационное агентство",
+    "fit": [
+     "creative-media",
+     "finance-law"
+    ]
+   },
+   {
+    "type": "Радиостанция",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Книжный магазин",
+    "fit": [
+     "creative-media",
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Библиотека",
+    "fit": [
+     "creative-media",
+     "kids-education"
+    ]
+   },
+   {
+    "type": "Подкаст-студия",
+    "fit": [
+     "creative-media",
+     "tech"
+    ]
+   }
+  ],
+  "trade": [
+   {
+    "type": "Мастерская",
+    "fit": [
+     "craft-repair"
+    ]
+   },
+   {
+    "type": "Цех",
+    "fit": [
+     "craft-repair",
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Фабрика",
+    "fit": [
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Завод",
+    "fit": [
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Автосервис",
+    "fit": [
+     "craft-repair"
+    ]
+   },
+   {
+    "type": "Ателье",
+    "fit": [
+     "beauty"
+    ]
+   },
+   {
+    "type": "Мебельная фабрика",
+    "fit": [
+     "build-industry"
+    ]
+   },
+   {
+    "type": "Электромонтажная компания",
+    "fit": [
+     "build-industry",
+     "tech"
+    ]
+   },
+   {
+    "type": "Ткацкая мастерская",
+    "fit": [
+     "creative-media"
+    ]
+   },
+   {
+    "type": "Мастерская ротанга",
+    "fit": [
+     "build-industry",
+     "craft-repair"
+    ]
+   }
+  ],
+  "service": [
+   {
+    "type": "Кафе",
+    "fit": [
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Ресторан",
+    "fit": [
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Гостиница",
+    "fit": [
+     "travel-hotel"
+    ]
+   },
+   {
+    "type": "Пекарня",
+    "fit": [
+     "food",
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Салон красоты",
+    "fit": [
+     "beauty"
+    ]
+   },
+   {
+    "type": "Супермаркет",
+    "fit": [
+     "food"
+    ]
+   },
+   {
+    "type": "Клининговая служба",
+    "fit": [
+     "services-home"
+    ]
+   },
+   {
+    "type": "Курьерская служба",
+    "fit": [
+     "services-home"
+    ]
+   },
+   {
+    "type": "Гестхаус",
+    "fit": [
+     "travel-hotel"
+    ]
+   },
+   {
+    "type": "Карендерия",
+    "fit": [
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Кофейня",
+    "fit": [
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Лечонерия",
+    "fit": [
+     "cafe-bar"
+    ]
+   },
+   {
+    "type": "Прачечная",
+    "fit": [
+     "services-home"
+    ]
+   },
+   {
+    "type": "Курортный отель",
+    "fit": [
+     "travel-hotel"
+    ]
+   }
+  ]
+ },
+ "samples": [
+  "Карендерия «Лола Нена»",
+  "Супермаркет «Масагана»",
+  "Больница «Санто-Ниньо»"
+ ],
+ "dropped": [],
+ "notes": [],
+ "edited": [],
+ "added": [],
+ "typeNotes": [],
+ "specAdded": {}
+}

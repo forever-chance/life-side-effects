@@ -301,6 +301,9 @@ run verify396_ph env INF=off node tools/verify396_ph.js
 # 402 «Предложение работы из другой страны»: удалённо из дома (зарплата как 336) и с переездом (разрешение оформляет работодатель — срок и шанс на карточке = исход, отказ — предложение отозвано); карточка не пишет в s; прогноз = факт после выхода; без флага — s побайтово.
 run verify402_abroad.inf node tools/verify402_abroad.js
 run verify402_abroad env INF=off node tools/verify402_abroad.js
+# 397 «Филиппины, Д1: основа»: строки ph во всех таблицах, страна не готова; жизни других стран побайтово — с индексом и INF=off.
+run verify397_ph.inf node tools/verify397_ph.js
+run verify397_ph env INF=off node tools/verify397_ph.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

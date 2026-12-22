@@ -9,7 +9,8 @@ const schoolLanguageCatalog73={
  ca:['fr',9,['es'],13,.25],mx:['en',9,['fr'],13,.25],
  kz:['ru',7,['en'],7,1],ke:['en',6,['fr','de','zh'],14,.1], /* 366: Кения — учат на английском с начальной школы, суахили — обязательный предмет; иностранный — в старших классах редко (C) */ /* 358: Казахстан — трёхъязычие: в казахской школе русский с первого класса, английский рано (Б) */
  ar:['en',9,['pt','it','fr'],13,.25], /* 374 */
- ae:['en',6,['fr'],12,.3] /* 384 */
+ ae:['en',6,['fr'],12,.3], /* 384 */
+ ph:['en',6,['es','ja','ko','zh'],12,.15] /* 397 */
 };
 const schoolLanguageBase73={autonomousMonth,ensureUX,start,schoolMenu,studyCard60,personSections42,languagesView16};
 function schoolIdentity73(person){return person?.id||s.saveId||s.name;}
