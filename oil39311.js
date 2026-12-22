@@ -40,11 +40,13 @@
   function eyebrow(m){
     var e=m.querySelector('.eyebrow'); if(!e) return;
     var d=document.querySelector('.clock-bar>div:first-child strong');
-    var dt=d?d.textContent.trim():'';
+    var dt=d?Array.prototype.filter.call(d.childNodes,function(n){return !(n.classList&&n.classList.contains('age39320'));}).map(function(n){return n.textContent;}).join('').trim():''; /* 408: без возраста телефона («· 0») */
     if(dt&&e.getAttribute('data-d311')!==dt) e.setAttribute('data-d311',dt);
     if(e.textContent.trim()==='Момент выбора'){
       var t=m.querySelector('h2'), ok=kick.label&&t&&t.textContent===kick.title, lab=ok?kick.label:'';
       if(!lab){ var h3=m.querySelector('.detail-section20 h3'), x=h3&&h3.textContent.trim(); if(x&&x.length<=28&&!/\d/.test(x)) lab=x; }
+      /* 408: подпись, которая повторяет заголовок («Жизнь в стране» над «Жизнь в стране · Россия»), — «Справка» */
+      if(lab&&t&&t.textContent.trim().toLowerCase().split(' · ')[0]===String(lab).trim().toLowerCase()) lab='Справка';
       if(lab){ if(e.getAttribute('data-k311')!==lab) e.setAttribute('data-k311',lab); }
       else if(e.hasAttribute('data-k311')) e.removeAttribute('data-k311');
     }

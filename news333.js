@@ -757,7 +757,8 @@ function skip333(){
 }
 function drWin333(){
  const dr=st333r()?.dr,P=dr?.plan;if(!P)return null;
- const K=T333.dr,start=ymLabel333(tickYM333(P.t0),'in'),since=ymLabel333(tickYM333(P.t0),'since');
+ const sh408=typeof draftShift408==='function'?draftShift408():0; /* 408: месяц явки — месяц записи «Служба началась» */
+ const K=T333.dr,start=ymLabel333(tickYM333(P.t0)+sh408,'in'),since=ymLabel333(tickYM333(P.t0)+sh408,'since');
  const D=ymLabel333(tickYM333(P.until),'since');
  let money0='';try{money0=P.pay>0?money(fin333(c().cost)/12*P.pay):'';}catch(e){}
  const text=fill333(P.part?K.textPart:K.text,{w:inC333(P.cc),M:P.m,D:start,A:typeof years==='function'?years(fin333(s.age)):fin333(s.age)});
@@ -784,10 +785,10 @@ function drWin333(){
 function drPick333(how){
  const st=st333r(),dr=st?.dr,P=dr?.plan;if(!P)return;
  const K=T333.dr.rec;
- if(how==='serve'){P.ok=1;rec333(K.ok,{M:P.m,D:ymLabel333(tickYM333(P.t0),'in')});}
+ if(how==='serve'){P.ok=1;rec333(K.ok,{M:P.m,D:ymLabel333(tickYM333(P.t0)+(typeof draftShift408==='function'?draftShift408():0),'in')});}
  else if(how==='defer'){if(!studying333())return;dr.plan=null;dr.defer={t:s.clock.ticks};rec333(K.defer);}
  else if(how==='buy'){let fee=0;try{fee=fin333(c().cost)*P.buy;}catch(e){}if(fin333(s.cash)+1e-6<fee)return;spend231(fee,T333.dr.rec.buy[0]);dr.plan=null;dr.done={how:'buy',t:s.clock.ticks};rec333(K.buy,{K:money(fee)});}
- else if(how==='away'){P.away=1;rec333(K.away,{D:ymLabel333(tickYM333(P.t0),'in')});}
+ else if(how==='away'){P.away=1;rec333(K.away,{D:ymLabel333(tickYM333(P.t0)+(typeof draftShift408==='function'?draftShift408():0),'in')});}
  dropQ333('draft333');save();
  if(how==='away'&&typeof openPath16==='function')setTimeout(()=>{try{openPath16('mobility');}catch(e){}},0);
 }

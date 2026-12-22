@@ -294,6 +294,9 @@ run verify406_events env INF=off node tools/verify406_events.js
 # 407 «Вторая волна обучения»: вопросы до 120, туры hub:* и окон, уроки второй волны.
 run verify407_learn.inf node tools/verify407_learn.js
 run verify407_learn env INF=off node tools/verify407_learn.js
+# 408 «Первый час»: «Вы решили сами» — припиской, прайд по стране, деньги к 18 по достатку, ориентация, сцены детства раз за жизнь; экран первого часа.
+run verify408_first.inf node tools/verify408_first.js
+run verify408_first env INF=off node tools/verify408_first.js
 # 388 «Сверка №24»: решения героя 382 не «прямые» для режиссёра, принятое место истекает, ОАЭ — кем рождается герой, пенсия гражданам, транслитерация.
 run verify388_sverka.inf node tools/verify388_sverka.js
 run verify388_sverka env INF=off node tools/verify388_sverka.js

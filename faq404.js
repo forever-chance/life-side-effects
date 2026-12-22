@@ -96,7 +96,7 @@ function dyn404(c,S){
   const p=profession16(pid);
   if(!next)return {done:1,text:fill403(P.all,{p:p?p.title.toLocaleLowerCase('ru'):''})};
   const fix=next.fix||next.alt;
-  const head=fill403(P.next,{s:next.label,v:next.value||''});
+  const head=fill403(P.next,{s:next.label,v:String(next.value||'').replace(/\.\s*$/,'')}); /* 408: «₽/мес.» без второй точки */
   if(!fix)return {stuck:1,text:fill403(P.stuck,{s:next.label,v:next.value||''})};
   return {t:{label:rx404(fix.label)},text:head+' '+fill403(P.press,{b:norm403(fix.label)})};
  }
