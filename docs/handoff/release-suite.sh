@@ -308,6 +308,9 @@ run verify397_ph env INF=off node tools/verify397_ph.js
 # 395.10 «Налог 275.97: решение и прогноз» — с индексом и INF=off.
 run verify39510_tax.inf node tools/verify39510_tax.js
 run verify39510_tax env INF=off node tools/verify39510_tax.js
+# 397.1 «Нет развода»: Филиппины — «Развестись» серая, суд о признании брака недействительным, конец пары без развода; ru/de побайтово.
+run verify3971_divorce.inf node tools/verify3971_divorce.js
+run verify3971_divorce env INF=off node tools/verify3971_divorce.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

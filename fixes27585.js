@@ -267,7 +267,7 @@ function leave85(P,how,q,noRec=false){
  if(!P)return;
  let pl=null;
  try{pl=typeof endPair27579==='function'?endPair27579(P,how):null;}catch(e){console.error(e);}
- if(!pl){P.role='Бывший партнер';P.cohabit=false;if(P.married){P.married=false;P.divorced=true;}}
+ if(!pl){P.role='Бывший партнер';P.cohabit=false;if(P.married&&!(typeof annulKeep3971==='function'&&annulKeep3971(P))/* 397.1: брак без развода остаётся */){P.married=false;P.divorced=true;}}
  try{if((pl?.wed)&&typeof queueOnce==='function'&&typeof pendingLabels24==='object'&&pendingLabels24.divorceName271)queueOnce({type:'divorceName271',id:P.id});}catch(e){}
  try{remember(P,'расстались после того, как всё открылось');}catch(e){}
  if(!noRec)rec85(q?TX85.reveal.rec.leave:TX85.reveal.rec.leave2,{N:P,Q:q||''},'Отношения',true);
