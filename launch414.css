@@ -1,0 +1,13 @@
+/* 414: «Отзывы и об игре» — окна «Об игре» и «Сообщить о проблеме», строка версии. Цвета — переменные темы. */
+#modal .about414-body,#modal .report414-body{display:grid;gap:12px;margin:8px 0 14px}
+#modal .about414-body .block414{display:grid;gap:4px}
+#modal .about414-body h3,#modal .report414-body h3{margin:6px 0 0;font-size:1rem;line-height:1.3}
+#modal .about414-body p,#modal .report414-body p{margin:0;line-height:1.5}
+#modal .report414-body .how414{margin:0;padding-left:1.3em;display:grid;gap:4px;line-height:1.45}
+#modal .report414-body .info414{margin:0;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink,#222);background:var(--surface,rgba(0,0,0,.04));border:1px solid var(--line,rgba(0,0,0,.15));border-radius:6px;max-height:11.5em;overflow:auto;user-select:text;-webkit-user-select:text}
+#modal .report414-body .nourl414{padding:8px 10px;border-left:3px solid var(--accent,#c66);background:var(--surface,rgba(0,0,0,.04))}
+#modal .ver414{margin:10px 0 0;font-size:.82rem;color:var(--muted,#777);text-align:center;letter-spacing:.02em}
+@media (max-width:600px){
+ #modal .about414-body,#modal .report414-body{gap:10px}
+ #modal .report414-body .info414{font-size:12px;max-height:9.5em}
+}
