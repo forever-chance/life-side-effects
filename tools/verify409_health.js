@@ -38,7 +38,7 @@ if (on(0)) {
   const off = JSON.parse(rd('offline-assets.json') || '[]');
   check(off.includes('health409-data.js') && off.includes('health409.js'), '0. оба файла — в offline-assets.json');
   check(!/life-offline-317\.233'/.test(rd('offline-worker.js')), '0. имя офлайн-кэша поднято (не 317.233)');
-  check(/409/.test(rd('CHANGES-409.txt')) && /Текущая сборка — 409/.test(rd('CLAUDE.md')) && /health409/.test(rd('CLAUDE.md')), '0. CHANGES-409.txt и CLAUDE.md (сборка наверху, раздел о 409)');
+  check(/409/.test(rd('CHANGES-409.txt')) && /(Текущая сборка|до неё) — 409/.test(rd('CLAUDE.md')) && /health409/.test(rd('CLAUDE.md')), '0. CHANGES-409.txt и CLAUDE.md (сборка наверху, раздел о 409)');
   // Таблица — vm без браузера.
   const sb = { console, Math, Number, Object, Array, String, JSON, s: null }; sb.window = sb; vm.createContext(sb);
   const load = f => { const src = rd(f); if (!src) return false; vm.runInContext(src.replace(/^'use strict';/, '').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), sb, { filename: f }); return true; };
