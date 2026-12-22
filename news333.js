@@ -509,7 +509,7 @@ function svc333(t){
 function full333svc(t){const S=svc333(t);return S&&!S.part?S:null;}
 // Идёт служба сейчас (не по выходным): отклики, поиск, своё дело — не на месте.
 function svcNow333(){try{return !!full333svc(fin333(s?.clock?.ticks));}catch(e){return false;}}
-function svcWhy333(){const S=full333svc(fin333(s?.clock?.ticks));return S?fill333(T333.dr.why,{D:ymLabel333(tickYM333(S.t0+S.m),'since')}):'';}
+function svcWhy333(){const S=full333svc(fin333(s?.clock?.ticks));return S?fill333(T333.dr.why,{D:ymLabel333(tickYM333(S.t0+S.m)+(typeof draftShift408==='function'?draftShift408():0),'since')}) /* 408 */:'';}
 function pay333(t){const S=svc333(t);if(!S||!(S.pay>0)||S.part)return 0;try{return fin333(c().cost)/12*S.pay;}catch(e){return 0;}}
 // Учёба на паузе — прямо, как pauseStudy16 без окна подтверждения (crisis29) и без счёта tuition44 посреди месяца.
 function studyHold333(on){
@@ -615,7 +615,7 @@ if(B333.week276)week276=function(...a){
  }catch(e){console.error(e);}
  return w;
 };
-function svcText333(S){return fill333(T333.dr.hours,{D:ymLabel333(tickYM333(S.t0+S.m),'since')});}
+function svcText333(S){return fill333(T333.dr.hours,{D:ymLabel333(tickYM333(S.t0+S.m)+(typeof draftShift408==='function'?draftShift408():0),'since')}) /* 408 */;}
 if(B333.heroAt278)heroAt278=function(tick,...a){
  try{const t=tick==null?(typeof now278==='function'?now278():s?.clock?.ticks):tick;const S=s&&!s.dead?full333svc(t):null;if(S&&(st333r()?.dr?.serve))return {at:'service',until:S.t0+S.m,text:svcText333(S)};}catch(e){}
  return B333.heroAt278.call(this,tick,...a);
@@ -770,7 +770,7 @@ function drWin333(){
   opts.push({label:fill333(K.buy,{K:money(fee)}),hint:short?undefined:K.hBuy,disabled:short,why:short?K.noBuy:undefined,fn:()=>drPick333('buy')});}
  opts.push({label:K.away,hint:K.hAway,fn:()=>drPick333('away')});
  if(!P.ok&&!P.away)opts.push({label:K.later,hint:fill333(K.hLater,{D}),fn:()=>{}});
- const Cd=K.card,rows=[{label:Cd.term,value:P.m+' мес.'},{label:Cd.start,value:ymLabel333(tickYM333(P.t0),'nom')}];
+ const Cd=K.card,rows=[{label:Cd.term,value:P.m+' мес.'},{label:Cd.start,value:ymLabel333(tickYM333(P.t0)+sh408,'nom') /* 408 */}];
  if(P.part)rows.push({label:Cd.hours,value:hoursWord333(P.part)});
  else{
   if(money0)rows.push({label:Cd.pay,value:money0+'/мес.'});

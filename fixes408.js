@@ -81,35 +81,55 @@ function amend408(e,w,key){
  return true;
 }
 if(B408.snap382)snap382=function(...a){const z=B408.snap382.apply(this,a);D408.z=z;return z;};
+// Отложенные приписки: решение героя поставило дело — приписка ждёт конца дела (s.fix408.self: [{id, w, k, title, text}]).
+function selfQ408(){const z=s.fix408??={};z.self??=[];return z.self;}
+function selfShort408(K,it,res,w){
+ const P=typeof person382==='function'?person382(it):null,lbl=clean382(res.p.label);
+ const say=T382.say[K.key]?.[res.p.grp]||T382.say.any;
+ return short408(fill382(say,{O:lbl},P))+(w?' '+cap382(w)+'.':'');
+}
 if(B408.record382)record382=function(K,it,res,...a){
  if(!on408())return B408.record382.call(this,K,it,res,...a);
  D408.cur={K,it,res};
  try{
-  const tr=res?.tr;
+  const tr=res?.tr,key=String(it?.ref?.kind)+':'+String(it?.ref?.id);
   // Тихая развилка: запись события уже есть — приписка к ней; поставлено дело — приписка к его записи, когда оно пройдёт.
   if(K?.quiet&&tr){
    const L=added408();
    if(tr.logged&&L.length){
     B408.record382.call(this,K,it,res,...a); // счёт решений; своей записи у тихой развилки с записью нет
-    amend408(L[L.length-1],why408(),String(it?.ref?.kind)+':'+String(it?.ref?.id));
+    amend408(L[L.length-1],why408(),key);
     return;
    }
-   const z=D408.z,fresh=(s.clock?.tasks||[]).filter(t=>z&&!z.tasks.has(t)&&Number(t.hours)>0);
+   const z=D408.z,fresh=(s.clock?.tasks||[]).filter(t=>z&&!z.tasks.has(t)&&Number(t.hours)>0&&t.id!=null);
    if(!tr.logged&&fresh.length&&!(tr.spent>0)){
-    // счёт решений — как обычно, но запись откладывается до конца дела
-    const w=why408(),k=String(it?.ref?.kind)+':'+String(it?.ref?.id);
-    const title=fill382(T382.title,{X:topic382(it,res.title)});
-    const P=typeof person382==='function'?person382(it):null,lbl=clean382(res.p.label);
-    const say=T382.say[K.key]?.[res.p.grp]||T382.say.any;
-    fresh[0].self408={w,k,title,text:short408(fill382(say,{O:lbl},P))+(w?' '+cap382(w)+'.':'')};
+    const w=why408();
+    selfQ408().push({id:String(fresh[0].id),w,k:key,title:fill382(T382.title,{X:topic382(it,res.title)}),text:selfShort408(K,it,res,w)});
     D408.skip=1;
     try{B408.record382.call(this,K,it,res,...a);}finally{D408.skip=0;}
     return;
    }
   }
-  return B408.record382.call(this,K,it,res,...a);
+  // Цепочка работы: «да» на оффер — запись цепочки (st.chain) пишется в конце хода (flushChain382), мимо приписки. Запись
+  // предложения есть — приписка к ней сразу, цепочка и выход на работу своей записи не пишут.
+  const st=s.char382,ch0=st?.chain;
+  if(K?.key==='jobStart'&&res?.p?.grp==='yes'&&ch0&&ch0.done408&&ch0.id===it?.q?.id){
+   D408.skip=1;try{return B408.record382.call(this,K,it,res,...a);}finally{D408.skip=0;}
+  }
+  const r=B408.record382.call(this,K,it,res,...a);
+  if(K?.key==='jobOffer'&&res?.p?.grp==='yes'&&st?.chain&&st.chain!==ch0){
+   const L=added408();
+   // записи предложения нет — цепочка напишет одну короткую запись сама (причина уже в её тексте)
+   if(tr?.logged&&L.length&&amend408(L[L.length-1],why408(),key))st.chain.done408=1;
+  }
+  return r;
  }finally{D408.cur=null;}
 };
+if(typeof flushChain382==='function'){const base=flushChain382;flushChain382=function(...a){
+ const st=s?.char382,c=st?.chain;
+ if(on408()&&c&&c.done408){delete st.chain;return;}
+ return base.apply(this,a);
+};}
 if(B408.write382)write382=function(title,text,tag,...a){
  if(!on408())return B408.write382.call(this,title,text,tag,...a);
  if(D408.skip)return;
@@ -121,18 +141,36 @@ if(B408.write382)write382=function(title,text,tag,...a){
  return B408.write382.call(this,title,short408(text),tag,...a);
 };
 if(B408.finishTask)finishTask=function(t,...a){
- const sf=on408()&&t&&t.self408,h=s?.log?.[0];
+ const Q=on408()&&t&&t.id!=null&&s?.fix408?.self,i=Q?Q.findIndex(x=>x.id===String(t.id)):-1,h=s?.log?.[0];
  const r=B408.finishTask.call(this,t,...a);
- if(sf){
+ if(i>=0){
   try{
-   delete t.self408;
-   const e=s.log?.[0];
-   if(e&&e!==h&&!e.self408)amend408(e,sf.w,sf.k);
+   const sf=Q.splice(i,1)[0];
+   const k=h?s.log.indexOf(h):s.log.length,L=k>0?s.log.slice(0,k):[];
+   const e=L.length?L[L.length-1]:null; // первая запись дела, а не последняя
+   if(e&&!e.self408)amend408(e,sf.w,sf.k);
    else if(B408.write382)B408.write382.call(this,sf.title,sf.text,'Жизнь');
   }catch(e){console.error(e);}
  }
  return r;
 };
+// Дело, к которому ждала приписка, отменено (вами, переездом, сбоем 381) — след решения героя короткой записью.
+function selfSweep408(){
+ const Q=s?.fix408?.self;if(!Q||!Q.length||!on408())return;
+ const ids=new Set((s.clock?.tasks||[]).map(t=>String(t.id)));
+ for(let i=Q.length-1;i>=0;i--){
+  if(ids.has(Q[i].id))continue;
+  const sf=Q.splice(i,1)[0];
+  try{if(B408.write382)B408.write382.call(this,sf.title,sf.text,'Жизнь');}catch(e){console.error(e);}
+ }
+}
+if(typeof advanceMonth==='function'){const base=advanceMonth;advanceMonth=function(...a){
+ try{tr17_408();}catch(e){}
+ const r=base.apply(this,a);
+ try{selfSweep408();}catch(e){console.error(e);}
+ return r;
+};}
+if(typeof cancelTask==='function'){const base=cancelTask;cancelTask=function(...a){const r=base.apply(this,a);try{selfSweep408();}catch(e){}return r;};}
 
 // ---------- 8. Первый год: пункт, который герой решит сам ----------
 function firstYear408(){
@@ -147,7 +185,8 @@ function soon408(kind,id){
   const it=itemOf382({kind,id});if(!it)return false;
   const K=kindOf382(it);if(!K)return false;
   const d=due382(it,K),t0=s.char382?.t0;
-  return d!=null&&d<=tick382()&&(!Number.isFinite(t0)||d>=t0);
+  /* после проверки: до первого хода с 382 (t0 нет) month382 заведёт t0 = нынешний тик и решит только пункт со сроком ровно сейчас */
+  return d!=null&&d<=tick382()&&(Number.isFinite(t0)?d>=t0:d===tick382());
  }catch(e){return false;}
 }
 function decorSoon408(){
@@ -189,10 +228,18 @@ if(B408.communityAvailable54)communityAvailable54=function(q,...a){
 };
 
 // ---------- 3. Деньги к 18 ----------
+// Снимок месяцев бедности 298 на 17 лет: в начале первого хода с 17 лет, до месяца (kidMonth298 этого хода ещё не прибавил).
+function tr17_408(){
+ if(!on408()||!s||s.dead||!(s.age>=17)||s.age>=18||s.fix408?.tr17)return;
+ const tr=s.child298?.tr;if(!tr)return;
+ (s.fix408??={}).tr17={1:+tr[1]||0,2:+tr[2]||0,3:+tr[3]||0};
+}
 function giftMul408(){
  const G=cfg408.gift18;
  const k=(G.k[s.background]??G.k.mid)/((typeof gift18Cfg27567==='object'&&gift18Cfg27567.k[s.background])||(typeof gift18Cfg27567==='object'?gift18Cfg27567.k.mid:1)||1);
- const tr=s.child298?.tr||{},fin=v=>Number.isFinite(+v)?+v:0;
+ /* после проверки: годы бедности — по месяцам до 17 лет (снимок s.fix408.tr17), иначе прогноз в 17 не видел
+    месяцы бедности, которые месяц 298 ещё прибавит до дня рождения */
+ const tr=s.fix408?.tr17||s.child298?.tr||{},fin=v=>Number.isFinite(+v)?+v:0;
  const y=(fin(tr[1])+2*fin(tr[2])+3*fin(tr[3]))/12;
  const hist=Math.max(G.hist.min,1-G.hist.per*y);
  let sib=0;try{sib=(s.people||[]).filter(p=>p&&p.alive!==false&&['Брат','Сестра'].includes(p.role)).length;}catch(e){}
@@ -217,7 +264,10 @@ if(B408.start)start=function(...a){
   if(random&&on408()&&s&&!s.dead&&(s.clock?.ticks||0)===0){
    const u=h408('orient');let o='hetero';
    for(const [k,p] of cfg408.orient)if(u<p){o=k;break;}
-   s.orientation=o;
+   const was=s.orientation;s.orientation=o;
+   /* после проверки: enrichPerson при старте записал влечение людей по прежней ориентации (асексуальность — 0) —
+      пересчёт тем же правилом (35–80), по h2752 */
+   if((was==='ace')!==(o==='ace'))for(const p of s.people||[])if(p&&p.inner)p.inner.desire=o==='ace'?0:Math.round(35+45*h408('desire|'+p.id));
   }
  }catch(e){console.error(e);}
  return r;
@@ -255,7 +305,9 @@ if(B408.log)log=function(title,text,...a){
 if(B408.askCands344)askCands344=function(...a){
  const L=B408.askCands344.apply(this,a);
  try{
-  if(on408()&&Array.isArray(L)&&s.age<cfg408.loan18.age){
+  /* после проверки: по месяцам с 18-летия (s.age целое) */
+  const m18=s.age===18?((((+s.clock?.month||0)-(+s.birthMonth||0))%12)+12)%12:99;
+  if(on408()&&Array.isArray(L)&&m18<cfg408.loan18.months){
    return L.filter(p=>(typeof kinTree27590==='function'&&kinTree27590(p))||(p.bond||0)>=cfg408.loan18.bond);
   }
  }catch(e){}

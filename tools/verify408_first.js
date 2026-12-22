@@ -240,12 +240,37 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
       await done(ctx, errors, 4);
     }
 
+    // ---------- 4б. Бедная семья (ступень 1–2), 18 через 4 мес.: прогноз = факт (месяцы бедности после 17 — не в счёт) ----------
+    if (on(4)) {
+      for (const [ratio, months, bg] of [[.3, 8, 'mid'], [.35, 9, 'mid'], [.3, 6, 'low']]) {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4184, age: '0', gender: 'm', flags: FL });
+        const r = await ev(pg, ([ratio, months, bg]) => {
+          const out = {};
+          __born('ru', 'm', '0'); const d = 17 - s.age; s.age = 17; s.birthYear = s.year - 17; for (const p of s.people) p.age += d; s.background = bg;
+          try { ensureRelations(); } catch (e) {}
+          s.child298 = s.child298 || {}; s.child298.tr = { 1: 24, 2: 0, 3: 0 };
+          for (let i = 0; i < 2; i++) __month();
+          const ps = typeof minorExpenseAdults137 === 'function' ? minorExpenseAdults137() : parents17();
+          for (const p of ps) { if (p.bio27?.job) p.bio27.job.incomeRatio = ratio; else if (p.bio27) p.bio27.pension = ratio; if (p.finance17) p.finance17.incomeRatio = ratio; const C = countries[p.country]; const need = C.cost * (p.finance17?.expenseRatio ?? .45) / 12 + (p.finance17?.obligations || 0); p.privateCash = need * months; }
+          out.step = (() => { const a = s.age; s.age = 17; try { return pov298().step; } finally { s.age = a; } })();
+          s.cash = c().cost * 2; s.birthMonth = (s.clock.month + 4) % 12;
+          out.fc = __fc(6); out.got = s.gift18_27567; out.age = s.age; out.tr = JSON.stringify(s.child298.tr); out.tr17 = JSON.stringify(s.fix408?.tr17);
+          out.diff = out.fc.F.map((v, i) => v - out.fc.fact[i]);
+          return out;
+        }, [ratio, months, bg]);
+        if (r.error) check(false, '4б. бедная семья ' + ratio, r.error);
+        else check(r.age === 18 && r.got && r.diff.every(x => Math.abs(x) <= 2), '4б. бедная семья (ступень ' + r.step + ', ' + bg + '): деньги к 18 — прогноз = факт', r);
+        await done(ctx, errors, '4б');
+      }
+    }
+
     // ---------- 5. Ориентация, сцены 298/303, долг в 18 ----------
     if (on(5)) {
       const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4085, age: '0', flags: FL });
       const r = await ev(pg, () => {
         const out = { o: {} };
-        for (let i = 0; i < 60; i++) { if (window.__detBirth) __detBirth(500 + i); try { localStorage.clear(); } catch (e) {} s = null; intro(); document.getElementById('country').value = 'ru'; document.getElementById('orientation').value = 'random'; start(); out.o[s.orientation] = (out.o[s.orientation] || 0) + 1; if ($('#modal').open) closeModal(); }
+        for (let i = 0; i < 60; i++) { if (window.__detBirth) __detBirth(500 + i); try { localStorage.clear(); } catch (e) {} s = null; intro(); document.getElementById('country').value = 'ru'; document.getElementById('orientation').value = 'random'; start(); out.o[s.orientation] = (out.o[s.orientation] || 0) + 1; if (s.orientation !== 'ace' && s.people.some(p => p.inner && p.inner.desire === 0)) out.zero = (out.zero || 0) + 1; if ($('#modal').open) closeModal(); }
+        __born('ru', 'f', '0'); s.age = 20; (s.fix408 ??= {}).self = [{ id: 'gone408', w: '', k: 'k', title: 'Вы решили сами · Проверка', text: 'Вы пошли.' }]; selfSweep408(); out.sweep = s.log[0]?.title + ' — ' + s.log[0]?.text; out.left = s.fix408.self.length;
         __born('ru', 'f', '0'); s.age = 9; s.child298 = s.child298 || {}; s.child298.cnt = { 'big-01': 1 };
         out.once = pickW298([['big-01', 1]], 'x');
         const L = []; for (let i = 0; i < 40; i++) L.push(['k' + i, 1]);
@@ -256,6 +281,8 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
       else {
         check(!BASE && (r.o.ace || 0) <= 6 && (r.o.hetero || 0) >= 40, '5. ориентация «узнать по ходу жизни»: асексуальность — редко, чаще всего гетеросексуальность', r.o);
         check(!BASE && r.once === null, '5. сцена 298, уже показанная, больше не приходит', r.once);
+        check(!BASE && /^Вы решили сами · Проверка — Вы пошли/.test(r.sweep || '') && r.left === 0, '5. дело с отложенной припиской отменено — короткая запись «Вы решили сами»', r);
+        check(!BASE && !r.zero, '5. после смены ориентации у людей старта влечение не 0', r);
         check(!BASE && r.share > .5 && r.share < .95, '5. у жизни — свой набор сцен (доля)', r.share);
       }
       await done(ctx, errors, 5);
