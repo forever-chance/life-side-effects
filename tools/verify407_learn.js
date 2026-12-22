@@ -220,8 +220,8 @@ const ALLOWED = [/^s\.ui05(\.|$)/, /^s\.path16\.view(\.|$)/, /^s\.clock\.(runnin
   if (want(0)) {
     const order = ORD.scripts(INDEX0);
     const h = order.indexOf('health409.js'), ld = order.indexOf('learn407-data.js'), l = order.indexOf('learn407.js'), q = order.indexOf('fixes27590-data.js');
-    check(!BASE && order.indexOf('event406.js') < h && ld === h + 1 && l === ld + 1 && l < q && ORD.tail(order, l, q), '0. learn407-data.js и learn407.js — после event406.js и health409.js, перед fixes27590*.js', order.slice(Math.max(0, h - 1), h + 4));
-    check(!BASE && ORD.major('learn407.js') === 407 && /learn407:\s*407/.test(D('tools/order_check.js')), '0. order_check: LATE.learn407 = 407');
+    check(!BASE && order.indexOf('event406.js') < h && ld > h && l === ld + 1 && l < q && ORD.tail(order, l, q), '0. learn407-data.js и learn407.js — после event406.js и health409.js, перед fixes27590*.js', order.slice(Math.max(0, h - 1), h + 4));
+    check(!BASE && ORD.major('learn407.js') >= 407 && /learn407:\s*40[79]/.test(D('tools/order_check.js')), '0. order_check: LATE.learn407 = 407 (или 409 — вышла после 409)');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['learn407-data.js', 'learn407.js'].every(x => off.includes(x)) && JSON.stringify(off) === D('offline-assets.json') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets: файлы 407, одна строка, по порядку');
     check(!BASE && /life-offline-317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.238 или новее)');

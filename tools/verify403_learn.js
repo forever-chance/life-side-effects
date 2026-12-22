@@ -96,7 +96,7 @@ async function clickFrame(pg) {
     const order = ORD.scripts(INDEX0);
     const j = order.indexOf('learn403.js'), jd = order.indexOf('learn403-data.js'), q = order.indexOf('fixes27590-data.js'), f = order.indexOf('forks306.js'), k = order.indexOf('fixes3956.js');
     check(!BASE && jd > k && j === jd + 1 && j < q && q < f, '0. learn403-data.js и learn403.js — после fixes3956.js, перед fixes27590*.js и forks306.js', order.slice(Math.max(0, j - 3), j + 3));
-    check(!BASE && /oil39320\.css[^"]*"><link rel="stylesheet" href="learn403\.css\?v=40\d">/.test(INDEX0), '0. learn403.css — после oil39320.css');
+    check(!BASE && /oil39320\.css[^"]*"><link rel="stylesheet" href="learn403\.css\?v=40\d[\d.]*">/.test(INDEX0), '0. learn403.css — после oil39320.css');
     check(!BASE && ORD.major('learn403.js') === 403 && /learn403:\s*403/.test(D('tools/order_check.js')), '0. order_check: LATE.learn403 = 403');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['learn403-data.js', 'learn403.js', 'learn403.css'].every(x => off.includes(x)), '0. offline-assets: файлы 403');
