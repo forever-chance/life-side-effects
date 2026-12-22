@@ -16,6 +16,8 @@
 //     (parentCredit27563); второй родитель уезжает — к бабушке; мама вернулась — снова с мамой. Взять некому — не уезжает.
 //  6. Сцены: каждое окно открывается через шлюз, подписи, шанс на кнопке = исход, деньги = кнопка, агентство — через 402.
 //  7. Жизнь на Филиппинах с рождения до 30 лет (и взрослый с 18 до 45) с флагом — без ошибок и NaN, контракты бывают.
+//  8. После проверки: договорённость о быте у партнёра за границей, взрослый у родителей (household27514), опекун-сестра,
+//     заработок нового контракта по индексу 294.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -144,7 +146,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
     check(pass0.status === 0, '0. country_passport --check — выход 0', String(pass0.stdout).slice(-400));
   }
 
-  const browser = [1, 2, 3, 4, 5, 6, 7].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 6, 7, 8].some(want) ? await chromium.launch() : null;
   try {
     if (want(1)) {
       const run = async (index, age) => {
@@ -328,6 +330,96 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
       }
       check(!errors.length, '5. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    if (want(8)) {
+      // 8. После проверки: (а) партнёр с договорённостью о быте — за границей долю не платит, прогноз полгода = факт;
+      // (б) взрослый у родителей, отец на заработках шлёт маме — household27514 видит перевод тем же порядком, что месяц;
+      // (в) ребёнок живёт у сестры — сестра без замены не уезжает (приёмного опекуна нет); (г) новый контракт — заработок
+      // по индексу 294 страны работы.
+      for (const [d, j] of [['my', 'maid'], ['tw', 'maid'], ['ae', 'build']]) {
+        const { pg, ctx, errors } = await page(browser, { seed: 4104, age: '18', gender: 'f' });
+        const r = await ev(pg, ([d, j]) => {
+          if (typeof st410 !== 'function') return { none: true };
+          const out = {};
+          __month(); __grow(30);
+          const P = __kin('Партнер', 'm', 32, { bond: 80, cash: 0, married: true, cohabit: true });
+          s.housing.mode = 'rent'; s.housing.occupant = null; s.housing.active = true; if (!districts[s.housing.area]) s.housing.area = 'center';
+          s.cash = 5e6; P.occupation = 'Строитель'; P.city18 = residenceCity(); P.cohabit = true;
+          family54().agreements[P.id] = { country: s.country, city: residenceCity(), share: .5, chores: .5, space: 'shared' };
+          out.dealBefore = !!householdDeal54();
+          if (!out.dealBefore) out.dbg = [currentPartner() === P, currentPartner()?.name, coupleLocal54(P), P.cohabit, JSON.stringify(family54().agreements[P.id]), residenceCity(), s.country, P.country, P.city18, s.age, P.age, P.alive];
+          const c = __contract(P, 'wait', {});
+          c.d = d; c.j = j; c.inc = income410('ph', d, j); c.pay = Math.round(c.inc * .55); wageMark410(c);
+          __month(); __month();
+          out.dealAbroad = !!householdDeal54(); out.to = c.to; out.coh = P.cohabit;
+          const F = forecast27514(6).map(x => Math.round(x.cash)), facts = [];
+          for (let k = 0; k < 6; k++) { __month(); facts.push(Math.round(s.cash)); }
+          out.diff = F.map((v, i) => v - facts[i]);
+          out.bad = __bad();
+          return out;
+        }, [d, j]);
+        check(r && !r.none && !r.error && r.dealBefore && !r.dealAbroad && r.to === 'player' && r.diff.every(x => Math.abs(x) <= 1) && !r.bad.length, '8а. партнёр (' + d + ', ' + j + ') с договорённостью о быте: за границей долю не платит, прогноз полгода = факт', r);
+        check(!errors.length, '8а. ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4111, age: '18', gender: 'f' });
+        const r = await ev(pg, () => {
+          if (typeof st410 !== 'function') return { none: true };
+          const out = { m: [] };
+          __month();
+          const mom = s.people.find(p => p.role === 'Мать' && p.alive), dad = s.people.find(p => p.role === 'Отец' && p.alive);
+          const deal = typeof parentLiving17 === 'function' ? parentLiving17() : null;
+          if (!mom || !dad || !deal) return { skip: true, mom: !!mom, dad: !!dad, deal: !!deal };
+          const home = s.people.find(p => p.id === deal.parentId), away = home === mom ? dad : mom;
+          home.privateCash = 0; if (home.bio27) home.bio27.job = null; if (home.finance17) home.finance17.incomeRatio = 0;
+          away.age = 40; s.job = null; s.cash = 5e6;
+          const c = __contract(away, 'on', { left: 20, ren: false });
+          out.to = c.to === home.id;
+          __month();
+          for (let k = 0; k < 6; k++) {
+            const f = forecast27514(1)[0], mb = monthlyBudget(), c0 = s.cash;
+            __month();
+            out.m.push({ fc: Math.round(f.cash), fact: Math.round(s.cash), mbFree: Math.round(mb.free), delta: Math.round(s.cash - c0) });
+          }
+          return out;
+        });
+        if (r && r.skip) check(false, '8б. заготовка: взрослый у родителей', r);
+        else check(r && !r.none && !r.error && r.to && r.m.every(x => Math.abs(x.fc - x.fact) <= 1 && Math.abs(x.mbFree - x.delta) <= 1), '8б. взрослый у родителей, отец шлёт маме: прогноз месяца и monthlyBudget = факт (household27514 с переводом)', r);
+        check(!errors.length, '8б. ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4105, age: '0', gender: 'f' });
+        const r = await ev(pg, () => {
+          if (typeof st410 !== 'function') return { none: true };
+          const out = {};
+          __month(); __grow(8);
+          for (const g of s.people.filter(p => ['Бабушка', 'Дедушка'].includes(p.role))) g.bond = 10;
+          const mom = s.people.find(p => p.role === 'Мать' && p.alive), dad = s.people.find(p => p.role === 'Отец' && p.alive);
+          const sis = __kin('Сестра', 'f', 24, { bond: 70 }); sis.city18 = residenceCity();
+          // Родители оба на заработках, ребёнок у сестры (прежняя опека).
+          for (const P of [mom, dad].filter(Boolean)) { P.age = 40; __contract(P, 'on', { left: 20 }); }
+          placeChild140(sis, mom?.id || dad?.id, 'relative', 'work410');
+          out.keeper = keeper410() === sis;
+          out.goSis = goOk410(sis, s.clock.ticks + 1);
+          const gm = __kin('Бабушка', 'f', 60, { bond: 70 }); gm.city18 = residenceCity();
+          out.goSis2 = goOk410(sis, s.clock.ticks + 1);
+          // (г) Новый контракт после отпуска: заработок — по индексу 294 страны работы.
+          const bro = __kin('Брат', 'm', 30, { bond: 60 });
+          const c = __contract(bro, 'on', { left: 0, ren: true, c: { d: 'ae', j: 'build' } });
+          c.inc = 10000; c.pay = 5500; wageMark410(c); c.i0 = c.i0 / 1.1;
+          c.st = 'leave'; c.v1 = s.clock.ticks + 1;
+          __month();
+          out.inc = c.inc; out.st = c.st; out.n = c.n;
+          return out;
+        });
+        check(r && !r.none && !r.error && r.keeper && r.goSis === false && r.goSis2 === true, '8в. ребёнок у сестры: без замены сестра не уезжает, с бабушкой рядом — может', r);
+        check(r && r.st === 'on' && r.n === 2 && Math.abs(r.inc / (10000 * 1.1) - 1) < .02, '8г. новый контракт после отпуска — заработок по индексу 294 страны работы', r);
+        check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
     }
 
     if (want(6)) {
