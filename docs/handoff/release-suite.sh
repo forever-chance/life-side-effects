@@ -301,6 +301,9 @@ run verify396_ph env INF=off node tools/verify396_ph.js
 # 402 «Предложение работы из другой страны»: удалённо из дома (зарплата как 336) и с переездом (разрешение оформляет работодатель — срок и шанс на карточке = исход, отказ — предложение отозвано); карточка не пишет в s; прогноз = факт после выхода; без флага — s побайтово.
 run verify402_abroad.inf node tools/verify402_abroad.js
 run verify402_abroad env INF=off node tools/verify402_abroad.js
+# 395.10 «Налог 275.97: решение и прогноз» — с индексом и INF=off.
+run verify39510_tax.inf node tools/verify39510_tax.js
+run verify39510_tax env INF=off node tools/verify39510_tax.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
