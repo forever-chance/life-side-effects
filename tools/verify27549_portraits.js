@@ -67,7 +67,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     return out;
   }, files);
 
-  const eg = await pg.evaluate(() => { const a = portraitCatalog33.find(a => a.id === 'portrait-eg-164-07'); return { teen: a.ages.teen, toddler: a.ages.toddler, at11: portraitImage34({ id: 'd', age: 11, gender: 'f' }, a) }; });
+  const eg = await pg.evaluate(() => { const a = portraitCatalog33.find(a => a.id === 'portrait-eg-164-07'); return { v: a.imageVersion, teen: a.ages.teen, toddler: a.ages.toddler, at11: portraitImage34({ id: 'd', age: 11, gender: 'f' }, a) }; });
 
   if (!BASE) {
     const t = await pg.evaluate(() => {
@@ -126,9 +126,9 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 50 && t.girlsTeen >= 15 && !t.badId.length, t.badId);
+    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 45 /* 395.12: перерисовки сняли строки */ && t.girlsTeen >= 15 && !t.badId.length, t.badId);
     check('в таблице только детские стадии; замена — «o» или своя МЛАДШАЯ стадия, картинка есть', !t.badRow.length, t.badRow);
-    check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
+    check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.v === '39512' ? eg.at11 === eg.teen /* 395.12: eg-164-07 перерисован, «10–15» нарисована по возрасту */ : eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
     if (t.v72) check('275.72: все строки «o» 275.38, 275.40, 275.49 (' + t.oCount + ' проб) — своя картинка (стадия младше), не чужая и не взрослая', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
     else check('все подмены «o» 275.38, 275.40, 275.49 (' + t.oCount + ' случаев): та же стадия, тот же пол, тон кожи и цвет волос, своя картинка донора годится', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
     // 275.54, жалоба 03.12: pl-102-01 (рыжая, серьги) — своя «0–2» нарисована девочкой лет 7; на 0–2 и 3–5 лет её картинки не отдаются.
@@ -163,7 +163,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check('BASE: без fixes27549.js дочь 11 лет с eg-164-07 — «10–15 лет» (прежнее поведение), таблицы нет', eg.at11 === eg.teen && t === 'undefined', [eg, t]);
   }
   const egCut = await topCut([eg.at11, eg.teen]);
-  if (!BASE) check('жалоба: у картинки дочери 11 лет верх головы целый (' + egCut[eg.at11].toFixed(3) + '), у прежней «10–15» срезан (' + egCut[eg.teen].toFixed(2) + ')', egCut[eg.at11] < 0.05 && egCut[eg.teen] >= CUT, egCut);
+  if (!BASE) check('жалоба: у картинки дочери 11 лет верх головы целый (' + egCut[eg.at11].toFixed(3) + '), у прежней «10–15» срезан (' + egCut[eg.teen].toFixed(2) + ')', egCut[eg.at11] < 0.05 && (eg.v === '39512' || egCut[eg.teen] >= CUT) /* 395.12: «10–15» перерисована целой */, egCut);
   else check('BASE: картинка дочери 11 лет срезана сверху (' + egCut[eg.at11].toFixed(2) + ')', egCut[eg.at11] >= CUT, egCut);
 
   // Дочь 11 лет (eg-164-07): карточка в «Люди» и окно человека, телефон и широкий экран.
