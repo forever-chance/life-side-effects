@@ -77,6 +77,25 @@ SHEETS = {
     'Portrait_13_01.png': ('portrait-mx-300-1-27', 7),               # новый
     '16_06-ages.png': ('portrait-ca-300-1-28', 7),                   # новый
 }
+# 395.13 «Новые портреты VI» — отдельной таблицей (python3 tools/portraits3958_cut.py ПАПКА --batch 39513): лист
+# «Шесть возрастов одного лица.png» называется так же, как лист 395.8 (eg-164-08), но это другой человек.
+# Не режутся — точные копии уже вошедших: 11_05-ages.png (ru-300-1-26), Portrait_05_03_braids_ages_v3.png (br-300-1-19),
+# Portrait_08_01_ages_v3.png (us-300-1-22). Portrait_16_05_ages.png (на th-235-1-5) не добавлен — решение владелицы.
+SHEETS39513 = {
+    '07_08_ages.png': ('portrait-5-04', 7),                          # рыже-каштановые кудри — 5-04
+    '13_06-ages-v4.png': ('portrait-eg-100-01', 7),                  # кудрявый пучок — eg-100-01
+    '07_09-ages.png': ('portrait-4-03', 7),                          # светлые волны, очки на цепочке — 4-03
+    'Portrait_07_09.png': ('portrait-mixed-236-1-2', 7),             # мужчина, чёрные взъерошенные волосы, щетина — mixed-236-1-2
+    'Portrait_11_09.png': ('portrait-4-10', 7),                      # тёмные волосы с цветными прядями — 4-10
+    'Portrait_14_04_ages_v4.png': ('portrait-id-227-1-3', 7),        # тёмные кудри, очки на голове — id-227-1-3
+    'Portrait_14_05_ages_v2.png': ('portrait-in-163-03', 7),         # тёмная коса — in-163-03
+    'Portrait_16_03_ages_v6.png': ('portrait-3-03', 7),              # тёмная кожа, кудри, кольца — 3-03
+    'Portrait_16_04_ages_v2.png': ('portrait-id-163-05', 7),         # пучок с украшением — id-163-05
+    'Portrait_17_07.png': ('portrait-tr-233-1-1', 7),                # длинные тёмные волны, краб-заколка — tr-233-1-1
+    'Шесть возрастов одного лица.png': ('portrait-no-163-04', 6),    # кудрявый мужчина в очках — no-163-04
+    'Изображение ChatGPT 22 дек. 2026 г., 14_00_45.png': ('portrait-no-163-04', 'single'),  # его «16–39»
+    '16_06_ages_first_pair.png': ('portrait-au-300-1-29', 7),         # новый серии 300 (похож на ca-300-1-28, другой человек)
+}
 # 02_01…02_07 — те же перерисовки, что легли в 392 (4-07, no-164-07, it-230-1-3, 5-09, it-228-2-3, mixed-231-2-2,
 # pl-163-05): нарезаны и сравнены с файлами 392 — те же картинки, не перекладываются.
 SAME392 = {
@@ -170,6 +189,8 @@ def main():
         outdir = sys.argv[sys.argv.index('--out') + 1]
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
     table = dict(SHEETS)
+    if '--batch' in sys.argv and sys.argv[sys.argv.index('--batch') + 1] == '39513':
+        table = dict(SHEETS39513)
     if '--same392' in sys.argv:
         table = {k: (v, 7) for k, v in SAME392.items()}
     for sheet, (pid, kind) in table.items():
