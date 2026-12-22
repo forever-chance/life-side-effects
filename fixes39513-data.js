@@ -1,0 +1,5 @@
+'use strict';
+/* 395.13: «Новые портреты VI» — новый портрет серии 300 по листу владелицы 16_06_ages_first_pair (au-300-1-29: каштановые кудри,
+   фартук; похож на ca-300-1-28 из 395.12, но другой человек). Нарезка — python3 tools/portraits3958_cut.py ПАПКА_С_ЛИСТАМИ --batch 39513.
+   Подключается сразу после fixes39512-data.js. */
+portraitCatalog33.push({"id":"portrait-au-300-1-29","file":"portraits34/portrait-au-300-1-29/adult.webp","presentation":"f","tone":"light","style":"varied","naturalHair":"brown","minAge":0,"imageVersion":"39513","ages":{"baby":"portraits34/portrait-au-300-1-29/baby.webp","toddler":"portraits34/portrait-au-300-1-29/toddler.webp","child":"portraits34/portrait-au-300-1-29/child.webp","teen":"portraits34/portrait-au-300-1-29/teen.webp","adult":"portraits34/portrait-au-300-1-29/adult.webp","mature":"portraits34/portrait-au-300-1-29/mature.webp","senior":"portraits34/portrait-au-300-1-29/senior.webp"},"origins100":{"австралийское":9,"английское":2},"sourceRow":1,"sourceColumn":29});

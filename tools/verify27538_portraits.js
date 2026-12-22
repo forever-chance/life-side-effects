@@ -89,7 +89,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       // Остальные серии — как раньше.
       for (const a of portraitCatalog33) if (!portraitOlderArt27520.test(a.id)) for (let age = 0; age <= 100; age += 1) { const e = { id: 'x', age, portrait33: { id: a.id } }; if (portraitImage34(e, a) !== a.ages[portraitStage34(age).id]) out.other.push([a.id, age]); }
       // Разные люди с одним портретом получают разных доноров (хотя бы иногда), один человек — всегда одного.
-      const o = portraitCatalog33.find(a => portraitKids27538[a.id] && portraitKids27538[a.id][1] === 'o' && /eg-164-07/.test(a.id));
+      const oRow = a => portraitKids27538[a.id] && portraitKids27538[a.id][1] === 'o', o = portraitCatalog33.find(a => oRow(a) && /eg-164-07/.test(a.id)) || portraitCatalog33.find(oRow); /* 395.13: eg-164-07 перерисован в 395.12 — строки «o» у него нет, берётся первый портрет со строкой «o» */
       const seen = new Set(); for (let i = 0; i < 40; i++) seen.add(portraitImage34({ id: 'p' + i, age: 8 }, o));
       out.variety = seen.size;
       // Портрет серии без строки таблицы — прежнее правило 275.20 («0–2» на 3–9).

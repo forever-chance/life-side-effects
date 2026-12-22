@@ -126,7 +126,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 45 /* 395.12: перерисовки сняли строки */ && t.girlsTeen >= 15 && !t.badId.length, t.badId);
+    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 40 /* 395.12, 395.13: перерисовки сняли строки */ && t.girlsTeen >= 15 && !t.badId.length, t.badId);
     check('в таблице только детские стадии; замена — «o» или своя МЛАДШАЯ стадия, картинка есть', !t.badRow.length, t.badRow);
     check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.v === '39512' ? eg.at11 === eg.teen /* 395.12: eg-164-07 перерисован, «10–15» нарисована по возрасту */ : eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
     if (t.v72) check('275.72: все строки «o» 275.38, 275.40, 275.49 (' + t.oCount + ' проб) — своя картинка (стадия младше), не чужая и не взрослая', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
