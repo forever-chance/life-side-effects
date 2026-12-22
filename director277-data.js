@@ -1213,3 +1213,8 @@ pendingClass277.ofw410='answer';
 Object.assign(windowCooldown277,{ofw410:0});
 freqTable277.ofw410={tempo:true,quiet:true};
 thought277.own.ofw410=18;
+/* 411 «Деньги: хвосты» (money411.js): запись «Выходное пособие · Работодатель» (ОАЭ, источник money411 в контексте
+   режиссёра) — ответ, без «раз в полгода»; во фразах итогов года её нет. */
+recordRules277.unshift(['answer',{fn:'money411'}]);
+cooldown277.push([/^Выходное пособие · /,0]);
+yearPhrases277.unshift([/^Выходное пособие · /,()=>'']);
