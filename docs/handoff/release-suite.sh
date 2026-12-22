@@ -328,6 +328,9 @@ run verify399_ph.inf node tools/verify399_ph.js
 run verify399_ph env INF=off node tools/verify399_ph.js
 run passport_new_ph env CC=ph node tools/country_passport.js --check-new
 run verify_newcountry_ph env CC=ph REF=7a5e15d1 node tools/verify_newcountry.js   # REF — сборка 398 (слияние; последняя с ph ready:false)
+# 410 «Родня на заработках»: родня на Филиппинах уезжает по контракту — где сейчас (278), опека прежними механиками, переводы (прогноз = факт), сцены через шлюз; без флага — s побайтово.
+run verify410_ofw.inf node tools/verify410_ofw.js
+run verify410_ofw env INF=off node tools/verify410_ofw.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
