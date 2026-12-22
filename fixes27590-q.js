@@ -266,3 +266,44 @@
   if (!status16.lapsed388) status16.lapsed388 = 'Место не дождалось начала';
  } catch (e) {}
 })();
+
+// 415: деньги переезда семьи, отложенные из кошельков родителей (s.fix415.mv), в прежней сборке (офлайн-кэш, откат до
+// 415). Прежняя сборка об отложенном не знает: деньги лежали бы мёртвым грузом. Здесь при открытии жизни и перед месяцем
+// они возвращаются в кошельки (по курсу страны родителя); умершему — в его кошелёк, если дело о наследстве ещё не открыто,
+// иначе первому живому из тех, кто откладывал. В новой сборке (есть cfg415) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q415mv || typeof cfg415 !== 'undefined') return;
+  window.__q415mv = 1;
+  var give = function () {
+   try {
+    if (typeof s === 'undefined' || !s || !s.fix415 || !s.fix415.mv) return;
+    var z = s.fix415.mv, h = z.h || [], P = s.people || [], cases = (s.estates58 && s.estates58.cases) || [], i, j, e, p, alt, k, v;
+    var find = function (id) { for (var n = 0; n < P.length; n++) if (P[n] && P[n].id === id) return P[n]; return null; };
+    var opened = function (id) { for (var n = 0; n < cases.length; n++) if (cases[n] && cases[n].person === id) return true; return false; };
+    for (i = 0; i < h.length; i++) {
+     e = h[i]; v = isFinite(e && e.v) ? +e.v : 0; if (!(v > 0)) continue;
+     p = find(e.id);
+     if (!p || (p.alive === false && opened(e.id))) {
+      alt = null;
+      for (j = 0; j < h.length && !alt; j++) { var q = find(h[j].id); if (q && q.alive !== false) alt = q; }
+      p = alt;
+     }
+     if (!p) continue;
+     k = typeof fxRate86 === 'function' ? +fxRate86(e.cc, p.country) : 1; if (!isFinite(k) || !(k > 0)) k = 1;
+     p.privateCash = (isFinite(p.privateCash) ? +p.privateCash : 0) + v * k;
+    }
+    delete s.fix415.mv;
+   } catch (e2) {}
+  };
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); give(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { give(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) give();
+ } catch (e) {}
+})();

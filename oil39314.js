@@ -16,7 +16,7 @@
       ill281:'Диагноз',turn379:'Перелом',idol354:'Агентство',ask316:'Ответ'},
     forkAny:'Развилка',
     could:'Могли выбрать: {X}.',
-    byLife:'Так сложилось само.',byPartner:'Предложил партнёр.',byPlayer:'Решили вы.'
+    byLife:'Так сложилось само.',byPartner:'Предложил партнёр.',byPlayer:'Решили вы.',byParents:'Решили взрослые.' /* 415 */
   /* 394: неиспользуемое «с {N}» убрано */
   };
   var COL=['var(--a4)','var(--a2)','var(--a1)','var(--a3)','var(--c3)'];
@@ -130,7 +130,7 @@
     var what='';
     if(typeof forkView309==='function'){var L=finL();if(L){try{var v=forkView309(L,r);if(v&&v.what)what=v.what;if(v&&v.pick&&!line)line=v.pick;}catch(e){}}}
     if(!what&&alt){var x=alt.stay?alt.t:(alt.t||alt.city||(alt.cc?cname(alt.cc):''));if(x)what=fill(T.could,{X:x});}
-    if(!what)what=r.by==='life'?T.byLife:r.by==='partner'?T.byPartner:T.byPlayer;
+    if(!what)what=r.by==='life'?T.byLife:r.by==='partner'?T.byPartner:r.by==='parents'?T.byParents:T.byPlayer; /* 415: «Решили взрослые» */
     return {head:head,line:line,what:what};
   }
 
@@ -144,6 +144,7 @@
     var any=D.lanes.some(function(l){return l.length;});
     if(!any&&!D.dots.length)return '';
     var lanes=D.lanes.map(function(L,i){
+      if(!L.length)return ''; /* 415: пустой полосы («Работа», «Люди» в 18 лет) не показываем */
       var segs=L.map(function(g,j){var c=i===1&&g.l===T.school?'var(--c3)':COL[(i+j)%COL.length];
         return '<span style="left:'+pc(g.a).toFixed(2)+'%;width:'+Math.max(0.6,pc(g.b)-pc(g.a)).toFixed(2)+'%;--c:'+c+'" title="'+esc(g.t)+'" data-f="'+esc(g.l)+'">'+esc(g.l)+'</span>';}).join('');
       return '<div class="ln14"><b>'+T.lanes[i]+'</b><div class="tr14">'+segs+'</div></div>';

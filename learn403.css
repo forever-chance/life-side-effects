@@ -111,8 +111,8 @@ html.oil393 .plate403 .b403 button.pri403{background:linear-gradient(90deg,var(-
 @media (max-width:600px){html.oil393 #modal .age405 button.go405,html.oil393 #modal details.lesson406 button.go406{min-height:40px}}
 
 /* 408 «Первый час» */
-section.attention58 button.soon408b{outline:2px solid var(--accent,#c8642c);outline-offset:-2px}
-section.attention58 button small.soon408{display:block;font-weight:600;color:var(--accent,#c8642c)}
+/* 416: мягче — без рамки, срок цветом */section.attention58 button.soon408b{outline:none}
+section.attention58 button small.soon408,html.oil393 section.attention58 button small.soon408{display:block;font-weight:600;color:var(--accent,#c8642c)!important}
 .pinned59 .pin408{margin:.2rem 0 .4rem;font-size:.86em}
 /* картинка вехи ночью — бумажной карточкой, а не белым квадратом на тёмном */
 html.oil393:not(.day) #modal .milestone-frame200{background:#efe7d8!important;border-radius:6px;padding:6px 0}

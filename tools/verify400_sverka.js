@@ -90,7 +90,7 @@ const BAD = () => { const bad = []; const seen = new WeakSet(); const walk = (o,
   if (want(0)) {
     const ORD = require('./order_check'), order = ORD.scripts(INDEX), i = order.indexOf('fixes400-data.js'), j = order.indexOf('fixes400.js');
     check(i > 0 && j === i + 1 && order.indexOf('health409.js') < i && order.indexOf('fixes27590-data.js') > j && ORD.tail(order, j, order.indexOf('fixes27590-data.js')), '0. fixes400-data.js и fixes400.js — после health409.js, перед fixes27590-data.js', [i, j]);
-    check(/fixes400-data\.js\?v=400"/.test(INDEX) && /fixes400\.js\?v=400"/.test(INDEX) && /fixes27590-q\.js\?v=400"/.test(INDEX), '0. ?v=400 у fixes400*.js и fixes27590-q.js');
+    check(/fixes400-data\.js\?v=400"/.test(INDEX) && /fixes400\.js\?v=400"/.test(INDEX) && /fixes27590-q\.js\?v=(400|4[1-9][0-9])"/.test(INDEX), '0. ?v=400 у fixes400*.js и fixes27590-q.js');
     const oa = D('offline-assets.json'), A = JSON.parse(oa);
     check(!BASE && A.includes('fixes400-data.js') && A.includes('fixes400.js') && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/\n$/.test(oa) && !/, /.test(oa), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
     check(/life-offline-317\.(23[89]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. кэш 317.238 или новее');

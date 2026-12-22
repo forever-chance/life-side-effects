@@ -130,6 +130,10 @@ function put306(kind,o={}){
  const t=o.t??tick306(),k=o.k||kind+'|'+t;
  if(F.list.some(r=>r.k===k))return null;
  const r={i:++F.seq,k,t,a:o.a??s.age,y:o.y??s.year,kind,by:o.by||by306(),w:o.w??forks306Cfg.w[kind]??2};
+ // 415: решение до 18 лет, пока живёте с родителями (или у бабушки), — их решение, а не ваше: питомец, уход за родными;
+ // переезд и возвращение — до 16 (с 16 подросток уходит и возвращается сам). Нажали вы (попросили), решали взрослые —
+ // «Решили взрослые», а не «Решили вы».
+ if(!o.r&&r.by==='player'&&['parents','host'].includes(s.housing?.mode)&&(s.age<18&&['pet','petx','elder'].includes(kind)||s.age<16&&['move','moveCity','back'].includes(kind)))r.by='parents';
  if(o.pick)r.pick=lean306(o.pick);
  if(o.alt?.length)r.alt=o.alt.filter(Boolean).slice(0,forks306Cfg.alt).map(lean306);
  const who=[...new Set((o.who||[]).filter(x=>x!=null&&x!==''))];
@@ -553,7 +557,7 @@ function forkSummary306(S,n){
   }
   if(['kid','parent','nokids'].includes(r.kind)){v+=2;why.push('kids');}
   v+=Math.min(3,Math.max(0,now-r.t)/120);
-  if(r.by==='life')v*=0.5;
+  if(r.by==='life'||r.by==='parents')v*=0.5; // 415: решение взрослых — как «сложилось само»
   if(r.r)v*=0.8;
   return {i:r.i,k:r.k,kind:r.kind,t:r.t,score:Math.round(v*100)/100,why};
  }).sort((x,y)=>y.score-x.score||x.t-y.t);

@@ -354,6 +354,9 @@ run verify412_plans env INF=off node tools/verify412_plans.js
 # 416 «Жильё на телефоне и праздник на службе»: heroAway416, свой день рождения и праздники не дома, окно аренды на 390 px.
 run verify416_windows.inf node tools/verify416_windows.js
 run verify416_windows env INF=off node tools/verify416_windows.js
+# 415 «Заметное игроку»: переезд семьи — деньги заранее, журнал 306 «Решили взрослые», годовое охлаждение и его причина, питомец родителя дома, одна запись в истории работ, ориентация родителей до 335, тексты, трудовая история, школьные языки при старте с 18, тайские имена; без флага — s побайтово.
+run verify415_visible.inf node tools/verify415_visible.js
+run verify415_visible env INF=off node tools/verify415_visible.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
