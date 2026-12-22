@@ -68,9 +68,19 @@ function pickOn411() {
 }
 const PK411 = new Set(C411.pick.kinds);
 // Развилки «Ожидают ответа» с деньгами и последний тик, когда герой решит (как month382: due382, не раньше снимка 382).
+// Подпись того, от чего зависит список (без чтения состояния, которое заводят): тик, записи, статусы откликов, просьба в
+// долг, предложения людей, уровень 325. Совпала — список тот же (кэш страницы, отрисовка «Финансов» не пересчитывает).
+function sig411() {
+ const a = (s.path16?.jobApplications || []).map(x => x && x.id + ':' + x.status + ':' + x.expires).join(','),
+  r = s.money344?.req, q = (s.initiatives68?.offers || []).filter(o => o && o.status === 'offered').map(o => o.id).join(',');
+ let lv = ''; try { lv = typeof lv382 === 'function' ? lv382() : ''; } catch (e) { lv = ''; }
+ return [t411(), s.log?.length, s.pending?.length, a, r ? r.id + ':' + r.st + ':' + r.until : '', q, lv, s.char382?.t0].join('|');
+}
 function predItems411() {
  const fc = Z411.fc, T = t411();
  if (fc && fc.items && fc.items.T === T) return fc.items.L;
+ const sig = sig411(), C = Z411.itc;
+ if (C && C.s === s && C.sig === sig) { if (fc) fc.items = { T, L: C.L }; return C.L; }
  const L = [];
  if (pickOn411()) {
   let items = []; try { items = decisionItems24() || []; } catch (e) { items = []; }
@@ -85,6 +95,7 @@ function predItems411() {
   }
  }
  if (fc) fc.items = { T, L };
+ Z411.itc = { s, sig, L };
  return L;
 }
 function vOpt411(labels) { return labels.map((label, i) => ({ i, label: String(label), hint: '', dis: false })); }
@@ -118,10 +129,27 @@ function choose411(K, it, opts, d, cash) {
  finally { x.ticks = t0; s.cash = c0; }
 }
 // Работа, на которую герой выйдет: как startJob16 (trajectory16) и employment28 — поля, которые читают строки «Финансов».
+// Пройдёт ли startJob16 на тике d (только чтение; функции, которые заводят состояние, не зовутся): декрет (family54),
+// языковая программа (53), часы по праву работать (employment28), неделя (time276 — окно «Неделя не сходится»).
+function startOk411(v, d) {
+ try {
+  if ((s.family54?.leaves || []).some(l => l && l.person === 'player' && l.status === 'active' && fin411(l.ends) > d)) return false;
+  if ((s.languageStays53?.trips || []).some(t => t && ['visa', 'ready', 'away'].includes(t.status))) return false;
+  if (typeof workCheck28 === 'function' && workCheck28(v).length) return false;
+  if (typeof week276 === 'function' && typeof gateNumbers276 === 'function' && typeof workHoursNow276 === 'function') {
+   const h = fin411(v.hours28, 40) || 40, road = fin411(typeof commuteFor16 === 'function' ? commuteFor16(v) : 0) * 10 / 60 * Math.min(1, h / 40), L = week276();
+   const add = h + road - fin411(workHoursNow276(L));
+   if (add > 0 && !gateNumbers276(L, { label: '', hours: add, area: 'work', skip: { work: true } }).fits) return false;
+  }
+  return true;
+ } catch (e) { return false; }
+}
 function fakeJob411(v) {
  const h = fin411(v.hours28, 40) || 40, full = fin411(v.fullHours28, 40) || 40;
  return { title: v.title, employer: v.employer, professionId: v.profession, salary: v.salary, tenure: 0, format: v.format, language: v.language,
-  allowedCountries: v.allowedCountries, workplace: { country: v.country, city: v.city, area: v.area }, hours28: h, fullHours28: full, fraction28: h / full, pred411: 1 };
+  allowedCountries: v.allowedCountries, workplace: { country: v.country, city: v.city, area: v.area }, hours28: h, fullHours28: full, fraction28: h / full, pred411: 1,
+  /* заглушка организации: company18() у работы без неё заводит организацию (id16 и Math.random) */
+  company18: { id: 'pred411', name: v.employer || '', size: 'medium', field: null, finance: 70, manager: 55, performance: Math.round(fin411(s.skill, 50)), months: 0, grade: 1, maxGrade: 5, budget: fin411(v.salary) * .25, review: {}, history: [], offers: [] } };
 }
 function memo411(T) {
  const m = Z411.memo;
@@ -148,11 +176,11 @@ function predictRow411(ctx) {
   if (!p) continue;
   if (P.K.key === 'jobOffer') {
    const v = P.it.q?.vacancy, J = v?.title || '';
-   if (p.grp === 'yes' && v) M.chain[key] = { d: d + 1, it: P.it, v };
+   if (p.grp === 'yes' && v) { if (startOk411(v, d + 1)) M.chain[key] = { d: d + 1, it: P.it, v }; }
    else note411(rowT, fill411(T411.note.jobNo, { J }));
   } else if (P.K.key === 'jobStart') {
    const v = P.it.q?.vacancy;
-   if (p.grp === 'yes' && v) { M.job = { k: ctx.k, v }; note411(rowT, fill411(T411.note.job, { J: v.title || '', X: money411(fin411(v.salary) / 12) })); }
+   if (p.grp === 'yes' && v && startOk411(v, d)) { M.job = { k: ctx.k, v }; note411(rowT, fill411(T411.note.job, { J: v.title || '', X: money411(fin411(v.salary) / 12) })); }
   } else if (P.K.key === 'loan') {
    const o = opts.find(x => x.i === p.i), N = given411(typeof person344 === 'function' ? person344(rd344()?.req?.pid) : null);
    if (o && o.v > 0) ctx.lines.push({ id: 'pick411', label: fill411(T411.line.loan, { N }), v: o.v, note: fill411(T411.line.loanNote, { O: clean382(p.label) }) });
@@ -175,7 +203,7 @@ function predictRow411(ctx) {
   if (c.d !== d) continue;
   const it = { ...c.it, q: { ...c.it.q, status: 'accepted' } };
   const p = choose411(K382.jobStart, it, opts411({ K: K382.jobStart, it }), d, cash);
-  if (p && p.grp === 'yes') { M.job = { k: ctx.k, v: c.v }; note411(rowT, fill411(T411.note.job, { J: c.v.title || '', X: money411(fin411(c.v.salary) / 12) })); }
+  if (p && p.grp === 'yes' && startOk411(c.v, d)) { M.job = { k: ctx.k, v: c.v }; note411(rowT, fill411(T411.note.job, { J: c.v.title || '', X: money411(fin411(c.v.salary) / 12) })); }
   delete M.chain[key];
  }
  // Дни рождения своих детей 361: пункт появляется в свой месяц и решается в нём же.
@@ -207,7 +235,7 @@ function predictRow411(ctx) {
 // оплаты нет, договорённость на паузе (без 275.61 — до вашего решения; «всегда оплачивать» — ждёт денег).
 function elderFix411(out, ctx) {
  const e = (out || []).find(x => x.id === 'elder'); if (!e) return;
- let cash = fin411(ctx.cash, fin411(s.cash));
+ let cash = fin411(ctx.cash, fin411(s.cash)) - fin411(ctx.spent);
  const st = Z411.fc ? (Z411.fc.eld ??= {}) : {};
  let cut = 0;
  const names = [];
@@ -216,7 +244,10 @@ function elderFix411(out, ctx) {
   const pay = p.elder27561?.mode === 'pay';
   let fee = 0;
   if (pay) { try { fee = typeof payFee27561 === 'function' ? fin411(payFee27561(p)) : 0; } catch (err) { fee = 0; } }
-  else { const c = p.aging58?.care; if (c?.mode === 'servicePlayer' && c.status === 'active') try { fee = fin411(localAmount16(c.fee, c.country)); } catch (err) { fee = 0; } }
+  else {
+   const c = p.aging58?.care;
+   if (c?.mode === 'servicePlayer' && c.status === 'active') try { fee = typeof careEnds27578 === 'function' && careEnds27578(p) ? 0 : fin411(localAmount16(c.fee, c.country)); } catch (err) { fee = 0; }
+  }
   if (!(fee >= .5)) continue;
   if (!pay && st[p.id] != null && st[p.id] < ctx.k) { cut += fee; continue; }
   if (cash + 1e-6 >= fee) cash -= fee;
@@ -233,71 +264,88 @@ function elderFix411(out, ctx) {
 // ======================= 5. ОАЭ: выходное пособие =======================
 function aeCit411() { try { return typeof aeCitizen388 === 'function' ? aeCitizen388() : (s.citizenships || []).includes('ae'); } catch (e) { return false; } }
 function empCc411(j) { try { const c = typeof emp336 === 'function' ? emp336(j) : null; if (c) return c; } catch (e) {} return j?.workplace?.country || null; }
-// Работа, за которую положено выходное пособие: работодатель по закону страны из таблицы, герой не гражданин этой страны.
-function eosCc411(j) {
+// Право на пособие — по стране работодателя (emp336: удалённая работа на работодателя из ОАЭ — тоже) и гражданству героя.
+function eosLaw411(j) {
  if (!j || !s || s.age < 18 || j.pred411) return null;
  const cc = empCc411(j);
  if (!cc || !C411.eos[cc]) return null;
  if (cc === 'ae' && aeCit411()) return null;
  return cc;
 }
-function eosKey411(j, start) { return (Number.isFinite(start) ? start : 'x') + '|' + (j?.title || '') + '|' + (j?.employer || ''); }
-// Начало работы: отметка t411 (ставит startJob16 под обёрткой или первый месяц); без неё — по стажу (как поставит месяц).
+// Начало работы: отметка t411 (ставит startJob16 под обёрткой или первый ход); без неё — по стажу (как поставит ход).
 function start411(j, T) { return Number.isFinite(j?.t411) ? j.t411 : fin411(T, t411()) - 12 * fin411(j?.tenure); }
-// Сумма в деньгах страны работы: дни базовой зарплаты по годам, не больше capMonths месяцев базовой.
-function eosAmt411(cc, months, salary) {
- const R = C411.eos[cc]; if (!R || months < R.min) return 0;
+// Работа как место, а не должность: ключ — начало и работодатель на день начала (повышение, перевод, ступень ниже 302,
+// стажёр → самостоятельный 305/321, грейд — та же работа; job — тот же объект s.job).
+function eosKey411(j, T) {
+ if (j?.k411) return j.k411;
+ return start411(j, T) + '|' + String(j?.employer || j?.company18?.name || j?.title || '');
+}
+// Сумма в валюте зарплаты (страна места работы: у удалённой работы — страна жительства, 336) по закону страны работодателя.
+function eosAmt411(law, months, salary) {
+ const R = C411.eos[law]; if (!R || months < R.min) return 0;
  const y = months / 12, basic = fin411(salary) / 12 * R.basic;
  const days = R.first * Math.min(y, R.years) + R.after * Math.max(0, y - R.years);
  return Math.max(0, Math.min(basic / 30 * days, basic * R.capMonths));
 }
-// Снимок работы на конец месяца (только если пособие положено): ключ, страна, зарплата, начало.
+// Снимок работы (только если пособие положено): ключ, закон, валюта, зарплата, начало, кто платит, должность.
 function eosSnap411(j, T) {
- const cc = eosCc411(j); if (!cc) return null;
- const t0 = start411(j, T);
- return { k: eosKey411(j, t0), cc, sal: fin411(j.salary), t0, emp: j.employer || j.title || '' };
+ const law = eosLaw411(j); if (!law) return null;
+ const emp = String(j.employer || j.company18?.name || '');
+ return { k: eosKey411(j, T), law, cur: j.workplace?.country || s.country, sal: fin411(j.salary), t0: start411(j, T), emp, job: String(j.title || '') };
 }
 function eosPaid411(k) { return !!rd411()?.eos?.[k]; }
-// Строка «Выходное пособие» месяца прогноза k (тик t): работа ушла в этом месяце, пособие ещё не выплачено.
+function eosSame411(S, j, T) { return !!j && !j.pred411 && eosKey411(j, T) === S.k; }
+function eosLabel411(S) { return S.emp ? fill411(T411.line.eos, { E: S.emp }) : fill411(T411.line.eosJob, { J: S.job }); }
+// Строка «Выходное пособие» месяца прогноза k (тик t — первый месяц без этой работы и без её зарплаты; стаж — по t − 1).
 function eosLine411(L, ctx) {
  if (!(s.age >= 18)) return;
  const t = ctx.T + ctx.k, fc = Z411.fc, pres = fc ? (fc.pres ??= {}) : {};
  const real = ctx.job, present = !!s.job && s.job === real && !(typeof contractEnds27530 === 'function' && contractEnds27530());
  pres[t] = present;
- const add = (S, months) => {
-  const v = eosAmt411(S.cc, months, S.sal) * fx411(S.cc, s.country);
+ const add = S => {
+  const months = t - 1 - S.t0, v = eosAmt411(S.law, months, S.sal) * fx411(S.cur, s.country);
   if (!(v >= .5)) return;
-  L.inc.push({ id: 'eos411', label: fill411(T411.line.eos, { E: S.emp }), v, note: fill411(T411.line.eosNote, { Y: ym411(months) }) });
+  L.inc.push({ id: 'eos411', label: eosLabel411(S), v, note: fill411(T411.line.eosNote, { Y: ym411(months) }) });
   note411(t, fill411(T411.note.eos, { X: money411(v) }));
  };
- // Работа ушла между месяцами (клик, переезд, новая работа): снимок прошлого месяца — в ближайший месяц.
+ // Работа ушла между ходами (клик, переезд кнопкой): снимок конца прошлого хода — в ближайший месяц.
  const last = rd411()?.last;
- if (ctx.k === 1 && last && !eosPaid411(last.k) && (!real || eosKey411(real, start411(real, ctx.T)) !== last.k)) add(last, t - last.t0);
+ if (ctx.k === 1 && last && !eosPaid411(last.k) && !eosSame411(last, real, ctx.T)) add(last);
  if (!real || present) return;
  const S = eosSnap411(real, ctx.T); if (!S || eosPaid411(S.k)) return;
+ if (last && last.k === S.k) S.sal = last.sal;
  if (ctx.k > 1 && pres[t - 1] === false) return;   /* уже в прошлом месяце прогноза */
- add(S, t - S.t0);
+ add(S);
 }
-// Месяц: выплата (внутри lifestyleBase282.monthlyFinance — до образа жизни 282).
+function eosPay411(S, months) {
+ const z = st411();
+ if (!S || eosPaid411(S.k)) return;
+ z.eos[S.k] = t411();
+ const keys = Object.keys(z.eos); if (keys.length > 24) delete z.eos[keys[0]];
+ const v = eosAmt411(S.law, months, S.sal) * fx411(S.cur, s.country);
+ if (!(v >= .5)) return;
+ s.cash += v; s.clock.income = fin411(s.clock.income) + v;
+ if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance += v;
+ const [h, x] = S.emp ? T411.rec.eos : T411.rec.eosJob;
+ rec411(fill411(h, { E: S.emp, J: S.job }), fill411(x, { E: S.emp, J: S.job, X: money411(v), Y: ym411(months) }));
+}
+// Месяц, внутри lifestyleBase282.monthlyFinance (до образа жизни 282): работа ушла до месяца денег (между ходами — снимок
+// конца прошлого хода; в начале этого хода — снимок начала хода: новая работа 382, увольнение 353) или кончается в этом
+// месяце (contractEnds27530) — месяц без её зарплаты, стаж — до прошлого месяца.
 function eosMonth411() {
- const z = rd411(); if (!z || !(s.age >= 18)) return;
- const T = t411(), last = z.last;
- const pay = (S, months) => {
-  if (eosPaid411(S.k)) return;
-  z.eos[S.k] = T;
-  const keys = Object.keys(z.eos); if (keys.length > 24) delete z.eos[keys[0]];
-  const v = eosAmt411(S.cc, months, S.sal) * fx411(S.cc, s.country);
-  if (!(v >= .5)) return;
-  s.cash += v; s.clock.income = fin411(s.clock.income) + v;
-  if (Number.isFinite(s.clock.receiptFinance)) s.clock.receiptFinance += v;
-  const [h, x] = T411.rec.eos;
-  rec411(fill411(h, { E: S.emp }), fill411(x, { E: S.emp, X: money411(v), Y: ym411(months) }));
- };
+ const z = rd411(); if (!(s.age >= 18)) return;
+ const T = t411();
+ for (const S of [z?.last, Z411.pre]) if (S && !eosSame411(S, s.job, T - 1)) eosPay411(S, T - 1 - S.t0);
  if (s.job && typeof contractEnds27530 === 'function' && contractEnds27530()) {
   const S = eosSnap411(s.job, T - 1);
-  if (S) { if (last && last.k === S.k) S.sal = last.sal; pay(S, T - S.t0); }
+  if (S) { if (z?.last && z.last.k === S.k) S.sal = z.last.sal; eosPay411(S, T - 1 - S.t0); }
  }
- if (last && (!s.job || eosKey411(s.job, start411(s.job, T - 1)) !== last.k)) pay(last, T - last.t0);
+}
+// Конец хода: работа кончилась внутри хода, после денег месяца (сокращение 18, банкротство 334, переезд делом, потеря права
+// работать) — этот месяц ещё оплачен, стаж — по нынешний.
+function eosAfter411() {
+ const S = Z411.pre, T = t411();
+ if (S && !eosSame411(S, s.job, T)) eosPay411(S, T - S.t0);
 }
 
 // ======================= at27514, строки, прогноз =======================
@@ -310,21 +358,33 @@ if (B411.at27514) at27514 = function (k, fn, cash, ...rest) {
  try { items = predItems411(); } catch (e) { items = []; }
  const wrapped = function (...a) {
   const ctx = { T, k, cash: Number.isFinite(at27514Cash) ? at27514Cash : fin411(s.cash), items, lines: [], job: real };
-  const keepJob = s.job, keepH = s.workHours, prev = Z411.ctx, keepCash = at27514Cash;
+  const keepJob = s.job, keepH = s.workHours, prev = Z411.ctx;
   try {
    try { predictRow411(ctx); } catch (e) { console.error(e); }
    // Решение героя — в начале хода месяца (до процентов по вкладу, образа жизни, оплаты ухода): месяц считает деньги
    // уже после траты.
-   const spent = ctx.lines.reduce((n, l) => n + (l.io === 'inc' ? 0 : fin411(l.v)), 0);
-   if (spent > 0) { at27514Cash = ctx.cash - spent; ctx.cash = at27514Cash; }
+   ctx.spent = ctx.lines.reduce((n, l) => n + (l.io === 'inc' ? 0 : fin411(l.v)), 0);
    const M = Z411.memo;
    if (M && M.T === T && M.s === s && M.job && k >= M.job.k && s.job === real) { s.job = fakeJob411(M.job.v); s.workHours = s.job.hours28; }
    Z411.ctx = ctx;
    return fn.apply(this, a);
-  } finally { Z411.ctx = prev; s.job = keepJob; s.workHours = keepH; at27514Cash = keepCash; }
+  } finally { Z411.ctx = prev; s.job = keepJob; s.workHours = keepH; }
  };
  return B411.at27514.call(this, k, wrapped, cash, ...rest);
 };
+// Решение героя — в начале хода месяца: проценты по вкладу (294), траты из вложений (378), нуждаемость (283) и долг дела
+// личными деньгами (275.92) месяц считает уже после траты. Решения, которые приняты до неё (оплата завещания 275.82,
+// свадьба 359, свои планы 385), видят прежний остаток — at27514Cash не меняется.
+function post411(fn) {
+ return function (...a) {
+  const c = Z411.ctx;
+  if (!c || !(fin411(c.spent) > 0)) return fn.apply(this, a);
+  const keep = at27514Cash;
+  at27514Cash = (Number.isFinite(keep) ? keep : fin411(s.cash)) - c.spent;
+  try { return fn.apply(this, a); } finally { at27514Cash = keep; }
+ };
+}
+for (const k of ['depCash294', 'cashStart378', 'needy283', 'cash92']) if (typeof window[k] === 'function') window[k] = post411(window[k]);
 function lines411(L) {
  try {
   const ctx = Z411.ctx;
@@ -355,19 +415,27 @@ if (B411.forecast27514) forecast27514 = function (...a) {
 // ======================= Месяц =======================
 if (B411.advanceMonth) advanceMonth = function (...a) {
  if (!on411()) return B411.advanceMonth.apply(this, a);
- // Отметка начала работы (5): у работы без неё — по стажу, до хода месяца (так её видит и прогноз).
- try { if (s.job && !Number.isFinite(s.job.t411) && !s.job.pred411) s.job.t411 = t411() - 12 * fin411(s.job.tenure); } catch (e) {}
- let out; Z411.inM++; Z411.memo = null;
+ // Отметка начала работы и её ключ (5): у работы без них — по стажу, до хода месяца (так их видит и прогноз). Снимок
+ // работы в начале хода: если она кончится внутри хода (до денег месяца или после), пособие — по нему.
+ try { mark411(s.job, t411()); Z411.pre = eosSnap411(s.job, t411()); } catch (e) { Z411.pre = null; }
+ let out; Z411.inM++; Z411.memo = null; Z411.itc = null;
  try { out = B411.advanceMonth.apply(this, a); } finally { Z411.inM--; }
  try {
   if (on411() && !s.dead) {
+   eosAfter411();
    const z = st411(), T = t411();
-   if (s.job && !Number.isFinite(s.job.t411)) s.job.t411 = T - 12 * fin411(s.job.tenure);
+   mark411(s.job, T);
    z.last = eosSnap411(s.job, T);
   }
  } catch (e) { console.error(e); }
+ Z411.pre = null;
  return out;
 };
+function mark411(j, T) {
+ if (!j || j.pred411) return;
+ if (!Number.isFinite(j.t411)) j.t411 = T - 12 * fin411(j.tenure);
+ if (!j.k411) j.k411 = eosKey411(j, T);
+}
 const lsb411 = typeof lifestyleBase282 === 'object' && lifestyleBase282 && typeof lifestyleBase282.monthlyFinance === 'function';
 if (lsb411) {
  const bm = lifestyleBase282.monthlyFinance;
@@ -376,7 +444,7 @@ if (lsb411) {
 if (B411.startJob16) startJob16 = function (...a) {
  const before = s?.job;
  const out = B411.startJob16.apply(this, a);
- try { if (on411() && s.job && s.job !== before && !Number.isFinite(s.job.t411)) s.job.t411 = t411(); } catch (e) {}
+ try { if (on411() && s.job && s.job !== before && !Number.isFinite(s.job.t411)) mark411(s.job, t411()); } catch (e) {}
  return out;
 };
 
@@ -454,20 +522,21 @@ if (B411.pocketAfter67) pocketAfter67 = function (p, cash, t, ...a) {
    // отменяется, секция встаёт на паузу — и в следующих месяцах прогноза).
    let camp = campDue411(t), club = 0;
    const before = adults.map(q => Math.max(0, fin411(pocketCash67(q, t))) * fx411(q.country, s.country));
-   let all = before.reduce((n, v) => n + v, 0);
-   if (camp > 0 && all + 1e-6 < camp) camp = 0;
+   if (camp > 0 && before.reduce((n, v) => n + v, 0) + 1e-6 < camp) camp = 0;
+   const by = {};
+   { let left = camp; adults.forEach((q, i) => { const n = Math.min(left, before[i]); left -= n; by[q.id] = n; }); }
    const L = clubList411(t);
    if (L.length) {
-    let left = adults.reduce((n, q, i) => n + Math.max(0, fin411(B411.pocketAfter67.call(this, q, Math.max(0, fin411(pocketCash67(q, t)) - (i === 0 ? camp : 0) / fx411(q.country, s.country)), t, ...a))) * fx411(q.country, s.country), 0);
+    let left = adults.reduce((n, q) => n + Math.max(0, fin411(B411.pocketAfter67.call(this, q, Math.max(0, fin411(pocketCash67(q, t)) - fin411(by[q.id]) / fx411(q.country, s.country)), t, ...a))) * fx411(q.country, s.country), 0);
     for (const m of L) { if (left + 1e-6 >= m.v) { club += m.v; left -= m.v; } else if (Z411.fc) (Z411.fc.cp ??= {})[m.id] = 1; }
    }
-   Z411.kid = { t, camp, club };
+   Z411.kid = { t, by, club };
   }
   const K = Z411.kid;
   if (!K || K.t !== t || !p) return B411.pocketAfter67.call(this, p, cash, t, ...a);
   const fx = fx411(p.country, s.country);
   let c0 = fin411(cash);
-  if (K.camp > 0) { const take = Math.min(K.camp, Math.max(0, c0) * fx); K.camp -= take; c0 -= take / fx; }
+  { const take = fin411(K.by?.[p.id]); if (take > 0) c0 -= take / fx; }
   let v = B411.pocketAfter67.call(this, p, c0, t, ...a);
   if (K.club > 0) { const take = Math.min(K.club, Math.max(0, fin411(v)) * fx); K.club -= take; v = fin411(v) - take / fx; }
   return v;
@@ -481,6 +550,7 @@ if (B411.requestAid42) requestAid42 = function (personId, kind, target = null, .
  if (!on411() || !on344_411() || !['gift', 'loan'].includes(kind)) return B411.requestAid42.call(this, personId, kind, target, ...a);
  const p = living411(personId);
  if (!p || !(s.age >= 18) || !(p.age >= 18)) return B411.requestAid42.call(this, personId, kind, target, ...a);
+ try { const ex = (s.housing42?.offers || []).find(q => q.personId === personId && q.kind === kind && q.status === 'offered'); if (ex) return B411.requestAid42.call(this, personId, kind, target, ...a); } catch (e) {}
  const why = why344_411(p, 'player', 0);
  if (why) { try { if (typeof toast === 'function') toast(fill411(T411.aid.why, { W: low411(fill344(why, { N: p })) })); } catch (e) {} return null; }
  // Деньги — только сверх запаса 344 (freeOf344): прежняя формула считает «бюджет» от свободных денег.
@@ -538,6 +608,8 @@ if (B411.narrativeMonth) narrativeMonth = function (...a) {
  const p = living411(A.personId);
  if (!p) return B411.narrativeMonth.apply(this, a);
  const amt = typeof storyAmount === 'function' ? storyAmount(A) : 0, W = typeof parentAvailable17 === 'function' ? fin411(parentAvailable17(p)) : 0;
+ const n = s.stories, due = !(s.pending?.length || s.clock.ticks < A.due || s.clock.ticks - fin411(n?.lastBeat, -99) < 3);
+ if (!due) return B411.narrativeMonth.apply(this, a);
  if (A.outcome && W + 1e-6 < amt) A.outcome = false;
  const c0 = fin411(s.cash), head = s.log?.[0];
  const out = B411.narrativeMonth.apply(this, a);
@@ -549,7 +621,7 @@ if (B411.narrativeMonth) narrativeMonth = function (...a) {
    if (take + .5 < got) {
     s.cash -= got - take;
     const e = s.log?.[0];
-    if (e && e !== head && typeof e.text === 'string') e.text = e.text.replace(money411(got), money411(take));
+    if (e && e !== head && typeof e.text === 'string') e.text = fill411(T411.story.little, { N: given411(p), X: money411(take) });
    }
   }
  } catch (e) { console.error(e); }
@@ -564,6 +636,6 @@ if (B411.start) start = function (...a) {
 };
 if (B411.transformLife274) transformLife274 = function (F, O, ...r) {
  const out = B411.transformLife274.call(this, F, O, ...r);
- try { if (F && F !== O && F.money411) delete F.money411; if (F?.job && F !== O) delete F.job.t411; } catch (e) { console.error(e); }
+ try { if (F && F !== O && F.money411) delete F.money411; if (F?.job && F !== O) { delete F.job.t411; delete F.job.k411; } } catch (e) { console.error(e); }
  return out;
 };

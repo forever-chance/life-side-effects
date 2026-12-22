@@ -157,6 +157,30 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
         check(errors.length === 0, '2. ошибок страницы нет', errors.slice(0, 3));
         await ctx.close();
       }
+      // а2) в декрете выйти на работу нельзя (startJob16 откажет) — прогноз этого не обещает и ничего не заводит.
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4121, lvl: 'some' });
+        const r = await ev(pg, () => {
+          window.__char382On = 0; __adult(30, { cashK: 3 });
+          const x = path16(); try { makeVacancies16(); } catch (e) {}
+          const v = (x.vacancies || []).find(v => !jobEligibility16(v).why.length); if (!v) return { novac: 1 };
+          const T = s.clock.ticks;
+          x.jobApplications.push({ id: id16('jobapp'), vacancy: { ...v, id: 'v411d', city: residenceCity(), format: 'office', country: s.country, salary: Math.round(s.job.salary * 1.4) }, status: 'offered', probability: .9, roll: .1, interviewRoll: .1, expires: T + 1 });
+          const k = person('Ребенок', 0, 'f', s.country); k.role = 'Ребенок'; k.alive = true; k.age = 0; s.people.push(k); try { enrichPerson(k); } catch (e) {}
+          k.country = s.country; k.city18 = residenceCity();
+          const co = company18(); family54().leaves.push({ id: 'lv411', child: k.id, person: 'player', status: 'active', started: T, ends: T + 24, employer: co.id });
+          window.__char382On = 1;
+          try { forecast27514(6); financeMenu(); } catch (e) {} __close();
+          const snap = SNAP(); let rn = 0; const R0 = Math.random; Math.random = function () { rn++; return R0(); };
+          const F = forecast27514(6); try { monthlyBudget(); } catch (e) {}
+          Math.random = R0; const snap2 = SNAP();
+          return { pure: snap === snap2 && rn === 0, rn, diff: snap === snap2 ? null : __diff(snap, snap2), notes: F.map(f => f.notes.join(' | ')) };
+        });
+        check(!BASE && r && !r.error && !r.novac && !r.notes.some(n => /выйдете на работу/.test(n)), '2. в декрете: выход на работу в прогнозе не обещается', r);
+        check(!BASE && r && r.pure, '2. в декрете: прогноз ничего не пишет и случайных чисел не тратит', r && { rn: r.rn, diff: r.diff });
+        check(errors.length === 0, '2. ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
       // б) день рождения ребёнка через два месяца: строка с ценой выбора.
       {
         const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4122, lvl: 'much' });
@@ -339,25 +363,43 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
         s.job.t411 = s.clock.ticks - 30;
       };
       const res = {};
-      for (const kind of ['quit353', 'click', 'citizen', 'short']) {
+      for (const kind of ['quit353', 'click', 'citizen', 'short', 'promo', 'layoff', 'remote']) {
         const { pg, ctx, errors } = await page(browser, { country: 'ae', seed: 4171 });
         res[kind] = await ev(pg, ([kind, setupSrc]) => {
+          if (kind === 'remote') {
+            // Россиянин работает удалённо на работодателя из ОАЭ (336): зарплата — в рублях, пособие — по закону ОАЭ.
+            __adult(34, { cashK: 6 });
+            s.job.remote336 = { emp: 'ae', wp: { country: 'ae', city: 'Дубай' }, mul: 1, t: s.clock.ticks - 30, cc: s.country }; s.job.format = 'remote';
+            __month(); s.job.t411 = s.clock.ticks - 30; __month();
+            const T = s.clock.ticks, sal = s.job.salary, t0 = s.job.t411;
+            s.job = null;
+            const L = [__lines(1)]; const L0 = s.log.length; const fc = { F: forecast27514(2).map(f => ({ cash: f.cash })), fact: [] };
+            for (let i = 0; i < 2; i++) { __month(); fc.fact.push(s.cash); }
+            const months = T - t0, y = months / 12, basic = sal / 12 * .6, expect = Math.min(basic / 30 * (21 * Math.min(y, 5) + 30 * Math.max(0, y - 5)), basic * 24);
+            return { fc, rec: s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title)).map(e => e.title + ' — ' + e.text), line: L.map(l => (l.inc.find(x => /^eos411:/.test(x)) || '').split(':')[1] || null), expect: Math.round(expect) };
+          }
           eval('(' + setupSrc + ')')();
           if (kind === 'citizen') { s.citizenships = ['ae']; s.citizenship = 'ae'; }
           if (kind === 'short') s.job.t411 = s.clock.ticks - 6;
           __month();   /* снимок конца месяца */
           const T = s.clock.ticks, sal = s.job.salary, t0 = s.job.t411;
           if (kind === 'click') { s.job = null; }
+          else if (kind === 'promo') { s.job.title = 'Старший ' + s.job.title; s.job.salary = Math.round(s.job.salary * 1.1); }
+          else if (kind === 'layoff') {
+            // Сокращение внутри хода (после денег месяца): прогноз о нём не знает, пособие — по снимку начала хода.
+            const am = autonomousMonth; autonomousMonth = function (...a) { const x = am.apply(this, a); autonomousMonth = am; const lr = layoffRisk231; layoffRisk231 = () => 1; try { careerIncident18(); } finally { layoffRisk231 = lr; } return x; };
+          }
           else { s.w353 = { quit: { due: T + 2, t: T, jk: jk353(s.job), co: s.job.company18?.id || null, title: s.job.title } }; }
           const F = forecast27514(4), L = [1, 2, 3].map(n => __lines(n));
           const fc = { F: F.map(f => ({ cash: f.cash, notes: f.notes })), fact: [] };
           const L0 = s.log.length;
           for (let i = 0; i < 4; i++) { __month(); fc.fact.push(s.cash); }
           const rec = s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title)).map(e => e.title + ' — ' + e.text);
-          const eosAt = kind === 'click' ? T + 1 : T + 2, months = eosAt - t0, y = months / 12, basic = sal / 12 * .6;
+          const eosAt = kind === 'click' ? T + 1 : T + 2, months = kind === 'layoff' ? T + 1 - t0 : eosAt - 1 - t0, y = months / 12, basic = sal / 12 * .6;
           const expect = Math.min(basic / 30 * (21 * Math.min(y, 5) + 30 * Math.max(0, y - 5)), basic * 24);
           const line = L.map(l => (l.inc.find(x => /^eos411:/.test(x)) || '').split(':')[1] || null);
-          return { fc, rec, line, expect: Math.round(expect), job: !!s.job };
+          const paid = s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title)).map(e => +String(e.text.match(/: ([\d\s\u00a0\u202f]+)/)?.[1] || '0').replace(/[^\d]/g, ''));
+          return { fc, rec, line, paid, expect: Math.round(expect), job: !!s.job };
         }, [kind, setup.toString()]);
         check(errors.length === 0, '7. ' + kind + ': ошибок страницы нет', errors.slice(0, 3));
         await ctx.close();
@@ -368,6 +410,11 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
       check(!BASE && c && c.line[0] && Math.abs(+c.line[0] - c.expect) <= 1 && c.rec.length === 1 && fcEq(c.fc, 4), '7. ОАЭ, уволились между месяцами: пособие в ближайший месяц, прогноз = факт', c && { line: c.line, expect: c.expect, rec: c.rec, fc: c.fc });
       check(!BASE && res.citizen && !res.citizen.line.some(Boolean) && res.citizen.rec.length === 0 && fcEq(res.citizen.fc, 4), '7. гражданину ОАЭ — без выходного пособия (пенсия 283)', res.citizen);
       check(!BASE && res.short && !res.short.line.some(Boolean) && res.short.rec.length === 0, '7. меньше года работы — без выходного пособия', res.short);
+      check(!BASE && res.promo && !res.promo.line.some(Boolean) && res.promo.rec.length === 0 && fcEq(res.promo.fc, 4), '7. повышение (новая должность у того же работодателя) — не конец работы: пособия нет', res.promo);
+      const lo = res.layoff;
+      check(!BASE && lo && !lo.job && lo.rec.length === 1 && Math.abs((lo.paid[0] || 0) - lo.expect) <= Math.max(2, lo.expect * .001), '7. сокращение внутри хода — выходное пособие по снимку начала хода (стаж по этот месяц)', lo && { rec: lo.rec, paid: lo.paid, expect: lo.expect });
+      const rm = res.remote;
+      check(!BASE && rm && rm.line[0] && Math.abs(+rm.line[0] - rm.expect) <= 1 && rm.rec.length === 1 && fcEq(rm.fc, 2), '7. удалённо на работодателя из ОАЭ: пособие в валюте зарплаты (рубли), прогноз = факт', rm);
     }
 
     if (want(8)) {
