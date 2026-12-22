@@ -38,7 +38,7 @@ function sandbox(read, with409) {
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const git = f => execSync('git show ' + REF + ':' + f, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
 const NOW = sandbox(disk, process.env.NO409 !== '1');
-if (NOW.health409Cfg) { if (process.env.B409) NOW.health409Cfg.b = +process.env.B409; if (process.env.BF409) NOW.health409Cfg.bf = +process.env.BF409; if (process.env.BETA409) NOW.health409Cfg.beta = +process.env.BETA409; } /* подбор: B409, BF409 (у женщин), BETA409 */
+if (NOW.health409Cfg) { if (process.env.B409) NOW.health409Cfg.b = +process.env.B409; if (process.env.BF409) NOW.health409Cfg.bf = +process.env.BF409; if (process.env.BETA409) NOW.health409Cfg.beta = +process.env.BETA409; if (process.env.FADE409) NOW.health409Cfg.fade = process.env.FADE409.split(',').map(Number); } /* подбор: B409, BF409 (у женщин), BETA409 */
 const OLD = process.env.NOBEFORE === '1' ? null : sandbox(git, false);
 const H = NOW; // данные 409 (цели) — из рабочей папки
 if (typeof H.target409 !== 'function') { const t = sandbox(disk, true); H.target409 = t.target409; H.health409Country = t.health409Country; }
@@ -92,10 +92,13 @@ function stats(sb, cc, g, list) {
 function clearMemo(sb) { for (const k of ['part409Memo', 'scale409Memo', 'scale2581Memo']) if (sb[k]) for (const x of Object.keys(sb[k])) delete sb[k][x]; }
 
 if (process.env.FIT === '1') {
-  // typ — средний множитель здоровья 16–60 у смеси политик (обоих полов): e^(beta·(обычное − сглаженное)).
+  // typ — средний множитель здоровья 16–60 у смеси политик (обоих полов): e^(beta·(обычное − сглаженное)·k), k — как в health409.
   let sw = 0, sv = 0;
-  for (const g of ['m', 'f']) for (const { t, w } of BYG[g]) for (let a = 16; a <= 60; a++) { sv += w * Math.exp(NOW.health409Cfg.beta * (NOW.ref409(a) - t[a].trend)); sw += w; }
-  NOW.health409Cfg.typ = +(sv / sw).toFixed(3); clearMemo(NOW);
+  for (const g of ['m', 'f']) for (const { t, w } of BYG[g]) for (let a = 16; a <= 60; a++) { { const d = NOW.ref409(a) - t[a].trend, k = d > 0 && NOW.fade409 ? 1 - NOW.fade409(a) : 1; sv += w * Math.exp(NOW.health409Cfg.beta * d * k); sw += w; } }
+  NOW.health409Cfg.typ = +(sv / sw).toFixed(3);
+  // typD — средняя добавка недостатка здоровья (deficit409) в год у той же смеси, 16–60.
+  if (typeof NOW.deficit409 === 'function') { let dw = 0, dv = 0; for (const g of ['m', 'f']) for (const { t, w } of BYG[g]) for (let a = 16; a <= 60; a++) { dv += w * NOW.deficit409(a, t[a].trend); dw += w; } NOW.health409Cfg.typD = +(dv / dw).toFixed(5); }
+  clearMemo(NOW);
   const out = {};
   for (const cc of CCS) {
     out[cc] = {};
@@ -108,7 +111,7 @@ if (process.env.FIT === '1') {
       out[cc][g] = +((lo + hi) / 2).toFixed(1); NOW.health409Age[cc][g] = out[cc][g]; clearMemo(NOW);
     }
   }
-  console.log('typ: ' + NOW.health409Cfg.typ);
+  console.log('typ: ' + NOW.health409Cfg.typ + ', typD: ' + NOW.health409Cfg.typD);
   console.log('const health409Age={\n ' + CCS.map(cc => `${cc}:{m:${out[cc].m},f:${out[cc].f}}`).join(',') + '\n};');
 }
 const pol = {}; for (const r of lives) pol[r.policy] = (pol[r.policy] || 0) + 1;
