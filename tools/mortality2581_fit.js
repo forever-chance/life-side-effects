@@ -24,6 +24,7 @@ vm.runInContext(`var deathChance258=function(age,trend){if(age<16)return 0;retur
  function trait2772(p,key){let v=1;for(const id of (__cur.tr||'').split(',').filter(Boolean)){const x=traitFx2772[id]?.[key];if(x!=null)v*=x;}return Math.max(.5,Math.min(1.5,v));}`, sb);
 load('traits2772-data.js'); /* 258.1: ключ death.external — в данных 277.2 */
 load('mortality2581-data.js'); load('mortality2581.js');
+if (process.env.NO409 !== '1') { vm.runInContext('function ageCeiling259(age){if(age<=30)return 100;if(age<=50)return 100-.6*(age-30);if(age<=70)return 88-1.2*(age-50);return Math.max(5,64-2*(age-70));}', sb); load('health409-data.js'); load('health409.js'); } /* 409: риск здоровья по стране и полу (NO409=1 — как до 409); полная таблица до/после — tools/health409_fit.js */
 if (HEALTH) sb.mortality2581Cfg.health = +HEALTH;
 if (process.env.MULMEAN_SET) sb.mortality2581Cfg.mulMean = +process.env.MULMEAN_SET;
 if (process.env.HOLD) sb.mortality2581Cfg.hold = +process.env.HOLD; /* подбор: HOLD, FADE — после 60 */
@@ -72,7 +73,7 @@ function stats(cc, g, list, withExt) {
     q15 += w * (1 - K);
     let S = 1, S60 = null, m = 0; const dist = [];
     for (let a = 16; a <= 100; a++) {
-      const h = sb.mortality2581Base.deathChance258(a, t[a].trend), e = withExt ? ext(cc, g, a, t[a].cur) : 0;
+      const e0 = ext(cc, g, a, t[a].cur), h = sb.mortality2581Base.deathChance258(a, t[a].trend), e = withExt ? e0 : 0; /* 409: s (страна и пол) — до риска здоровья */
       const p = a >= 100 ? 1 : Math.min(.9, 1 - (1 - h) * (1 - e));
       dist.push([a, S * p]); m += a * S * p; S *= 1 - p;
       if (a === 60) S60 = S;

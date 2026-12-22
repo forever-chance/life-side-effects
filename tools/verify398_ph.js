@@ -47,7 +47,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
 // «нет» паспорта CC=ph, которые остаются: культура (Д3) и сознательные пропуски.
 const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCatalog269|plays355|institutionNames32|renamedUnis271|homeArt95|additionalResidenceCities|extraNames|extraSurnames|cityPoints57|prof290Data\.uniLevels|family231\.js|rights31\.js|travel86\.js)/;
 // Целевые значения смертности (подбор 398 по траекториям ph).
-const MORT = JSON.parse(process.env.MORT398 || '{"m":290,"f":110,"k":10,"c":"C"}');
+const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8')) ? '{"m":260,"f":130,"k":10,"c":"C"}' : '{"m":290,"f":110,"k":10,"c":"C"}')); /* 409: ОПЖ подбирает health409, у 258.1 — снова настоящие 45q15 */
 
 (async () => {
   console.log((BASE ? 'BASE: index.html и файлы игры из ' + REF : 'код: 398') + (INF === 'off' ? ' · INF=off' : ' · с индексом') + ' · ' + MONTHS + ' мес.');

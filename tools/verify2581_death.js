@@ -87,7 +87,7 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
         for (let a = 2; a <= 15; a++) K *= 1 - extChance2581(a);
         kids.push([cc, g, extChance2581(0), extChance2581(1), 1000 * (1 - K), C[cc].k]);
         for (let a = 16; a <= 60; a++) S *= 1 - extChance2581(a);
-        const T = C[cc][g] / 1000, H = -Math.log(1 - T), want = 1 - Math.exp(-Math.max(cfg.minShare * H, H - cfg.health));
+        const T = C[cc][g] / 1000, H = -Math.log(1 - T), want = 1 - Math.exp(-Math.max(cfg.minShare * H, H - (typeof part409 === 'function' ? part409(cc, g) : cfg.health))); /* 409: здоровье до 60 — своё у страны и пола */
         adult.push([cc, g, 1 - S, want]);
         fade.push([cc, g, extChance2581(cfg.hold) - extChance2581(60), extChance2581((cfg.hold + cfg.fade) / 2) < extChance2581(cfg.hold), extChance2581(cfg.fade), extChance2581(95)]);
       }
@@ -99,8 +99,9 @@ async function page(browser, { country = 'ru', gender = 'm', age = '18', seed = 
       // Прежняя формула здоровья: deathChance258 = 1 − (1 − здоровье)(1 − внешнее), здоровье — те же числа, что в health259.
       s.country = 'ru'; s.gender = 'm'; s.age = 40;
       const old = (age, trend) => age < 16 ? 0 : Math.min(.9, .038 * Math.exp(.07 * (age - 80)) * Math.exp(.11 * (65 - trend)));
-      out.base = [[40, 90], [70, 50], [85, 70], [10, 90]].every(([a, t]) => Math.abs(mortality2581Base.deathChance258(a, t) - old(a, t)) < 1e-12);
-      out.sum = [[40, 90], [60, 50], [25, 30]].map(([a, t]) => { const h = old(a, t), e = extChance2581(a), d = deathChance258(a, t); return Math.abs(d - Math.min(.9, 1 - (1 - h) * (1 - e))) < 1e-12 && d > h; });
+      const hb0 = typeof health409Base === 'object' ? health409Base.deathChance258 : mortality2581Base.deathChance258; /* 409: риск здоровья заменён (health409.js) — прежняя формула health259 цела */
+      out.base = [[40, 90], [70, 50], [85, 70], [10, 90]].every(([a, t]) => Math.abs(hb0(a, t) - old(a, t)) < 1e-12);
+      out.sum = [[40, 90], [60, 50], [25, 30]].map(([a, t]) => { const h = mortality2581Base.deathChance258(a, t) /* 409: здоровье — нынешняя формула */, e = extChance2581(a), d = deathChance258(a, t); return Math.abs(d - Math.min(.9, 1 - (1 - h) * (1 - e))) < 1e-12 && d > h; });
       // Один бросок в год: mortality258 тратит ровно одно случайное число.
       const r0 = window.__rc; mortality258(); out.draws = window.__rc - r0;
       // Поправки поведения.

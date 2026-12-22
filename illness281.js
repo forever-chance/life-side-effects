@@ -175,7 +175,7 @@ function scheme281(age,trend){
   const ef=eFast281(age);return {pend:true,P:Math.min(.9,ef),lh:0,le:ef};
  }
  if(age<C281.from||s.illness?.name&&s.illness.severity==='тяжёлая')return null;
- const k=k281(age),A2=age+k;if(A2>99)return null;
+ let k=k281(age);if(age+k>99)k=99-age;if(k<1)return null;const A2=age+k; /* 409: в 98 — план на год (k=1), а не без плана: в 100 игра кончается сама, план «умрёт в 100» с шансом вылечиться был бы неправдой */
  const te=trendEst281(age,trend,k);
  const h=Math.min(.9,fin281(mortality2581Base.deathChance258(A2,te)));
  const conv=age>=C281.extFrom,e=fin281(extChance2581(age));
