@@ -26,7 +26,8 @@ function lifeText424(L){
  if(!L||typeof fingerprint275!=='function'||typeof tocSum27574!=='function')return null;
  const json=JSON.stringify(L);
  const toc=[{n:1,id:L.saveId??null,name:L.name,surname:L.surname,country:L.country,age:L.age,year:L.year,month:L.clock?.month??null,dead:!!L.dead,size:json.length,sum:fingerprint275(json)}];
- const build=typeof saves27574Build!=='undefined'?saves27574Build:(typeof build414!=='undefined'?build414.name:'424');
+ // Номер игры (build414), а не номер формата 275.74: формат тот же, импорт номер только показывает.
+ const build=typeof build414!=='undefined'&&build414?.name?String(build414.name):'424';
  const head={format:'life-side-effects',version:1,build,exportedAt:new Date().toISOString(),count:1};
  const text='{\n'+Object.entries(head).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+
   ',\n"toc":[\n'+toc.map(x=>JSON.stringify(x)).join(',\n')+'\n],\n"sum":'+JSON.stringify(tocSum27574(toc))+
@@ -57,29 +58,40 @@ function lifeCopy424(k){
  const copy=lifeText424(L);
  if(!copy||!copy.ok){try{console.warn('424: копия жизни не прошла самопроверку');toast(T424.lifeFail);}catch(e){}return false;}
  const name=lifeFile424(L),blob=new Blob([copy.text],{type:'application/json'});
- // iPhone и iPad: файл по ссылке иногда не скачивается — «Поделиться файлом», если браузер умеет (как 414).
- try{
-  const apple=typeof apple304==='function'&&apple304();
-  if(apple&&navigator.share&&typeof File==='function'){
-   const file=new File([blob],name,{type:'application/json'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Побочные эффекты жизни — копия'}).catch(()=>{});return true;}
-  }
- }catch(e){}
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const download=()=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ // iPhone и iPad: файл по ссылке иногда не появляется — окно с запасными путями, как у копии всех жизней (copyMenu304).
+ let apple=false;try{apple=typeof apple304==='function'&&apple304();}catch(e){}
+ if(apple){appleMenu424(nm,name,blob,copy.text,download);return true;}
+ download();
  try{toast(fill424(T424.lifeDone,{N:nm}));}catch(e){}
  return true;
+}
+function appleMenu424(nm,name,blob,text,download){
+ const A=T424.apple;
+ let file=null;try{file=new File([blob],name,{type:'application/json'});}catch(e){}
+ let canShare=false;try{canShare=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){}
+ show(fill424(A.title,{N:nm}),(canShare?A.leadShare:'')+A.lead,[
+  ...(canShare?[{label:A.share,fn:()=>{navigator.share({files:[file],title:A.shareTitle}).catch(()=>{});}}]:[]),
+  {label:A.download,fn:()=>{download();}},
+  {label:A.tab,fn:()=>{const url=URL.createObjectURL(blob);const w=window.open(url,'_blank');if(!w)location.assign(url);else setTimeout(()=>URL.revokeObjectURL(url),6e4);}},
+  {label:A.copy,fn:()=>{try{navigator.clipboard.writeText(text).then(()=>toast(A.copied),()=>toast(A.copyFail));}catch(e){toast(A.copyFail);}}},
+  {label:A.close,fn:()=>{}}
+ ]);
 }
 function style424(){
  if(document.getElementById('fixes424-style'))return;
  const st=document.createElement('style');st.id='fixes424-style';
  st.textContent=`.life-options21 .life-card21 .life-copy424{grid-column:1/-1;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:9px 16px;background:transparent;font-size:12px;line-height:1.4;color:var(--muted);text-align:left}
-.life-options21 .life-card21 .life-copy424:hover{background:var(--hover);color:var(--ink)}`;
+.life-options21 .life-card21 .life-copy424:hover{background:var(--hover);color:var(--ink)}
+html.oil393 #modal.lv39313 .life-card21 .life-copy424{width:100%;margin:6px 0 0;padding:6px 2px;background:none!important;border:0;border-top:1px solid var(--line);clip-path:none;text-align:left;font:400 13px/1.35 Lora,serif;color:var(--dim)!important}
+html.oil393 #modal.lv39313 .life-card21 .life-copy424:hover{color:var(--a2)!important}`;
  document.head.append(st);
 }
 function decorateLives424(seen){
  const dialog=document.getElementById('modal');
- if(!dialog?.open||dialog.querySelector('.life-copy424'))return;
+ if(!dialog?.open)return;
+ // Кнопка — последней в карточке (после «Восстановить предыдущую версию» и «Вернуть более раннюю копию»).
+ if(dialog.querySelector('.life-copy424')){for(const b of dialog.querySelectorAll('.life-card21 > .life-copy424'))if(b.nextElementSibling)b.parentNode.append(b);return;}
  const order=[...(seen||[])].sort((a,b)=>String(b.life.savedAt||'').localeCompare(String(a.life.savedAt||'')));
  const cards=[...dialog.querySelectorAll('.life-card21')];
  if(!cards.length||cards.length!==order.length)return;
@@ -98,6 +110,8 @@ if(B424.openLives){
   try{r=B424.openLives.apply(this,args);}
   finally{if(rb)readLife=rb;}
   try{decorateLives424(seen);}catch(e){console.error(e);}
+  // Обёртки снаружи (275.66, 275.74) дописывают свои кнопки после этой — ещё раз в конце задачи.
+  try{queueMicrotask(()=>{try{decorateLives424(seen);}catch(e){console.error(e);}});}catch(e){}
   return r;
  };
 }
@@ -169,14 +183,19 @@ function trimAll424(){
 // Месяц, в котором деньги упали больше чем на cfg424.big.months месяцев расходов, — console.warn с тем, что изменилось в
 // долгах и счетах (вид, страна, остаток до и после в деньгах страны жительства), под navigator.webdriver — в
 // window.__big424 (харнес — 'big-spend'). s не пишется: это след для поиска виновника (бэклог, ke:18:21).
+function keys424(){
+ try{return [(s.properties||[]).length,bizList424(s).length,(s.vehicles56?.list||s.transport56?.vehicles||[]).length].join('|');}catch(e){return '';}
+}
 function debtSnap424(){
  const out={};
  try{for(const d of (Array.isArray(s?.debts)?s.debts:[])){if(!d||d.id==null)continue;let r=1;try{r=typeof debtRatio==='function'?debtRatio(d):1;}catch(e){}out[d.id]={t:d.type||'',k:d.billKind32||'',cc:d.country||'',b:Number(d.balance)||0,v:(Number(d.balance)||0)*(Number.isFinite(r)?r:1),m:d.repayment35?Number(d.repayment35.monthly)||0:null};}}catch(e){}
  return out;
 }
-function bigCheck424(c0,d0,t0){
+function bigCheck424(c0,d0,t0,k0){
  try{
   if(!s||s.dead||!Number.isFinite(c0)||!Number.isFinite(s.cash))return;
+  // Месяц переезда в другую страну (деньги пересчитаны по курсу) и месяц покупки (жильё, дело, транспорт) — не загадка.
+  if(!k0||k0.cc!==s.country||keys424()!==k0.k)return;
   const cost=Math.max(1,c().cost/12),drop=c0-s.cash;
   if(!(drop>cfg424.big.months*cost))return;
   const d1=debtSnap424(),moved=[];
@@ -191,10 +210,10 @@ function bigCheck424(c0,d0,t0){
  }catch(e){}
 }
 if(B424.advanceMonth)advanceMonth=function(...a){
- const c0=typeof s!=='undefined'&&s?Number(s.cash):NaN,d0=typeof s!=='undefined'&&s?debtSnap424():{},t0=s?.clock?.ticks;
+ const c0=typeof s!=='undefined'&&s?Number(s.cash):NaN,d0=typeof s!=='undefined'&&s?debtSnap424():{},t0=s?.clock?.ticks,k0=typeof s!=='undefined'&&s?{cc:s.country,k:keys424()}:null;
  const out=B424.advanceMonth.apply(this,a);
  try{if(on424()&&s&&!s.dead)trimAll424();}catch(e){console.error(e);}
- bigCheck424(c0,d0,t0);
+ bigCheck424(c0,d0,t0,k0);
  return out;
 };
 // Открытие жизни: шаг open27569 (и через «Персонажи», и при открытии страницы).

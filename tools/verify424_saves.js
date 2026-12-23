@@ -124,13 +124,19 @@ function fatBiz(T) {
     const Bl = await pg.evaluate(async () => { __born('de', 425); __month(3); __flush(); await __idle(); return { id: s.saveId, name: s.name + ' ' + s.surname }; });
     const ui = await pg.evaluate(() => { __close(); openLives(); const cards = [...document.querySelectorAll('#modal .life-card21')]; return { cards: cards.length, btns: [...document.querySelectorAll('#modal .life-copy424')].map(b => [b.textContent, b.getAttribute('aria-label')]) }; });
     check(ui.cards >= 2 && ui.btns.length === ui.cards, '1. «Скачать копию» — у каждой жизни в «Персонажах»', ui);
+    await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 50))));
+    const last = await pg.evaluate(() => [...document.querySelectorAll('#modal .life-card21')].map(c => { const b = c.querySelector('.life-copy424'); const o = c.querySelector('.life-restore275,.life-points27574'); return { last: !!b && c.lastElementChild === b, dx: b && o ? Math.round(b.getBoundingClientRect().left - o.getBoundingClientRect().left) : 0 }; }));
+    check(last.every(x => x.last && Math.abs(x.dx) <= 1), '1. «Скачать копию» — последней в карточке и вровень с «Вернуть более раннюю копию»', last);
+    // iPhone без «Поделиться файлом» — окно с запасными путями, а не молчаливое скачивание
+    const ap = await pg.evaluate(k => { const was = window.apple304; window.apple304 = () => true; try { lifeCopy424(k); } finally { window.apple304 = was; } const m = __modal(); const labels = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.trim()); __close(); openLives(); return { title: m.title, labels }; }, 0);
+    check(/^Копия жизни · /.test(ap.title) && ap.labels.some(l => /Скачать файл/.test(l)) && ap.labels.some(l => /новой вкладке/.test(l)) && ap.labels.some(l => /Скопировать текст/.test(l)), '1. iPhone/iPad — окно «Копия жизни» с запасными путями', ap);
     const k = await pg.evaluate(name => [...document.querySelectorAll('#modal .life-copy424')].findIndex(b => (b.getAttribute('aria-label') || '').includes(name)), A.name);
     check(k >= 0, '1. кнопка жизни A найдена по имени', A.name);
     const dl = await download(pg, k => { [...document.querySelectorAll('#modal .life-copy424')][k].click(); }, k);
     const text = fs.readFileSync(dl.file, 'utf8');
     let data = null; try { data = JSON.parse(text); } catch (e) {}
     check(/^life-side-effects-life-\d{4}-\d\d-\d\d(-[A-Za-z0-9]+)?\.json$/.test(dl.name), '1. имя файла с датой', dl.name);
-    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && !!data.build, '1. формат копии: сборка, оглавление, одна жизнь', data && { c: data.count, b: data.build });
+    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && data.build === '424', '1. формат копии: номер игры (build414), оглавление, одна жизнь', data && { c: data.count, b: data.build });
     check(!!data && data.lives[0].saveId === A.id && data.toc[0].id === A.id && data.toc[0].sum === fp(JSON.stringify(data.lives[0])) && data.sum === fp(JSON.stringify(data.toc)), '1. жизнь A, суммы жизни и оглавления сходятся');
     check(!!data && /\n"lives":\[\n\{.*\}\n\]\n\}\n$/s.test(text) && text.split('\n').filter(l => l.startsWith('{"saveId"') || l.startsWith('{"')).length >= 1, '1. жизнь — одной строкой');
     // открытая жизнь — тоже, и сначала записывается
@@ -221,6 +227,23 @@ function fatBiz(T) {
     const r2 = await pg.evaluate(async () => { loadCharacter(window.__me); await __idle(); return { id: s.saveId, n: s.otherEnterprises168?.[0]?.cases254?.cases?.length }; });
     check(r2.id === id && r2.n > 0 && r2.n < 122, '3. открытие через «Персонажи» — журнал подрезан', r2);
     check(pg.__errors.length === 0, '3. без ошибок страницы', pg.__errors.slice(0, 3));
+    await ctx.close();
+  });
+
+  await section('4. след крупной траты', async () => {
+    const ctx = await context(browser), pg = await openPage(ctx);
+    const r = await pg.evaluate(() => {
+      __born('ru', 430); __month(2); window.__big424 = null;
+      const step = fn => { const base = monthlyFinance; monthlyFinance = function (...a) { const o = base.apply(this, a); fn(); return o; }; try { __month(1); } finally { monthlyFinance = base; } };
+      // переезд в страну с другой валютой: деньги пересчитаны — не крупная трата
+      step(() => { const k = fxRate86('ru', 'de'); s.cash = s.cash * k; s.country = 'de'; });
+      const afterMove = window.__big424?.n || 0;
+      s.cash = c().cost * 10;
+      step(() => { s.cash -= c().cost * 5; });
+      return { afterMove, after: window.__big424?.n || 0, rec: window.__big424?.list?.[0] || null };
+    });
+    check(r.afterMove === 0, '4. месяц переезда в другую страну — без следа', r);
+    check(r.after === 1 && r.rec && r.rec.drop > 0, '4. непонятная трата больше 24 месяцев расходов — след', r);
     await ctx.close();
   });
 
