@@ -363,6 +363,9 @@ run verify419_estate env INF=off node tools/verify419_estate.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
+# 428 «Работа: хвосты»: творческие заказы — месяцы опыта, смежные направления в зарплате, запись об уходе при переезде, тексты 402, выходное пособие Кореи, Италии и Индии (прогноз = факт), родные на заработках в финале; без флага — s побайтово.
+run verify428_work.inf node tools/verify428_work.js
+run verify428_work env INF=off node tools/verify428_work.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
