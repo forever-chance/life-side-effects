@@ -407,6 +407,7 @@ run verify426_ui node tools/verify426_ui.js
 # 427 «Сверка №28»: прогноз выходного пособия с прибавкой за стаж (ae, kr, in), записи мимо лимита, та же организация, банкрот не нанимает, откат 421, тексты 425, справка 391 не пишет, «Финансы» на 390 px.
 run verify427_sverka.inf node tools/verify427_sverka.js
 run verify427_sverka env INF=off node tools/verify427_sverka.js
+run verify439_fork node tools/verify439_fork.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
