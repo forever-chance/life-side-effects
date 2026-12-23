@@ -383,6 +383,8 @@ run verify428_work.inf node tools/verify428_work.js
 run verify428_work env INF=off node tools/verify428_work.js
 # 433 «Тексты: хвосты»: ё, падежи сюжетов старого пула, фамилии частот из пулов, поле «Фамилия», правила text_audit.
 run verify433_texts node tools/verify433_texts.js
+run verify432_pets.inf node tools/verify432_pets.js
+run verify432_pets env INF=off node tools/verify432_pets.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
