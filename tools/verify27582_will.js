@@ -168,7 +168,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       if (r.error) check(false, '1–2. сценарий', r);
       else {
         check(r.pure && r.rand === 0, '1. окно «Завещание» только читает и не тратит случайные числа', r.diff);
-        check(/Закон/.test(r.text0) && r.labels0.some(l => /^Благотворительный фонд/.test(l)), '1. в окне — закон страны и фонд', { l: r.labels0, t: r.text0.slice(0, 600) });
+        check(/Закон/i.test(r.text0) /* Сверка №27: заглавные «Масла» */ && r.labels0.some(l => /^Благотворительный фонд/.test(l)), '1. в окне — закон страны и фонд', { l: r.labels0, t: r.text0.slice(0, 600) });
         check(r.saved && r.will && r.will.rows.length === 1 && r.will.rows[0].parts === 3 && r.will.charity.parts === 1 && r.will.home === r.ids.a && /Вы составили завещание/.test(r.rec), '1. «Сохранить завещание» — s.will27582 и запись', { will: r.will, rec: r.rec, l: r.labels1 });
         const W = r.q?.will, T = W?.T || 0, v = W?.vals || {};
         note('план: ' + JSON.stringify(v) + ' T=' + Math.round(T) + ' обяз.: ' + JSON.stringify(W?.forced));

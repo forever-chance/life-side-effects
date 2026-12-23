@@ -131,7 +131,7 @@ const shot = async (pg, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: tr
       const oa = JSON.parse(D('offline-assets.json'));
       check(oa.includes('fixes408.js') && oa.includes('fixes408-data.js') && JSON.stringify(oa) === JSON.stringify([...oa].sort()) && !/\n$/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, без перевода строки в конце');
       check(/life-offline-317\.(24[4-9]|2[5-9]\d)/.test(D('offline-worker.js')), '0. кэш поднят');
-      for (const f of ['oil39311.js', 'fixes27514.js', 'faq404.js', 'prof321.js', 'country391.js', 'country391-data.js', 'news333.js', 'fixes350-data.js', 'learn403.css']) check(new RegExp(f.replace('.', '\\.') + '\\?v=408').test(idx), '0. ?v=408 у ' + f);
+      for (const f of ['oil39311.js', 'fixes27514.js', 'faq404.js', 'prof321.js', 'country391.js', 'country391-data.js', 'news333.js', 'fixes350-data.js', 'learn403.css']) check(new RegExp(f.replace('.', '\\.') + '\\?v=4(0[89]|[1-9]\\d)').test(idx), '0. ?v=408 у ' + f);
       check(/'fixes408-data\.js'/.test(D('tools/text_audit.py')), '0. LIVE_DATA text_audit');
       check(/tools\/verify408_first\.js/.test(D('docs/handoff/release-suite.sh')), '0. release-suite');
       const code = D('fixes408.js');

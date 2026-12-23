@@ -365,14 +365,14 @@ function helpers() {
       __close(); financeMenu(); await wait();
       const m = $('#modal'), btn = [...m.querySelectorAll('.setopts273 button, .options button')].find(b => optLabel273(b) === 'Пенсия и пособия');
       const out = { found: !!btn, hint: btn?.textContent || '', more: [...m.querySelectorAll('details, section')].map(x => x.textContent).find(t => /Пенсия в Германии/.test(t)) || '' };
-      if (btn) { btn.click(); await wait(); out.title = m.querySelector('h2')?.textContent; out.text = m.querySelector('#modalText, .text, p')?.textContent || m.textContent; out.opts = [...m.querySelectorAll('.options button')].map(x => [optLabel273(x), x.disabled]); }
+      if (btn) { btn.click(); await wait(); out.title = m.querySelector('h2')?.textContent; out.text = m.textContent; /* Сверка №27: «Досрочно» с 275.44 — строка карточки 273, не абзац */ out.opts = [...m.querySelectorAll('.options button')].map(x => [optLabel273(x), x.disabled]); }
       out.hscroll = document.documentElement.scrollWidth > innerWidth + 1 || m.scrollWidth > m.clientWidth + 1;
       return out;
     });
     if (!r) check(false, 'экран: нет pensions283.js');
     else {
       check(r.found && /пенсия с 67 лет/.test(r.hint), '«Финансы»: кнопка «Пенсия и пособия» с возрастом и суммой', r);
-      check(r.title === 'Пенсия и пособия' && /Пенсия в Германии — с 67 лет\./.test(r.text) && /стаж 30 лет( из 45|, для полной пенсии нужно 45 лет)/ /* 275.63 */.test(r.text) && /Досрочно — с 63 лет/.test(r.text) && r.opts.some(([l, d]) => /^Выйти на пенсию/.test(l) && d), 'окно: возраст, примерная сумма, стаж N из M, досрочный выход (кнопка серая — рано)', r);
+      check(r.title === 'Пенсия и пособия' && /Пенсия в Германии — с 67 лет\./.test(r.text) && /стаж 30 лет( из 45|, для полной пенсии нужно 45 лет)/ /* 275.63 */.test(r.text) && /Досрочно[\s\S]{0,12}63 лет/.test(r.text) && r.opts.some(([l, d]) => /^Выйти на пенсию/.test(l) && d), 'окно: возраст, примерная сумма, стаж N из M, досрочный выход (кнопка серая — рано)', r);
       check(!r.hscroll, 'телефон: без горизонтальной прокрутки');
     }
     errorsAll.push(...errors); await ctx.close();

@@ -366,7 +366,7 @@ const okDiff = (w, n = 6) => { const d = diffs(w); return d.length === n && d.ev
           const q = openEstate58(F.id); q.ready = s.clock.ticks; prepareEstate58(q);
           const h = q.heirs.find(h => h.person === 'player');
           const res = { v341: !!q.v341, share: h?.share };
-          estateCaseMenu58(q.id); res.hint = (__labels(), [...document.querySelectorAll('#modal button')].map(b => b.innerText).find(t => /^Принять свою долю/.test(t)) || ''); __close();
+          estateCaseMenu58(q.id); res.hint = (__labels(), [...document.querySelectorAll('#modal button')].map(b => b.textContent).find(t => /^Принять свою долю/i.test(t)) /* Сверка №27 */ || ''); __close();
           const val = q.distributable * (h?.share || 0), T = tax341[cc].ch, W = countries[cc].wage;
           let all = val; for (const cl of q.claims || []) { const A = estateAsset58(cl.asset); if (A) all += assetValue58(A, q.country) * cl.share * (h?.share || 0); }
           res.expect = Math.round(Math.max(0, all - T[1] * W) * T[0]);
