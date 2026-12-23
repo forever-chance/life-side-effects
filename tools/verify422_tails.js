@@ -114,9 +114,10 @@ const EXTRA = () => {
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(assets.includes('fixes422.js') && assets.includes('fixes422-data.js'), '0. новые файлы — в offline-assets.json');
     const wk = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), ld = fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8');
-    check(/life-offline-317\.262/.test(wk) && /name:'422'/.test(ld) && /cache:'317\.262'/.test(ld), '0. кэш 317.262 и build414 — 422');
+    { const cm = wk.match(/life-offline-317\.(\d+)/), bm = ld.match(/name:'(\d+)(?:\.\d+)?'/), lm = ld.match(/cache:'317\.(\d+)'/);
+      check(!!cm && +cm[1] >= 262 && !!bm && +bm[1] >= 422 && !!lm && lm[1] === cm[1], '0. кэш 317.262+ и build414 — 422+ (кэш build414 = кэш воркера)', [cm && cm[0], bm && bm[0], lm && lm[0]]); }
     for (const f of ['aging58.js', 'continue274.js', 'documents45.js'])
-      check(new RegExp('src="' + f.replace('.', '\\.') + '\\?v=422"').test(ix), '0. ?v=422 у ' + f);
+      { const m = ix.match(new RegExp('src="' + f.replace('.', '\\.') + '\\?v=(\\d+)')); check(!!m && +m[1] >= 422, '0. ?v=422+ у ' + f, m && m[0]); }
     const code = fs.readFileSync(path.join(ROOT, 'fixes422.js'), 'utf8');
     const ast = acorn.parse(code, { ecmaVersion: 2022 });
     check(!ast.body.some(n => n.type === 'VariableDeclaration' && n.kind !== 'const'), '0. верхних let/var нет (проба 351)');
@@ -152,7 +153,7 @@ const EXTRA = () => {
           for (let i = 0; i < 7; i++) { const m = s.mood; __month(); s.mood = m; }
           out.rand = stop();
           out.h1 = M.bio27.health; out.st1 = M.inner.strain; out.tr1 = M.inner.trust;
-          out.rec = s.log.filter(e => (e.title || '') === 'Без помощи · ' + (typeof name422 === 'function' ? name422(M) : '')).map(e => e.title + ': ' + e.text);
+          out.rec = s.log.filter(e => (e.title || '') === 'Без помощи по дому · ' + (typeof name422 === 'function' ? name422(M) : '')).map(e => e.title + ': ' + e.text);
           out.mid = M.id;
           out.e = JSON.stringify(s.fix422 || null);
           out.cand = typeof cands422 === 'function' ? cands422().length : 0;
@@ -160,7 +161,7 @@ const EXTRA = () => {
           out.acts = th && typeof acts2771 === 'function' ? acts2771({ ...th.make(), src: th.src, key: th.key }).map(o => o.label) : [];
           out.text = th ? th.make().text : '';
           // смерть без помощи
-          const m0 = s.mood; M.alive = false; M.died54 = { tick: s.clock.ticks }; __month(); out.dmood = s.mood - m0; out.mem = (M.memories || []).slice(-1)[0] || '';
+          const m0 = s.mood; M.alive = false; M.died54 = { tick: s.clock.ticks }; __month(); out.dmood = s.mood - m0; out.mem = ((M.aging58 && M.aging58.history) || []).slice(-1).map(x => x.text)[0] || ''; out.memShared = (M.memories || []).some(x => /без помощи по дому/.test(x));
           out.left = s.fix422?.e?.[M.id] ? 'есть' : 'нет';
           return out;
         });
@@ -173,9 +174,9 @@ const EXTRA = () => {
       check(r.need >= 2, '2. у мамы есть потребность в помощи', r.need);
       check(r.h0 - r.h1 >= .08 * r.need * 6 && (!Z || Z.r.h1 - r.h1 >= .08 * r.need * 6), '2. здоровье мамы без помощи падает: 0,08 за час в месяц (раньше при 2 ч — ничего)', r);
       check(!Z || r.st1 - Z.r.st1 >= 3, '2. без помощи — напряжение с вами больше, чем без 422 (вас просили)', [r.st1, Z && Z.r.st1]);
-      check((r.rec || []).length === 1, '2. полгода без помощи — одна запись «Без помощи · Имя»', r.rec);
+      check((r.rec || []).length === 1, '2. полгода без помощи — одна запись «Без помощи по дому · Имя»', r.rec);
       check(r.cand >= 1 && (r.acts || []).length === 1 && /^Возраст и помощь · /.test(r.acts[0]) && (r.text || "").length > 10, '2. мысль 277.1 с кнопкой «Возраст и помощь»', r);
-      check(r.dmood <= -1 && /без помощи/.test(r.mem), '2. умерла без помощи — настроение −1 и память', r);
+      check(r.dmood <= -1 && /без помощи/.test(r.mem) && !r.memShared, '2. умерла без помощи — настроение −1 и строка в её истории (не в общей памяти, 275.70)', r);
       check(r.left === 'нет', '2. после смерти счёт снят', r.left);
       check(r.rand === 0 || (Z && r.rand === Z.r.rand), '2. Math.random игры не тратится сверх прежнего', [r.rand, Z && Z.r.rand]);
       check(!A.errors.length, '2. без ошибок страницы', A.errors);
@@ -195,6 +196,50 @@ const EXTRA = () => {
       });
       check(!r.error && r.e === 'нет', '2. без просьбы о помощи — счёт и напряжение не заводятся', r);
       check(!errors.length, '2б. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 2в. Открытая просьба, жизнь вместе, частичная помощь, бабушка при детях рядом ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4228 });
+      await pg.evaluate(EXTRA);
+      const r = await ev(pg, () => {
+        __setup(); const out = {};
+        // открытая просьба (ждёт ответа до T+3): не считается, пока окно ответа не закрылось
+        const { M } = __mom({ health: 60, ask: false });
+        generations58().requests = generations58().requests.filter(q => q.person !== M.id);
+        agingPerson58(M).lastRequest = s.clock.ticks;
+        const T = s.clock.ticks;
+        generations58().requests.push({ id: 'er422o', person: M.id, status: 'offered', created: T, expires: T + 3, title: M.name + ': нужна помощь в быту' });
+        out.open = typeof heroFor422 === 'function' ? heroFor422(M) : null;
+        s.clock.ticks = T + 3; out.closed = heroFor422(M); s.clock.ticks = T;
+        // жизнь вместе: мама — жилец вашего жилья
+        const h0 = s.housing.occupant; s.housing.occupant = M.id; out.together = heroFor422(M); s.housing.occupant = h0;
+        // частичная помощь: вы сами 2 ч из 5
+        const a = agingPerson58(M); a.need = 5; a.uncovered = 3;
+        a.care = { mode: 'servicePlayer', helper: null, hours: 2, fee: 1, country: M.country, city: M.city18, status: 'active', until: T - 6, lastPaid: -1 };
+        generations58().requests.push({ id: 'er422c', person: M.id, status: 'answered', created: T - 1, expires: T, title: M.name + ': нужна помощь в быту' });
+        calm282(() => rel(M, {})); const st0 = M.inner.strain, n0 = s.log.length;
+        for (let i = 0; i < 8; i++) { s.clock.ticks = T + 3 + i; social422(M, 3, a); }
+        s.clock.ticks = T;
+        out.part = { e: JSON.stringify(s.fix422.e[M.id]), dst: M.inner.strain - st0, rec: s.log.length - n0, cand: cands422().some(c => c.key === 'care422:' + M.id) };
+        // бабушка, у которой рядом живёт её ребёнок
+        const G = __person('Бабушка', 70, 86, 'f'); G.role = 'Бабушка'; G.city18 = M.city18; G.country = s.country;
+        M.bio27.parents = [...(M.bio27.parents || []), G.id];
+        out.gran = others422(G);
+        // договорённость, которую устраивали, на паузе — без новой просьбы после неё не упрекают
+        const P = s.people.find(p => p.alive && p.role === 'Отец');
+        if (P) { P.age = 84; P.city18 = M.city18; const b = updateAging58(P); b.care = { mode: 'relative', helper: null, hours: 2, fee: 0, country: P.country, city: P.city18, status: 'paused', until: T + 6, lastPaid: -1 };
+          generations58().requests.push({ id: 'er422p', person: P.id, status: 'answered', created: T - 2, expires: T - 1, title: P.name + ': нужна помощь в быту' });
+          out.paused = heroFor422(P); }
+        return out;
+      });
+      note('2в. ' + JSON.stringify(r));
+      check(!r.error && r.open === false && r.closed !== false, '2в. открытая просьба (окно ответа не закрыто, 382 ещё не решал) — не считается; после срока — считается', r);
+      check(!r.error && r.together === false, '2в. близкий живёт с вами — без упрёков', r);
+      check(!r.error && r.part.rec === 0 && !r.part.cand && /"m":0/.test(r.part.e) && r.part.dst >= 3 && r.part.dst <= 5, '2в. частичная помощь — без «Без помощи», без мысли, напряжение по доле непокрытого', r.part);
+      check(!r.error && r.gran === true, '2в. бабушка, рядом с которой живёт её ребёнок, — внука не упрекают', r);
+      check(!r.error && (r.paused === undefined || r.paused === false), '2в. договорённость на паузе без новой просьбы — без упрёков', r);
+      check(!errors.length, '2в. без ошибок страницы', errors);
       await ctx.close();
     }
     // ---------- 3. Доверие от ухода — только при вашем участии ----------
@@ -251,12 +296,15 @@ const EXTRA = () => {
         const q = naturalizationQuote45(); out.reasons = q.reasons;
         x.languages.fr = 1; out.reasons0 = naturalizationQuote45().reasons; x.languages.fr = 3.5;
         const d = pathData332('ca'); out.path = [d.lang, d.lv];
+        x.languages.fr = 1; out.r1 = naturalizationQuote45().reasons; x.languages.fr = 3.5;
+        __close(); naturalizationMenu45(); out.menu = __modal(); __close();
         return out;
       });
       note('5. ' + JSON.stringify(r));
       check(!r.error && r.mtl === 'fr' && r.tor === 'en', '5. погружение 310: в Монреале — французский, в Торонто — английский', r);
-      check(!r.error && !(r.reasons || []).some(x => /язык/i.test(x)) && (r.reasons0 || []).some(x => /язык/i.test(x)), '5. гражданство Канады: французский B1 вместо английского проходит (без него — «Местный язык от B1»)', r);
+      check(!r.error && !(r.reasons || []).some(x => /язык|Английский или/i.test(x)) && (r.reasons0 || []).some(x => /язык|Английский или/i.test(x)), '5. гражданство Канады: французский B1 вместо английского проходит (без него — «Английский или французский от B1»)', r);
       check(!r.error && r.path[0] === 'fr' && r.path[1] >= 3, '5. «Путь к гражданству» 332 — по французскому', r.path);
+      check(!r.error && /Французский B1/.test(r.menu || '') && /английский или французский/.test(r.menu || '') && (r.r1 || []).includes('Английский или французский от B1'), '5. окно «Гражданство новой страны» — лучший из английского и французского и причина «английский или французский»', [r.menu && r.menu.slice(0, 300), r.r1]);
       check(!errors.length, '5. без ошибок страницы', errors);
       await ctx.close();
     }

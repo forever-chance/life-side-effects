@@ -360,6 +360,9 @@ run verify415_visible env INF=off node tools/verify415_visible.js
 # 419 «Наследство — карточкой»: окно дела о наследстве — карточка 273, «Вам достанется» = рост счёта после «Принять свою долю», налог 341, брат героя без семьи — наследник герой.
 run verify419_estate.inf node tools/verify419_estate.js
 run verify419_estate env INF=off node tools/verify419_estate.js
+# 422 «Уход, семья, языки: хвосты»: непокрытый уход, доверие от ухода при вашем участии, языки детей, Канада — и французский.
+run verify422_tails.inf node tools/verify422_tails.js
+run verify422_tails env INF=off node tools/verify422_tails.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
