@@ -366,6 +366,9 @@ run verify422_tails env INF=off node tools/verify422_tails.js
 # 425 «События: хвосты»: E0040/E0036/E0039 по увлечениям, E0020 при висящем оффере, рутина гостей и свиданий, «Вы решили сами», учёба на паузе.
 run verify425_events.inf node tools/verify425_events.js
 run verify425_events env INF=off node tools/verify425_events.js
+# 430 «Айдол после службы»: месяцы службы не старят группу, после службы — без распада до возвращения, пауза кончается сама, починка распада сразу после службы.
+run verify430_idol.inf node tools/verify430_idol.js
+run verify430_idol env INF=off node tools/verify430_idol.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
