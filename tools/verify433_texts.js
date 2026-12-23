@@ -111,7 +111,9 @@ async function born(pg, cfg) {
     }
   }, cfg);
   // Рождение и остановка часов — одним вызовом: под нагрузкой между двумя часы успевали провести месяц (мигало).
-  await pg.evaluate(([sd, v]) => { window.__detBirth(sd, v); start(); window.__detAfter(); }, [cfg.seed || 7, det.T0]);
+  // Отложенное сохранение 264 (таймер 0,4 с) — тем же вызовом: сохранение при первой записи заводит path16().specialty46,
+  // и успевал ли таймер до первого месяца, зависело от нагрузки — порядок полей и сравнение жизней мигали.
+  await pg.evaluate(([sd, v]) => { window.__detBirth(sd, v); start(); window.__detAfter(); flushSave264(); }, [cfg.seed || 7, det.T0]);
   return pg.evaluate(() => {
     const par = r => s.people.find(p => p.role === r);
     const pick = p => p ? { name: p.name, surname: p.surname, given: p.givenName166 } : null;
