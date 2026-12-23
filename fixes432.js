@@ -6,8 +6,8 @@
 //     зарисовка «Вспомнили · Кличка» (раз за жизнь о питомце, не чаще раза в год).
 //  3. Брать ли нового: через 4–9 месяцев после смерти своего питомца дома — окно «Новый питомец?»: что думают партнёр
 //     («помогает» / «рано» / «не надо») и дети (просят нового / отказываются); выбор двигает отношения.
-//  4. Конец жизни: за 1–2 месяца до конца — окно «Ветеринар · Кличка»: лечить (ещё несколько месяцев, один раз),
-//     забрать домой, усыпить. Деньги — сразу кнопкой (spend231).
+//  4. Конец жизни: за 1–2 месяца до конца — окно «Ветеринар · Кличка»: лечить (ещё несколько месяцев, один раз)
+//     или забрать домой. Деньги — сразу кнопкой (spend231). Окна 432 — пока герой дома и питомец не на передержке.
 //  5. Привязанность: героя к питомцу — сила горя (настроение); героя-ребёнка к семейному питомцу — шанс, что родитель
 //     отпустит его с вами при съезде (consent291); вашего ребёнка к «своему» питомцу — без его согласия в приют нельзя.
 //  6. Согласие домохозяйства: партнёр, с которым живёте, — на вязку (включить предложения, запланировать помёт), на то,
@@ -192,7 +192,7 @@ if (B432.consent291) consent291 = function (pet, parent, ...args) {
  if (ok || !on432() || !pet || !parent) return ok;
  const B = cfg432.bond, b = Number(pet.bond) || 0;
  if (b < B.leaveFrom) return ok;
- return h432('leave|' + pet.id + '|' + parent.id) < (b - B.leaveFrom) * B.leaveK;
+ return h432('leave|' + pet.id + '|' + parent.id + '|' + t432()) < (b - B.leaveFrom) * B.leaveK;
 };
 
 // ---------- 1, 3, 5. Смерть питомца ----------
@@ -211,17 +211,16 @@ if (B432.petDeath260) petDeath260 = function (d, ...args) {
  }
  const exId = z.sh[p.id];
  const X = exId && typeof living === 'function' ? living(exId) : null;
- if (X && X.role !== 'Партнер' && X.alive !== false && s.age >= 16) s.pending.push({ type: 'petEx432', petId: p.id, personId: X.id });
+ if (X && X.role !== 'Партнер' && X.alive !== false && s.age >= 16) s.pending.push({ type: 'petEx432', pid432: p.id, personId: X.id });
  return out;
 };
-// Окно прощания: как переживают дома; усыплённый — свои слова.
+// Окно прощания: как переживают дома.
 if (B432.petFarewell260) petFarewell260 = function (q, ...args) {
  const p = (s?.pets || []).find(x => x.id === q?.petId);
  if (!on432() || !p) return B432.petFarewell260.call(this, q, ...args);
  return oneShowText432(text => {
   let t = String(text || '');
   const g = { pet: petG432(p) };
-  if (s.fix432?.end?.[p.id]?.how === 'sleep') t = fill432(T432.end.sleepText, { K: p.name }, g) + ' ' + t.replace(/^[^.]*\.\s*/, '');
   const lines = [], P = partner432();
   if (P) lines.push(fill432(pick432(T432.grief.partner, 'gp|' + p.id), { N: P.name, K: p.name }, { who: P.gender, pet: g.pet }));
   for (const K of kids432(3, 17)) {
@@ -246,18 +245,24 @@ if (B432.petMonth) petMonth = function (...args) {
  try { if (on432() && s && !s.dead) month432(); } catch (e) { console.error(e); }
  return out;
 };
+function pidOf432(q) { return q?.pid432 ?? q?.petId; }
 function queued432(type, petId) {
- return (s.pending || []).some(q => q.type === type && q.petId === petId) ||
-  (s.director277?.g?.held || []).some(x => x?.q?.type === type && x.q.petId === petId);
+ return (s.pending || []).some(q => q.type === type && pidOf432(q) === petId) ||
+  (s.director277?.g?.held || []).some(x => x?.q?.type === type && pidOf432(x.q) === petId);
 }
+// Герой не дома (служба, стража, лечение, программа, поездка) — окна 432 ждут.
+function heroOut432(t) { try { return typeof heroAway416 === 'function' && !!heroAway416(t); } catch (e) { return false; } }
+function petOut432(p) { try { return !!p?.away57 || typeof away2738 === 'function' && away2738(p); } catch (e) { return !!p?.away57; } }
+// Дома уже есть свой живой питомец.
+function haveOwn432() { return (s.pets || []).some(x => x.alive && mine432(x) && home432(x)); }
 function month432() {
- const z = st432(), t = t432();
+ const z = st432(), t = t432(), out = heroOut432(t);
  for (const p of s.pets || []) {
   if (!p) continue;
   const h = p.household183;
   if (p.alive && h?.owner === 'shared' && h.with291) z.sh[p.id] = h.with291;
   // 4. Конец жизни: за 1–2 месяца.
-  if (p.alive && s.age >= 18 && mine432(p) && home432(p) && !p.away57) {
+  if (p.alive && !out && s.age >= 18 && mine432(p) && home432(p) && !petOut432(p)) {
    const left = (p.life || 0) - (p.months || 0), e = z.end[p.id];
    if (left >= 1 && left <= cfg432.end.lead && (!e || (e.how === 'treat' && !e.asked2 && left <= 1)) && !queued432('petEnd432', p.id)) {
     if (!e) z.end[p.id] = { t, asked: true }; else e.asked2 = true;
@@ -267,12 +272,10 @@ function month432() {
  }
  // 3. Брать ли нового.
  const n = z.next;
- if (n && !n.done && t >= n.at) {
+ if (n && !n.done && t >= n.at && !out) {
   n.done = true;
   const dead = (s.pets || []).find(x => x.id === n.id);
-  const since = t - (z.dead[n.id]?.t ?? t);
-  const already = (s.pets || []).some(x => x.alive && mine432(x) && (x.withYou || 0) <= since);
-  if (dead && !already && s.age >= 18 && !queued432('petNew432', n.id)) s.pending.push({ type: 'petNew432', petId: n.id });
+  if (dead && !haveOwn432() && s.age >= 18 && !queued432('petNew432', n.id)) s.pending.push({ type: 'petNew432', pid432: n.id });
  }
  // 2. Память: редкая зарисовка.
  if (t - (z.memT ?? -999) >= cfg432.memory.gap) {
@@ -296,9 +299,9 @@ function close432() { s.pending.shift(); try { save(); render(); } catch (e) {} 
 function treatMonths432(p) { const [a, b] = cfg432.end.treat; return a + Math.floor(h432('treat|' + p.id) * (b - a + 1)); }
 function endWin432(q) {
  const p = (s.pets || []).find(x => x.id === q.petId && x.alive);
- if (!p || s.dead || !mine432(p) || (p.life || 0) - (p.months || 0) < 1) { s.pending.shift(); return resolvePending(); }
+ if (!p || s.dead || !mine432(p) || (p.life || 0) - (p.months || 0) < 1 || heroOut432(t432()) || petOut432(p)) { s.pending.shift(); return resolvePending(); }
  const z = st432(), e = z.end[p.id] ||= { t: t432(), asked: true }, g = { pet: petG432(p) }, E = T432.end, o = { K: p.name };
- const tf = fee432(cfg432.end.treatFee), sf = fee432(cfg432.end.sleepFee), n = treatMonths432(p), have = expenseAvailable231();
+ const tf = fee432(cfg432.end.treatFee), n = treatMonths432(p), have = expenseAvailable231();
  const treated = e.how === 'treat';
  const opts = [];
  opts.push({ label: fill432(E.treat, { m: money(tf) }), hint: treated ? E.treated : have < tf ? fill432(E.noMoney, { m: money(tf - have) }) : fill432(E.treatHint, { n }),
@@ -314,14 +317,6 @@ function endWin432(q) {
   e.how = e.how === 'treat' ? 'treat' : 'home';
   rec432('pet432', fill432(E.recHome[0], o, g), fill432(E.recHome[1], o, g));
   close432();
- } });
- opts.push({ label: fill432(E.sleep, { m: money(sf) }), hint: E.sleepHint, disabled: have < sf, why: have < sf ? fill432(E.noMoney, { m: money(sf - have) }) : '', fn: () => {
-  if (s.pending[0] !== q || !spend231(sf, 'Ветеринар: ' + p.name, 'pet432:' + p.id + ':sleep')) return;
-  e.how = 'sleep'; s.pending.shift();
-  p.alive = false; p.notes = p.notes || []; p.notes.push('Жизнь закончилась в ' + s.year + ' году.');
-  petDeath260({ p, home: true, keeper: 'player' });
-  try { save(); render(); } catch (err) {}
-  if (s.pending.length) resolvePending();
  } });
  show(fill432(E.title, o, g), fill432(treated ? E.textTreated : E.text, o, g), opts);
 }
@@ -340,8 +335,9 @@ function family432(p) {
  return out;
 }
 function newWin432(q) {
- const p = (s.pets || []).find(x => x.id === q.petId);
- if (!p || p.alive || s.dead || s.age < 18) { s.pending.shift(); return resolvePending(); }
+ const p = (s.pets || []).find(x => x.id === pidOf432(q));
+ if (!p || p.alive || s.dead || s.age < 18 || haveOwn432()) { s.pending.shift(); return resolvePending(); }
+ if (heroOut432(t432())) { s.pending.shift(); const z = st432(); if (z.next?.id === p.id) { z.next.done = false; z.next.at = t432() + 1; } return resolvePending(); }
  const z = st432(), N = T432.next, F = cfg432.nextFx, fam = family432(p), g = { pet: petG432(p) };
  const n = Math.max(1, t432() - (z.dead[p.id]?.t ?? t432()));
  const pro = fam.filter(a => a.k === 'help' || a.k === 'ask'), con = fam.filter(a => a.k !== 'help' && a.k !== 'ask');
@@ -371,10 +367,11 @@ function newWin432(q) {
 }
 function close432Rest() { try { save(); render(); } catch (e) {} if (s.pending.length) resolvePending(); }
 function exWin432(q) {
- const p = (s.pets || []).find(x => x.id === q.petId), X = typeof living === 'function' ? living(q.personId) : null;
+ const p = (s.pets || []).find(x => x.id === pidOf432(q)), X = typeof living === 'function' ? living(q.personId) : null;
  if (!p || !X || X.role === 'Партнер' || s.dead) { s.pending.shift(); return resolvePending(); }
  const E = T432.ex, o = { K: p.name, N: X.name }, g = { who: X.gender, pet: petG432(p) }, C = cfg432.ex;
- show(fill432(E.title, o, g), fill432(E.text, o, g), [
+ const fam = (s.people || []).some(k => typeof ownChild53 === 'function' && ownChild53(k) && (k.bio27?.parents || []).includes(X.id));
+ show(fill432(E.title, o, g), fill432(fam ? E.textFam : E.text, o, g), [
   { label: fill432(E.write, o, g), hint: E.writeHint, fn: () => {
    if (s.pending[0] !== q) return;
    rel432(X, { affection: C.affection, trust: C.trust });
@@ -406,7 +403,7 @@ if (B432.petDetails) petDetails = function (id, ...args) {
  const L = lifeYears432(p);
  if (!L) return B432.petDetails.call(this, id, ...args);
  return oneShowText432(text => {
-  const C = T432.card, parts = [fill432(C.life, { a: L.a, b: L.b, y: years(Math.max(1, L.y)) })];
+  const C = T432.card, parts = [L.y < 1 ? fill432(C.lifeShort, { y: Math.max(1, p.months || 0) }, { pet: petG432(p) }) : fill432(C.life, { a: L.a, b: L.b, y: years(L.y) })];
   if (L.w >= 1) parts.push(fill432(C.with, { y: years(L.w) }));
   if (p.farewell260 && (p.notes || []).length) { const f = p.notes.find(n => /Похорон|Прах|клиник/.test(n)); if (f) parts.push(fill432(C.farewell, { f })); }
   return String(text || '').replace(/\s*Осталась память\.?$/, '') + ' ' + parts.join(' ');

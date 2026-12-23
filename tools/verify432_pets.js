@@ -107,61 +107,63 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
 
   const { ctx, pg, errors } = await page(browser, INDEX, true);
   await pg.evaluate(born);
-  // 2. Конец жизни.
+  // 2. Конец жизни (окно — обязательное: шлюз его не откладывает).
   {
     const r = await pg.evaluate(() => {
       const o = {}; advanceMonth(); close();
-      const g = s.director277 && s.director277.g; const held = ((g && g.held) || []).map(x => x && x.q).filter(q => q && q.type === 'petEnd432');
-      if (g && g.held) g.held = g.held.filter(x => !(x && x.q && x.q.type === 'petEnd432'));
-      s.pending.push(...held);
+      const g = s.director277 && s.director277.g;
+      o.held = ((g && g.held) || []).some(x => x && x.q && /432$/.test(x.q.type || ''));
       o.pend = s.pending.map(q => q.type);
       s.pending = s.pending.filter(q => q.type === 'petEnd432');
       if (!s.pending.length) return o;
       resolvePending();
       o.title = $('#modal h2')?.textContent || '';
-      const btn = [...document.querySelectorAll('#modal button')].map(b => b.textContent.replace(/\s+/g, ' ').trim());
-      o.btn = btn;
+      const btn = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent.replace(/\s+/g, ' ').trim());
+      o.btn = btn; o.all = $('#modal')?.textContent || '';
       const p = s.pets.find(x => x.id === 'dog432'), life0 = p.life, cash0 = s.cash;
       const n = treatMonths432(p), fee = Math.max(1, Math.round(c().cost * cfg432.end.treatFee));
       o.hintN = btn.some(t => t.includes('ещё около ' + n + ' мес.'));
-      const i = [...document.querySelectorAll('#modal .options button, #modal button')].findIndex(b => /^Лечить/.test(b.textContent.trim()));
       const opt = [...document.querySelectorAll('#modal button')].find(b => /^Лечить/.test(b.textContent.trim()));
       if (opt) opt.click();
-      o.dLife = p.life - life0; o.n = n; o.dCash = cash0 - s.cash; o.fee = fee; void i;
+      o.dLife = p.life - life0; o.n = n; o.dCash = cash0 - s.cash; o.fee = fee;
       o.rec = s.log.slice(0, 3).map(e => e.title);
       close();
       return o;
     });
-    check((r.pend || []).includes('petEnd432'), '2. за 1–2 месяца до конца — окно «Ветеринар · Кличка»', r);
-    check(/^Ветеринар · Рекс/.test(r.title || '') && (r.btn || []).some(t => /^Лечить/.test(t)) && r.btn.some(t => /Забрать домой/.test(t)) && r.btn.some(t => /^Усыпить/.test(t)), '2. три решения: лечить, забрать домой, усыпить', r);
+    check((r.pend || []).includes('petEnd432') && !r.held, '2. за 1–2 месяца до конца — окно «Ветеринар · Кличка», сразу, не в отложенных шлюза', r);
+    check(/^Ветеринар · Рекс/.test(r.title || '') && (r.btn || []).length === 2 && /^Лечить/.test(r.btn[0]) && /^Забрать домой/.test(r.btn[1]), '2. два решения: «Лечить», последней — «Забрать домой»', r.btn);
+    check(!/усып/i.test(r.all || ''), '2. слова «усыпить» в окне нет', r.all);
     check(r.hintN && r.dLife === r.n && r.dCash === r.fee, '2. «Лечить»: месяцы на кнопке = продление, деньги = кнопка', r);
     check((r.rec || []).some(t => /^Лечение питомца · Рекс/.test(t)), '2. запись «Лечение питомца · Рекс»', r);
-    // Усыпить: второй питомец.
+    // Кошка Мотя умирает сама — прощание 260 с семьёй.
     const r2 = await pg.evaluate(() => {
-      s.pets.push({ id: 'cat432', kind: 'cat', name: 'Мотя', sex38: 'f', months: 170, withYou: 120, trait: 'спит на клавиатуре', bond: 60, alive: true, life: 172, lastCare: -1, notes: [],
+      s.pets.push({ id: 'cat432', kind: 'cat', name: 'Мотя', sex38: 'f', months: 171, withYou: 120, trait: 'спит на клавиатуре', bond: 60, alive: true, life: 172, lastCare: -1, notes: [],
         household183: { owner: 'player', keeper: 'player', payer: 'player', country: s.country, city: residenceCity() } });
-      s.pending = []; advanceMonth(); close();
-      const g = s.director277 && s.director277.g; const held = ((g && g.held) || []).map(x => x && x.q).filter(q => q && q.type === 'petEnd432' && q.petId === 'cat432');
-      if (g && g.held) g.held = g.held.filter(x => !(x && x.q && x.q.type === 'petEnd432'));
-      s.pending = [...s.pending.filter(q => q.type === 'petEnd432' && q.petId === 'cat432'), ...held];
-      if (!s.pending.length) return { none: true };
-      resolvePending();
-      const b = [...document.querySelectorAll('#modal button')].find(x => /^Усыпить/.test(x.textContent.trim()));
-      b.click();
-      const o = { alive: s.pets.find(x => x.id === 'cat432').alive, title: $('#modal h2')?.textContent || '', text: $('#modal')?.textContent || '' };
+      s.pending = []; const o = {};
+      for (let i = 0; i < 3 && s.pets.find(x => x.id === 'cat432').alive; i++) {
+        advanceMonth(); close();
+        const f = s.pending.filter(q => q.type === 'petFarewell260' && q.petId === 'cat432');
+        s.pending = f;
+      }
+      o.alive = s.pets.find(x => x.id === 'cat432').alive;
+      if (s.pending.length) { resolvePending(); o.title = $('#modal h2')?.textContent || ''; o.text = $('#modal')?.textContent || ''; }
       o.dead = !!s.fix432.dead.cat432; o.next = s.fix432.next;
-      close(); return o;
+      s.pending = []; close(); return o;
     });
-    check(!r2.none && r2.alive === false && /Мотя/.test(r2.title) && /уснула спокойно/.test(r2.text), '2. «Усыпить»: смерть сейчас и прощание «уснула спокойно»', r2);
-    check(/Лукас/.test(r2.text) && /Мия/.test(r2.text), '3. в прощании — как переживают муж и дочь', r2.text);
-    check(r2.dead && r2.next && r2.next.id === 'cat432' && r2.next.at - (r2.dead ? 0 : 0) >= 0, '3. смерть дома: запомнена, «брать ли нового» назначено', r2);
+    check(r2.alive === false && /Мотя/.test(r2.title || ''), '2. смерть в срок — прощание 260', r2);
+    check(/Лукас/.test(r2.text || '') && /Мия/.test(r2.text || ''), '3. в прощании — как переживают муж и дочь', r2.text);
+    check(r2.dead && r2.next && r2.next.id === 'cat432', '3. смерть дома: запомнена, «брать ли нового» назначено', r2);
   }
   // 3. Новый питомец?
   {
     const r = await pg.evaluate(() => {
-      const z = s.fix432; z.next.at = s.clock.ticks; s.pending = [];
-      s.pets.forEach(p => { if (p.id === 'dog432') p.withYou = 9999; });
-      petMonth(); const o = { pend: s.pending.map(q => q.type) };
+      const z = s.fix432; const o = {};
+      // Дома ещё живёт свой Рекс — окна нет.
+      z.next.at = s.clock.ticks; z.next.done = false; s.pending = [];
+      petMonth(); o.withDog = s.pending.some(q => q.type === 'petNew432');
+      s.pending = []; z.next.done = false;
+      s.pets.forEach(p => { if (p.id === 'dog432') { p.alive = false; p.notes = p.notes || []; p.notes.push('Жизнь закончилась в ' + s.year + ' году.'); } });
+      petMonth(); o.pend = s.pending.map(q => q.type); o.field = (s.pending.find(q => q.type === 'petNew432') || {}).pid432;
       s.pending = s.pending.filter(q => q.type === 'petNew432');
       if (!s.pending.length) return o;
       resolvePending(); o.text = $('#modal')?.textContent || '';
@@ -169,7 +171,8 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
       b.click(); o.rec = s.log.slice(0, 3).map(e => e.title + ' — ' + e.text); close();
       return o;
     });
-    check((r.pend || []).includes('petNew432'), '3. через 4–9 мес. — окно «Новый питомец?»', r);
+    check(!r.withDog, '3. дома уже есть свой питомец — «Новый питомец?» не приходит', r);
+    check((r.pend || []).includes('petNew432') && r.field === 'cat432', '3. через 4–9 мес. — окно «Новый питомец?» (умершая — в поле pid432)', r);
     check(/Лукас:/.test(r.text || '') && /Мия/.test(r.text || ''), '3. в окне — что думают муж и дочь', r.text);
     check((r.rec || []).some(t => /^Пока без питомца/.test(t)), '3. выбор — запись «Пока без питомца»', r.rec);
   }
@@ -178,6 +181,9 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
     const r = await pg.evaluate(() => {
       const o = {};
       petDetails('cat432'); o.card = $('#modal')?.textContent || ''; close();
+      s.pets.push({ id: 'pup432', kind: 'dog', name: 'Тоша', sex38: 'm', months: 7, withYou: 7, trait: 'грызёт тапки', bond: 40, alive: false, life: 120, lastCare: -1, notes: ['Жизнь закончилась в ' + s.year + ' году.'],
+        household183: { owner: 'player', keeper: 'player', payer: 'player', country: s.country, city: residenceCity() } });
+      petDetails('pup432'); o.pup = $('#modal')?.textContent || ''; close();
       cfg432.memory.p = 1; s.fix432.dead.cat432.t = s.clock.ticks - 20; s.fix432.memT = -999;
       const n0 = s.log.length; const keep = window.sketchOpen277; window.sketchOpen277 = () => true;
       try { month432(); } finally { window.sketchOpen277 = keep; }
@@ -186,6 +192,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
     });
     check(/Годы жизни: \d{4}–\d{4}/.test(r.card) && /С вами — /.test(r.card), '4. карточка умершей: годы жизни и «с вами»', r.card);
     check(r.mem && r.rec.some(t => /^Вспомнили · Мотя/.test(t)), '4. зарисовка «Вспомнили · Мотя»', r);
+    check(/Прожил совсем недолго — 7 мес\./.test(r.pup) && !/Годы жизни/.test(r.pup), '4. питомец младше года — месяцами, без «годов жизни»', r.pup);
   }
   // 5. Бывший.
   {
@@ -198,11 +205,12 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
       s.pending = []; p.alive = false; petDeath260({ p, home: true, keeper: 'player' });
       o.pend = s.pending.map(q => q.type);
       s.pending = s.pending.filter(q => q.type === 'petEx432');
-      if (s.pending.length) { resolvePending(); o.title = $('#modal h2')?.textContent || ''; const b = [...document.querySelectorAll('#modal button')].find(x => /^Написать/.test(x.textContent.trim())); const a0 = X.inner?.affection ?? 0; b.click(); o.da = (X.inner?.affection ?? 0) - a0; close(); }
+      if (s.pending.length) { resolvePending(); o.title = $('#modal h2')?.textContent || ''; o.text = $('#modal')?.textContent || ''; const b = [...document.querySelectorAll('#modal button')].find(x => /^Написать/.test(x.textContent.trim())); const a0 = X.inner?.affection ?? 0; b.click(); o.da = (X.inner?.affection ?? 0) - a0; close(); }
       s.pending = []; return o;
     });
     check(r.sh === 'ex432' && (r.pend || []).includes('petEx432') && /Пух · Тим/.test(r.title || ''), '5. общий питомец умер — окно «Пух · Тим» бывшему', r);
     check(r.da > 0, '5. «Написать» — ближе', r);
+    check(/Пух умер\./.test(r.text || '') && /втроём/.test(r.text || ''), '5. в окне сказано, что питомец умер; общих детей нет — «втроём»', r.text);
   }
   // 6. Согласие: приют, вязка, малыш; ребёнок.
   {
@@ -249,6 +257,52 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
       return { lo, hi };
     });
     check(r.hi > r.lo, '7. сильная привязанность — семейного питомца отпускают чаще', r);
+  }
+  // 8. Шлюз без места для ответов, герой не дома, src351.
+  {
+    const r = await pg.evaluate(() => {
+      const o = {}, keepRoom = window.roomAnswer277; window.roomAnswer277 = () => false;
+      try {
+        s.pending = []; close();
+        s.pets.push({ id: 'old432', kind: 'cat', name: 'Тиша', sex38: 'm', months: 100, withYou: 90, trait: 'ворчит', bond: 60, alive: true, life: 103, lastCare: -1, notes: [],
+          household183: { owner: 'player', keeper: 'player', payer: 'player', country: s.country, city: residenceCity() } });
+        o.seen = false;
+        for (let i = 0; i < 4 && !o.seen; i++) {
+          advanceMonth();
+          if (!/^Ветеринар · Тиша/.test($('#modal h2')?.textContent || '') && s.pending[0] && s.pending[0].type === 'petEnd432' && s.pending[0].petId === 'old432') { close(); resolvePending(); }
+          if (/^Ветеринар · Тиша/.test($('#modal h2')?.textContent || '')) {
+            o.seen = true; const b = [...document.querySelectorAll('#modal button')].find(x => /^Забрать домой/.test(x.textContent.trim())); if (b) b.click();
+          }
+          close(); s.pending = s.pending.filter(q => q.type !== 'petEnd432');
+        }
+        const g = s.director277 && s.director277.g; o.held = ((g && g.held) || []).some(x => x && x.q && /432$/.test(x.q.type || ''));
+        // Новый питомец? при закрытом «стакане»: окно не теряется.
+        s.pets.forEach(p => { if (p.alive) p.alive = false; });
+        const z = st432(); z.dead.old432 = { t: s.clock.ticks, y: s.year }; z.next = { id: 'old432', at: s.clock.ticks, done: false };
+        s.pending = []; o.newSeen = false;
+        for (let i = 0; i < 2 && !o.newSeen; i++) {
+          advanceMonth(); o.dbg = [$('#modal h2')?.textContent || '', s.pending.map(q => q.type), JSON.stringify(z.next), s.clock.ticks];
+          o.newSeen = /^Новый питомец\?/.test($('#modal h2')?.textContent || '') || s.pending.some(q => q.type === 'petNew432');
+          if (!o.newSeen) { close(); s.pending = []; }
+        }
+        o.newHeld = ((g && g.held) || []).some(x => x && x.q && x.q.type === 'petNew432');
+        close(); s.pending = [];
+        // Герой не дома — окна нет.
+        const keepAway = window.heroAway416; window.heroAway416 = () => ({ why: 'service', text: 'на службе' });
+        try {
+          s.pets.push({ id: 'old2_432', kind: 'cat', name: 'Сима', sex38: 'f', months: 100, withYou: 90, trait: 'спит', bond: 60, alive: true, life: 102, lastCare: -1, notes: [],
+            household183: { owner: 'player', keeper: 'player', payer: 'player', country: s.country, city: residenceCity() } });
+          month432(); o.away = s.pending.some(q => q.type === 'petEnd432' && q.petId === 'old2_432');
+        } finally { window.heroAway416 = keepAway; }
+        s.pending = [];
+      } finally { window.roomAnswer277 = keepRoom; }
+      o.src = typeof src351 !== 'undefined' && src351.some(x => x[0] === 'fixes432' && x[1] === 'Питомцы');
+      return o;
+    });
+    check(r.seen && !r.held, '8. «Стакан» ответов закрыт — «Ветеринар» всё равно приходит, в отложенных шлюза окон 432 нет', r);
+    check(r.newSeen && !r.newHeld, '8. «Стакан» закрыт — «Новый питомец?» приходит', r);
+    check(!r.away, '8. герой не дома — «Ветеринар» не приходит', r);
+    check(r.src, '8. «Что изменилось» 351 — подпись «Питомцы» для fixes432', r);
   }
   check(!errors.length, 'ошибок страницы нет', errors);
   await ctx.close(); await browser.close();
