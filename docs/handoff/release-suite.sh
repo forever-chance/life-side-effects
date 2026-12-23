@@ -360,6 +360,9 @@ run verify415_visible env INF=off node tools/verify415_visible.js
 # 419 «Наследство — карточкой»: окно дела о наследстве — карточка 273, «Вам достанется» = рост счёта после «Принять свою долю», налог 341, брат героя без семьи — наследник герой.
 run verify419_estate.inf node tools/verify419_estate.js
 run verify419_estate env INF=off node tools/verify419_estate.js
+# 430 «Айдол после службы»: месяцы службы не старят группу, после службы — без распада до возвращения, пауза кончается сама, починка распада сразу после службы.
+run verify430_idol.inf node tools/verify430_idol.js
+run verify430_idol env INF=off node tools/verify430_idol.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
