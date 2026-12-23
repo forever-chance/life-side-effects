@@ -1,0 +1,92 @@
+/* Сборка 426 «Интерфейс: хвосты». Только вид. */
+
+/* «Люди»: «Ещё фильтры» и действия в карточке списка */
+details.more426{margin:0 0 10px}
+details.more426>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px}
+details.more426>summary small{font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.contact-filters64.filters426{margin:4px 0 0}
+.filters426 label.check426{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;grid-column:1/-1}
+.filters426 label.check426 input{width:auto;min-height:0;margin:0;flex:none}
+.act426{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.act426>button{margin:0}
+.act426>button:disabled{opacity:.55;cursor:default}
+.act426>.why426{flex:1 1 100%;margin:0;font-size:12px;line-height:1.35;color:var(--muted)}
+.act426>.why426>span{display:block;overflow-wrap:anywhere}
+html.oil393 .center .ppl39313>article.person-card>.act426{order:7}
+
+/* «Как там живут» у фильтра «Страна» */
+html.oil393 #app .path-filters label>button.ref426,.path-filters label>button.ref426{display:block;width:auto;min-height:0;margin:4px 0 0;padding:4px 0;background:none;border:0;box-shadow:none;clip-path:none;font:400 13px Lora,serif;letter-spacing:0;text-transform:none;text-decoration:underline;text-align:left;color:var(--muted);cursor:pointer}
+
+/* Панели: строки уходят под полосу бумаги, пока ниже есть продолжение (класс ставит fixes426.js) */
+html.oil393{--edge426:#141517}
+html.oil393.day{--edge426:#e3dac9}
+html.oil393 #app :is(.left,.center).game-panel.under426::after{content:"";display:block;position:sticky;z-index:4;height:22px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--edge426) 60%)}
+html.oil393 #app .center.game-panel.under426::after{bottom:-30px;margin:0 -30px -22px}
+html.oil393 #app .left.game-panel.under426::after{bottom:-26px;margin:0 -26px -22px}
+@media(max-width:1000px){
+ html.oil393 #app :is(.left,.center).game-panel.under426::after{bottom:-22px;margin:0 -18px -22px -22px}
+}
+
+/* Широкий экран и планшет: шапка и часы ниже (телефон — как был, 393.2) */
+@media(min-width:701px){
+ html.oil393 #app.playing>header{padding-top:5px;padding-bottom:6px;min-height:0}
+ html.oil393 #app.playing .brand-logo37 img{width:36px!important;height:36px!important}
+ html.oil393 #app.playing .brand-logo37::before{content:"Побочные эффекты";white-space:nowrap;font-size:15px}
+ html.oil393 #app.playing .brand-logo37::after{font-size:15px}
+}
+@media(min-width:1001px){
+ html.oil393 #app .clock-bar{padding-top:8px!important;padding-bottom:8px!important}
+}
+@media(min-width:701px) and (max-width:1000px){
+ html.oil393 #app .clock-bar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"d c t"!important;gap:8px 12px!important;padding:8px 18px!important;align-items:center}
+ html.oil393 #app .clock-bar>div:first-child{grid-area:d;height:auto!important;min-width:0;justify-content:center}
+ html.oil393 #app .clock-bar>div:first-child>strong{font-size:22px!important;line-height:24px}
+ /* «Пауза · N лет» не нужна: возраст рядом с месяцем, как на телефоне */
+ html.oil393 #app .clock-bar>div:first-child>small{display:none}
+ html.oil393 #app .clock-bar .chg351-chip{margin-top:1px;padding-top:1px;padding-bottom:1px}
+ html.oil393 #app .clock-bar>small{display:none}
+ html.oil393 #app .clock-bar>.clock-controls{grid-area:c;height:auto!important;display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start;min-width:0}
+ html.oil393 #app .clock-bar>.clock-controls button{padding-left:7px!important;padding-right:7px!important;min-width:0}
+ html.oil393 #app .clock-bar>.clock-controls button.primary{padding-left:10px!important;padding-right:10px!important}
+ html.oil393 #app .clock-bar>.clock-tools69{grid-area:t;display:flex;gap:4px;align-items:center}
+ html.oil393 #app .clock-bar .clock-search61{font-size:13px!important;padding:6px 8px!important}
+}
+@media(min-width:701px) and (max-width:819px){
+ html.oil393 #app .clock-bar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"d t" "c c"!important;row-gap:6px!important}
+}
+
+/* Маленький телефон: у человека две просьбы и больше — верх карточки плотнее, строка «Ещё» на первом экране */
+@media(max-width:380px){
+ html.oil393 #modal:has(.need273>.fix273~.fix273) dl.top273>.row273:last-child:nth-child(odd){grid-column:1/-1}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) dl.top273>.row273{padding-top:4px;padding-bottom:4px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) dl.top273{margin-top:8px;margin-bottom:6px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .need273{margin-top:4px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .need273>h4{margin:4px 0}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .need273>.fix273{min-height:0;margin:4px 0;padding-top:5px;padding-bottom:5px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .main273{margin-top:6px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .set273{margin-top:4px}
+ html.oil393 #modal:has(.need273>.fix273~.fix273) .set273>h4{margin:6px 0 4px}
+}
+
+/* «География», выбранная страна: карта и города — цветами «Масла» (карта мира 393.1) */
+html.oil393 .geo3931 svg.atlas-map89{background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:0;clip-path:var(--tornS);padding:6px;box-sizing:border-box}
+html.oil393 .geo3931 svg.atlas-map89 path,html.oil393 .geo3931 svg.atlas-map89 circle,html.oil393 .geo3931 svg.atlas-map89 rect{stroke:var(--page)}
+html.oil393 .geo3931 svg.atlas-map89>path.atlas-land89{fill:color-mix(in srgb,var(--tx) 14%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89>path.atlas-lived89{fill:color-mix(in srgb,var(--a1) 55%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89>path.atlas-current89{fill:color-mix(in srgb,var(--a1) 75%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89>path.atlas-visited89{fill:color-mix(in srgb,var(--a2) 45%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89>path.atlas-birth89{fill:color-mix(in srgb,#96652e 55%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89 g .atlas-birth89{fill:#96652e}
+html.oil393 .geo3931 svg.atlas-map89 g .atlas-lived89{fill:var(--a1)}
+html.oil393 .geo3931 svg.atlas-map89 g .atlas-visited89{fill:var(--a2)}
+html.oil393 .geo3931 svg.atlas-map89 g .atlas-current89{fill:var(--a3)}
+html.oil393 .geo3931 svg.atlas-map89 g .atlas-land89{fill:color-mix(in srgb,var(--tx) 30%,transparent)}
+html.oil393 .geo3931 svg.atlas-map89 [role="button"]:is(:hover,:focus-visible){stroke:var(--tx);stroke-width:1.5}
+html.oil393 .geo3931 svg.atlas-map89 g[role="button"]:focus-visible>:not(title){stroke:var(--tx)}
+html.oil393 .geo3931 .atlas-country89 details.atlas-city89{border-top:1px dashed var(--line);margin:0;padding:2px 0}
+html.oil393 .geo3931 .atlas-city89>summary{min-height:36px}
+html.oil393 .geo3931 .atlas-city-body89{background:color-mix(in srgb,var(--tx) 5%,transparent);border-radius:0}
+
+/* «Новая жизнь»: плашка имени переносится целыми частями (oil39313.js) */
+html.oil393 main.nl39313 .nm39313 .nm426,html.oil393 main.nl39313 .nm39313 .ag426{display:inline-block;max-width:100%}
+@media(max-width:600px){html.oil393 main.nl39313 .side39313 .nm39313{font-size:19px}}

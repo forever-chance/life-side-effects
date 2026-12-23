@@ -83,7 +83,7 @@ function sideIntro(main){
  bp.classList.toggle('rnd',!ch);
  var nm=D.getElementById('name'),name=nm&&nm.value.trim()?nm.value.trim():'Имя — по воле случая';
  var ag=D.getElementById('startAge'),av=ag?Number(ag.value)||0:0;
- var plq=side.querySelector('.nm39313'),t=name+' · '+(av>0?av:'с рождения');if(plq.textContent!==t)plq.textContent=t;
+ var plq=side.querySelector('.nm39313'),age=av>0?String(av):'с рождения',t=name+' · '+age;if(plq.textContent!==t){/* 426: имя и «· возраст» — целыми частями, «с рождения» не рвётся */plq.textContent='';plq.appendChild(el('span','nm426',name+' ·'));plq.appendChild(D.createTextNode(' '));plq.appendChild(el('span','ag426',age));}
  var parts=[selText('country'),selText('background')].filter(Boolean),note=parts.join(' · ')+(ch?'':'. Облик выберет случай.');
  if(!/\.$/.test(note))note+='.';
  var n=side.querySelector('.note39313');if(n.textContent!==note)n.textContent=note;

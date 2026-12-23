@@ -433,7 +433,7 @@ function compare(name, out) {
     if (k === 'vacancies') continue; // список сверяется по вакансиям ниже
     const lost = b.labels.filter(l => !n.labels.some(m => m.label === l.label)).map(l => l.label);
     check(`${name} · панель ${k}: ни одна кнопка не потерялась`, !lost.length, { lost });
-    const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !(EXTRA[k] && EXTRA[k].test(l)) && !/^Формат работы · /.test(l)); /* 336 */
+    const extra = n.labels.filter(m => !b.labels.some(l => l.label === m.label)).map(m => m.label).filter(l => !(EXTRA[k] && EXTRA[k].test(l)) && !/^Формат работы · /.test(l) && !/^Как (здесь|там) живут$/.test(l)); /* 336; 426: справка о стране у фильтра «Страна» */
     check(`${name} · панель ${k}: новые кнопки — только оговорённые`, !extra.length, extra);
   }
   for (const k of Object.keys(PANEL)) {
