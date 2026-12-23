@@ -5,7 +5,7 @@
 // открытии и подсказка «В прошлый раз вы выбрали …» в окне того же вида, пока решение не принято снова.
 // Прежняя сборка поле fork439 не читает. Отрисовка s не пишет, Math.random не тратится.
 // Под navigator.webdriver всё — только с window.__fork439On (без флага s и хранилище побайтово).
-const B439={},Z439={mark:null};
+const B439={},Z439={mark:null,prot:new Map()};
 function on439(){try{return !navigator.webdriver||!!window.__fork439On;}catch(e){return false;}}
 function life439(id){
  if(typeof s!=='undefined'&&s&&s.saveId===id)return s;
@@ -23,7 +23,21 @@ function when439(life,t){
 }
 function kind439(k){return T439.kind[k]||T439.kindAny;}
 function group439(k){return cfg439.group[k]||k;}
-function person439(life,id){const p=(life?.people||[]).find(q=>q&&q.id===id);return p?String(p.name||'').split(' ')[0]:'';}
+function personOf439(life,id){return id==null?null:(life?.people||[]).find(q=>q&&q.id===id)||null;}
+// Личное имя (в jp, kr, cn первое слово — фамилия): given27536, иначе имя целиком.
+function person439(life,id){
+ const p=personOf439(life,id);if(!p)return '';
+ try{if(typeof given27536==='function'){const g=given27536(p);if(g)return String(g);}}catch(e){}
+ return String(p.name||'');
+}
+// Человек в заголовке окна: кусок между « · » — его полное или личное имя целиком, или заголовок начинается с имени.
+function nameIn439(title,p){
+ if(!p)return false;
+ const names=[String(p.name||'').trim()];
+ try{if(typeof given27536==='function'){const g=String(given27536(p)||'').trim();if(g)names.push(g);}}catch(e){}
+ const ok=names.filter(Boolean),segs=String(title||'').split(' · ').map(x=>x.trim());
+ return segs.some(x=>ok.includes(x))||ok.some(n=>String(title||'').startsWith(n+' '));
+}
 function country439(cc){try{return (countries[cc]&&countries[cc].name)||'';}catch(e){return '';}}
 // Что выбрали — только сам выбор, без того, что было потом.
 function pick439(life,r){
@@ -35,32 +49,51 @@ function pick439(life,r){
  return t||'';
 }
 function what439(life,r){
- const k=kind439(r.kind),p=pick439(life,r);
- return (p?k.toLowerCase()+' — '+p:k.toLowerCase());
+ const k=kind439(r.kind).toLowerCase(),p=pick439(life,r);
+ return p?k+': '+p:k;
+}
+// Решение игрока, где правда можно выбрать иначе.
+function mine439(r){return !!r&&r.by==='player'&&!cfg439.skip.includes(r.kind);}
+// Отступ по виду: тик развилки — когда решение исполнилось.
+function lead439(life,r){
+ const v=cfg439.lead[r.kind];
+ if(v==='wed359'){
+  const cc=r.ctx?.cc||life?.country;let L=null;
+  try{L=(typeof wed359Country!=='undefined'&&wed359Country[cc]?.lead)??(typeof wed359Def!=='undefined'?wed359Def.lead:null);}catch(e){L=null;}
+  return (Number.isFinite(+L)?+L:9)+1;
+ }
+ return Number.isFinite(+v)?+v:0;
 }
 // Ближайшая годовая копия этой ветки до решения (строго раньше тика развилки), живая.
-function point439(id,life,r){
+// Не позже r.t − lead; такой нет — ближайшая раньше развилки с пометкой late (решение могло быть уже принято).
+function point439(id,life,r,list){
  if(!r||!Number.isFinite(+r.t)||typeof points27574!=='function'||typeof line27574!=='function')return null;
- const inLine=line27574(life);
- let best=null;
- for(const p of points27574(id)){
+ const inLine=line27574(life),edge=+r.t-lead439(life,r);
+ let best=null,near=null;
+ const better=(a,p)=>!a||p.t>a.t||p.t===a.t&&p.c>a.c;
+ for(const p of list||points27574(id)){
   if(p.kind!=='y'||p.dead||!inLine(p)||!(p.t<+r.t))continue;
-  if(!best||p.t>best.t||p.t===best.t&&p.c>best.c)best=p;
+  if(p.t<=edge){if(better(best,p))best=p;}
+  else if(better(near,p))near=p;
  }
- return best;
+ if(best)return best;
+ return near?{...near,late:true}:null;
 }
 // Можно ли вернуться к развилке: {ok, why, p, when, n}.
 function state439(id,life,r){
  if(!life||!r)return {ok:false,why:T439.noPoint};
  if(life.dead&&life.continued274)return {ok:false,why:T439.continued};
+ if(!mine439(r))return {ok:false,why:T439.notYou};
  const p=point439(id,life,r);
  if(!p)return {ok:false,why:T439.noPoint};
  const when=typeof monthYear27574==='function'?monthYear27574({year:p.y,clock:{month:p.m}}):String(p.y);
- return {ok:true,p,when,n:mon439(Math.max(1,+r.t-p.t))};
+ return {ok:true,p,when,n:mon439(Math.max(1,+r.t-p.t)),late:!!p.late};
 }
 // Главные развилки жизни (как в итогах 309 и «Траектории»).
 function top439(life,n){
- try{return typeof forkSummary306==='function'?forkSummary306(life,n||cfg439.list)||[]:[];}catch(e){return [];}
+ let L=[];
+ try{L=typeof forkSummary306==='function'?forkSummary306(life,cfg439.pool)||[]:[];}catch(e){L=[];}
+ return L.filter(x=>mine439(rec439(life,x.i))).slice(0,n||cfg439.list);
 }
 function forkLine439(id,life,x){
  const r=rec439(life,x.i);if(!r)return null;
@@ -81,7 +114,7 @@ function forksMenu439(id,from){
  if(!lines.length){show(T439.listTitle,who+'. '+T439.noForks,[{label:from==='lives'?T439.back:T439.close,fn:back}]);return;}
  show(T439.listTitle,T439.listText(who),[
   ...lines.map(L=>L.st.ok
-   ?{label:L.label,hint:[L.pick,T439.goWhen(L.st.when,L.st.n)].filter(Boolean).join(' · '),fn:()=>forkAsk439(id,L.r.i,from)}
+   ?{label:L.label,hint:[L.pick,T439.goWhen(L.st.when,L.st.n,L.st.late)].filter(Boolean).join(' · '),fn:()=>forkAsk439(id,L.r.i,from)}
    :{label:L.label,hint:L.pick,disabled:true,why:L.st.why,fn:()=>{}}),
   {label:from==='lives'?T439.back:T439.close,fn:back}]);
 }
@@ -100,7 +133,7 @@ function forkAsk439(id,i,from,agreed=false){
  const who=`${life.name||''} ${life.surname||''}`.trim(),what=what439(life,r);
  const alive=life.dead&&!st.p.dead?T439.askAlive(life.gender==='f'):'';
  const back=from==='lives'||from==='list'?()=>forksMenu439(id,from==='lives'?'lives':'list'):()=>{};
- show(T439.askTitle,T439.askText(who,what,st.when,st.n,when439(life,r.t),alive),[
+ show(T439.askTitle,T439.askText(who,what,st.when,st.n,when439(life,r.t),alive,st.late),[
   {label:T439.askGo(st.when),fn:()=>{forkGo439(id,i);}},
   {label:T439.askCancel,fn:back}]);
 }
@@ -108,7 +141,7 @@ function forkGo439(id,i){
  if(!on439())return null;
  const life=life439(id),r=rec439(life,i),st=state439(id,life,r);
  if(!st.ok){toast(st.why);return null;}
- Z439.mark={v:439,i:r.i,k:r.k,kind:r.kind,t:+r.t,at:st.p.t,what:what439(life,r),pick:pick439(life,r),name:person439(life,(r.who||[])[0]),told:0};
+ Z439.mark={v:439,i:r.i,k:r.k,kind:r.kind,t:+r.t,at:st.p.t,what:what439(life,r),pick:pick439(life,r),pid:(r.who||[])[0]??null,late:st.late?1:0,told:0};
  let job;
  try{job=pointRestore27574(id,st.p.key);}
  catch(e){Z439.mark=null;throw e;}
@@ -134,7 +167,7 @@ function told439(){
  F.told=1;
  const push=typeof ctx277!=='undefined'&&Array.isArray(ctx277);
  if(push)ctx277.push('fork439');
- try{log(T439.recTitle(kind439(F.kind)),T439.recText(F.what||kind439(F.kind).toLowerCase(),F.pick||''),'Жизнь');}
+ try{log(T439.recTitle(kind439(F.kind)),T439.recText(F.what||kind439(F.kind).toLowerCase()),'Жизнь');}
  finally{if(push){const j=ctx277.lastIndexOf('fork439');if(j>=0)ctx277.splice(j,1);}}
  try{save();}catch(e){}
 }
@@ -163,7 +196,8 @@ function put439(){
  const g=group439(F.kind),h=d.querySelector('h2');if(!h)return false;
  let match=false;
  try{match=typeof winIs403==='function'&&winIs403(cfg439.win[g]||[]);}catch(e){match=false;}
- if(!match&&cfg439.people.includes(g)&&F.name)match=String(h.textContent||'').includes(F.name);
+ // У решений о людях — ещё и этот человек: по id развилки, имя целиком.
+ if(match&&cfg439.people.includes(g)&&F.pid!=null){const p=personOf439(s,F.pid);if(p&&!nameIn439(h.textContent,p))match=false;}
  if(!match)return false;
  h.insertAdjacentHTML('afterend',`<p class="fork439-hint" data-card273 role="note"><b>${esc(T439.hintHead)}.</b> ${esc(T439.hint(F.pick))}</p>`);
  style439();
@@ -197,7 +231,7 @@ function goRow439(id,life,f){
  const st=r?state439(id,life,r):{ok:false,why:T439.noPoint};
  const e=typeof esc==='function'?esc:(x=>String(x));
  return st.ok
-  ?`<div class="fork439-row"><button type="button" class="fork439-go" onclick="forkAsk439('${e(id)}',${+f.i},'finale')">${e(T439.go)}</button><small>${e(T439.goWhen(st.when,st.n))}</small></div>`
+  ?`<div class="fork439-row"><button type="button" class="fork439-go" onclick="forkAsk439('${e(id)}',${+f.i},'finale')">${e(T439.go)}</button><small>${e(T439.goWhen(st.when,st.n,st.late))}</small></div>`
   :`<div class="fork439-row"><button type="button" class="fork439-go" disabled aria-disabled="true">${e(T439.go)}</button><small>${e(st.why)}</small></div>`;
 }
 if(typeof finaleHTML309==='function'){
@@ -259,14 +293,33 @@ function lives439(seen){
 // ---------- копии перед главными развилками не прореживаются ----------
 // 275.74 у завершённой жизни оставляет две последние годовые копии, у живой — по одной на пять лет. Копия перед каждой
 // из главных развилок (не больше cfg439.protect) остаётся. Нехватка места (trimPoints27574) — по-прежнему первым делом.
-function protect439(id){
- const keep=new Set();
- const life=life439(id);
- if(!life||life.dead&&life.continued274)return keep;
- for(const x of top439(life,cfg439.protect)){
-  const r=rec439(life,x.i),p=r&&point439(id,life,r);
-  if(p)keep.add(p.key);
+// Пороги защиты (тики развилок с отступом и линия ветки) помнятся по отпечатку основной записи (fingerprint275):
+// завершённую жизнь не нужно распаковывать на каждом проходе sweep27566. Открытая жизнь — по тику и журналу 306.
+function plan439(id){
+ let key=null,life=null;
+ if(typeof s!=='undefined'&&s&&s.saveId===id){key='s:'+(s.clock?.ticks??0)+':'+(s.forks306?.seq??0)+':'+(s.branch27574||'');life=s;}
+ else{
+  let raw=null;try{raw=localStorage.getItem(LIFE_PREFIX+id);}catch(e){raw=null;}
+  if(typeof raw!=='string')return null;
+  key='f:'+(typeof fingerprint275==='function'?fingerprint275(raw):raw.length);
  }
+ const c=Z439.prot.get(id);
+ if(c&&c.key===key)return c.plan;
+ if(!life)life=life439(id);
+ let plan=null;
+ if(life&&!(life.dead&&life.continued274)){
+  const fork=top439(life,cfg439.protect).map(x=>rec439(life,x.i)).filter(Boolean);
+  plan={line:{branch27574:life.branch27574,branchUp27574:life.branchUp27574},country:life.country,rs:fork.map(r=>({t:r.t,kind:r.kind,ctx:r.ctx?{cc:r.ctx.cc}:null}))};
+ }
+ Z439.prot.set(id,{key,plan});
+ return plan;
+}
+function protect439(id){
+ const keep=new Set(),plan=plan439(id);
+ if(!plan||!plan.rs.length)return keep;
+ const list=points27574(id);
+ const L={...plan.line,country:plan.country};
+ for(const r of plan.rs){const p=point439(id,L,r,list);if(p)keep.add(p.key);}
  return keep;
 }
 if(typeof thin27574==='function'){
@@ -279,6 +332,19 @@ if(typeof thin27574==='function'){
   del27574=function(k){return keep.has(k)?false:del.apply(this,arguments);};
   try{return B439.thin27574.call(this,id,...a);}
   finally{del27574=del;}
+ };
+}
+// room27574 (место перед новой годовой копией) удаляет свои самые старые копии — защищённые уходят последними.
+if(typeof room27574==='function'){
+ B439.room27574=room27574;
+ room27574=function(id,...a){
+  let keep=null;
+  try{if(on439())keep=protect439(id);}catch(e){keep=null;}
+  if(!keep||!keep.size||typeof points27574!=='function')return B439.room27574.call(this,id,...a);
+  const pts=points27574;
+  points27574=function(x,...b){const L=pts.call(this,x,...b);return x===id?L.map(p=>keep.has(p.key)?{...p,y:1e9+p.y}:p):L;};
+  try{return B439.room27574.call(this,id,...a);}
+  finally{points27574=pts;}
  };
 }
 // Открытие страницы прежним путём (жизнь уже восстановлена saves.js): запись о возврате.

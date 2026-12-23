@@ -112,11 +112,28 @@ const errs = pg => pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
     // «Траектория»: кнопка
     const traj = await pg.evaluate(() => { try { return trajectoryView16().includes('fork439-list'); } catch (e) { return String(e); } });
     check(traj === true, '1. «Траектория» — «Вернуться к развилке…»', traj);
+    const sel = await pg.evaluate(() => {
+      const lf = put306('moveCity', { pick: { city: 'Где-то' }, by: 'life', k: 'moveCity|t439' });
+      const pk = put306('promo', { pick: { t: 'Старший' }, by: 'player', k: 'promo|t439' });
+      const ids = top439(s, 30).map(x => x.i);
+      const out = { life: !!lf && !ids.includes(lf.i), promo: !!pk && !ids.includes(pk.i), why: lf ? state439(s.saveId, s, lf).why : '' };
+      s.forks306.list = s.forks306.list.filter(q => q !== lf && q !== pk);
+      const ys = points27574(s.saveId).filter(p => p.kind === 'y').sort((a, b) => a.t - b.t);
+      const first = ys[0], second = ys[1];
+      out.lead = lead439(s, { kind: 'wed', ctx: { cc: 'ru' } });
+      const a = point439(s.saveId, s, { t: second.t + 2, kind: 'wed', ctx: { cc: 'ru' } });
+      const b = point439(s.saveId, s, { t: first.t + 2, kind: 'wed', ctx: { cc: 'ru' } });
+      out.early = a && a.t === first.t && !a.late; out.late = b && b.t === first.t && b.late === true;
+      out.st = state439(s.saveId, s, { t: first.t + 2, kind: 'wed', by: 'player', ctx: { cc: 'ru' } });
+      return out;
+    });
+    check(sel.life && sel.promo && /не вы/.test(sel.why), '1. в списке только решения игрока (без повышений и решений «жизни»), чужое — серое с причиной', sel);
+    check(sel.lead >= 5 && sel.early && sel.late && sel.st.ok && sel.st.late, '1. отступ по виду: свадьба — копия до помолвки, иначе ближайшая с оговоркой', sel);
     const list = await pg.evaluate(() => { forksMenu439(s.saveId, 'list'); return __modal(); });
     const opt = list.opts.find(o => /Новая работа/.test(o.t));
     check(list.open && list.title === 'Вернуться к развилке' && opt && !opt.d && /вернётесь в .+, за \d+ месяц/.test(list.text), '1. список: развилка с копией до решения, «вернётесь в …, за N до решения»', list);
     const ask = await pg.evaluate(() => { __click('Новая работа'); return __modal(); });
-    check(ask.open && ask.title === 'Прожить заново?' && /прежний ход жизни/.test(ask.text) && /Курьер/.test(ask.text), '1. подтверждение: что будет и что останется', ask);
+    check(ask.open && ask.title === 'Прожить заново?' && /перед возвратом/.test(ask.text) && /решение встанет снова/.test(ask.text) && /Курьер/.test(ask.text) && !/ — .* — /.test(ask.text.split('Решение:')[1]?.split('.')[0] || ''), '1. подтверждение: что будет и что останется', ask);
     const P = await pg.evaluate(({ id, F }) => { const life = s, r = rec439(life, F.i), p = point439(id, life, r); return p && { t: p.t, key: p.key }; }, { id, F });
     check(P && P.t < F.t, '1. выбрана копия раньше решения', { P, F });
     await pg.evaluate(async () => { __click('^Прожить заново'); await new Promise(r => setTimeout(r, 50)); await __idle(); await new Promise(r => setTimeout(r, 50)); __close(); });
@@ -148,6 +165,19 @@ const errs = pg => pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
     });
     check(/В прошлый раз вы выбрали: Курьер · Тестовая компания/.test(h.job) && !h.other, '2. подсказка в окне того же вида, не в чужом', h);
     check(h.pure, '2. подсказка s не пишет');
+    const love = await pg.evaluate(async () => {
+      const keep = s.fork439, p = (s.people || []).find(q => q && q.name && q.name.includes(' '));
+      if (!p) return { skip: 1 };
+      s.fork439 = { ...keep, kind: 'pair', pid: p.id, pick: 'быть вместе' };
+      const g = typeof given27536 === 'function' ? given27536(p) : p.name;
+      const at = async title => { show(title, 'Проверка', [{ label: 'Хорошо', fn: () => {} }]); await new Promise(r => setTimeout(r, 20)); const x = !!document.querySelector('#modal .fork439-hint'); closeModal(); return x; };
+      const out = { job: await at('Предложение о работе · Инженер'), boss: await at('Предложение руководителя'), study: await at('Предложение о месте · Вуз'), mine: await at('Обсудить отношения · ' + g), other: await at('Обсудить отношения · Ким'), part: await at('Обсудить отношения · ' + g.slice(0, 2)) };
+      s.fork439 = keep;
+      return out;
+    });
+    check(love.skip || (!love.job && !love.boss && !love.study && love.mine && !love.other && !love.part), '2. подсказка о паре — не в окнах работы и учёбы, только об этом человеке (имя целиком)', love);
+    const st2 = await pg.evaluate(async () => { show('Предложение о месте · Вуз', 'Проверка', [{ label: 'Хорошо', fn: () => {} }]); await new Promise(r => setTimeout(r, 20)); const x = !!document.querySelector('#modal .fork439-hint'); closeModal(); return x; });
+    check(!st2, '2. подсказка о работе — не в окне учёбы');
     const h2 = await pg.evaluate(async () => { __fork(); show('Предложение о работе · Тест', 'Проверка', [{ label: 'Хорошо', fn: () => {} }]); await new Promise(r => setTimeout(r, 20)); const x = !!document.querySelector('#modal .fork439-hint'); closeModal(); return x; });
     check(!h2, '2. решение принято снова — подсказки нет');
 
@@ -172,6 +202,28 @@ const errs = pg => pg.__errors.filter(e => !KNOWN_ERRORS.test(e));
     check(dead, '4. жизнь завершена');
     const th = await pg.evaluate(({ f }) => { const id = s.saveId; thin27574(id, null, points27574Cfg.deadKeep); const r = rec439(s, f.i); const p = point439(id, s, r); return { p: !!p, n: points27574(id).filter(x => x.kind === 'y').length }; }, { f });
     check(th.p && th.n >= 3, '4. копия перед развилкой не прореживается у завершённой жизни (две последние + перед развилкой)', th);
+    const perf = await pg.evaluate(() => {
+      const id = s.saveId, keepS = s; const N = 10; let cold = 0, warm = 0;
+      // как у не открытой жизни: s — другая (не та же жизнь), запись читается из хранилища
+      s = { ...keepS, saveId: '__other439' };
+      try {
+        for (let i = 0; i < N; i++) { Z439.prot.clear(); const a = performance.now(); thin27574(id, null, points27574Cfg.deadKeep); cold += performance.now() - a; }
+        for (let i = 0; i < N; i++) { const a = performance.now(); thin27574(id, null, points27574Cfg.deadKeep); warm += performance.now() - a; }
+      } finally { s = keepS; }
+      return { cold: +(cold / N).toFixed(2), warm: +(warm / N).toFixed(2) };
+    });
+    console.log('     замер thin27574 завершённой жизни, мс на вызов: без памяти ' + perf.cold + ', с памятью ' + perf.warm);
+    check(perf.warm < perf.cold, '4. защита помнится по отпечатку записи — повторный проход не распаковывает жизнь', perf);
+    const room = await pg.evaluate(() => {
+      const id = s.saveId, keep = protect439(id), own = points27574(id).filter(p => p.kind === 'y').sort((a, b) => a.y - b.y || a.c - b.c);
+      const prot = own.find(p => keep.has(p.key)); if (!prot || own.length < 2) return { skip: own.length, k: keep.size };
+      const share = idb27574() ? points27574Cfg.idbShare : points27574Cfg.lsShare, Q = 1e9;
+      const sp = spaceNow27574; spaceNow27574 = () => ({ quota: Q, total: share * Q + 1 });
+      let ok; try { ok = room27574(id, 0); } finally { spaceNow27574 = sp; }
+      const after = points27574(id).map(p => p.key);
+      return { ok, protLeft: after.includes(prot.key), gone: own.length - after.filter(k => own.some(p => p.key === k)).length, oldestProt: own[0].key === prot.key };
+    });
+    check(room.ok && room.protLeft && room.gone === 1, '4. room27574: защищённая копия уходит последней', room);
     const fin = await pg.evaluate(({ f }) => {
       const d = { facts: [], titles: [], people: [], forks: [{ head: '2028 · Новая работа', pick: 'Курьер', alt: [], label: 'Иначе', what: 'что-то', i: f.i, t: f.t, kind: 'job', k: f.k }, { head: 'x', pick: 'y', alt: [], label: 'l', what: 'w', i: 99999, t: 1, kind: 'job', k: 'z' }] };
       const html = finaleHTML309(d); const div = document.createElement('div'); div.innerHTML = html;
