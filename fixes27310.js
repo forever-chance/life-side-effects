@@ -64,8 +64,8 @@ const on27310=!!T27310;
 
 // ---------- мелочи ----------
 function tick27310(){return s?.clock?.ticks||0;}
-function since27310(t){try{return typeof sinceMonth273==='function'?sinceMonth273(t):'через '+Math.max(1,t-tick27310())+' мес.';}catch(e){return '';}}
-function pct27310(p){return Math.round(Math.max(0,Math.min(1,Number(p)||0))*100)+'%';}
+function since27310(t){try{return since436(t)/* 436 */;}catch(e){return '';}}
+function pct27310(p){return pct436(p)/* 436 */;}
 function given27310(p){try{return typeof given27536==='function'?given27536(p):String(p?.name||'').split(/\s+/)[0];}catch(e){return p?.name||'';}}
 function cap27310(x){x=String(x||'');return x.charAt(0).toUpperCase()+x.slice(1);}
 // <м|ж> — род человека окна (o.p), [м|ж] — род героя; {K} — поля o.

@@ -53,7 +53,7 @@ function calm2738(key,fn){
 function rg2738(X){try{return typeof roleGenitive268==='function'?roleGenitive268(X):'близкого';}catch(e){return 'близкого';}}
 function kin2738(X){try{return typeof kinLabel2757==='function'?kinLabel2757(X):X.role;}catch(e){return X?.role||'';}}
 function when2738(t){try{return typeof inMonth273==='function'?inMonth273(t):'через '+Math.max(1,t-tick2738())+' мес.';}catch(e){return '';}}
-function since2738(t){try{return typeof sinceMonth273==='function'?sinceMonth273(t):'через '+Math.max(1,t-tick2738())+' мес.';}catch(e){return '';}}
+function since2738(t){try{return since436(t)/* 436 */;}catch(e){return '';}}
 
 // ---------- 1. Чей питомец ----------
 function own2738(p){return p?.household183?.owner??'player';}

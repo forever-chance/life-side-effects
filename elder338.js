@@ -266,7 +266,7 @@ function shiftWhy338(P,q){
 function askShift338(P,q){
  const z=st338(),t=tick338(),key='kin|'+P.id+'|'+q.id;
  if(shiftWhy338(P,q))return false;
- const n=fin338(z.n[key]),odds=kinOdds338(P,q),ok=h338(key+'|'+n)<odds,h=shiftHours338(P);
+ const n=fin338(z.n[key]),odds=kinOdds338(P,q),ok=chance436('338|'+key+'|'+n,odds).ok/* 436: тот же бросок h2752('338|'+ключ) */,h=shiftHours338(P);
  z.n[key]=n+1;
  if(!ok){z.no[key]=t+elder338Cfg.kin.retry;rec338('shiftNo',{p:P,k:q});rel338(q,{strain:1});return false;}
  P.care338??={};P.care338.kin=(P.care338.kin||[]).filter(x=>x.id!==q.id);
@@ -326,7 +326,7 @@ function applySplit338(c,list){
 function askSplit338(P,q){
  const z=st338(),t=tick338(),key='split|'+P.id+'|'+q.id,c=splitCare338(P);
  if(!c||splitWhy338(P,q))return false;
- const n=fin338(z.n[key]),ok=h338(key+'|'+n)<splitOdds338(P,q,c),share=splitShare338(c);
+ const n=fin338(z.n[key]),ok=chance436('338|'+key+'|'+n,splitOdds338(P,q,c)).ok/* 436 */,share=splitShare338(c);
  z.n[key]=n+1;
  if(!ok){z.no[key]=t+elder338Cfg.split.retry;rec338('moneyNo',{p:P,k:q});return false;}
  applySplit338(c,[...(c.split338||[]),{id:q.id,share,t,miss:0}]);
