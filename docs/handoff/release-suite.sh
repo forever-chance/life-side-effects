@@ -357,6 +357,9 @@ run verify416_windows env INF=off node tools/verify416_windows.js
 # 415 «Заметное игроку»: переезд семьи — деньги заранее, журнал 306 «Решили взрослые», годовое охлаждение и его причина, питомец родителя дома, одна запись в истории работ, ориентация родителей до 335, тексты, трудовая история, школьные языки при старте с 18, тайские имена; без флага — s побайтово.
 run verify415_visible.inf node tools/verify415_visible.js
 run verify415_visible env INF=off node tools/verify415_visible.js
+# 419 «Наследство — карточкой»: окно дела о наследстве — карточка 273, «Вам достанется» = рост счёта после «Принять свою долю», налог 341, брат героя без семьи — наследник герой.
+run verify419_estate.inf node tools/verify419_estate.js
+run verify419_estate env INF=off node tools/verify419_estate.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
