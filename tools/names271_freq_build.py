@@ -39,8 +39,36 @@ def load(path):
         return None
 
 
+def pools():
+    """433: пулы фамилий из собранного names271-data.js. Фамилия из частот, которой в пуле нет, никогда не выпадает —
+    такая строка в источнике лишняя или с опечаткой, и сборщик об этом говорит."""
+    path = os.path.join(ROOT, 'names271-data.js')
+    if not os.path.exists(path):
+        return {}
+    text = open(path, encoding='utf-8').read()
+    head = 'const names271Data='
+    data = json.loads(text[text.index(head) + len(head):text.rindex('}') + 1])
+    return {cc: {norm(x) for x in v.get('surnames', [])} for cc, v in data['countries'].items()}
+
+
+def norm(x):
+    return re.sub(r'\s+', ' ', re.sub(r'[-‐–]', ' ', x.lower().replace('ё', 'е'))).strip()
+
+
+def in_pool(n, pool):
+    k = norm(n)
+    if k in pool:
+        return True
+    # женская форма (ru, pl, kz): в пуле — мужская
+    for a, b in (('ова', 'ов'), ('ева', 'ев'), ('ина', 'ин'), ('ская', 'ский'), ('цкая', 'цкий')):
+        if k.endswith(a) and k[:-len(a)] + b in pool:
+            return True
+    return False
+
+
 def build(src, write=True):
     countries, sources, notes = {}, [], []
+    known_pools = pools()
     for g in GROUPS:
         d = load(os.path.join(src, f'freq-{g}.json'))
         if not isinstance(d, dict):
@@ -72,6 +100,9 @@ def build(src, write=True):
                 n = str(n).strip()
                 if not CYR.match(n) or tier not in (1, 2, 3):
                     notes.append(f'{cc} фамилия: {n} — пропущено ({tier!r})')
+                    continue
+                if cc in known_pools and not in_pool(n, known_pools[cc]):
+                    notes.append(f'{cc} фамилия: {n} — нет в пуле страны, пропущено (433)')
                     continue
                 sur.setdefault(str(tier), []).append(n)
             row['s'] = {k: '|'.join(dict.fromkeys(x)) for k, x in sorted(sur.items(), reverse=True)}

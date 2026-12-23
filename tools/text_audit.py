@@ -46,7 +46,7 @@ YO = ['ещё', 'идёт', 'идёте', 'живёт', 'живёте', 'при�
       'чётко', 'чёткий', 'серьёзно', 'серьёзный', 'серьёзная', 'надёжный', 'надёжно', 'шёпот', 'пёс', 'ёлка', 'ёж',
       'мёртв', 'ошибёмся', 'берёмся', 'идём', 'живём', 'ждём', 'поймёт', 'поймёте',
       'зайдёте', 'придёте', 'найдёте', 'пройдёте', 'объяснён', 'решён', 'включён', 'отменён', 'перенесён', 'принесёт',
-      'вернёт', 'вернёте', 'вернётся', 'начнётся', 'пройдётся', 'придётся', 'остаётся', 'остаётесь', 'даётся',
+      'берётся', 'берёшься', 'вернёт', 'вернёте', 'вернётся', 'начнётся', 'пройдётся', 'придётся', 'остаётся', 'остаётесь', 'даётся',
       'создаёт', 'отдаёт', 'продаёт', 'передаёт', 'встаёте', 'берёте', 'ждёте', 'даёте']
 # 270: омографы — у слова есть другая форма с «е»: «сестры/звезды/жены/слезы» (родительный падеж: «Три сестры», «Час звезды»,
 # «смерть его жены»), «узнает/узнаете» (будущее время: «Если партнёр узнает»), «мед» (медицинский вуз, «мед.»),
@@ -89,6 +89,18 @@ DOTS = re.compile(r'(?<![.])\.\.(?![.])')
 MARK_OK = re.compile(r'\[[^\[\]|]*\|[^\[\]|]*\]|<[^<>|]*\|[^<>|]*>|\{[^{}|]*\|[^{}|]*\}')
 # 10. Канцелярит.
 OFFICE = re.compile(r'(?<![А-Яа-яЁё])(осуществля\w*|является|являются|в рамках|производится|в целях|на текущий момент|имеет место|не актуально|в соответствии с|в случае если|посредством|вашего статуса|текущий статус)', re.I)
+# 433: ё в сочетаниях, где «все» — омограф и в словарь YO не входит («всё равно», «всё ещё», «всё-таки»).
+YO_PHRASE = re.compile(r'(?<![А-Яа-яЁё])[Вв]се[ \xa0-]+(равно|ещё|еще|таки)(?![а-яё])')
+# 433: падежи в шаблонах — по всем .js, в том числе по каталогам (*-data.js), где жили ошибки старых сюжетов 189:
+# «по всему степного посёлка» (после «по» — дательный) и «но деревянную шкатулку напоминает» (подлежащее в винительном).
+CASE_PO = re.compile(r'(?<![А-Яа-яЁё])[Пп]о[ \xa0]всему[ \xa0](?:[а-яё]+(?:ого|его)[ \xa0])*[а-яё]+(?:ого|его)[ \xa0][а-яё]+')
+CASE_SUBJ = re.compile(r'(?<![А-Яа-яЁё])(?:но|что) [а-яё]+(?:ую|юю) [а-яё]+(?: [а-яё]+){0,3}? (?:напоминает|появляется|принадлежит|лежит|исчезает|пропадает)(?![а-яё])')
+# 433: склонение из нескольких переменных — после предлога подставлена роль в именительном (kinLabel2757, p.role…):
+# нужна форма родительного (kinGenitive2757, roleGenitive268) или перестройка фразы.
+PREP_ROLE = re.compile(r'(?<![А-Яа-яЁё])(?i:у|с|со|к|ко|от|для|о|об|про|без)[ \xa0]+(?:\$\{\s*|\'\s*\+\s*)(?:esc\()?(?:kinLabel2757\(|roleWord2731\(|kinLabel274\(|[\w?]+\.role\b)')
+# 433: род в длинной фразе — {N}/{C}/{K} и дальше в том же предложении глагол или краткое слово мужского рода без
+# разметки рода. Часть находок — верные (мальчик, «питомец умер»): это подсказка для глаз, а не ошибка.
+GENDER_LONG = re.compile(r'\{[NCK]\}[^.!?…:|{}\[\]<>]{1,60}?(?<![А-Яа-яЁё\[|])(пришёл|ушёл|был|стал|сделал|сказал|решил|нашёл|взял|написал|позвонил|приехал|уехал|вернулся|переехал|начал|получил|купил|подарил|умер|согласился|отказался|заболел|уволился|женился|родился|устал|рад|готов)(?![а-яё|\]<{\[])')
 ROLE_FILES = {'ofw410-data.js', 'idol367-data.js', 'idol354-data.js', 'mirror342-data.js', 'country331-data.js', 'mirror324-data.js', 'childhood289-data.js', 'childhood298-data.js', 'childhood300-data.js', 'parents303-data.js'}  # {R} — роль с заглавной
 MARKUP_FILES = {'fixes428-data.js', 'fixes425-data.js', 'plans412-data.js', 'fixes400-data.js', 'ofw410-data.js', 'divorce3971-data.js', 'abroad402-data.js', 'gift401-data.js', 'auto386-data.js', 'plans385-data.js', 'nk390-data.js', 'view383-data.js', 'fixes381-data.js', 'char382-data.js', 'turn379-data.js', 'invest378-data.js', 'move377-data.js', 'fixes375-data.js', 'idol367-data.js', 'fixes364-data.js', 'step363-data.js', 'birthday361-data.js', 'wedding359-data.js', 'fixes27599-data.js', 'idol354-data.js', 'fixes353-data.js', 'followups352-data.js', 'volunteer348-data.js', 'circles347-data.js', 'admission345-data.js', 'money344-data.js', 'practice343-data.js', 'mirror342-data.js', 'divorce341-data.js', 'family340-data.js', 'kin339-data.js', 'elder338-data.js', 'remote336-data.js', 'fate334-data.js', 'news333-data.js', 'migr332-data.js', 'country331-data.js', 'habits2811-data.js', 'illness281-data.js', 'biz330-data.js', 'stage328-data.js', 'cinema327-data.js', 'fixes27590-data.js', 'autonomy325-data.js', 'mirror324-data.js', 'mirror323-data.js', 'where2781-data.js', 'where278-data.js', 'fixes27588-data.js', 'fixes27587-data.js', 'fixes27586-data.js', 'fixes27585-data.js', 'fixes27584-data.js', 'fixes27583-data.js', 'fixes27582-data.js', 'fixes27581-data.js', 'fixes27580-data.js', 'fixes27579-data.js', 'fixes27577-data.js', 'fixes2737-data.js', 'fixes27310-data.js', 'fixes2739-data.js', 'reviews313-data.js', 'childhood289-data.js', 'childhood298-data.js', 'childhood300-data.js', 'parents303-data.js', 'pets291-data.js', 'fixes27553-data.js', 'fixes27541-data.js', 'traits2772-data.js'}
 
@@ -155,6 +167,10 @@ def main():
             for m in YO_RE.finditer(s):
                 w = m.group(1).lower(); yo_missing[YO_E[w]] += 1; hit('е вместо ё', m.group(1) + ' · ' + s)
             for m in YO_OK.finditer(s): yo_seen[m.group(1).lower()] += 1
+            m = YO_PHRASE.search(s)
+            if m: hit('«все» вместо «всё» в сочетании', m.group(0) + ' · ' + s)
+            m = GENDER_LONG.search(s)
+            if m: hit('род после {N} в длинной фразе', m.group(0) + ' · ' + s)
             if PREP.search(s) or SLOT.search(s): hit('имя после предлога', s)
             if ASK_NAME.search(s): hit('имя после «Позвонить/Спросить/…»', s)
             if name in ROLE_FILES and ROLE_MID.search(s): hit('{R} посреди фразы', s)
@@ -167,11 +183,23 @@ def main():
             if m and not GENDER_HINT.search(s): hit('род NPC без выбора по полу', m.group(0) + ' · ' + s)
             # Строка, которая начинается сразу после имени: p.name+' пришёл …', p.name+': рад …' — смотрим исходник вокруг.
         src = open(f, encoding='utf-8').read()
+        # 433: склейка из переменных видна только в исходнике, а не в отдельной строке.
+        for m in PREP_ROLE.finditer(src):
+            rule = 'роль в именительном после предлога'; count[rule] += 1; per_file[rule][name] += 1
+            if len(samples[rule]) < 5: samples[rule].append(f"{name}:{src.count(chr(10), 0, m.start()) + 1}: {src[max(0, m.start() - 60):m.end() + 20]!r}")
         for m in NAME_THEN.finditer(src):
             ctx = src[max(0, m.start() - 160):m.end() + 40]
             if not GENDER_HINT.search(ctx):
                 count['род NPC без выбора по полу'] += 1; per_file['род NPC без выбора по полу'][name] += 1
                 if len(samples['род NPC без выбора по полу']) < 8: samples['род NPC без выбора по полу'].append(f"{name}:{src.count(chr(10), 0, m.start()) + 1}: {m.group(0)[:120]}")
+    # 433: падежи — по всем файлам, включая каталоги *-data.js (они не в списке живых таблиц).
+    for f in sorted(glob.glob(os.path.join(ROOT, '*.js'))):
+        name = os.path.basename(f)
+        for line, s in strings(f):
+            for rx in (CASE_PO, CASE_SUBJ):
+                for m in rx.finditer(s):
+                    rule = 'падеж в шаблоне'; count[rule] += 1; per_file[rule][name] += 1
+                    if len(samples[rule]) < 5: samples[rule].append(f'{name}:{line}: {s[max(0, m.start() - 60):m.end() + 20]}')
     events = 0
     for name, i, text in catalog_texts(over):
         events += 1
@@ -185,7 +213,8 @@ def main():
                'замены текстов каталогов учтены, но игрок их не увидит; проверка без них: --wired'))
     for rule in ['ты в повествовании', 'е вместо ё', 'имя после предлога', 'род NPC без выбора по полу',
                  'имя после «Позвонить/Спросить/…»', '{R} посреди фразы', 'род героя без разметки', 'двойная точка',
-                 'разметка рода без пары', 'канцелярит']:
+                 'разметка рода без пары', 'канцелярит', '«все» вместо «всё» в сочетании', 'падеж в шаблоне',
+                 'роль в именительном после предлога', 'род после {N} в длинной фразе']:
         top = ', '.join(f'{k} {v}' for k, v in per_file[rule].most_common(6))
         print(f'\n{rule}: {count[rule]}   больше всего: {top}')
         if ex:

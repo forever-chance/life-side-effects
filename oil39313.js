@@ -51,7 +51,11 @@ function syncIntro(){
   r.addEventListener('click',function(ev){ev.preventDefault();nm.value='';nm.dispatchEvent(new Event('input',{bubbles:true}));syncIntro();});
   nm.after(r);nm.addEventListener('input',function(){sideIntro(main);});
  }
+ var sn=D.getElementById('surname433');
+ if(sn&&!sn.hasAttribute('data-o433')){sn.setAttribute('data-o433','1');sn.addEventListener('input',function(){sideIntro(main);});
+ }
  var nmF=D.getElementById('name'),ctF=D.getElementById('country');nmF=nmF&&nmF.closest('.field');ctF=ctF&&ctF.closest('.field');
+ var snF=D.getElementById('surname433');snF=snF&&snF.closest('.field');ctF=snF&&ctF?snF:ctF;/* 433: имя и фамилия — одной строкой, место рождения ниже */
  if(nmF&&ctF&&nmF.parentNode===ctF.parentNode&&!nmF.parentNode.classList.contains('row39315')){var rw=el('div','row39315');nmF.parentNode.insertBefore(rw,nmF);rw.appendChild(nmF);rw.appendChild(ctF);}/* 393.15: имя и место рождения — одной строкой на широком экране */
  var tp=form.querySelector('details.traits-pick2772');if(tp&&!tp.hasAttribute('data-o39313')){tp.setAttribute('data-o39313','1');/* 393.15: «По воле случая» первой и выбрана, «Выбрать» раскрывает список черт */
   tp.open=!!tp.querySelector('input:checked');
@@ -82,6 +86,10 @@ function sideIntro(main){
  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
  bp.classList.toggle('rnd',!ch);
  var nm=D.getElementById('name'),name=nm&&nm.value.trim()?nm.value.trim():'Имя — по воле случая';
+ /* 433: своя фамилия из поля; у jp/kr/cn — впереди имени */
+ var sn=D.getElementById('surname433'),sur=sn&&!sn.disabled?sn.value.trim():'';
+ if(sur){var cs2=D.getElementById('country'),cc=cs2&&cs2.value!=='random'?cs2.value:'';
+  if(!nm||!nm.value.trim())name=sur;else name=typeof fullName256==='function'&&cc?fullName256(name,[sur],cc):name+' '+sur;}
  var ag=D.getElementById('startAge'),av=ag?Number(ag.value)||0:0;
  var plq=side.querySelector('.nm39313'),age=av>0?String(av):'с рождения',t=name+' · '+age;if(plq.textContent!==t){/* 426: имя и «· возраст» — целыми частями, «с рождения» не рвётся */plq.textContent='';plq.appendChild(el('span','nm426',name+' ·'));plq.appendChild(D.createTextNode(' '));plq.appendChild(el('span','ag426',age));}
  var parts=[selText('country'),selText('background')].filter(Boolean),note=parts.join(' · ')+(ch?'':'. Облик выберет случай.');
