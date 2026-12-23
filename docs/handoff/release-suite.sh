@@ -366,6 +366,9 @@ run verify422_tails env INF=off node tools/verify422_tails.js
 # 425 «События: хвосты»: E0040/E0036/E0039 по увлечениям, E0020 при висящем оффере, рутина гостей и свиданий, «Вы решили сами», учёба на паузе.
 run verify425_events.inf node tools/verify425_events.js
 run verify425_events env INF=off node tools/verify425_events.js
+# 431 «Родня и отношения: хвосты»: генетический тест, одна мера близости после встречи, родня уезжает за границу, свадьба вместо «живут одной семьёй», «Нет развода»: жильё и финал.
+run verify431_kin.inf node tools/verify431_kin.js
+run verify431_kin env INF=off node tools/verify431_kin.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
