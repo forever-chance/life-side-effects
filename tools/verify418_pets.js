@@ -91,7 +91,7 @@ const settle = pg => pg.evaluate(() => new Promise(r => setTimeout(r, 30)));
     const list = [...INDEX_RAW.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const i = list.indexOf('fixes418.js');
     check(i > list.indexOf('fixes415.js') && i > list.indexOf('fixes416.js') && i < list.indexOf('fixes27590-data.js') && list.indexOf('fixes415.js') > 0, '0. fixes418.js — после fixes415/416, перед fixes27590*.js', list.slice(i - 2, i + 2));
-    check(/fixes418\.js\?v=418"/.test(INDEX_RAW) && /<link rel="stylesheet" href="fixes418\.css\?v=418">/.test(INDEX_RAW), '0. ?v=418 у fixes418.js и fixes418.css');
+    check(/fixes418\.js\?v=4(1[89]|[2-9]\d)"/.test(INDEX_RAW) /* 420: fixes418.js поднят */ && /<link rel="stylesheet" href="fixes418\.css\?v=418">/.test(INDEX_RAW), '0. ?v=418 у fixes418.js и fixes418.css');
     const lk = [...INDEX_RAW.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
     check(lk.indexOf('fixes418.css') > lk.indexOf('oil393.css') && lk.indexOf('fixes418.css') > lk.indexOf('learn403.css'), '0. fixes418.css — после стилей «Масла» и learn403.css');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
