@@ -1,7 +1,7 @@
 // 411 «Деньги: хвосты»: числа и тексты (живые — LIVE_DATA text_audit). Код — money411.js.
 const money411Cfg = {
  // 1. Прогноз видит решения героя 382: какие развилки с деньгами показываются (ключи char382Kinds).
- pick: { kinds: ['jobOffer', 'jobStart', 'loan', 'marry', 'birthday'] },
+ pick: { kinds: ['jobOffer', 'jobStart', 'loan', 'marry', 'birthday', 'car', 'elder'] }, // 420: подарок транспорта и «Нанять помощника» — fixes420.js
  // 2а. Годовая прибавка родни family27 (было: ambition > .5 и Math.random() < .12 → ×1,07): тот же шанс и тот же размер,
  // бросок — h2752 по человеку и тику, чтобы прогноз денег родителей видел прибавку заранее.
  raise: { amb: .5, p: .12, k: 1.07 },

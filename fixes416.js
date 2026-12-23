@@ -71,7 +71,7 @@ function bdAwayMenu416(age,at,A){
  opts.push({label:T0.quiet,hint:T.quietHint,fn:()=>bdPick359('quiet',age,[],0)});
  opts.push({label:T0.later,fn:()=>{}});
  const main=A.why==='service'?[ul,T.call]:[T.call];
- const rows=[{label:T0.rowAge,value:years(age),note:mon359(at)},{label:T.rowWhere,value:where416(A),note:Number.isFinite(A.until)&&A.until>at?fill359(T.back,null,{D:mon359(A.until)}):''}];
+ const rows=[{label:T0.rowAge,value:years(age),note:mon359(at)},{label:T.rowWhere,value:where416(A),note:A.why==='service'&&typeof svcEnd420==='function'&&svcEnd420(A,1)?svcEnd420(A,1)/* 420: срок службы — одной подписью с 417 */:Number.isFinite(A.until)&&A.until>at?fill359(T.back,null,{D:mon359(A.until)}):''}];
  const spec={kind:'bd359',area:'Семья',build:()=>({rows,need:[],more:[],main,foot:[T0.quiet,T0.later]})};
  return card359(spec,()=>show(T0.win,fill359(T.winText[A.why]||T.winText.trip,null,{A:years(age)}),opts));
 }
@@ -143,7 +143,7 @@ if(B416.hwMenu359)hwMenu359=function(...a){
    if(A){
     const T=T359.hw;
     const opts=[{label:T.none,fn:()=>{const H=rd359()?.hw;if(H&&H.st==='open'){H.st='none';try{save();}catch(e){}}}},{label:T.later,fn:()=>{}}];
-    const rows=[{label:T416.hw.rowWhere,value:where416(A),note:Number.isFinite(A.until)?fill359(T416.bd.back,null,{D:mon359(A.until)}):''}];
+    const rows=[{label:T416.hw.rowWhere,value:where416(A),note:A.why==='service'&&typeof svcEnd420==='function'&&svcEnd420(A,1)?svcEnd420(A,1)/* 420 */:Number.isFinite(A.until)?fill359(T416.bd.back,null,{D:mon359(A.until)}):''}];
     const spec={kind:'hw359',area:'Семья',build:()=>({rows,need:[],more:[],main:[T.later],foot:[T.none]})};
     return card359(spec,()=>show(T.win,fill359(T416.hw.winText,null,{W:where416(A)}),opts));
    }

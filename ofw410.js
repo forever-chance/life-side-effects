@@ -314,7 +314,7 @@ function rec410(title, text, must = false) {
 }
 function tok410(c, p, o = {}) {
  const D = dest410(c), R = T410.roles[p?.role] || null;
- return Object.assign({ N: given410(p), L: kinWord410(p), IN: D.in, FROM: D.from, JOB: job410(c), M: mWords410(len410(c)), V: T410.vac[c.vac] || c.vac + ' мес.', A: c.n,
+ return Object.assign({ N: given410(p), L: kinWord410(p), IN: D.in, FROM: D.from, TO: D.to || D.in /* 420 */, JOB: job410(c), M: mWords410(len410(c)), V: T410.vac[c.vac] || c.vac + ' мес.', A: c.n,
   R: R ? R.R : given410(p), r: R ? R.r : given410(p), g: R ? R.g : given410(p), X: money410(fin410(c.pay) * fin410(c.part, 1) * fx410(c.o, s.country)),
   Y: yrs410(Math.max(1, Math.round(fin410(c.tot) / 12))) }, o);
 }

@@ -55,7 +55,7 @@ function age418(p){
 }
 function kindLine418(p){
  let k='';try{k=petLabel38(p);}catch(e){k=petKinds?.[p.kind]?.label||'';}
- return esc(k)+' · <span class="nw418">'+esc(age418(p))+'</span>';
+ return esc(k)+' <span class="nw418">·\u00a0'+esc(age418(p))+'</span>'; /* 420: точка — с возрастом, не в конце строки */
 }
 // Одна строка состояния: где, если не с вами; чей, если не ваш; иначе — как привязан.
 function status418(p){

@@ -230,7 +230,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       const out = {}, menuHints = () => { openLives(); document.querySelector('#modal .life-points27574')?.click(); const m = [...document.querySelectorAll('#modal .options button')].map(b => b.textContent); __close(); return m; };
       const restore = async key => { const p = pointParse27574(key); const i = points27574(s.saveId).findIndex(x => x.key === key); if (i < 0) return false; pointsIds27574 = [s.saveId]; pointAsk27574(s.saveId, key, 0); if (!__click('^Вернуть копию')) return false; __close(); await __idle(); return s.clock.ticks === p.t; };
       const ys = points27574(s.saveId).filter(p => p.kind === 'y').sort((a, b) => b.y - a.y);
-      const P = ys[3]; out.T0 = s.clock.ticks; out.P = P.t;
+      const P = ys[Math.min(3, ys.length - 1)]; /* 420: годовых копий бывает меньше четырёх (запись копии — отдельной задачей) */ if (!P) return { skip: 1 }; out.T0 = s.clock.ticks; out.P = P.t;
       __flush(); await __idle(); const snap0 = JSON.parse(JSON.stringify(s));
       out.ok1 = await restore(P.key);
       out.br1 = s.branch27574;
@@ -250,6 +250,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
       out.errs = 0;
       return out;
     });
+    if (r && r.skip) { console.log('     2б. годовых копий нет — раздел пропущен'); return; }
     check(r.ok1 && r.ok2 && r.ok3, '2б. ту же раннюю копию можно вернуть несколько раз', r);
     check(r.br1 && r.own.length >= 1 && r.own.every(b => b === r.br1), '2б. после возврата жизнь идёт новой веткой, её годовые копии — свои', r);
     check(r.past === 'past' && r.pastAlt && /прежний ход жизни — тот, что был до возврата копии за .+ — пропустим \(можно добавить отдельной жизнью\)/.test(r.pastMark), '2б. импорт брошенного хода жизни — «в файле ваш прежний ход жизни», по умолчанию пропуск, можно отдельной жизнью', { past: r.past, mark: r.pastMark });

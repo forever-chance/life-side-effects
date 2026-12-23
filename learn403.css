@@ -118,7 +118,8 @@ section.attention58 button small.soon408,html.oil393 section.attention58 button 
 html.oil393:not(.day) #modal .milestone-frame200{background:#efe7d8!important;border-radius:6px;padding:6px 0}
 html.oil393:not(.day) #modal .milestone-frame200 img.milestone-art178{mix-blend-mode:multiply}
 /* 408: котёнок и другие картинки питомцев в окне ночью — белой карточкой (multiply на тёмном их прятал) */
-html.oil393:not(.day) #modal .pet-art38{mix-blend-mode:normal;background:#fff;border-radius:8px}
+html.oil393:not(.day) #modal .pet-art38{mix-blend-mode:normal;background:#efe7d8;border-radius:8px} /* 420: бумажный тон вместо белого */
+html.oil393:not(.day) #modal .pet-art38 img{mix-blend-mode:multiply}
 /* 408: «Найти действие» на телефоне — сплошной фон у строки поиска только когда она прилипла (иначе тёмная полоса) */
 @media(max-width:700px){html.oil393 #modal .action-search24:not(.stuck408){background:transparent!important;box-shadow:none!important}}
 /* 408: «Как здесь живут» на экране новой жизни при «Случайной стране» — скрыта (oil39313 перебивал [hidden]) */

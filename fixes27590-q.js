@@ -340,3 +340,39 @@
   if (typeof s !== 'undefined' && s) back();
  } catch (e) {}
 })();
+
+// 420: перевод родни 410, отложенный человеком на заработках к следующему месяцу (s.ofw410.c[id].hold, в деньгах страны
+// c.o), в прежней сборке (офлайн-кэш, откат до 410) никто бы не зачислил. Здесь при открытии жизни и перед месяцем он
+// возвращается в кошелёк того, кто откладывал (по курсу), и обнуляется. В новой сборке (есть ofw410Cfg) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q410 || typeof ofw410Cfg !== 'undefined') return;
+  window.__q410 = 1;
+  var give = function () {
+   try {
+    if (typeof s === 'undefined' || !s || !s.ofw410 || !s.ofw410.c) return;
+    var C = s.ofw410.c, P = s.people || [], id, c, v, p, k, n;
+    for (id in C) {
+     if (!Object.prototype.hasOwnProperty.call(C, id)) continue;
+     c = C[id]; v = c && isFinite(c.hold) ? +c.hold : 0; if (!(v > 0)) continue;
+     p = null; for (n = 0; n < P.length; n++) if (P[n] && P[n].id === c.id) { p = P[n]; break; }
+     if (p && p.alive !== false) {
+      k = typeof fxRate86 === 'function' ? +fxRate86(c.o, p.country) : 1; if (!isFinite(k) || !(k > 0)) k = 1;
+      p.privateCash = (isFinite(p.privateCash) ? +p.privateCash : 0) + v * k;
+     }
+     c.hold = 0;
+    }
+   } catch (e2) {}
+  };
+  window.__q410give = give;
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); give(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { give(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) give();
+ } catch (e) {}
+})();
