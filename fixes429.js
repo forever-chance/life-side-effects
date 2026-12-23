@@ -34,7 +34,9 @@ function mark429(mode){
 }
 if(B429.start)start=function(...a){
  const out=B429.start.apply(this,a);
- try{if(s&&!s.dead)mark429('new');}catch(e){console.error(e);}
+ // Продолжение 274 (start внутри continueAs274, carry294 задан): год правил — прежней жизни (create294), а если его не
+ // было (жизнь до 429) — нынешний год, как у старого сохранения.
+ try{let cont=false;try{cont=typeof carry294!=='undefined'&&!!carry294&&carry294.seed!=null;}catch(e){}if(s&&!s.dead)mark429(cont?'open':'new');}catch(e){console.error(e);}
  return out;
 };
 if(B429.loadCharacter)loadCharacter=function(...a){
