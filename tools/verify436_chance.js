@@ -17,7 +17,7 @@ const order = require('./order_check.js');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1', INF = process.env.INF || '';
-const REF = process.env.REF || '7ebdc261';
+const REF = process.env.REF || 'dabe9935';
 const MONTHS = +(process.env.MONTHS || 60);
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
 const on = n => !ONLY || ONLY.includes(n);
