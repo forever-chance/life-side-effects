@@ -179,7 +179,7 @@ show=function(title,text,opts=[],...rest){
  if(s&&!s.dead&&Array.isArray(opts)&&!window.__meetPicking277m&&data277m()){
   // Человек встречи: меню, которое открыло окно (who277m), иначе имя в заголовке «… · Имя».
   let p=meetPerson277m(who277m);
-  if(!p){const name=String(title||'').split(' · ')[1];if(name)p=(s.people||[]).find(x=>x.alive&&x.name===name)||(typeof romanceState18==='function'?romanceState18().pool?.find(x=>x.name===name):null)||null;}
+  if(!p){const name=String(title||'').split(' · ')[1];if(name)p=(s.people||[]).find(x=>x.alive&&x.name===name)||(typeof romanceState18==='function'?(/* 427: только чтение — окно с « · » в заголовке не заводит s.romance18 */typeof on427==='function'&&on427()?s.romance18:romanceState18())?.pool?.find(x=>x.name===name):null)||null;}
   opts=opts.map(o=>{
    const kind=meetLabels277m[o?.label];
    if(!kind||o.disabled||o.meet277m||typeof o.fn!=='function')return o;

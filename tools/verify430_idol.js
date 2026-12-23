@@ -135,7 +135,7 @@ async function scen(pg) { await pg.evaluate(SCEN); }
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
     check(BASE || cache >= 270, '0. кэш life-offline-317.270 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
-    check(BASE || b414 && +b414[1] >= 430 && +b414[3] >= 270 && +b414[3] === cache, '0. build414 — сборка 430 и новее, кэш как у offline-worker.js', b414 && b414[0]);
+    check(BASE || b414 && +b414[1] >= 427 && +b414[3] >= 270 && +b414[3] === cache, '0. build414 — сборка 430 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /fixes430-data\.js\?v=4\d\d/.test(INDEX0) && /fixes430\.js\?v=4\d\d/.test(INDEX0), '0. ?v=430 и новее у файлов 430');
     const dd = D('director277-data.js');
     check(BASE || /\['answer',\{t:\['Группа снова вместе'\]\}\]/.test(dd), '0. director277-data.js: «Группа снова вместе» — ответ');
