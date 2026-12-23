@@ -379,7 +379,7 @@ run verify437_culture env INF=off node tools/verify437_culture.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
-# 429 «Деньги и жильё: хвосты»: налог при продаже жилья, комиссия переводов 410, машина и породы с ростом цен, привязка валюты ОАЭ, риски по богатству.
+# 429 «Деньги и жильё: хвосты»: комиссия переводов 410 (налога при продаже жилья нет — решение 23.12), машина и породы с ростом цен, привязка валюты ОАЭ, риски по богатству.
 run verify429_money.inf node tools/verify429_money.js
 run verify429_money env INF=off node tools/verify429_money.js
 # 428 «Работа: хвосты»: творческие заказы — месяцы опыта, смежные направления в зарплате, запись об уходе при переезде, тексты 402, выходное пособие Кореи, Италии и Индии (прогноз = факт), родные на заработках в финале; без флага — s побайтово.
@@ -394,6 +394,19 @@ run verify434_langs.inf node tools/verify434_langs.js
 run verify434_langs env INF=off node tools/verify434_langs.js
 # 436 «Общий помощник шанса»: chance436, retry436, выровненные подписи.
 run verify436_chance node tools/verify436_chance.js
+# 421 «Деньги и работа: хвосты»: поездка и повод близкого в прогнозе, фоновый поиск, своё дело в опыт, прибавка за стаж.
+run verify421_tails.inf node tools/verify421_tails.js
+run verify421_tails env INF=off node tools/verify421_tails.js
+# 423 «Мёртвые окна»: preparedGoal и move — в dead395, снимаются при открытии.
+run verify423_dead node tools/verify423_dead.js
+# 424 «Сохранения и техника: хвосты»: копия одной жизни, подрезка журналов дела, след крупной траты.
+run verify424_saves.inf node tools/verify424_saves.js
+run verify424_saves env INF=off STORE=off node tools/verify424_saves.js
+# 426 «Интерфейс: хвосты»: «Ещё фильтры» и кнопки в «Людях», «Как там живут» в вакансиях, полоса у края панелей.
+run verify426_ui node tools/verify426_ui.js
+# 427 «Сверка №28»: прогноз выходного пособия с прибавкой за стаж (ae, kr, in), записи мимо лимита, та же организация, банкрот не нанимает, откат 421, тексты 425, справка 391 не пишет, «Финансы» на 390 px.
+run verify427_sverka.inf node tools/verify427_sverka.js
+run verify427_sverka env INF=off node tools/verify427_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
