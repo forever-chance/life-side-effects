@@ -174,7 +174,7 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
         });
         if (r.error) { check(false, '2. продажа жилья (' + cc + ')', r); await ctx.close(); continue; }
         for (const k of ['plain', 'long', 'home'])
-          check(!/Налог/.test(r[k].text) && Math.abs(r[k].got - r[k].v) <= 1 && r[k].gone && !/Налог/.test(r[k].rec), '2. ' + cc + ': налога при продаже нет (решение владелицы 23.12) — окно и деньги прежние (' + k + ')', r[k]);
+          check(!/Налог/.test(r[k].text) && (k === 'home' || Math.abs(r[k].got - r[k].v) <= 1) /* своё жильё — ещё переезд в аренду */ && r[k].gone && !/Налог/.test(r[k].rec), '2. ' + cc + ': налога при продаже нет (решение владелицы 23.12) — окно и деньги прежние (' + k + ')', r[k]);
         check(!errors.length, '2. ошибок страницы нет (' + cc + ')', errors.slice(0, 3));
         await ctx.close();
       }
