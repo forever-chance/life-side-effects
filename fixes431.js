@@ -199,7 +199,7 @@ function why431(q){
 }
 function held431(q){return !!why431(q);}
 const OPEN431=new Set(['preparing','ready','pending','offered','active']);
-const TRIP431=new Set(['planned','requested','approved','active','visa','ready']);
+const TRIP431=new Set(['planned','requested','approved','active','visa','ready','away']);
 // Живые связи героя с человеком: дела, окна, свадьба, отъезд, ваше дело, присмотр за детьми, поездки, приглашения,
 // займы 344, планы 278.1 и 275.77, события близких 340, которые ещё не прошли.
 function live431(id){
@@ -211,7 +211,7 @@ function live431(id){
  try{for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[]))if((b.staff155||[]).includes(id)||b.partner158?.id===id)return 'business';}catch(e){}
  if((s.family54?.helpers||[]).some(a=>a&&a.status==='active'&&a.person===id))return 'childcare';
  for(const tr of s.travel52?.trips||[])if(tr&&TRIP431.has(tr.status)&&(tr.companion===id||(tr.party53||[]).includes(id)||tr.host53===id))return 'trip';
- for(const v of s.familyTravel53?.invitations||[])if(v&&v.status==='offered'&&(v.host===id||(v.draft?.party53||[]).includes(id)))return 'travelInvite';
+ for(const v of s.familyTravel53?.invitations||[])if(v&&(v.status==='offered'||v.status==='accepted')&&(v.host===id||(v.draft?.party53||[]).includes(id)))return 'travelInvite';
  for(const v of s.events54?.invitations||[])if(v&&OPEN431.has(v.status)&&(v.host===id||v.partner132===id||v.deceased===id))return 'occasion';
  const M=s.money344;
  if(M&&((M.lent||[]).some(l=>l&&l.pid===id&&l.st==='open')||M.req&&M.req.pid===id))return 'loan';
@@ -306,13 +306,14 @@ function emigMonth431(){
  if(z.t0==null){z.t0=t;return;}
  found431(t);
  if(t-z.t0<12)return;
+ if(fin431(z.n)>=cfg431.emig.max)return;
  const moved=new Set();
  for(const p of [...(s.people||[])]){
   if(!p||p.alive===false||moved.has(p.id)||fin431(p.age)<cfg431.emig.age[0]||fin431(p.age)>cfg431.emig.age[1])continue;
   if(t%12!==Math.floor(h431('m|'+p.id)*12)%12)continue;
   if(typeof kinTree27590!=='function'||!kinTree27590(p)||held431(p))continue;
   if(!(h431('go|'+p.id+'|'+s.year)<rate431(p)))continue;
-  if(emigrate431(p))for(const q of s.people)if(q.emig431?.t===t)moved.add(q.id);
+  if(emigrate431(p)){z.n=fin431(z.n)+1;for(const q of s.people)if(q.emig431?.t===t)moved.add(q.id);if(z.n>=cfg431.emig.max)return;}
  }
 }
 if(B431.autonomousMonth)autonomousMonth=function(...a){
