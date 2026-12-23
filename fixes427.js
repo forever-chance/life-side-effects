@@ -16,7 +16,7 @@
 // Под navigator.webdriver ход жизни (2, 3, 4, 6) — только с window.__fix427On; 1 и 9 — без флага (прогноз и экран).
 // Отрисовка не пишет в s, Math.random не тратится, верхних let/var нет.
 const B427 = {};
-for (const k of ['salAt411', 'decide277', 'startJob16', 'jobEligibility16', 'advanceMonth', 'tenStepAt421', 'financeBuild2734'])
+for (const k of ['salAt411', 'decide277', 'startJob16', 'jobEligibility16', 'advanceMonth', 'tenStepAt421', 'financeBuild2734', 'fakeJob411', 'eosLine411', 'employer297'])
  B427[k] = typeof window[k] === 'function' ? window[k] : null;
 function on427() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__fix427On; } catch (e) { return false; } }
 function fin427(v, d = 0) { v = Number(v); return Number.isFinite(v) ? v : d; }
@@ -54,15 +54,17 @@ if (B427.decide277) decide277 = function (cls, title, ...rest) {
 };
 
 // ---------- 3. Та же организация ----------
-function org427(j) {
+// fb — запасное имя (то, что company18 даст работе без названия) только для прежней работы: вакансия без названия
+// (297 убрал имя нынешнего работодателя) — другая организация.
+function org427(j, fb) {
  if (!j) return null;
  const cc = j.workplace?.country || s.country, city = j.workplace?.city || '';
  let n = String(j.employer || j.company18?.name || '');
- if (!n) try { if (typeof employerFor271 === 'function') n = String(employerFor271(cc, city || (typeof residenceCity === 'function' ? residenceCity() : ''), j.professionId) || ''); } catch (e) {}
+ if (!n && fb) try { if (typeof employerFor271 === 'function') n = String(employerFor271(cc, city || (typeof residenceCity === 'function' ? residenceCity() : ''), j.professionId) || ''); } catch (e) {}
  return n ? { n, cc, city } : null;
 }
 function sameOrg427(a, b) {
- const x = org427(a), y = org427(b);
+ const x = org427(a, true), y = org427(b, false);
  return !!x && !!y && x.n === y.n && x.cc === y.cc && (!x.city || !y.city || x.city === y.city);
 }
 if (B427.startJob16) startJob16 = function (...a) {
@@ -80,6 +82,9 @@ if (B427.startJob16) startJob16 = function (...a) {
   if (on427() && before && j && j !== before && sameOrg427(before, j)) {
    if (tag && Number.isFinite(tag.t0)) j.ten421 = tag;
    if (b411 && Number.isFinite(b411.t411) && b411.k411) { j.t411 = b411.t411; j.k411 = b411.k411; }
+  } else if (on427() && before && j && j !== before && b411 && j.k411 && j.k411 === b411.k411) {
+   // Перенос 428 (по имени и стране) у организации, которую 427 считает другой, — снимается: одно правило для 411 и 421.
+   delete j.t411; delete j.k411; if (typeof mark411 === 'function') mark411(j, s.clock.ticks);
   }
  } catch (e) { console.error(e); }
  return out;
@@ -102,9 +107,14 @@ function bankSweep427() {
   if (!a || !live427.has(a.status) || !bank427(a.vacancy)) continue;
   const was = a.status;
   a.status = 'cancelled'; a.bk427 = s.clock.ticks;
+  // Дела отклика (резюме, собеседование) — из расписания: часы недели свободны.
+  try {
+   const L = s.clock?.tasks || [], drop = L.filter(q => q && (q.kind === 'pathJob' || q.kind === 'pathInterview') && q.application === a.id);
+   if (drop.length) { s.clock.tasks = L.filter(q => !drop.includes(q)); for (const q of drop) if (typeof archiveTask05 === 'function') archiveTask05(q, 'cancelled'); }
+  } catch (e) { console.error(e); }
   if (was === 'offered' || was === 'accepted') {
-   const E = a.vacancy.employer || '';
-   try { log(fill427(T427.bankTitle, { E }), fill427(T427.bankText, { E, J: a.vacancy.title || '' }), 'Работа'); } catch (e) { console.error(e); }
+   const E = a.vacancy.employer || '', inb = !!a.vacancy.inbound297 || /^inbound/.test(String(a.id));
+   try { log(fill427(T427.bankTitle, { E }), fill427(inb ? T427.bankText297 : T427.bankText, { E, J: a.vacancy.title || '' }), 'Работа'); } catch (e) { console.error(e); }
   }
  }
 }
@@ -114,12 +124,53 @@ if (B427.advanceMonth) advanceMonth = function (...a) {
  return out;
 };
 
+// Входящее предложение 297 не называет банкрота: другой работодатель того же типа, иначе без названия.
+if (B427.employer297) employer297 = function (v, key, ...rest) {
+ const out = B427.employer297.call(this, v, key, ...rest);
+ try {
+  if (v && v.employer && bank427(v)) {
+   const now = [s.job?.employer, s.job?.company18?.name].filter(Boolean);
+   let pick = null;
+   if (typeof employerFor271 === 'function') for (let k = 0; k < 12 && !pick; k++) {
+    let n = null; try { n = employerFor271(v.country, v.city, v.profession, 'o297|' + key + '|b' + k); } catch (e) {}
+    if (n && !now.includes(n) && !bank427({ ...v, employer: n })) pick = n;
+   }
+   if (pick) v.employer = pick; else delete v.employer;
+  }
+ } catch (e) { console.error(e); }
+ return out;
+};
+
+// ---------- 1б. Прогноз: оффер 382 в той же организации — работа продолжается ----------
+// Месяц через startJob16 переносит t411/k411 и ten421 — прогноз (fakeJob411) делает то же, и строки пособия нет.
+if (B427.fakeJob411) fakeJob411 = function (v, ...rest) {
+ const f = B427.fakeJob411.call(this, v, ...rest);
+ try {
+  const real = s.job;
+  if (on427() && f && real && !real.pred411 && sameOrg427(real, f)) {
+   const T = s.clock.ticks, b = { ...real };
+   if (typeof mark411 === 'function') mark411(b, T);
+   if (Number.isFinite(b.t411) && b.k411) { f.t411 = b.t411; f.k411 = b.k411; }
+   if (typeof tenTag421 === 'function') f.ten421 = { ...tenTag421(real, T) };
+  }
+ } catch (e) { console.error(e); }
+ return f;
+};
+if (B427.eosLine411) eosLine411 = function (L, ctx, ...rest) {
+ const real = ctx?.job, j = s.job;
+ if (on427() && real && j && j !== real && j.pred411 && j.k411 && typeof eosKey411 === 'function' && j.k411 === eosKey411(real, ctx.T)) {
+  s.job = real;
+  try { return B427.eosLine411.call(this, L, ctx, ...rest); } finally { s.job = j; }
+ }
+ return B427.eosLine411.call(this, L, ctx, ...rest);
+};
+
 // ---------- 6. Откат 421: не больше одной прибавки за шаг ----------
 if (B427.tenStepAt421) tenStepAt421 = function (j, sal, tag, t, ok, ...rest) {
  try {
   if (on427() && tag) {
    const t0 = fin427(tag.t0); let n = fin427(tag.n), k = 0;
-   while (k < 4 && t0 + 12 * (n + k + 1) <= t) k++;
+   while (k < 1200 && t0 + 12 * (n + k + 1) <= t) k++;
    if (k > 1) return B427.tenStepAt421.call(this, j, sal, { t0, n: n + k - 1 }, t, ok, ...rest);
   }
  } catch (e) { console.error(e); }

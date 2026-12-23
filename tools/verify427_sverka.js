@@ -14,6 +14,7 @@
 //  7. Тексты 425 «Вы решили сами» — без «нажатия» и «вас» в значении игрока.
 //  8. «Жизнь в стране» 391 (и «Как там живут» в вакансиях) не заводит s.romance18.
 //  9. «Финансы»: «на счёте сейчас N ₩» и «итог — 1 октября» — неразрывный пробел.
+// 10. Оффер 382 в той же организации: в прогнозе нет выходного пособия, прогноз = факт (ae, kr).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -110,7 +111,7 @@ async function page(browser, { country = 'ru', seed = 428, gender = 'f', on = tr
     check(BASE || /427 «Сверка №28»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Сверка №28 с 427/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-427.txt')), '0. CLAUDE.md (наверху и раздел), CHANGES-427.txt');
   }
 
-  const browser = [1, 2, 3, 4, 5, 6, 7, 8, 9].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some(want) ? await chromium.launch() : null;
   try {
     if (want(1)) {
       const run = async (index, country) => {
@@ -200,12 +201,29 @@ async function page(browser, { country = 'ru', seed = 428, gender = 'f', on = tr
         const x = path16(); x.jobApplications.push({ id: 'a427', status: 'accepted', vacancy: v });
         const why = jobEligibility16(v).why;
         startJob16('a427');
-        const j = s.job;
-        return { N, why, started: j && j.employer === N, t411: j && j.t411, k411: j && j.k411, ten: j && j.ten421, T };
+        const j = s.job, first = { started: j && j.employer === N, t411: j && j.t411, k411: j && j.k411, ten: j && j.ten421 ? { ...j.ten421 } : null };
+        // вакансия без названия (297 убрал имя нынешнего работодателя) — другая организация
+        const T2 = s.clock.ticks; j.t411 = T2 - 50; j.k411 = 'k-two'; j.ten421 = { t0: T2 - 50, n: 4 };
+        const v2 = { ...v, id: 'v427b', employer: undefined, title: 'Продавец-консультант' }; delete v2.employer;
+        x.jobApplications.push({ id: 'a427b', status: 'accepted', vacancy: v2 });
+        startJob16('a427b'); const j2 = s.job;
+        const emptyNew = { t411: j2.t411, k411: j2.k411, ten: j2.ten421, T2 };
+        // то же название, другой город — другая организация для обоих правил
+        company18(); const N3 = j2.company18?.name || ''; j2.employer = N3;
+        const T3 = s.clock.ticks; j2.t411 = T3 - 60; j2.k411 = 'k-three'; j2.ten421 = { t0: T3 - 60, n: 5 };
+        const other = (cities.ae || []).find(c => c !== residenceCity()) || 'Абу-Даби';
+        const v3 = { ...v, id: 'v427c', employer: N3, city: other };
+        x.jobApplications.push({ id: 'a427c', status: 'accepted', vacancy: v3 });
+        startJob16('a427c'); const j3 = s.job;
+        const city = { started: j3 && j3.workplace?.city === other, t411: j3.t411, k411: j3.k411, ten: j3.ten421, T3 };
+        return { N, why, ...first, T, emptyNew, city };
       });
       check(!r.error && r.started, '4. оффер той же организации принят', r);
       check(!BASE && !r.error && r.t411 === r.T - 100 && r.k411 === 'k-old', '4. работа без названия → новая там же: t411/k411 прежние (пособие за весь стаж)', r);
       check(!BASE && !r.error && r.ten && r.ten.t0 === r.T - 100 && r.ten.n === 8, '4. стаж 421 не начинается заново', r);
+      const E = r.emptyNew || {}, C = r.city || {};
+      check(!BASE && !r.error && E.k411 !== 'k-two' && E.t411 !== E.T2 - 50 && E.ten && E.ten.n === 0, '4. вакансия без названия — другая организация: t411/k411 и стаж 421 — заново', E);
+      check(!BASE && !r.error && C.started && C.k411 !== 'k-three' && C.ten && C.ten.n === 0, '4. то же название в другом городе — другая организация для 428 и 421 вместе', C);
       check(errors.length === 0, '4. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -220,19 +238,53 @@ async function page(browser, { country = 'ru', seed = 428, gender = 'f', on = tr
         const x = path16();
         x.jobApplications.push({ id: 'b1', status: 'offered', vacancy: mk('v1'), expires: s.clock.ticks + 12 });
         x.jobApplications.push({ id: 'b2', status: 'accepted', vacancy: mk('v2') });
+        x.jobApplications.push({ id: 'b4', status: 'interviewing', vacancy: mk('v4') });
+        task16('pathInterview', 'Собеседование · Повар', 3, { application: 'b4' }, 3);
         const why = jobEligibility16(mk('v3')).why;
         acceptJob16('b1'); const st1 = x.jobApplications.find(a => a.id === 'b1').status;
         startJob16('b2'); const job = !!s.job;
         const L0 = s.log.length; __month();
-        const st = x.jobApplications.filter(a => a.id === 'b1' || a.id === 'b2').map(a => a.status);
+        const st = x.jobApplications.filter(a => a.id === 'b1' || a.id === 'b2' || a.id === 'b4').map(a => a.status);
+        const task = s.clock.tasks.some(q => q.kind === 'pathInterview' && q.application === 'b4');
         const rec = s.log.slice(0, s.log.length - L0).filter(e => /^Предложение отозвано/.test(e.title)).length;
-        return { why, st1, job, st, rec };
+        // входящее 297 не называет банкрота
+        const v5 = mk('v5'); employer297(v5, 'k427'); const named = v5.employer || '';
+        return { why, st1, job, st, rec, task, named };
       });
       check(!BASE && !r.error && r.why.includes('Работодатель обанкротился'), '5. вакансия банкрота: «Работодатель обанкротился» в требованиях', r);
       check(!BASE && !r.error && r.st1 === 'offered' && r.job === false, '5. принять оффер и выйти на работу к банкроту нельзя', r);
-      check(!BASE && !r.error && r.st.every(x => x === 'cancelled') && r.rec === 2, '5. в конце месяца оффер и принятое место отозваны, две записи', r);
+      check(!BASE && !r.error && r.st.length === 3 && r.st.every(x => x === 'cancelled') && r.rec === 2, '5. в конце месяца оффер, принятое место и отклик отозваны, две записи', r);
+      check(!BASE && !r.error && r.task === false, '5. дело «Собеседование» отозванного отклика снято из расписания', r);
+      check(!BASE && !r.error && r.named !== 'Гостиница «Тест»', '5. входящее предложение 297 не называет банкрота', r);
       check(errors.length === 0, '5. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    if (want(10)) {
+      for (const cc of ['ae', 'kr']) {
+        const { pg, ctx, errors } = await page(browser, { country: cc, seed: 9281, c382: true });
+        const r = await ev(pg, ([cc]) => {
+          window.createIncident56 = () => null;
+          __adult(35, { cashK: 8 });
+          s.job.workplace = { country: cc, city: residenceCity(), area: s.job.workplace?.area };
+          if (cc === 'ae') { s.citizenships = ['ru']; s.citizenship = 'ru'; path16().permits.push({ country: 'ae', basis: 'work', work: true, study: true, workHours: 48, expires: s.clock.ticks + 480 }); }
+          __month();
+          const T = s.clock.ticks, j = s.job;
+          j.professionId = 'retail'; band27524Of(j); const b = band27524Of(j); j.salary = Math.round(b.max * .8);
+          const N = j.employer || (j.employer = employerFor271(j.workplace.country, j.workplace.city, j.professionId));
+          j.t411 = T - 40; j.k411 = (T - 40) + '|' + N; j.ten421 = { t0: T + 9 - 36, n: 2 }; delete j.contract45;
+          const v = { id: 'v427x', title: 'Старший продавец', employer: N, profession: j.professionId, salary: Math.round(j.salary * 1.15), format: 'near', language: j.language || country16[s.country][0], allowedCountries: [s.country], country: s.country, city: residenceCity(), area: j.workplace.area, requirements: {}, hours28: 40, fullHours28: 40 };
+          path16().jobApplications.push({ id: 'o427x', status: 'offered', vacancy: v, expires: T + 2 });
+          const F = forecast27514(5).map(f => ({ cash: f.cash, notes: f.notes.join('|') }));
+          const fact = []; for (let k = 0; k < 5; k++) { __month(); s.illness = null; fact.push(s.cash); }
+          return { F, fact, t411: s.job && s.job.t411, T, emp: s.job && s.job.employer, N };
+        }, [cc]);
+        const d = r && r.F ? r.F.map((f, i) => Math.round(f.cash - r.fact[i])) : null;
+        check(!r.error && r.emp === r.N && r.t411 === r.T - 40, '10. ' + cc + ': 382 принял оффер в той же организации — стаж для пособия прежний', r);
+        check(!BASE && !r.error && r.F.every(f => !/выходное пособие/.test(f.notes)) && r.F.every((f, i) => near(f.cash, r.fact[i])), '10. ' + cc + ': в прогнозе нет выходного пособия, прогноз = факт', { d, notes: r.F && r.F.map(f => f.notes) });
+        check(errors.length === 0, '10. ' + cc + ': ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
     }
 
     if (want(6)) {
