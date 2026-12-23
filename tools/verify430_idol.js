@@ -301,6 +301,48 @@ async function scen(pg) { await pg.evaluate(SCEN); }
       });
       check(!r2.error && r2.a.stage === 'ex' && r2.a.why === 'disband' && r2.ok === false && r2.same, '5. честный распад без службы — починка ничего не меняет', r2);
       check(!r2.error && r2.b.stage === 'ex' && r2.b.gap > 6 && r2.ok2 === false && r2.same2, '5. распад давно после службы — не трогается', r2);
+      // Сохранение базы через 1, 3, 6, 12 месяцев после распада: чинится и распадается тогда же, что жизнь целиком в 430.
+      const r3 = await ev(pg, () => {
+        const out = {};
+        const life = o => { const R = __scen({ svc: 6, m: 20, p0: o.p0, debt: 2 }); return R; };
+        window.__fix430On = 1;
+        { const R = life({ p0: .45 }); for (let i = 0; i < 80 && R.z.stage === 'artist'; i++) __svcMonth(R.S); out.ref = R.z.stage === 'ex' ? R.z.end.t - R.t0 : null; }
+        out.n = {};
+        for (const N of [1, 3, 6, 12]) {
+          window.__fix430On = 0;
+          const R = life({ p0: .45 });
+          for (let i = 0; i < 26 + N; i++) __svcMonth(R.S);
+          const was = R.z.stage + ':' + (R.z.end?.why || '');
+          // В очереди — сцена «бывшего трейни»: после починки её быть не должно.
+          s.pending.push({ type: 'idolx354', kind: 'ex01', t: s.clock.ticks }); R.z.lastSc = { k: 'ex01', t: s.clock.ticks }; R.z.seen.ex01 = s.clock.ticks;
+          window.__fix430On = 1;
+          const ok = repair430();
+          const exQ = s.pending.some(q => q.type === 'idolx354' && /^ex/.test(q.kind)), th = thoughtCands354().map(x => x.key);
+          s.pending = [];
+          for (let i = 0; i < 80 && R.z.stage === 'artist'; i++) __svcMonth(R.S);
+          out.n[N] = { was, ok, exQ, lastSc: R.z.lastSc && R.z.lastSc.k === 'ex01' ? 'ex01' : null, thEx: th.some(k => /:ex/.test(k)), end: R.z.end ? R.z.end.t - R.t0 : null };
+        }
+        // Откат на прежнюю сборку и возврат: прежняя сборка снова распустила — чинится снова.
+        window.__fix430On = 0;
+        const R = life({ p0: .45 });
+        for (let i = 0; i < 26; i++) __svcMonth(R.S);
+        window.__fix430On = 1; const ok1 = repair430();
+        window.__fix430On = 0; for (let i = 0; i < 3 && R.z.stage === 'artist'; i++) __svcMonth(R.S);
+        const st0 = R.z.stage;
+        window.__fix430On = 1; const ok2 = repair430();
+        out.roll = { ok1, st0, ok2, stage: R.z.stage };
+        // Долг был погашен — после починки 0.
+        window.__fix430On = 0;
+        const D = life({ p0: .45 }); D.z.debt = 0; D.z.debtRec = s.clock.ticks;
+        for (let i = 0; i < 26; i++) __svcMonth(D.S);
+        window.__fix430On = 1; repair430();
+        out.debt = { stage: D.z.stage, debt: D.z.debt };
+        return out;
+      });
+      check(!r3.error && r3.ref > 26 && [1, 3, 6, 12].every(N => r3.n[N].was === 'ex:disband' && r3.n[N].ok && r3.n[N].end === r3.ref), '5. сохранение через 1, 3, 6, 12 месяцев после распада — чинится, группа распадается тогда же, что в жизни целиком в 430', r3);
+      check(!r3.error && [1, 3, 6, 12].every(N => !r3.n[N].exQ && !r3.n[N].lastSc && !r3.n[N].thEx), '5. после починки сцен и мыслей «бывшего трейни» нет', r3);
+      check(!r3.error && r3.roll.ok1 && r3.roll.st0 === 'ex' && r3.roll.ok2 && r3.roll.stage === 'artist', '5. откат на прежнюю сборку и возврат — чинится снова', r3);
+      check(!r3.error && r3.debt.stage === 'artist' && r3.debt.debt === 0, '5. долг был погашен — после починки 0', r3);
       check(errors.length === 0, '5. без ошибок страницы', errors);
       await ctx.close();
     }
