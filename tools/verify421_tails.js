@@ -179,11 +179,18 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
         task16('study', 'Курсы', 6, {}, Math.max(1, Math.round(free0 - 12)));
         let full = 0; try { full = week276().free; } catch (e) {}
         const W = typeof weekFits421 === 'function' ? weekFits421 : weekOk420;
-        const n0 = x.jobApplications.length; backgroundJobSearch78();
-        const sent = x.jobApplications.slice(n0).map(a => ({ h: a.vacancy?.hours28 || 40, fit: W(a.vacancy) }));
-        return { free0, full, sent };
+        const keep = [window.__char382On, window.__auto325Lvl];
+        window.__char382On = true; window.__auto325Lvl = 'some';
+        let n0 = x.jobApplications.length, sent = [], live = [];
+        try { backgroundJobSearch78(); sent = x.jobApplications.slice(n0).map(a => ({ h: a.vacancy?.hours28 || 40, fit: W(a.vacancy) })); }
+        finally { window.__char382On = keep[0]; window.__auto325Lvl = keep[1]; }
+        // Живой игрок (без 382): отклики уходят, место он примет через «Неделя не сходится».
+        x.jobApplications = x.jobApplications.slice(0, n0); x.lastSearch = -99; x.retry = {};
+        backgroundJobSearch78(); live = x.jobApplications.slice(n0);
+        return { free0, full, sent, live: live.length };
       });
-      check(Array.isArray(r.sent) && r.sent.every(a => a.fit), '3. фоновый поиск не шлёт отклики на места, которые не помещаются в неделю', r);
+      check(Array.isArray(r.sent) && r.sent.every(a => a.fit), '3. герой решает сам (382): фоновый поиск не шлёт отклики на места, которые не помещаются в неделю', r);
+      check(r.live > 0, '3. живой игрок: отклики уходят (место примет через «Неделя не сходится»)', r);
     }
     // ---------- 3б. «Ждали опыт» — не у курьера ----------
     {
@@ -207,26 +214,40 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
       });
       check(r.dt >= 2.9 && r.map && (r.map[0] !== 'service' || r.df >= 2.9), '4. три месяца своего дела «сам» — в общий стаж и опыт направления', r);
     }
-    // ---------- 5. Прибавка за стаж: месяц = прогноз, не выше вилки ----------
-    {
-      const r = await ev(pg, () => {
-        __setup({ cashK: 6 }); const j = s.job; j.professionId = 'retail';
-        const co = j.company18; co.months = 11;
-        const b = band27524Of(j); j.salary = Math.round(b.max * .8); delete j.ten421;
-        const R = Math.random; Math.random = __calm(seeded269(6));
+    // ---------- 5. Прибавка за стаж: месяц = прогноз (каждый месяц на 1–6 вперёд), не выше вилки, без «догоняния» ----------
+    for (const sc of ['mid', 'top', 'topgrow', 'trainee', 'old']) {
+      const r = await ev(pg, ({ sc }) => {
+        __setup({ cashK: 8 }); const j = s.job; j.professionId = 'retail';
+        const co = j.company18; co.months = sc === 'old' ? 9 : 5;
+        band27524Of(j); if (sc === 'topgrow') j.hireFull27524 = 1;
+        const b = band27524Of(j); j.salary = Math.round(b.max * (sc === 'top' || sc === 'topgrow' ? .995 : .8)); delete j.ten421;
+        const out = { sc, sal0: j.salary, T0: s.clock.ticks }, pred = {}, act = {};
+        const R = Math.random; Math.random = __calm(seeded269(9));
         try {
-          __month(); // отметка
-          const tag = j.ten421 && { ...j.ten421 };
-          const s0 = j.salary, fcRow = at27514(12, () => s.job.salary), f12 = forecast27514(12);
-          let notes = f12.find(x => x.notes.includes(T421.tenNote));
-          for (let i = 0; i < 12; i++) __month();
-          const top = band27524Of(j).max;
-          return { tag, s0, fc12: fcRow, real: j.salary, top, note: notes && notes.k, rec: s.log.some(e => e.title === T421.tenTitle) };
+          if (sc !== 'old') __month();
+          if (sc === 'trainee') { j.trainee305 = { start: s.clock.ticks - 40, until: s.clock.ticks + 2, mul: 1, kind: 'job', word: 'ординатура', t0: j.title }; j.ten421 = { t0: s.clock.ticks - 40, n: 0 }; }
+          for (let i = 0; i < 26; i++) {
+            const T = s.clock.ticks;
+            if (sc === 'trainee' && i === 3) delete j.trainee305;
+            for (let k = 1; k <= 6; k++) { const v = at27514(k, () => s.job ? s.job.salary : null); (pred[T + k] ??= []).push([k, v]); }
+            const pre = s.job?.salary; __month(); act[s.clock.ticks] = s.job?.salary;
+            if (sc === 'trainee' && i === 3) out.after = s.job?.salary / pre;
+          }
         } finally { Math.random = R; }
-      });
-      check(r.tag && r.real > r.s0 && r.real <= r.top + 1, '5. через год у того же работодателя — прибавка за стаж, не выше вилки', r);
-      check(r.fc12 && Math.abs(r.fc12 - r.real) / r.real < .02, '5. прогноз на 12 мес. видит ту же зарплату (прогноз = факт, ±2% индексации)', r);
-      check(!!r.note && r.rec, '5. пометка «прибавка за стаж» в прогнозе и запись в «Истории»', r);
+        out.mism = [];
+        for (const tt of Object.keys(act)) for (const [k, v] of pred[tt] || []) if (v != null && act[tt] != null && Math.abs(v - act[tt]) / act[tt] > .005) out.mism.push({ t: +tt, k, pred: v, act: act[tt] });
+        out.trace = Object.values(act).filter((v, i, a) => i === 0 || v !== a[i - 1]);
+        out.top = band27524Of(s.job)?.max; out.end = s.job?.salary; out.tag = s.job?.ten421;
+        out.recs = s.log.filter(e => e.title === T421.tenTitle).map(e => e.text);
+        out.jumps = out.trace.slice(1).map((v, i) => v / out.trace[i]);
+        return out;
+      }, { sc });
+      check(r && Array.isArray(r.mism) && r.mism.length === 0, '5. ' + sc + ': прогноз на 1–6 мес. = факт каждый месяц (≤ 0,5%)', r && (r.mism || r).slice ? (r.mism || []).slice(0, 4) : r);
+      if (sc === 'mid') check(r && r.end <= r.top + 1, '5. mid: зарплата не выше верха вилки', r);
+      if (sc === 'top') check(r && Array.isArray(r.jumps) && r.jumps[0] < 1.006, '5. top: у верха вилки прибавка — только до верха (индексация 294 — сама по себе)', r);
+      if (sc === 'mid') check(Array.isArray(r.recs) && r.recs.length >= 1 && !/1-й год/.test(r.recs.join(' ')), '5. mid: запись «Прибавка за стаж» есть, без «1-й год»', r.recs);
+      if (sc === 'trainee') check(r.after < 1.01, '5. trainee: после ординатуры годовщины за годы стажёра не выплачиваются разом', r);
+      if (sc === 'old') check(r.tag && r.tag.t0 === r.T0 - 9 && r.tag.n === 2, '5. old: старое сохранение — годовщина от прихода в компанию (до 12 мес.), не на 13-м месяце', r);
     }
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 5));
   } finally { await browser.close(); }
