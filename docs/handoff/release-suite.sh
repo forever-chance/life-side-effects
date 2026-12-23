@@ -363,6 +363,9 @@ run verify419_estate env INF=off node tools/verify419_estate.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
+# 429 «Деньги и жильё: хвосты»: налог при продаже жилья, комиссия переводов 410, машина и породы с ростом цен, привязка валюты ОАЭ, риски по богатству.
+run verify429_money.inf node tools/verify429_money.js
+run verify429_money env INF=off node tools/verify429_money.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
