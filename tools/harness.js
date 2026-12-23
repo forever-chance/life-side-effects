@@ -44,6 +44,9 @@ window.__H = (function () {
     // 381: исключение в ходе месяца (fixes381.js ловит его, доводит месяц и ставит паузу) — ошибка сборки.
     const M = window.__month381;
     if (M && Array.isArray(M.err) && M.err.length) for (const t of M.err.splice(0)) issue('month-step', t.slice(0, 600));
+    // 424: месяц, где деньги упали больше чем на 24 месяца расходов (fixes424.js — след: долги до и после).
+    const G = window.__big424;
+    if (G && Array.isArray(G.list) && G.list.length) for (const x of G.list.splice(0)) issue('big-spend', JSON.stringify(x).slice(0, 900));
     const expAge = s.year - s.birthYear;
     if (fin(expAge) && Math.abs(expAge - s.age) > 1) issue('age-drift', `age=${s.age} year-birthYear=${expAge}`);
     const ids = new Set();
