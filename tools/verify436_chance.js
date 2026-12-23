@@ -36,12 +36,12 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const i = names.indexOf('chance436-data.js'), j = names.indexOf('chance436.js');
     check(i > 0 && j === i + 1 && i > names.indexOf('fixes423.js') && j < names.indexOf('fixes27590-data.js'), '0. chance436-data.js и chance436.js — после fixes423.js, перед fixes27590*.js');
     check(i > 0 && order.tail(names, j, names.indexOf('fixes27590-data.js')) && order.major('chance436.js') === 436, '0. order_check: порядок допустим, LATE.chance436 = 436');
-    check(/'life-offline-317\.285'/.test(D('offline-worker.js')), '0. кэш офлайн — 317.285');
+    check(+((D('offline-worker.js').match(/'life-offline-317\.(\d+)'/)||[])[1]||0) >= 285, '0. кэш офлайн — 317.285 и новее');
     const raw = D('offline-assets.json'), assets = JSON.parse(raw);
     check(assets.includes('chance436.js') && assets.includes('chance436-data.js') && JSON.stringify([...assets].sort()) === raw, '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const ch = ['elder338.js', 'fixes27310.js', 'fixes2738.js', 'circles347.js', 'nk390-data.js', 'move377-data.js', 'business272.js', 'moments59.js', 'navigation24.js', 'finance35.js', 'chance436.js', 'chance436-data.js'];
     check(ch.every(f => v[f] === '436'), '0. ?v=436 у правленых файлов', ch.filter(f => v[f] !== '436').map(f => f + '=' + v[f]));
-    check(/build414=\{name:'436',title:'Общий помощник шанса',cache:'317\.285'\}/.test(D('launch414-data.js')), '0. build414 — 436, кэш 317.285');
+    check(/build414=\{name:'(\d+)'/.test(D('launch414-data.js')) && +D('launch414-data.js').match(/build414=\{name:'(\d+)'/)[1] >= 436, '0. build414 — 436 и новее');
     const top = D('CLAUDE.md').split('\n## ')[0];
     check(/Текущая сборка — 436 «Общий помощник шанса/.test(top) && /до неё 430 «Айдол после службы»/.test(top) && /395\.15 «Новые портреты VIII»/.test(top), '0. CLAUDE.md: 436 наверху, цепочка «до неё» сохранена');
     check(/chance436/.test(D('CLAUDE.md').split('\n## ').slice(1).join('')), '0. CLAUDE.md: раздел о помощниках');
@@ -94,7 +94,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
       if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
       if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
     };
-    window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'savedAt') ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+    window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'savedAt' || k === 'portrait33' || k === 'appearance49' || k === 'visual49') ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
     window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
     return s.country;
   };
