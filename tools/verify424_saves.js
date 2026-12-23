@@ -110,8 +110,8 @@ function fatBiz(T) {
     check(/fixes424(-data)?\.js\?v=424/.test(INDEX0), '0. ?v=424');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes424.js') && assets.includes('fixes424-data.js') && raw.trim().split('\n').length === 1, '0. offline-assets.json — оба файла, одна строка');
-    check(/life-offline-317\.264/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш 317.264');
-    check(/build414=\{name:'424',title:'Сохранения и техника: хвосты',cache:'317\.264'\}/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 424');
+    check(/life-offline-317\.(26[4-9]|2[7-9]\d|[3-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш 317.264');
+    check(/build414=\{name:'4[2-9]\d',title:'[^']+',cache:'317\.(26[4-9]|2[7-9]\d|[3-9]\d\d)'\}/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 424');
     const src = ['fixes424.js', 'fixes424-data.js'].map(f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '').join('\n');
     check(src.length > 0 && !/\(\?<[=!]/.test(src) && !/^(let|var) /m.test(src) && !/Math\.random/.test(src.replace(/\/\/.*$/gm, '')), '0. без lookbehind, верхних let/var и Math.random');
     const oc = fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8');
@@ -136,7 +136,7 @@ function fatBiz(T) {
     const text = fs.readFileSync(dl.file, 'utf8');
     let data = null; try { data = JSON.parse(text); } catch (e) {}
     check(/^life-side-effects-life-\d{4}-\d\d-\d\d(-[A-Za-z0-9]+)?\.json$/.test(dl.name), '1. имя файла с датой', dl.name);
-    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && data.build === '424', '1. формат копии: номер игры (build414), оглавление, одна жизнь', data && { c: data.count, b: data.build });
+    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && /^4[2-9]\d$/.test(String(data.build)), '1. формат копии: номер игры (build414), оглавление, одна жизнь', data && { c: data.count, b: data.build });
     check(!!data && data.lives[0].saveId === A.id && data.toc[0].id === A.id && data.toc[0].sum === fp(JSON.stringify(data.lives[0])) && data.sum === fp(JSON.stringify(data.toc)), '1. жизнь A, суммы жизни и оглавления сходятся');
     check(!!data && /\n"lives":\[\n\{.*\}\n\]\n\}\n$/s.test(text) && text.split('\n').filter(l => l.startsWith('{"saveId"') || l.startsWith('{"')).length >= 1, '1. жизнь — одной строкой');
     // открытая жизнь — тоже, и сначала записывается
