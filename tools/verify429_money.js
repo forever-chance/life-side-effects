@@ -6,8 +6,7 @@
 //  0. Подключение: порядок, офлайн-список, кэш 317.269 и новее, build414, text_audit, LATE, без Math.random,
 //     lookbehind и верхних let/var; CLAUDE.md, CHANGES-429.txt, release-suite.
 //  1. Под webdriver без window.__fix429On — s побайтово как без файлов 429 (ru с машиной, ph с родными на заработках).
-//  2. Налог при продаже жилья: число в окне = списание; своё жильё и долгое владение — без налога; страна без строки
-//     (br) — окно и деньги как раньше. Без индекса жильё не дорожает — «налога нет».
+//  2. Налога при продаже жилья нет (решение владелицы 23.12): окно продажи и деньги прежние (ru, br).
 //  3. Переводы 410: комиссия и курс дня — получатель получает меньше, чем ушло у отправителя; прогноз полгода = факт.
 //  4. 294.2: страховка машины растёт с ценами с года покупки (с индексом), прогноз 18 мес. (через январь) = факт.
 //  5. Цены пород у заводчиков — с ценами страны с года правил 429.
@@ -15,8 +14,6 @@
 //  7. Риски по богатству: мошенники 334 забирают больше у богатого, «просит в долг» 344 — больше и чаще.
 //  8. Жизнь ru с 18 до 45 со всеми флагами — без ошибок и NaN.
 //  9. Новая жизнь в ОАЭ с 18: год правил 429 ставится до стартовых денег — запас в месяцах расходов тот же, что без 429.
-// 10. Налог: унаследованное жильё — от стоимости на день наследования, в Италии без налога; США — потолок своего жилья;
-//     Россия — «единственное жильё»; серая кнопка продажи с ипотекой — своя причина, если она есть.
 const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -135,7 +132,7 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
   }
 
   const { chromium } = require('playwright');
-  const browser = [1, 2, 3, 4, 5, 7, 8, 9, 10].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 7, 8, 9].some(want) ? await chromium.launch() : null;
   try {
     if (want(1)) {
       const run = async (index, country, ofw) => {
@@ -163,12 +160,11 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
           const mk = (back, home) => { const p = { id: 'h429-' + back + (home ? 'h' : ''), country: s.country, city: residenceCity(), area: s.housing.area, kind: 'flat', price: Math.round(c().cost * 8), rented: false, y294: s.year - back }; s.properties.push(p); if (home) { s.housing.propertyId = p.id; } return p; };
           const out = {};
           const sell = (p) => {
-            const q = typeof saleTax429 === 'function' ? saleTax429(p) : { tax: 0 };
             const v = propertyValue(p) * .95; s.cash = c().cost * 30; const c0 = s.cash;
             sellMenu(p.id); const text = __modal();
             const b = [...document.querySelectorAll('#modal button')].find(b => /^Продать/.test(b.textContent.trim()) && !b.disabled);
             if (b) b.click(); if ($('#modal').open) closeModal();
-            return { tax: q.tax, why: q.why, gone: !s.properties.some(x => x.id === p.id), got: Math.round(s.cash - c0), v: Math.round(v), text, rec: s.log[0]?.text || '' };
+            return { gone: !s.properties.some(x => x.id === p.id), got: Math.round(s.cash - c0), v: Math.round(v), text, rec: s.log[0]?.text || '' };
           };
           out.plain = sell(mk(2, false));
           out.long = sell(mk(6, false));
@@ -177,17 +173,8 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
           return out;
         });
         if (r.error) { check(false, '2. продажа жилья (' + cc + ')', r); await ctx.close(); continue; }
-        if (cc === 'ru' && !INF) {
-          check(!BASE && r.plain.tax > 0 && r.plain.gone && Math.abs(r.plain.got - (r.plain.v - r.plain.tax)) <= 1 && r.plain.text.includes('Налог с продажи — '),
-            '2. Россия, 2 года владения: налог с выгоды в окне = списание при продаже', r.plain);
-          check(!BASE && /Налог с продажи жилья/.test(r.plain.rec), '2. запись о продаже называет налог', r.plain.rec);
-          check(!BASE && r.long.tax === 0 && Math.abs(r.long.got - r.long.v) <= 1 && /Налога с продажи нет/.test(r.long.text), '2. владеете дольше 5 лет — налога нет, так и сказано', r.long);
-          check(!BASE && r.home.tax === 0 && /живёте/.test(r.home.text), '2. своё жильё, в котором живёте 3+ года, — без налога', { tax: r.home.tax, text: r.home.text.slice(0, 300) });
-        } else if (cc === 'ru') {
-          check(!BASE && r.plain.tax === 0 && Math.abs(r.plain.got - r.plain.v) <= 1 && /выгоды нет/.test(r.plain.text), '2. без индекса жильё не дорожает — «налога нет», деньги как раньше', r.plain);
-        } else {
-          check(!/Налог/.test(r.plain.text) && Math.abs(r.plain.got - r.plain.v) <= 1 && r.plain.gone, '2. Бразилия (строки нет) — окно и деньги как раньше', r.plain);
-        }
+        for (const k of ['plain', 'long', 'home'])
+          check(!/Налог/.test(r[k].text) && Math.abs(r[k].got - r[k].v) <= 1 && r[k].gone && !/Налог/.test(r[k].rec), '2. ' + cc + ': налога при продаже нет (решение владелицы 23.12) — окно и деньги прежние (' + k + ')', r[k]);
         check(!errors.length, '2. ошибок страницы нет (' + cc + ')', errors.slice(0, 3));
         await ctx.close();
       }
@@ -299,54 +286,6 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
       check(!BASE && Array.isArray(r) && r.every(x => x.b1 === 2022 && x.b0 == null) && !bad.length, '9. ОАЭ с 18: запас при старте в месяцах расходов — как без 429 (24 жизни), b429 = 2022', bad.slice ? bad.slice(0, 4) : bad);
       check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
-    }
-
-    if (want(10)) {
-      const res = {};
-      for (const cc of ['us', 'it', 'ru', 'de']) {
-        const { pg, ctx, errors } = await page(browser, { country: cc, seed: 4300 });
-        res[cc] = await ev(pg, () => {
-          __grow(40); for (let i = 0; i < 12; i++) __month();
-          const mk = (back, o = {}) => { const p = { id: 'h429-' + Math.random().toString(36).slice(2), country: s.country, city: residenceCity(), area: s.housing.area, kind: 'flat', price: Math.round(c().cost * 8), rented: false, y294: s.year - back, ...o }; s.properties.push(p); return p; };
-          const out = {};
-          const inh = mk(6, { familyRecord58: 'x', inh429: s.year - 1 });
-          out.inh = saleTax429(inh); out.inhBuy = saleTax429(Object.assign({}, inh, { familyRecord58: null, inh429: null }));
-          s.properties = s.properties.filter(p => p.id !== inh.id);
-          const h = mk(4); s.housing.propertyId = h.id; out.home = saleTax429(h);
-          const h2 = mk(4); out.homeOther = saleTax429(h); out.other = saleTax429(h2);
-          s.properties = s.properties.filter(p => p.id !== h2.id); s.housing.propertyId = null;
-          s.properties = s.properties.filter(p => p.id !== h.id);
-          return out;
-        });
-        check(!res[cc].error, '10. ' + cc + ': расчёт без ошибок', res[cc]);
-        check(!errors.length, '10. ошибок страницы нет (' + cc + ')', errors.slice(0, 3));
-        await ctx.close();
-      }
-      if (!INF) {
-        const R = res;
-        check(!BASE && R.it.inh?.tax === 0 && /унаследованное/.test(R.it.inh.why || ''), '10. Италия: унаследованное жильё — без налога', R.it.inh);
-        check(!BASE && R.us.inh?.gain < R.us.inhBuy?.gain, '10. США: унаследованное — выгода от стоимости на день наследования (меньше, чем от цены покупки)', [R.us.inh, R.us.inhBuy]);
-        check(!BASE && R.us.home?.tax === 0, '10. США: своё жильё 2+ года, выгода ниже $250 тыс. — без налога', R.us.home);
-        check(!BASE && R.ru.home?.tax === 0 && R.ru.homeOther?.tax > 0, '10. Россия: единственное жильё 3+ года — без налога, при втором жилье — налог', [R.ru.home, R.ru.homeOther]);
-        check(!BASE && R.de.home?.tax === 0 && R.de.other?.tax > 0, '10. Германия: своё жильё — без налога при любом сроке, другое — до 10 лет с налогом', [R.de.home, R.de.other]);
-      }
-      {
-        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4301 });
-        const r = await ev(pg, () => {
-          __grow(35); __month();
-          const p = { id: 'hm429', country: s.country, city: residenceCity(), area: s.housing.area, kind: 'flat', price: Math.round(c().cost * 8), rented: true, y294: s.year - 2, mortgageId43: 'd429' };
-          s.properties.push(p); s.debts.push({ id: 'd429', type: 'mortgage', country: s.country, balance: c().cost * 2, principal: c().cost * 2, rate: 10, payment: 1, term: 240, paid: 0, missed: 0, started: s.clock.ticks, mortgage43: { principalPaid: 0, interestPaid: 0, interest: 0, owed: 0, status: 'active', history: [] } });
-          s.cash = 0;
-          try { sellMenu(p.id); } catch (e) { return { err: String(e) }; }
-          const b = [...document.querySelectorAll('#modal button')].find(b => /^Продать и рассчитаться/.test(b.textContent.trim()));
-          const out = { disabled: !!b?.disabled, text: document.querySelector('#modal')?.innerText || '' };
-          if ($('#modal').open) closeModal();
-          return out;
-        });
-        check(!r.error && !r.err && r.disabled && !/На налог с продажи не хватает/.test(r.text), '10. серая кнопка продажи сданного жилья — без причины «налог»', r);
-        check(!errors.length, '10. ошибок страницы нет (ипотека)', errors.slice(0, 3));
-        await ctx.close();
-      }
     }
 
     if (want(8)) {
