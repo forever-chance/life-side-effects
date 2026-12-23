@@ -366,6 +366,9 @@ run verify425_events env INF=off node tools/verify425_events.js
 # 422 «Уход, семья, языки: хвосты»: непокрытый уход, доверие от ухода при вашем участии, языки детей, Канада — и французский.
 run verify422_tails.inf node tools/verify422_tails.js
 run verify422_tails env INF=off node tools/verify422_tails.js
+# 430 «Айдол после службы»: месяцы службы не старят группу, после службы — без распада до возвращения, пауза кончается сама, починка распада сразу после службы.
+run verify430_idol.inf node tools/verify430_idol.js
+run verify430_idol env INF=off node tools/verify430_idol.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
