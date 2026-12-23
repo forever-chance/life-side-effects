@@ -84,7 +84,7 @@ print(json.dumps(bad))`;
   check('imageVersion 392 у всех 14 и только у них, адрес картинки — ?v=392', !t.ver.length && !t.others && /\?v=392/.test(t.src), [t.ver, t.others, t.src.slice(0, 200)]);
   const m = t.meta;
   check('каталог по рисунку: 4-07 и no-164-07 — каштановые, it-230-1-3 и it-228-2-3 — тёмные, ma-229-1-3 — тёмная кожа', m['portrait-4-07'][1] === 'brown' && m['portrait-no-164-07'][1] === 'brown' && m['portrait-it-230-1-3'][1] === 'dark' && m['portrait-it-228-2-3'][1] === 'dark' && m['portrait-ma-229-1-3'][0] === 'deep', m);
-  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 20 && t.agesLeft > 30 /* 395.14: перерисовки сняли строки 275.49 — осталось 35 */, [t.kidsLeft, t.agesLeft]);
+  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 15 && t.agesLeft > 20 /* 395.14: перерисовки сняли строки 275.49 — осталось 35; 395.16 — 27 */, [t.kidsLeft, t.agesLeft]);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
   await browser.close();

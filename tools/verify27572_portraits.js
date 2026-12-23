@@ -96,7 +96,7 @@ const born = async (pg, cc, age, i) => {
     check('ребёнку до 16 никогда не «16–39» и старше и не файл со срезанной макушкой', !t.adultKid.length && !t.cutKid.length, [t.adultKid.slice(0, 3), t.cutKid.slice(0, 3)]);
     check('скриншот 05.12: it-163-01 и tr-233-1-2 на 0–2 — своя «0–2»; it-230-2-1 «0–2» — только у своего портрета', t.shot.every(Boolean) && !t.shotFile, [t.shot, t.shotFile]);
     check('жалобы 02.12 и прежние строки: eg-164-07 на 11 — своя «3–5», it-228-2-1 на 4 — своя «0–2»', t.eg11 && t.it228, [t.eg11, t.it228]);
-    check('вычищенные полоски: у 9 портретов imageVersion 275.72, адрес картинки — ?v=275.72', t.edge.length === 9 && t.edge.every(v => v === '275.72') && /\?v=275\.72/.test(t.src), [t.edge, t.src.slice(0, 200)]);
+    check('вычищенные полоски: у 9 портретов imageVersion 275.72, адрес картинки — ?v=275.72', t.edge.length === 9 && t.edge.every(v => v === '275.72' || /^39/.test(String(v)) /* 395.16: перерисованные позже (in-164-08 — 3958, au-163-03 — 39516) держат свою версию */) && t.edge.filter(v => v === '275.72').length >= 7 && /\?v=275\.72/.test(t.src), [t.edge, t.src.slice(0, 200)]);
   } else {
     check('BASE: без fixes27572.js детям достаются чужие картинки (' + t.foreign.length + ' случаев), среди них — it-230-2-1 «0–2» (скриншот)', t.foreign.length > 0 && t.shotFile && !t.v72, [t.foreign.length, t.shotFile]);
   }
@@ -138,7 +138,7 @@ from PIL import Image
 bad=[]
 for o in sorted(glob.glob('docs/plans/portraits/edge-0512/portraits34/*/*.webp')):
   f=o.replace('docs/plans/portraits/edge-0512/','')
-  if 'portrait-in-164-08/' in f: continue  # 395.8: перерисован владелицей, файлы новые
+  if 'portrait-in-164-08/' in f or 'portrait-au-163-03/' in f: continue  # 395.8, 395.16: перерисованы владелицей, файлы новые
   a=np.array(Image.open(o).convert('RGBA')).astype(int);b=np.array(Image.open(f).convert('RGBA')).astype(int)
   d=np.abs(a-b).max(axis=2);rows=np.nonzero(d.any(axis=1))[0]
   if not len(rows) or rows.min()<a.shape[0]-12 or b[rows.min():,:,3].max()>0: bad.append(f)

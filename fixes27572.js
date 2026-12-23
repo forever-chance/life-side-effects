@@ -21,7 +21,8 @@
    плотным квадратиком-декором не трогается, верх и бока — тоже). Оригиналы — docs/plans/portraits/edge-0512; адрес картинки
    этих портретов — с новой версией (imageVersion '275.72'), чтобы браузер взял новый файл. */
 const portraitEdge27572=['portrait-au-163-03','portrait-eg-164-03','portrait-eg-164-06','portrait-id-226-1-1','portrait-in-164-07','portrait-in-164-08','portrait-no-164-09','portrait-th-235-1-1','portrait-tr-163-04'];
-for(const a of portraitCatalog33)if(portraitEdge27572.includes(a.id))a.imageVersion='275.72';
+/* 395.16: портрет, который владелица потом перерисовала (imageVersion 392, 3958…39516 — ставят fixes392/fixes395xx раньше этого файла), держит свою версию: иначе адрес новой картинки оставался ?v=275.72 (in-164-08 с 395.8, au-163-03) */
+for(const a of portraitCatalog33)if(portraitEdge27572.includes(a.id)&&!/^39/.test(String(a.imageVersion||'')))a.imageVersion='275.72';
 /*
    Подключается сразу после fixes27550.js (обёртка twins287 — снаружи, как раньше). */
 const portraitKidOrder27572=['baby','toddler','child','teen'];
