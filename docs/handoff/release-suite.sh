@@ -378,6 +378,8 @@ run verify429_money env INF=off node tools/verify429_money.js
 # 428 «Работа: хвосты»: творческие заказы — месяцы опыта, смежные направления в зарплате, запись об уходе при переезде, тексты 402, выходное пособие Кореи, Италии и Индии (прогноз = факт), родные на заработках в финале; без флага — s побайтово.
 run verify428_work.inf node tools/verify428_work.js
 run verify428_work env INF=off node tools/verify428_work.js
+# 433 «Тексты: хвосты»: ё, падежи сюжетов старого пула, фамилии частот из пулов, поле «Фамилия», правила text_audit.
+run verify433_texts node tools/verify433_texts.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

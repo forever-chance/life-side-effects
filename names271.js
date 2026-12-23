@@ -662,7 +662,7 @@ let startCtx271=null;
 {
  const base=start;
  start=function(...args){
-  startCtx271={typed:String($('#name')?.value||'').trim(),done:false};
+  startCtx271={typed:String($('#name')?.value||'').trim(),sur:String($('#surname433')?.value||'').replace(/\s+/g,' ').trim()/* 433: отдельное поле «Фамилия» */,done:false};
   try{return base.apply(this,args);}finally{startCtx271=null;}
  };
 }
@@ -675,7 +675,7 @@ function splitTyped271(text,country,gender){
  if(g)return {given:g,surname:t.slice(g.length+1)};
  const i=t.indexOf(' ');return {given:t.slice(0,i),surname:t.slice(i+1)};
 }
-function startFamily271(typed){
+function startFamily271(typed,sur){
  s.names271v=1;
  const ps=s.people.filter(p=>p.alive&&['Мать','Отец'].includes(p.role));
  const dad=ps.find(p=>p.role==='Отец'),mom=ps.find(p=>p.role==='Мать');
@@ -683,7 +683,24 @@ function startFamily271(typed){
  const origin=s.origins?.length===1?s.origins[0]:null;
  // Имя, введённое при создании: «Имя Фамилия» — фамилия семьи (её получает линия, от которой она идёт к детям).
  let given=s.name,typedParts=null;
- if(typed){
+ // 433: фамилия из отдельного поля. Имя из поля «Имя» тогда целиком личное, фамилия — семьи: её получает линия, от
+ // которой она идёт к детям (в Египте фамилии нет — поле не действует).
+ if(sur){
+  if(typed){const sp=splitTyped271(typed,birth,s.gender);given=sp.surname&&sp.surname.toLowerCase()===sur.toLowerCase()?sp.given:typed;}
+  if(birth!=='eg'){
+   const parts=parseParts256(sur,birth,s.gender),two=rule==='es'||rule==='br';
+   const head=ch?.unknown?ps.find(p=>p.id===ch.caregiverId):dad||ps[0];
+   typedParts=parts.map(n=>genderSurname256(n,s.gender,birth));
+   if(two&&parts.length===2&&dad&&mom){
+    const put=(p,x)=>{const cur=parts271(p);if(rule==='br')cur[cur.length-1]=x;else cur[0]=x;setPersonName256(p,p.givenName166,cur,' ');};
+    put(dad,rule==='br'?parts[1]:parts[0]);put(mom,rule==='br'?parts[0]:parts[1]);
+   }else if(two&&parts.length===1&&head){
+    // Одна фамилия там, где их две: это фамилия отца, материнская остаётся — игрок получает обе по обычаю.
+    const cur=parts271(head),x=genderSurname256(parts[0],head.gender,birth);if(rule==='br')cur[cur.length-1]=x;else cur[0]=x;
+    setPersonName256(head,head.givenName166,cur,' ');typedParts=null;
+   }else for(const p of rule==='jp'?ps:[head].filter(Boolean))setPersonName256(p,p.givenName166,parts.map(n=>genderSurname256(n,p.gender,birth)),' ');
+  }
+ }else if(typed){
   const sp=splitTyped271(typed,birth,s.gender);given=sp.given;
   if(sp.surname&&birth!=='eg'){
    typedParts=parseParts256(sp.surname,birth,s.gender);
@@ -757,7 +774,7 @@ function grandLine271(gp){
  const base=createGrandparents145;
  createGrandparents145=function(...args){
   const ctx=startCtx271;
-  if(ctx&&!ctx.done){ctx.done=true;try{startFamily271(ctx.typed);}catch(e){console.error(e);}}
+  if(ctx&&!ctx.done){ctx.done=true;try{startFamily271(ctx.typed,ctx.sur);}catch(e){console.error(e);}}
   const before=new Set((s?.people||[]).map(p=>p.id));
   const r=base.apply(this,args);
   try{
