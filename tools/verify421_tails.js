@@ -244,8 +244,8 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
       }, { sc });
       check(r && Array.isArray(r.mism) && r.mism.length === 0, '5. ' + sc + ': прогноз на 1–6 мес. = факт каждый месяц (≤ 0,5%)', r && (r.mism || r).slice ? (r.mism || []).slice(0, 4) : r);
       if (sc === 'mid') check(r && r.end <= r.top + 1, '5. mid: зарплата не выше верха вилки', r);
-      if (sc === 'top') check(r && r.jumps[0] < 1.006, '5. top: у верха вилки прибавка — только до верха (индексация 294 — сама по себе)', r);
-      if (sc === 'mid') check(r.recs.length >= 1 && !/1-й год/.test(r.recs.join(' ')), '5. mid: запись «Прибавка за стаж» есть, без «1-й год»', r.recs);
+      if (sc === 'top') check(r && Array.isArray(r.jumps) && r.jumps[0] < 1.006, '5. top: у верха вилки прибавка — только до верха (индексация 294 — сама по себе)', r);
+      if (sc === 'mid') check(Array.isArray(r.recs) && r.recs.length >= 1 && !/1-й год/.test(r.recs.join(' ')), '5. mid: запись «Прибавка за стаж» есть, без «1-й год»', r.recs);
       if (sc === 'trainee') check(r.after < 1.01, '5. trainee: после ординатуры годовщины за годы стажёра не выплачиваются разом', r);
       if (sc === 'old') check(r.tag && r.tag.t0 === r.T0 - 9 && r.tag.n === 2, '5. old: старое сохранение — годовщина от прихода в компанию (до 12 мес.), не на 13-м месяце', r);
     }

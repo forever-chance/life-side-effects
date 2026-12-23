@@ -185,6 +185,7 @@ if(typeof plan351==='function'){
  plan351=function(...a){
   const o=b.apply(this,a);
   try{
+   if(!on421())return o;
    const pre=[String(T421.tripLine).split('{')[0],String(T421.occLine).split('{')[0]];
    if(o&&Array.isArray(o.out))o.out=o.out.filter(x=>!pre.some(p=>String(x?.[0]||'').startsWith(p)));
   }catch(e){}
