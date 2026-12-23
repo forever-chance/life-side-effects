@@ -36,7 +36,7 @@ function log431(title,text,tag,major){
  ctx277.push('fix431');
  try{return log(title,text,tag,major);}finally{const i=ctx277.lastIndexOf('fix431');if(i>=0)ctx277.splice(i,1);}
 }
-try{if(typeof recordRules277!=='undefined'&&Array.isArray(recordRules277))recordRules277.unshift(['ordinary',{fn:'fix431',re:/^(Переезд за границу · |Генетический тест$|Совпадение · )/}]);}catch(e){console.error(e);}
+// Правило записей ('ordinary', источник fix431) — строкой в director277-data.js.
 
 // ---------- 1. Генетический тест ----------
 function dnaPrice431(){try{return Math.max(1,Math.round(fin431(c().cost)*cfg431.dna.price));}catch(e){return 1;}}
@@ -67,8 +67,14 @@ function dnaOrigins431(key){
  for(let i=0;miss>0&&out.length;i=(i+1)%out.length,miss--)out[i][1]++;
  return {o:out.filter(x=>x[1]>0),u:unk};
 }
+// Кровная родня (древо 274): не усыновлённые, не свойственники, не партнёр, не отчим и не опекун.
+function blood431(p){
+ if(p.adopted49||p.birth49?.method==='adoption'||p.origin27519?.via==='adoption'||p.step363||p.blood27585)return false;
+ let r=null;try{r=typeof kinRelation2757==='function'?kinRelation2757(p):null;}catch(e){r=null;}
+ return !!r&&r.kind==='blood';
+}
 function dnaKin431(){
- const P=(s.people||[]).filter(p=>p&&p.alive!==false&&p.id!=='player'&&p.country&&p.country!==s.country&&typeof kinTree27590==='function'&&kinTree27590(p));
+ const P=(s.people||[]).filter(p=>p&&p.alive!==false&&p.id!=='player'&&p.country&&p.country!==s.country&&blood431(p));
  return P.sort((a,b)=>fin431(b.bond)-fin431(a.bond)||String(a.id).localeCompare(String(b.id))).slice(0,cfg431.dna.kin).map(p=>p.id);
 }
 function dnaDonor431(key){
@@ -95,7 +101,7 @@ function dnaTake431(){
   try{remember(p,T.memo);}catch(e){}
  }
  // Ребёнок из прошлого (275.85): видит совпадение и пишет раньше срока — его письмо придёт в следующем месяце.
- try{for(const e of s.secret27585?.past||[])if(e&&e.st==='wait'&&fin431(e.at)>t+1){e.at=t+1;e.dna431=1;R.past++;}}catch(e){}
+ try{for(const e of s.secret27585?.past||[])if(e&&e.st==='wait'&&fin431(e.at)>t+1&&fin431(e.born,t+1)<=t){e.at=t+1;e.dna431=1;R.past++;}}catch(e){}
  st431().dna=R;
  const O=R.o.slice(0,3).map(([o,n])=>low431(o)+' '+n+'%').join(', ');
  log431(T.rec,fill431(T.recText,{O}),'Семья',true);
@@ -118,7 +124,7 @@ function dnaLines431(R){
  for(const id of R.kids||[]){const p=(s.people||[]).find(x=>x.id===id);if(p)odd.push(fill431(T.kid,{N:p.name,R:T.kidR[p.gender==='f'?'f':'m']}));}
  if(R.past)odd.push(T.past);
  for(const [id,n] of R.donor||[]){const p=(s.people||[]).find(x=>x.id===id);if(!p)continue;
-  odd.push(n>0?fill431(T.donor,{N:p.name,K:n+' '+plural431(n,T.donorK)}):fill431(T.donorNone,{N:p.name}));}
+  odd.push(n===1?fill431(T.donor1,{N:p.name}):n>0?fill431(T.donor,{N:p.name,K:n+' '+plural431(n,T.donorK)}):fill431(T.donorNone,{N:p.name}));}
  L.push('');L.push(odd.length?odd.join('\n'):T.none);
  return L.join('\n');
 }
@@ -145,7 +151,12 @@ if(B431.finishTask)finishTask=function(t,...a){
  try{
   if(on431()&&was!=='completed'&&t.state==='completed'){
    const p=typeof living==='function'?living(t.person53):null;
-   if(p&&p.inner){const b=Math.max(0,Math.min(100,Math.round(fin431(p.inner.affection)*.6+fin431(p.inner.trust)*.4)));p.bond=b;p.lastBond=b;}
+   if(p&&p.inner){
+    // Прибавка черты «meet.bond» (277.2 шла прямо в близость) — в тепло, чтобы не потерялась: близость +x = тепло +x/0,6.
+    let x=0;try{if(typeof traitsOn2772==='function'&&traitsOn2772()&&typeof trait2772==='function')x=fin431(trait2772(s,'meet.bond'));}catch(e){x=0;}
+    if(x)p.inner.affection=Math.max(0,Math.min(100,fin431(p.inner.affection)+x/.6));
+    const b=Math.max(0,Math.min(100,Math.round(fin431(p.inner.affection)*.6+fin431(p.inner.trust)*.4)));p.bond=b;p.lastBond=b;
+   }
   }
  }catch(e){console.error(e);}
  return out;
@@ -155,31 +166,60 @@ if(B431.finishTask)finishTask=function(t,...a){
 const ROLES431=new Set(['Мать','Отец','Партнер','Бывший партнер','Приёмный опекун','Приемный опекун']);
 function refs431(list,id){if(!Array.isArray(list))return false;for(const x of list){if(!x||typeof x!=='object')continue;for(const v of Object.values(x))if(v===id)return true;}return false;}
 // Держится ли за человеком что-то ваше: тогда он в этом году не уезжает.
-function held431(q){
- if(!q||q.alive===false||q.id==='player')return true;
- if(ROLES431.has(q.role)||q.npcMove||q.step363||q.side27585||q.blood27585||q.wife27588||q.married)return true;
- try{if(currentPartner()?.id===q.id)return true;}catch(e){}
- if(s.housing?.occupant===q.id)return true;
- if(s.family17?.care136?.caregiverId===q.id)return true;
- try{if(typeof careInterruption145==='function'&&careInterruption145(q))return true;}catch(e){return true;}
- try{if(typeof episode410==='function'&&episode410(q))return true;}catch(e){}
- if(q.aging58?.care||fin431(q.aging58?.need)>0||q.elder27561||q.care338)return true;
- if(s.div27581?.c?.[q.id]||s.div3971?.sep?.[q.id])return true;
+// Почему человек в этом году не уезжает ('' — может): только живое и открытое — закрытые дела о наследстве, прошлые
+// события, умершие питомцы и возвращённые займы не держат. Своё жильё и ипотека (308) не держат: жильё остаётся за ним,
+// платёж по ипотеке — по курсу (loanPay308); держит жильё, где есть ваша доля.
+function why431(q){
+ if(!q||q.alive===false||q.id==='player')return 'none';
+ if(ROLES431.has(q.role))return 'role';
+ if(q.emig431)return 'emigrated';
+ if(q.lastMove&&fin431(q.lastMove.year)>s.year-cfg431.emig.again)return 'moved';
+ if(q.npcMove||q.step363||q.side27585||q.blood27585||q.wife27588||q.married)return 'flags';
+ try{if(currentPartner()?.id===q.id)return 'partner';}catch(e){}
+ if(s.housing?.occupant===q.id)return 'occupant';
+ if(s.family17?.care136?.caregiverId===q.id)return 'care136';
+ try{if(typeof careInterruption145==='function'&&careInterruption145(q))return 'interrupt';}catch(e){return 'interrupt';}
+ try{if(typeof episode410==='function'&&episode410(q))return 'ofw';}catch(e){}
+ if(q.aging58?.care||fin431(q.aging58?.need)>0||q.elder27561||q.care338)return 'aging';
+ if(s.div27581?.c?.[q.id]||s.div3971?.sep?.[q.id])return 'div';
  for(const p of s.people||[]){
   if(!p||p.alive===false||p.id===q.id)continue;
-  const c=p.aging58?.care;if(c&&(c.helper===q.id||c.away27577?.helper===q.id))return true;
-  if(Array.isArray(p.care338?.kin)&&p.care338.kin.some(k=>k&&k.id===q.id))return true;
+  const c=p.aging58?.care;if(c&&(c.helper===q.id||c.away27577?.helper===q.id))return 'helper';
+  if(Array.isArray(p.care338?.kin)&&p.care338.kin.some(k=>k&&k.id===q.id))return 'kin338';
  }
- for(const pet of s.pets||[]){const h=pet?.household183;if(h&&(h.owner===q.id||h.keeper===q.id||h.payer===q.id||(h.with291||[]).includes?.(q.id)))return true;}
+ for(const pet of s.pets||[]){const h=pet?.household183;if(pet?.alive!==false&&h&&(h.owner===q.id||h.keeper===q.id||h.payer===q.id||(h.with291||[]).includes?.(q.id)))return 'pet';}
  const E=s.estates58;
- if(E&&(Array.isArray(E.assets)&&E.assets.some(a=>a&&a.owners&&fin431(a.owners[q.id])>0)||JSON.stringify(E.pets||[]).includes('"'+q.id+'"')||(E.cases||[]).some(c=>c&&c.status!=='closed'&&JSON.stringify(c).includes('"'+q.id+'"'))))return true;
- if(Array.isArray(q.debts58)&&q.debts58.length)return true;
- if(refs431(s.debts,q.id))return true;
- for(const k of ['where2781','trips27577','money344','poly27588','mirror342','fam340'])if(s[k]&&JSON.stringify(s[k]).includes('"'+q.id+'"'))return true;
- if(refs431(s.clock?.tasks,q.id)||refs431(s.pending,q.id)||refs431(s.director277?.g?.held,q.id))return true;
- try{if(typeof weddingOpenSoc270==='function'&&s.social270&&weddingOpenSoc270(q.id))return true;}catch(e){}
- try{if(typeof busy278==='function'&&busy278(q,t431()))return true;}catch(e){}
- return false;
+ if(E){
+  if(Array.isArray(E.assets)&&E.assets.some(a=>a&&a.owners&&fin431(a.owners[q.id])>0&&fin431(a.owners.player)>0&&a.status!=='sold'))return 'asset';
+  if((E.pets||[]).some(r=>r&&r.status==='owned'&&r.pet&&r.pet.alive!==false&&!r.pet.dead&&(r.owner===q.id||r.pet.household183?.keeper===q.id)))return 'npcPet';
+  if((E.cases||[]).some(c=>c&&OPEN431.has(c.status)&&JSON.stringify(c).includes('"'+q.id+'"')))return 'estateCase';
+ }
+ if(refs431((s.debts||[]).filter(d=>d&&fin431(d.balance??d.amount??1)>0),q.id))return 'debts';
+ return live431(q.id);
+}
+function held431(q){return !!why431(q);}
+const OPEN431=new Set(['preparing','ready','pending','offered','active']);
+const TRIP431=new Set(['planned','requested','approved','active','visa','ready']);
+// Живые связи героя с человеком: дела, окна, свадьба, отъезд, ваше дело, присмотр за детьми, поездки, приглашения,
+// займы 344, планы 278.1 и 275.77, события близких 340, которые ещё не прошли.
+function live431(id){
+ const T=t431();
+ if(refs431(s.clock?.tasks,id)||refs431(s.pending,id)||refs431(s.director277?.g?.held,id))return 'tasks';
+ try{if(typeof weddingOpenSoc270==='function'&&s.social270&&weddingOpenSoc270(id))return 'wedding';}catch(e){}
+ const q=(s.people||[]).find(p=>p&&p.id===id);
+ try{if(q&&typeof busy278==='function'&&busy278(q,T))return 'busy278';}catch(e){}
+ try{for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[]))if((b.staff155||[]).includes(id)||b.partner158?.id===id)return 'business';}catch(e){}
+ if((s.family54?.helpers||[]).some(a=>a&&a.status==='active'&&a.person===id))return 'childcare';
+ for(const tr of s.travel52?.trips||[])if(tr&&TRIP431.has(tr.status)&&(tr.companion===id||(tr.party53||[]).includes(id)||tr.host53===id))return 'trip';
+ for(const v of s.familyTravel53?.invitations||[])if(v&&v.status==='offered'&&(v.host===id||(v.draft?.party53||[]).includes(id)))return 'travelInvite';
+ for(const v of s.events54?.invitations||[])if(v&&OPEN431.has(v.status)&&(v.host===id||v.partner132===id||v.deceased===id))return 'occasion';
+ const M=s.money344;
+ if(M&&((M.lent||[]).some(l=>l&&l.pid===id&&l.st==='open')||M.req&&M.req.pid===id))return 'loan';
+ const W=s.where2781;
+ if(W&&(Object.values(W.kids||{}).some(k=>k&&k.gid===id)||W.mv&&!W.mv.ans&&(W.mv.pid===id||W.mv.gid===id)&&T-fin431(W.mv.t)<24))return 'where2781';
+ const K=s.trips27577?.kids;if(K&&JSON.stringify(K).includes('"'+id+'"'))return 'trips27577';
+ if((s.fam340?.ev||[]).some(e=>e&&e.h==null&&[e.who,e.host,e.p2].includes(id)))return 'fam340';
+ return '';
 }
 function parentsOf431(k){const L=new Set([...(k.bio27?.parents||[]),...(k.birth49?.parents||[])]);if(k.parentId)L.add(k.parentId);return [...L].filter(x=>typeof x==='string');}
 // Кто едет: сам человек, партнёр в той же стране и несовершеннолетние дети, все живые родители которых едут.
@@ -222,34 +262,49 @@ function moveOne431(q,to,city,t,adult){
  q.emig431={t,from,to};
  delete q.home59;
  if(adult){
-  q.occupation='Поиск работы после переезда';
+  // Работу ищет на новом месте (3–9 мес.), потом выходит на прежнюю профессию; стаж не теряется (накопления 275.45).
+  q.emig431.prev={occ:q.occupation||null,b:q.bio27?.job||null,a:q.agency55?.job||null};
+  q.emig431.find=t+cfg431.emig.find[0]+Math.floor(h431('find|'+q.id+'|'+t)*(cfg431.emig.find[1]-cfg431.emig.find[0]+1));
+  q.occupation=T431.emig.search;
   if(q.bio27){q.bio27.job=null;q.bio27.study=null;}
   if(q.agency55){q.agency55.job=null;q.agency55.plan=null;}
-  q.professionalYears=0;
  }
 }
 function emigrate431(p){
  const t=t431(),key='em|'+p.id+'|'+s.year;
  const U=unit431(p);if(!U)return false;
  const to=dest431(p,key);if(!to)return false;
- const city=cityOf431(to,key),T=T431.emig,TO=typeof intoCountry27536==='function'?intoCountry27536(to):to;
+ const city=cityOf431(to,key),T=T431.emig,TO=typeof intoCountry27536==='function'?intoCountry27536(to):to,IN=typeof inCountry27536==='function'?inCountry27536(to):to;
  const adults=U.filter(q=>fin431(q.age)>=18),kids=U.filter(q=>fin431(q.age)<18);
  for(const q of U)moveOne431(q,to,city,t,fin431(q.age)>=18);
  for(const q of adults){try{const a=typeof adultState55==='function'?adultState55(q):null;if(a){a.history.push({tick:t,text:fill431(T.note,{TO,C:city})});a.history=a.history.slice(-60);}}catch(e){}}
  const close=U.some(q=>typeof close350==='function'&&close350(q));
  if(close&&s.age>=12&&!s.dead){
   const N=name431(adults[0]||p),M=adults[1]?name431(adults[1]):null;
-  let text=M?fill431(pick431(T.two,key+'|t2'),{N,M,TO,C:city}):fill431(pick431(T.one,key+'|t1'),{N,TO,C:city});
+  let text=M?fill431(pick431(T.two,key+'|t2'),{N,M,TO,IN,C:city}):fill431(pick431(T.one,key+'|t1'),{N,TO,IN,C:city});
   if(kids.length)text+=kids.length>1?T.kids:T.kid1;
   log431(fill431(T.title,{N:p.name}),text,'Жизнь близких',false);
  }
  return true;
+}
+// Нашли работу на новом месте — прежняя профессия, доля заработка от средней зарплаты новой страны (incomeRatio).
+function found431(t){
+ for(const q of s.people||[]){
+  const E=q?.emig431;if(!E||!E.prev||E.done||q.alive===false||t<fin431(E.find))continue;
+  E.done=t;
+  if(q.occupation!==T431.emig.search)continue;
+  const P=E.prev;
+  if(P.occ&&!/поиск|не работа/i.test(P.occ))q.occupation=P.occ;else q.occupation=T431.emig.found;
+  if(q.bio27&&P.b&&!q.bio27.job)q.bio27.job={...P.b};
+  if(q.agency55&&P.a&&!q.agency55.job)q.agency55.job={...P.a};
+ }
 }
 function emigMonth431(){
  if(!on431()||!s||s.dead)return;
  const z=st431(),t=t431();
  if(z.mt===t)return;z.mt=t;
  if(z.t0==null){z.t0=t;return;}
+ found431(t);
  if(t-z.t0<12)return;
  const moved=new Set();
  for(const p of [...(s.people||[])]){
@@ -279,7 +334,7 @@ if(B431.generationPairs58)generationPairs58=function(...a){
    if(!x||!y||!x.gender||!y.gender||x.gender===y.gender)continue;
    for(const p of [x,y]){const w=was.get(p.id);if(w===undefined)delete p.npcMarried54;else p.npcMarried54=w;}
    u.v431=1;
-   if(typeof kinUnion359==='function')kinUnion359(x,y,u);
+   if(typeof kinUnion359==='function'&&(typeof on359!=='function'||on359()))kinUnion359(x,y,u);
   }
  }catch(e){console.error(e);}
  return r;
@@ -294,7 +349,7 @@ if(B431.spouseNow341)spouseNow341=function(...a){
 if(B431.facts309)facts309=function(L,...a){
  const out=B431.facts309.call(this,L,...a);
  try{
-  const H=L?.H;if(!H||L.child||!Array.isArray(out)||out.some(x=>x?.k==='nodiv431'))return out;
+  const H=L?.H;if(!on431()||!H||L.child||!Array.isArray(out)||out.some(x=>x?.k==='nodiv431'))return out;
   const sep=H.div3971?.sep||{},T=T431.nodiv,end=fin431(H.clock?.ticks);
   for(const [id,e] of Object.entries(sep)){
    const P=(H.people||[]).find(p=>p&&p.id===id);if(!P||!P.married||P.role==='Партнер'||!e)continue;
@@ -309,3 +364,16 @@ if(B431.facts309)facts309=function(L,...a){
  }catch(e){console.error(e);}
  return out;
 };
+
+// Пока уехавший ищет работу, накопления продолжения 274 (savingsEstimate27545, heirCap27567) считаются по прежней работе.
+if(typeof savingsRatio27545==='function'){
+ const sr=savingsRatio27545;
+ savingsRatio27545=function(R,...a){
+  try{
+   const P=R?.emig431?.prev;
+   if(P&&!R.emig431.done&&R.occupation===T431.emig.search)
+    return sr.call(this,{...R,occupation:P.occ,bio27:{...(R.bio27||{}),job:P.b},agency55:{...(R.agency55||{}),job:P.a}},...a);
+  }catch(e){}
+  return sr.call(this,R,...a);
+ };
+}
