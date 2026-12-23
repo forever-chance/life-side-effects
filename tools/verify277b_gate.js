@@ -442,7 +442,7 @@ async function helpers(pg) {
       const out = {};
       if (typeof pendingClass277 === 'undefined' || typeof gate277 !== 'function') return out;
       // Таблица: деньги, работа, документы, жильё, право работать, своё дело — не ниже ответа.
-      const money = ['workRight2756', 'housingNotice42', 'bzFinal272', 'familyMove', 'child', 'offer', 'rentScene', 'preparedGoal', 'bzModel272', 'bzHire272', 'businessMode263', 'cinemaReport269', 'staffLeave266', 'landlord266', 'competitor266', 'move'];
+      const money = ['workRight2756', 'housingNotice42', 'bzFinal272', 'familyMove', 'child', 'offer', 'rentScene', 'bzModel272', 'bzHire272', 'businessMode263', 'cinemaReport269', 'staffLeave266', 'landlord266', 'competitor266']; /* 423: preparedGoal и move — мёртвые виды (fixes423.js), строк в pendingClass277 нет */
       out.low = money.filter(k => !['must', 'answer'].includes(pendingClass277[k]));
       // «Нет права работать» без места и в затишье — сразу.
       __G().held = []; __room(0); __G().calm = s.clock.ticks + 5;
