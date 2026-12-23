@@ -184,7 +184,7 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
           check(!BASE && r.long.tax === 0 && Math.abs(r.long.got - r.long.v) <= 1 && /Налога с продажи нет/.test(r.long.text), '2. владеете дольше 5 лет — налога нет, так и сказано', r.long);
           check(!BASE && r.home.tax === 0 && /живёте/.test(r.home.text), '2. своё жильё, в котором живёте 3+ года, — без налога', { tax: r.home.tax, text: r.home.text.slice(0, 300) });
         } else if (cc === 'ru') {
-          check(!BASE && r.plain.tax === 0 && Math.abs(r.plain.got - r.plain.v) <= 1 && /не подорожало/.test(r.plain.text), '2. без индекса жильё не дорожает — «налога нет», деньги как раньше', r.plain);
+          check(!BASE && r.plain.tax === 0 && Math.abs(r.plain.got - r.plain.v) <= 1 && /выгоды нет/.test(r.plain.text), '2. без индекса жильё не дорожает — «налога нет», деньги как раньше', r.plain);
         } else {
           check(!/Налог/.test(r.plain.text) && Math.abs(r.plain.got - r.plain.v) <= 1 && r.plain.gone, '2. Бразилия (строки нет) — окно и деньги как раньше', r.plain);
         }
