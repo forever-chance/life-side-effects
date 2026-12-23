@@ -64,7 +64,7 @@ function tracker() {
       const cost = (typeof c === 'function' ? c().cost : 0) / 12;
       const d = s.cash - c0;
       W.months.push([s.age, Math.round(s.cash), Math.round(d), Math.round(cost)]);
-      if (cost > 0 && Math.abs(d) > 18 * cost) W.big.push({ age: s.age, year: s.year, m: s.clock.month, d: Math.round(d), cost: Math.round(cost), cash: Math.round(s.cash), titles: s.log.slice(0, 6).map(e => e.title) });
+      if (cost > 0 && Math.abs(d) > 18 * cost) W.big.push({ age: s.age, year: s.year, m: s.clock.month, d: Math.round(d), cost: Math.round(cost), cash: Math.round(s.cash), titles: s.log.slice(0, 6).map(e => e.title), o351: (() => { try { return JSON.parse(JSON.stringify(s.chg351 && s.chg351.cash && s.chg351.cash.other || null)); } catch (e) { return null; } })(), debts: (s.debts || []).map(x => [x.type, x.billKind32 || '', x.country, Math.round(x.balance || 0), x.repayment35 ? Math.round(x.repayment35.monthly || 0) : null]).slice(0, 12) });
     } catch (e) {}
     return out;
   };
@@ -377,6 +377,8 @@ async function life(browser, spec) {
     let now = 1.7e12 + seed * 9973000; Date.now = () => (now += 7);
     if (flags || true) { window.__RENT = 1; } if (flags) { if (P2) window.__P2 = 1; if (SCR) window.__SCRIPT = 1; if (SCR === 'force') window.__FORCE = 1; window.__news333Def = 'rand'; window.__auto325Def = 'some'; for (const k of ['__fate334On', '__remote336On', '__career337On', '__elder338On', '__kin339On', '__fam340On', '__div341On', '__mir342On', '__prac343On', '__money344On', '__adm345On', '__circ347On', '__vol348On', '__fu352On', '__chg351On', '__w353On', '__idol354On', '__idol367On', '__wed359On', '__bday361On', '__step363On']) window[k] = 1; if (BG350) window.__bg350On = 1; if (FON) window.__fon375On = 1; }
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
+  // 424: ALL424=1 — включить все системы, выключенные под webdriver (до 420 включительно), кроме обучения 403.
+  if (process.env.ALL424 === '1') await ctx.addInitScript(() => { for (const k of ['__abroad402On','__auto386On','__char382On','__divorce3971On','__fix388On','__fix394On','__fix408On','__fix413On','__fix415On','__fix416On','__fix417On','__fix419On','__fix420On','__fix424On','__fon381On','__gift401On','__invest378On','__money411On','__move377On','__nk390On','__ofw410On','__plans385On','__plans412On','__turn379On','__view383On']) window[k] = 1; });
   if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
   if (process.env.FON381 === '1') await ctx.addInitScript(() => { window.__fon381On = 1; });
   if (process.env.FAM === '1') await ctx.addInitScript(p => { window.__FAM = p; }, +(process.env.FAMP || .6));
