@@ -64,3 +64,9 @@ Math.random игры не тратится (только h2752), верхних 
  ступени для promotion178 — точечно не укладывается. Входящие 297 «на ступень выше» уже есть. Следующей сборкой.
 
 Попутно: verify420_sverka §0 принимает следующие сборки (кэш 317.26x+, build414 4xx).
+
+Тесты: verify421_tails 21/0 (и INF=off 21/0; BASE=1 — 10 FAIL), verify27514_budget 37/0, verify27563_sverka 82/0,
+verify305_prof 85/0, verify337_career 48/0, verify343_practice 75/0, verify411_money 63/0, verify420_sverka 54/0,
+verify27590_sverka 67/0, verify304_storage 79/0, verify275_saves 74/0, verify273_card 216/216, text_audit — без новых
+находок. verify299_jobs 100/6 — те же 6 падений и на сборке 420 (карточки «Масла» заглавными, раскладка телефона 390) —
+не от 421.
