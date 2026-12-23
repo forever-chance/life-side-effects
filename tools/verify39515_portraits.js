@@ -5,6 +5,7 @@
 // • portraitImage34 на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл этой стадии, у разных людей одинаково;
 // • строк подмены возраста (у серий 162–164 строка 275.38 — ['toddler', 'child'], своя стадия) 275.38/275.40/275.49 и срезанной макушки у этих id нет; imageVersion '39515' в адресе картинки;
 // • каталог по новому рисунку: mixed-231-2-3 — тёмная кожа, 3-05 и ma-229-2-5 — светлая, au-237-1-1 — светлые волосы (hairLook L);
+// • новый портрет серии 300 no-300-1-30 (лист 14-04): запись каталога, свои стадии, не донор подмены;
 // • «Масло»: ?v=39515 без наклейки (oil39320.css); остальные портреты не тронуты.
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const { chromium } = require('playwright');
@@ -12,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const BASE = process.env.BASE === '1';
 const IDS = ['it-163-01', 'it-230-1-1', 'ma-229-2-5', 'au-237-1-1', 'mixed-231-2-3', '3-05', 'no-162-05', 'it-228-1-4'].map(x => 'portrait-' + x);
+const NEW = 'portrait-no-300-1-30';
 const ST = ['baby', 'toddler', 'child', 'teen', 'adult', 'mature', 'senior'];
 let pass = 0, fail = 0;
 const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
@@ -35,8 +37,8 @@ for i in ids:
     if im.height>520 or im.height<250: bad.append([f,im.size])
 print(json.dumps(bad))`;
   let bad = ['?'];
-  try { bad = JSON.parse(cp.execFileSync('python3', ['-c', py, JSON.stringify(IDS), JSON.stringify(ST)], { cwd: ROOT }).toString()); } catch (e) { bad = [String(e.message).slice(0, 300)]; }
-  check('файлы 8 × 7 стадий на месте: RGBA, альфа, по краям и сверху прозрачно, высота 250–520', !bad.length, bad.slice(0, 5));
+  try { bad = JSON.parse(cp.execFileSync('python3', ['-c', py, JSON.stringify(IDS.concat([NEW])), JSON.stringify(ST)], { cwd: ROOT }).toString()); } catch (e) { bad = [String(e.message).slice(0, 300)]; }
+  check('файлы 8 + 1 новый × 7 стадий на месте: RGBA, альфа, по краям и сверху прозрачно, высота 250–520', !bad.length, bad.slice(0, 5));
 
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
@@ -55,7 +57,7 @@ print(json.dumps(bad))`;
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&typeof portraitImage34==='function'", null, { timeout: 60000 });
-  const t = await pg.evaluate(([IDS, ST]) => {
+  const t = await pg.evaluate(([IDS, ST, NEW]) => {
     const out = { wrong: [], stage: [], rows: [], ver: [], meta: {}, others: 0, src: '' };
     const AGES = [1, 4, 8, 13, 25, 50, 70];
     for (const id of IDS) {
@@ -72,18 +74,24 @@ print(json.dumps(bad))`;
       if (a.imageVersion !== '39515') out.ver.push([id, a.imageVersion]);
       out.meta[id] = [a.tone, a.naturalHair || null, portraitHair27540(a)];
     }
-    out.others = portraitCatalog33.filter(a => !IDS.includes(a.id) && a.imageVersion === '39515').length;
+    out.others = portraitCatalog33.filter(a => !IDS.includes(a.id) && a.id !== NEW && a.imageVersion === '39515').length;
     out.kidsLeft = Object.keys(portraitKids27538).filter(id => !IDS.includes(id)).length;
     out.agesLeft = Object.keys(portraitAges27549).length;
     out.src = portraitHTML33({ id: 'x', name: 'Тест', age: 4, portrait33: { id: 'portrait-no-162-05' } }, 'x');
+    const n = portraitCatalog33.find(x => x.id === NEW);
+    out.nw = n ? { meta: [n.presentation, n.tone, n.naturalHair, n.imageVersion, Object.keys(n.origins100 || {})[0]], skip: portraitDonorSkip27538.includes(NEW) && portraitTeenSkip27540.includes(NEW), rows: !!(portraitKids27538[NEW] || portraitTeens27540[NEW] || portraitAges27549[NEW]), wrong: AGES.map((age, i) => portraitImage34({ id: 'n', age, gender: 'f', portrait33: { id: NEW } }, n) === 'portraits34/' + NEW + '/' + ST[i] + '.webp' ? '' : age).filter(Boolean), dup: portraitCatalog33.filter(x => x.id === NEW).length } : null;
     return out;
-  }, [IDS, ST]);
+  }, [IDS, ST, NEW]);
   check('стадии по возрасту: 1, 4, 8, 13, 25, 50, 70 → 0–2 … 60+', !t.stage.length, t.stage);
   check('portraitImage34 у 8 портретов на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл этой стадии', !t.wrong.length, t.wrong.slice(0, 5));
   check('строк подмены возраста 275.38/275.40/275.49 и срезанной макушки у этих id нет', !t.rows.length, t.rows);
   check('imageVersion 39515 у всех 8 и только у них, адрес картинки — ?v=39515', !t.ver.length && !t.others && /\?v=39515/.test(t.src), [t.ver, t.others, t.src.slice(0, 200)]);
   const m = t.meta;
   check('каталог по рисунку: mixed-231-2-3 — тёмная кожа, 3-05 и ma-229-2-5 — светлая, au-237-1-1 — светлые волосы, пол прежний', m['portrait-mixed-231-2-3'][0] === 'deep' && m['portrait-3-05'][0] === 'light' && m['portrait-ma-229-2-5'][0] === 'light' && m['portrait-au-237-1-1'][1] === 'blond' && m['portrait-au-237-1-1'][2] === 'L', m);
+  const nw = t.nw;
+  check('новый портрет no-300-1-30 (лист 14-04): в каталоге один раз — женщина, светлая кожа, светлые волосы, норвежское, imageVersion 39515', nw && nw.dup === 1 && nw.meta.join('|') === 'f|light|blond|39515|норвежское', nw);
+  check('no-300-1-30 на 1, 4, 8, 13, 25, 50, 70 лет — собственный файл стадии, строк подмены нет', nw && !nw.wrong.length && !nw.rows, nw);
+  check('no-300-1-30 донором подмены «o» не берётся (portraitDonorSkip27538, portraitTeenSkip27540)', nw && nw.skip, nw);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39515 без наклейки — в тех же четырёх правилах, что ?v=39514', (css.match(/\?v=39515"\]/g) || []).length === 4 && (css.match(/\?v=39514"\]/g) || []).length === 4);
   check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 20 && t.agesLeft > 30 /* 395.14: перерисовки сняли строки 275.49 — осталось 35 */, [t.kidsLeft, t.agesLeft]);

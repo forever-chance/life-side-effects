@@ -1,0 +1,5 @@
+'use strict';
+/* 395.15: «Новые портреты VIII» — новый портрет серии 300 по листу владелицы 14-04-ages (no-300-1-30: светлые косы с лентами,
+   розовый цветок в волосах; на au-104-01 не похоже — решение владелицы завести новым). Нарезка — python3 tools/portraits3958_cut.py
+   ПАПКА_С_ЛИСТАМИ --batch 39515. Подключается сразу после fixes39513-data.js. */
+portraitCatalog33.push({"id":"portrait-no-300-1-30","file":"portraits34/portrait-no-300-1-30/adult.webp","presentation":"f","tone":"light","style":"varied","naturalHair":"blond","minAge":0,"imageVersion":"39515","ages":{"baby":"portraits34/portrait-no-300-1-30/baby.webp","toddler":"portraits34/portrait-no-300-1-30/toddler.webp","child":"portraits34/portrait-no-300-1-30/child.webp","teen":"portraits34/portrait-no-300-1-30/teen.webp","adult":"portraits34/portrait-no-300-1-30/adult.webp","mature":"portraits34/portrait-no-300-1-30/mature.webp","senior":"portraits34/portrait-no-300-1-30/senior.webp"},"origins100":{"норвежское":9},"sourceRow":1,"sourceColumn":30});
