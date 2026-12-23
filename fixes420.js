@@ -105,6 +105,26 @@ function weekOk420(v){
   return !(add>0)||gateNumbers276(L,{label:'',hours:add,area:'work',skip:{work:true}}).fits;
  }catch(e){return true;}
 }
+// Почему не идёт: своя причина «неделя не сходится», а не «выйти на это место сейчас нельзя».
+function weekWhy420(v){
+ try{
+  const h=fin420(v.hours28,40)||40,road=fin420(typeof commuteFor16==='function'?commuteFor16(v):0)*10/60*Math.min(1,h/40),L=week276();
+  const add=h+road-fin420(workHoursNow276(L)),g=gateNumbers276(L,{label:'',hours:add,area:'work',skip:{work:true}});
+  const top=(L.lines||[]).filter(l=>l&&l.kind==='commitment'&&l.area!=='work'&&l.hours>=1).sort((a,b)=>b.hours-a.hours).slice(0,2)
+   .map(l=>String(l.label||'').split(' · ')[0].toLowerCase()+' '+Math.round(l.hours)+' ч');
+  return fill420(top.length?T420.weekWhy:T420.weekWhy0,{L:top.join(', '),N:Math.max(1,Math.round(fin420(g.miss)))});
+ }catch(e){return T420.weekWhy0.replace('{N}','');}
+}
+if(typeof yesWhy382==='function'){const B=yesWhy382;yesWhy382=function(K,it,...a){
+ const r=B.call(this,K,it,...a);
+ try{
+  const v=it?.q?.vacancy;
+  if(r==='x.cant'&&on420()&&K?.ctx==='job'&&v&&B420.canStart382&&B420.canStart382(v)&&!weekOk420(v)&&typeof char382T==='object'){
+   char382T.why['x.week420']=weekWhy420(v);return 'x.week420';
+  }
+ }catch(e){console.error(e);}
+ return r;
+};}
 if(B420.canStart382)canStart382=function(v,...a){
  const r=B420.canStart382.call(this,v,...a);
  if(!r||!on420())return r;
@@ -114,14 +134,42 @@ if(B420.canStart382)canStart382=function(v,...a){
 // ======================= 3. Прогноз 411: ещё решения героя =======================
 // Окно развилки — те же подписи и серые, что на экране (только чтение): show на время вызова — ловушка, Math.random —
 // своя заглушка, карточка 273 и таблица «Подробнее» — как были.
+// 420 (проверка): опенеры окон (обёртки elderMenu58, vehicleGiftMenu56 и др.) пишут прямо в #modal и в s — на время
+// снимка #modal для них — пустое отсоединённое окно, s и состояние страницы возвращаются (snap351/back351, pageSnap351),
+// render, save, тосты, таймеры и микрозадачи — заглушки (как у пробы 351).
+const QUIET420=['render','save','toast','closeModal','resolvePending','settleChoice','flushSave264','setTimeout','setInterval','requestAnimationFrame','queueMicrotask','confirm','alert','prompt'];
+function domSwap420(){
+ if(typeof document==='undefined')return null;
+ const D=document,gi=D.getElementById,qs=D.querySelector,qa=D.querySelectorAll,dummy=D.createElement('dialog');dummy.id='modal';
+ const sub=sel=>{const r=String(sel).replace(/(^|[\s,>])(dialog)?#modal\b/g,'$1').trim();return r;};
+ D.getElementById=function(id){return id==='modal'?dummy:gi.call(D,id);};
+ D.querySelector=function(sel){if(typeof sel==='string'&&sel.includes('#modal')){const r=sub(sel);return r?dummy.querySelector(r):dummy;}return qs.call(D,sel);};
+ D.querySelectorAll=function(sel){if(typeof sel==='string'&&sel.includes('#modal')){const r=sub(sel);return r?dummy.querySelectorAll(r):[dummy];}return qa.call(D,sel);};
+ return ()=>{D.getElementById=gi;D.querySelector=qs;D.querySelectorAll=qa;};
+}
 function cap420(run){
  const sh=show,mr=Math.random,hc=typeof nextCard273!=='undefined',hd=typeof nextDetail20!=='undefined';
- const nc=hc?nextCard273:null,nd=hd?nextDetail20:null;
- let got=null;
+ const nc=hc?nextCard273:null,nd=hd?nextDetail20:null,S0=s;
+ const seen=typeof snap351==='function'?snap351(S0):null,page=typeof pageSnap351==='function'?pageSnap351():null;
+ const keep={};for(const k of QUIET420)keep[k]=window[k];
+ const hasDry=typeof dry351!=='undefined',hasTrk=typeof trk351!=='undefined',T351=hasTrk?trk351:null;
+ let got=null,undoDom=null;
  show=function(title,text,opts){if(!got)got={title:String(title||''),opts:Array.isArray(opts)?opts:[]};};
  Math.random=()=>.5;Z420.cap++;
- try{run();}catch(e){}
- finally{show=sh;Math.random=mr;Z420.cap--;if(hc)nextCard273=nc;if(hd)nextDetail20=nd;}
+ try{
+  for(const k of QUIET420)try{window[k]=k==='confirm'?()=>false:k==='setTimeout'||k==='setInterval'?()=>0:function(){};}catch(e){}
+  if(hasDry)dry351++;if(hasTrk)trk351=null;
+  undoDom=domSwap420();
+  try{run();}catch(e){}
+ }finally{
+  try{if(undoDom)undoDom();}catch(e){}
+  show=sh;Math.random=mr;Z420.cap--;
+  for(const k of QUIET420)try{if(window[k]!==keep[k])window[k]=keep[k];}catch(e){}
+  try{if(s!==S0)s=S0;if(seen)back351(seen);}catch(e){console.error(e);}
+  try{if(page)pageBack351(page);}catch(e){console.error(e);}
+  if(hasDry)dry351--;if(hasTrk)trk351=T351;
+  if(hc)nextCard273=nc;if(hd)nextDetail20=nd;
+ }
  if(!got)return null;
  let o=got.opts.filter(x=>x&&!x.hidden);
  try{if(typeof gray417==='function'&&(typeof on417!=='function'||on417()))o=gray417(got.title,o);}catch(e){}
@@ -187,7 +235,7 @@ function predict420(ctx){
    const pid=P.it.q?.person,pp=typeof living==='function'?living(pid):null;
    if(pp&&/^Нанять помощника/.test(String(p.label))&&!M.p420.elder[pid]){
     let fee=0;try{fee=fin420(elderCareFee58(pp));}catch(e){}
-    let need=0;try{need=fin420(updateAging58(pp)?.need);}catch(e){}
+    let need=0;try{need=fin420(typeof need27561==='function'?need27561(pp):pp.aging58?.need);}catch(e){} /* 420: чистое чтение, без updateAging58 */
     M.p420.elder[pid]={k:ctx.k,fee,need};
     if(typeof note411==='function')note411(rowT,fill420(T420.note.elder,{N:given420(pp),X:money(cost420(p.label).month||fee)}));
    }
@@ -316,8 +364,9 @@ function big420(){
  const z=s?.chg351,T=t420();
  if(!z||z.t!==T||z.cc!==s.country||!z.cash||z.cash.moved)return;
  const lim=cfg420.bigMonths*monthCost420();
+ const skip=[...cfg420.bigSkip];try{if(typeof T351==='object')skip.push(T351.calc,T351.rest);}catch(e){}
  for(const [L,v] of z.cash.other||[]){
-  if(!(v<-lim)||cfg420.bigSkip.includes(L))continue;
+  if(!(v<-lim)||skip.includes(L))continue;
   const st=st420();if(st.big===T)return;
   st.big=T;
   try{log(fill420(T420.bigTitle,{L}),fill420(T420.bigText,{L,X:money(-v),N:cfg420.bigMonths}),'Финансы',true);}catch(e){console.error(e);}

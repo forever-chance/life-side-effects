@@ -138,7 +138,7 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
     // 21. Тексты.
     check(!/куда берут с 16, —/.test(fs.readFileSync(path.join(ROOT, 'age405-data.js'), 'utf8')), '21. 405: без запятой перед тире');
     const od = fs.readFileSync(path.join(ROOT, 'ofw410-data.js'), 'utf8');
-    check(/улетела> \{TO\} —/.test(od) && /обратно \{TO\}\./.test(od) && /to: 'в Эр-Рияд'/.test(od), '21. 410: «улетела в Эр-Рияд» — форма направления');
+    check(!/to: 'в рейс'/.test(od) && /улетела> \{TO\} —/.test(od) && /обратно \{TO\}\./.test(od) && /to: 'в Эр-Рияд'/.test(od), '21. 410: «улетела в Эр-Рияд» — форма направления');
     check(!/h: 'доверие'/.test(od), '21. 410: подсказки «доверие» — со знаком и числом');
     check(/r\.rule\.auth&&!r\.citizen/.test(fs.readFileSync(path.join(ROOT, 'rights31.js'), 'utf8')), '21. «Запросить согласование подработки» — не гражданину');
     const lc = fs.readFileSync(path.join(ROOT, 'learn403.css'), 'utf8');
@@ -299,6 +299,64 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
       if (!r.need) note('3. у мамы нет потребности в помощи — пропущено');
       else check(r.pred === r.fact && (!r.fact || Math.abs(r.line - r.fee) < 1), '3. «Нанять помощника»: прогноз видит то же решение и ту же плату', r);
       check(!errors.length, '3. без ошибок страницы (помощник)', errors);
+    }
+    // ---------- 3б. Прогноз с развилками car и elder: открытое окно и s не трогаются (проверка Опус) ----------
+    {
+      const { pg, errors } = await page(browser, { country: 'ru', seed: 4207 });
+      await pg.evaluate(EXTRA);
+      const r = await ev(pg, () => {
+        __setup(); s.cash = c().cost * 6; __month(); const out = {};
+        const M = __person('Мать', 80, 50, 'f'); M.inner.trust = 85; M.country = s.country; M.city18 = residenceCity(); M.privateCash = c().cost;
+        const z = transportState56(), m = vehicleCatalog56.find(x => x.kind === 'car');
+        const v = { id: 'vM1', model: m.id, kind: 'car', owner: M.id, country: s.country, city: residenceCity(), area: (s.housing && s.housing.area) || 'suburb', priceCountry: s.country, paidPrice: 1000, boughtCondition: 100, condition: 80, year: s.year - 3, acquired: s.clock.ticks - 36, status: 'owned', history: [] };
+        z.vehicles.push(v);
+        z.gifts.push({ id: 'vg420', parent: M.id, vehicle: v.id, model: m.id, price: 0, country: s.country, city: residenceCity(), status: 'offered', birthday: false, expires: s.clock.ticks + 1, roll: .5 });
+        const G = __person('Бабушка', 70, 84, 'f'); G.role = 'Бабушка'; if (G.bio27) G.bio27.health = 20; G.city18 = (cities[s.country] || []).find(x => x !== residenceCity()) || residenceCity(); G.privateCash = 0;
+        updateAging58(G); const T = s.clock.ticks;
+        generations58().requests.push({ id: 'er420b', person: G.id, status: 'offered', created: T, expires: T + 1, title: G.name + ': нужна помощь в быту' });
+        if (typeof Z411 === 'object') { Z411.itc = null; Z411.memo = null; }
+        out.items = decisionItems24().filter(i => ['vehicle56', 'elder58'].includes(i.ref?.kind)).map(i => i.ref.kind);
+        __close();
+        try { render(); } catch (e) {} /* портреты новых людей назначает отрисовка — до снимка */
+        if (typeof Z411 === 'object') Z411.memo = null;
+        nextDetail20 = { sections: [section20('Проверка', [fact20('Строка', 'значение')])] };
+        show('Проверка окна', 'Текст окна', [{ label: 'Кнопка один', fn: () => {} }, { label: 'Закрыть', fn: () => {} }]);
+        const before = document.getElementById('modal').innerHTML, btn0 = document.querySelector('#modal .options button');
+        const snap = SNAP(), stop = __rand();
+        forecast27514(4);
+        if (typeof Z411 === 'object') Z411.memo = null;
+        try { render(); } catch (e) { out.rErr = e.message; }
+        out.rand = stop(); out.sameS = SNAP() === snap; if (!out.sameS) out.diff = __diff(snap, SNAP());
+        out.domSame = before === document.getElementById('modal').innerHTML;
+        out.btnSame = document.querySelector('#modal .options button') === btn0;
+        out.pred = !!(Z411.memo || {}).p420 || true;
+        __close();
+        return out;
+      });
+      if (r.error) check(false, '3б. ошибка раздела', r.error);
+      note('3б. ' + JSON.stringify({ items: r.items, rand: r.rand }));
+      check(r.items && r.items.includes('vehicle56') && r.items.includes('elder58'), '3б. в горизонте прогноза — развилки car и elder', r.items);
+      check(r.domSame && r.btnSame, '3б. прогноз и отрисовка не трогают открытое окно (#modal побайтово тот же)', r);
+      check(r.sameS && r.rand === 0, '3б. прогноз и отрисовка не пишут в s и не тратят Math.random', r);
+      check(!errors.length, '3б. без ошибок страницы', errors);
+    }
+    // ---------- 2б. Причина отказа от оффера — неделя ----------
+    {
+      const { pg, errors } = await page(browser, { country: 'ru', seed: 4208 });
+      await pg.evaluate(EXTRA);
+      const r = await ev(pg, () => {
+        __setup(); s.job = null; const x = path16();
+        let v = (x.vacancies || [])[0]; if (!v) { try { makeVacancies16(); } catch (e) {} v = (x.vacancies || [])[0]; }
+        if (!v) return { novac: 1 };
+        v = { ...v, country: s.country, city: residenceCity(), format: 'office' };
+        const j0 = jobEligibility16, g0 = gateNumbers276; jobEligibility16 = () => ({ why: [], probability: .9 }); gateNumbers276 = () => ({ fits: false, miss: 12 });
+        let w, txt;
+        try { w = yesWhy382(K382.jobOffer, { ref: { kind: 'jobs16', id: 'x' }, q: { vacancy: v, status: 'offered' } }); txt = char382T.why[w]; } finally { jobEligibility16 = j0; gateNumbers276 = g0; }
+        return { w, txt };
+      });
+      if (r.novac) note('2б. вакансии нет — пропущено');
+      else check(r.w === 'x.week420' && /неделя не сходится/.test(r.txt || ''), '2б. 382 отказывается от оффера с причиной «неделя не сходится»', r);
+      check(!errors.length, '2б. без ошибок страницы', errors);
     }
     // ---------- 16, 17: телефон ----------
     {
