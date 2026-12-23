@@ -16,7 +16,7 @@
 // Под navigator.webdriver ход жизни меняется только с window.__fix435On. Math.random не тратится (h2752), отрисовка
 // и подсказка не пишут в s. Деньги не трогаются: прогноз не меняется.
 const B435 = {};
-for (const k of ['acceptStay42', 'monthWeek276', 'autonomousMonth', 'travelEndMonth52', 'travelDraftMenu52', 'candidateList2771', 'still2771', 'acts2771', 'theme296', 'transformLife274'])
+for (const k of ['acceptStay42', 'loseAddress42', 'monthWeek276', 'autonomousMonth', 'travelEndMonth52', 'travelDraftMenu52', 'candidateList2771', 'still2771', 'acts2771', 'theme296', 'transformLife274'])
  B435[k] = typeof window[k] === 'function' ? window[k] : null;
 function on435() { try { return !!s && (!(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__fix435On); } catch (e) { return false; } }
 function fin435(x, d = 0) { x = Number(x); return Number.isFinite(x) ? x : d; }
@@ -46,9 +46,26 @@ if (B435.acceptStay42) acceptStay42 = function (id, ...a) {
  try {
   const q = typeof housingState42 === 'function' ? housingState42().offers.find(q => q.id === id) : null;
   const P = typeof currentPartner === 'function' ? currentPartner() : null;
-  if (q && !q.extension && P && P.id !== q.personId && s.age >= 18) mate = partnerHere2759(P.id) || null;
+  // Живёте у партнёра (его жильё) — он остаётся дома, к другу едете вы.
+  const atP = s.housing?.mode === 'host' && s.housing?.occupant === P?.id;
+  if (q && !q.extension && P && P.id !== q.personId && s.age >= 18 && !atP) mate = partnerHere2759(P.id) || null;
  } catch (e) { mate = null; }
- return rentTogether288(mate, () => B435.acceptStay42.call(this, id, ...a));
+ const r = rentTogether288(mate, () => B435.acceptStay42.call(this, id, ...a));
+ try { const f = housingState42(), tmp = f.temporary; if (r && mate && tmp && tmp.id === id && mate.cohabit) tmp.mate435 = mate.id; } catch (e) {}
+ return r;
+};
+// Временное жильё кончилось (срок, хозяин уехал): пара, которая жила там вместе, не расходится молча — партнёр
+// остаётся «с вами» (оба без адреса; следующая аренда возьмёт обоих — rentTogether288).
+if (B435.loseAddress42) loseAddress42 = function (...a) {
+ let mate = null;
+ try {
+  const tmp = on435() && typeof housingState42 === 'function' ? housingState42().temporary : null;
+  const p = tmp && ['active', 'notice'].includes(tmp.status) && tmp.mate435 ? (s.people || []).find(x => x.id === tmp.mate435) : null;
+  if (p && p.alive !== false && p.cohabit && p.id === (typeof currentPartner === 'function' ? currentPartner()?.id : null)) mate = p;
+ } catch (e) { mate = null; }
+ const r = B435.loseAddress42.apply(this, a);
+ try { if (mate && mate.alive !== false) { mate.cohabit = true; mate.separateHome61 = false; mate.city18 = residenceCity(); } } catch (e) { console.error(e); }
+ return r;
 };
 
 // ---------- 3. Отдых как потребность ----------
@@ -65,6 +82,8 @@ function restGap435(t = t435()) { return rd435() ? t - lastRest435() : 0; }
 function working435() {
  if (!s || s.dead || fin435(s.age) < cfg435.rest.age) return false;
  try { if (typeof heroAway416 === 'function') { const A = heroAway416(t435()); if (A && ['service', 'jail', 'hospital'].includes(A.why)) return false; } } catch (e) {}
+ try { if (typeof decreeAt302 === 'function' && decreeAt302(t435())) return false; } catch (e) {}
+ try { if (s.family54 && typeof parentalLeave54 === 'function' && parentalLeave54('player')) return false; } catch (e) {}
  if (s.job) { let lv = false; try { lv = typeof leaveNow302 === 'function' && !!leaveNow302(t435()); } catch (e) { lv = false; } if (!lv) return true; }
  try { return typeof owner283 === 'function' && owner283(); } catch (e) { return false; }
 }
@@ -76,11 +95,12 @@ function slow435(t = t435()) {
 if (B435.monthWeek276) monthWeek276 = function (...a) {
  const r = B435.monthWeek276.apply(this, a);
  try {
-  const k = r && Number.isFinite(r.fatigue) ? slow435() : 0;
+  // Неделя не сходится (m.short) — прибавки нет: перегрузку и её цену для здоровья считает 276 (strainMonth276 по F1).
+  const m = typeof timeState276 === 'function' ? timeState276().month : null;
+  const k = r && Number.isFinite(r.fatigue) && !(r.short || m?.short) ? slow435() : 0;
   if (k > 0) {
    r.fatigue = +(r.fatigue + k).toFixed(3);
-   const m = typeof timeState276 === 'function' ? timeState276().month : null;
-   if (m && m.tick === t435()) { m.rest435 = k; m.F1 = clamp((s.clock.fatigue || 0) + r.fatigue); }
+   if (m && m.tick === t435()) m.rest435 = k;
   }
  } catch (e) { console.error(e); }
  return r;
@@ -107,7 +127,9 @@ function restInvite435(z, t) {
 function seaPlace435(cc, city) {
  try {
   const k = typeof citySeasons105 === 'object' ? citySeasons105[cc]?.[city] : null;
-  const a = !k && typeof abroadSeasons105 === 'object' ? abroadSeasons105[cc] : null;
+  // Страна игры (Аргентина, ОАЭ…) — только по месту (citySeasons105): сезон страны в abroadSeasons105 — для туризма вне игры.
+  const game = typeof countries === 'object' && !!countries[cc];
+  const a = !k && !game && typeof abroadSeasons105 === 'object' ? abroadSeasons105[cc] : null;
   return cfg435.seaSeasons.includes(k || a || '');
  } catch (e) { return false; }
 }
@@ -174,8 +196,9 @@ function depMonth435(d) {
 function hint435(d) {
  const f = restFx435(d, depMonth435(d));
  if (!f) return '';
- const M = f.mood >= 0 ? '+' + f.mood : '−' + Math.abs(f.mood);
- return fill435(T435.hint, { K: T435.kinds[f.kind], R: f.rec, M }) + (s.illness ? T435.hintIll : '');
+ const R = f.rec > 0 ? fill435(T435.hintRec, { X: f.rec }) : f.rec < 0 ? fill435(T435.hintUp, { X: -f.rec }) : T435.hintSame;
+ const M = f.mood > 0 ? fill435(T435.hintMood, { X: '+' + f.mood }) : f.mood < 0 ? fill435(T435.hintMood, { X: '−' + Math.abs(f.mood) }) : T435.hintMoodSame;
+ return fill435(T435.hint, { K: T435.kinds[f.kind], R, M }) + (s.illness ? T435.hintIll : '');
 }
 const CONF435 = /^(Запланировать поездку|Запросить отпуск и запланировать поездку|Запросить отпуск и запланировать|Запланировать отдых|Согласиться и запланировать|Подтвердить новый план и бюджет)$/;
 if (B435.travelDraftMenu52) travelDraftMenu52 = function (d, ...a) {
@@ -197,16 +220,18 @@ if (B435.travelEndMonth52) travelEndMonth52 = function (...a) {
  if (!on435()) return B435.travelEndMonth52.apply(this, a);
  const x = s.travel52, T = t435();
  const t = x && fin435(x.lastEnd, -1) < T ? (x.trips || []).find(q => q.status === 'away' && q.departed === T) : null;
- const n0 = s.log?.[0], month = fin435(s.clock?.month);
+ const n0 = s.log?.[0], month = fin435(s.clock?.month), f0 = fin435(s.clock?.fatigue);
  const out = B435.travelEndMonth52.apply(this, a);
- try { if (t && t.status === 'completed' && !t.business54) end435(t, n0, month); } catch (e) { console.error(e); }
+ try { if (t && t.status === 'completed' && !t.business54) end435(t, n0, month, f0); } catch (e) { console.error(e); }
  return out;
 };
-function end435(t, n0, month) {
+function end435(t, n0, month, f0) {
  const f = restFx435(t, month);
  if (!f) return;
  const K = cfg435.kinds[f.kind], R = fin435(t.recovery), R1 = Math.round(R * K.rec), extra = R1 - R;
- if (extra) s.clock.fatigue = clamp(fin435(s.clock.fatigue) - extra);
+ // Как 277.2: от усталости до возвращения — база уже обрезала её у нуля.
+ const df = clamp(f0 - R1) - clamp(f0 - R);
+ if (df) s.clock.fatigue = clamp(fin435(s.clock.fatigue) + df);
  if (K.mood) s.mood = clamp(fin435(s.mood) + K.mood);
  t.recovery = R1; t.kind435 = f.kind;
  if (f.kind === 'kin' && K.bond) {
@@ -243,7 +268,8 @@ function thoughtCands435() {
  if (!on435() || !rd435() || s.dead || fin435(s.age) < 14) return out;
  const T = t435();
  // Давно без отдыха.
- if (working435() && restGap435(T) >= cfg435.rest.thought && !(typeof travelActive52 === 'function' && s.travel52 && travelActive52()))
+ let vac = null; try { vac = typeof vacKind331 === 'function' ? vacKind331() : null; } catch (e) { vac = null; } // о том же — мысль 331
+ if (!vac && working435() && restGap435(T) >= cfg435.rest.thought && !(typeof travelActive52 === 'function' && s.travel52 && travelActive52()))
   out.push({ src: 'rest435', key: 'rest435', w: cfg435.rest.w, make: () => ({ text: pick435(T435.th.rest, 'rest|' + T) }) });
  // Воспоминание — одна поездка за раз (по зерну месяца).
  const L = memTrips435(T);
@@ -266,7 +292,7 @@ if (B435.still2771) still2771 = function (cur, ...a) {
  if (src !== 'rest435' && src !== 'mem435' && src !== 'move435') return B435.still2771.call(this, cur, ...a);
  try {
   if (!on435()) return false;
-  if (src === 'rest435') return restGap435() >= cfg435.rest.thought && !(s.travel52 && typeof travelActive52 === 'function' && travelActive52());
+  if (src === 'rest435') return working435() && restGap435() >= cfg435.rest.thought && !(s.travel52 && typeof travelActive52 === 'function' && travelActive52());
   if (src === 'mem435') { if (cur.pid) { const p = (s.people || []).find(x => x.id === cur.pid); return !!p && p.alive !== false; } return true; }
   return s.country !== cur.cc;
  } catch (e) { return false; }
@@ -288,7 +314,7 @@ if (B435.acts2771) acts2771 = function (cur, ...a) {
 // Темы целей 296: воспоминание — «съездить», желание жить там — «другое жильё».
 if (B435.theme296) theme296 = function (cur, ...a) {
  if (cur?.src === 'mem435' || cur?.src === 'rest435') return { key: 'travel', kind: 'travel', ctx: {} };
- if (cur?.src === 'move435') return { key: 'home', kind: 'home', ctx: { op: null, area: null } };
+ if (cur?.src === 'move435') return null; // «а что, если жить там» — не цель «другое жильё» в своём городе
  return B435.theme296.call(this, cur, ...a);
 };
 
@@ -296,7 +322,8 @@ if (B435.theme296) theme296 = function (cur, ...a) {
 function month435() {
  const fresh = !rd435(), z = z435(), T = t435();
  if (fresh) return; // первый месяц — снимок: перерыв в отдыхе считается с него
- try { if (typeof leaveNow302 === 'function' && leaveNow302(T)) z.lr = T; } catch (e) {}
+ // Месяц не на работе (отпуск за свой счёт, без работы, учёба, декрет) — тоже передышка: перерыв считается с работы.
+ try { if (!working435() || (typeof leaveNow302 === 'function' && leaveNow302(T))) z.lr = T; } catch (e) {}
  // Воспоминание показано — не повторять эту поездку.
  try { const cur = s.thoughts2771?.cur; if (cur && cur.src === 'mem435' && cur.trip && z.mem[cur.trip] == null) z.mem[cur.trip] = T; } catch (e) {}
  try { restInvite435(z, T); } catch (e) { console.error(e); }

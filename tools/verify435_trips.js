@@ -138,9 +138,21 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
         __adult(30); const P = __partner(); const F = __person('Друг', 70);
         const q = __stayOffer(F); const ok = acceptStay42(q.id); __close();
         const L = (s.log || []).slice(0, 6).map(e => e.title);
-        return { ok, mode: s.housing.mode, occ: s.housing.occupant === F.id, cohabit: P.cohabit, city: P.city18 === residenceCity(), sep: L.some(t => /Живёте раздельно/.test(t)), bad: __bad() };
+        const out = { ok, mode: s.housing.mode, occ: s.housing.occupant === F.id, cohabit: P.cohabit, city: P.city18 === residenceCity(), sep: L.some(t => /Живёте раздельно/.test(t)) };
+        loseAddress42('Согласованный срок временного проживания и дополнительный месяц закончились.'); __close();
+        out.after = { mode: s.housing.mode, cohabit: P.cohabit };
+        // Живёте у партнёра (его жильё) — к другу едете вы, партнёр остаётся дома.
+        const P2 = __partner(); s.people = s.people.filter(p => p !== P); P2.cohabit = true;
+        try { moveHome('host', residenceCity(), s.housing.area || 'center', null, P2.id); } catch (e) { out.mh = String(e); }
+        out.host = s.housing.mode === 'host' && s.housing.occupant === P2.id;
+        const F2 = __person('Друг', 70); const q2 = __stayOffer(F2); q2.id = 'aid42-t2'; acceptStay42(q2.id); __close();
+        out.p2 = { occ: s.housing.occupant === F2.id, cohabit: P2.cohabit };
+        out.bad = __bad();
+        return out;
       });
       check(!r.error && r.ok === true && r.mode === 'host' && r.occ && r.cohabit === true && r.city && !r.sep, '2. временное жильё у друга: партнёр переехал с вами («живёте вместе», тот же город, без «Живёте раздельно»)', r);
+      check(!r.error && r.after.mode === 'unstable42' && r.after.cohabit === true, '2. временное жильё кончилось — пара не расходится молча (партнёр остаётся с вами)', r.after);
+      check(!r.error && r.host && r.p2.occ && r.p2.cohabit !== true, '2. живёте у партнёра — к другу едете вы, партнёр остаётся в своём жилье', r);
       check(errors.length === 0 && r.bad?.length === 0, '2. без ошибок страницы и NaN', errors.slice(0, 3));
       await ctx.close();
     }
@@ -186,9 +198,18 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
         out.t = t ? { rec: t.recovery, kind: t.kind435 } : null;
         const e = (s.log || []).find(x => /^Поездка осталась в памяти/.test(x.title));
         out.rec = e?.text || '';
+        out.cordoba = kind435(D({ country: 'ar', city: 'Кордова' })) === 'sea';
+        const rp = tripRecovery2772; tripRecovery2772 = () => ({ rec: -1, why: '' });
+        try { const tr = traits2772(); const on = tr.on; tr.on = true; out.hneg = hint435(D({ city: 'Мадрид' === residenceCity() ? 'Барселона' : 'Мадрид', days: 1 })); tr.on = on; } finally { tripRecovery2772 = rp; }
+        // Низкая усталость: поездка к родным не прибавляет её.
+        s.clock.fatigue = 0; const tk = { id: 'trip-k', status: 'completed', country: s.country, city: 'Севилья', days: 7, comfort: 'standard', recovery: 5, home: s.country, closed: s.clock.ticks };
+        end435(tk, null, s.clock.month, 0); out.lowF = s.clock.fatigue;
         out.bad = __bad();
         return out;
       });
+      check(!r.error && !r.cordoba, '4. Кордова (страна игры) — не «у моря»: сезон страны 105 — только для туризма вне игры', r.cordoba);
+      check(!r.error && !/−-|−0/.test(r.hneg || '') && /усталость \+1/.test(r.hneg || ''), '4. подсказка при отдыхе ≤ 0 — без «−-1»/«−0»', r.hneg);
+      check(!r.error && r.lowF === 0, '4. поездка к родным при усталости 0 усталость не прибавляет', r.lowF);
       check(!r.error && r.sea === 'sea' && r.home === 'home' && r.newc === 'new' && r.kin === 'kin' && r.city === 'city', '4. виды отдыха: у моря, дома, новая страна, к родным, город', r);
       check(!r.error && r.pure && r.hint.includes('у моря') && r.hint.includes('−' + r.fx.rec) && r.hint.includes(r.h2), '4. подсказка у «Запланировать поездку»: вид и числа; расчёт подсказки ничего не пишет и Math.random не тратит', { hint: r.hint, fx: r.fx, pure: r.pure, pd: r.pd });
       check(!r.error && r.booked && r.t && r.t.kind === 'sea' && r.t.rec === r.fx.rec, '4. итог возвращения = подсказке (снятая усталость)', { t: r.t, fx: r.fx });
@@ -203,7 +224,7 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
       const r = await ev(pg, () => {
         __adult(30); const out = {}; __month(); out.job = __job(); const T = s.clock.ticks;
         out.z = !!s.fix435;
-        s.fix435.t0 = T - 30; s.clock.fatigue = 40;
+        s.fix435.t0 = T - 30; s.fix435.lr = -1; s.clock.fatigue = 40;
         const st = JSON.stringify(timeState276());
         const a = monthWeek276().fatigue;
         const z = s.fix435; delete s.fix435; Object.assign(timeState276(), JSON.parse(st));
@@ -211,7 +232,7 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
         out.diff = +(a - b).toFixed(3);
         out.slow = slow435();
         // Мысль «давно без отдыха».
-        out.th = thoughtCands435().map(c => c.src);
+        out.th = thoughtCands435().map(c => c.src); out.vac = typeof vacKind331 === 'function' ? vacKind331() : null;
         // Близкий зовёт отдохнуть.
         const P = __partner(); P.bond = 80; s.fix435.inv = -999;
         const L = __logs(() => month435());
@@ -222,7 +243,7 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
         return out;
       });
       check(!r.error && r.job === true && r.z && Math.abs(r.diff - .35) < 1e-6 && r.slow === .35, '5. 30 месяцев без отдыха: усталость за месяц выше на 0,35', r);
-      check(!r.error && r.th.includes('rest435'), '5. мысль «давно без отдыха»', r.th);
+      check(!r.error && (r.vac ? !r.th.includes('rest435') : r.th.includes('rest435')), '5. мысль «давно без отдыха» — если нет мысли 331 об отпуске', { th: r.th, vac: r.vac });
       check(!r.error && r.inv === 1 && /давно без отпуска/.test(r.rec) && r.again === 1, '5. близкий зовёт отдохнуть прежним приглашением — раз в год', r);
       check(errors.length === 0 && r.bad?.length === 0, '5. без ошибок страницы и NaN', errors.slice(0, 3));
       await ctx.close();
@@ -255,7 +276,7 @@ async function page(browser, { country = 'es', seed = 435, gender = 'f', fix = t
       });
       check(!r.error && r.memText.includes('Ницца') && r.mvText.includes('Ницца'), '6. мысли «Помнишь Ниццу?» и «а что, если жить там» — город без склонения', r);
       check(!r.error && r.acts[0] === 'Встречи · ' + r.name && r.mvActs.some(l => /^Как там живут · /.test(l)) && r.still === true, '6. кнопки: встречи с тем, с кем ездили, «Как там живут»', r);
-      check(!r.error && r.theme[0] === 'travel' && r.theme[1] === 'home', '6. темы целей 296: поездка и другое жильё', r.theme);
+      check(!r.error && r.theme[0] === 'travel' && r.theme[1] == null, '6. темы целей 296: воспоминание — поездка; «жить там» — не цель «другое жильё»', r.theme);
       check(!r.error && r.pure && r.old === 0, '6. мысли ничего не пишут, Math.random не тратят; поездка старше 5 лет не вспоминается', r);
       check(errors.length === 0, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
