@@ -5,17 +5,16 @@
 //  2. Переводы родни 410: комиссия перевода и курс на день перевода — получатель получает меньше, чем отправил
 //     отправитель. Одна функция net429(c, t) для зачисления (credit410), строки «Финансов» и прогноза (remit410).
 //  3. 294.2: страховка и налог машины (часть содержания от цены покупки) растут с ценами страны с года, когда машина у
-//     вас (v.y429, пишет только ход месяца и покупка); цены пород у заводчиков — с ценами страны (с года b429).
+//     вас (год тика v.acquired, не раньше года правил 429); цены пород у заводчиков — с ценами страны (с года b429).
 //  4. Привязанная валюта (cfg429.peg: ОАЭ) — без девальваций с года s.inf294.b429 (точечно в inflation294.js).
 //  5. Риски по богатству: мошенники 334 — потолок потери и доля среди ударов растут с запасом; «просит в долг» 344 —
 //     чаще и больше. Запас — счёт и вложения 378 в месяцах расходов.
 // Под navigator.webdriver ход жизни и деньги — только с window.__fix429On (без флага s побайтово). Отрисовка не пишет
 // в s, Math.random игры не тратится (h2752), верхних let/var нет.
 const B429={};
-for(const k of ['sellMenu','sellMortgaged43','show','remit410','credit410','vehicleCost56','buyVehicle56','breederPrice98',
- 'advanceMonth','start','loadCharacter','at27514','ownBlow334','cats334','askMonth344','askAmt344'])
+for(const k of ['sellMenu','sellMortgaged43','show','remit410','credit410','vehicleCost56','parts2737','syncEstateAsset58','breederPrice98',
+ 'advanceMonth','start','loadCharacter','ownBlow334','cats334','askMonth344','askAmt344'])
  B429[k]=typeof window[k]==='function'?window[k]:null;
-const Z429={y0:null,depth:0};
 function on429(){try{return typeof s!=='undefined'&&!!s&&(!(typeof navigator!=='undefined'&&navigator.webdriver)||!!window.__fix429On);}catch(e){return false;}}
 function fin429(v,d=0){v=Number(v);return Number.isFinite(v)?v:d;}
 function fill429(t,o={}){return String(t??'').replace(/\{([A-Za-z]+)\}/g,(m,k)=>o[k]!=null?String(o[k]):m);}
@@ -55,20 +54,41 @@ function kIdx429(cc,Y){
 
 // ======================= 1. Налог при продаже жилья =======================
 function saleRow429(p){const r=cfg429.saleTax[p?.country];return r&&(r.c==='A'||r.c==='B')?r:null;}
+function hIdx429(cc,Y){try{const v=typeof idx294==='function'?idx294(cc,'h',Y):1;return Number.isFinite(v)&&v>0?v:1;}catch(e){return 1;}}
+// Унаследованное жильё (familyRecord58): с какого года ваше — p.inh429 (пишет обёртка syncEstateAsset58 при переходе
+// к вам), у полученного до 429 — год правил 429 (у старого сохранения — год открытия), не раньше записи p.y294.
+function ownedFrom429(p){
+ const y=fin429(p.y294,s.year);
+ if(!p.familyRecord58)return y;
+ return Math.max(y,Number.isFinite(p.inh429)?p.inh429:(b429()??s.year));
+}
+function married429(){try{const P=typeof currentPartner==='function'?currentPartner():null;return !!(P&&P.married&&P.alive!==false);}catch(e){return false;}}
+function onlyHome429(p){return !(s.properties||[]).some(q=>q&&q.id!==p.id&&!q.share274);}
 // Чистая: налог с продажи объекта p сейчас {tax, gain, why, row}. Выгода — цена продажи после 5% расходов минус цена
-// покупки с оформлением 3% (обе — в нынешних деньгах: propertyValue = цена × курс × рост цен жилья с года покупки).
+// покупки с оформлением 3% (унаследованное — стоимость на день наследования, без оформления); обе — в нынешних
+// деньгах: propertyValue = цена × курс × рост цен жилья с года записи p.y294.
 function saleTax429(p){
  const row=saleRow429(p);if(!row||!on429())return {tax:0,row:null};
- const W=T429.why,value=fin429(propertyValue(p)),base=fin429(p.price)*fin429(fxRate86(p.country),1)*1.03;
- const gain=Math.max(0,value*.95-base),held=Math.max(0,fin429(s.year)-fin429(p.y294,s.year));
+ const W=T429.why,cc=countries[p.country]?p.country:s.country,inh=!!p.familyRecord58,Yb=ownedFrom429(p);
+ const value=fin429(propertyValue(p));
+ const base=fin429(p.price)*fin429(fxRate86(p.country),1)*(inh?hIdx429(cc,Yb)/hIdx429(cc,fin429(p.y294,Yb)):1.03);
+ let gain=Math.max(0,value*.95-base);
+ const held=Math.max(0,fin429(s.year)-Yb-fin429(row.off));
  const home=s.housing?.propertyId===p.id;
+ if(inh&&row.inh==='free')return {tax:0,gain,row,why:W.inh};
  if(!(gain>=1))return {tax:0,gain:0,row,why:W.noGain};
- if(home&&row.home!=null&&held>=row.home)return {tax:0,gain,row,why:W.home};
+ if(home&&row.home!=null&&held>=row.home&&(!row.homeOnly||onlyHome429(p)))return {tax:0,gain,row,why:row.homeOnly?W.only:W.home};
  if(home&&row.age&&fin429(s.age)>=row.age)return {tax:0,gain,row,why:fill429(W.age,{A:years429(row.age)})};
+ let capped=false;
+ if(home&&row.cap&&row.home!=null&&held>=row.home){
+  const cap=row.cap*(married429()?fin429(row.capPair,1):1)*fin429(fxRate86(row.capCc||'us',p.country),1);
+  gain=Math.max(0,gain-cap);capped=true;
+  if(!(gain>=1))return {tax:0,gain:0,row,why:W.home};
+ }
  const rate=row.y&&held>=row.y?fin429(row.r2):row.r;
  if(!(rate>0))return {tax:0,gain,row,why:fill429(W.years,{Y:years429(row.y)})};
  const tax=Math.round(gain*rate);
- return {tax,gain,row,rate,why:fill429(W.gain,{G:money429(gain),R:Math.round(rate*100)})};
+ return {tax,gain,row,rate,why:fill429(capped?W.gainCap:W.gain,{G:money429(gain),R:Math.round(rate*100)})};
 }
 function taxText429(q,net){
  if(!q?.row)return '';
@@ -93,8 +113,9 @@ if(B429.sellMenu)sellMenu=function(id,...rest){
    }else if(title==='Продать жильё и закрыть ипотеку?'){
     const d=s.debts.find(x=>x.id===p.mortgageId43),proceeds=fin429(propertyValue(p))*.95,payoff=d?mortgageTotal43(d)*debtRatio(d):0;
     text=String(text||'')+taxText429(q,proceeds-payoff-q.tax);
-    const need=Math.max(0,payoff+q.tax-proceeds);
-    opts=(opts||[]).map(o=>o&&o.label==='Продать и рассчитаться с банком'?{...o,disabled:o.disabled||fin429(s.cash)+.001<need,why:fin429(s.cash)+.001<need?fill429(T429.taxShort,{N:money429(need-fin429(s.cash))}):o.why}:o);
+    const need=Math.max(0,payoff+q.tax-proceeds),short=fin429(s.cash)+.001<need;
+    // Причина серой кнопки — своя (аренда, выезд, долг банку); налог — только если без него продать было бы можно.
+    opts=(opts||[]).map(o=>o&&o.label==='Продать и рассчитаться с банком'?(o.disabled?o:{...o,disabled:short,why:short?fill429(T429.taxShort,{N:money429(need-fin429(s.cash))}):o.why}):o);
    }
   }catch(e){console.error(e);}
   return sh.call(this,title,text,opts,...r);
@@ -113,6 +134,13 @@ if(B429.sellMortgaged43)sellMortgaged43=function(id,...rest){
  const r=B429.sellMortgaged43.call(this,id,...rest);
  if(r)charge429(q,'Объект продан с расчётом по ипотеке');
  return r;
+};
+// Унаследованное жильё стало вашим — год наследования (только при переходе к вам, не задним числом).
+if(B429.syncEstateAsset58)syncEstateAsset58=function(...a){
+ const before=on429()?new Set((s.properties||[]).map(p=>p.id)):null;
+ const out=B429.syncEstateAsset58.apply(this,a);
+ try{if(before)for(const p of s.properties||[])if(p&&p.familyRecord58&&!before.has(p.id)&&!Number.isFinite(p.inh429))p.inh429=s.year;}catch(e){console.error(e);}
+ return out;
 };
 
 // ======================= 2. Переводы родни 410 =======================
@@ -134,6 +162,7 @@ if(B429.credit410)credit410=function(who,...a){
    if(fin429(c.holdT,-1)!==T||!(c.hold>0)||c.toH==null||c.net429===T)continue;
    if(who==='player'?c.toH!=='player':c.toH==='player')continue;
    if(c.toH==='player'&&!(s.age>=18))continue; // перевод несовершеннолетнему возвращается отправителю — без комиссии
+   if(c.toH!=='player'){const P=(s.people||[]).find(x=>x&&x.id===c.toH);if(!P||P.alive===false)continue;} // вернулся отправителю
    const n=net429(c,T);c.fee429=fin429(c.fee429)+c.hold*(1-n);c.hold=c.hold*n;c.net429=T;
   }
  }catch(e){console.error(e);}
@@ -141,31 +170,32 @@ if(B429.credit410)credit410=function(who,...a){
 };
 
 // ======================= 3. 294.2: машина и породы =======================
-// Год, с которого машина «ваша» для индекса: v.y429 (ход месяца, покупка); пока не отмечена — нынешний год (в прогнозе
-// — год, с которого прогноз начат: Z429.y0, его ставит внешняя обёртка at27514).
-function carYear429(v){return Number.isFinite(v?.y429)?v.y429:(Z429.y0!=null?Z429.y0:s.year);}
-function markCars429(){
- try{for(const v of s.transport56?.vehicles||[])if(v&&!Number.isFinite(v.y429))v.y429=s.year;}catch(e){console.error(e);}
+// Страховка и налог машины (часть от цены покупки): × цены страны цены покупки сейчас / в год покупки (год тика
+// v.acquired — yearOfTick294: в ходе месяца и в прогнозе считается одинаково), не раньше года правил 429 (старое
+// сохранение — без скачка). Карточка 273.7 берёт ту же часть из parts2737.
+function carK429(v){
+ try{
+  if(!on429()||v?.kind!=='car'||typeof carPrice98!=='function')return 1;
+  const Y0=b429();if(Y0==null)return 1;
+  const cc=countries[v.priceCountry]?v.priceCountry:countries[v.country]?v.country:s.country;
+  let Ya=Number.isFinite(v.acquired)&&typeof yearOfTick294==='function'?yearOfTick294(v.acquired):s.year;
+  if(!Number.isFinite(Ya))Ya=s.year;
+  return kIdx429(cc,Math.max(Ya,Y0));
+ }catch(e){return 1;}
 }
+if(B429.parts2737)parts2737=function(v,...rest){
+ const q=B429.parts2737.call(this,v,...rest);
+ try{const k=carK429(v);if(q&&Math.abs(k-1)>1e-9)return {...q,ins:fin429(q.ins)*k};}catch(e){console.error(e);}
+ return q;
+};
 if(B429.vehicleCost56)vehicleCost56=function(v,...rest){
  const q=B429.vehicleCost56.call(this,v,...rest);
  try{
-  if(!on429()||!q||v?.kind!=='car'||typeof parts2737!=='function'||typeof carPrice98!=='function')return q;
-  const k=kIdx429(countries[v.country]?v.country:s.country,carYear429(v));
-  if(!(Math.abs(k-1)>1e-9))return q;
-  const d=fin429(parts2737(v).ins)*(k-1);
+  const k=carK429(v);
+  if(!q||!(Math.abs(k-1)>1e-9)||!B429.parts2737)return q;
+  const d=fin429(B429.parts2737(v).ins)*(k-1);
   return {...q,fixed:q.fixed+d,total:q.total+d};
  }catch(e){console.error(e);return q;}
-};
-if(B429.buyVehicle56)buyVehicle56=function(...a){
- const r=B429.buyVehicle56.apply(this,a);
- if(r&&on429())markCars429();
- return r;
-};
-if(B429.at27514)at27514=function(k,fn,cash,...a){
- if(Z429.depth>0)return B429.at27514.call(this,k,fn,cash,...a);
- Z429.depth++;const y=Z429.y0;Z429.y0=s?.year??null;
- try{return B429.at27514.call(this,k,fn,cash,...a);}finally{Z429.depth--;Z429.y0=y;}
 };
 if(B429.breederPrice98)breederPrice98=function(breed,country=s.country,...a){
  const v=B429.breederPrice98.call(this,breed,country,...a);
@@ -212,13 +242,16 @@ if(B429.askAmt344)askAmt344=function(p,...a){
   if(!on429())return v;
   const k=Math.min(cfg429.rich.askAmt,Math.sqrt(richK429()));
   if(!(k>1))return v;
-  return typeof nice344==='function'?nice344(v*k):Math.round(v*k);
+  // Больше — но не больше, чем вы можете дать (иначе просящих становится меньше: отбор askCands344 по той же сумме).
+  let free=Infinity;try{if(typeof freeOf344==='function')free=fin429(freeOf344('player'),Infinity);}catch(e){}
+  const w=Math.max(v,Math.min(v*k,free));
+  return w>v?(typeof nice344==='function'?Math.min(nice344(w),Math.max(v,free)):Math.round(w)):v;
  }catch(e){console.error(e);return v;}
 };
 
 // ======================= ход месяца =======================
-// До месяца: год правил у старого сохранения ('ls'), отметка машин (тот же год, что видел прогноз).
+// До месяца: год правил у старого сохранения (режим 'ls' и пути мимо loadCharacter).
 if(B429.advanceMonth)advanceMonth=function(...a){
- try{if(on429()&&s&&!s.dead){mark429('open');markCars429();}}catch(e){console.error(e);}
+ try{if(on429()&&s&&!s.dead)mark429('open');}catch(e){console.error(e);}
  return B429.advanceMonth.apply(this,a);
 };

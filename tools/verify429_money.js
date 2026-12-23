@@ -14,6 +14,9 @@
 //  6. Привязанная валюта (ОАЭ): с года b429 — без девальваций; до него ряды прежние; Казахстан — число девальваций.
 //  7. Риски по богатству: мошенники 334 забирают больше у богатого, «просит в долг» 344 — больше и чаще.
 //  8. Жизнь ru с 18 до 45 со всеми флагами — без ошибок и NaN.
+//  9. Новая жизнь в ОАЭ с 18: год правил 429 ставится до стартовых денег — запас в месяцах расходов тот же, что без 429.
+// 10. Налог: унаследованное жильё — от стоимости на день наследования, в Италии без налога; США — потолок своего жилья;
+//     Россия — «единственное жильё»; серая кнопка продажи с ипотекой — своя причина, если она есть.
 const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -132,7 +135,7 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
   }
 
   const { chromium } = require('playwright');
-  const browser = [1, 2, 3, 4, 5, 7, 8].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 7, 8, 9, 10].some(want) ? await chromium.launch() : null;
   try {
     if (want(1)) {
       const run = async (index, country, ofw) => {
@@ -222,13 +225,13 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
         try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {}
         __close(); s.cash = c().cost * 20;
         while (s.clock.month !== 9) __month();
-        const v = __car(48); v.y429 = s.year - 4;
+        const v = __car(48);
         const on = vehicleCost56(v).total; window.__fix429On = 0; const off = vehicleCost56(v).total; window.__fix429On = 1;
         const F = forecast27514(6).map(x => Math.round(x.cash)), facts = [];
         for (let k = 0; k < 6; k++) { __month(); facts.push(Math.round(s.cash)); }
         const F2 = forecast27514(6).map(x => Math.round(x.cash)), facts2 = [];
         for (let k = 0; k < 6; k++) { __month(); facts2.push(Math.round(s.cash)); }
-        const v2 = __car(0); delete v2.y429; const fresh = vehicleCost56(v2).total; window.__fix429On = 0; const fresh0 = vehicleCost56(v2).total; window.__fix429On = 1;
+        const v2 = __car(0); const fresh = vehicleCost56(v2).total; window.__fix429On = 0; const fresh0 = vehicleCost56(v2).total; window.__fix429On = 1;
         return { on, off, diff: F.map((x, i) => x - facts[i]).concat(F2.map((x, i) => x - facts2[i])), fresh, fresh0, bad: __bad() };
       });
       if (INF) check(!r.error && Math.abs(r.on - r.off) < 1e-6, '4. без индекса содержание машины как раньше', r);
@@ -270,6 +273,80 @@ async function page(browser, { country = 'ru', seed = 429, gender = 'f', on = tr
       check(!BASE && !r.error && r.aOn > r.aOff && r.wOn > r.wOff, '7. «просит в долг» 344 — сумма больше, мошенники среди ударов — чаще у богатого', r);
       check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ae', seed: 4299, age: '18' });
+      const r = await ev(pg, () => {
+        const out = [];
+        for (let i = 0; i < 24; i++) {
+          const row = {};
+          for (const on of [0, 1]) {
+            window.__fix429On = on; s = null; intro();
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            set('country', 'ae'); set('startAge', '18'); set('gender', i % 2 ? 'm' : 'f'); set('name', '');
+            if (window.__detBirth) __detBirth(42900 + i);
+            start(); if (window.__detAfter) __detAfter();
+            if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false;
+            row['m' + on] = s.cash / (c().cost / 12); row['b' + on] = s.inf294?.b429 ?? null;
+          }
+          out.push(row);
+        }
+        window.__fix429On = 1;
+        return out;
+      });
+      const bad = Array.isArray(r) ? r.filter(x => !(Math.abs(x.m1 - x.m0) <= Math.max(.05, Math.abs(x.m0) * .1))) : r;
+      check(!BASE && Array.isArray(r) && r.every(x => x.b1 === 2022 && x.b0 == null) && !bad.length, '9. ОАЭ с 18: запас при старте в месяцах расходов — как без 429 (24 жизни), b429 = 2022', bad.slice ? bad.slice(0, 4) : bad);
+      check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(10)) {
+      const res = {};
+      for (const cc of ['us', 'it', 'ru', 'de']) {
+        const { pg, ctx, errors } = await page(browser, { country: cc, seed: 4300 });
+        res[cc] = await ev(pg, () => {
+          __grow(40); for (let i = 0; i < 12; i++) __month();
+          const mk = (back, o = {}) => { const p = { id: 'h429-' + Math.random().toString(36).slice(2), country: s.country, city: residenceCity(), area: s.housing.area, kind: 'flat', price: Math.round(c().cost * 8), rented: false, y294: s.year - back, ...o }; s.properties.push(p); return p; };
+          const out = {};
+          const inh = mk(6, { familyRecord58: 'x', inh429: s.year - 1 });
+          out.inh = saleTax429(inh); out.inhBuy = saleTax429(Object.assign({}, inh, { familyRecord58: null, inh429: null }));
+          s.properties = s.properties.filter(p => p.id !== inh.id);
+          const h = mk(4); s.housing.propertyId = h.id; out.home = saleTax429(h);
+          const h2 = mk(4); out.homeOther = saleTax429(h); out.other = saleTax429(h2);
+          s.properties = s.properties.filter(p => p.id !== h2.id); s.housing.propertyId = null;
+          s.properties = s.properties.filter(p => p.id !== h.id);
+          return out;
+        });
+        check(!res[cc].error, '10. ' + cc + ': расчёт без ошибок', res[cc]);
+        check(!errors.length, '10. ошибок страницы нет (' + cc + ')', errors.slice(0, 3));
+        await ctx.close();
+      }
+      if (!INF) {
+        const R = res;
+        check(!BASE && R.it.inh?.tax === 0 && /унаследованное/.test(R.it.inh.why || ''), '10. Италия: унаследованное жильё — без налога', R.it.inh);
+        check(!BASE && R.us.inh?.gain < R.us.inhBuy?.gain, '10. США: унаследованное — выгода от стоимости на день наследования (меньше, чем от цены покупки)', [R.us.inh, R.us.inhBuy]);
+        check(!BASE && R.us.home?.tax === 0, '10. США: своё жильё 2+ года, выгода ниже $250 тыс. — без налога', R.us.home);
+        check(!BASE && R.ru.home?.tax === 0 && R.ru.homeOther?.tax > 0, '10. Россия: единственное жильё 3+ года — без налога, при втором жилье — налог', [R.ru.home, R.ru.homeOther]);
+        check(!BASE && R.de.home?.tax === 0 && R.de.other?.tax > 0, '10. Германия: своё жильё — без налога при любом сроке, другое — до 10 лет с налогом', [R.de.home, R.de.other]);
+      }
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4301 });
+        const r = await ev(pg, () => {
+          __grow(35); __month();
+          const p = { id: 'hm429', country: s.country, city: residenceCity(), area: s.housing.area, kind: 'flat', price: Math.round(c().cost * 8), rented: true, y294: s.year - 2, mortgageId43: 'd429' };
+          s.properties.push(p); s.debts.push({ id: 'd429', type: 'mortgage', country: s.country, balance: c().cost * 2, principal: c().cost * 2, rate: 10, payment: 1, term: 240, paid: 0, missed: 0, started: s.clock.ticks, mortgage43: { principalPaid: 0, interestPaid: 0, interest: 0, owed: 0, status: 'active', history: [] } });
+          s.cash = 0;
+          try { sellMenu(p.id); } catch (e) { return { err: String(e) }; }
+          const b = [...document.querySelectorAll('#modal button')].find(b => /^Продать и рассчитаться/.test(b.textContent.trim()));
+          const out = { disabled: !!b?.disabled, text: document.querySelector('#modal')?.innerText || '' };
+          if ($('#modal').open) closeModal();
+          return out;
+        });
+        check(!r.error && !r.err && r.disabled && !/На налог с продажи не хватает/.test(r.text), '10. серая кнопка продажи сданного жилья — без причины «налог»', r);
+        check(!errors.length, '10. ошибок страницы нет (ипотека)', errors.slice(0, 3));
+        await ctx.close();
+      }
     }
 
     if (want(8)) {

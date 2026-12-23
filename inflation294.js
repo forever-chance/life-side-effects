@@ -240,6 +240,7 @@ function create294(mode){
   st.b2942=Number.isFinite(carry294.b2942)?carry294.b2942:(Number.isFinite(s.year)?s.year:st.a);
   st.b2943=Number.isFinite(carry294.b2943)?carry294.b2943:(Number.isFinite(s.year)?s.year:st.a);
   if(Number.isFinite(carry294.b429))st.b429=carry294.b429; /* 429: продолжение переносит год правил 429 */}
+ else if(mode==='new'&&typeof on429==='function'&&on429())st.b429=st.a; /* 429: новая жизнь — правила 429 с начала рядов, до первого расчёта цен (стартовые деньги) */
  return st;
 }
 function state294(){
