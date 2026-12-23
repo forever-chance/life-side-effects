@@ -1228,3 +1228,8 @@ recordRules277.unshift(['answer',{fn:'plans412'}]);
 recordRules277.unshift(['answer',{g:'Семья',re:/^Без помощи · /}]);
 yearPhrases277.unshift([/^Без помощи · /,()=>'']);
 thought277.own.care422=12;
+/* 421 «Деньги и работа: хвосты» (fixes421.js): «Прибавка за стаж» (источник fix421 в контексте режиссёра) — ответ,
+   без «раз в полгода»; во фразах итогов года её нет. */
+recordRules277.unshift(['answer',{fn:'fix421'}]);
+cooldown277.push([/^Прибавка за стаж/,0]);
+yearPhrases277.unshift([/^Прибавка за стаж/,()=>'']);
