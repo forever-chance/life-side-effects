@@ -1,0 +1,37 @@
+/* 418 «Окно животных: свои наверху». Плитки питомцев под заголовком окна «Животные дома» (fixes418.js),
+   заголовок «Завести животное» над главными кнопками, события о питомцах своим рядом. Только вид. */
+#modal .pets418{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,200px));gap:10px;margin:4px 0 14px}
+#modal .pets418.one418{grid-template-columns:minmax(0,380px)}
+#modal .pets418 .none418{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px}
+#modal .pets418 button.pet418{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;margin:0;padding:8px 10px 10px;text-align:left;color:var(--ink);background:var(--off);border:1px solid var(--line);border-radius:7px}
+#modal .pets418 button.pet418:hover:not(:disabled){background:var(--hover);border-color:var(--accent)}
+#modal .pets418 .art418{display:block;position:relative;isolation:isolate}
+#modal .pets418 .art418 .pet-art38{width:100%;height:120px;margin:0;object-fit:contain}
+#modal .pets418 .txt418{display:flex;flex-direction:column;gap:2px;min-width:0}
+#modal .pets418 .txt418 strong{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#modal .pets418 .txt418 small{display:block;font-size:13px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+#modal .pets418 .txt418 small.s418{color:var(--ink);opacity:.85}
+#modal .pets418 .nw418{white-space:nowrap}
+/* Один питомец: плитка лежит — картинка слева, текст справа, без пустой полосы на всё окно. */
+#modal .pets418.one418 button.pet418{flex-direction:row;align-items:center;gap:14px}
+#modal .pets418.one418 .art418{flex:0 0 112px}
+#modal .pets418.one418 .art418 .pet-art38{height:128px}
+#modal h4.get418{margin:14px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#modal .options.ev418{margin:0 0 4px}
+@media (max-width:600px){
+ #modal .pets418{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #modal .pets418.one418{grid-template-columns:minmax(0,1fr)}
+ #modal .pets418 .art418 .pet-art38{height:82px}
+ #modal .pets418 button.pet418{padding:8px 8px 10px}
+ #modal .pets418.one418 .art418{flex-basis:90px}
+ #modal .pets418.one418 .art418 .pet-art38{height:104px}
+ #modal .pets418 .txt418 strong{font-size:16px}
+}
+/* «Масло»: плитка — бумага с рваным краем, картинка на точках, как питомцы в «Животных» (393.26). */
+html.oil393 #modal .pets418 button.pet418{border:0;border-radius:0;background:var(--off);clip-path:var(--tornS);padding:10px 12px 12px;font-family:Lora,Georgia,serif;text-transform:none;letter-spacing:0}
+html.oil393 #modal .pets418 button.pet418:hover:not(:disabled){background:var(--off2)}
+html.oil393 #modal .pets418 .art418::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,var(--dot) 0 1.1px,transparent 1.5px) 0 0/6px 6px}
+html.oil393 #modal .pets418 .pet-art38{mix-blend-mode:normal;filter:none;background:none;border-radius:0}
+html.oil393 #modal .pets418 .txt418 strong{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;font-size:19px;letter-spacing:.02em;color:var(--ink)}
+html.oil393 #modal h4.get418{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;font-size:14px;letter-spacing:.12em;color:var(--a2);margin:16px 0 8px}
+@media (max-width:600px){html.oil393 #modal .pets418 button.pet418{padding:8px 8px 10px}html.oil393 #modal .pets418 .txt418 strong{font-size:17px}}
