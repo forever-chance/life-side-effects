@@ -363,6 +363,9 @@ run verify419_estate env INF=off node tools/verify419_estate.js
 # 425 «События: хвосты»: E0040/E0036/E0039 по увлечениям, E0020 при висящем оффере, рутина гостей и свиданий, «Вы решили сами», учёба на паузе.
 run verify425_events.inf node tools/verify425_events.js
 run verify425_events env INF=off node tools/verify425_events.js
+# 422 «Уход, семья, языки: хвосты»: непокрытый уход, доверие от ухода при вашем участии, языки детей, Канада — и французский.
+run verify422_tails.inf node tools/verify422_tails.js
+run verify422_tails env INF=off node tools/verify422_tails.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
