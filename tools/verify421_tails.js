@@ -174,14 +174,16 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
       const r = await ev(pg, () => {
         __setup({ cashK: 3 }); s.job = null; const x = path16();
         x.search = true; x.searchView78 = { ...(x.view || {}), country: s.country, field: 'service', format: 'any' }; x.lastSearch = -99;
-        // Неделя забита: дело на 70 ч/нед.
-        task16('study', 'Курсы', 6, {}, 70);
+        // Неделя почти занята: свободно около 12 ч — на полную ставку не выйти, на отклик часы есть.
+        let free0 = 0; try { free0 = week276().free; } catch (e) {}
+        task16('study', 'Курсы', 6, {}, Math.max(1, Math.round(free0 - 12)));
         let full = 0; try { full = week276().free; } catch (e) {}
+        const W = typeof weekFits421 === 'function' ? weekFits421 : weekOk420;
         const n0 = x.jobApplications.length; backgroundJobSearch78();
-        const sent = x.jobApplications.slice(n0).map(a => ({ h: a.vacancy?.hours28 || 40, fit: weekFits421(a.vacancy) }));
-        return { full, sent };
+        const sent = x.jobApplications.slice(n0).map(a => ({ h: a.vacancy?.hours28 || 40, fit: W(a.vacancy) }));
+        return { free0, full, sent };
       });
-      check(r.sent.every(a => a.fit), '3. фоновый поиск не шлёт отклики на места, которые не помещаются в неделю', r);
+      check(Array.isArray(r.sent) && r.sent.every(a => a.fit), '3. фоновый поиск не шлёт отклики на места, которые не помещаются в неделю', r);
     }
     // ---------- 3б. «Ждали опыт» — не у курьера ----------
     {
@@ -190,7 +192,7 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
         const out = []; for (let i = 0; i < 12; i++) out.push(reason299({ id: 'a421-' + i, vacancy: v }));
         return { out, exp: jobs299Texts.why.exp };
       });
-      check(r.out.length && !r.out.some(t => r.exp.includes(t)), '3б. курьеру отказ не объясняют нехваткой опыта', r.out);
+      check(Array.isArray(r.out) && r.out.length && !r.out.some(t => r.exp.includes(t)), '3б. курьеру отказ не объясняют нехваткой опыта', r.out);
     }
     // ---------- 4. Своё дело даёт опыт ----------
     {

@@ -73,7 +73,8 @@ function tripDue421(){
  else if(tr.party53){
   if(tr.partyPaid53)return null;
   v=fin421(tr.quote53?.charges?.player);
-  try{if(typeof groupFundsWhy53==='function'&&tr.quote53&&groupFundsWhy53(tr.quote53).length&&cash421()+1e-6<v)return null;}catch(e){}
+  // Остальные участники — их деньги сейчас (groupFundsWhy53 без вашей части: она — по деньгам к началу месяца ниже).
+  try{for(const [id,amount] of Object.entries(tr.quote53?.charges||{})){if(id==='player')continue;const p=living(id);if(!p||parentAvailable17(p)+1e-6<fin421(amount))return null;}}catch(e){return null;}
  }else v=fin421(tr.fee);
  if(!(v>=.5)||cash421()+1e-6<v)return null;
  return {v,city:tr.city||''};
