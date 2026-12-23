@@ -147,6 +147,7 @@ async function life(browser, idx) {
   if (TRAITS) await ctx.addInitScript(v => { window.__traits2772Force = v; }, TRAITS);
   if (AUTO325) await ctx.addInitScript(v => { window.__auto325Def = v; }, AUTO325);
   if (process.env.NEWS333) await ctx.addInitScript(v => { window.__news333Def = v; }, process.env.NEWS333); /* 333: NEWS333=rand|life */
+  if (process.env.FLAGS) await ctx.addInitScript(v => { for (const k of v.split(',')) if (k) window[k] = 1; }, process.env.FLAGS); /* 425: FLAGS=__fix425On,… — флаги window */
   if (process.env.CAREER337 === 'on') await ctx.addInitScript(() => { window.__career337On = 1; }); /* 337: CAREER337=on|off */
   const pg = await ctx.newPage();
   const errors = [];
