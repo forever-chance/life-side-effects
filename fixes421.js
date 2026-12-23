@@ -80,6 +80,10 @@ function tripDue421(L){
  if(tr.plans412&&typeof on412==='function'&&on412())return null; /* у своих планов 412 — своя строка */
  const t=t421(),base=Z421.base!=null?Z421.base:t-1;
  if(s.country!==tr.home)return null;
+ // Дёшево, без снимка: не месяц отъезда и паузы нет — строки нет (снимок — только для месяца отъезда или при паузе;
+ // пауза снимается в первом же месяце).
+ if(!tr.hold57&&Math.max(fin421(tr.departure),base+1)!==t)return null;
+ if(tr.hold57&&t!==base+1)return null;
  // Как месяц: снять паузу ухода за питомцами (familyReviewHold270 — тогда отъезд в первом же месяце), потом
  // travelDepartureWhy52 — на копии.
  let res={why:'err',dep:fin421(tr.departure)};
@@ -392,13 +396,49 @@ if(B421.withSteps294)withSteps294=function(t,fn,...rest){
   }
  },...rest);
 };
+// Будет ли прибавка в годовщину at: зарплата прогноза в этот месяц со стажем и без него (при упоре в вилку — нет).
+function tenUp421(j,at){
+ try{
+  const k=at-t421();if(k<1)return false;
+  const w=at27514(k,()=>s.job?.salary);
+  const keep=j.ten421;let wo;
+  try{j.ten421={t0:at,n:0};wo=at27514(k,()=>s.job?.salary);}finally{if(keep===undefined)delete j.ten421;else j.ten421=keep;}
+  return Number.isFinite(w)&&Number.isFinite(wo)&&w>wo+.5;
+ }catch(e){return false;}
+}
 if(B421.forecast27514)forecast27514=function(...a){
  const out=B421.forecast27514.apply(this,a);
  try{
   const j=s?.job;
   if(on421()&&Array.isArray(out)&&j&&tenOk421(j)){
-   for(const at of tenAhead421(j,t421(),t421()+out.length)){const row=out.find(r=>r&&r.tick===at);if(row&&Array.isArray(row.notes))row.notes.push(T421.tenNote);}
+   // Пометка — только если прибавка будет: тот же расчёт, что строка месяца (at27514 → withSteps294).
+   for(const at of tenAhead421(j,t421(),t421()+out.length)){
+    const row=out.find(r=>r&&r.tick===at);if(!row||!Array.isArray(row.notes))continue;
+    if(tenUp421(j,at))row.notes.push(T421.tenNote);
+   }
   }
  }catch(e){console.error(e);}
  return out;
 };
+// Надпись фонового поиска (jobs299 searchBlock2732) — правдой: у живого игрока забитая неделя поиск не останавливает
+// (отклики уходят, место — через «Неделя не сходится»); у героя 382, когда в неделю не помещается даже подработка, —
+// откликов не будет.
+if(typeof searchBlock2732==='function'){
+ const b=searchBlock2732;
+ searchBlock2732=function(...args){
+  let html=b.apply(this,args);
+  try{
+   if(!on421()||!s||s.job)return html;
+   const x=path16(),C=jobs299Cfg;
+   if(!x.search||s.age<16||s.age>=67||x.jobApplications.some(a=>['offered','accepted'].includes(a.status))||bgLive299(x)>=C.k)return html;
+   let state='';
+   if(auto421()&&!weekFits421({hours28:10,format:'office'}))state=T421.searchNone;
+   else if(capacity()<=totalHours()){
+    const inv=x.jobApplications.filter(a=>a.status==='interview').length;
+    state='следующая проверка '+inMonth273(Math.max(s.clock.ticks+1,(x.lastSearch??-99)+C.cycle))+(inv?'; ждут ответа приглашения на собеседование: '+inv:'')+T421.searchFull;
+   }
+   if(state)html=html.replace(/(<b>Фоновый поиск: включён<\/b>) · [^<]*(<br>)/,'$1 · '+esc(state)+'$2');
+  }catch(e){console.error(e);}
+  return html;
+ };
+}
