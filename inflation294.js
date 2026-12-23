@@ -142,12 +142,14 @@ function b2942Of294(st){return Number.isFinite(st?.b2942)?st.b2942:Infinity;}
 /* 294.3: b2943 — год, с которого действует долгий рост 294.3 (догоняющий рост бедных стран, без обгона богатых); новая
    жизнь — 2022, старое сохранение — год открытия, без поля — ∞ (всё по-старому). */
 function b2943Of294(st){return Number.isFinite(st?.b2943)?st.b2943:Infinity;}
-function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st),b2943Of294(st)):null;}
-function series294(seed,cc,b,b3){
+function b429Of294(st){return Number.isFinite(st?.b429)?st.b429:Infinity;} /* 429: привязка валюты (cfg429.peg) — с года b429 */
+function ser294(st,cc){return st?series294(st.seed,cc,b2942Of294(st),b2943Of294(st),b429Of294(st)):null;}
+function series294(seed,cc,b,b3,b4){
  b=b===Infinity?Infinity:Number.isFinite(b)?Math.max(Y0_294,Math.round(b)):Y0_294;
  b3=b3===Infinity?Infinity:Number.isFinite(b3)?Math.max(Y0_294,Math.round(b3)):b; /* 294.3: без b3 — как b (тесты: правила с 2022) */
  if(cacheSeed294!==seed){cacheSeed294=seed;cache294={};}
- const key=cc+'|'+b+'|'+b3;
+ b4=Number.isFinite(b4)?Math.max(Y0_294,Math.round(b4)):Infinity; /* 429 */
+ const key=cc+'|'+b+'|'+b3+(b4===Infinity?'':'|'+b4);
  if(cache294[key])return cache294[key];
  const d0=typeof inflation294Data!=='undefined'?inflation294Data[cc]:null;if(!d0)return null;
  const dOld=d0.o294?{...d0,...d0.o294}:d0; // 294.2: параметры сценария 294 (у Сербии — прежние)
@@ -178,7 +180,8 @@ function series294(seed,cc,b,b3){
    let p=muE+sc.phi*(prev-muE)+sd*z294(seed+'|'+cc+'|'+Y),wAdj=0;
    const chance=hi?sc.shock.oecd+((sc.shock[d.g]||0)-sc.shock.oecd)*Math.pow(sc.conv,n):(sc.shock[d.g]||0);
    if(u294(seed+'|'+cc+'|shock|'+Y)<chance){
-    const kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
+    let kind=u294(seed+'|'+cc+'|kind|'+Y)<(sc.devalShare[d.g]||0)?'deval':'recession';
+    if(kind==='deval'&&Y>=b4&&typeof cfg429!=='undefined'&&cfg429.peg?.[cc])kind='recession'; /* 429: валюта привязана — вместо девальвации спад */
     if(kind==='deval'){
      const a=u294(seed+'|'+cc+'|dv|'+Y),bb=u294(seed+'|'+cc+'|df|'+Y),x=sc.deval.pi[0]+(sc.deval.pi[1]-sc.deval.pi[0])*a;
      p+=x;dvPi[i]=x;
@@ -235,7 +238,9 @@ function create294(mode){
  st.b2943=st.b2942; /* 294.3: уровни стран и долгий рост — новая жизнь с начала, старое сохранение — с года открытия */
  if(carry294&&carry294.seed!=null){st.seed=carry294.seed;st.a=carry294.a;st.dep=carry294.dep!==false;if(carry294.car)st.car=1;else delete st.car;
   st.b2942=Number.isFinite(carry294.b2942)?carry294.b2942:(Number.isFinite(s.year)?s.year:st.a);
-  st.b2943=Number.isFinite(carry294.b2943)?carry294.b2943:(Number.isFinite(s.year)?s.year:st.a);}
+  st.b2943=Number.isFinite(carry294.b2943)?carry294.b2943:(Number.isFinite(s.year)?s.year:st.a);
+  if(Number.isFinite(carry294.b429))st.b429=carry294.b429; /* 429: продолжение переносит год правил 429 */}
+ else if(mode==='new'&&typeof on429==='function'&&on429())st.b429=st.a; /* 429: новая жизнь — правила 429 с начала рядов, до первого расчёта цен (стартовые деньги) */
  return st;
 }
 function state294(){

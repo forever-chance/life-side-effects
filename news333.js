@@ -222,7 +222,7 @@ function gen333(cc){
 // Шоки экономики 294 (рецессия, девальвация) и восстановление — объявление тех же чисел.
 let shockCache333={k:null,m:{}};
 function shocks333(cc){
- const I=s?.inf294||{},k=seed333()+'|'+I.b2942+'|'+I.b2943;
+ const I=s?.inf294||{},k=seed333()+'|'+I.b2942+'|'+I.b2943+'|'+I.b429/* 429 */;
  if(shockCache333.k!==k)shockCache333={k,m:{}};
  if(shockCache333.m[cc])return shockCache333.m[cc];
  const out=[];
