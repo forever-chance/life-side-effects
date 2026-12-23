@@ -307,3 +307,36 @@
   if (typeof s !== 'undefined' && s) give();
  } catch (e) {}
 })();
+
+// 417: дела расписания, которые новая сборка поставила на паузу на время службы 333 (t.svc417 — прежнее состояние), в
+// прежней сборке (офлайн-кэш, откат до 417) сами бы не продолжились. Здесь при открытии жизни и перед месяцем они снова
+// идут (как после службы), отметка снимается. В новой сборке (есть cfg417) блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q417 || typeof cfg417 !== 'undefined') return;
+  window.__q417 = 1;
+  var back = function () {
+   try {
+    if (typeof s === 'undefined' || !s || !s.clock || !s.clock.tasks) return 0;
+    var n = 0, L = s.clock.tasks;
+    for (var i = 0; i < L.length; i++) {
+     var t = L[i]; if (!t || !t.svc417) continue;
+     if (t.state === 'paused') t.state = t.progress > 0 ? 'running' : (t.svc417 === 'running' ? 'running' : 'planned');
+     delete t.svc417; n++;
+    }
+    return n;
+   } catch (e) { return 0; }
+  };
+  window.__q417back = back;
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); back(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { back(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) back();
+ } catch (e) {}
+})();

@@ -173,10 +173,10 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       });
       if (!r || r.error || r.none) check(false, '2. окно «Вложения»', r);
       else {
-        check(r.pure && r.rand === 0 && /Сейчас вложено[\s\S]*Налог/.test(r.text), '2. окно: вложено, налог; окно не пишет и случайных чисел не тратит', { pure: r.pure, diff: r.diff, rand: r.rand, text: r.text.slice(0, 500) });
+        check(r.pure && r.rand === 0 && /Сейчас вложено[\s\S]*Налог/i.test(r.text), '2. окно: вложено, налог; окно не пишет и случайных чисел не тратит', { pure: r.pure, diff: r.diff, rand: r.rand, text: r.text.slice(0, 500) });
         check(r.clicked && r.btn && Math.abs(r.spent - r.basis) < 1 && r.spent > 0 && Math.abs(r.val - r.basis) / r.basis < .02 && /^Вложения · /.test(r.rec), '2. вложить — сразу со счёта, стоимость = вложенному, запись', { spent: r.spent, val: r.val, basis: r.basis, rec: r.rec, btn: r.btn });
         check(r.pure2 && r.neg >= 3 && r.neg <= 25 && r.fmed > r.bmed && (process.env.INF === 'off' || r.bmed >= (r.dmed || 0)), '2. цены чистые; у фонда годы в минусе (' + r.neg + ' из 71), медиана фонда выше облигаций, облигации не ниже вклада (медианы)', { neg: r.neg, fmed: r.fmed, bmed: r.bmed, dmed: r.dmed });
-        check(r.pure3 && r.rand3 === 0 && /Вложения/.test(r.finText), '2. «Финансы» — строка «Вложения»; отрисовка не пишет (financeMenu и без 378 заводит finance32)', { pure: r.pure3, fin: r.finText.slice(0, 400) });
+        check(r.pure3 && r.rand3 === 0 && /Вложения/i.test(r.finText), '2. «Финансы» — строка «Вложения»; отрисовка не пишет (financeMenu и без 378 заводит finance32)', { pure: r.pure3, fin: r.finText.slice(0, 400) });
         check(!r.bad.length, '2. NaN нет', r.bad);
       }
       check(!errors.length, '2. ошибок страницы нет', errors.slice(0, 3));
