@@ -8,14 +8,14 @@
 //  2. Язык среды — одна чистая envLang434(ctx, cc, city): 'life' (быт; город с двумя языками — оба, Барселона —
 //     каталанский и испанский), 'work' (как cityWorkLanguages27912), 'docs' (язык ведомств страны и второй, если
 //     документы принимают и на нём), 'study' (язык вашей программы). Её читают забывание, бюрократия и круг.
-//  3. Порог в быту: язык документов ниже B1 — заявки на документы (cfg434.docs.kinds) дольше (задача длиннее,
-//     окно и запись говорят «ещё около N»); язык быта ниже B1 — новый знакомый в вашем городе чаще приезжий из вашей
+//  3. Порог в быту: язык документов ниже B1 — новое разрешение (cfg434.docs.kinds: pathPermit, familyAdult68; не
+//     продление и не учебная виза) дольше; запись, карточка переезда и «Работа здесь: что мешает» называют правдивый срок; язык быта ниже B1 — новый знакомый в вашем городе чаще приезжий из вашей
 //     страны (обёртка socialOrigin129: прежние броски те же, ответ подменяется по h2752). Цены лечения не тронуты.
 //  4. Семейный язык детей за границей: ваш ребёнок до 18, который живёт с вами, держит ваш родной язык (p.lang434,
 //     растёт до B2); живёт не с вами — теряет. kidLangs422 читает и его (продолжение 274 видит).
 // Под navigator.webdriver — только с window.__fix434On. Отрисовка не пишет в s, Math.random не тратится.
 const B434 = {};
-for (const k of ['advanceMonth', 'task16', 'log', 'show', 'socialOrigin129', 'kidLangs422', 'languagesView16']) B434[k] = typeof window[k] === 'function' ? window[k] : null;
+for (const k of ['advanceMonth', 'task16', 'log', 'relocationCard68', 'emigrSteps310', 'socialOrigin129', 'kidLangs422', 'languagesView16']) B434[k] = typeof window[k] === 'function' ? window[k] : null;
 const Z434 = { doc: null };
 function on434() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__fix434On; } catch (e) { return true; } }
 function num434(x, d = 0) { x = Number(x); return Number.isFinite(x) ? x : d; }
@@ -53,6 +53,8 @@ function partnerLang434() {
   const cc = P.birthCountry || P.country; return (typeof country16 !== 'undefined' && country16[cc] || [])[0] || null;
  } catch (e) { return null; }
 }
+// Партнёр, с которым встречаетесь (не живёте вместе): общий язык пары romance63 — p.language18.
+function datingLang434(l) { try { const P = typeof currentPartner === 'function' ? currentPartner() : null; return !!P && P.language18 === l; } catch (e) { return false; } }
 // Почему язык в ходу ('' — не в ходу). Только чтение.
 function use434(l) {
  const x = s && s.path16; if (!x) return '';
@@ -61,10 +63,15 @@ function use434(l) {
  if (envLang434('life').includes(l)) return 'env';
  const j = s.job;
  if (j && (j.language === l || (j.en310 && l === 'en'))) return 'work';
+ try { if (j && j.subject26 && typeof teachingSubjects26 !== 'undefined' && teachingSubjects26[j.subject26] && teachingSubjects26[j.subject26].language === l) return 'work'; } catch (e) {}
+ // Принятое место (учёба, работа) — язык требования держат, готовясь к нему.
+ try { if ((x.applications || []).some(a => a && a.status === 'accepted' && typeof prog16 === 'function' && (prog16(a.program) || {}).language === l)) return 'study'; } catch (e) {}
+ if ((x.jobApplications || []).some(a => a && a.status === 'accepted' && a.vacancy && a.vacancy.language === l)) return 'work';
  if (envLang434('study').includes(l)) return 'study';
  if ((s.clock && s.clock.tasks || []).some(t => t && t.language === l && t.state !== 'done')) return 'course';
  if ((s.clubs19 && s.clubs19.memberships || []).some(m => m && m.status === 'active' && m.language === l)) return 'club';
  if (partnerLang434() === l) return 'home';
+ if (datingLang434(l)) return 'home';
  return '';
 }
 function floor434(pk) { const F = cfg434.forget; return Math.max(Math.min(pk, F.floor), pk * F.keep); }
@@ -109,6 +116,8 @@ function kidHome434(p) {
   return true;
  } catch (e) { return false; }
 }
+// Семейный язык — язык быта там, где живёт ребёнок: не уходит.
+function kidEnv434(p, l) { try { return envLang434('life', p.country || s.country, p.city18 || null).includes(l); } catch (e) { return false; } }
 function myKid434(p) { return !!p && p.alive !== false && p.id !== 'player' && (typeof ownChild53 === 'function' ? ownChild53(p) : p.role === 'Ребенок') && num434(p.age) < 18; }
 function kids434(T, first) {
  const fam = famLang434(), K = cfg434.kid;
@@ -121,7 +130,7 @@ function kids434(T, first) {
    if (!first && v < K.cap) p.lang434[fam] = Math.round(Math.min(K.cap, v + K.rate) * 1e6) / 1e6;
    else if (first && !(v > 0)) p.lang434[fam] = Math.min(K.cap, num434(p.age) * .4);
   } else if (!first && p.lang434) {
-   for (const [l, v] of Object.entries(p.lang434)) if (num434(v) > K.floor) p.lang434[l] = Math.round(Math.max(K.floor, num434(v) - K.loss) * 1e6) / 1e6;
+   for (const [l, v] of Object.entries(p.lang434)) if (num434(v) > K.floor && !(home && l === fam) && !kidEnv434(p, l)) p.lang434[l] = Math.round(Math.max(K.floor, num434(v) - K.loss) * 1e6) / 1e6;
   }
  }
 }
@@ -134,6 +143,14 @@ if (B434.kidLangs422) kidLangs422 = function (p) {
 };
 
 // ---------- 3. Бюрократия ----------
+// Сколько месяцев добавится к новому разрешению вида pk в страну cc (как docExtra434 у pathPermit).
+function permitExtra434(cc, pk) {
+ const D = cfg434.docs;
+ if (!on434() || !s || num434(s.age) < D.age || D.skipKinds.includes(pk)) return 0;
+ const lv = envLevel434('docs', cc, null);
+ return lv >= D.b1 ? 0 : num434(D.extra[lv], 1);
+}
+function about434(n) { return T434.aboutGen[n] || months434(n); }
 function docExtra434(kind, payload) {
  const D = cfg434.docs;
  if (!on434() || !s || !D.kinds.includes(kind) || num434(s.age) < D.age) return 0;
@@ -141,7 +158,7 @@ function docExtra434(kind, payload) {
  try {
   const id = payload && payload.application;
   const a = id && s.path16 && (s.path16.permitApplications || []).find(a => a && a.id === id);
-  if (a && (a.sponsor402 || a.kind === 'graduate322')) return 0;
+  if (a && (a.sponsor402 || a.kind === 'graduate322' || D.skipKinds.includes(a.kind))) return 0;
   if (a && a.country) cc = a.country;
  } catch (e) {}
  const lv = envLevel434('docs', cc, null);
@@ -155,17 +172,26 @@ if (B434.task16) task16 = function (kind, label, duration, ...rest) {
 };
 if (B434.log) log = function (title, text, ...rest) {
  const d = Z434.doc;
- if (d && s && d.t === s.clock.ticks && typeof text === 'string') { Z434.doc = null; text += T434.docLog.replace('{M}', months434(d.ex)); }
+ if (d && s && d.t === s.clock.ticks && typeof text === 'string') { Z434.doc = null; if (/три календарных месяца/.test(text) && T434.calWords[3 + d.ex]) text = text.replace('три календарных месяца', T434.calWords[3 + d.ex]); else text += T434.docLog.replace('{M}', about434(d.ex)); }
  return B434.log.call(this, title, text, ...rest);
 };
-if (B434.show) show = function (title, text, ...rest) {
+// Карточка переезда: срок разрешения — правдивый (relocationCard68 пишет «три календарных месяца»).
+if (B434.relocationCard68) relocationCard68 = function (r, ...rest) {
+ const html = B434.relocationCard68.call(this, r, ...rest);
+ try { const ex = r ? permitExtra434(r.country, r.kind) : 0; if (ex && typeof html === 'string' && T434.calWords[3 + ex]) return html.replace('три календарных месяца', T434.calWords[3 + ex]); } catch (e) {}
+ return html;
+};
+// «Работа здесь: что мешает» 310: семейное разрешение и разрешение по офферу — «· N мес.» по правде.
+if (B434.emigrSteps310) emigrSteps310 = function (...args) {
+ const out = B434.emigrSteps310.apply(this, args);
  try {
-  if (on434() && s && typeof text === 'string' && /([Рр]ассмотрение|займёт) (два|три|шесть) (месяц|календарн)/.test(text) && num434(s.age) >= cfg434.docs.age) {
-   const lv = envLevel434('docs', s.country, null);
-   if (lv < cfg434.docs.b1) text += '\n' + T434.docShow.replace('{M}', months434(num434(cfg434.docs.extra[lv], 1)));
+  if (Array.isArray(out)) for (const st of out) {
+   if (!st || !/^(family|offer)$/.test(st.key) || typeof st.hint !== 'string') continue;
+   const ex = permitExtra434(s.country, st.key === 'offer' ? 'work' : 'family');
+   if (ex) st.hint = st.hint.replace(/· 3 мес\.$/, '· ' + (3 + ex) + ' мес.');
   }
  } catch (e) {}
- return B434.show.call(this, title, text, ...rest);
+ return out;
 };
 
 // ---------- 3. Круг: приезжие ----------
@@ -206,7 +232,7 @@ function rows434() {
   for (const [l, v] of Object.entries(p.lang434)) {
    if (num434(v) < 1 || !lang16[l]) continue;
    const nm = typeof given27536 === 'function' ? given27536(p) : String(p.name || '').split(' ')[0];
-   const home = kidHome434(p) && l === fam;
+   const home = (kidHome434(p) && l === fam) || kidEnv434(p, l);
    out.push({ kid: true, name: T434.kids, val: (home ? T434.kidHome : T434.kidAway).replace('{N}', nm).replace('{L}', String(lang16[l]).toLowerCase()).replace('{V}', cefr16[Math.min(6, Math.floor(num434(v)))]) });
   }
  }

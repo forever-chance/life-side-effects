@@ -195,10 +195,19 @@ const EXTRA = () => {
         for (let i = 0; i < N; i++) { const p = socialPerson115('Знакомый', 30, 'de', residenceCity(), 'local'); s.people.push(p); if (p.birthCountry === 'ru') mig++; }
         path16().languages.de = 4.5; let mig2 = 0;
         for (let i = 0; i < N; i++) { const p = socialPerson115('Знакомый', 30, 'de', residenceCity(), 'local'); s.people.push(p); if (p.birthCountry === 'ru') mig2++; }
-        return { d1: t1.duration, d2: t2.duration, mig, mig2 };
+        path16().languages.de = 0.2;
+        const t3 = task16('workRenew45', 'z', 3, { application: 'nope' }, 2), t4 = task16('studyRenew68', 'z', 2, { application: 'nope' }, 0);
+        const ap = { id: 'ap434', kind: 'study', country: 'de', status: 'submitted' }; path16().permitApplications.push(ap);
+        const t5 = task16('pathPermit', 'v', 3, { application: 'ap434' }, 0);
+        const card = typeof relocationCard68 === 'function' ? String(relocationCard68({ kind: 'work', id: 'x', country: 'de' }) || '') : '';
+        s.clock.tasks = s.clock.tasks.filter(t => ![t3, t4, t5].includes(t)); path16().permitApplications.pop();
+        s.job.subject26 = 'english'; s.job.language = 'de'; const teach = use434('en'); s.job.subject26 = null;
+        return { d1: t1.duration, d2: t2.duration, d3: t3.duration, d4: t4.duration, d5: t5.duration, mig, mig2, teach, about: about434(1) + '|' + about434(2), card: /пять календарных месяцев/.test(card) || !/календарн/.test(card) };
       });
       note('4. ' + JSON.stringify(r));
       check(!r.error && r.d1 === 4 && r.d2 === 3, '4. немецкий A1 — разрешение на месяц дольше, B1 — как было', r);
+      check(!r.error && r.d3 === 3 && r.d4 === 2 && r.d5 === 3, '4. продления (рабочее, учебное) и учебная виза — без удлинения', r);
+      check(!r.error && r.teach === 'work' && r.about === 'месяца|двух месяцев' && r.card, '4. учитель английского — английский в ходу; «около месяца», «около двух месяцев»; карточка переезда — правдивый срок', r);
       check(!r.error && r.mig >= 16 && r.mig2 <= 4, '4. язык ниже B1 — новые знакомые чаще из вашей страны', r);
       check(!errors.length, '4. без ошибок страницы', errors);
       await ctx.close();
@@ -211,14 +220,17 @@ const EXTRA = () => {
         __emig(); const A = __kid(5, 'f'), B = __kid(8, 'm'); A.country = B.country = 'de';
         __month();
         const a0 = (A.lang434 || {}).ru;
-        B.country = 'ru'; B.city18 = (cities.ru || [])[0]; B.lang434 = { ru: 3 };
+        B.country = 'fr'; B.city18 = (cities.fr || [])[0]; B.lang434 = { ru: 3 };
         for (let i = 0; i < 12; i++) __month();
-        return { a0, a12: (A.lang434 || {}).ru, b12: (B.lang434 || {}).ru, kl: kidLangs422(A).ru, html: languagesView16().includes('дома') };
+        const C = __kid(9, 'f'); C.country = 'ru'; C.city18 = (cities.ru || [])[0]; C.lang434 = { ru: 3 };
+        for (let i = 0; i < 6; i++) __month();
+        return { c6: C.lang434.ru, a0, a12: (A.lang434 || {}).ru, b12: (B.lang434 || {}).ru, kl: kidLangs422(A).ru, html: languagesView16().includes('дома') };
       });
       note('5. ' + JSON.stringify(r));
       check(!r.error && r.a12 > r.a0 && r.a12 <= 4 && r.kl === r.a12, '5. ребёнок за границей, живёт с вами — держит русский (kidLangs422 его видит)', r);
       check(!r.error && r.b12 < 3, '5. ребёнок, который живёт не с вами, — теряет семейный язык', r);
       check(!r.error && r.html, '5. «Языки» — строка о детях', r);
+      check(!r.error && r.c6 === 3, '5. ребёнок там, где семейный язык — язык быта, его не теряет', r);
       check(!errors.length, '5. без ошибок страницы', errors);
       await ctx.close();
     }
