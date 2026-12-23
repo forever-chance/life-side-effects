@@ -6,15 +6,17 @@
 //     и заказы вместе не дают больше месяца на профессию, направление и общий стаж — считается то, что месяц уже добавил.
 //  2. Надбавка за опыт в зарплате вакансии (vacancyExperience97) видит опыт смежных направлений с весом cfg428.related,
 //     как шанс отклика (jobEligibility16).
-//  3. Запись об уходе с работы при переезде (finishMove16, reason 'relocation') — с профессией, работодателем и стажем.
-//  4. Тексты 402: работодатель, который профессии не подходит совсем, — ближайшая подходящая организация города, иначе
-//     запись без названия (выгул собак в салоне красоты — всегда без названия, cfg428.oddEmp); в записи о предложении с переездом, которое по курсу
+//  3. Запись об уходе с работы при переезде (finishMove16, reason 'relocation') — с профессией, работодателем и стажем;
+//     переезд с семьёй (relocateWithFamily) работу снимал без записи — теперь запись такая же.
+//  5а. Новая работа в той же организации (тот же работодатель и страна) — стаж выходного пособия продолжается (ключ 411).
+//  4. Тексты 402: работодатель, который профессии не подходит совсем (orgMiss271 «ничего общего» или пара cfg428.oddEmp —
+//     выгул собак в салоне красоты), в записях о приглашении и о документах на работу не называется; в записи о предложении с переездом, которое по курсу
 //     меньше нынешнего, — почему оно всё же пришло.
 //  5. Выходное пособие Кореи, Италии и Индии — по образцу ОАЭ 411 (та же формула, прогноз = факт).
 //  6. Финал 309: факт о годах родных на заработках (410).
 // Отрисовка не пишет в s, Math.random игры не тратится, верхних let/var нет.
 const B428 = {};
-for (const k of ['advanceMonth', 'vacancyExperience97', 'finishMove16', 'try402', 'rec402', 'eosLaw411', 'eosAmt411', 'eosPay411', 'facts309'])
+for (const k of ['advanceMonth', 'vacancyExperience97', 'finishMove16', 'relocateWithFamily', 'startJob16', 'try402', 'rec402', 'eosLaw411', 'eosAmt411', 'eosPay411', 'facts309'])
  B428[k] = typeof window[k] === 'function' ? window[k] : null;
 function on428() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__fix428On; } catch (e) { return false; } }
 function fin428(v, d = 0) { v = Number(v); return Number.isFinite(v) ? v : d; }
@@ -27,7 +29,10 @@ function paid428(t) { return !!(t && t.kind === 'creativeWork47' && t.offer47 &&
 function creativeProf428(t) {
  const sp = t.offer47?.v327?.role || t.offer47?.specialty184 || t.specialty184;
  const map = cfg428.creative.prof[t.track] || {};
- const a = sp && map[sp] && prof428(map[sp]) ? map[sp] : null;
+ if (sp && Object.prototype.hasOwnProperty.call(map, sp) && map[sp] === null) return null;
+ let id = sp ? map[sp] : null;
+ if (id === 'camera' && fin428(t.offer47?.v327?.lv ?? t.offer47?.level184) >= cfg428.creative.camHigh) id = cfg428.creative.camHighProf;
+ const a = id && prof428(id) ? id : null;
  const b = typeof creativeRoles47 === 'object' ? creativeRoles47[t.track] : null;
  return a || (b && prof428(b) ? b : null);
 }
@@ -105,8 +110,47 @@ if (B428.finishMove16) finishMove16 = function (...a) {
  return out;
 };
 
+function jobSnap428(j) {
+ if (!j) return null;
+ return { j, title: j.title, prof: j.professionId || null, emp: String(j.employer || j.company18?.name || ''), eid: j.company18?.id ?? null,
+  m: Math.max(0, Math.round(fin428(j.company18?.months, fin428(j.tenure) * 12))) };
+}
+// Переезд с семьёй в другую страну (relocateWithFamily, family-school.js) обнулял s.job без записи в истории работ.
+if (B428.relocateWithFamily) relocateWithFamily = function (...a) {
+ if (!on428() || !s?.job) return B428.relocateWithFamily.apply(this, a);
+ const S = jobSnap428(s.job), cc0 = s.country, E0 = s.path16?.experience?.employment, n0 = E0 ? E0.length : 0;
+ const out = B428.relocateWithFamily.apply(this, a);
+ try {
+  const L = s.path16?.experience?.employment, T = s.clock.ticks;
+  if (S && L && s.job !== S.j && s.country !== cc0 && !L.slice(L === E0 ? n0 : 0).some(e => e && e.end === T && e.title === S.title)) {
+   const e = { title: S.title, end: T, reason: 'relocation' };
+   if (S.prof) e.profession = S.prof;
+   if (S.emp) e.employer = S.emp;
+   if (S.eid != null) e.employerId = S.eid;
+   if (S.m > 0) e.months299 = S.m;
+   L.push(e);
+  }
+ } catch (e) { console.error(e); }
+ return out;
+};
+// Новая работа в той же организации (тот же работодатель, страна места работы): для выходного пособия 411 — та же работа,
+// стаж продолжается (ключ и начало — прежние).
+if (B428.startJob16) startJob16 = function (...a) {
+ const before = s?.job;
+ const out = B428.startJob16.apply(this, a);
+ try {
+  const j = s?.job;
+  if (on428() && before && j && j !== before && Number.isFinite(before.t411) && before.k411) {
+   const e0 = String(before.employer || before.company18?.name || ''), e1 = String(j.employer || j.company18?.name || '');
+   const c0 = before.workplace?.country || s.country, c1 = j.workplace?.country || s.country;
+   if (e0 && e0 === e1 && c0 === c1) { j.t411 = before.t411; j.k411 = before.k411; }
+  }
+ } catch (e) { console.error(e); }
+ return out;
+};
+
 // ======================= 4. Тексты 402 =======================
-function empFix428(v, key) {
+function empFix428(v) {
  const A = v?.abroad402; if (!A || !v.employer || typeof orgRoster271 !== 'function') return;
  const r = orgRoster271(A.cc, A.city); if (!r?.all?.length) return;
  const p = prof428(v.profession); if (!p) return;
@@ -114,21 +158,24 @@ function empFix428(v, key) {
  const cur = r.all.find(e => e.name === v.employer); if (!cur) return;
  const odd = cfg428.oddEmp[p.id];
  if (odd && new RegExp(odd, 'i').test(cur.type)) { v.noEmp428 = 1; return; }
- if (orgMiss271(q, cur) < none) return;
- const best = pickEmployer271(r.all, q, '402|' + key);
- const mine = [s.job?.employer, s.job?.company18?.name];
- if (best && orgMiss271(q, best) < none && !mine.includes(best.name)) v.employer = best.name;
- else v.noEmp428 = 1;
+ if (orgMiss271(q, cur) >= none) v.noEmp428 = 1;
 }
 if (B428.try402) try402 = function (E, p, key, ...rest) {
  const v = B428.try402.call(this, E, p, key, ...rest);
- if (v && on428()) { try { empFix428(v, key); } catch (e) { console.error(e); } }
+ if (v && on428()) { try { empFix428(v); } catch (e) { console.error(e); } }
  return v;
 };
 if (B428.rec402) rec402 = function (title, text, ...rest) {
+ if (on428() && typeof T402 === 'object' && String(title || '').startsWith(String(T402.permitRec).split('{')[0])) {
+  try {
+   const odd = (path16().jobApplications || []).find(a => a?.abroad402 && a.vacancy?.noEmp428 && a.vacancy.employer && String(text).startsWith(a.vacancy.employer + ' '));
+   if (odd) text = T428.permitEmp + String(text).slice(odd.vacancy.employer.length);
+  } catch (e) { console.error(e); }
+ }
  if (on428() && typeof T402 === 'object' && String(title || '').startsWith(String(T402.rec).split('{')[0])) {
   try {
    const app = (path16().jobApplications || []).at(-1), v = app?.vacancy, A = v?.abroad402;
+   /* 428: «Документы на работу · Страна» — без названия работодателя, которого не называет и приглашение. */
    if (A && app.abroad402) {
     if (v.noEmp428 && v.employer) text = String(text).replace(' · ' + v.employer + ':', ':');
     const cur = typeof curPay297 === 'function' ? curPay297() : null;
@@ -191,7 +238,7 @@ function ofwFact428(H) {
  const Y = yrs + ' ' + pl(yrs, 'год', 'года', 'лет');
  const g = top.p.gender === 'f' ? 1 : 0;
  const t = (list.length > 1 ? T428.ofw.more : T428.ofw.one).replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => g ? b : a);
- return { k: 'ofw428', v: yrs, score: Math.round((.8 + Math.min(1.4, yrs / 6)) * 100) / 100, text: fill428(t, { N: top.p.name || '', Y, K: T428.ofw.many[list.length] || fill428(T428.ofw.manyN, { K: list.length }) }) };
+ return { k: 'ofw428', v: yrs, score: Math.round((cfg428.ofwScore[0] + Math.min(cfg428.ofwScore[1], yrs / 10)) * 100) / 100, text: fill428(t, { N: top.p.name || '', Y, K: T428.ofw.many[list.length] || fill428(T428.ofw.manyN, { K: list.length }) }) };
 }
 if (B428.facts309) facts309 = function (L, ...a) {
  const out = B428.facts309.call(this, L, ...a);

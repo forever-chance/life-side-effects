@@ -291,8 +291,12 @@ function eosAmt411(law, months, salary) {
 function eosSnap411(j, T) {
  const law = eosLaw411(j); if (!law) return null;
  const emp = String(j.employer || j.company18?.name || '');
- return { k: eosKey411(j, T), law, cur: j.workplace?.country || s.country, sal: fin411(j.salary), t0: start411(j, T), emp, job: String(j.title || '') };
+ const q = j.contract45, fx = q && q.type === 'fixed' && Number.isFinite(q.until) ? q.until : null;   /* 428: конец срочного договора */
+ return { k: eosKey411(j, T), law, cur: j.workplace?.country || s.country, sal: fin411(j.salary), t0: start411(j, T), emp, job: String(j.title || ''), fx };
 }
+// 428: стаж к выплате в месяц t: срочный договор, кончившийся к месяцу t, — по месяц конца включительно (договор на 12 мес. —
+// 12, а не 11); иначе — по прошлый месяц (месяц t без зарплаты этой работы).
+function eosMonths411(S, t) { return Number.isFinite(S?.fx) && S.fx <= t ? S.fx - S.t0 : t - 1 - S.t0; }
 function eosPaid411(k) { return !!rd411()?.eos?.[k]; }
 function eosSame411(S, j, T) { return !!j && !j.pred411 && eosKey411(j, T) === S.k; }
 function eosLabel411(S) { return S.emp ? fill411(T411.line.eos, { E: S.emp }) : fill411(T411.line.eosJob, { J: S.job }); }
@@ -303,7 +307,7 @@ function eosLine411(L, ctx) {
  const real = ctx.job, present = !!s.job && s.job === real && !(typeof contractEnds27530 === 'function' && contractEnds27530());
  pres[t] = present;
  const add = S => {
-  const months = t - 1 - S.t0, v = eosAmt411(S.law, months, S.sal) * fx411(S.cur, s.country);
+  const months = eosMonths411(S, t), v = eosAmt411(S.law, months, S.sal) * fx411(S.cur, s.country);
   if (!(v >= .5)) return;
   L.inc.push({ id: 'eos411', label: eosLabel411(S), v, note: fill411(T411.line.eosNote, { Y: ym411(months) }) });
   note411(t, fill411(T411.note.eos, { X: money411(v) }));
@@ -315,8 +319,21 @@ function eosLine411(L, ctx) {
  const S = eosSnap411(real, ctx.T); if (!S || eosPaid411(S.k)) return;
  if (last && last.k === S.k) S.sal = last.sal;
  if (ctx.k > 1 && pres[t - 1] === false) return;   /* уже в прошлом месяце прогноза */
+ /* 428: зарплата — та, что будет к концу месяца t − 1 (индексация 294 и прибавка за стаж 421 до конца работы), как
+    снимок, по которому платит месяц; конец срочного договора — стаж честно, по месяц конца включительно. */
+ if (ctx.k > 1 && ctx.j0) S.sal = salAt411(ctx.j0, t - 1);
  add(S);
 }
+// 428: зарплата работы на тике t тем же правилом, что месяц (salarySim294, потом tenSim421); j — снимок полей работы.
+function salAt411(j0, t) {
+ try {
+  const j = { ...j0 };
+  if (typeof salarySim294 === 'function') { const r = salarySim294(j, t); if (Number.isFinite(r?.sal)) { j.salary = r.sal; if (r.tag) j.idx294 = r.tag; } }
+  if (typeof tenSim421 === 'function') { const r = tenSim421(j, t); if (Number.isFinite(r?.sal)) j.salary = r.sal; }
+  return fin411(j.salary);
+ } catch (e) { return fin411(j0?.salary); }
+}
+
 function eosPay411(S, months) {
  const z = st411();
  if (!S || eosPaid411(S.k)) return;
@@ -335,17 +352,31 @@ function eosPay411(S, months) {
 function eosMonth411() {
  const z = rd411(); if (!(s.age >= 18)) return;
  const T = t411();
- for (const S of [z?.last, Z411.pre]) if (S && !eosSame411(S, s.job, T - 1)) eosPay411(S, T - 1 - S.t0);
+ for (const S of [z?.last, Z411.pre]) if (S && !eosSame411(S, s.job, T - 1)) eosPay411(S, eosMonths411(S, T));
  if (s.job && typeof contractEnds27530 === 'function' && contractEnds27530()) {
   const S = eosSnap411(s.job, T - 1);
-  if (S) { if (z?.last && z.last.k === S.k) S.sal = z.last.sal; eosPay411(S, T - 1 - S.t0); }
+  if (S) { if (z?.last && z.last.k === S.k) S.sal = z.last.sal; eosPay411(S, eosMonths411(S, T)); /* 428: срочный договор — по месяц конца */ }
  }
 }
 // Конец хода: работа кончилась внутри хода, после денег месяца (сокращение 18, банкротство 334, переезд делом, потеря права
 // работать) — этот месяц ещё оплачен, стаж — по нынешний.
 function eosAfter411() {
  const S = Z411.pre, T = t411();
- if (S && !eosSame411(S, s.job, T)) eosPay411(S, T - S.t0);
+ if (!S || eosSame411(S, s.job, T)) return null;
+ /* 428: работа кончилась по возрасту в день рождения (rollYear внутри хода, после денег месяца) — пособие в следующем
+    месяце, как его ставит прогноз (eosLine411: первый месяц без работы); стаж тот же (по этот месяц). */
+ if (ageEnd411(T)) return S;
+ eosPay411(S, T - S.t0);
+ return null;
+}
+// 428: конец работы по возрасту в этом ходе — запись 283 «retired283» этого тика.
+function ageEnd411(T) {
+ try {
+  const E = s.path16?.experience?.employment || []; const e = E[E.length - 1];
+  if (e && e.end === T && e.reason === 'retired283') return true;
+  const end = typeof workEndAge283 === 'function' ? workEndAge283() : 67, a0 = Z411.age0;
+  return !s.job && Number.isFinite(a0) && a0 < end && s.age >= end;
+ } catch (e) { return false; }
 }
 
 // ======================= at27514, строки, прогноз =======================
@@ -354,10 +385,12 @@ if (B411.at27514) at27514 = function (k, fn, cash, ...rest) {
  if (!on411() || Z411.inM || quiet411() || typeof fn !== 'function' || !(k >= 1))
   return B411.at27514.call(this, k, fn, cash, ...rest);
  const T = t411(), real = s.job;
+ /* 428: поля работы до подмен внутри расчёта месяца (withSteps294) — от них зарплата к концу работы. */
+ const j0 = real ? { ...real } : null;
  let items = [];
  try { items = predItems411(); } catch (e) { items = []; }
  const wrapped = function (...a) {
-  const ctx = { T, k, cash: Number.isFinite(at27514Cash) ? at27514Cash : fin411(s.cash), items, lines: [], job: real };
+  const ctx = { T, k, cash: Number.isFinite(at27514Cash) ? at27514Cash : fin411(s.cash), items, lines: [], job: real, j0 };
   const keepJob = s.job, keepH = s.workHours, prev = Z411.ctx;
   try {
    try { predictRow411(ctx); } catch (e) { console.error(e); }
@@ -417,15 +450,17 @@ if (B411.advanceMonth) advanceMonth = function (...a) {
  if (!on411()) return B411.advanceMonth.apply(this, a);
  // Отметка начала работы и её ключ (5): у работы без них — по стажу, до хода месяца (так их видит и прогноз). Снимок
  // работы в начале хода: если она кончится внутри хода (до денег месяца или после), пособие — по нему.
- try { mark411(s.job, t411()); Z411.pre = eosSnap411(s.job, t411()); } catch (e) { Z411.pre = null; }
+ try { mark411(s.job, t411()); Z411.pre = eosSnap411(s.job, t411()); Z411.age0 = s.age; } catch (e) { Z411.pre = null; }
  let out; Z411.inM++; Z411.memo = null; Z411.itc = null;
  try { out = B411.advanceMonth.apply(this, a); } finally { Z411.inM--; }
  try {
   if (on411() && !s.dead) {
-   eosAfter411();
+   const D = eosAfter411();
    const z = st411(), T = t411();
    mark411(s.job, T);
-   z.last = eosSnap411(s.job, T);
+   /* 428: отложенное пособие (конец по возрасту) ждёт в снимке конца хода — его заплатит следующий месяц (eosMonth411)
+      со стажем T − S.t0, как прогноз (eosLine411, k = 1). */
+   z.last = D || eosSnap411(s.job, T);
   }
  } catch (e) { console.error(e); }
  Z411.pre = null;

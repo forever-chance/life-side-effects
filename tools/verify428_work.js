@@ -199,6 +199,18 @@ const ADD_TASK = () => {
         return path16().experience.employment.at(-1);
       });
       check(!BASE && r && r.reason === 'relocation' && r.profession === 'illustrator' && r.employer === 'Студия «Тест»' && r.employerId && r.months299 === 27, '4. запись об уходе при переезде — профессия, работодатель и стаж', r);
+      // Настоящий переезд с семьёй в другую страну (relocateWithFamily): раньше работа снималась без записи.
+      const r2 = await ev(pg, () => {
+        __adult(30, { cashK: 20 });
+        s.job.professionId = 'illustrator'; s.job.title = 'Иллюстратор'; s.job.employer = 'Студия «Семья»'; company18(); s.job.company18.months = 40;
+        path16().permits.push({ country: 'de', basis: 'family', work: true, study: true, workHours: 40, expires: s.clock.ticks + 240 });
+        const n0 = path16().experience.employment.length;
+        try { relocateWithFamily('de', null, 0); } catch (e) { return { err: String(e.message) }; }
+        if ($('#modal').open) closeModal();
+        return { cc: s.country, job: !!s.job, rec: path16().experience.employment.slice(n0) };
+      });
+      const e2 = r2 && r2.rec && r2.rec.find(e => e.reason === 'relocation');
+      check(!BASE && r2 && r2.cc === 'de' && !r2.job && e2 && e2.profession === 'illustrator' && e2.employer === 'Студия «Семья»' && e2.months299 === 40 && r2.rec.length === 1, '4. переезд с семьёй в другую страну — запись об уходе с профессией, работодателем и стажем (одна)', r2);
       check(errors.length === 0, '4. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -225,16 +237,20 @@ const ADD_TASK = () => {
         __room(); const n0 = s.log.length;
         rec402(fill402(T402.rec, { C: 'Казахстан' }), 'Выгульщик собак · Салон красоты «Бонита»: рекрутер. Предлагают 1/мес. Сейчас — 2/мес.');
         out.rec = s.log.length > n0 ? s.log[0].text : null;
+        __room(); const n1 = s.log.length;
+        rec402(fill402(T402.permitRec, { C: 'Казахстан' }), fill402(T402.permitRecText, { E: v.employer, D: 'в мае', P: 80 }));
+        out.permit = s.log.length > n1 ? s.log[0].text : null;
         return out;
       });
       check(!BASE && !!(r && r.v) && r.v.noEmp === true, '5. 402: выгульщика собак зовёт «Салон красоты» — в записи без названия', r);
       check(!BASE && r && typeof r.rec === 'string' && /По курсу это меньше, чем сейчас, но жизнь/.test(r.rec) && !/ · Салон красоты «Бонита»:/.test(r.rec), '5. 402: запись — без неподходящего работодателя и с «по курсу меньше, но…»', r && r.rec);
+      check(!BASE && r && typeof r.permit === 'string' && /^Работодатель подаёт документы/.test(r.permit) && !/Бонита/.test(r.permit), '5. 402: «Документы на работу» — тоже без неподходящего работодателя', r && r.permit);
       check(errors.length === 0, '5. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
 
     if (want(6)) {
-      const LAW = { kr: { days: 30, basic: 1, min: 12 }, it: { days: 26.5, basic: 1, min: 1 }, in: { days: 17.3, basic: .5, min: 60 } };
+      const LAW = { kr: { days: 30, basic: 1, min: 12 }, it: { days: 24.9, basic: 1, min: 1 }, in: { days: 17.3, basic: .5, min: 60 } };
       const res = {};
       for (const [cc, ago] of [['kr', 30], ['it', 30], ['in', 30], ['in', 70]]) {
         const { pg, ctx, errors } = await page(browser, { country: cc, seed: 4286 });
@@ -261,6 +277,61 @@ const ADD_TASK = () => {
       const i30 = res.in30;
       check(!BASE && i30 && !i30.line && i30.rec.length === 0 && fcEq(i30.fc, 3), '6. in: меньше пяти лет работы — без вознаграждения', i30);
       check(!BASE && res.kr30 && /Кореи/.test(res.kr30.rec[0] || '') && /TFR/.test(res.it30.rec[0] || '') && /Индии/.test(res.in70.rec[0] || ''), '6. в записи — закон своей страны', [res.kr30?.rec, res.it30?.rec, res.in70?.rec]);
+    }
+
+    if (want(6)) {
+      // а) Корея: срочный договор на 12 мес. — пособие положено (стаж по месяц конца); индексация до конца работы — в сумме.
+      // б) Конец работы по возрасту — пособие в тот же месяц, что в прогнозе (kr, in, ae).
+      const res = {};
+      for (const [kind, cc] of [['fixed', 'kr'], ['fixedIn', 'in'], ['idx', 'kr'], ['age', 'kr'], ['age', 'in'], ['age', 'ae']]) {
+        const { pg, ctx, errors } = await page(browser, { country: cc, seed: 4296 });
+        res[kind + cc] = await ev(pg, ([kind, cc]) => {
+          __adult(kind === 'age' ? 66 : 34, { cashK: 8 });
+          s.job.workplace = { country: cc, city: residenceCity(), area: s.job.workplace?.area };
+          if (cc === 'ae') { s.citizenships = ['ru']; s.citizenship = 'ru'; path16().permits.push({ country: 'ae', basis: 'work', work: true, study: true, workHours: 48, expires: s.clock.ticks + 240 }); }
+          __month();
+          const T = s.clock.ticks;
+          if (kind === 'age') {
+            s.job.t411 = T - 70;
+            for (let i = 0; i < 14; i++) {
+              const F = forecast27514(6);
+              if (F.some(f => f.notes.some(n => /выходное/.test(n)))) {
+                const T0 = s.clock.ticks, row = F.findIndex(f => f.notes.some(n => /выходное/.test(n)));
+                const note = F[row].notes.find(n => /выходное/.test(n)), L0 = s.log.length;
+                let factRow = null;
+                for (let k = 0; k < 6; k++) { const n0 = s.log.length; __month(); if (factRow == null && s.log.slice(0, s.log.length - n0).some(e => /^Выходное пособие/.test(e.title))) factRow = k; }
+                const rec = s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title));
+                const num = x => +String(x || '').replace(/[^\d]/g, '');
+                return { row, factRow, note, fact: rec.map(e => e.text.slice(0, 120)), noteV: num(note), factV: rec.length ? num(rec[0].text.match(/: ([\d\s\u00a0\u202f]+)/)?.[1]) : null, n: rec.length, job: !!s.job };
+              }
+              __month();
+            }
+            return { none: true };
+          }
+          const term = kind === 'fixedIn' ? 60 : 12, end = T + 4;
+          s.job.t411 = end - term;
+          s.job.contract45 = { type: 'fixed', from: end - term, until: end, d305: end, retry: end };
+          if (kind === 'idx' && typeof lvl294 === 'function' && !window.__inf294Off) { const c0 = jobCc294(s.job), y0 = yearAt294(T + 2); s.job.idx294 = { t: T - 10, w: lvl294(c0, 'w', y0) / 1.06, p: lvl294(c0, 'p', y0) / 1.05, cc: c0 }; /* отметка прошлого года: цены и зарплаты с тех пор выросли */ }
+          const sal0 = s.job.salary, F = forecast27514(6), fc = { F: F.map(f => ({ cash: f.cash, notes: f.notes })), fact: [] };
+          const line = at27514(4, lines27514).inc.find(x => x.id === 'eos411');
+          let salEnd = null; const L0 = s.log.length;
+          for (let k = 0; k < 6; k++) { if (s.clock.ticks === end - 1 && s.job) salEnd = s.job.salary; __month(); fc.fact.push(s.cash); }
+          const rec = s.log.slice(0, s.log.length - L0).filter(e => /^Выходное пособие/.test(e.title)).map(e => e.title + ' — ' + e.text);
+          return { fc, rec, line: line ? line.v : 0, sal0, salEnd, job: !!s.job, months: term };
+        }, [kind, cc]);
+        check(errors.length === 0, '6. ' + kind + ' ' + cc + ': ошибок страницы нет', errors.slice(0, 3));
+        await ctx.close();
+      }
+      const LAW = { kr: { days: 30, basic: 1 }, in: { days: 17.3, basic: .5 } };
+      check(BASE || process.env.INF === 'off' || (res.idxkr && res.idxkr.salEnd > res.idxkr.sal0), '6. индексация 294 до конца договора правда была (зарплата к концу выше)', res.idxkr && { sal0: res.idxkr.sal0, salEnd: res.idxkr.salEnd });
+      for (const [k, cc, lbl] of [['fixedkr', 'kr', 'Корея, срочный договор на 12 мес.'], ['fixedInin', 'in', 'Индия, срочный договор на 60 мес.'], ['idxkr', 'kr', 'Корея, индексация до конца договора']]) {
+        const R = res[k], exp = R && R.salEnd && R.salEnd / 12 * LAW[cc].basic / 30 * LAW[cc].days * R.months / 12;
+        check(!BASE && R && !R.job && R.rec.length === 1 && Math.abs(R.line - exp) <= Math.max(1, exp * 1e-6) && fcEq(R.fc, 6), '6. ' + lbl + ': пособие положено, строка прогноза = закон, прогноз = факт', R && { line: R.line, exp, rec: R.rec, sal0: R.sal0, salEnd: R.salEnd, fc: R.fc });
+      }
+      for (const cc of ['kr', 'in', 'ae']) {
+        const R = res['age' + cc];
+        check(!BASE && R && !R.none && R.n === 1 && !R.job && R.row === R.factRow && Math.abs(R.noteV - R.factV) <= 1, '6. конец работы по возрасту (' + cc + '): пособие в тот же месяц и той же суммой, что в прогнозе', R);
+      }
     }
 
     if (want(7)) {
