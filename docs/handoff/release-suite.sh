@@ -387,11 +387,11 @@ run verify428_work env INF=off node tools/verify428_work.js
 run verify433_texts node tools/verify433_texts.js
 run verify432_pets.inf node tools/verify432_pets.js
 run verify432_pets env INF=off node tools/verify432_pets.js
-run bench node tools/save_bench.js 40 3
-run audit python3 tools/text_audit.py
-echo DONE >> $out/summary.txt
 # 434 «Языки: хвосты»: забывание, язык среды, документы дольше при слабом языке, семейный язык детей.
 run verify434_langs.inf node tools/verify434_langs.js
 run verify434_langs env INF=off node tools/verify434_langs.js
 # 436 «Общий помощник шанса»: chance436, retry436, выровненные подписи.
 run verify436_chance node tools/verify436_chance.js
+run bench node tools/save_bench.js 40 3
+run audit python3 tools/text_audit.py
+echo DONE >> $out/summary.txt
