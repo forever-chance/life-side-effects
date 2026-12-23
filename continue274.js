@@ -784,7 +784,7 @@ function transformLife274(F,O,R,deceasedId,pref=null){
   if(native)x.languages[native]=6;
   const local=country16?.[F.country]?.[0];
   if(local&&!x.languages[local])x.languages[local]=Math.min(5.5,2+F.age/6);
-  for(const [lang,level] of Object.entries(R.languages54||{}))x.languages[lang]=Math.max(x.languages[lang]||0,Math.min(6,level));
+  for(const [lang,level] of Object.entries((typeof kidLangs422==='function'?kidLangs422(R):R.languages54)||{}))/* 422: языки ребёнка одним чтением */x.languages[lang]=Math.max(x.languages[lang]||0,Math.min(6,level));
   const edu=R.bio27?.education?.length?R.bio27.education:R.agency55?.education||[];
   x.diplomas=edu.filter(d=>d?.field&&d?.level).map((d,i)=>{const pr=typeof prog16==='function'?prog16(d.program):null;const u=pr&&typeof uni16==='function'?uni16(pr):null;
    return {id:'diploma274-'+i,field:d.field,level:d.level,subject26:null,track45:null,program46:d.program||null,
