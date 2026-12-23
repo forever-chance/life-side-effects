@@ -372,6 +372,9 @@ run verify417_service env INF=off node tools/verify417_service.js
 # 429 «Деньги и жильё: хвосты»: налог при продаже жилья, комиссия переводов 410, машина и породы с ростом цен, привязка валюты ОАЭ, риски по богатству.
 run verify429_money.inf node tools/verify429_money.js
 run verify429_money env INF=off node tools/verify429_money.js
+# 428 «Работа: хвосты»: творческие заказы — месяцы опыта, смежные направления в зарплате, запись об уходе при переезде, тексты 402, выходное пособие Кореи, Италии и Индии (прогноз = факт), родные на заработках в финале; без флага — s побайтово.
+run verify428_work.inf node tools/verify428_work.js
+run verify428_work env INF=off node tools/verify428_work.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
