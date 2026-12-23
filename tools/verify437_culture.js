@@ -53,7 +53,8 @@ async function page(browser, { country = 'kr', seed = 437, gender = 'm', on = tr
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
   }, [country, gender, age]);
-  await det.beforeBirth(pg, { seed });
+  // Разные зёрна — разный Date.now у «Родиться»: иначе visualSeed33 и все броски h2752 у жизней одинаковые.
+  await det.beforeBirth(pg, { seed, at: det.T0 + (seed % 1000) * 86400000 });
   await pg.evaluate(() => {
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
@@ -190,7 +191,17 @@ async function page(browser, { country = 'kr', seed = 437, gender = 'm', on = tr
       const avg = async on => { const L = [await avg1(on, 4376), await avg1(on, 4380), await avg1(on, 4381)]; if (L.some(x => x.error)) return L.find(x => x.error); return { avg: L.reduce((n, x) => n + x.avg, 0) / L.length, all: L.map(x => Math.round(x.avg * 100) / 100) }; };
       const a1 = await avg(true), a0 = await avg(false);
       console.log('     среднее настроение за 6 лет в Осло: с сезонами ' + a1.avg?.toFixed(2) + ', без ' + a0.avg?.toFixed(2));
-      check(!a1.error && !a0.error && Math.abs(a1.avg - a0.avg) < 1, '5. средний уровень настроения за 6 лет (три жизни) почти не меняется (меньше 1)', [a1, a0]);
+      // Прожитые жизни расходятся от любой мелочи (одно −1 меняет дальнейшие события), поэтому среднее по жизням — только для сведения;
+      // проверка — сам сезон: за 6 лет минусы зимой и плюсы летом поровну, среднее слагаемого — ноль.
+      const bal = await ev(pg, () => {
+        __adult(); let minus = 0, plus = 0, part = 0; const S = cfg437.season, t0 = s.clock.ticks;
+        for (let i = 1; i <= 72; i++) { const Z = seasonNow437(t0 + i), jj = Z.j <= 2 ? Z.j : Z.j >= 6 && Z.j <= 8 ? Z.j - 6 : -1;
+          if (Z.amp > 0 && jj >= 0 && h2752('437|sea|' + Z.sy + '|' + jj) < Z.amp / S.max * S.p) Z.j <= 2 ? minus++ : plus++;
+          part += Z.amp * Z.c; }
+        return { minus, plus, part: Math.round(part / 72 * 1000) / 1000 };
+      });
+      console.log('     сезон в Осло за 6 лет: зимой −1 ×' + bal.minus + ', летом +1 ×' + bal.plus + ', среднее слагаемого ' + bal.part);
+      check(!a1.error && !a0.error && !bal.error && Math.abs(bal.minus - bal.plus) <= 3 && Math.abs(bal.part) < .1, '5. сезон за 6 лет: минусы и плюсы почти поровну, среднее слагаемого — около нуля', [bal, a1, a0]);
       const th = await ev(pg, () => {
         __adult(); let got = null;
         for (let i = 0; i < 14 && !got; i++) { __month(); const L = candidateList2771().filter(c => c.src === 'cult437'); if (L.length) { const c = L[0], cur = { ...c.make(), src: c.src, key: c.key }; got = { text: cur.text, acts: acts2771(cur).map(a => a.label), still: still2771(cur), m: cal278(s.clock.ticks).month }; } }
@@ -236,6 +247,38 @@ async function page(browser, { country = 'kr', seed = 437, gender = 'm', on = tr
       check(r && !r.error && r.a1 > r.a0 && (r.ax0 == null || Math.abs(r.N - r.ax1) < Math.abs(r.N - r.ax0)), '6. «Подстроиться»: в следующем месяце адаптация выше и ось 383 ближе к норме страны', r);
       check(r && !r.error && r.rand === 0, '6. окно сцены, ответ и месяц 437 не тратят Math.random', r && r.rand);
       check(errors.length === 0, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 9. Правки проверки ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'kr', seed: 4391 });
+      const r = await ev(pg, () => {
+        __adult(); s.job = null; __moveTo('no'); for (let i = 0; i < 2; i++) __month();
+        const z = s.cult437, a = cur437(), out = {};
+        // 1: не дома — сцены нет
+        const hA = heroAway416; heroAway416 = () => ({ why: 'jail' }); z.last = null; z.ar.a = 20;
+        let n = 0; for (let i = 0; i < 12; i++) { z.mt = -1; s.pending = []; sceneMonth437(z, a, s.clock.ticks + i); if (s.pending.some(q => q.type === 'cult437')) n++; }
+        heroAway416 = hA; out.away = n;
+        // 2: без работы — никаких сцен «про отдел»
+        const ks = []; z.seen = {}; for (let i = 0; i < 6; i++) { const sc = sceneFor437(a, z); if (!sc) break; ks.push(sc.k); z.seen[a.cc + '|' + sc.k] = 1; }
+        out.jobless = ks; out.jobKs = ks.filter(k => T437.sc[k].job);
+        // 3: школа взрослому не прибавляет
+        s.school = s.school || { type: 'public', grades: 60 }; const g1 = grow437(a); s.school = null; const g0 = grow437(a); out.school = [g1, g0];
+        // 4: ответ на страновую сцену — к норме страны
+        __moveTo('za'); s.job = { title: 'x', hours28: 40 }; __month(); const az = cur437();
+        const q = { type: 'cult437', k: 'zaPower', ak: az.k, t: s.clock.ticks }; s.cult437.pend = null;
+        decide437(q, az, 'yes'); const N = norm383('za', 'trust', s.year), H = heroAx437(az).trust, d = s.cult437.pend.ax.trust;
+        out.dir = { N, H, d, ok: Math.sign(d) === Math.sign(N - H) };
+        // 6: возвращение туда, где жили годы
+        out.ret = start437({ cc: 'no', t: s.clock.ticks + 200 }, .88);
+        return out;
+      });
+      check(r && !r.error && r.away === 0, '9. не дома — сцена не приходит', r);
+      check(r && !r.error && r.jobless.length > 0 && r.jobKs.length === 0, '9. без работы — сцен «про отдел» нет, берётся другая ось', r);
+      check(r && !r.error && r.school[0] === r.school[1], '9. школа взрослому прибавку не даёт', r);
+      check(r && !r.error && r.dir.ok, '9. страновая сцена сдвигает ось к норме страны', r);
+      check(errors.length === 0, '9. без ошибок страницы', errors);
       await ctx.close();
     }
 

@@ -121,8 +121,11 @@ function cur437() {
 }
 function lived437(a) { try { return typeof livedBefore332 === 'function' ? fin437(livedBefore332(a.cc, a.t)) : 0; } catch (e) { return 0; } }
 function start437(a, d) {
- const A = C437.adapt;
- return r437(cl437(A.start - A.k * d + (lived437(a) >= A.lived ? A.livedBonus : 0), 0, A.max), 10);
+ const A = C437.adapt, L = lived437(a);
+ let v = A.start - A.k * d + (L >= A.lived ? A.livedBonus : 0);
+ // Возвращение туда, где уже прожили годы: не ниже 40 + полмесяца за каждый прожитый месяц.
+ if (L >= A.lived) v = Math.max(v, A.livedFloor + L * A.livedPer);
+ return r437(cl437(v, 0, A.max), 10);
 }
 // Что тянет вверх и вниз в этом месяце (только чтение).
 function grow437(a) {
@@ -137,7 +140,7 @@ function grow437(a) {
  }
  let P = null; try { P = typeof currentPartner === 'function' ? currentPartner() : null; } catch (e) { P = null; }
  if (P && P.alive !== false && P.country === a.cc) g += G.partner;
- if (s.job || s.path16?.study || s.school) g += G.work;
+ if (s.job || s.path16?.study || (fin437(s.age) < 18 && s.school)) g += G.work; // s.school заводится всем — школа только до 18
  return r437(g, 10);
 }
 function st437() { return s?.cult437 || null; }
@@ -243,14 +246,14 @@ function heroAx437(a) {
 }
 function sceneFor437(a, z) {
  const seen = z.seen || {};
- for (const [k, S] of Object.entries(X437.sc)) if (S.cc && S.cc === a.cc && !seen[a.k + '|' + k]) return { k, ax: S.ax, dir: S.dir };
+ for (const [k, S] of Object.entries(X437.sc)) if (S.cc && S.cc === a.cc && !seen[a.cc + '|' + k] && (!S.job || s.job)) return { k, ax: S.ax, dir: S.dir };
  const H = heroAx437(a), N = norms437(a.cc, fin437(s.year, 2026));
  let best = null;
  for (const ax of ['work', 'trad', 'faith', 'save', 'trust']) {
   const diff = fin437(N[ax]) - fin437(H[ax]);
   if (Math.abs(diff) < C437.scene.min) continue;
   const k = ax + (diff > 0 ? 'Hi' : 'Lo');
-  if (!X437.sc[k] || seen[a.k + '|' + k]) continue;
+  if (!X437.sc[k] || seen[a.cc + '|' + k] || (X437.sc[k].job && !s.job)) continue; // про отдел и коллег — только работающему
   if (!best || Math.abs(diff) > Math.abs(best.diff)) best = { k, ax, dir: diff > 0 ? 1 : -1, diff };
  }
  return best;
@@ -274,7 +277,8 @@ function decide437(q, a, how) {
  if (how === 'talk') { const ok = roll437(q) < odds437(a); key = ok ? 'ok' : 'no'; da = P.adapt[key]; dm = P.mood[key]; }
  const pend = z.pend ??= { a: 0, ax: {} };
  pend.a = r437(fin437(pend.a) + da, 10);
- if (how === 'yes') pend.ax[S.ax] = r437(fin437(pend.ax[S.ax]) + P.shift * (S.dir || 1), 1000);
+ // К норме страны: знак (норма − ваша ось), а не направление из данных (у страновых сцен оно только для текста).
+ if (how === 'yes') { const dir = Math.sign(fin437(norms437(a.cc, fin437(s.year, 2026))[S.ax]) - fin437(heroAx437(a)[S.ax])); if (dir) pend.ax[S.ax] = r437(fin437(pend.ax[S.ax]) + P.shift * dir, 1000); }
  if (dm) s.mood = cl437(fin437(s.mood, 50) + dm, 0, 100);
  (z.picks ??= []).push({ k: q.k, how: key, t: t437() });
  if (z.picks.length > 20) z.picks.splice(0, z.picks.length - 20);
@@ -304,14 +308,21 @@ function openWin437(q) {
  if (!s || s.dead || !live437()) return skip();
  const z = st437(), a = cur437();
  if (!z || !a || a.k !== q.ak || !X437.sc[q.k]) return skip();
- if (q.shown437 == null) { q.shown437 = t437(); (z.seen ??= {})[a.k + '|' + q.k] = 1; z.last = t437(); z.n = fin437(z.n) + 1; }
+ if (away437(t437()) || (X437.sc[q.k].job && !s.job)) return skip();
+ if (q.shown437 == null) { q.shown437 = t437(); (z.seen ??= {})[a.cc + '|' + q.k] = 1; /* по стране: при возвращении сцены не заново */ z.last = t437(); z.n = fin437(z.n) + 1; }
  return show437(build437(q, a));
 }
 window.openWin437 = openWin437;
 function waits437() { return !!s && ((s.pending || []).some(q => q?.type === 'cult437') || (s.director277?.g?.held || []).some(h => h?.q?.type === 'cult437')); }
 function freq437() { try { return typeof freq277 === 'function' ? freq277('cult437') : 1; } catch (e) { return 1; } }
+function away437(t) {
+ try { if (typeof heroAway416 === 'function' && heroAway416(t)) return true; } catch (e) {}
+ try { if (typeof sickNow92 === 'function' && sickNow92()) return true; } catch (e) {}
+ return false;
+}
 function sceneMonth437(z, a, t) {
  const P = C437.scene;
+ if (away437(t)) return; // не дома (служба, стража, лечение, поездка) или тяжело болен — сцен нет
  if (fin437(s.age) < P.age || (s.pending || []).length || waits437()) return;
  if (t - a.t > P.years * 12 || fin437(z.ar?.a, 100) >= P.below) return;
  const gap = P.gap[0] + Math.floor(h437('gap|' + fin437(z.n)) * (P.gap[1] - P.gap[0] + 1));
@@ -348,7 +359,7 @@ function month437() {
  const Z = seasonNow437(t), S = C437.season;
  // Один бросок на пару «зимний месяц — летний месяц»: сколько зимой убыло, столько летом прибавится.
  const jj = Z.j <= 2 ? Z.j : Z.j >= 6 && Z.j <= 8 ? Z.j - 6 : -1;
- if (Z.amp > 0 && jj >= 0 && h437('sea|' + Z.sy + '|' + jj) < Z.amp / S.max * S.p) s.mood = cl437(fin437(s.mood, 50) + (Z.j <= 2 ? -1 : 1), 0, 100);
+ if (Z.amp > 0 && jj >= 0 && fin437(s.age) >= 6 && h437('sea|' + Z.sy + '|' + jj) < Z.amp / S.max * S.p) s.mood = cl437(fin437(s.mood, 50) + (Z.j <= 2 ? -1 : 1), 0, 100);
  if (a && z.ar) sceneMonth437(z, a, t);
 }
 if (B437.autonomousMonth) autonomousMonth = function (...a) {
