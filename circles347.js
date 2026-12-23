@@ -79,7 +79,7 @@ function met347(p){return (p?.social17?.meetings||0)>0;}
 // Герой дома: не на языковой программе, не в поездке, не в лагере, не под стражей (where278).
 function home347(){try{return typeof heroAt278!=='function'||heroAt278(t347()).at==='home';}catch(e){return true;}}
 function lang347(){try{return level16(country16[s.country][0])>=2;}catch(e){return true;}}
-function since347(t){try{return typeof sinceMonth273==='function'?sinceMonth273(t):'';}catch(e){return '';}}
+function since347(t){try{return since436(t)/* 436 */;}catch(e){return '';}}
 function freq347(){try{return typeof freq277==='function'?freq277('circ347'):1;}catch(e){return 1;}}
 function pickW347(list,w,key){
  if(!list.length)return null;const ws=list.map(w),sum=ws.reduce((a,b)=>a+b,0);if(!(sum>0))return list[0];

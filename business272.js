@@ -1198,10 +1198,10 @@ function bookOptions272(p,opts){
  const t=s.clock.ticks,prev=bookPrev272(),houses=bookHouses272(),wait=Math.max(0,(p.retry||0)-t),mine=[];
  if(prev){
   const refused=(p.refused272?.[prev.id]??0)>t,left=Math.max(wait,refused?p.refused272[prev.id]-t:0);
-  mine.push({label:'Прежнему издателю · '+prev.name,hint:refused?'Отказали в этот раз · снова через '+bzMonths272(left):left>0?'Можно через '+bzMonths272(left):
+  mine.push({label:'Прежнему издателю · '+prev.name,hint:refused?'Отказали в этот раз · снова можно '+since436(t+left)/* 436 */:left>0?'Можно '+since436(t+left):
    'Вы уже издавались у них — берут охотнее · ответ через 3 месяца',disabled:left>0,fn:()=>{if(!bookSubmit272(p.id,'prev'))toast('Сейчас отправить не получится.');bookMenu27(p.id);}});
  }
- mine.push({label:prev?'Новому издателю':'Отправить издателю',hint:wait>0?'Можно через '+bzMonths272(wait):'Ответ через 3 месяца',disabled:wait>0,
+ mine.push({label:prev?'Новому издателю':'Отправить издателю',hint:wait>0?'Можно '+since436(t+wait)/* 436 */:'Ответ через 3 месяца',disabled:wait>0,
   fn:()=>{if(!bookSubmit272(p.id,'new'))toast('Сейчас отправить не получится.');bookMenu27(p.id);}});
  for(const b of houses)mine.push({label:'В своё издательство · '+b.title,hint:'Без оплаты · выручка — на счёт издательства · выход через 2 месяца',
   fn:()=>{if(!bookHouse272(p.id,b.id))toast('Сейчас это недоступно.');bookMenu27(p.id);}});

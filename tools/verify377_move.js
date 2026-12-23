@@ -154,7 +154,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
         const pick = __pickN(P, true); out.pick = pick;
         const x = toPartnerOdds377(P).p; out.p = x;
         out.btn = __btn(/^Предложить переехать$/);
-        out.hintPct = (out.text.match(/согласится (\d+)%/) || [])[1];
+        out.hintPct = (out.text.match(/согласится(?: —)? (\d+)%/ /* 436: «согласится — N%» */) || [])[1];
         out.clicked = __click(/^Предложить переехать$/);
         out.n = s.lease27576 ? { to: s.lease27576.to, pid: s.lease27576.pid === P.id, at: s.lease27576.at - s.clock.ticks, n: s.lease27576.n } : null;
         out.rec = s.log[0]?.title + ': ' + s.log[0]?.text;
@@ -166,7 +166,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       });
       if (!r || r.error || r.none) check(false, '2. Испания, вы снимаете', r);
       else {
-        check(r.pure && r.rand === 0 && /Где[\s\S]*Спален[\s\S]*Ваша аренда[\s\S]*Согласие/.test(r.text) && r.btn && !r.btn.disabled, '2. окно: где, спальни, аренда, согласие; окно ничего не пишет и случайных чисел не тратит', { pure: r.pure, diff: r.diff, rand: r.rand, text: r.text.slice(0, 600), btn: r.btn });
+        check(r.pure && r.rand === 0 && /Где[\s\S]*Спален[\s\S]*Ваша аренда[\s\S]*Согласие/i.test(r.text) /* 436: «Масло» пишет подписи заглавными (innerText) */ && r.btn && !r.btn.disabled, '2. окно: где, спальни, аренда, согласие; окно ничего не пишет и случайных чисел не тратит', { pure: r.pure, diff: r.diff, rand: r.rand, text: r.text.slice(0, 600), btn: r.btn });
         check(r.hintPct != null && +r.hintPct === Math.round(r.p * 100), '2. «согласится N%» на кнопке = шанс, по которому решается ответ', { hint: r.hintPct, p: r.p });
         check(r.clicked && r.n && r.n.to === 'partner377' && r.n.pid && r.n.at === r.n.n + 1 && /^Переезд к партнёру · /.test(r.rec) && /уведомление/.test(r.rec), '2. согласие → уведомление хозяину по сроку страны (275.76), запись', { n: r.n, rec: r.rec });
         check(fcOk(r.fc), '2. прогноз на полгода = факт (аренда до срока, переезд к партнёру, залог)', fcShow(r.fc));

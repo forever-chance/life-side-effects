@@ -332,7 +332,7 @@ async function page(browser, { country = 'es', seed = 27310, age = '18', gender 
       if (r.error) check(false, '9. сценарий', r);
       else if (!r.sh) check(false, '9. нет смены для записи', r);
       else {
-        check(r.card && /Отъезд/.test(r.win) && /спишется при отъезде/.test(r.win) && r.cancel && !r.cancel.disabled, '9. «Смена» — карточка: отъезд, цена списывается при отъезде, «Отменить»', r);
+        check(r.card && /Отъезд/i.test(r.win) /* 436: «Масло» — заглавными */ && /спишется при отъезде/.test(r.win) && r.cancel && !r.cancel.disabled, '9. «Смена» — карточка: отъезд, цена списывается при отъезде, «Отменить»', r);
         check(r.status === 'cancelled' && r.rec && /вы отменили смену/.test(r.rec.text), '9. отмена — запись «Смена отменена · Имя»', r.rec);
         check(r.mem && r.mem.n === 1 && r.mem.name, '9. память p.camps307.cancel27310', r.mem);
         check(r.wish !== 'yes' || r.dTrust === -2 && /расстроится · доверие −2/.test(r.cancel.small), '9. ребёнок ждал смену — доверие −2, как в подсказке', r);
