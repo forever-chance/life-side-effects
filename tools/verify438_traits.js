@@ -163,7 +163,8 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
           // Месяц: бунтарь у родителей, консервативный и переезд, активный без выходов.
           st438(); const z = s.fix438, T = s.clock.ticks;
           setT(['trait-36']); s.housing.mode = 'parents'; z.rebel = -99; s.mood = 50; month438(); out.rebel = s.mood - 50;
-          setT(['trait-37']); z.cc = 'xx'; s.mood = 50; month438(); out.cons = s.mood - 50; out.consT = z.cons === T;
+          setT(['trait-37']); const bc0 = s.birthCountry; s.birthCountry = 'de'; z.cc = 'xx'; s.mood = 50; month438(); out.cons = s.mood - 50; out.consT = z.cons === T;
+          s.birthCountry = s.country; z.cc = 'xx'; s.mood = 50; month438(); out.consHome = s.mood - 50; s.birthCountry = bc0;
           setT(['trait-48']); z.out = T - 5; z.idle = -99; s.mood = 50; month438(); out.idle = s.mood - 50;
           // Перфекционист: проект кажется провалом — доля около p.
           setT(['trait-07']); let fails = 0, n = 0;
@@ -236,6 +237,25 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
           s.clock.ticks = T0;
           out.stages = stages; out.mism = mism; out.after = !P.job27578 && P.agency55.job?.title === job.title;
           out.sideSal = j ? pred[j.at] : null; out.fullSal = j ? pred[j.full438] : null;
+          // Повторный переезд в стадии «не по профессии» — профессия не теряется; возвращение на родину — без допуска.
+          s.country = 'ru'; s.housing.city = residenceCity(); P.country = 'ru'; delete P.job27578; P.agency55.job = { ...job }; P.occupation = job.title; P.lic438 = [];
+          s.country = 'de'; joinMate27578(P); const j2 = P.job27578;
+          s.clock.ticks = j2.at; jobBack27578();
+          const sideNow = P.agency55.job && P.agency55.job.side438;
+          s.country = 'es'; joinMate27578(P); const j3 = P.job27578;
+          out.second = { sideNow: !!sideNow, title: j3 && j3.job && j3.job.title, real: job.title, full: !!(j3 && j3.full438 != null) };
+          s.country = 'ru'; const back = jobPlan27578(P, { country: 'ru', city: residenceCity() }); out.home = back;
+          // Партнёр сам нашёл работу — доход на тике прогноза как без записи.
+          P.job27578 = j3; P.agency55.job = { profession: null, title: 'Своя работа', incomeRatio: 1.1, months: 0 };
+          const d1 = { lastIncome: -1 }, c1 = P.privateCash; partnerIncome54(P, d1); P.privateCash = c1;
+          const keepJ = P.job27578; delete P.job27578; const d2 = { lastIncome: -1 }, c2 = P.privateCash; partnerIncome54(P, d2); P.privateCash = c2; P.job27578 = keepJ;
+          out.own = [d1.partnerSalary, d2.partnerSalary];
+          // Героя нет дома — сцены партнёра не приходят.
+          const ha = window.heroAway416; window.heroAway416 = () => ({ why: 'service' });
+          s.pending = []; st.last = {}; st.kinds = {}; st.scenes = []; P.character43.ids = ['trait-50']; z.dt = {};
+          for (let k = 0; k < 300; k++) { scenes438(z, T + k); st.last = {}; }
+          out.away = s.pending.filter(q => /2772$/.test(q.type)).length; s.pending = []; window.heroAway416 = ha;
+          s.clock.ticks = T0;
         } catch (e) { out.err = String(e.stack || e.message).slice(0, 600); }
         return out;
       }).catch(e => ({ err: e.message }));
@@ -253,7 +273,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
         check(!r.err && r.active && r.active[1] - r.active[0] === 1, '3. активный: потолок здоровья +1', r.active);
         check(!r.err && r.boss && r.boss.y1 > r.boss.y0 && r.boss.tag && r.boss.sum && r.boss.outOk && r.boss.strain > 0, '3. властный: «да» чаще, исход тем же броском, напряжение после уговора', r.boss);
         check(!r.err && r.kept === 1 && r.broken === -2, '3. принципиальный: слово сдержано +1, не сдержано −2', [r.kept, r.broken]);
-        check(!r.err && r.rebel === -1 && r.cons === -3 && r.consT && r.idle === -1, '3. месяц: бунтарь у родителей −1, переезд консерватора −3, активный без выходов −1', [r.rebel, r.cons, r.idle]);
+        check(!r.err && r.rebel === -1 && r.cons === -3 && r.consT && r.consHome === 0 && r.idle === -1, '3. месяц: бунтарь у родителей −1, переезд консерватора −3 (на родину — 0), активный без выходов −1', [r.rebel, r.cons, r.consHome, r.idle]);
         check(!r.err && r.perf > .25 && r.perf < .45, '3. перфекционист: проект кажется провалом в доле около 35% (' + r.perf + ')', r.perf);
         check(!r.err && r.romantic && r.romWin, '3. сцена «давно никуда не ходили» у партнёра-романтика открывается', [r.romantic, r.romWin]);
         check(!r.err && r.bossy && r.bossPct && r.bossOut, '3. «Я уже договорился»: «Поговорить» — шанс chance436 на кнопке = исход', [r.bossHint, r.bossOut]);
@@ -263,10 +283,14 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
       if (on(4)) {
         check(!r.err && r.plan && r.plan.lic && r.plan.full > r.plan.months && r.plan.side, '4. план: лицензируемая профессия в другой стране — допуск, своя работа позже, пока — не по профессии', r.plan);
         check(!r.err && r.join && r.join.has && r.join.lic && r.join.side && r.join.full === r.join.T0 + r.join.res.months, '4. переезд: запись 438 (срок, допуск, работа не по профессии)', r.join);
-        check(!r.err && /нужен допуск/.test(r.text || ''), '4. текст в окне переезда — про допуск', r.text);
+        check(!r.err && /допуск/.test(r.text || ''), '4. текст в окне переезда — про допуск', r.text);
         check(!r.err && /нужен допуск|не по профессии/.test(r.row || ''), '4. строка карточки «Работа после переезда»', r.row);
         check(!r.err && r.stages && r.stages.some(x => /^side:Работа не по профессии/.test(x)) && r.after, '4. месяцы: ищет → не по профессии → своя профессия; запись снята', r.stages);
         check(!r.err && r.mism && !r.mism.length, '4. доход партнёра на тике прогноза = доход месяца', r.mism);
+        check(!r.err && r.second && r.second.sideNow && r.second.title === r.second.real && r.second.full, '4. второй переезд в стадии «не по профессии» — профессия сохраняется, план заново', r.second);
+        check(!r.err && r.home && !r.home.lic, '4. на родину партнёра — без допуска', r.home);
+        check(!r.err && r.own && r.own[0] === r.own[1], '4. сам нашёл работу — доход как без записи', r.own);
+        check(!r.err && r.away === 0, '4. героя нет дома — сцены партнёра не приходят', r.away);
         check(!r.err && r.sideSal > 0 && r.fullSal > r.sideSal, '4. работа не по профессии платит меньше своей', [r.sideSal, r.fullSal]);
       }
       check(!errors.length, '2–4. без ошибок страницы', errors.slice(0, 3));

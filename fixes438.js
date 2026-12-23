@@ -29,6 +29,8 @@ function fill438(t,o={}){
  return String(t||'').replace(/<([^|>]*)\|([^>]*)>/g,(_,m,f)=>fem?f:m).replace(/\{N\}/g,p?name438(p):'')
   .replace(/\{X\}/g,o.X??'').replace(/\{K\}/g,o.K??'');
 }
+function away438(T){try{return typeof heroAway416==='function'&&!!heroAway416(T);}catch(e){return false;}}
+function retired438(P){try{return typeof retired27578==='function'&&retired27578(P);}catch(e){return false;}}
 function mood438(d){if(d&&s)s.mood=clamp((s.mood||0)+d);}
 function st438(){
  if(!s)return null;
@@ -154,6 +156,7 @@ function partner438(){
 }
 function scenes438(z,T){
  if(typeof canScene2772!=='function'||typeof pushScene2772!=='function')return;
+ if(away438(T))return;
  const P=partner438();if(!P)return;
  const S=cfg438.scene,f=typeof sceneFreq2772==='function'?sceneFreq2772():1,st=typeof traits2772==='function'?traits2772():{kinds:{}};
  if(has438(P,'trait-50')&&T-(z.dt[P.id]??z.t0)>=S.romantic.months&&h438('rom|'+T)<S.romantic.p*f&&canScene2772('romantic',P)){pushScene2772('romantic',P);return;}
@@ -163,16 +166,17 @@ function scenes438(z,T){
 function month438(){
  const fresh=!s.fix438,z=st438(),T=t438();
  if(fresh)return; // первый месяц — снимок: задним числом ничего
+ const away=away438(T);if(away)z.out=T; // не дома (поездка, служба, лечение) — не «сидит дома»
  // Активный: долго без выходов из дома — настроение.
  const idle=tr438(s,'active.idle');
  if(idle<0&&s.age>=16&&T-(z.out??T)>=cfg438.idle.months&&T-(z.idle??-99)>=cfg438.idle.every){z.idle=T;mood438(idle);}
  // Бунтарь: взрослым жить у родителей тяжело.
  const reb=tr438(s,'rebel.home');
- if(reb<0&&s.age>=cfg438.rebel.age&&s.housing?.mode==='parents'&&T-(z.rebel??-99)>=cfg438.rebel.every){z.rebel=T;mood438(reb);}
+ if(reb<0&&!away&&s.age>=cfg438.rebel.age&&s.housing?.mode==='parents'&&T-(z.rebel??-99)>=cfg438.rebel.every){z.rebel=T;mood438(reb);}
  // Консервативный: переезд в другую страну.
  if(z.cc!==s.country){
   const d=tr438(s,'conserve.move');
-  if(d<0&&s.age>=16){mood438(d);z.cons=T;}
+  if(d<0&&s.age>=16&&s.country!==(s.birthCountry||null)){mood438(d);z.cons=T;} // возвращение на родину — не чужая страна
   z.cc=s.country;
  }
  if(s.age>=18)scenes438(z,T);
@@ -189,7 +193,7 @@ function bossOdds438(P){
 }
 if(typeof scenes2772==='object'){
  scenes2772.romantic=function(q,p,T){
-  const P=partner438();if(!P||P.id!==p.id)return null;
+  const P=partner438();if(!P||P.id!==p.id||away438(t438()))return null;
   return {title:fill2772(T.title,{p}),text:fill2772(T.text,{p}),opts:[
    {label:T.opts[0],hint:T.hint[0],fn:()=>{rel(p,{affection:2});st438().dt[p.id]=t438();if(typeof meetingsMenu53==='function')setTimeout(()=>{try{meetingsMenu53(p.id);}catch(e){console.error(e);}},0);}},
    {label:T.opts[1],hint:T.hint[1],fn:()=>{st438().dt[p.id]=t438()-3;}},
@@ -197,7 +201,7 @@ if(typeof scenes2772==='object'){
   ]};
  };
  scenes2772.bossy=function(q,p,T){
-  const P=partner438();if(!P||P.id!==p.id)return null;
+  const P=partner438();if(!P||P.id!==p.id||away438(t438()))return null;
   const c=typeof chance436==='function'?chance436('438|boss|'+p.id+'|'+q.t,bossOdds438(p)):{ok:h438('boss|ok|'+p.id+'|'+q.t)<bossOdds438(p),pct:Math.round(bossOdds438(p)*100)+'%',say:w=>w+' — '+Math.round(bossOdds438(p)*100)+'%'};
   return {title:fill2772(T.title,{p}),text:fill2772(T.text,{p}),opts:[
    {label:T.opts[0],hint:T.hint[0],fn:()=>{mood438(-1);rel(p,{trust:-1});}},
@@ -209,7 +213,7 @@ if(typeof scenes2772==='object'){
   ]};
  };
  scenes2772.active=function(q,p,T){
-  const P=partner438();if(!P||P.id!==p.id)return null;
+  const P=partner438();if(!P||P.id!==p.id||away438(t438()))return null;
   return {title:fill2772(T.title,{p}),text:fill2772(T.text,{p}),opts:[
    {label:T.opts[0],hint:T.hint[0],fn:()=>{mood438(2);if(s.clock)s.clock.fatigue=clamp((s.clock.fatigue||0)+4);rel(p,{affection:2});st438().out=t438();}},
    {label:T.opts[1],hint:T.hint[1],fn:()=>{}},
@@ -274,8 +278,9 @@ function workLangs438(cc,city){
  try{const l=typeof cityWorkLanguages27912==='function'?cityWorkLanguages27912(cc,city):null;if(l&&l.length)return l.filter(Boolean);}catch(e){}
  try{return [country16[cc][0]];}catch(e){return [];}
 }
-function licensed438(pid,cc){
+function licensed438(pid,cc,P){
  if(!pid)return false;
+ if(P&&(cc===P.birthCountry||(P.lic438||[]).includes(cc)))return false; // родина или страна, где уже работал(а) по профессии
  try{const p=typeof profession16==='function'?profession16(pid):null;if(p&&p.license)return true;}catch(e){}
  try{if(typeof entry295==='function'&&entry295(pid,cc)?.lic)return true;}catch(e){}
  try{if(typeof emigr310Cfg==='object'&&(emigr310Cfg.regProfs||[]).includes(pid))return true;}catch(e){}
@@ -291,7 +296,7 @@ function matePlan438(P,d,base){
  let lvl=0,lang=langs[0]||null;
  for(const l of langs){const v=mateLang438(P,l,P.country);if(v>lvl){lvl=v;lang=l;}}
  const need=Number.isFinite(prof?.language)?prof.language:job.legacy?2:M.need;
- const gap=Math.max(0,need-lvl),lic=licensed438(pid,d.country);
+ const gap=Math.max(0,need-lvl),lic=licensed438(pid,d.country,P);
  if(!lic&&!gap)return base;
  const licM=lic?M.lic[0]+Math.min(M.lic[1]-M.lic[0],Math.floor(h438('lic|'+key)*(M.lic[1]-M.lic[0]+1))):0;
  const full=base.months+licM+gap*M.perLevel;
@@ -318,13 +323,26 @@ function sideJob438(job){
  const M=cfg438.mate;
  return {profession:null,title:T438.mate.side,incomeRatio:Math.max(M.side.floor,(Number(job?.incomeRatio)||.8)*M.side.mul),months:0,side438:true};
 }
+// Переезд с живой записью 438: внутри страны записи — запись едет как есть; в другую страну — план заново от настоящей
+// профессии (j.job), а не от работы не по профессии.
+function slots438(P,j){return (j&&(j.slots||[]).length)?j.slots:(P.agency55?['agency55']:[]);}
 if(B438.joinMate27578)joinMate27578=function(P,...a){
- const from=P?P.country:null,T=t438();
- const plan=on438()&&P?(()=>{try{return jobPlan27578(P,{country:s.country,city:typeof residenceCity==='function'?residenceCity():null});}catch(e){return null;}})():null;
+ if(!on438()||!P)return B438.joinMate27578.call(this,P,...a);
+ const old=P.job27578&&P.job27578.full438!=null?P.job27578:null;
+ const T=t438();
+ if(old&&old.cc===s.country){
+  const sl=slots438(P,old),jobs=sl.map(k=>[k,P[k]?P[k].job:undefined]),occ=P.occupation;
+  for(const k of sl)if(P[k])P[k].job=null;delete P.job27578;
+  try{return B438.joinMate27578.call(this,P,...a);}finally{for(const [k,v] of jobs)if(P[k])P[k].job=v;P.occupation=occ;P.job27578=old;}
+ }
+ if(old){for(const k of slots438(P,old))if(P[k])P[k].job={...old.job};P.occupation=old.job.title||P.occupation;delete P.job27578;}
+ const from=P.country,cur=P.bio27?.job||P.agency55?.job;
+ if(!old&&cur&&cur.profession&&!cur.side438&&!retired438(P)){P.lic438=[...new Set([...(P.lic438||[]),from])];}
+ let plan=null;try{plan=jobPlan27578(P,{country:s.country,city:typeof residenceCity==='function'?residenceCity():null});}catch(e){}
  const out=B438.joinMate27578.call(this,P,...a);
  try{
-  const j=P&&P.job27578;
-  if(on438()&&j&&plan&&!plan.keep&&plan.full!=null&&from!==s.country&&j.full438==null){
+  const j=P.job27578;
+  if(j&&plan&&!plan.keep&&plan.full!=null&&from!==s.country&&j.full438==null){
    j.full438=T+plan.full;j.lic438=!!plan.lic;j.gap438=plan.gap||0;j.lang438=plan.lang||null;
    if(plan.side)j.side438=sideJob438(j.job);
    if(out&&typeof out==='object')out.months=plan.full;
@@ -352,7 +370,7 @@ if(B438.jobBack27578)jobBack27578=function(...a){
     const cur=P.bio27?.job||P.agency55?.job;
     if(cur&&!cur.side438){delete P.job27578;continue;} // нашёл работу сам
     const g=stage438(j,T),slots=(j.slots||[]).length?j.slots:(P.agency55?['agency55']:[]);
-    if(g==='full'){for(const k of slots)if(P[k])P[k].job={...j.job};P.occupation=j.job.title||P.occupation;delete P.job27578;continue;}
+    if(g==='full'){if(!retired438(P)){for(const k of slots)if(P[k])P[k].job={...j.job};P.occupation=j.job.title||P.occupation;if(j.cc)P.lic438=[...new Set([...(P.lic438||[]),j.cc])];}delete P.job27578;continue;}
     if(g==='side'&&!j.sideOn438){for(const k of slots)if(P[k])P[k].job={...j.side438};P.occupation=j.side438.title;j.sideOn438=true;}
     keep.push([P,j]);
     delete P.job27578; // прежняя функция записи 438 не трогает: её «нашёл работу» видит работу не по профессии
@@ -369,16 +387,18 @@ if(B438.jobDue27578)jobDue27578=function(P,...a){
 // Доход партнёра на тике расчёта (месяц и прогноз 27514 сдвигают тик) — работа по stage438, как поставит jobBack27578.
 if(B438.partnerIncome54)partnerIncome54=function(p,...rest){
  const j=p&&p.job27578;
- if(!j||j.full438==null)return B438.partnerIncome54.call(this,p,...rest);
+ const own=p&&(p.bio27?.job||p.agency55?.job);
+ if(!j||j.full438==null||own&&!own.side438)return B438.partnerIncome54.call(this,p,...rest); // нашёл работу сам — как без записи
  const g=stage438(j,t438()),slots=(j.slots||[]).length?j.slots:(p.agency55?['agency55']:[]);
- const keepOcc=p.occupation,jobs=slots.map(k=>[k,p[k]?p[k].job:undefined]),want=jobFor438(j,g);
+ const keepOcc=p.occupation,jobs=slots.map(k=>[k,p[k]?p[k].job:undefined]),want=g==='full'&&retired438(p)?null:jobFor438(j,g);
  for(const k of slots)if(p[k])p[k].job=want?{...want}:null;
- p.occupation=want?want.title:'Поиск работы после переезда';
+ p.occupation=want?want.title:g==='full'&&retired438(p)?keepOcc:'Поиск работы после переезда';
  try{return B438.partnerIncome54.call(this,p,...rest);}finally{p.occupation=keepOcc;for(const [k,v] of jobs)if(p[k])p[k].job=v;}
 };
 // Карточка партнёра: «Работа: ищет · нужен допуск …».
 function mateRow438(P){
  const j=P&&P.job27578;if(!j||j.full438==null)return null;
+ const own=P.bio27?.job||P.agency55?.job;if(own&&!own.side438)return null;
  const T=t438(),g=stage438(j,T);if(g==='full')return null;
  const X=profTitle438(j.job),L=langName438(j.lang438);
  const when=typeof since436==='function'?since436(j.full438):'';
