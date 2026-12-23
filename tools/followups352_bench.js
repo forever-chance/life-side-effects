@@ -54,7 +54,7 @@ const POL = `(()=>{if(s.dead||s.age<18)return;const run=typeof forceRun276==='fu
       if(x){const q=enterpriseQuote152(x.type,x.id);s.cash+=q.fee+q.reserve+1000;
         if(run(()=>startEnterprise152(x.type,x.name,x.id,null,s.enterprise152?.status==='active')))window.__bId=s.enterprise152.id;b=ownedEnterprises168().find(b=>b.id===window.__bId);}}
     if(b){if(b.mode263!=='self')run(()=>setBusinessMode263(b.id,'self'));const h=b.history?.at(-1);if(h&&b.cash<3*h.costs)b.cash+=6*h.costs;}}
-  if(window.__photo&&s.age>=20&&!s.hobbies?.photo){s.hobbies??={};s.hobbies.photo={interest:80,sessions:5,skill:20};}
+  if(window.__photo&&s.age>=20){const hk=window.__hobby425||'photo';if(!s.hobbies?.[hk]){s.hobbies??={};s.hobbies[hk]={interest:80,sessions:5,skill:20};}}
   const P=s.people.find(p=>p.alive&&p.role==='Партнер');
   if(!P&&s.age>=27&&s.age<60&&!window.__famP){window.__famP=1;const p=person('Партнер',s.age+1,s.gender==='f'?'m':'f');p.bond=80;p.memories.push('начали встречаться');s.people.push(p);}
   const P2=s.people.find(p=>p.alive&&p.role==='Партнер'),f=s.familyLife;
@@ -65,6 +65,8 @@ async function life(browser, i) {
   const seed = SEED * 1000 + i;
   await ctx.addInitScript(seed => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     let d = 1764000000000 + seed; Date.now = () => d++; window.__fu352On = 1; }, seed);
+  if (process.env.FLAGS) await ctx.addInitScript(v => { for (const k of v.split(',')) if (k) window[k] = 1; }, process.env.FLAGS); /* 425: FLAGS=__fix425On */
+  if (process.env.HOBBY) await ctx.addInitScript(v => { window.__hobby425 = v; }, process.env.HOBBY); /* 425: HOBBY=garden — вместо фотографии */
   if (process.env.PHOTO === '1') await ctx.addInitScript(() => { window.__photo = 1; });
   if (process.env.NOANS === '1') await ctx.addInitScript(() => { window.__noAns = 1; });
   await ctx.route('**/*', r => {
