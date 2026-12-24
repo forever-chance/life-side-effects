@@ -2,7 +2,8 @@
 // 480 «Одно событие — одна запись» (CHANGES-480.txt). Данные — quiet480-data.js. Только записи «Истории»: деньги,
 // отношения и часы не меняются (кроме двух прямо заказанных правок темпа — паузы писем 386 и темпа каталога 245).
 //  1. «Вы решили сами» тише: решения 382 о встречах, приглашениях, праздниках, мелочах (cfg480.quiet, tag «Жизнь») и
-//     письма 386 — без своей записи (рутина режиссёра, источник quiet480); письмо 386 — зарисовкой не чаще раза в год,
+//     письма 386 — без своей записи (режиссёр считает её как прежде, из «Истории» она убирается — hide480); письмо 386 —
+//     зарисовкой не чаще раза в год,
 //     с 6–8 текстами; пауза между письмами — 6–9 мес. (было 3). След — строка «Сами вы в этом году: …» в «Итогах
 //     прожитого года» (yearSummary277 — только чтение s.char382.h и s.auto386.hist).
 //  2. Каталог 245 при решающем герое: решение с часами своей записи не пишет — к итогу события (catalogResolve245)
@@ -31,15 +32,16 @@ function quietK480(K, grp) {
  return !!k && (C480.quiet.includes(k) || C480.yesOnly.includes(k) && grp !== 'yes');
 }
 function inCtx480(x) { return typeof ctx277 !== 'undefined' && Array.isArray(ctx277) && ctx277.includes(x); }
-function withCtx480(x, fn) {
- const on = !!x && typeof ctx277 !== 'undefined' && Array.isArray(ctx277);
- if (on) ctx277.push(x);
- try { return fn(); } finally { if (on) { const i = ctx277.lastIndexOf(x); if (i >= 0) ctx277.splice(i, 1); } }
+// Записи режиссёр считает как прежде (годовой предел, «раз в полгода», зарисовки): запись, которую решено не показывать
+// или дописать к прежней, проходит режиссёра обычным путём и сразу после этого убирается из s.log — у остальных
+// записей и у систем, которые смотрят на лимиты режиссёра, всё как без 480 (меняется только «История»).
+function hide480(e, tail, len0) {
+ if (s.log[0] !== e) return false;
+ s.log.shift();
+ if (tail && len0 >= 500 && s.log.length < 500 && s.log[s.log.length - 1] !== tail) s.log.push(tail);
+ try { if (typeof suppressed277 === 'number') suppressed277++; } catch (x) {}
+ return true;
 }
-try {
- if (typeof recordRules277 !== 'undefined' && Array.isArray(recordRules277))
-  recordRules277.unshift(['routine', { fn: 'quiet480' }], ['sketch', { fn: 'sketch480' }]);
-} catch (e) { console.error(e); }
 
 // ---------- 3. «Дописать к уже есть» ----------
 function person480(name) { try { return (s.people || []).find(p => p && p.alive !== false && p.name === name) || null; } catch (e) { return null; } }
@@ -49,7 +51,7 @@ function stampable480(e) {
 }
 function merge480(title, text) {
  title = String(title ?? ''); text = String(text ?? '');
- const T = t480(), L = (s.log || []).slice(0, 60);
+ const T = t480(), L = (s.log || []).slice(1, 61);
  const W = C480.merge.wed;
  if (W.re.test(title)) {
   const e = L.find(x => x && x.title === title && Number.isFinite(x.t480) && T - x.t480 <= W.win && !(x.m480 || []).includes('wed'));
@@ -75,36 +77,39 @@ function merge480(title, text) {
 }
 
 // ---------- 1. Письма 386 ----------
-// Письмо — зарисовкой с новым текстом, если прошлой не было sketch мес.; иначе без записи.
-function contactLog480(b, self, args) {
+// Письмо — зарисовкой с новым текстом (мимо лимитов режиссёра: запись «Вы решили сами» их уже прошла), если прошлой
+// не было sketch мес.; иначе без записи.
+function letter480(b, self) {
  const c = Z480.contact, z = st480(), T = t480();
+ if (!(z.ct == null || T - z.ct >= C480.contact.sketch)) return;
  const P = person480(c.name) || { name: c.name, gender: null };
- if (z.ct == null || T - z.ct >= C480.contact.sketch) {
-  const L = T480.contact;
-  let i = Math.floor(h480('ct|' + c.id + '|' + T) * L.length) % L.length;
-  if (i === z.ci) i = (i + 1) % L.length;
-  const head = s.log[0];
-  const out = withCtx480('sketch480', () => b.call(self, fill480(T480.contactTitle, P), fill480(L[i], P), 'Отношения'));
-  if (s.log[0] && s.log[0] !== head) { z.ct = T; z.ci = i; return out; }
-  return out;
- }
- return withCtx480('quiet480', () => b.apply(self, args));
+ const L = T480.contact;
+ let i = Math.floor(h480('ct|' + c.id + '|' + T) * L.length) % L.length;
+ if (i === z.ci) i = (i + 1) % L.length;
+ const head = s.log[0], by = window.__bypass277;
+ window.__bypass277 = true;
+ try { b.call(self, fill480(T480.contactTitle, P), fill480(L[i], P), 'Отношения'); } finally { window.__bypass277 = by; }
+ if (s.log[0] && s.log[0] !== head) { z.ct = T; z.ci = i; }
 }
 
-// ---------- обёртка log: дописать, тихо, отметка месяца ----------
+// ---------- обёртка log: тихо, дописать, отметка месяца ----------
 if (typeof log === 'function') {
  const b = log;
  log = function (title, text, tag = '', major = false, ...rest) {
   if (!on480() || !s || !Array.isArray(s.log)) return b.call(this, title, text, tag, major, ...rest);
-  try { if (merge480(title, text)) { Z480.merged = true; return; } } catch (e) { console.error(e); }
   const ttl = String(title ?? '');
-  if (Z480.contact && inCtx480('auto386o') && /^Вы решили сами · /.test(ttl)) {
-   try { return contactLog480(b, this, [title, text, tag, major, ...rest]); } catch (e) { console.error(e); }
-  }
-  const quiet = inCtx480('char382') && /^Вы решили сами · /.test(ttl) && (String(tag) === 'Жизнь' || Z480.q);
-  const head = s.log[0];
-  const out = withCtx480(quiet ? 'quiet480' : null, () => b.call(this, title, text, tag, major, ...rest));
-  try { const e = s.log[0]; if (e && e !== head && stampable480(e)) e.t480 = t480(); } catch (e) {}
+  const self = /^Вы решили сами · /.test(ttl);
+  const letter = self && !!Z480.contact && inCtx480('auto386o');
+  const quiet = letter || self && inCtx480('char382') && (String(tag) === 'Жизнь' || Z480.q);
+  const head = s.log[0], len0 = s.log.length, tail = s.log[len0 - 1];
+  const out = b.call(this, title, text, tag, major, ...rest);
+  const e = s.log[0];
+  if (!e || e === head) return out;
+  try {
+   if (quiet) { if (hide480(e, tail, len0) && letter) letter480(b, this); return out; }
+   if (merge480(e.title, e.text)) { hide480(e, tail, len0); Z480.merged = true; return out; }
+   if (stampable480(e)) e.t480 = t480();
+  } catch (x) { console.error(x); }
   return out;
  };
 }

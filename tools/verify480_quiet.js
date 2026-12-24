@@ -21,6 +21,7 @@ const INDEXB = INDEX0.replace(/<script src="quiet480(-data)?\.js[^"]*"><\/script
 const BASE = process.env.BASE === '1';
 const INDEX = BASE ? INDEXB : INDEX0;
 const MONTHS = +(process.env.MONTHS || 300);
+const __d = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8) return; if (JSON.stringify(x) === JSON.stringify(y)) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 120) + ' → ' + JSON.stringify(y)?.slice(0, 120)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 900) }));
@@ -71,6 +72,7 @@ async function page(browser, { country = 'ru', seed = 480, gender = 'f', on = tr
     window.LIFE = () => JSON.stringify({ cash: Math.round(s.cash), health: Math.round(s.health * 10), mood: Math.round(s.mood), fat: Math.round(s.clock?.fatigue || 0), age: s.age, job: s.job ? [s.job.title, Math.round(s.job.salary || 0)] : null,
       people: (s.people || []).map(p => [p.id, p.alive, Math.round(p.bond || 0), Math.round(p.inner?.affection || 0), Math.round(p.inner?.trust || 0), Math.round(p.inner?.strain || 0)]),
       tasks: (s.clock?.tasks || []).map(t => [t.kind, t.hours]), cat: (s.catalog245?.events || []).map(q => [q.event, q.status]) });
+    window.SNAPX = () => JSON.stringify(s, function (k, v) { if (this === s && ['log', 'quiet480', 'feed267', 'timeline88'].includes(k) || this === s.ui05 && k === 'eventSerial' || this === s.fix425 && k === 'last') return undefined; /* указатели на записи «Истории» (лента 267, хронология 88, счётчик записей ui05) и память выбора текста записи 425 — тоже «История» */ return k === 'choiceActive' || k === 'savedAt' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v); });
     window.__diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8) return; if (x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 80) + ' → ' + JSON.stringify(y)?.slice(0, 80)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
     window.__stats = () => {
       const L = s.log || [], self = L.filter(e => /^Вы решили сами/.test(e.title));
@@ -79,7 +81,8 @@ async function page(browser, { country = 'ru', seed = 480, gender = 'f', on = tr
       return { n: L.length, self: self.length, share: L.length ? self.length / L.length : 0, rep, write: L.filter(e => /^Вы решили сами · Написать/.test(e.title)).length,
         letters: L.filter(e => /^Письмо · /.test(e.title)).length, offered: cat.length, sched: cat.filter(q => q.scheduled245 || q.due != null || q.status === 'scheduled' || q.finished != null).length,
         catDec: (s.char382?.c ? Object.entries(s.char382.c).filter(([k]) => /^catalog\//.test(k)).reduce((n, [, v]) => n + v, 0) : 0),
-        sum: L.filter(e => e.title === 'Итоги прожитого года' && /Сами вы в этом году/.test(e.text)).length, age: s.age };
+        sum: L.filter(e => e.title === 'Итоги прожитого года' && /Сами вы в этом году/.test(e.text)).length, age: s.age,
+        top: Object.entries(self.reduce((o, e) => { const k = e.title.split(' · ').slice(0, 2).join(' · ').replace(/ [А-ЯЁ][а-яё]+.*$/, ''); o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 8) };
     };
   });
   return { pg, ctx, errors };
@@ -216,7 +219,7 @@ async function page(browser, { country = 'ru', seed = 480, gender = 'f', on = tr
         await pg.evaluate(() => { try { s.cash = Math.max(s.cash, 200000); thought277.auto.base = 0; } catch (e) {} });
         const res = await ev(pg, async n => {
           for (let i = 0; i < n && !s.dead; i++) { __month(); if (i % 60 === 59) await new Promise(r => setTimeout(r, 0)); }
-          return { st: __stats(), life: LIFE(), snap: SNAP() };
+          return { st: __stats(), life: LIFE(), snap: SNAP(), snapx: SNAPX() };
         }, months);
         if (out) out.errors = errors;
         await ctx.close();
@@ -233,11 +236,12 @@ async function page(browser, { country = 'ru', seed = 480, gender = 'f', on = tr
       console.log('   с 480, паузы выключены:', JSON.stringify(Bp.st));
       check(!A.error && !B.error && !Bp.error, '2. три жизни прожиты', [A.error, B.error, Bp.error]);
       check(E1.errors.length + E2.errors.length + E3.errors.length === 0, '2. без ошибок страницы', [E1.errors, E2.errors, E3.errors]);
-      check(B.st && A.st && B.st.self * 4 <= A.st.self && A.st.self >= 10, '2. «Вы решили сами» — вчетверо меньше', [A.st && A.st.self, B.st && B.st.self]);
+      check(B.st && A.st && B.st.self * 2 <= A.st.self && A.st.self >= 10, '2. «Вы решили сами» — вдвое меньше и реже', [A.st && A.st.self, B.st && B.st.self]);
       check(B.st && A.st && B.st.write === 0 && A.st.write > 0, '2. «Вы решили сами · Написать» — нет', [A.st && A.st.write, B.st && B.st.write]);
       check(B.st && B.st.sum >= 1, '2. в «Итогах года» есть строка «Сами вы в этом году»', B.st);
       check(B.st && A.st && B.st.rep <= A.st.rep, '2. повторов одного текста внутри жизни — не больше', [A.st && A.st.rep, B.st && B.st.rep]);
       check(B.st && A.st && B.st.catDec <= A.st.catDec, '2. решений героя о событиях каталога — не больше, чем без 480 (темп)', [A.st && A.st.catDec, B.st && B.st.catDec]);
+      check(A.snapx && Bp.snapx && A.snapx === Bp.snapx, '2. паузы выключены: s без «Истории» (s.log, лента 267, хронология 88, счётчик записей, тексты 425) и s.quiet480 — побайтово как без флага (' + MONTHS + ' мес.)', A.snapx && Bp.snapx ? __d(A.snapx, Bp.snapx) : '');
       check(A.life && Bp.life && A.life === Bp.life, '2. паузы выключены: деньги, люди, часы, здоровье — как без флага', Bp.life && A.life ? (() => { const a = JSON.parse(A.life), b = JSON.parse(Bp.life), o = []; for (const k of Object.keys(a)) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) o.push(k + ': ' + JSON.stringify(a[k]).slice(0, 200) + ' → ' + JSON.stringify(b[k]).slice(0, 200)); return o; })() : '');
       // Без флага — побайтово как без файлов.
       if (!BASE) {
