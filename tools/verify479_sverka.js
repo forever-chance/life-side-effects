@@ -94,7 +94,7 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
     const src = BASE ? '' : ['fixes479.js', 'fixes479-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     const head = D('CLAUDE.md').split('\n## ')[0];
-    check(BASE || /Текущая сборка — 479/.test(head) && /Сверка №31 с 479/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-479.txt')) && /verify479_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-479.txt, release-suite');
+    check(BASE || /(Текущая сборка|до неё) 479 /.test(head) && /Сверка №31 с 479/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-479.txt')) && /verify479_sverka/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-479.txt, release-suite');
     let es5 = true, acorn = null; try { acorn = require('acorn'); } catch (e) { acorn = require('/opt/node-tools/node_modules/acorn'); } try { acorn.parse(D('fixes27590-q.js'), { ecmaVersion: 5 }); } catch (e) { es5 = String(e.message); }
     check(es5 === true, '0. fixes27590-q.js (прокладки 448–479) — ES5', es5);
     check(BASE || /__q479/.test(D('fixes27590-q.js')), '0. прокладка отката 438 в fixes27590-q.js');
