@@ -598,8 +598,8 @@ function vehicleBuild2737(v,ctx){
    card.need.push({text:'Не ездит: '+(v.damage?low27371(v.damage):'состояние '+cond27371(v)+'/100'),short:'нужен ремонт',
     fix:cash+.001>=rq?{label:'Отремонтировать',hint:money(rq),fn:()=>repair27371(v.id)}:null,when:cash+.001>=rq?'':'не хватает '+money(rq-Math.max(0,cash))});
   }else if(car&&!transportState56().licenses.includes(s.country)&&s.age>=18){
-   const fee=c().cost*.035;
-   card.need.push({text:C.needLicense,short:'нужен допуск к вождению',fix:cash+.001>=fee&&!transportState56().licenseCourse?{label:C.needLicenseFix,hint:money(fee)+' · 3 месяца',fn:()=>{beginDriving56();vehicleCard56(v.id);}}:null,
+   const fee=typeof driveFee477==='function'?driveFee477():c().cost*.035,mo477=typeof driveMonths477==='function'?driveMonths477():3; // 477: цена и срок по стране
+   card.need.push({text:C.needLicense,short:'нужен допуск к вождению',fix:cash+.001>=fee&&!transportState56().licenseCourse?{label:C.needLicenseFix,hint:money(fee)+' · '+(mo477===3?'3 месяца':mo477===1?'1 месяц':mo477+' месяца'),fn:()=>{beginDriving56();vehicleCard56(v.id);}}:null,
     when:transportState56().licenseCourse?'обучение идёт':'нужно '+money(fee)});
   }else card.need.push({text:cap2737(why),short:why});
  }
@@ -649,8 +649,8 @@ function menuBuild2737(ctx){
  card.rows.push({label:M.rowUnits,value:own.length?fill2737(M.unitsVal,{C:count27371(own),M:money(cost)}):M.unitsNone,note:own.length?M.unitsNote:''});
  if(s.age>=18)card.rows.push({label:M.rowLicense,value:z.licenses.includes(s.country)?M.licenseYes:M.licenseNo,note:''});
  if(own.some(car27371)&&!z.licenses.includes(s.country)&&s.age>=18){
-  const fee=c().cost*.035,lo=findRe2737(opts,/^Обучение и допуск к вождению/);
-  card.need.push({text:M.needLicense,short:M.needLicenseShort,fix:lo&&!lo.disabled?{label:M.fixLicense,hint:money(fee)+' · 3 месяца',fn:()=>{beginDriving56();transportMenu56();}}:null,
+  const fee=typeof driveFee477==='function'?driveFee477():c().cost*.035,mo477=typeof driveMonths477==='function'?driveMonths477():3,lo=findRe2737(opts,/^Обучение и допуск к вождению/); // 477: цена и срок по стране
+  card.need.push({text:M.needLicense,short:M.needLicenseShort,fix:lo&&!lo.disabled?{label:M.fixLicense,hint:money(fee)+' · '+(mo477===3?'3 месяца':mo477===1?'1 месяц':mo477+' месяца'),fn:()=>{beginDriving56();transportMenu56();}}:null,
    when:lo?.disabled?(z.licenseCourse?'обучение идёт':'нужно '+money(fee)):''});
  }
  card.main=s.age>=18?['Купить автомобиль','Купить велосипед']:['Купить велосипед'];
@@ -665,7 +665,7 @@ function menuOpts2737(list){
  return list.map(o=>{
   const l=labelOf2737(o);
   if(/^Обучение и допуск к вождению/.test(l)&&o.disabled){
-   const fee=c().cost*.035;
+   const fee=typeof driveFee477==='function'?driveFee477():c().cost*.035;/* 477: цена — та же, что на кнопке */
    return {...o,why:z.licenses.includes(s.country)?M.courseHave:z.licenseCourse?M.courseGoing:cash2737()+.001<fee?fill2737(M.courseCash,{X:money(fee-Math.max(0,cash2737()))}):''};
   }
   return o;
