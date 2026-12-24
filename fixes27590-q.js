@@ -158,6 +158,18 @@
  } catch (e) {}
 })();
 
+// 474: то же для профессии «Профессиональный спортсмен» (контракт после спортшколы).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === 'athlete') return;
+  var known = { athlete: { id: 'athlete', title: 'Профессиональный спортсмен', field: 'education', required: null, salary: 1, competition: 0.85, remote: false, license: false, minSkill: 0, language: 2, growth: 1.6, experience45: 0 } };
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 440: то же для пачки шага 4 «Сервис» (шестнадцать профессий: шеф-повар, официант, бармен, косметолог, флорист…).
 (function () {
  'use strict';

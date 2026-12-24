@@ -31,7 +31,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200) : '')); };
 const note = t => console.log('     ' + t);
 // 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
-const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */, 'prof440-data.js' /* 440: сервис */, 'prof441-data.js' /* 441: рабочие */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */, 'prof440-data.js' /* 440: сервис */, 'prof441-data.js' /* 441: рабочие */, 'sport474-data.js' /* 474: спортсмен */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 function helpers() {

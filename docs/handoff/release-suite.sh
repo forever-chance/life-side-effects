@@ -437,6 +437,9 @@ run verify446_custody env INF=off node tools/verify446_custody.js
 # 453 «Интерфейс»: «Знакомства», строка города, размер текста, кнопка паузы, «Что нового».
 run verify453_ui.inf node tools/verify453_ui.js
 run verify453_ui env INF=off node tools/verify453_ui.js
+# 474 «Спорт и школы по районам»: спортшкола, просмотр, контракт, школы по районам — с индексом и без
+run verify474_sport.inf node tools/verify474_sport.js
+run verify474_sport env INF=off node tools/verify474_sport.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

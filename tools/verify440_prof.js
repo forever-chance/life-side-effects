@@ -152,7 +152,7 @@ async function page(browser, { country = 'de', seed = 440, gender = 'f', index =
       const B = await page(browser, { seed: 4401, index: strip(INDEX0) });
       const get = pg => ev(pg, () => {
         let h = 0; const js = JSON.stringify(programs16); for (let i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
-        return { ids: professions16.map(p => p.id), prog: programs16.length, h };
+        return { ids: professions16.map(p => p.id).filter(id => id !== 'athlete' /* 474 */), prog: programs16.length, h };
       });
       const a = await get(A.pg), b = await get(B.pg);
       const base = b.ids.filter(id => !NEW.includes(id));
