@@ -223,17 +223,17 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
 
     // ---------- 6. Служба: лечение бесплатно ----------
     if (want(6)) {
-      const { pg, ctx, errors } = await page(browser, {});
+      const { pg, ctx, errors } = await page(browser, { country: 'us' });
       const r = await ev(pg, () => {
         __adult(20);
-        const prof = careOf284('Пневмония', 'moderate');
-        const q0 = quote284(prof);
+        const prof = { v: 2, d: 0, plan: true }, cov = { by: 'state', cc: s.country, private: false, copay: .2, deductible: { left: 0, year: 0 }, waits: 9 };
+        const a0 = share284(1000, cov, prof).pay, w0 = queue284(cov, prof);
         const f = window.full333svc; window.full333svc = () => ({ m: 12, t0: 0, part: 0 });
-        let q1, m1;
-        try { q1 = quote284(prof); m1 = maint281(s.clock.ticks + 1); } finally { window.full333svc = f; }
-        return { pay0: q0.ins.pay, pay1: q1.ins.pay, q1: q1.ins.queue, m1 };
+        let a1, w1, m1;
+        try { a1 = share284(1000, cov, prof).pay; w1 = queue284(cov, prof); m1 = maint281(s.clock.ticks + 1); } finally { window.full333svc = f; }
+        return { pay0: a0, q0: w0, pay1: a1, q1: w1, m1 };
       });
-      check(r && r.pay0 >= 0 && r.pay1 === 0 && r.q1 === 0 && Array.isArray(r.m1) && r.m1.length === 0, '6. на службе: доля пациента 0, без очереди, лекарства 281 не начисляются', r);
+      check(r && r.pay0 > 0 && r.q0 > 0 && r.pay1 === 0 && r.q1 === 0 && Array.isArray(r.m1) && r.m1.length === 0, '6. на службе: доля пациента 0, без очереди, лекарства 281 не начисляются', r);
       check(errors.length === 0, '6. без ошибок страницы', errors);
       await ctx.close();
     }
