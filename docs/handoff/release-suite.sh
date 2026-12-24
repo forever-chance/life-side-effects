@@ -423,6 +423,9 @@ run verify443_fame env INF=off node tools/verify443_fame.js
 # 444 «Слава II»: причина «известность», сцены близких, «уйти в тень», гастроли и съёмки в неделе, выгорание.
 run verify444_fame.inf node tools/verify444_fame.js
 run verify444_fame env INF=off node tools/verify444_fame.js
+# 452 «Дети: своя воля»: просьбы подростка, память ребёнка, взрослые дети, ранний выход из школы.
+run verify452_kids.inf node tools/verify452_kids.js
+run verify452_kids env INF=off node tools/verify452_kids.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
