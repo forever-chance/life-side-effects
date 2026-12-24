@@ -284,8 +284,17 @@ if(B450.catalogResolve245)catalogResolve245=function(q,...a){
 };
 if(B450.catalogChoice245)catalogChoice245=function(id,...a){
  const q=on450()?catalogState245().events.find(x=>x.id===id):null;
- if(q&&q.e450&&q.event==='E0052')return false;
- if(q&&isNews450(q))return false;
+ // Прямой вызов (стенд, старый код): вариант данных каталога → свой вариант 450, тем же исходом, что кнопка.
+ if(q&&q.e450&&q.event==='E0052'){
+  const n=Number(String(a[0]).slice(-2));
+  if(n===1){let free=0;try{free=week276().free;}catch(e){free=capacity()-totalHours();}
+   if(free>=e52hours450())return e52do450(id,'more');
+   return choresNow450(living(q.person))<.5&&e52do450(id,chance436('450|e52|equal|'+q.id,e52odds450(q,'equal')).ok?'equalOk':'equalNo');}
+  if(n===2)return e52do450(id,chance436('450|e52|explain|'+q.id,e52odds450(q,'explain')).ok?'explainOk':'explainNo');
+  if(n===3)return e52do450(id,'no');
+  return false;
+ }
+ if(q&&isNews450(q)){const n=Number(String(a[0]).slice(-2));return n>=1?newsDo450(id,n-1):false;}
  if(!q||!q.cat450)return B450.catalogChoice245.call(this,id,...a);
  const pet=(s.pets||[]).find(p=>p.id===q.pet),n0=pet?.notes?.length??0,prev=Z450.cat;Z450.cat=q;
  try{
@@ -326,3 +335,5 @@ if(B450.log)log=function(title,text,...rest){
  }catch(e){console.error(e);}
  return B450.log.call(this,title,text,...rest);
 };
+// Продолжения 352: события 450 — известные (своих сцен у них нет), а не «сироты».
+if(typeof catKnown352==='function'){const k352=catKnown352;catKnown352=function(id,...a){return (on450()&&cfg450.news.events.includes(id))||k352.call(this,id,...a);};}

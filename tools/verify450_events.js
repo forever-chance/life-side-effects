@@ -208,6 +208,9 @@ if (process.env.DOCS === '1') { docs(); process.exit(0); }
         __clearCat(); family54().retry = {}; family54().agreements[P.id].chores = .5; k.age = 3; s.workHours = 50;
         const q3 = catalogOffer245('E0052', { person: P.id, oldChores: .5, why450: 'over', e450: 1, d27522: 'текст', what450: 'стирка' });
         if (q3) { openDecision24('catalog245', q3.id); out.overLabels = __labels(); __close(); }
+        __clearCat(); family54().retry = {};
+        const q4 = catalogOffer245('E0052', { person: P.id, oldChores: .5, why450: 'over', e450: 1, d27522: 'текст', what450: 'стирка' });
+        out.direct = q4 ? [catalogChoice245(q4.id, 'E0052_C03'), q4.status, typeof catKnown352 === 'function' && catKnown352('E0101')] : null;
         s.workHours = 40; __clearCat();
         return out;
       });
@@ -219,6 +222,7 @@ if (process.env.DOCS === '1') { docs(); process.exit(0); }
       check(!r.error && (BASE || r.after?.chores === .75 && r.after.status === 'resolved' && r.after.strain[1] < r.after.strain[0] && /75%/.test(r.after.log || '') && r.rand === 0), '2. «взять больше»: доля 75%, напряжение ниже, запись, Math.random не тратится', r.after);
       check(!r.error && (BASE || r.eq && new RegExp(r.eq.pct + '%').test(r.hint || '') && (r.eq.ok ? r.eq.chores === .5 : r.eq.chores === .25)), '2. «поровну»: число на кнопке = исход', r.eq);
       check(!r.error && (BASE || (r.overLabels || []).some(l => /Пообещать сократить рабочие часы/.test(l))), '2. перегрузка: «пообещать сократить часы»', r.overLabels);
+      check(!r.error && (BASE || r.direct && r.direct[0] === true && r.direct[1] === 'resolved' && r.direct[2] === true), '2. прямой catalogChoice245 (стенд) — тот же исход; E0101 для 352 — известное событие', r.direct);
     }
 
     // ---------- 3. Тексты 21 события ----------
