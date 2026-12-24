@@ -126,7 +126,7 @@ const acorn = (() => { try { return require('acorn'); } catch (e) { return requi
     const wk = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), ld = fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8');
     check(/life-offline-317\.(2[6-9]\d|[3-9]\d\d)/.test(wk) && /name:'4[2-9]\d'/.test(ld) && /cache:'317\.(2[6-9]\d|[3-9]\d\d)'/.test(ld), '0. кэш 317.260+ и build414 — 420+');
     for (const f of ['fixes416.js', 'money411-data.js', 'fixes418.js', 'learn403.css', 'age405-data.js', 'rights31.js', 'ofw410-data.js', 'ofw410.js', 'fixes27590-q.js'])
-      check(new RegExp('(src|href)="' + f.replace('.', '\\.') + '\\?v=420"').test(ix), '0. ?v=420 у ' + f);
+      check(new RegExp('(src|href)="' + f.replace('.', '\\.') + (f === 'fixes27590-q.js' ? '\\?v=4[2-9]\\d"' /* 440: прокладка отката поднята позже */ : '\\?v=420"')).test(ix), '0. ?v=420 у ' + f);
     const code = fs.readFileSync(path.join(ROOT, 'fixes420.js'), 'utf8');
     const ast = acorn.parse(code, { ecmaVersion: 2022 });
     check(!ast.body.some(n => n.type === 'VariableDeclaration' && n.kind !== 'const'), '0. верхних let/var нет (проба 351)');

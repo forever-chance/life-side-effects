@@ -36,7 +36,11 @@ const skills318Prof={
  primaryteacher:'primary',speechtherapist:'speech',coach:'pe',langteacher:'langteach',extracurricular:'artsped',principal:'eduadmin',
  teachingassistant:'primary',
  // 371: третья пачка
- inclusiontutor:'inclusive',schoolpsych:'edpsych',socialpedagogue:'socialped',guardianship:'socialwork'
+ inclusiontutor:'inclusive',schoolpsych:'edpsych',socialpedagogue:'socialped',guardianship:'socialwork',
+ // 440: сервис (оператору колл-центра своей специальности нет — гостиничное дело: работа с гостями)
+ chef:'cooking',fastfood:'cooking',pastrychef:'pastry',waiter:'restaurant',bartender:'restaurant',restmanager:'restaurant',
+ travelmanager:'tourism',guide:'tourism',cosmetologist:'cosmetology',manicurist:'cosmetology',makeupartist:'makeup',stylist:'makeup',
+ florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe'
 };
 
 // Числа.

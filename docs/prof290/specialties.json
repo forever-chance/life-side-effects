@@ -78,7 +78,7 @@
   {"id": "primary", "name": "Начальное образование", "field": "education", "levels": "CB", "grads": [["primaryteacher", "колледж или вуз + допуск"]]},
   {"id": "preschool", "name": "Дошкольное образование", "field": "education", "levels": "CB", "grads": [["kindergarten", "колледж; в Японии и Корее ещё госквалификация"]]},
   {"id": "speech", "name": "Логопедия и дефектология", "field": "education", "levels": "BM", "grads": [["speechtherapist", "вуз"]], "adj": ["inclusiontutor"]},
-  {"id": "pe", "name": "Физкультура и спорт", "field": "education", "levels": "CB", "grads": [["coach", "колледж"]], "adj": ["fitness"]},
+  {"id": "pe", "name": "Физкультура и спорт", "field": "education", "levels": "CB", "grads": [["coach", "колледж"], ["fitness", "курс; диплом тоже подходит"]]},
   {"id": "langteach", "name": "Иностранные языки и методика", "field": "education", "levels": "KB", "grads": [["langteacher", "курс"], ["teacher", "вуз"]]},
   {"id": "artsped", "name": "Музыкальная и художественная педагогика", "field": "education", "levels": "CB", "grads": [["extracurricular", "колледж"]]},
   {"id": "retrain", "name": "Педагогическая переподготовка", "field": "education", "levels": "K", "grads": [["teacher", "для бакалавра любого направления"]]},

@@ -107,7 +107,7 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
       check(BASE || ['prof368.js', 'prof368-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
       check(BASE || /life-offline-317\.(13[2-9]|1[4-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.132 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'prof305-data.js', 'skills318-data.js', 'pedagogy319-data.js', 'practice343-data.js', 'emigr310-data.js', 'fixes27590-q.js'])
-        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(366\\.\\d|36[89]|3[7-9]\\d|317\\.1|27[5-9]\\d\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят'); /* 366.1: Кения после 368 — общие с ней файлы с ?v=366.1 */
+        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(366\\.\\d|36[89]|3[7-9]\\d|4\\d\\d|317\\.1|27[5-9]\\d\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят'); /* 366.1: Кения после 368 — общие с ней файлы с ?v=366.1 */
       check(BASE || /LIVE_DATA = \{[^}]*'prof368-data\.js'/.test(D('tools/text_audit.py')), '0. prof368-data.js — в LIVE_DATA text_audit');
       check(BASE || /prof368:\s*368/.test(D('tools/order_check.js')), '0. order_check: LATE.prof368');
       check(BASE || /verify368_prof/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify368');
@@ -152,7 +152,7 @@ async function page(browser, { country = 'de', seed = 368, gender = 'f', index =
       });
       const a = await get(A.pg), b = await get(B.pg);
       /* 371: следующая пачка (prof371-data.js) встаёт за этой — в сравнении её не считаем */
-      const N371 = (() => { try { return new Set([...D('prof371-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const N371 = (() => { const o = new Set(); for (const f of ['prof371-data.js', 'prof440-data.js' /* 440 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const aIds = a.ids.filter(id => !N371.has(id));
       const base = b.ids.filter(id => !NEW.includes(id) && !N371.has(id));
       check(BASE || JSON.stringify(aIds.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(aIds.slice(base.length)) === JSON.stringify(NEW), '1. 7 новых — в конце professions16 (после пачки 346), прежние id и порядок те же', a.ids.slice(-10));

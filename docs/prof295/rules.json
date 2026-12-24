@@ -35,7 +35,15 @@
    "masseur": {"months": 4, "hours": 8, "fee": 0.007},
    "coach": {"months": 3, "hours": 6, "fee": 0.005},
    "langteacher": {"months": 2, "hours": 10, "fee": 0.012},
-   "inclusiontutor": {"months": 3, "hours": 6, "fee": 0.004}
+   "inclusiontutor": {"months": 3, "hours": 6, "fee": 0.004},
+   "pastrychef": {"months": 4, "hours": 8, "fee": 0.006},
+   "guide": {"months": 3, "hours": 6, "fee": 0.005},
+   "cosmetologist": {"months": 5, "hours": 8, "fee": 0.008},
+   "manicurist": {"months": 2, "hours": 8, "fee": 0.004},
+   "makeupartist": {"months": 3, "hours": 6, "fee": 0.005},
+   "stylist": {"months": 3, "hours": 5, "fee": 0.006},
+   "florist": {"months": 2, "hours": 6, "fee": 0.004},
+   "fitness": {"months": 2, "hours": 6, "fee": 0.005}
   }
  },
  "license": {
@@ -68,7 +76,10 @@
    "langteacher": {"how": "допуск учителя", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "Н"},
    "schoolpsych": {"how": "регистрация психолога", "fee": 0.01, "months": 2, "chance": 0.9, "conf": "Н"},
    "socialpedagogue": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"},
-   "guardianship": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"}
+   "guardianship": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"},
+   "cosmetologist": {"how": "экзамен на лицензию косметолога", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
+   "manicurist": {"how": "экзамен на лицензию мастера маникюра", "fee": 0.004, "months": 2, "chance": 0.88, "conf": "С"},
+   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"}
   },
   "countries": {
    "doctor": {

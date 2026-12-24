@@ -144,6 +144,20 @@
  } catch (e) {}
 })();
 
+// 440: то же для пачки шага 4 «Сервис» (шестнадцать профессий: шеф-повар, официант, бармен, косметолог, флорист…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['chef','Шеф-повар','service',null,1.5,0.65,false,45,3],['fastfood','Сотрудник кафе быстрого питания','service',null,0.6,0.15,false,0,2],['pastrychef','Кондитер','service','vocational',0.9,0.35,false,25,2],['waiter','Официант','service',null,0.65,0.25,false,5,3],['bartender','Бармен','service',null,0.7,0.3,false,10,3],['restmanager','Управляющий рестораном','service',null,1.3,0.55,false,35,4],['travelmanager','Менеджер по туризму','service',null,0.85,0.4,true,25,4],['guide','Гид-экскурсовод','service','vocational',0.8,0.4,false,25,4],['cosmetologist','Косметолог','service','vocational',0.9,0.4,false,25,3],['manicurist','Мастер маникюра','service','vocational',0.7,0.3,false,15,2],['makeupartist','Визажист','service','vocational',0.8,0.45,false,20,2],['stylist','Стилист по одежде','service','vocational',0.9,0.5,false,25,3],['florist','Флорист','service','vocational',0.7,0.3,false,15,2],['eventplanner','Организатор мероприятий','service',null,1,0.5,false,25,4],['callcenter','Оператор колл-центра','service',null,0.65,0.2,true,5,4],['fitness','Фитнес-тренер','service','vocational',0.85,0.4,false,20,3]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: r[6], license: false, minSkill: r[7], language: r[8], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 275.97: лист ожидания 345 в прежней сборке — словами, а не «waitlist» / «undefined».
 (function () {
  'use strict';
