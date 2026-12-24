@@ -428,6 +428,9 @@ run verify442_sverka.inf node tools/verify442_sverka.js
 run verify442_sverka env INF=off node tools/verify442_sverka.js
 run verify447_care.inf node tools/verify447_care.js
 run verify447_care env INF=off node tools/verify447_care.js
+# 452 «Дети: своя воля»: просьбы подростка, память ребёнка, взрослые дети, ранний выход из школы.
+run verify452_kids.inf node tools/verify452_kids.js
+run verify452_kids env INF=off node tools/verify452_kids.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
