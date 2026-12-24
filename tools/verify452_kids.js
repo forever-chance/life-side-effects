@@ -157,7 +157,7 @@ async function page(browser, { country = 'ru', seed = 452, gender = 'f', on = tr
       check(r && !r.none && !r.noWin && r.shown === r.wantN && r.ok === r.wantOk, '2. «уговор выполнит — N%» = исход chance436', r);
       check(r && r.spent === r.price && r.price > 0, '2. разовая цена на кнопке = списание', r);
       check(r && r.rand === 0, '2. окно и выбор не тратят Math.random', r);
-      check(r && (r.ok ? r.kept === 1 && r.rec.some(t => /^Уговор выполнен · /.test(t)) : r.broke === 1 && r.rec.some(t => /^Уговор нарушен · /.test(t))), '2. итог уговора через 3 месяца — запись и память', r);
+      check(r && (r.ok ? r.kept === 1 && r.rec.some(t => /^Уговор соблюдён · /.test(t)) : r.broke === 1 && r.rec.some(t => /^Уговор не соблюдён · /.test(t))), '2. итог уговора через 3 месяца — запись и память', r);
       check(errors.length === 0, '2. без ошибок', errors);
       await ctx.close();
     }
