@@ -11,6 +11,8 @@
 //  5. «Пусть живут у второго родителя» и без ответа — дети остаются.
 //  6. Второй родитель переезжает: дети не едут сами; «Отпустить», «Не давать согласия» (число = исход), суд — прогноз = факт.
 //  7. Отчим и мачеха: подпись kinLabel2757, строка карточки ребёнка, запись; сцена ребёнка.
+//  9. Переезд за границу с долгом в деле, потом согласие: долги — по одному курсу (fxCases96 275.96).
+// 10. Второй родитель переезжает, а вы в другой стране — окна нет, дети едут за ним; сумма в окне = списание (минимум 341).
 //  8. Не трогает: партнёр — второй родитель; дети у второго родителя по делу; переезд за границу — страна и школа детей.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -340,6 +342,58 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
       check(/Новый взрослый/.test(r.title) && r.labels.some(l => /^Позвонить и спросить/.test(l)), '7. сцена «Новый взрослый»: окно и кнопки', r);
       check(r.aff && r.scRec, '7. «Расспросить и поддержать» — тепло ребёнка, запись', r);
       check(r.bad && !r.bad.length && !errors.length, '7. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+
+
+    // ---------- 9. Долги после согласия за границей ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 471 });
+      const r = await ev(pg, () => {
+        const out = {}, ids = __ex('player'), P = s.people.find(p => p.id === ids.P);
+        const c = s.div27581.c[P.id]; c.exOwed = 1000; c.owed = 500; c.oc96 = 'es';
+        s.cash = c ? s.cash : s.cash;
+        relocateWithFamily('pl', null, 0); __close();
+        const c1 = s.div27581.c[P.id];
+        out.moved = s.country === 'pl'; out.held = !!s.cust446?.mv?.[P.id];
+        out.after = [Math.round(c1.exOwed), Math.round(c1.owed), c1.oc96];
+        out.fx = fxRate86('es', 'pl');
+        join446(P.id, 'yes');
+        fxCases96();
+        const c2 = s.div27581.c[P.id];
+        out.join = [Math.round(c2.exOwed), Math.round(c2.owed), c2.oc96, c2.w];
+        out.bad = __bad(); return out;
+      });
+      check(r.moved && r.held, '9. переезд за границу — дети ждут согласия', r);
+      check(r.after && Math.abs(r.after[0] - 1000 * r.fx) < 2 && r.after[2] === 'pl', '9. после переезда долг пересчитан по курсу один раз', r);
+      check(r.join && r.join[0] === r.after[0] && r.join[1] === r.after[1] && r.join[2] === 'pl' && r.join[3] === 'player', '9. после согласия долги и валюта — живого дела, второго пересчёта нет', r);
+      check(r.bad && !r.bad.length && !errors.length, '9. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+
+    // ---------- 10. Вы в другой стране; сумма в окне ----------
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 472 });
+      const r = await ev(pg, () => {
+        const out = {}, ids = __ex('player'), P = s.people.find(p => p.id === ids.P), a = s.people.find(p => p.id === ids.a);
+        finish27581(P.id, P.id, 'deal'); __close();
+        __month(); s.country = 'fr'; s.housing.country = 'fr'; s.housing.city = cities.fr[0]; __month();
+        P.city18 = (cities.es || []).find(x => x !== a.city18); __month(true);
+        out.noWin = !s.cust446?.out?.[P.id] && !/Переезд детей/.test(document.querySelector('#modal')?.open ? document.querySelector('#modal h2')?.innerText || '' : '');
+        __close(); __month();
+        out.follow = a.city18 === P.city18;
+        const ids2 = __ex('player'), Q = s.people.find(p => p.id === ids2.P);
+        moveHome('rent', __otherCity(), 'center'); __close();
+        const line = lines27514().out.find(l => l.id === 'alim27581:' + Q.id);
+        mvMenu446(Q.id);
+        out.hint = __btn(/^Пусть дети живут/)?.innerText || '';
+        out.line = line ? money(line.v) : '';
+        __close();
+        out.bad = __bad(); return out;
+      });
+      check(r.noWin && r.follow, '10. вы в другой стране — окна нет, дети едут за вторым родителем', r);
+      check(r.line && r.hint.replace(/\s/g, '').includes(r.line.replace(/\s/g, '')), '10. сумма алиментов в окне — та же, что в строке «Финансов»', r);
+      check(r.bad && !r.bad.length && !errors.length, '10. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
 

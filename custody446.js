@@ -125,9 +125,9 @@ function askP446(E,m){
  const x=A.base+(fin446(E?.bond,50)-50)/A.bond+(fin446(i.trust,50)-50)/A.trust-fin446(i.strain)/A.strain-(abroad446(m)?A.abroad:A.city);
  return clamp446(x,A.min,A.max);
 }
-function lawM446(){try{if(typeof law27581==='function')return fin446(law27581().m,.5);}catch(e){}return .5;}
+function lawM446(cc){try{if(typeof law27581==='function')return fin446(law27581(cc||s.country).m,.5);}catch(e){}return .5;}
 function courtP446(kind,E,kids,m){
- const K=C446.court;let x=s.gender==='f'?lawM446():1-lawM446();
+ const K=C446.court,L=lawM446(m?.from?.cc);let x=s.gender==='f'?L:1-L; // суд — в стране детей
  if(kind==='mv')x+=K.lived+(abroad446(m)?K.moveAbroad:K.moveCity);
  else x+=K.away+(abroad446(m)?K.abroad:0);
  const old=kids.filter(k=>fin446(k.age)>=10);
@@ -157,6 +157,7 @@ function needAsk446(p,from){
  try{if(typeof awayLong289==='function'&&awayLong289(p))return null;}catch(e){}
  const E=otherParent446(p);if(!E||fin446(E.age)<18)return null;
  if(E.country!==from.country||homeWith446(E)||jailed446(E))return null;
+ try{if(typeof episode410==='function'&&episode410(E))return null;}catch(e){} // на контракте за границей — не «в стране»
  if(s.country===E.country&&cityOf446(E)===residenceCity())return null;
  return E;
 }
@@ -198,10 +199,13 @@ function hold446(held,snap,from){
   if(c){c.st='done';c.w=E.id;c.how='move446';c.done=t;c.kids=[...new Set([...(c.kids||[]),...ids])];delete c.refused;}
   else C[E.id]={t,st:'done',w:E.id,how:'move446',kids:ids,n:0,prev:null,done:t};
   set341_446(C[E.id]);
-  z.mv[E.id]={t,until:t+C446.wait,kids:ids,had,from:{cc:from.cc,city:from.city},to:{cc:s.country,city:residenceCity()},n:0};
+  // Питомец ребёнка остаётся с ребёнком: у второго родителя (уход платит он).
+  const pets=[];
+  for(const pet of s.pets||[]){const h=pet?.alive!==false&&pet?.household183;if(!h||!ids.includes(h.owner)||h.keeper!=='player')continue;pets.push({id:pet.id,keeper:h.keeper,payer:h.payer});h.keeper=E.id;h.payer=E.id;h.country=E.country;h.city=ec||h.city;}
+  z.mv[E.id]={t,until:t+C446.wait,kids:ids,pets,had,from:{cc:from.cc,city:from.city},to:{cc:s.country,city:residenceCity()},n:0};
   z.loc[E.id]={cc:E.country,city:ec};
   delete z.out[E.id];
-  const o={P:E.name,K:names446(kids),C:placeText446(s.country,residenceCity())},gg=g446(E,kids[0]);
+  const o={P:E.name,K:names446(kids),C:placeText446(s.country,residenceCity()),W:from.cc!==s.country?T446.mv.wCountry:T446.mv.wCity},gg=g446(E,kids[0]);
   rec446('a',fill446(T446.mv.recHold,o,gg),fill446(num446(T446.mv.recHoldText,kids),o,gg));
   queue446({type:'cust446',k:'mv',n:E.id,t});
  }
@@ -221,10 +225,11 @@ function joinState446(id,m){
  if(cur){
   // На месте, тем же объектом: прогноз 275.81 держит ссылку на дело.
   const keep=JSON.parse(JSON.stringify(cur));undo.push(()=>{for(const k of Object.keys(cur))delete cur[k];Object.assign(cur,keep);});
-  if(m.had){const n=JSON.parse(JSON.stringify(m.had));for(const f of ['owed','exOwed','paid','owed341','enf341'])if(cur[f]!=null)n[f]=cur[f];for(const k of Object.keys(cur))delete cur[k];Object.assign(cur,n);}
+  if(m.had){const n=JSON.parse(JSON.stringify(m.had));for(const f of ['owed','exOwed','paid','owed341','enf341','enfTot341','oc96'])if(cur[f]!=null)n[f]=cur[f]; /* валюта и долги — живого дела: 275.96 уже пересчитал их по курсу */for(const k of Object.keys(cur))delete cur[k];Object.assign(cur,n);}
   else cur.st='over'; // дела не было: «закрыто» (долг, если набежал, остаётся в деле)
  }
  for(const k of kidsList446(m.kids)){const a=k.country,b=k.city18;undo.push(()=>{k.country=a;k.city18=b;});k.country=s.country;k.city18=residenceCity();}
+ for(const x of m.pets||[]){const pet=(s.pets||[]).find(q=>q&&q.id===x.id&&q.alive!==false),h=pet?.household183;if(!h)continue;const o={...h};undo.push(()=>{for(const k of Object.keys(h))delete h[k];Object.assign(h,o);});h.keeper=x.keeper;h.payer=x.payer;h.country=s.country;h.city=residenceCity();}
  return ()=>{for(const u of undo.reverse())u();};
 }
 // Дети остаются с вами (второй родитель переезжает без них): дело 275.81 «живут с вами», алименты от него.
@@ -236,6 +241,14 @@ function stayState446(id,m,d){
  cur.inc0=fin446(d?.inc0);cur.cc=d?.cc||cur.cc;cur.w0=fin446(d?.w0,1)||1;
  for(const k of kidsList446(m.kids)){const a=k.country,b=k.city18;undo.push(()=>{k.country=a;k.city18=b;});k.country=s.country;k.city18=residenceCity();}
  return ()=>{for(const u of undo.reverse())u();};
+}
+// Ребёнок переехал в другую страну: школа новой страны, государственная, оценки ниже (как relocateWithFamily).
+function schoolMove446(kids,cc0){
+ for(const k of kids){
+  if(cc0.get(k.id)===k.country||!k.school||typeof k.school!=='object')continue;
+  k.school.country=k.country;k.school.type='public';
+  if(Number.isFinite(k.school.grades))k.school.grades=Math.max(0,Math.min(100,k.school.grades-5));
+ }
 }
 function mvLive446(id){
  const z=rd446(),m=z?.mv?.[id];if(!m||!on446())return null;
@@ -254,8 +267,9 @@ function outLive446(id){
 function after446(){try{save();}catch(e){}try{render();}catch(e){}}
 function join446(id,how){
  const z=rd446(),m=z?.mv?.[id];if(!m)return;
- const E=living446(id),kids=kidsList446(m.kids);
+ const E=living446(id),kids=kidsList446(m.kids),cc0=new Map(kids.map(k=>[k.id,k.country]));
  joinState446(id,m);delete z.mv[id];unqueue446('mv',id);
+ schoolMove446(kids,cc0);
  const o={P:E?.name||'',K:names446(kids),C:placeText446(s.country,residenceCity())},gg=g446(E,kids[0]),T=T446.mv;
  if(how==='yes')rec446('a',fill446(T.recYes,o,gg),fill446(num446(T.recYesText,kids),o,gg));
  else if(how==='court')rec446('a',fill446(T.recWin,o,gg),fill446(num446(T.recWinText,kids),o,gg));
@@ -282,8 +296,10 @@ function goOut446(id,how){
 function stay446(id,how,d){
  const z=rd446(),m=z?.out?.[id];if(!m)return;
  const E=living446(id),kids=kidsList446(m.kids);
+ const cc0=new Map(kids.map(k=>[k.id,k.country]));
  stayState446(id,m,d||{inc0:inc446(E),cc:E?.country,w0:idxW446(E?.country)});
  delete z.out[id];unqueue446('out',id);
+ schoolMove446(kids,cc0);
  const o={P:E?.name||'',K:names446(kids)},gg=g446(E,kids[0]),T=T446.out;
  const [h,x]=how==='court'?[T.recWin,T.recWinText]:[T.recStay,T.recStayText];
  rec446('a',fill446(h,o,gg),fill446(num446(x,kids),o,gg));
@@ -313,9 +329,9 @@ function pctD446(p){try{return typeof pct436==='function'?pct436(p):Math.round(p
 function whenD446(t){try{return typeof month273==='function'&&typeof monthOf273==='function'?month273(t,monthOf273):'';}catch(e){return '';}}
 function mvMenu446(id){
  const L=mvLive446(id);if(!L)return;
- const {m,E,kids}=L,T=T446.mv,gg=g446(E,kids[0]),o={P:E.name,K:names446(kids),C:placeText446(s.country,residenceCity())},f=x=>fill446(x,o,gg);
+ const {m,E,kids}=L,T=T446.mv,gg=g446(E,kids[0]),o={P:E.name,K:names446(kids),C:placeText446(s.country,residenceCity()),W:abroad446(m)?T.wCountry:T.wCity},f=x=>fill446(x,o,gg);
  const fee=courtFee446(),short=Math.max(0,fee-Math.max(0,fin446(s.cash)));
- let out=0;try{out=fin446(own27514())*(typeof share27581==='function'?share27581(kids.length):0);}catch(e){out=0;}
+ let out=0;try{out=fin446(alimCase27581(id,cases446()[id]).out);}catch(e){out=0;} // та же функция, что спишет (с минимумом 341)
  const opts=[];
  if(!m.court){
   if(m.no)opts.push({label:f(T.ask),hint:f(T.askNo),disabled:true,why:f(T.askNo),fn:()=>{}});
@@ -342,7 +358,7 @@ function askDo446(id,ok){
  m.n=fin446(m.n)+1;
  if(ok){join446(id,'yes');return after446();}
  m.no=1;fx446(null,E,C446.fx.askNo,'ask|'+id+'|'+m.t);
- rec446('a',fill446(T446.mv.recNo,{P:E.name}),fill446(T446.mv.recNoText,{P:E.name},g446(E,kids[0])));
+ rec446('a',fill446(T446.mv.recNo,{P:E.name}),fill446(num446(T446.mv.recNoText,kids),{P:E.name},g446(E,kids[0])));
  after446();
  return mvMenu446(id);
 }
@@ -373,9 +389,12 @@ function detectOut446(){
   const c=C[id];if(c.st!=='done'||!c.w||c.w==='player'||c.w!==id)continue;
   if(z.out[id]||z.mv[id])continue;
   const E=living446(id),loc=z.loc[id];if(!E||!loc)continue;
+  // Вы в другой стране, чем дети, под стражей, или второй родитель переехал в ваш город — дети едут за ним (275.81/275.83).
+  if(loc.cc!==s.country||(typeof courtCustody94==='function'&&courtCustody94()))continue;
   try{if(typeof together27581==='function'&&together27581(id))continue;}catch(e){}
   const cur={cc:E.country,city:cityOf446(E)};
   if(loc.cc===cur.cc&&loc.city===cur.city)continue;
+  if(cur.cc===s.country&&cur.city===residenceCity())continue;
   const kids=kidsList446(c.kids).filter(k=>{try{if(typeof awayLong289==='function'&&awayLong289(k))return false;}catch(e){}return k.country===loc.cc&&(k.city18||'')===(loc.city||'');});
   if(!kids.length)continue;
   const t=t446();
@@ -387,7 +406,7 @@ if(B446.month27581)month27581=function(...a){
  if(!on446()||!rd446())return B446.month27581.apply(this,a);
  try{detectOut446();}catch(e){console.error(e);}
  const keep=[];
- try{for(const id of Object.keys(rd446().out||{}))for(const k of kidsList446(rd446().out[id].kids))keep.push([id,k,k.country,k.city18]);}catch(e){}
+ try{for(const w of ['out','mv'])for(const id of Object.keys(rd446()[w]||{}))for(const k of kidsList446(rd446()[w][id].kids))keep.push([id,k,k.country,k.city18]);}catch(e){}
  try{return B446.month27581.apply(this,a);}
  finally{
   // Пока вы не ответили, дети за вторым родителем не едут (если дело то же и он жив).
@@ -469,7 +488,7 @@ function spMonth446(first){
   const X=mate446(E),prev=z.sp[E.id];
   if(!X){if(prev)delete z.sp[E.id];continue;}
   if(prev&&prev.x===X.id)continue;
-  z.sp[E.id]={x:X.id,t};
+  z.sp[E.id]={x:X.id,t:first?t-999:t}; // пара до снимка — давняя: сцен «новый взрослый» о ней нет
   if(first)continue;
   const gx=X.gender==='f'?'f':'m',o=spVars446(E,X,kids),gg=g446(E,kids[0]);
   const withE=kids.some(k=>{try{return typeof with27581==='function'&&with27581(k)?.id===E.id;}catch(e){return false;}});
@@ -511,7 +530,7 @@ function month446(){
   if(!mvLive446(id)){delete z.mv[id];unqueue446('mv',id);continue;}
   // Вернулись туда, где дети: снова живут с вами.
   const kids=kidsList446(m.kids);
-  if(kids.length&&kids.every(k=>k.country===s.country&&(k.city18||'')===residenceCity())){join446(id,'back');continue;}
+  if(kids.length&&m.from&&s.country===m.from.cc&&residenceCity()===m.from.city&&kids.every(k=>k.country===s.country&&(k.city18||'')===residenceCity())){join446(id,'back');continue;}
   if(m.court){if(t>=m.court.due){if(m.court.ok)join446(id,'court');else leave446(id,'court');}continue;}
   if(t>=m.until)leave446(id,'late');
  }
@@ -618,6 +637,29 @@ if(B446.openDecision24)openDecision24=function(kind,id,...a){
 };
 if(B446.dismissKind59)dismissKind59=function(ref,...a){return ref?.kind==='cust446'?(decisionActive24(ref)?'snooze':null):B446.dismissKind59.call(this,ref,...a);};
 if(B446.topic270)topic270=function(ref,q,...a){return ref?.kind==='cust446'?'cust446:'+ref.id:B446.topic270.call(this,ref,q,...a);};
+
+// ---------- починка 270 и родительный ----------
+// Дети у второго родителя (275.81) и ждущие ответа 446 — не «потерянные»: 270 не переносит их к вам сам.
+if(typeof familyStrayChildren270==='function'){
+ const b=familyStrayChildren270;
+ familyStrayChildren270=function(...a){
+  const r=b.apply(this,a);
+  try{
+   if(!lab446()||!Array.isArray(r)||!s)return r;
+   const z=rd446(),wait=new Set();
+   for(const w of ['out','mv'])for(const id of Object.keys(z?.[w]||{}))for(const k of z[w][id].kids||[])wait.add(k);
+   return r.filter(p=>!wait.has(p.id)&&!(typeof with27581==='function'&&with27581(p)));
+  }catch(e){console.error(e);return r;}
+ };
+}
+if(typeof kinGenitive2757==='function'){
+ const b=kinGenitive2757;
+ kinGenitive2757=function(label,...a){
+  const m=/^(Отчим|Мачеха) (ваш\S+ \S+)$/.exec(String(label||''));
+  if(m&&lab446()){const g=T446.labelGen[m[1]==='Отчим'?'m':'f'],tail=m[2];return g+' '+(T446.labelGenTail[tail]||tail);}
+  return b.call(this,label,...a);
+ };
+}
 
 // ---------- продолжение 274 ----------
 if(B446.transformLife274)transformLife274=function(F,O,...rest){
