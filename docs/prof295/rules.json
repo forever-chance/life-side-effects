@@ -35,7 +35,17 @@
    "masseur": {"months": 4, "hours": 8, "fee": 0.007},
    "coach": {"months": 3, "hours": 6, "fee": 0.005},
    "langteacher": {"months": 2, "hours": 10, "fee": 0.012},
-   "inclusiontutor": {"months": 3, "hours": 6, "fee": 0.004}
+   "inclusiontutor": {"months": 3, "hours": 6, "fee": 0.004},
+   "plumber": {"months": 4, "hours": 6, "fee": 0.006},
+   "hvac": {"months": 4, "hours": 6, "fee": 0.007},
+   "jeweler": {"months": 6, "hours": 8, "fee": 0.01},
+   "tractor": {"months": 3, "hours": 6, "fee": 0.005},
+   "fisher": {"months": 1, "hours": 8, "fee": 0.003},
+   "oilop": {"months": 2, "hours": 8, "fee": 0.006},
+   "miner": {"months": 1, "hours": 8, "fee": 0.003},
+   "patternmaker": {"months": 6, "hours": 8, "fee": 0.008},
+   "garmenttech": {"months": 6, "hours": 8, "fee": 0.008},
+   "foodtech": {"months": 4, "hours": 8, "fee": 0.007}
   }
  },
  "license": {
@@ -68,7 +78,10 @@
    "langteacher": {"how": "допуск учителя", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "Н"},
    "schoolpsych": {"how": "регистрация психолога", "fee": 0.01, "months": 2, "chance": 0.9, "conf": "Н"},
    "socialpedagogue": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"},
-   "guardianship": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"}
+   "guardianship": {"how": "регистрация социального работника", "fee": 0.005, "months": 2, "chance": 0.95, "conf": "Н"},
+   "plumber": {"how": "экзамен на допуск сантехника", "fee": 0.006, "months": 2, "chance": 0.75, "retry": 3, "conf": "С"},
+   "hvac": {"how": "допуск к работе с хладагентами", "fee": 0.005, "months": 1, "chance": 0.8, "retry": 3, "conf": "С"},
+   "tractor": {"how": "экзамен на права тракториста", "fee": 0.004, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"}
   },
   "countries": {
    "doctor": {
@@ -403,6 +416,17 @@
     "za": {"how": "регистрация в SACSSP", "months": 2, "chance": 0.97, "conf": "В"},
     "ae": {"how": "регистрация в министерстве", "months": 1, "chance": 0.95, "conf": "С", "src": "384: по памяти"},
     "ph": {"how": "экзамен социальных работников PRC", "months": 3, "chance": 0.7, "conf": "С", "src": "397: Комиссия по профессиональному регулированию (PRC), по памяти"}
+   },
+   "plumber": {
+    "us": {"how": "экзамен на лицензию сантехника", "chance": 0.6, "retry": 3, "conf": "С", "src": "441: journeyman plumber license, по памяти"},
+    "de": {"how": "экзамен подмастерья в ремесленной палате", "chance": 0.85, "conf": "С", "src": "441: Gesellenprüfung, по памяти"}
+   },
+   "hvac": {
+    "us": {"how": "сертификат на работу с хладагентами", "months": 1, "chance": 0.75, "conf": "С", "src": "441: EPA 608, по памяти"},
+    "uk": {"how": "сертификат на работу с фреоном", "months": 1, "chance": 0.85, "conf": "С", "src": "441: F-Gas, по памяти"}
+   },
+   "tractor": {
+    "de": {"how": "экзамен на права категории T", "chance": 0.85, "conf": "С", "src": "441: Führerschein Klasse T, по памяти"}
    }
   }
  }

@@ -31,7 +31,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
 const note = t => console.log('     ' + t);
 // 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
-const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */, 'prof441-data.js' /* 441: рабочие */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 async function openGame(browser, { no295 = false, seed = 2950 } = {}) {
@@ -103,7 +103,7 @@ function helpers() {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('prof295-data.js'), j = order.indexOf('prof295.js'), boot = order.indexOf('bootstrap61.js');
       check(d >= 0 && j === d + 1 && require('./order_check').tail(order, j, boot) /* 275.75: общая проверка порядка */ /* 275.60: за ними — только точечные 2756x+ */ && order.indexOf('inflation294.js') < d && order.indexOf('prof290.js') < d, 'index.html: prof295-data.js и prof295.js последними перед bootstrap61.js (после inflation294.js и prof290.js)', order.slice(Math.max(0, d - 3), j + 2));
-      check(/prof295-data\.js\?v=(295|34[6-9]|3[5-9]\d)"/.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
+      check(/prof295-data\.js\?v=(295|34[6-9]|3[5-9]\d|4\d\d)"/ /* 441: и 4xx */.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof295-data.js', 'prof295.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту');
       check(/'life-offline-(29[5-9]|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш 295 или новее');
