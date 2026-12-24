@@ -192,14 +192,18 @@ function events459(z, ids) {
 function estate459(e, ids) {
  const q = (typeof estates58 === 'function' ? estates58().cases || [] : []).find(c => c.person === e.who);
  const heirs = (q?.heirs || []).map(h => person459(h.person)).filter(p => p && ids.has(p.id) && fin459(p.age) >= C459.adult);
+ let best = null;
  for (let i = 0; i < heirs.length; i++) for (let j = i + 1; j < heirs.length; j++) {
   const a = heirs[i], b = heirs[j], L = link459(a, b);
   if (!L || L.k !== 'blood' || L.n !== 2) continue;
-  let p = C459.estate.p; if (grudge459(a, b)) p *= 1.5; if (traits459(a).includes('trait-19') || traits459(b).includes('trait-19')) p *= 1.4;
-  if (h459('estate|' + e.id + '|' + key459(a.id, b.id)) >= p) continue;
-  const D = C459.estate.d, d = D[0] + Math.floor(h459('ed|' + e.id + '|' + key459(a.id, b.id)) * (D[1] - D[0] + 1));
-  const cur = rel459v(a, b); shift459(a, b, Math.min(-20, -d - cur), 'estate'); // до −d: ссора, а не просто холодок
+  let p = 1; if (grudge459(a, b)) p *= 1.5; if (traits459(a).includes('trait-19') || traits459(b).includes('trait-19')) p *= 1.4;
+  const u = h459('estate|' + e.id + '|' + key459(a.id, b.id)) / p;
+  if (!best || u < best[0]) best = [u, a, b];
  }
+ // Одно дело — не больше одной ссоры: пара с самым «злым» броском, шанс — один на дело.
+ if (!best || h459('estate|' + e.id) >= C459.estate.p) return;
+ const [, a, b] = best, D = C459.estate.d, d = D[0] + Math.floor(h459('ed|' + e.id) * (D[1] - D[0] + 1));
+ const cur = rel459v(a, b); shift459(a, b, Math.min(-20, -d - cur), 'estate'); // до −d: ссора, а не просто холодок
 }
 // Наследство: дела estates58, где наследники уже названы (через 3 месяца после смерти), — один раз на дело.
 function estates459(z, ids) {
@@ -244,8 +248,8 @@ function quarrel459(z, list, t) {
   const u = h459('q|' + y + '|' + key459(a.id, b.id));
   if (p > 0 && (!best || u / p < best[0])) best = [u / p, a, b, gap];
  }
- let yr = C459.quarrel.year; try { if (typeof freq277 === 'function') yr *= fin459(freq277('rel459'), 1); } catch (e) {}
- if (!best || h459('qy|' + y) >= yr) return;
+ const yr = C459.quarrel.year; // без темпа и «тихого года» 277: ссор в семье и так немного
+ if (!best || (h459('qy|' + y) + h459('qz|' + (y * 7 + 3))) % 1 >= yr) return; // сумма двух — ровнее одного хеша
  const [, a, b, gap] = best, D = C459.quarrel.d, d = D[0] + Math.floor(h459('qd|' + y + '|' + key459(a.id, b.id)) * (D[1] - D[0] + 1));
  const why = gap > .6 ? 'views' : pick459(X459.quarrelWhy, 'qw|' + y + '|' + key459(a.id, b.id));
  const cur = rel459v(a, b); shift459(a, b, Math.min(-20, -d - cur), why);
