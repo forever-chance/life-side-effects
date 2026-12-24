@@ -179,6 +179,11 @@ run verify281_illness env INF=off node tools/verify281_illness.js
 run passport node tools/country_passport.js --check
 run verify349_tables.inf node tools/verify349_tables.js
 run verify349_tables env INF=off node tools/verify349_tables.js
+# 338–347 (без своих строк до 459): забота о пожилых, родня, события семьи, круги общения.
+run verify338_elder env INF=off node tools/verify338_elder.js
+run verify339_kin env INF=off node tools/verify339_kin.js
+run verify340_family env INF=off node tools/verify340_family.js
+run verify347_circles env INF=off node tools/verify347_circles.js
 # 353: окна-карточки, отмена заявок, «Уволиться в конце месяца» — с индексом и INF=off.
 run verify353_windows.inf node tools/verify353_windows.js
 run verify353_windows env INF=off node tools/verify353_windows.js
@@ -379,6 +384,9 @@ run verify437_culture env INF=off node tools/verify437_culture.js
 # 445 «Взгляды I»: вера (праздничный стол, свадьба, община), законы страны — подписать, акция с риском задержания, спор за столом, волонтёрство «Общественная инициатива».
 run verify445_views.inf node tools/verify445_views.js
 run verify445_views env INF=off node tools/verify445_views.js
+# 459 «Отношения людей между собой»: s.rel459, ссоры и примирение, окно «Помирить» (§7 — 70 лет жизни).
+run verify459_rel.inf node tools/verify459_rel.js
+run verify459_rel env INF=off YEARS=40 node tools/verify459_rel.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
