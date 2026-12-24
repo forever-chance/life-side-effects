@@ -36,12 +36,25 @@ function fill443(text, o = {}, p = null) {
   .replace(/<([^<>|]*)\|([^<>|]*)>/g, (_, m, f) => p?.gender === 'f' ? f : m)
   .replace(/\{([A-Za-z])\}/g, (m, k) => o[k] == null ? m : String(o[k]));
 }
+// Вариант текста: сначала непоказанные, не тот же, что в прошлый раз; память — s.fame443.tx (пишет месяц или показ).
+function pickTx443(key, arr, seed) {
+ if (!Array.isArray(arr)) return arr;
+ if (arr.length < 2) return arr[0];
+ const z = st443(), M = z ? (z.tx ??= {}) : {}, m = M[key] ??= { seen: [], last: -1 };
+ let free = arr.map((_, i) => i).filter(i => !m.seen.includes(i) && i !== m.last);
+ if (!free.length) { m.seen = []; free = arr.map((_, i) => i).filter(i => i !== m.last); }
+ const i = free[Math.floor(h443('tx|' + key + '|' + seed) * free.length) % free.length];
+ if (z) { m.seen.push(i); m.last = i; }
+ return arr[i];
+}
 function span443(a, k) { return a[0] + Math.floor(h443(k) * (a[1] - a[0] + 1)); }
 
 // ---------- 1. Мера ----------
 // Только чтение: ни creative47(), ни life61() (они заводят состояние) — прямо по s.
+function lvlW443(lv, tab) { const T = tab || C443.work.w; const i = Math.max(0, Math.min(T.length - 1, Math.round(fin443(lv, 1)))); return fin443(T[i]); }
+function public443(track) { try { return typeof publicNames61 === 'object' && !!publicNames61?.[track]; } catch (e) { return false; } }
 function fame443(t) {
- const out = { lv: 0, score: 0, src: [], parts: {}, world: false };
+ const out = { lv: 0, score: 0, src: [], parts: {}, world: false, big: false, local: 0 };
  if (typeof s === 'undefined' || !s) return out;
  t = Number.isFinite(t) ? t : t443();
  const C = C443, P = out.parts;
@@ -49,17 +62,18 @@ function fame443(t) {
  let best = 0, other = 0;
  for (const v of Object.values(s.reputation262 || {})) { const x = Math.max(0, fin443(v?.value, 1) - 1); if (x > best) { other += best; best = x; } else other += x; }
  P.rep = Math.min(C.rep.max, (best + other * C.rep.other) * C.rep.k);
- // Работы 47, полный метр 327, отзывы 313.
+ // Работы 47 — только публичные направления (кино, театр, выставки, музыка) и с весом по уровню 184; полный метр 327;
+ // отзывы 313 — по уровню работы (у маленьких заказов рецензии почти ничего не значат).
  let wk = 0, fl = 0, rv = 0;
  for (const w of s.creative47?.works || []) {
-  if (!w) continue;
+  if (!w || !public443(w.track)) continue;
   const a = fade443(t, w.tick);
-  if (w.kind === 'paid') wk += a * (C.work.paid + C.work.lvl * Math.max(0, fin443(w.level184, 1) - 2));
+  if (w.kind === 'paid') wk += a * lvlW443(w.level184);
   try { if (typeof film327 === 'function' && film327(w)) fl += a * C.film.k; } catch (e) {}
-  if (w.rev313?.done) rv += a * fin443(C.review[w.rev313.tone]);
+  if (w.rev313?.done) rv += a * fin443(C.review[w.rev313.tone]) * lvlW443(w.level184, C.review.w);
  }
  // Книги 326.
- let bk = 0, tr = 0;
+ let bk = 0, tr = 0, bigBook = false;
  for (const p of s.creative27?.projects || []) {
   if (!p || p.status !== 'published') continue;
   const a = fade443(t, p.released);
@@ -68,33 +82,41 @@ function fame443(t) {
   const trs = (p.seg326 || []).filter(g => g && g.k === 'tr').length;
   tr += trs; bk += a * trs * C.book.tr;
   if (p.film326?.st === 'film') bk += a * C.book.film;
-  if (p.rev313?.done) rv += a * fin443(C.review[p.rev313.tone]);
+  if (n >= C.big.sold || trs > 0 || p.film326?.st === 'film') bigBook = true;
+  if (p.rev313?.done) rv += a * fin443(C.review[p.rev313.tone]) * (n >= C.big.sold ? 1 : C.review.smallBook);
  }
  P.work = Math.min(C.work.max, wk); P.film = Math.min(C.film.max, fl); P.review = Math.min(C.review.max, rv); P.book = Math.min(C.book.max, bk);
  // Роли в труппе 328.
  let st = 0; for (const x of s.stage328?.tr?.past || []) st += fade443(t, x?.t) * C.staff.k;
  P.staff = Math.min(C.staff.max, st);
- // Айдол 354/367.
- let pop = 0; const z = s.idol;
+ // Айдол 354/367 — его знают там, где группа.
+ let pop = 0, idolHere = false; const z = s.idol;
  if (z && (z.v === 354 || z.cc)) {
   if (z.stage === 'artist') {
    try { pop = z.cc === 'jp' && typeof pop367 === 'function' ? fin443(pop367(t)) : typeof pop354 === 'function' ? fin443(pop354(t)) : .3; } catch (e) { pop = .3; }
-   P.idol = Math.min(C.idol.artist, pop * C.idol.artist);
+   P.idol = Math.min(C.idol.artist, pop * C.idol.artist); idolHere = z.cc === s.country && pop > 0;
   } else if (z.stage === 'trainee' || z.stage === 'debut') P.idol = C.idol.trainee;
   else if (z.stage === 'ex') P.idol = C.idol.ex * fade443(t, z.end?.t ?? z.end?.tick, 60);
  }
- // Узнаваемость 61.
- const E = s.life61?.exposure || {};
- P.expo = Math.min(C.expo.max, fin443(E[s.country]) * C.expo.k);
+ // Узнаваемость 61 — в стране, где вы живёте сейчас.
+ const E = s.life61?.exposure || {}, local = fin443(E[s.country]);
+ P.expo = Math.min(C.expo.max, local * C.expo.k);
  let foreign = 0; for (const [cc, v] of Object.entries(E)) if (cc !== s.country) foreign = Math.max(foreign, fin443(v));
  // След шума.
  let adj = 0; for (const a of s.fame443?.adj || []) adj += fin443(a?.v) * fade443(t, a?.t, C.adj.decay);
  P.adj = adj;
  let sc = 0; for (const v of Object.values(P)) sc += fin443(v);
  out.score = r443(cl443(sc, 0, 100));
- out.world = tr >= C.world.tr || pop >= C.world.pop || foreign >= C.world.foreign;
+ out.local = local;
+ // «Страна» — только у заметных: репутация «известное имя» или большой источник (полный метр, книга с тиражом,
+ // переводом или фильмом, роли в труппе, группа). «Мир» — известны и здесь, и за границей.
+ out.big = best + 1 >= C.big.rep || fl > 0 || bigBook || st >= C.big.staff || pop > 0;
+ out.world = (tr >= C.world.tr || pop >= C.world.pop || foreign >= C.world.foreign) && (local >= C.world.local || idolHere);
  let lv = 0; for (let i = 0; i < C.lv.length; i++) if (out.score >= C.lv[i]) lv = i + 1;
+ if (lv >= 2 && !out.big) lv = 1;
  if (lv === 3 && !out.world) lv = 2;
+ // Переехали туда, где вас не знают, — не выше «города», пока не узнают здесь.
+ if (lv >= 2 && local < C.local.min && !idolHere) lv = 1;
  out.lv = lv;
  out.src = Object.entries(P).filter(([k, v]) => k !== 'adj' && v >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ k, v: r443(v), label: X443.src[k] || k }));
  return out;
@@ -117,24 +139,44 @@ function extras443(z, L) {
  if (fin443(s.age) < 16 || s.dead) return;
  if (A.int.p[L] > 0 && !liveNote443(z, 'interview') && t - fin443(z.lastInterview, -99) >= A.int.gap[L] && h443('int|' + t) < A.int.p[L]) {
   z.lastInterview = t;
-  const I = X443.interview, txt = I[Math.min(I.length - 1, Math.max(0, L - 1))];
+  const txt = pickTx443('int', X443.interview, 'int|' + t);
   try { notice61('interview', 'Приглашение на интервью', txt, { country: s.country, city: residenceCity(), guests: [], fame443: L }, t + 3); } catch (e) { console.error(e); }
  }
  if (A.street.p[L] > 0 && !liveNote443(z, 'recognition') && t - fin443(z.lastStreet, -99) >= A.street.gap[L] && fin443(s.clock?.fatigue) <= 90 && h443('st|' + t) < A.street.p[L]) {
   z.lastStreet = t;
+  // Как прежнее узнавание 61 — зарисовка (правило fn 'recognition61'), а не обязательная запись notice61.
+  const on = typeof ctx277 !== 'undefined' && Array.isArray(ctx277);
+  if (on) ctx277.push('recognition61');
   try { notice61('recognition', 'Вас узнали на улице', X443.street, { fame443: L }, t + 1); } catch (e) { console.error(e); }
+  finally { if (on) { const i = ctx277.lastIndexOf('recognition61'); if (i >= 0) ctx277.splice(i, 1); } }
  }
 }
 if (B443.publicityMonth61) publicityMonth61 = function (...a) {
  if (!live443() || typeof life61 !== 'function') return B443.publicityMonth61.apply(this, a);
- const z = life61(), cc = s.country, L = attLv443();
- const first = !(z.lastMonth >= t443());
- const mul = C443.att.rec[L] ?? 1, e0 = fin443(z.exposure?.[cc]);
- if (e0 > 0 && mul !== 1) z.exposure[cc] = e0 * mul;
+ const z = life61(), cc = s.country, t = t443(), away = away443(t), L = attLv443();
+ const first = !(z.lastMonth >= t);
+ // Не дома (служба, стража, больница, поездка) — узнают не чаще обычного и своих приглашений нет.
+ let mul = C443.att.rec[L] ?? 1; if (away) mul = Math.min(1, mul);
+ const e0 = fin443(z.exposure?.[cc]);
+ // Прибавки addExposure61 внутри месяца (новая работа, интервью) копятся отдельно: потолок 100 у прежней функции
+ // считал бы их от умноженного числа и съедал.
+ let add = 0;
+ const baseAdd = typeof addExposure61 === 'function' ? addExposure61 : null;
+ const scale = e0 > 0 && mul !== 1;
+ if (scale) z.exposure[cc] = e0 * mul;
+ if (baseAdd) addExposure61 = function (country, amount, ...r) {
+  if (country !== cc) return baseAdd.call(this, country, amount, ...r);
+  const v = Math.max(0, fin443(amount)); add += v;
+  z.score = Math.min(100, fin443(z.score) + v);
+  z.exposure[cc] = Math.min(100, fin443(z.exposure[cc]) + v); // внутри месяца бросок видит прибавку
+ };
  let out;
  try { out = B443.publicityMonth61.apply(this, a); }
- finally { if (e0 > 0 && mul !== 1) z.exposure[cc] = r443(cl443(fin443(z.exposure[cc]) - e0 * mul + e0, 0, 100), 1000); }
- if (first) try { extras443(z, L); } catch (e) { console.error(e); }
+ finally {
+  if (baseAdd) addExposure61 = baseAdd;
+  if (scale || add) z.exposure[cc] = r443(Math.min(100, e0 + add), 1000);
+ }
+ if (first && !away) try { extras443(z, L); } catch (e) { console.error(e); }
  return out;
 };
 
@@ -171,6 +213,7 @@ function cands443(z, t, F) {
   if (!sceneOk443(k, z, t, F)) continue;
   const seen = z.seen?.[k];
   if (seen != null && t - seen < fin443(C443.scene.again[k], 60)) continue;
+  if (fin443(z.cnt?.[k]) >= fin443(C443.scene.life?.[k], 99)) continue;
   out.push(k);
  }
  return out;
@@ -250,7 +293,9 @@ function apply443(z, q, fx, t) {
  else if (sc === 'more' && z.sc) { if (!z.sc.more) { z.sc.more = 1; z.sc.until = t + S.more; } else { z.sc.st = 'done'; z.sc.end = t; } }
 }
 // Подстановки сцены: {N} — партнёр, <м|ж> — по полу человека сцены. 444 добавляет ребёнка ({C}).
-function sceneVars443(q) { const P = partner443(); return { o: { N: P?.name || '' }, p: P }; }
+function given443(p) { try { return typeof given27536 === 'function' ? given27536(p) : String(p?.name || '').split(/\s+/)[0]; } catch (e) { return p?.name || ''; } }
+window.given443 = given443;
+function sceneVars443(q) { const P = partner443(); return { o: { N: P ? given443(P) : '' }, p: P }; }
 window.sceneVars443 = sceneVars443;
 function decide443(q, o, ok) {
  const S = X443.sc[q.k], z = st443(); if (!S || !z) return;
@@ -259,7 +304,8 @@ function decide443(q, o, ok) {
  const V = sceneVars443(q);
  apply443(z, q, fx, t);
  const R = S.r || {};
- const text = o.p != null ? (R[o.k + '_' + (ok ? 'ok' : 'no')] ?? R[ok ? 'ok' : 'no']) : R[o.k];
+ const rk = o.p != null ? (R[o.k + '_' + (ok ? 'ok' : 'no')] != null ? o.k + '_' + (ok ? 'ok' : 'no') : ok ? 'ok' : 'no') : o.k;
+ const text = pickTx443(q.k + '|' + rk, R[rk], q.t);
  (z.picks ??= []).push({ k: q.k, o: o.k, ok: o.p != null ? !!ok : null, t });
  if (z.picks.length > 30) z.picks.splice(0, z.picks.length - 30);
  rec443('Известность · ' + S.t, fill443(text || '', V.o, V.p));
@@ -272,7 +318,7 @@ function build443(q) {
   if (o.p != null && typeof chanceOpt436 === 'function') opts.push(chanceOpt436(label, '443|' + q.k + '|' + q.t + '|' + o.k, o.p, ok => go(ok), { word: fill443(o.word, {}, P) }));
   else opts.push({ label, noTry351: true, fn: () => go(null) });
  }
- return { title: S.t, text: fill443(S.x, V.o, P), opts };
+ return { title: S.t, text: fill443(Array.isArray(S.x) ? S.x[fin443(q.xi)] ?? S.x[0] : S.x, V.o, P), opts };
 }
 function show443(v) {
  if (typeof nextCard273 !== 'undefined') {
@@ -293,7 +339,10 @@ function openWin443(q) {
  if (!z || !X443.sc[q.k] || away443(t) || idolNow443()) return skip();
  // Повод проверяется при показе: шлюз мог отложить окно.
  if (!sceneOk443(q.k, z, t, fame443(t))) return skip();
- if (q.shown443 == null) { q.shown443 = t; (z.seen ??= {})[q.k] = t; z.last = t; z.n = fin443(z.n) + 1; }
+ if (q.shown443 == null) {
+  q.shown443 = t; (z.seen ??= {})[q.k] = t; z.last = t; z.n = fin443(z.n) + 1; (z.cnt ??= {})[q.k] = fin443(z.cnt[q.k]) + 1;
+  const S = X443.sc[q.k]; if (Array.isArray(S.x)) q.xi = Math.max(0, S.x.indexOf(pickTx443(q.k + '|x', S.x, q.t)));
+ }
  return show443(build443(q));
 }
 window.openWin443 = openWin443;
@@ -326,7 +375,7 @@ if (B443.bioRows) bioRows = function (...a) {
   if (!on443() || !Array.isArray(rows) || !s || s.dead) return rows;
   const F = fame443();
   if (F.lv < 1) return rows;
-  const L = F.src.length ? fill443(X443.detail, { L: X443.levels[F.lv], S: F.src.map(x => x.label).join(', ') }) : X443.detailNone;
+  const L = F.src.length ? fill443(X443.detail, { L: X443.short[F.lv], S: F.src.map(x => x.label).join(', ') }) : X443.detailNone;
   rows.push(['fame443', X443.row, X443.levels[F.lv].charAt(0).toUpperCase() + X443.levels[F.lv].slice(1), L]);
  } catch (e) { console.error(e); }
  return rows;

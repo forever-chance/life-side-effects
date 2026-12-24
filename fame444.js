@@ -53,7 +53,7 @@ if (B444.partnerHit443) partnerHit443 = function (P, n, ...a) {
 };
 function fameYear444(P, t) { let n = 0; for (const r of Array.isArray(P?.why27547) ? P.why27547 : []) if (r && r[1] === 'fame' && t - r[0] < 12 && t - r[0] >= 0) n += fin444(r[2]); return n; }
 function press444(t) {
- if (t % 3 !== 0 || shade444(t)) return;
+ if (t % 3 !== 0 || shade444(t) || idol444() || away444(t)) return;
  const C = C444.press, L = fame443(t).lv;
  if (L < C.lv) return;
  let P = null; try { P = typeof currentPartner === 'function' ? currentPartner() : null; } catch (e) { P = null; }
@@ -83,9 +83,9 @@ if (B444.sceneVars443) sceneVars443 = function (q, ...a) {
  try {
   if (q?.k === 'school' || q?.k === 'family') {
    const K = kids444()[0], P = typeof partner443 === 'function' ? partner443() : null;
-   if (K) V.o.C = K.name;
+   if (K) V.o.C = typeof given443 === 'function' ? given443(K) : K.name;
    if (q.k === 'school') V.p = K || null;
-   else { const W = X444.who; V.o.W = (P && K ? W.both : P ? W.partner : W.kids).replace('{N}', P?.name || ''); }
+   else { const W = X444.who; V.o.W = (P && K ? W.both : P ? W.partner : W.kids).replace('{N}', P ? (typeof given443 === 'function' ? given443(P) : P.name) : ''); }
    V.kid = K || null;
   }
  } catch (e) { console.error(e); }
@@ -172,15 +172,27 @@ window.famRows443 = famRows443;
 
 // ---------- 3. Нагрузка недели и выгорание ----------
 function idol444() { const z = s?.idol; return !!z && ['trainee', 'debut', 'artist'].includes(z.stage); }
-function tasks444(tracks) { try { return (s.clock.tasks || []).some(x => x && x.kind === 'creativeWork47' && !['completed', 'cancelled'].includes(x.state) && tracks.includes(x.track)); } catch (e) { return false; } }
+// Идущий заказ — не на паузе, не закончен и не отменён.
+function tasks444(tracks) { try { return (s.clock.tasks || []).some(x => x && x.kind === 'creativeWork47' && !['completed', 'cancelled', 'paused'].includes(x.state) && tracks.includes(x.track)); } catch (e) { return false; } }
+function away444(t) {
+ try { if (typeof heroAway416 === 'function' && heroAway416(t)) return true; } catch (e) {}
+ try { if (typeof sickNow92 === 'function' && sickNow92()) return true; } catch (e) {}
+ return false;
+}
+// Декрет, больничный 284, отпуск за свой счёт 302 — ни гастролей, ни съёмок (и без s.job: заказы 47 тоже стоят).
+function off444(t) {
+ try { if (typeof parentalLeave54 === 'function' && parentalLeave54('player')) return true; } catch (e) {}
+ try { if (typeof sickMonth284 === 'function' && fin444(sickMonth284(t)?.days) > 0) return true; } catch (e) {}
+ try { if (typeof leaveNow302 === 'function' && leaveNow302(t)) return true; } catch (e) {}
+ return false;
+}
 function music444(t) {
  if (fin444(s.reputation262?.music?.value, 1) >= C444.week.tourRep) return true;
  return (s.creative47?.works || []).some(w => w && w.track === 'music' && w.kind === 'paid' && t - fin444(w.tick, -999) <= 12);
 }
 function hours444(t) {
  const out = { tour: 0, press: 0, total: 0 };
- if (!live444() || shade444(t) || idol444() || fin444(s.age) < 16) return out;
- try { if (typeof heroAway416 === 'function' && heroAway416(t)) return out; } catch (e) {}
+ if (!live444() || shade444(t) || idol444() || fin444(s.age) < 16 || away444(t) || off444(t)) return out;
  const L = fame443(t).lv; if (L < 2) return out;
  const W = C444.week;
  if (music444(t) && !tasks444(['music'])) out.tour = W.tour[L];
@@ -210,6 +222,7 @@ if (B444.week276) week276 = function (...a) {
 };
 function burnFame444() {
  if (!live444() || shade444()) return false;
+ try { if (typeof working2811 === 'function' && !working2811()) return false; } catch (e) { return false; }
  const t = t444(), H = hours444(t); if (H.total <= 0) return false;
  const sc = s.fame443?.sc;
  if (sc && sc.st === 'open') return true;

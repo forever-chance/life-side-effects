@@ -73,7 +73,6 @@ async function page(browser, { country = 'de', seed = 443, gender = 'm', on = tr
   return { pg, ctx, errors };
 }
 
-// Известный герой: репутация 262, узнаваемость 61, работы 47; lv — примерно уровень меры.
 async function famous(pg, lv) {
   return ev(pg, lv => {
     __adult();
@@ -83,21 +82,7 @@ async function famous(pg, lv) {
     z.score = [0, 20, 40, 70][lv]; z.exposure = { [s.country]: [0, 20, 45, 80][lv] };
     if (lv >= 3) z.exposure.us = 40;
     s.creative47 ??= { version: 1, works: [], offers: [], applications: [], market: null, last: -1 };
-    for (let i = 0; i < [0, 3, 8, 14][lv]; i++) s.creative47.works.push({ id: 'w443-' + i, track: 'music', kind: 'paid', tick: t - i * 3, quality: 70, level184: 3, title: 'Работа ' + i });
-    return typeof fame443 === 'function' ? fame443() : null;
-  }, lv);
-}
-
-async function famous(pg, lv) {
-  return ev(pg, lv => {
-    __adult();
-    const t = s.clock.ticks, rep = [1, 1.6, 2.3, 3][lv];
-    s.reputation262 = { music: { value: rep, last: t, awards: {} } };
-    const z = s.life61 ??= { serial: 0, notices: [], seen: {}, nextBills: 0, lastBlock: -24, lastStreet: -12, score: 0, exposure: {} };
-    z.score = [0, 20, 40, 70][lv]; z.exposure = { [s.country]: [0, 20, 45, 80][lv] };
-    if (lv >= 3) z.exposure.us = 40;
-    s.creative47 ??= { version: 1, works: [], offers: [], applications: [], market: null, last: -1 };
-    for (let i = 0; i < [0, 3, 8, 14][lv]; i++) s.creative47.works.push({ id: 'w444-' + i, track: 'music', kind: 'paid', tick: t - i * 3, quality: 70, level184: 3, title: 'Работа ' + i });
+    for (let i = 0; i < [0, 3, 8, 14][lv]; i++) s.creative47.works.push({ id: 'w444-' + i, track: 'music', kind: 'paid', tick: t - i * 3, quality: 70, level184: lv >= 3 ? 5 : 3, title: 'Работа ' + i });
     return typeof fame443 === 'function' ? fame443() : null;
   }, lv);
 }
@@ -182,7 +167,7 @@ async function family(pg) {
           const exp = chance436('443|' + k + '|' + q.t + '|' + o.k, o.p);
           const a0 = K.inner.affection, s0 = P.inner.strain, w0 = (P.why27547 || []).filter(x => x[1] === 'fame').length;
           const stop = __rand(); btn && btn.click(); const used = stop(); if ($('#modal').open) closeModal();
-          out[k] = { title, hasName: txt.includes(K.name) || txt.includes(P.name), hint: btn && btn.textContent.includes(exp.pct), ok: exp.ok, dA: K.inner.affection - a0, dS: P.inner.strain - s0, fameCause: (P.why27547 || []).filter(x => x[1] === 'fame').length > w0, used, last: s.log[0]?.title };
+          out[k] = { title, hasName: txt.includes(given443(K)) || txt.includes(given443(P)), full: txt.includes(K.name) || txt.includes(P.name), hint: btn && btn.textContent.includes(exp.pct), ok: exp.ok, dA: K.inner.affection - a0, dS: P.inner.strain - s0, fameCause: (P.why27547 || []).filter(x => x[1] === 'fame').length > w0, used, last: s.log[0]?.title };
         }
         // Повод при показе: без детей сцена «В школе знают» не приходит.
         const kid = s.people.find(p => p.id === ids.K); kid.age = 25;
@@ -190,7 +175,7 @@ async function family(pg) {
         out.gone = !$('#modal').open && !s.pending.length; if ($('#modal').open) closeModal();
         return out;
       }, ids);
-      check(r.school && /В школе знают/.test(r.school.title) && r.school.hasName && r.school.hint, '3. «В школе знают»: окно с именем ребёнка и шансом на кнопке', r.school);
+      check(r.school && /В школе знают/.test(r.school.title) && r.school.hasName && !r.school.full && r.school.hint, '3. «В школе знают»: окно с личным именем ребёнка и шансом на кнопке', r.school);
       check(r.school && (r.school.ok ? r.school.dA > 0 : r.school.dA < 0), '3. «Сходить в школу»: исход = число на кнопке, тепло ребёнка', r.school);
       check(r.family && /Семья в кадре/.test(r.family.title) && r.family.hint && (r.family.ok ? r.family.dS === 0 : r.family.dS > 0 && r.family.fameCause), '3. «Семья в кадре»: не сняли — напряжение партнёра с причиной «известность»', r.family);
       check(r.school.used === 0 && r.family.used === 0, '3. Math.random на ответы не тратится', [r.school.used, r.family.used]);
@@ -244,14 +229,14 @@ async function family(pg) {
         s.clock.tasks.push({ id: 't444', kind: 'creativeWork47', track: 'music', state: 'active', hours: 10, progress: 0, duration: 3 });
         const taskH = hours444(t); s.clock.tasks = s.clock.tasks.filter(x => x.id !== 't444');
         // Выгорание от славы: шум 443 при нагрузке.
-        const o0 = overNow2811(); s.fame443.sc = { st: 'open', t0: s.clock.ticks, apol: 0, cold: 0, next: 99 }; const o1 = overNow2811(); s.fame443.sc = null;
-        return { H, line, q444: q.fame444, same, idolH, taskH, o1 };
+        s.fame443.sc = { st: 'open', t0: s.clock.ticks, apol: 0, cold: 0, next: 99 }; const W = window.working2811; window.working2811 = () => false; const o0 = overNow2811(); window.working2811 = () => true; const o1 = overNow2811(); window.working2811 = W; s.fame443.sc = null;
+        return { H, line, q444: q.fame444, same, idolH, taskH, o0, o1 };
       });
       check(r.H.total > 0 && r.line && r.line.hours === r.H.total && /Гастроли и съёмки/.test(r.line.label) && r.q444 === r.H.total, '5. неделя 276: строка «Гастроли и съёмки», та же сумма — в schedule23', r);
       check(r.same, '5. отрисовка не пишет в s', r);
       check(r.idolH === 0, '5. у айдола своя строка 354 — 444 не добавляет', r);
       check(r.taskH.tour === 0 && r.taskH.press > 0, '5. идущий музыкальный заказ — без гастролей (без двойного счёта)', r.taskH);
-      check(r.o1 === true, '5. шум 443 при нагрузке — перегрузка для выгорания 281.1', r);
+      check(r.o1 === true && r.o0 === false, '5. шум 443 при нагрузке — перегрузка для выгорания 281.1, только при работе (working2811)', r);
       check(errors.length === 0, '5. без ошибок страницы', errors);
       await ctx.close();
     }

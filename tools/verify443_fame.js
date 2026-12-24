@@ -85,7 +85,7 @@ async function famous(pg, lv) {
     z.score = [0, 20, 40, 70][lv]; z.exposure = { [s.country]: [0, 20, 45, 80][lv] };
     if (lv >= 3) z.exposure.us = 40;
     s.creative47 ??= { version: 1, works: [], offers: [], applications: [], market: null, last: -1 };
-    for (let i = 0; i < [0, 3, 8, 14][lv]; i++) s.creative47.works.push({ id: 'w443-' + i, track: 'music', kind: 'paid', tick: t - i * 3, quality: 70, level184: 3, title: 'Работа ' + i });
+    for (let i = 0; i < [0, 3, 8, 14][lv]; i++) s.creative47.works.push({ id: 'w443-' + i, track: 'music', kind: 'paid', tick: t - i * 3, quality: 70, level184: lv >= 3 ? 5 : 3, title: 'Работа ' + i });
     return typeof fame443 === 'function' ? fame443() : null;
   }, lv);
 }
@@ -162,13 +162,13 @@ async function famous(pg, lv) {
         const { pg, ctx, errors } = await page(browser, { seed: 4430 + lv });
         await famous(pg, lv);
         const r = await ev(pg, () => {
-          let rec = 0, int = 0, own = 0; const R0 = s.reputation262.music.value, E0 = { ...life61().exposure };
+          let rec = 0, int = 0, own = 0; const R0 = s.reputation262.music.value;
           for (let i = 0; i < 120; i++) {
             const z = life61();
             const n0 = z.notices.length;
             __month();
             for (const q of z.notices.slice(n0)) { if (q.type === 'recognition') rec++; if (q.type === 'interview') int++; if (q.fame443 != null) own++; q.status = 'answered'; }
-            s.reputation262.music.value = R0; s.reputation262.music.last = s.clock.ticks; Object.assign(z.exposure, E0); // держим уровень
+            s.reputation262.music.value = R0; s.reputation262.music.last = s.clock.ticks; // держим уровень (узнаваемость не трогаем)
           }
           return { rec, int, own, lv: fame443().lv };
         });
@@ -179,6 +179,36 @@ async function famous(pg, lv) {
       console.log('     за 10 лет: город', JSON.stringify(low), '· мир', JSON.stringify(high));
       check(!low.error && !high.error && high.rec + high.int > (low.rec + low.int) * 1.5 && high.own > 0, '3. на уровне «мир» узнают и зовут на интервью заметно чаще, чем на уровне «город»', [low, high]);
       check(low.errors.length + high.errors.length === 0, '3. без ошибок страницы', [low.errors, high.errors]);
+      // Новая работа в месяце: прибавка узнаваемости 61 та же, что без флага (потолок 100 не съедает её).
+      const { pg: pg2, ctx: ctx2 } = await page(browser, { seed: 4438 });
+      await famous(pg2, 3);
+      const ex = await ev(pg2, () => {
+        const out = [];
+        for (const e0 of [80, 50, 98]) {
+          const snap = JSON.stringify(s), res = [];
+          for (const on of [1, 0]) {
+            s = JSON.parse(snap); window.__fame443On = on;
+            const z = life61(); z.exposure[s.country] = e0; z.lastMonth = s.clock.ticks - 1;
+            s.creative47.works.push({ id: 'new443', track: 'music', kind: 'paid', tick: s.clock.ticks, quality: 80, level184: 5, title: 'Новая' });
+            publicityMonth61(); res.push(Math.round(z.exposure[s.country] * 100) / 100);
+          }
+          s = JSON.parse(snap); out.push({ e0, on: res[0], off: res[1] });
+        }
+        window.__fame443On = 1;
+        return out;
+      });
+      check(Array.isArray(ex) && ex.every(x => x.on === x.off && x.on > x.e0 - .01), '3. новая работа в месяце: узнаваемость растёт так же, как без флага', ex);
+      // Переезд туда, где вас не знают, — не «мир»; не дома — своих интервью и узнаваний нет.
+      const mv = await ev(pg2, () => {
+        const F0 = fame443().lv, cc = s.country; s.country = cc === 'nl' ? 'de' : 'nl'; const F1 = fame443(); s.country = cc;
+        const H = window.heroAway416; window.heroAway416 = () => ({ why: 'service', text: 'на службе' });
+        let own = 0; for (let i = 0; i < 36; i++) { const z = life61(), n0 = z.notices.length; __month(); for (const q of z.notices.slice(n0)) { if (q.fame443 != null) own++; q.status = 'answered'; } s.reputation262.music.value = 3; }
+        window.heroAway416 = H;
+        return { F0, F1: F1.lv, own };
+      });
+      check(mv.F0 === 3 && mv.F1 <= 1, '4. переезд туда, где вас не знают, — не выше «города»', mv);
+      check(mv.own === 0, '5. не дома — своих интервью и узнаваний 443 нет', mv);
+      await ctx2.close();
       // Math.random в месяце 61 — столько же, сколько без флага.
       const { pg, ctx } = await page(browser, { seed: 4439 });
       await famous(pg, 3);
