@@ -155,7 +155,7 @@ const HELP = () => {
     check(BASE || d > order.indexOf('views445.js') && d > order.indexOf('idol367.js') && i354 > 0 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, f90), '0. idol448-data.js и idol448.js — после idol367.js и views445.js, перед fixes27590*.js', order.slice(d - 2, j + 3));
     const off = JSON.parse(D('offline-assets.json'));
     check(BASE || ['idol448.js', 'idol448-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по порядку');
-    check(BASE || /life-offline-317\.(30[89]|3[1-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')) && /name:'448'/.test(D('launch414-data.js')), '0. кэш 317.308 и build414 448');
+    check(BASE || /life-offline-317\.(30[89]|3[1-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')) && (+((D('launch414-data.js').match(/name:'(\d+)'/)||[])[1])||0) >= 448, '0. кэш 317.308 и build414 448 и новее');
     const ta = D('tools/text_audit.py');
     check(BASE || ['LIVE_DATA', 'MARKUP_FILES', 'ROLE_FILES'].every(n => new RegExp(n + " = \\{[^}]*'idol448-data\\.js'").test(ta)), '0. idol448-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
     check(BASE || /idol448:\s*448/.test(D('tools/order_check.js')), '0. order_check: LATE.idol448');

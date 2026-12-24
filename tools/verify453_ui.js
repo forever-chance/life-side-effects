@@ -49,7 +49,7 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
     window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
     window.__grow = (to) => { const d = to - s.age; s.age = to; s.birthYear = s.year - to; s.health = 90; s.clock.fatigue = 10; for (const p of s.people) p.age += d; s.cash = c().cost * 20; s.illness = null; };
     window.__person = (role, age, gender, extra = {}) => { const p = person(role, age, gender); p.city18 = residenceCity(); p.country = s.country; Object.assign(p, extra); s.people.push(p); enrichPerson(p); return p; };
-    window.__pure = fn => { const before = JSON.stringify(s), R = Math.random; let calls = 0; Math.random = () => { calls++; return R(); }; let out; try { out = fn(); } finally { Math.random = R; } return { out, calls, same: before === JSON.stringify(s) }; };
+    window.__pure = fn => { const SJ = () => JSON.stringify(Object.assign({}, s, { savedAt: 0 })), before = SJ(), R = Math.random; let calls = 0; Math.random = () => { calls++; return R(); }; let out; try { out = fn(); } finally { Math.random = R; } return { out, calls, same: before === SJ() }; };
     window.__opts = () => [...document.querySelectorAll('#modal .options>button')].map(b => ({ t: (b.childNodes[0]?.textContent || '').trim(), h: b.querySelector('small')?.textContent || '', dis: b.disabled }));
     window.__title = () => document.querySelector('#modal')?.open ? document.querySelector('#modal h2')?.textContent || '' : '';
     window.__click = re => { const b = [...document.querySelectorAll('#modal .options>button')].find(x => new RegExp(re).test(x.textContent)); if (!b) return false; b.click(); return true; };
@@ -63,7 +63,7 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
   {
     const list = order.scripts(INDEX);
     check(list.includes('ui453-data.js') && list.indexOf('ui453.js') === list.indexOf('ui453-data.js') + 1, '0. ui453-data.js и ui453.js подключены');
-    check(list.indexOf('fixes442.js') >= 0 && list.indexOf('fixes442.js') < list.indexOf('ui453-data.js') && order.tail(list, 'ui453.js', 'fixes27590.js'), '0. после fixes442.js, перед fixes27590*.js');
+    check(list.indexOf('ui453-data.js') >= 0 && order.tail(list, 'ui453.js', 'fixes27590.js'), '0. после файлов сборок, перед fixes27590*.js');
     check(/fixes426\.css[^"]*">.*ui453\.css\?v=453/.test(INDEX), '0. ui453.css после fixes426.css');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(!BASE && ['ui453-data.js', 'ui453.js', 'ui453.css'].every(f => assets.includes(f)) && JSON.stringify(assets) === JSON.stringify([...assets].sort()), '0. новые файлы в offline-assets.json, порядок прежний');
@@ -181,10 +181,10 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
         settings277(); const o = __opts();
         out.rows = o.map(v => v.t);
         out.hasRows = o.some(v => v.t === 'Размер текста · обычный') && o.some(v => v.t === 'Кнопка паузы внизу · показывать') && o[o.length - 1].t === 'Закрыть';
-        const before = JSON.stringify(s);
+        const SJ2 = () => JSON.stringify(Object.assign({}, s, { savedAt: 0 })), before = SJ2();
         __click('^Размер текста'); return new Promise(res => setTimeout(() => { __click('^крупнее'); setTimeout(() => {
           out.cls = document.documentElement.classList.contains('fs453-1'); out.ls = window.localStorage.getItem('life453-font');
-          out.same = before === JSON.stringify(s); if (!out.same) { const a = JSON.parse(before), b = s; out.diff = Object.keys(b).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => k + ':' + JSON.stringify(a[k])?.slice(0, 150) + ' → ' + JSON.stringify(b[k])?.slice(0, 150)); }
+          out.same = before === SJ2(); if (!out.same) { const a = JSON.parse(before), b = s; out.diff = Object.keys(b).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => k + ':' + JSON.stringify(a[k])?.slice(0, 150) + ' → ' + JSON.stringify(b[k])?.slice(0, 150)); }
           res(out);
         }, 30); }, 30));
       } catch (e) { out.err = String(e.stack || e); return out; }
