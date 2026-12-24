@@ -503,3 +503,19 @@
   if (typeof s !== 'undefined' && s) give();
  } catch (e) {}
 })();
+
+// 477: курс вождения 477 (t.p477) у героя 16–17 лет в прежней сборке (офлайн-кэш, откат до 477): прежний finishTask
+// vehicles56 при возрасте до 18 пишет «Обучение вождению прервано» — деньги семьи пропали бы. Здесь на время его вызова
+// возраст не ниже 18: курс заканчивается допуском, как у взрослого. В новой сборке (есть cfg477) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q477 || typeof cfg477 !== 'undefined' || typeof finishTask !== 'function') return;
+  window.__q477 = 1;
+  var bf = window.finishTask;
+  window.finishTask = function (t) {
+   if (!t || t.kind !== 'driving56' || t.p477 == null || typeof s === 'undefined' || !s || !(s.age < 18)) return bf.apply(this, arguments);
+   var a = s.age; s.age = 18;
+   try { return bf.apply(this, arguments); } finally { s.age = a; }
+  };
+ } catch (e) {}
+})();

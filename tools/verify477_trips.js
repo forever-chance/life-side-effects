@@ -317,6 +317,56 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!errors.length, '5. без ошибок страницы', errors);
       await ctx.close();
     }
+    // ---------- 6. После проверки: шлюз, условия сцен, последняя попытка, причина серой кнопки, дорога в декрет ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'jp', seed: 4777 });
+      const r = await ev(pg, () => {
+        __adult({ age: 30 }); __noAuto();
+        const out = {};
+        // условия сцен: внутри страны — без «Багажа», с попутчиком — без «Ужина у местных», дождь — от 5 дней
+        const P = __person('Друг', 70, 30, 'm');
+        const dom = { id: 'd1', status: 'completed', days: 3, country: s.country, home: s.country, city: __other(), journey57: { route: 'public' } };
+        out.domKinds = cands477(dom).map(x => x[0]);
+        out.abroadCar = cands477({ id: 'd2', status: 'completed', days: 7, country: 'kr', home: s.country, city: 'Сеул', journey57: { route: 'car' } }).map(x => x[0]);
+        out.abroadFly = cands477({ id: 'd3', status: 'completed', days: 7, country: 'kr', home: s.country, city: 'Сеул', journey57: { route: 'public' } }).map(x => x[0]);
+        out.withParty = cands477({ id: 'd4', status: 'completed', days: 1, country: s.country, home: s.country, city: __other(), companion: P.id }).map(x => x[0]);
+        // ранний отъезд спутника — не у однодневной поездки
+        let early1 = 0; for (let i = 0; i < 200; i++) { const t = { id: 'e' + i, status: 'completed', days: 1, country: s.country, home: s.country, city: __other(), companion: P.id }; const txt = returns477(t, s.clock.ticks).join(' '); if (/раньше/.test(txt)) early1++; }
+        out.early1 = early1;
+        // шлюз: окна trip477 разных поездок — разные (поле node)
+        const a = { type: 'trip477', k: 'rain', tr: 'A', t: 1, i: 0, node: 'trip|A|0' }, b = { type: 'trip477', k: 'rain', tr: 'B', t: 2, i: 0, node: 'trip|B|0' };
+        out.same = typeof same277 === 'function' ? same277(a, b) : null;
+        // ключ экзамена — свой у наследника
+        out.heir = typeof heroKeys27568 !== 'undefined' && heroKeys27568.includes('2752|477|exam|');
+        // причина серой кнопки автошколы — по той же цене, что на кнопке (Япония дороже прежней)
+        const fee = driveFee477(); out.feeK = fee / (c().cost * .035);
+        s.cash = c().cost * .035 * 1.2; transportMenu56();
+        const bt = [...document.querySelectorAll('#modal button')].find(b => /^Обучение и допуск/.test((typeof optLabel273 === 'function' ? optLabel273(b) : '') || b.textContent.trim()));
+        out.disabled = !!bt && (bt.disabled || bt.getAttribute('aria-disabled') === 'true'); out.why = bt ? bt.textContent : ''; __close();
+        // последняя попытка велосипеда (свой ребёнок) — без процента
+        const k = __kid(8, 'f'); (s.trips477 ??= { v: 477 }).kid = { [k.id]: { n: cfg477.bike.tries - 1 } };
+        s.pending = [{ type: 'trip477', k: 'bikeKid', n: k.id, t: s.clock.ticks, node: 'x' }]; resolvePending();
+        const me = [...document.querySelectorAll('#modal button')].map(b => b.textContent).find(x => /^Учить/i.test(x.trim())) || '';
+        out.lastLab = me; __click(/^Учить/); out.lastOk = !!s.trips477.kid[k.id].ok;
+        // дорога в декрет и в отпуске — не считается
+        const keepR = transportRoute56; transportRoute56 = () => ({ mode: 'car', minutes: 60 });
+        out.jamOn = jam477(); const keepL = leaveNow302; leaveNow302 = () => true; out.jamLeave = jam477(); leaveNow302 = keepL;
+        transportRoute56 = keepR;
+        out.bad = __bad();
+        return out;
+      });
+      note('6. ' + JSON.stringify(r).slice(0, 1200));
+      check(!r.error && !r.domKinds.includes('bag') && !r.domKinds.includes('rain') && r.abroadFly.includes('bag') && !r.abroadCar.includes('bag') && r.abroadFly.includes('rain'), '6. «Багаж» — только при перелёте за границу, дождь — от 5 дней', r);
+      check(!r.error && !r.withParty.includes('local') && !r.withParty.includes('fight') && r.early1 === 0, '6. с попутчиком — без «Ужина у местных»; однодневная поездка — без ссоры и раннего отъезда', r);
+      check(!r.error && r.same === false, '6. окна trip477 разных поездок шлюз различает', r);
+      check(!r.error && r.heir, '6. ключ экзамена — в heroKeys27568', r);
+      check(!r.error && r.feeK > 1.5 && r.disabled && /Не хватает/.test(r.why), '6. серая автошкола — с причиной по той же цене (Япония)', r);
+      check(!r.error && !/\d+%/.test(r.lastLab) && r.lastOk, '6. последняя попытка велосипеда — без процента и получается', r);
+      check(!r.error && r.jamOn === .3 && r.jamLeave === 0, '6. дорога в отпуске за свой счёт не утомляет', r);
+      check(!r.error && !(r.bad || []).length, '6. без NaN', r.bad);
+      check(!errors.length, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log(`\nИтого: ${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);

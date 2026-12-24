@@ -38,11 +38,12 @@ function fill477(text, o = {}) {
   .replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, m, f) => P?.gender === 'f' ? f : m)
   .replace(/\{([A-Z][a-z]?)\}/g, (m, k) => o[k] != null ? String(o[k]) : (k === 'N' && P ? given477(P) : m));
 }
+// o.must — запись об экзамене (деньги уже потрачены): источник trips477m — обязательная; o.area — свой тег.
 function rec477(head, text, o = {}) {
- const n0 = s.log?.[0], on = typeof ctx277 !== 'undefined' && Array.isArray(ctx277);
- if (on) ctx277.push('trips477');
- try { log(fill477(head, o), fill477(text, o), T477.area, false); } catch (e) { console.error(e); }
- finally { if (on) { const i = ctx277.lastIndexOf('trips477'); if (i >= 0) ctx277.splice(i, 1); } }
+ const n0 = s.log?.[0], on = typeof ctx277 !== 'undefined' && Array.isArray(ctx277), src = o.must ? 'trips477m' : 'trips477';
+ if (on) ctx277.push(src);
+ try { log(fill477(head, o), fill477(text, o), o.area || T477.area, false); } catch (e) { console.error(e); }
+ finally { if (on) { const i = ctx277.lastIndexOf(src); if (i >= 0) ctx277.splice(i, 1); } }
  return !!s.log?.length && s.log[0] !== n0;
 }
 function rel477(p, d) { if (!p || p.alive === false || !d) return; try { if (typeof calm282 === 'function') calm282(() => rel(p, d)); else rel(p, d); } catch (e) { console.error(e); } }
@@ -62,6 +63,7 @@ function tripKind477(t) {
 function meetWho477(t) {
  const T = t477(), inParty = new Set(party477(t).map(p => p.id));
  const L = (s.people || []).filter(p => p && p.alive !== false && fin477(p.age) >= 18 && ['Друг', 'Знакомый', 'Знакомство'].includes(p.role) && !inParty.has(p.id)
+  && !(() => { try { return typeof busy278 === 'function' && !!busy278(p); } catch (e) { return false; } })()
   && (() => { try { const c = typeof contactTick27527 === 'function' ? contactTick27527(p) : null; return c != null && Number.isFinite(c) && T - c >= cfg477.meetGap; } catch (e) { return false; } })());
  if (!L.length) return null;
  L.sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -71,12 +73,13 @@ function tripOk477(t) { return !!t && t.status === 'completed' && !t.business54 
 function cands477(t) {
  const kind = tripKind477(t);
  if (!kind || kind === 'home') return [];
- const W = cfg477.w, out = [], days = fin477(t.days, 1), abroad = t.country !== (t.home || s.country);
- if (abroad || days >= 3) out.push(['bag', W.bag[kind] || 1]);
- if (days >= 3) out.push(['rain', W.rain[kind] || 1]);
- if (party477(t).length) out.push(['fight', W.fight[kind] || 1]);
+ const W = cfg477.w, out = [], days = fin477(t.days, 1), abroad = t.country !== (t.home || s.country), party = party477(t).length;
+ // Лента багажа — только при перелёте: за границу и не на своей машине.
+ if (abroad && t.journey57?.route !== 'car') out.push(['bag', W.bag[kind] || 1]);
+ if (days >= 5) out.push(['rain', W.rain[kind] || 1]);
+ if (party && days >= 3) out.push(['fight', W.fight[kind] || 1]);
  if (meetWho477(t)) out.push(['meet', W.meet[kind] || 1]);
- else if (kind !== 'kin') out.push(['local', W.meet[kind] || 1]);
+ else if (kind !== 'kin' && !party) out.push(['local', W.meet[kind] || 1]);
  out.push(['stay', W.stay[kind] || 1]);
  return out;
 }
@@ -107,7 +110,7 @@ function returns477(t, T) {
  const out = [], z = st477();
  for (const p of party477(t)) {
   const r = h477('ret|' + t.id + '|' + p.id), R = cfg477.ret;
-  if (r < R.early) { out.push(fill477(p.agency55?.job ? T477.early.work : T477.early.home, { p })); continue; }
+  if (r < R.early) { if (fin477(t.days, 1) < 3) continue; out.push(fill477(p.agency55?.job ? T477.early.work : T477.early.home, { p })); continue; }
   if (r < R.early + R.late) {
    let busy = false;
    try { busy = typeof committed278 === 'function' && !!committed278(p, T + 1, T + 1); } catch (e) { busy = false; }
@@ -138,7 +141,7 @@ if (B477.travelEndMonth52) travelEndMonth52 = function (...a) {
    const ret = returns477(t, T);
    if (ret.length && e && typeof e.text === 'string') e.text = e.text.replace(/\s*$/, '') + ' ' + ret.join(' ');
    const L = tripScenes477(t);
-   L.forEach((k, i) => { const w = sceneWho477(k, t); s.pending.push({ type: 'trip477', k, tr: t.id, n: w?.id || null, t: T, i }); });
+   L.forEach((k, i) => { const w = sceneWho477(k, t); s.pending.push({ type: 'trip477', k, tr: t.id, n: w?.id || null, t: T, i, node: 'trip|' + t.id + '|' + i }); });
   }
  } catch (e) { console.error(e); }
  return out;
@@ -206,7 +209,9 @@ function bikeVars477(q, w) {
  const T = T477.bike, R = roleWord477(w), o = { p: w, R, Rc: cap477(R) };
  const fin = () => { if (s.pending[0] !== q) return false; s.pending.shift(); return true; };
  const key = 'bike|' + fin477((st477r() || {}).bt) + '|' + q.t;
- const go = typeof chanceOpt436 === 'function' ? chanceOpt436(fill477(T.o.go), '477|' + key, bikeOdds477(), ok => {
+ // Последняя попытка получается всегда — на кнопке без процента (число на кнопке = исход).
+ const last = fin477((st477r() || {}).bt) + 1 >= cfg477.bike.tries;
+ const act = ok => {
   if (!fin()) return;
   const z = st477(); z.bt = fin477(z.bt) + 1;
   if (ok || z.bt >= cfg477.bike.tries) {
@@ -215,7 +220,9 @@ function bikeVars477(q, w) {
    try { remember(w, fill477(T.mem, o)); } catch (e) {}
    rec477(T.recHead, T.ok, o);
   } else { z.bikeNext = t477() + cfg477.bike.again; mood477(-1); rec477(T.recHead, T.no, o); }
- }, { word: T.word }) : null;
+ };
+ const go = last ? { label: fill477(T.o.go), hint: T.last, noTry351: true, fn: () => act(true) }
+  : typeof chanceOpt436 === 'function' ? chanceOpt436(fill477(T.o.go), '477|' + key, bikeOdds477(), act, { word: T.word }) : null;
  const hold = { label: fill477(T.o.hold), noTry351: true, fn: () => { if (!fin()) return; st477().bikeNext = t477() + cfg477.bike.again; rel477(w, { affection: 1 }); mood477(1); } };
  return { title: T.head, text: fill477(T.text, o), opts: [go, hold].filter(Boolean) };
 }
@@ -224,7 +231,8 @@ function kidBikeVars477(q, k) {
  const fin = () => { if (s.pending[0] !== q) return false; s.pending.shift(); return true; };
  const cur = (z.kid || {})[k.id] || {}, put = v => { (st477().kid ??= {})[k.id] = v; };
  const opts = [];
- if (typeof chanceOpt436 === 'function') opts.push(chanceOpt436(fill477(T.o.me), '477|kidbike|' + k.id + '|' + fin477(cur.n), kidBikeOdds477(k), ok => {
+ const lastK = fin477(cur.n) + 1 >= cfg477.bike.tries;
+ const actK = ok => {
   if (!fin()) return;
   const n = fin477(cur.n) + 1;
   if (ok || n >= cfg477.bike.tries) {
@@ -233,7 +241,9 @@ function kidBikeVars477(q, k) {
    try { remember(k, fill477(T.mem, o)); } catch (e) {}
    rec477(T.recHead, T.ok, o);
   } else { put({ n, next: t477() + cfg477.bike.again }); rec477(T.recHead, T.no, o); }
- }, { word: T.word }));
+ };
+ if (lastK) opts.push({ label: fill477(T.o.me), hint: T.last, noTry351: true, fn: () => actK(true) });
+ else if (typeof chanceOpt436 === 'function') opts.push(chanceOpt436(fill477(T.o.me), '477|kidbike|' + k.id + '|' + fin477(cur.n), kidBikeOdds477(k), actK, { word: T.word }));
  if (P) opts.push({ label: fill477(T.o.p, o), noTry351: true, fn: () => {
   if (!fin()) return;
   put({ ok: 1, n: fin477(cur.n), t: t477(), by: P.id });
@@ -257,24 +267,30 @@ function bikeKids477() {
  const L = typeof kidsHome298 === 'function' ? kidsHome298() : [], B = cfg477.bike, z = st477r(), T = t477();
  return L.filter(k => k && k.alive !== false && fin477(k.age) >= B.age[0] && fin477(k.age) <= B.age[1] && !(z?.kid?.[k.id]?.ok) && !(fin477(z?.kid?.[k.id]?.next, -1) > T));
 }
+// Семейные окна других сборок (как famRe452): окно велосипеда их ждёт, а их busy* — его.
+const famRe477 = /(289|291|298|300|303|307|311|324|338|339|342|363|410|445|452)$|^(kid|move)2781$/;
+function waitsRe477(re) { return (s?.pending || []).some(q => re.test(String(q?.type || ''))) || (s?.director277?.g?.held || []).some(h => re.test(String(h?.q?.type || ''))); }
+function bikeWaits477() { return (s?.pending || []).some(q => q?.type === 'trip477' && /^bike/.test(String(q.k || ''))) || (s?.director277?.g?.held || []).some(h => h?.q?.type === 'trip477' && /^bike/.test(String(h.q.k || ''))); }
+// Месяц календаря: внутри хода месяца тик уже новый, а s.clock.month ещё прежний (как cal278).
+function month477cal(T) { try { if (typeof cal278 === 'function') return cal278(T).month; } catch (e) {} return fin477(s.clock?.month); }
 function bikeMonth477(z, T) {
- const B = cfg477.bike, m = fin477(s.clock?.month);
+ const B = cfg477.bike, m = month477cal(T);
  if (!B.months.includes(m) || (s.pending || []).length) return;
- if ((s.director277?.g?.held || []).some(h => h?.q?.type === 'trip477')) return;
+ if ((s.director277?.g?.held || []).some(h => h?.q?.type === 'trip477') || waitsRe477(famRe477)) return;
  if (away477(T)) return;
  if (fin477(s.age) >= B.age[0] && fin477(s.age) <= B.age[1] && !z.bike && !(fin477(z.bikeNext, -1) > T)) {
   const p = bikeParent477();
-  if (p && h477('bike|' + T) < B.p) { s.pending.push({ type: 'trip477', k: 'bike', n: p.id, t: T }); return; }
+  if (p && h477('bike|' + T) < B.p) { s.pending.push({ type: 'trip477', k: 'bike', n: p.id, t: T, node: 'bike|' + T }); return; }
  }
  if (fin477(s.age) >= 18) {
   const L = bikeKids477();
-  if (L.length && h477('kidbike|' + T) < B.p) { const k = L[Math.floor(h477('kidwho|' + T) * L.length) % L.length]; s.pending.push({ type: 'trip477', k: 'bikeKid', n: k.id, t: T }); }
+  if (L.length && h477('kidbike|' + T) < B.p) { const k = L[Math.floor(h477('kidwho|' + T) * L.length) % L.length]; s.pending.push({ type: 'trip477', k: 'bikeKid', n: k.id, t: T, node: 'kidbike|' + k.id + '|' + T }); }
  }
 }
 // ======================= Окно =======================
 function show477(v) {
  if (typeof nextCard273 !== 'undefined') {
-  nextCard273 = { kind: 'trip477', area: T477.area, build: () => ({ rows: [], need: [], more: [], main: v.opts.slice(0, 2).map(o => o.label), foot: v.opts.slice(2).map(o => o.label), text: false, sub: v.text, mainSecondary: true, moreHint: '' }) };
+  nextCard273 = { kind: 'trip477', area: T477.area, build: () => ({ rows: [], need: [], more: [], main: v.opts.filter(o => !o.disabled).slice(0, 2).map(o => o.label), foot: v.opts.filter(o => !v.opts.filter(x => !x.disabled).slice(0, 2).includes(o)).map(o => o.label), text: false, sub: v.text, mainSecondary: true, moreHint: '' }) };
   try { return show(v.title, '', v.opts); } finally { nextCard273 = null; }
  }
  return show(v.title, v.text, v.opts);
@@ -290,12 +306,13 @@ function openWin477(q) {
  const T = t477();
  if (q.k === 'bike') {
   const w = person477(q.n), z = st477();
-  if (!w || w.alive === false || z.bike || fin477(s.age) >= 18 || !homeParents298().some(p => p.id === w.id)) return skip();
+  if (!w || w.alive === false || z.bike || fin477(s.age) >= 18 || !homeParents298().some(p => p.id === w.id) || away477(T)) return skip();
+  try { if (typeof busy278 === 'function' && busy278(w)) return skip(); } catch (e) {}
   return show477(bikeVars477(q, w));
  }
  if (q.k === 'bikeKid') {
   const k = person477(q.n);
-  if (!k || k.alive === false || fin477(s.age) < 18 || !bikeKids477().some(x => x.id === k.id)) return skip();
+  if (!k || k.alive === false || fin477(s.age) < 18 || !bikeKids477().some(x => x.id === k.id) || away477(T)) return skip();
   return show477(kidBikeVars477(q, k));
  }
  const t = trip477(q.tr), S = T477.sc[q.k];
@@ -341,7 +358,8 @@ if (B477.beginDriving56) beginDriving56 = function (...a) {
  const z = transportState56(), cc = s.country, E = exam477(cc);
  if (s.dead || fin477(s.age) < E.age || z.licenses.includes(cc) || z.licenseCourse) return false;
  const label = E.re ? T477.lic.retake : T477.lic.course;
- if (typeof gate276 === 'function' && !gate276({ label, hours: E.h, area: 'plans', go: () => beginDriving56() })) return false;
+ const short = typeof expenseAvailable231 === 'function' && expenseAvailable231() + 1e-6 < E.fee;
+ if (typeof gate276 === 'function' && !gate276({ label, hours: E.h, area: 'plans', blocked: short, go: () => beginDriving56() })) return false;
  if (!payExpense23(E.fee, 'Обучение вождению', 'driving56:' + cc + ':' + t477())) return false;
  const t = task16('driving56', label, E.m, { country: cc }, E.h);
  t.p477 = E.p; t.n477 = E.n;
@@ -354,13 +372,13 @@ if (B477.finishTask) finishTask = function (t, ...a) {
  z.licenseCourse = null;
  if (s.dead) return;
  const L = T477.lic, C = countries[t.country]?.name || '';
- if (s.country !== t.country) { rec477(L.stopHead, L.stop); return; }
+ if (s.country !== t.country) { rec477(L.stopHead, L.stop, { must: 1, area: T477.areaLic }); return; }
  const ok = h477('exam|' + t.country + '|' + t.n477) < t.p477, X = st477();
  (X.ex ??= {})[t.country] = { n: t.n477, fail: !ok, t: t477() };
  if (ok) {
   if (!z.licenses.includes(t.country)) z.licenses.push(t.country);
-  rec477(L.passHead, L.pass, { C, X: t.n477 > 1 ? (L.passN[t.n477] || L.passMany) : '' });
- } else rec477(L.failHead, L.fail);
+  rec477(L.passHead, fin477(s.age) < 18 ? L.passYoung : L.pass, { C, X: t.n477 > 1 ? (L.passN[t.n477] || L.passMany) : '', must: 1, area: T477.areaLic });
+ } else rec477(L.failHead, L.fail, { must: 1, area: T477.areaLic });
 };
 if (B477.vehicleUsable56) vehicleUsable56 = function (v, ...a) {
  const r = B477.vehicleUsable56.call(this, v, ...a);
@@ -377,8 +395,18 @@ function route477() {
  if (!s?.job || !s.transport56 || typeof transportRoute56 !== 'function') return null;
  try { return transportRoute56(s.job); } catch (e) { return null; }
 }
+// Ездит ли герой на работу в месяц T: не в декрете, не в отпуске 302, не на больничном 284, не на службе, не в поездке.
+function commute477(T) {
+ try {
+  if (away477(T)) return false;
+  if (typeof leaveNow302 === 'function' && leaveNow302(T)) return false;
+  if (typeof parentalLeave54 === 'function' && parentalLeave54('player')) return false;
+  if (typeof sickMonth284 === 'function' && fin477(sickMonth284(T)?.days) > 0) return false;
+ } catch (e) {}
+ return true;
+}
 function jam477() {
- if (!on477() || fin477(s.age) < 18) return 0;
+ if (!on477() || fin477(s.age) < 18 || !commute477(t477())) return 0;
  const r = route477(); if (!r || r.mode !== 'car') return 0;
  let big = false;
  try { big = typeof bigCities288 === 'object' && !!bigCities288[residenceCity()]; } catch (e) { big = false; }
@@ -394,6 +422,7 @@ if (B477.monthWeek276) monthWeek276 = function (...a) {
  return r;
 };
 function bikeRide477() {
+ if (!commute477(t477())) return;
  const r = route477(); if (!r || r.mode !== 'bike' || !s.health259) return;
  const f = fin477(s.health259.fitness, 30), C = cfg477.road;
  if (f < C.bikeCap) s.health259.fitness = Math.round(Math.min(C.bikeCap, f + C.bike) * 1000) / 1000;
@@ -419,3 +448,13 @@ if (B477.transformLife274) transformLife274 = function (...a) {
  try { if (s) delete s.trips477; } catch (e) {}
  return out;
 };
+// Наследник 274 — свой экзамен (ключ — только зерно жизни, как 361 и 350).
+try { if (typeof heroKeys27568 !== 'undefined' && Array.isArray(heroKeys27568) && !heroKeys27568.includes('2752|477|exam|')) heroKeys27568.push('2752|477|exam|'); } catch (e) {}
+// Семейные окна других сборок ждут окна велосипеда (как 452).
+for (const k of ['busy298', 'busy300', 'busy303', 'busy311', 'busy324', 'busy338', 'busy339']) {
+ try {
+  const f = globalThis[k]; if (typeof f !== 'function') continue;
+  const w = function (...a) { return f.apply(this, a) || (on477() && bikeWaits477()); };
+  switch (k) { case 'busy298': busy298 = w; break; case 'busy300': busy300 = w; break; case 'busy303': busy303 = w; break; case 'busy311': busy311 = w; break; case 'busy324': busy324 = w; break; case 'busy338': busy338 = w; break; case 'busy339': busy339 = w; break; }
+ } catch (e) { console.error(e); }
+}

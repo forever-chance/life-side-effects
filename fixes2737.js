@@ -665,7 +665,7 @@ function menuOpts2737(list){
  return list.map(o=>{
   const l=labelOf2737(o);
   if(/^Обучение и допуск к вождению/.test(l)&&o.disabled){
-   const fee=c().cost*.035;
+   const fee=typeof driveFee477==='function'?driveFee477():c().cost*.035;/* 477: цена — та же, что на кнопке */
    return {...o,why:z.licenses.includes(s.country)?M.courseHave:z.licenseCourse?M.courseGoing:cash2737()+.001<fee?fill2737(M.courseCash,{X:money(fee-Math.max(0,cash2737()))}):''};
   }
   return o;
