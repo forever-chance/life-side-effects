@@ -136,7 +136,7 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('plans412-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.plans412/.test(src), '0. продолжение 274 снимает s.plans412');
-      check(BASE || /\['answer',\{fn:'plans412'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(24[7-9]|2[5-9]\d)/.test(INDEX0), '0. запись — ответ (источник plans412), director277-data.js ?v поднят');
+      check(BASE || /\['answer',\{fn:'plans412'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(24[7-9]|2[5-9]\d|[3-9]\d\d)/.test(INDEX0), '0. запись — ответ (источник plans412), director277-data.js ?v поднят');
       check(BASE || /\['plans412','Свои планы'\]/.test(D('fixes351-data.js')), '0. «Что изменилось» 351 — подпись «Свои планы»');
       check(BASE || /plans412: 412/.test(D('tools/order_check.js')), '0. order_check: LATE.plans412');
       check(BASE || /plans412/.test(D('CLAUDE.md').split('\n## ')[0]) && /Свои планы II с 412/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-412.txt')), '0. CLAUDE.md (верхняя строка и раздел) и CHANGES-412.txt');

@@ -376,6 +376,9 @@ run verify435_trips.inf node tools/verify435_trips.js
 run verify435_trips env INF=off node tools/verify435_trips.js
 run verify437_culture.inf node tools/verify437_culture.js
 run verify437_culture env INF=off node tools/verify437_culture.js
+# 445 «Взгляды I»: вера (праздничный стол, свадьба, община), законы страны — подписать, акция с риском задержания, спор за столом, волонтёрство «Общественная инициатива».
+run verify445_views.inf node tools/verify445_views.js
+run verify445_views env INF=off node tools/verify445_views.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js

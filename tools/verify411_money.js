@@ -107,7 +107,7 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
     check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
     check(BASE || /delete F\.money411/.test(src), '0. продолжение 274 снимает s.money411');
     const dd = D('director277-data.js');
-    check(BASE || /\['answer',\{fn:'money411'\}\]/.test(dd) && /director277-data\.js\?v=317\.(24[3-9]|2[5-9]\d)/.test(INDEX0), '0. класс записи — строкой в director277-data.js, ?v поднят');
+    check(BASE || /\['answer',\{fn:'money411'\}\]/.test(dd) && /director277-data\.js\?v=317\.(24[3-9]|2[5-9]\d|[3-9]\d\d)/.test(INDEX0), '0. класс записи — строкой в director277-data.js, ?v поднят');
     let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
     check(BASE || !/money411/.test(audit), '0. text_audit: по money411 — 0', (audit.match(/.*money411.*/g) || []).slice(0, 4));
     check(BASE || /411 «Деньги: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Деньги: хвосты с 411/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-411.txt')) && /verify411_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-411.txt, release-suite');
