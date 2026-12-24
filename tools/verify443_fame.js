@@ -100,7 +100,7 @@ async function famous(pg, lv) {
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
     check(BASE || cache >= 302, '0. кэш life-offline-317.302 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
-    check(BASE || b414 && +b414[1] >= 443 && +b414[3] === cache, '0. build414 — сборка 443 и новее, кэш как у offline-worker.js', b414 && b414[0]);
+    check(BASE || b414 && +b414[1] >= 442 && +b414[3] === cache, '0. build414 — сборка 443 и новее (442 — сверка, вышла после 444), кэш как у offline-worker.js', b414 && b414[0]);
     const dd = D('director277-data.js');
     check(BASE || /\['answer',\{fn:'fame443'\}\]/.test(dd) && /pendingClass277\.fame443='answer'/.test(dd) && /freqTable277\.fame443/.test(dd), '0. director277-data.js: записи, окно, частота 443');
     check(BASE || /director277-data\.js\?v=317\.(30[2-9]|3[1-9]\d|[4-9]\d\d)/.test(INDEX0), '0. director277-data.js — ?v=317.302 и новее');

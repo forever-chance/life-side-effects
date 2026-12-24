@@ -420,6 +420,9 @@ run verify443_fame env INF=off node tools/verify443_fame.js
 # 444 «Слава II»: причина «известность», сцены близких, «уйти в тень», гастроли и съёмки в неделе, выгорание.
 run verify444_fame.inf node tools/verify444_fame.js
 run verify444_fame env INF=off node tools/verify444_fame.js
+# 442 «Сверка №29»: мера известности на длинных жизнях, работодатели сервиса, «Гастроли и съёмки» в «Обязательствах».
+run verify442_sverka.inf node tools/verify442_sverka.js
+run verify442_sverka env INF=off node tools/verify442_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
