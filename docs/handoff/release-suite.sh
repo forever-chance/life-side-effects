@@ -447,6 +447,9 @@ run verify456_study env INF=off node tools/verify456_study.js
 # 474 «Спорт и школы по районам»: спортшкола, просмотр, контракт, школы по районам — с индексом и без
 run verify474_sport.inf node tools/verify474_sport.js
 run verify474_sport env INF=off node tools/verify474_sport.js
+# 476 «Мечты и переломы II»: детская мечта и пересмотр, переломы II на машинерии 379, «А если бы…».
+run verify476_dreams.inf node tools/verify476_dreams.js
+run verify476_dreams env INF=off node tools/verify476_dreams.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
