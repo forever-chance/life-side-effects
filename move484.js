@@ -146,7 +146,7 @@ function blockers484(d,basis,src,memo){
   if(ps.some(id=>{try{return !!living(id);}catch(e){return false;}}))return 'kids';
  }
  // Уход за родными «сам».
- if((s.people||[]).some(p=>p&&p.alive!==false&&p.aging58?.care?.mode==='self'))return 'care';
+ if(careHeld484(d))return 'care';
  // Партнёр, который живёт с вами: едет, только если согласен (275.78).
  try{
   if(typeof mate27578==='function'&&typeof ans27578==='function'){
@@ -164,6 +164,21 @@ function blockers484(d,basis,src,memo){
  if(s.move377?.far||s.move377?.wait)return 'other';
  return '';
 }
+// Уход «сам» держит, только если человек остаётся здесь (не в городе переезда) и уход некому передать:
+// родственник рядом (elderHelpers58, без отказа «спросить снова позже») или помощница за деньги самого человека.
+function careSelf484(d){return (s.people||[]).filter(p=>p&&p.alive!==false&&p.aging58?.care?.mode==='self'&&p.aging58.care.status!=='ended'&&!(p.country===d.country&&(p.city18||p.city)===d.city));}
+function careHand484(p,dry){
+ const z=typeof generations58==='function'?generations58():null,T=t484();
+ const free=k=>!(fin484(z?.retry?.[k])>T);
+ let hs=[];try{hs=typeof elderHelpers58==='function'?elderHelpers58(p).filter(q=>q.id!=='player'&&free(p.id+':relative:'+q.id)):[];}catch(e){}
+ let fee=Infinity;try{fee=typeof elderCareFee58==='function'?fin484(elderCareFee58(p),Infinity):Infinity;}catch(e){}
+ const self=fin484(p.privateCash)>=fee&&free(p.id+':serviceSelf:');
+ if(dry)return hs.length>0||self;
+ for(const q of hs){try{if(setElderCare58(p.id,'relative',q.id))return true;}catch(e){}}
+ if(self){try{if(setElderCare58(p.id,'serviceSelf'))return true;}catch(e){}}
+ return false;
+}
+function careHeld484(d){return careSelf484(d).some(p=>!careHand484(p,true));}
 function mateOf484(d,home){
  try{
   const dd={country:d.country,city:d.city,host:null},M=typeof mate27578==='function'?mate27578(dd):null;if(!M)return null;
@@ -250,7 +265,18 @@ function permit484(pl,d,t){
  }catch(e){return false;}
 }
 // Неделя на новом месте: та же проверка, что у решения 382 (weekOk420 — как startJob16 через окно недели).
-function week484(v){try{return typeof weekOk420!=='function'||weekOk420(v);}catch(e){return true;}}
+// 484 (стенд): у места в другом городе или стране commuteFor16 считает дорогу отсюда (2–3 часа в день),
+// а после переезда дорога — городская: та же формула trajectory16 для места в своём городе (55 мин, гибрид ×0,4).
+function week484(v){
+ try{
+  if(typeof weekOk420!=='function')return true;
+  if(!relocVac484(v))return weekOk420(v);
+  if(typeof week276!=='function'||typeof gateNumbers276!=='function'||typeof workHoursNow276!=='function')return true;
+  const h=fin484(v.hours28,40)||40,raw=v.format==='remote'?0:v.format==='hybrid'?Math.round(55*.4):55;
+  const road=raw*10/60*Math.min(1,h/40),L=week276(),add=h+road-fin484(workHoursNow276(L));
+  return !(add>0)||gateNumbers276(L,{label:'',hours:add,area:'work',skip:{work:true}}).fits;
+ }catch(e){return true;}
+}
 // '' — шаг пройдёт, иначе причина. cash — деньги к началу месяца.
 function ready484(pl,cash,t=t484()){
  if(gone484(pl))return 'gone';
@@ -274,6 +300,8 @@ function doMove484(pl){
  const task={id:tid,kind:'pathMove',label:'Переезд · '+q.city,state:'active',progress:1,duration:1,country:q.country,city:q.city,
   basis:pl.basis,source:pl.src,home68:home,parent68:null,quote68:{...q,petPlan:undefined},petIds183:[],calendarStart68:t484()-1,hours:0};
  const mate=mateOf484(d,home);if(mate){if(pl.mate&&pl.mate.pid===mate.pid&&pl.mate.k==='go'&&mate.plan!=='go'&&!(typeof goWhy27578==='function'&&goWhy27578(living(mate.pid),{k:'go'},home))){mate.plan='go';mate.k='go';}task.mate27578=mate;}
+ // Уход «сам» — передать до отъезда (родственнику или помощнице за деньги человека); не вышло — переезда нет.
+ for(const p of careSelf484(d)){if(!quiet484('care|'+pl.id+'|'+p.id,()=>careHand484(p,false)))return 'care';}
  quiet484('move|'+pl.id,()=>finishMove16(task));
  if(s.country!==q.country||city484()!==q.city)return 'other';
  if(pl.basis==='work'){
@@ -468,7 +496,9 @@ function relocWhy484(v){
  if(!week484(v))return 'week';
  const d={country:v.country,city:v.city};
  const b=blockers484(d,'work',v.id);if(b)return b;
- if(fin484(s.cash)<moveNeed484(d.country,d.city)+C484.keep*mc484())return 'money';
+ // По карману — сам переезд (moveQuote68 «нужно иметь»); запас на первые месяцы проверит шаг плана (ready484) —
+ // между согласием и переездом проходит месяц, у 402 — ещё и оформление разрешения.
+ if(fin484(s.cash)<moveNeed484(d.country,d.city))return 'money';
  // Не хуже нынешнего с поправкой на цены: зарплата к стоимости жизни страны.
  if(s.job){
   try{
@@ -478,9 +508,18 @@ function relocWhy484(v){
  }
  return '';
 }
+// Подробности причины для стенда (только чтение).
+function dbg484(w,v){
+ try{
+  if(w==='money')return {cash:Math.round(fin484(s.cash)),need:Math.round(moveNeed484(v.country,v.city)),cc:v.country,city:v.city};
+  if(w==='week'){const L=week276(),h=fin484(v.hours28,40)||40;return {h,road:fin484(typeof commuteFor16==='function'?commuteFor16(v):0),now:fin484(workHoursNow276(L)),free:Math.round(fin484(L.free)),lines:(L.lines||[]).filter(l=>l&&l.hours>=1).map(l=>(l.area||'')+':'+String(l.label||'').slice(0,24)+':'+Math.round(l.hours))};}
+  if(w==='care')return (s.people||[]).filter(p=>p&&p.alive!==false&&p.aging58?.care?.mode==='self').map(p=>p.role+':'+p.name+':'+(p.city18||p.city||'')+':'+(p.aging58.need||0));
+ }catch(e){return String(e);}
+ return null;
+}
 function relocOk484(v){
  const w=relocWhy484(v);
- try{if(Array.isArray(window.__trace484)&&w!=='level'&&w!=='here'&&window.__trace484.length<200)window.__trace484.push({t:t484(),w});}catch(e){}
+ try{if(Array.isArray(window.__trace484)&&w!=='level'&&w!=='here'&&window.__trace484.length<200)window.__trace484.push({t:t484(),w,x:dbg484(w,v)});}catch(e){}
  return !w;
 }
 if(B484.yesWhy382)yesWhy382=function(K,it,...r){

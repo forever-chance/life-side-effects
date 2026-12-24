@@ -230,7 +230,16 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
         // уход «сам»
         fresh(); const m = s.people.find(p => ['Мать', 'Отец'].includes(p.role) && p.alive !== false) || (() => { const q = person('Мать', 60, 'f', s.country); q.role = 'Мать'; s.people.push(q); return q; })();
         m.aging58 = { ...(m.aging58 || {}), history: m.aging58?.history || [], care: { mode: 'self' } };
+        const H0 = window.elderHelpers58; m.privateCash = 0; if (!m.city18) m.city18 = residenceCity();
+        window.elderHelpers58 = () => [];
         __app(); out.care = blockers484({ country: s.country, city: __other() });
+        // уход есть кому передать — не держит; человек живёт там, куда переезжаете, — не держит
+        const rel = person('Родственник', 40, 'f', s.country); rel.city18 = m.city18;
+        window.elderHelpers58 = () => [rel];
+        out.careHelp = blockers484({ country: s.country, city: __other() });
+        window.elderHelpers58 = () => []; const c0 = m.city18; m.city18 = __other();
+        out.careThere = blockers484({ country: s.country, city: __other() });
+        m.city18 = c0; window.elderHelpers58 = H0;
         m.aging58.care = null;
         // дети с другим родителем
         fresh(); const ex = person('Знакомый', 32, 'm', s.country); s.people.push(ex); const kid = person('Ребенок', 8, 'f', s.country); kid.bio27 = { parents: ['player', ex.id] }; s.people.push(kid);
@@ -248,6 +257,7 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
         __app(); out.plan = !!__toPlan(10);
         return out;
       });
+      check(!BASE && r.careHelp === '' && r.careThere === '', '4. уход «сам» не держит, если его есть кому передать или человек живёт там, куда переезжаете', r);
       check(!BASE && r.care === 'care' && r.kids === 'kids' && r.partner === 'partner' && r.pets === 'pets' && r.free === '', '4. держат: уход «сам», дети с другим родителем, партнёр не едет, питомцы за границу', r);
       check(!BASE && r.plan === false, '4. когда что-то держит — плана нет', r);
       check(!b.errors.length, '4. ошибок нет', b.errors);
@@ -286,11 +296,18 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
         window.__auto325Lvl = 'much'; out.much = yesWhy382(K, it);
         window.__auto325Lvl = 'some'; out.some = yesWhy382(K, it);
         window.__auto325Lvl = 'much'; s.cash = 0; out.poor = yesWhy382(K, it);
+        // неделя: дорога после переезда — городская, а не «отсюда в другой город» (3 часа в день)
+        __adult(30); s.workHours = 40; const v = { ...a.vacancy, country: s.country === 'de' ? 'nl' : 'de', format: 'abroad', hours28: 40 };
+        out.wk = week484(v); out.wkFar = (() => { try { return weekOk420(v); } catch (e) { return null; } })();
+        s.cash = Math.ceil(moveNeed484(a.vacancy.country, a.vacancy.city)) + 1; window.__auto325Lvl = 'much';
+        out.cashMove = relocWhy484(a.vacancy);
         return out;
       });
       check(!BASE && r.much === '', '6. «заметно»: на предложение с переездом можно «да»', r);
       check(r.some && r.some !== '', '6. «немного»: как было — «да» нельзя', r);
       check(r.poor && r.poor !== '', '6. переезд не по карману — «да» нельзя', r);
+      check(!BASE && r.wk === true, '6. неделя на новом месте — с городской дорогой: работа 40 ч заменяется местом 40 ч', r);
+      check(!BASE && r.cashMove !== 'money', '6. на сам переезд хватает — «да» можно (запас на первые месяцы проверит шаг)', r);
       await b.ctx.close();
     }
     // ---------- 7. отмена, «немного», откат ----------
