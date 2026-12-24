@@ -170,6 +170,20 @@
  } catch (e) {}
 })();
 
+// 490: то же для пачки «Право и бизнес» (судья, прокурор, нотариус, финансовый аналитик, аудитор, HR-менеджер, риелтор, дипломат).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['judge','Судья','law','bachelor',2.3,0.9,false,60,5],['prosecutor','Прокурор','law','bachelor',1.8,0.85,false,55,5],['notary','Нотариус','law','bachelor',2.4,0.9,false,55,5],['finanalyst','Финансовый аналитик','business','bachelor',1.5,0.65,true,45,3],['auditor','Аудитор','business','bachelor',1.4,0.6,false,45,4],['hrmanager','HR-менеджер','business',null,1.35,0.55,true,35,3],['realtor','Риелтор','business','vocational',1.15,0.4,false,15,3],['diplomat','Дипломат','business','bachelor',1.7,0.9,false,55,5]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: r[6], license: false, minSkill: r[7], language: r[8], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 440: то же для пачки шага 4 «Сервис» (шестнадцать профессий: шеф-повар, официант, бармен, косметолог, флорист…).
 (function () {
  'use strict';

@@ -44,7 +44,9 @@ const skills318Prof={
  // 440: сервис (оператору колл-центра своей специальности нет — гостиничное дело: работа с гостями)
  chef:'cooking',fastfood:'cooking',pastrychef:'pastry',waiter:'restaurant',bartender:'restaurant',restmanager:'restaurant',
  travelmanager:'tourism',guide:'tourism',cosmetologist:'cosmetology',manicurist:'cosmetology',makeupartist:'makeup',stylist:'makeup',
- florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe',athlete:'pe' /* 474 */
+ florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe',athlete:'pe' /* 474 */,
+ // 490: право и бизнес (риелтора выпускает «Торговля и мерчандайзинг»)
+ judge:'law',prosecutor:'law',notary:'law',finanalyst:'finance',auditor:'accounting',hrmanager:'hr',realtor:'trade',diplomat:'intrel'
 };
 
 // Числа.

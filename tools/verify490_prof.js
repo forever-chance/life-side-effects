@@ -1,0 +1,334 @@
+// Проверки сборки 490 «Профессии: право и бизнес» (prof490-data.js, prof490.js; данные в словарях 290/295,
+// skills318-data.js, practice343-data.js, fixes27577-data.js).
+//   node tools/verify490_prof.js            — с индексом цен 294
+//   INF=off node tools/verify490_prof.js    — без индекса
+//   BASE=1 — index.html без prof490*.js: проверки нового поведения падают (так было до 490).
+//   ONLY=0,2 — только эти разделы.
+//  0. Подключение: порядок, офлайн-список, кэш, ?v, сборщики, text_audit, без Math.random и lookbehind, документы.
+//  1. Список профессий: 8 новых — в конце professions16; programs16 и работодатели городов — как без 490; офлайн-откат.
+//  2. Ворота: стаж до судьи по стране (Россия — 5 лет юристом, Франция — без стажа), «Как стать» 321 тем же правилом;
+//     дипломат — только гражданину; нотариус — не во всех странах; риелтор — с улицы, в США — курс и экзамен.
+//  3. Мало мест: доля вакансий судьи, нотариуса, дипломата; нотариусов в США нет.
+//  4. Навыки 318, лестница, работодатели (суд, прокуратура, министерство), практика риелтора 343, проекты у коллег,
+//     командировки, люди мира (флаг __prof490On).
+//  5. Работа аудитором: месяцы без NaN, отрисовка не пишет, ворота не тратят Math.random, «Как стать» у всех новых.
+//  7. Без флага __prof490On под webdriver жизнь побайтово как без prof490*.js (24 месяца, ru и de).
+const fs = require('fs'), path = require('path');
+const { execSync } = require('child_process');
+const { chromium } = require('playwright');
+const det = require('./det27567.js');
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const INDEX0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const BASE = process.env.BASE === '1';
+const strip = h => h.replace(/<script src="prof490(-data)?\.js[^"]*"><\/script>/g, '');
+const INDEX = BASE ? strip(INDEX0) : INDEX0;
+const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let pass = 0, fail = 0;
+const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1400) : '')); };
+const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 800) }));
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
+const want = n => !ONLY || ONLY.has(String(n));
+const NEW = ['judge', 'prosecutor', 'notary', 'finanalyst', 'auditor', 'hrmanager', 'realtor', 'diplomat'];
+const NEW371 = (() => { try { return [...fs.readFileSync(path.join(ROOT, 'prof371-data.js'), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1]); } catch (e) { return []; } })();
+
+async function page(browser, { country = 'de', seed = 490, gender = 'f', index = INDEX, flag = false, months = 0 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+  await ctx.addInitScript(list => { window.NEWS = list; }, NEW);
+  if (flag) await ctx.addInitScript(() => { window.__prof490On = true; });
+  await ctx.route('**/*', r => {
+    const u = new URL(r.request().url());
+    if (u.hostname !== 'game.local') return r.abort();
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    if (rel === 'index.html') return r.fulfill({ status: 200, body: index, headers: { 'content-type': 'text/html' } });
+    const f = path.join(ROOT, rel);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
+  });
+  await det.install(ctx, { seed });
+  const pg = await ctx.newPage(); const errors = [];
+  pg.on('pageerror', e => errors.push(String(e.message)));
+  await pg.goto('http://game.local/index.html');
+  await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+  await pg.evaluate(([seed, country, gender]) => {
+    try { localStorage.clear(); } catch (e) {}
+    s = null; intro();
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+    set('country', country); set('startAge', '18'); set('gender', gender); set('name', '');
+    if (window.__detBirth) __detBirth(seed);
+    start(); if (window.__detAfter) __detAfter();
+    try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
+    if ($('#modal').open) closeModal();
+    s.pending = []; s.clock.running = false;
+    for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
+    window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+    window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
+    window.__room = () => { const g = s.director277?.g; if (g) { g.w = 9; g.mi = 0; g.imp = []; g.calm = -1; } if (s.director277) { s.director277.y = null; s.director277.sk = []; } };
+    window.__month = () => { __close(); s.clock.running = false; __room(); advanceMonth(); s.pending = []; if ($('#modal').open) closeModal(); if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); } };
+    window.__adult = (age = 30) => {
+      const d = age - s.age; s.age = age; s.birthYear = s.year - age; s.health = 90; s.clock.fatigue = 10; for (const p of s.people) p.age += d;
+      s.job = null;
+      try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {}
+      __close(); s.cash = c().cost * 4; s.pending = []; s.clock.running = false; s.illness = null; s.workHours = 40;
+      const x = path16(); x.study = null; x.diplomas = []; x.licenses = []; x.courses295 = [];
+      const L = x.languages || (x.languages = {}); for (const k of Object.keys(lang16 || {})) L[k] = 6;
+      x.experience.skills = x.experience.skills || {}; for (const f of Object.keys(fields16)) x.experience.skills[f] = 100; s.skill = 100;
+      if (s.director277) s.director277.y = null;
+    };
+    // Вакансия профессии в стране — та же сборка, что рынок (без записи в s): копия первой вакансии направления.
+    window.__vac = (pid, cc = s.country) => {
+      const p = profession16(pid); const city = cities[cc][0];
+      return { id: 'v490-' + pid + '-' + cc, profession: pid, title: p.title, country: cc, city, language: (country16[cc] || [])[0], format: 'near', salary: 1000, allowedCountries: [cc], employer: 'Тест', minSkill23: null, hours28: 40 };
+    };
+    window.__dip = (o) => { const d = { id: 'd490-' + Math.random().toString(36).slice(2), title: 'Диплом', year: s.year, country: s.country, ...o }; path16().diplomas.push(d); return d; };
+    window.__why = (pid, cc = s.country) => { const r = jobEligibility16(__vac(pid, cc)); return r.why || []; };
+  }, [seed, country, gender]);
+  return { pg, ctx, errors };
+}
+
+
+(async () => {
+  const browser = await chromium.launch();
+  console.log((BASE ? 'BASE: без prof490*.js' : 'код: prof490*.js') + (process.env.INF === 'off' ? ' · INF=off' : ' · с индексом'));
+  try {
+
+    // ---------- 0. Подключение ----------
+    if (want(0)) {
+      const ORD = require('./order_check');
+      const order = ORD.scripts(INDEX0);
+      const d = order.indexOf('prof490-data.js'), j = order.indexOf('prof490.js'), p441 = order.indexOf('prof441.js'), f90 = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
+      check(BASE || d > p441 && p441 > 0 && j === d + 1 && f90 > j && k > j, '0. prof490-data.js и prof490.js — после prof441.js, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
+      const raw = D('offline-assets.json'), off = JSON.parse(raw);
+      check(BASE || ['prof490.js', 'prof490-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 348), '0. имя кэша поднято (life-offline-317.348 или новее)');
+      for (const f of ['prof290-data.js', 'prof295-data.js', 'skills318-data.js', 'practice343-data.js', 'fixes27577-data.js', 'fixes27590-q.js'])
+        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(49\\d|[5-9]\\d\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
+      check(BASE || /LIVE_DATA = \{[^}]*'prof490-data\.js'/.test(D('tools/text_audit.py')), '0. prof490-data.js — в LIVE_DATA text_audit');
+      check(BASE || /prof490:\s*490/.test(D('tools/order_check.js')), '0. order_check: LATE.prof490');
+      const run = c => { try { return execSync(c, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return 'ERR ' + (e.stdout || '') + (e.stderr || ''); } };
+      const c290 = run('python3 tools/prof290_build.py --check');
+      check(/совпадает/.test(c290) && !/НЕ/.test(c290), '0. prof290-data.js собран сборщиком (--check)', c290.slice(-300));
+      check(/нелепостей сопоставления: 0/.test(run('python3 tools/prof290_build.py --audit')), '0. --audit 290: 0');
+      check(/^совпадает/m.test(run('python3 tools/prof295_build.py --check')), '0. prof295-data.js собран сборщиком (--check)');
+      check(BASE || /prof490-data\.js/.test(D('tools/prof290_build.py')), '0. сборщик 290 читает prof490-data.js');
+      const P290 = eval(D('prof290-data.js').replace(/^'use strict';/, '') + ';prof290Data');
+      check(BASE || NEW.every(id => P290.profs[id] && !P290.profs[id].later), '0. словарь 290: 8 профессий — в игре', NEW.filter(id => !P290.profs[id] || P290.profs[id].later));
+      check(BASE || ['fr', 'de', 'jp', 'kr', 'us', 'uk', 'ru'].every(cc => P290.paths.judge[cc] && P290.paths.judge[cc].entry === 'uni_license'), '0. судья — экзамен или отбор по стране (fr de jp kr us uk ru)');
+      const P295 = eval(D('prof295-data.js').replace(/^'use strict';/, '') + ';prof295Data');
+      check(BASE || ['judge', 'prosecutor', 'notary', 'finanalyst', 'auditor', 'diplomat', 'realtor'].every(id => P295.license.profs[id]) && P295.course.profs.realtor && P295.anyField.diplomat, '0. словарь 295: экзамены новых профессий, курс риелтора, дипломат — бакалавр любого направления');
+      const src = BASE ? '' : D('prof490.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof490-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
+      check(BASE || !/^(let|var) /m.test(D('prof490.js')) && !/^(let|var) /m.test(D('prof490-data.js')), '0. верхних let/var нет');
+      check(BASE || /490/.test(D('CLAUDE.md').split('\n## ')[0]) && /Профессии: право и бизнес с 490/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-490.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-490.txt');
+      check(BASE || /build414=\{name:'(49\d|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 490');
+      const data = BASE ? null : eval(D('prof490-data.js').replace(/^'use strict';/, '') + ';({P:prof490Profs,L:prof490Ladder,O:prof490Org,C:circleProjects490})');
+      check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof490Profs — ровно 8 профессий', data && data.P.map(r => r[0]));
+      check(BASE || NEW.every(id => data.L[id] && data.O[id] && data.C[id] && data.C[id].length === 3), '0. у каждой — лестница, работодатель и три проекта у коллег');
+      check(BASE || NEW.every(id => new RegExp("\\['" + id + "'").test(D('fixes27590-q.js'))), '0. офлайн-шим fixes27590-q.js знает все 8');
+      const ta = run('python3 tools/text_audit.py');
+      check(!/^ERR/.test(ta), '0. text_audit — выход 0', ta.slice(-500));
+    }
+
+    // ---------- 1. Список профессий и программы ----------
+    if (want(1)) {
+      const A = await page(browser, { seed: 4901 });
+      const B = await page(browser, { seed: 4901, index: strip(INDEX0) });
+      const N440 = (() => { try { return [...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1]); } catch (e) { return []; } })();
+      const get = pg => ev(pg, N440 => {
+        let h = 0; const js = JSON.stringify(programs16); for (let i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
+        return { ids: professions16.map(p => p.id).filter(id => id !== 'athlete' /* 474 встаёт позже */ && !N440.includes(id) /* 440 подключён позже — его хвост за нашим */), prog: programs16.length, h };
+      }, N440);
+      const a = await get(A.pg), b = await get(B.pg);
+      check(BASE || JSON.stringify(a.ids.slice(0, b.ids.length)) === JSON.stringify(b.ids) && JSON.stringify(a.ids.slice(b.ids.length)) === JSON.stringify(NEW), '1. 8 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-10));
+      check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 490', [a.prog, b.prog]);
+      const ros = pg => ev(pg, () => { const o = {}; for (const cc of countriesOf()) for (const city of cities[cc]) { const r = orgRoster271(cc, city); o[cc + '|' + city] = r ? r.all.map(e => e.name).join(';') : null; } return o; });
+      const ra = await ros(A.pg), rb = await ros(B.pg);
+      const diff = Object.keys(rb).filter(k => ra[k] !== rb[k]);
+      check(Object.keys(rb).length >= 180 && !diff.length, '1. работодатели 271: набор организаций всех городов — как без 490', diff.slice(0, 3));
+      const sh = await ev(B.pg, () => ({ inList: professions16.filter(p => NEWS.includes(p.id)).length, f: profession16('judge') && profession16('judge').field, all: NEWS.every(id => profession16(id) && profession16(id).title) }));
+      check(sh.f === 'law' && sh.all && sh.inList === 0, '1. офлайн-откат: сборка без prof490*.js находит 8 профессий по id (fixes27590-q.js), в списке их нет', sh);
+      check(!A.errors.length && !B.errors.length, '1. без ошибок страницы', A.errors.concat(B.errors).slice(0, 3));
+      await A.ctx.close(); await B.ctx.close();
+    }
+
+    // ---------- 2. Ворота ----------
+    if (want(2)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4902, country: 'ru' });
+      const r = await ev(pg, () => {
+        __adult(30); const out = {};
+        s.prof305 = s.prof305 || {}; s.prof305.life = true;
+        __dip({ field: 'law', level: 'master', v295: 1, spec295: 'law' });
+        const st = w => w.filter(x => /^Нужен стаж/.test(x));
+        out.jRu = st(__why('judge', 'ru')); out.jFr = st(__why('judge', 'fr')); out.jUk = st(__why('judge', 'uk')); out.jUkT = __why('judge', 'uk').filter(x => /^Нужен стаж/.test(x));
+        path16().experience.jobs = path16().experience.jobs || {}; path16().experience.jobs.lawyer = 60;
+        out.jRu5 = st(__why('judge', 'ru')); out.jUk5 = st(__why('judge', 'uk'));
+        path16().experience.jobs.lawyer = 0;
+        const steps = cc => { const S = steps321('judge', cc); return (S && S.list || []).filter(x => x.k === 'exp').map(x => x.value); };
+        out.sRu = steps('ru'); out.sFr = steps('fr');
+        out.exMid = prof290Data.profs.judge.x && prof290Data.profs.judge.x.years;
+        s.citizenships = ['ru'];
+        out.dRu = __why('diplomat', 'ru'); out.dDe = __why('diplomat', 'de');
+        out.nUs = __why('notary', 'us'); out.nRu = __why('notary', 'ru');
+        path16().diplomas = [];
+        out.rRu = __why('realtor', 'ru'); out.rUs = __why('realtor', 'us');
+        out.aRu = __why('auditor', 'ru');
+        out.hr = __why('hrmanager', 'ru');
+        const E = entry295('diplomat', 'ru'); out.dAny = E && E.any;
+        return out;
+      });
+      check(!r.error && r.jRu.length === 1 && /5 лет/.test(r.jRu[0]) && /адвокат/i.test(r.jRu[0]), '2. судья в России — нужен стаж 5 лет юристом', r);
+      check(!r.error && r.jFr.length === 0, '2. судья во Франции — без лет практики (экзамен и школа магистратуры)', r.jFr);
+      check(!r.error && r.jUk.length === 1 && /7 лет/.test(r.jUk[0]), '2. судья в Великобритании — 7 лет практики', r.jUk);
+      check(!r.error && r.jRu5.length === 0 && r.jUk5.length === 1, '2. 5 лет адвокатом — в России стаж есть, в Великобритании — ещё нет', [r.jRu5, r.jUk5]);
+      check(!r.error && r.sRu.length === 1 && /5 лет/.test(r.sRu[0]) && r.sFr.length === 0 && r.exMid === 5, '2. «Как стать» 321 — тот же стаж по стране, общее правило словаря не тронуто', [r.sRu, r.sFr, r.exMid]);
+      check(!r.error && !r.dRu.some(w => /граждан/.test(w)) && r.dDe.some(w => /граждан/.test(w)), '2. дипломат — только гражданину страны', [r.dRu, r.dDe]);
+      check(!r.error && r.nUs.some(w => /отдельной профессии нет/.test(w)) && !r.nRu.some(w => /отдельной профессии нет/.test(w)), '2. нотариус — не во всех странах (в США нет)', [r.nUs, r.nRu]);
+      check(!r.error && r.rRu.length === 0 && r.rUs.length > 0, '2. риелтор в России — с улицы, в США — курс и экзамен', [r.rRu, r.rUs]);
+      check(!r.error && r.aRu.length > 0 && r.hr.some(w => /стаж/.test(w)), '2. аудитор — нужен диплом и экзамен; HR-менеджер — стаж в кадрах', [r.aRu, r.hr]);
+      check(!r.error && r.dAny === 'bachelor', '2. дипломат — бакалавр любого направления', r.dAny);
+      check(!errors.length, '2. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 3. Мало мест ----------
+    if (want(3)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4903, country: 'ru' });
+      const r = await ev(pg, () => {
+        __adult(30); const out = {}; const x = path16(); const cnt = {};
+        for (const cc of ['ru', 'us', 'de']) for (const fld of ['law', 'business']) for (let q = 0; q < 40; q++) {
+          x.view = { ...x.view, country: cc, field: fld, format: 'office' }; x.marketKey = null; s.clock.ticks += 3; makeVacancies16();
+          for (const k of new Set(x.vacancies.map(v => v.profession + '|' + cc))) cnt[k] = (cnt[k] || 0) + 1; /* кварталы, где вакансия есть */
+        }
+        out.cnt = cnt; return out;
+      });
+      const c = r.cnt || {};
+      check(!r.error && (c['judge|ru'] || 0) > 4 && (c['judge|ru'] || 0) < 22, '3. судья: вакансии в России бывают, но редко (около трети кварталов)', c['judge|ru']);
+      check(!r.error && (c['lawyer|ru'] || 0) >= 30, '3. адвокат — как прежде, почти в каждом квартале', c['lawyer|ru']);
+      check(!r.error && !c['notary|us'] && (c['notary|ru'] || 0) > 2 && (c['notary|ru'] || 0) < 20, '3. нотариус: в США нет, в России — редко', [c['notary|us'], c['notary|ru']]);
+      check(!r.error && (c['diplomat|de'] || 0) > 3 && (c['diplomat|de'] || 0) < 24, '3. дипломат: вакансии редкие', c['diplomat|de']);
+      check(!r.error && (c['finanalyst|ru'] || 0) >= 30, '3. финансовый аналитик — обычные вакансии', c['finanalyst|ru']);
+      check(!errors.length, '3. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 4. Навыки, лестница, работодатели, практика, люди мира ----------
+    if (want(4)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4904, country: 'ru', flag: true });
+      const r = await ev(pg, () => {
+        __adult(30); const out = {};
+        out.skills = NEWS.filter(id => !(typeof skills318Prof !== 'undefined' && skills318Prof[id]));
+        out.lvl = NEWS.map(id => Number.isFinite(profLevel318(id)));
+        out.lad = [ladder27524.judge && ladder27524.judge[2], maxRank27524.notary];
+        out.proj = NEWS.every(id => projectCatalog32[id] && projectCatalog32[id].split('|').length === 3);
+        const city = cities.ru[0];
+        out.emp = ['judge', 'prosecutor', 'diplomat', 'notary', 'auditor', 'realtor'].map(id => employerFor271('ru', city, id));
+        out.bus = NEWS.map(id => busProfs27577[id]);
+        out.prac = practice343Profs.realtor && practice343Profs.realtor.t;
+        out.pracRu = typeof why343 === 'function' ? why343('realtor') : null;
+        out.pool = NEWS.map(id => adultJobEligible55({ age: 30, country: 'ru' }, profession16(id)));
+        const P = person('Друг', 35, 'f', 'ru'); P.bio27 = { education: [] };
+        let n = 0, sw = 0; const got = {};
+        for (let t = 0; t < 4000; t++) { const job = { profession: 'hrassistant', title: 'Ассистент отдела кадров', incomeRatio: 1, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap490(P, job); s.clock.ticks = T0; n++; if (job.profession !== 'hrassistant') { sw++; got[job.profession] = (got[job.profession] || 0) + 1; } }
+        out.swap = { share: sw / n, got };
+        out.noJudge = npcFits490(P, profession16('judge'), { profession: 'lawyer' });
+        window.__prof490On = false; { let k = 0; for (let t = 0; t < 400; t++) { const job = { profession: 'hrassistant', title: 'Ассистент отдела кадров', incomeRatio: 1, months: 0 }; const T0 = s.clock.ticks; s.clock.ticks = T0 + t; npcSwap490(P, job); s.clock.ticks = T0; if (job.profession !== 'hrassistant') k++; } out.noFlag = k; } window.__prof490On = true;
+        return out;
+      });
+      check(!r.error && r.skills.length === 0 && r.lvl.every(Boolean), '4. навык 318 у каждой новой профессии', r.skills);
+      check(!r.error && r.lad[0] === 'Председатель суда' && r.lad[1] === 3, '4. лестница 275.24: судья до председателя суда, нотариус — до третьей ступени', r.lad);
+      check(!r.error && r.proj, '4. проекты у коллег: три названия у каждой');
+      check(!r.error && r.emp[0] === 'Городской суд' && r.emp[1] === 'Прокуратура' && r.emp[2] === 'Министерство иностранных дел' && /Нотари|Юридическ|Правов|Адвокат/.test(r.emp[3]) && r.emp[4] && r.emp[5], '4. работодатели: суд, прокуратура, министерство — свои; нотариус — в юридической организации города', r.emp);
+      check(!r.error && r.bus[0] === 0 && r.bus[4] === 'client' && r.bus[7] === 'conf', '4. командировки 275.77: судья — нет, аудитор — к клиентам, дипломат — на переговоры', r.bus);
+      check(!r.error && r.prac === 'Риелтор на себя' && r.pracRu === '', '4. своя практика 343: риелтор на себя в России — сразу', [r.prac, r.pracRu]);
+      check(!r.error && r.pool.every(x => x === false), '4. люди мира: новые профессии в пул выбора работы не попадают', r.pool);
+      check(!r.error && r.swap.share > .015 && r.swap.share < .05 && Object.keys(r.swap.got).every(k => k === 'hrmanager' || k === 'realtor') && r.noJudge === false, '4. люди мира: подмена около 3%, только подходящие (из кадров — HR-менеджер или риелтор), судей людям мира не даём', [r.swap, r.noJudge]);
+      check(!r.error && r.noFlag === 0, '4. под webdriver без __prof490On подмены нет', r.noFlag);
+      check(!errors.length, '4. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 5. Работа и шаги ----------
+    if (want(5)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4905, country: 'ru' });
+      const r = await ev(pg, () => {
+        __adult(30); const out = {}; const x = path16();
+        let n = 0; const R0 = Math.random; Math.random = function () { n++; return R0(); };
+        try { for (const id of NEWS) for (const cc of ['ru', 'us', 'fr']) { route295(profession16(id), cc); entry295(id, cc); jobEligibility16(__vac(id, cc)); } } finally { Math.random = R0; }
+        out.rnd = n;
+        __dip({ field: 'business', level: 'bachelor', v295: 1, spec295: 'finance' });
+        const v = __vac('finanalyst', 'ru'); v.salary = 1000; out.vWhy = jobEligibility16(v).why;
+        x.jobApplications.push({ id: 'a490', status: 'accepted', vacancy: v }); startJob16('a490');
+        out.job = s.job && { pid: s.job.professionId, sal: s.job.salary };
+        render(); const snap = JSON.stringify(s);
+        render(); try { workOverview58(); jobDetailData20(v); vacancyBuild273 && vacancyBuild273(v, null, {}); steps321('judge', 'ru'); } catch (e) {}
+        out.renderSame = JSON.stringify(s) === snap;
+        for (let i = 0; i < 6; i++) __month();
+        out.after = s.job && { pid: s.job.professionId, sal: s.job.salary };
+        out.nan = JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isFinite(v) ? 'NAN!' : v).includes('NAN!');
+        out.steps = []; out.stepErr = [];
+        for (const id of NEWS) for (const cc of ['de', 'us', 'ru', 'kz', 'jp']) {
+          try { const st = steps321(id, cc); if (!st || !st.list || !st.list.length) out.steps.push(id + '/' + cc); } catch (e) { out.stepErr.push(id + '/' + cc + ': ' + e.message); }
+        }
+        try { pathMenu321('judge', 'fr'); out.menu = $('#modal').open; closeModal(); } catch (e) { out.stepErr.push('menu: ' + e.message); }
+        return out;
+      });
+      check(!r.error && r.rnd === 0, '5. ворота новых профессий не тратят Math.random', r.rnd);
+      check(!r.error && r.job && r.job.pid === 'finanalyst', '5. вышли на работу финансовым аналитиком', [r.job, r.vWhy]);
+      check(!r.error && r.renderSame, '5. отрисовка ничего не пишет');
+      check(!r.error && r.after && r.after.pid === 'finanalyst' && Number.isFinite(r.after.sal) && !r.nan, '5. месяцы работы — без NaN', [r.after, r.nan]);
+      check(!r.error && !r.steps.length && !r.stepErr.length && r.menu, '5. «Как стать» 321 — шаги у всех новых (de us ru kz jp), окно открывается', [r.steps && r.steps.slice(0, 5), r.stepErr && r.stepErr.slice(0, 3)]);
+      check(!errors.length, '5. без ошибок страницы', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    // ---------- 7. Без флага — жизнь побайтово как без prof490*.js ----------
+    if (want(7) && !BASE) {
+      const MONTHS = +(process.env.MONTHS || 24);
+      for (const [cc, age] of [['ru', 0], ['de', 18]]) {
+        const life = async index => {
+          const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+          await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
+          await ctx.route('**/*', r => {
+            const u = new URL(r.request().url()); if (u.hostname !== 'game.local') return r.abort();
+            const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+            if (rel === 'index.html') return r.fulfill({ status: 200, body: index, headers: { 'content-type': 'text/html' } });
+            const f = path.join(ROOT, rel); if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+            r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
+          });
+          await det.install(ctx, { seed: 4907 });
+          const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(String(e.message)));
+          await pg.goto('http://game.local/index.html');
+          await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
+          const out = await ev(pg, ([cc, age, months]) => {
+            try { localStorage.clear(); } catch (e) {}
+            s = null; intro();
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            set('country', cc); set('startAge', String(age)); set('gender', 'f'); set('name', 'Анна');
+            if (window.__detBirth) __detBirth(4907);
+            start(); if (window.__detAfter) __detAfter();
+            try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
+            for (let i = 1; i < 20000; i++) { clearInterval(i); clearTimeout(i); }
+            window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
+            for (let m = 0; m < months && !s.dead; m++) {
+              if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false;
+              advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
+              if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
+            }
+            const o = JSON.parse(JSON.stringify(s)); delete o.savedAt; for (const p of o.people || []) { delete p.portrait33; delete p.appearance49; delete p.visual49; }
+            return JSON.stringify(o);
+          }, [cc, age, MONTHS]);
+          await ctx.close();
+          return { out, errors };
+        };
+        const a = await life(INDEX0), b = await life(strip(INDEX0));
+        let at = -1; if (typeof a.out === 'string' && typeof b.out === 'string' && a.out !== b.out) { for (let i = 0; i < Math.min(a.out.length, b.out.length); i++) if (a.out[i] !== b.out[i]) { at = i; break; } }
+        check(typeof a.out === 'string' && a.out === b.out, '7. ' + cc + ' с ' + age + ' лет, ' + MONTHS + ' мес.: без __prof490On s побайтово как без prof490*.js', at >= 0 ? a.out.slice(Math.max(0, at - 200), at + 200) + ' ||| ' + b.out.slice(Math.max(0, at - 200), at + 200) : (a.out && a.out.error) || (b.out && b.out.error) || '');
+        check(!a.errors.length && !b.errors.length, '7. ' + cc + ': без ошибок страницы', a.errors.concat(b.errors).slice(0, 3));
+      }
+    }
+  } catch (e) { console.error(e); fail++; }
+  await browser.close();
+  console.log(`\n${pass} ok, ${fail} fail`);
+  process.exit(fail ? 1 : 0);
+})();

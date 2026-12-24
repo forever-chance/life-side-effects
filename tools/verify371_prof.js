@@ -155,7 +155,7 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
       });
       const a = await get(A.pg), b = await get(B.pg);
       /* 440, 441: следующие пачки (prof440-data.js, prof441-data.js) встают за этой — в сравнении их не считаем */
-      const N441 = (() => { try { return new Set([...D('prof441-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const N441 = (() => { const o = new Set(); for (const f of ['prof441-data.js', 'prof490-data.js' /* 490 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const N440 = (() => { try { return new Set([...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
       a.ids = a.ids.filter(id => !N441.has(id) && !N440.has(id)); b.ids = b.ids.filter(id => !N441.has(id) && !N440.has(id));
       const base = b.ids.filter(id => !NEW.includes(id));

@@ -181,12 +181,36 @@
    "ae": {"entry": "street", "conf": "С", "steps": "студии и кастинги, диплом не обязателен"},
    "ph": {"entry": "street", "conf": "С", "steps": "студии и кастинги, диплом не обязателен"}
   }},
-  "judge": {"default": {"entry": "experience", "conf": "С", "steps": "5 лет юристом, экзамен, число мест"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}, "ke": {"entry": "experience", "conf": "С", "minAge": 25}, "ar": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ae": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ph": {"entry": "experience", "conf": "С", "minAge": 35}}},
-  "notary": {"default": {"entry": "experience", "conf": "Н", "steps": "не во всех странах"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}, "ke": {"entry": "experience", "conf": "С", "minAge": 25}, "ar": {"entry": "experience", "conf": "С", "minAge": 28},
-   "ae": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ph": {"entry": "experience", "conf": "С", "minAge": 26}}},
+  "judge": {"default": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, квалификационный экзамен, конкурс на место"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "В", "steps": "5 лет юристом, квалификационный экзамен, конкурс", "minAge": 25},
+   "kz": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, экзамен, конкурс", "minAge": 25},
+   "ke": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, отбор", "minAge": 25},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, конкурс", "minAge": 30},
+   "ae": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, отбор", "minAge": 30},
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "10 лет юристом, отбор", "minAge": 35},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "конкурс в Национальную школу магистратуры, 31 мес. учёбы", "minAge": 24},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен с высоким баллом, отбор, три года «судьёй на пробе»", "minAge": 26},
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, год подготовки, отбор в судьи", "minAge": 25},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "конкурс на должность судьи, школа судей", "minAge": 25},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "конкурс в магистратуру", "minAge": 26},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "5 лет юристом, отбор в судьи", "minAge": 30},
+   "us": {"entry": "uni_license", "conf": "С", "steps": "7 лет адвокатом и больше, назначение или выборы", "minAge": 32},
+   "uk": {"entry": "uni_license", "conf": "В", "steps": "7 лет практики, конкурс комиссии по назначениям", "minAge": 32},
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "10 лет адвокатом, назначение", "minAge": 35},
+   "au": {"entry": "uni_license", "conf": "С", "steps": "адвокат с большим стажем, назначение", "minAge": 35},
+   "br": {"entry": "uni_license", "conf": "В", "steps": "3 года юридической практики, конкурс", "minAge": 25},
+   "nl": {"entry": "uni_license", "conf": "С", "steps": "2 года юристом, школа судей", "minAge": 27}
+  }},
+  "notary": {"default": {"entry": "uni_license", "conf": "Н", "steps": "опыт юристом, экзамен, свободное место; не во всех странах"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "В", "steps": "5 лет стажа, из них год стажёром нотариуса, экзамен, конкурс на место", "minAge": 25},
+   "kz": {"entry": "uni_license", "conf": "С", "steps": "стаж юристом, экзамен", "minAge": 25},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, конкурс на место", "minAge": 28},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "магистратура по нотариату, стажировка, диплом нотариуса", "minAge": 25},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен, три года асессором, конкурс на место", "minAge": 28},
+   "jp": {"entry": "uni_license", "conf": "С", "steps": "назначение из бывших судей и прокуроров", "minAge": 45},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "конкурс на должность нотариуса", "minAge": 26},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "практика у нотариуса, конкурс", "minAge": 27}
+  }},
   "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II)"}}},
   "technician": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II); 399: колледжей с этой специальностью в данных заведений Филиппин нет"}}},
   "electrician16": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA «Электромонтаж» (NC II); 399"}}},
@@ -297,6 +321,45 @@
   "eventplanner": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, через помощника организатора"}, "countries": {}},
   "callcenter": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают первую неделю", "minAge": 16}, "countries": {}},
   "fitness": {"default": {"entry": "course", "conf": "С", "steps": "курс фитнес-инструктора; подходит и диплом «Физкультура и спорт»"}, "countries": {}},
-  "athlete": {"default": {"entry": "street", "conf": "С", "steps": "спортивная школа с детства, юношеские соревнования, просмотр в клубе; контракт с 18 лет", "minAge": 17}, "countries": {}}
+  "athlete": {"default": {"entry": "street", "conf": "С", "steps": "спортивная школа с детства, юношеские соревнования, просмотр в клубе; контракт с 18 лет", "minAge": 17}, "countries": {}},
+  "prosecutor": {"default": {"entry": "uni_license", "conf": "С", "steps": "вуз, конкурс или экзамен"}, "countries": {
+   "ru": {"entry": "uni", "conf": "В", "steps": "бакалавриат или специалитет по праву, отбор в прокуратуру"},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "тот же конкурс, что у судей, школа магистратуры", "minAge": 24},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен с высоким баллом, отбор", "minAge": 26},
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, отбор в прокуроры", "minAge": 25},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "общий конкурс судей и прокуроров", "minAge": 25},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "конкурс в магистратуру", "minAge": 26},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, отбор в прокуроры", "minAge": 26},
+   "us": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, затем отбор в прокуратуру", "minAge": 25},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "допуск юриста, отбор в Королевскую прокурорскую службу", "minAge": 24},
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, отбор", "minAge": 26},
+   "au": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, отбор", "minAge": 25}
+  }},
+  "finanalyst": {"default": {"entry": "uni", "conf": "С"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамены FINRA для аналитиков"},
+   "kr": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен на финансового аналитика"},
+   "cn": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен на квалификацию в ценных бумагах"}
+  }},
+  "auditor": {"default": {"entry": "uni_license", "conf": "С", "steps": "2 года бухгалтером, экзамен на аудитора"}, "countries": {
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломированного бухгалтера, сдают около 10%"},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломированного бухгалтера"},
+   "us": {"entry": "uni_license", "conf": "В", "steps": "экзамен CPA и стаж"},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "квалификация ACA или ACCA во время работы"},
+   "in": {"entry": "uni_license", "conf": "В", "steps": "экзамен CA, практика одновременно"},
+   "de": {"entry": "uni_license", "conf": "С", "steps": "3 года практики, экзамен на аудитора"},
+   "ru": {"entry": "uni_license", "conf": "С", "steps": "квалификационный экзамен аудитора"}
+  }},
+  "hrmanager": {"default": {"entry": "experience", "conf": "С", "steps": "2 года ассистентом отдела кадров или рекрутером"}, "countries": {}},
+  "diplomat": {"default": {"entry": "uni_license", "conf": "С", "steps": "вуз, экзамен МИД; только гражданам"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "С", "steps": "вуз, конкурс в МИД"},
+   "us": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломатическую службу"},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "отбор в дипломатическую службу"},
+   "fr": {"entry": "uni_license", "conf": "С", "steps": "конкурс МИД"},
+   "de": {"entry": "uni_license", "conf": "С", "steps": "отбор атташе, год подготовки"},
+   "jp": {"entry": "uni_license", "conf": "С", "steps": "экзамен МИД"},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на кандидата в дипломаты"},
+   "cn": {"entry": "uni_license", "conf": "С", "steps": "экзамен на госслужбу в МИД"},
+   "in": {"entry": "uni_license", "conf": "В", "steps": "общий экзамен на госслужбу, отбор в дипломатическую службу"}
+  }}
  }
 }
