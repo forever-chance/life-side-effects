@@ -63,10 +63,23 @@ function why482(P){return P.married?(s.gender==='f'?T482.why.wedF:T482.why.wed):
 // ---------- 1. Своё жильё вдвоём: кандидаты ----------
 // Объявление «по карману» (275.25, как 385.1): квартира в городе героя, спален хватает на детей, переезд и залог — с
 // запасом home.keep месяцев расходов. Рынок 41 — под calm385 тем же ключом, что 385 (Math.random игры не тратится).
-function kids482(){try{return (s.people||[]).filter(p=>p&&p.alive!==false&&fin482(p.age)<18&&typeof ownChild53==='function'&&ownChild53(p)&&(typeof childLocal55!=='function'||childLocal55(p))).length;}catch(e){return 0;}}
-function pick482(){
+function kids482(P){
+ let n=0;try{n=typeof kids377==='function'?kids377().length:0;}catch(e){n=0;}
+ try{if(P&&typeof stepKids377==='function')n+=stepKids377(P).length;}catch(e){} /* дети партнёра 363, которые живут с ним (как need377) */
+ return n;
+}
+// Партнёр рядом: та же страна и город, не под стражей.
+function here482(P){
+ if(!P||P.alive===false||P.country!==s.country)return false;
+ try{if(typeof jailed377==='function'?jailed377(P):P.custody145?.status==='serving')return false;}catch(e){return false;}
+ // Партнёр сам собрался переезжать (план autonomy55 «home») — не задумываем и не везём.
+ if(P.agency55?.plan&&P.agency55.plan.kind==='home'&&P.agency55.plan.status==='active')return false;
+ try{return (typeof city377==='function'?city377(P):P.city18)===residenceCity();}catch(e){return false;}
+}
+function busy482(P,t){try{return typeof busy377==='function'?!!busy377(P,t):false;}catch(e){return false;}}
+function pick482(P){
  let cap=0;try{cap=typeof rentCap27525==='function'?rentCap27525():0;}catch(e){cap=0;}
- const need=1+Math.ceil(kids482()/2),room=cashStart385()-C482.home.keep*mc482();
+ const need=1+Math.ceil(kids482(P)/2),room=cashStart385()-C482.home.keep*mc482();
  const m=typeof market41==='function'?calm385('mk|flat|'+t482(),()=>market41('rent','flat')):null;
  const used=s.housingMarket41?.used||[];
  const L=(m?.listings||[]).filter(q=>q&&!used.includes(q.id)&&!String(q.area||'').includes('~')&&q.rent<=cap*C482.home.share&&fin482(q.bedrooms,1)>=need);
@@ -80,8 +93,8 @@ function trustOk482(P){
  return fin482(P.inner?.trust)>=C482.trust&&fin482(P.inner?.strain)<=C482.strain;
 }
 function homeCand482(P){
- if(!s.job||pets385()||!trustOk482(P))return null;
- const hx=pick482();if(!hx)return null;
+ if(!s.job||pets385()||!trustOk482(P)||!here482(P))return null;
+ const hx=pick482(P);if(!hx)return null;
  return {k:'home',x:{c482:1,pid:P.id,name:P.name,city:residenceCity(),...hx}};
 }
 // К партнёру: та же проверка 377 (жильё партнёра, спальни, доверие, напряжение), в своём городе, по деньгам к началу
@@ -134,19 +147,24 @@ function gone482(pl){
  if(pl.cc&&pl.cc!==s.country)return true;
  if(s.housing?.mode!=='parents')return true;
  const P=partner482();if(!P||P.id!==pl.x.pid||P.alive===false)return true;
- if(pl.k==='home')return !!(pl.x.city&&pl.x.city!==residenceCity());
+ if(pl.k==='home')return !!(pl.x.city&&pl.x.city!==residenceCity())||!here482(P);
  if(P.cohabit||moving385(P))return true;
  try{const ph=phome377(P);if(!ph||!local377(P,ph))return true;}catch(e){return true;}
  return false;
 }
 if(B482.gone385)gone385=function(pl,...a){return c482(pl)?gone482(pl):B482.gone385.call(this,pl,...a);};
 if(B482.ready385)ready385=function(pl,cash,t,...a){
- if(!c482(pl)||pl.k!=='together')return B482.ready385.call(this,pl,cash,t,...a);
+ if(!c482(pl))return B482.ready385.call(this,pl,cash,t,...a);
  if(t===undefined)t=t385();
  if(gone385(pl))return 'gone';
  const f=free385(t);if(f)return f;
- const P=anyone482(pl.x.pid);if(!P||P.cohabit)return 'gone';
- if(togWhy482(P,cash))return 'gone';
+ const P=anyone482(pl.x.pid);if(!P)return 'gone';
+ // Партнёр в отъезде (278) в месяц шага — шаг на месяц позже, как болезнь героя.
+ if(busy482(P,t))return 'away';
+ if(pl.k==='home'){if(!trustOk482(P))return 'gone';return B482.ready385.call(this,pl,cash,t,...a);}
+ if(P.cohabit)return 'gone';
+ // Деньги на переезд — своей проверкой ниже ('money'), а не причиной 377.
+ if(togWhy482(P,1e15))return 'gone';
  if(cash<fin482(cost385(pl))+C482.together.keep*mc482())return 'money';
  return '';
 };
@@ -191,8 +209,17 @@ if(B482.asHome385)asHome385=function(pl,a0,fn,...a){
 if(B482.doHome385)doHome385=function(pl,...a){
  if(!c482(pl)||typeof rentMate288Of!=='function')return B482.doHome385.call(this,pl,...a);
  const P=anyone482(pl.x.pid),keep=rentMate288Of;
- rentMate288Of=function(q,...r){return P&&P.alive!==false&&q&&q.city===residenceCity()?P:keep.call(this,q,...r);};
+ rentMate288Of=function(q,...r){return P&&here482(P)&&trustOk482(P)&&q&&q.city===residenceCity()?P:keep.call(this,q,...r);};
  try{return B482.doHome385.call(this,pl,...a);}finally{rentMate288Of=keep;}
+};
+// Месяц шага с отсрочками: как effAt385, но отсрочка и тогда, когда партнёр в отъезде (ready385 → 'away').
+const B482eff=typeof effAt385==='function'?effAt385:null;
+if(B482eff)effAt385=function(pl,t,...a){
+ if(!c482(pl))return B482eff.call(this,pl,t,...a);
+ const P=anyone482(pl.x.pid);
+ let at=pl.at,sh=fin482(pl.sh);
+ while(at<t&&sh<C385.shift){const f=free385(at);if(f!=='ill'&&f!=='away'&&!(P&&busy482(P,at)))break;at++;sh++;}
+ return at;
 };
 // ---------- прогноз шага «к партнёру» (как 385.1 у своего жилья) ----------
 function togPl482(){const pl=typeof rd385==='function'?rd385()?.plan:null;return c482(pl)&&pl.k==='together'&&on482()?pl:null;}
@@ -246,24 +273,29 @@ function want482(x,P){
 }
 function talk482(z,P){
  const t=t482();
- if(fin482(s.age)<C482.kids.age||Number.isFinite(Number(z.kT))&&t-z.kT<C482.kids.gap)return false;
+ if(fin482(s.age)<C482.kids.age||z.kT!=null&&t-fin482(z.kT)<C482.kids.gap)return false;
  if(!(P.married||P.cohabit)||typeof kidsWhy323!=='function'||typeof kidsAsk323!=='function')return false;
  const me=want482(s,P),them=want482(P,P);
  if(me.no||!(me.yes||them.yes))return false;
  if(kidsWhy323(P))return false;
  if(!(h482('kids|'+t)<Math.min(.9,C482.kids.p*fin482(trait385('char.care'),1))))return false;
  z.kT=t;z.n.kids=fin482(z.n.kids)+1;
- log385(fill385(T385.title,{X:T482.what.kids}),fill482(T482.text.kids,{N:P.name}));
- quiet385('k482|'+t,()=>kidsAsk323(P.id));
+ // Одна запись на разговор: «Вы решили сами · Разговор о детях» и исход kidsAsk323 (год подготовки или «не сейчас»).
+ const L0=log,got=[];
+ log=function(title,text,...r){got.push(String(text??''));};
+ try{quiet385('k482|'+t,()=>kidsAsk323(P.id));}finally{log=L0;}
+ log385(fill385(T385.title,{X:T482.what.kids}),[fill482(T482.text.kids,{N:P.name}),...got].filter(Boolean).join(' '));
  return true;
 }
 // Окно кнопки открывается тихо: show перехвачен, вариант с подписью re (не серый) нажимается — его fn.
+function fertN482(){return (s.clock?.tasks||[]).filter(q=>q&&q.kind==='fertility'&&!['completed','cancelled'].includes(q.state)).length;}
 function press482(open,re){
- const sh=show;let got=null;
+ const sh=show,n0=fertN482();let got=null;
  show=function(title,text,opts){if(got===null)got=(opts||[]).find(o=>o&&!o.disabled&&re.test(String(o.label||'')))||false;};
  try{open();}finally{show=sh;}
  if(!got||typeof got.fn!=='function')return false;
- return got.fn()!==false;
+ got.fn();
+ return fertN482()>n0; // получилось — появилась попытка (дело fertility)
 }
 function busyFert482(){try{return typeof fertilityBusy==='function'&&fertilityBusy();}catch(e){return true;}}
 function fert482(z,P){
@@ -272,7 +304,12 @@ function fert482(z,P){
  if(z.fert&&z.fert.pid!==P.id)z.fert=null;
  if(!z.fert&&prep&&prep.status==='ready'&&prep.partner===P.id){
   let k=0;try{k=kidsOf27547(P).length;}catch(e){k=0;}
-  z.fert={pid:P.id,t0:t,n:0,ivf:0,k0:k};
+  z.fert={pid:P.id,t0:t,n:0,ivf:0,k0:k,prep:prep.id};
+ }
+ // Новый год подготовки позади (другая подготовка) — попытки заново.
+ if(z.fert&&z.fert.end!=null&&prep&&prep.status==='ready'&&prep.partner===P.id&&prep.id!==z.fert.prep){
+  let k=0;try{k=kidsOf27547(P).length;}catch(e){k=0;}
+  z.fert={pid:P.id,t0:t,n:0,ivf:0,k0:k,prep:prep.id};
  }
  const F=z.fert;if(!F||F.end!=null)return false;
  let k=0;try{k=kidsOf27547(P).length;}catch(e){k=0;}
@@ -296,6 +333,23 @@ function fert482(z,P){
  return true;
 }
 
+// ---------- План 482 называется своими словами в пункте, «Финансах», «Не вышло» и «План отменён» ----------
+function with482what(pl,fn){
+ if(!c482(pl)||typeof T385!=='object')return fn();
+ const keep=T385.what[pl.k];T385.what[pl.k]=T482.what[pl.k];
+ try{return fn();}finally{T385.what[pl.k]=keep;}
+}
+for(const k of ['item385','planMenu385','exec385','lines27514']){
+ const b=typeof window[k]==='function'?window[k]:null;if(!b)continue;
+ window[k]=function(...a){let pl=null;try{pl=typeof rd385==='function'?rd385()?.plan:null;}catch(e){}return with482what(pl,()=>b.apply(this,a));};
+}
+if(typeof why385==='function'){
+ const b=why385;
+ why385=function(w,top,...a){
+  if(w!=='couple')return b.call(this,w,top,...a);
+  const P=partner482();return P?why482(P):b.call(this,'pat',top,...a);
+ };
+}
 // ---------- месяц ----------
 function month482(){
  if(!on482())return;
@@ -316,6 +370,12 @@ if(B482.autonomousMonth)autonomousMonth=function(...a){
 };
 
 // ---------- 3. Мысль 277.1: родители напоминают о своём доме ----------
+// Роль хозяина-родителя для мысли — по древу (бабушка, дедушка, мама), с заглавной.
+function role482(H){
+ let r='';try{r=typeof kinLabel2757==='function'?String(kinLabel2757(H)||''):'';}catch(e){r='';}
+ if(!r)r=H.gender==='f'?'Мама':'Папа';
+ return r.charAt(0).toUpperCase()+r.slice(1);
+}
 function host482(){
  const h=s?.housing;if(!h||h.mode!=='parents'||!h.occupant)return null;
  const p=anyone482(h.occupant);return p&&p.alive!==false?p:null;
@@ -331,7 +391,7 @@ if(B482.candidateList2771)candidateList2771=function(...a){
  try{
   const x=Array.isArray(out)?press482ok():null;
   if(x){
-   const L=T482.th,i=Math.floor(h482('th|'+t482())*L.length)%L.length,Pw=x.H.gender==='f'?'Мама':'Папа';
+   const L=T482.th,i=Math.floor(h482('th|'+t482())*L.length)%L.length,Pw=role482(x.H);
    out.push({src:'couple482',key:'couple482',w:1,make:()=>({text:fill482(L[i],{P:Pw}),pid:x.H.id})});
   }
  }catch(e){console.error(e);}

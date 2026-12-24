@@ -92,7 +92,8 @@ function SETUP() {
   };
   window.__titles = (n = 400) => s.log.slice(0, n).map(e => e.title);
   /* месяц без случайного больничного 284: болезнь, начавшаяся в месяце, прогноз заранее не видит (это не 482) */
-  window.__mns = () => { if (s.health284) s.health284.sick = null; __month(); };
+  /* и без своего переезда партнёра (план autonomy55 «home» — случайное событие, прогноз его не видит) */
+  window.__mns = () => { if (s.health284) s.health284.sick = null; const P = currentPartner(); if (P?.agency55?.plan?.kind === 'home') P.agency55.plan = null; __month(); };
 }
 
 function PREP() {
@@ -108,7 +109,8 @@ function PREP() {
     P.partnerSince = s.year - 3; P.wed359 = { t: s.clock.ticks - 24 };
     /* у партнёра есть запас — его доля общих расходов не упирается в кошелёк */
     P.privateCash = countries[P.country].cost * 20;
-    if (o.kids === 'no') { P.childrenWish = 'no'; }
+    /* без детей: попытки зачатия — случайный исход, прогноз денег рождения не видит */
+    if (o.kids === 'no') { P.childrenWish = 'no'; s.childrenWish = 'no'; try { if (typeof prefsOwn2772 === 'function') { prefsOwn2772(P).kids = 0; prefsOwn2772(s).kids = 0; } } catch (e) {} }
     return { mode: s.housing?.mode, P: P.id };
   };
   window.__plan = (n = 36) => { for (let i = 0; i < n && !(s.plans385?.plan?.x?.c482); i++) __month(); return s.plans385?.plan || null; };
@@ -150,7 +152,7 @@ function PREP() {
       const b = await page(browser, { seed: 4822 });
       await b.pg.evaluate(SETUP); await b.pg.evaluate(PREP);
       const r = await ev(b.pg, () => {
-        const out = { c0: __couple() };
+        const out = { c0: __couple({ kids: 'no' }) };
         const pl = __plan(); if (!pl) return { ...out, noplan: 1, z: s.plans385, lvl: lvl325() };
         const P = living(pl.x.pid);
         out.plan = { k: pl.k, d: pl.at - s.clock.ticks, id: pl.x.q?.id, rent: pl.x.q?.rent };
@@ -176,11 +178,13 @@ function PREP() {
     // ---------- 3. к партнёру: согласие = исход, прогноз = факт ----------
     if (want(3)) {
       const r = {}, errs = [];
-      for (const want of [true, false]) {
-        const b = await page(browser, { seed: want ? 4823 : 4826 });
+      /* жизнь без чужих смертей и наследства родителям: их (и долю родителей в быту после них) прогноз не видит — это не 482 */
+      for (const want of [true, false]) for (const seed of (want ? [4823, 4827, 4829] : [4826, 4828, 4830, 4831])) {
+        if (r[want] && !r[want].noisy) break;
+        const b = await page(browser, { seed });
         await b.pg.evaluate(SETUP); await b.pg.evaluate(PREP);
         r[want] = await ev(b.pg, (want) => {
-          const out = {}; __couple({ job: false });
+          const out = {}; __couple({ job: false, kids: 'no' });
           const pl = __plan(); if (!pl) return { noplan: 1, why: toPartnerWhy377(currentPartner()), z: s.plans385, c: s.couple482, mode: s.housing.mode };
           const P = living(pl.x.pid);
           let n = 0; for (; n < 40; n++) { s.move377 = { v: 377, n: { [P.id]: n }, retry: {} }; if (consent482(pl, pl.at) === want) break; }
@@ -188,7 +192,8 @@ function PREP() {
           out.rec = __titles(40).filter(t => /^Вы решили сами · Переезд к партнёру/.test(t)).length;
           const rows = forecast27514(12); out.note = rows.find(f => f.tick === pl.at)?.notes || [];
           const F = rows.map(f => f.cash), fact = [];
-          for (let k = 0; k < 12; k++) { __mns(); fact.push(s.cash); }
+          let noisy = 0; for (let k = 0; k < 12; k++) { const L0 = s.log[0]; __mns(); fact.push(s.cash); const nw = []; for (const e of s.log) { if (e === L0) break; nw.push(e.title); } if (nw.some(x => /^(Умер|Умерла) |^Имущество после утраты|^Наследство/.test(x))) noisy = 1; }
+          out.noisy = noisy;
           out.F = F; out.fact = fact; out.mode = s.housing.mode; out.occ = s.housing.occupant === P.id; out.coh = P.cohabit;
           out.bad = __bad(); return out;
         }, want);
@@ -246,6 +251,56 @@ function PREP() {
       });
       check(r.cand && !r.plan && r.renderSame, '5. мысль 277.1 у женатого героя у родителей (и на «нет»), на «нет» плана нет, отрисовка не пишет', r);
       check(!b.errors.length, '5. ошибок страницы нет', b.errors);
+      await b.ctx.close();
+    }
+    // ---------- 6. по рецензии: партнёр не рядом или под стражей; новая подготовка; одна запись разговора; слова плана ----------
+    if (want(6)) {
+      const b = await page(browser, { seed: 4822 });
+      await b.pg.evaluate(SETUP); await b.pg.evaluate(PREP);
+      const r = await ev(b.pg, () => {
+        const out = {};
+        // а) партнёр живёт в другом городе — «Свой дом вдвоём» не задумывается и никого не перевозит
+        __couple(); let P = currentPartner(); P.city18 = cities[s.country].find(c => c !== residenceCity());
+        for (let i = 0; i < 24; i++) __mns();
+        out.far = { plan: !!s.plans385?.plan?.x?.c482, coh: P.cohabit, mode: s.housing.mode };
+        // б) план есть, потом партнёр под стражей — план тихо уходит
+        __couple(); P = currentPartner(); const pl = __plan();
+        out.planK = pl?.k; out.item = decisionItems24().find(it => it.ref?.kind === 'plan385')?.title || '';
+        out.line = at27514(Math.max(1, (pl?.at || 0) - s.clock.ticks), () => (lines27514().out || []).find(l => l.id === 'plans385')?.label || '');
+        if (pl) { P.custody145 = { status: 'serving', ends: s.clock.ticks + 60 }; for (let k = 0; k < 8; k++) __mns(); }
+        out.jail = { coh: P.cohabit, mode: s.housing.mode, plan: !!s.plans385?.plan };
+        // в) новый год подготовки после конца прошлых попыток — попытки заново
+        __couple(); P = currentPartner(); P.cohabit = true; P.childConsent = true; P.childrenWish = 'yes';
+        s.plans385 = { v: 385, t0: s.clock.ticks, n: {}, ok: {}, no: { home: s.clock.ticks, together: s.clock.ticks }, plan: null, last: s.clock.ticks, hist: [] };
+        __month();
+        s.couple482.fert = { pid: P.id, t0: s.clock.ticks - 30, n: 12, ivf: 0, k0: 0, end: s.clock.ticks - 10, prep: 'old' };
+        parentState65().prep = { id: 'p2', partner: P.id, status: 'ready', started: s.clock.ticks - 12, due: s.clock.ticks };
+        __month(); out.again = (s.clock.tasks || []).filter(t => t.kind === 'fertility').length; out.fert = s.couple482.fert?.prep;
+        out.th = couple482T.th.every(x => !/«/.test(x));
+        return out;
+      });
+      const b2 = await page(browser, { seed: 4824 });
+      await b2.pg.evaluate(SETUP); await b2.pg.evaluate(PREP);
+      const r2 = await ev(b2.pg, () => {
+        const out = {}; let P;
+        // г) разговор о детях — одна запись
+        __couple(); P = currentPartner(); P.cohabit = true; P.childrenWish = 'yes'; P.childConsent = false; s.childrenWish = 'yes';
+        try { if (typeof prefsOwn2772 === 'function') { prefsOwn2772(P).kids = 2; prefsOwn2772(s).kids = 2; } } catch (e) {}
+        s.plans385 = { v: 385, t0: s.clock.ticks, n: {}, ok: {}, no: { home: s.clock.ticks, together: s.clock.ticks }, plan: null, last: s.clock.ticks, hist: [] };
+        const L0 = s.log.length; let i = 0; for (; i < 30 && !__titles(60).some(t => /^Вы решили сами · Разговор о детях/.test(t)); i++) __month();
+        const nw = s.log.slice(0, s.log.length - L0).map(e => e.title);
+        out.talk = { n: nw.filter(t => /^Вы решили сами · Разговор о детях/.test(t)).length, prep: nw.filter(t => /^Год на подготовку|^Разговор о ребёнке/.test(t)).length };
+        out.diag = { dead: s.dead, why: kidsWhy323(P), me: want482(s, P), them: want482(P, P), free: free385(), z: s.couple482 && s.couple482.kT, lvl: lvl325() };
+        return out;
+      });
+      r.talk = r2.talk; r.diag = r2.diag; b.errors.push(...b2.errors); await b2.ctx.close();
+      check(r.far && !r.far.plan && !r.far.coh && r.far.mode === 'parents', '6а. партнёр в другом городе — плана «вдвоём» нет, никто не переезжает', r.far);
+      check(r.planK === 'home' && /Свой дом вдвоём/.test(r.item) && /Свой дом вдвоём/.test(r.line), '6б. пункт и строка «Финансов» называют план «Свой дом вдвоём»', r);
+      check(r.jail && !r.jail.coh && r.jail.mode === 'parents' && !r.jail.plan, '6б. партнёр под стражей — план тихо уходит, переезда нет', r.jail);
+      check(r.again === 1 && r.fert === 'p2', '6в. новый год подготовки — попытки зачатия заново', r);
+      check(r.talk && r.talk.n === 1 && r.talk.prep === 0, '6г. разговор о детях — одна запись с исходом', { talk: r.talk, diag: r.diag });
+      check(r.th, '6д. мысль без двойных «ёлочек»');
+      check(!b.errors.length, '6. ошибок страницы нет', b.errors);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
