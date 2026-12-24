@@ -22,7 +22,8 @@
    (h2752, calm456; rel — под calm282), верхних let/var нет. Продолжение 274 снимает p.sup456. id программ не меняются. */
 const B456={};
 for(const k of ['acceptStudy16','studyStart16','apply16','admission16','programDetails16','offerBuild2733','offerOpts2733','programBuild273',
- 'autonomousMonth','lines27514','monthlyBudget','research16','finishTask','studyEnd27514','studyTop2733','kinLabel2757','actionCatalog24','transformLife274'])
+ 'autonomousMonth','lines27514','monthlyBudget','research16','finishTask','studyEnd27514','studyTop2733','kinLabel2757','actionCatalog24','transformLife274',
+ 'tuition16','yesWhy382','opts411','predictRow411','studyCand385','ready385','prepWhy299','end283'])
  if(typeof window[k]==='function')B456[k]=window[k];
 const ctx456={ap:0};
 function wd456(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
@@ -51,6 +52,8 @@ function depQ456(a,p){
  if(!a||!p)return null;
  const D=cfg456.dep[p.country];if(!D||!(D.k>0||D.fm>0))return null;
  const fx=typeof fxRate86==='function'?fxRate86(p.country):1;
+ if(!['bachelor','vocational'].includes(p.level))return null; /* 456: залог — первая ступень */
+ if(a.scholarship?.status==='awarded'&&fin456(a.scholarship.coverage)>=1)return null;
  if(!(localAmount16(p.fee,p.country)>0))return null;
  if(D.who==='foreign'&&typeof citizenRight31==='function'&&citizenRight31(p.country))return null;
  let v=D.fm>0?D.fm*tuition16(p,a)/(fx||1):D.k*fin456(countries[p.country]?.cost);
@@ -58,24 +61,45 @@ function depQ456(a,p){
  return {v,cc:p.country,x:v*fx,cr:D.cr?1:0};
 }
 function depX456(d){return fin456(d?.v)*(typeof fxRate86==='function'?fxRate86(d.cc):1);}
-function others456(a){return path16().applications.filter(o=>o!==a&&['offered','waitlist'].includes(o.status));}
+function others456(a,keep){return path16().applications.filter(o=>o!==a&&['offered','waitlist'].includes(o.status)&&!(keep&&keep.has(o)));}
+// Уже принятое место с залогом — сгорит, если принять другое.
+function heldOther456(a){return path16().applications.filter(o=>o!==a&&o.status==='accepted'&&o.dep456?.st==='held');}
+// Кто платил залог: до 18 — взрослые (payExpense23), доли по тому, сколько ушло из их кошельков.
+function payers456(before){
+ const out=[];let sum=0;
+ for(const p of s.people||[]){if(!p||!before.has(p.id))continue;const d=before.get(p.id)-fin456(p.privateCash);if(d>0){const k=typeof fxRate86==='function'?fxRate86(p.country||s.country,s.country):1;out.push({id:p.id,cc:p.country||s.country,h:d*k});sum+=d*k;}}
+ return sum>0?out.map(x=>({id:x.id,cc:x.cc,f:x.h/sum})):[];
+}
+// Вернуть залог (v — в деньгах страны вуза cc) тем, кто платил, по курсу; живого плательщика нет — герою. Сколько получил герой.
+function refund456(d){
+ const v=fin456(d.v);if(!(v>0))return 0;
+ let hero=0;const fx=(a,b)=>typeof fxRate86==='function'?fxRate86(a,b):1;
+ const L=d.by==='parents'&&Array.isArray(d.pay)&&d.pay.length?d.pay:[{id:'player',f:1}];
+ for(const x of L){
+  const P=x.id==='player'?null:live456(x.id),part=v*fin456(x.f,1);
+  if(P){P.privateCash=fin456(P.privateCash)+part*fx(d.cc,P.country||s.country);}
+  else hero+=part*fx(d.cc,s.country);
+ }
+ if(hero>0){s.cash+=hero;s.clock.income=fin456(s.clock.income)+hero;}
+ return hero;
+}
 if(B456.acceptStudy16)acceptStudy16=function(id,...r){
  if(!on456())return B456.acceptStudy16.call(this,id,...r);
  const x=path16(),a=x.applications.find(q=>q.id===id),p=a&&prog16(a.program);
  const ok0=!!a&&a.status==='offered'&&!(a.expires<now456());
  const q=ok0&&!a.dep456?depQ456(a,p):null;
  if(q&&fin456(expenseAvailable231())+1e-6<q.x){toast(fill456(T456.dep.no,{X:m456(q.x)}));return;}
- const top=s.log?.[0];
+ const top=s.log?.[0],keep=new Set(x.applications.filter(o=>o!==a&&o.status==='accepted'&&!o.v345)),before=new Map((s.people||[]).map(p=>[p.id,fin456(p.privateCash)]));
  const out=B456.acceptStudy16.call(this,id,...r);
  try{
   if(ok0&&a.status==='accepted'){
    let add='';
    if(q&&spend231(q.x,'Залог за место','dep456:'+a.id)){
-    a.dep456={v:q.v,cc:q.cc,t:now456(),st:'held',cr:q.cr,by:s.age<18?'parents':'self'};
+    const minor=s.age<18;a.dep456={v:q.v,cc:q.cc,t:now456(),st:'held',cr:q.cr,by:minor?'parents':'self',...(minor?{pay:payers456(before)}:{})};
     add+=fill456(q.cr?T456.dep.paid:T456.dep.paidFee,{X:m456(q.x)});
    }
    const freed=[];
-   for(const o of others456(a)){o.status='declined';o.decidedAt24=now456();freed.push(uni456(o));}
+   for(const o of others456(a,keep)){o.status='declined';o.decidedAt24=now456();freed.push(uni456(o));}
    if(freed.length)add+=fill456(T456.dep.freed,{U:freed.join(', ')});
    const f=fresh456(top,'Предложение принято');if(f&&add)f.text=String(f.text||'')+add;
   }
@@ -91,7 +115,7 @@ if(B456.studyStart16)studyStart16=function(id,payer,...r){
   if(t&&t!==before&&t.application===id&&a?.status==='enrolled'){
    let add='';const d=a.dep456;
    if(d&&d.st==='held'){
-    if(d.cr){d.st='credit';t.dep456={v:d.v,cc:d.cc,t1:now456()+1,by:d.by};add+=fill456(T456.dep.started,{X:m456(depX456(d))});}
+    if(d.cr){d.st='credit';t.dep456={v:d.v,cc:d.cc,t1:now456()+1,by:d.by,app:a.id,...(d.pay?{pay:d.pay}:{})};add+=fill456(T456.dep.started,{X:m456(depX456(d))});}
     else d.st='fee';
    }
    const p=prog16(t.program);
@@ -105,13 +129,15 @@ if(B456.studyStart16)studyStart16=function(id,payer,...r){
 function depDue456(){
  const t=s?.path16?.study,d=t?.dep456;
  if(!d||d.done||now456()!==d.t1)return 0;
- return depX456(d);
+ if(d.by!=='parents')return depX456(d);
+ // Родители платили — герою только доля тех, кого уже нет.
+ return (d.pay||[]).filter(x=>!live456(x.id)).reduce((n,x)=>n+depX456(d)*fin456(x.f),0);
 }
 function depMonth456(){
- const t=s.path16?.study,d=t?.dep456;if(!d||d.done||now456()!==d.t1)return 0;
- const v=depX456(d);d.done=true;
- if(d.by==='parents'){const P=(typeof parents17==='function'?parents17():[])[0];if(P)P.privateCash=fin456(P.privateCash)+v;return 0;}
- s.cash+=v;return v;
+ const t=s.path16?.study,d=t?.dep456;if(!d||d.done||now456()<d.t1)return 0;
+ d.done=true;
+ const a=(s.path16.applications||[]).find(q=>q.id===(d.app||t.application));if(a?.dep456)a.dep456.st='used';
+ return refund456(d);
 }
 
 // ======================= 2. Система подачи =======================
@@ -122,13 +148,19 @@ function apps456(cc,now=now456()){
  });
 }
 function cut456(p){const C=cfg456.cut;return Math.min(C.max,Math.round(C.base+Math.max(0,fin456(p.selectivity,50)-35)*C.k));}
-function exam456(p){const ex=s.school?.final320;return ex&&ex.cc===p.country&&Number.isFinite(ex.score)?ex:null;}
+// Балл единого экзамена этой страны — действует cfg456.cut.years лет после экзамена; «Год подготовки» 299 — пересдача: +бонус.
+function exam456(p){
+ const ex=s.school?.final320;if(!ex||ex.cc!==p.country||!Number.isFinite(ex.score))return null;
+ const at=Number.isFinite(ex.t)?ex.t:null;if(at!=null&&now456()-at>=cfg456.cut.years*12)return null;
+ let b=0;try{b=typeof prepBonus299==='function'?fin456(prepBonus299(p)):0;}catch(e){b=0;}
+ return {...ex,score:ex.score+b,prep:b,at};
+}
 function sysWhy456(p){
  if(!p||p.level!=='bachelor')return '';
  const S=cfg456.sys[p.country];if(!S)return '';
  const now=now456(),L=apps456(p.country,now),first=L.length?Math.min(...L.map(a=>a.submitted)):null;
  if(S.lim&&L.length>=S.lim)return fill456(T456.sys.lim,{N:L.length,L:S.lim,E:S.ex||'',D:since456(first+12)});
- if(S.win&&first!=null&&now-first>=S.win)return fill456(T456.sys.win,{E:S.ex||'',D:since456(first+12)});
+ if(S.win&&first!=null&&now-first>=S.win&&exam456(p))return fill456(T456.sys.win,{E:S.ex||'',D:since456(first+12)});
  if(S.cut){const ex=exam456(p);if(ex){const need=cut456(p);if(ex.score<need)return fill456(T456.sys.cut,{E:S.ex||'',X:Math.round(ex.score),Y:need});}}
  return '';
 }
@@ -191,9 +223,10 @@ if(B456.offerOpts2733)offerOpts2733=function(a,p,opts,fund,...r){
   const q=a.status==='offered'&&!a.dep456?depQ456(a,p):null,oth=a.status==='offered'?others456(a):[];
   for(let i=0;i<list.length;i++){
    const o=list[i];if(!o)continue;
-   if(o.label==='Принять предложение'&&(q||oth.length)){
+   if(o.label==='Принять предложение'&&(q||oth.length||heldOther456(a).length)){
     let hint=[o.hint,q?fill456(q.cr?T456.dep.hint:T456.dep.hintFee,{X:m456(q.x)}):''].filter(Boolean).join(' · ');
     if(oth.length)hint+=fill456(T456.dep.others,{U:oth.map(uni456).join(', ')});
+    const ho=heldOther456(a);if(ho.length)hint+=fill456(T456.dep.burnOther,{U:ho.map(uni456).join(', ')});
     const why=q&&s.age>=18&&s.cash+1e-6<q.x?fill456(T456.dep.no,{X:m456(q.x)}):'';
     list[i]={...o,hint:hint.replace(/^ · /,''),...(why?{disabled:true,why}:{})};
    }
@@ -244,6 +277,7 @@ function newSup456(t,p,n=0){
   const age=Math.round(C.age[0]+h456('supage|'+t.id+'|'+n)*(C.age[1]-C.age[0]));
   const q=socialPerson115('Знакомый',age,p.country,p.city,'work');
   q.country=p.country;q.city18=p.city;q.sup456={study:t.id};
+  try{q.occupation=fill456(T456.phd.occ,{U:uni16(p).name});}catch(e){}
   s.people.push(q);try{enrichPerson(q);}catch(e){console.error(e);}
   if(q.inner){q.inner.trust=C.trust0;q.inner.strain=5;}
   return q;
@@ -264,6 +298,8 @@ function phdPay456(){
  const p=prog16(t.program);if(!p||p.level!=='phd'||p.country!==s.country||p.city!==residenceCity())return 0;
  if(typeof permission16==='function'&&!permission16(p.country,'study'))return 0;
  if(now456()>P.end||now456()<=P.t0)return 0;
+ if(t.partTime276)return 0;
+ try{if(typeof courtCustody94==='function'&&courtCustody94())return 0;}catch(e){}
  return payAt456(t,p);
 }
 function sup456(){const ph=s?.path16?.study?.phd456;return ph?live456(ph.sup):null;}
@@ -319,23 +355,33 @@ if(B456.studyEnd27514)studyEnd27514=function(...r){
   const p=prog16(t.program);if(!p||p.level!=='phd')return e;
   const done=fin456(t.research);if(done>=4)return e;
   const q=s.clock.tasks.find(k=>k.kind==='pathResearch'&&k.studyId===t.id&&!['completed','cancelled'].includes(k.state));
-  const left=(q?Math.max(1,Math.ceil(fin456(q.duration,6)-fin456(q.progress))):0)+Math.max(0,4-done-(q?1:0))*6;
+  // Бросок этапа известен при постановке: этап не примут — ещё цикл (6 мес.).
+  const fail=q&&q.v456&&fin456(q.roll,0)>=fin456(q.probability,1)?6:0;
+  const left=(q?Math.max(1,Math.ceil(fin456(q.duration,6)-fin456(q.progress))):0)+fail+Math.max(0,4-done-(q?1:0))*6;
   return Math.max(e,now456()+left);
  }catch(err){console.error(err);return e;}
 };
 function supMood456(q){const T=fin456(q?.inner?.trust,55),S=fin456(q?.inner?.strain);return T456.phd.mood[S>=30||T<40?0:T>=70?2:1];}
-function phdRows456(){
+// full — окно «Аспирантура» (все строки); иначе — две компактные строки наверху «Моей учёбы».
+function phdRows456(full=true){
  const t=s.path16?.study,ph=t?.phd456;if(!ph)return [];
- const p=prog16(t.program),q=live456(ph.sup),R=T456.phd.row,rows=[{label:R.topic,value:'«'+ph.topic+'»'}];
- if(q)rows.push({label:fem456(q)?T456.phd.supF:T456.phd.supM,value:q.name,note:fill456(T456.phd.supNote,{T:Math.round(fin456(q.inner?.trust)),M:supMood456(q)})});
- const P=ph.pay;
- rows.push({label:R.pay,value:P&&p?fill456(P.kind==='job'?T456.phd.payJob:T456.phd.payStip,{X:m456(payAt456(t,p)),D:until456(P.end)}):T456.phd.payNone});
- rows.push({label:R.pubs,value:ph.pubs?fill456(T456.phd.pubsN,{N:ph.pubs,P:ph.last}):T456.phd.pubs0});
+ const p=prog16(t.program),q=live456(ph.sup),R=T456.phd.row,P=ph.pay;
+ const supTxt=q?fill456(T456.phd.supNote,{T:Math.round(fin456(q.inner?.trust)),M:supMood456(q)}):'';
+ const pay=P&&p?fill456(P.kind==='job'?T456.phd.payJob:T456.phd.payStip,{X:m456(payAt456(t,p)),D:until456(P.end)}):T456.phd.payNone;
+ const pubs=ph.pubs?fill456(T456.phd.pubsN,{N:ph.pubs,P:ph.last}):T456.phd.pubs0;
+ if(!full)return [
+  {label:R.topic,value:'«'+ph.topic+'»',note:q?fill456(T456.phd.supShort,{N:q.name}):''},
+  {label:R.pay,value:pay,note:R.pubs.toLowerCase()+': '+pubs}
+ ];
+ const rows=[{label:R.topic,value:'«'+ph.topic+'»'}];
+ if(q)rows.push({label:fem456(q)?T456.phd.supF:T456.phd.supM,value:q.name,note:supTxt});
+ rows.push({label:R.pay,value:pay});
+ rows.push({label:R.pubs,value:pubs});
  return rows;
 }
 if(B456.studyTop2733)studyTop2733=function(t,p,...r){
  const rows=B456.studyTop2733.call(this,t,p,...r);
- try{if(on456()&&Array.isArray(rows)&&t?.phd456)rows.push(...phdRows456().filter(x=>x.label!==T456.phd.row.stage));}catch(e){console.error(e);}
+ try{if(on456()&&Array.isArray(rows)&&t?.phd456)rows.push(...phdRows456(false));}catch(e){console.error(e);}
  return rows;
 };
 function talkWhy456(){const ph=s.path16?.study?.phd456;if(!ph)return T456.phd.no;const next=fin456(ph.talk,-99)+cfg456.sup.talkGap;return now456()<next?fill456(T456.phd.talkWhy,{D:since456(next)}):'';}
@@ -366,15 +412,37 @@ if(B456.kinLabel2757)kinLabel2757=function(p,...r){
  return B456.kinLabel2757.call(this,p,...r);
 };
 
+// Запись о залоге — обязательная (деньги пропали или вернулись): источник study456 в контексте режиссёра.
+function rec456(title,text,a){
+ const on=typeof ctx277!=='undefined'&&Array.isArray(ctx277);
+ if(on)ctx277.push('study456');
+ try{log(fill456(title,{U:uni456(a)}),text,'Образование');}catch(e){console.error(e);}
+ finally{if(on){const i=ctx277.lastIndexOf('study456');if(i>=0)ctx277.splice(i,1);}}
+}
 // ======================= 5. Месяц =======================
 function month456(){
  const x=s.path16;if(!x)return;
  const now=now456();
  for(const a of x.applications||[]){
-  const d=a.dep456;if(!d||d.st!=='held'||a.status==='accepted')continue;
-  if(a.status==='enrolled'||a.status==='completed'){d.st='used';continue;}
+  const d=a.dep456;if(!d)continue;
+  // Залог засчитать должны были, а учёбы этой уже нет (бросили до первой платы) или запись после отката — засчитать сейчас.
+  if(d.st==='credit'&&now>fin456(d.t,0)){
+   const t=x.study;
+   if(!(t&&t.application===a.id&&t.dep456&&!t.dep456.done)){if(!(t&&t.application===a.id&&t.dep456?.done)){refund456(d);rec456(T456.dep.backTitle,fill456(T456.dep.back,{X:m456(depX456(d))}),a);}d.st='used';}
+   continue;
+  }
+  if(d.st!=='held'||a.status==='accepted')continue;
+  if(a.status==='enrolled'||a.status==='completed'){
+   // Учёба началась мимо обёртки (откат): залог засчитывается в ближайший месяц.
+   if(d.cr){refund456(d);rec456(T456.dep.backTitle,fill456(T456.dep.back,{X:m456(depX456(d))}),a);}
+   d.st='used';continue;
+  }
+  const D=cfg456.dep[d.cc]||{};
+  if(D.visa&&(x.permitApplications||[]).some(q=>q.kind==='study'&&q.source===a.id&&q.status==='rejected')){
+   d.st='back';refund456(d);rec456(T456.dep.visaTitle,fill456(T456.dep.visa,{X:m456(depX456(d))}),a);continue;
+  }
   d.st='lost';d.lt=now;
-  log(fill456(T456.dep.lostTitle,{U:uni456(a)}),fill456(d.cr?T456.dep.lost:T456.dep.feeLost,{X:m456(depX456(d))}),'Образование');
+  rec456(T456.dep.lostTitle,fill456(d.cr?T456.dep.lost:T456.dep.feeLost,{X:m456(depX456(d))}),a);
  }
  const t=x.study,ph=t?.phd456;
  if(ph&&t.status!=='paused'){
@@ -406,7 +474,6 @@ function inLine456(L){
 function outLine456(L){
  try{
   if(!L||L.minor||!on456()||!Array.isArray(L.inc))return L;
-  const d=s.path16?.study?.dep456;if(d&&d.by==='parents')return L;
   const v=depDue456();
   if(v>=.5)L.inc.push({id:'dep456',label:T456.dep.line,v,note:''});
  }catch(e){console.error(e);}
@@ -419,7 +486,7 @@ if(lsb456){
  const bm=lifestyleBase282.monthlyFinance;
  lifestyleBase282.monthlyFinance=function(...a){
   let v=0;
-  try{if(on456()){v+=depMonth456();const w=phdPay456();if(w>0){s.cash+=w;v+=w;}}}catch(e){console.error(e);v=0;}
+  try{if(on456()){v+=depMonth456();const w=phdPay456();if(w>0){s.cash+=w;s.clock.income=fin456(s.clock.income)+w;v+=w;const ph=s.path16.study.phd456;ph.pm=now456();ph.pv=w;}}}catch(e){console.error(e);v=0;}
   const out=bm.apply(this,a);
   try{if(v>0&&Number.isFinite(s.clock?.receiptFinance))s.clock.receiptFinance+=v;}catch(e){}
   return out;
@@ -431,7 +498,7 @@ if(B456.monthlyBudget)monthlyBudget=function(...a){
  try{
   if(b&&on456()&&typeof at27514==='function'&&s.path16?.study){
    const quiet=typeof quiet282!=='undefined'&&quiet282>0;
-   const w=at27514(1,()=>phdPay456()),d=quiet?0:at27514(1,()=>{const x=s.path16?.study?.dep456;return x&&x.by==='parents'?0:depDue456();});
+   const w=at27514(1,()=>phdPay456()),d=quiet?0:at27514(1,()=>depDue456());
    if(w>=.5){b.income=fin456(b.income)+w;b.free=fin456(b.free)+w;b.phd456=w;}
    if(d>=.5){b.free=fin456(b.free)+d;b.dep456=d;}
   }
@@ -453,6 +520,84 @@ if(B456.actionCatalog24)actionCatalog24=function(...a){
 };
 if(B456.transformLife274)transformLife274=function(F,...a){
  const r=B456.transformLife274.call(this,F,...a);
- try{if(F&&Array.isArray(F.people))for(const p of F.people)if(p&&p.sup456)delete p.sup456;}catch(e){}
+ try{const O=a[0],old=O?.path16?.study?.phd456?.sup,cur=F?.path16?.study?.phd456?.sup;if(old&&old!==cur&&F&&Array.isArray(F.people))for(const p of F.people)if(p&&p.id===old&&p.sup456)delete p.sup456;}catch(e){}
  return r;
+};
+
+// ======================= 8. Стыки (проверка 456) =======================
+// Оплачиваемая позиция PhD — плата за обучение 0 (у позиций почти всегда fee waiver). До начала — если в стране такие позиции.
+function phdFree456(p,a){
+ if(!p||p.level!=='phd')return false;
+ const t=s?.path16?.study;
+ if(t&&a&&t.application===a.id)return !!t.phd456?.pay;
+ const P=cfg456.phd[p.country];return !!(P&&P.k>0);
+}
+if(B456.tuition16)tuition16=function(p,a,...r){
+ try{if(on456()&&phdFree456(p,a))return 0;}catch(e){}
+ return B456.tuition16.call(this,p,a,...r);
+};
+// Решение героя 382: «Принять» с залогом — по тем же правилам денег, что любой вариант (до 18 платят взрослые).
+if(B456.yesWhy382)yesWhy382=function(K,it,...r){
+ const w=B456.yesWhy382.call(this,K,it,...r);
+ if(w||!on456()||K?.key!=='study'||s.age<18)return w;
+ try{
+  const a=it?.q,p=a&&prog16(a.program),q=a&&!a.dep456?depQ456(a,p):null;
+  if(q&&typeof afford382==='function'&&!afford382({one:q.x,month:0},typeof lv382==='function'?lv382():'off'))return 'x.money';
+ }catch(e){console.error(e);}
+ return w;
+};
+// Прогноз 411: развилка «Предложение о зачислении» — герой примет в месяц решения → залог строкой этого месяца.
+try{if(typeof PK411!=='undefined'&&PK411 instanceof Set)PK411.add('study');}catch(e){}
+if(B456.opts411)opts411=function(P,...r){
+ if(P?.K?.key==='study'&&on456())return [{i:0,label:'Принять предложение',hint:'',dis:false},{i:1,label:'Отказаться от места',hint:'',dis:false}];
+ return B456.opts411.call(this,P,...r);
+};
+if(B456.predictRow411)predictRow411=function(ctx,...r){
+ const out=B456.predictRow411.call(this,ctx,...r);
+ try{
+  if(!on456()||s.age<18||typeof memo411!=='function')return out;
+  const d=ctx.T+ctx.k-1,M=memo411(ctx.T);
+  for(const P of ctx.items||[]){
+   if(P.K?.key!=='study'||P.d!==d)continue;
+   const pk=M.pick[P.it.ref.kind+':'+P.it.ref.id],a=P.it.q,p=a&&prog16(a.program);
+   if(!pk?.p||pk.p.grp!=='yes'||!a||a.dep456)continue;
+   const q=depQ456(a,p);
+   if(q)ctx.lines.push({id:'pick456',label:fill456(T456.dep.lineOut,{U:uni456(a)}),v:q.x,note:''});
+  }
+ }catch(e){console.error(e);}
+ return out;
+};
+// План 385 «учёба» и его готовность видят системы подачи.
+for(const k of ['studyCand385','ready385'])if(B456[k])window[k]=function(...a){
+ if(!on456())return B456[k].apply(this,a);
+ ctx456.ap++;try{return B456[k].apply(this,a);}finally{ctx456.ap--;}
+};
+// «Год подготовки» 299 — пересдача: открыт и тогда, когда заявку не пускает проходной балл (страны, где пересдают).
+if(B456.prepWhy299)prepWhy299=function(p,...r){
+ const w=B456.prepWhy299.call(this,p,...r);
+ if(w!==null||!on456()||!p)return w;
+ try{
+  const S=cfg456.sys[p.country];
+  if(S?.cut&&p.level==='bachelor'&&typeof jobsRow299==='function'&&jobsRow299(p.country).uni.retry){
+   const ex=exam456(p);if(ex&&ex.score<cut456(p)){
+    const save=path16().applications,fake={program:p.id,status:'rejected'};
+    path16().applications=[...save,fake];
+    try{return B456.prepWhy299.call(this,p,...r);}finally{path16().applications=save;}
+   }
+  }
+ }catch(e){console.error(e);}
+ return w;
+};
+// Договор аспиранта (de nl no fr) — месяц стажа 283, как работа.
+if(B456.end283)end283=function(st,...r){
+ const cc=s?.country,R0=st?.rec?.[cc]?{...st.rec[cc]}:null;
+ const out=B456.end283.call(this,st,...r);
+ try{
+  const ph=s.path16?.study?.phd456;
+  if(on456()&&ph&&ph.pay?.kind==='job'&&ph.pm===now456()&&fin456(ph.pv)>0){
+   const R=st.rec[cc]??={m:0,p:0,x:0};
+   if(fin456(R.m)===fin456(R0?.m)){R.m=fin456(R.m)+1;R.p=fin456(R.p)+1;R.x=fin456(R.x)+fin456(ph.pv)*12/Math.max(1,typeof wage283==='function'?wage283(cc):1);}
+  }
+ }catch(e){console.error(e);}
+ return out;
 };

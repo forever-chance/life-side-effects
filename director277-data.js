@@ -1317,3 +1317,6 @@ yearPhrases277.push([/^(Помощница по дому|Дом с уходом|
 pendingClass277.care447='answer';pendingClass277.fair447='answer';
 Object.assign(windowCooldown277,{care447:0,fair447:0});
 thought277.own.care447=12;thought277.own.fair447=12;
+/* 456 «Учёба: подача и PhD» (study456.js): залог не вернули, вернули или засчитали после отката — деньги, запись обязательная
+   (источник study456 в контексте режиссёра, мимо «6 за 10 лет»). */
+recordRules277.unshift(['must',{fn:'study456'}]);

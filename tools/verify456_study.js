@@ -249,6 +249,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       const c = await ev(C.pg, () => {
         __adult({ age: 19, cashK: 3 }); __noAuto();
         const L = programs16.filter(p => p.country === 'cn' && p.level === 'bachelor');
+        s.school = s.school || {}; s.school.final320 = { score: 99, cc: 'cn', s: {}, t: s.clock.ticks - 2, y: s.year };
         __offer(L[0], 'rejected', 2);
         return { why: sysWhy456(L[1]) };
       });
@@ -312,7 +313,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
         check(!r.error && r.rand === 0 && r.prob > r.base, '5. этап исследования: шанс выше при доверии руководителя, Math.random не тратится', [r.rand, r.prob, r.base]);
         check(!r.error && r.end0 > r.now + 6, '5. конец PhD в прогнозе ждёт этапов исследования', [r.end0, r.now]);
         check(!r.error && r.research === 3 && r.pubs === 1 && r.proj === 1 && r.tr > 0 && /журнал/.test(r.rec2 || ''), '5. принятый третий этап — публикация, руководитель доволен', r);
-        check(!r.error && ['Тема', 'Ставка', 'Публикации'].every(l => (r.top || []).includes(l)), '5. «Моя учёба» — тема, ставка, публикации', r.top);
+        check(!r.error && ['Тема', 'Ставка'].every(l => (r.top || []).includes(l)) && !(r.top || []).includes('Публикации'), '5. «Моя учёба» — две компактные строки: тема с руководителем, ставка с публикациями', r.top);
         check(!r.error && (r.mlabels || []).some(l => /^Обсудить работу · /.test(l)) && /Аспирантура/.test(r.menu || ''), '5. окно «Аспирантура» с «Обсудить работу»', r.mlabels);
         check(!r.error && !(r.bad || []).length, '5. без NaN', r.bad);
       }
@@ -333,6 +334,127 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!r.error && /Сравнить предложения/.test(r.modal || '') && (r.labels || []).filter(l => /^Открыть · /.test(l)).length === 3 && /после стипендии/.test(r.modal || ''), '6. окно сравнения: три места, цена после стипендии', r);
       check(!r.error && r.same, '6. окно сравнения не пишет в s', r.same);
       check(!errors.length, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 7. С1: залог родителей — им же, в их валюте; без плательщика — герою ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'ru', seed: 4571, age: '17' });
+      const r = await ev(pg, () => {
+        __noAuto(); const out = {};
+        const M = s.people.find(p => p.alive && p.role === 'Мать') || s.people.find(p => p.alive && /Мать|Отец/.test(p.role));
+        for (const p of s.people) if (/Мать|Отец/.test(p.role)) p.privateCash = c().cost * 20;
+        const p = programs16.find(q => q.country === 'uk' && q.level === 'bachelor' && q.fee > 0);
+        const a = __offer(p); const q = depQ456(a, p); out.q = q;
+        const before = new Map(s.people.map(x => [x.id, x.privateCash])), cash0 = s.cash;
+        acceptStudy16(a.id);
+        out.d = a.dep456 && JSON.parse(JSON.stringify(a.dep456)); out.cash = s.cash - cash0;
+        const paid = s.people.filter(x => before.has(x.id) && before.get(x.id) - x.privateCash > 0).map(x => ({ id: x.id, v: before.get(x.id) - x.privateCash }));
+        out.paid = paid;
+        // засчитать: как при начале учёбы в Великобритании
+        const mid = new Map(s.people.map(x => [x.id, x.privateCash]));
+        s.path16.study = { id: 'st-test', application: a.id, program: p.id, progress: 0, payer: 'loan', status: 'active', dep456: { v: a.dep456.v, cc: 'uk', t1: s.clock.ticks, by: 'parents', app: a.id, pay: a.dep456.pay } };
+        const hero0 = s.cash; out.hero = depMonth456(); out.heroCash = s.cash - hero0;
+        out.back = s.people.filter(x => mid.has(x.id) && x.privateCash - mid.get(x.id) > 0).map(x => ({ id: x.id, v: x.privateCash - mid.get(x.id) }));
+        // плательщика нет — герою
+        s.path16.study.dep456.done = false; const dead = paid[0] && living(paid[0].id); if (dead) dead.alive = false;
+        const h1 = s.cash; depMonth456(); out.toHero = s.cash - h1; out.rub = Math.round(a.dep456.v * fxRate86('uk', 'ru'));
+        s.path16.study = null; return out;
+      });
+      note('7. ' + JSON.stringify({ q: r.q, paid: r.paid, back: r.back, toHero: r.toHero, rub: r.rub }).slice(0, 600));
+      const sum = a => (a || []).reduce((n, x) => n + x.v, 0);
+      check(!r.error && r.q && r.d && r.d.by === 'parents' && (r.d.pay || []).length >= 1 && Math.abs(r.cash) < 1, '7. до 18 залог платят взрослые, плательщики запомнены', r);
+      check(!r.error && Math.abs(sum(r.back) - sum(r.paid)) <= 1 && r.heroCash === 0, '7. залог возвращается тем, кто платил, в их валюте (Россия → Великобритания)', [r.paid, r.back]);
+      check(!r.error && Math.abs(r.toHero - r.rub) <= 2, '7. плательщика нет в живых — залог герою, по курсу', [r.toHero, r.rub]);
+      check(!errors.length, '7. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 8. С2: решение героя 382 и прогноз 411 видят залог ----------
+    for (const lvl of ['some', 'much']) {
+      const { pg, ctx, errors } = await setup(browser, { country: 'us', seed: 4572, flags: ['study456', 'char382', 'money411'] });
+      const r = await ev(pg, lvl => {
+        const out = {}; __noAuto(); window.__auto325Lvl = lvl;
+        __grow(24); s.job = null; s.cash = c().cost * 2;
+        __month(); __month();
+        const p = __prog('bachelor', { paid: true }); __lang(p.language);
+        const a = __offer(p); a.expires = s.clock.ticks + 1;
+        const q = depQ456(a, p); out.q = q;
+        out.yw = yesWhy382(K382.study, { q: a, ref: { kind: 'study', id: a.id } });
+        out.aff = afford382({ one: q.x, month: 0 }, lvl);
+        const F = forecast27514(3).map(f => Math.round(f.cash)), fact = [];
+        const rand = Math.random; Math.random = __calm(rand);
+        try { for (let k = 0; k < 3; k++) { __month(); fact.push(Math.round(s.cash)); } } finally { Math.random = rand; }
+        out.F = F; out.fact = fact; out.st = a.status; out.dep = a.dep456 && a.dep456.st;
+        return out;
+      }, lvl);
+      note('8. ' + lvl + ': ' + JSON.stringify(r).slice(0, 500));
+      check(!r.error && (r.aff ? r.yw === '' : r.yw === 'x.money'), '8. ' + lvl + ': «да» с залогом — по правилам денег 382', r);
+      const diffs = (r.F || []).map((f, i) => f - r.fact[i]);
+      check(!r.error && diffs.length === 3 && diffs.every(d => Math.abs(d) <= 2), '8. ' + lvl + ': прогноз на 3 месяца = факт и в месяц решения (разница ' + diffs.join(', ') + ', место: ' + r.st + ')', r);
+      check(!errors.length, '8. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 9. С3: проходной балл — не навсегда; «Год подготовки» — пересдача ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'ru', seed: 4573 });
+      const r = await ev(pg, () => {
+        __adult({ age: 18, cashK: 3 }); __noAuto(); const out = {};
+        const L = programs16.filter(p => p.country === 'ru' && p.level === 'bachelor');
+        s.school = s.school || {}; s.school.final320 = { score: 45, cc: 'ru', s: {}, t: s.clock.ticks, y: s.year };
+        out.closed0 = L.filter(p => sysWhy456(p)).length; out.n = L.length;
+        s.school.final320.t = s.clock.ticks - 24; out.closed2 = L.filter(p => sysWhy456(p)).length;
+        return out;
+      });
+      check(!r.error && r.closed0 === r.n && r.closed2 === 0, '9. Россия, балл 45: сразу закрыто всё, через 2 года — всё открыто', r);
+      check(!errors.length, '9. без ошибок страницы', errors);
+      await ctx.close();
+      const K = await setup(browser, { country: 'kr', seed: 4574 });
+      const k = await ev(K.pg, () => {
+        __adult({ age: 18, cashK: 3 }); __noAuto(); const out = {};
+        const L = programs16.filter(p => p.country === 'kr' && p.level === 'bachelor');
+        s.school = s.school || {}; s.school.final320 = { score: 45, cc: 'kr', s: {}, t: s.clock.ticks, y: s.year };
+        const p = L.find(q => cut456(q) > 45 && cut456(q) <= 53); out.need = p && cut456(p);
+        out.why = sysWhy456(p); out.prep = prepWhy299(p);
+        path16().prep299 = { field: p.field, country: 'kr', until: s.clock.ticks + 24 };
+        out.after = sysWhy456(p); out.score = exam456(p).score;
+        return out;
+      });
+      check(!k.error && !!k.why && k.prep === '', '9. Корея: заявку не пускает балл — «Год подготовки» открыт', k);
+      check(!k.error && !k.after && k.score === 53, '9. после года подготовки балл +8 — программа открыта', k);
+      check(!K.errors.length, '9. без ошибок страницы (kr)', K.errors);
+      await K.ctx.close();
+    }
+    // ---------- 10. С4, С5, С6, М7, М2 ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'us', seed: 4575 });
+      const r = await ev(pg, () => {
+        __adult({ age: 24, cashK: 3 }); __noAuto(); const out = {};
+        // С4: план 385 «учёба» зовёт admission16 с системами подачи
+        const k1 = B456.studyCand385, k2 = B456.ready385; B456.studyCand385 = () => ctx456.ap; B456.ready385 = () => ctx456.ap;
+        try { out.c4 = Math.min(studyCand385(), ready385({}, 0)); } finally { B456.studyCand385 = k1; B456.ready385 = k2; }
+        // С5: прежнее принятое место старой заявки (без v345) снова «предложено»
+        const L = programs16.filter(p => p.country === 'us' && p.level === 'bachelor' && p.fee > 0);
+        const old = __offer(L[0]); old.status = 'accepted'; const nw = __offer(L[1]);
+        acceptStudy16(nw.id); out.c5 = old.status;
+        // С6: оплачиваемая аспирантура — без платы
+        const ph = programs16.find(p => p.country === 'us' && p.level === 'phd' && p.fee > 0);
+        out.c6 = ph ? [tuition16(ph, __offer(ph)), localAmount16(ph.fee, 'us')] : null;
+        // М7: залог — только первая ступень и не при полной стипендии
+        const ms = programs16.find(p => p.country === 'us' && p.level === 'master' && p.fee > 0);
+        out.m7a = ms ? depQ456(__offer(ms), ms) : 'none';
+        const b = __offer(L[2]); b.scholarship = { status: 'awarded', coverage: 1 }; out.m7b = depQ456(b, L[2]);
+        // М2: учёбу бросили до первой платы — залог засчитывается в ближайший месяц
+        const c = __offer(L[3]); c.status = 'declined'; c.dep456 = { v: 500, cc: 'us', t: s.clock.ticks - 2, st: 'credit', cr: 1, by: 'self' };
+        const c0 = s.cash; s.cash += 0; __month(); out.m2 = c.dep456.st; out.m2rec = s.log.filter(e => /^Залог засчитан/.test(e.title)).length;
+        return out;
+      });
+      note('10. ' + JSON.stringify(r).slice(0, 500));
+      check(!r.error && r.c4 > 0, '10. С4: план 385 «учёба» видит системы подачи', r.c4);
+      check(!r.error && r.c5 === 'offered', '10. С5: прежнее место старой заявки снова «предложено», как 345', r.c5);
+      check(!r.error && (!r.c6 || (r.c6[0] === 0 && r.c6[1] > 0)), '10. С6: оплачиваемая аспирантура в США — без платы за обучение', r.c6);
+      check(!r.error && r.m7a === null && r.m7b === null, '10. М7: у магистратуры и при полной стипендии залога нет', [r.m7a, r.m7b]);
+      check(!r.error && r.m2 === 'used' && r.m2rec === 1, '10. М2: учёбу бросили до первой платы — залог засчитан записью', r);
+      check(!errors.length, '10. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }

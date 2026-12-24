@@ -404,3 +404,41 @@
   if (typeof s !== 'undefined' && s) give();
  } catch (e) {}
 })();
+
+// 456: залог за место (s.path16.study.dep456, a.dep456 'credit'), который новая сборка засчитала бы в первую плату, в
+// прежней сборке (офлайн-кэш, откат до 456) не зачёлся бы. Здесь при открытии жизни и перед месяцем он возвращается тем,
+// кто платил (герою или взрослым по долям, по курсу). В новой сборке (есть cfg456) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q456 || typeof cfg456 !== 'undefined') return;
+  window.__q456 = 1;
+  var give = function () {
+   try {
+    if (typeof s === 'undefined' || !s || !s.path16) return;
+    var t = s.path16.study, d = t && t.dep456, P = s.people || [], i, j, k, v, L, x, p;
+    if (!d || d.done) return;
+    v = isFinite(d.v) ? +d.v : 0; d.done = true;
+    var apps = s.path16.applications || [];
+    for (i = 0; i < apps.length; i++) if (apps[i] && apps[i].dep456 && apps[i].id === (d.app || t.application)) apps[i].dep456.st = 'used';
+    if (!(v > 0)) return;
+    L = d.by === 'parents' && d.pay && d.pay.length ? d.pay : [{ id: 'player', f: 1 }];
+    for (i = 0; i < L.length; i++) {
+     x = L[i]; p = null;
+     if (x.id !== 'player') for (j = 0; j < P.length; j++) if (P[j] && P[j].id === x.id && P[j].alive !== false) p = P[j];
+     var part = v * (isFinite(x.f) ? +x.f : 1);
+     k = typeof fxRate86 === 'function' ? +fxRate86(d.cc, p ? (p.country || s.country) : s.country) : 1; if (!isFinite(k) || !(k > 0)) k = 1;
+     if (p) p.privateCash = (isFinite(p.privateCash) ? +p.privateCash : 0) + part * k; else s.cash += part * k;
+    }
+   } catch (e2) {}
+  };
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); give(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { give(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) give();
+ } catch (e) {}
+})();
