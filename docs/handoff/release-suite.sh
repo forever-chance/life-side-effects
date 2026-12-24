@@ -426,6 +426,9 @@ run verify444_fame env INF=off node tools/verify444_fame.js
 # 442 «Сверка №29»: мера известности на длинных жизнях, работодатели сервиса, «Гастроли и съёмки» в «Обязательствах».
 run verify442_sverka.inf node tools/verify442_sverka.js
 run verify442_sverka env INF=off node tools/verify442_sverka.js
+# 453 «Интерфейс»: «Знакомства», строка города, размер текста, кнопка паузы, «Что нового».
+run verify453_ui.inf node tools/verify453_ui.js
+run verify453_ui env INF=off node tools/verify453_ui.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
