@@ -91,7 +91,7 @@ async function page(browser, { country = 'kr', seed = 437, gender = 'm', on = tr
     check(BASE || b414 && +b414[1] >= 437 && +b414[3] === cache, '0. build414 — сборка 437 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     const dd = D('director277-data.js');
     check(BASE || /\['answer',\{fn:'cult437'\}\]/.test(dd) && /pendingClass277\.cult437='answer'/.test(dd) && /freqTable277\.cult437/.test(dd) && /thought277\.own\.cult437/.test(dd), '0. director277-data.js: записи, окно, частота, мысли 437');
-    check(BASE || /director277-data\.js\?v=317\.(28[6-9]|29\d|[3-9]\d\d)/.test(INDEX0), '0. director277-data.js — ?v=317.286 и новее');
+    check(BASE || require('./lib/ver454').dv(INDEX0, 286), '0. director277-data.js — ?v=317.286 и новее');
     check(BASE || /LIVE_DATA = \{[^}]*'culture437-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'culture437-data\.js'/.test(D('tools/text_audit.py')), '0. culture437-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(BASE || /culture437:\s*437/.test(D('tools/order_check.js')), '0. order_check: LATE.culture437');
     const src = BASE ? '' : ['culture437.js', 'culture437-win.js', 'culture437-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');

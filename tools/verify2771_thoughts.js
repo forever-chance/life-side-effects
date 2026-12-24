@@ -33,6 +33,8 @@ async function page(browser, { seed = 2771, ctx = null } = {}) {
     if (rel === 'index.html' && BASE) body = Buffer.from(strip(body.toString('utf8')));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: мигал (случайные числа и время зависели от нагрузки машины) — det27567 с зерном; SEED= — другое зерно */
+  await require('./det27567.js').install(ctx, { seed: Number(process.env.SEED || seed) }); /* зерно страницы — то же, что выше */
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');

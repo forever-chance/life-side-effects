@@ -131,7 +131,7 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(i3 >= 0 && d === i3 + 1 && j === d + 1 && q > j && k > q && ORD.tail(order, j, order.indexOf('bootstrap61.js')), '0. fixes27599-data.js, fixes27599.js — после idol354.js, перед fixes27590*.js и forks306.js', order.slice(i3, q + 1));
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27599-data.js', 'fixes27599.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-      check(/life-offline-317\.(11[89]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. кэш 317.118 или новее');
+      check(require('./lib/ver454').cache(D('offline-worker.js'), 118), '0. кэш 317.118 или новее');
       check(['fixes351.js', 'fixes351-data.js', 'fixes353.js', 'fixes353-data.js', 'idol354.js', 'idol354-data.js', 'fixes350.js', 'followups352-data.js', 'windows273.js', 'display269.js', 'fixes27310.js', 'fixes27310-data.js'].every(x => new RegExp(x.replace(/\./g, '\\.') + '\\?v=(27599|3[5-9]\\d|[4-9]\\d\\d)\\b').test(INDEX0)), '0. ?v=27599 у правленых файлов');
       const src = D('fixes27599.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. новый код случайных чисел игры не бросает, без lookbehind и верхних let/var');

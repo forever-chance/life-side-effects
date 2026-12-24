@@ -146,7 +146,7 @@ function docs() {
       check(BASE || /gift401:\s*401/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. order_check.js: gift401 в LATE');
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || ['gift401.js', 'gift401-data.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по алфавиту');
-      check(BASE || /life-offline-317\.(22[3-9]|2[3-9]\d|[3-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.223 или новее)');
+      check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 223), '0. имя кэша поднято (317.223 или новее)');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'gift401-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'gift401-data\.js'/.test(ta), '0. gift401-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'gift401.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

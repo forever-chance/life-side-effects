@@ -39,6 +39,8 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: §7 «клубы старого сохранения» мигал — таймеры и часы до «Родиться» зависели от нагрузки; det27567 с зерном страницы */
+  await require('./det27567.js').install(ctx, { seed });
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text().slice(0, 400)); });
@@ -158,7 +160,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       else {
         check(r.tutor === false && r.retail === false && r.tech === true, '1. у репетитора и продавца командировок нет, у техника — есть', r);
         check(!!r.techQ && r.techQ.kind === 'site' && r.techQ.purpose === 'Выезд на объект', '1. у техника — «Выезд на объект» (раньше цель была undefined)', r.techQ);
-        check(r.kind === 'business27577' && /Зачем/.test(r.text) && /Платит работодатель/.test(r.text) && /Из своего кармана/.test(r.text) && new RegExp('результаты \\+' + r.gain?.perf).test(r.text), '1. карточка: зачем, кто платит, из своего кармана, что даст', r.text.slice(0, 700));
+        check(r.kind === 'business27577' && /Зачем/i.test(r.text) && /Платит работодатель/i.test(r.text) && /Из своего кармана/i.test(r.text) /* 454: прописные «Масла» */ && new RegExp('результаты \\+' + r.gain?.perf).test(r.text), '1. карточка: зачем, кто платит, из своего кармана, что даст', r.text.slice(0, 700));
         check(r.labels.includes('Согласиться') && r.labels.includes('Отказаться без штрафа'), '1. подписи прежние', r.labels);
         check(r.pure && r.rand === 0, '1. окно ничего не пишет и не тратит случайные числа', r.diff);
         check(r.end && r.end.status === 'completed' && r.end.dp === r.gain.perf && r.end.dm === r.gain.mgr && /Результаты \+/.test(r.end.log), '1. возвращение ставит те же числа, что на карточке', r.end);
@@ -365,7 +367,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       });
       if (r.error) check(false, '6. черновик поездки', r);
       else {
-        check(/Дома, пока вас нет/.test(r.text) && /присмотрит партнёр/.test(r.text) && /дети будут скучать/.test(r.text), '6. черновик: «Дома, пока вас нет» — с кем дети и кто будет скучать (14 дней)', r.text.slice(0, 900));
+        check(/Дома, пока вас нет/i.test(r.text) && /присмотрит партнёр/.test(r.text) && /дети будут скучать/.test(r.text), '6. черновик: «Дома, пока вас нет» — с кем дети и кто будет скучать (14 дней)', r.text.slice(0, 900));
         check(r.labels.some(l => /^Уход, пока вас нет · /.test(l)) && (r.elLabels || []).some(l => /^Помощник за ваш счёт · /.test(l)) && (r.elLabels || []).some(l => /^Пусть справится сама$/.test(l)), '6. «Уход, пока вас нет · Имя»: родня, помощник за ваш счёт, «Пусть справится сама»', { labels: r.labels, el: r.elLabels });
         check(r.pure && r.rand === 0, '6. окна, «Финансы», прогноз и бюджет не пишут и не тратят случайные числа', r.diff);
       }
@@ -432,8 +434,10 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
         out.lineHeld = at27514(1, () => (lines27514().out || []).filter(l => String(l.id).startsWith('trip27577:trip79')).reduce((n, l) => n + l.v, 0));
         tr.status = 'cancelled';
         // Клубы старого сохранения — один раз.
+        /* 454: мигало — язык клуба — тот, который герой знает (у героя из семьи приезжих по зерну немецкий ниже B2 — clubLanguage19 ложно, клуб не возвращался) */
+        const lg454 = [country16[s.country][0], ...Object.keys(path16().languages || {})].find(l => level16(l) >= 3) || country16[s.country][0];
         const st = clubState19(); const type = Object.keys(clubsCatalog19).find(k => !clubsCatalog19[k].language53 && clubAge23(k));
-        st.memberships.push({ id: 'c79', type, country: s.country, city: residenceCity(), language: country16[s.country][0], status: 'paused', blocked: 'Языковая поездка: клуб дома на паузе', joined: 0, progress: 0, sessions: 0, totalPaid: 0, lastPaid: -1, lastProcessed: -1, lastRoster: 0, roster: [] });
+        st.memberships.push({ id: 'c79', type, country: s.country, city: residenceCity(), language: lg454, status: 'paused', blocked: 'Языковая поездка: клуб дома на паузе', joined: 0, progress: 0, sessions: 0, totalPaid: 0, lastPaid: -1, lastProcessed: -1, lastRoster: 0, roster: [] });
         __month(); out.c1 = st.memberships.find(x => x.id === 'c79').status;
         const m2 = st.memberships.find(x => x.id === 'c79'); m2.status = 'paused'; m2.blocked = 'Языковая поездка: клуб дома на паузе';
         __month(); out.c2 = m2.status;

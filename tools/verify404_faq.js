@@ -173,7 +173,7 @@ const PLAN = {
     check(!BASE && ORD.major('faq404.js') === 404 && /faq404:\s*404/.test(D('tools/order_check.js')), '0. order_check: LATE.faq404 = 404');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['faq404-data.js', 'faq404.js'].every(x => off.includes(x)), '0. offline-assets: файлы 404');
-    check(!BASE && /life-offline-317\.(22[7-9]|2[3-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.227 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 227), '0. имя кэша поднято (317.227 или новее)');
     const src = BASE ? '' : (D('faq404.js') + D('faq404-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /'faq404-data\.js'/.test(D('tools/text_audit.py')), '0. тексты — в LIVE_DATA text_audit');

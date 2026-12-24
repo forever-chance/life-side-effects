@@ -103,7 +103,7 @@ async function famous(pg, lv) {
     check(BASE || b414 && +b414[1] >= 442 && +b414[3] === cache, '0. build414 — сборка 443 и новее (442 — сверка, вышла после 444), кэш как у offline-worker.js', b414 && b414[0]);
     const dd = D('director277-data.js');
     check(BASE || /\['answer',\{fn:'fame443'\}\]/.test(dd) && /pendingClass277\.fame443='answer'/.test(dd) && /freqTable277\.fame443/.test(dd), '0. director277-data.js: записи, окно, частота 443');
-    check(BASE || /director277-data\.js\?v=317\.(30[2-9]|3[1-9]\d|[4-9]\d\d)/.test(INDEX0), '0. director277-data.js — ?v=317.302 и новее');
+    check(BASE || require('./lib/ver454').dv(INDEX0, 302), '0. director277-data.js — ?v=317.302 и новее');
     const TA = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'fame443-data\.js'/.test(TA) && /MARKUP_FILES = \{[^}]*'fame443-data\.js'/.test(TA), '0. fame443-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(BASE || /fame443:\s*443/.test(D('tools/order_check.js')), '0. order_check: LATE.fame443');

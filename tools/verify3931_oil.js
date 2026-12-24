@@ -84,7 +84,7 @@ const FILL = () => {
     check(!BASE && /href="oil393\.css[^"]*"><link rel="stylesheet" href="oil3931\.css\?v=393\.1">/.test(INDEX0), '0. oil3931.css — сразу после oil393.css');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['oil3931.css', 'oil3931.js'].every(x => off.includes(x)) && !/\n/.test(D('offline-assets.json').trim()), '0. offline-assets: oil3931.* (одна строка)');
-    check(!BASE && /life-offline-317\.(16[5-9]|1[7-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.165 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 165), '0. имя кэша поднято (317.165 или новее)');
     const src = BASE ? '' : D('oil3931.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$.]+\s*(=[^=]|\+\+|--)/.test(src), '0. oil3931.js: без Math.random, lookbehind, верхних let/var и записи в s');
     const css = BASE ? '' : D('oil3931.css');

@@ -200,7 +200,7 @@ async function helpers(pg) {
     // 3. Сцены: классы, тексты, мягкий вход, лимиты
     const h = await ev(pg, () => {
       const out = { cls: {}, texts: {}, bad: [] };
-      for (const k of ['jealous', 'jealousTrip', 'worry', 'grudge', 'gift', 'rival', 'egoSibling', 'workaholic', 'impulse', 'conservative', 'fickle', 'homebody', 'petPair', 'kidsTalk']) out.cls[k] = pendingClass277[k + '2772'] || null;
+      for (const k of ['jealous', 'jealousTrip', 'worry', 'grudge', 'gift', 'rival', 'egoSibling', 'workaholic', 'impulse', 'conservative', 'fickle', 'homebody', 'kidsTalk'] /* 454: petPair — мёртвый вид с 275.46, класс снят в 395 (dead395) */) out.cls[k] = pendingClass277[k + '2772'] || null;
       const leak = x => /[{}<>\[\]]/.test(x);
       for (const [k, v] of Object.entries(sceneText2772)) for (const g of ['m', 'f']) for (const pg of ['m', 'f']) {
         s.gender = g; const p = { name: 'Нина', gender: pg };

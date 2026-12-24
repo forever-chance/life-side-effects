@@ -97,7 +97,7 @@ const cat = (() => {
     check(order.indexOf('business286-data.js') < i && order.indexOf('catalog245-data.js') < i, 'подключение: каталог 245 и playMeta286 загружены раньше');
     const assets = JSON.parse(read('offline-assets.json'));
     check(assets.includes('fixes355-data.js') && assets.includes('fixes355.js'), 'офлайн: оба файла в offline-assets.json');
-    check(/life-offline-317\.(11[9]|1[2-9]\d|[2-9]\d\d)/.test(read('offline-worker.js')), 'офлайн: имя кэша поднято до 317.119 и выше');
+    check(require('./lib/ver454').cache(read('offline-worker.js'), 119), 'офлайн: имя кэша поднято до 317.119 и выше');
     check(!/films269-data\.js\?v=269"/.test(INDEX), 'подключение: у films269-data.js поднят ?v=');
     check(/fixes355-data\.js'/.test(read('tools/text_audit.py')), 'text_audit: fixes355-data.js в LIVE_DATA');
   }

@@ -100,7 +100,7 @@ async function clickFrame(pg) {
     check(!BASE && ORD.major('learn403.js') === 403 && /learn403:\s*403/.test(D('tools/order_check.js')), '0. order_check: LATE.learn403 = 403');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['learn403-data.js', 'learn403.js', 'learn403.css'].every(x => off.includes(x)), '0. offline-assets: файлы 403');
-    check(!BASE && /life-offline-317\.(22[3-9]|2[3-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.223 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 223), '0. имя кэша поднято (317.223 или новее)');
     const src = BASE ? '' : (D('learn403.js') + D('learn403-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /'learn403-data\.js'/.test(D('tools/text_audit.py')), '0. тексты — в LIVE_DATA text_audit');

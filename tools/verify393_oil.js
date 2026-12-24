@@ -73,7 +73,7 @@ async function page(browser, { seed = 393, index = INDEX, vp = { width: 1440, he
     const fonts = fs.readdirSync(path.join(ROOT, 'fonts')).filter(x => x.endsWith('.woff2'));
     check(BASE || (['oil393.css', 'oil393.js', 'brand/logo-eye-restored.webp'].every(x => off.includes(x)) && fonts.length >= 8 && fonts.every(x => off.includes('fonts/' + x))), '0. offline-assets: oil393.*, эмблема и шрифты', fonts);
     check(BASE || fonts.every(x => /url\(fonts\/[^)]+\)/.test(D('oil393.css')) && D('oil393.css').includes('fonts/' + x)), '0. шрифты Oswald, Lora, PT Mono — локально, без Google Fonts в oil393.css');
-    check(BASE || /life-offline-317\.(16[3-9]|1[7-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.163 или новее)');
+    check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 163), '0. имя кэша поднято (317.163 или новее)');
     const src = BASE ? '' : D('oil393.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || (src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src)), '0. oil393.js: без Math.random, lookbehind, верхних let/var и записи в s');
     const css = BASE ? '' : D('oil393.css');

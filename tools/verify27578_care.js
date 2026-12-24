@@ -241,7 +241,7 @@ async function page(browser, { country = 'es', seed = 27578, age = '18', gender 
       }, mode);
       if (r.error) { check(false, '3' + mode + '. сценарий', r.error); await ctx.close(); continue; }
       if (mode === 'go') {
-        check(/Что изменится/.test(r.text) && /нов(ая|ую) школ/.test(r.text) && /[Зз]алог/.test(r.text), '3. окно переезда: «Что изменится» — школа детей, жильё и залог', r.text.slice(0, 1500));
+        check(/Что изменится/i.test(r.text) /* 454: подпись строки карточки 273 в «Масле» прописными */ && /нов(ая|ую) школ/.test(r.text) && /[Зз]алог/.test(r.text), '3. окно переезда: «Что изменится» — школа детей, жильё и залог', r.text.slice(0, 1500));
         check(/секции детей встанут/i.test(r.text), '3. окно переезда: секции детей встанут', r.text.slice(0, 1500));
         check(r.labels.some(l => /^Вместе · /.test(l)) && r.labels.some(l => /^Без партнёра · /.test(l)), '3. ряд «Партнёр»: «Вместе» и «Без партнёра»', r.labels);
         check(BASE || r.pure && r.rand === 0, '3. окно переезда ничего не пишет и случайных чисел не тратит', { rand: r.rand, diff: r.diff });

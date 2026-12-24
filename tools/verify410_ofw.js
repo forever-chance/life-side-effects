@@ -127,7 +127,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
     check(BASE || w > w90 && w < g, '0. ofw410-win.js — после nk390-win.js, до gate277b.js');
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['ofw410.js', 'ofw410-data.js', 'ofw410-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, одна строка, по порядку');
-    check(BASE || /life-offline-317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.238 или новее)');
+    check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 238), '0. имя кэша поднято (life-offline-317.238 или новее)');
     const ta = D('tools/text_audit.py');
     check(BASE || ['LIVE_DATA', 'MARKUP_FILES', 'ROLE_FILES'].every(n => new RegExp(n + " = \\{[^}]*'ofw410-data\\.js'").test(ta)), '0. ofw410-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
     check(BASE || /ofw410: 410/.test(D('tools/order_check.js')), '0. LATE.ofw410 = 410 в order_check.js');
@@ -137,7 +137,7 @@ async function page(browser, { country = 'ph', seed = 410, gender = 'f', on = tr
     check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
     check(BASE || /delete F\.ofw410/.test(src) && /noTry351: true/.test(src), '0. продолжение 274 снимает s.ofw410; варианты — noTry351');
     const dd = D('director277-data.js');
-    check(BASE || /pendingClass277\.ofw410='answer'/.test(dd) && /\['answer',\{fn:'ofw410'\}\]/.test(dd) && /\['must',\{fn:'ofw410m'\}\]/.test(dd) && /thought277\.own\.ofw410/.test(dd) && /freqTable277\.ofw410/.test(dd) && /personKey277=\/\^\(На заработках\|/.test(dd) && /director277-data\.js\?v=317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(INDEX0), '0. классы окна, записей, мысли и частота — в director277-data.js (?v поднят)');
+    check(BASE || /pendingClass277\.ofw410='answer'/.test(dd) && /\['answer',\{fn:'ofw410'\}\]/.test(dd) && /\['must',\{fn:'ofw410m'\}\]/.test(dd) && /thought277\.own\.ofw410/.test(dd) && /freqTable277\.ofw410/.test(dd) && /personKey277=\/\^\(На заработках\|/.test(dd) && require('./lib/ver454').dv(INDEX0, 238), '0. классы окна, записей, мысли и частота — в director277-data.js (?v поднят)');
     check(BASE || /410 «Родня на заработках»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Родня на заработках с 410/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-410.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/ofw/texts-410.md')), '0. CLAUDE.md (410 наверху и раздел), CHANGES-410.txt, docs/plans/ofw/texts-410.md');
     check(BASE || /verify410_ofw/.test(D('docs/handoff/release-suite.sh')), '0. тест — в release-suite.sh');
     const out = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT }).toString();

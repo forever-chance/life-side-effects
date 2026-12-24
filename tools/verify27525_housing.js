@@ -71,6 +71,8 @@ async function page(browser, { country = 'ca', seed = 27525, width = 390, height
     if (base && rel === 'index.html') body = Buffer.from(body.toString('utf8').replace(/<script src="fixes27525\.js[^"]*"><\/script>/g, ''));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: мигал (случайные числа и время зависели от нагрузки машины) — det27567 с зерном; SEED= — другое зерно */
+  await require('./det27567.js').install(ctx, { seed: Number(process.env.SEED || seed) }); /* зерно страницы */
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');
@@ -149,7 +151,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
       const p = r.price;
       check(p.flat.length && p.flat.every(x => x.kind === 'flat'), 'фильтр «Тип: Квартира» — только квартиры', p.flat);
       check(p.rooms34.length && p.rooms34.filter(x => !x.near).every(x => x.rooms >= 3 && x.rooms <= 4), 'фильтр «Комнат: 3–4» — 3–4 комнаты', p.rooms34);
-      check(p.cheap.length && p.cheap.every(x => x.rent <= r.f.cheapCap), 'фильтр «Бюджет: до N» — аренда не дороже N', { cap: r.f.cheapCap, got: p.cheap.map(x => x.rent) });
+      check(p.cheap.length && p.cheap.filter(x => !x.near).every(x => x.rent <= r.f.cheapCap) /* 454: меньше восьми под бюджет — добор ближайшими по цене с пометкой (near27525/over27525), их не считаем; мигало с индексом: при индексе под бюджет попадало меньше восьми */, 'фильтр «Бюджет: до N» — аренда не дороже N', { cap: r.f.cheapCap, got: p.cheap.map(x => x.rent) });
       check(p.suburb.length && p.suburb.every(x => x.area === 'suburb'), 'фильтр «Район: Пригород» — только пригород', p.suburb);
       check(p.city.length && p.city.every(x => x.city === r.f.other) && r.f.city.title.includes(r.f.other), 'фильтр «Город» — объявления другого города', { other: r.f.other, title: r.f.city.title });
       check(r.f.back.had && JSON.stringify(r.f.back.before) === JSON.stringify(r.f.back.after) && r.f.back.type === 'flat' && r.f.back.city.includes(r.f.other), '«К предложениям» из объявления — тот же список, фильтры и город на месте', r.f.back);

@@ -84,7 +84,7 @@ async function page(browser, { country = 'de', seed = 351, gender = 'f', on = tr
       check(BASE || d > f350 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. fixes351-data.js и fixes351.js — после fixes350.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fixes351.js', 'fixes351-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(11[3-9]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.113 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 113), '0. имя кэша поднято (life-offline-317.113 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes351-data\.js'/.test(D('tools/text_audit.py')), '0. fixes351-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : D('fixes351.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\bchance\(|\bpick\(|\brnd\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes351-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');

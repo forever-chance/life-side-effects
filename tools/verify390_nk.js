@@ -91,7 +91,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
       check(BASE || w > w79 && w < g, '0. nk390-win.js — после turn379-win.js, до gate277b.js');
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['nk390.js', 'nk390-data.js', 'nk390-win.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(15[8-9]|1[6-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.158 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 158), '0. имя кэша поднято (life-offline-317.158 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'nk390-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'nk390-data\.js'/.test(D('tools/text_audit.py')), '0. nk390-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /nk390: 390/.test(D('tools/order_check.js')), '0. LATE.nk390 = 390 в order_check.js');
       const src = BASE ? '' : D('nk390.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -101,7 +101,7 @@ async function page(browser, { country = 'kr', seed = 390, gender = 'f', on = tr
       check(BASE || /delete F\.nk390/.test(src), '0. продолжение 274 снимает s.nk390');
       check(BASE || /noTry351: true/.test(src), '0. варианты с броском — noTry351');
       const dd = D('director277-data.js');
-      check(BASE || /pendingClass277\.nk390='answer'/.test(dd) && /\['answer',\{fn:'nk390'\}\]/.test(dd) && /thought277\.own\.nk390/.test(dd) && /freqTable277\.nk390/.test(dd) && /director277-data\.js\?v=317\.(15[8-9]|1[6-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.158)');
+      check(BASE || /pendingClass277\.nk390='answer'/.test(dd) && /\['answer',\{fn:'nk390'\}\]/.test(dd) && /thought277\.own\.nk390/.test(dd) && /freqTable277\.nk390/.test(dd) && require('./lib/ver454').dv(INDEX0, 158), '0. классы окна, записей, мысли и частоты — director277-data.js (?v=317.158)');
       check(BASE || /390 «Семьи с Севера»/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-390.txt')), '0. CLAUDE.md (390 наверху), CHANGES-390.txt');
       const ta = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT }).toString();
       const n = re => +((ta.match(re) || [])[1] || 0);

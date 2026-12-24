@@ -131,8 +131,8 @@ async function page(browser, { country = 'es', seed = 1717, age = '18', gender =
       check(m >= 0 && d === m + 1 && j === d + 1 && q > j && f > q, '0. fixes27596-data.js, fixes27596.js — сразу после money344.js, перед fixes27590*.js и forks306.js', order.slice(m, q + 1));
       const off = JSON.parse(D('offline-assets.json'));
       check(['fixes27596-data.js', 'fixes27596.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, одна строка без перевода строки');
-      check(/life-offline-317\.(10[4-9]|1[1-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. кэш life-offline-317.104');
-      check(/director277-data\.js\?v=317\.(10[4-9]|1[1-9]\d|[2-9]\d\d)/.test(INDEX0) /* 275.97: позже — новее */, '0. director277-data.js ?v=317.104');
+      check(require('./lib/ver454').cache(D('offline-worker.js'), 104), '0. кэш life-offline-317.104');
+      check(require('./lib/ver454').dv(INDEX0, 104) /* 275.97: позже — новее */, '0. director277-data.js ?v=317.104');
       for (const [file, re, name] of [['money344-data.js', /по частям — к \{D\}|последний платёж — \{D\}|'\{N\}: перевели/, '344: даты и подлежащее'],
         ['divorce341-data.js', /\{S\}\/мес\. \{M\} мес\./, '341: «на … мес.»'], ['practice343-data.js', /другого мастера/, '343: «мастер»'],
         ['elder338-data.js', /уход ведут/, '338: «ведут»'], ['child-health55.js', /условная игровая/, 'child-health55: «игровая схема»']])

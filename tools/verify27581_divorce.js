@@ -104,7 +104,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('fixes27581.js') && off.includes('fixes27581-data.js') && JSON.stringify(off) === raw.trim(), '0. offline-assets.json: оба файла, одна строка');
       check(BASE || /life-offline-(317\.(4[3-9]|[5-9]\d|1\d\d|[2-9]\d\d)|31[89]|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-317.43 или новее)');
-      check(BASE || /director277-data\.js\?v=317\.(4[3-9]|[5-9]\d|1\d\d|[2-9]\d\d)/.test(INDEX0), '0. ?v director277-data — 317.43 или новее');
+      check(BASE || require('./lib/ver454').dv(INDEX0, 43), '0. ?v director277-data — 317.43 или новее');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes27581-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes27581-data\.js'/.test(ta), '0. fixes27581-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes27581.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -179,7 +179,7 @@ async function page(browser, { country = 'es', seed = 27579, age = '18', gender 
       if (r.error) check(false, '1. сценарий', r);
       else {
         check(!/останутся жить с вами/.test(r.rec) && r.item && r.local0.every(Boolean), '1. после «Расстаться» запись не обещает, где дети; пункт «Дети после расставания · Имя»; пока дети с вами', { rec: r.rec, item: r.item, local: r.local0 });
-        check(/Дети после расставания/.test(r.text) && r.labels.some(l => /^Дети живут с вами · договориться/.test(l)) && r.labels.some(l => /^Дети живут у папы · договориться/.test(l)) && r.labels.some(l => /^Решить через суд · /.test(l)) && /Алименты/.test(r.text) && /График/.test(r.text), '1. окно: с кем дети, договориться или суд, алименты, график', { text: r.text.slice(0, 900), labels: r.labels });
+        check(/Дети после расставания/.test(r.text) && r.labels.some(l => /^Дети живут с вами · договориться/.test(l)) && r.labels.some(l => /^Дети живут у папы · договориться/.test(l)) && r.labels.some(l => /^Решить через суд · /.test(l)) && /Алименты/i.test(r.text) && /График/i.test(r.text) /* 454: подписи «Масла» прописными */, '1. окно: с кем дети, договориться или суд, алименты, график', { text: r.text.slice(0, 900), labels: r.labels });
         check(r.pure && r.rand === 0, '1. окно, «Финансы», прогноз и бюджет не пишут и не тратят случайные числа', r.diff);
         check(r.clickTheirs && r.local1.every(x => !x) && r.budget === 0 && r.kids54.length === 0 && /у папы — /.test(r.where), '2. «Дети живут у папы»: дети не живут с вами (бюджет, уход, карточка «у папы — Имя»)', { local: r.local1, budget: r.budget, k: r.kids54, where: r.where });
         check(/договорились: дети живут у него/.test(r.recDeal) && /Ваши алименты/.test(r.recDeal) && !r.itemAfter, '2. запись «Договорённость о детях · Имя» с алиментами; пункт ушёл', r.recDeal);

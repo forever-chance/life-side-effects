@@ -110,7 +110,7 @@ function fatBiz(T) {
     check(/fixes424(-data)?\.js\?v=424/.test(INDEX0), '0. ?v=424');
     const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), assets = JSON.parse(raw);
     check(assets.includes('fixes424.js') && assets.includes('fixes424-data.js') && raw.trim().split('\n').length === 1, '0. offline-assets.json — оба файла, одна строка');
-    check(/life-offline-317\.(26[4-9]|2[7-9]\d|[3-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш 317.264');
+    check(require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 264), '0. кэш 317.264');
     check(/build414=\{name:'4[2-9]\d',title:'[^']+',cache:'317\.(26[4-9]|2[7-9]\d|[3-9]\d\d)'\}/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 424');
     const src = ['fixes424.js', 'fixes424-data.js'].map(f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '').join('\n');
     check(src.length > 0 && !/\(\?<[=!]/.test(src) && !/^(let|var) /m.test(src) && !/Math\.random/.test(src.replace(/\/\/.*$/gm, '')), '0. без lookbehind, верхних let/var и Math.random');

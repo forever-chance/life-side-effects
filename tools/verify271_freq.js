@@ -33,6 +33,10 @@ async function open(browser) {
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  await ctx.addInitScript(() => { window.__perf454 = performance.now.bind(performance); });
+  /* 454: мигал (случайные числа и время зависели от нагрузки машины) — det27567 с зерном; SEED= — другое зерно */
+  await require('./det27567.js').install(ctx, { seed: Number(process.env.SEED || 27101) });
+  await ctx.addInitScript(() => { if (window.__perf454) performance.now = window.__perf454; }); /* замер «name() не дольше 2 мс» — по настоящим часам */
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));

@@ -130,13 +130,13 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
       check(BASE || d > f8 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, f90) && ORD.tail(order, order.indexOf('plans385.js'), f90), '0. plans412-data.js и plans412.js — после fixes408.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['plans412.js', 'plans412-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !/\n/.test(raw), '0. offline-assets.json: оба файла, по порядку, одна строка');
-      check(BASE || /life-offline-317\.(24[7-9]|2[5-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.247 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 247), '0. имя кэша поднято (317.247 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'plans412-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'plans412-data\.js'/.test(D('tools/text_audit.py')), '0. plans412-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('plans412.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('plans412-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.plans412/.test(src), '0. продолжение 274 снимает s.plans412');
-      check(BASE || /\['answer',\{fn:'plans412'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(24[7-9]|2[5-9]\d|[3-9]\d\d)/.test(INDEX0), '0. запись — ответ (источник plans412), director277-data.js ?v поднят');
+      check(BASE || /\['answer',\{fn:'plans412'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 247), '0. запись — ответ (источник plans412), director277-data.js ?v поднят');
       check(BASE || /\['plans412','Свои планы'\]/.test(D('fixes351-data.js')), '0. «Что изменилось» 351 — подпись «Свои планы»');
       check(BASE || /plans412: 412/.test(D('tools/order_check.js')), '0. order_check: LATE.plans412');
       check(BASE || /plans412/.test(D('CLAUDE.md').split('\n## ')[0]) && /Свои планы II с 412/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-412.txt')), '0. CLAUDE.md (верхняя строка и раздел) и CHANGES-412.txt');

@@ -70,7 +70,7 @@ async function page(browser, { seed = 42600, country = 'ru', age = '18', gender 
     check(/fixes418\.css[^"]*">.*fixes426\.css\?v=426/.test(INDEX), '0. fixes426.css после fixes418.css');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(!BASE && ['fixes426-data.js', 'fixes426.js', 'fixes426.css'].every(f => assets.includes(f)), '0. новые файлы в offline-assets.json');
-    check(!BASE && /life-offline-317\.(26[6-9]|2[7-9]\d|[3-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш 317.266 или новее');
+    check(!BASE && require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 266), '0. кэш 317.266 или новее');
     check(!BASE && /'fixes426-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. fixes426-data.js в LIVE_DATA text_audit');
   }
   const browser = await chromium.launch();

@@ -167,7 +167,7 @@ async function page(browser, { seed = 289, country = 'es', gender = 'f', viewpor
         __set(m, ['trait-08']); out.strict = parentType289(m);
         __set(m, ['trait-21']); out.anxious = parentType289(m);
         __set(m, ['trait-42']); out.indiff = parentType289(m);
-        __set(m, []); const cc = s.country; s.country = 'eg'; m.country = 'eg'; m.want = 'roots'; out.eg = parentType289(m); s.country = cc; m.country = cc;
+        __set(m, []); const cc = s.country; s.country = 'eg'; m.country = 'eg'; m.want = 'roots'; m.values2772 = [] /* 454: вторая ценность по зерну (h2772 по id) бывает «свобода» — она даёт ничью, тест про норму страны */; out.eg = parentType289(m); s.country = cc; m.country = cc; delete m.values2772;
         __set(m, ['trait-08']); m.tension289 = 10; delete m.tensionHi289;
         s.child289.tries.smoke = { n: 2, first: 0, last: s.clock.ticks };
         const w = __open({ type: 'found289', personId: m.id, how: 'smell', kind: 'smoke', t: s.clock.ticks });

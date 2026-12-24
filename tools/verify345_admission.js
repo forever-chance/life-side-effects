@@ -92,9 +92,9 @@ async function page(browser, { country = 'de', seed = 345, gender = 'f', on = tr
       check(BASE || d > m && ok0.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. admission345-data.js и admission345.js — после файлов 337–342, перед fixes27590*.js и forks306.js', order.slice(m - 1, k + 1));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['admission345.js', 'admission345-data.js'].every(x => off.includes(x)) && !raw.endsWith('\n'), '0. offline-assets.json: два файла, одна строка');
-      check(BASE || /life-offline-317\.(10[5-9]|1[1-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша — 317.105 или новее');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 105), '0. имя кэша — 317.105 или новее');
       const dd = D('director277-data.js');
-      check(BASE || /Лист ожидания\|Место из листа ожидания/.test(dd) && /director277-data\.js\?v=317\.(10[5-9]|1[1-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: записи 345 — ответ, ?v= поднят');
+      check(BASE || /Лист ожидания\|Место из листа ожидания/.test(dd) && require('./lib/ver454').dv(INDEX0, 105), '0. director277-data.js: записи 345 — ответ, ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'admission345-data\.js'/.test(ta), '0. admission345-data.js — в LIVE_DATA text_audit');
       check(BASE || /admission345:\s*345/.test(D('tools/order_check.js')), '0. order_check: LATE.admission345');

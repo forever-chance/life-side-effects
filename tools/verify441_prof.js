@@ -106,7 +106,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       check(BASE || d > 0 && prev.length === 15 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.bad(order, j, k).every(f => ORD.major(f) >= 371 || /^fixes/.test(f)), '0. prof441-data.js и prof441.js — после пачек 346, 368, 371 и файлов, что строят программы, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['prof441.js', 'prof441-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(30[1-9]|3[1-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.301 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 301), '0. имя кэша поднято (life-offline-317.301 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'skills318-data.js', 'practice343-data.js', 'fixes27577-data.js', 'injury315-data.js', 'emigr310-data.js', 'fixes27590-q.js'])
         check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(44[1-9]|4[5-9]\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
       check(BASE || /LIVE_DATA = \{[^}]*'prof441-data\.js'/.test(D('tools/text_audit.py')), '0. prof441-data.js — в LIVE_DATA text_audit');

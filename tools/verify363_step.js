@@ -141,7 +141,7 @@ async function open(browser, o = {}) { const P = await page(browser, o); await P
       check(BASE || w > order.indexOf('birthday361-win.js') && w < g && d >= 0 && j === d + 1 && d > order.indexOf('birthday361.js') && j < f && j < k && require('./order_check').tail(order, j, k), '0. step363-win.js до gate277b.js; step363-data.js и step363.js — после 361, перед fixes27590*.js и forks306.js', order.slice(Math.max(0, d - 2), j + 3));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || ['step363.js', 'step363-data.js', 'step363-win.js'].every(f => off.includes(f)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: три файла, по алфавиту');
-      check(BASE || /life-offline-317\.(12[7-9]|1[3-9]\d|[2-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.127 или новее)');
+      check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 127), '0. имя кэша поднято (317.127 или новее)');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
       check(BASE || /LIVE_DATA = \{[^}]*'step363-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'step363-data\.js'/.test(ta), '0. step363-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : ['step363.js', 'step363-win.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

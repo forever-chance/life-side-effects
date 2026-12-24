@@ -99,7 +99,7 @@ async function life(pg, country, gender) {
     const ourCache = cacheOf(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'));
     check('0. офлайн: файлы в offline-assets.json (по алфавиту), кэш 317.71+', JSON.stringify(assets) === JSON.stringify([...assets].sort()) && assets.includes('stage328.js') && assets.includes('stage328-data.js') && ourCache >= 317071 /* 388: ветка сборки бывает старше main — сравнение с собой (кэш не ниже 317.71), а не с main */, { ourCache, mainCache });
     check('0. text_audit видит данные (LIVE_DATA, разметка)', (fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8').match(/'stage328-data\.js'/g) || []).length >= 2);
-    check('0. director277-data.js ?v=317.71+', /director277-data\.js\?v=317\.(7[1-9]|[89]\d|1\d\d|[2-9]\d\d)/.test(INDEX));
+    check('0. director277-data.js ?v=317.71+', require('./lib/ver454').dv(INDEX, 71));
   }
   const browser = await chromium.launch();
   for (const [cc, g] of [['ru', 'f'], ['de', 'm']]) {

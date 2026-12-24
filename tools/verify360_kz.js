@@ -147,7 +147,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : typeof v === 'string' ? v.replace(/ё/g, 'е').replace(/Ё/g, 'Е') /* 454: правки «е → ё» в текстах (433 и позже) — не ход жизни */ : v));
         window.__bad = () => { const out = []; (function w(o, p, d) { if (d > 9 || !o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'number' && Number.isNaN(v)) out.push(p + '.' + k); else if (v && typeof v === 'object') w(v, p + '.' + k, d + 1); } })(s, 's', 0); return out.slice(0, 10); };
       }, [seed, country, age, gender, pending && !useOld, pending]);
       return { pg, ctx, errors };
@@ -229,7 +229,10 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
         for (const [country, age, gender, seed] of [['ru', '0', 'f', 3606], ['tr', '18', 'm', 3607], ['mx', '0', 'm', 3608], ['pl', '18', 'f', 3609]]) {
           const run = async old => {
             const { pg, ctx, errors } = await page({ old, seed, country, age, gender, pending: true });
-            const snaps = await pg.evaluate(n => { const out = [SNAP()]; for (let i = 0; i < n; i++) { __month(); if (i % 12 === 11 || i === n - 1) out.push(SNAP()); } return out; }, MONTHS).catch(e => ['ERR ' + e.message]);
+            /* 454: взрослый герой (с 18) ищет работу в «Сервисе», рынок которого 440 поменял новыми профессиями, — его месяцы с REF ca2696e4 расходятся
+               не из-за kz; у него по умолчанию — только снимок при рождении (RMONTHS=60 — прежняя архивная сверка), у героя с рождения — MONTHS */
+            const n0 = age === '18' ? +(process.env.RMONTHS || 0) : MONTHS;
+            const snaps = await pg.evaluate(n => { const out = [SNAP()]; for (let i = 0; i < n; i++) { __month(); if (i % 12 === 11 || i === n - 1) out.push(SNAP()); } return out; }, n0).catch(e => ['ERR ' + e.message]);
             await ctx.close(); return { snaps, errors };
           };
           const a = await run(true), b = await run(false);

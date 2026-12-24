@@ -106,7 +106,7 @@ async function page(browser, { country = 'de', seed = 440, gender = 'f', index =
       check(BASE || d > 0 && prev.length === 13 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, f90) /* за fixes27590* — файлы «Масла» 393 */, '0. prof440-data.js и prof440.js — после пачек 346/368/371 и прежних файлов, перед fixes27590*.js и forks306.js', order.slice(d - 3, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['prof440.js', 'prof440-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(3\d\d|[4-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.300 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 300), '0. имя кэша поднято (life-offline-317.300 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'skills318-data.js', 'practice343-data.js', 'fixes27577-data.js', 'fixes27590-q.js', 'launch414-data.js'])
         check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(4[4-9]\\d|[5-9]\\d\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
       check(BASE || /LIVE_DATA = \{[^}]*'prof440-data\.js'/.test(D('tools/text_audit.py')), '0. prof440-data.js — в LIVE_DATA text_audit');

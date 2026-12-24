@@ -41,6 +41,8 @@ async function page(browser, opts = {}) {
     const body = rel === 'offline-game.js' ? '' : strip ? INDEX.replace(/<script src="continue274\.js[^"]*"><\/script>/, '') : fs.readFileSync(f);
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: мигал (случайные числа и время зависели от нагрузки машины) — det27567 с зерном; SEED= — другое зерно */
+  await require('./det27567.js').install(ctx, { seed: Number(process.env.SEED || 27401) });
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));

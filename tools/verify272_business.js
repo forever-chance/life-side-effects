@@ -316,7 +316,7 @@ const ev = async (pg, fn, arg) => { try { return await pg.evaluate(fn, arg); } c
       check(r.three.every(x => x.profit < 0), '3. три кинотеатра без людей — в минусе', r.three.map(x => x.profit));
       check(/вас делят 3 дела/.test(r.threeCard), '3. карточка: «вас делят 3 дела»', r.threeCard.slice(0, 500));
       check(r.buy && r.branch.main === 1 && r.branch.br === 1 && r.branch.units === 1 && r.branch.staffAfter === 2, '3. салон с двумя точками: по сотруднику на точку, сотрудники не задваиваются', r.branch);
-      check(r.loneBuy === false && /Работать там некому/.test(r.loneMenu) && /Нанять сотрудника/.test(r.loneMenu), '3. точку без людей не купить, окно предлагает нанять', r.loneMenu.slice(0, 300));
+      check(r.loneBuy === false && /Работать там некому/.test(r.loneMenu) && /Нанять сотрудника/i.test(r.loneMenu) /* 454: кнопки «Масла» прописными */, '3. точку без людей не купить, окно предлагает нанять', r.loneMenu.slice(0, 300));
       check(/вас не хватит/.test(r.openWarn), '3. открыть второе дело, когда ведёте первое сами: предупреждение в окне открытия', r.openWarn.slice(-400));
       check(r.hirePending.includes('bzHire272') && /Кто будет работать/.test(r.hireMenu.title) && r.hireMenu.buttons.includes('Нанять сотрудника') && r.hireMenu.buttons.some(b => /управляющему/.test(b)),
         '3. после открытия: окно «Кто будет работать» с наймом и управляющим', r.hireMenu);

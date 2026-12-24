@@ -177,7 +177,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       const q = { ...window.__q[0], t: s.clock.ticks };
       const w = __open(q), title = $('#modal h2')?.textContent || '';
       const card = $('#modal').innerHTML;
-      const out = { title, w, chance: /Шанс вернуться\s*\d+%/.test($('#modal').innerText), card273: !!$('#modal .main273, #modal .card273') };
+      const out = { title, w, chance: /Шанс вернуться\s*\d+%/i.test($('#modal').innerText), card273: !!$('#modal .main273, #modal .card273') };
       // Переключение направления не закрывает окно.
       const before = __labels().find(b => /^Направление · /.test(b.l))?.l;
       __click(/^Направление · /);
@@ -256,7 +256,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
       const keep = { ...injury315Cfg.stay }; injury315Cfg.stay.min = .001; injury315Cfg.stay.max = .001;
       try {
         const w = __open({ ...q[0], t: s.clock.ticks }); out.text = w.text; out.labels = w.labels.map(b => b.l);
-        out.chance = /Шанс остаться ещё на сезон\s*\d+%/.test(w.text);
+        out.chance = /Шанс остаться ещё на сезон\s*\d+%/i.test /* 454: «Масло» — прописные */(w.text);
         __click(/^Остаться ещё на сезон$/);
       } finally { Object.assign(injury315Cfg.stay, keep); }
       const P = s.injury315.plan; out.plan = P && { kind: P.kind, ok: P.ok, k: P.due - s.clock.ticks };
@@ -414,7 +414,7 @@ async function page(browser, { seed = 315, country = 'nl', gender = 'f', age = '
         const w = __open({ ...q[0], t: s.clock.ticks }); out.btn = w.labels.find(b => b.l === 'Вернуться после восстановления'); out.text = w.text; __close();
         return out;
       });
-      ck(() => r.btn && r.btn.d && /Место держат только/.test(r.btn.h) && /Место\s*держат только/.test(r.text) && /Шанс вернуться\s*0%/.test(r.text), '16. США: «Вернуться» — серая, «Место держат только …», шанс 0%', r);
+      ck(() => r.btn && r.btn.d && /Место держат только/.test(r.btn.h) && /Место\s*держат только/i.test(r.text) && /Шанс вернуться\s*0%/i.test(r.text), '16. США: «Вернуться» — серая, «Место держат только …», шанс 0%', r);
       // 284 (подтверждён на main): работа кончилась по больничному — прогноз видит пособие (lossReason283 без s.job).
       const r2 = await ev(p, () => {
         const ab0 = thought277.auto.base; thought277.auto.base = 0;
