@@ -41,6 +41,7 @@ function rec475(fn, title, text, tag = 'Животные') {
  try { log(title, text, tag, fn === 'pets475'); } finally { if (on) { const i = ctx277.lastIndexOf(fn); if (i >= 0) ctx277.splice(i, 1); } }
  return s.log?.[0] !== before;
 }
+function since475(tk) { try { if (typeof since436 === 'function') return since436(tk); } catch (e) {} return 'позже'; }
 function petG475(p) { return p?.sex38 === 'f' ? 'f' : 'm'; }
 function mine475(p) { try { return typeof mine2738 === 'function' ? mine2738(p) : (p?.household183?.owner ?? 'player') === 'player'; } catch (e) { return false; } }
 function home475(p) { try { return typeof petAtHome183 !== 'function' || !!petAtHome183(p); } catch (e) { return false; } }
@@ -88,6 +89,8 @@ function family475(f0) {
   }
   if (L.v475 == null && (L.ready ?? -1) - 2 === t) L.v475 = t;
   // Волонтёры забрали оставшихся (79) — в реестр.
+  // Помёт чужой самки (малышей забрал её хозяин) и помёт героя до 18 (решали родители) — не через волонтёров.
+  if (L.externalMother || L.kids2738) continue;
   if (L.v475 != null) for (const q of L.young || []) if (q.status === 'rehomed' && !Z.reg.some(r => r.k === q.id)) addReg475(q, 'volunteer', null, '', L);
  }
  // Найдёныши 79: хозяин нашёлся или животное ушло в приют.
@@ -95,7 +98,8 @@ function family475(f0) {
  if (f && f0 && f0.id === f.id && f0.st !== f.status) {
   const k = 'find:' + f.id;
   if (!Z.reg.some(r => r.k === k)) {
-   if (f.status === 'owner' && f0.st === 'checking') addReg475({ id: k, name: f.name || (f.kind === 'cat' ? 'Кошка со двора' : 'Собака со двора'), kind: f.kind, sex38: f.sex38, art38: f.art38 }, 'owner', null, '', null, 'street');
+   // 79: хозяин нашёлся (checking → owner); 275.39: взятого к себе забрал хозяин (checking → returned).
+   if ((f.status === 'owner' || f.status === 'returned') && f0.st === 'checking') addReg475({ id: k, name: f.name || (f.kind === 'cat' ? 'Кошка со двора' : 'Собака со двора'), kind: f.kind, sex38: f.sex38, art38: f.art38 }, 'owner', null, '', null, 'street');
    else if (f.status === 'shelter' && f0.st === 'available') addReg475({ id: k, name: f.name || (f.kind === 'cat' ? 'Кошка со двора' : 'Собака со двора'), kind: f.kind, sex38: f.sex38, art38: f.art38 }, 'shelter', null, '', null, 'street');
   }
  }
@@ -103,7 +107,7 @@ function family475(f0) {
 function addReg475(q, how, to, who, L, src = 'litter') {
  const Z = st475();
  Z.reg.push({ k: q.id, n: q.name, kind: q.kind, sex: q.sex38 || null, tr: traitText475(q) || null, art: q.art38 || null, how, to: to || null, who: who || '',
-  t: t475(), y: s.year, par: L ? [L.mother, L.father].filter(Boolean) : [], src, last: null });
+  t: t475(), y: s.year, am: L ? Math.max(0, t475() - (fin475(L.ready, t475()) - 2)) : (src === 'street' ? 36 : 2), par: L ? [L.mother, L.father].filter(Boolean) : [], src, last: null });
  if (Z.reg.length > 60) Z.reg.splice(0, Z.reg.length - 60);
 }
 
@@ -157,6 +161,12 @@ function friends475() {
   if (!p || p.alive === false || p.id === 'player' || p === P || (p.age ?? 0) < 18 || p.country !== s.country) return false;
   if (p.city18 && city && p.city18 !== city) return false;
   try { if (typeof archived27527 === 'function' && archived27527(p)) return false; } catch (e) {}
+  // Не тот, с кем живёте (малыш остался бы дома), не под стражей и не в отъезде.
+  if (s.housing?.occupant === p.id) return false;
+  try { if (typeof livesWith75 === 'function' && livesWith75(p)) return false; } catch (e) {}
+  try { if (typeof homeWith303 === 'function' && homeWith303(p)) return false; } catch (e) {}
+  try { if (typeof jailed303 === 'function' && jailed303(p)) return false; } catch (e) {}
+  try { if (typeof busy278 === 'function' && busy278(p)) return false; } catch (e) {}
   const kin = typeof relative2757 === 'function' ? relative2757(p) : false;
   return kin || p.role === 'Друг' || (p.bond ?? 0) >= 50;
  };
@@ -173,7 +183,7 @@ function giveKey475(q, X) { return q.id + '|' + X.id; }
 function youngMenu475(litterId, yid) {
  const L = litterBy475(litterId), q = L?.young?.find(x => x.id === yid);
  if (!L || !q || q.status !== 'available' || !litterOwn475(L)) { try { L ? litterMenu79(L) : petMenu(); } catch (e) {} return; }
- const W = T475.youngWin, g = { pet: petG475(q) }, ready = t475() >= (L.ready ?? Infinity), Z = st475();
+ const W = T475.youngWin, g = { pet: petG475(q) }, ready = t475() >= (L.ready ?? Infinity);
  const o = { K: q.name, S: T475.sex[q.sex38 === 'f' ? 'f' : 'm'], T: traitText475(q) };
  const opts = [];
  const keep = keepOpt475(L, q);
@@ -181,7 +191,7 @@ function youngMenu475(litterId, yid) {
  // Знакомые.
  const fr = friends475();
  for (const X of fr) {
-  const k = giveKey475(q, X), a = Z.ask[k];
+  const k = giveKey475(q, X), a = s.pets475?.ask?.[k];
   const wait = a && a.until > t475();
   const n = a?.n || 0;
   const pr = giveOdds475(X, q);
@@ -190,7 +200,7 @@ function youngMenu475(litterId, yid) {
    if (!q2 || q2.status !== 'available' || t475() < (L2.ready ?? Infinity)) return;
    const og = { who: X.gender, pet: petG475(q2) };
    if (!ok) {
-    Z.ask[k] = { n: n + 1, until: t475() + cfg475.young.giveRetry };
+    st475().ask[k] = { n: n + 1, until: t475() + cfg475.young.giveRetry };
     rec475('pets475', fill475(W.recGiveNo[0], o, og), fill475(W.recGiveNo[1], { ...o, N: X.name }, og));
     try { save(); } catch (e) {}
     return youngMenu475(litterId, yid);
@@ -203,7 +213,7 @@ function youngMenu475(litterId, yid) {
    rec475('pets475', fill475(W.recGive[0], o, og), fill475(W.recGive[1], { ...o, N: X.name }, og));
    try { save(); } catch (e) {}
    try { litterMenu79(L2); } catch (e) {}
-  }, { word: W.giveWord, why: !ready ? W.notReady : wait ? W.giveWait : '' }));
+  }, { word: W.giveWord, why: !ready ? W.notReady : wait ? fill475(W.giveWait, { D: since475(a.until) }) : '' }));
  }
  if (!fr.length) opts.push({ label: fill475(W.give, { N: '…' }).replace(' · …', ''), disabled: true, why: W.noFriends, hint: W.noFriends, fn: () => {} });
  opts.push({ label: W.shelter, hint: W.shelterHint, disabled: !ready, why: ready ? '' : W.notReady, fn: () => {
@@ -220,11 +230,12 @@ function youngMenu475(litterId, yid) {
   const L2 = litterBy475(litterId), q2 = L2?.young?.find(x => x.id === yid);
   if (!q2 || q2.status !== 'available' || t475() < (L2.ready ?? Infinity)) return;
   const v = sellPrice475(L2, q2), list = L2.listing80;
-  const who = list?.active && list.waiting?.length ? list.waiting.shift() : W.buyer;
+  const named = !!(list?.active && list.waiting?.length), who = named ? list.waiting.shift() : '';
   q2.status = 'rehomed';
   s.cash += v; s.clock.income = fin475(s.clock.income) + v;
   addReg475(q2, 'sell', null, who, L2);
-  rec475('pets475', fill475(W.recSell[0], o, g), fill475(W.recSell[1], { ...o, N: who, m: money(v) }, g));
+  const RS = named ? W.recSell : W.recSellAnon;
+  rec475('pets475', fill475(RS[0], o, g), fill475(RS[1], { ...o, N: who, m: money(v) }, g));
   try { save(); } catch (e) {}
   try { litterMenu79(L2); } catch (e) {}
  } });
@@ -267,20 +278,24 @@ function regAlive475(r) {
  const [, b] = petKinds[r.kind]?.life || [132, 192];
  return t475() - r.t < b - 6;
 }
+function ageNews475(r, t) {
+ const C = cfg475.news, m = fin475(r.am, 2) + (t - fin475(r.t, t));
+ return m < C.young ? 'young' : m >= C.old ? 'old' : 'adult';
+}
 function news475() {
  const Z = st475(), C = cfg475.news, t = t475();
  if (Z.nT != null && t - Z.nT < C.gap) return;
  for (const r of Z.reg) {
-  if (!C.hows.includes(r.how) || t - r.t < C.from || (r.last != null && t - r.last < C.each)) continue;
+  if (!C.hows.includes(r.how) || t - r.t < C.from || (r.last != null && t - r.last < C.each) || fin475(r.nn) >= C.max) continue;
   if (!regAlive475(r)) continue;
   if (h475('news|' + r.k + '|' + t) >= C.p) continue;
   const X = r.how === 'friend' && typeof living === 'function' ? living(r.to) : null;
   const kind = r.how === 'owner' ? 'owner' : X ? (h475('nk|' + r.k + '|' + t) < .6 ? 'photo' : 'help') : 'far';
-  const L = T475.news[kind];
+  const L0 = T475.news[kind], L = Array.isArray(L0) ? L0 : L0[ageNews475(r, t)] || L0.adult;
   const text = L.length > 2 ? L[1 + Math.floor(h475('nt|' + r.k + '|' + t) * (L.length - 1)) % (L.length - 1)] : L[1];
   const g = { who: X?.gender, pet: r.sex === 'f' ? 'f' : 'm' };
   if (typeof sketchOpen277 === 'function' && !sketchOpen277()) return;
-  if (rec475('pets475s', fill475(L[0], { K: r.n }, g), fill475(text, { K: r.n, N: X?.name || r.who || '' }, g))) { r.last = t; Z.nT = t; }
+  if (rec475('pets475s', fill475(L[0], { K: r.n }, g), fill475(text, { K: r.n, N: X?.name || r.who || '' }, g))) { r.last = t; r.nn = fin475(r.nn) + 1; Z.nT = t; }
   return;
  }
 }
@@ -301,10 +316,20 @@ function oldAt475(p, t) {
  return m >= life - oldK475(p) && m < life;
 }
 function medFee475(p) { return Math.round(fin475(typeof petMonthly98 === 'function' ? petMonthly98(p.kind) : c().cost * petKinds[p.kind].monthly / 12) * cfg475.old.med); }
-// Лекарства пожилого питомца на тике t: свой, платите вы, лечите по совету врача (по умолчанию — да).
+// Окно «стареет» уже ставили этому герою (нет поля asked — 475 до правки: ставили всегда).
+function asked475(p) { return !!p?.old475 && p.old475.asked !== false; }
+// Осталось меньше, чем окно конца жизни 432 и срез «только самое нужное», — своего окна нет.
+function nearEnd475(p) {
+ const lead = fin475(typeof cfg432 === 'object' && cfg432?.end?.lead, 2);
+ return fin475(p.life, Infinity) - fin475(p.months) <= lead + cfg475.old.noMedLife;
+}
+// Лекарства пожилого питомца на тике t: свой, платите вы, лечите по совету врача (по умолчанию — да). Окна ещё не было —
+// его поставит ближайший месяц (якорь a475.t — последний обработанный), лекарства — со следующего за ним месяца:
+// так же считает и прогноз (at27514 якорь не двигает).
 function medDue475(p, t) {
- if (!oldAt475(p, t) || !payerHero475(p) || p.old475?.med === false) return 0;
- return medFee475(p);
+ if (!oldAt475(p, t) || !mine475(p) || !payerHero475(p)) return 0;
+ if (asked475(p)) return p.old475.med === false ? 0 : medFee475(p);
+ return t >= fin475(p.a475?.t, Infinity) + 2 ? medFee475(p) : 0;
 }
 function meds475(t) {
  if (!on475() || !s || s.dead || s.age < 18) return [];
@@ -323,10 +348,16 @@ function month475() {
  for (const p of s.pets || []) {
   if (!p.alive) continue;
   p.a475 = { t, m: fin475(p.months) };
-  // Вход в пожилой возраст: со следующего месяца питомец «пожилой».
-  if (!p.old475 && s.age >= 18 && mine475(p) && cfg475.old.kinds.includes(p.kind) && oldAt475(p, t + 1)) {
-   p.old475 = { t, med: true };
-   if (payerHero475(p) && !(s.pending || []).some(q => q.type === 'old475' && q.petId === p.id)) s.pending.push({ type: 'old475', petId: p.id });
+  // Вход в пожилой возраст: со следующего месяца питомец «пожилой». Окно — только своему питомцу, за которого платите вы;
+  // начали платить позже (съехали с ним) или питомец перешёл к наследнику 274 — окно в этот месяц.
+  if (!asked475(p) && s.age >= 18 && mine475(p) && payerHero475(p) && cfg475.old.kinds.includes(p.kind) && oldAt475(p, t + 1)) {
+   if (nearEnd475(p)) {
+    // До конца жизни — считанные месяцы (придёт окно 432): без своего окна и без «только самое нужное», лечение по умолчанию.
+    p.old475 = { t, med: true, asked: true, quiet: 1 };
+   } else {
+    p.old475 = { ...(p.old475 || {}), t, med: p.old475?.med ?? true, asked: true };
+    if (!(s.pending || []).some(q => q.type === 'old475' && q.petId === p.id)) s.pending.push({ type: 'old475', petId: p.id });
+   }
   }
  }
  if (s.age >= 18) { scenes475(); news475(); }
@@ -334,7 +365,7 @@ function month475() {
 function openOld475(q) {
  const p = (s.pets || []).find(x => x.id === q.petId && x.alive);
  if (!p || s.dead || !p.old475 || !payerHero475(p)) { s.pending.shift(); return resolvePending(); }
- const O = T475.old, o = { K: p.name }, g = { pet: petG475(p) }, fee = medFee475(p);
+ const O = T475.old, o = { K: p.name, X: O.what[p.kind] || O.what.other }, g = { pet: petG475(p) }, fee = medFee475(p);
  const done = (med, key) => {
   if (s.pending[0] !== q) return;
   p.old475.med = med; p.old475.ans = t475();
@@ -360,8 +391,9 @@ if (B475.petHours) petHours = function (...args) {
   let cut = 0;
   const all = s.pets;
   for (const p of old) {
-   s.pets = [p];
-   let h = 0; try { h = fin475(B475.petHours.apply(this, args)); } finally { s.pets = all; }
+   // Часы именно этого питомца: цепочка с ним минус цепочка без питомцев (гости на передержке считаются в обеих).
+   let h = 0;
+   try { s.pets = [p]; const a = fin475(B475.petHours.apply(this, args)); s.pets = []; h = Math.max(0, a - fin475(B475.petHours.apply(this, args))); } finally { s.pets = all; }
    cut += h * (1 - cfg475.old.hours);
   }
   return Math.max(0, v - cut);
@@ -393,8 +425,7 @@ function charge475() {
  if (!on475() || !s || s.dead) return;
  const t = t475();
  for (const { p, v } of meds475(t)) {
-  if (p.old475?.paid === t) continue;
-  p.old475 ??= { t, med: true };
+  if (!p.old475 || p.old475.paid === t) continue;
   p.old475.paid = t;
   const pay = Math.min(v, Math.max(0, fin475(s.cash)));
   s.cash -= pay; s.clock.spent = fin475(s.clock.spent) + pay;
@@ -410,6 +441,11 @@ if (typeof lifestyleBase282 === 'object' && lifestyleBase282 && typeof lifestyle
 }
 
 // ---------- 4. Сценки по характеру ----------
+// Набор жизни: в каждой группе — первые ceil(n·share) сценок по зерну (не меньше одной).
+function sceneSet475(gr) {
+ const n = (T475.scenes[gr] || []).length, k = Math.max(1, Math.min(n, Math.ceil(n * cfg475.scene.share)));
+ return Array.from({ length: n }, (_, i) => gr + ':' + i).sort((a, b) => h475('set|' + a) - h475('set|' + b) || (a < b ? -1 : 1)).slice(0, k);
+}
 function scenes475() {
  const Z = st475(), t = t475(), C = cfg475.scene;
  if (Z.scT != null && t - Z.scT < C.gap) return;
@@ -418,7 +454,8 @@ function scenes475() {
  for (const p of pets) {
   if (h475('scp|' + p.id + '|' + t) >= C.p) continue;
   const gr = group475(p), list = T475.scenes[gr] || [];
-  const cand = list.map((x, i) => ({ x, key: gr + ':' + i })).filter(c => !Z.sc[c.key] && h475('set|' + c.key) < C.share);
+  const set = sceneSet475(gr);
+  const cand = list.map((x, i) => ({ x, key: gr + ':' + i })).filter(c => !Z.sc[c.key] && set.includes(c.key));
   if (!cand.length) continue;
   const c = cand[Math.floor(h475('scn|' + p.id + '|' + t) * cand.length) % cand.length];
   if (typeof sketchOpen277 === 'function' && !sketchOpen277()) return;
@@ -454,7 +491,7 @@ if (B475.completePet38) completePet38 = function (...args) {
     const Z = st475();
     if (!Z.al[p.id]) {
      Z.al[p.id] = t475();
-     rel475(P, { strain: cfg475.allergy.strain });
+     { const f = () => rel475(P, { strain: cfg475.allergy.strain }); if (typeof withCause27547 === 'function') withCause27547('home', f, null, []); else f(); }
      rec475('pets475', fill475(T475.allergy.rec[0], { N: P.name }), fill475(T475.allergy.rec[1], { N: P.name, K: p.name }, { who: P.gender, pet: petG475(p) }));
     }
    }
@@ -462,6 +499,29 @@ if (B475.completePet38) completePet38 = function (...args) {
  } catch (e) { console.error(e); }
  return out;
 };
+
+// План 412 «снова питомец»: аллергия партнёра — своя причина, а не «дома и так хватает забот».
+if (typeof petWhy412 === 'function') {
+ const b412 = petWhy412;
+ petWhy412 = function (kind, ...a) {
+  const w = b412.call(this, kind, ...a);
+  try {
+   if (w && w !== 'week' && w !== 'partner' && on475() && s && s.age >= 18 && cfg475.allergy.kinds.includes(kind) && allergy475(partner475()) === 'severe') return 'allergy';
+  } catch (e) { console.error(e); }
+  return w;
+ };
+ try { if (typeof T412 === 'object' && T412?.fail && !T412.fail.allergy) T412.fail.allergy = T475.allergy.plan; } catch (e) {}
+}
+// Партнёр с тяжёлой аллергией не привозит с собой шерстяного питомца (291: переезд партнёра к вам).
+if (typeof moveInMonth291 === 'function' && typeof pets291N === 'object') {
+ const b291 = moveInMonth291;
+ moveInMonth291 = function (...a) {
+  let P = null; try { P = on475() && typeof cohabPartner291 === 'function' ? cohabPartner291() : null; } catch (e) { P = null; }
+  if (!P || allergy475(P) !== 'severe') return b291.apply(this, a);
+  const share = pets291N.moveIn.share; pets291N.moveIn.share = 0;
+  try { return b291.apply(this, a); } finally { pets291N.moveIn.share = share; }
+ };
+}
 
 // ---------- 6. Одиночество ----------
 function lonelyPart475() {
@@ -522,7 +582,7 @@ if (B475.petDetails) petDetails = function (id, ...args) {
  const lines = [];
  try {
   if (p.alive && p.old475 && oldNow475(p)) {
-   lines.push(T475.old.card);
+   lines.push(fill475(T475.old.card, { x: T475.old.cardWhat[p.kind] || T475.old.cardWhat.other }));
    if (p.old475.med !== false && payerHero475(p)) lines.push(fill475(T475.old.cardMed, { m: money(medFee475(p)) }));
   }
   const kids = (s.pets475?.reg || []).filter(r => (r.par || []).includes(p.id));
@@ -537,8 +597,14 @@ if (B475.petDetails) petDetails = function (id, ...args) {
 // ---------- Продолжение 274 ----------
 if (B475.transformLife274) transformLife274 = function (F, O, ...rest) {
  const out = B475.transformLife274.call(this, F, O, ...rest);
- try { if (F && F !== O) delete F.pets475; } catch (e) { console.error(e); }
+ try {
+  if (F && F !== O) {
+   delete F.pets475;
+   // Окно «стареет» новому герою ещё не показывали: месяц поставит его заново (лекарства — после него).
+   for (const p of F.pets || []) if (p?.old475) p.old475.asked = false;
+  }
+ } catch (e) { console.error(e); }
  return out;
 };
 window.pets475 = { medDue: medDue475, meds: meds475, oldAt: oldAt475, allergy: allergy475, lonely: lonelyPart475, young: youngMenu475, friends: friends475,
- giveOdds: giveOdds475, sellPrice: sellPrice475, group: group475, npcDue: npcPetDue475, regLine: regLine475, charge: charge475, keepOpt: keepOpt475 };
+ giveOdds: giveOdds475, sceneSet: sceneSet475, nearEnd: nearEnd475, asked: asked475, ageNews: ageNews475, sellPrice: sellPrice475, group: group475, npcDue: npcPetDue475, regLine: regLine475, charge: charge475, keepOpt: keepOpt475 };

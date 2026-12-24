@@ -154,6 +154,50 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
     check(/Пожилой возраст/.test(r.card || ''), '2. карточка — «Пожилой возраст»', r.card);
     check(r.dLife > 0 && !r.fc2, '2. «Только самое нужное» — жизнь короче, строки нет', r);
   }
+  // 2б. Правки по проверке: часы с гостем, лекарства без окна, наследник, близко к концу.
+  {
+    const r = await pg.evaluate(() => {
+      const o = {}, p = s.pets.find(x => x.id === 'dog475');
+      if (!window.pets475 || !p) return { none: true };
+      // Гость на передержке не режется за пожилого.
+      const sit = petState38().sitting, g = { id: 'g475', status: 'active', pet: { kind: 'dog', name: 'Гость' } };
+      const hrs = () => petHours();
+      const a0 = hrs(); sit.push(g); const a1 = hrs(); sit.pop();
+      const keep = p.old475; p.old475 = null; const b0 = hrs(); sit.push(g); const b1 = hrs(); sit.pop(); p.old475 = keep;
+      o.dOld = a1 - a0; o.dYoung = b1 - b0;
+      // Не ваш питомец, хотя платите вы, — лекарств нет.
+      const T = s.clock.ticks, h0 = { ...p.household183 };
+      p.household183 = { ...h0, owner: 'parent475' }; o.notMine = pets475.medDue(p, T + 1); p.household183 = h0;
+      // Окна ещё не было: в ближайший месяц (его ставит месяц) — 0, со следующего — лекарства.
+      const k2 = p.old475; p.old475 = { t: T, med: true, asked: false }; p.a475 = { t: T, m: p.months };
+      o.noWin1 = pets475.medDue(p, T + 1); o.noWin2 = pets475.medDue(p, T + 2);
+      p.old475 = k2;
+      // Наследник 274: окно «стареет» новому герою — заново.
+      const F = { pets: [{ id: 'x', old475: { t: 1, med: true, asked: true } }] };
+      const bt = B475.transformLife274; B475.transformLife274 = () => null; try { transformLife274(F, {}); } finally { B475.transformLife274 = bt; } o.heir = F.pets[0].old475.asked;
+      // Близко к концу (окно 432) — своего окна нет.
+      o.near = pets475.nearEnd({ life: 100, months: 97 }) && !pets475.nearEnd({ life: 100, months: 80 });
+      return o;
+    });
+    check(r.dOld != null && Math.abs(r.dOld - r.dYoung) < 1e-6 && r.dOld > 0, '2б. гость на передержке — часы не режутся за пожилого', r);
+    check(r.notMine === 0, '2б. не ваш питомец — «Лекарств» нет', r);
+    check(r.noWin1 === 0 && r.noWin2 > 0, '2б. без окна — лекарства только после месяца, который его ставит', r);
+    check(r.heir === false, '2б. продолжение 274 — окно «стареет» заново', r);
+    check(r.near, '2б. близко к концу жизни — без окна «стареет»', r);
+  }
+  // 3а. Тексты: род глагола у самки, сценки — набор в каждой группе.
+  {
+    const r = await pg.evaluate(() => {
+      const bad = [], all = [];
+      const walk = (x, k) => { if (typeof x === 'string') all.push([k, x]); else if (x && typeof x === 'object') for (const [a, b] of Object.entries(x)) walk(b, k + '.' + a); };
+      walk(T475, 'T475');
+      for (const [k, x] of all) for (const g of ['f', 'm']) { const v = fill475(x, { K: 'Мотя', N: 'Нина' }, { pet: g, who: g }); if (/(ел|ёл)ла|[<>]/.test(v)) bad.push([k, g, v]); }
+      const sets = cfg475.groups.map(gr => pets475.sceneSet(gr).length);
+      return { bad, sets };
+    });
+    check(!r.bad.length, '3а. род у самки: нет «Вышелла», «подошёлла»', r.bad);
+    check(r.sets.every(n => n >= 1), '3а. в каждой группе сценок — хотя бы одна в наборе жизни', r.sets);
+  }
   // 3. Помёт.
   {
     const r = await pg.evaluate(() => {
@@ -175,7 +219,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
       o.oldBtn = o.btn.some(t => /^(Пристроить|Передать по объявлению) · /.test(t));
       close();
       const q0 = L.young[0];
-      pets475.young(L.id, q0.id);
+      const had = !!s.pets475; const sv = s.pets475; delete s.pets475; pets475.young(L.id, q0.id); o.winWrote = !!s.pets475; if (had) s.pets475 = sv;
       o.ybtn = [...document.querySelectorAll('#modal button')].map(b => b.textContent.replace(/\s+/g, ' ').trim());
       // В приют.
       const sb = [...document.querySelectorAll('#modal button')].find(b => /^Отдать в приют/i.test(b.textContent.trim()));
@@ -187,6 +231,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
         const pb = [...document.querySelectorAll('#modal button')].find(b => /^Продать/i.test(b.textContent.trim()));
         if (pb) pb.click(); close();
         o.dCash = s.cash - cash0; o.price = price; o.q1 = q1.status;
+        o.sellRec = (s.log.find(e => /^Продажа|новый дом/.test(e.title) && e.title.startsWith(q1.name)) || {}).text || '';
       }
       if (L.young.length > 2) {
         const q2 = L.young[2];
@@ -200,16 +245,29 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
         o.q2 = q2.status;
         o.npc = (s.estates58?.pets || []).some(a => a.owner === 'fr475' && a.pet?.name === q2.name);
       }
+      // Реестр: помёт чужой самки — не «через волонтёров».
+      const LE = { id: 'litE475', mother: 'ext', kind: 'cat', externalMother: true, status: 'born', v475: s.clock.ticks, young: [{ id: 'litE475:0', name: 'Чужой', kind: 'cat', status: 'rehomed' }] };
+      z.litters.push(LE); family475(null); o.extReg = (s.pets475.reg || []).some(r => r.k === 'litE475:0');
+      // Знакомые: не тот, с кем живёте.
+      s.housing.occupant = 'fr475'; o.frHome = pets475.friends().some(p => p.id === 'fr475'); s.housing.occupant = null;
+      // Найдёныш, которого забрали к себе и вернули хозяину (275.39), — в реестре.
+      const z2 = petFamily79(); const f0 = z2.find; z2.find = { id: 'f475', kind: 'cat', status: 'returned', name: 'Рыжая' };
+      family475({ id: 'f475', st: 'checking' }); o.found = (s.pets475.reg || []).find(r => r.k === 'find:f475')?.how; z2.find = f0;
       petDetails('cat475'); o.card = $('#modal')?.textContent || ''; close();
       return o;
     });
     check(r.born === 'born' && r.n >= 1 && r.tr, '3. помёт: у каждого малыша — характер (черта 189)', r);
     check(r.per && !r.oldBtn, '3. в окне помёта — одна кнопка «Кличка · самка/самец» на малыша', r.btn);
     check((r.ybtn || []).some(t => /^Оставить дома/i.test(t)) && r.ybtn.some(t => /^Отдать в приют/i.test(t)) && r.ybtn.some(t => /^Продать/i.test(t)) && r.ybtn.some(t => /^Отдать знакомым/i.test(t)), '3. «Малыш · Кличка»: оставить, знакомым, приют, продать', r.ybtn);
+    check(r.winWrote === false, '3. окно «Малыш · Кличка» не пишет в s', r);
     check(r.q0 === 'rehomed' && r.reg0 === 'shelter', '3. приют — малыш ушёл, в реестре', r);
     if (r.price != null) check(r.q1 === 'rehomed' && Math.abs(r.dCash - r.price) < .5 && r.price > 0, '3. продажа — деньги = кнопка', r);
     if (r.expect != null) check(r.expect ? (r.q2 === 'rehomed' && r.npc) : r.q2 === 'available', '3. знакомым — исход = число на кнопке; малыш живёт у знакомой', r);
     check(/Пристроенные малыши/.test(r.card || ''), '4. в карточке мамы — пристроенные малыши', r.card);
+    if (r.price != null) check(!/по объявлению по объявлению/.test(r.sellRec) && /объявлению/.test(r.sellRec), '3. запись продажи без листа ожидания — без повтора', r.sellRec);
+    check(r.extReg === false, '4. помёт чужой самки — не в реестре «через волонтёров»', r);
+    check(r.frHome === false, '3. знакомым — не тот, с кем живёте', r);
+    check(r.found === 'owner', '4. найдёныш вернулся к хозяину (275.39) — в реестре', r);
   }
   // 4–5. Весточка и сценки.
   {
@@ -220,6 +278,9 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
         cfg475.news.p = 1; cfg475.news.hows.push('shelter');
         const n0 = s.log.length; petMonth(); o.news = s.log.slice(0, 4).map(e => e.title).filter(t => /^Весточка · /.test(t));
         cfg475.news.p = .06;
+        // Не больше news.max весточек о том же животном.
+        cfg475.news.p = 1; const rr = Z.reg[0]; rr.nn = cfg475.news.max; rr.last = null; for (const x of Z.reg) if (x !== rr) x.last = s.clock.ticks; Z.nT = null;
+        const e0 = s.log[0]; petMonth(); const ni = s.log.indexOf(e0); o.capped = !s.log.slice(0, ni < 0 ? 3 : ni).some(e => e.title === 'Весточка · ' + rr.n); o.capN = rr.nn; cfg475.news.p = .06;
         cfg475.scene.p = 1; cfg475.scene.share = 1; Z.scT = null; Z.nT = s.clock.ticks;
         petMonth(); o.sc = s.log.slice(0, 3).map(e => e.title); o.scN = Object.keys(Z.sc).length;
         const k0 = o.scN; Z.scT = null; petMonth(); o.scN2 = Object.keys(Z.sc).length;
@@ -228,6 +289,7 @@ const close = () => { for (let i = 0; i < 6 && $('#modal').open; i++) closeModal
       return o;
     });
     check((r.news || []).length >= 1, '4. «Весточка · Кличка» — зарисовка', r);
+    check(r.capped, '4. не больше news.max весточек о том же животном', r);
     check(r.scN >= 1 && r.scN2 >= r.scN, '5. сценка по характеру — раз за жизнь (набор запомнен)', r);
   }
   // 6. Аллергия.
