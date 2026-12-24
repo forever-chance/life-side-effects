@@ -379,6 +379,9 @@ run verify437_culture env INF=off node tools/verify437_culture.js
 # 445 «Взгляды I»: вера (праздничный стол, свадьба, община), законы страны — подписать, акция с риском задержания, спор за столом, волонтёрство «Общественная инициатива».
 run verify445_views.inf node tools/verify445_views.js
 run verify445_views env INF=off node tools/verify445_views.js
+# 459 «Отношения людей между собой»: s.rel459, ссоры и примирение, окно «Помирить» (§7 — 70 лет жизни).
+run verify459_rel.inf node tools/verify459_rel.js
+run verify459_rel env INF=off YEARS=40 node tools/verify459_rel.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
