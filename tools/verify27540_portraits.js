@@ -103,7 +103,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length === 3 /* 395.8: eg-164-08 перерисован владелицей, его строка снята */ && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
+    check('таблица: ' + t.ids.length + ' портрета из ' + t.total + ', все id есть в каталоге, это серии 162–164', t.ids.length >= 1 /* 395.18: перерисованы ещё два — осталась одна строка */ /* 395.8: eg-164-08 перерисован владелицей, его строка снята */ && !t.badId.length && t.ids.every(id => /-16[234]-/.test(id)), t);
     check('в таблице «o» или baby / toddler / child, картинка этой стадии есть', !t.badMode.length, t.badMode);
     if (t.v72) {
       check('275.72: Филип (no-164-10): 10, 12 и 15 лет — своя картинка (то, что показывается на стадию младше), не чужая и не взрослая', t.filip.every(Boolean), t.filip);

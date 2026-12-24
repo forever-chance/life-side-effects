@@ -91,7 +91,7 @@ print(json.dumps(bad))`;
   check('pl-102-01 (жалоба 03.12) на 0 и 4 года — своя «0–2» и «3–5»', t.pl[0] === 'portraits34/portrait-pl-102-01/baby.webp' && t.pl[1] === 'portraits34/portrait-pl-102-01/toddler.webp', t.pl);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39517 без наклейки — в тех же четырёх правилах, что ?v=39516', (css.match(/\?v=39517"\]/g) || []).length === 4 && (css.match(/\?v=39516"\]/g) || []).length === 4);
-  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 10 && t.agesLeft > 15 /* 395.14: 35 строк 275.49; 395.16 и 395.17 сняли ещё */, [t.kidsLeft, t.agesLeft]);
+  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 10 && t.agesLeft >= 3 /* 395.18: перерисованы 52 — строк 275.49 осталось 5 */ /* 395.14: 35 строк 275.49; 395.16 и 395.17 сняли ещё */, [t.kidsLeft, t.agesLeft]);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
   await browser.close();

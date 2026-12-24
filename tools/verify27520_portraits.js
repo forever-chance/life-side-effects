@@ -72,7 +72,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     out.fbNone = portraitImage34({ age: 7 }, { id: 'x', ages: {} });
     return out;
   });
-  check('в каталоге 193 портрета (184 прежних + 9 серии 300 с 275.50–275.57), все со всеми стадиями', t.assets === 214 && t.complete === 214 /* 395.15: +no-300-1-30 */ /* 395.13: +au-300-1-29 */ /* 395.12: +5 серии 300 */ /* 395.11: +7 серии 300; 395.8: +portrait-ru-300-1-10, +portrait-eg-300-1-11; 395.9: +5 серии 300 */, [t.assets, t.complete]); // 275.50: было 184, +4 серии 300
+  check('в каталоге 193 портрета (184 прежних + 9 серии 300 с 275.50–275.57), все со всеми стадиями', t.assets === 242 && t.complete === 242 /* 395.18: +28 серии 300 */ /* 395.15: +no-300-1-30 */ /* 395.13: +au-300-1-29 */ /* 395.12: +5 серии 300 */ /* 395.11: +7 серии 300; 395.8: +portrait-ru-300-1-10, +portrait-eg-300-1-11; 395.9: +5 серии 300 */, [t.assets, t.complete]); // 275.50: было 184, +4 серии 300
   check('серий 162–164 — 35', t.older === 35, t.older);
   check('картинка = стадия возраста у всех портретов и возрастов 0–100 (серии 162–164 до 10 лет — «0–2 года»)', !t.bad.length, t.bad.slice(0, 4));
   check('до 10 лет никому не достаётся картинка подростка, взрослого или старше', !t.childAdult.length, t.childAdult);
@@ -149,7 +149,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
   const py = require('child_process').spawnSync('python3', [path.join(__dirname, 'portrait_scrap27520.py'), '--check'], { encoding: 'utf8' });
   if (py.error || /ModuleNotFoundError/.test(py.stderr || '')) console.log('     (проверка файлов пропущена: нет python3 или Pillow)');
   else check('в portraits34 нет обрезков соседних ячеек', py.status === 0, py.stdout.slice(-400));
-  const vers = await pg.evaluate(() => portraitCatalog33.filter(a => portraitCut27520.includes(a.id) && (a.imageVersion === '275.20' || a.imageVersion === '275.72' || a.imageVersion === '392' || a.imageVersion === '3958' || a.imageVersion === '3959' || a.imageVersion === '39511' || a.imageVersion === '39512' || a.imageVersion === '39513' || a.imageVersion === '39514' || a.imageVersion === '39515' || a.imageVersion === '39516' || a.imageVersion === '39517')).length); /* 395.8: перерисованные ещё раз — версия 3958 */ /* 275.72: у 4 из них файл ещё раз вычищен — версия 275.72; 392: eg-164-02 перерисован владелицей — версия 392 */
+  const vers = await pg.evaluate(() => portraitCatalog33.filter(a => portraitCut27520.includes(a.id) && (a.imageVersion === '275.20' || a.imageVersion === '275.72' || a.imageVersion === '392' || a.imageVersion === '3958' || a.imageVersion === '3959' || a.imageVersion === '39511' || a.imageVersion === '39512' || a.imageVersion === '39513' || a.imageVersion === '39514' || a.imageVersion === '39515' || a.imageVersion === '39516' || a.imageVersion === '39517' || a.imageVersion === '39518')).length); /* 395.8: перерисованные ещё раз — версия 3958 */ /* 275.72: у 4 из них файл ещё раз вычищен — версия 275.72; 392: eg-164-02 перерисован владелицей — версия 392 */
   check('у 21 портрета с исправленными файлами новая версия адреса картинки', BASE || vers === 21, vers);
   check('ошибок на странице нет', !errors.length, errors);
   console.log(`\n${pass} ok, ${fail} FAIL`);

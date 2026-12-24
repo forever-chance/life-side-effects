@@ -90,7 +90,7 @@ print(json.dumps(bad))`;
   check('au-163-03 (серия 163) — строка 275.38 своя стадия [toddler, child]', JSON.stringify(t.r163) === '["toddler","child"]', t.r163);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39516 без наклейки — в тех же четырёх правилах, что ?v=39515', (css.match(/\?v=39516"\]/g) || []).length === 4 && (css.match(/\?v=39515"\]/g) || []).length === 4);
-  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 15 && t.agesLeft > 20 /* 395.14: 35 строк 275.49; 395.16 сняла ещё */, [t.kidsLeft, t.agesLeft]);
+  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 15 && t.agesLeft >= 3 /* 395.18: перерисованы 52 — строк 275.49 осталось 5 */ /* 395.14: 35 строк 275.49; 395.16 сняла ещё */, [t.kidsLeft, t.agesLeft]);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
   await browser.close();

@@ -81,7 +81,7 @@ const born = async (pg, cc, age, i) => {
       out.shot = ['it-163-01', 'tr-233-1-2'].map(id => { const a = by(id); return [0, 1, 2].every(age => [0, 1, 2, 3].every(k => portraitImage34({ id: 'h' + k, age, gender: 'm' }, a) === a.ages.baby)); });
       out.shotFile = portraitCatalog33.filter(a => a.id !== 'portrait-it-230-2-1').some(a => [0, 1, 2, 4, 8, 12].some(age => [0, 1, 2, 3, 4].some(k => portraitImage34({ id: 's' + k, age }, a) === 'portraits34/portrait-it-230-2-1/baby.webp')));
       out.eg11 = portraitImage34({ id: 'd', age: 11 }, by('eg-164-07')) === by('eg-164-07').ages[by('eg-164-07').imageVersion === '39512' ? 'teen' : 'toddler']; /* 395.12: перерисован */
-      out.it228 = portraitImage34({ id: 'd', age: 4 }, by('it-228-2-1')) === by('it-228-2-1').ages.baby;
+      out.it228 = portraitImage34({ id: 'd', age: 4 }, by('it-228-2-1')) === by('it-228-2-1').ages[by('it-228-2-1').imageVersion === '39518' ? 'toddler' : 'baby']; /* 395.18: перерисован — стадии по возрасту */
       out.edge = (typeof portraitEdge27572 !== 'undefined' ? portraitEdge27572 : []).map(id => (portraitCatalog33.find(a => a.id === id) || {}).imageVersion);
       const p = by('in-164-07'); out.src = portraitHTML33({ id: 'x', name: 'Тест', age: 4, portrait33: { id: p.id } }, 'x');
     } finally { Math.random = rnd; }
@@ -90,13 +90,13 @@ const born = async (pg, cc, age, i) => {
   if (!BASE) {
     check('у всех ' + 'портретов на 0–15 лет картинка — из своих стадий, чужих нет', !t.foreign.length, t.foreign.slice(0, 4));
     check('у всех людей с одним портретом на одном возрасте картинка одна, выбор стабилен', !t.variety.length && !t.unstable.length, [t.variety.slice(0, 3), t.unstable.slice(0, 3)]);
-    check('строки «o» (' + t.oCells + ' ячеек «портрет × стадия») — картинка, которую портрет показывает на стадию младше; на «0–2» — своя «0–2»', t.oCells >= 12 /* 395.12, 395.14, 395.15, 395.17: перерисовки сняли строки (в 395.14 — 29 ячеек, в 395.15 — 22, в 395.17 — 17) */ && !t.oBad.length /* 392: у 14 перерисованных строки сняты — ячеек «o» стало 58 */, t.oBad.slice(0, 4));
+    check('строки «o» (' + t.oCells + ' ячеек «портрет × стадия») — картинка, которую портрет показывает на стадию младше; на «0–2» — своя «0–2»', t.oCells >= 5 /* 395.18: 5 ячеек */ /* 395.12, 395.14, 395.15, 395.17: перерисовки сняли строки (в 395.14 — 29 ячеек, в 395.15 — 22, в 395.17 — 17) */ && !t.oBad.length /* 392: у 14 перерисованных строки сняты — ячеек «o» стало 58 */, t.oBad.slice(0, 4));
     check('строки «своя младшая стадия» 275.38/275.40/275.49 и правило 275.20 — как были, без строки — своя стадия', !t.rowBad.length, t.rowBad.slice(0, 4));
     check('16 лет и старше — своя стадия, как раньше', !t.above.length, t.above.slice(0, 4));
     check('ребёнку до 16 никогда не «16–39» и старше и не файл со срезанной макушкой', !t.adultKid.length && !t.cutKid.length, [t.adultKid.slice(0, 3), t.cutKid.slice(0, 3)]);
     check('скриншот 05.12: it-163-01 и tr-233-1-2 на 0–2 — своя «0–2»; it-230-2-1 «0–2» — только у своего портрета', t.shot.every(Boolean) && !t.shotFile, [t.shot, t.shotFile]);
     check('жалобы 02.12 и прежние строки: eg-164-07 на 11 — своя «3–5», it-228-2-1 на 4 — своя «0–2»', t.eg11 && t.it228, [t.eg11, t.it228]);
-    check('вычищенные полоски: у 9 портретов imageVersion 275.72, адрес картинки — ?v=275.72', t.edge.length === 9 && t.edge.every(v => v === '275.72' || /^39/.test(String(v)) /* 395.16: перерисованные позже (in-164-08 — 3958, au-163-03 — 39516) держат свою версию */) && t.edge.filter(v => v === '275.72').length >= 7 && /\?v=275\.72/.test(t.src), [t.edge, t.src.slice(0, 200)]);
+    check('вычищенные полоски: у 9 портретов imageVersion 275.72, адрес картинки — ?v=275.72', t.edge.length === 9 && t.edge.every(v => v === '275.72' || /^39/.test(String(v)) /* 395.16: перерисованные позже (in-164-08 — 3958, au-163-03 — 39516) держат свою версию */) && (t.edge.filter(v => v === '275.72').length >= 7 ? /\?v=275\.72/.test(t.src) : /\?v=39518/.test(t.src)) /* 395.18: все 9 перерисованы владелицей — у in-164-07 адрес ?v=39518 */, [t.edge, t.src.slice(0, 200)]);
   } else {
     check('BASE: без fixes27572.js детям достаются чужие картинки (' + t.foreign.length + ' случаев), среди них — it-230-2-1 «0–2» (скриншот)', t.foreign.length > 0 && t.shotFile && !t.v72, [t.foreign.length, t.shotFile]);
   }
@@ -138,7 +138,7 @@ from PIL import Image
 bad=[]
 for o in sorted(glob.glob('docs/plans/portraits/edge-0512/portraits34/*/*.webp')):
   f=o.replace('docs/plans/portraits/edge-0512/','')
-  if 'portrait-in-164-08/' in f or 'portrait-au-163-03/' in f: continue  # 395.8, 395.16: перерисованы владелицей, файлы новые
+  if any('portrait-%s/' % k in f for k in ('in-164-08','au-163-03','eg-164-03','eg-164-06','id-226-1-1','in-164-07','no-164-09','th-235-1-1','tr-163-04')): continue  # 395.8, 395.16, 395.18: перерисованы владелицей, файлы новые
   a=np.array(Image.open(o).convert('RGBA')).astype(int);b=np.array(Image.open(f).convert('RGBA')).astype(int)
   d=np.abs(a-b).max(axis=2);rows=np.nonzero(d.any(axis=1))[0]
   if not len(rows) or rows.min()<a.shape[0]-12 or b[rows.min():,:,3].max()>0: bad.append(f)
