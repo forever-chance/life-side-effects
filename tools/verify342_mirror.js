@@ -170,6 +170,8 @@ async function page(browser, { country = 'es', seed = 342, gender = 'f', flag = 
           const k9 = __child(9, 'm'); k9.child55.interests = ['kidsArt23', 'kidsBook23', 'kidsSport23', 'kidsBoard23'];
           const run9 = () => { enrollChildClub61(k9.id, 'kidsSport23'); };
           const btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test(b.textContent.trim()));
+          /* 452: отрисовка до замера — ensureRelations выравнивает «внутреннее» нового ребёнка при первой отрисовке; без неё обида мерялась бы от несведённого числа */
+          try { ensureRelations(); render(); } catch (e) {} if ($('#modal').open) closeModal();
           let st9 = k9.inner.strain, L9 = s.log.length;
           __cap(() => kidClub342(k9.id, 'kidsSport23', run9), /^Секция · /).o[1].fn(); await tick();
           const open1 = $('#modal').open && !!btn(/^Отказаться/); btn(/^Отказаться/)?.click(); if ($('#modal').open) closeModal();
