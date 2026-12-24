@@ -633,7 +633,7 @@ if(B354.autonomousMonth)autonomousMonth=function(...a){
 };
 function carryInit354(z,t){
  const f=z.from||{};
- if(f.st==='trainee'&&s.age<C354.tr.age&&s.country===(f.cc||'kr')){ /* 448 */
+ if(f.st==='trainee'&&s.age<C354.tr.age&&s.country===(f.cc||'kr')&&eng354ok(country354(f.cc||'kr'))){ /* 448 */
   const n=newZ354(t);Object.assign(z,n,{agency:f.a||n.agency});z.au={n:0};startTrainee354(z,t,false);z.carry=1;
   /* 275.99: продолжение за саму трейни — контракт тот же: месяцы в зале, долг за них, подпись и годовщины — с прежнего начала */
   const t0=fin354(f.t0,t);

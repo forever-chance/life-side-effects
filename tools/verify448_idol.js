@@ -387,10 +387,14 @@ const HELP = () => {
 
     // ---------- 7. Длинный прогон ----------
     if (want(7)) {
-      for (const [seed, country] of [[44871, 'us'], [44872, 'uk'], [44873, 'cn'], [44874, 'ph']]) {
+      for (const [seed, country] of [[44871, 'us'], [44872, 'uk'], [44873, 'cn'], [44874, 'ph'], [44875, 'us']]) {
         const { pg, ctx, errors } = await page(browser, { seed, country, gender: seed % 2 ? 'm' : 'f' });
         const r = await ev(pg, (seed) => {
           __kid(14); C354.scout.p = 1; C448.scout.p = 1; C448.ex.p = .3; C448.agency.p = .5; C448.sc.rate = 1;
+          const t0 = s.clock.ticks, cc = s.country;
+          if (cc === 'uk') { s.idol = newShow448(t0); s.idol.sk = 'wlong|' + seed; s.idol.au = { n: 0 }; startShow448(s.idol, t0, 1); C448.show.offer.fin = 1; C448.show.offer.late = 1; }
+          if (cc === 'ph') { s.idol = newZ354(t0); s.idol.sk = 'xlong|' + seed; startTrainee354(s.idol, t0, false); }
+          if (cc === 'us' && seed % 2) { __kid(17); s.idol = newShow448(s.clock.ticks); s.idol.sk = 'walong|' + seed; s.idol.au = { n: 0 }; startShow448(s.idol, s.clock.ticks, 1); s.idol.sh.res = 'win'; s.idol.sh.deal = 1; sign448(s.idol, 1); }
           const stages = new Set(), kinds = new Set(); let n = 0;
           for (let m = 0; m < 120 && !s.dead; m++) {
             s.clock.running = false; __room(); advanceMonth(); if ($('#modal').open) closeModal();
@@ -407,8 +411,33 @@ const HELP = () => {
           }
           return { stages: [...stages], kinds: [...kinds].sort(), n, bad: __bad(), err: window.__err354 || window.__err448 || null };
         }, seed);
+        const deep = { us: seed % 2 ? ['artist'] : [], uk: ['show'], ph: ['trainee'], cn: [] }[country];
+        check(!r.error && deep.every(x => (r.stages || []).includes(x)), '7. ' + country + ': прогон проходит этап ' + deep.join(', ') + ' и дальше', r.stages);
         check(!r.error && !r.err && r.bad.length === 0 && r.n > 0, '7. длинный прогон ' + country + ' (зерно ' + seed + '): этапы ' + (r.stages || []).join(', ') + '; сцен ' + (r.kinds || []).length, r);
         check(errors.length === 0, '7. без ошибок страницы (' + country + ')', errors);
+        await ctx.close();
+      }
+    }
+    // ---------- 8. Служба 333 у артиста агентской страны: 430 работает ----------
+    if (want(8)) {
+      for (const cc of ['th', 'kr']) {
+        const { pg, ctx, errors } = await page(browser, { country: cc, seed: 4488, gender: 'm' });
+        const r = await ev(pg, (cc) => {
+          window.__fix430On = 1;
+          __adult(20); try { thought277.auto.base = 0; } catch (e) {}
+          if (!s.citizenships?.includes(cc)) s.citizenships = [...(s.citizenships || []), cc];
+          const z = __artist({ p0: .45, debt: c().cost * 2 });
+          z.scLast = s.clock.ticks + 100000; z.flopAt = null; z.tried = Object.assign(z.tried || {}, { db04: 0, ct03: 0, ct02: s.clock.ticks + 100000 });
+          s.news333 ??= { v: 333 }; s.news333.v = 333; s.news333.young = 1;
+          const t0 = z.g.t0, S = { k: 1, t0: t0 + 6, m: 20, cc, pay: .6, part: 0, buy: 0 };
+          s.news333.dr = { n: 1, serve: S };
+          const out = { app430: typeof app430 === 'function' ? app430(z) : null };
+          for (let i = 0; i < 36; i++) { const dr = s.news333.dr; if (dr.serve && s.clock.ticks + 1 >= S.t0 + S.m) { dr.serve = null; dr.done = { how: 'served', t: S.t0 + S.m, cc, m: S.m }; } __month(); }
+          out.stage = z.stage; out.why = z.end?.why; out.svc = !!z.g?.svc430;
+          return out;
+        }, cc);
+        check(!r.error && r.app430 === true && r.stage === 'artist' && r.svc, '8. ' + cc + ': артист на службе 333 — исправление 430 действует, группа после службы не распадается', r);
+        check(errors.length === 0, '8. ' + cc + ': без ошибок страницы', errors);
         await ctx.close();
       }
     }
