@@ -93,9 +93,9 @@ function fame443(t) {
  let pop = 0, idolHere = false; const z = s.idol;
  if (z && (z.v === 354 || z.cc)) {
   if (z.stage === 'artist') {
-   try { pop = z.cc === 'jp' && typeof pop367 === 'function' ? fin443(pop367(t)) : typeof pop354 === 'function' ? fin443(pop354(t)) : .3; } catch (e) { pop = .3; }
+   try { pop = typeof show448 === 'function' && show448(z) && typeof pop448 === 'function' ? fin443(pop448(t)) : z.cc === 'jp' && typeof pop367 === 'function' ? fin443(pop367(t)) : typeof pop354 === 'function' ? fin443(pop354(t)) : .3; } catch (e) { pop = .3; } /* 448: шоу-путь — своя популярность */
    P.idol = Math.min(C.idol.artist, pop * C.idol.artist); idolHere = z.cc === s.country && pop > 0;
-  } else if (z.stage === 'trainee' || z.stage === 'debut') P.idol = C.idol.trainee;
+  } else if (z.stage === 'trainee' || z.stage === 'debut' || z.stage === 'show') P.idol = C.idol.trainee; /* 448: участник телешоу — как трейни */
   else if (z.stage === 'ex') P.idol = C.idol.ex * fade443(t, z.end?.t ?? z.end?.tick, 60);
  }
  // Узнаваемость 61 — в стране, где вы живёте сейчас.
@@ -182,7 +182,7 @@ if (B443.publicityMonth61) publicityMonth61 = function (...a) {
 
 // ---------- 3. Сцены: фанаты, слухи, шум ----------
 function st443() { return s?.fame443?.v === 443 ? s.fame443 : null; }
-function idolNow443() { const z = s?.idol; return !!z && ['trainee', 'debut', 'artist'].includes(z.stage); }
+function idolNow443() { const z = s?.idol; return !!z && ['trainee', 'debut', 'artist', 'show'].includes(z.stage); } /* 448: show */
 function away443(t) {
  try { if (typeof heroAway416 === 'function' && heroAway416(t)) return true; } catch (e) {}
  try { if (typeof sickNow92 === 'function' && sickNow92()) return true; } catch (e) {}

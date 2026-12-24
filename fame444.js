@@ -171,7 +171,7 @@ if (B444.famRows443) famRows443 = function (...a) {
 window.famRows443 = famRows443;
 
 // ---------- 3. Нагрузка недели и выгорание ----------
-function idol444() { const z = s?.idol; return !!z && ['trainee', 'debut', 'artist'].includes(z.stage); }
+function idol444() { const z = s?.idol; return !!z && ['trainee', 'debut', 'artist', 'show'].includes(z.stage); } /* 448: show */
 // Идущий заказ — не на паузе, не закончен и не отменён.
 function tasks444(tracks) { try { return (s.clock.tasks || []).some(x => x && x.kind === 'creativeWork47' && !['completed', 'cancelled', 'paused'].includes(x.state) && tracks.includes(x.track)); } catch (e) { return false; } }
 function away444(t) {

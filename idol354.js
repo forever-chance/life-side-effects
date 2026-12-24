@@ -89,6 +89,9 @@ function wageAt354(cc,t){
  try{s.year=Y;return wageM354(cc);}finally{s.year=keep;}
 }
 function country354(cc){return idol354Country[cc]||{path:'no'};}
+// 448: страна пути (у Кореи и старых сохранений без z.cc — 'kr'); движок 354 ведёт и агентские страны 448, когда они включены.
+function cc354(z){return z&&z.cc&&idol354Country[z.cc]?z.cc:'kr';}
+function eng354ok(C){return !C.engine||C.engine===354||(C.engine===448&&C.kind==='agency'&&typeof agencyOn448==='function'&&agencyOn448());}
 function parents354(){try{return typeof homeParents298==='function'?homeParents298():[];}catch(e){return [];}}
 function traits354(p){try{return typeof traitIds289==='function'?traitIds289(p):p?.character43?.ids||[];}catch(e){return [];}}
 function members354(z=z354()){return (z?.g?.m||[]).map(id=>s.people.find(p=>p.id===id)).filter(p=>p&&p.alive!==false);}
@@ -388,7 +391,7 @@ function newZ354(t){
 }
 function scoutMonth354(t){
  const cc=s.country,C=country354(cc);
- if(C.path!=='yes'||C.engine&&C.engine!==354||s.age<C.age[0]||s.age>C.age[1])return; /* 367: страны своего движка (jp) ведёт свой файл */
+ if(C.path!=='yes'||!eng354ok(C)||s.age<C.age[0]||s.age>C.age[1])return; /* 367: страны своего движка (jp) ведёт свой файл; 448: агентские страны — по правилам Кореи, если включены */
  if(!parents354().length)return;
  const z0=z354();
  if(z0&&(z0.scouts>=C354.scout.max||t-fin354(z0.last,-999)<C354.scout.gap))return;
@@ -412,8 +415,8 @@ function startTrainee354(z,t,lawyer){
  // Сосед по комнате: человек мира, тот же пол и возраст ±1; дебютирует ли сам — по зерну (для сцены ex-02).
  const p=mkPerson354('room|'+z.sk,s.age+span354(-1,1,z.sk+'|ra'),45,{idol354:{room:1,a:z.agency,deb:h354(z.sk+'|rdeb')<.15?t+span354(18,48,z.sk+'|rdebt'):null,B:pick354(idol354Groups,z.sk+'|rB')}});
  z.room=p.id;
- z.mgr={name:calm354('mgr|'+z.sk,()=>{try{return name('kr',h354(z.sk+'|mg')<.5?'f':'m');}catch(e){return 'Ким';}}),f:h354(z.sk+'|mg')<.5?1:0};
- z.list=[calm354('l1|'+z.sk,()=>{try{return name('kr',s.gender);}catch(e){return 'Пак';}}),calm354('l2|'+z.sk,()=>{try{return name('kr',s.gender);}catch(e){return 'Ли';}})];
+ z.mgr={name:calm354('mgr|'+z.sk,()=>{try{return name(cc354(z),h354(z.sk+'|mg')<.5?'f':'m');}catch(e){return 'Ким';}}),f:h354(z.sk+'|mg')<.5?1:0};
+ z.list=[calm354('l1|'+z.sk,()=>{try{return name(cc354(z),s.gender);}catch(e){return 'Пак';}}),calm354('l2|'+z.sk,()=>{try{return name(cc354(z),s.gender);}catch(e){return 'Ли';}})];
 }
 // Соперник (tr-06) — человек мира; заводит месяц, когда ставит окно (окна не пишут).
 function rival354(z){
@@ -423,9 +426,9 @@ function rival354(z){
 // Новый человек мира (сосед, соперник, участник группы): всё заводится сразу — отрисовка потом ничего не дописывает.
 function mkPerson354(key,age,bond,extra){
  return calm354(key,()=>{
-  const p=person('Знакомый',Math.max(11,Math.round(age)),s.gender==='f'?'f':'m','kr');
+  const cc=cc354(z354());const p=person('Знакомый',Math.max(11,Math.round(age)),s.gender==='f'?'f':'m',cc); /* 448: страна пути */
   try{enrichPerson(p);}catch(e){}
-  p.role='Знакомый';p.country='kr';p.city18=typeof residenceCity==='function'?residenceCity():null;
+  p.role='Знакомый';p.country=cc;p.city18=typeof residenceCity==='function'?residenceCity():null;
   p.bond=bond;p.lastBond=bond;if(p.inner)p.inner.affection=bond;Object.assign(p,extra||{});
   try{if(typeof assignPortrait33==='function')assignPortrait33(p);}catch(e){}
   s.people.push(p);return p;
@@ -578,7 +581,7 @@ function meetCand354(z){return [...members354(z),person354(z.room)].filter(p=>p&
 
 // ---------- Сторона родителя ----------
 function kids354(){
- if(!s||s.age<25||country354(s.country).path!=='yes'||country354(s.country).engine&&country354(s.country).engine!==354)return []; /* 367 */
+ if(!s||s.age<25||country354(s.country).path!=='yes'||!eng354ok(country354(s.country)))return []; /* 367; 448 */
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p.role==='Ребенок'&&p.age>=11&&p.age<=16&&p.country===s.country&&(typeof childLocal55!=='function'||childLocal55(p)));
 }
 function kidOf354(p){return !!p&&(p.role==='Ребенок'||(p.bio27?.parents||[]).includes('player'));} /* 275.99 */
@@ -593,7 +596,7 @@ function paMonth354(t){
  if(waiting354())return;
  for(const p of kids354()){
   if(p.idol354||!kidWants354(p))continue;
-  if(h354('pa|'+p.id+'|'+t)<C354.pa.p*freq354()){p.idol354={st:'ask',t0:t,a:pick354(idol354Country.kr.agencies,'paag|'+p.id)};push354('pa01',{n:p.id});return;}
+  if(h354('pa|'+p.id+'|'+t)<C354.pa.p*freq354()){p.idol354={st:'ask',t0:t,a:pick354(country354(s.country).agencies||idol354Country.kr.agencies,'paag|'+p.id)};if(s.country!=='kr')p.idol354.cc=s.country; /* 448 */push354('pa01',{n:p.id});return;}
  }
 }
 function kidSign354(p,t){
@@ -630,7 +633,7 @@ if(B354.autonomousMonth)autonomousMonth=function(...a){
 };
 function carryInit354(z,t){
  const f=z.from||{};
- if(f.st==='trainee'&&s.age<C354.tr.age&&s.country==='kr'){
+ if(f.st==='trainee'&&s.age<C354.tr.age&&s.country===(f.cc||'kr')){ /* 448 */
   const n=newZ354(t);Object.assign(z,n,{agency:f.a||n.agency});z.au={n:0};startTrainee354(z,t,false);z.carry=1;
   /* 275.99: продолжение за саму трейни — контракт тот же: месяцы в зале, долг за них, подпись и годовщины — с прежнего начала */
   const t0=fin354(f.t0,t);
@@ -818,7 +821,7 @@ const W354={
   o354('ct02',2,o,()=>{for(const P of parents354())rel354(P,{trust:2},'ct02');R();}),o354('ct02',3,o,R)]};},
  ct03:(q,z)=>{
   if(s.age<C354.tr.age-3)return null; // с 16
-  const K=z.mgr||{f:0},N=members354(z)[0],o={pf:K.f,N:N?given354(N):'',K:calm354('ct03k|'+z.sk,()=>{try{return name('kr',s.gender==='f'?'m':'f').split(' ')[0];}catch(e){return 'Чон';}})},S=SC354.ct03;
+  const K=z.mgr||{f:0},N=members354(z)[0],o={pf:K.f,N:N?given354(N):'',K:calm354('ct03k|'+z.sk,()=>{try{return name(cc354(z),s.gender==='f'?'m':'f').split(' ')[0];}catch(e){return 'Чон';}})},S=SC354.ct03;
   return {o,opts:[
    o354('ct03',0,o,()=>rec354(S.r[0],o)),o354('ct03',1,o,()=>{(z.flags??={}).secret=1;}),
    o354('ct03',2,o,()=>rec354(S.r[1],o)),o354('ct03',3,o,()=>{for(const p of members354(z))rel354(p,{trust:3},'ct03');rec354(S.r[0],o);})]};},
@@ -1089,7 +1092,7 @@ function carry354(F,O,R){
  if(!F||F===O)return;
  delete F.idol;
  const v=R?.idol354;
- if(v&&(v.st==='trainee'||v.st==='done'))F.idol={v:354,stage:'carry',from:{st:v.st,a:v.a,t0:v.t0,endT:v.endT??v.end,deb:v.deb,B:v.B}};
+ if(v&&(v.st==='trainee'||v.st==='done')){F.idol={v:354,stage:'carry',from:{st:v.st,a:v.a,t0:v.t0,endT:v.endT??v.end,deb:v.deb,B:v.B}};if(v.cc&&v.cc!=='kr')F.idol.from.cc=v.cc;} /* 448 */
 }
 if(B354.transformLife274)transformLife274=function(F,O,R,...rest){
  const out=B354.transformLife274.call(this,F,O,R,...rest);
