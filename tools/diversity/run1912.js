@@ -387,6 +387,8 @@ async function life(browser, spec) {
   if (process.env.FON381 === '1') await ctx.addInitScript(() => { window.__fon381On = 1; });
   if (process.env.FAM === '1') await ctx.addInitScript(p => { window.__FAM = p; }, +(process.env.FAMP || .6));
   if (process.env.TURN379 === '1') await ctx.addInitScript(() => { window.__turn379On = 1; });
+  // 482: COUPLE482=1 — «Самостоятельная пара» (window.__couple482On; живёт на 385 — с ним и __plans385On).
+  if (process.env.COUPLE482 === '1') await ctx.addInitScript(() => { window.__couple482On = 1; window.__plans385On = 1; });
   if (PASSIVE) await ctx.addInitScript(() => { window.__PASSIVE = 1; for (const k of ['__move377On', '__invest378On', '__turn379On', '__fon375On']) window[k] = 1; });
   if (process.env.CHAR382 === '1') await ctx.addInitScript(() => { window.__char382On = 1; window.__trace382 = []; });
   if (process.env.PLANS385 === '1' || process.env.AUTO385) await ctx.addInitScript(([on, l]) => { if (on) window.__plans385On = 1; if (l) window.__auto325Lvl = l; }, [process.env.PLANS385 === '1', process.env.AUTO385 || '']);
@@ -440,7 +442,7 @@ async function life(browser, spec) {
   const fin = await pg.evaluate(finalStats);
   await ctx.close();
   const out = { spec, start, end: st, secs: Math.round((Date.now() - t0) / 1000), perr: perr.slice(0, 60), perrN: perr.length, cerr: cerr.slice(0, 60), cerrN: cerr.length, warns, issues, stuckT, ...res, fin, pl385 };
-  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.PLANS385 === '1' ? '_pl' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.FON381 === '1' ? '_f381' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
+  fs.writeFileSync(path.join(OUTD, spec.replace(/:/g, '_') + (FLAGS ? '' : '_noflags') + (process.env.PROBE === '1' ? '_probe' : process.env.PROBE === '3' ? '_live' : '') + (process.env.P2 === '1' ? '2' : '') + (process.env.BG350 === '0' ? '_bg0' : '') + (process.env.FON375 === '1' ? '_fon' : '') + (process.env.PLANS385 === '1' ? '_pl' : '') + (process.env.MOVE377 === '1' ? '_mv' : '') + (process.env.INVEST378 === '1' ? '_inv' : '') + (process.env.TURN379 === '1' ? '_turn' : '') + (process.env.FAM === '1' ? '_fam' : '') + (PASSIVE ? '_pas' : '') + (process.env.COUPLE482 === '1' ? '_c482' : '') + (process.env.CHAR382 === '1' ? '_ch' : '') + (process.env.FON381 === '1' ? '_f381' : '') + (process.env.SCRIPT ? 's' + process.env.SCRIPT : '') + '.json'), JSON.stringify(out));
   console.log('END', spec, JSON.stringify(st), out.secs + 's', 'perr', perr.length, 'cerr', cerr.length, 'issues', issues.length, 'logs', res.logs.length, 'stuckN', res.stuckN);
 }
 
