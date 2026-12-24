@@ -446,6 +446,8 @@ run verify461_friends.inf node tools/verify461_friends.js
 run verify461_friends env INF=off node tools/verify461_friends.js
 run verify478_sverka.inf node tools/verify478_sverka.js
 run verify478_sverka env INF=off node tools/verify478_sverka.js
+run verify480_quiet.inf node tools/verify480_quiet.js
+run verify480_quiet env INF=off node tools/verify480_quiet.js
 # 446 «Опека»: согласие второго родителя на переезд с детьми, суд, отчим и мачеха — с индексом и без
 run verify446_custody.inf node tools/verify446_custody.js
 run verify446_custody env INF=off node tools/verify446_custody.js
