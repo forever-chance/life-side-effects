@@ -113,7 +113,7 @@ function quiet(L, a0, a1) { let q = 0; for (let a = a0; a < a1; a++) { const n =
         }
         return { bad: bad.slice(0, 6), n: Object.keys(ev483).length, t: Object.values(ev483).every(e => e.t.length >= 2) };
       });
-      check(BASE || !r.no && !r.error && !r.bad.length && r.n >= 40 && r.t, '2. ' + (r.n || 0) + ' событий, у каждого не меньше двух текстов, разметка раскрыта у героя и героини', r);
+      check(!r.no && !r.error && !r.bad.length && r.n >= 40 && r.t, '2. ' + (r.n || 0) + ' событий, у каждого не меньше двух текстов, разметка раскрыта у героя и героини', r);
       await ctx.close();
       check(!errors.length, '2. ошибок страницы нет', errors.slice(0, 3));
     }
@@ -135,8 +135,8 @@ function quiet(L, a0, a1) { let q = 0; for (let a = a0; a < a1; a++) { const n =
         at(10, 12); out.must = decide277('must', 'Мир размером с дом', false, 'События', '', false);
         return out;
       });
-      check(BASE || r.heroKid === true && r.heroKidFull === false, '3. герой 10 лет: запись о себе проходит лимит 12 своих за год, но не больше 16', r);
-      check(BASE || r.bgKid === false && r.bgKidRoom === true, '3. герой 10 лет: «Юбилей · Нина» уступает место — не больше 7 за год', r);
+      check(r.heroKid === true && r.heroKidFull === false, '3. герой 10 лет: запись о себе проходит лимит 12 своих за год, но не больше 16', r);
+      check(r.bgKid === false && r.bgKidRoom === true, '3. герой 10 лет: «Юбилей · Нина» уступает место — не больше 7 за год', r);
       check(r.heroCool === false, '3. «раз в полгода» не снимается', r);
       check(r.heroAdult === false && r.bgAdult === true && r.must === true, '3. взрослый — как было; обязательная запись — как была', r);
       await ctx.close();
@@ -161,16 +161,16 @@ function quiet(L, a0, a1) { let q = 0; for (let a = a0; a < a1; a++) { const n =
       const L = b.r.L || [];
       const kid = L.filter(l => l.m);
       const titles = kid.map(l => l.t);
-      check(BASE || titles.includes('Первые шаги') && titles.includes('Первое слово') && new Set(titles).size === titles.length, '4. вехи раннего детства записаны, каждая — один раз', titles);
-      check(BASE || b.r.used === 0, '4. ход month483 случайных чисел не тратит', b.r.used);
+      check(titles.includes('Первые шаги') && titles.includes('Первое слово') && new Set(titles).size === titles.length, '4. вехи раннего детства записаны, каждая — один раз', titles);
+      check(b.r.used === 0, '4. ход month483 случайных чисел не тратит', b.r.used);
       check(!(b.r.bad || []).length && !b.errors.length, '4. без NaN и ошибок страницы', [...(b.r.bad || []), ...b.errors].slice(0, 4));
       // Кроме «Истории» и её следов (лента, хронология, итог месяца, номер записи, учёт режиссёра), свой учёт — s тот же.
       const strip = o => { const x = JSON.parse(JSON.stringify(o)); for (const k of ['log', 'logSeq', 'director277', 'child483', 'feed267', 'timeline88', 'eventAudit05', 'chg351', 'receipts']) delete x[k]; if (x.ui05) delete x.ui05.eventSerial; return JSON.stringify(x); };
       const same = !a.r.error && !b.r.error && strip(a.r.raw) === strip(b.r.raw);
       let diff = [];
       if (!same && a.r.raw && b.r.raw) { const walk = (x, y, p) => { if (diff.length > 6 || x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { diff.push(p + ': ' + JSON.stringify(x)?.slice(0, 60) + ' → ' + JSON.stringify(y)?.slice(0, 60)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(JSON.parse(strip(a.r.raw)), JSON.parse(strip(b.r.raw)), 's'); }
-      check(BASE || same, '4. деньги, люди, здоровье и всё остальное — как без 483 (40 мес.)', diff);
-      check(BASE || (b.r.z && b.r.z.v === 483), '4. свой учёт s.child483', b.r.z);
+      check(same, '4. деньги, люди, здоровье и всё остальное — как без 483 (40 мес.)', diff);
+      check((b.r.z && b.r.z.v === 483), '4. свой учёт s.child483', b.r.z);
     }
 
     // ---------- 5. Старт с 18: ничего не заводится ----------
@@ -204,8 +204,8 @@ function quiet(L, a0, a1) { let q = 0; for (let a = a0; a < a1; a++) { const n =
       const pct = (k, i) => Math.round(100 * T[k][i] / (3 * (i === 0 ? 6 : 6)));
       note('тихие годы (своих записей не больше одной) без 483 → с 483: 0–5 ' + pct('off', 0) + '% → ' + pct('on', 0) + '%; 6–11 ' + pct('off', 1) + '% → ' + pct('on', 1) + '%; 12–17 ' + pct('off', 2) + '% → ' + pct('on', 2) + '%');
       note('фон в 0–5: ' + Math.round(100 * bg.off[0] / Math.max(1, bg.off[1])) + '% → ' + Math.round(100 * bg.on[0] / Math.max(1, bg.on[1])) + '%');
-      check(BASE || T.on[0] < T.off[0] && pct('on', 0) <= 35, '6. 0–5 лет: тихих лет заметно меньше (не больше 35%)', T);
-      check(BASE || T.on[1] <= T.off[1] && T.on[2] <= T.off[2], '6. 6–11 и 12–17: тихих лет не больше, чем без 483', T);
+      check(T.on[0] < T.off[0] && pct('on', 0) <= 35, '6. 0–5 лет: тихих лет заметно меньше (не больше 35%)', T);
+      check(T.on[1] <= T.off[1] && T.on[2] <= T.off[2], '6. 6–11 и 12–17: тихих лет не больше, чем без 483', T);
       check(!errs.length && !bad.length, '6. без ошибок страницы и NaN', [...errs, ...bad].slice(0, 4));
       check(!dup.length && !late.length, '6. каждое событие детства — раз за жизнь, после 18 — ни одного', [...dup, ...late].slice(0, 6));
     }
