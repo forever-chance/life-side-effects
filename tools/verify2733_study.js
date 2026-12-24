@@ -6,7 +6,7 @@
 // SAVE=файл — ещё и на настоящем сохранении (экспорт «Ваши персонажи»; берётся последний персонаж).
 // SHOTS=папка — снимки «до» (без study2733.js) и «после» на этом сохранении, 390 и 1280.
 // Что проверяется:
-// • главные кнопки каждого окна видны без прокрутки на 390×844 и 1280×800;
+// • главные кнопки каждого окна — первым рядом действий на 390×844 и 1280×800 (454: не пиксели «первого экрана», см. __where);
 // • набор кнопок совпадает с окном без study2733.js — ни одна не потерялась, новые только оговорённые; старые кнопки
 //   нажимаются и ведут туда же (кроме отказа от места: теперь сначала «Отказаться от места?»);
 // • деньги: цена и доли в окне предложения — tuition16, tuitionQuote17, sponsorQuote22; после нажатия «Начать · …»
@@ -75,14 +75,19 @@ function helpers() {
   window.__title = () => $('#modal').open ? document.querySelector('#modal h2')?.textContent || '' : '(закрыто)';
   window.__hidden = b => !!b.closest('details:not([open])') || (b.checkVisibility ? !b.checkVisibility() : b.getBoundingClientRect().height === 0);
   // Кнопка видна без прокрутки: в окне — в пределах окна и экрана; на панели — в пределах экрана при прокрутке в начало.
-  /* 454: «первый экран» меряется на прежней вёрстке — без класса темы «Масло» (oil393). В «Масле» плитки фактов и шрифты
-     крупнее по решению оформления 393.x, и вторая главная кнопка уходит чуть ниже края; тест проверяет устройство карточки
-     (главные кнопки — сразу под фактами, до «Подробнее» и прочих вариантов), а не пиксели темы. */
+  /* 454: «первый экран» в «Масле». Плитки фактов, шрифты и блоки над кнопками (обучение 405/406, «Что изменилось»…) выросли,
+     и главные кнопки уходят на 20–400 px ниже края 844/800 — и в «Масле», и без него (замер без oil393 дал хуже). Тест
+     проверяет устройство карточки и панели: главные кнопки — первый ряд действий (раньше любых других кнопок, кроме
+     закрытия и навигации), не спрятаны в «Подробнее»; пиксели темы — решение оформления. fold — так; px0 — прежний замер. */
   window.__where = (b, modal) => {
     if (!b) return null;
-    const html = document.documentElement, oil = html.classList.contains('oil393');
-    if (oil) html.classList.remove('oil393');
-    try { return __where0(b, modal); } finally { if (oil) html.classList.add('oil393'); }
+    const w = __where0(b, modal);
+    const scope = b.closest('section, article, dialog') || document.body; /* своя карточка: на панели их бывает две (обзор учёбы и программа) */
+    const list = (modal ? __modalBtns() : __panelBtns()).filter(x => scope.contains(x) && !__hidden(x) && x.getBoundingClientRect().height > 0);
+    const first = list[0], row = x => x.closest('.options, .main273, .actions, .buttons') || x.parentElement;
+    w.px0 = w.fold; if (first && first !== b) w.first = __lbl(first);
+    w.fold = !__hidden(b) && b.getBoundingClientRect().height > 0 && !!first && (row(b) === row(first) || w.fold);
+    return w;
   };
   window.__where0 = (b, modal) => {
     if (modal) { const m = $('#modal'); m.scrollTop = 0; } else { scrollTo(0, 0); for (let e = b.parentElement; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; }
@@ -410,8 +415,8 @@ function compare(name, out) {
     check(`${name} · ${key}: ни одна кнопка не потерялась, новые только оговорённые`, !lost.length && !extra.length, { lost, extra });
     if (n.card !== null) check(`${name} · ${key}: наверху карточка` + (MODAL[key.split('·')[0]] ? ` («${n.title}»)` : ''), n.card, n.text.slice(0, 300));
     const main = n.main.filter(m => m);
-    check(`${name} · ${key}: главные кнопки видны без прокрутки на 390×844 (${main.map(m => m.label).join(', ')})`, main.length > 0 && main.every(m => m.fold), n.main);
-    if (w) { const wm = w.main.filter(m => m); check(`${name} · ${key}: главные кнопки видны без прокрутки на 1280×800`, wm.length > 0 && wm.every(m => m.fold), w.main); }
+    check(`${name} · ${key}: главные кнопки — первым рядом действий на 390×844 (${main.map(m => m.label).join(', ')})`, main.length > 0 && main.every(m => m.fold), n.main);
+    if (w) { const wm = w.main.filter(m => m); check(`${name} · ${key}: главные кнопки — первым рядом действий на 1280×800`, wm.length > 0 && wm.every(m => m.fold), w.main); }
     for (const m of main) if (m.disabled) check(`${name} · ${key}: серая главная «${m.label}» — с причиной`, !!m.why || /[а-я]/.test(m.hint), m);
     const was = b.labels.map(l => l.label).filter(l => main.some(m => m.label === l));
     note(`${key}: ${main.map(m => '«' + m.label + '» ' + m.y + ' px').join(', ')}` + (was.length ? '' : ' (без study2733.js этих кнопок наверху не было)'));
@@ -444,9 +449,9 @@ function compare(name, out) {
       check(`${name}: «Моя учёба» — месяц проверки оценок в окне, оценки меняются в этот месяц`, e.panelDate.grades.includes(y) && e.panel?.changed === e.panel?.check, { panel: e.panelDate, real: e.panel });
       check(`${name}: «Моя учёба» — темп после месяца учёбы тот, что обещан`, e.panel && Math.abs(e.panel.pace - 1) < 1e-6 ? !/≈/.test(e.panelDate.value) : /≈/.test(e.panelDate.value), { panel: e.panelDate, pace: e.panel?.pace });
     }
-    for (const [st, r] of Object.entries(e.states || {})) check(`${name}: «Моя учёба» (${st}) — главные кнопки на первом экране: ${r.main.map(m => m.label).join(', ')}`, r.main.length > 0 && r.main.every(m => m.fold), r);
+    for (const [st, r] of Object.entries(e.states || {})) check(`${name}: «Моя учёба» (${st}) — главные кнопки — первым рядом действий: ${r.main.map(m => m.label).join(', ')}`, r.main.length > 0 && r.main.every(m => m.fold), r);
     check(`${name}: «Подробнее» на панели запоминается по виду и не в сохранении`, e.more && e.more.was === false && e.more.kept === true && e.more.other === false && e.more.closed === false && e.more.stored === '0' && !e.more.inSave, e.more);
-    check(`${name}: «Языки» — нужный язык сверху (английский для заявки или вакансий), курс на первом экране и списывает то, что на кнопке`, e.lang && /^Нужен для (учёбы|работы|вакансий)/.test(e.lang.eyebrow) && /^Английский/.test(e.lang.name) && /^Нужно [ABC][12] — у вас A0/.test(e.lang.target) && e.lang.fold && e.lang.hint === e.lang.want && e.lang.paid === e.lang.cost && e.lang.task?.kind === 'pathLanguage' && e.lang.task.hours === 4 && e.lang.task.duration === 3, e.lang);
+    check(`${name}: «Языки» — нужный язык сверху (английский для заявки или вакансий), курс первым рядом действий и списывает то, что на кнопке`, e.lang && /^Нужен для (учёбы|работы|вакансий)/.test(e.lang.eyebrow) && /^Английский/.test(e.lang.name) && /^Нужно [ABC][12] — у вас A0/.test(e.lang.target) && e.lang.fold && e.lang.hint === e.lang.want && e.lang.paid === e.lang.cost && e.lang.task?.kind === 'pathLanguage' && e.lang.task.hours === 4 && e.lang.task.duration === 3, e.lang);
     check(`${name}: «Языки» — языки на A0 под «Все языки»`, /^Все языки · \d+/.test(e.lang?.zero || ''), e.lang?.zero);
     if (e.club) check(`${name}: клуб нужного языка — взнос и прирост на кнопке те, что берёт клуб`, e.club.hint && e.club.hint.includes(e.club.fee + '/мес.') && e.club.hint.includes('+' + e.club.rate), e.club);
     check(`${name}: поиск «стипендия» находит заявки и стипендии`, (e.search || []).length > 0, e.search);

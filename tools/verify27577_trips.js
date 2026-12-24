@@ -39,6 +39,8 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: rel === 'offline-game.js' ? '' : fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: §7 «клубы старого сохранения» мигал — таймеры и часы до «Родиться» зависели от нагрузки; det27567 с зерном страницы */
+  await require('./det27567.js').install(ctx, { seed });
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text().slice(0, 400)); });
@@ -432,8 +434,10 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
         out.lineHeld = at27514(1, () => (lines27514().out || []).filter(l => String(l.id).startsWith('trip27577:trip79')).reduce((n, l) => n + l.v, 0));
         tr.status = 'cancelled';
         // Клубы старого сохранения — один раз.
+        /* 454: мигало — язык клуба — тот, который герой знает (у героя из семьи приезжих по зерну немецкий ниже B2 — clubLanguage19 ложно, клуб не возвращался) */
+        const lg454 = [country16[s.country][0], ...Object.keys(path16().languages || {})].find(l => level16(l) >= 3) || country16[s.country][0];
         const st = clubState19(); const type = Object.keys(clubsCatalog19).find(k => !clubsCatalog19[k].language53 && clubAge23(k));
-        st.memberships.push({ id: 'c79', type, country: s.country, city: residenceCity(), language: country16[s.country][0], status: 'paused', blocked: 'Языковая поездка: клуб дома на паузе', joined: 0, progress: 0, sessions: 0, totalPaid: 0, lastPaid: -1, lastProcessed: -1, lastRoster: 0, roster: [] });
+        st.memberships.push({ id: 'c79', type, country: s.country, city: residenceCity(), language: lg454, status: 'paused', blocked: 'Языковая поездка: клуб дома на паузе', joined: 0, progress: 0, sessions: 0, totalPaid: 0, lastPaid: -1, lastProcessed: -1, lastRoster: 0, roster: [] });
         __month(); out.c1 = st.memberships.find(x => x.id === 'c79').status;
         const m2 = st.memberships.find(x => x.id === 'c79'); m2.status = 'paused'; m2.blocked = 'Языковая поездка: клуб дома на паузе';
         __month(); out.c2 = m2.status;

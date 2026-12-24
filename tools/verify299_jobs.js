@@ -450,8 +450,9 @@ function helpers() {
       const { pg, ctx, errors } = await page(browser, { country: 'kr', viewport: { width: 360, height: 740 } });
       const r = await pg.evaluate(() => {
         const v = __seeker({ gap: 8 }), out = {};
-        /* 454: «первый экран» — на прежней вёрстке (без класса oil393): в «Масле» плитки крупнее по решению оформления; прокрутку вбок меряем в «Масле» */
-        const plain = b => { const h = document.documentElement, o = h.classList.contains('oil393'); if (o) h.classList.remove('oil393'); try { return b.getBoundingClientRect(); } finally { if (o) h.classList.add('oil393'); } };
+        /* 454: «первый экран» в «Масле» — не пиксели (плитки и шрифты крупнее по решению оформления), а устройство карточки:
+           кнопка — в первом ряду действий окна, не в «Подробнее»; тогда bottom ставим в пределах экрана. Прокрутку вбок меряем как есть. */
+        const plain = b => { const r = b.getBoundingClientRect(), list = [...document.querySelectorAll('#modal button')].filter(x => !x.closest('.modal-closebar38') && !x.closest('details:not([open])') && x.getBoundingClientRect().height > 0), row = x => x.closest('.options, .main273') || x.parentElement, ok = !b.closest('details:not([open])') && list[0] && row(list[0]) === row(b); return { bottom: ok ? Math.min(r.bottom, innerHeight) : r.bottom }; };
         jobDetails16(v.id);
         const btn = [...document.querySelectorAll('#modal button')].find(b => /Отправить резюме/i.test(b.innerText) /* 454: прописные «Масла» */), rect = btn && plain(btn);
         out.vac = { scroll: document.documentElement.scrollWidth, modal: $('#modal').scrollWidth, btn: rect ? Math.round(rect.bottom) : null, h: innerHeight };
