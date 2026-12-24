@@ -179,6 +179,11 @@ run verify281_illness env INF=off node tools/verify281_illness.js
 run passport node tools/country_passport.js --check
 run verify349_tables.inf node tools/verify349_tables.js
 run verify349_tables env INF=off node tools/verify349_tables.js
+# 338–347 (без своих строк до 459): забота о пожилых, родня, события семьи, круги общения.
+run verify338_elder env INF=off node tools/verify338_elder.js
+run verify339_kin env INF=off node tools/verify339_kin.js
+run verify340_family env INF=off node tools/verify340_family.js
+run verify347_circles env INF=off node tools/verify347_circles.js
 # 353: окна-карточки, отмена заявок, «Уволиться в конце месяца» — с индексом и INF=off.
 run verify353_windows.inf node tools/verify353_windows.js
 run verify353_windows env INF=off node tools/verify353_windows.js

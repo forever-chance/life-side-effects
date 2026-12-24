@@ -12,6 +12,8 @@
 //  5. Смены 338: ссора с тем, кто уже на сменах, — согласие ниже.
 //  6. Продолжение 274: пары с заменой id, с новым героем — нет.
 //  7. Длинная жизнь: таблица не больше cfg459.max пар.
+//  8. Наследство: братья и сёстры — наследники дела estates58 (когда наследники названы) могут поссориться.
+//  9. 30 лет большой семьи с обычными числами: ссор не больше 6, просьба помирить — не больше одной на ссору.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -197,11 +199,16 @@ async function page(browser, { country = 'ru', seed = 459, gender = 'f', on = tr
         const shown = +((/(\d+)%/.exec(btn ? btn.textContent : '') || [])[1]);
         btn && btn.click();
         const rand = done();
-        return { labels, shown, n: want.n, ok: want.ok, after: !s.rel459.p[k]?.q, rec: s.log[0]?.title, rand, left: s.pending.length };
+        const after = !s.rel459.p[k]?.q;
+        s.pending = []; s.rel459.last = null; s.rel459.mt = null; if (s.rel459.p[k]) { s.rel459.p[k].q = 1; s.rel459.p[k].b = -90; }
+        month459();
+        const again = s.pending.some(x => x.type === 'rel459' && x.pair === k);
+        return { labels, shown, n: want.n, ok: want.ok, after, rec: s.log[0]?.title, rand, left: s.pending.length, again };
       });
       check(r && !r.none && !r.noWin && r.labels && r.labels.some(l => /^Поговорить с обоими/.test(l)) && r.labels.some(l => /^Встать на сторону · /.test(l)) && r.labels.includes('Не вмешиваться'), '4. окно «Помирить»: поговорить, встать на сторону, не вмешиваться', r);
       check(r && r.shown === r.n && r.after === r.ok && /^Помирить · /.test(r.rec || ''), '4. «помирятся — N%» = исход chance436', r);
       check(r && r.rand === 0, '4. окно и выбор не тратят Math.random', r);
+      check(r && r.again === false, '4. просьба помирить — один раз на ссору', r);
       check(errors.length === 0, '4. без ошибок', errors);
       await ctx.close();
     }
@@ -261,6 +268,45 @@ async function page(browser, { country = 'ru', seed = 459, gender = 'f', on = tr
       }, YEARS);
       check(r && !r.none && r.peak <= r.max && r.bytes < r.max * 160, '7. длинная жизнь: пар не больше cfg459.max, таблица небольшая', r);
       check(errors.length === 0, '7. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4598 });
+      const r = await ev(pg, () => {
+        if (typeof shift459 !== 'function') return { none: 1 };
+        const { P, a, b } = __fam();
+        __month(); __month();
+        cfg459.estate.p = 1;
+        const k = a.id < b.id ? a.id + '~' + b.id : b.id + '~' + a.id;
+        P.alive = false; P.died54 = { tick: s.clock.ticks }; try { openEstate58(P.id); } catch (e) { return { err: String(e) }; }
+        const q = estates58().cases.find(c => c.person === P.id);
+        for (let i = 0; i < 6; i++) __month();
+        const pr = s.rel459.p[k], recs = s.log.slice(0, 60).map(e => e.title + ' · ' + e.text);
+        return { had: !!q, heirs: (q?.heirs || []).length, status: q?.status, why: pr?.why, q: pr?.q, rec: recs.some(t => /^Ссора в семье · /.test(t) && /наследств/.test(t)), es: (s.rel459.es || []).length };
+      });
+      check(r && !r.none && r.had && r.heirs >= 2 && r.why === 'estate' && r.q === 1 && r.rec && r.es >= 1, '8. наследство: дело с названными наследниками — ссора братьев и сестёр «из-за наследства»', r);
+      check(errors.length === 0, '8. без ошибок', errors);
+      await ctx.close();
+    }
+
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4599 });
+      const r = await ev(pg, () => {
+        if (typeof shift459 !== 'function') return { none: 1 };
+        const { P, a, b } = __fam();
+        __mk('Ребенок', 20, 'm', ['player', P.id]);
+        for (const role of ['Брат', 'Сестра', 'Брат']) __mk(role, 47, role === 'Сестра' ? 'f' : 'm', []);
+        __month();
+        const feuds = new Map(); let asks = 0;
+        for (let m = 0; m < 360 && !s.dead; m++) {
+          s.health = 90; __month(true);
+          asks += s.pending.filter(x => x.type === 'rel459').length; __close();
+          for (const [k, v] of Object.entries(s.rel459?.p || {})) if (v.q && v.qt != null) feuds.set(k + '|' + v.qt, v.why + '@' + v.qt);
+        }
+        return { feuds: feuds.size, why: [...feuds.values()], asks, circle: circle459().length, age: s.age };
+      });
+      check(r && !r.none && r.feuds <= 6 && r.asks <= r.feuds, '9. 30 лет большой семьи: ссор не больше 6, просьб помирить — не больше, чем ссор', r);
+      check(errors.length === 0, '9. без ошибок', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }

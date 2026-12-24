@@ -118,7 +118,10 @@ function rel459v(a, b) {
  return base459(a, b);
 }
 function feudOf459(a, b) { const r = st459()?.p?.[key459(a.id, b.id)]; return !!r?.q && on459(); }
-function word459(b) { for (const [lim, w] of X459.words) if (b >= lim) return w; return X459.words[X459.words.length - 1][1]; }
+function word459(b, feud = true) { if (!feud && b < C459.feud) b = C459.feud; for (const [lim, w] of X459.words) if (b >= lim) return w; return X459.words[X459.words.length - 1][1]; }
+// Ссора между знакомыми по кругам 347 — не «в семье».
+function family459(a, b) { const L = link459(a, b); return !!L && L.k !== 'circle'; }
+function months459(n) { n = Math.max(1, Math.round(n)); if (n >= 12) { const y = Math.floor(n / 12); return typeof years === 'function' ? years(y) : y + ' лет'; } const a = n % 100, b = n % 10; return n + ' ' + (a > 10 && a < 20 ? 'месяцев' : b === 1 ? 'месяц' : b >= 2 && b <= 4 ? 'месяца' : 'месяцев'); }
 function grudge459(a, b) { return traits459(a).includes('trait-24') || traits459(b).includes('trait-24'); }
 
 // ---------- Записи ----------
@@ -134,7 +137,7 @@ function heroClose459(p) { try { return typeof close350 === 'function' && close3
 function feudRec459(a, b, why) {
  if (!heroClose459(a) && !heroClose459(b)) return;
  const o = pairO459(a, b), L = X459.rec.feudText[why] || X459.rec.feudText.words;
- rec459(fill459(X459.rec.feud, o), fill459(pick459(L, 'feud|' + key459(a.id, b.id) + '|' + t459()), o));
+ rec459(fill459(family459(a, b) ? X459.rec.feud : X459.rec.feudOther, o), fill459(pick459(L, 'feud|' + key459(a.id, b.id) + '|' + t459()), o));
 }
 function mendRec459(a, b) {
  if (!heroClose459(a) && !heroClose459(b)) return;
@@ -184,7 +187,6 @@ function events459(z, ids) {
   z.ev.push(e.id); if (z.ev.length > 60) z.ev.splice(0, z.ev.length - 60);
   const here = [...new Set([e.who, e.host, e.p2, ...(e.g || [])])].filter(id => ids.has(id) && !(e.k === 'funeral' && id === e.who)).map(person459).filter(Boolean);
   for (let i = 0; i < here.length; i++) for (let j = i + 1; j < here.length; j++) if (link459(here[i], here[j])) shift459(here[i], here[j], C459.fest, null, { silent: true });
-  if (e.k === 'funeral') estate459(e, ids);
  }
 }
 function estate459(e, ids) {
@@ -196,7 +198,17 @@ function estate459(e, ids) {
   let p = C459.estate.p; if (grudge459(a, b)) p *= 1.5; if (traits459(a).includes('trait-19') || traits459(b).includes('trait-19')) p *= 1.4;
   if (h459('estate|' + e.id + '|' + key459(a.id, b.id)) >= p) continue;
   const D = C459.estate.d, d = D[0] + Math.floor(h459('ed|' + e.id + '|' + key459(a.id, b.id)) * (D[1] - D[0] + 1));
-  shift459(a, b, -d, 'estate');
+  const cur = rel459v(a, b); shift459(a, b, Math.min(-20, -d - cur), 'estate'); // до −d: ссора, а не просто холодок
+ }
+}
+// Наследство: дела estates58, где наследники уже названы (через 3 месяца после смерти), — один раз на дело.
+function estates459(z, ids) {
+ const cases = typeof estates58 === 'function' ? estates58().cases || [] : [];
+ z.es ??= [];
+ for (const q of cases) {
+  if (!q || q.status === 'preparing' || !q.heirs?.length || !(fin459(q.created, -1) >= fin459(z.t0)) || z.es.includes(q.id)) continue;
+  z.es.push(q.id); if (z.es.length > 40) z.es.splice(0, z.es.length - 40);
+  estate459({ id: 'est|' + q.id, who: q.person }, ids);
  }
 }
 function care459(z, ids, t) {
@@ -210,7 +222,8 @@ function care459(z, ids, t) {
   for (const h of H) for (const c of others) {
    if (!ids.has(h.id) || !link459(h, c)) continue;
    const base = base459(h, c), cur = rel459v(h, c);
-   if (base != null && cur > base - C459.care.floor) shift459(h, c, -C459.care.down, 'care');
+   // Уход отдаляет, но сам до ссоры не доводит: не ниже обычной − floor и не ниже порога ссоры.
+   if (base != null && cur > Math.max(base - C459.care.floor, C459.feud + 1) && !feudOf459(h, c)) shift459(h, c, -Math.min(C459.care.down, cur - Math.max(base - C459.care.floor, C459.feud + 1)), 'care');
   }
  }
 }
@@ -228,14 +241,14 @@ function quarrel459(z, list, t) {
   let p = C459.quarrel.p * (1 + gap * C459.quarrel.gapK);
   for (const x of [a, b]) for (const id of traits459(x)) { const v = fin459(C459.base.traits[id]); if (v < 0) p *= 1.25; else if (v > 0) p *= .85; }
   const cur = rel459v(a, b); if (cur > 50) p *= .5;
-  try { if (typeof freq277 === 'function') p *= fin459(freq277('rel459'), 1); } catch (e) {}
   const u = h459('q|' + y + '|' + key459(a.id, b.id));
-  if (u < p && (!best || u / p < best[0])) best = [u / p, a, b, gap];
+  if (p > 0 && (!best || u / p < best[0])) best = [u / p, a, b, gap];
  }
- if (!best) return;
+ let yr = C459.quarrel.year; try { if (typeof freq277 === 'function') yr *= fin459(freq277('rel459'), 1); } catch (e) {}
+ if (!best || h459('qy|' + y) >= yr) return;
  const [, a, b, gap] = best, D = C459.quarrel.d, d = D[0] + Math.floor(h459('qd|' + y + '|' + key459(a.id, b.id)) * (D[1] - D[0] + 1));
  const why = gap > .6 ? 'views' : pick459(X459.quarrelWhy, 'qw|' + y + '|' + key459(a.id, b.id));
- shift459(a, b, -d, why);
+ const cur = rel459v(a, b); shift459(a, b, Math.min(-20, -d - cur), why);
 }
 function waits459() { return (s?.pending || []).some(q => q?.type === 'rel459') || (s?.director277?.g?.held || []).some(h => h?.q?.type === 'rel459'); }
 const famRe459 = /(289|291|298|300|303|307|311|324|338|339|363|410|445|452)$|^(kid|move)2781$|^(ask|board)342$/;
@@ -251,14 +264,14 @@ function ask459(z, t) {
  if (z.last != null && t - z.last < C459.ask.gap) return;
  for (const k of Object.keys(z.p).sort()) {
   const r = z.p[k]; if (!r.q || r.qt == null || t - r.qt < C459.ask.after) continue;
-  if ((z.ask[k] ?? -1e9) + C459.ask.again > t) continue;
+  if (r.ak != null && r.ak === r.qt) continue;
   const [x, y] = ids459(k), a = person459(x), b = person459(y);
   if (!a || !b || !a.alive || !b.alive || jailed459(a) || jailed459(b) || busy459(a, t) || busy459(b, t)) continue;
   if (!heroClose459(a) && !heroClose459(b)) continue;
   let p = C459.ask.p; try { if (typeof freq277 === 'function') p *= fin459(freq277('rel459'), 1); } catch (e) {}
   if (h459('ask|' + k + '|' + t) >= p) continue;
   const asker = fin459(a.bond) >= fin459(b.bond) ? a : b;
-  z.ask[k] = t;
+  r.ak = r.qt;
   s.pending.push({ type: 'rel459', k: 'mend', pair: k, n: asker.id, t });
   return;
  }
@@ -268,18 +281,20 @@ function month459() {
  const t = t459();
  let z = st459();
  if (!z) {
-  s.rel459 = { v: 459, t0: t, mt: t, p: {}, ev: (s.fam340?.ev || []).filter(e => e.h != null).map(e => e.id).slice(-60), ask: {}, last: null, n: 0, qy: s.year };
+  s.rel459 = { v: 459, t0: t, mt: t, p: {}, ev: (s.fam340?.ev || []).filter(e => e.h != null).map(e => e.id).slice(-60), es: [], last: null, n: 0, qy: s.year };
   return;
  }
  if (z.mt === t) return;
- z.mt = t; z.p ??= {}; z.ev ??= []; z.ask ??= {};
+ z.mt = t; z.p ??= {}; z.ev ??= []; z.es ??= []; delete z.ask;
  const list = circle459(), ids = new Set(list.map(p => p.id));
  drift459(z);
  events459(z, ids);
+ estates459(z, ids);
  care459(z, ids, t);
  quarrel459(z, list, t);
  trim459(z);
  ask459(z, t);
+ for (const k of Object.keys(Z459.drop)) delete Z459.drop[k];
 }
 if (B459.autonomousMonth) autonomousMonth = function (...a) {
  const out = B459.autonomousMonth.apply(this, a);
@@ -299,7 +314,7 @@ if (B459.transformLife274) transformLife274 = function (F, O, R, deceasedId, ...
      if (x === 'player' || y === 'player' || x === y) continue;
      p[key459(x, y)] = { b: v.b, t: v.t, why: v.why ?? null, q: v.q ? 1 : 0, ...(v.qt != null ? { qt: v.qt } : {}) };
     }
-    F.rel459 = { v: 459, t0: F.clock?.ticks ?? 0, mt: F.clock?.ticks ?? 0, p, ev: [], ask: {}, last: null, n: 0, qy: F.year };
+    F.rel459 = { v: 459, t0: F.clock?.ticks ?? 0, mt: F.clock?.ticks ?? 0, p, ev: [], es: [], last: null, n: 0, qy: F.year };
    }
   }
  } catch (e) { console.error(e); }
@@ -335,7 +350,7 @@ function openWin459(q) {
  const [x, y] = ids459(q.pair || ''), a = person459(x), b = person459(y);
  if (!on459() || !r?.q || !a || !b || !a.alive || !b.alive) return skip459(q);
  const N = q.n === b.id ? b : a, O = N === a ? b : a;
- const o = { ...pairO459(a, b), N: who459(N), O: who459(O), W: X459.why[r.why] || X459.why.words };
+ const o = { ...pairO459(a, b), N: who459(N), O: who459(O), W: X459.why[r.why] || X459.why.words, D: months459(t459() - fin459(r.qt, t459() - 4)) };
  const W = X459.win, title = fill459(W.title, o);
  const text = fill459(pick459(W.text, 'w|' + q.pair + '|' + q.t), o, N.gender, O.gender) + fill459(W.textTail, o);
  const key = '459|mend|' + q.pair + '|' + q.t;
@@ -346,10 +361,10 @@ function openWin459(q) {
    const base = base459(a, b), to = Math.max(C459.mendOdds.to, Math.min(fin459(base, 20), 20));
    shift459(a, b, to - r.b, 'mend', { silent: true });
    relHero459(a, { affection: 2 }, 'mok|' + q.t); relHero459(b, { affection: 2 }, 'mok2|' + q.t);
-   rec459(title, fill459(pick459(X459.rec.mendOk, 'ok|' + q.pair), o));
+   rec459(title, fill459(pick459(X459.rec.mendOk, 'ok|' + q.pair + '|' + q.t), o));
   } else {
    relHero459(O, { strain: C459.fail.strain }, 'mno|' + q.t);
-   rec459(title, fill459(pick459(X459.rec.mendNo, 'no|' + q.pair), o));
+   rec459(title, fill459(pick459(X459.rec.mendNo, 'no|' + q.pair + '|' + q.t), o));
   }
  };
  const opts = [
@@ -360,12 +375,12 @@ function openWin459(q) {
    done();
    relHero459(N, { affection: C459.side.aff }, 'side|' + q.t); relHero459(O, { strain: C459.side.strain, affection: C459.side.other }, 'side2|' + q.t);
    r.why = r.why || 'side';
-   rec459(title, fill459(X459.rec.side, o, N.gender, O.gender));
+   rec459(title, fill459(pick459(X459.rec.side, 'side|' + q.pair + '|' + q.t), o, N.gender, O.gender));
   }) },
   { label: W.stay, hint: W.stayHint, noTry351: true, fn: wrap459(q, () => {
    done();
    relHero459(N, { affection: C459.stay.aff }, 'stay|' + q.t);
-   rec459(title, fill459(X459.rec.stay, o, N.gender, O.gender));
+   rec459(title, fill459(pick459(X459.rec.stay, 'stay|' + q.pair + '|' + q.t), o, N.gender, O.gender));
   }) }
  ];
  const vis = opts.map(x => String(x.label).replace(/\s+/g, ' ').trim());
@@ -378,20 +393,22 @@ function openWin459(q) {
 window.openWin459 = openWin459;
 
 // ---------- Последствия ----------
-// Событие 340: из пары в ссоре приходит один — тот, кто ближе виновнику торжества (иначе — ближе вам).
+// Событие 340: гость в ссоре с виновником торжества (хозяином, второй стороной) не приходит; из двух гостей в ссоре
+// приходит тот, кто ближе вам (bond). Провожатый ребёнка (ev.esc, ev.esc0) приходит всегда.
 if (B459.guests340) guests340 = function (ev, T, ...r) {
  const out = B459.guests340.call(this, ev, T, ...r);
  try {
   if (!on459() || !st459()?.p || !Array.isArray(out)) return out;
   const subj = [ev.who, ev.host, ev.p2].filter(Boolean).map(person459).filter(Boolean);
-  const drop = new Set();
+  const drop = new Set(), keep = new Set([ev.esc, ev.esc0].filter(Boolean));
   for (const id of out) {
-   const p = person459(id); if (!p || drop.has(id)) continue;
+   const p = person459(id); if (!p || drop.has(id) || keep.has(id)) continue;
    if (subj.some(S => feudOf459(S, p))) { drop.add(id); continue; }
    for (const id2 of out) {
     if (id2 === id || drop.has(id2)) continue;
     const q = person459(id2); if (!q || !feudOf459(p, q)) continue;
-    drop.add(fin459(p.bond) < fin459(q.bond) ? p.id : q.id);
+    drop.add(keep.has(q.id) ? p.id : fin459(p.bond) < fin459(q.bond) ? p.id : q.id);
+    if (drop.has(p.id)) break;
    }
   }
   if (!drop.size) return out;
@@ -424,7 +441,8 @@ if (B459.log) log = function (title, text, ...r) {
   if (on459() && st459() && typeof title === 'string' && /^Праздничный стол$/.test(title)) {
    const sv = svats459();
    if (sv) {
-    const [a, b, v] = sv, o = { A: given459(a), B: given459(b) };
+    const [a, b, v] = sv, P = typeof currentPartner === 'function' ? currentPartner() : null, f = P?.gender === 'f';
+    const o = { A: given459(a), B: given459(b), W: P?.married ? (f ? X459.svatW.wife : X459.svatW.husband) : (f ? X459.svatW.pf : X459.svatW.pm) };
     if (v >= C459.svat.warm) text = String(text || '') + fill459(X459.svatWarm, o);
     else if (v <= C459.svat.cold) text = String(text || '') + fill459(X459.svatCold, o);
    }
@@ -460,10 +478,10 @@ function pairsOf459(p) {
 if (B459.personSections42) personSections42 = function (p, ...rest) {
  const out = B459.personSections42.call(this, p, ...rest);
  try {
-  if (!on459() || !p || p.id === 'player' || !st459() || typeof section20 !== 'function') return out;
+  if (!on459() || !p || p.id === 'player' || p.alive === false || !st459() || typeof section20 !== 'function') return out;
   let kin = false; try { kin = typeof kinTree27590 === 'function' && kinTree27590(p); } catch (e) {}
   if (!kin && fin459(p.inner?.trust) < C459.card.trust) return out;
-  const rows = pairsOf459(p).slice(0, C459.card.max).map(x => fact20(who459(x.q), word459(x.v) + (x.why && X459.why[x.why] && (x.feud || Math.abs(x.v) >= 20) ? ' · ' + X459.why[x.why] : '')));
+  const rows = pairsOf459(p).slice(0, C459.card.max).map(x => fact20(who459(x.q), word459(x.v, x.feud) + (x.why && X459.why[x.why] && (x.feud || Math.abs(x.v) >= 20) ? ' · ' + X459.why[x.why] : '')));
   out.push(section20(X459.card.title, rows.length ? rows : [fact20(X459.card.title, X459.card.none)]));
  } catch (e) { console.error(e); }
  return out;
@@ -474,7 +492,7 @@ function feudList459() {
  for (const k of Object.keys(z.p).sort()) {
   if (!z.p[k].q) continue;
   const [x, y] = ids459(k), a = person459(x), b = person459(y);
-  if (a?.alive && b?.alive) out.push(who459(a) + ' и ' + who459(b) + (X459.why[z.p[k].why] ? ' — ' + X459.why[z.p[k].why] : ''));
+  if (a?.alive && b?.alive && family459(a, b)) out.push(who459(a) + ' и ' + who459(b) + (X459.why[z.p[k].why] ? ' — ' + X459.why[z.p[k].why] : ''));
  }
  return out;
 }
@@ -490,4 +508,7 @@ if (B459.kinMenu339) {
  };
  window.kinMenu339 = kinMenu339;
 }
+// Записи 459 — ключ режиссёра по паре (весь заголовок), а не общий на все пары.
+if (typeof titleKey277 === 'function') { const tk459 = titleKey277; titleKey277 = function (title, ...r) { if (typeof title === 'string' && /^(Ссора в семье|Поссорились|Помирились|Помирить) · /.test(title)) return title.slice(0, 120); return tk459.call(this, title, ...r); }; }
+try { cooldown277.push([/^Поссорились · /, 0]); yearPhrases277.push([/^Поссорились · /, () => '']); } catch (e) {}
 window.rel459v = rel459v; window.base459 = base459; window.shift459 = shift459; window.month459 = month459; window.circle459 = circle459;
