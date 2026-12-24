@@ -66,6 +66,10 @@ function her27562(){
  if(p&&p.gender==='f')return {id:p.id,age:p.age,p};
  return null;
 }
+// 458: где кончается своя фертильность: у героини — менопауза (fertEnd458), у партнёрши и без 458 — 50 лет, как было.
+function fertEnd27562(her){return her&&her.id==='player'&&typeof fertEnd458==='function'?fertEnd458():50;}
+function fertMeno27562(her){return !!(her&&her.id==='player'&&typeof fertOn458==='function'&&fertOn458());}
+function fertWhy27562(her){return fertMeno27562(her)&&typeof T458==='object'?T458.fert.why:'После 50 лет — только с донорскими клетками';}
 function busyWhy27562(){
  const b=s.familyLife?.birth;
  if(b)return b.method==='adoption'?'Вы уже ждёте ребёнка из детского дома':'Вы уже ждёте ребёнка';
@@ -106,7 +110,7 @@ function ownWhy27562(method){
  if(natural&&p.gender===s.gender)return 'Для зачатия нужны мужчина и женщина';
  const her=her27562();
  if(!her)return 'Нужна партнёрша, которая выносит ребёнка';
- if(her.age>=50)return 'После 50 лет — только с донорскими клетками';
+ if(her.age>=fertEnd27562(her))return fertWhy27562(her); // 458: менопауза героини вместо порога 50
  if(p){
   if(p.age<18)return p.name+' ещё нет 18';
   if(p.country!==s.country)return p.name+' сейчас живёт в другой стране';
@@ -235,7 +239,7 @@ function eggOption27562(her){
 }
 function edit27562(method,text,opts){
  const natural=method==='natural',p=currentPartner()||null,her=her27562();
- const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,why=ownWhy27562(method),old=her&&her.age>=50;
+ const pr=conceptionChance(method,p),cost=c().cost*(natural?0:.12)*(typeof costW2943==='function'?costW2943():1)/* 294.3 */,why=ownWhy27562(method),old=her&&her.age>=fertEnd27562(her); /* 458 */
  const label=natural?'Попробовать в этом месяце':'Оплатить цикл ЭКО';
  const i=opts.findIndex(o=>o&&o.label===label);
  if(i>=0){
@@ -245,7 +249,7 @@ function edit27562(method,text,opts){
  }
  const tail=(()=>{const k=String(text||'').indexOf('Переносят ');return k>=0&&!old?String(text).slice(k):'';})();
  let t;
- if(old)t='После 50 лет беременность своими клетками уже не наступает — остаётся только донорская яйцеклетка.'; /* 275.63: без тройного повтора */
+ if(old)t=fertMeno27562(her)&&typeof T458==='object'?T458.fert.text:'После 50 лет беременность своими клетками уже не наступает — остаётся только донорская яйцеклетка.'; /* 275.63: без тройного повтора; 458: после менопаузы */
  else if(natural)t='Шанс, что получится в этом месяце, — '+pct27562(pr)+'. '+(her&&her.age>=43?'После 43 лет он быстро падает: к 45 — около процента в месяц.':'Чем старше та, кто вынашивает, тем он ниже; здоровье тоже важно.');
  else t='Один цикл — три месяца и '+money(cost)+', шанс — '+pct27562(pr)+'. '+(her&&her.age>=43?'Своими клетками после 43 лет получается всё реже. ':'')+'Если не получится, деньги не вернутся, но новый цикл можно начать сразу.';
  const out=[...opts];
@@ -276,14 +280,14 @@ paths27519=function(x=pair27519(),...rest){
  const out=base27562.paths27519.call(this,x,...rest);
  if(x?.kind!=='mf')return out;
  try{
-  const her=her27562(),old=her&&her.age>=50;
+  const her=her27562(),old=her&&her.age>=fertEnd27562(her); /* 458: менопауза */
   for(const o of out){
    if(o.id==='natural'){
-    if(old){o.disabled=true;o.why='После 50 лет — только с донорскими клетками';o.hint='';}
+    if(old){o.disabled=true;o.why=fertWhy27562(her);o.hint='';} /* 458 */
     else o.hint='шанс за месяц — '+pct27562(conceptionChance('natural',x.p));
    }
    if(o.id==='ivf'){
-    if(old){const e=eggOption27562(her);o.hint=e.disabled?'своими клетками — после 50 лет нет':'с донорской яйцеклеткой · '+e.hint;}
+    if(old){const e=eggOption27562(her);o.hint=e.disabled?(fertMeno27562(her)?'своими клетками — после менопаузы нет':'своими клетками — после 50 лет нет'):'с донорской яйцеклеткой · '+e.hint;}
     else o.hint=money(c().cost*.12*(typeof costW2943==='function'?costW2943():1))/* 294.3 */+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
    }
   }
