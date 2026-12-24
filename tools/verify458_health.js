@@ -125,7 +125,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!/Math\.random\(\)/.test(code), '0. ' + f + ' не зовёт Math.random()');
     }
     const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
-    check(/LIVE_DATA = \{'health458-data\.js'/.test(ta) && /MARKUP_FILES = \{'health458-data\.js'/.test(ta), '0. health458-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
+    check(/LIVE_DATA = \{[^}]*'health458-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'health458-data\.js'/.test(ta), '0. health458-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(/health458: 458/.test(fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8')), '0. LATE.health458 = 458');
     check(/fn:'health458'/.test(fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8')), '0. записи 458 — строкой в director277-data.js');
     check(/(Текущая сборка —|до неё) 458/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').split('\n## ')[0]), '0. CLAUDE.md: 458 в верхней строке');
