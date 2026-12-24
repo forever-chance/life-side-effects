@@ -107,7 +107,7 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
       check(BASE || ['prof371.js', 'prof371-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
       check(BASE || /life-offline-317\.(13[7-9]|1[4-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.137 или новее)');
       for (const f of ['prof290-data.js', 'prof295-data.js', 'prof305-data.js', 'skills318-data.js', 'pedagogy319-data.js', 'practice343-data.js', 'fixes27577-data.js', 'fixes27590-q.js'])
-        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(37[1-9]|3[89]\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
+        check(BASE || new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=(37[1-9]|3[89]\\d|4\\d\\d)').test(INDEX0), '0. ' + f + ' — ?v поднят');
       check(BASE || /LIVE_DATA = \{[^}]*'prof371-data\.js'/.test(D('tools/text_audit.py')), '0. prof371-data.js — в LIVE_DATA text_audit');
       check(BASE || /prof371:\s*371/.test(D('tools/order_check.js')), '0. order_check: LATE.prof371');
       check(BASE || /verify371_prof/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify371');
@@ -154,6 +154,9 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
         return { ids: professions16.map(p => p.id), prog: programs16.length, h };
       });
       const a = await get(A.pg), b = await get(B.pg);
+      /* 441: следующая пачка (prof441-data.js) встаёт за этой — в сравнении её не считаем */
+      const N441 = (() => { try { return new Set([...D('prof441-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      a.ids = a.ids.filter(id => !N441.has(id)); b.ids = b.ids.filter(id => !N441.has(id));
       const base = b.ids.filter(id => !NEW.includes(id));
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 4 новых — в конце professions16 (после пачки 368), прежние id и порядок те же', a.ids.slice(-6));
       check(BASE || JSON.stringify(base.slice(-NEW368.length)) === JSON.stringify(NEW368), '1. пачка 368 — прямо перед новыми', base.slice(-3));

@@ -31,7 +31,7 @@ let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200) : '')); };
 const note = t => console.log('     ' + t);
 // 346: профессии пачек шага 4 (prof346-data.js) — новые; их открытие в снимке ворот и в конце professions16 — не правка 290/295.
-const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js' /* 368: вторая пачка */, 'prof371-data.js' /* 371: третья */, 'prof441-data.js' /* 441: рабочие */]) { try { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
 const hash = x => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
 
 function helpers() {
@@ -66,7 +66,7 @@ function helpers() {
       const after = ['unis2791.js', 'windows273.js', 'study2733.js', 'fixes2756.js', 'fixes27537.js', 'time276.js', 'gate277b.js', 'pensions283.js', 'prefs2772.js', 'fixes27544.js'].filter(f => order.includes(f));
       check(d >= 0 && j === d + 1 && j < order.indexOf('bootstrap61.js') && after.every(f => order.indexOf(f) < d), 'index.html: prof290-data.js сразу перед prof290.js, после ' + after.join(', ') + ', перед bootstrap61.js', order.slice(Math.max(0, d - 3), j + 3));
       /* 295: prof290-data.js пересобран (match.json byUni — магистратура библиотечного дела) — ?v=295 */
-      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d)(\.\d+)?"/ /* 369: и точечные (366.1) */.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+|275\d\d)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
+      check(/prof290-data\.js\?v=(29[05]|34[6-9]|3[5-9]\d|4\d\d)(\.\d+)?"/ /* 369: и точечные (366.1); 441: и 4xx */.test(INDEX) && /prof290\.js\?v=290"/.test(INDEX) && /display269\.js\?v=(290|275\.\d+|275\d\d)"/.test(INDEX), 'index.html: prof290-data.js (с 295 — ?v=295), prof290.js и display269.js с ?v=290 (с 275.63 — display269.js ?v=275.63)');
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof290-data.js', 'prof290.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту, без перевода строки');
       check(/'life-offline-(29\d|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8').split('\n')[2] || ''), 'офлайн: кэш 290 или новее');

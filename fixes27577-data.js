@@ -21,7 +21,10 @@ const busProfs27577={
  screenwriter:0,cameraoperator:'shoot',filmdirector:'shoot',
  hrassistant:0,recruiter:'client',socialworker:0,pharmacyassistant:0,kindergarten:0,museumeducator:'seminar',
  landscaper:0,tailor:0,baker:0,cleaner:0,courier:0,dogwalker38:0,nanny54:0,
- guardianship:0 /* 371: выезды в семьи — в своём городе */
+ guardianship:0 /* 371: выезды в семьи — в своём городе */,
+ /* 441: рабочие — на месте; монтажник и технолог швейного производства ездят на объекты и фабрики */
+ seamstress:0,patternmaker:0,garmenttech:'site',plumber:0,hvac:'site',builder:0,finisher:0,carpenter:0,assembler:0,jeweler:0,
+ tractor:0,farmhand:0,fisher:0,foodtech:0,oilop:0,miner:0
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',

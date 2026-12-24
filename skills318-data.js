@@ -36,7 +36,11 @@ const skills318Prof={
  primaryteacher:'primary',speechtherapist:'speech',coach:'pe',langteacher:'langteach',extracurricular:'artsped',principal:'eduadmin',
  teachingassistant:'primary',
  // 371: третья пачка
- inclusiontutor:'inclusive',schoolpsych:'edpsych',socialpedagogue:'socialped',guardianship:'socialwork'
+ inclusiontutor:'inclusive',schoolpsych:'edpsych',socialpedagogue:'socialped',guardianship:'socialwork',
+ // 441: рабочие
+ seamstress:'sewing',patternmaker:'sewing',garmenttech:'sewing',plumber:'plumbing',hvac:'plumbing',builder:'construction',
+ finisher:'construction',carpenter:'construction',assembler:'machining',jeweler:'jewelry',tractor:'agrimach',farmhand:'agrimach',
+ fisher:'fishing',foodtech:'food',oilop:'mining',miner:'mining'
 };
 
 // Числа.

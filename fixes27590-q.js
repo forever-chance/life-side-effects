@@ -144,6 +144,20 @@
  } catch (e) {}
 })();
 
+// 441: то же для пачки рабочих профессий шага 4 (швея, сантехник, рабочий-строитель, плотник-столяр, шахтёр…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['seamstress','Швея','trade',null,0.65,0.25,10,2],['patternmaker','Конструктор-модельер одежды','trade','vocational',0.95,0.45,30,3],['garmenttech','Технолог швейного производства','trade','vocational',1.05,0.4,30,3],['plumber','Сантехник','trade','vocational',1,0.3,20,2],['hvac','Монтажник климатических систем','trade','vocational',1.1,0.3,30,3],['builder','Рабочий-строитель','trade',null,0.85,0.2,10,2],['finisher','Мастер отделочных работ','trade',null,0.9,0.3,15,2],['carpenter','Плотник-столяр','trade','vocational',0.9,0.3,20,2],['assembler','Сборщик на производстве','trade',null,0.8,0.25,10,2],['jeweler','Ювелир','trade','vocational',0.95,0.5,25,3],['tractor','Тракторист-механизатор','trade','vocational',0.85,0.25,15,2],['farmhand','Работник фермы','trade',null,0.65,0.15,10,2],['fisher','Рыбак','trade',null,0.8,0.3,10,2],['foodtech','Технолог пищевого производства','trade','vocational',1,0.4,30,3],['oilop','Оператор нефтедобычи','trade','vocational',1.35,0.45,20,3],['miner','Шахтёр','trade','vocational',1.15,0.3,15,2]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 275.97: лист ожидания 345 в прежней сборке — словами, а не «waitlist» / «undefined».
 (function () {
  'use strict';

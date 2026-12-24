@@ -241,6 +241,45 @@
    "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат социальной работы, экзамен PRC"}}},
   "guardianship": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат социальной работы"}, "countries": {"ru": {"entry": "uni", "conf": "В", "steps": "бакалавриат педагогики, психологии, соцработы или права"}, "kz": {"entry": "uni", "conf": "С", "steps": "бакалавриат, конкурс на госслужбу"}, "ke": {"entry": "uni", "conf": "С", "steps": "диплом или бакалавриат соцработы, госслужба"}, "ar": {"entry": "uni", "conf": "С", "steps": "лиценциатура социальной работы, права или психологии"}, "us": {"entry": "uni", "conf": "В", "steps": "BSW или смежный бакалавриат"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "BSW, регистрация в коллегии"}, "uk": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат или магистратура соцработы, регистрация Social Work England"}, "au": {"entry": "uni", "conf": "С", "steps": "бакалавриат соцработы или психологии"}, "nl": {"entry": "uni_license", "conf": "В", "steps": "HBO Social Work, регистрация SKJ"}, "de": {"entry": "uni_license", "conf": "В", "steps": "бакалавр Soziale Arbeit, staatliche Anerkennung"}, "fr": {"entry": "uni", "conf": "В", "steps": "DEASS или DEES"}, "it": {"entry": "uni_license", "conf": "В", "steps": "laurea L-39, Esame di Stato"}, "es": {"entry": "uni", "conf": "В", "steps": "Grado en Trabajo Social"}, "pl": {"entry": "uni", "conf": "С", "steps": "бакалавриат pracy socjalnej"}, "rs": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, лицензия палаты соцзащиты"}, "no": {"entry": "uni", "conf": "В", "steps": "бакалавр barnevern"}, "jp": {"entry": "uni", "conf": "В", "steps": "вуз и назначение 児童福祉司"}, "kr": {"entry": "uni_license", "conf": "С", "steps": "квалификация 사회복지사 2급"}, "cn": {"entry": "uni", "conf": "Н", "steps": "бакалавриат, экзамен госслужбы"}, "in": {"entry": "uni", "conf": "С", "steps": "магистратура MSW"}, "id": {"entry": "uni", "conf": "С", "steps": "бакалавриат социального благополучия"}, "th": {"entry": "uni_license", "conf": "Н", "steps": "бакалавриат, лицензия соцработника"}, "eg": {"entry": "uni", "conf": "С", "steps": "бакалавриат социальной службы"}, "ma": {"entry": "uni", "conf": "Н", "steps": "диплом INAS"}, "tr": {"entry": "uni", "conf": "В", "steps": "бакалавриат социальной работы, KPSS"}, "br": {"entry": "uni_license", "conf": "В", "steps": "Serviço Social, регистрация CRESS"}, "mx": {"entry": "uni", "conf": "С", "steps": "лиценциатура Trabajo Social, Derecho или Psicología"}, "za": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат соцработы, регистрация SACSSP"},
    "ae": {"entry": "uni", "conf": "С", "steps": "бакалавриат социальной работы или права"},
-   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат социальной работы, экзамен PRC"}}}
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат социальной работы, экзамен PRC"}}},
+  "seamstress": {"default": {"entry": "street", "conf": "С", "steps": "учеником в цехе, разряд на месте"}, "countries": {
+   "de": {"entry": "street", "conf": "С", "steps": "швея-помощница; с Ausbildung — Änderungsschneiderin"}}},
+  "patternmaker": {"default": {"entry": "college", "conf": "С", "steps": "колледж: конструирование и моделирование одежды"}, "countries": {
+   "ae": {"entry": "course", "conf": "Н", "steps": "курс в профессиональном центре; колледжей ремёсел почти нет"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (Dressmaking NC II)"},
+   "it": {"entry": "college", "conf": "В", "steps": "istituto di moda, курс modellista"}, "fr": {"entry": "college", "conf": "В", "steps": "BTS métiers de la mode"},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Maßschneider, Modellmacher"}}},
+  "garmenttech": {"default": {"entry": "college", "conf": "С", "steps": "колледж технологии швейного производства"}, "countries": {
+   "ae": {"entry": "course", "conf": "Н", "steps": "курс технолога, чаще — диплом из другой страны"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA, на фабрике — обучение на месте"},
+   "ru": {"entry": "college", "conf": "В", "steps": "техникум технологии швейных изделий или вуз"}}},
+  "hvac": {"default": {"entry": "college_license", "conf": "С", "steps": "колледж и допуск к работе с хладагентами"}, "countries": {
+   "ae": {"entry": "course_license", "conf": "Н", "steps": "курс и допуск к работе с хладагентами"},
+   "us": {"entry": "course_license", "conf": "В", "steps": "курс и сертификат EPA 608"}, "ca": {"entry": "college_license", "conf": "В", "steps": "колледж, допуск на работу с хладагентами"},
+   "uk": {"entry": "college_license", "conf": "В", "steps": "колледж, сертификат F-Gas"}, "de": {"entry": "college_license", "conf": "В", "steps": "Ausbildung Anlagenmechaniker SHK, допуск по хладагентам"},
+   "au": {"entry": "college_license", "conf": "В", "steps": "Certificate III, ARCtick"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (RAC NC II)"}}},
+  "builder": {"default": {"entry": "street", "conf": "С", "steps": "подсобным рабочим на стройку"}, "countries": {
+   "uk": {"entry": "street", "conf": "С", "steps": "подсобным рабочим, карта CSCS после теста"}}},
+  "finisher": {"default": {"entry": "street", "conf": "С", "steps": "учеником в бригаде"}, "countries": {}},
+  "carpenter": {"default": {"entry": "street", "conf": "С", "steps": "учеником в мастерской"}, "countries": {
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Tischler или Zimmerer"}, "no": {"entry": "college", "conf": "С", "steps": "профессиональная школа и свидетельство подмастерья"}}},
+  "assembler": {"default": {"entry": "street", "conf": "С", "steps": "на линию, обучение на месте"}, "countries": {}},
+  "jeweler": {"default": {"entry": "course", "conf": "С", "steps": "курс ювелира или учеником у мастера"}, "countries": {
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Goldschmied"}, "in": {"entry": "street", "conf": "С", "steps": "учеником у мастера"},
+   "th": {"entry": "street", "conf": "С", "steps": "учеником в мастерской"}}},
+  "tractor": {"default": {"entry": "course_license", "conf": "С", "steps": "курс тракториста и права на трактор"}, "countries": {
+   "ru": {"entry": "course_license", "conf": "В", "steps": "курс и удостоверение тракториста-машиниста"},
+   "de": {"entry": "course_license", "conf": "В", "steps": "курс и права категории T"},
+   "us": {"entry": "street", "conf": "С", "steps": "на ферме, права на трактор не нужны"}, "ca": {"entry": "street", "conf": "С", "steps": "на ферме"},
+   "au": {"entry": "street", "conf": "С", "steps": "на ферме"}}},
+  "farmhand": {"default": {"entry": "street", "conf": "С", "steps": "сезонным работником, дальше постоянно"}, "countries": {}},
+  "fisher": {"default": {"entry": "street", "conf": "С", "steps": "матросом на лодке"}, "countries": {
+   "no": {"entry": "course", "conf": "С", "steps": "курс безопасности на судне, запись в реестр рыбаков"}}},
+  "foodtech": {"default": {"entry": "college", "conf": "С", "steps": "колледж технологии продуктов"}, "countries": {
+   "ae": {"entry": "course", "conf": "Н", "steps": "курс пищевой безопасности, технолог — обучение на месте"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (Food Processing NC II)"},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Lebensmitteltechnik"}}},
+  "oilop": {"default": {"entry": "course", "conf": "С", "steps": "курс оператора и техника безопасности"}, "countries": {
+   "us": {"entry": "street", "conf": "С", "steps": "помощником бурильщика, обучение на месте"}}},
+  "miner": {"default": {"entry": "street", "conf": "С", "steps": "горнорабочим, обучение на месте"}, "countries": {
+   "ru": {"entry": "course", "conf": "В", "steps": "профподготовка горнорабочего"}, "us": {"entry": "course", "conf": "С", "steps": "обязательный курс по безопасности MSHA"},
+   "au": {"entry": "course", "conf": "С", "steps": "курс по безопасности в шахте"}, "pl": {"entry": "course", "conf": "С", "steps": "курс горнорабочего"}}}
  }
 }

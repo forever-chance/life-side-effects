@@ -43,7 +43,7 @@ const emigr310Country={
 };
 const emigr310Cfg={
  // Профессии, куда в части мест берут почти без языка (доля и уровень — low страны).
- lowProfs:['cleaner','warehouse','courier','dogwalker38','landscaper','stagehand','operator'],
+ lowProfs:['cleaner','warehouse','courier','dogwalker38','landscaper','stagehand','operator','seamstress','builder','finisher','assembler','farmhand','fisher'], /* 441: рабочие с улицы */
  // Профессии, где в части мест рабочий язык английский (доля — en страны).
  enProfs:['developer','data','qa16','gameqa','support','tools','gameplay','sysadmin','analyst','researcher','researchassistant','ux','designer','animator','engineer'],
  // Допуск по стране при дипломе другой страны (BACKLOG «Признание диплома за границей»: «осталось»).
