@@ -62,12 +62,15 @@ async function page(browser, { country = 'ru', seed = 461, gender = 'f', on = tr
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
   }, [country, gender, age]);
-  await det.beforeBirth(pg, { seed, at: det.T0 + (seed % 1000) * 86400000 });
-  await pg.evaluate(() => {
+  // 461: зерно и счётчики — в том же вызове, что start(): иначе между вызовами асинхронные ответы хранилища и браузера
+  // успевают взять случайные числа основного потока, и под нагрузкой жизнь (имя героя) выходила другой.
+  await pg.evaluate(async () => { try { if (typeof store304 !== 'undefined' && store304.idle) await store304.idle(); } catch (e) {} });
+  await pg.evaluate(([sd, at]) => {
+    if (window.__detBirth) window.__detBirth(sd, at);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
-  });
+  }, [seed, det.T0 + (seed % 1000) * 86400000]);
   await det.afterBirth(pg);
   await pg.evaluate(() => {
     s.pending = []; s.clock.running = false;
@@ -136,8 +139,8 @@ async function page(browser, { country = 'ru', seed = 461, gender = 'f', on = tr
   try {
     if (want(1)) {
       const run = () => { __adult(); const a = __friend({ ctx: 'school:x' }), b = __friend({ ctx: 'school:x', gender: 'm' }); __friend({ ctx: 'school:x' }); for (let i = 0; i < 24; i++) { if (i === 3 && a.agency55) a.agency55.job = null; __month(); } return SNAP(); };
-      const A = await page(browser, { on: false }), B = await page(browser, { on: false, base: true });
-      const a = await ev(A.pg, run), b = await ev(B.pg, run);
+      const A = await page(browser, { on: false }); const a = await ev(A.pg, run);
+      const B = await page(browser, { on: false, base: true }); const b = await ev(B.pg, run);
       const dif = typeof a === 'string' && typeof b === 'string' ? await ev(A.pg, ([x, y]) => __diff(x, y), [a, b]) : [a, b];
       check(typeof a === 'string' && a === b, '1. без window.__fr461On — s побайтово как без файлов 461 (24 мес.)', dif);
       check(A.errors.length === 0 && B.errors.length === 0, '1. без ошибок страницы', [...A.errors, ...B.errors]);
