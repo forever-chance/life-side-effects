@@ -449,7 +449,7 @@ async function page(browser, { seed = 27563, country = 'de', age = '18', gender 
         __close();
         // C2: ё в списке профессий «Где учиться».
         trainingMenu68('welder', s.country);
-        out.opts = [...document.querySelectorAll('#modal option')].map(o => o.textContent).filter(t => /Монтаж|Звукорежисс/.test(t));
+        out.opts = [...document.querySelectorAll('#modal option')].map(o => o.textContent).filter(t => /^Монтаж(е|ё)р$|Звукорежисс/.test(t));
         out.family = typeof yoText269 === 'function' ? yoText269('Поехать вслед за семьей?') : '';
         __close();
         // C6: картинка питомца в окне ухода на время поездки — на узком экране скрыта.

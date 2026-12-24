@@ -17,7 +17,7 @@
 // Под navigator.webdriver всё выключено без window.__care447On. Отрисовка не пишет в s, Math.random игры не тратится
 // (h2752, chance436, rel — под calm338), верхних let/var нет. Продолжение 274 снимает s.care447.
 const B447={};
-for(const k of ['autonomousMonth','advanceMonth','rollYear','monthlyBudget','healthCeiling259','candidateList2771','still2771','acts2771','actionCatalog24','transformLife274','circleOpts338','lines27514','monthlyFinance'])if(typeof window[k]==='function')B447[k]=window[k];
+for(const k of ['moodBase27545','moodParts351','autonomousMonth','advanceMonth','rollYear','monthlyBudget','healthCeiling259','candidateList2771','still2771','acts2771','actionCatalog24','transformLife274','circleOpts338','lines27514','monthlyFinance'])if(typeof window[k]==='function')B447[k]=window[k];
 function wd447(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
 function on447(){return !!s&&!s.dead&&(!wd447()||!!window.__care447On);}
 function fin447(v,d=0){return Number.isFinite(v)?v:d;}
@@ -47,7 +47,7 @@ function pick447(list,key){if(!Array.isArray(list)||!list.length)return '';retur
 function pct447(p){return String(Math.round(cl447(fin447(p),0,1)*100));}
 function money447(v){return typeof money==='function'?money(v):String(Math.round(v));}
 function date447(t){try{return typeof since436==='function'?since436(t):(typeof sinceMonth273==='function'?sinceMonth273(t):'');}catch(e){return '';}}
-function jailed447(p){try{return typeof courtCustody94==='function'&&!!courtCustody94(p?.id);}catch(e){return false;}}
+function jailed447(p){try{return typeof custodyActive145==='function'&&!!custodyActive145(p);}catch(e){return false;}}
 function hereCity447(){try{return residenceCity();}catch(e){return '';}}
 function sameCity447(q){return !!q&&q.country===s.country&&(!q.city18||q.city18===hereCity447());}
 function rec447(key,o={}){
@@ -188,10 +188,15 @@ if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282
 // страну заканчивает договорённость.
 function decide447(){
  const z=st447r(),a=z?.a;if(!a||!on447()||s.dead)return;
- if(a.cc!==s.country){z.a=null;rec447('abroad');return;}
- const res=typeof at27514==='function'?at27514(1,()=>heroPart447(a)+reserve447()):heroPart447(a)+reserve447();
- a.ok=fin447(s.cash)>=fin447(res);
+ if(a.cc!==s.country){z.a=null;rec447(a.mode==='place'?'abroadPlace':'abroad');return;}
+ // Потребность упала (партнёр окреп, дети взяли смены) — помощница на часы, которые остались (как shrinkCare338).
+ if(a.mode==='home'&&need447()>0){const left=open447();if(left>0&&left<fin447(a.h))a.h=left;}
+ a.ok=cashOk447(()=>heroPart447(a));
 }
+// Одно правило «хватит ли» для кнопки и решения месяца: к началу следующего месяца на счёте — плата и небольшой запас
+// (cfg447.reserve месяца расходов), по ценам следующего месяца.
+function needCash447(price){return fin447(typeof at27514==='function'?at27514(1,()=>fin447(price())+reserve447()):fin447(price())+reserve447());}
+function cashOk447(price){return fin447(s.cash)>=needCash447(price);}
 if(B447.advanceMonth)advanceMonth=function(...a){const r=B447.advanceMonth.apply(this,a);try{decide447();}catch(e){console.error(e);}return r;};
 if(B447.rollYear)rollYear=function(...a){const r=B447.rollYear.apply(this,a);try{decide447();}catch(e){console.error(e);}return r;};
 
@@ -205,6 +210,31 @@ if(B447.healthCeiling259)healthCeiling259=function(...a){
  const v=B447.healthCeiling259.apply(this,a);
  if(!s||a.length&&a[0]&&a[0]!==s)return v;
  const d=ceilCut447();return d&&Number.isFinite(v)?Math.max(5,v-d):v;
+};
+
+// ---------- Настроение: слагаемое обычного уровня (275.45) и строка «Почему настроение такое» 351 ----------
+const M447={mute:false};
+function moodPart447(){
+ if(M447.mute||!on447())return 0;
+ const z=st447r();if(!z)return 0;
+ const u=fin447(z.u),K=cfg447.uncov;
+ return u>=K.moodAt?-K.mood[1]:u>=K.min?-K.mood[0]:0;
+}
+if(B447.moodBase27545)moodBase27545=function(...a){
+ const T=B447.moodBase27545.apply(this,a);
+ try{return T+moodPart447();}catch(e){console.error(e);return T;}
+};
+if(B447.moodParts351)moodParts351=function(...a){
+ const R1=B447.moodParts351.apply(this,a);
+ try{
+  const v=moodPart447();if(!R1||!v)return R1;
+  M447.mute=true;let R0;try{R0=B447.moodParts351.apply(this,a);}finally{M447.mute=false;}
+  if(!R0||!Array.isArray(R0.rows))return R1;
+  const rows=R0.rows.filter(r=>r.k!=='rest');rows.push({k:'care447',label:T447.mood,v});
+  const rest=fin447(R1.T)-rows.reduce((n,r)=>n+r.v,0);
+  if(Math.abs(rest)>1e-9)rows.push({k:'rest',label:(R0.rows.find(r=>r.k==='rest')||{}).label||'Прочее',v:rest});
+  return {T:R1.T,rows};
+ }catch(e){console.error(e);return R1;}
 };
 
 // ---------- Действия окна ----------
@@ -272,13 +302,15 @@ function placeWhy447(){
  if(a&&a.mode==='place')return B.placeSame;
  try{if(typeof elder311Country==='object'&&elder311Country[s.country]?.place===0)return B.placeCustom;}catch(e){}
  if(s.housing?.mode==='rent')return B.placeRent;
- if(fin447(s.cash)<fin447(carePlace338({country:s.country})))return B.placeMoney;
+ if(partner447())return B.placeMate;
+ if(!cashOk447(()=>carePlace338({country:s.country})))return B.placeMoney;
  return '';
 }
 function homeWhy447(h){
  const B=T447.btn,a=arr447();
  if(a&&a.mode==='home'&&fin447(a.h)===h)return B.homeSame;
- if(fin447(s.cash)<fin447(careHome338({country:s.country},h)))return B.homeMoney;
+ const sh=a&&a.mode==='home'?share447(a):0;
+ if(!cashOk447(()=>careHome338({country:s.country},h)*(1-sh)))return B.homeMoney;
  return '';
 }
 function setArr447(mode,h){
@@ -287,6 +319,7 @@ function setArr447(mode,h){
  z.unpaid=0;z.self=null;
  decide447();
  rec447(mode==='place'?'placeOn':'homeOn',{H:h,X:money447(heroPart447(z.a))});
+ if(mode==='place'&&['own','owned'].includes(s.housing?.mode))try{const e=s.log?.[0];if(e&&e.title===T447.rec.placeOn[0])e.text+=T447.rec.placeOwn;}catch(e){}
  return true;
 }
 function stopArr447(){const z=st447(),a=z.a;if(!a)return false;z.a=null;rec447(a.mode==='place'?'stopPlace':'stop');return true;}
@@ -308,7 +341,7 @@ function rows447(){
  let now=z?.self!=null&&!a?R.nowSelf:R.nowNone,note='';
  if(a)now=a.mode==='place'?fill447(R.nowPlace,{X:money447(full447(a))}):fill447(R.nowHome,{H:a.h,X:money447(full447(a))});
  if(a&&share447(a)>0)note=fill447(R.nowSplit,{X:money447(heroPart447(a))});
- if(a&&a.ok===false)note=R.nowPaused;
+ if(a&&tick447()>fin447(a.t0)&&a.paid!==tick447())note=R.nowPaused;
  out.push({label:R.now,value:now,note});
  if(a&&(a.split||[]).length)out.push({label:R.money,value:a.split.map(x=>fill447(R.moneyV,{q:living(x.id),X:money447(full447(a)*fin447(x.share))})).join('; ')});
  const S=typeof cc338==='function'?cc338(s.country):{st:0};
@@ -330,7 +363,7 @@ function opts447(again){
   out.push({label:fill447(B.place,{X:money447(carePlace338({country:s.country}))}),hint:pw?undefined:B.placeHint,disabled:!!pw,why:pw,fn:()=>{setArr447('place',0);save();again();}});
  }
  const kids=kids447().sort((x,y)=>fin447(y.bond)-fin447(x.bond));
- if(op>0)for(const q of kids.slice(0,3)){
+ if(op>0&&!(a&&a.mode==='place'))for(const q of kids.slice(0,3)){
   if(kin447().some(x=>x.id===q.id))continue;
   const why=shiftWhy447(q),key='kin|'+q.id,n=fin447(st447r()?.n?.[key]);
   out.push(chanceOpt436(fill447(B.shift,{q,H:shiftH447()}),'447|'+key+'|'+n,kinOdds447(q),()=>{askShift447(q);save();again();},{word:B.shiftWord,why:why||undefined}));
@@ -367,7 +400,7 @@ window.heroCareMenu447=heroCareMenu447;
 
 // ======================= 2. Справедливость в уходе за родителем 338 =======================
 function hourFull447(P){
- try{const C=cc338(P.country);return 52/12*fin447(C.hr)*fin447(wageM338(P.country))/elder338Cfg.hoursMonth;}catch(e){return 0;}
+ try{return fin447(careHome338(P,1));}catch(e){return 0;}
 }
 function sibs447(P){
  if(!P||typeof parent338!=='function'||!parent338(P))return [];
@@ -443,11 +476,14 @@ function fairAskWhy447(P,q,kind){
  const T=T447.fair,z=st447r(),no=z?.no?.['fair'+kind+'|'+P.id+'|'+q.id];
  if(Number.isFinite(no)&&no>tick447())return fill447(T.askAgain,{X:date447(no)});
  if(kind==='ask'){
-  if(!(q.country===P.country&&(q.city18||'')===(P.city18||'')))return fill447(T.askFar,{q});
   if(!(typeof netNow338==='function'?netNow338(P)>0:fin447(P.aging58?.need)>0))return fill447(T.askNoNeed,{P});
+  // Та же проверка, что у смен 338: город, нагрузка, своя нужда, возраст и силы.
+  try{const w=typeof shiftWhy338==='function'?shiftWhy338(P,q):'';if(w)return w;}catch(e){}
+  try{if(typeof shiftOk338==='function'&&!shiftOk338(P,{id:q.id}))return fill447(T447.btn.shiftBusy,{q});}catch(e){}
  }else{
   const c=typeof splitCare338==='function'?splitCare338(P):null;
   if(!c)return T.askNoCare;
+  if((c.split338||[]).some(x=>x.id===q.id))return fill447(T.payHas,{q});
   try{const w=splitWhy338(P,q);if(w)return w;}catch(e){}
  }
  return '';
@@ -463,7 +499,7 @@ function fairAsk447(P,q,kind){
   const full=typeof shiftHours338==='function'?shiftHours338(P):2,h=res.out==='yes'?full:Math.max(1,Math.floor(full/2));
   P.care338??={};P.care338.kin=(P.care338.kin||[]).filter(x=>x.id!==q.id);delete P.care338.legacy;P.care338.kin.push({id:q.id,h,t});
   try{if(typeof shrinkCare338==='function')shrinkCare338(P);if(typeof closeReqs338==='function')closeReqs338(P);}catch(e){console.error(e);}
-  rec447(res.out==='yes'?'askYes':'askComp',{q,P,H:h});
+  if(typeof shiftOk338!=='function'||shiftOk338(P,{id:q.id}))rec447(res.out==='yes'?'askYes':'askComp',{q,P,H:h});
  }else{
   if(res.out==='no'){rec447('payNo',{q,P});rel447(q,{strain:1});return false;}
   const c=splitCare338(P);if(!c)return false;
@@ -477,7 +513,7 @@ function fairAsk447(P,q,kind){
 function heardOdds447(q){const K=cfg447.fair.sorry;return cl447(K.base+(fin447(q.inner?.trust,50)-50)*K.trust-fin447(q.inner?.strain)*K.strain,K.min,K.max);}
 function heard447(P,q,key,fromSib){
  const z=st447(),t=tick447(),n=fin447(z.n['heard|'+q.id]),ok=chance436(key,heardOdds447(q)).ok;
- z.n['heard|'+q.id]=n+1;
+ z.n['heard|'+q.id]=n+1;z.no['fairheard|'+P.id+'|'+q.id]=t+cfg447.fair.again;
  const f=z.fair[fairKey447(P,q)]??={s:0,st:0,win:-999,pause:-999,t:null},hf=z.fair['P|'+P.id];
  if(ok){rel447(q,{strain:-3,trust:1});s.mood=Math.min(100,fin447(s.mood)+1);f.pause=t+cfg447.fair.pause;if(hf){hf.th=null;hf.h=0;}rec447('heardYes',{q,P});}
  else{rel447(q,{strain:2});rec447('heardNo',{q,P});}
@@ -485,15 +521,17 @@ function heard447(P,q,key,fromSib){
 }
 function fairOpts447(P,again){
  const T=T447.fair,out=[],c=typeof splitCare338==='function'?splitCare338(P):null,z=st447r();
- for(const q of sibs447(P).slice(0,3)){
+ // Сначала те, кто живёт рядом с родителем, потом по близости.
+ const near=q=>q.country===P.country&&(q.city18||'')===(P.city18||'')?1:0;
+ for(const q of sibs447(P).sort((a,b)=>near(b)-near(a)||fin447(b.bond)-fin447(a.bond)).slice(0,3)){
   const w1=fairAskWhy447(P,q,'ask'),o1=persuadeOdds447(q,'fair447'),h=typeof shiftHours338==='function'?shiftHours338(P):2;
   out.push({label:fill447(T.ask,{q,H:h}),hint:w1?w1:o1?fill447(T.odds,o1):undefined,disabled:!!w1,why:w1,noTry351:true,fn:()=>{fairAsk447(P,q,'ask');save();again();}});
-  if(c){
+  if(c&&!(c.split338||[]).some(x=>x.id===q.id)){
    const w2=fairAskWhy447(P,q,'pay'),amt=fin447(c.full338??c.fee)*splitShare338(c);
    out.push({label:fill447(T.pay,{q,X:money447(typeof localAmount16==='function'?localAmount16(amt,P.country):amt)}),hint:w2?w2:o1?fill447(T.odds,o1):undefined,disabled:!!w2,why:w2,noTry351:true,fn:()=>{fairAsk447(P,q,'pay');save();again();}});
   }
-  const n=fin447(z?.n?.['heard|'+q.id]);
-  out.push(chanceOpt436(fill447(T.heard,{q}),'447|heard|'+q.id+'|'+n,heardOdds447(q),()=>{heard447(P,q,'447|heard|'+q.id+'|'+n);save();again();},{word:T.heardWord}));
+  const n=fin447(z?.n?.['heard|'+q.id]),hn=z?.no?.['fairheard|'+P.id+'|'+q.id],hw=Number.isFinite(hn)&&hn>tick447()?fill447(T.heardAgain,{X:date447(hn)}):'';
+  out.push(chanceOpt436(fill447(T.heard,{q}),'447|heard|'+q.id+'|'+n,heardOdds447(q),()=>{heard447(P,q,'447|heard|'+q.id+'|'+n);save();again();},{word:T.heardWord,why:hw||undefined}));
  }
  out.push({label:T.back,fn:()=>{if(typeof circleMenu338==='function'&&on447())circleMenu338(P.id);else if(typeof elderMenu58==='function')elderMenu58(P.id);}});
  return out;
@@ -566,7 +604,7 @@ function kinMonth447(z){
  for(const x of z.kin||[]){
   if(kinOk447(x)){keep.push(x);continue;}
   const q=(s.people||[]).find(r=>r&&r.id===x.id);
-  if(q)rec447('shiftEnd',{q});
+  if(q&&q.alive!==false)rec447('shiftEnd',{q});
  }
  z.kin=keep;
 }
@@ -586,14 +624,13 @@ function month447(){
  const K=cfg447.uncov;
  if(z.u>=K.min){
   z.um=fin447(z.um)+1;
-  if(z.u>=K.moodAt)s.mood=Math.max(0,fin447(s.mood)-K.mood);
-  if(z.um>=K.rec&&!z.hard){z.hard=t;rec447('hard');}
+  if(z.um>=K.rec&&!z.hard){z.hard=t;const P=L.pc>0?L.P:null;if(P)rec447('hardMate',{q:P});else rec447('hard');}
  }else{z.um=0;z.hard=0;}
  try{partnerMonth447(z,L,t);}catch(e){console.error(e);}
  // Новая ступень потребности — окно (если есть кому и чему помочь и очередь свободна).
  const lv=level447(g);
  if(lv<fin447(z.lvl))z.lvl=lv;
- else if(lv>fin447(z.lvl)&&open447()>0&&!(s.pending||[]).length&&t-fin447(z.last,-99)>=cfg447.gap){
+ else if(lv>fin447(z.lvl)&&open447()>0&&!(a&&a.mode==='place'&&a.cc===s.country)&&!(s.pending||[]).length&&t-fin447(z.last,-99)>=cfg447.gap){
   z.lvl=lv;z.last=t;s.pending.push({type:'care447',kind:'need',lvl:lv,t});
  }
  try{fairMonth447(z,t);}catch(e){console.error(e);}

@@ -238,6 +238,34 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!errors.length, '4. без ошибок страницы', errors);
       await ctx.close();
     }
+    // ---------- 4б. Одно правило «хватит ли»: небогатый пенсионер получает помощницу; настроение — слагаемым ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'ru', seed: 4479 });
+      const r = await ev(pg, () => {
+        __old({ age: 86, health: 30 }); st447(); const out = {};
+        const h = 5, price = () => careHome338({ country: s.country }, h), need = needCash447(price);
+        out.need = Math.round(need); out.price = Math.round(price()); out.monthCost = Math.round(c().cost / 12);
+        s.cash = need - 1; out.whyLow = homeWhy447(h);
+        s.cash = need + 1; out.whyOk = homeWhy447(h);
+        // пенсия покрывает помощницу: к началу каждого месяца на счёте снова «плата + небольшой запас»
+        setArr447('home', h); out.ok0 = s.care447.a.ok; out.paid = [];
+        for (let i = 0; i < 3; i++) { s.cash = need + 1; decide447(); s.health = 30; __month(); out.paid.push(s.care447.a.paid === s.clock.ticks); }
+        out.unpaid = s.log.filter(e => e.title === 'Помощница не пришла').length;
+        // настроение: слагаемое обычного уровня и строка 351
+        stopArr447(); for (let i = 0; i < 2; i++) { s.health = 30; __month(); }
+        out.u = s.care447.u; out.part = moodPart447();
+        const M = typeof moodParts351 === 'function' ? moodParts351() : null;
+        out.row = M ? (M.rows || []).find(x => x.k === 'care447') : null; out.sum = M ? Math.abs(M.rows.reduce((n, x) => n + x.v, 0) - moodBase27545()) : null;
+        out.bad = __bad(); return out;
+      });
+      note('4б. ' + JSON.stringify(r).slice(0, 500));
+      check(!r.error && r.need < r.price + r.monthCost * .5 && /меньше платы/.test(r.whyLow || '') && r.whyOk === '', '4б. кнопка и решение — одно правило: плата и небольшой запас (не месяц расходов)', r);
+      check(!r.error && r.ok0 === true && (r.paid || []).every(Boolean) && r.unpaid === 0, '4б. помощница приходит, когда к началу месяца хватает на плату и небольшой запас', r);
+      check(!r.error && r.u >= 2 && r.part < 0 && r.row && r.row.v === r.part && r.sum < 1e-6, '4б. непокрытые часы — слагаемое обычного уровня настроения и строка «Почему настроение такое»', r);
+      check(!r.error && !(r.bad || []).length, '4б. без NaN', r.bad);
+      check(!errors.length, '4б. без ошибок страницы', errors);
+      await ctx.close();
+    }
     // ---------- 5а. Сестра тянет одна — напряжение больше, чем без 447 ----------
     {
       const run = async index => {
@@ -276,8 +304,14 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
         out.th = cands447().filter(c => c.src === 'fair447').length;
         // окно «Кто сколько делает»: уговор — исход = числа на кнопке
         __close(); fairMenu447(M.id); out.fair = __labels(); out.fairText = __modal().slice(0, 400); __close();
+        q.bond = 99;
         const o = persuadeOdds447(q, 'fair447'), expOut = o.r.out; const k0 = (M.care338?.kin || []).length;
         fairAsk447(M, q, 'ask'); out.ask = { exp: expOut, kin: (M.care338?.kin || []).length - k0, rec: s.log[0]?.title };
+        // «Сказать, как вам тяжело» — повтор через fair.again; уже платящему — без «скинуться»
+        heard447(M, q, '447|heard|' + q.id + '|x');
+        out.heardWhy = fairOpts447(M, () => {}).filter(o => /^Сказать, как вам тяжело · /.test(o.label) && o.label.includes(nm447(q))).map(o => !!o.disabled && /снова можно/.test(o.why || ''));
+        const b2 = updateAging58(M); b2.care = { mode: 'servicePlayer', helper: null, hours: 5, fee: 1000, full338: 2000, split338: [{ id: q.id, share: .5, t: s.clock.ticks, miss: 0 }], country: M.country, city: M.city18, status: 'active', until: s.clock.ticks + 60, lastPaid: -1 };
+        out.payWhy = fairAskWhy447(M, q, 'pay'); out.payBtn = fairOpts447(M, () => {}).filter(o => /^Попросить скинуться · /.test(o.label) && o.label.includes(nm447(q))).length;
         out.bad = __bad();
         return out;
       });
@@ -286,6 +320,8 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!r.error && (r.heroRec || []).length === 1 && r.th >= 1, '5. тянете вы — одна запись «Всё на вас · …» и мысль', r);
       check(!r.error && (r.fair || []).some(l => /^Попросить взять смену · /.test(l)) && /(ВЫ|Вы)\n/.test(r.fairText || ''), '5. окно «Кто сколько делает» — кто сколько и уговор', r);
       check(!r.error && r.ask && ((r.ask.exp === 'no' && r.ask.kin === 0) || (r.ask.exp !== 'no' && r.ask.kin === 1)), '5. уговор: исход = числа на кнопке (persuade27586)', r.ask);
+      check(!r.error && (r.heardWhy || []).length >= 1 && r.heardWhy.some(Boolean), '5. «Сказать, как вам тяжело» — повтор не сразу (серая с датой)', r.heardWhy);
+      check(!r.error && /уже скидывается/.test(r.payWhy || '') && r.payBtn === 0, '5. уже скидывается — без второй просьбы скинуться', [r.payWhy, r.payBtn]);
       check(!r.error && !(r.bad || []).length, '5. без NaN', r.bad);
       check(!errors.length, '5. без ошибок страницы', errors);
       await ctx.close();
