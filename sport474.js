@@ -20,10 +20,10 @@
 //    p частная, i международная), у городка и деревни — одна; рейтинг 1–5 по зерну района (`schools474`, только
 //    чтение). Государственная школа героя-ребёнка и ребёнка героя — по району дома: `s.school.d474` / `p.school.d474`
 //    {a — район, i, n — название, r — рейтинг}; переехали в другой район — новая школа и запись. Старое сохранение —
-//    школа, что была при открытии, без рейтинга ({old:1}) до переезда. Рейтинг — оценки за четверть ±(r − 3)·grade и
-//    поступление (admGrade320) ±(r − 3)·adm. «Где хорошая школа» — фильтр «Район» в объявлениях 275.25, строка
+//    школа, что была при открытии, без рейтинга ({old:1}) до переезда. Рейтинг — оценки за четверть подтягиваются к
+//    mid + step·(r − 3) (не сдвиг каждую четверть), поступление (admGrade320) ±(r − 3)·adm. «Где хорошая школа» — фильтр «Район» в объявлениях 275.25, строка
 //    школы на карточке объявления, мысль 277.1 «переехать ради школы».
-// s пишут только ход месяца и кнопки окна; отрисовка не пишет, Math.random игры не тратится (h2752, calm474), верхних
+// s пишут только ход месяца и кнопки окна; отрисовка не пишет, Math.random игры не тратится (h2752), верхних
 // let/var нет. Продолжение 274 снимает s.sport474. Под navigator.webdriver всё — только с window.__sport474On.
 const B474={};
 for(const k of ['autonomousMonth','makeVacancies16','orgRoster271','replaceVacancy23','internalVacancies18','company18',
@@ -40,11 +40,6 @@ function h474(k){return typeof h2752==='function'?h2752('474|'+k):.5;}
 function fin474(v,d=0){v=Number(v);return Number.isFinite(v)?v:d;}
 function cl474(v,a,b){return Math.max(a,Math.min(b,v));}
 function r2_474(v){return Math.round(v*100)/100;}
-function calm474(key,fn){
- const keep=Math.random;let a=Math.floor(h474('calm|'+key)*4294967296)>>>0;
- Math.random=function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
- try{return fn();}finally{Math.random=keep;}
-}
 function given474(p){try{if(typeof given27536==='function')return given27536(p);}catch(e){}return String(p?.name||'').split(' ')[0];}
 function money474(v){return typeof money==='function'?money(v):String(Math.round(v));}
 function yrs474(n){return typeof years==='function'?years(n):n+' лет';}
@@ -81,9 +76,9 @@ if(typeof professions16!=='undefined'&&typeof profession16==='function'&&typeof 
 function athlete474(){return s?.job?.professionId==='athlete';}
 // Генерация вакансий, набор работодателей, отделы компании — без новой профессии (у неё нет вакансий; как до 474).
 // Пока герой сам спортсмен — профессия нужна (profession16 нынешней работы): тогда её вакансии убираются после.
-function without474(fn){
+function without474(fn,always){
  const P=typeof professions16!=='undefined'?professions16:null;
- if(!P||athlete474())return fn();
+ if(!P||(!always&&athlete474()))return fn();
  const at=[];for(let i=P.length-1;i>=0;i--)if(P[i]&&new474.has(P[i].id))at.push([i,P.splice(i,1)[0]]);
  if(!at.length)return fn();
  try{return fn();}finally{for(let j=at.length-1;j>=0;j--)P.splice(at[j][0],0,at[j][1]);}
@@ -96,7 +91,9 @@ function hidden474(fn){
  const keep=[];for(const p of P)if(p&&new474.has(p.id)){keep.push([p,p.field]);p.field='none474';}
  try{return fn();}finally{for(const [p,f] of keep)p.field=f;}
 }
-if(B474.orgRoster271)orgRoster271=function(...a){return without474(()=>B474.orgRoster271.apply(this,a));};
+// 474 по проверке: набор работодателей — без неё всегда (и пока герой спортсмен): иначе хвосты пачек 346–441 не в конце
+// списка, их обёртки свой хвост не снимают, и набор города, посчитанный за карьеру спортсмена, другой.
+if(B474.orgRoster271)orgRoster271=function(...a){return without474(()=>B474.orgRoster271.apply(this,a),true);};
 for(const k of ['replaceVacancy23','internalVacancies18','company18'])
  if(B474[k])window[k]=function(...a){return hidden474(()=>B474[k].apply(this,a));};
 if(B474.makeVacancies16)makeVacancies16=function(...a){
@@ -104,6 +101,10 @@ if(B474.makeVacancies16)makeVacancies16=function(...a){
  try{const x=s&&s.path16?path16():null;if(x&&Array.isArray(x.vacancies)&&x.vacancies.some(v=>v&&new474.has(v.profession)))x.vacancies=x.vacancies.filter(v=>!v||!new474.has(v.profession));}catch(e){console.error(e);}
  return out;
 };
+// Каталог профессий 180 (и «Как стать» 321 из него) и «Куда можно с вашим опытом» 318: вакансий у неё нет — туда
+// ведёт только спортшкола; в списках её нет (пока вы сами не спортсмен).
+if(typeof professionMatches180==='function'){const b=professionMatches180;professionMatches180=function(p,query,vacancy,...r){if(p&&new474.has(p.id)&&!vacancy&&!athlete474())return false;return b.call(this,p,query,vacancy,...r);};}
+if(typeof where318==='function'){const b=where318;where318=function(...a){return without474(()=>b.apply(this,a));};}
 if(B474.adultJobEligible55)adultJobEligible55=function(p,j,...r){if(j&&new474.has(j.id))return false;return B474.adultJobEligible55.call(this,p,j,...r);};
 if(B474.npcEligible27)npcEligible27=function(p,j,...r){if(j&&new474.has(j.id))return false;return B474.npcEligible27.call(this,p,j,...r);};
 
@@ -135,11 +136,12 @@ function consent474(){
  const K=C474.consent,P=heroHomeParents474()[0];
  let p=K.base+(fin474(P?.inner?.affection,50)-50)*K.aff;
  let ty='calm';try{if(P&&typeof parentType289==='function')ty=parentType289(P)||'calm';}catch(e){}
- if(ty==='strict')p+=K.strict;if(ty==='easy'||ty==='soft'||ty==='warm')p+=K.easy;
- let pv=0;try{pv=typeof pov298==='function'?fin474(pov298()):0;}catch(e){pv=0;}
+ if(ty==='strict')p+=K.strict;if(ty==='calm')p+=K.easy;
+ let pv=0;try{pv=typeof pov298==='function'?fin474(pov298()?.step):0;}catch(e){pv=0;}
  if(pv>=2)p+=K.poor;
  return r2_474(cl474(p,K.lo,K.hi));
 }
+function freq474(){try{return typeof freq277==='function'?fin474(freq277('sport474'),1):1;}catch(e){return 1;}}
 function trialP474(rank){const K=C474.trial;return r2_474(cl474(K.base+fin474(rank)*K.k,K.lo,K.hi));}
 function league474(rank,key){const L=C474.lg,r=fin474(rank)+(h474('lg|'+key)-.5)*2*L.noise;return r>=L.cut[1]?2:r>=L.cut[0]?1:0;}
 function waits474(){return (s?.pending||[]).some(q=>q?.type==='sport474')||(s?.director277?.g?.held||[]).some(h=>h?.q?.type==='sport474');}
@@ -177,7 +179,7 @@ function kidDue474(id,t){
  if(!on474())return false;
  const k=z474()?.k?.[id];if(!school474(k,t)||k.paid===t)return false;
  const p=typeof living==='function'?living(id):null;
- if(!p||!own474(p))return false;
+ if(!p||!own474(p)||!(fin474(p.age)<18))return false;
  try{if(typeof childLocal55==='function'&&!childLocal55(p))return false;}catch(e){return false;}
  return true;
 }
@@ -235,21 +237,21 @@ function schools474(id){
  }
  const letters=String(a.schools||'o').split('').filter(ch=>S.r[ch]).slice(0,3);
  if(!letters.length)letters.push('o');
- let oN=0;
+ let oN=0,gN=0;
  return letters.map((ch,i)=>{
   const r=rate(S.r[ch],i);
   let n;
   if(ch==='p')n=fill474(N.priv,{D});
   else if(ch==='i')n=fill474(N.intl,{D});
   else if(num)n=fill474(ch==='g'?N.gym:ch==='s'?N.strong:N.num,{X:no(i)});
-  else n=fill474(ch==='g'||ch==='s'?N.genGym:(oN++?N.gen2:N.gen),{D});
+  else n=fill474(ch==='g'||ch==='s'?(gN++?N.genGym2:N.genGym):(oN++?N.gen2:N.gen),{D});
   return {k:ch,n,r,pub:ch!=='p'&&ch!=='i'};
  });
 }
 function bestPub474(id){return schools474(id).filter(x=>x.pub).reduce((m,x)=>Math.max(m,x.r),0);}
 function homeAreaId474(){try{const a=typeof homeArea288==='function'?homeArea288():null;return a?.id||null;}catch(e){return null;}}
 function pickSchool474(id,who){const L=schools474(id).filter(x=>x.pub);if(!L.length)return null;const i=Math.floor(h474('pk|'+who+'|'+id)*L.length)%L.length;return {a:id,i,n:L[i].n,r:L[i].r};}
-function rated474(sc){const d=sc?.d474;return d&&!d.old&&Number.isFinite(d.r)?d:null;}
+function rated474(sc){const d=sc?.d474;return pubSchool474(sc)&&d&&!d.old&&Number.isFinite(d.r)?d:null;}
 function pubSchool474(sc){return !!sc&&typeof sc==='object'&&(!sc.type||sc.type==='public')&&!sc.left452;}
 function schoolQ474(d){return fill474(X474.school.words[d.r]||'',{})+' ('+fill474(X474.school.rate,{R:d.r})+')';}
 // Ход месяца: школа по району дома; первый месяц — у старого сохранения школа как была.
@@ -267,7 +269,7 @@ function schoolsMonth474(first){
   const n=pickSchool474(id,who);if(!n)return;
   sc.d474=n;
   if(p)rec474(fill474(X474.school.recKid,{N:given474(p)}),fill474(X474.school.recKidText,{N:given474(p),S:n.n,Q:schoolQ474(n)}),'Дети','school474');
-  else rec474(fill474(X474.school.rec,{S:n.n}),fill474(X474.school.recText,{W:X474.school.you,S:n.n,Q:schoolQ474(n)}),'Образование','school474');
+  else rec474(fill474(X474.school.rec,{S:n.n}),fill474(X474.school.recText,{S:n.n,Q:schoolQ474(n)}),'Образование','school474');
  };
  if(s.school&&fin474(s.age)>=6&&fin474(s.age)<18)one(s.school,'player',null);
  for(const p of kids474())if(p.school&&fin474(p.age)>=6)one(p.school,p.id,p);
@@ -277,11 +279,12 @@ if(B474.gradeTerm)gradeTerm=function(a,personId,kind,...r){
  const out=B474.gradeTerm.call(this,a,personId,kind,...r);
  try{
   if(on474()&&kind==='school'&&a&&Number.isFinite(a.grades)&&s){
-   let d=0;const R=rated474(a);
-   if(R)d+=(R.r-3)*C474.school.grade;
+   // 474 по проверке: рейтинг — уровнем, а не сдвигом каждую четверть (сдвиг копился всю школу): оценка подтягивается
+   // к цели школы долей pull разницы; спортшкола — −0,3 за четверть, но не ниже gradeFloor из-за неё.
+   const S=C474.school,R=rated474(a);
+   if(R){const tgt=S.mid+S.step*(R.r-3);a.grades=cl474(a.grades+S.pull*(tgt-a.grades),0,100);}
    const z=z474(),st=personId==='self'?z?.me:z?.k?.[personId];
-   if(st&&st.st==='school')d+=C474.grade;
-   if(d)a.grades=cl474(a.grades+d,0,100);
+   if(st&&st.st==='school'&&a.grades>C474.gradeFloor)a.grades=Math.max(C474.gradeFloor,a.grades+C474.grade);
   }
  }catch(e){console.error(e);}
  return out;
@@ -374,12 +377,12 @@ window.openSchoolHomes474=openSchoolHomes474;
 
 // ---------- 3. Ход месяца ----------
 function grow474(st,tal,skill){
- const R=C474.rank;st.rank=r2_474(cl474(fin474(st.rank)+R.base*(.4+tal)+fin474(skill)*R.skill,0,R.cap));
+ const R=C474.rank,r=fin474(st.rank);st.rank=r2_474(cl474(r+(R.base*(.4+tal)+fin474(skill)*R.skill)*(1-r/R.cap),0,R.cap));
 }
 function compText474(st,key){
  const C=C474.comp,r=fin474(st.rank),lv=r<C.lv[0]?0:r<C.lv[1]?1:2;
  const top=h474('cp|'+key)*100<r?Math.floor(h474('cq|'+key)*3):3+Math.floor(h474('cq|'+key)*2);
- return {L:X474.comp.lv[lv],P:X474.comp.place[top],big:lv>=1&&top<3};
+ return {L:X474.comp.lv[lv],P:X474.comp.place[top],big:lv>=1&&top<3,win:top<3};
 }
 function heroMonth474(t){
  const z=z474();z.me??=null;
@@ -387,7 +390,7 @@ function heroMonth474(t){
  if(!me){
   if(age<C474.inv.age[0]||age>C474.inv.age[1]||!heroHomeParents474().length)return;
   const m=heroClub474();if(!m||heroSessions474()<C474.inv.sessions||talent474('player')<C474.inv.tal)return;
-  if(t-fin474(z.last,-99)<C474.inv.gap||h474('inv|'+t)>=C474.inv.p)return;
+  if(t-fin474(z.last,-99)<C474.inv.gap||h474('inv|'+t)>=C474.inv.p*freq474())return;
   push474({type:'sport474',k:'inv',sp:m.type,t});
   return;
  }
@@ -399,14 +402,22 @@ function heroMonth474(t){
    if(!s.illness)grow474(me,talent474('player'),heroSkill474());
    if(t-fin474(me.comp)>=C474.comp.gap){
     me.comp=t;const R=compText474(me,'h|'+t);
-    rec474(X474.comp.title+' · '+R.L[0].toUpperCase()+R.L.slice(1),fill474(X474.comp.hero,{P:R.P,L:R.L,X:pick474(X474.comp.x,'x|'+t)}));
+    rec474(X474.comp.title+' · '+R.L[0].toUpperCase()+R.L.slice(1),fill474(X474.comp.hero,{P:R.P,L:R.L,X:pick474(X474.comp.x[R.win?0:1],'x|'+t)}));
    }
    if(age>=C474.trial.age&&!me.tr)push474({type:'sport474',k:'trial',t});
   }
  }
  if(me.st==='pro'&&age>=18&&!me.off)offer474(me,t);
+ // 474 по проверке: состояние закрывается — контракт подписан («играет за клуб»), предложение ушло — «позади»;
+ // пауза без взноса в 18 — тоже позади (вернуться взрослому некуда).
+ if(me.st==='pro'&&me.off!=null){
+  const a=(typeof path16==='function'?path16().jobApplications||[]:[]).find(x=>x&&x.id==='sport474-'+me.off);
+  if(athlete474())me.st='job';
+  else if(!a||a.status!=='offered'||t>fin474(a.expires,1e9))me.st='done';
+ }
+ if(me.st==='hold'&&age>=18)me.st='done';
  if(me.job&&!athlete474()&&!me.exT)me.exT=t;
- if(athlete474())me.job=1;
+ if(athlete474()){me.job=1;me.exT=null;}
 }
 function offer474(me,t){
  const P=typeof profession16==='function'?profession16('athlete'):null;if(!P||typeof path16!=='function')return;
@@ -416,9 +427,10 @@ function offer474(me,t){
  const salary=Math.max(1,Math.round(w*C474.lg.pay[lg]));
  const v={id:'vac-sport474-'+t,profession:'athlete',title:P.title,employer:fill474(X474.pro.club,{C:city}),country:cc,city,area:s.housing?.area,
   format:'near',language:(typeof country16!=='undefined'&&country16[cc]||[])[0],allowedCountries:[cc],salary,salaryFull28:salary,fraction28:1,
-  hours28:C474.hoursPro,source:X474.pro.source,contract45:'permanent',experience45:0,sport474:lg};
+  hours28:C474.hoursPro,fullHours28:C474.hoursPro,source:X474.pro.source,contract45:'permanent',experience45:0,sport474:lg};
  path16().jobApplications.push({id:'sport474-'+t,vacancy:v,status:'offered',expires:t+C474.offer,sport474:1});
- rec474(X474.pro.recTitle,fill474(X474.pro.recText,{L:X474.pro.lg[lg],M:money474(salary)}),'Работа');
+ let D='';try{D=typeof untilMonth273==='function'?untilMonth273(t+C474.offer-1):'';}catch(e){D='';}
+ rec474(X474.pro.recTitle,fill474(X474.pro.recText,{L:X474.pro.lg[lg],M:money474(salary),D:D||X474.pro.soon}),'Работа');
 }
 function kidMonth474(p,t){
  const z=z474();z.k??={};
@@ -426,7 +438,7 @@ function kidMonth474(p,t){
  if(!k){
   if(age<C474.inv.age[0]||age>C474.inv.age[1])return;
   const m=kidClub474(p);if(!m||kidSessions474(p)<C474.inv.sessions||talent474(p.id)<C474.inv.tal)return;
-  if(t-fin474(z.last,-99)<C474.inv.gap||h474('invk|'+p.id+'|'+t)>=C474.inv.p)return;
+  if(t-fin474(z.last,-99)<C474.inv.gap||h474('invk|'+p.id+'|'+t)>=C474.inv.p*freq474())return;
   push474({type:'sport474',k:'invk',n:p.id,sp:m.type,t});
   return;
  }
@@ -454,6 +466,12 @@ function month474(){
  if(first&&!s.sport474.fresh)return;
  heroMonth474(t);
  for(const p of kids474())kidMonth474(p,t);
+ // 474 по проверке: выросшие дети (18+) из kids474 выпадают — их состояние закрывается здесь.
+ for(const [id,k] of Object.entries(s.sport474.k||{})){
+  if(!k||(k.st!=='school'&&k.st!=='hold'))continue;
+  const p=typeof living==='function'?living(id):null;
+  if(!p)k.st='done';else if(fin474(p.age)>=18)k.st=k.st==='school'&&k.tr?.ok?'pro':'done';
+ }
 }
 if(B474.autonomousMonth)autonomousMonth=function(...a){
  const out=B474.autonomousMonth.apply(this,a);
@@ -496,7 +514,11 @@ function invWin474(q){
  const I=X474.inv,M=money474(fee474()),sp=q.sp;
  const yes=chOpt474(I.yes,'474|inv|'+q.t,consent474(),wrap474(q,ok=>{
   z.me={st:'no',t:t474()};
-  if(ok){startSchool474(z.me,s.age,t474(),sp);rec474(I.recYes+' · '+spName474(sp),I.recYesText);}
+  if(ok){
+   // 474 по проверке: 10 часов в неделю — новое обязательство, через «Неделя не сходится».
+   const go=()=>{startSchool474(z.me,s.age,t474(),sp);rec474(I.recYes+' · '+spName474(sp),I.recYesText);};
+   if(typeof gate276!=='function'||gate276({label:X474.week,hours:C474.hours,area:'plans',go}))go();
+  }
   else rec474(I.recNo,I.recNoText);
  }),I.yesWord);
  const no={label:I.no,noTry351:true,fn:wrap474(q,()=>{z.me={st:'no',t:t474()};})};
@@ -537,8 +559,9 @@ window.openWin474=openWin474;
 // Окно «Спортшкола» (из «Найти действие»): кто, уровень, взнос; уйти и вернуться.
 function sportList474(){
  const z=z474(),out=[];if(!z)return out;
- if(z.me&&z.me.st&&z.me.st!=='no')out.push({id:'player',st:z.me,name:s.name});
- for(const [id,k] of Object.entries(z.k||{})){const p=typeof living==='function'?living(id):null;if(p&&k&&k.st!=='no')out.push({id,st:k,name:given474(p),p});}
+ const live=x=>x&&['school','hold','pro','job'].includes(x.st);
+ if(live(z.me))out.push({id:'player',st:z.me,name:s.name});
+ for(const [id,k] of Object.entries(z.k||{})){const p=typeof living==='function'?living(id):null;if(p&&live(k)&&fin474(p.age)<18)out.push({id,st:k,name:given474(p),p});}
  return out;
 }
 function sportMenu474(){
@@ -574,13 +597,18 @@ if(B474.fame443)fame443=function(t,...a){
  try{
   if(!on474()||!out||!s)return out;
   const tt=Number.isFinite(t)?t:t474(),v=fameSport474(tt);if(!(v>0))return out;
+  // 474 по проверке: вклад прибавляется к мере (с «тенью» 444 — тем же множителем), а не пересчётом по частям —
+  // иначе срез «Уйти в тень» стирался. Уровень — правилом 443 (big, world, «здесь не знают»).
   const C=cfg443;out.parts.sport=Math.round(v*10)/10;
-  let sc=0;for(const x of Object.values(out.parts))sc+=fin474(x);
-  out.score=Math.round(cl474(sc,0,100)*10)/10;
-  if(z474().me.lg>=2&&athlete474())out.big=true;
+  let k=1;try{if(out.shade&&typeof shadeK444==='function')k=fin474(shadeK444(tt),1);}catch(e){k=1;}
+  out.score=Math.round(cl474(fin474(out.score)+v*k,0,100)*10)/10;
+  const top=z474().me.lg>=2&&athlete474();
+  if(top)out.big=true;
+  // В стране клуба игрока высшей лиги знают (как айдола там, где группа).
+  const here=top||!!(s.idol&&s.idol.stage==='artist'&&s.idol.cc===s.country);
   let lv=0;for(let i=0;i<C.lv.length;i++)if(out.score>=C.lv[i])lv=i+1;
   if(lv>=2&&!out.big)lv=1;if(lv===3&&!out.world)lv=2;
-  if(lv>=2&&fin474(out.local)<C.local.min&&!(s.idol&&s.idol.stage==='artist'))lv=1;
+  if(lv>=2&&fin474(out.local)<C.local.min&&!here)lv=1;
   out.lv=lv;
   out.src=Object.entries(out.parts).filter(([k,x])=>k!=='adj'&&x>=2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,x])=>({k,v:Math.round(x*10)/10,label:(T443.src||{})[k]||k}));
  }catch(e){console.error(e);}

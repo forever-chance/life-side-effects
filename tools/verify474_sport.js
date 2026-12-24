@@ -28,6 +28,17 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
 
+// DOCS=1 — собрать копию текстов для владелицы (docs/plans/sport/texts-474.md) из sport474-data.js и выйти.
+if (process.env.DOCS === '1') {
+  const vm = require('vm'), sb = {}; vm.createContext(sb); vm.runInContext(D('sport474-data.js') + ';this.T474=T474;', sb);
+  const out = ['# Тексты 474 «Спорт и школы по районам»', '', 'Источник — sport474-data.js (T474); копия собирается `DOCS=1 node tools/verify474_sport.js`. Разметка: [м|ж] — герой, <м|ж> — ребёнок, {N} — имя, {M} — сумма, {L} — уровень соревнований, {P} — место, {S} — школа, {W}/{Q} — оценка школы, {D} — срок.', ''];
+  const flat = v => Array.isArray(v) ? v.map(flat).join(' · ') : String(v).replace(/\n/g, ' / ');
+  const walk = (o, pre) => { for (const [k, v] of Object.entries(o)) { const key = pre ? pre + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, key); else out.push('- **' + key + '**: ' + flat(v)); } };
+  walk(sb.T474, '');
+  fs.writeFileSync(path.join(ROOT, 'docs/plans/sport/texts-474.md'), out.join('\n') + '\n');
+  console.log('docs/plans/sport/texts-474.md'); process.exit(0);
+}
+
 async function page(browser, { country = 'ru', seed = 474, gender = 'm', on = true, base = false, age = '18' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
@@ -219,7 +230,16 @@ async function page(browser, { country = 'ru', seed = 474, gender = 'm', on = tr
         const fame = fame443();
         makeVacancies16(); const x = path16();
         const vac = (x.vacancies || []).filter(v => v.profession === 'athlete').length;
-        return { labels, tr, app: { st: st1, sal: app.vacancy.salary, lg: app.vacancy.sport474 }, job, fame: fame.parts.sport, vac, kind: typeof kindOf315 === 'function' ? kindOf315('athlete') : null, title: profession16('athlete') && profession16('athlete').title };
+        // С6: доля ставки контракта — 1 (полная неделя профессионала), «попросить 40 ч» не даёт +33%
+        const frac = s.job && s.job.fraction28, fullH = s.job && s.job.fullHours28;
+        // С3: набор работодателей 271 у спортсмена — тот же, что у другого героя (город не из кэша)
+        const cc = 'de', key = cities.de[cities.de.length - 1], pick = R => JSON.stringify(R);
+        org271.rosters.delete(cc + '|' + key);
+        const r1 = pick(orgRoster271(cc, key));
+        org271.rosters.delete(cc + '|' + key);
+        const job0 = s.job; s.job = null; const r2 = pick(orgRoster271(cc, key)); s.job = job0;
+        __month(); const st474 = s.sport474.me.st;
+        return { labels, tr, app: { st: st1, sal: app.vacancy.salary, lg: app.vacancy.sport474 }, job, fame: fame.parts.sport, vac, kind: typeof kindOf315 === 'function' ? kindOf315('athlete') : null, title: profession16('athlete') && profession16('athlete').title, frac, fullH, roster: r1 === r2, rkey: key, st474 };
       });
       check(r && !r.none && r.tr && r.tr.ok === true && r.labels.some(l => /возьмут — \d+%/.test(l)), '4. просмотр: «возьмут — N%» = исход', r);
       check(r && r.app && r.app.sal > 0 && r.app.lg != null, '4. в 18 — предложение контракта с зарплатой по лиге', r);
@@ -227,6 +247,9 @@ async function page(browser, { country = 'ru', seed = 474, gender = 'm', on = tr
       check(r && r.vac === 0, '4. вакансий профессии в выдаче нет', r);
       check(r && r.kind === 'sport', '4. травма и конец карьеры — 315, группа «спорт»', r);
       check(r && r.fame > 0, '4. «Известность» 443 — вклад спорта', r);
+      check(r && r.frac === 1 && r.fullH === 30, '4. С6: контракт — полная ставка (fullHours28 = часам профессионала)', r);
+      check(r && r.roster === true, '4. С3: набор работодателей 271 у спортсмена тот же, что без него', r);
+      check(r && r.st474 === 'job', '4. М7: после подписания — «играет за клуб», а не «ждёт контракта»', r);
       check(errors.length === 0, '4. без ошибок', errors);
       await ctx.close();
     }
@@ -288,6 +311,46 @@ async function page(browser, { country = 'ru', seed = 474, gender = 'm', on = tr
       check(r && !r.none && r.same, '6. отрисовка, прогноз и окна не пишут в s', r);
       check(r && r.gone, '6. продолжение 274 снимает s.sport474', r);
       check(errors.length === 0, '6. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4747 });
+      const r = await ev(pg, () => {
+        if (typeof grow474 !== 'function') return { none: 1 };
+        __adult({ cashK: 6 }); const k = __kid(10, 'm'); s.sport474 = { v: 474, fresh: 1 }; __month();
+        const rr = Math.random; Math.random = () => .5;
+        const run = (r, sport, g0, n) => { k.school.type = 'public'; k.school.d474 = { a: 'x', i: 0, n: 'Школа', r }; k.school.grades = g0;
+          s.sport474.k = sport ? { [k.id]: { st: 'school', t0: 0, until: 1e6, rank: 30, comp: 0 } } : {};
+          for (let i = 0; i < n; i++) gradeTerm(k.school, k.id, 'school'); return Math.round(k.school.grades * 10) / 10; };
+        let o;
+        try {
+          o = { r5: run(5, false, 60, 200), r2: run(2, false, 90, 200), sp: run(2, true, 46, 200), sp5: run(5, true, 60, 200) };
+          // М3: частная школа — рейтинг прежней государственной не действует
+          k.school.type = 'private'; k.school.d474 = { a: 'x', i: 0, n: 'Школа', r: 5 }; k.school.grades = 60; s.sport474.k = {};
+          const pg0 = k.school.grades; gradeTerm(k.school, k.id, 'school'); o.priv = Math.round((k.school.grades - pg0 - (schools.private.bonus || 0)) * 10) / 10;
+          k.school.type = 'public';
+        } finally { Math.random = rr; }
+        // С2: рост уровня убывает к потолку
+        const a = { rank: 20 }, b = { rank: 95 }; grow474(a, .9, 40); grow474(b, .9, 40);
+        o.dLow = Math.round((a.rank - 20) * 100) / 100; o.dHigh = Math.round((b.rank - 95) * 100) / 100;
+        // С5: ребёнок 18+ — взнос не идёт, состояние закрывается
+        const k2 = __kid(17, 'f'); s.sport474.k[k2.id] = { st: 'school', t0: s.clock.ticks - 30, until: s.clock.ticks + 20, rank: 40, comp: s.clock.ticks, tr: { ok: false } };
+        k2.age = 18; o.due18 = kidDue474(k2.id, s.clock.ticks + 1); __month(); o.st18 = s.sport474.k[k2.id].st;
+        // С4: «тень» 444 действует и с вкладом спорта
+        s.job = { professionId: 'athlete', title: 'x' }; s.sport474.me = { st: 'job', lg: 2, job: 1 };
+        window.__fame444On = 1; const F1 = fame443();
+        const keep = shadeK444; shadeK444 = () => .5; let F2; try { F2 = fame443(); } finally { shadeK444 = keep; }
+        s.job = null;
+        o.f1 = F1.score; o.f2 = F2.score; o.sport = F2.parts.sport; o.shade = !!F2.shade;
+        return o;
+      });
+      check(r && !r.none && r.r5 >= 70 && r.r5 <= 76 && r.r2 >= 55 && r.r2 <= 61, '7. С1: оценки подтягиваются к уровню школы, а не уходят к 0/100 (рейтинг 5 — около 73, 2 — около 58)', r);
+      check(r && r.sp >= 45 && r.sp5 < r.r5 && r.r5 - r.sp5 < 5, '7. С1: спортшкола — немного ниже и не ниже 45 из-за неё', r);
+      check(r && Math.abs(r.priv) < .01, '7. М3: в частной школе рейтинг района не действует', r);
+      check(r && r.dLow > r.dHigh * 4 && r.dHigh < .2, '7. С2: рост уровня спортшколы убывает к потолку', r);
+      check(r && r.due18 === false && r.st18 === 'done', '7. С5: ребёнку 18+ взнос не идёт, спортшкола позади', r);
+      check(r && r.shade && r.sport > 0 && Math.abs(r.f2 - r.f1 * .5) <= .3, '7. С4: «Уйти в тень» 444 режет и вклад спорта', r);
+      check(errors.length === 0, '7. без ошибок', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }
