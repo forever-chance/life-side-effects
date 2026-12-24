@@ -108,7 +108,7 @@ async function born(pg, country = 'es', age = '30') {
       // сумма
       saveMenu314?.();
       out.amtLabels = __labels();
-      out.opts = typeof options314 === 'function' ? options314().map(o => ({ w: o.what, a: o.amt, why: o.why })) : null;
+      out.opts = typeof options314 === 'function' ? options314().filter(o => !['uni', 'care', 'wed', 'biz'].includes(o.what) /* 455: свои цели со своими причинами — проверяет verify455 */).map(o => ({ w: o.what, a: o.amt, why: o.why })) : null;
       out.pure2 = SNAP() === before;
       __click(/^Запас на 6 месяцев/);
       out.termLabels = __labels();
@@ -232,7 +232,7 @@ async function born(pg, country = 'es', age = '30') {
     const d = await ev(pg, () => {
       const out = {};
       s.cash = 1e9;
-      out.have = options314().every(o => /уже есть/.test(o.why));
+      out.have = options314().filter(o => !['uni', 'care', 'wed', 'biz'].includes(o.what) /* 455 */).every(o => /уже есть/.test(o.why));
       s.cash = 1000;
       const o = options314().find(x => x.what === 'm3');
       setSave314(o, 12); if ($('#modal').open) closeModal();

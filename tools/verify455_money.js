@@ -202,10 +202,12 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
         for (let i = 0; i < 24; i++) { s.clock.ticks++; at(.6); life455(); }
         out.exHi = s.money455.ex; out.ceilHi = healthCeiling259();
         const s0 = P.inner.strain, m0 = s.mood, L0 = s.log.length;
-        s.clock.ticks++; at(.1); life455();
+        s.clock.ticks++; at(.1); life455(); out.first = (P.why27547 || []).length;
+        s.clock.ticks++; at(.1); life455(); s.clock.ticks++; at(.1); life455();
         out.strain1 = (P.why27547 || []).filter(x => x[1] === 'money').reduce((n, x) => n + x[2], 0); out.why = (P.why27547 || []).map(x => x[1]); out.mood1 = s.mood - m0;
         out.rec = s.log.slice(0, s.log.length - L0).map(e => e.title);
         const w1 = (P.why27547 || []).length; s.clock.ticks++; at(.1); life455(); out.strain2 = (P.why27547 || []).length - w1;
+        const tl = s.money455.tl, w2 = (P.why27547 || []).length; life455(); out.guard = s.money455.tl === tl && (P.why27547 || []).length === w2;
         out.cands = typeof candidateList2771 === 'function' ? candidateList2771().filter(c => c.src === 'money455').length : -1;
         for (let i = 0; i < 30; i++) { s.clock.ticks++; at(.1); life455(); }
         out.exLow = s.money455.ex; out.ep = s.money455.ep;
@@ -218,10 +220,10 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       if (!r || r.error || r.none) check(false, '3. уровень жизни и близкие', r);
       else {
         check(Math.abs(r.exHi - .6) < .01 && r.strain1 > 0 && r.why.includes('money') && r.mood1 < 0 && r.rec.includes('Пришлось ужаться'), '3. уровень резко ниже привычного: напряжение партнёра с причиной «деньги», настроение, запись', r);
-        check(r.strain2 === 0 && r.cands === 1, '3. раз в квартал, а не каждый месяц; мысль 277.1 в начале спада', r);
+        check(r.first === 0 && r.strain2 === 0 && r.cands === 1 && r.guard, '3. спад — по среднему и не в первый же месяц; раз в квартал; мысль 277.1; второй вызов в тот же тик ничего не меняет', r);
         check(r.exLow < .2 && r.ep == null && r.capOk, '3. за год дома привыкают к новому уровню; за год — не больше предела', r);
         check(r.up > 0, '3. уровень выше привычного — коротко радует', r);
-        check(r.ceilHiD === 1 && r.ceilLow === -2 && r.pure && r.rand === 0, '3. потолок здоровья: высокий уровень +1, полгода впритык −2; чтение не пишет', r);
+        check(r.ceilHiD === 0 && r.ceilLow === -2 && r.pure && r.rand === 0, '3. потолок здоровья: высокий уровень — без прибавки (смертность без прогона не трогаем), полгода впритык −2; чтение не пишет', r);
       }
       check(!errors.length, '3. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
@@ -241,7 +243,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
         out.list = list.map(o => ({ w: o.what, amt: o.amt, why: o.why, hint: o.hint }));
         const progs = programs16.filter(p => p.country === s.country && p.level === 'bachelor');
         const med = a => { a = a.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
-        out.uniWant = nice314(med(progs.map(p => tuition16(p) * p.months)), true);
+        const hi = careers.filter(c => c.path === 'Высшее образование' && c.months > 0); out.uniWant = nice314(med(hi.map(c => tuitionFee(c.id, s.country) * c.months)), true);
         out.careWant = nice314(carePlace338(mom) * 12, true);
         out.wedWant = nice314(wedQuote27580('party', 50).total, true);
         const bz = bizOpts385(); out.bizWant = bz.length ? nice314(bz[Math.floor(bz.length / 2)].cost, true) : 0;
@@ -255,7 +257,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       });
       if (!r || r.error || r.none) check(false, '4. крупные цели', r);
       else {
-        check(r.uni === r.uniWant && r.care === r.careWant && r.wed === r.wedWant && r.biz === r.bizWant && r.uni > 0 && r.care > 0 && r.wed > 0 && r.biz > 0, '4. суммы целей — из функций, которые потом спишут (tuition16, carePlace338, wedQuote27580, enterpriseQuote152)', r);
+        check(r.uni === r.uniWant && r.care === r.careWant && r.wed === r.wedWant && r.biz === r.bizWant && r.uni > 0 && r.care > 0 && r.wed > 0 && r.biz > 0, '4. суммы целей — из функций, которые потом спишут (tuitionFee, carePlace338, wedQuote27580, enterpriseQuote152)', r);
         check(r.pure && r.rand === 0, '4. список целей не пишет и случайных чисел не тратит', r);
         check(r.set && r.goalName === 'Уход за родителями' && /Накоплено/.test(r.word || '') && r.ik === 'w' && r.need > 0 && r.textKey === 'saveUni', '4. цель ставится, прогресс «Накоплено N из M», индекс — зарплаты', r);
       }
@@ -299,7 +301,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
         const b = SNAP(), rr = __rand(); investMenu378(); out.inv = __labels(); __close(); depMenu455(); out.dep = __labels(); out.text = __modal(); __close(); rentMenu455(); out.rent = __modal(); __close();
         out.pure = SNAP() === b; out.rand = rr();
         const c0 = s.cash; depMenu455(); out.click = __click(/^Положить · /); __close(); out.spent = c0 - s.cash;
-        const c1 = s.cash; depMenu455(); __click(/^Забрать досрочно · /); __close(); out.back = s.cash - c1; out.left = s.money455.dep.length;
+        const c1 = s.cash; depMenu455(); __click(/^Забрать досрочно · /); out.ask = /Забрать вклад досрочно/.test(__modal()); __click(/^Забрать · /); __close(); out.back = s.cash - c1; out.left = s.money455.dep.length;
         out.recs = s.log.slice(0, 4).map(e => e.title);
         out.find = actionCatalog24().some(a => a.id === 'dep455');
         return out;
@@ -308,9 +310,84 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       else {
         check(r.inv.includes('Срочный вклад') && r.inv.some(l => /^Сдача жилья/.test(l)) && r.dep.some(l => /^Положить · /.test(l)) && /проценты пропадают/.test(r.text) && /Сдавать нечего/.test(r.rent), '6. «Вложения» — «Срочный вклад» и «Сдача жилья»; окна вклада и сдачи', r);
         check(r.pure && r.rand === 0, '6. окна не пишут и случайных чисел не тратят', r);
-        check(r.click && r.spent > 0 && Math.abs(r.back - r.spent) < 1 && r.left === 0 && r.recs.includes('Срочный вклад закрыт досрочно') && r.find, '6. положить — со счёта, досрочно — вернулось целиком без процентов; «Найти действие»', r);
+        check(r.click && r.spent > 0 && Math.abs(r.back - r.spent) < 1 && r.left === 0 && r.ask && r.recs.includes('Срочный вклад закрыт досрочно') && r.find, '6. положить — со счёта, досрочно — с подтверждением, вернулось целиком без процентов; «Найти действие»', r);
       }
       check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(8)) {
+      // B1, M1, M2, M4: настоящие месяцы — сдача с ремонтами, партнёр дома, большой запас; герой у родителей; ремонт без денег.
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4558 });
+      const r = await ev(pg, (src) => {
+        eval(src);
+        const out = {};
+        __adult(35, { cashK: 40 }); if (typeof life455 !== 'function') return { none: true };
+        const P = __partner(); P.cohabit = true;
+        const T = s.clock.ticks, E = c().cost / 12, h = k => h2752(k);
+        // жильё с ремонтом в каждом году
+        let reps = 0;
+        for (let i = 0; i < 3; i++) s.properties.push({ id: 'home-t455-r' + i, country: s.country, city: residenceCity(), area: 'center', kind: 'flat', price: E * 12 * 10, rented: true });
+        const L0 = s.log.length;
+        for (let i = 0; i < 36; i++) { __month(); reps += s.log.filter(e => /^Ремонт после жильцов/.test(e.title)).length; }
+        const logs = s.log.slice(0, s.log.length - L0).map(e => e.title);
+        out.reps = logs.filter(t => /^Ремонт после жильцов/.test(t)).length; out.ep = logs.filter(t => t === 'Пришлось ужаться').length;
+        out.money = (P.why27547 || []).filter(x => x[1] === 'money').length;
+        // M1: месяц не начался (очередь) — уровень жизни не считается
+        const tl = s.money455.tl, lo = s.money455.lo; s.pending = [{ type: 'x455test' }]; try { advanceMonth(); } catch (e) {} s.pending = []; out.m1 = s.money455.tl === tl && s.money455.lo === lo;
+        // M4: ремонт без денег — счёт, не минус
+        s.cash = 5; const id = 'home-t455-m4';
+        let tk = null; for (let i = 0; i < 40000 && tk == null; i++) { const t = s.clock.ticks + 1; const q = 'home-t455-m4-' + i; if (h('455|vac|' + q + '|' + t) < cfg455.rent.vac && h('455|rep|' + q + '|' + t) < cfg455.rent.rep / cfg455.rent.vac) tk = q; }
+        s.properties = s.properties.filter(p => !p.id.startsWith('home-t455-r'));
+        s.properties.push({ id: tk, country: s.country, city: residenceCity(), area: 'center', kind: 'flat', price: E * 12 * 10, rented: true });
+        s.job = null; __month();
+        out.m4cash = s.cash; out.m4bill = (s.debts || []).some(d => d.type === 'bill32' && /Ремонт после жильцов/.test(d.creditor32 || ''));
+        // M2: у родителей без трат на себя — потолок не падает
+        s.money455.lo = 0; s.cash = 0; s.housing.mode = 'parents';
+        for (let i = 0; i < 8; i++) { s.clock.ticks++; s.lifestyle282.tick = s.clock.ticks; s.lifestyle282.paid = 0; life455(); }
+        out.m2 = s.money455.lo;
+        out.bad = __bad();
+        return out;
+      }, 'var setupRent=' + setupRent.toString());
+      if (!r || r.error || r.none) check(false, '8. разовые траты и содержание', r);
+      else {
+        check(r.reps > 0 && r.ep === 0 && r.money === 0, '8. сдача с ремонтами при большом запасе — ни одного «Пришлось ужаться» (ремонтов ' + r.reps + ')', r);
+        check(r.m1, '8. месяц не начался (очередь) — уровень жизни не считается', r);
+        check(r.m4cash >= 0 && r.m4bill, '8. ремонт без денег — счёт на остаток, не минус на счёте', r);
+        check(r.m2 === 0, '8. у родителей «без трат на себя» — не повод для потолка здоровья', r);
+        check(!r.bad.length, '8. NaN нет', r.bad);
+      }
+      check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(9)) {
+      // M3: доля жилья близких — прогноз денег родителя (preMonth301) и monthlyBudget видят ту же цену, что месяц.
+      const { pg, ctx, errors } = await page(browser, { country: 'tr', seed: 4559 });
+      const r = await ev(pg, () => {
+        const out = {};
+        __adult(30, { cashK: 6 }); if (typeof shares455 !== 'function') return { none: true };
+        const mom = person('Мать', 62, 'f', s.country); mom.role = 'Мать'; mom.alive = true; s.people.push(mom); mom.privateCash = c().cost * 5;
+        const q = { id: 'h455m', country: s.country, city: residenceCity(), area: 'suburb', kind: 'flat', price: c().cost * 8, rented: false };
+        const a = addNPCProperty58(mom, q, { [mom.id]: .5, player: .5 }); a.property.y294 = s.year - 6;
+        const t = s.clock.ticks + 1, m0 = mom.privateCash;
+        out.pre = m0 - preMonth301(mom, m0, t);
+        const keep = s.cash; npcAssetsMonth58(); out.real = m0 - mom.privateCash; out.heroPaid = keep - s.cash;
+        a.lastPay = -1; mom.privateCash = m0; s.cash = keep;
+        const b0 = monthlyBudget().cost; out.mbDelta = at27514(1, shares455) - sharesOld455();
+        window.__money455On = 0; const b1 = monthlyBudget().cost; window.__money455On = 1;
+        out.mb = b0 - b1;
+        out.k = hRatio294(a.property);
+        out.fc = __fcFact(6);
+        return out;
+      });
+      if (!r || r.error || r.none) check(false, '9. доля жилья близких', r);
+      else {
+        check(Math.abs(r.pre - r.real) < .5 && r.pre > 0, '9. прогноз денег родителя (preMonth301) = месяц (' + Math.round(r.pre) + ' / ' + Math.round(r.real) + ')', r);
+        check((process.env.INF === 'off' ? Math.abs(r.mb) < .5 : r.mb > 0 && r.mb <= r.mbDelta + .5), '9. monthlyBudget — доля по цене с ростом жилья (+' + Math.round(r.mb) + ', часть разницы берёт на себя образ жизни 282)', r);
+        check(fcOk(r.fc), '9. прогноз на 6 месяцев = факт с долей жилья близких', fcShow(r.fc));
+      }
+      check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
 

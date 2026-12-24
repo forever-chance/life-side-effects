@@ -22,7 +22,7 @@
 const B455={};
 for(const k of ['advanceMonth','autonomousMonth','rentOut27514','propertyRental41','lines27514','forecast27514','monthlyBudget','npcAssetsMonth58',
  'healthCeiling259','options314','textKey314','investMenu378','financeBuild2734','actionCatalog24','candidateList2771','still2771','acts2771',
- 'finalizePlayerEstate58','estateNow27582','have314','snap277','moodMoney344','needy283','transformLife274'])
+ 'finalizePlayerEstate58','estateNow27582','have314','snap277','moodMoney344','needy283','transformLife274','preMonth301','need314','povp298','capital379'])
  B455[k]=typeof window[k]==='function'?window[k]:null;
 const C455=cfg455,T455x=T455;
 // Память страницы (не в сохранении): окно месячного расчёта жилья, ход месяца, срок вклада в окне.
@@ -99,7 +99,13 @@ function rentMonth455(){
   if(x.vac){
    try{log(T455x.rent.vacRec,fill455(T455x.rent.vacText,{C:city}),'Недвижимость');}catch(e){}
    if(x.cost>0){
-    s.cash-=x.cost;s.clock.spent=fin455(s.clock.spent)+x.cost;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=x.cost;
+    /* 455: ремонт — обязательный счёт, как содержание объекта в housing.js: не хватило денег — счёт bill32 на остаток;
+       у наследника до 18 — как housing.js: деньгами, если хватает */
+    let paid=0;
+    if(s.age>=18&&typeof livingBill32==='function'){paid=livingBill32('maintenance',x.cost,'Ремонт после жильцов · '+x.p.id);try{if(typeof recordExpense39==='function')recordExpense39('maintenance',city+' · ремонт после жильцов',x.cost,paid);}catch(e){}}
+    else if(typeof spend231==='function'&&spend231(x.cost,'housing'))paid=x.cost;
+    else continue;
+    s.clock.spent=fin455(s.clock.spent)+paid;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=paid;
     const z=st455();z.rep=fin455(z.rep)+x.cost;
     rec455(fill455(T455x.rent.rep,{C:city}),fill455(T455x.rent.repText,{S:money455(x.cost)}),true);
    }
@@ -116,7 +122,8 @@ if(B455.autonomousMonth)autonomousMonth=function(...a){
  const go=on455()&&s&&!s.dead,had=!!s?.tax266,before=had?fin455(s.tax266.rent):0;
  const out=B455.autonomousMonth.apply(this,a);
  try{
-  if(go&&s&&!s.dead&&Z455.rent&&Z455.rent.t===t455()&&Z455.rent.any&&typeof tax266==='function'&&(had||Z455.rent.tax>0))tax266().rent=before+Z455.rent.tax;
+  if(go&&s&&!s.dead)try{life455();}catch(e){console.error(e);}
+  if(go&&s&&!s.dead&&Z455.rent&&Z455.rent.t===t455()&&Z455.rent.any&&typeof tax266==='function')tax266().rent=before+Z455.rent.tax;
  }catch(e){console.error(e);}
  return out;
 };
@@ -130,13 +137,20 @@ function shares455(){
  return estates58().assets.filter(a=>a.type==='property'&&!a.inPlayer&&(a.owners.player||0)>0)
   .reduce((n,a)=>n+(typeof localAmount16==='function'?localAmount16(a.property.price*hr455(a.property)*(a.property.kind==='house'?.00065:.0004)*a.owners.player,a.property.country):0),0);
 }
-if(B455.npcAssetsMonth58)npcAssetsMonth58=function(...a){
- if(!on455()||!s||typeof hRatio294!=='function')return B455.npcAssetsMonth58.apply(this,a);
+// Цена записи на время платежа (и прогноза денег родителя preMonth301) — с ростом жилья; после — прежняя.
+function hrPrices455(fn){
+ if(!on455()||!s||typeof hRatio294!=='function')return fn();
  const keep=[];
  try{for(const x of (s.estates58?.assets||[]))if(x&&x.type==='property'&&!x.inPlayer&&x.property){const k=hr455(x.property);if(k!==1){keep.push([x.property,x.property.price]);x.property.price=x.property.price*k;}}}catch(e){console.error(e);}
- try{return B455.npcAssetsMonth58.apply(this,a);}
- finally{for(const [p,v] of keep)p.price=v;}
-};
+ try{return fn();}finally{for(const [p,v] of keep)p.price=v;}
+}
+function sharesOld455(){
+ if(!s?.estates58||typeof estates58!=='function')return 0;
+ return estates58().assets.filter(a=>a.type==='property'&&!a.inPlayer&&(a.owners.player||0)>0)
+  .reduce((n,a)=>n+(typeof localAmount16==='function'?localAmount16(a.property.price*(a.property.kind==='house'?.00065:.0004)*a.owners.player,a.property.country):0),0);
+}
+if(B455.npcAssetsMonth58)npcAssetsMonth58=function(...a){return hrPrices455(()=>B455.npcAssetsMonth58.apply(this,a));};
+if(B455.preMonth301)preMonth301=function(...a){return hrPrices455(()=>B455.preMonth301.apply(this,a));};
 
 // =====================================================================================================================
 // 3b. Срочный вклад
@@ -154,6 +168,15 @@ function depNet455(d){return (depVal455(d)-depTax455(d))*fx455(d.cc);}
 function depEff455(d){return Math.max(fin455(d.t1),restT455()+1);}
 function depDue455(t=t455()){let v=0;for(const d of rd455()?.dep||[])if(depEff455(d)===t)v+=depNet455(d);return v;}
 function depSum455(){let v=0;for(const d of rd455()?.dep||[])v+=fin455(d.amt)*fx455(d.cc);return v;}
+// Вклад на сегодня: положенное и набежавшие проценты (налог с них удержан) — так банк отдаёт его наследникам.
+function depNow455(){
+ let v=0;const t=t455();
+ for(const d of rd455()?.dep||[]){
+  const el=Math.max(0,Math.min(fin455(d.m),t-fin455(d.t0))),g=fin455(d.amt)*(Math.pow(1+fin455(d.r)/100,el/12)-1);
+  v+=(fin455(d.amt)+g*(1-fin455(typeof taxRate266==='function'?taxRate266(d.cc):.13)))*fx455(d.cc);
+ }
+ return v;
+}
 function depMonth455(){
  const z=rd455();if(!z||!z.dep?.length)return;
  const t=t455();
@@ -184,6 +207,15 @@ function depClose455(id){
  try{save();}catch(e){}
  return true;
 }
+// Месяц обязательных расходов (строки «Уходит» без образа жизни и разовых строк) — как запас 282 на два месяца.
+function must455(){try{return (lines27514().out||[]).filter(l=>l&&l.id!=='lifestyle'&&!l.once).reduce((n,l)=>n+fin455(l.v),0);}catch(e){return E455();}}
+function closeAsk455(id){
+ const T=T455x.dep,d=rd455()?.dep?.find(x=>x.id===id);if(!d){depMenu455();return;}
+ const v=fin455(d.amt)*fx455(d.cc),p=Math.max(0,depNet455(d)-v);
+ show(T.closeTitle,fill455(T.closeText,{D:date455(depEff455(d)),S:money455(v),P:money455(p)}),[
+  {label:fill455(T.closeYes,{S:money455(v)}),fn:()=>{depClose455(id);depMenu455();}},
+  {label:T.closeNo,fn:()=>depMenu455()}]);
+}
 function nice455(v){v=fin455(v);if(v<=0)return 0;const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.max(1,Math.round(v/p)*p);}
 function depMenu455(){
  if(!s||!on455())return;
@@ -194,11 +226,12 @@ function depMenu455(){
  for(const k of C455.dep.put){
   const v=nice455(E*k),why=young||(n>=C455.dep.max?fill455(T.maxWhy,{N:n}):cash+.001<v?fill455(T.putWhy,{S:money455(cash)}):'');
   const d={amt:v,r,m,cc:s.country};
-  opts.push({label:fill455(T.put,{S:money455(v)}),disabled:!!why,why,hint:why||fill455(T.putHint,{R:pct455(r),Y:yrs455(m),N:money455(depNet455(d))}),fn:()=>{depOpen455(v,m);depMenu455();}});
+  const low=cash-v<2*must455()?T.putLow:'';
+  opts.push({label:fill455(T.put,{S:money455(v)}),disabled:!!why,why,hint:why||fill455(T.putHint,{R:pct455(r),Y:yrs455(m),N:money455(depNet455(d))})+low,fn:()=>{depOpen455(v,m);depMenu455();}});
  }
  for(const d of z?.dep||[]){
   const v=fin455(d.amt)*fx455(d.cc);
-  opts.push({label:fill455(T.close,{S:money455(v)}),hint:fill455(T.closeHint,{S:money455(v)}),fn:()=>{depClose455(d.id);depMenu455();}});
+  opts.push({label:fill455(T.close,{S:money455(v)}),hint:fill455(T.closeHint,{S:money455(v)}),fn:()=>closeAsk455(d.id)});
  }
  opts.push({label:T.back,fn:()=>{if(typeof investMenu378==='function')investMenu378();}});
  const rows=(z?.dep||[]).map(d=>fill455(T.row,{D:date455(depEff455(d))})+': '+fill455(T.rowV,{S:money455(fin455(d.amt)*fx455(d.cc)),R:pct455(d.r),N:money455(depNet455(d))}));
@@ -230,7 +263,7 @@ function innerLines455(L){
  try{
   if(!L||!Array.isArray(L.out)||!on455()||!s||s.dead)return L;
   const t=t455();
-  for(const x of rentList455(t))if(x.cost>=.5)L.out.push({id:'rep455',label:fill455(T455x.rent.repLine,{C:x.p.city||''}),v:x.cost,note:fill455(T455x.rent.repNote,{K:C455.rent.repK})});
+  for(const x of rentList455(t))if(x.cost>=.5)L.out.push({id:'rep455',once:true,label:fill455(T455x.rent.repLine,{C:x.p.city||''}),v:x.cost,note:fill455(T455x.rent.repNote,{K:C455.rent.repK})});
   const sh=L.out.find(l=>l&&l.id==='shares');
   if(sh){const v=shares455();if(v>=0)sh.v=v;}
  }catch(e){console.error(e);}
@@ -274,7 +307,9 @@ if(B455.forecast27514)forecast27514=function(n=6,...rest){
  try{
   if(on455()&&s&&!s.dead&&Array.isArray(out))for(const row of out){
    if(!Array.isArray(row.notes))continue;
-   const r=at27514(row.k,()=>({vac:rentList455(t455()).filter(x=>x.vac).map(x=>x.p.city||''),dep:adult455()?depDue455():0}));
+   const r=at27514(row.k,()=>{const L=rentList455(t455());return {any:L.length>0,vac:L.filter(x=>x.vac).map(x=>x.p.city||''),dep:adult455()?depDue455():0};});
+   /* 455: месяц простоя — не конец сдачи: прежняя пометка «сдача жилья закончилась» (строка аренды пропала) снимается */
+   if(r.any){const i=row.notes.indexOf('сдача жилья закончилась');if(i>=0)row.notes.splice(i,1);}
    for(const c of r.vac)row.notes.push(fill455(T455x.rent.vacNote,{C:c}));
    if(r.dep>=.5)row.notes.push(fill455(T455x.dep.note,{S:money455(r.dep)}));
   }
@@ -283,6 +318,13 @@ if(B455.forecast27514)forecast27514=function(n=6,...rest){
 };
 if(B455.monthlyBudget)monthlyBudget=function(...a){
  const b=B455.monthlyBudget.apply(this,a);
+ try{
+  /* 455: доля жилья близких — estates58 считал по цене записи; месяц платит по цене с ростом жилья */
+  if(b&&on455()&&s&&!s.dead&&s.estates58&&typeof at27514==='function'){
+   const d=at27514(1,shares455)-sharesOld455();
+   if(Math.abs(d)>=.01){b.cost=fin455(b.cost)+d;if(Number.isFinite(b.free))b.free-=d;}
+  }
+ }catch(e){console.error(e);}
  try{
   if(b&&on455()&&s&&!s.dead&&s.age>=18&&typeof at27514==='function'&&!(typeof quiet282!=='undefined'&&quiet282>0)){
    const r=at27514(1,()=>({rent:rentOut27514(),rep:repOut455(t455()),dep:depDue455()}));
@@ -315,16 +357,41 @@ function level455(){
  return fin455(st.paid)*k/E455();
 }
 function strainYear455(z,t){return (z.ds||[]).filter(x=>t-x[0]<12).reduce((n,x)=>n+fin455(x[1]),0);}
+// Содержат ли героя: живёт у родителей или у близкого, или партнёр, с которым живёте, несёт общие расходы — тогда
+// «без трат на себя» не значит «впритык».
+function kept455(){
+ const h=s.housing||{};
+ if(['parents','host'].includes(h.mode))return true;
+ try{
+  const P=typeof currentPartner==='function'?currentPartner():null;
+  if(P&&P.alive!==false&&typeof livesWith75==='function'&&livesWith75(P)){
+   if(typeof partner27514==='function'&&fin455(partner27514())>0)return true;
+   if(fin455(P.privateCash)*fx455(P.country||s.country)>=E455())return true;
+  }
+ }catch(e){}
+ return false;
+}
+// Запас героя: счёт, срочные вклады и вложения 378 (чистая стоимость «продать всё»).
+function stock455(){return fin455(s.cash)+depSum455()+(s.invest378&&typeof liq378==='function'?fin455(liq378()):0);}
+// Месяц уровня жизни — в конце месяца (обёртка autonomousMonth): образ жизни 282 уже списан. Один раз за тик.
+// Уровень — среднее за последние months месяцев (разовая обязательная трата — ремонт, свадьба — режет один месяц и в
+// среднем почти не видна); спад — когда среднее ниже drop × ожидания below месяцев подряд.
 function life455(){
  if(!adult455()||!s.lifestyle282)return;
- const r=level455();if(r==null)return;
+ const r0=level455();if(r0==null)return;
  const z=st455(),t=t455(),L=C455.life;
- // Здоровье: последний уровень и полгода без трат на себя и почти без запаса.
+ if(z.tl===t)return;
+ z.tl=t;
+ z.rs=[...(z.rs||[]),Math.round(r0*1000)/1000].slice(-L.months);
+ const r=z.rs.reduce((n,x)=>n+x,0)/z.rs.length;
+ // Здоровье: полгода подряд без трат на себя и почти без запаса — если вас не содержат.
  z.r=Math.round(r*1000)/1000;
- z.lo=r<.005&&fin455(s.cash)<L.health.lowCash*E455()?fin455(z.lo)+1:0;
+ z.lo=r0<.005&&!kept455()&&stock455()<L.health.lowCash*E455()?fin455(z.lo)+1:0;
  if(z.ex==null){z.ex=r;z.t0=t;return;}
  const F=family455();
- if(F.any&&z.ex>=L.min&&r<z.ex*L.drop){
+ const low=F.any&&z.ex>=L.min&&r<z.ex*L.drop;
+ z.bc=low?fin455(z.bc)+1:0;
+ if(low&&z.bc>=L.below){
   if(!(t-fin455(z.dn,-999)<L.gap)){
    z.dn=t;
    const left=Math.max(0,L.cap-strainYear455(z,t)),n=Math.min(L.strain,left);
@@ -342,7 +409,7 @@ function life455(){
     rec455(T455x.life.rec,fill455(T455x.life.recText[key],{N:nm}),true);
    }
   }
- }else if(z.ep!=null&&r>=z.ex*L.drop)z.ep=null;
+ }else if(z.ep!=null&&!low)z.ep=null;
  if(r>=L.min&&r>z.ex*L.rise&&!(t-fin455(z.up,-999)<L.upGap)){
   z.up=t;
   s.mood=typeof clamp==='function'?clamp(s.mood+L.up):s.mood+L.up;
@@ -363,12 +430,12 @@ if(B455.healthCeiling259)healthCeiling259=function(...a){
  }catch(e){console.error(e);return v;}
 };
 
-// Ход месяца: снимок начала (для срока вклада) и уровень жизни после.
+// Ход месяца: снимок начала (для срока вклада). Уровень жизни — в конце месяца (обёртка autonomousMonth выше).
 if(B455.advanceMonth)advanceMonth=function(...a){
  const keep=Z455.inM,go=!!(s&&!s.dead&&s.clock);
  if(go)Z455.inM={s,T:s.clock.ticks};
  try{return B455.advanceMonth.apply(this,a);}
- finally{Z455.inM=keep;if(go&&on455())try{life455();}catch(e){console.error(e);}}
+ finally{Z455.inM=keep;}
 };
 
 // Мысль 277.1 в начале спада.
@@ -407,11 +474,12 @@ if(typeof goalTexts296!=='undefined')Object.assign(goalTexts296,T455x.goalTexts)
 function med455(list){const a=list.filter(v=>Number.isFinite(v)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0;}
 function myKids455(){return (s.people||[]).filter(p=>p&&p.alive!==false&&p.id!=='player'&&typeof ownChild53==='function'&&ownChild53(p));}
 function uniQuote455(){
- if(typeof programs16==='undefined'||typeof tuition16!=='function')return null;
- const list=programs16.filter(p=>p&&p.country===s.country&&p.level===C455.goals.uni.level&&fin455(p.months)>0);
+ // Учёбу ребёнка списывает tuitionFee (education.js) по программе высшего образования — медиана по ним.
+ if(typeof careers==='undefined'||typeof tuitionFee!=='function'||!countries[s.country])return null;
+ const list=careers.filter(c=>c&&c.path==='Высшее образование'&&fin455(c.months)>0);
  if(!list.length)return null;
- const tot=med455(list.map(p=>fin455(tuition16(p))*fin455(p.months))),mon=med455(list.map(p=>fin455(tuition16(p)))),mm=med455(list.map(p=>fin455(p.months)));
- return {amt:tot,mon,months:mm};
+ const mon=med455(list.map(c=>fin455(tuitionFee(c.id,s.country)))),mm=med455(list.map(c=>fin455(c.months)));
+ return {amt:med455(list.map(c=>fin455(tuitionFee(c.id,s.country))*fin455(c.months))),mon,months:mm};
 }
 function careQuote455(){
  const G=C455.goals.care;
@@ -450,7 +518,7 @@ function opts455(){
    :{what:'care',name:name('saveCare'),amt:0,ik:'w',bad:fill455(L.noParent,{A:G.care.age}),hint:''});}
  {const q=wedQuote455();
   out.push(q?{what:'wed',name:name('saveWed'),amt:nice(q.amt),ik:'p',hint:fill455(L.wedHint,{G:q.n})}
-   :{what:'wed',name:name('saveWed'),amt:0,ik:'p',bad:fill455(L.noWedKids,{A:G.wed.age[0]}),hint:''});}
+   :{what:'wed',name:name('saveWed'),amt:0,ik:'p',bad:fill455(L.noWedKids,{A:G.wed.age[0],B:G.wed.age[1]}),hint:''});}
  {const q=bizQuote455();
   out.push(q?{what:'biz',name:name('saveBiz'),amt:nice(q.amt),ik:'p',hint:fill455(L.bizHint,{X:q.label})}
    :{what:'biz',name:name('saveBiz'),amt:0,ik:'p',bad:L.noBiz,hint:''});}
@@ -464,6 +532,12 @@ if(B455.options314)options314=function(...a){
  return out;
 };
 const KEY455={uni:'saveUni',care:'saveCare',wed:'saveWed',biz:'saveBiz'};
+// Переезд в другую страну: учёба, уход, праздник и своё дело там стоят иначе — цель «стала невозможной» (тексты gone).
+if(B455.need314)need314=function(goal,...a){
+ const r=B455.need314.call(this,goal,...a);
+ try{const x=goal?.ctx;if(r&&x&&KEY455[x.what]&&x.cc&&s&&x.cc!==s.country)return {...r,gone:true};}catch(e){}
+ return r;
+};
 if(B455.textKey314)textKey314=function(ctx,...a){return KEY455[ctx?.what]||B455.textKey314.call(this,ctx,...a);};
 
 // =====================================================================================================================
@@ -505,8 +579,8 @@ if(B455.actionCatalog24)actionCatalog24=function(...a){
 // =====================================================================================================================
 // Наследство, продолжение, запас (вклады — тоже деньги героя)
 // =====================================================================================================================
-function bump455(fn){
- const v=on455()&&s&&rd455()?depSum455():0;
+function bump455(fn,now){
+ const v=on455()&&s&&rd455()?(now?depNow455():depSum455()):0;
  if(!(v>0))return fn();
  const keep=s.cash;s.cash=keep+v;
  try{return fn();}finally{s.cash=keep;}
@@ -514,11 +588,18 @@ function bump455(fn){
 if(B455.finalizePlayerEstate58)finalizePlayerEstate58=function(...a){
  try{
   const z=rd455();
-  if(on455()&&s&&z?.dep?.length&&!(s.estates58&&s.estates58.finalized)){const v=depSum455();z.dep=[];if(v>0){s.cash+=v;z.estate=v;}}
+  if(on455()&&s&&z?.dep?.length&&!(s.estates58&&s.estates58.finalized)){const v=depNow455();z.dep=[];if(v>0){s.cash+=v;z.estate=v;}}
  }catch(e){console.error(e);}
  return B455.finalizePlayerEstate58.apply(this,a);
 };
-if(B455.estateNow27582)estateNow27582=function(...a){return bump455(()=>B455.estateNow27582.apply(this,a));};
+if(B455.estateNow27582)estateNow27582=function(...a){return bump455(()=>B455.estateNow27582.apply(this,a),true);};
+// Бедность 298 (сторона героя-родителя) — запас со вкладами.
+if(B455.povp298)povp298=function(...a){return bump455(()=>B455.povp298.apply(this,a));};
+if(B455.capital379)capital379=function(...a){
+ const r=B455.capital379.apply(this,a);
+ try{if(on455()&&s&&rd455()){const v=depSum455();if(v>0)return fin455(r)+v;}}catch(e){console.error(e);}
+ return r;
+};
 if(B455.moodMoney344)moodMoney344=function(...a){return bump455(()=>B455.moodMoney344.apply(this,a));};
 if(B455.have314)have314=function(...a){
  const r=B455.have314.apply(this,a);
@@ -535,7 +616,8 @@ if(B455.needy283)needy283=function(...a){
  try{
   if(r&&on455()&&rd455()){
    const v=depSum455();
-   if(v>0){const cash=typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:s.cash,pv=typeof value378==='function'&&s.invest378?fin455(value378()):0;
+   const sp=typeof Z411!=='undefined'&&Z411&&Z411.ctx?fin455(Z411.ctx.spent):0;
+   if(v>0){const cash=(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:s.cash)-(sp>0?sp:0),pv=typeof value378==='function'&&s.invest378?fin455(value378()):0;
     return fin455(cash)+pv+v<(typeof cost283==='function'?cost283(s.country):fin455(c().cost))/2;}
   }
  }catch(e){console.error(e);}
