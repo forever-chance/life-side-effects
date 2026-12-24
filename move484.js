@@ -51,6 +51,8 @@ function cash484(){return typeof cashStart385==='function'?cashStart385():fin484
 function free484(t=t484()){return typeof free385==='function'?free385(t):'';}
 function dIn484(t){return typeof dIn385==='function'?dIn385(t):'';}
 function city484(){try{return residenceCity();}catch(e){return null;}}
+// Куда: в своей стране — «в город Москва», в другую — «во Францию, Лион».
+function place484(d){return d.country===s.country?'в город '+d.city:into484(d.country)+', '+d.city;}
 function into484(cc){try{return typeof intoCountry27536==='function'?intoCountry27536(cc):'в '+(countries[cc]?.name||cc);}catch(e){return '';}}
 function ctx484(fn){
  const on=typeof ctx277!=='undefined'&&Array.isArray(ctx277);
@@ -76,6 +78,8 @@ function who484(p){
 // Цель переезда — та же moveTarget68, что у кнопки. Жильё: у учёбы — общежитие, если дают, иначе недорогая комната.
 function target484(pl){try{return typeof moveTarget68==='function'?moveTarget68(pl.basis,pl.src):null;}catch(e){return null;}}
 function home484(pl){
+ // 484 (проверка): партнёр, который живёт с вами и едет, в общежитие не едет (goWhy27578) — тогда комната.
+ if(pl.basis==='study'){try{const d=target484(pl);if(d&&typeof mate27578==='function'&&mate27578({country:d.country,city:d.city,host:null}))return 'room';}catch(e){}}
  if(pl.basis==='study'){try{const t=target484(pl);if(t?.p&&typeof dormEligible68==='function'&&dormEligible68(t.p))return 'dorm';}catch(e){}}
  return 'room';
 }
@@ -103,8 +107,37 @@ function moveNeed484(cc,city){
 function kidsHere484(){
  try{return s.people.filter(p=>p&&p.alive!==false&&p.age<18&&typeof ownChild53==='function'&&ownChild53(p));}catch(e){return [];}
 }
-function blockers484(d){
+// Что потеряется при переезде (по moveLoss27578, только чтение): идущая учёба (кроме программы самого плана), своё дело,
+// своя практика 343, заказчики 50 при переезде за границу; работа — кроме той, которую заменит план «ради работы».
+// '' — ничего, иначе ключ T484.fail.
+function loses484(d,basis,src){
  if(!d)return 'other';
+ const abroad=d.country!==s.country,here=city484();
+ try{
+  const t=s.path16?.study,p=t&&typeof prog16==='function'?prog16(t.program):null;
+  if(p&&(p.country!==d.country||p.city!==d.city)){
+   const own=basis==='study'&&(()=>{const a=sapp484(src);return a&&a.program===t.program;})();
+   if(!own)return 'study';
+  }
+ }catch(e){}
+ try{for(const b of (typeof ownedEnterprises168==='function'?ownedEnterprises168():[]))if(b&&b.country===s.country&&b.city===here&&!(b.country===d.country&&b.city===d.city))return 'biz';}catch(e){}
+ if(s.practice343?.cur)return 'practice';
+ if(abroad){try{if(Object.values(s.clients50?.clients||{}).some(c=>c&&c.country===s.country&&(c.completed||[]).length))return 'clients';}catch(e){}}
+ if(s.job&&basis!=='work'&&!jobKeeps484(d.country,d.city))return 'job';
+ return '';
+}
+// Работа остаётся после переезда: удалённая в той же стране или с согласием 336 на страну; пенсия без работы — свободны.
+function jobKeeps484(cc,city){
+ const j=s.job;if(!j)return true;
+ if(j.format!=='remote')return (j.workplace?.city||city484())===city&&(j.workplace?.country||s.country)===cc;
+ if(cc===s.country)return true;
+ try{return typeof abFor336==='function'&&!!abFor336(j,cc);}catch(e){return false;}
+}
+function blockers484(d,basis,src,memo){
+ if(!d)return 'other';
+ // 484 (проверка): запрет выезда 341 — за границу нельзя.
+ if(d.country!==s.country){try{if(typeof banNow341==='function'&&banNow341())return 'ban';}catch(e){}}
+ if(basis){const l=loses484(d,basis,src);if(l)return l;}
  const P=typeof currentPartner==='function'?currentPartner():null;
  // Дети до 18 с другим родителем (не нынешним партнёром) — опека 446: переезд с ними — согласие и суд, герой сам не решает.
  for(const k of kidsHere484()){
@@ -118,7 +151,8 @@ function blockers484(d){
  try{
   if(typeof mate27578==='function'&&typeof ans27578==='function'){
    const M=mate27578({country:d.country,city:d.city,host:null});
-   if(M){const a=ans27578(M,{country:d.country,city:d.city,host:null});if(a.k!=='go')return 'partner';}
+   // Ответ партнёра запомнен в момент решения (план: memo {pid, k}) — тот же человек не «передумывает» по зерну полугодия.
+   if(M&&!(memo&&memo.pid===M.id&&memo.k==='go')){const a=ans27578(M,{country:d.country,city:d.city,host:null});if(a.k!=='go')return 'partner';}
   }
  }catch(e){return 'partner';}
  // Свои питомцы за границу — окно «Питомцы и переезд», герой сам его не решает.
@@ -130,10 +164,12 @@ function blockers484(d){
  if(s.move377?.far||s.move377?.wait)return 'other';
  return '';
 }
-function mateOf484(d){
+function mateOf484(d,home){
  try{
-  const M=typeof mate27578==='function'?mate27578({country:d.country,city:d.city,host:null}):null;
-  return M?{pid:M.id,plan:'go',k:'go'}:null;
+  const dd={country:d.country,city:d.city,host:null},M=typeof mate27578==='function'?mate27578(dd):null;if(!M)return null;
+  const a=typeof ans27578==='function'?ans27578(M,dd):{k:'go'};
+  const no=a.k!=='go'||(typeof goWhy27578==='function'&&goWhy27578(M,a,home));
+  return {pid:M.id,plan:no?'stay':'go',k:a.k};
  }catch(e){return null;}
 }
 
@@ -141,11 +177,7 @@ function mateOf484(d){
 function app484(id){try{return (path16().jobApplications||[]).find(a=>a&&a.id===id)||null;}catch(e){return null;}}
 function sapp484(id){try{return (path16().applications||[]).find(a=>a&&a.id===id)||null;}catch(e){return null;}}
 function far484(d){return !!d&&(d.country!==s.country||d.city!==city484());}
-function jobFree484(){
- if(!s.job)return true;
- if(s.job.format==='remote')return true;
- try{return typeof retired283==='function'&&!!retired283();}catch(e){return false;}
-}
+function jobFree484(){return !s.job||s.job.format==='remote';}
 function goalSee484(pid){try{return (s.goals296?.list||[]).some(g=>g&&g.status==='active'&&g.kind==='see342'&&g.ctx?.pid===pid);}catch(e){return false;}}
 function workCand484(){
  for(const a of path16().jobApplications||[]){
@@ -167,7 +199,7 @@ function studyCand484(){
   const T=a.v345?.T;
   if(Number.isFinite(T)){const g=typeof adm345Cfg!=='undefined'?fin484(adm345Cfg.grace,1):1;if(t484()+C484.lead>T+g-1)continue;}
   let name='';try{name=typeof programName26==='function'?programName26(p):(p.title||p.id);}catch(e){name=p.id;}
-  return {basis:'study',src:a.id,d,w:'study',x:{title:name}};
+  return {basis:'study',src:a.id,d,w:'study',x:{title:name},T:Number.isFinite(T)?T:null};
  }
  return null;
 }
@@ -201,15 +233,35 @@ function gone484(pl){
  }
  return false;
 }
+function duty484(t){
+ try{if(typeof onDuty417==='function'&&(onDuty417(t)||onDuty417(t+1)))return true;}catch(e){}
+ return false;
+}
+// Право жить или работать в стране шага. В прогнозе (тик позже настоящего) разрешение по найму 402, которое ещё
+// рассматривается, считается выданным, если решение придёт к этому тику и бросок заявки его даёт (как gradAt322).
+function permit484(pl,d,t){
+ try{if(permission16(d.country,pl.basis==='work'?'work':'study'))return true;}catch(e){return false;}
+ if(pl.basis!=='work')return false;
+ const T0=typeof Z385!=='undefined'&&Z385.fcT!=null?Z385.fcT:t484();
+ if(!(t>T0))return false;
+ try{
+  const a=app484(pl.src),q=a&&typeof sponsorApp402==='function'?sponsorApp402(a):null;
+  return !!(q&&q.status==='submitted'&&typeof permitEnd402==='function'&&permitEnd402(q)<=t&&fin484(q.roll,1)<fin484(q.probability,0));
+ }catch(e){return false;}
+}
+// Неделя на новом месте: та же проверка, что у решения 382 (weekOk420 — как startJob16 через окно недели).
+function week484(v){try{return typeof weekOk420!=='function'||weekOk420(v);}catch(e){return true;}}
 // '' — шаг пройдёт, иначе причина. cash — деньги к началу месяца.
 function ready484(pl,cash,t=t484()){
  if(gone484(pl))return 'gone';
+ // Служба 333/417 на месяц шага или со следующего — план тихо снимается (как dutyStep420).
+ if(duty484(t))return 'gone';
  const f=free484(t);if(f)return f;
  const d=target484(pl);
- const b=blockers484(d);if(b)return b;
+ const b=blockers484(d,pl.basis,pl.src,pl.mate);if(b)return b;
  try{if(!permitSource16(pl.basis,pl.src,d.country))return 'gone';}catch(e){return 'gone';}
- try{if(!permission16(d.country,pl.basis==='work'?'work':'study'))return pl.basis==='work'?'permit':'gone';}catch(e){return 'other';}
- if(pl.basis==='work'){const a=app484(pl.src);try{if(jobEligibility16(a.vacancy).why.length)return 'other';}catch(e){return 'other';}}
+ if(!permit484(pl,d,t))return pl.basis==='work'?'permit':'gone';
+ if(pl.basis==='work'){const a=app484(pl.src);try{if(jobEligibility16(a.vacancy).why.length)return 'other';}catch(e){return 'other';}if(!week484(a.vacancy))return 'week';}
  const q=quote484(pl);if(!q||q.petPlan?.blocked)return 'other';
  if(cash<fin484(q.needed)+C484.keep*mc484())return 'money';
  return '';
@@ -221,7 +273,7 @@ function doMove484(pl){
  const tid='mv484-'+pl.id;
  const task={id:tid,kind:'pathMove',label:'Переезд · '+q.city,state:'active',progress:1,duration:1,country:q.country,city:q.city,
   basis:pl.basis,source:pl.src,home68:home,parent68:null,quote68:{...q,petPlan:undefined},petIds183:[],calendarStart68:t484()-1,hours:0};
- const mate=mateOf484(d);if(mate)task.mate27578=mate;
+ const mate=mateOf484(d,home);if(mate){if(pl.mate&&pl.mate.pid===mate.pid&&pl.mate.k==='go'&&mate.plan!=='go'&&!(typeof goWhy27578==='function'&&goWhy27578(living(mate.pid),{k:'go'},home))){mate.plan='go';mate.k='go';}task.mate27578=mate;}
  quiet484('move|'+pl.id,()=>finishMove16(task));
  if(s.country!==q.country||city484()!==q.city)return 'other';
  if(pl.basis==='work'){
@@ -229,7 +281,11 @@ function doMove484(pl){
   quiet484('job|'+pl.id,()=>startJob16(pl.src));
   if(!(a&&a.status==='employed'))pl.nojob=1;
  }
- if(pl.basis==='study')st484().st={id:pl.src,t:t484()+1};
+ // Учёба: начать можно не раньше T−1 (wait345) и до T+grace; пробуем каждый месяц, пока место живо.
+ if(pl.basis==='study'){
+  const a=sapp484(pl.src),T=a?.v345?.T,g=typeof adm345Cfg!=='undefined'?fin484(adm345Cfg.grace,1):1;
+  st484().st={id:pl.src,t:Math.max(t484()+1,Number.isFinite(T)?T-1:0),until:Number.isFinite(T)?T+g:t484()+6};
+ }
  return '';
 }
 function amend484(pl,head){
@@ -257,29 +313,32 @@ function exec484(z){
  hist484(z,{k:pl.k,t,ok:ok?1:0,why:why||undefined});
  if(ok){amend484(pl,head);return;}
  z.no[pl.k]=t;
+ // Прежняя функция переезда уже записала, почему не вышло («Переезд нужно пересмотреть») — второй записи нет.
+ if(s.log?.[0]!==head)return;
  log484(fill484(T484.failTitle,{X:T484.what[pl.k]}),T484.fail[why]||T484.fail.other);
 }
 // Через месяц после переезда ради учёбы — прежний studyStart16 (оплата: семья, иначе свои); не вышло — место ждёт вас.
 function studyNext484(z){
  const q=z.st;if(!q||q.t>t484())return;
- z.st=null;
- const a=sapp484(q.id);if(!a||a.status!=='accepted'||typeof studyStart16!=='function')return;
- let x=null;try{x=path16();}catch(e){return;}
- if(x.study)return;
+ const a=sapp484(q.id);let x=null;try{x=path16();}catch(e){z.st=null;return;}
+ if(!a||a.status!=='accepted'||typeof studyStart16!=='function'||x.study||t484()>fin484(q.until,q.t)){z.st=null;return;}
  for(const payer of ['family','self']){quiet484('study|'+q.id+'|'+payer,()=>studyStart16(q.id,payer));if(x.study)break;}
+ if(x.study)z.st=null;
 }
 function plan484(z){
  const t=t484();
  if(z.plan||ago484(z.last)<C484.gap||!lvOk484())return false;
  if(fin484(s.age)<18||free484())return false;
  // Свои планы 385 и 412 в этом месяце — не в один месяц с ними; их план переезда или жилья — не вместе с этим.
- if(s.plans385?.plan||s.plans385?.last===t||s.plans412?.last===t)return false;
+ if(s.plans385?.plan||s.plans412?.plan||s.plans385?.last===t||s.plans412?.last===t)return false;
  for(const k of ['work','study','family']){
   if(ago484(z.no?.[k])<C484.again)continue;
   let c0=null;try{c0=cands484[k]();}catch(e){console.error(e);c0=null;}
   if(!c0)continue;
   if(!(h484('plan|'+k+'|'+t)<C484.p[k]))continue;
   let at=t+C484.lead;
+  // Учёба: переезд — не раньше чем за два месяца до начала (жить в общежитии впустую незачем).
+  if(k==='study'&&Number.isFinite(c0.T))at=Math.max(at,c0.T-2);
   // Предложение 402 с переездом: разрешение по найму ещё оформляется — шаг не раньше, чем оно придёт.
   if(k==='work'){
    const a=app484(c0.src);
@@ -289,13 +348,17 @@ function plan484(z){
   }
   const pl={id:'pl484-'+t,k,basis:c0.basis,src:c0.src,at,t0:t,w:c0.w,cc0:s.country,city0:city484(),cc:c0.d.country,city:c0.d.city,x:c0.x};
   if(ready484(pl,Infinity)==='gone')continue;
-  if(blockers484(c0.d))continue;
+  if(blockers484(c0.d,c0.basis,c0.src))continue;
+  // Служба 333/417 раньше шага — не задумывается (шаг всё равно снялся бы).
+  {let busy=false;for(let u=t;u<=at&&!busy;u++)busy=duty484(u);if(busy)continue;}
+  // Ответ партнёра 275.78 — в момент решения: если согласен ехать, к шагу не «передумает» по зерну полугодия.
+  try{const dd={country:c0.d.country,city:c0.d.city,host:null},M=typeof mate27578==='function'?mate27578(dd):null;if(M)pl.mate={pid:M.id,k:ans27578(M,dd).k};}catch(e){}
   z.plan=pl;z.last=t;
   const y=z.y&&z.y.a===s.age?z.y:(z.y={a:s.age,n:0});y.n++;
   const P=k==='family'?living(c0.src):null,R=P?who484(P):'';
   const W=k==='family'?cap484(fill484(T484.why[c0.w],{R})):T484.why[k];
   const cost=costAt484(pl);
-  log484(fill484(T484.title,{X:T484.what[k]}),fill484(T484.text[k],{K:into484(c0.d.country),C:c0.d.city,X:c0.x.title||'',R,D:dIn484(at),M:money(fin484(cost)),W}));
+  log484(fill484(T484.title,{X:T484.what[k]}),fill484(T484.text[k],{K:place484(c0.d),C:c0.d.city,X:c0.x.title||'',R,D:dIn484(at),M:money(fin484(cost)),W}));
   return true;
  }
  return false;
@@ -335,7 +398,7 @@ function effAt484(pl,t){
 }
 function planLive484(){const pl=rd484()?.plan;return pl&&on484()?pl:null;}
 // В месяц шага: если шаг пройдёт (по деньгам к началу месяца) — строка «Переезд · Город» в «Уходит» и залог прежнего
-// жилья, который вернут сразу, — в «Приходит». Прогноз и monthlyBudget — те же строки на тике шага.
+// жилья, который вернут сразу, — в «Приходит». Прогноз — те же строки на тике шага; monthlyBudget (банк, «по карману») разового переезда не видит, как шагов 385.
 function due484(){
  const pl=planLive484(),t=t484();
  if(!pl||effAt484(pl,t)!==t)return null;
@@ -400,8 +463,11 @@ function relocWhy484(v){
  if(!on484()||lvl484()!=='much'||fin484(s.age)<18)return 'level';
  if(!relocVac484(v))return 'here';
  try{if(jobEligibility16(v).why.length)return 'req';}catch(e){return 'req';}
+ // Право работать там: есть или его оформит работодатель (402 с переездом).
+ try{if(!permission16(v.country,'work')&&!(v.abroad402&&v.abroad402.how==='move'))return 'permit';}catch(e){return 'permit';}
+ if(!week484(v))return 'week';
  const d={country:v.country,city:v.city};
- const b=blockers484(d);if(b)return b;
+ const b=blockers484(d,'work',v.id);if(b)return b;
  if(fin484(s.cash)<moveNeed484(d.country,d.city)+C484.keep*mc484())return 'money';
  // Не хуже нынешнего с поправкой на цены: зарплата к стоимости жизни страны.
  if(s.job){

@@ -13,6 +13,8 @@
 //  6. Решение 382 на предложение с переездом: «заметно» — можно «да», «немного» — как было; не по карману — нет.
 //  7. Отмена плана; «немного» — планов нет; откат: сохранение с планом в прежней сборке — без ошибок.
 //  8. Жизнь 18→45 на «заметно» без ошибок и NaN.
+//  9. Ради учёбы с приёмом 345: переезд за два месяца до начала, учёба начинается в свой месяц.
+// 10. По проверке: идущая учёба, работа на месте (и у пенсионера), запрет выезда 341 держат.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -333,6 +335,58 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
         return { bad: __bad(), hist: s.move484?.hist || [], age: s.age, err: window.__err484 || '' };
       });
       check(!r.bad?.length && !r.err && !b.errors.length, '8. жизнь 22→45 на «заметно»: без ошибок и NaN', [r.bad, r.err, b.errors, r.hist]);
+      await b.ctx.close();
+    }
+    // ---------- 9. ради учёбы с приёмом 345 ----------
+    if (want(9)) {
+      const b = await page(browser, { seed: 4861 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        window.__adm345On = 1; window.createIncident56 = () => null;
+        __adult(19, { job: false }); s.cash = c().cost * 20; s.school = s.school || {}; s.school.grades = 90;
+        const city = __other();
+        const p = programs16.find(p => p.country === s.country && p.city === city && p.level === 'bachelor' && !/-(en|fr|ar|hi|tr)$/.test(p.id) && !admission16(p).why.length);
+        if (!p) return { noprog: 1 };
+        apply16(p.id); const a = path16().applications.find(q => q.program === p.id); if (!a) return { noapp: 1 }; a.roll = 0;
+        const tk = s.clock.tasks.find(q => q.kind === 'pathAdmission' && q.application === a.id); if (tk) { tk.state = 'running'; finishTask(tk); }
+        acceptStudy16(a.id); __close();
+        const t = s.clock.ticks; if (a.v345) a.v345.T = t + 10;
+        const out = { st0: a.status, T: t + 10, t };
+        const pl = __toPlan(3); if (!pl) return { ...out, noplan: 1 };
+        out.at = pl.at;
+        for (let i = 0; i < 16; i++) __month();
+        out.city = residenceCity(); out.pcity = p.city; out.study = !!path16().study; out.st = a.status;
+        out.logs = s.log.slice(0, 80).map(e => e.title).filter(x => /Учёб|учёб|Мест|Переезд|Не вышло/.test(x));
+        return out;
+      });
+      check(!BASE && r.at >= r.T - 2 && r.city === r.pcity && r.study && r.st !== 'expired', '9. с приёмом 345 (начало через 10 мес.): переезд за два месяца до начала, учёба началась', r);
+      check(!b.errors.length, '9. ошибок нет', b.errors);
+      await b.ctx.close();
+    }
+    // ---------- 10. по проверке: что держит ещё ----------
+    if (want(10)) {
+      const b = await page(browser, { seed: 4862 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        window.createIncident56 = () => null;
+        __adult(23, { job: false }); s.cash = c().cost * 20; s.school = s.school || {}; s.school.grades = 90;
+        const out = {}, here = residenceCity(), d = { country: s.country, city: __other() };
+        const p = programs16.find(p => p.country === s.country && p.city === here && !p.retired2791 && !admission16(p).why.length);
+        if (p) { const x = path16(); x.applications.push({ id: 'sapp484l', program: p.id, status: 'accepted', created: s.clock.ticks, expires: s.clock.ticks + 3 }); try { studyStart16('sapp484l', 'self'); } catch (e) {} __close(); out.study0 = !!x.study; }
+        out.study = blockers484(d, 'family', null);
+        path16().study = null;
+        s.job = generateJob(); s.job.format = 'office'; s.job.workplace = { country: s.country, city: here };
+        try { s.pension283 = s.pension283 || {}; } catch (e) {}
+        out.jobFree = jobFree484(); out.job = blockers484(d, 'family', null);
+        s.job = null;
+        window.banNow341 = () => true; out.ban = blockers484({ country: s.country === 'de' ? 'nl' : 'de', city: 'x' }, 'family', null); delete window.banNow341;
+        out.free = blockers484(d, 'family', null);
+        return out;
+      });
+      check(!BASE && (r.study0 === false || r.study === 'study'), '10. идёт учёба здесь — переезд к семье держит', r);
+      check(!BASE && r.jobFree === false && r.job === 'job', '10. работа на месте (и у пенсионера) — к семье не переезжает', r);
+      check(!BASE && r.ban === 'ban' && r.free === '', '10. запрет выезда 341 — за границу нельзя; без причин — можно', r);
+      check(!b.errors.length, '10. ошибок нет', b.errors);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
