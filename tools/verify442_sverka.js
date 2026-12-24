@@ -89,7 +89,7 @@ async function famous(pg, rep, n, expo, track = 'finearts') {
     const order = ORD.scripts(INDEX0), j4 = order.indexOf('fame444.js'), d = order.indexOf('fixes442-data.js'), j = order.indexOf('fixes442.js'), f90 = order.indexOf('fixes27590-data.js');
     check(BASE || d === j4 + 1 && j === d + 1 && f90 > j && ORD.tail(order, j, f90), '0. fixes442-data.js и fixes442.js — сразу после fame444.js, перед fixes27590*.js', order.slice(j4, j + 2));
     const off = JSON.parse(D('offline-assets.json'));
-    check(BASE || ['fixes442.js', 'fixes442-data.js'].every(x => off.includes(x)), '0. offline-assets.json: два файла');
+    check(BASE || ['fixes442.js', 'fixes442-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по порядку');
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
     check(BASE || cache >= 303, '0. кэш life-offline-317.303 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));

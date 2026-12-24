@@ -28,7 +28,7 @@ if (B442.fame443) fame443 = function (t, ...a) {
  } catch (e) { console.error(e); }
  return F;
 };
-window.fame443 = fame443;
+if (B442.fame443) window.fame443 = fame443;
 
 // ---------- 2. Работодатели сервиса ----------
 function orgOwn442(country, city, pid) {
