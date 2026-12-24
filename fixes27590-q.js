@@ -158,6 +158,20 @@
  } catch (e) {}
 })();
 
+// 488: то же для пачки силовых профессий (полицейский, военный, пожарный, спасатель, охранник…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['police','Полицейский','law',null,1,0.35,15,3],['investigator','Следователь','law','bachelor',1.2,0.5,40,3],['customs','Таможенный инспектор','law','bachelor',1.05,0.45,30,3],['borderguard','Пограничник','law',null,1,0.3,15,3],['soldier','Военнослужащий по контракту','service',null,0.95,0.25,10,2],['firefighter','Пожарный','service',null,0.95,0.4,15,2],['rescuer','Спасатель','service',null,1,0.4,20,2],['securityguard','Охранник','service','vocational',0.7,0.2,10,2]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 474: то же для профессии «Профессиональный спортсмен» (контракт после спортшколы).
 (function () {
  'use strict';

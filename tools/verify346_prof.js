@@ -152,7 +152,7 @@ async function page(browser, { country = 'de', seed = 346, gender = 'f', index =
       const a = await get(A.pg), b = await get(B.pg);
       const base = b.ids.filter(id => !NEW.includes(id));
       /* 368: следующие пачки шага 4 (prof368-data.js) встают за этой — их в сравнении не считаем */
-      const N368 = (() => { const o = new Set(); for (const f of ['prof368-data.js', 'prof371-data.js' /* 371 */, 'prof441-data.js' /* 441 */, 'prof440-data.js' /* 440 */, 'sport474-data.js' /* 474 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
+      const N368 = (() => { const o = new Set(); for (const f of ['prof368-data.js', 'prof371-data.js' /* 371 */, 'prof441-data.js' /* 441 */, 'prof488-data.js' /* 488 */, 'prof440-data.js' /* 440 */, 'sport474-data.js' /* 474 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const aIds = a.ids.filter(id => !N368.has(id)), bBase = base.filter(id => !N368.has(id));
       check(BASE || JSON.stringify(aIds.slice(0, bBase.length)) === JSON.stringify(bBase) && JSON.stringify(aIds.slice(bBase.length)) === JSON.stringify(NEW), '1. 19 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-22));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 346 (новых программ и id нет)', [a.prog, b.prog]);

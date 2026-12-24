@@ -2,7 +2,7 @@
  "about": "Сборка 295 «Профессии, шаг 2 — допуск». Правила допуска поверх словаря 290 (docs/prof290): путь входа профессии в стране (country-paths.json, иначе professions.json) → какой диплом нужен, хватает ли курса, нужен ли допуск; курсы; экзамен на допуск по профессии и стране. Числа экзаменов — по памяти (уверенность В/С/Н, как в country-paths.json: В — прямо из плана, С — общее правило или известная доля сдающих, Н — оценка). Собирает tools/prof295_build.py → prof295-data.js (руками не править).",
  "version": 295,
  "entry": {
-  "street": {"dip": null},
+  "street": {"dip": null}, "after_hire": {"dip": null},
   "course": {"dip": "vocational", "course": true},
   "course_license": {"dip": "vocational", "course": true, "lic": true},
   "college": {"dip": "vocational"},
@@ -53,7 +53,8 @@
    "makeupartist": {"months": 3, "hours": 6, "fee": 0.005},
    "stylist": {"months": 3, "hours": 5, "fee": 0.006},
    "florist": {"months": 2, "hours": 6, "fee": 0.004},
-   "fitness": {"months": 2, "hours": 6, "fee": 0.005}
+   "fitness": {"months": 2, "hours": 6, "fee": 0.005},
+   "securityguard": {"months": 2, "hours": 8, "fee": 0.004}
   }
  },
  "license": {
@@ -92,7 +93,8 @@
    "tractor": {"how": "экзамен на права тракториста", "fee": 0.004, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
    "cosmetologist": {"how": "экзамен на лицензию косметолога", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
    "manicurist": {"how": "экзамен на лицензию мастера маникюра", "fee": 0.004, "months": 2, "chance": 0.88, "conf": "С"},
-   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"}
+   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"},
+   "securityguard": {"how": "экзамен на допуск охранника", "fee": 0.004, "months": 1, "chance": 0.85, "retry": 2, "conf": "С"}
   },
   "countries": {
    "doctor": {

@@ -3,7 +3,7 @@
 #   python3 tools/prof290_build.py            — собрать
 #   python3 tools/prof290_build.py --check    — проверить, что prof290-data.js и таблицы совпадают с источником
 #   python3 tools/prof290_build.py --audit    — сопоставление без «специальностей для счёта» (290, по проверке)
-# Источник: docs/prof290/specialties.json (114 специальностей (371: +3) + 9 «Транспорта» и «Безопасности»), professions.json
+# Источник: docs/prof290/specialties.json (119 специальностей (371: +3; 488: +5 — «Безопасность» разложена по направлениям игры) + 6 «Транспорта»), professions.json
 # (профессии плана, путь входа), country-paths.json (путь и сроки по странам с уверенностью В/С/Н), match.json (как
 # названия программ заведений 279.1 сводятся к специальностям), docs/plans/prof279/country.md (страновые профессии,
 # пометки A — основные 70, B — запас 31). Нынешние профессии игры сборщик читает из catalog16.js, careers45.js,
@@ -67,7 +67,7 @@ def game_professions():
     g = re.search(r"professions16\.push\(\{id:'(nanny54)',title:'([^']+)',field:'([a-z]+)'", rd('events54.js'))
     out.setdefault(g.group(1), (g.group(2), g.group(3), None))
     # 346: пачки шага 4 — таблица prof346Profs (prof346.js добавляет её в конец professions16)
-    for f, var in (('prof346-data.js', 'prof346Profs'), ('prof368-data.js', 'prof368Profs'), ('prof371-data.js', 'prof371Profs'), ('prof440-data.js', 'prof440Profs'), ('prof441-data.js', 'prof441Profs'), ('sport474-data.js', 'sport474Profs')):  # 368, 371: вторая и третья пачки; 440: сервис; 441: рабочие
+    for f, var in (('prof346-data.js', 'prof346Profs'), ('prof368-data.js', 'prof368Profs'), ('prof371-data.js', 'prof371Profs'), ('prof440-data.js', 'prof440Profs'), ('prof441-data.js', 'prof441Profs'), ('prof488-data.js', 'prof488Profs'), ('sport474-data.js', 'sport474Profs')):  # 368, 371: вторая и третья пачки; 440: сервис; 441: рабочие; 488: силовые
         m = re.search(r'const ' + var + r'=(\[[\s\S]*?\n\]);', rd(f))
         for g in row.finditer(m.group(1)):
             out.setdefault(g.group(1), (g.group(2), g.group(3), None if g.group(4) == 'null' else g.group(4).strip("'")))
@@ -210,8 +210,8 @@ def main():
     if len(sp['specialties']) != len(specs):
         errors.append('повтор id специальности')
     n_game_specs = sum(1 for s in specs.values() if s['field'] in in_game_fields)
-    if n_game_specs != 114:  # 371: +3 (инклюзивное образование, педагогическая психология, социальная педагогика)
-        errors.append('специальностей по 12 направлениям не 114, а %d' % n_game_specs)
+    if n_game_specs != 119:  # 371: +3 (инклюзивное образование, педагогическая психология, социальная педагогика); 488: +5 (полиция, военное дело, таможня — в «Право» и «Сервис»; пожарное и спасательное дело, охрана)
+        errors.append('специальностей по 12 направлениям не 119, а %d' % n_game_specs)
     base = {}
     for s in specs.values():
         if s['field'] not in sp['fields']:
@@ -429,7 +429,7 @@ def main():
         js['uniLevels'] = uni_levels_out
     text = ("'use strict';\n// Сборка 290 «Профессии, шаг 1: данные». Сгенерировано tools/prof290_build.py из docs/prof290/*.json и\n"
             "// docs/plans/prof279/country.md — руками не править, пересобрать скриптом. Код — prof290.js.\n"
-            "// specs — 114 специальностей 12 направлений и 9 «Транспорта» и «Безопасности» (n название, f направление, l ступени\n"
+            "// specs — 119 специальностей 12 направлений и 6 «Транспорта» (n название, f направление, l ступени\n"
             "//  K курс C колледж B бакалавриат M магистратура P аспирантура, base — программа старого диплома, g — кого выпускает\n"
             "//  [профессия, как], a — смежные через курс); profs — профессии плана (t, f, e путь входа, later — появится позже,\n"
             "//  n пояснение, x опыт); paths — путь и сроки по 25 странам (conf В/С/Н); country — страновые профессии (tier A — 70\n"
@@ -485,8 +485,8 @@ def main():
     with open(MAPPING, 'w', encoding='utf-8') as f:
         f.write(mdtext)
     later = sum(1 for p in profs if p not in game)
-    print('специальностей %d (в игре 114 + %d данными), профессий %d (в игре %d, появится позже %d), страновых %d (A %d), '
-          'путей по странам %d, заведений %d' % (len(specs), len(specs) - 114, len(profs), len(profs) - later, later,
+    print('специальностей %d (в игре 119 + %d данными), профессий %d (в игре %d, появится позже %d), страновых %d (A %d), '
+          'путей по странам %d, заведений %d' % (len(specs), len(specs) - 119, len(profs), len(profs) - later, later,
                                                  len(country), a_count, len(paths), len(unis_out)))
     print('строк программ %d: сопоставлено %d (%.1f%%), без профессии %d, нет %d; названий без сопоставления %d' % (
         total, matched_rows, 100.0 * matched_rows / total, skip_rows, sum(c for _, c in unmatched), len(unmatched)))
