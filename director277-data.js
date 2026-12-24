@@ -1401,3 +1401,9 @@ pendingClass277.sport474='answer';
 Object.assign(windowCooldown277,{sport474:0});
 freqTable277.sport474={tempo:true,quiet:true};
 thought277.own.sport474=12;
+/* 475 «Питомцы II» (pets475.js, pets475-win.js): окно «Кличка стареет» (old475) — ответ; записи по кнопкам (малыши,
+   пожилой возраст, таблетки от аллергии — источник pets475) — ответ, без «раз в полгода»; «Весточка · Кличка» и сценки
+   по характеру (источник pets475s) — зарисовка. */
+pendingClass277.old475='answer';
+recordRules277.unshift(['answer',{fn:'pets475'}]);
+recordRules277.unshift(['sketch',{fn:'pets475s'}]);
