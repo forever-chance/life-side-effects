@@ -431,6 +431,9 @@ run verify447_care env INF=off node tools/verify447_care.js
 # 452 «Дети: своя воля»: просьбы подростка, память ребёнка, взрослые дети, ранний выход из школы.
 run verify452_kids.inf node tools/verify452_kids.js
 run verify452_kids env INF=off node tools/verify452_kids.js
+# 446 «Опека»: согласие второго родителя на переезд с детьми, суд, отчим и мачеха — с индексом и без
+run verify446_custody.inf node tools/verify446_custody.js
+run verify446_custody env INF=off node tools/verify446_custody.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
