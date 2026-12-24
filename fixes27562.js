@@ -280,14 +280,14 @@ paths27519=function(x=pair27519(),...rest){
  const out=base27562.paths27519.call(this,x,...rest);
  if(x?.kind!=='mf')return out;
  try{
-  const her=her27562(),old=her&&her.age>=50;
+  const her=her27562(),old=her&&her.age>=fertEnd27562(her); /* 458: менопауза */
   for(const o of out){
    if(o.id==='natural'){
-    if(old){o.disabled=true;o.why='После 50 лет — только с донорскими клетками';o.hint='';}
+    if(old){o.disabled=true;o.why=fertWhy27562(her);o.hint='';} /* 458 */
     else o.hint='шанс за месяц — '+pct27562(conceptionChance('natural',x.p));
    }
    if(o.id==='ivf'){
-    if(old){const e=eggOption27562(her);o.hint=e.disabled?'своими клетками — после 50 лет нет':'с донорской яйцеклеткой · '+e.hint;}
+    if(old){const e=eggOption27562(her);o.hint=e.disabled?(fertMeno27562(her)?'своими клетками — после менопаузы нет':'своими клетками — после 50 лет нет'):'с донорской яйцеклеткой · '+e.hint;}
     else o.hint=money(c().cost*.12*(typeof costW2943==='function'?costW2943():1))/* 294.3 */+' за цикл · 3 мес. · шанс '+pct27562(conceptionChance('ivf',x.p));
    }
   }

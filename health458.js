@@ -49,13 +49,14 @@ function partnerPart458() {
 function kinPart458() {
  let P = null; try { P = typeof currentPartner === 'function' ? currentPartner() : null; } catch (e) {}
  const L = [];
+ let near = 0;
  for (const p of s.people || []) {
   if (!p || p.alive === false || p.id === 'player' || (P && p.id === P.id) || p.role === 'Друг' || p.role === 'Бывший партнер') continue;
-  try { if (typeof close350 === 'function' && close350(p)) L.push(fin458(p.bond, 50)); } catch (e) {}
+  try { if (typeof close350 === 'function' && close350(p)) { L.push(fin458(p.bond, 50)); if (!p.country || p.country === s.country) near++; } } catch (e) {}
  }
  if (!L.length) return null;
  const C = C458.mood.kin, m = L.reduce((a, b) => a + b, 0) / L.length;
- if (m >= C.good) return { k: 'good', v: C.v.good };
+ if (m >= C.good && near > 0) return { k: 'good', v: C.v.good }; /* 458 по проверке: «рядом» — кто-то из близких в вашей стране */
  if (m < C.bad) return { k: 'bad', v: C.v.bad };
  return null;
 }
@@ -67,7 +68,7 @@ function workParts458() {
   if (co.manager >= C.mgrHi) out.push({ k: 'hi', v: C.v.hi });
   else if (co.manager < C.mgrLo) out.push({ k: 'lo', v: C.v.lo });
  }
- if (fin458(s.time276?.strain) >= C.strain.at) out.push({ k: 'strain', v: C.strain.v });
+ if (fin458(s.time276?.strain) >= C.strain.at && !(fin458(s.time276?.strainCool) > 0)) out.push /* 458 по проверке: нехватка в этом месяце, как overNow2811 */({ k: 'strain', v: C.strain.v });
  return out;
 }
 function moodRows458() {
@@ -119,23 +120,32 @@ function rec458(key) {
 }
 function flushLen458(r, k) { return r[0] + Math.floor(h458(k) * (r[1] - r[0] + 1)); }
 function wantedKids458() {
- try { const w = typeof prefs2772 === 'function' ? prefs2772(s)?.kids : s.childrenWish; return w === 'yes' || (Number.isFinite(w) && w > 0); } catch (e) { return false; }
+ try {
+  const w = typeof prefs2772 === 'function' ? prefs2772(s)?.kids : s.childrenWish;
+  const n = (s.people || []).filter(p => p && p.alive !== false && (p.bio27?.parents || []).includes('player')).length; /* 458 по проверке: дети, которые уже есть */
+  return w === 'yes' ? n === 0 : Number.isFinite(w) && w > n;
+ } catch (e) { return false; }
 }
+function carrying458() { try { return typeof carrying2581 === 'function' && !!carrying2581(); } catch (e) { return false; } }
 function menoMonth458(z, t) {
  if (s.gender !== 'f') return;
- const M = meno458(), age = fin458(s.age), m = z.m;
+ const M = meno458(), age = fin458(s.age), m = z.m, preg = carrying458();
  if (!m) {
-  if (age >= M) { z.m = { st: 'post', t: -1 }; return; }
-  if (age >= M - C458.meno.pre) { z.m = { st: 'pre', t, fl: t + flushLen458(C458.meno.flush, 'fl') - 1 }; rec458('pre'); }
+  if (age >= M + 2) { z.m = { st: 'post', t: -1 }; return; }
+  // 458 по проверке: не во время беременности (после родов); запись не прошла — попробуем в следующем месяце
+  if (age >= M - C458.meno.pre && !preg && rec458(age >= M ? (wantedKids458() ? 'menoKids' : 'meno') : 'pre')) {
+   z.m = age >= M ? { st: 'post', t, tm: t } : { st: 'pre', t, fl: t + flushLen458(C458.meno.flush, 'fl') - 1 };
+  }
   return;
  }
- if (m.st === 'pre' && age >= M) {
-  m.st = 'post'; m.tm = t;
-  rec458(wantedKids458() ? 'menoKids' : 'meno');
-  if (!Number.isFinite(m.docAt) && h458('again') < C458.meno.again) { m.fl = t + flushLen458(C458.meno.againFlush, 'fl2') - 1; m.ag = 1; rec458('again'); }
+ if (m.st === 'pre' && age >= M && !preg) {
+  if (rec458(wantedKids458() ? 'menoKids' : 'meno') || age >= M + 2) {
+   m.st = 'post'; m.tm = t;
+   if (!Number.isFinite(m.docAt) && h458('again') < C458.meno.again && rec458('again')) { m.fl = t + flushLen458(C458.meno.againFlush, 'fl2') - 1; m.ag = 1; }
+  }
  }
- // приливы этого месяца
- if (flushNow458(t)) {
+ // приливы этого месяца (не во время беременности)
+ if (!preg && flushNow458(t)) {
   if (s.clock) s.clock.fatigue = cl458(fin458(s.clock.fatigue) + C458.meno.fat, 0, 100);
   s.mood = cl458(fin458(s.mood, 50) - C458.meno.mood, 0, 100);
  }
@@ -261,7 +271,7 @@ if (B458.transformLife274) transformLife274 = function (F, O, ...r) {
 function thinkCands458() {
  const out = [];
  if (!live458() || !flushNow458() || Number.isFinite(z458()?.m?.docAt)) return out;
- const m = z458().m, L = X458.th.text;
+ const m = z458().m, L = s.job ? X458.th.text.concat(X458.th.work) : X458.th.text; /* 458 по проверке: о работе — только работающей */
  out.push({ src: 'health458', key: 'health458:' + m.t + ':' + fin458(m.ag), w: .7, make: () => ({ sub: 'meno', text: L[Math.floor(h458('th|' + m.t) * L.length) % L.length] }) });
  return out;
 }
@@ -281,9 +291,8 @@ if (B458.acts2771) acts2771 = function (cur, ...a) {
 if (B458.actionCatalog24) actionCatalog24 = function (...a) {
  const list = B458.actionCatalog24.apply(this, a);
  try {
-  if (live458() && z458()?.m && z458().m.st && Array.isArray(list) && (z458().m.t >= 0)) {
-   const ok = docOpen458();
-   list.push({ id: 'health458', group: 'Жизнь', label: X458.action.label, keywords: X458.action.kw, reason: ok ? '' : X458.action.no, fn: () => menoMenu458() });
+  if (live458() && z458()?.m && Array.isArray(list) && docOpen458()) { /* 458 по проверке: только когда к врачу идти есть смысл */
+   list.push({ id: 'health458', group: 'Здоровье', label: X458.action.label, keywords: X458.action.kw, reason: '', fn: () => menoMenu458() });
   }
  } catch (e) { console.error(e); }
  return list;

@@ -187,6 +187,10 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
         out.M = meno458(); out.c51 = conceptionChance('natural', P); out.i51 = conceptionChance('ivf', P);
         s.age = 53; out.c53 = conceptionChance('natural', P); out.why53 = ownWhy27562('natural');
         s.age = 51; out.why51 = ownWhy27562('natural');
+        const pth = () => { const L = paths27519(); const n = L.find(o => o.id === 'natural') || {}, i = L.find(o => o.id === 'ivf') || {}; return { nd: !!n.disabled, nw: n.why || '', nh: n.hint || '', ih: i.hint || '' }; };
+        out.p51 = pth(); s.age = 53; out.p53 = pth(); s.age = 51;
+        { const keep2 = s.visualSeed33; let sd = null; for (let i = 0; i < 400 && !sd; i++) { s.visualSeed33 = 'x458-' + i; if (meno458() === 46) sd = s.visualSeed33; }
+          s.visualSeed33 = sd; s.age = 47; out.p47 = pth(); out.M46 = meno458(); s.visualSeed33 = keep2; s.age = 51; }
         // приливы: за год до менопаузы
         __grow(52); s.clock.fatigue = 10; const t0 = s.clock.ticks;
         __month(); __month();
@@ -206,6 +210,9 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!r.error && r.min >= 45 && r.max <= 55 && r.mean > 48.5 && r.mean < 52, '3. возраст менопаузы по зерну — 45–55, в среднем около 50', r.error || [r.min, r.max, r.mean]);
       check(!r.error && r.M === 53 && r.c51 > 0 && r.i51 > 0 && r.c53 === 0, '3. своими клетками — до менопаузы (в 51 при менопаузе в 53 шанс есть, в 53 — нет)', [r.M, r.c51, r.i51, r.c53]);
       check(!r.error && /менопаузы/.test(r.why53 || '') && !/После 50/.test(r.why51 || ''), '3. причина серой кнопки — менопауза, а не «после 50»', [r.why51, r.why53]);
+      check(!r.error && !r.p51.nd && /шанс/.test(r.p51.nh) && !/50/.test(r.p51.ih), '3. «Стать родителем»: в 51 при менопаузе в 53 — своими клетками можно', r.p51);
+      check(!r.error && r.p53.nd && /менопаузы/.test(r.p53.nw), '3. «Стать родителем»: после менопаузы в 53 — серая с причиной', r.p53);
+      check(!r.error && r.M46 === 46 && r.p47.nd && /менопаузы/.test(r.p47.nw) && !/после 50/.test(r.p47.ih), '3. «Стать родителем»: менопауза в 46, героине 47 — серая, без «после 50»', r.p47);
       check(!r.error && r.pre && r.st === 'pre' && r.fat > 0, '3. за год до менопаузы — запись «Приливы» и усталость', [r.pre, r.st, r.fat]);
       check(!r.error && r.th >= 1 && r.cat, '3. мысль 277.1 и «Найти действие» ведут к врачу', [r.th, r.cat]);
       check(!r.error && r.labels.some(l => /^Врач по страховке/.test(l)) && r.modalSame, '3. окно врача — цена кнопкой, отрисовка не пишет в s', r.labels);
