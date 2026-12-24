@@ -91,6 +91,8 @@ function SETUP() {
     return !!g;
   };
   window.__titles = (n = 400) => s.log.slice(0, n).map(e => e.title);
+  /* месяц без случайного больничного 284: болезнь, начавшаяся в месяце, прогноз заранее не видит (это не 482) */
+  window.__mns = () => { if (s.health284) s.health284.sick = null; __month(); };
 }
 
 function PREP() {
@@ -104,6 +106,8 @@ function PREP() {
     __close(); s.cash = c().cost * (o.cashK ?? 6);
     const P = __partner({ married: o.married !== false, trust: o.trust ?? 90, strain: 5 });
     P.partnerSince = s.year - 3; P.wed359 = { t: s.clock.ticks - 24 };
+    /* у партнёра есть запас — его доля общих расходов не упирается в кошелёк */
+    P.privateCash = countries[P.country].cost * 20;
     if (o.kids === 'no') { P.childrenWish = 'no'; }
     return { mode: s.housing?.mode, P: P.id };
   };
@@ -155,7 +159,7 @@ function PREP() {
         const T = s.clock.ticks, at = pl.at;
         const rows = forecast27514(12); out.rowNote = rows.find(f => f.tick === at)?.notes || [];
         const F = rows.map(f => f.cash), fact = [];
-        for (let k = 0; k < 12; k++) { __month(); fact.push(s.cash); }
+        for (let k = 0; k < 12; k++) { __mns(); fact.push(s.cash); }
         out.F = F; out.fact = fact;
         out.mode = s.housing.mode; out.lid = s.housing.listing41?.id; out.coh = P.cohabit; out.deal = !!householdDeal54();
         out.fail = __titles(80).filter(t => /^Не вышло/.test(t)); out.bad = __bad();
@@ -184,7 +188,7 @@ function PREP() {
           out.rec = __titles(40).filter(t => /^Вы решили сами · Переезд к партнёру/.test(t)).length;
           const rows = forecast27514(12); out.note = rows.find(f => f.tick === pl.at)?.notes || [];
           const F = rows.map(f => f.cash), fact = [];
-          for (let k = 0; k < 12; k++) { __month(); fact.push(s.cash); }
+          for (let k = 0; k < 12; k++) { __mns(); fact.push(s.cash); }
           out.F = F; out.fact = fact; out.mode = s.housing.mode; out.occ = s.housing.occupant === P.id; out.coh = P.cohabit;
           out.bad = __bad(); return out;
         }, want);
