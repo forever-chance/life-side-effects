@@ -1,0 +1,32 @@
+/* 453 «Интерфейс»: строка города у часов, размер текста, кнопка паузы на широком экране, плашка «Что нового», «Знакомства». */
+
+/* Строка города: на широком экране — между скоростью и «Найти действие», на узком — отдельной строкой под часами. */
+.clock-bar>.city453{flex:1 1 0;min-width:0;align-self:center;font-size:12.5px;line-height:1.3;opacity:.82;text-align:center;padding:0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html.oil393 .clock-bar>.city453{color:var(--dim);font-family:Lora,serif;font-style:italic;grid-column:1/-1}
+@media(max-width:1000px){
+ .clock-bar>.city453{flex-basis:100%;order:9;text-align:left;padding:0;font-size:11.5px;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+ html.oil393 .clock-bar>.city453{grid-column:1/-1;grid-row:auto;margin-top:-4px}
+}
+
+/* Размер текста: крупнее панели и окна (zoom), шапка и часы — прежние. Высота окна — в пределах экрана. */
+html.fs453-1 #app .game-panel,html.fs453-1 #modal{zoom:1.1}
+html.fs453-2 #app .game-panel,html.fs453-2 #modal{zoom:1.2}
+html.fs453-1 #modal{max-height:calc(90dvh / 1.1);max-width:calc((100% - 30px) / 1.1)}
+html.fs453-2 #modal{max-height:calc(90dvh / 1.2);max-width:calc((100% - 30px) / 1.2)}
+html.oil393.fs453-1 .stats310 span,html.oil393.fs453-2 .stats310 span{letter-spacing:.02em;font-size:9px}
+
+/* Кнопка паузы внизу (393.17) — и на широком экране, если не выключена в «Настройках». */
+@media(min-width:701px){html.oil393.fab453 .fab39317:not([hidden]){display:grid!important}}
+html.oil393.nofab453 .fab39317{display:none!important}
+
+/* «Что нового» */
+.plate453{position:fixed;z-index:59;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:560px;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 14px;background:var(--paper,#f4efe6);color:var(--ink,#222);border:1px solid var(--line,#c9b8a6);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:13px;line-height:1.3}
+.plate453[hidden]{display:none}
+.plate453>span{flex:1 1 auto;min-width:0}
+.plate453>button{flex:0 0 auto;width:auto;margin:0;min-height:0;padding:4px 10px}
+.plate453>.x453{padding:2px 8px;font-size:16px;line-height:1}
+html.oil393 .plate453{background:var(--bgp);color:var(--tx);border:0;border-radius:0;clip-path:var(--torn0);box-shadow:none;padding:10px 12px 10px 16px}
+#modal ul.list453{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:9px}
+#modal ul.list453 li{display:grid;gap:2px;line-height:1.35}
+#modal ul.list453 li b{font-weight:700}
+#modal ul.list453 li span{opacity:.9}
