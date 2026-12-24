@@ -202,6 +202,27 @@
  } catch (e) {}
 })();
 
+// 448: шоу-путь (США, Великобритания, Канада, Австралия) в прежней сборке (офлайн-кэш, откат до 448). Прежний
+// idol354.js видел бы артиста лейбла как корейскую группу (доход по чужой формуле, долг, часы), а этапы шоу — не знает.
+// Здесь при cc шоу-стран месяцы этапов и весь месяц пути ничего не делают, доход, платёж и часы — 0. Страны агентств
+// (cn, th, id, ph) прежняя сборка ведёт по правилам Кореи — как и новая. В новой сборке (есть idol448Cfg) блок выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q448idol || typeof idol448Cfg !== 'undefined' || typeof trainMonth354 !== 'function') return;
+  window.__q448idol = 1;
+  var shows = { us: 1, uk: 1, ca: 1, au: 1 };
+  var sh = function (z) { try { if (!z || typeof z !== 'object') z = typeof s !== 'undefined' && s ? s.idol : null; return !!(z && shows[z.cc]); } catch (e) { return false; } };
+  var wrap = function (name, zArg, val) {
+   var b = window[name];
+   if (typeof b !== 'function') return;
+   window[name] = function () { if (sh(zArg >= 0 ? arguments[zArg] : null)) return val; return b.apply(this, arguments); };
+  };
+  wrap('trainMonth354', 0, undefined); wrap('debutMonth354', 0, undefined); wrap('artistMonth354', 0, undefined); wrap('exMonth354', 0, undefined);
+  wrap('inc354', 1, 0); wrap('pay354', 1, 0); wrap('hours354', -1, 0); wrap('month354', -1, undefined);
+ } catch (e) {}
+})();
+
 // 377: уведомление о выезде «к партнёру» (s.lease27576.to 'partner377') в прежней сборке (офлайн-кэш, откат до 377).
 // Прежний dest27576 знает только «к родителям» — на 'partner377' он отдаёт «без жилья», и в месяц выезда герой терял бы
 // адрес (loseAddress42). Здесь такое уведомление прежняя сборка не видит (active27576 — null, прогноз и окна как без

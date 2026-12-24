@@ -17,7 +17,7 @@ function fin430(x, d = 0) { x = Number(x); return Number.isFinite(x) ? x : d; }
 // Группа движка 354 (Корея); Япония (367) — своя механика, службы там нет.
 function app430(z) {
  if (!on430() || !z || !z.g || !(fin430(z.g.t0, -1) >= 0)) return false;
- try { const C = typeof idol354Country === 'object' ? idol354Country[z.cc] : null; if (C && C.engine && C.engine !== 354) return false; } catch (e) { return false; }
+ try { const C = typeof idol354Country === 'object' ? idol354Country[z.cc] : null; if (C && C.engine && !(typeof eng354ok === 'function' && eng354ok(C))) return false; /* 448: агентские страны — как 354 */ } catch (e) { return false; }
  return true;
 }
 function svc430(k) { try { return typeof svcAt354 === 'function' && svcAt354(k); } catch (e) { return false; } }
@@ -133,7 +133,7 @@ function repairPlan430(z, now) {
  if (!z || z.stage !== 'ex' || !z.end || z.end.stage !== 'artist' || z.end.why !== 'disband') return null;
  if (!z.g || !(fin430(z.g.t0, -1) >= 0) || s.dead || s.country !== z.cc) return null;
  const C = typeof idol354Country === 'object' ? idol354Country[z.cc] : null;
- if (!C || C.path !== 'yes' || C.engine && C.engine !== 354) return null;
+ if (!C || C.path !== 'yes' || C.engine && !(typeof eng354ok === 'function' && eng354ok(C))) return null; /* 448 */
  const c = z.contract; if (!c || c.kind !== 'artist' || !(fin430(c.until) > now)) return null;
  const dr = typeof st333r === 'function' ? st333r()?.dr : null, D = dr?.done;
  if (!D || D.how !== 'served' || (D.cc && D.cc !== z.cc) || !(fin430(D.t, -1) >= 0)) return null;
