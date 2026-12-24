@@ -94,7 +94,7 @@ print(json.dumps(bad))`;
   check('no-300-1-30 донором подмены «o» не берётся (portraitDonorSkip27538, portraitTeenSkip27540)', nw && nw.skip, nw);
   const css = fs.readFileSync(path.join(ROOT, 'oil39320.css'), 'utf8');
   check('«Масло»: ?v=39515 без наклейки — в тех же четырёх правилах, что ?v=39514', (css.match(/\?v=39515"\]/g) || []).length === 4 && (css.match(/\?v=39514"\]/g) || []).length === 4);
-  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 15 && t.agesLeft > 20 /* 395.14: перерисовки сняли строки 275.49 — осталось 35; 395.16 — 27 */, [t.kidsLeft, t.agesLeft]);
+  check('строки таблиц у других портретов остались (275.38: ' + t.kidsLeft + ', 275.49: ' + t.agesLeft + ')', t.kidsLeft > 15 && t.agesLeft >= 3 /* 395.18: перерисованы 52 — строк 275.49 осталось 5 */ /* 395.14: перерисовки сняли строки 275.49 — осталось 35; 395.16 — 27 */, [t.kidsLeft, t.agesLeft]);
   check('ошибок на странице нет', !errors.length, errors.slice(0, 3));
   console.log(`\n${pass} ok, ${fail} FAIL`);
   await browser.close();
