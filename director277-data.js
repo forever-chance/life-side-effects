@@ -1273,3 +1273,13 @@ pendingClass277.cult437='answer';
 Object.assign(windowCooldown277,{cult437:0});
 freqTable277.cult437={tempo:true,quiet:true};
 thought277.own.cult437=10;
+/* 443 «Слава I» (fame443.js, окно — fame443-win.js, тег «Творчество»): записи сцен известности (источник fame443 в
+   контексте режиссёра) — ответ, ключ — весь заголовок, без «раз в полгода» (свои паузы в коде: 4–7 месяцев между
+   сценами, одна и та же — раз в 2–6 лет); во фразах итогов года их нет. Окно fame443 — ответ; частота — fame443
+   (темп, тихий год). */
+recordRules277.unshift(['answer',{fn:'fame443'}]);
+cooldown277.push([/^Известность · /,0]);
+yearPhrases277.push([/^Известность · /,()=>'']);
+pendingClass277.fame443='answer';
+Object.assign(windowCooldown277,{fame443:0});
+freqTable277.fame443={tempo:true,quiet:true};

@@ -408,6 +408,9 @@ run verify426_ui node tools/verify426_ui.js
 run verify427_sverka.inf node tools/verify427_sverka.js
 run verify427_sverka env INF=off node tools/verify427_sverka.js
 run verify439_fork node tools/verify439_fork.js
+# 443 «Слава I»: мера известности, внимание по уровню, фанаты, слухи и шум.
+run verify443_fame.inf node tools/verify443_fame.js
+run verify443_fame env INF=off node tools/verify443_fame.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
