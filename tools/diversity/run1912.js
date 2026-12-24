@@ -29,7 +29,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 //   останавливают время, закрывает последним вариантом («оставить как есть»), пункты «Ожидают ответа» не открывает.
 //   CHAR382=1 — ещё window.__char382On («Характер решает»). К имени файла — _pas и _ch.
 const PASSIVE = process.env.PASSIVE === '1';
-const HARNESS = fs.readFileSync(path.join(ROOT, 'tools/harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(').replace('const b = btns[rnd(btns.length)];', 'const b = window.__PASSIVE ? btns[btns.length - 1] : btns[rnd(btns.length)];');
+const HARNESS = fs.readFileSync(path.join(ROOT, 'tools/harness.js'), 'utf8').replace(/console\.log\(/g, '(()=>{})(').replace('const b = btns[rnd(btns.length)];', 'const b = window.__PASSIVE ? btns[btns.length - 1] : btns[rnd(btns.length)];').replace("filter(b => !/Пропускать в будущем/.test(b.textContent))", "filter(b => !/Пропускать в будущем|Прожить заново|Вернуть более раннюю|Вернуться к развилке|Восстановить/.test(b.textContent) && !/forkAsk439|forkGo439|pointRestore27574|pointsMenu27574|forksMenu439/.test(b.getAttribute('onclick') || ''))").replace("/setSpeed|toggleClock|setTab|loadMenu|about\\(|start\\(/", "/setSpeed|toggleClock|setTab|loadMenu|about\\(|start\\(|forksMenu439|pointsMenu27574|forkAsk439/") /* 24.12: стенд не возвращается к развилкам и ранним копиям */;
 
 function tracker() {
   const W = window.__SV = { seen: new WeakSet(), logs: [], snaps: [], months: [], stuck: [], stuckN: 0, lastAge: -1, big: [] };
@@ -327,6 +327,8 @@ function finalStats() {
   const out = {};
   for (const k of ['fam340', 'div341', 'div27581', 'mir342', 'mirror342', 'prac343', 'practice343', 'money344', 'kin339', 'elder338', 'fate334', 'career337', 'remote336', 'news333', 'fert335', 'secret27585', 'poly27588', 'wed27580', 'mirror323', 'mirror324', 'auto325'])
     if (s[k] !== undefined) out[k] = J(s[k], 6000);
+  // 24.12: и состояния всех систем с номером (fame443, cult437, kids452, care447, ev451, money455, work457, …) — по 2500 знаков.
+  try { for (const k of Object.keys(s)) if (/\d{3}$/.test(k) && out[k] === undefined && s[k] && typeof s[k] === 'object') out[k] = J(s[k], 2500); } catch (e) {}
   // ages check
   const bad = [];
   try {
@@ -379,6 +381,8 @@ async function life(browser, spec) {
   }, [seed, FLAGS, process.env.P2 === '1', process.env.SCRIPT === '1' ? 1 : process.env.SCRIPT, process.env.BG350 !== '0', process.env.FON375 === '1']);
   // 424: ALL424=1 — включить все системы, выключенные под webdriver (до 420 включительно), кроме обучения 403.
   if (process.env.ALL424 === '1') await ctx.addInitScript(() => { for (const k of ['__abroad402On','__auto386On','__char382On','__divorce3971On','__fix388On','__fix394On','__fix408On','__fix413On','__fix415On','__fix416On','__fix417On','__fix419On','__fix420On','__fix424On','__fon381On','__gift401On','__invest378On','__money411On','__move377On','__nk390On','__ofw410On','__plans385On','__plans412On','__turn379On','__view383On']) window[k] = 1; });
+  // 24.12: ALL457=1 — ещё все системы 421–457, выключенные под webdriver (кроме обучения 403 и экрана 453).
+  if (process.env.ALL457 === '1') await ctx.addInitScript(() => { for (const k of ['__abroad402On','__auto386On','__char382On','__divorce3971On','__fix388On','__fix394On','__fix408On','__fix413On','__fix415On','__fix416On','__fix417On','__fix419On','__fix420On','__fix424On','__fon381On','__gift401On','__invest378On','__money411On','__move377On','__nk390On','__ofw410On','__plans385On','__plans412On','__turn379On','__view383On','__fix421On','__fix422On','__fix425On','__fix427On','__fix428On','__fix429On','__fix430On','__fix431On','__fix432On','__fix434On','__fix435On','__cult437On','__fix438On','__fork439On','__prof440On','__prof441On','__fix442On','__fame443On','__fame444On','__views445On','__custody446On','__care447On','__idol448On','__ev449On','__ev450On','__ev451On','__kids452On','__money455On','__study456On','__work457On']) window[k] = 1; });
   if (process.env.MOVE377 === '1') await ctx.addInitScript(() => { window.__move377On = 1; });
   if (process.env.FON381 === '1') await ctx.addInitScript(() => { window.__fon381On = 1; });
   if (process.env.FAM === '1') await ctx.addInitScript(p => { window.__FAM = p; }, +(process.env.FAMP || .6));
