@@ -387,6 +387,9 @@ run verify445_views env INF=off node tools/verify445_views.js
 # 459 «Отношения людей между собой»: s.rel459, ссоры и примирение, окно «Помирить» (§7 — 70 лет жизни).
 run verify459_rel.inf node tools/verify459_rel.js
 run verify459_rel env INF=off YEARS=40 node tools/verify459_rel.js
+# 460 «Кто что знает»: knows460, карточка прячет незнакомое, «Новость о близком» через общих близких.
+run verify460_know.inf node tools/verify460_know.js
+run verify460_know env INF=off node tools/verify460_know.js
 # 417 «Служба: что можно в армии»: onDuty417, невозможное на службе — серым, встречи — написать и созвониться.
 run verify417_service.inf node tools/verify417_service.js
 run verify417_service env INF=off node tools/verify417_service.js
