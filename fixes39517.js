@@ -8,7 +8,7 @@
    Каталог — по новому рисунку: 5-05, th-235-1-4, 2-09 — светлая кожа; it-230-2-2 и it-230-2-5 — каштановые волосы. Пол у всех прежний.
    Адрес картинки — ?v=39517. Подключается сразу после fixes39516.js. */
 const portraitRedrawn39517=['portrait-mixed-231-1-2','portrait-2-08','portrait-mixed-236-1-3','portrait-it-230-2-2','portrait-it-230-1-2','portrait-mixed-236-2-4','portrait-5-05','portrait-au-237-1-5','portrait-th-235-1-4','portrait-1-04','portrait-it-230-2-5','portrait-it-101-01','portrait-tr-233-1-5','portrait-2-09','portrait-mixed-231-1-5','portrait-pl-102-01'];
-const portraitMeta39517={'portrait-5-05':{tone:'light'},'portrait-th-235-1-4':{tone:'light'},'portrait-2-09':{tone:'light'},'portrait-it-230-2-2':{naturalHair:'brown'},'portrait-it-230-2-5':{naturalHair:'brown'}};
+const portraitMeta39517={'portrait-5-05':{tone:'light'},'portrait-th-235-1-4':{tone:'light'},'portrait-2-09':{tone:'light'},'portrait-it-230-2-2':{naturalHair:'brown'},'portrait-it-230-2-5':{naturalHair:'brown'},'portrait-pl-102-01':{naturalHair:'brown'}};
 for(const a of portraitCatalog33){
  if(!portraitRedrawn39517.includes(a.id))continue;
  a.imageVersion='39517';
