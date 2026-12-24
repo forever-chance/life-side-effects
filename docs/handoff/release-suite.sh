@@ -440,6 +440,8 @@ run verify453_ui env INF=off node tools/verify453_ui.js
 # 455 «Деньги: уровень жизни и цели»: близкие и уровень трат, цели 314, сдача жилья и срочный вклад (прогноз = факт).
 run verify455_money.inf node tools/verify455_money.js
 run verify455_money env INF=off node tools/verify455_money.js
+run verify456_study.inf node tools/verify456_study.js
+run verify456_study env INF=off node tools/verify456_study.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
