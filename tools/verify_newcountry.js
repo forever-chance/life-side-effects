@@ -100,7 +100,7 @@ const sh = (cmd, env = {}) => { try { return { ok: true, out: cp.execSync(cmd, {
         if (![...sel.options].some(o => o.value === country)) { const o = document.createElement('option'); o.value = country; sel.appendChild(o); }
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
         set('country', country); set('startAge', age); set('gender', gender); set('name', '');
-        /* 371: подмена профессий людей мира пачкой 371 (npcSwap371) меняет мир нарочно, а REF старше неё — выключена, как в 356/358/360 */ if (typeof prof371Cfg !== 'undefined' && prof371Cfg.npc) prof371Cfg.npc.share = 0; if (typeof prof440Cfg !== 'undefined' && prof440Cfg.npc) prof440Cfg.npc.share = 0; /* 440 */ if (typeof prof441Cfg !== 'undefined' && prof441Cfg.npc) prof441Cfg.npc.share = 0; /* 441 */
+        /* 371: подмена профессий людей мира пачкой 371 (npcSwap371) меняет мир нарочно, а REF старше неё — выключена, как в 356/358/360 */ if (typeof prof371Cfg !== 'undefined' && prof371Cfg.npc) prof371Cfg.npc.share = 0; if (typeof prof440Cfg !== 'undefined' && prof440Cfg.npc) prof440Cfg.npc.share = 0; /* 440 */ if (typeof prof441Cfg !== 'undefined' && prof441Cfg.npc) prof441Cfg.npc.share = 0; /* 441 */ if (typeof prof489Cfg !== 'undefined' && prof489Cfg.npc) prof489Cfg.npc.share = 0; /* 489 */
         if (window.__detBirth) __detBirth(seed);
         start(); if (window.__detAfter) __detAfter();
         try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}

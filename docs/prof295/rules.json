@@ -53,7 +53,15 @@
    "makeupartist": {"months": 3, "hours": 6, "fee": 0.005},
    "stylist": {"months": 3, "hours": 5, "fee": 0.006},
    "florist": {"months": 2, "hours": 6, "fee": 0.004},
-   "fitness": {"months": 2, "hours": 6, "fee": 0.005}
+   "fitness": {"months": 2, "hours": 6, "fee": 0.005},
+   "pilot": {"months": 20, "hours": 30, "fee": 0.15},
+   "aviationtech": {"months": 18, "hours": 20, "fee": 0.017},
+   "traindriver": {"months": 10, "hours": 25, "fee": 0.008},
+   "seafarer": {"months": 6, "hours": 30, "fee": 0.025},
+   "busdriver": {"months": 3, "hours": 10, "fee": 0.04},
+   "truckdriver": {"months": 3, "hours": 10, "fee": 0.04},
+   "drivinginstructor": {"months": 4, "hours": 8, "fee": 0.025},
+   "taxidriver": {"months": 6, "hours": 8, "fee": 0.01}
   }
  },
  "license": {
@@ -92,7 +100,15 @@
    "tractor": {"how": "экзамен на права тракториста", "fee": 0.004, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
    "cosmetologist": {"how": "экзамен на лицензию косметолога", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
    "manicurist": {"how": "экзамен на лицензию мастера маникюра", "fee": 0.004, "months": 2, "chance": 0.88, "conf": "С"},
-   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"}
+   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"},
+   "pilot": {"how": "медкомиссия и экзамен на свидетельство пилота", "fee": 0.03, "months": 3, "chance": 0.8, "retry": 6, "conf": "С"},
+   "aviationtech": {"how": "экзамен на свидетельство авиатехника", "fee": 0.015, "months": 2, "chance": 0.75, "retry": 6, "conf": "С"},
+   "traindriver": {"how": "медкомиссия и экзамен на свидетельство машиниста", "fee": 0.01, "months": 2, "chance": 0.85, "retry": 6, "conf": "С"},
+   "seafarer": {"how": "медкомиссия и экзамен на диплом вахтенного помощника", "fee": 0.01, "months": 2, "chance": 0.85, "retry": 6, "conf": "С"},
+   "busdriver": {"how": "медкомиссия и экзамен на категорию D", "fee": 0.01, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
+   "truckdriver": {"how": "медкомиссия и экзамен на категорию C", "fee": 0.01, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
+   "drivinginstructor": {"how": "аттестация инструктора по вождению", "fee": 0.01, "months": 2, "chance": 0.8, "retry": 3, "conf": "С"},
+   "taxidriver": {"how": "экзамен на лицензию водителя такси", "fee": 0.01, "months": 2, "chance": 0.75, "retry": 3, "conf": "С"}
   },
   "countries": {
    "doctor": {

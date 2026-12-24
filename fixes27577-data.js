@@ -27,7 +27,10 @@ const busProfs27577={
  tractor:0,farmhand:0,fisher:0,foodtech:0,oilop:0,miner:0,
  /* 440: сервис работает на месте; менеджер по туризму и организатор мероприятий ездят к партнёрам и заказчикам */
  chef:0,fastfood:0,pastrychef:0,waiter:0,bartender:0,restmanager:0,travelmanager:'client',guide:0,cosmetologist:0,manicurist:0,
- makeupartist:0,stylist:0,florist:0,eventplanner:'client',callcenter:0,fitness:0
+ makeupartist:0,stylist:0,florist:0,eventplanner:'client',callcenter:0,fitness:0,
+ /* 489: транспорт — дни вне дома у пилота, бортпроводника, моряка и водителя грузовика (дальние рейсы); остальные — смены в своём городе */
+ pilot:'route',flightattendant:'route',seafarer:'route',truckdriver:'route',atc:0,aviationtech:0,traindriver:0,busdriver:0,
+ drivinginstructor:0,taxidriver:0
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',
@@ -47,7 +50,8 @@ const busKinds27577={
  tour:{what:'Гастроли',why:'Спектакль везут к другим зрителям',perf:4,mgr:1},
  fair:{what:'Книжная ярмарка',why:'Права, авторы и договоры на следующий год',perf:3,mgr:1},
  support:{what:'Запуск у клиента',why:'Помочь другому офису запустить систему и обучить людей',perf:3,mgr:1},
- office:{what:'Совещание в головном офисе',why:'Планы продаж на сезон и новые правила сети',perf:3,mgr:1}
+ office:{what:'Совещание в головном офисе',why:'Планы продаж на сезон и новые правила сети',perf:3,mgr:1},
+ route:{what:'Дальний рейс',why:'Рейс на несколько дней: работа сама уводит из дома',perf:3,mgr:1} /* 489 */
 };
 
 // Последствия отъезда для тех, кто остаётся (дни отъезда → насколько заметно). Пороги — по длине поездки:
