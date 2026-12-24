@@ -425,3 +425,43 @@
   if (typeof s !== 'undefined' && s) give();
  } catch (e) {}
 })();
+
+// 455: срочные вклады (s.money455.dep) в прежней сборке (офлайн-кэш, откат до 455). Прежняя сборка о вкладах не знает:
+// деньги, положенные на срок, пропали бы со счёта. Здесь при открытии жизни (обёртка loadCharacter) и перед первым
+// месяцем вклады закрываются: положенное (без процентов) — на счёт по курсу, запись «Срочный вклад закрыт». В новой
+// сборке (есть cfg455) блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q455 || typeof cfg455 !== 'undefined') return;
+  window.__q455 = 1;
+  var give = function () {
+   try {
+    if (typeof s === 'undefined' || !s || s.dead) return 0;
+    var z = s.money455; if (!z || typeof z !== 'object' || !z.dep || !z.dep.length) return 0;
+    var v = 0, i, d, k;
+    for (i = 0; i < z.dep.length; i++) {
+     d = z.dep[i]; if (!d) continue;
+     k = 1; if (d.cc && d.cc !== s.country && typeof fxRate86 === 'function') { k = +fxRate86(d.cc, s.country); if (!isFinite(k) || !(k > 0)) k = 1; }
+     if (isFinite(d.amt)) v += +d.amt * k;
+    }
+    z.dep = [];
+    if (v > 0) {
+     s.cash = (isFinite(s.cash) ? s.cash : 0) + v;
+     if (typeof log === 'function') { try { log('Срочный вклад закрыт', 'Вклад закрыт: ' + (typeof money === 'function' ? money(v) : Math.round(v)) + ' — снова на счёте.', 'Деньги', true); } catch (e) {} }
+    }
+    return v;
+   } catch (e) { return 0; }
+  };
+  window.__q455give = give;
+  if (typeof loadCharacter === 'function') {
+   var bl = window.loadCharacter;
+   window.loadCharacter = function () { var out = bl.apply(this, arguments); give(); return out; };
+  }
+  if (typeof advanceMonth === 'function') {
+   var ba = window.advanceMonth;
+   window.advanceMonth = function () { give(); return ba.apply(this, arguments); };
+  }
+  if (typeof s !== 'undefined' && s) give();
+ } catch (e) {}
+})();

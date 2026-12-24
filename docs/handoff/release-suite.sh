@@ -437,6 +437,9 @@ run verify446_custody env INF=off node tools/verify446_custody.js
 # 453 «Интерфейс»: «Знакомства», строка города, размер текста, кнопка паузы, «Что нового».
 run verify453_ui.inf node tools/verify453_ui.js
 run verify453_ui env INF=off node tools/verify453_ui.js
+# 455 «Деньги: уровень жизни и цели»: близкие и уровень трат, цели 314, сдача жилья и срочный вклад (прогноз = факт).
+run verify455_money.inf node tools/verify455_money.js
+run verify455_money env INF=off node tools/verify455_money.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
