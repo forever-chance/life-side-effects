@@ -105,7 +105,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       const ORD = require('./order_check');
       const order = ORD.scripts(INDEX0);
       const d = order.indexOf('money455-data.js'), j = order.indexOf('money455.js'), f42 = order.indexOf('fixes442.js'), f90 = order.indexOf('fixes27590-data.js'), k = order.indexOf('forks306.js');
-      check(BASE || d > f42 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. money455-data.js и money455.js — после fixes442.js, перед fixes27590*.js', order.slice(d - 2, j + 3));
+      check(BASE || d > f42 && j === d + 1 && f90 === j + 1 && k > j, '0. money455-data.js и money455.js — после fixes442.js, перед fixes27590*.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['money455.js', 'money455-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
       check(BASE || /life-offline-317\.(31[6-9]|3[2-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')) && /name:'4[5-9]\d'/.test(D('launch414-data.js')), '0. имя кэша (317.316 или новее) и build414');
