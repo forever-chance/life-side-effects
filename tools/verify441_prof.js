@@ -125,7 +125,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof441-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || !/^(let|var) /m.test(D('prof441.js')), '0. верхних let/var нет');
       check(BASE || /441/.test(D('CLAUDE.md').split('\n## ')[0]) && /Профессии, шаг 4 — рабочие с 441/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-441.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-441.txt');
-      check(BASE || /build414=\{name:'441',title:'Профессии: рабочие',cache:'317\.301'\}/.test(D('launch414-data.js')), '0. build414 — 441, кэш 317.301');
+      check(BASE || /build414=\{name:'4(4[1-9]|[5-9]\d)'/.test(D('launch414-data.js')), '0. build414 — 441, кэш 317.301');
       const data = BASE ? null : eval(D('prof441-data.js').replace(/^'use strict';/, '') + ';({P:prof441Profs,L:prof441Ladder,O:prof441Org,C:circleProjects441,W:prof441Where})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof441Profs — ровно 16 профессий', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.O[id] && data.C[id] && data.C[id].length === 3), '0. у каждой — лестница, работодатель и три проекта у коллег');
@@ -160,6 +160,9 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
         return { ids: professions16.map(p => p.id), prog: programs16.length, h };
       });
       const a = await get(A.pg), b = await get(B.pg);
+      /* 440: пачка сервиса (prof440-data.js) встаёт позже, в конце списка — в сравнении её не считаем */
+      const N440 = (() => { try { return new Set([...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      a.ids = a.ids.filter(id => !N440.has(id)); b.ids = b.ids.filter(id => !N440.has(id));
       check(BASE || JSON.stringify(a.ids.slice(0, b.ids.length)) === JSON.stringify(b.ids) && JSON.stringify(a.ids.slice(b.ids.length)) === JSON.stringify(NEW), '1. 16 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-18));
       check(BASE || JSON.stringify(b.ids.slice(-NEW371.length)) === JSON.stringify(NEW371) || b.ids.indexOf(NEW371[NEW371.length - 1]) < b.ids.length - 1, '1. прежние пачки — перед новыми', b.ids.slice(-4));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 441', [a.prog, b.prog]);

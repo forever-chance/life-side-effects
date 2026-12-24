@@ -409,6 +409,8 @@ run verify427_sverka.inf node tools/verify427_sverka.js
 run verify427_sverka env INF=off node tools/verify427_sverka.js
 run verify439_fork node tools/verify439_fork.js
 run verify438_traits node tools/verify438_traits.js
+# 440 «Профессии, шаг 4 — сервис».
+run verify440_prof node tools/verify440_prof.js
 # 441 «Профессии, шаг 4 — рабочие» — с индексом и INF=off.
 run verify441_prof.inf node tools/verify441_prof.js
 run verify441_prof env INF=off node tools/verify441_prof.js
