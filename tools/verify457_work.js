@@ -211,7 +211,7 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!r.error && Math.abs(r.rep[0] - 1.7) < 1e-6 && Math.abs(r.rep[1] - 1.35) < 1e-6, '3. репутация в новой стране — доля прежней (онлайн 70%, местная 35%)', r.rep);
       check(!r.error && (r.rec || []).length === 1, '3. одна запись «Работа на новом месте · Германия»', r.rec);
       check(!r.error && r.invA && r.ccAfter === 'ru' && !r.invB, '3. онлайн-заказчик зовёт и из прежней страны, местный — нет; страна заказчика не меняется', r);
-      check(!r.error && Math.abs(r.back - 2) < 1e-6, '3. вернулись — прежняя репутация той страны', r.back);
+      check(!r.error && r.back > 1.98 && r.back <= 2, '3. вернулись — прежняя репутация той страны (за месяц вдали почти не растаяла)', r.back);
       check(!r.error && !(r.bad || []).length, '3. без NaN', r.bad);
       check(!errors.length, '3. без ошибок страницы', errors);
       await ctx.close();
@@ -321,6 +321,67 @@ async function setup(browser, opt = {}) { const r = await page(browser, opt); aw
       check(!B.r.error && B.r.n === A.r.n, '7. Math.random игры не тратится сверх прежнего', [A.r.n, B.r.n]);
       check(!B.r.error && B.r.same, '7. окна и отрисовка не пишут в s', B.r.diff);
       check(!A.errors.length && !B.errors.length, '7. без ошибок страницы', [...A.errors, ...B.errors]);
+    }
+
+    // ---------- 8. Правки по проверке: остановка переводов, переброс, 435, опыт, подсказка, ступень заранее ----------
+    {
+      const { pg, ctx, errors } = await setup(browser, { country: 'de', seed: 4578, flags: ['work457', 'fix435'] });
+      const r = await ev(pg, () => {
+        __adult({ age: 30, cashK: 20 }); __noAuto(); const out = {};
+        s.birthCountry = 'ru'; const M = __mom('ru'); startRemit457(M, 300, true); __month();
+        // без работы — пауза; кнопка «Перестать…» есть и без кандидатов; пункт «Найти действие» не серый
+        const job = s.job; s.job = null;
+        out.dueNoJob = dueAll457(); out.line = (at27514(1, lines27514).out || []).filter(x => /^home457:/.test(x.id)).length;
+        remitMenu457(); out.stopBtn = __labels().filter(l => /^Перестать переводить/.test(l)); __close();
+        out.act = (actionCatalog24().find(a => a.id === 'home457') || {}).reason;
+        const c0 = s.cash; __month(); out.n = s.work457.rm[0]?.n; out.noJobPaid = s.cash; s.job = job;
+        // бывший партнёр — перевод кончается записью
+        const P = s.people.find(p => p.alive && p.role !== 'Мать' && p.role !== 'Отец' && p.role !== 'Ребенок' && p !== M) || __person('Знакомый', 50, 30, 'f');
+        P.role = 'Партнер'; P.country = 'ru'; startRemit457(P, 200, true); P.role = 'Бывший партнер'; __month();
+        out.ex = s.log.slice(0, 6).some(e => /^Переводы прекратились · /.test(e.title) && /не вместе/.test(e.text)); out.rmIds = s.work457.rm.map(r => r.id === P.id);
+        // переброс: в одном месяце бросок один; отмена ждущей заявки — пауза
+        s.job.format = 'hybrid'; company18().performance = 60;
+        const r1 = tripRes457(); const d = __draft(); d.work457 = true; bookTravel52(d); out.r2 = tripRes457().ok === r1.ok;
+        const t = s.travel52.trips.slice(-1)[0]; cancelTravel52(t.id, 'Вы отменили поездку');
+        out.cancelWhy = tripWhy457(__draft());
+        // 435 и 331: поездка с работой — не отдых
+        s.work457.tripNo = -1; s.job.format = 'remote'; company18().performance = 95;
+        for (let i = 0; i < 24 && !tripRes457().ok; i++) __month();
+        const lr0 = typeof lastRest435 === 'function' ? lastRest435() : null;
+        const d2 = __draft(); d2.work457 = true;
+        // подсказка 435 = исход
+        { const old = show; let cap = null; show = function (t, x, o, ...r) { cap = o; return old.call(this, t, x, o, ...r); }; try { travelDraftMenu52(d2); } finally { show = old; } out.hint = ((cap || []).find(o => /^Запланировать поездку$/.test(o.label)) || {}).hint || ''; } __close();
+        travelLeave52().balance = 30; bookTravel52(d2); const t2 = s.travel52.trips.slice(-1)[0];
+        __month(); s.clock.fatigue = 70;
+        const wf0 = workFraction28(); const keepM = advanceMonth;
+        __month(); out.st = t2.status; out.rec = t2.recovery;
+        out.lr = [lr0, typeof lastRest435 === 'function' ? lastRest435() : null];
+        // опыт: в месяц поездки — как обычно
+        s.travel52.trips.push({ id: 'x457', status: 'away', departed: s.clock.ticks, days: 14, work457: { ok: true }, country: s.country, city: __other(), home: s.country });
+        out.wf = [workFraction28(), travelBase52.workFraction28()]; s.travel52.trips.pop();
+        // ступень заранее: карточка вакансии и fakeJob411
+        const pid = 'socialworker'; s.job.professionId = pid; s.job.rank27524 = 3; path16().experience.jobs ??= {}; path16().experience.jobs[pid] = 60; __month();
+        const id = __vac(pid), v = path16().jobApplications.find(a => a.id === id).vacancy, plan = rankPlan457(v);
+        const card = vacancyBuild273(v, path16().jobApplications.find(a => a.id === id), {}); out.row = (card.rows || []).find(r => r.label === 'Опыт засчитан');
+        const fj = fakeJob411(v); out.fj = [fj.rank27524, fj.salary, plan && plan.R, plan && plan.sal];
+        // тот же работодатель — ступень не опускается
+        s.work457.lj.job.employer = v.employer; out.same = rankTarget457(v);
+        out.bad = __bad();
+        return out;
+      });
+      note('8. ' + JSON.stringify(r).slice(0, 1400));
+      check(!r.error && r.dueNoJob === 0 && r.line === 0, '8. без работы — перевод на паузе (строки нет)', r);
+      check(!r.error && (r.stopBtn || []).length === 1 && !r.act, '8. «Перестать переводить…» — и без кандидатов; «Найти действие» не серый', r);
+      check(!r.error && r.ex && !(r.rmIds || []).includes(true), '8. бывший партнёр — перевод кончается записью', r);
+      check(!r.error && !!r.cancelWhy && r.r2, '8. отмена ждущей заявки — пауза; в одном месяце бросок один', r);
+      check(!r.error && /усталость −\d+ — вдвое меньше/.test(r.hint || '') && r.hint.includes('усталость −' + r.rec + ' '), '8. подсказка 435 на кнопке = восстановление поездки с работой', [r.hint, r.rec]);
+      check(!r.error && r.st === 'completed' && r.lr[0] === r.lr[1], '8. поездка с работой — не отдых для 435', r.lr);
+      check(!r.error && r.wf[0] === r.wf[1], '8. опыт в месяц поездки с работой не режется', r.wf);
+      check(!r.error && r.row && r.fj[0] === r.fj[2] && r.fj[1] === r.fj[3] && r.fj[2] === 2, '8. повышенная ступень видна заранее: карточка вакансии и прогноз 382 (fakeJob411)', r);
+      check(!r.error && r.same === 3, '8. тот же работодатель — ступень не опускается', r.same);
+      check(!r.error && !(r.bad || []).length, '8. без NaN', r.bad);
+      check(!errors.length, '8. без ошибок страницы', errors);
+      await ctx.close();
     }
   } finally { await browser.close(); }
   console.log(`\nИтого: ${pass} ok, ${fail} FAIL`);

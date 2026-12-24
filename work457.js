@@ -17,7 +17,7 @@
 // Под navigator.webdriver всё выключено без window.__work457On. Отрисовка не пишет в s, Math.random игры не тратится (h2752,
 // chance436, rel — под calm282), верхних let/var нет. Продолжение 274 снимает s.work457.
 const B457={};
-for(const k of ['travelWhy52','bookTravel52','travelDraftMenu52','travelDepartureWhy52','travelBeginMonth52','travelTimeFactor52','travelEndMonth52','approve421','clientInvitation50','clientsMonth50','autonomousMonth','advanceMonth','rollYear','monthlyBudget','monthlyFinance','lines27514','startJob16','actionCatalog24','transformLife274','facts309'])if(typeof window[k]==='function')B457[k]=window[k];
+for(const k of ['travelWhy52','bookTravel52','travelDraftMenu52','travelDepartureWhy52','travelBeginMonth52','travelTimeFactor52','travelEndMonth52','approve421','clientInvitation50','clientsMonth50','autonomousMonth','advanceMonth','rollYear','monthlyBudget','monthlyFinance','lines27514','startJob16','actionCatalog24','transformLife274','facts309','cancelTravel52','workFraction28','lastRest435','rest331','vacKind331','vacancyBuild273','fakeJob411'])if(typeof window[k]==='function')B457[k]=window[k];
 function wd457(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
 function on457(){return !!s&&!s.dead&&(!wd457()||!!window.__work457On);}
 function fin457(v,d=0){return Number.isFinite(v)?v:d;}
@@ -64,6 +64,7 @@ function tripOdds457(){
  let perf=60;try{perf=fin457(s.job?.company18?.performance,60);}catch(e){}
  return cl457(b+fin457(sh.h,.1)*w+(perf-60)*C.perf,C.min,C.max);
 }
+// Номер попытки растёт только после ответа руководителя или отмены ждущей заявки: в одном месяце бросок один.
 function tripKey457(n){return '457|trip|'+tick457()+'|'+n;}
 function tripRes457(){const z=st457r(),n=fin457(z?.tn);const p=tripOdds457();return typeof chance436==='function'?chance436(tripKey457(n),p):{p,n:Math.round(p*100),ok:h457('trip|'+tick457()+'|'+n)<p};}
 // Можно ли сейчас просить работать из поездки (только чтение).
@@ -72,6 +73,11 @@ function tripWhy457(d){
  if(!fmt457())return T.fmt;
  if(typeof travelWorkDays52==='function'&&!(travelWorkDays52(d?.days)>0))return T.days;
  if(typeof permission16==='function'&&!permission16(s.country,'work'))return T.work;
+ if(d?.unpaid86)return T.unpaid;
+ const t=tick457();
+ try{if(typeof parentalLeave54==='function'&&parentalLeave54('player'))return T.off;}catch(e){}
+ try{if(typeof leaveNow302==='function'&&leaveNow302(t))return T.off;}catch(e){}
+ try{if(typeof sickMonth284==='function'&&fin457(sickMonth284(t))>0)return T.off;}catch(e){}
  const z=st457r();if(z&&fin457(z.tripNo,-1)>tick457())return fill457(T.retry,{D:date457(z.tripNo)});
  return '';
 }
@@ -94,7 +100,6 @@ if(B457.bookTravel52)bookTravel52=function(d,...a){
    t.leaveNeed=0;t.status='requested';t.review=T+1;t.departure=Math.max(fin457(t.departure),T+2);
    t.employer=co?.id||t.employer;t.hours=s.workHours??40;
    t.work457={p:Math.round(res.p*100)/100,ok:!!res.ok,fmt:fmt457(),n,t:T};
-   z.tn=n+1;
    const e=(s.log||[]).slice(0,4).find(x=>x&&/^(Запрошен отпуск|Поездка запланирована)$/.test(x.title)&&String(x.text||'').startsWith(t.city));
    if(e){
     e.title=T457.trip.bookRec[0];e.text=fill457(T457.trip.bookRec[1],{C:t.city,Y:t.days+' дн.'});
@@ -128,12 +133,37 @@ function tripReview457(){
  if(!t?.work457||t.status!=='requested'||T<fin457(t.review))return;
  const z=st457();
  if(t.work457.ok&&tripTarget457(t)){
-  t.status='approved';rec457(T457.trip.okRec,{C:t.city});
+  z.tn=fin457(z.tn)+1;t.status='approved';rec457(T457.trip.okRec,{C:t.city});
  }else{
-  t.status='declined';t.closed=T;t.reason=T457.trip.noRec[0];z.tripNo=T+cfg457.trip.retry;
+  z.tn=fin457(z.tn)+1;t.status='declined';t.closed=T;t.reason=T457.trip.noRec[0];z.tripNo=T+cfg457.trip.retry;
   rec457(T457.trip.noRec,{C:t.city,D:date457(z.tripNo)});
  }
 }
+// Отмена ждущей ответа поездки с работой — тоже попытка: снова попросить можно через retry месяцев.
+if(B457.cancelTravel52)cancelTravel52=function(id,...a){
+ try{
+  if(on457()){const t=(s.travel52?.trips||[]).find(x=>x&&x.id===id);
+   if(t?.work457&&t.status==='requested'){const z=st457();z.tn=fin457(z.tn)+1;z.tripNo=tick457()+cfg457.trip.retry;}}
+ }catch(e){console.error(e);}
+ return B457.cancelTravel52.call(this,id,...a);
+};
+// Месяц поездки с работой — рабочий: опыт и навык не режутся (как командировки events54).
+if(B457.workFraction28)workFraction28=function(...a){
+ try{
+  if(on457()&&typeof travelActive52==='function'){const t=travelActive52();
+   if(t?.work457?.ok&&t.status==='away'&&t.departed===tick457()&&typeof travelBase52==='object'&&typeof travelBase52.workFraction28==='function')return travelBase52.workFraction28();}
+ }catch(e){console.error(e);}
+ return B457.workFraction28.apply(this,a);
+};
+// Поездка с работой — не отдых для 435 и не отпуск для 331: на время их вызовов такие поездки не видны.
+function hideWork457(fn){
+ const hid=[];
+ try{
+  if(on457())for(const t of s?.travel52?.trips||[])if(t&&t.work457?.ok&&t.status==='completed'){hid.push(t);t.status='work457';}
+  return fn();
+ }finally{for(const t of hid)t.status='completed';}
+}
+for(const k of ['lastRest435','rest331','vacKind331'])if(B457[k])window[k]=function(...a){return hideWork457(()=>B457[k].apply(this,a));};
 if(B457.travelBeginMonth52)travelBeginMonth52=function(...a){
  try{if(on457())tripReview457();}catch(e){console.error(e);}
  return B457.travelBeginMonth52.apply(this,a);
@@ -145,20 +175,30 @@ if(B457.travelTimeFactor52)travelTimeFactor52=function(...a){
  }catch(e){console.error(e);}
  return B457.travelTimeFactor52.apply(this,a);
 };
+function recTrip457(r){return Math.round(fin457(r)*cfg457.trip.rec);}
 if(B457.travelEndMonth52)travelEndMonth52=function(...a){
- let t=null;
+ let t=null;const f0=fin457(s?.clock?.fatigue);
  try{if(on457())t=(s.travel52?.trips||[]).find(x=>x&&x.status==='away'&&x.departed===tick457()&&x.work457?.ok)||null;}catch(e){}
  const r=B457.travelEndMonth52.apply(this,a);
  try{
   if(t&&t.status==='completed'&&fin457(t.recovery)>0&&!t.cut457){
-   const cut=t.recovery-Math.round(t.recovery*cfg457.trip.rec);
-   if(cut>0){s.clock.fatigue=Math.min(100,fin457(s.clock.fatigue)+cut);t.recovery-=cut;t.cut457=cut;}
+   const nw=recTrip457(t.recovery),cut=t.recovery-nw;
+   if(cut>0){s.clock.fatigue=cl457(f0-nw,0,100);t.recovery=nw;t.cut457=cut;}
    const e=(s.log||[]).slice(0,4).find(x=>x&&/^(Поездка осталась в памяти|Отпуск закончился)$/.test(x.title)&&String(x.text||'').includes(t.city));
    if(e&&!String(e.text).includes(T457.trip.endTail.trim()))e.text=String(e.text).replace(/Усталость снизилась на \d+\./,'Усталость снизилась на '+t.recovery+'.')+T457.trip.endTail;
   }
  }catch(e){console.error(e);}
  return r;
 };
+// Подсказка 435 на кнопке согласия — с восстановлением поездки с работой (число = исход).
+function hintTrip457(d,h){
+ try{
+  if(!h||typeof restFx435!=='function'||typeof depMonth435!=='function'||typeof T435!=='object')return h;
+  const f=restFx435(d,depMonth435(d));if(!f||!(f.rec>0))return h;
+  const was=fill435(T435.hintRec,{X:f.rec}),now=fill435(T435.hintRec,{X:recTrip457(f.rec)})+T457.trip.hintTail;
+  return String(h).includes(was)?String(h).replace(was,now):h;
+ }catch(e){return h;}
+}
 if(B457.travelDraftMenu52)travelDraftMenu52=function(d,...a){
  if(!on457()||!s.job||!d||d.stayHome86||d.business54)return B457.travelDraftMenu52.call(this,d,...a);
  const old=show;
@@ -169,9 +209,9 @@ if(B457.travelDraftMenu52)travelDraftMenu52=function(d,...a){
    if(i>=0&&fmt457()){
     const why=tripWhy457(d),on=!!d.work457&&!why,res=tripRes457(),T=T457.trip;
     const tog={label:fill457(T.opt,{W:on?T.on:T.off}),keep:true,disabled:!!why&&!d.work457,why,hint:why||fill457(T.optHint,{P:res.n}),
-     fn:()=>{d.work457=!d.work457;travelDraftMenu52(d);}};
+     fn:()=>{d.work457=!d.work457;if(d.work457)d.unpaid86=false;travelDraftMenu52(d);}};
     opts=[...opts];
-    if(on)opts[i]={...opts[i],label:T.confirm};
+    if(on)opts[i]={...opts[i],label:T.confirm,hint:hintTrip457(d,opts[i].hint)};
     opts.splice(i,0,tog);
    }
   }catch(e){console.error(e);}
@@ -212,18 +252,20 @@ function creativeMove457(z,from,to){
   for(const q of [o,(s.creative47?.applications||[]).find(x=>x&&x.id===t.application47)?.offer].filter((q,i,A)=>q&&A.indexOf(q)===i)){
    if(q.country!==from)continue;q.country=to;if(Number.isFinite(q.fee))q.fee=Math.round(q.fee*k);q.mv457={from,k};
   }
-  delete t.blk93;tasks.push(t.title47||o.title||'');
+  delete t.blk93;if(t.country47===from)t.country47=to;tasks.push(t.title47||o.title||'');
  }
  // Репутация 262: запомнить прежнюю для страны, в новой — доля сверх единицы (или та, что была здесь раньше).
  let any=false,back=false;
  const R=s.reputation262;
  if(R)for(const [k,r] of Object.entries(R)){
   if(!r||!Number.isFinite(r.value))continue;
-  (z.rep[from]??={})[k]=r.value;
+  (z.rep[from]??={})[k]=r.value;(z.repT??={})[from]=tick457();
   if(r.value<=1.001&&!(z.rep[to]?.[k]>1))continue;
+  
   const keep=cfg457.creative.keep[online457(k)?'online':'local'];
   let v=1+(r.value-1)*keep;
-  const old=z.rep[to]?.[k];
+  const yrs=Math.max(0,(tick457()-fin457(z.repT?.[to],tick457()))/12),ro=z.rep[to]?.[k];
+  const old=Number.isFinite(ro)?1+(ro-1)*Math.pow(cfg457.creative.fade,yrs):ro;
   if(Number.isFinite(old)&&old>v){v=old;back=true;}
   if(Math.abs(v-r.value)>1e-9){r.value=Math.round(v*1000)/1000;any=true;}
  }
@@ -249,17 +291,30 @@ function role457(p){
 }
 function salaryMonth457(){const j=s?.job;return j&&Number.isFinite(j.salary)?j.salary/12:0;}
 function abroad457(){return !!s&&s.country!==birth457();}
-// Близкие, которые живут в другой стране (только чтение).
+// Кому можно переводить: мама, папа, нынешний партнёр, свои дети до ageKid (только чтение); '' — можно, иначе почему нет.
+function elig457(p){
+ if(!p||p.alive===false)return 'gone';
+ if(p.role==='Мать'||p.role==='Отец')return '';
+ const P=typeof currentPartner==='function'?currentPartner():null;
+ if(p===P)return '';
+ if(typeof ownChild53==='function'&&ownChild53(p))return fin457(p.age)<cfg457.home.ageKid?'':'grown';
+ return 'ex';
+}
+function working457(){return !!s?.job&&salaryMonth457()>0;}
+// Близкие, которые живут в другой стране, пока за границей вы сами и у вас работа (только чтение).
 function cands457(){
- if(!s||s.dead||!(s.age>=18)||!s.job||!(salaryMonth457()>0))return [];
- const P=typeof currentPartner==='function'?currentPartner():null,out=[];
+ if(!s||s.dead||!(s.age>=18)||!working457()||!abroad457())return [];
+ const out=[];
  for(const p of s.people||[]){
-  if(!p||p.alive===false||!p.country||p.country===s.country)continue;
-  const kid=typeof ownChild53==='function'&&ownChild53(p)&&fin457(p.age)<cfg457.home.ageKid;
-  if(!(p.role==='Мать'||p.role==='Отец'||p===P||kid))continue;
+  if(!p||p.alive===false||!p.country||p.country===s.country||elig457(p))continue;
   out.push(p);
  }
  return out.slice(0,cfg457.home.max);
+}
+// Кто получает деньги: несовершеннолетнему — тот, у кого он живёт (275.81), иначе сам человек.
+function payee457(p){
+ try{if(p&&fin457(p.age,99)<18&&typeof with27581==='function'){const E=with27581(p);if(E)return E;}}catch(e){}
+ return p;
 }
 function rms457(){return (st457r()?.rm||[]).filter(r=>r&&r.cc===s.country);}
 function reserve457(){return fin457(c().cost)/12*cfg457.home.reserve;}
@@ -267,7 +322,8 @@ function total457(){return rms457().reduce((n,r)=>n+fin457(r.amt),0);}
 function due457(r){
  if(!r||!s||s.dead||!(s.age>=18)||r.cc!==s.country)return 0;
  const t=tick457();if(t<=fin457(r.t0)||r.paid===t)return 0;
- const p=person457(r.id);if(!p||p.alive===false||p.country===s.country)return 0;
+ const p=person457(r.id);if(!p||p.alive===false||p.country===s.country||elig457(p))return 0;
+ if(!working457())return 0; // без работы — пауза: перевод вернётся с новой работой
  if(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash))return at27514Cash>=total457()+reserve457()?r.amt:0;
  return r.ok===false?0:r.amt;
 }
@@ -300,7 +356,7 @@ function charge457(){
   const pay=Math.min(v,Math.max(0,fin457(s.cash)));
   if(pay>0){
    s.cash-=pay;s.clock.spent=fin457(s.clock.spent)+pay;if(Number.isFinite(s.clock.receiptFinance))s.clock.receiptFinance-=pay;
-   const p=person457(r.id);if(p)p.privateCash=fin457(p.privateCash)+pay*fx457(r.cc,p.country)*(1-cfg457.home.fee);
+   const p=payee457(person457(r.id));if(p)p.privateCash=fin457(p.privateCash)+pay*fx457(r.cc,p.country)*(1-cfg457.home.fee);
    r.tot=fin457(r.tot)+pay;r.n=fin457(r.n)+1;
   }
   r.paid=t;
@@ -316,8 +372,10 @@ function decide457(){
  const z=st457r();if(!z||!on457()||!(z.rm||[]).length)return;
  const keep=[];
  for(const r of z.rm){
-  const p=person457(r.id),T=T457.home;
-  if(!p||p.alive===false){rec457(T.goneRec,{p:p||{name:''}});continue;}
+  const p=person457(r.id),T=T457.home,why=elig457(p);
+  if(!p||p.alive===false){rec457(T.goneRec,{p:p||{name:r.name||'',gender:r.g}});continue;}
+  if(why==='ex'){rec457(T.exRec,{p,X:totText457(r)});continue;}
+  if(why==='grown'){rec457(T.grownRec,{p,X:totText457(r)});continue;}
   if(p.country===s.country){rec457(T.nearRec,{p,X:totText457(r)});continue;}
   if(r.cc!==s.country){rec457(T.movedRec,{p});continue;}
   keep.push(r);
@@ -331,11 +389,11 @@ function decide457(){
 if(B457.advanceMonth)advanceMonth=function(...a){const r=B457.advanceMonth.apply(this,a);try{decide457();}catch(e){console.error(e);}return r;};
 if(B457.rollYear)rollYear=function(...a){const r=B457.rollYear.apply(this,a);try{decide457();}catch(e){console.error(e);}return r;};
 function amounts457(){const m=salaryMonth457();return cfg457.home.shares.map(k=>({k,v:nice457(m*k)})).filter(x=>x.v>0);}
-function reach457(p,v){return money457(Math.round(v*fx457(s.country,p.country)*(1-cfg457.home.fee)))+(p.country!==s.country&&typeof countries==='object'?' ('+(countries[p.country]?.currency||'')+')':'');}
+function reach457(p,v){const q=payee457(p),x=Math.round(v*fx457(s.country,q.country)*(1-cfg457.home.fee));return x.toLocaleString('ru-RU')+'\u00a0'+(typeof countries==='object'&&countries[q.country]?.currency||'');}
 function startRemit457(p,v,quiet){
  if(!on457()||!p||!(v>0))return false;
  const z=st457();z.rm=(z.rm||[]).filter(r=>r.id!==p.id);
- z.rm.push({id:p.id,amt:v,cc:s.country,t0:tick457(),ok:true,paid:null,tot:0,n:0,more:null});
+ z.rm.push({id:p.id,name:nm457(p),g:p.gender,amt:v,cc:s.country,t0:tick457(),ok:true,paid:null,tot:0,n:0,more:null});
  decide457();
  if(!quiet)rec457(T457.home.startRec,{p,X:money457(v),R:role457(p)});
  try{save();}catch(e){}
@@ -343,7 +401,7 @@ function startRemit457(p,v,quiet){
 }
 function stopRemit457(id){
  const z=st457r();if(!z)return false;const r=(z.rm||[]).find(x=>x.id===id);if(!r)return false;
- z.rm=z.rm.filter(x=>x!==r);rec457(T457.home.stopRec,{p:person457(id),R:role457(person457(id)),X:totText457(r)});
+ const q=person457(id)||{name:r.name||'',gender:r.g};z.rm=z.rm.filter(x=>x!==r);rec457(T457.home.stopRec,{p:q,R:role457(q),X:totText457(r)});
  try{save();}catch(e){}return true;
 }
 function show457(kind,title,text,rows,opts,foot){
@@ -356,26 +414,26 @@ function show457(kind,title,text,rows,opts,foot){
 }
 function homeRows457(){
  const T=T457.home,R=rms457(),rows=[];
- rows.push({label:T.rowNow,value:R.length?R.map(r=>fill457(T.nowList,{R:role457(person457(r.id)),X:money457(r.amt)})+(r.ok===false?T.nowSkip:'')).join('; '):T.nowNone});
+ rows.push({label:T.rowNow,value:R.length?R.map(r=>fill457(T.nowList,{R:role457(person457(r.id)||{name:r.name}),X:money457(r.amt)})+(!working457()?T.nowPause:r.ok===false?T.nowSkip:'')).join('; '):T.nowNone});
  const tot=(st457r()?.rm||[]).reduce((n,r)=>n+fin457(r.tot),0);if(tot>=.5)rows.push({label:T.rowTot,value:money457(tot)});
  rows.push({label:T.rowFee,value:T.fee});
  return rows;
 }
 function remitMenu457(){
  if(!on457())return;
- const T=T457.home,C=cands457(),opts=[];
+ const T=T457.home,C=cands457(),R=rms457(),opts=[];
+ for(const r of R){const q=person457(r.id)||{name:r.name,gender:r.g};opts.push({label:fill457(T.stop,{R:role457(q),X:money457(r.amt)}),fn:()=>{stopRemit457(r.id);remitMenu457();}});}
  for(const p of C){
-  const r=rms457().find(x=>x.id===p.id);
-  if(r){opts.push({label:fill457(T.stop,{R:role457(p),X:money457(r.amt)}),fn:()=>{stopRemit457(p.id);remitMenu457();}});continue;}
+  if(R.some(x=>x.id===p.id))continue;
   for(const a of amounts457())opts.push({label:fill457(T.send,{R:role457(p),X:money457(a.v)}),hint:fill457(T.sendHint,{A:Math.round(a.k*100),Y:reach457(p,a.v)}),fn:()=>{startRemit457(p,a.v);remitMenu457();}});
  }
  opts.push({label:T.close,fn:()=>{}});
- return show457('home457',T.title,C.length?T.text:T.textNone,homeRows457(),opts,[T.close]);
+ return show457('home457',T.title,C.length||R.length?(abroad457()?T.text:T.textHome):T.textNone,homeRows457(),opts,[T.close]);
 }
 window.remitMenu457=remitMenu457;
 if(B457.actionCatalog24)actionCatalog24=function(...a){
  const list=B457.actionCatalog24.apply(this,a);
- try{if(on457()&&s.age>=18)list.push({id:'home457',group:'Деньги',label:T457.home.act,keywords:T457.home.actKeys,reason:cands457().length?'':T457.home.actWhy,fn:()=>remitMenu457()});}catch(e){console.error(e);}
+ try{if(on457()&&s.age>=18)list.push({id:'home457',group:'Деньги',label:T457.home.act,keywords:T457.home.actKeys,reason:cands457().length||rms457().length?'':T457.home.actWhy,fn:()=>remitMenu457()});}catch(e){console.error(e);}
  return list;
 };
 // ---------- окна очереди ----------
@@ -393,7 +451,8 @@ function homeWord457(C){
 }
 function winCall457(q){
  const p=person457(q.n);if(!p||p.alive===false||p.country===s.country||!s.job)return null;
- const T=T457.call,text=fill457(T.text[Math.min(T.text.length-1,Math.floor(h457('call|'+p.id+'|'+q.t)*T.text.length))],{p});
+ const T=T457.call,paid=rms457().some(r=>r.id===p.id&&fin457(r.tot)>0),L=paid?T.text:T.text.filter((x,i)=>!(T.paidOnly||[]).includes(i));
+ const text=fill457(L[Math.min(L.length-1,Math.floor(h457('call|'+p.id+'|'+q.t)*L.length))],{p});
  const R=k=>()=>{rec457(T.rec[k],{p});};
  return {kind:'call457',title:fill457(T.head,{p}),text,rows:[],foot:[T.short],opts:[
   {label:T.long,hint:T.longHint,fn:()=>{rel457(p,{affection:3});s.mood=Math.min(100,fin457(s.mood)+1);R('long')();}},
@@ -428,7 +487,7 @@ window.openWin457=openWin457;
 function snapJob457(z){
  const j=s?.job;if(!z||!j||!j.professionId)return;
  let r=1;try{r=typeof rank27524==='function'?rank27524(j):1;}catch(e){}
- z.lj={pid:j.professionId,rank:r,t:tick457()};
+ z.lj={pid:j.professionId,rank:r,t:tick457(),job:{employer:j.employer||'',company18:{name:j.company18?.name||''},workplace:j.workplace?{country:j.workplace.country,city:j.workplace.city}:null,professionId:j.professionId}};
 }
 function rankTarget457(v){
  const z=st457r(),L=z?.lj,C=cfg457.rank;
@@ -437,15 +496,29 @@ function rankTarget457(v){
  let exp=0;try{exp=fin457(path16().experience?.jobs?.[v.profession]);}catch(e){}
  if(exp<C.exp)return 0;
  const p=typeof profession16==='function'?profession16(v.profession):null,b=typeof baseRankOf27524==='function'?baseRankOf27524(p):1;
- const t=Math.min(4,Math.max(b,L.rank-1));
+ // Тот же работодатель (427: та же организация) — ступень не опускается.
+ let same=false;try{same=typeof sameOrg427==='function'&&!!L.job&&sameOrg427(L.job,v);}catch(e){}
+ const t=Math.min(4,Math.max(b,same?L.rank:L.rank-1));
  return t>b?t:0;
+}
+// Что получит работа по этой вакансии со ступенью: ступень, название, зарплата (не ниже нижней границы вилки) — одна
+// функция для найма (startJob16), карточки вакансии и прогноза решения 382 (fakeJob411). Только чтение.
+function rankPlan457(v){
+ if(!on457())return null;
+ const R=rankTarget457(v);if(!R)return null;
+ const h=fin457(v.hours28,40)||40,full=fin457(v.fullHours28,40)||40;
+ const j={title:v.title,employer:v.employer,professionId:v.profession,salary:v.salary,workplace:{country:v.country,city:v.city},hours28:h,fullHours28:full,fraction28:h/full,rank27524:R};
+ let title=v.title,sal=v.salary;
+ try{if(typeof ladderTitle27524==='function'){const tt=ladderTitle27524(j,R);if(tt)title=tt;}}catch(e){}
+ try{const b=typeof band27524Of==='function'?band27524Of(j,R):null;if(b&&Number.isFinite(sal)&&sal<b.min)sal=b.min;}catch(e){}
+ return {R,title,sal};
 }
 if(B457.startJob16)startJob16=function(id,...args){
  if(!on457())return B457.startJob16.call(this,id,...args);
- let a=null,v=null,R=0;
+ let a=null,v=null,R=0,plan=null;
  try{
   const z=st457();if(s.job)snapJob457(z);
-  a=path16().jobApplications.find(q=>q.id===id);v=a?.vacancy;R=rankTarget457(v);
+  a=path16().jobApplications.find(q=>q.id===id);v=a?.vacancy;plan=rankPlan457(v);R=plan?.R||0;
   if(R&&a?.status==='accepted'&&typeof gate276==='function'&&typeof week276==='function'&&typeof respHours27524==='function'){
    const dh=respHours27524(R);
    if(dh>0){
@@ -461,17 +534,33 @@ if(B457.startJob16)startJob16=function(id,...args){
  try{
   const j=s.job;
   if(R&&j&&j!==before&&a?.status==='employed'&&!(Number.isFinite(j.rank27524)&&j.rank27524>=R)){
-   const from=st457r()?.lj?.rank;
-   j.rank27524=R;
-   if(typeof ladderTitle27524==='function'){const tt=ladderTitle27524(j,R);if(tt)j.title=tt;}
-   const b=typeof band27524Of==='function'?band27524Of(j,R):null;
-   if(b&&Number.isFinite(j.salary)&&j.salary<b.min)j.salary=b.min;
+   const from=st457r()?.lj?.rank,old=j.salary;
+   j.rank27524=R;j.title=plan.title;
+   if(Number.isFinite(j.salary)&&Number.isFinite(plan.sal)&&j.salary<plan.sal)j.salary=plan.sal;
+   // Запись «Первый рабочий день» — с должностью и доходом, которые правда будут.
+   const e=(s.log||[]).slice(0,6).find(x=>x&&x.title==='Первый рабочий день'&&String(x.text||'').startsWith(v.title));
+   if(e)e.text=String(e.text).replace(v.title,plan.title).replace('Доход '+money457(old)+'/год','Доход '+money457(j.salary)+'/год');
    if(typeof frac27524==='function'&&Number.isFinite(j.salary))j.hireFull27524=Math.round(j.salary/frac27524(j));
    j.rank457={from,to:R,t:tick457()};
    rec457(T457.rank.rec,{T:j.title});
   }
  }catch(e){console.error(e);}
  return out;
+};
+
+if(B457.vacancyBuild273)vacancyBuild273=function(v,a,...rest){
+ const card=B457.vacancyBuild273.call(this,v,a,...rest);
+ try{
+  const P=card&&a?.status!=='employed'?rankPlan457(v):null;
+  if(P){(card.rows||(card.rows=[])).push({label:T457.rank.row,value:fill457(T457.rank.rowVal,{T:P.title,X:money457(P.sal)})});
+   const got=card.rows.find(r=>r.label==='Получите');if(got&&P.sal>fin457(v.salary))got.note=(got.note?got.note+' · ':'')+fill457(T457.rank.got,{X:money457(P.sal)});}
+ }catch(e){console.error(e);}
+ return card;
+};
+if(B457.fakeJob411)fakeJob411=function(v,...rest){
+ const j=B457.fakeJob411.call(this,v,...rest);
+ try{const P=j?rankPlan457(v):null;if(P){j.rank27524=P.R;j.title=P.title;if(Number.isFinite(P.sal)&&P.sal>fin457(j.salary))j.salary=P.sal;}}catch(e){console.error(e);}
+ return j;
 };
 
 // ======================= Месяц =======================
@@ -500,7 +589,7 @@ function month457(){
   }
  }
  for(const r of rms457()){
-  if(T-fin457(r.t0)<H.more.after||T-fin457(r.more,r.t0)<H.more.gap)continue;
+  if(T-fin457(r.t0)<H.more.after||(Number.isFinite(r.more)&&T-r.more<H.more.gap))continue;
   r.more=T;
   if(h457('more|'+r.id+'|'+T)<H.more.p){s.pending.push({type:'work457',k:'more',n:r.id,t:T});return;}
  }
@@ -523,7 +612,7 @@ if(B457.facts309)facts309=function(L,...rest){
   const z=L?.H?.work457;
   if(!L?.child&&Array.isArray(out)&&z&&fin457(z.ab)>=cfg457.home.fact){
    const y=Math.floor(fin457(z.ab)/12),pl=typeof plural273==='function'?plural273:(n,a,b,c)=>c;
-   const Y=y+' '+pl(y,'год','года','лет'),help=fin457(z.hp)>=12;
+   const Y=y+' '+pl(y,'год','года','лет'),help=fin457(z.hp)>=12&&fin457(z.hp)>=fin457(z.ab)*cfg457.home.helpShare;
    const text=fill457(help?T457.fact:T457.factNoHelp,{Y});
    out.push({k:'abroad457',v:y,score:Math.round((1+Math.min(1,y/10))*100)/100,text:typeof f309cap==='function'?f309cap(text):text});
    out.sort((x,q)=>q.score-x.score||String(x.k).localeCompare(String(q.k)));
