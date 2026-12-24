@@ -296,6 +296,7 @@
   "florist": {"default": {"entry": "course", "conf": "С", "steps": "курс флористики"}, "countries": {}},
   "eventplanner": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, через помощника организатора"}, "countries": {}},
   "callcenter": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают первую неделю", "minAge": 16}, "countries": {}},
-  "fitness": {"default": {"entry": "course", "conf": "С", "steps": "курс фитнес-инструктора; подходит и диплом «Физкультура и спорт»"}, "countries": {}}
+  "fitness": {"default": {"entry": "course", "conf": "С", "steps": "курс фитнес-инструктора; подходит и диплом «Физкультура и спорт»"}, "countries": {}},
+  "athlete": {"default": {"entry": "street", "conf": "С", "steps": "спортивная школа с детства, юношеские соревнования, просмотр в клубе; контракт с 18 лет", "minAge": 17}, "countries": {}}
  }
 }

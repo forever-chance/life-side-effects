@@ -97,6 +97,7 @@
   {"id": "primaryteacher", "title": "Учитель начальных классов", "field": "education", "entry": "college_license", "note": "колледж или вуз + допуск"},
   {"id": "speechtherapist", "title": "Логопед", "field": "education", "entry": "uni"},
   {"id": "coach", "title": "Тренер спортивной секции", "field": "education", "entry": "college"},
+  {"id": "athlete", "title": "Профессиональный спортсмен", "field": "education", "entry": "street", "note": "спортшкола, юношеские соревнования и контракт с клубом; вакансий нет — только контракт (474)"},
   {"id": "langteacher", "title": "Преподаватель иностранного языка", "field": "education", "entry": "course"},
   {"id": "extracurricular", "title": "Педагог дополнительного образования", "field": "education", "entry": "college"},
   {"id": "principal", "title": "Директор школы", "field": "education", "entry": "experience", "note": "5 лет учителем", "exp": {"years": 5, "from": ["teacher", "primaryteacher"]}},
