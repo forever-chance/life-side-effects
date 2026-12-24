@@ -158,7 +158,8 @@ async function page(browser, { country = 'de', seed = 440, gender = 'f', index =
       const base = b.ids.filter(id => !NEW.includes(id));
       /* 441: пачка рабочих (prof441-data.js) встаёт сразу за 371 — для «371 прямо перед новыми» её не считаем */
       const N441 = (() => { try { return new Set([...D('prof441-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
-      const base371 = base.filter(id => !N441.has(id));
+      const N488 = (() => { try { return new Set([...D('prof488-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 488: силовые — сразу за 441 */
+      const base371 = base.filter(id => !N441.has(id) && !N488.has(id));
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 16 новых — в конце professions16 (после пачки 371), прежние id и порядок те же', a.ids.slice(-4));
       check(BASE || JSON.stringify(base371.slice(-NEW371.length)) === JSON.stringify(NEW371), '1. пачка 371 — прямо перед новыми', base371.slice(-3));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 440', [a.prog, b.prog]);

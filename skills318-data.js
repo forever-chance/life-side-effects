@@ -41,6 +41,8 @@ const skills318Prof={
  seamstress:'sewing',patternmaker:'sewing',garmenttech:'sewing',plumber:'plumbing',hvac:'plumbing',builder:'construction',
  finisher:'construction',carpenter:'construction',assembler:'machining',jeweler:'jewelry',tractor:'agrimach',farmhand:'agrimach',
  fisher:'fishing',foodtech:'food',oilop:'mining',miner:'mining',
+ /* 488: силовые */ police:'police',investigator:'criminal',customs:'customs',borderguard:'military',soldier:'military',
+ firefighter:'rescue',rescuer:'rescue',securityguard:'guarding',
  // 440: сервис (оператору колл-центра своей специальности нет — гостиничное дело: работа с гостями)
  chef:'cooking',fastfood:'cooking',pastrychef:'pastry',waiter:'restaurant',bartender:'restaurant',restmanager:'restaurant',
  travelmanager:'tourism',guide:'tourism',cosmetologist:'cosmetology',manicurist:'cosmetology',makeupartist:'makeup',stylist:'makeup',

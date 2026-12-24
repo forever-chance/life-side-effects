@@ -69,7 +69,7 @@
   {"id": "bizinf", "name": "Бизнес-информатика", "field": "business", "levels": "B", "grads": [["analyst", "вуз"]], "adj": ["projectmanager"]},
   {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"]]},
 
-  {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"]], "adj": ["guardianship"]},
+  {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"], ["investigator", "вуз"], ["customs", "вуз"]], "adj": ["guardianship"]},
   {"id": "intlaw", "name": "Международное право", "field": "law", "levels": "BM", "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"]], "adj": ["diplomat"]},
   {"id": "criminal", "name": "Уголовное право и криминалистика", "field": "law", "levels": "B", "grads": [["investigator", "вуз"], ["prosecutor", "вуз + конкурс"]]},
   {"id": "paralegalc", "name": "Помощник юриста", "field": "law", "levels": "K", "grads": [["paralegal", "курс или с улицы"]]},
@@ -147,12 +147,14 @@
   {"id": "rail", "name": "Железнодорожный транспорт", "field": "transport", "levels": "C", "grads": [["traindriver", "колледж + допуск"]]},
   {"id": "navigation", "name": "Судовождение", "field": "transport", "levels": "KC", "grads": [["seafarer", "курс + допуск"]]},
   {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"]]},
-  {"id": "police", "name": "Полицейская подготовка", "field": "security", "levels": "K", "grads": [["police", "отбор, учат после найма"]]},
-  {"id": "military", "name": "Военное дело", "field": "security", "levels": "KB", "grads": [["soldier", "по контракту"]]},
-  {"id": "customs", "name": "Таможенное дело", "field": "security", "levels": "B", "grads": [["customs", "вуз"]]},
+  {"id": "police", "name": "Полицейская подготовка", "field": "law", "levels": "KC", "grads": [["police", "отбор, учат после найма; колледж полиции поднимает шанс"]], "adj": ["securityguard"]},
+  {"id": "military", "name": "Военное дело", "field": "service", "levels": "KB", "grads": [["soldier", "по контракту"], ["borderguard", "по контракту"]], "adj": ["securityguard", "rescuer"]},
+  {"id": "customs", "name": "Таможенное дело", "field": "law", "levels": "B", "grads": [["customs", "вуз"]]},
 
   {"id": "inclusive", "name": "Инклюзивное образование и тьюторство", "field": "education", "levels": "KCB", "grads": [["inclusiontutor", "курс; в России и Казахстане — колледж или вуз"], ["teachingassistant", "курс"]], "adj": ["speechtherapist"]},
   {"id": "edpsych", "name": "Педагогическая психология", "field": "education", "levels": "BM", "grads": [["schoolpsych", "вуз; в большинстве стран магистратура"]], "adj": ["psychologist"]},
-  {"id": "socialped", "name": "Социальная педагогика", "field": "education", "levels": "CB", "grads": [["socialpedagogue", "вуз"], ["guardianship", "вуз; в России — одна из четырёх специальностей"]], "adj": ["socialworker"]}
+  {"id": "socialped", "name": "Социальная педагогика", "field": "education", "levels": "CB", "grads": [["socialpedagogue", "вуз"], ["guardianship", "вуз; в России — одна из четырёх специальностей"]], "adj": ["socialworker"]},
+  {"id": "rescue", "name": "Пожарная безопасность и спасательное дело", "field": "service", "levels": "KCB", "grads": [["firefighter", "отбор, учат после найма; колледж поднимает шанс"], ["rescuer", "отбор, учат после найма"]], "adj": ["securityguard"]},
+  {"id": "guarding", "name": "Охранная деятельность", "field": "service", "levels": "K", "grads": [["securityguard", "курс + допуск"]]}
  ]
 }

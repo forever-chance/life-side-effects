@@ -20,7 +20,9 @@ const injury315Profs={
  warehouse:{k:'heavy'},stagehand:{k:'heavy'},landscaper:{k:'heavy'},courier:{k:'heavy'},
  orderly:{k:'heavy'}, // 346: санитар — переносит лежачих больных
  // 441: рабочие — стройка, ферма, море, шахта, промысел
- builder:{k:'heavy'},finisher:{k:'heavy'},carpenter:{k:'heavy'},farmhand:{k:'heavy'},fisher:{k:'heavy'},miner:{k:'heavy'},oilop:{k:'heavy'}
+ builder:{k:'heavy'},finisher:{k:'heavy'},carpenter:{k:'heavy'},farmhand:{k:'heavy'},fisher:{k:'heavy'},miner:{k:'heavy'},oilop:{k:'heavy'},
+ // 488: силовые — пожарные, спасатели, армия, пограничники
+ firefighter:{k:'heavy'},rescuer:{k:'heavy'},soldier:{k:'heavy'},borderguard:{k:'heavy'}
 };
 
 // Группы. end — возраст, когда карьера обычно кончается сама [с какого года спрашивают, к какому почти все ушли]

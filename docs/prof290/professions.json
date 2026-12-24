@@ -234,10 +234,12 @@
   {"id": "drivinginstructor", "title": "Инструктор по вождению", "field": "transport", "entry": "experience", "note": "3 года за рулём", "exp": {"years": 3, "from": ["busdriver", "truckdriver", "taxidriver"]}},
   {"id": "flightattendant", "title": "Бортпроводник", "field": "transport", "entry": "after_hire"},
   {"id": "taxidriver", "title": "Водитель такси", "field": "transport", "entry": "street", "note": "права и 3 года стажа; в части стран — допуск без диплома"},
-  {"id": "police", "title": "Полицейский", "field": "security", "entry": "after_hire", "note": "отбор, учат после найма"},
-  {"id": "soldier", "title": "Военнослужащий по контракту", "field": "security", "entry": "after_hire"},
-  {"id": "customs", "title": "Таможенный инспектор", "field": "security", "entry": "uni"},
-  {"id": "firefighter", "title": "Пожарный", "field": "security", "entry": "after_hire", "note": "отбор, учат после найма"},
-  {"id": "securityguard", "title": "Охранник", "field": "security", "entry": "course_license", "note": "курс + допуск без диплома"}
+  {"id": "police", "title": "Полицейский", "field": "law", "entry": "after_hire", "note": "отбор, учат после найма"},
+  {"id": "soldier", "title": "Военнослужащий по контракту", "field": "service", "entry": "after_hire"},
+  {"id": "customs", "title": "Таможенный инспектор", "field": "law", "entry": "uni"},
+  {"id": "firefighter", "title": "Пожарный", "field": "service", "entry": "after_hire", "note": "отбор, учат после найма"},
+  {"id": "securityguard", "title": "Охранник", "field": "service", "entry": "course_license", "note": "курс + допуск без диплома"},
+  {"id": "rescuer", "title": "Спасатель", "field": "service", "entry": "after_hire", "note": "отбор и учебный центр после найма"},
+  {"id": "borderguard", "title": "Пограничник", "field": "law", "entry": "after_hire", "note": "контракт, учат после найма; в части стран — военная служба"}
  ]
 }

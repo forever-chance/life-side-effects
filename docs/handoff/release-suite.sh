@@ -428,6 +428,8 @@ run verify440_prof node tools/verify440_prof.js
 # 441 «Профессии, шаг 4 — рабочие» — с индексом и INF=off.
 run verify441_prof.inf node tools/verify441_prof.js
 run verify441_prof env INF=off node tools/verify441_prof.js
+run verify488_prof.inf node tools/verify488_prof.js
+run verify488_prof env INF=off node tools/verify488_prof.js
 # 443 «Слава I»: мера известности, внимание по уровню, фанаты, слухи и шум.
 run verify443_fame.inf node tools/verify443_fame.js
 run verify443_fame env INF=off node tools/verify443_fame.js

@@ -27,7 +27,9 @@ const busProfs27577={
  tractor:0,farmhand:0,fisher:0,foodtech:0,oilop:0,miner:0,
  /* 440: сервис работает на месте; менеджер по туризму и организатор мероприятий ездят к партнёрам и заказчикам */
  chef:0,fastfood:0,pastrychef:0,waiter:0,bartender:0,restmanager:0,travelmanager:'client',guide:0,cosmetologist:0,manicurist:0,
- makeupartist:0,stylist:0,florist:0,eventplanner:'client',callcenter:0,fitness:0
+ makeupartist:0,stylist:0,florist:0,eventplanner:'client',callcenter:0,fitness:0,
+ /* 488: силовые — служба на месте (учения и выезды на происшествия — часть службы, не командировки) */
+ police:0,investigator:0,customs:0,borderguard:0,soldier:0,firefighter:0,rescuer:0,securityguard:0
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',
