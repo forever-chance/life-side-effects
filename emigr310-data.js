@@ -45,7 +45,7 @@ const emigr310Cfg={
  // Профессии, куда в части мест берут почти без языка (доля и уровень — low страны).
  lowProfs:['cleaner','warehouse','courier','dogwalker38','landscaper','stagehand','operator','seamstress','builder','finisher','assembler','farmhand','fisher'], /* 441: рабочие с улицы */
  // Профессии, где в части мест рабочий язык английский (доля — en страны).
- enProfs:['developer','data','qa16','gameqa','support','tools','gameplay','sysadmin','analyst','researcher','researchassistant','ux','designer','animator','engineer'],
+ enProfs:['developer','data','qa16','gameqa','support','tools','gameplay','sysadmin','analyst','researcher','researchassistant','ux','designer','animator','engineer','mlengineer','webdev','devops','cybersec','motion'], /* 492: ИТ и моушн-дизайн */
  // Допуск по стране при дипломе другой страны (BACKLOG «Признание диплома за границей»: «осталось»).
  regProfs:['teacher','kindergarten','socialworker','pharmacyassistant','primaryteacher'], /* 368: учитель начальных классов — как учитель */
  // Языковая практика в месяц (уровень 0…6 — A0…C2): работа на языке страны, место «без языка», работа на английском

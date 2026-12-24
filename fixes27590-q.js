@@ -158,6 +158,20 @@
  } catch (e) {}
 })();
 
+// 492: то же для пачки «Профессии: искусство, ИТ, медиа» (веб-разработчик, татуировщик, переводчики, менеджер проектов…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['mlengineer','Инженер машинного обучения','computing','bachelor',2,0.8,true,50,3],['webdev','Веб-разработчик','computing',null,1.4,0.6,true,25,3],['devops','DevOps-инженер','computing',null,1.9,0.6,true,45,3],['cybersec','Специалист по кибербезопасности','computing','bachelor',1.8,0.65,true,45,3],['repairtech','Мастер по ремонту компьютеров и телефонов','computing',null,0.8,0.3,false,15,2],['tattoo','Татуировщик','arts',null,0.95,0.6,false,25,2],['motion','Моушн-дизайнер','arts',null,1.2,0.65,true,30,3],['interiordesigner','Дизайнер интерьера','arts',null,1.15,0.6,true,30,3],['industrialdesigner','Промышленный дизайнер','arts','bachelor',1.3,0.7,true,40,3],['fashiondesigner','Дизайнер одежды','arts','bachelor',1.15,0.85,false,40,3],['filmproducer','Кинопродюсер','arts',null,1.8,0.9,false,55,4],['stagemakeup','Гримёр','arts','vocational',0.85,0.5,false,25,2],['choreographer','Хореограф','arts',null,1.05,0.75,false,45,2],['vocalist','Вокалист','arts',null,0.95,0.85,false,30,3],['presenter','Ведущий теле- и радиопрограмм','media',null,1.4,0.9,false,50,5],['translator','Письменный переводчик','media','bachelor',1,0.55,true,40,5],['interpreter','Устный переводчик','media','bachelor',1.3,0.7,false,45,5],['prmanager','PR-менеджер','media',null,1.3,0.65,true,35,4],['officemanager','Офис-менеджер','business',null,0.85,0.4,false,10,3],['projectmanager','Менеджер проектов','business',null,1.6,0.65,true,40,4],['banker','Сотрудник банка','business',null,1,0.4,false,20,3],['insurance','Страховой агент','business','vocational',0.95,0.35,false,15,3],['taxconsultant','Налоговый консультант','business',null,1.4,0.5,true,40,4],['salesmanager','Менеджер по продажам','business',null,1.15,0.4,true,15,3],['buyer','Байер','business',null,1.25,0.55,false,35,3],['corplawyer','Юрист компании','law','bachelor',1.7,0.7,true,45,5]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: r[6], license: false, minSkill: r[7], language: r[8], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 474: то же для профессии «Профессиональный спортсмен» (контракт после спортшколы).
 (function () {
  'use strict';

@@ -49,7 +49,10 @@ const remote336Types={
  prof:{store:'none',logistics:'none',librarian:'none',bookshop:'none',archiveassistant:'none',archivist:'none',
   camera:'none',cameraOperator:'none',cinematographer:'none',cameraoperator:'none',sound16:'none',photographer:'none',studioassistant:'none',
   galleryassistant:'none',restorer:'none',stagehand:'none',lightingtech:'none',setdesigner:'none',stageactor:'none',dancer:'none',
-  musician:'none',filmdirector:'none',teacher:'none',kindergarten:'none',museumeducator:'none',lab:'none'},
+  musician:'none',filmdirector:'none',teacher:'none',kindergarten:'none',museumeducator:'none',lab:'none',
+  /* 492: на месте — ремонт, тату, грим, сцена, эфир, устный перевод, отделение банка, приёмная офиса */
+  repairtech:'none',tattoo:'none',stagemakeup:'none',choreographer:'none',vocalist:'none',presenter:'none',interpreter:'none',
+  banker:'none',officemanager:'none',filmproducer:'none'},
  word:{it:'ИТ',office:'офисная работа',creative:'творческая работа',science:'наука',eng:'инженерия',edu:'преподавание',none:'работа на месте'}
 };
 

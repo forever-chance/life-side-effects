@@ -53,7 +53,12 @@
    "makeupartist": {"months": 3, "hours": 6, "fee": 0.005},
    "stylist": {"months": 3, "hours": 5, "fee": 0.006},
    "florist": {"months": 2, "hours": 6, "fee": 0.004},
-   "fitness": {"months": 2, "hours": 6, "fee": 0.005}
+   "fitness": {"months": 2, "hours": 6, "fee": 0.005},
+   "webdev": {"months": 5, "hours": 10, "fee": 0.008},
+   "motion": {"months": 4, "hours": 8, "fee": 0.007},
+   "interiordesigner": {"months": 6, "hours": 8, "fee": 0.009},
+   "stagemakeup": {"months": 3, "hours": 8, "fee": 0.005},
+   "insurance": {"months": 1, "hours": 6, "fee": 0.002}
   }
  },
  "license": {
@@ -92,7 +97,8 @@
    "tractor": {"how": "экзамен на права тракториста", "fee": 0.004, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
    "cosmetologist": {"how": "экзамен на лицензию косметолога", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
    "manicurist": {"how": "экзамен на лицензию мастера маникюра", "fee": 0.004, "months": 2, "chance": 0.88, "conf": "С"},
-   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"}
+   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"},
+   "insurance": {"how": "экзамен на лицензию страхового агента", "fee": 0.004, "months": 2, "chance": 0.8, "retry": 3, "conf": "С"}
   },
   "countries": {
    "doctor": {
