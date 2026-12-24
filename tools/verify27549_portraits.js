@@ -126,7 +126,7 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
       } finally { Math.random = rnd; }
       return out;
     });
-    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 25 /* 395.12–395.16: перерисовки сняли строки (в 395.14 — 35 и 13, в 395.15 — 32 и 12, в 395.16 — 27 и 11) */ && t.girlsTeen >= 10 && !t.badId.length, t.badId);
+    check('таблица: ' + t.rows + ' портретов, ' + t.cells + ' замен стадий (девочек на 10–15 — ' + t.girlsTeen + '), все id есть в каталоге', t.rows >= 20 /* 395.12–395.17: перерисовки сняли строки (в 395.14 — 35 и 13, в 395.15 — 32 и 12, в 395.16 — 27 и 11, в 395.17 — 22 и 9) */ && t.girlsTeen >= 8 && !t.badId.length, t.badId);
     check('в таблице только детские стадии; замена — «o» или своя МЛАДШАЯ стадия, картинка есть', !t.badRow.length, t.badRow);
     check('жалоба: дочь 11 лет с портретом eg-164-07 — своя «3–5 лет», не «10–15»', eg.v === '39512' ? eg.at11 === eg.teen /* 395.12: eg-164-07 перерисован, «10–15» нарисована по возрасту */ : eg.at11 === eg.toddler && eg.at11 !== eg.teen, eg);
     if (t.v72) check('275.72: все строки «o» 275.38, 275.40, 275.49 (' + t.oCount + ' проб) — своя картинка (стадия младше), не чужая и не взрослая', !t.donorBad.length && t.oCount > 0, t.donorBad.slice(0, 4));
@@ -135,11 +135,12 @@ const check = (label, ok, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const pl = await pg.evaluate(() => {
       const a = portraitCatalog33.find(a => a.id === 'portrait-pl-102-01'), own = Object.values(a.ages), out = {};
       for (const age of [0, 1, 2, 4, 5, 7, 12]) { const f = new Set(); for (let k = 0; k < 8; k++) f.add(portraitImage34({ id: 'pl' + k, age, gender: 'f', portrait33: { id: a.id } }, a)); out[age] = [...f]; }
-      return { a: a.ages, out, own };
+      return { a: a.ages, out, own, v: a.imageVersion };
     });
-    if (t.v72) check('275.72: pl-102-01 на 0–5 лет — своя «0–2» (решение владелицы 05.12: свои рисунки, без доноров)', [0, 1, 2, 4, 5].every(age => pl.out[age].length === 1 && pl.out[age][0] === pl.a.baby), pl.out);
+    if (pl.v === '39517' /* 395.17: pl-102-01 перерисован — стадии по возрасту */) check('395.17: pl-102-01 перерисован — на 0–2 своя «0–2», на 4–5 своя «3–5», на 7 своя «6–9», на 12 своя «10–15»', [0, 1, 2].every(age => pl.out[age][0] === pl.a.baby) && [4, 5].every(age => pl.out[age][0] === pl.a.toddler) && pl.out[7][0] === pl.a.child && pl.out[12][0] === pl.a.teen, pl.out);
+    else if (t.v72) check('275.72: pl-102-01 на 0–5 лет — своя «0–2» (решение владелицы 05.12: свои рисунки, без доноров)', [0, 1, 2, 4, 5].every(age => pl.out[age].length === 1 && pl.out[age][0] === pl.a.baby), pl.out);
     else check('жалоба 03.12: pl-102-01 на 0 и 4 года — не своя «0–2»/«3–5» (на 0–2 — картинки доноров, у всех свои стадии «0–2»)', [0, 1, 2, 4, 5].every(age => pl.out[age].every(f => f !== pl.a.baby && f !== pl.a.toddler && !pl.own.includes(f))) && pl.out[0].length >= 1, pl.out);
-    check('pl-102-01 на 7 лет — своя «0–2» (на вид 7), на 12 — своя «6–9»', pl.out[7].length === 1 && pl.out[7][0] === pl.a.baby && pl.out[12].length === 1 && pl.out[12][0] === pl.a.child, pl.out);
+    if (pl.v !== '39517') check('pl-102-01 на 7 лет — своя «0–2» (на вид 7), на 12 — своя «6–9»', pl.out[7].length === 1 && pl.out[7][0] === pl.a.baby && pl.out[12].length === 1 && pl.out[12][0] === pl.a.child, pl.out);
     check('до 16 лет никогда не отдаётся картинка стадии «16–39» и старше (ни у одного из ' + t.total + ' портретов)', !t.adultFile.length, t.adultFile.slice(0, 4));
     check('до 16 лет никогда не отдаётся файл со срезанной макушкой (список portraitTopCut27549)', !t.kidCut.length, t.kidCut.slice(0, 4));
     check('0–15 лет: картинка = строка таблицы, без строки — как раньше', !t.other.length, t.other.slice(0, 4));
