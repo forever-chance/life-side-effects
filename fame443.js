@@ -249,27 +249,30 @@ function apply443(z, q, fx, t) {
  else if (sc === 'pause' && z.sc) { z.sc.cold = 1; z.sc.st = 'pause'; z.sc.until = t + span443(S.pause, 'pause|' + t); repHit443(S.rep.pause); }
  else if (sc === 'more' && z.sc) { if (!z.sc.more) { z.sc.more = 1; z.sc.until = t + S.more; } else { z.sc.st = 'done'; z.sc.end = t; } }
 }
+// Подстановки сцены: {N} — партнёр, <м|ж> — по полу человека сцены. 444 добавляет ребёнка ({C}).
+function sceneVars443(q) { const P = partner443(); return { o: { N: P?.name || '' }, p: P }; }
+window.sceneVars443 = sceneVars443;
 function decide443(q, o, ok) {
  const S = X443.sc[q.k], z = st443(); if (!S || !z) return;
  const t = t443();
  const fx = o.p != null ? (ok ? o.ok : o.no) : o.fx;
+ const V = sceneVars443(q);
  apply443(z, q, fx, t);
- const P = partner443();
  const R = S.r || {};
  const text = o.p != null ? (R[o.k + '_' + (ok ? 'ok' : 'no')] ?? R[ok ? 'ok' : 'no']) : R[o.k];
  (z.picks ??= []).push({ k: q.k, o: o.k, ok: o.p != null ? !!ok : null, t });
  if (z.picks.length > 30) z.picks.splice(0, z.picks.length - 30);
- rec443('Известность · ' + S.t, fill443(text || '', { N: P?.name || '' }, P));
+ rec443('Известность · ' + S.t, fill443(text || '', V.o, V.p));
 }
 function build443(q) {
- const S = X443.sc[q.k], P = partner443(), opts = [];
+ const S = X443.sc[q.k], V = sceneVars443(q), P = V.p, opts = [];
  for (const o of S.o) {
-  const label = fill443(o.l, { N: P?.name || '' }, P);
+  const label = fill443(o.l, V.o, P);
   const go = ok => { if (s.pending[0] !== q) return; s.pending.shift(); decide443(q, o, ok); };
   if (o.p != null && typeof chanceOpt436 === 'function') opts.push(chanceOpt436(label, '443|' + q.k + '|' + q.t + '|' + o.k, o.p, ok => go(ok), { word: fill443(o.word, {}, P) }));
   else opts.push({ label, noTry351: true, fn: () => go(null) });
  }
- return { title: S.t, text: fill443(S.x, { N: P?.name || '' }, P), opts };
+ return { title: S.t, text: fill443(S.x, V.o, P), opts };
 }
 function show443(v) {
  if (typeof nextCard273 !== 'undefined') {

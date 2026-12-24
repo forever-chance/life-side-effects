@@ -1283,3 +1283,6 @@ yearPhrases277.push([/^Известность · /,()=>'']);
 pendingClass277.fame443='answer';
 Object.assign(windowCooldown277,{fame443:0});
 freqTable277.fame443={tempo:true,quiet:true};
+/* 444 «Слава II» (fame444.js): сцены «Семья в кадре», «В школе знают», «В тени», «Снова на виду» пишутся как 443
+   (источник fame443, заголовок «Известность · …»); мысль 277.1 «уйти в тень?» — источник fame444. */
+thought277.own.fame444=24;

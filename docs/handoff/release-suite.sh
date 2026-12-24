@@ -411,6 +411,9 @@ run verify439_fork node tools/verify439_fork.js
 # 443 «Слава I»: мера известности, внимание по уровню, фанаты, слухи и шум.
 run verify443_fame.inf node tools/verify443_fame.js
 run verify443_fame env INF=off node tools/verify443_fame.js
+# 444 «Слава II»: причина «известность», сцены близких, «уйти в тень», гастроли и съёмки в неделе, выгорание.
+run verify444_fame.inf node tools/verify444_fame.js
+run verify444_fame env INF=off node tools/verify444_fame.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
