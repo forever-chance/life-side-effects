@@ -181,17 +181,18 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
       }
     }
     // ---------- 4. Прогноз выходного пособия: конец ординатуры 305 внутри окна ----------
+    // Как eosLine411: снимок работы j0 — до расчёта, зарплата к концу месяца — внутри at27514 (там s.job уже переведён).
     if (want(4)) {
-      const { pg, ctx, errors } = await page(browser, {});
+      const { pg, ctx, errors } = await page(browser, { country: 'kr', seed: 4794, flags: ['__money411On', '__fix428On'] });
       const r = await ev(pg, () => {
-        __adult(30);
-        const T = s.clock.ticks;
-        s.job = { title: 'Врач-ординатор', professionId: 'doctor16', salary: 12000, workplace: { country: s.country, city: residenceCity() }, trainee305: { until: T + 3, mul: 2, lic: 'before', cc: s.country, t0: 'Врач', word: 'ординатура' } };
-        const j0 = { ...s.job };
-        const at = salAt411(j0, T + 5), sim = salarySim294(s.job, T + 5), before = salAt411(j0, T + 2);
-        return { at, sim: sim?.sal, before };
+        __adult(32);
+        const T = s.clock.ticks, wp = { country: s.country, city: residenceCity() };
+        const mk = tr => { s.job = { title: tr ? 'Врач-ординатор' : 'Врач', professionId: 'doctor16', salary: tr ? 12000000 : 24000000, workplace: wp, employer: 'Больница «Сеул»', t411: T - 60, k411: 'k479' }; if (tr) s.job.trainee305 = { until: T + 2, mul: 2, lic: 'before', cc: s.country, t0: 'Врач', word: 'ординатура' }; };
+        mk(true); const j0 = { ...s.job }, v = at27514(6, () => salAt411(j0, T + 5)), before = at27514(2, () => salAt411(j0, T + 1));
+        mk(false); const j1 = { ...s.job }, ref = at27514(6, () => salAt411(j1, T + 5));
+        return { v, ref, before };
       });
-      check(r && Number.isFinite(r.at) && r.at === r.sim && r.at > r.before * 1.5, '4. salAt411 после конца ординатуры = зарплата самостоятельного (как salarySim294 работы)', r);
+      check(r && r.ref > 0 && Math.abs(r.v - r.ref) <= r.ref * .001 && r.before < r.ref * .6, '4. salAt411 внутри at27514 (как eosLine411): после конца ординатуры — зарплата самостоятельного', r);
       check(errors.length === 0, '4. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -247,6 +248,14 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
         const mk = (o) => { const p = person(o.role || 'Знакомый'); Object.assign(p, o); p.alive = true; if (!s.people.includes(p)) s.people.push(p); return p; };
         const sib = mk({ role: 'Сестра', gender: 'f', age: 45, country: 'de' });
         out.elig = elig457(sib); out.role = role457(sib);
+        { s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.5); const bc = s.birthCountry, cc0 = s.country;
+          for (const p of s.people) if (p.role === 'Партнер') p.role = 'Знакомый';
+          const m1 = mk({ role: 'Мать', gender: 'f', age: 72, country: 'ru' }), m2 = mk({ role: 'Отец', gender: 'm', age: 74, country: 'ru' }), sb = mk({ role: 'Брат', gender: 'm', age: 47, country: 'ru' });
+          const W = mk({ role: 'Партнер', gender: 'f', age: 49, country: 'ru', married: true, cohabit: false });
+          s.people.splice(s.people.indexOf(W), 1); s.people.push(W);
+          s.birthCountry = 'ru'; s.country = 'de';
+          const C = cands457(); out.wife = C.includes(W); out.cands = C.map(p => p.role);
+          s.country = cc0; s.birthCountry = bc; for (const q of [m1, m2, sb, W]) s.people.splice(s.people.indexOf(q), 1); }
         const P = mk({ role: 'Партнер', gender: 'f', age: 52 });
         const M = meno479(P);
         out.meno = M; out.end = fertEnd27562({ id: P.id, age: P.age, p: P });
@@ -271,6 +280,7 @@ async function page(browser, { country = 'ru', seed = 479, gender = 'f', on = tr
         return out;
       });
       check(r.elig === '' && r.role === 'сестре', '7. переводы 457 — и сестре', r);
+      check(r.wife && r.cands && r.cands[0] === 'Партнер', '7. переводы 457: жена — первой, братья и сёстры — на свободные места', r.cands);
       check(r.end === r.meno && r.meno >= 45 && r.meno <= 55 && (r.meno <= 52 ? r.cc === 0 : r.cc > 0), '7. партнёрша: конец фертильности — её менопауза (45–55)', r);
       check(Array.isArray(r.h1) && r.h1.length === 1 && r.h1[0] === 'Y', '7. наследник — родитель, который знает о человеке только по своим детям (bio27.children)', r.h1);
       check(Array.isArray(r.h2) && r.h2.includes('N') && !r.h2.includes('community'), '7. племянник наследует вместо умершей сестры', r.h2);

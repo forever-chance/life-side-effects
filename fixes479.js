@@ -18,7 +18,7 @@
 
 const C479 = cfg479;
 const B479 = {};
-for (const k of ['talkOpts377', 'salAt411', 'advanceMonth', 'feeCap92', 'clientInvitation50', 'cinemaInvitation191', 'creativeBridge193', 'dangerJob2581', 'share284', 'queue284', 'maint281', 'elig457', 'role457', 'fertEnd27562', 'fertMeno27562', 'conceptionChance', 'familyChildren58', 'heirs58', 'adultSocial55'])
+for (const k of ['cands457', 'quote284', 'stayBill284', 'talkOpts377', 'salAt411', 'advanceMonth', 'feeCap92', 'clientInvitation50', 'cinemaInvitation191', 'creativeBridge193', 'dangerJob2581', 'share284', 'queue284', 'maint281', 'elig457', 'role457', 'fertEnd27562', 'fertMeno27562', 'conceptionChance', 'familyChildren58', 'heirs58', 'adultSocial55'])
  B479[k] = typeof window[k] === 'function' ? window[k] : null;
 function on479() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__fix479On; } catch (e) { return true; } }
 function fin479(v, d = 0) { v = Number(v); return Number.isFinite(v) ? v : d; }
@@ -37,11 +37,14 @@ if (B479.talkOpts377) talkOpts377 = function (title, opts, ...a) {
 // ---------- 5. Прогноз выходного пособия: конец ординатуры внутри окна ----------
 // salarySim294 переводит ординатора в самостоятельного (prof305) только у самой работы героя (j === s.job), а salAt411
 // считает по копии — до 479 прогноз пособия после конца ординатуры брал зарплату ординатора.
+// Отметку проверяем у снимка j0: внутри at27514 (withSteps294 305) s.job на время месяца уже переведён и без trainee305.
+// На время вызова s.job — копия снимка: обёртки salarySim294 305/321 сами переведут ординатора (и в службу 321).
 if (B479.salAt411) salAt411 = function (j0, t, ...rest) {
  try {
-  const J = live479() ? s.job : null;
-  if (on479() && J && j0 && j0.trainee305 && j0.trainee305 === J.trainee305 && typeof due305 === 'function' && due305(J, t) && typeof salarySim294 === 'function') {
-   const r = salarySim294(J, t);
+  if (on479() && live479() && j0 && j0.trainee305 && typeof due305 === 'function' && due305(j0, t) && typeof salarySim294 === 'function') {
+   const keep = s.job; let r = null;
+   s.job = { ...j0 };
+   try { r = salarySim294(s.job, t); } finally { s.job = keep; }
    if (Number.isFinite(r?.sal)) return r.sal;
   }
  } catch (e) { console.error(e); }
@@ -100,19 +103,67 @@ if (B479.share284) share284 = function (P, cov, prof, ...a) {
  return B479.share284.call(this, P, cov, prof, ...a);
 };
 if (B479.queue284) queue284 = function (...a) { if (svc479()) return 0; return B479.queue284.apply(this, a); };
+// На службе платной клиники в окне болезни нет (лечат в части), «без страховки, платите всё» — тоже.
+if (B479.quote284) quote284 = function (...a) {
+ const q = B479.quote284.apply(this, a);
+ try { if (svc479() && q) return { ...q, paid: null, usNone: false }; } catch (e) {}
+ return q;
+};
+if (B479.stayBill284) stayBill284 = function (...a) {
+ if (svc479()) { try { stay284 = { pay: 0, ded: 0, tick: s.clock.ticks }; } catch (e) {} return 0; }
+ return B479.stayBill284.apply(this, a);
+};
 if (B479.maint281) maint281 = function (t, ...a) {
  if (svc479(Number.isFinite(t) ? t : undefined)) return [];
  return B479.maint281.call(this, t, ...a);
 };
 
 // ---------- 10. Переводы домой — и брату, и сестре ----------
+const Z479 = { hp: null };
+function heroPar479() {
+ const k = (s?.clock?.ticks ?? 0) + '|' + (s?.people?.length ?? 0);
+ if (Z479.hp && Z479.hp.k === k) return Z479.hp.v;
+ let v = [];
+ try { v = typeof heroParents58 === 'function' ? heroParents58() : []; } catch (e) { v = []; }
+ Z479.hp = { k, v };
+ return v;
+}
+// Брат или сестра героя: сначала дешёвые проверки (роль, есть ли родители в bio27), родители героя — раз на тик.
 function sib479(p) {
- try { if (!p || p.id === 'player') return false; if (typeof heroSib419 === 'function') return !!heroSib419(p); return ['Брат', 'Сестра'].includes(p.role); } catch (e) { return false; }
+ try {
+  if (!p || p.id === 'player') return false;
+  if (p.role === 'Брат' || p.role === 'Сестра') return true;
+  const P = p.bio27?.parents; if (!Array.isArray(P) || !P.length) return false;
+  const H = heroPar479(); return H.length > 0 && P.some(x => H.includes(x));
+ } catch (e) { return false; }
 }
 if (B479.elig457) elig457 = function (p, ...a) {
  const r = B479.elig457.call(this, p, ...a);
  try { if (r === 'ex' && on479() && p && p.alive !== false && fin479(p.age, 99) >= 18 && sib479(p)) return ''; } catch (e) {}
  return r;
+};
+// Порядок кандидатов: партнёр, свои дети, родители, потом братья и сёстры — места (cfg457.home.max) не уходят сёстрам
+// раньше жены (в s.people они стоят раньше).
+function rank479(p) {
+ try {
+  if (p === (typeof currentPartner === 'function' ? currentPartner() : null)) return 0;
+  if (typeof ownChild53 === 'function' && ownChild53(p)) return 1;
+  if (p.role === 'Мать' || p.role === 'Отец') return 2;
+ } catch (e) {}
+ return 3;
+}
+if (B479.cands457) cands457 = function (...a) {
+ if (!on479()) return B479.cands457.apply(this, a);
+ try {
+  if (!s || s.dead || !(s.age >= 18) || typeof working457 !== 'function' || !working457() || typeof abroad457 !== 'function' || !abroad457()) return [];
+  const out = [];
+  for (const p of s.people || []) {
+   if (!p || p.alive === false || !p.country || p.country === s.country) continue;
+   if (elig457(p)) continue;
+   out.push(p);
+  }
+  return out.map((p, i) => [p, rank479(p), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]).slice(0, cfg457.home.max);
+ } catch (e) { console.error(e); return B479.cands457.apply(this, a); }
 };
 if (B479.role457) role457 = function (p, ...a) {
  try { if (on479() && sib479(p)) return p.gender === 'f' ? T479.roles.sister : T479.roles.brother; } catch (e) {}
@@ -145,7 +196,8 @@ if (B479.conceptionChance) conceptionChance = function (method, p, ...a) {
    if (age >= M) return 0;
    if (age >= 50) {
     const late = typeof fertLate458 === 'function' ? fertLate458(method) : (method === 'ivf' ? .006 : .002);
-    return Math.max(.001, Math.min(.55, late * (.65 + fin479(s.health) / 285)));
+    const v = Math.max(.001, Math.min(.55, late * (.65 + fin479(s.health) / 285)));
+    return method === 'ivf' && typeof ivfGain287 === 'function' && typeof embryos287 === 'function' ? ivfGain287(v, embryos287(s.country)) : v;
    }
   }
  } catch (e) { console.error(e); }
