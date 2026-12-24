@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const BASE = process.env.BASE === '1', SHOTS = process.env.SHOTS || '';
 const RAW = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const CUR453 = (fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8').match(/name:'([^']+)'/) || [])[1] || '453';
 const INDEX = BASE ? RAW.replace(/<script src="ui453[^"]*"><\/script>/g, '').replace(/<link rel="stylesheet" href="ui453\.css[^"]*">/g, '') : RAW;
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== '' && !ok ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 700) : '')); };
@@ -262,20 +263,20 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
       } catch (e) { out.err = String(e.stack || e); }
       return out;
     });
-    check(r.plate && r.plateText.includes('сборке ' + '453'), '5. после обновления — плашка «Игра обновилась — что нового в сборке 453»', r);
+    check(r.plate && r.plateText.includes('сборке ' + CUR453), '5. после обновления — плашка «Игра обновилась — что нового в сборке 453»', r);
     check(r.help, '5. «Помощь» — «Что нового»', r);
     check(r.title === 'Что нового' && r.first && r.items.length === r.len && r.from438, '5. окно — строки сборок с 438, первая — нынешняя', r);
-    check(r.seen === '453' && r.gone, '5. прочитано — плашка больше не показывается', r);
+    check(r.seen === CUR453 && r.gone, '5. прочитано — плашка больше не показывается', r);
     if (SHOTS) { await ev(P.pg, () => newsMenu453()); await settle(P.pg); await shot(P.pg, '1440-news'); }
     errs.push(...P.errors); await P.ctx.close();
     const Q = await page(browser, { viewport: { width: 390, height: 844 }, ls: { 'life403-learn': '{"v":1}' } });
     const q = await ev(Q.pg, () => { render(); const b = document.querySelector('.plate453 .x453'); const was = !!b; b && b.click(); return { was, seen: window.localStorage.getItem('life453-seen'), gone: !document.querySelector('body>.plate453'), running: s.clock.running }; });
     await settle(Q.pg); await shot(Q.pg, '390-after-plate');
-    check(q.was && q.seen === '453' && q.gone && q.running === false, '5. «×» — плашка уходит, время не трогает', q);
+    check(q.was && q.seen === CUR453 && q.gone && q.running === false, '5. «×» — плашка уходит, время не трогает', q);
     errs.push(...Q.errors); await Q.ctx.close();
     const N = await page(browser, { ls: { __fresh: '1' } });
     const n = await ev(N.pg, () => { render(); return { plate: !!document.querySelector('.plate453'), seen: window.localStorage.getItem('life453-seen') }; });
-    check(!n.plate && n.seen === '453', '5. новичку плашки нет (запомнено как прочитанное)', n);
+    check(!n.plate && n.seen === CUR453, '5. новичку плашки нет (запомнено как прочитанное)', n);
     errs.push(...N.errors); await N.ctx.close();
     if (SHOTS) {
       const S = await page(browser, { viewport: { width: 390, height: 844 }, ls: { 'life403-learn': '{"v":1}' } });
