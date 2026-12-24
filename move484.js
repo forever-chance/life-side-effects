@@ -395,20 +395,27 @@ function relocVac484(v){
  if(v.abroad402&&v.abroad402.how==='remote')return false;
  return v.country!==s.country||['city','abroad'].includes(v.format)&&v.city!==city484();
 }
-function relocOk484(v){
- if(!on484()||lvl484()!=='much'||!relocVac484(v)||fin484(s.age)<18)return false;
- try{if(jobEligibility16(v).why.length)return false;}catch(e){return false;}
+// '' — «да» можно, иначе почему нет (для стенда: window.__trace484 — массив, туда пишутся причины; только чтение s).
+function relocWhy484(v){
+ if(!on484()||lvl484()!=='much'||fin484(s.age)<18)return 'level';
+ if(!relocVac484(v))return 'here';
+ try{if(jobEligibility16(v).why.length)return 'req';}catch(e){return 'req';}
  const d={country:v.country,city:v.city};
- if(blockers484(d))return false;
- if(fin484(s.cash)<moveNeed484(d.country,d.city)+C484.keep*mc484())return false;
+ const b=blockers484(d);if(b)return b;
+ if(fin484(s.cash)<moveNeed484(d.country,d.city)+C484.keep*mc484())return 'money';
  // Не хуже нынешнего с поправкой на цены: зарплата к стоимости жизни страны.
  if(s.job){
   try{
    const now=fin484(s.job.salary)/Math.max(1,countries[s.country].cost),then=fin484(v.salary)/Math.max(1,countries[v.country].cost);
-   if(then<C484.pay*now)return false;
-  }catch(e){return false;}
+   if(then<C484.pay*now)return 'pay';
+  }catch(e){return 'pay';}
  }
- return true;
+ return '';
+}
+function relocOk484(v){
+ const w=relocWhy484(v);
+ try{if(Array.isArray(window.__trace484)&&w!=='level'&&w!=='here'&&window.__trace484.length<200)window.__trace484.push({t:t484(),w});}catch(e){}
+ return !w;
 }
 if(B484.yesWhy382)yesWhy382=function(K,it,...r){
  const w=B484.yesWhy382.call(this,K,it,...r);
