@@ -92,7 +92,15 @@
    "tractor": {"how": "экзамен на права тракториста", "fee": 0.004, "months": 1, "chance": 0.8, "retry": 2, "conf": "С"},
    "cosmetologist": {"how": "экзамен на лицензию косметолога", "fee": 0.005, "months": 2, "chance": 0.85, "conf": "С"},
    "manicurist": {"how": "экзамен на лицензию мастера маникюра", "fee": 0.004, "months": 2, "chance": 0.88, "conf": "С"},
-   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"}
+   "guide": {"how": "экзамен на лицензию гида", "fee": 0.006, "months": 3, "chance": 0.75, "conf": "С"},
+   "civilengineer": {"how": "экзамен на звание инженера", "fee": 0.02, "months": 4, "hours": 6, "chance": 0.7, "retry": 6, "conf": "С"},
+   "architect": {"how": "регистрация архитектора", "fee": 0.02, "months": 3, "hours": 6, "chance": 0.8, "retry": 6, "conf": "С"},
+   "electronicseng": {"how": "экзамен на инженера-электроника", "fee": 0.015, "months": 3, "chance": 0.6, "conf": "С"},
+   "miningeng": {"how": "экзамен на горного инженера", "fee": 0.015, "months": 3, "chance": 0.65, "conf": "С"},
+   "surveyor": {"how": "экзамен на лицензию геодезиста", "fee": 0.015, "months": 3, "hours": 5, "chance": 0.7, "retry": 6, "conf": "С"},
+   "chemtech": {"how": "экзамен на химика", "fee": 0.012, "months": 3, "chance": 0.7, "conf": "С"},
+   "geologist": {"how": "экзамен на звание геолога", "fee": 0.015, "months": 3, "chance": 0.7, "conf": "С"},
+   "agronomist": {"how": "регистрация агронома", "fee": 0.008, "months": 2, "chance": 0.9, "conf": "С"}
   },
   "countries": {
    "doctor": {
@@ -438,6 +446,52 @@
    },
    "tractor": {
     "de": {"how": "экзамен на права категории T", "chance": 0.85, "conf": "С", "src": "441: Führerschein Klasse T, по памяти"}
+   },
+   "civilengineer": {
+    "us": {"how": "экзамены FE и PE", "fee": 0.03, "months": 6, "chance": 0.65, "conf": "В", "src": "491: NCEES FE/PE, по памяти"},
+    "ca": {"how": "экзамен на звание P.Eng", "chance": 0.8, "conf": "С", "src": "491: PPE, по памяти"},
+    "br": {"how": "регистрация в CREA", "months": 1, "chance": 0.97, "conf": "С", "src": "491: по памяти"},
+    "it": {"how": "государственный экзамен инженера", "chance": 0.8, "conf": "С", "src": "491: esame di Stato, по памяти"},
+    "es": {"how": "запись в коллегию инженеров", "months": 1, "chance": 0.97, "conf": "С", "src": "491: по памяти"},
+    "mx": {"how": "профессиональная регистрация", "months": 2, "chance": 0.97, "conf": "С", "src": "491: cédula profesional, по памяти"},
+    "eg": {"how": "вступление в синдикат инженеров", "months": 1, "chance": 0.97, "conf": "С", "src": "491: по памяти"},
+    "ke": {"how": "регистрация в EBK", "months": 3, "chance": 0.85, "conf": "С", "src": "491: Engineers Board of Kenya, по памяти"},
+    "ar": {"how": "регистрация в профессиональном совете", "months": 1, "chance": 0.97, "conf": "С", "src": "491: matrícula, по памяти"},
+    "ph": {"how": "экзамен PRC на инженера-строителя", "chance": 0.5, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "architect": {
+    "us": {"how": "экзамены ARE на лицензию архитектора", "fee": 0.04, "months": 6, "chance": 0.6, "conf": "В", "src": "491: NCARB ARE, по памяти"},
+    "uk": {"how": "экзамен на звание архитектора (часть 3)", "chance": 0.8, "conf": "В", "src": "491: ARB Part 3, по памяти"},
+    "jp": {"how": "экзамен на архитектора первого класса", "months": 6, "chance": 0.25, "conf": "В", "src": "491: 一級建築士, сдают 10–15%, по памяти"},
+    "kr": {"how": "экзамен на лицензию архитектора", "months": 6, "chance": 0.35, "conf": "С", "src": "491: по памяти"},
+    "de": {"how": "запись в палату архитекторов", "months": 2, "chance": 0.97, "conf": "С", "src": "491: Architektenkammer, по памяти"},
+    "fr": {"how": "запись в Орден архитекторов", "months": 2, "chance": 0.95, "conf": "С", "src": "491: HMONP, по памяти"},
+    "it": {"how": "государственный экзамен архитектора", "chance": 0.75, "conf": "С", "src": "491: esame di Stato, по памяти"},
+    "ph": {"how": "экзамен PRC на архитектора", "chance": 0.5, "conf": "С", "src": "491: PRC, по памяти"},
+    "ke": {"how": "регистрация в BORAQS", "months": 3, "chance": 0.85, "conf": "С", "src": "491: по памяти"},
+    "ar": {"how": "регистрация в коллегии архитекторов", "months": 1, "chance": 0.97, "conf": "С", "src": "491: по памяти"},
+    "ae": {"how": "регистрация в муниципалитете эмирата", "months": 2, "chance": 0.95, "conf": "С", "src": "491: по памяти"}
+   },
+   "surveyor": {
+    "us": {"how": "экзамены FS и PS на лицензию геодезиста", "fee": 0.02, "months": 6, "chance": 0.6, "conf": "С", "src": "491: NCEES, по памяти"},
+    "ph": {"how": "экзамен PRC на геодезиста", "chance": 0.5, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "electronicseng": {
+    "ph": {"how": "экзамен PRC на инженера-электроника", "chance": 0.5, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "miningeng": {
+    "ph": {"how": "экзамен PRC на горного инженера", "chance": 0.55, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "chemtech": {
+    "ph": {"how": "экзамен PRC на химика", "chance": 0.55, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "geologist": {
+    "ca": {"how": "регистрация на звание P.Geo", "months": 2, "chance": 0.9, "conf": "С", "src": "491: по памяти"},
+    "ph": {"how": "экзамен PRC на геолога", "chance": 0.55, "conf": "С", "src": "491: PRC, по памяти"}
+   },
+   "agronomist": {
+    "br": {"how": "регистрация в CREA", "months": 1, "chance": 0.97, "conf": "С", "src": "491: по памяти"},
+    "ph": {"how": "экзамен PRC на агронома", "chance": 0.6, "conf": "С", "src": "491: PRC, по памяти"}
    }
   }
  }

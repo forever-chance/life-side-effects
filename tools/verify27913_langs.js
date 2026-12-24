@@ -550,7 +550,7 @@ const MAKE_SAVE = status => {
     /* 346: профессии пачки шага 4 (prof346-data.js) в 279.1.2 не было — их строки не сверяются; в уходе теперь 15 профессий,
        доска 305 показывает 12 за квартал — прежняя профессия ухода может выпасть из выборки. Сверка — по id вакансии. */
     /* 368: и вторая пачка (prof368-data.js) — в педагогике теперь 12 профессий, выборка доски 305 */
-    const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js', 'prof371-data.js' /* 371 */, 'prof441-data.js' /* 441 */, 'prof440-data.js' /* 440 */, 'sport474-data.js' /* 474 */]) { try { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
+    const NEW346 = (() => { const out = new Set(); for (const f of ['prof346-data.js', 'prof368-data.js', 'prof371-data.js' /* 371 */, 'prof441-data.js' /* 441 */, 'prof491-data.js' /* 491 */, 'prof440-data.js' /* 440 */, 'sport474-data.js' /* 474 */]) { try { for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^ \['([a-z0-9]+)',/gm)) out.add(m[1]); } catch (e) {} } return out; })();
     const sameAll295 = rows => {
       if (!NEW346.size) return rows.length === ref.jobsEs.length && rows.every((r, i) => same295(r, ref.jobsEs[i]));
       const own = rows.filter(r => !NEW346.has(pid295(r[0]))), byId = new Map(ref.jobsEs.map(w => [w[0], w]));

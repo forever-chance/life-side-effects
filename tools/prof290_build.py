@@ -67,7 +67,7 @@ def game_professions():
     g = re.search(r"professions16\.push\(\{id:'(nanny54)',title:'([^']+)',field:'([a-z]+)'", rd('events54.js'))
     out.setdefault(g.group(1), (g.group(2), g.group(3), None))
     # 346: пачки шага 4 — таблица prof346Profs (prof346.js добавляет её в конец professions16)
-    for f, var in (('prof346-data.js', 'prof346Profs'), ('prof368-data.js', 'prof368Profs'), ('prof371-data.js', 'prof371Profs'), ('prof440-data.js', 'prof440Profs'), ('prof441-data.js', 'prof441Profs'), ('sport474-data.js', 'sport474Profs')):  # 368, 371: вторая и третья пачки; 440: сервис; 441: рабочие
+    for f, var in (('prof346-data.js', 'prof346Profs'), ('prof368-data.js', 'prof368Profs'), ('prof371-data.js', 'prof371Profs'), ('prof440-data.js', 'prof440Profs'), ('prof441-data.js', 'prof441Profs'), ('prof491-data.js', 'prof491Profs'), ('sport474-data.js', 'sport474Profs')):  # 368, 371: вторая и третья пачки; 440: сервис; 441: рабочие; 491: инженерия и наука
         m = re.search(r'const ' + var + r'=(\[[\s\S]*?\n\]);', rd(f))
         for g in row.finditer(m.group(1)):
             out.setdefault(g.group(1), (g.group(2), g.group(3), None if g.group(4) == 'null' else g.group(4).strip("'")))
