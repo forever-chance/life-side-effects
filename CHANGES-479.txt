@@ -68,4 +68,8 @@ fixes27590-q.js (прокладка отката 438). Тест — tools/verify
 - Наследники: племянники героя после смерти героя (heirs58('player')) — как было (там свой порядок 275.82/275.89).
 
 Тесты
-- verify479_sverka: см. итог в отчёте сборки.
+- verify479_sverka: с индексом — 55 ok, 0 FAIL; INF=off — 55 ok, 0 FAIL; BASE=1 — 12 FAIL (разделы 2, 4–7), как и должно.
+- verify478_sverka 61/0, verify453_ui 47/0, verify414_launch 54/0, verify377_move 68/0, verify457_work 66/0,
+  verify419_estate 29/0, verify458_health 41/0, verify361_bday 47/0, verify27590_sverka 67/0, verify438_traits 46/0,
+  verify411_money 57/0. text_audit — выход 0, country_passport --check — выход 0.
+- Прогон calibrate_death creative (finearts, ru и de, 2 жизни до 72) до и после — п. 7.
