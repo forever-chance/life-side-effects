@@ -531,3 +531,37 @@
   };
  } catch (e) {}
 })();
+
+// 479: работа партнёра после переезда 438 (P.job27578 с full438) в прежней сборке (офлайн-кэш, откат до 438): прежний
+// jobBack27578 видит работу «не по профессии» как найденную самим и стирает запись — профессия не возвращается; в
+// стадии ожидания возвращает работу по сроку at, раньше допуска 438. Здесь на время месяца такие записи спрятаны, а в
+// месяц full438 работа по профессии возвращается сама (как stage438 'full'). В новой сборке (есть cfg438) блок выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q479 || typeof cfg438 !== 'undefined' || typeof advanceMonth !== 'function') return;
+  window.__q479 = 1;
+  var ba = window.advanceMonth;
+  window.advanceMonth = function () {
+   var keep = [], i, k, P, j, sl, T;
+   try {
+    if (typeof s !== 'undefined' && s && s.people && s.clock) {
+     T = (+s.clock.ticks || 0) + 1;
+     for (i = 0; i < s.people.length; i++) {
+      P = s.people[i]; j = P && P.job27578;
+      if (!j || j.full438 == null) continue;
+      sl = j.slots && j.slots.length ? j.slots : (P.agency55 ? ['agency55'] : []);
+      var cur = (P.bio27 && P.bio27.job) || (P.agency55 && P.agency55.job);
+      if (P.alive === false || cur && !cur.side438) { delete P.job27578; continue; }
+      if (T >= j.full438) {
+       for (k = 0; k < sl.length; k++) if (P[sl[k]]) P[sl[k]].job = JSON.parse(JSON.stringify(j.job || null));
+       if (j.job && j.job.title) P.occupation = j.job.title;
+       delete P.job27578; continue;
+      }
+      keep.push([P, j]); delete P.job27578;
+     }
+    }
+   } catch (e) {}
+   try { return ba.apply(this, arguments); } finally { for (i = 0; i < keep.length; i++) keep[i][0].job27578 = keep[i][1]; }
+  };
+ } catch (e) {}
+})();

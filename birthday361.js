@@ -51,7 +51,7 @@ function cal361(t){
 }
 function yrs361(n){return typeof years==='function'?years(n):n+' лет';}
 function fill361(str,p,v={}){
- return String(str??'').replace(/\{([A-Z])\}/g,(m,k)=>k==='N'?(v.N??p?.name??''):(v[k]??''))
+ return String(str??'').replace(/\{([A-Za-z])\}/g,/* 479: и {q} — «мама» строчной */(m,k)=>k==='N'?(v.N??p?.name??''):(v[k]??''))
   .replace(/<([^|<>]*)\|([^|<>]*)>/g,(m,a,b)=>(v.g??p?.gender)==='f'?b:a)
   .replace(/\[([^|[\]]*)\|([^|[\]]*)\]/g,(m,a,b)=>s?.gender==='f'?b:a)
   .replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>v.pg==='f'?b:a);
