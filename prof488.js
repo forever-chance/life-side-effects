@@ -12,7 +12,9 @@
 // • Пенсия за выслугу лет (prof488Pension): после нужного срока службы в стране — пенсия независимо от возраста, доля
 //   последнего денежного довольствия; одна функция amt488(t) — строка «Финансов» (внутренние строки 282: регулярный
 //   доход), monthlyBudget (at27514(1, …)), зачисление credit488 в начале месяца: прогноз = факт. Пенсия по возрасту 283
-//   идёт своим путём (стаж службы там засчитывается как любая работа).
+//   идёт своим путём (стаж службы там засчитывается как любая работа). По проверке: «снова служите» и последнее
+//   довольствие — только служба, что идёт в выслугу в стране работы (covered488); служба кончается внутри прогноза —
+//   месяцы до конца досчитывает proj488; социальная помощь 283 — за вычетом пенсии за выслугу (обёртка ben283).
 // • Люди мира — подмена с долей prof488Cfg.npc.share (как 441).
 // Под navigator.webdriver отбор, выслуга, пенсия и подмена людям мира — только с window.__prof488On. Случайные числа игры
 // не тратятся, отрисовка не пишет; в сохранение — только s.prof488 (ход месяца и зачисление).
@@ -81,6 +83,12 @@ if(prof488On&&B488.employerFor271)employerFor271=function(country,city,professio
  try{if(new488.has(professionId)){const n=org488(country,city,professionId);if(n)return n;}}catch(e){console.error(e);}
  return B488.employerFor271.call(this,country,city,professionId,seed,...a);
 };
+
+// 488 по проверке: полиция, следствие, таможня и пограничники — направление «Право», у которого удалёнка 336 — «офисная
+// работа»: без этой строки их места бывали гибридными (и с ними «Работать из поездки» 457, «Работать из другой страны»).
+// Служба — на месте, как работа на месте внутри «офисных» направлений (сцена, архив, школа).
+if(prof488On&&typeof remote336Types==='object'&&remote336Types&&remote336Types.prof)
+ for(const id of ['police','investigator','customs','borderguard'])if(remote336Types.prof[id]==null)remote336Types.prof[id]='none';
 
 // ---------- перенос навыков 318 ----------
 // Словарь 290 дописал «Юриспруденции» выпуск следователя и таможенника, а «Полицейская подготовка», «Военное дело» и
@@ -194,9 +202,13 @@ if(prof488On&&B488.careerOffer18)careerOffer18=function(...a){
 // ---------- выслуга лет и пенсия ----------
 function rule488(cc){return typeof prof488Pension==='object'?prof488Pension[cc]||null:null;}
 function st488(){return s.prof488 ??= {v:488,m:{},last:{},y0:{},ret:null};}
-// Служите ли сейчас (работа силовой профессии, не охрана). Конец срочного договора, сокращение — по contractEnds27530.
+// 488 по проверке: «служите» — только та служба, что идёт в выслугу в стране работы (профессия есть в правиле этой
+// страны). Отставной военный США полицейским или пожарным пенсию получает, а последним довольствием она не становится.
+function covered488(pid,cc){const R=rule488(cc);return !!(R&&Array.isArray(R.profs)&&R.profs.includes(pid));}
+function jobCc488(j){return j&&j.workplace&&j.workplace.country||s.country;}
+// Служите ли сейчас. Конец срочного договора, сокращение — по contractEnds27530.
 function inSvc488(){
- const j=s&&s.job;if(!j||!svc488.has(j.professionId))return false;
+ const j=s&&s.job;if(!j||!svc488.has(j.professionId)||!covered488(j.professionId,jobCc488(j)))return false;
  try{if(typeof contractEnds27530==='function'&&contractEnds27530())return false;}catch(e){}
  return true;
 }
@@ -211,25 +223,74 @@ function share488(R,months){
  return Math.min(R.max,R.share+Math.max(0,y-R.years)*R.add);
 }
 // Право на пенсию за выслугу по тому, что уже записано (только чтение): страна, доля, последнее довольствие.
-function grant488(){
+// ov — месяцы службы, которые в прогнозе ещё впереди (proj488): {cc, n, last, y0}.
+function grant488(ov){
  const z=s&&s.prof488;if(!z)return null;
  let best=null;
- for(const cc of Object.keys(z.m||{})){
-  const R=rule488(cc),L=z.last?.[cc];if(!R||!L||!(L.sal>0))continue;
-  const n=months488(cc);if(n+.001<R.years*12)continue;
-  if(R.until&&fin488(z.y0?.[cc],9999)>=R.until)continue;
-  const sh=share488(R,n),amt=L.sal*sh;
-  if(!best||amt>best.amt)best={cc,amt,p0:L.p||1,share:sh,months:n,pid:L.pid};
+ const ccs=new Set(Object.keys(z.m||{}));if(ov)ccs.add(ov.cc);
+ for(const cc of ccs){
+  const R=rule488(cc),o=ov&&ov.cc===cc?ov:null,L=o&&o.last||z.last?.[cc];if(!R||!L||!(L.sal>0))continue;
+  const n=months488(cc)+(o?o.n:0);if(n+.001<R.years*12)continue;
+  const y0=z.y0?.[cc]??(o?o.y0:null);
+  if(R.until&&fin488(y0,9999)>=R.until)continue;
+  const sh=share488(R,n),amt=L.sal*sh,p0=L.p||1;
+  // 488 по проверке: выслуга в двух странах — сравнение в деньгах страны жительства на сегодня, а не в своих валютах.
+  const now=amt*fin488(idx488(cc)/p0,1)*fx488(cc,s.country);
+  if(!best||now>best.now)best={cc,amt,p0,share:sh,months:n,pid:L.pid,now};
  }
+ if(best)delete best.now;
  return best;
 }
 function idx488(cc){try{return typeof idx294==='function'?idx294(cc,'p'):1;}catch(e){return 1;}}
 function fx488(from,to){try{return typeof fx283==='function'?fx283(from,to):1;}catch(e){return 1;}}
+// 488 по проверке: прогноз = факт, когда служба кончается внутри прогноза (срочный договор, увольнение в конце месяца,
+// травма 315). Месяц тика t прогноза считает выслугу на конец прошлого месяца, а ход месяца (month488) к тому времени
+// допишет месяцы службы между покоем и концом и последнее довольствие. Здесь — те же месяцы: работа та же (Z488.at —
+// снимок покоя, ставит обёртка at27514), служба идёт, пока contractEnds27530 на тике u ложно; довольствие — salAt411
+// (индексация 294 и прибавка 421), индекс цен — года того месяца. Только чтение.
+const Z488={at:null};
+function proj488(t){
+ const A=Z488.at,z=s&&s.prof488;
+ // z.mt — последний месяц, который записал ход (в покое — тик покоя, внутри хода — прошлый). Отстал (откат на прежнюю
+ // сборку) — прошлые месяцы не досчитываются: прогноз как без них.
+ if(!A||!z||z.ret||!Number.isFinite(z.mt)||z.mt<A.T-1||!(t-1>z.mt))return null;
+ const J=A.job;if(!J||J.pred411||!svc488.has(J.professionId))return null;
+ const cc=jobCc488(J),pid=J.professionId;if(!covered488(pid,cc))return null;
+ const x=s.clock,T0=x.ticks,j0=s.job;
+ let n=0,lastU=null,firstU=null;
+ try{
+  s.job=J;
+  for(let u=z.mt+1;u<=t-1;u++){
+   x.ticks=u;
+   let end=false;try{end=typeof contractEnds27530==='function'&&!!contractEnds27530();}catch(e){end=false;}
+   if(end)break;
+   let unpaid=false;try{unpaid=typeof leaveNow302==='function'&&!!leaveNow302(u);}catch(e){unpaid=false;}
+   if(!unpaid)n++;
+   lastU=u;if(firstU==null)firstU=u;
+  }
+ }finally{x.ticks=T0;s.job=j0;}
+ if(lastU==null)return null;
+ let sal=A.sal;
+ try{if(typeof salAt411==='function'){const v=salAt411({...J,salary:A.sal,idx294:A.tag},lastU);if(Number.isFinite(v)&&v>0)sal=v;}}catch(e){}
+ let p=1,y0=null;
+ try{p=typeof idx294==='function'&&typeof yearAt294==='function'?idx294(cc,'p',yearAt294(lastU)):idx488(cc);y0=typeof yearAt294==='function'?yearAt294(firstU):s.year;}catch(e){p=idx488(cc);}
+ if(!(fin488(sal)>0))return {cc,n,last:null,y0};
+ return {cc,n,last:{pid,sal:sal/12,p:fin488(p,1)||1},y0};
+}
+if(prof488On&&typeof at27514==='function'){
+ const b=at27514;
+ at27514=function(k,fn,...rest){
+  if(Z488.at||typeof s==='undefined'||!s||!s.clock)return b.call(this,k,fn,...rest);
+  const j=s.job;
+  Z488.at={T:s.clock.ticks,job:j||null,sal:j?j.salary:null,tag:j?j.idx294:undefined};
+  try{return b.call(this,k,fn,...rest);}finally{Z488.at=null;}
+ };
+}
 // Пенсия за выслугу, которая придёт в месяц тика t: строка, прогноз, monthlyBudget, зачисление.
 function amt488(t){
  if(!prof488On||!live488()||!s||s.dead||s.age<18)return 0;
  if(inSvc488())return 0;
- const R=s.prof488?.ret||grant488();if(!R)return 0;
+ const R=s.prof488?.ret||grant488(proj488(Number.isFinite(t)?t:s.clock.ticks));if(!R)return 0;
  const v=R.amt*fin488(idx488(R.cc)/R.p0,1)*fx488(R.cc,s.country);
  return Number.isFinite(v)&&v>0?v:0;
 }
@@ -293,6 +354,21 @@ if(prof488On&&B488.monthlyBudget)monthlyBudget=function(...args){
  }catch(e){console.error(e);}
  return b;
 };
+// 488 по проверке: социальная помощь 283 доплачивает до своего уровня — пенсия за выслугу того же месяца (тот же тик)
+// вычитается, как пенсия 283, вдовья и доход практики 343. Иначе отставной без работы получал бы помощь поверх пенсии.
+if(prof488On&&typeof ben283==='function'){
+ const b=ben283;
+ ben283=function(...a){
+  const z=b.apply(this,a);
+  try{
+   if(z&&z.assist>0&&live488()&&s&&s.clock){
+    const v=amt488(s.clock.ticks);
+    if(v>0){z.assist=Math.max(0,z.assist-v);if(z.assist<.5)z.assist=0;z.own=fin488(z.pension)+fin488(z.ub)+z.assist;}
+   }
+  }catch(e){console.error(e);}
+  return z;
+ };
+}
 // Ход месяца: месяцы службы по странам и последнее довольствие (после месяца, как стаж 283).
 function month488(){
  if(!prof488On||!live488()||!s||s.dead)return;
@@ -308,10 +384,13 @@ function month488(){
   const cc=j.workplace?.country||s.country,pid=j.professionId;
   let unpaid=false;try{unpaid=typeof leaveNow302==='function'&&!!leaveNow302(T);}catch(e){}
   if(!unpaid){const m=z.m[cc]||(z.m[cc]={});m[pid]=fin488(m[pid])+1;}
-  if(z.y0[cc]==null)z.y0[cc]=s.year;
-  if(svc488.has(pid)&&fin488(j.salary)>0)z.last[cc]={pid,sal:j.salary/12,p:idx488(cc),t:T};
+  // 488 по проверке: начало службы, последнее довольствие и «снова служите» — только у службы, что идёт в выслугу
+  // в этой стране (охрана, полиция США после армии — нет).
+  const cov=svc488.has(pid)&&covered488(pid,cc);
+  if(cov&&z.y0[cc]==null)z.y0[cc]=s.year;
+  if(cov&&fin488(j.salary)>0)z.last[cc]={pid,sal:j.salary/12,p:idx488(cc),t:T};
   // Снова на службе — пенсия за выслугу приостановлена, после ухода назначается заново по выслуге.
-  if(svc488.has(pid)&&z.ret)z.ret=null;
+  if(cov&&z.ret)z.ret=null;
  }
 }
 if(prof488On&&B488.autonomousMonth)autonomousMonth=function(...a){
@@ -328,7 +407,8 @@ if(prof488On&&B488.transformLife274)transformLife274=function(F,O,...rest){
 function menu488(){
  const z=s.prof488||{},M=T488.menu,lines=[M.lead];
  const ccs=Object.keys(z.m||{});
- if(!ccs.length)lines.push(fill488(T488.why,{C:countries[s.country]?.name||s.country,Y:yrs488(rule488(s.country)?.years||0),N:yrs488(0)}));
+ // 488 по проверке: страна без правила — «пенсии за выслугу нет», а не «0 лет службы».
+ if(!ccs.length)lines.push(rule488(s.country)?fill488(T488.why,{C:countries[s.country]?.name||s.country,Y:yrs488(rule488(s.country).years),N:yrs488(0)}):(countries[s.country]?.name||s.country)+': '+T488.none);
  for(const cc of ccs){
   const R=rule488(cc),n=months488(cc);
   if(!R){lines.push((countries[cc]?.name||cc)+': '+T488.none);continue;}

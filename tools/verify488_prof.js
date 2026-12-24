@@ -7,7 +7,8 @@
 //  0. Подключение и данные. 1. Список профессий, programs16, работодатели, офлайн-откат. 2. Ворота 295 и отбор при найме.
 //  3. Звания: лестница и выслуга. 4. Пенсия за выслугу: назначение, строка, monthlyBudget, прогноз = факт.
 //  5. Навыки, работодатели, проекты, люди мира. 6. Работа без NaN, отрисовка не пишет, Math.random не тратится.
-//  7. Без флага __prof488On под webdriver жизнь побайтово как без prof488*.js.
+//  7. Без флага __prof488On под webdriver жизнь побайтово как без prof488*.js. 8. По проверке: служба кончается внутри
+//  прогноза (прогноз пенсии = факт), отставной военный США полицейским, социальная помощь 283, удалёнка 336, «Выслуга лет».
 const fs = require('fs'), path = require('path');
 const { execSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -334,6 +335,96 @@ async function page(browser, { country = 'de', seed = 488, gender = 'f', index =
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
+    // ---------- 8. По проверке: служба кончается внутри прогноза, «снова служите», социальная помощь ----------
+    if (want(8)) {
+      // 8а. Срочный договор кончается через 4 месяца, служба идёт через январь: прогноз пенсии и строка = факт.
+      for (const [cc, pid, M] of [['ru', 'police', 238], ['ru', 'police', 274]]) {
+        const { pg, ctx, errors } = await page(browser, { seed: 4889, country: cc, flag: true });
+        await pg.evaluate(helpers);
+        const r = await ev(pg, ([cc, pid, M]) => {
+          __adult(25); __noAuto(); s.citizenships = [cc]; s.citizenship = cc; s.cash = c().cost * 30; const out = {};
+          __hire(pid); s.age = 42; s.birthYear = s.year - 42;
+          __month(); for (let i = 0; i < 12 && s.clock.month !== 10; i++) __month();
+          const z = s.prof488, T = s.clock.ticks;
+          // Ноябрь: служба — ноябрь, декабрь, январь, договор кончается в феврале (тик T+4).
+          z.m[cc][pid] = M;
+          s.job.contract45 = { type: 'fixed', until: T + 4, started: T - 200, d305: T + 4 };
+          out.m0 = months488(cc); out.mon = s.clock.month;
+          const pred = []; for (let k = 1; k <= 6; k++) pred.push(at27514(k, () => amt488(s.clock.ticks)));
+          // Строка «Финансов» прогноза в месяц конца договора (там работу на время расчёта убирает 275.30).
+          const ln = []; for (let k = 1; k <= 6; k++) { const L = at27514(k, lines27514); const l = (L.inc || []).find(x => x.id === 'pension488'); ln.push(l ? l.v : 0); }
+          const rand = Math.random; Math.random = __calm(rand); const got = [];
+          try { for (let k = 0; k < 6; k++) { s.illness = null; __month(); got.push(s.prof488.gv || 0); } } finally { Math.random = rand; }
+          out.pred = pred; out.ln = ln; out.got = got; out.job = s.job && s.job.professionId; out.months = months488(cc);
+          out.bad = __bad();
+          return out;
+        }, [cc, pid, M]);
+        const eq = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+        check(!r.error && r.mon === 10 && r.got.slice(0, 3).every(v => v === 0) && r.got.slice(3).every(v => v > 0) && r.pred.every((v, i) => eq(v, r.got[i])), '8а. ' + cc + ': договор кончается через 4 месяца (выслуга ' + (M < 240 ? 'набирается внутри прогноза' : 'есть, год выслуги прибавится') + ', через январь) — прогноз пенсии = факт', r);
+        check(!r.error && r.ln.every((v, i) => (v >= .5 ? v : 0) === 0 ? r.got[i] < .5 : eq(v, r.got[i])), '8а. ' + cc + ': строка «Пенсия за выслугу лет» в прогнозе = зачисление', [r.ln, r.got]);
+        check(!r.error && !(r.bad || []).length && !errors.length, '8а. ' + cc + ': без NaN и ошибок', [r.bad, errors.slice(0, 3)]);
+        await ctx.close();
+      }
+      // 8б. США: 20 лет армии, потом полиция — полиция в выслугу армии не идёт: пенсия идёт, довольствие — армейское.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4890, country: 'us', flag: true });
+        await pg.evaluate(helpers);
+        const r = await ev(pg, () => {
+          __adult(25); __noAuto(); s.citizenships = ['us']; s.citizenship = 'us'; s.cash = c().cost * 30; const out = {};
+          __hire('soldier'); s.age = 42; s.birthYear = s.year - 42; __month();
+          const z = s.prof488; z.m.us.soldier = 240; const armySal = z.last.us.sal;
+          s.job = null; s.workHours = 0; __month();
+          out.ret = z.ret && z.ret.cc; const v0 = z.gv;
+          s.age = 30; __hire('police'); s.age = 42; out.pol = s.job && s.job.professionId; out.pred = at27514(1, () => amt488(s.clock.ticks));
+          __month(); out.got1 = z.gv; out.eq1 = Math.abs(out.got1 - out.pred) < 1e-6; __month();
+          out.got = z.gv; out.v0 = v0; out.retKept = !!z.ret; out.lastPid = z.last.us && z.last.us.pid; out.sameSal = z.last.us && Math.abs(z.last.us.sal - armySal) < 1e-9;
+          out.polMonths = z.m.us.police;
+          // А в России полицейский с пенсией за выслугу снова служит — пенсия приостановлена.
+          return out;
+        });
+        check(!r.error && r.ret === 'us' && r.pol === 'police' && r.v0 > 0 && r.pred > 0 && r.eq1 && r.got > 0 && r.retKept, '8б. us: отставной военный полицейским — пенсия за выслугу идёт', r);
+        check(!r.error && r.lastPid === 'soldier' && r.sameSal && r.polMonths >= 2, '8б. us: последним довольствием остаётся армейское, месяцы полиции пишутся отдельно', r);
+        check(!errors.length, '8б. без ошибок страницы', errors.slice(0, 3));
+        await ctx.close();
+      }
+      // 8в. Социальная помощь 283 доплачивает до уровня с учётом пенсии за выслугу.
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4891, country: 'fr', flag: true });
+        await pg.evaluate(helpers);
+        const r = await ev(pg, () => {
+          __adult(25); s.citizenships = ['fr']; s.citizenship = 'fr'; const out = {};
+          __hire('soldier'); s.age = 42; s.birthYear = s.year - 42; __month();
+          s.prof488.m.fr.soldier = 12 * 17; s.job = null; s.workHours = 0; s.cash = c().cost * 30; __month();
+          out.pen = amt488(s.clock.ticks);
+          s.cash = 1;
+          const on = ben283(); window.__prof488On = false; const off = ben283(); window.__prof488On = true;
+          out.on = on.assist; out.off = off.assist; out.ownOn = on.own; out.ownOff = off.own;
+          return out;
+        });
+        check(!r.error && r.pen > 0 && r.off > 0 && Math.abs(r.on - Math.max(0, r.off - r.pen)) < 1e-6 && Math.abs((r.ownOff - r.ownOn) - (r.off - r.on)) < 1e-6, '8в. социальная помощь 283 — за вычетом пенсии за выслугу', r);
+        check(!errors.length, '8в. без ошибок страницы', errors.slice(0, 3));
+        await ctx.close();
+      }
+      // 8г. Служба — на месте: гибрида и удалёнки 336 у полиции, следствия, таможни и пограничников нет; окно «Выслуга лет»
+      // в стране без правила — «пенсии за выслугу нет».
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 4892, country: 'de', flag: true });
+        await pg.evaluate(helpers);
+        const r = await ev(pg, (list) => {
+          const out = {};
+          out.fmt = typeof fmtAllowed336 === 'function' ? list.map(id => fmtAllowed336(id, 'hybrid') || fmtAllowed336(id, 'remote')) : null;
+          __adult(25); s.citizenships = ['de']; s.citizenship = 'de'; __hire('soldier'); delete s.prof488;
+          let txt = ''; const sh = window.show; window.show = (h, t) => { txt = t; }; try { menu488(); } finally { window.show = sh; }
+          out.txt = txt;
+          return out;
+        }, NEW);
+        check(!r.error && (r.fmt === null || r.fmt.every(x => !x)), '8г. гибрида и удалёнки 336 у силовых профессий нет', r.fmt);
+        check(!r.error && /пенсии за выслугу нет/.test(r.txt) && !/0 лет службы/.test(r.txt), '8г. «Выслуга лет» в Германии — пенсии за выслугу нет', r.txt);
+        check(!errors.length, '8г. без ошибок страницы', errors.slice(0, 3));
+        await ctx.close();
+      }
+    }
+
     // ---------- 7. Без флага — жизнь побайтово как без prof488*.js ----------
     if (want(7) && !BASE) {
       const MONTHS = +(process.env.MONTHS || 24);
