@@ -1306,3 +1306,7 @@ yearPhrases277.push([/^(Подписали письмо|На акции|Заде
 pendingClass277.views445='answer';
 Object.assign(windowCooldown277,{views445:0});
 freqTable277.views445={tempo:true,quiet:true};
+/* 451 «События каталога III» (events451.js): события E0105–E0114 пишутся как остальные события каталога (ссылка
+   catalog245); «Просьба одолжить · Имя» — запись о запросе 344 (тег «Деньги»). Мысль 277.1 «hob451» — давно не
+   брались за увлечение. */
+thought277.own.hob451=12;
