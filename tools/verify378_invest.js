@@ -120,14 +120,14 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || d > m77 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. invest378-data.js и invest378.js — после move377.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['invest378.js', 'invest378-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(14[8-9]|1[5-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.148 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 148), '0. имя кэша поднято (life-offline-317.148 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'invest378-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'invest378-data\.js'/.test(D('tools/text_audit.py')), '0. invest378-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('invest378.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('invest378-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.invest378/.test(src), '0. продолжение 274 снимает s.invest378');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /invest378Cfg/.test(D('fixes27590-q.js')) && /fixes27590-q\.js\?v=(37[89]|3[89]\d|4\d\d)/.test(INDEX0), '0. прокладка отката в fixes27590-q.js (?v=378)');
-      check(BASE || /Деньги из вложений\|Автопополнение\|Помощь с жильём/.test(D('director277-data.js')) && /thought277\.own\.invest378/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(14[8-9]|1[5-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей и мысль — director277-data.js (?v=317.148)');
+      check(BASE || /Деньги из вложений\|Автопополнение\|Помощь с жильём/.test(D('director277-data.js')) && /thought277\.own\.invest378/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 148), '0. классы записей и мысль — director277-data.js (?v=317.148)');
       check(BASE || /invest378/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-378.txt')) && /verify378_invest/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-378.txt, release-suite');
     }
 

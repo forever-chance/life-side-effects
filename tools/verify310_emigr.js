@@ -274,7 +274,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.items.length === 1 && /Работа здесь: что мешает · Мешает: язык, диплом, поиск выключен/.test(r.items[0]), '5. пункт «Ожидают ответа» с тем, что мешает', r.items);
         check(r.catalog, '5. «Найти действие» → «Работа за границей: что мешает»');
         check(r.pure, '5. отрисовка и пункты ничего не пишут в s');
-        check(/Немецкий B1 — сейчас A0/.test(r.modal) && /до B1 — \d курс/.test(r.modal) && /Диплом другой страны не признан в Германии/.test(r.modal) && /Постоянное проживание/.test(r.modal), '5. окно: язык со сроком в курсах, признание, ПМЖ', r.modal.slice(0, 900));
+        check(/Немецкий B1 — сейчас A0/.test(r.modal) && /до B1 — \d курс/.test(r.modal) && /Диплом другой страны не признан в Германии/.test(r.modal) && /Постоянное проживание/i.test(r.modal) /* 454: заголовок раздела в «Масле» — прописными (text-transform), innerText отдаёт их так */, '5. окно: язык со сроком в курсах, признание, ПМЖ', r.modal.slice(0, 900));
         const lbl = r.btns.map(b => b.replace(/\s*[·\d].*$/, '').trim()).filter(Boolean);
         check(new Set(lbl).size === lbl.length, '5. кнопки окна — без повторов', r.btns);
         check(Math.abs(r.lang.spent - r.lang.cost) < 1e-6 && r.lang.task, '5. курс языка: цена шага = списание', [r.lang, r.steps2]);

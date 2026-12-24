@@ -93,7 +93,7 @@ const BAD = () => { const bad = []; const seen = new WeakSet(); const walk = (o,
     check(/fixes400-data\.js\?v=400"/.test(INDEX) && /fixes400\.js\?v=400"/.test(INDEX) && /fixes27590-q\.js\?v=(400|4[1-9][0-9])"/.test(INDEX), '0. ?v=400 у fixes400*.js и fixes27590-q.js');
     const oa = D('offline-assets.json'), A = JSON.parse(oa);
     check(!BASE && A.includes('fixes400-data.js') && A.includes('fixes400.js') && JSON.stringify(A) === JSON.stringify([...A].sort()) && !/\n$/.test(oa) && !/, /.test(oa), '0. offline-assets.json: оба файла, по алфавиту, одна строка');
-    check(/life-offline-317\.(23[89]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. кэш 317.238 или новее');
+    check(require('./lib/ver454').cache(D('offline-worker.js'), 238), '0. кэш 317.238 или новее');
     const src = ['fixes400.js', 'fixes400-data.js'].map(f => { try { return D(f); } catch (e) { return ''; } }).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && src.length > 200 && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var)\s/m.test(src), '0. fixes400: без Math.random, lookbehind и верхних let/var');
     let lateOk = false; try { lateOk = /fixes400:\s*409/.test(D('tools/order_check.js')); } catch (e) {}

@@ -107,12 +107,12 @@ function SETUP() {
       check(BASE || d === p + 1 && j === d + 1 && q > j && k > j && ORD.tail(order, j, k), '0. auto386 — сразу после plans385.js, перед fixes27590*.js и forks306.js', order.slice(p, j + 2));
       const off = JSON.parse(D('offline-assets.json'));
       check(BASE || ['auto386.js', 'auto386-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off) && !D('offline-assets.json').endsWith('\n'), '0. offline-assets.json');
-      check(BASE || /life-offline-317\.(19[3-9]|2\d\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. кэш 317.193 или новее');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 193), '0. кэш 317.193 или новее');
       check(BASE || /LIVE_DATA = \{[^}]*'auto386-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'auto386-data\.js'/.test(D('tools/text_audit.py')), '0. text_audit');
       const src = BASE ? '' : D('auto386.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var) /m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
       check(BASE || /delete F\.auto386/.test(src), '0. продолжение снимает s.auto386');
-      check(BASE || /\['answer',\{fn:'auto386'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(19[3-9]|2\d\d|[3-9]\d\d)/.test(INDEX0), '0. записи — director277-data.js');
+      check(BASE || /\['answer',\{fn:'auto386'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 193), '0. записи — director277-data.js');
       check(BASE || /auto386: 386/.test(D('tools/order_check.js')), '0. order_check LATE');
       check(BASE || /386/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-386.txt')), '0. CLAUDE.md и CHANGES-386.txt');
     }

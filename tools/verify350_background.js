@@ -97,9 +97,9 @@ async function page(browser, { country = 'de', seed = 350, gender = 'f', on = tr
       check(BASE || d > f97 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. fixes350-data.js и fixes350.js — после fixes27597.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['fixes350.js', 'fixes350-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(11[2-9]|1[2-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.112 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 112), '0. имя кэша поднято (life-offline-317.112 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /Родился внук\|Родилась внучка\|Родились внуки/.test(dd) && /director277-data\.js\?v=317\.(11[2-9]|1[2-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: заголовки о внуках в familyMust277, ?v=317.112');
+      check(BASE || /Родился внук\|Родилась внучка\|Родились внуки/.test(dd) && require('./lib/ver454').dv(INDEX0, 112), '0. director277-data.js: заголовки о внуках в familyMust277, ?v=317.112');
       check(BASE || /LIVE_DATA = \{[^}]*'fixes350-data\.js'/.test(D('tools/text_audit.py')), '0. fixes350-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : D('fixes350.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\bchance\(|\bpick\(|\brnd\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('fixes350-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');

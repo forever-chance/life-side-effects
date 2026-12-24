@@ -148,7 +148,7 @@ async function page(browser, { country = 'jp', seed = 367, gender = 'f', on = tr
     check(BASE || d > i354 && i354 > 0 && j === d + 1 && f90 > j && k > j && order.indexOf('fixes364.js') < d && ORD.tail(order, j, k), '0. idol367-data.js и idol367.js — после idol354.js и fixes364.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['idol367.js', 'idol367-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по порядку');
-    check(BASE || /life-offline-317\.(13[1-9]|1[4-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.131 или новее)');
+    check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 131), '0. имя кэша поднято (life-offline-317.131 или новее)');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'idol367-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'idol367-data\.js'/.test(ta) && /ROLE_FILES = \{[^}]*'idol367-data\.js'/.test(ta), '0. idol367-data.js — в LIVE_DATA, MARKUP_FILES и ROLE_FILES text_audit');
     check(BASE || /idol367:\s*367/.test(D('tools/order_check.js')), '0. order_check: LATE.idol367');

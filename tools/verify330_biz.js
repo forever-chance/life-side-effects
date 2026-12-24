@@ -231,7 +231,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     return { gone: gone?.text || '', left: !b.clients154.includes(p.id), leaveMod, rec: !!rec, reg: h.reg330, prem: prem?.text || '', btn, card: card.slice(0, 500), logs: T.logs(6) };
   });
   check('свой человек: запись «Свой человек · Вера», спрос дела выше (h.reg330)', !RG.none && RG.rec && RG.reg > 1, RG);
-  check('карточка дела: «Постоянная зрительница · Вера» ведёт в карточку постоянного зрителя', !RG.none && RG.btn.some(x => /^Постоянная зрительница · Вера/.test(x)) && /Что даёт/.test(RG.card) && /Любит/.test(RG.card), RG);
+  check('карточка дела: «Постоянная зрительница · Вера» ведёт в карточку постоянного зрителя', !RG.none && RG.btn.some(x => /^Постоянная зрительница · Вера/i.test(x)) && /Что даёт/i.test(RG.card) && /Любит/i.test(RG.card) /* 454: прописные «Масла» — без регистра */, RG);
   check('премьера своего театра: в зале — постоянные зрители', !RG.none && /(постоянные зрители: .*Вера|постоянная зрительница Вера)/.test(RG.prem), RG.prem);
   check('доверие упало — «Больше не приходит», уходит из списка, спрос ниже на 3 месяца', !RG.none && RG.left && /рассказывает знакомым/.test(RG.gone) && RG.leaveMod, RG);
 
@@ -244,7 +244,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     s.people.push(partner); b.partner158 = { id: 'pt330', share: .25 };
     b.ownPremises266 = true; b.cash = 50000;
     const q = closeQuote330(b);
-    enterpriseMenu152(); const opt = [...document.querySelectorAll('#modal button')].map(x => x.innerText.replace(/\s+/g, ' ')).find(x => /^Закрыть дело/.test(x)) || ''; T.close();
+    enterpriseMenu152(); const opt = [...document.querySelectorAll('#modal button')].map(x => x.innerText.replace(/\s+/g, ' ')).find(x => /^Закрыть дело/i.test(x)) || ''; T.close();
     show('Закрыть дело?', b.title + ' прекратит работу. Остаток счёта будет распределён по долям.', [{ label: 'Назад', fn: () => {} }]); const txt = T.text(); T.close();
     const c0 = s.cash, pc0 = partner.privateCash, t0 = tax266().business;
     const ok = closeEnterprise152(b.id);
@@ -253,7 +253,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
     return { ok, q, you, pp, tb, base: q.tax / taxRate266(s.country), prem: q.prem, txt: txt.slice(0, 500), opt, rec: rec?.text || '', fx: fxRate86(b.country, partner.country) };
   });
   check('«Закрыть дело?»: вам и совладельцу — числами, помещение продаётся', !CL.none && /Вам придёт/.test(CL.txt) && /совладельцу/.test(CL.txt) && /помещение продаётся/.test(CL.txt), CL);
-  check('карточка дела: у «Закрыть дело…» — сколько придёт', !CL.none && /Вам —/.test(CL.opt), CL.opt);
+  check('карточка дела: у «Закрыть дело…» — сколько придёт', !CL.none && /Вам —/i.test(CL.opt), CL.opt);
   check('закрытие зачислило вам ровно то, что в окне; совладельцу — его долю', !CL.none && CL.ok && Math.abs(CL.you - CL.q.you) < 1 && Math.abs(CL.pp - CL.q.partner * CL.fx) < 1, CL);
   check('своё помещение при закрытии продано (раньше пропадало), в записи — цена', !CL.none && CL.prem > 0 && /Своё помещение продано за/.test(CL.rec), CL.rec);
   check('налог: облагается только сверх вложенного и помещения — как в окне', !CL.none && Math.abs(CL.tb - CL.base) < 2 && CL.tb < CL.you - 1, CL);
@@ -399,7 +399,7 @@ if (process.env.DOCS) { docs(); process.exit(0); }
   check('П6. закрытие по сроку, помещение покрыло долг — след 312 «по сроку», в записи — срок предупреждения', !P.none && P.forced.status === 'closed' && P.forced.how === 'forced' && /Срок предупреждения вышел/.test(P.forced.rec), P.forced);
   check('П9. «Перенести премьеру» после премьеры — серая; возвращённый хит — не «премьера»', !P.none && P.post === 'Премьера уже прошла' && P.nextBack === null, [P.post, P.nextBack]);
   check('П10. управляющий: вариант со спадом спроса — не нейтральный; «Сыграть роль самостоятельно» — не при управляющем', !P.none && P.mgr.neutral === false && P.mgr.self === 'Дело ведёт управляющий', P.mgr);
-  check('П11. грант: в стране без дотаций — тендер своим текстом; подпись в общем указателе не меняется', !P.none && P.ten && P.ten.label === 'Подать заявку' && (P.ten.grant ? P.ten.btn.some(x => /^Подать заявку/.test(x)) : P.ten.btn.some(x => /^Участвовать в тендере/.test(x)) && /тендер/.test(P.ten.txt)), P.ten);
+  check('П11. грант: в стране без дотаций — тендер своим текстом; подпись в общем указателе не меняется', !P.none && P.ten && P.ten.label === 'Подать заявку' && (P.ten.grant ? P.ten.btn.some(x => /^Подать заявку/i.test(x)) : P.ten.btn.some(x => /^Участвовать в тендере/i.test(x)) && /тендер/i.test(P.ten.txt)), P.ten);
   check('П12. людей больше предела: предупреждение в карточке, никого не уволили, нанять нельзя', !P.none && P.over.txt && P.over.n === 5 && P.over.hire === false, P.over);
   check('П14. ушедшего «своего человека» заменил новый: клиентов столько же', !P.none && P.repl.gone && P.repl.n1 === P.repl.n0, P.repl);
   // П8. Месяц хода: события по сезону — по месяцу, который будет на экране после хода.

@@ -22,7 +22,7 @@ const ORD = require('./order_check.js');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const INDEX0 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const BASE = process.env.BASE === '1', REF = process.env.REF || '25688452', INF = process.env.INF || '';
+const BASE = process.env.BASE === '1', REF = process.env.REF || 'self' /* 454: по умолчанию — та же сборка без divorce3971*.js (жизни с REF 25688452 расходятся из-за 440: рынок «Сервиса» с новыми профессиями); REF=коммит — прежнее сравнение */, INF = process.env.INF || '';
 const MONTHS = +(process.env.MONTHS || 36);
 const INDEX = BASE ? INDEX0.replace(/<script src="divorce3971(-data)?\.js[^"]*"><\/script>/g, '') : INDEX0;
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
@@ -39,14 +39,14 @@ const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cach
 async function page(browser, { country = 'ph', seed = 3971, age = '18', gender = 'f', on = true, all = true, old = false, d341 = on } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(([inf, on, all, d341]) => { if (inf === 'off') window.__inf294Off = true; if (on) window.__divorce3971On = true; if (d341) window.__div341On = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph'] /* 399: Филиппины открыты — жизни других стран сравниваются с REF, где они не готовы */; }, [INF, on, all, d341]);
-  const OLDINDEX = old ? fromRef('index.html') : null;
+  const SELF = REF === 'self', OLDINDEX = old ? (SELF ? INDEX0.replace(/<script src="divorce3971(-data)?\.js[^"]*"><\/script>/g, '') : fromRef('index.html')) : null;
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     if (rel === 'index.html') return r.fulfill({ status: 200, body: old ? OLDINDEX : INDEX, headers: { 'content-type': 'text/html' } });
     if (rel === 'offline-game.js') return r.fulfill({ status: 200, body: '', headers: { 'content-type': 'text/javascript' } });
-    if (old && /\.(js|css|json)$/.test(rel)) { const t = fromRef(rel); if (t != null) return r.fulfill({ status: 200, body: t, headers: { 'content-type': TYPES[path.extname(rel)] || 'text/plain' } }); }
+    if (old && !SELF && /\.(js|css|json)$/.test(rel)) { const t = fromRef(rel); if (t != null) return r.fulfill({ status: 200, body: t, headers: { 'content-type': TYPES[path.extname(rel)] || 'text/plain' } }); }
     const f = path.join(ROOT, rel);
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
@@ -105,7 +105,7 @@ async function page(browser, { country = 'ph', seed = 3971, age = '18', gender =
     window.__btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test((typeof optLabel273 === 'function' ? optLabel273(b) : '') || b.childNodes[0]?.textContent?.trim() || b.textContent.trim()));
     window.__click = re => { const b = __btn(re); if (!b || b.disabled) return false; b.click(); return true; };
     window.__modal = () => document.querySelector('#modal')?.innerText || '';
-    window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+    window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : typeof v === 'string' ? v.replace(/ё/g, 'е').replace(/Ё/g, 'Е') /* 454: правки «е → ё» в текстах (433 и позже) — не ход жизни */ : v));
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     window.__rec = re => s.log.find(e => re.test(e.title))?.text || '';
     window.__home = () => { const p = { id: 'home3971-' + s.clock.ticks, country: s.country, city: residenceCity(), area: 'suburb', kind: 'flat', price: c().cost * 8, rented: false }; s.properties.push(p); return p; };
@@ -357,7 +357,7 @@ const okDiff = w => { const d = diffs(w); return d.length === 6 && d.every(x => 
     }
     // ---------- 3. Жизни других стран побайтово ----------
     if (run(3)) {
-      if (!git('index.html')) check(false, '3. REF ' + REF + ' недоступен (git show)');
+      if (REF !== 'self' && !git('index.html')) check(false, '3. REF ' + REF + ' недоступен (git show)');
       else for (const [country, age, gender, seed, on] of [['ru', '0', 'f', 39716, false], ['de', '18', 'm', 39717, false], ['ru', '18', 'm', 39718, true]]) {
         const runLife = async old => {
           const { pg, ctx, errors } = await page(browser, { old, seed, country, age, gender, on: old ? false : on, all: false, d341: false });

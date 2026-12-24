@@ -115,13 +115,13 @@ async function page(browser, { country = 'ru', seed = 402, gender = 'f', on = tr
       check(BASE || d > f395 && j === d + 1 && f90 > j && k > j && ORD.bad(order, j, k).every(f => /^oil393\d*\.js$/.test(f)), '0. abroad402-data.js и abroad402.js — после файлов сборок, перед fixes27590*.js и forks306.js (за ними — только точечные и оформление «Масло»)', [order.slice(d - 2, j + 3), ORD.bad(order, j, k)]);
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['abroad402.js', 'abroad402-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по порядку');
-      check(BASE || /life-offline-317\.(22[3-9]|2[3-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.223 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 223), '0. имя кэша поднято (317.223 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'abroad402-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'abroad402-data\.js'/.test(D('tools/text_audit.py')), '0. abroad402-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('abroad402.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('abroad402-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
       check(BASE || /delete F\.abroad402/.test(src), '0. продолжение 274 снимает s.abroad402');
-      check(BASE || /\['answer',\{fn:'abroad402'\}\]/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(22[3-9]|2[3-9]\d|[3-9]\d\d)/.test(INDEX0), '0. записи — ответ (источник abroad402), director277-data.js ?v поднят');
+      check(BASE || /\['answer',\{fn:'abroad402'\}\]/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 223), '0. записи — ответ (источник abroad402), director277-data.js ?v поднят');
       check(BASE || /abroad402: 402/.test(D('tools/order_check.js')), '0. order_check: LATE.abroad402');
       check(BASE || /abroad402/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-402.txt')), '0. CLAUDE.md и CHANGES-402.txt');
       check(BASE || /verify402_abroad/.test(D('docs/handoff/release-suite.sh')), '0. тест в release-suite');

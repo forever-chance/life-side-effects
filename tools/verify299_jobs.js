@@ -153,7 +153,7 @@ function helpers() {
       if (!r) { check(false, '1. jobs299.js подключён' + tag); }
       else {
         const pc = Math.round(r.want.total * 100) + '%';
-        check(new RegExp('Шанс оффера\\s*' + pc).test(r.card) && /Что мешает/.test(r.card) && /ерерыв в работе/.test(r.card) && new RegExp('Отбор резюме ' + Math.round(r.want.resume * 100) + '%').test(r.card) && new RegExp('Собеседование ' + Math.round(r.want.interview * 100) + '%').test(r.card), '1. карточка вакансии: «Шанс оффера» ' + pc + ' = резюме страны × собеседование; «Что мешает» — перерыв' + tag, r.card.slice(0, 400));
+        check(new RegExp('Шанс оффера\\s*' + pc, 'i') /* 454: «Масло» пишет подписи прописными */.test(r.card) && /Что мешает/i.test(r.card) && /ерерыв в работе/i.test(r.card) && new RegExp('Отбор резюме ' + Math.round(r.want.resume * 100) + '%', 'i').test(r.card) && new RegExp('Собеседование ' + Math.round(r.want.interview * 100) + '%', 'i').test(r.card), '1. карточка вакансии: «Шанс оффера» ' + pc + ' = резюме страны × собеседование; «Что мешает» — перерыв' + tag, r.card.slice(0, 400));
         check(new RegExp('Шанс оффера ' + pc).test(r.chip), '1. список вакансий — тот же шанс' + tag, r.chip);
         check(r.app.v299 === 1 && near(r.app.pr, r.want.resume, 1e-9) && near(r.app.pi, r.want.interview, 1e-9) && r.app.p === r.app.pr && near(r.app.fit, r.fit, 1e-9), '1. отклик хранит свои числа: резюме, собеседование, «подходите»' + tag, r.app);
         check(r.live === 3, '1. руками — не больше трёх живых откликов' + tag, r.live);
@@ -240,7 +240,7 @@ function helpers() {
       if (!r) check(false, '3. jobs299.js подключён');
       else {
         check(near(r.p, r.want, 1e-9) && r.p < r.oldP && /на такие места в стране берут/.test(r.factors), '3. Корея, самый отборный вуз города (' + r.sel + '): шанс страны ' + Math.round(r.p * 100) + '%', r);
-        check(new RegExp('Шанс поступить\\s*' + Math.round(r.p * 100) + '%').test(r.card), '3. карточка программы — тот же шанс', r.card.slice(0, 300));
+        check(new RegExp('Шанс поступить\\s*' + Math.round(r.p * 100) + '%', 'i').test(r.card), '3. карточка программы — тот же шанс', r.card.slice(0, 300));
         check(r.app.v === 1 && near(r.app.p, r.p, 1e-9), '3. заявка хранит шанс страны', r.app);
         check(r.status === 'rejected' && near(r.mood, -6, .5) && /человек на место/.test(r.log) && /раз в год/.test(r.log), '3. отказ в Корее: настроение −6, в записи конкурс и «экзамен раз в год»', r);
         check(r.buttons.some(b => /^Год подготовки · /.test(b)) && r.clicked && r.task && near(r.paid, r.price, 1) && r.task.duration === 12 && r.task.hours === 6, '3. «Год подготовки»: кнопка после отказа, 12 мес. по 6 ч/нед., оплата сразу', { b: r.buttons, paid: r.paid, price: r.price, task: r.task && { d: r.task.duration, h: r.task.hours } });
@@ -362,7 +362,7 @@ function helpers() {
       });
       if (!r) check(false, '6. jobs299.js подключён');
       else {
-        check(/Шанс оффера\s*\d+%/.test(r.card) && r.noState, '6. старый отклик: карточка рисуется прежним шансом, отрисовка состояния не заводит', r.card.slice(0, 200));
+        check(/Шанс оффера\s*\d+%/i.test(r.card) && r.noState, '6. старый отклик: карточка рисуется прежним шансом, отрисовка состояния не заводит', r.card.slice(0, 200));
         check(r.status === 'interview' && r.offer === 'offered', '6. старый отклик и предложение доигрываются прежними числами', r);
         check(r.cont && !r.after, '6. продолжение жизни «устали искать» не несёт', r);
       }
@@ -450,15 +450,17 @@ function helpers() {
       const { pg, ctx, errors } = await page(browser, { country: 'kr', viewport: { width: 360, height: 740 } });
       const r = await pg.evaluate(() => {
         const v = __seeker({ gap: 8 }), out = {};
+        /* 454: «первый экран» — на прежней вёрстке (без класса oil393): в «Масле» плитки крупнее по решению оформления; прокрутку вбок меряем в «Масле» */
+        const plain = b => { const h = document.documentElement, o = h.classList.contains('oil393'); if (o) h.classList.remove('oil393'); try { return b.getBoundingClientRect(); } finally { if (o) h.classList.add('oil393'); } };
         jobDetails16(v.id);
-        const btn = [...document.querySelectorAll('#modal button')].find(b => /Отправить резюме/.test(b.innerText)), rect = btn && btn.getBoundingClientRect();
+        const btn = [...document.querySelectorAll('#modal button')].find(b => /Отправить резюме/i.test(b.innerText) /* 454: прописные «Масла» */), rect = btn && plain(btn);
         out.vac = { scroll: document.documentElement.scrollWidth, modal: $('#modal').scrollWidth, btn: rect ? Math.round(rect.bottom) : null, h: innerHeight };
         __close();
         const X = path16(); s.age = 18; s.school = s.school || {}; s.school.grades = 65;
         const p = programs16.filter(p => p.country === 'kr' && p.level === 'bachelor' && p.city === residenceCity() && !admission16(p).why.length && !p.retired2791)[0];
         X.applications.push({ id: 'rej-299', program: p.id, status: 'rejected', probability: .1 });
         programDetails16(p.id);
-        const b2 = [...document.querySelectorAll('#modal button')].find(b => /Подать заявку/.test(b.innerText)), r2 = b2 && b2.getBoundingClientRect();
+        const b2 = [...document.querySelectorAll('#modal button')].find(b => /Подать заявку/i.test(b.innerText)), r2 = b2 && plain(b2);
         out.prog = { scroll: document.documentElement.scrollWidth, modal: $('#modal').scrollWidth, btn: r2 ? Math.round(r2.bottom) : null, h: innerHeight, prep: __modal().buttons.some(b => /^Год подготовки/.test(b)) };
         __close();
         return out;

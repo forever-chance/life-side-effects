@@ -111,7 +111,7 @@ async function windows(pg) {
     check(!BASE && /href="learn403\.css[^"]*">(<link rel="stylesheet" href="launch414\.css[^"]*">)?<link rel="stylesheet" href="oil39340\.css\?v=393\.40">/.test(INDEX0), '0. oil39340.css — сразу после learn403.css (между ними может быть launch414.css)');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['oil39340.css', 'oil39340.js'].every(x => off.includes(x)) && JSON.stringify(off) === JSON.stringify([...off].sort()), '0. offline-assets: oil39340.*, список отсортирован');
-    check(!BASE && /life-offline-317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.238 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 238), '0. имя кэша поднято (317.238 или новее)');
     const src = BASE ? '' : D('oil39340.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. oil39340.js: без Math.random, lookbehind, верхних let/var и записи в s');
     check(!BASE && /@media \(min-width:761px\)/.test(D('oil39340.css')), '0. раскладка в ряд — только шире 760 px');

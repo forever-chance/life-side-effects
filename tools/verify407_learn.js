@@ -224,7 +224,7 @@ const ALLOWED = [/^s\.ui05(\.|$)/, /^s\.path16\.view(\.|$)/, /^s\.clock\.(runnin
     check(!BASE && ORD.major('learn407.js') >= 407 && /learn407:\s*40[79]/.test(D('tools/order_check.js')), '0. order_check: LATE.learn407 = 407 (или 409 — вышла после 409)');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['learn407-data.js', 'learn407.js'].every(x => off.includes(x)) && JSON.stringify(off) === D('offline-assets.json') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets: файлы 407, одна строка, по порядку');
-    check(!BASE && /life-offline-317\.(23[8-9]|2[4-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.238 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 238), '0. имя кэша поднято (317.238 или новее)');
     check(!BASE && /learn407-data\.js\?v=407/.test(INDEX0) && /learn407\.js\?v=407/.test(INDEX0), '0. ?v=407 у новых файлов');
     const src = BASE ? '' : (D('learn407.js') + D('learn407-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');

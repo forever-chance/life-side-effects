@@ -41,7 +41,7 @@ async function section(name, fn) { try { await fn(); } catch (e) { check(false, 
 const KNOWN_ERRORS = /clubsCatalog19|reading 'name'/;
 const pako = require(path.join(ROOT, 'vendor/pako-1.0.11.min.js'));
 const dec = raw => raw == null ? null : JSON.parse(raw.startsWith('deflate-v1:') ? Buffer.from(pako.inflate(Buffer.from(raw.slice(11), 'base64'))).toString('utf8') : raw);
-const norm = life => { if (!life) return null; const x = JSON.parse(JSON.stringify(life)); delete x.savedAt; if (x.clock) { delete x.clock.running; delete x.clock.resumeAfterChoice; delete x.clock.choiceActive; } return x; };
+const norm = life => { if (!life) return null; const x = JSON.parse(JSON.stringify(life, (k, v) => k === 'portrait33' || k === 'appearance49' || k === 'visual49' ? undefined : v) /* 454: назначение портрета дописывает отрисовка в разный момент загрузки (мигало §1 visual49); как в 400 — не ход жизни */); delete x.savedAt; if (x.clock) { delete x.clock.running; delete x.clock.resumeAfterChoice; delete x.clock.choiceActive; } return x; };
 const sameLife = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 const storeKey = k => /^(life-character-|life-plain275-)/.test(k) || ['life-vault-v1', 'life-saves275', 'life-space27566', 'life-delete-journal17', 'life-side-effects-v1'].includes(k);
 
@@ -449,7 +449,7 @@ async function generate(browser) {
     old = 'inject'; await reload(pg);
     const rj = await pg.evaluate(() => ({ store: typeof store304 !== 'undefined' ? store304.mode : '-', s: s?.saveId, n: vaultIndex().ids.filter(id => readLife(id)).length }));
     check(rj.store === 'idb' && rj.s === L3.id && rj.n === 3, '8. прежняя сборка без интернета (офлайн-кэш), слой хранения подставлен сервис-воркером — видит жизни из базы и открывает ту же', rj);
-    const tj = await pg.evaluate(async () => { s.flags.old304j = 1; __flush(); await new Promise(r => setTimeout(r, 300)); return store304.writes; });
+    const tj = await pg.evaluate(async () => { s.flags.old304j = 1; __flush(); await new Promise(r => setTimeout(r, 300)); if (typeof store304.idle === 'function') await Promise.race([store304.idle(), new Promise(r => setTimeout(r, 5000))]); /* 454: мигало — перезагрузка раньше, чем база подтвердила запись; ждём store304.idle() */ return store304.writes; });
     old = false; await reload(pg);
     check(await pg.evaluate(() => s?.flags?.old304j === 1), '8. сыгранное в прежней сборке с подставленным слоем — в базе, новая сборка его видит', tj);
     old = true; await reload(pg);

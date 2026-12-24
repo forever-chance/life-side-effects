@@ -98,9 +98,9 @@ async function page(browser, { country = 'de', seed = 348, gender = 'f', on = tr
       check(BASE || d > 0 && prev.every(i => i < d) && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. volunteer348-data.js и volunteer348.js — после 343–347, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['volunteer348.js', 'volunteer348-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(10[8-9]|1[1-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.108 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 108), '0. имя кэша поднято (life-offline-317.108 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /Волонтёрство закончено\|Не взяли/.test(dd) && /noticeClass277\.vol348='ordinary'/.test(dd) && /freqTable277\.vol348/.test(dd) && /director277-data\.js\?v=317\.(10[8-9]|1[1-9]\d|[2-9]\d\d)/.test(INDEX0), '0. director277-data.js: классы записей и пунктов 348, ?v=317.108');
+      check(BASE || /Волонтёрство закончено\|Не взяли/.test(dd) && /noticeClass277\.vol348='ordinary'/.test(dd) && /freqTable277\.vol348/.test(dd) && require('./lib/ver454').dv(INDEX0, 108), '0. director277-data.js: классы записей и пунктов 348, ?v=317.108');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'volunteer348-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'volunteer348-data\.js'/.test(ta), '0. volunteer348-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /volunteer348:\s*348/.test(D('tools/order_check.js')), '0. order_check: LATE.volunteer348');

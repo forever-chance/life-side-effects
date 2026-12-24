@@ -99,7 +99,7 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
     check(BASE || d > o && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, f90), '0. money411-data.js и money411.js — после ofw410.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['money411.js', 'money411-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка без перевода строки, по порядку');
-    check(BASE || /life-offline-317\.(24[3-9]|2[5-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.243 или новее)');
+    check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 243), '0. имя кэша поднято (life-offline-317.243 или новее)');
     check(BASE || /LIVE_DATA = \{[^}]*'money411-data\.js'/.test(D('tools/text_audit.py')), '0. money411-data.js — в LIVE_DATA text_audit');
     check(BASE || /money411: 411/.test(D('tools/order_check.js')), '0. LATE.money411 = 411 в order_check.js');
     const src = BASE ? '' : D('money411.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -107,7 +107,7 @@ const fcEq = (fc, upto) => !!fc && !fc.error && fc.F.slice(0, upto).every((f, i)
     check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет (проба 351 их не знает)');
     check(BASE || /delete F\.money411/.test(src), '0. продолжение 274 снимает s.money411');
     const dd = D('director277-data.js');
-    check(BASE || /\['answer',\{fn:'money411'\}\]/.test(dd) && /director277-data\.js\?v=317\.(24[3-9]|2[5-9]\d|[3-9]\d\d)/.test(INDEX0), '0. класс записи — строкой в director277-data.js, ?v поднят');
+    check(BASE || /\['answer',\{fn:'money411'\}\]/.test(dd) && require('./lib/ver454').dv(INDEX0, 243), '0. класс записи — строкой в director277-data.js, ?v поднят');
     let audit = ''; try { audit = require('child_process').execSync('python3 tools/text_audit.py', { cwd: ROOT, encoding: 'utf8' }); } catch (e) { audit = String(e.stdout || e); }
     check(BASE || !/money411/.test(audit), '0. text_audit: по money411 — 0', (audit.match(/.*money411.*/g) || []).slice(0, 4));
     check(BASE || /411 «Деньги: хвосты»/.test(D('CLAUDE.md').split('\n## ')[0]) && /Деньги: хвосты с 411/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-411.txt')) && /verify411_money/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md (наверху и раздел), CHANGES-411.txt, release-suite');

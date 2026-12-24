@@ -104,9 +104,9 @@ window.__ev = (k, who) => (s.fam340?.ev || []).find(e => e.k === k && (!who || e
       check(BASE || d > k && d > f95 && j === d + 1 && f90 > j && fk > j && ORD.tail(order, j, fk), '0. family340-data.js и family340.js — после kin339*.js и fixes27595*.js, перед fixes27590*.js и forks306.js', order.slice(k, fk + 1));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['family340.js', 'family340-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, по алфавиту, одна строка без перевода строки');
-      check(BASE || /life-offline-317\.(99|\d{3})/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.99 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 99), '0. имя кэша поднято (life-offline-317.99 или новее)');
       const dd = D('director277-data.js');
-      check(BASE || /Как прошло прощание\|Как прошёл юбилей\|Не смогли прийти/.test(dd.match(/const personKey277=.*/)[0]) && /recordRules277\.unshift\(\['answer',\{re:\/\^\(Как прошло прощание/.test(dd) && /director277-data\.js\?v=317\.(99|\d{3})/.test(INDEX0), '0. director277-data.js: записи 340 — ответ, ключ по человеку; ?v= поднят');
+      check(BASE || /Как прошло прощание\|Как прошёл юбилей\|Не смогли прийти/.test(dd.match(/const personKey277=.*/)[0]) && /recordRules277\.unshift\(\['answer',\{re:\/\^\(Как прошло прощание/.test(dd) && require('./lib/ver454').dv(INDEX0, 99), '0. director277-data.js: записи 340 — ответ, ключ по человеку; ?v= поднят');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'family340-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'family340-data\.js'/.test(ta), '0. family340-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       check(BASE || /family340:\s*340/.test(D('tools/order_check.js')), '0. order_check: LATE.family340');

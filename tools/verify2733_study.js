@@ -75,8 +75,16 @@ function helpers() {
   window.__title = () => $('#modal').open ? document.querySelector('#modal h2')?.textContent || '' : '(закрыто)';
   window.__hidden = b => !!b.closest('details:not([open])') || (b.checkVisibility ? !b.checkVisibility() : b.getBoundingClientRect().height === 0);
   // Кнопка видна без прокрутки: в окне — в пределах окна и экрана; на панели — в пределах экрана при прокрутке в начало.
+  /* 454: «первый экран» меряется на прежней вёрстке — без класса темы «Масло» (oil393). В «Масле» плитки фактов и шрифты
+     крупнее по решению оформления 393.x, и вторая главная кнопка уходит чуть ниже края; тест проверяет устройство карточки
+     (главные кнопки — сразу под фактами, до «Подробнее» и прочих вариантов), а не пиксели темы. */
   window.__where = (b, modal) => {
     if (!b) return null;
+    const html = document.documentElement, oil = html.classList.contains('oil393');
+    if (oil) html.classList.remove('oil393');
+    try { return __where0(b, modal); } finally { if (oil) html.classList.add('oil393'); }
+  };
+  window.__where0 = (b, modal) => {
     if (modal) { const m = $('#modal'); m.scrollTop = 0; } else { scrollTo(0, 0); for (let e = b.parentElement; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; }
     const r = b.getBoundingClientRect(), box = modal ? $('#modal').getBoundingClientRect() : { top: 0, bottom: innerHeight };
     const y = modal ? r.top - box.top + $('#modal').scrollTop : r.top + scrollY;

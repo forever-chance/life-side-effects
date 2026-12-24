@@ -144,7 +144,7 @@ const quietDraw = pg => pg.evaluate(() => {
     check(!BASE && ORD.major('age405.js') === 405 && /age405:\s*405/.test(D('tools/order_check.js')), '0. order_check: LATE.age405 = 405');
     const off = JSON.parse(D('offline-assets.json'));
     check(!BASE && ['age405-data.js', 'age405.js'].every(x => off.includes(x)), '0. offline-assets: файлы 405');
-    check(!BASE && /life-offline-317\.(22[8-9]|2[3-9]\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (317.228 или новее)');
+    check(!BASE && require('./lib/ver454').cache(D('offline-worker.js'), 228), '0. имя кэша поднято (317.228 или новее)');
     check(!BASE && /age405-data\.js\?v=4(0[5-9]|[1-9]\d)/.test(INDEX0) && /age405\.js\?v=405/.test(INDEX0) && /learn403\.css\?v=4(0[5-9]|[1-9]\d)/.test(INDEX0) /* 420: поднятые позже ?v */, '0. ?v=405 у новых файлов, learn403.css — 405 или новее');
     const src = BASE ? '' : (D('age405.js') + D('age405-data.js')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(!BASE && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src) && !/\bs\.[a-zA-Z_$]+\s*=[^=]/.test(src), '0. без Math.random, lookbehind, верхних let/var и записи в s');

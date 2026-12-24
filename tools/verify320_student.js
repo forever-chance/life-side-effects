@@ -87,7 +87,7 @@ async function born(pg, country = 'ru', age = '18', seed = 320) {
     const ORD = require('./order_check'), order = ORD.scripts(html);
     const d = order.indexOf('student320-data.js'), g = order.indexOf('student320.js'), f = order.indexOf('forks306.js');
     check(BASE || d > order.indexOf('pedagogy319.js') && d > order.indexOf('fixes27585.js') && g === d + 1 && f > g && ORD.tail(order, g, f), '0. student320-data.js и student320.js — после pedagogy319*.js и fixes27585*.js, сразу друг за другом, перед forks306.js', order.slice(Math.max(0, d - 2), f + 1));
-    check(BASE || /student320-data\.js\?v=(320|3[5-9]\d)/.test(html) && /student320\.js\?v=320/.test(html) && /director277-data\.js\?v=317\.([5-9]\d|1\d\d|[2-9]\d\d)/.test(html) /* 275.97: позже — новее */, '0. ?v=320, director277-data ?v=317.5x');
+    check(BASE || /student320-data\.js\?v=(320|3[5-9]\d)/.test(html) && /student320\.js\?v=320/.test(html) && require('./lib/ver454').dv(html, 50) /* 275.97: позже — новее */, '0. ?v=320, director277-data ?v=317.5x');
     const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
     check(BASE || assets.includes('student320.js') && assets.includes('student320-data.js') && /life-offline-317\.(5\d|[6-9]\d|1\d\d|[2-9]\d\d)|life-offline-3[2-9]\d/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. офлайн: файлы в списке, кэш поднят');
     check(BASE || /'student320-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. тексты 320 — в LIVE_DATA text_audit');

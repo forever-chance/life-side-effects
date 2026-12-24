@@ -96,7 +96,7 @@ async function page(browser, { country = 'ru', seed = 428, gender = 'f', on = tr
     check(BASE || d > o && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, f90), '0. fixes427-data.js и fixes427.js — после fixes430.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['fixes427.js', 'fixes427-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
-    check(BASE || /life-offline-317\.(28[7-9]|29\d|[3-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша — life-offline-317.287 или новее');
+    check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 287), '0. имя кэша — life-offline-317.287 или новее');
     check(BASE || /cache:'317\.(28[7-9]|29\d|[3-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — кэш 317.287 и новее');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes427-data\.js'/.test(D('tools/text_audit.py')), '0. fixes427-data.js — в LIVE_DATA text_audit');
     check(BASE || /fixes427: 427/.test(D('tools/order_check.js')), '0. LATE.fixes427 = 427 в order_check.js');

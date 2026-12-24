@@ -119,13 +119,13 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || d > f75 && j === d + 1 && f90 > j && k > j && ORD.tail(order, j, k), '0. move377-data.js и move377.js — после fixes375.js, перед fixes27590*.js и forks306.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['move377.js', 'move377-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(14[7-9]|1[5-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. имя кэша поднято (life-offline-317.147 или новее)');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 147), '0. имя кэша поднято (life-offline-317.147 или новее)');
       check(BASE || /LIVE_DATA = \{[^}]*'move377-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'move377-data\.js'/.test(D('tools/text_audit.py')), '0. move377-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('move377.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('move377-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.move377/.test(src), '0. продолжение 274 снимает s.move377');
       check(BASE || /destPartner377/.test(D('fixes27590-q.js')) && /fixes27590-q\.js\?v=(37[7-9]|3[89]\d|4\d\d)/.test(INDEX0), '0. прокладка отката в fixes27590-q.js (?v=377 или новее)');
-      check(BASE || /Переезд к партнёру\|Теперь живёте вместе\|Пока порознь\|Переезд отменён/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(14[7-9]|1[5-9]\d|[2-9]\d\d)/.test(INDEX0), '0. классы записей — director277-data.js (?v=317.147)');
+      check(BASE || /Переезд к партнёру\|Теперь живёте вместе\|Пока порознь\|Переезд отменён/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 147), '0. классы записей — director277-data.js (?v=317.147)');
       check(BASE || /move377/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-377.txt')) && /verify377_move/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-377.txt, release-suite');
     }
 

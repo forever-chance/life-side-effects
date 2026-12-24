@@ -71,6 +71,8 @@ async function page(browser, { country = 'ca', seed = 27525, width = 390, height
     if (base && rel === 'index.html') body = Buffer.from(body.toString('utf8').replace(/<script src="fixes27525\.js[^"]*"><\/script>/g, ''));
     r.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' } });
   });
+  /* 454: мигал (случайные числа и время зависели от нагрузки машины) — det27567 с зерном; SEED= — другое зерно */
+  await require('./det27567.js').install(ctx, { seed: Number(process.env.SEED || seed) }); /* зерно страницы */
   const pg = await ctx.newPage(); const errors = [];
   pg.on('pageerror', e => errors.push(String(e.message)));
   await pg.goto('http://game.local/index.html');

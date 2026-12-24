@@ -147,7 +147,7 @@ const NOW = () => ({ cash: Math.round(s.cash), t: s.clock.ticks });
       check(off.includes('fixes380.js') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. fixes380.js — в offline-assets.json');
       const src = D('fixes380.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(!/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. fixes380.js: без случайных чисел, lookbehind и верхних let/var');
-      check(/life-offline-317\.(1[5-9]\d|[2-9]\d\d)/.test(D('offline-worker.js')), '0. кэш офлайн-версии 317.150 (или новее)');
+      check(require('./lib/ver454').cache(D('offline-worker.js'), 150), '0. кэш офлайн-версии 317.150 (или новее)');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-380.txt')), '0. CHANGES-380.txt');
       check(/verify380_sverka/.test(D('docs/handoff/release-suite.sh')), '0. verify380 — в release-suite');
       check(/Текущая сборка — (3(8[0-9]|9[0-9])|4\d\d)/ /* 402: и четырёхсотые */.test(D('CLAUDE.md')) && /380/.test(D('CLAUDE.md').split('\n## ')[0]), '0. CLAUDE.md: текущая сборка 380 или новее (382: сборка наверху сменилась)');

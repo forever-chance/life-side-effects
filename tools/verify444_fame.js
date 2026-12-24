@@ -107,7 +107,7 @@ async function family(pg) {
     check(BASE || cache >= 302, '0. кэш life-offline-317.302 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 442 && +b414[3] === cache, '0. build414 — сборка 444 и новее (442 — сверка, вышла после 444), кэш как у offline-worker.js', b414 && b414[0]);
-    check(BASE || /thought277\.own\.fame444/.test(D('director277-data.js')) && /director277-data\.js\?v=317\.(30[2-9]|3[1-9]\d|[4-9]\d\d)/.test(INDEX0), '0. director277-data.js: мысль 444, ?v=317.302 и новее');
+    check(BASE || /thought277\.own\.fame444/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 302), '0. director277-data.js: мысль 444, ?v=317.302 и новее');
     const TA = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'fame444-data\.js'/.test(TA) && /MARKUP_FILES = \{[^}]*'fame444-data\.js'/.test(TA), '0. fame444-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
     check(BASE || /fame444:\s*444/.test(D('tools/order_check.js')), '0. order_check: LATE.fame444');

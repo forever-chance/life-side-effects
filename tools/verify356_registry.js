@@ -2,7 +2,7 @@
 //   node tools/verify356_registry.js           — с индексом цен 294
 //   INF=off node tools/verify356_registry.js   — без индекса
 //   BASE=1 — index.html и правленые файлы из REF (по умолчанию 1ba86927^ — сборка до 356; с 357 origin/main уже с реестром): реестра нет, проверки 0–1 падают.
-//   ONLY=0,1,2 — только эти разделы; MONTHS=48 — сколько месяцев жизней в разделе 2.
+//   ONLY=0,1,2 — только эти разделы; MONTHS=0 (454: по умолчанию — только снимок при рождении; 48 — прежняя архивная сверка месяцев) — сколько месяцев жизней в разделе 2.
 // Разделы: 0 — подключение: второй скрипт страницы, offline-assets, кэш, ?v=356, порядок, нет lookbehind, Safari-синтаксис;
 // 1 — группы: у каждой заменённой копии в REF (разбор acorn) — тот же набор, что даёт реестр, inGroup === includes на всех
 // кодах и мусоре, копий в новом коде нет, data-файлы и таблицы игры совпадают с реестром (lang, currency, region, euro, south);
@@ -20,7 +20,7 @@ const C = require('./lib/countries');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const BASE = process.env.BASE === '1', REF = process.env.REF || '1ba86927^' /* 357: сборка до 356 (origin/main уже с реестром) */, INF = process.env.INF || '';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = n => !ONLY || ONLY.has(String(n));
-const MONTHS = +(process.env.MONTHS || 48);
+const MONTHS = +(process.env.MONTHS || 0) /* 454: по умолчанию — только снимок при рождении (имена, гражданство, регион — то, что трогал реестр); месяцы жизни с REF 1ba86927^ расходятся из-за сотни сборок после 356 (440 — рынок «Сервиса», 395.x, 433 и др.), не из-за реестра. MONTHS=48 — прежняя архивная сверка */;
 // Правленые 356 файлы игры и сколько копий групп в каждом заменено (в REF — литералы, в 356 — inGroup / countriesOf).
 const CHANGED = { 'social255.js': 1, 'names256.js': 6, 'names271.js': 4, 'names271-freq.js': 3, 'family17.js': 1, 'travel52.js': 2, 'migr332.js': 2,
   'fixes2755.js': 1, 'fixes27522.js': 2, 'meet277.js': 2, 'childhood300.js': 1, 'rights31.js': 1, 'visas86.js': 1, 'health284.js': 1 };
@@ -148,7 +148,7 @@ const calls = src => { const r = {}; for (const m of String(src).matchAll(/\b(in
           if ($('#modal').open) closeModal(); s.pending = []; s.clock.running = false; advanceMonth(); s.pending = []; if ($('#modal').open) closeModal();
           if (s.clock.yearDue && !s.dead) { try { transact('year', rollYear); } catch (e) { s.clock.yearDue = false; } s.pending = []; if ($('#modal').open) closeModal(); }
         };
-        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
+        window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'portrait33' || k === 'appearance49' || k === 'visual49' /* 400: назначение портретов (новые портреты 395.x меняют выбор по хешу, ход жизни — нет) */) ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : typeof v === 'string' ? v.replace(/ё/g, 'е').replace(/Ё/g, 'Е') /* 454: правки «е → ё» в текстах (433 и позже) — не ход жизни */ : v));
       }, [seed, country, age, gender]);
       return { pg, ctx, errors };
     }

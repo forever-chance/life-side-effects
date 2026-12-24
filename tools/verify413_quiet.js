@@ -128,7 +128,7 @@ const EXTRA = () => {
       check(BASE || j >= 0 && j < f && j > order.indexOf('fixes408.js') && j > order.indexOf('gift401.js') && ORD.tail(order, j, f), '0. fixes413.js — после 401 и 408, перед fixes27590*.js', order.slice(j - 2, j + 3));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || off.includes('fixes413.js') && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файл есть, по алфавиту');
-      check(BASE || /life-offline-317\.(24[7-9]|2[5-9]\d|[3-9]\d\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (317.247 или новее)');
+      check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 247), '0. имя кэша поднято (317.247 или новее)');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes413.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /Тихие поздравления с 413/.test(fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8')) && fs.existsSync(path.join(ROOT, 'CHANGES-413.txt')) && /verify413_quiet/.test(fs.readFileSync(path.join(ROOT, 'docs/handoff/release-suite.sh'), 'utf8')), '0. CLAUDE.md, CHANGES-413.txt, release-suite.sh');

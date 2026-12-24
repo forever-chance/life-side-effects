@@ -158,7 +158,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       else {
         check(r.tutor === false && r.retail === false && r.tech === true, '1. у репетитора и продавца командировок нет, у техника — есть', r);
         check(!!r.techQ && r.techQ.kind === 'site' && r.techQ.purpose === 'Выезд на объект', '1. у техника — «Выезд на объект» (раньше цель была undefined)', r.techQ);
-        check(r.kind === 'business27577' && /Зачем/.test(r.text) && /Платит работодатель/.test(r.text) && /Из своего кармана/.test(r.text) && new RegExp('результаты \\+' + r.gain?.perf).test(r.text), '1. карточка: зачем, кто платит, из своего кармана, что даст', r.text.slice(0, 700));
+        check(r.kind === 'business27577' && /Зачем/i.test(r.text) && /Платит работодатель/i.test(r.text) && /Из своего кармана/i.test(r.text) /* 454: прописные «Масла» */ && new RegExp('результаты \\+' + r.gain?.perf).test(r.text), '1. карточка: зачем, кто платит, из своего кармана, что даст', r.text.slice(0, 700));
         check(r.labels.includes('Согласиться') && r.labels.includes('Отказаться без штрафа'), '1. подписи прежние', r.labels);
         check(r.pure && r.rand === 0, '1. окно ничего не пишет и не тратит случайные числа', r.diff);
         check(r.end && r.end.status === 'completed' && r.end.dp === r.gain.perf && r.end.dm === r.gain.mgr && /Результаты \+/.test(r.end.log), '1. возвращение ставит те же числа, что на карточке', r.end);
@@ -365,7 +365,7 @@ async function page(browser, { country = 'es', seed = 27577, age = '18', gender 
       });
       if (r.error) check(false, '6. черновик поездки', r);
       else {
-        check(/Дома, пока вас нет/.test(r.text) && /присмотрит партнёр/.test(r.text) && /дети будут скучать/.test(r.text), '6. черновик: «Дома, пока вас нет» — с кем дети и кто будет скучать (14 дней)', r.text.slice(0, 900));
+        check(/Дома, пока вас нет/i.test(r.text) && /присмотрит партнёр/.test(r.text) && /дети будут скучать/.test(r.text), '6. черновик: «Дома, пока вас нет» — с кем дети и кто будет скучать (14 дней)', r.text.slice(0, 900));
         check(r.labels.some(l => /^Уход, пока вас нет · /.test(l)) && (r.elLabels || []).some(l => /^Помощник за ваш счёт · /.test(l)) && (r.elLabels || []).some(l => /^Пусть справится сама$/.test(l)), '6. «Уход, пока вас нет · Имя»: родня, помощник за ваш счёт, «Пусть справится сама»', { labels: r.labels, el: r.elLabels });
         check(r.pure && r.rand === 0, '6. окна, «Финансы», прогноз и бюджет не пишут и не тратят случайные числа', r.diff);
       }
