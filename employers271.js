@@ -383,10 +383,10 @@ function renameUniText271(text,pairs,html){
  for(const [from,to] of pairs){const a=html?esc(from):from;if(text.includes(a))text=text.split(a).join(html?esc(to):to);}
  return text;
 }
-const uniDisplayBase271={educationView16:typeof educationView16==='function'?educationView16:null,
+const uniDisplayBase271={/* 528: educationView16 убран — мёртвый экран 16 */
  studyArchive58:typeof studyArchive58==='function'?studyArchive58:null,bioRows:typeof bioRows==='function'?bioRows:null};
 if(renamedUnis271.length){
- for(const k of ['educationView16','studyArchive58'])if(uniDisplayBase271[k])window[k]=function(...args){
+ for(const k of ['studyArchive58'])if(uniDisplayBase271[k])window[k]=function(...args){
   const html=uniDisplayBase271[k].apply(this,args);
   const pairs=s?diplomaRenames271():[];
   return pairs.length?renameUniText271(html,pairs,true):html;

@@ -1,7 +1,8 @@
 528 «Техника: хвосты» (кэш 317.397; бэклог, раздел «интерфейс и техника» сверки 25.12)
 
 Файлы: fixes528.js, fixes528.css (данных и текстов нет — data-файла не заводили); точечно «528» — trajectory-ui16.js,
-careers45.js, employment28.js, fixes27573.js, specializations46.js, students68.js, teaching26.js, tuition44.js, traj518.js;
+careers45.js, employment28.js, fixes27573.js, specializations46.js, students68.js, teaching26.js, tuition44.js,
+employers271.js, traj518.js;
 стенды tools/run_lives.py, tools/diversity/run1912.js, tools/fate334_lives.js; тест tools/verify528_tech.js.
 Под navigator.webdriver всё, что меняет ход жизни или вид «Истории», — только с window.__fix528On.
 
@@ -18,6 +19,8 @@ vacanciesView58); прежний trajectoryView16 из trajectory-ui16.js он �
    students68, teaching26, tuition44                           в s фильтры вакансий при отрисовке — этого больше нет
   обёртки jobsView16: careers45, employment28, мёртвые        убраны
    teaching26, fixes27573
+  employers271: educationView16 в списке       мёртвое        убран из списка (переименование вузов осталось у
+   переименования вузов                                       studyArchive58)
   trajectoryView16 из trajectory-ui16          мёртвое        оставлен (его имя оборачивают workspaces58, ux05 и др.),
                                                               тело — только языки и переезд, без ссылок на убранное
   languagesView16, mobilityView16,             живое          не тронуты (их зовёт workspaces58)

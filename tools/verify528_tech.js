@@ -96,7 +96,7 @@ async function page(browser, { country = 'ru', seed = 528, gender = 'f', on = tr
     check(BASE || /Текущая сборка — 528/.test(head) && /Техника: хвосты с 528/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-528.txt')), '0. CLAUDE.md и CHANGES-528.txt');
     // Мёртвые экраны 16: ни объявления, ни обёртки, ни вызова в файлах игры.
     const files = order.filter(f => fs.existsSync(path.join(ROOT, f)));
-    const live = files.filter(f => /[^A-Za-z0-9_.](educationView16|applicationsView16|jobsView16)\s*[(=,}]/.test(D(f).replace(/\/\*[\s\S]*?\*\//g, '')));
+    const live = files.filter(f => /[^A-Za-z0-9_.](educationView16|applicationsView16|jobsView16)\s*[(=,}]/.test(D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));
     check(BASE || !live.length, '0. educationView16, applicationsView16, jobsView16 — в коде игры их больше нет', live);
     check(BASE || !files.some(f => /140 вымышленных/.test(D(f))), '0. текста «140 вымышленных вузов» в игре нет');
     // Стенды: ширина телефона и критерии ударов.
