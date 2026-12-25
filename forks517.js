@@ -14,6 +14,34 @@ function on517(){
 }
 function m517(L,key){return f309pick(L.H,T517.maybe,'517|m|'+key);}
 function mo517(v,cc){return f309money(v/12,cc);}
+// 517 (правка): без абсолютных сумм через десятки лет — сравнение с тем, что герой знает.
+function cmp517(x,y){
+ const C=T517.cmp;if(!(x>0)||!(y>0))return '';
+ const k=x/y,d=Math.round(Math.abs(k-1)*100);
+ if(d<cfg517.eq)return C.same;
+ if(k>=2.7)return C.x3;if(k>=1.8)return C.twice;if(k<=.37)return C.third;if(k<=.56)return C.half;
+ return f309fill(k>1?C.more:C.less,{D:d});
+}
+// Средняя зарплата города на год Y в тех же мерах, что payAt309 (профессия со множителем 1, ступень 1).
+function avg517(cc,city,Y,Y0){
+ let w=0;try{w=typeof wage27524==='function'?wage27524(cc,city):(countries[cc]?.wage||0);}catch(e){w=0;}
+ const v=w*idxAdj309(cc,'w',Y)*deflate309(cc,Y,Y0);
+ return Number.isFinite(v)&&v>0?v:null;
+}
+function avgCmp517(x,avg,cc){
+ const A=T517.avg,IN=f309in(cc);if(!(x>0)||!(avg>0))return '';
+ const k=x/avg,d=Math.round(Math.abs(k-1)*100);
+ if(d<8)return f309fill(A.same,{IN});
+ if(k>=1.8)return f309fill(A.twice,{IN});
+ return f309fill(k>1?A.more:A.less,{D:d,IN});
+}
+// Разница за годы — в годовых зарплатах героя: «около 6 ваших годовых зарплат».
+function salYears517(k){
+ if(!(k>0))return '';
+ if(k<1.5)return T517.salYears[0];
+ const n=Math.round(k);
+ return 'около '+n+' '+f309pl(n,T517.salForms);
+}
 function fin517(x){return Number.isFinite(+x)?+x:null;}
 function sex517(L,t,pm){return f309sex(t,L.male,pm);}
 // Части истории по приоритету: обязательная первая, дальше — пока влезает в max (без них — в hard).
@@ -47,6 +75,8 @@ function wedAge517(L,cc,age){
  return Math.max(Math.round(w),Math.floor(age)+1);
 }
 // Близкие (родня по древу), что живут в этом месте: «мама — Нина, брат — Олег».
+// «был бы / была бы / были бы» — по числу и роду.
+function verb517(list){const V=T517.move.v;return list.length>1?V.pl:list[0]?.g==='m'?V.m:V.f;}
 // Роль — домашним словом: «мама», «папа».
 const home517={'мать':'мама','отец':'папа'};
 function roleWord517(L,p){const r=f309low(role309(L,p));return home517[r]||r;}
@@ -58,10 +88,10 @@ function near517(L,o){
   const q=L.byId.get(p.id)||p;
   if(!relative309(L,q)||p.role==='Партнер')continue;
   const R=roleWord517(L,q);if(!R)continue;
-  out.push(R+' — '+p.name);
+  out.push({t:R+' — '+p.name,g:p.gender});
   if(out.length>=2)break;
  }
- return out.length?f309fill(T517.move.near,{L:out.join(', ')}):'';
+ return out.length?f309fill(T517.move.near,{V:verb517(out),L:out.map(x=>x.t).join(', ')}):'';
 }
 
 // ---------- Как бы жилось: черты, ценности, взгляды, дети, жильё, привычки ----------
@@ -162,32 +192,36 @@ function jobStory517(L,r){
  const E=best.e?' ('+best.e+')':'';
  const V=f309fill(k==='nojob'?T.pick.nojob:best.stay?T.pick.stay:T.pick.job,{T:jobTitle309(best.t||a.title),E});
  const rk=rankTitle517(best.p,months);
- let D='';
- if(b&&ccA===ccM){
-  const d=Math.round((a.v/b.v-1)*100),Tm=jobTitle309(mine.t||b.title);
-  D=Math.abs(d)<cfg517.eq?f309fill(T.same,{T:Tm}):f309fill(d>0?T.more:T.less,{P:Math.abs(d),T:Tm});
- }
- const main=f309fill(T.main,{V,Y,M:m517(L,r.k),R:rk?f309fill(T.rank,{P:rk}):T.plain,S:mo517(a.v,ccA),DF:f309fill(T517.deflate,{Y0}),D});
+ const C=b&&ccA===ccM?cmp517(a.v,b.v):'',Tm=mine?jobTitle309(mine.t||b?.title||''):'';
+ const R=C?f309fill(rk?T.rankCmp:T.plainCmp,{P:rk,C,T:Tm}):rk?f309fill(T.rank,{P:rk}):T.plain;
+ // Старт — в деньгах года развилки: это игрок может сопоставить с тем, что получал.
+ const cS=best.loc?best.cc:(r.ctx?.cc||cc),sA=fin517(best.loc??best.sal),sM=mine?fin517(mine.loc??mine.sal):null,cM=mine?.loc?mine.cc:(r.ctx?.cc||cc);
+ const START=sA>0?(sM>0&&cM===cS?f309fill(T.start,{S:mo517(sA,cS),S0:mo517(sM,cM)}):f309fill(T.start1,{S:mo517(sA,cS)})):'';
+ const main=f309fill(T.main,{V,START,Y,M:m517(L,r.k),R});
  let tail='';
  if(ccA&&ccM&&ccA!==ccM)tail=f309fill(T.country,{IN:f309in(ccA)});
  else if(cityA&&cityM&&cityA!==cityM)tail=f309fill(T.city,{C:cityA,C0:cityM});
- return {what:join517([{t:main},{t:tail,pri:1}]),money:true};
+ return {what:join517([{t:main},{t:tail,pri:1}]),money:false};
 }
 function nopromoStory517(L,r){
  const a=r.alt?.[0],pick=r.pick||{};if(!a||!(a.sal>0)||!(pick.sal>0)||a.sal<=pick.sal)return null;
  const cc=r.ctx?.cc||L.cc,{months}=stint309(L,r),d=Math.round((a.sal/pick.sal-1)*100);if(d<=0)return null;
  const yrs=Math.max(1,Math.round(months/12));
- return {what:f309fill(T517.nopromo,{T:jobTitle309(a.t||''),D:d,S:mo517(a.sal,cc),N:f309yrs(yrs),M:m517(L,r.k),X:f309money((a.sal-pick.sal)*yrs,cc)}),money:true};
+ return {what:f309fill(T517.nopromo,{T:jobTitle309(a.t||''),D:d,S:mo517(a.sal,cc),S0:mo517(pick.sal,cc),N:f309yrs(yrs),M:m517(L,r.k),X:salYears517((a.sal-pick.sal)*yrs/pick.sal)}),money:false};
 }
 function quitStory517(L,r){
  const a=r.alt?.[0];if(!a?.p)return null;
  const {months,Y}=stint309(L,r),cc=r.ctx?.cc||L.cc,Y0=r.y??L.yearAt(r.t);
  const p=payAt309(a.p,cc,r.ctx?.city||L.H.housing?.city,months,Y,Y0);if(!p)return null;
- const rk=rankTitle517(a.p,months);
- const main=f309fill(T517.quit.main,{T:jobTitle309(a.t||p.title),Y,M:m517(L,r.k),R:rk?f309fill(T517.job.rank,{P:rk}):T517.job.plain,S:mo517(p.v,cc),DF:f309fill(T517.deflate,{Y0})});
+ const rk=rankTitle517(a.p,months),Q=T517.quit;
+ const main=f309fill(Q.main,{T:jobTitle309(a.t||p.title),N:months517(months),R:rk?f309fill(Q.rank,{M:m517(L,r.k),P:rk}):''});
  const nx=nextJob517(L,r.t);let after='';
- if(nx){const n=nx.t-r.t;after=f309fill(n<1?T517.quit.now:T517.quit.after,{N:months517(n),T:jobTitle309(nx.pick.t)});}
- return {what:join517([{t:main},{t:after,pri:2}]),money:true};
+ if(nx){
+  const n=nx.t-r.t,q=nx.pick?.p&&nx.pick.p!==a.p?payAt309(nx.pick.p,nx.pick.cc||cc,nx.pick.city||r.ctx?.city||L.H.housing?.city,Math.max(0,months-n),Y,Y0):null;
+  const C=q&&(nx.pick.cc||cc)===cc?cmp517(q.v,p.v):'';
+  after=f309fill(n<1?Q.now:Q.after,{N:months517(n),T:jobTitle309(nx.pick.t),C:C?f309fill(Q.cmp,{C}):''});
+ }
+ return {what:join517([{t:main},{t:after,pri:2}]),money:false};
 }
 function moveStory517(L,r,v){
  const k=r.kind,stay=k==='stay',a=r.alt?.[0]||{},pick=r.pick||{},H=L.H,M=T517.move;
@@ -218,7 +252,7 @@ function moveStory517(L,r,v){
  const near=near517(L,alt);
  if(!main&&near)main=f309fill(stay?M.goP:M.stayP,{FROM,TO,M:m517(L,r.k)});
  // Семья уехала, вы остались: рядом был бы тот, за кем не поехали.
- if(!main&&stay&&r.who?.[0]){const p=L.byId.get(r.who[0]),R=p?roleWord517(L,p):'';if(p?.name)main=f309fill(M.goWho,{TO,M:m517(L,r.k),L:(R?R+' — ':'')+p.name});}
+ if(!main&&stay&&r.who?.[0]){const p=L.byId.get(r.who[0]),R=p?roleWord517(L,p):'';if(p?.name)main=f309fill(M.goWho,{TO,M:m517(L,r.k),V:verb517([{g:p.gender}]),L:(R?R+' — ':'')+p.name});}
  if(!main)return null;
  const parts=[{t:main},{t:near,pri:1}];
  const other=stay?r.who?.[0]:null;
@@ -250,23 +284,22 @@ function studyStory517(L,r){
  const done=k==='studyx'||k==='transfer';
  const left=done?Math.max(1,(mo||0)-(fin517(target.prog)||0)):(mo||0);
  const pay=payAt309(gp.id,ccQ,cityQ,Math.max(0,months-(done?left:mo||0)),Y,Y0);if(!pay)return null;
- const DF=f309fill(T517.deflate,{Y0}),G=f309low(gp.title),M=m517(L,r.k);
- if(done)return {what:f309fill(T.x,{N:months517(left),M,G,Y,S:mo517(pay.v,ccQ),DF}),money:true};
+ const G=f309low(gp.title),M=m517(L,r.k);
+ // Сравнение — с вашей профессией, иначе со средней зарплатой страны; без сумм через десятки лет.
  let D='';
- if(own&&own!==gp.id){
-  const hc=H.country,hcity=H.housing?.city||cityQ;
-  if(hc===ccQ){
-   const m=payAt309(own,hc,hcity,months,Y,Y0);
-   if(m){const d=Math.round((pay.v/m.v-1)*100),X=f309money(Math.abs(pay.v-m.v)/12,ccQ);D=Math.abs(d)<cfg517.eq?f309fill(T.same,{P:f309low(m.title)}):f309fill(d>0?T.more:T.less,{X,P:f309low(m.title)});}
-  }
+ if(own&&own!==gp.id&&H.country===ccQ){
+  const m=payAt309(own,ccQ,H.housing?.city||cityQ,months,Y,Y0),C=m?cmp517(pay.v,m.v):'';
+  if(C)D=f309fill(T.own,{Y,C,P:f309low(m.title)});
  }
+ if(!D){const C=avgCmp517(pay.v,avg517(ccQ,cityQ,Y,Y0),ccQ);if(C)D=f309fill(T.avg,{Y,C});}
+ if(done)return {what:f309fill(T.x,{N:months517(left),M,G,D}),money:false};
  const U=Q.title&&Q.title!==Q.spName?' ('+Q.title+')':'';
- const main=f309fill(k==='nostudy'?T.no:T.main,{SP:Q.spName,U,N:mo>0?months517(mo):'несколько лет',M,G,Y,S:mo517(pay.v,ccQ),DF,D});
+ const main=f309fill(k==='nostudy'?T.no:T.main,{SP:Q.spName,U,N:mo>0?months517(mo):'несколько лет',M,G,D});
  // Где были бы: город программы против того, где вы учились (выбранная программа) или жили.
  let C0='';
  if(k==='study'){const P=progName309(pick.pr,pick.sp,pick.u);C0=P.p?.city||pick.city||'';}else C0=r.ctx?.city||'';
  const tail=cityQ&&C0&&cityQ!==C0?f309fill(T.city,{C:cityQ,C0}):'';
- return {what:join517([{t:main},{t:tail,pri:1}]),money:true};
+ return {what:join517([{t:main},{t:tail,pri:1}]),money:false};
 }
 function pairStory517(L,r,v){
  const k=r.kind,id=r.who?.[0];if(!id)return null;
@@ -325,11 +358,11 @@ function bzStory517(L,r,v){
  const parts=[{t:v.what}];
  if(r.kind==='bz'&&r.ctx?.prof){
   const {months,Y}=stint309(L,r),cc=r.ctx.cc||L.cc,Y0=r.y??L.yearAt(r.t);
-  const p=payAt309(r.ctx.prof,cc,r.ctx.city||L.H.housing?.city,months,Y,Y0);
-  if(p)parts.push({t:f309fill(T517.bz,{M:m517(L,r.k),T:jobTitle309(r.ctx.job||p.title),Y,S:mo517(p.v,cc),DF:f309fill(T517.deflate,{Y0})}),pri:1});
+  const p=f309prof(r.ctx.prof),rk=rankTitle517(r.ctx.prof,months),s0=fin517(r.ctx.sal);
+  if(p)parts.push({t:f309fill(T517.bz,{M:m517(L,r.k),T:jobTitle309(r.ctx.job||p.title),S:s0>0?f309fill(T517.bzSal,{S:mo517(s0,cc)}):'',R:rk?f309fill(T517.bzRank,{Y,P:rk}):''}),pri:1});
  }
  if(r.kind==='bzx'){const nx=nextJob517(L,r.t);if(nx)parts.push({t:f309fill(T517.bzx.after,{N:months517(Math.max(1,nx.t-r.t)),T:jobTitle309(nx.pick.t)}),pri:1});}
- return {what:join517(parts),label:finaleUi309.outcome,money:parts.length>1&&r.kind==='bz'};
+ return {what:join517(parts),label:finaleUi309.outcome,money:false};
 }
 function parentStory517(L,r,v){
  if(!v?.what)return null;

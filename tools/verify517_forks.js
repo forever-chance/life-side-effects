@@ -133,7 +133,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     // altStory517 и «А если бы…» 476 — та же история.
     out.alt = typeof altStory517 === 'function' ? altStory517(F.job, s) : null;
     try { out.f476 = typeof forkView476 === 'function' ? forkView476(F.job)?.what || null : null; } catch (e) { out.f476 = 'err ' + e.message; }
-    out.city = city; out.other = other;
+    out.city = city; out.other = other; out.avgM = (countries[s.country]?.wage || 0) / 12;
     // Финал целиком: отрисовка не пишет в s и не тратит случайные числа.
     window.personAxes383 = pa0;
     try { setTab('story'); render(); } catch (e) {}
@@ -161,6 +161,17 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     check(!C[k].bad, k + ': без NaN, undefined и разметки');
     check(c.what.length <= 380, k + ': длина не больше 380', String(c.what.length));
   }
+  // Суммы: без чисел больше 10 млн; «по деньгам 20xx года» — только с суммой не больше пяти средних месячных зарплат.
+  const nums = t => (t.match(/\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+/g) || []).map(x => +x.replace(/[ \u00a0\u202f]/g, ''));
+  const big = kinds.filter(k => C[k] && C[k].v && nums([C[k].v.what, ...C[k].v.alt].join(' ')).some(n => n > 1e7));
+  check(!big.length, 'в историях нет чисел больше 10 млн', big.map(k => k + ': ' + C[k].v.what).join(' | '));
+  const money = t => (t.match(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)[ \u00a0]?₽/g) || []).map(x => +x.replace(/[^\d]/g, ''));
+  const defl = kinds.filter(k => C[k] && C[k].v && /по деньгам \d{4} года/.test(C[k].v.what) && money(C[k].v.what).some(n => n > 5 * R.avgM));
+  check(!defl.length, '«по деньгам 20xx года» — без сумм больше пяти средних зарплат', defl.map(k => k + ': ' + C[k].v.what).join(' | '));
+  const gram = kinds.filter(k => C[k] && C[k].v && /(остались|уехали|уезжали): |Рядом были бы:/.test(C[k].v.what));
+  check(!gram.length, 'грамматика: без «остались: Москва», «Рядом были бы:»', gram.map(k => C[k].v.what).join(' | '));
+  check(/начинали бы с [\d \u00a0]+₽ в месяц — у вас было [\d \u00a0]+₽/.test(C.job.v?.what || '') && /на 78% больше, чем по вашей работе «Учитель»/.test(C.job.v?.what || ''), 'работа: старт в деньгах года развилки и сравнение с вашей работой', C.job.v?.what);
+  check(/ваших годовых зарплат|ваша годовая зарплата/.test(C.nopromo.v?.what || ''), 'повышение: разница за годы — в ваших годовых зарплатах', C.nopromo.v?.what);
   const long = kinds.filter(k => C[k] && C[k].v && C[k].v.what.length > 320);
   check(long.length <= 3, 'длиннее 320 — только там, где нужна судьба человека или «как бы жилось» (не больше трёх)', long.map(k => k + ':' + C[k].v.what.length).join(', '));
   const hyp = ['job', 'nojob', 'nopromo', 'quit', 'moveCity', 'move', 'stay', 'study', 'nostudy', 'studyx', 'split', 'divorce', 'iniPair', 'iniKids', 'iniViews', 'ask316', 'leave', 'back'];
@@ -168,8 +179,8 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   check(/скорее всего|вероятно|по всей видимости/.test(C.job.v?.what || '') && /к \d{4} году/.test(C.job.v?.what || ''), 'работа: «скорее всего», год и сумма в месяц', C.job.v?.what);
   check(/Город был бы другой/.test(C.job.v?.what || ''), 'работа в другом городе: «Город был бы другой»', C.job.v?.what);
   check(/вышли на работу «Бухгалтер»/.test(C.quit.v?.what || ''), 'ушли с работы: что было на самом деле — следующая работа', C.quit.v?.what);
-  check(/Рядом были бы: мама — /.test(C.stay.v?.what || '') || /Рядом были бы: мама — /.test(C.moveCity.v?.what || ''), 'переезд: кто из близких был бы рядом', (C.moveCity.v?.what || '') + ' | ' + (C.stay.v?.what || ''));
-  check(/[Рр]ядом.*были бы:? мама — /.test(C.stayFam.v?.what || ''), 'семья уехала, вы остались: кто был бы рядом', C.stayFam.v?.what);
+  check(/Рядом была бы мама — /.test(C.stay.v?.what || '') && /Рядом была бы мама — /.test(C.moveCity.v?.what || '') && /Рядом были бы мама — .*, папа — /.test(C.move.v?.what || ''), 'переезд: кто из близких был бы рядом', (C.moveCity.v?.what || '') + ' | ' + (C.stay.v?.what || ''));
+  check(/[Рр]ядом.* была бы мама — /.test(C.stayFam.v?.what || ''), 'семья уехала, вы остались: кто был бы рядом', C.stayFam.v?.what);
   check(/по профессии «/.test(C.study.v?.what || '') && !/обычно работают по профессии: .*,/.test(C.study.v?.what || ''), 'учёба: одна профессия, а не перечень', C.study.v?.what);
   check(/свадьб/.test(C.iniPair.v?.what || '') && /к \d+ (годам|году)/.test(C.iniPair.v?.what || ''), 'отказ в паре: когда съехались бы и свадьба по норме страны', C.iniPair.v?.what);
   check(/около 42%/.test(C.ask316.v?.what || ''), 'вам отказали: шанс «да» из развилки', C.ask316.v?.what);
