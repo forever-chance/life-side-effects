@@ -433,6 +433,42 @@
    "fr": {"entry": "uni", "conf": "С", "steps": "магистратура по праву"},
    "it": {"entry": "uni", "conf": "С", "steps": "магистратура по праву (laurea magistrale)"},
    "es": {"entry": "uni", "conf": "С", "steps": "бакалавриат по праву, магистратура для работы в суде не нужна"}
-  }}
+  }},
+  "civilengineer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Строительство»"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, экзамен FE, стаж, экзамен PE"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, стаж, звание P.Eng"},
+   "br": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, регистрация в CREA"}, "it": {"entry": "uni_license", "conf": "С", "steps": "государственный экзамен, запись в реестр инженеров"},
+   "es": {"entry": "uni_license", "conf": "С", "steps": "магистратура, коллегия инженеров"}, "mx": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, профессиональная регистрация"},
+   "eg": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, синдикат инженеров"}, "ke": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, регистрация в EBK"},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, регистрация в профессиональном совете"}, "ph": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, экзамен PRC"}
+  }},
+  "foreman": {"default": {"entry": "experience", "conf": "С", "steps": "3 года рабочим-строителем или год инженером-строителем"}, "countries": {}},
+  "electronicseng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Электроника и связь»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на инженера-электроника"}
+  }},
+  "automationeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Мехатроника и автоматизация»"}, "countries": {}},
+  "petroleumeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Горное и нефтегазовое дело»"}, "countries": {}},
+  "miningeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Горное и нефтегазовое дело»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на горного инженера"}
+  }},
+  "processeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Технология производства»"}, "countries": {}},
+  "surveyor": {"default": {"entry": "college", "conf": "С", "steps": "колледж «Геодезия»"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, стаж, экзамены FS и PS"}, "ca": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, звание землеустроителя"},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung геодезиста"}, "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат геодезии, экзамен PRC"}
+  }},
+  "chemtech": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Химия и химическая технология»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на химика"}
+  }},
+  "biotech": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Биология и биотехнология»"}, "countries": {}},
+  "geologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Геология»"}, "countries": {
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, звание P.Geo"}, "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на геолога"}
+  }},
+  "ecologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Экология и природопользование»"}, "countries": {}},
+  "agronomist": {"default": {"entry": "college", "conf": "С", "steps": "колледж агрономии или бакалавриат"}, "countries": {
+   "us": {"entry": "uni", "conf": "С", "steps": "бакалавриат агрономии"}, "uk": {"entry": "uni", "conf": "С"}, "ca": {"entry": "uni", "conf": "С"}, "au": {"entry": "uni", "conf": "С"},
+   "nl": {"entry": "uni", "conf": "С"}, "de": {"entry": "uni", "conf": "С", "steps": "бакалавриат агрономии (Agrarwissenschaften)"}, "no": {"entry": "uni", "conf": "С"},
+   "br": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат агрономии, регистрация в CREA"}, "ar": {"entry": "uni", "conf": "С", "steps": "инженер-агроном, 5 лет"},
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на агронома"}
+  }},
+  "archaeologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Археология и история», полевая практика"}, "countries": {}}
  }
 }

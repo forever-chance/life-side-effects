@@ -432,6 +432,8 @@ run verify488_prof.inf node tools/verify488_prof.js
 run verify488_prof env INF=off node tools/verify488_prof.js
 run verify489_prof.inf node tools/verify489_prof.js
 run verify489_prof env INF=off node tools/verify489_prof.js
+run verify491_prof.inf node tools/verify491_prof.js
+run verify491_prof env INF=off node tools/verify491_prof.js
 # 443 «Слава I»: мера известности, внимание по уровню, фанаты, слухи и шум.
 run verify443_fame.inf node tools/verify443_fame.js
 run verify443_fame env INF=off node tools/verify443_fame.js

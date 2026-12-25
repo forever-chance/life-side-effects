@@ -164,7 +164,8 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       const N440 = (() => { const o = new Set(); for (const f of ['prof440-data.js', 'prof490-data.js' /* 490: следующая пачка */, 'prof492-data.js' /* 492 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const N488 = (() => { try { return new Set([...D('prof488-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 488: силовые — сразу за 441, в сравнении не считаем */
       const N489 = (() => { try { return new Set([...D('prof489-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 489: пачка транспорта встаёт за 441 */
-      a.ids = a.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id)); b.ids = b.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id));
+      const N491 = (() => { try { return new Set([...D('prof491-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 491: инженерия и наука — тоже за 441 */
+      a.ids = a.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id) && !N491.has(id)); b.ids = b.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id) && !N491.has(id));
       check(BASE || JSON.stringify(a.ids.slice(0, b.ids.length)) === JSON.stringify(b.ids) && JSON.stringify(a.ids.slice(b.ids.length)) === JSON.stringify(NEW), '1. 16 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-18));
       check(BASE || JSON.stringify(b.ids.slice(-NEW371.length)) === JSON.stringify(NEW371) || b.ids.indexOf(NEW371[NEW371.length - 1]) < b.ids.length - 1, '1. прежние пачки — перед новыми', b.ids.slice(-4));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 441', [a.prog, b.prog]);

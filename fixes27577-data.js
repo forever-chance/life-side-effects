@@ -40,7 +40,10 @@ const busProfs27577={
  mlengineer:'conf',webdev:0,devops:'support',cybersec:'support',repairtech:0,tattoo:0,motion:0,interiordesigner:'site',
  industrialdesigner:'site',fashiondesigner:'client',filmproducer:'shoot',stagemakeup:'tour',choreographer:'tour',vocalist:'tour',
  presenter:'press',translator:0,interpreter:'client',prmanager:'client',officemanager:0,projectmanager:'client',banker:0,
- insurance:0,taxconsultant:'client',salesmanager:'client',buyer:'client',corplawyer:'client'
+ insurance:0,taxconsultant:'client',salesmanager:'client',buyer:'client',corplawyer:'client',
+ /* 491: инженеры — выезды на объект; геолог, эколог, археолог — экспедиции; химики и биотехнологи — конференции */
+ civilengineer:'site',foreman:'site',architect:'site',electronicseng:'site',automationeng:'site',petroleumeng:'site',miningeng:'site',
+ processeng:'site',surveyor:'site',chemtech:'conf',biotech:'conf',geologist:'field',ecologist:'field',agronomist:'site',archaeologist:'field'
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',

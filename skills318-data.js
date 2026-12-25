@@ -57,7 +57,11 @@ const skills318Prof={
  interiordesigner:'interior',industrialdesigner:'industrial',fashiondesigner:'fashion',filmproducer:'film',stagemakeup:'stagecraft',
  choreographer:'choreo',vocalist:'music',presenter:'journalism',translator:'translation',interpreter:'translation',prmanager:'pr',
  officemanager:'management',projectmanager:'management',banker:'finance',insurance:'finance',taxconsultant:'accounting',
- salesmanager:'marketing',buyer:'trade',corplawyer:'law'
+ salesmanager:'marketing',buyer:'trade',corplawyer:'law',
+ // 491: инженерия и наука
+ civilengineer:'civileng',foreman:'civileng',architect:'architecture',electronicseng:'electronics',automationeng:'mechatronics',
+ petroleumeng:'mining',miningeng:'mining',processeng:'processeng',surveyor:'geodesy',chemtech:'chem',biotech:'bio',geologist:'geology',
+ ecologist:'ecology',agronomist:'agronomy',archaeologist:'history'
 };
 
 // Числа.

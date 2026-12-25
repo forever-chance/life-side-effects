@@ -188,6 +188,35 @@
  } catch (e) {}
 })();
 
+// 491: то же для пачки шага 4 «Инженерия и наука» (инженер-строитель, прораб, архитектор, геодезист, геолог, археолог…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['civilengineer','Инженер-строитель','engineering','bachelor',1.4,0.5,35,3],['foreman','Прораб','engineering',null,1.35,0.4,30,3],['architect','Архитектор','engineering','bachelor',1.45,0.65,40,3],['electronicseng','Инженер-электроник','engineering','bachelor',1.45,0.55,40,3],['automationeng','Инженер по автоматизации','engineering','bachelor',1.5,0.55,40,3],['petroleumeng','Инженер-нефтяник','engineering','bachelor',1.8,0.6,40,3],['miningeng','Горный инженер','engineering','bachelor',1.6,0.5,40,3],['processeng','Инженер-технолог','engineering','bachelor',1.35,0.5,35,3],['surveyor','Геодезист','engineering','vocational',1.05,0.35,25,3],['chemtech','Химик-технолог','science','bachelor',1.25,0.5,35,3],['biotech','Биотехнолог','science','bachelor',1.35,0.65,40,3],['geologist','Геолог','science','bachelor',1.4,0.55,35,3],['ecologist','Эколог','science','bachelor',1.1,0.55,30,3],['agronomist','Агроном','science','vocational',1,0.35,25,3],['archaeologist','Археолог','science','bachelor',0.95,0.8,35,3]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+  // 491 (рецензия): стажировка архитектора кончается регистрацией (путь «+ допуск» 295). Прежняя сборка видит
+  // license:false и сделала бы место стажёра самостоятельным без экзамена — как у пачки 346, при lic 'after' нужен допуск.
+  if (typeof licOk305 === 'function' && typeof hasLic305 === 'function') {
+   var lb = licOk305;
+   licOk305 = function (j, T) {
+    var ok = lb.apply(this, arguments);
+    try {
+     if (ok && T && T.lic === 'after' && j && Object.prototype.hasOwnProperty.call(known, j.professionId)) {
+      var cc = T.cc || (j.workplace && j.workplace.country) || s.country;
+      return hasLic305(j.professionId, cc);
+     }
+    } catch (e) {}
+    return ok;
+   };
+  }
+ } catch (e) {}
+})();
+
 // 492: то же для пачки «Профессии: искусство, ИТ, медиа» (веб-разработчик, татуировщик, переводчики, менеджер проектов…).
 (function () {
  'use strict';
