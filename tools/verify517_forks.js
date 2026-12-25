@@ -169,7 +169,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
   check(/Город был бы другой/.test(C.job.v?.what || ''), 'работа в другом городе: «Город был бы другой»', C.job.v?.what);
   check(/вышли на работу «Бухгалтер»/.test(C.quit.v?.what || ''), 'ушли с работы: что было на самом деле — следующая работа', C.quit.v?.what);
   check(/Рядом были бы: мама — /.test(C.stay.v?.what || '') || /Рядом были бы: мама — /.test(C.moveCity.v?.what || ''), 'переезд: кто из близких был бы рядом', (C.moveCity.v?.what || '') + ' | ' + (C.stay.v?.what || ''));
-  check(/рядом, .*были бы мама — /.test(C.stayFam.v?.what || ''), 'семья уехала, вы остались: кто был бы рядом', C.stayFam.v?.what);
+  check(/[Рр]ядом.*были бы:? мама — /.test(C.stayFam.v?.what || ''), 'семья уехала, вы остались: кто был бы рядом', C.stayFam.v?.what);
   check(/по профессии «/.test(C.study.v?.what || '') && !/обычно работают по профессии: .*,/.test(C.study.v?.what || ''), 'учёба: одна профессия, а не перечень', C.study.v?.what);
   check(/свадьб/.test(C.iniPair.v?.what || '') && /к \d+ (годам|году)/.test(C.iniPair.v?.what || ''), 'отказ в паре: когда съехались бы и свадьба по норме страны', C.iniPair.v?.what);
   check(/около 42%/.test(C.ask316.v?.what || ''), 'вам отказали: шанс «да» из развилки', C.ask316.v?.what);

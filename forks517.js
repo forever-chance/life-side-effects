@@ -193,6 +193,8 @@ function moveStory517(L,r,v){
  const k=r.kind,stay=k==='stay',a=r.alt?.[0]||{},pick=r.pick||{},H=L.H,M=T517.move;
  const from=stay?{cc:pick.cc||r.ctx?.cc,city:r.ctx?.city}:{cc:a.cc||r.ctx?.cc,city:a.city||r.ctx?.city};
  const to=stay?{cc:a.cc,city:a.city}:{cc:pick.cc,city:pick.city};
+ // Семья уехала без города в записи: куда — туда, где живёт тот, за кем не поехали.
+ if(stay&&!to.city&&r.who?.[0]){const p=(inW309(L,r.who[0])?.hero?null:inW309(L,r.who[0]))||L.byId.get(r.who[0]);if(p?.city18&&(!to.cc||(p.country||L.cc)===to.cc)){to.city=p.city18;to.cc=to.cc||p.country||L.cc;}}
  const abroad=from.cc&&to.cc&&from.cc!==to.cc;
  const FROM=place517(from,abroad),TO=place517(to,abroad);if(!FROM||!TO)return null;
  const alt=stay?to:from,Y=H.year;
