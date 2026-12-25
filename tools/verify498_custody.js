@@ -10,6 +10,9 @@
 //  4. «Неделя через неделю»: кнопка в «Дети и алименты», 20 ч в неделе, алименты вдвое меньше; прогноз = факт.
 //  5. Предупреждение о переезде: окно до переезда; «дети останутся» — после переезда дети с вами без окна 446.
 //  6. Суд 446 видит новых партнёров. 7. Сцена вашего ребёнка и партнёра. 8. Уход «сам» — усталость и запись.
+//  9. Проверка: подросток снова у второго родителя — график «каникулы»; окно без дела не заводит s.div27581; отказ
+//     «неделя через неделю» — пауза, переезд снимает режим; суд — нынешний партнёр; уход при неделе, которая не
+//     сходится, — без второй усталости; договорённость о переезде живёт только с планом; окно 498 — в cfg478.fam.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -315,6 +318,109 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
       check(r.cur && /Ты мне не указ/.test(r.stTitle) && r.yStrain > 0 && r.stRec, '7. сцена «Ты мне не указ»: напряжение партнёра, запись', r);
       check(r.self >= 10 ? r.fat[3] > 10 && r.careRec : true, '8. уход «сам» от 10 ч три месяца — усталость и запись', r);
       check(r.bad && !r.bad.length && !errors.length, '6–8. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+
+    // ---------- 9. Проверка 498 ----------
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      await ev(pg, EX);
+      const r = await ev(pg, () => {
+        const out = {};
+        window.__fix478On = 1;
+        // 9а. Подросток снова уходит ко второму родителю — прежний график «неделя через неделю» сам не включается.
+        {
+          const { P, k } = __teen('P', 15); finish27581(P.id, P.id, 'deal'); __close();
+          const cs = s.div27581.c[P.id];
+          cs.sch341 = 'half498'; cs.t341 = s.clock.ticks;
+          applyBack498(k, P); applyGo498(k, P);
+          out.go = [cs.sch341, cs.w, visitHours341(), Math.round(fin341(div341Cfg.sched.hol.h))];
+          const full = Math.round(alimCase27581(P.id, cs).out);
+          cs.sch341 = 'hol'; const hol = Math.round(alimCase27581(P.id, cs).out);
+          out.alim = [full, hol];
+          // окно «Хочу жить к папе» без дела 275.81: открыли и закрыли — s.div27581 не заводится
+          delete s.div27581; s.people = s.people.filter(p => p.id !== k.id && p.id !== P.id);
+        }
+        {
+          const { P, k } = __teen('player', 15); delete s.div27581;
+          out.noCase = !!teenCase498(k, 'go');
+          s.pending = [{ type: 'cust498', k: 'go', n: k.id, pid: P.id, t: s.clock.ticks, why: 'none' }];
+          resolvePending(); out.noCaseTitle = document.querySelector('#modal h2')?.innerText || ''; __close();
+          out.noCaseDiv = s.div27581 === undefined;
+          s.people = s.people.filter(p => p.id !== k.id && p.id !== P.id);
+        }
+        // 9б. «Неделя через неделю»: отказ — пауза; переезд — режим снимается и сам не возвращается.
+        {
+          const { P, k } = __teen('P', 10); finish27581(P.id, P.id, 'deal'); __close();
+          const cs = s.div27581.c[P.id];
+          s.cash = c().cost * 6; s.clock.fatigue = 10; s.workHours = 30;
+          chooseHalf498(P.id, false); __close();
+          kidsMenu341(P.id); const b = __btn(/неделя через неделю/); out.pause = b ? [b.disabled, b.textContent + ' | ' + (b.title || '') + ' | ' + __modal()] : null; __close();
+          retry436.clear('half498', P.id);
+          chooseHalf498(P.id, true); __close();
+          out.half = [cs.sch341, visitHours341()];
+          const here = P.city18; P.city18 = __otherCity(); k.city18 = P.city18;
+          __month();
+          out.off = [cs.sch341, visitHours341(), !!s.log.find(e => /^Неделя через неделю · /.test(e.title) && /разных городах/.test(e.text))];
+          P.city18 = here; k.city18 = here; __month();
+          out.back = [cs.sch341, visitHours341()];
+          s.people = s.people.filter(p => p.id !== k.id && p.id !== P.id); delete s.div27581;
+        }
+        // 9в. Суд видит именно нынешнего вашего партнёра, а не прошлых.
+        {
+          const ids = __ex('player'), P = s.people.find(p => p.id === ids.P), kids = [ids.a, ids.b].map(id => s.people.find(p => p.id === id));
+          const Y = __person('Партнер', 70, 37, 'm'); Y.cohabit = true; Y.married = false;
+          s.cust498 = s.cust498 || { v: 498, ask: {}, pre: {}, pt: {}, sc: {}, care: { n: 0 } };
+          s.cust498.sc[kids[1].id] = { 'old-partner': { rule: 1, bad: 1 } };
+          out.court1 = courtAdj498(P, kids).why;
+          s.cust498.sc[kids[1].id][Y.id] = { rule: 1, bad: 1 };
+          out.court2 = courtAdj498(P, kids).why;
+          Y.cohabit = false; Y.role = 'Знакомый';
+        }
+        // 9г. Уход «сам»: неделя не сходится — усталость считает 276, без второго счёта.
+        {
+          const M = __person('Мать', 70, 72, 'f'); M.aging58 = { need: 12, care: { mode: 'self', hours: 12 } };
+          const eh = window.elderSelfHours58; window.elderSelfHours58 = () => 12; out.self = elderSelfHours58();
+          const st = timeState276(), keep = st.month;
+          s.cust498.care = { n: 5, rec: s.clock.ticks };
+          st.month = { ...(keep || {}), tick: s.clock.ticks, short: true }; s.clock.fatigue = 10; careMonth498(); const a = s.clock.fatigue;
+          st.month = { ...(keep || {}), tick: s.clock.ticks, short: false }; s.clock.fatigue = 10; careMonth498(); const b = s.clock.fatigue;
+          st.month = keep; window.elderSelfHours58 = eh; out.care = [a, b];
+          s.people = s.people.filter(p => p.id !== M.id);
+        }
+        // 9д. Договорились, что дети останутся, а переезд не случился — договорённость снимается и на другой переезд не идёт.
+        {
+          const ids = __ex('player'), P = s.people.find(p => p.id === ids.P);
+          finish27581(P.id, P.id, 'deal'); __close(); __month();
+          s.cust498.pre[P.id] = { plan: 'npc-plan-gone498', t: s.clock.ticks, kids: 1, ans: 1 };
+          P.agency55.plan = null;
+          __month();
+          out.preGone = !s.cust498.pre[P.id];
+          P.city18 = __otherCity(); P.lastMove = { initiator: 'self', to: P.city18, year: s.year };
+          __month();
+          out.preAfter = [s.div27581.c[P.id].w === P.id, !!s.cust446?.out?.[P.id]];
+        }
+        // 9е. 478: семейные окна ждут окна 498, ключ записей 498 — весь заголовок.
+        {
+          s.pending = [{ type: 'cust498', k: 'go', n: 'x', t: s.clock.ticks }];
+          out.fam = [cfg478.fam.test('cust498'), busy298(), busyRe446().test('cust498'), cfg478.key.includes('cust498a') && cfg478.key.includes('cust498o')];
+          s.pending = []; out.famNone = busy298();
+        }
+        out.bad = __bad(); return out;
+      });
+      if (r && r.error) console.log('9. ошибка: ' + r.error);
+      check(r.go && r.go[0] === 'hol' && r.go[2] === r.go[3], '9. подросток снова у второго родителя — график «каникулы», а не прежний «неделя через неделю»', r.go);
+      check(r.alim && r.alim[0] === r.alim[1] && r.alim[0] > 0, '9. и алименты полные, без половины', r.alim);
+      check(r.noCase && /Хочу жить к папе/i.test(r.noCaseTitle) && r.noCaseDiv, '9. окно без дела 275.81 не заводит s.div27581', [r.noCase, r.noCaseTitle, r.noCaseDiv]);
+      check(r.pause && r.pause[0] === true && /Снова можно/i.test(r.pause[1]), '9. «неделя через неделю»: после отказа — «Снова можно с …»', r.pause);
+      check(r.half && r.half[0] === 'half498' && r.half[1] === 20, '9. согласие — 20 ч в неделе', r.half);
+      check(r.off && r.off[0] === 'hol' && r.off[1] < 20 && r.off[2], '9. переезд в другой город — режим снят, запись', r.off);
+      check(r.back && r.back[0] === 'hol' && r.back[1] < 20, '9. вернулись в один город — 20 ч сами не включаются', r.back);
+      check(Array.isArray(r.court1) && r.court1.includes('mateHero') && !r.court1.includes('mateHeroBad') && r.court2.includes('mateHeroBad'), '9. суд: «не ладит с партнёром» — только с нынешним', [r.court1, r.court2]);
+      check(r.self >= 10 && r.care && r.care[0] === 10 && r.care[1] > 10, '9. уход «сам»: неделя не сходится — без второй усталости', [r.self, r.care]);
+      check(r.preGone && r.preAfter && r.preAfter[0] && r.preAfter[1], '9. переезд не случился — договорённость снята, следующий переезд — обычное окно 446', [r.preGone, r.preAfter]);
+      check(r.fam && r.fam.every(Boolean) && r.famNone === false, '9. окно 498 — в cfg478.fam (busy298, busyRe446), ключ записей — весь заголовок', [r.fam, r.famNone]);
+      check(r.bad && !r.bad.length && !errors.length, '9. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
   } finally { await browser.close(); }

@@ -146,10 +146,13 @@ function talkP498(k){
 }
 // Дело «как после согласия»: возвращает откат (для расчёта суммы в окне — та же функция, что спишет).
 function applyGo498(k,E){
- const C=(s.div27581??={c:{}}).c,cur=C[E.id],undo=[],t=t498();
+ const had=!!s.div27581,C=(s.div27581??={c:{}}).c,cur=C[E.id],undo=[],t=t498();
+ if(!had)undo.push(()=>{if(s.div27581&&!Object.keys(s.div27581.c||{}).length)delete s.div27581;});
  if(cur){const keep=JSON.parse(JSON.stringify(cur));undo.push(()=>{for(const x of Object.keys(cur))delete cur[x];Object.assign(cur,keep);});
   cur.st='done';cur.w=E.id;cur.how='teen498';cur.done=t;cur.kids=[...new Set([...(cur.kids||[]),k.id])];delete cur.refused;
-  if(!cur.sch341){cur.v341=1;cur.sch341='hol';cur.t341=t;}}
+  /* 498 (проверка): прежний график (alt, week, half498 — от прошлых лет у этого родителя) не включается сам: часы и половина
+     алиментов — только через согласие и окно недели, как «Дети и алименты» 341. Ребёнок переехал — каникулы. */
+  cur.v341=1;cur.sch341='hol';cur.t341=t;}
  else{C[E.id]={t,st:'done',w:E.id,how:'teen498',kids:[k.id],n:0,prev:null,done:t,v341:1,sch341:'hol',t341:t};undo.push(()=>{delete C[E.id];});}
  const a=k.country,b=k.city18;undo.push(()=>{k.country=a;k.city18=b;});
  k.country=E.country;const ec=city498(E);if(ec)k.city18=ec;
@@ -234,6 +237,9 @@ if(lab498()){
  try{if(typeof T341==='object'){if(T341.sched)T341.sched.half498=T498.half.sched;if(T341.schedIn)T341.schedIn.half498=T498.half.schedIn;}}catch(e){}
 }
 function halfOk498(c,E){try{return typeof sameCity341==='function'&&sameCity341(E);}catch(e){return false;}}
+function halfNow498(id,c){
+ try{const v=typeof visitCase341==='function'?visitCase341(id,c):null;return !!v&&typeof effSched341==='function'&&effSched341(c,v.E)==='half498';}catch(e){return false;}
+}
 if(B498.effSched341)effSched341=function(c,E,...a){
  if(c&&c.sch341==='half498'&&!halfOk498(c,E))return 'hol';
  return B498.effSched341.call(this,c,E,...a);
@@ -241,15 +247,27 @@ if(B498.effSched341)effSched341=function(c,E,...a){
 if(B498.alimCase27581)alimCase27581=function(id,c,...a){
  const z=B498.alimCase27581.call(this,id,c,...a);
  try{
-  if(z&&c&&on498()&&c.st==='done'&&c.w&&c.w!=='player'&&c.sch341==='half498'&&z.E&&halfOk498(c,z.E)&&z.out>0){z.out*=C498.half.alim;z.half498=C498.half.alim;}
+  /* 498 (проверка): половина алиментов — по тому же графику, что часы недели 341 (visitCase341 + effSched341). */
+  if(z&&c&&on498()&&c.st==='done'&&c.w&&c.w!=='player'&&c.sch341==='half498'&&z.out>0&&halfNow498(id,c)){z.out*=C498.half.alim;z.half498=C498.half.alim;}
  }catch(e){console.error(e);}
  return z;
 };
+// 498 (проверка): один из родителей переехал в другой город — «неделя через неделю» снимается (каникулы), а не ждёт
+// возвращения: иначе после переезда обратно 20 ч в неделе и половина алиментов включались бы сами, без согласия и окна недели.
+function halfMonth498(){
+ const C=cases498();if(!C)return;
+ for(const id of Object.keys(C)){
+  const c=C[id];if(!c||c.sch341!=='half498'||c.st!=='done'||!c.w||c.w==='player')continue;
+  const E=live498(id);if(!E||halfOk498(c,E))continue;
+  c.sch341='hol';c.t341=t498();
+  rec498('a',fill498(T498.half.recNo,{P:E.name},{e:E.gender}),fill498(T498.half.recOff,{P:E.name},{e:E.gender}));
+ }
+}
 function halfP498(E){try{return clamp498((typeof agreeChance27581==='function'?agreeChance27581(E):.5)+C498.half.agree,.05,.9);}catch(e){return .4;}}
 function chooseHalf498(id,ok){
  const c=cases498()?.[id],E=live498(id);if(!c||!E)return;
  c.hN498=fin498(c.hN498)+1;
- if(!ok){rec498('a',fill498(T498.half.recNo,{P:E.name},{e:E.gender}),fill498(T498.half.recNoText,{P:E.name},{e:E.gender}));try{save();}catch(e){}return kidsMenu341(id);}
+ if(!ok){try{if(typeof retry436==='object'&&retry436)retry436.after('half498',id,fin498(C498.half.retry,6));}catch(e){}rec498('a',fill498(T498.half.recNo,{P:E.name},{e:E.gender}),fill498(T498.half.recNoText,{P:E.name},{e:E.gender}));try{save();}catch(e){}return kidsMenu341(id);}
  const H0=typeof hoursOf341==='function'?fin498(hoursOf341(c,E)):0,H1=C498.half.h;
  const go=()=>{try{setSched341(id,'half498');}catch(e){console.error(e);}};
  if(H1>H0&&typeof gate276==='function'&&!gate276({label:(T341?.weekLine||'')+' · '+T498.half.sched,hours:H1-H0,area:'family',go,back:()=>kidsMenu341(id)}))return;
@@ -268,7 +286,9 @@ if(B498.kidsMenu341)kidsMenu341=function(id,...a){
     const cur=typeof effSched341==='function'?effSched341(c,E):null,near=halfOk498(c,E),p=halfP498(E);
     let out=0;try{const z=alimCase27581(id,c);out=fin498(z?.out);}catch(e){}
     const after=cur==='half498'?out:out*C498.half.alim;
-    const why=!near?T498.half.why:'';
+    let again='';try{again=typeof retry436==='object'&&retry436?retry436.why('half498',id):'';}catch(e){again='';}
+    /* 498 (проверка): после отказа — пауза retry436 (иначе бросок повторялся бы сразу до «да»). */
+    const why=!near?T498.half.why:again;
     const label=fill498(T498.half.btn,{H:String(C498.half.h)});
     const hint=why||(cur==='half498'?(T341?.schedNow||''):(after>=.5?fill498(T498.half.hint,{P:E.name,D:pct498(p),S:money498(after)}):fill498(T498.half.hintNone,{P:E.name,D:pct498(p)})));
     const o=cur==='half498'||why?{label,hint,disabled:true,why:why||undefined,fn:()=>{}}:chanceOpt436(label,'498|half|'+id+'|'+fin498(c.hN498),p,ok=>chooseHalf498(id,ok),{word:'согласится'});
@@ -302,7 +322,10 @@ function preMonth498(){
  for(const id of Object.keys(z.pre)){
   const pr=z.pre[id],E=live498(id),plan=E?.agency55?.plan;
   if(pr.kids&&!pr.done&&s.cust446?.out?.[id]&&typeof stay446==='function'){pr.done=1;try{stay446(id,'refuse');}catch(e){console.error(e);}continue;}
-  if(!plan||plan.id!==pr.plan||plan.status!=='active'){if(!s.cust446?.out?.[id]&&t498()-fin498(pr.t)>6)delete z.pre[id];}
+  /* 498 (проверка): договорённость — только об этом переезде. План кончился без переезда (отложен 350, пересмотрен) — сразу
+     снимается: иначе другой переезд того же родителя в ближайшие полгода оставлял детей у вас задним числом. Переезд
+     446 видит в тот же месяц (adultMonth55 — раньше month27581), поэтому ждать нечего. */
+  if(!plan||plan.id!==pr.plan||plan.status!=='active'){if(!s.cust446?.out?.[id])delete z.pre[id];}
  }
 }
 function stayP498(E,kind,kids){
@@ -337,7 +360,7 @@ function courtAdj498(E,kids){
   const X=typeof mate446==='function'?mate446(E):null;
   if(X){const bad=(kids||[]).some(k=>s.cust446?.sc?.[k.id]?.home!=null);if(bad){x+=K.mateBad;why.push('mateBad');}else{x+=K.mateE;why.push('mateE');}}
   const P=stepHome498();
-  if(P&&P.id!==E.id){const old=(kids||[]).filter(k=>fin498(k.age)>=6);const bad=old.length&&old.some(k=>Object.values(s.cust498?.sc?.[k.id]||{}).some(v=>v&&v.bad));
+  if(P&&P.id!==E.id){const old=(kids||[]).filter(k=>fin498(k.age)>=6);const bad=old.length&&old.some(k=>!!s.cust498?.sc?.[k.id]?.[P.id]?.bad);/* 498 (проверка): не прошлые партнёры */
    if(bad){x+=K.mateHeroBad;why.push('mateHeroBad');}else{x+=K.mateHero;why.push('mateHero');}}
  }catch(e){}
  return {x,why};
@@ -412,7 +435,9 @@ function careMonth498(){
  if(h<C.hours){z.care.n=0;return;}
  z.care.n++;
  if(z.care.n<C.months)return;
- if(s.clock&&Number.isFinite(s.clock.fatigue))s.clock.fatigue=Math.min(100,s.clock.fatigue+C.fat);
+ /* 498 (проверка): неделя не сходится — перегрузку и её цену уже считает 276 (те же часы ухода в неделе), без второго счёта. */
+ let short=false;try{const m=typeof timeState276==='function'?timeState276().month:null;short=!!(m&&m.tick===t498()&&m.short);}catch(e){}
+ if(!short&&s.clock&&Number.isFinite(s.clock.fatigue))s.clock.fatigue=Math.min(100,s.clock.fatigue+C.fat);
  if(t498()-fin498(z.care.rec,-999)>=C.rec){
   const who=(s.people||[]).filter(p=>p&&p.alive!==false&&p.aging58?.care?.mode==='self').sort((a,b)=>fin498(b.aging58.care.hours)-fin498(a.aging58.care.hours))[0];
   if(who&&rec498('o',fill498(T498.care.rec,{N:who.name}),fill498(T498.care.text,{N:who.name,H:String(Math.round(h))})))z.care.rec=t498();
@@ -481,6 +506,7 @@ function month498(){
  teenExpire498();
  preMonth498();
  careMonth498();
+ halfMonth498();
  stepMonth498(first);
  if(!first)teenMonth498();
 }
@@ -501,6 +527,20 @@ if(B498.month27581)month27581=function(...a){
  }catch(e){console.error(e);}
  return out;
 };
+
+// ---------- 478: семейные окна ждут окна 498 ----------
+// 498 (проверка): окно «Хочу жить к папе», «Скоро переезд», сцены — семейное: busy298…339, waitsRe452/461 (famWait478)
+// и окна 446 (busyRe446) ждут его, как оно ждёт их (busyRe498). Ключ записей 498 — весь заголовок (cfg478.key).
+try{
+ if(typeof cfg478==='object'&&cfg478){
+  if(cfg478.fam instanceof RegExp&&!/cust498/.test(cfg478.fam.source))cfg478.fam=new RegExp(cfg478.fam.source.replace(/\)\$$/,'|cust498)$'));
+  if(Array.isArray(cfg478.key))for(const k of ['cust498a','cust498o'])if(!cfg478.key.includes(k))cfg478.key.push(k);
+ }
+}catch(e){console.error(e);}
+if(typeof busyRe446==='function'){
+ const b446=busyRe446;
+ busyRe446=function(...a){const re=b446.apply(this,a);try{if(!lab498()||!(re instanceof RegExp)||/cust498/.test(re.source))return re;return new RegExp(re.source.replace(/\)\$$/,'|cust498)$'));}catch(e){return re;}};
+}
 
 // ---------- продолжение 274 ----------
 if(B498.transformLife274)transformLife274=function(F,O,...rest){
