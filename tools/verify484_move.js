@@ -145,7 +145,7 @@ const fcOk = (r, tol = 2) => !!(r && r.F && r.F.every((f, i) => Math.abs(f.cash 
       check(BASE || /move484: 484/.test(D('tools/order_check.js')), '0. order_check: LATE.move484');
       check(BASE || /move484/.test(D('CLAUDE.md').split('\n## ')[0]) && /Свой план — переезд с 484/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-484.txt')), '0. CLAUDE.md (верхняя строка и раздел) и CHANGES-484.txt');
       check(BASE || /verify484_move/.test(D('docs/handoff/release-suite.sh')), '0. release-suite: verify484_move');
-      check(BASE || /name:'4(8[4-9]|9\d)'/.test(D('launch414-data.js')) && /\['484',/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 484');
+      check(BASE || /name:'(4(8[4-9]|9\d)|[5-9]\d\d)'/.test(D('launch414-data.js')) && /\['484',/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 484');
     }
     // ---------- 1. без флага — побайтово ----------
     if (want(1)) {
