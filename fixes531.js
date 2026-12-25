@@ -56,14 +56,33 @@ function jail531(p){try{return typeof jail90==='function'&&!!jail90(p);}catch(e)
 function abroad531(p){try{return typeof episode410==='function'&&!!episode410(p,t531());}catch(e){return false;}}
 function out531(P){
  if(!P||!s)return [];
- const f=s.family17||{},sep=new Set([f.separation132?.otherParentId,f.childhood131?.otherParentId].filter(Boolean));
+ const f=s.family17||{},recs=[f.separation132,f.childhood131].filter(x=>x&&x.otherParentId);
+ const sep=new Set(recs.map(x=>x.otherParentId));
  // Родители героя в разводе: если переезжает один из пары — второй не едет (и наоборот).
  const split=sep.size>0;
+ // 531 по проверке: уезжает второй родитель (тот, с кем дети после развода не живут), — младшие братья и сёстры остаются
+ // в доме того, у кого живут (caregiverId): с ним едут только его дети от другой семьи (в bio27.parents он есть, а
+ // родителя, с которым живут дети, нет). Раньше общие дети уезжали с ним, а мама и вы оставались.
+ const carers=new Set(recs.filter(x=>x.otherParentId===P.id&&x.caregiverId&&x.caregiverId!==P.id).map(x=>x.caregiverId));
+ const kidOut=p=>{
+  const par=Array.isArray(p.bio27?.parents)?p.bio27.parents:[];
+  if(par.length&&!par.includes(P.id))return true;
+  if(carers.size)return !par.length||par.some(id=>carers.has(id));
+  return false;
+ };
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p!==P&&p.country===P.country&&(
   ['Мать','Отец'].includes(p.role)&&(split&&(sep.has(p.id)||sep.has(P.id))||jail531(p)||abroad531(p))||
-  ['Брат','Сестра'].includes(p.role)&&fin531(p.age,99)<18&&Array.isArray(p.bio27?.parents)&&p.bio27.parents.length>0&&!p.bio27.parents.includes(P.id)));
+  ['Брат','Сестра'].includes(p.role)&&fin531(p.age,99)<18&&kidOut(p)));
 }
 window.out531=out531;
+// 531 по проверке: переезд ради героя-трейни 502 (out502 — его собственная группа) — тоже без родителя на заработках:
+// раньше кнопка 502 была серой («420 переезд не начнёт»), а 531 теперь пускает переезд без него. Той же группой
+// считаются и деньги на переезд (moveNeed502), иначе их сумма учла бы кошелёк того, кто не едет и не платит.
+if(typeof out502==='function'){const b502=out502;out502=function(P,...a){
+ const r=b502.call(this,P,...a);
+ try{if(on531()&&P&&Array.isArray(r))for(const p of s.people||[])if(p&&p.alive!==false&&p!==P&&p.country===P.country&&['Мать','Отец'].includes(p.role)&&abroad531(p)&&!r.includes(p))r.push(p);}catch(e){console.error(e);}
+ return r;
+};}
 if(B531.beginFamilyMove)beginFamilyMove=function(parent,country,...a){
  if(!on531()||!parent)return B531.beginFamilyMove.call(this,parent,country,...a);
  const hid=out531(parent),keep=hid.map(p=>p.role);
@@ -144,13 +163,22 @@ function released531(){
  const O=s.grey513?.out;return !!O&&Object.keys(O).length>0;
 }
 function queued531(){return !!s&&((s.pending||[]).some(q=>q&&q.type==='kids531')||(s.director277?.g?.held||[]).some(h=>(h?.q||h)?.type==='kids531'));}
+// Семейные окна других сборок (в очереди и у шлюза) — окно 531 ждёт их, как и они его (cfg478.fam и обёртки ниже).
+function famWait531(){
+ if(!s)return false;
+ const re=[typeof cfg478==='object'&&cfg478?.fam instanceof RegExp?cfg478.fam:null,typeof famRe523!=='undefined'&&famRe523 instanceof RegExp?famRe523:null].filter(Boolean);
+ const fam=q=>{const t=String(q?.type||'');return !!t&&t!=='kids531'&&re.some(r=>r.test(t));};
+ return (s.pending||[]).some(fam)||(s.director277?.g?.held||[]).some(h=>fam(h?.q||h));
+}
+// 531 по проверке: отметка решения — по сроку (c.done: месяц, когда дети ушли ко второму родителю). Второй срок — новые
+// дети у второго родителя, новое окно (раньше «done» после первого раза закрывало окно навсегда).
 function backMonth531(){
- if(!released531()||!freeNow531()||queued531()||(s.pending||[]).length)return;
+ if(!released531()||!freeNow531()||queued531()||(s.pending||[]).length||famWait531())return;
  const z=st531(),T=t531();
  for(const B of backCases531()){
-  const k=z.kb[B.id];
-  if(k&&(k.st==='done'||T<fin531(k.next)))continue;
-  z.kb[B.id]={st:'open',t:T,next:T+C531.back.wait};
+  const k=z.kb[B.id],d=fin531(B.c.done,-1);
+  if(k&&fin531(k.d,-1)===d&&(k.st==='done'||T<fin531(k.next)))continue;
+  z.kb[B.id]={st:'open',t:T,next:T+C531.back.wait,d};
   s.pending.push({type:'kids531',e:B.id,t:T});
   return;
  }
@@ -174,7 +202,7 @@ function backWin531(q){
  const one=B.kids.length===1,o={N:E.name,C:names531(B.kids),R:W.role[E.gender==='f'?'f':'m'],Q:W.to[E.gender==='f'?'f':'m']};
  const T=t531(),again=T+C531.back.retry,D=typeof since436==='function'?since436(again):'';
  const fin=(ok,how)=>{
-  z.kb[B.id]={st:ok?'done':'no',t:T,next:ok?T:again};
+  z.kb[B.id]={st:ok?'done':'no',t:T,next:ok?T:again,d:fin531(B.c.done,-1)};
   if(ok){
    for(const k of B.kids){try{if(typeof applyBack498==='function')applyBack498(k,E);}catch(e){console.error(e);}}
    const cs=s.div27581?.c?.[B.id];if(cs)cs.how='back531';
@@ -198,7 +226,25 @@ function backWin531(q){
 }
 window.openWin531=backWin531;
 // Окно «Забрать детей» — семейное: семейные окна других сборок его ждут (cfg478.fam), как care520.
-try{if(typeof cfg478!=='undefined'&&cfg478.fam instanceof RegExp&&!/kids531/.test(cfg478.fam.source))cfg478.fam=new RegExp(cfg478.fam.source.replace(/\)\$$/,'|kids531)$'));}catch(e){console.error(e);}
+try{
+ if(typeof cfg478!=='undefined'&&cfg478){
+  if(cfg478.fam instanceof RegExp&&!/kids531/.test(cfg478.fam.source))cfg478.fam=new RegExp(cfg478.fam.source.replace(/\)\$$/,'|kids531)$'));
+  // 531 по проверке: ключ записей «Дети дома · Имя», «Дети у папы · Имя» — весь заголовок (иначе — «Дети у папы», как у
+  // записи 513 «Дети у папы»).
+  if(Array.isArray(cfg478.key)&&!cfg478.key.includes('fix531'))cfg478.key.push('fix531');
+ }
+}catch(e){console.error(e);}
+// 531 по проверке: сборки со своим списком семейных окон (не через cfg478.fam) тоже ждут окна «Забрать детей» — как 523.
+function famHas531(){try{return on531()&&queued531();}catch(e){return false;}}
+try{
+ const reAdd=re=>{try{return on531()&&re instanceof RegExp&&!/kids531/.test(re.source)?new RegExp(re.source.replace(/\)\$$/,'|kids531)$')):re;}catch(e){return re;}};
+ for(const k of ['busyRe363','busyRe446','busyRe498'])if(typeof window[k]==='function'){const b=window[k];window[k]=function(...a){return reAdd(b.apply(this,a));};}
+ for(const k of ['famWaits390','famWaits410','famWaits459','famWaits494','famWaits495'])if(typeof window[k]==='function'){const b=window[k];window[k]=function(...a){return b.apply(this,a)||famHas531();};}
+ if(typeof waitsRe342==='function'&&typeof famRe342!=='undefined'){const b=waitsRe342;waitsRe342=function(re,...a){return b.call(this,re,...a)||(re===famRe342&&famHas531());};}
+ if(typeof waitsRe379==='function'&&typeof famRe379!=='undefined'){const b=waitsRe379;waitsRe379=function(re,...a){return b.call(this,re,...a)||(re===famRe379&&famHas531());};}
+ if(typeof waitsRe477==='function'&&typeof famRe477!=='undefined'){const b=waitsRe477;waitsRe477=function(re,...a){return b.call(this,re,...a)||(re===famRe477&&famHas531());};}
+ if(typeof waits499a==='function'&&typeof famRe499a!=='undefined'){const b=waits499a;waits499a=function(re,...a){return b.call(this,re,...a)||(re===famRe499a&&famHas531());};}
+}catch(e){console.error(e);}
 if(B531.autonomousMonth)autonomousMonth=function(...a){
  const out=B531.autonomousMonth.apply(this,a);
  try{if(on531())backMonth531();}catch(e){console.error(e);}
@@ -216,14 +262,45 @@ function stopped531(L){
  const lim=typeof cfg520==='object'?fin531(cfg520?.leave?.need,2):2;
  return need<lim?{why:'well',p}:null;
 }
+// 531 по проверке: «остановлен» — только для месяцев после того, что begin302 уже разобрал (z.tick). Человек умер посреди
+// месяца, уже оплаченного как отпуск (смерть — в дне рождения, после денег), — этот месяц остаётся отпуском и для того,
+// что месяц считает после денег (стаж 283, неделя, дорога); со следующего — работа, как сделает begin302.
+function after531(t){return t>fin531(s?.hours302?.tick,-1);}
+// Одобренный, но ещё не начатый отпуск (ответ придёт в месяц d — answer302 откроет его с d): месяц d — отпуск, дальше —
+// как у начатого. Прогноз до ответа видит то же, что сделают answer302 и begin302.
+function askStop531(t){
+ const z=s?.hours302,A=z?.ask;if(!A||!A.care520||A.kind!=='leave'||A.out!=='yes')return false;
+ const d=typeof due302==='function'?due302(A):A.due;
+ return t>=d+1&&t<d+A.n&&after531(t)&&!!stopped531({care520:A.care520});
+}
+function liveStop531(t){
+ const L=s?.hours302?.leave;
+ return !!L&&t>=L.from+1&&t<L.from+L.n&&after531(t)&&!!stopped531(L);
+}
 if(B531.leaveNow302)leaveNow302=function(t,...a){
  const r=B531.leaveNow302.call(this,t,...a);
- try{if(r){const L=s?.hours302?.leave;if(L&&t>=L.from+1&&stopped531(L))return false;}}catch(e){}
+ try{if(r&&liveStop531(t))return false;}catch(e){}
  return r;
 };
+if(typeof leaveAt302==='function'){const bAt=leaveAt302;leaveAt302=function(t,...a){
+ const r=bAt.call(this,t,...a);
+ try{if(r&&!leaveNow302(t)&&askStop531(t))return false;}catch(e){}
+ return r;
+};}
+if(typeof leaveEnd302==='function'){const bEnd=leaveEnd302;leaveEnd302=function(t,...a){
+ const r=bEnd.call(this,t,...a);
+ try{if(r!=null&&liveStop531(t))return null;}catch(e){}
+ return r;
+};}
 if(B531.leaveCare520)leaveCare520=function(t,...a){
  const c=B531.leaveCare520.call(this,t,...a);
- try{if(c){const L=s?.hours302?.leave;if(L&&L.care520===c&&t>=L.from+1&&stopped531(L))return null;}}catch(e){}
+ try{
+  if(c){
+   const L=s?.hours302?.leave,A=s?.hours302?.ask;
+   if(L&&L.care520===c&&liveStop531(t))return null;
+   if(A&&A.care520===c&&askStop531(t))return null;
+  }
+ }catch(e){}
  return c;
 };
 if(B531.begin302)begin302=function(...a){

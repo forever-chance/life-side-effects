@@ -54,17 +54,21 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
   await pg.goto('http://game.local/index.html');
   await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
   await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} s = null; intro(); });
-  await pg.evaluate(([country, gender]) => {
+  // 531 по проверке: startAge — аргументом (раньше в браузер уходило String(startAge) элемента #startAge — «[object …]»,
+  // и все страницы рождались с нуля лет); в «Начале жизни» только 0 и 18.
+  await pg.evaluate(([country, gender, age]) => {
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
-    set('country', country); set('startAge', String(startAge)); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
-  }, [country, gender]);
-  await det.beforeBirth(pg, { seed, at: det.T0 + (seed % 1000) * 86400000 });
-  await pg.evaluate(() => {
+    set('country', country); set('startAge', age); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
+  }, [country, gender, startAge >= 18 ? '18' : '0']);
+  // 531 по проверке (как 478, 507, 508): зерно, «Родиться» и остановка часов — одним вызовом. Между отдельными вызовами
+  // таймеры и их микрозадачи сдвигали счётчик Date.now — под нагрузкой раздел 10 мигал.
+  await pg.evaluate(([sd, at]) => {
+    window.__detBirth(sd, at);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
-  });
-  await det.afterBirth(pg);
+    window.__detAfter();
+  }, [seed, det.T0 + (seed % 1000) * 86400000]);
   await pg.evaluate(k => {
     s.pending = []; s.clock.running = false;
     if (!k) { window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {}; }
@@ -140,6 +144,51 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
       check(!r.none && r.dadCash && r.dadCc !== r.to && r.momCc === r.to, '1. после переезда: отец остался, его деньги целы, мама уехала', r);
       check(!r.none && r.m2 && !r.m2.part.includes(r.dad) && !r.m2.parts.includes(r.dad), '1. отец под стражей с семьёй не едет и не платит', r && r.m2);
       check(errors.length === 0, '1. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 1б–1г (по проверке): второй родитель уезжает сам; родитель на заработках; 502 ----------
+    if (want(1)) {
+      const { pg, ctx, errors } = await page(browser, { startAge: 10, seed: 5312, flags: ['__fix415On', '__fix420On'] });
+      const r = await ev(pg, () => {
+        const out = {};
+        const mom = s.people.find(p => p.role === 'Мать' && p.alive), dad = s.people.find(p => p.role === 'Отец' && p.alive);
+        if (!mom || !dad) return { none: 1 };
+        s.family17 = s.family17 || ensureFamily17();
+        s.family17.separation132 = { caregiverId: mom.id, otherParentId: dad.id };
+        s.housing.mode = 'parents'; s.housing.occupant = mom.id;
+        for (const p of [mom, dad]) { p.country = s.country; p.privateCash = c().cost * 20; }
+        // Общая сестра (живёт с мамой) и сын отца от другой семьи.
+        const sis = person('Сестра', 8, 'f', s.country); sis.role = 'Сестра'; sis.age = 8; sis.alive = true; sis.bio27 = { parents: [mom.id, dad.id] }; s.people.push(sis);
+        const half = person('Брат', 6, 'm', s.country); half.role = 'Брат'; half.age = 6; half.alive = true; half.bio27 = { parents: [dad.id, 'x531'] }; s.people.push(half);
+        const to = s.country === 'de' ? 'nl' : 'de';
+        beginFamilyMove(dad, to);
+        const m = s.family17.familyMove;
+        out.m = m ? { part: m.participants, parts: m.parts.map(x => x.payer) } : null;
+        out.ids = { mom: mom.id, dad: dad.id, sis: sis.id, half: half.id };
+        // Отец на заработках (410): мама переезжает без него, он не платит; 420 больше не останавливает весь переезд.
+        s.family17.familyMove = null; s.family17.separation132 = null; s.fix415 = null;
+        s.people = s.people.filter(p => p !== half);
+        const keep = window.episode410; window.episode410 = (p) => p && p.id === dad.id;
+        try {
+          beginFamilyMove(mom, to);
+          const m2 = s.family17.familyMove;
+          out.m2 = m2 ? { part: m2.participants, parts: m2.parts.map(x => x.payer) } : null;
+          out.hold = (s.fix415?.mv?.h || []).map(x => x.id);
+          s.family17.familyMove = null; s.fix415 = null;
+          // Сам затеявший — на заработках: 420 по-прежнему не начинает.
+          beginFamilyMove(dad, to); out.m3 = !!s.family17.familyMove; s.family17.familyMove = null;
+          // 502: своя группа переезда ради трейни — тоже без родителя на заработках.
+          out.o502 = typeof out502 === 'function' ? out502(mom).map(p => p.id) : null;
+        } finally { window.episode410 = keep; }
+        return out;
+      });
+      check(!r.none && r.m && r.m.part.includes(r.ids.dad) && !r.m.part.includes(r.ids.mom) && !r.m.parts.includes(r.ids.mom), '1б. отец (живёт отдельно) уезжает сам: мама не едет и не платит', r);
+      check(!r.none && r.m && !r.m.part.includes(r.ids.sis) && r.m.part.includes(r.ids.half), '1б. общая сестра остаётся с мамой, сын отца от другой семьи — с ним', r);
+      check(!r.none && r.m2 && r.m2.part.includes(r.ids.mom) && !r.m2.part.includes(r.ids.dad) && !r.m2.parts.includes(r.ids.dad) && !r.hold.includes(r.ids.dad), '1в. отец на заработках: мама переезжает без него, его деньги не откладываются', r);
+      check(!r.none && r.m3 === false, '1в. сам затеявший на заработках — переезд не начинается (420)', r);
+      check(!r.none && Array.isArray(r.o502) && r.o502.includes(r.ids.dad), '1г. 502: группа переезда ради трейни — без родителя на заработках', r);
+      check(errors.length === 0, '1б. без ошибок страницы', errors);
       await ctx.close();
     }
 
@@ -226,6 +275,30 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
       });
       check(r.q === 'kids531' && /Забрать детей/.test(r.head), '6. после срока — окно «Забрать детей · Имя»', r);
       check(r.w === 'player' && r.with === false && /снова живёт с вами/.test(r.rec), '6. договорились — ребёнок снова с вами, дело 275.81 у вас', r);
+      // 6б (по проверке): второй срок — дети снова у второго родителя; после выхода окно приходит снова.
+      const r2 = await ev(pg, () => {
+        const id = Object.keys(s.div27581.c)[0], c = s.div27581.c[id];
+        c.w = id; c.how = 'jail513'; c.st = 'done'; c.done = s.clock.ticks; s.pending = [];
+        for (const k of c.kids) { const p = s.people.find(x => x.id === k); const E = s.people.find(x => x.id === id); if (p && E) p.country = E.country; }
+        s.clock.ticks += 2; s.grey513.out.q1 = s.clock.ticks - 1;
+        backMonth531();
+        return { q: (s.pending[0] || {}).type, kb: s.fix531?.kb?.[id] };
+      });
+      check(r2.q === 'kids531', '6б. второй срок: после выхода окно «Забрать детей» приходит снова', r2);
+      // 6в: окно ждёт семейных окон других сборок, а сборки со своими списками видят его (как 523).
+      const r3 = await ev(pg, () => {
+        const out = {};
+        s.pending = [{ type: 'kids531', e: 'x', t: s.clock.ticks }];
+        out.b446 = typeof busyRe446 === 'function' ? busyRe446().test('kids531') : null;
+        out.f410 = typeof famWaits410 === 'function' ? !!famWaits410() : null;
+        out.fam = cfg478.fam.test('kids531');
+        s.pending = []; s.director277 = s.director277 || {}; const g = s.director277.g = s.director277.g || {}; const h0 = g.held;
+        g.held = [{ q: { type: 'care447' } }];
+        out.wait = famWait531();
+        g.held = h0 || [];
+        return out;
+      });
+      check(r3.fam && r3.b446 !== false && r3.f410 !== false && r3.wait === true, '6в. окно 531 — семейное в обе стороны (cfg478.fam, 446, 410; ждёт окна у шлюза)', r3);
       check(errors.length === 0, '6. без ошибок страницы', errors);
       await ctx.close();
     }
@@ -263,6 +336,41 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
       check(!r.leave1 && /умерла/.test(r.end) && /раньше срока/.test(r.end), '7. запись «Отпуск по уходу закончился» — раньше срока', r);
       check(r.F && r.fact && r.F[0] === r.fact[0] && r.F[1] === r.fact[1], '7. прогноз = факт два месяца', r);
       check(errors.length === 0, '7. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 7б–7в (по проверке): ответ ещё не пришёл, а человека уже нет; смерть посреди оплаченного месяца ----------
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { country: 'jp', seed: 5318, flags: ['__care520On'] });
+      const r = await ev(pg, () => {
+        const out = {}; window.gate276 = () => true; try { thought277.auto.base = 0; } catch (e) {}
+        __adult(42); s.people = s.people.filter(p => !['Партнер', 'Друг', 'Знакомый', 'Знакомство'].includes(p.role));
+        s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.5); s.workHours = 40;
+        try { activateHome(); moveHome('rent', residenceCity(), 'center'); } catch (e) {} __close(); s.cash = c().cost * 8;
+        let m = s.people.find(p => p.role === 'Мать' && p.alive); if (!m) { m = person('Мать', 90, 'f', s.country); m.role = 'Мать'; s.people.push(m); }
+        m.age = 90; m.alive = true; m.country = s.country; m.city18 = residenceCity(); m.bond = 70; m.bio27 = m.bio27 || {}; m.bio27.health = 30; updateAging58(m);
+        const a = m.aging58; a.care = { mode: 'self', helper: null, hours: Math.max(8, a.need), fee: 0, country: m.country, city: m.city18, status: 'active', until: s.clock.ticks + 600, lastPaid: -1 };
+        s.job.company18 = undefined; company18(); s.job.company18.months = 30; s.job.company18.size = 'large';
+        __month();
+        out.ok = typeof ask520 === 'function' && ask520(6);
+        out.ask = !!s.hours302?.ask && !s.hours302?.leave;
+        m.alive = false; m.died54 = { tick: s.clock.ticks };
+        s.cash = c().cost * 8;
+        const F = forecast27514(4), fact = [], ben = [];
+        const R = Math.random; let a2 = 9; Math.random = () => { a2 = (a2 * 9301 + 49297) % 233280; return .1 + .89 * a2 / 233280; };
+        try { for (let k = 0; k < 4; k++) { __month(); fact.push(s.cash); ben.push(!!s.hours302?.leave); } } finally { Math.random = R; }
+        out.F = F.map(f => Math.round(f.cash)); out.fact = fact.map(Math.round); out.leaveByMonth = ben;
+        // 7в: отпуск идёт, человек умер посреди уже оплаченного месяца (после begin302) — этот месяц остаётся отпуском.
+        const z = s.hours302; z.leave = { co: co302(s.job), from: s.clock.ticks - 1, n: 4, t: s.clock.ticks - 1, care520: { pid: m.id, pay: .5, amt: 100, cc: s.country, law: 1 } };
+        z.tick = s.clock.ticks;
+        out.nowT = leaveNow302(s.clock.ticks); out.nowT1 = leaveNow302(s.clock.ticks + 1); out.endT1 = leaveEnd302(s.clock.ticks + 1);
+        z.leave = null;
+        return out;
+      });
+      check(r.ok && r.ask, '7б. просьба об отпуске по уходу подана, ответ ещё не пришёл', r);
+      check(r.F && r.fact && r.F.every((v, i) => v === r.fact[i]), '7б. человека не стало до ответа: прогноз = факт 4 месяца (месяц ответа — отпуск, дальше работа)', r);
+      check(r.leaveByMonth && r.leaveByMonth[0] === true && r.leaveByMonth[1] === false, '7б. отпуск — только месяц ответа', r);
+      check(r.nowT === true && r.nowT1 === false && r.endT1 == null, '7в. умер посреди оплаченного месяца: этот месяц — отпуск, следующий — нет', r);
+      check(errors.length === 0, '7б. без ошибок страницы', errors);
       await ctx.close();
     }
 
@@ -317,12 +425,17 @@ async function page(browser, { country = 'ru', seed = 531, gender = 'f', on = tr
         s.birthMonth = (s.clock.month + 3) % 12; s.cash = countries[s.country].cost * 5;
         window.createIncident56 = () => null;
         __month();
-        const F = forecast27514(6), fact = [], lines = [], flines = [];
+        const F = forecast27514(6), fact = [], lines = [], flines = [], same = [];
         for (let k = 1; k <= 6; k++) { const L = at27514(k, lines27514); flines.push((L.out || []).map(x => x.id + ':' + Math.round(x.v)).join(',')); }
-        for (let k = 0; k < 6; k++) { const L0 = lines27514(); __month(); fact.push(s.cash); lines.push(JSON.stringify(s.chg351?.cash?.out || null)); }
-        return { d: F.map((f, i) => Math.round(fact[i] - f.cash)), flines, lines, hh: s.people.filter(p => p.cohabit || p.role === 'Партнер').map(p => p.role + ':' + p.cohabit) };
+        // 531 по проверке: живёте у мамы; её работа — случайное событие людей мира (family27), прогноз его не знает. Со
+        // страницей, родившейся правда с 18 лет, мама в январе становится курьером — счета быта ниже на 62 € (та самая находка
+        // 479): деньги родителя выросли. Сравниваются месяцы до смены её работы.
+        const host = () => { const d = typeof parentLiving17 === 'function' ? parentLiving17() : null, p = d ? living(d.parentId) : null; return p ? JSON.stringify(p.bio27?.job || null) : ''; };
+        const job0 = host();
+        for (let k = 0; k < 6; k++) { same.push(host() === job0); __month(); fact.push(s.cash); lines.push(JSON.stringify(s.chg351?.cash?.out || null)); }
+        return { d: F.map((f, i) => Math.round(fact[i] - f.cash)), same, flines, lines, hh: s.people.filter(p => p.cohabit || p.role === 'Партнер').map(p => p.role + ':' + p.cohabit) };
       });
-      check(r && r.d && r.d.every(x => Math.abs(x) <= 2), '12. de 4793, все системы: прогноз = факт 6 месяцев (находка 479 не воспроизводится)', r);
+      check(r && r.d && r.same && r.same.filter(Boolean).length >= 4 && r.d.every((x, i) => !r.same[i] || Math.abs(x) <= 2), '12. de 4793, все системы: прогноз = факт, пока у родителя, с которым живёте, та же работа (находка 479 — смена работы мамы)', r);
       check(errors.length === 0, '12. без ошибок страницы', errors);
       await ctx.close();
     }
