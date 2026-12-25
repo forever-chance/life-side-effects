@@ -124,7 +124,7 @@ async function page(browser, { country = 'de', seed = 440, gender = 'f', index =
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof440-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || src && !/^(let|var) /m.test(src), '0. без верхних let/var (проба 351)');
       check(BASE || /(Текущая сборка —|до неё) 440/.test(D('CLAUDE.md')) && /Профессии, шаг 4 — сервис с 440/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-440.txt')), '0. CLAUDE.md, CHANGES-440.txt');
-      check(BASE || /name:'4(4\d|[5-9]\d)'/.test(D('launch414-data.js')), '0. build414 — 440');
+      check(BASE || /name:'(?:4(4\d|[5-9]\d)|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 440');
       const data = BASE ? null : eval(D('prof440-data.js').replace(/^'use strict';/, '') + ';({P:prof440Profs,L:prof440Ladder,O:prof440Org,C:circleProjects440})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof440Profs — ровно 16 профессий', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.L[id].length === 3 && data.O[id] && data.C[id] && data.C[id].length === 3), '0. у каждой — лестница, работодатель и три проекта у коллег');
