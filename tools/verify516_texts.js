@@ -99,7 +99,7 @@ async function page(browser, { country = 'ru', seed = 516, gender = 'f', on = tr
         const cp = { id: 'camp-t', child: p.id, kind: 'domestic', country: s.country, home: s.country, city: residenceCity(), fee: 34567, status: 'away', departure: s.clock.ticks, departed: s.clock.ticks, ends: s.clock.ticks + 1, paid: true,
           v307: { sid: 'x', kind: 'sport', fmt: 'stay', name: 'Сосны', place: residenceCity(), season: 'summer', forced: false, friend: null } };
         family54().camps.push(cp);
-        const w = callWin307({ campId: cp.id, personId: p.id });
+        const w = win307.call307({ campId: cp.id, personId: p.id });
         const labels = w.opts.map(o => o.label), hints = w.opts.map(o => o.hint);
         s.log = []; __room(); w.opts[0].fn();
         const e = s.log.find(x => /^Домой раньше · /.test(x.title));
@@ -144,6 +144,21 @@ async function page(browser, { country = 'ru', seed = 516, gender = 'f', on = tr
       check(work.declined?.title === 'Предложение отклонено' && work.declined.text.includes(work.m[0]) && work.declined.text.includes(work.m[1]) && /^Вы отказались от прибавки: на месте «Повар» предлагали/.test(work.declined.text), '1. отказ от предложения руководителя: что предлагали и сколько', work.declined);
       check(work.contract?.title === 'Договор продлён' && /до конца [а-я]+ \d{4}/.test(work.contract.text), '1. договор продлён — до какого месяца', work.contract);
       check(work.quit?.title === 'Вы покинули компанию' && work.quit.text.includes('«Повар»') && work.quit.text.includes(work.co) && /проработав там/.test(work.quit.text), '1. увольнение — должность, где, сколько проработали', work.quit);
+      // Подростковые пробы 289: «как в прошлый раз» — когда и что было; подсказки — чем грозит и когда привычка.
+      const teen = await ev(pg, () => {
+        const f = __mk('Друг', 15, 'f', {}); f.name = 'Цзяньцзюнь Ли';
+        const st = child289(); st.tries.drink = { n: 1, first: s.clock.ticks - 3, last: s.clock.ticks - 3, out: 'try-13' };
+        const h = habits78().drink; h.strength = 1; h.used = s.clock.ticks - 3;
+        const age = s.age; s.age = 16;
+        const w = win289.try289({ type: 'try289', scene: 'try-06', kind: 'drink', t: s.clock.ticks, personId: f.id });
+        const w1 = win289.try289({ type: 'try289', scene: 'try-01', kind: 'smoke', t: s.clock.ticks, personId: f.id });
+        s.age = age;
+        return { text: w?.text, labels: w?.opts.map(o => o.label), hints: w?.opts.map(o => o.hint), h1: w1?.opts?.[0]?.hint, when: dIn367(s.clock.ticks - 3) };
+      });
+      check(teen.text && teen.text.includes(teen.when) && /тошнило в чужой ванной/.test(teen.text) && /1-я проба/.test(teen.text), '1. «Ты в субботу идёшь?»: когда и что было в прошлый раз', teen);
+      check(teen.labels && teen.labels.join('|') === 'Пойти и как все|Пойти, но без выпивки|Остаться дома', '1. «Ты в субботу идёшь?»: подписи кнопок прежние', teen.labels);
+      check(teen.hints && /второй раз выпить уже проще/.test(teen.hints[0]) && /привычкой/.test(teen.hints[0]) && /\d+\s*%/.test(teen.hints[0]) && /пробы не будет/.test(teen.hints[1]), '1. «Пойти и как все»: чем грозит и когда привычка', teen.hints);
+      check(teen.h1 && /родители узнают — около \d+\s*%/.test(teen.h1), '1. «За гаражами»: «родители могут узнать» — с числом', teen.h1);
       // Решение героя 382 по офферу — место, работодатель, зарплата.
       const self = await ev(pg, () => {
         const K = char382Kinds.jobOffer, it = { ref: { kind: 'job', id: 'a1' }, title: 'Предложение · Бариста', q: { id: 'a1', vacancy: { title: 'Бариста', employer: 'Кофейня «Зерно»', salary: 480000 } } };

@@ -127,6 +127,7 @@ const R516=[
  ['docs.studyPermit',/^Учебный ВНЖ продлён$/,null,()=>{const c=ctx516('task');const x=s?.path16;const a=c?.t&&(x?.permitApplications||[]).find(y=>y.id===c.t.application);const p=a&&(x.permits||[]).find(y=>y.documentId45===a.renewDocument45);const d=p?.expires!=null?mon516(p.expires-1):null;return d?{t:fill516(T516.docs.studyPermit,{D:'конца '+d})}:null;}],
  ['docs.scholarship',/^Заявка на стипендию закрыта$/,null,()=>{const W=T516.docs.scholarshipWhy;const tr=s?.studyTrack;return {t:fill516(T516.docs.scholarship,{W:tr&&tr.financed?W.paid:W.other})};}],
  ['incident.late',/^Помощь организована с задержкой$/,null,()=>{const j=s?.incidents56?.injury;const d=j?.ends!=null?mon516(j.ends-1):null;return d?{t:fill516(T516.incident.late,{D:'конца '+d})}:null;}],
+ ['teen.caught',/^Поймали$/,/^Завуч нашла вас с компанией за гаражами\. Пока ничего не решено, но родителям, скорее всего, позвонят\./,(e,m)=>({t:T516.teen.caught+e.text.slice(m[0].length)})],
  ['incident.bike',/^Ответ на заявление$/,null,()=>{const L=s?.incidents56?.events||[];const q=[...L].reverse().find(x=>x.kind==='bikeTheft'&&x.followed);let v=null;try{v=q&&vehicle56(q.vehicle);}catch(e){}let name=null;try{name=v&&vehicleModel56(v.model)?.name;}catch(e){}return name?{t:fill516(T516.incident.bike,{X:name})}:null;}]
 ];
 function swap516(e){
@@ -204,3 +205,44 @@ wrap516('childRequestMenu55',f=>function(id,...r){
  };
  try{return f.call(this,id,...r);}finally{show=old;}
 });
+
+// ---------- Подростковые пробы 289: что было в прошлый раз и чем грозит (числа — из child289Cfg, как в doTry289) ----------
+function teenFound516(scene,kind,first){
+ const F=child289Cfg.found;
+ if(kind==='smoke'){if(scene==='try-02')return F.base;return scene==='try-01'?.15+.85*F.smell:F.smell;}
+ const sick=first?.2:.15;return sick*F.sick+(1-sick)*F.base;
+}
+function teenHabit516(kind){
+ const T=T516.teen;let h=null;try{h=habits78()[kind];}catch(e){h=null;}
+ const t=tick516(),win=child289Cfg.habit.teenWindow;
+ const repeated=!!h&&h.used!=null&&t-h.used<=win&&(h.strength||0)>0;
+ const next=repeated?(h.strength||0)+1:Math.max(h?.strength||0,1);
+ if(next<=1&&!repeated)return T.habitOne;
+ const o={V:T.verb[kind],H:T.noun[kind]};
+ if(next>=3)return fill516(T.habitNow,o);
+ const left=3-next;return fill516(T.habitLeft,Object.assign(o,{L:left===1?'одна такая проба':'две такие пробы'}));
+}
+wrap516('winTry289',f=>function(q,...r){/* окно открывает таблица win289 (ниже ей подставлена эта обёртка) */
+ const w=f.call(this,q,...r);
+ if(!w||!on516()||!q)return w;
+ try{
+  const T=T516.teen,st=s.child289||{},tr=st.tries?.[q.kind],first=!tr?.n,o=w.opts||[],N=q.personId?living(q.personId):null;
+  const P=pct516(teenFound516(q.scene,q.kind,first));
+  const join=(a,b)=>a?a+' · '+b:b;
+  if(q.scene==='try-06'&&tr?.last!=null){
+   let when='';try{when=typeof dIn367==='function'?dIn367(tr.last):'';}catch(e){when='';}
+   const out=T.out[tr.out];
+   if(when&&N)w.text=out?fill516(T.again,{p:N,N:nm516(N)||N.name,W:when,O:out,K:tr.n}):fill516(T.againNoOut,{p:N,N:nm516(N)||N.name,W:when,X:T.what[q.kind]});
+   if(o[0])o[0].hint=teenHabit516(q.kind)+' · '+fill516(T.found,{P:pct516(teenFound516('try-06',q.kind,false))});
+   if(o[1])o[1].hint=T.without;
+  }
+  if(q.scene==='try-01'&&o[0])o[0].hint=fill516(T.h01,{P})+' · '+teenHabit516('smoke');
+  if(q.scene==='try-02'&&o[0])o[0].hint=T.h02+' · '+teenHabit516('smoke')+' · '+fill516(T.found,{P});
+  if(q.scene==='try-03'&&o[0])o[0].hint=T.h03+' · '+fill516(T.found,{P})+' · '+teenHabit516('drink');
+  if(q.scene==='try-04'&&o[0])o[0].hint=join(o[0].hint,fill516(T.found,{P})+' · '+teenHabit516('drink'));
+ }catch(e){}
+ return w;
+});
+// Окна очереди 307 и 289 открываются через таблицы win307 / win289, где лежит прежняя функция, — подставить обёртки.
+try{if(typeof win307==='object'&&win307&&B516.callWin307)win307.call307=callWin307;}catch(e){}
+try{if(typeof win289==='object'&&win289&&B516.winTry289)win289.try289=winTry289;}catch(e){}
