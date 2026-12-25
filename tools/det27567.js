@@ -20,13 +20,23 @@ async function install(ctx, { seed = null } = {}) {
     if (seed != null) Math.random = gen(seed);
     // Таймеры и кадры берут случайные числа из своего потока: основной поток не зависит от того, сколько раз они сработали.
     const side = gen((seed ?? 27567) ^ 0x5bd1e995);
-    const wrap = f => typeof f !== 'function' ? f : function (...args) { const r = Math.random; Math.random = side; try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; } };
-    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function' && !o.det27567) { window[k] = function (f, ...rest) { return o.call(window, wrap(f), ...rest); }; window[k].det27567 = 1; } }
+    // 507–508 по проверке: между beforeBirth и afterBirth (отдельные вызовы теста) таймеры — прежде всего часы игры
+    // setInterval(()=>pulse(Date.now()),250) — брали Date.now и сдвигали счётчик: под нагрузкой зерно жизни выходило
+    // другим, и сверки «побайтово как без файлов» мигали (verify478 раздел 5). Пока frz, таймеры и кадры видят Date.now
+    // и performance.now, но не двигают их (микрозадачи — продолжение того же вызова, от нагрузки не зависят: как были).
+    let frz = false;
+    const wrap = (f, timer) => typeof f !== 'function' ? f : function (...args) {
+      const r = Math.random; Math.random = side;
+      const fz = frz && timer, dn = Date.now, pn = performance.now;
+      if (fz) { Date.now = () => d; performance.now = () => p; }
+      try { return f.apply(this, args); } finally { if (Math.random === side) Math.random = r; if (fz) { Date.now = dn; performance.now = pn; } }
+    };
+    for (const k of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask']) { const o = window[k]; if (typeof o === 'function' && !o.det27567) { window[k] = function (f, ...rest) { return o.call(window, wrap(f, k !== 'queueMicrotask'), ...rest); }; window[k].det27567 = 1; } }
     let d = T0; Date.now = () => d++;
     let p = 0; performance.now = () => (p += .25);
     window.__now0 = (v = T0) => { d = v; p = 0; };
-    window.__detBirth = (sd = null, v = T0) => { d = v; p = 0; if (sd != null) Math.random = gen(sd); };
-    window.__detAfter = () => { try { window.pulse = function () {}; } catch (e) {} try { if (s && s.clock) s.clock.running = false; } catch (e) {} };
+    window.__detBirth = (sd = null, v = T0) => { d = v; p = 0; frz = true; if (sd != null) Math.random = gen(sd); };
+    window.__detAfter = () => { frz = false; try { window.pulse = function () {}; } catch (e) {} try { if (s && s.clock) s.clock.running = false; } catch (e) {} };
   }, [seed, T0]);
 }
 async function beforeBirth(pg, { seed = null, at = T0 } = {}) { await pg.evaluate(([sd, v]) => window.__detBirth && window.__detBirth(sd, v), [seed, at]); }

@@ -52,13 +52,16 @@ async function page(browser, { country = 'ru', seed = 478, gender = 'f', on = tr
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
   }, [country, gender, age]);
-  await det.beforeBirth(pg, { seed, at: det.T0 + (seed % 1000) * 86400000 });
-  await pg.evaluate(() => {
+  // По проверке 507–508: зерно, «Родиться» и остановка часов — одним вызовом. Между отдельными вызовами часы игры
+  // (pulse раз в 250 мс) берут Date.now, счётчик det сдвигается — под нагрузкой жизнь выходила другой (мигал раздел
+  // «побайтово как без файлов»).
+  await pg.evaluate(([sd, at]) => {
+    window.__detBirth(sd, at);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
-  });
-  await det.afterBirth(pg);
+    window.__detAfter();
+  }, [seed, det.T0 + (seed % 1000) * 86400000]);
   await pg.evaluate(() => {
     s.pending = []; s.clock.running = false;
     if (!window.__keepSave) { window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {}; }

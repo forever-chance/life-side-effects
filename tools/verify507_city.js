@@ -10,6 +10,7 @@
 //  5. Работы мало — резюме отбирают реже (odds299 через ctx299), сокращения чаще (layoffRisk231).
 //  6. Район в моде — новые объявления дороже (housingQuote97).
 //  7. Запись «Стройка у дома» (обычная), строка города 453, раздел «Город сейчас» в 391; отрисовка не пишет в s.
+//  8. По проверке: сокращения 507 — под потолком 334; «Стройку закончили» — не после переезда в другой район.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -49,13 +50,16 @@ async function page(browser, { country = 'ru', seed = 507, gender = 'm', on = tr
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', age); set('gender', gender); set('name', ''); set('familyOrigin17', 'local');
   }, [country, gender, age]);
-  await det.beforeBirth(pg, { seed, at: det.T0 + (seed % 1000) * 86400000 });
-  await pg.evaluate(() => {
+  // По проверке 507–508: зерно, «Родиться» и остановка часов — одним вызовом. Между отдельными вызовами часы игры
+  // (pulse раз в 250 мс) берут Date.now, счётчик det сдвигается — под нагрузкой жизнь выходила другой (мигал раздел
+  // «побайтово как без файлов»).
+  await pg.evaluate(([sd, at]) => {
+    window.__detBirth(sd, at);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
-  });
-  await det.afterBirth(pg);
+    window.__detAfter();
+  }, [seed, det.T0 + (seed % 1000) * 86400000]);
   await pg.evaluate(() => {
     s.pending = []; s.clock.running = false;
     window.save = function () { return true; }; if (typeof flushSave264 === 'function') window.flushSave264 = function () {};
@@ -194,6 +198,41 @@ const setYM = (pg, ym) => ev(pg, ym => { s.year = Math.floor(ym / 12); s.clock.m
       check(r && /стройка у дома/.test(r.line || ''), '7. строка города 453: «стройка у дома»', r && r.line);
       check(r && /Стройка прямо у вашего дома/.test(r.sec || ''), '7. «Жизнь в стране» — раздел «Город сейчас»', r && r.sec);
       check(r && r.still, '7. отрисовка не пишет в s', r);
+    }
+    // ---------- 8. По проверке 507 ----------
+    if (want(8)) {
+      const r = await ev(pg, () => {
+        const cc = s.country, city = residenceCity(), now = nowYM507();
+        let ym = null; for (let m = now; m < now + 1200; m++) if (state507(cc, city, m).jobless) { ym = m; break; }
+        const out = {};
+        if (ym != null) {
+          const keepY = s.year, keepM = s.clock.month; s.year = Math.floor(ym / 12); s.clock.month = ym % 12;
+          s.job = s.job || { title: 'x', salary: 1000, workplace: { country: cc, city } }; s.job.workplace = { ...(s.job.workplace || {}), country: cc, city };
+          const co = { finance: 60, size: 'medium' }, keepF = window.full334;
+          window.full334 = () => true; const lf = layoffRisk231(co), lb = B507.layoffRisk231(co);
+          window.full334 = () => false; const ln = layoffRisk231(co);
+          window.full334 = keepF; s.year = keepY; s.clock.month = keepM;
+          out.full = { lf, lb, ln };
+        }
+        // «Стройку закончили»: переехали в другой район до конца стройки — записи нет; остались — есть.
+        const L = eps507('build', cc, city).filter(e => e.a > now + 1 && e.b - e.a >= 3), e = L[0];
+        if (e) {
+          const other = cityAreas288(city).find(a => a.id !== e.area);
+          const go = (stay) => {
+            s.age = 30; s.housing.area = e.area; s.housing.city = city; delete s.city507;
+            s.year = Math.floor((e.a - 1) / 12); s.clock.month = (e.a - 1) % 12; s.clock.ticks += 1; __room(); month507();
+            s.year = Math.floor(e.a / 12); s.clock.month = e.a % 12; s.clock.ticks += 1; __room(); month507();
+            if (!stay && other) s.housing.area = other.id;
+            const n0 = s.log.length;
+            s.year = Math.floor(e.b / 12); s.clock.month = e.b % 12; s.clock.ticks += 1; __room(); month507();
+            return s.log.slice(0, s.log.length - n0).map(x => x.title);
+          };
+          out.moved = go(false); out.stayed = go(true); out.other = !!other;
+        }
+        return out;
+      });
+      check(r && (!r.full || Math.abs(r.full.lf - r.full.lb) < 1e-12 && r.full.ln > r.full.lb), '8. работы мало: при полном потолке 334 сокращения прежние', r && r.full);
+      check(r && (!r.other || !r.moved.includes('Стройку закончили')) && r.stayed && r.stayed.includes('Стройку закончили'), '8. «Стройку закончили» — только у того, кто живёт всё там же', r);
     }
     check(P.errors.length === 0, 'без ошибок страницы', P.errors);
     await P.ctx.close();

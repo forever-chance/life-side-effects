@@ -150,6 +150,8 @@ if (B507.layoffRisk231) layoffRisk231 = function (...a) {
  const r = B507.layoffRisk231.apply(this, a);
  try {
   if (!live507() || !(r > 0)) return r;
+  // 507 по проверке: сокращения чаще — только пока потолок ударов 334 не полон (как 508).
+  try { if (typeof full334 === 'function' && full334()) return r; } catch (e) {}
   const w = s?.job?.workplace; if (!w) return r;
   const cc = w.country || s.country; if (plantNow507(cc, w.city)) return r;
   const st = state507(cc, w.city); if (!st.jobless) return r;
@@ -245,7 +247,13 @@ function month507() {
   if (rec507(fill507(ti, o), fill507(tx, o))) n++;
  }
  for (const k of Object.keys(z.seen)) if (!K[k]) {
-  if (k.startsWith('build|') && n < C507.rec.max) { const [ti, tx] = X507.rec.buildEnd; if (rec507(ti, tx)) n++; }
+  // 507 по проверке: «Стройку закончили» — только если стройка правда кончилась, а вы живёте всё там же (переехали —
+  // ключ уходит тихо: стройка у прежнего дома идёт дальше).
+  if (k.startsWith('build|') && n < C507.rec.max) {
+   const parts = k.split('|'), a = parts.pop(), area = parts.slice(1).join('|'), H = homeArea507(); // id района — «Город|N»
+   const ended = H && H.id === area && !eps507('build', st.cc, st.city).some(e => e.area === area && String(e.a) === a && st.ym < e.b);
+   if (ended) { const [ti, tx] = X507.rec.buildEnd; if (rec507(ti, tx)) n++; }
+  }
   delete z.seen[k];
  }
 }

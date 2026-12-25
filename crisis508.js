@@ -15,7 +15,7 @@
 // Отрисовка не пишет в s, Math.random не тратится, верхних let/var нет.
 
 const B508 = {};
-for (const k of ['autonomousMonth', 'hazard312', 'layoffRisk231', 'transport16', 'commuteMinutes', 'schedule23', 'rtoStart336',
+for (const k of ['autonomousMonth', 'hazard312', 'layoffRisk231', 'transport16', 'commuteMinutes', 'vehicleCost56', 'schedule23', 'rtoStart336',
  'childWeek27526', 'gradeTerm', 'facts391', 'cityLine453', 'candidateList2771', 'still2771', 'acts2771', 'transformLife274'])
  B508[k] = typeof window[k] === 'function' ? window[k] : null;
 const C508 = cfg508, X508 = T508;
@@ -99,10 +99,17 @@ if (B508.commuteMinutes) commuteMinutes = function (...a) {
  try { if (lockHome508()) return 0; } catch (e) {}
  return B508.commuteMinutes.apply(this, a);
 };
-function kidsHome508() {
+// 508 по проверке: бензин на дорогу до работы (переменная часть vehicleCost56 — только у машины, на которой вы ездите на
+// работу) в карантин не тратится — работаете из дома. Строка «Машина и транспорт», прогноз и месяц — одна функция.
+if (B508.vehicleCost56) vehicleCost56 = function (v, ...a) {
+ const k = B508.vehicleCost56.call(this, v, ...a);
+ try { if (k && k.variable > 0 && v && v.owner === 'player' && lockHome508()) return { ...k, variable: 0, total: k.fixed }; } catch (e) {}
+ return k;
+};
+function kidsHome508(max = 11) {
  try {
   const city = typeof residenceCity === 'function' ? residenceCity() : '';
-  return (s.people || []).filter(p => p.alive && p.age >= 6 && p.age <= 11 && (p.role === 'Ребенок' || (p.bio27?.parents || []).includes('player'))
+  return (s.people || []).filter(p => p.alive && p.age >= 6 && p.age <= max && (p.role === 'Ребенок' || (p.bio27?.parents || []).includes('player'))
    && (p.city18 || city) === city && (p.country || s.country) === s.country && !(typeof with27581 === 'function' && with27581(p))).length;
  } catch (e) { return 0; }
 }
@@ -126,7 +133,7 @@ if (B508.rtoStart336) rtoStart336 = function (...a) {
 if (B508.childWeek27526) childWeek27526 = function (p, ...a) {
  const w = B508.childWeek27526.call(this, p, ...a);
  try {
-  if (!live508() || !w || !(w.road > 0) || !here508().lock) return w;
+  if (!live508() || !w || !(w.road > 0) || !crisis508(p?.country || s.country).lock) return w;
   const r = w.road;
   return { ...w, road: 0, free: w.free + r, slack: w.slack + r, base: w.base + r, dist508: true };
  } catch (e) { return w; }
@@ -134,8 +141,16 @@ if (B508.childWeek27526) childWeek27526 = function (p, ...a) {
 if (B508.gradeTerm) gradeTerm = function (a, personId, kind, ...r) {
  const out = B508.gradeTerm.call(this, a, personId, kind, ...r);
  try {
-  if (live508() && kind === 'school' && a && Number.isFinite(a.grades) && here508().lock)
-   a.grades = Math.max(0, a.grades - C508.school.grade);
+  if (live508() && kind === 'school' && a && Number.isFinite(a.grades)) {
+   // 508 по проверке: карантин — страны, где учится ребёнок; ушёл из школы 452 — оценки не меняются; уговор 275.61
+   // («подтянет — N%») приводится к плану ещё раз: показанный шанс = исход.
+   const kid = personId === 'self' ? null : (typeof living === 'function' ? living(personId) : null);
+   const P = personId === 'self' ? s : kid;
+   if (P && !P.school?.left452 && crisis508(kid ? kid.country || s.country : s.country).lock) {
+    a.grades = Math.max(0, a.grades - C508.school.grade);
+    if (kid && kid.school === a && kid.age < 18 && typeof planFix27561 === 'function') planFix27561(kid);
+   }
+  }
  } catch (e) {}
  return out;
 };
@@ -154,8 +169,11 @@ if (B508.layoffRisk231) layoffRisk231 = function (...a) {
  const r = B508.layoffRisk231.apply(this, a);
  try {
   if (!live508() || !(r > 0) || full508()) return r;
-  const st = here508();
-  const k = st.epi ? C508.layoff.epi : st.rec ? C508.layoff.rec : 0;
+  const st = crisis508(s?.job?.workplace?.country || s.country);
+  // 508 по проверке: в год спада сокращения уже чаще от 507 («работы мало» в год спада — во всех городах страны):
+  // второй раз за ту же рецессию не множим.
+  const rec507 = typeof live507 === 'function' && live507();
+  const k = st.epi ? C508.layoff.epi : st.rec && !rec507 ? C508.layoff.rec : 0;
   return k ? r * (1 + k) : r;
  } catch (e) { return r; }
 };
@@ -188,7 +206,8 @@ function illMonth508(z, st, t) {
  for (const p of circle508()) {
   if (n >= C508.ill.max) break;
   const age = fin508(p.age);
-  if (age < C508.ill.mid || p.parentHealth143?.status === 'active' || (p.crisis508 && p.crisis508.ill === st.epi.id)) continue;
+  // 508 по проверке: уже есть болезнь в любом состоянии (деменция и сердце — «стабильно», рак — ремиссия) — не затирать.
+  if (age < C508.ill.mid || p.parentHealth143?.kind || (p.crisis508 && p.crisis508.ill === st.epi.id)) continue;
   const P = age >= C508.ill.old ? C508.ill.p.old : C508.ill.p.mid;
   if (h508('ill|' + p.id + '|' + t) >= P) continue;
   (p.crisis508 ??= {}).ill = st.epi.id;
@@ -196,6 +215,15 @@ function illMonth508(z, st, t) {
  }
 }
 function jobOf508(p) { return p.bio27 ? p.bio27.job : p.agency55?.job; }
+// 508 по проверке: работа у вас (штат своего дела, совладелец, труппа 317) и контракт за границей 410 — не их «работа
+// в стране», её 508 не отнимает.
+function heroWork508(p) {
+ try {
+  for (const b of (typeof bzOwned272 === 'function' ? bzOwned272() : []) || []) if ((b.staff155 || []).includes(p.id) || b.partner158?.id === p.id) return true;
+ } catch (e) {}
+ try { if (typeof episode410 === 'function' && episode410(p)) return true; } catch (e) {}
+ return false;
+}
 function jobMonth508(z, st, t) {
  const kind = st.epi ? 'epi' : st.rec ? 'rec' : null; if (!kind) return;
  const ep = kind === 'epi' ? 'e' + st.epi.id : 'r' + Math.floor(st.ym / 12);
@@ -203,14 +231,15 @@ function jobMonth508(z, st, t) {
  for (const p of circle508()) {
   if (n >= C508.job.max) break;
   const age = fin508(p.age);
-  if (age < C508.job.age[0] || age > C508.job.age[1] || !jobOf508(p) || (p.crisis508 && p.crisis508.job === ep)) continue;
+  if (age < C508.job.age[0] || age > C508.job.age[1] || !jobOf508(p) || (p.crisis508 && p.crisis508.job === ep) || heroWork508(p)) continue;
   if (h508('job|' + p.id + '|' + t) >= C508.job.p[kind]) continue;
   (p.crisis508 ??= {}).job = ep;
   if (p.bio27) p.bio27.job = null; else if (p.agency55) p.agency55.job = null;
   p.occupation = 'Поиск работы';
   const R = X508.rec, text = fill508(R.job[1], { N: p.name, W: R.jobWhy[kind] }, p.gender);
   try { (p.bio27?.history || p.agency55?.history)?.push({ tick: t, text }); } catch (e) {}
-  try { if (typeof close350 === 'function' && close350(p)) rec508(fill508(R.job[0], { N: p.name }), text); } catch (e) {}
+  // 508 по проверке: запись — с того же возраста, что «Эпидемия» и «Карантин» (у младенца в «Истории» её не было).
+  try { if (fin508(s.age) >= C508.rec.age && typeof close350 === 'function' && close350(p)) rec508(fill508(R.job[0], { N: p.name }), text); } catch (e) {}
   n++;
  }
 }
@@ -233,7 +262,7 @@ function month508() {
   if (st.lock && adult) {
    let tx = R.lock[1];
    if (lockHome508()) tx += R.lockRemote;
-   if ((s.age >= 6 && s.age < 18) || kidsHome508()) tx += R.lockSchool;
+   if ((s.age >= 6 && s.age < 18) || kidsHome508(17)) tx += R.lockSchool;
    rec508(fill508(R.lock[0], { C }), tx);
   } else if (!st.lock && adult) rec508(...R.lockEnd);
   z.lock = !!st.lock;
@@ -254,11 +283,26 @@ if (B508.transformLife274) transformLife274 = function (F, O, ...r) {
 };
 
 // ---------- Окно «Карантин» ----------
+// 508 по проверке: «навещать» — того, с кем вы не живёте (у родителей «навещать маму» — странно), не под стражей.
+function apart508(p) {
+ try { if (typeof livesWith75 === 'function' && livesWith75(p)) return false; } catch (e) {}
+ try { if (typeof jailed303 === 'function' && jailed303(p)) return false; } catch (e) {}
+ return true;
+}
+function elders508() { return (s.people || []).filter(p => p.alive && X508.sc.roleA[p.role] && apart508(p)); }
 function parent508() {
  const city = typeof residenceCity === 'function' ? residenceCity() : '';
- const L = (s.people || []).filter(p => p.alive && X508.sc.roleA[p.role] && (p.country || s.country) === s.country);
+ const L = elders508().filter(p => (p.country || s.country) === s.country);
  return L.find(p => (p.city18 || city) === city) || null;
 }
+// Почему навещать некого: кто из старших живёт отдельно — тот и назван («Бабушка живёт в другой стране»).
+function noVisit508() {
+ const S = X508.sc, p = elders508()[0];
+ if (!p) return S.visitNobody;
+ return fill508((p.country || s.country) === s.country ? S.visitNo : S.visitAbroad, { R: S.roleN[p.role] || p.role });
+}
+// Заразить можно только того, у кого ещё нет болезни (деменция «стабильно», ремиссия не затираются) и кому от 60.
+function canSick508(p) { return !!p && fin508(p.age) >= C508.ill.mid && !p.parentHealth143?.kind; }
 function waits508() {
  try { if (typeof famWait478 === 'function' && famWait478()) return true; } catch (e) {}
  return (s.pending || []).some(q => q?.type === 'crisis508') || (s.director277?.g?.held || []).some(h => h?.q?.type === 'crisis508');
@@ -278,10 +322,10 @@ function apply508(q, how) {
  if (how === 'home') { s.mood = cl(fin508(s.mood, 50) + F.home.mood); s.clock.fatigue = cl(fin508(s.clock.fatigue) + F.home.fat); return rec508(...S.home); }
  if (how === 'help') { s.mood = cl(fin508(s.mood, 50) + F.help.mood); s.clock.fatigue = cl(fin508(s.clock.fatigue) + F.help.fat); return rec508(...S.help); }
  const p = parent508(); if (!p) return false;
- const ok = roll508(q) < C508.win.visit;
+ const ok = !canSick508(p) || roll508(q) < C508.win.visit; // 508 по проверке: шанс — только у того, кого можно заразить
  const o = { N: p.name, D: X508.sc.roleD[p.role] || '' };
  if (ok) { try { if (typeof calm282 === 'function') calm282(() => rel(p, { affection: F.visit.bond, trust: 1 })); else rel(p, { affection: F.visit.bond }); } catch (e) {} return rec508(fill508(S.ok[0], o, p.gender), fill508(S.ok[1], o, p.gender)); }
- if (fin508(p.age) >= C508.ill.mid && p.parentHealth143?.status !== 'active') { (p.crisis508 ??= {}).ill = q.k; sickPerson508(p, 'visit'); }
+ (p.crisis508 ??= {}).ill = q.k; sickPerson508(p, 'visit');
  return rec508(fill508(S.no[0], o, p.gender), fill508(S.no[1], o, p.gender));
 }
 function openWin508(q) {
@@ -296,7 +340,8 @@ function openWin508(q) {
  const go = how => () => { if (s.pending[0] !== q) return; s.pending.shift(); apply508(q, how); };
  const opts = [
   { label: S.home, noTry351: true, fn: go('home') },
-  p ? { label: fill508(S.visit, { R: S.roleA[p.role], P }), noTry351: true, fn: go('visit') } : { label: fill508(S.visit, { R: 'родителей', P }), disabled: true, why: S.visitNo, hint: S.visitNo, fn: () => {} },
+  p ? { label: fill508(canSick508(p) ? S.visit : S.visitSafe, { R: S.roleA[p.role], P }), noTry351: true, fn: go('visit') }
+   : { label: S.visitNone, disabled: true, why: noVisit508(), hint: noVisit508(), fn: () => {} },
   { label: S.help, noTry351: true, fn: go('help') }
  ];
  if (typeof nextCard273 !== 'undefined') {
@@ -333,7 +378,7 @@ if (B508.facts391) facts391 = function (cc, o = {}, ...a) {
 function thoughtCands508() {
  const out = [];
  if (!live508() || fin508(s.age) < C508.think.age || !here508().lock) return out;
- const p = (s.people || []).find(x => x.alive && X508.sc.roleA[x.role] && fin508(x.age) >= C508.ill.mid);
+ const p = elders508().find(x => fin508(x.age) >= C508.ill.mid);
  if (!p || typeof meetingsMenu53 !== 'function') return out;
  const L = X508.think, txt = L[Math.floor(h508('th|' + s.clock.ticks) * L.length) % L.length];
  out.push({ src: 'crisis508', key: 'crisis508:' + p.id, w: C508.think.w, make: () => ({ pid: p.id, text: fill508(txt, { N: p.name }, p.gender) }) });
@@ -346,7 +391,7 @@ if (B508.candidateList2771) candidateList2771 = function (...a) {
 };
 if (B508.still2771) still2771 = function (cur, ...a) {
  if (cur?.src !== 'crisis508') return B508.still2771.call(this, cur, ...a);
- try { return live508() && !!here508().lock && !!(s.people || []).find(p => p.id === cur.pid && p.alive); } catch (e) { return false; }
+ try { const p = (s.people || []).find(p => p.id === cur.pid && p.alive); return live508() && !!here508().lock && !!p && apart508(p); } catch (e) { return false; }
 };
 if (B508.acts2771) acts2771 = function (cur, ...a) {
  if (cur?.src !== 'crisis508') return B508.acts2771.call(this, cur, ...a);
