@@ -172,6 +172,65 @@
  } catch (e) {}
 })();
 
+// 489: то же для пачки шага 4 «Транспорт» (пилот, авиадиспетчер, машинист, моряк, водители, бортпроводник…). Направления
+// «Транспорт» в прежней сборке нет — заводится здесь, чтобы подписи направления не падали.
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  if (typeof fields16 === 'object' && fields16 && !fields16.transport) fields16.transport = { name: 'Транспорт', related: ['engineering', 'service'], legacy: [] };
+  var rows = [['pilot','Пилот','transport','vocational',2.2,0.6,40,3],['atc','Авиадиспетчер','transport',null,1.8,0.75,40,3],['aviationtech','Авиатехник','transport','vocational',1.15,0.4,30,3],['traindriver','Машинист','transport','vocational',1.2,0.4,25,2],['seafarer','Моряк торгового флота','transport','vocational',1.3,0.35,20,2],['busdriver','Водитель автобуса','transport','vocational',0.9,0.2,10,2],['truckdriver','Водитель грузовика','transport','vocational',1,0.2,10,2],['drivinginstructor','Инструктор по вождению','transport','vocational',0.9,0.3,20,2],['flightattendant','Бортпроводник','transport',null,0.95,0.55,15,3],['taxidriver','Водитель такси','transport','vocational',0.75,0.15,5,2]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
+// 491: то же для пачки шага 4 «Инженерия и наука» (инженер-строитель, прораб, архитектор, геодезист, геолог, археолог…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['civilengineer','Инженер-строитель','engineering','bachelor',1.4,0.5,35,3],['foreman','Прораб','engineering',null,1.35,0.4,30,3],['architect','Архитектор','engineering','bachelor',1.45,0.65,40,3],['electronicseng','Инженер-электроник','engineering','bachelor',1.45,0.55,40,3],['automationeng','Инженер по автоматизации','engineering','bachelor',1.5,0.55,40,3],['petroleumeng','Инженер-нефтяник','engineering','bachelor',1.8,0.6,40,3],['miningeng','Горный инженер','engineering','bachelor',1.6,0.5,40,3],['processeng','Инженер-технолог','engineering','bachelor',1.35,0.5,35,3],['surveyor','Геодезист','engineering','vocational',1.05,0.35,25,3],['chemtech','Химик-технолог','science','bachelor',1.25,0.5,35,3],['biotech','Биотехнолог','science','bachelor',1.35,0.65,40,3],['geologist','Геолог','science','bachelor',1.4,0.55,35,3],['ecologist','Эколог','science','bachelor',1.1,0.55,30,3],['agronomist','Агроном','science','vocational',1,0.35,25,3],['archaeologist','Археолог','science','bachelor',0.95,0.8,35,3]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+  // 491 (рецензия): стажировка архитектора кончается регистрацией (путь «+ допуск» 295). Прежняя сборка видит
+  // license:false и сделала бы место стажёра самостоятельным без экзамена — как у пачки 346, при lic 'after' нужен допуск.
+  if (typeof licOk305 === 'function' && typeof hasLic305 === 'function') {
+   var lb = licOk305;
+   licOk305 = function (j, T) {
+    var ok = lb.apply(this, arguments);
+    try {
+     if (ok && T && T.lic === 'after' && j && Object.prototype.hasOwnProperty.call(known, j.professionId)) {
+      var cc = T.cc || (j.workplace && j.workplace.country) || s.country;
+      return hasLic305(j.professionId, cc);
+     }
+    } catch (e) {}
+    return ok;
+   };
+  }
+ } catch (e) {}
+})();
+
+// 492: то же для пачки «Профессии: искусство, ИТ, медиа» (веб-разработчик, татуировщик, переводчики, менеджер проектов…).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['mlengineer','Инженер машинного обучения','computing','bachelor',2,0.8,true,50,3],['webdev','Веб-разработчик','computing',null,1.4,0.6,true,25,3],['devops','DevOps-инженер','computing',null,1.9,0.6,true,45,3],['cybersec','Специалист по кибербезопасности','computing','bachelor',1.8,0.65,true,45,3],['repairtech','Мастер по ремонту компьютеров и телефонов','computing',null,0.8,0.3,false,15,2],['tattoo','Татуировщик','arts',null,0.95,0.6,false,25,2],['motion','Моушн-дизайнер','arts',null,1.2,0.65,true,30,3],['interiordesigner','Дизайнер интерьера','arts',null,1.15,0.6,true,30,3],['industrialdesigner','Промышленный дизайнер','arts','bachelor',1.3,0.7,true,40,3],['fashiondesigner','Дизайнер одежды','arts','bachelor',1.15,0.85,false,40,3],['filmproducer','Кинопродюсер','arts',null,1.8,0.9,false,55,4],['stagemakeup','Гримёр','arts','vocational',0.85,0.5,false,25,2],['choreographer','Хореограф','arts',null,1.05,0.75,false,45,2],['vocalist','Вокалист','arts',null,0.95,0.85,false,30,3],['presenter','Ведущий теле- и радиопрограмм','media',null,1.4,0.9,false,50,5],['translator','Письменный переводчик','media','bachelor',1,0.55,true,40,5],['interpreter','Устный переводчик','media','bachelor',1.3,0.7,false,45,5],['prmanager','PR-менеджер','media',null,1.3,0.65,true,35,4],['officemanager','Офис-менеджер','business',null,0.85,0.4,false,10,3],['projectmanager','Менеджер проектов','business',null,1.6,0.65,true,40,4],['banker','Сотрудник банка','business',null,1,0.4,false,20,3],['insurance','Страховой агент','business','vocational',0.95,0.35,false,15,3],['taxconsultant','Налоговый консультант','business',null,1.4,0.5,true,40,4],['salesmanager','Менеджер по продажам','business',null,1.15,0.4,true,15,3],['buyer','Байер','business',null,1.25,0.55,false,35,3],['corplawyer','Юрист компании','law','bachelor',1.7,0.7,true,45,5]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: r[6], license: false, minSkill: r[7], language: r[8], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 474: то же для профессии «Профессиональный спортсмен» (контракт после спортшколы).
 (function () {
  'use strict';
@@ -179,6 +238,20 @@
   if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
   for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === 'athlete') return;
   var known = { athlete: { id: 'athlete', title: 'Профессиональный спортсмен', field: 'education', required: null, salary: 1, competition: 0.85, remote: false, license: false, minSkill: 0, language: 2, growth: 1.6, experience45: 0 } };
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
+// 490: то же для пачки «Право и бизнес» (судья, прокурор, нотариус, финансовый аналитик, аудитор, HR-менеджер, риелтор, дипломат).
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  var rows = [['judge','Судья','law','bachelor',2.3,0.9,false,60,5],['prosecutor','Прокурор','law','bachelor',1.8,0.85,false,55,5],['notary','Нотариус','law','bachelor',2.4,0.9,false,55,5],['finanalyst','Финансовый аналитик','business','bachelor',1.5,0.65,true,45,3],['auditor','Аудитор','business','bachelor',1.4,0.6,false,45,4],['hrmanager','HR-менеджер','business',null,1.35,0.55,true,35,3],['realtor','Риелтор','business','vocational',1.15,0.4,false,15,3],['diplomat','Дипломат','business','bachelor',1.7,0.9,false,55,5]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: r[6], license: false, minSkill: r[7], language: r[8], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
   var base = profession16;
   profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
  } catch (e) {}

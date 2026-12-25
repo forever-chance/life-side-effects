@@ -430,6 +430,10 @@ run verify441_prof.inf node tools/verify441_prof.js
 run verify441_prof env INF=off node tools/verify441_prof.js
 run verify488_prof.inf node tools/verify488_prof.js
 run verify488_prof env INF=off node tools/verify488_prof.js
+run verify489_prof.inf node tools/verify489_prof.js
+run verify489_prof env INF=off node tools/verify489_prof.js
+run verify491_prof.inf node tools/verify491_prof.js
+run verify491_prof env INF=off node tools/verify491_prof.js
 # 443 «Слава I»: мера известности, внимание по уровню, фанаты, слухи и шум.
 run verify443_fame.inf node tools/verify443_fame.js
 run verify443_fame env INF=off node tools/verify443_fame.js
@@ -475,6 +479,9 @@ run verify474_sport env INF=off node tools/verify474_sport.js
 # 476 «Мечты и переломы II»: детская мечта и пересмотр, переломы II на машинерии 379, «А если бы…».
 run verify476_dreams.inf node tools/verify476_dreams.js
 run verify476_dreams env INF=off node tools/verify476_dreams.js
+# 492 «Профессии: искусство, ИТ, медиа» — с индексом и INF=off.
+run verify492_prof.inf node tools/verify492_prof.js
+run verify492_prof env INF=off node tools/verify492_prof.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

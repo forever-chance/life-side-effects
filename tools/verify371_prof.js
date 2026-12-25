@@ -155,10 +155,12 @@ async function page(browser, { country = 'de', seed = 371, gender = 'f', index =
       });
       const a = await get(A.pg), b = await get(B.pg);
       /* 440, 441: следующие пачки (prof440-data.js, prof441-data.js) встают за этой — в сравнении их не считаем */
-      const N441 = (() => { try { return new Set([...D('prof441-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const N441 = (() => { const o = new Set(); for (const f of ['prof441-data.js', 'prof490-data.js' /* 490 */, 'prof492-data.js' /* 492 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const N440 = (() => { try { return new Set([...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
       const N488 = (() => { try { return new Set([...D('prof488-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 488: силовые — тоже за этой */
-      a.ids = a.ids.filter(id => !N441.has(id) && !N440.has(id) && !N488.has(id)); b.ids = b.ids.filter(id => !N441.has(id) && !N440.has(id) && !N488.has(id));
+      const N489 = (() => { try { return new Set([...D('prof489-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 489: пачка транспорта встаёт за 441 */
+      const N491 = (() => { try { return new Set([...D('prof491-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 491: инженерия и наука — тоже за 441 */
+      a.ids = a.ids.filter(id => !N441.has(id) && !N440.has(id) && !N488.has(id) && !N489.has(id) && !N491.has(id)); b.ids = b.ids.filter(id => !N441.has(id) && !N440.has(id) && !N488.has(id) && !N489.has(id) && !N491.has(id));
       const base = b.ids.filter(id => !NEW.includes(id));
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 4 новых — в конце professions16 (после пачки 368), прежние id и порядок те же', a.ids.slice(-6));
       check(BASE || JSON.stringify(base.slice(-NEW368.length)) === JSON.stringify(NEW368), '1. пачка 368 — прямо перед новыми', base.slice(-3));

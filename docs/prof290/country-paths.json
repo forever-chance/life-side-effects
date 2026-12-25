@@ -181,12 +181,36 @@
    "ae": {"entry": "street", "conf": "С", "steps": "студии и кастинги, диплом не обязателен"},
    "ph": {"entry": "street", "conf": "С", "steps": "студии и кастинги, диплом не обязателен"}
   }},
-  "judge": {"default": {"entry": "experience", "conf": "С", "steps": "5 лет юристом, экзамен, число мест"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}, "ke": {"entry": "experience", "conf": "С", "minAge": 25}, "ar": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ae": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ph": {"entry": "experience", "conf": "С", "minAge": 35}}},
-  "notary": {"default": {"entry": "experience", "conf": "Н", "steps": "не во всех странах"}, "countries": {"ru": {"entry": "experience", "conf": "В", "minAge": 25}, "kz": {"entry": "experience", "conf": "С", "minAge": 25}, "ke": {"entry": "experience", "conf": "С", "minAge": 25}, "ar": {"entry": "experience", "conf": "С", "minAge": 28},
-   "ae": {"entry": "experience", "conf": "С", "minAge": 30},
-   "ph": {"entry": "experience", "conf": "С", "minAge": 26}}},
+  "judge": {"default": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, квалификационный экзамен, конкурс на место"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "В", "steps": "5 лет юристом, квалификационный экзамен, конкурс", "minAge": 25},
+   "kz": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, экзамен, конкурс", "minAge": 25},
+   "ke": {"entry": "uni_license", "conf": "С", "steps": "5 лет юристом, отбор", "minAge": 25},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, конкурс", "minAge": 30},
+   "ae": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, отбор", "minAge": 30},
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "10 лет юристом, отбор", "minAge": 35},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "конкурс в Национальную школу магистратуры, 31 мес. учёбы", "minAge": 24},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен с высоким баллом, отбор, три года «судьёй на пробе»", "minAge": 26},
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, год подготовки, отбор в судьи", "minAge": 25},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "конкурс на должность судьи, школа судей", "minAge": 25},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "конкурс в магистратуру", "minAge": 26},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "5 лет юристом, отбор в судьи", "minAge": 30},
+   "us": {"entry": "uni_license", "conf": "С", "steps": "7 лет адвокатом и больше, назначение или выборы", "minAge": 32},
+   "uk": {"entry": "uni_license", "conf": "В", "steps": "7 лет практики, конкурс комиссии по назначениям", "minAge": 32},
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "10 лет адвокатом, назначение", "minAge": 35},
+   "au": {"entry": "uni_license", "conf": "С", "steps": "адвокат с большим стажем, назначение", "minAge": 35},
+   "br": {"entry": "uni_license", "conf": "В", "steps": "3 года юридической практики, конкурс", "minAge": 25},
+   "nl": {"entry": "uni_license", "conf": "С", "steps": "2 года юристом, школа судей", "minAge": 27}
+  }},
+  "notary": {"default": {"entry": "uni_license", "conf": "Н", "steps": "опыт юристом, экзамен, свободное место; не во всех странах"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "В", "steps": "5 лет стажа, из них год стажёром нотариуса, экзамен, конкурс на место", "minAge": 25},
+   "kz": {"entry": "uni_license", "conf": "С", "steps": "стаж юристом, экзамен", "minAge": 25},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "опыт юристом, конкурс на место", "minAge": 28},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "магистратура по нотариату, стажировка, диплом нотариуса", "minAge": 25},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен, три года асессором, конкурс на место", "minAge": 28},
+   "jp": {"entry": "uni_license", "conf": "С", "steps": "назначение из бывших судей и прокуроров", "minAge": 45},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "конкурс на должность нотариуса", "minAge": 26},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "практика у нотариуса, конкурс", "minAge": 27}
+  }},
   "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II)"}}},
   "technician": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II); 399: колледжей с этой специальностью в данных заведений Филиппин нет"}}},
   "electrician16": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA «Электромонтаж» (NC II); 399"}}},
@@ -305,6 +329,146 @@
   "soldier": {"default": {"entry": "after_hire", "conf": "С", "steps": "контракт, учебная часть после найма", "minAge": 18}, "countries": {"ru": {"entry": "after_hire", "conf": "В", "steps": "контракт с 18 лет; без службы по призыву — сначала учебная часть", "minAge": 18}, "us": {"entry": "after_hire", "conf": "В", "steps": "контракт, базовая подготовка после найма", "minAge": 18}, "uk": {"entry": "after_hire", "conf": "В", "steps": "контракт; в жизни с 16 с согласия родителей, в игре — с 18", "minAge": 18}, "fr": {"entry": "after_hire", "conf": "В", "steps": "контракт, учебный центр", "minAge": 18}, "de": {"entry": "after_hire", "conf": "В", "steps": "контракт на срок, базовая подготовка", "minAge": 18}, "kr": {"entry": "after_hire", "conf": "С", "steps": "унтер-офицер по контракту, обычно после срочной службы", "minAge": 18}, "in": {"entry": "after_hire", "conf": "В", "steps": "отбор; с 2022 года новобранцы — по четырёхлетнему контракту", "minAge": 18}}},
   "firefighter": {"default": {"entry": "after_hire", "conf": "С", "steps": "отбор: здоровье и физподготовка; учебный центр после найма", "minAge": 18}, "countries": {"ru": {"entry": "after_hire", "conf": "В", "steps": "отбор и учебный центр пожарной службы", "minAge": 18}, "us": {"entry": "after_hire", "conf": "В", "steps": "пожарная академия и сертификат парамедика после найма", "minAge": 18}, "de": {"entry": "after_hire", "conf": "В", "steps": "сначала рабочая профессия, потом учёба в пожарной части", "minAge": 18}, "uk": {"entry": "after_hire", "conf": "В", "steps": "отбор и обучение в пожарной службе", "minAge": 18}, "fr": {"entry": "after_hire", "conf": "С", "steps": "конкурс профессиональных пожарных", "minAge": 18}}},
   "rescuer": {"default": {"entry": "after_hire", "conf": "С", "steps": "отбор, учебный центр и аттестация спасателя", "minAge": 18}, "countries": {"ru": {"entry": "after_hire", "conf": "В", "steps": "учебный центр и аттестация спасателя", "minAge": 18}, "kz": {"entry": "after_hire", "conf": "С", "steps": "учебный центр и аттестация спасателя", "minAge": 18}}},
-  "securityguard": {"default": {"entry": "course", "conf": "С", "steps": "курс охранника", "minAge": 18}, "countries": {"ru": {"entry": "course_license", "conf": "В", "steps": "курс и удостоверение частного охранника", "minAge": 18}, "us": {"entry": "course_license", "conf": "В", "steps": "курс и разрешение штата на работу охранником", "minAge": 18}, "uk": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия на охранную работу", "minAge": 18}, "de": {"entry": "course_license", "conf": "В", "steps": "экзамен для охраны (с курсом)", "minAge": 18}, "fr": {"entry": "course_license", "conf": "В", "steps": "курс и профессиональная карточка охранника", "minAge": 18}, "es": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен на удостоверение охранника", "minAge": 18}, "za": {"entry": "course_license", "conf": "В", "steps": "курс и регистрация охранника", "minAge": 18}, "ph": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия охранника", "minAge": 18}, "ca": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия провинции", "minAge": 18}, "au": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия штата", "minAge": 18}, "kz": {"entry": "course_license", "conf": "С", "steps": "курс и удостоверение охранника", "minAge": 18}, "nl": {"entry": "course_license", "conf": "С", "steps": "курс и пропуск охранника", "minAge": 18}, "pl": {"entry": "course_license", "conf": "С", "steps": "курс и допуск охранника", "minAge": 18}, "ae": {"entry": "course_license", "conf": "С", "steps": "курс и допуск охранника", "minAge": 18}}}
+  "securityguard": {"default": {"entry": "course", "conf": "С", "steps": "курс охранника", "minAge": 18}, "countries": {"ru": {"entry": "course_license", "conf": "В", "steps": "курс и удостоверение частного охранника", "minAge": 18}, "us": {"entry": "course_license", "conf": "В", "steps": "курс и разрешение штата на работу охранником", "minAge": 18}, "uk": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия на охранную работу", "minAge": 18}, "de": {"entry": "course_license", "conf": "В", "steps": "экзамен для охраны (с курсом)", "minAge": 18}, "fr": {"entry": "course_license", "conf": "В", "steps": "курс и профессиональная карточка охранника", "minAge": 18}, "es": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен на удостоверение охранника", "minAge": 18}, "za": {"entry": "course_license", "conf": "В", "steps": "курс и регистрация охранника", "minAge": 18}, "ph": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия охранника", "minAge": 18}, "ca": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия провинции", "minAge": 18}, "au": {"entry": "course_license", "conf": "В", "steps": "курс и лицензия штата", "minAge": 18}, "kz": {"entry": "course_license", "conf": "С", "steps": "курс и удостоверение охранника", "minAge": 18}, "nl": {"entry": "course_license", "conf": "С", "steps": "курс и пропуск охранника", "minAge": 18}, "pl": {"entry": "course_license", "conf": "С", "steps": "курс и допуск охранника", "minAge": 18}, "ae": {"entry": "course_license", "conf": "С", "steps": "курс и допуск охранника", "minAge": 18}}},
+  "pilot": {"default": {"entry": "course_license", "conf": "С", "steps": "лётная школа: теория и налёт, медкомиссия и свидетельство пилота; потом вторым пилотом", "minAge": 18}, "countries": {"ru": {"entry": "course_license", "conf": "С", "steps": "лётное училище или авиационный учебный центр, медкомиссия ВЛЭК и свидетельство", "minAge": 18}, "us": {"entry": "course_license", "conf": "С", "steps": "лётная школа, медкомиссия FAA и свидетельство; в авиакомпанию — с 1500 часами налёта", "minAge": 18}, "uk": {"entry": "course_license", "conf": "С", "steps": "интегрированный курс ATPL, медкомиссия первого класса", "minAge": 18}, "de": {"entry": "course_license", "conf": "С", "steps": "лётная школа или Lufthansa Aviation Training, медкомиссия первого класса", "minAge": 18}, "cn": {"entry": "course_license", "conf": "С", "steps": "лётная академия авиакомпании или университета, отбор и медкомиссия", "minAge": 18}, "in": {"entry": "course_license", "conf": "С", "steps": "лётная школа, медкомиссия DGCA и свидетельство пилота", "minAge": 18}}},
+  "atc": {"default": {"entry": "street", "conf": "С", "steps": "отбор и учебный центр управления воздушным движением после найма", "minAge": 21}, "countries": {"us": {"entry": "street", "conf": "В", "steps": "отбор FAA до 31 года и академия в Оклахома-Сити", "minAge": 21}, "ru": {"entry": "street", "conf": "С", "steps": "отбор и учебный центр Госкорпорации по ОрВД после найма", "minAge": 21}}},
+  "aviationtech": {"default": {"entry": "course_license", "conf": "С", "steps": "курс авиатехника и свидетельство на техобслуживание", "minAge": 18}, "countries": {"us": {"entry": "course_license", "conf": "В", "steps": "школа A&P и экзамены FAA", "minAge": 18}, "ru": {"entry": "course_license", "conf": "С", "steps": "авиационный колледж или учебный центр, свидетельство авиатехника", "minAge": 18}}},
+  "traindriver": {"default": {"entry": "course_license", "conf": "С", "steps": "курс машиниста в учебном центре дороги, медкомиссия и свидетельство", "minAge": 20}, "countries": {"ru": {"entry": "course_license", "conf": "С", "steps": "учебный центр железной дороги, помощником машиниста, потом свидетельство", "minAge": 21}, "us": {"entry": "course_license", "conf": "С", "steps": "обучение у железнодорожной компании и сертификат FRA", "minAge": 21}, "de": {"entry": "course_license", "conf": "В", "steps": "курс машиниста (Triebfahrzeugführer) и свидетельство по директиве ЕС", "minAge": 20}}},
+  "seafarer": {"default": {"entry": "course_license", "conf": "С", "steps": "курс по ПДНВ, медкомиссия и диплом вахтенного помощника", "minAge": 18}, "countries": {"ph": {"entry": "course_license", "conf": "В", "steps": "морское училище, курс по ПДНВ и диплом MARINA", "minAge": 18}, "ru": {"entry": "course_license", "conf": "С", "steps": "морской колледж или курс по ПДНВ, диплом вахтенного помощника", "minAge": 18}}},
+  "busdriver": {"default": {"entry": "course_license", "conf": "С", "steps": "права, курс на категорию D и медкомиссия", "minAge": 21}, "countries": {"us": {"entry": "course_license", "conf": "С", "steps": "права коммерческого водителя класса B с отметкой о пассажирах", "minAge": 21}, "uk": {"entry": "course_license", "conf": "С", "steps": "категория D и карточка водителя-профессионала", "minAge": 21}, "de": {"entry": "course_license", "conf": "В", "steps": "категория D и допуск водителя-профессионала (BKrFQG)", "minAge": 21}}},
+  "truckdriver": {"default": {"entry": "course_license", "conf": "С", "steps": "права, курс на категорию C или CE и медкомиссия", "minAge": 21}, "countries": {"us": {"entry": "course_license", "conf": "С", "steps": "права коммерческого водителя класса A; рейсы между штатами — с 21 года", "minAge": 21}, "ru": {"entry": "course_license", "conf": "С", "steps": "категория C или CE в автошколе, медкомиссия и карта для тахографа", "minAge": 21}}},
+  "drivinginstructor": {"default": {"entry": "course_license", "conf": "С", "steps": "три года за рулём, курс инструктора и аттестация", "minAge": 21}, "countries": {"uk": {"entry": "course_license", "conf": "В", "steps": "три экзамена ADI и регистрация инструктора", "minAge": 21}}},
+  "flightattendant": {"default": {"entry": "street", "conf": "С", "steps": "отбор и курс бортпроводника в авиакомпании после найма", "minAge": 18}, "countries": {"us": {"entry": "street", "conf": "С", "steps": "отбор и курс авиакомпании, сертификат FAA", "minAge": 18}}},
+  "taxidriver": {"default": {"entry": "street", "conf": "С", "steps": "права и стаж, регистрация в службе такси", "minAge": 21}, "countries": {"uk": {"entry": "course_license", "conf": "В", "steps": "лицензия города; в Лондоне — экзамен «The Knowledge»", "minAge": 21}, "jp": {"entry": "course_license", "conf": "С", "steps": "права второго класса", "minAge": 21}, "kr": {"entry": "course_license", "conf": "С", "steps": "квалификационный экзамен водителя такси", "minAge": 21}, "us": {"entry": "street", "conf": "С", "steps": "права и разрешение города", "minAge": 21}}},
+  "prosecutor": {"default": {"entry": "uni_license", "conf": "С", "steps": "вуз, конкурс или экзамен"}, "countries": {
+   "ru": {"entry": "uni", "conf": "В", "steps": "бакалавриат или специалитет по праву, отбор в прокуратуру"},
+   "fr": {"entry": "uni_license", "conf": "В", "steps": "тот же конкурс, что у судей, школа магистратуры", "minAge": 24},
+   "de": {"entry": "uni_license", "conf": "В", "steps": "второй госэкзамен с высоким баллом, отбор", "minAge": 26},
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, отбор в прокуроры", "minAge": 25},
+   "es": {"entry": "uni_license", "conf": "В", "steps": "общий конкурс судей и прокуроров", "minAge": 25},
+   "it": {"entry": "uni_license", "conf": "В", "steps": "конкурс в магистратуру", "minAge": 26},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на статус адвоката, отбор в прокуроры", "minAge": 26},
+   "us": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, затем отбор в прокуратуру", "minAge": 25},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "допуск юриста, отбор в Королевскую прокурорскую службу", "minAge": 24},
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, отбор", "minAge": 26},
+   "au": {"entry": "uni_license", "conf": "С", "steps": "допуск адвоката, отбор", "minAge": 25}
+  }},
+  "finanalyst": {"default": {"entry": "uni", "conf": "С"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамены FINRA для аналитиков"},
+   "kr": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен на финансового аналитика"},
+   "cn": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен на квалификацию в ценных бумагах"}
+  }},
+  "auditor": {"default": {"entry": "uni_license", "conf": "С", "steps": "2 года бухгалтером, экзамен на аудитора"}, "countries": {
+   "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломированного бухгалтера, сдают около 10%"},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломированного бухгалтера"},
+   "us": {"entry": "uni_license", "conf": "В", "steps": "экзамен CPA и стаж"},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "квалификация ACA или ACCA во время работы"},
+   "in": {"entry": "uni_license", "conf": "В", "steps": "экзамен CA, практика одновременно"},
+   "de": {"entry": "uni_license", "conf": "С", "steps": "3 года практики, экзамен на аудитора"},
+   "ru": {"entry": "uni_license", "conf": "С", "steps": "квалификационный экзамен аудитора"}
+  }},
+  "hrmanager": {"default": {"entry": "experience", "conf": "С", "steps": "2 года ассистентом отдела кадров или рекрутером"}, "countries": {}},
+  "diplomat": {"default": {"entry": "uni_license", "conf": "С", "steps": "вуз, экзамен МИД; только гражданам"}, "countries": {
+   "ru": {"entry": "uni_license", "conf": "С", "steps": "вуз, конкурс в МИД"},
+   "us": {"entry": "uni_license", "conf": "В", "steps": "экзамен на дипломатическую службу"},
+   "uk": {"entry": "uni_license", "conf": "С", "steps": "отбор в дипломатическую службу"},
+   "fr": {"entry": "uni_license", "conf": "С", "steps": "конкурс МИД"},
+   "de": {"entry": "uni_license", "conf": "С", "steps": "отбор атташе, год подготовки"},
+   "jp": {"entry": "uni_license", "conf": "С", "steps": "экзамен МИД"},
+   "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на кандидата в дипломаты"},
+   "cn": {"entry": "uni_license", "conf": "С", "steps": "экзамен на госслужбу в МИД"},
+   "in": {"entry": "uni_license", "conf": "В", "steps": "общий экзамен на госслужбу, отбор в дипломатическую службу"}
+  }},
+  "mlengineer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по информатике или анализу данных"}, "countries": {}},
+  "webdev": {"default": {"entry": "course", "conf": "С", "steps": "курс или самостоятельно, портфолио сайтов"}, "countries": {}},
+  "devops": {"default": {"entry": "experience", "conf": "С", "steps": "2 года системным администратором или разработчиком"}, "countries": {}},
+  "cybersec": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по информационной безопасности, отраслевые сертификаты"}, "countries": {}},
+  "repairtech": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, учатся в сервисе у мастера"}, "countries": {}},
+  "tattoo": {"default": {"entry": "street", "conf": "С", "steps": "учеником у мастера, портфолио эскизов", "minAge": 18}, "countries": {
+   "uk": {"entry": "street", "conf": "С", "steps": "учеником у мастера; студию регистрирует местный совет", "minAge": 18},
+   "us": {"entry": "street", "conf": "С", "steps": "учеником у мастера; в части штатов — лицензия и курс по санитарии", "minAge": 18}
+  }},
+  "motion": {"default": {"entry": "course", "conf": "С", "steps": "курс моушн-дизайна или диплом аниматора, портфолио роликов"}, "countries": {}},
+  "interiordesigner": {"default": {"entry": "course", "conf": "С", "steps": "курс или вуз, портфолио проектов"}, "countries": {
+   "us": {"entry": "course", "conf": "С", "steps": "курс или вуз; в части штатов — экзамен NCIDQ для права подписывать проекты"}
+  }},
+  "industrialdesigner": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по промышленному дизайну"}, "countries": {}},
+  "fashiondesigner": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по дизайну одежды, показ коллекции"}, "countries": {}},
+  "filmproducer": {"default": {"entry": "experience", "conf": "С", "steps": "годы в кино: ассистентом, режиссёром, сценаристом или продюсером проектов"}, "countries": {}},
+  "stagemakeup": {"default": {"entry": "course", "conf": "С", "steps": "курс театрального грима и постижа"}, "countries": {}},
+  "choreographer": {"default": {"entry": "experience", "conf": "С", "steps": "годы танцовщиком в труппе"}, "countries": {}},
+  "vocalist": {"default": {"entry": "college", "conf": "С", "steps": "музыкальный колледж или с улицы, прослушивания"}, "countries": {}},
+  "presenter": {"default": {"entry": "experience", "conf": "С", "steps": "годы в редакции или на радио, пробы в эфире"}, "countries": {}},
+  "translator": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по переводу или филологии, пробный перевод"}, "countries": {}},
+  "interpreter": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по переводу; для синхрона — магистратура"}, "countries": {}},
+  "prmanager": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по связям с общественностью, журналистике или маркетингу"}, "countries": {}},
+  "officemanager": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают на месте"}, "countries": {}},
+  "projectmanager": {"default": {"entry": "experience", "conf": "С", "steps": "2 года в команде проекта, сертификат по управлению проектами"}, "countries": {}},
+  "banker": {"default": {"entry": "street", "conf": "С", "steps": "с улицы или после колледжа, обучают в банке"}, "countries": {}},
+  "insurance": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, обучают в агентстве"}, "countries": {
+   "us": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен штата на лицензию агента"},
+   "ca": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "au": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "jp": {"entry": "course_license", "conf": "В", "steps": "экзамен ассоциации страховщиков"},
+   "kr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "cn": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "in": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "ph": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "br": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "de": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "fr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "it": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "th": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "id": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "mx": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "za": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "tr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "ae": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"}
+  }},
+  "taxconsultant": {"default": {"entry": "experience", "conf": "С", "steps": "3 года бухгалтером"}, "countries": {}},
+  "salesmanager": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают в отделе продаж"}, "countries": {}},
+  "buyer": {"default": {"entry": "experience", "conf": "С", "steps": "2 года в продажах"}, "countries": {}},
+  "corplawyer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по праву"}, "countries": {
+   "de": {"entry": "uni", "conf": "С", "steps": "два государственных экзамена по праву"},
+   "fr": {"entry": "uni", "conf": "С", "steps": "магистратура по праву"},
+   "it": {"entry": "uni", "conf": "С", "steps": "магистратура по праву (laurea magistrale)"},
+   "es": {"entry": "uni", "conf": "С", "steps": "бакалавриат по праву, магистратура для работы в суде не нужна"}
+  }},
+  "civilengineer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Строительство»"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, экзамен FE, стаж, экзамен PE"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, стаж, звание P.Eng"},
+   "br": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, регистрация в CREA"}, "it": {"entry": "uni_license", "conf": "С", "steps": "государственный экзамен, запись в реестр инженеров"},
+   "es": {"entry": "uni_license", "conf": "С", "steps": "магистратура, коллегия инженеров"}, "mx": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, профессиональная регистрация"},
+   "eg": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, синдикат инженеров"}, "ke": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, регистрация в EBK"},
+   "ar": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, регистрация в профессиональном совете"}, "ph": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, экзамен PRC"}
+  }},
+  "foreman": {"default": {"entry": "experience", "conf": "С", "steps": "3 года рабочим-строителем или год инженером-строителем"}, "countries": {}},
+  "electronicseng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Электроника и связь»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на инженера-электроника"}
+  }},
+  "automationeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Мехатроника и автоматизация»"}, "countries": {}},
+  "petroleumeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Горное и нефтегазовое дело»"}, "countries": {}},
+  "miningeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Горное и нефтегазовое дело»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на горного инженера"}
+  }},
+  "processeng": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Технология производства»"}, "countries": {}},
+  "surveyor": {"default": {"entry": "college", "conf": "С", "steps": "колледж «Геодезия»"}, "countries": {
+   "us": {"entry": "uni_license", "conf": "В", "steps": "бакалавриат, стаж, экзамены FS и PS"}, "ca": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, звание землеустроителя"},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung геодезиста"}, "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат геодезии, экзамен PRC"}
+  }},
+  "chemtech": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Химия и химическая технология»"}, "countries": {
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на химика"}
+  }},
+  "biotech": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Биология и биотехнология»"}, "countries": {}},
+  "geologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Геология»"}, "countries": {
+   "ca": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, стаж, звание P.Geo"}, "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на геолога"}
+  }},
+  "ecologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Экология и природопользование»"}, "countries": {}},
+  "agronomist": {"default": {"entry": "college", "conf": "С", "steps": "колледж агрономии или бакалавриат"}, "countries": {
+   "us": {"entry": "uni", "conf": "С", "steps": "бакалавриат агрономии"}, "uk": {"entry": "uni", "conf": "С"}, "ca": {"entry": "uni", "conf": "С"}, "au": {"entry": "uni", "conf": "С"},
+   "nl": {"entry": "uni", "conf": "С"}, "de": {"entry": "uni", "conf": "С", "steps": "бакалавриат агрономии (Agrarwissenschaften)"}, "no": {"entry": "uni", "conf": "С"},
+   "br": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат агрономии, регистрация в CREA"}, "ar": {"entry": "uni", "conf": "С", "steps": "инженер-агроном, 5 лет"},
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат, экзамен PRC на агронома"}
+  }},
+  "archaeologist": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат «Археология и история», полевая практика"}, "countries": {}}
  }
 }

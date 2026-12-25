@@ -67,7 +67,7 @@
   {"id": "publicadmin", "name": "Государственное управление", "field": "business", "levels": "BM", "grads": [["civil", "бакалавриат любого направления; в 6 странах ещё экзамен"]]},
   {"id": "intrel", "name": "Международные отношения", "field": "business", "levels": "BM", "grads": [["diplomat", "вуз + госэкзамен"]], "adj": ["civil"]},
   {"id": "bizinf", "name": "Бизнес-информатика", "field": "business", "levels": "B", "grads": [["analyst", "вуз"]], "adj": ["projectmanager"]},
-  {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"]]},
+  {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"], ["realtor", "с улицы; в части стран курс и экзамен"]]},
 
   {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"], ["investigator", "вуз"], ["customs", "вуз"]], "adj": ["guardianship"]},
   {"id": "intlaw", "name": "Международное право", "field": "law", "levels": "BM", "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"]], "adj": ["diplomat"]},
@@ -103,7 +103,7 @@
   {"id": "film", "name": "Кино и телевидение", "field": "arts", "levels": "BM", "grads": [["editor", "курс"], ["camera", "с улицы"], ["cameraOperator", "опыт: ассистентом оператора"], ["cinematographer", "опыт"], ["screenwriter", "опыт"], ["filmdirector", "опыт"], ["filmproducer", "опыт"]]},
   {"id": "sound", "name": "Звукорежиссура", "field": "arts", "levels": "CB", "grads": [["sound16", "колледж"]]},
   {"id": "acting", "name": "Актёрское мастерство", "field": "arts", "levels": "BM", "grads": [["stageactor", "вуз; в России, Китае, Корее и Польше почти только с дипломом"]]},
-  {"id": "stagecraft", "name": "Сценография и техника сцены", "field": "arts", "levels": "CB", "grads": [["setdesigner", "вуз"], ["lightingtech", "опыт"], ["stagehand", "с улицы"], ["makeupartist_stage", "курс"]]},
+  {"id": "stagecraft", "name": "Сценография и техника сцены", "field": "arts", "levels": "CB", "grads": [["setdesigner", "вуз"], ["lightingtech", "опыт"], ["stagehand", "с улицы"], ["stagemakeup", "курс"]]},
   {"id": "choreo", "name": "Хореография", "field": "arts", "levels": "CB", "grads": [["dancer", "колледж"], ["choreographer", "опыт"]]},
   {"id": "music", "name": "Музыкальное исполнительство", "field": "arts", "levels": "CBMP", "grads": [["musician", "колледж"], ["vocalist", "колледж или с улицы"]]},
   {"id": "arthistory", "name": "История искусств и музеология", "field": "arts", "levels": "BM", "grads": [["curator", "магистратура"], ["restorer", "вуз"], ["galleryassistant", "с улицы"]], "adj": ["museumeducator"]},
@@ -141,12 +141,12 @@
   {"id": "grooming", "name": "Груминг", "field": "service", "levels": "K", "grads": [["groomer38", "с улицы, курс поднимает шанс"], ["dogwalker38", "с улицы"]]},
   {"id": "events", "name": "Организация мероприятий", "field": "service", "levels": "CB", "grads": [["eventplanner", "с улицы"]]},
 
-  {"id": "flight", "name": "Лётная школа", "field": "transport", "levels": "B", "grads": [["pilot", "вуз + допуск"]]},
+  {"id": "flight", "name": "Лётная школа", "field": "transport", "levels": "KB", "grads": [["pilot", "вуз + допуск"]]},
   {"id": "atc", "name": "Управление воздушным движением", "field": "transport", "levels": "K", "grads": [["atc", "учат после найма"]]},
-  {"id": "aircraftmaint", "name": "Техническое обслуживание самолётов", "field": "transport", "levels": "C", "grads": [["aviationtech", "колледж + допуск"]]},
-  {"id": "rail", "name": "Железнодорожный транспорт", "field": "transport", "levels": "C", "grads": [["traindriver", "колледж + допуск"]]},
+  {"id": "aircraftmaint", "name": "Техническое обслуживание самолётов", "field": "transport", "levels": "KC", "grads": [["aviationtech", "колледж + допуск"]]},
+  {"id": "rail", "name": "Железнодорожный транспорт", "field": "transport", "levels": "KC", "grads": [["traindriver", "колледж + допуск"]]},
   {"id": "navigation", "name": "Судовождение", "field": "transport", "levels": "KC", "grads": [["seafarer", "курс + допуск"]]},
-  {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"]]},
+  {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"], ["taxidriver", "права и стаж"]]},
   {"id": "police", "name": "Полицейская подготовка", "field": "law", "levels": "KC", "grads": [["police", "отбор, учат после найма; колледж полиции поднимает шанс"]], "adj": ["securityguard"]},
   {"id": "military", "name": "Военное дело", "field": "service", "levels": "KB", "grads": [["soldier", "по контракту"], ["borderguard", "по контракту"]], "adj": ["securityguard", "rescuer"]},
   {"id": "customs", "name": "Таможенное дело", "field": "law", "levels": "B", "grads": [["customs", "вуз"]]},
@@ -155,6 +155,7 @@
   {"id": "edpsych", "name": "Педагогическая психология", "field": "education", "levels": "BM", "grads": [["schoolpsych", "вуз; в большинстве стран магистратура"]], "adj": ["psychologist"]},
   {"id": "socialped", "name": "Социальная педагогика", "field": "education", "levels": "CB", "grads": [["socialpedagogue", "вуз"], ["guardianship", "вуз; в России — одна из четырёх специальностей"]], "adj": ["socialworker"]},
   {"id": "rescue", "name": "Пожарная безопасность и спасательное дело", "field": "service", "levels": "KCB", "grads": [["firefighter", "отбор, учат после найма; колледж поднимает шанс"], ["rescuer", "отбор, учат после найма"]], "adj": ["securityguard"]},
-  {"id": "guarding", "name": "Охранная деятельность", "field": "service", "levels": "K", "grads": [["securityguard", "курс + допуск"]]}
+  {"id": "guarding", "name": "Охранная деятельность", "field": "service", "levels": "K", "grads": [["securityguard", "курс + допуск"]]},
+  {"id": "cabin", "name": "Подготовка бортпроводников", "field": "transport", "levels": "K", "grads": [["flightattendant", "учат после найма"]]}
  ]
 }

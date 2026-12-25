@@ -157,9 +157,11 @@ async function page(browser, { country = 'de', seed = 440, gender = 'f', index =
       const a = await get(A.pg), b = await get(B.pg);
       const base = b.ids.filter(id => !NEW.includes(id));
       /* 441: пачка рабочих (prof441-data.js) встаёт сразу за 371 — для «371 прямо перед новыми» её не считаем */
-      const N441 = (() => { try { return new Set([...D('prof441-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const N441 = (() => { const o = new Set(); for (const f of ['prof441-data.js', 'prof490-data.js' /* 490 */, 'prof492-data.js' /* 492 */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const N488 = (() => { try { return new Set([...D('prof488-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 488: силовые — сразу за 441 */
-      const base371 = base.filter(id => !N441.has(id) && !N488.has(id));
+      const N489 = (() => { try { return new Set([...D('prof489-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 489: пачка транспорта встаёт за 441 */
+      const N491 = (() => { try { return new Set([...D('prof491-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 491: инженерия и наука — тоже за 441 */
+      const base371 = base.filter(id => !N441.has(id) && !N488.has(id) && !N489.has(id) && !N491.has(id));
       check(BASE || JSON.stringify(a.ids.slice(0, base.length)) === JSON.stringify(base) && JSON.stringify(a.ids.slice(base.length)) === JSON.stringify(NEW), '1. 16 новых — в конце professions16 (после пачки 371), прежние id и порядок те же', a.ids.slice(-4));
       check(BASE || JSON.stringify(base371.slice(-NEW371.length)) === JSON.stringify(NEW371), '1. пачка 371 — прямо перед новыми', base371.slice(-3));
       check(a.prog === b.prog && a.h === b.h, '1. programs16 байт в байт как без 440', [a.prog, b.prog]);

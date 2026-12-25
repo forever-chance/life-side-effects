@@ -29,7 +29,21 @@ const busProfs27577={
  chef:0,fastfood:0,pastrychef:0,waiter:0,bartender:0,restmanager:0,travelmanager:'client',guide:0,cosmetologist:0,manicurist:0,
  makeupartist:0,stylist:0,florist:0,eventplanner:'client',callcenter:0,fitness:0,
  /* 488: силовые — служба на месте (учения и выезды на происшествия — часть службы, не командировки) */
- police:0,investigator:0,customs:0,borderguard:0,soldier:0,firefighter:0,rescuer:0,securityguard:0
+ police:0,investigator:0,customs:0,borderguard:0,soldier:0,firefighter:0,rescuer:0,securityguard:0,
+ /* 489: транспорт — дни вне дома у пилота, бортпроводника, моряка и водителя грузовика (дальние рейсы); остальные — смены в своём городе */
+ pilot:'route',flightattendant:'route',seafarer:'route',truckdriver:'route',atc:0,aviationtech:0,traindriver:0,busdriver:0,
+ drivinginstructor:0,taxidriver:0,
+ /* 490: суд, прокуратура, нотариат, кадры и сделки — в своём городе; аудитор и аналитик ездят к клиентам, дипломат — на переговоры */
+ judge:0,prosecutor:0,notary:0,hrmanager:0,realtor:0,auditor:'client',finanalyst:'client',diplomat:'conf',
+ /* 492: ИТ — конференции и запуски у клиента; дизайнеры интерьеров и промышленные — на объекты и производство; кино и сцена —
+    съёмки и гастроли; ведущий — выездные эфиры; продажи, проекты, юрист компании, налоги — к клиентам; остальные — на месте */
+ mlengineer:'conf',webdev:0,devops:'support',cybersec:'support',repairtech:0,tattoo:0,motion:0,interiordesigner:'site',
+ industrialdesigner:'site',fashiondesigner:'client',filmproducer:'shoot',stagemakeup:'tour',choreographer:'tour',vocalist:'tour',
+ presenter:'press',translator:0,interpreter:'client',prmanager:'client',officemanager:0,projectmanager:'client',banker:0,
+ insurance:0,taxconsultant:'client',salesmanager:'client',buyer:'client',corplawyer:'client',
+ /* 491: инженеры — выезды на объект; геолог, эколог, археолог — экспедиции; химики и биотехнологи — конференции */
+ civilengineer:'site',foreman:'site',architect:'site',electronicseng:'site',automationeng:'site',petroleumeng:'site',miningeng:'site',
+ processeng:'site',surveyor:'site',chemtech:'conf',biotech:'conf',geologist:'field',ecologist:'field',agronomist:'site',archaeologist:'field'
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',
@@ -49,7 +63,8 @@ const busKinds27577={
  tour:{what:'Гастроли',why:'Спектакль везут к другим зрителям',perf:4,mgr:1},
  fair:{what:'Книжная ярмарка',why:'Права, авторы и договоры на следующий год',perf:3,mgr:1},
  support:{what:'Запуск у клиента',why:'Помочь другому офису запустить систему и обучить людей',perf:3,mgr:1},
- office:{what:'Совещание в головном офисе',why:'Планы продаж на сезон и новые правила сети',perf:3,mgr:1}
+ office:{what:'Совещание в головном офисе',why:'Планы продаж на сезон и новые правила сети',perf:3,mgr:1},
+ route:{what:'Дальний рейс',why:'Рейс на несколько дней: работа сама уводит из дома',perf:3,mgr:1} /* 489 */
 };
 
 // Последствия отъезда для тех, кто остаётся (дни отъезда → насколько заметно). Пороги — по длине поездки:

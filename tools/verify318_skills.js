@@ -478,7 +478,8 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
       x.experience.jobs = { developer: 40, accountant: 12 };
       if (kind === 'creative') { x.experience.skills.media = 48; x.experience.skills.arts = 45; specialtyState46().skills.literature = 55; specialtyState46().skills.finearts = 30; x.experience.jobs.copy = 24; }
       delete x.skills318; memo318 = null;
-      const ps = professions16.filter(p => !(typeof aliasOf290 === 'function' && aliasOf290(p.id)));
+      /* 489: у транспорта свои ворота (допуск к вождению, возраст) — во внешней обёртке jobEligibility16, «до 318» их не видит */
+      const ps = professions16.filter(p => !(typeof aliasOf290 === 'function' && aliasOf290(p.id)) && !(typeof new489 !== 'undefined' && new489.has(p.id)));
       // до 318: прежняя цепочка без подмены и прежний профиль
       const keepP = profileScore46; profileScore46 = B318.profileScore46;
       const before = {};
@@ -504,7 +505,7 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     else {
       // Честно открывается: профиль «Литературоведение» 55 теперь — навык «Филология» (× 0,35 ≈ 19 сверх общей подготовки)
       // и перенос 0,4 соседним специальностям медиа; остальные направления — как были.
-      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist):/.test(x));
+      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist|tattoo):/.test(x)); /* 492: татуировщик — навык «Изобразительное искусство», как художник */
       check(ok, '13. старое сохранение с творческим профилем: сдвиг шанса — только у профессий медиа и профиля «Изобразительное искусство» (профиль теперь в навыке), допуск не закрывается', a);
       console.log('     сдвиг у творческого героя:', JSON.stringify(a.diff), 'открылись:', JSON.stringify(a.opened));
     }
