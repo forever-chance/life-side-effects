@@ -215,9 +215,13 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
     errs.push(...P.errors); await P.ctx.close();
   }
 
-  // ---------- 4. Кнопка паузы на широком экране ----------
+  // ---------- 4. Кнопка паузы внизу (453.2: только телефон) ----------
   {
-    const P = await page(browser, {});
+    const W = await page(browser, {});
+    const w = await ev(W.pg, () => new Promise(res => { render(); setTimeout(() => { const b = document.querySelector('.fab39317'); res(!b || getComputedStyle(b).display === 'none'); }, 1200); }));
+    check(w === true, '4. на широком экране плавающей паузы нет (453.2)', w);
+    errs.push(...W.errors); await W.ctx.close();
+    const P = await page(browser, { viewport: { width: 390, height: 844 }, ls: { 'life403-learn': '{"v":1}' } });
     const r = await ev(P.pg, () => new Promise(res => {
       render();
       setTimeout(() => {
@@ -233,7 +237,7 @@ async function page(browser, { seed = 45300, country = 'no', age = '18', gender 
         res(out);
       }, 1200);
     }));
-    check(r.on && r.toggles, '4. на широком экране кнопка паузы внизу видна и ставит паузу', r);
+    check(r.on && r.toggles, '4. на телефоне кнопка паузы внизу видна и ставит паузу', r);
     check(r.off && r.back, '4. «прятать» в «Настройках» — нет, «показывать» — снова есть', r);
     errs.push(...P.errors); await P.ctx.close();
     const Q = await page(browser, { flags: {} });

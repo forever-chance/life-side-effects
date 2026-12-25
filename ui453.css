@@ -16,7 +16,7 @@ html.fs453-2 #modal{max-height:calc(90dvh / 1.2);max-width:calc((100% - 30px) / 
 html.oil393.fs453-1 .stats310 span,html.oil393.fs453-2 .stats310 span{letter-spacing:.02em;font-size:9px}
 
 /* Кнопка паузы внизу (393.17) — и на широком экране, если не выключена в «Настройках». */
-@media(min-width:701px){html.oil393.fab453 .fab39317:not([hidden]){display:grid!important}}
+/* 453.2: на широком экране плавающей паузы нет (решение владелицы 393.37) */
 html.oil393.nofab453 .fab39317{display:none!important}
 
 /* «Что нового» */
