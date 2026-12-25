@@ -347,13 +347,12 @@
  };
 
  /* ---------- подписи отрезков: не помещается — короче, потом без подписи ---------- */
- function fit518(root){
-  (root||document).querySelectorAll('.tl518 button.sg518[data-f518]').forEach(function(sp){
-   var f=sp.getAttribute('data-f518');if(sp.textContent!==f)sp.textContent=f;
-   var room=sp.clientWidth;
-   var over=function(){if(!sp.firstChild)return false;var rg=document.createRange();rg.selectNodeContents(sp);return rg.getBoundingClientRect().width+10>room;};
-   if(over()){var w=f.split(' · ')[0];if(w!==f)sp.textContent=w;if(over()){var w1=w.split(' ')[0];if(w1!==w&&w1.length>2)sp.textContent=w1;}if(over())sp.textContent='';}
-  });
+ function fit518(root){/* 528: те же подписи, но чтение и запись по очереди для всех отрезков сразу — не больше четырёх раскладок вместо одной-трёх на каждый отрезок */
+  var L=[].slice.call((root||document).querySelectorAll('.tl518 button.sg518[data-f518]'));if(!L.length)return;
+  var wide=function(sp){if(!sp.firstChild)return 0;var rg=document.createRange();rg.selectNodeContents(sp);return rg.getBoundingClientRect().width;};
+  var A=L.map(function(sp){var f=sp.getAttribute('data-f518');if(sp.textContent!==f)sp.textContent=f;var w=f.split(' · ')[0],w1=w.split(' ')[0];return {sp:sp,f:f,c:[w!==f?w:null,w1!==w&&w1.length>2?w1:null,'']};});
+  A.forEach(function(a){a.room=a.sp.clientWidth;a.over=wide(a.sp)+10>a.room;});
+  for(var k=0;k<3;k++){var wrote=false;A.forEach(function(a){if(a.over&&a.c[k]!==null){a.sp.textContent=a.c[k];wrote=true;}});if(k===2)break;if(!wrote)continue;A.forEach(function(a){if(a.over)a.over=!!a.sp.firstChild&&wide(a.sp)+10>a.room;});}
  }
  var baseR=window.render;
  window.render=function(){var r=baseR.apply(this,arguments);try{var c=document.querySelector('#app .center');if(c&&c.querySelector('.tl518'))fit518(c);}catch(e){}return r;};
