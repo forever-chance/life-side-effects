@@ -8,8 +8,11 @@
 //  2. Бабушка: в списке, продолжение — умерший «Внук/Внучка», мама героя — «Дочь»; деньги 27545, дом, без NaN.
 //     Прадед в 99 лет — серой строкой с причиной.
 //  3. Пара племянника: в списке (по близости), продолжение — умерший «Тётя/Дядя мужа», племянник — партнёр.
-//  4. Внучатый племянник (ребёнок): в списке, живёт у родителя, продолжение — родители «Мать» и «Отец».
-//  5. Сводный брат: подпись в жизни, в списке, продолжение — умершая «Сводная сестра», отчим — «Отец», мама — «Мачеха».
+//  4. Внучатый племянник (ребёнок): в списке, живёт у родителя, продолжение — родители «Мать» и «Отец»; у брата умершей
+//     новых детей нет (тёти 339 в продолжении задним числом не заводятся).
+//  2–6: людей не стало вдвое, родни без причины по древу (relative2757 без kinRelation274 и не сводные) нет.
+//  5. Сводный брат: подпись в жизни, в списке, продолжение — умершая «Сводная сестра» (и в первой записи, и в досье),
+//     его мать — «Мать», папа умершей — «Отчим», брат умершей — «Сводный брат».
 //  6. Двоюродная сестра: в списке, продолжение — умерший «Двоюродный брат».
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -226,6 +229,10 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
         out.gn = __cand(ids.gn);
         const ok = continueAs274(ids.gn);
         out.ok = ok;
+        // «Призраки» 27595: тёти и дяди 339 у нового героя не заводятся задним числом — у брата умершей (дедушки нового
+        // героя) детей ровно столько, сколько было в прежней жизни (раньше появлялась новая «тётя»).
+        { const fr = familySizeRoll274; familySizeRoll274 = () => 4; try { const z = st339(); z.au = null; aunts339(); } catch (e) { out.auErr = String(e); } finally { familySizeRoll274 = fr; } }
+        out.ghosts = s.people.filter(p => (p.bio27?.parents || []).some(id => id === ids.bro || id === ids.sil) && p.id !== ids.nep).map(p => p.name);
         const D = s.people.find(p => p.died274), nep = s.people.find(p => p.id === ids.nep), nw = s.people.find(p => p.id === ids.nw);
         out.D = D ? __lab(D) : null; out.par = [nep?.role, nw?.role]; out.home = s.housing?.mode; out.occ = s.housing?.occupant;
         out.after = __after();
@@ -234,6 +241,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       note(JSON.stringify(r).slice(0, 900));
       check(!r.error && r.gn && /Внучатый племянник/.test(r.gn.label) && r.gn.minor === 'parent', '4. внучатый племянник 6 лет — в списке, будет жить у родителя', r.error || r.gn);
       check(r.ok && /Двоюродная бабушка/.test(r.D || '') && r.par[0] === 'Отец' && r.par[1] === 'Мать' && r.home === 'parents', '4. продолжение: умершая — «Двоюродная бабушка», живёт с родителями', r);
+      check(r.ok && !r.auErr && Array.isArray(r.ghosts) && !r.ghosts.length, '4. у брата умершей не появляются новые дети (тёти 339 задним числом не заводятся)', [r.auErr, r.ghosts]);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash) && !r.after.sav && r.after.c0 === 0, '4. ребёнку сбережений 27545 нет (деньги — у родителей), три месяца без NaN', r.after);
       check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '4. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '4. ошибок нет', errors.slice(0, 3));
