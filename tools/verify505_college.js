@@ -10,6 +10,8 @@
 //  4. Дуальное обучение (Германия): плата ученику — строка «Финансов», monthlyBudget; прогноз = факт. Стипендия (Казахстан).
 //  5. Карточка программы — строка «Колледж». Отрисовка не пишет в s, NaN нет.
 //  6. Откат: прежняя сборка (без college505*.js) находит программы cc-c505-… через прокладку fixes27590-q.js.
+//  7. По проверке: ступень входа 295 и пул учёбы людей — как без 505; бесплатный колледж без залога 456, показ платы;
+//     откат — замена в городе колледжа, плата по a.c505.fee.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -255,6 +257,58 @@ async function page(browser, { country = 'de', seed = 505, gender = 'f', on = tr
       check(!BASE && r && r.q && r.a && r.a[1] === 'kz' && r.a[2] === 'care' && r.a[3] === 'vocational' && r.a[4] && r.b && r.b[2] === 'vocational' && r.c && r.c[1] === 'vocational', '6. откат: прежняя сборка находит программы cc-c505-… (прокладка fixes27590-q.js)', r);
       check(!errors.length, '6. без ошибок страницы', errors);
       await ctx.close();
+    }
+
+    // 7. По проверке 505: правила работы и пул учёбы людей не меняются; залог 456 и показ платы; откат — город и плата.
+    if (want(7)) {
+      const grab = async (index, on) => {
+        const { pg, ctx, errors } = await page(browser, { seed: 5058, country: 'kz', index, on });
+        const r = await ev(pg, () => {
+          const ent = {};
+          for (const k of ['midwife|th', 'midwife|ae', 'radiographer|ph', 'nurse|ph', 'careworker|kz']) { const [p, cc] = k.split('|'); try { const e = entry295(p, cc); ent[k] = e ? e.dip + '|' + e.e : null; } catch (e) { ent[k] = 'ERR'; } }
+          const picks = [];
+          for (let i = 0; i < 16; i++) {
+            const p = person('Знакомый', 30, i % 2 ? 'm' : 'f', s.country); p.id = 'npc505-' + i; p.privateCash = 1e12; p.alive = true; p.age = 30; p.country = s.country; s.people.push(p);
+            const a = adultState55(p); a.plan = null; a.nextReview = 0; a.job = null;
+            try { startAdultPlan55(p, 'study'); picks.push(a.plan ? a.plan.program : '-'); } catch (e) { picks.push('ERR'); }
+          }
+          return { ent, picks, own: Object.prototype.hasOwnProperty.call(programs16, 'filter') };
+        });
+        await ctx.close();
+        return { r, errors };
+      };
+      const A = await grab(INDEX0, true), B = await grab(NO505, false);
+      check(!BASE && A.r && B.r && JSON.stringify(A.r.ent) === JSON.stringify(B.r.ent), '7. ступень входа 295 (акушерка в Таиланде и ОАЭ, рентгенолаборант на Филиппинах) — как без 505', [A.r && A.r.ent, B.r && B.r.ent]);
+      check(!BASE && A.r && B.r && JSON.stringify(A.r.picks) === JSON.stringify(B.r.picks) && A.r.picks.some(x => x !== '-') && !A.r.own, '7. люди мира выбирают учёбу без колледжей 505 — та же программа, что без 505', [A.r && A.r.picks, B.r && B.r.picks]);
+      check(!A.errors.length && !B.errors.length, '7. без ошибок страницы', [A.errors, B.errors]);
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 5059, country: 'ph' });
+        const r = await ev(pg, () => {
+          const p = programs16.find(q => q.c505 && q.country === 'ph' && !q.occupation68), out = { id: p && p.id };
+          const a = { id: 'a505t', program: p.id, status: 'offered', c505: { v: 505, cc: 'ph', fee: 0, dual: 0, from: 0, stip: 0 } };
+          out.dep = depQ456(a, p);
+          path16().applications.push(a);
+          const d = programDetailData20(p), sec = (d.sections || []).find(q => q.title === 'Расходы и сроки'), row = sec && sec.rows.find(q => /^Уч[её]ба$/.test(q.label));
+          out.row = row && row.value; out.want = money(tuition16(p, a)) + '/мес.';
+          path16().applications.pop();
+          return out;
+        });
+        check(!BASE && r && r.dep == null && r.row === r.want, '7. бесплатный колледж Филиппин: залога 456 нет, «Подробнее» — та же плата, что tuition16', r);
+        check(!errors.length, '7. без ошибок страницы (Филиппины)', errors);
+        await ctx.close();
+      }
+      {
+        const { pg, ctx, errors } = await page(browser, { seed: 5060, country: 'ph', index: NO505 });
+        const r = await ev(pg, () => {
+          const p = prog16('ph-c505-2-care-vocational'), o = prog16('profession68-ph-c505-2-careworker');
+          const full = p ? tuition16(p, null) : null, free = p ? tuition16(p, { c505: { fee: 0 } }) : null;
+          return { city: p && p.city, want: cities.ph[1], occ: o && o.occupation68, full, free };
+        });
+        check(!BASE && r && r.city === r.want && r.free === 0 && r.full > 0, '7. откат: замена программы колледжа — в городе колледжа, плата по правилам заявки (a.c505.fee)', r);
+        check(!BASE && r && (r.occ == null || r.occ === 'careworker'), '7. откат: подготовка к профессии — та же профессия, если есть', r);
+        check(!errors.length, '7. без ошибок страницы (откат)', errors);
+        await ctx.close();
+      }
     }
   } finally { await browser.close(); }
   console.log(`\n${pass} ok, ${fail} fail`);

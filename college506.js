@@ -80,6 +80,7 @@ function practiceMonth506(){
  else rec506(fill506(T506.prTitle,{E:emp}),fill506(T506.prText,{E:emp}));
 }
 function x506(){return path16();}
+function ph506(){try{if(typeof phaseNow278==='function'&&phaseNow278())return 1;if(typeof inMonth307==='function'&&inMonth307())return 1;}catch(e){}return 0;}
 if(B506.autonomousMonth)autonomousMonth=function(...r){
  const out=B506.autonomousMonth.apply(this,r);
  try{if(on506())practiceMonth506();}catch(e){console.error(e);}
@@ -97,6 +98,7 @@ function offer506(c){
  const {t,p,a}=c,T=now506(),x=x506();
  if((x.jobApplications||[]).some(q=>q&&q.college506===a.id))return null;
  const pid=t.pr506?.pid||prof506(p,a),P=pid?profession16(pid):null;if(!P)return null;
+ const pr0=!!t.pr506; /* 506 по проверке: без практики — свои слова («запомнили на практике» — только после неё) */
  if(h506('offer|'+a.id)>=offerP506(t,a))return null;
  let emp=t.pr506?.emp||null;if(!emp)try{emp=employerFor271(p.country,p.city,pid);}catch(e){emp=null;}
  if(!emp)return null;
@@ -105,10 +107,13 @@ function offer506(c){
  const salary=Math.max(1,Math.round(w*fin506(P.salary,1)*C506.offer.pay));
  const v={id:'vac-college506-'+T,profession:pid,title:P.title,employer:emp,country:p.country,city:p.city,area:s.housing?.area,
   format:'near',language:(country16[p.country]||[])[0],allowedCountries:[p.country],salary,salaryFull28:salary,fraction28:1,
-  hours28:40,fullHours28:40,source:T506.offerSource,contract45:'permanent',experience45:0,college506:1,minSkill23:0};
+  hours28:40,fullHours28:40,source:pr0?T506.offerSource:T506.offerSourcePlain,
+  contract45:{type:'permanent',months:null}/* 506 по проверке: объект, как у вакансий documents45 (строкой — «Срочный договор · undefined мес.») */,experience45:0,college506:1,minSkill23:0};
  x.jobApplications.push({id:'college506-'+T,vacancy:v,status:'offered',expires:T+C506.offer.expires,college506:a.id});
- const D=typeof month273==='function'&&typeof monthOf273!=='undefined'?month273(T+C506.offer.expires,monthOf273):'';
- rec506(fill506(T506.offerTitle,{E:emp}),fill506(t.pr506?.dual?T506.offerDual:T506.offerText,{E:emp,P:P.title,D}));
+ /* 506 по проверке: «до конца <месяца>» — последний месяц, когда можно ответить; внутри хода месяца тик уже новый, а
+    месяц прежний (phaseNow278 / inMonth307) — дата на месяц вперёд, как в пункте «Ожидают ответа» */
+ const D=typeof untilMonth273==='function'?untilMonth273(T+C506.offer.expires+ph506()):'';
+ rec506(fill506(T506.offerTitle,{E:emp}),fill506(t.pr506?.dual?T506.offerDual:pr0?T506.offerText:T506.offerPlain,{E:emp,P:P.title,D}));
  return v;
 }
 if(B506.monthPath16)monthPath16=function(...r){

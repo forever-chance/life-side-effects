@@ -673,28 +673,69 @@
 })();
 
 // 505: откат — программы колледжей 505 (id cc-c505-…, profession68-cc-c505-…) в прежней сборке находятся как такая же
-// программа ступени «профессиональное» того же направления той же страны (иначе — любая этой ступени): учёба, заявки и
-// дипломы не теряются. В новой сборке (есть cfg505) блок выходит.
+// программа ступени «профессиональное» того же направления той же страны (подготовка к профессии — та же профессия,
+// иначе — любая этой ступени): учёба, заявки и дипломы не теряются. Страна и город — колледжа 505 (номер в id — место
+// города в cities[cc]): иначе прежняя сборка считала, что учёба не в вашем городе, и ставила её на паузу (275.97 через год
+// отчисляет). Своей программы ступени в стране нет (Филиппины, ОАЭ) — программа другой страны с её сроком, платой и
+// языком, пересчитанными на страну колледжа. Заведение — то же, что в новой сборке (cc-c505-N): uni16 отдаёт за него
+// заведение страны в том же городе с простым названием «Колледж». Плата — по правилам колледжа, которые помнит заявка
+// (a.c505.fee: в России, Германии, на Филиппинах — бесплатно). В новой сборке (есть cfg505) блок выходит.
 (function () {
  try {
   if (typeof window === 'undefined' || window.__q505 || typeof cfg505 !== 'undefined' || typeof window.prog16 !== 'function' || typeof programs16 === 'undefined') return;
   window.__q505 = 1;
-  var bp = window.prog16, re = /^(?:profession68-)?([a-z]{2})-c505-\d+(?:-([a-z]+)-vocational|-([A-Za-z0-9]+))?/;
-  var copy = function (q, id) { var o = {}, k; for (k in q) o[k] = q[k]; o.id = id; o.q505 = 1; return o; };
+  var bp = window.prog16, re = /^(?:profession68-)?([a-z]{2})-c505-(\d+)(?:-([a-z]+)-vocational|-([A-Za-z0-9]+))?/, reLang = /-vocational-([a-z]{2,3})$/, reUni = /^([a-z]{2})-c505-(\d+)$/;
+  var cityOf = function (cc, n) { return typeof cities !== 'undefined' && cities[cc] && cities[cc][n - 1] || null; };
+  var copy = function (q, id, cc, n) {
+   var o = {}, k, city = cityOf(cc, n), lm = reLang.exec(id), cfg = typeof country16 !== 'undefined' && country16[cc];
+   for (k in q) o[k] = q[k];
+   o.id = id; o.q505 = 1; o.university = cc + '-c505-' + n;
+   if (city) o.city = city;
+   if (q.country !== cc) {
+    o.country = cc;
+    if (cfg && cfg[6]) o.months = cfg[6];
+    if (lm) o.language = lm[1]; else if (cfg && cfg[0]) o.language = cfg[0];
+    try { var t0 = countries[q.country].tuition, t1 = countries[cc].tuition; if (t0 > 0 && t1 > 0 && isFinite(q.fee)) o.fee = Math.round(q.fee * t1 / t0); } catch (e) {}
+   }
+   return o;
+  };
   window.prog16 = function (id) {
    var p = bp.apply(this, arguments); if (p || typeof id !== 'string') return p;
    var m = re.exec(id); if (!m) return p;
-   var cc = m[1], field = m[2], role = m[3], i, q, pass;
+   var cc = m[1], n = +m[2], field = m[3], role = m[4], i, q, pass;
    if (!field && role && typeof profession16 === 'function') { var r = profession16(role); field = r && r.field; }
-   for (pass = 0; pass < 3; pass++) for (i = 0; i < programs16.length; i++) {
+   for (pass = 0; pass < 4; pass++) for (i = 0; i < programs16.length; i++) {
     q = programs16[i];
-    if (q.level !== 'vocational' || q.occupation68) continue;
-    if (pass === 0 && (q.country !== cc || q.field !== field)) continue;
-    if (pass === 1 && q.country !== cc) continue;
-    if (pass === 2 && field && q.field !== field) continue;
-    return copy(q, id);
+    if (q.level !== 'vocational') continue;
+    if (pass === 0) { if (!role || q.occupation68 !== role || q.country !== cc) continue; }
+    else if (q.occupation68) continue;
+    if (pass === 1 && (q.country !== cc || q.field !== field)) continue;
+    if (pass === 2 && q.country !== cc) continue;
+    if (pass === 3 && field && q.field !== field) continue;
+    return copy(q, id, cc, n);
    }
    return p;
   };
+  if (typeof window.uni16 === 'function') {
+   var bu = window.uni16;
+   window.uni16 = function (p) {
+    var u = bu.apply(this, arguments); if (u || !p || typeof p.university !== 'string') return u;
+    var m = reUni.exec(p.university); if (!m || typeof universities16 === 'undefined') return u;
+    var cc = m[1], n = +m[2], city = cityOf(cc, n), i, b = null, c = null, o = {}, k;
+    for (i = 0; i < universities16.length; i++) { var x = universities16[i]; if (!x || x.country !== cc || x.retired2791) continue; if (!c) c = x; if (x.city === city) { b = x; break; } }
+    b = b || c; if (!b) return u;
+    for (k in b) o[k] = b[k];
+    o.id = p.university; o.name = 'Колледж'; o.kind = 'college'; o.levels2791 = ['vocational']; o.q505 = 1; if (city) o.city = city;
+    return o;
+   };
+  }
+  if (typeof window.tuition16 === 'function') {
+   var bt = window.tuition16;
+   window.tuition16 = function (p, a) {
+    var v = bt.apply(this, arguments);
+    try { if (p && p.level === 'vocational' && a && a.c505 && typeof a.c505.fee === 'number' && isFinite(a.c505.fee) && isFinite(v)) return v * a.c505.fee; } catch (e) {}
+    return v;
+   };
+  }
  } catch (e) {}
 })();

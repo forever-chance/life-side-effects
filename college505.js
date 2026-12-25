@@ -16,7 +16,7 @@
 // Под navigator.webdriver без window.__college505On ничего не меняется (заведения не добавляются). Отрисовка не пишет
 // в s, случайные числа игры не тратятся, верхних let/var нет.
 const B505={};
-for(const k of ['tuition16','apply16','monthlyBudget','programBuild273','trainingPrograms68','monthlyFinance','lines27514','transformLife274'])
+for(const k of ['tuition16','apply16','monthlyBudget','programBuild273','trainingPrograms68','monthlyFinance','lines27514','transformLife274','studyStart16','depQ456','programDetailData20','uniCard2791'])
  B505[k]=typeof window[k]==='function'?window[k]:null;
 const C505=cfg505;
 
@@ -27,7 +27,7 @@ function hash505(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.char
 function money505(v){try{return money(v);}catch(e){return String(Math.round(fin505(v)));}}
 
 // ---------- 1. Колледжи ----------
-const unis505=[],programs505=[];
+const unis505=[],programs505=[],specs505={};
 function vocUni505(u){return !!u&&!u.retired2791&&Array.isArray(u.levels2791)&&u.levels2791.includes('vocational');}
 function name505(cc,fields,city){
  const key=fields.length===1?fields[0]:'mix',own=T505.nameCc[cc]||{};
@@ -63,7 +63,8 @@ function specsFor505(cc,field){
  }
  universities16.push(...unis505);
  for(const u of unis505){
-  if(typeof prof290Data!=='undefined'&&prof290Data.unis){const sp={};for(const f of u.fields){const l=specsFor505(u.country,f);if(l)sp[f]=l;}prof290Data.unis[u.id]=sp;}
+  /* 505 по проверке: специальности — своей таблицей specs505 (её читает обёртка uniSpecialties290 ниже), не в prof290Data.unis */
+  if(typeof prof290Data!=='undefined'&&prof290Data.unis){const sp={};for(const f of u.fields){const l=specsFor505(u.country,f);if(l)sp[f]=l;}specs505[u.id]=sp;}
   for(const f of u.fields){
    const base=baseProgramme2791(u,f,'vocational'),own=fieldProgrammes2791(u,base),list=[...own];
    /* как buildUnis2791: копии на втором языке заведения (279.1.1) и на обоих языках (279.1.2) */
@@ -74,6 +75,32 @@ function specsFor505(cc,field){
  }
  programs16.push(...programs505);
 })();
+// 505 по проверке: специальности колледжей 505 — поверх uniSpecialties290 (выбор специальности, «Где учиться», ступень 295
+// видят их), а не в prof290Data.unis. Проверки пачек профессий «учат ли этой специальности в стране» (has346, has441 …)
+// читают prof290Data.unis напрямую и колледжей 505 не видят: иначе бакалавриаты переставали давать специальности, которых
+// в стране не было (fill346), а ступень входа 295 у акушерки в Таиланде и ОАЭ и рентгенолаборанта на Филиппинах
+// опускалась с бакалавриата до колледжа — правила работы в старых сохранениях менялись.
+if(typeof uniSpecialties290==='function'){
+ const b=uniSpecialties290;
+ uniSpecialties290=function(uniId,field,...r){
+  const list=b.call(this,uniId,field,...r),own=specs505[uniId];
+  if(!own)return list;
+  const L=Array.isArray(list)?list:[],add=String(own[field]||'').split(' ').filter(id=>id&&!L.includes(id));
+  return add.length?L.concat(add):L;
+ };
+}
+// 505 по проверке: пул учёбы людей мира (autonomy55 startAdultPlan55 — programs16.filter по стране и ступени, программа —
+// хеш по длине пула) — без колледжей 505, как профессии пачек 346+ вне пула людей: в старых сохранениях люди, которые решат
+// учиться, выбирают ту же программу, что и до 505 (иначе длина пула и выбор менялись почти у всех стран).
+function poolNo505(fn){
+ if(!programs505.length||Object.prototype.hasOwnProperty.call(programs16,'filter'))return fn();
+ Object.defineProperty(programs16,'filter',{configurable:true,writable:true,enumerable:false,value:function(cb,that){return Array.prototype.filter.call(this,(q,i,arr)=>!(q&&q.c505)&&cb.call(that,q,i,arr));}});
+ try{return fn();}finally{delete programs16.filter;}
+}
+if(typeof startAdultPlan55==='function'){
+ const b=startAdultPlan55;
+ startAdultPlan55=function(...r){return poolNo505(()=>b.apply(this,r));};
+}
 
 // ---------- 2. Правила страны: плата, дуальное обучение, стипендия ----------
 function vocProg505(p){return !!p&&p.level==='vocational';}
@@ -99,6 +126,18 @@ if(B505.apply16)apply16=function(...r){
  const out=B505.apply16.apply(this,r);
  try{if(before)for(const a of path16().applications||[])if(a&&!before.has(a.id)&&!a.c505)mark505(a);}catch(e){console.error(e);}
  return out;
+};
+// 505 по проверке: продолжение жизни 274 начинает учёбу наследника своей заявкой (continue274-study, мимо apply16) — она
+// подана сейчас, после 505, и тоже помнит правила страны (иначе за бесплатный техникум наследник платил бы полную цену).
+if(B505.studyStart16)studyStart16=function(id,...r){
+ try{if(on505()&&id==='continue274-study'){const a=(path16().applications||[]).find(q=>q&&q.id===id);if(a&&!a.c505)mark505(a);}}catch(e){console.error(e);}
+ return B505.studyStart16.call(this,id,...r);
+};
+// 505 по проверке: залог за место 456 — не у бесплатного колледжа (на Филиппинах TESDA: плата 0, а залог считался от цены
+// программы без правил колледжа).
+if(B505.depQ456)depQ456=function(a,p,...r){
+ try{if(a&&a.c505&&a.c505.fee===0&&vocProg505(p))return null;}catch(e){console.error(e);}
+ return B505.depQ456.call(this,a,p,...r);
 };
 // Плата ученику и стипендия в месяц: учёба идёт там же, где её оплачивают (как tuitionRequest40).
 function studyNow505(){
@@ -169,7 +208,8 @@ if(B505.monthlyBudget)monthlyBudget=function(...a){
 // ---------- 3. Карточка программы и «Где учиться» ----------
 function note505(p,a){
  const z=a&&a.c505?a.c505:(a?null:row505(p.country));if(!z)return a?T505.old:'';
- const w=fin505(countries?.[p.country]?.wage)/12,out=[];
+ /* 505 по проверке: суммы — в деньгах, в которых вы живёте (localAmount16), как «Цена» карточки */
+ const w=fin505(countries?.[p.country]?.wage)/12*(typeof localAmount16==='function'?localAmount16(1,p.country):1),out=[];
  if(fin505(z.fee,1)===0)out.push(T505.free);else if(fin505(z.fee,1)<1)out.push(T505.feeLow);
  if(fin505(z.dual)>0)out.push((fin505(z.from)>0?T505.dualFrom:T505.dualNote).replace('{X}',money505(z.dual*w)));
  if(fin505(z.stip)>0)out.push(T505.stipNote.replace('{X}',money505(z.stip*w)));
@@ -193,4 +233,34 @@ if(B505.trainingPrograms68)trainingPrograms68=function(role,country,...r){
   const city=country===s.country?residenceCity():null,rank=p=>(p.city===city?0:2)+(p.level==='vocational'?0:1);
   return list.map((p,i)=>[p,i]).sort((x,y)=>rank(x[0])-rank(y[0])||x[1]-y[1]).map(x=>x[0]);
  }catch(e){console.error(e);return list;}
+};
+// 505 по проверке: «Подробнее» программы («Расходы и сроки · Учёба») и карточка заведения в каталоге показывали плату без
+// правил колледжа — рядом с «Цена: 0 ₽» карточки. Теперь — та же плата, что tuition16 (только показ, s не пишется).
+function liveApp505(p){return (path16().applications||[]).find(q=>q&&q.program===p.id&&['submitted','offered','accepted','enrolled'].includes(q.status))||null;}
+if(B505.programDetailData20)programDetailData20=function(p,...r){
+ const d=B505.programDetailData20.call(this,p,...r);
+ try{
+  if(!d||!vocProg505(p)||feeK505(p,liveApp505(p))==null)return d;
+  const sec=(d.sections||[]).find(q=>q&&q.title==='Расходы и сроки'),row=sec&&(sec.rows||[]).find(q=>q&&/^Уч[её]ба$/.test(q.label));
+  if(row)row.value=money505(tuition16(p,liveApp505(p)))+'/мес.';
+ }catch(e){console.error(e);}
+ return d;
+};
+if(B505.uniCard2791)uniCard2791=function(g,...r){
+ const html=B505.uniCard2791.call(this,g,...r);
+ try{
+  const ps=g&&Array.isArray(g.ps)?g.ps:[];
+  if(!ps.length||!ps.every(vocProg505)||typeof esc2791!=='function')return html;
+  const k=feeK505(ps[0],null);if(k==null||k===1)return html;
+  const m=/<p class="uni-terms2791">([\s\S]*?)<\/p>/.exec(String(html));if(!m)return html;
+  let seg=m[1];
+  for(const p of ps){
+   const v=localAmount16(p.fee,p.country),was=esc2791(money505(v)+'/мес.');
+   if(!seg.includes(was))continue;
+   seg=seg.replace(was,esc2791(k===0?T505.free:money505(v*k)+'/мес.'));
+   if(k===0)seg=seg.replace(/ · плата [^·<]*/,'');
+   break;
+  }
+  return html.slice(0,m.index)+'<p class="uni-terms2791">'+seg+'</p>'+html.slice(m.index+m[0].length);
+ }catch(e){console.error(e);return html;}
 };

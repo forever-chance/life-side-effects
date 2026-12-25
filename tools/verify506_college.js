@@ -165,6 +165,8 @@ async function page(browser, { country = 'de', seed = 506, gender = 'f', on = tr
         out.offer = ja ? { status: ja.status, prof: ja.vacancy.profession, emp: ja.vacancy.employer, pr: out.pr && out.pr.emp } : null;
         out.offerRec = !!__log(/^Предложение после колледжа · /);
         if (ja) { out.why = (jobEligibility16(ja.vacancy).why || []); }
+        /* по проверке: договор — объект documents45, дата в записи — та же, что срок ответа в «Ожидают ответа» */
+        if (ja) { const e = __log(/^Предложение после колледжа · /); out.ct = ja.vacancy.contract45; out.d = untilMonth273(ja.expires); out.dIn = !!(e && e.text.includes(out.d)); out.ctTxt = typeof contractText45 === 'function' ? contractText45(ja.vacancy) : ''; }
         // мостик: бакалавриат того же направления
         const b = programs16.find(q => q.level === 'bachelor' && q.country === s.country && q.field === st.p.field && q.city === residenceCity() && !admission16(q).why.length) || programs16.find(q => q.level === 'bachelor' && q.country === s.country && q.field === st.p.field && !admission16(q).why.length);
         out.bach = !!b;
@@ -180,6 +182,8 @@ async function page(browser, { country = 'de', seed = 506, gender = 'f', on = tr
       check(!BASE && r && r.done && r.rec2 && r.proj, '2. практика окончена: запись, строка в проектах', r && { done: r.done, rec2: r.rec2, proj: r.proj });
       check(!BASE && r && r.dip && r.offer && r.offer.status === 'offered' && r.offer.emp === r.offer.pr && r.offerRec, '3. диплом колледжа — предложение работы на месте практики', r && { dip: r.dip, offer: r.offer, rec: r.offerRec });
       check(!BASE && r && Array.isArray(r.why) && !r.why.length, '3. на место после колледжа можно выйти (требования выполнены)', r && r.why);
+      check(!BASE && r && r.ct && r.ct.type === 'permanent' && !/undefined/.test(String(r.ctTxt || '')), '3. договор места — бессрочный объектом (без «undefined мес.»)', r && { ct: r.ct, txt: r.ctTxt });
+      check(!BASE && r && r.dIn, '3. в записи о предложении — тот же срок ответа, что в «Ожидают ответа»', r && { d: r.d });
       check(!BASE && r && r.bach && r.cred > 0 && r.trAfter == null && r.row && /мес/.test(r.row.value), '4. мостик: зачёт месяцев колледжа на бакалавриате, строка карточки, x.transfer не остаётся', r && { bach: r.bach, cred: r.cred, tr: r.trAfter, row: r.row });
       check(!BASE && r && (r.prog == null || r.prog > 0 && r.tr2 == null), '4. учёба на бакалавриате началась с зачётом', r && { prog: r.prog, tr: r.tr2 });
       check(r && Array.isArray(r.bad) && !r.bad.length && !errors.length, '2–4. NaN нет, ошибок нет', [r && r.bad, errors]);
