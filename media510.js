@@ -3,8 +3,8 @@
 //   Своё медиа как долгий проект: блог или подкаст на тему вашего увлечения, работы или «о жизни» — выпуски часами
 //   недели (начать и больше часов — через «Неделя не сходится», строка недели 276 «Блог о кино»). Состояние —
 //   s.media510.cur {k, topic, tk, id, h, aud, q, burn, ads, don, st on/pause/end, t0, t, marks}. Месяц — один чистый
-//   шаг step510(c, t) (аудитория растёт к пределу умения, умение — к пределу навыка темы, усталость копится от часов
-//   сверх нормы и с годами, на паузе сходит; шум — h2752 по тику). Деньги — реклама и донаты по аудитории: строка
+//   шаг step510(c, t) (аудитория растёт к пределу умения, удачи канала и часов, умение — к пределу навыка темы,
+//   усталость тянется к равновесию от часов и лет: 6 ч — без выгорания, 10 ч — до предела; на паузе сходит; шум — h2752 по тику). Деньги — реклама и донаты по аудитории: строка
 //   «Блог о кино · реклама и донаты» во внутренних lifestyleBase282.lines27514 (налог страны вычтен, в базу 266 не
 //   идёт), monthlyBudget — at27514(1), зачисление — в начале lifestyleBase282.monthlyFinance; сумма на тике t —
 //   доход с состояния после шагов до t−1 (incAt510: копия и те же шаги), поэтому прогноз = факт. Шум и слухи — через
@@ -75,13 +75,13 @@ function step510(c, t, sk) {
  else {
   const top = Math.min(100, Q.top + fin510(sk) * Q.skill);
   c.q = Math.round((fin510(c.q) + (top - fin510(c.q)) * Q.k) * 100) / 100;
-  const cap = G.cap * Math.pow(c.q / 100, G.qpow) * luck510(c), room = Math.max(0, 1 - aud / cap);
+  const cap = G.cap * Math.pow(c.q / 100, G.qpow) * luck510(c) * Math.pow(Math.max(1, fin510(c.h)) / G.hRef, G.hp), room = Math.max(0, 1 - aud / cap);
   let r = G.r0 + c.q * G.q + fin510(c.h) * G.h + (h510('g|' + c.id + '|' + t) - .5) * G.noise * G.r0;
   if (c.ads) r *= G.ads;
   r -= Math.max(0, fin510(c.burn) - Bn.warn) * G.burnK;
   aud += aud * r * (r > 0 ? room : 1) + G.seed * fin510(c.h) * room;
   const yrs = Math.min(5, Math.max(0, (t - fin510(c.t0)) / 12));
-  c.burn = cl510(fin510(c.burn) + (c.h > Bn.free ? (c.h - Bn.free) * Bn.k : Bn.low) + Bn.year * yrs, 0, Bn.max);
+  c.burn = cl510(fin510(c.burn) + Bn.k * Math.pow(fin510(c.h), Bn.pow) + Bn.year * yrs - Bn.rec * fin510(c.burn), 0, Bn.max);
   c.burn = Math.round(c.burn * 100) / 100;
  }
  c.aud = Math.max(0, Math.round(aud));
@@ -279,7 +279,7 @@ function mediaMenu510() {
   if (c.st === 'on') rows.push({ label: R.hours, value: c.h + ' ч' });
   const inc = incAt510(t510() + 1);
   if (inc >= .5) rows.push({ label: R.money, value: money510(inc) + ' / мес.' });
-  if (c.st === 'on') for (const h of C510.hours) if (h !== c.h) opts.push({ label: fill510(X510.hoursBtn, { H: h }), fn: () => setH510(h) });
+  if (c.st === 'on') for (const h of C510.hours) if (h !== c.h) opts.push({ label: fill510(X510.hoursBtn, { H: h }), hint: X510.hoursHint?.[h] || '', fn: () => setH510(h) });
   const adsOk = fin510(c.aud) >= M.adsFrom, donOk = fin510(c.aud) >= M.donFrom;
   opts.push(c.ads ? { label: X510.adsOff, fn: () => toggle510('ads') } : { label: X510.adsOn, hint: adsOk ? X510.adsOnHint : X510.adsFrom, disabled: !adsOk, why: adsOk ? '' : X510.adsFrom, fn: () => toggle510('ads') });
   opts.push(c.don ? { label: X510.donOff, fn: () => toggle510('don') } : { label: X510.donOn, hint: donOk ? X510.donOnHint : X510.donFrom, disabled: !donOk, why: donOk ? '' : X510.donFrom, fn: () => toggle510('don') });

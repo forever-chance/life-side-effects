@@ -6,6 +6,7 @@
 //  3. Реклама и донаты: строка «Финансов», прогноз = факт 6 мес. (строка и остаток).
 //  4. Известность 443 — часть media510; окно и отрисовка не пишут в s.
 //  5. По проверке: предел аудитории — своя удача канала.
+//  6. По решению ведущего: 6 ч в долгую больше 3 ч, 10 ч больше 6 ч, но с выгоранием и паузами.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -51,7 +52,7 @@ const page = (b, o = {}) => page0(b, Object.assign({ seed: 510, FLAG, INDEX, IND
       const a = await run(true), b = await run(false);
       check(typeof a === 'string' && a === b, '1. без флага s побайтово как без файлов (24 мес.)', [String(a).length, String(b).length]);
     }
-    if (want(2) || want(3) || want(4) || want(5)) {
+    if (want(2) || want(3) || want(4) || want(5) || want(6)) {
       const X = await page(browser, {}); const pg = X.pg;
       await ev(pg, () => { __adult(); s.cash = c().cost * 6; });
       if (want(2)) {
@@ -114,7 +115,29 @@ const page = (b, o = {}) => page0(b, Object.assign({ seed: 510, FLAG, INDEX, IND
         });
         check(r.med < 20000 && r.big < .15 && r.small > .3, '5. предел аудитории — своя удача канала: медиана скромная, 100 тыс. — у немногих', r);
       }
-      check(!X.errors.length, '2–5. без ошибок страницы', X.errors);
+      if (want(6)) {
+        // 510 по решению ведущего: больше часов — больше аудитории в долгую, но ценой усталости. Настоящий step510, 10 лет,
+        // 150 каналов, умение 30; игрок уходит на паузу при «выгорели» и возвращается, когда усталость сошла до 4.
+        const r = await ev(pg, () => {
+          const run = (h, pause, id) => {
+            const base = s.clock.ticks + 2000, c = { id, k: 'podcast', tk: 'life', h, aud: 0, q: cfg510.q.start, burn: 0, st: 'on', t0: base, t: base };
+            let mx = 0, pz = 0;
+            for (let t = 1; t <= 120; t++) {
+              if (pause && c.st === 'on' && c.burn >= cfg510.burn.bad) c.st = 'pause';
+              else if (c.st === 'pause' && c.burn <= 4) c.st = 'on';
+              if (c.st === 'pause') pz++;
+              step510(c, base + t, 30); mx = Math.max(mx, c.burn);
+            }
+            return { aud: c.aud, mx, pz };
+          };
+          const med = h => { const A = []; let mx = 0, pz = 0; for (let i = 0; i < 150; i++) { const x = run(h, true, 'mdh' + i); A.push(x.aud); mx = Math.max(mx, x.mx); pz += x.pz; } A.sort((a, b) => a - b); return { med: A[75], mx, pz: Math.round(pz / 150) }; };
+          const m3 = med(3), m6 = med(6), m10 = med(10), np = run(10, false, 'mdh0');
+          return { m3, m6, m10, r63: m6.med / m3.med, r106: m10.med / m6.med, np: np.mx };
+        });
+        check(r.r63 >= 1.3 && r.r63 <= 1.65 && r.m3.mx < 3 && r.m6.mx < 6, '6. 6 ч — аудитория больше, чем 3 ч (в 1,3–1,6 раза), без выгорания', r);
+        check(r.r106 > 1.05 && r.m10.mx >= 8 && r.m10.pz >= 12 && r.np >= 10, '6. 10 ч — больше, чем 6 ч, но с выгоранием и паузами; без паузы — до предела', r);
+      }
+      check(!X.errors.length, '2–6. без ошибок страницы', X.errors);
       await X.ctx.close();
     }
   } finally { await browser.close(); }
