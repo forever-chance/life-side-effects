@@ -10,6 +10,9 @@
 //  3. Встречи с читателями: приглашение окном очереди, ответ — настроение, запись, знакомство; своя встреча раз в год.
 //  4. Работы, которые можно показать: годы своего дела — строка опыта проектов, карточка и окно.
 //  5. Карточка книги: кнопки, отрисовка не пишет в s.
+//  6. По проверке: прогноз = факт всего счёта 6 мес. с отрезком series и налогом в день рождения; вышедшее продолжение —
+//     «уже вышло»; архивное продолжение отвязывается от серии; своё издательство — без отрезка; лимит приглашения — при
+//     показе, пока окно у шлюза — нового нет, после переезда окно снимается; новый знакомый — свой генератор, не calm282.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -120,7 +123,9 @@ async function helpers(pg) {
       check(BASE || /name:'496'/.test(D('launch414-data.js')) && /\['496',/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
       check(BASE || /fn:'books496'/.test(D('director277-data.js')) && /pendingClass277\.readers496/.test(D('director277-data.js')) && /books496-data\.js/.test(D('tools/text_audit.py')) && /books496: 496/.test(D('tools/order_check.js')), '0. director277-data, text_audit, order_check');
       const src = BASE ? '' : D('books496.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-      check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
+      // calm496 подменяет Math.random своим генератором на время вызова (как calm348) — его не считаем.
+      const src0 = src && src.replace(/\nfunction calm496\([\s\S]*?\n\}\n/, '\n');
+      check(BASE || src && !/Math\.random/.test(src0) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       check(BASE || /Творчество II с 496/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-496.txt')) && fs.existsSync(path.join(ROOT, 'docs/plans/creative/texts-496.md')), '0. CLAUDE.md, CHANGES-496.txt, texts-496.md');
     }
 
@@ -141,7 +146,7 @@ async function helpers(pg) {
       await A.ctx.close(); await B.ctx.close();
     }
 
-    if (want(2) || want(3) || want(4) || want(5)) {
+    if (want(2) || want(3) || want(4) || want(5) || want(6)) {
       const X = await page(browser, {}); const pg = X.pg; await helpers(pg);
       await ev(pg, () => { __adult(); s.job = null; });
       if (want(2)) {
@@ -208,6 +213,7 @@ async function helpers(pg) {
           return { n: P.length, t: P.map(x => x.title + ' · ' + x.field), card: /show496/.test(html), title };
         });
         check(r.n === 1 && /2-й год/.test(r.t[0] || ''), '4. второй год своего дела — строка опыта проектов, один раз', r);
+        check(/^Мастерская «Добрые руки»: 2-й год/.test(r.t[0] || ''), '4. в строке — название дела (b.title), а не пустые кавычки', r);
         check(r.card && /показать/i.test(r.title), '4. «Моя работа»: карточка «Что можно показать» и окно', r);
       }
       if (want(5)) {
@@ -216,6 +222,81 @@ async function helpers(pg) {
           return { o, same };
         });
         check(r.o.some(t => /продолжение/i.test(t)) && r.o.some(t => /встреча с читателями/i.test(t)) && r.same, '5. карточка книги: «Написать продолжение», «Встреча с читателями»; отрисовка не пишет в s', r);
+      }
+      if (want(6)) {
+        // 6а. Прогноз = факт: весь счёт 6 месяцев после выхода продолжения (отрезок series, налог 266 в день рождения).
+        const f = await ev(pg, () => {
+          __adult(); s.job = null; s.cash = c().cost * 20; s.pending = [];
+          const calm = () => { const r = Math.random; Math.random = () => .1 + .89 * r(); return () => { Math.random = r; }; };
+          const root = __book(72, 70, null, 'Прогноз серии'), R = book326(root);
+          startSeq496(root); if ($('#modal').open) closeModal();
+          const id = R.seq496; __ready(id, .5, .6, 70);
+          s.birthMonth = (s.clock.month + 4) % 12;
+          const u0 = calm(); try { __month(); } finally { u0(); }
+          const seg = (R.seg326 || []).find(g => g.k === 'series');
+          const F = forecast27514(6), fl = [];
+          for (let k = 1; k <= 6; k++) fl.push(at27514(k, () => royaltyAt326(R)));
+          const fact = [], cash = [], u = calm();
+          try { for (let k = 0; k < 6; k++) { const i0 = R.income; __month(); fact.push(R.income - i0); cash.push(Math.round(s.cash)); } } finally { u(); }
+          return { st: book326(id).status, seg: !!seg, tax: F.some(r => r.tax326 > 0), fl: fl.map(Math.round), fact: fact.map(Math.round), Fcash: F.map(r => Math.round(r.cash)), cash };
+        });
+        check(f.st === 'published' && f.seg && f.fl.every((v, i) => Math.abs(v - f.fact[i]) <= 1) && f.fl.some(v => v > 0), '6. прогноз = факт 6 мес.: «Авторские» первой книги с отрезком series', f);
+        check(f.tax && f.Fcash.every((v, i) => Math.abs(v - f.cash[i]) <= 2), '6. прогноз = факт 6 мес.: остаток на счёте (налог с авторских в день рождения)', f);
+        // 6б. Вышедшее продолжение — «уже вышло», а не «уже пишется»; архивное отвязывается от серии.
+        const a = await ev(pg, () => {
+          const root = __book(72, 70, null, 'Ветер с моря'), R = book326(root);
+          startSeq496(root); if ($('#modal').open) closeModal();
+          const old = book326(R.seq496); archive326(old.id); if ($('#modal').open) closeModal();
+          const why0 = seqWhy496(R);
+          startSeq496(root); if ($('#modal').open) closeModal();
+          const neu = book326(R.seq496);
+          restore326(old.id); if ($('#modal').open) closeModal();
+          __ready(old.id, .2, .6, 70); old.marketRoll = .2; const mr = old.marketRoll, rep = rep27View326(); __month();
+          const out = { why0, exp: Math.round(mr * 80 + rep * .1 + 70 * .1), neuT: neu.title, oldT: old.title, neu: neu.id !== old.id, oldSr: old.series496 || null, oldSt: old.status, oldAud: old.audience, mr, newSr: neu.series496?.n, seq: R.seq496 === neu.id };
+          __ready(neu.id, .2, .6, 70); __month();
+          out.neuSt = neu.status; out.why = seqWhy496(R);
+          return out;
+        });
+        check(a.why0 === '' && a.neu && a.oldSr === null && a.newSr === 2 && a.seq, '6. архивное продолжение отвязано: новое — вторая книга серии, прежнее — просто рукопись', a);
+        check(a.neuT === 'Ветер с моря. Книга вторая' && a.oldT === 'Ветер с моря. Книга вторая (черновик)', '6. новое продолжение — «Книга вторая» (не «Книга вторая. Книга вторая»), прежняя рукопись — черновик', a);
+        check(a.oldSt === 'published' && a.oldAud === a.exp, '6. отвязанная рукопись выходит как обычная книга (интерес не тянется к серии)', a);
+        check(a.neuSt === 'published' && /вышло/.test(a.why || ''), '6. у первой книги после выхода продолжения — «уже вышло», не «уже пишется»', a);
+        // 6в. Своё издательство (house272, даже закрытое) — без отрезка series.
+        const h = await ev(pg, () => {
+          const root = __book(72, 70, null, 'Свой тираж'), R = book326(root); R.house272 = 'bz-closed';
+          startSeq496(root); if ($('#modal').open) closeModal();
+          const id = R.seq496; __ready(id, .5, .6, 70); __month();
+          return { st: book326(id).status, seg: (R.seg326 || []).some(g => g.k === 'series') };
+        });
+        check(h.st === 'published' && !h.seg, '6. первая книга своего издательства — без «покупают заново»', h);
+        // 6г. Приглашение: лимит — при показе; пока окно у шлюза — нового нет; после переезда окно снимается.
+        const w = await ev(pg, () => {
+          s.pending = []; s.books496 = null; const g = ((s.director277 ??= {}).g ??= {}); g.held = [];
+          const id = __book(80, 70, null, 'Город у реки'); const z = st496(); z.meetT = -999; z.inv = -999;
+          const T = s.clock.ticks; let got = null, at = -1;
+          for (let i = 0; i < 300 && !got; i++) { invite496(z, T + i); got = s.pending.find(q => q.type === 'readers496'); if (got) at = T + i; }
+          if (!got) return { none: true };
+          const out = { invAtPush: z.inv };
+          s.pending = []; g.held.push({ q: got, c: 'answer', t: T });
+          let again = null; for (let i = 1; i < 300 && !again; i++) { invite496(z, at + i); again = s.pending.find(q => q.type === 'readers496'); }
+          out.again = !!again; g.held = []; s.pending = [];
+          // переезд, пока окно ждало: снимается, лимит не ставится
+          got.t = s.clock.ticks; const cc0 = s.country; s.country = 'us'; s.pending = [got]; resolvePending(); out.movedOpen = $('#modal').open; out.movedPend = s.pending.length; out.invMoved = z.inv;
+          if ($('#modal').open) closeModal(); s.country = cc0; s.pending = [];
+          const q2 = { type: 'readers496', book: id, t: s.clock.ticks }; s.pending = [q2]; resolvePending(); out.shownOpen = $('#modal').open; out.invShown = st496().inv === s.clock.ticks;
+          if ($('#modal').open) closeModal(); s.pending = [];
+          return out;
+        });
+        check(!w.none && w.invAtPush === -999 && !w.again, '6. приглашение: лимит не при постановке; пока окно у шлюза — второго нет', w);
+        check(w.movedOpen === false && w.movedPend === 0 && w.invMoved === -999, '6. переехали, пока окно ждало: окно снимается, лимит не тратится', w);
+        check(w.shownOpen && w.invShown, '6. показанное окно ставит лимит приглашений', w);
+        // 6д. Новый знакомый — свой генератор по h2752, а не calm282 (тот берёт зерно только от тика).
+        const k = await ev(pg, () => {
+          const a = calm496('fr|a', () => Math.random()), b = calm496('fr|b', () => Math.random()), c282 = calm282(() => Math.random());
+          const cnt = __rand(); calm496('x', () => Math.random()); const n = cnt();
+          return { diff: a !== b, not282: a !== c282 && b !== c282, n };
+        });
+        check(k.diff && k.not282 && k.n === 0, '6. calm496: разные ключи — разные числа, не calm282, Math.random игры не тратится', k);
       }
       check(X.errors.length === 0, '2–5. без ошибок страницы', X.errors);
       await X.ctx.close();

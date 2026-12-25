@@ -17,7 +17,7 @@
 //      клиентами — строка в path16().experience.projects (тот же учёт, что у проектов 32: jobEligibility16 даёт за них
 //      прибавку отклику своего направления); в «Моей работе» — карточка «Что можно показать» и окно со списком.
 // Под navigator.webdriver ход жизни меняется только с window.__books496On (без флага s побайтово). Отрисовка и окна
-// не пишут в s, Math.random игры не тратится (h2752, calm282), верхних let/var нет.
+// не пишут в s, Math.random игры не тратится (h2752, calm496 — свой генератор на время вызова), верхних let/var нет.
 
 const B496 = {};
 for (const k of ['creativeMonth27', 'bookMenu27', 'autonomousMonth', 'workOverview58', 'transformLife274'])
@@ -39,6 +39,14 @@ function fill496(t, o = {}, p = null) {
  return String(t ?? '').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g, (m, a, b) => hf ? b : a)
   .replace(/\{([^{}|]*)\|([^{}]*)\}/g, (m, a, b) => pf ? b : a)
   .replace(/\{([A-Za-z]+)\}/g, (m, k) => o[k] ?? '');
+}
+// 496 по проверке: свой генератор по h2752 (как calm325/calm348) — calm282 берёт зерно только от тика: новый знакомый на
+// встрече был бы одним и тем же человеком в разных жизнях в тот же месяц, а id (Math.random) совпадал с другим человеком,
+// заведённым под calm282 в тот же тик.
+function calm496(key, fn) {
+ const keep = Math.random; let a = (Math.floor(h496('calm|' + key) * 4294967296) ^ 0x496) >>> 0;
+ Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+ try { return fn(); } finally { Math.random = keep; }
 }
 function pick496(list, key) { return Array.isArray(list) ? list[Math.floor(h496(key) * list.length) % list.length] : list; }
 function st496() { return s.books496 ??= { v: 496, t0: t496(), mt: -1, inv: -999, meetT: -999, n: 0, show: {} }; }
@@ -62,6 +70,8 @@ function seqWhy496(p) {
  if (!p || p.status !== 'published') return W.weak;
  if (s.age < 16) return W.age;
  const sq = p.seq496 && book326(p.seq496);
+ // 496 по проверке: вышедшее продолжение — не «уже пишется»: следующая книга серии — из его карточки.
+ if (sq && sq.status === 'published') return fill496(W.out || W.have, { T: sq.title });
  if (sq && sq.status !== 'abandoned') return fill496(W.have, { T: sq.title });
  if (fin496(p.series496?.n, 1) >= C496.seq.max) return W.max;
  if (!good496(p)) return W.weak;
@@ -88,9 +98,17 @@ function startSeq496(id) {
  let made = null;
  const go = () => {
   if (made || seqWhy496(p)) return;
+  // 496 по проверке: прежнее продолжение, убранное в архив, отвязывается от серии — иначе, достав его из архива, получили
+  // бы две «Книги вторые» одной серии (обе тянулись бы к первой книге). Достанете — это просто рукопись: с тем же
+  // названием она стала бы «Книга вторая. Книга вторая» у нового (275.75) — поэтому у неё пометка «черновик».
+  const old = p.seq496 && book326(p.seq496);
+  const drop = !!old && old.status === 'abandoned' && old.series496?.prev === p.id;
+  const was = drop && old.title === title ? old.title : null;
+  if (was != null) old.title = fill496(X496.oldDraft || '{T}', { T: was }).slice(0, 80);
   made = createBook27(title, genre, scale);
-  if (!made) return;
+  if (!made) { if (was != null) old.title = was; return; }
   root.series496 ??= { root: root.id, n: 1 };
+  if (drop && old !== made) delete old.series496;
   made.series496 = { root: root.id, prev: p.id, n };
   p.seq496 = made.id;
   made.history.push({ tick: t496(), text: 'Продолжение «' + String(p.title).replace(/[«»]/g, '') + '»' });
@@ -102,6 +120,9 @@ function startSeq496(id) {
  if (made) bookMenu27(made.id);
  return !!made;
 }
+// Продолжение серии — то, на которое указывает предыдущая книга (p.seq496); рукопись, отвязанная от серии или осиротевшая
+// (откат, архив до 496 по проверке), — обычная книга.
+function seqOf496(p) { const prev = p?.series496 && book326(p.series496.prev); return !!prev && prev.seq496 === p.id; }
 // Месяц выхода продолжения: интерес читателей тянется к интересу к предыдущей книге серии (до выхода — creative27).
 function adjust496(p, T) {
  const S = C496.seq, sr = p.series496, prev = book326(sr.prev);
@@ -120,7 +141,8 @@ function after496(p, T) {
  const sr = p.series496, adj = sr.adj, root = root496(p), a = fin496(p.audience), B = C496.back;
  const up = a >= adj.own, R = up ? X496.seriesUp : X496.seriesDown;
  let text = fill496(pick496(R[1], 'ser|' + p.id), { R: root.title, A: Math.round(a), B: adj.own });
- if (root && root !== p && root.status === 'published' && root.contract && !(typeof houseLive326 === 'function' && houseLive326(root)) &&
+ // 496 по проверке: книга своего издательства (house272, даже закрытого) — без отрезка, как у изданий 326 (eventsBook326).
+ if (root && root !== p && root.status === 'published' && root.contract && !root.house272 &&
   a >= B.aud && !(root.seg326 || []).some(g => g.k === 'series' && g.n === sr.n)) {
   const total = Math.round(fin496(root.contract.total) * B.share * cl496(a / 100, 0, 1));
   if (total > 0) {
@@ -137,7 +159,7 @@ if (B496.creativeMonth27) creativeMonth27 = function (...a) {
  if (!live496() || !x || !Array.isArray(x.projects) || !(x.last < s.clock.ticks)) return B496.creativeMonth27.apply(this, a);
  const T = s.clock.ticks, pre = [];
  for (const p of x.projects) {
-  if (p.status === 'review' && T >= fin496(p.due) && fin496(p.series496?.n) >= 2 && !p.series496.adj) {
+  if (p.status === 'review' && T >= fin496(p.due) && fin496(p.series496?.n) >= 2 && !p.series496.adj && seqOf496(p)) {
    try { adjust496(p, T); if (p.series496.adj) pre.push(p); } catch (e) { console.error(e); }
   }
  }
@@ -205,8 +227,7 @@ function meet496(id, kind, key) {
  if (kind === 'qa' && grade !== 'few' && h496('fr|' + key) < F.p && meetKnown496() < F.max) {
   const age = Math.round(cl496(s.age + (h496('fa|' + key) - .5) * 30, F.ageMin, F.ageMax));
   const city = city496();
-  const run = fn => typeof calm282 === 'function' ? calm282(fn) : fn();
-  const q = run(() => {
+  const q = calm496('fr|' + key, () => {
    const q = typeof socialPerson115 === 'function' ? socialPerson115('Знакомство', age, s.country, city) : person('Знакомство', age);
    s.people.push(q);
    try { enrichPerson(q); } catch (e) { console.error(e); }
@@ -242,6 +263,10 @@ function meetMenu496(id, q) {
  if (!p || (!q && meetWhy496(p))) return false;
  return show496(meetView496(p, q));
 }
+function queued496() {
+ const is = q => q?.type === 'readers496';
+ return (s.pending || []).some(is) || (s.director277?.g?.held || []).some(h => is(h?.q));
+}
 function openWin496(q) {
  const skip = () => {
   s.pending.shift(); save();
@@ -251,21 +276,23 @@ function openWin496(q) {
  };
  const T = t496(), p = q && book326(q.book);
  if (!live496() || !p || p.status !== 'published' || T - fin496(q.t) > 3 || s.age < C496.meet.age ||
-  (typeof heroAway416 === 'function' && heroAway416(T)) || (typeof sickNow92 === 'function' && sickNow92())) return skip();
+  (typeof heroAway416 === 'function' && heroAway416(T)) || (typeof sickNow92 === 'function' && sickNow92()) || !here496(p)) return skip();
+ // 496 по проверке: лимит приглашений — при показе (правило 275.53): окно, которое шлюз отложил и которое устарело, не
+ // считается. Пока окно в очереди или у шлюза, нового приглашения нет (queued496).
+ if (q.shown496 == null) { q.shown496 = T; st496().inv = T; }
  return meetMenu496(p.id, q);
 }
 window.openWin496 = openWin496;
 function invite496(z, T) {
  const M = C496.meet;
  if (s.age < M.age || T - fin496(z.inv, -999) < M.gap || T - fin496(z.meetT, -999) < M.gap) return;
- if (Array.isArray(s.pending) && s.pending.length) return;
+ if (Array.isArray(s.pending) && s.pending.length || queued496()) return;
  if ((typeof heroAway416 === 'function' && heroAway416(T)) || (typeof sickNow92 === 'function' && sickNow92())) return;
  const p = meetBook496(T); if (!p) return;
  const lv = fameLv496(T);
  let pr = M.p + M.pAud * Math.max(0, fin496(p.audience) - M.aud) / 60 + M.pFame * lv;
  try { if (typeof freq277 === 'function') pr *= fin496(freq277('books496'), 1); } catch (e) {}
  if (!(h496('inv|' + T) < pr)) return;
- z.inv = T;
  s.pending.push({ type: 'readers496', book: p.id, t: T });
 }
 
@@ -281,7 +308,8 @@ function portfolio496(z, T) {
   const yrs = Math.floor((T - fin496(b.opened159, T)) / 12), key = 'b|' + (b.id || b.name) + '|' + yrs;
   if (yrs < 1 || yrs > Y || S[key] != null) continue;
   S[key] = T;
-  P.push({ field: bizField496(b), title: fill496(X496.showBiz, { B: String(b.name || '').replace(/[«»]/g, ''), N: yrs }), year: s.year, k496: 'biz' });
+  // 496 по проверке: у дела название — b.title (b.name нет: строка выходила ««»: 2-й год»).
+  P.push({ field: bizField496(b), title: fill496(X496.showBiz, { B: String(b.title || b.name || ''), N: yrs }), year: s.year, k496: 'biz' });
  }
  const c0 = s.practice343?.cur;
  if (c0 && fin496(c0.n) > 0 && c0.t0 != null) {
