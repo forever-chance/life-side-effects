@@ -141,7 +141,7 @@ async function page(browser, { country = 'ru', seed = 516, gender = 'f', on = tr
         out.m = [money(690000), money(600000), money(690000)];
         return out;
       });
-      check(work.declined?.title === 'Предложение отклонено' && work.declined.text.includes(work.m[0]) && work.declined.text.includes(work.m[1]) && /Повышение зарплаты/.test(work.declined.text), '1. отказ от предложения руководителя: что предлагали и сколько', work.declined);
+      check(work.declined?.title === 'Предложение отклонено' && work.declined.text.includes(work.m[0]) && work.declined.text.includes(work.m[1]) && /^Вы отказались от прибавки: на месте «Повар» предлагали/.test(work.declined.text), '1. отказ от предложения руководителя: что предлагали и сколько', work.declined);
       check(work.contract?.title === 'Договор продлён' && /до конца [а-я]+ \d{4}/.test(work.contract.text), '1. договор продлён — до какого месяца', work.contract);
       check(work.quit?.title === 'Вы покинули компанию' && work.quit.text.includes('«Повар»') && work.quit.text.includes(work.co) && /проработав там/.test(work.quit.text), '1. увольнение — должность, где, сколько проработали', work.quit);
       // Решение героя 382 по офферу — место, работодатель, зарплата.
@@ -170,7 +170,7 @@ async function page(browser, { country = 'ru', seed = 516, gender = 'f', on = tr
         const z = petFamily79(); z.litters = [{ id: 'l1', mother: 'pt-1', status: 'expecting', due: s.clock.ticks, young: [] }]; z.find = null;
         s.log = []; __room(); petFamilyMonth79(); return s.log.find(x => x.title === 'Помёт больше не ожидается');
       });
-      check(lit && /Буся/.test(lit.text), '1. помёт не ожидается — чей', lit);
+      check(lit && /^Буся больше не с вами/.test(lit.text), '1. помёт не ожидается — чей', lit);
       // Занятие с человеком, которого нет: что и с кем.
       const plan = await ev(pg, () => { const p = __mk('Друг', 40, 'm', {}); p.alive = false; const t = task16('visit', 'Визит · ' + p.name, 1, { targetId: p.id }, 1); t.state = 'active'; t.progress = 1; s.log = []; __room(); finishTask(t); return { e: s.log.find(x => x.title === 'План больше не выполним'), name: p.name }; });
       check(plan.e && plan.e.text.includes(plan.name) && plan.e.text.includes('«Визит · '), '1. план не выполним — какой и с кем', plan);

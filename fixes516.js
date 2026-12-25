@@ -54,7 +54,7 @@ function c0516(){try{return c().cost;}catch(e){return 0;}}
 function selfAdd516(c){
  const K=c.K,it=c.it||{},q=it.q||{},S=T516.self;
  if(K?.ref==='job'&&q.vacancy){const v=q.vacancy;return fill516(S.job,{X:v.title,E:v.employer?fill516(S.emp,{E:v.employer}):'',M:m516(v.salary)});}
- if(K?.ref==='career'&&q.title&&q.salary!=null){return fill516(S.career,{K:(typeof careerKinds18!=='undefined'&&careerKinds18[q.kind])||'новые условия',X:q.title,M:m516(q.salary),O:m516(q.oldSalary)});}
+ if(K?.ref==='career'&&q.title&&q.salary!=null){return fill516(S.career[q.kind]||S.career.any,{X:q.title,M:m516(q.salary),O:m516(q.oldSalary)});}
  if(K?.ref==='study'&&q.program!=null){const p=typeof prog16==='function'?prog16(q.program):null;if(!p)return null;let name='';try{name=p.name||programName26(p);}catch(e){name=p.name||'';}const u=(typeof universities16!=='undefined'&&Array.isArray(universities16))?universities16.find(x=>x.id===p.university):null;const parts=[name&&'«'+name+'»',u?.name,p.city].filter(Boolean);return parts.length?fill516(S.study,{X:parts.join(', ')}):null;}
  return null;
 }
@@ -70,7 +70,7 @@ function declinedText516(){
  const L=s?.job?.company18?.offers||[];let o=null;
  for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.status==='declined'&&x.kind!=='conditions21'&&x.expires>=tick516()){o=x;break;}}
  if(!o||o.salary==null)return null;
- return fill516(T516.work.declined,{K:(typeof careerKinds18!=='undefined'&&careerKinds18[o.kind])||'новые условия',X:o.title,M:m516(o.salary),O:m516(o.oldSalary)});
+ const W=T516.work.declined;return fill516(W[o.kind]||W.any,{X:o.title,Y:o.oldTitle||o.title,D:o.department||'',M:m516(o.salary),O:m516(o.oldSalary)});
 }
 function dateWhy516(t){
  const p=t&&typeof candidate18==='function'?candidate18(t.candidateId):null;
@@ -116,7 +116,7 @@ const R516=[
  ['work.answer',/^Получен ответ работодателя$/,null,()=>{const L=s?.path16?.jobApplications||[];const a=[...L].reverse().find(x=>String(x.id).startsWith('legacy-offer')&&x.status==='offered');const d=a&&mon516(a.expires-1);return a?.vacancy&&d?{t:fill516(T516.work.answer,{X:a.vacancy.title,M:m516(a.vacancy.salary),D:'конца '+d})}:null;}],
  ['buy.invite',/^Приглашение не отправлено$/,null,()=>{const c=ctx516('cmd');const p=c?.t?.payload&&s.people.find(x=>x.id===c.t.payload.id);return p?.name?{t:fill516(T516.buy.invite,{N:p.name})}:null;}],
  ['people.date',/^Встреча отменена$/,/^Обстоятельства изменились, отношения не начались\./,()=>{const c=ctx516('task');const t=c?.t&&dateWhy516(c.t);return t?{t}:null;}],
- ['people.planGone',/^План больше не выполним$/,null,()=>{const c=ctx516('task');const t=c?.t,p=t&&s.people.find(x=>x.id===t.targetId);return t?.label&&p?.name?{t:fill516(T516.people.planGone,{X:t.label,N:p.name})}:null;}],
+ ['people.planGone',/^План больше не выполним$/,null,()=>{const c=ctx516('task');const t=c?.t,p=t&&s.people.find(x=>x.id===t.targetId);return t?.label&&p?.name?{t:fill516(T516.people.planGone,{X:t.label,N:p.name,p})}:null;}],
  ['people.visit',/^Визит не состоялся$/,null,()=>{const c=ctx516('task');const q=c?.t?.visitLocal62,p=q&&s.people.find(x=>x.id===q.person);return p?.name?{t:fill516(T516.people.visitFail,{N:p.name,C:q.city})}:null;}],
  ['people.occasion',/ · /,/^Провели время вместе\.$/,()=>{const c=ctx516('task');const t=c?.t;if(t?.kind!=='occasion54')return null;const x=occText516(t);return x?{t:x}:null;}],
  ['family.move',/^Семья отложила переезд$/,null,()=>{const c=ctx516('fam');const m=c?.m;if(!m)return null;let sum=0;try{const k=fxRate86(m.paymentCountry||m.from);for(const p of m.parts||[])sum+=(p.amount||0)*k;}catch(e){return null;}const C=countries?.[m.country]?.name;return C&&sum>0?{t:fill516(T516.family.move,{C,M:m516(sum)})}:null;}],
