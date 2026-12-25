@@ -90,7 +90,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       const raw = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), off = JSON.parse(raw);
       check(BASE || off.includes('hours302-data.js') && off.includes('hours302.js') && JSON.stringify(off) === raw && !/\n/.test(raw) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
       const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-      check(BASE || /hours302/.test(md) && /Текущая сборка — (30[2-9]|3[1-9]\d|2\d\d\.\d|4\d\d)/.test(md) /* 303: шапка — 302 или новее; 281.1: точечные сборки с меньшим номером */ && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
+      check(BASE || /hours302/.test(md) && /Текущая сборка — (30[2-9]|3[1-9]\d|2\d\d\.\d|[4-9]\d\d)/ /* 520: и сборки 5xx */.test(md) /* 303: шапка — 302 или новее; 281.1: точечные сборки с меньшим номером */ && fs.existsSync(path.join(ROOT, 'CHANGES-302.txt')), '0. CLAUDE.md: абзац о 302 и шапка; CHANGES-302.txt');
       check(BASE || /life-offline-(30[2-9]|3[1-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. имя кэша поднято (life-offline-302 или новее)');
       check(BASE || /'hours302-data\.js'/.test(fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8')), '0. hours302-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'hours302.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^'\n]*$/gm, '');
@@ -123,7 +123,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       });
       if (r.error) { check(false, '1. ' + cc + ': сценарий', r); await ctx.close(); continue; }
       check(r.win.title === 'Рабочая неделя' && r.win.labels.some(b => /^20 ч\/нед\. · /.test(b.l) && /шанс \d+%/.test(b.h)), '1. ' + cc + ': «Рабочая неделя» — те же кнопки часов, на кнопке шанс', r.win);
-      const shown = (/Шанс согласия\s*(\d+)%/.exec(r.card.text) || [])[1];
+      const shown = (/Шанс согласия\s*(\d+)%/i.exec(r.card.text) || [])[1];
       check(shown != null && +shown === Math.round(r.p * 100) && r.now.ask && Math.abs(r.now.ask.p - r.p) < 1e-12, '1. ' + cc + ': карточка просьбы — «Шанс согласия» = шанс, который бросается', { shown, p: r.p, ask: r.now.ask });
       check(r.now.hours === 40 && r.now.salary === r.sal0 && r.now.ask.due === r.T + r.ans && r.ans === (cc === 'uk' ? 2 : 1), '1. ' + cc + ': просьба не меняет часы сразу, ответ через ' + r.ans + ' мес.', r.now);
       check(r.after.filter(b => /^\d+ ч\/нед\. · /.test(b.l) && !/сейчас/.test(b.h)).every(b => b.d), '1. ' + cc + ': пока ждёте ответа — другие часы не попросить', r.after);
@@ -245,7 +245,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
       });
       if (!r || r.error) { check(false, '4. ' + tag + ': сценарий', r); await ctx.close(); continue; }
       const diff = r.F.map((f, i) => Math.abs(f - r.fact[i]));
-      check(r.ask && r.ask.kind === 'leave' && r.ask.n === 2 && /Шанс согласия\s*\d+%/.test(r.leaveText), '4. ' + tag + ': отпуск за свой счёт — просьба с шансом, ответ в следующем месяце', r.ask);
+      check(r.ask && r.ask.kind === 'leave' && r.ask.n === 2 && /Шанс согласия\s*\d+%/i.test(r.leaveText), '4. ' + tag + ': отпуск за свой счёт — просьба с шансом, ответ в следующем месяце', r.ask);
       check(diff.every(d => d <= 2), '4. ' + tag + ': прогноз = факт на 4 месяца (отпуск 2 мес. внутри)', { F: r.F, fact: r.fact, notes: r.notes });
       check(Math.abs(r.mbFree - r.mbFact) <= 2, '4. ' + tag + ': monthlyBudget ближайшего месяца', { mb: r.mbFree, fact: r.mbFact });
       check(r.notes[0] === 'отпуск за свой счёт' || r.notes[0].includes('отпуск за свой счёт'), '4. ' + tag + ': прогноз помечает месяцы отпуска', r.notes);
@@ -467,7 +467,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
         check(r.calc.r0 >= 2 && r.calc.h0 === 0 && r.calc.r1 === r.calc.r0 - 1 && r.calc.h1 === 0, '11. ступень по лестнице без записи: ниже — без новых часов ответственности', r.calc);
         check(r.smallUp && !/меньше/.test(r.smallUp), '11. отказ на «больше часов» в небольшой организации — не «чтобы кто-то работал меньше»', r.smallUp);
         check(/18/.test(r.minor || ''), '11. до 18 лет отпуска за свой счёт нет', r.minor);
-        const shown = (/Шанс согласия\s*(\d+)%/.exec(r.cardText) || [])[1];
+        const shown = (/Шанс согласия\s*(\d+)%/i.exec(r.cardText) || [])[1];
         check(r.co && r.askCo === r.co && shown != null && +shown === Math.round(r.askP * 100), '11. без компании в сохранении: шанс на карточке = брошенный', { shown, p: r.askP, co: r.co, askCo: r.askCo });
         check(r.sick, '11. отпуск со следующего месяца — больничный в этом месяце заводится', r.sick);
         check(r.inLeave && !r.proj.modal && /отпуске за свой счёт/.test(r.proj.toast), '11. в отпуске «Дополнительный проект» не взять', r.proj);

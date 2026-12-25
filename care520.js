@@ -19,7 +19,7 @@
 // (h2752, chance436, rel — под calm282), верхних let/var нет. Продолжение 274 снимает s.care520.
 const B520={};
 for(const k of ['hoursWin302','answer302','begin302','monthlyBudget','forecast27514','moodBase27545','moodParts351','overNow2811',
- 'autonomousMonth','actionCatalog24','transformLife274'])if(typeof window[k]==='function')B520[k]=window[k];
+ 'autonomousMonth','actionCatalog24','transformLife274','jobHours27516','why302','curText297'])if(typeof window[k]==='function')B520[k]=window[k];
 const C520=cfg520,X520=T520;
 function wd520(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
 function on520(){return !!s&&!s.dead&&(!wd520()||!!window.__care520On);}
@@ -125,6 +125,10 @@ function leaveCare520(t){
 function benefit520(t=tick520()){
  if(!on520()||!s?.job||!(s.age>=18))return 0;
  const c=leaveCare520(t);if(!c||!(c.pay>0)||c.cc!==s.country)return 0;
+ /* 520 по проверке: работа кончается в этом месяце или уже кончилась по сроку (срочный договор, «в конце месяца» 353,
+    больничный 284, травма 315) — пособия нет, как и зарплаты: строка пособия считается снаружи withoutJob27530 (обёртка
+    lifestyleBase282.lines27514) и без этой проверки видела бы в прогнозе работу и после её конца. */
+ try{if(typeof contractEnds27530==='function'&&contractEnds27530())return 0;}catch(e){}
  try{if(typeof decreeAt302==='function'&&decreeAt302(t))return 0;}catch(e){}
  try{if(typeof full333svc==='function'&&full333svc(t))return 0;}catch(e){}
  return fin520(c.amt);
@@ -139,7 +143,7 @@ if(B520.answer302)answer302=function(A,t,...rest){
  const U=typeof untilM302==='function'?untilM302(t+A.n-1):'';
  if(A.out==='yes'){
   z.leave={co:A.co,from:t,n:A.n,t,care520:{...C}};
-  const txt=C.law?fill520(C.pay>0?X520.recYesLaw:X520.recYesLawFree,{M:span520(A.n),U,S:money520(C.amt)}):fill520(X520.recYesReq,{M:span520(A.n),U});
+  const txt=fill520(C.law?(C.pay>0?X520.recYesLaw:X520.recYesLawFree):(C.pay>0?X520.recYesReqPay||X520.recYesReq:X520.recYesReq),{M:span520(A.n),U,S:money520(C.amt)});
   log(X520.titles.yes,txt,'Работа');
  }else{
   if(Number.isFinite(s.mood))s.mood=Math.max(0,Math.min(100,s.mood+(hours302Cfg?.mood?.no??-2)));
@@ -215,7 +219,7 @@ function careLeaveMenu520(){
   const p=odds520(R);
   for(const n of opts520n(R)){
    const S=money520(amt520(R.pay));
-   const hint=R.r==='law'?(R.pay>0?fill520(X520.hintLaw,{S}):fill520(X520.hintLawFree,{W:money520(W)})):fill520(X520.hintReq,{P:(typeof pctTxt302==='function'?pctTxt302(p):Math.round(p*100)+'%'),S:'без зарплаты: −'+money520(W)+'/мес.'});
+   const hint=R.r==='law'?(R.pay>0?fill520(X520.hintLaw,{S}):fill520(X520.hintLawFree,{W:money520(W)})):fill520(X520.hintReq,{P:(typeof pctTxt302==='function'?pctTxt302(p):Math.round(p*100)+'%'),S:R.pay>0?fill520(X520.hintReqPay,{S}):fill520(X520.hintReqFree,{W:money520(W)})});
    const o={label:fill520(R.r==='law'?X520.askLaw:X520.askReq,{M:span520(n)}),disabled:!!why,why,hint:why||hint,fn:()=>{if(ask520(n))careLeaveMenu520();}};
    if(R.r!=='law')o.noTry351=true;
    opts.push(o);
@@ -224,7 +228,7 @@ function careLeaveMenu520(){
  opts.push({label:X520.unpaid,hint:X520.unpaidHint,fn:()=>{if(typeof leaveMenu302==='function')leaveMenu302();}});
  opts.push({label:X520.hours,hint:X520.hoursHint,fn:()=>{if(typeof hoursWin302==='function')hoursWin302();}});
  opts.push({label:X520.back,fn:()=>{if(typeof hoursWin302==='function')hoursWin302();else closeModal();}});
- const sub=fill520(R.r==='law'?X520.subLaw:R.r==='req'?X520.subReq:X520.subNone,{C:cn});
+ const sub=fill520(R.r==='law'?X520.subLaw:R.r==='req'?(R.why&&X520.subDown?X520.subDown:X520.subReq):X520.subNone,{L:cn,W:R.why});
  const card=typeof nextCard273!=='undefined';
  if(card)nextCard273={kind:'care520',area:X520.area,title:X520.title,h2:'hide',build:()=>{
   const c={rows:[],need:[],more:[],main:R.r==='none'?[X520.unpaid]:[R.r==='law'?/^Оформить · /:/^Попросить · /],settings:[X520.unpaid,X520.hours],settingsTitle:'Ещё',foot:[/^Назад$/],text:false,mainSecondary:true};
@@ -265,6 +269,32 @@ if(B520.hoursWin302)hoursWin302=function(...a){
   return sh.call(this,title,text,opts,...m);
  };
  try{return B520.hoursWin302.apply(this,a);}finally{show=sh;}
+};
+
+// 520 по проверке: подпись отпуска по уходу — 302 везде пишет «отпуск за свой счёт»: строка работы («Моя работа», «Рабочая
+// неделя»), причина серых кнопок часов и отпуска, «Сейчас вы получаете» в предложениях работы (275.67). Только текст.
+const FREE520='отпуск за свой счёт',CARE520='отпуск по уходу';
+function careLeave520(t,any){
+ try{
+  const L=s?.hours302?.leave,j=s?.job;
+  if(!on520()||!L||!L.care520||!j||typeof co302!=='function'||L.co!==co302(j))return false;
+  return t<L.from+L.n&&(any||t>=L.from);
+ }catch(e){return false;}
+}
+if(B520.jobHours27516)jobHours27516=function(...a){
+ const r=B520.jobHours27516.apply(this,a);
+ try{if(typeof r==='string'&&r.startsWith(FREE520)&&careLeave520(typeof shown302==='function'?shown302():tick520()))return CARE520+r.slice(FREE520.length);}catch(e){}
+ return r;
+};
+if(B520.why302)why302=function(...a){
+ const r=B520.why302.apply(this,a);
+ try{const w='Вы в отпуске за свой счёт';if(typeof r==='string'&&r.startsWith(w)&&careLeave520(tick520(),true))return 'Вы в отпуске по уходу'+r.slice(w.length);}catch(e){}
+ return r;
+};
+if(B520.curText297)curText297=function(...a){
+ const r=B520.curText297.apply(this,a);
+ try{const w=' (в отпуске за свой счёт)';if(typeof r==='string'&&r.endsWith(w)&&careLeave520(tick520()))return r.slice(0,-w.length)+' (в отпуске по уходу)';}catch(e){}
+ return r;
 };
 
 // ======================= 2. Стресс ухода — настроение =======================
@@ -323,10 +353,27 @@ function careFor520(){
  return (s.people||[]).filter(p=>p&&p.alive!==false&&p.aging58?.care?.mode==='self').sort((a,b)=>fin520(b.aging58.care.hours)-fin520(a.aging58.care.hours))[0]||null;
 }
 function hits520(z,t){return (z.ps||[]).filter(x=>t-x<12);}
+// 520 по проверке: очередь пуста (проверяет month520), но у шлюза могут ждать семейные окна, которых cfg478.fam не знает
+// (289…342, 359…379, 390, 410, 459, 461, 477, 497, 498, 278.1, диагноз 281) — сцена ждёт и их, как окна 497.
+const famRe520=/(289|291|298|300|303|307|311|324|334|337|338|339|342|359|361|363|379|390|410|445|446|447|452|459|461|477|497|498)$|2781$|^dx281$/;
 function famWait520(){
  try{if(typeof famWait478==='function'&&famWait478())return true;}catch(e){}
- return (s.director277?.g?.held||[]).some(h=>h?.q?.type==='care520');
+ return (s.director277?.g?.held||[]).some(h=>{const ty=String((h?.q||h)?.type||'');return ty==='care520'||famRe520.test(ty);});
 }
+// И наоборот: семейные сборки со своим списком (342, 363, 379, 390, 410, 446, 459, 477) видят окно 520 в очереди и у
+// шлюза (как 497 научила их видеть свои окна).
+function famHas520(){try{return !!s&&on520()&&((s.pending||[]).some(q=>q&&q.type==='care520')||(s.director277?.g?.held||[]).some(h=>(h?.q||h)?.type==='care520'));}catch(e){return false;}}
+try{
+ if(typeof waitsRe342==='function'&&typeof famRe342!=='undefined'){const b=waitsRe342;waitsRe342=function(re,...a){return b.call(this,re,...a)||(re===famRe342&&famHas520());};}
+ if(typeof waitsRe379==='function'&&typeof famRe379!=='undefined'){const b=waitsRe379;waitsRe379=function(re,...a){return b.call(this,re,...a)||(re===famRe379&&famHas520());};}
+ if(typeof waitsRe477==='function'&&typeof famRe477!=='undefined'){const b=waitsRe477;waitsRe477=function(re,...a){return b.call(this,re,...a)||(re===famRe477&&famHas520());};}
+ if(typeof famWaits390==='function'){const b=famWaits390;famWaits390=function(...a){return b.apply(this,a)||famHas520();};}
+ if(typeof famWaits410==='function'){const b=famWaits410;famWaits410=function(...a){return b.apply(this,a)||famHas520();};}
+ if(typeof famWaits459==='function'){const b=famWaits459;famWaits459=function(...a){return b.apply(this,a)||famHas520();};}
+ const ext=re=>re instanceof RegExp&&!/care520/.test(re.source)?new RegExp(re.source.replace(/\)\$$/,'|care520)$')):re;
+ if(typeof busyRe363==='function'){const b=busyRe363;busyRe363=function(...a){const re=b.apply(this,a);return on520()?ext(re):re;};}
+ if(typeof busyRe446==='function'){const b=busyRe446;busyRe446=function(...a){const re=b.apply(this,a);return on520()?ext(re):re;};}
+}catch(e){console.error(e);}
 function month520(){
  if(!on520()||!s.clock||s.age<18)return;
  const t=tick520(),h=selfH520(),old=st520r();

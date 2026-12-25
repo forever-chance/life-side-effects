@@ -12,6 +12,9 @@
 //  5. Партнёр: напряжение с причиной care520, предел за год; сцена «Ты всё время там» — варианты с шансом, итог.
 //  6. Выгорание 281.1: работа и уход вместе — месяц перегрузки.
 //  7. Отрисовка не пишет в s, NaN нет, Math.random в окнах не тратится.
+//  8. 520 по проверке: срочный договор кончается посреди отпуска по уходу — прогноз = факт (в месяц конца пособия нет);
+//     подпись «отпуск по уходу» в строке работы и причине серых кнопок; США в небольшой организации — правдивое «есть,
+//     но вам не положен»; Австралия (по договорённости, с оплатой) — подсказка называет оплату.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -199,7 +202,7 @@ async function page(browser, { country = 'jp', seed = 520, gender = 'f', on = tr
         const R = right520(); out.R = { r: R.r, pay: R.pay, why: R.why };
         const cap = __cap(() => careLeaveMenu520(), /Отпуск по уходу/);
         out.opts = cap && cap.o.map(o => o.label + '|' + o.hint + '|' + o.noTry);
-        out.p302 = odds302('leave', 0).p;
+        out.p302 = odds302('leave', 0).p; out.sub = cap && cap.x;
         s.country = 'cn'; out.cn = right520().r;
         const cap2 = __cap(() => careLeaveMenu520(), /Отпуск по уходу/);
         out.cnOpts = cap2 && cap2.o.map(o => o.label);
@@ -209,6 +212,7 @@ async function page(browser, { country = 'jp', seed = 520, gender = 'f', on = tr
       check(!BASE && r && r.R && r.R.r === 'req' && r.R.pay === 0 && /небольш/.test(r.R.why), '3. США, небольшая организация — права по закону нет, по договорённости', r && r.R);
       check(!BASE && r && r.opts && r.opts.some(x => /^Попросить · 3 мес\.\|шанс /.test(x) && /\|true$/.test(x)), '3. «Попросить · N мес.» с шансом, без пробы 351', r && r.opts);
       check(!BASE && r && r.opts && r.opts.some(x => x.includes(Math.round(r.p302 * 100) + '%')), '3. шанс на кнопке = шанс отпуска 302', r && [r.opts, r.p302]);
+      check(!BASE && r && /есть, но вам он не положен/.test(r.sub || '') && /небольш/.test(r.sub || ''), '3. США, небольшая организация: «отпуск по закону есть, но вам он не положен» (а не «отпуска нет»)', r && r.sub);
       check(!BASE && r && r.cn === 'none' && r.cnOpts && !r.cnOpts.some(l => /^(Оформить|Попросить) · /.test(l)) && r.cnOpts.includes('Отпуск за свой счёт'), '3. Китай — особого отпуска нет: только отпуск за свой счёт и меньше часов', r && r.cnOpts);
       check(!errors.length, '3. ошибок нет', errors);
       await ctx.close();
@@ -305,6 +309,50 @@ async function page(browser, { country = 'jp', seed = 520, gender = 'f', on = tr
       check(r && r.n === 0, '7. Math.random не тратится', r && r.n);
       check(r && Array.isArray(r.bad) && !r.bad.length && !errors.length, '7. NaN нет, ошибок нет', [r && r.bad, errors]);
       await ctx.close();
+    }
+
+    // ---------- 8. Срочный договор кончается посреди отпуска; подписи; Австралия ----------
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5208, country: 'jp' });
+      const r = await ev(pg, () => {
+        const out = {}; __noAuto(); window.gate276 = () => true;
+        __adult(42); __mom(); s.job.company18 = undefined; company18(); s.job.company18.months = 30; s.job.company18.size = 'large';
+        __month();
+        const T0 = s.clock.ticks;
+        s.job.contract45 = { type: 'fixed', started: T0 - 24, until: T0 + 2, d305: T0 + 2 };
+        out.ok = ask520(3);
+        out.want = s.hours302.ask.care520.amt;
+        s.cash = c().cost * 8;
+        const F = forecast27514(5), fact = [], ben = [];
+        const rand = Math.random; Math.random = __calm(rand);
+        try {
+          for (let k = 0; k < 5; k++) {
+            __month(); fact.push(s.cash); ben.push(s.hours302?.leave?.care520?.paid ?? null);
+            if (k === 0) { out.jh = typeof jobHours27516 === 'function' ? jobHours27516() : ''; out.why = why302('hours', 20); }
+          }
+        } finally { Math.random = rand; }
+        out.F = F.map(f => Math.round(f.cash)); out.fact = fact.map(Math.round); out.ben = ben; out.job = !!s.job;
+        out.bad = __bad();
+        return out;
+      });
+      check(!BASE && r && r.ok === true && r.F && r.F.every((x, i) => Math.abs(x - r.fact[i]) <= 2) && r.ben[0] === r.want && (r.ben[1] == null || r.ben[1] === r.want), '8. срочный договор кончается на втором месяце трёхмесячного отпуска: прогноз = факт (пособие только за первый месяц)', r && { F: r.F, fact: r.fact, ben: r.ben, want: r.want });
+      check(!BASE && r && r.job === false, '8. работа кончилась вместе с договором', r && r.job);
+      check(!BASE && r && /^отпуск по уходу/.test(r.jh || '') && /^Вы в отпуске по уходу/.test(r.why || ''), '8. строка работы и причина серых кнопок — «отпуск по уходу», а не «за свой счёт»', r && [r.jh, r.why]);
+      check(r && Array.isArray(r.bad) && !r.bad.length && !errors.length, '8. NaN нет, ошибок нет', [r && r.bad, errors]);
+      await ctx.close();
+      const A = await page(browser, { seed: 5209, country: 'au' });
+      const q = await ev(A.pg, () => {
+        const out = {}; window.gate276 = () => true;
+        __adult(42); __mom(); s.job.company18 = undefined; company18(); s.job.company18.months = 30; s.job.company18.size = 'large';
+        __month();
+        const R = right520(); out.R = { r: R.r, pay: R.pay };
+        const cap = __cap(() => careLeaveMenu520(), /Отпуск по уходу/);
+        out.hint = cap && (cap.o.find(o => /^Попросить · /.test(o.label)) || {}).hint;
+        return out;
+      });
+      check(!BASE && q && q.R && q.R.r === 'req' && q.R.pay > 0 && /пособие/.test(q.hint || '') && !/без зарплаты/.test(q.hint || ''), '8. Австралия: по договорённости с частью оплаты — подсказка называет пособие', q);
+      check(!A.errors.length, '8. ошибок нет (au)', A.errors);
+      await A.ctx.close();
     }
   } finally { await browser.close(); }
   console.log(`\nИтого: ${pass} ok, ${fail} FAIL`);
