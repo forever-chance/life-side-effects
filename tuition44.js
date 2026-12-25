@@ -1,6 +1,6 @@
 'use strict';
 // A partial personal payment reserves one teaching period; it does not buy progress or create a loan.
-const tuitionBase44={payTuition17,payEducation40,financeMenu,educationView16,activitiesView,fundingChange17,financeRemaining17,endStudy16,pauseStudy16,monthlyFinance,save,monthlyBudget,actionCatalog24};
+const tuitionBase44={payTuition17,payEducation40,financeMenu,activitiesView,fundingChange17,financeRemaining17,endStudy16,pauseStudy16,monthlyFinance,save,monthlyBudget,actionCatalog24};
 function tuitionState44(){return s.tuition44??={version:1,serial:0,invoices:[],operations:[]};}
 function tuitionEligible44(t){return s.age>=18&&!!t?.program&&!String(t.payer).includes('loan');}
 function tuitionCurrent44(){return path16().study;}
@@ -39,7 +39,7 @@ function tuitionMenu44(){const t=tuitionCurrent44();if(!t||!tuitionEligible44(t)
 
 monthlyFinance=function(){const r=tuitionBase44.monthlyFinance();const t=tuitionCurrent44(),i=t&&tuitionInvoice44(t);if(i&&tuitionLocation44(t))tuitionPause44(t,i);return r;};
 financeMenu=function(){const original=show;show=function(title,text,opts,...rest){return original(title,text,[{label:'Учебный период: взносы и доплата',fn:tuitionMenu44},...opts],...rest);};try{return tuitionBase44.financeMenu();}finally{show=original;}};
-educationView16=function(){const html=tuitionBase44.educationView16(),t=tuitionCurrent44();return html+(t&&tuitionEligible44(t)?'<section class="activity-box"><h3>Оплата учебного периода</h3><p>'+esc(tuitionInvoice44(t)?.status==='funded'?'Период оплачен и ждёт занятий':t.blocked||'Можно вносить личную долю частями; до полной оплаты прогресс стоит')+'</p><button onclick="tuitionMenu44()">Счёт и доплата</button></section>':'');};
+/* 528: мёртвый старый экран educationView16 убран */
 activitiesView=function(){return tuitionBase44.activitiesView()+(tuitionEligible44(tuitionCurrent44())?'<section class="activity-box"><h3>Учебные взносы</h3><button onclick="tuitionMenu44()">Оплата периода и доплата</button></section>':'');};
 actionCatalog24=function(){return [...tuitionBase44.actionCatalog24(),{id:'tuition44',group:'Учёба',label:'Учебный период: частичная оплата и доплата',keywords:'взнос обучение университет счёт долг',reason:tuitionEligible44(tuitionCurrent44())?'':'Нужна текущая программа каталога без кредита',fn:tuitionMenu44}];};
 save=function(){if(s)tuitionState44();return tuitionBase44.save();};

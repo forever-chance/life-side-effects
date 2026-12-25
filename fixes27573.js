@@ -456,7 +456,4 @@ if(B27573.vacResults2732)vacResults2732=function(...args){
  const html=B27573.vacResults2732.apply(this,args),t=remoteNone27573();
  return t?html.replace('Под выбранные фильтры вакансий пока нет.',esc(t)):html;
 };
-if(B27573.jobsView16)jobsView16=function(...args){
- const html=B27573.jobsView16.apply(this,args),t=remoteNone27573();
- return t?html.replace('Для этого направления нет вакансий выбранного формата.',esc(t)):html;
-};
+/* 528: мёртвый старый экран jobsView16 убран */
