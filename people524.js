@@ -7,6 +7,8 @@
 //   продолжении 274.2 и 339) и у стран без строки 409 — прежняя таблица. Герой не в s.people — его не касается.
 // • parentAnnualOutcome143 — та же функция, что в events54.js, но риск инфаркта и диагнозов пожилого родителя
 //   умножен на ill524(p) по стране (чаще там, где живут меньше). Множитель 1 — побайтово прежний ход.
+// • Родители и опекун героя, пока ему меньше cfg524.kid.age (kid524), — прибавка нового риска к прежнему ×cfg524.kid.k
+//   (сирот меньше); где новый ниже прежнего — новый.
 // • Старое сохранение (нет s.people524) и продолжение прежней жизни — новые риски входят за cfg524.ramp лет
 //   (w524: 0 в год y0, 1 через ramp); новая жизнь — сразу целиком.
 // Под navigator.webdriver всё — только с window.__people524On. Отрисовка не пишет, Math.random не тратится.
@@ -73,6 +75,12 @@ function ill524(p) {
  return 1 + (f - 1) * w524();
 }
 
+// Родитель или опекун героя-ребёнка (те же роли, что у parentAnnualOutcome143).
+function kid524(p) {
+ const K = cfg524.kid; if (!K || !s || !(s.age < K.age)) return false;
+ return ['Мать', 'Отец', 'Приёмный опекун'].includes(p.role) || (p.id != null && p.id === s.family17?.care136?.caregiverId);
+}
+
 if (B524.mortalityAnnual54) mortalityAnnual54 = function (p) {
  const r = B524.mortalityAnnual54(p);
  if (!on524() || !p || !s || p.id === 'player') return r;
@@ -80,6 +88,7 @@ if (B524.mortalityAnnual54) mortalityAnnual54 = function (p) {
  let n = rate524(p.country, p.gender, p.age); if (n == null) return r;
  if (p.bio27?.health < 35) n *= 1.4;
  n = Math.min(.8, n);
+ if (kid524(p)) n = Math.min(n, r + (n - r) * cfg524.kid.k);
  return r + (n - r) * w;
 };
 
@@ -127,8 +136,11 @@ function pao524(p, F) {
  }
  return null;
 }
+// Копия заменяет только прежнюю функцию events54.js: если до 524 её кто-то обернул, копия обошла бы обёртку —
+// тогда множитель болезней не действует (риск смерти по стране — в mortalityAnnual54 — всё равно действует).
+const PAO524 = !!B524.parentAnnualOutcome143 && /^function parentAnnualOutcome143\(p\)\{/.test(String(B524.parentAnnualOutcome143));
 if (B524.parentAnnualOutcome143) parentAnnualOutcome143 = function (p) {
- if (!on524() || !p) return B524.parentAnnualOutcome143(p);
+ if (!on524() || !p || !PAO524) return B524.parentAnnualOutcome143(p);
  const F = ill524(p);
  return F === 1 ? B524.parentAnnualOutcome143(p) : pao524(p, F);
 };

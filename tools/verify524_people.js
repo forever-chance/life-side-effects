@@ -156,6 +156,7 @@ const { execFileSync } = require('child_process');
         const stop = __rand(); parentAnnualOutcome143(P('ke', 'm', 75)); parentAnnualOutcome143(P('jp', 'f', 30)); o.draws = stop();
         // болезни родителей по стране
         o.ill = [ill524({ country: 'jp' }), ill524({ country: 'ru' }), ill524({ country: 'ke' }), ill524({ country: 'xx' })];
+        o.pao = typeof PAO524 !== 'undefined' && PAO524 === true;
         // прогоны: средний возраст смерти доживших до 16 — тем же mortalityAnnual54
         const R = seeded269(77); const mean = (cc, g) => { let sum = 0, n = 3000; for (let i = 0; i < n; i++) { let x = 16; for (;;) { x++; if (x > 111 || R() < mortalityAnnual54(P(cc, g, x))) break; } sum += x; } return sum / n; };
         o.mc = { jpf: mean('jp', 'f'), jpm: mean('jp', 'm'), rum: mean('ru', 'm'), kem: mean('ke', 'm') };
@@ -169,6 +170,7 @@ const { execFileSync } = require('child_process');
       check(!r.error && r.kid[0] === r.kid[1] && r.noCc === r.kid[0] * 0 + r.noCc && r.player > 0, '2. до 17 лет — прежняя таблица у всех стран', r.kid);
       check(!r.error && Math.abs(r.sick - 1.4) < 1e-9, '2. плохое здоровье человека — риск ×1,4, как было', r.sick);
       check(!r.error && r.draws === 2, '2. у не-родителя бросок тот же — один Math.random', r.draws);
+      check(!r.error && r.pao, '2. до 524 parentAnnualOutcome143 никто не оборачивал — копия pao524 включена (PAO524)', r.pao);
       check(!r.error && r.ill[0] < 1 && r.ill[1] > 1 && r.ill[2] > r.ill[1] && r.ill[2] <= 1.3 && r.ill[3] === 1, '2. болезни пожилых: в Японии реже, в России и Кении чаще, в пределах', r.ill);
       check(!r.error && Object.keys(r.T).every(k => Math.abs(r.mc[k] - r.T[k]) < 1.2), '2. прогон в игре: средний возраст смерти доживших до 16 ≈ цель 409', r.error || [r.mc, r.T]);
       check(!r.error && r.mc.jpf > r.mc.jpm + 4 && r.mc.jpm > r.mc.rum + 8, '2. японки дольше японцев, японцы дольше россиян', r.mc);
@@ -199,6 +201,28 @@ const { execFileSync } = require('child_process');
       check(!r.error && r.w3 === 1 && Math.abs(r.r3 - r.full) < 1e-12, '3. через 12 лет — новый целиком', r);
       check(!r.error && r.F1 && r.F1.y0 === 2001 && r.F2 && r.F2.y0 === 2050, '3. продолжение 274: ступень прежней жизни или постепенно с года продолжения', r);
       check(!errors.length, '3. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 4. Родители героя-ребёнка — прибавка вполовину (сирот меньше) ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'za', seed: 5244, gender: 'f', age: '0' });
+      const r = await ev(pg, () => {
+        const o = {}; const P = (role, cc, g, age, id) => ({ id: id || ('z' + role + cc + g + age), country: cc, gender: g, age, role, bio27: { health: 80 } });
+        const keep = s.age; s.age = 10;
+        const base = q => { const k = s.people524; delete s.people524; const v = mortalityAnnual54(q); s.people524 = k; return v; };
+        const fa = P('Отец', 'za', 'm', 42), stranger = P('Знакомый', 'za', 'm', 42), jpMa = P('Мать', 'jp', 'f', 45);
+        o.k = cfg524.kid && cfg524.kid.k; o.r = base(fa); o.n = rate524('za', 'm', 42);
+        o.father = mortalityAnnual54(fa); o.stranger = mortalityAnnual54(stranger); o.jp = mortalityAnnual54(jpMa); o.jpN = rate524('jp', 'f', 45);
+        s.family17 = s.family17 || {}; const c0 = s.family17.care136; s.family17.care136 = { ...(c0 || {}), caregiverId: 'zgran' };
+        o.carer = mortalityAnnual54(P('Бабушка', 'za', 'm', 42, 'zgran')); if (c0) s.family17.care136 = c0; else delete s.family17.care136;
+        s.age = 18; o.adult = mortalityAnnual54(fa); s.age = keep;
+        return o;
+      });
+      check(!r.error && r.k > 0 && r.k < 1 && Math.abs(r.father - (r.r + (r.n - r.r) * r.k)) < 1e-12 && r.father < r.n && r.father > r.r, '4. герою 10 лет: отцу в ЮАР — прежний риск + половина прибавки', r.error || r);
+      check(!r.error && Math.abs(r.carer - r.father) < 1e-12, '4. опекуну (care136) — так же', r);
+      check(!r.error && Math.abs(r.stranger - r.n) < 1e-12 && Math.abs(r.adult - r.n) < 1e-12, '4. чужим людям и родителям взрослого героя — новый риск целиком', r);
+      check(!r.error && Math.abs(r.jp - r.jpN) < 1e-12, '4. где новый риск ниже прежнего (мать в Японии) — новый', r);
+      check(!errors.length, '4. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }

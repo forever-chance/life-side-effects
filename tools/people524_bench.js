@@ -47,6 +47,21 @@ for (const cc of list) for (const g of ['m', 'f']) {
  out.push({ cc, g, T, a, b, m });
  console.log(`${cc} ${g} | ${f1(T)} | ${f1(a.mean)} ± ${f1(a.sd)}, ${a.med}, ${pc(a.d60)}, ${pc(a.p90)} | ${f1(b.mean)} ± ${f1(b.sd)}, ${b.med}, ${pc(b.d60)}, ${pc(b.p90)} | ${f1(m.mean)} ± ${f1(m.sd)}`);
 }
+// Сироты: доля детств, где отец (25–42 при рождении героя) или мать (24–37) умирает до 18 лет героя — 17 бросков
+// в дни рождения героя 1…17 (s.age < 18 после прибавки в nextYear). До 524 / с 524 без смягчения / с 524 (cfg524.kid).
+{
+ const p1 = v => (v * 100).toFixed(1) + '%';
+ const K = ctx.cfg524.kid ? ctx.cfg524.kid.k : 1;
+ const kidRate = (k, cc, g, x) => { const r = OLD({ age: x }), n = ctx.rate524(cc, g, x); return n == null ? r : Math.min(n, r + (n - r) * k); };
+ const die = (fn, a0) => { let S = 1; for (let i = 1; i <= 17; i++) S *= 1 - fn(a0 + i); return 1 - S; };
+ const avg = (fn, lo, hi) => { let v = 0; for (let a = lo; a <= hi; a++) v += die(fn, a); return v / (hi - lo + 1); };
+ const any = (k, cc) => { if (k == null) { const f = avg(x => OLD({ age: x }), 25, 42), m = avg(x => OLD({ age: x }), 24, 37); return 1 - (1 - f) * (1 - m); }
+  const f = avg(x => kidRate(k, cc, 'm', x), 25, 42), m = avg(x => kidRate(k, cc, 'f', x), 24, 37); return 1 - (1 - f) * (1 - m); };
+ console.log('\nСироты: родитель умер до 18 лет героя | до 524 | с 524 без смягчения | с 524 (родителям героя-ребёнка ×' + K + ')');
+ let s1 = 0, s2 = 0;
+ for (const cc of list) { const a = any(null, cc), b = any(1, cc), c = any(K, cc); s1 += b; s2 += c; console.log(`${cc} | ${p1(a)} | ${p1(b)} | ${p1(c)}`); }
+ console.log(`в среднем по странам | ${p1(any(null, 'nl'))} | ${p1(s1 / list.length)} | ${p1(s2 / list.length)}`);
+}
 if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify(out));
 const bad = out.filter(r => Math.abs(r.b.mean - r.T) > .3);
 console.log(bad.length ? 'РАСХОЖДЕНИЕ с целью у: ' + bad.map(r => r.cc + r.g).join(', ') : 'Средний возраст смерти с 524 — по цели 409 у всех (±0,3 года).');
