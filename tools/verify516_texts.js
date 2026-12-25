@@ -155,10 +155,23 @@ async function page(browser, { country = 'ru', seed = 516, gender = 'f', on = tr
         s.age = age;
         return { text: w?.text, labels: w?.opts.map(o => o.label), hints: w?.opts.map(o => o.hint), h1: w1?.opts?.[0]?.hint, when: dIn367(s.clock.ticks - 3) };
       });
-      check(teen.text && teen.text.includes(teen.when) && /тошнило в чужой ванной/.test(teen.text) && /1-я проба/.test(teen.text), '1. «Ты в субботу идёшь?»: когда и что было в прошлый раз', teen);
+      check(teen.text && teen.text.includes(teen.when) && /тошнило в чужой ванной/.test(teen.text) && /Это была ваша первая проба\./.test(teen.text), '1. «Ты в субботу идёшь?»: когда и что было в прошлый раз', teen);
       check(teen.labels && teen.labels.join('|') === 'Пойти и как все|Пойти, но без выпивки|Остаться дома', '1. «Ты в субботу идёшь?»: подписи кнопок прежние', teen.labels);
       check(teen.hints && /второй раз выпить уже проще/.test(teen.hints[0]) && /привычкой/.test(teen.hints[0]) && /\d+\s*%/.test(teen.hints[0]) && /пробы не будет/.test(teen.hints[1]), '1. «Пойти и как все»: чем грозит и когда привычка', teen.hints);
       check(teen.h1 && /родители узнают — около \d+\s*%/.test(teen.h1), '1. «За гаражами»: «родители могут узнать» — с числом', teen.h1);
+      // «Имя больше нет» в записях других сборок: имя в именительном — фраза перестраивается.
+      const gone = await ev(pg, () => {
+        const a = __mk('Друг', 50, 'f', {}); a.alive = false; const b = __mk('Друг', 50, 'm', {}); b.alive = false;
+        const out = [];
+        const go = (title, text) => { s.log = []; __room(); window.__bypass277 = true; log(title, text, 'Тест'); window.__bypass277 = false; out.push(s.log[0]?.text); };
+        go('Долг списан · ' + a.name, a.name + ' больше нет. Остаток 100 ₽ уже не вернётся.');
+        go('Свадьба не состоялась · ' + b.name, 'Свадьба, за которую вы заплатили, так и не случилась: ' + b.name + ' больше нет. Деньги не вернуть.');
+        go('Переводы прекратились · Ола Нгози', 'Ола Нгози больше нет. Последний перевод так и лежит на её счёте.');
+        go('Не стало питомца', a.name + ': Рекс больше нет. Долгая жизнь и спокойный конец.');
+        go('Усталость', 'Сил больше нет. Нужен отдых.');
+        return { out, a: a.name, b: b.name };
+      });
+      check(gone.out && gone.out[0] === gone.a + ' умерла. Остаток 100 ₽ уже не вернётся.' && gone.out[1].includes(': ' + gone.b + ' умер. ') && gone.out[2].startsWith('Ола Нгози: этого человека больше нет.') && gone.out[3].startsWith(gone.a + ': питомца по кличке Рекс больше нет.') && gone.out[4] === 'Сил больше нет. Нужен отдых.', '1. «Имя больше нет» — «Имя умерла», кличка — «питомца по кличке…», чужое не трогается', gone);
       // Решение героя 382 по офферу — место, работодатель, зарплата.
       const self = await ev(pg, () => {
         const K = char382Kinds.jobOffer, it = { ref: { kind: 'job', id: 'a1' }, title: 'Предложение · Бариста', q: { id: 'a1', vacancy: { title: 'Бариста', employer: 'Кофейня «Зерно»', salary: 480000 } } };

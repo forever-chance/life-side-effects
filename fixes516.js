@@ -130,6 +130,31 @@ const R516=[
  ['teen.caught',/^Поймали$/,/^Завуч нашла вас с компанией за гаражами\. Пока ничего не решено, но родителям, скорее всего, позвонят\./,(e,m)=>({t:T516.teen.caught+e.text.slice(m[0].length)})],
  ['incident.bike',/^Ответ на заявление$/,null,()=>{const L=s?.incidents56?.events||[];const q=[...L].reverse().find(x=>x.kind==='bikeTheft'&&x.followed);let v=null;try{v=q&&vehicle56(q.vehicle);}catch(e){}let name=null;try{name=v&&vehicleModel56(v.model)?.name;}catch(e){}return name?{t:fill516(T516.incident.bike,{X:name})}:null;}]
 ];
+// «Имя больше нет» в записях других сборок — перестроить, не склоняя имя: «Нина умерла» (пол — по человеку из s.people).
+function goneWho516(name){
+ const L=(s?.people||[]).filter(p=>p&&(p.name===name||nm516(p)===name));
+ if(!L.length)return 'none';
+ const dead=L.filter(p=>p.alive===false),pool=dead.length?dead:L;
+ const g=new Set(pool.map(p=>p.gender==='f'?'f':'m'));
+ return g.size===1?[...g][0]:null;
+}
+function dead516(e){
+ const text=String(e.text??'');
+ if(!/ больше нет/.test(text))return false;
+ let next=text;
+ if(e.title==='Не стало питомца'){const m=/^(.+?): (.+?) больше нет\./.exec(next);if(m&&!/питомц/.test(m[2]))next=fill516(T516.petGone,{N:m[1],K:m[2]})+next.slice(m[0].length);}
+ else next=next.replace(/(^|: |\. |, )([А-ЯЁ][^.:,—«»]{0,60}?) больше нет(?=[.\s—,]|$)/g,(all,pre,name)=>{
+  if(/^(этого|того|его|её|их|человека|питомца|денег|мамы|папы|вас|места)/i.test(name))return all;
+  const g=goneWho516(name),G=T516.gone;
+  if(g==='none'&&!String(e.title).endsWith(' · '+name))return all;
+  return pre+fill516(g==='f'?G.f:g==='m'?G.m:G.any,{N:name});
+ });
+ if(next===text)return false;
+ e.text=next;e.v516??='gone';
+ const copy=e.timeline88Id!=null?s.timeline88?.events?.[e.timeline88Id]:null;
+ if(copy&&copy.text===text)copy.text=next;
+ return true;
+}
 function swap516(e){
  const text=String(e.text??'');
  for(const [key,head,re,make] of R516){
@@ -150,7 +175,7 @@ function swap516(e){
 log=function(title,text,...rest){
  if(on516()&&s?.job)Z516.job=s.job;
  const head=s?.log?.[0],out=B516.log.call(this,title,text,...rest);
- if(on516()&&s)try{const e=s.log?.[0];if(e&&e!==head&&!e.v516)swap516(e);}catch(err){console.error(err);}
+ if(on516()&&s)try{const e=s.log?.[0];if(e&&e!==head&&!e.v516){swap516(e);dead516(e);}}catch(err){console.error(err);}
  return out;
 };
 
@@ -207,6 +232,7 @@ wrap516('childRequestMenu55',f=>function(id,...r){
 });
 
 // ---------- Подростковые пробы 289: что было в прошлый раз и чем грозит (числа — из child289Cfg, как в doTry289) ----------
+function nth516(n){const T=T516.teen;n=Math.max(1,Math.round(n||1));if(n===1)return T.nthFirst;return n<=5?fill516(T.nthWord,{X:T.nth[n-1]}):fill516(T.nthNum,{X:n});}
 function teenFound516(scene,kind,first){
  const F=child289Cfg.found;
  if(kind==='smoke'){if(scene==='try-02')return F.base;return scene==='try-01'?.15+.85*F.smell:F.smell;}
@@ -232,7 +258,7 @@ wrap516('winTry289',f=>function(q,...r){/* окно открывает табл�
   if(q.scene==='try-06'&&tr?.last!=null){
    let when='';try{when=typeof dIn367==='function'?dIn367(tr.last):'';}catch(e){when='';}
    const out=T.out[tr.out];
-   if(when&&N)w.text=out?fill516(T.again,{p:N,N:nm516(N)||N.name,W:when,O:out,K:tr.n}):fill516(T.againNoOut,{p:N,N:nm516(N)||N.name,W:when,X:T.what[q.kind]});
+   if(when&&N)w.text=out?fill516(T.again,{p:N,N:nm516(N)||N.name,W:when,O:out,K:nth516(tr.n)}):fill516(T.againNoOut,{p:N,N:nm516(N)||N.name,W:when,X:T.what[q.kind]});
    if(o[0])o[0].hint=teenHabit516(q.kind)+' · '+fill516(T.found,{P:pct516(teenFound516('try-06',q.kind,false))});
    if(o[1])o[1].hint=T.without;
   }
