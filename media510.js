@@ -246,12 +246,14 @@ if (B510.fame443 && typeof cfg443 === 'object') {
   try {
    const v = F && typeof s !== 'undefined' && s ? famePart510() : 0;
    if (v > 0) {
-    F.parts.media510 = v;
-    F.score = Math.min(100, fin510(F.score) + v);
-    let lv = 0; for (let i = 0; i < cfg443.lv.length; i++) if (F.score >= cfg443.lv[i]) lv = i + 1;
     const top = fin510(cur510()?.aud) >= C510.fame.country ? 2 : 1;
-    if (Math.min(top, lv) > F.lv) F.lv = Math.min(top, lv);
-    if (F.lv > 0) F.civ486 = false;
+    if (typeof fameAdd509 === 'function') fameAdd509(F, 'media510', v, top);
+    else {
+     F.parts.media510 = v;
+     F.score = Math.min(100, fin510(F.score) + v);
+     let lv = 0; for (let i = 0; i < cfg443.lv.length; i++) if (F.score >= cfg443.lv[i]) lv = i + 1;
+     if (Math.min(top, lv) > F.lv) F.lv = Math.min(top, lv);
+    }
    }
   } catch (e) { console.error(e); }
   return F;

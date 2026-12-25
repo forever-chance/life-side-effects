@@ -5,6 +5,7 @@
 //  2. Сезон: начинается, роль, сдача — строка недели в последний месяц, итог — company18 и запись.
 //  3. Свой проект: шанс на кнопке = исход; следующий сезон — свой. Конфликт со своим творчеством и договор.
 //  4. Декрет и отпуск — сезон ждёт; окно и отрисовка не пишут в s.
+//  5. По проверке: в отпуске сдачи нет; заказ 47 — тоже своё творчество; рядовой сезон — без записи; тексты.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -58,7 +59,7 @@ const HIRE = () => {
       const a = await run(true), b = await run(false);
       check(typeof a === 'string' && a === b, '1. без флага s побайтово как без файлов (24 мес.)', [String(a).slice(0, 200), String(b).slice(0, 200)]);
     }
-    if (want(2) || want(3) || want(4)) {
+    if (want(2) || want(3) || want(4) || want(5)) {
       const X = await page(browser, {}); const pg = X.pg;
       const hired = await ev(pg, `(()=>{__adult();s.cash=c().cost*5;return (${HIRE})();})()`);
       check(hired === 'illustrator', '2. иллюстратор в студии', hired);
@@ -129,7 +130,35 @@ const HIRE = () => {
         check(r.end1 === r.end0 + 2, '4. в отпуске сезон ждёт', r);
         check(r.same, '4. окно и отрисовка не пишут в s', r.d);
       }
-      check(!X.errors.length, '2–4. без ошибок страницы', X.errors);
+      if (want(5)) {
+        // 511 по проверке: сдача не в отпуске; своё — и дело творческой работы 47; рядовой сезон «в команде» — без записи.
+        const r = await ev(pg, () => {
+          const out = {}, c = s.staff511.cur || (() => { __month(); return s.staff511.cur; })();
+          const T = s.clock.ticks; c.end = T + 2;
+          out.crunch = hours511(T + 1);
+          const keep = window.leaveNow302; window.leaveNow302 = () => true;
+          out.crunchLeave = hours511(T + 1);
+          window.leaveNow302 = keep;
+          const al = s.album509, md = s.media510, cr = s.creative27;
+          s.album509 = null; s.media510 = null; s.creative27 = Object.assign({}, cr || {}, { projects: [] });
+          out.busy0 = ownBusy511();
+          s.clock.tasks.push({ id: 'cw511', kind: 'creativeWork47', label: 'Заказ', state: 'active' });
+          out.busy1 = ownBusy511();
+          s.clock.tasks = s.clock.tasks.filter(t => t.id !== 'cw511');
+          s.album509 = al; s.media510 = md; s.creative27 = cr;
+          const h = s.log[0];
+          rec511('Новый сезон · «Проверка»', 'текст', 'staff511q'); out.quiet = s.log[0] === h;
+          rec511('Новый сезон · «Проверка-2»', 'текст'); out.loud = s.log[0] !== h && s.log[0].title === 'Новый сезон · «Проверка-2»';
+          out.own = fill511(T511.startRec[1], { T: 'X', P: T511.placeP.studio, R: T511.roleRec.own });
+          out.orch = fill511(T511.goodRec[1], { T: 'Новогодний концерт', V: T511.verb.orchestra });
+          return out;
+        });
+        check(r.crunch === 6 && r.crunchLeave === 0, '5. сдача — 6 ч, в отпуске — нет', r);
+        check(r.busy0 === false && r.busy1 === true, '5. своё творчество — и заказ 47 в работе (creativeWork47)', r);
+        check(r.quiet && r.loud, '5. рядовой сезон «в команде» — рутина, без записи; обычная запись — есть', r);
+        check(/Вы ведёте свой проект\.$/.test(r.own) && /отыграли, и отыграли хорошо/.test(r.orch), '5. тексты: «ведёте свой проект», у оркестра — «отыграли»', r);
+      }
+      check(!X.errors.length, '2–5. без ошибок страницы', X.errors);
       await X.ctx.close();
     }
   } finally { await browser.close(); }

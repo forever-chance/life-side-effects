@@ -19,6 +19,9 @@ for (const k of ['autonomousMonth', 'actionCatalog24', 'schedule23', 'week276', 
  B511[k] = typeof window[k] === 'function' ? window[k] : null;
 const C511 = cfg511, X511 = T511;
 try { if (typeof src351 !== 'undefined' && Array.isArray(src351)) src351.unshift(['staff511', 'Сезон на работе']); } catch (e) {}
+// 511 по проверке: начало рядового сезона «в команде» (не первого у работодателя, без конфликта) — без записи в «Историю»
+// (источник staff511q — рутина): итог сезона его и так называет, а четыре записи в год о сезонах вытесняли остальное.
+try { if (typeof recordRules277 !== 'undefined' && Array.isArray(recordRules277)) recordRules277.unshift(['routine', { fn: 'staff511q' }]); } catch (e) {}
 
 function on511() { try { return !(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__staff511On; } catch (e) { return true; } }
 function live511() { return typeof s !== 'undefined' && !!s && !s.dead && !!s.clock && on511(); }
@@ -32,11 +35,11 @@ function fill511(t, o = {}) {
 }
 function st511r() { return s?.staff511 || null; }
 function st511() { return s.staff511 ??= { v: 511, emp: null, cur: null, past: [], deal: -1, dealT: -999, mt: -1, n: 0 }; }
-function rec511(title, text) {
+function rec511(title, text, src = 'staff511') {
  const head = s.log?.[0], on = typeof ctx277 !== 'undefined' && Array.isArray(ctx277);
- if (on) ctx277.push('staff511');
+ if (on) ctx277.push(src);
  try { log(title, text, X511.tag); } catch (e) { console.error(e); }
- finally { if (on) { const i = ctx277.lastIndexOf('staff511'); if (i >= 0) ctx277.splice(i, 1); } }
+ finally { if (on) { const i = ctx277.lastIndexOf(src); if (i >= 0) ctx277.splice(i, 1); } }
  return !!s.log?.length && s.log[0] !== head;
 }
 function date511(t) { try { return typeof month273 === 'function' && typeof monthOf273 !== 'undefined' ? month273(t, monthOf273) : String(t); } catch (e) { return String(t); } }
@@ -58,6 +61,8 @@ function paused511(T) {
  try { if (typeof leaveNow302 === 'function' && leaveNow302(T)) return true; } catch (e) {}
  try { if (typeof parentalLeave54 === 'function' && parentalLeave54('player')) return true; } catch (e) {}
  try { const a = typeof heroAway416 === 'function' ? heroAway416(T) : null; if (a && (a.why === 'service' || a.why === 'jail' || a.why === 'hospital')) return true; } catch (e) {}
+ // 511 по проверке: больничный 284 на большую часть месяца — тоже пауза сезона (только чтение sickMonth284).
+ try { if (typeof sickMonth284 === 'function' && fin511(sickMonth284(T)?.days) >= 20) return true; } catch (e) {}
  return false;
 }
 // Своё творчество, которое сейчас идёт (только чтение).
@@ -65,7 +70,7 @@ function ownBusy511() {
  if (s.creative27?.projects?.some(p => p.status === 'active')) return true;
  if (s.album509?.cur && s.album509.cur.st === 'work') return true;
  const m = s.media510?.cur; if (m && m.st === 'on') return true;
- return !!s.clock?.tasks?.some(t => t.kind === 'creative47');
+ return !!s.clock?.tasks?.some(t => t.kind === 'creativeWork47'); /* 511 по проверке: дело творческой работы 47 — creativeWork47 (прежде искали несуществующий вид creative47) */
 }
 
 // ---------- Сезон ----------
@@ -83,8 +88,8 @@ function newSeason511(z, T) {
  const conf = ownBusy511() && !(fin511(z.deal, -1) > T);
  z.want = null;
  z.cur = { t0: T, end: T + C511.season, title: title511(kind, z.n), kind, role, conf, ask: false };
- const o = { T: z.cur.title, P: X511.placeP[kind], R: X511.role[role] };
- rec511(fill511(X511.startRec[0], o), fill511(X511.startRec[1], o));
+ const o = { T: z.cur.title, P: X511.placeP[kind], R: X511.roleRec[role] || X511.role[role] };
+ rec511(fill511(X511.startRec[0], o), fill511(X511.startRec[1], o), role === 'part' && z.n > 1 && !conf ? 'staff511q' : 'staff511');
  if (conf) rec511(X511.confRec[0], X511.confRec[1]);
 }
 function endSeason511(z, T) {
@@ -105,7 +110,7 @@ function endSeason511(z, T) {
    P.value = Math.min(3, P.value + k * (3 - P.value) / 2); P.last = T;
   }
  } catch (e) {}
- const L = good ? X511.goodRec : bad ? X511.badRec : X511.midRec, o = { T: c.title };
+ const L = good ? X511.goodRec : bad ? X511.badRec : X511.midRec, o = { T: c.title, V: X511.verb[c.kind] || X511.verb.studio };
  rec511(fill511(L[0], o), fill511(L[1], o) + (good && c.role === 'own' ? X511.ownTail : '') + (tired && !good ? X511.tiredTail : '') + (c.conf && !good ? X511.confTail : ''));
  (z.past ??= []).push({ title: c.title, t0: c.t0, end: T, role: c.role, v });
  if (z.past.length > 12) z.past.shift();
@@ -140,7 +145,7 @@ function askWhy511() {
 function askOwn511(ok) {
  const z = st511r(), c = z?.cur; if (!live511() || !c || askWhy511()) return;
  c.ask = true;
- const E = String(s.job?.employer || '');
+ const E = String(s.job?.employer || X511.place[kind511()] || '');
  if (ok) { z.want = 'own'; rec511(fill511(X511.askYes[0], { E }), X511.askYes[1]); }
  else rec511(X511.askNo[0], X511.askNo[1]);
  save(); staffMenu511();
@@ -165,6 +170,7 @@ function tick511() { try { return typeof shownTick284 === 'function' ? shownTick
 function hours511(t) {
  const c = st511r()?.cur;
  if (!c || !on511() || !staff511() || s.dead) return 0;
+ if (paused511(t)) return 0; /* 511 по проверке: в отпуске, декрете, на службе и на больничном сдачи нет — сезон ждёт */
  return t === fin511(c.end) - 1 ? C511.crunch : 0;
 }
 window.hours511 = hours511;

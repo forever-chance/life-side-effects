@@ -8,6 +8,7 @@
 //  3. Прослушивания: строка «Финансов», прогноз = факт 6 мес. (строка и остаток), monthlyBudget.
 //  4. Концерт со своими песнями: числа на кнопке = исход, пауза полгода. Известность 443 — часть album509.
 //  5. Окно и отрисовка не пишут в s.
+//  6. По проверке: прослушивания умершего — наследнику строками 341; убыток концерта у героя до 18 — не с его счёта.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -99,7 +100,7 @@ async function page(browser, { country = 'de', seed = 509, gender = 'm', on = tr
       const a = await run(true), b = await run(false);
       check(typeof a === 'string' && a === b, '1. без флага s побайтово как без файлов (24 мес.)', typeof a === 'string' && typeof b === 'string' ? 'разница' : [a, b]);
     }
-    if (want(2) || want(3) || want(4) || want(5)) {
+    if (want(2) || want(3) || want(4) || want(5) || want(6)) {
       const X = await page(browser, {}); const pg = X.pg;
       await ev(pg, () => { __adult(); s.cash = c().cost * 10; });
       if (want(2)) {
@@ -177,7 +178,35 @@ async function page(browser, { country = 'de', seed = 509, gender = 'm', on = tr
         const r = await ev(pg, () => { const a = SNAP(); albumMenu509(); closeModal(); render(); const b = SNAP(); return { same: a === b, d: a === b ? [] : __diff(a, b) }; });
         check(r.same, '5. окно и отрисовка не пишут в s', r.d);
       }
-      check(!X.errors.length, '2–5. без ошибок страницы', X.errors);
+      if (want(6)) {
+        // 509 по проверке: прослушивания умершего — наследнику строками 341; убыток концерта у героя до 18 — не со счёта.
+        const r = await ev(pg, () => {
+          const out = {};
+          const O = { country: 'de', clock: { ticks: 100 }, estates58: { cases: [{ person: 'player', heirs: [{ person: 'p1', share: .5 }] }] }, album509: { rel: [{ id: 'al1', title: 'Берег', total: 1200, m: 12, t0: 95, cc: 'de' }, { id: 'al2', title: 'Сквозняк', total: 600, m: 12, t0: 80, cc: 'de' }] } };
+          out.rows = heirRows509(O, { id: 'p1' });
+          out.none = heirRows509(O, { id: 'p2' }).length;
+          window.__div341On = 1;
+          const F = {}; heir509(F, O, { id: 'p1' });
+          out.F = F.div341 ? { n: F.div341.roy.length, note: F.div341.note } : null;
+          const keep = s.div341; s.div341 = F.div341;
+          const row = typeof royAt341 === 'function' ? royAt341(101).find(x => /album509:al1/.test(x.id)) : null;
+          out.roy = row ? Math.round(row.v) : 0; out.exp = Math.round(50 * fxRate86('de') * (1 - taxRate266()));
+          s.div341 = keep;
+          // Убыток концерта у героя 16 лет: зал — не из его счёта.
+          const keepAge = s.age, keepCash = s.cash, keepG = window.gigCalc509, keepT = s.album509.gigT;
+          s.age = 16; s.cash = 0; s.album509.gigT = -999;
+          window.gigCalc509 = () => ({ r: s.album509.rel[s.album509.rel.length - 1], n: 10, a: 0, b: 50, net: -50 });
+          try { gig509(); } catch (e) { out.err = String(e); }
+          if ($('#modal').open) closeModal();
+          out.minorCash = s.cash;
+          window.gigCalc509 = keepG; s.age = keepAge; s.cash = keepCash; s.album509.gigT = keepT;
+          return out;
+        });
+        check(r.rows.length === 1 && r.rows[0].per === 50 && r.rows[0].from === 101 && r.rows[0].n === 6 && r.none === 0, '6. наследнику — остаток отрезка по доле (кончившийся — нет, не наследник — нет)', r);
+        check(r.F && r.F.n === 1 && /Права на песни «Берег»/.test(r.F.note) && Math.abs(r.roy - r.exp) <= 1, '6. строки авторских по наследству 341: та же сумма за вычетом налога', r);
+        check(r.minorCash === 0 && !r.err, '6. убыток концерта у героя до 18 — не в минус на его счёте', r);
+      }
+      check(!X.errors.length, '2–6. без ошибок страницы', X.errors);
       await X.ctx.close();
     }
   } finally { await browser.close(); }

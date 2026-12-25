@@ -252,9 +252,11 @@ function gigWhy509() {
 function gig509() {
  if (!live509() || gigWhy509()) return;
  const z = st509(), T = t509(), g = gigCalc509(T); if (!g) return;
- z.gigT = T;
  const net = g.net > 0 ? Math.round(g.net * (1 - taxRate509())) : g.net;
- s.cash = fin509(s.cash) + net;
+ // 509 по проверке: убыток — через spend231 (у героя до 18 зал оплачивают взрослые, как студию), прибыль — на счёт.
+ if (net < 0 && !spend231(-net, 'Свой концерт')) return;
+ z.gigT = T;
+ if (net > 0) s.cash = fin509(s.cash) + net;
  s.mood = cl509(fin509(s.mood) + C509.gig.mood, 0, 100);
  try { if (typeof reputation262 === 'function') { const R = reputation262('music'); R.value = Math.min(3, R.value + C509.gig.rep * (3 - R.value) / 2); } } catch (e) {}
  const R = net >= 0 ? fill509(X509.gigUp, { S: money509(net) }) : fill509(X509.gigDown, { S: money509(-net) });
@@ -328,18 +330,25 @@ function famePart509(t) {
  return Math.round(Math.min(F.cap, v) * 10) / 10;
 }
 window.famePart509 = famePart509;
+// Прибавить творческую часть к мере 443 (509, 510): уровень — не выше top; «знают только за нетворческое» 486 снимается,
+// только если без вклада 486 (F.c486) мера сама доходит до «города»; «откуда» — заново, как у 486.
+function fameAdd509(F, key, v, top) {
+ const lvOf = x => { let l = 0; for (let i = 0; i < cfg443.lv.length; i++) if (x >= cfg443.lv[i]) l = i + 1; return l; };
+ F.parts = F.parts || {};
+ F.parts[key] = v;
+ F.score = Math.min(100, fin509(F.score) + v);
+ const lv = Math.min(top, lvOf(F.score));
+ if (lv > F.lv) F.lv = lv;
+ if (F.civ486 && Math.min(top, lvOf(F.score - fin509(F.c486))) > 0) F.civ486 = false;
+ try { F.src = Object.entries(F.parts).filter(([k, x]) => k !== 'adj' && x >= 2).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, x]) => ({ k, v: Math.round(x * 10) / 10, label: (typeof T443 === 'object' && T443.src || {})[k] || k })); } catch (e) {}
+}
+window.fameAdd509 = fameAdd509;
 if (B509.fame443 && typeof cfg443 === 'object') {
  fame443 = function (t, ...a) {
   const F = B509.fame443.call(this, t, ...a);
   try {
    const v = F && typeof s !== 'undefined' && s ? famePart509(t) : 0;
-   if (v > 0) {
-    F.parts.album509 = v;
-    F.score = Math.min(100, fin509(F.score) + v);
-    let lv = 0; for (let i = 0; i < cfg443.lv.length; i++) if (F.score >= cfg443.lv[i]) lv = i + 1;
-    if (Math.min(1, lv) > F.lv) F.lv = Math.min(1, lv);
-    if (F.lv > 0) F.civ486 = false;
-   }
+   if (v > 0) fameAdd509(F, 'album509', v, 1);
   } catch (e) { console.error(e); }
   return F;
  };
@@ -408,8 +417,32 @@ if (B509.actionCatalog24) actionCatalog24 = function (...a) {
  } catch (e) { console.error(e); }
  return list;
 };
-if (B509.transformLife274) transformLife274 = function (F, O, ...r) {
- const out = B509.transformLife274.call(this, F, O, ...r);
- try { if (F && F !== O && F.album509) delete F.album509; } catch (e) {}
+// 509 по проверке: прослушивания вышедших песен умершего героя — наследнику-продолжателю, по его доле в деле о
+// наследстве героя (estates58), строками авторских по наследству 341 (royAt341: прогноз, строка и зачисление — там же,
+// налог страны вычитается так же). Только когда 341 включена (lab341), только остаток отрезка после смерти.
+function heirRows509(O, R) {
+ const q = (O?.estates58?.cases || []).find(q => q?.person === 'player'), h = q?.heirs?.find(h => h.person === R?.id);
+ const sh = fin509(h?.share); if (!(sh > 0)) return [];
+ const T = fin509(O?.clock?.ticks), out = [];
+ for (const r of O?.album509?.rel || []) {
+  if (!r || !(fin509(r.m) > 0)) continue;
+  const from = Math.max(T + 1, fin509(r.t0)), n = fin509(r.t0) + r.m - from;
+  if (n > 0) out.push({ b: 'album509:' + r.id, t: r.title, cc: r.cc || O.country, per: fin509(r.total) / r.m * sh, from, n });
+ }
+ return out.filter(r => r.per > 0);
+}
+window.heirRows509 = heirRows509;
+function heir509(F, O, R) {
+ if (!F || !O || !on509() || typeof lab341 !== 'function' || !lab341()) return;
+ const rows = heirRows509(O, R); if (!rows.length) return;
+ const names = [...new Set(rows.map(r => '«' + String(r.t || '').replace(/[«»]/g, '') + '»'))].join(', ');
+ const had = !!F.div341?.roy?.length;
+ F.div341 = F.div341 || { v: 1 };
+ F.div341.roy = (F.div341.roy || []).concat(rows);
+ F.div341.note = had && F.div341.note ? F.div341.note + ' ' + fill509(X509.heirMore, { T: names }) : fill509(X509.heirOnly, { T: names });
+}
+if (B509.transformLife274) transformLife274 = function (F, O, R, ...r) {
+ const out = B509.transformLife274.call(this, F, O, R, ...r);
+ try { if (F && F !== O) { heir509(F, O, R); if (F.album509) delete F.album509; } } catch (e) { console.error(e); }
  return out;
 };
