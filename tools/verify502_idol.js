@@ -202,7 +202,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
         out.loan = z.fr502.loan;
         for (let i = 0; i < 5 && s.country !== 'kr'; i++) __month();
         out.kr = s.country === 'kr' && z.stage === 'trainee' && Math.abs(z.debt - z.fr502.loan - (z.trM > 0 ? 0 : 0)) < z.fr502.loan * 2 + 1;
-        out.debt = z.debt; out.loanKeep = z.debt >= z.fr502.loan - .01;
+        out.debt = z.debt; out.loanKeep = Math.abs(z.debt - (z.fr502.loan - (z.fr502.ret || 0))) < .02 && z.debt >= z.fr502.need - .02 && z.debt <= z.fr502.loan + .01;
         out.parentsKr = [M, F].every(p => p.country === 'kr');
         out.recDone = !!__log(/^Трейни в Корее · /);
         out.week = (week276().lines || []).find(l => l.key === 'idol354')?.hours;
@@ -232,7 +232,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
       check(!r.error && r.w3 === 'Второй этап по видеосвязи' && r.lab3 && r.res3, '2. второй этап: «пройти N%» на кнопке = исход', r);
       check(!r.error && r.w4 && r.w4[0].d && r.w4[0].why && !r.w4[1].h && /агентство одолжит/.test(r.w4[1].hint) && r.short > 0, '2. контракт: родителям не хватает на переезд — «Подписать» серая с причиной, «Подписать и взять в долг» с суммой', r.w4);
       check(!r.error && r.move && r.recSign, '2. подпись: семья начинает переезд прежним путём 275.29 (документы через агентство, без окна «остаться у бабушки»), запись и заём в долг трейни', r);
-      check(!r.error && r.kr && r.loanKeep && r.parentsKr && r.recDone && r.week === 22, '2. через несколько месяцев семья в Корее, вы — трейни (22 ч в неделю), долг начинается с займа', r);
+      check(!r.error && r.kr && r.loanKeep && r.parentsKr && r.recDone && r.week === 22, '2. через несколько месяцев семья в Корее, вы — трейни (22 ч в неделю), долг — то, что из займа ушло на переезд', r);
       check(!r.error && r.rows.includes('Откуда') && r.rowsMove.some(x => /^Переезд:/.test(x)), '2. карточка: «Переезд» во время сборов, «Откуда» у трейни', { a: r.rowsMove, b: r.rows });
       check(!r.error && r.wl === 'Язык' && r.ko && r.homeP && r.wh?.t === 'Тоска по дому' && r.wh.o[0].includes('·') && r.recHome, '2. сцены «Язык» (корейский растёт) и «Тоска по дому» (с близким, который остался дома)', r);
       check(!r.error && r.back && r.wb?.length === 2 && r.backMove, '2. контракт кончился до 18: «Остаться или домой»; «Вернуться домой» — переезд семьи прежним путём', r);
@@ -436,7 +436,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
         out.part = m ? m.participants.map(id => living(id)?.role) : null;
         out.payers = m ? m.parts.map(p => living(p.payer)?.role) : null;
         const row = idolRows354(z).find(x => x.label === U354.rows.debt);
-        out.row = row && row.value; out.rowWant = money354(z.fr502.loan * fxRate86('kr', s.country));
+        out.row = row && row.value; out.rowWant = money354(z.fr502.need * fxRate86('kr', s.country));
         // Переезд сорвался (родителю на дату отъезда не хватило: отложенное 415 потеряно) — заём уходит обратно.
         const dep = z.fr502.dep; out.dep = dep && dep.v > 0;
         if (s.fix415?.mv) { release415(s); }
@@ -460,13 +460,51 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
         return out;
       });
       check(!r2.error && r2.short && r2.part && !r2.part.includes('Отец') && !r2.payers.includes('Отец'), '7. папа под стражей: с семьёй не едет и за переезд не платит', r2);
-      check(!r2.error && r2.row === r2.rowWant, '7. карточка: заём на переезд — в деньгах страны, где вы сейчас', r2);
+      check(!r2.error && r2.row === r2.rowWant, '7. карточка: долг на переезд — сколько уйдёт на дорогу, в деньгах страны, где вы сейчас', r2);
       check(!r2.error && r2.dep && r2.refund, '7. переезд сорвался — заём агентства уходит из кошелька родителя обратно (денег из ниоткуда нет)', r2);
       check(!r2.error && r2.ofw && r2.ofw[0].d && /заработках/.test(r2.ofw[0].why || '') && (r2.ofw[1].h || r2.ofw[1].d), '7. папа на заработках за границей: «Подписать» серая с причиной заранее (420 переезд не начнёт)', r2.ofw);
       check(!r2.error && r2.hint && !/дома/.test(r2.hint), '7. взрослому кастингу — подсказка без «разговора дома»', r2.hint);
       check(!r2.error && r2.bad?.length === 0, '7. NaN нет (стража)', r2.bad);
       check(e2.length === 0, '7. без ошибок страницы (стража)', e2);
       await ctx2.close();
+
+      const { pg: pg4, ctx: ctx4, errors: e4 } = await page(browser, { seed: 5031, country: 'ru' });
+      const r4 = await ev(pg4, () => {
+        const out = {};
+        C502.foreign.p = 1; try { thought277.auto.base = 0; } catch (e) {}
+        // з) Заём с запасом: на переезд ушло меньше — остальное родитель вернул агентству, долг трейни — только ушедшее.
+        const { M, F } = __kid(14); M.privateCash = c().cost * .1; F.privateCash = c().cost * .1;
+        s.idol = null; fScout502(s.clock.ticks); const z = s.idol;
+        z.stage = 'audition'; z.next = null; z.wait = null; s.pending = [];
+        const N = moveNeed502(); out.N = { short: N.short, need: N.need, cost: N.cost, pets: N.pets, have: N.have };
+        signF502(z, true);
+        out.rec = (__log(/^Долг на переезд · /) || {}).text || '';
+        const d = z.fr502.dep;
+        let m0 = null; for (let i = 0; i < 5 && s.country !== 'kr'; i++) { m0 = M.privateCash; __month(); }
+        out.kr = s.country === 'kr' && z.stage === 'trainee';
+        out.ret = z.fr502.ret; out.loan = z.fr502.loan; out.need = z.fr502.need; out.debt = z.debt;
+        out.done = !!d.done && d.ret > 0;
+        out.debtOk = Math.abs(z.debt - (z.fr502.loan - z.fr502.ret)) < .02 && z.fr502.ret > 0 && z.debt < z.fr502.loan;
+        out.recBack = !!__log(/^Расчёт с агентством · /);
+        // Через месяц переезда: прогноз денег героя = месяц; деньги родителя в прогнозе (карманные, fcPocket67) = месяц.
+        const seen = {}; const PA = window.pocketAfter67;
+        // Деньги родителя в прогнозе (fcPocket67): с чем прогноз начинает месяц t (после прошлого месяца целиком) = факт.
+        window.pocketAfter67 = function (p, cash, t) { if (p && p.id === M.id) seen[t] = cash; return PA.apply(this, arguments); };
+        let FC; try { FC = forecast27514(3); } finally { window.pocketAfter67 = PA; }
+        const T = s.clock.ticks, fact = [], fM = [];
+        for (let k = 0; k < 3; k++) { __month(); fact.push(s.cash); fM.push(M.privateCash); }
+        out.fc = FC.map((f, i) => Math.round(f.cash - fact[i]));
+        out.par = [[seen[T + 2], fM[0]], [seen[T + 3], fM[1]]];
+        out.parOk = out.par.every(([a, b]) => a != null && Math.abs(a - b) <= 1);
+        out.again = z.fr502.ret; // второй раз не возвращает
+        out.bad = __bad();
+        return out;
+      });
+      check(!r4.error && r4.N.need > 0 && r4.N.need < r4.N.short && /уйдёт на сам переезд/.test(r4.rec) && r4.kr && r4.done && r4.debtOk && r4.recBack, '7. заём с запасом: родитель вернул агентству неистраченное, долг трейни — только ушедшее на переезд', r4);
+      check(!r4.error && r4.fc.every(d => Math.abs(d) <= 1) && r4.parOk, '7. через месяц переезда: прогноз денег героя и родителя = месяц', { fc: r4.fc, par: r4.par });
+      check(!r4.error && r4.bad?.length === 0, '7. NaN нет (заём)', r4.bad);
+      check(e4.length === 0, '7. без ошибок страницы (заём)', e4);
+      await ctx4.close();
 
       const { pg: pg3, ctx: ctx3, errors: e3 } = await page(browser, { seed: 5030, country: 'kr', gender: 'm' });
       const r3 = await ev(pg3, () => {

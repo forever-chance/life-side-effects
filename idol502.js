@@ -119,7 +119,9 @@ function moveNeed502(){
  const short=Math.max(0,(cost+pets)*K-have,cost+pets*K-av(P));
  /* 502 по проверке: кто-то из семьи на заработках за границей (410) — 420 переезд не начнёт; видно заранее, на кнопке */
  let ofw=false;try{ofw=typeof on420==='function'&&on420()&&typeof episode410==='function'&&group.some(p=>episode410(p,t354()));}catch(e){}
- return {P,from,cost,pets,have,ofw,short:short>0?Math.ceil(short):0};
+ /* 502 по проверке: из займа на сам переезд уйдёт только то, чего у родителей не было (цена и питомцы минус их деньги) */
+ const sh=short>0?Math.ceil(short):0,need=Math.min(sh,Math.max(0,Math.ceil(cost+pets-have)));
+ return {P,from,cost,pets,have,ofw,short:sh,need};
 }
 function signF502(z,loan){
  const N=moveNeed502(),S=SC502.fau04;
@@ -137,15 +139,22 @@ function signF502(z,loan){
  noMove2781_502(m); /* «Остаться у бабушки» (278.1) здесь не к месту: переезд — ради вас */
  z.stage='fmove';Object.assign(z.fr502,{st:'move',mid:m.id,t1:t354(),loan:0});
  rec354(S.r[0],{});
- if(dep>0){z.fr502.loan=Math.round(dep*(fxRate86(s.country,'kr')||1)*100)/100;z.fr502.dep={pid:N.P.id,v:dep/(fxRate86(N.P.country)||1),cc:N.P.country};rec354(A502.loan,{});}
+ if(dep>0){
+  const fk=fxRate86(s.country,'kr')||1,fp=fxRate86(N.P.country)||1,need=Math.min(dep,fin354(N.need));
+  z.fr502.loan=Math.round(dep*fk*100)/100;z.fr502.need=Math.round(need*fk*100)/100;
+  z.fr502.dep={pid:N.P.id,v:dep/fp,need:need/fp,cc:N.P.country};
+  rec354(A502.loan,{X:money354(dep),Z:money354(need)});
+ }
  put354('fau04',loan?'loan':'sign',S.b[loan?1:0][0],[S.b[2][0]]);
 }
 function fmoveMonth502(z,t){
  const F=z.fr502,m=s.family17?.familyMove;
  if(s.country==='kr'){
   startTrainee354(z,t,false);
-  z.debt=Math.round(fin354(F.loan)*100)/100;F.st='tr';F.t2=t;
+  const ret=back502(z);
+  z.debt=Math.max(0,Math.round((fin354(F.loan)-ret)*100)/100);F.st='tr';F.t2=t;
   rec354(A502.moveDone,{});
+  if(ret>0)rec354(A502.loanBack,{X:money354(ret),Z:money354(z.debt)});
   (z.hist??=[]).push({k:'fmove',t,from:F.from});
   return;
  }
@@ -163,8 +172,17 @@ function fmoveMonth502(z,t){
 // 502 по проверке: переезд сорвался (родителя не стало, на дату отъезда не хватило денег, дело сняли) — заём агентства
 // возвращается из кошелька того, кому его доложили (сколько там есть): иначе деньги агентства оставались бы у родителей,
 // а долга трейни нет. Умер — заём ушёл в его наследство; не трогаем.
+// 502 по проверке: переезд состоялся — то, что из займа не ушло на сам переезд, родитель возвращает агентству из своего
+// кошелька (сколько там есть), а долг трейни меньше на возвращённое. Вернул — в вонах.
+function back502(z){
+ const d=z?.fr502?.dep;if(!d||d.done)return 0;d.done=1;
+ const P=(s.people||[]).find(p=>p&&p.id===d.pid);if(!P||P.alive===false){d.ret=0;return 0;}
+ const un=Math.max(0,fin354(d.v)-fin354(d.need))*(fxRate86(d.cc,P.country)||1),take=Math.min(Math.max(0,fin354(P.privateCash)),un);
+ P.privateCash=Math.round((fin354(P.privateCash)-take)*100)/100;d.ret=Math.round(take*100)/100;
+ const k=Math.round(take*(fxRate86(P.country,'kr')||1)*100)/100;z.fr502.ret=k;return k;
+}
 function refund502(z){
- const d=z?.fr502?.dep;if(!d||d.back!=null)return;
+ const d=z?.fr502?.dep;if(!d||d.back!=null||d.done)return;
  const P=(s.people||[]).find(p=>p&&p.id===d.pid);
  if(!P||P.alive===false){d.back=0;return;}
  const v=fin354(d.v)*(fxRate86(d.cc,P.country)||1),take=Math.min(Math.max(0,fin354(P.privateCash)),v);
@@ -298,7 +316,7 @@ const W502={
   const G=loan=>()=>gate502(fill354(U354.week.trainee,{A:z.agency}),C354.tr.hours,()=>signF502(z,loan),()=>next354(z,'fau04',t354()+1));
   return {o,opts:[
    o354('fau04',0,o,G(false),{disabled:busy||short,why:busy?noWhy:short?U502.short:undefined}),
-   o354('fau04',1,o,G(true),{hidden:!short,disabled:busy,why:busy?noWhy:undefined,hint:fill354(U502.loanHint,{X:money354(N.short)})}),
+   o354('fau04',1,o,G(true),{hidden:!short,disabled:busy,why:busy?noWhy:undefined,hint:fill354(U502.loanHint,{X:money354(N.short),Z:money354(N.need)})}),
    o354('fau04',2,o,()=>{rec354(S.r[1],o);endF502(z);put354('fau04','no',S.b[2][0],[S.b[0][0]]);})]};},
  flang:(q,z)=>{
   if(!fr502(z)||z.stage!=='trainee')return null;
@@ -419,7 +437,7 @@ function rows502(z){
   rows.push({label:R.now,value:fill354(U502.stage.fmove,o)});
   rows.push({label:R.agency,value:z.agency});
   rows.push({label:U502.rows.move,value:U502.move});
-  if(fin354(z.fr502?.loan)>.5)rows.push({label:R.debt,value:money354(z.fr502.loan*(fxRate86('kr',s.country)||1))}); /* 502 по проверке: заём — в вонах, показ — в деньгах страны, где вы сейчас */
+  {const v=z.fr502?.need??z.fr502?.loan;if(fin354(v)>.5)rows.push({label:R.debt,value:money354(v*(fxRate86('kr',s.country)||1))});} /* 502 по проверке: долг — сколько уйдёт на переезд; хранится в вонах, показ — в деньгах страны, где вы сейчас */
   return rows;
  }
  const so=z.solo;
