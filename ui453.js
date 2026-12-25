@@ -240,7 +240,7 @@ function decorate453(){
  const app=document.getElementById('app');if(!app)return;
  const bar=app.querySelector('section.clock-bar');
  let el=app.querySelector('.city453');
- const line=on453()&&bar?cityLine453():'';
+ /* 508: строка — через window.cityLine453 (внутри замыкания cityLine453 — своя, без обёрток 507 и 508: их части на экран не попадали) */ const line=on453()&&bar?(typeof window.cityLine453==='function'?window.cityLine453:cityLine453)():'';
  if(!line){if(el)el.remove();}
  else{
   if(!el||el.parentElement!==bar){if(el)el.remove();el=document.createElement('div');el.className='city453';el.title=T.city.title;const tools=bar.querySelector(':scope>.clock-tools69');if(tools)bar.insertBefore(el,tools);else bar.appendChild(el);}
