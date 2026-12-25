@@ -7,7 +7,7 @@ for(const u of universities16.filter(u=>u.profile===4))for(const subject of Obje
 }
 function teachingQualified26(subject){return path16().diplomas.some(d=>d.field==='education'&&d.subject26===subject&&['bachelor','master','phd','certificate'].includes(d.level));}
 function teacherVacancy26(v){if(!v||v.profession!=='teacher'||v.subject26)return v;const ids=Object.keys(teachingSubjects26);let hash=0;for(const c of String(v.id))hash=(hash*31+c.charCodeAt(0))>>>0;v.subject26=ids[hash%ids.length];v.title=teachingSubjects26[v.subject26].title;return v;}
-const teachingBase26={careerOffer18,makeVacancies16,replaceVacancy23,internalVacancies18,jobEligibility16,admission16,jobDetailData20,programDetailData20,startJob16,acceptCareer18,monthPath16,educationView16,jobsView16,actionCatalog24};
+const teachingBase26={careerOffer18,makeVacancies16,replaceVacancy23,internalVacancies18,jobEligibility16,admission16,jobDetailData20,programDetailData20,startJob16,acceptCareer18,monthPath16,actionCatalog24};
 makeVacancies16=function(){teachingBase26.makeVacancies16();path16().vacancies.forEach(teacherVacancy26);};
 replaceVacancy23=function(v){const ids=new Set(path16().vacancies.map(q=>q.id));teachingBase26.replaceVacancy23(v);for(const q of path16().vacancies)if(!ids.has(q.id)){delete q.subject26;teacherVacancy26(q);}};
 internalVacancies18=function(){return teachingBase26.internalVacancies18().map(teacherVacancy26);};
@@ -19,8 +19,8 @@ programDetailData20=function(p){const d=teachingBase26.programDetailData20(p);if
 startJob16=function(id){const a=path16().jobApplications.find(a=>a.id===id),before=a?.status;teachingBase26.startJob16(id);if(before==='accepted'&&a?.status==='employed'&&s.job){s.job.subject26=a.vacancy.subject26||null;save();}};
 acceptCareer18=function(id){const o=company18()?.offers.find(o=>o.id===id),before=o?.status;teachingBase26.acceptCareer18(id);if(before==='offered'&&o?.status==='accepted'&&o.kind==='transfer'){s.job.subject26=o.vacancy.subject26||null;const entry=company18().history.at(-1);if(entry)entry.subject26=s.job.subject26;save();}};
 monthPath16=function(){const x=path16(),tick=s.clock.ticks,advance=x.lastAdvance22!==tick,subject=s.job?.subject26,working=permission16(s.country,'work');teachingBase26.monthPath16();if(advance&&working&&s.job?.professionId==='teacher'&&subject){x.experience.teaching26??={};x.experience.teaching26[subject]=(x.experience.teaching26[subject]||0)+1;}};
-educationView16=function(){return teachingBase26.educationView16().replace('<h1>Образование</h1>','<h1>Образование</h1>'+button16('Предметные специализации учителей','teachingMenu26()'));};
-jobsView16=function(){return teachingBase26.jobsView16().replace('<h1>Работа и опыт</h1>','<h1>Работа и опыт</h1>'+(path16().view.field==='education'?button16('Квалификации учителя','teachingMenu26()'):''));};
+/* 528: мёртвый старый экран educationView16 убран */
+/* 528: мёртвый старый экран jobsView16 убран */
 actionCatalog24=function(){return [...teachingBase26.actionCatalog24(),{id:'teaching26',group:'Учёба',label:'Предметные специализации учителя',keywords:'учитель математика история литература биология английский переподготовка педагогика',fn:()=>teachingMenu26(),reason:''}];};
 
 careerOffer18=function(kind,q=null){const o=teachingBase26.careerOffer18(kind,q);if(o&&kind==='promotion'&&s.job?.professionId==='teacher'&&teachingSubjects26[s.job.subject26])o.title='Старший '+teachingSubjects26[s.job.subject26].title.toLocaleLowerCase('ru');return o;};

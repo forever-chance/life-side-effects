@@ -21,6 +21,8 @@
 // node run1212.js ROOT OUTDIR cc:startAge:seed[:gender] ... ; env MAX=85 ACT=.25 FLAGS=1|0 PROBE=1 (проба) | PROBE=3 (проба + «живой игрок», с STEPS=3)
 const fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW || 'playwright');
+// 528: W=390 — стенд на ширине телефона (высота 844, касания); без W — 1280×900, как было.
+const vp528 = () => { const w = +(process.env.W || 1280); return w < 700 ? { viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: w, height: 900 } }; };
 const ROOT = path.resolve(process.argv[2]), OUTD = path.resolve(process.argv[3]);
 const SPECS = process.argv.slice(4);
 const MAX = +(process.env.MAX || 85), ACT = process.env.PASSIVE === '1' ? 0 : +(process.env.ACT || .25), FLAGS = process.env.FLAGS !== '0', TLIM = +(process.env.TLIM || 3600) * 1000;
@@ -373,7 +375,7 @@ function finalStats() {
 async function life(browser, spec) {
   const [cc, sa, seedS, gender, orient] = spec.split(':');
   const seed = +seedS || 1;
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext(vp528());
   await ctx.addInitScript(([seed, flags, P2, SCR, BG350, FON]) => {
     let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     let now = 1.7e12 + seed * 9973000; Date.now = () => (now += 7);

@@ -12,8 +12,12 @@
 //     плохой год — крупный удар, смерть близкого (родитель, брат, сестра, партнёр, ребёнок или близость от 50),
 //     происшествие 56 (кража, травма), тяжёлая болезнь, настроение ниже 20 хотя бы в один месяц;
 //   • крупных за жизнь (свои 334 и прежние), арок, удачи; разброс денег к 60 между жизнями.
+//   528: в конце — «КРИТЕРИИ: да/НЕТ» по обоим условиям у жизней с 334, доживших до 60; НЕТ — код выхода 1 (CHECK=0 — без кода).
+//   W=390 — на ширине телефона.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+// 528: W=390 — стенд на ширине телефона (высота 844, касания); без W — 1280×900, как было.
+const vp528 = () => { const w = +(process.env.W || 1280); return w < 700 ? { viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: w, height: 900 } }; };
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const N = +process.argv[2] || 6, MAX = +process.argv[3] || 60, ACT = +(process.argv[4] || .08), SEED = +process.argv[5] || 7, PAR = +process.argv[6] || 3;
@@ -37,7 +41,7 @@ function tracker() {
 }
 
 async function life(browser, i, off) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext(vp528());
   const seed = SEED * 1000 + i;
   await ctx.addInitScript(([seed, on]) => { let a = seed >>> 0; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let now = 1.7e12 + seed * 9973000; Date.now = () => (now += 7); if (on) window.__fate334On = 1; }, [seed, !off]);
   if (process.env.NEWS333) await ctx.addInitScript(v => { window.__news333Def = v; }, process.env.NEWS333); /* 333: NEWS333=rand|life — «Будущее» новостей страны */
@@ -87,6 +91,15 @@ function gaps(r, MAXA) {
   const longest = set => { let best = 0, cur = 0; const top = Math.min(MAXA, r.end?.age ?? MAXA); for (let a = 18; a < top; a++) { if (set.has(a)) cur = 0; else best = Math.max(best, ++cur); } return best; };
   return { maj: maj.size > 0, gapMaj: longest(maj), gapBad: longest(bad) };
 }
+// 528: критерии ROADMAP «Удары судьбы» закреплены проверкой: у жизней с 334, доживших до 60, — не меньше 60% с крупным ударом
+// до 60 и ни одной с 30 годами подряд без плохого года. Не выполнено — код выхода 1 (CHECK=0 — только напечатать).
+const CRIT528 = { share: .6, gap: 30 };
+function verdict528(out) {
+  const rs = out.filter(r => r.off === false && r.list && ((r.end?.age ?? 0) >= 59 || r.end?.dead));
+  if (!rs.length) return null;
+  const G = rs.map(r => gaps(r, 60)), share = G.filter(g => g.maj).length / rs.length, long = G.filter(g => g.gapBad >= CRIT528.gap).length;
+  return { n: rs.length, share, long, ok: share >= CRIT528.share && long === 0 };
+}
 function summary(out) {
   const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
   for (const off of [true, false]) {
@@ -106,9 +119,14 @@ function summary(out) {
       ' · удача ' + rs.reduce((n, r) => n + r.luck.length, 0) + ' · деньги в годовых расходах к концу: 10% ' + q(.1) + ', медиана ' + q(.5) + ', 90% ' + q(.9) +
       ' · ошибок ' + rs.reduce((n, r) => n + (r.errors || []).length + (r.err334 ? 1 : 0), 0));
   }
+  const v = verdict528(out);
+  if (v) {
+    console.log((v.ok ? 'КРИТЕРИИ: да' : 'КРИТЕРИИ: НЕТ') + ' — крупный удар до 60 у ' + Math.round(100 * v.share) + '% (нужно от ' + Math.round(100 * CRIT528.share) + '%), 30+ лет без плохого года — ' + v.long + ' из ' + v.n + ' (нужно 0)');
+    if (!v.ok && process.env.CHECK !== '0') process.exitCode = 1;
+  }
 }
 
-if (process.env.SUMMARY) { summary(JSON.parse(fs.readFileSync(path.resolve(process.env.SUMMARY), 'utf8'))); process.exit(0); }
+if (process.env.SUMMARY) { summary(JSON.parse(fs.readFileSync(path.resolve(process.env.SUMMARY), 'utf8'))); process.exit(process.exitCode || 0); }
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const runs = [];

@@ -1,5 +1,5 @@
 'use strict';
-const studentBase68={monthlyFinance,monthlyBudget,housingMenu,rentalMenu,homeCost,homePanel59,familyFinance17,studyStart16,educationView16,decisionRecord24,decisionActive24,decisionItems24,openDecision24,dismissKind59,quickDismiss59,ensureUX,autonomousMonth,leaveHome,actionCatalog24};
+const studentBase68={monthlyFinance,monthlyBudget,housingMenu,rentalMenu,homeCost,homePanel59,familyFinance17,studyStart16,decisionRecord24,decisionActive24,decisionItems24,openDecision24,dismissKind59,quickDismiss59,ensureUX,autonomousMonth,leaveHome,actionCatalog24};
 function students68(){return s.students68??={support:null,offer:null,retry:-1,serial:0,dorm:null,last:-1};}
 function youngSupport68(){return s.age>=18&&(s.age<25||s.age<30&&!!path16().study)&&!s.dead;}
 function livingNeed68(){return Math.min(Math.max(0,homeCost()),c().cost*.22/12)+c().cost*.55/12;}
@@ -23,7 +23,7 @@ function studentHousingOptions68(base,args){const old=show;show=function(title,t
 housingMenu=function(...args){return studentHousingOptions68(studentBase68.housingMenu,args);};
 rentalMenu=function(...args){return studentHousingOptions68(studentBase68.rentalMenu,args);};
 familyFinance17=function(){const old=show;show=function(title,text,opts,...rest){return old(title,text,[{label:'Ежемесячная помощь на жизнь и жильё',fn:livingMenu68},...opts],...rest);};try{return studentBase68.familyFinance17();}finally{show=old;}};
-educationView16=function(){return studentBase68.educationView16()+'<section class="path-card"><h3>Где жить и на что</h3>'+button16('Студенческое общежитие','dormMenu68()')+button16('Помощь родителей на жизнь','livingMenu68()')+'</section>';};
+/* 528: мёртвый старый экран educationView16 убран */
 monthlyFinance=function(){familyMonthly17();contractEnd45();calendarMonth68();payLiving68();return studentBase68.monthlyFinance();};
 monthlyBudget=function(){const b=studentBase68.monthlyBudget();if(students68().support?.status==='active'&&youngSupport68()){const q=livingQuote68(),amount=Math.min(q.amount,localAmount16(students68().support.cap,students68().support.country));b.familyLiving68=amount;b.income+=amount;b.free+=amount;}return b;};
 autonomousMonth=function(){studentBase68.autonomousMonth();dormMonth68();livingOffer68();};

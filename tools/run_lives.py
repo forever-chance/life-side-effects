@@ -12,7 +12,8 @@ SEED = int(sys.argv[6]) if len(sys.argv) > 6 else 1
 
 
 async def one_life(browser, idx, cfg, out):
-    ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
+    _w = int(__import__("os").environ.get("W") or 1280)  # 528: W=390 — ширина телефона (высота 844, касания)
+    ctx = await browser.new_context(viewport={"width": _w, "height": 844 if _w < 700 else 900}, has_touch=_w < 700, is_mobile=_w < 700)
     await ctx.route("**/fonts.googleapis.com/**", lambda r: r.abort())
     if __import__("os").environ.get("NEWS333"): await ctx.add_init_script("window.__news333Def=" + json.dumps(__import__("os").environ["NEWS333"]) + ";")  # 333: NEWS333=rand|life
     if __import__("os").environ.get("FLAGS"): await ctx.add_init_script(";".join("window." + f + ("=1" if "=" not in f else "") for f in __import__("os").environ["FLAGS"].split(",") if f) + ";")  # 275.98: FLAGS=__fate334On,__kin339On,__auto325Def='some' — системы, выключенные под webdriver

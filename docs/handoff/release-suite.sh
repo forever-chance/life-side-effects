@@ -538,6 +538,9 @@ run verify515_windows env INF=off node tools/verify515_windows.js
 # 527 «Праздники мигрантской семьи» — с индексом и INF=off.
 run verify527_fest.inf node tools/verify527_fest.js
 run verify527_fest env INF=off node tools/verify527_fest.js
+# 528 «Техника: хвосты» — с индексом и INF=off.
+run verify528_tech.inf node tools/verify528_tech.js
+run verify528_tech env INF=off node tools/verify528_tech.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

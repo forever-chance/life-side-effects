@@ -1,0 +1,4 @@
+/* 528: «История» большой жизни — записи после тридцатой браузер раскладывает, только когда до них доходит прокрутка
+   (content-visibility). Клик и месяц на жизни 70 лет с 486 записями: отрисовка «Истории» 150 → 70 мс. Класс cv528 ставит
+   fixes528.js (под navigator.webdriver — только с window.__fix528On: тесты читают innerText старых записей). */
+html.cv528 #app article.event:nth-child(n+31){content-visibility:auto;contain-intrinsic-size:auto 150px}
