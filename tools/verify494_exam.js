@@ -106,7 +106,7 @@ async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = tr
       check(BASE || ['exam494.js', 'exam494-data.js', 'exam494-win.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы есть, по алфавиту');
       const V = require('./lib/ver454');
       check(BASE || V.cache(D('offline-worker.js'), 352) && V.dv(INDEX0, 352), '0. кэш и ?v director277-data.js — 317.352 или новее');
-      check(BASE || /name:'494'/.test(D('launch414-data.js')) && /\['494',/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
+      check(BASE || +(/name:'(\d+)'/.exec(D('launch414-data.js'))||[])[1] >= 494 && /\['494',/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
       check(BASE || /fn:'exam494'/.test(D('director277-data.js')) && /exam494-data\.js/.test(D('tools/text_audit.py')) && /exam494: 494/.test(D('tools/order_check.js')), '0. director277-data, text_audit, order_check');
       const src = BASE ? '' : D('exam494.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
