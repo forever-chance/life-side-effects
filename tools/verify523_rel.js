@@ -108,7 +108,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     check(BASE || /pendingClass277\.rel523='answer'/.test(D('director277-data.js')) && ver.dv(INDEX0, 385), '0. director277-data.js: окно rel523, ?v=317.385 или новее');
     const TA = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'rel523-data\.js'/.test(TA) && /MARKUP_FILES = \{[^}]*'rel523-data\.js'/.test(TA), '0. rel523-data.js — в LIVE_DATA и MARKUP_FILES');
-    check(BASE || /rel523:\s*523/.test(D('tools/order_check.js')), '0. order_check: LATE.rel523');
+    check(BASE || +((/rel523:\s*(\d+)/.exec(D('tools/order_check.js'))||[])[1]||0) >= 523, '0. order_check: LATE.rel523');
     const src = BASE ? '' : ['rel523.js', 'rel523-data.js', 'rel523-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random игры, верхних let/var и lookbehind');
     const rows = BASE ? {} : (() => { const sb = { window: {} }; sb.window = sb; new Function('window', D('rel523-data.js') + ';window.R=inlaw523Country;')(sb); return sb.R; })();

@@ -199,3 +199,5 @@ CHANGES-524 «Здоровье и смерть людей мира по стра
   director277-data.js?v=317.390); 523 — кэш 317.389. people524*.js — после rel523.js, перед fixes27590-data.js.
 - LATE.people524 и LATE.rel523 = 526 (стоят после events526.js). tools/lib/ver454.js — оба помощника: fv (523) и fileV (524).
 - release-suite — verify523_rel и verify524_people с индексом и INF=off.
+- Тесты слияния: verify523_rel и verify524_people проверяли LATE = своему номеру — теперь «не меньше своего номера»;
+  ui453 whatsNew453 — первой строкой нынешняя сборка 526 (verify453 §5), под ней 524 и 523.
