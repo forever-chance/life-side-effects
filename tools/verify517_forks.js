@@ -28,7 +28,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
     const src = fs.readFileSync(path.join(ROOT, 'forks517.js'), 'utf8').replace(/\/\/.*$/gm, '');
     check(!/\(\?<[=!]/.test(src) && !/Math\.random/.test(src) && !/^(let|var) /m.test(src), 'без lookbehind, Math.random и верхних let/var');
     const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8');
-    check(/LIVE_DATA = \{'forks517-data\.js'/.test(ta) && /MARKUP_FILES = \{'forks517-data\.js'/.test(ta), 'тексты 517 — в LIVE_DATA и MARKUP_FILES text_audit.py');
+    check(/LIVE_DATA = \{[^}]*'forks517-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'forks517-data\.js'/.test(ta), 'тексты 517 — в LIVE_DATA и MARKUP_FILES text_audit.py');
   }
 
   const browser = await chromium.launch();
