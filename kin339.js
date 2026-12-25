@@ -245,6 +245,9 @@ function aunts339(){
     if(!gps.length)continue;
     // 275.95: родитель X — прежний герой (продолжение за внука): его детей не дописывать.
     if(gps.some(q=>q.died274||q.id===s.continuedFrom274?.id))continue;
+    // 530: в продолжении 274 бабушка и дедушка из прежней жизни — их дети решены той жизнью (у внучатого племянника
+    // умершей появлялась новая «тётя» — дочь её брата, которой не было). Своя родня 2742 (ownKin2742) — заведена сейчас.
+    if(s.continuedFrom274&&gps.some(q=>!q.ownKin2742))continue;
     const ids=new Set(gps.map(q=>q.id));
     if((s.people||[]).some(p=>p!==X&&(p.bio27?.parents||[]).some(id=>ids.has(id))))continue;
     if(liveBlood339()>=C339.aunts.cap)break;
