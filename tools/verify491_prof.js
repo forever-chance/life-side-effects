@@ -389,15 +389,15 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
         out.geoJob = s.job && s.job.professionId;
         const co = company18(); co.months = 12; co.budget = 1e9;
         const z = events54(); let q = null;
-        for (let i = 0; i < 40 && !q; i++) { z.lastBusiness = -100; z.business = []; q = offerBusiness54(); }
+        for (let i = 0; i < 40 && !q; i++) { z.lastBusiness = -100; z.business = []; __room(); q = offerBusiness54(); }
         out.field = q && { kind: q.kind27577, days: q.days, f: q.field491 };
-        out.rec = (s.log || []).slice(0, 4).map(e => e.text).find(t => /Экспедиц/.test(t || '')) || '';
+        const e0 = (s.log || []).slice(0, 4).find(e => e && e.title === 'Предложена командировка'); out.rec = e0 ? e0.text : null;
         return out;
       });
       check(!r.error && r.pd.fixed > .75 && r.pd.fixed < .95 && r.pd.months[24] > 0 && r.pd.months[36] > 0, '7. постдок: вакансия исследователя — срочный договор на 2 или 3 года (около 85%)', r.pd);
       check(!r.error && r.res.perm / 600 > .08 && r.res.perm / 600 < .24 && r.res.renew > r.res.perm && r.cap === 0, '7. постдок: в конце срока бессрочную позицию дают немногим, больше шести лет подряд не продлевают', [r.res, r.cap]);
       check(!r.error && r.row && !r.other && !r.off, '7. постдок: строка в карточке; у инженера и без флага __prof491On договор прежний', [r.row, r.other, r.off]);
-      check(!r.error && r.geoJob === 'geologist' && r.field && r.field.kind === 'field' && r.field.days === 14 && r.field.f === 1 && /14/.test(r.rec), '7. геолог: командировка «Экспедиция» — полевой сезон на две недели, запись называет срок', [r.geoJob, r.field, r.rec]);
+      check(!r.error && r.geoJob === 'geologist' && r.field && r.field.kind === 'field' && r.field.days === 14 && r.field.f === 1 && (r.rec === null || /Экспедиц/.test(r.rec) && /14/.test(r.rec)), '7. геолог: командировка «Экспедиция» — полевой сезон на две недели, запись (если её пустил режиссёр) называет срок', [r.geoJob, r.field, r.rec]);
       check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
