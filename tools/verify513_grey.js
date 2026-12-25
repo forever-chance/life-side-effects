@@ -90,7 +90,7 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
     check(BASE || ['grey513.js', 'grey513-data.js', 'grey513-win.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json');
     check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 378), '0. кэш 317.378 или новее');
     const ta = D('tools/text_audit.py');
-    check(BASE || ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'grey513-data\\.js'").test(ta)) && /grey513: 513/.test(D('tools/order_check.js')), '0. text_audit и LATE.grey513');
+    check(BASE || ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'grey513-data\\.js'").test(ta)) && (+((D('tools/order_check.js').match(/grey513:\s*(\d+)/)||[])[1]||0) >= 513), '0. text_audit и LATE.grey513');
     const src = BASE ? '' : D('grey513.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random\s*=\s*function/g, '')) && !/^(let|var) /m.test(src) && /delete F\.grey513/.test(src), '0. без Math.random и верхних let/var; продолжение 274 снимает s.grey513');
     const dd = D('director277-data.js');

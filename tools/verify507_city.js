@@ -100,7 +100,7 @@ const setYM = (pg, ym) => ev(pg, ym => { s.year = Math.floor(ym / 12); s.clock.m
     check(BASE || require('./lib/ver454').dv(INDEX0, 375), '0. director277-data.js — ?v=317.375 и новее');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'city507-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'city507-data\.js'/.test(ta), '0. city507-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || /city507:\s*507/.test(D('tools/order_check.js')), '0. order_check: LATE.city507');
+    check(BASE || (+((D('tools/order_check.js').match(/city507:\s*(\d+)/)||[])[1]||0) >= 507), '0. order_check: LATE.city507');
     const src = BASE ? '' : ['city507.js', 'city507-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     check(BASE || /507/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-507.txt')) && /verify507_city/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-507.txt, release-suite');

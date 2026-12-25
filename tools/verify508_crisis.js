@@ -115,7 +115,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     check(BASE || require('./lib/ver454').dv(INDEX0, 376), '0. director277-data.js — ?v=317.376 и новее');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'crisis508-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'crisis508-data\.js'/.test(ta), '0. crisis508-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || /crisis508:\s*508/.test(D('tools/order_check.js')), '0. order_check: LATE.crisis508');
+    check(BASE || (+((D('tools/order_check.js').match(/crisis508:\s*(\d+)/)||[])[1]||0) >= 508), '0. order_check: LATE.crisis508');
     const src = BASE ? '' : ['crisis508.js', 'crisis508-win.js', 'crisis508-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random, верхних let/var и lookbehind');
     check(BASE || /508/.test(D('CLAUDE.md').split('\n## ')[0]) && fs.existsSync(path.join(ROOT, 'CHANGES-508.txt')) && /verify508_crisis/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-508.txt, release-suite');

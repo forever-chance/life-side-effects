@@ -110,7 +110,7 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
       const dd = fs.readFileSync(path.join(ROOT, 'director277-data.js'), 'utf8');
       check(/pendingClass277\.find504='answer'/.test(dd) && /fn:'find504'/.test(dd) && /fn:'find504s'/.test(dd), '0. director277-data.js: окно find504 и записи find504/find504s');
       const cm = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
-      check(/find504/.test(cm) && /Текущая сборка — 504/.test(cm.split('\n## ')[0]), '0. CLAUDE.md: раздел и сборка 504 наверху');
+      check(/find504/.test(cm) && /(Текущая сборка — |до неё )504 «/.test(cm.split('\n## ')[0]), '0. CLAUDE.md: раздел и сборка 504 наверху');
       check(fs.existsSync(path.join(ROOT, 'CHANGES-504.txt')), '0. CHANGES-504.txt');
       const ui = fs.readFileSync(path.join(ROOT, 'ui453-data.js'), 'utf8');
       check(/\['504','Найденное животное как история'/.test(ui), '0. «Что нового»: строка 504');

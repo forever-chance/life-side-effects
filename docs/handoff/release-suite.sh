@@ -490,10 +490,19 @@ run verify492_prof env INF=off node tools/verify492_prof.js
 # 501 «Экология и контраст стран»: ось eco 331, впечатления поездки и переезда, бытовые сцены стран — с индексом и INF=off.
 run verify501_eco.inf node tools/verify501_eco.js
 run verify501_eco env INF=off node tools/verify501_eco.js
+# 504 «Найденное животное как история» — с индексом и INF=off.
+run verify504_find.inf node tools/verify504_find.js
+run verify504_find env INF=off node tools/verify504_find.js
+# 507 «Город живёт своей жизнью», 508 «Общая беда».
 run verify507_city.inf node tools/verify507_city.js
 run verify507_city env INF=off node tools/verify507_city.js
 run verify508_crisis.inf node tools/verify508_crisis.js
 run verify508_crisis env INF=off node tools/verify508_crisis.js
+# 512 «Серый заработок», 513 «Серый заработок: последствия» — с индексом и INF=off.
+run verify512_grey.inf node tools/verify512_grey.js
+run verify512_grey env INF=off node tools/verify512_grey.js
+run verify513_grey.inf node tools/verify513_grey.js
+run verify513_grey env INF=off node tools/verify513_grey.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

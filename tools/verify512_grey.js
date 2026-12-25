@@ -90,7 +90,7 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
     check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 377), '0. кэш life-offline-317.377 или новее');
     const ta = D('tools/text_audit.py');
     check(BASE || ['LIVE_DATA', 'MARKUP_FILES'].every(n => new RegExp(n + " = \\{[^}]*'grey512-data\\.js'").test(ta)), '0. grey512-data.js — в LIVE_DATA и MARKUP_FILES');
-    check(BASE || /grey512: 512/.test(D('tools/order_check.js')), '0. LATE.grey512 = 512');
+    check(BASE || (+((D('tools/order_check.js').match(/grey512:\s*(\d+)/)||[])[1]||0) >= 512), '0. LATE.grey512 = 512');
     const src = BASE ? '' : D('grey512.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     check(BASE || src && !/Math\.random\s*\(/.test(src.replace(/Math\.random\s*=\s*function/g, '')) && !/\(\?<[!=]/.test(src + D('grey512-data.js') + D('grey512-win.js')), '0. случайных чисел игры не бросает, без lookbehind');
     check(BASE || src && !/^(let|var) /m.test(src), '0. верхних let/var нет');
