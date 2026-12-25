@@ -5,6 +5,7 @@
 //  2. Начало: темы, часы недели; аудитория растёт; вехи; усталость копится, пауза её снимает; overNow2811.
 //  3. Реклама и донаты: строка «Финансов», прогноз = факт 6 мес. (строка и остаток).
 //  4. Известность 443 — часть media510; окно и отрисовка не пишут в s.
+//  5. По проверке: предел аудитории — своя удача канала.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -50,7 +51,7 @@ const page = (b, o = {}) => page0(b, Object.assign({ seed: 510, FLAG, INDEX, IND
       const a = await run(true), b = await run(false);
       check(typeof a === 'string' && a === b, '1. без флага s побайтово как без файлов (24 мес.)', [String(a).length, String(b).length]);
     }
-    if (want(2) || want(3) || want(4)) {
+    if (want(2) || want(3) || want(4) || want(5)) {
       const X = await page(browser, {}); const pg = X.pg;
       await ev(pg, () => { __adult(); s.cash = c().cost * 6; });
       if (want(2)) {
@@ -103,7 +104,17 @@ const page = (b, o = {}) => page0(b, Object.assign({ seed: 510, FLAG, INDEX, IND
         check(r.part > 0, '4. известность 443: часть media510', r);
         check(r.same, '4. окно и отрисовка не пишут в s', r.d);
       }
-      check(!X.errors.length, '2–4. без ошибок страницы', X.errors);
+      if (want(5)) {
+        // 510 по проверке: предел аудитории — своя удача канала, а не один на всех (прежде за 6–7 лет по 3 ч — 100 тыс. у любого).
+        const r = await ev(pg, () => {
+          const G = cfg510.grow, caps = [];
+          for (let i = 0; i < 300; i++) caps.push(G.cap * Math.pow(.6, G.qpow) * luck510({ id: 'mdx' + i }));
+          caps.sort((a, b) => a - b);
+          return { med: Math.round(caps[150]), big: caps.filter(x => x >= 100000).length / caps.length, small: caps.filter(x => x < 5000).length / caps.length };
+        });
+        check(r.med < 20000 && r.big < .15 && r.small > .3, '5. предел аудитории — своя удача канала: медиана скромная, 100 тыс. — у немногих', r);
+      }
+      check(!X.errors.length, '2–5. без ошибок страницы', X.errors);
       await X.ctx.close();
     }
   } finally { await browser.close(); }

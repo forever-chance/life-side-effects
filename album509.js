@@ -235,18 +235,24 @@ if (B509.monthlyBudget) monthlyBudget = function (...a) {
 
 // ---------- Концерт со своими песнями ----------
 function lastRel509() { const R = st509r()?.rel || []; return R.length ? R[R.length - 1] : null; }
+// Концерт: слушатели — от самого «живого» релиза (интерес забывается за gig.fade мес.), зал — fix сразу и доля сборов.
+function gigRel509(T) {
+ const G = C509.gig; let best = null, A = 0;
+ for (const x of st509r()?.rel || []) { const v = fin509(x.A) * Math.exp(-Math.max(0, T - fin509(x.t)) / G.fade); if (!best || v > A) { best = x; A = v; } }
+ return best ? { r: best, A } : null;
+}
 function gigCalc509(T) {
- const r = lastRel509(), G = C509.gig; if (!r) return null;
- const lv = fameLv509(T), n = Math.max(5, Math.round((G.fans + r.A * G.k * (1 + lv * .5)) * (1 + (h509('gig|' + T) - .5) * G.noise)));
- const a = Math.round(n * cost509() * G.ticket), b = Math.round(cost509() * G.hall);
- return { r, n, a, b, net: a - b };
+ const R = gigRel509(T), G = C509.gig; if (!R) return null;
+ const lv = fameLv509(T), n = Math.max(5, Math.round((G.fans + R.A * G.k * (1 + lv * .5)) * (1 + (h509('gig|' + T) - .5) * G.noise)));
+ const a = Math.round(n * cost509() * G.ticket), fix = Math.round(cost509() * G.hall), b = fix + Math.round(a * G.venue);
+ return { r: R.r, n, a, b, fix, net: a - b };
 }
 function gigWhy509() {
  const z = st509r(), T = t509();
  if (!z || !lastRel509()) return '-';
  if (T - fin509(z.gigT, -999) < C509.gig.gap) return fill509(X509.gigWhy, { D: since509(fin509(z.gigT) + C509.gig.gap) });
  if (away509(T)) return X509.gigWhyAway;
- const g = gigCalc509(T); if (g && !canPay509(g.b)) return X509.noMoney;
+ const g = gigCalc509(T); if (g && !canPay509(g.fix)) return X509.noMoney; /* платите зал сразу; доля площадки — из сборов */
  return '';
 }
 function gig509() {

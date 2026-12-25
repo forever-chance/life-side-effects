@@ -151,12 +151,22 @@ const HIRE = () => {
           rec511('Новый сезон · «Проверка-2»', 'текст'); out.loud = s.log[0] !== h && s.log[0].title === 'Новый сезон · «Проверка-2»';
           out.own = fill511(T511.startRec[1], { T: 'X', P: T511.placeP.studio, R: T511.roleRec.own });
           out.orch = fill511(T511.goodRec[1], { T: 'Новогодний концерт', V: T511.verb.orchestra });
+          // Конфликт, который тянется с прошлого сезона, — без новой записи «Своё и работа»; новый — с записью.
+          const z = s.staff511, keepCur = z.cur, keepPast = z.past.slice(), keepN = z.n;
+          s.clock.tasks.push({ id: 'cw511b', kind: 'creativeWork47', label: 'Заказ', state: 'active' });
+          const dealKeep = z.deal; z.deal = -1;
+          z.past.push({ title: 'П', t0: 0, end: 1, role: 'part', v: 50, conf: true, emp: z.emp }); z.cur = null;
+          let h2 = s.log[0]; newSeason511(z, s.clock.ticks); out.confOld = __new(h2).filter(e => e.title === 'Своё и работа').length;
+          z.past.push({ title: 'П2', t0: 0, end: 1, role: 'part', v: 50, conf: false, emp: z.emp }); z.cur = null;
+          h2 = s.log[0]; newSeason511(z, s.clock.ticks); out.confNew = __new(h2).filter(e => e.title === 'Своё и работа').length;
+          s.clock.tasks = s.clock.tasks.filter(t => t.id !== 'cw511b'); z.cur = keepCur; z.past = keepPast; z.n = keepN; z.deal = dealKeep;
           return out;
         });
         check(r.crunch === 6 && r.crunchLeave === 0, '5. сдача — 6 ч, в отпуске — нет', r);
         check(r.busy0 === false && r.busy1 === true, '5. своё творчество — и заказ 47 в работе (creativeWork47)', r);
         check(r.quiet && r.loud, '5. рядовой сезон «в команде» — рутина, без записи; обычная запись — есть', r);
         check(/Вы ведёте свой проект\.$/.test(r.own) && /отыграли, и отыграли хорошо/.test(r.orch), '5. тексты: «ведёте свой проект», у оркестра — «отыграли»', r);
+        check(r.confOld === 0 && r.confNew === 1, '5. «Своё и работа» — только когда конфликт новый, не каждый сезон', r);
       }
       check(!X.errors.length, '2–5. без ошибок страницы', X.errors);
       await X.ctx.close();

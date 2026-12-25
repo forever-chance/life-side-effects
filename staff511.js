@@ -89,8 +89,12 @@ function newSeason511(z, T) {
  z.want = null;
  z.cur = { t0: T, end: T + C511.season, title: title511(kind, z.n), kind, role, conf, ask: false };
  const o = { T: z.cur.title, P: X511.placeP[kind], R: X511.roleRec[role] || X511.role[role] };
- rec511(fill511(X511.startRec[0], o), fill511(X511.startRec[1], o), role === 'part' && z.n > 1 && !conf ? 'staff511q' : 'staff511');
- if (conf) rec511(X511.confRec[0], X511.confRec[1]);
+ // 511 по проверке: записью — первый сезон у работодателя, ведущая роль, свой проект и новый конфликт со своим
+ // творчеством; рядовой сезон «в команде» и конфликт, который тянется с прошлого сезона, — рутина (staff511q): итог
+ // сезона и так скажет «сказалось и то, что силы уходили на своё».
+ const prev = (z.past || []).length ? z.past[z.past.length - 1] : null, newConf = conf && !(prev && prev.conf && prev.emp === z.emp);
+ rec511(fill511(X511.startRec[0], o), fill511(X511.startRec[1], o), role === 'part' && z.n - fin511(z.e0) > 1 && !newConf ? 'staff511q' : 'staff511');
+ if (conf) rec511(X511.confRec[0], X511.confRec[1], newConf ? 'staff511' : 'staff511q');
 }
 function endSeason511(z, T) {
  const c = z.cur, R = C511.res, co = co511();
@@ -112,7 +116,7 @@ function endSeason511(z, T) {
  } catch (e) {}
  const L = good ? X511.goodRec : bad ? X511.badRec : X511.midRec, o = { T: c.title, V: X511.verb[c.kind] || X511.verb.studio };
  rec511(fill511(L[0], o), fill511(L[1], o) + (good && c.role === 'own' ? X511.ownTail : '') + (tired && !good ? X511.tiredTail : '') + (c.conf && !good ? X511.confTail : ''));
- (z.past ??= []).push({ title: c.title, t0: c.t0, end: T, role: c.role, v });
+ (z.past ??= []).push({ title: c.title, t0: c.t0, end: T, role: c.role, v, conf: !!c.conf, emp: z.emp });
  if (z.past.length > 12) z.past.shift();
  z.cur = null;
 }
@@ -122,7 +126,7 @@ function month511() {
  if (!staff511()) { const z = st511r(); if (z?.cur) z.cur = null; return; }
  const z = st511(); if (z.mt === T) return; z.mt = T;
  const emp = emp511();
- if (z.emp !== emp) { z.emp = emp; z.cur = null; z.want = null; z.next = T + 1; return; }
+ if (z.emp !== emp) { z.emp = emp; z.e0 = fin511(z.n); z.cur = null; z.want = null; z.next = T + 1; return; } /* e0 — сколько сезонов было до этого работодателя */
  if (paused511(T)) { if (z.cur) z.cur.end = fin511(z.cur.end) + 1; return; }
  if (z.cur && T >= z.cur.end) endSeason511(z, T);
  else if (!z.cur && T >= fin511(z.next, T)) newSeason511(z, T);

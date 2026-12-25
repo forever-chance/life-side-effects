@@ -173,6 +173,18 @@ async function page(browser, { country = 'de', seed = 509, gender = 'm', on = tr
         check(g.btn && new RegExp('около ' + g.n).test(g.btn) && Math.abs(g.got - g.exp) <= 1, '4. концерт: на кнопке сколько придёт, деньги = расчёт', g);
         check(/Следующий концерт/.test(g.why || ''), '4. следующий концерт — через полгода', g);
         check(g.part > 0, '4. известность 443: часть album509', g);
+        const gb = await ev(pg, () => {
+          // 509 по проверке: концерт — не печатный станок. Интерес 20 и 40 без известности — меньше месячной зарплаты за вечер;
+          // через три года после выхода — заметно меньше.
+          const keep = s.album509.rel, W = c().wage / 12, T = s.clock.ticks, lv = window.fameLv509;
+          window.fameLv509 = () => 0;
+          const one = A => { s.album509.rel = [{ id: 'g', title: 'Г', A, t: T, q: 50 }]; const g = gigCalc509(T); return g.net / W; };
+          const old = A => { s.album509.rel = [{ id: 'g', title: 'Г', A, t: T - 36, q: 50 }]; const g = gigCalc509(T); return g.net / W; };
+          const out = { a20: one(20), a40: one(40), a40old: old(40) };
+          window.fameLv509 = lv; s.album509.rel = keep;
+          return out;
+        });
+        check(gb.a20 < .6 && gb.a40 < 1 && gb.a40old < gb.a40 * .6, '4. концерт: при интересе 20 и 40 — меньше месячной зарплаты, через три года — меньше', gb);
       }
       if (want(5)) {
         const r = await ev(pg, () => { const a = SNAP(); albumMenu509(); closeModal(); render(); const b = SNAP(); return { same: a === b, d: a === b ? [] : __diff(a, b) }; });
@@ -195,7 +207,7 @@ async function page(browser, { country = 'de', seed = 509, gender = 'm', on = tr
           // Убыток концерта у героя 16 лет: зал — не из его счёта.
           const keepAge = s.age, keepCash = s.cash, keepG = window.gigCalc509, keepT = s.album509.gigT;
           s.age = 16; s.cash = 0; s.album509.gigT = -999;
-          window.gigCalc509 = () => ({ r: s.album509.rel[s.album509.rel.length - 1], n: 10, a: 0, b: 50, net: -50 });
+          window.gigCalc509 = () => ({ r: s.album509.rel[s.album509.rel.length - 1], n: 10, a: 0, b: 50, fix: 50, net: -50 });
           try { gig509(); } catch (e) { out.err = String(e); }
           if ($('#modal').open) closeModal();
           out.minorCash = s.cash;

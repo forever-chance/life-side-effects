@@ -75,7 +75,7 @@ function step510(c, t, sk) {
  else {
   const top = Math.min(100, Q.top + fin510(sk) * Q.skill);
   c.q = Math.round((fin510(c.q) + (top - fin510(c.q)) * Q.k) * 100) / 100;
-  const cap = G.cap * (1 + c.q / 100 * G.capQ), room = Math.max(0, 1 - aud / cap);
+  const cap = G.cap * Math.pow(c.q / 100, G.qpow) * luck510(c), room = Math.max(0, 1 - aud / cap);
   let r = G.r0 + c.q * G.q + fin510(c.h) * G.h + (h510('g|' + c.id + '|' + t) - .5) * G.noise * G.r0;
   if (c.ads) r *= G.ads;
   r -= Math.max(0, fin510(c.burn) - Bn.warn) * G.burnK;
@@ -89,6 +89,9 @@ function step510(c, t, sk) {
  return c;
 }
 window.step510 = step510;
+// Удача канала (510 по проверке): своя у каждого канала, по зерну жизни и id — чистая функция.
+function luck510(c) { const L = C510.grow.luck; return Math.pow(10, L.lo + L.span * Math.pow(h510('luck|' + c.id), L.pow)); }
+window.luck510 = luck510;
 function taxRate510() { try { return typeof taxRate266 === 'function' ? fin510(taxRate266()) : 0; } catch (e) { return 0; } }
 function wage510() { try { return fin510(countries[s.country].wage) / 12; } catch (e) { return 0; } }
 function income510(c) {

@@ -203,7 +203,7 @@ async function life(pg, country, gender) {
     });
     check('5. «Найти агента · согласится N%» — исход по h2752, Math.random не тратится', !r5.error && !r5.noAgent && r5.hint && r5.hint.includes(Math.round(r5.p * 100) + '%') && r5.ok === r5.okExp && r5.rnd === 0, r5);
     check('5. приглашения в полный метр при агенте — вдвое чаще', !r5.error && r5.c0 > 0 && Math.abs(r5.c1 / r5.c0 - r5.inv) < 1e-6, r5);
-    check('5. комиссия: договор при агенте, на карточке «Агенту», гонорар минус комиссия на счёт и в базу налога', !r5.error && r5.agent === r5.pct && /Агенту/.test(r5.card) && r5.cut === Math.round(r5.fee * r5.pct) && Math.abs(r5.cash - (r5.fee - r5.cut)) < 1 && Math.abs(r5.tax - (r5.fee - r5.cut)) < 1 && /Агенту — /.test(r5.rec || ''), r5);
+    check('5. комиссия: договор при агенте, на карточке «Агенту», гонорар минус комиссия на счёт и в базу налога', !r5.error && r5.agent === r5.pct && /Агенту/i.test(r5.card) /* 509 проверка: «Масло» пишет карточку прописными (454) */ && r5.cut === Math.round(r5.fee * r5.pct) && Math.abs(r5.cash - (r5.fee - r5.cut)) < 1 && Math.abs(r5.tax - (r5.fee - r5.cut)) < 1 && /Агенту — /.test(r5.rec || ''), r5);
 
     // 6. Кризис отрасли.
     const r6 = await ev(pg, () => {
