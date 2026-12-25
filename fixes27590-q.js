@@ -322,6 +322,25 @@
  } catch (e) {}
 })();
 
+// 502: «Айдол III» в прежней сборке (офлайн-кэш, откат до 502). Сольный договор после группы (z.solo.k502) прежний
+// idol354.js принял бы за группу: доход по её популярности, распад и лишние записи. Переезд трейни-иностранца (стадия
+// 'fmove') прежняя сборка не знает. Здесь при таком состоянии месяц артиста ничего не делает, доход, платёж и часы — 0
+// (путь просто стоит до возвращения новой сборки). В новой сборке (есть idol502Cfg) блок сразу выходит.
+(function () {
+ 'use strict';
+ try {
+  if (typeof window === 'undefined' || window.__q502idol || typeof idol502Cfg !== 'undefined' || typeof artistMonth354 !== 'function') return;
+  window.__q502idol = 1;
+  var mine = function (z) { try { if (!z || typeof z !== 'object') z = typeof s !== 'undefined' && s ? s.idol : null; return !!(z && (z.solo && z.solo.k502 || z.stage === 'fmove')); } catch (e) { return false; } };
+  var wrap = function (name, zArg, val) {
+   var b = window[name];
+   if (typeof b !== 'function') return;
+   window[name] = function () { if (mine(zArg >= 0 ? arguments[zArg] : null)) return val; return b.apply(this, arguments); };
+  };
+  wrap('artistMonth354', 0, undefined); wrap('inc354', 1, 0); wrap('pay354', 1, 0); wrap('hours354', -1, 0);
+ } catch (e) {}
+})();
+
 // 377: уведомление о выезде «к партнёру» (s.lease27576.to 'partner377') в прежней сборке (офлайн-кэш, откат до 377).
 // Прежний dest27576 знает только «к родителям» — на 'partner377' он отдаёт «без жилья», и в месяц выезда герой терял бы
 // адрес (loseAddress42). Здесь такое уведомление прежняя сборка не видит (active27576 — null, прогноз и окна как без
