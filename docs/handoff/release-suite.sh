@@ -547,6 +547,8 @@ run verify529_ins env INF=off node tools/verify529_ins.js
 # 530 «Продолжение за дальнюю родню» — с индексом и INF=off.
 run verify530_continue.inf node tools/verify530_continue.js
 run verify530_continue env INF=off node tools/verify530_continue.js
+run verify531_sverka.inf node tools/verify531_sverka.js
+run verify531_sverka env INF=off node tools/verify531_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
