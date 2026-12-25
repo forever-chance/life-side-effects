@@ -10,4 +10,6 @@ function num(text, prefix) {
 function atLeast(v, min) { return !!v && (v[0] > 317 || v[0] === 317 && v[1] >= min); }
 const cache = (text, min) => atLeast(num(text, 'life-offline-'), min);
 const dv = (text, min) => atLeast(num(text, 'director277-data.js?v='), min);
-module.exports = { cache, dv, num };
+// 523: ?v файла с номером сборки (fixes27590-q.js?v=502) — не меньше min по целой части.
+const fv = (text, name, min) => { const m = new RegExp(String(name).replace(/[.?]/g, '\\$&') + '\\?v=(\\d+)').exec(String(text || '')); return !!m && +m[1] >= min; };
+module.exports = { cache, dv, num, fv };

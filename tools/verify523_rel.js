@@ -9,6 +9,9 @@
 //  3. Привязанность: мера, порог разговора о расставании, уговор «остаться», уход раз в год, тоска после расставания.
 //  4. К родителям партнёра: кнопка вместо запрета, переезд сразу, уведомление 275.76 — прогноз = факт, страна без обычая,
 //     сцена под одной крышей.
+//  5. Само: две встречи «с привилегиями» за год — статус и запись; две «одной ночи» — нет.
+//  6. Семейные окна ждут друг друга в обе стороны, конец статуса не ждёт окон, пауза 316 «друзья» при статусе.
+//  7. Откат на прежнюю сборку (окно rel523 в очереди, s.housing.inlaw523) и продолжение 274.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -78,6 +81,7 @@ async function page(browser, { country = 'ru', seed = 523, gender = 'f', on = tr
     window.__diff = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []; const walk = (x, y, p) => { if (out.length > 8) return; if (x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { out.push(p + ': ' + JSON.stringify(x)?.slice(0, 80) + ' → ' + JSON.stringify(y)?.slice(0, 80)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], p + '.' + k); }; walk(a, b, 's'); return out; };
     window.__calm = rand => () => .1 + .89 * rand();
     window.__money = (n = 6) => { const F = forecast27514(n); const rand = Math.random; Math.random = __calm(rand); const fact = []; try { for (let k = 0; k < n; k++) { __month(); fact.push(s.cash); } } finally { Math.random = rand; } return { F: F.map(f => Math.round(f.cash)), fact: fact.map(Math.round) }; };
+    window.__mark = () => (s.log || []).filter(e => /[{}|]/.test(String(e.title || '') + String(e.text || ''))).map(e => e.title + ': ' + String(e.text || '').slice(0, 80));
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     // Партнёр, который живёт с родителями (atParents377 — по зерну человека и возрасту).
     window.__atPar = gender => {
@@ -168,6 +172,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         s.pending = s.pending.filter(q => q.type === 'rel523');
         if (s.pending.length) resolvePending();
         out.title = document.querySelector('#modal h2')?.innerText || '';
+        out.lpTxt = document.querySelector('#modal')?.textContent || '';
         out.clicked = __click(/^Стать парой/);
         __close();
         out.pair = currentPartner()?.id === P.id;
@@ -178,7 +183,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         const R = __person('Знакомый', 30, 30, 'f'); Q.agency55 = Q.agency55 || {}; Q.agency55.partner = R.id; R.agency55 = R.agency55 || {}; R.agency55.partner = Q.id; cfg523.nsa.love.p = 0;
         __month();
         out.qend = s.rel523.c[Q.id]?.st; out.qwhy2 = s.rel523.c[Q.id]?.why;
-        out.bad = __bad(); return out;
+        out.mark = __mark(); out.bad = __bad(); return out;
       });
       check(r.why === '' && r.p > 0, '2. «без обязательств» можно: влечение есть, пары нет', r);
       check(r.hint && r.hint.includes(r.pct + '%'), '2. кнопка «Предложить без обязательств» — согласится — N%', [r.hint, r.pct]);
@@ -187,6 +192,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
       check(!!r.ini, '2. пока «без обязательств» — человек не зовёт «встречаться»', r.ini);
       check(r.q === 'loveP' && /Больше, чем просто так/.test(r.title) && r.clicked && r.pair, '2. «влюбился» — окно, «Стать парой» — пара', r);
       check(r.qwhy === '' && r.qst === 'on' && r.qend === 'end' && r.qwhy2 === 'taken', '2. он с кем-то другим — «без обязательств» кончается', r);
+      check(Array.isArray(r.mark) && !r.mark.length && !/[{}|]/.test(r.lpTxt || '') && /[а-яё]/.test(r.hint || ''), '2. записи, окно и подсказка — без разметки рода', [r.mark, String(r.lpTxt).slice(0, 300), r.hint]);
       check(r.bad && !r.bad.length && !errors.length, '2. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
@@ -202,7 +208,11 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         out.att = typeof att523 === 'function' ? att523(P) : { v: 0, parts: [] };
         out.div = divorceAt27547(P); const tr0 = P.inner.trust, sr0 = P.inner.strain; P.inner.trust = 30; P.inner.strain = 70;
         window.__rel523On = 0; out.div0 = divorceAt27547(P); out.st0 = persuade27586(P, 'stay').yes; window.__rel523On = 1;
-        out.st1 = persuade27586(P, 'stay').yes; P.inner.trust = tr0; P.inner.strain = sr0;
+        out.st1 = persuade27586(P, 'stay').yes;
+        // Окно 275.86 «… хочет уйти»: число на кнопке «Уговорить остаться» — то же, что исход (с привязанностью).
+        { const q = { type: 'stay27586', id: P.id, t: s.clock.ticks }, res = persuade27586(P, 'stay', { key: q.t });
+          stayMenu86(q, P); const b = __btn(new RegExp('^' + T86.stay.btn.stay)); out.stayHint = b ? (b.innerText || '') : ''; out.stayY = Math.round(res.yes * 100); __close(); }
+        P.inner.trust = tr0; P.inner.strain = sr0;
         const sec = personSections42(P).find(x => x && x.title === 'Чувства');
         out.card = !!sec && sec.rows.some(r => r.label === 'Привязанность');
         // уход раз в год: без «держит» — окно 275.86, с «держит» — остаётся
@@ -229,6 +239,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
       check(r.att && r.att.v >= 50 && r.att.parts.length >= 3, '3. привязанность: годы, дети, дом, брак — ' + (r.att && r.att.v), r.att);
       check(r.div > r.div0, '3. порог разговора о расставании выше (' + r.div0 + ' → ' + r.div + ')', r);
       check(r.st1 > r.st0, '3. уговор «остаться» — «да» выше (' + r.st0 + ' → ' + r.st1 + ')', r);
+      check(r.stayY === Math.round(r.st1 * 100) && r.stayHint.includes(r.stayY + '%'), '3. окно «… хочет уйти»: на кнопке «Уговорить остаться» — тот же шанс ' + r.stayY + '%', [r.stayHint, r.stayY]);
       check(r.card, '3. строка «Привязанность» в «Чувствах»');
       check(r.win0 && !r.win1 && r.hold, '3. уход раз в год: держит привязанность — окна нет, запись «Остаётся · Имя»', r);
       check(r.miss && r.rowMiss < 0 && r.sum, '3. после расставания — тоска в «Почему настроение такое», сумма = обычный уровень', r);
@@ -248,9 +259,15 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
           const P = __atPar('m'); out.P = !!P; if (!P) return out;
           out.why = typeof inlawWhy523 === 'function' ? inlawWhy523(P) : 'нет';
           out.why377 = toPartnerWhy377(P);
+          // Отрисовка и окна не пишут в s: второй проход по тем же экранам — s тот же.
+          const warm = () => { householdMenu54(); __close(); personSections42(P); actionCatalog24(); moodParts351(); try { render(); } catch (e) {} };
+          warm(); const snap0 = SNAP(); warm(); out.pure = snap0 === SNAP() ? true : __diff(snap0, SNAP());
           householdMenu54(); out.labels = __labels(); __close();
           move377Cfg.odds.lo = .99; move377Cfg.odds.hi = .995;
-          if (typeof inlawAsk523 === 'function') inlawAsk523(P.id);
+          // Окно — прежнее окно 377 со своими словами; согласие — по кнопке окна.
+          if (typeof inlawMenu523 === 'function') inlawMenu523(P.id);
+          out.menuT = document.querySelector('#modal h2')?.innerText || document.querySelector('#modal')?.innerText?.slice(0, 80) || '';
+          out.menuL = __labels(); out.menuTxt = document.querySelector('#modal')?.textContent || ''; out.menuClick = __click(/^Предложить переехать к его родителям/);
           __close();
           out.mode = [s.housing?.mode, s.housing?.occupant === P.id, s.housing?.inlaw523?.pid === P.id];
           out.cost = homeCost();
@@ -262,16 +279,28 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
           __month(true);
           s.pending = (s.pending || []).filter(q => q.type === 'rel523');
           out.q = s.pending[0]?.k || null;
-          if (s.pending.length) { resolvePending(); out.title = document.querySelector('#modal h2')?.innerText || ''; out.labels2 = __labels(); __click(/^(Подстроиться|Согласиться|Принять помощь|Привыкнуть|Помогать весь день)/); }
+          if (s.pending.length) { resolvePending(); out.title = document.querySelector('#modal h2')?.innerText || ''; out.labels2 = __labels(); out.milTxt = document.querySelector('#modal')?.textContent || ''; __click(/^(Подстроиться|Согласиться|Принять помощь|Привыкнуть|Помогать весь день)/); }
           __close();
           out.mil = !!s.log.find(e => /^Под одной крышей · /.test(e.title));
+          // Все сцены — роль родителя: в начале фразы с заглавной, посреди — строчной.
+          const o0 = { N: P, R: 'Свекровь', r: 'свекровь', M: m.name, g: 'f', g2: 'm' };
+          out.mid = []; for (const S of Object.values(T523.inlaw.sc)) for (const x of [S.text, ...S.o.flatMap(O => [O.l, O.r, O.ok?.r, O.no?.r])]) { const t = fill523(x || '', o0); if (/[а-яё,—] Свекровь/.test(t) || /(^|[.!?…»] )свекровь/.test(t)) out.mid.push(t.slice(0, 90)); }
+          // Расставание у родителей партнёра (275.79): съезжаете на съёмное, отметка уходит, прогноз = факт.
+          s.cash = c().cost * 4; P.role = 'Бывший партнер'; endPair27579(P, 'you');
+          out.after = [s.housing?.mode, s.housing?.occupant || null, Number.isFinite(homeCost())];
+          out.money = __money(4); out.inl2 = !!s.housing?.inlaw523;
           out.bad = __bad(); return out;
         });
         check(r.P && /живёт с родителями/.test(r.why377 || '') && r.why === '', '4. партнёр живёт с родителями: 377 — запрет, 523 — можно', r);
+        check(r.pure === true, '4. окна и отрисовка не пишут в s', r.pure);
         check(Array.isArray(r.labels) && r.labels.some(l => /^Переехать к его родителям/i.test(l)), '4. «Быт и договорённости» — кнопка «Переехать к его родителям»', r.labels);
+        check(/К семье партн[её]ра · /i.test(r.menuT) && r.menuClick, '4. окно «К семье партнёра · Имя», кнопка «Предложить переехать к его родителям»', [r.menuT, r.menuL]);
+        check(!/[{}|]|<[^>]*\|/.test((r.menuTxt || '') + (r.milTxt || '')) && (r.milTxt || '').length > 20, '4. в окнах переезда и сцены — без разметки рода', [String(r.menuTxt).slice(0, 300), String(r.milTxt).slice(0, 300)]);
         check(r.mode && r.mode[0] === 'host' && r.mode[1] && r.mode[2] && r.cost > 0, '4. переезд: жилец у партнёра, отметка inlaw523, своя доля быта ' + r.cost, r.mode);
         check(/родител/.test(r.rec), '4. запись «Переезд к партнёру» — к его родителям', r.rec);
-        check(r.q === 'mil' && /Под одной крышей/.test(r.title || '') && r.mil, '4. сцена «Под одной крышей · Свекровь — Имя»', r);
+        check(r.q === 'mil' && /^Под одной крышей · Свекровь — /i.test(r.title || '') && r.mil, '4. сцена «Под одной крышей · Свекровь — Имя»', r);
+        check(Array.isArray(r.mid) && r.mid.length === 0, '4. роль в сценах: с заглавной — только в начале фразы', r.mid);
+        check(r.after && r.after[0] === 'rent' && r.after[1] === null && r.after[2] && !r.inl2 && near(r.money?.F, r.money?.fact), '4. расставание у родителей партнёра — на съёмное, отметка снята, прогноз = факт', r.after && [r.after, r.inl2, r.money]);
         check(r.bad && !r.bad.length && !errors.length, '4. без NaN и ошибок', [r.bad, errors]);
         await ctx.close();
       }
@@ -298,6 +327,31 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         check(r.bad && !r.bad.length && !errors.length, '4. без NaN и ошибок (аренда)', [r.bad, errors]);
         await ctx.close();
       }
+      // 4г. Другой город: согласие — прежний переезд «Близкий» 377, в конце — у его родителей (отметка, запись).
+      {
+        const { pg, ctx, errors } = await page(browser, { country: 'in', gender: 'f', seed: 5232 });
+        const r = await ev(pg, () => {
+          const out = {};
+          __grow(27); s.cash = c().cost * 6;
+          const here = residenceCity(), there = cities[s.country].find(x => x !== here);
+          const P = __atPar('m'); out.P = !!P; if (!P) return out;
+          P.city18 = there; out.there = there;
+          out.why = inlawWhy523(P);
+          move377Cfg.odds.lo = .99; move377Cfg.odds.hi = .995;
+          inlawAsk523(P.id);
+          out.far = [!!s.move377?.far, s.move377?.far?.inlaw523 || 0]; out.rec = s.log[0]?.title + ': ' + s.log[0]?.text;
+          __close();
+          out.queued = queueMove68('family', P.id, 'family');
+          for (let i = 0; i < 4 && s.housing.occupant !== P.id; i++) __month();
+          out.after = [residenceCity() === there, s.housing?.mode, s.housing?.occupant === P.id, s.housing?.inlaw523?.pid === P.id, !!s.move377?.far];
+          out.done = s.log.slice(0, 10).map(e => e.title + ': ' + String(e.text || '').slice(0, 120)).find(t => /^Теперь живёте вместе · /.test(t)) || '';
+          out.bad = __bad(); return out;
+        });
+        check(r.P && r.why === '' && r.far && r.far[0] && r.far[1] === 1 && /родител/.test(r.rec || ''), '4. другой город: согласие с отметкой к семье партнёра, запись — к родителям', r);
+        check(r.queued && r.after && r.after[0] && r.after[1] === 'host' && r.after[2] && r.after[3] && !r.after[4] && /родител/.test(r.done), '4. другой город: переезд делом 377 — у его родителей, отметка, запись', r);
+        check(r.bad && !r.bad.length && !errors.length, '4. без NaN и ошибок (другой город)', [r.bad, errors]);
+        await ctx.close();
+      }
       // 4в. Страна без обычая.
       {
         const { pg, ctx, errors } = await page(browser, { country: 'nl', gender: 'f' });
@@ -313,6 +367,143 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         check(!errors.length, '4. без ошибок (Нидерланды)', errors);
         await ctx.close();
       }
+    }
+
+    // ---------- 5. Само: две встречи «с привилегиями» ----------
+    if (want(5)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        __grow(27); __rent();
+        const P = __person('Знакомый', 55, 28, 'm'); P.inner.desire = 85;
+        const Q = __person('Знакомый', 55, 29, 'm'); Q.inner.desire = 85;
+        // Встречу ставит прежний planMeeting53 (согласие человека — Math.random на время вызова), проходит месяц.
+        const meet = (X, kind) => { const rand = Math.random; Math.random = () => 0; let ok = false; try { ok = planMeeting53(X.id, kind); } finally { Math.random = rand; } X.meetingAfter53 = 0; return ok; };
+        const done = (X, kind) => (s.taskArchive05 || []).filter(t => t.kind === 'meeting53' && t.label === meetingKinds53[kind].name + ' · ' + X.name && t.state === 'completed').length;
+        const go = (X, kind) => { const n0 = done(X, kind); meet(X, kind); for (let i = 0; i < 3 && done(X, kind) === n0; i++) __month(); return done(X, kind) > n0; };
+        out.why0 = nsaWhy523(P);
+        out.m1 = go(P, 'benefits');
+        out.st1 = s.rel523?.c?.[P.id]?.st || null; out.ben1 = (s.rel523?.ben?.[P.id] || []).length;
+        const n0 = s.log.length;
+        out.m2 = go(P, 'benefits');
+        out.st2 = s.rel523?.c?.[P.id]?.st || null; out.how = s.rel523?.c?.[P.id]?.how || null;
+        out.rec = s.log.slice(0, s.log.length - n0 + 2).some(e => /«без обязательств»/.test(String(e.text || '')) && String(e.text || '').includes(P.name));
+        // Две «одной ночи» с другим человеком — не договорённость.
+        out.q1 = go(Q, 'ons'); out.q2 = go(Q, 'ons');
+        out.qst = s.rel523?.c?.[Q.id]?.st || null;
+        out.mark = __mark(); out.bad = __bad(); return out;
+      });
+      check(r.why0 === '' && r.m1 && r.st1 === null && r.ben1 === 1, '5. первая встреча «с привилегиями» — ещё не статус', r);
+      check(r.m2 && r.st2 === 'on' && r.how === 'auto', '5. вторая встреча за год — «без обязательств» само', r);
+      check(r.rec, '5. запись о том, что теперь «без обязательств» (к встрече или своя)', r);
+      check(r.q1 && r.q2 && r.qst === null, '5. две «одной ночи» — не статус', r);
+      check(Array.isArray(r.mark) && !r.mark.length, '5. записи — без разметки рода', r.mark);
+      check(r.bad && !r.bad.length && !errors.length, '5. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+
+    // ---------- 6. Месяц: семейные окна ждут друг друга, конец статуса не ждёт окон, пауза 316 ----------
+    if (want(6)) {
+      const { pg, ctx, errors } = await page(browser, {});
+      const r = await ev(pg, () => {
+        const out = {};
+        __grow(27); __rent();
+        const P = __person('Знакомый', 55, 28, 'm'); P.inner.desire = 85; P.format18 = 'casual';
+        // Math.random игры 523 не тратит: кнопка, месяц, окна, карточка, подсказки.
+        const rand0 = Math.random; let nr = 0; Math.random = () => { nr++; return rand0(); };
+        try {
+          cfg523.nsa.odds.lo = .99; cfg523.nsa.odds.hi = .995; nsaAsk523(P.id);
+          relationshipMenu63(P.id); __close(); personSections42(P); moodParts351(); meetingWhy53(P, 'benefits'); actionCatalog24();
+        } finally { Math.random = rand0; }
+        out.nr = nr;
+        out.st = s.rel523?.c?.[P.id]?.st;
+        const c = s.rel523.c[P.id]; c.t0 = s.clock.ticks - 10; c.last = s.clock.ticks; cfg523.nsa.love.p = 1;
+        const T = s.clock.ticks, again = () => { s.rel523.mt = -1; monthAll523(); };
+        s.director277 = s.director277 || {}; s.director277.g = s.director277.g || { held: [] };
+        // Окно опеки 446 у шлюза — окно 523 не встаёт.
+        s.director277.g.held = [{ q: { type: 'cust446', k: 'mv', n: 'x' }, c: 'answer', t: T }]; s.pending = [];
+        again(); out.held = (s.pending || []).some(q => q.type === 'rel523');
+        s.director277.g.held = []; s.pending = [];
+        again(); out.free = (s.pending || []).some(q => q.type === 'rel523');
+        // Окно 523 в очереди — ждут и сборки со своим списком (446, 477, 494, 298…339).
+        window.__fix478On = 1; // семейные окна 478 (busy298…339) — под webdriver только с флагом
+        out.waits = [busy298(), busyRe446().test('rel523'), waitsRe477(famRe477), famWaits494(), busyRe498().test('rel523')];
+        // Он с кем-то другим, а в очереди окно — статус всё равно кончается в этом месяце.
+        const R = __person('Знакомый', 30, 30, 'f'); P.agency55 = P.agency55 || {}; P.agency55.partner = R.id; R.agency55 = R.agency55 || {}; R.agency55.partner = P.id;
+        s.pending = [{ type: 'views445', id: 'x' }];
+        again(); out.end = s.rel523.c[P.id].st; out.why = s.rel523.c[P.id].why;
+        s.pending = [];
+        // Пауза 316 «останемся друзьями»: близость закрыта, а при «без обязательств» — открыта.
+        const S = __person('Знакомый', 55, 29, 'm'); S.inner.desire = 85;
+        S.rom316 = { pair: { ans: 'friends', t: s.clock.ticks, until: s.clock.ticks + 24 } }; S.rejected = true;
+        out.w0 = meetingWhy53(S, 'benefits');
+        P.agency55.partner = null; R.agency55.partner = null;
+        s.rel523.retry = {}; nsaAsk523(S.id);
+        out.sst = s.rel523.c[S.id]?.st; out.w1 = meetingWhy53(S, 'benefits');
+        out.bad = __bad(); return out;
+      });
+      check(r.nr === 0, '6. Math.random игры не тратится (кнопка, окно, карточка, «Найти действие»)', r.nr);
+      check(r.st === 'on' && r.held === false && r.free === true, '6. окно 523 ждёт семейного окна у шлюза', r);
+      check(Array.isArray(r.waits) && r.waits.every(Boolean), '6. окно 523 в очереди — ждут и 298…339, 446, 477, 494, 498', r.waits);
+      check(r.end === 'end' && r.why === 'taken', '6. конец «без обязательств» — в тот же месяц, даже если в очереди окно', r);
+      check(Array.isArray(r.w0) && r.w0.length > 0 && r.sst === 'on' && Array.isArray(r.w1) && r.w1.length === 0, '6. пауза 316 «друзья»: при «без обязательств» близость открыта', r);
+      check(r.bad && !r.bad.length && !errors.length, '6. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+
+    // ---------- 7. Откат на прежнюю сборку и продолжение 274 ----------
+    if (want(7)) {
+      const A = await page(browser, { country: 'in', gender: 'f' });
+      const snap = await ev(A.pg, () => {
+        __grow(26); s.cash = c().cost * 3;
+        const P = __atPar('m'); if (!P) return null;
+        move377Cfg.odds.lo = .99; move377Cfg.odds.hi = .995; inlawAsk523(P.id); __close();
+        const Q = __person('Знакомый', 55, 28, 'm'); Q.inner.desire = 85;
+        st523().c[Q.id] = { t0: s.clock.ticks, st: 'on', n: 0, last: s.clock.ticks, love: null };
+        s.pending = [{ type: 'rel523', k: 'offer', n: Q.id, t: s.clock.ticks }];
+        return { snap: SNAP(), pid: P.id, inl: !!s.housing?.inlaw523 };
+      });
+      check(snap && snap.inl, '7. сохранение с s.housing.inlaw523 и окном rel523 в очереди', snap && snap.inl);
+      await A.ctx.close();
+      if (snap) {
+        const B = await page(browser, { country: 'in', gender: 'f', base: true, on: false });
+        const r = await ev(B.pg, async ([txt, pid]) => {
+          const out = {};
+          s = JSON.parse(txt); s.clock.running = false;
+          try { resolvePending(); } catch (e) { out.err = String(e); }
+          await new Promise(res => setTimeout(res, 60));
+          while ($('#modal').open) closeModal();
+          const t0 = s.clock.ticks;
+          for (let i = 0; i < 4; i++) { s.clock.running = false; if (!s.pending.length || s.pending[0]?.type === 'rel523') { try { advanceMonth(); } catch (e) { out.err = String(e); } } s.pending = s.pending.filter(q => q.type === 'rel523'); while ($('#modal').open) closeModal(); if (s.pending.length) { try { resolvePending(); } catch (e) { out.err = String(e); } await new Promise(res => setTimeout(res, 60)); while ($('#modal').open) closeModal(); } }
+          out.moved = s.clock.ticks - t0; out.left = (s.pending || []).some(q => q.type === 'rel523');
+          out.host = s.housing?.mode === 'host' && s.housing.occupant === pid;
+          out.bad = __bad(); return out;
+        }, [snap.snap, snap.pid]);
+        check(r && !r.err && r.moved >= 3 && !r.left && r.host, '7. прежняя сборка: окно rel523 снимается, месяцы идут, жильё у партнёра — как было', r);
+        check(!B.errors.length, '7. без ошибок страницы (прежняя сборка)', B.errors);
+        await B.ctx.close();
+      }
+      const C = await page(browser, { country: 'in', gender: 'f' });
+      const r = await ev(C.pg, async () => {
+        const out = {};
+        __grow(50); s.cash = c().cost * 3;
+        const P = __atPar('m'); if (!P) return { noP: 1 };
+        move377Cfg.odds.lo = .99; move377Cfg.odds.hi = .995; inlawAsk523(P.id); __close();
+        out.inl = !!s.housing?.inlaw523;
+        P.married = true; P.partnerSince = s.year - 25;
+        const k = person('Ребенок', 24, 'f', s.country); k.city18 = residenceCity(); s.people.push(k); familyState27(); if (k.bio27) k.bio27.parents = ['player', P.id]; k.role = 'Ребенок';
+        st523().miss = { id: 'x', t: s.clock.ticks, v: 60, until: s.clock.ticks + 6 };
+        s.dead = true; s.ending = 'x'; log('Последняя запись', s.ending, 'Конец', true); try { estateObserve58(); } catch (e) {}
+        window.lifeStored274 = () => true; // сохранение в тесте выключено (window.save) — проверяем перенос, а не хранилище
+        out.ok = continueAs274(k.id);
+        out.rel = !!(s.rel523 && (s.rel523.miss || Object.keys(s.rel523.c || {}).length));
+        out.inl2 = !!s.housing?.inlaw523;
+        let err = null; try { for (let i = 0; i < 4; i++) __month(); render(); } catch (e) { err = String(e).slice(0, 200); }
+        out.err = err; out.bad = __bad(); return out;
+      });
+      check(r && r.inl && r.ok && !r.rel && !r.inl2 && !r.err && r.bad && !r.bad.length, '7. продолжение 274: s.rel523 и s.housing.inlaw523 не переходят, живёт без ошибок', r);
+      check(!C.errors.length, '7. без ошибок страницы (продолжение)', C.errors);
+      await C.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();

@@ -20,7 +20,7 @@
 // Под navigator.webdriver без window.__rel523On всё новое выключено. Отрисовка не пишет; случайные числа игры не
 // тратятся (h2752, calm282); верхних let/var нет.
 const B523={};
-for(const k of ['relationshipMenu63','finishTask','autonomousMonth','initiativeWhy68','pairOdds316','divorceAt27547','persuade27586',
+for(const k of ['relationshipMenu63','meetingWhy53','finishTask','autonomousMonth','initiativeWhy68','pairOdds316','divorceAt27547','persuade27586',
  'annualLife','endPair27579','moodBase27545','moodParts351','personSections42','opt377','settle377','wait377','leaseMonth27576',
  'finishMove16','pfCity339','lines27514','actionCatalog24','transformLife274'])
  B523[k]=typeof window[k]==='function'?window[k]:null;
@@ -38,7 +38,7 @@ function pct523(p){return Math.round(cl523(fin523(p),0,1)*100)+'%';}
 function pick523(L,k){return Array.isArray(L)?L[Math.floor(h523(k)*L.length)%L.length]:L;}
 function fill523(text,o={}){
  const g=o.g!==undefined?o.g:(o.N&&typeof o.N==='object'?o.N.gender:null),g2=o.g2!==undefined?o.g2:null;
- return String(text??'').replace(/\{([A-Z])\}/g,(m,k)=>o[k]==null?m:typeof o[k]==='object'?(o[k].name||''):String(o[k]))
+ return String(text??'').replace(/\{([A-Z]|r)\}/g,(m,k)=>o[k]==null?m:typeof o[k]==='object'?(o[k].name||''):String(o[k]))
   .replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>g==='f'?b:a)
   .replace(/<([^<>|]*)\|([^<>|]*)>/g,(m,a,b)=>g2==='f'?b:a)
   .replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g,(m,a,b)=>s?.gender==='f'?b:a);
@@ -81,6 +81,13 @@ function kinOf523(p){
 function queued523(){
  if(!s)return false;
  return (s.pending||[]).some(q=>q?.type==='rel523')||(s.director277?.g?.held||[]).some(h=>h?.q?.type==='rel523');
+}
+// Семейные окна (свои у каждой сборки) — 523 ждёт их в очереди и у шлюза, как они ждут окна 523 (cfg478.fam и обёртки ниже).
+const famRe523=/(289|291|298|300|303|307|311|324|334|337|338|339|342|359|361|363|379|390|410|445|446|447|452|459|461|477|494|495|497|498)$|2781$|^dx281$|^adopt499$/;
+function famWait523(){
+ if(!s)return false;
+ const fam=q=>{const t=String(q?.type||'');if(!t||t==='rel523')return false;if(famRe523.test(t))return true;try{return typeof cfg478==='object'&&cfg478.fam instanceof RegExp&&cfg478.fam.test(t);}catch(e){return false;}};
+ return (s.pending||[]).some(fam)||(s.director277?.g?.held||[]).some(h=>fam(h?.q||h));
 }
 function freq523(){try{return typeof freq277==='function'?freq277('rel523'):1;}catch(e){return 1;}}
 // Подмена show на один вызов: test(title, opts) — то окно; fn(title, text, opts) → {opts?, text?}.
@@ -212,6 +219,18 @@ if(B523.pairOdds316)pairOdds316=function(p,...r){
   return {...out,yes:r523(cl523(out.yes+d,S.min,S.max)),f:[...(out.f||[]),['nsa523',d]]};
  }catch(e){console.error(e);return out;}
 };
+// Пауза 316 «останемся друзьями» закрывает свидания и близость (meetingWhy53). Договорились «без обязательств» — это и
+// есть встречи наедине: без этого статус с тем, кто сказал «давай дружить», не жил бы ни дня и сходил на нет.
+if(B523.meetingWhy53)meetingWhy53=function(p,kind,...r){
+ const why=B523.meetingWhy53.call(this,p,kind,...r);
+ try{
+  if(Array.isArray(why)&&why.length&&p&&live523()&&nsaOf523(p.id)&&typeof why316==='function'){
+   const cfg=typeof meetingKinds53==='object'?meetingKinds53[kind]:null,w=(cfg?.romantic||cfg?.intimate)?why316(p,'pair'):'';
+   if(w&&why.includes(w))return why.filter(x=>x!==w);
+  }
+ }catch(e){console.error(e);}
+ return why;
+};
 // Встречи: «без обязательств» живёт встречами; две встречи «с привилегиями» за год — уже статус; свидания с другими.
 if(B523.finishTask)finishTask=function(t,...r){
  const meet=t&&t.kind==='meeting53',was=meet&&!['completed','cancelled','paused'].includes(t.state);
@@ -226,11 +245,15 @@ function meetDone523(t,head){
  const z=rd523(),T=t523();
  const c=nsaOf523(P.id);
  if(c){c.last=T;c.n=fin523(c.n)+1;}
- else if(cfg.intimate&&!partner523()&&!nsaWhy523(P)){
+ else if(t.meeting53==='benefits'&&!partner523()&&!nsaWhy523(P)){
+  // Только «с привилегиями» (ONS — одна ночь, не договорённость). Запись встречи режиссёр мог не пустить (лимит года,
+  // «6 за 10 лет») или за ней легла другая — тогда своя запись: статус без записи не начинается.
   const Z=st523(),L=(Z.ben[P.id]||[]).filter(x=>T-x<=C523.nsa.auto.win);L.push(T);Z.ben[P.id]=L;
   if(L.length>=C523.nsa.auto.n){
    delete Z.ben[P.id];nsaStart523(P,'auto');
-   const e=s.log?.[0];if(e&&e!==head&&e.title===cfg.name)e.text=String(e.text||'')+X523.nsa.auto;
+   const e=s.log?.[0];
+   if(e&&e!==head&&e.title===cfg.name&&String(e.text||'').includes(P.name))e.text=String(e.text||'')+X523.nsa.auto;
+   else rec523(fill523(X523.nsa.yesTitle,{N:P}),fill523(X523.nsa.autoRec,{N:P}));
   }
  }
  // Свидания с другими: задевает только того, кто влюблён.
@@ -241,8 +264,8 @@ function meetDone523(t,head){
   if(T-fin523(x.jt,-99)>=12){x.jt=T;rec523(fill523(X523.nsa.yesTitle,{N:X}),fill523(X523.nsa.jealous,{N:X}),'rel523o');}
  }
 }
-// Месяц: конец статуса, кто влюбится сильнее, предложение человека.
-function nsaMonth523(z,T){
+// Месяц: конец статуса (каждый месяц, даже если окна ждут), потом окна — кто влюбится сильнее, предложение человека.
+function nsaEnds523(z,T){
  const cp=partner523();
  for(const [id,c] of Object.entries(z.c||{})){
   if(c.st!=='on')continue;
@@ -254,9 +277,14 @@ function nsaMonth523(z,T){
   if(!sameCity523(P)){nsaEnd523(P,'far');continue;}
   if(T-fin523(c.last,c.t0)>C523.nsa.fade){nsaEnd523(P,'fade');rec523(fill523(X523.nsa.endTitle,{N:P}),fill523(X523.nsa.fade,{N:P}),'rel523o');continue;}
  }
- if(queued523()||(s.pending||[]).length)return false;
+}
+function nsaWins523(z,T){
+ const cp=partner523();
+ if(cp||queued523()||(s.pending||[]).length)return false;
  const L=C523.nsa.love;
  for(const [id,c] of Object.entries(z.c||{})){
+  // Окно, которое так и не открылось (шлюз, страховка 275.90), не держит «влюбился» навсегда: через love.gap — снова.
+  if(c.st==='on'&&c.lw!=null&&!c.love&&T-fin523(c.lw)>=L.gap)c.lw=null;
   if(c.st!=='on'||c.love||c.lw!=null||T-fin523(c.t0)<L.after)continue;
   const P=liv523(id);if(!P)continue;
   const aff=fin523(P.inner?.affection,50),f=freq523();
@@ -266,11 +294,15 @@ function nsaMonth523(z,T){
   const pH=(L.hero+(traits523()&&has523(s,'trait-50')?L.heroRom:0)+(fh>=50?L.feel:0))*f;
   if(h523('lh|'+id+'|'+T)<pH){c.lw=T;s.pending.push({type:'rel523',k:'loveH',n:id,t:T});return true;}
  }
- // Человек предлагает сам: к вам тянет, а пары не хочет.
- if(cp||fin523(s.age)<C523.age||Object.values(z.c||{}).some(c=>c.st==='on'))return false;
+ // Человек предлагает сам: к вам тянет, а пары не хочет. Не тот, кому вы сами недавно сказали «только дружба» (275.84
+ // no27584), и не бывший, которому ещё рано звать (exCall27584). Сначала дешёвые проверки — людей в мире сотни.
+ if(fin523(s.age)<C523.age||Object.values(z.c||{}).some(c=>c.st==='on'))return false;
  const O=C523.nsa.offer;
- const cands=(s.people||[]).filter(p=>p&&p.alive!==false&&p.id!=='player'&&!nsaWhy523(p)&&want523(p)>=O.want
-  &&(p.format18==='casual'||p.rom316?.pair?.ans==='friends'||fin523(p.romance18?.dates)>0)&&T-fin523(z.off[p.id],-999)>=O.again);
+ const declined=p=>{try{return typeof declined27584==='function'&&declined27584(p);}catch(e){return false;}};
+ const exOk=p=>{try{return typeof exCall27584!=='function'||exCall27584(p);}catch(e){return true;}};
+ const cands=(s.people||[]).filter(p=>p&&p.alive!==false&&p.id!=='player'
+  &&(p.format18==='casual'||p.rom316?.pair?.ans==='friends'||fin523(p.romance18?.dates)>0)&&T-fin523(z.off[p.id],-999)>=O.again
+  &&!declined(p)&&want523(p)>=O.want&&!nsaWhy523(p)&&exOk(p));
  if(!cands.length)return false;
  cands.sort((a,b)=>want523(b)-want523(a));
  const P=cands[0];
@@ -430,7 +462,9 @@ function withInlaw523(P,fn){
  if(A)atParents377=function(q,...r){return q&&q.id===P.id?false:A.call(this,q,...r);};
  if(N)need377=function(q,...r){return N.call(this,q,...r)+(q&&q.id===P.id?C523.inlaw.rooms:0);};
  if(O)toPartnerOdds377=function(q,o,...r){const x=O.call(this,q,o,...r);return q&&q.id===P.id?inlawOdds523(q,x):x;};
- if(T)for(const k of Object.keys(sw)){keep[k]=T[k];T[k]=sw[k];}
+ // Подпись кнопки согласия 377 берёт T.ask как есть (без fill377) — род партнёра подставляем сразу, иначе на кнопке
+ // «{его|её}», а inlawMenu523 не узнаёт кнопку и согласие уходит прежним путём (запрет «живёт с родителями»).
+ if(T)for(const k of Object.keys(sw)){keep[k]=T[k];T[k]=k==='ask'?fill523(sw[k],{N:P}):sw[k];}
  Z523.on={pid:P.id};
  try{return fn();}
  finally{
@@ -518,9 +552,10 @@ if(B523.finishMove16)finishMove16=function(t,...r){
  return B523.finishMove16.call(this,t,...r);
 };
 // Родителей партнёра 339 заводит, когда вы живёте вместе: живёте у них — они в вашем городе.
-if(B523.pfCity339)pfCity339=function(P,...r){
- try{if(P&&s?.housing?.inlaw523?.pid===P.id&&s.housing.mode==='host'&&s.housing.occupant===P.id)return residenceCity();}catch(e){}
- return B523.pfCity339.call(this,P,...r);
+if(B523.pfCity339)pfCity339=function(P,cc,...r){
+ // Только в вашей стране: родители, которых 339 заводит в стране рождения партнёра, живут там (город — той страны).
+ try{if(P&&cc===s?.country&&s.housing?.inlaw523?.pid===P.id&&s.housing.mode==='host'&&s.housing.occupant===P.id)return residenceCity();}catch(e){}
+ return B523.pfCity339.call(this,P,cc,...r);
 };
 function inlawHome523(){
  const h=s?.housing,m=h?.inlaw523;
@@ -540,9 +575,8 @@ function pars523(P){
 }
 function kidsHome523(){try{return (s.people||[]).some(p=>p&&p.alive!==false&&fin523(p.age)<18&&typeof ownChild53==='function'&&ownChild53(p)&&(typeof childLocal55!=='function'||childLocal55(p)));}catch(e){return false;}}
 function inlawMonth523(z,T){
- const h=s.housing,m=h?.inlaw523;
- if(m&&(!h.active||h.mode!=='host'||h.occupant!==m.pid)){delete h.inlaw523;return false;}
- const P=inlawHome523();if(!P)return false;
+ const m=s.housing?.inlaw523;
+ const P=inlawHome523();if(!P||!m)return false;
  const S=C523.inlaw.scene,sc=z.sc??={n:0,seen:{}};
  if(fin523(sc.n)>=S.max||T-fin523(m.t)<S.after||queued523()||(s.pending||[]).length)return false;
  const gap=S.gap[0]+Math.floor(h523('scg|'+fin523(sc.n))*(S.gap[1]-S.gap[0]+1));
@@ -633,7 +667,7 @@ function milWin523(q,z,T){
  if(!P||!par||!S||P.id!==q.pid)return skip523();
  const sc=z.sc??={n:0,seen:{}};
  if(!q.shown523){q.shown523=T;sc.seen[q.sc]=T;sc.n=fin523(sc.n)+1;sc.last=T;}
- const R=roleLabel523(par),o0={N:P,R,M:par.name,g:par.gender,g2:P.gender};
+ const R=roleLabel523(par),o0={N:P,R,r:R?R.charAt(0).toLowerCase()+R.slice(1):R,M:par.name,g:par.gender,g2:P.gender};
  const opts=S.o.map((O,i)=>{
   const pp=Number.isFinite(O.p)?O.p:null,key='mil|'+q.sc+'|'+q.t+'|'+i;
   return {label:fill523(O.l,{...o0,P:pp!=null?pct523(pp):''}),noTry351:true,fn:done523(q,()=>{
@@ -655,8 +689,13 @@ function monthAll523(){
  if(z&&z.mt===T)return;
  const zz=st523();zz.mt=T;
  if(zz.miss&&T>=fin523(zz.miss.until))delete zz.miss;
+ const h=s.housing,m=h?.inlaw523;
+ if(m&&(!h.active||h.mode!=='host'||h.occupant!==m.pid))delete h.inlaw523;
+ nsaEnds523(zz,T);
+ // Окна 523 ждут чужих семейных окон (в очереди и у шлюза), как те ждут окна 523.
+ if(queued523()||(s.pending||[]).length||famWait523())return;
  if(inlawMonth523(zz,T))return;
- nsaMonth523(zz,T);
+ nsaWins523(zz,T);
 }
 if(B523.autonomousMonth)autonomousMonth=function(...a){
  const out=B523.autonomousMonth.apply(this,a);
@@ -685,4 +724,21 @@ try{
   if(cfg478.fam instanceof RegExp&&!/rel523/.test(cfg478.fam.source))cfg478.fam=new RegExp(cfg478.fam.source.replace(/\)\$$/,'|rel523)$'));
   if(Array.isArray(cfg478.key))for(const k of ['rel523','rel523o'])if(!cfg478.key.includes(k))cfg478.key.push(k);
  }
+}catch(e){console.error(e);}
+// Сборки со своим списком семейных окон (не через cfg478.fam) тоже ждут окна 523 — как 497 и 498 сделали для своих.
+function famHas523(){try{return on523()&&queued523();}catch(e){return false;}}
+try{
+ const reAdd=re=>{try{return on523()&&re instanceof RegExp&&!/rel523/.test(re.source)?new RegExp(re.source.replace(/\)\$$/,'|rel523)$')):re;}catch(e){return re;}};
+ if(typeof busyRe363==='function'){const b=busyRe363;busyRe363=function(...a){return reAdd(b.apply(this,a));};}
+ if(typeof busyRe446==='function'){const b=busyRe446;busyRe446=function(...a){return reAdd(b.apply(this,a));};}
+ if(typeof busyRe498==='function'){const b=busyRe498;busyRe498=function(...a){return reAdd(b.apply(this,a));};}
+ if(typeof famWaits390==='function'){const b=famWaits390;famWaits390=function(...a){return b.apply(this,a)||famHas523();};}
+ if(typeof famWaits410==='function'){const b=famWaits410;famWaits410=function(...a){return b.apply(this,a)||famHas523();};}
+ if(typeof famWaits459==='function'){const b=famWaits459;famWaits459=function(...a){return b.apply(this,a)||famHas523();};}
+ if(typeof famWaits494==='function'){const b=famWaits494;famWaits494=function(...a){return b.apply(this,a)||famHas523();};}
+ if(typeof famWaits495==='function'){const b=famWaits495;famWaits495=function(...a){return b.apply(this,a)||famHas523();};}
+ if(typeof waitsRe342==='function'&&typeof famRe342!=='undefined'){const b=waitsRe342;waitsRe342=function(re,...a){return b.call(this,re,...a)||(re===famRe342&&famHas523());};}
+ if(typeof waitsRe379==='function'&&typeof famRe379!=='undefined'){const b=waitsRe379;waitsRe379=function(re,...a){return b.call(this,re,...a)||(re===famRe379&&famHas523());};}
+ if(typeof waitsRe477==='function'&&typeof famRe477!=='undefined'){const b=waitsRe477;waitsRe477=function(re,...a){return b.call(this,re,...a)||(re===famRe477&&famHas523());};}
+ if(typeof waits499a==='function'&&typeof famRe499a!=='undefined'){const b=waits499a;waits499a=function(re,...a){return b.call(this,re,...a)||(re===famRe499a&&famHas523());};}
 }catch(e){console.error(e);}
