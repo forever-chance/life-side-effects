@@ -177,7 +177,7 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
       return out;
     });
     check(r3.k === 'search' && r3.cls === 'answer', '3. в месяц после — окно «как искать» (класс ответ)', r3);
-    check(/^Чей (он|она)\? · /.test(r3.title || '') && r3.labels?.length === 4, '3. окно «Чей он? · Кличка»: четыре варианта', [r3.title, r3.labels]);
+    check(/^(Чей он|Чья она)\? · /.test(r3.title || '') && r3.labels?.length === 4, '3. окно «Чей он? · Кличка»: четыре варианта', [r3.title, r3.labels]);
     check(r3.clicked && r3.pay === r3.vet, '3. ветеринар — деньги кнопкой: списано столько, сколько на кнопке', [r3.pay, r3.vet]);
     check(r3.stage === 'owner' && r3.how === 'chip' && r3.log.some(l => /^Ищем хозяина · /.test(l) && /чип есть/.test(l)), '3. чип есть — хозяин нашёлся сразу, запись «Ищем хозяина»', r3);
     check(r3.k2 === 'owner' && /^Хозяин нашёлся · /.test(r3.title2 || '') && /согласится — \d+%/.test(r3.askInfo?.h || ''), '3. окно «Хозяин нашёлся»: «Вернуть домой» и «Попросить оставить» с шансом', [r3.k2, r3.title2, r3.askInfo]);
@@ -278,7 +278,7 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
       __take({ id: 'h1', owner: false });
       let q = __m504(); s.pending = []; s.clock.running = true; s.clock.resumeAfterChoice = false; s.clock.choiceActive = false;
       s.pending = [q]; resolvePending();
-      out.gateOpen = $('#modal').open && /^Чей /.test($('#modal h2')?.textContent || '');
+      out.gateOpen = $('#modal').open && /^Ч(ей|ья) /.test($('#modal h2')?.textContent || '');
       const bs = [...document.querySelectorAll('#modal .options button')], bi = bs.findIndex(b => /^Расклеить/.test(b.textContent));
       if (bi >= 0) choose(bi);
       out.gateAfter = { modal: $('#modal').open, pend: s.pending.length, running: s.clock.running };
