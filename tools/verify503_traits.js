@@ -97,7 +97,7 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
         s.traits2772 = s.traits2772 || {}; s.traits2772.on = true;
         delete s.traits503; __month();
       };
-      window.__push = (tags, n, src) => { const z = s.traits503; for (let i = 0; i < n; i++) z.log.push({ t: s.clock.ticks - i * 6, g: tags.slice(), s: src || 'win', k: 'test' }); };
+      window.__push = (tags, n, src, step) => { const z = s.traits503; for (let i = 0; i < n; i++) z.log.push({ t: s.clock.ticks - i * (step || 6), g: tags.slice(), s: src || 'win', k: 'test' }); };
     };
     if (want(1)) {
       const { pg, ctx, errors } = await page(browser, { seed: 5031 });
@@ -132,16 +132,16 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
         __push(['safe'], 7); __month();
         out.first = s.character43.ids.includes('trait-02');
         // Сразу снова — не раньше gap.
-        __push(['social', 'family', 'care'], 10); __month();
+        __push(['social', 'family', 'care'], 15, 'win', 4); __month();
         out.noGap = !s.character43.ids.includes('trait-43');
         for (let i = 0; i < cfg503.gap; i++) __month();
-        __push(['social', 'family', 'care'], 10); __month();
+        __push(['social', 'family', 'care'], 15, 'win', 4); __month();
         out.second = s.character43.ids.includes('trait-43');
         for (let i = 0; i < cfg503.gap; i++) __month();
-        __push(['thrift'], 9); __month();
+        __push(['thrift'], 17, 'win', 4); __month();
         out.third = s.character43.ids.includes('trait-39');
         for (let i = 0; i < cfg503.gap; i++) __month();
-        __push(['home'], 9); __month();
+        __push(['home'], 17, 'win', 4); __month();
         out.max = s.traits503.n === cfg503.max && !s.character43.ids.includes('trait-45');
         out.n = s.traits503.n; out.ids = s.character43.ids.slice();
         // Несочетаемое: «Домосед» не приходит к «Авантюрной» (277.2), до 18 — ничего.

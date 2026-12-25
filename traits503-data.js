@@ -4,8 +4,9 @@
    Источники: решения героя 382 (s.char382.h — подпись варианта сверяется с таблицей 382), ваши ответы в тех же окнах
    (пункты «Ожидают ответа», которые знает 382) и журнал развилок 306 (ваши решения, вид → метки в cfg503.fork). */
 const cfg503={
- rec:16,      // с какого возраста решения засчитываются
- age:23,      // с какого возраста черта может смениться (характер складывается годами)
+ rec:18,      // с какого возраста решения засчитываются
+ age:23,      // с какого возраста черта может смениться (характер складывается годами)…
+ ageJit:4,    // …плюс 0–3 года по зерну жизни, чтобы первые смены не сходились к одному дню рождения
  win:72,      // окно учёта, месяцев (и не раньше прошлой смены)
  gap:72,      // между сменами черт, месяцев
  max:3,       // смен за жизнь
@@ -14,18 +15,22 @@ const cfg503={
  near:1,      // развилка 306 в тот же тик (±near), что ваш ответ в окне, — метки не повторяются
  quietW:.5,   // ваш ответ в окне мелкого решения (приглашение, поездка, праздник — тихие виды 382) весит вполовину
  quiet382:0,  // такое же мелкое решение, которое герой принял сам (382), не считается
+ own382:.75,  // остальные решения, которые герой принял сам (382), весят меньше ваших
+ more:.5,     // каждая следующая смена требует на столько больше решений (вторая — ×1,5, третья — ×2)
+ chain:{interview:'job',jobOffer:'job',jobStart:'job'}, // собеседование, оффер и выход на ту же работу — одно решение
+ chainGap:6,  // …если между ними не больше стольких месяцев
  span:36,     // решения правила должны растянуться хотя бы на столько месяцев — «за несколько лет», а не за сезон
  tags:['bold','safe','home','social','work','care','family','thrift'],
  // Правило: метки (сколько решений, где есть хоть одна из них), противоположные метки (тех должно быть
  // в ratio раз меньше), сколько решений нужно (need), какая черта приходит (gain) и какие уходят (drop).
  rules:[
-  {k:'safe',tags:['safe'],opp:['bold'],need:6,ratio:2,gain:'trait-02',drop:['trait-03','trait-05','trait-38']},
-  {k:'bold',tags:['bold'],opp:['safe'],need:6,ratio:2,gain:'trait-03',drop:['trait-02','trait-37']},
-  {k:'family',tags:['family','care'],opp:[],need:9,ratio:0,gain:'trait-43',drop:['trait-42']},
-  {k:'work',tags:['work'],opp:['home'],need:6,ratio:1.5,gain:'trait-31',drop:['trait-32']},
-  {k:'social',tags:['social'],opp:['home'],need:8,ratio:2,gain:'trait-11',drop:['trait-12','trait-49']},
-  {k:'home',tags:['home'],opp:['social','bold'],need:8,ratio:2,gain:'trait-45',drop:['trait-46','trait-48']},
-  {k:'thrift',tags:['thrift'],opp:[],need:8,ratio:0,gain:'trait-39',drop:['trait-44']}
+  {k:'safe',tags:['safe'],opp:['bold'],need:5,ratio:2,gain:'trait-02',drop:['trait-03','trait-05','trait-38']},
+  {k:'bold',tags:['bold'],opp:['safe'],need:5,ratio:2,gain:'trait-03',drop:['trait-02','trait-37']},
+  {k:'family',tags:['family','care'],opp:[],need:6,ratio:0,gain:'trait-43',drop:['trait-42']},
+  {k:'work',tags:['work'],opp:['home'],need:4.5,ratio:1.5,gain:'trait-31',drop:['trait-32']},
+  {k:'social',tags:['social'],opp:['home'],need:6,ratio:2,gain:'trait-11',drop:['trait-12','trait-49']},
+  {k:'home',tags:['home'],opp:['social','bold'],need:6,ratio:2,gain:'trait-45',drop:['trait-46','trait-48']},
+  {k:'thrift',tags:['thrift'],opp:[],need:5,ratio:0,gain:'trait-39',drop:['trait-44']}
  ],
  // Развилки 306 (только ваши: by 'player', не восстановленные задним числом) → метки.
  fork:{move:'bold',moveCity:'bold',leave:'bold',back:'home family',job:'work',promo:'work',quit:'bold',nojob:'safe home',

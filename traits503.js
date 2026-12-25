@@ -38,7 +38,7 @@ function tagsOf503(key,label){
  }catch(e){return [];}
 }
 // Вес решения: мелкие (тихие виды 382) — вполовину.
-function w503(key,own){try{return typeof K382==='object'&&K382[key]?.quiet?(own?C503.quietW:C503.quiet382):1;}catch(e){return 1;}}
+function w503(key,own){try{const q=typeof K382==='object'&&K382[key]?.quiet;return own?(q?C503.quietW:1):(q?C503.quiet382:C503.own382);}catch(e){return 1;}}
 function forkTags503(kind){return String(C503.fork[kind]||'').split(/\s+/).filter(g=>C503.tags.includes(g));}
 
 // Состояние заводят только ход месяца и нажатие.
@@ -50,6 +50,13 @@ function st503(){
 }
 function push503(z,e){
  if(!e.g.length)return;
+ // Цепочка одного решения (собеседование → оффер → выход) — одна запись: метки сливаются.
+ const ch=C503.chain[e.k];
+ if(ch){
+  const prev=[...z.log].reverse().find(x=>x.ch===ch&&e.t-x.t<=C503.chainGap&&e.t>=x.t);
+  if(prev){for(const g of e.g)if(!prev.g.includes(g))prev.g.push(g);prev.w=Math.max(prev.w??1,e.w??1);prev.t=e.t;return;}
+  e.ch=ch;
+ }
  z.log.push(e);
  const T=tick503();
  z.log=z.log.filter(x=>x.t>=T-C503.win-1).slice(-C503.keep);
@@ -98,7 +105,8 @@ function counts503(z,T){
   const o=r.opp.length?L.filter(e=>r.opp.some(g=>e.g.includes(g))).reduce((a,e)=>a+(e.w??1),0):0;
   const span=M.length?Math.max(...M.map(e=>e.t))-Math.min(...M.map(e=>e.t)):0;
   const src={};for(const e of M)src[e.s]=(src[e.s]||0)+1;
-  out[r.k]={n,o,cnt:M.length,span,src,ok:n>=r.need&&span>=C503.span&&(!r.ratio||n>=r.ratio*o)};
+  const need=r.need*(1+C503.more*(Number(z.n)||0));
+  out[r.k]={n,o,cnt:M.length,span,src,ok:n>=need&&span>=C503.span&&(!r.ratio||n>=r.ratio*o)};
  }
  return out;
 }
@@ -129,8 +137,10 @@ function pick503(z,T){
  cand.sort((a,b)=>b.sc-a.sc||C503.rules.indexOf(a.r)-C503.rules.indexOf(b.r));
  return cand[0]||null;
 }
+// С какого возраста черта может смениться у этой жизни: 23 + 0…3 по зерну (h2752, без случайных чисел игры).
+function age503(){const u=typeof h2752==='function'?h2752('503|age'):0;return C503.age+Math.floor(Math.max(0,Math.min(.999,u))*C503.ageJit);}
 function ready503(z,T){
- if((s.age||0)<C503.age)return false;
+ if((s.age||0)<age503())return false;
  if(z.n>=C503.max)return false;
  if(T-z.last<C503.gap)return false;
  return true;
