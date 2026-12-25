@@ -28,7 +28,8 @@
 const B495 = {};
 for (const k of ['autonomousMonth', 'monthlyFinance', 'monthlyBudget', 'contractEnds27530', 'salarySim294', 'heroAt278', 'heroBlock278', 'heroAway278', 'tripNow278',
  'heroAway416', 'schedule23', 'week276', 'ben283', 'inboundOffer', 'backgroundJobSearch78', 'jobEligibility16', 'pregnancyChance', 'goOk410', 'offerBase410',
- 'why410', 'decide410', 'actionCatalog24', 'transformLife274', 'mustFree277'])
+ 'why410', 'decide410', 'actionCatalog24', 'transformLife274', 'mustFree277',
+ /* 495 (рецензия) */ 'gapMonths299', 'idleNow305', 'startClaim283', 'elderCareAvailable58', 'joinClub19', 'start343', 'startEnterprise152', 'studyStart16', 'enterDorm68', 'queueMove68'])
  B495[k] = typeof window[k] === 'function' ? window[k] : null;
 const C495 = cfg495, Z495 = { inM: 0 };
 
@@ -77,8 +78,12 @@ function active495(c) { return !!c && ['wait', 'on', 'leave'].includes(c.st); }
 // Решение о продлении: своё или по умолчанию (номер контракта меньше renewMax и возраст к концу нового — не больше maxAge).
 function ren495(c) {
  if (c.ren === true || c.ren === false) return c.ren;
+ return fin495(c.n, 1) < C495.renewMax && renAge495(c);
+}
+// Возраст к концу нового контракта — не больше maxAge (и для «Продлить» по кнопке: агентство старше не берёт).
+function renAge495(c) {
  const L = len495(c), ageEnd = fin495(c.age0) + (fin495(c.t1, c.go + L) + fin495(c.vac, 2) + L - fin495(c.first, c.go)) / 12;
- return fin495(c.n, 1) < C495.renewMax && ageEnd <= C495.maxAge;
+ return ageEnd <= C495.maxAge;
 }
 // Проекция: 'home' — ещё не уехали или вернулись насовсем, 'abroad' — работаете там, 'leave' — дома в отпуске.
 // Номер контракта на тике — num495 (для заработка нового контракта).
@@ -107,8 +112,12 @@ function num495(c, t) {
  if (c.st === 'leave') return t < c.v1 ? fin495(c.n, 1) : fin495(c.n, 1) + 1;
  return fin495(c.n, 1);
 }
-function abroadAt495(t) { const c = cur495(); return on495() && !!c && seg495(c, t) === 'abroad'; }
-function liveAt495(t) { const c = cur495(); return on495() && !!c && active495(c) && seg495(c, t) !== 'home'; }
+// Контракт из страны, где вы живёте (переехали кнопкой — до хода месяца, который его снимет, — уже не ваш контракт).
+function mine495c(c) { return !!c && c.o === s.country; }
+function abroadAt495(t) { const c = cur495(); return on495() && mine495c(c) && seg495(c, t) === 'abroad'; }
+function liveAt495(t) { const c = cur495(); return on495() && mine495c(c) && active495(c) && seg495(c, t) !== 'home'; }
+// Контракт держит героя (подписан, идёт или отпуск между контрактами) — новые дела с часами дома не начать.
+function held495(t) { const c = cur495(); if (!on495() || !mine495c(c) || !active495(c)) return null; return c.st === 'wait' || seg495(c, t) !== 'home' || seg495(c, t + 1) !== 'home' ? c : null; }
 // Когда вернётесь (первый тик дома) — для «вернётесь в …».
 function until495(c, t) {
  const L = len495(c), V = fin495(c.vac, 2);
@@ -144,7 +153,7 @@ function lives495(p) { try { return typeof livesWith75 === 'function' && livesWi
 // Деньги месяца t (в деньгах страны героя): {inc — на руки, debt, help}.
 function money495t(t) {
  const z = { inc: 0, debt: 0, help: 0, c: null };
- const c = cur495(); if (!on495() || !c || !(s.age >= 18) || seg495(c, t) !== 'abroad') return z;
+ const c = cur495(); if (!on495() || !mine495c(c) || !(s.age >= 18) || seg495(c, t) !== 'abroad') return z;
  const fx = fx495(c.o, s.country);
  z.c = c;
  z.inc = Math.round(netOf495(incAt495(c, t)) * fx);
@@ -157,12 +166,17 @@ function dueSum495() { const m = money495t(t495()); return { inc: m.inc, out: m.
 // ---------- Кто может уехать ----------
 function row495(cc) { const R = typeof ofw410Country !== 'undefined' ? ofw410Country[cc] : null; return R && R.start > 0 && Array.isArray(R.dest) ? R : null; }
 function kidsHome495() { return (s.people || []).filter(q => alive495(q) && !q.step363 && typeof ownChild53 === 'function' && ownChild53(q) && fin495(q.age) < 18 && q.country === s.country); }
+// 495 (рецензия): дети, которых правда не с кем оставить, — живут с вами: не у второго родителя (275.81 — обёртка
+// childLocal55) и не у бабушки надолго (289). Только чтение: childLocal55 сверяет город без записи.
+function local495(q) { try { return typeof childLocal55 === 'function' ? !!childLocal55(q) : q.country === s.country && (!q.city18 || q.city18 === residenceCity()); } catch (e) { return false; } }
+function kidsCare495() { return kidsHome495().filter(q => local495(q) && !(typeof awayLong289 === 'function' && awayLong289(q))); }
 function partnerHome495() { try { const P = typeof currentPartner === 'function' ? currentPartner() : null; return P && alive495(P) && (lives495(P) || P.cohabit) ? P : null; } catch (e) { return null; } }
 function avail495(p) { try { return typeof availableCareAdult144 === 'function' ? availableCareAdult144(p) : alive495(p) && fin495(p.age) >= 18; } catch (e) { return false; } }
-// С кем остаются дети: партнёр, с которым вы живёте; иначе мама, папа, брат или сестра в вашей стране.
+// С кем остаются дети: партнёр, с которым вы живёте (если он сам здесь: не на заработках 410, не под стражей, не
+// в больнице, не переезжает — availableCareAdult144); иначе мама, папа, брат или сестра в вашем городе.
 function carer495() {
- const P = partnerHome495(); if (P) return P;
- return (s.people || []).find(q => alive495(q) && ['Мать', 'Отец', 'Сестра', 'Брат'].includes(q.role) && q.country === s.country && fin495(q.age) >= 18 && fin495(q.age) < 75 && avail495(q)) || null;
+ const P = partnerHome495(); if (P && avail495(P)) return P;
+ return (s.people || []).find(q => alive495(q) && ['Мать', 'Отец', 'Сестра', 'Брат'].includes(q.role) && local495(q) && fin495(q.age) >= 18 && fin495(q.age) < 75 && avail495(q)) || null;
 }
 function studying495() { try { const t = s.path16?.study; return !!t && t.status !== 'paused'; } catch (e) { return false; } }
 function why495() {
@@ -181,7 +195,7 @@ function why495() {
  try { const A = typeof heroAway416 === 'function' ? heroAway416(T) || heroAway416(T + 1) : null; if (A) return fill495(W.away, { W: A.text || '' }); } catch (e) {}
  if (s.illness) return W.ill;
  if (s.familyLife?.birth) return W.baby;
- const kids = kidsHome495();
+ const kids = kidsCare495();
  if (kids.some(q => fin495(q.age) < 1)) return W.infant;
  if (kids.length && !carer495()) return W.kids;
  return '';
@@ -246,7 +260,7 @@ function go495(o, how) {
  const T = t495(), fee = fee495(), L = o.len;
  const c = { o: s.country, d: o.d, j: o.j, g: s.gender === 'f' ? 'f' : 'm', len: L, st: 'wait', go: T + C495.prep, n: 0, nAll: 0, inc: o.inc, ri: 1, ren: null,
   vac: C495.vac[0] + Math.floor(h495('vac|' + T) * (C495.vac[1] - C495.vac[0] + 1)), age0: fin495(s.age), first: T + C495.prep, tot: 0, t0: T, sign: T,
-  carer: kidsHome495().length ? carer495()?.id || null : null, jk: s.job ? jk495(s.job) : '', dbt: 0, dp: 0, dm: 0, dS: T + C495.prep, fee, how, help: null };
+  carer: kidsCare495().length ? carer495()?.id || null : null, jk: s.job ? jk495(s.job) : '', dbt: 0, dp: 0, dm: 0, dS: T + C495.prep, fee, how, help: null };
  c.incE = c.inc * fx495(c.o, 'nl'); c.i0 = idxW495(workCc495(c.d));
  if (how === 'now') {
   const ok = typeof spend231 === 'function' ? spend231(fee, 'Оформление контракта', 'ofw495:' + T) : (s.cash -= fee, true);
@@ -449,7 +463,7 @@ if (B495.week276) week276 = function (...a) {
  return w;
 };
 function jobWhy495() {
- const c = cur495(); if (!on495() || !c || !active495(c)) return '';
+ const c = cur495(); if (!on495() || !mine495c(c) || !active495(c)) return '';
  const T = t495();
  if (c.st === 'wait') return T495.jobWhyWait;
  if (seg495(c, T) === 'leave') return fill495(T495.jobWhyLeave, { D: when495(nextGo495(c, T) ?? T) });
@@ -486,6 +500,53 @@ if (B495.decide410) decide410 = function (q, d, o, ...a) {
  return out;
 };
 
+// ---------- 495 (рецензия): перерыв в работе, «первая работа», пособие, уход «сам», дела дома, свои планы ----------
+// Контракт за границей — работа: перерыв 299 (резюме 337, шанс отклика) — 0, пока контракт идёт (и в отпуске между
+// контрактами), после возвращения — от конца контракта (как 354 у артиста).
+if (B495.gapMonths299) gapMonths299 = function (...a) {
+ const m = B495.gapMonths299.apply(this, a);
+ try {
+  const z = rd495(); if (!on495() || !z || !Number.isFinite(m) || m <= 0) return m;
+  const c = z.c, T = t495();
+  if (mine495c(c) && active495(c) && (c.st !== 'wait' || T >= c.go)) return 0;
+  const last = (z.hist || []).at(-1);
+  if (last && Number.isFinite(last.end)) return Math.min(m, Math.max(0, T - last.end));
+ } catch (e) {}
+ return m;
+};
+// «Поиск первой работы» 305 — не тому, кто подписал контракт или уже работал по контракту за границей.
+if (B495.idleNow305) idleNow305 = function (...a) {
+ try { const z = rd495(); if (on495() && z && (active495(z.c) || (z.hist || []).length)) return false; } catch (e) {}
+ return B495.idleNow305.apply(this, a);
+};
+// Работа дома кончилась вылетом: запись «Без пособия по безработице» / «Пособие по безработице» 283 не пишется — вы на
+// контракте, пособие за границей и так не идёт (ben283).
+if (B495.startClaim283) startClaim283 = function (st, ...r) {
+ if (!liveAt495(t495())) return B495.startClaim283.call(this, st, ...r);
+ const L = log;
+ log = function (title, ...x) { if (title === 'Без пособия по безработице' || title === 'Пособие по безработице') return; return L.call(this, title, ...x); };
+ try { return B495.startClaim283.call(this, st, ...r); } finally { if (log !== L) log = L; }
+};
+// Помогать пожилому близкому «самому» из-за границы нельзя — как в поездке (договорённость встаёт на паузу, 58).
+if (B495.elderCareAvailable58) elderCareAvailable58 = function (p, care, ...a) {
+ const r = B495.elderCareAvailable58.apply(this, arguments);
+ try { if (r && abroadAt495(t495())) { const cr = care !== undefined ? care : p?.aging58?.care; if (cr?.mode === 'self') return false; } } catch (e) {}
+ return r;
+};
+// Запасной замок (как 417): пока контракт держит, дела с часами дома не начать (учёба, своё дело, практика, клуб);
+// без часов (общежитие, переезд) — только пока вы за границей. Аренда и покупка жилья — можно: семья живёт дома.
+function lockNote495() { try { if (typeof quiet403 === 'function' && quiet403()) return; const w = jobWhy495(); if (w) toast(w + '.'); } catch (e) {} }
+for (const k of ['joinClub19', 'start343', 'startEnterprise152', 'studyStart16', 'enterDorm68', 'queueMove68']) {
+ const f = B495[k]; if (!f) continue;
+ const now = k === 'enterDorm68' || k === 'queueMove68';
+ window[k] = function (...a) {
+  try { if (now ? abroadAt495(t495()) : held495(t495())) { lockNote495(); return false; } } catch (e) { console.error(e); }
+  return f.apply(this, a);
+ };
+}
+// Свои планы 385/412 не задумываются, если их шаг придётся на месяцы контракта (как служба и стража 420).
+try { if (typeof cfg420 !== 'undefined' && Array.isArray(cfg420.awayWhy) && !cfg420.awayWhy.includes('ofw495')) cfg420.awayWhy.push('ofw495'); } catch (e) {}
+
 // ---------- Окна ----------
 function offerLabel495(o) { return fill495(T495.offer, { JOB: cap495(job495({ j: o.j, g: s.gender === 'f' ? 'f' : 'm' })), IN: dest495(o).in, X: money495(netOf495(o.inc)) }); }
 function menu495() {
@@ -504,7 +565,7 @@ function conf495(i) {
  const c0 = { d: o.d, j: o.j, g, len: o.len, inc: o.inc, o: s.country, vac: 2 };
  const tk = tok495(c0, { D: when495(T + C495.prep), K: '' });
  let text = fill495(T495.conf, tk);
- const kids = kidsHome495();
+ const kids = kidsCare495();
  if (kids.length) { const K = carer495(); tk.K = K ? (T495.keep[K.role] || '') + (K.role === 'Партнер' ? '' : ' — ' + given495(K)) : ''; text += fill495(T495.confKids, tk); }
  if (s.job) text += T495.confJob;
  const enough = cash495() >= fee;
@@ -542,7 +603,8 @@ function status495() {
   }
  }
  if (c.st === 'on' && c.ren == null) {
-  opts.push({ label: fill495(T495.renewYes, { M: mWords495(len495(c)) }), hint: T495.renewYesHint, fn: () => renew495(true) });
+  const old = !renAge495(c), w = old ? fill495(T495.why.renewAge, { A: C495.maxAge }) : '';
+  opts.push({ label: fill495(T495.renewYes, { M: mWords495(len495(c)) }), hint: w || T495.renewYesHint, disabled: old, why: w || undefined, fn: () => renew495(true) });
   opts.push({ label: T495.renewNo, hint: T495.renewNoHint, fn: () => renew495(false) });
  } else if (c.st === 'on') rows.push(fill495(T495.renewSet, { T: c.ren ? T495.renewSetYes : T495.renewSetNo }));
  opts.push({ label: T495.close, fn: () => {} });
@@ -550,6 +612,7 @@ function status495() {
 }
 function renew495(yes) {
  const c = cur495(); if (!c || c.st !== 'on') return;
+ if (yes && !renAge495(c)) return;
  c.ren = !!yes;
  const o = tok495(c);
  rec495(yes ? T495.rec.renewYesT : T495.rec.renewNoT, fill495(yes ? T495.rec.renewYes : T495.rec.renewNo, o));
@@ -580,8 +643,9 @@ function openWin495(q) {
  const tk = tok495(c, { N: given495(p), X: money495(boxCost495(c)) });
  const opts = S.o.map(o => {
   const cost = q.k === 'box' && o.id === 'send' ? boxCost495(c) : 0;
-  const no = cost > 0 && cash495() < cost;
-  return { label: fill495(o.l, tk, g), hint: no ? T495.why.money : fill495(o.h, tk, g), disabled: no, why: no ? T495.why.money : undefined, noTry351: true,
+  const w = cost > 0 && cash495() < cost ? T495.why.boxMoney : q.k === 'renew' && o.id === 'yes' && !renAge495(c) ? fill495(T495.why.renewAge, { A: C495.maxAge }) : '';
+  const no = !!w;
+  return { label: fill495(o.l, tk, g), hint: no ? w : fill495(o.h, tk, g), disabled: no, why: no ? w : undefined, noTry351: true,
    fn: () => { if (s.pending[0] !== q) return; s.pending.shift(); decideWin495(q, d, o, cost); } };
  });
  const text = cap495(fill495(pick495(S.text, 'tx|' + q.k + '|' + q.t), tk, g));

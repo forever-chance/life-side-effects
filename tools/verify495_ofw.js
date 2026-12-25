@@ -13,6 +13,9 @@
 //  5. Отпуск и новый контракт: прогноз полгода = факт через отпуск и новый контракт; «вернуться насовсем».
 //  6. Сцены через шлюз: видеозвонок, коробка (деньги = кнопка), «Контракт кончается».
 //  7. Жизнь с контрактом до конца: без ошибок и NaN.
+//  8. По рецензии: с кем дети (партнёр на заработках 410 и родные в другом городе — не в счёт; дети у второго родителя
+//     и у бабушки — не держат), перерыв 299 и «первая работа» 305, запись о пособии 283 при вылете, уход «сам» 58,
+//     замки дел дома, планы 420, «Продлить» после maxAge, коробка без денег, контракт чужой страны.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -108,7 +111,7 @@ async function page(browser, { country = 'ph', seed = 495, gender = 'f', on = tr
     check(out.status === 0 && !/ofw495/.test(String(out.stdout)), '0. text_audit — выход 0, ofw495 без замечаний', String(out.stdout).split('\n').filter(l => /ofw495/.test(l)).slice(0, 5));
   }
 
-  const browser = [1, 2, 3, 4, 5, 6, 7].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 6, 7, 8].some(want) ? await chromium.launch() : null;
   // Общая подготовка героя: Филиппины, 30 лет, работа, деньги.
   const prep = () => {
     __month(); __grow(30);
@@ -149,7 +152,7 @@ async function page(browser, { country = 'ph', seed = 495, gender = 'f', on = tr
         out.conf = __title(); out.confLabels = __labels(); out.confText = __modal();
         __close();
         // Дети без присмотра — серая.
-        const kid = __kin('Ребенок', 'm', 6, { parentId: 'player' }); kid.bio27 = kid.bio27 || {}; kid.bio27.parents = ['player'];
+        const kid = __kin('Ребенок', 'm', 6, { parentId: 'player' }); kid.bio27 = kid.bio27 || {}; kid.bio27.parents = ['player']; kid.country = s.country; kid.city18 = residenceCity();
         const par = s.people.filter(p => ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p.role) && p.alive !== false); par.forEach(p => p.alive = false);
         out.kidsWhy = why495();
         kid.alive = false;
@@ -295,7 +298,7 @@ async function page(browser, { country = 'ph', seed = 495, gender = 'f', on = tr
         eval(prepS)();
         go495(offers495()[0], 'loan');
         const out = { scenes: {} };
-        __kin('Партнер', 'f', 30, { married: true, cohabit: true }); const kk = __kin('Ребенок', 'm', 7, { parentId: 'player' }); kk.bio27 = kk.bio27 || {}; kk.bio27.parents = ['player'];
+        __kin('Партнер', 'f', 30, { married: true, cohabit: true }); const kk = __kin('Ребенок', 'm', 7, { parentId: 'player' }); kk.bio27 = kk.bio27 || {}; kk.bio27.parents = ['player']; kk.country = s.country; kk.city18 = residenceCity();
         for (let i = 0; i < 40; i++) {
           s.clock.running = false; s.illness = null; __room(); advanceMonth();
           for (let k = 0; k < 4 && s.pending.length; k++) { const q = s.pending[0]; if (q.type === 'ofw495') out.scenes[q.k] = (out.scenes[q.k] || 0) + 1; resolvePending(); const b = [...document.querySelectorAll('#modal .options button')].find(x => !x.disabled); if (b) b.click(); else { s.pending.shift(); } if ($('#modal').open) closeModal(); }
@@ -309,6 +312,91 @@ async function page(browser, { country = 'ph', seed = 495, gender = 'f', on = tr
       check(!BASE && r && !r.none && !r.err && r.bad.length === 0 && r.recs.length >= 2 && (r.scenes.call || 0) + (r.scenes.box || 0) > 0, '7. 40 месяцев с контрактом (партнёр и ребёнок дома): без ошибок и NaN, записи отъезда и отпуска, сцены приходят сами', r);
       console.log('     ', JSON.stringify(r && { recs: r.recs, scenes: r.scenes, st: r.st }));
       check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (want(8)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4958, age: '18', gender: 'f' });
+      const r = await ev(pg, (prepS) => {
+        if (typeof menu495 !== 'function') return { none: true };
+        eval(prepS)();
+        const out = {}, city = residenceCity(), other = (cities[s.country] || []).find(c => c !== city);
+        const kid = __kin('Ребенок', 'm', 8, { parentId: 'player' }); kid.bio27 = kid.bio27 || {}; kid.bio27.parents = ['player']; kid.country = s.country; kid.city18 = city;
+        s.people.filter(p => ['Мать', 'Отец', 'Брат', 'Сестра'].includes(p.role) && p.alive !== false).forEach(p => p.alive = false);
+        // Партнёр дома — с ним; партнёр на заработках 410 — не в счёт.
+        const P = __kin('Партнер', 'f', 31, { married: true, cohabit: true }); P.country = s.country;
+        out.carerP = carer495()?.id === P.id;
+        const c410 = __contract(P, 'on', { left: 12 });
+        out.c410 = !!c410 && episode410(P);
+        out.carerP410 = carer495() == null && /Детей не с кем/.test(why495());
+        delete st410().c[P.id]; P.alive = false;
+        // Мама в другом городе — не в счёт; в вашем — да.
+        const mom = __kin('Мать', 'f', 55); mom.country = s.country; mom.city18 = other;
+        out.momFar = carer495() == null && /Детей не с кем/.test(why495());
+        mom.city18 = city; out.momNear = carer495()?.id === mom.id && why495() === '';
+        mom.alive = false;
+        // Ребёнок живёт не с вами (другой город — у второго родителя) или у бабушки надолго — присмотр не нужен.
+        kid.city18 = other; out.kidFar = why495() === '' && (typeof kidsCare495 === 'function' ? kidsCare495().length : -1) === 0 && kidsHome495().length === 1;
+        kid.city18 = city; kid.teen289 = { away: { long: 1, until: s.clock.ticks + 24 } }; out.kidGran = why495() === '';
+        kid.teen289 = null; kid.alive = false;
+        // Вылет: перерыв 299 — 0, «первая работа» 305 — нет, записи о пособии 283 нет.
+        __month(); __month(); out.jobBefore = !!s.job && !!s.pension283?.job; // месяц с работой: 283 запомнил работу
+        const o = offers495()[0];
+        out.go = go495(o, 'now');
+        __month();
+        out.claimRec = s.log.slice(0, 12).map(e => e.title).filter(t => /пособи/i.test(t));
+        out.jobGone = !s.job && path16().experience.employment.at(-1)?.reason === 'ofw495';
+        out.gapAbroad = []; for (let k = 0; k < 3; k++) { __month(); out.gapAbroad.push(gapMonths299()); }
+        out.idle = idleNow305(path16());
+        // Уход «сам» из-за границы невозможен.
+        const m2 = __kin('Мать', 'f', 72); m2.country = s.country; m2.city18 = city;
+        m2.aging58 = Object.assign(m2.aging58 || {}, { care: { mode: 'self', status: 'active', hours: 3, country: s.country, city } });
+        out.elder = [(B495.elderCareAvailable58 || elderCareAvailable58)(m2, m2.aging58.care), elderCareAvailable58(m2, m2.aging58.care), elderSelfHours58()];
+        m2.alive = false;
+        // Замки дел дома.
+        const x = path16(), clubs0 = JSON.stringify(s.clubs19 || null);
+        out.locks = [studyStart16('nope', 'self'), !!x.study, joinClub19('art'), JSON.stringify(s.clubs19 || null) === clubs0, queueMove68('city', other, 'rent'), startEnterprise152 ? startEnterprise152('BZ001') : false];
+        // Планы 385/412: шаг в месяцы контракта — не задумывается.
+        out.away420 = typeof cfg420 !== 'undefined' && cfg420.awayWhy.includes('ofw495') && typeof blockedWin420 === 'function' && blockedWin420(6, 2);
+        // «Продлить» после maxAge — серая; renew495(true) не проходит.
+        const c = cur495(); const a0 = c.age0; c.age0 = 57;
+        status495(); const rb = [...document.querySelectorAll('#modal button')].find(b => /Продлить контракт/.test(b.textContent));
+        out.renBtn = rb ? [rb.disabled || rb.getAttribute('aria-disabled') === 'true', rb.textContent] : null; __close();
+        renew495(true); out.renAfter = c.ren;
+        s.pending = [{ type: 'ofw495', k: 'renew', t: s.clock.ticks, cn: c.nAll }]; __room(); resolvePending();
+        const yb = [...document.querySelectorAll('#modal button')].find(b => /Продлить ещё/.test(b.textContent));
+        out.renScene = yb ? (yb.disabled || yb.getAttribute('aria-disabled') === 'true') : null; __close();
+        c.age0 = a0;
+        // Коробка без денег — причина про коробку, не про оформление.
+        const cash0 = s.cash; s.cash = 0;
+        s.pending = [{ type: 'ofw495', k: 'box', t: s.clock.ticks, cn: c.nAll }]; __room(); resolvePending(); out.boxWhy = __modal(); __close();
+        s.cash = cash0;
+        // Контракт другой страны (переехали кнопкой до хода месяца) — денег и «за границей» нет.
+        const cc0 = c.o; c.o = 'de'; out.foreign = [money495t(s.clock.ticks + 1).inc, abroadAt495(s.clock.ticks), jobWhy495()]; c.o = cc0;
+        // Возвращение: перерыв — от конца контракта.
+        c.ren = false; c.t1 = s.clock.ticks + 1; __month(); __month(); __month();
+        const H = (s.ofw495.hist || []).at(-1);
+        out.back = !cur495() && !!H; out.gapBack = [gapMonths299(), s.clock.ticks - (H?.end ?? 0)]; out.idleBack = idleNow305(path16());
+        out.bad = __bad(); out.err = window.__err495 || null;
+        return out;
+      }, PREP);
+      if (!r || r.none || r.error) check(false, '8. рецензия', r);
+      else {
+        check(r.carerP && r.c410 && r.carerP410, '8. партнёр дома — с детьми; партнёр на заработках 410 — нет («Детей не с кем»)', r);
+        check(r.momFar && r.momNear, '8. мама в другом городе — не присмотр; в вашем — присмотр', [r.momFar, r.momNear]);
+        check(r.kidFar && r.kidGran, '8. ребёнок у второго родителя в другом городе или у бабушки надолго — уехать можно', [r.kidFar, r.kidGran]);
+        check(r.jobBefore && r.go && r.jobGone && r.claimRec.length === 0, '8. вылет: работа кончилась, записи о пособии 283 нет', [r.jobBefore, r.claimRec]);
+        check(r.gapAbroad.every(g => g === 0) && r.idle === false, '8. за границей: перерыв 299 — 0, «первая работа» 305 — нет', [r.gapAbroad, r.idle]);
+        check(r.elder[0] === true && r.elder[1] === false, '8. помогать маме «самой» из-за границы нельзя', r.elder);
+        check(r.locks[0] === false && r.locks[1] === false && r.locks[2] === false && r.locks[3] && r.locks[4] === false && r.locks[5] === false, '8. замки: учёба, клуб, переезд, своё дело — нет', r.locks);
+        check(r.away420, '8. свои планы 420: шаг в месяцы контракта — не задумываются', r.away420);
+        check(r.renBtn && r.renBtn[0] && r.renAfter == null && r.renScene === true, '8. «Продлить» после 58 лет — серая (окно и сцена), renew495(true) не проходит', [r.renBtn, r.renAfter, r.renScene]);
+        check(/денег на коробку/.test(r.boxWhy) && !/оформление/.test(r.boxWhy), '8. коробка без денег — причина про коробку', r.boxWhy.slice(0, 300));
+        check(r.foreign[0] === 0 && r.foreign[1] === false && r.foreign[2] === '', '8. контракт другой страны: денег и «за границей» нет', r.foreign);
+        check(r.back && r.gapBack[0] === r.gapBack[1] && r.gapBack[0] >= 1 && r.idleBack === false, '8. после возвращения перерыв — от конца контракта, «первая работа» — нет', [r.back, r.gapBack, r.idleBack]);
+        check(!r.bad.length && !r.err, '8. NaN нет, ошибок 495 нет', [r.bad, r.err]);
+      }
+      check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } finally { if (browser) await browser.close(); }
