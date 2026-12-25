@@ -34,7 +34,8 @@ if (on(0)) {
   const iD = order.indexOf('health409-data.js'), iJ = order.indexOf('health409.js'), iM = order.indexOf('mortality2581.js'), iQ = order.indexOf('fixes27590-data.js');
   check(iD > iM && iJ === iD + 1 && iJ < iQ, '0. health409-data.js и health409.js — после mortality2581.js, перед fixes27590*.js', [iM, iD, iJ, iQ]);
   check(iJ > 0 && ORD.tail(order, iJ, iQ), '0. порядок после health409.js до fixes27590*.js — допустимый (order_check)', iJ > 0 ? ORD.bad(order, iJ, iQ) : 'нет файла');
-  check(/health409-data\.js\?v=409/.test(html) && /health409\.js\?v=409/.test(html) && /mortality2581-data\.js\?v=409/.test(html), '0. ?v=409 у новых и правленых файлов');
+  { const V = require('./lib/ver454'); // 524: «не меньше своего номера» (у правленых позже файлов ?v растёт: mortality2581-data.js?v=489)
+    check(['health409-data.js', 'health409.js', 'mortality2581-data.js'].every(f => V.fileV(html, f, 409, 237)), '0. ?v у новых и правленых файлов — 409 и новее', ['health409-data.js', 'health409.js', 'mortality2581-data.js'].map(f => (html.match(new RegExp(f.replace(/[.]/g, '\\.') + '\\?v=[\\d.]+')) || ['нет ' + f])[0])); }
   const off = JSON.parse(rd('offline-assets.json') || '[]');
   check(off.includes('health409-data.js') && off.includes('health409.js'), '0. оба файла — в offline-assets.json');
   check(!/life-offline-317\.233'/.test(rd('offline-worker.js')), '0. имя офлайн-кэша поднято (не 317.233)');
