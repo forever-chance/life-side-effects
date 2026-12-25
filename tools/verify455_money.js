@@ -108,7 +108,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       check(BASE || d > f42 && j === d + 1 && f90 > j && k > j, '0. money455-data.js и money455.js — после fixes442.js, перед fixes27590*.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['money455.js', 'money455-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw.trim() && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по порядку');
-      check(BASE || /life-offline-317\.(31[6-9]|3[2-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')) && /name:'4[5-9]\d'/.test(D('launch414-data.js')), '0. имя кэша (317.316 или новее) и build414');
+      check(BASE || /life-offline-317\.(31[6-9]|3[2-9]\d|[4-9]\d\d)/.test(D('offline-worker.js')) && /name:'(?:4[5-9]\d|[5-9]\d\d)'/.test(D('launch414-data.js')), '0. имя кэша (317.316 или новее) и build414');
       check(BASE || /LIVE_DATA = \{[^}]*'money455-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'money455-data\.js'/.test(D('tools/text_audit.py')), '0. money455-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
       const src = BASE ? '' : D('money455.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('money455-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');

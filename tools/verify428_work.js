@@ -103,7 +103,7 @@ const ADD_TASK = () => {
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['fixes428.js', 'fixes428-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: два файла, одна строка, по порядку');
     check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 268), '0. имя кэша — life-offline-317.268 или новее');
-    check(BASE || /build414=\{name:'4(2[7-9]|[3-9]\d)'/.test(D('launch414-data.js')) && /cache:'317\.(26[89]|2[7-9]\d|[3-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 428 и новее, кэш 317.268 и новее');
+    check(BASE || /build414=\{name:'(?:4(2[7-9]|[3-9]\d)|[5-9]\d\d)'/.test(D('launch414-data.js')) && /cache:'317\.(26[89]|2[7-9]\d|[3-9]\d\d)'/.test(D('launch414-data.js')), '0. build414 — 428 и новее, кэш 317.268 и новее');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes428-data\.js'/.test(D('tools/text_audit.py')), '0. fixes428-data.js — в LIVE_DATA text_audit');
     check(BASE || /fixes428: 428/.test(D('tools/order_check.js')), '0. LATE.fixes428 = 428 в order_check.js');
     const src = BASE ? '' : D('fixes428.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

@@ -58,3 +58,8 @@
 
 Проверки
 - tools/verify500_events.js — с индексом и INF=off; BASE=1 падает.
+- 500 — первая сборка с трёхзначным номером не на «4»: проверки «build414 — 4xx» в 15 старых тестах (417, 420, 424, 425,
+  428, 440, 441, 449, 450, 451, 455, 482, 484, 486, 487) принимали только 4xx — теперь и 5xx (только тесты).
+- Прогнаны: verify500_events 39/39 (с индексом и INF=off), BASE=1 — 28 FAIL; verify453_ui 47/47, verify414_launch 54/54,
+  verify478_sverka 61/61, verify451_events 20/20, verify440_prof 73/73, verify441_prof 85/85, verify488_prof 103/103;
+  text_audit и country_passport --check — выход 0.
