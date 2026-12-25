@@ -127,7 +127,7 @@ const __live0 = (W, re) => (W?.o || []).some(o => re.test(o.l) && !o.d);
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || ['fixes417.js', 'fixes417-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы есть, по алфавиту');
       const wk = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), la = fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8');
-      check(BASE || require('./lib/ver454').cache(wk, 255) && /name:'(?:4\d\d|[5-9]\d\d)'/.test(la) && /cache:'317\.(25[5-9]|2[6-9]\d|[3-9]\d\d)'/.test(la) && /launch414-data\.js\?v=4\d\d/.test(INDEX0), '0. кэш 317.255 или новее, build414 — 4xx');
+      check(BASE || require('./lib/ver454').cache(wk, 255) && /name:'(?:4\d\d|[5-9]\d\d)'/.test(la) && /cache:'317\.(25[5-9]|2[6-9]\d|[3-9]\d\d)'/.test(la) && /launch414-data\.js\?v=(?:4\d\d|[5-9]\d\d)/.test(INDEX0), '0. кэш 317.255 или новее, build414 — 4xx');
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'fixes417.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       const ta = fs.readFileSync(path.join(ROOT, 'tools/text_audit.py'), 'utf8'), oc = fs.readFileSync(path.join(ROOT, 'tools/order_check.js'), 'utf8');

@@ -112,7 +112,7 @@ function docs() {
     D.opts.forEach((o, i) => { const r = D.res[i]; L.push('- «' + o + '»: ' + Object.entries(r).map(([a, b]) => a + ' — ' + b).join(' | ')); });
     L.push('');
   }
-  L.push('## Вахта и промысел', '', ...Object.values(T.at).map(t => '- ' + t), ...Object.values(T.line).map(t => '- строка недели:' + t), '', '## «Где учиться» без колледжа', '', '- ' + T.study, '');
+  L.push('## Вахта и промысел', '', ...Object.values(T.at).map(t => '- ' + t), ...Object.values(T.line).map(t => '- строка недели:' + t), ...Object.values(T.bdWin || {}).map(t => '- свой день рождения: ' + t), '', '## «Где учиться» без колледжа', '', '- ' + T.study, '');
   fs.writeFileSync(path.join(ROOT, 'docs/plans/events/texts-500.md'), L.join('\n') + '\n');
   console.log('docs/plans/events/texts-500.md — готово');
 }
@@ -168,7 +168,8 @@ const IDS = ['E0120', 'E0121', 'E0122', 'E0123', 'E0124', 'E0125', 'E0126', 'E01
         out.bind.waiterJul = probe('waiter', 6);
         out.bind.farmSep = probe('farmhand', 8);
         out.bind.farmMar = probe('farmhand', 2);
-        out.bind.fishMay = probe('fisher', 4);
+        out.bind.fishMay = probe('fisher', 3); // рецензия: «Путина» — в апреле, перед сезоном (в мае герой уже в море)
+        out.bind.fishMay5 = probe('fisher', 4);
         out.bind.fireJul = probe('firefighter', 6);
         out.bind.plumber = probe('plumber', 6);
         out.bind.clerk = probe('accountant', 6);
@@ -180,7 +181,7 @@ const IDS = ['E0120', 'E0121', 'E0122', 'E0123', 'E0124', 'E0125', 'E0126', 'E01
       check(!r.error && r.inCat?.length === 14, '2. 14 событий E0120–E0133 в каталоге 245', r.inCat || r);
       check(!r.error && r.bind.waiterDec.includes('E0120') && !r.bind.waiterJul.includes('E0120') && r.bind.waiterJul.includes('E0121'), '2. официант: наплыв — в декабре, не в июле; трудный клиент — всегда', r.bind);
       check(!r.error && r.bind.farmSep.includes('E0123') && !r.bind.farmMar.includes('E0123'), '2. работник фермы: сезон уборки — в сентябре, не в марте', r.bind);
-      check(!r.error && r.bind.fishMay.includes('E0124') && r.bind.fireJul.includes('E0127') && r.bind.plumber.includes('E0126'), '2. путина у рыбака в мае, опасная смена у пожарного, ночной вызов у сантехника', r.bind);
+      check(!r.error && r.bind.fishMay.includes('E0124') && !r.bind.fishMay5.includes('E0124') && r.bind.fireJul.includes('E0127') && r.bind.plumber.includes('E0126'), '2. путина у рыбака в апреле (не в мае, когда он уже в море), опасная смена у пожарного, ночной вызов у сантехника', r.bind);
       check(!r.error && !r.bind.clerk.length && !r.bind.noCo.length, '2. бухгалтеру и без сохранённой организации — ничего', r.bind);
       check(!r.error && r.bind.waiterJul.includes('E0130') && !r.bind.newbie.includes('E0130'), '2. «Новичок» — только от двух лет на месте', r.bind);
     }
@@ -323,8 +324,138 @@ const IDS = ['E0120', 'E0121', 'E0122', 'E0123', 'E0124', 'E0125', 'E0126', 'E01
       check(!r.error && r.clerk.n === 0, '8. бухгалтеру — ни одного', r.clerk);
       check(!r.error && r.rand === 0 && r.renderPure, '8. проверки и отрисовка: без Math.random и без записи в s', r);
     }
+    // ---------- 10. Рецензия: «не дома» в fixes416, поездка в месяц вахты, месяц дома, планы рыбака, работодатели ----------
+    {
+      const r = await ev(pg, () => {
+        const out = {};
+        __worker('miner'); __setMonth(3);
+        const t = s.clock.ticks, tOn = vakhta500(t)?.on ? t : t + 1;
+        // fixes416 спрашивает away416 — копию heroAway416 со своей загрузки: вахту видит через away0_416
+        out.a416 = typeof away416 === 'function' ? away416(tOn) : 'нет away416';
+        out.a416home = typeof away416 === 'function' ? away416(tOn + 1) : 'нет';
+        out.where = T416.where.shift; out.whereKeys = Object.keys(T416.where);
+        try { bdAwayMenu416(35, tOn, heroAway416(tOn)); out.bd = __modal(); out.bdLabels = __labels(); } catch (e) { out.bd = 'ERR ' + e.message; }
+        __close();
+        // отрисовка на вахте: s не пишется, Math.random не тратится
+        s.clock.ticks = tOn; render(); { const sn = SNAP(); const R0 = __rand(); render(); heroAway416(tOn); away416(tOn); heroAway341(); out.randVk = R0(); out.pureVk = SNAP() === sn; }
+        // поездка в месяц вахты: это поездка, а не вахта (и встреча с детьми 341 — пропуск, а не «уважительно»)
+        const tr = { id: 'trip500', status: 'planned', departure: tOn, country: s.country, city: residenceCity(), home: s.country };
+        travel52().trips.push(tr);
+        out.trip = { at: heroAt278(tOn).at, vk: vakhta500(tOn), away: heroAway416(tOn)?.why, a341: typeof heroAway341 === 'function' ? heroAway341() : 'нет', line: jobHours27516() };
+        travel52().trips = travel52().trips.filter(x => x !== tr);
+        out.noTrip = { at: heroAt278(tOn).at, a341: typeof heroAway341 === 'function' ? heroAway341() : 'нет' };
+        // городские события 99 и заметки 105 — не на вахте (как в поездке), дома — как были
+        { const n = { ev: 0, note: 0 }, e0 = B500.localEvent99, l0 = B500.lifeNote105; B500.localEvent99 = () => { n.ev++; }; B500.lifeNote105 = () => { n.note++; };
+          try { s.clock.ticks = tOn; localEvent99(); lifeNote105(); out.cityOn = { ...n }; s.clock.ticks = tOn + 1; localEvent99(); lifeNote105(); out.cityHome = { ev: n.ev - out.cityOn.ev, note: n.note - out.cityOn.note }; }
+          finally { B500.localEvent99 = e0; B500.lifeNote105 = l0; s.clock.ticks = tOn; } }
+        // месяц дома между вахтами — рабочих событий нет, на вахте — есть
+        out.evOn = cfg500.order.filter(id => bind500(id, tOn));
+        out.evHome = cfg500.order.filter(id => bind500(id, tOn + 1));
+        // работа на паузе — событий нет: отпуск 302 (и служба 333 через него), декрет, больничный 284
+        __worker('builder'); __setMonth(6);
+        out.offWork = {};
+        for (const [name, key, fake] of [['leave', 'leaveNow302', () => true], ['decree', 'parentalLeave54', () => ({ person: 'player' })], ['sick', 'sickMonth284', () => ({ days: 12 })]]) {
+          const old = window[key]; window[key] = fake;
+          try { out.offWork[name] = cfg500.order.filter(id => bind500(id, s.clock.ticks)); } finally { window[key] = old; }
+        }
+        out.offWork.work = cfg500.order.filter(id => bind500(id, s.clock.ticks));
+        // рыбак: план, весь шаг которого в море, не задумывается
+        __worker('fisher');
+        const T0 = s.clock.ticks;
+        __setMonth(10); out.seaMay = typeof sea500 === 'function' ? sea500(T0 + 6, 2) : 'нет sea500'; // ноябрь + 6 = май: май, июнь, июль — в море
+        __setMonth(1); out.seaAug = typeof sea500 === 'function' ? sea500(T0 + 6, 2) : 'нет sea500';  // февраль + 6 = август: октябрь уже на берегу
+        __worker('miner'); out.seaMiner = typeof sea500 === 'function' ? [0, 1, 2, 3].some(k => sea500(s.clock.ticks + k, 2)) : 'нет sea500';
+        out.wrapped = [String(cands385.home), String(cands412.travel), String(plan482)].map(f => /sea500/.test(f));
+        // работодатели: зерно 297 даёт другого работодателя той же профессии; без зерна — прежний
+        __worker('chef'); const city = residenceCity();
+        const own = employerFor271(s.country, city, 'chef'); s.job.employer = own; s.job.company18.name = own;
+        out.org = { own, again: employerFor271(s.country, city, 'chef'), seeds: [0, 1, 2, 3, 4, 5].map(k => employerFor271(s.country, city, 'chef', 'o297|x|' + k)) };
+        const v = { country: s.country, city, profession: 'chef' }; employer297(v, 'x'); out.org.offer = v.employer || '';
+        return out;
+      });
+      note('10. ' + JSON.stringify({ a416: r.a416, where: r.where, trip: r.trip, noTrip: r.noTrip, evOn: r.evOn, evHome: r.evHome, sea: [r.seaMay, r.seaAug, r.seaMiner], wrapped: r.wrapped, org: r.org }));
+      check(!r.error && r.a416?.why === 'shift' && !r.a416home && r.where === 'на вахте' && !r.whereKeys.includes('shift'), '10. fixes416 (away416) видит вахту: why «shift», текст «на вахте»; месяц дома — дома', r.error || r);
+      check(!r.error && /на вахте/.test(r.bd || '') && !/поездке/.test(r.bd || '') && !(r.bdLabels || []).some(l => /гост/i.test(l)), '10. свой день рождения на вахте — «на вахте», без гостей', r.bd);
+      check(!r.error && r.pureVk && r.randVk === 0, '10. отрисовка и «где герой» на вахте: s не пишется, без Math.random', { pure: r.pureVk, rand: r.randVk });
+      check(!r.error && r.trip.at === 'trip' && r.trip.vk === null && r.trip.away === 'trip' && r.trip.a341 === 'away' && !/на вахте/.test(r.trip.line || '') && r.noTrip.at === 'shift500' && r.noTrip.a341 === 'ok', '10. поездка в месяц вахты — поездка, а не вахта (341 — пропуск); без поездки — вахта (341 — уважительно)', r);
+      check(!r.error && r.evOn.includes('E0122') && r.evOn.includes('E0131') && !r.evHome.length, '10. месяц дома между вахтами — без рабочих событий', { on: r.evOn, home: r.evHome });
+      check(!r.error && r.cityOn?.ev === 0 && r.cityOn.note === 0 && r.cityHome?.ev === 1 && r.cityHome.note === 1, '10. на вахте — без городских событий 99 и заметок 105, дома — как были', { on: r.cityOn, home: r.cityHome });
+      check(!r.error && r.offWork.work.length > 0 && !r.offWork.leave.length && !r.offWork.decree.length && !r.offWork.sick.length, '10. отпуск, декрет, больничный — рабочих событий нет', r.offWork);
+      check(!r.error && r.seaMay === true && r.seaAug === false && r.seaMiner === false && r.wrapped.every(Boolean), '10. планы 385, 412, 482: шаг целиком в море не задумывается (рыбак); шахтёру вахта через месяц не мешает', r);
+      check(!r.error && r.org.own === r.org.again && r.org.seeds.some(n => n !== r.org.own) && r.org.offer && r.org.offer !== r.org.own && /^Ресторан «/.test(r.org.offer), '10. входящее предложение 297 — другой ресторан той же профессии (зерно), без зерна — прежний', r.org);
+    }
     check(!errors.length, '9. ошибок страницы нет', errors.slice(0, 5));
     await ctx.close();
+
+    // ---------- 11. Рецензия: старое сохранение не переименовывает работодателя; откат на сборку без 500 ----------
+    {
+      const a = await page(browser, { flags: [], index: NOFILES, country: 'ru' });
+      await a.pg.evaluate(EXTRA);
+      const dump = await ev(a.pg, () => {
+        __worker('chef'); const city = residenceCity();
+        s.job.employer = employerFor271('ru', city, 'chef'); s.job.company18.name = s.job.employer; delete s.job.company18.employer271;
+        return { s: SNAP(), emp: s.job.employer, co: s.job.company18.name };
+      });
+      await a.ctx.close();
+      const b = await page(browser, { country: 'ru' });
+      await b.pg.evaluate(EXTRA);
+      const r = await ev(b.pg, d => {
+        s = JSON.parse(d.s); s.pending = []; s.clock.running = false;
+        for (let i = 0; i < 4; i++) __month();
+        render();
+        return { emp: s.job?.employer, co: s.job?.company18?.name, prof: s.job?.professionId, vac: (path16().vacancies || []).filter(v => v.profession === 'chef').map(v => v.employer).slice(0, 3) };
+      }, dump);
+      note('11. ' + JSON.stringify({ was: [dump.emp, dump.co], now: r }));
+      check(!dump.error && !r.error && r.emp === dump.emp && r.co === dump.co && r.prof === 'chef', '11. старое сохранение: s.job.employer и имя организации прежние (4 мес. с 500)', { dump: dump.error || [dump.emp, dump.co], r });
+      check(!a.errors.length && !b.errors.length, '11. ошибок страницы нет', [...a.errors, ...b.errors].slice(0, 3));
+
+      // откат: сохранение с событиями 500 (предложено и запланировано) и вахтой — в сборке без events500*.js
+      const c = await page(browser, { country: 'ru' });
+      await c.pg.evaluate(EXTRA);
+      const saved = await ev(c.pg, () => {
+        __worker('waiter'); __setMonth(11);
+        const q2 = __offer('E0120'); openDecision24('catalog245', q2.id); __click(/^Взять дополнительные смены/); __close(); // запланировано
+        __fresh(); const b0 = bind500('E0121', s.clock.ticks); if (b0) { b0.e500 = 1; b0.d500 = T500.ev.E0121.text; catalogOffer245('E0121', b0); } // предложено
+        return { s: SNAP(), st: catalogState245().events.filter(x => x.e500).map(x => x.status) };
+      });
+      await c.ctx.close();
+      const d = await page(browser, { flags: [], index: NOFILES, country: 'ru' });
+      await d.pg.evaluate(EXTRA);
+      const rb = await ev(d.pg, x => {
+        s = JSON.parse(x.s); s.pending = []; s.clock.running = false;
+        let items = 0; try { items = decisionItems24().length; render(); } catch (e) { return { error: 'render ' + e.message }; }
+        for (let i = 0; i < 3; i++) __month();
+        render();
+        return { items, st: catalogState245().events.filter(q => q.e500).map(q => q.status), bad: __bad() };
+      }, saved);
+      note('11. откат: было ' + JSON.stringify(saved.st) + ' → ' + JSON.stringify(rb.st));
+      check(!saved.error && !rb.error && (saved.st || []).length >= 2 && (rb.st || []).every(x => !['offered', 'scheduled'].includes(x)) && !(rb.bad || []).length, '11. откат: прежняя сборка с событиями 500 в сохранении не падает, события тихо закрываются', saved.error || rb);
+      check(!c.errors.length && !d.errors.length, '11. откат: ошибок страницы нет', [...c.errors, ...d.errors].slice(0, 3));
+    }
+
+    // ---------- 12. Рецензия: окно своего дня рождения 359 по-настоящему (bdMenu359 → fixes416 → away416) ----------
+    {
+      const bd = async flags => {
+        const { pg: p2, ctx: c2, errors: e2 } = await page(browser, { country: 'ru', flags });
+        await p2.evaluate(EXTRA);
+        const r = await ev(p2, () => {
+          __worker('miner'); __setMonth(3); window.__ev500On = true;
+          const t = s.clock.ticks, tOn = vakhta500(t)?.on ? t : t + 1;
+          window.__ev500On = !!window.__bd500On;
+          s.birthMonth = (s.clock.month + (tOn === t ? 2 : 1)) % 12;
+          const at = bdAt416();
+          bdMenu359();
+          return { at, tOn: tOn === t ? t + 2 : t + 1, text: __modal(), labels: __labels() };
+        });
+        await c2.close();
+        return { r, e2 };
+      };
+      const on = await bd(['ev500', 'fix416', 'wed359', 'bd500']), off = await bd(['fix416', 'wed359']);
+      note('12. на вахте: ' + JSON.stringify(on.r.labels) + ' · без 500: ' + JSON.stringify(off.r.labels));
+      check(!on.r.error && on.r.at === on.r.tOn && /на вахте/.test(on.r.text) && !/поездке/.test(on.r.text) && !(on.r.labels || []).some(l => /гост|близкими/i.test(l)) && (on.r.labels || []).some(l => /^Позвонить домой/.test(l)), '12. свой день рождения в месяц вахты (окно 359 через fixes416): «на вахте», без гостей и ужина, «Позвонить домой»', on.r.error || on.r);
+      check(!off.r.error && (off.r.labels || []).some(l => /гост/i.test(l)), '12. без 500 — прежнее окно с гостями', off.r.error || off.r.labels);
+      check(!on.e2.length && !off.e2.length, '12. ошибок страницы нет', [...on.e2, ...off.e2].slice(0, 3));
+    }
   } finally { await browser.close(); }
   console.log('\nИтого: ' + pass + ' ok, ' + fail + ' FAIL');
   process.exit(fail ? 1 : 0);
