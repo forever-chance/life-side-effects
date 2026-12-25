@@ -354,7 +354,8 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
         const p = s.pets.find(x => x.command38 === 'placement79:f499');
         out.ok = ok; out.sex0 = p?.sex38;
         const it = decisionItems24().find(i => i?.ref?.kind === 'name499' && i.ref.id === p?.id); out.item = it ? it.title : '';
-        const snap0 = SNAP(); openDecision24('name499', p.id); out.render = __diff(snap0, SNAP()).filter(x => !/^s\.romance18:/.test(x)); // meet277 под webdriver без __fix427On заводит s.romance18 у любого окна с « · » — не 499 out.title = document.querySelector('#modal h2')?.textContent || '';
+        // meet277 под webdriver без __fix427On заводит s.romance18 у любого окна с « · » — не 499
+        const snap0 = SNAP(); openDecision24('name499', p.id); out.render = __diff(snap0, SNAP()).filter(x => !/^s\.romance18:/.test(x)); out.title = document.querySelector('#modal h2')?.textContent || '';
         out.field = !!document.getElementById('petName499'); out.labels = __labels();
         document.getElementById('petName499').value = 'Мурка';
         __click(/^Сохранить кличку/i);
