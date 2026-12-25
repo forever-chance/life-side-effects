@@ -122,8 +122,8 @@ function SETUP() {
       check(BASE || d > g && j === d + 1 && f90 > j && order.indexOf('plans385.js') < d && order.indexOf('plans519.js') < d && ORD.tail(order, j, f90), '0. plans535-data.js и plans535.js — после goals534 (и plans385, plans519), перед fixes27590*.js', order.slice(d - 2, j + 3));
       const raw = D('offline-assets.json'), off = JSON.parse(raw);
       check(BASE || ['plans535.js', 'plans535-data.js'].every(x => off.includes(x)) && !raw.endsWith('\n'), '0. offline-assets.json: оба файла, одна строка');
-      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 406), '0. имя кэша поднято (317.406 или новее)');
-      check(BASE || /name:'535'/.test(D('launch414-data.js')) && /\['535',/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
+      check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 409), '0. имя кэша поднято (317.409 или новее)');
+      check(BASE || /name:'(53[5-9]|5[4-9]\d|[6-9]\d\d)'/.test(D('launch414-data.js')) && /\['535',/.test(D('ui453-data.js')), '0. build414 (не меньше 535) и «Что нового»');
       check(BASE || /LIVE_DATA = \{[^}]*'plans535-data\.js'/.test(D('tools/text_audit.py')), '0. plans535-data.js — в LIVE_DATA text_audit');
       const src = BASE ? '' : D('plans535.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src), '0. случайных чисел игры не бросает, без lookbehind');
