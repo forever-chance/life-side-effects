@@ -52,7 +52,7 @@ async function run(O) {
     });
     await det.install(ctx);
     const pg = await ctx.newPage(); const errors = [];
-    pg.on('pageerror', e => errors.push(String(e.message)));
+    pg.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 600)));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     await pg.goto('http://game.local/index.html');
     await pg.waitForFunction("typeof start==='function'&&document.querySelector('#country')");
@@ -87,12 +87,13 @@ async function run(O) {
         if (s.character43) s.character43.ids = [];
         return s.job;
       };
-      window.__person = (role, bond = 60, age = s.age, gender) => { const p = person(role, age, gender, s.country); p.city18 = residenceCity(); p.country = s.country; s.people.push(p); try { enrichPerson(p); } catch (e) {} p.role = role; p.bond = bond; p.age = age; p.alive = true; if (gender) p.gender = gender; if (p.inner) { p.inner.trust = 60; p.inner.strain = 5; p.inner.affection = 60; } return p; };
+      window.__person = (role, bond = 60, age = s.age, gender) => { const p = person(role, age, gender, s.country); p.city18 = residenceCity(); p.country = s.country; s.people.push(p); try { enrichPerson(p); } catch (e) {} p.__t525 = 1; p.role = role; p.bond = bond; p.age = age; p.alive = true; if (gender) p.gender = gender; if (p.inner) { p.inner.trust = bond; p.inner.strain = 5; p.inner.affection = bond; p.lastBond = bond; } try { enrichPerson(p); } catch (e) {} return p; };
       window.__labels = () => [...document.querySelectorAll('#modal button')].filter(b => !b.closest('.modal-closebar38')).map(b => ((typeof optLabel273 === 'function' ? optLabel273(b) : '') || b.childNodes[0]?.textContent?.trim() || b.textContent.trim()));
       window.__btn = re => [...document.querySelectorAll('#modal button')].find(b => re.test((typeof optLabel273 === 'function' ? optLabel273(b) : '') || b.childNodes[0]?.textContent?.trim() || b.textContent.trim()));
       window.__modal = () => document.querySelector('#modal')?.innerText || '';
       window.SNAP = () => JSON.stringify(s, (k, v) => k === 'choiceActive' ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
       window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
+      window.__reset = () => { s.people = s.people.filter(p => !p.__t525); if (s.social270?.weddings) s.social270.weddings = s.social270.weddings.filter(w => !/^w526-/.test(w.id)); };
       window.__clearCat = () => { const f = catalogState245(); f.events = f.events.filter(q => q.status !== 'offered'); f.cooldowns = {}; };
       window.__esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }, [seed, country, age, gender]);
@@ -142,10 +143,10 @@ async function run(O) {
         const out = { inCat: IDS.filter(id => catalog245.events.some(e => e.id === id)), ok: {}, no: {} }, cc0 = s.country;
         for (const id of IDS) {
           s.country = cc0;
-          __adult(); __clearCat(); eval('(' + setups[id] + ')')();
+          __reset(); __adult(); __clearCat(); eval('(' + setups[id] + ')')();
           const S = typeof setOf525 === 'function' ? setOf525(id) : null;
           out.ok[id] = !!(S && bind525(S, id, s.clock.ticks));
-          if (nos[id]) { __adult(); __clearCat(); eval('(' + nos[id] + ')')(); out.no[id] = !!(S && bind525(S, id, s.clock.ticks)); }
+          if (nos[id]) { __reset(); __adult(); __clearCat(); eval('(' + nos[id] + ')')(); out.no[id] = !!(S && bind525(S, id, s.clock.ticks)); }
         }
         s.country = cc0;
         return out;
@@ -164,7 +165,7 @@ async function run(O) {
         for (const id of IDS) {
           const S = setOf525(id), D = S.T.ev[id], E = S.cfg.ev[id];
           for (let i = 0; i < D.opts.length; i++) {
-            __adult(); __clearCat(); __room(); eval('(' + setups[id] + ')')();
+            __reset(); __adult(); __clearCat(); __room(); eval('(' + setups[id] + ')')();
             s.clock.fatigue = 10; s.mood = 60; s.health = 90;
             const b = bind525(S, id, s.clock.ticks); if (!b) { bad.push(id + ':' + i + ' bind'); continue; }
             b.e525 = S.tag; const n = b.person ? living(b.person) : null;
@@ -173,7 +174,7 @@ async function run(O) {
             const off = s.log.find(e => e.title === b.t525);
             if (off && /[{}\[\]]/.test(off.text)) bad.push(id + ' offer-rec ' + off.text);
             const snap0 = SNAP(); openDecision24('catalog245', q.id); const pure = SNAP() === snap0;
-            if (!pure) bad.push(id + ' open-writes');
+            if (!pure) { const a = JSON.parse(snap0), b2 = JSON.parse(SNAP()), dd = []; const walk = (x, y, pp) => { if (dd.length > 4 || x === y) return; if (typeof x !== 'object' || typeof y !== 'object' || !x || !y) { dd.push(pp + ': ' + JSON.stringify(x)?.slice(0, 60) + ' → ' + JSON.stringify(y)?.slice(0, 60)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], pp + '.' + k); }; walk(a, b2, 's'); bad.push(id + ' open-writes ' + dd.join('; ')); }
             const labels = __labels(), O = E.o[i];
             const btn = __btn(new RegExp('^' + __esc(D.opts[i])));
             if (!btn) { bad.push(id + ':' + i + ' nobutton ' + JSON.stringify(labels)); __close(); continue; }
@@ -199,6 +200,9 @@ async function run(O) {
             const dc = Math.round(s.cash - c0), wantDc = Math.round(gain - m);
             if (dc !== wantDc) bad.push(id + ':' + i + ' cash ' + dc + ' ≠ ' + wantDc);
             if (q.status !== 'resolved') bad.push(id + ':' + i + ' status ' + q.status);
+            const fa = (p != null ? (ch.ok ? O.ok : O.no) : O.fx)?.affection;
+            if (n && fa && n.inner?.affection === aff0) bad.push(id + ':' + i + ' no-rel');
+            if (n && O.give != null && !(n.privateCash > 0)) bad.push(id + ':' + i + ' no-give');
             res.push(id + ':' + i + (ch ? (ch.ok ? '+' : '-') : '') + (m ? '$' : '') + (O.h ? 'h' : ''));
             __close();
           }
@@ -213,7 +217,7 @@ async function run(O) {
     // ---------- 4. Месяц: частота, одно событие за раз, без Math.random ----------
     {
       const r = await ev(pg, ([IDS, setups, all]) => {
-        __adult(); __clearCat(); eval('(' + setups[IDS[0]] + ')')();
+        __reset(); __adult(); __clearCat(); eval('(' + setups[IDS[0]] + ')')();
         if (all) eval('(' + all + ')')();
         const st = catalogState245(), t0 = s.clock.ticks, m0 = s.clock.month, seen = {};
         let n = 0, rand = 0;
