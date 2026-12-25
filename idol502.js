@@ -33,7 +33,16 @@ function soloNow502(z){return solo502(z)&&z.stage==='artist';}
 // Группа движка 354: Корея и страны «по правилам Кореи» (448, агентства); не Япония (367) и не шоу-путь (448).
 function eng502(z){const C=idol354Country[z?.cc];return !!C&&(!C.engine||C.engine===354||(C.engine===448&&C.kind==='agency'));}
 function o502(z){return {A:z?.agency||'',B:z?.endG502?.B||z?.g?.name||''};}
-function svc502(t){try{const dr=typeof st333r==='function'?st333r()?.dr:null;return !!dr?.serve&&svcAt354(t);}catch(e){return false;}}
+// Служба 333 в месяц t — как у группы (paused354): план призыва (dr.plan) прогноз видит так же, как начатую службу.
+/* 502 по проверке: было dr.serve && svcAt354 — служба по плану (до начала) прогноз не видел, а месяц уже не платил. */
+function svc502(t){return svcAt354(t);}
+// Срок сольного договора на месяц t: so.until уже сдвинут на месяцы службы, которые прошёл месяц (до so.ck), — сюда же
+// месяцы службы после so.ck и до t (прогноз через конец договора во время службы = месяц).
+function untilAt502(so,t){
+ let u=fin354(so?.until);const ck=fin354(so?.ck,t-1);
+ for(let m=Math.max(ck+1,t-600);m<t;m++)if(svc502(m))u++;
+ return u;
+}
 function gate502(label,hours,go,back){if(typeof gate276!=='function'||gate276({label,hours,area:'plans',go,back}))go();}
 function noMove2781_502(m){
  try{s.pending=(s.pending||[]).filter(q=>!(q&&q.type==='move2781'&&q.moveId===m.id));if(s.where2781?.mv?.id===m.id)delete s.where2781.mv;}catch(e){console.error(e);}
@@ -54,6 +63,8 @@ function fScout502(t){
  if(!cc||cc==='kr'||!idol354Country.kr||s.age<S.age[0]||s.age>S.age[1])return;
  try{if(typeof countryReady357==='function'&&!countryReady357(cc))return;}catch(e){}
  if(!parents354().length||s.family17?.familyMove)return;
+ /* 502 по проверке: вы живёте с этим родителем (он хозяин дома) — иначе 275.90 увёз бы семью без вас */
+ {const occ=s.housing?.occupant;if(!parents354().some(p=>p.id===occ))return;}
  const z0=z354();
  if(z0&&z0.stage!=='none')return;
  if(z0&&(fin354(z0.fscouts)>=S.max||t-fin354(z0.flast,-999)<S.gap))return;
@@ -79,17 +90,36 @@ function moveParent502(){
  const ps=parents354();if(!ps.length)return null;
  const occ=s.housing?.occupant;return ps.find(p=>p.id===occ)||ps[0];
 }
+// 502 по проверке: прежняя группа 275.29 берёт всех «Мать/Отец» и младших братьев и сестёр в стране родителя. Переезд
+// ради вас — только ваш дом: второй родитель после развода (separation132, childhood131) и родитель под стражей не едут
+// и не платят, братья и сёстры — дети второго родителя от другой семьи (в bio27.parents нет того, у кого вы живёте) —
+// тоже. Прежний beginFamilyMove (и 415, 420, 275.90 вокруг него) их не видит: на время вызова роль скрыта.
+function out502(P){
+ if(!P)return [];
+ const f=s.family17||{},other=new Set([f.separation132?.otherParentId,f.childhood131?.otherParentId].filter(Boolean));
+ const jail=p=>{try{return typeof jail90==='function'&&!!jail90(p);}catch(e){return false;}};
+ return (s.people||[]).filter(p=>p&&p.alive&&p!==P&&p.country===P.country&&(
+  ['Мать','Отец'].includes(p.role)&&(other.has(p.id)||jail(p))||
+  ['Брат','Сестра'].includes(p.role)&&p.age<18&&Array.isArray(p.bio27?.parents)&&p.bio27.parents.length>0&&!p.bio27.parents.includes(P.id)));
+}
+function withGroup502(P,fn){
+ const hid=out502(P),keep=hid.map(p=>p.role);
+ try{for(const p of hid)p.role=p.role+'\u00b7502';return fn();}
+ finally{hid.forEach((p,i)=>{p.role=keep[i];});}
+}
 function moveNeed502(){
  const P=moveParent502();if(!P)return null;
- const from=P.country;
- const group=s.people.filter(p=>p&&p.alive&&p.country===from&&(['Мать','Отец'].includes(p.role)||['Брат','Сестра'].includes(p.role)&&p.age<18));
+ const from=P.country,hid=new Set(out502(P).map(p=>p.id));
+ const group=s.people.filter(p=>p&&p.alive&&p.country===from&&!hid.has(p.id)&&(['Мать','Отец'].includes(p.role)||['Брат','Сестра'].includes(p.role)&&p.age<18));
  const payers=group.filter(p=>['Мать','Отец'].includes(p.role));
  const cost=fin354(countries[from]?.cost)*.25*(fxRate86(from)||1);
  let pets=0;try{if(typeof familyPetMove183==='function')pets=fin354(familyPetMove183({participants:group.map(p=>p.id),from,country:'kr'}));}catch(e){}
  const av=p=>fin354(typeof parentAvailable17==='function'?parentAvailable17(p):0);
  const have=payers.reduce((n,p)=>n+av(p),0),K=C502.foreign.need;
  const short=Math.max(0,(cost+pets)*K-have,cost+pets*K-av(P));
- return {P,from,cost,pets,have,short:short>0?Math.ceil(short):0};
+ /* 502 по проверке: кто-то из семьи на заработках за границей (410) — 420 переезд не начнёт; видно заранее, на кнопке */
+ let ofw=false;try{ofw=typeof on420==='function'&&on420()&&typeof episode410==='function'&&group.some(p=>episode410(p,t354()));}catch(e){}
+ return {P,from,cost,pets,have,ofw,short:short>0?Math.ceil(short):0};
 }
 function signF502(z,loan){
  const N=moveNeed502(),S=SC502.fau04;
@@ -97,7 +127,7 @@ function signF502(z,loan){
  let dep=0;
  if(N.short>0){if(!loan)return next354(z,'fau04',t354()+1);dep=N.short;N.P.privateCash=fin354(N.P.privateCash)+dep/(fxRate86(N.P.country)||1);}
  const before=s.family17?.familyMove?.id;
- calm354('fmove|'+z.sk,()=>{try{beginFamilyMove(N.P,'kr');}catch(e){console.error(e);}});
+ calm354('fmove|'+z.sk,()=>withGroup502(N.P,()=>{try{beginFamilyMove(N.P,'kr');}catch(e){console.error(e);}}));
  const m=s.family17?.familyMove;
  if(!m||m.id===before||m.country!=='kr'){
   if(dep>0)N.P.privateCash=Math.max(0,fin354(N.P.privateCash)-dep/(fxRate86(N.P.country)||1));
@@ -107,7 +137,7 @@ function signF502(z,loan){
  noMove2781_502(m); /* «Остаться у бабушки» (278.1) здесь не к месту: переезд — ради вас */
  z.stage='fmove';Object.assign(z.fr502,{st:'move',mid:m.id,t1:t354(),loan:0});
  rec354(S.r[0],{});
- if(dep>0){z.fr502.loan=Math.round(dep*(fxRate86(s.country,'kr')||1)*100)/100;rec354(A502.loan,{});}
+ if(dep>0){z.fr502.loan=Math.round(dep*(fxRate86(s.country,'kr')||1)*100)/100;z.fr502.dep={pid:N.P.id,v:dep/(fxRate86(N.P.country)||1),cc:N.P.country};rec354(A502.loan,{});}
  put354('fau04',loan?'loan':'sign',S.b[loan?1:0][0],[S.b[2][0]]);
 }
 function fmoveMonth502(z,t){
@@ -120,7 +150,25 @@ function fmoveMonth502(z,t){
   return;
  }
  if(m&&m.id===F.mid&&t-fin354(F.t1,t)<=C502.foreign.wait)return;
- rec354(A502.moveFail,{});endF502(z,'fail');
+ if(m&&m.id===F.mid&&m.idol502){ /* 502 по проверке: дело переезда встало (пауза) — место ушло, и семья никуда не едет */
+  try{
+   if(typeof release415==='function'&&s.fix415?.mv?.id===m.id)release415(s);
+   s.family17.familyMove=null;
+   for(const k of (s.clock.tasks||[]).filter(k=>k&&k.kind==='familyMove17'&&k.moveId===m.id)){if(typeof archiveTask05==='function')archiveTask05(k,'cancelled');}
+   s.clock.tasks=(s.clock.tasks||[]).filter(k=>!(k&&k.kind==='familyMove17'&&k.moveId===m.id));
+  }catch(e){console.error(e);}
+ }
+ refund502(z);rec354(A502.moveFail,{});endF502(z,'fail');
+}
+// 502 по проверке: переезд сорвался (родителя не стало, на дату отъезда не хватило денег, дело сняли) — заём агентства
+// возвращается из кошелька того, кому его доложили (сколько там есть): иначе деньги агентства оставались бы у родителей,
+// а долга трейни нет. Умер — заём ушёл в его наследство; не трогаем.
+function refund502(z){
+ const d=z?.fr502?.dep;if(!d||d.back!=null)return;
+ const P=(s.people||[]).find(p=>p&&p.id===d.pid);
+ if(!P||P.alive===false){d.back=0;return;}
+ const v=fin354(d.v)*(fxRate86(d.cc,P.country)||1),take=Math.min(Math.max(0,fin354(P.privateCash)),v);
+ P.privateCash=Math.round((fin354(P.privateCash)-take)*100)/100;d.back=Math.round(take*100)/100;
 }
 // Близкий дома (родня или друг в стране, откуда вы приехали): с ним — «Тоска по дому».
 function homeP502(z){
@@ -135,9 +183,19 @@ function lang502(rate,cap){
 function backHome502(z){
  const P=moveParent502(),to=z?.fr502?.from;
  if(!P||!to||s.family17?.familyMove)return false;
- calm354('fback|'+z.sk,()=>{try{beginFamilyMove(P,to);}catch(e){console.error(e);}});
+ calm354('fback|'+z.sk+'|'+fin354(z.fr502.back?.n),()=>withGroup502(P,()=>{try{beginFamilyMove(P,to);}catch(e){console.error(e);}}));
  const m=s.family17?.familyMove;if(!m||m.country!==to)return false;
+ m.probability=1;m.idol502=1; /* 502 по проверке: домой, в страну своего гражданства, — документы не срываются */
  noMove2781_502(m);return true;
+}
+
+// 502 по проверке: домой не вышло (у родителей не хватило денег) — через год (до 18 лет, пока вы в Корее с родителями)
+// окно «Остаться или домой» приходит снова; не больше back.tries раз.
+function backAgain502(z,t){
+ const B=z.fr502.back;if(!B||B.again==null||t<B.again)return;
+ if(s.age>=C502.foreign.back.minAge||s.country!=='kr'||!parents354().length){B.again=null;return;}
+ if(s.family17?.familyMove||waiting354())return;
+ B.again=null;B.ans=null;B.t=t;if(push354('fback'))wait354(z,'fback');
 }
 
 // ---------- 2. Сольная карьера после группы ----------
@@ -148,23 +206,25 @@ function soloOdds502(z,i){
 function startSolo502(z,k,t){
  const S=C502.solo,pp=fin354(z.ks502?.pp,.5),until=t+span354(S.years[0],S.years[1],z.sk+'|sy502');
  z.endG502=z.end;z.end=null;z.stage='artist';z.wait=null;z.next=null;z.nq=[];z.pause=null;z.defer=null;
- z.solo={k,k502:1,t0:t+1,until,p:r2_354(cl354(.3+.5*Math.min(1.2,pp)+.2*(fin354(z.tau,.5)-.5),.2,1)),frz:0};
+ z.solo={k,k502:1,t0:t+1,until,p:r2_354(cl354(.3+.5*Math.min(1.2,pp)+.2*(fin354(z.tau,.5)-.5),.2,1)),frz:0,ck:t};
  z.contract={kind:'solo502',from:t,until,dec:null,frz:0};z.debt=0;z.take=0;z.dt=t;z.got=t;
  (z.hist??=[]).push({k:'solo502',t,kind:k});
 }
 function incSolo502(t,z){
  if(!on502()||!soloNow502(z)||s.country!==z.cc)return 0;
- const so=z.solo;if(t<so.t0||t>so.until||svc502(t))return 0;
+ const so=z.solo;if(t<so.t0||svc502(t)||t>untilAt502(so,t))return 0;
  const [a,b]=C502.solo.inc[so.k]||C502.solo.inc.solo;
  return Math.round((a+b*fin354(so.p))*wageAt354(z.cc,t)*100)/100;
 }
 function hoursSolo502(t,z){
  if(!on502()||!soloNow502(z)||s.country!==z.cc||s.dead)return 0;
- const so=z.solo;if(t<so.t0||t>so.until||svc502(t))return 0;
+ const so=z.solo;if(t<so.t0||svc502(t)||t>untilAt502(so,t))return 0;
  return fin354(C502.solo.hours[so.k],18);
 }
 function soloMonth502(z,t){
  const so=z.solo;
+ /* 502 по проверке: месяцы службы, которые месяц не прошёл (откат, пропуск), — догнать; дальше — с этого месяца. */
+ const u=untilAt502(so,t);if(u!==so.until){so.until=u;if(z.contract)z.contract.until=u;}so.ck=t;
  if(s.country!==z.cc){z.abroad=fin354(z.abroad)+1;if(z.abroad>=2)return endArtist354(z,'moved',A502.movedSolo,o502(z));}else z.abroad=0;
  if(svc502(t)){
   if(!so.svcRec){so.svcRec=t;rec354(A502.soloSvc,o502(z));}
@@ -207,7 +267,7 @@ if(B502.next354)next354=function(z,k,at,...a){
  const b=W354.wau01;
  if(typeof b==='function')W354.wau01=function(q,z,...a){
   const v=b.call(this,q,z,...a);
-  try{if(v&&z?.au?.adult&&z.au.via!=='call'&&on502())v.text=U502.xAdult;}catch(e){console.error(e);}
+  try{if(v&&z?.au?.adult&&on502()){if(z.au.via!=='call')v.text=U502.xAdult;if(v.opts?.[0])v.opts[0].hint=U502.adultHint;}}catch(e){console.error(e);} /* 502 по проверке: и подсказка без «разговора дома» */
   return v;
  };
 }
@@ -234,11 +294,11 @@ const W502={
  fau04:(q,z)=>{
   if(!fr502(z)||z.stage!=='audition')return null;
   const S=SC502.fau04,o={},N=moveNeed502();if(!N)return null;
-  const busy=!!s.family17?.familyMove,short=N.short>0;
+  const busy=!!s.family17?.familyMove||N.ofw,short=N.short>0,noWhy=N.ofw?U502.ofw:U502.noMove;
   const G=loan=>()=>gate502(fill354(U354.week.trainee,{A:z.agency}),C354.tr.hours,()=>signF502(z,loan),()=>next354(z,'fau04',t354()+1));
   return {o,opts:[
-   o354('fau04',0,o,G(false),{disabled:busy||short,why:busy?U502.noMove:short?U502.short:undefined}),
-   o354('fau04',1,o,G(true),{hidden:!short,disabled:busy,why:busy?U502.noMove:undefined,hint:fill354(U502.loanHint,{X:money354(N.short)})}),
+   o354('fau04',0,o,G(false),{disabled:busy||short,why:busy?noWhy:short?U502.short:undefined}),
+   o354('fau04',1,o,G(true),{hidden:!short,disabled:busy,why:busy?noWhy:undefined,hint:fill354(U502.loanHint,{X:money354(N.short)})}),
    o354('fau04',2,o,()=>{rec354(S.r[1],o);endF502(z);put354('fau04','no',S.b[2][0],[S.b[0][0]]);})]};},
  flang:(q,z)=>{
   if(!fr502(z)||z.stage!=='trainee')return null;
@@ -260,7 +320,10 @@ const W502={
   const P=parents354()[0];if(!P)return null;
   const o={P,R:P},S=SC502.fback;
   return {o,opts:[
-   o354('fback',0,o,()=>{z.fr502.back.ans='home';const ok=backHome502(z);rec354(S.r[ok?0:2],o);put354('fback','home',S.b[0][0],[S.b[1][0]]);}),
+   o354('fback',0,o,()=>{
+    const B=z.fr502.back;B.ans='home';const ok=backHome502(z);
+    if(!ok){B.n=fin354(B.n)+1;if(B.n<C502.foreign.back.tries)B.again=t354()+C502.foreign.back.again;} /* 502 по проверке: «пока» — через год спросят снова */
+    rec354(S.r[ok?0:2],o);put354('fback','home',S.b[0][0],[S.b[1][0]]);}),
    o354('fback',1,o,()=>{z.fr502.back.ans='stay';rec354(S.r[1],o);put354('fback','stay',S.b[1][0],[S.b[0][0]]);})]};},
  ksolo:(q,z)=>{
   if(!z||z.stage!=='ex'||!z.ks502||z.ks502.done)return null;
@@ -342,6 +405,7 @@ if(B502.month354)month354=function(...a){
     mt502.s=s;mt502.t=t;const z=z354();
     if(z&&z.stage==='fmove')fmoveMonth502(z,t);
     else if(!z||z.stage==='none')fScout502(t);
+    else if(fr502(z))backAgain502(z,t);
    }
   }
  }catch(e){window.__err502=String(e&&e.stack||e);console.error(e);}
@@ -355,7 +419,7 @@ function rows502(z){
   rows.push({label:R.now,value:fill354(U502.stage.fmove,o)});
   rows.push({label:R.agency,value:z.agency});
   rows.push({label:U502.rows.move,value:U502.move});
-  if(fin354(z.fr502?.loan)>.5)rows.push({label:R.debt,value:money354(z.fr502.loan)});
+  if(fin354(z.fr502?.loan)>.5)rows.push({label:R.debt,value:money354(z.fr502.loan*(fxRate86('kr',s.country)||1))}); /* 502 по проверке: заём — в вонах, показ — в деньгах страны, где вы сейчас */
   return rows;
  }
  const so=z.solo;

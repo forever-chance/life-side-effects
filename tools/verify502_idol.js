@@ -12,6 +12,8 @@
 //  4. Взрослый шоу-путь 448: кастинг с 18 до 26 лет, без «Что скажут дома».
 //  5. Отрисовка, карточка, строки, прогноз, неделя и «Обязательства» ничего не пишут; финал 309.
 //  6. Длинный прогон с флагами: окна отвечаются, ошибок и NaN нет.
+//  7. По проверке: развод и стража (кто едет и платит), заём в карточке и при срыве переезда, возврат домой (повтор через
+//     год), взрослый кастинг без «разговора дома», служба сольного артиста — прогноз = месяц.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -363,6 +365,137 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
       check(!r.error && !r.err && r.bad.length === 0 && r.kinds.fau01 >= 1, '6. 60 месяцев с флагами: окна отвечаются, ошибок и NaN нет (стадия ' + r.stage + ', страна ' + r.country + ')', r);
       check(errors.length === 0, '6. без ошибок страницы', errors);
       await ctx.close();
+    }
+
+    // ---------- 7. По проверке: развод, стража, заём, возврат, служба сольного ----------
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5028, country: 'ru' });
+      const r = await ev(pg, () => {
+        const out = {};
+        C502.foreign.p = 1;
+        // а) Развод: второй родитель (папа) в том же городе с Кореей не едет и за переезд не платит.
+        let { M, F } = __kid(14);
+        ensureFamily17(); s.family17.separation132 = { caregiverId: M.id, otherParentId: F.id, contact: true, support: false, lastPaidTick: null };
+        const half = __person('Брат', 70, 6, 'm'); half.bio27 = half.bio27 || {}; half.bio27.parents = [F.id, 'x502'];
+        const full = __person('Сестра', 70, 9, 'f'); full.bio27 = full.bio27 || {}; full.bio27.parents = [M.id, F.id];
+        M.privateCash = c().cost * 3; F.privateCash = c().cost * 3; const f0 = F.privateCash;
+        s.idol = null; fScout502(s.clock.ticks); const z = s.idol;
+        z.stage = 'audition'; z.next = null; z.wait = null; s.pending = [];
+        signF502(z, true);
+        const m = s.family17?.familyMove;
+        out.part = m ? m.participants.map(id => living(id)?.role) : null;
+        out.payers = m ? m.parts.map(p => living(p.payer)?.role) : null;
+        out.roles = [F.role, half.role];
+        out.fKeep = Math.abs(F.privateCash - f0) < 1;
+        out.mv = (s.fix415?.mv?.h || []).map(h => living(h.id)?.role);
+        // Прогноз = месяц в два месяца сборов (родителям доложили заём, 415 отложил цену): деньги героя-ребёнка.
+        try { thought277.auto.base = 0; } catch (e) {}
+        { const FC = forecast27514(2), fact = []; for (let k = 0; k < 2; k++) { __month(); fact.push(s.cash); } out.fc = FC.map((f, i) => Math.round(f.cash - fact[i])); }
+        for (let i = 0; i < 5 && s.country !== 'kr'; i++) __month();
+        out.where = { hero: s.country, M: M.country, F: F.country, half: half.country, full: full.country };
+        out.local = parents354().map(p => p.role);
+        out.trainee = z.stage === 'trainee';
+        // б) Возврат до 18: тот же путь, корейский остаётся; у родителей нет денег — «пока», через год спросят снова.
+        const lg = country16.kr[0]; path16().languages[lg] = 2.5;
+        s.pending = []; s.age = 16; M.privateCash = 0; endTrainee354(z, 'ren', null);
+        __open('fback'); __pick(/^Вернуться домой/);
+        out.fail = !s.family17?.familyMove && !!__log(/^Пока не вернуться/) && z.fr502.back.again === s.clock.ticks + C502.foreign.back.again;
+        for (let i = 0; i < 12; i++) { __month(true); s.pending = s.pending.filter(q => /^idolx?354$/.test(q.type)); }
+        out.again = s.pending.some(q => q.kind === 'fback');
+        M.privateCash = c().cost * 4;
+        __open('fback'); __pick(/^Вернуться домой/);
+        const mb = s.family17?.familyMove;
+        out.back = !!mb && mb.country === 'ru' && mb.probability === 1 && !mb.participants.includes(F.id);
+        for (let i = 0; i < 5 && s.country !== 'ru'; i++) __month();
+        out.home = s.country === 'ru' && M.country === 'ru' && z.stage === 'ex' && Number(path16().languages[lg]) >= 2.5 && s.school?.country === 'ru';
+        out.bad = __bad();
+        return out;
+      });
+      check(!r.error && r.part && !r.part.includes('Отец') && r.part.includes('Мать') && r.part.includes('Сестра') && !r.part.includes('Брат') && !r.payers.includes('Отец') && r.fKeep && !r.mv.includes('Отец') && r.roles[0] === 'Отец' && r.roles[1] === 'Брат', '7. развод: переезд ради вас — мама и общая сестра; папа и его сын от другой семьи не едут и не платят (роли целы)', r);
+      check(!r.error && r.fc && r.fc.every(d => Math.abs(d) <= 1), '7. сборы к переезду (заём у родителей, отложенное 415): прогноз = месяц', r.fc);
+      check(!r.error && r.where?.hero === 'kr' && r.where.M === 'kr' && r.where.F === 'ru' && r.where.half === 'ru' && r.where.full === 'kr' && r.trainee && r.local.includes('Мать'), '7. в Корее: вы с мамой и сестрой, папа дома; мама — «живёт с вами»', r);
+      check(!r.error && r.fail && r.again && r.back && r.home, '7. «Вернуться домой»: денег нет — «пока» и через год снова; потом семья возвращается прежним путём, корейский и школа на месте', r);
+      check(!r.error && r.bad.length === 0, '7. NaN нет (развод)', r.bad);
+      check(errors.length === 0, '7. без ошибок страницы (развод)', errors);
+      await ctx.close();
+
+      const { pg: pg2, ctx: ctx2, errors: e2 } = await page(browser, { seed: 5029, country: 'ru' });
+      const r2 = await ev(pg2, () => {
+        const out = {};
+        C502.foreign.p = 1;
+        // в) Папа под стражей: не едет и не платит; заём показан в деньгах страны, где вы сейчас; переезд сорвался — заём назад.
+        const { M, F } = __kid(15);
+        F.custody145 = { status: 'serving', ends: s.clock.ticks + 60 };
+        M.privateCash = 0; F.privateCash = c().cost * 5;
+        s.idol = null; fScout502(s.clock.ticks); const z = s.idol;
+        z.stage = 'audition'; z.next = null; z.wait = null; s.pending = [];
+        const N = moveNeed502(); out.short = N.short > 0;
+        const m0 = M.privateCash;
+        signF502(z, true);
+        const m = s.family17?.familyMove;
+        out.part = m ? m.participants.map(id => living(id)?.role) : null;
+        out.payers = m ? m.parts.map(p => living(p.payer)?.role) : null;
+        const row = idolRows354(z).find(x => x.label === U354.rows.debt);
+        out.row = row && row.value; out.rowWant = money354(z.fr502.loan * fxRate86('kr', s.country));
+        // Переезд сорвался (родителю на дату отъезда не хватило: отложенное 415 потеряно) — заём уходит обратно.
+        const dep = z.fr502.dep; out.dep = dep && dep.v > 0;
+        if (s.fix415?.mv) { release415(s); }
+        s.family17.familyMove = null; s.clock.tasks = s.clock.tasks.filter(t => t.kind !== 'familyMove17');
+        const before = M.privateCash; __month();
+        out.refund = z.stage === 'none' && z.fr502.st === 'fail' && Math.abs((before - M.privateCash) - Math.min(before, dep.v)) < 1 && !!__log(/^Переезд не состоялся/);
+        // ж) Кто-то из семьи на заработках (410): 420 переезд не начнёт — «Подписать» серые с причиной заранее.
+        {
+          s.country = 'ru'; const k = __kid(14); k.M.privateCash = c().cost * 5;
+          s.idol = null; s.pending = []; fScout502(s.clock.ticks); const z2 = s.idol;
+          if (z2) { z2.stage = 'audition'; z2.next = null; z2.wait = null; s.pending = []; }
+          const e410 = window.episode410, f420 = window.__fix420On;
+          window.__fix420On = 1; window.episode410 = (p) => p && p.id === k.F.id;
+          try { push354('fau04'); const w4 = __open('fau04'); out.ofw = w4 && w4.o.slice(0, 2).map(o => ({ d: o.disabled, h: o.hidden, why: o.why })); }
+          finally { window.episode410 = e410; window.__fix420On = f420; if ($('#modal').open) closeModal(); s.pending = []; }
+        }
+        // г) Взрослый шоу-путь: подсказка у «Подать заявку» без «разговора дома».
+        __adult(21); s.country = 'us'; s.idol = null; s.pending = []; C502.show.p = 1; adultScout502(s.clock.ticks);
+        const w = __open('wau01'); out.hint = w && w.o[0].hint;
+        out.bad = __bad();
+        return out;
+      });
+      check(!r2.error && r2.short && r2.part && !r2.part.includes('Отец') && !r2.payers.includes('Отец'), '7. папа под стражей: с семьёй не едет и за переезд не платит', r2);
+      check(!r2.error && r2.row === r2.rowWant, '7. карточка: заём на переезд — в деньгах страны, где вы сейчас', r2);
+      check(!r2.error && r2.dep && r2.refund, '7. переезд сорвался — заём агентства уходит из кошелька родителя обратно (денег из ниоткуда нет)', r2);
+      check(!r2.error && r2.ofw && r2.ofw[0].d && /заработках/.test(r2.ofw[0].why || '') && (r2.ofw[1].h || r2.ofw[1].d), '7. папа на заработках за границей: «Подписать» серая с причиной заранее (420 переезд не начнёт)', r2.ofw);
+      check(!r2.error && r2.hint && !/дома/.test(r2.hint), '7. взрослому кастингу — подсказка без «разговора дома»', r2.hint);
+      check(!r2.error && r2.bad.length === 0, '7. NaN нет (стража)', r2.bad);
+      check(e2.length === 0, '7. без ошибок страницы (стража)', e2);
+      await ctx2.close();
+
+      const { pg: pg3, ctx: ctx3, errors: e3 } = await page(browser, { seed: 5030, country: 'kr', gender: 'm' });
+      const r3 = await ev(pg3, () => {
+        const out = {};
+        __adult(22); try { thought277.auto.base = 0; } catch (e) {}
+        const run = (setup) => {
+          const z = __artist({ p0: .9, sk: 'svc502|' + s.clock.ticks }); z.g.t0 -= 20; z.debt = 0;
+          endArtist354(z, 'disband', null); s.pending = []; z.ks502.done = 1; startSolo502(z, 'solo', s.clock.ticks);
+          __month();
+          const T = s.clock.ticks; s.news333 ??= { v: 333 }; setup(T, z);
+          const pred = []; for (let k = 1; k <= 8; k++) pred.push(at27514(k, () => inc354(s.clock.ticks, z)));
+          const hrs = []; for (let k = 1; k <= 8; k++) hrs.push(at27514(k, () => hours354(s.clock.ticks)));
+          const got = [], gh = []; for (let k = 1; k <= 8; k++) { const e0 = z.earn || 0; gh.push(hours354(s.clock.ticks + 1)); __month(); got.push(Math.round(((z.earn || 0) - e0) * 100) / 100); }
+          return { pred, got, hrs, gh, same: pred.every((x, i) => Math.abs(x - got[i]) < .02), sameH: hrs.every((x, i) => x === gh[i]), stage: z.stage, why: z.end?.why };
+        };
+        // д) Служба началась, договор кончается во время неё: прогноз видит продление на месяцы службы.
+        out.a = run((T, z) => { s.news333.dr = { serve: { t0: T, m: 4, cc: 'kr', pay: 0 } }; s.news333.young = 1; z.solo.until = T + 2; z.contract.until = T + 2; });
+        s.news333.dr = {};
+        // е) Повестка (план, служба ещё не началась): прогноз и месяц одинаково не платят за месяцы службы.
+        out.b = run((T, z) => { s.news333.dr = { plan: { k: 'draft', t0: T + 2, m: 18, cc: 'kr', pay: 0, until: T + 1 } }; s.news333.young = 1; z.solo.until = T + 40; z.contract.until = T + 40; });
+        out.bad = __bad();
+        return out;
+      });
+      check(!r3.error && r3.a.same && r3.a.got.some(v => v > 0) && r3.a.got.slice(0, 3).every(v => v === 0), '7. сольный артист на службе: прогноз = месяц через конец договора во время службы', r3.a);
+      check(!r3.error && r3.b.same && r3.b.got.slice(2).every(v => v === 0) && r3.b.got[0] > 0, '7. повестка (план службы): прогноз и месяц одинаково не платят за месяцы службы', r3.b);
+      check(!r3.error && r3.a.sameH && r3.b.sameH, '7. часы сольного артиста в неделе — прогноз = месяц', { a: [r3.a.hrs, r3.a.gh], b: [r3.b.hrs, r3.b.gh] });
+      check(!r3.error && r3.bad.length === 0, '7. NaN нет (служба)', r3.bad);
+      check(e3.length === 0, '7. без ошибок страницы (служба)', e3);
+      await ctx3.close();
     }
   } finally { await browser.close(); }
   console.log(`\n${pass} ok, ${fail} FAIL`);
