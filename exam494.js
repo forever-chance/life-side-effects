@@ -25,7 +25,7 @@
 // window.__exam494On (без флага s побайтово как без файлов).
 const B494={};
 for(const k of ['autonomousMonth','examScore320','examMonth320','schedule23','week276','licenseMenu295','license295',
- 'actionCatalog24','transformLife274','start'])
+ 'actionCatalog24','transformLife274','start','items27576','prepWhy299'])
  if(typeof window[k]==='function')B494[k]=window[k];
 const C494=cfg494,X494=T494;
 // Семейные окна других сборок (cfg478.fam) ждут окна 494.
@@ -64,6 +64,29 @@ function row494(cc){try{return typeof examRow320==='function'?examRow320(cc):(st
 function bm494(){return Number.isInteger(s.birthMonth)?s.birthMonth:0;}
 function name494(cc){return X494.cc[cc]||X494.cc.kr;}
 function pct494(p){return typeof pct436==='function'?pct436(p,{fine:true}):Math.round(p*100)+'%';}
+// 494 по проверке: взрослый платит сам — хватает ли на счёте (expenseParts23 у взрослого не смотрит на деньги).
+function canPay494(v){try{return fin494(s.age)>=18?fin494(s.cash)+1e-6>=v:!!(typeof expenseParts23==='function'&&expenseParts23(v));}catch(e){return false;}}
+// Где герой: служба, стража, лечение 281, языковая программа — подготовка не идёт, часов нет, экзамен ждёт.
+const away494Why=['service','jail','hospital','lang'];
+function away494(t=t494()){try{const A=typeof heroAway416==='function'?heroAway416(t):null;return A&&away494Why.includes(A.why)?A:null;}catch(e){return null;}}
+function fx494(a,b){try{if(!a||a===b)return 1;const r=typeof fxRate86==='function'?fxRate86(a,b):1;return Number.isFinite(r)&&r>0?r:1;}catch(e){return 1;}}
+// Предоплата (как 27573): курс, который ещё не начался (бросили в тот же месяц, что оплатили), — оплату вернут тем,
+// кто платил (по журналу семьи payExpense23), запись журнала уходит; начался — не вернут.
+function led494(key){const L=s?.family17?.ledger;return key&&Array.isArray(L)?L.find(e=>e&&e.key==='expense23:'+key)||null:null;}
+function backInfo494(key){
+ const e=led494(key);if(!e||!Array.isArray(e.parts))return null;
+ const cc=e.country||s.country,sum=e.parts.reduce((n,a)=>n+fin494(a.amount)*fx494(cc,s.country),0);
+ return sum>0?{e,parts:e.parts,cc,sum}:null;
+}
+function backWho494(I){try{return typeof backTo27573==='function'?backTo27573(I):'';}catch(e){return '';}}
+function refund494(I){
+ if(!I)return '';
+ if(typeof refund27573==='function')refund27573(I);
+ else for(const a of I.parts){const amt=fin494(a.amount);const p=a.payer!=='player'&&typeof living==='function'?living(a.payer):null;if(p)p.privateCash=fin494(p.privateCash)+amt*fx494(I.cc,p.country);else s.cash=fin494(s.cash)+amt*fx494(I.cc,s.country);}
+ const f=s.family17;if(f&&Array.isArray(f.ledger))f.ledger=f.ledger.filter(x=>x!==I.e);
+ const T=typeof prepaid27573T==='object'?prepaid27573T:null;
+ return fill494(T?.logBack||' Оплату — {M} — вернули{W}.',{M:money494(I.sum),W:backWho494(I)});
+}
 
 // ---------- 1. Последний год перед экзаменом ----------
 function schoolCc494(){const cc=s?.school?.country||s?.country;return C494.cc[cc]?cc:null;}
@@ -102,20 +125,38 @@ function buyCram494(){
  const N=name494(q.cc);
  const go=()=>{
   const r=cramQuote494();if(!r||cramWhy494(r))return;
-  if(typeof payExpense23!=='function'||!payExpense23(r.v,N.cram,'exam494:cram:'+t494()))return toast&&toast(fill494(X494.menu.noMoney,{C:N.cram})+'.');
-  zw494().cram={cc:r.cc,from:t494(),until:r.e,paid:r.v,t:t494()};
+  const key='exam494:cram:'+t494();
+  if(typeof payExpense23!=='function'||!payExpense23(r.v,cap494(N.cram),key))return toast&&toast(fill494(X494.menu.noMoney,{C:N.cram})+'.');
+  zw494().cram={cc:r.cc,from:t494(),until:r.e,paid:r.v,t:t494(),key};
   rec494(fill494(X494.menu.recCram,{C:cap494(N.cram)}),fill494(X494.menu.recCramText,{H:r.C.hours,X:money494(r.v)}));
  };
  if(typeof gate276==='function'&&!gate276({label:X494.menu.week,hours:q.C.hours,area:'study',go,back:examMenu494}))return false;
  go();save();render();return true;
 }
 function cap494(x){x=String(x||'');return x.charAt(0).toUpperCase()+x.slice(1);}
+// Бросить курс: часы освобождаются, прибавка к баллу — за пройденные месяцы (until — прошлый месяц); не начался — возврат.
+function cramQuit494(){
+ const c=z494()?.cram;if(!c||!cramOn494())return null;
+ return {c,back:t494()===c.from?backInfo494(c.key||'exam494:cram:'+c.from):null};
+}
+function quitCram494(){
+ const I=cramQuit494();if(!I)return false;
+ let add='';
+ if(I.back){add=refund494(I.back);delete s.exam494.cram;}
+ else{I.c.until=t494()-1;I.c.quit=t494();}
+ rec494(X494.menu.recQuit,X494.menu.recQuitText+add);
+ save();render();return true;
+}
 function examMenu494(){
  const e=examAt494(),cc=schoolCc494();if(e==null||!cc)return;
  const N=name494(cc),q=cramQuote494(),why=cramWhy494(q),C=C494.cc[cc].cram;
  const left=e-t494(),M=typeof years==='function'&&left>=12?years(Math.floor(left/12)):left+' мес.';
  const z=z494(),opts=[];
- if(z?.cram&&z.cram.until>=t494())opts.push({label:fill494(X494.menu.cramOn,{C:cap494(N.cram),D:typeof sinceMonth273==='function'?sinceMonth273(z.cram.from):''}),disabled:true,why:X494.menu.done,fn:()=>{}});
+ if(z?.cram&&z.cram.until>=t494()){
+  opts.push({label:fill494(X494.menu.cramOn,{C:cap494(N.cram),D:typeof sinceMonth273==='function'?sinceMonth273(z.cram.from):''}),disabled:true,why:X494.menu.done,fn:()=>{}});
+  const I=cramQuit494();
+  if(I)opts.push({label:X494.menu.quit,hint:I.back?fill494(X494.menu.quitHintBack,{M:money494(I.back.sum),W:backWho494(I.back)}):X494.menu.quitHint,noTry351:true,fn:quitCram494});
+ }
  else opts.push({label:fill494(X494.menu.cram,{C:cap494(N.cram),X:q?money494(q.v):''}),hint:fill494(X494.menu.cramHint,{H:C.hours,M:q?q.months+' мес.':'',B:C.bonus}),disabled:!!why,why,fn:buyCram494});
  if(typeof schoolHub320==='function')opts.push({label:X494.menu.prep,fn:schoolHub320});
  opts.push({label:X494.menu.back,fn:()=>{}});
@@ -123,14 +164,20 @@ function examMenu494(){
 }
 
 // Часы недели: курс, год пересдачи, подготовка к госслужбе.
+// 494 по проверке: часы складываются (курс, пересдача и госслужба могут идти вместе); пересдача и госслужба — не на
+// службе, не под стражей, не в больнице и не на языковой программе (подготовка там не идёт, как и месяцы госслужбы).
 function hours494(){
  if(!on494()||!s)return {h:0};
  const z=z494();if(!z)return {h:0};
- const T=t494();
- if(cramOn494(T))return {h:C494.cc[z.cram.cc].cram.hours,label:X494.menu.week};
- if(z.re?.st==='on')return {h:C494.re.hours,label:X494.menu.week};
- if(z.cv?.st==='prep'&&z.cv.cc===s.country)return {h:C494.cc[z.cv.cc].civ.hours,label:X494.civ.week};
- return {h:0};
+ const T=t494(),parts=[];
+ if(cramOn494(T))parts.push({k:'cram',h:C494.cc[z.cram.cc].cram.hours,label:X494.menu.week,area:'study',lighten:X494.menu.lighten});
+ const re=z.re?.st==='on',cv=z.cv?.st==='prep'&&z.cv.cc===s.country&&!!C494.cc[z.cv.cc];
+ if((re||cv)&&!away494(T)){
+  if(re)parts.push({k:'re',h:C494.re.hours,label:X494.menu.week,area:'study',lighten:X494.fail.reLighten});
+  if(cv)parts.push({k:'civ',h:C494.cc[z.cv.cc].civ.hours,label:X494.civ.week,area:'plans',lighten:X494.civ.lighten});
+ }
+ if(!parts.length)return {h:0};
+ return {h:parts.reduce((n,p)=>n+p.h,0),label:parts[0].label,area:parts[0].area,lighten:parts[0].lighten,parts};
 }
 if(B494.schedule23)schedule23=function(...a){
  const q=B494.schedule23.apply(this,a);
@@ -145,7 +192,7 @@ if(B494.week276)week276=function(...a){
    const i=w.lines.findIndex(l=>l.key==='other');
    if(i>=0){const rest=fin494(w.lines[i].hours)-H.h;if(Math.abs(rest)<.05)w.lines.splice(i,1);else w.lines[i].hours=rest;}
    const j=w.lines.findIndex(l=>l.kind==='commitment'&&l.key!=='work'&&l.key!=='study');
-   w.lines.splice(j<0?w.lines.length:j,0,{key:'exam494',label:H.label,hours:H.h,kind:'commitment',lighten:'',area:'plans'});
+   w.lines.splice(j<0?w.lines.length:j,0,{key:'exam494',label:H.label,hours:H.h,kind:'commitment',lighten:H.lighten||'',area:H.area||'plans'});
   }
  }catch(e){console.error(e);}
  return w;
@@ -156,7 +203,7 @@ function bonus494(cc){
  const z=z494();if(!z)return 0;
  const T=t494();let b=0;
  const reOn=z.re?.st==='on'&&z.re.cc===cc;
- if(z.cram&&z.cram.cc===cc&&T<=z.cram.until+1){
+ if(z.cram&&z.cram.cc===cc&&!fin494(z.reN)){ /* 494 по проверке: курс — к первому экзамену, и брошенный — за пройденные месяцы */
   const C=C494.cc[cc].cram,m=Math.max(0,Math.min(T,z.cram.until)-z.cram.from+1);
   b+=C.bonus*Math.min(1,m/C.full);
  }
@@ -182,7 +229,16 @@ function waits494(){
 }
 const famRe494=/(289|291|298|300|303|307|311|324|338|339|363|410|445|446|447|452)$|^(kid|move)2781$|^(ask|board)342$/;
 function famWaits494(){return (s?.pending||[]).some(q=>famRe494.test(String(q?.type||'')))||(s?.director277?.g?.held||[]).some(h=>famRe494.test(String(h?.q?.type||'')));}
-function push494(q){if(waits494())return false;s.pending.push(q);return true;}
+// 494 по проверке: окно «После экзамена» не теряется из-за сцены последнего года, которая ещё ждёт в очереди или у
+// шлюза (устаревшая сцена при показе снимается сама); второе такое же окно — нет.
+// Поле node — чтобы шлюз 277b различал окна 494 (same277 сравнивает node, а не k): иначе любое окно 494 в очереди
+// снимало бы отложенное у шлюза как «то же событие».
+function push494(q){
+ const same=x=>!!x&&x.type==='exam494'&&(q.k!=='fail'||x.k==='fail');
+ if((s?.pending||[]).some(same)||(s?.director277?.g?.held||[]).some(h=>same(h?.q)))return false;
+ q.node=q.node||[q.k,q.sc??q.n??q.y??'',fin494(q.t)].join('|');
+ s.pending.push(q);return true;
+}
 function addTo494(head,text){
  const e=s.log?.[0];if(!e||e===head||!text)return;
  e.text=String(e.text||'').trim()+' '+text;
@@ -203,6 +259,9 @@ function afterExam494(f,head){
 function retake494(){
  const z=z494(),R=z?.re;if(!R||R.st!=='on'||!s.school)return;
  if(t494()<R.at||s.clock.month!==row494(R.cc)[1])return;
+ // 494 по проверке: на службе 333, под стражей, в больнице, на языковой программе — пересдача на год позже.
+ const A=away494();
+ if(A){R.at=nextExam494(R.cc);R.post=fin494(R.post)+1;rec494(X494.fail.recPost,fill494(X494.fail.recPostText,{W:A.text||'не дома',D:when494(R.at)}));return;}
  const old=s.school.final320,r=examScore320(s,true);
  s.school.final320={score:r.score,s:r.s,t:t494(),cc:R.cc,y:s.year,re494:R.n,prev:old?.score??null};
  R.st='done';z.res=t494();
@@ -224,6 +283,39 @@ if(B494.examMonth320)examMonth320=function(...a){
  return out;
 };
 function nextExam494(cc){const M=row494(cc)[1],T=t494();for(let k=1;k<=13;k++)if(cal494(T+k).month===M)return T+k;return T+12;}
+// 494 по проверке: «Год подготовки» 299 — та же пересдача; вместе с годом 494 не идёт (бонусы не складываются).
+function prepBusy494(){
+ try{const x=s?.path16,pr=x?.prep299;
+  return (s?.clock?.tasks||[]).some(t=>t&&t.kind==='prep299'&&!['cancelled','completed'].includes(t.state))||!!(pr&&t494()<fin494(pr.until));}catch(e){return false;}
+}
+if(B494.prepWhy299)prepWhy299=function(p,...r){
+ const w=B494.prepWhy299.call(this,p,...r);
+ try{if(w===''&&on494()&&s&&z494()?.re?.st==='on')return X494.fail.prepBusy;}catch(e){}
+ return w;
+};
+// Подготовку к пересдаче можно бросить (меню, «Обязательства»): пересдачи не будет; не начавшийся год — оплату курсов
+// вернут, и попытка не считается.
+function reQuit494(){
+ const R=z494()?.re;if(!R||R.st!=='on')return null;
+ const fresh=t494()===R.t0;
+ return {R,fresh,back:fresh&&R.key?backInfo494(R.key):null};
+}
+function quitRe494(){
+ const I=reQuit494();if(!I)return false;
+ const z=s.exam494,R=I.R;
+ R.st='quit';R.tq=t494();
+ let add='';
+ if(I.fresh){z.reN=Math.max(0,fin494(z.reN)-1);if(I.back)add=refund494(I.back);}
+ rec494(X494.fail.recReQuit,X494.fail.recReQuitText+add);
+ save();render();return true;
+}
+function reMenu494(){
+ const I=reQuit494();if(!I)return;
+ const R=I.R,N=name494(R.cc);
+ const opts=[{label:X494.fail.reQuit,hint:I.back?fill494(X494.menu.quitHintBack,{M:money494(I.back.sum),W:backWho494(I.back)}):X494.fail.reQuitHint,noTry351:true,fn:quitRe494},
+  {label:X494.menu.back,fn:()=>{}}];
+ show(X494.fail.reFind,fill494(X494.fail.reMenuText,{E:cap494(N.exam),D:when494(R.at),H:C494.re.hours}),opts);
+}
 
 // ---------- 4. Экзамен на госслужбу ----------
 function civCc494(){const cc=s?.country;return C494.cc[cc]?cc:null;}
@@ -237,14 +329,28 @@ function civP494(cc){
  if(cv&&cv.cc===cc&&fin494(cv.course,-1)>=t494())p+=C.course;
  return Math.round(cl494(p,.001,.9)*1000)/1000;
 }
+// 494 по проверке: допуск к госслужбе уже есть (прежний путь 295) — второй раз не сдают; прежняя заявка на допуск
+// ещё идёт — окно 295 показывает её; экзамен сдают на языке страны (тот же порог, что у места потом); диплом другой
+// страны сначала признают (310) — иначе место, которое дадут по экзамену, не взять.
+function hasLic494(cc){return !!s?.path16?.licenses?.includes('civil:'+cc);}
+function liveLic494(cc){return (s?.clock?.tasks||[]).some(t=>t&&t.kind==='pathLicense'&&t.profession==='civil'&&t.country===cc&&!['completed','cancelled'].includes(t.state));}
+function civLang494(cc){
+ try{const p=typeof profession16==='function'?profession16('civil'):null,l=(typeof country16!=='undefined'&&country16[cc]||[])[0];
+  if(!p||!l||typeof level16!=='function'||level16(l)>=p.language)return '';
+  const nm=String((typeof lang16!=='undefined'&&lang16[l])||l);
+  return fill494(X494.civ.noLang,{L:nm.charAt(0).toLowerCase()+nm.slice(1)+(typeof cefr16!=='undefined'&&cefr16[p.language]?' '+cefr16[p.language]:'')});}catch(e){return '';}
+}
+function civRecog494(cc){try{const p=typeof profession16==='function'?profession16('civil'):null;return p&&typeof dipNeed310==='function'&&dipNeed310(p,cc)?X494.civ.noRecog:'';}catch(e){return '';}}
 function civWhy494(cc){
  const C=C494.cc[cc].civ,cv=z494()?.cv,a=fin494(s.age);
  if(cv&&cv.cc===cc&&cv.st==='done')return X494.civ.passed;
+ if(hasLic494(cc))return X494.civ.hasLic;
  if(a<C.age[0]||a>C.age[1])return fill494(X494.civ.noAge,{A:C.age[0],B:C.age[1]});
  if(C.tries&&cv&&cv.cc===cc&&fin494(cv.n)>=C.tries)return X494.civ.noTries;
  if(!civDip494(cc))return X494.civ.noDip;
- return '';
+ return civLang494(cc)||civRecog494(cc);
 }
+function civRedirect494(id,cc){return id==='civil'&&on494()&&!!s&&cc===s.country&&!!C494.cc[cc]&&!hasLic494(cc)&&!liveLic494(cc);}
 function startCiv494(){
  const cc=civCc494();if(!cc)return false;
  const C=C494.cc[cc].civ,a=fin494(s.age);
@@ -259,22 +365,24 @@ function startCiv494(){
 }
 function civCourseQuote494(cc){
  const C=C494.cc[cc].civ,v=Math.round(cost494()*C.fee);
- let ok=false;try{ok=!!(typeof expenseParts23==='function'&&expenseParts23(v));}catch(e){ok=false;}
- return {v,ok,C};
+ return {v,ok:canPay494(v),C};
 }
 function buyCivCourse494(){
  const cc=civCc494(),cv=z494()?.cv;if(!cc||!cv||cv.st!=='prep'||cv.cc!==cc)return false;
  const q=civCourseQuote494(cc);
  if(fin494(cv.course,-1)>=t494()||!q.ok)return false;
- if(typeof payExpense23!=='function'||!payExpense23(q.v,X494.civ.recCourse,'exam494:civc:'+t494())){toast&&toast(fill494(X494.menu.noMoney,{C:X494.civ.recCourse.toLowerCase()})+'.');return false;}
- cv.course=t494()+12;
+ const key='exam494:civc:'+t494();
+ if(typeof payExpense23!=='function'||!payExpense23(q.v,X494.civ.recCourse,key)){toast&&toast(fill494(X494.menu.noMoney,{C:X494.civ.recCourse.toLowerCase()})+'.');return false;}
+ cv.course=t494()+12;cv.ck=key;cv.cq=t494();
  rec494(X494.civ.recCourse,fill494(X494.civ.recCourseText,{X:money494(q.v)}),'Работа');
  save();render();return true;
 }
 function quitCiv494(){
  const cv=z494()?.cv;if(!cv||cv.st!=='prep')return false;
  cv.st='quit';cv.tq=t494();
- rec494(X494.civ.recQuit,fill494(X494.civ.recQuitText,{N:yrsG494(cv.m)}),'Работа');
+ // Курсы, оплаченные в этом же месяце, ещё не начались — оплату вернут (как 27573).
+ let add='';if(cv.ck&&cv.cq===t494()){const I=backInfo494(cv.ck);if(I){add=refund494(I);cv.course=-1;}}
+ rec494(X494.civ.recQuit,fill494(X494.civ.recQuitText,{N:yrsG494(cv.m)})+add,'Работа');
  save();render();return true;
 }
 function civMenu494(){
@@ -284,11 +392,11 @@ function civMenu494(){
  const mon=typeof monthIn273!=='undefined'&&typeof months!=='undefined'?monthIn273[months[C.month]]||String(months[C.month]).toLowerCase():'';
  const st=mine&&mine.st==='prep'?fill494(X494.civ.prepNow,{N:yrs494(mine.m),P:pct494(p)}):fill494(X494.civ.prepNot,{P:pct494(p)});
  if(!mine||mine.st!=='prep'){
-  const no=mine?.st==='done'?X494.civ.passed:(fin494(s.age)<18||fin494(s.age)>C.age[1])?fill494(X494.civ.noAge,{A:C.age[0],B:C.age[1]}):(C.tries&&mine&&fin494(mine.n)>=C.tries)?X494.civ.noTries:'';
+  const no=mine?.st==='done'?X494.civ.passed:hasLic494(cc)?X494.civ.hasLic:(fin494(s.age)<18||fin494(s.age)>C.age[1])?fill494(X494.civ.noAge,{A:C.age[0],B:C.age[1]}):(C.tries&&mine&&fin494(mine.n)>=C.tries)?X494.civ.noTries:'';
   opts.push({label:fill494(X494.civ.start,{H:C.hours}),hint:fill494(X494.civ.startHint,{M:mon}),disabled:!!no,why:no,fn:startCiv494});
  }else{
   const q=civCourseQuote494(cc),on=fin494(mine.course,-1)>=t494();
-  opts.push({label:on?fill494(X494.civ.courseOn,{D:typeof untilMonth273==='function'?untilMonth273(mine.course):''}):fill494(X494.civ.course,{X:money494(q.v)}),hint:fill494(X494.civ.courseHint,{B:Math.round(C.course*1000)/10,P:pct494(Math.min(.9,p+(on?0:C.course)))}),disabled:on||!q.ok,why:on?'':fill494(X494.menu.noMoney,{C:'курсы'}),fn:buyCivCourse494});
+  opts.push({label:on?fill494(X494.civ.courseOn,{D:typeof untilMonth273==='function'?untilMonth273(mine.course):''}):fill494(X494.civ.course,{X:money494(q.v)}),hint:fill494(X494.civ.courseHint,{B:Math.round(C.course*1000)/10,P:pct494(Math.min(.9,p+(on?0:C.course)))}),disabled:on||!q.ok,why:on?'':q.ok?'':fill494(X494.menu.noMoney,{C:'курсы'}),fn:buyCivCourse494});
   opts.push({label:X494.civ.quit,fn:quitCiv494});
  }
  opts.push({label:X494.civ.back,fn:()=>{}});
@@ -296,22 +404,24 @@ function civMenu494(){
 }
 // Прежний путь допуска 295 к госслужбе в этих странах — сюда.
 if(B494.licenseMenu295)licenseMenu295=function(id,cc,...r){
- if(id==='civil'&&on494()&&s&&cc===s.country&&C494.cc[cc])return civMenu494();
+ if(civRedirect494(id,cc))return civMenu494();
  return B494.licenseMenu295.call(this,id,cc,...r);
 };
 if(B494.license295)license295=function(id,cc,...r){
- if(id==='civil'&&on494()&&s&&cc===s.country&&C494.cc[cc]){civMenu494();return false;}
+ if(civRedirect494(id,cc)){civMenu494();return false;}
  return B494.license295.call(this,id,cc,...r);
 };
 function civOffer494(cc){
  const P=typeof profession16==='function'?profession16('civil'):null;if(!P||typeof path16!=='function')return null;
  const x=path16(),city=typeof residenceCity==='function'?residenceCity():'',T=t494();
  if(!x.licenses.includes('civil:'+cc))x.licenses.push('civil:'+cc);
- let w=0;try{w=fin494(vacancyWage97(cc,city));}catch(e){w=fin494(countries[cc]?.wage)/12;}
+ let w=0;try{w=fin494(vacancyWage97(cc,city));}catch(e){w=0;}
+ if(!(w>0))w=fin494(countries[cc]?.wage); /* 494 по проверке: зарплата вакансии — в год, как vacancyWage97 */
  const salary=Math.max(1,Math.round(w*fin494(P.salary,1)*C494.civPay));
  const v={id:'vac-exam494-'+T,profession:'civil',title:name494(cc).vac,employer:X494.civ.employer,country:cc,city,area:s.housing?.area,
   format:'near',language:(typeof country16!=='undefined'&&country16[cc]||[])[0],allowedCountries:[cc],salary,salaryFull28:salary,fraction28:1,
-  hours28:40,fullHours28:40,source:X494.civ.source,contract45:'permanent',experience45:0,exam494:1};
+  hours28:40,fullHours28:40,source:X494.civ.source,contract45:'permanent',experience45:0,exam494:1,
+  minSkill23:0}; /* 494 по проверке: сданный экзамен и есть подготовка — место не требует навыка направления */
  x.jobApplications.push({id:'exam494-'+T,vacancy:v,status:'offered',expires:T+3,exam494:1});
  return v;
 }
@@ -339,7 +449,7 @@ function month494(){
   const P=C494.cc[schoolCc494()].press;
   fat494(P.fat+(cramOn494(T)?1:0));
   if(h494('mood|'+T)<P.p)mood494(-1);
-  scene494(T);
+  if(e>T)scene494(T); /* 494 по проверке: в месяц экзамена сцен нет — его окно «После экзамена» */
  }
  // 4. Подготовка к госслужбе.
  const cv=z.cv;
@@ -348,7 +458,7 @@ function month494(){
   if(!away){cv.m=fin494(cv.m)+1;fat494(C494.civFat);}
   const C=C494.cc[cv.cc].civ,d=cal494(T);
   if(fin494(s.age)>C.age[1]){cv.st='end';rec494(X494.civ.recEnd,fill494(X494.civ.recEndText,{C:name494(cv.cc).civ}),'Работа');return;}
-  if(d.month===C.month&&cv.lastY!==d.year&&cv.m>=C494.civMin&&!civWhy494(cv.cc)&&!waits494())push494({type:'exam494',k:'civ',t:T,y:d.year,cc:cv.cc});
+  if(d.month===C.month&&cv.lastY!==d.year&&cv.m>=C494.civMin&&!away&&!civWhy494(cv.cc)&&!waits494())push494({type:'exam494',k:'civ',t:T,y:d.year,cc:cv.cc});
  }
 }
 if(B494.autonomousMonth)autonomousMonth=function(...a){
@@ -374,11 +484,34 @@ if(B494.actionCatalog24)actionCatalog24=function(...a){
  try{
   if(on494()&&s&&!s.dead&&Array.isArray(list)){
    if(examAt494()!=null)list.push({id:'exam494',group:'Учёба',label:X494.menu.find,keywords:'экзамен сунын гаокао хагвон коучинг подготовка',reason:'',fn:()=>examMenu494()});
+   if(z494()?.re?.st==='on')list.push({id:'re494',group:'Учёба',label:X494.fail.reFind,keywords:'пересдача экзамен подготовка сунын гаокао ронин',reason:'',fn:()=>reMenu494()});
    const cc=civCc494();
    if(cc&&fin494(s.age)>=18)list.push({id:'civ494',group:'Работа',label:X494.civ.find,keywords:'госслужба экзамен чиновник upsc',reason:'',fn:()=>civMenu494()});
   }
  }catch(e){console.error(e);}
  return list;
+};
+
+// «Обязательства» 275.76: курс, год пересдачи и подготовка к госслужбе — строками с выходом (часы — те же, что в неделе).
+if(B494.items27576)items27576=function(...a){
+ const out=B494.items27576.apply(this,a);
+ try{
+  if(!Array.isArray(out)||!on494()||!s||out.some(it=>it&&String(it.key).startsWith('exam494')))return out;
+  const H=hours494();if(!(H.h>0))return out;
+  const z=z494();
+  for(const P of H.parts||[]){
+   const parts=[typeof commit27576T!=='undefined'&&commit27576T.hours?commit27576T.hours.replace('{H}',String(Math.round(P.h))):P.h+' ч/нед.'];
+   let it=null;
+   if(P.k==='cram'){const cc=z.cram.cc;it={label:X494.menu.week,gives:fill494(X494.menu.gives,{B:C494.cc[cc].cram.bonus}),lost:[X494.menu.lost],exit:{label:X494.menu.quit,fn:quitCram494}};}
+   else if(P.k==='re'){it={label:X494.fail.reFind,gives:fill494(X494.fail.reGives,{D:when494(z.re.at),B:C494.re.bonus+(z.re.course?C494.re.course:0)}),lost:[X494.fail.reLost],exit:{label:X494.fail.reQuit,fn:quitRe494}};}
+   else if(P.k==='civ'){it={label:X494.civ.week,gives:X494.civ.gives,lost:[X494.civ.lost],exit:{label:X494.civ.quit,fn:quitCiv494}};}
+   if(!it)continue;
+   Object.assign(it,{key:'exam494'+P.k,hours:P.h,inc:0,out:0,parts});
+   it.hint=[...parts,'выход: '+it.exit.label.toLowerCase()].join(' · ');
+   out.push(it);
+  }
+ }catch(e){console.error(e);}
+ return out;
 };
 
 // ---------- Окна ----------
@@ -416,14 +549,15 @@ function failWin494(q){
  const f=s.school?.final320,z=z494();
  if(!f||!C494.cc[q.cc]||t494()-fin494(q.t)>C494.fail.wait||z.re?.st==='on')return skip494(q);
  const N=name494(q.cc),C=C494.cc[q.cc],R=C494.re,at=nextExam494(q.cc),D=when494(at),n=fin494(z.reN);
- const noRe=n>=R.max?X494.fail.reNo:'';
+ const noRe=n>=R.max?X494.fail.reNo:prepBusy494()?X494.fail.reBusy:'';
  const price=Math.round(cost494()*C.cram.fee*R.months);
- let can=false;try{can=!!(typeof expenseParts23==='function'&&expenseParts23(price));}catch(e){can=false;}
+ const can=canPay494(price);
  const startRe=course=>wrap494(q,()=>{
   const go=()=>{
-   if(course&&(typeof payExpense23!=='function'||!payExpense23(price,N.reWho,'exam494:re:'+t494())))return toast&&toast(fill494(X494.fail.reMoney,{X:money494(price)})+'.');
+   const key='exam494:re:'+t494();
+   if(course&&(typeof payExpense23!=='function'||!payExpense23(price,fill494(X494.fail.rePurpose,{W:N.reWho}),key)))return toast&&toast(fill494(X494.fail.reMoney,{X:money494(price)})+'.');
    const zz=zw494();zz.reN=fin494(zz.reN)+1;
-   zz.re={cc:q.cc,at,n:zz.reN,st:'on',course:!!course,t0:t494()};
+   zz.re={cc:q.cc,at,n:zz.reN,st:'on',course:!!course,t0:t494(),...(course?{key}:{})};
    rec494(X494.fail.recRe,fill494(X494.fail.recReText,{W:N.re,D}));
   };
   if(typeof gate276==='function'&&!gate276({label:X494.menu.week,hours:R.hours,area:'study',go}))return;
@@ -448,7 +582,7 @@ function civWin494(q){
   if(ok){
    cv.st='done';cv.tp=t494();
    const v=civOffer494(q.cc);
-   rec494(X494.civ.recPass,fill494(X494.civ.recPassText,{N:yrsG494(cv.m),C:N.civ,J:v?v.title:'',M:v?money494(v.salary):''}),'Работа');
+   rec494(X494.civ.recPass,fill494(X494.civ.recPassText,{N:yrsG494(cv.m),C:N.civ,J:v?v.title:'',M:v?money494(v.salary/12):''}),'Работа');
    mood494(4);
   }else{
    const L=X494.civ.failLines;

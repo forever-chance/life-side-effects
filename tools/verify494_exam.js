@@ -13,6 +13,11 @@
 //  6. Госслужба: подготовка годами, шанс растёт, окно в месяц экзамена; число на кнопке = исход; сдали — допуск и
 //     предложение места; прежний допуск 295 к госслужбе ведёт сюда.
 //  7. Прогноз = факт после оплаты курсов (thought277.auto.base = 0).
+//  8. По проверке: место по сданному экзамену берут и без навыка направления (диплом другого направления); в записи —
+//     зарплата в месяц; допуск 295 уже есть или заявка идёт — окно 295; язык; взрослый без денег — курсы серые;
+//     курс и пересдачу можно бросить (не начались — оплату вернут тем, кто платил, журнал семьи без записи); «Год
+//     подготовки» 299 и пересдача 494 не складываются; на службе — часов нет, пересдача на год позже; в месяц экзамена
+//     сцен нет, окно «После экзамена» не теряется из-за сцены у шлюза.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -28,6 +33,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 900) }));
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
+const T494_prepBusy = (D('exam494-data.js').match(/prepBusy:'([^']*)'/) || [])[1] || '—';
 
 async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = true, base = false, age = '18' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
@@ -182,7 +188,7 @@ async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = tr
           const ex = s.school.final320, rec = __logs(/^Пересдача · /);
           return { labels, re, old, ex, rec, n, err: window.__err494, T: s.clock.ticks, M: s.clock.month, st: s.exam494.re.st };
         });
-        check(r && !r.none && !r.noWin && r.labels.some(l => /^Поступать с тем, что есть$/.test(l)) && r.labels.some(l => /^Ещё год с курсами для /.test(l)), '4. окно после провала: пересдать, с курсами, поступать, другой путь', r);
+        check(r && !r.none && !r.noWin && (r.labels || []).some(l => /^Поступать с тем, что есть$/.test(l)) && (r.labels || []).some(l => /^Ещё год с курсами для /.test(l)), '4. окно после провала: пересдать, с курсами, поступать, другой путь', r);
         check(r && r.re && r.re.st === 'on' && r.n >= 10 && r.n <= 13, '4. «Готовиться ещё год» — пересдача через год', r);
         check(r && r.ex && r.ex.re494 === 1 && r.ex.score > r.old && r.rec && r.rec.length === 1, '4. пересдача: новый балл в final320, запись «Пересдача · Сунын»', r);
       }
@@ -240,9 +246,9 @@ async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = tr
         });
         check(r && !r.none && r.dip && /экзамен на госслужбу/i.test(r.t1), '6. прежний допуск 295 к госслужбе в Корее ведёт в окно экзамена', r);
         check(r && r.p1 > r.p0 && r.m >= 12, '6. шанс растёт с годами подготовки', r);
-        check(r && !r.noWin && r.labels.some(l => /^Сдавать/.test(l)) && r.labels.some(l => /^Пропустить этот год$/.test(l)), '6. окно экзамена в месяц страны: сдавать, пропустить, бросить', r);
-        check(r && r.passed === r.want, '6. число на кнопке = исход (h2752)', r);
-        check(r && (r.passed ? r.lic && r.app && r.app.st === 'offered' && r.app.prof === 'civil' && r.app.sal > 0 && r.rec === 'Экзамен на госслужбу сдан' : r.rec === 'Экзамен на госслужбу не сдан'), '6. сдали — допуск и предложение места; нет — запись', r);
+        check(r && !r.none && !r.noWin && (r.labels || []).some(l => /^Сдавать/.test(l)) && (r.labels || []).some(l => /^Пропустить этот год$/.test(l)), '6. окно экзамена в месяц страны: сдавать, пропустить, бросить', r);
+        check(r && !r.none && r.passed === r.want, '6. число на кнопке = исход (h2752)', r);
+        check(r && !r.none && (r.passed ? r.lic && r.app && r.app.st === 'offered' && r.app.prof === 'civil' && r.app.sal > 0 && r.rec === 'Экзамен на госслужбу сдан' : r.rec === 'Экзамен на госслужбу не сдан'), '6. сдали — допуск и предложение места; нет — запись', r);
         const r2 = await ev(pg, () => {
           if (typeof civWin494 !== 'function') return { none: 1 };
           // Второй прогон: уверенно сдаём (шанс 0,9) — предложение места.
@@ -276,6 +282,147 @@ async function page(browser, { country = 'kr', seed = 494, gender = 'm', on = tr
       }
       check(X.errors.length === 0, '6–7. без ошибок страницы', X.errors);
       await X.ctx.close();
+    }
+
+    // ---------- 8. По проверке ----------
+    if (want(8)) {
+      const K = await page(browser, { seed: 4948 }); const pk = K.pg;
+      const r = await ev(pk, () => {
+        if (typeof quitCram494 !== 'function') return { none: 1 };
+        const out = {};
+        __kid(8); __month();
+        // 8а. Курс бросили в тот же месяц — оплату вернули родителям, записи журнала нет, часов нет.
+        const p0 = __parentsCash(), L0 = s.family17.ledger.length;
+        let g = __gateOpen(); try { buyCram494(); } finally { g(); }
+        if ($('#modal').open) closeModal();
+        out.paid = Math.round(p0 - __parentsCash()); out.key = s.exam494.cram && s.exam494.cram.key;
+        examMenu494(); out.quitBtn = __labels().some(l => /^Бросить курс$/i.test(l)); if ($('#modal').open) closeModal();
+        quitCram494();
+        out.back = Math.round(p0 - __parentsCash()); out.led = s.family17.ledger.length - L0; out.cram = s.exam494.cram || null;
+        out.h0 = schedule23().exam494 || 0;
+        out.recQ = s.log[0].title + ' | ' + s.log[0].text;
+        // 8б. Курс идёт два месяца — бросили: часы освободились, оплату не вернули, прибавка — за пройденные месяцы.
+        g = __gateOpen(); try { buyCram494(); } finally { g(); }
+        if ($('#modal').open) closeModal();
+        __month(); __month();
+        const H1 = schedule23().exam494 || 0;
+        const items = items27576().filter(it => String(it.key).startsWith('exam494'));
+        out.item = items.map(it => it.key + ':' + it.hours + ':' + it.exit.label);
+        const p1 = __parentsCash(), L1 = s.family17.ledger.length;
+        items.find(it => it.key === 'exam494cram').exit.fn();
+        out.h1 = H1; out.h2 = schedule23().exam494 || 0; out.kept = Math.round(p1 - __parentsCash()) === 0 && s.family17.ledger.length === L1;
+        out.until = s.exam494.cram.until === s.clock.ticks - 1;
+        const T = s.clock.ticks, e = examAt494(); s.clock.ticks = e; out.bonus = bonus494('kr'); s.clock.ticks = T;
+        out.full = cfg494.cc.kr.cram.bonus;
+        // 8в. В месяц экзамена сцен нет; окно «После экзамена» приходит, даже если сцена ждёт у шлюза.
+        cfg494.scene.p = 1; cfg494.scene.gap = 0; cfg494.scene.max = 9;
+        let guard = 0; while (s.clock.ticks < e - 1 && guard++ < 14) __month();
+        s.exam494.ph = { seen: [], n: 0, last: -99 }; s.school.grades = 30;
+        __month(true);
+        out.examTick = s.clock.ticks === e; out.scInPending = s.pending.filter(q => q.type === 'exam494').map(q => q.k);
+        // То же — со сценой, отложенной шлюзом.
+        out.failOk = s.pending.some(q => q.type === 'exam494' && q.k === 'fail');
+        out.failNode = (s.pending.find(q => q.type === 'exam494' && q.k === 'fail') || {}).node || '';
+        // (окно у шлюза: ставим вручную и проверяем push494)
+        const q0 = s.pending.find(q => q.type === 'exam494' && q.k === 'fail');
+        s.pending = []; s.director277.g.held = [{ q: { type: 'exam494', k: 'sc', sc: 'quit', t: s.clock.ticks } }];
+        out.pushWithHeld = push494({ type: 'exam494', k: 'fail', t: s.clock.ticks, n: 1, cc: 'kr' });
+        out.pushTwice = push494({ type: 'exam494', k: 'fail', t: s.clock.ticks, n: 1, cc: 'kr' });
+        s.director277.g.held = []; s.pending = [q0 || s.pending.find(q => q.k === 'fail')].filter(Boolean);
+        // 8г. «Год подготовки» 299 уже идёт — пересдача 494 серая.
+        s.clock.tasks.push({ id: 't299', kind: 'prep299', state: 'active', label: 'Год подготовки', progress: 1, duration: 12, hours: 6 });
+        resolvePending();
+        const reBtn = __btn(/^Готовиться ещё год и пересдать$/);
+        out.reDis = !!reBtn && (reBtn.disabled || reBtn.getAttribute('aria-disabled') === 'true');
+        if ($('#modal').open) closeModal();
+        s.clock.tasks = s.clock.tasks.filter(t => t.id !== 't299');
+        // Без него — пересдача; теперь «Год подготовки» 299 серая.
+        s.pending = [{ type: 'exam494', k: 'fail', t: s.clock.ticks, n: 1, cc: 'kr' }]; resolvePending();
+        g = __gateOpen(); try { __btn(/^Готовиться ещё год и пересдать$/).click(); } finally { g(); }
+        if ($('#modal').open) closeModal();
+        out.reOn = s.exam494.re && s.exam494.re.st;
+        const prog = programs16.find(q => q.country === 'kr' && q.level === 'bachelor');
+        path16().applications.push({ id: 'fake299', program: prog.id, status: 'rejected', submitted: s.clock.ticks - 1 });
+        out.prepWhy = prepWhy299(prog);
+        path16().applications = path16().applications.filter(a => a.id !== 'fake299');
+        // 8д. На службе: часов пересдачи нет, в месяц пересдачи — перенос на год.
+        out.hRe = schedule23().exam494 || 0;
+        const HA = window.heroAway416; window.heroAway416 = () => ({ why: 'service', text: 'на службе', until: null });
+        out.hAway = schedule23().exam494 || 0;
+        const at0 = s.exam494.re.at, f0 = JSON.stringify(s.school.final320);
+        let n = 0; while (s.clock.ticks < at0 && n++ < 14) __month();
+        out.post = { at: s.exam494.re.at - at0, same: JSON.stringify(s.school.final320) === f0, rec: __logs(/^Пересдача переносится$/).length, st: s.exam494.re.st };
+        window.heroAway416 = HA;
+        // 8е. Бросить подготовку к пересдаче — из «Обязательств».
+        const it = items27576().find(x => x.key === 'exam494re');
+        out.reItem = !!it; if (it) it.exit.fn();
+        out.reAfter = { st: s.exam494.re.st, h: schedule23().exam494 || 0, rec: s.log[0].title };
+        return out;
+      });
+      check(r && !r.none && r.paid > 0 && r.quitBtn && r.back === 0 && r.led === 0 && !r.cram && r.h0 === 0 && /вернули/.test(r.recQ), '8. курс бросили в месяц оплаты — оплату вернули родителям, журнал семьи без записи, часов нет', r);
+      check(r && r.h1 > 0 && r.h2 === 0 && r.kept && r.until && r.item && r.item.some(x => /^exam494cram:/.test(x)), '8. курс бросили через два месяца — из «Обязательств»: часы освободились, оплату не вернули', r);
+      check(r && r.bonus > 0 && r.bonus < r.full, '8. прибавка брошенного курса — за пройденные месяцы', r);
+      check(r && r.examTick && r.failOk && !r.scInPending.includes('sc'), '8. в месяц экзамена сцен нет — окно «После экзамена» приходит', r);
+      check(r && r.pushWithHeld === true && r.pushTwice === false && /^fail\|1\|/.test(r.failNode || ''), '8. окно «После экзамена» не теряется из-за сцены у шлюза; второе такое же — нет; у окна свой node для шлюза', r);
+      check(r && r.reDis && r.reOn === 'on' && r.prepWhy === T494_prepBusy, '8. «Год подготовки» 299 и пересдача 494 не складываются', r);
+      check(r && r.hRe > 0 && r.hAway === 0 && r.post && r.post.at >= 11 && r.post.same && r.post.rec === 1 && r.post.st === 'on', '8. на службе часов пересдачи нет; пересдача — на год позже, запись', r);
+      check(r && r.reItem && r.reAfter.st === 'quit' && r.reAfter.h === 0 && r.reAfter.rec === 'Подготовка к пересдаче брошена', '8. подготовку к пересдаче бросили из «Обязательств»', r);
+      check(K.errors.length === 0, '8. без ошибок страницы (школьник)', K.errors);
+      await K.ctx.close();
+
+      const A = await page(browser, { seed: 4946 }); const pa = A.pg;
+      const r2 = await ev(pa, () => {
+        if (typeof civWhy494 !== 'function') return { none: 1 };
+        const out = {};
+        s.age = 26; s.birthYear = s.year - 26; s.health = 90; s.mood = 60; s.clock.fatigue = 10; s.cash = 100;
+        const x = path16(); s.skill = 10; x.experience.skills = {};
+        x.diplomas.push({ field: 'arts', level: 'bachelor', country: s.country, program46: null, tick: s.clock.ticks - 30 });
+        __month();
+        // Взрослый без денег — курсы серые.
+        s.exam494.cv = { cc: 'kr', t0: s.clock.ticks, m: 3, n: 0, st: 'prep', course: -1, lastY: null };
+        civMenu494(); const cb = __btn(/^Курсы подготовки на год/);
+        out.courseDis = !!cb && (cb.disabled || cb.getAttribute('aria-disabled') === 'true'); if ($('#modal').open) closeModal();
+        // Язык ниже нужного — сдавать нельзя.
+        const LV = window.level16; window.level16 = () => 1; out.noLang = civWhy494('kr'); window.level16 = LV;
+        // Сдали — место берут и без навыка направления; в записи — зарплата в месяц.
+        s.cash = 5e7;
+        s.exam494.cv = { cc: 'kr', t0: s.clock.ticks, m: 30, n: 0, st: 'prep', course: -1, lastY: null };
+        const kc = cfg494.cc.kr.civ.cap, kb = cfg494.cc.kr.civ.base; cfg494.cc.kr.civ.cap = .99; cfg494.cc.kr.civ.base = .99;
+        let q = null, n = 0;
+        while (!q && n++ < 13) { __month(true); q = (s.pending || []).find(x => x.type === 'exam494' && x.k === 'civ'); if (!q) s.pending = []; }
+        out.q = !!q;
+        if (q) {
+          s.pending = [q]; resolvePending(); __btn(/^Сдавать/).click(); if ($('#modal').open) closeModal();
+          out.st = s.exam494.cv.st; out.recText = s.log.find(e => e.title === 'Экзамен на госслужбу сдан')?.text || '';
+          const app = path16().jobApplications.filter(a => a.exam494).pop();
+          if (app) {
+            out.month = typeof money === 'function' ? money(app.vacancy.salary / 12) : '';
+            const toasts = []; const TT = window.toast; window.toast = m => toasts.push(m);
+            acceptJob16(app.id); startJob16(app.id); if ($('#modal').open) closeModal();
+            window.toast = TT; out.toasts = toasts; out.job = s.job && s.job.professionId;
+          }
+        }
+        cfg494.cc.kr.civ.cap = kc; cfg494.cc.kr.civ.base = kb;
+        // Допуск уже есть — второй раз не сдают; окно 295 — своё.
+        out.hasLic = x.licenses.includes('civil:kr'); s.exam494.cv = null;
+        out.whyLic = civWhy494('kr');
+        licenseMenu295('civil', 'kr'); out.h2lic = document.querySelector('#modal h2')?.textContent || ''; if ($('#modal').open) closeModal();
+        // Заявка на допуск 295 ещё идёт — окно 295 её показывает.
+        x.licenses = x.licenses.filter(l => l !== 'civil:kr');
+        s.clock.tasks.push({ id: 'tLic', kind: 'pathLicense', profession: 'civil', country: 'kr', label: 'Профессиональный допуск · Специалист госслужбы', state: 'active', progress: 2, duration: 12, hours: 6 });
+        licenseMenu295('civil', 'kr'); out.h2live = document.querySelector('#modal h2')?.textContent || ''; out.txtLive = (document.querySelector('#modal')?.innerText || '').slice(0, 300); if ($('#modal').open) closeModal();
+        s.clock.tasks = s.clock.tasks.filter(t => t.id !== 'tLic');
+        licenseMenu295('civil', 'kr'); out.h2free = document.querySelector('#modal h2')?.textContent || ''; if ($('#modal').open) closeModal();
+        return out;
+      });
+      check(r2 && !r2.none && r2.courseDis, '8. взрослый без денег — «Курсы подготовки на год» серые', r2);
+      check(r2 && /на языке страны/.test(r2.noLang || ''), '8. язык страны ниже нужного — экзамен сдавать нельзя', r2);
+      check(r2 && r2.q && r2.st === 'done' && r2.job === 'civil' && !(r2.toasts || []).length, '8. место по сданному экзамену берут и с дипломом другого направления, без навыка направления', r2);
+      check(r2 && r2.month && r2.recText.includes(r2.month + ' в месяц'), '8. в записи «Экзамен на госслужбу сдан» — зарплата в месяц', r2);
+      check(r2 && r2.hasLic && r2.whyLic === 'Допуск к госслужбе уже есть' && !/экзамен на госслужбу/i.test(r2.h2lic), '8. допуск уже есть — экзамен 494 не нужен, окно допуска — своё', r2);
+      check(r2 && !/экзамен на госслужбу/i.test(r2.h2live) && /рассматрива/i.test(r2.txtLive) && /экзамен на госслужбу/i.test(r2.h2free), '8. заявка на допуск 295 ещё идёт — окно 295 её показывает; без неё — окно 494', r2);
+      check(A.errors.length === 0, '8. без ошибок страницы (взрослый)', A.errors);
+      await A.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
   await browser.close();
