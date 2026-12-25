@@ -12,6 +12,8 @@
 //  6. Своих денег на переезд не хватает, у мамы или папы — с запасом: платят они; прогноз = факт; приписки.
 //  7. Денег хватает — платите сами; решение 382 на предложение с переездом на «немного» — как было.
 //  8. Жизнь 22→40 на «немного»: без ошибок и NaN.
+//  9. По проверке: у родителя денег почти на пороге, своих — чуть больше резерва: прогноз = факт (деньги родителя на начало месяца).
+// 10. По проверке: место за границей не заслоняет место в своей стране; мама в доме с уходом — не «жить у неё»; окно плана — «Нужно иметь» по порогу уровня.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -292,6 +294,64 @@ function SETUP() {
         return { bad: __bad(), age: s.age, err: window.__err484 || '' };
       });
       check(!r.bad?.length && !r.err && !b.errors.length, '8. жизнь 22→40 на «немного»: без ошибок и NaN', [r.bad, r.err, b.errors]);
+      await b.ctx.close();
+    }
+    if (want(9)) {
+      for (const [k, margin] of [['под', 1.27], ['над', 1.34]]) {
+        const b = await page(browser, { seed: 5379 });
+        await b.pg.evaluate(SETUP);
+        const r = await ev(b.pg, (margin) => {
+          window.createIncident56 = () => null;
+          __adult(24, { job: false }); s.cash = c().cost * 30;
+          const ps = parents17(); if (!ps.length) return { no: 'parents' };
+          for (const p of ps) { p.inner.trust = 80; p.privateCash = 0; }
+          const m = ps[0];
+          const a = __app(); const pl = __toPlan(6); if (!pl) return { no: 'plan' };
+          while (s.clock.ticks < pl.at - 1) __month();
+          const mc = mc484(), self = moveQuote68('work', pl.src, 'room', null, []);
+          s.cash = self.needed - self.upfront + 1.4 * mc;
+          m.privateCash = (self.upfront * margin + c().cost * .1) / fxRate86(m.country);
+          const out = { route: route537(pl) };
+          const F = forecast27514(3); __month(); out.d = Math.round(F[0].cash - s.cash);
+          out.moved = residenceCity() === a.vacancy.city;
+          out.bad = __bad();
+          return out;
+        }, margin);
+        check(!BASE && Math.abs(r.d) <= 2, '9. родитель ' + k + ' порогом, своих чуть больше резерва: прогноз = факт', r);
+        check(!BASE && (k === 'над' ? r.route?.parent && r.moved : !r.route?.parent && !r.moved), '9. ' + k + ' порогом: ' + (k === 'над' ? 'платит родитель, переехали' : 'родитель не платит, переезда нет'), r);
+        check(!r.bad?.length && !b.errors.length, '9. NaN и ошибок нет', [r.bad, b.errors]);
+        await b.ctx.close();
+      }
+    }
+    if (want(10)) {
+      const b = await page(browser, { seed: 5380 });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        window.createIncident56 = () => null;
+        __adult(30); s.pets = []; s.cash = c().cost * 30; const cc = s.country === 'de' ? 'nl' : 'de';
+        const x = path16(); x.languages[country16[cc][0]] = 6; x.languages.en = 6;
+        x.permits.push({ id: 'perm537b', country: cc, basis: 'work', source: 'app537-1', work: true, study: true, start: s.clock.ticks, expires: s.clock.ticks + 60 });
+        const out = {};
+        __app({ country: cc, abroad: true, n: 1 }); const dom = __app({ n: 2 });
+        const pl = __toPlan(10); out.plan = pl ? { k: pl.k, src: pl.src, dom: dom && dom.id, cc: pl.cc === s.country } : null;
+        if (pl) { const rows = []; window.nextCard273 = null; planMenu484(pl.id); out.modal = __modal(); __close();
+          out.need = money(quote484(pl).needed + 3 * mc484()); }
+        // мама в доме с уходом
+        s.move484.plan = null; path16().jobApplications = [];
+        __adult(34, { job: false }); s.cash = c().cost * 8;
+        const m = s.people.find(p => p.role === 'Мать' && p.alive !== false) || s.people.find(p => p.role === 'Отец' && p.alive !== false);
+        if (m) { m.city18 = __other(); m.country = s.country; m.inner.trust = 80;
+          const fake = { id: 'pl537', k: 'family', basis: 'family', src: m.id, at: s.clock.ticks + 6, cc0: s.country, city0: residenceCity(), cc: s.country, city: m.city18 };
+          out.home0 = route537(fake).home;
+          m.aging58 = { ...(m.aging58 || {}), history: m.aging58?.history || [], care: { mode: 'servicePlayer', status: 'active', place338: 1 } };
+          out.home1 = route537(fake).home; }
+        return out;
+      });
+      check(!BASE && r.plan && r.plan.k === 'work' && r.plan.src === r.plan.dom && r.plan.cc, '10. место за границей не заслоняет место в своей стране — план к нему', r);
+      check(!BASE && r.modal && r.need && r.modal.replace(/\s/g, '').includes(String(r.need).replace(/\s/g, '')), '10. окно плана на «немного» — «Нужно иметь» с запасом уровня', [r.need, r.modal]);
+      check(!BASE && /Платит/i.test(r.modal || '') && /Жильё/i.test(r.modal || ''), '10. окно плана — строки «Жильё» и «Платит»', r.modal);
+      check(!BASE && r.home0 === 'family' && r.home1 !== 'family', '10. мама в доме с уходом — не «жить у неё»', r);
+      check(!b.errors.length, '10. ошибок нет', b.errors);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }

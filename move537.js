@@ -15,10 +15,10 @@
 // Под navigator.webdriver — только с window.__move537On (без флага всё как 484). Отрисовка не пишет, Math.random игры не
 // тратится, верхних let/var нет.
 const B537={};
-for(const k of ['lvOk484','gone484','ready484','home484','quote484','doMove484','amend484','plan484','planMenu484','finishMove16'])
+for(const k of ['lvOk484','gone484','ready484','home484','quote484','doMove484','amend484','plan484','planMenu484','finishMove16','costAt484','advanceMonth','moveQuote68'])
  B537[k]=typeof window[k]==='function'?window[k]:null;
 const C537=move537Cfg,T537=move537T;
-const Z537={par:null};
+const Z537={par:null,ws:null,mq:0};
 
 function wd537(){try{return !!navigator.webdriver;}catch(e){return false;}}
 function on537(){
@@ -42,9 +42,42 @@ function gen537(p){
  r=String(r||'').toLowerCase();return (r?r+' — ':'')+(p?.name||'');
 }
 
+// ---------- деньги мамы или папы: одно правило для прогноза и шага ----------
+// Свободные деньги родителя — на начало месяца: в ходе месяца — снимок начала хода (как деньги героя cashStart385), вне
+// хода — нынешний кошелёк (это и есть кошелёк на начало следующего месяца, который считает прогноз первого месяца).
+if(B537.advanceMonth)advanceMonth=function(...a){
+ const keep=Z537.ws;
+ try{if(s&&!s.dead&&s.clock&&Array.isArray(s.people)){const w={};for(const p of s.people)if(p&&['Мать','Отец'].includes(p.role))w[p.id]=fin537(p.privateCash);Z537.ws={s,T:s.clock.ticks,w};}}catch(e){}
+ try{return B537.advanceMonth.apply(this,a);}finally{Z537.ws=keep;}
+};
+function avail537(p,PA){
+ const W=Z537.ws,f=PA||parentAvailable17;
+ if(p&&W&&W.s===s&&s.clock&&s.clock.ticks===W.T+1&&Object.prototype.hasOwnProperty.call(W.w,p.id)){
+  if(p.alive===false)return 0;
+  try{return Math.max(0,W.w[p.id])*fxRate86(p.country);}catch(e){return 0;}
+ }
+ try{return typeof f==='function'?f(p):0;}catch(e){return 0;}
+}
+// moveQuote68 при маршруте 537 считает долю родителя (family) по тем же деньгам на начало месяца; transaction17 при
+// списании видит живой кошелёк (снимок подменяется только на время расчёта).
+if(B537.moveQuote68)moveQuote68=function(...a){
+ if(!(Z537.mq>0)||typeof parentAvailable17!=='function')return B537.moveQuote68.apply(this,a);
+ const PA=parentAvailable17;
+ parentAvailable17=function(p){return avail537(p,PA);};
+ try{return B537.moveQuote68.apply(this,a);}finally{parentAvailable17=PA;}
+};
+// Мама или папа дома: не в месте с уходом (338, 311) и не под стражей — к ним можно переехать жить.
+function hostHome537(p){
+ if(!p||p.alive===false)return false;
+ try{if(typeof jailed303==='function'&&jailed303(p))return false;}catch(e){}
+ const c0=p.aging58?.care;
+ if(c0&&c0.status==='active'&&(c0.place338||c0.mode==='servicePlayer'&&p.elder311?.place))return false;
+ return true;
+}
+
 // ---------- маршрут ----------
 function quoteAt537(pl,home,parent){
- const f=()=>{try{return typeof moveQuote68==='function'?moveQuote68(pl.basis,pl.src,home,parent,[]):null;}catch(e){return null;}};
+ const f=()=>{Z537.mq++;try{return typeof moveQuote68==='function'?moveQuote68(pl.basis,pl.src,home,parent,[]):null;}catch(e){return null;}finally{Z537.mq--;}};
  return typeof pure484==='function'?pure484('q537|'+pl.id+'|'+home+'|'+(parent||''),f):f();
 }
 // Едете один: нет партнёра, который живёт с вами и поедет (mate27578), и нет своих детей до 18.
@@ -56,7 +89,7 @@ function alone537(d){
 function payers537(){
  let L=[];try{L=typeof parents17==='function'?parents17():[];}catch(e){L=[];}
  return L.filter(p=>p&&p.alive!==false&&fin537(p.inner?.trust)>=C537.payer.trust&&!(typeof jailed303==='function'&&(()=>{try{return jailed303(p);}catch(e){return false;}})()))
-  .map(p=>({p,a:(typeof parentAvailable17==='function'?parentAvailable17(p):0)-c().cost*.1}))
+  .map(p=>({p,a:avail537(p)-c().cost*.1}))
   .sort((x,y)=>y.a-x.a||String(x.p.id).localeCompare(String(y.p.id)));
 }
 // {home, parent} — тот маршрут, который возьмёт переезд при нынешних деньгах к началу месяца.
@@ -65,7 +98,7 @@ function route537(pl){
  if(!pl||!on537())return def;
  const d=typeof target484==='function'?target484(pl):null;if(!d)return def;
  let home=home0;
- if(pl.basis==='family'&&d.host&&['Мать','Отец'].includes(d.host.role)&&d.country===s.country&&alone537(d))home='family';
+ if(pl.basis==='family'&&d.host&&['Мать','Отец'].includes(d.host.role)&&d.country===s.country&&hostHome537(d.host)&&alone537(d))home='family';
  const q0=quoteAt537(pl,home,null);
  if(!q0){if(home===home0)return def;home=home0;}
  const q1=q0||quoteAt537(pl,home,null);if(!q1)return def;
@@ -76,12 +109,32 @@ function route537(pl){
   for(const x of payers537()){
    if(!(x.a>=fin537(q1.upfront)*C537.payer.margin))continue;
    const q=quoteAt537(pl,home,x.p.id);
-   if(q&&fin537(q.family)>=fin537(q.upfront)-.01&&cash>=need(q))return {home,parent:x.p.id};
+   if(q&&fin537(q.family)>=fin537(q.upfront)-.01&&cash>=fin537(q.needed)+C537.payer.keep*mc)return {home,parent:x.p.id};
   }
  }
  return {home,parent:null};
 }
 window.route537=route537;
+// Для записи о плане: кто оплатит дорогу и залог, если своих денег к сроку не хватит (своих сейчас и так мало, а у мамы
+// или папы свободных — с запасом). Полгода спустя решает route537 по деньгам того месяца.
+function payer537(pl,home){
+ try{
+  if(!pl||fin537(s.age)>C537.payer.maxAge)return null;
+  const q0=quoteAt537(pl,home,null);if(!q0)return null;
+  const cash=typeof cash484==='function'?cash484():fin537(s.cash),mc=typeof mc484==='function'?mc484():Math.max(1,c().cost/12);
+  if(cash>=fin537(q0.needed)+keep537()*mc)return null;
+  const x=payers537().find(x=>x.a>=fin537(q0.upfront)*C537.payer.margin);
+  return x?x.p:null;
+ }catch(e){return null;}
+}
+// Сумма в записи о плане и в окне — дорога, вещи и залог целиком (кто бы ни платил), по ценам месяца шага.
+if(B537.costAt484)costAt484=function(pl,...a){
+ if(!on537())return B537.costAt484.call(this,pl,...a);
+ const f=()=>{const r=route537(pl),q=quoteAt537(pl,r.home,null);return q?fin537(q.own):null;};
+ const T=t484();
+ try{if(pl.at>T&&typeof at27514==='function')return at27514(pl.at-T,f);}catch(e){}
+ return f();
+};
 
 // ---------- 484: маршрут ----------
 if(B537.home484)home484=function(pl,...a){return on537()?route537(pl).home:B537.home484.call(this,pl,...a);};
@@ -91,7 +144,10 @@ if(B537.quote484)quote484=function(pl,...a){
 };
 if(B537.finishMove16)finishMove16=function(t,...a){
  const z=Z537.par;
- if(z&&t&&t.id===z.id&&on537()){t.parent68=z.parent||null;if(z.home)t.home68=z.home;}
+ if(z&&t&&t.id===z.id&&on537()){
+  t.parent68=z.parent||null;if(z.home)t.home68=z.home;
+  Z537.mq++;try{return B537.finishMove16.call(this,t,...a);}finally{Z537.mq--;}
+ }
  return B537.finishMove16.call(this,t,...a);
 };
 if(B537.doMove484)doMove484=function(pl,...a){
@@ -121,7 +177,7 @@ if(B537.plan484)plan484=function(z,...a){
   if(out&&on537()&&z.plan&&z.plan!==had&&s.log?.[0]&&s.log[0]!==head){
    const r=route537(z.plan),add=[];
    if(r.home==='family'){const p=target484(z.plan)?.host;if(p)add.push(fill537(T537.planHome,p,{G:gen537(p)}));}
-   if(r.parent){const p=living(r.parent);if(p)add.push(fill537(T537.planPay,p,{R:who537(p)}));}
+   const p2=payer537(z.plan,r.home);if(p2)add.push(fill537(T537.planPay,p2,{R:who537(p2)}));
    if(add.length){const e=s.log[0];e.text=String(e.text||'').replace(/\s+$/,'')+' '+add.join(' ');}
   }
  }catch(e){console.error(e);}
@@ -145,7 +201,11 @@ if(B537.planMenu484)planMenu484=function(id,...a){
       const host=d?.host,hw=r.home==='family'&&host?fill537(T537.home.family,host,{G:gen537(host)}):T537.home[r.home]||T537.home.room;
       const P=r.parent?living(r.parent):null;
       const extra=[{label:T537.rowHome,value:hw},{label:T537.rowPay,value:P?fill537(T537.payParent,P,{R:who537(P)}):T537.paySelf}];
-      if(o&&Array.isArray(o.rows)){const i=o.rows.findIndex(x=>x&&x.label===move484T.rowWhy);o.rows.splice(i<0?o.rows.length:i,0,...extra);}
+      if(o&&Array.isArray(o.rows)){
+       const q=quote484(pl),need=o.rows.find(x=>x&&x.label===move484T.rowNeed);
+       if(q&&need)need.value=money(fin537(q.needed)+(r.parent?C537.payer.keep:keep537())*mc484());
+       const i=o.rows.findIndex(x=>x&&x.label===move484T.rowWhy);o.rows.splice(i<0?o.rows.length:i,0,...extra);
+      }
      }catch(e){}
      return o;
     };
@@ -160,11 +220,32 @@ if(B537.planMenu484)planMenu484=function(id,...a){
 if(B537.lvOk484)lvOk484=function(...a){return B537.lvOk484.apply(this,a)||some537();};
 // На «немного» — только своя страна (и не удалённая работа 402 с переездом из-за границы).
 function domestic537(c0){return !!c0&&c0.d&&c0.d.country===s.country;}
+// Кандидаты 484 отдают первый найденный повод — на «немного» ищем только среди своей страны (иначе принятое место за
+// границей заслонило бы место в своей стране, мама за границей — папу рядом).
+function swap537(o,key,keep,fn){
+ const L=o&&o[key];if(!Array.isArray(L))return fn();
+ o[key]=L.filter(keep);
+ try{return fn();}finally{o[key]=L;}
+}
 if(typeof cands484==='object'&&cands484){
- for(const k of ['work','study','family']){
-  const b=cands484[k];if(typeof b!=='function')continue;
-  cands484[k]=function(...a){const c0=b.apply(this,a);if(c0&&some537()&&!domestic537(c0))return null;return c0;};
- }
+ const bw=cands484.work,bs=cands484.study,bf=cands484.family;
+ if(typeof bw==='function')cands484.work=function(...a){
+  if(!some537())return bw.apply(this,a);
+  let x=null;try{x=path16();}catch(e){return null;}
+  const c0=swap537(x,'jobApplications',q=>q&&q.vacancy&&q.vacancy.country===s.country&&!q.vacancy.abroad402,()=>bw.apply(this,a));
+  return domestic537(c0)?c0:null;
+ };
+ if(typeof bs==='function')cands484.study=function(...a){
+  if(!some537())return bs.apply(this,a);
+  let x=null;try{x=path16();}catch(e){return null;}
+  const c0=swap537(x,'applications',q=>{try{const p=q&&typeof prog16==='function'?prog16(q.program):null;return !!p&&p.country===s.country;}catch(e){return false;}},()=>bs.apply(this,a));
+  return domestic537(c0)?c0:null;
+ };
+ if(typeof bf==='function')cands484.family=function(...a){
+  if(!some537())return bf.apply(this,a);
+  const c0=swap537(s,'people',p=>!(p&&['Мать','Отец'].includes(p.role)&&p.country!==s.country),()=>bf.apply(this,a));
+  return domestic537(c0)?c0:null;
+ };
 }
 if(B537.gone484)gone484=function(pl,...a){
  if(B537.gone484.call(this,pl,...a))return true;
@@ -173,7 +254,12 @@ if(B537.gone484)gone484=function(pl,...a){
 };
 if(B537.ready484)ready484=function(pl,cash,...a){
  const r=B537.ready484.call(this,pl,cash,...a);
- if(r||!some537())return r;
- try{const q=quote484(pl);if(!q)return 'other';if(fin537(cash)<fin537(q.needed)+C537.keepSome*mc484())return 'money';}catch(e){return 'other';}
- return r;
+ if(!on537()||r!=='money'&&r!=='')return r;
+ // Прежний ready484 дошёл до денег (последняя проверка) — порог по маршруту: свои — needed + запас уровня; платят мама
+ // или папа — needed (резерв на первый месяц) + payer.keep.
+ try{
+  const q=quote484(pl);if(!q)return 'other';
+  const rt=route537(pl),k=rt.parent?C537.payer.keep:keep537();
+  return fin537(cash)>=fin537(q.needed)+k*mc484()?'':'money';
+ }catch(e){return 'other';}
 };
