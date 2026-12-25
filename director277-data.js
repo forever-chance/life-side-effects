@@ -1612,3 +1612,10 @@ yearPhrases277.push([/^(Без обязательств|Без обязател�
 pendingClass277.rel523='answer';
 Object.assign(windowCooldown277,{rel523:0});
 freqTable277.rel523={tempo:true,quiet:true};
+/* 531 «Сверка №32: хвосты» (fixes531.js, окно — fixes531-win.js): «Дети дома · Имя», «Дети у мамы · Имя» — ответ (источник
+   fix531), без «раз в полгода»; «Отпуск по уходу закончился» — обязательная (уже в правилах 520). Окно kids531 — ответ. */
+recordRules277.unshift(['answer',{fn:'fix531',re:/^(Дети дома|Дети у (мамы|папы)) · /}]);
+cooldown277.push([/^(Дети дома|Дети у (мамы|папы)) · /,0]);
+yearPhrases277.push([/^(Дети дома|Дети у (мамы|папы)) · /,()=>'']);
+pendingClass277.kids531='answer';
+Object.assign(windowCooldown277,{kids531:0});
