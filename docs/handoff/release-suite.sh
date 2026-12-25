@@ -487,6 +487,9 @@ run verify476_dreams env INF=off node tools/verify476_dreams.js
 # 492 «Профессии: искусство, ИТ, медиа» — с индексом и INF=off.
 run verify492_prof.inf node tools/verify492_prof.js
 run verify492_prof env INF=off node tools/verify492_prof.js
+# 501 «Экология и контраст стран»: ось eco 331, впечатления поездки и переезда, бытовые сцены стран — с индексом и INF=off.
+run verify501_eco.inf node tools/verify501_eco.js
+run verify501_eco env INF=off node tools/verify501_eco.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
