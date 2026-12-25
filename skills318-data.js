@@ -46,7 +46,10 @@ const skills318Prof={
  // 440: сервис (оператору колл-центра своей специальности нет — гостиничное дело: работа с гостями)
  chef:'cooking',fastfood:'cooking',pastrychef:'pastry',waiter:'restaurant',bartender:'restaurant',restmanager:'restaurant',
  travelmanager:'tourism',guide:'tourism',cosmetologist:'cosmetology',manicurist:'cosmetology',makeupartist:'makeup',stylist:'makeup',
- florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe',athlete:'pe' /* 474 */
+ florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe',athlete:'pe' /* 474 */,
+ // 489: транспорт
+ pilot:'flight',atc:'atc',aviationtech:'aircraftmaint',traindriver:'rail',seafarer:'navigation',busdriver:'driving',
+ truckdriver:'driving',drivinginstructor:'driving',taxidriver:'driving',flightattendant:'cabin'
 };
 
 // Числа.

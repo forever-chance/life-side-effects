@@ -22,7 +22,9 @@ const injury315Profs={
  // 441: рабочие — стройка, ферма, море, шахта, промысел
  builder:{k:'heavy'},finisher:{k:'heavy'},carpenter:{k:'heavy'},farmhand:{k:'heavy'},fisher:{k:'heavy'},miner:{k:'heavy'},oilop:{k:'heavy'},
  // 488: силовые — пожарные, спасатели, армия, пограничники
- firefighter:{k:'heavy'},rescuer:{k:'heavy'},soldier:{k:'heavy'},borderguard:{k:'heavy'}
+ firefighter:{k:'heavy'},rescuer:{k:'heavy'},soldier:{k:'heavy'},borderguard:{k:'heavy'},
+ // 489: моряк торгового флота — палуба, качка, тросы
+ seafarer:{k:'heavy'}
 };
 
 // Группы. end — возраст, когда карьера обычно кончается сама [с какого года спрашивают, к какому почти все ушли]

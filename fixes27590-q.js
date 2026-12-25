@@ -172,6 +172,22 @@
  } catch (e) {}
 })();
 
+// 489: то же для пачки шага 4 «Транспорт» (пилот, авиадиспетчер, машинист, моряк, водители, бортпроводник…). Направления
+// «Транспорт» в прежней сборке нет — заводится здесь, чтобы подписи направления не падали.
+(function () {
+ 'use strict';
+ try {
+  if (typeof professions16 === 'undefined' || !professions16 || typeof profession16 !== 'function') return;
+  if (typeof fields16 === 'object' && fields16 && !fields16.transport) fields16.transport = { name: 'Транспорт', related: ['engineering', 'service'], legacy: [] };
+  var rows = [['pilot','Пилот','transport','vocational',2.2,0.6,40,3],['atc','Авиадиспетчер','transport',null,1.8,0.75,40,3],['aviationtech','Авиатехник','transport','vocational',1.15,0.4,30,3],['traindriver','Машинист','transport','vocational',1.2,0.4,25,2],['seafarer','Моряк торгового флота','transport','vocational',1.3,0.35,20,2],['busdriver','Водитель автобуса','transport','vocational',0.9,0.2,10,2],['truckdriver','Водитель грузовика','transport','vocational',1,0.2,10,2],['drivinginstructor','Инструктор по вождению','transport','vocational',0.9,0.3,20,2],['flightattendant','Бортпроводник','transport',null,0.95,0.55,15,3],['taxidriver','Водитель такси','transport','vocational',0.75,0.15,5,2]];
+  for (var j = 0; j < professions16.length; j++) if (professions16[j] && professions16[j].id === rows[0][0]) return;
+  var known = {};
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
+  var base = profession16;
+  profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+ } catch (e) {}
+})();
+
 // 474: то же для профессии «Профессиональный спортсмен» (контракт после спортшколы).
 (function () {
  'use strict';

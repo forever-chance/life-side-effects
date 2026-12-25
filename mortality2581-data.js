@@ -84,7 +84,7 @@ const mortality2581Mul={
 // по группам injury315Profs (heavy, ×1,15).
 const mortality2581Jobs=['electrician16','welder','operator',
  'builder','construction','roofer','miner','police','policeofficer','firefighter','soldier','taxidriver','driver','truckdriver',
- 'securityguard','stuntman','pilot','fisherman','logger',
+ 'securityguard','stuntman',/* 489: пилот коммерческих рейсов не опаснее офиса — вместо него моряк */'seafarer','fisherman','logger',
  'rescuer','borderguard' /* 488: силовые */];
 // Черты (277.2): ключ 'death.external' — в traits2772-data.js (traitKeys2772, traitFx2772: Осторожный ×0,8, Авантюрный
 // ×1,25, Импульсивный ×1,2; пары с разными знаками уже в запрете opposedTraits43), карточки черт — там же.

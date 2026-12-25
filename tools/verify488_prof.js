@@ -121,7 +121,7 @@ async function page(browser, { country = 'de', seed = 488, gender = 'f', index =
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('prof488-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || !/^(let|var) /m.test(D('prof488.js')) && !/^(let|var) /m.test(D('prof488-data.js')), '0. верхних let/var нет');
       check(BASE || /488/.test(D('CLAUDE.md').split('\n## ')[0]) && /Профессии: силовые с 488/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-488.txt')), '0. CLAUDE.md (верхняя строка и раздел), CHANGES-488.txt');
-      check(BASE || /build414=\{name:'488'/.test(D('launch414-data.js')) && /\['488','Профессии: силовые'/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 488');
+      check(BASE || (+((D('launch414-data.js').match(/build414=\{name:'(\d+)/) || [])[1] || 0) >= 488) /* слияние: номер не меньше своего */ && /\['488','Профессии: силовые'/.test(D('ui453-data.js')), '0. build414 и «Что нового» — 488');
       const data = BASE ? null : eval(D('prof488-data.js').replace(/^'use strict';/, '') + ';({P:prof488Profs,L:prof488Ladder,O:prof488Org,C:circleProjects488,H:prof488Hire,R:prof488Pension})');
       check(BASE || JSON.stringify(data.P.map(r => r[0])) === JSON.stringify(NEW), '0. prof488Profs — ровно 8 профессий', data && data.P.map(r => r[0]));
       check(BASE || NEW.every(id => data.L[id] && data.O[id] && data.C[id] && data.C[id].length === 3 && data.H[id]), '0. у каждой — звания, работодатель, три проекта у коллег и отбор при найме');

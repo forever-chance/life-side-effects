@@ -141,12 +141,12 @@
   {"id": "grooming", "name": "Груминг", "field": "service", "levels": "K", "grads": [["groomer38", "с улицы, курс поднимает шанс"], ["dogwalker38", "с улицы"]]},
   {"id": "events", "name": "Организация мероприятий", "field": "service", "levels": "CB", "grads": [["eventplanner", "с улицы"]]},
 
-  {"id": "flight", "name": "Лётная школа", "field": "transport", "levels": "B", "grads": [["pilot", "вуз + допуск"]]},
+  {"id": "flight", "name": "Лётная школа", "field": "transport", "levels": "KB", "grads": [["pilot", "вуз + допуск"]]},
   {"id": "atc", "name": "Управление воздушным движением", "field": "transport", "levels": "K", "grads": [["atc", "учат после найма"]]},
-  {"id": "aircraftmaint", "name": "Техническое обслуживание самолётов", "field": "transport", "levels": "C", "grads": [["aviationtech", "колледж + допуск"]]},
-  {"id": "rail", "name": "Железнодорожный транспорт", "field": "transport", "levels": "C", "grads": [["traindriver", "колледж + допуск"]]},
+  {"id": "aircraftmaint", "name": "Техническое обслуживание самолётов", "field": "transport", "levels": "KC", "grads": [["aviationtech", "колледж + допуск"]]},
+  {"id": "rail", "name": "Железнодорожный транспорт", "field": "transport", "levels": "KC", "grads": [["traindriver", "колледж + допуск"]]},
   {"id": "navigation", "name": "Судовождение", "field": "transport", "levels": "KC", "grads": [["seafarer", "курс + допуск"]]},
-  {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"]]},
+  {"id": "driving", "name": "Подготовка водителей", "field": "transport", "levels": "K", "grads": [["busdriver", "курс + права нужной категории"], ["truckdriver", "курс + права нужной категории"], ["drivinginstructor", "опыт: 3 года за рулём"], ["taxidriver", "права и стаж"]]},
   {"id": "police", "name": "Полицейская подготовка", "field": "law", "levels": "KC", "grads": [["police", "отбор, учат после найма; колледж полиции поднимает шанс"]], "adj": ["securityguard"]},
   {"id": "military", "name": "Военное дело", "field": "service", "levels": "KB", "grads": [["soldier", "по контракту"], ["borderguard", "по контракту"]], "adj": ["securityguard", "rescuer"]},
   {"id": "customs", "name": "Таможенное дело", "field": "law", "levels": "B", "grads": [["customs", "вуз"]]},
@@ -155,6 +155,7 @@
   {"id": "edpsych", "name": "Педагогическая психология", "field": "education", "levels": "BM", "grads": [["schoolpsych", "вуз; в большинстве стран магистратура"]], "adj": ["psychologist"]},
   {"id": "socialped", "name": "Социальная педагогика", "field": "education", "levels": "CB", "grads": [["socialpedagogue", "вуз"], ["guardianship", "вуз; в России — одна из четырёх специальностей"]], "adj": ["socialworker"]},
   {"id": "rescue", "name": "Пожарная безопасность и спасательное дело", "field": "service", "levels": "KCB", "grads": [["firefighter", "отбор, учат после найма; колледж поднимает шанс"], ["rescuer", "отбор, учат после найма"]], "adj": ["securityguard"]},
-  {"id": "guarding", "name": "Охранная деятельность", "field": "service", "levels": "K", "grads": [["securityguard", "курс + допуск"]]}
+  {"id": "guarding", "name": "Охранная деятельность", "field": "service", "levels": "K", "grads": [["securityguard", "курс + допуск"]]},
+  {"id": "cabin", "name": "Подготовка бортпроводников", "field": "transport", "levels": "K", "grads": [["flightattendant", "учат после найма"]]}
  ]
 }
