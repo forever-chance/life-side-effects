@@ -97,7 +97,7 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
         s.traits2772 = s.traits2772 || {}; s.traits2772.on = true;
         delete s.traits503; __month();
       };
-      window.__push = (tags, n, src) => { const z = s.traits503; for (let i = 0; i < n; i++) z.log.push({ t: s.clock.ticks - i, g: tags.slice(), s: src || 'win', k: 'test' }); };
+      window.__push = (tags, n, src) => { const z = s.traits503; for (let i = 0; i < n; i++) z.log.push({ t: s.clock.ticks - i * 6, g: tags.slice(), s: src || 'win', k: 'test' }); };
     };
     if (want(1)) {
       const { pg, ctx, errors } = await page(browser, { seed: 5031 });

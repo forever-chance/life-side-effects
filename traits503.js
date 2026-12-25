@@ -37,6 +37,8 @@ function tagsOf503(key,label){
   return [...row.tags].filter(g=>C503.tags.includes(g));
  }catch(e){return [];}
 }
+// Вес решения: мелкие (тихие виды 382) — вполовину.
+function w503(key){try{return typeof K382==='object'&&K382[key]?.quiet?C503.quietW:1;}catch(e){return 1;}}
 function forkTags503(kind){return String(C503.fork[kind]||'').split(/\s+/).filter(g=>C503.tags.includes(g));}
 
 // Состояние заводят только ход месяца и нажатие.
@@ -63,7 +65,7 @@ function import503(z){
   c=Math.max(c,h.t);
   if((s.age||0)<C503.rec)continue;
   const g=tagsOf503(h.k,h.o);
-  if(g.length)push503(z,{t:h.t,g,s:'382',k:h.k});
+  if(g.length)push503(z,{t:h.t,g,s:'382',k:h.k,w:w503(h.k)});
  }
  z.c=Math.max(c,z.c);
  // Ваши развилки 306.
@@ -90,9 +92,11 @@ function counts503(z,T){
  const L=z.log.filter(e=>e.t>from);
  const out={};
  for(const r of C503.rules){
-  const n=L.filter(e=>r.tags.some(g=>e.g.includes(g))).length;
-  const o=r.opp.length?L.filter(e=>r.opp.some(g=>e.g.includes(g))).length:0;
-  out[r.k]={n,o,ok:n>=r.need&&(!r.ratio||n>=r.ratio*o)};
+  const M=L.filter(e=>r.tags.some(g=>e.g.includes(g)));
+  const n=M.reduce((a,e)=>a+(e.w??1),0);
+  const o=r.opp.length?L.filter(e=>r.opp.some(g=>e.g.includes(g))).reduce((a,e)=>a+(e.w??1),0):0;
+  const span=M.length?Math.max(...M.map(e=>e.t))-Math.min(...M.map(e=>e.t)):0;
+  out[r.k]={n,o,cnt:M.length,span,ok:n>=r.need&&span>=C503.span&&(!r.ratio||n>=r.ratio*o)};
  }
  return out;
 }
@@ -118,7 +122,7 @@ function pick503(z,T){
  for(const r of C503.rules){
   const c=C[r.k];if(!c.ok)continue;
   const p=plan503(r,x.ids);if(!p)continue;
-  cand.push({r,p,n:c.n,sc:c.n/r.need});
+  cand.push({r,p,n:c.cnt,sc:c.n/r.need});
  }
  cand.sort((a,b)=>b.sc-a.sc||C503.rules.indexOf(a.r)-C503.rules.indexOf(b.r));
  return cand[0]||null;
@@ -201,19 +205,19 @@ if(B503.openDecision24)openDecision24=function(kind,id,...a){
  return r;
 };
 if(B503.choose)choose=function(i,...a){
- let g=null,key=null;
+ let g=null,key=null,wt=1;
  try{
   const w=Z503.win;
   if(w&&on503()&&!quiet503()&&title503w()===w.title&&(s.age||0)>=C503.rec){
    const b=document.querySelector('#modal button[onclick^="choose('+Number(i)+')"]');
    const label=b?((typeof optLabel273==='function'?optLabel273(b):'')||b.childNodes[0]?.textContent||b.textContent||''):'';
-   g=tagsOf503(w.k,label);key=w.k;
+   g=tagsOf503(w.k,label);key=w.k;wt=w503(w.k);
   }
  }catch(e){g=null;}
  Z503.win=null;
  const T=tick503();
  const r=B503.choose.call(this,i,...a);
- try{if(g&&g.length&&s&&!s.dead)push503(st503(),{t:T,g,s:'win',k:key});}catch(e){console.error(e);}
+ try{if(g&&g.length&&s&&!s.dead)push503(st503(),{t:T,g,s:'win',k:key,w:wt});}catch(e){console.error(e);}
  return r;
 };
 
