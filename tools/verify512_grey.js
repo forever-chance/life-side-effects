@@ -10,6 +10,8 @@
 //  4. Выход в любой момент: деньги кончаются, прогноз = факт; попались — «Вскрылось», подозрение.
 //  5. Кто знает: близкие узнают через меру 460; ультиматум партнёра, «уйдёт — N%» = исход.
 //  6. Жизнь с флагом 60 месяцев: без ошибок и NaN, предложение приходит само.
+//  7. (проверка) «Ещё полгода» — одна запись; «Догадывается» — одна в месяц; при непустой очереди и открытом деле 513 —
+//     без предложения; заголовки не совпадают с чужими («Слово сдержано» 275.86, «Ультиматум» 275.85).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -102,7 +104,7 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
     check(out.status === 0 && !/grey512/.test(String(out.stdout)), '0. text_audit — выход 0, grey512 без замечаний', String(out.stdout).split('\n').filter(l => /grey512/.test(l)).slice(0, 5));
   }
 
-  const browser = [1, 2, 3, 4, 5, 6].some(want) ? await chromium.launch() : null;
+  const browser = [1, 2, 3, 4, 5, 6, 7].some(want) ? await chromium.launch() : null;
   const prep = () => {
     __month(); __grow(30);
     s.job = null; s.workHours = null; s.cash = Math.max(1000, s.cash);
@@ -265,6 +267,44 @@ async function page(browser, { country = 'ru', seed = 512, gender = 'f', on = tr
         check(!r.bad.length && !r.err, '6. 60 месяцев: NaN нет, ошибок 512 нет', r);
       }
       check(!errors.length, '6. ошибок страницы нет', errors.slice(0, 3));
+      await ctx.close();
+    }
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 5127, age: '18', gender: 'f' });
+      const r = await ev(pg, (prepS) => {
+        if (typeof openWin512 !== 'function') return { none: true };
+        eval(prepS)();
+        const out = {};
+        out.titles = [T512.rec.keptT, T512.rec.ultT];
+        // «Ещё полгода»: одна запись.
+        s.grey512 = null; start512(__giver.id, 'env', false, .99, .07);
+        for (let k = 0; k < 8 && !s.pending.some(x => x.type === 'grey512' && x.k === 'renew'); k++) { __month(true); if (!s.pending.some(x => x.type === 'grey512' && x.k === 'renew')) { s.pending = []; if ($('#modal').open) closeModal(); } }
+        out.renewQ = s.pending.some(x => x.type === 'grey512' && x.k === 'renew');
+        if (out.renewQ) { s.pending = s.pending.filter(x => x.type === 'grey512'); __room(); if (!$('#modal').open) resolvePending(); const n0 = s.log.length; const b = __btnOf(/^Остаться/); if (b) b.click(); const add = s.log.slice(0, s.log.length - n0).map(e => e.title); out.renewRec = add; }
+        __close();
+        // «Догадывается»: две близкие подруги узнают в один месяц — запись одна.
+        const f1 = __kin('Друг', 'f', 30, { bond: 90 }), f2 = __kin('Друг', 'f', 31, { bond: 90 });
+        for (const f of [f1, f2]) { f.inner = Object.assign(f.inner || {}, { trust: 90, affection: 90 }); f.city18 = residenceCity(); f.country = s.country; }
+        s.grey512.since = s.clock.ticks - 60; s.grey512.last = null; s.grey512.kn = {};
+        const n1 = s.log.length; const keep = knows512; knows512 = p => p === f1 || p === f2;
+        try { knowMonth512(s.clock.ticks); } finally { knows512 = keep; }
+        out.sus = s.log.slice(0, s.log.length - n1).filter(e => /^Догадывается · /.test(e.title)).length;
+        out.kn = [s.grey512.kn[f1.id] != null, s.grey512.kn[f2.id] != null];
+        // Очередь не пуста — предложения нет; пуста — есть.
+        const h0 = h512; h512 = () => 0; s.grey512.cur = null; s.grey512.never = false; s.grey512.next = 0; s.job = null; s.cash = 10;
+        try { s.pending = [{ type: 'test512' }]; offerMonth512(s.clock.ticks); out.busy = s.pending.some(x => x.type === 'grey512'); s.pending = []; s.grey512.next = 0; offerMonth512(s.clock.ticks); out.free = s.pending.some(x => x.type === 'grey512'); s.pending = []; } finally { h512 = h0; }
+        out.bad = __bad(); out.err = window.__err512 || null;
+        return out;
+      }, PREP);
+      if (!r || r.none || r.error) check(false, '7. проверка', r);
+      else {
+        check(!r.titles.some(t => /^(Слово сдержано|Ультиматум) · /.test(t)), '7. заголовки не совпадают с записями 275.85 и 275.86', r.titles);
+        check(r.renewQ && (r.renewRec || []).filter(t => /^Ещё полгода · /.test(t)).length === 1 && !(r.renewRec || []).some(t => /^Серый заработок · /.test(t)), '7. «Ещё полгода» — одна запись', r);
+        check(r.sus === 1 && r.kn[0] && r.kn[1], '7. «Догадывается» — одна запись в месяц, узнали обе', [r.sus, r.kn]);
+        check(r.busy === false && r.free === true, '7. при непустой очереди предложение ждёт', [r.busy, r.free]);
+        check(!r.bad.length && !r.err, '7. NaN нет', [r.bad, r.err]);
+      }
+      check(!errors.length, '7. ошибок страницы нет', errors.slice(0, 3));
       await ctx.close();
     }
   } finally { if (browser) await browser.close(); }

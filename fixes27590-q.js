@@ -671,3 +671,17 @@
   };
  } catch (e) {}
 })();
+
+// 513: дела «серого заработка» (s.justice91.cases94: ключ grey512_<вид>, статус g513 на время следствия и суда) в
+// прежней сборке (офлайн-кэш, откат до 513): прежние courtList94 и courtMenu94 читают justiceActs91[q.key].name — без
+// строки «Расследования и суд» падали бы. Здесь имена дел и статус «Следствие»; само дело в прежней сборке стоит (суда
+// нет), в новой — продолжится. В новой сборке (есть cfg513) блок сразу выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q513 || typeof cfg513 !== 'undefined' || typeof justiceActs91 === 'undefined') return;
+  window.__q513 = 1;
+  var N = { env: 'Работа без договора', resale: 'Перепродажа', papers: 'Бумаги', cash: 'Чужие деньги', steal: 'С работы', bribe: 'Конверт' }, k;
+  for (k in N) if (Object.prototype.hasOwnProperty.call(N, k) && !justiceActs91['grey512_' + k]) justiceActs91['grey512_' + k] = { name: N[k], criminal: true, fine: 0 };
+  if (typeof courtStatuses94 !== 'undefined' && courtStatuses94 && !courtStatuses94.g513) courtStatuses94.g513 = 'Следствие';
+ } catch (e) {}
+})();

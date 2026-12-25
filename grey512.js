@@ -127,9 +127,12 @@ function givers512() {
 function mine512() { return !!s && ((s.pending || []).some(q => q?.type === 'grey512') || (s.director277?.g?.held || []).some(h => h?.q?.type === 'grey512')); }
 function freq512() { try { return typeof freq277 === 'function' ? freq277('grey512') : 1; } catch (e) { return 1; } }
 function away512(T) { try { if (typeof heroAway416 === 'function' && heroAway416(T)) return true; } catch (e) {} try { if (typeof sickNow92 === 'function' && sickNow92()) return true; } catch (e) {} return false; }
+// 512 по проверке: пока по прошлому делу идут следствие и суд (513, статус g513), с новыми предложениями не приходят.
+function court512() { try { return (s?.justice91?.cases94 || []).some(q => q && q.g513 && q.status === 'g513'); } catch (e) { return false; } }
 function offerMonth512(T) {
  const z = st512(), O = C512.offer;
- if (z.cur || z.never || mine512() || !(s.age >= C512.age) || away512(T)) return;
+ // 512 по проверке: и не тогда, когда в очереди уже ждёт другое окно (придёт в другой месяц).
+ if (z.cur || z.never || mine512() || (s.pending || []).length || !(s.age >= C512.age) || away512(T) || court512()) return;
  if (z.next != null && T < z.next) return;
  const why = reasons512(); if (!why.length) return;
  let w = 0; for (const k of why) w += O.why[k] || 0;
@@ -145,12 +148,12 @@ function offerMonth512(T) {
 }
 
 // ---------- Начать, выйти, конец ----------
-function start512(pid, k, ok, r, p, T0) {
+function start512(pid, k, ok, r, p, T0, quiet) {
  const z = st512(), K = C512.kinds[k], T = T0 ?? t512();
  const e = { k, pid, t0: T, m: K.m, end: T + K.m, p, r, caught: !!ok, pay: nice512(K.pay * wageM512(s.country)), h: K.h, st: 'on', cc: s.country, got: 0 };
  z.cur = e; z.n = fin512(z.n) + 1; if (z.since == null) z.since = T;
  const G = person512(pid);
- rec512(fill512(T512.rec.startT, { K: kindName512(k) }), fill512(pick512(T512.rec.start, 'st|' + T), { N: given512(G), M: mWords512(K.m) }, { n: G?.gender }));
+ if (!quiet) rec512(fill512(T512.rec.startT, { K: kindName512(k) }), fill512(pick512(T512.rec.start, 'st|' + T), { N: given512(G), M: mWords512(K.m) }, { n: G?.gender }));
  return e;
 }
 function quit512(why) {
@@ -207,11 +210,13 @@ function knowMonth512(T) {
  if (z.since == null) return;
  if (!z.cur && z.last != null && T - z.last > C512.know.seen) { z.since = null; return; }
  const e = z.cur, giver = person512(e?.pid ?? z.hist.at(-1)?.pid), P = partner512();
+ let told = false;
  for (const p of circle512(giver)) {
   if (z.kn[p.id] != null || !knows512(p)) continue;
   z.kn[p.id] = T;
   if (p === P) continue; // партнёр — окно ультиматума
-  rec512(fill512(T512.rec.susT, { N: given512(p) }), fill512(pick512(T512.rec.sus, 'sus|' + p.id + '|' + T), { N: given512(p) }, { n: p.gender }), false, 'Семья');
+  // 512 по проверке: запись — одна в месяц; остальные узнали тихо (холодок тот же).
+  if (!told) told = rec512(fill512(T512.rec.susT, { N: given512(p) }), fill512(pick512(T512.rec.sus, 'sus|' + p.id + '|' + T), { N: given512(p) }, { n: p.gender }), false, 'Семья');
   rel512(p, { strain: C512.sus.strain, trust: C512.sus.trust }, 'sus|' + T);
  }
  // Ультиматум партнёра: один раз за «полосу» (since), пока дело идёт.
@@ -231,10 +236,13 @@ function leaveP512(P) {
 }
 function leave512(P) {
  const text = fill512(T512.ult.leave, { N: given512(P) }, { n: P.gender });
- if (typeof leave86 === 'function') { leave86(P, text); return; }
- P.role = 'Бывший партнер'; P.cohabit = false;
- try { if (typeof endPair27579 === 'function') endPair27579(P, 'partner'); } catch (e) { console.error(e); }
- rec512(given512(P) + ' уходит', text, true, 'Расставание');
+ // 512 по проверке: уход и конец пары (275.79, 275.81, 341) — под calm512: случайные числа игры не тратятся.
+ calm512('leave|' + P.id + '|' + t512(), () => {
+  if (typeof leave86 === 'function') { leave86(P, text); return; }
+  P.role = 'Бывший партнер'; P.cohabit = false;
+  try { if (typeof endPair27579 === 'function') endPair27579(P, 'partner'); } catch (e) { console.error(e); }
+  rec512(given512(P) + ' уходит', text, true, 'Расставание');
+ });
 }
 function leaveCheck512(P, key) {
  const p = leaveP512(P);
@@ -338,7 +346,8 @@ function data512(q) {
 function take512(q, ok, p) {
  if (dec382_512()) return;
  const K = C512.kinds[q.kind], T = t512(), r = typeof roll436 === 'function' ? roll436(key512(q)) : h512('ep|' + key512(q));
- const go = () => { if (!cur512()) start512(q.n, q.kind, ok, r, p, T); };
+ // «Ещё полгода» — одна запись и только когда дело правда продолжилось (окно недели могли отклонить).
+ const go = () => { if (cur512()) return; start512(q.n, q.kind, ok, r, p, T, q.k === 'renew'); if (q.k === 'renew') rec512(fill512(T512.rec.renewT, { K: kindName512('env') }), T512.rec.renew); };
  if (K.h > 0 && typeof gate276 === 'function' && !gate276({ label: fill512(T512.week, { K: kindName512(q.kind) }), hours: K.h, area: 'plans', go })) return;
  go();
 }
@@ -356,7 +365,7 @@ function openWin512(q) {
   let text = q.k === 'offer' ? fill512(T512.offer.text, tk, g) : fill512(T512.renew.text, tk, g);
   if (q.k === 'offer' && T512.offer.why[q.why]) text += ' ' + T512.offer.why[q.why];
   const label = q.k === 'offer' ? T512.offer.take + ' · ' + T512.kinds[q.kind].short : T512.renew.yes;
-  const take = typeof chanceOpt436 === 'function' ? chanceOpt436(label, key512(q), p, ok => { if (!shift()) return; if (q.k === 'renew') rec512(fill512(T512.rec.renewT, { K: kindName512('env') }), T512.rec.renew); take512(q, ok, p); }, { word: T512.offer.takeWord })
+  const take = typeof chanceOpt436 === 'function' ? chanceOpt436(label, key512(q), p, ok => { if (!shift()) return; take512(q, ok, p); }, { word: T512.offer.takeWord })
    : { label, hint: T512.offer.takeWord + ' — ' + pct512(p), noTry351: true, fn: () => { if (!shift()) return; take512(q, h512('ep|' + key512(q)) < p, p); } };
   const opts = [take];
   if (q.k === 'offer') {
@@ -404,6 +413,8 @@ if (B512.actionCatalog24) actionCatalog24 = function (...a) {
 };
 
 // ---------- Семейные окна ждут окна 512; продолжение; записи ----------
+// 512 по проверке: и окна 445–452 и прочих сборок, что читают cfg478.fam (busyRe446, waitsRe452/461).
+try { if (typeof cfg478 === 'object' && cfg478 && cfg478.fam instanceof RegExp && !/grey512/.test(cfg478.fam.source)) cfg478.fam = new RegExp(cfg478.fam.source.replace(/\)\$$/, '|grey512)$')); } catch (e) { console.error(e); }
 for (const k of ['busy298', 'busy300', 'busy303', 'busy311', 'busy324', 'busy338', 'busy339']) {
  try {
   const f = globalThis[k]; if (typeof f !== 'function') continue;

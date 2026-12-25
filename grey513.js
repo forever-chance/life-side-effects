@@ -5,7 +5,10 @@
 //    justiceActs91), статус 'g513' на время следствия и суда (courtMonth94 его не трогает), поле g513 {k, st probe/
 //    charged/deal, due, lawyer, deal, sev, got, cc, pid, t0}. После суда — прежние статусы 94: 'closed' (дело закрыли)
 //    или 'convicted' с sentence {kind payment/probation/custody, starts, ends} — его видят courtCustody94 (работа,
-//    учёба, поездки, неделя), heroAway416 'jail', освобождение courtMonth94, отбор при найме 488 (судимость).
+//    учёба, поездки, неделя), heroAway416 'jail', отбор при найме 488 (судимость). Освобождение из заключения пишет окно
+//    «На свободе» (q.released ставится при приговоре — прежняя запись 94 «Освобождение» не дублирует его). Подсказки
+//    дел в «Расследования и суд» и окно дела — courtLine513 (что с делом сейчас).
+//    Окно обвинения, которое держит шлюз, суд ждёт (wait); вас нет дома (поездка, служба, лечение) — суд переносят.
 // 2. Окно «Обвинение · Вид» (через шлюз, класс «ответ»): «Нанять адвоката · сумма» (spend231 = кнопка; «оправдают —
 //    N%» = исход: тот же бросок h2752 по делу, что у «Ждать суда», порог выше), «Сделка со следствием» (вина признана,
 //    приговор мягче), «Ждать суда без адвоката». Без ответа — суд без адвоката. Варианты — noTry351.
@@ -17,13 +20,15 @@
 //    (вещи с работы и конверт — уволят и без срока). Быт за решёткой казённый (обёртка svcHome95 275.95).
 // 4. Срок — глава: «Первые недели», свидания и письма близких (rel под calm513), мастерская, «Скоро на свободу»;
 //    после — окно «На свободе» (позвонить родным / сразу искать работу 305 / прийти в себя).
-// 5. След: резюме 299 × record.kNear / kFar (обёртка odds299), «Трудовая история» — строка о судимости, финал 309 —
+// 5. След: резюме 299 × record.kNear / kFar (обёртки odds299, oddsWhy299), «Трудовая история» — строка о судимости, финал 309 —
 //    факт grey513, отбор 488 — прежний. Дело закрыли — подозрение 512 не ниже heat.floor ещё heat.months месяцев.
+//    В заключении пособия по безработице и социальной помощи 283 нет (обёртка ben283: месяц, строка и прогноз — одно).
+//    Откат на прежнюю сборку — прокладка в fixes27590-q.js (имена дел grey512_<вид> и статус g513 для суда 94).
 // Отрисовка и окна не пишут; Math.random игры не тратится (h2752, chance436, rel — под calm513); верхних let/var нет.
 // Под navigator.webdriver без window.__grey513On всё выключено (s побайтово как без файла). Продолжение 274 снимает s.grey513.
 
 const B513 = {};
-for (const k of ['autonomousMonth', 'odds299', 'whyWork415', 'workHistory415', 'facts309', 'svcHome95', 'courtMenu94', 'transformLife274', 'mustFree277'])
+for (const k of ['autonomousMonth', 'odds299', 'oddsWhy299', 'ben283', 'whyWork415', 'workHistory415', 'facts309', 'svcHome95', 'courtMenu94', 'courtList94', 'transformLife274', 'mustFree277'])
  B513[k] = typeof window[k] === 'function' ? window[k] : null;
 const C513 = cfg513;
 
@@ -41,6 +46,8 @@ function person513(id) { return (s?.people || []).find(p => p && p.id === id) ||
 function alive513(p) { return !!p && p.alive !== false; }
 function given513(p) { if (!p) return ''; let n = ''; try { n = typeof given27536 === 'function' ? given27536(p) : ''; } catch (e) { n = ''; } return n || String(p.name || '').split(' ')[0] || ''; }
 function when513(t) { try { if (typeof month273 === 'function' && typeof monthOf273 !== 'undefined') return month273(t, monthOf273); } catch (e) {} return 'через ' + Math.max(0, t - t513()) + ' мес.'; }
+// Месяц в именительном (= винительном): «Суд назначен на март 2040».
+function whenN513(t) { try { if (typeof month273 === 'function') return month273(t, {}); } catch (e) {} return when513(t); }
 function mw513(m) { return T513.months[m] || (m % 12 === 0 && typeof years === 'function' ? years(m / 12) : m + ' мес.'); }
 function yearOf513(t) { try { return s.year + Math.floor((s.clock.month + t - t513()) / 12); } catch (e) { return ''; } }
 function calm513(key, fn) {
@@ -77,7 +84,7 @@ function caught513(e, z) {
  if (!on513() || typeof justiceRecord91 !== 'function' || typeof courtCases94 !== 'function') return false;
  const T = t513(), K = cfg512.kinds[e.k];
  const q = justiceRecord91(courtCases94(), 'case94', { key: 'grey512_' + e.k, status: 'g513', history: [{ tick: T, status: 'g513', note: T513.status }],
-  g513: { k: e.k, st: 'probe', due: T + C513.probe, lawyer: false, deal: false, sev: fin513(K?.sev), got: fin513(e.got), cc: e.cc, pid: e.pid, t0: T } });
+  g513: { k: e.k, st: 'probe', due: T + C513.probe, lawyer: false, deal: false, sev: fin513(K?.sev), got: fin513(e.got), cc: e.cc, pid: e.pid, t0: T, jk: jobKey513() } });
  rec513(fill513(T513.caughtT, { K: kindName513(e.k) }), T513.caught, true);
  // Узнают все близкие (круг 512) — и холодок.
  try { for (const p of circle512(null)) { if (z.kn[p.id] == null) z.kn[p.id] = T; rel513(p, { strain: C513.learn.strain, trust: C513.learn.trust }, 'learn|' + q.id); } } catch (er) { console.error(er); }
@@ -85,6 +92,7 @@ function caught513(e, z) {
 }
 
 // ---------- Приговор ----------
+function jobKey513() { const j = s?.job; return j ? String(j.company18?.id || j.employer || j.title || '') + '|' + String(j.professionId || '') : null; }
 function priors513(q) { const T = t513(); return (s?.justice91?.cases94 || []).filter(c => c && c !== q && c.status === 'convicted' && T - fin513(c.decided) <= C513.priorWin).length; }
 function sev513(q, deal) { return Math.max(0, fin513(q.g513.sev) + Math.min(C513.priorCap, priors513(q)) - (deal ? 1 : 0)); }
 function sentence513(q, deal) {
@@ -144,41 +152,62 @@ function verdict513(q) {
  }
  let x = sentence513(q, G.deal), mercy = '';
  const P = partner513();
+ // 513 по проверке: решение партнёра считается заранее (от него зависит, есть ли дома кому остаться с детьми), а
+ // записи идут по порядку: приговор, потом «Ждёт» или «… уходит», потом дети.
+ let gone = false, stays = false, kids = [];
+ const asked = x.kind === 'custody' && !!(P && P.cohabit);
  if (x.kind === 'custody') {
-  // Партнёр решает раньше: уйдёт — дома о детях заботиться некому.
-  let stays = carerHome513(P);
+  stays = carerHome513(P);
   if (P && P.cohabit) {
    const L = C513.leave, lp = Math.round(cl513(L.base + fin513(P.inner?.strain) * L.strain + fin513(P.inner?.trust, 50) * L.trust + (P.married ? L.wed : 0), L.min, L.max) * 100) / 100;
-   const gone = typeof chance436 === 'function' ? chance436('513|leave|' + P.id + '|' + q.id, lp).ok : h513('leave|' + q.id) < lp;
-   if (gone) {
-    const text = fill513(T513.leave, { N: given513(P) }, { n: P.gender });
-    if (typeof leave86 === 'function') leave86(P, text); else { P.role = 'Бывший партнер'; P.cohabit = false; try { if (typeof endPair27579 === 'function') endPair27579(P, 'partner'); } catch (er) {} }
-    stays = ['parents', 'host'].includes(s.housing?.mode);
-   } else rec513(fill513(T513.stayT, { N: given513(P) }), fill513(T513.stay, { N: given513(P) }, { n: P.gender }), false, 'Семья');
+   gone = typeof chance436 === 'function' ? chance436('513|leave|' + P.id + '|' + q.id, lp).ok : h513('leave|' + q.id) < lp;
+   // Ушёл — дома остаются только родители или хозяин жилья (у самого партнёра вы больше не живёте).
+   if (gone) stays = s.housing?.mode === 'parents' || (s.housing?.mode === 'host' && s.housing?.occupant !== P.id);
   }
-  const kids = stays ? [] : kidsHome513(), pets = stays ? [] : petsHome513();
+  kids = stays ? [] : kidsHome513();
+  const pets = stays ? [] : petsHome513();
   const noCarer = kids.filter(k => { const E = typeof otherParent446 === 'function' ? otherParent446(k) : null; return !(E && E.country === s.country && E.age >= 18); });
-  if (noCarer.length || pets.length) { mercy = noCarer.length && pets.length ? 'both' : noCarer.length ? 'kids' : 'pets'; x = { kind: 'probation', m: C513.mercy }; }
-  else for (const k of kids) {
-   const E = otherParent446(k);
-   try { if (typeof applyGo498 === 'function') { applyGo498(k, E); const cs = s.div27581?.c?.[E.id]; if (cs) cs.how = 'jail513'; } } catch (er) { console.error(er); }
-   const R = E.gender === 'f' ? 'мамы' : 'папы';
-   rec513(fill513(T513.kidsT, { R }), fill513(T513.kids, { C: given513(k), R, N: given513(E) }), false, 'Семья');
-  }
+  if (noCarer.length || pets.length) { mercy = noCarer.length && pets.length ? 'both' : noCarer.length ? 'kids' : 'pets'; x = { kind: 'probation', m: C513.mercy }; kids = []; }
  }
  q.status = 'convicted'; q.sentence = { kind: x.kind, starts: T, ends: T + fin513(x.m) };
+ // Освобождение пишет окно «На свободе» (513), а не прежняя запись суда 94: одно событие — одна запись.
+ if (x.kind === 'custody') q.released = true;
  q.history.push({ tick: T, status: 'convicted', note: sText513(x) });
  G.st = 'done'; G.sent = { kind: x.kind, m: fin513(x.m), mercy };
  const fine = fine513(q); G.fine = fine;
  const vt = mercy ? fill513(T513.verdict.mercy, { W: T513.mercyWho[mercy], M: mw513(x.m), X: money513(fine) }) : fill513(T513.verdict[x.kind], { M: mw513(x.m), X: money513(fine) });
  rec513(fill513(T513.verdictT, { K }), vt, true);
+ // Партнёр решал, когда грозило заключение: ушёл — уходит и тогда, когда из-за этого суд дал условно (дома о детях или
+ // животных стало некому позаботиться); остался — «Ждёт», только если правда ждать.
+ if (asked) {
+  if (gone) {
+   const text = fill513(x.kind === 'custody' ? T513.leave : T513.leaveAll, { N: given513(P) }, { n: P.gender });
+   // Уход и конец пары (275.79, 275.81, 341) — под calm513: случайные числа игры не тратятся.
+   calm513('leave|' + q.id, () => {
+    if (typeof leave86 === 'function') leave86(P, text);
+    else { P.role = 'Бывший партнер'; P.cohabit = false; try { if (typeof endPair27579 === 'function') endPair27579(P, 'partner'); } catch (er) {} }
+   });
+  } else if (x.kind === 'custody') rec513(fill513(T513.stayT, { N: given513(P) }), fill513(T513.stay, { N: given513(P) }, { n: P.gender }), false, 'Семья');
+ }
+ // Дети — ко второму родителю (дело 275.81); одна запись на родителя.
+ const by = new Map();
+ for (const k of kids) {
+  const E = otherParent446(k);
+  try { if (typeof applyGo498 === 'function') { calm513('kids|' + q.id + '|' + k.id, () => applyGo498(k, E)); const cs = s.div27581?.c?.[E.id]; if (cs) cs.how = 'jail513'; } } catch (er) { console.error(er); }
+  if (!by.has(E.id)) by.set(E.id, { E, list: [] });
+  by.get(E.id).list.push(k);
+ }
+ for (const { E, list } of by.values()) {
+  const R = E.gender === 'f' ? 'мамы' : 'папы', C = list.map(given513).join(' и ');
+  rec513(fill513(T513.kidsT, { R }), fill513(list.length > 1 ? T513.kidsMany : T513.kids, { C, R, N: given513(E) }), false, 'Семья');
+ }
  payFine513(fine);
  if (x.kind === 'custody') {
   try { if (typeof quit512 === 'function' && s.grey512?.cur) quit512('silent'); } catch (er) {}
   if (s.job) jobEnd513('jail513');
-  if (s.housing?.mode === 'rent' && x.m >= C513.home && !carerHome513(partner513()) && typeof loseAddress42 === 'function') { try { loseAddress42(T513.home); } catch (er) { console.error(er); } }
+  if (s.housing?.mode === 'rent' && x.m >= C513.home && !carerHome513(partner513()) && typeof loseAddress42 === 'function') { try { calm513('home|' + q.id, () => loseAddress42(T513.home)); } catch (er) { console.error(er); } }
   st513().sc[q.id] = { t0: T, next: T + C513.visit.gap[0], n: 0 };
- } else if (s.job && ['steal', 'bribe'].includes(G.k)) jobEnd513('fired513');
+ } else if (s.job && ['steal', 'bribe'].includes(G.k) && (G.jk == null || G.jk === jobKey513())) jobEnd513('fired513');
 }
 
 // ---------- Срок как глава и выход ----------
@@ -202,6 +231,8 @@ function chapter513(q, T) {
   rel513(p, { affection: C513.visit.aff }, 'visit|' + q.id + '|' + T);
  }
 }
+function chargeHeld513(id) { return !!s && ((s.pending || []).some(x => x?.type === 'grey513' && x.k === 'charge' && x.c === id) || (s.director277?.g?.held || []).some(h => h?.q?.type === 'grey513' && h.q.k === 'charge' && h.q.c === id)); }
+function awayNow513(T) { try { const a = typeof heroAway416 === 'function' ? heroAway416(T) : null; return !!a && a.why !== 'jail'; } catch (e) { return false; } }
 function mine513() { return !!s && ((s.pending || []).some(q => q?.type === 'grey513') || (s.director277?.g?.held || []).some(h => h?.q?.type === 'grey513')); }
 function month513() {
  if (!on513()) return;
@@ -214,9 +245,16 @@ function month513() {
   try {
    if (q.status === 'g513' && G.st === 'probe' && T >= G.due) {
     G.st = 'charged'; G.due = T + C513.trial;
-    rec513(fill513(T513.chargeT, { K: kindName513(G.k) }), fill513(T513.charge, { D: when513(G.due) }));
+    rec513(fill513(T513.chargeT, { K: kindName513(G.k) }), fill513(T513.charge, { D: whenN513(G.due) }));
     s.pending.push({ type: 'grey513', k: 'charge', c: q.id, t: T });
-   } else if (q.status === 'g513' && ['charged', 'deal'].includes(G.st) && T >= G.due) verdict513(q);
+   } else if (q.status === 'g513' && ['charged', 'deal'].includes(G.st) && T >= G.due) {
+    // 513 по проверке: окно обвинения, которое шлюз ещё держит, — суд ждёт ответа (не дольше wait месяцев); вы не дома
+    // (поездка, служба, лечение, языковая программа) — суд переносят на месяц, не больше away раз.
+    const held = chargeHeld513(q.id) && T < fin513(G.due) + C513.wait;
+    const away = !held && fin513(G.moved) < C513.away && awayNow513(T);
+    if (held) {} else if (away) { G.moved = fin513(G.moved) + 1; G.due = T + 1; }
+    else verdict513(q);
+   }
    else if (inCustody513(q, T)) chapter513(q, T);
    else if (q.status === 'convicted' && q.sentence?.kind === 'custody' && T >= q.sentence.ends && !Z.out[q.id]) {
     Z.out[q.id] = T;
@@ -261,7 +299,7 @@ function openWin513(q) {
    opts.push({ label: W.deal, hint: fill513(W.dealHint, { S: sDeal }), noTry351: true, fn: () => { if (!shift()) return; G.deal = true; G.st = 'deal'; G.due = Math.min(G.due, T + 1); rec513(fill513(T513.dealT, { K }), T513.dealR); } });
    opts.push(chanceOpt436(W.wait, key513(C), pW, () => { shift(); }, { word: W.waitWord }));
   }
-  return show(fill513(W.head, { K }), fill513(W.text, { D: when513(G.due), S: sNo }), opts);
+  return show(fill513(W.head, { K }), fill513(W.text, { D: whenN513(G.due), S: sNo }), opts);
  }
  if (q.k === 'out') {
   const O = T513.out;
@@ -274,13 +312,37 @@ function openWin513(q) {
  }
  return skip513(q);
 }
+// Строка дела в «Расследования и суд»: что сейчас с делом (только чтение).
+function courtLine513(q) {
+ const G = q.g513, C = T513.court, T = t513();
+ if (q.status === 'g513') {
+  if (s?.dead) return C.dead;
+  if (G.st === 'probe') return fill513(C.probe, { G: when513(G.due) });
+  return fill513(G.st === 'deal' ? C.deal : C.charged, { D: whenN513(G.due) });
+ }
+ if (q.status === 'closed') return C.closed;
+ if (q.status === 'convicted' && G.sent) return cap513(sText513(G.sent));
+ return courtStatuses94[q.status] || '';
+}
+function cap513(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
 if (B513.courtMenu94) courtMenu94 = function (id, ...a) {
  const q = case513(id);
- if (!q || !on513()) return B513.courtMenu94.call(this, id, ...a);
- const G = q.g513, rows = [kindName513(G.k), q.status === 'g513' ? T513.status : (courtStatuses94[q.status] || '')];
- if (q.status === 'g513') rows.push(when513(G.due));
- if (G.sent) rows.push(sText513(G.sent));
- return show(T513.win.head.replace('{K}', kindName513(G.k)), rows.filter(Boolean).join(' · '), [{ label: 'К списку дел', fn: () => { if (typeof courtList94 === 'function') courtList94(); } }]);
+ if (!q || !lab513() || !s) return B513.courtMenu94.call(this, id, ...a);
+ const G = q.g513, C = T513.court, T = t513(), rows = [courtLine513(q)];
+ if (G.lawyer && q.status === 'g513') rows.push(C.lawyer);
+ if (q.sentence && q.sentence.kind !== 'payment' && !s.dead && q.sentence.ends > T) rows.push(fill513(C.left, { M: mw513(q.sentence.ends - T) }));
+ return show(fill513(C.head, { K: kindName513(G.k) }), rows.filter(Boolean).join('\n'), [{ label: C.back, fn: () => { if (typeof courtList94 === 'function') courtList94(); } }]);
+};
+// Подсказки у дел 513 в списке — что с делом сейчас, а не общий статус («Следствие» и после смерти).
+if (B513.courtList94) courtList94 = function (...a) {
+ if (!lab513() || !s || !cases513().length) return B513.courtList94.apply(this, a);
+ const list = [...(s.justice91?.cases94 || [])].reverse(), keep = show;
+ show = function (title, text, opts, ...r) {
+  show = keep;
+  try { if (Array.isArray(opts)) opts.forEach((o, i) => { const q = list[i]; if (o && q && q.g513) o.hint = courtLine513(q); }); } catch (e) { console.error(e); }
+  return keep.call(this, title, text, opts, ...r);
+ };
+ try { return B513.courtList94.apply(this, a); } finally { if (show !== keep) show = keep; }
 };
 
 // ---------- Быт за решёткой казённый (как служба 333) ----------
@@ -313,6 +375,19 @@ if (B513.odds299) odds299 = function (cc, fit, ctx = {}, ...r) {
   if (o && on513()) { const k = record513(); if (k < 1) { o.resume = Math.round(o.resume * k * 10000) / 10000; o.total = o.resume * o.interview; o.mul = fin513(o.mul, 1) * k; o.parts = { ...(o.parts || {}), rec513: k }; o.why513 = T513.resume; } }
  } catch (e) { console.error(e); }
  return o;
+};
+if (B513.oddsWhy299) oddsWhy299 = function (o, ...r) {
+ const out = B513.oddsWhy299.call(this, o, ...r);
+ try { const k = o?.parts?.rec513; if (Array.isArray(out) && k < 1) out.push(T513.resumeWhy + ' −' + Math.round((1 - k) * 100) + '%'); } catch (e) {}
+ return out;
+};
+// 513 по проверке: в заключении пособия по безработице и социальной помощи 283 нет (вы не можете искать работу);
+// пенсия и вдовья — как были. Месяц, строка «Финансов» и прогноз читают ben283 — одно правило.
+function jailNow513(t = t513()) { try { return on513() && cases513().some(c => inCustody513(c, t)); } catch (e) { return false; } }
+if (B513.ben283) ben283 = function (...a) {
+ const z = B513.ben283.apply(this, a);
+ try { if (z && (z.ub > 0 || z.assist > 0) && jailNow513()) { z.ub = 0; z.assist = 0; z.claim = null; z.own = fin513(z.pension); } } catch (e) { console.error(e); }
+ return z;
 };
 try { if (typeof lost305 === 'object' && lost305 && typeof lost305.add === 'function') lost305.add('fired513'); } catch (e) {}
 if (B513.whyWork415) whyWork415 = function (e, ...a) {
@@ -350,6 +425,9 @@ if (B513.facts309) facts309 = function (L, ...rest) {
  } catch (e) { console.error(e); }
  return out;
 };
+
+// 513 по проверке: окна обвинения и «На свободе» — семейные окна других сборок (cfg478.fam: busy298…339, 445–452) их ждут.
+try { if (typeof cfg478 === 'object' && cfg478 && cfg478.fam instanceof RegExp && !/grey513/.test(cfg478.fam.source)) cfg478.fam = new RegExp(cfg478.fam.source.replace(/\)\$$/, '|grey513)$')); } catch (e) { console.error(e); }
 
 // ---------- Продолжение, записи ----------
 if (B513.transformLife274) transformLife274 = function (F, O, ...r) {
