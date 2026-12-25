@@ -69,7 +69,7 @@ async function page(browser, { viewport = PHONE, base = BASE, raw = null, seed =
 function helpers() {
   window.__lbl = b => b.classList.contains('fix273') ? (b.querySelector('small')?.textContent || '').replace(/\s+/g, ' ').trim() : [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
   window.__modalBtns = () => [...document.querySelectorAll('#modal button')].filter(b => !b.closest('.modal-closebar38') && !b.classList.contains('ready2722-go'));
-  window.__panelBtns = () => [...document.querySelectorAll('.trajectory button')].filter(b => !b.closest('.path-nav') && __lbl(b) !== '?');
+  window.__panelBtns = () => [...document.querySelectorAll('.trajectory button')].filter(b => !b.closest('.path-nav, .tl518') /* 532: лента «Траектории» 518 — навигация, не ряд действий */ && __lbl(b) !== '?');
   window.__close = () => { if ($('#modal').open) closeModal(); s.pending = []; };
   window.__month = (n = 1) => { for (let i = 0; i < n; i++) { __close(); if (s.clock.yearDue && typeof rollYear === 'function') { try { transact('year', rollYear); } catch (e) {} } __close(); advanceMonth(); } __close(); };
   window.__title = () => $('#modal').open ? document.querySelector('#modal h2')?.textContent || '' : '(закрыто)';
@@ -432,7 +432,7 @@ function compare(name, out) {
     check(`${name}: стипендия в окне программы — цена и шанс на кнопке, списано столько же, шанс тот же`, !!e.scholar?.hint && e.scholar.hint.hint.includes('заявка ' + e.scholar.fee) && e.scholar.hint.hint.includes('шанс ' + e.scholar.chance) && e.scholar.paid === e.scholar.fee && e.scholar.rolled === e.scholar.chance && e.scholar.hint.fold, e.scholar);
     check(`${name}: карточка заявки — «Подать на стипендию» с ценой и шансом, дата ответа`, !!e.reqScholar && e.reqScholar.hint.includes(e.scholar?.fee) && e.reqScholar.hint.includes('шанс ' + e.scholar?.chance) && /ответ примерно в/.test(e.reqScholar.text), e.reqScholar);
     check(`${name}: предложение — «Принять» и «Отказаться» наверху, срок ответа, цена из tuition16`, e.offered?.main.join() === 'Принять предложение,Отказаться от места' && /ответить до конца/.test(e.offered.status) && (e.offered.top['Цена']?.value || '').startsWith(e.offered.fee + '/мес.'), e.offered);
-    check(`${name}: после «Принять» — то же окно, варианты оплаты наверху`, e.afterAccept && /Место принято/.test(e.afterAccept.status) && e.afterAccept.main.length >= 2 && e.afterAccept.main.every(m => /^Начать · /.test(m.label) && m.fold), e.afterAccept);
+    check(`${name}: после «Принять» — то же окно, варианты оплаты наверху`, e.afterAccept && /Место принято/.test(e.afterAccept.status) && e.afterAccept.main.length >= 2 && e.afterAccept.main.every(m => /^(Начать · |Попросить оплату у родителей$)/.test(m.label) && m.fold) /* 532: просьба к родителям — тоже вариант оплаты, первой главной, пока договорённости нет */, e.afterAccept);
     for (const p of e.pay || []) {
       const ok = p.label === 'Начать · свои средства' ? p.started === 'self' && p.hint.includes('вы — ' + p.fee) && p.paidPlayer === p.fee && p.rawOthers === 0
         : p.label === 'Начать · кредит на всю учёбу' ? p.started === 'loan' && p.hint.includes('кредит ' + p.loan) && p.debt === p.loan && p.rawPlayer === 0 && p.rawOthers === 0

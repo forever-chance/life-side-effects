@@ -28,7 +28,7 @@ const BASE = process.env.BASE === '1';
 const LS = process.env.STORE === 'off';
 const STRIP = html => html.replace(/<script src="fixes27574(-data)?\.js[^"]*"><\/script>/g, '');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'verify27574-'));
-const OLD_REF = process.env.OLD_REF || '96e8c45'; /* 275.92: закреплённая прежняя сборка (325, до 326) — origin/main сравнивал сборку саму с собой */
+const OLD_REF = process.env.OLD_REF || ['96e8c45', '4fb23f2'].find(r => { try { require('child_process').execSync(`git -C "${ROOT}" cat-file -e ${r}:storage304-boot.js`, { stdio: 'ignore' }); return true; } catch (e) { return false; } }) || '96e8c45'; /* 532: в неглубоком клоне 96e8c45 нет — берётся 4fb23f2 (502), прежняя сборка с той же моделью отката */ /* 275.92: закреплённая прежняя сборка (325, до 326) — origin/main сравнивал сборку саму с собой */
 const OLD_BOOT = (() => { try { return require('child_process').execSync(`git -C "${ROOT}" show ${OLD_REF}:storage304-boot.js`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } })();
 let pass = 0, fail = 0;
 const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (!ok && extra !== '' ? ' — ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 400) : '')); };
@@ -458,7 +458,7 @@ const tmpFile = (name, text) => { const f = path.join(TMP, name); fs.writeFileSy
   // ---------- 9. Откат на прежнюю сборку ----------
   await section('9. откат', async () => {
     if (LS || BASE) { console.log('skip 9. откат — только с базой'); return; }
-    if (!OLD_BOOT) { console.log('skip 9. откат — нет git ' + OLD_REF); return; }
+    if (!OLD_BOOT) { check(false, '9. откат — нет git ' + OLD_REF + ' (задайте OLD_REF)'); return; } /* 532: не пропускать молча */
     let old = false;
     const ctx = await context(browser, { old: () => old });
     const pg = await openPage(ctx);
