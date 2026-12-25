@@ -415,7 +415,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
       check(!r.error && r.fc && r.fc.every(d => Math.abs(d) <= 1), '7. сборы к переезду (заём у родителей, отложенное 415): прогноз = месяц', r.fc);
       check(!r.error && r.where?.hero === 'kr' && r.where.M === 'kr' && r.where.F === 'ru' && r.where.half === 'ru' && r.where.full === 'kr' && r.trainee && r.local.includes('Мать'), '7. в Корее: вы с мамой и сестрой, папа дома; мама — «живёт с вами»', r);
       check(!r.error && r.fail && r.again && r.back && r.home, '7. «Вернуться домой»: денег нет — «пока» и через год снова; потом семья возвращается прежним путём, корейский и школа на месте', r);
-      check(!r.error && r.bad.length === 0, '7. NaN нет (развод)', r.bad);
+      check(!r.error && r.bad?.length === 0, '7. NaN нет (развод)', r.bad);
       check(errors.length === 0, '7. без ошибок страницы (развод)', errors);
       await ctx.close();
 
@@ -464,7 +464,7 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
       check(!r2.error && r2.dep && r2.refund, '7. переезд сорвался — заём агентства уходит из кошелька родителя обратно (денег из ниоткуда нет)', r2);
       check(!r2.error && r2.ofw && r2.ofw[0].d && /заработках/.test(r2.ofw[0].why || '') && (r2.ofw[1].h || r2.ofw[1].d), '7. папа на заработках за границей: «Подписать» серая с причиной заранее (420 переезд не начнёт)', r2.ofw);
       check(!r2.error && r2.hint && !/дома/.test(r2.hint), '7. взрослому кастингу — подсказка без «разговора дома»', r2.hint);
-      check(!r2.error && r2.bad.length === 0, '7. NaN нет (стража)', r2.bad);
+      check(!r2.error && r2.bad?.length === 0, '7. NaN нет (стража)', r2.bad);
       check(e2.length === 0, '7. без ошибок страницы (стража)', e2);
       await ctx2.close();
 
@@ -480,20 +480,20 @@ async function page(browser, { country = 'ru', seed = 502, gender = 'f', on = tr
           const pred = []; for (let k = 1; k <= 8; k++) pred.push(at27514(k, () => inc354(s.clock.ticks, z)));
           const hrs = []; for (let k = 1; k <= 8; k++) hrs.push(at27514(k, () => hours354(s.clock.ticks)));
           const got = [], gh = []; for (let k = 1; k <= 8; k++) { const e0 = z.earn || 0; gh.push(hours354(s.clock.ticks + 1)); __month(); got.push(Math.round(((z.earn || 0) - e0) * 100) / 100); }
-          return { pred, got, hrs, gh, same: pred.every((x, i) => Math.abs(x - got[i]) < .02), sameH: hrs.every((x, i) => x === gh[i]), stage: z.stage, why: z.end?.why };
+          return { pred, got, hrs, gh, same: pred.every((x, i) => Math.abs(x - got[i]) < .02), sameH: hrs.every((x, i) => x === gh[i]), stage: z.stage, why: z.end?.why, svc: !!(s.news333.dr?.serve || s.news333.dr?.done) };
         };
         // д) Служба началась, договор кончается во время неё: прогноз видит продление на месяцы службы.
-        out.a = run((T, z) => { s.news333.dr = { serve: { t0: T, m: 4, cc: 'kr', pay: 0 } }; s.news333.young = 1; z.solo.until = T + 2; z.contract.until = T + 2; });
+        out.a = run((T, z) => { s.news333.dr = { serve: { t0: T, m: 4, cc: 'kr', pay: 0 } }; s.news333.young = 1; s.news333.quiet = 0; z.solo.until = T + 2; z.contract.until = T + 2; });
         s.news333.dr = {};
         // е) Повестка (план, служба ещё не началась): прогноз и месяц одинаково не платят за месяцы службы.
-        out.b = run((T, z) => { s.news333.dr = { plan: { k: 'draft', t0: T + 2, m: 18, cc: 'kr', pay: 0, until: T + 1 } }; s.news333.young = 1; z.solo.until = T + 40; z.contract.until = T + 40; });
+        out.b = run((T, z) => { s.news333.dr = { plan: { k: 'draft', t0: T + 2, m: 18, cc: 'kr', pay: 0, until: T + 1 } }; s.news333.young = 1; s.news333.quiet = 0; z.solo.until = T + 40; z.contract.until = T + 40; });
         out.bad = __bad();
         return out;
       });
-      check(!r3.error && r3.a.same && r3.a.got.some(v => v > 0) && r3.a.got.slice(0, 3).every(v => v === 0), '7. сольный артист на службе: прогноз = месяц через конец договора во время службы', r3.a);
-      check(!r3.error && r3.b.same && r3.b.got.slice(2).every(v => v === 0) && r3.b.got[0] > 0, '7. повестка (план службы): прогноз и месяц одинаково не платят за месяцы службы', r3.b);
-      check(!r3.error && r3.a.sameH && r3.b.sameH, '7. часы сольного артиста в неделе — прогноз = месяц', { a: [r3.a.hrs, r3.a.gh], b: [r3.b.hrs, r3.b.gh] });
-      check(!r3.error && r3.bad.length === 0, '7. NaN нет (служба)', r3.bad);
+      check(!r3.error && r3.a?.same && r3.a.got.some(v => v > 0) && r3.a.got.slice(0, 3).every(v => v === 0), '7. сольный артист на службе: прогноз = месяц через конец договора во время службы', r3.a);
+      check(!r3.error && r3.b?.same && r3.b.got.slice(1).every(v => v === 0) && r3.b.got[0] > 0 && r3.b.svc, '7. повестка (план службы): прогноз и месяц одинаково не платят за месяцы службы', r3.b);
+      check(!r3.error && r3.a?.sameH && r3.b?.sameH, '7. часы сольного артиста в неделе — прогноз = месяц', { a: [r3.a?.hrs, r3.a?.gh], b: [r3.b?.hrs, r3.b?.gh], e: r3.error });
+      check(!r3.error && r3.bad?.length === 0, '7. NaN нет (служба)', r3.bad);
       check(e3.length === 0, '7. без ошибок страницы (служба)', e3);
       await ctx3.close();
     }
