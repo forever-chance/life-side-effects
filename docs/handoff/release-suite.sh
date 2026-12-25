@@ -530,6 +530,9 @@ run verify510_media.inf node tools/verify510_media.js
 run verify510_media env INF=off node tools/verify510_media.js
 run verify511_staff.inf node tools/verify511_staff.js
 run verify511_staff env INF=off node tools/verify511_staff.js
+# 530 «Продолжение за дальнюю родню» — с индексом и INF=off.
+run verify530_continue.inf node tools/verify530_continue.js
+run verify530_continue env INF=off node tools/verify530_continue.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
