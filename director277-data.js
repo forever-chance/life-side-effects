@@ -1612,3 +1612,13 @@ yearPhrases277.push([/^(Без обязательств|Без обязател�
 pendingClass277.rel523='answer';
 Object.assign(windowCooldown277,{rel523:0});
 freqTable277.rel523={tempo:true,quiet:true};
+/* 527 «Праздники мигрантской семьи» (fest527.js, окно — fest527-win.js, тег «Праздники»): «Праздник дома · …», «… · вдали
+   от дома», «Чей это праздник · …» (источник fest527) — ответ; «Праздник у друзей · Имя» (fest527s) — зарисовка; ключ —
+   весь заголовок (cfg478.key), без «раз в полгода» (своя пауза — год). Окно fest527 — ответ; частота — fest527 (темп,
+   тихий год). */
+recordRules277.unshift(['answer',{fn:'fest527'}],['sketch',{fn:'fest527s'}]);
+cooldown277.push([/^(Праздник дома|Чей это праздник|Праздник у друзей) · |· вдали от дома$/,0]);
+yearPhrases277.push([/^(Праздник дома|Чей это праздник|Праздник у друзей) · |· вдали от дома$/,()=>'']);
+pendingClass277.fest527='answer';
+Object.assign(windowCooldown277,{fest527:0});
+freqTable277.fest527={tempo:true,quiet:true};
