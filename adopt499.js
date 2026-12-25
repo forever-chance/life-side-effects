@@ -12,7 +12,7 @@
 // верхних let/var нет. Продолжение 274 снимает s.adopt499.
 const B499a = {};
 for (const k of ['start', 'autonomousMonth', 'treeGraph90', 'dossierBirthStory87', 'dnaKin431', 'dnaOrigins431', 'dnaLines431', 'dnaTake431',
- 'actionCatalog24', 'transformLife274'])
+ 'actionCatalog24', 'transformLife274', 'portraitParents33'])
  B499a[k] = typeof window[k] === 'function' ? window[k] : null;
 function on499a() { try { return !!s && (!(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__adopt499On); } catch (e) { return false; } }
 function fin499a(x, d = 0) { x = Number(x); return Number.isFinite(x) ? x : d; }
@@ -72,13 +72,33 @@ function setup499a() {
  if (!L.length) return false;
  const P = plan499a();
  s.adopt499 = { v: 499, on: 1, t0: t499a(), age0: fin499a(s.age), mo: P.mo, par: L.map(p => p.id), known: P.known, src: P.known ? 'early' : null, plan: P.plan, q: null, dnaT: null };
+ repaint499a();
  const o = { M: moText499a(P.mo), P: parWord499a(L), PC: parWord499a(L, true) };
  rec499a(T499a.rec, fin499a(s.age) < 18 ? T499a.recBorn : P.known ? T499a.recKnown : T499a.recAdultQuiet, o);
  return true;
 }
+// 499 (рецензия): портрет героя игра подбирает при старте «в родителей» (portraitParents33 → compatiblePortraits49 —
+// тон кожи и волосы мамы и папы, source 'family49'). У приёмного ребёнка внешность от приёмных родителей не наследуется:
+// для героя родителей у портрета нет, а уже выбранный «семейный» портрет подбирается заново (по происхождению, как у
+// усыновлённого 49). Портрет, выбранный на экране новой жизни (creation36), не трогается. Подбор — visualHash49, без Math.random.
+if (B499a.portraitParents33) portraitParents33 = function (p, ...a) {
+ try { if (p && p === s && on499a() && adopted499()) return []; } catch (e) {}
+ return B499a.portraitParents33.call(this, p, ...a);
+};
+function repaint499a() {
+ try {
+  if (!s.portrait33 || s.portrait33.source !== 'family49' || typeof assignPortrait33 !== 'function') return;
+  const keep = s.portrait33, look = s.appearance49, V = s.visual49, held = V?.holders?.player;
+  // счёт «сколько раз портрет выдан» (visual49.used) — без старого портрета героя: новый засчитает rememberVisual49
+  if (V && held === keep.id) { delete V.holders.player; if (V.used?.[held] > 0) V.used[held]--; }
+  delete s.portrait33;
+  try { assignPortrait33(s); } catch (e) { console.error(e); }
+  if (!s.portrait33) { s.portrait33 = keep; if (look) s.appearance49 = look; if (V && held === keep.id) { V.holders.player = held; V.used[held] = (V.used[held] || 0) + 1; } }
+ } catch (e) { console.error(e); }
+}
 if (B499a.start) start = function (...a) {
  const out = B499a.start.apply(this, a);
- try { if (on499a()) setup499a(); } catch (e) { console.error(e); }
+ try { if (on499a() && setup499a() && typeof render === 'function') render(); } catch (e) { console.error(e); }
  return out;
 };
 
@@ -199,9 +219,17 @@ if (B499a.dossierBirthStory87) dossierBirthStory87 = function (b, ...a) {
  } catch (e) { console.error(e); }
  return html;
 };
+// 499 (рецензия): по крови приёмному ребёнку родня только его собственные потомки (дети, внуки) — у них u 0 по древу;
+// родня через приёмных родителей (u > 0) — нет. Раньше обёртка отдавала пустой список и теряла и детей.
 if (B499a.dnaKin431) dnaKin431 = function (...a) {
- if (on499a() && adopted499()) return [];
- return B499a.dnaKin431.apply(this, a);
+ if (!(on499a() && adopted499()) || typeof blood431 !== 'function') return B499a.dnaKin431.apply(this, a);
+ const keep = blood431;
+ blood431 = function (p, ...b) {
+  if (!keep.call(this, p, ...b)) return false;
+  let r = null; try { r = typeof kinRelation2757 === 'function' ? kinRelation2757(p) : null; } catch (e) { r = null; }
+  return !!r && r.kind === 'blood' && fin499a(r.u, 1) === 0;
+ };
+ try { return B499a.dnaKin431.apply(this, a); } finally { blood431 = keep; }
 };
 if (B499a.dnaOrigins431) dnaOrigins431 = function (...a) {
  if (!(on499a() && adopted499()) || typeof parents431 !== 'function') return B499a.dnaOrigins431.apply(this, a);

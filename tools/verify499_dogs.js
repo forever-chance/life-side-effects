@@ -346,7 +346,7 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
     }
     // ---------- 8. Клички подобрышей ----------
     {
-      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 4998 });
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 4998, flags: [...FLAGS, 'fix427'] });
       const r = await ev(pg, () => {
         __adult({ age: 30 });
         const out = {};
@@ -354,8 +354,8 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
         const p = s.pets.find(x => x.command38 === 'placement79:f499');
         out.ok = ok; out.sex0 = p?.sex38;
         const it = decisionItems24().find(i => i?.ref?.kind === 'name499' && i.ref.id === p?.id); out.item = it ? it.title : '';
-        // meet277 под webdriver без __fix427On заводит s.romance18 у любого окна с « · » — не 499
-        const snap0 = SNAP(); openDecision24('name499', p.id); out.render = __diff(snap0, SNAP()).filter(x => !/^s\.romance18:/.test(x)); out.title = document.querySelector('#modal h2')?.textContent || '';
+        // meet277 под webdriver без __fix427On заводит s.romance18 у любого окна с « · » (в живой игре 427 включён) — здесь он включён
+        const snap0 = SNAP(); openDecision24('name499', p.id); out.render = __diff(snap0, SNAP()); out.title = document.querySelector('#modal h2')?.textContent || '';
         out.field = !!document.getElementById('petName499'); out.labels = __labels();
         document.getElementById('petName499').value = 'Мурка';
         __click(/^Сохранить кличку/i);
@@ -378,6 +378,102 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
       check(!r.error && r.second && r.kept, '8. «принёс с улицы» — тоже пункт; без ответа кличка игры', r);
       check(!r.error && !r.bought, '8. купленному питомцу пункта нет', r);
       check(!errors.length, '8. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // ---------- 9. Рецензия: включённые флаги не трогают неприёмную жизнь и жизнь без кликов ----------
+    {
+      const run = async (index, flags, pre, age) => {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 4999, flags, index, age, pre });
+        const r = await ev(pg, (age) => {
+          if (age === '18') { __adult({ age: 30 }); __dog(); }
+          const stop = __rand();
+          for (let i = 0; i < 12; i++) __month();
+          const n = stop();
+          delete s.savedAt; delete s.dogs499; return { snap: SNAP(), n, adopt: s.adopt499 || null };
+        }, age);
+        await ctx.close(); return { r, errors };
+      };
+      for (const age of ['0', '18']) {
+        const pre = 'window.__pre499=1';
+        const A = await run(NOFILES, [], pre, age);
+        const B = await run(INDEX0, FLAGS, pre + ';if(typeof adopt499Cfg!=="undefined")adopt499Cfg.share=0', age);
+        check(!A.r.error && !B.r.error && !B.r.adopt && A.r.snap === B.r.snap && A.r.n === B.r.n, '9. с флагами: неприёмная жизнь без кликов — s и Math.random как без файлов (старт ' + age + ', без s.dogs499)', A.r.error || B.r.error || [A.r.n, B.r.n]);
+        check(!A.errors.length && !B.errors.length, '9. без ошибок страницы (старт ' + age + ')', [A.errors, B.errors]);
+      }
+    }
+    // ---------- 10. Рецензия: портрет приёмного героя не «в родителей» ----------
+    {
+      const one = async (flags) => {
+        const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 49910, age: '0', flags, pre: 'if(typeof adopt499Cfg!=="undefined")adopt499Cfg.share=1' });
+        const r = await ev(pg, () => ({ adopted: !!s.adopt499?.on, src: s.portrait33?.source, id: s.portrait33?.id, lineage: s.appearance49?.lineageHair || null, parents: portraitParents33(s).length, origins: s.origins,
+          used: Object.values(s.visual49?.used || {}).reduce((a, b) => a + b, 0), holders: Object.keys(s.visual49?.holders || {}).length, holder: s.visual49?.holders?.player }));
+        await ctx.close(); return { r, errors };
+      };
+      const off = await one([]), on = await one(FLAGS);
+      check(!off.r.error && !off.r.adopted && off.r.src === 'family49', '10. без флага: портрет героя подобран «в родителей» (family49)', off.r);
+      check(!on.r.error && on.r.adopted && on.r.src !== 'family49' && on.r.parents === 0 && Array.isArray(on.r.lineage) && !on.r.lineage.length, '10. приёмный герой: портрет без родителей, внешность не наследуется', on.r);
+      check(!on.r.error && JSON.stringify(on.r.origins) === JSON.stringify(off.r.origins), '10. происхождение приёмного героя прежнее', [on.r.origins, off.r.origins]);
+      check(!on.r.error && on.r.holder === on.r.id && (off.r.used !== off.r.holders || on.r.used === on.r.holders), '10. счёт выданных портретов (visual49) — без старого портрета героя', [on.r, off.r]);
+      check(!off.errors.length && !on.errors.length, '10. без ошибок страницы', [off.errors, on.errors]);
+    }
+    // ---------- 11. Рецензия: тест ДНК приёмного видит своих детей, но не родню приёмных родителей ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 49911, age: '18', pre: 'if(typeof adopt499Cfg!=="undefined")adopt499Cfg.share=1' });
+      const r = await ev(pg, () => {
+        __adult({ age: 50 });
+        const out = { adopted: !!s.adopt499?.on };
+        const sib = s.people.find(p => ['Брат', 'Сестра'].includes(p.role)) || __person('Брат', 60, 48, 'm');
+        sib.country = 'fr'; sib.alive = true;
+        const kid = person('Ребенок', 24, 'f', 'de'); kid.role = 'Ребенок'; kid.bio27 = kid.bio27 || {}; kid.bio27.parents = ['player']; kid.country = 'fr'; kid.alive = true; s.people.push(kid);
+        try { if (typeof ensureRelations === 'function') ensureRelations(); } catch (e) {}
+        const L = dnaKin431();
+        out.kid = L.includes(kid.id); out.sib = L.includes(sib.id);
+        out.kidRel = kinRelation2757(kid); out.sibRel = kinRelation2757(sib) && { kind: kinRelation2757(sib).kind, u: kinRelation2757(sib).u };
+        out.kidRel = out.kidRel && { kind: out.kidRel.kind, u: out.kidRel.u };
+        return out;
+      });
+      check(!r.error && r.adopted && r.kid, '11. ДНК приёмного: свой ребёнок за границей — родня по крови', r);
+      check(!r.error && !r.sib, '11. ДНК приёмного: брат по приёмной семье — не родня по крови', r);
+      check(!errors.length, '11. без ошибок страницы', errors);
+    }
+    // ---------- 12. Рецензия: деньги дрессировки, итог при собаке не дома, прогулка в отъезде, «×» у клички ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 49912 });
+      const r = await ev(pg, () => {
+        __adult({ age: 30 });
+        const out = {}, d = __dog();
+        // отмена до начала — деньги вернут
+        const c0 = s.cash; forceRun276(() => startTrain499(d.id));
+        const t = s.clock.tasks.find(x => x.kind === 'dogTrain499'); out.state = t?.state; out.paid = Math.round(c0 - s.cash);
+        const c1 = s.cash; cancelTask(t.id); __close(); out.back = Math.round(s.cash - c1);
+        // оплаченная дрессировка доводится до итога, даже если в последний месяц собака не дома
+        forceRun276(() => startTrain499(d.id)); const t2 = s.clock.tasks.find(x => x.kind === 'dogTrain499' && x.state !== 'cancelled');
+        const o0 = obey499(d); t2.progress = t2.duration; t2.state = 'active'; d.away57 = true;
+        s.clock.tasks = s.clock.tasks.filter(x => x !== t2); finishTask(t2); d.away57 = false;
+        out.obey = [o0, d.obey499];
+        // прогулка, а вы в отъезде — встречи и записи нет
+        forceRun276(() => startPark499(d.id)); const t3 = s.clock.tasks.find(x => x.kind === 'dogPark499');
+        t3.progress = t3.duration; t3.state = 'active'; s.clock.tasks = s.clock.tasks.filter(x => x !== t3);
+        const keep = heroAway416, n0 = s.people.length, l0 = s.log.length, b0 = d.bond;
+        heroAway416 = () => ({ why: 'trip', text: 'в поездке' });
+        try { finishTask(t3); } finally { heroAway416 = keep; }
+        out.away = { people: s.people.length - n0, log: s.log.length - l0, bond: d.bond - b0 };
+        // «×» у пункта клички
+        placePet79({ id: 'f4992', kind: 'dog', name: 'Шарик', sex38: 'm', months: 10 }, 'street', 0);
+        const p = s.pets.find(x => x.command38 === 'placement79:f4992');
+        out.item = decisionItems24().some(i => i?.ref?.kind === 'name499' && i.ref.id === p.id);
+        out.dismiss = quickDismiss59('name499', p.id); __close();
+        out.gone = !decisionItems24().some(i => i?.ref?.kind === 'name499' && i.ref.id === p.id);
+        out.rec = s.dogs499?.nm?.[p.id]?.st; out.name = p.name;
+        out.bad = __bad();
+        return out;
+      });
+      check(!r.error && r.state === 'planned' && r.paid > 0 && r.back === r.paid, '12. дрессировка: отмена до начала — деньги вернули', r);
+      check(!r.error && r.obey[1] === r.obey[0] + 22, '12. оплаченная дрессировка доводится до итога и при собаке не дома', r.obey);
+      check(!r.error && !r.away.people && !r.away.log && !r.away.bond, '12. прогулка, а вы в отъезде — без встречи и записи', r.away);
+      check(!r.error && r.item && r.dismiss && r.gone && r.rec === 'open' && r.name === 'Шарик', '12. «×» у клички: пункт уходит, кличка та же', r);
+      check(!r.error && !(r.bad || []).length, '12. без NaN', r.bad);
+      check(!errors.length, '12. без ошибок страницы', errors);
       await ctx.close();
     }
   } finally { await browser.close(); }

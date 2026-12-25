@@ -229,7 +229,10 @@ if (B499.finishTask) finishTask = function (t, ...a) {
  if (['cancelled', 'completed', 'paused'].includes(t.state) || fin499(t.progress) < fin499(t.duration, 1)) return;
  try { if (typeof archiveTask05 === 'function') archiveTask05(t, 'completed'); else t.state = 'completed'; } catch (e) { t.state = 'completed'; }
  const p = dog499(t.petId);
- if (!p || s.dead || !dogHome499(p) || t.cc499 !== s.country || t.city499 !== residenceCity()) return;
+ if (!p || s.dead) return;
+ // 499 (рецензия): прогулка — только если вы оба дома и там же, где начинали; оплаченные дрессировка и соревнования
+ // доводятся до итога, где бы ни была собака в последний месяц (деньги уже потрачены кнопкой, исход выставки решён на кнопке).
+ if (t.kind === 'dogPark499' && (!dogHome499(p) || away499() || t.cc499 !== s.country || t.city499 !== residenceCity())) return;
  try {
   if (t.kind === 'dogPark499') {
    const C = cfg499.park;
