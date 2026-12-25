@@ -1494,3 +1494,12 @@ yearPhrases277.unshift([/^(Уезжаете на заработки|В отпу�
 pendingClass277.ofw495='answer';
 Object.assign(windowCooldown277,{ofw495:0});
 freqTable277.ofw495={tempo:true,quiet:true};
+/* 496 «Творчество II» (books496.js, тег «Творчество»): «Продолжение · «…»», «Серия · «…»», «Встреча с читателями · «…»»
+   (источник books496 в контексте режиссёра) — обычные, без «раз в полгода»; во фразах итогов года их нет. Окно
+   readers496 — приглашение библиотеки или книжного — ответ; частота — books496. */
+recordRules277.unshift(['ordinary',{fn:'books496'}]);
+cooldown277.push([/^(Продолжение|Серия|Встреча с читателями) · /,0]);
+yearPhrases277.push([/^(Продолжение|Серия|Встреча с читателями) · /,()=>'']);
+pendingClass277.readers496='answer';
+Object.assign(windowCooldown277,{readers496:0});
+freqTable277.books496={tempo:true,quiet:true};
