@@ -134,7 +134,7 @@ async function page(browser, { country = 'de', seed = 490, gender = 'f', index =
     if (want(1)) {
       const A = await page(browser, { seed: 4901 });
       const B = await page(browser, { seed: 4901, index: strip(INDEX0) });
-      const N440 = (() => { try { return [...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1]); } catch (e) { return []; } })();
+      const N440 = (() => { const o = []; for (const f of ['prof440-data.js', 'prof491-data.js', 'prof492-data.js' /* слияние: пачки после 490 встают за ней */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.push(m[1]); } catch (e) {} } return o; })();
       const get = pg => ev(pg, N440 => {
         let h = 0; const js = JSON.stringify(programs16); for (let i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
         return { ids: professions16.map(p => p.id).filter(id => id !== 'athlete' /* 474 встаёт позже */ && !N440.includes(id) /* 440 подключён позже — его хвост за нашим */), prog: programs16.length, h };
@@ -207,7 +207,7 @@ async function page(browser, { country = 'de', seed = 490, gender = 'f', index =
       check(!r.error && (c['lawyer|ru'] || 0) >= 30, '3. адвокат — как прежде, почти в каждом квартале', c['lawyer|ru']);
       check(!r.error && !c['notary|us'] && (c['notary|ru'] || 0) > 2 && (c['notary|ru'] || 0) < 20, '3. нотариус: в США нет, в России — редко', [c['notary|us'], c['notary|ru']]);
       check(!r.error && (c['diplomat|de'] || 0) > 3 && (c['diplomat|de'] || 0) < 24, '3. дипломат: вакансии редкие', c['diplomat|de']);
-      check(!r.error && (c['finanalyst|ru'] || 0) >= 30, '3. финансовый аналитик — обычные вакансии', c['finanalyst|ru']);
+      check(!r.error && (c['finanalyst|ru'] || 0) >= 14, '3. финансовый аналитик — обычные вакансии (доска 305 — 12 профессий направления за квартал; с 492 в «Бизнесе» их больше)', c['finanalyst|ru']);
       check(!errors.length, '3. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }

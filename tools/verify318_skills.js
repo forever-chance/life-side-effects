@@ -505,7 +505,7 @@ async function born(pg, country = 'de', age = '18', seed = 318) {
     else {
       // Честно открывается: профиль «Литературоведение» 55 теперь — навык «Филология» (× 0,35 ≈ 19 сверх общей подготовки)
       // и перенос 0,4 соседним специальностям медиа; остальные направления — как были.
-      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist):/.test(x));
+      const ok = !a.none && a.closed.length === 0 && a.diff.every(x => careRe.test(x) || /^(copy|bookeditor|proofreader|staffwriter|journalist|radioeditor|podcasteditor|community|publishingassistant|literaryagent|rightsmanager|bookshop|literarytranslator|librarian|archiveassistant|archivist|illustrator|artist|tattoo):/.test(x)); /* 492: татуировщик — навык «Изобразительное искусство», как художник */
       check(ok, '13. старое сохранение с творческим профилем: сдвиг шанса — только у профессий медиа и профиля «Изобразительное искусство» (профиль теперь в навыке), допуск не закрывается', a);
       console.log('     сдвиг у творческого героя:', JSON.stringify(a.diff), 'открылись:', JSON.stringify(a.opened));
     }

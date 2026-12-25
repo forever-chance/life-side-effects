@@ -103,7 +103,7 @@
   {"id": "film", "name": "Кино и телевидение", "field": "arts", "levels": "BM", "grads": [["editor", "курс"], ["camera", "с улицы"], ["cameraOperator", "опыт: ассистентом оператора"], ["cinematographer", "опыт"], ["screenwriter", "опыт"], ["filmdirector", "опыт"], ["filmproducer", "опыт"]]},
   {"id": "sound", "name": "Звукорежиссура", "field": "arts", "levels": "CB", "grads": [["sound16", "колледж"]]},
   {"id": "acting", "name": "Актёрское мастерство", "field": "arts", "levels": "BM", "grads": [["stageactor", "вуз; в России, Китае, Корее и Польше почти только с дипломом"]]},
-  {"id": "stagecraft", "name": "Сценография и техника сцены", "field": "arts", "levels": "CB", "grads": [["setdesigner", "вуз"], ["lightingtech", "опыт"], ["stagehand", "с улицы"], ["makeupartist_stage", "курс"]]},
+  {"id": "stagecraft", "name": "Сценография и техника сцены", "field": "arts", "levels": "CB", "grads": [["setdesigner", "вуз"], ["lightingtech", "опыт"], ["stagehand", "с улицы"], ["stagemakeup", "курс"]]},
   {"id": "choreo", "name": "Хореография", "field": "arts", "levels": "CB", "grads": [["dancer", "колледж"], ["choreographer", "опыт"]]},
   {"id": "music", "name": "Музыкальное исполнительство", "field": "arts", "levels": "CBMP", "grads": [["musician", "колледж"], ["vocalist", "колледж или с улицы"]]},
   {"id": "arthistory", "name": "История искусств и музеология", "field": "arts", "levels": "BM", "grads": [["curator", "магистратура"], ["restorer", "вуз"], ["galleryassistant", "с улицы"]], "adj": ["museumeducator"]},

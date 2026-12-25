@@ -378,6 +378,61 @@
    "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен на кандидата в дипломаты"},
    "cn": {"entry": "uni_license", "conf": "С", "steps": "экзамен на госслужбу в МИД"},
    "in": {"entry": "uni_license", "conf": "В", "steps": "общий экзамен на госслужбу, отбор в дипломатическую службу"}
+  }},
+  "mlengineer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по информатике или анализу данных"}, "countries": {}},
+  "webdev": {"default": {"entry": "course", "conf": "С", "steps": "курс или самостоятельно, портфолио сайтов"}, "countries": {}},
+  "devops": {"default": {"entry": "experience", "conf": "С", "steps": "2 года системным администратором или разработчиком"}, "countries": {}},
+  "cybersec": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по информационной безопасности, отраслевые сертификаты"}, "countries": {}},
+  "repairtech": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, учатся в сервисе у мастера"}, "countries": {}},
+  "tattoo": {"default": {"entry": "street", "conf": "С", "steps": "учеником у мастера, портфолио эскизов", "minAge": 18}, "countries": {
+   "uk": {"entry": "street", "conf": "С", "steps": "учеником у мастера; студию регистрирует местный совет", "minAge": 18},
+   "us": {"entry": "street", "conf": "С", "steps": "учеником у мастера; в части штатов — лицензия и курс по санитарии", "minAge": 18}
+  }},
+  "motion": {"default": {"entry": "course", "conf": "С", "steps": "курс моушн-дизайна или диплом аниматора, портфолио роликов"}, "countries": {}},
+  "interiordesigner": {"default": {"entry": "course", "conf": "С", "steps": "курс или вуз, портфолио проектов"}, "countries": {
+   "us": {"entry": "course", "conf": "С", "steps": "курс или вуз; в части штатов — экзамен NCIDQ для права подписывать проекты"}
+  }},
+  "industrialdesigner": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по промышленному дизайну"}, "countries": {}},
+  "fashiondesigner": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по дизайну одежды, показ коллекции"}, "countries": {}},
+  "filmproducer": {"default": {"entry": "experience", "conf": "С", "steps": "годы в кино: ассистентом, режиссёром, сценаристом или продюсером проектов"}, "countries": {}},
+  "stagemakeup": {"default": {"entry": "course", "conf": "С", "steps": "курс театрального грима и постижа"}, "countries": {}},
+  "choreographer": {"default": {"entry": "experience", "conf": "С", "steps": "годы танцовщиком в труппе"}, "countries": {}},
+  "vocalist": {"default": {"entry": "college", "conf": "С", "steps": "музыкальный колледж или с улицы, прослушивания"}, "countries": {}},
+  "presenter": {"default": {"entry": "experience", "conf": "С", "steps": "годы в редакции или на радио, пробы в эфире"}, "countries": {}},
+  "translator": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по переводу или филологии, пробный перевод"}, "countries": {}},
+  "interpreter": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по переводу; для синхрона — магистратура"}, "countries": {}},
+  "prmanager": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по связям с общественностью, журналистике или маркетингу"}, "countries": {}},
+  "officemanager": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают на месте"}, "countries": {}},
+  "projectmanager": {"default": {"entry": "experience", "conf": "С", "steps": "2 года в команде проекта, сертификат по управлению проектами"}, "countries": {}},
+  "banker": {"default": {"entry": "street", "conf": "С", "steps": "с улицы или после колледжа, обучают в банке"}, "countries": {}},
+  "insurance": {"default": {"entry": "street", "conf": "С", "steps": "с улицы, обучают в агентстве"}, "countries": {
+   "us": {"entry": "course_license", "conf": "В", "steps": "курс и экзамен штата на лицензию агента"},
+   "ca": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "au": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "jp": {"entry": "course_license", "conf": "В", "steps": "экзамен ассоциации страховщиков"},
+   "kr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "cn": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "in": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "ph": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "br": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "de": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "fr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "it": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "th": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "id": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "mx": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "za": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "tr": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"},
+   "ae": {"entry": "course_license", "conf": "С", "steps": "курс и экзамен на лицензию страхового агента"}
+  }},
+  "taxconsultant": {"default": {"entry": "experience", "conf": "С", "steps": "3 года бухгалтером"}, "countries": {}},
+  "salesmanager": {"default": {"entry": "street", "conf": "В", "steps": "с улицы, обучают в отделе продаж"}, "countries": {}},
+  "buyer": {"default": {"entry": "experience", "conf": "С", "steps": "2 года в продажах"}, "countries": {}},
+  "corplawyer": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавриат по праву"}, "countries": {
+   "de": {"entry": "uni", "conf": "С", "steps": "два государственных экзамена по праву"},
+   "fr": {"entry": "uni", "conf": "С", "steps": "магистратура по праву"},
+   "it": {"entry": "uni", "conf": "С", "steps": "магистратура по праву (laurea magistrale)"},
+   "es": {"entry": "uni", "conf": "С", "steps": "бакалавриат по праву, магистратура для работы в суде не нужна"}
   }}
  }
 }

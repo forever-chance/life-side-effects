@@ -51,7 +51,13 @@ const skills318Prof={
  pilot:'flight',atc:'atc',aviationtech:'aircraftmaint',traindriver:'rail',seafarer:'navigation',busdriver:'driving',
  truckdriver:'driving',drivinginstructor:'driving',taxidriver:'driving',flightattendant:'cabin',
  // 490: право и бизнес (риелтора выпускает «Торговля и мерчандайзинг»)
- judge:'law',prosecutor:'law',notary:'law',finanalyst:'finance',auditor:'accounting',hrmanager:'hr',realtor:'trade',diplomat:'intrel'
+ judge:'law',prosecutor:'law',notary:'law',finanalyst:'finance',auditor:'accounting',hrmanager:'hr',realtor:'trade',diplomat:'intrel',
+ // 492: искусство, ИТ, медиа, бизнес и право — навык той специальности, что выпускает профессию
+ mlengineer:'dsai',webdev:'webdev',devops:'netsys',cybersec:'cybersec',repairtech:'repair',tattoo:'finearts',motion:'animation',
+ interiordesigner:'interior',industrialdesigner:'industrial',fashiondesigner:'fashion',filmproducer:'film',stagemakeup:'stagecraft',
+ choreographer:'choreo',vocalist:'music',presenter:'journalism',translator:'translation',interpreter:'translation',prmanager:'pr',
+ officemanager:'management',projectmanager:'management',banker:'finance',insurance:'finance',taxconsultant:'accounting',
+ salesmanager:'marketing',buyer:'trade',corplawyer:'law'
 };
 
 // Числа.

@@ -34,7 +34,13 @@ const busProfs27577={
  pilot:'route',flightattendant:'route',seafarer:'route',truckdriver:'route',atc:0,aviationtech:0,traindriver:0,busdriver:0,
  drivinginstructor:0,taxidriver:0,
  /* 490: суд, прокуратура, нотариат, кадры и сделки — в своём городе; аудитор и аналитик ездят к клиентам, дипломат — на переговоры */
- judge:0,prosecutor:0,notary:0,hrmanager:0,realtor:0,auditor:'client',finanalyst:'client',diplomat:'conf'
+ judge:0,prosecutor:0,notary:0,hrmanager:0,realtor:0,auditor:'client',finanalyst:'client',diplomat:'conf',
+ /* 492: ИТ — конференции и запуски у клиента; дизайнеры интерьеров и промышленные — на объекты и производство; кино и сцена —
+    съёмки и гастроли; ведущий — выездные эфиры; продажи, проекты, юрист компании, налоги — к клиентам; остальные — на месте */
+ mlengineer:'conf',webdev:0,devops:'support',cybersec:'support',repairtech:0,tattoo:0,motion:0,interiordesigner:'site',
+ industrialdesigner:'site',fashiondesigner:'client',filmproducer:'shoot',stagemakeup:'tour',choreographer:'tour',vocalist:'tour',
+ presenter:'press',translator:0,interpreter:'client',prmanager:'client',officemanager:0,projectmanager:'client',banker:0,
+ insurance:0,taxconsultant:'client',salesmanager:'client',buyer:'client',corplawyer:'client'
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',

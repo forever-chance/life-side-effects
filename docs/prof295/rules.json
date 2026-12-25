@@ -63,7 +63,12 @@
    "truckdriver": {"months": 3, "hours": 10, "fee": 0.04},
    "drivinginstructor": {"months": 4, "hours": 8, "fee": 0.025},
    "taxidriver": {"months": 6, "hours": 8, "fee": 0.01},
-   "realtor": {"months": 3, "hours": 6, "fee": 0.006}
+   "realtor": {"months": 3, "hours": 6, "fee": 0.006},
+   "webdev": {"months": 5, "hours": 10, "fee": 0.008},
+   "motion": {"months": 4, "hours": 8, "fee": 0.007},
+   "interiordesigner": {"months": 6, "hours": 8, "fee": 0.009},
+   "stagemakeup": {"months": 3, "hours": 8, "fee": 0.005},
+   "insurance": {"months": 1, "hours": 6, "fee": 0.002}
   }
  },
  "license": {
@@ -118,7 +123,8 @@
    "finanalyst": {"how": "квалификационный экзамен аналитика", "fee": 0.006, "months": 3, "hours": 6, "chance": 0.6, "retry": 6, "conf": "С"},
    "auditor": {"how": "экзамен на аттестат аудитора", "fee": 0.01, "months": 6, "hours": 8, "chance": 0.45, "retry": 6, "conf": "С"},
    "diplomat": {"how": "экзамен МИД", "fee": 0.002, "months": 6, "hours": 8, "chance": 0.2, "retry": 12, "conf": "С"},
-   "realtor": {"how": "экзамен агента по недвижимости", "fee": 0.004, "months": 2, "chance": 0.7, "retry": 3, "conf": "С"}
+   "realtor": {"how": "экзамен агента по недвижимости", "fee": 0.004, "months": 2, "chance": 0.7, "retry": 3, "conf": "С"},
+   "insurance": {"how": "экзамен на лицензию страхового агента", "fee": 0.004, "months": 2, "chance": 0.8, "retry": 3, "conf": "С"}
   },
   "countries": {
    "doctor": {
