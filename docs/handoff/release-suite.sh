@@ -503,6 +503,11 @@ run verify512_grey.inf node tools/verify512_grey.js
 run verify512_grey env INF=off node tools/verify512_grey.js
 run verify513_grey.inf node tools/verify513_grey.js
 run verify513_grey env INF=off node tools/verify513_grey.js
+# 505 «Колледжи по странам», 506 «Колледж → работа и вуз» — с индексом и INF=off.
+run verify505_college.inf node tools/verify505_college.js
+run verify505_college env INF=off node tools/verify505_college.js
+run verify506_college.inf node tools/verify506_college.js
+run verify506_college env INF=off node tools/verify506_college.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
