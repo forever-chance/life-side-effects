@@ -129,14 +129,39 @@ function due499a(z, T) {
  }
  return null;
 }
+// 499 (правка): окно с выбором — не раньше adopt499Cfg.small (6) лет, по правилу 300. Рассказали в 4–5 — только
+// запись детским текстом (знает с детства); с долей back.p ребёнок сам вернётся к теме в back.age лет — окно 'back'.
+function small499a(z, T) {
+ const L = pars499a(), one = L.length === 1 ? L[0] : null, o = { one, PC: parWord499a(L, true), P: parWord499a(L) }, C = adopt499Cfg;
+ z.known = 1; z.src = 'tell'; z.t = T; z.pick = 'small'; z.plan = null; z.dnaT = null;
+ const f = C.fx.small || {};
+ if (L.length && (f.aff || f.trust || f.strain)) relAll499a(L, { affection: f.aff || 0, trust: f.trust || 0, strain: f.strain || 0 });
+ if (C.back && h499a('back') < C.back.p) z.back = { age: between499a(C.back.age[0], C.back.age[1], h499a('backAge')) };
+ try { for (const p of L) remember(p, 'та сказка о том, как вас нашли'); } catch (e) {}
+ rec499a(T499a.head, one ? T499a.small.one : T499a.small.pl, o);
+}
+function backDue499a(z) {
+ const b = z.back; if (!b || b.done || b.q != null) return false;
+ const A = fin499a(s.age);
+ if (A >= 18) { b.done = 'late'; return false; }
+ return A >= fin499a(b.age, 99) && canTell499a();
+}
 function month499a() {
  const z = z499a(); if (!z || !z.on || s.dead) return;
  const T = t499a();
  if (z.mt === T) return; z.mt = T;
- if (z.known || z.q != null) return;
+ if (z.known) {
+  if (!backDue499a(z)) return;
+  if ((s.pending || []).length || waits499a(famRe499a) || mine499aWaits()) return;
+  z.back.q = T;
+  s.pending.push({ type: 'adopt499', k: 'back', t: T, node: 'adopt|' + T });
+  return;
+ }
+ if (z.q != null) return;
  if ((s.pending || []).length || waits499a(famRe499a) || mine499aWaits()) return;
  try { if (typeof heroAway416 === 'function' && heroAway416(T) && fin499a(s.age) >= 18) return; } catch (e) {}
  const k = due499a(z, T); if (!k) return;
+ if (k === 'tell' && fin499a(s.age) < fin499a(adopt499Cfg.small, 6)) { small499a(z, T); return; }
  z.q = T;
  s.pending.push({ type: 'adopt499', k, t: T, node: 'adopt|' + T });
 }
@@ -155,7 +180,8 @@ function vars499a(q) {
   if (s.pending[0] !== q) return;
   s.pending.shift();
   const z = z499a(); if (!z) return;
-  z.known = 1; z.src = q.k; z.t = t499a(); z.pick = key; z.plan = null; z.dnaT = null;
+  if (q.k === 'back') { if (z.back) { z.back.done = 1; z.back.pick = key; z.back.t = t499a(); } }
+  else { z.known = 1; z.src = q.k; z.t = t499a(); z.pick = key; z.plan = null; z.dnaT = null; }
   const f = C[key] || {};
   if (L.length && (f.aff || f.trust || f.strain)) relAll499a(L, { affection: f.aff || 0, trust: f.trust || 0, strain: f.strain || 0 });
   if (f.mood) s.mood = Math.max(0, Math.min(100, fin499a(s.mood) + f.mood));
@@ -165,7 +191,10 @@ function vars499a(q) {
  };
  const op = (label, key, rkey) => ({ label, noTry351: true, fn: act(key, rkey) });
  let text, opts;
- if (q.k === 'tell') {
+ if (q.k === 'back') {
+  text = fill499a(one ? T499a.back.one : T499a.back.pl, o);
+  opts = [op(O.hug, 'hug'), op(O.ask, 'ask'), op(O.run, 'run')];
+ } else if (q.k === 'tell') {
   const band = A < 10 ? 'kid' : A < 18 ? 'teen' : 'adult', V = T499a.tell[band];
   text = fill499a(one ? V.one : V.pl, o);
   opts = A < 18 ? [op(O.hug, 'hug'), op(O.ask, 'ask'), op(O.run, 'run')] : [op(O.hug, 'hug'), op(O.askAdult, 'ask'), op(O.runAdult, 'run', 'runAdult')];
@@ -182,14 +211,17 @@ function openWin499a(q) {
  const skip = () => {
   s.pending.shift();
   const z = z499a(); if (z && !z.known) z.q = null;
+  if (z && q.k === 'back' && z.back && !z.back.done) z.back.q = null;
   try { save(); } catch (e) {}
   if (s.pending.length) return resolvePending();
   if (!$('#modal').open && typeof settleChoice === 'function') { window.__gateRestore277 = 1; try { settleChoice(); } finally { window.__gateRestore277 = 0; } return; }
   render();
  };
  const z = z499a();
- if (!s || s.dead || !on499a() || !z || !z.on || z.known) return skip();
- if (q.k === 'tell' && !canTell499a()) return skip();
+ if (!s || s.dead || !on499a() || !z || !z.on) return skip();
+ if (q.k === 'back' ? !(z.known && z.back && !z.back.done && fin499a(s.age) < 18) : z.known) return skip();
+ if (q.k === 'tell' && fin499a(s.age) < fin499a(adopt499Cfg.small, 6)) { small499a(z, t499a()); return skip(); }
+ if ((q.k === 'tell' || q.k === 'back') && !canTell499a()) return skip();
  const v = vars499a(q);
  if (typeof nextCard273 !== 'undefined') {
   nextCard273 = { kind: 'adopt499', area: T499a.area, build: () => ({ rows: [], need: [], more: [], main: v.opts.slice(0, 2).map(x => x.label), foot: v.opts.slice(2).map(x => x.label), text: false, sub: v.text, mainSecondary: true, moreHint: '' }) };

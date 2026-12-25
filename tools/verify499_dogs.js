@@ -476,6 +476,45 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
       check(!errors.length, '12. без ошибок страницы', errors);
       await ctx.close();
     }
+    // ---------- 13. Правка: окно с выбором — не раньше 6 лет; рассказали в 4–5 — запись, к теме вернётся с 10 ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 49913, age: '0', pre: 'if(typeof adopt499Cfg!=="undefined"){adopt499Cfg.share=1;adopt499Cfg.back.p=1;}' });
+      const r = await ev(pg, () => {
+        const out = { adopted: !!s.adopt499?.on };
+        __grow(4); try { activateHome(); } catch (e) {}
+        s.adopt499.plan = { k: 'tell', age: 4 }; s.adopt499.q = null;
+        out.home = homeParents298().length;
+        __month(true);
+        out.queued = (s.pending || []).some(q => q.type === 'adopt499') || (s.director277?.g?.held || []).some(h => h.q?.type === 'adopt499');
+        out.modal = $('#modal').open;
+        out.known = s.adopt499.known; out.pick = s.adopt499.pick; out.back = s.adopt499.back ? { age: s.adopt499.back.age } : null;
+        out.rec = s.log.find(e => e.title === 'Правда об усыновлении')?.text || '';
+        // окно с «tell», дошедшее до показа маленькому (старое сохранение), — тоже только запись
+        // до своего возраста возвращения — тихо
+        __grow(9); __month(true); out.early = (s.pending || []).some(q => q.type === 'adopt499');
+        __grow(s.adopt499.back.age);
+        const inQ = () => (s.pending || []).some(q => q.type === 'adopt499' && q.k === 'back') || (s.director277?.g?.held || []).some(h => h.q?.type === 'adopt499');
+        // в месяц, когда в очереди чужое окно, сцена ждёт следующего — до полугода
+        for (let i = 0; i < 6 && !inQ(); i++) { s.pending = []; if (s.director277?.g?.held) s.director277.g.held = []; __month(true); }
+        out.backQ = inQ();
+        s.pending = [{ type: 'adopt499', k: 'back', t: s.clock.ticks }]; resolvePending();
+        out.title = document.querySelector('#modal h2')?.textContent || ''; out.labels = __labels(); out.text = __modal();
+        __click(/^Спросить про родную маму/i);
+        out.done = s.adopt499.back.done; out.known2 = s.adopt499.known; out.src = s.adopt499.src;
+        out.left = s.pending.length;
+        __month(true); out.again = (s.pending || []).some(q => q.type === 'adopt499');
+        out.bad = __bad();
+        return out;
+      });
+      check(!r.error && r.adopted && r.home > 0 && !r.queued && !r.modal, '13. рассказали в 4 года — без окна', r);
+      check(!r.error && r.known === 1 && r.pick === 'small' && /сказку/.test(r.rec), '13. только запись детским текстом, знает с детства', r);
+      check(!r.error && r.back && r.back.age >= 10 && r.back.age <= 12 && !r.early, '13. к теме вернётся сам в 10–12 лет, не раньше', r);
+      check(!r.error && r.backQ && r.title === 'Правда об усыновлении' && r.labels.some(l => /^Спросить про родную маму/i.test(l)) && /впервые спросили сами/.test(r.text), '13. с 10 лет — окно с вариантами', r);
+      check(!r.error && r.done === 1 && r.known2 === 1 && r.src === 'tell' && !r.left && !r.again, '13. ответ закрывает тему, второй раз окна нет', r);
+      check(!r.error && !(r.bad || []).length, '13. без NaN', r.bad);
+      check(!errors.length, '13. без ошибок страницы', errors);
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log(`\nИтого: ${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
