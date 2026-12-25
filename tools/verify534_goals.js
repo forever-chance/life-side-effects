@@ -7,6 +7,12 @@
 //  2. «Помочь · Имя»: виды, цель, подарок кнопкой (со счёта человеку в кошелёк), переводы 457 в счёт цели, цель сбывается.
 //  3. Окно «Цели» — кнопка «Поставить свою цель · Помочь близким»; шаги целей ведут в свои окна.
 //  4. Без window.__goals534On — s побайтово как без файлов 534 (12 мес.); с ним — 12 мес. без NaN и ошибок.
+//  5. (проверка) Подпись срока «До пенсии · июнь 2059» (без «до конца»); расходы на пенсии — без дороги на работу и
+//     автопополнения вложений; пенсионный возраст наступил, а пенсии нет — не «уже на пенсии»; младший брат — не
+//     кандидат; роль посреди фразы — со строчной; «Закрыть долг» — деньги прямо в долг (по курсу долга), долг выплачен
+//     сам — нужно столько, сколько отдали (отдали — цель достигнута, нет — снимается); жильё куплено без вас — цель
+//     снимается; отдали всё — кнопок «Отдать» нет; окна и расчёты не тратят Math.random.
+//  6. (проверка) Откат: прежняя сборка (без goals534*.js) с новой fixes27590-q.js — у цели help534 есть имя и тексты.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -113,7 +119,7 @@ async function page(browser, { country = 'ru', seed = 534, gender = 'f', on = tr
         const est = pension534(), stNow = pensionCalc283({ early: false, cut: 0 }).amount;
         out.est = est; out.now = stNow;
         out.cash0 = s.cash;
-        if (o) { termMenu314(o); out.term = $('#modal').open && /На пенсию ·/.test($('#modal').textContent); out.termBtn = [...$('#modal').querySelectorAll('button')].some(b => /До пенсии ·/i.test(b.textContent)); closeModal(); }
+        if (o) { termMenu314(o); out.term = $('#modal').open && /На пенсию ·/.test($('#modal').textContent); out.termBtn = [...$('#modal').querySelectorAll('button')].some(b => /До пенсии ·/i.test(b.textContent)); out.termLbl = [...$('#modal').querySelectorAll('button')].map(b => b.textContent).find(t => /До пенсии ·/i.test(t)) || ''; closeModal(); }
         const ok = o && setSave314(o, o.left);
         const g = active296().find(x => x.key === 'save:pension');
         out.goal = g ? { until: g.until - g.t, word: word296(g.kind, g.ctx, 'goal'), name: name296(g), step: step296(g).label } : null;
@@ -132,6 +138,7 @@ async function page(browser, { country = 'ru', seed = 534, gender = 'f', on = tr
       check(r.pure === true, '1. расчёт суммы ничего не пишет в s (s.pension283 возвращается)', r);
       check(r.est && r.est.work === true && r.est.amount >= r.now, '1. пенсия на пенсионный возраст — с месяцами до пенсии на нынешней работе', r);
       check(r.term && r.termBtn, '1. окно срока — одна кнопка «До пенсии · …»', r);
+      check(BASE || /До пенсии · [а-яё]+ \d{4}/i.test(r.termLbl) && !/до конца/i.test(r.termLbl), '1. (проверка) подпись — «До пенсии · месяц год», без «до конца»', r.termLbl);
       check(r.goal && r.goal.until === r.o.left && /Накоплено/.test(r.goal.word) && /пенси/i.test(r.goal.step) && r.cashSame, '1. цель стоит до пенсии, «Накоплено N из M», ничего не списала', r);
       check(r.stepWin === true, '1. шаг к цели — окно с «Вложения»', r);
       check(r.closed && r.closed !== 'active' && r.rec, '1. денег хватает — цель достигнута, запись', r);
@@ -202,10 +209,13 @@ async function page(browser, { country = 'ru', seed = 534, gender = 'f', on = tr
         const snap0 = SNAP();
         goalsMenu296();
         const t = $('#modal').open ? [...$('#modal').querySelectorAll('button')].map(b => b.textContent).join(' | ') : '';
+        const hb = $('#modal').open ? [...$('#modal').querySelectorAll('button')].find(b => /Помочь близким/i.test(b.textContent)) : null;
+        const hidden = !!(hb && hb.closest('details') && !hb.closest('details').open);
         closeModal();
-        return { help: /Помочь близким/i.test(t), save: /Накопить сумму/i.test(t) };
+        return { help: /Помочь близким/i.test(t), save: /Накопить сумму/i.test(t), hidden };
       });
       check(r.help && r.save, '3. окно «Цели» — «Поставить свою цель · Помочь близким» рядом с «Накопить сумму»', r);
+      check(BASE || r.hidden === false, '3. (проверка) без целей кнопка «Помочь близким» — на виду, не в закрытом «Подробнее»', r);
       check(!errors.length, '3. без ошибок', errors);
       await ctx.close();
     }
@@ -219,6 +229,119 @@ async function page(browser, { country = 'ru', seed = 534, gender = 'f', on = tr
       const A = await run(INDEX0, false), B = await run(INDEXB, false), C = await run(INDEX0, true);
       check(!BASE && typeof A.s === 'string' && A.s === B.s, '4. без window.__goals534On — s побайтово как без файлов 534', A.s && B.s ? (() => { let i = 0; while (i < A.s.length && A.s[i] === B.s[i]) i++; return [A.s.length, B.s.length, A.s.slice(Math.max(0, i - 200), i + 200), B.s.slice(Math.max(0, i - 200), i + 200)]; })() : [A.error, B.error]);
       check(typeof C.s === 'string' && !C.bad.length && !C.errors.length, '4. с флагом — 12 мес. без NaN и ошибок', [C.bad, C.errors, C.error]);
+    }
+    // ---------- 5. По проверке ----------
+    if (want(5) && !BASE) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5345 });
+      const r = await ev(pg, () => {
+        __adult(40);
+        const out = {};
+        // Math.random: окна и расчёты 534 его не тратят (closeModal — не в счёт: его тратит сама игра).
+        let calls = 0, on = false; const R0 = Math.random; Math.random = function () { if (on) calls++; return R0.apply(this, arguments); };
+        const cnt = f => { on = true; try { f(); } finally { on = false; } };
+        try {
+          s.job = s.job || { title: 'Бухгалтер', professionId: 'accountant', salary: c().wage * 1.1, tenure: 1, workplace: { country: s.country, city: residenceCity() } };
+          cnt(() => { penOpt534(); pension534(); });
+          const mom0 = s.people.find(p => (p.role === 'Мать' || p.role === 'Отец') && p.alive !== false);
+          if (mom0) { cnt(() => { helpKinds534(mom0); kindMenu534(mom0.id); }); closeModal(); }
+          cnt(() => helpMenu534()); closeModal();
+          cnt(() => { const o = options314().find(x => x.what === 'pension'); if (o) termMenu314(o); }); closeModal();
+        } finally { Math.random = R0; }
+        out.rnd = calls;
+        // Расходы на пенсии — без дороги на работу и автопополнения вложений.
+        const L = lines27514().out || [];
+        out.spend = Math.round(spend534());
+        out.spendExp = Math.round(Math.max(L.filter(l => l && !l.once && l.id !== 'commute' && l.id !== 'invest378').reduce((n, l) => n + (l.v || 0), 0), monthCost314()));
+        out.hasCommute = L.some(l => l.id === 'commute');
+        // Пенсионный возраст наступил, а пенсии нет.
+        { const a0 = s.age, b0 = s.birthYear, r0 = s.pension283?.ret; s.age = 70; s.birthYear -= 30; if (s.pension283) s.pension283.ret = null; out.past = penOpt534().bad; s.age = a0; s.birthYear = b0; if (s.pension283) s.pension283.ret = r0; }
+        const mom = s.people.find(p => p.role === 'Мать' && p.alive !== false) || s.people.find(p => p.role === 'Отец' && p.alive !== false);
+        if (!mom) return { none: 1, ...out };
+        mom.alive = true;
+        // Младший брат — не кандидат.
+        const kid = { id: 'sib534', role: 'Брат', name: 'Тимофей Тест', gender: 'm', age: 12, alive: true, country: s.country, bond: 99, inner: { affection: 60, trust: 60, strain: 0 } };
+        s.people.push(kid);
+        out.minor = kin534(kid) || cands534().some(p => p.id === kid.id);
+        s.people = s.people.filter(p => p !== kid);
+        // Роль посреди фразы — со строчной.
+        kindMenu534(mom.id); out.kindText = ($('#modal').textContent || '').slice(0, 300); closeModal();
+        // Долг: по курсу долга, подарок — прямо в долг.
+        const cc2 = 'kz', fx = fxRate86(cc2, s.country);
+        mom.debts58 = [{ id: 'd534', balance: Math.round(4000000), country: cc2, pay308: 10, i308: 0, until308: s.clock.ticks + 600, since308: s.clock.ticks }];
+        const dk = helpKinds534(mom).find(k => k.k === 'debt');
+        out.debtAmt = dk.amt; out.debtExp = nice314(4000000 * fx, true);
+        s.cash = dk.amt * 3;
+        out.setDebt = setHelp534(mom.id, dk, 24);
+        let g = active296().find(x => x.key === 'help534:' + mom.id);
+        const w0 = mom.privateCash || 0, b0 = mom.debts58[0].balance, half = Math.round(dk.amt / 2);
+        out.give = give534(g.id, half);
+        out.balDrop = b0 - mom.debts58[0].balance; out.balExp = Math.round(half * fxRate86(s.country, cc2));
+        out.walletSame = Math.abs((mom.privateCash || 0) - w0) < 1;
+        out.recDebt = s.log.slice(0, 5).some(e => /^Помогли деньгами · /.test(e.title) && /долг/i.test(e.text));
+        // Долг выплачен сам: нужно столько, сколько отдали — цель достигнута.
+        mom.debts58[0].balance = 0;
+        const nh = needHelp534(g); out.needEq = Math.abs(nh.need - nh.given) < 1;
+        giveMenu534(g.id);
+        const btns = [...$('#modal').querySelectorAll('button')].map(b => b.textContent);
+        out.noGive = !btns.some(t => /Отдать/i.test(t)); out.giveText = ($('#modal').textContent || '').slice(0, 300); closeModal();
+        __month();
+        out.debtDone = ((s.goals296 || {}).closed || []).find(x => x.key === 'help534:' + mom.id)?.status;
+        // Долг выплачен без вас (ничего не отдали) — цель снимается.
+        mom.debts58 = [{ id: 'd534b', balance: 300000, country: s.country, pay308: 10, i308: 0, until308: s.clock.ticks + 600, since308: s.clock.ticks }];
+        const dk2 = helpKinds534(mom).find(k => k.k === 'debt');
+        out.setDebt2 = setHelp534(mom.id, dk2, 12);
+        mom.debts58[0].balance = 0;
+        __month();
+        out.debtGone = ((s.goals296 || {}).closed || []).find(x => x.key === 'help534:' + mom.id)?.status;
+        // Жильё куплено без вас — цель снимается.
+        mom.debts58 = [];
+        const age0 = mom.age; mom.age = 40;
+        const hk = helpKinds534(mom).find(k => k.k === 'home');
+        out.homeAmt = hk.amt;
+        out.setHome = hk.amt > 0 && setHelp534(mom.id, hk, 12);
+        const asset = { id: 'h534', type: 'property', property: { id: 'p534', country: mom.country, city: mom.city18 }, owners: { [mom.id]: 1 }, residents: [mom.id], source: 'purchase', created: s.clock.ticks, lastPay: -1, inPlayer: false };
+        estates58().assets.push(asset);
+        { const gh = active296().find(x => x.key === 'help534:' + mom.id); out.homeGone = gh ? goalState296(gh)?.how : null; }
+        estates58().assets = estates58().assets.filter(x => x !== asset);
+        mom.age = age0;
+        out.bad = __bad();
+        return out;
+      });
+      check(r.rnd === 0, '5. окна и расчёты 534 не тратят Math.random', r.rnd);
+      check(r.spend === r.spendExp, '5. расходы на пенсии — без дороги на работу и автопополнения вложений', r);
+      check(r.past && /Пенсионный возраст/.test(r.past), '5. пенсионный возраст наступил, а пенсии нет — «Пенсионный возраст уже наступил»', r.past);
+      check(r.minor === false, '5. младший брат — не кандидат «Помочь»', r);
+      check(/ — (мать|отец)\./.test(r.kindText || ''), '5. роль посреди фразы — со строчной', r.kindText);
+      check(r.debtAmt === r.debtExp, '5. «Закрыть долг» — сумма по курсу валюты долга', r);
+      check(r.setDebt && r.give && Math.abs(r.balDrop - r.balExp) <= 1 && r.walletSame && r.recDebt, '5. «Закрыть долг» — деньги идут прямо в долг (кошелёк не растёт), запись о долге', r);
+      check(r.needEq && r.noGive && /отдали всё/i.test(r.giveText || ''), '5. долг выплачен сам — нужно столько, сколько отдали; кнопок «Отдать» нет', r);
+      check(r.debtDone === 'done', '5. отдали часть, остальное человек выплатил — цель достигнута', r);
+      check(r.setDebt2 && r.debtGone && r.debtGone !== 'done' && r.debtGone !== 'active', '5. долг выплачен без вас — цель снимается', r);
+      check(r.setHome && r.homeGone === 'gone', '5. жильё куплено без вас — цель «первый взнос» снимается', r);
+      check(!r.bad?.length && !errors.length, '5. без NaN и ошибок', [r.bad, errors]);
+      await ctx.close();
+    }
+    // ---------- 6. Откат: прежняя сборка с новой fixes27590-q.js ----------
+    if (want(6) && !BASE) {
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5346, index: INDEXB, on: false });
+      const r = await ev(pg, () => {
+        __adult(40);
+        const out = { cfg: typeof cfg534 !== 'undefined', q: !!window.__q534, name: goalTexts296.help534?.name };
+        const mom = s.people.find(p => (p.role === 'Мать' || p.role === 'Отец') && p.alive !== false);
+        if (!mom) return { none: 1, ...out };
+        const g = goals296(), t = s.clock.ticks;
+        g.list.push({ id: 'goal' + (++g.n), key: 'help534:' + mom.id, kind: 'help534', ctx: { pid: mom.id, name: mom.name, k: 'month', amt: 100000, cc: s.country, ik: 'p', p0: 1, given: 0 }, t, until: t + 1, snap: {}, status: 'active' });
+        out.row = name296(g.list[g.list.length - 1]);
+        goalsMenu296(); out.win = $('#modal').open; closeModal();
+        __month();
+        const e = s.log.slice(0, 20).find(e => /^Цель не сбылась · /.test(e.title));
+        out.rec = e ? [e.title, e.text] : null;
+        return out;
+      });
+      check(!r.cfg && r.q && r.name === 'Помочь близким' && r.row === 'Помочь близким' && r.win, '6. откат: прежняя сборка — у цели help534 имя «Помочь близким»', r);
+      check(r.rec && /Помочь близким/.test(r.rec[0]) && r.rec[1].length > 10, '6. откат: цель уходит с записью и текстом', r);
+      check(!errors.length, '6. без ошибок', errors);
+      await ctx.close();
     }
   } finally {
     await browser.close();

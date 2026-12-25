@@ -35,14 +35,21 @@ function nice534(v){return typeof nice314==='function'?nice314(v,true):Math.ceil
 function have534(){return typeof have314==='function'?fin534(have314()):Math.max(0,fin534(s?.cash));}
 function yrs534(n){return typeof years==='function'?years(n):n+' лет';}
 function date534(t){try{return typeof untilMonth273==='function'?untilMonth273(t):'';}catch(e){return '';}}
+// 534 по проверке: месяц и год в именительном («июнь 2059») — для подписи «До пенсии · …» без «до конца».
+function month534(t){try{if(typeof month273==='function')return month273(t,{});if(typeof dateLabel86==='function')return String(dateLabel86(t)).toLowerCase();}catch(e){}return '';}
+// 534 по проверке: роль посреди фразы — со строчной («Нина — мать», не «Нина — Мать»).
+function low534(t){t=String(t||'');return t.charAt(0).toLowerCase()+t.slice(1);}
 
 // =====================================================================================================================
 // 1. На пенсию
 // =====================================================================================================================
 // Расходы месяца сейчас: все строки «Уходит» «Финансов» (с образом жизни) без разовых; не меньше обязательного месяца 314.
+// 534 по проверке: без того, чего на пенсии не будет, — дороги на работу и автопополнения вложений 378 (это не траты,
+// а сбережения: с ними цель выходила больше, чем нужно).
+const noOld534=new Set(['commute','invest378']);
 function spend534(){
  let sum=0;
- try{sum=(lines27514().out||[]).filter(l=>l&&!l.once).reduce((n,l)=>n+fin534(l.v),0);}catch(e){sum=0;}
+ try{sum=(lines27514().out||[]).filter(l=>l&&!l.once&&!noOld534.has(l.id)).reduce((n,l)=>n+fin534(l.v),0);}catch(e){sum=0;}
  const base=typeof monthCost314==='function'?fin534(monthCost314()):0;
  return Math.max(sum,base);
 }
@@ -83,7 +90,7 @@ function penOpt534(){
  const L=T534,R=retire534(),o={what:'pension',name:L.penName,amt:0,ik:'p',hint:''};
  if(s.age<18){o.bad=L.whyAge;return o;}
  if(s.pension283?.ret){o.bad=L.whyRetired;return o;}
- if(!R||R.left<C534.pension.minLeft){o.bad=R&&R.left<=0?L.whyRetired:L.whyLate;return o;}
+ if(!R||R.left<C534.pension.minLeft){o.bad=R&&R.left<=0?L.whyPast:L.whyLate;return o;} /* 534 по проверке: пенсионный возраст наступил, а пенсии ещё нет (работаете) — не «уже на пенсии» */
  const cost=spend534(),pen=pension534(),P=pen?pen.amount:0;
  const yrs=Math.max(1,C534.pension.age-Math.ceil(R.age)),months=yrs*12,gap=Math.max(0,cost-P);
  let amt=gap*months,full=false;
@@ -92,7 +99,7 @@ function penOpt534(){
  const how=pen?(pen.work?L.penWork:L.penNoWork):'';
  o.hint=!pen?fill534(L.penHintNone,{C:m534(cost),Y:yrs534(yrs)})
   :full?fill534(L.penHintFull,{P:m534(P),C:m534(cost)})+' · '+how
-  :fill534(L.penHint,{P:m534(P),C:m534(cost),Y:'за '+yrs534(yrs)})+' · '+how;
+  :fill534(L.penHint,{P:m534(P),C:m534(cost),Y:yrs534(yrs)})+' · '+how;
  return o;
 }
 if(B534.options314)options314=function(...a){
@@ -110,7 +117,7 @@ if(B534.options314)options314=function(...a){
 function penTerm534(o){
  const L=T534,cash=have534(),R=retire534(),left=Math.max(C534.pension.minLeft,R?R.left:o.left||12);
  const per=Math.max(0,o.amt-cash)/left;
- const opts=[{label:fill534(L.termBtn,{D:date534(t534()+left-1)}),hint:fill534(L.termHint,{A:m534(nice534(per))}),
+ const opts=[{label:fill534(L.termBtn,{D:month534(t534()+left-1)}),hint:fill534(L.termHint,{A:m534(nice534(per))}),
   fn:()=>{if(typeof setSave314==='function')setSave314(o,left);}},
   {label:L.back,fn:()=>{if(typeof saveMenu314==='function')saveMenu314();}}];
  show(fill534(L.termTitle,{X:m534(o.amt)}),fill534(o.full?L.termTextFull:L.termText,{A:m534(o.amt),B:m534(cash),Y:o.yrs||C534.pension.age,M:goal296.mood.done}),opts);
@@ -139,6 +146,7 @@ function person534(ctx){return (s.people||[]).find(p=>p&&p.id===ctx?.pid)||null;
 function role534(p){try{return typeof kinLabel2757==='function'?kinLabel2757(p):p.role;}catch(e){return p?.role||'';}}
 function kin534(p){
  if(!p||p.alive===false||p.id==='player')return false;
+ if(!(fin534(p.age)>=18))return false; /* 534 по проверке: только взрослые — младшему брату или сестре деньги в кошелёк не дают */
  try{if(typeof currentPartner==='function'&&currentPartner()?.id===p.id)return false;}catch(e){}
  if(['Мать','Отец'].includes(p.role))return true;
  if(typeof ownChild53==='function'&&ownChild53(p)&&fin534(p.age)>=18)return true;
@@ -148,7 +156,10 @@ function kin534(p){
 }
 function cands534(){return (s.people||[]).filter(kin534).sort((a,b)=>fin534(b.bond)-fin534(a.bond)).slice(0,C534.help.max);}
 function ownsHome534(p){return (s.estates58?.assets||[]).some(a=>a&&a.type==='property'&&fin534(a.owners?.[p.id])>0);}
-function debt534(p){return (Array.isArray(p?.debts58)?p.debts58:[]).reduce((n,d)=>n+Math.max(0,fin534(d?.balance)),0);}
+// 534 по проверке: долг — в деньгах страны, где вы живёте, каждый по своему курсу (долг 308 — в валюте страны покупки,
+// человек мог переехать); закрытый наследством (estate58) — не в счёт.
+function debts534(p){return (Array.isArray(p?.debts58)?p.debts58:[]).filter(d=>d&&fin534(d.balance)>0&&!d.estate58);}
+function debt534(p){return debts534(p).reduce((n,d)=>n+fin534(d.balance)*fx534(d.country||p.country||s.country,s.country),0);}
 // Сумма каждого вида — в деньгах страны героя сегодня (только чтение): {k, amt, ik, hint, why}.
 function helpKinds534(p){
  const L=T534,H=C534.help,out=[],cc=p.country||s.country,fx=fx534(cc,s.country);
@@ -172,7 +183,7 @@ function helpKinds534(p){
   out.push({k:'month',amt:nice534(per*H.month.months),ik:'p',hint:fill534(L.kindHint.month,{A:m534(nice534(per))})});
  }
  {
-  const d=debt534(p)*fx,o={k:'debt',amt:0,ik:'p'};
+  const d=debt534(p),o={k:'debt',amt:0,ik:'p'};
   if(d>=1){o.amt=nice534(d);o.hint=fill534(L.kindHint.debt,{A:m534(o.amt)});}else o.why=L.kindWhy.debt;
   out.push(o);
  }
@@ -180,11 +191,21 @@ function helpKinds534(p){
 }
 function key534(pid){return 'help534:'+pid;}
 // Сколько нужно сейчас и сколько отдали — в деньгах страны, где вы живёте.
+// 534 по проверке: долг и первый взнос — пока они правда нужны. Нужно не больше, чем отдано и ещё осталось долга
+// (человек выплачивает его сам, подарок «Закрыть долг» идёт прямо в долг); жильё человек купил — нужно столько, сколько
+// уже отдали.
+function capCc534(x,p){
+ if(!p)return Infinity;
+ if(x.k==='debt')return debt534(p)*fx534(s.country,x.cc||s.country);
+ if(x.k==='home'&&ownsHome534(p))return 0;
+ return Infinity;
+}
 function needHelp534(goal){
- const x=goal?.ctx||{},cc=x.cc||s.country;
- const need=fin534(x.amt)*idx534(cc,x.ik)/(x.p0>0?x.p0:1);
+ const x=goal?.ctx||{},cc=x.cc||s.country,given=fin534(x.given);
+ let need=fin534(x.amt)*idx534(cc,x.ik)/(x.p0>0?x.p0:1);
+ need=Math.min(need,given+capCc534(x,person534(x)));
  const k=fx534(cc,s.country);
- return {need:need*k,given:fin534(x.given)*k,needCc:need,givenCc:fin534(x.given)};
+ return {need:need*k,given:given*k,needCc:need,givenCc:given};
 }
 try{
  if(typeof goalTexts296==='object'&&!goalTexts296.help534)goalTexts296.help534={name:'',about:'',goal:'',done:[''],fail:[''],gone:[''],step:''};
@@ -217,7 +238,8 @@ if(B534.goalState296)goalState296=function(goal,...r){
  const p=person534(goal.ctx),N=goal.ctx?.name||p?.name||'';
  if(!p||p.alive===false)return {how:'gone',N,quiet:!!p&&p.alive===false};
  const v=needHelp534(goal);
- return v.givenCc+.5>=v.needCc?{how:'done',N}:null;
+ if(v.givenCc+.5<v.needCc)return null;
+ return v.givenCc>=.5?{how:'done',N}:{how:'gone',N}; /* 534 по проверке: долг выплачен или жильё куплено без вас */
 };
 if(B534.step296)step296=function(goal,...r){
  if(goal&&goal.kind==='help534'){
@@ -248,7 +270,7 @@ function kindMenu534(pid){
   return {label:L.kind[o.k]+(o.amt>0?' · '+m534(o.amt):''),hint:why||o.hint,disabled:!!why,why:why||undefined,fn:()=>termHelp534(p.id,o)};
  });
  opts.push({label:L.back,fn:()=>helpMenu534()});
- show(fill534(L.kindTitle,{N:p.name}),fill534(L.kindText,{N:p.name,R:role534(p),M:goal296.mood.done}),opts);
+ show(fill534(L.kindTitle,{N:p.name}),fill534(L.kindText,{N:p.name,R:low534(role534(p)),M:goal296.mood.done}),opts);
 }
 function termHelp534(pid,o){
  const L=T534,p=(s.people||[]).find(x=>x.id===pid);
@@ -274,15 +296,19 @@ function giveMenu534(id){
  if(!p||p.alive===false){goalsMenu296();return;}
  const r=needHelp534(goal),left=Math.max(0,r.need-r.given),cash=Math.max(0,fin534(s.cash)),opts=[];
  const all=Math.ceil(left);
- opts.push({label:fill534(L.giveAll,{A:m534(all)}),hint:cash>=all?L.giveHint:L.noCash,disabled:!(cash>=all)||all<1,why:cash>=all?undefined:L.noCash,fn:()=>give534(id,all)});
- const part=Math.ceil(Math.min(left/2,typeof monthCost314==='function'?fin534(monthCost314()):left/2));
- if(part>=1&&part<all)opts.push({label:fill534(L.givePart,{A:m534(part)}),hint:cash>=part?L.giveHint:L.noCash,disabled:!(cash>=part),why:cash>=part?undefined:L.noCash,fn:()=>give534(id,part)});
+ // 534 по проверке: отдавать больше нечего — кнопок «Отдать …» нет (было «Отдать всё, что осталось · 0»), цель закроет месяц.
+ if(all>=1){
+  opts.push({label:fill534(L.giveAll,{A:m534(all)}),hint:cash>=all?(goal.ctx.k==='debt'?L.giveHintDebt:L.giveHint):L.noCash,disabled:!(cash>=all),why:cash>=all?undefined:L.noCash,fn:()=>give534(id,all)});
+  const part=Math.ceil(Math.min(left/2,typeof monthCost314==='function'?fin534(monthCost314()):left/2));
+  if(part>=1&&part<all)opts.push({label:fill534(L.givePart,{A:m534(part)}),hint:cash>=part?(goal.ctx.k==='debt'?L.giveHintDebt:L.giveHint):L.noCash,disabled:!(cash>=part),why:cash>=part?undefined:L.noCash,fn:()=>give534(id,part)});
+ }
  try{
   if(typeof remitMenu457==='function'&&typeof cands457==='function'&&(cands457().some(x=>x.id===p.id)||(s.work457?.rm||[]).some(x=>x.id===p.id)))
    opts.push({label:L.remit,hint:L.remitHint,fn:()=>remitMenu457()});
  }catch(e){}
  opts.push({label:L.backGoals,fn:()=>goalsMenu296()});
- show(fill534(L.giveTitle,{N:p.name}),fill534(L.giveText,{A:m534(r.given),B:m534(r.need)}),opts);
+ const text=all>=1?L.giveText:r.given>=.5?L.giveEnough:L.giveNoNeed;
+ show(fill534(L.giveTitle,{N:p.name}),fill534(text,{A:m534(r.given),B:m534(r.need)}),opts);
 }
 // Подарок кнопкой: со счёта сразу (spend231), человеку в кошелёк по курсу, в счёт цели.
 function give534(id,v){
@@ -292,10 +318,21 @@ function give534(id,v){
  v=Math.round(fin534(v));
  if(!p||p.alive===false||!(v>0)||fin534(s.cash)<v)return false;
  if(typeof spend231==='function'){if(!spend231(v,'Помощь близким'))return false;}else s.cash-=v;
- p.privateCash=fin534(p.privateCash)+v*fx534(s.country,p.country||s.country);
+ // 534 по проверке: «Закрыть долг» — деньги идут прямо в долг (p.debts58, в валюте долга); без этого они ложились в
+ // кошелёк, кошелёк 308 тратил излишек, а человек выплачивал долг дальше по графику. Остаток (долг меньше подарка) — в кошелёк.
+ let rest=v,debt=0;
+ if(goal.ctx.k==='debt'){
+  for(const d of debts534(p)){
+   if(!(rest>=.5))break;
+   const k=fx534(s.country,d.country||p.country||s.country),x=Math.min(fin534(d.balance),rest*k);
+   d.balance=Math.max(0,Math.round(fin534(d.balance)-x));
+   rest-=x/k;debt+=x/k;
+  }
+ }
+ if(rest>=.5)p.privateCash=fin534(p.privateCash)+rest*fx534(s.country,p.country||s.country);
  goal.ctx.given=fin534(goal.ctx.given)+v*fx534(s.country,goal.ctx.cc||s.country);
  try{if(typeof rel==='function'){const f=()=>rel(p,{affection:2,trust:1});typeof calm282==='function'?calm282(f):f();}}catch(e){}
- try{log(fill534(T534.rec,{N:p.name}),fill534(pick534(T534.recText,'rec|'+goal.id+'|'+t534()),{A:m534(v),N:p.name,R:role534(p)}),'Цели');}catch(e){console.error(e);}
+ try{log(fill534(T534.rec,{N:p.name}),fill534(pick534(debt>=.5?T534.recDebt:T534.recText,'rec|'+goal.id+'|'+t534()),{A:m534(v),N:p.name,R:low534(role534(p))}),'Цели');}catch(e){console.error(e);}
  save();setTimeout(()=>giveMenu534(id),0);
  return true;
 }
@@ -328,6 +365,12 @@ if(B534.goalsMenu296)goalsMenu296=function(...a){
     const o={label:T534.open,hint:why||T534.openHint,disabled:!!why,why:why||undefined,fn:()=>helpMenu534()};
     const i=Math.max(0,opts.length-1);
     opts=[...opts.slice(0,i),o,...opts.slice(i)];
+    // 534 по проверке: в карточке 273 — главной, пока главных меньше двух (как «Накопить сумму» 314); иначе кнопка
+    // пряталась в закрытом «Подробнее» даже в пустом окне «Цели».
+    if(typeof nextCard273!=='undefined'&&nextCard273&&nextCard273.kind==='goals296'&&typeof nextCard273.build==='function'){
+     const b=nextCard273.build;
+     nextCard273={...nextCard273,build:(...x)=>{const r=b.apply(this,x);if(r&&Array.isArray(r.main)&&r.main.length<2)r.main=[...r.main,o.label];return r;}};
+    }
    }
   }catch(e){console.error(e);}
   return sh.call(this,title,text,opts,...rest);
