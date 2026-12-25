@@ -7,7 +7,7 @@
 //     at27514(1, stipPay497). Сумма — доля career497Stip страны × средняя месячная зарплата на тике расчёта: прогноз = факт.
 //  2. «Начать на полставки?» — окно half497 в первый месяц работы после перерыва от half.minGap (дети, уход, болезнь):
 //     «Попросить полставки» → прежняя просьба руководителю askMenu302; пока действует s.career497.half {jk, until, bonus},
-//     odds302 полставки этой работы — с прибавкой (в tr jp kr руководитель сам предлагает).
+//     odds302 полставки этой работы — с прибавкой (в tr jp kr — больше) и строкой «Почему N%».
 //  3. Мостик: выход после перерыва не по прежней профессии — след 337 (z.last) мягче: pen × bridge.pen, cut × bridge.cut,
 //     запись «Работа не по профилю — мостик», строка в карточке «Перерыв в работе».
 //  4. Давление семьи — окно fam497 (через шлюз, ждёт семейных окон): партнёр, с которым живёте, или мама и папа; «work» —
@@ -104,6 +104,20 @@ function full497(){try{return typeof full302==='function'?full302():(s.job?.full
 function halfH497(){return Math.round(full497()*C497.half.frac);}
 function jk497(){try{return typeof jobKey337_95==='function'?jobKey337_95():'';}catch(e){return '';}}
 function queued497(type){try{return typeof queued337==='function'?queued337(type):(s.pending||[]).some(q=>q&&q.type===type);}catch(e){return false;}}
+// 497 по проверке: смена профессии через учёбу — не мостик. Диплом направления новой профессии, полученный после конца
+// прежней работы, — вы вышли по новой специальности, а не «не по своей» (только чтение).
+function retrained497(pid){
+ try{
+  const x=path16(),p=profession16(pid);if(!p)return false;
+  const ends=(x.experience?.employment||[]).map(e=>e?.end).filter(Number.isFinite);
+  const last=ends.length?Math.max(...ends):-Infinity,T=now497();
+  return (x.diplomas||[]).some(d=>{
+   if(!d||d.legacy||d.field!==p.field)return false;
+   const dt=Number.isFinite(d.tick)?d.tick:Number.isFinite(d.year)?T-(fin497(s.year)-d.year)*12:null;
+   return dt!=null&&dt>=last;
+  });
+ }catch(e){return false;}
+}
 if(B497.startJob16)startJob16=function(id,...rest){
  if(!on497())return B497.startJob16.call(this,id,...rest);
  const had=!!s.job;let E=null,prev=null;
@@ -112,7 +126,7 @@ if(B497.startJob16)startJob16=function(id,...rest){
  try{
   if(!had&&s.job&&E&&E.m>0){
    const z=st497(),T=now497(),j=s.job,z3=s.career337,m=E.m,why=E.why;
-   const br=!!(prev&&j.professionId&&j.professionId!==prev.id&&m>=C497.bridge.minGap);
+   const br=!!(prev&&j.professionId&&j.professionId!==prev.id&&m>=C497.bridge.minGap&&!retrained497(j.professionId));
    if(m>=C497.fact.min){z.rt.push({m,why,t:T,br:br?1:0});if(z.rt.length>10)z.rt.splice(0,z.rt.length-10);}
    if(br&&z3?.last&&z3.last.t0===T&&!z3.last.br497){
     z3.last.pen=Math.round(fin497(z3.last.pen)*C497.bridge.pen*1000)/1000;
@@ -139,14 +153,18 @@ if(B497.odds302)odds302=function(kind,h,t,...rest){
   const z=s?.career497?.half;
   if(o&&z&&on497()&&kind==='hours'&&z.jk===jk497()&&now497()<z.until&&fin497(h,99)<=Math.round(full497()*(C497.half.frac+.1))&&Number.isFinite(o.p)){
    const mx=typeof C302!=='undefined'&&Number.isFinite(C302.max)?C302.max:.95;
-   o.p=Math.min(mx,o.p+fin497(z.bonus));o.half497=1;
+   const p0=o.p;o.p=Math.min(mx,o.p+fin497(z.bonus));o.half497=1;
+   // 497 по проверке: прибавка — строкой «Почему N%» (иначе слагаемые не дают итог, а 275.67 пишет «ниже N% не опускается»).
+   const d=Math.round((o.p-p0)*100);
+   if(d>0&&Array.isArray(o.notes))o.notes.push(fill497(T497.half.note,{X:d,P:Math.round(p0*100)}));
   }
  }catch(e){console.error(e);}
  return o;
 };
 
 // ---------- 4. Давление семьи ----------
-const famRe497=/(289|291|298|300|303|307|311|324|338|339|342|363|379|390|410|445|446|447|452|459|461)$|2781$/;
+// 497 по проверке: и окна удара судьбы 334, перерыва 337, праздников 359/361, поездки 477, диагноза 281 (как ждёт 379).
+const famRe497=/(289|291|298|300|303|307|311|324|334|337|338|339|342|359|361|363|379|390|410|445|446|447|452|459|461|477)$|2781$|^dx281$/;
 function famWait497(){
  try{
   if(typeof famWait478==='function'&&famWait478())return true;
@@ -167,6 +185,14 @@ function presser497(T){
  if(!L.length)return null;
  return L[Math.floor(h497('who|'+T)*L.length)%L.length];
 }
+// 497 по проверке: о работе не заводят разговор, пока вы болеете, идёте по программе возвращения 337 или уже приняли
+// место и ждёте выхода (только чтение).
+function famCalm497(){
+ try{if(s.illness||(typeof sickNow92==='function'&&sickNow92()))return true;}catch(e){}
+ try{if(typeof retTask337==='function'&&retTask337())return true;}catch(e){}
+ try{if((path16().jobApplications||[]).some(a=>a&&a.status==='accepted'))return true;}catch(e){}
+ return false;
+}
 function famKind497(E){
  const C=C497.fam;
  if(C.workWhy.includes(E.why))return 'work';
@@ -179,6 +205,7 @@ function famMonth497(z,T){
  const m=gapM337();if(m<C.minGap)return;
  const E=eff337();if(!E||!E.why||!Number.isFinite(E.from))return;
  const kind=famKind497(E);if(!kind)return;
+ if(famCalm497())return;
  if(T<fin497(z.famNext)||fin497(z.famN[E.from])>=C.max)return;
  if((s.pending||[]).length||famWait497()||queued497('fam497'))return;
  const who=presser497(T);if(!who)return;
@@ -186,8 +213,15 @@ function famMonth497(z,T){
  const p=C.p*(C.press[s.country]??1)*(kind==='home'?(C.homeP[cl]??1):1);
  if(h497('fam|'+T)>=p)return;
  const gap=C.gap[0]+Math.floor(h497('gap|'+T)*(C.gap[1]-C.gap[0]+1));
- z.famNext=T+gap;z.famN[E.from]=fin497(z.famN[E.from])+1;
- s.pending.push({type:'fam497',k:kind,n:who.id,from:E.from,since:T});
+ // 497 по проверке: лимиты (famNext, famN) — при показе окна (shown497), а не при постановке: окно, которое не открылось
+ // (пока ждало у шлюза, вы нашли работу или человека не стало), паузу не съедает.
+ s.pending.push({type:'fam497',k:kind,n:who.id,w:who===partner497()?'p':'m',from:E.from,since:T,gap});
+}
+function shown497(z,q){
+ if(q.shown497||!Number.isFinite(q.gap))return; // окно сборки 497 до проверки поставило лимиты при постановке
+ q.shown497=1;
+ z.famNext=Math.max(fin497(z.famNext),fin497(q.since)+q.gap);
+ z.famN[q.from]=fin497(z.famN[q.from])+1;
 }
 function famOdds497(p){
  const C=C497.fam,i=p?.inner||{};
@@ -197,6 +231,20 @@ function famOdds497(p){
 
 // Окно 497 — семейное: его видят busy298…339 и 445–452 (через cfg478.fam), а оно ждёт их.
 try{if(typeof cfg478!=='undefined'&&cfg478.fam instanceof RegExp&&!/fam497/.test(cfg478.fam.source))cfg478.fam=new RegExp(cfg478.fam.source.replace(/\)\$$/,'|fam497)$'));}catch(e){console.error(e);}
+// 497 по проверке: у семейных сборок со своим списком (342, 363, 379, 390, 410, 446, 459, 477) cfg478.fam не читается —
+// окно 497 в очереди или у шлюза они тоже видят (как 410 и 390 научили busy298…339 и waitsRe342 видеть свои окна).
+function famHas497(){try{return !!s&&on497()&&queued497('fam497');}catch(e){return false;}}
+try{
+ if(typeof waitsRe342==='function'&&typeof famRe342!=='undefined'){const b=waitsRe342;waitsRe342=function(re,...a){return b.call(this,re,...a)||(re===famRe342&&famHas497());};}
+ if(typeof waitsRe379==='function'&&typeof famRe379!=='undefined'){const b=waitsRe379;waitsRe379=function(re,...a){return b.call(this,re,...a)||(re===famRe379&&famHas497());};}
+ if(typeof waitsRe477==='function'&&typeof famRe477!=='undefined'){const b=waitsRe477;waitsRe477=function(re,...a){return b.call(this,re,...a)||(re===famRe477&&famHas497());};}
+ if(typeof famWaits390==='function'){const b=famWaits390;famWaits390=function(...a){return b.apply(this,a)||famHas497();};}
+ if(typeof famWaits410==='function'){const b=famWaits410;famWaits410=function(...a){return b.apply(this,a)||famHas497();};}
+ if(typeof famWaits459==='function'){const b=famWaits459;famWaits459=function(...a){return b.apply(this,a)||famHas497();};}
+ const ext=re=>re instanceof RegExp&&!/fam497/.test(re.source)?new RegExp(re.source.replace(/\)\$$/,'|fam497)$')):re;
+ if(typeof busyRe363==='function'){const b=busyRe363;busyRe363=function(...a){const re=b.apply(this,a);return on497()?ext(re):re;};}
+ if(typeof busyRe446==='function'){const b=busyRe446;busyRe446=function(...a){const re=b.apply(this,a);return on497()?ext(re):re;};}
+}catch(e){console.error(e);}
 
 // ---------- Окна ----------
 function skip497(q){
@@ -213,6 +261,9 @@ function openWin497(q){
   const H=z.half;
   if(!s.job||!H||H.jk!==q.jk||jk497()!==q.jk)return skip497(q);
   const W=T497.half,h=halfH497();
+  // 497 по проверке: компания 18 — до шанса, как у окон часов 302 (co18_302): иначе шанс на кнопке считался по
+  // заготовке (размер, результаты), а просьба askMenu302 и бросок — по заведённой компании, и числа расходились.
+  try{if(typeof co18_302==='function')co18_302();}catch(e){}
   let why='',pr=null;
   try{why=typeof why302==='function'?why302('hours',h)||'':'';pr=typeof odds302==='function'?odds302('hours',h).p:null;}catch(e){why='';}
   const X=Number.isFinite(pr)?Math.round(pr*100):0;
@@ -224,13 +275,18 @@ function openWin497(q){
  if(q.type==='fam497'){
   const p=(s.people||[]).find(x=>x&&x.id===q.n);
   const E=eff337();
-  if(!p||p.alive===false||s.job||!E||E.from!==q.from)return skip497(q);
+  if(!p||p.alive===false||s.job||!E||E.from!==q.from||famCalm497())return skip497(q);
+  // 497 по проверке: говорит тот же человек в той же роли — партнёр, с которым живёте, или мама и папа.
+  if(q.w==='p'&&partner497()!==p)return skip497(q);
+  if(q.w==='m'){let L=[];try{L=typeof parents17==='function'?parents17():[];}catch(e){L=[];}if(!L.includes(p))return skip497(q);}
+  shown497(z,q);
   const isP=p.role==='Партнер',N=p.name,g=p.gender,M=yrs497(E.m);
   const W=T497.fam[q.k]||T497.fam.work,C=C497.fam,key='497|fam|'+p.id+'|'+q.since;
   const opts=[];
   if(q.k==='work'){
    const pr=lastProf337();
-   opts.push({label:W.promise,hint:W.promiseHint,fn:done497(q,()=>{
+   let on=false;try{on=!!path16().search;}catch(e){}
+   opts.push({label:W.promise,hint:on?W.promiseHintOn:W.promiseHint,fn:done497(q,()=>{
     try{if(typeof searchOn305==='function')searchOn305(pr?.id||null);}catch(e){}
     rel497(p,{strain:-C.calm});rec497(fill497(W.recPromise,{N}),fill497(W.recPromiseText,{N},g));save();render();})});
    opts.push(chanceOpt436(W.explain,key,famOdds497(p),done497(q,ok=>{
@@ -273,8 +329,9 @@ if(B497.gapMenu337)gapMenu337=function(...a){
     nc.build=()=>{
      const c=b();
      try{
-      const st=stipTask497();
-      if(st&&k>0)c.rows.push({label:T497.stipRow,value:fill497(T497.stipRowV,{S})});
+      const st=stipTask497(),cc=st?.stip497?.cc;
+      // 497 по проверке: сумма — страны программы (переехали — стипендии нет, строки тоже).
+      if(st&&cc===s.country&&stipK497(cc)>0)c.rows.push({label:T497.stipRow,value:fill497(T497.stipRowV,{S:money497(stipAmt497(cc))})});
       if(s.career337?.last?.br497)c.rows.push({label:T497.bridgeRow,value:T497.bridgeRowV});
      }catch(e){console.error(e);}
      return c;
