@@ -402,7 +402,7 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
         for (let i = 0; i < 600; i++) { const j = { professionId: 'researcher', title: 'Исследователь', employer: 'Институт ' + i, workplace: { country: 'de' }, contract45: { type: 'fixed', months: 24, started: 10, until: 34, pd491: 1, history: [] } }; const o = outcome305(j); res[o.res]++; }
         out.res = res;
         { const j = { professionId: 'researcher', employer: 'Институт', workplace: { country: 'de' }, contract45: { type: 'fixed', months: 24, started: 0, until: 70, pd491: 1, history: [] } }; let over = 0; for (let i = 0; i < 200; i++) { j.employer = 'И' + i; const o = outcome305(j); if (o.res === 'renew' && o.cum + o.add > 72) over++; } out.cap = over; }
-        { const v = __vac('researcher', 'de'); v.id = 'pd-x'; v.contract45 = { type: 'fixed', months: 24, pd491: 1 }; const d = jobDetailData20(v); out.row = JSON.stringify(d.sections || []).includes('постдок'); }
+        { const v = __vac('researcher', 'de'); v.id = 'pd-x'; v.contract45 = { type: 'fixed', months: 24, pd491: 1 }; const d = jobDetailData20(v); out.row = (d.sections || []).some(g => g.title === 'Трудовой договор' && JSON.stringify(g.rows || []).includes('постдок')); }
         { const v = __vac('engineer', 'de'); v.id = 'eng-1'; vacancyContract45(v); out.other = !!(v.contract45 && v.contract45.pd491); }
         window.__prof491On = false; { const v = __vac('researcher', 'de'); v.id = 'pd-off'; vacancyContract45(v); out.off = !!(v.contract45 && v.contract45.pd491); } window.__prof491On = true;
         // полевой сезон геолога
@@ -420,7 +420,7 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
       });
       check(!r.error && r.pd.fixed > .75 && r.pd.fixed < .95 && r.pd.months[24] > 0 && r.pd.months[36] > 0, '7. постдок: вакансия исследователя — срочный договор на 2 или 3 года (около 85%)', r.pd);
       check(!r.error && r.res.perm / 600 > .08 && r.res.perm / 600 < .24 && r.res.renew > r.res.perm && r.cap === 0, '7. постдок: в конце срока бессрочную позицию дают немногим, больше шести лет подряд не продлевают', [r.res, r.cap]);
-      check(!r.error && r.row && !r.other && !r.off, '7. постдок: строка в карточке; у инженера и без флага __prof491On договор прежний', [r.row, r.other, r.off]);
+      check(!r.error && r.row && !r.other && !r.off, '7. постдок: строка в карточке (раздел «Трудовой договор»); у инженера и без флага __prof491On договор прежний', [r.row, r.other, r.off]);
       check(!r.error && r.geoJob === 'geologist' && r.field && r.field.kind === 'field' && r.field.days === 14 && r.field.f === 1 && (r.rec === null || /Экспедиц/.test(r.rec) && /14/.test(r.rec)), '7. геолог: командировка «Экспедиция» — полевой сезон на две недели, запись (если её пустил режиссёр) называет срок', [r.geoJob, r.field, r.rec]);
       check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();

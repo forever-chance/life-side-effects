@@ -293,8 +293,10 @@ if(prof491On&&B491.jobDetailData20)jobDetailData20=function(v,...rest){
    for(const g of d.sections)for(const r of g.rows||[])if(r&&r.label==='Потом'&&r.value===p.title)r.value=p.title+(T491.afterExam||'');
  }catch(e){console.error(e);}
  try{
-  if(v&&v.contract45&&v.contract45.pd491&&d&&Array.isArray(d.sections)&&d.sections[0]&&Array.isArray(d.sections[0].rows)&&!d.sections[0].rows.some(r=>r&&r.label===T491.postdocLabel&&r.value===T491.postdocValue))
-   d.sections[0].rows.push({label:T491.postdocLabel,value:T491.postdocValue});
+  /* рецензия 491: строка — в разделе «Трудовой договор» (documents45), иначе в первом */
+  const g=v&&v.contract45&&v.contract45.pd491&&d&&Array.isArray(d.sections)?(d.sections.find(q=>q&&q.title==='Трудовой договор'&&Array.isArray(q.rows))||d.sections[0]):null;
+  if(g&&Array.isArray(g.rows)&&!g.rows.some(r=>r&&r.label===T491.postdocLabel&&r.value===T491.postdocValue))
+   g.rows.push({label:T491.postdocLabel,value:T491.postdocValue});
  }catch(e){console.error(e);}
  return d;
 };
