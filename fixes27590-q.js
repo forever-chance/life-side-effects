@@ -169,6 +169,21 @@
   for (var i = 0; i < rows.length; i++) { var r = rows[i]; known[r[0]] = { id: r[0], title: r[1], field: r[2], required: r[3], salary: r[4], competition: r[5], remote: false, license: false, minSkill: r[6], language: r[7], growth: r[5] > .6 ? 1.8 : 1.4, experience45: 0 }; }
   var base = profession16;
   profession16 = function (id) { var p = base.apply(this, arguments); return p || (id && Object.prototype.hasOwnProperty.call(known, id) ? known[id] : p); };
+  // 491 (рецензия): стажировка архитектора кончается регистрацией (путь «+ допуск» 295). Прежняя сборка видит
+  // license:false и сделала бы место стажёра самостоятельным без экзамена — как у пачки 346, при lic 'after' нужен допуск.
+  if (typeof licOk305 === 'function' && typeof hasLic305 === 'function') {
+   var lb = licOk305;
+   licOk305 = function (j, T) {
+    var ok = lb.apply(this, arguments);
+    try {
+     if (ok && T && T.lic === 'after' && j && Object.prototype.hasOwnProperty.call(known, j.professionId)) {
+      var cc = T.cc || (j.workplace && j.workplace.country) || s.country;
+      return hasLic305(j.professionId, cc);
+     }
+    } catch (e) {}
+    return ok;
+   };
+  }
  } catch (e) {}
 })();
 

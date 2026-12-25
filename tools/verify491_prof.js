@@ -16,6 +16,7 @@
 //  6. Вакансии и работа; стажировка архитектора 305 «после — регистрация»; «Как стать» 321.
 //  7. Постдок исследователя (305) и полевой сезон геолога (275.77) — с флагом.
 //  8. Без флага __prof491On под webdriver жизнь побайтово как без prof491*.js (24 месяца, ru и de).
+//  9. Прогноз = факт через конец договора постдока (конец, продление, бессрочный) и переход стажёра-архитектора.
 const fs = require('fs'), path = require('path');
 const { execSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -164,8 +165,18 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
       const ra = await ros(A.pg), rb = await ros(B.pg);
       const diff = Object.keys(rb).filter(k => ra[k] !== rb[k]);
       check(Object.keys(rb).length >= 180 && !diff.length, '1. работодатели 271: набор организаций всех городов — как без 491', diff.slice(0, 3));
-      const sh = await ev(B.pg, () => ({ inList: professions16.filter(p => NEWS.includes(p.id)).length, f: profession16('geologist') && profession16('geologist').field, all: NEWS.every(id => profession16(id) && profession16(id).title) }));
+      const sh = await ev(B.pg, () => {
+        const out = { inList: professions16.filter(p => NEWS.includes(p.id)).length, f: profession16('geologist') && profession16('geologist').field, all: NEWS.every(id => profession16(id) && profession16(id).title) };
+        // рецензия 491: стажировка архитектора (lic 'after') в прежней сборке без регистрации не кончается самостоятельным местом
+        const x = path16(), j = { professionId: 'architect', workplace: { country: 'uk' } }, T = { lic: 'after', cc: 'uk', pid: 'architect', until: 0 };
+        const L0 = (x.licenses || []).slice();
+        out.lic = [licOk305(j, T), due305({ ...j, trainee305: T }, 5)];
+        x.licenses = L0.concat(['architect:uk']); out.lic.push(licOk305(j, T)); x.licenses = L0;
+        out.ce = licOk305({ professionId: 'civilengineer', workplace: { country: 'uk' } }, { lic: 'before', cc: 'uk' });
+        return out;
+      });
       check(sh.f === 'science' && sh.all && sh.inList === 0, '1. офлайн-откат: сборка без prof491*.js находит 15 профессий по id (fixes27590-q.js), в списке их нет', sh);
+      check(!sh.error && sh.lic && sh.lic[0] === false && sh.lic[1] === false && sh.lic[2] === true && sh.ce === true, '1. офлайн-откат: стажёр-архитектор без регистрации остаётся стажёром (licOk305 в fixes27590-q.js)', sh);
       check(!A.errors.length && !B.errors.length, '1. без ошибок страницы', A.errors.concat(B.errors).slice(0, 3));
       await A.ctx.close(); await B.ctx.close();
     }
@@ -353,6 +364,17 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
         }
         try { const st = steps321('architect', 'uk'); const rs = st.list.find(q => q.k === 'resid'); out.stepAr = rs && rs.note; } catch (e) { out.stepErr.push('ar: ' + e.message); }
         try { pathMenu321('architect', 'us'); out.menu = $('#modal').open; closeModal(); } catch (e) { out.stepErr.push('menu: ' + e.message); }
+        // рецензия 491: «Потом» в карточке вакансии стажёра — «после экзамена»
+        try { const d = jobDetailData20(av); out.then = []; for (const g of d.sections || []) for (const q of g.rows || []) if (q && q.label === 'Потом') out.then.push(q.value); } catch (e) { out.stepErr.push('then: ' + e.message); }
+        // рецензия 491: «Как стать · Прораб», шаг «Стаж» — год инженером-строителем тоже засчитывается (как ворота)
+        try {
+          const J = x.experience.jobs = { ...(x.experience.jobs || {}), civilengineer: 0, builder: 0 };
+          const st0 = steps321('foreman', 'ru').list.find(q => q.k === 'exp');
+          J.civilengineer = 12; const st1 = steps321('foreman', 'ru').list.find(q => q.k === 'exp');
+          J.civilengineer = 0; J.builder = 36; const st2 = steps321('foreman', 'ru').list.find(q => q.k === 'exp');
+          J.builder = 0;
+          out.fm = [st0 && st0.state, st1 && st1.state, st2 && st2.state, st0 && st0.value, __why('foreman', 'ru').length];
+        } catch (e) { out.stepErr.push('fm: ' + e.message); }
         return out;
       });
       check(!r.error && r.rnd === 0, '6. ворота новых профессий и «где учиться» не тратят Math.random', r.rnd);
@@ -362,6 +384,8 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
       check(!r.error && r.need && r.need.m === 24 && r.need.lic === 'after' && r.trainee && r.trainee.lic === 'after' && r.title === 'Архитектор-стажёр', '6. архитектор в Великобритании: место стажёра на 2 года, регистрация после', [r.need, r.trainee, r.title]);
       check(!r.error && r.okNo === false && r.okYes === true && r.okCe === true, '6. после стажировки место архитектора самостоятельное только с регистрацией', [r.okNo, r.okYes, r.okCe]);
       check(!r.error && !r.steps.length && !r.stepErr.length && r.menu && /потом — экзамен/.test(r.stepAr || ''), '6. «Как стать» 321 — шаги у всех новых профессий, у стажировки архитектора — «потом — экзамен»', [r.steps && r.steps.slice(0, 5), r.stepErr && r.stepErr.slice(0, 3), r.stepAr]);
+      check(!r.error && (r.then || []).length && r.then.every(v => /после экзамена/.test(v)), '6. карточка вакансии архитектора-стажёра: «Потом — Архитектор — после экзамена»', r.then);
+      check(!r.error && r.fm && r.fm[0] === 'todo' && r.fm[1] === 'done' && r.fm[2] === 'done' && /год инженером-строителем/.test(r.fm[3] || ''), '6. «Как стать · Прораб»: шаг «Стаж» — три года рабочим или год инженером-строителем (как ворота)', r.fm);
       check(!errors.length, '6. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
     }
@@ -400,6 +424,48 @@ async function page(browser, { country = 'de', seed = 491, gender = 'f', index =
       check(!r.error && r.geoJob === 'geologist' && r.field && r.field.kind === 'field' && r.field.days === 14 && r.field.f === 1 && (r.rec === null || /Экспедиц/.test(r.rec) && /14/.test(r.rec)), '7. геолог: командировка «Экспедиция» — полевой сезон на две недели, запись (если её пустил режиссёр) называет срок', [r.geoJob, r.field, r.rec]);
       check(!errors.length, '7. без ошибок страницы', errors.slice(0, 3));
       await ctx.close();
+    }
+
+    // ---------- 9. Прогноз = факт: конец договора постдока, переход стажёра-архитектора (рецензия 491) ----------
+    if (want(9) && !BASE) {
+      const SC = [['pd', 'end'], ['pd', 'renew'], ['pd', 'perm'], ['ar', 0], ['ar', 1]];
+      for (const [kind, arg] of SC) {
+        const { pg, ctx, errors } = await page(browser, { seed: 4919, country: kind === 'pd' ? 'de' : 'uk', flag: true });
+        const r = await ev(pg, ([kind, arg]) => {
+          __adult(kind === 'pd' ? 32 : 28); s.cash = c().cost * 6;
+          if (typeof thought277 === 'object' && thought277.auto) thought277.auto.base = 0;
+          const x = path16(), out = {};
+          const hire = v => { const id = 'a-' + v.id; x.jobApplications.push({ id, vacancy: v, status: 'accepted', probability: 1 }); const E = jobEligibility16, Tt = toast; jobEligibility16 = () => ({ why: [], relevant: 0 }); toast = () => {}; try { startJob16(id); } finally { jobEligibility16 = E; toast = Tt; __close(); } };
+          if (kind === 'pd') {
+            const v = __vac('researcher', 'de'); v.id = 'v491-pd9'; v.salary = Math.round(vacancyWage97('de', cities.de[0]) * 1.3); v.contract45 = { type: 'fixed', months: 24, pd491: 1 };
+            hire(v);
+            const q = s.job && s.job.contract45, T = s.clock.ticks; let got = null;
+            for (let i = 0; q && i < 400 && !got; i++) { s.job.employer = 'Институт ' + i; q.started = T - 21; q.until = T + 3; const o = outcome305(); if (o && o.res === arg) got = o; }
+            out.o = got && got.res; out.until = q && q.until;
+          } else {
+            s.prof305 = { ...(s.prof305 || {}), life: 1 }; x.diplomas = [];
+            __dip({ field: 'engineering', level: 'bachelor', v295: 1, spec295: 'architecture', v305: 1, country: 'uk' });
+            const v = __vac('architect', 'uk'); v.id = 'v491-ar9'; v.salary = Math.round(vacancyWage97('uk', cities.uk[0]) * 1.45); mark305(v);
+            hire(v);
+            out.T = !!(s.job && s.job.trainee305);
+            if (s.job && s.job.trainee305) s.job.trainee305.until = s.clock.ticks + 3;
+            if (arg) x.licenses.push('architect:uk');
+          }
+          __month();
+          const F = forecast27514(6), fact = [], st = [], R0 = Math.random; Math.random = (g => () => .1 + .89 * g())(R0);
+          try { for (let k = 0; k < 6; k++) { s.illness = null; if (s.health284) s.health284.sick = null; __month(); fact.push(s.cash); st.push(!s.job ? 'нет' : (s.job.trainee305 ? 'T' : 'A') + ':' + (s.job.contract45 ? s.job.contract45.type + ':' + s.job.contract45.until : '')); } } finally { Math.random = R0; }
+          out.F = F.map(f => Math.round(f.cash)); out.fact = fact.map(Math.round); out.st = st;
+          out.nan = JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isFinite(v) ? 'NAN!' : v).includes('NAN!');
+          return out;
+        }, [kind, arg]);
+        const diffs = (r.F || []).map((f, i) => f - r.fact[i]), tag = kind === 'pd' ? 'постдок, решение «' + arg + '»' : 'стажёр-архитектор, ' + (arg ? 'с регистрацией' : 'без регистрации');
+        const shape = kind === 'pd' ? (arg === 'end' ? r.st && r.st.includes('нет') : arg === 'renew' ? r.st && r.st.every(v => /^A:fixed:/.test(v) && +v.split(':')[2] > r.until) : r.st && r.st.every(v => /^A:permanent/.test(v))) && r.o === arg
+          : r.T && r.st && (arg ? r.st.slice(2).every(v => /^A/.test(v)) : r.st.every(v => /^T/.test(v)));
+        check(!r.error && shape, '9. ' + tag + ': ход договора и места — как решено', r);
+        check(!r.error && diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2) && !r.nan, '9. ' + tag + ': прогноз на 6 месяцев = факт (разница ' + diffs.join(', ') + ')', r);
+        check(!errors.length, '9. ' + tag + ': без ошибок страницы', errors.slice(0, 3));
+        await ctx.close();
+      }
     }
 
     // ---------- 8. Без флага — жизнь побайтово как без prof491*.js ----------

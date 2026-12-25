@@ -165,6 +165,16 @@ if(prof491On&&B491.steps321)steps321=function(pid,cc,...rest){
    const r=out.list.find(q=>q.k==='resid'),E=entry295(p.id,out.cc),raw=typeof rd305==='function'?rd305(p.id,out.cc):null;
    if(r&&E&&E.lic&&raw&&raw.lic==='after'&&!/потом — экзамен/.test(r.note||''))r.note=[r.note,'потом — экзамен'].filter(Boolean).join(' · ');
   }
+  /* рецензия 491: у прораба шаг «Стаж» — как ворота expGate305 ниже: год инженером-строителем тоже засчитывается
+     (словарь 290 складывает месяцы и ждал бы трёх лет и инженером) */
+  if(p&&p.id==='foreman'&&Array.isArray(out.list)){
+   const e=out.list.find(q=>q.k==='exp');
+   if(e){
+    if(T491.foremanExp)e.value=T491.foremanExp;
+    const m=path16().experience.jobs?.civilengineer||0;
+    if(e.state!=='done'&&m+.001>=(C491.foreman.engineerMonths||12)){e.state='done';e.fix=null;}
+   }
+  }
  }catch(e){console.error(e);}
  return out;
 };
@@ -274,9 +284,14 @@ if(prof491On&&B491.outcome305)outcome305=function(j=s?.job,...rest){
  }catch(e){console.error(e);}
  return o;
 };
-// Карточка вакансии постдока — строка о договоре.
+// Карточка вакансии постдока — строка о договоре; у архитектора-стажёра «Потом» — «— после экзамена» (как узкие врачи 346).
 if(prof491On&&B491.jobDetailData20)jobDetailData20=function(v,...rest){
  const d=B491.jobDetailData20.call(this,v,...rest);
+ try{
+  const T=v&&v.trainee305,p=T&&profession16(v.profession);
+  if(afterLic491(T,p,v.country)&&d&&Array.isArray(d.sections))
+   for(const g of d.sections)for(const r of g.rows||[])if(r&&r.label==='Потом'&&r.value===p.title)r.value=p.title+(T491.afterExam||'');
+ }catch(e){console.error(e);}
  try{
   if(v&&v.contract45&&v.contract45.pd491&&d&&Array.isArray(d.sections)&&d.sections[0]&&Array.isArray(d.sections[0].rows)&&!d.sections[0].rows.some(r=>r&&r.label===T491.postdocLabel&&r.value===T491.postdocValue))
    d.sections[0].rows.push({label:T491.postdocLabel,value:T491.postdocValue});
