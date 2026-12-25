@@ -123,8 +123,8 @@ function screen() {
     const o = { want: __want(), title: s.job.title, workHours: s.workHours };
     const row = bioRows().find(r => r[0] === 'work'); o.dossier = row[2]; o.dossierDetail = row[3];
     const d = document.createElement('div'); d.innerHTML = workOverview58(); o.panel = d.querySelector('.sub2732')?.textContent || ''; o.panelTitle = d.querySelector('.title2732')?.textContent || '';
-    careerMenu18(); o.empSub = ''; o.empText = $('#modal').innerText; o.empSub = o.empText.split('\n').find(l => /ч\/нед\./.test(l) && !/Изменить/.test(l)) || '';
-    o.empHint = (o.empText.match(/Изменить рабочие часы\s*сейчас ([^\n]*)/) || [])[1] || '';
+    careerMenu18(); o.empSub = ''; o.empText = $('#modal').innerText; o.empSub = o.empText.split('\n').find(l => /ч\/нед\./.test(l) && !/Изменить/i.test(l)) || '';
+    o.empHint = (o.empText.match(/Изменить рабочие часы\s*сейчас ([^\n]*)/i) || [])[1] || '';
     o.empTail = __tailHits(__bodyText()); __close();
     const L = week276(); o.light = lightenOptions276(L, () => {}, false).find(x => x.label === 'Работа: выбрать часы')?.hint || '';
     o.occ = dossierOccupation87();

@@ -552,6 +552,8 @@ run verify531_sverka env INF=off node tools/verify531_sverka.js
 # 533 «Предельный возраст и рейсы» — с индексом и INF=off.
 run verify533_prof.inf node tools/verify533_prof.js
 run verify533_prof env INF=off node tools/verify533_prof.js
+run verify532_sverka.inf node tools/verify532_sverka.js
+run verify532_sverka env INF=off node tools/verify532_sverka.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

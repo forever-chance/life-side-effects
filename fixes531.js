@@ -207,8 +207,8 @@ function backWin531(q){
    for(const k of B.kids){try{if(typeof applyBack498==='function')applyBack498(k,E);}catch(e){console.error(e);}}
    const cs=s.div27581?.c?.[B.id];if(cs)cs.how='back531';
    rec531(fill531(W.recT,o,g),fill531(how==='court'?W.recCourt:(one?W.recOne:W.rec),o,g),'Семья');
-  }else if(how==='stay')rec531(fill531(W.recNoT,o,g),fill531(W.recStay,o,g),'Семья');
-  else rec531(fill531(W.recNoT,o,g),fill531(how==='court'?W.recCourtNo:W.recNo,{...o,D},g),'Семья');
+  }else if(how==='stay')rec531(fill531(W.recNoT,o,g),fill531((one&&typeof T532!=='undefined')?T532.recStayOne:W.recStay,o,g)/*532*/,'Семья');
+  else rec531(fill531(W.recNoT,o,g),fill531((one&&typeof T532!=='undefined')?(how==='court'?T532.recCourtNoOne:T532.recNoOne):(how==='court'?W.recCourtNo:W.recNo),{...o,D},g)/*532*/,'Семья');
  };
  const pA=agreeP531(E),pC=courtP531(B),fee=courtFee531();
  const opts=[];
@@ -222,7 +222,7 @@ function backWin531(q){
   opts.push(co);
  }
  opts.push({label:fill531(one?W.stayOne:W.stay,o,g),hint:fill531(W.stayHint,{D}),noTry351:true,fn:()=>{done();fin(false,'stay');try{save();}catch(e){}render();}});
- show(fill531(W.head,o,g),fill531(one?W.textOne:W.text,o,g),opts);
+ show(fill531(W.head,o,g),fill531(one?((typeof T532!=='undefined'&&T532.textOne)||W.textOne):W.text,o,g)/*532*/,opts);
 }
 window.openWin531=backWin531;
 // Окно «Забрать детей» — семейное: семейные окна других сборок его ждут (cfg478.fam), как care520.
