@@ -151,7 +151,7 @@ function impress501(home, dest, o = {}) {
  } else {
   const bD = big501(dest.cc, dest.city);
   if (bD && nH < I.noise.quiet) out.push({ k: 'noise', score: S.noise });
-  else if (!bD && nH >= I.noise.noisy) out.push({ k: 'quiet', score: S.quiet });
+  else if (!bD && !geo501(dest.cc, dest.city) && nH >= I.noise.noisy) out.push({ k: 'quiet', score: S.quiet }); // тишина — у мест, которые не город игры (озеро, горы, деревня)
  }
  if (foreign) {
   // Еда.
