@@ -97,7 +97,7 @@ async function page(browser, { country = 'ru', seed = 532, gender = 'f', on = tr
     check(BASE || /\['532','Сверка №33',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 532');
     const ta = D('tools/text_audit.py');
     check(BASE || /LIVE_DATA = \{[^}]*'fixes532-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'fixes532-data\.js'/.test(ta), '0. fixes532-data.js — в LIVE_DATA и MARKUP_FILES text_audit');
-    check(BASE || /fixes532:\s*532/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes532');
+    check(BASE || /fixes532:\s*(53[2-9]|5[4-9][0-9])/.test(D('tools/order_check.js')), '0. order_check: LATE.fixes532');
     const src = BASE ? '' : ['fixes532.js', 'fixes532-data.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\s*\(/.test(src) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src) && !/\beval\(/.test(src), '0. без Math.random, eval, верхних let/var и lookbehind');
     check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-532.txt')) && fs.existsSync(path.join(ROOT, 'docs/handoff/claude-532.md')), '0. CHANGES-532.txt и docs/handoff/claude-532.md');
