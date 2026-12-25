@@ -47,7 +47,7 @@ function fill532(t,o={},g={}){
   .replace(/\{([A-Za-z]+)\}/g,(m,k)=>o[k]!=null?String(o[k]):m);
 }
 // Память страницы: версия состояния (растёт на каждом ходе и нажатии) и кэши.
-const Z532={v:0,s:null,m412:new Map(),noMemo:0,f513:new Map(),inRender:0,docHead:null};
+const Z532={v:0,s:null,m412:new Map(),noMemo:0,f513:new Map(),inRender:0,docHead:null,dp513:new Map(),h513:null,inDp:0,p513:null,l513:null};
 function bump532(){Z532.v++;if(Z532.m412.size>C532.memo412*4)Z532.m412.clear();}
 try{document.addEventListener('click',bump532,true);}catch(e){}
 for(const k of ['advanceMonth','rollYear','choose','resolvePending'])if(B532[k]){const b=B532[k];window[k]=function(...a){bump532();try{return b.apply(this,a);}finally{bump532();}};}
@@ -168,7 +168,10 @@ function lateFam532(base){return function(t,...a){
    const R=T532.role[parent.gender==='f'?'f':'m'],Cc=typeof intoCountry27536==='function'?intoCountry27536(m.country):countries[m.country]?.name||'';
    const g={e:parent.gender};
    s.log[0].title=fill532(T532.goneT,{R},g);
-   s.log[0].text=C?fill532(T532.gone,{R,N:parent.name,C:Cc,W:T532.withRole[C.gender==='f'?'f':'m']},g):fill532(T532.goneHome,{R,N:parent.name,C:Cc},g);
+   // 532 ревью: «Вы остаётесь с мамой» — только когда с вами правда мама или папа; бабушка, дедушка, брат, сестра —
+   // своей ролью (cases300), приёмная семья и прочие — «там, где живёте» (раньше по полу опекуна выходило «с мамой»).
+   const W=C?(typeof cases300==='object'&&cases300?.[C.role]?.T)||T532.withRole[C.role==='Мать'?'f':C.role==='Отец'?'m':'x']||null:null;
+   s.log[0].text=W?fill532(T532.gone,{R,N:parent.name,C:Cc,W},g):fill532(T532.goneHome,{R,N:parent.name,C:Cc},g);
   }
  }catch(e){console.error(e);}
  return out;
@@ -177,7 +180,10 @@ try{document.addEventListener('DOMContentLoaded',()=>{try{if(typeof completeFami
 
 // ======================= 11. 412: проверки поездки — один раз на состояние =======================
 function realT532(){try{return typeof Z412==='object'&&Z412&&Z412.fcT!=null?Z412.fcT:t532();}catch(e){return t532();}}
-function sig532(){return [Z532.v,realT532(),t532(),s.illness?(s.illness.name+':'+s.illness.left):'',(s.pending||[]).length,s.job?(s.job.title||'')+(s.job.company18?.id||''):''].join('|');}
+// 532 ревью: к версии — то, что меняется без нажатия и хода (тесты, консоль, отложенные задачи) и от чего зависят
+// проверки поездки: страна и жильё, дела в расписании, поездки, питомцы, месяц и год.
+function sig532(){return [Z532.v,realT532(),t532(),s.clock?.month,s.year,s.illness?(s.illness.name+':'+s.illness.left):'',(s.pending||[]).length,s.job?(s.job.title||'')+(s.job.company18?.id||''):'',
+ s.country,s.housing?.mode,s.housing?.city,(s.clock?.tasks||[]).length,(s.travel52?.trips||[]).length,(s.pets||[]).length].join('|');}
 function memo532(key,fn){
  if(!on532()||Z532.noMemo)return fn();
  if(Z532.s!==s){Z532.s=s;Z532.m412.clear();}
@@ -203,6 +209,21 @@ if(B532.ready412)ready412=function(pl,cash,t,...a){
 };
 // Сам шаг (exec412) и всё, что месяц плана решает, — без кэша.
 for(const k of ['month412','exec412'])if(B532[k]){const b=B532[k];window[k]=function(...a){Z532.noMemo++;try{return b.apply(this,a);}finally{Z532.noMemo--;}};}
+// 532 ревью: цена «по ценам месяца шага» (costAt412) внутри хода месяца считалась на месяц раньше. at27514(k) из
+// спокойного состояния T изображает ход месяца T+k (тик T+k, месяц — ещё прежний); план 412 задумывается в ходе месяца,
+// где s.clock.month уже на месяц позади, и at27514 отнимал второй месяц. Шаг (бронь поездки) идёт тоже в ходе месяца —
+// с одним «прежним» месяцем. У поездки цена зависит от сезона: план обещал цену одного месяца, бронь брала другого,
+// и прогноз «Финансов» расходился с фактом на разницу (поездка на курорт с сезоном). Теперь в ходе месяца цена
+// считается так же, как из спокойного месяца перед ним (тик на один назад, шаг на один дальше): месяц, год и дни
+// рождения до брони — те же, что у брони.
+if(typeof costAt412==='function'){const b=costAt412;costAt412=function(lead,fn,...a){
+ let fix=false;
+ try{fix=on532()&&lead>0&&!!s?.clock&&typeof phaseNow278==='function'&&phaseNow278()===1&&typeof Z412==='object'&&Z412&&Z412.fcT==null&&(typeof Z385==='undefined'||Z385.fcT==null);}catch(e){fix=false;}
+ if(!fix)return b.call(this,lead,fn,...a);
+ const x=s.clock,t=x.ticks;
+ x.ticks=t-1;
+ try{return b.call(this,lead+1,fn,...a);}finally{x.ticks=t;}
+};}
 
 // ======================= 12. 527: праздник взрослому — реже =======================
 function festSt532(){return s.fest527;}
@@ -258,15 +279,34 @@ if(B532.goOk410)goOk410=function(p,T,...a){
  try{if(r&&on532()&&p&&expecting532(p,fin532(T,t532())))return false;}catch(e){}
  return r;
 };
+function stay410_532(p,T){return !!p&&p.alive!==false&&(expecting532(p,T)||!!p.illness||(typeof babyOf410==='function'&&babyOf410(p)));}
 if(B532.step410)step410=function(c,T,...a){
  try{
   if(on532()&&c&&c.st==='leave'&&T>=fin532(c.v1,Infinity)&&typeof person410==='function'&&typeof end410==='function'){
    const p=person410(c.id);
-   if(p&&p.alive!==false&&(expecting532(p,T)||p.illness||(typeof babyOf410==='function'&&babyOf410(p)))){end410(c,p,T,true);return;}
+   if(stay410_532(p,T)){end410(c,p,T,true);return;}
   }
  }catch(e){console.error(e);}
  return B532.step410.call(this,c,T,...a);
 };
+// 532 ревью: где человек (seg410) — то же правило. seg410 рисует и следующий контракт после отпуска, а step410 его уже
+// не начнёт: прогноз «Финансов» (переводы 410), где сейчас 278 и опека видели «снова за границей». Теперь с месяца, когда
+// начался бы новый контракт, — «дома», если сейчас ждут ребёнка, дома младенец или человек болен (как решит step410).
+if(typeof seg410==='function'){const b410=seg410;seg410=function(c,t,...a){
+ const g=b410.call(this,c,t,...a);
+ try{
+  if(g!=='abroad'||!c||!on532()||typeof person410!=='function')return g;
+  const L=typeof len410==='function'?len410(c):0;
+  let again=null;
+  if(c.st==='leave')again=fin532(c.v1,Infinity);
+  else if(c.st==='on'&&c.ren)again=fin532(c.t1,Infinity)+fin532(c.vac);
+  else if(c.st==='wait'&&c.ren)again=fin532(c.go,Infinity)+L+fin532(c.vac);
+  if(again==null||!(t>=again))return g;
+  const now=typeof base93!=='undefined'&&base93!=null?base93:t532();
+  if(stay410_532(person410(c.id),now))return 'home';
+ }catch(e){}
+ return g;
+};}
 
 // ======================= 16. 338: пауза после «Не смогли помочь» =======================
 function st532(){return s.fix532??={v:532};}
@@ -353,7 +393,8 @@ function tidy532(e){
  let t=e.text.replace(NOTE532,'$1. $2');
  // Реплика «…» после двоеточия и дальше новое предложение — точка после кавычки, если внутри нет своего знака конца.
  t=t.replace(/(:\s«[^«»]*[^.!?…«»\s])»(\s+[А-ЯЁ])/g,'$1».$2');
- if(t!==e.text)e.text=t;
+ // 532 ревью: копия в «Траектории» (timeline88) — тем же текстом, как 487 и 514.
+ if(t!==e.text){const old=e.text;e.text=t;try{const copy=e.timeline88Id!=null?s.timeline88?.events?.[e.timeline88Id]:null;if(copy&&copy.text===old)copy.text=t;}catch(er){}}
 }
 function tidyLog532(){if(!on532()||!Array.isArray(s.log))return;for(let i=0;i<Math.min(12,s.log.length);i++)tidy532(s.log[i]);}
 if(B532.amend408)amend408=function(e,...a){
@@ -386,23 +427,47 @@ function plan513_532(q){
  return {ok:false,x,fired,home,mercy};
 }
 // Месяц, когда суд вынесет приговор (тик строки), с тика T.
-function vt513_532(q,T){return Math.max(fin532(q.g513.due),T+1);}
+// 532 ревью: как month513 — пока вас нет дома (поездка, служба, лечение, языковая программа; heroAway416 по тику), суд
+// переносят на месяц, не больше cfg513.away раз. Раньше прогноз ставил приговор в месяц, когда вы в поездке.
+function vt513_532(q,T){
+ let v=Math.max(fin532(q.g513.due),T+1),mv=fin532(q.g513.moved);
+ try{const A=fin532(cfg513?.away,0);while(mv<A&&typeof awayNow513==='function'&&awayNow513(v)){v++;mv++;}}catch(e){}
+ return v;
+}
 function cases532(){try{return on532()&&typeof cases513==='function'&&typeof on513==='function'&&on513()?cases513().filter(q=>q.status==='g513'&&['charged','deal'].includes(q.g513?.st)):[];}catch(e){return [];}}
 if(B532.at27514)at27514=function(k,fn,cash,...rest){
  const list=cases532();
  if(!list.length||typeof fn!=='function'||!(k>=1))return B532.at27514.call(this,k,fn,cash,...rest);
  const T=t532();
+ // 532 ревью: штраф берут из денег ПОСЛЕ месяца (payFine513 — s.cash после monthlyFinance, где уже списаны платежи по
+ // долгам). Строки месяца долгов не видят — платёж по долгам месяца суда считается здесь, пока тик ещё спокойный
+ // (debts27514 внутри сдвинутого тика считал бы от другого месяца), и кладётся в память страницы для строки штрафа.
+ const dpKey=[];
+ if(!Z532.inDp)for(const q of list){const vt=vt513_532(q,T);if(T+k===vt){const P=plan513_532(q);if(P&&!P.ok)dpKey.push(q.id+'|'+vt+'|'+T);}}
+ if(dpKey.length&&typeof debts27514==='function'){
+  let D=0;Z532.inDp=1;
+  try{D=(debts27514(k)||[]).reduce((n,x)=>n+fin532(x?.pays?.[k-1]),0);}catch(e){D=0;}finally{Z532.inDp=0;}
+  for(const kk of dpKey)Z532.dp513.set(kk,D);
+ }
  return B532.at27514.call(this,k,function(...a){
   const tk=t532(),undo=[];
+  // 532 ревью: приговор — по состоянию до него (жильё и работа ещё прежние); строки месяца читают его отсюда, а не
+  // считают заново после подмены (иначе «съёмное жильё теряется» и «уволят» не видны — режим уже «без адреса»).
+  const pm=new Map(),pm0=Z532.p513,l0=Z532.l513;
+  try{for(const q of list)pm.set(q.id,plan513_532(q));}catch(e){}
+  // Подмена ставит делу «осуждён» — список дел для строк месяца (рассрочка штрафа, залог) — прежний, отсюда.
+  Z532.p513=pm;Z532.l513=list;undo.push(()=>{Z532.p513=pm0;Z532.l513=l0;});
   try{
    for(const q of list){
     const vt=vt513_532(q,T);if(!(tk>vt))continue;
-    const P=plan513_532(q);if(!P||P.ok)continue;
+    const P=pm.get(q.id);if(!P||P.ok)continue;
     const G=q.g513,keep={st:q.status,sent:q.sentence,gst:G.st,gsent:G.sent};
     q.status='convicted';q.sentence={kind:P.x.kind,starts:vt,ends:vt+fin532(P.x.m)};G.st='done';G.sent={kind:P.x.kind,m:fin532(P.x.m)};
     undo.push(()=>{q.status=keep.st;q.sentence=keep.sent;G.st=keep.gst;G.sent=keep.gsent;});
     if(P.fired&&s.job){const j=s.job,h=s.workHours;s.job=null;s.workHours=null;undo.push(()=>{s.job=j;s.workHours=h;});}
-    if(P.home&&s.housing){const H=s.housing;s.housing={...H,mode:'unstable42',occupant:null,propertyId:null,deposit:0};undo.push(()=>{s.housing=H;});}
+    // 532 ревью: прежнее жильё (с залогом и договором 43) — в памяти страницы: строка залога читает его, когда s.housing
+    // на время месяца уже «без адреса» (залог по договору вернут через срок — раньше прогноз его терял).
+    if(P.home&&s.housing){const H=s.housing,h0=Z532.h513;Z532.h513=H;s.housing={...H,mode:'unstable42',occupant:null,propertyId:null,deposit:0};undo.push(()=>{s.housing=H;Z532.h513=h0;});}
    }
    return fn.apply(this,a);
   }finally{for(const u of undo.reverse())u();}
@@ -412,16 +477,17 @@ function sumV532(L){return (L||[]).reduce((n,x)=>n+fin532(x?.v),0);}
 if(B532.lines27514)lines27514=function(...a){
  const L=B532.lines27514.apply(this,a);
  try{
-  const list=cases532();
+  const list=Z532.l513||cases532();
   if(!list.length||!L||L.minor||!Array.isArray(L.out))return L;
   const tk=t532(),T0=typeof base93!=='undefined'&&base93!=null?base93:tk-1;
   for(const q of list){
-   const vt=vt513_532(q,T0),P=plan513_532(q);if(!P||P.ok)continue;
+   const vt=vt513_532(q,T0),P=(Z532.p513&&Z532.p513.get(q.id))||plan513_532(q);if(!P||P.ok)continue;
    const key=q.id+'|'+vt+'|'+T0,N=fin532(cfg513?.fine?.parts,12);
    if(tk===vt){
     const fine=fine513(q);
     const start=Number.isFinite(at27514Cash)?at27514Cash:fin532(s.cash);
-    const avail=Math.max(0,start+sumV532(L.inc)-sumV532(L.out));
+    const dp=Z532.dp513.get(q.id+'|'+vt+'|'+(typeof base93!=='undefined'&&base93!=null?base93:tk-1));
+    const avail=Math.max(0,start+sumV532(L.inc)-sumV532(L.out)-fin532(dp));
     const pay=Math.min(fine,avail);
     Z532.f513.set(key,{fine,pay,rest:Math.max(0,fine-pay)});
     if(pay>=.5)L.out.push({id:'fine532',label:T532.fine,v:pay,note:T532.fineNote});
@@ -430,15 +496,35 @@ if(B532.lines27514)lines27514=function(...a){
     if(m&&m.rest>.5)L.out.push({id:'fine532p',label:T532.fineParts,v:m.rest/N,note:''});
    }
    // Съёмное жильё теряется (loadAddress42 → leaveHome): залог — сразу или по договору через срок (finance43).
-   if(P.home&&s.housing&&fin532(s.housing.deposit)>0){
-    const H=s.housing,c43=H.deposit43,due=c43?vt+fin532(c43.delay):vt;
-    if(tk===due){let fx=1;try{fx=fxRate86(H.depositCountry||s.country);}catch(e){fx=1;}L.inc.push({id:'dep532',label:T532.depBack,v:fin532(H.deposit)*fx,note:''});}
+   const H=tk>vt&&Z532.h513?Z532.h513:s.housing;
+   if(P.home&&H&&fin532(H.deposit)>0){
+    const c43=H.deposit43,due=c43?vt+fin532(c43.delay,1):vt;
+    if(tk===due){
+     let fx=1;try{fx=fxRate86(H.depositCountry||s.country);}catch(e){fx=1;}
+     // По договору 43 залог рассчитывают с удержанием старой аренды (settleDeposits43) — как deposit27576.
+     let held=0;
+     if(c43)try{const cc=H.depositCountry||s.country,lease=(s.finance40?.leases||[]).find(x=>x.id===H.lease40);if(lease)held=(s.debts||[]).filter(d=>d.type==='bill32'&&d.billKind32==='rent'&&d.creditor32===lease.creditor&&d.country===cc&&d.balance>.01).reduce((n,d)=>n+d.balance,0);}catch(e){held=0;}
+     const v=Math.max(0,fin532(H.deposit)-held)*fx;
+     if(v>=.5)L.inc.push({id:'dep532',label:T532.depBack,v,note:''});
+    }
    }
   }
   if(Z532.f513.size>200)Z532.f513.clear();
+  if(Z532.dp513.size>200)Z532.dp513.clear();
  }catch(e){console.error(e);}
  return L;
 };
+// 532 ревью: штраф берут ПОСЛЕ образа жизни (charge282 — сразу после месяца, приговор — после autonomousMonth). Прогноз 282
+// ограничивает образ жизни по остатку к концу месяца — со штрафом он ушёл бы в ноль и прогноз оставлял бы деньги, которые
+// месяц уже потратил. Строке месяца суда — row.after532 (сколько штрафа уйдёт), её прибавляет предел 282 (точка в lifestyle282.js).
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.forecast27514==='function'){const b282=lifestyleBase282.forecast27514;lifestyleBase282.forecast27514=function(...a){
+ const out=b282.apply(this,a);
+ try{
+  const list=cases532();
+  if(list.length&&Array.isArray(out)){const T=t532();for(const q of list){const vt=vt513_532(q,T),m=Z532.f513.get(q.id+'|'+vt+'|'+T),row=out.find(r=>r&&r.tick===vt);if(row&&m&&m.pay>=.5)row.after532=fin532(row.after532)+m.pay;}}
+ }catch(e){console.error(e);}
+ return out;
+};}
 if(B532.forecast27514)forecast27514=function(...a){
  const out=B532.forecast27514.apply(this,a);
  try{
@@ -461,10 +547,15 @@ function occOpts532(P){
   const q=(typeof events54==='function'?events54().invitations:[]).find(x=>x&&x.id===P.it?.ref?.id);
   if(!q||!q.local)return [];
   const fee=q.paid?0:fin532(q.fee),gift=typeof giftPrice340==='function'?fin532(giftPrice340(q)):0,W=typeof fam340T==='object'?fam340T.inv:null;
-  const o=[{label:'Пойти',v:fee}];
-  if(W){o.push({label:String(W.call),v:0});if(gift>0)o.push({label:String(W.gift),v:gift});}
+  // 532 ревью: как в окне (occasionMenu54, invOpts340): «Пойти» — только в своём городе и если хватает на угощение
+  // (respondOccasion54 иначе откажет); звонка и подарка нет у прощания; подарок — с 18 лет и серый без денег (s.cash
+  // здесь — деньги месяца решения: predictRow411 ставит их на время вызова). Раньше подарок мог «выбраться» без денег.
+  let here=true;try{here=q.country===s.country&&q.city===residenceCity();}catch(e){}
+  let can=true;try{can=fin532(q.paid?(typeof parentAvailable17==='function'&&typeof living==='function'?parentAvailable17(living(q.host)):Infinity):(typeof expenseAvailable231==='function'?expenseAvailable231():s.cash),Infinity)+1e-6>=fin532(q.fee);}catch(e){can=true;}
+  const o=[{label:'Пойти',v:fee,dis:!here||!can}];
+  if(W&&q.kind!=='funeral'){o.push({label:String(W.call),v:0});if(gift>0&&fin532(s.age)>=18)o.push({label:String(W.gift),v:gift,dis:fin532(s.cash)<gift});}
   o.push({label:'Отказаться',v:0});
-  return o.map((x,i)=>({i,label:String(x.label),hint:'',dis:false,v:x.v}));
+  return o.map((x,i)=>({i,label:String(x.label),hint:'',dis:!!x.dis,v:x.v}));
  }catch(e){return [];}
 }
 if(B532.opts411)opts411=function(P,...a){

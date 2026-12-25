@@ -255,7 +255,7 @@ if(on282&&lifestyleBase282.forecast27514)forecast27514=function(n=6,...rest){
   for(const row of out){
    const r=amts[row.k],A=fin282(r?.amount);
    if(A>0){
-    const avail=row.cash+shift+A+fin282(row.tax),paid=Math.min(A,Math.max(0,avail-fin282(r.reserve))),d=A-(paid>=.5?paid:0);
+    const avail=row.cash+shift+A+fin282(row.tax)+fin282(row.after532)/* 532: что списывают после образа жизни (штраф 513) */,paid=Math.min(A,Math.max(0,avail-fin282(r.reserve))),d=A-(paid>=.5?paid:0);
     if(d>0){shift+=d;row.left+=d;row.out-=d;}
    }
    row.cash+=shift;row.lifestyle282=A;row.shift282=shift; /* 275.69: сколько недосписано к концу месяца (для остатка следующих месяцев, fixes27569) */

@@ -12,6 +12,8 @@
 // 13. Новая фамилия после свадьбы не делает полного тёзку.
 // 15. 410: пока ждут ребёнка — не уезжают.  17. Практика — с 16 лет.  18. Повторы.  19. Тексты.
 // 20. 513: прогноз = факт через приговор (штраф, конец работы).  22. 411: повод 54 в прогнозе решения героя.
+// 23. «Папа уехал»: с бабушкой.  24. 411: варианты повода — как в окне.  25. 410: seg410 — правило шага.
+// 26–27. 513: прогноз = факт на полгода (срок и залог 43; условно, мало денег, долг).  28. 412: цена плана в ходе месяца.
 // 10. Без window.__fix532On — s побайтово как без файлов 532 (24 мес.); с ним — 24 мес. без NaN и ошибок.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -276,6 +278,133 @@ async function page(browser, { country = 'ru', seed = 532, gender = 'f', on = tr
       const ok = r.F && r.fact && r.F.every((v, i) => Math.abs(v - r.fact[i]) <= Math.max(5, Math.abs(r.fact[i]) * .002));
       check(ok, '20. 513: прогноз на 2 месяца = факт через приговор', r);
       check(!errors.length, '20. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 23. «Папа уехал»: с кем остаётесь — по роли ----------
+    if (want(23)) {
+      const { pg, ctx, errors } = await page(browser, { flags: [...ALL, '__fix531On'], seed: 5326, startAge: 10 });
+      const r = await ev(pg, () => {
+        const mom = s.people.find(p => p.role === 'Мать' && p.alive), dad = s.people.find(p => p.role === 'Отец' && p.alive);
+        if (!mom || !dad) return { none: 1 };
+        let gm = s.people.find(p => p.role === 'Бабушка' && p.alive);
+        if (!gm) { gm = person('Бабушка', 64, 'f', s.country); s.people.push(gm); }
+        gm.alive = true; gm.gender = 'f'; gm.country = s.country; gm.city18 = residenceCity();
+        mom.alive = false;
+        s.family17 = s.family17 || ensureFamily17();
+        s.family17.care136 = { caregiverId: gm.id, kind: 'relative' };
+        s.housing.mode = 'parents'; s.housing.occupant = gm.id;
+        dad.country = s.country; dad.privateCash = c().cost * 20;
+        const to = s.country === 'de' ? 'nl' : 'de';
+        beginFamilyMove(dad, to);
+        const m = s.family17.familyMove; if (!m) return { nom: 1, t: s.log[0]?.title, x: s.log[0]?.text };
+        m.roll = 0; completeFamilyMove17({ moveId: m.id });
+        return { t: s.log[0]?.title, x: s.log[0]?.text };
+      });
+      check(/^Папа уехал/.test(r.t || '') && /с бабушкой/.test(r.x || '') && !/с мамой/.test(r.x || ''), '23. «Папа уехал»: опекун — бабушка, «Вы остаётесь с бабушкой» (не «с мамой»)', r);
+      check(!errors.length, '23. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 24. 411: варианты повода 54 в прогнозе — как в окне ----------
+    if (want(24)) {
+      const { pg, ctx, errors } = await page(browser, { flags: ALL, seed: 5334, startAge: 18 });
+      const r = await ev(pg, () => {
+        __adult(30);
+        const host = s.people.find(p => p.alive !== false && p.age >= 18); if (!host) return { nohost: 1 };
+        const z = events54(), T = s.clock.ticks, mk = (id, kind, o = {}) => { const q = { id, kind, local: true, fee: Math.round(c().cost * .01), paid: false, country: s.country, city: residenceCity(), status: 'offered', host: host.id, created: T, expires: T + 2, title: 'Тест 532 · ' + kind, ...o }; z.invitations.push(q); return q; };
+        mk('oc532a', 'birthday'); mk('oc532b', 'funeral'); mk('oc532c', 'birthday', { city: 'Нигдеград' });
+        const out = {};
+        window.fix532Opts = id => occOpts532({ it: { ref: { id } } }).map(o => (o.dis ? '-' : '+') + o.label);
+        s.cash = 0; out.poor = fix532Opts('oc532a');
+        s.cash = c().cost * 6; out.rich = fix532Opts('oc532a'); out.funeral = fix532Opts('oc532b'); out.away = fix532Opts('oc532c');
+        const a0 = s.age; s.age = 16; out.teen = fix532Opts('oc532a'); s.age = a0;
+        out.W = typeof fam340T === 'object' ? [fam340T.inv.call, fam340T.inv.gift] : null;
+        return out;
+      });
+      const W = r.W || [];
+      check(Array.isArray(r.poor) && r.poor.includes('-Пойти') && r.poor.some(x => x === '-' + W[1]), '24. 411: без денег — «Пойти» и подарок серые', r);
+      check(Array.isArray(r.rich) && r.rich.includes('+Пойти') && r.rich.some(x => x === '+' + W[1]), '24. с деньгами — «Пойти» и подарок можно', r.rich);
+      check(Array.isArray(r.funeral) && r.funeral.length === 2 && r.funeral[1] === '+Отказаться', '24. прощание — без звонка и подарка', r.funeral);
+      check(Array.isArray(r.away) && r.away[0] === '-Пойти', '24. повод в другом городе — «Пойти» серая', r.away);
+      check(Array.isArray(r.teen) && !r.teen.some(x => x.slice(1) === W[1]), '24. до 18 лет — без подарка', r.teen);
+      check(!errors.length, '24. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 25. 410: где человек — то же правило, что шаг (ждут ребёнка, болен) ----------
+    if (want(25)) {
+      const { pg, ctx, errors } = await page(browser, { flags: ALL, seed: 5335, startAge: 18 });
+      const r = await ev(pg, () => {
+        const p = s.people.find(x => x.alive !== false && x.age >= 21); if (!p || typeof seg410 !== 'function') return { none: 1 };
+        const T = s.clock.ticks, c0 = { id: p.id, st: 'leave', v1: T + 2, len: 24, vac: 2, ren: true }, o = {};
+        p.illness = null; o.well = seg410(c0, T + 3);
+        p.illness = { name: 'Тест', left: 4 }; o.ill = seg410(c0, T + 3); o.illLeave = seg410(c0, T + 1);
+        window.__fix532On = 0; o.off = seg410(c0, T + 3); window.__fix532On = 1;
+        p.illness = null;
+        return o;
+      });
+      check(r.well === 'abroad' && r.ill === 'home' && r.illLeave === 'leave' && r.off === 'abroad', '25. 410: после отпуска болеющий — «дома» (как решит шаг), здоровый — снова за границей; без флага — прежнее', r);
+      check(!errors.length, '25. без ошибок страницы', errors);
+      await ctx.close();
+    }
+
+    // ---------- 26–27. 513: прогноз = факт на полгода через приговор ----------
+    if (want(26) || want(27)) {
+      const run = async o => {
+        const { pg, ctx, errors } = await page(browser, { flags: ALL, seed: o.seed, startAge: 18, country: o.cc });
+        const r = await ev(pg, o => {
+          for (let i = 0; i < 3; i++) __month();
+          __adult(30);
+          s.job = generateJob(); s.job.salary = Math.round(c().wage); s.job.tenure = 24; s.workHours = 40;
+          try { activateHome(); s.cash = c().cost * 3; moveHome('rent', residenceCity(), 'center'); } catch (e) {}
+          if (o.d43 && s.housing.mode === 'rent') s.housing.deposit43 = { id: 'd532', ...depositTerms43(s.country) };
+          __close(); s.cash = c().cost * o.cash; __month();
+          s.grey512 = s.grey512 || {}; s.grey512.kn = s.grey512.kn || {};
+          if (typeof caught513 !== 'function') return { none: 1 };
+          caught513({ k: o.k, got: c().cost * o.got, cc: s.country, pid: null }, s.grey512);
+          const q = cases513()[0]; if (!q) return { noq: 1 };
+          q.g513.st = 'deal'; q.g513.deal = true; q.g513.sev = o.sev; q.g513.due = s.clock.ticks + 1;
+          if (o.debt) bill513(c().cost * o.debt);
+          const P = window.fix532.plan513(q), dep0 = s.housing.deposit, mode0 = s.housing.mode;
+          const F = forecast27514(6).map(f => Math.round(f.cash)), fact = [];
+          for (let k = 0; k < 6; k++) { __month(true); __close(); fact.push(Math.round(s.cash)); }
+          return { P, F, fact, sent: q.sentence && q.sentence.kind, mode0, mode: s.housing.mode, dep0, job: !!s.job, deps: (finance43().deposits || []).map(x => ({ due: x.due, st: x.status })), bills: (s.debts || []).filter(d => d.billKind32 === 'grey513').length };
+        }, o);
+        await ctx.close(); return { r, errors };
+      };
+      const ok = r => r && r.F && r.fact && r.F.every((v, i) => Math.abs(v - r.fact[i]) <= Math.max(5, Math.abs(r.fact[i]) * .002));
+      if (want(26)) {
+        const { r, errors } = await run({ seed: 5336, cc: 'de', k: 'papers', sev: 6, got: .5, cash: 12, d43: true });
+        check(r.P && r.P.home && r.sent === 'custody' && r.mode0 === 'rent' && r.mode !== 'rent' && r.deps.some(x => x.st === 'settled'), '26. 513: срок, съёмное жильё теряется, залог по договору 43 рассчитан', r);
+        check(ok(r), '26. 513: прогноз на полгода = факт (штраф, конец работы, жильё, залог через срок)', r);
+        check(!errors.length, '26. без ошибок страницы', errors);
+      }
+      if (want(27)) {
+        const { r, errors } = await run({ seed: 5337, cc: 'ru', k: 'papers', sev: 2, got: 1.5, cash: 1.2, debt: .1 });
+        check(r.P && !r.P.fired && r.sent === 'probation' && r.job && r.bills >= 2, '27. 513: условно, штраф не помещается — остаток в рассрочку, работа остаётся', r);
+        check(ok(r), '27. 513: прогноз на полгода = факт (штраф после образа жизни и платежа по долгу, рассрочка)', r);
+        check(!errors.length, '27. без ошибок страницы', errors);
+      }
+    }
+
+    // ---------- 28. 412: цена «по ценам месяца шага» в ходе месяца = из спокойного состояния ----------
+    if (want(28)) {
+      const { pg, ctx, errors } = await page(browser, { flags: [...ALL, '__plans412On'], seed: 5338, startAge: 18 });
+      const r = await ev(pg, () => {
+        if (typeof costAt412 !== 'function') return { none: 1 };
+        for (let i = 0; i < 3; i++) __month();
+        const fn = () => ({ m: s.clock.month, t: s.clock.ticks, y: s.year }), T = s.clock.ticks, out = [];
+        for (const L of [6, 11]) {
+          const A = costAt412(L + 1, fn);
+          const x = s.clock, t0 = x.ticks, ph = phase278; x.ticks = T + 1; phase278 = 1;
+          let B; try { B = costAt412(L, fn); } finally { x.ticks = t0; phase278 = ph; }
+          out.push({ L, A, B });
+        }
+        return out;
+      });
+      check(Array.isArray(r) && r.every(x => x.A.m === x.B.m && x.A.t === x.B.t && x.A.y === x.B.y), '28. 412: план в ходе месяца считает цену того же месяца, что бронь (сезон поездки)', r);
+      check(!errors.length, '28. без ошибок страницы', errors);
       await ctx.close();
     }
 
