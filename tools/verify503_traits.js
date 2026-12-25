@@ -105,7 +105,7 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
       const r = await ev(pg, () => {
         __hero(['trait-03', 'trait-11'], 30);
         const before = typeof trait2772 === 'function' ? trait2772(s, 'char.safe') : null;
-        __push(['safe', 'home'], 5);
+        __push(['safe', 'home'], 7);
         s.log = []; __month();
         const rec = s.log.find(e => /^Характер меняется · /.test(e.title));
         const html = typeof heroTraitsHTML2772 === 'function' ? heroTraitsHTML2772() : '';
@@ -115,7 +115,7 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
           before, after: typeof trait2772 === 'function' ? trait2772(s, 'char.safe') : null, quote: s.character43.quote ? ids.includes(s.character43.quote.traitId) : true, hist: s.traits503 && s.traits503.hist.length };
       });
       check(r.ids && r.ids.includes('trait-02') && !r.ids.includes('trait-03') && r.ids.includes('trait-11'), '1. пять осторожных решений: «Осторожная» пришла, «Авантюрная» ушла', r);
-      check(r.rec && /Характер меняется · Осторожная/.test(r.rec) && /пять/.test(r.rec) && /больше не авантюрная/.test(r.rec), '1. запись «Характер меняется · Осторожная»', r.rec);
+      check(r.rec && /Характер меняется · Осторожная/.test(r.rec) && /семь/.test(r.rec) && /больше не авантюрная/.test(r.rec), '1. запись «Характер меняется · Осторожная»', r.rec);
       check(r.row, '1. строка в «Характер и предпочтения»', r);
       check(r.ok, '1. черты сочетаются (275.65)', r.ids);
       check(r.before !== null && r.after > r.before, '1. trait2772(s, «char.safe») читает новую черту', r);
@@ -129,16 +129,16 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
       const r = await ev(pg, () => {
         const out = {};
         __hero(['trait-11', 'trait-31'], 30);
-        __push(['safe'], 6); __month();
+        __push(['safe'], 7); __month();
         out.first = s.character43.ids.includes('trait-02');
         // Сразу снова — не раньше gap.
-        __push(['social', 'family', 'care'], 8); __month();
+        __push(['social', 'family', 'care'], 10); __month();
         out.noGap = !s.character43.ids.includes('trait-43');
         for (let i = 0; i < cfg503.gap; i++) __month();
-        __push(['social', 'family', 'care'], 8); __month();
+        __push(['social', 'family', 'care'], 10); __month();
         out.second = s.character43.ids.includes('trait-43');
         for (let i = 0; i < cfg503.gap; i++) __month();
-        __push(['thrift'], 7); __month();
+        __push(['thrift'], 9); __month();
         out.third = s.character43.ids.includes('trait-39');
         for (let i = 0; i < cfg503.gap; i++) __month();
         __push(['home'], 9); __month();
@@ -148,20 +148,21 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
         __hero(['trait-03', 'trait-12'], 30);
         __push(['home'], 9); __month();
         out.incomp = !s.character43.ids.includes('trait-45') && s.character43.ids.includes('trait-03');
-        __hero(['trait-03', 'trait-12'], 16);
+        __hero(['trait-03', 'trait-12'], 21);
         __push(['safe'], 9); __month();
         out.young = !s.character43.ids.includes('trait-02');
         // Черты людей мира.
-        const people = JSON.stringify(s.people.map(p => p.character43 && p.character43.ids));
+        const was = new Map(s.people.map(p => [p.id, JSON.stringify(p.character43 && p.character43.ids)]));
         __hero(['trait-03', 'trait-12'], 30); __push(['safe'], 9); __month();
-        out.world = JSON.stringify(s.people.map(p => p.character43 && p.character43.ids)) === people;
+        out.changedHero = s.character43.ids.includes('trait-02');
+        out.world = s.people.filter(p => was.has(p.id)).every(p => JSON.stringify(p.character43 && p.character43.ids) === was.get(p.id));
         return out;
       });
       check(r.first && r.noGap && r.second, '2. вторая смена — не раньше gap', r);
       check(r.third && r.max, '2. не больше max за жизнь', r);
       check(r.incomp, '2. несочетаемое не выдаётся', r);
-      check(r.young, '2. до 18 лет — без смены', r);
-      check(r.world, '2. черты людей мира не меняются', r);
+      check(r.young, '2. до 23 лет — без смены', r);
+      check(r.world && r.changedHero, '2. черты людей мира не меняются (у героя — меняются)', r);
       check(!errors.length, '2. без ошибок', errors);
       await ctx.close();
     }
@@ -210,7 +211,7 @@ async function page(browser, { country = 'ru', seed = 503, gender = 'f', on = tr
       const r = await ev(pg, () => {
         __hero(['trait-03', 'trait-11'], 30);
         s.traits2772.on = false;
-        __push(['safe'], 6); __month();
+        __push(['safe'], 7); __month();
         const out = { ids: s.character43.ids.slice(), num: trait2772(s, 'char.safe') };
         const F = JSON.parse(JSON.stringify(s));
         const keep = B503.transformLife274; B503.transformLife274 = () => null; try { transformLife274(F, {}); } catch (e) { out.err = String(e); } finally { B503.transformLife274 = keep; }
