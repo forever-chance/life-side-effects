@@ -9,6 +9,10 @@
 //  4. Свадьба 359: «Обряд по вере / Без обряда»; без обряда — запись и напряжение верующего партнёра.
 //  6. С флагом: 36 месяцев (Турция) без NaN и ошибок, отрисовка не пишет в s.
 //  5. Акция 445: «если задержат, уволят — N%» = исход; уволили — история работ, поиск 305; прогноз = факт.
+//  7. Увольнение после двадцатого решения 445, история компании, разрешение 174, удалённая работа из другой страны.
+//  8. ОАЭ: уволили приезжего — выходное пособие 411, прогноз = факт.
+//  9. Дрейф 333 без ступенек (закон старше 20 лет, возраст 30/50), без дрейфа у родителя внутри 383 (depth > 0).
+// 10. Обряд: «Обряда не было, хотя …» — о том, с кем свадьба; давняя свадьба без обряда не задевает следующую.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -25,10 +29,11 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.m
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = n => !ONLY || ONLY.has(String(n));
 
-async function page(browser, { country = 'ru', seed = 493, gender = 'm', on = true, base = false, age = '18' } = {}) {
+async function page(browser, { country = 'ru', seed = 493, gender = 'm', on = true, base = false, age = '18', flags = [] } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, process.env.INF || '');
   await ctx.addInitScript(on => { if (on) window.__views493On = 1; window.__views445On = 1; window.__view383On = 1; }, on);
+  if (flags.length) await ctx.addInitScript(fl => { for (const f of fl) window[f] = 1; }, flags);
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.hostname !== 'game.local') return r.abort();
@@ -265,6 +270,154 @@ async function page(browser, { country = 'ru', seed = 493, gender = 'm', on = tr
       const r = await ev(pg, () => { __adult(); for (let i = 0; i < 36; i++) __month(); const a = SNAP(); render(); return { bad: __bad(), same: a === SNAP(), F: forecast27514(2).length }; });
       check(r && r.bad && r.bad.length === 0 && r.same && r.F === 2, '6. с флагом 493: 36 месяцев без NaN, отрисовка не пишет в s', r);
       check(errors.length === 0, '6. без ошибок страницы', errors);
+      await ctx.close();
+    }
+    // 7–10 — рецензия 493: увольнение после двадцатого решения, разрешение 174, удалённая работа, ОАЭ (выходное пособие 411
+    // и прогноз), дрейф без ступенек, обряд — у той помолвки и того партнёра.
+    if (want(7)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4937 });
+      const r = await ev(pg, () => {
+        __adult(); __month(); __month();
+        const out = {};
+        const real = all333, hk = h493;
+        cfg445.risk[s.country] = { s: [[1990, .99]], c: 'C' };
+        s.view383 = s.view383 || {}; s.view383.ax = { work: 0, trad: -.8, world: 0, save: 0, faith: -.6, trust: 0 }; s.view383.f = s.clock.ticks - 1;
+        const law = id => { all333 = cc => cc === s.country ? [{ id, kind: 'marry', v: 'marry', ay: Math.floor((s.year * 12 + s.clock.month) / 12), am: (s.year * 12 + s.clock.month) % 12, cc }] : real(cc); };
+        const rally = id => {
+          law(id); const q = { type: 'views445', k: 'law', e: id, t: s.clock.ticks }; s.pending = [q];
+          const jail = chance436('445|rally|' + id + '|' + q.t, risk445()).ok;
+          resolvePending();
+          const b = [...document.querySelectorAll('#modal button')].find(x => x.textContent.includes('Выйти на акцию'));
+          const txt = b ? b.textContent : '';
+          if (b) b.click(); if ($('#modal').open) closeModal();
+          all333 = real; return { jail, txt };
+        };
+        const newJob = () => { s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.3); s.workHours = 40; try { company18(); } catch (e) {} };
+        // 7а. В списке s.views445.acts уже 20 решений — увольнение всё равно случается.
+        newJob();
+        const z = s.views445 ??= { v: 445 }; z.acts = Array.from({ length: 20 }, (_, i) => ({ t: i, k: 'marry', how: 'quiet', pro: true }));
+        h493 = () => 0;
+        const a1 = rally('test493|acts');
+        out.acts = { jail: a1.jail, fired: !s.job, n: z.acts.length, last: z.acts.at(-1)?.how, reason: path16().experience.employment.at(-1)?.reason };
+        // 7б. История компании и часы прежней работы.
+        const e = path16().experience.employment.at(-1);
+        out.hist = { coHist: (e?.companyHistory || []).some(h => h.protest493 && h.type === 'redundancy') };
+        // 7в. Разрешение на работу по этому месту — «Срок на поиск работы» (174), со своими словами.
+        newJob(); s.job.application45 = 'app493';
+        const x = path16(); x.jobApplications.push({ id: 'app493', status: 'employed', vacancy: { title: s.job.title, city: residenceCity(), country: s.country } });
+        x.permits.push({ country: s.country, basis: 'work', source: 'app493', work: true, study: true, expires: s.clock.ticks + 120 });
+        const L0 = s.log[0];
+        const a2 = rally('test493|permit');
+        const pm = x.permits.find(p => p.source === 'app493' && p.basis === 'work'), js = x.permits.find(p => p.jobSearch68 && p.source === 'app493');
+        const recs = s.log.slice(0, Math.max(0, s.log.indexOf(L0))).map(e => e.title + ': ' + e.text);
+        out.permit = { jail: a2.jail, fired: !s.job, expired: pm && pm.expires <= s.clock.ticks, search: !!js, app: x.jobApplications.find(a => a.id === 'app493')?.status, rec: recs.find(t => /^Срок на поиск работы/.test(t)) || '' };
+        // 7г. Удалённая работа на работодателя из другой страны — за задержание здесь не увольняют.
+        newJob(); s.job.format = 'remote'; s.job.remote336 = { emp: s.country === 'de' ? 'nl' : 'de', wp: { country: 'de', city: 'Берлин' }, mul: 1, t: s.clock.ticks - 5, cc: s.country };
+        const pR = fire493(risk445());
+        const a3 = rally('test493|remote');
+        out.remote = { p: pR, txt: a3.txt, jail: a3.jail, job: !!s.job };
+        h493 = hk;
+        return out;
+      });
+      check(r && r.acts && (!r.acts.jail || (r.acts.fired && r.acts.reason === 'protest493' && r.acts.n === 20 && r.acts.last === 'jail')), '7а. двадцать прежних решений в s.views445.acts — увольнение всё равно случается', r && r.acts);
+      check(r && r.hist && r.hist.coHist, '7б. уволили — строка в истории компании', r && r.hist);
+      check(r && r.permit && (!r.permit.jail || (r.permit.fired && r.permit.expired && r.permit.search && r.permit.app === 'ended' && /увольнения/.test(r.permit.rec) && !/сокращения/.test(r.permit.rec))), '7в. разрешение на работу по этому месту кончается — «Срок на поиск работы» после увольнения (174)', r && r.permit);
+      check(r && r.remote && r.remote.p === 0 && !/уволят/.test(r.remote.txt) && r.remote.job, '7г. удалённо на работодателя из другой страны — ни подсказки, ни увольнения', r && r.remote);
+      check(errors.length === 0, '7. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(8)) {
+      // ОАЭ: герой-приезжий (не гражданин) уволен после задержания — выходное пособие 411 в прогнозе = факт.
+      const { pg, ctx, errors } = await page(browser, { seed: 4938, flags: ['__money411On'] });
+      const r = await ev(pg, () => {
+        __adult(); __moveTo('ae'); __month();
+        s.job = generateJob(); s.job.salary = Math.round(c().wage * 1.3); s.workHours = 40; s.job.tenure = 3;
+        __month(); __month();
+        if (!s.job) return { noJob: 1 };
+        cfg445.risk.ae = { s: [[1990, .99]], c: 'C' };
+        s.view383 = s.view383 || {}; s.view383.ax = { work: 0, trad: -.8, world: 0, save: 0, faith: -.6, trust: 0 }; s.view383.f = s.clock.ticks - 1;
+        const real = all333, hk = h493;
+        all333 = cc => cc === s.country ? [{ id: 'test493|ae', kind: 'marry', v: 'marry', ay: Math.floor((s.year * 12 + s.clock.month) / 12), am: (s.year * 12 + s.clock.month) % 12, cc }] : real(cc);
+        const q = { type: 'views445', k: 'law', e: 'test493|ae', t: s.clock.ticks }; s.pending = [q];
+        const jail = chance436('445|rally|' + q.e + '|' + q.t, risk445()).ok;
+        const law = typeof eosLaw411 === 'function' ? eosLaw411(s.job) : null;
+        h493 = () => 0;
+        resolvePending();
+        const b = [...document.querySelectorAll('#modal button')].find(x => x.textContent.includes('Выйти на акцию'));
+        if (b) b.click(); if ($('#modal').open) closeModal();
+        h493 = hk; all333 = real;
+        const fired = !s.job;
+        s.pending = []; try { thought277.auto.base = 0; } catch (x) {}
+        const fc = forecast27514(3), F = fc.map(f => Math.round(f.cash));
+        const gen = s0 => { let a = s0 >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+        const R0 = Math.random; Math.random = __calm(gen(938)); const fact = [], logs = [];
+        try { for (let k = 0; k < 3; k++) { const L0 = s.log[0]; __month(); fact.push(Math.round(s.cash)); logs.push(...s.log.slice(0, Math.max(0, s.log.indexOf(L0))).map(e => e.title)); } } finally { Math.random = R0; }
+        return { jail, law, fired, F, fact, eos: logs.filter(t => /Выходное пособие/.test(t)) };
+      });
+      check(r && !r.noJob && (!r.jail || r.fired), '8. ОАЭ: задержали — уволили', r);
+      check(r && r.F && r.fact && r.F.every((x, i) => Math.abs(x - r.fact[i]) <= 1), '8. ОАЭ: прогноз = факт 3 месяца после увольнения (выходное пособие 411)', r && { F: r.F, fact: r.fact, eos: r.eos, law: r.law });
+      check(r && (!r.fired || !r.law || r.eos.length === 1), '8. ОАЭ: выходное пособие пришло один раз', r && { eos: r.eos, law: r.law });
+      check(errors.length === 0, '8. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(9)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4939 });
+      const r = await ev(pg, () => {
+        __adult(); __month();
+        const p = s.people.find(x => x.alive !== false && x.id !== 'player' && x.age >= 18);
+        if (!p) return { noP: 1 };
+        p.country = s.country;
+        const real = all333, age0 = p.age, out = {};
+        // Ступени: закон старше 20 лет и возраст 30/50 — оси человека не прыгают от месяца к месяцу.
+        const now = s.year * 12 + s.clock.month;
+        const at = ym => { all333 = cc => cc === s.country ? [{ id: 'test493|d', kind: 'marry', v: 'marry', ay: Math.floor(ym / 12), am: ym % 12, cc }] : real(cc); Z493.ev.clear(); Z493.t = null; const d = drift493(p); return d ? d.trad : 0; };
+        p.age = 25;
+        const w = [];
+        for (let m = 20 * 12 - 3; m <= 20 * 12 + 2; m++) w.push(at(now - m));
+        out.win = w; out.winStep = Math.max(...w.slice(1).map((x, i) => Math.abs(x - w[i])));
+        const ages = [];
+        for (const a of [28, 29, 30, 31, 32, 48, 49, 50, 51, 52]) { p.age = a; ages.push(at(now - 60)); }
+        out.ages = ages; out.ageStep = Math.max(...ages.slice(1).map((x, i) => i === 4 ? 0 : Math.abs(x - ages[i])));
+        p.age = age0;
+        // depth > 0 (родитель внутри 383) — без дрейфа.
+        at(now - 60); Z493.t = null;
+        const b1 = B493.personAxes383(p, 1), d1 = personAxes383(p, 1);
+        out.depth = { same: JSON.stringify(b1) === JSON.stringify(d1) };
+        all333 = real;
+        return out;
+      });
+      check(r && !r.noP && r.winStep < .01, '9. закон, которому 20 лет, уходит без обрыва (шаг за месяц меньше 0,01)', r && { win: r.win, step: r.winStep });
+      check(r && !r.noP && r.ageStep < .01 && r.ages[0] < r.ages[9], '9. множитель по возрасту — без ступеньки в 30 и 50 лет', r && { ages: r.ages, step: r.ageStep });
+      check(r && r.depth && r.depth.same, '9. personAxes383(p, 1) — без дрейфа (родитель внутри 383 не даёт его ребёнку дважды)', r && r.depth);
+      check(errors.length === 0, '9. без ошибок', errors);
+      await ctx.close();
+    }
+    if (want(10)) {
+      const { pg, ctx, errors } = await page(browser, { seed: 4934 });
+      const r = await ev(pg, () => {
+        __adult(); __month();
+        const others = s.people.filter(x => x.alive !== false && x.id !== 'player' && x.age >= 18);
+        const P = others[0], Q = others[1];
+        if (!P || !Q) return { noP: 1 };
+        P.role = 'Партнер';
+        const realP = B493.personAxes383, realH = heroAxes383, realCP = currentPartner;
+        B493.personAxes383 = p => p && (p.id === P.id || p.id === Q.id) ? { work: 0, trad: .6, world: 0, save: 0, faith: .8, trust: 0 } : realP(p);
+        heroAxes383 = () => ({ work: 0, trad: -.4, world: 0, save: 0, faith: -.5, trust: 0 });
+        Z493.t = null; if (typeof memo383clear === 'function') memo383clear();
+        s.wed359 = s.wed359 || { v: 359, t0: s.clock.ticks, eng: null, fun: {}, mix: {}, hy: {}, dt: {}, pt: {} };
+        // Свадьба с P, а currentPartner — другой человек (второй брак 275.88: старшая жена).
+        s.wed359.eng = { pid: P.id, t: s.clock.ticks, at: s.clock.ticks, fmt: 'sign', guests: [], pay: 'month', price: 0, ok: true, st: 'eng', n: 0, cc: s.country, rite493: 'no' };
+        currentPartner = () => Q;
+        const txt = wedFaith445();
+        // Давняя свадьба без обряда не задевает следующую (275.80 и прочие пути «Ваша свадьба»).
+        s.wed359.eng = { pid: P.id, t: s.clock.ticks - 40, at: s.clock.ticks - 20, st: 'done', done: s.clock.ticks - 20, rite493: 'no' };
+        const stale = wedFaith445();
+        currentPartner = realCP; B493.personAxes383 = realP; heroAxes383 = realH;
+        return { txt, stale, P: P.name, Q: Q.name };
+      });
+      check(r && !r.noP && r.txt.includes(r.P) && (r.P === r.Q || !r.txt.includes(r.Q)), '10. «Обряда не было, хотя …» — о том, с кем свадьба', r);
+      check(r && !r.noP && !/Обряда не было/.test(r.stale || ''), '10. давняя свадьба без обряда не меняет запись следующей', r);
+      check(errors.length === 0, '10. без ошибок', errors);
       await ctx.close();
     }
     if (process.env.PROBE) {

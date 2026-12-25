@@ -68,7 +68,19 @@ function laws493(cc) {
  Z493.ev.set(key, out);
  return out;
 }
-function ageK493(age) { for (const [to, k] of C493.drift.age) if (fin493(age, 40) < to) return k; return C493.drift.age.at(-1)[1]; }
+// 493 (проверка): множитель по возрасту — плавно между точками таблицы (за ageSpan лет), а не ступенькой: в 30 и в 50 лет
+// оси человека не прыгали (их читают напряжение 383, 459, симпатия 316).
+function ageK493(age) {
+ const A = C493.drift.age, a = fin493(age, 40), span0 = fin493(C493.drift.ageSpan, 20);
+ if (a < A[0][0]) return A[0][1];
+ for (let i = 0; i + 1 < A.length; i++) {
+  const lo = A[i][0], span = Math.max(1, Math.min(A[i + 1][0] - lo, span0));
+  if (a < lo + span) return A[i][1] + (A[i + 1][1] - A[i][1]) * (a - lo) / span;
+ }
+ return A.at(-1)[1];
+}
+// Вес закона по его возрасту (лет): за ramp лет — полностью, за последние ramp лет окна win — сходит к нулю (без обрыва в 20 лет).
+function lawW493(yrs) { const D = C493.drift; return Math.max(0, Math.min(1, yrs / D.ramp, (D.win - yrs) / D.ramp)); }
 // Чистая добавка к осям человека: {ось: сдвиг} или null.
 function drift493(p) {
  if (!p || p.id === 'player' || p.alive === false || !s) return null;
@@ -77,7 +89,7 @@ function drift493(p) {
  if (!L.length) return null;
  const D = C493.drift, now = nowYM493(), ak = ageK493(p.age), o = {};
  for (const x of L) {
-  const w = Math.min(1, (now - x.a) / 12 / D.ramp) * ak * D.k;
+  const w = lawW493((now - x.a) / 12) * ak * D.k;
   if (!(w > 0)) continue;
   for (const [ax, v] of Object.entries(cfg445.vec[x.vec])) o[ax] = fin493(o[ax]) + v * w;
  }
@@ -88,7 +100,9 @@ function drift493(p) {
 if (B493.personAxes383) personAxes383 = function (p, depth = 0) {
  const base = B493.personAxes383.call(this, p, depth);
  try {
-  if (!base || !live493() || !p || p === s || p.id === 'player') return base;
+  // depth > 0 — родители внутри 383 (их взгляды тянут взгляды ребёнка): без дрейфа, иначе ребёнок получал его дважды и
+  // сдвиг выходил за cap.
+  if (!base || !live493() || !p || p === s || p.id === 'player' || depth > 0) return base;
   const t = t493();
   if (Z493.t !== t) { Z493.t = t; Z493.m = new Map(); }
   const key = p.id + '|' + depth + '|' + nowYM493();
@@ -123,10 +137,10 @@ function teenViews493(t) {
   const z = s.views493 ??= { v: 493 };
   const rq = z.rq ??= {};
   if (rq[p.id] != null && t - rq[p.id] < T.recGap) continue;
-  rq[p.id] = t;
   const who = p.gender === 'f' ? X493.teen.mom : X493.teen.dad;
   const W = who.charAt(0).toUpperCase() + who.slice(1);
-  rec493(fill493(X493.teen.title, { N: W }, p.gender), fill493(X493.teen.text, { N: who, X: T445.hol.ax[A.ax] }, p.gender), 'Семья');
+  // Отметка — только если запись попала в «Историю» (режиссёр мог её не пустить).
+  if (rec493(fill493(X493.teen.title, { N: W }, p.gender), fill493(X493.teen.text, { N: who, X: T445.hol.ax[A.ax] }, p.gender), 'Семья')) rq[p.id] = t;
  }
 }
 if (B493.teenDrift289) teenDrift289 = function (st, t, ...r) {
@@ -142,7 +156,13 @@ function ritePair493(P) {
  try { pf = !!P && believer493(personAxes383(P)); } catch (e) { pf = false; }
  return { hf, pf, any: hf || pf };
 }
-function riteOf493() { const W = s?.wed359?.eng; return W?.rite493 === 'no' ? 'no' : 'yes'; }
+// «Без обряда» — только у идущей помолвки и в день её свадьбы (не у давней прошлой свадьбы при следующей).
+function riteOf493() { const W = s?.wed359?.eng; return W?.rite493 === 'no' && (W.st === 'eng' || W.done === t493()) ? 'no' : 'yes'; }
+function ritePartner493() {
+ const W = s?.wed359?.eng;
+ const P = W?.pid && typeof living === 'function' ? living(W.pid) : null;
+ return P || (typeof currentPartner === 'function' ? currentPartner() : null);
+}
 if (B493.wedMenu359) wedMenu359 = function (...a) {
  if (!live493() || typeof engP359 !== 'function') return B493.wedMenu359.apply(this, a);
  const P = engP359(), W = s?.wed359?.eng;
@@ -179,7 +199,7 @@ if (B493.wedFaith445) wedFaith445 = function (...a) {
  const base = B493.wedFaith445.apply(this, a);
  try {
   if (!live493() || riteOf493() !== 'no' || !base) return base;
-  const P = typeof currentPartner === 'function' ? currentPartner() : null;
+  const P = ritePartner493(); // тот, с кем свадьба (при втором браке 275.88 currentPartner — старшая жена)
   const R = ritePair493(P);
   return R.pf && P ? fill493(X493.rite.noPartner, { P: P.name }, P.gender) : X493.rite.noRec;
  } catch (e) { return base; }
@@ -202,16 +222,27 @@ if (B493.wedDay359) wedDay359 = function (W, ...r) {
 function fire493(R) {
  const F = C493.fire;
  if (!s?.job || !(R >= F.min)) return 0;
+ // «Задержанных здесь нередко увольняют» — работодатель в этой стране; удалённая работа на работодателя из другой страны
+ // (336) за задержание здесь не кончается.
+ try { if (typeof emp336 === 'function' && emp336(s.job) !== s.country) return 0; } catch (e) {}
  const mgr = fin493(s.job.company18?.manager, 55);
  return Math.round(cl493(F.base + F.k * (R - F.min) + (mgr < F.boss ? F.bossAdd : 0), 0, F.max) * 100) / 100;
 }
 function fireNow493(key) {
  const j = s.job; if (!j) return false;
  const c = j.company18 || null;
+ // Как у прочих увольнений не по своей воле (сокращение 18, банкротство 334, отложенное сокращение 275.73): строка в
+ // истории компании, часы прежней работы сняты, разрешение на работу по этому месту — «Срок на поиск работы» (174).
+ if (c) { c.history = Array.isArray(c.history) ? c.history : []; c.history.push({ tick: t493(), type: 'redundancy', title: j.title, salary: j.salary, protest493: true }); }
  path16().experience.employment.push({ type: 'redundancy', reason: 'protest493', employerId: c?.id, title: j.title, profession: j.professionId, end: t493(), companyHistory: c?.history });
- s.job = null;
+ s.job = null; s.workHours = null;
  const L = typeof jobTitle27516 === 'function' ? jobTitle27516(j.title) : j.title;
  rec493(fill493(X493.fire.title, { J: L }), X493.fire.rec, 'Карьера');
+ if (typeof reviewRedundancy174 === 'function') {
+  const L0 = log; // запись 174 говорит «после сокращения» — здесь уволили
+  log = function (title, text, ...r) { return L0.call(this, title, title === 'Срок на поиск работы' ? X493.fire.permit : text, ...r); };
+  try { reviewRedundancy174(j); } catch (e) { console.error(e); } finally { log = L0; }
+ }
  return true;
 }
 if (B493.lawWin445) lawWin445 = function (q, ...r) {
@@ -228,11 +259,13 @@ if (B493.lawWin445) lawWin445 = function (q, ...r) {
     const f = o.fn;
     const pct = typeof pct436 === 'function' ? pct436(p) : Math.round(p * 100) + '%';
     return { ...o, hint: (o.hint ? o.hint + ' · ' : '') + fill493(X493.fire.hint, { X: pct }), noTry351: true, fn: (...x) => {
-     const z = s.views445, n0 = (z?.acts || []).length;
+     // Новое решение — по последней записи s.views445.acts, а не по длине: список держит не больше 20 записей, и после
+     // двадцатого решения длина уже не растёт.
+     const a0 = (s.views445?.acts || []).at(-1);
      const res = f ? f(...x) : undefined;
      try {
       const last = (s.views445?.acts || []).at(-1);
-      if ((s.views445?.acts || []).length > n0 && last?.how === 'jail' && s.job && h493(key) < p) fireNow493(key);
+      if (last && last !== a0 && last.how === 'jail' && s.job && h493(key) < p) fireNow493(key);
      } catch (e) { console.error(e); }
      return res;
     } };
