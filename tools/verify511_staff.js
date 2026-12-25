@@ -43,12 +43,12 @@ const HIRE = () => {
       check(BASE || FILES.every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: файлы есть, по алфавиту');
       const V = require('./lib/ver454');
       check(BASE || V.cache(D('offline-worker.js'), CACHE) && V.dv(INDEX0, CACHE), '0. кэш не меньше ' + CACHE);
-      check(BASE || /build414=\{name:'511'/.test(D('launch414-data.js')) && /\['511','Штатное место творца'/.test(D('ui453-data.js')), '0. build414 = 511 и строка «Что нового»');
+      check(BASE || (+((D('launch414-data.js').match(/build414=\{name:'(\d+)'/)||[])[1]||0) >= 511) && /\['511','Штатное место творца'/.test(D('ui453-data.js')), '0. build414 не меньше 511 и строка «Что нового»');
       const ta = D('tools/text_audit.py');
       check(BASE || /LIVE_DATA = \{[^}]*'staff511-data\.js'/.test(ta) && /MARKUP_FILES = \{[^}]*'staff511-data\.js'/.test(ta), '0. text_audit: staff511-data.js');
       const code = BASE ? '' : D('staff511.js');
       check(BASE || !/Math\.random\s*\(/.test(code.replace(/\/\/.*$/gm, '')) && !/^(let|var) /m.test(code), '0. без Math.random и верхних let/var');
-      check(BASE || /staff511/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-511.txt')) && /Текущая сборка — 511/.test(D('CLAUDE.md')), '0. CLAUDE.md (верх — 511) и CHANGES-511.txt');
+      check(BASE || /staff511/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-511.txt')) && /(Текущая сборка —|до неё) 511 «Штатное место творца»/.test(D('CLAUDE.md')), '0. CLAUDE.md (511 в цепочке сборок) и CHANGES-511.txt');
     }
     if (want(1)) {
       const run = async base => {
