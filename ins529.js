@@ -21,7 +21,7 @@ for(const k of ['advanceMonth','rollYear','autonomousMonth','monthlyBudget','dis
  'apply334','insured334','justiceNewTheft91','finalizePlayerEstate58','financeOpts2734','financeBuild2734','actionCatalog24','transformLife274'])
  B529[k]=typeof window[k]==='function'?window[k]:null;
 const C529=cfg529,X529=T529;
-const Z529={suit:null};
+const Z529={suit:null,fc:null,d315:null,inM:0};
 try{if(typeof recordRules277!=='undefined')recordRules277.unshift(['must',{fn:'ins529m'}],['answer',{fn:'ins529'}]);}catch(e){}
 try{if(typeof cfg478==='object'&&Array.isArray(cfg478.key))for(const k of ['ins529','ins529m'])if(!cfg478.key.includes(k))cfg478.key.push(k);}catch(e){}
 
@@ -51,10 +51,12 @@ function round529(v){v=fin529(v);if(v<=0)return 0;const p=Math.pow(10,Math.max(0
 
 // ---------- договоры ----------
 function pol529(k){const z=rd529();return z?.p?.[k]||null;}
-// Договор действует на тике t: оформлен раньше (взнос этого месяца — в его расчёте), не закрыт, в стране договора.
+// Договор действует на тике t: оформлен раньше (взнос этого месяца — в его расчёте), не закрыт, в стране договора;
+// жизнь — до until лет (decide529 закроет договор после дня рождения; прогноз 27514 сдвигает возраст сам).
 function active529(k,t=t529()){
  if(!on529()||!s||s.dead)return false;
  const p=pol529(k);
+ if(k==='life'&&fin529(s.age)>=C529.life.until)return false;
  return !!p&&p.st==='on'&&t>fin529(p.t0)&&p.cc===s.country;
 }
 function homeProp529(){
@@ -91,15 +93,29 @@ function prem529(k,sum){
  return 0;
 }
 function reserve529(){return M529()*C529.reserve;}
-// Взносы, которые спишет месяц тика t (на этом тике): решение «хватит ли» — z.ok; в прогнозе — остаток на начало месяца.
+// Взносы, которые спишет месяц тика t (на этом тике). Ближайший месяц (и сам месяц) — решение «хватит ли» конца прошлого
+// хода z.ok, даже если остаток передали (at27514(1, …, cash) — money411); дальше в прогнозе — остаток на начало месяца
+// (at27514Cash). Внутри хода (Z529.inM: решение следующего месяца ещё не принято — налог 39510 в день рождения) ближайший
+// месяц с переданным остатком — по остатку, как прогноз того же дня рождения. Не хватило — месяц закрывает договоры,
+// поэтому в том же прогнозе (base93 — тик начала прогноза, fixes27593) после первого «не хватит» взносов нет (Z529.fc).
 function dueList529(){
  const z=rd529();if(!z||!adult529())return [];
  const t=t529(),out=[];
  for(const k of C529.kinds){const p=z.p[k];if(!active529(k,t)||p.paid===t)continue;const v=prem529(k);if(v>=.5)out.push({k,v});}
  if(!out.length)return out;
- const sum=out.reduce((n,x)=>n+x.v,0);
- if(typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash))return at27514Cash>=sum+reserve529()?out:[];
- return z.ok===false?[]:out;
+ const T0=typeof base93!=='undefined'&&Number.isFinite(base93)?base93:null;
+ const cash=typeof at27514Cash!=='undefined'&&Number.isFinite(at27514Cash)?at27514Cash:null;
+ const first=T0==null?cash==null:t<=T0+1&&!(Z529.inM>0&&cash!=null);
+ if(T0!=null){
+  if(first)Z529.fc=null;
+  else if(Z529.fc&&Z529.fc.T===T0&&t>Z529.fc.at)return [];
+ }
+ let ok;
+ if(first||cash==null)ok=z.ok!==false;
+ else ok=cash>=out.reduce((n,x)=>n+x.v,0)+reserve529();
+ if(ok)return out;
+ if(T0!=null&&!(Z529.fc&&Z529.fc.T===T0&&Z529.fc.at<=t))Z529.fc={T:T0,at:t};
+ return [];
 }
 function dueSum529(){return dueList529().reduce((n,x)=>n+x.v,0);}
 function lines529(L){
@@ -156,8 +172,13 @@ function decide529(){
  try{sum=typeof at27514==='function'?fin529(at27514(1,()=>{let n=0;for(const k of C529.kinds)if(active529(k,t529()))n+=prem529(k);return n+reserve529();})):0;}catch(e){console.error(e);}
  z.ok=fin529(s.cash)>=sum;
 }
-if(B529.advanceMonth)advanceMonth=function(...a){const r=B529.advanceMonth.apply(this,a);try{decide529();}catch(e){console.error(e);}return r;};
-if(B529.rollYear)rollYear=function(...a){const r=B529.rollYear.apply(this,a);try{decide529();}catch(e){console.error(e);}return r;};
+if(B529.advanceMonth)advanceMonth=function(...a){
+ Z529.d315=null;Z529.inM++;
+ let r;try{r=B529.advanceMonth.apply(this,a);}finally{Z529.inM--;Z529.d315=null;}
+ try{decide529();}catch(e){console.error(e);}
+ return r;
+};
+if(B529.rollYear)rollYear=function(...a){Z529.inM++;let r;try{r=B529.rollYear.apply(this,a);}finally{Z529.inM--;}try{decide529();}catch(e){console.error(e);}return r;};
 
 // ---------- выплаты ----------
 function payout529(kind,v,text){
@@ -176,22 +197,34 @@ function richK529(){
   return Math.max(1,v/C529.rich.ref);
  }catch(e){return 1;}
 }
-// Кража (justice91): своя копия прежней функции — тот же один Math.random, потолок потери по запасу, выплата страховой
-// той же записью.
+// Кража (justice91): своя копия прежней функции — тот же бросок (Math.random в записи и два в longCrimePause93, как у
+// прежней), потолок потери по запасу, выплата страховой той же записью. Текст копии между «copy{» и «}copy» без вставок
+// /*529{*/…/*}529*/ — побайтово justiceNewTheft91 из justice91.js без пробелов: tools/verify529_ins.js сверяет (правка
+// прежней функции — правка и здесь).
+function theftK529(){return Math.min(C529.rich.theftMax,Math.sqrt(richK529()));}
+// Страховая возвращает потерю сверх франшизы: сумма — в записи кражи (q.ins529), деньги — payTheft529 после записи.
+function theftAdd529(q){
+ const back=active529('home')?Math.max(0,Math.round(fin529(q.loss)-ded529('home'))):0;
+ if(!(back>0))return '';
+ q.ins529=back;
+ return ' '+fill529(X529.theftAdd,{S:money529(back),D:money529(ded529('home'))});
+}
+function payTheft529(q){if(q&&q.ins529>0)payout529('theft',q.ins529,null);}
 if(B529.justiceNewTheft91)justiceNewTheft91=function(kind,...rest){
  if(!live529())return B529.justiceNewTheft91.call(this,kind,...rest);
- if(s.dead||s.age<18||justiceRecentTheft91()||!['bag','carItems','burglary'].includes(kind))return null;
- const q=justiceRecord91(justiceState91().reports,'theft91',{kind,status:'open',notified:true,roll:Math.random(),nextTheft93:s.clock.ticks+longCrimePause93()});
- const k=Math.min(C529.rich.theftMax,Math.sqrt(richK529()));
- const maxLoss=c().cost*({bag:.006,carItems:.009,burglary:.028})[kind]*k;
- q.loss=Math.min(Math.max(0,s.cash)*.12,maxLoss);
- if(q.loss)payExpense23(q.loss,justiceThefts91[kind],q.id+':loss');
- let text=q.loss?'Утрата наличных и вещей: '+money(q.loss)+'.':'Пропали личные вещи.';
- const back=active529('home')?Math.max(0,Math.round(q.loss-ded529('home'))):0;
- if(back>0){q.ins529=back;text+=' '+fill529(X529.theftAdd,{S:money529(back),D:money529(ded529('home'))});}
- log(justiceThefts91[kind],text,kind==='burglary'?'Правосудие':'Происшествие',kind==='burglary',{kind:'justice91',id:q.id});
- if(back>0)payout529('theft',back,null);
- return q;
+ // copy{
+  if (s.dead || s.age < 18 || justiceRecentTheft91() || !['bag','carItems','burglary'].includes(kind)) return null;
+  const q = justiceRecord91(justiceState91().reports,'theft91',{
+    kind,status:'open',notified:true,roll:Math.random(),nextTheft93:s.clock.ticks+longCrimePause93()
+  });
+  const maxLoss = c().cost*({bag:.006,carItems:.009,burglary:.028})[kind]/*529{*/*theftK529()/*}529*/;
+  q.loss = Math.min(Math.max(0,s.cash)*.12,maxLoss);
+  if (q.loss) payExpense23(q.loss,justiceThefts91[kind],q.id+':loss');
+  log(justiceThefts91[kind],q.loss ? 'Утрата наличных и вещей: '+money(q.loss)+'.'/*529{*/+theftAdd529(q)/*}529*/ : 'Пропали личные вещи.',
+    kind==='burglary'?'Правосудие':'Происшествие',kind==='burglary',{kind:'justice91',id:q.id});
+  /*529{*/payTheft529(q);/*}529*/
+  return q;
+ // }copy
 };
 // Бедствие 331 (чистая функция плана): страховка жилья покрывает ущерб сверх франшизы. Окно показывает покрытие, apply331
 // его и платит (меньше «сразу» и рассрочки, деньги на счёт — «как есть»).
@@ -211,10 +244,50 @@ if(B529.disMonth331)disMonth331=function(st,t,...a){
  try{
   const P=st?.dis;
   if(live529()&&P&&P!==was&&P.ins529>0){const z=st529();z.cl.push({t,k:'dis',v:P.ins529,cc:s.country});z.cl=z.cl.slice(-40);z.tot[s.country]=fin529(z.tot[s.country])+P.ins529;
-   rec529(fill529(X529.rec.pay,{W:X529.kinds.dis}),fill529(X529.rec.payDis,{S:money529(P.ins529),D:money529(ded529('home'))}));}
+   rec529(fill529(X529.rec.pay,{W:X529.kinds.dis}),fill529(P.mode==='rent'?X529.rec.payDisRent:X529.rec.payDis,{S:money529(P.ins529),D:money529(ded529('home'))}));}
  }catch(e){console.error(e);}
  return r;
 };
+// Съёмщик со своей страховкой вещей: страховая платит за вещи и тогда, когда новых не покупаете («Обойтись тем, что
+// осталось», переезд) — деньги на счёт, как «Оставить как есть» у своего жилья (у прежнего 331 съёмщик в этих вариантах
+// ничего не получал, его страховка страны — тоже: та остаётся как была).
+function disRent529(P){return !!P&&P.mode==='rent'&&fin529(P.ins529)>0;}
+if(typeof apply331==='function'){
+ const b331=apply331;
+ apply331=function(P,how,late,...a){
+  const st=s?.country331,was=st?.dis;
+  const r=b331.call(this,P,how,late,...a);
+  try{
+   if(disRent529(P)&&was&&was.n===P.n&&!(st.dis&&st.dis.n===P.n)&&(how==='make'||how==='moved')){
+    const v=Math.round(fin529(P.ins529));
+    if(v>0){s.cash=fin529(s.cash)+v;if(s.clock)s.clock.income=fin529(s.clock.income)+v;}
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
+}
+if(typeof disOpts331==='function'){
+ const bo=disOpts331;
+ disOpts331=function(P,...a){
+  const out=bo.call(this,P,...a);
+  try{
+   if(disRent529(P)&&Array.isArray(out)){
+    const O=typeof T331==='object'?T331.opt:{};
+    for(const o of out)if(o&&(o.label===O.make||o.label===O.stay||o.label===O.moveOut))o.hint=fill529(X529.disRentHint,{S:money529(P.ins529)})+(o.hint?' '+o.hint:'');
+   }
+  }catch(e){console.error(e);}
+  return out;
+ };
+}
+// Прогноз решения по сроку окна (275.93): съёмщик без ответа — «Обойтись» — страховая платит в месяц срока.
+if(typeof disDue93==='function'){
+ const bd=disDue93;
+ disDue93=function(...a){
+  const d=bd.apply(this,a);
+  try{if(d&&live529()&&disRent529(d.P)&&!(fin529(d.cover)>0))d.cover=Math.round(fin529(d.P.ins529));}catch(e){console.error(e);}
+  return d;
+ };
+}
 // Иск 334: сумма и вес — по запасу; со страховкой ответственности окно знает, что на вас только франшиза.
 function withCfg529(obj,key,val,fn){const old=obj[key];obj[key]=val;try{return fn();}finally{obj[key]=old;}}
 function suitCharge529(x){
@@ -224,7 +297,8 @@ function suitCharge529(x){
 if(B529.ownBlow334)ownBlow334=function(z,t,cat,...a){
  if(cat!=='lawsuit'||!live529()||typeof C334!=='object'||!C334.lawsuit)return B529.ownBlow334.call(this,z,t,cat,...a);
  const W=C334.lawsuit,k=Math.min(C529.rich.suitMax,Math.sqrt(richK529()));
- const r=k>1?withCfg529(C334,'lawsuit',{...W,months:W.months.map(x=>x*k)},()=>B529.ownBlow334.call(this,z,t,cat,...a)):B529.ownBlow334.call(this,z,t,cat,...a);
+ const run=()=>{const was=Z529.suit;Z529.suit=1;try{return B529.ownBlow334.call(this,z,t,cat,...a);}finally{Z529.suit=was;}};
+ const r=k>1?withCfg529(C334,'lawsuit',{...W,months:W.months.map(x=>x*k)},run):run();
  try{
   const w=z?.win;
   if(w&&w.k==='lawsuit'&&w.t===t&&active529('liab',t)&&!w.ins529){
@@ -263,21 +337,38 @@ if(B529.apply334)apply334=function(W,how,late,...a){
  }catch(e){console.error(e);}
  return r;
 };
-// Страховка ответственности и жилья — «подготовка» 334 (как страховка страны).
+// Страховка ответственности и жилья — «подготовка» 334 (как страховка страны). Ответственность — только у иска (Z529.suit
+// на время ownBlow334 'lawsuit'): мошенников 334 (та же группа 'money') она не покрывает.
 if(B529.insured334)insured334=function(g,...a){
- try{if(live529()&&(g==='money'&&active529('liab')||g==='home'&&active529('home')))return true;}catch(e){}
+ try{if(live529()&&(g==='money'&&Z529.suit&&active529('liab')||g==='home'&&active529('home')))return true;}catch(e){}
  return B529.insured334.call(this,g,...a);
 };
-// Несчастный случай: перелом этого месяца, конец работы из-за травмы 315.
+// Несчастный случай: перелом этого месяца, конец работы из-за травмы 315. Конец работы — только из-за травмы (не по
+// возрасту: план 315 «stay» или вопрос без травмы) и если договор был до травмы: begin315 (итог выбора 315 в начале
+// месяца, до денег) — обёртка запоминает план, который закончил работу (Z529.d315, тот же месяц).
+if(typeof begin315==='function'){
+ const b315=begin315;
+ begin315=function(...a){
+  const st=s?.injury315,P=st?.plan,t=t529(),E0=(s?.path16?.experience?.employment||[]).length;
+  const r=b315.apply(this,a);
+  try{
+   if(live529()&&P&&st.plan!==P){
+    const L=s.path16?.experience?.employment||[],E=L.length>E0?L[L.length-1]:null;
+    if(E&&E.reason==='injury315'&&E.end===t)Z529.d315={t,t0:fin529(P.t0,t),inj:P.kind!=='stay'&&(st.hist||[]).some(h=>h&&h.t===P.t0)};
+   }
+  }catch(e){console.error(e);}
+  return r;
+ };
+}
 function accMonth529(){
  if(!adult529()||!active529('acc'))return;
- const t=t529(),z=st529(),a=s.illness;
+ const t=t529(),z=st529(),a=s.illness,p=pol529('acc');
  if(a&&a.name==='Перелом'&&s.lastIllnessTick===t&&!z.seen['f|'+t]){
   z.seen['f|'+t]=1;payout529('frac',accSum529()*C529.acc.frac,fill529(X529.rec.payFrac,{S:money529(Math.round(accSum529()*C529.acc.frac))}));
  }
- let E=null;try{E=(s.path16?.experience?.employment||[]).filter(e=>e&&e.reason==='injury315').at(-1);}catch(e){}
- if(E&&t-fin529(E.end,-99)<=1&&!z.seen['d|'+E.end]){
-  z.seen['d|'+E.end]=1;payout529('disab',accSum529(),fill529(X529.rec.payDis315,{S:money529(Math.round(accSum529()))}));
+ const D=Z529.d315;
+ if(D&&D.t===t&&D.inj&&fin529(p?.t0,t)<D.t0&&!z.seen['d|'+t]){
+  z.seen['d|'+t]=1;payout529('disab',accSum529(),fill529(X529.rec.payDis315,{S:money529(Math.round(accSum529()))}));
  }
  const keys=Object.keys(z.seen);if(keys.length>40)for(const k of keys.slice(0,keys.length-40))delete z.seen[k];
 }
@@ -290,7 +381,7 @@ if(B529.autonomousMonth)autonomousMonth=function(...a){
 if(B529.finalizePlayerEstate58)finalizePlayerEstate58=function(...a){
  try{
   const z=rd529(),L=z?.p?.life;
-  if(on529()&&s&&s.dead&&L&&L.st==='on'&&L.cc===s.country&&t529()>fin529(L.t0)&&!(s.estates58&&s.estates58.finalized)&&!L.out){
+  if(on529()&&s&&s.dead&&L&&L.st==='on'&&L.cc===s.country&&fin529(s.age)<C529.life.until&&t529()>fin529(L.t0)&&!(s.estates58&&s.estates58.finalized)&&!L.out){
    const v=Math.round(fin529(L.sum));
    if(v>0){s.cash=fin529(s.cash)+v;L.out=v;z.tot[s.country]=fin529(z.tot[s.country])+v;z.cl.push({t:t529(),k:'life',v,cc:s.country});
     rec529(X529.rec.life,fill529(X529.rec.lifeText,{S:money529(v)}),'ins529m','Семья');}
@@ -299,13 +390,34 @@ if(B529.finalizePlayerEstate58)finalizePlayerEstate58=function(...a){
  return B529.finalizePlayerEstate58.apply(this,a);
 };
 
+// Превью наследства 275.82: страховка жизни — деньги наследства (как вложения 378, вклады 455).
+if(typeof estateNow27582==='function'){
+ const be=estateNow27582;
+ estateNow27582=function(...a){
+  let v=0;
+  try{if(live529()&&active529('life'))v=Math.round(fin529(pol529('life')?.sum));}catch(e){v=0;}
+  if(!(v>0))return be.apply(this,a);
+  const keep=s.cash;s.cash=fin529(keep)+v;
+  try{return be.apply(this,a);}finally{s.cash=keep;}
+ };
+}
+
 // ---------- окно ----------
 function premShow529(k,sum){try{return typeof at27514==='function'?fin529(at27514(1,()=>prem529(k,sum))):prem529(k,sum);}catch(e){return prem529(k,sum);}}
+// Взносы ближайшего месяца по всем договорам, которые уже действуют (кроме вида k) — «хватит ли» решает decide529 по всем.
+function premOthers529(k){
+ try{return typeof at27514==='function'?fin529(at27514(1,()=>{let n=0;for(const x of C529.kinds)if(x!==k&&active529(x,t529()))n+=prem529(x);return n;})):0;}catch(e){return 0;}
+}
+// Жизнь после серьёзного диагноза (281: диагноз, лечение, облегчение, хроническая болезнь) страховая не оформит.
+function lifeIll529(){
+ try{const z=s.ill281,st=z?.plan?.st;return ['dx','treat','pal'].includes(st)||(Array.isArray(z?.chronic)&&z.chronic.length>0);}catch(e){return false;}
+}
 function buyWhy529(k,sum){
  if(fin529(s.age)<C529.age)return X529.whyAge;
  if(k==='life'&&fin529(s.age)>=C529.life.maxAge)return fill529(X529.whyAgeLife,{A:C529.life.maxAge});
+ if(k==='life'&&lifeIll529())return X529.whyIll;
  if(k==='home'&&!homeOk529())return X529.whyHome;
- if(fin529(s.cash)<premShow529(k,sum)+reserve529())return X529.whyCash;
+ if(fin529(s.cash)<premShow529(k,sum)+premOthers529(k)+reserve529())return X529.whyCash;
  return '';
 }
 function buy529(k,sum){
@@ -322,6 +434,7 @@ function buy529(k,sum){
 function stop529(k){
  const z=rd529(),p=z?.p?.[k];if(!p||p.st!=='on')return false;
  p.st='off';p.end=t529();p.why='self';
+ decide529(); // «хватит ли» — уже без этого взноса
  rec529(fill529(X529.rec.off,{N:name529(k)}),X529.rec.offText);
  try{save();}catch(e){}
  return true;
