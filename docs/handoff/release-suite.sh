@@ -513,6 +513,8 @@ run verify521_interests.inf node tools/verify521_interests.js
 run verify521_interests env INF=off node tools/verify521_interests.js
 run verify522_films.inf node tools/verify522_films.js
 run verify522_films env INF=off node tools/verify522_films.js
+run verify520_care.inf node tools/verify520_care.js
+run verify520_care env INF=off node tools/verify520_care.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
