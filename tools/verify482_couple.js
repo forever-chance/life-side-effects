@@ -128,7 +128,7 @@ function PREP() {
       const off = JSON.parse(D('offline-assets.json'));
       check(BASE || ['couple482.js', 'couple482-data.js'].every(x => off.includes(x)) && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, по порядку');
       check(BASE || require('./lib/ver454').cache(D('offline-worker.js'), 337) && require('./lib/ver454').dv(INDEX0, 337), '0. кэш 317.337 и ?v director277-data.js');
-      check(BASE || /build414=\{name:'4(8[2-9]|9\d)'/.test(D('launch414-data.js')) && /\['482','Самостоятельная пара'/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
+      check(BASE || /build414=\{name:'(4(8[2-9]|9\d)|[5-9]\d\d)'/.test(D('launch414-data.js')) && /\['482','Самостоятельная пара'/.test(D('ui453-data.js')), '0. build414 и «Что нового»');
       check(BASE || /LIVE_DATA = \{[^}]*'couple482-data\.js'/.test(D('tools/text_audit.py')) && /MARKUP_FILES = \{[^}]*'couple482-data\.js'/.test(D('tools/text_audit.py')), '0. text_audit: LIVE_DATA и MARKUP_FILES');
       const src = BASE ? '' : D('couple482.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
