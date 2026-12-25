@@ -1,0 +1,28 @@
+/* 518: «Траектория» — у каждой полосы подпись и своя краска, отрезки — кнопки, пустое — пунктиром */
+html.oil393 #app .tl518{--h518:22px}
+html.oil393 #app .tl518 .lg518{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;padding:0;list-style:none;font:400 12.5px/1.4 Lora,serif;color:var(--dim)}
+html.oil393 #app .tl518 .lg518 li{display:inline-flex;align-items:center;gap:6px}
+html.oil393 #app .tl518 .lg518 li>i{display:inline-block;width:14px;height:10px;background:var(--c);clip-path:polygon(0 1.5px,98% 0,100% calc(100% - 1.5px),2% 100%)}
+html.oil393 #app .tl518 .lg518 b{font:500 11px/14px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--tx)}
+html.oil393 #app .tl518 .ln14{grid-template-columns:100px minmax(0,1fr)}
+html.oil393 #app .tl518 .ln518>b{display:block;text-align:right;color:var(--tx);white-space:normal;line-height:13px}
+html.oil393 #app .tl518 .ln518>b .sw518{display:inline-block;vertical-align:-2px;margin-right:5px;width:8px;height:13px;background:var(--c);clip-path:polygon(0 1px,100% 0,100% 100%,0 calc(100% - 1px))}
+html.oil393 #app .tl518 .tr518{height:calc(var(--rows,1) * var(--h518) + (var(--rows,1) - 1) * 4px);cursor:pointer;background:linear-gradient(color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 30%,transparent)) 0 calc(var(--h518) / 2)/100% 1px no-repeat}
+html.oil393 #app .tl518 .tr518>button.sg518{position:absolute;top:calc(var(--row,0) * (var(--h518) + 4px));height:var(--h518);margin:0;border:0;box-sizing:border-box;padding:4px 7px 0;font:500 11px/14px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:#fff;background:var(--c);clip-path:polygon(0 3.5px,98% 0,100% calc(100% - 3.5px),2% 100%);white-space:nowrap;overflow:hidden;min-width:4px;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}
+html.oil393 #app .tl518 .tr518>button.sg518.alt518{background:color-mix(in srgb,var(--c) 78%,var(--tx))}
+html.oil393.day #app .tl518 .tr518>button.sg518{color:#fffaf0}
+html.oil393 #app .tl518 .tr518>button.sg518.gap518{color:var(--dim);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,transparent) 0 6px,transparent 6px 10px);text-transform:lowercase;letter-spacing:.04em}
+html.oil393 #app .tl518 .tr518>button.sg518:hover{filter:brightness(1.12)}
+html.oil393 #app .tl518 .tr518>button.sg518:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--tx);filter:brightness(1.15)}
+html.oil393 #app .tl518 i.dt518{cursor:pointer}
+html.oil393 #app .tl518 .fk518{cursor:pointer}
+html.oil393 #app .tl518 .fk518:hover,html.oil393 #app .tl518 .fk518:focus-visible{outline:0;filter:brightness(1.06)}
+@media(max-width:600px){
+ html.oil393 #app .tl518{--h518:20px}
+ html.oil393 #app .tl518 .ln14{grid-template-columns:62px minmax(0,1fr)}
+ html.oil393 #app .tl518 .lg518{font-size:12px;gap:3px 12px}
+ html.oil393 #app .tl518 .ln518>b{text-align:left}
+ html.oil393 #app .tl518 .ln518>b .sw518{width:6px;height:11px;margin-right:4px}
+ html.oil393 #app .tl518 .tr518>button.sg518{font-size:10px;padding:3px 5px 0;letter-spacing:.06em}
+}
+@media(pointer:coarse){html.oil393 #app .tl518 .tr518>button.sg518{min-width:10px}}

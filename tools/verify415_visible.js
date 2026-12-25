@@ -130,7 +130,7 @@ const FL = ['__fix415On'];
       const oa = JSON.parse(D('offline-assets.json'));
       check(oa.includes('fixes415.js') && oa.includes('fixes415-data.js') && JSON.stringify(oa) === JSON.stringify([...oa].sort()) && !/\n$/.test(D('offline-assets.json')), '0. offline-assets.json: оба файла, по алфавиту, без перевода строки');
       check(require('./lib/ver454').cache(D('offline-worker.js'), 249), '0. кэш поднят');
-      for (const f of ['forks306.js', 'oil39314.js', 'rights31.js', 'safeguards68.js', 'game.js']) check(new RegExp(f.replace('.', '\\.') + '\\?v=4(1[5-9]|[2-9]\\d)').test(INDEX0), '0. ?v=415 и новее у ' + f); /* 420: rights31.js поднят до 420 */
+      for (const f of ['forks306.js', 'oil39314.js', 'rights31.js', 'safeguards68.js', 'game.js']) check(new RegExp(f.replace('.', '\\.') + '\\?v=(4(1[5-9]|[2-9]\\d)|[5-9]\\d\\d)').test(INDEX0), '0. ?v=415 и новее у ' + f); /* 420: rights31.js поднят до 420; 518: oil39314.js — 518 */
       check(/'fixes415-data\.js'/.test(D('tools/text_audit.py')), '0. LIVE_DATA text_audit');
       check(/tools\/verify415_visible\.js/.test(D('docs/handoff/release-suite.sh')), '0. release-suite');
       check(/fixes415: 415/.test(D('tools/order_check.js')), '0. LATE.fixes415 = 415');

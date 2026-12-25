@@ -38,31 +38,31 @@
     if(!(now>t0))return null;
     var yAt=function(t){return Math.floor(yNow+(mo+(t-now))/12);};
     var X=S.path16||{},lanes=[[],[],[],[]];
-    var push=function(i,a,b,label,title,full){a=Math.max(t0,a);b=Math.min(now,b);if(!(b>a)||!label)return;lanes[i].push({a:a,b:b,l:label,t:title||label,f:full});};
+    var push=function(i,a,b,label,title,full,src){a=Math.max(t0,a);b=Math.min(now,b);if(!(b>a)||!label)return;lanes[i].push({a:a,b:b,l:label,t:title||label,f:full,s:src||null});}; /* 518: src — откуда отрезок (окно «Траектории») */
     /* где жили */
     var R=(X.residenceHistory||[]).filter(function(r){return r&&Number.isFinite(+r.from);}).slice().sort(function(a,b){return a.from-b.from;});
     var bc=S.birthCountry||(S.identity17&&S.identity17.birthCountry)||(R[0]&&R[0].country)||S.country;
-    if(!R.length||R[0].from>t0+12){push(0,t0,R.length?R[0].from:now,S.birthCity&&bc===(R[0]||{}).country?S.birthCity:(S.birthCity||cname(bc)),[S.birthCity,cname(bc)].filter(Boolean).join(', '));}
+    if(!R.length||R[0].from>t0+12){push(0,t0,R.length?R[0].from:now,S.birthCity&&bc===(R[0]||{}).country?S.birthCity:(S.birthCity||cname(bc)),[S.birthCity,cname(bc)].filter(Boolean).join(', '),0,{k:'birth',cc:bc,city:S.birthCity||''});}
     R.forEach(function(r,i){
       var nx=R[i+1],last=!nx;
       var city=r.city||(last&&r.country===S.country&&S.housing&&S.housing.city)||(i===0&&r.country===bc&&S.birthCity&&r.from<=t0+age*12-200?S.birthCity:'');
       if(!city&&i===0&&r.country===bc&&S.birthCity&&(!S.housing||S.housing.city===S.birthCity))city=S.birthCity;
       var label=city||cname(r.country);
       if(last&&S.housing&&S.housing.mode==='own')label+=T.own;
-      if(lanes[0].length){var pv=lanes[0][lanes[0].length-1];if(pv.l===label&&pv.b>=r.from-1){pv.b=Math.min(now,nx?nx.from:now);return;}}
-      push(0,r.from,nx?nx.from:now,label,[city,cname(r.country)].filter(Boolean).join(', ')+(last&&S.housing&&S.housing.mode==='own'?T.own:''));
+      if(lanes[0].length){var pv=lanes[0][lanes[0].length-1];if(pv.l===label&&pv.b>=r.from-1){pv.b=Math.min(now,nx?nx.from:now);if(pv.s)(pv.s.more=pv.s.more||[]).push(r);return;}}
+      push(0,r.from,nx?nx.from:now,label,[city,cname(r.country)].filter(Boolean).join(', ')+(last&&S.housing&&S.housing.mode==='own'?T.own:''),0,{k:'res',r:r,i:i,city:city,cc:r.country,last:last});
     });
     /* учёба: школа, законченная и идущая */
-    if(age>=7){var sa=t0+7*12,sb=t0+18*12;push(1,sa,Math.min(sb,now),T.school,T.school);}
+    if(age>=7){var sa=t0+7*12,sb=t0+18*12;push(1,sa,Math.min(sb,now),T.school,T.school,0,{k:'school'});}
     var lvl=function(p){try{return (levels16&&levels16[p.level])||'';}catch(e){return '';}};
     var pname=function(p){try{return typeof programName26==='function'?programName26(p):(p.title||'');}catch(e){return p.title||'';}};
     var pr=function(id){try{return typeof prog16==='function'?prog16(id):null;}catch(e){return null;}};
     (X.educationHistory||[]).forEach(function(e){
       if(!e||!Number.isFinite(+e.ended))return;var p=pr(e.program),m=(p&&p.months)||(+e.progress||12);
       var a=+e.ended-Math.max(1,(e.status==='completed'?m:(+e.progress||m)));
-      push(1,a,+e.ended,p?(lvl(p)||pname(p)):'—',p?[lvl(p),pname(p)].filter(Boolean).join(' · '):'',1);
+      push(1,a,+e.ended,p?(lvl(p)||pname(p)):'',p?[lvl(p),pname(p)].filter(Boolean).join(' · '):'',1,{k:'edu',e:e,p:p}); /* 518: без программы — без отрезка «—» */
     });
-    if(X.study&&X.study.status!=='done'){var p2=pr(X.study.program);if(p2){var st=Number.isFinite(+X.study.startedAt)?+X.study.startedAt:now-(+X.study.progress||0);push(1,st,now,lvl(p2)||pname(p2),[lvl(p2),pname(p2)].filter(Boolean).join(' · '),1);}}
+    if(X.study&&X.study.status!=='done'){var p2=pr(X.study.program);if(p2){var st=Number.isFinite(+X.study.startedAt)?+X.study.startedAt:now-(+X.study.progress||0);push(1,st,now,lvl(p2)||pname(p2),[lvl(p2),pname(p2)].filter(Boolean).join(' · '),1,{k:'study',e:X.study,p:p2});}}
     /* работа: ушедшие места и нынешнее */
     var F=(S.forks306&&S.forks306.list)||[];
     var forkJob=function(title,before){var t=null;F.forEach(function(r){if(r&&r.kind==='job'&&r.pick&&r.pick.t===title&&r.t<=before&&(t==null||r.t>t))t=r.t;});return t;};
@@ -72,12 +72,12 @@
       var m=Number.isFinite(+e.months299)?+e.months299:(+e.months>0?+e.months:null);
       var a=m!=null?+e.end-m:forkJob(e.title,+e.end);
       if(a==null)a=prevEnd!=null?prevEnd:+e.end-1;
-      push(2,a,+e.end,e.title,e.title);prevEnd=+e.end;
+      push(2,a,+e.end,e.title,e.title,0,{k:'job',e:e});prevEnd=+e.end;
     });
     if(S.job&&S.job.title){
       var a3=forkJob(S.job.title,now);
       if(a3==null)a3=prevEnd!=null?prevEnd:now-Math.max(1,(+S.job.tenure||0)*12);
-      push(2,a3,now,S.job.title,S.job.title);
+      push(2,a3,now,S.job.title,S.job.title,0,{k:'job',cur:1});
     }
     /* люди: пары и дети */
     var P=S.people||[],seen={};
@@ -89,12 +89,12 @@
       var a=who(p.id,['pair','cohabit','wed','ini'],false);if(a==null)return;
       var b=cur?(p.alive===false&&Number.isFinite(+p.died54)?+p.died54:now):(p.pair27579&&Number.isFinite(+p.pair27579.t)?+p.pair27579.t:who(p.id,['split','divorce'],true));
       if(b==null)return;seen[p.id]=1;
-      push(3,a,b,first(p.name),p.name);
+      push(3,a,b,first(p.name),p.name,0,{k:'pair',id:p.id});
     });
     P.forEach(function(p){
       if(!p||!p.bio27||!Array.isArray(p.bio27.parents)||p.bio27.parents.indexOf('player')<0||!Number.isFinite(+p.bio27.born))return;
       var b=p.alive===false&&Number.isFinite(+p.died54)?+p.died54:now;
-      push(3,+p.bio27.born,b,first(p.name),p.name);
+      push(3,+p.bio27.born,b,first(p.name),p.name,0,{k:'kid',id:p.id});
     });
     lanes[3].sort(function(x,y){return x.a-y.a;});
     if(lanes[3].length>5)lanes[3]=lanes[3].slice(-5);
@@ -175,12 +175,14 @@
     trajectoryView16=function(){
       var h=baseT.apply(this,arguments);
       if(!on())return h;
-      var add='';try{add=view();}catch(e){add='';}
+      var add='';try{add=typeof window.trajView518==='function'?window.trajView518():view();}catch(e){add='';} /* 518: полосы с кнопками — traj518.js */
       if(!add)return h;
       var k=h.indexOf('<div class="trajectory">');
       return k>=0?h.slice(0,k+24)+add+h.slice(k+24):add+h;
     };
   }
+
+  window.oil39314={data:data,forkText:forkText,T:T}; /* 518: только чтение — для traj518.js */
 
   /* языки — полосками величины (A1…C2), как шкалы персонажа 393.9 */
   var CE=['A1','A2','B1','B2','C1','C2'];
