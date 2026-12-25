@@ -671,3 +671,30 @@
   };
  } catch (e) {}
 })();
+
+// 505: откат — программы колледжей 505 (id cc-c505-…, profession68-cc-c505-…) в прежней сборке находятся как такая же
+// программа ступени «профессиональное» того же направления той же страны (иначе — любая этой ступени): учёба, заявки и
+// дипломы не теряются. В новой сборке (есть cfg505) блок выходит.
+(function () {
+ try {
+  if (typeof window === 'undefined' || window.__q505 || typeof cfg505 !== 'undefined' || typeof window.prog16 !== 'function' || typeof programs16 === 'undefined') return;
+  window.__q505 = 1;
+  var bp = window.prog16, re = /^(?:profession68-)?([a-z]{2})-c505-\d+(?:-([a-z]+)-vocational|-([A-Za-z0-9]+))?/;
+  var copy = function (q, id) { var o = {}, k; for (k in q) o[k] = q[k]; o.id = id; o.q505 = 1; return o; };
+  window.prog16 = function (id) {
+   var p = bp.apply(this, arguments); if (p || typeof id !== 'string') return p;
+   var m = re.exec(id); if (!m) return p;
+   var cc = m[1], field = m[2], role = m[3], i, q, pass;
+   if (!field && role && typeof profession16 === 'function') { var r = profession16(role); field = r && r.field; }
+   for (pass = 0; pass < 3; pass++) for (i = 0; i < programs16.length; i++) {
+    q = programs16[i];
+    if (q.level !== 'vocational' || q.occupation68) continue;
+    if (pass === 0 && (q.country !== cc || q.field !== field)) continue;
+    if (pass === 1 && q.country !== cc) continue;
+    if (pass === 2 && field && q.field !== field) continue;
+    return copy(q, id);
+   }
+   return p;
+  };
+ } catch (e) {}
+})();
