@@ -14,11 +14,17 @@
 // 5. Выставка и аджилити — когда собаку уже учили (послушание от cfg499.show/agility.obey): взнос кнопкой, шанс на
 //    кнопке = исход (chance436), итог в конце месяца.
 // Вход — кнопка «Собачий парк и прогулки» в карточке собаки (обёртки petOpts2738, petCard2738) и «Найти действие».
+// 6. Клички подобрышей: животное с улицы (найдёныш 79 и «Забрать к себе, пока ищут хозяина» 275.39 — placePet79 'street',
+//    «принёс ребёнок» 291 — makePet291 'street', любое новое s.pets с source38 'street' — снимок в месяце) получает пункт
+//    «Ожидают ответа» «Дать кличку · вид» (name499) на 3 месяца: окно с полем клички (как в окне «завести» — petInsert38),
+//    «Сохранить кличку» / «Оставить …»; без ответа — кличка, которую дала игра. Хранимый пол не меняется (369.1 —
+//    только при выдаче). Найдёныш, которого забрал хозяин, из s.pets уходит — пункт гаснет сам.
 // Под navigator.webdriver всё выключено без window.__dogs499On. Отрисовка не пишет в s, Math.random игры не тратится
 // (h2752, chance436, calm499), верхних let/var нет. Продолжение 274 снимает s.dogs499.
 const B499 = {};
 for (const k of ['finishTask', 'petOpts2738', 'petCard2738', 'meetingWhy53', 'meetingList255', 'planMeeting53', 'sceneLine277m', 'tierLine277m',
- 'settle277m', 'circleCats27527', 'actionCatalog24', 'transformLife274'])
+ 'settle277m', 'circleCats27527', 'actionCatalog24', 'transformLife274', 'placePet79', 'makePet291', 'decisionItems24', 'decisionRecord24',
+ 'decisionActive24', 'openDecision24', 'topic270', 'autonomousMonth'])
  B499[k] = typeof window[k] === 'function' ? window[k] : null;
 const Z499 = { dog: null };
 function on499() { try { return !!s && (!(typeof navigator !== 'undefined' && navigator.webdriver) || !!window.__dogs499On); } catch (e) { return false; } }
@@ -415,3 +421,86 @@ if (B499.transformLife274) transformLife274 = function (F, O, ...r) {
  try { if (F && F.dogs499) delete F.dogs499; } catch (e) {}
  return out;
 };
+
+// ======================= Клички подобрышей =======================
+function nm499(id) { return st499r()?.nm?.[id] || null; }
+function stray499(p) { return !!p && p.alive && p.source38 === 'street' && !p.named499; }
+function nameReg499(p) {
+ if (!on499() || !stray499(p) || s.dead) return;
+ const z = st499(); z.nm ??= {};
+ if (z.nm[p.id]) return;
+ z.nm[p.id] = { t: t499(), until: t499() + T499.name.months, st: 'open', was: p.name };
+}
+function nameOpen499(id) {
+ const r = nm499(id); if (!r || r.st !== 'open' || t499() > fin499(r.until)) return null;
+ const p = (s.pets || []).find(x => x && x.id === id);
+ return p && stray499(p) ? p : null;
+}
+function kindWord499(p, male) { const N = T499.name; return (male ? N.kindsM : N.kinds)[p.kind] || petKinds[p.kind]?.label?.toLowerCase() || ''; }
+function nameItems499() {
+ const z = st499r(), out = []; if (!z?.nm || !on499()) return out;
+ for (const [id, r] of Object.entries(z.nm)) {
+  const p = nameOpen499(id); if (!p) continue;
+  const o = { K: p.name, V: kindWord499(p, p.sex38 !== 'f') };
+  out.push({ ref: { kind: 'name499', id }, q: r, title: fill499(T499.name.item, o), note: fill499(T499.name.note, o), expires: r.until });
+ }
+ return out;
+}
+function nameOk499(v) { return /^[\p{L}][\p{L}\p{M} '\-’]*$/u.test(v) && v.length <= 35; }
+function nameMenu499(id) {
+ const p = nameOpen499(id); if (!p) return;
+ const N = T499.name, o = { K: p.name, V: kindWord499(p, p.sex38 !== 'f'), dog: p };
+ const save499 = () => {
+  const P = nameOpen499(id); if (!P) return;
+  const v = String(document.getElementById('petName499')?.value || '').trim().replace(/\s+/g, ' ');
+  if (!v || v === P.name) { nameKeep499(id); return; }
+  if (!nameOk499(v)) { try { toast(N.bad); } catch (e) {} setTimeout(() => nameMenu499(id), 0); return; }
+  const old = P.name; P.name = v; P.named499 = t499();
+  const r = nm499(id); if (r) { r.st = 'named'; r.to = v; }
+  rec499(N.recHead, N.rec, { dog: P, K: v, O: old });
+ };
+ show(fill499(N.head, o), fill499(N.text, o), [{ label: N.save, noTry351: true, fn: save499 }, { label: fill499(N.keep, o), noTry351: true, fn: () => nameKeep499(id) }]);
+ try { petInsert38((typeof petArtHTML38 === 'function' ? petArtHTML38(p, true) : '') + '<label class="field">' + esc(N.field) + '<input id="petName499" maxlength="35" value="' + esc(p.name) + '"></label>'); } catch (e) { console.error(e); }
+}
+function nameKeep499(id) { const r = nm499(id); if (r && r.st === 'open') r.st = 'kept'; }
+window.nameMenu499 = nameMenu499;
+if (B499.placePet79) placePet79 = function (q, source, ...r) {
+ const n0 = (s?.pets || []).length;
+ const out = B499.placePet79.call(this, q, source, ...r);
+ try { if (out && source === 'street') { const p = s.pets.find(x => x && x.command38 === 'placement79:' + q.id); if (p) nameReg499(p); } } catch (e) { console.error(e); }
+ return out;
+};
+if (B499.makePet291) makePet291 = function (o, ...r) {
+ const p = B499.makePet291.call(this, o, ...r);
+ try { if (p && p.source38 === 'street') nameReg499(p); } catch (e) { console.error(e); }
+ return p;
+};
+function nameMonth499() {
+ const z = st499(), T = t499(); z.nm ??= {};
+ if (z.nmT == null) { z.nmT = T; z.nmSeen = (s.pets || []).filter(p => p && p.source38 === 'street').map(p => p.id); return; }
+ const seen = new Set(z.nmSeen || []);
+ for (const p of s.pets || []) if (p && p.source38 === 'street' && !seen.has(p.id)) { seen.add(p.id); nameReg499(p); }
+ z.nmSeen = [...seen].filter(id => (s.pets || []).some(p => p && p.id === id)).slice(-40);
+ for (const [id, r] of Object.entries(z.nm)) {
+  if (r.st === 'open' && T > fin499(r.until)) r.st = 'kept';
+  if (!(s.pets || []).some(p => p && p.id === id && p.alive)) delete z.nm[id];
+ }
+}
+if (B499.autonomousMonth) autonomousMonth = function (...a) {
+ const out = B499.autonomousMonth.apply(this, a);
+ try { if (on499() && s && !s.dead) nameMonth499(); } catch (e) { console.error(e); }
+ return out;
+};
+if (B499.decisionItems24) decisionItems24 = function (...a) {
+ const list = B499.decisionItems24.apply(this, a);
+ try {
+  const add = nameItems499().filter(i => !(typeof snoozed270 === 'function' && snoozed270(i.ref, i.q)));
+  if (!Array.isArray(list) || !add.length) return list;
+  const i = list.findIndex(x => x?.ref?.kind === 'thought2771');
+  return i >= 0 ? [...list.slice(0, i), ...add, ...list.slice(i)] : [...list, ...add];
+ } catch (e) { console.error(e); return list; }
+};
+if (B499.decisionRecord24) decisionRecord24 = function (ref, ...a) { return ref?.kind === 'name499' ? (nameOpen499(ref.id) ? nm499(ref.id) : null) : B499.decisionRecord24.call(this, ref, ...a); };
+if (B499.decisionActive24) decisionActive24 = function (ref, ...a) { return ref?.kind === 'name499' ? !!nameOpen499(ref.id) : B499.decisionActive24.call(this, ref, ...a); };
+if (B499.openDecision24) openDecision24 = function (kind, id, ...a) { return kind === 'name499' ? nameMenu499(id) : B499.openDecision24.call(this, kind, id, ...a); };
+if (B499.topic270) topic270 = function (ref, q, ...a) { return ref?.kind === 'name499' ? 'name499:' + ref.id : B499.topic270.call(this, ref, q, ...a); };

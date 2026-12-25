@@ -344,6 +344,41 @@ async function page(browser, { country = 'de', seed = 499, age = '18', gender = 
       check(!errors.length, '7. без ошибок страницы', errors);
       await ctx.close();
     }
+    // ---------- 8. Клички подобрышей ----------
+    {
+      const { pg, ctx, errors } = await page(browser, { country: 'de', seed: 4998 });
+      const r = await ev(pg, () => {
+        __adult({ age: 30 });
+        const out = {};
+        const ok = placePet79({ id: 'f499', kind: 'cat', name: 'Мотя', sex38: 'm', months: 12 }, 'street', 0);
+        const p = s.pets.find(x => x.command38 === 'placement79:f499');
+        out.ok = ok; out.sex0 = p?.sex38;
+        const it = decisionItems24().find(i => i?.ref?.kind === 'name499' && i.ref.id === p?.id); out.item = it ? it.title : '';
+        const snap0 = SNAP(); openDecision24('name499', p.id); out.render = __diff(snap0, SNAP()); out.title = document.querySelector('#modal h2')?.textContent || '';
+        out.field = !!document.getElementById('petName499'); out.labels = __labels();
+        document.getElementById('petName499').value = 'Мурка';
+        __click(/^Сохранить кличку/i);
+        out.name = p.name; out.sex = p.sex38; out.guess = typeof petNameSex3691 === 'function' ? petNameSex3691('Мурка') : null;
+        out.rec = s.log.find(e => /^Новая кличка · /.test(e.title))?.text || '';
+        out.after = decisionItems24().some(i => i?.ref?.kind === 'name499' && i.ref.id === p.id);
+        // принёс ребёнок / любое животное с улицы: без ответа кличка остаётся
+        const q = makePet291({ key: 'k499', kind: 'dog', owner: 'player', keeper: 'player', payer: 'player', source: 'street', months: 6 });
+        out.second = decisionItems24().some(i => i?.ref?.kind === 'name499' && i.ref.id === q.id);
+        const n0 = q.name; for (let i = 0; i < 5; i++) __month();
+        out.kept = q.name === n0 && !decisionItems24().some(i => i?.ref?.kind === 'name499' && i.ref.id === q.id);
+        // купленный питомец — без пункта
+        const b = __dog({ id: 'buy499', source38: 'shelter' }); out.bought = decisionItems24().some(i => i?.ref?.id === 'buy499');
+        return out;
+      });
+      check(!r.error && r.ok && /^Дать кличку · кот$/.test(r.item), '8. подобрыш — пункт «Дать кличку · вид»', r);
+      check(!r.error && r.field && /^Кличка · /.test(r.title) && !r.render.length, '8. окно с полем клички, показ не пишет в s', r);
+      check(!r.error && r.name === 'Мурка' && /Мурка/.test(r.rec) && !r.after, '8. своя кличка сохраняется, запись, пункт уходит', r);
+      check(!r.error && r.sex === r.sex0 && r.sex === 'm', '8. ручная кличка не меняет хранимый пол (369.1)', r);
+      check(!r.error && r.second && r.kept, '8. «принёс с улицы» — тоже пункт; без ответа кличка игры', r);
+      check(!r.error && !r.bought, '8. купленному питомцу пункта нет', r);
+      check(!errors.length, '8. без ошибок страницы', errors);
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log(`\nИтого: ${pass} ok, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
