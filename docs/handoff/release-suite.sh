@@ -530,6 +530,11 @@ run verify510_media.inf node tools/verify510_media.js
 run verify510_media env INF=off node tools/verify510_media.js
 run verify511_staff.inf node tools/verify511_staff.js
 run verify511_staff env INF=off node tools/verify511_staff.js
+# 514 «Частые записи», 515 «Частые окна» — с индексом и INF=off.
+run verify514_texts.inf node tools/verify514_texts.js
+run verify514_texts env INF=off node tools/verify514_texts.js
+run verify515_windows.inf node tools/verify515_windows.js
+run verify515_windows env INF=off node tools/verify515_windows.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
