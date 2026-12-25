@@ -67,7 +67,7 @@
   {"id": "publicadmin", "name": "Государственное управление", "field": "business", "levels": "BM", "grads": [["civil", "бакалавриат любого направления; в 6 странах ещё экзамен"]]},
   {"id": "intrel", "name": "Международные отношения", "field": "business", "levels": "BM", "grads": [["diplomat", "вуз + госэкзамен"]], "adj": ["civil"]},
   {"id": "bizinf", "name": "Бизнес-информатика", "field": "business", "levels": "B", "grads": [["analyst", "вуз"]], "adj": ["projectmanager"]},
-  {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"]]},
+  {"id": "trade", "name": "Торговля и мерчандайзинг", "field": "business", "levels": "B", "grads": [["buyer", "опыт: 2 года в продажах"], ["store", "опыт"], ["salesmanager", "с улицы"], ["realtor", "с улицы; в части стран курс и экзамен"]]},
 
   {"id": "law", "name": "Юриспруденция", "field": "law", "levels": "CBMP", "base": true, "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"], ["prosecutor", "вуз + конкурс"], ["judge", "опыт: 5 лет и больше, + экзамен"], ["notary", "опыт + экзамен + свободное место"], ["paralegal", "колледж"], ["investigator", "вуз"], ["customs", "вуз"]], "adj": ["guardianship"]},
   {"id": "intlaw", "name": "Международное право", "field": "law", "levels": "BM", "grads": [["corplawyer", "вуз"], ["lawyer", "вуз + допуск"]], "adj": ["diplomat"]},

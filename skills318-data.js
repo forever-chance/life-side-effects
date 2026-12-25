@@ -49,7 +49,9 @@ const skills318Prof={
  florist:'floristry',eventplanner:'events',callcenter:'hotel',fitness:'pe',athlete:'pe' /* 474 */,
  // 489: транспорт
  pilot:'flight',atc:'atc',aviationtech:'aircraftmaint',traindriver:'rail',seafarer:'navigation',busdriver:'driving',
- truckdriver:'driving',drivinginstructor:'driving',taxidriver:'driving',flightattendant:'cabin'
+ truckdriver:'driving',drivinginstructor:'driving',taxidriver:'driving',flightattendant:'cabin',
+ // 490: право и бизнес (риелтора выпускает «Торговля и мерчандайзинг»)
+ judge:'law',prosecutor:'law',notary:'law',finanalyst:'finance',auditor:'accounting',hrmanager:'hr',realtor:'trade',diplomat:'intrel'
 };
 
 // Числа.

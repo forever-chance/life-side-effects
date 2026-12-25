@@ -161,7 +161,7 @@ async function page(browser, { country = 'de', seed = 441, gender = 'f', index =
       });
       const a = await get(A.pg), b = await get(B.pg);
       /* 440: пачка сервиса (prof440-data.js) встаёт позже, в конце списка — в сравнении её не считаем */
-      const N440 = (() => { try { return new Set([...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      const N440 = (() => { const o = new Set(); for (const f of ['prof440-data.js', 'prof490-data.js' /* 490: следующая пачка */]) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) o.add(m[1]); } catch (e) {} } return o; })();
       const N488 = (() => { try { return new Set([...D('prof488-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 488: силовые — сразу за 441, в сравнении не считаем */
       const N489 = (() => { try { return new Set([...D('prof489-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })(); /* 489: пачка транспорта встаёт за 441 */
       a.ids = a.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id)); b.ids = b.ids.filter(id => !N440.has(id) && !N488.has(id) && !N489.has(id));

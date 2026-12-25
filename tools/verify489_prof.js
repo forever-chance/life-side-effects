@@ -154,6 +154,7 @@ async function page(browser, { country = 'de', seed = 489, gender = 'f', index =
       const a = await get(A.pg), b = await get(B.pg);
       /* 440: пачка сервиса (prof440-data.js) встаёт позже, в конце списка — в сравнении её не считаем */
       const N440 = (() => { try { return new Set([...D('prof440-data.js').matchAll(/^ \['([a-z0-9]+)',/gm)].map(m => m[1])); } catch (e) { return new Set(); } })();
+      for (const f of ['prof490-data.js', 'prof491-data.js', 'prof492-data.js']) { try { for (const m of D(f).matchAll(/^ \['([a-z0-9]+)',/gm)) N440.add(m[1]); } catch (e) {} } /* слияние: пачки после 489 встают за ней */
       a.ids = a.ids.filter(id => !N440.has(id)); b.ids = b.ids.filter(id => !N440.has(id));
       check(BASE || JSON.stringify(a.ids.slice(0, b.ids.length)) === JSON.stringify(b.ids) && JSON.stringify(a.ids.slice(b.ids.length)) === JSON.stringify(NEW), '1. 10 новых — в конце professions16, прежние id и порядок те же', a.ids.slice(-12));
       check(BASE || a.field === 'Транспорт' && a.fields[a.fields.length - 1] === 'transport' && JSON.stringify(a.fields.slice(0, -1)) === JSON.stringify(b.fields.filter(f => f !== 'transport')), '1. направление «Транспорт» — последним, прежние на месте', a.fields);

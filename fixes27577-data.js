@@ -32,7 +32,9 @@ const busProfs27577={
  police:0,investigator:0,customs:0,borderguard:0,soldier:0,firefighter:0,rescuer:0,securityguard:0,
  /* 489: транспорт — дни вне дома у пилота, бортпроводника, моряка и водителя грузовика (дальние рейсы); остальные — смены в своём городе */
  pilot:'route',flightattendant:'route',seafarer:'route',truckdriver:'route',atc:0,aviationtech:0,traindriver:0,busdriver:0,
- drivinginstructor:0,taxidriver:0
+ drivinginstructor:0,taxidriver:0,
+ /* 490: суд, прокуратура, нотариат, кадры и сделки — в своём городе; аудитор и аналитик ездят к клиентам, дипломат — на переговоры */
+ judge:0,prosecutor:0,notary:0,hrmanager:0,realtor:0,auditor:'client',finanalyst:'client',diplomat:'conf'
 };
 // Профессия не в таблице (появится позже) — по направлению.
 const busFields27577={computing:'conf',business:'client',engineering:'site',science:'conf',arts:'shoot',media:'press',law:'client',
