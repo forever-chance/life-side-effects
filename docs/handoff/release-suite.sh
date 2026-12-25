@@ -492,6 +492,8 @@ run verify501_eco.inf node tools/verify501_eco.js
 run verify501_eco env INF=off node tools/verify501_eco.js
 run verify507_city.inf node tools/verify507_city.js
 run verify507_city env INF=off node tools/verify507_city.js
+run verify508_crisis.inf node tools/verify508_crisis.js
+run verify508_crisis env INF=off node tools/verify508_crisis.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
