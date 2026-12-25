@@ -40,6 +40,9 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
     s = null; intro();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
     set('country', country); set('startAge', '18'); set('gender', 'f'); set('name', '');
+    // Счётчики Date.now и Math.random — заново прямо перед «Родиться», в том же вызове: между двумя pg.evaluate таймеры
+    // страницы под нагрузкой успевали сдвинуть Date.now, и зерно жизни (раздел 1 — побайтовая сверка) расходилось.
+    if (window.__detBirth) __detBirth(seed);
     start();
     try { if (typeof startupNotice180 === 'function' && startupNotice180()) finishStartup180(false); if (typeof tutorialActive180 === 'function' && tutorialActive180()) endTutorial180('skipped'); } catch (e) {}
     if ($('#modal').open) closeModal();
@@ -179,7 +182,7 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
     check(r3.stage === 'owner' && r3.how === 'chip' && r3.log.some(l => /^Ищем хозяина · /.test(l) && /чип есть/.test(l)), '3. чип есть — хозяин нашёлся сразу, запись «Ищем хозяина»', r3);
     check(r3.k2 === 'owner' && /^Хозяин нашёлся · /.test(r3.title2 || '') && /согласится — \d+%/.test(r3.askInfo?.h || ''), '3. окно «Хозяин нашёлся»: «Вернуть домой» и «Попросить оставить» с шансом', [r3.k2, r3.title2, r3.askInfo]);
     check(r3.back && r3.after.pets === 0 && r3.after.cur == null && r3.after.st === 'returned' && r3.after.rehomed && r3.after.reg && r3.after.hist === 'back', '3. «Вернуть домой» — животное ушло (sendBack27539), реестр 475 «owner», история закрыта', r3.after);
-    check(r3.after.log?.some(l => /^Хозяин нашёлся · /.test(l) && /прожил/.test(l) && /по чипу/.test(l)), '3. запись-итог: сколько прожил у вас и как нашёлся хозяин', r3.after.log);
+    check(r3.after?.log?.some(l => /^Хозяин нашёлся · /.test(l) && /прожил/.test(l) && /по чипу/.test(l)), '3. запись-итог: сколько прожил у вас и как нашёлся хозяин', r3.after?.log);
 
     // ---------- 4. «Попросить оставить» — число на кнопке = исход ----------
     const r4 = await ev(pg, () => {
@@ -238,7 +241,7 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
       __click('Отдать в приют');
       return { k: q?.k, gone: !s.pets.some(p => p.id === pid), reh: finance39().rehomed.some(p => p.id === pid), reg: (s.pets475?.reg || []).some(r => r.k === 'find504:' + pid && r.how === 'shelter'), st: petFamily79().find?.status, log: __last(1) };
     });
-    check(r6.k === 'decide' && r6.gone && r6.reh && r6.reg && r6.st === 'shelter' && /^В приют · /.test(r6.log?.[0] || '') && /хозяина не искали/.test(r6.log?.[0] || ''), '6. «Отдать в приют» — реестр 475, находка shelter, запись с тем, как искали', r6);
+    check(r6.k === 'decide' && r6.gone && r6.reh && r6.reg && r6.st === 'shelter' && /^В приют · /.test(r6.log?.[0] || '') && /хозяина вы не искали/.test(r6.log?.[0] || ''), '6. «Отдать в приют» — реестр 475, находка shelter, запись с тем, как искали', r6);
 
     // ---------- 7. Семья: партнёр, с которым живёте ----------
     const r7 = await ev(pg, () => {
@@ -267,6 +270,77 @@ async function page(browser, { seed = 50401, country = 'de', index = INDEX, flag
     });
     check(r8.vet?.d && r8.all?.d && /денег/.test(r8.vet.h) && r8.free && !r8.free.d, '8. без денег ветеринар — серый с причиной, объявления доступны', r8);
     check(!r8.nan?.length, '8. NaN нет', r8.nan);
+
+    // ---------- 9. Проверка 504: время, тексты, обещание, застрявшая история ----------
+    const r9 = await ev(pg, () => {
+      const out = {};
+      // а) окно через шлюз при идущем времени: открылось, ответили — время снова идёт; окно у шлюза — второго нет.
+      __take({ id: 'h1', owner: false });
+      let q = __m504(); s.pending = []; s.clock.running = true; s.clock.resumeAfterChoice = false; s.clock.choiceActive = false;
+      s.pending = [q]; resolvePending();
+      out.gateOpen = $('#modal').open && /^Чей /.test($('#modal h2')?.textContent || '');
+      const bs = [...document.querySelectorAll('#modal .options button')], bi = bs.findIndex(b => /^Расклеить/.test(b.textContent));
+      if (bi >= 0) choose(bi);
+      out.gateAfter = { modal: $('#modal').open, pend: s.pending.length, running: s.clock.running };
+      s.clock.running = false;
+      const c1 = s.find504.cur; c1.q = 'adapt'; c1.qt = s.clock.ticks; s.director277.g.held = [{ q: { type: 'find504', k: 'adapt', fid: c1.id } }];
+      s.find504.mt = null; find504.month(); out.heldNoDup = !s.pending.some(x => x.type === 'find504');
+      s.director277.g.held = []; c1.q = null;
+      // б) итог сцены пишется и при закрытом лимите зарисовок (класс — обычное, нажатие).
+      const d = director277(); d.sk = [s.clock.ticks, s.clock.ticks]; c1.t0 = s.clock.ticks - 2;
+      q = __m504(); out.adaptK = q?.k; d.sk = [s.clock.ticks, s.clock.ticks];
+      if (q) { __openQ(q); const title = $('#modal h2')?.textContent; [...document.querySelectorAll('#modal .options button')].find(b => !b.disabled)?.click(); out.sceneRec = s.log[0]?.title === title; }
+      __close();
+      // в) собака с характером «любопытная» — без когтеточки; кот — «кот со двора».
+      __take({ id: 'h2', owner: false, kind: 'dog' }); window.__g504 = group475; group475 = () => 'curious';
+      const c2 = s.find504.cur; c2.t0 = s.clock.ticks - 1; c2.done.search = 1; c2.srch = 'ads';
+      q = __m504(); if (q) __openQ(q); out.dogLabels = __labels().join(' | '); group475 = window.__g504; __close();
+      __take({ id: 'h3', owner: false }); s.pets[0].sex38 = 'm';
+      const c3 = s.find504.cur; c3.done.search = 1; c3.srch = 'ads'; c3.done.adapt = 1; c3.done.family = 1; c3.stage = 'decide';
+      q = __m504(); __openQ(q); __click('Оставить насовсем'); out.catKeep = s.log[0]?.text;
+      // г) хозяин нашёлся: «хозяйка» строчной посреди фразы; ваш ребёнок — без напряжения, строка к итогу.
+      for (const p of s.people) if (p.role === 'Партнер') { p.role = 'Бывший партнер'; p.cohabit = false; p.married = false; }
+      const K = __person('Ребенок', 70, 10, 'f'); K.role = 'Ребенок'; K.bio27 = { parents: ['player'], born: s.clock.ticks - 120 };
+      out.kidHome = kidsHome298().some(k => k.id === K.id);
+      __take({ id: 'h4', owner: true });
+      const c4 = s.find504.cur; c4.t0 = s.clock.ticks - 3; c4.done.search = 1; c4.srch = 'ads'; c4.done.adapt = 1; c4.decideAt = s.clock.ticks + 9;
+      q = __m504(); out.famK = q?.k;
+      if (q?.k === 'family') { __openQ(q); out.famTitle = $('#modal h2')?.textContent; out.famText = document.querySelector('#modal p')?.textContent; __click('Пообещать'); }
+      const st0 = K.inner?.strain ?? 0;
+      c4.stage = 'owner'; c4.ownT = s.clock.ticks; c4.ownHow = 'chip'; c4.og = 'f';
+      q = __m504(); __openQ(q); out.ownText = document.querySelector('#modal p')?.textContent; out.backHint = __info('Вернуть домой')?.h;
+      __click('Вернуть домой'); out.ownRec = s.log[0]?.text; out.kidStrain = (K.inner?.strain ?? 0) - st0;
+      // д) «решить поскорее» не отодвигает решение.
+      const P = __person('Партнер', 80, 34, 'm'); P.role = 'Партнер'; P.cohabit = true; P.married = true; P.city18 = residenceCity();
+      window.__v504 = petView291; petView291 = () => 'against';
+      __take({ id: 'h5', owner: false });
+      const c5 = s.find504.cur; c5.t0 = s.clock.ticks - 3; c5.done.search = 1; c5.srch = 'ads'; c5.done.adapt = 1; c5.decideAt = s.clock.ticks + 1;
+      q = __m504(); const da = c5.decideAt; out.soonK = q?.k;
+      if (q?.k === 'family') { __openQ(q); __click('Пообещать решить'); }
+      out.soon = { before: da, after: c5.decideAt }; petView291 = window.__v504; P.role = 'Бывший партнер'; P.cohabit = false; P.married = false; __close();
+      // е) история застряла (животное всё время не дома) — через maxAge тихо кончается, животное остаётся.
+      __take({ id: 'h6', owner: false });
+      const c6 = s.find504.cur; s.pets[0].away57 = true; c6.t0 = s.clock.ticks - cfg504.maxAge;
+      __month(); out.stuck = { cur: s.find504.cur, how: s.find504.hist.slice(-1)[0]?.how, pets: s.pets.length, st: petFamily79().find?.status };
+      s.pets.forEach(p => { p.away57 = false; });
+      // ж) окно пришло, когда вас нет дома, — снимается без ошибки, месяц поставит снова.
+      __take({ id: 'h7', owner: false });
+      q = __m504(); window.__ha504 = heroAway416; heroAway416 = () => ({ why: 'trip' }); __openQ(q);
+      out.away = { modal: $('#modal').open, pend: s.pending.length, cq: s.find504.cur?.q }; heroAway416 = window.__ha504; __close();
+      return out;
+    });
+    if (process.env.SHOW) console.log(JSON.stringify(r9, null, 1));
+    check(r9.gateOpen && !r9.gateAfter?.modal && r9.gateAfter?.pend === 0 && r9.gateAfter?.running, '9а. окно через шлюз при идущем времени: ответили — время снова идёт', r9);
+    check(r9.heldNoDup, '9а. окно 504 у шлюза в отложенных — второе не ставится');
+    check(r9.adaptK === 'adapt' && r9.sceneRec, '9б. итог сцены записан и при закрытом лимите зарисовок', [r9.adaptK, r9.sceneRec]);
+    check(r9.dogLabels && !/когтеточк/i.test(r9.dogLabels) && /нюхалк/i.test(r9.dogLabels), '9в. собака — без когтеточки', r9.dogLabels);
+    check(/кот со двора/.test(r9.catKeep || ''), '9в. кот — «это был кот со двора»', r9.catKeep);
+    check(!r9.kidHome || (r9.famK === 'family' && /^Уже своё имя · /.test(r9.famTitle || '')), '9г. ваш ребёнок дома — сцена «Уже своё имя»', [r9.kidHome, r9.famK, r9.famTitle]);
+    check(/, и через день хозяйка /.test(r9.ownText || '') && /^хозяйка заберёт/.test(r9.backHint || ''), '9г. «хозяйка» строчной посреди фразы и в подсказке', [r9.ownText, r9.backHint]);
+    check(!r9.kidHome || (r9.kidStrain === 0 && /стоял/.test(r9.ownRec || '')), '9г. хозяин забрал — обещание не нарушено: без напряжения, строка к итогу', [r9.kidStrain, r9.ownRec]);
+    check(r9.soonK !== 'family' || r9.soon.after <= r9.soon.before, '9д. «решить поскорее» не отодвигает решение', [r9.soonK, r9.soon]);
+    check(r9.stuck && r9.stuck.cur == null && r9.stuck.how === 'quiet' && r9.stuck.pets === 1 && r9.stuck.st === 'placed', '9е. застрявшая история тихо кончается, животное остаётся', r9.stuck);
+    check(r9.away && !r9.away.modal && r9.away.pend === 0 && r9.away.cq == null, '9ж. окно, пришедшее, когда вас нет дома, снимается', r9.away);
     check(!errors.length, '8. ошибок страницы нет', errors.slice(0, 3));
     await ctx.close();
   } finally {

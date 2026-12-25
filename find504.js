@@ -51,7 +51,10 @@ function bond504(p, d) { if (p) p.bond = Math.max(0, Math.min(100, fin504(p.bond
 function costVet504() { return Math.round(fin504(c().cost) * cfg504.vet); }
 function costSmall504() { return Math.round(fin504(c().cost) * cfg504.small); }
 function g504(p, who) { return { pet: p?.sex38 === 'f' ? 'f' : 'm', who: who?.gender === 'f' || who === 'f' ? 'f' : 'm' }; }
-function base504(c, p) { return { K: p?.name || '', M: months504(t504() - c.t0), Mc: cap504(months504(t504() - c.t0)), was: T504.was[c.kind] || T504.was.cat, our: T504.our[c.kind] || T504.our.cat }; }
+// 504 (проверка): «кот со двора», «наш пёс» — по полу животного; партнёр и свой ребёнок в тексте — личным именем (как 291).
+function sexed504(v, p) { return v && typeof v === 'object' ? v[p?.sex38 === 'f' ? 'f' : 'm'] : v; }
+function given504(X) { try { if (typeof given27536 === 'function') return given27536(X) || X?.name || ''; } catch (e) {} return X?.name || ''; }
+function base504(c, p) { return { K: p?.name || '', M: months504(t504() - c.t0), Mc: cap504(months504(t504() - c.t0)), was: sexed504(T504.was[c.kind] || T504.was.cat, p), our: sexed504(T504.our[c.kind] || T504.our.cat, p) }; }
 function partner504() {
  try { const P = typeof currentPartner === 'function' ? currentPartner() : null; return P && P.alive !== false && typeof livesWith75 === 'function' && livesWith75(P) ? P : null; } catch (e) { return null; }
 }
@@ -128,6 +131,9 @@ function month504() {
  const p = pet504(c);
  // Животного больше нет с вами (умерло, отдали другим путём) — история кончается тихо.
  if (!p) { end504(c, 'gone'); return; }
+ // 504 (проверка): история застряла (животное или вы долго не дома, окно так и не дошло) — тихо кончается, животное
+ // остаётся у вас; иначе находки 79 не пришли бы больше никогда (streetAnimals79 = 0, пока история идёт).
+ if (t - fin504(c.t0, t) >= cfg504.maxAge) { end504(c, 'quiet'); return; }
  if (c.stage === 'search') {
   // Переехали — по объявлениям в старом районе уже никто не позвонит.
   if (c.owner && (c.cc !== s.country || (c.city && typeof residenceCity === 'function' && c.city !== residenceCity()))) c.owner = false;
@@ -184,7 +190,13 @@ function promise504(c) {
  const K = (s.people || []).find(x => x.id === c.promise && x.alive !== false);
  if (!K) return '';
  rel504(K, { strain: cfg504.kidStrain, trust: -2 });
- return fill504(T504.decide.kidSad, { C: K.name }, { who: K });
+ return fill504(T504.decide.kidSad, { C: given504(K) }, { who: K.gender === 'f' ? 'f' : 'm' });
+}
+// Животное уходит к хозяину: обещание «если не найдётся — оставим» не нарушено — без напряжения, строка к итогу.
+function kidBye504(c, g) {
+ const id = c.kid || c.promise; if (!id || !c.kids) return '';
+ const K = (s.people || []).find(x => x.id === id && x.alive !== false);
+ return K ? fill504(T504.owner.kidBye, { C: given504(K) }, { pet: g.pet, who: K.gender === 'f' ? 'f' : 'm' }) : '';
 }
 
 // ======================= Окна =======================
@@ -199,6 +211,8 @@ function skip504(q) {
 function openWin504(q) {
  const c = cur504(), p = pet504(c);
  if (!s || s.dead || !on504() || !c || !p || c.id !== q.fid || c.q !== q.k || away504(p)) return skip504(q);
+ // 504 (проверка): окно, отложенное шлюзом, пришло, когда вас нет дома, — месяц поставит его снова.
+ try { if (typeof heroAway416 === 'function' && heroAway416(t504())) return skip504(q); } catch (e) {}
  if (q.k === 'owner' && c.stage !== 'owner') return skip504(q);
  if (q.k === 'decide' && c.stage !== 'decide') return skip504(q);
  let fam = null;
@@ -250,15 +264,18 @@ const BOND504 = { wait: 4, treat: 6, buy: 7 };
 function adaptVars504(c, p, o, g, act) {
  const gr = group504(p), S = T504.adapt[gr];
  const cost = gr === 'food' ? costVet504() : costSmall504(), poor = fin504(s.cash) < cost;
- const opts = S.o.map(([label, key]) => {
-  const buy = key === 'buy';
-  return { label: fill504(label, { ...o, m: money(cost) }, g), hint: buy && poor ? T504.search.noMoney : 'привязанность +' + BOND504[key], disabled: buy && poor, why: buy && poor ? T504.search.noMoney : '',
+ const D = p.kind === 'dog' && S.dog ? S.dog : null;
+ const R = k => (D?.r?.[k]) || S.r[k];
+ const opts = S.o.map(([label0, key]) => {
+  const buy = key === 'buy', label = D?.o?.[key] || label0;
+  const tired = key === 'treat' && gr === 'play' ? fill504(T504.search.tired, { n: 2 }) : '';
+  return { label: fill504(label, { ...o, m: money(cost) }, g), hint: buy && poor ? T504.search.noMoney : fill504(T504.search.bond, { n: BOND504[key] }) + tired, disabled: buy && poor, why: buy && poor ? T504.search.noMoney : '',
    fn: act(() => {
     c.done.adapt = 1; c.adapt = key;
     if (buy) { try { spend231(cost, (gr === 'food' ? 'Ветеринар · ' : 'Для питомца · ') + p.name); } catch (e) {} }
     bond504(p, BOND504[key]);
     if (key === 'treat' && gr === 'play') s.clock.fatigue = Math.max(0, Math.min(100, fin504(s.clock.fatigue) + 2));
-    const r = fill504(S.r[key], o, g);
+    const r = fill504(R(key), o, g);
     try { (p.notes ??= []).push(r); } catch (e) {}
     rec504(fill504(S.title, o, g), r, 'find504s');
    }) };
@@ -266,16 +283,18 @@ function adaptVars504(c, p, o, g, act) {
  return { title: fill504(S.title, o, g), text: fill504(S.text, o, g), opts };
 }
 function familyVars504(c, p, o, g, act, fam) {
- const S = T504.family[fam.k], X = fam.who, ox = { ...o, N: X.name, C: X.name }, gx = { pet: g.pet, who: X.gender === 'f' ? 'f' : 'm' };
+ const S = T504.family[fam.k], X = fam.who, gn = given504(X), ox = { ...o, N: gn, C: gn }, gx = { pet: g.pet, who: X.gender === 'f' ? 'f' : 'm' };
+ const tx = { ...ox, N: X.name, C: X.name }; // заголовок записи — полным именем, как у других записей
  const opts = S.o.map(([label, key]) => ({ label: fill504(label, ox, gx), fn: act(() => {
   c.done.family = 1; c.fam = fam.k + ':' + key;
   if (fam.k === 'love') rel504(X, key === 'yes' ? { affection: 2 } : { affection: 1 });
   else if (fam.k === 'silent') rel504(X, key === 'yes' ? { affection: 1 } : { trust: 1 });
-  else if (fam.k === 'against') { if (key === 'self') rel504(X, { strain: cfg504.partnerStrain }); else c.decideAt = Math.max(t504() + 1, c.t0 + cfg504.decide.soon); }
-  else if (fam.k === 'kid') { if (key === 'promise') { c.promise = X.id; c.kids = 1; rel504(X, { affection: 2 }); } else { c.kids = 1; rel504(X, { trust: 1 }); } }
-  rec504(fill504(S.title, ox, gx), fill504(S.r[key], ox, gx), 'find504s');
+  // 504 (проверка): «решить поскорее» — не позже прежнего срока (раньше могло и отодвинуть решение).
+  else if (fam.k === 'against') { if (key === 'self') rel504(X, { strain: cfg504.partnerStrain }); else c.decideAt = Math.min(fin504(c.decideAt, Infinity), Math.max(t504() + 1, c.t0 + cfg504.decide.soon)); }
+  else if (fam.k === 'kid') { c.kid = X.id; if (key === 'promise') { c.promise = X.id; c.kids = 1; rel504(X, { affection: 2 }); } else { c.kids = 1; rel504(X, { trust: 1 }); } }
+  rec504(fill504(S.title, tx, gx), fill504(S.r[key], ox, gx), 'find504s');
  }) }));
- return { title: fill504(S.title, ox, gx), text: fill504(S.text, ox, gx), opts };
+ return { title: fill504(S.title, tx, gx), text: fill504(S.text, ox, gx), opts };
 }
 function keepOdds504(c, p) {
  const K = cfg504.keep, m = Math.max(0, t504() - c.t0);
@@ -283,11 +302,11 @@ function keepOdds504(c, p) {
 }
 function ownerVars504(c, p, o, g, act) {
  const W = T504.owner, og = c.og;
- const oo = { ...o, O: W.O[og] };
+ const oo = { ...o, O: W.O[og], o: (W.O2 || {})[og] || String(W.O[og]).toLowerCase() };
  oo.H = fill504(W.how[c.ownHow] || W.how.self, oo, { pet: g.pet, who: og });
  const go = { pet: g.pet, who: og };
  const give = (key) => {
-  const text = fill504(W.recText[key], oo, go) + promise504(c);
+  const text = fill504(W.recText[key], oo, go) + kidBye504(c, g);
   reg504(p, 'owner');
   if (typeof sendBack27539 === 'function') sendBack27539(p); else unhome504(p);
   end504(c, key === 'back' ? 'back' : 'backNo');
