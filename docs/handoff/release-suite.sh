@@ -519,6 +519,11 @@ run verify525_events.inf node tools/verify525_events.js
 run verify525_events env INF=off node tools/verify525_events.js
 run verify526_events.inf node tools/verify526_events.js
 run verify526_events env INF=off node tools/verify526_events.js
+# 523 «Отношения: без обязательств», 524 «Здоровье и смерть людей мира» — с индексом и INF=off.
+run verify523_rel.inf node tools/verify523_rel.js
+run verify523_rel env INF=off node tools/verify523_rel.js
+run verify524_people.inf node tools/verify524_people.js
+run verify524_people env INF=off node tools/verify524_people.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt

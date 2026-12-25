@@ -124,7 +124,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' прогноз ' + 
       const src = BASE ? '' : D('move377.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random\s*\(/.test(src) && !/\(\?<[!=]/.test(src) && !/\(\?<[!=]/.test(D('move377-data.js')), '0. новый код случайных чисел игры не бросает, без lookbehind');
       check(BASE || /delete F\.move377/.test(src), '0. продолжение 274 снимает s.move377');
-      check(BASE || /destPartner377/.test(D('fixes27590-q.js')) && (+((/fixes27590-q\.js\?v=(\d+)/.exec(INDEX0)||[])[1]||0) >= 377), '0. прокладка отката в fixes27590-q.js (?v=377 или новее)');
+      check(BASE || /destPartner377/.test(D('fixes27590-q.js')) && require('./lib/ver454').fv(INDEX0, 'fixes27590-q.js', 377), '0. прокладка отката в fixes27590-q.js (?v=377 или новее)');
       check(BASE || /Переезд к партнёру\|Теперь живёте вместе\|Пока порознь\|Переезд отменён/.test(D('director277-data.js')) && require('./lib/ver454').dv(INDEX0, 147), '0. классы записей — director277-data.js (?v=317.147)');
       check(BASE || /move377/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-377.txt')) && /verify377_move/.test(D('docs/handoff/release-suite.sh')), '0. CLAUDE.md, CHANGES-377.txt, release-suite');
     }
