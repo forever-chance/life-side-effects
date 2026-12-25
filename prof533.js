@@ -34,7 +34,13 @@ const Z533={endT:null};
 function jobCc533(j){return j?.workplace?.country||s?.country;}
 function lim533(pid,cc){try{const r=limit533[cc];const v=r?r[pid]:null;return Number.isFinite(v)&&v>0?v:null;}catch(e){return null;}}
 function kind533(pid){return cfg533.fly.includes(pid)?'fly':cfg533.svc.includes(pid)?'svc':null;}
-function ageM533(){return fin533(s?.age)*12+((fin533(s?.clock?.month)-fin533(s?.birthMonth??0))%12+12)%12;}
+// 533 ревью: день рождения, который ждёт окна (yearDue), — возраст ещё прежний, а месяц уже месяц рождения (как ageM334).
+function ageMOf533(S){
+ let k=((fin533(S?.clock?.month)-fin533(S?.birthMonth??0))%12+12)%12;
+ if(k===0&&S?.clock?.yearDue)k=12;
+ return fin533(S?.age)*12+k;
+}
+function ageM533(){return ageMOf533(s);}
 // Тик «как в покое», которому соответствует s.clock.month: в покое — сам тик; внутри хода месяца (тик уже новый, месяц
 // прежний — mark307 307) и внутри прогноза at27514 (тик T+k, месяц m0+k−1 — base93 275.93) — на один меньше.
 function ref533(){
@@ -46,6 +52,32 @@ function ref533(){
 // Якорь — тик, в который герою было бы ровно 0 месяцев: месяц пишет точное значение (s.prof533.a), до первого месяца —
 // по часам (ref533). Возраст в месяцах на тике t = t − якорь.
 function anchor533(){const a=s?.prof533?.a;return Number.isFinite(a)?a:ref533()-ageM533();}
+// 533 ревью: якорь заводится и при открытии жизни (шаг open27569, режим 'ls' — в конце файла) и в продолжении 274
+// (обёртка transformLife274 — по новой жизни F), а не только первым месяцем. Без него до первого месяца якорь считался по
+// часам — а monthlyBudget (fixes27530: s.clock.ticks = T + 1 без месяца) и прогноз пенсии 488 (proj488: тик за тиком)
+// сдвигают тик без месяца и возраста: срок выходил на месяц позже, и в первый месяц старого сохранения monthlyBudget не
+// видел конца службы. В покое тик и месяц согласованы — считаем прямо по ним.
+function seed533(S){
+ try{
+  if(!on533()||!S||S.dead||!S.clock||!Number.isFinite(Number(S.clock.ticks)))return;
+  if(Number.isFinite(S.prof533?.a))return;
+  S.prof533={...(S.prof533&&typeof S.prof533==='object'?S.prof533:{}),v:533,a:fin533(S.clock.ticks)-ageMOf533(S)};
+ }catch(e){console.error(e);}
+}
+try{
+ if(typeof open27569!=='undefined'&&Array.isArray(open27569)){
+  const i=open27569.findIndex(x=>x[0]==='bootstrap61.js');
+  open27569.splice(i<0?open27569.length:i,0,['prof533.js',()=>seed533(s)]);
+ }
+}catch(e){console.error(e);}
+if(typeof transformLife274==='function'){
+ const b=transformLife274;
+ transformLife274=function(F,...rest){
+  const out=b.call(this,F,...rest);
+  try{if(F&&typeof F==='object'){delete F.prof533;seed533(F);}}catch(e){console.error(e);}
+  return out;
+ };
+}
 // Тик, с которого работы нет: месяц после дня рождения, в который исполнилось L лет (в тот месяц зарплата ещё есть).
 function due533(j){
  j=j||s?.job;if(!j)return null;
@@ -58,6 +90,9 @@ function ends533(){
 function pension533(){
  try{
   if(typeof grant488!=='function'||!(typeof svc488!=='undefined'&&svc488.has))return false;
+  // 533 ревью: пенсию 488 платит только включённая 488 (live488, prof488On) — иначе строка обещала бы пенсию, которой нет.
+  if(typeof prof488On!=='undefined'&&!prof488On)return false;
+  if(typeof live488==='function'&&!live488())return false;
   return !!grant488();
  }catch(e){return false;}
 }
@@ -66,10 +101,18 @@ function endJob533(){
  try{path16().experience.employment.push({employerId:co?.id,title:j.title,profession:pid||null,end:T,type:'redundancy',reason:'age533',companyHistory:co?.history});}catch(e){console.error(e);}
  try{s.flags.lastSalary=j.salary;s.flags.lastSalaryCountry=s.country;}catch(e){}
  s.job=null;s.workHours=null;
- const R=T533.rec,C=inCc533(cc),A=yrs533(L);
- let text=k==='fly'?(pid==='pilot'?fill533(R.pilotText,{A,C:cap533(C)}):fill533(R.faText,{A,C})):fill533(R.svcText,{A,C});
+ // 533 ревью: заявление 353 «Уволиться в конце месяца» об этой работе больше не нужно — служба и так кончилась (иначе
+ // в тот же месяц приходила вторая запись «Заявление об уходе больше не нужно»).
+ try{const q=s.w353?.quit;if(q&&typeof jk353==='function'&&jk353(j)===q.jk)delete s.w353.quit;}catch(e){}
+ // 533 ревью: старое сохранение или продолжение 274, где вы уже старше предела (срок прошёл до 533), — не «вам
+ // исполнилось 50», если вам 58: свои тексты с нынешним возрастом.
+ const R=T533.rec,C=inCc533(cc),late=fin533(s.age)>L,A=yrs533(late?fin533(s.age):L),LL=yrs533(L);
+ let text;
+ if(k==='fly')text=pid==='pilot'?fill533(late?R.pilotLate:R.pilotText,{A,L:LL,C:cap533(C)}):fill533(late?R.faLate:R.faText,{A,L:LL,C});
+ else text=fill533(late?R.svcLate:R.svcText,{A,L:LL,C});
  if(k==='svc'&&pension533())text+=R.pension;
- try{log((k==='fly'?R.fly:R.svc)+' · '+(j.title||profession16(pid)?.title||''),text,'Работа');}catch(e){console.error(e);}
+ let ttl=j.title||profession16(pid)?.title||'';try{if(typeof jobTitle27516==='function')ttl=jobTitle27516(ttl);}catch(e){}
+ try{log((k==='fly'?R.fly:R.svc)+' · '+ttl,text,'Работа');}catch(e){console.error(e);}
 }
 // Начало месяца, до денег: якорь (тик уже новый, месяц прежний — точный «покой» на тике−1) и конец работы.
 function begin533(){
@@ -117,8 +160,9 @@ if(B533.salarySim294)salarySim294=function(j,t,...rest){
 function hire533(r,v){
  try{
   if(!on533()||!r||!Array.isArray(r.why)||!v||!s)return r;
-  if(s.job&&s.job.professionId===v.profession)return r;
   const cc=v.country||v.workplace?.country||s.country,L=lim533(v.profession,cc);
+  // 533 ревью: своя работа той же профессии — без причины, но только в той же стране (предел у стран разный).
+  if(s.job&&s.job.professionId===v.profession&&jobCc533(s.job)===cc)return r;
   if(L&&fin533(s.age)>=L){const w=fill533(T533.why,{C:inCc533(cc),A:yrs533(L)});if(!r.why.includes(w))r.why.push(w);}
  }catch(e){console.error(e);}
  return r;
@@ -148,7 +192,9 @@ function sea533(t){
  const T=Number.isFinite(t)?t:t533();
  if(!atWork533(T))return null;
  try{const b=B533.heroAt278?B533.heroAt278(T):null;if(b&&b.at&&b.at!=='home')return null;}catch(e){}
- const C=cfg533.sea.cycle,O=cfg533.sea.on,ph=Math.floor(h533('sea|'+(s.job.employer||'')+'|'+(s.job.company18?.id||''))*C)%C;
+ // 533 ревью: сдвиг круга — по работодателю и профессии, без company18.id: компанию заводит первый месяц после найма
+ // (company18()), и круг сдвигался — «в рейсе» и «дома» менялись местами.
+ const C=cfg533.sea.cycle,O=cfg533.sea.on,ph=Math.floor(h533('sea|'+(s.job.employer||'')+'|'+(s.job.professionId||''))*C)%C;
  const inS=x=>((x+ph)%C+C)%C<O;
  if(!inS(T))return {k:'sea',on:false,until:null};
  let u=T+1;while(u<T+C&&inS(u))u++;
@@ -156,7 +202,7 @@ function sea533(t){
 }
 function seaNow533(t){const v=sea533(t);return v&&v.on?v:null;}
 function fly533(){return on533()&&!!s&&!!s.job&&cfg533.fly.includes(s.job.professionId)&&atWork533(t533());}
-window.sea533=sea533;window.due533=due533;window.lim533=lim533;
+window.sea533=sea533;window.due533=due533;window.lim533=lim533;window.seed533=seed533;
 
 if(B533.heroAt278)heroAt278=function(tick,...a){
  const b=B533.heroAt278.call(this,tick,...a);
@@ -226,3 +272,51 @@ if(B533.monthWeek276)monthWeek276=function(...a){
  }catch(e){console.error(e);}
  return r;
 };
+
+// ---------- 533 ревью: окно «Уволиться?» 353 ----------
+// В последний месяц перед концом службы по возрасту «Уволиться в конце месяца» — серая, как при конце срочного договора
+// (353 смотрит прежний contractEnds27530 — без 533).
+if(typeof quitAsk2732==='function'){
+ const b=quitAsk2732;
+ quitAsk2732=function(...a){
+  let soon=false;
+  try{soon=on533()&&!!s?.job&&typeof at27514==='function'&&!!at27514(1,()=>ends533());}catch(e){soon=false;}
+  if(!soon||typeof T353!=='object'||!T353?.quit)return b.apply(this,a);
+  const Q=T353.quit,old=show;
+  const tmp=function(title,text,opts,...m){
+   try{if(Array.isArray(opts))opts=opts.map(o=>o&&o.label===Q.later&&!o.disabled?{...o,disabled:true,why:Q.endsWhy,hint:Q.endsWhy,fn:()=>{}}:o);}catch(e){console.error(e);}
+   return old.call(this,title,text,opts,...m);
+  };
+  show=tmp;
+  try{return b.apply(this,a);}finally{if(show===tmp)show=old;}
+ };
+}
+
+// ---------- 533 ревью: свои планы 385, 412 и пары 482 — не на шаг, который целиком в рейсе ----------
+// Шаг плана в месяц рейса откладывается на месяц (free385 видит «не дома»), не больше shift раз; рейс — четыре месяца
+// подряд, и шаг в первые месяцы рейса кончался «Не вышло · …» с паузой на два года. Такой план не задумывается (как 500
+// у рыбака и 420 у службы).
+function seaAll533(at,shift){for(let j=0;j<=shift;j++)if(!seaNow533(at+j))return false;return true;}
+function wrapSea533(obj,lead,shift){
+ if(!obj||typeof obj!=='object')return;
+ for(const k of Object.keys(obj)){
+  const f=obj[k];if(typeof f!=='function'||k==='quit')continue;
+  obj[k]=function(...a){
+   const c0=f.apply(this,a);
+   try{if(c0&&on533()&&s?.job&&seaAll533(t533()+fin533(c0.lead,lead()),shift()))return null;}catch(e){console.error(e);}
+   return c0;
+  };
+ }
+}
+window.wrapSea533=wrapSea533;
+try{if(typeof cands385==='object')wrapSea533(cands385,()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.lead:6,6),()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.shift:2,2));}catch(e){console.error(e);}
+try{if(typeof cands412==='object')wrapSea533(cands412,()=>6,()=>fin533(typeof plans412Cfg==='object'?plans412Cfg.shift:2,2));}catch(e){console.error(e);}
+if(typeof plan482==='function'){
+ const b=plan482;
+ plan482=function(z,...a){
+  try{if(on533()&&s?.job&&typeof plans385Cfg==='object'&&seaAll533(t533()+fin533(plans385Cfg.lead,6),fin533(plans385Cfg.shift,2)))return false;}catch(e){console.error(e);}
+  return b.call(this,z,...a);
+ };
+}
+// Режим без IndexedDB (storage304 'ls'): жизнь уже открыта до этого файла — якорь сразу.
+try{if(typeof s!=='undefined'&&s&&s.clock&&Array.isArray(s.people)&&s.people.length)seed533(s);}catch(e){console.error(e);}

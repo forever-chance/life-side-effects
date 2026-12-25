@@ -19,7 +19,7 @@ const check = (ok, label, extra = '') => { ok ? pass++ : fail++; console.log((ok
 const note = t => console.log('     ' + t);
 const ev = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => ({ error: String(e.message || e).slice(0, 800) }));
 
-async function page(browser, { country = 'ru', seed = 425, age = '18', gender = 'f', inf = process.env.INF || '', flags = ['prof533', 'prof488', 'prof489'], index = INDEX } = {}) {
+async function page(browser, { country = 'ru', seed = 425, age = '18', gender = 'f', inf = process.env.INF || '', flags = ['prof533', 'prof488', 'prof489', 'w353'], index = INDEX } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { let d = 1764000000000; Date.now = () => d++; });
   await ctx.addInitScript(inf => { if (inf === 'off') window.__inf294Off = true; }, inf);
@@ -211,6 +211,117 @@ const EXTRA = () => {
       check(!r.error && diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2) && (r.at || []).includes('sea533'), '5. прогноз = факт шесть месяцев у моряка (разница ' + diffs.join(', ') + ')', r);
       check(!r.error && /рейсы и ночёвки вне дома/.test(r.line || '') && r.lim > 12 * 24, '5. пилот: подпись недели, до предела 65 — 25 лет', r);
       check(!r.error && !(r.bad || []).length, '5. без NaN', r.bad);
+    }
+    // ---------- 6. Ревью: якорь у старого сохранения (шаг открытия), день рождения, который ждёт окна ----------
+    {
+      const r = await ev(pg, () => {
+        __worker('soldier', { age: 50 }); s.birthMonth = s.clock.month; if (typeof thought277 !== 'undefined') thought277.auto.base = 0;
+        delete s.prof533;
+        const T = s.clock.ticks, x = s.clock;
+        // monthlyBudget (fixes27530) сдвигает тик без месяца: до шага открытия срок выходил на месяц позже.
+        let rawBefore; x.ticks = T + 1; try { rawBefore = contractEnds27530(); } finally { x.ticks = T; }
+        const step = (open27569 || []).find(z => z[0] === 'prof533.js'); if (step) step[1]();
+        const a = s.prof533?.a;
+        let raw; x.ticks = T + 1; try { raw = contractEnds27530(); } finally { x.ticks = T; }
+        const mb = monthlyBudget();
+        const yd = seed533 ? (() => { const S = { clock: { ticks: 100, month: 5, yearDue: true }, age: 49, birthMonth: 5 }; seed533(S); const S2 = { clock: { ticks: 100, month: 5, yearDue: false }, age: 50, birthMonth: 5 }; seed533(S2); return [S.prof533?.a, S2.prof533?.a]; })() : null;
+        __month();
+        return { rawBefore, raw, a, T, road: mb.fix27530?.road || 0, ended: !s.job, yd };
+      });
+      note('6. ' + JSON.stringify(r));
+      check(!r.error && r.raw === true && Number.isFinite(r.a) && r.a === r.T - 600, '6. шаг открытия заводит якорь: monthlyBudget (тик + 1 без месяца) видит конец службы', r);
+      check(!r.error && r.road > 0 && r.ended, '6. monthlyBudget без дороги в месяц конца, месяц кончает службу', r);
+      check(!r.error && r.yd && r.yd[0] === r.yd[1], '6. день рождения ждёт окна (yearDue) — тот же якорь', r.yd);
+    }
+
+    // ---------- 7. Ревью: срок прошёл раньше — текст с нынешним возрастом ----------
+    {
+      const r = await ev(pg, () => {
+        __worker('police', { age: 63 }); delete s.prof533; __month();
+        const e = s.log.find(e => /^Конец службы · /.test(e.title));
+        return { job: !!s.job, text: e && e.text };
+      });
+      note('7. ' + JSON.stringify(r));
+      check(!r.error && !r.job && /60 лет, а вам уже 63 года/.test(r.text || '') && !/Вам исполнилось 60/.test(r.text || ''), '7. старое сохранение старше предела: «а вам уже 63 года»', r);
+    }
+
+    // ---------- 8. Ревью: «Уволиться в конце месяца» 353 в последний месяц службы — серая, одна запись ----------
+    {
+      const r = await ev(pg, () => {
+        __worker('soldier', { age: 50 }); s.birthMonth = s.clock.month; s.prof533 = { v: 533, a: s.clock.ticks - 600 };
+        let opts = null; const old = show; show = function (t, x, o, ...m) { opts = (o || []).map(z => ({ l: z.label, d: !!z.disabled })); return old.call(this, t, x, o, ...m); };
+        try { quitAsk2732(() => {}, () => {}); } finally { show = old; }
+        __close();
+        if (typeof quitLater353 === 'function') quitLater353();
+        const n0 = s.log.length; __month();
+        return { opts, titles: s.log.slice(0, s.log.length - n0).map(e => e.title), quit: !!s.w353?.quit };
+      });
+      note('8. ' + JSON.stringify(r));
+      check(!r.error && (r.opts || []).some(o => o.l === 'Уволиться в конце месяца' && o.d), '8. «Уволиться в конце месяца» — серая', r.opts);
+      check(!r.error && r.titles.some(t => /^Конец службы · /.test(t)) && !r.titles.some(t => /Заявление об уходе/.test(t)) && !r.quit, '8. одна запись «Конец службы», без «Заявление об уходе больше не нужно»', r.titles);
+    }
+
+    // ---------- 9. Ревью: круг моряка не сдвигается, когда заводится компания; планы не на рейс ----------
+    {
+      const r = await ev(pg, () => {
+        __worker('seafarer'); const t = s.clock.ticks, ring = () => [0, 1, 2, 3, 4, 5].map(k => sea533(t + k)?.on ? 1 : 0).join('');
+        const r1 = ring(), co = s.job.company18; delete s.job.company18; const r0 = ring(); s.job.company18 = co;
+        let at = t; while (!(sea533(at)?.on && sea533(at + 1)?.on && sea533(at + 2)?.on)) at++;
+        const o = { a: () => ({ lead: at - t }), b: () => ({ lead: at - t + 3 }), quit: () => ({ lead: at - t }) }; wrapSea533(o, () => 6, () => 2);
+        return { r1, r0, a: o.a(), b: o.b(), quit: o.quit() };
+      });
+      note('9. ' + JSON.stringify(r));
+      check(!r.error && r.r1 === r.r0, '9. круг рейсов — без company18', r);
+      check(!r.error && r.a === null && r.b && r.quit, '9. свой план, чей шаг со всеми сдвигами в рейсе, не задумывается', r);
+    }
+
+    // ---------- 10. Ревью: пенсия за выслугу 488 через конец службы — прогноз = факт (своя жизнь: в той же странице
+    // повторные дни рождения после телепортации возраста сбивают налог с процентов 294 в прогнозе — и без 533) ----------
+    {
+      const P10 = await page(browser, { country: 'ru', seed: 431 }); await P10.pg.evaluate(EXTRA);
+      const r = await ev(P10.pg, () => {
+        __worker('soldier', { age: 49 }); s.cash = c().cost * 3; if (typeof thought277 !== 'undefined') thought277.auto.base = 0;
+        s.birthMonth = (s.clock.month + 3) % 12;
+        __month();
+        const z = s.prof488; if (!z || !z.m) return { error: 'нет s.prof488' };
+        z.m.ru = z.m.ru || {}; z.m.ru.soldier = (z.m.ru.soldier || 0) + 240; z.y0 = z.y0 || {}; z.y0.ru = s.year - 25;
+        const F = forecast27514(6), fact = [], pen = [], rand = Math.random; Math.random = __calm(rand);
+        try { for (let k = 0; k < 6; k++) { __month(); fact.push(Math.round(s.cash)); pen.push(Math.round(s.prof488?.gv || 0)); } } finally { Math.random = rand; }
+        const e = s.log.find(e => /^Конец службы · /.test(e.title));
+        return { F: F.map(f => Math.round(f.cash)), fact, pen, text: e && e.text, bad: __bad() };
+      });
+      const diffs = (r.F || []).map((f, i) => f - r.fact[i]);
+      note('10. ' + JSON.stringify({ diffs, pen: r.pen, text: r.text }));
+      check(!r.error && diffs.length === 6 && diffs.every(d => Math.abs(d) <= 2), '10. прогноз = факт через конец службы с пенсией за выслугу (разница ' + diffs.join(', ') + ')', r);
+      check(!r.error && (r.pen || []).slice(2).every(v => v > 0) && /пенсия за выслугу/.test(r.text || ''), '10. пенсия пришла в месяц конца службы, запись о ней', r);
+      // Продолжение 274 за взрослого сына-военного: якорь новой жизни — по её возрасту, сроку и месяцу.
+      const c = await ev(P10.pg, () => {
+        const k = __kid(30, 'm'); k.bio27.job = { title: 'Военнослужащий по контракту', profession: 'soldier', months: 120, incomeRatio: 1 };
+        window.lifeStored274 = () => true; window.packFirstWrite274 = () => {};
+        s.dead = true; s.ending = 'x'; log('Последняя запись', 'x', 'Конец', true); estateObserve58();
+        const ok = continueAs274(k.id), am = s.age * 12 + ((s.clock.month - (s.birthMonth ?? 0)) % 12 + 12) % 12;
+        return { ok, am, a: s.prof533?.a, expect: s.clock.ticks - am, job: s.job?.professionId || null, left: s.job ? due533(s.job) - s.clock.ticks : null, age: s.age };
+      });
+      note('10. продолжение: ' + JSON.stringify(c));
+      check(!c.error && c.ok && c.a === c.expect && c.job === 'soldier' && c.left === 12 * 50 + 1 - c.am, '10. продолжение 274: якорь новой жизни и срок службы сына (до 50 лет)', c);
+      check(!P10.errors.length, '10. ошибок страницы нет', P10.errors.slice(0, 3));
+      await P10.ctx.close();
+    }
+
+    // ---------- 11. Ревью: той же профессии в другой стране — предел той страны; отрисовка не пишет ----------
+    {
+      const r = await ev(pg, () => {
+        __worker('soldier', { age: 55 }); s.job.workplace = { country: 'us', city: 'Нью-Йорк' };
+        const why = (jobEligibility16({ profession: 'soldier', country: 'ru', title: 'Военнослужащий' }).why || []).join(' / ');
+        __worker('seafarer'); while (!sea533(s.clock.ticks)?.on) __month();
+        render(); const a = SNAP(), stop = __rand();
+        try { render(); monthlyBudget(); forecast27514(6); heroAway416(); week276(); jobHours27516(); } finally { var n = stop(); }
+        render(); const b = SNAP();
+        return { why, same: a === b, diff: a === b ? null : __diff(a, b), n };
+      });
+      note('11. ' + JSON.stringify(r));
+      check(!r.error && /Предельный возраст на этой работе в России — 50 лет/.test(r.why), '11. своя работа той же профессии в другой стране — предел страны вакансии', r.why);
+      check(!r.error && r.same && r.n === 0, '11. отрисовка, прогноз и неделя не пишут в s и не тратят Math.random', r);
     }
     check(!errors.length, 'ошибок страницы нет', errors.slice(0, 3));
     await ctx.close();
