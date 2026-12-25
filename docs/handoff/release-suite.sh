@@ -508,6 +508,11 @@ run verify505_college.inf node tools/verify505_college.js
 run verify505_college env INF=off node tools/verify505_college.js
 run verify506_college.inf node tools/verify506_college.js
 run verify506_college env INF=off node tools/verify506_college.js
+# 521 «Интересы и вкусы», 522 «Кино и книги вместе» — с индексом и INF=off.
+run verify521_interests.inf node tools/verify521_interests.js
+run verify521_interests env INF=off node tools/verify521_interests.js
+run verify522_films.inf node tools/verify522_films.js
+run verify522_films env INF=off node tools/verify522_films.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
