@@ -524,6 +524,12 @@ run verify523_rel.inf node tools/verify523_rel.js
 run verify523_rel env INF=off node tools/verify523_rel.js
 run verify524_people.inf node tools/verify524_people.js
 run verify524_people env INF=off node tools/verify524_people.js
+run verify509_album.inf node tools/verify509_album.js
+run verify509_album env INF=off node tools/verify509_album.js
+run verify510_media.inf node tools/verify510_media.js
+run verify510_media env INF=off node tools/verify510_media.js
+run verify511_staff.inf node tools/verify511_staff.js
+run verify511_staff env INF=off node tools/verify511_staff.js
 run bench node tools/save_bench.js 40 3
 run audit python3 tools/text_audit.py
 echo DONE >> $out/summary.txt
