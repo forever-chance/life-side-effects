@@ -31,7 +31,9 @@ function inCc533(cc){try{return typeof inCountry27536==='function'?inCountry2753
 const Z533={endT:null};
 
 // ---------- 1. Предельный возраст ----------
-function jobCc533(j){return j?.workplace?.country||s?.country;}
+// 533 ревью: предел — закон страны работодателя; у удалённой работы 336 место работы — страна жительства, работодатель —
+// remote336.emp (emp336 — только чтение).
+function jobCc533(j){try{if(j&&typeof emp336==='function')return emp336(j);}catch(e){}return j?.workplace?.country||s?.country;}
 function lim533(pid,cc){try{const r=limit533[cc];const v=r?r[pid]:null;return Number.isFinite(v)&&v>0?v:null;}catch(e){return null;}}
 function kind533(pid){return cfg533.fly.includes(pid)?'fly':cfg533.svc.includes(pid)?'svc':null;}
 // 533 ревью: день рождения, который ждёт окна (yearDue), — возраст ещё прежний, а месяц уже месяц рождения (как ageM334).
@@ -74,11 +76,13 @@ if(typeof transformLife274==='function'){
  const b=transformLife274;
  transformLife274=function(F,...rest){
   const out=b.call(this,F,...rest);
-  try{if(F&&typeof F==='object'){delete F.prof533;seed533(F);}}catch(e){console.error(e);}
+  try{if(on533()&&F&&typeof F==='object'){delete F.prof533;seed533(F);}}catch(e){console.error(e);}
   return out;
  };
 }
-// Тик, с которого работы нет: месяц после дня рождения, в который исполнилось L лет (в тот месяц зарплата ещё есть).
+// Тик, с которого работы нет: ход месяца, который идёт после дня рождения (день рождения — в конце хода, месяц на экране
+// становится месяцем рождения). Как «Другой ритм» 283: последняя зарплата — за месяц, в конце которого исполнилось L лет;
+// месяц рождения, который на экране после дня рождения, — уже без неё (533 ревью: прежний комментарий говорил обратное).
 function due533(j){
  j=j||s?.job;if(!j)return null;
  const L=lim533(j.professionId,jobCc533(j));if(!L)return null;
@@ -308,15 +312,26 @@ function wrapSea533(obj,lead,shift){
   };
  }
 }
-window.wrapSea533=wrapSea533;
-try{if(typeof cands385==='object')wrapSea533(cands385,()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.lead:6,6),()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.shift:2,2));}catch(e){console.error(e);}
-try{if(typeof cands412==='object')wrapSea533(cands412,()=>6,()=>fin533(typeof plans412Cfg==='object'?plans412Cfg.shift:2,2));}catch(e){console.error(e);}
-if(typeof plan482==='function'){
- const b=plan482;
- plan482=function(z,...a){
-  try{if(on533()&&s?.job&&typeof plans385Cfg==='object'&&seaAll533(t533()+fin533(plans385Cfg.lead,6),fin533(plans385Cfg.shift,2)))return false;}catch(e){console.error(e);}
-  return b.call(this,z,...a);
+window.wrapSea533=wrapSea533;window.seaAll533=seaAll533;
+// У 500 те же обёртки уже стоят (cands385, cands412, plan482 зовут sea500 по имени) — рейс моряка дописывается в sea500,
+// а не вторым слоем обёрток (их проверяет verify500). Без 500 — свои обёртки.
+if(typeof sea500==='function'){
+ const b=sea500;
+ sea500=function(at,shift,...r){
+  if(b.call(this,at,shift,...r))return true;
+  try{return on533()&&seaAll533(at,shift);}catch(e){return false;}
  };
+ window.sea500=sea500;
+}else{
+ try{if(typeof cands385==='object')wrapSea533(cands385,()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.lead:6,6),()=>fin533(typeof plans385Cfg==='object'?plans385Cfg.shift:2,2));}catch(e){console.error(e);}
+ try{if(typeof cands412==='object')wrapSea533(cands412,()=>6,()=>fin533(typeof plans412Cfg==='object'?plans412Cfg.shift:2,2));}catch(e){console.error(e);}
+ if(typeof plan482==='function'){
+  const b=plan482;
+  plan482=function(z,...a){
+   try{if(on533()&&s?.job&&typeof plans385Cfg==='object'&&seaAll533(t533()+fin533(plans385Cfg.lead,6),fin533(plans385Cfg.shift,2)))return false;}catch(e){console.error(e);}
+   return b.call(this,z,...a);
+  };
+ }
 }
 // Режим без IndexedDB (storage304 'ls'): жизнь уже открыта до этого файла — якорь сразу.
 try{if(typeof s!=='undefined'&&s&&s.clock&&Array.isArray(s.people)&&s.people.length)seed533(s);}catch(e){console.error(e);}

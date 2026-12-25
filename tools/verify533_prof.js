@@ -268,11 +268,12 @@ const EXTRA = () => {
         const r1 = ring(), co = s.job.company18; delete s.job.company18; const r0 = ring(); s.job.company18 = co;
         let at = t; while (!(sea533(at)?.on && sea533(at + 1)?.on && sea533(at + 2)?.on)) at++;
         const o = { a: () => ({ lead: at - t }), b: () => ({ lead: at - t + 3 }), quit: () => ({ lead: at - t }) }; wrapSea533(o, () => 6, () => 2);
-        return { r1, r0, a: o.a(), b: o.b(), quit: o.quit() };
+        const v500 = typeof sea500 === 'function' ? [sea500(at, 2), sea500(at + 3, 2)] : null;
+        return { r1, r0, a: o.a(), b: o.b(), quit: o.quit(), v500 };
       });
       note('9. ' + JSON.stringify(r));
       check(!r.error && r.r1 === r.r0, '9. круг рейсов — без company18', r);
-      check(!r.error && r.a === null && r.b && r.quit, '9. свой план, чей шаг со всеми сдвигами в рейсе, не задумывается', r);
+      check(!r.error && r.a === null && r.b && r.quit && r.v500 && r.v500[0] === true && r.v500[1] === false, '9. свой план, чей шаг со всеми сдвигами в рейсе, не задумывается (и через sea500 обёрток 500)', r);
     }
 
     // ---------- 10. Ревью: пенсия за выслугу 488 через конец службы — прогноз = факт (своя жизнь: в той же странице
