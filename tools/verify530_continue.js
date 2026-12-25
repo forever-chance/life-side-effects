@@ -87,7 +87,10 @@ async function page(browser, { country = 'ru', seed = 530, age = '18', gender = 
     window.__cand = id => { const c = continueCandidates274().find(c => c.id === id); return c ? { label: c.label, disabled: c.disabled || '', minor: c.minor?.kind || null, order: c.order } : null; };
     window.__bad = () => { const bad = []; const seen = new WeakSet(); const walk = (o, p, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 60) return; seen.add(o); for (const k of Object.keys(o)) { if (d === 0 && ['log', 'eventAudit05', 'taskArchive05'].includes(k)) continue; const v = o[k]; if (typeof v === 'number' && !Number.isFinite(v)) bad.push(p + '.' + k); else if (v && typeof v === 'object') walk(v, p + '.' + k, d + 1); } }; walk(s, 's', 0); return bad; };
     // После продолжения: три месяца без ошибок.
-    window.__after = () => { const c0 = s.cash, sv = s.savings27545 || null; window.save = function () { return true; }; window.flushSave264 = function () {}; s.clock.running = false; for (let i = 0; i < 3; i++) __month(); render(); return { bad: __bad(), c0, svOk: !sv || Number.isFinite(sv.est) && Number.isFinite(sv.had), cash: s.cash, sav: !!sv, home: s.housing?.mode || null, age: s.age, dead: !!s.dead }; };
+    // Родня без причины: живой человек, которого игра считает роднёй (relative2757), а древо — нет (и не сводный).
+    window.__kinOdd = () => { const g = kinGraph274(s), out = []; for (const p of s.people) { if (p.alive === false || !(typeof relative2757 === 'function' && relative2757(p))) continue; if (kinRelation274(g, 'player', p.id)) continue; if (typeof stepVia530 === 'function' && stepVia530(g, 'player', p.id)) continue; out.push(p.name + ':' + p.role); } return out; };
+    window.__dups = () => { const ids = s.people.map(p => p.id); return ids.filter((id, i) => ids.indexOf(id) !== i || id === 'player'); };
+    window.__after = () => { const c0 = s.cash, sv = s.savings27545 || null, odd0 = __kinOdd(), dup0 = __dups(); window.save = function () { return true; }; window.flushSave264 = function () {}; s.clock.running = false; for (let i = 0; i < 3; i++) __month(); render(); return { bad: __bad(), c0, svOk: !sv || Number.isFinite(sv.est) && Number.isFinite(sv.had), cash: s.cash, sav: !!sv, home: s.housing?.mode || null, age: s.age, dead: !!s.dead, odd0, odd: __kinOdd(), dup: [...dup0, ...__dups()] }; };
     window.SNAP = () => JSON.stringify(s, (k, v) => (k === 'choiceActive' || k === 'savedAt') ? undefined : (typeof v === 'number' && !Number.isFinite(v) ? 'N:' + v : v));
   }, [seed, country, age, gender]);
   return { pg, ctx, errors };
@@ -183,6 +186,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(r.ggf && /Прадедушка/.test(r.ggf.label) && /меньше года/.test(r.ggf.disabled), '2. прадед в 99 — в списке серой строкой с причиной', r.ggf);
       check(r.ok && /^Внучка$/.test(r.D || '') && r.mum && r.mum[0] === 'Ребенок' && r.mum[1] === 'Дочь' && r.bro === 'Внук' && r.from === 'Внучка', '2. продолжение за бабушку: умершая — «Внучка», мама — «Дочь», брат — «Внук»', r);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash) && r.after.sav && r.after.svOk && Number.isFinite(r.after.c0) && r.after.c0 > 0 && r.after.home && !r.after.dead, '2. после продолжения: сбережения 27545 (деньги на счёте), жильё, три месяца без NaN', r.after);
+      check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '2. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '2. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -208,6 +212,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(!r.sil, '3. жена брата с близостью ниже порога — не в списке', r.sil);
       check(r.ok && /^Тётя мужа$/.test(r.D || '') && r.nep && r.nep[0] === 'Партнер' && r.nep[1] && r.gn && r.gn[1] === 'Сын', '3. продолжение: умершая — «Тётя мужа», племянник — муж, внучатый племянник — «Сын»', r);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash) && r.after.sav && r.after.svOk && r.after.c0 > 0, '3. после продолжения: сбережения 27545 (деньги на счёте), три месяца без NaN', r.after);
+      check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '3. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '3. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -230,6 +235,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(!r.error && r.gn && /Внучатый племянник/.test(r.gn.label) && r.gn.minor === 'parent', '4. внучатый племянник 6 лет — в списке, будет жить у родителя', r.error || r.gn);
       check(r.ok && /Двоюродная бабушка/.test(r.D || '') && r.par[0] === 'Отец' && r.par[1] === 'Мать' && r.home === 'parents', '4. продолжение: умершая — «Двоюродная бабушка», живёт с родителями', r);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash) && !r.after.sav && r.after.c0 === 0, '4. ребёнку сбережений 27545 нет (деньги — у родителей), три месяца без NaN', r.after);
+      check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '4. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '4. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -248,6 +254,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
         const D = s.people.find(p => p.died274), sm = s.people.find(p => p.id === ids.sm), dad = s.people.find(p => p.id === ids.dad), bro = s.people.find(p => p.id === ids.bro);
         out.D = D ? [D.role, __lab(D), D.kin274] : null; out.sm2 = sm ? [sm.role, __lab(sm)] : null; out.dad = dad ? __lab(dad) : null;
         out.bro = bro ? [bro.role, __lab(bro), bro.bond, !!bro.inherited274] : null; out.from = s.continuedFrom274?.label;
+        out.first = (s.log.find(e => e.title === 'История семьи продолжается') || {}).text || ''; out.dos = s.dossier87?.continuedFrom274?.label || null;
         out.after = __after();
         return out;
       }, ids);
@@ -255,8 +262,10 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(!r.error && r.life === 'Сводный брат', '5. подпись в жизни — «Сводный брат»', r.error || r.life);
       check(r.ss && r.ss.label === 'Сводный брат' && !r.ss.disabled && !r.smCand, '5. сводный брат — в списке продолжения, мачеха — нет', [r.ss, r.smCand]);
       check(r.ok && r.D && r.D[1] === 'Сводная сестра' && r.from === 'Сводная сестра' && r.sm2 && r.sm2[1] === 'Мать' && r.dad === 'Отчим', '5. продолжение: умершая — «Сводная сестра», его мать — «Мать», папа умершей — «Отчим»', r);
+      check(r.ok && /^Сводная сестра — /.test(r.first || '') && (r.dos == null || r.dos === 'Сводная сестра'), '5. первая запись «История семьи продолжается» и досье — «Сводная сестра — …», а не «Родственник»', [r.first && r.first.slice(0, 80), r.dos]);
       check(r.bro && r.bro[1] === 'Сводный брат' && r.bro[0] === 'Родственник' && r.bro[2] >= 25 && !r.bro[3], '5. брат умершей — тоже «Сводный брат» с близостью дальней родни', r.bro);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash) && r.after.sav && r.after.svOk && r.after.c0 > 0, '5. сбережения 27545, три месяца без NaN', r.after);
+      check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '5. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '5. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }
@@ -279,6 +288,7 @@ async function fam(browser, o = {}) { const P = await page(browser, o); const id
       check(!r.error && r.c && r.c.label === 'Двоюродная сестра' && !r.c.disabled, '6. двоюродная сестра — в списке продолжения', r.error || r.c);
       check(r.ok && r.D === 'Двоюродный брат' && r.aunt === 'Мать', '6. продолжение: умерший — «Двоюродный брат», тётя — «Мать»', r);
       check(r.after && !r.after.bad.length && Number.isFinite(r.after.cash), '6. три месяца без NaN', r.after);
+      check(r.after && !r.after.dup.length && !r.after.odd0.length && !r.after.odd.length, '6. людей не стало вдвое, родни без причины по древу нет (сразу и через три месяца)', r.after && { dup: r.after.dup, odd0: r.after.odd0, odd: r.after.odd });
       check(!errors.length, '6. ошибок нет', errors.slice(0, 3));
       await ctx.close();
     }

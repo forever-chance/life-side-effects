@@ -121,7 +121,20 @@ if(B530.transformLife274)transformLife274=function(F,O,R,deceasedId,...rest){
    if(old===R.id||kinRelation274(g,R.id,old)||!stepVia530(g,R.id,old))continue;
    const label=stepLabel530(q);
    q.role='Родственник';q.kin274=label;
-   if(q.id===deceasedId){if(F.continuedFrom274)F.continuedFrom274.label=label;continue;}
+   if(q.id===deceasedId){
+    // Первая запись новой жизни, сведения досье и continuedFrom274 записаны внутри прежнего transformLife274 с подписью
+    // «Родственник» (древо сводную сестру не видит): подпись — та же, что в карточке.
+    if(F.continuedFrom274)F.continuedFrom274.label=label;
+    if(F.dossier87?.continuedFrom274)F.dossier87.continuedFrom274.label=label;
+    const e=(F.log||[]).find(e=>e&&e.title==='История семьи продолжается'),was='Родственник — '+q.name+' — ';
+    if(e&&String(e.text||'').startsWith(was)){
+     const text=e.text,next=label+' — '+q.name+' — '+text.slice(was.length);
+     e.text=next;
+     const copy=e.timeline88Id!=null?F.timeline88?.events?.[e.timeline88Id]:null;
+     if(copy&&copy.text===text)copy.text=next;
+    }
+    continue;
+   }
    delete q.inherited274;
    const j=k=>Math.round((h530(k+'|'+q.id+'|'+(O.saveId||''))-.5)*2*C530.stepJit);
    q.bond=clamp530(C530.stepClose+j('b'),10,95);q.lastBond=q.bond;
