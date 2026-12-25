@@ -16,11 +16,16 @@
 
 const B508 = {};
 for (const k of ['autonomousMonth', 'hazard312', 'layoffRisk231', 'transport16', 'commuteMinutes', 'vehicleCost56', 'schedule23', 'rtoStart336',
- 'childWeek27526', 'gradeTerm', 'facts391', 'cityLine453', 'candidateList2771', 'still2771', 'acts2771', 'transformLife274'])
+ 'childWeek27526', 'gradeTerm', 'facts391', 'cityLine453', 'candidateList2771', 'still2771', 'acts2771', 'transformLife274',
+ 'parentHealthNews143', 'diagNeed27578', 'snap461', 'yearSummary277'])
  B508[k] = typeof window[k] === 'function' ? window[k] : null;
 const C508 = cfg508, X508 = T508;
 const Z508 = { ep: { k: null, v: null } };
 try { if (typeof cfg478 === 'object' && Array.isArray(cfg478.key) && !cfg478.key.includes('crisis508')) cfg478.key.push('crisis508'); } catch (e) {}
+// 508 по решению ведущего: «Эпидемия · Страна» и «Карантин · Страна» — обязательные (источник crisis508m): годовой предел
+// режиссёра их не режет, запись о карантине приходит, даже если окно «Карантин» так и не открылось из-за очереди.
+try { if (typeof recordRules277 !== 'undefined') recordRules277.unshift(['must', { fn: 'crisis508m' }]); } catch (e) {}
+try { if (typeof cfg478 === 'object' && Array.isArray(cfg478.key) && !cfg478.key.includes('crisis508m')) cfg478.key.push('crisis508m'); } catch (e) {}
 
 function wd508() { try { return typeof navigator !== 'undefined' && !!navigator.webdriver; } catch (e) { return false; } }
 function on508() { try { return !wd508() || !!window.__crisis508On; } catch (e) { return true; } }
@@ -194,12 +199,61 @@ function rec508(title, text, src = 'crisis508') {
  try { log(title, text, 'Общая беда'); } finally { if (on) { const i = ctx277.lastIndexOf(src); if (i >= 0) ctx277.splice(i, 1); } }
  return !!s.log?.length && s.log[0] !== head;
 }
+// 508 по решению ведущего: уведомление о болезни (notice61 и пауза 275.63) — только о самых близких (close350). Остальные
+// болеют тихо: без уведомления, без просьбы о помощи в быту (diagNeed27578), без «Друг просит» 461 (snap461) — одной фразой
+// в «Итогах прожитого года» (s.crisis508.qi). Сама болезнь идёт как обычно: parentHealthMonth143 её и кончает.
+function near508(p) { try { return typeof close350 === 'function' && !!close350(p); } catch (e) { return false; } }
+function quiet508(p) { const H = p?.parentHealth143; return !!(p?.crisis508?.q && H && H.crisis508 && H.name === C508.ill.name && H.status === 'active'); }
 function sickPerson508(p, why) {
  const t = fin508(s.clock.ticks), row = (typeof parentDiagnoses143 !== 'undefined' ? parentDiagnoses143 : []).find(r => r[0] === C508.ill.name);
  const [name, , min, max] = row || [C508.ill.name, 0, 1, 3];
  p.parentHealth143 = { kind: 'illness', name, status: 'active', due: t + min + Math.floor(h508('due|' + p.id + '|' + t) * (max - min + 1)), crisis508: why || 'epi' };
+ if (!near508(p)) {
+  (p.crisis508 ??= {}).q = 1;
+  const z = s.crisis508;
+  if (z) { (z.qi ??= []).push({ t, id: p.id }); if (z.qi.length > 30) z.qi.splice(0, z.qi.length - 30); }
+  return;
+ }
  try { if (typeof parentHealthNews143 === 'function') parentHealthNews143(p, 'Поставили диагноз', name + '.'); } catch (e) { console.error(e); }
 }
+if (B508.parentHealthNews143) parentHealthNews143 = function (p, title, text, ...a) {
+ try {
+  if (p?.crisis508?.q && String(text ?? '').startsWith(C508.ill.name)) {
+   // Выздоровление тихо заболевшего: parentHealthMonth143 уже снял болезнь — дальше уведомления о нём обычные.
+   if (!quiet508(p)) delete p.crisis508.q;
+   return;
+  }
+ } catch (e) {}
+ return B508.parentHealthNews143.call(this, p, title, text, ...a);
+};
+if (B508.diagNeed27578) diagNeed27578 = function (p, ...a) {
+ try { if (quiet508(p)) return 0; } catch (e) {}
+ return B508.diagNeed27578.call(this, p, ...a);
+};
+if (B508.snap461) snap461 = function (p, ...a) {
+ const o = B508.snap461.call(this, p, ...a);
+ try { if (o && o.il && quiet508(p)) return { ...o, il: 0 }; } catch (e) {}
+ return o;
+};
+// Фраза «Итогов прожитого года» (только чтение): кто болел тихо за последние 12 месяцев.
+function yearLine508() {
+ const z = s?.crisis508; if (!z || !Array.isArray(z.qi) || !z.qi.length) return '';
+ const t = fin508(s.clock.ticks), seen = new Set(), ps = [];
+ for (const e of z.qi) {
+  const d = t - fin508(e?.t, -99);
+  if (d < 0 || d >= 12 || seen.has(e.id)) continue;
+  seen.add(e.id); const p = (s.people || []).find(x => x.id === e.id); if (p) ps.push(p);
+ }
+ if (!ps.length) return '';
+ const Y = X508.year;
+ if (ps.length === 1) return fill508(Y.one, { N: ps[0].name }, ps[0].gender);
+ const names = ps.length > 3 ? ps.slice(0, 2).map(p => p.name).concat(Y.more) : ps.map(p => p.name);
+ return fill508(Y.many, { L: typeof listRu277 === 'function' ? listRu277(names) : names.join(', ') });
+}
+if (B508.yearSummary277) yearSummary277 = function (oldText, ...a) {
+ const text = B508.yearSummary277.call(this, oldText, ...a);
+ try { if (typeof text !== 'string' || !text || !live508()) return text; const ph = yearLine508(); return ph ? text + ' ' + ph : text; } catch (e) { return text; }
+};
 function illMonth508(z, st, t) {
  if (!st.epi) return;
  let n = 0;
@@ -208,7 +262,7 @@ function illMonth508(z, st, t) {
   const age = fin508(p.age);
   // 508 по проверке: уже есть болезнь в любом состоянии (деменция и сердце — «стабильно», рак — ремиссия) — не затирать.
   if (age < C508.ill.mid || p.parentHealth143?.kind || (p.crisis508 && p.crisis508.ill === st.epi.id)) continue;
-  const P = age >= C508.ill.old ? C508.ill.p.old : C508.ill.p.mid;
+  const P = age >= C508.ill.very ? C508.ill.p.very : age >= C508.ill.old ? C508.ill.p.old : C508.ill.p.mid;
   if (h508('ill|' + p.id + '|' + t) >= P) continue;
   (p.crisis508 ??= {}).ill = st.epi.id;
   sickPerson508(p, 'epi'); n++;
@@ -255,7 +309,7 @@ function month508() {
  const epi = st.epi?.id ?? null;
  if (epi !== z.epi) {
   if (z.epi != null && adult) rec508(...R.epiEnd);
-  if (epi != null && adult) rec508(fill508(R.epi[0], { C }), R.epi[1]);
+  if (epi != null && adult) rec508(fill508(R.epi[0], { C }), R.epi[1], 'crisis508m');
   z.epi = epi;
  }
  if (!!st.lock !== !!z.lock) {
@@ -263,10 +317,11 @@ function month508() {
    let tx = R.lock[1];
    if (lockHome508()) tx += R.lockRemote;
    if ((s.age >= 6 && s.age < 18) || kidsHome508(17)) tx += R.lockSchool;
-   rec508(fill508(R.lock[0], { C }), tx);
+   rec508(fill508(R.lock[0], { C }), tx, 'crisis508m');
   } else if (!st.lock && adult) rec508(...R.lockEnd);
   z.lock = !!st.lock;
  }
+ if (Array.isArray(z.qi)) z.qi = z.qi.filter(e => t - fin508(e?.t, -99) < 13);
  illMonth508(z, st, t);
  jobMonth508(z, st, t);
  winMonth508(z, st, t);
@@ -353,12 +408,17 @@ function openWin508(q) {
 window.openWin508 = openWin508;
 
 // ---------- Что видно ----------
+// 508 по решению ведущего: где строка города в одну строку с многоточием (ui453.css — до 1000 px, телефон в том числе),
+// беда — сразу после города, раньше месяца, погоды и праздника. Только экран: s не трогается.
+function narrow508() { try { return typeof matchMedia === 'function' && matchMedia('(max-width:1000px)').matches; } catch (e) { return false; } }
+function first508(line, p) { const i = String(line).indexOf(' · '); return i < 0 ? line + ' · ' + p : line.slice(0, i) + ' · ' + p + line.slice(i); }
+window.narrow508 = narrow508;
 if (B508.cityLine453) cityLine453 = function (...a) {
  const line = B508.cityLine453.apply(this, a);
  try {
   if (!line || !live508()) return line;
   const st = here508(), L = X508.line, p = st.lock ? L.lock : st.epi ? L.epi : st.rec ? L.rec : '';
-  return p ? line + ' · ' + p : line;
+  return p ? (narrow508() ? first508(line, p) : line + ' · ' + p) : line;
  } catch (e) { return line; }
 };
 if (B508.facts391) facts391 = function (cc, o = {}, ...a) {

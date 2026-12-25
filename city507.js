@@ -186,12 +186,17 @@ function parts507(st) {
  if (H && st.fashion.some(e => e.area === H.id)) out.push(L.fashion);
  return out;
 }
+// 508 по решению ведущего: где строка города в одну строку с многоточием (ui453.css — до 1000 px, телефон в том числе),
+// новости города — сразу после города, раньше месяца, погоды и праздника (беда 508 встанет ещё раньше). Только экран.
+function narrow507() { try { return typeof matchMedia === 'function' && matchMedia('(max-width:1000px)').matches; } catch (e) { return false; } }
 if (B507.cityLine453) cityLine453 = function (...a) {
  const line = B507.cityLine453.apply(this, a);
  try {
   if (!line || !live507()) return line;
   const p = parts507(here507()).slice(0, 2);
-  return p.length ? line + ' · ' + p.join(' · ') : line;
+  if (!p.length) return line;
+  const i = narrow507() ? line.indexOf(' · ') : -1;
+  return i < 0 ? line + ' · ' + p.join(' · ') : line.slice(0, i) + ' · ' + p.join(' · ') + line.slice(i);
  } catch (e) { return line; }
 };
 function rows507(st) {

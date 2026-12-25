@@ -13,6 +13,10 @@
 //  8. По проверке: деменция не затирается, 59 лет — предел потери работы, штат вашего дела, «навещать» — не того, с кем
 //     живёте, и без процента, если заразить нельзя; бензин в карантин; спад не множится дважды с 507; ушедший из школы 452.
 //  9. Машина в карантин: бензин на дорогу 0, прогноз = факт через конец карантина.
+// 10. Решение ведущего: болезнь не самых близких — тихо (без уведомления, просьбы о помощи, «Друг просит»), строка в итогах
+//     года, parentHealthMonth143 её кончает; шанс в месяц по возрасту — 70+ за эпидемию около 15–20%.
+// 11. «Эпидемия» и «Карантин» — обязательные: пишутся и при полном годовом пределе режиссёра.
+// 12. Строка города: до 1000 px беда и новости города — сразу после города, на широком экране — в конце.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const D = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -163,6 +167,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     if (want(4)) {
       const r = await ev(pg, () => {
         const ym = __ym(); window.__epi508 = { a: ym - 1, b: ym + 12, la: ym + 50, lb: ym + 51 };
+        const keep4 = { ...cfg508.ill.p, job: cfg508.job.p.epi };
         cfg508.ill.p.old = 1; cfg508.job.p.epi = 1;
         const M = s.people.find(p => p.alive && p.role === 'Мать'); if (!M) return { nomom: 1 };
         M.age = 72; M.country = s.country; delete M.parentHealth143; delete M.crisis508;
@@ -175,7 +180,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         __month();
         const ill = M.parentHealth143, job = B.bio27 ? B.bio27.job : B.agency55?.job;
         const recs = s.log.slice(0, 12).map(e => e.title);
-        cfg508.ill.p.old = .05; cfg508.job.p.epi = .02;
+        Object.assign(cfg508.ill.p, { old: keep4.old, very: keep4.very, mid: keep4.mid }); cfg508.job.p.epi = keep4.job;
         return { ill: ill?.name, why: ill?.crisis508, job: job || null, occ: B.occupation, recs, name: B.name };
       });
       check(r && r.ill === 'Тяжёлая пневмония' && r.why === 'epi', '4. пожилой маме в эпидемию — тяжёлая пневмония', r);
@@ -238,8 +243,8 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
     if (want(8)) {
       const r = await ev(pg, () => {
         __close(); const ym = __ym(); window.__epi508 = { a: ym - 1, b: ym + 12, la: ym - 1, lb: ym + 6 };
-        const keep = { old: cfg508.ill.p.old, mid: cfg508.ill.p.mid, job: cfg508.job.p.epi, max: cfg508.ill.max, jmax: cfg508.job.max };
-        cfg508.ill.p.old = 1; cfg508.ill.p.mid = 1; cfg508.job.p.epi = 1; cfg508.ill.max = 9; cfg508.job.max = 9;
+        const keep = { old: cfg508.ill.p.old, very: cfg508.ill.p.very, mid: cfg508.ill.p.mid, job: cfg508.job.p.epi, max: cfg508.ill.max, jmax: cfg508.job.max };
+        cfg508.ill.p.old = 1; cfg508.ill.p.very = 1; cfg508.ill.p.mid = 1; cfg508.job.p.epi = 1; cfg508.ill.max = 9; cfg508.job.max = 9;
         const M = s.people.find(p => p.alive && p.role === 'Мать'), F = s.people.find(p => p.alive && p.role === 'Отец');
         if (!M || !F) return { noparents: 1 };
         for (const p of [M, F]) { p.country = s.country; delete p.crisis508; delete p.parentHealth143; }
@@ -255,7 +260,7 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
         try { __month(); } finally { bzOwned272 = keepOwned; }
         const out = { dem: M.parentHealth143?.name, fJob: !!(F.bio27 ? F.bio27.job : F.agency55?.job), bJob: !!(B.bio27 ? B.bio27.job : B.agency55?.job), bIn, bCr: B.crisis508 || null };
         __month(); out.bLost = !(B.bio27 ? B.bio27.job : B.agency55?.job); // контроль: вне штата — теряет
-        Object.assign(cfg508.ill.p, { old: keep.old, mid: keep.mid }); cfg508.job.p.epi = keep.job; cfg508.ill.max = keep.max; cfg508.job.max = keep.jmax;
+        Object.assign(cfg508.ill.p, { old: keep.old, very: keep.very, mid: keep.mid }); cfg508.job.p.epi = keep.job; cfg508.ill.max = keep.max; cfg508.job.max = keep.jmax;
         // Окно: родитель, с которым вы живёте, — не «навещать»; родитель моложе 60 — без процента, визит обходится.
         const h0 = JSON.stringify(s.housing); s.housing.mode = 'parents'; s.housing.occupant = M.id;
         out.livesWith = parent508()?.id === M.id;
@@ -309,6 +314,78 @@ const near = (F, f, tol = 2) => Array.isArray(F) && Array.isArray(f) && F.length
       check(r && r.vLock && r.vLock.variable === 0 && r.vLock.total === 10 && r.vFree.total === 15, '8. бензин на дорогу до работы в карантин не тратится', r && [r.vLock, r.vFree]);
       check(r && (!r.rec || Math.abs(r.rec.l507 - r.rec.lb) < 1e-12 && r.rec.l508 > r.rec.lb0), '8. спад: при живом 507 сокращения второй раз не множатся, без 507 — 508 множит', r && r.rec);
       check(r && r.left && r.left.g1 === r.left.g0, '8. ушёл из школы 452 — оценки в карантин не меняются', r && r.left);
+    }
+    // ---------- 10. Решение ведущего: тихая болезнь не самых близких; шанс по возрасту ----------
+    if (want(10)) {
+      const r = await ev(pg, () => {
+        __close(); const ym = __ym(); window.__epi508 = { a: ym - 1, b: ym + 12, la: ym + 50, lb: ym + 51 };
+        if (!s.crisis508) __month(); // первый месяц 508 — снимок
+        const keep = { ...cfg508.ill.p, max: cfg508.ill.max, job: cfg508.job.p.epi };
+        const tiers = { p: { ...cfg508.ill.p }, very: cfg508.ill.very };
+        cfg508.ill.p.old = 1; cfg508.ill.p.very = 1; cfg508.ill.p.mid = 1; cfg508.ill.max = 9; cfg508.job.p.epi = 0;
+        const M = s.people.find(p => p.alive && p.role === 'Мать'); if (!M) return { nomom: 1 };
+        M.age = 74; M.country = s.country; delete M.parentHealth143; delete M.crisis508;
+        const F = person('Друг', 72, 'f', s.country); F.bond = 55; if (F.inner) { F.inner.bond = 55; F.inner.affection = 55; } F.city18 = residenceCity(); s.people.push(F);
+        const inCircle = circle508().includes(F), close = close350(F);
+        const t = s.clock.ticks + 1; __month();
+        const N = life61().notices, fN = N.filter(n => n.personId === F.id).length, mN = N.filter(n => n.personId === M.id && n.created === t).length;
+        const out = { name: F.name, inCircle, close, fIll: F.parentHealth143?.name, q: F.crisis508?.q, fN, mN, mIll: M.parentHealth143?.name, mQ: M.crisis508?.q || 0 };
+        out.need = diagNeed27578(F); out.needBase = B508.diagNeed27578(F);
+        out.il = snap461(F).il; out.ilBase = B508.snap461(F).il;
+        out.line = yearLine508();
+        try { out.sum = yearSummary277(''); } catch (e) { out.sum = 'ошибка: ' + e.message; }
+        // Болезнь кончается обычным путём parentHealthMonth143 — без уведомления, флаг снимается.
+        if (!F.parentHealth143) return out;
+        F.parentHealth143.due = s.clock.ticks; const R = Math.random; Math.random = () => 0;
+        try { parentHealthMonth143(); } finally { Math.random = R; }
+        out.after = { ph: F.parentHealth143 || null, q: F.crisis508?.q || 0, fN: life61().notices.filter(n => n.personId === F.id).length };
+        // Шанс в месяц растёт с возрастом (решение ведущего: около 15–20% людей 70+ за эпидемию).
+        Object.assign(cfg508.ill.p, { old: keep.old, very: keep.very, mid: keep.mid }); cfg508.ill.max = keep.max; cfg508.job.p.epi = keep.job;
+        out.tiers = tiers;
+        const P = (age, mo) => { const p = cfg508.ill.p; const x = age >= cfg508.ill.very ? p.very : age >= cfg508.ill.old ? p.old : p.mid; return 1 - Math.pow(1 - x, mo); };
+        out.share = { m60: P(65, 18), m70: P(75, 18), m80: P(85, 18) };
+        return out;
+      });
+      check(r && r.inCircle && !r.close && r.fIll === 'Тяжёлая пневмония' && r.q === 1, '10. подруга 72 лет (близость 55) в круге, не из самых близких — болеет тихо', r);
+      check(r && r.fN === 0 && r.mN >= 1 && r.mIll === 'Тяжёлая пневмония' && !r.mQ, '10. уведомление — только о маме, о подруге — нет (паузы 275.63 нет)', r);
+      check(r && r.need === 0 && r.il === 0 && r.ilBase === 1, '10. без просьбы о помощи в быту (diagNeed27578 — 0) и без «Друг просит» 461', r);
+      check(r && /Эпидемия задела и знакомых/.test(r.line) && r.line.includes(r.name) && /Эпидемия задела/.test(r.sum || ''), '10. строка в «Итогах прожитого года»', r && [r.line, r.sum]);
+      check(r && r.after && r.after.ph === null && r.after.q === 0 && r.after.fN === 0, '10. parentHealthMonth143 кончает болезнь — без уведомления, флаг снят', r && r.after);
+      check(r && r.tiers && r.tiers.p.mid < r.tiers.p.old && r.tiers.p.old < r.tiers.p.very && r.share.m70 > .1 && r.share.m70 < .2 && r.share.m80 > .15 && r.share.m80 < .26 && r.share.m60 < .08, '10. шанс в месяц растёт с возрастом; 70+ за эпидемию — около 15–20%', r && [r.tiers, r.share]);
+    }
+    // ---------- 11. Решение ведущего: «Эпидемия» и «Карантин» приходят и при полном годовом пределе ----------
+    if (want(11)) {
+      const r = await ev(pg, () => {
+        __close(); delete s.crisis508; s.age = 30;
+        const ym = __ym(); window.__epi508 = { a: ym + 1, b: ym + 14, la: ym + 1, lb: ym + 5 };
+        __month();
+        __close(); s.clock.running = false; __room(); year277().n = 12;
+        const head = s.log[0]; advanceMonth(); if ($('#modal').open) closeModal(); s.pending = [];
+        const titles = []; for (const e of s.log) { if (e === head) break; titles.push(e.title); }
+        year277().n = 12; const blocked = !decide277('ordinary', 'Карантин · Россия', false, 'Общая беда') && decide277('must', 'Карантин · Россия', false, 'Общая беда');
+        return { titles, blocked, cls: recordClass277('Карантин · Россия', 'Общая беда', false, ['crisis508m']) };
+      });
+      check(r && r.titles.some(t => /^Эпидемия · /.test(t)) && r.titles.some(t => /^Карантин · /.test(t)) && r.blocked && r.cls === 'must', '11. при полном годовом пределе режиссёра «Эпидемия · Страна» и «Карантин · Страна» всё равно пишутся (обязательные)', r);
+    }
+    // ---------- 12. Решение ведущего: на узком экране беда и новости города — сразу после города ----------
+    if (want(12)) {
+      await pg.setViewportSize({ width: 390, height: 844 });
+      const r = await ev(pg, () => {
+        __close(); const ym = __ym(); window.__epi508 = { a: ym - 1, b: ym + 12, la: ym - 1, lb: ym + 6 };
+        const keepP = window.parts507, keepOn = window.__city507On;
+        window.__city507On = 1; parts507 = () => ['стройка у дома']; window.__ui453On = 1;
+        const done = __rand(), before = SNAP();
+        const narrow = cityLine453(); render(); const shown = document.querySelector('.city453')?.textContent || '';
+        const still = before === SNAP(), rnd = done();
+        parts507 = keepP; window.__city507On = keepOn; window.__ui453On = 0; render();
+        return { narrow, shown, still, rnd, mm: narrow508() };
+      });
+      await pg.setViewportSize({ width: 1280, height: 900 });
+      const w = await ev(pg, () => { const keepP = window.parts507, keepOn = window.__city507On; window.__city507On = 1; parts507 = () => ['стройка у дома']; const x = cityLine453(); parts507 = keepP; window.__city507On = keepOn; return { x, mm: narrow508() }; });
+      const n = r && String(r.narrow).split(' · ');
+      check(r && r.mm && n[1] === 'карантин' && n[2] === 'стройка у дома' && r.shown === r.narrow, '12. до 1000 px: «Город · карантин · стройка у дома · …» — беда первой после города', r);
+      check(r && r.still && r.rnd === 0, '12. строка города не пишет в s и не тратит Math.random', r);
+      check(w && !w.mm && /стройка у дома · карантин$/.test(w.x || ''), '12. на широком экране — как было: в конце строки', w);
     }
     // ---------- 9. Машина в карантин: бензин 0, прогноз = факт через конец карантина ----------
     if (want(9)) {
