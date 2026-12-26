@@ -358,10 +358,11 @@ async function page(browser, { country = 'eg', seed = 322, inf = process.env.INF
         reset(); __student('kr', 'bachelor', 'business', 3, false);
         const tmp = { country: 'kr', basis: 'work', work: true, workHours: 80, expires: s.clock.ticks + 1, source: 'tmp' }; x.permits.push(tmp);
         Object.assign(x.view, { country: 'kr', field: 'service', format: 'near', page: 0 }); x.marketKey = null; makeVacancies16();
-        const v = { ...x.vacancies.find(v => !v.trainee305), hours28: 30 };
+        const v = { ...(x.vacancies.find(v => !v.trainee305 && !jobEligibility16(v).why.length) || x.vacancies.find(v => !v.trainee305)), hours28: 30 }; /* 541: первая вакансия сервиса с 440 может требовать стаж или допуск */
         const ja = { id: id16('jobapp'), vacancy: v, status: 'accepted', probability: 1, roll: 0, interviewRoll: 0, expires: s.clock.ticks + 3 }; x.jobApplications.push(ja);
         { const g = gate276; gate276 = () => true; const t0 = toast; toast = () => {}; try { startJob16(ja.id); } finally { gate276 = g; toast = t0; } }
         x.permits = x.permits.filter(p => p !== tmp);
+        s.cash = 1e10; /* 541: без запаса аренда не платится, и учёба уходит в академический отпуск */
         const sp = x.permits.find(p => p.basis === 'study' && p.country === 'kr'); if (sp && s.job) sp.workAuth31 = { id: 't', profession: s.job.professionId, expires: s.clock.ticks + 100 };
         out.kr = { job: !!s.job, h: s.workHours, w0: permission16('kr', 'work') };
         __month(); apply322();

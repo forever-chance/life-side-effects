@@ -615,3 +615,5 @@ if(B474.fame443)fame443=function(t,...a){
  return out;
 };
 window.fameSport474=fameSport474;window.schools474=schools474;window.bestPub474=bestPub474;window.consent474=consent474;window.trialP474=trialP474;
+// 541: три названия проектов у спортсмена — приглашение коллеги и «Дополнительный проект» без заглушки.
+try{if(typeof circleProjects541==='object'&&typeof projectCatalog32==='object')for(const [id,list] of Object.entries(circleProjects541)){if(!projectCatalog32[id])projectCatalog32[id]=list.map(x=>x[0]).join('|');if(typeof projDone27522==='object')for(const [title,done] of list)if(!(title in projDone27522))projDone27522[title]=done;}}catch(e){console.error(e);}

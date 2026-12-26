@@ -50,14 +50,14 @@ const RICH = () => {
 if (require.main === module) (async () => {
   if (want(0)) {
     const ORD = require('./order_check');
-    const order = ORD.scripts(INDEX0), d = order.indexOf('fixes565-data.js'), j = order.indexOf('fixes565.js'), f90 = order.indexOf('fixes27590-data.js'), cur = order.indexOf('study558.js');
-    check(BASE || d > cur && j === d + 1 && f90 > j, '0. fixes565-data.js и fixes565.js — после study558.js (последних файлов сборок), перед fixes27590*.js', order.slice(d - 2, j + 2));
+    const order = ORD.scripts(INDEX0), d = order.indexOf('fixes565-data.js'), j = order.indexOf('fixes565.js'), f90 = order.indexOf('fixes27590-data.js'), cur = order.indexOf('fixes559.js');
+    check(BASE || d > cur && j === d + 1 && f90 > j, '0. fixes565-data.js и fixes565.js — после fixes559.js (последних файлов сборок), перед fixes27590*.js', order.slice(d - 2, j + 2));
     check(BASE || ORD.tail(order, j, f90), '0. order_check: после fixes565.js — только допустимые файлы');
     const raw = D('offline-assets.json'), off = JSON.parse(raw);
     check(BASE || ['fixes565.js', 'fixes565-data.js'].every(x => off.includes(x)) && JSON.stringify(off) === raw && JSON.stringify([...off].sort()) === JSON.stringify(off), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const ver = require('./lib/ver454');
     const cache = +(/life-offline-317\.(\d+)/.exec(D('offline-worker.js')) || [0, 0])[1];
-    check(BASE || ver.cache(D('offline-worker.js'), 435), '0. кэш life-offline-317.435 или новее', cache);
+    check(BASE || ver.cache(D('offline-worker.js'), 438), '0. кэш life-offline-317.438 или новее', cache);
     const b414 = /const build414=\{name:'(\d+)',title:'([^']*)',cache:'317\.(\d+)'\}/.exec(D('launch414-data.js'));
     check(BASE || b414 && +b414[1] >= 565 && +b414[3] === cache, '0. build414 — сборка 565 и новее, кэш как у offline-worker.js', b414 && b414[0]);
     check(BASE || /\['565','[^']+',/.test(D('ui453-data.js')), '0. «Что нового» 453: строка 565');

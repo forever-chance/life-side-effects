@@ -136,7 +136,7 @@ function fatBiz(T) {
     const text = fs.readFileSync(dl.file, 'utf8');
     let data = null; try { data = JSON.parse(text); } catch (e) {}
     check(/^life-side-effects-life-\d{4}-\d\d-\d\d(-[A-Za-z0-9]+)?\.json$/.test(dl.name), '1. имя файла с датой', dl.name);
-    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && /^4[2-9]\d$/.test(String(data.build)), '1. формат копии: номер игры (build414), оглавление, одна жизнь', data && { c: data.count, b: data.build });
+    check(!!data && data.format === 'life-side-effects' && data.version === 1 && data.count === 1 && data.lives.length === 1 && data.toc.length === 1 && +data.build >= 424 /* 541: без потолка 4xx */, '1. формат копии: номер игры (build414), оглавление, одна жизнь', data && { c: data.count, b: data.build });
     check(!!data && data.lives[0].saveId === A.id && data.toc[0].id === A.id && data.toc[0].sum === fp(JSON.stringify(data.lives[0])) && data.sum === fp(JSON.stringify(data.toc)), '1. жизнь A, суммы жизни и оглавления сходятся');
     check(!!data && /\n"lives":\[\n\{.*\}\n\]\n\}\n$/s.test(text) && text.split('\n').filter(l => l.startsWith('{"saveId"') || l.startsWith('{"')).length >= 1, '1. жизнь — одной строкой');
     // открытая жизнь — тоже, и сначала записывается

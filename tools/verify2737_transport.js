@@ -92,7 +92,7 @@ const ev = (pg, fn, arg) => pg.evaluate(fn, arg);
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), order = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
     const d = order.indexOf('fixes2737-data.js'), f = order.indexOf('fixes2737.js'), k = order.indexOf('forks306.js'), prev = order.indexOf('fixes27310.js');
     check(d > prev && f === d + 1 && f < k && require('./order_check').tail(order, f, k) /* 275.77, 275.75: общая проверка порядка */, '0. fixes2737-data.js и fixes2737.js — сразу после fixes27310.js, последними перед forks306.js');
-    check(/fixes2737\.js\?v=(273\.7|294\.3|3[4-9]\d|4\d\d)/ /* 477: и 4xx */.test(html) /* 349: и новее */ && /fixes2737-data\.js\?v=(273\.7|3[6-9]\d)/.test(html) /* 360: и новее */, '0. ?v=273.7 у файлов сборки');
+    check(/fixes2737\.js\?v=(273\.7|294\.3|3[4-9]\d|[45]\d\d)/ /* 477: и 4xx */.test(html) /* 349: и новее */ && /fixes2737-data\.js\?v=(273\.7|3[6-9]\d)/.test(html) /* 360: и новее */, '0. ?v=273.7 у файлов сборки');
     const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
     check(['fixes2737.js', 'fixes2737-data.js'].every(x => list.includes(x)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), '0. offline-assets.json: оба файла, одна строка, по алфавиту');
     const worker = fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8');

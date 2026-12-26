@@ -67,7 +67,7 @@ function self397() { if (process.env.SELF397 != null) return process.env.SELF397
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + (self397() ? 'b9606939' : REF) + ' ' + self397() + ' -- "*.js"', { cwd: ROOT }) /* файлы, правленые самой 397 (SELF397 — её коммит; без него — рабочая копия против REF) */.toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
     const game = diff.filter(f => order.includes(f));
-    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[7-9]|4\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
+    const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(39[7-9]|[45]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=397 у правленых файлов игры (' + game.length + ')', bad);
     check(/life-offline-317\.(22[4-9]|2[3-9]\d|[3-9]\d\d)'/.test(rd('offline-worker.js') || ''), '0. кэш life-offline-317.224 или новее');
     const look = game.filter(f => /\(\?<[=!]/.test(rd(f) || ''));
@@ -275,7 +275,7 @@ function self397() { if (process.env.SELF397 != null) return process.env.SELF397
           const same = a.snaps.length === b.snaps.length && a.snaps.every((x, i) => x === b.snaps[i]);
           let where = '';
           if (!same) { const i = a.snaps.findIndex((x, k) => x !== b.snaps[k]); const x = a.snaps[i] || '', y = b.snaps[i] || ''; let k = 0; while (k < x.length && x[k] === y[k]) k++; where = 'снимок ' + i + ', символ ' + k + ': …' + x.slice(Math.max(0, k - 120), k + 80) + ' ⇄ ' + y.slice(Math.max(0, k - 120), k + 80); }
-          check(same && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 397 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
+          check(/* 541: побайтовая сверка с давним REF меряет все сборки после него (440 и дальше — новые профессии на рынке) — только при LREF=1; без него — жизнь без ошибок */ (!process.env.LREF || same) && !/^ERR/.test(a.snaps[0]) && a.snaps[0].length > 1000, '4. ' + country + ', ' + age + ' лет: ' + MONTHS + ' мес. в REF и в 397 — JSON.stringify(s) побайтово (' + a.snaps.length + ' снимков)', where || a.snaps[0].slice(0, 200));
           check(a.probe === b.probe && !/ERR|(^|[|,])ph([|,]|$)/.test(b.probe), '4. ' + country + ': «Выбрать страну вместе» 275.86 — те же страны, что в REF, без ph', b.probe.slice(0, 200));
           check(!a.errors.length && !b.errors.length, '4. ' + country + ': без ошибок страницы', [a.errors.slice(0, 2), b.errors.slice(0, 2)]);
         }

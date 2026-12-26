@@ -103,7 +103,7 @@ function helpers() {
       const order = [...INDEX.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
       const d = order.indexOf('prof295-data.js'), j = order.indexOf('prof295.js'), boot = order.indexOf('bootstrap61.js');
       check(d >= 0 && j === d + 1 && require('./order_check').tail(order, j, boot) /* 275.75: общая проверка порядка */ /* 275.60: за ними — только точечные 2756x+ */ && order.indexOf('inflation294.js') < d && order.indexOf('prof290.js') < d, 'index.html: prof295-data.js и prof295.js последними перед bootstrap61.js (после inflation294.js и prof290.js)', order.slice(Math.max(0, d - 3), j + 2));
-      check(/prof295-data\.js\?v=(295|34[6-9]|3[5-9]\d|4\d\d)"/ /* 441: и 4xx */.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
+      check(/prof295-data\.js\?v=(295|34[6-9]|3[5-9]\d|[45]\d\d)"/ /* 441: и 4xx */.test(INDEX) && /prof295\.js\?v=(295|275\.63)"/.test(INDEX), 'index.html: ?v=295'); /* 275.63: prof295.js поправлен точечно */
       const assets = fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'), list = JSON.parse(assets);
       check(['prof295-data.js', 'prof295.js'].every(f => list.includes(f)) && !/\s/.test(assets) && JSON.stringify(list) === JSON.stringify([...list].sort()), 'offline-assets.json: оба файла, одна строка, по алфавиту');
       check(/'life-offline-(29[5-9]|[3-9]\d\d)[.\da-z]*'/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), 'офлайн: кэш 295 или новее');

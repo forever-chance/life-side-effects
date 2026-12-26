@@ -36,8 +36,8 @@ const injury315Profs={
 // 30–34, сильно по виду (Н); травмы, из-за которых не выходят на сцену больше месяца, — у танцоров несколько в год на
 // труппу из десяти (С); из-за травмы карьеру заканчивают примерно треть танцовщиков (Н).
 const injury315Kinds={
- dance:{end:[33,40],risk:[.02,.08],fit:65,teach:['choreographer','tutor'],teachTitle:'Педагог по танцу',near:['education','arts','service'],c:'С'},
- ballet:{end:[30,37],risk:[.025,.09],fit:70,teach:['choreographer','tutor'],teachTitle:'Педагог-репетитор балета',near:['education','arts','service'],c:'С'},
+ dance:{end:[33,40],risk:[.02,.08],fit:65,teach:['tutor','choreographer']/* 541: «Хореограф» 492 — постановщик, не педагог: сначала «Педагог по танцу» */,teachTitle:'Педагог по танцу',near:['education','arts','service'],c:'С'},
+ ballet:{end:[30,37],risk:[.025,.09],fit:70,teach:['tutor','choreographer']/* 541: «Хореограф» 492 — постановщик, не педагог: сначала «Педагог по танцу» */,teachTitle:'Педагог-репетитор балета',near:['education','arts','service'],c:'С'},
  sport:{end:[29,36],risk:[.025,.09],fit:75,teach:['coach','fitness','tutor'],teachTitle:'Детский тренер',near:['education','service','media'],c:'Н'},
  circus:{end:[33,42],risk:[.02,.08],fit:70,teach:['tutor'],teachTitle:'Педагог циркового жанра',near:['education','arts','service'],c:'Н'},
  stunt:{end:[38,48],risk:[.025,.08],fit:70,teach:['tutor'],teachTitle:'Постановщик трюков',near:['arts','education','service'],c:'Н'},

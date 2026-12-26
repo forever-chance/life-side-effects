@@ -60,7 +60,7 @@ const regCtx = src => { const c = vm.createContext({ window: { __pending360: ['k
     let es = ''; try { acorn.parse(rd('countries-registry.js') || '', { ecmaVersion: 2015 }); } catch (e) { es = e.message; }
     check(!BASE && !es, '0. countries-registry.js — без синтаксиса новее ES2015', es);
     const claude = rd('CLAUDE.md') || '';
-    check(/Текущая сборка — (3(5[7-9]|[6-9]\d)|4\d\d)/.test(claude) /* 358: и после 357 */ && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
+    check(/Текущая сборка — (3(5[7-9]|[6-9]\d)|[45]\d\d)/.test(claude) /* 358: и после 357 */ && /countryReady357/.test(claude) && /liveCountries357/.test(claude), '0. CLAUDE.md: 357 наверху и раздел «как включается новая страна»');
     check(!!rd('CHANGES-357.txt') && /country357-data\.js/.test(rd('tools/text_audit.py') || ''), '0. CHANGES-357.txt; country357-data.js — в LIVE_DATA text_audit');
   }
   // ---------- 1. Реестр ----------

@@ -332,8 +332,8 @@ async function ivf(browser) {
   // 9. Число эмбрионов — на одну жизнь: новая жизнь и открытие другой начинают с одного.
   const dr = await ev(pg, () => {
     draft287.embryos = 3; try { loadCharacter('нет-такой-жизни-287'); } catch (e) {} const load = draft287.embryos;
-    draft287.embryos = 2; try { start(); } catch (e) {} const st = draft287.embryos;
-    return { load, st };
+      draft287.embryos = 2; let err = ''; try { intro(); start(); } catch (e) { err = e.message; } const st = draft287.embryos; /* 541: новая жизнь — с экрана новой жизни, как у игрока */
+    return { load, st, err };
   });
   check(dr.load === 1 && dr.st === 1, 'число эмбрионов сбрасывается при start() и загрузке другой жизни', dr);
   check(!errors.length, 'ЭКО: без ошибок страницы', errors);

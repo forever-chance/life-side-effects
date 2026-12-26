@@ -140,8 +140,8 @@ const IDS = ['E0105', 'E0106', 'E0107', 'E0108', 'E0109', 'E0110', 'E0111', 'E01
       check(BASE || d >= 0 && d === j - 1 && order[d - 1] === 'events450.js' && j < f && ORD.tail(order, j, f), '0. events451-data.js и events451.js — сразу после events450.js, перед fixes27590*.js', order.slice(j - 2, j + 3));
       const off = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
       check(BASE || off.includes('events451.js') && off.includes('events451-data.js') && JSON.stringify(off) === JSON.stringify(off.slice().sort()), '0. offline-assets.json: файлы есть, порядок');
-      check(BASE || /life-offline-317\.(319|3[2-9]\d)/.test(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8')), '0. кэш 317.319 и новее');
-      check(BASE || /name:'(?:(45[1-9]|4[6-9]\d)|[5-9]\d\d)',title:'[^']+',cache:'317\.(319|3[2-9]\d)'/.test(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')), '0. build414 — 451 и новее');
+      check(BASE || require('./lib/ver454').cache(fs.readFileSync(path.join(ROOT, 'offline-worker.js'), 'utf8'), 319), '0. кэш 317.319 и новее'); /* 541: ver454 */
+      check(BASE || +(/name:'(\d+)'/.exec(fs.readFileSync(path.join(ROOT, 'launch414-data.js'), 'utf8')) || [0, 0])[1] >= 451, '0. build414 — 451 и новее'); /* 541: без потолка кэша */
       const src = BASE ? '' : fs.readFileSync(path.join(ROOT, 'events451.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       check(BASE || src && !/Math\.random/.test(src) && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без Math.random, lookbehind и верхних let/var');
       const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
