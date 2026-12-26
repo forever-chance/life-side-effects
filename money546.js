@@ -10,7 +10,7 @@
 // 4) Вложения II: ремонт своего жилья (renovate378) поднимает его цену; итоги 309 — вложения и ремонт.
 const B546={};
 for(const k of ['autonomousMonth','monthPath16','finishTask','renovate378','facts309','topic461','candidateList2771',
- 'still2771','acts2771','actionCatalog24','sysWhy456','payAt456','transformLife274'])if(typeof window[k]==='function')B546[k]=window[k];
+ 'still2771','acts2771','actionCatalog24','sysWhy456','prepWhy299','waitMonth461','transformLife274'])if(typeof window[k]==='function')B546[k]=window[k];
 const C546=cfg546,X546=T546;
 function wd546(){try{return typeof navigator!=='undefined'&&!!navigator.webdriver;}catch(e){return false;}}
 function on546(){return typeof s!=='undefined'&&!!s&&!s.dead&&(!wd546()||!!window.__money546On);}
@@ -38,19 +38,43 @@ try{if(typeof recordRules277!=='undefined')recordRules277.unshift(['answer',{fn:
 try{if(typeof cfg478==='object'&&cfg478&&Array.isArray(cfg478.key)&&!cfg478.key.includes('money546'))cfg478.key.push('money546');}catch(e){}
 
 // ======================= 1. Учёба 456 =======================
-// Налог со ставки аспиранта по найму: та же функция для строки, прогноза, зачисления и подписей.
-if(B546.payAt456)payAt456=function(t,p,...r){
- const v=B546.payAt456.call(this,t,p,...r);
+// Налог со ставки аспиранта по найму. 546 по проверке: ставка 456 — уже «на руки» (k — доля средней месячной зарплаты
+// на руки, как все зарплаты игры: economy97 — чистые, налог 266 — только с дела, гонораров и сдачи), поэтому второй раз
+// налог не вычитается — иначе договор в de nl no fr выходил на 30% ниже настоящего. В «Финансах» у строки ставки по
+// найму — пометка, что налог уже удержан; сумма — прежняя payAt456 (строка, прогноз, зачисление — одна функция).
+function phdNote546(L){
  try{
-  if(!on546()||!(v>0))return v;
-  const P=t?.phd456?.pay;if(!P||!C546.phdTax.kinds.includes(P.kind))return v;
-  const rate=typeof taxRate266==='function'?fin546(taxRate266(p?.country||s.country)):0;
-  return rate>0?Math.round(v*(1-rate)):v;
- }catch(e){console.error(e);return v;}
-};
+  if(!L||L.minor||!on546()||!Array.isArray(L.inc))return L;
+  const P=s.path16?.study?.phd456?.pay;if(!P||!C546.phdTax.kinds.includes(P.kind))return L;
+  for(const r of L.inc)if(r&&r.id==='phd456'&&!r.note)r.note=X546.phd.taxNote;
+ }catch(e){console.error(e);}
+ return L;
+}
+if(typeof lifestyleBase282==='object'&&lifestyleBase282&&typeof lifestyleBase282.lines27514==='function'){
+ const bl=lifestyleBase282.lines27514;
+ lifestyleBase282.lines27514=function(...a){return phdNote546(bl.apply(this,a));};
+}
 // Пересдача единого экзамена взрослым.
 function exSys546(){try{return typeof cfg456!=='undefined'?cfg456.sys?.[s.country]||null:null;}catch(e){return null;}}
 function exName546(){const S=exSys546();return S?.ex||'единый экзамен';}
+// 546 по проверке: в заголовках — с заглавной, как у пересдачи 494 («Пересдача · Сунын»).
+function exCap546(){const v=exName546();return v.charAt(0).toUpperCase()+v.slice(1);}
+// Балл ещё действует (456: cfg456.cut.years лет после экзамена). Не действует — проходного балла с вас уже не спрашивают:
+// пересдача тогда только навредит (новый балл снова включит проходной), поэтому её нет.
+function exValid546(ex){
+ const at=Number.isFinite(+ex?.t)?+ex.t:null;if(at==null)return true;
+ let y=2;try{y=fin546(cfg456.cut.years,2);}catch(e){}
+ return t546()-at<y*12;
+}
+// Пересдача 494 (выпускник) или бонус «Года подготовки» 299 — бонусы не складываются (как 494).
+function prepBusy546(){
+ try{
+  if(s.exam494?.re?.st==='on')return 'busy';
+  if((s.clock?.tasks||[]).some(t=>t&&t.kind==='prep299'&&!['completed','cancelled'].includes(t.state)))return 'busy';
+  const pr=s.path16?.prep299;if(pr&&t546()<fin546(pr.until))return 'prep';
+ }catch(e){}
+ return '';
+}
 function retakeFee546(){return Math.round(fin546(c().cost)*C546.retake.fee);}
 function retakeTask546(){return (s.clock?.tasks||[]).find(t=>t&&t.kind==='retake546'&&!['completed','cancelled'].includes(t.state))||null;}
 function studying546(){const st=s.path16?.study;return !!st&&st.status!=='paused'&&st.status!=='completed';}
@@ -59,22 +83,24 @@ function retakeWhy546(){
  if(fin546(s.age)<C546.age)return W.age;
  if(!S||!S.cut)return W.sys;
  if(!ex||ex.cc!==s.country||!Number.isFinite(+ex.score))return W.none;
- if(retakeTask546()||(s.clock?.tasks||[]).some(t=>t&&t.kind==='prep299'&&!['completed','cancelled'].includes(t.state)))return W.busy;
+ if(retakeTask546())return W.busy;
+ {const pb=prepBusy546();if(pb)return W[pb];}
+ if(!exValid546(ex))return W.old;
  if(studying546())return W.study;
  if(fin546(ex.score)>=C546.retake.top)return W.top;
  if(fin546(s.cash)<retakeFee546())return W.money;
  return '';
 }
 function retakeMenu546(){
- const R=X546.retake,ex=s.school?.final320,fee=retakeFee546(),why=retakeWhy546(),E=exName546();
- show(fill546(R.title,{E}),fill546(R.text,{Z:ex?Math.round(fin546(ex.score)):'—'}),[
+ const R=X546.retake,ex=s.school?.final320,fee=retakeFee546(),why=retakeWhy546();
+ show(fill546(R.title,{E:exCap546()}),fill546(R.text,{Z:ex?Math.round(fin546(ex.score)):'—'}),[
   {label:fill546(R.go,{X:m546(fee)}),hint:fill546(R.goHint,{M:C546.retake.months,H:C546.retake.hours}),disabled:!!why,why,noTry351:true,fn:()=>startRetake546()},
   {label:R.no,fn:()=>{}}
  ]);
 }
 function startRetake546(){
  if(retakeWhy546())return false;
- const C=C546.retake,R=X546.retake,ex=s.school.final320,fee=retakeFee546(),label=fill546(R.label,{E:exName546()});
+ const C=C546.retake,R=X546.retake,ex=s.school.final320,fee=retakeFee546(),label=fill546(R.label,{E:exCap546()});
  const go=()=>{
   if(retakeTask546()||fin546(s.cash)<fee)return;
   if(typeof spend231==='function'){if(!spend231(fee,'Пересдача экзамена'))return;}else s.cash-=fee;
@@ -96,22 +122,42 @@ if(B546.sysWhy456)sysWhy456=function(p,...r){
  try{if(w&&on546()&&fin546(s.age)>=C546.age&&exSys546()?.cut&&!retakeWhy546())return w+X546.retake.cutHint;}catch(e){}
  return w;
 };
+// 546 по проверке: пока идёт подготовка к пересдаче, «Год подготовки» 299 не начать — бонусы не складываются.
+if(B546.prepWhy299)prepWhy299=function(p,...r){
+ const w=B546.prepWhy299.call(this,p,...r);
+ try{if(w===''&&on546()&&retakeTask546())return X546.retake.why.busy;}catch(e){}
+ return w;
+};
 // Защита диссертации: PhD окончилась (учёба 456 ушла в историю как завершённая).
-function defense546(id,ph){
+// 546 по проверке: одно событие — одна запись (480). Учёба 16 в тот же месяц пишет «Диплом получен» — защита дописывается
+// к ней; своя запись «Защита диссертации · «тема»» — только если диплома в «Истории» этого месяца нет.
+function diplomaRec546(top){
+ const L=s.log||[];
+ for(let i=0;i<L.length&&i<30;i++){const e=L[i];if(!e||e===top)break;if(e.title==='Диплом получен'&&!e.def546)return e;}
+ return null;
+}
+function defense546(id,ph,merge=false,top=null){
  const e=(s.path16?.educationHistory||[]).find(x=>x&&x.id===id&&x.status==='completed');
  if(!e||e.def546)return false;
  e.def546=1;
  const D=X546.defense,q=ph.sup?person546(ph.sup):null,live=q&&q.alive!==false;
  let text=live?fill546(pick546(D.text,'def|'+id),{S:q.name},q.gender):D.textNoSup;
  if(fin546(ph.pubs)>0)text+=fill546(D.pubs,{N:ph.pubs});
+ const d=merge?diplomaRec546(top):null;
+ if(d){
+  const old=String(d.text??'');d.text=(old?old.replace(/\s+$/,'')+' ':'')+text;d.def546=1;
+  const copy=d.timeline88Id!=null?s.timeline88?.events?.[d.timeline88Id]:null;
+  if(copy&&copy.text===old)copy.text=d.text;
+  return true;
+ }
  rec546(fill546(D.title,{P:ph.topic||'Диссертация'}),text);
  return true;
 }
 window.defense546=defense546;
 if(B546.monthPath16)monthPath16=function(...a){
- const st=s?.path16?.study,ph=st?.phd456?{topic:st.phd456.topic,sup:st.phd456.sup,pubs:st.phd456.pubs}:null,id=st?.id;
+ const st=s?.path16?.study,ph=st?.phd456?{topic:st.phd456.topic,sup:st.phd456.sup,pubs:st.phd456.pubs}:null,id=st?.id,top=s?.log?.[0]??null;
  const out=B546.monthPath16.apply(this,a);
- try{if(on546()&&ph&&id!=null&&s.path16?.study!==st)defense546(id,ph);}catch(err){console.error(err);}
+ try{if(on546()&&ph&&id!=null&&s.path16?.study!==st)defense546(id,ph,true,top);}catch(err){console.error(err);}
  return out;
 };
 
@@ -143,13 +189,13 @@ function mcMonth546(z,t){
  const track=tracks[Math.floor(h546('mct|'+t)*tracks.length)%tracks.length];
  const fee=Math.round((typeof mentoringFee194==='function'?mentoringFee194(4):fin546(c().wage)*.005)*fin546(C.feeK[lv],4));
  z.mcT=t;z.mcGap=C.gap[0]+Math.floor(h546('mcg|'+t)*(C.gap[1]-C.gap[0]+1));
- s.pending.push({type:'mc546',mc:{track,cc,city,fee,lv},t});
+ s.pending.push({type:'mc546',mc:{track,cc,city,fee,lv,hc:s.country},t});
 }
 function mcOpen546(q){
  const done=()=>{if(s.pending[0]===q)s.pending.shift();};
  const skip=()=>{done();try{save();}catch(e){}if(s.pending.length)return resolvePending();if(!$('#modal').open&&typeof settleChoice==='function'){window.__gateRestore277=1;try{settleChoice();}finally{window.__gateRestore277=0;}return;}try{render();}catch(e){}};
  const M=q?.mc,X=X546.mc;
- if(!on546()||!M||fin546(s.age)<C546.mc.age||mcBusy546()||mcAway546(t546())||t546()-fin546(q.t)>C546.mc.wait)return skip();
+ if(!on546()||!M||fin546(s.age)<C546.mc.age||mcBusy546()||mcAway546(t546())||t546()-fin546(q.t)>C546.mc.wait||(M.hc&&M.hc!==s.country)||M.cc===s.country)return skip();
  const K=(typeof trackNames46!=='undefined'&&trackNames46[M.track])||M.track,o={C:M.city,K:String(K).toLowerCase(),X:m546(M.fee),H:4};
  const label=fill546(X.label,o);
  show(fill546(X.title,o),fill546(X.text,o),[
@@ -176,6 +222,9 @@ if(B546.finishTask)finishTask=function(t,...r){
  if(t.kind==='mc546'){
   const M=t.mc546||{},X=X546.mc;
   if(s.dead){archiveTask05(t,'cancelled');return;}
+  // 546 по проверке: к сроку вас нет дома (служба, стража, больница, поездка — 416) или вы тяжело больны — поездки нет.
+  // Гонорар — в деньгах страны, где вас позвали; переехали за это время — как у мастер-класса 194, занятие отменяется.
+  if(mcAway546(t546())||(M.hc&&M.hc!==s.country)){archiveTask05(t,'cancelled');own(()=>rec546(fill546(X.title,{C:M.city}),fill546(X.cancel,{C:M.city}),'Творчество'));try{save();}catch(e){}return;}
   const fee=Math.round(fin546(M.fee));
   s.cash+=fee;if(s.clock)s.clock.income=fin546(s.clock.income)+fee;
   pedGain546(C546.mc.ped);
@@ -187,15 +236,29 @@ if(B546.finishTask)finishTask=function(t,...r){
  }
  // retake546
  const R=X546.retake,ex=s.school?.final320,old=fin546(t.re546?.old,fin546(ex?.score)),v=retakeScore546(t);
+ // 546 по проверке: за время подготовки переехали в другую страну — сдать её экзамен уже негде.
+ if(t.re546?.cc&&t.re546.cc!==s.country){archiveTask05(t,'cancelled');own(()=>rec546(R.movedTitle,R.moved));try{save();}catch(e){}return;}
  archiveTask05(t,'completed');
  if(ex&&ex.cc===t.re546?.cc){
   if(v>fin546(ex.score)){ex.prev=Math.round(fin546(ex.score));ex.score=v;ex.t=t546();ex.re546=fin546(ex.re546)+1;}
-  own(()=>rec546(fill546(R.title,{E:exName546()}),fill546(v>old?R.up:R.same,{Y:v,Z:Math.round(old)})));
+  own(()=>rec546(fill546(R.title,{E:exCap546()}),fill546(v>old?R.up:R.same,{Y:v,Z:Math.round(old)})));
  }
  try{save();}catch(e){}
 };
 
 // ======================= 2. Дружба 461 =======================
+// 546 по проверке: друг без работы — только тот, о ком игра правда знает, что он ищет работу (занятие «Поиск работы…»
+// или работа снята у взрослого 55/27), а не студент, пенсионер или тот, чьей работы игра ещё не завела (agency55 нет).
+function jobless546(p){
+ const occ=String(p?.occupation||'');
+ if(/поиск работы|без работы/i.test(occ))return true;
+ if(/уч[её]б|учится|студент|пенси|декрет|школ/i.test(occ))return false;
+ if(p?.bio27)return !p.bio27.job&&!p.bio27.study&&!p.bio27.pension;
+ return !!p?.agency55&&!p.agency55.job&&!p.agency55.pension;
+}
+// Последнее настоящее касание (275.27 без запасного «этот год» по lastVisit): встреча, звонок, письмо.
+function touchT546(p){let v=-Infinity;for(const x of [p?.social17?.last,p?.contactTick05,p?.personalLast27527,p?.return27527])if(Number.isFinite(x))v=Math.max(v,x);return v;}
+function madeUp546(p){const m=p?.fr461;return !!m&&Number.isFinite(+m.qt)&&touchT546(p)>+m.qt;}
 if(B546.topic461)topic461=function(p,t,...r){
  const base=B546.topic461.call(this,p,t,...r);
  if(base||!on546()||!p)return base;
@@ -205,7 +268,7 @@ if(B546.topic461)topic461=function(p,t,...r){
   if(P&&P.id!==p.id&&Number.isFinite(+P.partnerSince)&&s.year-P.partnerSince<=F.partnerYears&&quiet>=F.quiet)return 'partner546';
   if(s.job&&quiet>=F.jobQuiet){
    if(fin546(s.workHours)>=F.jobHours)return 'job546';
-   if(!p.agency55?.job&&fin546(p.age)<62&&fin546(p.age)>=20)return 'jobF546';
+   if(jobless546(p)&&fin546(p.age)<62&&fin546(p.age)>=20)return 'jobF546';
   }
  }catch(e){console.error(e);}
  return base;
@@ -217,6 +280,18 @@ try{
    if(!Object.getOwnPropertyDescriptor(Q,k))Object.defineProperty(Q,k,{get:()=>on546()?v:undefined,enumerable:false,configurable:true});
  }
 }catch(e){}
+// 546 по проверке: мысль «позвонить первым» ведёт во «Встречи» — если после размолвки вы правда встретились, позвонили
+// или написали (275.27), к концу «Дать время» дружба не кончается: размолвка сходит на нет (прежняя запись 461 «calm»).
+if(B546.waitMonth461)waitMonth461=function(t,...r){
+ try{
+  if(on546())for(const p of s.people||[]){
+   const m=p?.fr461;if(!m?.qw||t<m.qw||p.alive===false||!madeUp546(p))continue;
+   delete m.qw;
+   if(typeof rec461==='function'&&typeof fill461==='function'&&typeof X461!=='undefined'){const o={N:given546(p)};rec461(fill461(X461.q.rec.calm[0],o,p.gender),fill461(X461.q.rec.calm[1],o,p.gender));}
+  }
+ }catch(e){console.error(e);}
+ return B546.waitMonth461.call(this,t,...r);
+};
 // Мысли о друге.
 function frCands546(){
  const out=[],F=C546.fr.think,t=t546();if(!on546()||fin546(s.age)<18)return out;
@@ -224,7 +299,7 @@ function frCands546(){
   if(!p||p.alive===false||p.role!=='Друг'||!p.fr461||p.fr461.end)continue;
   const m=p.fr461,quiet=typeof quiet461==='function'?quiet461(p,t):0;
   let kind=null;
-  if(m.qw&&t<m.qw)kind='wait';
+  if(m.qw&&t<m.qw){if(t-fin546(m.qt,t)>=F.wait&&!madeUp546(p))kind='wait';}
   else if(Array.isArray(m.h)&&m.h.length&&t-m.h[m.h.length-1]<=F.helped&&quiet>=F.helpedQuiet)kind='helped';
   if(!kind)continue;
   out.push({src:'fr546',key:'fr546:'+p.id,w:1,make:()=>({text:fill546(pick546(kind==='wait'?X546.fr.thWait:X546.fr.thHelped,'th|'+p.id+'|'+t),{N:given546(p)},p.gender),pid:p.id,k546:kind})});
@@ -239,7 +314,7 @@ if(B546.candidateList2771)candidateList2771=function(...a){
 if(B546.still2771)still2771=function(cur,...a){
  if(cur?.src!=='fr546')return B546.still2771.call(this,cur,...a);
  try{const p=person546(cur.pid);if(!p||p.alive===false||p.role!=='Друг'||!p.fr461||p.fr461.end)return false;
-  return cur.k546==='wait'?!!p.fr461.qw&&t546()<p.fr461.qw:(typeof quiet461==='function'?quiet461(p,t546())>=1:true);}catch(e){return false;}
+  return cur.k546==='wait'?!!p.fr461.qw&&t546()<p.fr461.qw&&!madeUp546(p):(typeof quiet461==='function'?quiet461(p,t546())>=1:true);}catch(e){return false;}
 };
 if(B546.acts2771)acts2771=function(cur,...a){
  if(cur?.src!=='fr546')return B546.acts2771.call(this,cur,...a);
@@ -271,6 +346,8 @@ if(B546.renovate378)renovate378=function(v,...r){
  }catch(e){console.error(e);}
  return ok;
 };
+// «2 раза», «5 раз».
+function times546(n){const W=X546.fin.times,a=Math.abs(n)%100,b=a%10;return n+' '+(a>10&&a<20?W[2]:b===1?W[0]:b>=2&&b<=4?W[1]:W[2]);}
 // Учёт вложений для итогов: месяцы с вложениями и пик в месяцах расходов (без валюты).
 function invMonth546(z){
  let v=0;try{if(typeof value378==='function'&&s.invest378)v=fin546(value378());}catch(e){v=0;}
@@ -290,7 +367,7 @@ if(B546.facts309)facts309=function(L,...rest){
     const yrs=Math.round(inv.m/12),L1=typeof years==='function'?years(yrs):yrs+' лет';
     out.push({k:'invest546',v:inv.pk,score:Math.round((.8+Math.min(.7,inv.pk/120))*100)/100,text:cap(fill546(X546.fin.inv,{L:L1,M:Math.round(inv.pk)}))});
    }
-   if(fin546(z.ren)>=2)out.push({k:'ren546',v:z.ren,score:.75,text:cap(fill546(X546.fin.ren,{N:z.ren}))});
+   if(fin546(z.ren)>=2)out.push({k:'ren546',v:z.ren,score:.75,text:cap(fill546(X546.fin.ren,{N:times546(z.ren)}))});
    out.sort((x,q)=>q.score-x.score||String(x.k).localeCompare(String(q.k)));
   }
  }catch(e){console.error(e);}

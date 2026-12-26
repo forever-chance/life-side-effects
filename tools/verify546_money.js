@@ -3,7 +3,8 @@
 //   INF=off node tools/verify546_money.js    — без индекса
 //   BASE=1 — index.html без файлов 546: проверки нового поведения падают.  ONLY=0,1,… — разделы.
 //  0. Подключение, кэш, build414, order_check, text_audit, «Что нового», без Math.random и верхних let/var.
-//  1. Ставка аспиранта по найму — за вычетом налога 266 (payAt456 — одна функция для строки, прогноза и зачисления).
+//  1. Ставка аспиранта по найму — уже «на руки» (k 456 — как все зарплаты игры): налог второй раз не вычитается,
+//     в «Финансах» у строки ставки — пометка «налог уже удержан»; стипендия — без пометки.
 //  2. Пересдача единого экзамена взрослым: окно, курс сразу, дело, лучший балл; подсказка у проходного балла.
 //  3. Защита диссертации — запись при окончании PhD.
 //  4. Дружба 461: темы «партнёр» и «занятость», мысли о друге.
@@ -107,11 +108,19 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
       const r = await ev(pg, () => {
         const P = { country: 'de' }, k = .7;
         const job = payAt456({ phd456: { pay: { k, kind: 'job' } } }, P), stip = payAt456({ phd456: { pay: { k, kind: 'stip' } } }, P);
-        const gross = Math.round(k * countries.de.wage / 12);
-        return { job, stip, gross, exp: Math.round(gross * (1 - taxRate266('de'))) };
+        const net = Math.round(k * countries.de.wage / 12);
+        const x = path16(), keep = x.study, L = () => ({ inc: [{ id: 'phd456', label: 'Ставка аспиранта', v: job, note: '' }] });
+        let noteJob = null, noteStip = null;
+        try {
+          x.study = { id: 'st546', status: 'active', phd456: { pay: { k, kind: 'job' } } };
+          noteJob = typeof phdNote546 === 'function' ? phdNote546(L()).inc[0].note : '';
+          x.study = { id: 'st546', status: 'active', phd456: { pay: { k, kind: 'stip' } } };
+          noteStip = typeof phdNote546 === 'function' ? phdNote546(L()).inc[0].note : '';
+        } finally { x.study = keep; }
+        return { job, stip, net, noteJob, noteStip };
       });
-      check(r.stip === r.gross, '1. стипендия (uk us ca au) — без налога', r);
-      check(r.job === r.exp && r.job < r.gross, '1. ставка по найму — за вычетом налога 266 страны программы', r);
+      check(r.stip === r.net && r.job === r.net, '1. ставка аспиранта — «на руки», как у 456: налог второй раз не вычитается', r);
+      check(/налог уже удержан/.test(r.noteJob || '') && !r.noteStip, '1. «Финансы»: у ставки по найму — пометка «налог уже удержан», у стипендии — нет', r);
       check(!errors.length, '1. без ошибок', errors);
       await ctx.close();
     }
@@ -137,15 +146,38 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
         if (t) { t.progress = t.duration; t.state = 'active'; finishTask(t); }
         out.score = s.school.final320.score;
         out.t = s.school.final320.t === s.clock.ticks;
-        out.rec = s.log.slice(0, 10).some(e => /^Пересдача · /.test(e.title));
+        out.rec = s.log.slice(0, 10).some(e => /^Пересдача · [А-ЯЁ]/.test(e.title));
         out.done = !s.clock.tasks.some(x => x.kind === 'retake546' && x.state !== 'completed');
+        // 546 по проверке: балл, который уже не действует (456: cut.years лет), — пересдачи нет (новый балл снова включил бы
+        // проходной); идёт пересдача 494 или ещё действует бонус «Года подготовки» 299 — тоже.
+        const ex = s.school.final320, keepT = ex.t, cash0 = s.cash;
+        s.cash = c().cost * 2;
+        ex.t = s.clock.ticks - 30; out.old = retakeWhy546();
+        ex.t = s.clock.ticks - 1;
+        s.exam494 = { re: { st: 'on' } }; out.re494 = retakeWhy546(); delete s.exam494;
+        const x = path16(), pr = x.prep299; x.prep299 = { field: 'it', until: s.clock.ticks + 12 }; out.prep = retakeWhy546(); x.prep299 = pr;
+        ex.t = keepT; s.cash = cash0;
+        // Пока идёт подготовка к пересдаче — «Год подготовки» 299 не начать.
+        const p = programs16.find(q => q.country === 'kr' && q.level === 'bachelor');
+        x.applications.push({ id: 'app546', program: p.id, status: 'rejected' });
+        out.prepFree = prepWhy299(p);
+        s.clock.tasks.push({ id: 'rt546', kind: 'retake546', state: 'running', progress: 0, duration: 4, hours: 6, label: 'x' });
+        out.prepBusy = prepWhy299(p);
+        s.clock.tasks = s.clock.tasks.filter(q => q.id !== 'rt546'); x.applications = x.applications.filter(a => a.id !== 'app546');
+        // За время подготовки переехали в другую страну — пересдачи нет, балл прежний.
+        const sc0 = ex.score, mv = { id: 'rt546m', kind: 'retake546', state: 'running', progress: 4, duration: 4, hours: 6, label: 'x', re546: { cc: 'kr', old: 40, t0: s.clock.ticks } };
+        const cc0 = s.country; s.country = 'jp'; finishTask(mv); s.country = cc0;
+        out.moved = mv.state === 'cancelled' && ex.score === sc0 && /Пересдача не состоялась/.test(s.log[0]?.title || '');
         out.bad = __bad();
         return out;
       });
       check(r.why === '' && r.act, '2. пересдача доступна взрослому с баллом этой страны, в «Найти действие»', r);
       check(r.win, '2. окно «Пересдача · …»', r);
       check(r.started && r.paid && r.task && r.busy, '2. курс оплачен сразу, дело подготовки идёт, вторая — нельзя', r);
-      check(r.score > 45 && r.t && r.rec && r.done, '2. сдали — лучший балл, новый срок, запись', r);
+      check(r.score > 45 && r.t && r.rec && r.done, '2. сдали — лучший балл, новый срок, запись (экзамен в заголовке — с заглавной)', r);
+      check(/не действует/.test(r.old || '') && /идёт/.test(r.re494 || '') && /Года подготовки/.test(r.prep || ''), '2. балл уже не действует, пересдача 494 или бонус 299 — пересдачи нет', r);
+      check(r.prepFree === '' && /идёт/.test(r.prepBusy || ''), '2. пока идёт подготовка к пересдаче — «Год подготовки» 299 не начать', r);
+      check(r.moved, '2. переехали за время подготовки — пересдачи нет, балл прежний', r);
       check(!r.bad?.length && !errors.length, '2. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
@@ -160,9 +192,17 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
         const ok = defense546('phd546', { topic: 'Сорта тюльпанов', sup: null, pubs: 2 });
         const again = defense546('phd546', { topic: 'Сорта тюльпанов', sup: null, pubs: 2 });
         const e = s.log.slice(0, 5).find(e => /^Защита диссертации · /.test(e.title));
-        return { ok, again, rec: e ? [e.title, e.text] : null };
+        // 546 по проверке: одно событие — одна запись. «Диплом получен» того же месяца — защита дописывается к нему.
+        x.educationHistory.push({ id: 'phd546b', status: 'completed', program: 'x' });
+        const top = s.log[0];
+        log('Диплом получен', 'Доктор наук · Биология · Университет.', 'Образование', true);
+        const n0 = s.log.length;
+        defense546('phd546b', { topic: 'Сорта роз', sup: null, pubs: 1 }, true, top);
+        const d = s.log.find(q => q.title === 'Диплом получен');
+        return { ok, again, rec: e ? [e.title, e.text] : null, merged: d ? d.text : null, one: s.log.length === n0 && !s.log.slice(0, 3).some(q => /Сорта роз/.test(q.title)) };
       });
       check(r.ok && r.again === false && r.rec && /Сорта тюльпанов/.test(r.rec[0]) && /публикаций: 2/.test(r.rec[1]), '3. защита — одна запись с темой и публикациями', r);
+      check(r.one && /Защита прошла/.test(r.merged || '') && /публикаций: 1/.test(r.merged || ''), '3. «Диплом получен» в тот же месяц — защита дописана к нему, своей записи нет', r);
       check(!errors.length, '3. без ошибок', errors);
       await ctx.close();
     }
@@ -190,11 +230,23 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
         const c0 = typeof frCands546 === 'function' ? frCands546()[0] : null;
         out.thText = c0 ? c0.make().text : '';
         out.acts = c0 ? acts2771({ src: 'fr546', pid: fr.id }).map(a => a.label) : [];
+        // 546 по проверке: студент без работы — не «друг без работы»; ищет работу — да.
+        s.workHours = 40; fr.agency55 = { job: null }; fr.occupation = 'Учится в университете';
+        out.student = topic461(fr, t);
+        fr.occupation = 'Поиск работы'; out.seeker = topic461(fr, t);
+        // «Позвонить первым?» — не сразу после размолвки; после встречи — нет, а к концу «Дать время» дружба не кончается.
+        fr.fr461 = { qt: t, qw: t + 3 }; out.waitNow = frCands546().filter(c => c.key === 'fr546:' + fr.id).length;
+        fr.fr461 = { qt: t - 2, qw: t + 1 }; out.waitLater = frCands546().filter(c => c.key === 'fr546:' + fr.id).length;
+        fr.personalLast27527 = t - 1; out.waitMet = frCands546().filter(c => c.key === 'fr546:' + fr.id).length;
+        fr.fr461.qw = t; waitMonth461(t);
+        out.kept = fr.role === 'Друг' && !fr.fr461.qw && !fr.fr461.end;
         return out;
       });
       check(r.partner === 'partner546' && r.ptext, '4. размолвка «пропали в паре» — своя тема и текст', r);
       check(r.job === 'job546' && r.jtext, '4. размолвка «вечно на работе» — своя тема и текст', r);
-      check(r.th?.length && r.thText.length > 20 && r.acts?.length === 1, '4. мысль о друге, который тогда помог, — с кнопкой «Встречи»', r);
+      check(r.th?.length && r.thText.length > 20 && r.acts?.length === 1, '4. мысль о друге, которому вы тогда помогли, — с кнопкой «Встречи»', r);
+      check(r.student !== 'jobF546' && r.seeker === 'jobF546', '4. «друг без работы» — только тот, кто ищет работу (не студент)', r);
+      check(r.waitNow === 0 && r.waitLater === 1 && r.waitMet === 0 && r.kept, '4. «позвонить первым» — через пару месяцев, после встречи мысли нет и дружба не кончается', r);
       check(!errors.length, '4. без ошибок', errors);
       await ctx.close();
     }
@@ -223,12 +275,19 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
         if (t) { t.progress = t.duration; t.state = 'active'; finishTask(t); }
         out.fee = Math.round(s.cash - c0) === Math.round(q.mc.fee);
         out.rec = s.log.slice(0, 5).some(e => /^Мастер-класс за границей · /.test(e.title));
+        // 546 по проверке: к сроку вас нет дома (служба, стража…) — мастер-класса нет, гонорара тоже.
+        const t2 = task16('mc546', 'Мастер-класс · X', 1, { mc546: { ...q.mc } }, 4);
+        const keepAway = window.heroAway416; window.heroAway416 = () => ({ why: 'service', text: 'на службе' });
+        const c1 = s.cash; t2.progress = t2.duration; t2.state = 'running'; s.clock.tasks = s.clock.tasks.filter(x => x !== t2); finishTask(t2);
+        window.heroAway416 = keepAway;
+        out.awayNoFee = s.cash === c1 && t2.state === 'cancelled' && /не состоялся/.test(s.log[0]?.text || '');
         out.bad = __bad();
         return out;
       });
       check(r.q && r.abroad && r.q.fee > 0, '5. приглашение из другой страны с гонораром', r);
       check(r.win && r.task, '5. окно «Мастер-класс за границей» и дело подготовки', r);
       check(r.fee && r.rec, '5. гонорар при окончании и запись', r);
+      check(r.awayNoFee, '5. к сроку вас нет дома — мастер-класс не состоялся, без гонорара', r);
       check(!r.bad?.length && !errors.length, '5. без NaN и ошибок', [r.bad, errors]);
       await ctx.close();
     }
@@ -252,7 +311,7 @@ async function page(browser, { country = 'ru', seed = 546, gender = 'f', on = tr
         return out;
       });
       check(r.ok && Math.abs(r.up - r.exp) <= 2, '6. ремонт своего жилья поднимает цену на долю потраченного', r);
-      check(r.facts?.some(f => f[0] === 'invest546') && r.facts.some(f => f[0] === 'ren546'), '6. итоги 309: вложения и ремонт', r);
+      check(r.facts?.some(f => f[0] === 'invest546') && r.facts.some(f => f[0] === 'ren546' && /2 раза/.test(f[1])), '6. итоги 309: вложения и ремонт («2 раза»)', r);
       check(!errors.length, '6. без ошибок', errors);
       await ctx.close();
     }
