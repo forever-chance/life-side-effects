@@ -13,7 +13,8 @@ const schoolLanguageCatalog73={
  ph:['en',6,['es','ja','ko','zh'],12,.15] /* 397 */,
  pe:['en',9,['pt','fr','zh'],13,.25], /* 570 */
  ng:['en',6,['fr','ar','zh'],12,.15], /* 569: C: английский; французский (соседи — франкоязычные), арабский на севере */
- jm:['en',6,['es','fr','zh'],12,.15] /* 572: C: английский; испанский — главный иностранный в школе */
+ jm:['en',6,['es','fr','zh'],12,.15], /* 572: C: английский; испанский — главный иностранный в школе */
+ mn:['mn',7,['en','ru'],3,1] /* 573: C */
 };
 const schoolLanguageBase73={autonomousMonth,ensureUX,start,schoolMenu,studyCard60,personSections42,languagesView16};
 function schoolIdentity73(person){return person?.id||s.saveId||s.name;}

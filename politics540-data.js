@@ -23,7 +23,8 @@ const cfg540={
   kz:{term:5,free:1,c:'C'},ke:{term:5,free:1,c:'B'},ar:{term:4,free:1,c:'C'},ae:{term:4,free:0,c:'C'},ph:{term:3,free:1,c:'B'},
  pe:{term:4,free:1,c:'B'} /* 570 */,
  ng:{term:4,free:1,c:'B'} /* 569: B: местные советы — каждые 4 года (зависит от штата) */,
- jm:{term:4,free:1,c:'B'} /* 572: B: местные советы (приходы) — каждые 4 года */
+ jm:{term:4,free:1,c:'B'} /* 572: B: местные советы (приходы) — каждые 4 года */,
+ mn:{term:4,free:1,c:'C'} /* 573: C */
  },
  termDef:5,
  win:{open:6,close:2},           // выдвигаться можно за open…close месяцев до выборов

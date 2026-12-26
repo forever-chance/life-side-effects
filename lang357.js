@@ -38,7 +38,7 @@ function applyNative357(x, cc, origins, migrant, age){
    x.native = x.native.filter(l => l !== r.lang);
    if (adult) x.languages[r.lang] = r.altSchool; else delete x.languages[r.lang];
   }
- } else if (adult) x.languages[r.alt] = Math.max(Number(x.languages[r.alt]) || 0, r.ownAltLevel);
+ } else if (adult && r.ownAltLevel) x.languages[r.alt] = Math.max(Number(x.languages[r.alt]) || 0, r.ownAltLevel); /* 573: ownAltLevel 0 — второй язык семьям страны не даётся (Монголия: казахский) */
 }
 // Родные языки ученика для школы (только чтение): герой — path16().native, ребёнок — по происхождению.
 function schoolNative357(identity, country){
