@@ -78,9 +78,12 @@ if (typeof homeArt95 !== 'undefined' && typeof expansion95 !== 'undefined' && ex
 }
 
 /* 573 «Монголия, К0 и Д1»: дома Монголии — те же типы и картинки, что у Казахстана (панельные и новые квартиры, частные дома),
-   цены — × отношение расходов Монголии и Казахстана (expansion95: cost / fx) (C). Своего вида «юрта на участке» пока нет — Д2. */
+   цены — × отношение расходов Монголии и Казахстана (expansion95: cost / fx) (C). Своего вида «юрта на участке» пока нет — Д2.
+   573 по проверке: цены казахстанских домов — в тенге (358: российские × 2), поэтому в тугрики — × cost Монголии / cost Казахстана
+   (то же отношение расходов в евро и курс тугрика к тенге); прежде было только отношение в евро — тенге шли за тугрики (в 6,5 раза
+   дешевле). Это запасной вариант: цену объявления считает housingQuote97 по городу (economy97.mn). */
 if (typeof expansion95 !== 'undefined' && expansion95.mn && expansion95.kz) {
-  const m = (expansion95.mn.profile.cost / expansion95.mn.fx) / (expansion95.kz.profile.cost / expansion95.kz.fx);
+  const m = expansion95.mn.profile.cost / expansion95.kz.profile.cost;
   const k = a => a.map(n => Math.round(n * m));
   for (const r of houseCatalog41.filter(x => x.country === 'kz'))
     houseCatalog41.push({...r, id: r.id.replace('house-kz-', 'house-mn-'), country: 'mn', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});

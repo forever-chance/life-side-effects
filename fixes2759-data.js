@@ -69,7 +69,7 @@ const carNew2759={
  'Volkswagen Gol':[12000,{br:80000,ar:18000000}], 'Fiat Mobi':[11000,{br:75000,ar:19000000}], 'Chevrolet Onix':[15000,{br:95000,ar:28000000}],
  'Jeep Commander':[45000,{br:220000}], 'Fiat Strada':[18000,{br:110000,ar:27000000}],
  // Япония
- 'Suzuki Alto':[9000,{jp:1100000}], 'Honda N-Box':[12000,{jp:1700000}], 'Toyota Prius':[40000,{jp:3300000}],
+ 'Suzuki Alto':[9000,{jp:1100000}], 'Honda N-Box':[12000,{jp:1700000}], 'Toyota Prius':[40000,{jp:3300000,mn:95000000 /* 573 по проверке: в Монголии «бюджетная» — дешевле Corolla, а не по цене в ЕС (C) */}],
  'Toyota Alphard':[80000,{jp:5400000}], 'Nissan GT-R':[120000,{jp:14500000}],
  // Испания
  'SEAT Ibiza':[18000,{es:17500}], 'Dacia Sandero':[13000,{es:13000,it:13500,ma:130000}], 'SEAT Arona':[22000,{es:22000}],
@@ -128,7 +128,9 @@ const carNew2759={
  'Fiat 126p (Maluch)':[6000,{pl:30000}], 'FSO Polonez':[7000,{pl:35000}], 'Opel Astra':[27000,{pl:110000}],
  'Volkswagen Passat B5':[42000,{pl:140000}],
  // 360: Казахстан (цены в салоне 2025, ₸; Chevrolet и Hyundai собирают в стране)
- 'Chevrolet Cobalt':[12000,{kz:8200000}], 'Hyundai Accent':[16000,{kz:9500000}], 'Kia Rio':[16000,{kz:9800000}]
+ 'Chevrolet Cobalt':[12000,{kz:8200000}], 'Hyundai Accent':[16000,{kz:9500000}], 'Kia Rio':[16000,{kz:9800000}],
+ // 573 по проверке: Монголия — модели каталога mn, которых не было в таблице (цена шла запасной формулой 98), цены 2025, ₮ (C)
+ 'Hyundai Porter':[30000,{mn:85000000}], 'Toyota Land Cruiser':[95000,{mn:450000000}]
 };
 
 // Велосипеды: цена в игре — от годовых расходов страны (vehicles56); здесь только остаточная стоимость (fixes2759.js).

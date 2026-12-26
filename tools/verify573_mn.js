@@ -107,6 +107,11 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     check(Array.isArray(tx) && tx.every(x => x > 0 && Number.isFinite(x)), '1. налог за год 266 в Монголии — число, не NaN', tx);
     check(ev("unis2791Data.countries.mn.length") >= 15 && ev("programs16.filter(p=>p.country==='mn'&&!p.retired2791).length") > 100, '1. вузы mn (unis2791 --add), программы в выборе', [ev("unis2791Data.countries.mn.length"), ev("programs16.filter(p=>p.country==='mn'&&!p.retired2791).length")]);
     check(ev("houseCatalog41.filter(r=>r.country==='mn').length") > 0 && ev("Object.keys(districtCities288).filter(c=>districtCities288[c][0]==='mn').length") === 7 && ev("cities.mn.length") === 7, '1. дома mn и районы всех 7 городов');
+    // 573 по проверке: у каждой модели каталога mn — цена в carNew2759 (без строки — запасная формула 98); дома копий kz — в мере mn (их цены в тенге);
+    // родовое имя монгольской семьи не склоняется и за границей; минимальная пенсия «всем» — социальная.
+    const fx573 = ev("JSON.stringify({miss:carMarkets95.mn.filter(m=>!carNew2759[m]),prius:carNew2759['Toyota Prius'][1].mn<carNew2759['Toyota Corolla'][1].mn,house:(()=>{const a=houseCatalog41.find(r=>r.country==='mn'),b=a&&houseCatalog41.find(r=>r.id===a.id.replace('house-mn-','house-kz-'));return a&&b?a.purchase[0]/b.purchase[0]:0})(),k:expansion95.mn.profile.cost/expansion95.kz.profile.cost,fem:genderSurname256('Боржигин','f',cultureOf271({origins:['монгольское'],country:'ru',gender:'f'})),min:pensionTable283.mn.min.v})");
+    const F5 = JSON.parse(fx573 || '{}');
+    check(F5.miss && !F5.miss.length && F5.prius && Math.abs(F5.house / F5.k - 1) < .05 && F5.fem === 'Боржигин' && F5.min < .2, '1. по проверке: машины каталога mn — все в carNew2759, Prius дешевле Corolla; дома mn в мере mn (×' + (F5.k || 0).toFixed(2) + ' к kz); «Боржигин» у дочери в России; минимальная пенсия — социальная', fx573);
     check(ev("['монгольское','казахское'].every(o=>names271Data.origins&&names271Data.origins[o]&&names271Data.origins[o].f.length>=10)&&demography165.mn.base['монгольское']>0&&demography165.mn.base['казахское']>0") === true, '1. происхождения монгольское и казахское — пулы имён и доли в демографии');
     // Сборщики: из источников
     if (!BASE) {
