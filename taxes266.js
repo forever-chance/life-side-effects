@@ -11,7 +11,8 @@ const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:
  ar:.2, /* 374 */
  ae:0, /* 384 */
  ph:.09 /* 397 */,
- pe:.07 /* 570 */};
+ pe:.07 /* 570 */,
+ sg:.05 /* 580: прогрессивный налог от 0 до 24%, средняя ставка невелика */};
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}

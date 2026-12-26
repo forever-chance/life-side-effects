@@ -11,7 +11,8 @@ const schoolLanguageCatalog73={
  ar:['en',9,['pt','it','fr'],13,.25], /* 374 */
  ae:['en',6,['fr'],12,.3], /* 384 */
  ph:['en',6,['es','ja','ko','zh'],12,.15] /* 397 */,
- pe:['en',9,['pt','fr','zh'],13,.25] /* 570 */
+ pe:['en',9,['pt','fr','zh'],13,.25] /* 570 */,
+ sg:['zh',7,['fr','ja','de'],13,.1] /* 580: второй язык матери (китайский у китайских семей), третий — по выбору */
 };
 const schoolLanguageBase73={autonomousMonth,ensureUX,start,schoolMenu,studyCard60,personSections42,languagesView16};
 function schoolIdentity73(person){return person?.id||s.saveId||s.name;}

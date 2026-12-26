@@ -84,3 +84,12 @@ if (typeof expansion95 !== 'undefined' && expansion95.pe) {
   for (const r of houseCatalog41.filter(x => x.country === 'mx'))
     houseCatalog41.push({...r, id: r.id.replace('house-mx-', 'house-pe-'), country: 'pe', purchase: k(r.purchase, .158), rent: k(r.rent, .105), roomRent: k(r.roomRent, .105), areas: r.areas ? [...r.areas] : r.areas, note: ''});
 }
+/* 580 «Сингапур, основа»: дома Сингапура — те же картинки, что у Китая (квартиры в высотках, старые многоквартирные блоки,
+   дома с магазином внизу — как шопхаусы), цены — × отношение цены метра и аренды в столицах (economy97: Сингапур и Пекин,
+   в евро) и курс (C): покупка ×0,264 в S$, аренда ×0,269. Названия двух домов без китайских слов. */
+if (typeof expansion95 !== 'undefined' && expansion95.sg) {
+  const k = (a, m) => a.map(n => Math.round(n * m));
+  const names = {'house-cn-01': 'Старый особняк за воротами', 'house-cn-07': 'Старый многоквартирный дом с внутренним двором'};
+  for (const r of houseCatalog41.filter(x => x.country === 'cn'))
+    houseCatalog41.push({...r, id: r.id.replace('house-cn-', 'house-sg-'), country: 'sg', name: names[r.id] || r.name, purchase: k(r.purchase, .264), rent: k(r.rent, .269), roomRent: k(r.roomRent, .269), areas: r.areas ? [...r.areas] : r.areas, note: ''});
+}

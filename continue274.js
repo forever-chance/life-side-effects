@@ -40,7 +40,8 @@ const familyMean274={kr:1.55,jp:1.7,cn:1.65,it:1.7,es:1.7,pl:1.8,de:1.8,ca:1.85,
  ar:2.4, /* 374 */
  ae:2.3, /* 384 */
  ph:3 /* 397 */,
- pe:2.6 /* 570 */};
+ pe:2.6 /* 570 */,
+ sg:1.8 /* 580 */};
 function familyLambda274(country,year){
  const m=familyMean274[country]??2,y=Number.isFinite(Number(year))?Number(year):2025;
  const f=Math.max(.85,Math.min(2.1,1+.018*(2025-y)));

@@ -20,7 +20,8 @@ const cfg483={
   mx:{age:3,c:'C'},it:{age:3,c:'C'},au:{age:4,c:'C'},tr:{age:4,c:'C'},za:{age:5,c:'C'},th:{age:3,c:'C'},no:{age:1,c:'C'},
   in:{age:3,c:'C'},id:{age:4,c:'C'},eg:{age:4,c:'C'},ma:{age:4,c:'C'},pl:{age:3,c:'C'},kz:{age:3,c:'C'},ke:{age:4,c:'C'},
   ar:{age:4,c:'C'},ae:{age:4,c:'C'},ph:{age:5,c:'C'},
- pe:{age:3,c:'C'} /* 570 */
+ pe:{age:3,c:'C'} /* 570 */,
+ sg:{age:3,c:'B'} /* 580: детский сад с 3 лет, почти у всех */
  },
  gardenDef:{age:3,c:'C'},
  // Приоритет детских записей у героя до 18 лет: записи о самом герое проходят годовой лимит режиссёра до heroCap своих

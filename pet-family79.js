@@ -4,7 +4,8 @@ const streetAnimals79={ru:.12,rs:.12,br:.12,mx:.12,nl:.04,kz:.1,ke:.12,
  ar:.14, /* 374 */
  ae:.06, /* 384 */
  ph:.12 /* 397 */,
- pe:.15 /* 570 */}; /* 360: kz — бездомных животных много, меньше, чем в ru (С); 372: ke .2 → .12, как в in eg ma tr th (предел 0,15 — verify27537) */
+ pe:.15 /* 570 */,
+ sg:.04 /* 580 */}; /* 360: kz — бездомных животных много, меньше, чем в ru (С); 372: ke .2 → .12, как в in eg ma tr th (предел 0,15 — verify27537) */
 
 function petFamily79(){
  return s.petFamily79??={lastFind:-12,litters:[]};

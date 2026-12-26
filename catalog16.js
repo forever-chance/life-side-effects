@@ -20,7 +20,8 @@ const late27537 = {
  ar:[null,60,24,48,17,'Терциарный институт (instituto terciario)',36], /* 374 */
  ae:[null,48,24,36,17,'Высший технологический колледж (HCT)',24], /* 384 */
  ph:[null,48,24,36,18,'Курсы и колледж TESDA',24] /* 397 */,
- pe:[null,60,24,36,17,'Технологический институт (instituto superior tecnológico)',36] /* 570 */
+ pe:[null,60,24,36,17,'Технологический институт (instituto superior tecnológico)',36] /* 570 */,
+ sg:[null,48,24,48,16,'Политехникум (polytechnic)',36] /* 580: бакалавриат 3–4 года, политехникум — 3 года после O-level в 16 */
 };
 if (typeof expansion95 !== 'undefined') {
   for (const [id, entry] of Object.entries(expansion95)) {

@@ -41,7 +41,8 @@ const career337Country={
  ar:{cl:'exit',read:.85,kid:1,cut:.2,ret:0,acc:0,conv:0,back:.3,c:'C',src:'374: копия Мексики (неформальная занятость, программ возвращения нет)'}, /* 374 */
  ae:{cl:'exit',read:.9,kid:1,cut:.15,ret:0,acc:0,conv:0,back:.25,c:'C',src:'384: работа экспата держится на визе работодателя — долгий перерыв обычно значит отъезд; декрет 60 дней; программ возвращения нет; по памяти'}, /* 384 */
  ph:{cl:'few',read:.85,kid:.8,cut:.15,ret:0,acc:0,conv:0,back:.25,c:'C',src:'397: оценка как id; декрет 105 дней (2019); с детьми помогает родня'} /* 397 */,
- pe:{cl:'few',read:.8,kid:.75,cut:.15,ret:0,acc:0,conv:0,back:.3,c:'C',src:'570: как ar и mx (неформальная занятость, программ возвращения нет)'} /* 570 */
+ pe:{cl:'few',read:.8,kid:.75,cut:.15,ret:0,acc:0,conv:0,back:.3,c:'C',src:'570: как ar и mx (неформальная занятость, программ возвращения нет)'} /* 570 */,
+ sg:{cl:'anglo',read:.85,kid:.8,cut:.12,ret:'state',acc:.4,conv:.5,back:.35,c:'C',src:'580: программа Career Conversion (Workforce Singapore) — переобучение с зарплатой; SkillsFuture; оценка'} /* 580 */
 };
 
 const career337Cfg={

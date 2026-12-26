@@ -21,7 +21,8 @@ const cfg540={
   au:{term:4,free:1,c:'C'},tr:{term:5,free:1,c:'B'},za:{term:5,free:1,c:'B'},th:{term:4,free:1,c:'C'},no:{term:4,free:1,c:'B'},
   in:{term:5,free:1,c:'C'},id:{term:5,free:1,c:'C'},eg:{term:4,free:0,c:'C'},ma:{term:6,free:1,c:'C'},pl:{term:5,free:1,c:'B'},
   kz:{term:5,free:1,c:'C'},ke:{term:5,free:1,c:'B'},ar:{term:4,free:1,c:'C'},ae:{term:4,free:0,c:'C'},ph:{term:3,free:1,c:'B'},
- pe:{term:4,free:1,c:'B'} /* 570 */
+ pe:{term:4,free:1,c:'B'} /* 570 */,
+ sg:{term:5,free:0,c:'B'} /* 580: местных выборов нет — городскими советами руководят депутаты парламента */
  },
  termDef:5,
  win:{open:6,close:2},           // выдвигаться можно за open…close месяцев до выборов

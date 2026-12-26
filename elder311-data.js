@@ -23,7 +23,8 @@ const elder311Country={
  ar:{multi:0,place:1,elder:0,c:'Н'}, /* 374 */
  ae:{multi:1,place:0,elder:1,c:'Н'}, /* 384 */
  ph:{multi:1,place:0,elder:0,c:'Н'} /* 397 */,
- pe:{multi:1,place:0,elder:0,c:'C'} /* 570 */
+ pe:{multi:1,place:0,elder:0,c:'C'} /* 570 */,
+ sg:{multi:1,place:1,elder:0,c:'C'} /* 580: многие пожилые живут с детьми (закон о содержании родителей 1995), дома престарелых есть */
 };
 
 // Культура происхождения родителя (origins), где обычно «кто из детей возьмёт» и родители живут с детьми (как eg ma in id),

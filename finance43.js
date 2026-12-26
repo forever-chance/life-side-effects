@@ -5,7 +5,8 @@ const mortgageRates43={nl:.045,rs:.06,ru:.095,us:.055,br:.09,jp:.025,fr:.04,es:.
  ar:.09, /* 374 */
  ae:.045, /* 384 */
  ph:.08 /* 397 */,
- pe:.07 /* 570 */};
+ pe:.07 /* 570 */,
+ sg:.035 /* 580 */};
 const extraNames43={transport:'Транспорт',medicine:'Медицина',clubs:'Клубы и секции',property:'Содержание дополнительного жилья'};
 function finance43(){return s.finance43??={version:1,serial:0,used:[],deposits:[],limits:{country:s.country,values:{transport:null,medicine:null,clubs:null,property:null}},extra:null};}
 function mortgageTotal43(d){return Math.max(0,d.balance)+Math.max(0,d.mortgage43?.interest||0);}

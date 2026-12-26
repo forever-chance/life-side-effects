@@ -12,7 +12,8 @@ const citizenshipRules231={nl:{months:60,dual:true},rs:{months:60,dual:true},ru:
  ar:{months:24,dual:true}, /* 374 */
  ae:{months:360,dual:false}, /* 384 */
  ph:{months:120,dual:false} /* 397 */,
- pe:{months:24,dual:true} /* 570 */};
+ pe:{months:24,dual:true} /* 570 */,
+ sg:{months:24,dual:false} /* 580: гражданство — после двух лет ПМЖ, двойного нет */};
 if (typeof expansion95 !== 'undefined') {
   const months = {it:120,au:48,tr:60,za:60,th:60,no:96,in:132,id:60,eg:120,ma:60,pl:96};
   for (const [id, duration] of Object.entries(months)) {

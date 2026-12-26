@@ -35,7 +35,8 @@ const romance316Country={
  ar:{date:1.05,pair:0,marry:0,wed:[32,30],c:'С'}, /* 374 */
  ae:{date:.85,pair:.05,marry:.15,wed:[29,26],c:'С'}, /* 384 */
  ph:{date:1,pair:.05,marry:.15,wed:[29,26],c:'С'} /* 397 */,
- pe:{date:1,pair:.05,marry:-.05,wed:[30,27],c:'С'} /* 570 */
+ pe:{date:1,pair:.05,marry:-.05,wed:[30,27],c:'С'} /* 570 */,
+ sg:{date:.9,pair:0,marry:0,wed:[31,29],c:'С'} /* 580 */
 };
 
 // Числа механики (romance316.js). Доли — 0…1, сроки — в месяцах.

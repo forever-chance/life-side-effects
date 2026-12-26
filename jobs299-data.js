@@ -42,7 +42,8 @@ const jobs299={
  ar:{seek:[4,'Н'],apps:[30,80],net:[.5,.65],promo:[.06,.09],raise:[20,40],surv:[.7,.45,.35],uni:{broad:.9,top:.05,exam:false,retry:true},pt:.2,flex:{right:'none',since:0,size:0,ans:1,ok:.4},hunt:.6}, /* 374 */
  ae:{seek:[3,'Н'],apps:[40,100],net:[.55,.7],promo:[.07,.1],raise:[3,6],surv:[.85,.55,.4],uni:{broad:.85,top:.1,exam:false,retry:true},pt:.05,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:1.2}, /* 384 */
  ph:{seek:[5,'Н'],apps:[30,80],net:[.6,.75],promo:[.06,.1],raise:[5,7],surv:[.75,.5,.35],uni:{broad:.75,top:.08,exam:true,retry:false},pt:.15,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.6} /* 397 */,
- pe:{seek:[5,'С'],apps:[30,70],net:[.65,.75],promo:[.06,.09],raise:[4,8],surv:[.75,.5,.35],uni:{broad:.7,top:.06,exam:true,retry:true},pt:.1,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.7} /* 570 */
+ pe:{seek:[5,'С'],apps:[30,70],net:[.65,.75],promo:[.06,.09],raise:[4,8],surv:[.75,.5,.35],uni:{broad:.7,top:.06,exam:true,retry:true},pt:.1,flex:{right:'none',since:0,size:0,ans:1,ok:.35},hunt:.7} /* 570 */,
+ sg:{seek:[3,'С'],apps:[30,60],net:[.4,.6],promo:[.08,.12],raise:[3,6],surv:[.8,.6,.45],uni:{broad:.6,top:.2,exam:true,retry:false},pt:.1,flex:{right:'req',since:0,size:0,ans:2,ok:.5},hunt:.9} /* 580: оценка (C); гибкий график — по просьбе, правила 2024 года */
 };
 
 // Числа механики. mult — общий регулятор (решение владелицы 04.12): 1 — медиана поиска как в стране; 0,7 — на треть

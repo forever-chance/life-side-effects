@@ -36,7 +36,8 @@ const wed359Country={
  ar:{lead:12,fmt:'party',marry:.5,fun:.9,c:'C'}, /* 374 */
  ae:{lead:8,fmt:'party',marry:.95,fun:.8,c:'C'}, /* 384 */
  ph:{lead:8,fmt:'party',marry:.9,fun:1.2,c:'C'} /* 397 */,
- pe:{lead:12,fmt:'party',marry:.45,fun:.9,c:'C'} /* 570 */
+ pe:{lead:12,fmt:'party',marry:.45,fun:.9,c:'C'} /* 570 */,
+ sg:{lead:12,fmt:'party',marry:.35,fun:1,c:'C'} /* 580: свадебный банкет — подарки красными конвертами */
 };
 const wed359Def={lead:9,fmt:'dinner',marry:.7,fun:1,c:'C'};
 

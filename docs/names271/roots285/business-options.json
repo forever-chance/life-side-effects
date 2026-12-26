@@ -2200,5 +2200,47 @@
    "id": "shop:grocery",
    "name": "Продуктовый магазин"
   }
+ ],
+ "sg": [
+  {
+   "id": "studio:photo",
+   "name": "Фотостудия"
+  },
+  {
+   "id": "studio:design",
+   "name": "Студия дизайна"
+  },
+  {
+   "id": "studio:publishing",
+   "name": "Малое издательство"
+  },
+  {
+   "id": "services:hair",
+   "name": "Парикмахерская"
+  },
+  {
+   "id": "services:grooming",
+   "name": "Салон груминга"
+  },
+  {
+   "id": "services:repair",
+   "name": "Ремонтная мастерская"
+  },
+  {
+   "id": "services:school196",
+   "name": "Профессиональная школа"
+  },
+  {
+   "id": "shop:books",
+   "name": "Книжный магазин"
+  },
+  {
+   "id": "shop:flowers",
+   "name": "Цветочная лавка"
+  },
+  {
+   "id": "shop:grocery",
+   "name": "Продуктовый магазин"
+  }
  ]
 }

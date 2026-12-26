@@ -58,7 +58,8 @@ const camps307Country={
  ar:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.5,go:.25}, /* 374 */
  ae:{conf:'Н',sm:[6,7],ex:{11:'d',3:'d'},k:'sport lang art science sea',d:.8,st:1,ab:.6,go:.2}, /* 384 */
  ph:{conf:'Н',sm:[3,4],ex:{11:'d'},k:'sport lang art science sea scout',d:.7,st:.8,ab:.8,go:.08} /* 397 */,
- pe:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.4,go:.15} /* 570 */
+ pe:{conf:'Н',sm:[0,1],ex:{6:'d'},k:'sport art science sea scout lang',d:1,st:1,ab:.4,go:.15} /* 570 */,
+ sg:{conf:'Н',sm:[5,10,11],ex:{5:'d'},k:'sport science art lang sea scout',d:.9,st:.8,ab:.5,go:.25} /* 580: каникулы — июнь и ноябрь–декабрь; лагеря выходного дня и школьные CCA */
 };
 // Куда ездят за границу по виду смены (своя страна и, для языковых, страна того же языка — не берутся).
 const camps307Abroad={lang:['uk','us','ca','au','fr','de','es'],sport:['es','de','it','us'],art:['fr','it','uk'],

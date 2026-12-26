@@ -103,7 +103,7 @@ function facts391(cc,o={}){
   const sk=seekM391(cc),fxd=fixed391(cc,Y);
   if(sk)tiles.push({key:'job',label:T.tile.job,value:fill391(T.tile.jobV,{S:spanG391(sk)}),note:fxd!=null?fill391(T.tile.jobN,{P:pct391(fxd)}):''});
   const ra=retire391(cc,Y);
-  if(ra)tiles.push({key:'pen',label:T.tile.pen,value:ra[0]===ra[1]?fill391(T.tile.penV1,{A:age391(ra[0])}):fill391(T.tile.penV,{A:age391(ra[0]),B:age391(ra[1])}),note:(T.health.penCitCc||[]).includes(cc)?T.tile.penCit:''});
+  if(ra)tiles.push({key:'pen',label:T.tile.pen,value:ra[0]===ra[1]?fill391(T.tile.penV1,{A:age391(ra[0])}):fill391(T.tile.penV,{A:age391(ra[0]),B:age391(ra[1])}),note:(T.health.penCitCc||[]).includes(cc)?((T.health.penCitTile||{})[cc]||T.tile.penCit):''/* 580 */});
   const L=lang391(cc);
   if(L.main)tiles.push({key:'lang',label:T.tile.lang,value:L.main,note:L.alt?fill391(T.tile.langN,{L:lower391(L.alt)}):''});
   const WL=wedLaw391(cc,Y);
@@ -149,7 +149,7 @@ function facts391(cc,o={}){
   const PN=pension391(cc);
   if(PN){
    const t=PN.t;
-   if((T.health.penCitCc||[]).includes(cc))hl.push(T.health.penCit);
+   if((T.health.penCitCc||[]).includes(cc))hl.push((T.health.penCitBy||{})[cc]||T.health.penCit);/* 580 */
    else{
     hl.push(fill391(T.health.penSum,{F:span391(fin391(t.full)*12),M:money391(PN.amount,cc)}));
     if(fin391(t.need)>1)hl.push(fill391(T.health.penNeed,{S:span391(t.need*12)}));

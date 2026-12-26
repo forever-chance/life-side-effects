@@ -5,7 +5,8 @@ const marketBaselines98 = {"nl":[17360,1350],"rs":[1950400,70560],"ru":[1203160,
  "ar":[1900000,60000], /* 374 */
  "ae":[70000,5000], /* 384 */
  "ph":[850000,15000] /* 397 */,
- "pe":[65000,2000] /* 570 */};
+ "pe":[65000,2000] /* 570 */,
+ "sg":[150000,3000] /* 580 */};
 
 function carPrice98(model,country,used,condition,age) {
  const baseline=economyLocal97(marketBaselines98[country][0],country);
@@ -68,7 +69,8 @@ const dogSpotlight98 = {
  ar:['labrador','german-shepherd'], /* 374 */
  ae:['labrador','husky'], /* 384 */
  ph:['shih_tzu','poodle'] /* 397 */,
- pe:['shih_tzu','labrador'] /* 570 */
+ pe:['shih_tzu','labrador'] /* 570 */,
+ sg:['shih_tzu','poodle'] /* 580 */
 };
 
 function breederBreeds98(kind,country=s.country) {

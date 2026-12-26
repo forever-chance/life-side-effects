@@ -105,5 +105,6 @@ const pensionWork2831={
  ar:{start:'leave',work:'full',grow:false,c:'С'}, /* 374 */
  ae:{start:'leave',work:'full',grow:false,c:'Н'}, /* 384 */
  ph:{start:'leave',work:'full',grow:false,c:'Н'} /* 397 */,
- pe:{start:'age',work:'full',grow:false,c:'Н'} /* 570 */
+ pe:{start:'age',work:'full',grow:false,c:'Н'} /* 570 */,
+ sg:{start:'age',work:'full',grow:false,c:'Н'} /* 580: выплаты CPF LIFE с 65 лет и при работе */
 };

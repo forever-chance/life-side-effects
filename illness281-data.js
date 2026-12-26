@@ -46,7 +46,8 @@ const illness281List={
  ar:.8, /* 374 */
  ae:.3, /* 384 */
  ph:4 /* 397 */,
- pe:1.3 /* 570 */},/* 360: kz — как ru (ВОЗ: заболеваемость близка) */cure:[.85,.6],lead:[3,10],months:6,
+ pe:1.3 /* 570 */,
+ sg:.8 /* 580 */},/* 360: kz — как ru (ВОЗ: заболеваемость близка) */cure:[.85,.6],lead:[3,10],months:6,
   care:{v:10,d:30,sick:60},c:'B'},
  frail:{name:'Старческая слабость',end:'старость',kind:'frail',min:80,w:[[80,.5],[85,2],[90,4],[100,8]],cure:[0,0],lead:[3,12],months:0,
   care:{v:4,d:2,sick:0},c:'C'}
@@ -64,7 +65,8 @@ const illness281Country={
  ar:.85, /* 374 */
  ae:.95, /* 384 */
  ph:.65 /* 397 */,
- pe:.8 /* 570 */
+ pe:.8 /* 570 */,
+ sg:.95 /* 580 */
 };
 // Числа механики. Подбор — tools/illness281_fit.js (траектории здоровья) и tools/calibrate_death.js.
 const illness281Cfg={

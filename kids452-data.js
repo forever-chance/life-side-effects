@@ -49,7 +49,8 @@ const early452Country={
  in:{age:14,work:true,c:'C'},id:{age:15,work:true,c:'C'},eg:{age:15,work:true,c:'C'},ma:{age:15,work:true,c:'C'},
  pl:{age:15,work:false,c:'B'},kz:{age:15,work:false,c:'C'},ke:{age:15,work:true,c:'C'},ar:{age:15,work:false,c:'C'},
  ae:{age:15,work:false,c:'C'},ph:{age:16,work:false,c:'C'},
- pe:{age:16,work:true,c:'C'} /* 570 */
+ pe:{age:16,work:true,c:'C'} /* 570 */,
+ sg:{age:16,work:false,c:'C'} /* 580: после O-level — политехникум или ITE */
 };
 const early452Def={age:16,work:false,c:'C'};
 const T452={

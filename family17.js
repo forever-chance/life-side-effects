@@ -185,7 +185,8 @@ const familyRates133={
  ar:{singleBirth:.18,separationPerThousand:12}, /* 374 */
  ae:{singleBirth:.02,separationPerThousand:6}, /* 384 */
  ph:{singleBirth:.15,separationPerThousand:5} /* 397 */,
- pe:{singleBirth:.24,separationPerThousand:9} /* 570 */
+ pe:{singleBirth:.24,separationPerThousand:9} /* 570 */,
+ sg:{singleBirth:.02,separationPerThousand:7} /* 580 */
 };
 function singleParentStart131(unknown=false) {
  const parents=parents17();
