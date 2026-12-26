@@ -1692,3 +1692,12 @@ thought277.own.cur557=12;
 recordRules277.unshift(['ordinary',{fn:'study558'}]);
 pendingClass277.study558='answer';
 Object.assign(windowCooldown277,{study558:0});
+
+/* 560 «Срок II» (prison560.js, окно — prison560-win.js, тег «Правосудие»): сцены главы срока — «Распределение по отряду»,
+   «Работа в колонии», «Сосед по отряду», «Учёба в колонии», «Свидание», «Конфликт в отряде», «Условно-досрочное»,
+   «Колония-поселение», «Первые месяцы на свободе», «Курс окончен», «Скоро на свободу» — источник prison560, ответ; письма,
+   «Тишина», «Письмо к празднику · Имя» — prison560s, зарисовка; ключ — весь заголовок (cfg478.key), без «раз в полгода».
+   Окно prison560 — ответ. */
+recordRules277.unshift(['answer',{fn:'prison560'}],['sketch',{fn:'prison560s'}]);
+pendingClass277.prison560='answer';
+Object.assign(windowCooldown277,{prison560:0});
