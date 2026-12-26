@@ -9,7 +9,7 @@
 // 2 — браузер, mn: жизни с рождения (Улан-Батор) и с 18 лет по MONTHS мес. без ошибок и NaN, объявления, вузы, вакансии и выход на работу;
 // 3 — прогноз на полгода = факт на семье в Улан-Баторе («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, kz с рождения — MONTHS мес. в REF и в 573 при
-// window.__pendingCountries = ['mn'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['pe', 'ng', 'jm', 'mn'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -62,7 +62,8 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
   if (on(0)) {
     const order = ORD.scripts(INDEX || '');
     const diff = (() => { try { return cp.execSync('git diff --name-only ' + REF + ' -- "*.js"', { cwd: ROOT }).toString().split('\n').filter(f => f && !f.includes('/')); } catch (e) { return []; } })();
-    const game = diff.filter(f => order.includes(f));
+    const own = (() => { try { return cp.execSync('git log --no-merges --format= --name-only ' + REF + '..HEAD --grep=573 -- "*.js"', { cwd: ROOT }).toString().split('\n'); } catch (e) { return null; } })(); /* слияние 569–573: после REF в ветку пришли и чужие сборки со своими ?v — проверяются только файлы коммитов этой сборки */
+    const game = diff.filter(f => order.includes(f) && (!own || own.includes(f)));
     const bad = game.filter(f => !new RegExp('src="' + f.replace(/\./g, '\\.') + '\\?v=(57[3-9]|5[89]\\d|[6-9]\\d\\d)(\\.\\d+)?"').test(INDEX || ''));
     check(!BASE && game.length >= 60 && !bad.length, '0. ?v=573 у правленых файлов игры (' + game.length + ')', bad);
     check(require('./lib/ver454').cache(rd('offline-worker.js') || '', 446), '0. кэш life-offline-317.446 или новее');
@@ -145,7 +146,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCa
     async function page({ old = false, seed = 573, country = 'mn', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['mn']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['pe', 'ng', 'jm', 'mn']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();
