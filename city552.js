@@ -196,9 +196,12 @@ if (B552.snap461) snap461 = function (p, ...a) {
  return o;
 };
 function circle552() {
+ const city = city552();
  return (s.people || []).filter(p => {
   if (!p || !p.alive || p.id === 'player') return false;
   if ((p.country || s.country) !== s.country) return false;
+  // 552 (проверка): жара — в вашем городе; кто живёт в другом городе, её не застал.
+  if (p.city18 && p.city18 !== city) return false;
   try { if (typeof close350 === 'function' && close350(p)) return true; } catch (e) {}
   try { if (typeof kinTree27590 === 'function' && kinTree27590(p)) return true; } catch (e) {}
   return fin552(p.inner?.bond ?? p.bond) >= 50;
@@ -388,11 +391,13 @@ function openWin552(q) {
   render();
  };
  if (!s || s.dead || !live552()) return skip();
+ // 552 (проверка): окно, которое шлюз придержал, пока вы уехали, на службу или под стражу, — не приходит.
+ try { if (typeof heroAway416 === 'function' && heroAway416(fin552(s.clock.ticks))) return skip(); } catch (e) {}
  const st = here552(), C = st.city;
  const done = fn => (...x) => { if (s.pending[0] !== q) return; s.pending.shift(); fn(...x); };
  if (q.k === 'strike') {
   const W = X552.win.strike;
-  if (!st.strike || strikeKey552(st) !== q.key || !s.job) return skip();
+  if (!st.strike || strikeKey552(st) !== q.key || !s.job || !inCity552() || !public552() || !remoteable552()) return skip();
   const opts = [
    typeof chanceOpt436 === 'function'
     ? chanceOpt436(W.home, '552|strike|' + q.key, strikeP552(), done(ok => { if (ok) (s.city552.home ??= {})[q.key] = s.clock.ticks; rec552(...(ok ? W.ok : W.no)); }), { word: W.word })
@@ -415,7 +420,7 @@ function openWin552(q) {
      rec552(fill552(W.recFriend[0], { C }), fill552(W.recFriend[1], { N: p.name }, p.gender));
     }) }
     : { label: W.friend.replace(' · {N}', ''), disabled: true, why: W.noFriend, hint: W.noFriend, fn: () => {} },
-   { label: W.alone + ' · ' + money(fee), noTry351: true, disabled: !can, why: can ? '' : W.noMoney, hint: can ? '' : W.noMoney, fn: done(() => {
+   { label: fill552(W.alone, {}, s.gender) + ' · ' + money(fee), noTry351: true, disabled: !can, why: can ? '' : W.noMoney, hint: can ? '' : W.noMoney, fn: done(() => {
      if (pay() === false) return;
      s.mood = clamp552(fin552(s.mood, 50) + C552.fest.mood.alone);
      rec552(fill552(W.recAlone[0], { C }), W.recAlone[1]);

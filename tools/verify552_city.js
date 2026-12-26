@@ -179,11 +179,19 @@ const at = (pg, ym) => ev(pg, ym => { s.year = Math.floor(ym / 12); s.clock.mont
         // На машине — забастовка не задевает.
         delete s.city552.home[key]; s.transport56 = { selected: 'car' }; const keepSel = window.selectedVehicle56; window.selectedVehicle56 = () => ({ kind: 'car' });
         const q3 = schedule23().strike552; window.selectedVehicle56 = keepSel; s.transport56 = null;
-        return { q0, q1: q1.road, add: q1.strike552, p, ok, home, q2, car: q3, hint, log: s.log[0]?.title, snow: off };
+        // Пока вас нет дома, окно, которое придержал шлюз, не приходит.
+        if ($('#modal').open) closeModal();
+        s.pending = [{ type: 'city552', k: 'strike', key, t: s.clock.ticks }];
+        const keepA = window.heroAway416; window.heroAway416 = () => ({ why: 'trip' });
+        try { resolvePending(); } finally { window.heroAway416 = keepA; }
+        const awayWin = $('#modal').open && /Забастовка/.test($('#modal').textContent), awayLeft = s.pending.length;
+        if ($('#modal').open) closeModal();
+        return { awayWin, awayLeft, q0, q1: q1.road, add: q1.strike552, p, ok, home, q2, car: q3, hint, log: s.log[0]?.title, snow: off };
       }, e);
       check(r && r.q1 > r.q0 && r.add > 0, '4. забастовка: дорога на общественном транспорте дольше', r || e);
       check(r && /\d+%/.test(r.hint) && r.home === r.ok && (r.ok ? r.q2 === 0 : r.q2 > 0) && r.log === 'Работа из дома · забастовка', '4. окно «Работать из дома»: число на кнопке = исход', r);
       check(r && !r.car, '4. на своей машине — без прибавки забастовки', r);
+      check(r && !r.awayWin && r.awayLeft === 0, '4. окно забастовки не приходит, пока вас нет дома', r);
     }
     if (want(5)) {
       const r = await ev(pg, () => {
@@ -192,19 +200,21 @@ const at = (pg, ym) => ev(pg, ym => { s.year = Math.floor(ym / 12); s.clock.mont
         if (!e) return null;
         const mk = (name, role, g) => { const p = person(role, g); p.name = name; p.age = 78; p.alive = true; p.country = 'in'; p.city18 = 'Нью-Дели'; delete p.parentHealth143; return p; };
         const near = mk('Ближняя', 'Мать', 'f'), far = mk('Дальняя', 'Родственник', 'f'); far.inner = { ...(far.inner || {}), bond: 70 };
-        s.people.push(near, far);
+        const other = mk('Другая', 'Родственник', 'f'); other.city18 = 'Мумбаи'; other.inner = { ...(other.inner || {}), bond: 70 };
+        s.people.push(near, far, other);
         const keepC = window.close350; window.close350 = p => p === near || p.role === 'Мать' && p === near;
         const n0 = (s.life61?.notices || []).length;
         C552.heat.ill = 1; C552.heat.illMax = 5;
         s.year = Math.floor((e.a - 1) / 12); s.clock.month = (e.a - 1) % 12; delete s.city552; s.clock.ticks += 1; month552();
         s.year = Math.floor(e.a / 12); s.clock.month = e.a % 12; s.clock.ticks += 1; __room();
         const f0 = s.clock.fatigue, m0 = s.mood; month552();
-        const res = { fat: s.clock.fatigue - f0, mood: s.mood - m0, title: s.log.find(x => /^Жара · /.test(x.title))?.title, nearH: near.parentHealth143?.name, farH: far.parentHealth143?.name, farQ: !!far.city552q, notices: (s.life61?.notices || []).length - n0, need: diagNeed27578(far) };
+        const res = { fat: s.clock.fatigue - f0, mood: s.mood - m0, title: s.log.find(x => /^Жара · /.test(x.title))?.title, nearH: near.parentHealth143?.name, farH: far.parentHealth143?.name, farQ: !!far.city552q, notices: (s.life61?.notices || []).length - n0, need: diagNeed27578(far), otherH: other.parentHealth143?.name || null };
         window.close350 = keepC; C552.heat.ill = .04; C552.heat.illMax = 1;
         return res;
       });
       check(r && r.fat > 0 && r.mood < 0 && r.title === 'Жара · Нью-Дели', '5. жара: усталость и настроение месяца, запись', r);
       check(r && r.nearH === 'Тепловой удар' && r.farH === 'Тепловой удар' && r.farQ && r.need === 0, '5. жара: тепловой удар пожилым — дальний болеет тихо', r);
+      check(r && r.otherH === null, '5. жара: человек из другого города теплового удара не получает', r);
     }
     if (want(6)) {
       const r = await ev(pg, () => {
