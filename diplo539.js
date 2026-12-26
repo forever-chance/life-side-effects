@@ -22,7 +22,7 @@
 const B539={};
 for(const k of ['autonomousMonth','moveTarget68','permitSource16','moveQuote68','finishMove16','decisionItems24',
  'decisionRecord24','decisionActive24','openDecision24','dismissKind59','topic270','forecast27514','rights31',
- 'permitCovered128','settlementQuote124','emp336','why495','build402','plan484','transformLife274'])
+ 'permitCovered128','settlementQuote124','emp336','why495','build402','plan484','transformLife274','abFor336','budgetHTML27514','cc302','outcome305','slotOpen299','layoffRisk231'])
  B539[k]=typeof window[k]==='function'?window[k]:null;
 const C539=cfg539;
 const Z539={mv:null};
@@ -43,7 +43,8 @@ function fill539(t,o={},p=null){
 }
 function cn539(cc){return countries[cc]?.name||cc;}
 function dIn539(t){try{if(typeof dIn385==='function')return dIn385(t);}catch(e){}try{return 'в '+month273(t,monthOf273);}catch(e){return '';}}
-function until539(t){try{return untilMonth273(t);}catch(e){return '';}}
+function ph539(){try{if(typeof phaseNow278==='function'&&phaseNow278())return 1;if(typeof inMonth307==='function'&&inMonth307())return 1;}catch(e){}return 0;}
+function until539(t){try{return untilMonth273(t+ph539());}catch(e){return '';}} /* 539 по проверке: в ходе месяца тик уже новый, а месяц прежний — как 506 */
 function into539(cc){try{return typeof intoCountry27536==='function'?intoCountry27536(cc):'в '+cn539(cc);}catch(e){return 'в '+cc;}}
 function city539(){try{return residenceCity();}catch(e){return null;}}
 function dip539(j=s?.job){return !!j&&j.professionId==='diplomat';}
@@ -58,12 +59,17 @@ function log539(title,text){
 function quiet539(key,fn){return typeof quiet385==='function'?quiet385('539|'+key,fn):fn();}
 // Страна службы — страна министерства: при командировке — dip539.emp, дома — место работы. Только гражданину.
 function homeOf539(j=s?.job){
- if(!dip539(j))return null;
+ if(!dip539(j)||j.remote336)return null; /* 539 по проверке: при «работе из другой страны» 336 назначений нет — у работы два «места» */
  const cc=j.dip539?.emp||j.workplace?.country||s.country;
  const cit=(s.citizenships||[]).includes(cc)||s.citizenship===cc;
  return cit?cc:null;
 }
 function away539(t){try{return typeof heroAway416==='function'&&!!heroAway416(t);}catch(e){return false;}}
+// Работа кончится сама (283: 67 лет или пенсионный возраст страны) раньше, чем через m месяцев?
+function retireIn539(m){
+ try{if(typeof heroAgeM283==='function'&&typeof workEndM283==='function')return heroAgeM283()+m>=workEndM283();}catch(e){}
+ return fin539(s.age)*12+m>=67*12;
+}
 function place539(cc,city){return city+', '+cn539(cc);}
 function co539(){return s?.job?.company18||null;}
 
@@ -82,6 +88,7 @@ function posted539(){const z=rd539();return !!(z&&z.post&&s?.country===z.post.cc
 function blocked539(z,kind,t){
  const a=fin539(s.age);
  if(kind==='out'&&(a<C539.age[0]||a>C539.age[1]))return 'age';
+ if(kind==='out'&&retireIn539(C539.lead+C539.post[1]))return 'age'; /* 539 по проверке: командировка не кончится уже после пенсии */
  try{if(typeof heroAway416==='function'&&heroAway416(t))return 'away';}catch(e){}
  if((s.clock?.tasks||[]).some(x=>x&&x.kind==='pathMove'&&!['completed','cancelled'].includes(x.state)))return 'move';
  if(s.move484?.plan||s.lease27576)return 'plan';
@@ -109,11 +116,11 @@ function makeOffer539(z,t){
  else{if(s.country!==home)return null;d=dest539(z,home,t);}
  if(!d)return null;
  z.n=fin539(z.n)+1;
- const o={id:'dip539-'+z.n,kind,cc:d.cc,ci:d.ci,city:d.city,t,until:t+C539.answer,at:t+C539.lead,st:'open',ask:0,sh:0};
+ const o={id:'dip539-'+z.n+'-'+t,kind,cc:d.cc,ci:d.ci,city:d.city,t,until:t+C539.answer,at:t+C539.lead,st:'open',ask:0,sh:0};
  z.offer=o;
  const X=place539(o.cc,o.city),C=cn539(o.cc);
  if(kind==='out')log539(fill539(T539.recOffer,{C}),fill539(T539.recOfferT,{X,U:until539(o.until)}));
- else log539(fill539(T539.recBackOffer,{C}),fill539(T539.recBackOfferT,{X,D:dIn539(o.at)}));
+ else log539(fill539(T539.recBackOffer,{C:cn539(z.post.cc)}),fill539(T539.recBackOfferT,{X,D:dIn539(o.at)})); /* 539 по проверке: «Конец командировки» — страна командировки, как пункт */
  return o;
 }
 
@@ -170,8 +177,9 @@ if(B539.finishMove16)finishMove16=function(...a){
  }catch(e){console.error(e);}
  return out;
 };
+// 539 по проверке: те же питомцы, которых проверит petMovePlan183 (дома и у вас): иначе «состав изменился» и переезд не идёт.
 function pets539(){
- try{return (s.pets||[]).filter(p=>p&&p.alive!==false&&(typeof familyPetMine270!=='function'||familyPetMine270(p))).map(p=>p.id);}catch(e){return [];}
+ try{return (s.pets||[]).filter(p=>p&&p.alive&&(typeof petAtHome183!=='function'||petAtHome183(p))&&(typeof petHousehold183!=='function'||petHousehold183(p).keeper==='player')).map(p=>p.id);}catch(e){return [];}
 }
 function mate539(d){
  try{if(typeof mateOf484==='function')return mateOf484(d,'room');}catch(e){}
@@ -246,9 +254,11 @@ function month539(){
  const t=t539();let z=rd539();
  if(!z){
   if(!dip539()||!homeOf539())return;
-  z=st539();z.home=homeOf539();z.next=t+rng539(C539.first,'first|'+t);z.mt=t;return;
+  z=st539();z.home=homeOf539();z.next=t+rng539(C539.first,'first|'+t);z.mt=t;s.job.d539=t;return;
  }
  if(z.mt===t)return;z.mt=t;
+ // 539 по проверке: новая работа дипломатом после перерыва — первое назначение снова через first, а не сразу.
+ if(dip539()&&!s.job.d539){s.job.d539=t;if(!z.post&&!z.offer&&fin539(z.next,t)<t+C539.first[0])z.next=t+rng539(C539.first,'first|'+t);}
  if(z.post&&(s.country!==z.post.cc||!dip539()||!s.job.dip539))endPost539(z,t);
  const o=z.offer;
  if(o){
@@ -273,6 +283,7 @@ function stayP539(o){
  }
  return Math.max(C.min,Math.min(C.max,p));
 }
+function extOld539(z){return !!(z&&z.post&&retireIn539(fin539(z.post.until)+C539.extend-t539()));}
 function otherBasis539(cc){
  if((s.citizenships||[]).includes(cc)||s.citizenship===cc)return true;
  try{if(typeof citizenRight31==='function'&&citizenRight31(cc))return true;}catch(e){}
@@ -285,14 +296,26 @@ function famRow539(o){
   if(M){const A=typeof ans27578==='function'?ans27578(M,d):{k:'go'};out.push(fill539(A.k==='go'?T539.mateGo:A.k==='split'?T539.mateSplit:T539.mateStay,{N:M.name},M));}
  }catch(e){}
  try{
+  // 539 по проверке: с вами едут дети, которые живут с вами; тем, у кого второй родитель здесь и не с вами, нужно его согласие (446).
   const kids=(s.people||[]).filter(q=>q&&q.alive!==false&&q.age<18&&typeof ownChild53==='function'&&ownChild53(q)&&q.country===s.country);
-  const other=kids.filter(k=>{try{return typeof with27581==='function'&&!!with27581(k);}catch(e){return false;}});
-  const go=kids.length-other.length;
-  if(go>0)out.push(fill539(T539.kidsGo,{N:go}));
-  if(other.length)out.push(T539.kidsOther);
+  const home=kids.filter(k=>{try{return !(typeof with27581==='function'&&with27581(k))&&!(typeof awayLong289==='function'&&awayLong289(k));}catch(e){return true;}});
+  const ask=home.filter(k=>consent539(k,o));
+  const go=home.filter(k=>!ask.includes(k)),nm=a=>a.map(k=>typeof given27536==='function'?given27536(k):k.name).join(', ');
+  if(go.length)out.push(fill539(go.length>1?T539.kidsGo:T539.kidGo,{N:nm(go)}));
+  if(ask.length)out.push(fill539(T539.kidsAsk,{N:nm(ask)}));
  }catch(e){}
  if(!out.length)return T539.alone;
  const r=out.join('; ');return r[0].toUpperCase()+r.slice(1);
+}
+function consent539(k,o){
+ try{
+  if(typeof on446!=='function'||!on446()||typeof otherParent446!=='function')return false;
+  const E=otherParent446(k);if(!E||E.alive===false||fin539(E.age)<18||E.country!==s.country)return false;
+  if(typeof homeWith446==='function'&&homeWith446(E))return false;
+  if(typeof jailed446==='function'&&jailed446(E))return false;
+  if(o.cc===s.country&&typeof cityOf446==='function'&&cityOf446(E)===o.city)return false;
+  return true;
+ }catch(e){return false;}
 }
 function langRow539(cc){
  try{
@@ -315,12 +338,12 @@ function dipMenu539(id){
  const z=rd539(),o=z?.offer;
  if(!o||o.id!==id||o.st!=='open'){try{closeModal();}catch(e){}return;}
  const C=cn539(o.cc),X=place539(o.cc,o.city),out=o.kind==='out',j=s.job;
- const title=fill539(out?T539.titleOut:T539.titleBack,{C});
+ const title=fill539(out?T539.titleOut:T539.titleBack,{C:out?C:cn539(z.post?.cc||o.cc)});
  const text=fill539(out?T539.textOut:T539.textBack,{X})+'\n'+fill539(T539.more,{U:until539(o.until)});
  const sal=out?fin539(j?.salary)*fin539(fxRate86(s.country,o.cc),1)*C539.mul:fin539(j?.salary)*fin539(fxRate86(s.country,o.cc),1)/(fin539(j?.dip539?.mul,1)||1);
- const kMon=money(sal/12/(fin539(fxRate86(s.country,o.cc),1)||1));
+ const kMon=moneyCc539(sal/12,o.cc),rMon=money(sal/12/(fin539(fxRate86(s.country,o.cc),1)||1));
  const rows=[{label:T539.rowWhere,value:X},{label:T539.rowWhen,value:dIn539(o.at)},
-  {label:T539.rowPay,value:fill539(out?T539.rowPayV:T539.rowPayBack,{K:kMon})},
+  {label:T539.rowPay,value:fill539(out?T539.rowPayV:T539.rowPayBack,{K:kMon,R:rMon})},
   {label:T539.rowFamily,value:famRow539(o)}];
  const lr=langRow539(o.cc);if(lr)rows.push({label:T539.rowLang,value:lr});
  const ls=lossRow539(o);if(ls)rows.push({label:T539.rowLoss,value:ls});
@@ -329,7 +352,7 @@ function dipMenu539(id){
  const goL=fill539(out?T539.goOut:T539.goBack,{C});
  const opts=[{label:goL,hint:fill539(T539.goHint,{D:dIn539(o.at)}),fn:()=>{answer539(o.id,'yes');done();}}];
  const p=stayP539(o),key='539|'+(out?'stay':'ext')+'|'+o.id;
- if(typeof chanceOpt436==='function')opts.push(chanceOpt436(out?T539.stay:T539.ext,key,p,ok=>{answer539(o.id,ok?'stayOk':'stayNo');done();},{word:out?T539.stayWord:T539.extWord,why:o.ask?T539.asked:null}));
+ if(typeof chanceOpt436==='function')opts.push(chanceOpt436(out?T539.stay:T539.ext,key,p,ok=>{answer539(o.id,ok?'stayOk':'stayNo');done();},{word:out?T539.stayWord:T539.extWord,why:o.ask?T539.asked:!out&&extOld539(z)?T539.extOld:null}));
  if(out)opts.push({label:T539.no,hint:T539.noHint,fn:()=>{answer539(o.id,'no');done();}});
  else{const ob=otherBasis539(o.kind==='back'&&z.post?z.post.cc:s.country);opts.push(ob?{label:T539.quit,hint:T539.quitHint,fn:()=>{answer539(o.id,'quit');done();}}:{label:T539.quit,disabled:true,why:T539.quitWhy,hint:T539.quitWhy,fn:()=>{}});}
  if(typeof nextCard273!=='undefined')nextCard273={kind:'diplo539',area:T539.menuTitle,title,h2:'hide',build:()=>({text:false,sub:text,rows,main:[goL,out?T539.stay:T539.ext],foot:[]})};
@@ -343,7 +366,7 @@ function answer539(id,how){
  if(how==='stayOk'){
   o.ask=1;o.st='stay';hist539(z,{t,k:o.kind,cc:o.cc,ok:0,why:'stay'});
   if(o.kind==='out'){z.next=t+C539.home[0];log539(fill539(T539.recStayOk,{C}),T539.recStayOkT);}
-  else{z.post.until+=C539.extend;z.next=z.post.until-C539.lead;log539(fill539(T539.recExtOk,{C:cn539(z.post.cc)}),fill539(T539.recExtOkT,{D:month273(z.post.until,monthOf273)}));}
+  else{if(extOld539(z))return false;z.post.until+=C539.extend;z.next=z.post.until-C539.lead;log539(fill539(T539.recExtOk,{C:cn539(z.post.cc)}),fill539(T539.recExtOkT,{D:month273(z.post.until,monthOf273)}));}
   z.offer=null;return true;
  }
  if(how==='stayNo'){o.ask=1;log539(fill539(o.kind==='out'?T539.recStayNo:T539.recExtNo,{C:o.kind==='out'?C:cn539(z.post?.cc||o.cc)}),o.kind==='out'?T539.recStayNoT:T539.recExtNoT);return true;}
@@ -356,7 +379,7 @@ function answer539(id,how){
  if(how==='quit'&&o.kind==='back'&&z.post){
   const cc=z.post.cc;if(!otherBasis539(cc))return false;
   const x=path16(),j=s.job;
-  if(j){x.experience.employment.push({title:j.title,profession:j.professionId,employer:j.employer,end:t,reason:'diplo539'});s.job=null;}
+  if(j){x.experience.employment.push({title:j.title,profession:j.professionId,employer:j.employer,employerId:j.company18?.id,companyHistory:j.company18?.history,end:t,reason:'quit',diplo539:1});s.job=null;}
   for(const p of x.permits)if(p&&p.diplo539&&p.country===cc&&(p.expires===null||p.expires>t))p.expires=t;
   hist539(z,{t,k:'quit',cc,ok:1});z.post=null;z.offer=null;
   log539(fill539(T539.recQuit,{C:cn539(cc)}),T539.recQuitT);return true;
@@ -369,6 +392,8 @@ window.answer539=answer539;
 function item539(){
  const z=rd539(),o=z?.offer;
  if(!on539()||!o||o.st!=='open'||t539()>o.until)return [];
+ // 539 по проверке: пункт дописывается снаружи фильтров отсрочки (531 — раньше), «×» проверяем сами.
+ try{if(typeof snoozed270==='function'&&snoozed270({kind:'diplo539',id:o.id},{status:'offered',expires:o.until}))return [];}catch(e){}
  return [{ref:{kind:'diplo539',id:o.id},q:{status:'offered',expires:o.until},title:fill539(o.kind==='out'?T539.item:T539.itemBack,{C:cn539(o.kind==='out'?o.cc:z.post?.cc||o.cc)}),
   note:fill539(T539.itemNote,{U:until539(o.until)}),expires:o.until}];
 }
@@ -376,8 +401,8 @@ if(B539.decisionItems24)decisionItems24=function(...a){
  const list=B539.decisionItems24.apply(this,a);
  try{const add=item539();if(!Array.isArray(list)||!add.length)return list;return typeof merge27571==='function'?merge27571(list,add):[...list,...add];}catch(e){console.error(e);return list;}
 };
-if(B539.decisionRecord24)decisionRecord24=function(ref,...a){return ref?.kind==='diplo539'?{status:'offered',expires:rd539()?.offer?.until}:B539.decisionRecord24.call(this,ref,...a);};
-if(B539.decisionActive24)decisionActive24=function(ref,...a){return ref?.kind==='diplo539'?item539().some(i=>i.ref.id===ref.id):B539.decisionActive24.call(this,ref,...a);};
+if(B539.decisionRecord24)decisionRecord24=function(ref,...a){if(ref?.kind!=='diplo539')return B539.decisionRecord24.call(this,ref,...a);const o=rd539()?.offer;return o&&o.id===ref.id&&o.st==='open'?{status:'offered',expires:o.until}:null;};
+if(B539.decisionActive24)decisionActive24=function(ref,...a){if(ref?.kind!=='diplo539')return B539.decisionActive24.call(this,ref,...a);const o=rd539()?.offer;return !!(on539()&&o&&o.id===ref.id&&o.st==='open'&&t539()<=o.until);};
 if(B539.openDecision24)openDecision24=function(kind,id,...a){return kind==='diplo539'?dipMenu539(id):B539.openDecision24.call(this,kind,id,...a);};
 if(B539.dismissKind59)dismissKind59=function(ref,...a){return ref?.kind==='diplo539'?(decisionActive24(ref)?'snooze':null):B539.dismissKind59.call(this,ref,...a);};
 if(B539.topic270)topic270=function(ref,q,...a){return ref?.kind==='diplo539'?'diplo539':B539.topic270.call(this,ref,q,...a);};
@@ -425,13 +450,31 @@ if(B539.settlementQuote124)settlementQuote124=function(...a){
 
 // ---------- стыки ----------
 if(B539.why495)why495=function(...a){
- try{if(on539()&&(posted539()||busy539()))return T539.why495;}catch(e){}
+ try{if(on539()&&posted539())return T539.why495;if(on539()&&busy539())return T539.why495b;}catch(e){}
  return B539.why495.apply(this,a);
 };
 if(B539.build402)build402=function(...a){
  try{if(on539()&&(posted539()||busy539()))return null;}catch(e){}
  return B539.build402.apply(this,a);
 };
+// 539 по проверке: работа в посольстве «удалённо» с собой не уезжает (у неё место — посольство и министерство дома): иначе
+// переезд прежним путём 336 оставил бы надбавку и место посольства. Уехали из страны посольства не по назначению — работа кончается.
+if(B539.abFor336)abFor336=function(j,...a){
+ try{if(on539()&&(Z539.mv||j&&j.dip539))return null;}catch(e){}
+ return B539.abFor336.call(this,j,...a);
+};
+// 539 по проверке: место работы в посольстве — страна посольства (валюта, вилка, индексация), но читателям про работодателя
+// (право на часы 302, договор 305, место выше 299, сокращения) нужна страна министерства — как 336.2 (empView336).
+function dipView539(j,fn){
+ if(!j||!j.dip539||!j.dip539.wp||!on539())return fn();
+ const keep=j.workplace;j.workplace={...j.dip539.wp};
+ try{return fn();}finally{j.workplace=keep;}
+}
+for(const k of ['cc302','outcome305','slotOpen299']){
+ const b=B539[k];if(!b)continue;
+ window[k]=function(j,...a){const J=j===undefined?s?.job:j;return dipView539(J,()=>b.call(this,j,...a));};
+}
+if(B539.layoffRisk231)layoffRisk231=function(...a){return dipView539(s?.job,()=>B539.layoffRisk231.apply(this,a));};
 if(B539.plan484)plan484=function(z,...a){
  try{if(on539()&&busy539())return false;}catch(e){}
  return B539.plan484.call(this,z,...a);
@@ -449,12 +492,30 @@ if(B539.forecast27514)forecast27514=function(...a){
    const fx=fin539(fxRate86(s.country,o.cc),1)||1,dep=dep539(),n1=fill539(T539.fc1,{C:o.city}),n2=T539.fc2;
    for(const r of out){
     if(!r||!Number.isFinite(r.tick))continue;
-    if(r.tick>=o.at&&Number.isFinite(r.cash))r.cash=(r.cash+dep)*fx;
+    if(r.tick>=o.at&&Number.isFinite(r.cash)){r.cash=(r.cash+dep)*fx;r.fx539=fx;r.cc539=o.cc;}
     if(Array.isArray(r.notes)){if(r.tick===o.at&&!r.notes.includes(n1))r.notes.push(n1);else if(r.tick>o.at&&!r.notes.includes(n2))r.notes.push(n2);}
    }
   }
  }catch(e){console.error(e);}
  return out;
+};
+
+// 539 по проверке: экран «Финансов» пишет деньги прогноза в валюте страны, где вы сейчас (money): строки с месяца переезда —
+// обратно по курсу, а сумма там — пометкой в месяц переезда. Сам прогноз (forecast27514) — в деньгах новой страны (= факт).
+function moneyCc539(v,cc){return Math.round(fin539(v)).toLocaleString('ru-RU')+'\u00a0'+(countries[cc]?.currency||'');}
+if(B539.budgetHTML27514)budgetHTML27514=function(P,F,...a){
+ try{
+  if(Array.isArray(F)&&F.some(r=>r&&r.fx539)){
+   const n1=F.find(r=>r&&r.fx539);
+   F=F.map(r=>{
+    if(!r||!(r.fx539>0))return r;
+    const notes=Array.isArray(r.notes)?[...r.notes]:[];
+    if(r===n1&&Number.isFinite(r.cash))notes.push(fill539(T539.fcThere,{K:moneyCc539(r.cash,r.cc539)}));
+    return {...r,cash:r.cash/r.fx539,notes};
+   });
+  }
+ }catch(e){console.error(e);}
+ return B539.budgetHTML27514.call(this,P,F,...a);
 };
 
 // ---------- продолжение 274 ----------

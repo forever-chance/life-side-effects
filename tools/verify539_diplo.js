@@ -12,6 +12,9 @@
 //  5. «Попросить остаться дома» (число = исход), «Отказаться»; семья: партнёр едет по ответу 275.78, дети — с вами.
 //  6. Работа кончилась за границей — статус ещё три месяца; стыки 484, 402, 495, 333, 513, ПМЖ; продолжение 274.
 //  7. Жизнь дипломата 30→45 без ошибок и NaN.
+//  8. По проверке: «×» у пункта прячет его; чужой id — не «offered»; питомец едет с вами; экран прогноза — в валюте
+//     нынешней страны (сумма там — пометкой); перед пенсией за границу не отправляют, продлить нельзя; новая работа
+//     дипломатом после перерыва — первое назначение не сразу; «Работать из другой страны» 336 работу посольства не везёт.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const det = require('./det27567.js');
@@ -153,6 +156,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
         out.o = { kind: o.kind, cc: o.cc, dt: o.at - o.t, du: o.until - o.t };
         out.rec = __titles(20).some(t => /^Новое назначение · /.test(t));
         out.item = decisionItems24().some(it => it.ref?.kind === 'diplo539');
+        { const e = s.log.find(x => /^Новое назначение · /.test(x.title)); const it = decisionItems24().find(i => i.ref?.kind === 'diplo539'); const m1 = /до конца [а-яё]+ \d+/.exec(e?.text || ''), m2 = /до конца [а-яё]+ \d+/.exec(it?.note || ''); out.dl = [m1 && m1[0], m2 && m2[0]]; }
         openDecision24('diplo539', o.id); out.labels = __labels(); out.modal = __modal();
         out.click = __click(/^Согласиться/); __close();
         out.st = s.diplo539.offer?.st; out.yes = __titles(10).some(t => /^Назначение принято · /.test(t));
@@ -177,6 +181,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
       });
       check(!BASE && r.o && r.o.kind === 'out' && r.o.cc !== r.home && r.o.dt === 4 && r.o.du === 3 && r.rec && r.item, '2. назначение за границу: запись, пункт, переезд через 4 мес., ответ — 3 мес.', r);
       check(!BASE && r.labels && r.labels.some(l => /^Согласиться/.test(l)) && r.labels.some(l => /^Попросить остаться дома/.test(l)) && r.labels.some(l => /^Отказаться/.test(l)) && /оставят — \d+%/.test(r.modal), '2. окно: согласиться / попросить остаться · оставят — N% / отказаться', [r.labels, r.modal]);
+      check(!BASE && r.dl && r.dl[0] && r.dl[0] === r.dl[1], '2. срок ответа в записи — тот же месяц, что в пункте «Ожидают ответа»', r.dl);
       check(!BASE && r.click && r.st === 'go' && r.yes, '2. согласие — запись «Назначение принято»', r);
       check(!BASE && r.country === r.o?.cc && r.job === 'diplomat' && r.wp === r.o?.cc && r.emp === r.home && Math.abs(r.salK - 1) < .01 && r.reloc === 0, '2. переезд: работа та же, зарплата = курс × надбавка, место — страна посольства, работодатель — министерство', r);
       check(!BASE && r.logs?.some(t => /министерство/.test(t)), '2. запись о переезде — своими словами', r.logs);
@@ -225,7 +230,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
         const p = chance436('539|ext|' + b1.id, stayP539(b1));
         const u0 = z.post.until; answer539(b1.id, p.ok ? 'stayOk' : 'stayNo');
         out.ext = p.ok ? z.post.until - u0 : 'no'; out.st = z.offer?.st;
-        if (z.offer) { while (s.clock.ticks < z.offer.at) __month(); }
+        if (z.offer) { const at = z.offer.at; while (s.clock.ticks < at) __month(); }
         else { z.next = s.clock.ticks + 1; const b2 = __toOffer(4); if (b2) { answer539(b2.id, 'yes'); while (s.clock.ticks < b2.at) __month(); } }
         out.country = s.country; out.city = residenceCity(); out.city0 = city0; out.wp = s.job?.workplace; out.dip = !!s.job?.dip539;
         out.salK = s.job ? s.job.salary / sal0 : null; out.perm = __dipP().map(p => validPermit31(p, p.country));
@@ -263,7 +268,7 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
       });
       check(!BASE && r.click && (r.p ? r.stayRes === 'ok' : r.stayRes === 'asked-no'), '5. «Попросить остаться дома»: число на кнопке = исход', r);
       check(!BASE && (r.p || (r.again?.disabled && r.no === null && r.noRec)), '5. второй раз просить нельзя; «Отказаться» — запись, назначения нет', r);
-      check(!BASE && /поедет с вами/.test(r.fam || '') && /дети поедут с вами/.test(r.fam || ''), '5. в окне — семья: партнёр и дети', r.fam);
+      check(!BASE && /поедет с вами/.test(r.fam || '') && /с вами поедет ребёнок: \S+|дети поедут с вами: \S+/.test(r.fam || ''), '5. в окне — семья: партнёр и дети (по именам)', r.fam);
       check(!BASE && r.moved && r.pc === r.cc && r.kc === r.cc, '5. партнёр (согласен) и ребёнок переехали с вами', r);
       check(!r.bad?.length && !b.errors.length, '5. NaN и ошибок нет', [r.bad, b.errors]);
       await b.ctx.close();
@@ -309,6 +314,62 @@ const fcShow = r => r && r.F ? r.F.map((f, i) => f.label + ' ' + Math.round(f.ca
       });
       check(!BASE && r.moves >= 2 && r.seen.includes('out') && r.seen.includes('back'), '7. 15 лет: туда и обратно', r);
       check(!r.bad?.length && !b.errors.length, '7. NaN и ошибок нет', [r.bad, b.errors]);
+      await b.ctx.close();
+    }
+    if (want(8)) {
+      const b = await page(browser, { seed: 5398, lvl: 'off' });
+      await b.pg.evaluate(SETUP);
+      const r = await ev(b.pg, () => {
+        window.createIncident56 = () => null;
+        const out = {};
+        __dip(30);
+        const P = { id: 'pet539', kind: 'dog', name: 'Рекс', sex38: 'm', age: 3, alive: true, bond: 60, notes: [], source38: 'shelter', life: 150 };
+        s.pets.push(P); try { ensurePets38(); petHousehold183(P); } catch (e) {}
+        // ребёнок с питомцем, за которым смотрит он сам: питомец «ваш» (270), но не в перевозке 183
+        const kid = person('Ребенок', 9, 'm', s.country); kid.role = 'Ребенок'; kid.bio27 = { parents: ['player'] }; kid.city18 = residenceCity(); kid.country = s.country; s.people.push(kid); try { enrichPerson(kid); } catch (e) {} kid.age = 9;
+        const K = { id: 'pet539k', kind: 'cat', name: 'Мурка', sex38: 'f', age: 2, alive: true, bond: 60, notes: [], source38: 'shelter', life: 150,
+          household183: { owner: kid.id, keeper: kid.id, payer: 'player', country: s.country, city: residenceCity() } };
+        s.pets.push(K); try { ensurePets38(); } catch (e) {}
+        out.kidPetMine = familyPetMine270(K);
+        let o = __toOffer(4); if (!o) return { no: 'offer' };
+        // «×»
+        const it = decisionItems24().find(i => i.ref?.kind === 'diplo539');
+        try { quickDismiss59(it.ref.kind, it.ref.id); } catch (e) { out.qd = String(e); }
+        out.snoozed = !decisionItems24().some(i => i.ref?.kind === 'diplo539');
+        out.stale = decisionRecord24({ kind: 'diplo539', id: 'nope' });
+        out.rec = !!decisionRecord24({ kind: 'diplo539', id: o.id });
+        answer539(o.id, 'yes');
+        while (s.clock.ticks < o.at - 1) __month();
+        const F = forecast27514(3), F2 = forecast27514(3);
+        out.same = Math.round(F[0].cash) === Math.round(F2[0].cash);
+        const html = budgetHTML27514(plan27514(), F).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const cur0 = c().currency, cur1 = countries[o.cc].currency, k = F[0].cash / F[0].fx539;
+        out.screen = { has: html.includes((Math.round(k).toLocaleString('ru-RU') + ' ' + cur0).replace(/\s+/g, ' ')), there: /там это около [\d\s\u00a0]+/.test(html) && html.includes(cur1), html: html.slice(-400) };
+        const L = s.log.length; __month();
+        out.moved = s.country === o.cc; out.pet = petHousehold183(P).country === o.cc; out.kid = kid.country === o.cc;
+        // «Работать из другой страны» 336 работу посольства не везёт
+        s.job.format = 'remote'; out.ab = typeof abFor336 === 'function' ? abFor336(s.job, s.diplo539.post.from.cc) : 'x'; s.job.format = 'office';
+        // продлить перед пенсией нельзя
+        const z = s.diplo539; z.next = s.clock.ticks + 1; const age0 = s.age;
+        s.age = 65; z.post.until = s.clock.ticks + 4;
+        const b1 = __toOffer(3);
+        if (b1) { openDecision24('diplo539', b1.id); out.ext = __btn(/^Попросить продлить командировку/); __close(); out.extAns = answer539(b1.id, 'stayOk'); }
+        s.age = age0;
+        // за границу перед пенсией не отправляют
+        const bm0 = s.birthMonth; z.offer = null; z.post = null; s.age = 62;
+        s.birthMonth = (s.clock.month + 1) % 12; out.old = blocked539(z, 'out', s.clock.ticks);
+        s.birthMonth = s.clock.month; out.young = blocked539(z, 'out', s.clock.ticks); s.age = age0; s.birthMonth = bm0;
+        // новая работа дипломатом — первое назначение не сразу
+        z.offer = null; z.post = null; z.next = s.clock.ticks - 50; delete s.job.d539; __month(); out.rehire = { offer: !!z.offer, next: z.next - s.clock.ticks };
+        out.bad = __bad();
+        return out;
+      });
+      check(!BASE && r.snoozed && r.stale === null && r.rec, '8. «×» прячет пункт; чужой id — не ждёт ответа', r);
+      check(!BASE && r.kidPetMine && r.moved && r.pet && r.kid, '8. питомец переехал с вами (и когда у ребёнка свой питомец)', r);
+      check(!BASE && r.same && r.screen?.has && r.screen?.there, '8. экран прогноза: суммы в валюте нынешней страны, «там это около …» в месяц переезда', r.screen);
+      check(!BASE && r.ab === null, '8. «Работать из другой страны» 336 работу посольства с собой не везёт', r.ab);
+      check(!BASE && r.ext?.disabled && r.extAns === false && r.old === 'age' && r.young === '' && r.rehire && !r.rehire.offer && r.rehire.next >= 11, '8. перед пенсией: продлить нельзя, за границу не отправляют; новая работа — назначение не сразу', r);
+      check(!r.bad?.length && !b.errors.length, '8. NaN и ошибок нет', [r.bad, b.errors]);
       await b.ctx.close();
     }
   } catch (e) { console.error(e); fail++; }
