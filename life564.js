@@ -203,7 +203,7 @@ if(B564.openWin560)openWin560=function(q,...a){
  if(q&&q.k==='review')return reviewWin564(q);
  return B564.openWin560.call(this,q,...a);
 };
-window.openWin560=openWin560;
+if(B564.openWin560)window.openWin560=openWin560;
 
 // ======================= 3. Итоги 309 =======================
 if(B564.facts309)facts309=function(L,...rest){

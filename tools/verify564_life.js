@@ -177,7 +177,7 @@ async function page(browser, { on = true, base = false } = {}) {
       check(r.svc === true && r.home === 'unstable42' && r.intro && r.intro.includes('Пожизненный срок'), '2. первый месяц: запись «Пожизненный срок», жильё оставлено, быт казённый', [r.svc, r.home, r.intro]);
       check(r.seen && r.seen.slice(0, 6).join(',') === 'dist,work,mate,study,visit,behave' && !r.seen.includes('udo') && !r.seen.includes('settle'), '2. глава 560 по порядку, без УДО и колонии-поселения', r.seen);
       check(r.again && r.again.length >= 2 && r.r >= 2 && !r.again.includes('udo'), '2. годы идут: сцены приходят снова', [r.again, r.r]);
-      check(r.mate2 && r.mate1 && r.mate2 !== r.mate1 || !r.again.includes('mate'), '2. повторный сосед — новый человек', [r.mate1, r.mate2]);
+      check(r.mate2 && r.mate1 && r.mate2 !== r.mate1 || !(r.again || []).includes('mate'), '2. повторный сосед — новый человек', [r.mate1, r.mate2]);
       check(r.stillJail && /Срок: пожизненный/.test(String(r.court)) && !/Осталось месяцев/.test(String(r.court)), '2. через 10 лет — всё ещё срок; карточка дела — «Срок: пожизненный»', [r.stillJail, r.court]);
       check(r.death, '2. смерть 409 / 258.1 — как у всех (функции на месте)');
       check(r.bad && !r.bad.length, '2. без NaN', r.bad);

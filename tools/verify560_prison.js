@@ -110,7 +110,7 @@ const JAIL = `window.__jail = (m = 14, extra = {}) => { const T = s.clock.ticks 
     check(BASE || +((/prison560:\s*(\d+)/.exec(D('tools/order_check.js')) || [])[1] || 0) >= 560, '0. order_check: LATE.prison560');
     const src = BASE ? '' : ['prison560.js', 'prison560-data.js', 'prison560-win.js'].map(f => D(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
     check(BASE || src && !/Math\.random\(\)/.test(src.replace(/Math\.random=function\(\)/g, '')) && !/^(let|var)\s/m.test(src) && !/\(\?<[!=]/.test(src), '0. без Math.random игры, верхних let/var и lookbehind');
-    check(BASE || /Срок II с 560/.test(D('CLAUDE.md')) && /Текущая сборка — 560/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-560.txt')), '0. CLAUDE.md, CHANGES-560.txt');
+    check(BASE || /Срок II с 560/.test(D('CLAUDE.md')) && /Текущая сборка — 560|до неё 560 «Срок II»/.test(D('CLAUDE.md')) && fs.existsSync(path.join(ROOT, 'CHANGES-560.txt')), '0. CLAUDE.md, CHANGES-560.txt');
   }
 
   const browser = await chromium.launch();
