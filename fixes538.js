@@ -43,7 +43,8 @@ function pure538(fn){return typeof pure421==='function'?pure421(fn):fn();}
 function tripOpts538(P){
  const q=invite538(P);if(!q)return [];
  let why=['?'],avail=false;
- try{avail=typeof invitationAvailable53==='function'&&invitationAvailable53(q);}catch(e){avail=false;}
+ // 538 ревью: и проверка приглашения — в песочнице (обёртки invitationAvailable53 читают travel52(), который заводит s.travel52).
+ try{avail=!!pure538(()=>typeof invitationAvailable53==='function'&&invitationAvailable53(q));}catch(e){avail=false;}
  try{const d=t538();why=pure538(()=>{aged538(d);return typeof travelWhy52==='function'?travelWhy52({...q.draft,invite53:q.id}):[];});}catch(e){why=['?'];}
  return [{i:0,label:'Согласиться и запланировать',hint:'',dis:!avail||!!(why&&why.length)},{i:1,label:'Отказаться без расходов',hint:'',dis:false}];
 }
@@ -53,7 +54,8 @@ if(B538.opts411)opts411=function(P,...a){
  if(lab538()&&P?.K?.key==='trip'){
   let M=null;try{M=typeof Z411==='object'&&Z411.fc?Z411.fc:null;}catch(e){M=null;}
   if(!M)return tripOpts538(P);
-  const k=(P.it?.ref?.id||'')+'|'+t538();
+  // 538 ревью: и деньги к началу месяца (travelWhy52 сверяет их; пересчёт fc27569 и доля партнёра зовут месяц с другими).
+  const k=(P.it?.ref?.id||'')+'|'+t538()+'|'+Math.round(fin538(s.cash));
   if(typeof memo532==='function')return memo532('538opts|'+k,()=>tripOpts538(P));
   const C=(M.opts538??={});return C[k]??=tripOpts538(P);
  }
@@ -82,6 +84,31 @@ function tripAt538(q,d){
   return x;
  });
 }
+// 538 ревью: переезд, о котором прогноз уже знает, — назначение дипломата 539 (переезд в автономном месяце, при отъезде
+// сдвигается на месяц, как exec539) и свой план переезда 484 (если шаг пройдёт: решение месяца шага Z484.fcH, в месяц шага —
+// ready484 по деньгам к его началу). Переезд раньше месяца отъезда: приглашение после него закрыто (invitationAvailable53 —
+// дом не тот), а уже назначенную поездку месяц отменит («Домашний адрес изменился») — денег она не возьмёт.
+function moveBy538(dep,T){
+ if(!Number.isFinite(dep))return false;
+ try{
+  const z=typeof rd539==='function'?rd539():null,o=z?.offer;
+  if(o&&['open','go'].includes(o.st)&&(typeof on539!=='function'||on539())&&(typeof dip539!=='function'||dip539())&&Number.isFinite(o.at)){
+   let a=o.at,sh=fin538(o.sh);const mx=fin538(typeof C539!=='undefined'?C539.shift:3,3);
+   while(a<dep&&sh<mx&&typeof heroAway416==='function'&&heroAway416(a)){a++;sh++;}
+   if(a<dep)return true;
+  }
+ }catch(e){}
+ try{
+  const pl=typeof planLive484==='function'?planLive484():null;
+  if(pl){
+   const m=typeof Z484==='object'?Z484.fcH:null,tk=t538();
+   if(m&&m.id===pl.id&&m.T===T&&Number.isFinite(m.a0)&&m.a0<tk)return m.a0<dep&&!!m.ok;
+   const a0=typeof effAt484==='function'?effAt484(pl,tk):pl.at;
+   if(a0===tk&&a0<dep&&typeof ready484==='function'&&typeof cash484==='function')return !ready484(pl,cash484(),a0);
+  }
+ }catch(e){}
+ return false;
+}
 function memoTrips538(T){
  try{const M=typeof Z411==='object'?Z411.memo:null;return M&&M.T===T&&M.s===s?(M.trip538||null):null;}catch(e){return null;}
 }
@@ -102,13 +129,15 @@ if(B538.predictRow411)predictRow411=function(ctx,...a){
   for(const P of ctx.items||[]){
    if(P.d!==d||P.K?.key!=='trip')continue;
    const key=P.it.ref.kind+':'+P.it.ref.id,p=M.pick[key]?.p;
+   // 538 ревью: пересчёт месяца (fc27569) с другими деньгами мог дать другое решение — прежняя поездка не остаётся.
+   if(M.trip538)delete M.trip538[key];
    if(!p||p.i!==0)continue;
    const q=invite538(P);if(!q)continue;
    const x=s.clock,tk=x.ticks,c0=s.cash;let tr=null;
-   const C=(typeof Z411==='object'&&Z411.fc)?(Z411.fc.at538??={}):{},ck=q.id+'|'+d;
+   const C=(typeof Z411==='object'&&Z411.fc)?(Z411.fc.at538??={}):{},ck=q.id+'|'+d+'|'+Math.round(fin538(ctx.cash));
    if(ck in C)tr=C[ck];
    else{try{x.ticks=d;if(Number.isFinite(ctx.cash))s.cash=ctx.cash;tr=typeof memo532==='function'?memo532('538at|'+ck,()=>tripAt538(q,d)):tripAt538(q,d);}catch(e){tr=null;}finally{x.ticks=tk;s.cash=c0;}C[ck]=tr;}
-   if(!tr)continue;
+   if(!tr||moveBy538(fin538(tr.departure,NaN),ctx.T))continue;
    (M.trip538??={})[key]={d,tr};
    pushTrip538(tr);
    if(typeof note411==='function')note411(tr.departure,fill538(T538.trip,{C:tr.city||''}));
@@ -257,14 +286,20 @@ if(B538.at27514)at27514=function(k,fn,cash,...rest){
     // Поездки, о которых герой решил в прошлых месяцах прогноза (месяц решения ставит predictRow411), — до месяца отъезда:
     // после него поездку завершит месяц, а «живая» поездка в прогнозе мешала бы другим планам.
     const V=memoTrips538(T);
-    if(V){const tk=t538();for(const x of Object.values(V))if(x&&x.d<T+k-1&&tk<=fin538(x.tr?.departure,-1))pushTrip538(x.tr);}
+    if(V){const tk=t538();for(const x of Object.values(V))if(x&&x.d<T+k-1&&tk<=fin538(x.tr?.departure,-1)&&!moveBy538(fin538(x.tr?.departure,NaN),T))pushTrip538(x.tr);}
     if(list.length)kidsAfter538(list,T,t538(),undo);
     return fn.apply(this,a);
    }finally{for(const u of undo.reverse()){try{u();}catch(e){console.error(e);}}}
   },cash,...rest);
  }finally{
   Z538.depth--;Z538.dep=dep0;
-  try{if(!hadTr){if(s.travel52?.v538)delete s.travel52;}else if(s.travel52){s.travel52.trips=trips0;if(s.travel52.leave!==lv0){if(lv0===undefined)delete s.travel52.leave;else s.travel52.leave=lv0;}}}catch(e){}
+  try{
+   if(!hadTr){
+    if(s.travel52?.v538)delete s.travel52;
+    // 538 ревью: s.travel52 завёл кто-то другой во время расчёта — своих поездок в нём не оставлять.
+    else if(Array.isArray(s.travel52?.trips)&&s.travel52.trips.some(x=>x?.v538))s.travel52.trips=s.travel52.trips.filter(x=>!x?.v538);
+   }else if(s.travel52){s.travel52.trips=trips0;if(s.travel52.leave!==lv0){if(lv0===undefined)delete s.travel52.leave;else s.travel52.leave=lv0;}}
+  }catch(e){}
  }
 };
 if(B538.forecast27514)forecast27514=function(...a){
