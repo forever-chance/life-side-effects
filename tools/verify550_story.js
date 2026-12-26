@@ -123,7 +123,7 @@ function SETUP() {
       check(BASE || src && !/\(\?<[!=]/.test(src) && !/^(let|var) /m.test(src), '0. без lookbehind и верхних let/var');
       check(BASE || !/Math\.random\s*\(\s*\)/.test(src.replace(/const r = R\(\)/, '')), '0. Math.random сам не тратит (только перевод прежнего броска приглашения)');
       check(BASE || /story550: 550/.test(D('tools/order_check.js')), '0. order_check: LATE.story550');
-      check(BASE || /\['550',/.test(D('ui453-data.js')) && /name:'550'/.test(D('launch414-data.js')), '0. «Что нового» и build414 — 550');
+      check(BASE || /\['550',/.test(D('ui453-data.js')) && /name:'(55[0-9]|5[6-9][0-9])'/.test(D('launch414-data.js')), '0. «Что нового» и build414 — 550');
       check(BASE || fs.existsSync(path.join(ROOT, 'CHANGES-550.txt')), '0. CHANGES-550.txt');
     }
     if (want(1)) {

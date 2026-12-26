@@ -1,7 +1,7 @@
 548 «Деньги и работа III» — кэш 317.419
 
 Остаток раздела «деньги и работа» после 545 и 546. Файлы: money548-data.js (числа и тексты), money548.js (код);
-подключение — после people543.js, перед fixes27590*.js (при слиянии с main после 550 — после money545.js, LATE.money548 = 550). Под navigator.webdriver всё — только с window.__money548On
+подключение — после people543.js, перед fixes27590*.js (при слиянии с main после 555 — после money545.js, перед city552.js и care555.js, LATE.money548 = 550). Под navigator.webdriver всё — только с window.__money548On
 (без флага s побайтово как без файлов; тест — раздел 5). Точечно: tools/calibrate_death.js — в снимке года доход
 месяца по строкам (pen283.by).
 
