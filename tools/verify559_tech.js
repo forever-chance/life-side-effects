@@ -8,6 +8,9 @@
 //  2. Продолжение 274: у наследника, у родителя которого в древе нет родителей, — бабушка и дедушка (и в пути 274.2);
 //     там, где они есть, — новых нет; Math.random игры не тратится.
 //  3. Скорость: прокрутка панелей восстанавливается как раньше, отрисовка s не меняет, lab532 — тот же ответ.
+//  5. (проверка) Старое древо без связей — без новых; Math.random игры; продолжение за маму с 339 через три месяца.
+//  6. (проверка) Чтение: служба, поездка, стража, отпуск 302; окно s не пишет; потолок 70; не через 382.
+//  7. (проверка) Панель, прокрученная в начало, после отрисовки — в начале; запись памяти прокрутки остаётся.
 //  4. Без window.__fix559On — s 12 мес. побайтово как без файлов 559; с флагом — без NaN и ошибок.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -210,6 +213,123 @@ const diff559 = (A, B) => { const a = JSON.parse(A), b = JSON.parse(B), out = []
       check(r.top0 > 0 && Math.abs(r.top1 - r.top0) < 60, '3. прокрутка «Истории» после отрисовки — на месте', r);
       check(r.same && r.mem && r.lab, '3. отрисовка не меняет s; lab532 — тот же ответ', r);
       check(!errors.length, '3. без ошибок', errors);
+    }
+    if (want(5)) {
+      // 559 (проверка): старое древо без связей, случайные числа игры, продолжение за маму с родней 339 и месяцем.
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5596, keepSave: true, flags: ['__kin339On'] });
+      const r = await ev(pg, () => {
+        if (typeof grand559 !== 'function') return { missing: true };
+        const out = {};
+        const par = s.people.filter(p => ['Мать', 'Отец'].includes(p.role));
+        // Старые записи без связей: бабушки и дедушки есть ролями, но в bio27 родителей не связаны (два родителя —
+        // kinGraph274 вешает их на «virtual:parent»).
+        const keep = par.map(p => [p, [...(p.bio27?.parents || [])]]);
+        for (const p of par) if (p.bio27) p.bio27.parents = [];
+        const gps = s.people.filter(p => ['Бабушка', 'Дедушка'].includes(p.role));
+        const keepCh = gps.map(p => [p, [...(p.bio27?.children || [])]]);
+        for (const p of gps) if (p.bio27) p.bio27.children = [];
+        delete s.grand559; const n0 = s.people.length;
+        const r0 = Math.random; let n = 0; Math.random = function () { n++; return r0(); };
+        try { grand559(s); } finally { Math.random = r0; }
+        out.legacy = s.people.length - n0; out.legacyRand = n;
+        for (const [p, l] of keep) p.bio27.parents = l;
+        for (const [p, l] of keepCh) p.bio27.children = l;
+        delete s.grand559;
+        // Без родителей у мамы (связи сняты, людей нет): новые бабушка и дедушка — без Math.random игры.
+        const mom = par.find(p => p.role === 'Мать');
+        const mp = new Set(mom.bio27.parents);
+        s.people = s.people.filter(p => !mp.has(p.id));
+        const keepMom = [...mom.bio27.parents]; mom.bio27.parents = [];
+        n = 0; Math.random = function () { n++; return r0(); };
+        const n1 = s.people.length;
+        try { grand559(s); } finally { Math.random = r0; }
+        out.made = s.people.length - n1; out.rand = n;
+        out.roles = s.people.filter(p => p.grand559).map(p => p.role).sort();
+        // Продолжение за маму: у неё теперь родители (559), а прежний герой — её ребёнок. Братьев и сестёр у прежнего
+        // героя не прибавляется; через месяц с 339 — бабушек и дедушек у мамы не больше двух.
+        s.dead = true; s.ending = 'Жизнь закончилась.'; log('Последняя запись', s.ending, 'Конец', true); estateObserve58(); save(); flushSave264();
+        const sibsOf = (st, id) => { const g0 = kinGraph274(st), d = g0.parents.get(id) || new Set(); return s.people.filter(p => p.id !== id && [...(g0.parents.get(p.id) || [])].some(x => d.has(x))).map(p => p.id).sort(); };
+        const sibs0 = sibsOf(s, 'player');
+        const ok = continueAs274(mom.id);
+        out.ok = ok;
+        const dead = s.continuedFrom274?.id;
+        const g = kinGraph274(s);
+        const kids = id => s.people.filter(p => (p.bio27?.parents || []).includes(id)).map(p => p.id);
+        out.sibs0 = sibs0; out.heroKids = kids('player').length;
+        out.newGrand = s.people.filter(p => p.grand559).length;
+        out.parsOfPars = [...(g.parents.get('player') || [])].map(id => (g.parents.get(id) || new Set()).size);
+        for (let i = 0; i < 3; i++) __month();
+        const g2 = kinGraph274(s);
+        out.parsOfPars2 = [...(g2.parents.get('player') || [])].map(id => (g2.parents.get(id) || new Set()).size);
+        out.deadSibs = sibsOf(s, dead); out.sameSibs = JSON.stringify(out.deadSibs) === JSON.stringify(sibs0);
+        out.bad = __bad();
+        return out;
+      });
+      await ctx.close();
+      check(!r.missing && r.legacy === 0 && r.legacyRand === 0, '5. древо со старыми записями без связей — новых бабушек и дедушек нет', r);
+      check(r.made === 2 && r.rand === 0 && JSON.stringify(r.roles) === '["Бабушка","Дедушка"]', '5. новые бабушка и дедушка — без Math.random игры', r);
+      check(r.ok && r.parsOfPars.every(n => n <= 2) && r.parsOfPars2.every(n => n <= 2), '5. продолжение за маму: у родителей — не больше двух родителей и через три месяца с 339', r);
+      check(r.ok && r.sameSibs, '5. у прежнего героя братья и сёстры те же, что были при жизни', r);
+      check(!r.bad?.length && !errors.length, '5. без NaN и ошибок', [r.bad, errors]);
+    }
+    if (want(6)) {
+      // 559 (проверка): чтение — не на службе, не в поездке, не в отпуске 302; окно и поиск действий s не пишут.
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5597 });
+      const r = await ev(pg, () => {
+        if (typeof ride559 !== 'function') return { missing: true };
+        __adult(30);
+        s.job = { title: 'Бухгалтер', professionId: 'accountant', salary: 1000, format: 'office', workplace: { country: s.country, city: residenceCity(), area: s.housing.area === 'center' ? 'suburb' : 'center' } };
+        delete s.transport56;
+        const out = { base: ride559() };
+        out.expect = commuteFor16({ ...s.job, country: s.job.workplace.country, city: s.job.workplace.city, area: s.job.workplace.area });
+        render();
+        const keep = show; show = () => {};
+        const diffs = {};
+        try {
+          for (const [k, f] of [['menu', () => read559Menu()], ['catalog', () => actionCatalog24()], ['render', () => render()]]) { const A = SNAP(); f(); const B = SNAP(); if (A !== B) diffs[k] = __diff(A, B); }
+        } finally { show = keep; }
+        out.diffs = diffs; out.pure = !diffs.menu && !diffs.catalog;
+        const h = window.heroAway416;
+        for (const why of ['service', 'trip', 'jail']) { window.heroAway416 = () => ({ why, until: null, text: '' }); out[why] = ride559(); }
+        window.heroAway416 = h;
+        const l = window.leaveNow302; window.leaveNow302 = () => true; out.leave = ride559(); window.leaveNow302 = l;
+        s.fix559 = { v: 559, read: true, rd: null, n: 0 };
+        s.hobbies ??= {}; s.hobbies.literature = { interest: 69, sessions: 0 };
+        for (let i = 0; i < 4; i++) readMonth559();
+        out.cap = s.hobbies.literature.interest;
+        const k382 = typeof char382Kinds === 'object' ? JSON.stringify(char382Kinds) : '';
+        out.no382 = !/Читать в дороге/.test(k382);
+        return out;
+      });
+      await ctx.close();
+      check(!r.missing && r.base >= 15 && r.base === r.expect && r.service === 0 && r.trip === 0 && r.jail === 0 && r.leave === 0, '6. дорога — как у недели (не 180 минут «другой страны»); на службе, в поездке, под стражей и в отпуске 302 — без чтения', r);
+      check(r.pure, '6. окно «Чтение в дороге» и поиск действий s не пишут', r);
+      check(r.cap === 70 && r.no382, '6. интерес не выше 70; решения героя 382 чтение не включают', r);
+      check(!errors.length, '6. без ошибок', errors);
+    }
+    if (want(7)) {
+      // 559 (проверка): панель, прокрученная в начало, после отрисовки — в начале; запись памяти прокрутки остаётся.
+      const { pg, ctx, errors } = await page(browser, { country: 'ru', seed: 5598 });
+      const r = await ev(pg, () => {
+        __adult(40);
+        for (let i = 0; i < 60; i++) log('Запись ' + i, 'Текст для прокрутки истории. '.repeat(8), 'Жизнь');
+        setTab('story'); render();
+        const out = {};
+        for (const key of ['left', 'center']) {
+          let el = document.querySelector('[data-panel="' + key + '"]');
+          el.scrollTop = 300; render();
+          el = document.querySelector('[data-panel="' + key + '"]');
+          out[key + 'Kept'] = el.scrollTop;
+          el.scrollTop = 0; render();
+          el = document.querySelector('[data-panel="' + key + '"]');
+          out[key + 'Zero'] = el.scrollTop;
+          out[key + 'Mem'] = JSON.stringify(scrollMemory[key === 'center' ? 'center:' + tab : key] || null);
+        }
+        return out;
+      });
+      await ctx.close();
+      check(r.leftZero === 0 && r.centerZero === 0 && /"top":0/.test(r.leftMem) && /"top":0/.test(r.centerMem), '7. панель в начале после отрисовки — в начале, память прокрутки на месте', r);
+      check(!errors.length, '7. без ошибок', errors);
     }
     if (want(4)) {
       const run = async (index, on) => {

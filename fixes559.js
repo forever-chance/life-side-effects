@@ -42,7 +42,7 @@ function ride559(){
  try{
   const j=s.job;
   const off=typeof leaveNow302==='function'&&leaveNow302();
-  if(j&&j.workplace&&j.format!=='remote'&&!off&&typeof commuteFor16==='function')m=Math.max(m,fin559(commuteFor16(j)));
+  if(j&&j.workplace&&j.format!=='remote'&&!off&&typeof commuteFor16==='function'){const w=j.workplace;/* 559 (проверка): commuteFor16 читает страну, город и район вакансии — у работы они в workplace (как life23); без этого любая работа давала 180 минут «другой страны» */m=Math.max(m,fin559(commuteFor16({...j,country:w.country,city:w.city,area:w.area})));}
  }catch(e){}
  try{
   const st=s.path16&&s.path16.study;
@@ -136,7 +136,11 @@ function grand559(F){
  if(!F||!Array.isArray(F.people)||!F.family27||typeof kinGraph274!=='function'||typeof person!=='function')return [];
  if(F.grand559)return [];
  const g=kinGraph274(F),made=[];
- const pars=[...(g.parents.get('player')||[])].filter(id=>!String(id).startsWith('virtual:'));
+ const all=[...(g.parents.get('player')||[])];
+ // 559 (проверка): древо со старыми записями без связей (kinGraph274 даёт «virtual:parent» — бабушка, дедушка или брат
+ // без связей) — не трогаем: иначе рядом с прежней «Бабушкой» без связей появилась бы вторая.
+ if(all.some(id=>String(id).startsWith('virtual:')))return [];
+ const pars=all;
  for(const pid of pars){
   const P=F.people.find(p=>p.id===pid);if(!P)continue;
   if((g.parents.get(pid)||new Set()).size)continue;
