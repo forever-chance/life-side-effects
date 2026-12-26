@@ -194,7 +194,7 @@ async function page(browser, { country = 'ru', seed = 532, gender = 'f', on = tr
         const z = st412(); try { setGoal296('travel', 'travel', {}); } catch (e) {}
         const c0 = travelCand412(z); if (!c0) return { noc: 1 };
         const T = t412(); z.plan = { id: 'pl412-travel-' + T, k: 'travel', at: T + 1, t0: T, w: c0.w, top: 0, cc: s.country, x: c0.x };
-        let n = 0; const tw = travelWhy52; travelWhy52 = function () { n++; return tw.apply(this, arguments); };
+        let n = 0; const tw = travelWhy52; travelWhy52 = function () { /* 538: проверки приглашения в поездку, которое решит герой (прогноз 538), — не 412 */ if (!/fixes538\.js/.test(new Error().stack || '')) n++; return tw.apply(this, arguments); };
         render(); render(); render(); const nr = n; n = 0; try { forecast27514(); } catch (e) {} const nf = n;
         travelWhy52 = tw; return { nr, nf };
       });
