@@ -194,11 +194,13 @@ async function page(browser, { country = 'ru', seed = 532, gender = 'f', on = tr
         const z = st412(); try { setGoal296('travel', 'travel', {}); } catch (e) {}
         const c0 = travelCand412(z); if (!c0) return { noc: 1 };
         const T = t412(); z.plan = { id: 'pl412-travel-' + T, k: 'travel', at: T + 1, t0: T, w: c0.w, top: 0, cc: s.country, x: c0.x };
-        let n = 0; const tw = travelWhy52; travelWhy52 = function () { n++; return tw.apply(this, arguments); };
-        render(); render(); render(); const nr = n; n = 0; try { forecast27514(); } catch (e) {} const nf = n;
-        travelWhy52 = tw; return { nr, nf };
+        /* 538: проверки приглашения в поездку, которое решит герой (прогноз 538), — не 412: считаются отдельно (n8) и тоже не десятки */
+        let n = 0, n8 = 0; const tw = travelWhy52, lim = Error.stackTraceLimit; Error.stackTraceLimit = 200; /* весь стек: иначе кадр fixes538.js глубже десятого не виден */ travelWhy52 = function () { if (/fixes538\.js/.test(new Error().stack || '')) n8++; else n++; return tw.apply(this, arguments); };
+        render(); render(); render(); const nr = n, nr8 = n8; n = 0; n8 = 0; try { forecast27514(); } catch (e) {} const nf = n, nf8 = n8;
+        travelWhy52 = tw; Error.stackTraceLimit = lim; return { nr, nf, nr8, nf8 };
       });
       check(r.noc || r.nr <= 3 && r.nf <= 3, '11. три отрисовки и прогноз в месяц перед шагом — travelWhy52 не больше трёх раз', r);
+      check(r.noc || r.nr8 + r.nf8 <= 12, '11. и проверки приглашения в поездку (538) — не десятки', r);
       check(!errors.length, '11. без ошибок страницы', errors);
       await ctx.close();
     }
