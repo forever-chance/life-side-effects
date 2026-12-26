@@ -6,7 +6,7 @@
 Что сделано
 - countries-registry.js: mn в known и meta — язык 'mn' (монгольский), валюта ₮, регион asia, nameStyle 'one', кириллица, ready:false.
 - Деньги в одной мере: economy97.mn (1 100 000 ₮ в месяц, курс 2021 года 3227, 7 городов), expansion95.mn (cost, wage, move, tuition),
-  inflation2943.rows.mn (T .40, K 1, om 1, nu — по пробе probe360_family), inflation294Data.mn (инфляция 2022–2025: 15,2 / 10,3 / 6,8 / 8%),
+  inflation2943.rows.mn (T .40, K 1, om 1, nu .78 — проба probe360_family по 5 зёрнам: при .67 остаток 12,7%, при .8 — 2,4%, при .78 — 3,9%, цель 3,7%), inflation294Data.mn (инфляция 2022–2025: 15,2 / 10,3 / 6,8 / 8%),
   цены машин 2025 и mn в inflation294CarDeflate.
 - Язык: country16.mn через expansion95, langs357.mn и native357.mn — монгольский родной, у казахских семей — казахский;
   английский — второй язык работы только в Улан-Баторе (workCities27912.mn).
