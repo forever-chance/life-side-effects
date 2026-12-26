@@ -130,7 +130,7 @@ const LATER = /^(businessCatalog253|theatres27528|catalog245\.|artists292|instit
     async function page({ old = false, seed = 358, country = 'kz', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else { window.__pending360 = ['kz']; window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'ng']; } /* 360: §4 — страна снова не готова; 372: и ke */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

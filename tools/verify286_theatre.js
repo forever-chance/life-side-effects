@@ -117,7 +117,7 @@ async function helpers(pg) {
         row.list = list.length; row.kids = kids.length; row.com = com.length;
         row.uniq = new Set(list.map(p => p.id)).size === list.length && !list.some(p => st.shows.some(x => x.id === p.id));
         row.offered = list.every(p => offered286(b, p));
-        const own = plays286().filter(p => p.cc === cc && offered286(b, p)).length;
+        const own = plays286().filter(p => p.cc === cc && offered286(b, p) && !st.shows.some(x => x.id === p.id)).length; /* 582: идущие пьесы в выбор не попадают — у страны с несколькими своими пьесами (ph, ng) одна могла уже идти */
         row.own = [list.filter(p => p.cc === cc).length, Math.min(3, own)];
         row.costs = list.map(p => cost286(b, p) / businessW263(b));
         row.R = repMult286(b);

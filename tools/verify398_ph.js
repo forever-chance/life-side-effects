@@ -11,7 +11,7 @@
 // 2 — браузер, ph: жизнь с рождения в Маниле MONTHS мес. без ошибок и NaN, календарь праздников по городам,
 // имена людей — из пула ph; жизнь в Себу с 18 лет — Синулог приходит как событие города;
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ae с рождения — MONTHS мес. в REF и в 398 при
-// window.__pendingCountries = ['ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ph', 'ng'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -127,7 +127,7 @@ const MORT = JSON.parse(process.env.MORT398 || (/health409/.test(require('fs').r
     async function page({ old = false, seed = 398, country = 'ph', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'ng']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

@@ -11,7 +11,7 @@
 // 2 — браузер, ke: жизнь с рождения в Найроби MONTHS мес. без ошибок и NaN; концерты, выставки музеев Найроби, кенийская
 // кухня у семьи кикуйю, Ид-уль-Фитр, Машуджаа и Джамхури в календаре, вакансии у 18-летнего — шанс отклика выше, чем в 369;
 // 4 — жизни других стран не изменились: ru с рождения, za с 18, eg с 18 — MONTHS мес. в REF и в 370 при
-// window.__pendingCountries = ['ke', 'ar', 'ae', 'ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'ng'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm');
 const { chromium } = require('playwright');
@@ -121,7 +121,7 @@ const LEFT = /^(businessCatalog253|theatres27528|catalog245\.|artists292|filmCat
     async function page({ old = false, seed = 370, country = 'ke', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ke', 'ar', 'ae', 'ph', 'ng']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

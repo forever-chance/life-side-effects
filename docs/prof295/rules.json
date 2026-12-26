@@ -434,6 +434,7 @@
     "us": {"how": "экзамен NPTE", "fee": 0.03, "chance": 0.85, "retry": 6, "conf": "С"},
     "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
     "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.85, "retry": 12, "conf": "С"},
+    "ng": {"how": "регистрация в совете медицинских реабилитологов (MRTB)", "months": 2, "chance": 0.9, "conf": "С", "src": "582: Medical Rehabilitation Therapists Board, по памяти"},
     "ph": {"how": "экзамен физиотерапевтов PRC", "months": 3, "chance": 0.7, "conf": "С", "src": "397: Комиссия по профессиональному регулированию (PRC), по памяти"},
     "nz": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"}
    },
@@ -456,6 +457,7 @@
     "uk": {"how": "регистрация в HCPC", "months": 2, "chance": 0.97, "conf": "В"},
     "us": {"how": "экзамен ARRT", "fee": 0.01, "chance": 0.85, "retry": 6, "conf": "С"},
     "jp": {"how": "государственный экзамен", "fee": 0.01, "chance": 0.8, "retry": 12, "conf": "С"},
+    "ng": {"how": "регистрация в совете рентгенологов (RRBN)", "months": 2, "chance": 0.9, "conf": "С", "src": "582: Radiographers Registration Board of Nigeria, по памяти"},
     "ph": {"how": "экзамен рентгенлаборантов PRC", "months": 3, "chance": 0.75, "conf": "С", "src": "397: Комиссия по профессиональному регулированию (PRC), по памяти"},
     "nz": {"how": "регистрация", "months": 2, "chance": 0.97, "conf": "С"}
    },

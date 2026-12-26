@@ -11,7 +11,7 @@
 // объявления аренды и покупки, вузы ph, вакансии и выход на работу, родной филиппинский;
 // 3 — прогноз на полгода = факт на семье в Маниле («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, de с 18, ae с рождения — MONTHS мес. в REF и в 397 при
-// window.__pendingCountries = ['ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ph', 'ng'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -143,7 +143,7 @@ function self397() { if (process.env.SELF397 != null) return process.env.SELF397
     async function page({ old = false, seed = 397, country = 'ph', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'ng']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

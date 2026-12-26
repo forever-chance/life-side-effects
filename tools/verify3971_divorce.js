@@ -38,7 +38,7 @@ const cache = {};
 const fromRef = rel => { if (!(rel in cache)) cache[rel] = git(rel); return cache[rel]; };
 async function page(browser, { country = 'ph', seed = 3971, age = '18', gender = 'f', on = true, all = true, old = false, d341 = on } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(([inf, on, all, d341]) => { if (inf === 'off') window.__inf294Off = true; if (on) window.__divorce3971On = true; if (d341) window.__div341On = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph'] /* 399: Филиппины открыты — жизни других стран сравниваются с REF, где они не готовы */; }, [INF, on, all, d341]);
+  await ctx.addInitScript(([inf, on, all, d341]) => { if (inf === 'off') window.__inf294Off = true; if (on) window.__divorce3971On = true; if (d341) window.__div341On = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ph', 'ng'] /* 399: Филиппины открыты — жизни других стран сравниваются с REF, где они не готовы */; }, [INF, on, all, d341]);
   const SELF = REF === 'self', OLDINDEX = old ? (SELF ? INDEX0.replace(/<script src="divorce3971(-data)?\.js[^"]*"><\/script>/g, '') : fromRef('index.html')) : null;
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());

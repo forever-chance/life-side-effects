@@ -11,7 +11,7 @@
 // объявления аренды и покупки, вузы ae, вакансии и выход на работу, родной арабский (у индийской семьи — английский);
 // 3 — прогноз на полгода = факт на семье в Дубае («привычка сама» выключена);
 // 4 — жизни других стран не изменились: ru с рождения, br с 18, mx с рождения — MONTHS мес. в REF и в 384 при
-// window.__pendingCountries = ['ae', 'ph'], JSON.stringify(s) побайтово (det27567).
+// window.__pendingCountries = ['ae', 'ph', 'ng'], JSON.stringify(s) побайтово (det27567).
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), vm = require('vm'), os = require('os');
 const { chromium } = require('playwright');
@@ -140,7 +140,7 @@ function self384() { try { cp.execSync('git cat-file -e d146637b^{commit}', { cw
     async function page({ old = false, seed = 384, country = 'ae', age = '0', gender = 'f', all = true, mode = '', want = '' } = {}) {
       const useOld = old || BASE;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ae', 'ph']; /* §4 — страна снова не готова */ }, [INF, all]);
+      await ctx.addInitScript(([inf, all]) => { if (inf === 'off') window.__inf294Off = true; if (all) window.__countries357All = true; else window.__health409Off = /* 400: сравнение с REF до 409 — прежний риск смерти (409 меняет его нарочно) */ window.__pendingCountries = ['ae', 'ph', 'ng']; /* §4 — страна снова не готова */ }, [INF, all]);
       await ctx.route('**/*', r => {
         const u = new URL(r.request().url());
         if (u.hostname !== 'game.local') return r.abort();

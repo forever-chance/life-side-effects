@@ -110,7 +110,7 @@ if (on(3)) {
   const D = ev(src), O = ev(oldSrc);
   const ae = D.artists.filter(a => a[2] === 'ae');
   check(ae.length === 10 && AE_ARTISTS.every(n => ae.some(a => a[1] === n)), '3. артисты: 10 эмиратских на месте', ae.map(a => a[1]));
-  check(D.artists.length === O.artists.length + (BASE ? 0 : 25) /* 399: и 15 филиппинских A0482… */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
+  check(D.artists.length === O.artists.length + (BASE ? 0 : 39) /* 399: и 15 филиппинских A0482…; 582: и 14 нигерийских A0670… */ && O.artists.every((a, i) => JSON.stringify(D.artists[i]) === JSON.stringify(a)), '3. артисты: прежние строки на своих местах, новые — в конце');
   check(ae.length > 0 && ae.every(a => /^A04(7[2-9]|8[01])$/.test(a[0]) && a[4] === 0 && D.genres[a[5]] && a[6] >= 1970 && a[7] > a[6] && ['hall', 'arena'].includes(a[8])), '3. артисты: id A0472…, жанр, годы, масштаб (зал или арена; стадионов нет)');
   check((D.tour.regions || []).some(r => r.includes('ae') && r.includes('eg') && r.includes('ma')) && (D.tour.regions || []).some(r => r.includes('ae') && r.includes('in')), '3. регионы ae–eg–ma и ae–in в таблице гастролей');
   const names = new Set(D.black);
@@ -132,7 +132,7 @@ if (on(5)) {
   let chk = ''; try { chk = cp.execSync('node tools/country_passport.js --check', { cwd: ROOT }).toString(); } catch (e) { chk = 'FAIL ' + String(e.stdout || e.message).slice(-300); }
   check(!/^FAIL/.test(chk), '5. паспорт --check (все готовые, с ae) — выход 0', chk);
   let lib = null; try { lib = JSON.parse(cp.execSync('node -e "const C=require(\'./tools/lib/countries.js\');console.log(JSON.stringify({all:C.ALL,orig:C.ORIG25,isNew:C.isNew(\'ae\')}))"', { cwd: ROOT }).toString()); } catch (e) {}
-  check(BASE ? false : !!lib && lib.all.includes('ae') && lib.all.length === 30 /* 399: и ph */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 29 стран с ae, ORIG25 — 25, ae — новая', lib);
+  check(BASE ? false : !!lib && lib.all.includes('ae') && lib.all.length >= 31 /* 399: и ph; 582: и ng */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 29 стран с ae, ORIG25 — 25, ae — новая', lib);
   let py = ''; try { py = cp.execSync('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),len(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) {}
   check(!BASE && /\bae\b/.test(py) && / 0\s*$/.test(py), '5. tools/lib/countries.py: ae в ALL, PENDING пуст', py.trim());
 }

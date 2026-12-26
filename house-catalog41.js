@@ -86,9 +86,11 @@ if (typeof expansion95 !== 'undefined' && expansion95.pe) {
 }
 /* 569 «Нигерия, К0 и Д1»: дома Нигерии — те же типы и картинки, что у ЮАР (как у Кении 366: квартиры и частные дома),
    цены — по той же формуле от расходов страны (expansion95.ng: cost / fx), то есть × отношение расходов Нигерии и ЮАР (C).
-   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ng). */
+   Запасной вариант: цену объявления считает housingQuote97 по городу (economy97.ng).
+   582 по проверке 581: цены домов ЮАР — в рандах, поэтому в найры — × cost Нигерии / cost ЮАР (отношение расходов в евро
+   и курс найры к ранду); прежде было только отношение в евро — ранды шли за найры (как у Монголии до проверки 573). */
 if (typeof expansion95 !== 'undefined' && expansion95.ng && expansion95.za) {
-  const m = (expansion95.ng.profile.cost / expansion95.ng.fx) / (expansion95.za.profile.cost / expansion95.za.fx);
+  const m = expansion95.ng.profile.cost / expansion95.za.profile.cost;
   const k = a => a.map(n => Math.round(n * m));
   for (const r of houseCatalog41.filter(x => x.country === 'za'))
     houseCatalog41.push({...r, id: r.id.replace('house-za-', 'house-ng-'), country: 'ng', purchase: k(r.purchase), rent: k(r.rent), roomRent: k(r.roomRent), areas: r.areas ? [...r.areas] : r.areas, note: ''});

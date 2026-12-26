@@ -159,17 +159,20 @@
    "us": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "uk": {"entry": "uni", "conf": "В", "steps": "магистратура"},
    "ca": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "au": {"entry": "uni", "conf": "В", "steps": "магистратура"},
    "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат библиотечного дела, экзамен PRC"},
-   "nz": {"entry": "uni", "conf": "С", "steps": "магистратура"}
+   "nz": {"entry": "uni", "conf": "С", "steps": "магистратура"},
+   "ng": {"entry": "uni", "conf": "С", "steps": "бакалавриат библиотечного дела (BLIS), регистрация в совете библиотекарей (LRCN); 582"}
   }},
   "archivist": {"default": {"entry": "college", "conf": "С"}, "countries": {
    "us": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "uk": {"entry": "uni", "conf": "В", "steps": "магистратура"},
    "ca": {"entry": "uni", "conf": "В", "steps": "магистратура"}, "au": {"entry": "uni", "conf": "В", "steps": "магистратура"},
    "ph": {"entry": "uni", "conf": "С", "steps": "бакалавриат истории или библиотечного дела"},
-   "nz": {"entry": "uni", "conf": "С", "steps": "магистратура"}
+   "nz": {"entry": "uni", "conf": "С", "steps": "магистратура"},
+   "ng": {"entry": "uni", "conf": "С", "steps": "бакалавриат библиотечного дела или истории; 582"}
   }},
   "kindergarten": {"default": {"entry": "college", "conf": "С"}, "countries": {
    "jp": {"entry": "college_license", "conf": "В", "steps": "госквалификация"}, "kr": {"entry": "college_license", "conf": "В", "steps": "госквалификация"},
-   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат дошкольного образования, экзамен LET"}
+   "ph": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат дошкольного образования, экзамен LET"},
+   "ng": {"entry": "uni", "conf": "С", "steps": "бакалавриат педагогики раннего детства (B.Ed ECE); 582"}
   }},
   "civil": {"default": {"entry": "uni", "conf": "С", "steps": "бакалавр любого направления"}, "countries": {
    "jp": {"entry": "uni_license", "conf": "В", "steps": "экзамен"}, "kr": {"entry": "uni_license", "conf": "В", "steps": "экзамен"},
@@ -267,7 +270,8 @@
   }},
   "welder": {"default": {"entry": "course_license", "conf": "С", "steps": "курс и аттестация"}, "countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II)"}}},
   "technician": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (NC II); 399: колледжей с этой специальностью в данных заведений Филиппин нет"}}},
-  "electrician16": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA «Электромонтаж» (NC II); 399"}}},
+  "electrician16": {"countries": {"ph": {"entry": "course", "conf": "С", "steps": "курс TESDA «Электромонтаж» (NC II); 399"},
+   "ng": {"entry": "course", "conf": "С", "steps": "технический колледж (NABTEB) или курс, сертификат электромонтажника NEMSA; 582: колледжей с этой специальностью в данных заведений Нигерии нет"}}},
   "dentist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5–6 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"}, "ca": {"entry": "uni_license", "conf": "В", "steps": "сначала бакалавриат, 4 г. стоматологической школы, экзамены"},
    "ph": {"entry": "uni_license", "conf": "С", "steps": "6 лет стоматологии, экзамен PRC"}}},
   "pharmacist": {"default": {"entry": "uni_license", "conf": "С", "steps": "5 лет после школы, экзамен или регистрация"}, "countries": {"us": {"entry": "uni_license", "conf": "С", "steps": "PharmD, экзамен NAPLEX"}, "uk": {"entry": "uni_license", "conf": "В", "steps": "магистр фармации, год стажировки, экзамен"}, "ke": {"entry": "uni_license", "conf": "С", "steps": "бакалавриат фармации, год стажировки, экзамен"}, "ng": {"entry": "uni_license", "conf": "С", "steps": "5 лет фармации, год стажировки, регистрация (PCN)"}, ",jm": {"entry": "uni_license", "conf": "С", "steps": "4 года фармации (UTech), год стажировки, регистрация в Совете по фармации"}, "ar": {"entry": "uni_license", "conf": "С", "steps": "фармация 5 лет, регистрация (матрикула)"}, "pe": {"entry": "uni_license", "conf": "С", "steps": "фармация 5 лет, запись в коллегию; потом SERUMS"},
@@ -355,16 +359,19 @@
   "patternmaker": {"default": {"entry": "college", "conf": "С", "steps": "колледж: конструирование и моделирование одежды"}, "countries": {
    "ae": {"entry": "course", "conf": "Н", "steps": "курс в профессиональном центре; колледжей ремёсел почти нет"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (Dressmaking NC II)"},
    "it": {"entry": "college", "conf": "В", "steps": "istituto di moda, курс modellista"}, "fr": {"entry": "college", "conf": "В", "steps": "BTS métiers de la mode"},
-   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Maßschneider, Modellmacher"}}},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Maßschneider, Modellmacher"},
+   "ng": {"entry": "course", "conf": "С", "steps": "курс конструирования одежды или ученичество в ателье; 582"}}},
   "garmenttech": {"default": {"entry": "college", "conf": "С", "steps": "колледж технологии швейного производства"}, "countries": {
    "ae": {"entry": "course", "conf": "Н", "steps": "курс технолога, чаще — диплом из другой страны"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA, на фабрике — обучение на месте"},
-   "ru": {"entry": "college", "conf": "В", "steps": "техникум технологии швейных изделий или вуз"}}},
+   "ru": {"entry": "college", "conf": "В", "steps": "техникум технологии швейных изделий или вуз"},
+   "ng": {"entry": "course", "conf": "С", "steps": "курс технолога швейного производства, на фабрике — обучение на месте; 582"}}},
   "hvac": {"default": {"entry": "college_license", "conf": "С", "steps": "колледж и допуск к работе с хладагентами"}, "countries": {
    "ae": {"entry": "course_license", "conf": "Н", "steps": "курс и допуск к работе с хладагентами"},
    "us": {"entry": "course_license", "conf": "В", "steps": "курс и сертификат EPA 608"}, "ca": {"entry": "college_license", "conf": "В", "steps": "колледж, допуск на работу с хладагентами"},
    "uk": {"entry": "college_license", "conf": "В", "steps": "колледж, сертификат F-Gas"}, "de": {"entry": "college_license", "conf": "В", "steps": "Ausbildung Anlagenmechaniker SHK, допуск по хладагентам"},
    "au": {"entry": "college_license", "conf": "В", "steps": "Certificate III, ARCtick"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (RAC NC II)"},
-   "nz": {"entry": "college_license", "conf": "С", "steps": "ученичество, лицензия на хладагенты"}
+   "nz": {"entry": "college_license", "conf": "С", "steps": "ученичество, лицензия на хладагенты"},
+   "ng": {"entry": "course", "conf": "С", "steps": "курс монтажа холодильного и климатического оборудования (технический колледж); 582"}
   }},
   "builder": {"default": {"entry": "street", "conf": "С", "steps": "подсобным рабочим на стройку"}, "countries": {
    "uk": {"entry": "street", "conf": "С", "steps": "подсобным рабочим, карта CSCS после теста"}}},
@@ -387,7 +394,8 @@
    "no": {"entry": "course", "conf": "С", "steps": "курс безопасности на судне, запись в реестр рыбаков"}}},
   "foodtech": {"default": {"entry": "college", "conf": "С", "steps": "колледж технологии продуктов"}, "countries": {
    "ae": {"entry": "course", "conf": "Н", "steps": "курс пищевой безопасности, технолог — обучение на месте"}, "ph": {"entry": "course", "conf": "С", "steps": "курс TESDA (Food Processing NC II)"},
-   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Lebensmitteltechnik"}}},
+   "de": {"entry": "college", "conf": "В", "steps": "Ausbildung Lebensmitteltechnik"},
+   "ng": {"entry": "course", "conf": "С", "steps": "курс пищевой технологии, технолог — обучение на месте; 582"}}},
   "oilop": {"default": {"entry": "course", "conf": "С", "steps": "курс оператора и техника безопасности"}, "countries": {
    "us": {"entry": "street", "conf": "С", "steps": "помощником бурильщика, обучение на месте"}}},
   "miner": {"default": {"entry": "street", "conf": "С", "steps": "горнорабочим, обучение на месте"}, "countries": {
