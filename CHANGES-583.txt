@@ -10,7 +10,7 @@
   групп нет (не tropic, не south), ready:false.
 - Деньги в одной мере (K = 1, om = 1): economy97.np — 30 000 рупий в месяц на руки (формальный сектор, C), курс 2021 139,8,
   7 городов [зарплата, аренда, м²]; expansion95.np (cost = 12·salary/(T·R(de)), wage = 12·salary·1,2, move, tuition);
-  inflation2943.rows.np {T .30, K 1, om 1, pi 1, nu __NU__}; nu — пробой «семья из 4» (__PROBE__).
+  inflation2943.rows.np {T .30, K 1, om 1, pi 1, nu .52}; nu — пробой «семья из 4» (CC=np FIT=1: при .62 — −10,6%, рекомендовано .50; проверка SEEDS=5: при .50 — 4,5%, при .52 — 1,8%, при .53 — 0,6% при цели 0,147·T^1,5 = 2,4%).
   Инфляция 2022–2025: 7,7 / 7,7 / 5,4 / 4% (Непал Раштра банк), курс к евро по годам, группа em, якорь 5,5%;
   цены машин 2025 (индийские модели с пошлиной) и np в inflation294CarDeflate.
 - Язык: country16.np через expansion95, langs357.ne и native357.np — непальский родной у пяти местных происхождений,
@@ -45,3 +45,18 @@
 - Культура Д3 (каталог своего дела и театр, книги и пьесы, артисты, фильмы) — 6 дыр `CC=np node tools/country_passport.js --check-new`.
 - Частоты имён по годам рождения, смертность по траекториям непальцев (mortality2581Country и health409Age — по соседям),
   свои картинки домов, открытие страны.
+
+Слияние
+- Пока шла сборка, main ушёл вперёд (579 — Перу открыта). origin/main (bae2cc73) слит в ветку: кэш 317.456 и build414 583
+  поверх 317.452 и 579, строка «Что нового» 583 над 579, ?v=583 у правленых файлов поверх 579; prof290-data.js, prof295-data.js,
+  concerts292-data.js и остальное сгенерированное пересобрано из слитых источников (--check совпадает).
+- verify583 сравнивает с bae2cc73 (main с 579), неготовые страны — ng, jm, mn, nz, np.
+- tools/verify27914_ids.js: проверка «подключение» ждала ?v у unis2791-data.js только 3xx — с 573 там 5xx (падала и на main);
+  принимается и 4xx–9xx.
+
+Проверки
+- verify583_np: с индексом 55 ok, INF=off 55 ok; BASE=1 падает (10 FAIL в разделе 1).
+- verify579_pe 89, verify573_mn 55, verify572_jm 54, verify571_nz 59, verify569_ng 55, verify414_launch 54, verify356_registry 31,
+  verify357_kz 53, verify2711_roots 40, verify290_prof 50, verify295_prof 75, verify27537_countries 65, verify278_where 47,
+  verify27911_quebec 42, verify27912_langs 55, verify27913_langs 86 — без FAIL; verify27914_ids 40/41 до правки регулярки.
+- country_passport.js --check — выход 0; CC=np --check-new — 6 дыр (культура Д3); text_audit.py — как на main.
