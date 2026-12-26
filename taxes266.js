@@ -10,7 +10,8 @@ const taxRates266={nl:.3,rs:.2,ru:.2,us:.25,br:.25,jp:.25,fr:.3,es:.25,de:.3,uk:
  kz:0.1 /* 358: ИПН 10% (НК РК; с 2026 — 10/15%) */,ke:0.2, /* 366: PAYE 10–30% (с 2023 до 35%), в среднем на средней зарплате ≈ 20% (C) */
  ar:.2, /* 374 */
  ae:0, /* 384 */
- ph:.09 /* 397 */};
+ ph:.09, /* 397 */
+ ng:0.1 /* 569: C: PITA 7–24% после вычета CRA ≈ 10% у средней зарплаты */};
 
 function taxRate266(country=s.country){return taxRates266[country]??.25;}
 function tax266(){return s.tax266??={business:0,creative:0,rent:0,arrears:0};}
