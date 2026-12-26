@@ -138,9 +138,9 @@ if (on(5)) {
   const chk = sh('node tools/country_passport.js --check');
   check(chk.ok, '5. паспорт --check (все готовые, с ph) — выход 0', chk.out.slice(-300));
   let lib = null; try { lib = JSON.parse(cp.execSync('node -e "const C=require(\'./tools/lib/countries.js\');console.log(JSON.stringify({all:C.ALL,orig:C.ORIG25,isNew:C.isNew(\'ph\')}))"', { cwd: ROOT }).toString()); } catch (e) {}
-  check(!BASE && !!lib && lib.all.includes('ph') && lib.all.length === 31 /* 579: и pe */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 31 страна (с ph и pe), ORIG25 — 25, ph — новая', lib);
-  const py = sh('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),len(C.PENDING))"');
-  check(!BASE && /\bph\b/.test(py.out) && / 0\s*$/.test(py.out), '5. tools/lib/countries.py: ph в ALL, PENDING пуст', py.out.trim());
+  check(!BASE && !!lib && lib.all.includes('ph') && lib.all.length >= 31 /* 579 по проверке: и следующие страны; 579: и pe */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 31 страна (с ph и pe), ORIG25 — 25, ph — новая', lib);
+  const py = sh('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),\'|\',\',\'.join(C.PENDING))"');
+  check(!BASE && /\bph\b/.test(py.out.split('|')[0]) && !/\bph\b/.test(py.out.split('|')[1] || 'ph') /* 579 по проверке: неготовые ng, jm, mn, nz (569–573) — в PENDING; ph там нет */, '5. tools/lib/countries.py: ph в ALL, не в PENDING', py.out.trim());
   const th = JSON.parse(local('docs/names271/theatre27528.json')).variants;
   check(!BASE && th.ph && th.ph.id === 'BZ208', '5. docs/names271/theatre27528.json: театр ph — BZ208', th.ph);
 }

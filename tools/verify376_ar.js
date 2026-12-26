@@ -125,9 +125,9 @@ if (on(5)) {
   let chk = ''; try { chk = cp.execSync('node tools/country_passport.js --check', { cwd: ROOT }).toString(); } catch (e) { chk = 'FAIL ' + String(e.stdout || e.message).slice(-300); }
   check(!/^FAIL/.test(chk), '5. паспорт --check (все готовые, с ar) — выход 0', chk);
   let lib = null; try { lib = JSON.parse(cp.execSync('node -e "const C=require(\'./tools/lib/countries.js\');console.log(JSON.stringify({all:C.ALL,orig:C.ORIG25,isNew:C.isNew(\'ar\')}))"', { cwd: ROOT }).toString()); } catch (e) {}
-  check(BASE ? false : !!lib && lib.all.includes('ar') && lib.all.length === 31 /* 387: и ae; 399: и ph; 579: и pe */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 28 стран с ar, ORIG25 — 25, ar — новая', lib);
-  let py = ''; try { py = cp.execSync('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),len(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) {}
-  check(!BASE && /\bar\b/.test(py) && / 0\s*$/.test(py), '5. tools/lib/countries.py: ar в ALL, PENDING пуст', py.trim());
+  check(BASE ? false : !!lib && lib.all.includes('ar') && lib.all.length >= 31 /* 579 по проверке: и следующие страны; 387: и ae; 399: и ph; 579: и pe */ && lib.orig.length === 25 && lib.isNew, '5. tools/lib/countries.js: ALL — 28 стран с ar, ORIG25 — 25, ar — новая', lib);
+  let py = ''; try { py = cp.execSync('python3 -c "import sys;sys.path.insert(0,\'tools/lib\');import countries as C;print(\',\'.join(C.ALL),\'|\',\',\'.join(C.PENDING))"', { cwd: ROOT }).toString(); } catch (e) {}
+  check(!BASE && /\bar\b/.test(py.split('|')[0]) && !/\bar\b/.test(py.split('|')[1] || 'ar') /* 579 по проверке: неготовые ng, jm, mn, nz (569–573) — в PENDING; ar там нет */, '5. tools/lib/countries.py: ar в ALL, не в PENDING', py.trim());
 }
 
 // ---------- 4. браузер ----------
